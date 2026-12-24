@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c02fe61
+# __coconut_hash__ = 0xdb0d5281
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_coconut_backed.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -162,104 +162,114 @@ def test_concurrently_and_race() -> None:  #52 (line in Coconut source)
     assert unIO(concurrently(_slow(2), _slow(1))) == (2, 1)  #53 (line in Coconut source)
     assert unIO(race(_slow(4), _slow(1))) == Right(1)  #54 (line in Coconut source)
     assert unIO(race(_slow(1), _slow(4))) == Left(1)  #55 (line in Coconut source)
-    assert unIO(runConcurrently(traverse(_coconut_base_compose(_together(3), (Concurrently, 0, False)), [3, 3, 3]))) == [3, 3, 3]  #56 (line in Coconut source)
-    assert unIO(runConcurrently((_coconut_op_U3c_U7c_U3e)(Concurrently(_slow(4)), Concurrently(_slow(1))))) == 1  #57 (line in Coconut source)
+    assert unIO(runConcurrently(traverse(_coconut_base_compose(_together(3), (Concurrently, 0, False)), [3, 3, 3]))) == [  #56 (line in Coconut source)
+        3, 3, 3]  #57 (line in Coconut source)
+    assert unIO(runConcurrently((_coconut_op_U3c_U7c_U3e)(Concurrently(_slow(4)), Concurrently(_slow(1))))) == 1  #59 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_concurrently_and_race)  #52 (line in Coconut source)
 
 
-def test_exceptions_propagate_from_threads() -> None:  #60 (line in Coconut source)
-    def boom() -> int:  #61 (line in Coconut source)
-        raise KeyError("k")  #62 (line in Coconut source)
+def test_exceptions_propagate_from_threads() -> None:  #62 (line in Coconut source)
+    def boom() -> int:  #63 (line in Coconut source)
+        raise KeyError("k")  #64 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(boom, None, lambda: {"int": lambda: int})  #61 (line in Coconut source)
-
-
-    assert (isinstance)(unIO(try_(mapConcurrently(lambda x: IO(boom), [1,]))), Left)  #64 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(boom, None, lambda: {"int": lambda: int})  #63 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions_propagate_from_threads)  #60 (line in Coconut source)
+    assert (isinstance)(unIO(try_(mapConcurrently(lambda x: IO(boom), [1,]))), Left)  #66 (line in Coconut source)
 
 
-def test_strategies() -> None:  #67 (line in Coconut source)
-    assert parMap(rpar, (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), [1, 2, 3]) == [2, 4, 6]  #68 (line in Coconut source)
-    assert parMap(rseq, (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), (1, 2)) == (2, 4)  #69 (line in Coconut source)
-    assert parMap(parListChunk(2, rpar), (_coconut_complex_partial(_coconut.operator.pow, {1: 2}, 2, ())), [1, 2, 3, 4]) == [1, 4, 9, 16]  #70 (line in Coconut source)
-    assert list(using(map((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), range(4)), rpar)) == [1, 2, 3, 4]  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions_propagate_from_threads)  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_strategies)  #67 (line in Coconut source)
+def test_strategies() -> None:  #69 (line in Coconut source)
+    assert parMap(rpar, (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), [1, 2, 3]) == [2, 4, 6]  #70 (line in Coconut source)
+    assert parMap(rseq, (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), (1, 2)) == (2, 4)  #71 (line in Coconut source)
+    assert parMap(parListChunk(2, rpar), (_coconut_complex_partial(_coconut.operator.pow, {1: 2}, 2, ())), [1, 2, 3, 4]) == [1, 4, 9, 16]  #72 (line in Coconut source)
+    assert list(using(map((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), range(4)), rpar)) == [1, 2, 3, 4]  #73 (line in Coconut source)
 
 
-def test_expected_is_a_monad() -> None:  #74 (line in Coconut source)
-    assert bind(Expected(2), lambda x: pure(x + 1)) == Expected(3)  # type: ignore  #75 (line in Coconut source)
-    err = KeyError("k")  #76 (line in Coconut source)
-    assert bind(Expected(error=err), lambda x: pure(1)) == Expected(error=err)  #77 (line in Coconut source)
-    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Expected(1)) == Expected(2)  #78 (line in Coconut source)
-    assert fromExpected(Expected(1)) == Right(1)  #79 (line in Coconut source)
-    assert fromExpected(Expected(error=err)) == Left(err)  #80 (line in Coconut source)
-    assert toExpected(Right(1)) == Expected(1)  #81 (line in Coconut source)
-    assert (isinstance)(tryEither(lambda: 1 // 0), Left)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_strategies)  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_expected_is_a_monad)  #74 (line in Coconut source)
+def test_expected_is_a_monad() -> None:  #76 (line in Coconut source)
+    assert bind(Expected(2), lambda x: pure(x + 1)) == Expected(3)  # type: ignore  #77 (line in Coconut source)
+    err = KeyError("k")  #78 (line in Coconut source)
+    assert bind(Expected(error=err), lambda x: pure(1)) == Expected(error=err)  #79 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Expected(1)) == Expected(2)  #80 (line in Coconut source)
+    assert fromExpected(Expected(1)) == Right(1)  #81 (line in Coconut source)
+    assert fromExpected(Expected(error=err)) == Left(err)  #82 (line in Coconut source)
+    assert toExpected(Right(1)) == Expected(1)  #83 (line in Coconut source)
+    assert (isinstance)(tryEither(lambda: 1 // 0), Left)  #84 (line in Coconut source)
 
 
-def test_exceptions_via_safe_call() -> None:  #85 (line in Coconut source)
-    def boom() -> int:  #86 (line in Coconut source)
-        raise KeyError("k")  #87 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(boom, None, lambda: {"int": lambda: int})  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_expected_is_a_monad)  #76 (line in Coconut source)
 
 
-    @_coconut_tco  #89 (line in Coconut source)
-    def on_key_error(e: KeyError) -> IO:  #89 (line in Coconut source)
-        return _coconut_tail_call_of(IO)(lambda: "handled")  #89 (line in Coconut source)
+def test_exceptions_via_safe_call() -> None:  #87 (line in Coconut source)
+    def boom() -> int:  #88 (line in Coconut source)
+        raise KeyError("k")  #89 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(on_key_error, None, lambda: {"KeyError": lambda: KeyError, "IO": lambda: IO})  #89 (line in Coconut source)
-
-
-    assert (isinstance)(unIO(try_(IO(boom))), Left)  #91 (line in Coconut source)
-    assert unIO(try_(IO(lambda: 5))) == Right(5)  #92 (line in Coconut source)
-    assert unIO(catch(IO(boom), on_key_error)) == "handled"  #93 (line in Coconut source)
-    try:  #94 (line in Coconut source)
-        unIO(catch(IO(lambda: 1 // 0), on_key_error))  #95 (line in Coconut source)
-    except ZeroDivisionError:  #96 (line in Coconut source)
-        pass  #97 (line in Coconut source)
-    else:  #98 (line in Coconut source)
-        assert False  #99 (line in Coconut source)
-    assert unIO(tryJust(lambda e: Just("key") if (isinstance)(e, KeyError) else nothing, IO(boom))) == Left("key")  #100 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(boom, None, lambda: {"int": lambda: int})  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions_via_safe_call)  #85 (line in Coconut source)
+    @_coconut_tco  #91 (line in Coconut source)
+    def on_key_error(e: KeyError) -> IO:  #91 (line in Coconut source)
+        return _coconut_tail_call_of(IO)(lambda: "handled")  #91 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(on_key_error, None, lambda: {"KeyError": lambda: KeyError, "IO": lambda: IO})  #91 (line in Coconut source)
 
 
-def test_maps_are_frozendicts() -> None:  #103 (line in Coconut source)
-    m = M.fromList([(2, "b"), (1, "a")])  #104 (line in Coconut source)
-    assert (isinstance)(m, frozendict)  #105 (line in Coconut source)
-    assert show(m) == 'fromList [(1,"a"),(2,"b")]'  #106 (line in Coconut source)
-    assert hash(m) == hash(M.fromList([(1, "a"), (2, "b")]))  #107 (line in Coconut source)
-    assert fmap(str.upper, m) == {1: "A", 2: "B"}  #108 (line in Coconut source)
-    assert (isinstance)(fmap(str.upper, m), frozendict)  #109 (line in Coconut source)
+    assert (isinstance)(unIO(try_(IO(boom))), Left)  #93 (line in Coconut source)
+    assert unIO(try_(IO(lambda: 5))) == Right(5)  #94 (line in Coconut source)
+    assert unIO(catch(IO(boom), on_key_error)) == "handled"  #95 (line in Coconut source)
+    try:  #96 (line in Coconut source)
+        unIO(catch(IO(lambda: 1 // 0), on_key_error))  #97 (line in Coconut source)
+    except ZeroDivisionError:  #98 (line in Coconut source)
+        pass  #99 (line in Coconut source)
+    else:  #100 (line in Coconut source)
+        assert False  #101 (line in Coconut source)
+    assert (  #102 (line in Coconut source)
+        unIO(tryJust(lambda e: Just("key") if (isinstance)(e, KeyError) else nothing, IO(boom)))  #103 (line in Coconut source)
+        == Left("key"))  #104 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions_via_safe_call)  #87 (line in Coconut source)
+
+
+def test_maps_are_frozendicts() -> None:  #108 (line in Coconut source)
+    m = M.fromList([(2, "b"), (1, "a")])  #109 (line in Coconut source)
+    assert (isinstance)(m, frozendict)  #110 (line in Coconut source)
+    assert show(m) == 'fromList [(1,"a"),(2,"b")]'  #111 (line in Coconut source)
+    assert hash(m) == hash(M.fromList([(1, "a"), (2, "b")]))  #112 (line in Coconut source)
+    assert fmap(str.upper, m) == {1: "A", 2: "B"}  #113 (line in Coconut source)
+    assert (isinstance)(fmap(str.upper, m), frozendict)  #114 (line in Coconut source)
 # fmap maps a Mapping's values, and Coconut's fmap keeps its type
-    assert (  #111 (line in Coconut source)
-        fmap(str.upper, _OrderedDict(k="v")) == _OrderedDict(k="V")  #112 (line in Coconut source)
-        and (isinstance)(fmap(str.upper, _OrderedDict(k="v")), _OrderedDict))  #113 (line in Coconut source)
+    assert (  #116 (line in Coconut source)
+        fmap(str.upper, _OrderedDict(k="v")) == _OrderedDict(k="V")  #117 (line in Coconut source)
+        and (isinstance)(fmap(str.upper, _OrderedDict(k="v")), _OrderedDict))  #118 (line in Coconut source)
 # a str is a list of Chars, so fmap only gives a str back for Char results
-    assert fmap(lambda c: c * 2, "ab") == ["aa", "bb"] and fmap(ord, "ab") == [97, 98] and fmap(str.upper, "ab") == "AB"  #116 (line in Coconut source)
-    assert (isinstance)(M.insert(0, "z", m), frozendict)  #117 (line in Coconut source)
-    assert M.fromListWith(lambda new, old: new + old, [("x", "a"), ("x", "c")]) == {"x": "ca"}  #118 (line in Coconut source)
-    assert M.fromListWithKey(lambda k, new, old: k + new + old, [("x", "a"), ("x", "c")]) == {"x": "xca"}  #119 (line in Coconut source)
-    assert S.size(S.fromList([m, M.fromList([(1, "a"), (2, "b")])])) == 1  #120 (line in Coconut source)
+    assert (  #121 (line in Coconut source)
+        fmap(lambda c: c * 2, "ab") == ["aa", "bb"]  #122 (line in Coconut source)
+        and fmap(ord, "ab") == [97, 98]  #123 (line in Coconut source)
+        and fmap(str.upper, "ab") == "AB")  #124 (line in Coconut source)
+    assert (isinstance)(M.insert(0, "z", m), frozendict)  #126 (line in Coconut source)
+    assert M.fromListWith(lambda new, old: new + old, [("x", "a"), ("x", "c")]) == {  #127 (line in Coconut source)
+        "x": "ca"}  #128 (line in Coconut source)
+    assert (  #130 (line in Coconut source)
+        M.fromListWithKey(lambda k, new, old: k + new + old, [("x", "a"), ("x", "c")])  #131 (line in Coconut source)
+        == {"x": "xca"})  #132 (line in Coconut source)
+    assert S.size(S.fromList([m, M.fromList([(1, "a"), (2, "b")])])) == 1  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_maps_are_frozendicts)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_maps_are_frozendicts)  #108 (line in Coconut source)
 
 
-def test_arrow_and_grouping() -> None:  #123 (line in Coconut source)
-    assert split((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), str)((1, 2)) == (2, "2")  #124 (line in Coconut source)
-    assert fanout((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), str)(1) == (2, "1")  #125 (line in Coconut source)
-    assert groupAllWith(len, ["ab", "c", "de", "f"]) == [NonEmpty("c", ["f",]), NonEmpty("ab", ["de",])]  #126 (line in Coconut source)
+def test_arrow_and_grouping() -> None:  #137 (line in Coconut source)
+    assert split((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), str)((1, 2)) == (2, "2")  #138 (line in Coconut source)
+    assert fanout((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), str)(1) == (2, "1")  #139 (line in Coconut source)
+    assert groupAllWith(len, ["ab", "c", "de", "f"]) == [  #140 (line in Coconut source)
+        NonEmpty("c", ["f",]), NonEmpty("ab", ["de",])]  #141 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_arrow_and_grouping)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_arrow_and_grouping)  #137 (line in Coconut source)

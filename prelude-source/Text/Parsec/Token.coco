@@ -165,7 +165,9 @@ _hexadecimal: Parsec = _then(oneOf("xX"), _number(16, hexDigit))
 _octal: Parsec = _then(oneOf("oO"), _number(8, octDigit))
 
 #: 0x1F, 0o17, 017 (a decimal with a leading zero), or 0
-_zero_number: Parsec = label(_then(char("0"), choice([_hexadecimal, _octal, _decimal, _pure(0)])), "")
+_zero_number: Parsec = label(
+    _then(char("0"), choice([_hexadecimal, _octal, _decimal, _pure(0)])), ""
+)
 _nat: Parsec = _zero_number `_alt` _decimal
 
 _sign: Parsec = choice([
@@ -174,23 +176,34 @@ _sign: Parsec = choice([
     _pure(ident),
 ])
 
-_fraction: Parsec = label(_then(char("."), _map(ds => "." + "".join(ds), label(many1(digit), "fraction"))), "fraction")
+_fraction: Parsec = label(
+    _then(char("."), _map(ds => "." + "".join(ds), label(many1(digit), "fraction"))),
+    "fraction",
+)
 
 _exponent: Parsec = label(
-    _then(oneOf("eE"), _bind(_sign, f => _map(e => "e" + str(f(e)), label(_decimal, "exponent")))),
+    _then(
+        oneOf("eE"),
+        _bind(_sign, f => _map(e => "e" + str(f(e)), label(_decimal, "exponent"))),
+    ),
     "exponent",
 )
 
 
 def _fract_exponent(n: int) -> Parsec =
     _alt(
-        _bind(_fraction, fract => _map(expo => float(str(n) + fract + expo), option("", _exponent))),
+        _bind(
+            _fraction,
+            fract => _map(expo => float(str(n) + fract + expo), option("", _exponent)),
+        ),
         _map(expo => float(str(n) + expo), _exponent),
     )
 
 
 _floating: Parsec = _bind(_decimal, _fract_exponent)
-_decimal_float: Parsec = _bind(_decimal, n => option(Left(n), _map(Right, _fract_exponent(n))))
+_decimal_float: Parsec = _bind(
+    _decimal, n => option(Left(n), _map(Right, _fract_exponent(n)))
+)
 _zero_num_float: Parsec = choice([
     _map(Left, _hexadecimal `_alt` _octal),
     _decimal_float,
@@ -203,15 +216,35 @@ _nat_float: Parsec = _then(char("0"), _zero_num_float) `_alt` _decimal_float
 # Character and string literals:
 
 _escapes: T.Dict[str, str] = {
-    "a": "\a", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t", "v": "\v", "\\": "\\", '"': '"', "'": "'"
+    "a": "\a",
+    "b": "\b",
+    "f": "\f",
+    "n": "\n",
+    "r": "\r",
+    "t": "\t",
+    "v": "\v",
+    "\\": "\\",
+    '"': '"',
+    "'": "'",
 }
 
 _char_esc: Parsec = _map(_escapes.__getitem__, oneOf("".join(_escapes)))
 _char_num: Parsec = _map(
-    chr, choice([_decimal, _then(char("x"), _number(16, hexDigit)), _then(char("o"), _number(8, octDigit))])
+    chr,
+    choice(
+        [
+            _decimal,
+            _then(char("x"), _number(16, hexDigit)),
+            _then(char("o"), _number(8, octDigit)),
+        ]
+    ),
 )
-_char_control: Parsec = _then(char("^"), _map(c => chr(ord(c) - ord("A") + 1), satisfy(c => "A" <= c <= "_")))
-_escape_code: Parsec = label(choice([_char_esc, _char_num, _char_control]), "escape code")
+_char_control: Parsec = _then(
+    char("^"), _map(c => chr(ord(c) - ord("A") + 1), satisfy(c => "A" <= c <= "_"))
+)
+_escape_code: Parsec = label(
+    choice([_char_esc, _char_num, _char_control]), "escape code"
+)
 
 _char_letter: Parsec = satisfy(c => c != "'" and c != "\\" and c > "\x1a")
 _char_escape: Parsec = _then(char("\\"), _escape_code)
@@ -219,13 +252,23 @@ _character_char: Parsec = label(_char_letter `_alt` _char_escape, "literal chara
 
 _string_letter: Parsec = satisfy(c => c != '"' and c != "\\" and c > "\x1a")
 #: a gap (backslash, white space, backslash) or \& stands for no character
-_escape_gap: Parsec = _then(many1(satisfy(.isspace())), label(char("\\"), "end of string gap"))
+_escape_gap: Parsec = _then(
+    many1(satisfy(.isspace())), label(char("\\"), "end of string gap")
+)
 _escape_empty: Parsec = char("&")
 _string_escape: Parsec = _then(
     char("\\"),
-    choice([_then(_escape_gap, _pure(nothing)), _then(_escape_empty, _pure(nothing)), _map(Just, _escape_code)]),
+    choice(
+        [
+            _then(_escape_gap, _pure(nothing)),
+            _then(_escape_empty, _pure(nothing)),
+            _map(Just, _escape_code),
+        ]
+    ),
 )
-_string_char: Parsec = label(_map(Just, _string_letter) `_alt` _string_escape, "string character")
+_string_char: Parsec = label(
+    _map(Just, _string_letter) `_alt` _string_escape, "string character"
+)
 
 
 def _string_from_chars(chars: T.List[T.Any]) -> str =
@@ -244,9 +287,13 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:
 
     # white space and comments
     simple_space = skipMany1(satisfy(.isspace()))
-    one_line_comment = _then(try_(string(lang.commentLine)), skipMany(satisfy(=> _ != "\n")))
+    one_line_comment = _then(
+        try_(string(lang.commentLine)), skipMany(satisfy(=> _ != "\n"))
+    )
     start_end = "".join(dict.fromkeys(lang.commentEnd + lang.commentStart))
-    in_comment: Parsec = lazy(() => in_comment_multi if lang.nestedComments else in_comment_single)
+    in_comment: Parsec = lazy(
+        () => in_comment_multi if lang.nestedComments else in_comment_single
+    )
     multi_line_comment = _then(try_(string(lang.commentStart)), in_comment)
     in_comment_multi: Parsec = label(choice([
         _then(try_(string(lang.commentEnd)), _unit),
@@ -265,7 +312,9 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:
         skipMany(label(simple_space, "")) if no_line and no_multi
         else skipMany(label(simple_space `_alt` multi_line_comment, "")) if no_line
         else skipMany(label(simple_space `_alt` one_line_comment, "")) if no_multi
-        else skipMany(label(choice([simple_space, one_line_comment, multi_line_comment]), ""))
+        else skipMany(
+            label(choice([simple_space, one_line_comment, multi_line_comment]), "")
+        )
     )
 
     def lexeme(p: T.Any) -> Parsec = _keep(p, white_space)
@@ -274,25 +323,40 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:
 
     # identifiers and reserved words
     reserved_names = (
-        frozenset(lang.reservedNames) if lang.caseSensitive else frozenset(n.lower() for n in lang.reservedNames)
+        frozenset(lang.reservedNames)
+        if lang.caseSensitive
+        else frozenset(n.lower() for n in lang.reservedNames)
     )
 
-    def is_reserved_name(name: str) -> bool = (name if lang.caseSensitive else name.lower()) in reserved_names
+    def is_reserved_name(name: str) -> bool = (
+        (name if lang.caseSensitive else name.lower()) in reserved_names
+    )
 
     ident_parser = label(_cons_str(lang.identStart, many(ident_letter)), "identifier")
     identifier = lexeme(
         try_(
             _bind(
                 ident_parser,
-                name => unexpected("reserved word " + show(name)) if is_reserved_name(name) else _pure(name),
+                name => unexpected("reserved word " + show(name)) if is_reserved_name(
+                    name
+                ) else _pure(name),
             )
         )
     )
 
-    def case_string(name: str) -> Parsec = string(name) if lang.caseSensitive else _caseless(name)
+    def case_string(name: str) -> Parsec = (
+        string(name) if lang.caseSensitive else _caseless(name)
+    )
 
     def reserved(name: str) -> Parsec =
-        lexeme(try_(_then(case_string(name), label(notFollowedBy(ident_letter), "end of " + show(name)))))
+        lexeme(
+            try_(
+                _then(
+                    case_string(name),
+                    label(notFollowedBy(ident_letter), "end of " + show(name)),
+                )
+            )
+        )
 
     # operators
     oper = label(_cons_str(lang.opStart, many(op_letter)), "operator")
@@ -300,20 +364,38 @@ def makeTokenParser(lang: LanguageDef) -> GenTokenParser:
         try_(
             _bind(
                 oper,
-                name => unexpected("reserved operator " + show(name)) if name in lang.reservedOpNames else _pure(name),
+                name => unexpected(
+                    "reserved operator " + show(name)
+                ) if name in lang.reservedOpNames else _pure(name),
             )
         )
     )
 
     def reservedOp(name: str) -> Parsec =
-        lexeme(try_(_then(string(name), label(notFollowedBy(op_letter), "end of " + show(name)))))
+        lexeme(
+            try_(
+                _then(
+                    string(name), label(notFollowedBy(op_letter), "end of " + show(name))
+                )
+            )
+        )
 
     # literals
     char_literal = label(
-        lexeme(between(char("'"), label(char("'"), "end of character"), _character_char)), "character"
+        lexeme(
+            between(char("'"), label(char("'"), "end of character"), _character_char)
+        ),
+        "character",
     )
     string_literal = label(
-        lexeme(_map(_string_from_chars, between(char('"'), label(char('"'), "end of string"), many(_string_char)))),
+        lexeme(
+            _map(
+                _string_from_chars,
+                between(
+                    char('"'), label(char('"'), "end of string"), many(_string_char)
+                ),
+            )
+        ),
         "literal string",
     )
     natural = label(lexeme(_nat), "natural")

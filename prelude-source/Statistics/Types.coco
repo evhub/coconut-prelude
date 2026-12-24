@@ -41,7 +41,9 @@ data CL[A](significance: A):
     def __gt__(self, other: T.Any) -> bool = self.significance < other.significance
     def __ge__(self, other: T.Any) -> bool = self.significance <= other.significance
 
-    def __showsPrec__(self, d: int) -> ShowS = shown("mkCLFromSignificance", self.significance)(d)
+    def __showsPrec__(self, d: int) -> ShowS = shown(
+        "mkCLFromSignificance", self.significance
+    )(d)
 
 
 def mkCL(p: float) -> CL[float] =
@@ -64,7 +66,10 @@ def mkCLFromSignificance(p: float) -> CL[float] =
     mkCLFromSignificance :: (Ord a, Num a) => a -> CL a
     -- from 1 minus the level, such as 0.05
     """
-    required("mkCLFromSignificance: probability is out of [0,1] range", mkCLFromSignificanceE(p))
+    required(
+        "mkCLFromSignificance: probability is out of [0,1] range",
+        mkCLFromSignificanceE(p),
+    )
 
 
 def mkCLFromSignificanceE(p: float) -> Maybe[CL[float]] =
@@ -185,7 +190,10 @@ data ConfInt[A](confIntLDX: A, confIntUDX: A, confIntCL: CL[float]):
 
     def __scale__(self, k: T.Any) -> ConfInt[A] =
         ConfInt(low, high, self.confIntCL) where:
-            a, b = abs(k) * T.cast(T.Any, self.confIntLDX), abs(k) * T.cast(T.Any, self.confIntUDX)
+            a, b = (
+                abs(k) * T.cast(T.Any, self.confIntLDX),
+                abs(k) * T.cast(T.Any, self.confIntUDX),
+            )
             low, high = (a, b) if k >= 0 else (b, a)
 
 

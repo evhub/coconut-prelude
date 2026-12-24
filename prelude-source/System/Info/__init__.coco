@@ -9,10 +9,14 @@ from prelude.Data.Version import Version, makeVersion
 
 
 #: os :: String -- the operating system, e.g. "linux", "darwin", or "mingw32"
-\os: str = "mingw32" if _sys.platform.startswith("win") else _sys.platform.rstrip("0123456789")
+\os: str = (
+    "mingw32" if _sys.platform.startswith("win") else _sys.platform.rstrip("0123456789")
+)
 
 #: arch :: String -- the machine architecture, e.g. "x86_64" or "aarch64"
-arch: str = {"amd64": "x86_64", "arm64": "aarch64"}.get(_platform.machine().lower(), _platform.machine().lower())
+arch: str = {"amd64": "x86_64", "arm64": "aarch64"}.get(
+    _platform.machine().lower(), _platform.machine().lower()
+)
 
 #: compilerName :: String -- the Python implementation, e.g. "cpython"
 compilerName: str = _sys.implementation.name

@@ -48,7 +48,9 @@ def _put(mv: MVector, i: int, x: T.Any) -> None:
     mv._items[_position(mv, i)] = x  # NOQA (MVector is mutable by design)
 
 
-def _elems(mv: MVector) -> T.List[T.Any] = mv._items[mv._offset : mv._offset + mv._length]
+def _elems(mv: MVector) -> T.List[T.Any] = mv._items[
+    mv._offset : mv._offset + mv._length
+]
 
 
 # Construction:
@@ -250,7 +252,11 @@ def _next_permutation(before: (T.Any, T.Any) -> bool, mv: MVector) -> bool:
         return False
     k = pivots[-1]
     swap_with = max(j for j in range(k + 1, len(xs)) if before(xs[k], xs[j]))
-    swapped = xs[:k] + [xs[swap_with]] + (xs[k + 1 : swap_with] + [xs[k]] + xs[swap_with + 1 :])[::-1]
+    swapped = (
+        xs[:k]
+        + [xs[swap_with]]
+        + (xs[k + 1 : swap_with] + [xs[k]] + xs[swap_with + 1 :])[::-1]
+    )
     _fill(mv, swapped)
     return True
 
@@ -267,7 +273,14 @@ def imapM_[A](func: (int, A) -> IO[T.Any], mv: MVector[A]) -> IO[Unit] =
     """
     imapM_ :: PrimMonad m => (Int -> a -> m b) -> MVector (PrimState m) a -> m ()
     """
-    IO(() => ident((), side_effect=_ => _elems(mv) |> enumerate |> starmap$(func ..> unIO) |> consume))
+    IO(
+        () => ident(
+            (),
+            side_effect=_ => _elems(mv) |> enumerate |> starmap$(
+                func ..> unIO
+            ) |> consume,
+        )
+    )
 
 
 def foldl[A, B](func: (B, A) -> B, init: B, mv: MVector[A]) -> IO[B] =
@@ -358,7 +371,11 @@ def ifoldr[A, B](func: (int, A, B) -> B, init: B, mv: MVector[A]) -> IO[B] =
     """
     ifoldr :: PrimMonad m => (Int -> a -> b -> b) -> b -> MVector (PrimState m) a -> m b
     """
-    IO(() => reduce((acc, ix) => func(ix[0], ix[1], acc), enumerate(_elems(mv))$[::-1], init))
+    IO(
+        () => reduce(
+            (acc, ix) => func(ix[0], ix[1], acc), enumerate(_elems(mv))$[::-1], init
+        )
+    )
 
 
 def foldr[A, B](func: (A, B) -> B, init: B, mv: MVector[A]) -> IO[B] =

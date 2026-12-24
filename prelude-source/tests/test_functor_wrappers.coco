@@ -54,17 +54,27 @@ def test_reverse_folds_and_traverses_from_the_right() -> None:
 def test_lift_and_errors() -> None:
     def check_age(n: int) -> Lift = pure(n) if n >= 0 else failure(["negative age"])
     def check_name(s: str) -> Lift = pure(s) if s else failure(["empty name"])
-    assert runErrors(liftA2((a, b) => (a, b), check_name(""), check_age(-1))) == Left(["empty name", "negative age"])
-    assert runErrors(liftA2((a, b) => (a, b), check_name("x"), check_age(-1))) == Left(["negative age"])
-    assert runErrors(liftA2((a, b) => (a, b), check_name("x"), check_age(3))) == Right(("x", 3))
-    assert runErrors(traverse(check_age, [1, -2, 3, -4])) == Left(["negative age", "negative age"])
+    assert runErrors(liftA2((a, b) => (a, b), check_name(""), check_age(-1))) == Left(
+        ["empty name", "negative age"]
+    )
+    assert runErrors(liftA2((a, b) => (a, b), check_name("x"), check_age(-1))) == Left(
+        ["negative age"]
+    )
+    assert runErrors(liftA2((a, b) => (a, b), check_name("x"), check_age(3))) == Right(
+        ("x", 3)
+    )
+    assert runErrors(traverse(check_age, [1, -2, 3, -4])) == Left(
+        ["negative age", "negative age"]
+    )
     assert runErrors(eitherToErrors(Left("bad"))) == Left("bad")
     assert runErrors(eitherToErrors(Right(1))) == Right(1)
     assert fmap((.+1), Pure(1)) == Pure(2)
     assert fmap((.+1), Other(Just(1))) == Other(Just(2))
     assert unLift(Other(Just(1))) == Just(1)
     assert (unLift(Pure(1)) `bind` (x => Just(x + 1))) == Just(2)
-    assert mapLift(m => m.x if m `isinstance` Just else m, Other(Just([5]))) == Other([5])
+    assert mapLift(m => m.x if m `isinstance` Just else m, Other(Just([5]))) == Other(
+        [5]
+    )
     assert elimLift(x => "pure", fx => "other", Pure(1)) == "pure"
     assert list(toList(Other([1, 2]))) == [1, 2]
     assert getConstant(Constant(3)) == 3
@@ -74,7 +84,9 @@ def test_identityT() -> None:
     m = IdentityT(get) `bind` (s => lift(put(s + 1)) `seqM` pure(s * 10))
     assert runState(runIdentityT(m), 4) == (40, 5)
     assert evalState(runIdentityT(fmap((.+1), IdentityT(get))), 1) == 2
-    assert runIdentityT(IdentityT(Just(1)) `bind` (x => IdentityT(Just(x + 1)))) == Just(2)
+    assert runIdentityT(IdentityT(Just(1)) `bind` (x => IdentityT(Just(x + 1)))) == Just(
+        2
+    )
     assert runIdentityT(alt(IdentityT(nothing), IdentityT(Just(2)))) == Just(2)
     assert mapIdentityT(m => Identity(m.x), IdentityT(Just(3))) == IdentityT(Identity(3))
     io = runIdentityT(IdentityT(IO(() => 1)) `bind` (x => pure(x + 1)))

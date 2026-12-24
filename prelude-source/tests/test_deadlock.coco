@@ -6,7 +6,21 @@ import threading
 
 import pytest
 
-from prelude import IO, Unit, Just, nothing, Left, Right, unIO, do, pure, bind, seqM, mappend, mempty
+from prelude import (
+    IO,
+    Unit,
+    Just,
+    nothing,
+    Left,
+    Right,
+    unIO,
+    do,
+    pure,
+    bind,
+    seqM,
+    mappend,
+    mempty,
+)
 from prelude.Control.Exception import (
     BlockedIndefinitelyOnMVar,
     BlockedIndefinitelyOnSTM,
@@ -40,10 +54,37 @@ from prelude.Control.Exception.Context import (
     someExceptionContext,
     tryWithContext,
 )
-from prelude.Control.Concurrent import forkIO, killThread, threadDelay, waitThread, throwTo, myThreadId
-from prelude.Control.Concurrent.Chan import newChan, writeChan, readChan, dupChan, getChanContents, writeList2Chan
-from prelude.Control.Concurrent.MVar import MVar, newMVar, newEmptyMVar, takeMVar, putMVar, readMVar
-from prelude.Control.Concurrent.STM import atomically, newTVarIO, readTVar, writeTVar, check
+from prelude.Control.Concurrent import (
+    forkIO,
+    killThread,
+    threadDelay,
+    waitThread,
+    throwTo,
+    myThreadId,
+)
+from prelude.Control.Concurrent.Chan import (
+    newChan,
+    writeChan,
+    readChan,
+    dupChan,
+    getChanContents,
+    writeList2Chan,
+)
+from prelude.Control.Concurrent.MVar import (
+    MVar,
+    newMVar,
+    newEmptyMVar,
+    takeMVar,
+    putMVar,
+    readMVar,
+)
+from prelude.Control.Concurrent.STM import (
+    atomically,
+    newTVarIO,
+    readTVar,
+    writeTVar,
+    check,
+)
 from prelude.System.IO.Unsafe import unsafePerformIO
 from prelude.System.Timeout import timeout
 from prelude.tests.helpers import raised
@@ -57,7 +98,11 @@ def without_signal_handlers():
     which could wake a thread.
     """
     handlers = [(sig, signal.getsignal(sig)) for sig in signal.valid_signals()]
-    changed = [(sig, f) for sig, f in handlers if callable(f) and f is not signal.default_int_handler]
+    changed = [
+        (sig, f)
+        for sig, f in handlers
+        if callable(f) and f is not signal.default_int_handler
+    ]
     consume(signal.signal(sig, signal.SIG_DFL) for sig, _ in changed)
     yield
     consume(signal.signal(sig, f) for sig, f in changed)
@@ -93,7 +138,9 @@ def test_exception_types() -> None:
     assert toException(err) is err
     assert fromException(ValueError, err) == Just(err)
     assert fromException(KeyError, err) == nothing
-    assert issubclass(ThreadKilled, SomeAsyncException) and not issubclass(ThreadKilled, SomeException)
+    assert issubclass(ThreadKilled, SomeAsyncException) and not issubclass(
+        ThreadKilled, SomeException
+    )
 
 
 def test_mapException() -> None:
@@ -112,7 +159,9 @@ def test_blocked_indefinitely_on_an_MVar() -> None:
     full = unIO(newMVar(1))
     assert raised(=> unIO(putMVar(full, 2))) `isinstance` BlockedIndefinitelyOnMVar
     # the exception can be handled like any other
-    recovered = catch(takeMVar(mvar), def (_: BlockedIndefinitelyOnMVar) => IO.__pure__(0))
+    recovered = catch(
+        takeMVar(mvar), def (_: BlockedIndefinitelyOnMVar) => IO.__pure__(0)
+    )
     assert unIO(recovered) == 0
 
 
@@ -168,9 +217,14 @@ def test_blocked_indefinitely_on_STM() -> None:
     tvar = unIO(newTVarIO(0))
     wait_for = (n => atomically(readTVar(tvar) `bind` (x => check(x >= n))))
     assert raised(=> unIO(wait_for(1))) `isinstance` BlockedIndefinitelyOnSTM
-    woken = forkIO(threadDelay(300_000) `seqM` atomically(writeTVar(tvar, 1))) `seqM` wait_for(1)
+    woken = (
+        forkIO(threadDelay(300_000) `seqM` atomically(writeTVar(tvar, 1)))
+        `seqM` wait_for(1)
+    )
     unIO(woken)
-    nested = readTVar(tvar) `bind` (_ => unsafePerformIO(atomically(readTVar(tvar))) |> pure)
+    nested = readTVar(tvar) `bind` (
+        _ => unsafePerformIO(atomically(readTVar(tvar))) |> pure
+    )
     assert raised(=> unIO(atomically(nested))) `isinstance` NestedAtomically
     # and the transaction that was in the way is over
     assert unIO(atomically(readTVar(tvar))) == 1
@@ -193,12 +247,16 @@ def test_allowInterrupt() -> None:
 
 def test_exception_context() -> None:
     failing = IO(() => ValueError("bad")) `bind` throwIO
-    annotated = annotateIO(ErrorAnnotation("outer"), annotateIO(3, annotateIO("inner", failing)))
+    annotated = annotateIO(
+        ErrorAnnotation("outer"), annotateIO(3, annotateIO("inner", failing))
+    )
     result = unIO(tryWithContext(annotated))
     match Left(e) in result:
         assert e.context == ExceptionContext((ErrorAnnotation("outer"), 3, "inner"))
         assert displayExceptionContext(e.context) == "outer\n3\ninner"
-        assert getExceptionAnnotations(ErrorAnnotation, e.context) == [ErrorAnnotation("outer")]
+        assert getExceptionAnnotations(ErrorAnnotation, e.context) == [
+            ErrorAnnotation("outer")
+        ]
         assert e.exception.__notes__ == ["inner", "3", "outer"]
         # throwing it again keeps the context
         again = unIO(tryWithContext(annotateIO("again", rethrowIO(e))))
@@ -212,7 +270,10 @@ def test_exception_context() -> None:
     assert someExceptionContext(noted) == ExceptionContext(("from Python",))
     handled = catchNoPropagate(annotated, e => IO.__pure__(len(e.context.annotations)))
     assert unIO(handled) == 3
-    assert raised(=> unIO(catchNoPropagate(annotated, e => IO.__pure__(0), KeyError))) `isinstance` ValueError
+    assert (
+        raised(=> unIO(catchNoPropagate(annotated, e => IO.__pure__(0), KeyError)))
+        `isinstance` ValueError
+    )
 
 
 def test_Chan() -> None:

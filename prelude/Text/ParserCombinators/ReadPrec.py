@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5941789a
+# __coconut_hash__ = 0x55467bd9
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/ParserCombinators/ReadPrec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -202,288 +202,289 @@ class ReadPrec(_coconut_data_fields_ReadPrec[_coconut_typevar_A_0], Monadic[_coc
 
 
     @_coconut_tco  #60 (line in Coconut source)
-    def __alt__(self, other: ReadPrec[_coconut_typevar_B_3]) -> ReadPrec[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #60 (line in Coconut source)
-        return _coconut_tail_call_of((choice2))(self, asReadPrec(other))  #60 (line in Coconut source)
+    def __alt__(  #60 (line in Coconut source)
+        self, other: ReadPrec[_coconut_typevar_B_3]) -> ReadPrec[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #61 (line in Coconut source)
+        return _coconut_tail_call_of((choice2))(self, asReadPrec(other))  #61 (line in Coconut source)
 
 
-    def __many__(self) -> ReadPrec:  #62 (line in Coconut source)
-        return ReadPrec(lambda n: _P.many(self.run(n)))  #62 (line in Coconut source)
+    def __many__(self) -> ReadPrec:  #64 (line in Coconut source)
+        return ReadPrec(lambda n: _P.many(self.run(n)))  #64 (line in Coconut source)
 
 
-    def __some__(self) -> ReadPrec:  #64 (line in Coconut source)
-        return ReadPrec(lambda n: _P.many1(self.run(n)))  #64 (line in Coconut source)
+    def __some__(self) -> ReadPrec:  #66 (line in Coconut source)
+        return ReadPrec(lambda n: _P.many1(self.run(n)))  #66 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #66 (line in Coconut source)
-        return "<ReadPrec>"  #66 (line in Coconut source)
+    def __repr__(self) -> str:  #68 (line in Coconut source)
+        return "<ReadPrec>"  #68 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #66 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #68 (line in Coconut source)
 
-if TYPE_CHECKING:  #69 (line in Coconut source)
-    @_coconut_tco  #69 (line in Coconut source)
-    def asReadPrec(p: T.Any) -> ReadPrec:  #69 (line in Coconut source)
+if TYPE_CHECKING:  #71 (line in Coconut source)
+    @_coconut_tco  #71 (line in Coconut source)
+    def asReadPrec(p: T.Any) -> ReadPrec:  #71 (line in Coconut source)
         """
     asReadPrec :: ReadPrec a -> ReadPrec a
     -- resolves placeholders like pure(x) and empty to ReadPrec, and lifts
     --  a ReadP
-    """  #69 (line in Coconut source)
+    """  #71 (line in Coconut source)
 
-        if _coconut.isinstance(p, ReadPrec):  #76 (line in Coconut source)
-            _coconut_case_p_0 = p  #76 (line in Coconut source)
-            return _coconut_case_p_0  #76 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(ReadP, _coconut.typing.cast(ReadP, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #77 (line in Coconut source)
-        if _coconut.is_instance(p, _coconut_case_instance_0):  #77 (line in Coconut source)
-            _coconut_case_p_1 = p  #77 (line in Coconut source)
-            return lift(_coconut_case_p_1)  #77 (line in Coconut source)
-        _coconut_case_instance_1 = _coconut.instance_of(Polymorphic, _coconut.typing.cast(Polymorphic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #78 (line in Coconut source)
-        if _coconut.is_instance(p, _coconut_case_instance_1):  #78 (line in Coconut source)
-            _coconut_case_p_2 = p  #78 (line in Coconut source)
-            return T.cast(ReadPrec, (asTypeOf)(_coconut_case_p_2, pfail))  #78 (line in Coconut source)
-        raise TypeError(f"expected a ReadPrec parser, got {p!r}")  #80 (line in Coconut source)
+        if _coconut.isinstance(p, ReadPrec):  #78 (line in Coconut source)
+            _coconut_case_p_0 = p  #78 (line in Coconut source)
+            return _coconut_case_p_0  #78 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(ReadP, _coconut.typing.cast(ReadP, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #79 (line in Coconut source)
+        if _coconut.is_instance(p, _coconut_case_instance_0):  #79 (line in Coconut source)
+            _coconut_case_p_1 = p  #79 (line in Coconut source)
+            return lift(_coconut_case_p_1)  #79 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(Polymorphic, _coconut.typing.cast(Polymorphic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #80 (line in Coconut source)
+        if _coconut.is_instance(p, _coconut_case_instance_1):  #80 (line in Coconut source)
+            _coconut_case_p_2 = p  #80 (line in Coconut source)
+            return T.cast(ReadPrec, (asTypeOf)(_coconut_case_p_2, pfail))  #80 (line in Coconut source)
+        raise TypeError(f"expected a ReadPrec parser, got {p!r}")  #82 (line in Coconut source)
 
 
-else:  #69 (line in Coconut source)
-    @_coconut_tco  #69 (line in Coconut source)
-    @_coconut_match_params('0 p', {"p": 'T.Any', "return": 'ReadPrec'})  #74 (line in Coconut source)
-    def asReadPrec(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #69 (line in Coconut source)
+else:  #71 (line in Coconut source)
+    @_coconut_tco  #71 (line in Coconut source)
+    @_coconut_match_params('0 p', {"p": 'T.Any', "return": 'ReadPrec'})  #76 (line in Coconut source)
+    def asReadPrec(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #71 (line in Coconut source)
         """
     asReadPrec :: ReadPrec a -> ReadPrec a
     -- resolves placeholders like pure(x) and empty to ReadPrec, and lifts
     --  a ReadP
-    """  #69 (line in Coconut source)
+    """  #71 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #69 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #69 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #71 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #71 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #69 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #69 (line in Coconut source)
-        if not _coconut_match_check_0:  #76 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #76 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #76 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #76 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_0, ReadPrec):  #76 (line in Coconut source)
-                    _coconut_match_set_name_p = _coconut_match_temp_0  #76 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #76 (line in Coconut source)
-                        _coconut_match_check_0 = True  #76 (line in Coconut source)
-            if _coconut_match_check_0:  #76 (line in Coconut source)
-                p = _coconut_match_set_name_p  #76 (line in Coconut source)
-
-                return p  #76 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #77 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #77 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #77 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #77 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_1, ReadP):  #77 (line in Coconut source)
-                    _coconut_match_set_name_p = _coconut_match_temp_1  #77 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #77 (line in Coconut source)
-                        _coconut_match_check_0 = True  #77 (line in Coconut source)
-            if _coconut_match_check_0:  #77 (line in Coconut source)
-                p = _coconut_match_set_name_p  #77 (line in Coconut source)
-
-                return _coconut_tail_call_of(lift)(p)  #77 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #71 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #71 (line in Coconut source)
         if not _coconut_match_check_0:  #78 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #78 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #78 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #78 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_2, Polymorphic):  #78 (line in Coconut source)
-                    _coconut_match_set_name_p = _coconut_match_temp_2  #78 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #78 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_0, ReadPrec):  #78 (line in Coconut source)
+                    _coconut_match_set_name_p = _coconut_match_temp_0  #78 (line in Coconut source)
                     if not _coconut_match_kwargs:  #78 (line in Coconut source)
                         _coconut_match_check_0 = True  #78 (line in Coconut source)
             if _coconut_match_check_0:  #78 (line in Coconut source)
                 p = _coconut_match_set_name_p  #78 (line in Coconut source)
 
-                return _coconut_tail_call_of(T.cast)(ReadPrec, (asTypeOf)(p, pfail))  #78 (line in Coconut source)
+                return p  #78 (line in Coconut source)
 
         if not _coconut_match_check_0:  #79 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #79 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #79 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #79 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #79 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_3  #79 (line in Coconut source)
-                if not _coconut_match_kwargs:  #79 (line in Coconut source)
-                    _coconut_match_check_0 = True  #79 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #79 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_1, ReadP):  #79 (line in Coconut source)
+                    _coconut_match_set_name_p = _coconut_match_temp_1  #79 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #79 (line in Coconut source)
+                        _coconut_match_check_0 = True  #79 (line in Coconut source)
             if _coconut_match_check_0:  #79 (line in Coconut source)
                 p = _coconut_match_set_name_p  #79 (line in Coconut source)
 
-                raise TypeError(f"expected a ReadPrec parser, got {p!r}")  #80 (line in Coconut source)
+                return _coconut_tail_call_of(lift)(p)  #79 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #80 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #80 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #80 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #80 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_2, Polymorphic):  #80 (line in Coconut source)
+                    _coconut_match_set_name_p = _coconut_match_temp_2  #80 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #80 (line in Coconut source)
+                        _coconut_match_check_0 = True  #80 (line in Coconut source)
+            if _coconut_match_check_0:  #80 (line in Coconut source)
+                p = _coconut_match_set_name_p  #80 (line in Coconut source)
+
+                return _coconut_tail_call_of(T.cast)(ReadPrec, (asTypeOf)(p, pfail))  #80 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #81 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #81 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #81 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #81 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_3  #81 (line in Coconut source)
+                if not _coconut_match_kwargs:  #81 (line in Coconut source)
+                    _coconut_match_check_0 = True  #81 (line in Coconut source)
+            if _coconut_match_check_0:  #81 (line in Coconut source)
+                p = _coconut_match_set_name_p  #81 (line in Coconut source)
+
+                raise TypeError(f"expected a ReadPrec parser, got {p!r}")  #82 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #69 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def asReadPrec:', _coconut_match_args, _coconut_match_kwargs)  #69 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #71 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def asReadPrec:', _coconut_match_args, _coconut_match_kwargs)  #71 (line in Coconut source)
 
 
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #83 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #85 (line in Coconut source)
 
-def lift(p: ReadP[_coconut_typevar_A_1]) -> ReadPrec[_coconut_typevar_A_1]:  #83 (line in Coconut source)
+def lift(p: ReadP[_coconut_typevar_A_1]) -> ReadPrec[_coconut_typevar_A_1]:  #85 (line in Coconut source)
     """
     lift :: ReadP a -> ReadPrec a
     -- p, at any precedence
-    """  #87 (line in Coconut source)
-    return ReadPrec(lambda _: p)  #88 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return ReadPrec(lambda _: p)  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lift)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lift)  #85 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #91 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #93 (line in Coconut source)
 
-def prec(n: Prec, p: ReadPrec[_coconut_typevar_A_2]) -> ReadPrec[_coconut_typevar_A_2]:  #91 (line in Coconut source)
+def prec(n: Prec, p: ReadPrec[_coconut_typevar_A_2]) -> ReadPrec[_coconut_typevar_A_2]:  #93 (line in Coconut source)
     """
     prec :: Prec -> ReadPrec a -> ReadPrec a
     -- p at precedence n, if the context's precedence is at most n (and
     --  nothing otherwise)
-    """  #96 (line in Coconut source)
-    return ReadPrec(lambda c: p.run(n) if c <= n else _P.pfail)  #97 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    return ReadPrec(lambda c: p.run(n) if c <= n else _P.pfail)  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prec)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prec)  #93 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #100 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #102 (line in Coconut source)
 
-def step(p: ReadPrec[_coconut_typevar_A_3]) -> ReadPrec[_coconut_typevar_A_3]:  #100 (line in Coconut source)
+def step(p: ReadPrec[_coconut_typevar_A_3]) -> ReadPrec[_coconut_typevar_A_3]:  #102 (line in Coconut source)
     """
     step :: ReadPrec a -> ReadPrec a
     -- p at one more than the context's precedence
-    """  #104 (line in Coconut source)
-    return ReadPrec(lambda c: p.run(c + 1))  #105 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    return ReadPrec(lambda c: p.run(c + 1))  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(step)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(step)  #102 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #108 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #110 (line in Coconut source)
 
-def reset(p: ReadPrec[_coconut_typevar_A_4]) -> ReadPrec[_coconut_typevar_A_4]:  #108 (line in Coconut source)
+def reset(p: ReadPrec[_coconut_typevar_A_4]) -> ReadPrec[_coconut_typevar_A_4]:  #110 (line in Coconut source)
     """
     reset :: ReadPrec a -> ReadPrec a
     -- p at minPrec, as inside parentheses
-    """  #112 (line in Coconut source)
-    return ReadPrec(lambda _: p.run(minPrec))  #113 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return ReadPrec(lambda _: p.run(minPrec))  #115 (line in Coconut source)
 
 
 #: get :: ReadPrec Char
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reset)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reset)  #110 (line in Coconut source)
 
 
-get: ReadPrec[str] = lift(_P.get)  #117 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #117 (line in Coconut source)
+get: ReadPrec[str] = lift(_P.get)  #119 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #119 (line in Coconut source)
 
 #: look :: ReadPrec String
-look: ReadPrec[str] = lift(_P.look)  #120 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #120 (line in Coconut source)
+look: ReadPrec[str] = lift(_P.look)  #122 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #122 (line in Coconut source)
 
 #: pfail :: ReadPrec a
-pfail: ReadPrec = lift(_P.pfail)  #123 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #123 (line in Coconut source)
+pfail: ReadPrec = lift(_P.pfail)  #125 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #125 (line in Coconut source)
 
 
-def choice2(p: ReadPrec, q: ReadPrec) -> ReadPrec:  #126 (line in Coconut source)
+def choice2(p: ReadPrec, q: ReadPrec) -> ReadPrec:  #128 (line in Coconut source)
     """
     (+++) :: ReadPrec a -> ReadPrec a -> ReadPrec a
     -- symmetric choice
-    """  #130 (line in Coconut source)
-    return ReadPrec(lambda n: _P.choice2(p.run(n), q.run(n)))  #131 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return ReadPrec(lambda n: _P.choice2(p.run(n), q.run(n)))  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(choice2)  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(choice2)  #128 (line in Coconut source)
 
 
-def leftChoice(p: ReadPrec, q: ReadPrec) -> ReadPrec:  #134 (line in Coconut source)
+def leftChoice(p: ReadPrec, q: ReadPrec) -> ReadPrec:  #136 (line in Coconut source)
     """
     (<++) :: ReadPrec a -> ReadPrec a -> ReadPrec a
     -- left-biased choice: q's parses only if p has none
-    """  #138 (line in Coconut source)
-    return ReadPrec(lambda n: _P.leftChoice(p.run(n), q.run(n)))  #139 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return ReadPrec(lambda n: _P.leftChoice(p.run(n), q.run(n)))  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(leftChoice)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(leftChoice)  #136 (line in Coconut source)
 
 
-_coconut_op_U2b_U2b_U2b = choice2  #144 (line in Coconut source)
-_coconut_op_U3c_U2b_U2b = leftChoice  #145 (line in Coconut source)
+_coconut_op_U2b_U2b_U2b = choice2  #146 (line in Coconut source)
+_coconut_op_U3c_U2b_U2b = leftChoice  #147 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #148 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #150 (line in Coconut source)
 
-def choice(ps: _coconut.typing.Iterable[ReadPrec[_coconut_typevar_A_5]]) -> ReadPrec[_coconut_typevar_A_5]:  #148 (line in Coconut source)
+def choice(ps: _coconut.typing.Iterable[ReadPrec[_coconut_typevar_A_5]]) -> ReadPrec[_coconut_typevar_A_5]:  #150 (line in Coconut source)
     """
     choice :: [ReadPrec a] -> ReadPrec a
-    """  #151 (line in Coconut source)
-    return reduce(choice2, ps, pfail)  #152 (line in Coconut source)
+    """  #153 (line in Coconut source)
+    return reduce(choice2, ps, pfail)  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(choice)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(choice)  #150 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #155 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #157 (line in Coconut source)
 
-@_coconut_tco  #155 (line in Coconut source)
-def readPrec_to_P(p: ReadPrec[_coconut_typevar_A_6], n: Prec) -> ReadP[_coconut_typevar_A_6]:  #155 (line in Coconut source)
+@_coconut_tco  #157 (line in Coconut source)
+def readPrec_to_P(p: ReadPrec[_coconut_typevar_A_6], n: Prec) -> ReadP[_coconut_typevar_A_6]:  #157 (line in Coconut source)
     """
     readPrec_to_P :: ReadPrec a -> (Int -> ReadP a)
-    """  #158 (line in Coconut source)
-    return _coconut_tail_call_of(asReadPrec(p).run)(n)  #159 (line in Coconut source)
+    """  #160 (line in Coconut source)
+    return _coconut_tail_call_of(asReadPrec(p).run)(n)  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readPrec_to_P)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readPrec_to_P)  #157 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #162 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #164 (line in Coconut source)
 
-def readP_to_Prec(func: _coconut.typing.Callable[[int], ReadP[_coconut_typevar_A_7]]) -> ReadPrec[_coconut_typevar_A_7]:  #162 (line in Coconut source)
+def readP_to_Prec(func: _coconut.typing.Callable[[int], ReadP[_coconut_typevar_A_7]]) -> ReadPrec[_coconut_typevar_A_7]:  #164 (line in Coconut source)
     """
     readP_to_Prec :: (Int -> ReadP a) -> ReadPrec a
-    """  #165 (line in Coconut source)
-    return ReadPrec(func)  #166 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return ReadPrec(func)  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readP_to_Prec)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readP_to_Prec)  #164 (line in Coconut source)
 
 
-def readPrec_to_S(p: ReadPrec, n: Prec) -> ReadS[T.Any]:  #169 (line in Coconut source)
+def readPrec_to_S(p: ReadPrec, n: Prec) -> ReadS[T.Any]:  #171 (line in Coconut source)
     """
     readPrec_to_S :: ReadPrec a -> (Int -> ReadS a)
-    """  #172 (line in Coconut source)
-    return _coconut_partial(readP_to_S, readPrec_to_P(p, n))  #173 (line in Coconut source)
+    """  #174 (line in Coconut source)
+    return _coconut_partial(readP_to_S, readPrec_to_P(p, n))  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readPrec_to_S)  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readPrec_to_S)  #171 (line in Coconut source)
 
 
-def readS_to_Prec(func: _coconut.typing.Callable[[Prec], ReadS[T.Any]]) -> ReadPrec:  #176 (line in Coconut source)
+def readS_to_Prec(func: _coconut.typing.Callable[[Prec], ReadS[T.Any]]) -> ReadPrec:  #178 (line in Coconut source)
     """
     readS_to_Prec :: (Int -> ReadS a) -> ReadPrec a
     -- e.g. readS_to_Prec(n => readsPrec$(n)) reads any value Read knows
-    """  #180 (line in Coconut source)
-    return ReadPrec(lambda n: readS_to_P(func(n)))  #181 (line in Coconut source)
+    """  #182 (line in Coconut source)
+    return ReadPrec(lambda n: readS_to_P(func(n)))  #183 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readS_to_Prec)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readS_to_Prec)  #178 (line in Coconut source)
 
 
-__all__ = [  #184 (line in Coconut source)
-    "ReadPrec",  #185 (line in Coconut source)
-    "Prec",  #186 (line in Coconut source)
-    "minPrec",  #187 (line in Coconut source)
-    "asReadPrec",  #188 (line in Coconut source)
-    "lift",  #189 (line in Coconut source)
-    "prec",  #190 (line in Coconut source)
-    "step",  #191 (line in Coconut source)
-    "reset",  #192 (line in Coconut source)
-    "get",  #193 (line in Coconut source)
-    "look",  #194 (line in Coconut source)
-    "pfail",  #195 (line in Coconut source)
-    "choice2",  #196 (line in Coconut source)
-    "leftChoice",  #197 (line in Coconut source)
-    "choice",  #198 (line in Coconut source)
-    "readPrec_to_P",  #199 (line in Coconut source)
-    "readP_to_Prec",  #200 (line in Coconut source)
-    "readPrec_to_S",  #201 (line in Coconut source)
-    "readS_to_Prec", "_coconut_op_U2b_U2b_U2b", "_coconut_op_U3c_U2b_U2b"]  #202 (line in Coconut source)
+__all__ = [  #186 (line in Coconut source)
+    "ReadPrec",  #187 (line in Coconut source)
+    "Prec",  #188 (line in Coconut source)
+    "minPrec",  #189 (line in Coconut source)
+    "asReadPrec",  #190 (line in Coconut source)
+    "lift",  #191 (line in Coconut source)
+    "prec",  #192 (line in Coconut source)
+    "step",  #193 (line in Coconut source)
+    "reset",  #194 (line in Coconut source)
+    "get",  #195 (line in Coconut source)
+    "look",  #196 (line in Coconut source)
+    "pfail",  #197 (line in Coconut source)
+    "choice2",  #198 (line in Coconut source)
+    "leftChoice",  #199 (line in Coconut source)
+    "choice",  #200 (line in Coconut source)
+    "readPrec_to_P",  #201 (line in Coconut source)
+    "readP_to_Prec",  #202 (line in Coconut source)
+    "readPrec_to_S",  #203 (line in Coconut source)
+    "readS_to_Prec", "_coconut_op_U2b_U2b_U2b", "_coconut_op_U3c_U2b_U2b"]  #204 (line in Coconut source)

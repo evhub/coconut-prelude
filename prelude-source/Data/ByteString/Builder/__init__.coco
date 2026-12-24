@@ -80,7 +80,12 @@ def byteStringHex(bs: bytes) -> Builder =
 lazyByteStringHex = byteStringHex
 
 
-def _fixed(size: int, order: T.Literal["big", "little"], signed: bool, n: int) -> Builder =
+def _fixed(
+    size: int,
+    order: T.Literal["big", "little"],
+    signed: bool,
+    n: int,
+) -> Builder =
     Builder(int(n).to_bytes(size, order, signed=signed))
 
 

@@ -18,10 +18,19 @@ from prelude.Network.Wai import responseLBS
 from prelude.Network.Wai.Handler.Warp import testWithApplication as withApplication
 from prelude.Network.Wai.Handler.WebSockets import websocketsOr
 from prelude.Network.WebSockets import *  # NOQA (every name)
-from prelude.Network.WebSockets.Extensions.Description import ExtensionDescription, parseExtensionDescriptions
+from prelude.Network.WebSockets.Extensions.Description import (
+    ExtensionDescription,
+    parseExtensionDescriptions,
+)
 from prelude.Network.WebSockets.Hybi13 import encodeMessage
 from prelude.Network.WebSockets.Hybi13.Demultiplex import (
-    ContinuationFrame, DemultiplexContinue, DemultiplexError, DemultiplexSuccess, Frame, PingFrame, TextFrame,
+    ContinuationFrame,
+    DemultiplexContinue,
+    DemultiplexError,
+    DemultiplexSuccess,
+    Frame,
+    PingFrame,
+    TextFrame,
     demultiplex, emptyDemultiplexState,
 )
 from prelude.Network.WebSockets.Hybi13.Mask import maskPayload
@@ -30,7 +39,10 @@ from prelude.tests.helpers import raised
 
 
 def test_masking() -> None:
-    assert maskPayload(Just(b"\x01\x02\x03\x04"), b"\0\0\0\0\0\1") == b"\x01\x02\x03\x04\x01\x03"
+    assert (
+        maskPayload(Just(b"\x01\x02\x03\x04"), b"\0\0\0\0\0\1")
+        == b"\x01\x02\x03\x04\x01\x03"
+    )
     assert [maskPayload(Just(b"abcd"), maskPayload(Just(b"abcd"), b"x" * n)) for n in range(9)] == [
         b"x" * n for n in range(9)
     ]
@@ -39,18 +51,36 @@ def test_masking() -> None:
 def test_encoding() -> None:
     # (examples from the RFC)
     assert encodeMessage(ServerConnection(), Data(Text(b"Hello"))) == b"\x81\x05Hello"
-    assert encodeMessage(ServerConnection(), Data(Binary(bytes(256))))[:4] == b"\x82\x7e\x01\x00"
-    assert encodeMessage(ServerConnection(), Data(Binary(bytes(65536))))[:10] == b"\x82\x7f\0\0\0\0\0\x01\0\0"
-    assert encodeMessage(ServerConnection(), Control(Close(1000, b"ok"))) == b"\x88\x04\x03\xe8ok"
+    assert (
+        encodeMessage(ServerConnection(), Data(Binary(bytes(256))))[:4]
+        == b"\x82\x7e\x01\x00"
+    )
+    assert (
+        encodeMessage(ServerConnection(), Data(Binary(bytes(65536))))[:10]
+        == b"\x82\x7f\0\0\0\0\0\x01\0\0"
+    )
+    assert (
+        encodeMessage(ServerConnection(), Control(Close(1000, b"ok")))
+        == b"\x88\x04\x03\xe8ok"
+    )
     masked = encodeMessage(ClientConnection(), Data(Text(b"Hello")))
-    assert masked[:2] == b"\x81\x85" and maskPayload(Just(masked[2:6]), masked[6:]) == b"Hello"
+    assert (
+        masked[:2] == b"\x81\x85"
+        and maskPayload(Just(masked[2:6]), masked[6:]) == b"Hello"
+    )
 
 
 def test_demultiplex() -> None:
-    def frame(fin: bool, tp: T.Any, payload: bytes) -> Frame = Frame(fin, False, False, False, tp, payload)
-    first, state1 = demultiplex(NoSizeLimit(), emptyDemultiplexState, frame(False, TextFrame(), b"Hel"))
+    def frame(fin: bool, tp: T.Any, payload: bytes) -> Frame = Frame(
+        fin, False, False, False, tp, payload
+    )
+    first, state1 = demultiplex(
+        NoSizeLimit(), emptyDemultiplexState, frame(False, TextFrame(), b"Hel")
+    )
     ping, state2 = demultiplex(NoSizeLimit(), state1, frame(True, PingFrame(), b"p"))
-    last, state3 = demultiplex(NoSizeLimit(), state2, frame(True, ContinuationFrame(), b"lo"))
+    last, state3 = demultiplex(
+        NoSizeLimit(), state2, frame(True, ContinuationFrame(), b"lo")
+    )
     assert (first, ping, last, state3) == (
         DemultiplexContinue(),
         DemultiplexSuccess(Control(Ping(b"p"))),
@@ -58,7 +88,9 @@ def test_demultiplex() -> None:
         emptyDemultiplexState,
     )
     large, _ = demultiplex(AtMost(4), state1, frame(True, ContinuationFrame(), b"lo"))
-    wrong, _ = demultiplex(NoSizeLimit(), emptyDemultiplexState, frame(True, ContinuationFrame(), b""))
+    wrong, _ = demultiplex(
+        NoSizeLimit(), emptyDemultiplexState, frame(True, ContinuationFrame(), b"")
+    )
     assert [type(result.error) for result in (large, wrong) if result `isinstance` DemultiplexError] == [
         ParseException, CloseRequest
     ]
@@ -66,18 +98,30 @@ def test_demultiplex() -> None:
 
 def test_extension_descriptions() -> None:
     assert parseExtensionDescriptions(b"permessage-deflate; client_max_window_bits, x; a=1") == Right([
-        ExtensionDescription(b"permessage-deflate", [(b"client_max_window_bits", nothing)]),
+        ExtensionDescription(
+            b"permessage-deflate", [(b"client_max_window_bits", nothing)]
+        ),
         ExtensionDescription(b"x", [(b"a", Just(b"1"))]),
     ])
     assert (NoSizeLimit() <> AtMost(3), AtMost(2) <> AtMost(3)) == (AtMost(3), AtMost(2))
 
 
-def connected[A](options: ConnectionOptions, server: PendingConnection -> IO[T.Any], client: T.Any -> IO[A]) -> A:
+def connected[A](
+    options: ConnectionOptions,
+    server: PendingConnection -> IO[T.Any],
+    client: T.Any -> IO[A],
+) -> A:
     """Runs both sides, over a pair of sockets; the client gets a stream."""
     left, right = socket.socketpair()
-    serving = makePendingConnection(left, options) `bind` server `finally_` IO(left.close)
+    serving = (
+        makePendingConnection(left, options) `bind` server `finally_` IO(left.close)
+    )
     try:
-        return unIO(withAsync(try_(serving, ConnectionException), _ => client(makeSocketStream(right))))
+        return unIO(
+            withAsync(
+                try_(serving, ConnectionException), _ => client(makeSocketStream(right))
+            )
+        )
     finally:
         right.close()
 
@@ -85,9 +129,15 @@ def connected[A](options: ConnectionOptions, server: PendingConnection -> IO[T.A
 def run[A](
     server: PendingConnection -> IO[T.Any],
     client: Connection -> IO[A],
-    options: ConnectionOptions = defaultConnectionOptions
+    options: ConnectionOptions = defaultConnectionOptions,
 ) -> A =
-    connected(options, server, stream => runClientWithStream(stream, "example.com", "/chat?x=1", options, [], client))
+    connected(
+        options,
+        server,
+        stream => runClientWithStream(
+            stream, "example.com", "/chat?x=1", options, [], client
+        ),
+    )
 
 
 @do
@@ -107,10 +157,16 @@ def test_echo() -> None:
         await sendPing(connection, b"are you there?")
         pong = await receive(connection)
         await sendClose(connection, "bye")
-        return try_(receiveData(str, connection)) `bind` (closed => pure((text, one, len(two), pong, closed)))
+        return try_(receiveData(str, connection)) `bind` (
+            closed => pure((text, one, len(two), pong, closed))
+        )
 
     assert run(echo, client) == (
-        "héllo", b"1", 100000, Control(Pong(b"are you there?")), Left(CloseRequest(1000, b"bye"))
+        "héllo",
+        b"1",
+        100000,
+        Control(Pong(b"are you there?")),
+        Left(CloseRequest(1000, b"bye")),
     )
 
 
@@ -119,17 +175,29 @@ def test_requests() -> None:
     async def server(pending: PendingConnection) -> IO[T.Any]:
         head = pending.pendingRequest
         connection = await acceptRequestWith(
-            pending, AcceptRequest(Just(getRequestSubprotocols(head)[-1]), [(mk(b"X-Mine"), b"1")])
+            pending,
+            AcceptRequest(
+                Just(getRequestSubprotocols(head)[-1]), [(mk(b"X-Mine"), b"1")]
+            ),
         )
         return sendTextData(connection, head.requestPath)
 
     asked = connected(defaultConnectionOptions, server, stream => runClientWithStream(
-        stream, "h", "/a", defaultConnectionOptions, [(mk(b"Sec-WebSocket-Protocol"), b"one, two")], receiveData$(str)
+        stream,
+        "h",
+        "/a",
+        defaultConnectionOptions,
+        [(mk(b"Sec-WebSocket-Protocol"), b"one, two")],
+        receiveData$(str),
     ))
     assert asked == "/a"
     refused = raised(() => run(rejectRequest$(?, b"no"), const(pure(()))))
     assert refused `isinstance` RequestRejected and refused.args[1].responseCode == 400
-    odd = raised(() => run(rejectRequestWith$(?, RejectRequest(404, b"Not Found")), const(pure(()))))
+    odd = raised(
+        () => run(
+            rejectRequestWith$(?, RejectRequest(404, b"Not Found")), const(pure(()))
+        )
+    )
     assert odd `isinstance` MalformedResponse
     gone = raised(() => run(const(pure(())), const(pure(()))))
     assert gone `isinstance` (OtherHandshakeException, ConnectionClosed)
@@ -137,19 +205,33 @@ def test_requests() -> None:
 
 def test_compression() -> None:
     compressing = ConnectionOptions(
-        connectionCompressionOptions=PermessageDeflateCompression(defaultPermessageDeflate),
+        connectionCompressionOptions=PermessageDeflateCompression(
+            defaultPermessageDeflate
+        ),
         connectionMessageDataSizeLimit=AtMost(10000),
     )
     import zlib
 
     def client(stream: T.Any) -> IO[T.Any] = runClientWithStream(
-        stream, "h", "/", defaultConnectionOptions, [(mk(b"Sec-WebSocket-Extensions"), b"permessage-deflate")], talk
+        stream,
+        "h",
+        "/",
+        defaultConnectionOptions,
+        [(mk(b"Sec-WebSocket-Extensions"), b"permessage-deflate")],
+        talk,
     )
     squeezer = zlib.compressobj(wbits=-15)
     unsqueezer = zlib.decompressobj(-15)
 
     def squeezed(text: bytes) -> Message =
-        Data(Text((squeezer.compress(text) + squeezer.flush(zlib.Z_SYNC_FLUSH)).removesuffix(b"\0\0\xff\xff")), True)
+        Data(
+            Text(
+                (
+                    squeezer.compress(text) + squeezer.flush(zlib.Z_SYNC_FLUSH)
+                ).removesuffix(b"\0\0\xff\xff")
+            ),
+            True,
+        )
 
     @do
     async def talk(connection: Connection) -> IO[T.Any]:
@@ -162,9 +244,14 @@ def test_compression() -> None:
         return pure((first, second, ended))
 
     first, second, ended = connected(compressing, echo, client)
-    texts = [unsqueezer.decompress(m.message.payload + b"\0\0\xff\xff") for m in (first, second)]
+    texts = [
+        unsqueezer.decompress(m.message.payload + b"\0\0\xff\xff")
+        for m in (first, second)
+    ]
     assert (
-        texts == [b"hello " * 100] * 2 and first.rsv1 and len(second.message.payload) < len(first.message.payload) < 30
+        texts == [b"hello " * 100] * 2
+        and first.rsv1
+        and len(second.message.payload) < len(first.message.payload) < 30
     )
     assert ended `isinstance` Left
 
@@ -194,7 +281,11 @@ def test_ping_pong() -> None:
         connection = await acceptRequest(pending)
         # (the client doesn't receive, so it doesn't answer)
         return (
-            try_(withPingPong(PingPongOptions(1, 1), connection, receiveDataMessage ..> forever))
+            try_(
+                withPingPong(
+                    PingPongOptions(1, 1), connection, receiveDataMessage ..> forever
+                )
+            )
             `bind` putMVar$(outcome)
         )
 
@@ -208,7 +299,9 @@ async def with_server[A](app: ServerApp, client: int -> IO[A]) -> IO[A]:
     sock = await makeListenSocket("127.0.0.1", 0)
     port = sock.getsockname()[1]
     sock.close()
-    return withAsync(runServer("127.0.0.1", port, app), _ => threadDelay(200000) `seqM` client(port))
+    return withAsync(
+        runServer("127.0.0.1", port, app), _ => threadDelay(200000) `seqM` client(port)
+    )
 
 
 def test_server() -> None:
@@ -217,7 +310,14 @@ def test_server() -> None:
         await sendTextData(connection, "over TCP")
         return receiveData(str, connection)
 
-    assert unIO(with_server(echo, port => replicateM(3, runClient("127.0.0.1", port, "/", talk)))) == ["over TCP"] * 3
+    assert (
+        unIO(
+            with_server(
+                echo, port => replicateM(3, runClient("127.0.0.1", port, "/", talk))
+            )
+        )
+        == ["over TCP"] * 3
+    )
 
 
 def test_wai() -> None:

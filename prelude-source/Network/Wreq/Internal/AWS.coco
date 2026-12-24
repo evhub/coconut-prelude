@@ -16,7 +16,12 @@ from prelude.Data.ByteArray import convert
 from prelude.Data.CaseInsensitive import mk
 from prelude.Network.HTTP.Client import Request, _host_and_port, _replace_header
 from prelude.Network.HTTP.Client.Types import _simplify
-from prelude.Network.HTTP.Types.Header import HeaderName, _to_header, hAuthorization, hHost
+from prelude.Network.HTTP.Types.Header import (
+    HeaderName,
+    _to_header,
+    hAuthorization,
+    hHost,
+)
 from prelude.Network.HTTP.Types.URI import parseSimpleQuery, urlEncode
 from prelude.Network.Wreq.Types import AWSAuthVersion
 
@@ -38,7 +43,12 @@ def _raise_streamed() -> T.NoReturn:
     raise ValueError("signing a request to AWS needs its whole body, not a stream")
 
 
-def signRequest(version: AWSAuthVersion, key: bytes, secret: bytes, req: Request) -> IO[Request] =
+def signRequest(
+    version: AWSAuthVersion,
+    key: bytes,
+    secret: bytes,
+    req: Request,
+) -> IO[Request] =
     """
     signRequest :: AWSAuthVersion -> ByteString -> ByteString -> Request -> IO Request
     -- the service and region are found from the host
@@ -56,7 +66,15 @@ def signRequestFull(
     """
     signRequestFull :: AWSAuthVersion -> ByteString -> ByteString -> Maybe (ByteString, ByteString) -> Request -> IO Request
     """
-    IO(() => _sign(_datetime.datetime.now(_datetime.timezone.utc), key, secret, service_and_region, req))
+    IO(
+        () => _sign(
+            _datetime.datetime.now(_datetime.timezone.utc),
+            key,
+            secret,
+            service_and_region,
+            req,
+        )
+    )
 
 
 def _canonical(service: bytes, req: Request, headers: (bytes; bytes)[], body_hash: bytes) -> bytes =
@@ -76,7 +94,8 @@ def _canonical(service: bytes, req: Request, headers: (bytes; bytes)[], body_has
             else b"/".join(urlEncode(True, part) for part in req.path.split(b"/"))
         ) or b"/"
         query = sorted(
-            (urlEncode(True, name), urlEncode(True, value)) for name, value in parseSimpleQuery(req.queryString)
+            (urlEncode(True, name), urlEncode(True, value))
+            for name, value in parseSimpleQuery(req.queryString)
         )
 
 
@@ -92,11 +111,21 @@ def _sign(
     service, region = maybe(_service_and_region(req.host), ident, service_and_region)
     stamp = now.strftime("%Y%m%dT%H%M%SZ").encode()
     body_hash = _hex_hash(_body_of(req))
-    dated = _replace_header(_hDate, stamp, req._replace(requestHeaders=[*map(_to_header, req.requestHeaders)]))
-    ready = _replace_header(_hContentHash, body_hash, dated) if service == b"s3" else dated
+    dated = _replace_header(
+        _hDate,
+        stamp,
+        req._replace(requestHeaders=[*map(_to_header, req.requestHeaders)]),
+    )
+    ready = (
+        _replace_header(_hContentHash, body_hash, dated) if service == b"s3" else dated
+    )
     headers = sorted(
         (name.foldedCase, _re.sub(rb"[ \t]+", b" ", value.strip()))
-        for name, value in [(hHost, host), *(header for header in ready.requestHeaders if header[0] != hHost)]
+        for name,
+        value in [
+            (hHost, host),
+            *(header for header in ready.requestHeaders if header[0] != hHost),
+        ]
     )
     scope = b"/".join((stamp[:8], region, service, b"aws4_request"))
     to_sign = b"\n".join((
@@ -126,14 +155,20 @@ _DEFAULT_REGION = b"us-east-1"
 case def _service_and_region:
     """From the name of a host, such as dynamodb.us-west-2.amazonaws.com."""
     type(host: bytes) -> (bytes; bytes)
-    case(host if host.endswith((b".s3.amazonaws.com", b".s3-external-1.amazonaws.com"))) = (b"s3", _DEFAULT_REGION)
-    case(host if host in (b"s3.amazonaws.com", b"s3-external-1.amazonaws.com")) = (b"s3", _DEFAULT_REGION)
+    case(
+        host if host.endswith((b".s3.amazonaws.com", b".s3-external-1.amazonaws.com"))
+    ) = (b"s3", _DEFAULT_REGION)
+    case(
+        host if host in (b"s3.amazonaws.com", b"s3-external-1.amazonaws.com")
+    ) = (b"s3", _DEFAULT_REGION)
     case(host if b".s3-" in host) = (b"s3", host.rpartition(b".s3-")[2].split(b".")[0])
     case(host if host.startswith(b"s3-")) = (b"s3", host[3:].split(b".")[0])
     case(host if b".s3." in host) = (b"s3", host.rpartition(b".s3.")[2].split(b".")[0])
     case(host if b".execute-api." in host) = (b"execute-api", host.split(b".")[2])
     case(host if host.endswith(b".es.amazonaws.com")) = (b"es", host.split(b".")[1])
-    case(host if host.split(b".")[0].lower() in _NO_REGION) = (host.split(b".")[0].lower(), _DEFAULT_REGION)
+    case(
+        host if host.split(b".")[0].lower() in _NO_REGION
+    ) = (host.split(b".")[0].lower(), _DEFAULT_REGION)
     case(host if host.count(b".") >= 1) = (host.split(b".")[0], host.split(b".")[1])
     case(host) = (host, _DEFAULT_REGION)
 

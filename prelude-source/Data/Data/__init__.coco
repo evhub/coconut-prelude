@@ -35,7 +35,12 @@ union Fixity:
     data Infix()
 
 
-data Constr(conString: str, conType: T.Any, conFields: T.Tuple[str, ...] = (), value: T.Any = None):
+data Constr(
+    conString: str,
+    conType: T.Any,
+    conFields: T.Tuple[str, ...] = (),
+    value: T.Any = None,
+):
     """
     data Constr
     -- a constructor: its name, the type it belongs to, the names of its
@@ -46,7 +51,9 @@ data Constr(conString: str, conType: T.Any, conFields: T.Tuple[str, ...] = (), v
     def __show__(self) -> str = self.conString
 
     def __eq__(self, other: object) -> bool =
-        other `isinstance` Constr and (self.conType, self.conString) == (other.conType, other.conString)
+        other `isinstance` Constr and (self.conType, self.conString) == (
+            other.conType, other.conString
+        )
 
     def __hash__(self) -> int = hash((self.conType, self.conString))
 
@@ -72,7 +79,9 @@ case def toConstr:
     case(x `_is_plain_tuple`) = Constr("(" + "," * max(len(x) - 1, 0) + ")", tuple)
     case(x `isinstance` bool) = Constr(str(x), bool)
     case(None) = Constr("()", type(None))
-    case(x `isinstance` (int, float, complex, _Fraction, str, bytes)) = Constr(show(x), type(x), (), x)
+    case(
+        x `isinstance` (int, float, complex, _Fraction, str, bytes),
+    ) = Constr(show(x), type(x), (), x)
     case(x `_is_list`) = Constr("[]" if not x else "(:)", list)
     case(x `isinstance` (_Mapping, _Set)) = Constr("fromList", _canonical(type(x)))
     case(x) = Constr(type(x).__name__, _canonical(type(x)))
@@ -103,7 +112,9 @@ case def dataTypeConstrs:
     -- the constructors of a data type or a union, in order
     """
     type(tp: DataType) -> T.List[Constr]
-    case(DataType(_, tycon) if tycon is bool) = [Constr("False", bool), Constr("True", bool)]
+    case(DataType(_, tycon) if tycon is bool) = [
+        Constr("False", bool), Constr("True", bool)
+    ]
     case(DataType(_, tycon) if tycon is list) = [Constr("[]", list), Constr("(:)", list)]
     case(DataType(_, tycon) if tycon `isinstance` type and _union_variants(tycon)) =
         [_data_constr(cls) for cls in _union_variants(tycon)]
@@ -126,7 +137,9 @@ def readConstr(tp: DataType, name: str) -> Maybe[Constr] =
     -- the constructor of tp called name
     """
     Just(found) if (
-        found := next((con for con in dataTypeConstrs(tp) if con.conString == name), None)
+        found := next(
+            (con for con in dataTypeConstrs(tp) if con.conString == name), None
+        )
     ) is not None else nothing
 
 
@@ -209,7 +222,11 @@ def gmapQ[R](func: T.Any -> R, x: T.Any) -> T.List[R] =
     gmapQ :: Data a => (forall d. Data d => d -> u) -> a -> [u]
     -- func of each immediate child of x
     """
-    method(x, "__gmapQ__")(func) if x `defines` "__gmapQ__" else [func(child) for child in _children(x)]
+    (
+        method(x, "__gmapQ__")(func)
+        if x `defines` "__gmapQ__"
+        else [func(child) for child in _children(x)]
+    )
 
 
 case def _children:
@@ -302,7 +319,11 @@ def _gmap_some(only_one: bool, func: T.Any -> T.Any, x: T.Any) -> T.Any =
         def step(acc: (T.List[T.Any]; bool), child: T.Any) -> T.Any =
             done, found = acc
             kept = pure((done + [child], found))
-            kept if only_one and found else (func(child) |> fmap$(new => (done + [new], True))) `alt` kept
+            (
+                kept
+                if only_one and found
+                else (func(child) |> fmap$(new => (done + [new], True))) `alt` kept
+            )
 
 
 def _collect(n: int, build: T.Any[] -> T.Any, args: T.Tuple[T.Any, ...] = ()) -> T.Any =
@@ -326,7 +347,11 @@ def gunfold(k: T.Any -> T.Any, z: T.Any -> T.Any, con: Constr) -> T.Any =
     -- builds a value made with con: k gives each argument to the (curried)
     --  constructor that z is called with
     """
-    reduce((acc, _) => k(acc), con.conFields, z(_collect(len(con.conFields), args => _build(con, args))))
+    reduce(
+        (acc, _) => k(acc),
+        con.conFields,
+        z(_collect(len(con.conFields), args => _build(con, args))),
+    )
 
 
 def _build(con: Constr, args: T.Any[]) -> T.Any =

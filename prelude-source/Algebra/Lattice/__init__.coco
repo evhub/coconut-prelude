@@ -52,7 +52,11 @@ def _is_transparent(x: T.Any) -> bool = x `isinstance` _transparent
 
 def _has_operator(x: T.Any, name: str) -> bool =
     """Whether that's join or meet for x (which it isn't for a number or a type)."""
-    x `defines` name and not x `isinstance` type and (x `isinstance` bool or not x `isinstance` _Number)
+    (
+        x `defines` name
+        and not x `isinstance` type
+        and (x `isinstance` bool or not x `isinstance` _Number)
+    )
 
 
 def _is_kind(example: T.Any, kind: T.Any) -> bool =
@@ -217,7 +221,9 @@ data Join[A](getJoin: A) from Newtype:
     -- the Monoid of join
     """
 
-    def __mappend__(self, other: Join[A]) -> Join[A] = Join(join(self.getJoin, other.getJoin))
+    def __mappend__(self, other: Join[A]) -> Join[A] = Join(
+        join(self.getJoin, other.getJoin)
+    )
 
     @staticmethod
     def __mempty__() -> Join[T.Any] = Join(bottom)
@@ -232,7 +238,9 @@ data Meet[A](getMeet: A) from Newtype:
     -- the Monoid of meet
     """
 
-    def __mappend__(self, other: Meet[A]) -> Meet[A] = Meet(meet(self.getMeet, other.getMeet))
+    def __mappend__(self, other: Meet[A]) -> Meet[A] = Meet(
+        meet(self.getMeet, other.getMeet)
+    )
 
     @staticmethod
     def __mempty__() -> Meet[T.Any] = Meet(top)

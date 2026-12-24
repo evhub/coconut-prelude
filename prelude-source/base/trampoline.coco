@@ -35,7 +35,13 @@ def drive(
     next_cont, rest = conts
     next_m = next_cont(result)
     # (most continuations return an action of the right monad already)
-    return drive(next_m if type(next_m) is type(m) else resolve(next_m), step, new_state, resolve, rest)
+    return drive(
+        next_m if type(next_m) is type(m) else resolve(next_m),
+        step,
+        new_state,
+        resolve,
+        rest,
+    )
 
 
 data Stopped(m, conts):

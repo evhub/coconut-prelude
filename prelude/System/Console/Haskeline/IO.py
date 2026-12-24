@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x843dbcef
+# __coconut_hash__ = 0x3009360
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/IO.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -124,7 +124,7 @@ from prelude.System.Console.Haskeline.InputT import runInputT  #22 (line in Coco
 class InputState(_coconut.typing.NamedTuple("InputState", [("forkedThread", 'ThreadId'), ("requestVar", 'MVar[T.Any]'), ("subthreadFinished", 'MVar[Unit]')])):  #25 (line in Coconut source)
     """
     data InputState
-    """  #28 (line in Coconut source)
+    """  #32 (line in Coconut source)
 
 
     __slots__ = ()  #25 (line in Coconut source)
@@ -151,98 +151,99 @@ class InputState(_coconut.typing.NamedTuple("InputState", [("forkedThread", 'Thr
         __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('forkedThread', 'requestVar', 'subthreadFinished'))  #25 (line in Coconut source)
 
-@do  #31 (line in Coconut source)
-async def _serve(requests: MVar[T.Any]) -> InputT[IO, Unit]:  #32 (line in Coconut source)
-    request = await liftIO(takeMVar(requests))  #33 (line in Coconut source)
-    _coconut_case_match_to_0 = request  #34 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #35 (line in Coconut source)
-    if TYPE_CHECKING:  #35 (line in Coconut source)
-        _coconut_match_set_name_m = _coconut_sentinel  #35 (line in Coconut source)
-        _coconut_match_set_name_answer = _coconut_sentinel  #35 (line in Coconut source)
-        m = _coconut_sentinel  #35 (line in Coconut source)
-        answer = _coconut_sentinel  #35 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #35 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #35 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #35 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_temp_0[0]  #35 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #35 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_match_temp_1[0]  #35 (line in Coconut source)
-                _coconut_match_set_name_answer = _coconut_match_temp_1[1]  #35 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #35 (line in Coconut source)
-    if _coconut_case_match_check_0:  #35 (line in Coconut source)
-        m = _coconut_match_set_name_m  #35 (line in Coconut source)
-        answer = _coconut_match_set_name_answer  #35 (line in Coconut source)
-    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #35 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Just((m, answer)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #35 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #35 (line in Coconut source)
-        x = await asInputT(m)  #36 (line in Coconut source)
-        await liftIO(putMVar(answer, x))  #37 (line in Coconut source)
-        return _serve(requests)  #38 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #39 (line in Coconut source)
-        return pure(())  #40 (line in Coconut source)
+@do  #35 (line in Coconut source)
+async def _serve(requests: MVar[T.Any]) -> InputT[IO, Unit]:  #36 (line in Coconut source)
+    request = await liftIO(takeMVar(requests))  #37 (line in Coconut source)
+    _coconut_case_match_to_0 = request  #38 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #39 (line in Coconut source)
+    if TYPE_CHECKING:  #39 (line in Coconut source)
+        _coconut_match_set_name_m = _coconut_sentinel  #39 (line in Coconut source)
+        _coconut_match_set_name_answer = _coconut_sentinel  #39 (line in Coconut source)
+        m = _coconut_sentinel  #39 (line in Coconut source)
+        answer = _coconut_sentinel  #39 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #39 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #39 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #39 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_temp_0[0]  #39 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #39 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_temp_1[0]  #39 (line in Coconut source)
+                _coconut_match_set_name_answer = _coconut_match_temp_1[1]  #39 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #39 (line in Coconut source)
+    if _coconut_case_match_check_0:  #39 (line in Coconut source)
+        m = _coconut_match_set_name_m  #39 (line in Coconut source)
+        answer = _coconut_match_set_name_answer  #39 (line in Coconut source)
+    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #39 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Just((m, answer)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #39 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #39 (line in Coconut source)
+        x = await asInputT(m)  #40 (line in Coconut source)
+        await liftIO(putMVar(answer, x))  #41 (line in Coconut source)
+        return _serve(requests)  #42 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #43 (line in Coconut source)
+        return pure(())  #44 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_serve)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_serve)  #35 (line in Coconut source)
 
 
-@do  #43 (line in Coconut source)
-async def initializeInput(settings: Settings) -> IO[InputState]:  #44 (line in Coconut source)
+@do  #47 (line in Coconut source)
+async def initializeInput(settings: Settings) -> IO[InputState]:  #48 (line in Coconut source)
     """
     initializeInput :: Settings IO -> IO InputState
-    """  #47 (line in Coconut source)
-    requests: MVar[T.Any] = await newEmptyMVar  #48 (line in Coconut source)
-    finished: MVar[Unit] = await newEmptyMVar  #49 (line in Coconut source)
-    thread = await forkIO(finally_(runInputT(settings, _serve(requests)), putMVar(finished, ())))  #50 (line in Coconut source)
-    return pure(InputState(thread, requests, finished))  #51 (line in Coconut source)
+    """  #51 (line in Coconut source)
+    requests: MVar[T.Any] = await newEmptyMVar  #52 (line in Coconut source)
+    finished: MVar[Unit] = await newEmptyMVar  #53 (line in Coconut source)
+    thread = await forkIO(  #54 (line in Coconut source)
+        finally_(runInputT(settings, _serve(requests)), putMVar(finished, ())))  #55 (line in Coconut source)
+    return pure(InputState(thread, requests, finished))  #57 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(initializeInput)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(initializeInput)  #47 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def closeInput(state: InputState) -> IO[Unit]:  #54 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def closeInput(state: InputState) -> IO[Unit]:  #60 (line in Coconut source)
     """
     closeInput :: InputState -> IO ()
     -- wait for the lines that have been asked for, and then stop
-    """  #58 (line in Coconut source)
-    return _coconut_tail_call_of(putMVar(state.requestVar, Nothing()).__bind__)(lambda _: takeMVar(state.subthreadFinished))  #59 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return _coconut_tail_call_of(putMVar(state.requestVar, Nothing()).__bind__)(lambda _: takeMVar(state.subthreadFinished))  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(closeInput)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(closeInput)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #62 (line in Coconut source)
-def cancelInput(state: InputState) -> IO[Unit]:  #62 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def cancelInput(state: InputState) -> IO[Unit]:  #68 (line in Coconut source)
     """
     cancelInput :: InputState -> IO ()
     -- stop, even if a line is being read
-    """  #66 (line in Coconut source)
-    return _coconut_tail_call_of(killThread(state.forkedThread).__bind__)(lambda _: takeMVar(state.subthreadFinished))  #67 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of(killThread(state.forkedThread).__bind__)(lambda _: takeMVar(state.subthreadFinished))  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cancelInput)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cancelInput)  #68 (line in Coconut source)
 
 
-@do  #70 (line in Coconut source)
-async def queryInput(state: InputState, m: T.Any) -> IO[T.Any]:  #71 (line in Coconut source)
+@do  #76 (line in Coconut source)
+async def queryInput(state: InputState, m: T.Any) -> IO[T.Any]:  #77 (line in Coconut source)
     """
     queryInput :: InputState -> InputT IO a -> IO a
     -- run something, such as getInputLine
-    """  #75 (line in Coconut source)
-    answer: MVar[T.Any] = await newEmptyMVar  #76 (line in Coconut source)
-    await putMVar(state.requestVar, Just((m, answer)))  #77 (line in Coconut source)
-    return takeMVar(answer)  #78 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    answer: MVar[T.Any] = await newEmptyMVar  #82 (line in Coconut source)
+    await putMVar(state.requestVar, Just((m, answer)))  #83 (line in Coconut source)
+    return takeMVar(answer)  #84 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(queryInput)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(queryInput)  #76 (line in Coconut source)
 
 
-__all__ = [  #81 (line in Coconut source)
-    "queryInput",  #82 (line in Coconut source)
-    "InputState",  #83 (line in Coconut source)
-    "initializeInput",  #84 (line in Coconut source)
-    "closeInput",  #85 (line in Coconut source)
-    "cancelInput"]  #86 (line in Coconut source)
+__all__ = [  #87 (line in Coconut source)
+    "queryInput",  #88 (line in Coconut source)
+    "InputState",  #89 (line in Coconut source)
+    "initializeInput",  #90 (line in Coconut source)
+    "closeInput",  #91 (line in Coconut source)
+    "cancelInput"]  #92 (line in Coconut source)

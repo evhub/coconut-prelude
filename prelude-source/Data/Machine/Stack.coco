@@ -6,7 +6,16 @@ import typing as T
 
 from prelude.base.classes import bind, pure
 from prelude.Data.Machine.Plan import PlanT, awaits
-from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, force, stopped
+from prelude.Data.Machine.Type import (
+    Acting,
+    Await,
+    Later,
+    MachineT,
+    Yield,
+    acting,
+    force,
+    stopped,
+)
 
 
 union Stack[A]:
@@ -58,7 +67,11 @@ def _stack(up: T.Any, down: T.Any) -> T.Any:
                 case Yield(y, more):
                     return _stack(more, func(y))
                 case Await(use, request, or_else):
-                    return Await(x => _stack(use(x), waiting), request, Later(() => _stack(or_else, waiting)))
+                    return Await(
+                        x => _stack(use(x), waiting),
+                        request,
+                        Later(() => _stack(or_else, waiting)),
+                    )
                 case Acting(up_action):
                     return acting(up_action, _stack$(?, waiting))
                 case _:

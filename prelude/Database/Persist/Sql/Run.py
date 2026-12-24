@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xba718772
+# __coconut_hash__ = 0x2a9a51ed
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Database/Persist/Sql/Run.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -102,189 +102,207 @@ from prelude.Data.Pool import defaultPoolConfig  #12 (line in Coconut source)
 from prelude.Data.Pool import destroyAllResources  #12 (line in Coconut source)
 from prelude.Data.Pool import newPool  #12 (line in Coconut source)
 from prelude.Data.Pool import withResource  #12 (line in Coconut source)
-from prelude.Database.Persist.Sql.Raw import withBackend  #13 (line in Coconut source)
-from prelude.Database.Persist.SqlBackend import IsolationLevel  #14 (line in Coconut source)
-from prelude.Database.Persist.SqlBackend import SqlBackend  #14 (line in Coconut source)
-from prelude.Database.Persist.SqlBackend import SqlPersistT  #14 (line in Coconut source)
+from prelude.Database.Persist.Sql.Raw import withBackend  #19 (line in Coconut source)
+from prelude.Database.Persist.SqlBackend import IsolationLevel  #20 (line in Coconut source)
+from prelude.Database.Persist.SqlBackend import SqlBackend  #20 (line in Coconut source)
+from prelude.Database.Persist.SqlBackend import SqlPersistT  #20 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #17 (line in Coconut source)
-    ConnectionPool = _coconut.TypeAliasType("ConnectionPool", 'Pool[SqlBackend]')  # type: _coconut.typing.TypeAlias  #17 (line in Coconut source)
-else:  #17 (line in Coconut source)
-    ConnectionPool = _coconut_type_alias('ConnectionPool', 'Pool[SqlBackend]', _coconut.globals())  #17 (line in Coconut source)
+if TYPE_CHECKING:  #23 (line in Coconut source)
+    ConnectionPool = _coconut.TypeAliasType("ConnectionPool", 'Pool[SqlBackend]')  # type: _coconut.typing.TypeAlias  #23 (line in Coconut source)
+else:  #23 (line in Coconut source)
+    ConnectionPool = _coconut_type_alias('ConnectionPool', 'Pool[SqlBackend]', _coconut.globals())  #23 (line in Coconut source)
 
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #20 (line in Coconut source)
-
-@_coconut_tco  #20 (line in Coconut source)
-def _run_in(level: Maybe[IsolationLevel], action: SqlPersistT[_coconut_typevar_A_0], conn: SqlBackend) -> IO[_coconut_typevar_A_0]:  #20 (line in Coconut source)
-    return _coconut_tail_call_of(mask)(lambda restore:  #21 (line in Coconut source)
-        ((seqM)(conn.connBegin(level), onException(restore(_unwrapped(action, conn)), conn.connRollback))  #22 (line in Coconut source)
-        ).__bind__(lambda result: onException(conn.connCommit, conn.connRollback).__fmap__(const(result))))  #23 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_in)  #20 (line in Coconut source)
-
-
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #26 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #26 (line in Coconut source)
 
 @_coconut_tco  #26 (line in Coconut source)
-def _unwrapped(action: SqlPersistT[_coconut_typevar_A_1], conn: SqlBackend) -> IO[_coconut_typevar_A_1]:  #26 (line in Coconut source)
-    return _coconut_tail_call_of(asIO)(runResourceT(runReaderT(action, conn)))  #27 (line in Coconut source)
+def _run_in(  #26 (line in Coconut source)
+    level: Maybe[IsolationLevel],  #27 (line in Coconut source)
+    action: SqlPersistT[_coconut_typevar_A_0],  #28 (line in Coconut source)
+    conn: SqlBackend  #29 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_0]:  #30 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(lambda restore:  #31 (line in Coconut source)
+        ((seqM)(  #33 (line in Coconut source)
+        conn.connBegin(level),  #32 (line in Coconut source)
+        onException(restore(_unwrapped(action, conn)), conn.connRollback))  #33 (line in Coconut source)
+        ).__bind__(lambda result: onException(conn.connCommit, conn.connRollback).__fmap__(const(result))))  #34 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unwrapped)  #26 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_in)  #26 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #30 (line in Coconut source)
-
-@_coconut_tco  #30 (line in Coconut source)
-def runSqlConn(action: SqlPersistT[_coconut_typevar_A_2], conn: SqlBackend) -> IO[_coconut_typevar_A_2]:  #30 (line in Coconut source)
-    """
-    runSqlConn :: MonadUnliftIO m => ReaderT SqlBackend m a -> SqlBackend -> m a
-    """  #33 (line in Coconut source)
-    return _coconut_tail_call_of(_run_in)(nothing, action, conn)  #34 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSqlConn)  #30 (line in Coconut source)
-
-
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #37 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #37 (line in Coconut source)
 
 @_coconut_tco  #37 (line in Coconut source)
-def runSqlConnWithIsolation(action: SqlPersistT[_coconut_typevar_A_3], conn: SqlBackend, level: IsolationLevel) -> IO[_coconut_typevar_A_3]:  #37 (line in Coconut source)
+def _unwrapped(action: SqlPersistT[_coconut_typevar_A_1], conn: SqlBackend) -> IO[_coconut_typevar_A_1]:  #37 (line in Coconut source)
+    return _coconut_tail_call_of(asIO)(runResourceT(runReaderT(action, conn)))  #38 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unwrapped)  #37 (line in Coconut source)
+
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #41 (line in Coconut source)
+
+@_coconut_tco  #41 (line in Coconut source)
+def runSqlConn(action: SqlPersistT[_coconut_typevar_A_2], conn: SqlBackend) -> IO[_coconut_typevar_A_2]:  #41 (line in Coconut source)
+    """
+    runSqlConn :: MonadUnliftIO m => ReaderT SqlBackend m a -> SqlBackend -> m a
+    """  #44 (line in Coconut source)
+    return _coconut_tail_call_of(_run_in)(nothing, action, conn)  #45 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSqlConn)  #41 (line in Coconut source)
+
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #48 (line in Coconut source)
+
+@_coconut_tco  #48 (line in Coconut source)
+def runSqlConnWithIsolation(  #48 (line in Coconut source)
+    action: SqlPersistT[_coconut_typevar_A_3],  #49 (line in Coconut source)
+    conn: SqlBackend,  #50 (line in Coconut source)
+    level: IsolationLevel  #51 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_3]:  #52 (line in Coconut source)
     """
     runSqlConnWithIsolation :: MonadUnliftIO m => ReaderT SqlBackend m a -> SqlBackend -> IsolationLevel -> m a
-    """  #40 (line in Coconut source)
-    return _coconut_tail_call_of(_run_in)(Just(level), action, conn)  #41 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    return _coconut_tail_call_of(_run_in)(Just(level), action, conn)  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSqlConnWithIsolation)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSqlConnWithIsolation)  #48 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #44 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #59 (line in Coconut source)
 
-@_coconut_tco  #44 (line in Coconut source)
-def runSqlPool(action: SqlPersistT[_coconut_typevar_A_4], pool: ConnectionPool) -> IO[_coconut_typevar_A_4]:  #44 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def runSqlPool(action: SqlPersistT[_coconut_typevar_A_4], pool: ConnectionPool) -> IO[_coconut_typevar_A_4]:  #59 (line in Coconut source)
     """
     runSqlPool :: MonadUnliftIO m => ReaderT SqlBackend m a -> Pool SqlBackend -> m a
     -- with one of the pool's connections
-    """  #48 (line in Coconut source)
-    return _coconut_tail_call_of(withResource)(pool, _coconut_partial(runSqlConn, action))  #49 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call_of(withResource)(pool, _coconut_partial(runSqlConn, action))  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSqlPool)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSqlPool)  #59 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #52 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #67 (line in Coconut source)
 
-@_coconut_tco  #52 (line in Coconut source)
-def runSqlPoolWithIsolation(action: SqlPersistT[_coconut_typevar_A_5], pool: ConnectionPool, level: IsolationLevel) -> IO[_coconut_typevar_A_5]:  #52 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def runSqlPoolWithIsolation(  #67 (line in Coconut source)
+    action: SqlPersistT[_coconut_typevar_A_5],  #68 (line in Coconut source)
+    pool: ConnectionPool,  #69 (line in Coconut source)
+    level: IsolationLevel  #70 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_5]:  #71 (line in Coconut source)
     """
     runSqlPoolWithIsolation :: MonadUnliftIO m => ReaderT SqlBackend m a -> Pool SqlBackend -> IsolationLevel -> m a
-    """  #55 (line in Coconut source)
-    return _coconut_tail_call_of(withResource)(pool, lambda conn: runSqlConnWithIsolation(action, conn, level))  #56 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    return _coconut_tail_call_of(withResource)(pool, lambda conn: runSqlConnWithIsolation(action, conn, level))  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSqlPoolWithIsolation)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSqlPoolWithIsolation)  #67 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #59 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #78 (line in Coconut source)
 
-@_coconut_tco  #59 (line in Coconut source)
-def runSqlPoolNoTransaction(action: SqlPersistT[_coconut_typevar_A_6], pool: ConnectionPool) -> IO[_coconut_typevar_A_6]:  #59 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def runSqlPoolNoTransaction(action: SqlPersistT[_coconut_typevar_A_6], pool: ConnectionPool) -> IO[_coconut_typevar_A_6]:  #78 (line in Coconut source)
     """
     runSqlPoolNoTransaction :: ReaderT SqlBackend m a -> Pool SqlBackend -> Maybe IsolationLevel -> m a
     -- each statement is done at once, even if a later one fails
-    """  #63 (line in Coconut source)
-    return _coconut_tail_call_of(withResource)(pool, _coconut_partial(_unwrapped, action))  #64 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of(withResource)(pool, _coconut_partial(_unwrapped, action))  #83 (line in Coconut source)
 
 
 #: runSqlPersistMPool :: ReaderT SqlBackend (NoLoggingT (ResourceT IO)) a -> Pool SqlBackend -> IO a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSqlPoolNoTransaction)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSqlPoolNoTransaction)  #78 (line in Coconut source)
 
 
-runSqlPersistMPool = runSqlPool  #68 (line in Coconut source)
+runSqlPersistMPool = runSqlPool  #87 (line in Coconut source)
 
 #: runSqlPersistM :: ReaderT SqlBackend (NoLoggingT (ResourceT IO)) a -> SqlBackend -> IO a
-runSqlPersistM = runSqlConn  #71 (line in Coconut source)
+runSqlPersistM = runSqlConn  #90 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #74 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #93 (line in Coconut source)
 
-@_coconut_tco  #74 (line in Coconut source)
-def withSqlConn(open_: IO[SqlBackend], use: _coconut.typing.Callable[[SqlBackend], IO[_coconut_typevar_A_7]]) -> IO[_coconut_typevar_A_7]:  #74 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def withSqlConn(open_: IO[SqlBackend], use: _coconut.typing.Callable[[SqlBackend], IO[_coconut_typevar_A_7]]) -> IO[_coconut_typevar_A_7]:  #93 (line in Coconut source)
     """
     withSqlConn :: MonadUnliftIO m => (LogFunc -> IO SqlBackend) -> (SqlBackend -> m a) -> m a
     -- closes the connection at the end
-    """  #78 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(open_, ((lambda _coconut_obj: _coconut_obj.connClose) if TYPE_CHECKING else _coconut.operator.attrgetter("connClose")), use)  #79 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(open_, ((lambda _coconut_obj: _coconut_obj.connClose) if TYPE_CHECKING else _coconut.operator.attrgetter("connClose")), use)  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSqlConn)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSqlConn)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def createSqlPool(open_: IO[SqlBackend], size: int) -> IO[ConnectionPool]:  #82 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def createSqlPool(open_: IO[SqlBackend], size: int) -> IO[ConnectionPool]:  #101 (line in Coconut source)
     """
     createSqlPool :: MonadUnliftIO m => (LogFunc -> IO SqlBackend) -> Int -> m (Pool SqlBackend)
     -- at most size connections, which close if they aren't used for ten minutes
-    """  #86 (line in Coconut source)
-    return _coconut_tail_call_of(newPool)(defaultPoolConfig(open_, ((lambda _coconut_obj: _coconut_obj.connClose) if TYPE_CHECKING else _coconut.operator.attrgetter("connClose")), 600, size))  #87 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_tail_call_of(newPool)(defaultPoolConfig(open_, ((lambda _coconut_obj: _coconut_obj.connClose) if TYPE_CHECKING else _coconut.operator.attrgetter("connClose")), 600, size))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(createSqlPool)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(createSqlPool)  #101 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #90 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #109 (line in Coconut source)
 
-@_coconut_tco  #90 (line in Coconut source)
-def withSqlPool(open_: IO[SqlBackend], size: int, use: _coconut.typing.Callable[[ConnectionPool], IO[_coconut_typevar_A_8]]) -> IO[_coconut_typevar_A_8]:  #90 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def withSqlPool(  #109 (line in Coconut source)
+    open_: IO[SqlBackend],  #110 (line in Coconut source)
+    size: int,  #111 (line in Coconut source)
+    use: _coconut.typing.Callable[[ConnectionPool], IO[_coconut_typevar_A_8]]  #112 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_8]:  #113 (line in Coconut source)
     """
     withSqlPool :: MonadUnliftIO m => (LogFunc -> IO SqlBackend) -> Int -> (Pool SqlBackend -> m a) -> m a
-    """  #93 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(createSqlPool(open_, size), destroyAllResources, use)  #94 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(createSqlPool(open_, size), destroyAllResources, use)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSqlPool)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSqlPool)  #109 (line in Coconut source)
 
 
-@_coconut_tco  #97 (line in Coconut source)
-def transactionSave() -> SqlPersistT[Unit]:  #97 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def transactionSave() -> SqlPersistT[Unit]:  #120 (line in Coconut source)
     """
     transactionSave :: MonadIO m => ReaderT SqlBackend m ()
     -- commits the transaction so far, and starts a new one
-    """  #101 (line in Coconut source)
-    return _coconut_tail_call_of(withBackend)(lambda conn: (seqM)(conn.connCommit, conn.connBegin(nothing)))  #102 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend)(lambda conn: (seqM)(conn.connCommit, conn.connBegin(nothing)))  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transactionSave)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transactionSave)  #120 (line in Coconut source)
 
 
-@_coconut_tco  #105 (line in Coconut source)
-def transactionUndo() -> SqlPersistT[Unit]:  #105 (line in Coconut source)
+@_coconut_tco  #128 (line in Coconut source)
+def transactionUndo() -> SqlPersistT[Unit]:  #128 (line in Coconut source)
     """
     transactionUndo :: MonadIO m => ReaderT SqlBackend m ()
     -- undoes the transaction so far, and starts a new one
-    """  #109 (line in Coconut source)
-    return _coconut_tail_call_of(withBackend)(lambda conn: (seqM)(conn.connRollback, conn.connBegin(nothing)))  #110 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend)(lambda conn: (seqM)(conn.connRollback, conn.connBegin(nothing)))  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transactionUndo)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transactionUndo)  #128 (line in Coconut source)
 
 
-__all__ = [  #113 (line in Coconut source)
-    "runSqlConn",  #114 (line in Coconut source)
-    "runSqlConnWithIsolation",  #115 (line in Coconut source)
-    "runSqlPool",  #116 (line in Coconut source)
-    "runSqlPoolWithIsolation",  #117 (line in Coconut source)
-    "runSqlPoolNoTransaction",  #118 (line in Coconut source)
-    "runSqlPersistMPool",  #119 (line in Coconut source)
-    "runSqlPersistM",  #120 (line in Coconut source)
-    "withSqlConn",  #121 (line in Coconut source)
-    "createSqlPool",  #122 (line in Coconut source)
-    "withSqlPool",  #123 (line in Coconut source)
-    "transactionSave",  #124 (line in Coconut source)
-    "transactionUndo",  #125 (line in Coconut source)
-    "ConnectionPool"]  #126 (line in Coconut source)
+__all__ = [  #136 (line in Coconut source)
+    "runSqlConn",  #137 (line in Coconut source)
+    "runSqlConnWithIsolation",  #138 (line in Coconut source)
+    "runSqlPool",  #139 (line in Coconut source)
+    "runSqlPoolWithIsolation",  #140 (line in Coconut source)
+    "runSqlPoolNoTransaction",  #141 (line in Coconut source)
+    "runSqlPersistMPool",  #142 (line in Coconut source)
+    "runSqlPersistM",  #143 (line in Coconut source)
+    "withSqlConn",  #144 (line in Coconut source)
+    "createSqlPool",  #145 (line in Coconut source)
+    "withSqlPool",  #146 (line in Coconut source)
+    "transactionSave",  #147 (line in Coconut source)
+    "transactionUndo",  #148 (line in Coconut source)
+    "ConnectionPool"]  #149 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6978f64d
+# __coconut_hash__ = 0xd81e6cd0
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Expectations/Contrib.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -104,103 +104,103 @@ def annotate(message: str, action: IO[_coconut_typevar_A_0]) -> IO[_coconut_type
     -- puts the message before what any failure says
     """  #14 (line in Coconut source)
     @_coconut_tco  #15 (line in Coconut source)
-    def _coconut_lambda_0(failure: HUnitFailure):  #16 (line in Coconut source)
-        return _coconut_tail_call_of(throwIO)(HUnitFailure(_annotated(message, failure.reason), failure.location))  #16 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #15 (line in Coconut source)
-        lambda: {"HUnitFailure": lambda: HUnitFailure})  #16 (line in Coconut source)
+    def _coconut_lambda_0(failure: HUnitFailure):  #17 (line in Coconut source)
+        return _coconut_tail_call_of(throwIO)(  #17 (line in Coconut source)
+                    HUnitFailure(_annotated(message, failure.reason), failure.location))  #18 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"HUnitFailure": lambda: HUnitFailure})  #15 (line in Coconut source)
 
 
 
     return _coconut_tail_call_of(handle)((_coconut_lambda_0),  #15 (line in Coconut source)
-        action)  #17 (line in Coconut source)
+        action)  #21 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(annotate)  #10 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #21 (line in Coconut source)
-    @_coconut_tco  #21 (line in Coconut source)
-    def _annotated(message: str, reason: FailureReason) -> FailureReason:  #21 (line in Coconut source)
+if TYPE_CHECKING:  #25 (line in Coconut source)
+    @_coconut_tco  #25 (line in Coconut source)
+    def _annotated(message: str, reason: FailureReason) -> FailureReason:  #25 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #21 (line in Coconut source)
-            if _coconut.isinstance(reason, _coconut.unhandled_data_type(Reason, 1)[0] or Reason) or _coconut.isinstance(reason, _coconut.unhandled_data_type(ExpectedButGot, 3)[0] or ExpectedButGot):  #21 (line in Coconut source)
-                pass  #21 (line in Coconut source)
-            else:  #21 (line in Coconut source)
-                _coconut.match_must_be_total(reason)  #21 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Reason, 'Reason', 1)  # type: _coconut_matched_fields  #23 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, ExpectedButGot, 'ExpectedButGot', 3)  # type: _coconut_matched_fields  #24 (line in Coconut source)
-        if _coconut.isinstance(reason, Reason):  #23 (line in Coconut source)
-            text = _coconut.fields_of(Reason)(reason)[0]  #23 (line in Coconut source)
-            return Reason(_add(message, text))  #23 (line in Coconut source)
-        if _coconut.isinstance(reason, ExpectedButGot):  #24 (line in Coconut source)
-            preface = _coconut.fields_of(ExpectedButGot)(reason)[0]  #24 (line in Coconut source)
-            expected = _coconut.fields_of(ExpectedButGot)(reason)[1]  #24 (line in Coconut source)
-            actual = _coconut.fields_of(ExpectedButGot)(reason)[2]  #24 (line in Coconut source)
-            return ExpectedButGot(Just(_add(message, maybe("", ident, preface))), expected, actual)  #25 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #21 (line in Coconut source)
-else:  #21 (line in Coconut source)
-    @_coconut_tco  #21 (line in Coconut source)
-    @_coconut_match_params('2 message, reason', {"message": 'str', "reason": 'FailureReason', "return": 'FailureReason'})  #22 (line in Coconut source)
-    def _annotated(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #21 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #21 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #21 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #21 (line in Coconut source)
-        if not _coconut_match_check_0:  #23 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("message" not in _coconut_match_kwargs):  #23 (line in Coconut source)
-                _coconut_match_set_name_message = _coconut_match_args[0]  #23 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1]  #23 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Reason):  #23 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Reason, 'Reason', 1)  # type: _coconut_matched_fields  #23 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #23 (line in Coconut source)
-                        _coconut_match_set_name_text = _coconut_match_temp_1[0]  #23 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #23 (line in Coconut source)
-                            _coconut_match_check_0 = True  #23 (line in Coconut source)
-            if _coconut_match_check_0:  #23 (line in Coconut source)
-                message = _coconut_match_set_name_message  #23 (line in Coconut source)
-                text = _coconut_match_set_name_text  #23 (line in Coconut source)
-
-                return _coconut_tail_call_of(Reason)(_add(message, text))  #23 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #24 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("message" not in _coconut_match_kwargs):  #24 (line in Coconut source)
-                _coconut_match_set_name_message = _coconut_match_args[0]  #24 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1]  #24 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, ExpectedButGot):  #24 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, ExpectedButGot, 'ExpectedButGot', 3)  # type: _coconut_matched_fields  #24 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #24 (line in Coconut source)
-                        _coconut_match_set_name_preface = _coconut_match_temp_3[0]  #24 (line in Coconut source)
-                        _coconut_match_set_name_expected = _coconut_match_temp_3[1]  #24 (line in Coconut source)
-                        _coconut_match_set_name_actual = _coconut_match_temp_3[2]  #24 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #24 (line in Coconut source)
-                            _coconut_match_check_0 = True  #24 (line in Coconut source)
-            if _coconut_match_check_0:  #24 (line in Coconut source)
-                message = _coconut_match_set_name_message  #24 (line in Coconut source)
-                preface = _coconut_match_set_name_preface  #24 (line in Coconut source)
-                expected = _coconut_match_set_name_expected  #24 (line in Coconut source)
-                actual = _coconut_match_set_name_actual  #24 (line in Coconut source)
-
-                return _coconut_tail_call_of(ExpectedButGot)(Just(_add(message, maybe("", ident, preface))), expected, actual)  #25 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #25 (line in Coconut source)
+            if _coconut.isinstance(reason, _coconut.unhandled_data_type(Reason, 1)[0] or Reason) or _coconut.isinstance(reason, _coconut.unhandled_data_type(ExpectedButGot, 3)[0] or ExpectedButGot):  #25 (line in Coconut source)
+                pass  #25 (line in Coconut source)
+            else:  #25 (line in Coconut source)
+                _coconut.match_must_be_total(reason)  #25 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Reason, 'Reason', 1)  # type: _coconut_matched_fields  #27 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, ExpectedButGot, 'ExpectedButGot', 3)  # type: _coconut_matched_fields  #28 (line in Coconut source)
+        if _coconut.isinstance(reason, Reason):  #27 (line in Coconut source)
+            text = _coconut.fields_of(Reason)(reason)[0]  #27 (line in Coconut source)
+            return Reason(_add(message, text))  #27 (line in Coconut source)
+        if _coconut.isinstance(reason, ExpectedButGot):  #28 (line in Coconut source)
+            preface = _coconut.fields_of(ExpectedButGot)(reason)[0]  #28 (line in Coconut source)
+            expected = _coconut.fields_of(ExpectedButGot)(reason)[1]  #28 (line in Coconut source)
+            actual = _coconut.fields_of(ExpectedButGot)(reason)[2]  #28 (line in Coconut source)
+            return ExpectedButGot(Just(_add(message, maybe("", ident, preface))), expected, actual)  #29 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #25 (line in Coconut source)
+else:  #25 (line in Coconut source)
+    @_coconut_tco  #25 (line in Coconut source)
+    @_coconut_match_params('2 message, reason', {"message": 'str', "reason": 'FailureReason', "return": 'FailureReason'})  #26 (line in Coconut source)
+    def _annotated(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #25 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #21 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _annotated:', _coconut_match_args, _coconut_match_kwargs)  #21 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #25 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #25 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #25 (line in Coconut source)
+        if not _coconut_match_check_0:  #27 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("message" not in _coconut_match_kwargs):  #27 (line in Coconut source)
+                _coconut_match_set_name_message = _coconut_match_args[0]  #27 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1]  #27 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Reason):  #27 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Reason, 'Reason', 1)  # type: _coconut_matched_fields  #27 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #27 (line in Coconut source)
+                        _coconut_match_set_name_text = _coconut_match_temp_1[0]  #27 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #27 (line in Coconut source)
+                            _coconut_match_check_0 = True  #27 (line in Coconut source)
+            if _coconut_match_check_0:  #27 (line in Coconut source)
+                message = _coconut_match_set_name_message  #27 (line in Coconut source)
+                text = _coconut_match_set_name_text  #27 (line in Coconut source)
+
+                return _coconut_tail_call_of(Reason)(_add(message, text))  #27 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #28 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("message" not in _coconut_match_kwargs):  #28 (line in Coconut source)
+                _coconut_match_set_name_message = _coconut_match_args[0]  #28 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1]  #28 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, ExpectedButGot):  #28 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, ExpectedButGot, 'ExpectedButGot', 3)  # type: _coconut_matched_fields  #28 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #28 (line in Coconut source)
+                        _coconut_match_set_name_preface = _coconut_match_temp_3[0]  #28 (line in Coconut source)
+                        _coconut_match_set_name_expected = _coconut_match_temp_3[1]  #28 (line in Coconut source)
+                        _coconut_match_set_name_actual = _coconut_match_temp_3[2]  #28 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #28 (line in Coconut source)
+                            _coconut_match_check_0 = True  #28 (line in Coconut source)
+            if _coconut_match_check_0:  #28 (line in Coconut source)
+                message = _coconut_match_set_name_message  #28 (line in Coconut source)
+                preface = _coconut_match_set_name_preface  #28 (line in Coconut source)
+                expected = _coconut_match_set_name_expected  #28 (line in Coconut source)
+                actual = _coconut_match_set_name_actual  #28 (line in Coconut source)
+
+                return _coconut_tail_call_of(ExpectedButGot)(Just(_add(message, maybe("", ident, preface))), expected, actual)  #29 (line in Coconut source)
 
 
 
-
-def _add(message: str, text: str) -> str:  #28 (line in Coconut source)
-    return f"{message}\n{text}" if text else message  #28 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add)  #28 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #25 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _annotated:', _coconut_match_args, _coconut_match_kwargs)  #25 (line in Coconut source)
 
 
-__all__ = [  #31 (line in Coconut source)
-    "isLeft",  #32 (line in Coconut source)
-    "isRight",  #33 (line in Coconut source)
-    "annotate"]  #34 (line in Coconut source)
+
+
+def _add(message: str, text: str) -> str:  #32 (line in Coconut source)
+    return f"{message}\n{text}" if text else message  #32 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add)  #32 (line in Coconut source)
+
+
+__all__ = [  #35 (line in Coconut source)
+    "isLeft",  #36 (line in Coconut source)
+    "isRight",  #37 (line in Coconut source)
+    "annotate"]  #38 (line in Coconut source)

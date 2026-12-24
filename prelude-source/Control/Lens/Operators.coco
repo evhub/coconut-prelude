@@ -26,7 +26,15 @@ from prelude.Control.Lens.Fold import toListOf, itoListOf, preview, ipreview
 from prelude.Control.Lens.Getter import view, iview
 from prelude.Control.Lens.Indexed import icompose, indexBy
 from prelude.Control.Lens.Lens import overWith, overNew, overOld, modifyingWith
-from prelude.Control.Lens.Setter import over, iover, assign, modifying, imodifying, \set, iset
+from prelude.Control.Lens.Setter import (
+    over,
+    iover,
+    assign,
+    modifying,
+    imodifying,
+    \set,
+    iset,
+)
 from prelude.Control.Lens.Traversal import traverseOf, itraverseOf
 from prelude.Control.Lens.Type import (
     Optic,

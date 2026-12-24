@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x52951298
+# __coconut_hash__ = 0xa1e18028
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/Libyaml/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1059,79 +1059,84 @@ class YamlException(Exception):  #139 (line in Coconut source)
 
 
     def __eq__(self, other: T.Any) -> bool:  #150 (line in Coconut source)
-        return type(self) is type(other) and self.args == other.args  #150 (line in Coconut source)
+        return (type(self) is type(other) and self.args == other.args)  #151 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #152 (line in Coconut source)
-        return hash(self.args)  #152 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #152 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #152 (line in Coconut source)
-
-class YamlParseException(YamlException):  #155 (line in Coconut source)
-    """What's wrong with a document, what was being read, and where."""  #156 (line in Coconut source)
-    __match_args__ = ("yamlProblem", "yamlContext", "yamlProblemMark")  #157 (line in Coconut source)
-
-    def __init__(self, yamlProblem: str, yamlContext: str, yamlProblemMark: YamlMark) -> None:  #159 (line in Coconut source)
-        super().__init__(yamlProblem, yamlContext, yamlProblemMark)  #160 (line in Coconut source)
-        self.yamlContext = yamlContext  # NOQA (initialization)  #161 (line in Coconut source)
-        self.yamlProblemMark = yamlProblemMark  # NOQA (initialization)  #162 (line in Coconut source)
-
-
-    def __str__(self) -> str:  #164 (line in Coconut source)
-        return f"line {self.yamlProblemMark.yamlLine + 1}, column {self.yamlProblemMark.yamlColumn + 1}: " + (  #165 (line in Coconut source)
-            f"{self.yamlContext}: " if self.yamlContext else ""  #166 (line in Coconut source)
-            ) + self.yamlProblem  #167 (line in Coconut source)
+    def __hash__(self) -> int:  #154 (line in Coconut source)
+        return hash(self.args)  #154 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #165 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #165 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #154 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #154 (line in Coconut source)
 
-__all__ = [  #170 (line in Coconut source)
-    "Style",  #171 (line in Coconut source)
-    "SequenceStyle",  #172 (line in Coconut source)
-    "MappingStyle",  #173 (line in Coconut source)
-    "Tag",  #174 (line in Coconut source)
-    "Event",  #175 (line in Coconut source)
-    "YamlMark",  #176 (line in Coconut source)
-    "MarkedEvent",  #177 (line in Coconut source)
-    "YamlException",  #178 (line in Coconut source)
-    "YamlParseException",  #179 (line in Coconut source)
-    "AnchorName",  #180 (line in Coconut source)
-    "Anchor",  #181 (line in Coconut source)
-    "Any",  #182 (line in Coconut source)
-    "Plain",  #183 (line in Coconut source)
-    "SingleQuoted",  #184 (line in Coconut source)
-    "DoubleQuoted",  #185 (line in Coconut source)
-    "Literal",  #186 (line in Coconut source)
-    "Folded",  #187 (line in Coconut source)
-    "PlainNoTag",  #188 (line in Coconut source)
-    "AnySequence",  #189 (line in Coconut source)
-    "BlockSequence",  #190 (line in Coconut source)
-    "FlowSequence",  #191 (line in Coconut source)
-    "AnyMapping",  #192 (line in Coconut source)
-    "BlockMapping",  #193 (line in Coconut source)
-    "FlowMapping",  #194 (line in Coconut source)
-    "StrTag",  #195 (line in Coconut source)
-    "FloatTag",  #196 (line in Coconut source)
-    "NullTag",  #197 (line in Coconut source)
-    "BoolTag",  #198 (line in Coconut source)
-    "SetTag",  #199 (line in Coconut source)
-    "IntTag",  #200 (line in Coconut source)
-    "SeqTag",  #201 (line in Coconut source)
-    "MapTag",  #202 (line in Coconut source)
-    "UriTag",  #203 (line in Coconut source)
-    "NoTag",  #204 (line in Coconut source)
-    "EventStreamStart",  #205 (line in Coconut source)
-    "EventStreamEnd",  #206 (line in Coconut source)
-    "EventDocumentStart",  #207 (line in Coconut source)
-    "EventDocumentEnd",  #208 (line in Coconut source)
-    "EventAlias",  #209 (line in Coconut source)
-    "EventScalar",  #210 (line in Coconut source)
-    "EventSequenceStart",  #211 (line in Coconut source)
-    "EventSequenceEnd",  #212 (line in Coconut source)
-    "EventMappingStart",  #213 (line in Coconut source)
-    "EventMappingEnd"]  #214 (line in Coconut source)
+class YamlParseException(YamlException):  #157 (line in Coconut source)
+    """What's wrong with a document, what was being read, and where."""  #158 (line in Coconut source)
+    __match_args__ = ("yamlProblem", "yamlContext", "yamlProblemMark")  #159 (line in Coconut source)
+
+    def __init__(  #161 (line in Coconut source)
+        self,  #162 (line in Coconut source)
+        yamlProblem: str,  #163 (line in Coconut source)
+        yamlContext: str,  #164 (line in Coconut source)
+        yamlProblemMark: YamlMark  #165 (line in Coconut source)
+        ) -> None:  #166 (line in Coconut source)
+        super().__init__(yamlProblem, yamlContext, yamlProblemMark)  #167 (line in Coconut source)
+        self.yamlContext = yamlContext  # NOQA (initialization)  #168 (line in Coconut source)
+        self.yamlProblemMark = yamlProblemMark  # NOQA (initialization)  #169 (line in Coconut source)
+
+
+    def __str__(self) -> str:  #171 (line in Coconut source)
+        return f"line {self.yamlProblemMark.yamlLine + 1}, column {self.yamlProblemMark.yamlColumn + 1}: " + (  #172 (line in Coconut source)
+            f"{self.yamlContext}: " if self.yamlContext else ""  #173 (line in Coconut source)
+            ) + self.yamlProblem  #174 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #172 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #172 (line in Coconut source)
+
+__all__ = [  #177 (line in Coconut source)
+    "Style",  #178 (line in Coconut source)
+    "SequenceStyle",  #179 (line in Coconut source)
+    "MappingStyle",  #180 (line in Coconut source)
+    "Tag",  #181 (line in Coconut source)
+    "Event",  #182 (line in Coconut source)
+    "YamlMark",  #183 (line in Coconut source)
+    "MarkedEvent",  #184 (line in Coconut source)
+    "YamlException",  #185 (line in Coconut source)
+    "YamlParseException",  #186 (line in Coconut source)
+    "AnchorName",  #187 (line in Coconut source)
+    "Anchor",  #188 (line in Coconut source)
+    "Any",  #189 (line in Coconut source)
+    "Plain",  #190 (line in Coconut source)
+    "SingleQuoted",  #191 (line in Coconut source)
+    "DoubleQuoted",  #192 (line in Coconut source)
+    "Literal",  #193 (line in Coconut source)
+    "Folded",  #194 (line in Coconut source)
+    "PlainNoTag",  #195 (line in Coconut source)
+    "AnySequence",  #196 (line in Coconut source)
+    "BlockSequence",  #197 (line in Coconut source)
+    "FlowSequence",  #198 (line in Coconut source)
+    "AnyMapping",  #199 (line in Coconut source)
+    "BlockMapping",  #200 (line in Coconut source)
+    "FlowMapping",  #201 (line in Coconut source)
+    "StrTag",  #202 (line in Coconut source)
+    "FloatTag",  #203 (line in Coconut source)
+    "NullTag",  #204 (line in Coconut source)
+    "BoolTag",  #205 (line in Coconut source)
+    "SetTag",  #206 (line in Coconut source)
+    "IntTag",  #207 (line in Coconut source)
+    "SeqTag",  #208 (line in Coconut source)
+    "MapTag",  #209 (line in Coconut source)
+    "UriTag",  #210 (line in Coconut source)
+    "NoTag",  #211 (line in Coconut source)
+    "EventStreamStart",  #212 (line in Coconut source)
+    "EventStreamEnd",  #213 (line in Coconut source)
+    "EventDocumentStart",  #214 (line in Coconut source)
+    "EventDocumentEnd",  #215 (line in Coconut source)
+    "EventAlias",  #216 (line in Coconut source)
+    "EventScalar",  #217 (line in Coconut source)
+    "EventSequenceStart",  #218 (line in Coconut source)
+    "EventSequenceEnd",  #219 (line in Coconut source)
+    "EventMappingStart",  #220 (line in Coconut source)
+    "EventMappingEnd"]  #221 (line in Coconut source)

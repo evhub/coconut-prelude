@@ -16,7 +16,16 @@ from prelude.Criterion.IO.Printf import note, prolix
 from prelude.Criterion.Measurement import secs, threshold
 from prelude.Criterion.Monad import Criterion, getConfig, getGen
 from prelude.Criterion.Types import (
-    KDE, Estimated, Measured, Moderate, OutlierEffect, Outliers, OutlierVariance, Regression, Report, SampleAnalysis,
+    KDE,
+    Estimated,
+    Measured,
+    Moderate,
+    OutlierEffect,
+    Outliers,
+    OutlierVariance,
+    Regression,
+    Report,
+    SampleAnalysis,
     Severe, Slight, Unaffected, measure, measureAccessors, measureKeys, rescale,
 )
 from prelude.Statistics.Quantile import weightedAvg
@@ -40,7 +49,9 @@ def classifyOutliers(sample: float[]) -> Outliers:
         return Outliers()
     q1, q3 = weightedAvg(1, 4, sample), weightedAvg(3, 4, sample)
     size = q3 - q1
-    low_severe, low_mild, high_mild, high_severe = q1 - size * 3, q1 - size * 1.5, q3 + size * 1.5, q3 + size * 3
+    low_severe, low_mild, high_mild, high_severe = (
+        q1 - size * 3, q1 - size * 1.5, q3 + size * 1.5, q3 + size * 3
+    )
     return foldMap(x => Outliers(
         1, int(x <= low_severe and x < high_mild), int(low_severe < x <= low_mild),
         int(high_mild <= x < high_severe), int(x >= high_severe and x > low_mild),
@@ -60,7 +71,9 @@ def outlierVariance(mean_: Estimated, stdev: Estimated, n: float) -> OutlierVari
     least = mean_n / 2
     group_variance = min(least / 4, stdev.estPoint / _math.sqrt(n)) ** 2
 
-    def var_out(c: float) -> float = ((n - c) / n) * (variance - (n - c) * group_variance)
+    def var_out(c: float) -> float = ((n - c) / n) * (
+        variance - (n - c) * group_variance
+    )
 
     def c_max(x: float) -> float:
         d = n * (mean_n - x) ** 2
@@ -113,7 +126,11 @@ async def noteOutliers(outliers: Outliers) -> Criterion[Unit]:
     await when(count_ > 0, note(
         "found %d outliers among %d samples (%.1f%%)\n%s", count_, outliers.samplesSeen,
         percent(count_) if count_ else 0.0,
-        "".join(f"  {n} ({percent(n):.1f}%) {kind}\n" for n, least, kind in kinds if n and percent(n) > least),
+        "".join(
+            f"  {n} ({percent(n):.1f}%) {kind}\n"
+            for n, least, kind in kinds
+            if n and percent(n) > least
+        ),
     ))
     return pure(())
 
@@ -123,24 +140,36 @@ def scale(factor: float, analysis: SampleAnalysis) -> SampleAnalysis =
     scale :: Double -> SampleAnalysis -> SampleAnalysis
     -- the mean and the standard deviation, multiplied by a number
     """
-    analysis._replace(anMean=_scale(factor, analysis.anMean), anStdDev=_scale(factor, analysis.anStdDev))
+    analysis._replace(
+        anMean=_scale(factor, analysis.anMean),
+        anStdDev=_scale(factor, analysis.anStdDev),
+    )
 
 
 type _Analysis[A] = ExceptT[str, Criterion[T.Any], A]
 
 
 @do
-async def analyseSample(number: int, name: str, measured: Measured[]) -> _Analysis[Report]:
+async def analyseSample(
+    number: int,
+    name: str,
+    measured: Measured[],
+) -> _Analysis[Report]:
     """
     analyseSample :: Int -> String -> Vector Measured -> ExceptT String Criterion Report
     """
     config = await lift(getConfig)
     # (what's too short to say anything still counts for the regressions)
-    times = measure((.measTime), [rescale(m) for m in measured if m.measTime >= threshold])
+    times = measure(
+        (.measTime), [rescale(m) for m in measured if m.measTime >= threshold]
+    )
     if not times:
         await throwE("every measurement was too short")
     await lift(prolix(
-        "bootstrapping with %d of %d samples (%d%%)\n", len(times), len(measured), len(times) * 100 // len(measured)
+        "bootstrapping with %d of %d samples (%d%%)\n",
+        len(times),
+        len(measured),
+        len(times) * 100 // len(measured),
     ))
     gen = await lift(getGen)
     regressions = await mapM(
@@ -152,13 +181,20 @@ async def analyseSample(number: int, name: str, measured: Measured[]) -> _Analys
     xs, density = kde(128, times)
     return pure(Report(
         number, name, measureKeys, list(measured),
-        SampleAnalysis(regressions, mean_, stdev, outlierVariance(mean_, stdev, len(measured))),
+        SampleAnalysis(
+            regressions, mean_, stdev, outlierVariance(mean_, stdev, len(measured))
+        ),
         classifyOutliers(times), [KDE("time", list(xs), list(density))],
     ))
 
 
 @do
-async def regress(gen: T.Any, predictors: str[], responder: str, measured: Measured[]) -> _Analysis[Regression]:
+async def regress(
+    gen: T.Any,
+    predictors: str[],
+    responder: str,
+    measured: Measured[],
+) -> _Analysis[Regression]:
     """
     regress :: GenIO -> [String] -> String -> Vector Measured -> ExceptT String Criterion Regression
     """
@@ -173,7 +209,9 @@ async def regress(gen: T.Any, predictors: str[], responder: str, measured: Measu
         [x for m in measured for x in get(m)] for _, get in accessors
     ]
     coefficients, r2 = await liftIO(
-        bootstrapRegress(gen, config.resamples, config.confInterval, olsRegress, values, responses)
+        bootstrapRegress(
+            gen, config.resamples, config.confInterval, olsRegress, values, responses
+        )
     )
     return pure(Regression(responder, dict(zip([*predictors, "y"], coefficients)), r2))
 

@@ -12,7 +12,18 @@ import typing as T
 
 from prelude.base.types import Just, Maybe, Unit
 from prelude.Data.Graph.Inductive.Basic import postorderF, preorderF
-from prelude.Data.Graph.Inductive.Graph import Context, Gr, edges, lab_, mkGraph, neighbors_, node_, nodes, pre_, suc_
+from prelude.Data.Graph.Inductive.Graph import (
+    Context,
+    Gr,
+    edges,
+    lab_,
+    mkGraph,
+    neighbors_,
+    node_,
+    nodes,
+    pre_,
+    suc_,
+)
 from prelude.Data.Graph.Inductive.Internal.Thread import depthFirst
 from prelude.Data.Tree import Node, \flatten
 
@@ -25,11 +36,16 @@ type _Graph = Gr[T.Any, T.Any]
 # The most general searches:
 
 
-def _trees[C](results: Maybe[Node[C]][]) -> T.List[Node[C]] = [r.x for r in results if r `isinstance` Just]
+def _trees[C](results: Maybe[Node[C]][]) -> T.List[Node[C]] = [
+    r.x for r in results if r `isinstance` Just
+]
 
 
 def xdffWith[A, B, C](
-    direction: CFun[A, B, T.List[int]], func: CFun[A, B, C], vs: int$[], g: Gr[A, B]
+    direction: CFun[A, B, T.List[int]],
+    func: CFun[A, B, C],
+    vs: int$[],
+    g: Gr[A, B],
 ) -> T.List[Node[C]] =
     """
     xdffWith :: Graph gr => CFun a b [Node] -> CFun a b c -> [Node] -> gr a b -> [Tree c]
@@ -41,7 +57,10 @@ def xdffWith[A, B, C](
 
 
 def xdfsWith[A, B, C](
-    direction: CFun[A, B, T.List[int]], func: CFun[A, B, C], vs: int$[], g: Gr[A, B]
+    direction: CFun[A, B, T.List[int]],
+    func: CFun[A, B, C],
+    vs: int$[],
+    g: Gr[A, B],
 ) -> T.List[C] =
     """
     xdfsWith :: Graph gr => CFun a b [Node] -> CFun a b c -> [Node] -> gr a b -> [c]

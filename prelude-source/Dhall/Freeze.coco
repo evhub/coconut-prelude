@@ -51,14 +51,23 @@ def freezeRemoteImport(import_: Import, status: Status? = None) -> IO[Import] =
 
 
 def freezeExpression(
-    e: Expr, scope: Scope = OnlyRemoteImports(), intent: Intent = Secure(), status: Status? = None
+    e: Expr,
+    scope: Scope = OnlyRemoteImports(),
+    intent: Intent = Secure(),
+    status: Status? = None,
 ) -> IO[Expr] =
     """
     freezeExpression :: FilePath -> Scope -> Intent -> Expr s Import -> IO (Expr s Import)
     -- an expression whose imports have hashes. The status says where they're
     --  from, as statusAt(directory) does.
     """
-    IO(() => _within(_secured if intent == Secure() else _cached, _frozen_in$(scope, status ?? statusAt(".")), e))
+    IO(
+        () => _within(
+            _secured if intent == Secure() else _cached,
+            _frozen_in$(scope, status ?? statusAt(".")),
+            e,
+        )
+    )
 
 
 def _frozen(status: Status, import_: Import) -> Import:
@@ -100,7 +109,11 @@ case def _within:
 
 case def _secured:
     type(freeze: Freezer, first: Import?, import_: Import) -> Expr
-    case(freeze, Import(Missing(), hash_, _), import_) = Embed(freeze(import_._replace(hash=hash_)))
+    case(
+        freeze,
+        Import(Missing(), hash_, _),
+        import_,
+    ) = Embed(freeze(import_._replace(hash=hash_)))
     case(freeze, None, import_) = Embed(freeze(import_))
     case(freeze, first, import_) =
         Embed(left) if left == right else Op("?", Embed(left), Embed(right)) where:

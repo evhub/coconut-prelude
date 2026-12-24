@@ -21,7 +21,15 @@ from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
 from prelude.Brick.AttrMap import attrName
 from prelude.Brick.Keybindings.KeyConfig import Binding
 from prelude.Brick.Keybindings.KeyDispatcher import (
-    ByEvent, ByKey, EventTrigger, KeyDispatcher, KeyHandler, bindingsForEvent, handleKey, lookupEvent, lookupVtyEvent
+    ByEvent,
+    ByKey,
+    EventTrigger,
+    KeyDispatcher,
+    KeyHandler,
+    bindingsForEvent,
+    handleKey,
+    lookupEvent,
+    lookupVtyEvent,
 )
 from prelude.Brick.Keybindings.Pretty import ppBinding
 from prelude.Brick.Types.Common import Location
@@ -29,7 +37,18 @@ from prelude.Brick.Types.EventM import EventM, get
 from prelude.Brick.Types.Internal import BrickEvent, MouseDown, VtyEvent, Widget
 from prelude.Brick.Widgets.Border import border, hBorder
 from prelude.Brick.Widgets.Core import (
-    Max, Pad, above, clampLayerToScreen, clickable, fill, forceAttr, hBox, hLimit, joinBorders, padLeft, padRight,
+    Max,
+    Pad,
+    above,
+    clampLayerToScreen,
+    clickable,
+    fill,
+    forceAttr,
+    hBox,
+    hLimit,
+    joinBorders,
+    padLeft,
+    padRight,
     putCursor, textWidth, translateLayer, txt, vBox, vLimit, withDefAttr,
 )
 from prelude.Control.Lens.At import ix
@@ -61,7 +80,10 @@ type _Renderer = (MenuOrientation, T.Any, str) -> Widget[T.Any]
 
 
 data MenuEntry(
-    menuEntryLabel: str, menuEntryEvent: T.Any, menuEntryEnabled: T.Any -> bool, menuEntryRenderer: Maybe[_Renderer]
+    menuEntryLabel: str,
+    menuEntryEvent: T.Any,
+    menuEntryEnabled: T.Any -> bool,
+    menuEntryRenderer: Maybe[_Renderer],
 ):
     """data MenuEntry s n k -- see menuEntry"""
 
@@ -84,7 +106,9 @@ data Menu[S, N, K](
     menuTitleRenderer: (S, str) -> Widget[N] = (_state, title) => txt(title),
     menuIsOpen: bool = False,
     menuSelectedIndex: Maybe[int] = nothing,
-    menuFallbackEventHandler: (Key, T.Tuple[Modifier, ...]) -> EventM[N, S, bool] = (_key, _mods) => pure(False),
+    menuFallbackEventHandler: (Key, T.Tuple[Modifier, ...]) -> EventM[
+        N, S, bool
+    ] = (_key, _mods) => pure(False),
     menuEntryDefaultRenderer: _Renderer = (_orientation, _event, label) => txt(label),
     menuOrientation: MenuOrientation = LeftToRight(),
 ):
@@ -99,11 +123,16 @@ type SimpleMenuItem = MenuItem
 
 _items = field("menuItems")
 _selected = field("menuSelectedIndex")
-_inside: Prism = prism_(_Submenu, item => Just(item.menu) if item `isinstance` _Submenu else nothing)
+_inside: Prism = prism_(
+    _Submenu, item => Just(item.menu) if item `isinstance` _Submenu else nothing
+)
 
 
 def menu[S, N, K](
-    title: str, make_name: MenuRegion -> N, items: MenuItem$[], handler: K -> EventM[N, S, Unit]
+    title: str,
+    make_name: MenuRegion -> N,
+    items: MenuItem$[],
+    handler: K -> EventM[N, S, Unit],
 ) -> Menu[S, N, K] =
     """menu :: Text -> (MenuRegion -> n) -> [MenuItem s n k] -> (k -> EventM n s ()) -> Menu s n k"""
     Menu(
@@ -119,7 +148,11 @@ def _item_width(item: MenuItem) -> int =
         case _ = 0
 
 
-def simpleMenu[S, N](title: str, make_name: MenuRegion -> N, items: SimpleMenuItem$[]) -> SimpleMenu[S, N] =
+def simpleMenu[S, N](
+    title: str,
+    make_name: MenuRegion -> N,
+    items: SimpleMenuItem$[],
+) -> SimpleMenu[S, N] =
     """simpleMenu :: Text -> (MenuRegion -> n) -> [SimpleMenuItem s n] -> SimpleMenu s n"""
     menu(title, make_name, items, ident)
 
@@ -155,27 +188,40 @@ def setEntryRenderer(renderer: _Renderer, item: MenuItem) -> MenuItem =
     _change_entry(._replace(menuEntryRenderer=Just(renderer)), item)
 
 
-def setDefaultEntryRenderer[S, N, K](renderer: _Renderer, m: Menu[S, N, K]) -> Menu[S, N, K] =
+def setDefaultEntryRenderer[S, N, K](
+    renderer: _Renderer,
+    m: Menu[S, N, K],
+) -> Menu[S, N, K] =
     """setDefaultEntryRenderer :: (MenuOrientation -> k -> Text -> Widget n) -> Menu s n k -> Menu s n k"""
     m._replace(menuEntryDefaultRenderer=renderer)
 
 
-def setTitleRenderer[S, N, K](renderer: (S, str) -> Widget[N], m: Menu[S, N, K]) -> Menu[S, N, K] =
+def setTitleRenderer[S, N, K](
+    renderer: (S, str) -> Widget[N],
+    m: Menu[S, N, K],
+) -> Menu[S, N, K] =
     """setTitleRenderer :: (s -> Text -> Widget n) -> Menu s n k -> Menu s n k"""
     m._replace(menuTitleRenderer=renderer)
 
 
 def _change_submenus(
-    func: Menu[T.Any, T.Any, T.Any] -> Menu[T.Any, T.Any, T.Any], m: Menu[T.Any, T.Any, T.Any]
+    func: Menu[T.Any, T.Any, T.Any] -> Menu[T.Any, T.Any, T.Any],
+    m: Menu[T.Any, T.Any, T.Any],
 ) -> Menu[T.Any, T.Any, T.Any] =
     m._replace(menuItems=tuple(
-        _Submenu(func(item.menu)) if item `isinstance` _Submenu else item for item in m.menuItems
+        _Submenu(func(item.menu)) if item `isinstance` _Submenu else item
+        for item in m.menuItems
     ))
 
 
-def setMenuOrientation[S, N, K](orientation: MenuOrientation, m: Menu[S, N, K]) -> Menu[S, N, K] =
+def setMenuOrientation[S, N, K](
+    orientation: MenuOrientation,
+    m: Menu[S, N, K],
+) -> Menu[S, N, K] =
     """setMenuOrientation :: MenuOrientation -> Menu s n k -> Menu s n k"""
-    _change_submenus(setMenuOrientation$(orientation), m._replace(menuOrientation=orientation))
+    _change_submenus(
+        setMenuOrientation$(orientation), m._replace(menuOrientation=orientation)
+    )
 
 
 def openMenu[S, N, K](m: Menu[S, N, K]) -> Menu[S, N, K] =
@@ -207,7 +253,10 @@ type DispatchingMenuItem = MenuItem
 
 
 def menuWithDispatcher[S, N, K](
-    dispatcher: KeyDispatcher[K], title: str, make_name: MenuRegion -> N, items: DispatchingMenuItem$[]
+    dispatcher: KeyDispatcher[K],
+    title: str,
+    make_name: MenuRegion -> N,
+    items: DispatchingMenuItem$[],
 ) -> DispatchingMenu[S, N, K]:
     """
     menuWithDispatcher :: Eq k => KeyDispatcher k (EventM n s) -> Text -> (MenuRegion -> n) ->
@@ -234,7 +283,10 @@ def menuWithDispatcher[S, N, K](
 
 
 def entryWithKeybinding[K](
-    dispatcher: KeyDispatcher[K], orientation: MenuOrientation, trigger: EntryTrigger[K], label: str
+    dispatcher: KeyDispatcher[K],
+    orientation: MenuOrientation,
+    trigger: EntryTrigger[K],
+    label: str,
 ) -> Widget[T.Any]:
     """
     entryWithKeybinding :: Eq k => KeyDispatcher k (EventM n s) -> MenuOrientation -> EntryTrigger s n k -> Text ->
@@ -245,7 +297,9 @@ def entryWithKeybinding[K](
         case TriggerEvent(ByEvent(event)) = listToMaybe(bindingsForEvent(dispatcher, event))
         case TriggerAction(_) = nothing
     shown = [
-        withDefAttr(menuEntryKeybindingAttr, txt(ppBinding(bound.x))) for bound in [key] if bound `isinstance` Just
+        withDefAttr(menuEntryKeybindingAttr, txt(ppBinding(bound.x)))
+        for bound in [key]
+        if bound `isinstance` Just
     ]
     return hBox([padRight(Max(), txt(label)), *shown] if orientation == LeftToRight() else [
         *shown, padLeft(Max(), txt(label))
@@ -262,7 +316,10 @@ def menuEntryForEvent(label: str, event: T.Any) -> DispatchingMenuItem =
     menuEntry(label, TriggerEvent(ByEvent(event)))
 
 
-def menuEntryForAction(label: str, action: EventM[T.Any, T.Any, Unit]) -> DispatchingMenuItem =
+def menuEntryForAction(
+    label: str,
+    action: EventM[T.Any, T.Any, Unit],
+) -> DispatchingMenuItem =
     """menuEntryForAction :: Text -> EventM n s () -> DispatchingMenuItem s n k"""
     menuEntry(label, TriggerAction(action))
 
@@ -287,14 +344,17 @@ menuEntrySelectedDisabledAttr = menuEntrySelectedAttr + attrName("disabled")
 def titleHighlightKey(c: str, state: T.Any, title: str) -> Widget[T.Any] =
     """titleHightlightKey :: Char -> s -> Text -> Widget n -- for setTitleRenderer: a letter that opens it stands out"""
     hBox([
-        withDefAttr(menuTitleKeyHighlightAttr, txt("".join(part))) if is_key else txt("".join(part))
+        withDefAttr(menuTitleKeyHighlightAttr, txt("".join(part))) if is_key else txt(
+            "".join(part)
+        )
         for is_key, part in _groups([(x.lower() == c.lower(), x) for x in title])
     ])
 
 
 def _groups(marked: T.List[(bool; str)]) -> T.List[(bool; T.List[str])] =
     reduce(
-        (so_far, pair) => so_far[:-1] + [(pair[0], so_far[-1][1] + [pair[1]])] if so_far and so_far[-1][0] == pair[0]
+        (so_far, pair) => so_far[:-1] + [(pair[0], so_far[-1][1] + [pair[1]])]
+        if so_far and so_far[-1][0] == pair[0]
         else so_far + [(pair[0], [pair[1]])],
         marked,
         [],
@@ -307,25 +367,38 @@ def renderMenu[S, N](state: S, m: Menu[S, N, T.Any]) -> Widget[N]:
     if not m.menuIsOpen:
         return clickable(m.menuTitleName, withDefAttr(menuTitleAttr, shown))
     title = clickable(
-        m.menuTitleName, putCursor(m.menuTitleName, Location(0, 0), forceAttr(menuTitleSelectedAttr, shown))
+        m.menuTitleName,
+        putCursor(
+            m.menuTitleName, Location(0, 0), forceAttr(menuTitleSelectedAttr, shown)
+        ),
     )
     at = Location(-1, 1) if m.menuOrientation == LeftToRight() else Location(
         textWidth(m.menuTitle) - m.menuContentWidth - 1, 1
     )
-    return clampLayerToScreen(translateLayer(at, _render_contents(state, m))) `above` title
+    return (
+        clampLayerToScreen(translateLayer(at, _render_contents(state, m))) `above` title
+    )
 
 
 def _render_contents(state: T.Any, m: Menu[T.Any, T.Any, T.Any]) -> Widget[T.Any] =
     withDefAttr(menuAttr, joinBorders(border(hLimit(m.menuContentWidth, clickable(
-        m.menuRegionNameBuilder(MenuBody()), vBox([_render_item(state, m, i, x) for i, x in enumerate(m.menuItems)])
+        m.menuRegionNameBuilder(MenuBody()),
+        vBox([_render_item(state, m, i, x) for i, x in enumerate(m.menuItems)]),
     )))))
 
 
-def _render_item(state: T.Any, m: Menu[T.Any, T.Any, T.Any], index: int, item: MenuItem) -> Widget[T.Any]:
+def _render_item(
+    state: T.Any,
+    m: Menu[T.Any, T.Any, T.Any],
+    index: int,
+    item: MenuItem,
+) -> Widget[T.Any]:
     rightwards = m.menuOrientation == LeftToRight()
     chosen = m.menuSelectedIndex == Just(index)
 
-    def padded(p: Widget[T.Any]) -> Widget[T.Any] = padRight(Max(), p) if rightwards else padLeft(Max(), p)
+    def padded(p: Widget[T.Any]) -> Widget[T.Any] = (
+        padRight(Max(), p) if rightwards else padLeft(Max(), p)
+    )
 
     def line(p: Widget[T.Any]) -> Widget[T.Any]:
         spaced = padRight(Pad(1), padLeft(Pad(1), p))
@@ -340,7 +413,11 @@ def _render_item(state: T.Any, m: Menu[T.Any, T.Any, T.Any], index: int, item: M
             return vLimit(1, fill(" "))
         case _Entry(entry):
             draw = fromMaybe(m.menuEntryDefaultRenderer, entry.menuEntryRenderer)
-            shown = line(padded(draw(m.menuOrientation, entry.menuEntryEvent, entry.menuEntryLabel)))
+            shown = line(
+                padded(
+                    draw(m.menuOrientation, entry.menuEntryEvent, entry.menuEntryLabel)
+                )
+            )
             match (chosen, entry.menuEntryEnabled(state)):
                 case (True, True):
                     return forceAttr(menuEntrySelectedAttr, shown)
@@ -359,7 +436,10 @@ def _render_item(state: T.Any, m: Menu[T.Any, T.Any, T.Any], index: int, item: M
             at = Location(m.menuContentWidth + 1, -1) if inner.menuOrientation == LeftToRight() else Location(
                 -inner.menuContentWidth - 3, -1
             )
-            return clampLayerToScreen(translateLayer(at, _render_contents(state, inner))) `above` marked
+            return (
+                clampLayerToScreen(translateLayer(at, _render_contents(state, inner)))
+                `above` marked
+            )
 
 
 # Events:
@@ -368,7 +448,9 @@ def _render_item(state: T.Any, m: Menu[T.Any, T.Any, T.Any], index: int, item: M
 def _select(m: Menu[T.Any, T.Any, T.Any], indices: int$[]) -> Menu[T.Any, T.Any, T.Any] =
     """The first of these that can be selected."""
     next((
-        m._replace(menuSelectedIndex=Just(i)) for i in indices if m.menuItems[i] `isinstance` (_Entry, _Submenu)
+        m._replace(menuSelectedIndex=Just(i))
+        for i in indices
+        if m.menuItems[i] `isinstance` (_Entry, _Submenu)
     ), m)
 
 
@@ -417,7 +499,11 @@ async def handleMenuEvent(which: Traversal, event: BrickEvent[T.Any, T.Any]) -> 
 
 
 @do
-async def _handle_fallback(which: Traversal, path: T.List[int], event: BrickEvent[T.Any, T.Any]) -> _Handled:
+async def _handle_fallback(
+    which: Traversal,
+    path: T.List[int],
+    event: BrickEvent[T.Any, T.Any],
+) -> _Handled:
     m = await preuse(_at_path(which, path))
     match (m, event):
         case (Just(found), VtyEvent(EvKey(key, modifiers))):
@@ -426,12 +512,18 @@ async def _handle_fallback(which: Traversal, path: T.List[int], event: BrickEven
             return pure(False)
 
 
-def _changing(part: Traversal, func: Menu[T.Any, T.Any, T.Any] -> Menu[T.Any, T.Any, T.Any]) -> _Handled =
+def _changing(
+    part: Traversal,
+    func: Menu[T.Any, T.Any, T.Any] -> Menu[T.Any, T.Any, T.Any],
+) -> _Handled =
     modifying(part, func).__bind__(const(pure(True)))
 
 
 def _handle_menu(
-    which: Traversal, path: T.List[int], whole: Menu[T.Any, T.Any, T.Any], event: BrickEvent[T.Any, T.Any]
+    which: Traversal,
+    path: T.List[int],
+    whole: Menu[T.Any, T.Any, T.Any],
+    event: BrickEvent[T.Any, T.Any],
 ) -> _Handled:
     target = _at_path(which, path)
     rightwards = whole.menuOrientation == LeftToRight()
@@ -459,11 +551,20 @@ def _handle_menu(
 @do
 async def _close_if_open(target: Traversal) -> _Handled:
     m = await preuse(target)
-    return _changing(target, closeMenu) if m `isinstance` Just and m.x.menuIsOpen else pure(False)
+    return (
+        _changing(target, closeMenu)
+        if m `isinstance` Just and m.x.menuIsOpen
+        else pure(False)
+    )
 
 
 @do
-async def _clicked(which: Traversal, path: T.List[int], name: T.Any, row: int) -> _Handled:
+async def _clicked(
+    which: Traversal,
+    path: T.List[int],
+    name: T.Any,
+    row: int,
+) -> _Handled:
     """In one of the open menus, from the innermost out."""
     m = await preuse(_at_path(which, path))
     if not m `isinstance` Just:
@@ -483,12 +584,17 @@ def _close_submenu(which: Traversal, path: T.List[int]) -> _Handled =
 async def _open_submenu(which: Traversal, path: T.List[int]) -> _Handled:
     match await preuse(_at_path(which, path)):
         case Just(m) if m.menuSelectedIndex `isinstance` Just and _is_closed_menu(m.menuItems[m.menuSelectedIndex.x]):
-            return _changing(_at_path(which, path + [m.menuSelectedIndex.x]), openMenu ..> _select_next)
+            return _changing(
+                _at_path(which, path + [m.menuSelectedIndex.x]),
+                openMenu ..> _select_next,
+            )
         case _:
             return pure(False)
 
 
-def _is_closed_menu(item: T.Any) -> bool = item `isinstance` _Submenu and not item.menu.menuIsOpen
+def _is_closed_menu(item: T.Any) -> bool = (
+    item `isinstance` _Submenu and not item.menu.menuIsOpen
+)
 
 
 @do

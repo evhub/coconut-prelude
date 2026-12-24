@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x965b0b13
+# __coconut_hash__ = 0x6d57496a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Monad/Bayes/Enumerator.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -301,7 +301,8 @@ if TYPE_CHECKING:  #55 (line in Coconut source)
                 return logExplicit(m)  #60 (line in Coconut source)
         if _coconut.isinstance(instruction, Lift):  #61 (line in Coconut source)
             raise ValueError("a model that does IO can't be enumerated")  #62 (line in Coconut source)
-        raise ValueError("infinitely supported random variables are not supported in Enumerator")  #64 (line in Coconut source)
+        raise ValueError(  #64 (line in Coconut source)
+            "infinitely supported random variables are not supported in Enumerator")  #65 (line in Coconut source)
 
 
 else:  #55 (line in Coconut source)
@@ -379,7 +380,8 @@ else:  #55 (line in Coconut source)
                     _coconut_match_check_0 = True  #63 (line in Coconut source)
             if _coconut_match_check_0:  #63 (line in Coconut source)
 
-                raise ValueError("infinitely supported random variables are not supported in Enumerator")  #64 (line in Coconut source)
+                raise ValueError(  #64 (line in Coconut source)
+                    "infinitely supported random variables are not supported in Enumerator")  #65 (line in Coconut source)
 
 
 
@@ -389,299 +391,302 @@ else:  #55 (line in Coconut source)
 
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #67 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #69 (line in Coconut source)
 
-def logExplicit(m: Measure[_coconut_typevar_A_1]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_1, Log])]:  #67 (line in Coconut source)
+def logExplicit(m: Measure[_coconut_typevar_A_1]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_1, Log])]:  #69 (line in Coconut source)
     """
     logExplicit :: Enumerator a -> [(a, Log Double)]
     -- every way that a model can go, with its weight
-    """  #71 (line in Coconut source)
-    return [*unfold(ident, _followed((iter([(start(m), Log(0.0)),]), None), None)),][::-1]  #72 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return [*unfold(ident, _followed((iter([(start(m), Log(0.0)),]), None), None)),][::-1]  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logExplicit)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logExplicit)  #69 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #75 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #77 (line in Coconut source)
 
-def explicit(m: Measure[_coconut_typevar_A_2]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_2, float])]:  #75 (line in Coconut source)
+def explicit(m: Measure[_coconut_typevar_A_2]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_2, float])]:  #77 (line in Coconut source)
     """
     explicit :: Enumerator a -> [(a, Double)]
-    """  #78 (line in Coconut source)
-    return [(x, float(w)) for x, w in logExplicit(m)]  #79 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return [(x, float(w)) for x, w in logExplicit(m)]  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(explicit)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(explicit)  #77 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def evidence(m: Measure[T.Any]) -> Log:  #82 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def evidence(m: Measure[T.Any]) -> Log:  #84 (line in Coconut source)
     """
     evidence :: Enumerator a -> Log Double
     -- the weights of all of the ways together
-    """  #86 (line in Coconut source)
-    return _coconut_tail_call_of(_logSum)((w for _, w in logExplicit(m)))  #87 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    return _coconut_tail_call_of(_logSum)((w for _, w in logExplicit(m)))  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(evidence)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(evidence)  #84 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #90 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #92 (line in Coconut source)
 
-def compact(weighted: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_3, T.Any])]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_3, T.Any])]:  #90 (line in Coconut source)
+def compact(weighted: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_3, T.Any])]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_3, T.Any])]:  #92 (line in Coconut source)
     """
     compact :: (Num r, Ord a, Ord r) => [(a, r)] -> [(a, r)]
     -- each value once, with the most likely first
-    """  #94 (line in Coconut source)
-    if TYPE_CHECKING:  #95 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(x) for [x, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #95 (line in Coconut source)
-    else:  #95 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #95 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #95 (line in Coconut source)
-            _coconut_match_check_1 = False  #95 (line in Coconut source)
-            if TYPE_CHECKING:  #95 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #95 (line in Coconut source)
-                x = _coconut_sentinel  #95 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #95 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    if TYPE_CHECKING:  #97 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(x) for [x, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #97 (line in Coconut source)
+    else:  #97 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #97 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #97 (line in Coconut source)
+            _coconut_match_check_1 = False  #97 (line in Coconut source)
+            if TYPE_CHECKING:  #97 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #97 (line in Coconut source)
+                x = _coconut_sentinel  #97 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #97 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #95 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #95 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[0]  #95 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list) or _coconut.isinstance(_coconut_match_temp_16, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_16) == 2):  #95 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_16[0]  #95 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #95 (line in Coconut source)
-                        _coconut_match_check_1 = True  #95 (line in Coconut source)
-            if _coconut_match_check_1:  #95 (line in Coconut source)
-                x = _coconut_match_set_name_x  #95 (line in Coconut source)
-            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_16, _coconut.str_like_types)):  #95 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'totals: T.Dict[T.Any, T.Any] = weighted |> collectby$((def ((x, _)) => x), value_func=(def ((_, w)) => w), reduce_func=(+))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #95 (line in Coconut source)
-            if _coconut_match_check_1 is False:  #95 (line in Coconut source)
-                raise _coconut_FunctionMatchError('totals: T.Dict[T.Any, T.Any] = weighted |> collectby$((def ((x, _)) => x), value_func=(def ((_, w)) => w), reduce_func=(+))', _coconut_match_args, _coconut_match_kwargs)  #95 (line in Coconut source)
-            return x  #95 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #97 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #97 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[0]  #97 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list) or _coconut.isinstance(_coconut_match_temp_16, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_16) == 2):  #97 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_16[0]  #97 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #97 (line in Coconut source)
+                        _coconut_match_check_1 = True  #97 (line in Coconut source)
+            if _coconut_match_check_1:  #97 (line in Coconut source)
+                x = _coconut_match_set_name_x  #97 (line in Coconut source)
+            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_16, _coconut.str_like_types)):  #97 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'totals: T.Dict[T.Any, T.Any] = weighted |> collectby$((def ((x, _)) => x), value_func=(def ((_, w)) => w), reduce_func=(+))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #97 (line in Coconut source)
+            if _coconut_match_check_1 is False:  #97 (line in Coconut source)
+                raise _coconut_FunctionMatchError('totals: T.Dict[T.Any, T.Any] = weighted |> collectby$((def ((x, _)) => x), value_func=(def ((_, w)) => w), reduce_func=(+))', _coconut_match_args, _coconut_match_kwargs)  #97 (line in Coconut source)
+            return x  #97 (line in Coconut source)
 
-    if TYPE_CHECKING:  #95 (line in Coconut source)
-        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(w) for [_coconut_wildcard, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #95 (line in Coconut source)
-    else:  #95 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #95 (line in Coconut source)
-        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #95 (line in Coconut source)
-            _coconut_match_check_2 = False  #95 (line in Coconut source)
-            if TYPE_CHECKING:  #95 (line in Coconut source)
-                _coconut_match_set_name_w = _coconut_sentinel  #95 (line in Coconut source)
-                w = _coconut_sentinel  #95 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #95 (line in Coconut source)
+    if TYPE_CHECKING:  #97 (line in Coconut source)
+        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(w) for [_coconut_wildcard, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #97 (line in Coconut source)
+    else:  #97 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #97 (line in Coconut source)
+        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #97 (line in Coconut source)
+            _coconut_match_check_2 = False  #97 (line in Coconut source)
+            if TYPE_CHECKING:  #97 (line in Coconut source)
+                _coconut_match_set_name_w = _coconut_sentinel  #97 (line in Coconut source)
+                w = _coconut_sentinel  #97 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #97 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #95 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #95 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[0]  #95 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_17, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_17, _coconut.list) or _coconut.isinstance(_coconut_match_temp_17, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_17) == 2):  #95 (line in Coconut source)
-                    _coconut_match_set_name_w = _coconut_match_temp_17[1]  #95 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #95 (line in Coconut source)
-                        _coconut_match_check_2 = True  #95 (line in Coconut source)
-            if _coconut_match_check_2:  #95 (line in Coconut source)
-                w = _coconut_match_set_name_w  #95 (line in Coconut source)
-            if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_17, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_17, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_17, _coconut.str_like_types)):  #95 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'totals: T.Dict[T.Any, T.Any] = weighted |> collectby$((def ((x, _)) => x), value_func=(def ((_, w)) => w), reduce_func=(+))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #95 (line in Coconut source)
-            if _coconut_match_check_2 is False:  #95 (line in Coconut source)
-                raise _coconut_FunctionMatchError('totals: T.Dict[T.Any, T.Any] = weighted |> collectby$((def ((x, _)) => x), value_func=(def ((_, w)) => w), reduce_func=(+))', _coconut_match_args, _coconut_match_kwargs)  #95 (line in Coconut source)
-            return w  #95 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #97 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #97 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[0]  #97 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_17, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_17, _coconut.list) or _coconut.isinstance(_coconut_match_temp_17, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_17) == 2):  #97 (line in Coconut source)
+                    _coconut_match_set_name_w = _coconut_match_temp_17[1]  #97 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #97 (line in Coconut source)
+                        _coconut_match_check_2 = True  #97 (line in Coconut source)
+            if _coconut_match_check_2:  #97 (line in Coconut source)
+                w = _coconut_match_set_name_w  #97 (line in Coconut source)
+            if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_17, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_17, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_17, _coconut.str_like_types)):  #97 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'totals: T.Dict[T.Any, T.Any] = weighted |> collectby$((def ((x, _)) => x), value_func=(def ((_, w)) => w), reduce_func=(+))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #97 (line in Coconut source)
+            if _coconut_match_check_2 is False:  #97 (line in Coconut source)
+                raise _coconut_FunctionMatchError('totals: T.Dict[T.Any, T.Any] = weighted |> collectby$((def ((x, _)) => x), value_func=(def ((_, w)) => w), reduce_func=(+))', _coconut_match_args, _coconut_match_kwargs)  #97 (line in Coconut source)
+            return w  #97 (line in Coconut source)
 
-    totals: T.Dict[T.Any, T.Any] = (collectby)((((lambda _coconut_lambda_arg_0: ([(x) for [x, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), weighted, value_func=(((lambda _coconut_lambda_arg_0: ([(w) for [_coconut_wildcard, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)), reduce_func=(_coconut.operator.add))  #95 (line in Coconut source)
-    if TYPE_CHECKING:  #96 (line in Coconut source)
-        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(-w) for [_coconut_wildcard, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #96 (line in Coconut source)
-    else:  #96 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #96 (line in Coconut source)
-        def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #96 (line in Coconut source)
-            _coconut_match_check_3 = False  #96 (line in Coconut source)
-            if TYPE_CHECKING:  #96 (line in Coconut source)
-                _coconut_match_set_name_w = _coconut_sentinel  #96 (line in Coconut source)
-                w = _coconut_sentinel  #96 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #96 (line in Coconut source)
+    totals: T.Dict[T.Any, T.Any] = (collectby)((((lambda _coconut_lambda_arg_0: ([(x) for [x, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), weighted, value_func=(((lambda _coconut_lambda_arg_0: ([(w) for [_coconut_wildcard, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)), reduce_func=(_coconut.operator.add))  #97 (line in Coconut source)
+    if TYPE_CHECKING:  #98 (line in Coconut source)
+        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(-w) for [_coconut_wildcard, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #98 (line in Coconut source)
+    else:  #98 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #98 (line in Coconut source)
+        def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #98 (line in Coconut source)
+            _coconut_match_check_3 = False  #98 (line in Coconut source)
+            if TYPE_CHECKING:  #98 (line in Coconut source)
+                _coconut_match_set_name_w = _coconut_sentinel  #98 (line in Coconut source)
+                w = _coconut_sentinel  #98 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #98 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #96 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #96 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[0]  #96 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_18, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_18, _coconut.list) or _coconut.isinstance(_coconut_match_temp_18, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_18) == 2):  #96 (line in Coconut source)
-                    _coconut_match_set_name_w = _coconut_match_temp_18[1]  #96 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #96 (line in Coconut source)
-                        _coconut_match_check_3 = True  #96 (line in Coconut source)
-            if _coconut_match_check_3:  #96 (line in Coconut source)
-                w = _coconut_match_set_name_w  #96 (line in Coconut source)
-            if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_18, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_18, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_18, _coconut.str_like_types)):  #96 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'return sorted(sorted(totals.items(), key=.[0]), key=(def ((_, w)) => -w))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #96 (line in Coconut source)
-            if _coconut_match_check_3 is False:  #96 (line in Coconut source)
-                raise _coconut_FunctionMatchError('return sorted(sorted(totals.items(), key=.[0]), key=(def ((_, w)) => -w))', _coconut_match_args, _coconut_match_kwargs)  #96 (line in Coconut source)
-            return -w  #96 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #98 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #98 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[0]  #98 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_18, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_18, _coconut.list) or _coconut.isinstance(_coconut_match_temp_18, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_18) == 2):  #98 (line in Coconut source)
+                    _coconut_match_set_name_w = _coconut_match_temp_18[1]  #98 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #98 (line in Coconut source)
+                        _coconut_match_check_3 = True  #98 (line in Coconut source)
+            if _coconut_match_check_3:  #98 (line in Coconut source)
+                w = _coconut_match_set_name_w  #98 (line in Coconut source)
+            if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_18, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_18, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_18, _coconut.str_like_types)):  #98 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'return sorted(sorted(totals.items(), key=.[0]), key=(def ((_, w)) => -w))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #98 (line in Coconut source)
+            if _coconut_match_check_3 is False:  #98 (line in Coconut source)
+                raise _coconut_FunctionMatchError('return sorted(sorted(totals.items(), key=.[0]), key=(def ((_, w)) => -w))', _coconut_match_args, _coconut_match_kwargs)  #98 (line in Coconut source)
+            return -w  #98 (line in Coconut source)
 
-    return sorted(sorted(totals.items(), key=_coconut.operator.itemgetter((0))), key=(((lambda _coconut_lambda_arg_0: ([(-w) for [_coconut_wildcard, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)))  #96 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(compact)  #90 (line in Coconut source)
+    return sorted(sorted(totals.items(), key=_coconut.operator.itemgetter((0))), key=(((lambda _coconut_lambda_arg_0: ([(-w) for [_coconut_wildcard, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)))  #98 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(compact)  #92 (line in Coconut source)
 
-def normalizeWeights(weighted: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_4, T.Any])]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_4, T.Any])]:  #99 (line in Coconut source)
+
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #101 (line in Coconut source)
+
+def normalizeWeights(weighted: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_4, T.Any])]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_4, T.Any])]:  #101 (line in Coconut source)
     """
     normalizeWeights :: Fractional b => [(a, b)] -> [(a, b)]
-    """  #102 (line in Coconut source)
-    pairs = list(weighted)  #103 (line in Coconut source)
-    total = reduce((_coconut.operator.add), [w for _, w in pairs], 0)  #104 (line in Coconut source)
-    return [(x, w / total) for x, w in pairs]  #105 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    pairs = list(weighted)  #105 (line in Coconut source)
+    total = reduce((_coconut.operator.add), [w for _, w in pairs], 0)  #106 (line in Coconut source)
+    return [(x, w / total) for x, w in pairs]  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalizeWeights)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalizeWeights)  #101 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #108 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #110 (line in Coconut source)
 
-def enumerator(m: Measure[_coconut_typevar_A_5]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_5, float])]:  #108 (line in Coconut source)
+def enumerator(m: Measure[_coconut_typevar_A_5]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_5, float])]:  #110 (line in Coconut source)
     """
     enumerator :: Ord a => Enumerator a -> [(a, Double)]
     -- the values that a model can have, with their probabilities, given its factors
-    """  #112 (line in Coconut source)
-    ways = logExplicit(m)  #113 (line in Coconut source)
-    total = _logSum((w for _, w in ways))  #114 (line in Coconut source)
-    return [(x, p) for x, p in compact(((x, float(w / total)) for x, w in ways)) if p != 0]  #115 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    ways = logExplicit(m)  #115 (line in Coconut source)
+    total = _logSum((w for _, w in ways))  #116 (line in Coconut source)
+    return [(x, p) for x, p in compact(((x, float(w / total)) for x, w in ways)) if p != 0]  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumerator)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumerator)  #110 (line in Coconut source)
 
 
-enumerate_ = enumerator  #118 (line in Coconut source)
+enumerate_ = enumerator  #120 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #121 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #123 (line in Coconut source)
 
-@_coconut_tco  #121 (line in Coconut source)
-def mass(m: Measure[_coconut_typevar_A_6], x: _coconut_typevar_A_6) -> float:  #121 (line in Coconut source)
+@_coconut_tco  #123 (line in Coconut source)
+def mass(m: Measure[_coconut_typevar_A_6], x: _coconut_typevar_A_6) -> float:  #123 (line in Coconut source)
     """
     mass :: Ord a => Enumerator a -> a -> Double
     -- the probability of one value
-    """  #125 (line in Coconut source)
-    return _coconut_tail_call_of(dict(enumerator(m)).get)(x, 0.0)  #126 (line in Coconut source)
+    """  #127 (line in Coconut source)
+    return _coconut_tail_call_of(dict(enumerator(m)).get)(x, 0.0)  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mass)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mass)  #123 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #129 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #131 (line in Coconut source)
 
-@_coconut_tco  #129 (line in Coconut source)
-def expectation(func: _coconut.typing.Callable[[_coconut_typevar_A_7], float], m: Measure[_coconut_typevar_A_7]) -> float:  #129 (line in Coconut source)
+@_coconut_tco  #131 (line in Coconut source)
+def expectation(func: _coconut.typing.Callable[[_coconut_typevar_A_7], float], m: Measure[_coconut_typevar_A_7]) -> float:  #131 (line in Coconut source)
     """
     expectation :: (a -> Double) -> Enumerator a -> Double
     -- the mean of a function of the result
-    """  #133 (line in Coconut source)
-    ways = logExplicit(m)  #134 (line in Coconut source)
-    total = _logSum((w for _, w in ways))  #135 (line in Coconut source)
-    return _coconut_tail_call_of(_math.fsum)((func(x) * float(w / total) for x, w in ways))  #136 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    ways = logExplicit(m)  #136 (line in Coconut source)
+    total = _logSum((w for _, w in ways))  #137 (line in Coconut source)
+    return _coconut_tail_call_of(_math.fsum)((func(x) * float(w / total) for x, w in ways))  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(expectation)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expectation)  #131 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #139 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #141 (line in Coconut source)
 
-def normalForm(m: Measure[_coconut_typevar_A_8]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_8, float])]:  #139 (line in Coconut source)
+def normalForm(m: Measure[_coconut_typevar_A_8]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_8, float])]:  #141 (line in Coconut source)
     """
     normalForm :: Ord a => Enumerator a -> [(a, Double)]
     -- each value once, with its weight
-    """  #143 (line in Coconut source)
-    return [(x, w) for x, w in compact(explicit(m)) if w != 0]  #144 (line in Coconut source)
+    """  #145 (line in Coconut source)
+    return [(x, w) for x, w in compact(explicit(m)) if w != 0]  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalForm)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalForm)  #141 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #147 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #149 (line in Coconut source)
 
-@_coconut_tco  #147 (line in Coconut source)
-def toEmpirical(xs: _coconut.typing.Iterable[_coconut_typevar_A_9]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_9, float])]:  #147 (line in Coconut source)
+@_coconut_tco  #149 (line in Coconut source)
+def toEmpirical(xs: _coconut.typing.Iterable[_coconut_typevar_A_9]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_9, float])]:  #149 (line in Coconut source)
     """
     toEmpirical :: (Fractional b, Ord a, Ord b) => [a] -> [(a, b)]
     -- how often each of these is there, as in a sample
-    """  #151 (line in Coconut source)
-    return _coconut_tail_call_of(normalizeWeights)(compact(((x, 1) for x in xs)))  #152 (line in Coconut source)
+    """  #153 (line in Coconut source)
+    return _coconut_tail_call_of(normalizeWeights)(compact(((x, 1) for x in xs)))  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toEmpirical)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toEmpirical)  #149 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #155 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #157 (line in Coconut source)
 
-@_coconut_tco  #155 (line in Coconut source)
-def toEmpiricalWeighted(weighted: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_10, T.Any])]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_10, T.Any])]:  #155 (line in Coconut source)
+@_coconut_tco  #157 (line in Coconut source)
+def toEmpiricalWeighted(weighted: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_10, T.Any])]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_10, T.Any])]:  #157 (line in Coconut source)
     """
     toEmpiricalWeighted :: (Fractional b, Ord a, Ord b) => [(a, b)] -> [(a, b)]
     -- the same for a sample with weights
-    """  #159 (line in Coconut source)
-    return _coconut_tail_call_of(normalizeWeights)(compact(weighted))  #160 (line in Coconut source)
+    """  #161 (line in Coconut source)
+    return _coconut_tail_call_of(normalizeWeights)(compact(weighted))  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toEmpiricalWeighted)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toEmpiricalWeighted)  #157 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #163 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #165 (line in Coconut source)
 
-@_coconut_tco  #163 (line in Coconut source)
-def fromList(weighted: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_11, _coconut.typing.Union[Log, float]])]) -> Measure[_coconut_typevar_A_11]:  #163 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def fromList(weighted: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_11, _coconut.typing.Union[Log, float]])]) -> Measure[_coconut_typevar_A_11]:  #165 (line in Coconut source)
     """
     fromList :: [(a, Log Double)] -> Enumerator a
     -- a model with these results, and their weights
-    """  #167 (line in Coconut source)
-    pairs = [(x, toLog(w)) for x, w in weighted]  #168 (line in Coconut source)
-    total = _logSum((w for _, w in pairs))  #169 (line in Coconut source)
-    values = tuple((x for x, _ in pairs))  #170 (line in Coconut source)
-    chosen = Measure(Choice(values, [float(w / total) for _, w in pairs])) if total else uniformD(values)  #171 (line in Coconut source)
-    return _coconut_tail_call_of(score(total).__bind__)(lambda _: chosen)  #172 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    pairs = [(x, toLog(w)) for x, w in weighted]  #170 (line in Coconut source)
+    total = _logSum((w for _, w in pairs))  #171 (line in Coconut source)
+    values = tuple((x for x, _ in pairs))  #172 (line in Coconut source)
+    chosen = (  #173 (line in Coconut source)
+        Measure(Choice(values, [float(w / total) for _, w in pairs]))  #174 (line in Coconut source)
+        if total  #175 (line in Coconut source)
+        else uniformD(values))  #176 (line in Coconut source)
+    return _coconut_tail_call_of(score(total).__bind__)(lambda _: chosen)  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #165 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #175 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #181 (line in Coconut source)
 
-@_coconut_tco  #175 (line in Coconut source)
-def enumerateToDistribution(m: Measure[_coconut_typevar_A_12]) -> Measure[_coconut_typevar_A_12]:  #175 (line in Coconut source)
+@_coconut_tco  #181 (line in Coconut source)
+def enumerateToDistribution(m: Measure[_coconut_typevar_A_12]) -> Measure[_coconut_typevar_A_12]:  #181 (line in Coconut source)
     """
     enumerateToDistribution :: MonadDistribution n => Enumerator a -> n a
     -- a model without factors that has the same distribution
-    """  #179 (line in Coconut source)
-    ways = logExplicit(m)  #180 (line in Coconut source)
-    return _coconut_tail_call_of(logCategorical([w for _, w in ways]).__fmap__)(lambda i: ways[i][0])  #181 (line in Coconut source)
+    """  #185 (line in Coconut source)
+    ways = logExplicit(m)  #186 (line in Coconut source)
+    return _coconut_tail_call_of(logCategorical([w for _, w in ways]).__fmap__)(lambda i: ways[i][0])  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumerateToDistribution)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumerateToDistribution)  #181 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #184 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #190 (line in Coconut source)
 
-@_coconut_tco  #184 (line in Coconut source)
-def removeZeros(m: Measure[_coconut_typevar_A_13]) -> Measure[_coconut_typevar_A_13]:  #184 (line in Coconut source)
+@_coconut_tco  #190 (line in Coconut source)
+def removeZeros(m: Measure[_coconut_typevar_A_13]) -> Measure[_coconut_typevar_A_13]:  #190 (line in Coconut source)
     """
     removeZeros :: Enumerator a -> Enumerator a
     -- without the ways that have been ruled out
-    """  #188 (line in Coconut source)
-    return _coconut_tail_call_of(fromList)(((x, w) for x, w in logExplicit(m) if w))  #189 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(((x, w) for x, w in logExplicit(m) if w))  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeZeros)  #184 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeZeros)  #190 (line in Coconut source)
 
 
-__all__ = [  #192 (line in Coconut source)
-    "Enumerator",  #193 (line in Coconut source)
-    "logExplicit",  #194 (line in Coconut source)
-    "explicit",  #195 (line in Coconut source)
-    "evidence",  #196 (line in Coconut source)
-    "compact",  #197 (line in Coconut source)
-    "normalizeWeights",  #198 (line in Coconut source)
-    "enumerator",  #199 (line in Coconut source)
-    "enumerate_",  #200 (line in Coconut source)
-    "mass",  #201 (line in Coconut source)
-    "expectation",  #202 (line in Coconut source)
-    "normalForm",  #203 (line in Coconut source)
-    "toEmpirical",  #204 (line in Coconut source)
-    "toEmpiricalWeighted",  #205 (line in Coconut source)
-    "fromList",  #206 (line in Coconut source)
-    "enumerateToDistribution",  #207 (line in Coconut source)
-    "removeZeros"]  #208 (line in Coconut source)
+__all__ = [  #198 (line in Coconut source)
+    "Enumerator",  #199 (line in Coconut source)
+    "logExplicit",  #200 (line in Coconut source)
+    "explicit",  #201 (line in Coconut source)
+    "evidence",  #202 (line in Coconut source)
+    "compact",  #203 (line in Coconut source)
+    "normalizeWeights",  #204 (line in Coconut source)
+    "enumerator",  #205 (line in Coconut source)
+    "enumerate_",  #206 (line in Coconut source)
+    "mass",  #207 (line in Coconut source)
+    "expectation",  #208 (line in Coconut source)
+    "normalForm",  #209 (line in Coconut source)
+    "toEmpirical",  #210 (line in Coconut source)
+    "toEmpiricalWeighted",  #211 (line in Coconut source)
+    "fromList",  #212 (line in Coconut source)
+    "enumerateToDistribution",  #213 (line in Coconut source)
+    "removeZeros"]  #214 (line in Coconut source)

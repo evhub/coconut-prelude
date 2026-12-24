@@ -29,7 +29,11 @@ data ParseOptions(
 def _entity_attrib(lookup: str -> Maybe[str], name: str, ended: bool) -> (str; Tag[str][]):
     whole = name + (";" if ended else "")
     found = lookup(whole)
-    return (found.x, []) if found `isinstance` Just else ("&" + whole, [TagWarning("Unknown entity: " + name)])
+    return (
+        (found.x, [])
+        if found `isinstance` Just
+        else ("&" + whole, [TagWarning("Unknown entity: " + name)])
+    )
 
 
 def _entity_data(lookup: str -> Maybe[str], name: str, ended: bool) -> Tag[str][]:
@@ -42,7 +46,9 @@ def parseOptionsEntities(lookup: str -> Maybe[str]) -> ParseOptions =
     parseOptionsEntities :: StringLike str => (str -> Maybe str) -> ParseOptions str
     -- entities stand for what a function says, given their names with the ; if there is one
     """
-    ParseOptions(optEntityData=_entity_data$(lookup), optEntityAttrib=_entity_attrib$(lookup))
+    ParseOptions(
+        optEntityData=_entity_data$(lookup), optEntityAttrib=_entity_attrib$(lookup)
+    )
 
 
 #: parseOptions :: StringLike str => ParseOptions str

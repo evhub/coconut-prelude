@@ -398,9 +398,13 @@ case def traverse:
     case(func, xs if xs `defines` "__traverse__") = method(xs, "__traverse__")(func)
     case(func, xs `isinstance` _Mapping) =
         keys = xs.keys() |> tuple
-        traverse(func, xs.values() |> tuple) |> fmap$(vals => rebuild(xs, zip(keys, vals)))
+        traverse(func, xs.values() |> tuple) |> fmap$(
+            vals => rebuild(xs, zip(keys, vals))
+        )
     case(func, xs) =
-        reduce((acc, x) => liftA2(_push, acc, func(x)), toList(xs), pure(())) |> fmap$(_pushed ..> rebuild$(xs))
+        reduce((acc, x) => liftA2(_push, acc, func(x)), toList(xs), pure(())) |> fmap$(
+            _pushed ..> rebuild$(xs)
+        )
 
 
 def sequenceA(xs: T.Any) -> T.Any =

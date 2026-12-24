@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x913e0bcd
+# __coconut_hash__ = 0x6a880a4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Control/AutoUpdate.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -206,121 +206,124 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkAutoUpdate)  #45 (line in Coc
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #52 (line in Coconut source)
 
 @_coconut_tco  #52 (line in Coconut source)
-def mkAutoUpdateWithModify(settings: UpdateSettings[_coconut_typevar_A_2], modify: _coconut.typing.Callable[[_coconut_typevar_A_2], IO[_coconut_typevar_A_2]]) -> IO[IO[_coconut_typevar_A_2]]:  #52 (line in Coconut source)
+def mkAutoUpdateWithModify(  #52 (line in Coconut source)
+    settings: UpdateSettings[_coconut_typevar_A_2],  #53 (line in Coconut source)
+    modify: _coconut.typing.Callable[[_coconut_typevar_A_2], IO[_coconut_typevar_A_2]]  #54 (line in Coconut source)
+    ) -> IO[IO[_coconut_typevar_A_2]]:  #55 (line in Coconut source)
     """
     mkAutoUpdateWithModify :: UpdateSettings a -> (a -> IO a) -> IO (IO a)
     -- after the first time, it's made from what it was
-    """  #56 (line in Coconut source)
-    @_coconut_tco  #57 (line in Coconut source)
-    def _coconut_where_updated_0(action: IO[_coconut_typevar_A_2]) -> IO[T.Any]:  #58 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(action, (lambda value: IO(lambda: (Just((value, _time.monotonic())), value))))  #59 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    @_coconut_tco  #60 (line in Coconut source)
+    def _coconut_where_updated_0(action: IO[_coconut_typevar_A_2]) -> IO[T.Any]:  #61 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(action, (lambda value: IO(lambda: (Just((value, _time.monotonic())), value))))  #62 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_updated_0, None, lambda: {"IO": lambda: IO, "_coconut_typevar_A_2": lambda: _coconut_typevar_A_2, "T": lambda: T})  #58 (line in Coconut source)
-
-
-    if TYPE_CHECKING:  #61 (line in Coconut source)
-        @_coconut_tco  #61 (line in Coconut source)
-        def _coconut_where_current_0(state: Maybe[(_coconut.typing.Tuple[_coconut_typevar_A_2, float])]) -> IO[T.Any]:  #61 (line in Coconut source)
-
-            _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #63 (line in Coconut source)
-            _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #65 (line in Coconut source)
-            if _coconut.isinstance(state, Just) and _coconut.bool():  #63 (line in Coconut source)
-                _coconut_case_item_0 = _coconut.fields_of(Just)(state)[0]  #63 (line in Coconut source)
-                assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #63 (line in Coconut source)
-                assert _coconut.len(_coconut_case_item_0) == 2  #63 (line in Coconut source)
-                _coconut_case_value_0 = _coconut_case_item_0[0]  # pyright: ignore[reportGeneralTypeIssues]  #63 (line in Coconut source)
-                since = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #63 (line in Coconut source)
-                _coconut_case_state_0 = state  #63 (line in Coconut source)
-                if (_time.monotonic() - since) * 1000000 < settings.updateFreq:  #63 (line in Coconut source)
-                    return IO.__pure__((_coconut_case_state_0, _coconut_case_value_0))  #64 (line in Coconut source)
-            if _coconut.isinstance(state, Just) and _coconut.bool():  #65 (line in Coconut source)
-                _coconut_case_item_1 = _coconut.fields_of(Just)(state)[0]  #65 (line in Coconut source)
-                assert _coconut.isinstance(_coconut_case_item_1, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_1, (_coconut.str, _coconut.bytes))  #65 (line in Coconut source)
-                assert _coconut.len(_coconut_case_item_1) == 2  #65 (line in Coconut source)
-                _coconut_case_value_1 = _coconut_case_item_1[0]  # pyright: ignore[reportGeneralTypeIssues]  #65 (line in Coconut source)
-                return _coconut_where_updated_0(modify(_coconut_case_value_1))  #65 (line in Coconut source)
-            return _coconut_where_updated_0(settings.updateAction)  #66 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_updated_0, None, lambda: {"IO": lambda: IO, "_coconut_typevar_A_2": lambda: _coconut_typevar_A_2, "T": lambda: T})  #61 (line in Coconut source)
 
 
-    else:  #61 (line in Coconut source)
-        @_coconut_tco  #61 (line in Coconut source)
-        @_coconut_match_params('0 state', {"state": 'Maybe[(_coconut.typing.Tuple[_coconut_typevar_A_2, float])]', "return": 'IO[T.Any]'}, closure={"Maybe": lambda: Maybe, "_coconut": lambda: _coconut, "_coconut_typevar_A_2": lambda: _coconut_typevar_A_2, "float": lambda: float, "IO": lambda: IO, "T": lambda: T})  #62 (line in Coconut source)
-        def _coconut_where_current_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #61 (line in Coconut source)
+    if TYPE_CHECKING:  #64 (line in Coconut source)
+        @_coconut_tco  #64 (line in Coconut source)
+        def _coconut_where_current_0(state: Maybe[(_coconut.typing.Tuple[_coconut_typevar_A_2, float])]) -> IO[T.Any]:  #64 (line in Coconut source)
 
-            _coconut_match_check_0 = False  # type: _coconut.bool  #61 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #61 (line in Coconut source)
+            _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #66 (line in Coconut source)
+            _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #71 (line in Coconut source)
+            if _coconut.isinstance(state, Just) and _coconut.bool():  #67 (line in Coconut source)
+                _coconut_case_item_0 = _coconut.fields_of(Just)(state)[0]  #67 (line in Coconut source)
+                assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #66 (line in Coconut source)
+                assert _coconut.len(_coconut_case_item_0) == 2  #66 (line in Coconut source)
+                _coconut_case_value_0 = _coconut_case_item_0[0]  # pyright: ignore[reportGeneralTypeIssues]  #66 (line in Coconut source)
+                since = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #66 (line in Coconut source)
+                _coconut_case_state_0 = state  #67 (line in Coconut source)
+                if (_time.monotonic() - since) * 1000000 < settings.updateFreq:  #68 (line in Coconut source)
+                    return IO.__pure__((_coconut_case_state_0, _coconut_case_value_0))  #70 (line in Coconut source)
+            if _coconut.isinstance(state, Just) and _coconut.bool():  #71 (line in Coconut source)
+                _coconut_case_item_1 = _coconut.fields_of(Just)(state)[0]  #71 (line in Coconut source)
+                assert _coconut.isinstance(_coconut_case_item_1, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_1, (_coconut.str, _coconut.bytes))  #71 (line in Coconut source)
+                assert _coconut.len(_coconut_case_item_1) == 2  #71 (line in Coconut source)
+                _coconut_case_value_1 = _coconut_case_item_1[0]  # pyright: ignore[reportGeneralTypeIssues]  #71 (line in Coconut source)
+                return _coconut_where_updated_0(modify(_coconut_case_value_1))  #71 (line in Coconut source)
+            return _coconut_where_updated_0(settings.updateAction)  #72 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #61 (line in Coconut source)
-            _coconut_match_kwargs_store = _coconut_match_kwargs  #61 (line in Coconut source)
-            if not _coconut_match_check_0:  #63 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #63 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("state" in _coconut_match_kwargs)):  #63 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("state")  #63 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_0, Just):  #63 (line in Coconut source)
-                        _coconut_match_set_name_state = _coconut_match_temp_0  #63 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #63 (line in Coconut source)
-                        if _coconut_match_temp_1 is not None:  #63 (line in Coconut source)
-                            _coconut_match_temp_2 = _coconut_match_temp_1[0]  #63 (line in Coconut source)
-                            if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #63 (line in Coconut source)
-                                _coconut_match_set_name_value = _coconut_match_temp_2[0]  #63 (line in Coconut source)
-                                _coconut_match_set_name_since = _coconut_match_temp_2[1]  #63 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #63 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #63 (line in Coconut source)
-                if _coconut_match_check_0:  #63 (line in Coconut source)
-                    state = _coconut_match_set_name_state  #63 (line in Coconut source)
-                    value = _coconut_match_set_name_value  #63 (line in Coconut source)
-                    since = _coconut_match_set_name_since  #63 (line in Coconut source)
-                    if (_time.monotonic() - since) * 1000000 < settings.updateFreq:  #63 (line in Coconut source)
-                        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #63 (line in Coconut source)
-                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def current:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #63 (line in Coconut source)
 
-                        return _coconut_tail_call_of(IO.__pure__)((state, value))  #64 (line in Coconut source)
-                    else:  #63 (line in Coconut source)
-                        _coconut_match_check_0 = False  #63 (line in Coconut source)
+    else:  #64 (line in Coconut source)
+        @_coconut_tco  #64 (line in Coconut source)
+        @_coconut_match_params('0 state', {"state": 'Maybe[(_coconut.typing.Tuple[_coconut_typevar_A_2, float])]', "return": 'IO[T.Any]'}, closure={"Maybe": lambda: Maybe, "_coconut": lambda: _coconut, "_coconut_typevar_A_2": lambda: _coconut_typevar_A_2, "float": lambda: float, "IO": lambda: IO, "T": lambda: T})  #65 (line in Coconut source)
+        def _coconut_where_current_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #64 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #65 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #65 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #65 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_args[0]  #65 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_3, Just):  #65 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Just, 'Just', 1)  # type: _coconut_matched_fields  #65 (line in Coconut source)
-                        if _coconut_match_temp_4 is not None:  #65 (line in Coconut source)
-                            _coconut_match_temp_5 = _coconut_match_temp_4[0]  #65 (line in Coconut source)
-                            if ((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2):  #65 (line in Coconut source)
-                                _coconut_match_set_name_value = _coconut_match_temp_5[0]  #65 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #65 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #65 (line in Coconut source)
-                if _coconut_match_check_0:  #65 (line in Coconut source)
-                    value = _coconut_match_set_name_value  #65 (line in Coconut source)
-                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #65 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def current:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #65 (line in Coconut source)
+            _coconut_match_check_0 = False  # type: _coconut.bool  #64 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #64 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_coconut_where_updated_0)(modify(value))  #65 (line in Coconut source)
-
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #64 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #64 (line in Coconut source)
             if not _coconut_match_check_0:  #66 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #66 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #66 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #66 (line in Coconut source)
-                        _coconut_match_check_0 = True  #66 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #66 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("state" in _coconut_match_kwargs)):  #66 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("state")  #66 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_0, Just):  #66 (line in Coconut source)
+                        _coconut_match_set_name_state = _coconut_match_temp_0  #66 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #66 (line in Coconut source)
+                        if _coconut_match_temp_1 is not None:  #66 (line in Coconut source)
+                            _coconut_match_temp_2 = _coconut_match_temp_1[0]  #66 (line in Coconut source)
+                            if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #66 (line in Coconut source)
+                                _coconut_match_set_name_value = _coconut_match_temp_2[0]  #66 (line in Coconut source)
+                                _coconut_match_set_name_since = _coconut_match_temp_2[1]  #66 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #66 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #66 (line in Coconut source)
                 if _coconut_match_check_0:  #66 (line in Coconut source)
+                    state = _coconut_match_set_name_state  #66 (line in Coconut source)
+                    value = _coconut_match_set_name_value  #66 (line in Coconut source)
+                    since = _coconut_match_set_name_since  #66 (line in Coconut source)
+                    if (_time.monotonic() - since) * 1000000 < settings.updateFreq:  #68 (line in Coconut source)
+                        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #66 (line in Coconut source)
+                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def current:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #66 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_coconut_where_updated_0)(settings.updateAction)  #66 (line in Coconut source)
+                        return _coconut_tail_call_of(IO.__pure__)((state, value))  #70 (line in Coconut source)
+                    else:  #68 (line in Coconut source)
+                        _coconut_match_check_0 = False  #66 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #71 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #71 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #71 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_args[0]  #71 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_3, Just):  #71 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Just, 'Just', 1)  # type: _coconut_matched_fields  #71 (line in Coconut source)
+                        if _coconut_match_temp_4 is not None:  #71 (line in Coconut source)
+                            _coconut_match_temp_5 = _coconut_match_temp_4[0]  #71 (line in Coconut source)
+                            if ((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2):  #71 (line in Coconut source)
+                                _coconut_match_set_name_value = _coconut_match_temp_5[0]  #71 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #71 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #71 (line in Coconut source)
+                if _coconut_match_check_0:  #71 (line in Coconut source)
+                    value = _coconut_match_set_name_value  #71 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #71 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def current:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #71 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_coconut_where_updated_0)(modify(value))  #71 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #72 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #72 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #72 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #72 (line in Coconut source)
+                        _coconut_match_check_0 = True  #72 (line in Coconut source)
+                if _coconut_match_check_0:  #72 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_coconut_where_updated_0)(settings.updateAction)  #72 (line in Coconut source)
 
 
 
-            if _coconut_match_check_0 is False:  #61 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def current:', _coconut_match_args, _coconut_match_kwargs)  #61 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #64 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def current:', _coconut_match_args, _coconut_match_kwargs)  #64 (line in Coconut source)
 
 
 
 
-    return _coconut_tail_call_of(fmap)(lambda state: modifyMVar(state, _coconut_where_current_0), newMVar(nothing))  #57 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(lambda state: modifyMVar(state, _coconut_where_current_0), newMVar(nothing))  #60 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkAutoUpdateWithModify)  #52 (line in Coconut source)
 
 
-__all__ = [  #69 (line in Coconut source)
-    "UpdateSettings",  #70 (line in Coconut source)
-    "defaultUpdateSettings",  #71 (line in Coconut source)
-    "mkAutoUpdate",  #72 (line in Coconut source)
-    "mkAutoUpdateWithModify"]  #73 (line in Coconut source)
+__all__ = [  #75 (line in Coconut source)
+    "UpdateSettings",  #76 (line in Coconut source)
+    "defaultUpdateSettings",  #77 (line in Coconut source)
+    "mkAutoUpdate",  #78 (line in Coconut source)
+    "mkAutoUpdateWithModify"]  #79 (line in Coconut source)

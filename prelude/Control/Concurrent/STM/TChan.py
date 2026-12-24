@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x17def9c8
+# __coconut_hash__ = 0xf43e4219
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TChan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -248,299 +248,306 @@ _broadcast_read = TVar(_TNil())  #47 (line in Coconut source)
 #: newBroadcastTChan :: STM (TChan a)
 #: -- a write-only channel, whose items only its duplicates (dupTChan) see
 newBroadcastTChan: STM[TChan[T.Any]] = (bind)(newTVar(_TNil()),  #51 (line in Coconut source)
-    (lambda hole: (bind)(newTVar(_broadcast_read), (lambda read: (fmap)(_coconut_partial(TChan, read), newTVar(hole))))))  #52 (line in Coconut source)
+    (lambda hole: (bind)(newTVar(_broadcast_read),  #52 (line in Coconut source)
+        (lambda read: (fmap)(_coconut_partial(TChan, read), newTVar(hole))))))  #53 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
 
 #: newBroadcastTChanIO :: IO (TChan a)
-newBroadcastTChanIO: IO[TChan[T.Any]] = IO(lambda: TChan(TVar(_broadcast_read), TVar(TVar(_TNil()))))  #56 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #56 (line in Coconut source)
+newBroadcastTChanIO: IO[TChan[T.Any]] = IO(  #58 (line in Coconut source)
+    lambda: TChan(TVar(_broadcast_read), TVar(TVar(_TNil()))))  #59 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #58 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #59 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #63 (line in Coconut source)
 
-@_coconut_tco  #59 (line in Coconut source)
-def writeTChan(chan: TChan[_coconut_typevar_A_1], value: _coconut_typevar_A_1) -> STM[Unit]:  #59 (line in Coconut source)
+@_coconut_tco  #63 (line in Coconut source)
+def writeTChan(chan: TChan[_coconut_typevar_A_1], value: _coconut_typevar_A_1) -> STM[Unit]:  #63 (line in Coconut source)
     """
     writeTChan :: TChan a -> a -> STM ()
-    """  #62 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(chan.write), (lambda hole: (bind)(newTVar(_TNil())  #63 (line in Coconut source)
-        , (lambda new_hole: (seqM)(writeTVar(hole, _TCons(value, new_hole)), writeTVar(chan.write, new_hole))))))  #64 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(chan.write), (lambda hole: (bind)(newTVar(_TNil())  #67 (line in Coconut source)
+        , (lambda new_hole: (seqM)(writeTVar(hole, _TCons(value, new_hole)), writeTVar(  #68 (line in Coconut source)
+            chan.write, new_hole))))))  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTChan)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTChan)  #63 (line in Coconut source)
 
 
-@_coconut_tco  #68 (line in Coconut source)
-def _head(chan: TChan) -> STM:  #68 (line in Coconut source)
-    """The node at chan's read end."""  #69 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(chan.read),  #70 (line in Coconut source)
-        (lambda node: error(  #71 (line in Coconut source)
-            "reading from a TChan created by newBroadcastTChan; use dupTChan first"  #72 (line in Coconut source)
-        ) if node is _broadcast_read else readTVar(node)))  #73 (line in Coconut source)
+@_coconut_tco  #74 (line in Coconut source)
+def _head(chan: TChan) -> STM:  #74 (line in Coconut source)
+    """The node at chan's read end."""  #75 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(chan.read),  #76 (line in Coconut source)
+        (lambda node: error(  #77 (line in Coconut source)
+            "reading from a TChan created by newBroadcastTChan; use dupTChan first"  #78 (line in Coconut source)
+        ) if node is _broadcast_read else readTVar(node)))  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_head)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_head)  #74 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #77 (line in Coconut source)
-    @_coconut_tco  #77 (line in Coconut source)
-    def _take(chan: TChan, node: _TList, wrap: _coconut.typing.Callable[[T.Any], T.Any], otherwise: STM) -> STM:  #77 (line in Coconut source)
-        """Advances chan past its next item, giving wrap(item), or gives otherwise if chan is empty."""  #77 (line in Coconut source)
+if TYPE_CHECKING:  #83 (line in Coconut source)
+    @_coconut_tco  #83 (line in Coconut source)
+    def _take(chan: TChan, node: _TList, wrap: _coconut.typing.Callable[[T.Any], T.Any], otherwise: STM) -> STM:  #83 (line in Coconut source)
+        """Advances chan past its next item, giving wrap(item), or gives otherwise if chan is empty."""  #83 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #77 (line in Coconut source)
-            if _coconut.isinstance(node, _TCons) or _coconut.isinstance(node, _TNil):  #77 (line in Coconut source)
-                pass  #77 (line in Coconut source)
-            else:  #77 (line in Coconut source)
-                _coconut.match_must_be_total(node)  #77 (line in Coconut source)
-        if _coconut.isinstance(node, _TCons):  #80 (line in Coconut source)
-            x = node.head  #80 (line in Coconut source)
-            rest = node.tail  #80 (line in Coconut source)
-            return (seqM)(writeTVar(chan.read, rest), STM.__pure__(wrap(x)))  #80 (line in Coconut source)
-        if _coconut.isinstance(node, _TNil):  #81 (line in Coconut source)
-            return otherwise  #81 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #77 (line in Coconut source)
-else:  #77 (line in Coconut source)
-    @_coconut_tco  #77 (line in Coconut source)
-    @_coconut_match_params('2 chan, node, wrap, otherwise', {"chan": 'TChan', "node": '_TList', "wrap": '_coconut.typing.Callable[[T.Any], T.Any]', "otherwise": 'STM', "return": 'STM'})  #78 (line in Coconut source)
-    def _take(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #77 (line in Coconut source)
-        """Advances chan past its next item, giving wrap(item), or gives otherwise if chan is empty."""  #77 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #77 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #77 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #77 (line in Coconut source)
-        if not _coconut_match_check_0:  #80 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("chan" not in _coconut_match_kwargs) and ("wrap" not in _coconut_match_kwargs):  #80 (line in Coconut source)
-                _coconut_match_set_name_chan = _coconut_match_args[0]  #80 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1]  #80 (line in Coconut source)
-                _coconut_match_set_name_wrap = _coconut_match_args[2]  #80 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, _TCons):  #80 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is _TCons and _coconut.len(_coconut_match_temp_0) == 2 else _coconut_match_data_fields(_coconut_match_temp_0, _TCons, '_TCons', 2)  #80 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #80 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #80 (line in Coconut source)
-                        _coconut_match_set_name_rest = _coconut_match_temp_1[1]  #80 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #80 (line in Coconut source)
-                            _coconut_match_check_0 = True  #80 (line in Coconut source)
-            if _coconut_match_check_0:  #80 (line in Coconut source)
-                chan = _coconut_match_set_name_chan  #80 (line in Coconut source)
-                x = _coconut_match_set_name_x  #80 (line in Coconut source)
-                rest = _coconut_match_set_name_rest  #80 (line in Coconut source)
-                wrap = _coconut_match_set_name_wrap  #80 (line in Coconut source)
-
-                return _coconut_tail_call_of((seqM))(writeTVar(chan.read, rest), STM.__pure__(wrap(x)))  #80 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #81 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (3 <= _coconut_match_args_len <= 4) and ((_coconut_match_args_len > 3) != ("otherwise" in _coconut_match_kwargs)):  #81 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1]  #81 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("otherwise")  #81 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, _TNil):  #81 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is _TNil and _coconut.len(_coconut_match_temp_2) == 0 else _coconut_match_data_fields(_coconut_match_temp_2, _TNil, '_TNil', 0)  #81 (line in Coconut source)
-                    _coconut_match_set_name_otherwise = _coconut_match_temp_3  #81 (line in Coconut source)
-                    if _coconut_match_temp_4 is not None:  #81 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #81 (line in Coconut source)
-                            _coconut_match_check_0 = True  #81 (line in Coconut source)
-            if _coconut_match_check_0:  #81 (line in Coconut source)
-                otherwise = _coconut_match_set_name_otherwise  #81 (line in Coconut source)
-
-                return otherwise  #81 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #83 (line in Coconut source)
+            if _coconut.isinstance(node, _TCons) or _coconut.isinstance(node, _TNil):  #83 (line in Coconut source)
+                pass  #83 (line in Coconut source)
+            else:  #83 (line in Coconut source)
+                _coconut.match_must_be_total(node)  #83 (line in Coconut source)
+        if _coconut.isinstance(node, _TCons):  #86 (line in Coconut source)
+            x = node.head  #87 (line in Coconut source)
+            rest = node.tail  #87 (line in Coconut source)
+            return ((seqM)(writeTVar(chan.read, rest), STM.__pure__(wrap(x))))  #87 (line in Coconut source)
+        if _coconut.isinstance(node, _TNil):  #89 (line in Coconut source)
+            return otherwise  #89 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #83 (line in Coconut source)
+else:  #83 (line in Coconut source)
+    @_coconut_tco  #83 (line in Coconut source)
+    @_coconut_match_params('2 chan, node, wrap, otherwise', {"chan": 'TChan', "node": '_TList', "wrap": '_coconut.typing.Callable[[T.Any], T.Any]', "otherwise": 'STM', "return": 'STM'})  #84 (line in Coconut source)
+    def _take(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #83 (line in Coconut source)
+        """Advances chan past its next item, giving wrap(item), or gives otherwise if chan is empty."""  #83 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #77 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _take:', _coconut_match_args, _coconut_match_kwargs)  #77 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #83 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #83 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #83 (line in Coconut source)
+        if not _coconut_match_check_0:  #86 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("chan" not in _coconut_match_kwargs) and ("wrap" not in _coconut_match_kwargs):  #86 (line in Coconut source)
+                _coconut_match_set_name_chan = _coconut_match_args[0]  #86 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1]  #86 (line in Coconut source)
+                _coconut_match_set_name_wrap = _coconut_match_args[2]  #86 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, _TCons):  #86 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is _TCons and _coconut.len(_coconut_match_temp_0) == 2 else _coconut_match_data_fields(_coconut_match_temp_0, _TCons, '_TCons', 2)  #86 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #86 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #86 (line in Coconut source)
+                        _coconut_match_set_name_rest = _coconut_match_temp_1[1]  #86 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #86 (line in Coconut source)
+                            _coconut_match_check_0 = True  #86 (line in Coconut source)
+            if _coconut_match_check_0:  #86 (line in Coconut source)
+                chan = _coconut_match_set_name_chan  #86 (line in Coconut source)
+                x = _coconut_match_set_name_x  #86 (line in Coconut source)
+                rest = _coconut_match_set_name_rest  #86 (line in Coconut source)
+                wrap = _coconut_match_set_name_wrap  #86 (line in Coconut source)
+
+                return _coconut_tail_call_of((seqM))(writeTVar(chan.read, rest), STM.__pure__(wrap(x)))  #87 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #89 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (3 <= _coconut_match_args_len <= 4) and ((_coconut_match_args_len > 3) != ("otherwise" in _coconut_match_kwargs)):  #89 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1]  #89 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("otherwise")  #89 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, _TNil):  #89 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is _TNil and _coconut.len(_coconut_match_temp_2) == 0 else _coconut_match_data_fields(_coconut_match_temp_2, _TNil, '_TNil', 0)  #89 (line in Coconut source)
+                    _coconut_match_set_name_otherwise = _coconut_match_temp_3  #89 (line in Coconut source)
+                    if _coconut_match_temp_4 is not None:  #89 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #89 (line in Coconut source)
+                            _coconut_match_check_0 = True  #89 (line in Coconut source)
+            if _coconut_match_check_0:  #89 (line in Coconut source)
+                otherwise = _coconut_match_set_name_otherwise  #89 (line in Coconut source)
+
+                return otherwise  #89 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #83 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _take:', _coconut_match_args, _coconut_match_kwargs)  #83 (line in Coconut source)
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #84 (line in Coconut source)
 
-@_coconut_tco  #84 (line in Coconut source)
-def readTChan(chan: TChan[_coconut_typevar_A_2]) -> STM[_coconut_typevar_A_2]:  #84 (line in Coconut source)
+
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #92 (line in Coconut source)
+
+@_coconut_tco  #92 (line in Coconut source)
+def readTChan(chan: TChan[_coconut_typevar_A_2]) -> STM[_coconut_typevar_A_2]:  #92 (line in Coconut source)
     """
     readTChan :: TChan a -> STM a
     -- retries while chan is empty
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(_head(chan), _coconut_complex_partial(_take, {0: chan, 2: ident, 3: retry}, 4, ()))  #89 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_head(chan), _coconut_complex_partial(_take, {0: chan, 2: ident, 3: retry}, 4, ()))  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readTChan)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readTChan)  #92 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #92 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #100 (line in Coconut source)
 
-@_coconut_tco  #92 (line in Coconut source)
-def tryReadTChan(chan: TChan[_coconut_typevar_A_3]) -> STM[Maybe[_coconut_typevar_A_3]]:  #92 (line in Coconut source)
+@_coconut_tco  #100 (line in Coconut source)
+def tryReadTChan(chan: TChan[_coconut_typevar_A_3]) -> STM[Maybe[_coconut_typevar_A_3]]:  #100 (line in Coconut source)
     """
     tryReadTChan :: TChan a -> STM (Maybe a)
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(_head(chan), _coconut_complex_partial(_take, {0: chan, 2: Just, 3: STM.__pure__(nothing)}, 4, ()))  #96 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_head(chan), _coconut_complex_partial(_take, {0: chan, 2: Just, 3: STM.__pure__(nothing)}, 4, ()))  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadTChan)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadTChan)  #100 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #99 (line in Coconut source)
-    @_coconut_tco  #99 (line in Coconut source)
-    def _peek(node: _TList, wrap: _coconut.typing.Callable[[T.Any], T.Any], otherwise: STM) -> STM:  #99 (line in Coconut source)
-        """The next item in a channel whose read end is node, as wrap(item), or otherwise if it's empty."""  #99 (line in Coconut source)
+if TYPE_CHECKING:  #107 (line in Coconut source)
+    @_coconut_tco  #107 (line in Coconut source)
+    def _peek(node: _TList, wrap: _coconut.typing.Callable[[T.Any], T.Any], otherwise: STM) -> STM:  #107 (line in Coconut source)
+        """The next item in a channel whose read end is node, as wrap(item), or otherwise if it's empty."""  #107 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #99 (line in Coconut source)
-            if _coconut.isinstance(node, _TCons) or _coconut.isinstance(node, _TNil):  #99 (line in Coconut source)
-                pass  #99 (line in Coconut source)
-            else:  #99 (line in Coconut source)
-                _coconut.match_must_be_total(node)  #99 (line in Coconut source)
-        if _coconut.isinstance(node, _TCons):  #102 (line in Coconut source)
-            x = node.head  #102 (line in Coconut source)
-            return STM.__pure__(wrap(x))  #102 (line in Coconut source)
-        if _coconut.isinstance(node, _TNil):  #103 (line in Coconut source)
-            return otherwise  #103 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #99 (line in Coconut source)
-else:  #99 (line in Coconut source)
-    @_coconut_tco  #99 (line in Coconut source)
-    @_coconut_match_params('1 node, wrap, otherwise', {"node": '_TList', "wrap": '_coconut.typing.Callable[[T.Any], T.Any]', "otherwise": 'STM', "return": 'STM'})  #100 (line in Coconut source)
-    def _peek(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #99 (line in Coconut source)
-        """The next item in a channel whose read end is node, as wrap(item), or otherwise if it's empty."""  #99 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #99 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #99 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #99 (line in Coconut source)
-        if not _coconut_match_check_1:  #102 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("wrap" not in _coconut_match_kwargs):  #102 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0]  #102 (line in Coconut source)
-                _coconut_match_set_name_wrap = _coconut_match_args[1]  #102 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_5, _TCons):  #102 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_match_temp_5 if _coconut_type(_coconut_match_temp_5) is _TCons and _coconut.len(_coconut_match_temp_5) == 2 else _coconut_match_data_fields(_coconut_match_temp_5, _TCons, '_TCons', 2)  #102 (line in Coconut source)
-                    if _coconut_match_temp_6 is not None:  #102 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_6[0]  #102 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #102 (line in Coconut source)
-                            _coconut_match_check_1 = True  #102 (line in Coconut source)
-            if _coconut_match_check_1:  #102 (line in Coconut source)
-                x = _coconut_match_set_name_x  #102 (line in Coconut source)
-                wrap = _coconut_match_set_name_wrap  #102 (line in Coconut source)
-
-                return _coconut_tail_call_of(STM.__pure__)(wrap(x))  #102 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #103 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("otherwise" in _coconut_match_kwargs)):  #103 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[0]  #103 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("otherwise")  #103 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_7, _TNil):  #103 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_temp_7 if _coconut_type(_coconut_match_temp_7) is _TNil and _coconut.len(_coconut_match_temp_7) == 0 else _coconut_match_data_fields(_coconut_match_temp_7, _TNil, '_TNil', 0)  #103 (line in Coconut source)
-                    _coconut_match_set_name_otherwise = _coconut_match_temp_8  #103 (line in Coconut source)
-                    if _coconut_match_temp_9 is not None:  #103 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #103 (line in Coconut source)
-                            _coconut_match_check_1 = True  #103 (line in Coconut source)
-            if _coconut_match_check_1:  #103 (line in Coconut source)
-                otherwise = _coconut_match_set_name_otherwise  #103 (line in Coconut source)
-
-                return otherwise  #103 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #107 (line in Coconut source)
+            if _coconut.isinstance(node, _TCons) or _coconut.isinstance(node, _TNil):  #107 (line in Coconut source)
+                pass  #107 (line in Coconut source)
+            else:  #107 (line in Coconut source)
+                _coconut.match_must_be_total(node)  #107 (line in Coconut source)
+        if _coconut.isinstance(node, _TCons):  #110 (line in Coconut source)
+            x = node.head  #110 (line in Coconut source)
+            return STM.__pure__(wrap(x))  #110 (line in Coconut source)
+        if _coconut.isinstance(node, _TNil):  #111 (line in Coconut source)
+            return otherwise  #111 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #107 (line in Coconut source)
+else:  #107 (line in Coconut source)
+    @_coconut_tco  #107 (line in Coconut source)
+    @_coconut_match_params('1 node, wrap, otherwise', {"node": '_TList', "wrap": '_coconut.typing.Callable[[T.Any], T.Any]', "otherwise": 'STM', "return": 'STM'})  #108 (line in Coconut source)
+    def _peek(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #107 (line in Coconut source)
+        """The next item in a channel whose read end is node, as wrap(item), or otherwise if it's empty."""  #107 (line in Coconut source)
 
-        if _coconut_match_check_1 is False:  #99 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _peek:', _coconut_match_args, _coconut_match_kwargs)  #99 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #107 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #107 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #107 (line in Coconut source)
+        if not _coconut_match_check_1:  #110 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("wrap" not in _coconut_match_kwargs):  #110 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0]  #110 (line in Coconut source)
+                _coconut_match_set_name_wrap = _coconut_match_args[1]  #110 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_5, _TCons):  #110 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_temp_5 if _coconut_type(_coconut_match_temp_5) is _TCons and _coconut.len(_coconut_match_temp_5) == 2 else _coconut_match_data_fields(_coconut_match_temp_5, _TCons, '_TCons', 2)  #110 (line in Coconut source)
+                    if _coconut_match_temp_6 is not None:  #110 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_6[0]  #110 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #110 (line in Coconut source)
+                            _coconut_match_check_1 = True  #110 (line in Coconut source)
+            if _coconut_match_check_1:  #110 (line in Coconut source)
+                x = _coconut_match_set_name_x  #110 (line in Coconut source)
+                wrap = _coconut_match_set_name_wrap  #110 (line in Coconut source)
+
+                return _coconut_tail_call_of(STM.__pure__)(wrap(x))  #110 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #111 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("otherwise" in _coconut_match_kwargs)):  #111 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0]  #111 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("otherwise")  #111 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_7, _TNil):  #111 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_temp_7 if _coconut_type(_coconut_match_temp_7) is _TNil and _coconut.len(_coconut_match_temp_7) == 0 else _coconut_match_data_fields(_coconut_match_temp_7, _TNil, '_TNil', 0)  #111 (line in Coconut source)
+                    _coconut_match_set_name_otherwise = _coconut_match_temp_8  #111 (line in Coconut source)
+                    if _coconut_match_temp_9 is not None:  #111 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #111 (line in Coconut source)
+                            _coconut_match_check_1 = True  #111 (line in Coconut source)
+            if _coconut_match_check_1:  #111 (line in Coconut source)
+                otherwise = _coconut_match_set_name_otherwise  #111 (line in Coconut source)
+
+                return otherwise  #111 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #107 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _peek:', _coconut_match_args, _coconut_match_kwargs)  #107 (line in Coconut source)
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #106 (line in Coconut source)
 
-@_coconut_tco  #106 (line in Coconut source)
-def peekTChan(chan: TChan[_coconut_typevar_A_4]) -> STM[_coconut_typevar_A_4]:  #106 (line in Coconut source)
+
+
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #114 (line in Coconut source)
+
+@_coconut_tco  #114 (line in Coconut source)
+def peekTChan(chan: TChan[_coconut_typevar_A_4]) -> STM[_coconut_typevar_A_4]:  #114 (line in Coconut source)
     """
     peekTChan :: TChan a -> STM a
     -- the next item, without removing it; retries while chan is empty
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(_head(chan), _coconut_complex_partial(_peek, {1: ident, 2: retry}, 3, ()))  #111 (line in Coconut source)
+    """  #118 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_head(chan), _coconut_complex_partial(_peek, {1: ident, 2: retry}, 3, ()))  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(peekTChan)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(peekTChan)  #114 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #114 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #122 (line in Coconut source)
 
-@_coconut_tco  #114 (line in Coconut source)
-def tryPeekTChan(chan: TChan[_coconut_typevar_A_5]) -> STM[Maybe[_coconut_typevar_A_5]]:  #114 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
+def tryPeekTChan(chan: TChan[_coconut_typevar_A_5]) -> STM[Maybe[_coconut_typevar_A_5]]:  #122 (line in Coconut source)
     """
     tryPeekTChan :: TChan a -> STM (Maybe a)
-    """  #117 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(_head(chan), _coconut_complex_partial(_peek, {1: Just, 2: STM.__pure__(nothing)}, 3, ()))  #118 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_head(chan), _coconut_complex_partial(_peek, {1: Just, 2: STM.__pure__(nothing)}, 3, ()))  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPeekTChan)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPeekTChan)  #122 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #121 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #129 (line in Coconut source)
 
-@_coconut_tco  #121 (line in Coconut source)
-def dupTChan(chan: TChan[_coconut_typevar_A_6]) -> STM[TChan[_coconut_typevar_A_6]]:  #121 (line in Coconut source)
+@_coconut_tco  #129 (line in Coconut source)
+def dupTChan(chan: TChan[_coconut_typevar_A_6]) -> STM[TChan[_coconut_typevar_A_6]]:  #129 (line in Coconut source)
     """
     dupTChan :: TChan a -> STM (TChan a)
     -- a new, empty channel that gets every item written to chan from now on
     --  (as chan does)
-    """  #126 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(_coconut_complex_partial(TChan, {1: chan.write}, 2, ()), (bind)(readTVar(chan.write), newTVar))  #127 (line in Coconut source)
+    """  #134 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut_complex_partial(TChan, {1: chan.write}, 2, ()), (bind)(readTVar(chan.write), newTVar))  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dupTChan)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dupTChan)  #129 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #130 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #138 (line in Coconut source)
 
-@_coconut_tco  #130 (line in Coconut source)
-def cloneTChan(chan: TChan[_coconut_typevar_A_7]) -> STM[TChan[_coconut_typevar_A_7]]:  #130 (line in Coconut source)
+@_coconut_tco  #138 (line in Coconut source)
+def cloneTChan(chan: TChan[_coconut_typevar_A_7]) -> STM[TChan[_coconut_typevar_A_7]]:  #138 (line in Coconut source)
     """
     cloneTChan :: TChan a -> STM (TChan a)
     -- like dupTChan, but the new channel starts with chan's unread items
-    """  #134 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(_coconut_complex_partial(TChan, {1: chan.write}, 2, ()), (bind)(readTVar(chan.read), newTVar))  #135 (line in Coconut source)
+    """  #142 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut_complex_partial(TChan, {1: chan.write}, 2, ()), (bind)(readTVar(chan.read), newTVar))  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cloneTChan)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cloneTChan)  #138 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #138 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #146 (line in Coconut source)
 
-@_coconut_tco  #138 (line in Coconut source)
-def unGetTChan(chan: TChan[_coconut_typevar_A_8], value: _coconut_typevar_A_8) -> STM[Unit]:  #138 (line in Coconut source)
+@_coconut_tco  #146 (line in Coconut source)
+def unGetTChan(chan: TChan[_coconut_typevar_A_8], value: _coconut_typevar_A_8) -> STM[Unit]:  #146 (line in Coconut source)
     """
     unGetTChan :: TChan a -> a -> STM ()
     -- puts value back at the read end of chan
-    """  #142 (line in Coconut source)
-    return _coconut_tail_call_of((bind))((bind)(readTVar(chan.read), (lambda node: newTVar(_TCons(value, node)))), _coconut_partial(writeTVar, chan.read))  #143 (line in Coconut source)
+    """  #150 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(  #151 (line in Coconut source)
+        (bind)(  #153 (line in Coconut source)
+        readTVar(chan.read),  #152 (line in Coconut source)
+        (lambda node: newTVar(_TCons(value, node)))),  #153 (line in Coconut source)
+        _coconut_partial(writeTVar, chan.read))  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unGetTChan)  #138 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unGetTChan)  #146 (line in Coconut source)
 
 
-@_coconut_tco  #146 (line in Coconut source)
-def isEmptyTChan(chan: TChan[T.Any]) -> STM[bool]:  #146 (line in Coconut source)
+@_coconut_tco  #158 (line in Coconut source)
+def isEmptyTChan(chan: TChan[T.Any]) -> STM[bool]:  #158 (line in Coconut source)
     """
     isEmptyTChan :: TChan a -> STM Bool
-    """  #149 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(_coconut_complex_partial(isinstance, {1: _TNil}, 2, ()), _head(chan))  #150 (line in Coconut source)
+    """  #161 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut_complex_partial(isinstance, {1: _TNil}, 2, ()), _head(chan))  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTChan)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTChan)  #158 (line in Coconut source)
 
 
-__all__ = [  #153 (line in Coconut source)
-    "TChan",  #154 (line in Coconut source)
-    "newTChan",  #155 (line in Coconut source)
-    "newTChanIO",  #156 (line in Coconut source)
-    "newBroadcastTChan",  #157 (line in Coconut source)
-    "newBroadcastTChanIO",  #158 (line in Coconut source)
-    "writeTChan",  #159 (line in Coconut source)
-    "readTChan",  #160 (line in Coconut source)
-    "tryReadTChan",  #161 (line in Coconut source)
-    "peekTChan",  #162 (line in Coconut source)
-    "tryPeekTChan",  #163 (line in Coconut source)
-    "dupTChan",  #164 (line in Coconut source)
-    "cloneTChan",  #165 (line in Coconut source)
-    "unGetTChan",  #166 (line in Coconut source)
-    "isEmptyTChan"]  #167 (line in Coconut source)
+__all__ = [  #165 (line in Coconut source)
+    "TChan",  #166 (line in Coconut source)
+    "newTChan",  #167 (line in Coconut source)
+    "newTChanIO",  #168 (line in Coconut source)
+    "newBroadcastTChan",  #169 (line in Coconut source)
+    "newBroadcastTChanIO",  #170 (line in Coconut source)
+    "writeTChan",  #171 (line in Coconut source)
+    "readTChan",  #172 (line in Coconut source)
+    "tryReadTChan",  #173 (line in Coconut source)
+    "peekTChan",  #174 (line in Coconut source)
+    "tryPeekTChan",  #175 (line in Coconut source)
+    "dupTChan",  #176 (line in Coconut source)
+    "cloneTChan",  #177 (line in Coconut source)
+    "unGetTChan",  #178 (line in Coconut source)
+    "isEmptyTChan"]  #179 (line in Coconut source)

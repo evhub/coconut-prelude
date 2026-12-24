@@ -68,7 +68,14 @@ type PTime = Rational
 type DurT = Rational
 
 
-data MEvent(eTime: PTime, eInst: InstrumentName, ePitch: AbsPitch, eDur: DurT, eVol: Volume, eParams: float[] = ()):
+data MEvent(
+    eTime: PTime,
+    eInst: InstrumentName,
+    ePitch: AbsPitch,
+    eDur: DurT,
+    eVol: Volume,
+    eParams: float[] = (),
+):
     """
     data MEvent = MEvent { eTime :: PTime, eInst :: InstrumentName, ePitch :: AbsPitch, eDur :: DurT, eVol :: Volume, eParams :: [Double] }
     -- one note
@@ -79,7 +86,13 @@ data MEvent(eTime: PTime, eInst: InstrumentName, ePitch: AbsPitch, eDur: DurT, e
 type Performance = MEvent[]
 
 
-data MContext(mcTime: PTime, mcInst: InstrumentName, mcDur: DurT, mcVol: Volume, mcTranspose: AbsPitch = 0):
+data MContext(
+    mcTime: PTime,
+    mcInst: InstrumentName,
+    mcDur: DurT,
+    mcVol: Volume,
+    mcTranspose: AbsPitch = 0,
+):
     """
     data MContext = MContext { mcTime :: PTime, mcInst :: InstrumentName, mcDur :: DurT, mcVol :: Volume }
     -- what holds where some music is: the time, the instrument, how many
@@ -142,13 +155,18 @@ case def musicToMEvents:
     case(ctx, Prim(Rest(d))) = ([], d * ctx.mcDur)
     case(ctx, Seq(_, _) as music):
         played = [*scan(_and_then$(ctx), _sequence_of(music), ([], ctx.mcTime))]
-        return ([event for events, _ in played for event in events], played[-1][1] - ctx.mcTime)
+        return (
+            [event for events, _ in played for event in events],
+            played[-1][1] - ctx.mcTime,
+        )
     case(ctx, Par(_, _) as music):
         played = [musicToMEvents(ctx, m) for m in _parts_of(music)]
         return (_merged([events for events, _ in played]), max(d for _, d in played))
     case(ctx, Modify(control, m)) = _modified(ctx, control, m)
     case(_, Forever(_)):
-        raise ValueError("music that never ends can't be performed (cut can make it end)")
+        raise ValueError(
+            "music that never ends can't be performed (cut can make it end)"
+        )
 
 
 def _and_then(ctx: MContext, before: (Performance; PTime), music: Music1) -> (Performance; PTime):
@@ -159,8 +177,12 @@ def _and_then(ctx: MContext, before: (Performance; PTime), music: Music1) -> (Pe
 
 case def _modified:
     type(ctx: MContext, control: Control, music: Music1) -> (Performance; DurT)
-    case(ctx, OfTempo(ratio), m) = musicToMEvents(ctx._replace(mcDur=ctx.mcDur / Rational(ratio)), m)
-    case(ctx, Transpose(steps), m) = musicToMEvents(ctx._replace(mcTranspose=ctx.mcTranspose + steps), m)
+    case(ctx, OfTempo(ratio), m) = musicToMEvents(
+        ctx._replace(mcDur=ctx.mcDur / Rational(ratio)), m
+    )
+    case(ctx, Transpose(steps), m) = musicToMEvents(
+        ctx._replace(mcTranspose=ctx.mcTranspose + steps), m
+    )
     case(ctx, Instrument(name), m) = musicToMEvents(ctx._replace(mcInst=name), m)
     case(ctx, Phrase(attributes), m) = phraseToMEvents(ctx, attributes, m)
     # (keys and custom controls don't change how it's played)
@@ -179,7 +201,9 @@ def noteToMEvent(ctx: MContext, d: Dur, x: Note1) -> MEvent:
     noteToMEvent :: MContext -> Dur -> (Pitch, [NoteAttribute]) -> MEvent
     """
     p, attributes = x
-    event = MEvent(ctx.mcTime, ctx.mcInst, absPitch(p) + ctx.mcTranspose, d * ctx.mcDur, ctx.mcVol)
+    event = MEvent(
+        ctx.mcTime, ctx.mcInst, absPitch(p) + ctx.mcTranspose, d * ctx.mcDur, ctx.mcVol
+    )
     return reduce(flip(_with_attribute), reversed(attributes), event)
 
 
@@ -211,7 +235,13 @@ def _inflated(played: (Performance; DurT), x: Dur) -> (Performance; DurT):
     if not events or not d:
         return played
     start, ratio = events[0].eTime, Rational(x) / d
-    return ([e._replace(eVol=round((1 + (e.eTime - start) * ratio) * e.eVol)) for e in events], d)
+    return (
+        [
+            e._replace(eVol=round((1 + (e.eTime - start) * ratio) * e.eVol))
+            for e in events
+        ],
+        d,
+    )
 
 
 def _held(played: (Performance; DurT), x: Dur, which: MEvent -> bool = _ => True) -> (Performance; DurT) =
@@ -222,7 +252,9 @@ def _held(played: (Performance; DurT), x: Dur, which: MEvent -> bool = _ => True
 case def _with_phrase:
     """What an attribute does to what's played."""
     type(attribute: PhraseAttribute, played: (Performance; DurT)) -> (Performance; DurT)
-    case(Dyn(Accent(x)), (events, d)) = ([e._replace(eVol=round(x * e.eVol)) for e in events], d)
+    case(Dyn(Accent(x)), (events, d)) = (
+        [e._replace(eVol=round(x * e.eVol)) for e in events], d
+    )
     case(Dyn(Crescendo(x)), played) = _inflated(played, x)
     case(Dyn(Diminuendo(x)), played) = _inflated(played, -x)
     case(Tmp(Ritardando(x)), played) = _stretched(played, x)
@@ -244,8 +276,12 @@ case def phraseToMEvents:
     case(ctx, [], m) = musicToMEvents(ctx, m)
     case(ctx, [Dyn(OfStdLoudness(loudness))] + others, m) =
         phraseToMEvents(ctx._replace(mcVol=_loudnesses[loudness]), others, m)
-    case(ctx, [Dyn(Loudness(x))] + others, m) = phraseToMEvents(ctx._replace(mcVol=round(x)), others, m)
-    case(ctx, [attribute] + others, m) = _with_phrase(attribute, phraseToMEvents(ctx, others, m))
+    case(ctx, [Dyn(Loudness(x))] + others, m) = phraseToMEvents(
+        ctx._replace(mcVol=round(x)), others, m
+    )
+    case(ctx, [attribute] + others, m) = _with_phrase(
+        attribute, phraseToMEvents(ctx, others, m)
+    )
 
 
 __all__ = [

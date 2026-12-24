@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd26ee05c
+# __coconut_hash__ = 0xc4848215
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Tree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -139,7 +139,10 @@ _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_var
 if TYPE_CHECKING:  #24 (line in Coconut source)
     class _coconut_data_fields_Node(_coconut.typing.Tuple['_coconut_typevar_A_0', '_coconut.typing.Callable[[], _coconut.typing.Iterable[(_coconut.typing.Callable[[], T.Any])]]', 'T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #24 (line in Coconut source)
         __match_args__ = ('value', 'children', 'journal')  #24 (line in Coconut source)
-        def __new__(cls, value: '_coconut_typevar_A_0', children: '_coconut.typing.Callable[[], _coconut.typing.Iterable[(_coconut.typing.Callable[[], T.Any])]]', journal: 'T.Any'):  #24 (line in Coconut source)
+        def __new__(cls,  #24 (line in Coconut source)
+            value: '_coconut_typevar_A_0',  #25 (line in Coconut source)
+            children: '_coconut.typing.Callable[[], _coconut.typing.Iterable[(_coconut.typing.Callable[[], T.Any])]]',  #26 (line in Coconut source)
+            journal: 'T.Any'):  #27 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #24 (line in Coconut source)
         @_coconut.property  #24 (line in Coconut source)
         def value(self) -> '_coconut_typevar_A_0':  #24 (line in Coconut source)
@@ -158,7 +161,7 @@ class Node(_coconut_data_fields_Node[_coconut_typevar_A_0], _coconut.typing.Gene
     data NodeT m a = NodeT {nodeValue :: a, nodeChildren :: [TreeT m a]}
     -- children() gives the shrinks, best first; journal is what a test
     --  logged (newest first, as nested pairs)
-    """  #29 (line in Coconut source)
+    """  #33 (line in Coconut source)
 
 
     __slots__ = ()  #24 (line in Coconut source)
@@ -183,454 +186,470 @@ class Node(_coconut_data_fields_Node[_coconut_typevar_A_0], _coconut.typing.Gene
         __replace__ = _coconut.data_copy_replace  #24 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (value, children, journal,) = _coconut.data_field_getters(3)  #24 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
-    def __new__(cls, value: _coconut_typevar_A_0, children: _coconut.typing.Callable[[], _coconut.typing.Iterable[(_coconut.typing.Callable[[], T.Any])]]=_no_children, journal: T.Any=None):  #24 (line in Coconut source)
+    def __new__(cls,  #24 (line in Coconut source)
+        value: _coconut_typevar_A_0,  #25 (line in Coconut source)
+        children: _coconut.typing.Callable[[], _coconut.typing.Iterable[(_coconut.typing.Callable[[], T.Any])]]=_no_children,  #26 (line in Coconut source)
+        journal: T.Any=None):  #27 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (value, children, journal))  #24 (line in Coconut source)
     if not TYPE_CHECKING:  #24 (line in Coconut source)
         _coconut_data_defaults = {1: __new__.__defaults__[0], 2: __new__.__defaults__[1]}  #24 (line in Coconut source)
         _field_defaults = {"children": __new__.__defaults__[0], "journal": __new__.__defaults__[1]}  #24 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'children', 'journal'))  #24 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #32 (line in Coconut source)
-if TYPE_CHECKING:  #32 (line in Coconut source)
-    Step = _coconut.TypeAliasType("Step", '_coconut.typing.Union[_coconut.typing.Optional[Node[_coconut_typevar_A_1]], Effect]', type_params=(_coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #32 (line in Coconut source)
-else:  #32 (line in Coconut source)
-    Step = _coconut_type_alias('Step', '_coconut.typing.Union[_coconut.typing.Optional[Node[_coconut_typevar_A_1]], Effect]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #32 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #36 (line in Coconut source)
+if TYPE_CHECKING:  #36 (line in Coconut source)
+    Step = _coconut.TypeAliasType("Step", '_coconut.typing.Union[_coconut.typing.Optional[Node[_coconut_typevar_A_1]], Effect]', type_params=(_coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #36 (line in Coconut source)
+else:  #36 (line in Coconut source)
+    Step = _coconut_type_alias('Step', '_coconut.typing.Union[_coconut.typing.Optional[Node[_coconut_typevar_A_1]], Effect]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #36 (line in Coconut source)
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #33 (line in Coconut source)
-if TYPE_CHECKING:  #33 (line in Coconut source)
-    Tree = _coconut.TypeAliasType("Tree", '_coconut.typing.Callable[[], Step[_coconut_typevar_A_2]]', type_params=(_coconut_typevar_A_2,))  # type: _coconut.typing.TypeAlias  #33 (line in Coconut source)
-else:  #33 (line in Coconut source)
-    Tree = _coconut_type_alias('Tree', '_coconut.typing.Callable[[], Step[_coconut_typevar_A_2]]', _coconut.globals(), None, None, (_coconut_typevar_A_2,))  #33 (line in Coconut source)
-
-
-
-@_coconut_tco  #36 (line in Coconut source)
-def lower(step: Step[T.Any]) -> T.Any:  #36 (line in Coconut source)
-    """The step as an action."""  #37 (line in Coconut source)
-    if (isinstance)(step, Effect):  #38 (line in Coconut source)
-        return step.action  #38 (line in Coconut source)
-    return _coconut_tail_call_of(pure)(step)  #38 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lower)  #36 (line in Coconut source)
-
-
-def flatmap(func: _coconut.typing.Callable[[T.Any], _coconut.typing.Iterable[T.Any]], xs: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable[T.Any]:  #41 (line in Coconut source)
-    return flatten(map(func, xs))  #41 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(flatmap)  #41 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #44 (line in Coconut source)
-    @_coconut_tco  #44 (line in Coconut source)
-    def then(step: Step[T.Any], func: _coconut.typing.Callable[[Node[T.Any]], Step[T.Any]]) -> Step[T.Any]:  #44 (line in Coconut source)
-        """What func gives for the step's node, if it has one."""  #44 (line in Coconut source)
-
-        if step is None:  #47 (line in Coconut source)
-            return None  #47 (line in Coconut source)
-        if _coconut.isinstance(step, Effect):  #48 (line in Coconut source)
-            action = step.action  #48 (line in Coconut source)
-            return Effect((bind)(action, (lambda step: lower(then(step, func)))))  #48 (line in Coconut source)
-        node = step  #49 (line in Coconut source)
-        return func(node)  #49 (line in Coconut source)
-
-
-else:  #44 (line in Coconut source)
-    @_coconut_tco  #44 (line in Coconut source)
-    @_coconut_match_params('1 step, func', {"step": 'Step[T.Any]', "func": '_coconut.typing.Callable[[Node[T.Any]], Step[T.Any]]', "return": 'Step[T.Any]'})  #45 (line in Coconut source)
-    def then(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #44 (line in Coconut source)
-        """What func gives for the step's node, if it has one."""  #44 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #44 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #44 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #44 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #44 (line in Coconut source)
-        if not _coconut_match_check_0:  #47 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #47 (line in Coconut source)
-                if _coconut_match_args[0] is None:  #47 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #47 (line in Coconut source)
-                        _coconut_match_check_0 = True  #47 (line in Coconut source)
-            if _coconut_match_check_0:  #47 (line in Coconut source)
-
-                return None  #47 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #48 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #48 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #48 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #48 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #48 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Effect):  #48 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is Effect and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, Effect, 'Effect', 1)  #48 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_1  #48 (line in Coconut source)
-                    if _coconut_match_temp_2 is not None:  #48 (line in Coconut source)
-                        _coconut_match_set_name_action = _coconut_match_temp_2[0]  #48 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #48 (line in Coconut source)
-                            _coconut_match_check_0 = True  #48 (line in Coconut source)
-            if _coconut_match_check_0:  #48 (line in Coconut source)
-                action = _coconut_match_set_name_action  #48 (line in Coconut source)
-                func = _coconut_match_set_name_func  #48 (line in Coconut source)
-
-                return Effect((bind)(action, (lambda step: lower(then(step, func)))))  #48 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #49 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #49 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("node" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #49 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("node")  #49 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #49 (line in Coconut source)
-                _coconut_match_set_name_node = _coconut_match_temp_3  #49 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_temp_4  #49 (line in Coconut source)
-                if not _coconut_match_kwargs:  #49 (line in Coconut source)
-                    _coconut_match_check_0 = True  #49 (line in Coconut source)
-            if _coconut_match_check_0:  #49 (line in Coconut source)
-                node = _coconut_match_set_name_node  #49 (line in Coconut source)
-                func = _coconut_match_set_name_func  #49 (line in Coconut source)
-
-                return _coconut_tail_call_of(func)(node)  #49 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #37 (line in Coconut source)
+if TYPE_CHECKING:  #37 (line in Coconut source)
+    Tree = _coconut.TypeAliasType("Tree", '_coconut.typing.Callable[[], Step[_coconut_typevar_A_2]]', type_params=(_coconut_typevar_A_2,))  # type: _coconut.typing.TypeAlias  #37 (line in Coconut source)
+else:  #37 (line in Coconut source)
+    Tree = _coconut_type_alias('Tree', '_coconut.typing.Callable[[], Step[_coconut_typevar_A_2]]', _coconut.globals(), None, None, (_coconut_typevar_A_2,))  #37 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #44 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def then:', _coconut_match_args, _coconut_match_kwargs)  #44 (line in Coconut source)
+@_coconut_tco  #40 (line in Coconut source)
+def lower(step: Step[T.Any]) -> T.Any:  #40 (line in Coconut source)
+    """The step as an action."""  #41 (line in Coconut source)
+    if (isinstance)(step, Effect):  #42 (line in Coconut source)
+        return step.action  #42 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(step)  #42 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lower)  #40 (line in Coconut source)
+
+
+def flatmap(func: _coconut.typing.Callable[[T.Any], _coconut.typing.Iterable[T.Any]], xs: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable[T.Any]:  #45 (line in Coconut source)
+    return flatten(map(func, xs))  #45 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(flatmap)  #45 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #48 (line in Coconut source)
+    @_coconut_tco  #48 (line in Coconut source)
+    def then(step: Step[T.Any], func: _coconut.typing.Callable[[Node[T.Any]], Step[T.Any]]) -> Step[T.Any]:  #48 (line in Coconut source)
+        """What func gives for the step's node, if it has one."""  #48 (line in Coconut source)
+
+        if step is None:  #51 (line in Coconut source)
+            return None  #51 (line in Coconut source)
+        if _coconut.isinstance(step, Effect):  #52 (line in Coconut source)
+            action = step.action  #52 (line in Coconut source)
+            return Effect((bind)(action, (lambda step: lower(then(step, func)))))  #52 (line in Coconut source)
+        node = step  #53 (line in Coconut source)
+        return func(node)  #53 (line in Coconut source)
+
+
+else:  #48 (line in Coconut source)
+    @_coconut_tco  #48 (line in Coconut source)
+    @_coconut_match_params('1 step, func', {"step": 'Step[T.Any]', "func": '_coconut.typing.Callable[[Node[T.Any]], Step[T.Any]]', "return": 'Step[T.Any]'})  #49 (line in Coconut source)
+    def then(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #48 (line in Coconut source)
+        """What func gives for the step's node, if it has one."""  #48 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #48 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #48 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #48 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #48 (line in Coconut source)
+        if not _coconut_match_check_0:  #51 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #51 (line in Coconut source)
+                if _coconut_match_args[0] is None:  #51 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #51 (line in Coconut source)
+                        _coconut_match_check_0 = True  #51 (line in Coconut source)
+            if _coconut_match_check_0:  #51 (line in Coconut source)
+
+                return None  #51 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #52 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #52 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #52 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #52 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #52 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Effect):  #52 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is Effect and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, Effect, 'Effect', 1)  #52 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_1  #52 (line in Coconut source)
+                    if _coconut_match_temp_2 is not None:  #52 (line in Coconut source)
+                        _coconut_match_set_name_action = _coconut_match_temp_2[0]  #52 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #52 (line in Coconut source)
+                            _coconut_match_check_0 = True  #52 (line in Coconut source)
+            if _coconut_match_check_0:  #52 (line in Coconut source)
+                action = _coconut_match_set_name_action  #52 (line in Coconut source)
+                func = _coconut_match_set_name_func  #52 (line in Coconut source)
+
+                return Effect((bind)(action, (lambda step: lower(then(step, func)))))  #52 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #53 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #53 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("node" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #53 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("node")  #53 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #53 (line in Coconut source)
+                _coconut_match_set_name_node = _coconut_match_temp_3  #53 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_4  #53 (line in Coconut source)
+                if not _coconut_match_kwargs:  #53 (line in Coconut source)
+                    _coconut_match_check_0 = True  #53 (line in Coconut source)
+            if _coconut_match_check_0:  #53 (line in Coconut source)
+                node = _coconut_match_set_name_node  #53 (line in Coconut source)
+                func = _coconut_match_set_name_func  #53 (line in Coconut source)
+
+                return _coconut_tail_call_of(func)(node)  #53 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #48 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def then:', _coconut_match_args, _coconut_match_kwargs)  #48 (line in Coconut source)
 
 
 
 
-def then_in(func: _coconut.typing.Callable[[Node[T.Any]], Step[T.Any]], tree: Tree[T.Any]) -> Tree[T.Any]:  #52 (line in Coconut source)
-    """The tree with its root changed by func."""  #53 (line in Coconut source)
-    return lambda: then(tree(), func)  #54 (line in Coconut source)
+def then_in(func: _coconut.typing.Callable[[Node[T.Any]], Step[T.Any]], tree: Tree[T.Any]) -> Tree[T.Any]:  #56 (line in Coconut source)
+    """The tree with its root changed by func."""  #57 (line in Coconut source)
+    return lambda: then(tree(), func)  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(then_in)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(then_in)  #56 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #57 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #61 (line in Coconut source)
 
-def unfoldTree(func: _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut.typing.Iterable[_coconut_typevar_A_3]], x: _coconut_typevar_A_3) -> Node[_coconut_typevar_A_3]:  #57 (line in Coconut source)
+def unfoldTree(func: _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut.typing.Iterable[_coconut_typevar_A_3]], x: _coconut_typevar_A_3) -> Node[_coconut_typevar_A_3]:  #61 (line in Coconut source)
     """
     unfold :: Monad m => (a -> [a]) -> a -> TreeT m a
-    """  #60 (line in Coconut source)
-    return Node(x, lambda: unfoldForest(func, x))  #61 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return Node(x, lambda: unfoldForest(func, x))  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldTree)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldTree)  #61 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #64 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #68 (line in Coconut source)
 
-def unfoldForest(func: _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut.typing.Iterable[_coconut_typevar_A_4]], x: _coconut_typevar_A_4) -> _coconut.typing.Iterable[Tree[_coconut_typevar_A_4]]:  #64 (line in Coconut source)
+def unfoldForest(func: _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut.typing.Iterable[_coconut_typevar_A_4]], x: _coconut_typevar_A_4) -> _coconut.typing.Iterable[Tree[_coconut_typevar_A_4]]:  #68 (line in Coconut source)
     """
     unfoldForest :: Monad m => (a -> [a]) -> a -> [TreeT m a]
-    """  #67 (line in Coconut source)
-    return map(lambda y: _coconut_partial(unfoldTree, func, y), func(x))  #68 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return map(lambda y: _coconut_partial(unfoldTree, func, y), func(x))  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldForest)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldForest)  #68 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #71 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #75 (line in Coconut source)
 
-def expand(func: _coconut.typing.Callable[[_coconut_typevar_A_5], _coconut.typing.Iterable[_coconut_typevar_A_5]], node: Node[_coconut_typevar_A_5]) -> Node[_coconut_typevar_A_5]:  #71 (line in Coconut source)
+def expand(func: _coconut.typing.Callable[[_coconut_typevar_A_5], _coconut.typing.Iterable[_coconut_typevar_A_5]], node: Node[_coconut_typevar_A_5]) -> Node[_coconut_typevar_A_5]:  #75 (line in Coconut source)
     """
     expand :: Monad m => (a -> [a]) -> TreeT m a -> TreeT m a
     -- adds more shrinks to every node, after its own
-    """  #75 (line in Coconut source)
-    return Node(node.value, lambda: _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: map(_coconut_partial(then_in, _coconut_partial(expand, func)), node.children()), lambda: unfoldForest(func, node.value)))))  #76 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return Node(  #80 (line in Coconut source)
+        node.value, lambda: _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in  #81 (line in Coconut source)
+        (lambda: map(_coconut_partial(then_in, _coconut_partial(expand, func)), node.children()), lambda: unfoldForest(  #82 (line in Coconut source)
+            func, node.value)))))  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(expand)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expand)  #75 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #79 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #88 (line in Coconut source)
 
-def prune(n: int, node: Node[_coconut_typevar_A_6]) -> Node[_coconut_typevar_A_6]:  #79 (line in Coconut source)
+def prune(n: int, node: Node[_coconut_typevar_A_6]) -> Node[_coconut_typevar_A_6]:  #88 (line in Coconut source)
     """
     prune :: Monad m => Int -> TreeT m a -> TreeT m a
     -- keeps only n levels of shrinks
-    """  #83 (line in Coconut source)
-    return Node(node.value) if n <= 0 else Node(node.value, lambda: map(_coconut_partial(then_in, _coconut_partial(prune, n - 1)), node.children()))  #84 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    return (  #93 (line in Coconut source)
+        Node(node.value)  #94 (line in Coconut source)
+        if n <= 0  #95 (line in Coconut source)
+        else Node(node.value, lambda: map(_coconut_partial(then_in, _coconut_partial(prune, n - 1)), node.children())))  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prune)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prune)  #88 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #87 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #87 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #100 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #100 (line in Coconut source)
 
-def mapNode(func: _coconut.typing.Callable[[_coconut_typevar_A_7], _coconut_typevar_B_0], node: Node[_coconut_typevar_A_7]) -> Node[_coconut_typevar_B_0]:  #87 (line in Coconut source)
-    """fmap, for a node."""  #88 (line in Coconut source)
-    return Node(func(node.value), lambda: map(_coconut_partial(then_in, _coconut_partial(mapNode, func)), node.children()))  #89 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapNode)  #87 (line in Coconut source)
+def mapNode(func: _coconut.typing.Callable[[_coconut_typevar_A_7], _coconut_typevar_B_0], node: Node[_coconut_typevar_A_7]) -> Node[_coconut_typevar_B_0]:  #100 (line in Coconut source)
+    """fmap, for a node."""  #101 (line in Coconut source)
+    return Node(func(node.value), lambda: map(_coconut_partial(then_in, _coconut_partial(mapNode, func)), node.children()))  #102 (line in Coconut source)
 
 
-@_coconut_tco  #92 (line in Coconut source)
-def deferred(tree: Tree[T.Any]) -> T.Any:  #92 (line in Coconut source)
-    """The tree's root as an action, which doesn't start (or raise an exception) until it's run."""  #93 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(pure(()), (lambda _: lower(tree())))  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapNode)  #100 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deferred)  #92 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def deferred(tree: Tree[T.Any]) -> T.Any:  #105 (line in Coconut source)
+    """The tree's root as an action, which doesn't start (or raise an exception) until it's run."""  #106 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(pure(()), (lambda _: lower(tree())))  #107 (line in Coconut source)
 
 
-@_coconut_tco  #97 (line in Coconut source)
-def hoistStep(nat: _coconut.typing.Callable[[T.Any], T.Any], step: Step[T.Any]) -> Step[T.Any]:  #97 (line in Coconut source)
-    """hoist, for the trees below a root whose own effects have been run."""  #98 (line in Coconut source)
-    return _coconut_tail_call_of(then)(step, lambda node: node._replace(children=lambda: map(_coconut_partial(hoistTree, nat), node.children())))  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deferred)  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistStep)  #97 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def hoistStep(nat: _coconut.typing.Callable[[T.Any], T.Any], step: Step[T.Any]) -> Step[T.Any]:  #110 (line in Coconut source)
+    """hoist, for the trees below a root whose own effects have been run."""  #111 (line in Coconut source)
+    return _coconut_tail_call_of(then)(  #112 (line in Coconut source)
+        step, lambda node: node._replace(children=lambda: map(_coconut_partial(hoistTree, nat), node.children())))  #113 (line in Coconut source)
 
 
-def hoistTree(nat: _coconut.typing.Callable[[T.Any], T.Any], tree: Tree[T.Any]) -> Tree[T.Any]:  #102 (line in Coconut source)
-    """hoist: runs all of the tree's effects with nat."""  #103 (line in Coconut source)
-    return lambda: hoistStep(nat, Effect(nat(deferred(tree))))  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistStep)  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistTree)  #102 (line in Coconut source)
+def hoistTree(nat: _coconut.typing.Callable[[T.Any], T.Any], tree: Tree[T.Any]) -> Tree[T.Any]:  #117 (line in Coconut source)
+    """hoist: runs all of the tree's effects with nat."""  #118 (line in Coconut source)
+    return lambda: hoistStep(nat, Effect(nat(deferred(tree))))  #119 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistTree)  #117 (line in Coconut source)
 
-def consChild(x: _coconut_typevar_A_8, node: Node[_coconut_typevar_A_8]) -> Node[_coconut_typevar_A_8]:  #107 (line in Coconut source)
+
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #122 (line in Coconut source)
+
+def consChild(x: _coconut_typevar_A_8, node: Node[_coconut_typevar_A_8]) -> Node[_coconut_typevar_A_8]:  #122 (line in Coconut source)
     """
     consChild :: Monad m => a -> TreeT m a -> TreeT m a
-    """  #110 (line in Coconut source)
-    return Node(node.value, lambda: _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [lambda: Node(x),], lambda: node.children()))))  #111 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return Node(node.value, lambda: _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [lambda: Node(x),], lambda: node.children()))))  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(consChild)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(consChild)  #122 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #114 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #114 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #129 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #129 (line in Coconut source)
 
-def mapMaybe(pred: _coconut.typing.Callable[[_coconut_typevar_A_9], Maybe[_coconut_typevar_B_1]], node: Node[_coconut_typevar_A_9]) -> _coconut.typing.Optional[Node[_coconut_typevar_B_1]]:  #114 (line in Coconut source)
+def mapMaybe(pred: _coconut.typing.Callable[[_coconut_typevar_A_9], Maybe[_coconut_typevar_B_1]], node: Node[_coconut_typevar_A_9]) -> _coconut.typing.Optional[Node[_coconut_typevar_B_1]]:  #129 (line in Coconut source)
     """
     mapMaybe :: (a -> Maybe b) -> Tree a -> Maybe (Tree b)
     -- a shrink that pred gives Nothing for is replaced by its own shrinks
-    """  #118 (line in Coconut source)
-    _coconut_where_y_0 = pred(node.value)  #120 (line in Coconut source)
+    """  #133 (line in Coconut source)
+    _coconut_where_y_0 = pred(node.value)  #135 (line in Coconut source)
 
 
-    return Node(_coconut_where_y_0.x, lambda: flatmap(_coconut_partial(_kept, pred), node.children())) if (isinstance)(_coconut_where_y_0, Just) else None  #119 (line in Coconut source)
+    return Node(_coconut_where_y_0.x, lambda: flatmap(_coconut_partial(_kept, pred), node.children())) if (isinstance)(_coconut_where_y_0, Just) else None  #134 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMaybe)  #114 (line in Coconut source)
-
-
-@_coconut_tco  #123 (line in Coconut source)
-def _kept(pred: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], tree: Tree[T.Any]) -> _coconut.typing.Iterable[Tree[T.Any]]:  #123 (line in Coconut source)
-    return _coconut_tail_call_of(_kept_step)(pred, tree())  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMaybe)  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_kept)  #123 (line in Coconut source)
+@_coconut_tco  #138 (line in Coconut source)
+def _kept(  #138 (line in Coconut source)
+    pred: _coconut.typing.Callable[[T.Any], Maybe[T.Any]],  #139 (line in Coconut source)
+    tree: Tree[T.Any]) -> _coconut.typing.Iterable[Tree[T.Any]]:  #140 (line in Coconut source)
+    return _coconut_tail_call_of(_kept_step)(pred, tree())  #141 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #126 (line in Coconut source)
-    @_coconut_tco  #126 (line in Coconut source)
-    def _kept_step(pred: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], step: Step[T.Any]) -> _coconut.typing.Iterable[Tree[T.Any]]:  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_kept)  #138 (line in Coconut source)
 
-        if step is None:  #128 (line in Coconut source)
-            return ()  #128 (line in Coconut source)
+
+if TYPE_CHECKING:  #144 (line in Coconut source)
+    @_coconut_tco  #144 (line in Coconut source)
+    def _kept_step(pred: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], step: Step[T.Any]) -> _coconut.typing.Iterable[Tree[T.Any]]:  #144 (line in Coconut source)
+
+        if step is None:  #146 (line in Coconut source)
+            return ()  #146 (line in Coconut source)
 # (whether there's something to replace isn't known until it's run)
-        if _coconut.isinstance(step, Effect):  #130 (line in Coconut source)
-            _coconut_case_step_0 = step  #130 (line in Coconut source)
-            return [lambda: then(_coconut_case_step_0, _coconut_partial(mapMaybe, pred)),]  #130 (line in Coconut source)
-        node = step  #131 (line in Coconut source)
-        _coconut_where_kept_0 = mapMaybe(pred, node)  #132 (line in Coconut source)
+        if _coconut.isinstance(step, Effect):  #148 (line in Coconut source)
+            _coconut_case_step_0 = step  #148 (line in Coconut source)
+            return [lambda: then(_coconut_case_step_0, _coconut_partial(mapMaybe, pred)),]  #148 (line in Coconut source)
+        node = step  #149 (line in Coconut source)
+        _coconut_where_kept_0 = mapMaybe(pred, node)  #150 (line in Coconut source)
 
 
-        return flatmap(_coconut_partial(_kept, pred), node.children()) if _coconut_where_kept_0 is None else [lambda: _coconut_where_kept_0,]  #131 (line in Coconut source)
+        return flatmap(_coconut_partial(_kept, pred), node.children()) if _coconut_where_kept_0 is None else [lambda: _coconut_where_kept_0,]  #149 (line in Coconut source)
 
-else:  #126 (line in Coconut source)
-    @_coconut_tco  #126 (line in Coconut source)
-    @_coconut_match_params('0 pred, step', {"pred": '_coconut.typing.Callable[[T.Any], Maybe[T.Any]]', "step": 'Step[T.Any]', "return": '_coconut.typing.Iterable[Tree[T.Any]]'})  #127 (line in Coconut source)
-    def _kept_step(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #126 (line in Coconut source)
+else:  #144 (line in Coconut source)
+    @_coconut_tco  #144 (line in Coconut source)
+    @_coconut_match_params('0 pred, step', {"pred": '_coconut.typing.Callable[[T.Any], Maybe[T.Any]]', "step": 'Step[T.Any]', "return": '_coconut.typing.Iterable[Tree[T.Any]]'})  #145 (line in Coconut source)
+    def _kept_step(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #144 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #126 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #126 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #144 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #144 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #126 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #126 (line in Coconut source)
-        if not _coconut_match_check_1:  #128 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #128 (line in Coconut source)
-                if _coconut_match_args[1] is None:  #128 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #128 (line in Coconut source)
-                        _coconut_match_check_1 = True  #128 (line in Coconut source)
-            if _coconut_match_check_1:  #128 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #144 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #144 (line in Coconut source)
+        if not _coconut_match_check_1:  #146 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #146 (line in Coconut source)
+                if _coconut_match_args[1] is None:  #146 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #146 (line in Coconut source)
+                        _coconut_match_check_1 = True  #146 (line in Coconut source)
+            if _coconut_match_check_1:  #146 (line in Coconut source)
 
-                return ()  #128 (line in Coconut source)
-
-
-        if not _coconut_match_check_1:  #130 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #130 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("pred" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("step" in _coconut_match_kwargs)):  #130 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("pred")  #130 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("step")  #130 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, Effect):  #130 (line in Coconut source)
-                    _coconut_match_set_name_pred = _coconut_match_temp_5  #130 (line in Coconut source)
-                    _coconut_match_set_name_step = _coconut_match_temp_6  #130 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is Effect and _coconut.len(_coconut_match_temp_6) == 1 else _coconut_match_data_fields(_coconut_match_temp_6, Effect, 'Effect', 1)  #130 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #130 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #130 (line in Coconut source)
-                            _coconut_match_check_1 = True  #130 (line in Coconut source)
-            if _coconut_match_check_1:  #130 (line in Coconut source)
-                pred = _coconut_match_set_name_pred  #130 (line in Coconut source)
-                step = _coconut_match_set_name_step  #130 (line in Coconut source)
-
-                return [lambda: then(step, _coconut_partial(mapMaybe, pred)),]  #130 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #131 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #131 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("pred" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("node" in _coconut_match_kwargs)):  #131 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("pred")  #131 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("node")  #131 (line in Coconut source)
-                _coconut_match_set_name_pred = _coconut_match_temp_8  #131 (line in Coconut source)
-                _coconut_match_set_name_node = _coconut_match_temp_9  #131 (line in Coconut source)
-                if not _coconut_match_kwargs:  #131 (line in Coconut source)
-                    _coconut_match_check_1 = True  #131 (line in Coconut source)
-            if _coconut_match_check_1:  #131 (line in Coconut source)
-                pred = _coconut_match_set_name_pred  #131 (line in Coconut source)
-                node = _coconut_match_set_name_node  #131 (line in Coconut source)
-
-                _coconut_where_kept_0 = mapMaybe(pred, node)  #132 (line in Coconut source)
+                return ()  #146 (line in Coconut source)
 
 
-                if _coconut_where_kept_0 is None:  #131 (line in Coconut source)
-                    return _coconut_tail_call_of(flatmap)(_coconut_partial(_kept, pred), node.children())  #131 (line in Coconut source)
-                return [lambda: _coconut_where_kept_0,]  #131 (line in Coconut source)
+        if not _coconut_match_check_1:  #148 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #148 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("pred" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("step" in _coconut_match_kwargs)):  #148 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("pred")  #148 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("step")  #148 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, Effect):  #148 (line in Coconut source)
+                    _coconut_match_set_name_pred = _coconut_match_temp_5  #148 (line in Coconut source)
+                    _coconut_match_set_name_step = _coconut_match_temp_6  #148 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is Effect and _coconut.len(_coconut_match_temp_6) == 1 else _coconut_match_data_fields(_coconut_match_temp_6, Effect, 'Effect', 1)  #148 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #148 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #148 (line in Coconut source)
+                            _coconut_match_check_1 = True  #148 (line in Coconut source)
+            if _coconut_match_check_1:  #148 (line in Coconut source)
+                pred = _coconut_match_set_name_pred  #148 (line in Coconut source)
+                step = _coconut_match_set_name_step  #148 (line in Coconut source)
+
+                return [lambda: then(step, _coconut_partial(mapMaybe, pred)),]  #148 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #149 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #149 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("pred" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("node" in _coconut_match_kwargs)):  #149 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("pred")  #149 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("node")  #149 (line in Coconut source)
+                _coconut_match_set_name_pred = _coconut_match_temp_8  #149 (line in Coconut source)
+                _coconut_match_set_name_node = _coconut_match_temp_9  #149 (line in Coconut source)
+                if not _coconut_match_kwargs:  #149 (line in Coconut source)
+                    _coconut_match_check_1 = True  #149 (line in Coconut source)
+            if _coconut_match_check_1:  #149 (line in Coconut source)
+                pred = _coconut_match_set_name_pred  #149 (line in Coconut source)
+                node = _coconut_match_set_name_node  #149 (line in Coconut source)
+
+                _coconut_where_kept_0 = mapMaybe(pred, node)  #150 (line in Coconut source)
 
 
-        if _coconut_match_check_1 is False:  #126 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _kept_step:', _coconut_match_args, _coconut_match_kwargs)  #126 (line in Coconut source)
+                if _coconut_where_kept_0 is None:  #149 (line in Coconut source)
+                    return _coconut_tail_call_of(flatmap)(_coconut_partial(_kept, pred), node.children())  #149 (line in Coconut source)
+                return [lambda: _coconut_where_kept_0,]  #149 (line in Coconut source)
+
+
+        if _coconut_match_check_1 is False:  #144 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _kept_step:', _coconut_match_args, _coconut_match_kwargs)  #144 (line in Coconut source)
 
 
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #132 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #150 (line in Coconut source)
 
-def interleave(nodes: _coconut.typing.Sequence[Node[_coconut_typevar_A_10]]) -> Node[T.List[_coconut_typevar_A_10]]:  #135 (line in Coconut source)
+def interleave(nodes: _coconut.typing.Sequence[Node[_coconut_typevar_A_10]]) -> Node[T.List[_coconut_typevar_A_10]]:  #153 (line in Coconut source)
     """
     interleave :: Monad m => [NodeT m a] -> NodeT m [a]
     -- shrinks a list by leaving out some of its elements, and then by
     --  shrinking one of them
-    """  #140 (line in Coconut source)
-    return Node([node.value for node in nodes], lambda: (_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in  #141 (line in Coconut source)
-        (lambda: flatmap(_coconut_partial(_dropped, nodes), halves(len(nodes))), lambda: flatmap(_coconut_partial(_shrunk_at, nodes), range(len(nodes))))))))  #142 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    return Node([node.value for node in nodes], lambda: (_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in  #159 (line in Coconut source)
+        (lambda: flatmap(_coconut_partial(_dropped, nodes), halves(len(nodes))),  #160 (line in Coconut source)
+        lambda: flatmap(_coconut_partial(_shrunk_at, nodes), range(len(nodes))))))))  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(interleave)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(interleave)  #153 (line in Coconut source)
 
 
-def _dropped(nodes: _coconut.typing.Sequence[Node[T.Any]], k: int) -> _coconut.typing.Iterable[Tree[T.Any]]:  #146 (line in Coconut source)
-    """The lists without each k nodes in a row (or as many as are left at the end)."""  #147 (line in Coconut source)
-    return map(lambda i: _coconut_partial(interleave, [*nodes[:i], *nodes[i + k:]]), range(0, len(nodes), k))  #148 (line in Coconut source)
+def _dropped(nodes: _coconut.typing.Sequence[Node[T.Any]], k: int) -> _coconut.typing.Iterable[Tree[T.Any]]:  #165 (line in Coconut source)
+    """The lists without each k nodes in a row (or as many as are left at the end)."""  #166 (line in Coconut source)
+    return map(lambda i: _coconut_partial(interleave, [*nodes[:i], *nodes[i + k:]]), range(0, len(nodes), k))  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dropped)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dropped)  #165 (line in Coconut source)
 
 
-def _shrunk_at(nodes: _coconut.typing.Sequence[Node[T.Any]], i: int) -> _coconut.typing.Iterable[Tree[T.Any]]:  #151 (line in Coconut source)
-    return map(_coconut_lambda_partial(then_in, lambda node: interleave([*nodes[:i], node, *nodes[i + 1:]])), nodes[i].children())  #152 (line in Coconut source)
+def _shrunk_at(nodes: _coconut.typing.Sequence[Node[T.Any]], i: int) -> _coconut.typing.Iterable[Tree[T.Any]]:  #170 (line in Coconut source)
+    return map(  #171 (line in Coconut source)
+        _coconut_lambda_partial(then_in, lambda node: interleave([*nodes[:i], node, *nodes[i + 1:]])),  #172 (line in Coconut source)
+        nodes[i].children())  #173 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shrunk_at)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shrunk_at)  #170 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #155 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #177 (line in Coconut source)
 
-def zipNodes(func: _coconut.typing.Callable[[_coconut.typing.Sequence[_coconut_typevar_A_11]], T.Any], nodes: _coconut.typing.Sequence[Node[_coconut_typevar_A_11]]) -> Node[T.Any]:  #155 (line in Coconut source)
-    """func of the nodes' values, which shrinks each of them in turn."""  #156 (line in Coconut source)
-    return Node(func([node.value for node in nodes]), lambda: flatmap(lambda i: map(  #157 (line in Coconut source)
-        _coconut_lambda_partial(then_in, lambda node: zipNodes(func, [*nodes[:i], node, *nodes[i + 1:]])), nodes[i].children())  #158 (line in Coconut source)
-        , range(len(nodes))))  #159 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipNodes)  #155 (line in Coconut source)
+def zipNodes(func: _coconut.typing.Callable[[_coconut.typing.Sequence[_coconut_typevar_A_11]], T.Any], nodes: _coconut.typing.Sequence[Node[_coconut_typevar_A_11]]) -> Node[T.Any]:  #177 (line in Coconut source)
+    """func of the nodes' values, which shrinks each of them in turn."""  #178 (line in Coconut source)
+    return Node(func([node.value for node in nodes]), lambda: flatmap(lambda i: map(  #179 (line in Coconut source)
+        _coconut_lambda_partial(then_in, lambda node: zipNodes(func, [*nodes[:i], node, *nodes[i + 1:]])),  #180 (line in Coconut source)
+        nodes[i].children())  #181 (line in Coconut source)
+        , range(len(nodes))))  #182 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #162 (line in Coconut source)
-
-def forced(node: Node[_coconut_typevar_A_12]) -> _coconut.typing.Iterable[Node[_coconut_typevar_A_12]]:  #162 (line in Coconut source)
-    """The shrinks of a node that aren't discarded, for a tree without effects."""  #163 (line in Coconut source)
-    return (child for child in (tree() for tree in node.children()) if (isinstance)(child, Node))  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipNodes)  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forced)  #162 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #185 (line in Coconut source)
+
+def forced(node: Node[_coconut_typevar_A_12]) -> _coconut.typing.Iterable[Node[_coconut_typevar_A_12]]:  #185 (line in Coconut source)
+    """The shrinks of a node that aren't discarded, for a tree without effects."""  #186 (line in Coconut source)
+    return (child for child in (tree() for tree in node.children()) if (isinstance)(child, Node))  #187 (line in Coconut source)
 
 
-def depth(node: Node[T.Any]) -> int:  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forced)  #185 (line in Coconut source)
+
+
+def depth(node: Node[T.Any]) -> int:  #190 (line in Coconut source)
     """
     depth :: Tree a -> Int
-    """  #170 (line in Coconut source)
-    return 1 + max(map(depth, forced(node)), default=0)  #171 (line in Coconut source)
+    """  #193 (line in Coconut source)
+    return 1 + max(map(depth, forced(node)), default=0)  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(depth)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(depth)  #190 (line in Coconut source)
 
 
-def render(node: Node[str]) -> str:  #174 (line in Coconut source)
+def render(node: Node[str]) -> str:  #197 (line in Coconut source)
     """
     render :: Tree String -> String
-    """  #177 (line in Coconut source)
-    return "\n".join(_lines(node)) + "\n"  #178 (line in Coconut source)
+    """  #200 (line in Coconut source)
+    return "\n".join(_lines(node)) + "\n"  #201 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(render)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(render)  #197 (line in Coconut source)
 
 
-def _lines(node: Node[str]) -> T.List[str]:  #181 (line in Coconut source)
-    _coconut_where_shrinks_0 = list(forced(node))  #183 (line in Coconut source)
-    _coconut_where_last_0 = len(_coconut_where_shrinks_0) - 1  #184 (line in Coconut source)
+def _lines(node: Node[str]) -> T.List[str]:  #204 (line in Coconut source)
+    _coconut_where_shrinks_0 = list(forced(node))  #206 (line in Coconut source)
+    _coconut_where_last_0 = len(_coconut_where_shrinks_0) - 1  #207 (line in Coconut source)
 
 
-    return _root_lines(node.value) + [line for i, child in enumerate(_coconut_where_shrinks_0) for line in _hung(i == _coconut_where_last_0, child)]  #182 (line in Coconut source)
+    return _root_lines(node.value) + [line for i, child in enumerate(_coconut_where_shrinks_0) for line in _hung(i == _coconut_where_last_0, child)]  #205 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lines)  #181 (line in Coconut source)
-
-
-@_coconut_tco  #187 (line in Coconut source)
-def _root_lines(s: str) -> T.List[str]:  #187 (line in Coconut source)
-    if len(s) == 1:  #187 (line in Coconut source)
-        return [" " + s,]  #187 (line in Coconut source)
-    return _coconut_tail_call_of(s.split)("\n")  #187 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lines)  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_root_lines)  #187 (line in Coconut source)
+@_coconut_tco  #210 (line in Coconut source)
+def _root_lines(s: str) -> T.List[str]:  #210 (line in Coconut source)
+    if len(s) == 1:  #210 (line in Coconut source)
+        return [" " + s,]  #210 (line in Coconut source)
+    return _coconut_tail_call_of(s.split)("\n")  #210 (line in Coconut source)
 
 
-def _hung(is_last: bool, node: Node[str]) -> T.List[str]:  #190 (line in Coconut source)
-    _coconut_where_first_0, _coconut_where_other_0 = (" └╼", "   ") if is_last else (" ├╼", " │ ")  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_root_lines)  #210 (line in Coconut source)
 
 
-    return [(_coconut_where_first_0 if i == 0 else _coconut_where_other_0) + line for i, line in enumerate(_lines(node))]  #191 (line in Coconut source)
+def _hung(is_last: bool, node: Node[str]) -> T.List[str]:  #213 (line in Coconut source)
+    _coconut_where_first_0, _coconut_where_other_0 = (" └╼", "   ") if is_last else (" ├╼", " │ ")  #215 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hung)  #190 (line in Coconut source)
+
+    return [(_coconut_where_first_0 if i == 0 else _coconut_where_other_0) + line for i, line in enumerate(_lines(node))]  #214 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hung)  #213 (line in Coconut source)
 
 
-__all__ = [  #195 (line in Coconut source)
-    "Effect",  #196 (line in Coconut source)
-    "Node",  #197 (line in Coconut source)
-    "Step",  #198 (line in Coconut source)
-    "Tree",  #199 (line in Coconut source)
-    "flatmap",  #200 (line in Coconut source)
-    "lower",  #201 (line in Coconut source)
-    "then",  #202 (line in Coconut source)
-    "then_in",  #203 (line in Coconut source)
-    "unfoldTree",  #204 (line in Coconut source)
-    "unfoldForest",  #205 (line in Coconut source)
-    "expand",  #206 (line in Coconut source)
-    "prune",  #207 (line in Coconut source)
-    "mapNode",  #208 (line in Coconut source)
-    "deferred",  #209 (line in Coconut source)
-    "hoistStep",  #210 (line in Coconut source)
-    "hoistTree",  #211 (line in Coconut source)
-    "consChild",  #212 (line in Coconut source)
-    "mapMaybe",  #213 (line in Coconut source)
-    "interleave",  #214 (line in Coconut source)
-    "zipNodes",  #215 (line in Coconut source)
-    "forced",  #216 (line in Coconut source)
-    "depth",  #217 (line in Coconut source)
-    "render"]  #218 (line in Coconut source)
+__all__ = [  #218 (line in Coconut source)
+    "Effect",  #219 (line in Coconut source)
+    "Node",  #220 (line in Coconut source)
+    "Step",  #221 (line in Coconut source)
+    "Tree",  #222 (line in Coconut source)
+    "flatmap",  #223 (line in Coconut source)
+    "lower",  #224 (line in Coconut source)
+    "then",  #225 (line in Coconut source)
+    "then_in",  #226 (line in Coconut source)
+    "unfoldTree",  #227 (line in Coconut source)
+    "unfoldForest",  #228 (line in Coconut source)
+    "expand",  #229 (line in Coconut source)
+    "prune",  #230 (line in Coconut source)
+    "mapNode",  #231 (line in Coconut source)
+    "deferred",  #232 (line in Coconut source)
+    "hoistStep",  #233 (line in Coconut source)
+    "hoistTree",  #234 (line in Coconut source)
+    "consChild",  #235 (line in Coconut source)
+    "mapMaybe",  #236 (line in Coconut source)
+    "interleave",  #237 (line in Coconut source)
+    "zipNodes",  #238 (line in Coconut source)
+    "forced",  #239 (line in Coconut source)
+    "depth",  #240 (line in Coconut source)
+    "render"]  #241 (line in Coconut source)

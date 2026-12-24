@@ -134,14 +134,25 @@ def mfilter(pred: T.Any -> bool, m: T.Any) -> T.Any =
     m `bind` (x => pure(x) if pred(x) else mzero)
 
 
-def liftM3(func: (T.Any, T.Any, T.Any) -> T.Any, m1: T.Any, m2: T.Any, m3: T.Any) -> T.Any =
+def liftM3(
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    m1: T.Any,
+    m2: T.Any,
+    m3: T.Any,
+) -> T.Any =
     """
     liftM3 :: Monad m => (a1 -> a2 -> a3 -> r) -> m a1 -> m a2 -> m a3 -> m r
     """
     m1 `bind` (x1 => m2 `bind` (x2 => m3 `bind` (x3 => pure(func(x1, x2, x3)))))
 
 
-def liftM4(func: (T.Any, T.Any, T.Any, T.Any) -> T.Any, m1: T.Any, m2: T.Any, m3: T.Any, m4: T.Any) -> T.Any =
+def liftM4(
+    func: (T.Any, T.Any, T.Any, T.Any) -> T.Any,
+    m1: T.Any,
+    m2: T.Any,
+    m3: T.Any,
+    m4: T.Any,
+) -> T.Any =
     """
     liftM4 :: Monad m => (a1 -> a2 -> a3 -> a4 -> r) -> m a1 -> m a2 -> m a3 -> m a4 -> m r
     """
@@ -159,7 +170,9 @@ def liftM5(
     """
     liftM5 :: Monad m => (a1 -> a2 -> a3 -> a4 -> a5 -> r) -> m a1 -> m a2 -> m a3 -> m a4 -> m a5 -> m r
     """
-    m1 `bind` (x1 => liftM4((x2, x3, x4, x5) => func(x1, x2, x3, x4, x5), m2, m3, m4, m5))
+    m1 `bind` (
+        x1 => liftM4((x2, x3, x4, x5) => func(x1, x2, x3, x4, x5), m2, m3, m4, m5)
+    )
 
 
 def strictFmap(func: T.Any -> T.Any, m: T.Any) -> T.Any =

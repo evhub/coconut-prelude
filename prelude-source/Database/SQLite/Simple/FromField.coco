@@ -14,7 +14,15 @@ from prelude.Data.Time import Day, UTCTime
 from prelude.Database.SQLite.Simple.Ok import Errors, Ok, Result
 from prelude.Database.SQLite.Simple.Time import parseDay, parseUTCTime
 from prelude.Database.SQLite.Simple.Types import (
-    Null, SQLBlob, SQLData, SQLFloat, SQLInteger, SQLNull, SQLText, _type_name_of, fromSQLData,
+    Null,
+    SQLBlob,
+    SQLData,
+    SQLFloat,
+    SQLInteger,
+    SQLNull,
+    SQLText,
+    _type_name_of,
+    fromSQLData,
 )
 from prelude.util import _union_variants, field_types, type_parts
 
@@ -35,13 +43,20 @@ class ResultError(Exception):
     -- why a value isn't of the type that it should be
     """
 
-    def __init__(self, errSQLType: str = "", errHaskellType: str = "", errMessage: str = ""):
+    def __init__(
+        self,
+        errSQLType: str = "",
+        errHaskellType: str = "",
+        errMessage: str = "",
+    ):
         super().__init__(errSQLType, errHaskellType, errMessage)
         self.errSQLType = errSQLType  # NOQA (an exception's fields)
         self.errHaskellType = errHaskellType  # NOQA (an exception's fields)
         self.errMessage = errMessage  # NOQA (an exception's fields)
 
-    def __str__(self) -> str = f"{self.errSQLType} as {self.errHaskellType}: {self.errMessage}"
+    def __str__(self) -> str = (
+        f"{self.errSQLType} as {self.errHaskellType}: {self.errMessage}"
+    )
 
 
 class Incompatible(ResultError):
@@ -63,7 +78,12 @@ def fieldData(field: Field) -> SQLData =
     field.result
 
 
-def returnError(make: (str, str, str) -> Exception, field: Field, msg: str, tp: T.Any = T.Any) -> Result[T.Any] =
+def returnError(
+    make: (str, str, str) -> Exception,
+    field: Field,
+    msg: str,
+    tp: T.Any = T.Any,
+) -> Result[T.Any] =
     """
     returnError :: (Typeable a, Exception err) => (String -> String -> String -> err) -> Field -> String -> Ok a
     -- e.g. returnError(ConversionFailed, field, "not a color", Color)
@@ -81,10 +101,14 @@ def fromField(tp: T.Any) -> FieldParser[T.Any] =
         origin, args = type_parts(tp)
 
 
-def _name_of(tp: T.Any) -> str = getattr(tp, "__name__", None) or repr(tp).replace("typing.", "")
+def _name_of(tp: T.Any) -> str = getattr(tp, "__name__", None) or repr(tp).replace(
+    "typing.", ""
+)
 
 
-def _is_subclass(origin: T.Any, cls: T.Any) -> bool = origin `isinstance` type and origin `issubclass` cls
+def _is_subclass(origin: T.Any, cls: T.Any) -> bool = (
+    origin `isinstance` type and origin `issubclass` cls
+)
 
 
 def _variants(origin: T.Any) -> T.List[T.Any] =
@@ -92,7 +116,11 @@ def _variants(origin: T.Any) -> T.List[T.Any] =
 
 
 def _is_enumeration(origin: T.Any) -> bool =
-    origin `isinstance` type and bool(_variants(origin)) and all(tp._fields == () for tp in _variants(origin))
+    (
+        origin `isinstance` type
+        and bool(_variants(origin))
+        and all(tp._fields == () for tp in _variants(origin))
+    )
 
 
 def _checked(tp: T.Any, sql_type: T.Any, expected: str) -> FieldParser[T.Any] =
@@ -105,12 +133,22 @@ def _checked(tp: T.Any, sql_type: T.Any, expected: str) -> FieldParser[T.Any] =
 
 def _from_text(tp: T.Any, read: str -> Either[str, T.Any]) -> FieldParser[T.Any] =
     f => (
-        either(msg => returnError(ConversionFailed, f, msg, tp), Ok, read(fromSQLData(f.result)))
-        if f.result `isinstance` SQLText else returnError(ConversionFailed, f, "expecting SQLText column type", tp)
+        either(
+            msg => returnError(ConversionFailed, f, msg, tp),
+            Ok,
+            read(fromSQLData(f.result)),
+        )
+        if f.result `isinstance` SQLText else returnError(
+            ConversionFailed, f, "expecting SQLText column type", tp
+        )
     )
 
 
-def _nullable(parser: FieldParser[T.Any], null: T.Any, just: T.Any -> T.Any = ident) -> FieldParser[T.Any] =
+def _nullable(
+    parser: FieldParser[T.Any],
+    null: T.Any,
+    just: T.Any -> T.Any = ident,
+) -> FieldParser[T.Any] =
     f => Ok(null) if f.result `isinstance` SQLNull else parser(f) |> fmap$(just)
 
 
@@ -123,22 +161,35 @@ def _bool(f: Field) -> Result[T.Any] =
 
 
 def _null(f: Field) -> Result[T.Any] =
-    Ok(Null()) if f.result `isinstance` SQLNull else returnError(ConversionFailed, f, "data is not null", Null)
+    (
+        Ok(Null())
+        if f.result `isinstance` SQLNull
+        else returnError(ConversionFailed, f, "data is not null", Null)
+    )
 
 
 case def _field_parser:
     type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> FieldParser[T.Any]
-    case(origin, args if origin `defines` "__fromField__") = f => method(origin, "__fromField__")(f, *args)
+    case(
+        origin,
+        args if origin `defines` "__fromField__"
+    ) = f => method(origin, "__fromField__")(f, *args)
     case(origin, _ if origin in (T.Any, object)) = f => Ok(fromSQLData(f.result))
     case(==SQLData, _) = f => Ok(f.result)
     case(==Null, _) = _null
     case(==bool, _) = _bool
-    case(origin, _ if origin `_is_subclass` int) = _checked(origin, SQLInteger, "need an int")
+    case(origin, _ if origin `_is_subclass` int) = _checked(
+        origin, SQLInteger, "need an int"
+    )
     case(origin, _ if origin `_is_subclass` float) = (
         _checked(origin, (SQLFloat, SQLInteger), "expecting an SQLFloat column type")
     )
-    case(origin, _ if origin `_is_subclass` str) = _checked(origin, SQLText, "need a text")
-    case(origin, _ if origin `_is_subclass` bytes) = _checked(origin, SQLBlob, "expecting SQLBlob column type")
+    case(origin, _ if origin `_is_subclass` str) = _checked(
+        origin, SQLText, "need a text"
+    )
+    case(origin, _ if origin `_is_subclass` bytes) = _checked(
+        origin, SQLBlob, "expecting SQLBlob column type"
+    )
     case(==UTCTime, _) = _from_text(UTCTime, parseUTCTime)
     case(==Day, _) = _from_text(Day, parseDay)
     case(origin, args if origin is Maybe or origin is Just) = (

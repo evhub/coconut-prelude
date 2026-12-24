@@ -8,13 +8,27 @@ from prelude.base.classes import \fmap, \pure, seqM
 from prelude.base.do_notation import do
 from prelude.base.enum import fromEnum
 from prelude.base.io import IO
-from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, either, maybe, nothing
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    Unit,
+    either,
+    maybe,
+    nothing,
+)
 from prelude.Control.Exception import SomeException, catch, throwIO, try_
 from prelude.Control.Monad import when
 from prelude.Data.Maybe import fromMaybe
 from prelude.Development.Shake.Database import shake
 from prelude.Development.Shake.Internal.Core import Rules, action, withoutActions
-from prelude.Development.Shake.Internal.History import actionShareList, actionShareRemove, actionShareSanity
+from prelude.Development.Shake.Internal.History import (
+    actionShareList,
+    actionShareRemove,
+    actionShareSanity,
+)
 from prelude.Development.Shake.Internal.Options import (
     Change,
     ChangeDigest,
@@ -50,7 +64,15 @@ from prelude.System.Console.ANSI import (
     Yellow,
     setSGRCode,
 )
-from prelude.System.Console.GetOpt import ArgDescr, NoArg, OptArg, Option, Permute, ReqArg, getOpt
+from prelude.System.Console.GetOpt import (
+    ArgDescr,
+    NoArg,
+    OptArg,
+    Option,
+    Permute,
+    ReqArg,
+    getOpt,
+)
 from prelude.System.Directory import withCurrentDirectory
 from prelude.System.Environment import getArgs, getProgName
 from prelude.System.Exit import exitFailure
@@ -79,16 +101,31 @@ data _Extras(
     """What to do that ShakeOptions doesn't say."""
 
 
-def _flag[A](short: str, long: str[], value: A, description: str) -> Option[Either[str, A]] =
+def _flag[A](
+    short: str,
+    long: str[],
+    value: A,
+    description: str,
+) -> Option[Either[str, A]] =
     Option(short, long, NoArg(Right(value)), description)
 
 
-def _required[A](short: str, long: str[], name: str, func: str -> A, description: str) -> Option[Either[str, A]] =
+def _required[A](
+    short: str,
+    long: str[],
+    name: str,
+    func: str -> A,
+    description: str,
+) -> Option[Either[str, A]] =
     Option(short, long, ReqArg(func ..> Right, name), description)
 
 
 def _optional[A](
-    short: str, long: str[], name: str, func: Maybe[str] -> A, description: str
+    short: str,
+    long: str[],
+    name: str,
+    func: Maybe[str] -> A,
+    description: str,
 ) -> Option[Either[str, A]] =
     Option(short, long, OptArg(func ..> Right, name), description)
 
@@ -101,9 +138,19 @@ def _number[A](least: int, flag: str, func: int -> A, text: str) -> Either[str, 
 
 
 def _optional_number[A](
-    short: str, long: str[], least: int, default: int, func: int -> A, description: str
+    short: str,
+    long: str[],
+    least: int,
+    default: int,
+    func: int -> A,
+    description: str,
 ) -> Option[Either[str, A]] =
-    Option(short, long, OptArg(maybe$(Right(func(default)), _number$(least, long[0], func)), "N"), description)
+    Option(
+        short,
+        long,
+        OptArg(maybe$(Right(func(default)), _number$(least, long[0], func)), "N"),
+        description,
+    )
 
 
 def _abbreviate(text: str) -> Either[str, _Change] =
@@ -114,21 +161,36 @@ def _abbreviate(text: str) -> Either[str, _Change] =
         full, equals, short = text.partition("=")
 
 
-_verbosities: T.Tuple[Verbosity, ...] = (Silent(), Error(), Warn(), Info(), Verbose(), Diagnostic())
+_verbosities: T.Tuple[Verbosity, ...] = (
+    Silent(), Error(), Warn(), Info(), Verbose(), Diagnostic()
+)
 
 
 def _louder(by: int, opts: ShakeOptions) -> ShakeOptions =
-    opts._replace(shakeVerbosity=_verbosities[max(0, min(len(_verbosities) - 1, fromEnum(opts.shakeVerbosity) + by))])
+    opts._replace(
+        shakeVerbosity=_verbosities[
+            max(0, min(len(_verbosities) - 1, fromEnum(opts.shakeVerbosity) + by))
+        ]
+    )
 
 
 def _debug(path: Maybe[str]) -> _Change = opts => opts._replace(
     shakeVerbosity=Diagnostic(),
-    shakeOutput=maybe(opts.shakeOutput, file => _debug_output$(opts.shakeOutput, file), path)
+    shakeOutput=maybe(
+        opts.shakeOutput, file => _debug_output$(opts.shakeOutput, file), path
+    )
 )
 
 
-def _debug_output(output: (Verbosity, str) -> IO[Unit], path: str, level: Verbosity, msg: str) -> IO[Unit] =
-    when(level != Diagnostic(), output(level, msg)) `seqM` IO(() => _append(path, msg + "\n"))
+def _debug_output(
+    output: (Verbosity, str) -> IO[Unit],
+    path: str,
+    level: Verbosity,
+    msg: str,
+) -> IO[Unit] =
+    when(level != Diagnostic(), output(level, msg)) `seqM` IO(
+        () => _append(path, msg + "\n")
+    )
 
 
 def _append(path: str, text: str) -> (;):
@@ -138,7 +200,9 @@ def _append(path: str, text: str) -> (;):
 
 
 def _rebuild(what: T.Any) -> (Maybe[str] -> _Change) =
-    pattern => opts => opts._replace(shakeRebuild=(*opts.shakeRebuild, (what, fromMaybe("**", pattern))))
+    pattern => opts => opts._replace(
+        shakeRebuild=(*opts.shakeRebuild, (what, fromMaybe("**", pattern)))
+    )
 
 
 def _changes(by: Change) -> _Change = ._replace(shakeChange=by)
@@ -152,7 +216,9 @@ case def _hashed:
 
 
 def _share(path: Maybe[str], opts: ShakeOptions) -> ShakeOptions =
-    opts._replace(shakeShare=Just(fromMaybe("", path)), shakeChange=_hashed(opts.shakeChange))
+    opts._replace(
+        shakeShare=Just(fromMaybe("", path)), shakeChange=_hashed(opts.shakeChange)
+    )
 
 
 def _ensure_share(opts: ShakeOptions) -> ShakeOptions =
@@ -163,8 +229,18 @@ def _ensure_share(opts: ShakeOptions) -> ShakeOptions =
 #: -- the flags that change options, for a program that parses its command line
 #: --  by itself
 shakeOptDescrs: T.List[Option[Either[str, _Change]]] = [
-    Option("a", ["abbrev"], ReqArg(_abbreviate, "FULL=SHORT"), "Use abbreviation in status messages."),
-    _flag("", ["allow-redefine-rules"], ._replace(shakeAllowRedefineRules=True), "Allow redefining built-in rules"),
+    Option(
+        "a",
+        ["abbrev"],
+        ReqArg(_abbreviate, "FULL=SHORT"),
+        "Use abbreviation in status messages.",
+    ),
+    _flag(
+        "",
+        ["allow-redefine-rules"],
+        ._replace(shakeAllowRedefineRules=True),
+        "Allow redefining built-in rules",
+    ),
     _flag(
         "",
         ["no-allow-redefine-rules"],
@@ -172,23 +248,58 @@ shakeOptDescrs: T.List[Option[Either[str, _Change]]] = [
         "Forbid redefining built-in rules (default)",
     ),
     _flag("", ["color", "colour"], ._replace(shakeColor=True), "Colorize the output."),
-    _flag("", ["no-color", "no-colour"], ._replace(shakeColor=False), "Don't colorize the output."),
+    _flag(
+        "",
+        ["no-color", "no-colour"],
+        ._replace(shakeColor=False),
+        "Don't colorize the output.",
+    ),
     _optional("d", ["debug"], "FILE", _debug, "Print lots of debugging information."),
     _flag("", ["digest"], _changes(ChangeDigest()), "Files change when digest changes."),
-    _flag("", ["digest-and"], _changes(ChangeModtimeAndDigest()), "Files change when modtime and digest change."),
+    _flag(
+        "",
+        ["digest-and"],
+        _changes(ChangeModtimeAndDigest()),
+        "Files change when modtime and digest change.",
+    ),
     _flag(
         "",
         ["digest-and-input"],
         _changes(ChangeModtimeAndDigestInput()),
         "Files change on modtime (and digest for inputs).",
     ),
-    _flag("", ["digest-or"], _changes(ChangeModtimeOrDigest()), "Files change when modtime or digest change."),
-    _flag("", ["digest-not"], _changes(ChangeModtime()), "Files change when modtime changes."),
-    _optional_number(
-        "j", ["jobs"], 0, 0, n => ._replace(shakeThreads=n), "Allow N jobs/threads at once [default CPUs]."
+    _flag(
+        "",
+        ["digest-or"],
+        _changes(ChangeModtimeOrDigest()),
+        "Files change when modtime or digest change.",
     ),
-    _flag("k", ["keep-going"], ._replace(shakeStaunch=True), "Keep going when some targets can't be made."),
-    _flag("l", ["lint"], ._replace(shakeLint=Just(LintBasic())), "Perform limited validation after the run."),
+    _flag(
+        "",
+        ["digest-not"],
+        _changes(ChangeModtime()),
+        "Files change when modtime changes.",
+    ),
+    _optional_number(
+        "j",
+        ["jobs"],
+        0,
+        0,
+        n => ._replace(shakeThreads=n),
+        "Allow N jobs/threads at once [default CPUs].",
+    ),
+    _flag(
+        "k",
+        ["keep-going"],
+        ._replace(shakeStaunch=True),
+        "Keep going when some targets can't be made.",
+    ),
+    _flag(
+        "l",
+        ["lint"],
+        ._replace(shakeLint=Just(LintBasic())),
+        "Perform limited validation after the run.",
+    ),
     _required(
         "",
         ["lint-watch"],
@@ -208,11 +319,24 @@ shakeOptDescrs: T.List[Option[Either[str, _Change]]] = [
         "",
         ["live"],
         "FILE",
-        x => opts => opts._replace(shakeLiveFiles=(*opts.shakeLiveFiles, fromMaybe("live.txt", x))),
+        x => opts => opts._replace(
+            shakeLiveFiles=(*opts.shakeLiveFiles, fromMaybe("live.txt", x))
+        ),
         "List the files that are live [to live.txt].",
     ),
-    _required("m", ["metadata"], "PREFIX", x => ._replace(shakeFiles=x), "Prefix for storing metadata files."),
-    _flag("", ["skip-commands"], ._replace(shakeRunCommands=False), "Try and avoid running external programs."),
+    _required(
+        "m",
+        ["metadata"],
+        "PREFIX",
+        x => ._replace(shakeFiles=x),
+        "Prefix for storing metadata files.",
+    ),
+    _flag(
+        "",
+        ["skip-commands"],
+        ._replace(shakeRunCommands=False),
+        "Try and avoid running external programs.",
+    ),
     _optional(
         "B",
         ["rebuild"],
@@ -227,22 +351,50 @@ shakeOptDescrs: T.List[Option[Either[str, _Change]]] = [
         _rebuild(RebuildNormal()),
         "If required, these files will rebuild only if things have changed (default).",
     ),
-    _optional("", ["skip"], "PATTERN", _rebuild(RebuildLater()), "Don't rebuild matching files this run."),
+    _optional(
+        "",
+        ["skip"],
+        "PATTERN",
+        _rebuild(RebuildLater()),
+        "Don't rebuild matching files this run.",
+    ),
     _optional(
         "r",
         ["report", "profile"],
         "FILE",
-        x => opts => opts._replace(shakeReport=(*opts.shakeReport, fromMaybe("report.json", x))),
+        x => opts => opts._replace(
+            shakeReport=(*opts.shakeReport, fromMaybe("report.json", x))
+        ),
         "Write out profiling information [to report.json].",
     ),
     _flag("", ["no-reports"], ._replace(shakeReport=()), "Turn off --report."),
-    _required("", ["rule-version"], "VERSION", x => ._replace(shakeVersion=x), "Version of the build rules."),
-    _flag("", ["no-rule-version"], ._replace(shakeVersionIgnore=True), "Ignore the build rules version."),
+    _required(
+        "",
+        ["rule-version"],
+        "VERSION",
+        x => ._replace(shakeVersion=x),
+        "Version of the build rules.",
+    ),
+    _flag(
+        "",
+        ["no-rule-version"],
+        ._replace(shakeVersionIgnore=True),
+        "Ignore the build rules version.",
+    ),
     _optional("", ["share"], "DIRECTORY", x => _share$(x), "Shared cache location."),
-    _flag("", ["share-copy"], ._replace(shakeSymlink=False), "Copy files into the cache."),
-    _flag("", ["share-symlink"], ._replace(shakeSymlink=True), "Symlink files into the cache."),
+    _flag(
+        "", ["share-copy"], ._replace(shakeSymlink=False), "Copy files into the cache."
+    ),
+    _flag(
+        "",
+        ["share-symlink"],
+        ._replace(shakeSymlink=True),
+        "Symlink files into the cache.",
+    ),
     _flag("s", ["silent"], ._replace(shakeVerbosity=Silent()), "Don't print anything."),
-    _flag("S", ["no-keep-going", "stop"], ._replace(shakeStaunch=False), "Turns off -k."),
+    _flag(
+        "S", ["no-keep-going", "stop"], ._replace(shakeStaunch=False), "Turns off -k."
+    ),
     _optional_number(
         "p",
         ["progress"],
@@ -251,10 +403,20 @@ shakeOptDescrs: T.List[Option[Either[str, _Change]]] = [
         n => ._replace(shakeProgress=progressDisplay$(n, progressTitlebar)),
         "Show progress messages [every N secs, default 5].",
     ),
-    _flag("", ["no-progress"], ._replace(shakeProgress=(_ => \pure(()))), "Don't show progress messages."),
+    _flag(
+        "",
+        ["no-progress"],
+        ._replace(shakeProgress=(_ => \pure(()))),
+        "Don't show progress messages.",
+    ),
     _flag("q", ["quiet"], _louder$(-1), "Print less (pass repeatedly for even less)."),
     _flag("", ["timings"], ._replace(shakeTimings=True), "Print phase timings."),
-    _flag("V", ["verbose", "trace"], _louder$(1), "Print more (pass repeatedly for even more)."),
+    _flag(
+        "V",
+        ["verbose", "trace"],
+        _louder$(1),
+        "Print more (pass repeatedly for even more).",
+    ),
 ]
 
 
@@ -269,10 +431,17 @@ _extra_descrs: T.List[Option[Either[str, _Extras -> _Extras]]] = [
     ),
     _flag("", ["exception"], ._replace(exception=True), "Throw exceptions directly."),
     _flag("h", ["help"], ._replace(help=True), "Print this message and exit."),
-    _flag("v", ["version"], ._replace(version=True), "Print the version number and exit."),
+    _flag(
+        "v", ["version"], ._replace(version=True), "Print the version number and exit."
+    ),
     _flag("", ["sleep"], ._replace(sleep=True), "Sleep for a second before building."),
     _flag("", ["no-time"], ._replace(time=False), "Don't print build time."),
-    _flag("w", ["print-directory"], ._replace(print_directory=True), "Print the current directory."),
+    _flag(
+        "w",
+        ["print-directory"],
+        ._replace(print_directory=True),
+        "Print the current directory.",
+    ),
     _flag(
         "",
         ["no-print-directory"],
@@ -280,7 +449,12 @@ _extra_descrs: T.List[Option[Either[str, _Extras -> _Extras]]] = [
         "Turn off -w, even if it was turned on implicitly.",
     ),
     _flag("", ["share-list"], ._replace(list=True), "List the shared cache files."),
-    _flag("", ["share-sanity"], ._replace(sanity=True), "Sanity check the shared cache files."),
+    _flag(
+        "",
+        ["share-sanity"],
+        ._replace(sanity=True),
+        "Sanity check the shared cache files.",
+    ),
     _optional(
         "",
         ["share-remove"],
@@ -303,7 +477,12 @@ case def _map_arg:
 
 def _tagged(tag: T.Any -> T.Any, descrs: Option$[]) -> T.List[Option] =
     """Flags whose results say where they're from."""
-    [descr._replace(argDescr=_map_arg((result => result |> fmap$(tag)), descr.argDescr)) for descr in descrs]
+    [
+        descr._replace(
+            argDescr=_map_arg((result => result |> fmap$(tag)), descr.argDescr)
+        )
+        for descr in descrs
+    ]
 
 
 def _without_overlap(users: Option[], descrs: Option[]) -> T.List[Option] =
@@ -321,9 +500,15 @@ def _without_overlap(users: Option[], descrs: Option[]) -> T.List[Option] =
 
 case def _names:
     type(short: str, long: str[], arg: ArgDescr[T.Any]) -> T.List[str]
-    case(short, long, NoArg(_)) = [f"-{c}" for c in short] + [f"--{name}" for name in long]
-    case(short, long, ReqArg(_, arg)) = [f"-{c} {arg}" for c in short] + [f"--{name}={arg}" for name in long]
-    case(short, long, OptArg(_, arg)) = [f"-{c}[{arg}]" for c in short] + [f"--{name}[={arg}]" for name in long]
+    case(short, long, NoArg(_)) = [f"-{c}" for c in short] + [
+        f"--{name}" for name in long
+    ]
+    case(short, long, ReqArg(_, arg)) = [f"-{c} {arg}" for c in short] + [
+        f"--{name}={arg}" for name in long
+    ]
+    case(short, long, OptArg(_, arg)) = [f"-{c}[{arg}]" for c in short] + [
+        f"--{name}[={arg}]" for name in long
+    ]
 
 
 def _shown_descr(descr: Option) -> T.List[str] =
@@ -333,7 +518,9 @@ def _shown_descr(descr: Option) -> T.List[str] =
         names = ", ".join(_names(descr.short, descr.long, descr.argDescr))
 
 
-def _by_name(descr: Option) -> str = (descr.long[0] if descr.long else descr.short).removeprefix("no-")
+def _by_name(descr: Option) -> str = (
+    descr.long[0] if descr.long else descr.short
+).removeprefix("no-")
 
 
 # Running:
@@ -373,7 +560,9 @@ def _rules_for(rules: Rules[T.Any], targets: str[]) -> Rules[T.Any] =
 
 
 def shakeArgsWith[A](
-    opts: ShakeOptions, flags: Option[Either[str, A]][], act: (T.List[A], T.List[str]) -> IO[Maybe[Rules[T.Any]]]
+    opts: ShakeOptions,
+    flags: Option[Either[str, A]][],
+    act: (T.List[A], T.List[str]) -> IO[Maybe[Rules[T.Any]]],
 ) -> IO[Unit] =
     """
     shakeArgsWith :: ShakeOptions -> [OptDescr (Either String a)] -> ([a] -> [String] -> IO (Maybe (Rules ()))) -> IO ()
@@ -406,13 +595,29 @@ union _From:
 
 def _with_args(opts: ShakeOptions, users: Option[], act: T.Any, args: str[]) -> IO[Unit]:
     ours = _without_overlap(
-        users, sorted([*_tagged(_Shake, shakeOptDescrs), *_tagged(_Extra, _extra_descrs)], key=_by_name)
+        users,
+        sorted(
+            [*_tagged(_Shake, shakeOptDescrs), *_tagged(_Extra, _extra_descrs)],
+            key=_by_name,
+        ),
     )
     found, targets, errors = getOpt(Permute(), [*ours, *_tagged(_User, users)], args)
     flags = [flag.x for flag in found if flag `isinstance` Right]
-    extras = reduce((x, flag) => flag.change(x), (flag for flag in flags if flag `isinstance` _Extra), _Extras())
-    changed = reduce((x, flag) => flag.change(x), (flag for flag in flags if flag `isinstance` _Shake), opts)
-    shared = _ensure_share(changed) if extras.list or extras.sanity or extras.remove else changed
+    extras = reduce(
+        (x, flag) => flag.change(x),
+        (flag for flag in flags if flag `isinstance` _Extra),
+        _Extras(),
+    )
+    changed = reduce(
+        (x, flag) => flag.change(x),
+        (flag for flag in flags if flag `isinstance` _Shake),
+        opts,
+    )
+    shared = (
+        _ensure_share(changed)
+        if extras.list or extras.sanity or extras.remove
+        else changed
+    )
     return _start(
         _Invocation(opts, _in_color(shared), shared, extras, ours, users, act),
         [flag.value for flag in flags if flag `isinstance` _User],
@@ -429,7 +634,7 @@ data _Invocation(
     extras: _Extras,
     ours: T.List[Option],
     users: Option[],
-    act: T.Any
+    act: T.Any,
 ):
     """The program and its flags."""
 
@@ -439,11 +644,20 @@ def _say(opts: ShakeOptions, level: Verbosity, msg: str) -> IO[Unit] =
 
 
 case def _start:
-    type(program: _Invocation, given: T.List[T.Any], targets: T.List[str], errors: T.List[str]) -> IO[Unit]
+    type(
+        program: _Invocation,
+        given: T.List[T.Any],
+        targets: T.List[str],
+        errors: T.List[str],
+    ) -> IO[Unit]
     case(program, _, _, errors if errors) =
         (
             _say(
-                program.plain, Error(), "\n".join(f"shake: {line}" for line in "\n".join(errors).splitlines() if line)
+                program.plain,
+                Error(),
+                "\n".join(
+                    f"shake: {line}" for line in "\n".join(errors).splitlines() if line
+                ),
             )
             `seqM` _show_help(program, False) `seqM` exitFailure
         )
@@ -474,7 +688,10 @@ async def _show_help(program: _Invocation, long: bool) -> IO[Unit]:
 
     return program.plain.shakeOutput(Error(), "\n".join([
         f"Usage: {name} [options] [target] ...",
-        *section("Standard options:" if program.users else "Options:", list(flatten(map(_shown_descr, program.ours)))),
+        *section(
+            "Standard options:" if program.users else "Options:",
+            list(flatten(map(_shown_descr, program.ours))),
+        ),
         *section("Extra options:", list(flatten(map(_shown_descr, program.users)))),
         *section("Changed ShakeOptions:", changes),
         *section("Targets:", targets),
@@ -483,7 +700,9 @@ async def _show_help(program: _Invocation, long: bool) -> IO[Unit]:
 
 
 def _no_targets(program: _Invocation, exc: SomeException) -> IO[(T.List[str]; T.List[str])] =
-    _say(program.plain, Info(), f"Failure to collect targets: {exc}") |> fmap$(_ => ([], []))
+    _say(program.plain, Info(), f"Failure to collect targets: {exc}") |> fmap$(
+        _ => ([], [])
+    )
 
 
 @do
@@ -492,7 +711,15 @@ async def _help_targets(program: _Invocation) -> IO[(T.List[str]; T.List[str])]:
     match Just((_, rules)) in found:
         targets = await getTargets(program.opts, rules)
         suffix = await getHelpSuffix(program.opts, rules)
-        return \pure(([f"  - {name}{maybe('', doc => f' - {doc}', doc)}" for name, doc in targets], suffix))
+        return \pure(
+            (
+                [
+                    f"  - {name}{maybe('', doc => f' - {doc}', doc)}"
+                    for name, doc in targets
+                ],
+                suffix,
+            )
+        )
     return \pure(([], []))
 
 
@@ -507,14 +734,22 @@ case def _rules_of:
     case(_, rules) = rules
 
 
-def _build(program: _Invocation, given: T.List[T.Any], targets: T.List[str]) -> IO[Unit] =
+def _build(
+    program: _Invocation,
+    given: T.List[T.Any],
+    targets: T.List[str],
+) -> IO[Unit] =
     when(program.extras.sleep, sleep(1)) `seqM` maybe(
         ident, withCurrentDirectory$, program.extras.directory
     )(_build_here(program, given, targets))
 
 
 @do
-async def _build_here(program: _Invocation, given: T.List[T.Any], targets: T.List[str]) -> IO[Unit]:
+async def _build_here(
+    program: _Invocation,
+    given: T.List[T.Any],
+    targets: T.List[str],
+) -> IO[Unit]:
     if program.extras.print_directory:
         await IO(_working_directory).__bind__(
             path => _say(program.plain, Info(), f"shake: In directory `{path}'")
@@ -522,8 +757,15 @@ async def _build_here(program: _Invocation, given: T.List[T.Any], targets: T.Lis
     found = await program.act(program.opts, given, targets)
     match Just((opts, rules)) in found:
         # (the time includes neither what's before the rules nor sleeping)
-        seconds, result = await duration(try_(shake(opts, _rules_of(program.extras, rules))))
-        return _finish(opts._replace(shakeOutput=program.plain.shakeOutput), program.extras, seconds, result)
+        seconds, result = await duration(
+            try_(shake(opts, _rules_of(program.extras, rules)))
+        )
+        return _finish(
+            opts._replace(shakeOutput=program.plain.shakeOutput),
+            program.extras,
+            seconds,
+            result,
+        )
     return \pure(())
 
 
@@ -533,12 +775,25 @@ def _working_directory() -> str =
 
 
 case def _finish:
-    type(opts: ShakeOptions, extras: _Extras, seconds: float, result: Either[BaseException, Unit]) -> IO[Unit]
-    case(opts, extras, _, result if fromEnum(opts.shakeVerbosity) < fromEnum(Info()) or not extras.time) =
+    type(
+        opts: ShakeOptions,
+        extras: _Extras,
+        seconds: float,
+        result: Either[BaseException, Unit],
+    ) -> IO[Unit]
+    case(
+        opts,
+        extras,
+        _,
+        result if fromEnum(opts.shakeVerbosity) < fromEnum(Info()) or not extras.time
+    ) =
         either(throwIO, \pure, result)
     case(_, extras, _, Left(exc) if extras.exception) = throwIO(exc)
     case(opts, _, _, Left(exc)) =
-        _say(opts, Error(), _color(Red(), str(exc)) if opts.shakeColor else str(exc)) `seqM` exitFailure
+        (
+            _say(opts, Error(), _color(Red(), str(exc)) if opts.shakeColor else str(exc))
+            `seqM` exitFailure
+        )
     case(opts, _, seconds, _) = _say(opts, Info(), _color(Green(), text) if opts.shakeColor else text) where:
         text = f"Build completed in {showDuration(seconds)}"
 

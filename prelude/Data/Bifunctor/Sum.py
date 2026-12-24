@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6509adb6
+# __coconut_hash__ = 0xeb073e4a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Bifunctor/Sum.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -113,97 +113,99 @@ class _coconut_union_Sum(_coconut.union_base):  #15 (line in Coconut source)
 
     @_coconut_tco  #23 (line in Coconut source)
     def __bimap__(self: Sum, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Sum:  # pyright: ignore[reportGeneralTypeIssues]  #23 (line in Coconut source)
-        return _coconut_tail_call_of(_again)(self, bimap(f, g, _inner(self)))  #23 (line in Coconut source)
+        return _coconut_tail_call_of(_again)(self, bimap(f, g, _inner(self)))  #27 (line in Coconut source)
 
 
-    @_coconut_tco  #25 (line in Coconut source)
-    def __bitoList__(self: Sum) -> _coconut.typing.Iterable[T.Any]:  # pyright: ignore[reportGeneralTypeIssues]  #25 (line in Coconut source)
-        return _coconut_tail_call_of(_bitoList)(_inner(self))  #25 (line in Coconut source)
+    @_coconut_tco  #29 (line in Coconut source)
+    def __bitoList__(self: Sum) -> _coconut.typing.Iterable[T.Any]:  # pyright: ignore[reportGeneralTypeIssues]  #29 (line in Coconut source)
+        return _coconut_tail_call_of(_bitoList)(_inner(self))  #29 (line in Coconut source)
 
 
-    @_coconut_tco  #27 (line in Coconut source)
-    def __bitraverse__(self: Sum, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  # pyright: ignore[reportGeneralTypeIssues]  #27 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(_coconut_partial(_again, self), bitraverse(f, g, _inner(self)))  #28 (line in Coconut source)
+    @_coconut_tco  #31 (line in Coconut source)
+    def __bitraverse__(self: Sum, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  # pyright: ignore[reportGeneralTypeIssues]  #31 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(_coconut_partial(_again, self), bitraverse(f, g, _inner(self)))  #32 (line in Coconut source)
 
 
-    @_coconut_tco  #30 (line in Coconut source)
-    def __within__(self: Sum, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Sum:  # pyright: ignore[reportGeneralTypeIssues]  #30 (line in Coconut source)
-        return _coconut_tail_call_of(_again)(self, func(_inner(self)))  #30 (line in Coconut source)
+    @_coconut_tco  #34 (line in Coconut source)
+    def __within__(self: Sum, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Sum:  # pyright: ignore[reportGeneralTypeIssues]  #34 (line in Coconut source)
+        return _coconut_tail_call_of(_again)(  #34 (line in Coconut source)
+            self, func(_inner(self)))  #35 (line in Coconut source)
 
 
-    @_coconut_tco  #32 (line in Coconut source)
-    def __bifmap__(self: Sum, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> Sum:  # pyright: ignore[reportGeneralTypeIssues]  #32 (line in Coconut source)
-        return _coconut_tail_call_of(self.__bibind__)(_coconut_base_compose(nat, ((lambda x: R2(x)), 0, False)))  #32 (line in Coconut source)
+    @_coconut_tco  #38 (line in Coconut source)
+    def __bifmap__(self: Sum, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> Sum:  # pyright: ignore[reportGeneralTypeIssues]  #38 (line in Coconut source)
+        return _coconut_tail_call_of(self.__bibind__)(_coconut_base_compose(  #38 (line in Coconut source)
+            nat, ((lambda x: R2(x)), 0, False)))  #39 (line in Coconut source)
 
 
-    @staticmethod  #34 (line in Coconut source)
-    def __bireturn__(p: T.Any) -> Sum:  #35 (line in Coconut source)
-        return R2(p)  #35 (line in Coconut source)
+    @staticmethod  #42 (line in Coconut source)
+    def __bireturn__(p: T.Any) -> Sum:  #43 (line in Coconut source)
+        return R2(p)  #43 (line in Coconut source)
 
 
-    if TYPE_CHECKING:  #37 (line in Coconut source)
-        @_coconut_tco  #37 (line in Coconut source)
-        def __bibind__(self: Sum, func: _coconut.typing.Callable[[T.Any], Sum]) -> Sum:  # pyright: ignore[reportGeneralTypeIssues]  #37 (line in Coconut source)
+    if TYPE_CHECKING:  #45 (line in Coconut source)
+        @_coconut_tco  #45 (line in Coconut source)
+        def __bibind__(self: Sum, func: _coconut.typing.Callable[[T.Any], Sum]) -> Sum:  # pyright: ignore[reportGeneralTypeIssues]  #45 (line in Coconut source)
 
-            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #37 (line in Coconut source)
-                if _coconut.isinstance(self, L2) or _coconut.isinstance(self, R2):  #37 (line in Coconut source)
-                    pass  #37 (line in Coconut source)
-                else:  #37 (line in Coconut source)
-                    _coconut.match_must_be_total(self)  #37 (line in Coconut source)
-            if _coconut.isinstance(self, L2):  #39 (line in Coconut source)
-                _coconut_case_self_0 = self  #39 (line in Coconut source)
-                return _coconut_case_self_0  #39 (line in Coconut source)
-            if _coconut.isinstance(self, R2):  #40 (line in Coconut source)
-                q = self.x  #40 (line in Coconut source)
-                return func(q)  #40 (line in Coconut source)
-
-
-            raise _coconut.NotImplementedError  #37 (line in Coconut source)
-    else:  #37 (line in Coconut source)
-        @_coconut_tco  #37 (line in Coconut source)
-        @_coconut_match_params('0 self, func', {"func": '_coconut.typing.Callable[[T.Any], Sum]', "return": 'Sum'}, classdict=_coconut.locals())  #38 (line in Coconut source)
-        def __bibind__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #37 (line in Coconut source)
-
-            _coconut_match_check_0 = False  # type: _coconut.bool  #37 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #37 (line in Coconut source)
-            if _coconut_match_first_arg is not _coconut_sentinel:  #37 (line in Coconut source)
-                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #37 (line in Coconut source)
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #37 (line in Coconut source)
-            if not _coconut_match_check_0:  #39 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("self" not in _coconut_match_kwargs):  #39 (line in Coconut source)
-                    _coconut_match_set_name_self = _coconut_match_args[0]  #39 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[0]  #39 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_0, L2):  #39 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_data_fields(_coconut_match_temp_0, L2, 'L2', 1)  #39 (line in Coconut source)
-                        if _coconut_match_temp_1 is not None:  #39 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #39 (line in Coconut source)
-                                _coconut_match_check_0 = True  #39 (line in Coconut source)
-                if _coconut_match_check_0:  #39 (line in Coconut source)
-                    self = _coconut_match_set_name_self  #39 (line in Coconut source)
-
-                    return self  #39 (line in Coconut source)
-
-            if not _coconut_match_check_0:  #40 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #40 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[0]  #40 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #40 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_2, R2):  #40 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_data_fields(_coconut_match_temp_2, R2, 'R2', 1)  #40 (line in Coconut source)
-                        _coconut_match_set_name_func = _coconut_match_temp_3  #40 (line in Coconut source)
-                        if _coconut_match_temp_4 is not None:  #40 (line in Coconut source)
-                            _coconut_match_set_name_q = _coconut_match_temp_4[0]  #40 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #40 (line in Coconut source)
-                                _coconut_match_check_0 = True  #40 (line in Coconut source)
-                if _coconut_match_check_0:  #40 (line in Coconut source)
-                    q = _coconut_match_set_name_q  #40 (line in Coconut source)
-                    func = _coconut_match_set_name_func  #40 (line in Coconut source)
-
-                    return _coconut_tail_call_of(func)(q)  #40 (line in Coconut source)
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #45 (line in Coconut source)
+                if _coconut.isinstance(self, L2) or _coconut.isinstance(self, R2):  #45 (line in Coconut source)
+                    pass  #45 (line in Coconut source)
+                else:  #45 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #45 (line in Coconut source)
+            if _coconut.isinstance(self, L2):  #47 (line in Coconut source)
+                _coconut_case_self_0 = self  #47 (line in Coconut source)
+                return _coconut_case_self_0  #47 (line in Coconut source)
+            if _coconut.isinstance(self, R2):  #48 (line in Coconut source)
+                q = self.x  #48 (line in Coconut source)
+                return func(q)  #48 (line in Coconut source)
 
 
+            raise _coconut.NotImplementedError  #45 (line in Coconut source)
+    else:  #45 (line in Coconut source)
+        @_coconut_tco  #45 (line in Coconut source)
+        @_coconut_match_params('0 self, func', {"func": '_coconut.typing.Callable[[T.Any], Sum]', "return": 'Sum'}, classdict=_coconut.locals())  #46 (line in Coconut source)
+        def __bibind__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #45 (line in Coconut source)
 
-            if _coconut_match_check_0 is False:  #37 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __bibind__:', _coconut_match_args, _coconut_match_kwargs)  #37 (line in Coconut source)
+            _coconut_match_check_0 = False  # type: _coconut.bool  #45 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #45 (line in Coconut source)
+            if _coconut_match_first_arg is not _coconut_sentinel:  #45 (line in Coconut source)
+                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #45 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #45 (line in Coconut source)
+            if not _coconut_match_check_0:  #47 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("self" not in _coconut_match_kwargs):  #47 (line in Coconut source)
+                    _coconut_match_set_name_self = _coconut_match_args[0]  #47 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[0]  #47 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_0, L2):  #47 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_data_fields(_coconut_match_temp_0, L2, 'L2', 1)  #47 (line in Coconut source)
+                        if _coconut_match_temp_1 is not None:  #47 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #47 (line in Coconut source)
+                                _coconut_match_check_0 = True  #47 (line in Coconut source)
+                if _coconut_match_check_0:  #47 (line in Coconut source)
+                    self = _coconut_match_set_name_self  #47 (line in Coconut source)
+
+                    return self  #47 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #48 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #48 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0]  #48 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #48 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_2, R2):  #48 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_data_fields(_coconut_match_temp_2, R2, 'R2', 1)  #48 (line in Coconut source)
+                        _coconut_match_set_name_func = _coconut_match_temp_3  #48 (line in Coconut source)
+                        if _coconut_match_temp_4 is not None:  #48 (line in Coconut source)
+                            _coconut_match_set_name_q = _coconut_match_temp_4[0]  #48 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #48 (line in Coconut source)
+                                _coconut_match_check_0 = True  #48 (line in Coconut source)
+                if _coconut_match_check_0:  #48 (line in Coconut source)
+                    q = _coconut_match_set_name_q  #48 (line in Coconut source)
+                    func = _coconut_match_set_name_func  #48 (line in Coconut source)
+
+                    return _coconut_tail_call_of(func)(q)  #48 (line in Coconut source)
+
+
+
+            if _coconut_match_check_0 is False:  #45 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __bibind__:', _coconut_match_args, _coconut_match_kwargs)  #45 (line in Coconut source)
 
 
 
@@ -260,19 +262,19 @@ else:  #15 (line in Coconut source)
     _coconut_union_Sum.__union__ = _coconut_union_Sum  #15 (line in Coconut source)
     Sum = _coconut_union_Sum  #15 (line in Coconut source)
 
-def _inner(s: T.Any) -> T.Any:  #43 (line in Coconut source)
-    return s.x  #43 (line in Coconut source)
+def _inner(s: T.Any) -> T.Any:  #51 (line in Coconut source)
+    return s.x  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inner)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inner)  #51 (line in Coconut source)
 
 
-@_coconut_tco  #46 (line in Coconut source)
-def _again(s: T.Any, x: T.Any) -> Sum:  #46 (line in Coconut source)
-    return _coconut_tail_call_of(type(s))(x)  #46 (line in Coconut source)
+@_coconut_tco  #54 (line in Coconut source)
+def _again(s: T.Any, x: T.Any) -> Sum:  #54 (line in Coconut source)
+    return _coconut_tail_call_of(type(s))(x)  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_again)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_again)  #54 (line in Coconut source)
 
 
-__all__ = ["Sum", "L2", "R2"]  #49 (line in Coconut source)
+__all__ = ["Sum", "L2", "R2"]  #57 (line in Coconut source)

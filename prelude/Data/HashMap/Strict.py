@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xccc5e1e5
+# __coconut_hash__ = 0x2bf2994f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/HashMap/Strict.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -166,118 +166,127 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(alterF)  #69 (line in Coconut s
 
 
 def isSubmapOfBy(  #76 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any, T.Any], bool], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]  #77 (line in Coconut source)
-    ) -> bool:  #78 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], bool],  #77 (line in Coconut source)
+    m1: T.Mapping[T.Any, T.Any],  #78 (line in Coconut source)
+    m2: T.Mapping[T.Any, T.Any]  #79 (line in Coconut source)
+    ) -> bool:  #80 (line in Coconut source)
     """
     isSubmapOfBy :: (Eq k, Hashable k) => (v1 -> v2 -> Bool) -> HashMap k v1 -> HashMap k v2 -> Bool
-    """  #81 (line in Coconut source)
-    return all((k in m2 and func(v, m2[k]) for k, v in m1.items()))  #82 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return all((k in m2 and func(v, m2[k]) for k, v in m1.items()))  #84 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubmapOfBy)  #76 (line in Coconut source)
 
 
-def compose(bc: T.Mapping[T.Any, T.Any], ab: T.Mapping[T.Any, T.Any]) -> T.Mapping[T.Any, T.Any]:  #85 (line in Coconut source)
+def compose(  #87 (line in Coconut source)
+    bc: T.Mapping[T.Any, T.Any],  #88 (line in Coconut source)
+    ab: T.Mapping[T.Any, T.Any]  #89 (line in Coconut source)
+    ) -> T.Mapping[T.Any, T.Any]:  #90 (line in Coconut source)
     """
     compose :: (Eq b, Hashable b) => HashMap b c -> HashMap a b -> HashMap a c
     -- the composition of two maps: a key of ab maps to bc[ab[key]], if that exists
-    """  #89 (line in Coconut source)
-    return _coconut_frozendict({a: bc[b] for a, b in ab.items() if b in bc})  #90 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return _coconut_frozendict({a: bc[b] for a, b in ab.items() if b in bc})  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(compose)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(compose)  #87 (line in Coconut source)
 
 
-def intersectionWithKey(  #93 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]  #94 (line in Coconut source)
-    ) -> T.Mapping[T.Any, T.Any]:  #95 (line in Coconut source)
+def intersectionWithKey(  #98 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any],  #99 (line in Coconut source)
+    m1: T.Mapping[T.Any, T.Any],  #100 (line in Coconut source)
+    m2: T.Mapping[T.Any, T.Any]  #101 (line in Coconut source)
+    ) -> T.Mapping[T.Any, T.Any]:  #102 (line in Coconut source)
     """
     intersectionWithKey :: (Eq k, Hashable k) => (k -> v1 -> v2 -> v3) -> HashMap k v1 -> HashMap k v2 -> HashMap k v3
-    """  #98 (line in Coconut source)
-    return _coconut_frozendict({k: func(k, v, m2[k]) for k, v in m1.items() if k in m2})  #99 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_frozendict({k: func(k, v, m2[k]) for k, v in m1.items() if k in m2})  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersectionWithKey)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersectionWithKey)  #98 (line in Coconut source)
 
 
-@_coconut_tco  #102 (line in Coconut source)
-def differenceWithKey(  #102 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], Maybe[T.Any]], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]  #103 (line in Coconut source)
-    ) -> T.Mapping[T.Any, T.Any]:  #104 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def differenceWithKey(  #109 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], Maybe[T.Any]],  #110 (line in Coconut source)
+    m1: T.Mapping[T.Any, T.Any],  #111 (line in Coconut source)
+    m2: T.Mapping[T.Any, T.Any]  #112 (line in Coconut source)
+    ) -> T.Mapping[T.Any, T.Any]:  #113 (line in Coconut source)
     """
     differenceWithKey :: Eq k => (k -> v -> w -> Maybe v) -> HashMap k v -> HashMap k w -> HashMap k v
     -- m1, with func deciding what happens to the keys that m2 has too
-    """  #108 (line in Coconut source)
-    return _coconut_tail_call_of(mapMaybeWithKey)(lambda k, x: func(k, x, m2[k]) if k in m2 else Just(x), m1)  #109 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    return _coconut_tail_call_of(mapMaybeWithKey)(lambda k, x: func(k, x, m2[k]) if k in m2 else Just(x), m1)  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(differenceWithKey)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(differenceWithKey)  #109 (line in Coconut source)
 
 
-def lookupKey(k: T.Any, m: T.Mapping[T.Any, T.Any]) -> Maybe[T.Any]:  #112 (line in Coconut source)
+def lookupKey(k: T.Any, m: T.Mapping[T.Any, T.Any]) -> Maybe[T.Any]:  #121 (line in Coconut source)
     """
     lookupKey :: Hashable k => k -> HashMap k v -> Maybe k
     -- m's own copy of a key that's equal to k
-    """  #116 (line in Coconut source)
-    return next((Just(key) for key in m if key == k), nothing) if k in m else nothing  #117 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return next((Just(key) for key in m if key == k), nothing) if k in m else nothing  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupKey)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupKey)  #121 (line in Coconut source)
 
 
-__all__ = [  #120 (line in Coconut source)
-    "lookupDefault",  #121 (line in Coconut source)
-    "alterF",  #122 (line in Coconut source)
-    "isSubmapOfBy",  #123 (line in Coconut source)
-    "compose",  #124 (line in Coconut source)
-    "intersectionWithKey",  #125 (line in Coconut source)
-    "foldr_",  #126 (line in Coconut source)
-    "foldl_",  #127 (line in Coconut source)
-    "foldrWithKey_",  #128 (line in Coconut source)
-    "foldlWithKey_",  #129 (line in Coconut source)
-    "HashMap",  #130 (line in Coconut source)
-    "empty",  #131 (line in Coconut source)
-    "singleton",  #132 (line in Coconut source)
-    "null",  #133 (line in Coconut source)
-    "size",  #134 (line in Coconut source)
-    "member",  #135 (line in Coconut source)
-    "lookup",  #136 (line in Coconut source)
-    "findWithDefault",  #137 (line in Coconut source)
-    "insert",  #138 (line in Coconut source)
-    "insertWith",  #139 (line in Coconut source)
-    "delete",  #140 (line in Coconut source)
-    "adjust",  #141 (line in Coconut source)
-    "update",  #142 (line in Coconut source)
-    "alter",  #143 (line in Coconut source)
-    "isSubmapOf",  #144 (line in Coconut source)
-    "union",  #145 (line in Coconut source)
-    "unionWith",  #146 (line in Coconut source)
-    "unionWithKey",  #147 (line in Coconut source)
-    "unions",  #148 (line in Coconut source)
-    "map",  #149 (line in Coconut source)
-    "mapWithKey",  #150 (line in Coconut source)
-    "traverseWithKey",  #151 (line in Coconut source)
-    "mapKeys",  #152 (line in Coconut source)
-    "difference",  #153 (line in Coconut source)
-    "differenceWith",  #154 (line in Coconut source)
-    "intersection",  #155 (line in Coconut source)
-    "intersectionWith",  #156 (line in Coconut source)
-    "foldMapWithKey",  #157 (line in Coconut source)
-    "foldr",  #158 (line in Coconut source)
-    "foldl",  #159 (line in Coconut source)
-    "foldrWithKey",  #160 (line in Coconut source)
-    "foldlWithKey",  #161 (line in Coconut source)
-    "filter",  #162 (line in Coconut source)
-    "filterWithKey",  #163 (line in Coconut source)
-    "mapMaybe",  #164 (line in Coconut source)
-    "mapMaybeWithKey",  #165 (line in Coconut source)
-    "keys",  #166 (line in Coconut source)
-    "elems",  #167 (line in Coconut source)
-    "toList",  #168 (line in Coconut source)
-    "fromList",  #169 (line in Coconut source)
-    "fromListWith",  #170 (line in Coconut source)
-    "fromListWithKey",  #171 (line in Coconut source)
-    "keysSet",  #172 (line in Coconut source)
-    "lookupKey",  #173 (line in Coconut source)
-    "differenceWithKey",  #174 (line in Coconut source)
-    "disjoint"]  #175 (line in Coconut source)
+__all__ = [  #129 (line in Coconut source)
+    "lookupDefault",  #130 (line in Coconut source)
+    "alterF",  #131 (line in Coconut source)
+    "isSubmapOfBy",  #132 (line in Coconut source)
+    "compose",  #133 (line in Coconut source)
+    "intersectionWithKey",  #134 (line in Coconut source)
+    "foldr_",  #135 (line in Coconut source)
+    "foldl_",  #136 (line in Coconut source)
+    "foldrWithKey_",  #137 (line in Coconut source)
+    "foldlWithKey_",  #138 (line in Coconut source)
+    "HashMap",  #139 (line in Coconut source)
+    "empty",  #140 (line in Coconut source)
+    "singleton",  #141 (line in Coconut source)
+    "null",  #142 (line in Coconut source)
+    "size",  #143 (line in Coconut source)
+    "member",  #144 (line in Coconut source)
+    "lookup",  #145 (line in Coconut source)
+    "findWithDefault",  #146 (line in Coconut source)
+    "insert",  #147 (line in Coconut source)
+    "insertWith",  #148 (line in Coconut source)
+    "delete",  #149 (line in Coconut source)
+    "adjust",  #150 (line in Coconut source)
+    "update",  #151 (line in Coconut source)
+    "alter",  #152 (line in Coconut source)
+    "isSubmapOf",  #153 (line in Coconut source)
+    "union",  #154 (line in Coconut source)
+    "unionWith",  #155 (line in Coconut source)
+    "unionWithKey",  #156 (line in Coconut source)
+    "unions",  #157 (line in Coconut source)
+    "map",  #158 (line in Coconut source)
+    "mapWithKey",  #159 (line in Coconut source)
+    "traverseWithKey",  #160 (line in Coconut source)
+    "mapKeys",  #161 (line in Coconut source)
+    "difference",  #162 (line in Coconut source)
+    "differenceWith",  #163 (line in Coconut source)
+    "intersection",  #164 (line in Coconut source)
+    "intersectionWith",  #165 (line in Coconut source)
+    "foldMapWithKey",  #166 (line in Coconut source)
+    "foldr",  #167 (line in Coconut source)
+    "foldl",  #168 (line in Coconut source)
+    "foldrWithKey",  #169 (line in Coconut source)
+    "foldlWithKey",  #170 (line in Coconut source)
+    "filter",  #171 (line in Coconut source)
+    "filterWithKey",  #172 (line in Coconut source)
+    "mapMaybe",  #173 (line in Coconut source)
+    "mapMaybeWithKey",  #174 (line in Coconut source)
+    "keys",  #175 (line in Coconut source)
+    "elems",  #176 (line in Coconut source)
+    "toList",  #177 (line in Coconut source)
+    "fromList",  #178 (line in Coconut source)
+    "fromListWith",  #179 (line in Coconut source)
+    "fromListWithKey",  #180 (line in Coconut source)
+    "keysSet",  #181 (line in Coconut source)
+    "lookupKey",  #182 (line in Coconut source)
+    "differenceWithKey",  #183 (line in Coconut source)
+    "disjoint"]  #184 (line in Coconut source)

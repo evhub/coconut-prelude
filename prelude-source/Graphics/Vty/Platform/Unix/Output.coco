@@ -14,20 +14,64 @@ from prelude.base.types import Just, Nothing, Unit, error
 from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
 from prelude.Data.Maybe import fromMaybe
 from prelude.Graphics.Vty.Attributes import (
-    Attr, FixedAttr, Style, blink, bold, dim, hasStyle, italic, reverseVideo, standout, strikethrough, underline
+    Attr,
+    FixedAttr,
+    Style,
+    blink,
+    bold,
+    dim,
+    hasStyle,
+    italic,
+    reverseVideo,
+    standout,
+    strikethrough,
+    underline,
 )
 from prelude.Graphics.Vty.Attributes.Color import (
-    Color, Color240, ColorMode, ColorMode16, ColorMode240, ColorMode8, FullColor, ISOColor, NoColor, RGBColor
+    Color,
+    Color240,
+    ColorMode,
+    ColorMode16,
+    ColorMode240,
+    ColorMode8,
+    FullColor,
+    ISOColor,
+    NoColor,
+    RGBColor,
 )
 from prelude.Graphics.Vty.Config import VtyUserConfig
 from prelude.Graphics.Vty.DisplayAttributes import (
-    ApplyBold, ApplyDim, ApplyItalic, ApplyReverseVideo, ApplyStandout, ApplyStrikethrough, ApplyUnderline,
-    ColorToDefault, DisplayAttrDiff, DisplayColorDiff, EndLink, LinkTo, RemoveItalic, RemoveStandout,
-    RemoveStrikethrough, RemoveUnderline, SetColor, StyleStateChange, URLDiff, fixDisplayAttr,
+    ApplyBold,
+    ApplyDim,
+    ApplyItalic,
+    ApplyReverseVideo,
+    ApplyStandout,
+    ApplyStrikethrough,
+    ApplyUnderline,
+    ColorToDefault,
+    DisplayAttrDiff,
+    DisplayColorDiff,
+    EndLink,
+    LinkTo,
+    RemoveItalic,
+    RemoveStandout,
+    RemoveStrikethrough,
+    RemoveUnderline,
+    SetColor,
+    StyleStateChange,
+    URLDiff,
+    fixDisplayAttr,
 )
 from prelude.Graphics.Vty.Image import DisplayRegion
 from prelude.Graphics.Vty.Output import (
-    BracketedPaste, DisplayContext, Focus, Hyperlink, Mode, Mouse, Output, initialAssumedState
+    BracketedPaste,
+    DisplayContext,
+    Focus,
+    Hyperlink,
+    Mode,
+    Mouse,
+    Output,
+    initialAssumedState,
 )
 from prelude.Graphics.Vty.Platform.Unix.Settings import UnixSettings
 from prelude.System.Console.Terminfo.Base import (
@@ -42,7 +86,8 @@ def detectColorMode(name: str) -> IO[ColorMode] =
     --  environment variable COLORTERM
     """
     setupTerm(name).__fmap__(terminal => _color_mode(
-        fromMaybe(0, getCapability(terminal, tiGetNum("colors"))), _os.environ.get("COLORTERM", "")
+        fromMaybe(0, getCapability(terminal, tiGetNum("colors"))),
+        _os.environ.get("COLORTERM", ""),
     ))
 
 
@@ -103,7 +148,10 @@ def _styles(terminal: Terminal) -> _Styles:
         (ApplyBold(), "bold"),
     ]
     changes = frozendict(
-        (change, output) for change, name in known for output in [_probe(terminal, name)] if output is not None
+        (change, output)
+        for change, name in known
+        for output in [_probe(terminal, name)]
+        if output is not None
     )
     return _Styles(
         _with_parameters(terminal, "sgr"),
@@ -136,12 +184,18 @@ def _set_all(styles: _Styles, style: Style) -> bytes =
     ])
 
 
-data _Colors(foreground: int -> bytes, background: int -> bytes, order: T.Tuple[int, ...]):
+data _Colors(
+    foreground: int -> bytes,
+    background: int -> bytes,
+    order: T.Tuple[int, ...],
+):
     """How to change colors, some terminals having an order of their own for the first 8."""
 
 
 def _colors(terminal: Terminal) -> _Colors:
-    setters = [_with_parameters(terminal, name) for name in ("setaf", "setab", "setf", "setb")]
+    setters = [
+        _with_parameters(terminal, name) for name in ("setaf", "setab", "setf", "setb")
+    ]
     match setters:
         case [fore, back, _, _] if fore is not None and back is not None:
             return _Colors(fore, back, tuple(range(8)))
@@ -170,13 +224,16 @@ def _write_color(colors: _Colors, in_back: bool, color: Color) -> bytes:
 
 def _write_colors(colors: _Colors, attr: FixedAttr) -> bytes = b"".join(
     _write_color(colors, in_back, color.x)
-    for in_back, color in ((False, attr.fixedForeColor), (True, attr.fixedBackColor)) if color `isinstance` Just
+    for in_back,
+    color in ((False, attr.fixedForeColor), (True, attr.fixedBackColor))
+    if color `isinstance` Just
 )
 
 
 def _write_changes(colors: _Colors, changes: DisplayAttrDiff) -> bytes = b"".join(
     _write_color(colors, in_back, change.color)
-    for in_back, change in ((False, changes.foreColorDiff), (True, changes.backColorDiff))
+    for in_back,
+    change in ((False, changes.foreColorDiff), (True, changes.backColorDiff))
     if change `isinstance` SetColor
 )
 
@@ -205,10 +262,16 @@ def _set_attr(
     # (the default for one color can only be had by going back to it for
     #  everything)
     restart = _to_default(changes.foreColorDiff) or _to_default(changes.backColorDiff)
-    needed = [start for s, start in _starts if hasStyle(style, s)] if restart else list(changes.styleDiffs)
+    needed = (
+        [start for s, start in _starts if hasStyle(style, s)]
+        if restart
+        else list(changes.styleDiffs)
+    )
     link = _write_url(changes.urlDiff) if links else b""
     if styles.set_all is not None and (
-        any(change not in styles.changes for change in needed) or restart and hasStyle(style, blink)
+        any(change not in styles.changes for change in needed)
+        or restart
+        and hasStyle(style, blink)
     ):
         return link + _set_all(styles, style) + _write_colors(colors, attr)
     each = b"".join(styles.changes.get(change, b"") for change in needed)
@@ -245,7 +308,9 @@ async def _reserve_terminfo(name: str, fd: int, mode: ColorMode) -> IO[Output]:
     probe: str -> bytes = capability => _probe(terminal, capability) or b""
     move = _with_parameters(terminal, "cup")
     reset = _require(terminal, "sgr0") + styles.changes.get(RemoveStrikethrough(), b"")
-    default: bool -> bytes = with_links => reset + (_write_url(EndLink()) if with_links else b"")
+    default: bool -> bytes = with_links => reset + (
+        _write_url(EndLink()) if with_links else b""
+    )
 
     @do
     async def set_mode(which: Mode, on: bool) -> IO[Unit]:
@@ -279,7 +344,9 @@ async def _reserve_terminfo(name: str, fd: int, mode: ColorMode) -> IO[Output]:
         supportsCursorVisibility=bool(probe("civis")),
         supportsMode=(. == Hyperlink()),
         setMode=set_mode,
-        getModeStatus=which => readIORef(links) if which == Hyperlink() else IO(() => False),
+        getModeStatus=which => readIORef(links) if which == Hyperlink() else IO(
+            () => False
+        ),
         assumedStateRef=state,
         mkDisplayContext=context,
         ringTerminalBell=write(probe("bel")),
@@ -337,7 +404,9 @@ async def _reserve_xterm(name: str, fd: int, mode: ColorMode) -> IO[Output]:
         releaseTerminal=release(),
         mkDisplayContext=context,
         supportsMode=const(True),
-        getModeStatus=which => readIORef(on[which]) if which in on else basic.getModeStatus(which),
+        getModeStatus=which => readIORef(
+            on[which]
+        ) if which in on else basic.getModeStatus(which),
         setMode=set_mode,
         setOutputWindowTitle=title => basic.outputByteBuffer(_title(title)),
     ))
@@ -350,7 +419,11 @@ async def buildOutput(config: VtyUserConfig, settings: UnixSettings) -> IO[Outpu
     mode = match config.configPreferredColorMode:
         case Just(preferred) = preferred
         case Nothing() = await detectColorMode(name)
-    reserve = _reserve_xterm if name.startswith(("xterm", "screen", "tmux", "rxvt")) else _reserve_terminfo
+    reserve = (
+        _reserve_xterm
+        if name.startswith(("xterm", "screen", "tmux", "rxvt"))
+        else _reserve_terminfo
+    )
     return reserve(name, settings.settingOutputFd, mode)
 
 

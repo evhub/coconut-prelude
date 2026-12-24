@@ -83,7 +83,8 @@ async def readJSONReports(path: str) -> IO[Either[str, ReportFileContents]]:
     contents = await eitherDecodeFileStrict(ReportFileContents, path)
     found = either(const((headerRoot, critVersion)), (.[:2]), contents)
     await when(found != (headerRoot, critVersion), hPutStrLn(
-        stderr, f"Warning, readJSONReports: mismatched header, expected {(headerRoot, critVersion)} received {found}"
+        stderr,
+        f"Warning, readJSONReports: mismatched header, expected {(headerRoot, critVersion)} received {found}",
     ))
     return pure(contents)
 

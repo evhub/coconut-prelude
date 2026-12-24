@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x822fde67
+# __coconut_hash__ = 0xd70db1c4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Crypto/KDF/PBKDF2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -196,16 +196,18 @@ if TYPE_CHECKING:  #44 (line in Coconut source)
                 pass  #44 (line in Coconut source)
             else:  #44 (line in Coconut source)
                 _coconut.match_must_be_total(params)  #44 (line in Coconut source)
-        if _coconut.isinstance(prf, _HMAC) and _coconut.isinstance(params, Parameters):  #50 (line in Coconut source)
-            alg = prf.alg  #50 (line in Coconut source)
-            _coconut_case_iterations_0 = params.iterCounts  #50 (line in Coconut source)
-            _coconut_case_size_0 = params.outputLength  #50 (line in Coconut source)
-            if type(alg) in _names and _coconut_case_size_0 > 0:  #50 (line in Coconut source)
-                return hashlib.pbkdf2_hmac(_names[type(alg)], convert(password), convert(salt), _coconut_case_iterations_0, _coconut_case_size_0)  #51 (line in Coconut source)
-        if _coconut.isinstance(params, Parameters):  #52 (line in Coconut source)
-            _coconut_case_iterations_1 = params.iterCounts  #52 (line in Coconut source)
-            _coconut_case_size_1 = params.outputLength  #52 (line in Coconut source)
-            return b"".join(_blocks(prf(password), _coconut_case_iterations_1, _coconut_case_size_1, convert(salt)))[:_coconut_case_size_1]  #53 (line in Coconut source)
+        if _coconut.isinstance(prf, _HMAC) and _coconut.isinstance(params,  #56 (line in Coconut source)
+            Parameters):  #57 (line in Coconut source)
+            alg = prf.alg  #56 (line in Coconut source)
+            _coconut_case_iterations_0 = params.iterCounts  #59 (line in Coconut source)
+            _coconut_case_size_0 = params.outputLength  #59 (line in Coconut source)
+            if type(alg) in _names and _coconut_case_size_0 > 0:  #59 (line in Coconut source)
+                return hashlib.pbkdf2_hmac(  #61 (line in Coconut source)
+                    _names[type(alg)], convert(password), convert(salt), _coconut_case_iterations_0, _coconut_case_size_0)  #62 (line in Coconut source)
+        if _coconut.isinstance(params, Parameters):  #64 (line in Coconut source)
+            _coconut_case_iterations_1 = params.iterCounts  #64 (line in Coconut source)
+            _coconut_case_size_1 = params.outputLength  #64 (line in Coconut source)
+            return b"".join(_blocks(prf(password), _coconut_case_iterations_1, _coconut_case_size_1, convert(salt)))[:_coconut_case_size_1]  #65 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #44 (line in Coconut source)
@@ -222,60 +224,62 @@ else:  #44 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #44 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #44 (line in Coconut source)
-        if not _coconut_match_check_0:  #50 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #50 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 4) and ((_coconut_match_args_len > 2) != ("password" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("salt" in _coconut_match_kwargs)):  #50 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #50 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1]  #50 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("password")  #50 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("salt")  #50 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_0, _HMAC)) and (_coconut.isinstance(_coconut_match_temp_1, Parameters)):  #50 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is _HMAC and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, _HMAC, '_HMAC', 1)  #50 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_temp_1 if _coconut_type(_coconut_match_temp_1) is Parameters and _coconut.len(_coconut_match_temp_1) == 2 else _coconut_match_data_fields(_coconut_match_temp_1, Parameters, 'Parameters', 2)  #50 (line in Coconut source)
-                    _coconut_match_set_name_password = _coconut_match_temp_2  #50 (line in Coconut source)
-                    _coconut_match_set_name_salt = _coconut_match_temp_3  #50 (line in Coconut source)
-                    if (_coconut_match_temp_4 is not None) and (_coconut_match_temp_5 is not None):  #50 (line in Coconut source)
-                        _coconut_match_set_name_alg = _coconut_match_temp_4[0]  #50 (line in Coconut source)
-                        _coconut_match_set_name_iterations = _coconut_match_temp_5[0]  #50 (line in Coconut source)
-                        _coconut_match_set_name_size = _coconut_match_temp_5[1]  #50 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #50 (line in Coconut source)
-                            _coconut_match_check_0 = True  #50 (line in Coconut source)
-            if _coconut_match_check_0:  #50 (line in Coconut source)
-                alg = _coconut_match_set_name_alg  #50 (line in Coconut source)
-                iterations = _coconut_match_set_name_iterations  #50 (line in Coconut source)
-                size = _coconut_match_set_name_size  #50 (line in Coconut source)
-                password = _coconut_match_set_name_password  #50 (line in Coconut source)
-                salt = _coconut_match_set_name_salt  #50 (line in Coconut source)
-                if type(alg) in _names and size > 0:  #50 (line in Coconut source)
+        if not _coconut_match_check_0:  #55 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #55 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 4) and ((_coconut_match_args_len > 2) != ("password" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("salt" in _coconut_match_kwargs)):  #55 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #55 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1]  #55 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("password")  #55 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("salt")  #55 (line in Coconut source)
+                if (  #55 (line in Coconut source)
+                    _coconut.isinstance(_coconut_match_temp_0, _HMAC)) and (_coconut.isinstance(_coconut_match_temp_1, Parameters)):  #56 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is _HMAC and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, _HMAC, '_HMAC', 1)  #55 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_temp_1 if _coconut_type(_coconut_match_temp_1) is Parameters and _coconut.len(_coconut_match_temp_1) == 2 else _coconut_match_data_fields(_coconut_match_temp_1, Parameters, 'Parameters', 2)  #55 (line in Coconut source)
+                    _coconut_match_set_name_password = _coconut_match_temp_2  #55 (line in Coconut source)
+                    _coconut_match_set_name_salt = _coconut_match_temp_3  #55 (line in Coconut source)
+                    if (_coconut_match_temp_4 is not None) and (_coconut_match_temp_5 is not None):  #55 (line in Coconut source)
+                        _coconut_match_set_name_alg = _coconut_match_temp_4[0]  #55 (line in Coconut source)
+                        _coconut_match_set_name_iterations = _coconut_match_temp_5[0]  #55 (line in Coconut source)
+                        _coconut_match_set_name_size = _coconut_match_temp_5[1]  #55 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #55 (line in Coconut source)
+                            _coconut_match_check_0 = True  #55 (line in Coconut source)
+            if _coconut_match_check_0:  #55 (line in Coconut source)
+                alg = _coconut_match_set_name_alg  #55 (line in Coconut source)
+                iterations = _coconut_match_set_name_iterations  #55 (line in Coconut source)
+                size = _coconut_match_set_name_size  #55 (line in Coconut source)
+                password = _coconut_match_set_name_password  #55 (line in Coconut source)
+                salt = _coconut_match_set_name_salt  #55 (line in Coconut source)
+                if type(alg) in _names and size > 0:  #59 (line in Coconut source)
 
-                    return _coconut_tail_call_of(hashlib.pbkdf2_hmac)(_names[type(alg)], convert(password), convert(salt), iterations, size)  #51 (line in Coconut source)
-                else:  #50 (line in Coconut source)
-                    _coconut_match_check_0 = False  #50 (line in Coconut source)
+                    return _coconut_tail_call_of(hashlib.pbkdf2_hmac)(  #61 (line in Coconut source)
+                        _names[type(alg)], convert(password), convert(salt), iterations, size)  #62 (line in Coconut source)
+                else:  #59 (line in Coconut source)
+                    _coconut_match_check_0 = False  #55 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #52 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #52 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 4) and ("prf" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("password" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("salt" in _coconut_match_kwargs)):  #52 (line in Coconut source)
-                _coconut_match_set_name_prf = _coconut_match_args[0]  #52 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[1]  #52 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("password")  #52 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("salt")  #52 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, Parameters):  #52 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is Parameters and _coconut.len(_coconut_match_temp_6) == 2 else _coconut_match_data_fields(_coconut_match_temp_6, Parameters, 'Parameters', 2)  #52 (line in Coconut source)
-                    _coconut_match_set_name_password = _coconut_match_temp_7  #52 (line in Coconut source)
-                    _coconut_match_set_name_salt = _coconut_match_temp_8  #52 (line in Coconut source)
-                    if _coconut_match_temp_9 is not None:  #52 (line in Coconut source)
-                        _coconut_match_set_name_iterations = _coconut_match_temp_9[0]  #52 (line in Coconut source)
-                        _coconut_match_set_name_size = _coconut_match_temp_9[1]  #52 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #52 (line in Coconut source)
-                            _coconut_match_check_0 = True  #52 (line in Coconut source)
-            if _coconut_match_check_0:  #52 (line in Coconut source)
-                prf = _coconut_match_set_name_prf  #52 (line in Coconut source)
-                iterations = _coconut_match_set_name_iterations  #52 (line in Coconut source)
-                size = _coconut_match_set_name_size  #52 (line in Coconut source)
-                password = _coconut_match_set_name_password  #52 (line in Coconut source)
-                salt = _coconut_match_set_name_salt  #52 (line in Coconut source)
+        if not _coconut_match_check_0:  #64 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #64 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 4) and ("prf" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("password" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("salt" in _coconut_match_kwargs)):  #64 (line in Coconut source)
+                _coconut_match_set_name_prf = _coconut_match_args[0]  #64 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1]  #64 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("password")  #64 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("salt")  #64 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, Parameters):  #64 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is Parameters and _coconut.len(_coconut_match_temp_6) == 2 else _coconut_match_data_fields(_coconut_match_temp_6, Parameters, 'Parameters', 2)  #64 (line in Coconut source)
+                    _coconut_match_set_name_password = _coconut_match_temp_7  #64 (line in Coconut source)
+                    _coconut_match_set_name_salt = _coconut_match_temp_8  #64 (line in Coconut source)
+                    if _coconut_match_temp_9 is not None:  #64 (line in Coconut source)
+                        _coconut_match_set_name_iterations = _coconut_match_temp_9[0]  #64 (line in Coconut source)
+                        _coconut_match_set_name_size = _coconut_match_temp_9[1]  #64 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #64 (line in Coconut source)
+                            _coconut_match_check_0 = True  #64 (line in Coconut source)
+            if _coconut_match_check_0:  #64 (line in Coconut source)
+                prf = _coconut_match_set_name_prf  #64 (line in Coconut source)
+                iterations = _coconut_match_set_name_iterations  #64 (line in Coconut source)
+                size = _coconut_match_set_name_size  #64 (line in Coconut source)
+                password = _coconut_match_set_name_password  #64 (line in Coconut source)
+                salt = _coconut_match_set_name_salt  #64 (line in Coconut source)
 
-                return b"".join(_blocks(prf(password), iterations, size, convert(salt)))[:size]  #53 (line in Coconut source)
+                return b"".join(_blocks(prf(password), iterations, size, convert(salt)))[:size]  #65 (line in Coconut source)
 
 
 
@@ -285,63 +289,77 @@ else:  #44 (line in Coconut source)
 
 
 
-def _blocks(prf: _coconut.typing.Callable[[bytes], bytes], iterations: int, size: int, salt: bytes) -> _coconut.typing.Iterable[bytes]:  #56 (line in Coconut source)
-    return (_block(prf, iterations, salt + i.to_bytes(4, "big")) for i in range(1, -(-size // len(prf(b""))) + 1))  #57 (line in Coconut source)
+def _blocks(prf: _coconut.typing.Callable[[bytes], bytes], iterations: int, size: int, salt: bytes) -> _coconut.typing.Iterable[bytes]:  #68 (line in Coconut source)
+    return (  #69 (line in Coconut source)
+        _block(prf, iterations, salt + i.to_bytes(4, "big"))  #70 (line in Coconut source)
+        for i in range(1, -(-size // len(prf(b""))) + 1))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_blocks)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_blocks)  #68 (line in Coconut source)
 
 
-@_coconut_tco  #60 (line in Coconut source)
-def _block(prf: _coconut.typing.Callable[[bytes], bytes], iterations: int, start: bytes) -> bytes:  #60 (line in Coconut source)
-    """What the hash of the start, the hash of that, and so on add up to."""  #61 (line in Coconut source)
-    _coconut_where_hashes_0 = _coconut_iter_getitem(iterate(prf, prf(start)), _coconut.slice(None, iterations))  #63 (line in Coconut source)
-    _coconut_where_total_0 = reduce((_coconut.operator.xor), map(_coconut_complex_partial(int.from_bytes, {1: "big"}, 2, ()), _coconut_where_hashes_0), 0)  #64 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def _block(prf: _coconut.typing.Callable[[bytes], bytes], iterations: int, start: bytes) -> bytes:  #75 (line in Coconut source)
+    """What the hash of the start, the hash of that, and so on add up to."""  #76 (line in Coconut source)
+    _coconut_where_hashes_0 = _coconut_iter_getitem(iterate(prf, prf(start)), _coconut.slice(None, iterations))  #78 (line in Coconut source)
+    _coconut_where_total_0 = reduce((_coconut.operator.xor), map(_coconut_complex_partial(int.from_bytes, {1: "big"}, 2, ()), _coconut_where_hashes_0), 0)  #79 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_coconut_where_total_0.to_bytes)(len(prf(b"")), "big")  #62 (line in Coconut source)
+    return _coconut_tail_call_of(_coconut_where_total_0.to_bytes)(len(prf(b"")), "big")  #77 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_block)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_block)  #75 (line in Coconut source)
 
 
-@_coconut_tco  #67 (line in Coconut source)
-def fastPBKDF2_SHA1(params: Parameters, password: ByteArrayAccess, salt: ByteArrayAccess) -> bytes:  #67 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
+def fastPBKDF2_SHA1(  #82 (line in Coconut source)
+    params: Parameters,  #83 (line in Coconut source)
+    password: ByteArrayAccess,  #84 (line in Coconut source)
+    salt: ByteArrayAccess  #85 (line in Coconut source)
+    ) -> bytes:  #86 (line in Coconut source)
     """
     fastPBKDF2_SHA1 :: (ByteArrayAccess password, ByteArrayAccess salt, ByteArray out) => Parameters -> password -> salt -> out
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(generate)(prfHMAC(SHA1()), params, password, salt)  #71 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call_of(generate)(prfHMAC(SHA1()), params, password, salt)  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fastPBKDF2_SHA1)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fastPBKDF2_SHA1)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #74 (line in Coconut source)
-def fastPBKDF2_SHA256(params: Parameters, password: ByteArrayAccess, salt: ByteArrayAccess) -> bytes:  #74 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def fastPBKDF2_SHA256(  #93 (line in Coconut source)
+    params: Parameters,  #94 (line in Coconut source)
+    password: ByteArrayAccess,  #95 (line in Coconut source)
+    salt: ByteArrayAccess  #96 (line in Coconut source)
+    ) -> bytes:  #97 (line in Coconut source)
     """
     fastPBKDF2_SHA256 :: (ByteArrayAccess password, ByteArrayAccess salt, ByteArray out) => Parameters -> password -> salt -> out
-    """  #77 (line in Coconut source)
-    return _coconut_tail_call_of(generate)(prfHMAC(SHA256()), params, password, salt)  #78 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of(generate)(prfHMAC(SHA256()), params, password, salt)  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fastPBKDF2_SHA256)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fastPBKDF2_SHA256)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #81 (line in Coconut source)
-def fastPBKDF2_SHA512(params: Parameters, password: ByteArrayAccess, salt: ByteArrayAccess) -> bytes:  #81 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def fastPBKDF2_SHA512(  #104 (line in Coconut source)
+    params: Parameters,  #105 (line in Coconut source)
+    password: ByteArrayAccess,  #106 (line in Coconut source)
+    salt: ByteArrayAccess  #107 (line in Coconut source)
+    ) -> bytes:  #108 (line in Coconut source)
     """
     fastPBKDF2_SHA512 :: (ByteArrayAccess password, ByteArrayAccess salt, ByteArray out) => Parameters -> password -> salt -> out
-    """  #84 (line in Coconut source)
-    return _coconut_tail_call_of(generate)(prfHMAC(SHA512()), params, password, salt)  #85 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return _coconut_tail_call_of(generate)(prfHMAC(SHA512()), params, password, salt)  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fastPBKDF2_SHA512)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fastPBKDF2_SHA512)  #104 (line in Coconut source)
 
 
-__all__ = [  #88 (line in Coconut source)
-    "Parameters",  #89 (line in Coconut source)
-    "prfHMAC",  #90 (line in Coconut source)
-    "generate",  #91 (line in Coconut source)
-    "fastPBKDF2_SHA1",  #92 (line in Coconut source)
-    "fastPBKDF2_SHA256",  #93 (line in Coconut source)
-    "fastPBKDF2_SHA512",  #94 (line in Coconut source)
-    "PRF"]  #95 (line in Coconut source)
+__all__ = [  #115 (line in Coconut source)
+    "Parameters",  #116 (line in Coconut source)
+    "prfHMAC",  #117 (line in Coconut source)
+    "generate",  #118 (line in Coconut source)
+    "fastPBKDF2_SHA1",  #119 (line in Coconut source)
+    "fastPBKDF2_SHA256",  #120 (line in Coconut source)
+    "fastPBKDF2_SHA512",  #121 (line in Coconut source)
+    "PRF"]  #122 (line in Coconut source)

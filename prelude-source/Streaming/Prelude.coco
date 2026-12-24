@@ -17,13 +17,34 @@ end in an underscore leave out the stream's result.
 import typing as T
 
 import prelude.base.inttree as _inttree
-from prelude.base.classes import ByType, \fmap, \lift, bind, liftIO, mappend, mempty, pure
+from prelude.base.classes import (
+    ByType,
+    \fmap,
+    \lift,
+    bind,
+    liftIO,
+    mappend,
+    mempty,
+    pure,
+)
 from prelude.base.do_notation import do
 from prelude.base.enum import enumFrom as _enumFrom, enumFromThen as _enumFromThen
 from prelude.base.foldable import \toList as _items
 from prelude.base.io import IO, \print as _print, putStrLn
 from prelude.base.show import \show as _show
-from prelude.base.types import GT, Either, Just, Left, Maybe, Nothing, Ordering, Right, Unit, \compare, nothing
+from prelude.base.types import (
+    GT,
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Ordering,
+    Right,
+    Unit,
+    \compare,
+    nothing,
+)
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Exception import try_
 from prelude.Data.Functor.Compose import Compose
@@ -393,7 +414,8 @@ case def _write_at:
     case(path, stream, IO(_)) = withFile(path, WriteMode(), toHandle$(?, stream))
     case(path, stream, _) =
         allocate(openFile(path, WriteMode()), hClose) `bind` (opened => (
-            toHandle(opened[1], stream) `bind` (r => release(opened[0]) `bind` const(pure(r)))
+            toHandle(opened[1], stream)
+            `bind` (r => release(opened[0]) `bind` const(pure(r)))
         ))
 
 
@@ -409,12 +431,19 @@ def writeFile(path: str, stream: T.Any) -> T.Any =
 # Changing streams:
 
 
-def _elementwise(on_step: (T.Any, T.Any) -> _Any, rec: T.Any -> _Any, stream: T.Any) -> _Any =
+def _elementwise(
+    on_step: (T.Any, T.Any) -> _Any,
+    rec: T.Any -> _Any,
+    stream: T.Any,
+) -> _Any =
     """through, for elements: on_step gets one, and the rest of the stream after rec."""
     through(rec, layer => on_step(layer.elem, layer.rest), stream)
 
 
-def \map[A, B, R](func: A -> B, stream: Stream[Of[A, T.Any], R]) -> Stream[Of[B, T.Any], R] =
+def \map[A, B, R](
+    func: A -> B,
+    stream: Stream[Of[A, T.Any], R],
+) -> Stream[Of[B, T.Any], R] =
     """
     map :: Monad m => (a -> b) -> Stream (Of a) m r -> Stream (Of b) m r
     """
@@ -425,7 +454,9 @@ def mapM(func: T.Any -> T.Any, stream: T.Any) -> _Any =
     """
     mapM :: Monad m => (a -> m b) -> Stream (Of a) m r -> Stream (Of b) m r
     """
-    _elementwise((x, rest) => Effect(\fmap(_step$(?, rest), func(x))), mapM$(func), stream)
+    _elementwise(
+        (x, rest) => Effect(\fmap(_step$(?, rest), func(x))), mapM$(func), stream
+    )
 
 
 def sequence(stream: T.Any) -> _Any =
@@ -448,7 +479,9 @@ def for_(stream: T.Any, func: T.Any -> T.Any) -> _Any =
     for :: (Monad m, Functor f) => Stream (Of a) m r -> (a -> Stream f m x) -> Stream f m r
     -- replaces each element with a stream
     """
-    _elementwise((x, rest) => asStream(func(x)) `bind` const(rest), for_$(?, func), stream)
+    _elementwise(
+        (x, rest) => asStream(func(x)) `bind` const(rest), for_$(?, func), stream
+    )
 
 
 def with_(stream: T.Any, func: T.Any -> T.Any) -> _Any =
@@ -487,11 +520,16 @@ def store(func: T.Any -> T.Any, stream: T.Any) -> T.Any =
     func(copy(stream))
 
 
-def \filter[A, R](pred: A -> bool, stream: Stream[Of[A, T.Any], R]) -> Stream[Of[A, T.Any], R] =
+def \filter[A, R](
+    pred: A -> bool,
+    stream: Stream[Of[A, T.Any], R],
+) -> Stream[Of[A, T.Any], R] =
     """
     filter :: Monad m => (a -> Bool) -> Stream (Of a) m r -> Stream (Of a) m r
     """
-    _elementwise((x, rest) => _step(x, rest) if pred(x) else rest, \filter$(pred), stream)
+    _elementwise(
+        (x, rest) => _step(x, rest) if pred(x) else rest, \filter$(pred), stream
+    )
 
 
 def filterM(pred: T.Any -> T.Any, stream: T.Any) -> _Any =
@@ -499,7 +537,9 @@ def filterM(pred: T.Any -> T.Any, stream: T.Any) -> _Any =
     filterM :: Monad m => (a -> m Bool) -> Stream (Of a) m r -> Stream (Of a) m r
     """
     _elementwise(
-        (x, rest) => Effect(\fmap(keep => _step(x, rest) if keep else rest, pred(x))), filterM$(pred), stream
+        (x, rest) => Effect(\fmap(keep => _step(x, rest) if keep else rest, pred(x))),
+        filterM$(pred),
+        stream,
     )
 
 
@@ -520,7 +560,11 @@ def mapMaybeM(func: T.Any -> T.Any, stream: T.Any) -> _Any =
     """
     mapMaybeM :: Monad m => (a -> m (Maybe b)) -> Stream (Of a) m r -> Stream (Of b) m r
     """
-    _elementwise((x, rest) => Effect(\fmap(_maybe_step$(?, rest), func(x))), mapMaybeM$(func), stream)
+    _elementwise(
+        (x, rest) => Effect(\fmap(_maybe_step$(?, rest), func(x))),
+        mapMaybeM$(func),
+        stream,
+    )
 
 
 def catMaybes(stream: T.Any) -> _Any =
@@ -543,7 +587,9 @@ def delay(seconds: float, stream: T.Any) -> _Any =
     -- waits after each element
     """
     _elementwise(
-        (x, rest) => _step(x, Effect(\fmap(const(rest), liftIO(threadDelay(int(seconds * 10**6)))))),
+        (x, rest) => _step(
+            x, Effect(\fmap(const(rest), liftIO(threadDelay(int(seconds * 10**6)))))
+        ),
         delay$(seconds),
         stream,
     )
@@ -603,7 +649,12 @@ case def _wrapped:
 # Scans:
 
 
-def \scan(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, stream: T.Any) -> _Any =
+def \scan(
+    step: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+    stream: T.Any,
+) -> _Any =
     """
     scan :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Stream (Of a) m r -> Stream (Of b) m r
     -- the results of a fold so far, beginning with that of nothing;
@@ -612,13 +663,23 @@ def \scan(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, str
     _step(done(begin), _scanning(step, done, begin, stream))
 
 
-def _scanning(step: (T.Any, T.Any) -> T.Any, done: T.Any -> T.Any, acc: T.Any, stream: T.Any) -> _Any =
+def _scanning(
+    step: (T.Any, T.Any) -> T.Any,
+    done: T.Any -> T.Any,
+    acc: T.Any,
+    stream: T.Any,
+) -> _Any =
     # (what's after an element depends on it, so that's left for _scanned)
     Delay(() => _scanned(step, done, acc, expose(stream)))
 
 
 case def _scanned:
-    type(step: (T.Any, T.Any) -> T.Any, done: T.Any -> T.Any, acc: T.Any, stream: _Any) -> _Any
+    type(
+        step: (T.Any, T.Any) -> T.Any,
+        done: T.Any -> T.Any,
+        acc: T.Any,
+        stream: _Any,
+    ) -> _Any
     case(step, done, acc, Step(Of(x, rest))) =
         after = step(acc, x)
         _step(done(after), _scanning(step, done, after, rest))
@@ -626,25 +687,49 @@ case def _scanned:
     case(_, _, _, finished) = finished
 
 
-def scanM(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, stream: T.Any) -> _Any =
+def scanM(
+    step: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+    stream: T.Any,
+) -> _Any =
     """
     scanM :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Stream (Of a) m r -> Stream (Of b) m r
     """
     Effect(begin `bind` _yield_scan$(step, done, stream))
 
 
-def _yield_scan(step: (T.Any, T.Any) -> T.Any, done: T.Any -> T.Any, rest: T.Any, acc: T.Any) -> T.Any =
+def _yield_scan(
+    step: (T.Any, T.Any) -> T.Any,
+    done: T.Any -> T.Any,
+    rest: T.Any,
+    acc: T.Any,
+) -> T.Any =
     \fmap(_step$(?, Delay(() => _scan_after(step, done, acc, expose(rest)))), done(acc))
 
 
 case def _scan_after:
-    type(step: (T.Any, T.Any) -> T.Any, done: T.Any -> T.Any, acc: T.Any, stream: _Any) -> _Any
-    case(step, done, acc, Step(Of(x, rest))) = Effect(step(acc, x) `bind` _yield_scan$(step, done, rest))
-    case(step, done, acc, Effect(m)) = Effect(\fmap(s => _scan_after(step, done, acc, expose(s)), m))
+    type(
+        step: (T.Any, T.Any) -> T.Any,
+        done: T.Any -> T.Any,
+        acc: T.Any,
+        stream: _Any,
+    ) -> _Any
+    case(step, done, acc, Step(Of(x, rest))) = Effect(
+        step(acc, x) `bind` _yield_scan$(step, done, rest)
+    )
+    case(step, done, acc, Effect(m)) = Effect(
+        \fmap(s => _scan_after(step, done, acc, expose(s)), m)
+    )
     case(_, _, _, finished) = finished
 
 
-def scanned(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, stream: T.Any) -> _Any =
+def scanned(
+    step: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+    stream: T.Any,
+) -> _Any =
     """
     scanned :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Stream (Of a) m r -> Stream (Of (a, b)) m r
     -- each element, with the result of a fold up to it
@@ -700,7 +785,11 @@ def takeWhileM(pred: T.Any -> T.Any, stream: T.Any) -> _Any =
     takeWhileM :: Monad m => (a -> m Bool) -> Stream (Of a) m r -> Stream (Of a) m ()
     """
     \fmap(const(()), _elementwise(
-        (x, rest) => Effect(\fmap(keep => _step(x, rest) if keep else Return(()), pred(x))), takeWhileM$(pred), stream
+        (x, rest) => Effect(
+            \fmap(keep => _step(x, rest) if keep else Return(()), pred(x))
+        ),
+        takeWhileM$(pred),
+        stream,
     ))
 
 
@@ -708,17 +797,29 @@ def \drop(n: int, stream: T.Any) -> _Any =
     """
     drop :: Monad m => Int -> Stream (Of a) m r -> Stream (Of a) m r
     """
-    stream if n <= 0 else _elementwise_rest(\drop$(n), (_, rest) => \drop(n - 1, rest), stream)
+    (
+        stream
+        if n <= 0
+        else _elementwise_rest(\drop$(n), (_, rest) => \drop(n - 1, rest), stream)
+    )
 
 
 def dropWhile(pred: T.Any -> bool, stream: T.Any) -> _Any =
     """
     dropWhile :: Monad m => (a -> Bool) -> Stream (Of a) m r -> Stream (Of a) m r
     """
-    _elementwise_rest(dropWhile$(pred), (x, rest) => dropWhile(pred, rest) if pred(x) else _step(x, rest), stream)
+    _elementwise_rest(
+        dropWhile$(pred),
+        (x, rest) => dropWhile(pred, rest) if pred(x) else _step(x, rest),
+        stream,
+    )
 
 
-def _elementwise_rest(rec: T.Any -> _Any, on_step: (T.Any, T.Any) -> _Any, stream: T.Any) -> _Any =
+def _elementwise_rest(
+    rec: T.Any -> _Any,
+    on_step: (T.Any, T.Any) -> _Any,
+    stream: T.Any,
+) -> _Any =
     """_elementwise, but on_step gets the rest of the stream as it is."""
     Delay(() => _with_rest(rec, on_step, expose(stream)))
 
@@ -742,7 +843,9 @@ def uncons(stream: T.Any) -> T.Any =
     """
     uncons :: Monad m => Stream (Of a) m r -> m (Maybe (a, Stream (Of a) m r))
     """
-    \fmap(result => Just(result.x) if result `isinstance` Right else nothing, \next(stream))
+    \fmap(
+        result => Just(result.x) if result `isinstance` Right else nothing, \next(stream)
+    )
 
 
 # Streams of streams:
@@ -754,7 +857,9 @@ def groupBy(equals: (T.Any, T.Any) -> bool, stream: T.Any) -> _Any =
     -- a stream for each group of consecutive elements that are equal
     """
     _elementwise_rest(
-        groupBy$(equals), (x, rest) => Step(\fmap(groupBy$(equals), _step(x, \span(equals$(x), rest)))), stream
+        groupBy$(equals),
+        (x, rest) => Step(\fmap(groupBy$(equals), _step(x, \span(equals$(x), rest)))),
+        stream,
     )
 
 
@@ -771,7 +876,9 @@ def breaks(pred: T.Any -> bool, stream: T.Any) -> _Any =
     -- the parts between the elements that pred is true of, without the empty ones
     """
     _elementwise_rest(breaks$(pred), (x, rest) => (
-        breaks(pred, rest) if pred(x) else Step(\fmap(breaks$(pred), _step(x, break_(pred, rest))))
+        breaks(pred, rest)
+        if pred(x)
+        else Step(\fmap(breaks$(pred), _step(x, break_(pred, rest))))
     ), stream)
 
 
@@ -783,7 +890,11 @@ def split(x: T.Any, stream: T.Any) -> _Any =
 
 
 def breakWhen(
-    step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, pred: T.Any -> bool, stream: T.Any
+    step: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+    pred: T.Any -> bool,
+    stream: T.Any,
 ) -> _Any =
     """
     breakWhen :: Monad m => (x -> a -> x) -> x -> (x -> b) -> (b -> Bool) -> Stream (Of a) m r -> Stream (Of a) m (Stream (Of a) m r)
@@ -794,12 +905,22 @@ def breakWhen(
 
 case def _break_when:
     type(
-        step: (T.Any, T.Any) -> T.Any, acc: T.Any, done: T.Any -> T.Any, pred: T.Any -> bool, stream: _Any
+        step: (T.Any, T.Any) -> T.Any,
+        acc: T.Any,
+        done: T.Any -> T.Any,
+        pred: T.Any -> bool,
+        stream: _Any,
     ) -> _Any
     case(step, acc, done, pred, Step(Of(x, rest)) as stream) =
         after = step(acc, x)
-        Return(stream) if pred(done(after)) else _step(x, breakWhen(step, after, done, pred, rest))
-    case(step, acc, done, pred, Effect(m)) = Effect(\fmap(breakWhen$(step, acc, done, pred), m))
+        (
+            Return(stream)
+            if pred(done(after))
+            else _step(x, breakWhen(step, after, done, pred, rest))
+        )
+    case(step, acc, done, pred, Effect(m)) = Effect(
+        \fmap(breakWhen$(step, acc, done, pred), m)
+    )
     case(_, _, _, _, finished) = Return(finished)
 
 
@@ -821,16 +942,29 @@ def _slot(k: T.Any) -> int = hash(k) % 2**40
 # (seen is a persistent map from hashes to the keys with them, since adding to
 # a frozenset would copy all of it)
 def _nub(key: T.Any -> T.Any, seen: _inttree.Tree, stream: T.Any) -> _Any =
-    _elementwise_rest(_nub$(key, seen), (x, rest) => _nub_seen(key, seen, x, key(x), rest), stream)
+    _elementwise_rest(
+        _nub$(key, seen), (x, rest) => _nub_seen(key, seen, x, key(x), rest), stream
+    )
 
 
-def _nub_seen(key: T.Any -> T.Any, seen: _inttree.Tree, x: T.Any, k: T.Any, rest: T.Any) -> _Any =
+def _nub_seen(
+    key: T.Any -> T.Any,
+    seen: _inttree.Tree,
+    x: T.Any,
+    k: T.Any,
+    rest: T.Any,
+) -> _Any =
     _nub_step(key, seen, x, k, _inttree.lookup(_slot(k), seen, ()), rest)
 
 
 case def _nub_step:
     type(
-        key: T.Any -> T.Any, seen: _inttree.Tree, x: T.Any, k: T.Any, same_hash: T.Tuple[T.Any, ...], rest: T.Any
+        key: T.Any -> T.Any,
+        seen: _inttree.Tree,
+        x: T.Any,
+        k: T.Any,
+        same_hash: T.Tuple[T.Any, ...],
+        rest: T.Any,
     ) -> _Any
     case(key, seen, _, k, same_hash, rest if k in same_hash) = _nub(key, seen, rest)
     case(key, seen, x, k, same_hash, rest) =
@@ -859,21 +993,31 @@ def _fill_window(n: int, window: T.Tuple[T.Any, ...], stream: T.Any) -> _Any =
 
 case def _window_step:
     type(n: int, window: T.Tuple[T.Any, ...], stream: _Any) -> _Any
-    case(n, window, Step(Of(x, rest)) if len(window) + 1 == n) = _step((*window, x), _slide((*window, x), rest))
+    case(
+        n,
+        window,
+        Step(Of(x, rest)) if len(window) + 1 == n
+    ) = _step((*window, x), _slide((*window, x), rest))
     case(n, window, Step(Of(x, rest))) = _fill_window(n, (*window, x), rest)
-    case(n, window, Effect(m)) = Effect(\fmap(s => Delay(() => _fill_window(n, window, s)), m))
+    case(n, window, Effect(m)) = Effect(
+        \fmap(s => Delay(() => _fill_window(n, window, s)), m)
+    )
     case(_, window, done) = _step(window, done)
 
 
 def _slide(window: T.Tuple[T.Any, ...], stream: T.Any) -> _Any = _elementwise_rest(
-    _slide$(window), (x, rest) => _step((*window[1:], x), _slide((*window[1:], x), rest)), stream
+    _slide$(window),
+    (x, rest) => _step((*window[1:], x), _slide((*window[1:], x), rest)),
+    stream,
 )
 
 
 def _best_of_window(better: (T.Any, T.Any) -> bool, n: int, stream: T.Any) -> _Any =
     """Of each window, the element that nothing after it is better than."""
     mapMaybe(
-        window => Just(reduce((x, y) => y if better(y, x) else x, window)) if window else nothing,
+        window => Just(
+            reduce((x, y) => y if better(y, x) else x, window)
+        ) if window else nothing,
         slidingWindow(n, stream),
     )
 
@@ -994,13 +1138,21 @@ def unzip(stream: T.Any) -> _Any =
     """
     unzip :: Monad m => Stream (Of (a, b)) m r -> Stream (Of a) (Stream (Of b) m) r
     """
-    _split_layers(layer => _step(layer.elem[0], Effect(_step(layer.elem[1], Return(layer.rest)))), stream)
+    _split_layers(
+        layer => _step(layer.elem[0], Effect(_step(layer.elem[1], Return(layer.rest)))),
+        stream,
+    )
 
 
 # Several streams:
 
 
-def zipWith3(func: (T.Any, T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any, zs: T.Any) -> _Any =
+def zipWith3(
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    xs: T.Any,
+    ys: T.Any,
+    zs: T.Any,
+) -> _Any =
     """
     zipWith3 :: Monad m => (a -> b -> c -> d) -> Stream (Of a) m r -> Stream (Of b) m r -> Stream (Of c) m r -> Stream (Of d) m r
     """
@@ -1047,7 +1199,11 @@ case def _merge_first:
 
 case def _merge_second:
     type(cmp: (T.Any, T.Any) -> Ordering, xs: _Any, ys: _Any) -> _Any
-    case(cmp, Step(Of(x, _)) as xs, Step(Of(y, later)) if cmp(x, y) == GT()) = _step(y, mergeBy(cmp, xs, later))
+    case(
+        cmp,
+        Step(Of(x, _)) as xs,
+        Step(Of(y, later)) if cmp(x, y) == GT()
+    ) = _step(y, mergeBy(cmp, xs, later))
     case(cmp, Step(Of(x, rest)), Step(_) as ys) = _step(x, mergeBy(cmp, rest, ys))
     case(cmp, xs, Effect(m)) = Effect(\fmap(mergeBy$(cmp, xs), m))
     case(_, xs, done) = xs |> fmap$(r => (r, T.cast(T.Any, done).result))
@@ -1070,7 +1226,12 @@ def merge(xs: T.Any, ys: T.Any) -> _Any =
 # Folds:
 
 
-def _folding(step: (T.Any, T.Any) -> T.Any, done: (T.Any, T.Any) -> T.Any, acc: T.Any, stream: T.Any) -> T.Any:
+def _folding(
+    step: (T.Any, T.Any) -> T.Any,
+    done: (T.Any, T.Any) -> T.Any,
+    acc: T.Any,
+    stream: T.Any,
+) -> T.Any:
     match expose(stream):
         case Return(r):
             return pure(done(acc, r))
@@ -1080,21 +1241,36 @@ def _folding(step: (T.Any, T.Any) -> T.Any, done: (T.Any, T.Any) -> T.Any, acc: 
             return onwards(m, _folding$(step, done, acc))
 
 
-def fold(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, stream: T.Any) -> T.Any =
+def fold(
+    step: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+    stream: T.Any,
+) -> T.Any =
     """
     fold :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Stream (Of a) m r -> m (Of b r)
     """
     _folding(step, (acc, r) => Of(done(acc), r), begin, stream)
 
 
-def fold_(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, stream: T.Any) -> T.Any =
+def fold_(
+    step: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+    stream: T.Any,
+) -> T.Any =
     """
     fold_ :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Stream (Of a) m r -> m b
     """
     _folding(step, (acc, _) => done(acc), begin, stream)
 
 
-def _foldingM(step: (T.Any, T.Any) -> T.Any, done: (T.Any, T.Any) -> T.Any, stream: T.Any, acc: T.Any) -> T.Any:
+def _foldingM(
+    step: (T.Any, T.Any) -> T.Any,
+    done: (T.Any, T.Any) -> T.Any,
+    stream: T.Any,
+    acc: T.Any,
+) -> T.Any:
     match expose(stream):
         case Return(r):
             return done(acc, r)
@@ -1104,14 +1280,24 @@ def _foldingM(step: (T.Any, T.Any) -> T.Any, done: (T.Any, T.Any) -> T.Any, stre
             return onwards(m, _foldingM$(step, done, ?, acc))
 
 
-def foldM(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, stream: T.Any) -> T.Any =
+def foldM(
+    step: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+    stream: T.Any,
+) -> T.Any =
     """
     foldM :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Stream (Of a) m r -> m (Of b r)
     """
     begin `bind` _foldingM$(step, (acc, r) => \fmap(Of$(?, r), done(acc)), stream)
 
 
-def foldM_(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, stream: T.Any) -> T.Any =
+def foldM_(
+    step: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+    stream: T.Any,
+) -> T.Any =
     """
     foldM_ :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Stream (Of a) m r -> m b
     """

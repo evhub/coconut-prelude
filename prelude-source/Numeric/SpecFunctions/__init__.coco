@@ -12,7 +12,12 @@ from prelude.Numeric.MathFunctions.Constants import (
 )
 from prelude.Numeric.Polynomial import evaluateEvenPolynomial, evaluateOddPolynomial
 from prelude.Numeric.Polynomial.Chebyshev import chebyshevBroucke
-from prelude.Numeric.Series import enumSequenceFrom, evalContFractionB, scanSequence, sumPowerSeries
+from prelude.Numeric.Series import (
+    enumSequenceFrom,
+    evalContFractionB,
+    scanSequence,
+    sumPowerSeries,
+)
 
 
 # (Python's own error functions and logarithm of the gamma function are as
@@ -108,7 +113,10 @@ logGammaL = logGamma
 
 #: Coefficients for logGammaCorrection.
 _correction = (
-    0.16663894804518634, -1.384948176067564e-05, 9.81082564692473e-09, -1.809129475572494e-11,
+    0.16663894804518634,
+    -1.384948176067564e-05,
+    9.81082564692473e-09,
+    -1.809129475572494e-11,
     6.221098041892606e-14, -3.399615005417722e-16, 2.683181998482699e-18,
 )
 
@@ -121,18 +129,36 @@ def logGammaCorrection(x: float) -> float =
     """
     (
         _math.nan if x < 10
-        else chebyshevBroucke(200 / (x * x) - 1, _correction) / x if x < 94906265.62425156
+        else chebyshevBroucke(
+            200 / (x * x) - 1, _correction
+        ) / x if x < 94906265.62425156
         else 1 / (x * 12)
     )
 
 
 #: Coefficients for _uniform_expansion.
 _temme = (
-    1.0, -0.33333333333333337, 0.08333333333333333, -0.014814814814814815, 0.0011574074074074073,
-    0.00035273368606701937, -0.00017875514403292183, 3.919263178522438e-05, -2.1854485106799924e-06,
-    -1.85406221071516e-06, 8.296711340953085e-07, -1.766595273682608e-07, 6.707853543401498e-09,
-    1.0261809784240307e-08, -4.382036018453354e-09, 9.14769958223679e-10, -2.551419399494625e-11,
-    -5.830772132550426e-11, 2.4361948020667415e-11, -5.027669280114176e-12, 1.1004392031956135e-13,
+    1.0,
+    -0.33333333333333337,
+    0.08333333333333333,
+    -0.014814814814814815,
+    0.0011574074074074073,
+    0.00035273368606701937,
+    -0.00017875514403292183,
+    3.919263178522438e-05,
+    -2.1854485106799924e-06,
+    -1.85406221071516e-06,
+    8.296711340953085e-07,
+    -1.766595273682608e-07,
+    6.707853543401498e-09,
+    1.0261809784240307e-08,
+    -4.382036018453354e-09,
+    9.14769958223679e-10,
+    -2.551419399494625e-11,
+    -5.830772132550426e-11,
+    2.4361948020667415e-11,
+    -5.027669280114176e-12,
+    1.1004392031956135e-13,
     3.371763262400985e-13,
 )
 
@@ -171,7 +197,9 @@ def _gamma_tail(a: float, x: float) -> (float; bool):
         return (_uniform_expansion(a, mu), mu > 0)
     elif x - 1 / (3 * x) < a:
         return (_lower_series(a, x), False)
-    fraction = evalContFractionB(enumSequenceFrom(0).__fmap__(k => (k * (a - k), x - a + 2 * k + 1)))
+    fraction = evalContFractionB(
+        enumSequenceFrom(0).__fmap__(k => (k * (a - k), x - a + 2 * k + 1))
+    )
     return (_exp(_math.log(x) * a - x - logGamma(a)) / fraction, True)
 
 
@@ -179,7 +207,9 @@ def _lower_series(a: float, x: float) -> float =
     sumPowerSeries(x, scanSequence((/), 1.0, enumSequenceFrom(a + 1))) * factor where:
         factor = (
             _pow(x, a) / (_math.exp(x) * _math.exp(logGamma(a + 1))) if a < 10
-            else _pow(x * _math.e / a, a) / _math.exp(x) / _math.sqrt(_math.tau * a) / _math.exp(logGammaCorrection(a))
+            else _pow(x * _math.e / a, a) / _math.exp(x) / _math.sqrt(
+                _math.tau * a
+            ) / _math.exp(logGammaCorrection(a))
             if a < 700 and x < 700
             else _pow(x * _math.e / a * _math.exp(-x / a), a)
             / _math.sqrt(_math.tau * a) / _math.exp(logGammaCorrection(a))
@@ -188,7 +218,9 @@ def _lower_series(a: float, x: float) -> float =
 
 def _alternating_series(a: float, x: float) -> float =
     (
-        sumPowerSeries(-x, scanSequence((/), 1.0, enumSequenceFrom(1)) / enumSequenceFrom(a))
+        sumPowerSeries(
+            -x, scanSequence((/), 1.0, enumSequenceFrom(1)) / enumSequenceFrom(a)
+        )
         * _pow(x, a) / _exp(logGamma(a))
     )
 
@@ -205,7 +237,12 @@ def _uniform_expansion(a: float, mu: float) -> float:
         return (last, t, eta * total + t)
 
     total = reduce(term, range(len(_temme) - 3, 0, -1), (_temme[-1], _temme[-2], 0.0))[2]
-    rest = _math.exp(-(a * y)) / _math.sqrt(_math.tau * a) * total / _math.exp(logGammaCorrection(a))
+    rest = (
+        _math.exp(-(a * y))
+        / _math.sqrt(_math.tau * a)
+        * total
+        / _math.exp(logGammaCorrection(a))
+    )
     return 0.5 * erfc(abs(eta) * _math.sqrt(a / 2)) + (rest if mu > 0 else -rest)
 
 
@@ -215,7 +252,9 @@ def invIncompleteGamma(a: float, p: float) -> float:
     -- the x for which incompleteGamma a x is p
     """
     if not a > 0 or not 0 <= p <= 1:
-        return error(f"invIncompleteGamma: a must be positive, and p in [0,1] range. a={a} p={p}")
+        return error(
+            f"invIncompleteGamma: a must be positive, and p in [0,1] range. a={a} p={p}"
+        )
     elif p == 0 or p == 1:
         return 0.0 if p == 0 else m_pos_inf
     return _improve_gamma(a, p, 0, _guess_gamma(a, p))
@@ -225,9 +264,16 @@ def _guess_gamma(a: float, p: float) -> float:
     if a > 1:
         t = _math.sqrt(-2 * _math.log(min(p, 1 - p)))
         x = (2.30753 + t * 0.27061) / (1 + t * (0.99229 + t * 0.04481)) - t
-        return max(1e-3, a * (1 - 1 / (9 * a) - (-x if p < 0.5 else x) / (3 * _math.sqrt(a))) ** 3)
+        return max(
+            1e-3,
+            a * (1 - 1 / (9 * a) - (-x if p < 0.5 else x) / (3 * _math.sqrt(a))) ** 3,
+        )
     split = 1 - a * (0.253 + a * 0.12)
-    return _pow(p / split, 1 / a) if p < split else 1 - _math.log(1 - (p - split) / (1 - split))
+    return (
+        _pow(p / split, 1 / a)
+        if p < split
+        else 1 - _math.log(1 - (p - split) / (1 - split))
+    )
 
 
 def _improve_gamma(a: float, p: float, i: int, x: float) -> float:
@@ -247,12 +293,37 @@ def _improve_gamma(a: float, p: float, i: int, x: float) -> float:
 
 #: Stirling's error for 0, 0.5, 1, ..., 15.
 _stirling_errors = (
-    0.0, 0.15342640972002736, 0.08106146679532726, 0.05481412105191765, 0.0413406959554093, 0.03316287351993629,
-    0.02767792568499834, 0.023746163656297496, 0.020790672103765093, 0.018488450532673187, 0.016644691189821193,
-    0.015134973221917378, 0.013876128823070748, 0.012810465242920227, 0.01189670994589177, 0.011104559758206917,
-    0.010411265261972096, 0.009799416126158804, 0.009255462182712733, 0.008768700134139386, 0.00833056343336287,
-    0.00793411456431402, 0.007573675487951841, 0.007244554301320383, 0.00694284010720953, 0.006665247032707682,
-    0.006408994188004207, 0.006171712263039458, 0.0059513701127588475, 0.0057462165130101155, 0.005554733551962801,
+    0.0,
+    0.15342640972002736,
+    0.08106146679532726,
+    0.05481412105191765,
+    0.0413406959554093,
+    0.03316287351993629,
+    0.02767792568499834,
+    0.023746163656297496,
+    0.020790672103765093,
+    0.018488450532673187,
+    0.016644691189821193,
+    0.015134973221917378,
+    0.013876128823070748,
+    0.012810465242920227,
+    0.01189670994589177,
+    0.011104559758206917,
+    0.010411265261972096,
+    0.009799416126158804,
+    0.009255462182712733,
+    0.008768700134139386,
+    0.00833056343336287,
+    0.00793411456431402,
+    0.007573675487951841,
+    0.007244554301320383,
+    0.00694284010720953,
+    0.006665247032707682,
+    0.006408994188004207,
+    0.006171712263039458,
+    0.0059513701127588475,
+    0.0057462165130101155,
+    0.005554733551962801,
 )
 _stirling = (1 / 12, -1 / 360, 1 / 1260, -1 / 1680, 1 / 1188)
 
@@ -265,7 +336,9 @@ def stirlingError(n: float) -> float =
     (
         _stirling_errors[int(n + n)] if n <= 15 and n + n == int(n + n)
         else logGamma(n + 1) - (n + 0.5) * _math.log(n) + n - m_ln_sqrt_2_pi if n <= 15
-        else evaluateOddPolynomial(1 / n, _stirling[: 2 if n > 500 else 3 if n > 80 else 4 if n > 35 else 5])
+        else evaluateOddPolynomial(
+            1 / n, _stirling[: 2 if n > 500 else 3 if n > 80 else 4 if n > 35 else 5]
+        )
     )
 
 
@@ -287,7 +360,16 @@ def digamma(x: float) -> float:
     y = x + steps
     r = reduce((total, i) => total - 1 / (x + i), range(steps), 0.0)
     return evaluateEvenPolynomial(
-        1 / y, (r + _math.log(y) - 0.5 / y, -1 / 12, 1 / 120, -1 / 252, 1 / 240, -1 / 132, 391 / 32760)
+        1 / y,
+        (
+            r + _math.log(y) - 0.5 / y,
+            -1 / 12,
+            1 / 120,
+            -1 / 252,
+            1 / 240,
+            -1 / 132,
+            391 / 32760,
+        ),
     )
 
 
@@ -349,8 +431,11 @@ def incompleteBeta_(beta: float, a: float, b: float, x: float) -> float =
     -- incompleteBeta, given logBeta a b
     """
     (
-        error(f"incompleteBeta_: a <= 0 || b <= 0. a={a} b={b} x={x}") if not (a > 0 and b > 0)
-        else error(f"incompleteBeta_: x out of [0,1] range. a={a} b={b} x={x}") if not 0 <= x <= 1
+        error(f"incompleteBeta_: a <= 0 || b <= 0. a={a} b={b} x={x}")
+        if not (a > 0 and b > 0)
+        else error(
+            f"incompleteBeta_: x out of [0,1] range. a={a} b={b} x={x}"
+        ) if not 0 <= x <= 1
         else float(x) if x == 0 or x == 1
         else _lower_beta(beta, a, b, x, 1 - x) if a >= (a + b) * x
         else 1 - _lower_beta(beta, b, a, 1 - x, x)
@@ -368,11 +453,16 @@ def _beta_factor(beta: float, p: float, q: float, x: float, cx: float) -> float:
     if min(p, q) >= 10:
         # (what the large numbers have in common is left out)
         n = p + q
-        correction = logGammaCorrection(n) - logGammaCorrection(p) - logGammaCorrection(q)
-        return _math.sqrt(p / n * q / _math.tau) * _exp(correction - bd0(p, n * x) - bd0(q, n * cx))
+        correction = (
+            logGammaCorrection(n) - logGammaCorrection(p) - logGammaCorrection(q)
+        )
+        return _math.sqrt(p / n * q / _math.tau) * _exp(
+            correction - bd0(p, n * x) - bd0(q, n * cx)
+        )
     prod = _pow(x, p) * _pow(cx, q)
     return (
-        prod / _math.exp(beta) if m_min_log < beta < m_max_log and m_tiny <= prod < m_pos_inf
+        prod / _math.exp(beta)
+        if m_min_log < beta < m_max_log and m_tiny <= prod < m_pos_inf
         else _exp(p * _math.log(x) + q * _math.log(cx) - beta)
     )
 
@@ -380,7 +470,15 @@ def _beta_factor(beta: float, p: float, q: float, x: float, cx: float) -> float:
 def _nonzero(x: float) -> float = x if abs(x) >= 1e-300 else 1e-300
 
 
-def _beta_fraction(p: float, q: float, x: float, m: int, c: float, d: float, total: float) -> float:
+def _beta_fraction(
+    p: float,
+    q: float,
+    x: float,
+    m: int,
+    c: float,
+    d: float,
+    total: float,
+) -> float:
     """Lentz's method, by two terms at a time."""
     even = m * (q - m) * x / ((p + 2 * m - 1) * (p + 2 * m))
     d1, c1 = 1 / _nonzero(1 + even * d), _nonzero(1 + even / c)
@@ -409,11 +507,16 @@ def _inverse_beta(a: float, b: float, p: float) -> float:
         x = _math.exp(y)
         height = incompleteBeta_(beta, a, b, x) if x < 1 else 1.0
         return (
-            (_math.log(height / p), _exp(a * y + (b - 1) * log1p(-x) - beta) / height) if height > 0
+            (_math.log(height / p), _exp(a * y + (b - 1) * log1p(-x) - beta) / height)
+            if height > 0
             else (m_neg_inf, 0.0)
         )
 
-    return _exp(guess) if guess < -700 else _math.exp(_newton(error_at, low, min(guess, high), high, 200))
+    return (
+        _exp(guess)
+        if guess < -700
+        else _math.exp(_newton(error_at, low, min(guess, high), high, 200))
+    )
 
 
 def _newton(func: float -> (float; float), low: float, x: float, high: float, steps: int) -> float:
@@ -432,7 +535,9 @@ def invIncompleteBeta(a: float, b: float, p: float) -> float:
     -- the x for which incompleteBeta a b x is p
     """
     if not (a > 0 and b > 0) or not 0 <= p <= 1:
-        return error(f"invIncompleteBeta: a and b must be positive, and p in [0,1] range. a={a} b={b} p={p}")
+        return error(
+            f"invIncompleteBeta: a and b must be positive, and p in [0,1] range. a={a} b={b} p={p}"
+        )
     elif p == 0 or p == 1:
         return float(p)
     # by whichever end it's nearer to

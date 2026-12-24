@@ -15,11 +15,35 @@ import typing as T
 
 from prelude.base.classes import fail, pure
 from prelude.base.do_notation import do
-from prelude.base.operators import operator <|>, operator *>, operator <*, operator <$, operator <$>
+from prelude.base.operators import (
+    operator <|>,
+    operator *>,
+    operator <*,
+    operator <$,
+    operator <$>,
+)
 from prelude.base.types import Either, Left, Right
-from prelude.Control.Monad.Combinators import between, choice, many, manyTill, option, sepBy1, some
+from prelude.Control.Monad.Combinators import (
+    between,
+    choice,
+    many,
+    manyTill,
+    option,
+    sepBy1,
+    some,
+)
 from prelude.Text.Megaparsec import (
-    Parsec, anySingle, eof, errorBundlePretty, getOffset, lazy, lookAhead, noneOf, notFollowedBy, runParser, try_,
+    Parsec,
+    anySingle,
+    eof,
+    errorBundlePretty,
+    getOffset,
+    lazy,
+    lookAhead,
+    noneOf,
+    notFollowedBy,
+    runParser,
+    try_,
 )
 from prelude.Text.Megaparsec.Char import char, digitChar, string
 
@@ -79,7 +103,9 @@ _escapes = {
 }
 
 
-def _leaf(options: Options, width: int, source: str) -> Pattern = _Leaf(source, width, _compiled(options, source))
+def _leaf(options: Options, width: int, source: str) -> Pattern = _Leaf(
+    source, width, _compiled(options, source)
+)
 
 
 def _compiled(options: Options, source: str) -> T.Any = re.compile(
@@ -92,7 +118,11 @@ case def _then:
     type(options: Options, first: Pattern, rest: Pattern?) -> Pattern
     case(_, p, None) = p
     case(options, _Leaf(s, m, _), _Leaf(t, n, _)) = _leaf(options, m + n, s + t)
-    case(options, _Leaf(_, _, _) as p, _Then(_Leaf(_, _, _) as q, rest)) = _Then(_then(options, p, q), rest)
+    case(
+        options,
+        _Leaf(_, _, _) as p,
+        _Then(_Leaf(_, _, _) as q, rest),
+    ) = _Then(_then(options, p, q), rest)
     case(options, _Then(p, q), rest) = _then(options, p, _then(options, q, rest))
     case(_, p, q) = _Then(p, q)
 
@@ -120,7 +150,11 @@ case def _repeat:
     case(options, p, lo, hi) =
         _then(options, p, _Again(rest, tuple(_names(p)))) where:
             fewer = hi - 1 if hi is not None else None
-            rest = _Maybe(_repeat(options, p, 1, fewer), False) if lo == 1 else _repeat(options, p, lo - 1, fewer)
+            rest = (
+                _Maybe(_repeat(options, p, 1, fewer), False)
+                if lo == 1
+                else _repeat(options, p, lo - 1, fewer)
+            )
 
 
 case def _shape:
@@ -130,14 +164,19 @@ case def _shape:
     case(options, _Then(p, q)) = _then(options, _shape(options, p), _shape(options, q))
     case(options, _Either(ps)) = _either(options, [_shape(options, p) for p in ps])
     case(options, _Maybe(p, _)) = _Maybe(_shape(options, p), True)
-    case(options, _Star(p, least)) = _Star(_repeated(options, _shape(options, p)), 0 if _is_nullable(p) else least)
+    case(options, _Star(p, least)) = _Star(
+        _repeated(options, _shape(options, p)), 0 if _is_nullable(p) else least
+    )
     case(options, _Group(_, p)) = _shape(options, p)
     case(options, _Again(p, _)) = _shape(options, p)
 
 
 def _either(options: Options, ps: T.List[Pattern]) -> Pattern:
     """One of ps; leaves that are equally long are still a leaf."""
-    if all(p `isinstance` _Leaf for p in ps) and len(fs{*(T.cast(T.Any, p).width for p in ps)}) == 1:
+    if (
+        all(p `isinstance` _Leaf for p in ps)
+        and len(fs{*(T.cast(T.Any, p).width for p in ps)}) == 1
+    ):
         return _leaf(options, T.cast(T.Any, ps[0]).width, _source(_Either(tuple(ps))))
     return _Either(tuple(ps))
 
@@ -212,7 +251,8 @@ async def _branch(options: Options) -> Parsec[Pattern]:
     first = await option([], _at_start(options))
     pieces = await many(_piece(options))
     return pure(
-        reduce((rest, p) => _then(options, p, rest), reversed([*first, *pieces]), None) or _leaf(options, 0, "")
+        reduce((rest, p) => _then(options, p, rest), reversed([*first, *pieces]), None)
+        or _leaf(options, 0, "")
     )
 
 
@@ -275,7 +315,9 @@ def _atom(options: Options) -> Parsec[Pattern] =
             char("[") *> _bracket(options),
             _leaf(options, 1, "." if options.multiline else r"[\s\S]") <$ char("."),
             *([_line_start(options)] if options.extended else []),
-            _leaf(options, 0, "(?m:$)" if options.multiline else r"\Z") <$ _line_end(options),
+            _leaf(options, 0, "(?m:$)" if options.multiline else r"\Z") <$ _line_end(
+                options
+            ),
             _escaped(options),
             _literal$(options) <$> _plain(options),
         ]
@@ -284,12 +326,17 @@ def _atom(options: Options) -> Parsec[Pattern] =
 
 def _line_end(options: Options) -> Parsec[str] =
     char("$") if options.extended else try_(
-        char("$") <* lookAhead(eof <|> (() <$ (_special(options, ")") <|> _special(options, "|"))))
+        char("$")
+        <* lookAhead(eof <|> (() <$ (_special(options, ")") <|> _special(options, "|"))))
     )
 
 
 def _plain(options: Options) -> Parsec[str] =
-    noneOf("\\[") if not options.extended else noneOf("^.[$()|*+?{\\") <|> try_(char("{") <* notFollowedBy(digitChar))
+    (
+        noneOf("\\[")
+        if not options.extended
+        else noneOf("^.[$()|*+?{\\") <|> try_(char("{") <* notFollowedBy(digitChar))
+    )
 
 
 @do
@@ -304,11 +351,17 @@ async def _group(options: Options) -> Parsec[Pattern]:
 @do
 async def _escaped(options: Options) -> Parsec[Pattern]:
     # (in a basic regular expression, these are not for an atom)
-    await notFollowedBy(choice(map(_special$(options), "(){}|+?") if not options.extended else [char("\0")]))
+    await notFollowedBy(
+        choice(
+            map(_special$(options), "(){}|+?") if not options.extended else [char("\0")]
+        )
+    )
     await char("\\")
     c = await anySingle
     if c in "123456789":
-        return fail("\\1 and so on aren't supported in POSIX regular expressions (Text.Regex.PCRE has them)")
+        return fail(
+            "\\1 and so on aren't supported in POSIX regular expressions (Text.Regex.PCRE has them)"
+        )
     source, width = _escapes.get(c, (re.escape(c), 1))
     return pure(_leaf(options, width, source))
 
@@ -328,7 +381,9 @@ async def _bracket(options: Options) -> Parsec[Pattern]:
         _leaf(
             options,
             1,
-            "[" + negated + (r"\n" if negated and options.multiline else "") + "".join([*first, *rest]) + "]",
+            "[" + negated + (r"\n" if negated and options.multiline else "") + "".join(
+                [*first, *rest]
+            ) + "]",
         )
     )
 
@@ -344,7 +399,11 @@ _character: Parsec[str] = try_(_named(".")) <|> try_(_named("=")) <|> anySingle
 @do
 async def _class_named() -> Parsec[str]:
     name = await try_(_named(":"))
-    return pure(_classes[name]) if name in _classes else fail(f"there's no class of characters [:{name}:]")
+    return (
+        pure(_classes[name])
+        if name in _classes
+        else fail(f"there's no class of characters [:{name}:]")
+    )
 
 
 @do
@@ -402,7 +461,9 @@ case def _find_ends:
         match regex.match(run.text, i):
             case None = _nowhere
             case m = fs{m.end()}
-    case(run, _Then(p, q), i) = frozenset().union(*(_ends(run, q, k) for k in _ends(run, p, i)))
+    case(run, _Then(p, q), i) = frozenset().union(
+        *(_ends(run, q, k) for k in _ends(run, p, i))
+    )
     case(run, _Either(ps), i) = frozenset().union(*(_ends(run, p, i) for p in ps))
     case(run, _Maybe(p, _), i) = _ends(run, p, i) | fs{i}
     case(run, _Star(_Leaf(source, width, _) as p, least), i if width > 0) =
@@ -423,7 +484,12 @@ def _farthest(run: _Run, p: Pattern, i: int) -> int:
             return i
 
 
-def _reached(run: _Run, p: Pattern, new: T.FrozenSet[int], known: T.FrozenSet[int]) -> T.FrozenSet[int]:
+def _reached(
+    run: _Run,
+    p: Pattern,
+    new: T.FrozenSet[int],
+    known: T.FrozenSet[int],
+) -> T.FrozenSet[int]:
     """Everywhere that repetitions of p that start at one of new can end, and known."""
     if not new:
         return known
@@ -441,10 +507,18 @@ case def _groups:
     case(run, _Then(p, q), i, j) =
         {**_groups(run, p, i, k), **_groups(run, q, k, j)} where:
             k = max(k for k in _ends(run, p, i) if j in _ends(run, q, k))
-    case(run, _Either(ps), i, j) = _groups(run, next(p for p in ps if j in _ends(run, p, i)), i, j)
-    case(run, _Maybe(p, once), i, j) = _groups(run, p, i, j) if j in _ends(run, p, i) and (once or j > i) else {}
-    case(run, _Star(p, _), i, j if i == j) = _groups(run, p, i, j) if j in _ends(run, p, i) else {}
-    case(run, _Star(p, _), i, j) = _groups(run, p, _last_start(run, p, _leading_to(run, p, i, j), i, j), j)
+    case(run, _Either(ps), i, j) = _groups(
+        run, next(p for p in ps if j in _ends(run, p, i)), i, j
+    )
+    case(run, _Maybe(p, once), i, j) = (
+        _groups(run, p, i, j) if j in _ends(run, p, i) and (once or j > i) else {}
+    )
+    case(run, _Star(p, _), i, j if i == j) = (
+        _groups(run, p, i, j) if j in _ends(run, p, i) else {}
+    )
+    case(run, _Star(p, _), i, j) = _groups(
+        run, p, _last_start(run, p, _leading_to(run, p, i, j), i, j), j
+    )
     case(run, _Group(name, p), i, j) = {name: (i, j), **_groups(run, p, i, j)}
     case(run, _Again(p, names), i, j) = {**dict.fromkeys(names), **_groups(run, p, i, j)}
 
@@ -452,7 +526,9 @@ case def _groups:
 def _leading_to(run: _Run, p: Pattern, i: int, j: int) -> T.FrozenSet[int] =
     """Everywhere that repetitions of p that start at i can stop on the way to j."""
     reduce((known, k) => known | fs{k} if known & _ends(run, p, k) else known, stops, fs{j}) where:
-        stops = sorted((k for k in _reached(run, p, fs{i}, fs{i}) if k < j), reverse=True)
+        stops = sorted(
+            (k for k in _reached(run, p, fs{i}, fs{i}) if k < j), reverse=True
+        )
 
 
 def _last_start(run: _Run, p: Pattern, leading: T.FrozenSet[int], i: int, j: int) -> int:
@@ -473,7 +549,9 @@ def _first_match(program: Program, run: _Run, i: int) -> (int; int)?:
             None,
         )
     found = program.starts.search(run.text, i)
-    return (found.start(), max(_ends(run, program.shape, found.start()))) if found else None
+    return (
+        (found.start(), max(_ends(run, program.shape, found.start()))) if found else None
+    )
 
 
 def matchesOf(program: Program, text: str) -> T.List[(int; int)?]$[] =
@@ -486,7 +564,9 @@ def matchesOf(program: Program, text: str) -> T.List[(int; int)?]$[] =
             return None
         start, end = found
         where_ = _groups(run, program.pattern, start, end) if program.groups else {}
-        return [found, *map(where_.get, program.groups)], (end if end > start else end + 1)
+        return (
+            [found, *map(where_.get, program.groups)], (end if end > start else end + 1)
+        )
 
     unfold(following, 0)
 

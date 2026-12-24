@@ -23,8 +23,12 @@ def dioptional[A](codec: Codec[A, A]) -> Codec[Maybe[A], Maybe[A]] =
     -- Nothing if it isn't there
     """
     Codec(
-        toml => T.cast(T.Any, _read(codec, toml).__fmap__(Just)).__alt__(Success(nothing)),
-        m => _written(codec, m.x).__fmap__(Just) if m `isinstance` Just else TomlState.__pure__(nothing),
+        toml => T.cast(T.Any, _read(codec, toml).__fmap__(Just)).__alt__(
+            Success(nothing)
+        ),
+        m => _written(codec, m.x).__fmap__(
+            Just
+        ) if m `isinstance` Just else TomlState.__pure__(nothing),
     )
 
 
@@ -36,7 +40,11 @@ def diwrap(tp: T.Any, codec: Codec[T.Any, T.Any]) -> Codec[T.Any, T.Any] =
     dimap(.unwrap(), tp, codec)
 
 
-def dimatch[A, B](match_: B -> Maybe[A], make: A -> B, codec: Codec[A, A]) -> Codec[B, B] =
+def dimatch[A, B](
+    match_: B -> Maybe[A],
+    make: A -> B,
+    codec: Codec[A, A],
+) -> Codec[B, B] =
     """
     dimatch :: (b -> Maybe a) -> (a -> b) -> TomlCodec a -> TomlCodec b
     -- for one of the constructors of a type, with <|> between them
@@ -45,7 +53,11 @@ def dimatch[A, B](match_: B -> Maybe[A], make: A -> B, codec: Codec[A, A]) -> Co
 
 
 case def _write_match:
-    type(make: T.Any -> T.Any, codec: Codec[T.Any, T.Any], m: Maybe[T.Any]) -> TomlState[T.Any]
+    type(
+        make: T.Any -> T.Any,
+        codec: Codec[T.Any, T.Any],
+        m: Maybe[T.Any],
+    ) -> TomlState[T.Any]
     case(make, codec, Just(x)) = _written(codec, x).__fmap__(make)
     case(_, _, Nothing()) = TomlState.__empty__()
 

@@ -12,11 +12,27 @@ import typing as T
 
 from prelude.base.types import Just, Maybe, Nothing, error, nothing
 from prelude.Brick.AttrMap import (
-    AttrMap, AttrName, attrMapLookup, attrName, forceAttrMap, forceAttrMapAllowStyle, getDefaultAttr, mapAttrName,
+    AttrMap,
+    AttrName,
+    attrMapLookup,
+    attrName,
+    forceAttrMap,
+    forceAttrMapAllowStyle,
+    getDefaultAttr,
+    mapAttrName,
     setDefaultAttr,
 )
 from prelude.Brick.BorderMap import (
-    BorderMap, clear, expand, coordinates, insertH, insertV, isEmpty, lookupCol, lookupRow, unsafeUnion
+    BorderMap,
+    clear,
+    expand,
+    coordinates,
+    insertH,
+    insertV,
+    isEmpty,
+    lookupCol,
+    lookupRow,
+    unsafeUnion,
 )
 from prelude.Brick.Focus import getName  # NOQA (re-exported)
 from prelude.Brick.Types.Common import BorderStyle, Edges, Location
@@ -76,7 +92,16 @@ from prelude.Data.Maybe import fromMaybe
 from prelude.Graphics.Text.Width import safeWcswidth, safeWcwidth
 from prelude.Graphics.Vty.Attributes import Attr, withURL
 from prelude.Graphics.Vty.Image import (
-    DisplayRegion, Image, cropBottom, cropLeft, cropRight, cropTop, charFill, emptyImage, horizCat, imageHeight,
+    DisplayRegion,
+    Image,
+    cropBottom,
+    cropLeft,
+    cropRight,
+    cropTop,
+    charFill,
+    emptyImage,
+    horizCat,
+    imageHeight,
     imageWidth, string, vertCat,
 )
 from prelude.Text.Wrap import WrapSettings, defaultWrapSettings, wrapTextToLines
@@ -110,7 +135,11 @@ def drawnAs[N](result: Result[N]) -> Widget[N] =
 
 def _picture(h: Size, v: Size, draw: Context[T.Any] -> Image) -> Widget[T.Any] =
     """A widget that's only an image."""
-    Widget(h, v, RenderM((context, state) => (emptyResult._replace(image=draw(context)), state)))
+    Widget(
+        h,
+        v,
+        RenderM((context, state) => (emptyResult._replace(image=draw(context)), state)),
+    )
 
 
 # Text:
@@ -128,14 +157,21 @@ def _take_columns(width: int, text: str) -> str =
     )
 
 
-def _lines(text: str) -> T.List[str] = text.split("\n")[: None if text and not text.endswith("\n") else -1]
+def _lines(text: str) -> T.List[str] = text.split("\n")[
+    : None if text and not text.endswith("\n") else -1
+]
 
 
 def _block(attr: Attr, lines: T.List[str]) -> Image:
     """Lines, padded to the width of the longest."""
     widths = [textWidth(line) for line in lines]
     longest = max(widths, default=0)
-    return vertCat([string(attr, line + " " * (longest - width)) for line, width in zip(lines, widths)])
+    return vertCat(
+        [
+            string(attr, line + " " * (longest - width))
+            for line, width in zip(lines, widths)
+        ]
+    )
 
 
 def raw(image: Image) -> Widget[T.Any] =
@@ -154,7 +190,10 @@ def txt(text: str) -> Widget[T.Any] =
     """
     _picture(Fixed(), Fixed(), context => _block(
         context.attr,
-        [_take_columns(context.availWidth, line) or " " for line in _lines(text)[: max(0, context.availHeight)]]
+        [
+            _take_columns(context.availWidth, line) or " "
+            for line in _lines(text)[: max(0, context.availHeight)]
+        ]
     ))
 
 
@@ -176,8 +215,16 @@ def txtWrapWith(settings: WrapSettings, text: str) -> Widget[T.Any]:
     """txtWrapWith :: WrapSettings -> Text -> Widget n"""
 
     def draw(context: Context[T.Any]) -> Image:
-        block = _block(context.attr, [line or " " for line in wrapTextToLines(settings, context.availWidth, text)])
-        padding = charFill(context.attr, " ", context.availWidth - imageWidth(block), imageHeight(block))
+        block = _block(
+            context.attr,
+            [
+                line or " "
+                for line in wrapTextToLines(settings, context.availWidth, text)
+            ],
+        )
+        padding = charFill(
+            context.attr, " ", context.availWidth - imageWidth(block), imageHeight(block)
+        )
         return horizCat([block, padding])
 
     return _picture(Greedy(), Fixed(), draw)
@@ -190,12 +237,21 @@ strWrapWith = txtWrapWith
 
 def fill(c: str) -> Widget[T.Any] =
     """fill :: Char -> Widget n -- all the room that there is"""
-    _picture(Greedy(), Greedy(), context => charFill(context.attr, c, context.availWidth, context.availHeight))
+    _picture(
+        Greedy(),
+        Greedy(),
+        context => charFill(context.attr, c, context.availWidth, context.availHeight),
+    )
 
 
 def hyperlink[N](url: str, p: Widget[N]) -> Widget[N] =
     """hyperlink :: Text -> Widget n -> Widget n -- if the terminal can, with setMode(output, Hyperlink(), True)"""
-    _within(context => context._replace(ctxAttrMap=setDefaultAttr(context.attr `withURL` url, context.ctxAttrMap)), p)
+    _within(
+        context => context._replace(
+            ctxAttrMap=setDefaultAttr(context.attr `withURL` url, context.ctxAttrMap)
+        ),
+        p,
+    )
 
 
 # How things look:
@@ -266,38 +322,45 @@ _unrestricted = 100000
 def hLimit[N](width: int, p: Widget[N]) -> Widget[N] =
     """hLimit :: Int -> Widget n -> Widget n -- no wider than this, which makes it Fixed"""
     emptyWidget if width <= 0 else Widget(Fixed(), p.vSize, _within(
-        context => context._replace(availWidth=min(width, context.availWidth)), cropToContext(p)
+        context => context._replace(availWidth=min(width, context.availWidth)),
+        cropToContext(p),
     ).render)
 
 
 def vLimit[N](height: int, p: Widget[N]) -> Widget[N] =
     """vLimit :: Int -> Widget n -> Widget n -- no taller than this"""
     emptyWidget if height <= 0 else Widget(p.hSize, Fixed(), _within(
-        context => context._replace(availHeight=min(height, context.availHeight)), cropToContext(p)
+        context => context._replace(availHeight=min(height, context.availHeight)),
+        cropToContext(p),
     ).render)
 
 
-def _percent(percent: int, available: int) -> int = min(available, round(available * clamp(0, 100, percent) / 100))
+def _percent(percent: int, available: int) -> int = min(
+    available, round(available * clamp(0, 100, percent) / 100)
+)
 
 
 def hLimitPercent[N](percent: int, p: Widget[N]) -> Widget[N] =
     """hLimitPercent :: Int -> Widget n -> Widget n"""
     emptyWidget if percent <= 0 else Widget(Fixed(), p.vSize, _within(
-        context => context._replace(availWidth=_percent(percent, context.availWidth)), cropToContext(p)
+        context => context._replace(availWidth=_percent(percent, context.availWidth)),
+        cropToContext(p),
     ).render)
 
 
 def vLimitPercent[N](percent: int, p: Widget[N]) -> Widget[N] =
     """vLimitPercent :: Int -> Widget n -> Widget n"""
     emptyWidget if percent <= 0 else Widget(p.hSize, Fixed(), _within(
-        context => context._replace(availHeight=_percent(percent, context.availHeight)), cropToContext(p)
+        context => context._replace(availHeight=_percent(percent, context.availHeight)),
+        cropToContext(p),
     ).render)
 
 
 def setAvailableSize[N](size: (int; int), p: Widget[N]) -> Widget[N] =
     """setAvailableSize :: (Int, Int) -> Widget n -> Widget n -- even if it's more than there is"""
     emptyWidget if min(size) <= 0 else Widget(Fixed(), Fixed(), _within(
-        context => context._replace(availWidth=size[0], availHeight=size[1]), cropToContext(p)
+        context => context._replace(availWidth=size[0], availHeight=size[1]),
+        cropToContext(p),
     ).render)
 
 
@@ -352,7 +415,9 @@ _down = _Direction(
     across=imageWidth,
     join=vertCat,
     joinAcross=horizCat,
-    pad=(attr, by, image) => horizCat([image, charFill(attr, " ", by, imageHeight(image))]),
+    pad=(attr, by, image) => horizCat(
+        [image, charFill(attr, " ", by, imageHeight(image))]
+    ),
     place=(along, across) => Location(across, along),
     before="eTop",
     after="eBottom",
@@ -372,7 +437,9 @@ _right = _Direction(
     across=imageHeight,
     join=horizCat,
     joinAcross=vertCat,
-    pad=(attr, by, image) => vertCat([image, charFill(attr, " ", imageWidth(image), by)]),
+    pad=(attr, by, image) => vertCat(
+        [image, charFill(attr, " ", imageWidth(image), by)]
+    ),
     place=(along, across) => Location(along, across),
     before="eLeft",
     after="eRight",
@@ -409,7 +476,9 @@ def (top: Widget[T.Any]) <=> (bottom: Widget[T.Any]) -> Widget[T.Any] =
     vBox([top, bottom])
 
 
-def _largest(sizes: Size$[]) -> Size = Greedy() if any(s `isinstance` Greedy for s in sizes) else Fixed()
+def _largest(sizes: Size$[]) -> Size = (
+    Greedy() if any(s `isinstance` Greedy for s in sizes) else Fixed()
+)
 
 
 case def _box:
@@ -424,20 +493,35 @@ case def _box:
 
 
 def _draw_box(
-    way: _Direction, widgets: T.List[Widget[T.Any]], context: Context[T.Any], state: RenderState[T.Any]
+    way: _Direction,
+    widgets: T.List[Widget[T.Any]],
+    context: Context[T.Any],
+    state: RenderState[T.Any],
 ) -> _Drawn:
     def draw(before: T.Any, item: (int; Widget[T.Any]; int?)) -> T.Any:
         """In the room that it's given, or in all that's left."""
         left, so_far, done = before
         n, p, room = item
-        result, after = way.limit(left if room is None else room, p).render.run(context, so_far)
-        return (left - way.along(result.image) if room is None else left), after, done + [(n, result)]
+        result, after = way.limit(left if room is None else room, p).render.run(
+            context, so_far
+        )
+        return (
+            (left - way.along(result.image) if room is None else left),
+            after,
+            done + [(n, result)],
+        )
 
-    fixed = [(n, p, None) for n, p in enumerate(widgets) if way.size(p) `isinstance` Fixed]
+    fixed = [
+        (n, p, None) for n, p in enumerate(widgets) if way.size(p) `isinstance` Fixed
+    ]
     greedy = [(n, p) for n, p in enumerate(widgets) if way.size(p) `isinstance` Greedy]
     left, state_, done = reduce(draw, fixed, (way.available(context), state, []))
     each, more = divmod(left, len(greedy)) if greedy and left > 0 else (0, 0)
-    sharing = [(n, p, each + (1 if k < more else 0)) for k, (n, p) in enumerate(greedy)] if left > 0 else []
+    sharing = (
+        [(n, p, each + (1 if k < more else 0)) for k, (n, p) in enumerate(greedy)]
+        if left > 0
+        else []
+    )
     _, final, everything = reduce(draw, sharing, (left, state_, done))
     results = [result for _, result in sorted(everything, key=.[0])]
     places = (
@@ -445,11 +529,20 @@ def _draw_box(
         |> map$(result => way.along(result.image))
         |> scan$((+), ?, 0)
     )
-    moved = [addResultOffset(way.place(at, 0), result) for at, result in zip(places, results)]
-    images, borders = _joined_borders(way, [result.image for result in results], [result.borders for result in moved])
+    moved = [
+        addResultOffset(way.place(at, 0), result) for at, result in zip(places, results)
+    ]
+    images, borders = _joined_borders(
+        way, [result.image for result in results], [result.borders for result in moved]
+    )
     widest = max(map(way.across, images), default=0)
     return _crop_result(context, Result(
-        way.join([way.pad(context.attr, widest - way.across(image), image) for image in images]),
+        way.join(
+            [
+                way.pad(context.attr, widest - way.across(image), image)
+                for image in images
+            ]
+        ),
         tuple(cursor for result in moved for cursor in result.cursors),
         tuple(request for result in moved for request in result.visibilityRequests),
         tuple(extent for result in moved for extent in result.extents),
@@ -469,11 +562,17 @@ def _joined_borders(
         done, last, so_far = before
         image, own = item
         at_end, at_start, joined = _touching(way, so_far, own)
-        return done + [_redrawn_after(way, at_end, last)], _redrawn_before(way, at_start, image), joined
+        return (
+            done + [_redrawn_after(way, at_end, last)],
+            _redrawn_before(way, at_start, image),
+            joined,
+        )
 
     if not images:
         return [], BorderMap(Edges(0, -1, 0, -1), Edges.__pure__(_no_runs))
-    done, last, joined = reduce(add, zip(images[1:], borders[1:]), ([], images[0], borders[0]))
+    done, last, joined = reduce(
+        add, zip(images[1:], borders[1:]), ([], images[0], borders[0])
+    )
     return done + [last], joined
 
 
@@ -481,25 +580,43 @@ def _touching(
     way: _Direction, first: BorderMap[DynBorder], second: BorderMap[DynBorder]
 ) -> (IMap[Image]; IMap[Image]; BorderMap[DynBorder]):
     """What to draw again at the end of one and the start of the next, and the borders of both."""
-    end, start = getattr(coordinates(first), way.after), getattr(coordinates(second), way.before)
-    both = unsafeUnion(expand(coordinates(second), first), expand(coordinates(first), second))
+    end, start = (
+        getattr(coordinates(first), way.after), getattr(coordinates(second), way.before)
+    )
+    both = unsafeUnion(
+        expand(coordinates(second), first), expand(coordinates(first), second)
+    )
     if end + 1 != start or isEmpty(first) or isEmpty(second):
         return _no_runs, _no_runs, both
     at_end, at_start = way.lookAcross(end, first), way.lookAcross(start, second)
     new_end = _connected(way.before, way.after, at_end, at_start)
     new_start = _connected(way.after, way.before, at_start, at_end)
-    changes = [(end, item) for item in new_end.runs] + [(start, item) for item in new_start.runs]
+    changes = [(end, item) for item in new_end.runs] + [
+        (start, item) for item in new_start.runs
+    ]
     return new_end.__fmap__(renderDynBorder), new_start.__fmap__(renderDynBorder), reduce(
-        (so_far, change) => way.insertAcross(way.place(change[0], change[1][0]), change[1][1], so_far), changes, both
+        (so_far, change) => way.insertAcross(
+            way.place(change[0], change[1][0]), change[1][1], so_far
+        ),
+        changes,
+        both,
     )
 
 
 def _connected(
-    back: str, towards: str, own: IMap[DynBorder], others: IMap[DynBorder]
+    back: str,
+    towards: str,
+    own: IMap[DynBorder],
+    others: IMap[DynBorder],
 ) -> IMap[DynBorder] = intersectionWith(_connect$(back, towards), own, others) |> mapMaybe$(ident)
 
 
-def _connect(back: str, towards: str, own: DynBorder, other: DynBorder) -> Maybe[DynBorder]:
+def _connect(
+    back: str,
+    towards: str,
+    own: DynBorder,
+    other: DynBorder,
+) -> Maybe[DynBorder]:
     """A border with a segment towards another, if they both would join and it isn't there already."""
     segment = getattr(own.dbSegments, towards)
     joins = (
@@ -521,7 +638,11 @@ def _redrawn(way: _Direction, changes: IMap[Image], edge: Image) -> Image:
         done, rest, at = before
         k, run = item
         kept = way.cutAcrossBefore(k - at, rest)
-        return [*done, kept, *([run.val] * run.len)], way.cutAcrossAfter(k - at + run.len, rest), k + run.len
+        return (
+            [*done, kept, *([run.val] * run.len)],
+            way.cutAcrossAfter(k - at + run.len, rest),
+            k + run.len,
+        )
 
     done, rest, _ = reduce(add, changes.runs, ([], edge, 0))
     return way.joinAcross([*done, rest])
@@ -549,20 +670,33 @@ union Padding:
     data Max()
 
 
-def _padded(way: _Direction, before: bool, padding: Padding, p: Widget[T.Any]) -> Widget[T.Any]:
+def _padded(
+    way: _Direction,
+    before: bool,
+    padding: Padding,
+    p: Widget[T.Any],
+) -> Widget[T.Any]:
     """With space before or after it, as much as is asked for, or all that there is."""
 
     def draw(context: Context[T.Any], state: RenderState[T.Any]) -> _Drawn:
         width = padding.amount if padding `isinstance` Pad else 0
-        result, after = way.limit(way.available(context) - width, p).render.run(context, state)
+        result, after = way.limit(way.available(context) - width, p).render.run(
+            context, state
+        )
         across = hLimit if way is _down else vLimit
         space = across(way.across(result.image), fill(" "))
         blank = way.limit(width, space) if padding `isinstance` Pad else space
-        return _box(way, [blank, drawnAs(result)] if before else [drawnAs(result), blank]).render.run(context, after)
+        return _box(
+            way, [blank, drawnAs(result)] if before else [drawnAs(result), blank]
+        ).render.run(context, after)
 
     h, v = p.hSize, p.vSize
     size = Greedy() if padding `isinstance` Max else way.size(p)
-    return Widget(h, size, RenderM(draw)) if way is _down else Widget(size, v, RenderM(draw))
+    return (
+        Widget(h, size, RenderM(draw))
+        if way is _down
+        else Widget(size, v, RenderM(draw))
+    )
 
 
 def padLeft[N](padding: Padding, p: Widget[N]) -> Widget[N] =
@@ -610,7 +744,12 @@ def translateLayer[N](by: Location, p: Widget[N]) -> Widget[N] =
 
 def clampLayerToScreen[N](p: Widget[N]) -> Widget[N] =
     """clampLayerToScreen :: Widget n -> Widget n -- moves a layer that would be partly off the screen"""
-    _after(result => result._replace(horizontalClampPolicy=Reposition(), verticalClampPolicy=Reposition()), p)
+    _after(
+        result => result._replace(
+            horizontalClampPolicy=Reposition(), verticalClampPolicy=Reposition()
+        ),
+        p,
+    )
 
 
 def layerRelativeTo[N](name: N, offset: Location, p: Widget[N]) -> Widget[N]:
@@ -622,7 +761,11 @@ def layerRelativeTo[N](name: N, offset: Location, p: Widget[N]) -> Widget[N]:
 
     def draw(context: Context[N], state: RenderState[N]) -> _Drawn:
         extent = state.reportedExtents.get(name, None)
-        placed = emptyWidget if extent is None else translateLayer(extent.extentUpperLeft + offset, p)
+        placed = (
+            emptyWidget
+            if extent is None
+            else translateLayer(extent.extentUpperLeft + offset, p)
+        )
         return placed.render.run(context, state)
 
     return _like(p, draw)
@@ -645,12 +788,22 @@ def above[N](upper: Widget[N], lower: Widget[N]) -> Widget[N]:
     return _like(lower, draw)
 
 
-def _crop_layers(context: Context[T.Any], state: T.Any, result: Result[T.Any]) -> Result[T.Any] =
+def _crop_layers(
+    context: Context[T.Any],
+    state: T.Any,
+    result: Result[T.Any],
+) -> Result[T.Any] =
     """With the layers above it only where they're inside."""
-    result._replace(extraLayers=tuple(map(_crop_layer$(context, state), result.extraLayers)))
+    result._replace(
+        extraLayers=tuple(map(_crop_layer$(context, state), result.extraLayers))
+    )
 
 
-def _crop_layer(context: Context[T.Any], state: T.Any, result: Result[T.Any]) -> Result[T.Any]:
+def _crop_layer(
+    context: Context[T.Any],
+    state: T.Any,
+    result: Result[T.Any],
+) -> Result[T.Any]:
     column, row = result.translationOffset.loc
     left, top = max(0, -column), max(0, -row)
     right = max(0, column + imageWidth(result.image) - context.availWidth)
@@ -677,13 +830,25 @@ def cropTopBy[N](rows: int, p: Widget[N]) -> Widget[N] =
 def _cut(columns: int, rows: int, p: Widget[T.Any]) -> Widget[T.Any]:
     def draw(context: Context[T.Any], state: RenderState[T.Any]) -> _Drawn:
         result, after = p.render.run(context, state)
-        width, height = imageWidth(result.image) - columns, imageHeight(result.image) - rows
+        width, height = (
+            imageWidth(result.image) - columns, imageHeight(result.image) - rows
+        )
         if width <= 0 or height <= 0:
             return emptyResult, after
         cut = cropLeft(width, cropTop(height, result.image))
         # (only what's cut is limited: the other way, it can be larger)
-        inside = context._replace(availWidth=width) if columns else context._replace(availHeight=height)
-        return _crop_result(inside, addResultOffset(Location(-columns, -rows), result._replace(image=cut))), after
+        inside = (
+            context._replace(availWidth=width)
+            if columns
+            else context._replace(availHeight=height)
+        )
+        return (
+            _crop_result(
+                inside,
+                addResultOffset(Location(-columns, -rows), result._replace(image=cut)),
+            ),
+            after,
+        )
 
     return p if columns == rows == 0 else _like(p, draw)
 
@@ -700,32 +865,61 @@ def _resized(p: Widget[T.Any], change: Result[T.Any] -> Widget[T.Any]) -> Widget
 
 def cropRightBy[N](columns: int, p: Widget[N]) -> Widget[N] =
     """cropRightBy :: Int -> Widget n -> Widget n"""
-    p if columns == 0 else _resized(p, result => hLimit(imageWidth(result.image) - columns, drawnAs(result)))
+    (
+        p
+        if columns == 0
+        else _resized(
+            p, result => hLimit(imageWidth(result.image) - columns, drawnAs(result))
+        )
+    )
 
 
 def cropBottomBy[N](rows: int, p: Widget[N]) -> Widget[N] =
     """cropBottomBy :: Int -> Widget n -> Widget n"""
-    p if rows == 0 else _resized(p, result => vLimit(imageHeight(result.image) - rows, drawnAs(result)))
+    (
+        p
+        if rows == 0
+        else _resized(
+            p, result => vLimit(imageHeight(result.image) - rows, drawnAs(result))
+        )
+    )
 
 
 def cropLeftTo[N](columns: int, p: Widget[N]) -> Widget[N] =
     """cropLeftTo :: Int -> Widget n -> Widget n -- to this many columns, at most"""
-    _resized(p, result => cropLeftBy(max(0, imageWidth(result.image) - columns), drawnAs(result)))
+    _resized(
+        p,
+        result => cropLeftBy(
+            max(0, imageWidth(result.image) - columns), drawnAs(result)
+        ),
+    )
 
 
 def cropRightTo[N](columns: int, p: Widget[N]) -> Widget[N] =
     """cropRightTo :: Int -> Widget n -> Widget n"""
-    _resized(p, result => cropRightBy(max(0, imageWidth(result.image) - columns), drawnAs(result)))
+    _resized(
+        p,
+        result => cropRightBy(
+            max(0, imageWidth(result.image) - columns), drawnAs(result)
+        ),
+    )
 
 
 def cropTopTo[N](rows: int, p: Widget[N]) -> Widget[N] =
     """cropTopTo :: Int -> Widget n -> Widget n"""
-    _resized(p, result => cropTopBy(max(0, imageHeight(result.image) - rows), drawnAs(result)))
+    _resized(
+        p, result => cropTopBy(max(0, imageHeight(result.image) - rows), drawnAs(result))
+    )
 
 
 def cropBottomTo[N](rows: int, p: Widget[N]) -> Widget[N] =
     """cropBottomTo :: Int -> Widget n -> Widget n"""
-    _resized(p, result => cropBottomBy(max(0, imageHeight(result.image) - rows), drawnAs(result)))
+    _resized(
+        p,
+        result => cropBottomBy(
+            max(0, imageHeight(result.image) - rows), drawnAs(result)
+        ),
+    )
 
 
 # Names, cursors, and the cache:
@@ -760,12 +954,22 @@ def clickable[N](name: N, p: Widget[N]) -> Widget[N] =
 
 def showCursor[N](name: N, at: Location, p: Widget[N]) -> Widget[N] =
     """showCursor :: n -> Location -> Widget n -> Widget n -- if appChooseCursor chooses this name"""
-    _after(result => result._replace(cursors=(CursorLocation(at, Just(name), True), *result.cursors)), p)
+    _after(
+        result => result._replace(
+            cursors=(CursorLocation(at, Just(name), True), *result.cursors)
+        ),
+        p,
+    )
 
 
 def putCursor[N](name: N, at: Location, p: Widget[N]) -> Widget[N] =
     """putCursor :: n -> Location -> Widget n -> Widget n -- it's there, for screen readers, but isn't shown"""
-    _after(result => result._replace(cursors=(CursorLocation(at, Just(name), False), *result.cursors)), p)
+    _after(
+        result => result._replace(
+            cursors=(CursorLocation(at, Just(name), False), *result.cursors)
+        ),
+        p,
+    )
 
 
 def visible[N](p: Widget[N]) -> Widget[N] =
@@ -778,7 +982,11 @@ def visibleRegion[N](at: Location, size: DisplayRegion, p: Widget[N]) -> Widget[
     _after(_with_request$(at, size), p)
 
 
-def _with_request(at: Location, size: DisplayRegion, result: Result[T.Any]) -> Result[T.Any] =
+def _with_request(
+    at: Location,
+    size: DisplayRegion,
+    result: Result[T.Any],
+) -> Result[T.Any] =
     result._replace(
         visibilityRequests=(VisibilityRequest(at, size), *result.visibilityRequests)
     ) if min(size) > 0 else result
@@ -799,9 +1007,14 @@ def cached[N](name: N, p: Widget[N]) -> Widget[N]:
     def draw(context: Context[N], state: RenderState[N]) -> _Drawn:
         if name in state.renderCache:
             clickables, before = state.renderCache[name]
-            return before, state._replace(clickableNames=state.clickableNames | clickables)
+            return (
+                before, state._replace(clickableNames=state.clickableNames | clickables)
+            )
         result, after = p.render.run(context, state)
-        entry = (_clickables(after.clickableNames, result), result._replace(visibilityRequests=()))
+        entry = (
+            _clickables(after.clickableNames, result),
+            result._replace(visibilityRequests=()),
+        )
         return result, after._replace(renderCache=after.renderCache | {name: entry})
 
     return _like(p, draw)
@@ -830,17 +1043,26 @@ def withHScrollBarHandles[N](p: Widget[N]) -> Widget[N] =
     _within(context => context._replace(ctxHScrollBarShowHandles=True), p)
 
 
-def withVScrollBarRenderer[N](renderer: VScrollbarRenderer[N], p: Widget[N]) -> Widget[N] =
+def withVScrollBarRenderer[N](
+    renderer: VScrollbarRenderer[N],
+    p: Widget[N],
+) -> Widget[N] =
     """withVScrollBarRenderer :: VScrollbarRenderer n -> Widget n -> Widget n"""
     _within(context => context._replace(ctxVScrollBarRenderer=Just(renderer)), p)
 
 
-def withHScrollBarRenderer[N](renderer: HScrollbarRenderer[N], p: Widget[N]) -> Widget[N] =
+def withHScrollBarRenderer[N](
+    renderer: HScrollbarRenderer[N],
+    p: Widget[N],
+) -> Widget[N] =
     """withHScrollBarRenderer :: HScrollbarRenderer n -> Widget n -> Widget n"""
     _within(context => context._replace(ctxHScrollBarRenderer=Just(renderer)), p)
 
 
-def withClickableVScrollBars[N](func: (ClickableScrollbarElement, N) -> N, p: Widget[N]) -> Widget[N] =
+def withClickableVScrollBars[N](
+    func: (ClickableScrollbarElement, N) -> N,
+    p: Widget[N],
+) -> Widget[N] =
     """
     withClickableVScrollBars :: (ClickableScrollbarElement -> n -> n) -> Widget n -> Widget n
     -- the name of each part of a scroll bar, from the viewport's
@@ -848,16 +1070,23 @@ def withClickableVScrollBars[N](func: (ClickableScrollbarElement, N) -> N, p: Wi
     _within(context => context._replace(ctxVScrollBarClickableConstr=Just(func)), p)
 
 
-def withClickableHScrollBars[N](func: (ClickableScrollbarElement, N) -> N, p: Widget[N]) -> Widget[N] =
+def withClickableHScrollBars[N](
+    func: (ClickableScrollbarElement, N) -> N,
+    p: Widget[N],
+) -> Widget[N] =
     """withClickableHScrollBars :: (ClickableScrollbarElement -> n -> n) -> Widget n -> Widget n"""
     _within(context => context._replace(ctxHScrollBarClickableConstr=Just(func)), p)
 
 
 #: verticalScrollbarRenderer :: VScrollbarRenderer n
-verticalScrollbarRenderer: VScrollbarRenderer[T.Any] = VScrollbarRenderer(fill("█"), fill(" "), char("^"), char("v"))
+verticalScrollbarRenderer: VScrollbarRenderer[T.Any] = VScrollbarRenderer(
+    fill("█"), fill(" "), char("^"), char("v")
+)
 
 #: horizontalScrollbarRenderer :: HScrollbarRenderer n
-horizontalScrollbarRenderer: HScrollbarRenderer[T.Any] = HScrollbarRenderer(fill("█"), fill(" "), char("<"), char(">"))
+horizontalScrollbarRenderer: HScrollbarRenderer[T.Any] = HScrollbarRenderer(
+    fill("█"), fill(" "), char("<"), char(">")
+)
 
 #: scrollbarAttr, scrollbarTroughAttr, scrollbarHandleAttr :: AttrName
 scrollbarAttr = attrName("scrollbar")
@@ -908,20 +1137,33 @@ def _showing(typ: ViewportType, vp: Viewport, request: VisibilityRequest) -> Vie
     width, height = vp.vpSize
     column, row = request.vrPosition.loc
     return vp._replace(
-        vpLeft=vp.vpLeft if typ `isinstance` Vertical else _start_to_show(vp.vpLeft, width, column, request.vrSize[0]),
-        vpTop=vp.vpTop if typ `isinstance` Horizontal else _start_to_show(vp.vpTop, height, row, request.vrSize[1]),
+        vpLeft=vp.vpLeft if typ `isinstance` Vertical else _start_to_show(
+            vp.vpLeft, width, column, request.vrSize[0]
+        ),
+        vpTop=vp.vpTop if typ `isinstance` Horizontal else _start_to_show(
+            vp.vpTop, height, row, request.vrSize[1]
+        ),
     )
 
 
 case def _release:
     """Without a limit, the way that the viewport scrolls."""
-    type(typ: ViewportType, width: int, height: int, p: Widget[T.Any]) -> Maybe[Widget[T.Any]]
+    type(
+        typ: ViewportType,
+        width: int,
+        height: int,
+        p: Widget[T.Any],
+    ) -> Maybe[Widget[T.Any]]
     case(Vertical(), width, _, p) = vRelease(hLimit(width, p))
     case(Horizontal(), _, height, p) = hRelease(vLimit(height, p))
     case(Both(), _, _, p) = vRelease(p).__bind__(hRelease)
 
 
-def _with_viewport(name: T.Any, vp: Viewport, state: RenderState[T.Any]) -> RenderState[T.Any] =
+def _with_viewport(
+    name: T.Any,
+    vp: Viewport,
+    state: RenderState[T.Any],
+) -> RenderState[T.Any] =
     state._replace(viewportMap=state.viewportMap | {name: vp})
 
 
@@ -932,12 +1174,21 @@ def viewport[N](name: N, typ: ViewportType, p: Widget[N]) -> Widget[N] =
     --  scrolled by viewportScroll(name), or to show what's visible in it
     """
     clickable(
-        name, Widget(Greedy(), Greedy(), RenderM((context, state) => _draw_viewport(name, typ, p, context, state)))
+        name,
+        Widget(
+            Greedy(),
+            Greedy(),
+            RenderM((context, state) => _draw_viewport(name, typ, p, context, state)),
+        ),
     )
 
 
 def _draw_viewport(
-    name: T.Any, typ: ViewportType, p: Widget[T.Any], context: Context[T.Any], state: RenderState[T.Any]
+    name: T.Any,
+    typ: ViewportType,
+    p: Widget[T.Any],
+    context: Context[T.Any],
+    state: RenderState[T.Any],
 ) -> _Drawn:
     if name in state.observedNames:
         return error(
@@ -948,19 +1199,28 @@ def _draw_viewport(
     h_renderer = fromMaybe(horizontalScrollbarRenderer, context.ctxHScrollBarRenderer)
     size = width, height = (
         context.availWidth - (
-            v_renderer.scrollbarWidthAllocation if context.ctxVScrollBarOrientation `isinstance` Just else 0
+            v_renderer.scrollbarWidthAllocation
+            if context.ctxVScrollBarOrientation `isinstance` Just
+            else 0
         ),
         context.availHeight - (
-            h_renderer.scrollbarHeightAllocation if context.ctxHScrollBarOrientation `isinstance` Just else 0
+            h_renderer.scrollbarHeightAllocation
+            if context.ctxHScrollBarOrientation `isinstance` Just
+            else 0
         ),
     )
-    first = state.viewportMap.get(name, Viewport(0, 0, size, (0, 0)))._replace(vpSize=size)
+    first = state.viewportMap.get(name, Viewport(0, 0, size, (0, 0)))._replace(
+        vpSize=size
+    )
     released: Widget[T.Any] = match _release(typ, width, height, p):
         case Just(free) = free
         case Nothing() = error(f"tried to embed a widget that takes all the room there is in the viewport {name!r}, "
             + "in a direction that it scrolls")
     contents, drawn = released.render.run(
-        context, _with_viewport(name, first, state)._replace(observedNames=state.observedNames | {name})
+        context,
+        _with_viewport(name, first, state)._replace(
+            observedNames=state.observedNames | {name}
+        ),
     )
     content_size = content_width, content_height = _image_size(contents)
     # (the last request to be made is the first in the list)
@@ -996,7 +1256,12 @@ def _draw_viewport(
     return with_both.render.run(context, final)
 
 
-def _part(name: T.Any, make: Maybe[T.Any], element: ClickableScrollbarElement, p: Widget[T.Any]) -> Widget[T.Any] =
+def _part(
+    name: T.Any,
+    make: Maybe[T.Any],
+    element: ClickableScrollbarElement,
+    p: Widget[T.Any],
+) -> Widget[T.Any] =
     """Part of a scroll bar, which can be clicked on if it has a name."""
     match make:
         case Just(func) = clickable(func(element, name), p)
@@ -1008,7 +1273,7 @@ def _v_scrollbar(
     side: VScrollBarOrientation,
     name: T.Any,
     context: Context[T.Any],
-    vp: Viewport
+    vp: Viewport,
 ) -> Widget[T.Any] =
     """verticalScrollbar"""
     hLimit(renderer.scrollbarWidthAllocation, (padRight if side == OnLeft() else padLeft)(Max(), _scrollbar(
@@ -1030,7 +1295,7 @@ def _h_scrollbar(
     side: HScrollBarOrientation,
     name: T.Any,
     context: Context[T.Any],
-    vp: Viewport
+    vp: Viewport,
 ) -> Widget[T.Any] =
     """horizontalScrollbar"""
     vLimit(renderer.scrollbarHeightAllocation, (padBottom if side == OnTop() else padTop)(Max(), _scrollbar(
@@ -1066,9 +1331,17 @@ def _scrollbar(
             else min(length - bar_size - 1, max(1, round(length * offset / content)))
         )
         whole = way.limit(length, trough) if bar_size == length else _box(way, [
-            part(SBTroughBefore(), withDefAttr(scrollbarTroughAttr, way.limit(start, trough))),
+            part(
+                SBTroughBefore(),
+                withDefAttr(scrollbarTroughAttr, way.limit(start, trough)),
+            ),
             part(SBBar(), withDefAttr(scrollbarAttr, way.limit(bar_size, bar))),
-            part(SBTroughAfter(), withDefAttr(scrollbarTroughAttr, way.limit(length - start - bar_size, trough))),
+            part(
+                SBTroughAfter(),
+                withDefAttr(
+                    scrollbarTroughAttr, way.limit(length - start - bar_size, trough)
+                ),
+            ),
         ])
         return whole.render.run(context, state)
 
@@ -1089,7 +1362,9 @@ def unsafeLookupViewport[N](name: N) -> RenderM[N, Maybe[Viewport]] =
     unsafeLookupViewport :: Ord n => n -> RenderM n (Maybe Viewport)
     -- as it was in the last frame, unless it's been drawn already in this one
     """
-    getsRenderState(state => Just(state.viewportMap[name]) if name in state.viewportMap else nothing)
+    getsRenderState(
+        state => Just(state.viewportMap[name]) if name in state.viewportMap else nothing
+    )
 
 
 __all__ = [

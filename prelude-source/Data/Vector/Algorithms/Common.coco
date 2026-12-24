@@ -54,7 +54,12 @@ def sortBy[A](cmp: Comparison[A], mv: MVector[A]) -> IO[Unit] =
     sortByBounds(cmp, mv, 0, len(mv))
 
 
-def sortByBounds[A](cmp: Comparison[A], mv: MVector[A], low: int, high: int) -> IO[Unit] =
+def sortByBounds[A](
+    cmp: Comparison[A],
+    mv: MVector[A],
+    low: int,
+    high: int,
+) -> IO[Unit] =
     """
     sortByBounds :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> m ()
     -- sorts the elements from low up to high
@@ -111,7 +116,13 @@ def selectBy[A](cmp: Comparison[A], mv: MVector[A], k: int) -> IO[Unit] =
     selectByBounds(cmp, mv, k, 0, len(mv))
 
 
-def selectByBounds[A](cmp: Comparison[A], mv: MVector[A], k: int, low: int, high: int) -> IO[Unit] =
+def selectByBounds[A](
+    cmp: Comparison[A],
+    mv: MVector[A],
+    k: int,
+    low: int,
+    high: int,
+) -> IO[Unit] =
     """
     selectByBounds :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
     -- moves the k least elements from low up to high to low and on

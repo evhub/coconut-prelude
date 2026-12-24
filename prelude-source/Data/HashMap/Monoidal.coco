@@ -48,7 +48,12 @@ def modify[K, V](func: V -> V, k: K, m: T.Mapping[K, V]) -> MonoidalMap[K, V] =
     insert(k, func(lookupM(k, m)), m)
 
 
-def modifyDef[K, V](default: V, func: V -> V, k: K, m: T.Mapping[K, V]) -> MonoidalMap[K, V] =
+def modifyDef[K, V](
+    default: V,
+    func: V -> V,
+    k: K,
+    m: T.Mapping[K, V],
+) -> MonoidalMap[K, V] =
     """
     modifyDef :: (Hashable k, Eq k) => a -> (a -> a) -> k -> MonoidalHashMap k a -> MonoidalHashMap k a
     -- default is what's put there if there's nothing yet

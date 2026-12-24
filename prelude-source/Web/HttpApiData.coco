@@ -24,14 +24,28 @@ from prelude.base.foldable import traverse
 from prelude.base.instances import defines, method
 from prelude.base.newtype import Wrapper
 from prelude.base.show import show
-from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, either, maybe, nothing
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    either,
+    maybe,
+    nothing,
+)
 from prelude.Data.ByteString.Builder import Builder
 from prelude.Data.Fixed import Fixed, Pico
 from prelude.Data.Int import FixedInt
 from prelude.Data.Text.Read import Reader, decimal, rational, signed
 from prelude.Data.Time.Calendar.Month import Month, fromYearMonthValid
 from prelude.Data.Time.Calendar.Quarter import Quarter, _quarters, fromYearQuarter
-from prelude.Data.Time.Clock import NominalDiffTime, nominalDiffTimeToSeconds, secondsToNominalDiffTime
+from prelude.Data.Time.Clock import (
+    NominalDiffTime,
+    nominalDiffTimeToSeconds,
+    secondsToNominalDiffTime,
+)
 from prelude.Data.Time.Format.ISO8601 import _iso_formats, iso8601ParseM, iso8601Show
 from prelude.Data.UUID import UUID, fromText as _uuid_from_text, toText as _uuid_to_text
 from prelude.Data.Version import Version, parseVersion, showVersion
@@ -68,7 +82,10 @@ case def toUrlPiece:
     case(x `isinstance` NominalDiffTime) = show(Pico(nominalDiffTimeToSeconds(x)))
     case(x if type(x) in _iso_formats) = iso8601Show(x)
     case(x `isinstance` Wrapper) = toUrlPiece(x.unwrap())
-    case(x if x `isinstance` (int, float, Fixed, Month, Quarter) or _is_enumeration(type(x))) = showTextData(x)
+    case(
+        x
+        if x `isinstance` (int, float, Fixed, Month, Quarter) or _is_enumeration(type(x))
+    ) = showTextData(x)
     case(x):
         raise TypeError(f"no ToHttpApiData instance for {type(x).__name__}")
 
@@ -94,7 +111,11 @@ def toHeader(x: T.Any) -> bytes =
     toHeader :: ToHttpApiData a => a -> ByteString
     """
     method(x, "__toHeader__")() if x `defines` "__toHeader__" else (
-        renderSetCookieBS(x) if x `isinstance` SetCookie else x if x `isinstance` bytes else toUrlPiece(x).encode()
+        renderSetCookieBS(x)
+        if x `isinstance` SetCookie
+        else x
+        if x `isinstance` bytes
+        else toUrlPiece(x).encode()
     )
 
 
@@ -140,22 +161,33 @@ def parseUrlPiece[A](tp: TypeForm[A], s: str) -> Either[str, A] =
 
 case def _parse:
     type(origin: T.Any, args: T.Tuple[T.Any, ...], s: str) -> Either[str, T.Any]
-    case(origin, args, s if origin `defines` "__parseUrlPiece__") = method(origin, "__parseUrlPiece__")(s, *args)
-    case(origin, args, s if origin `defines` "__parseQueryParam__") = method(origin, "__parseQueryParam__")(s, *args)
+    case(
+        origin,
+        args,
+        s if origin `defines` "__parseUrlPiece__"
+    ) = method(origin, "__parseUrlPiece__")(s, *args)
+    case(
+        origin,
+        args,
+        s if origin `defines` "__parseQueryParam__"
+    ) = method(origin, "__parseQueryParam__")(s, *args)
     case(origin, _, s if origin in (str, T.Any, object)) = Right(s)
     case(==tuple, _, s) = Right(()) if s == "_" else defaultParseError(s)
     case(==bytes, _, s) = Right(s.encode())
     case(==bool, _, s) = parseBoundedEnumOfI(bool, toUrlPiece, s)
     case(==int, _, s) = runReader(signed(decimal), s)
     case(==Natural, _, s) = runReader(signed(decimal), s) `bind` (n => (
-        Left(f"underflow: {s} (should be a non-negative integer)") if n < 0 else Right(Natural(n))
+        Left(f"underflow: {s} (should be a non-negative integer)")
+        if n < 0
+        else Right(Natural(n))
     ))
     case(origin, _, s if origin `_is_subclass` FixedInt) = _parse_bounded(origin, s)
     case(==float, _, s) = runReader(rational, s)
     case(origin, _, s if origin `_is_subclass` Fixed) = _exactly(origin, s)
     case(==NominalDiffTime, _, s) = _exactly(secondsToNominalDiffTime, s)
     case(==Version, _, s) = next(
-        (Right(v) for v, rest in readP_to_S(parseVersion, s) if not rest), defaultParseError(s)
+        (Right(v) for v, rest in readP_to_S(parseVersion, s) if not rest),
+        defaultParseError(s),
     )
     case(==UUID, _, s) = maybe(Left("invalid UUID"), Right, _uuid_from_text(s))
     case(==Month, _, s) = _parse_month(s)
@@ -163,8 +195,14 @@ case def _parse:
     case(origin, _, s if origin in _iso_formats) =
         maybe(defaultParseError(s), Right, asTypeOf(iso8601ParseM(origin, s), nothing))
     case(origin, args, s if origin is Maybe or origin is Just) =
-        Right(nothing) if s[:7].lower() == "nothing" else \fmap(Just, parseUrlPieceWithPrefix(_arg(args), "Just ", s))
-    case(==T.Union, args, s) = _first_that_fits([parseUrlPiece(tp, s) for tp in args if tp is not type(None)])
+        (
+            Right(nothing)
+            if s[:7].lower() == "nothing"
+            else \fmap(Just, parseUrlPieceWithPrefix(_arg(args), "Just ", s))
+        )
+    case(==T.Union, args, s) = _first_that_fits(
+        [parseUrlPiece(tp, s) for tp in args if tp is not type(None)]
+    )
     case(==Either, args, s) = _first_that_fits([
         \fmap(Right, parseUrlPieceWithPrefix(_arg(args[1:]), "Right ", s)),
         \fmap(Left, parseUrlPieceWithPrefix(_arg(args), "Left ", s)),
@@ -173,17 +211,25 @@ case def _parse:
         \fmap(origin, parseUrlPiece(_arg(tuple(field_types(origin, args).values())), s))
     case(origin, _, s if _is_enumeration(origin)) =
         next(
-            (Right(x) for x in (variant() for variant in _variants(origin)) if toUrlPiece(x).lower() == s.lower()),
+            (
+                Right(x)
+                for x in (variant() for variant in _variants(origin))
+                if toUrlPiece(x).lower() == s.lower()
+            ),
             defaultParseError(s),
         )
     case(origin, _, _):
-        raise TypeError(f"no FromHttpApiData instance for {getattr(origin, '__name__', origin)}")
+        raise TypeError(
+            f"no FromHttpApiData instance for {getattr(origin, '__name__', origin)}"
+        )
 
 
 def _arg(args: T.Any[]) -> T.Any = args[0] if args else T.Any
 
 
-def _is_subclass(origin: T.Any, cls: type) -> bool = origin `isinstance` type and origin `issubclass` cls
+def _is_subclass(origin: T.Any, cls: type) -> bool = (
+    origin `isinstance` type and origin `issubclass` cls
+)
 
 
 def _first_that_fits(results: Either[str, T.Any][]) -> Either[str, T.Any] =
@@ -245,7 +291,11 @@ def parseHeader[A](tp: TypeForm[A], s: bytes) -> Either[str, A] =
 def _decoded(s: bytes) -> Either[str, str]:
     """The text that s is in UTF-8."""
     decoded = safe_call(s.decode)
-    return Left(f"could not decode {show(s)}") if decoded.result is None else Right(decoded.result)
+    return (
+        Left(f"could not decode {show(s)}")
+        if decoded.result is None
+        else Right(decoded.result)
+    )
 
 
 def parseUrlPieces[A](tp: TypeForm[A], xs: T.Any) -> Either[str, T.Any] =
@@ -294,40 +344,75 @@ def parseUrlPieceWithPrefix[A](tp: TypeForm[A], prefix: str, s: str) -> Either[s
     parseUrlPieceWithPrefix :: FromHttpApiData a => Text -> Text -> Either Text a
     -- whatever case the prefix is in
     """
-    parseUrlPiece(tp, s[len(prefix) :]) if s.lower().startswith(prefix.lower()) else defaultParseError(s)
+    (
+        parseUrlPiece(tp, s[len(prefix) :])
+        if s.lower().startswith(prefix.lower())
+        else defaultParseError(s)
+    )
 
 
-def parseHeaderWithPrefix[A](tp: TypeForm[A], prefix: bytes, s: bytes) -> Either[str, A] =
+def parseHeaderWithPrefix[A](
+    tp: TypeForm[A],
+    prefix: bytes,
+    s: bytes,
+) -> Either[str, A] =
     """
     parseHeaderWithPrefix :: FromHttpApiData a => ByteString -> ByteString -> Either Text a
     """
-    parseHeader(tp, s[len(prefix) :]) if s.startswith(prefix) else defaultParseError(show(s))
+    (
+        parseHeader(tp, s[len(prefix) :])
+        if s.startswith(prefix)
+        else defaultParseError(show(s))
+    )
 
 
-def parseQueryParamWithPrefix[A](tp: TypeForm[A], prefix: str, s: str) -> Either[str, A] =
+def parseQueryParamWithPrefix[A](
+    tp: TypeForm[A],
+    prefix: str,
+    s: str,
+) -> Either[str, A] =
     """
     parseQueryParamWithPrefix :: FromHttpApiData a => Text -> Text -> Either Text a
     """
-    parseQueryParam(tp, s[len(prefix) :]) if s.lower().startswith(prefix.lower()) else defaultParseError(s)
+    (
+        parseQueryParam(tp, s[len(prefix) :])
+        if s.lower().startswith(prefix.lower())
+        else defaultParseError(s)
+    )
 
 
 # Bounded enumerations:
 
 
-def parseBoundedEnumOf[A](tp: TypeForm[A], shown: T.Any -> str, s: str) -> Either[str, A] =
+def parseBoundedEnumOf[A](
+    tp: TypeForm[A],
+    shown: T.Any -> str,
+    s: str,
+) -> Either[str, A] =
     """
     parseBoundedEnumOf :: (Bounded a, Enum a) => (a -> Text) -> Text -> Either Text a
     -- whichever of tp's values is shown as s
     """
-    next((Right(x) for x in enumFromTo(minBound(tp), maxBound(tp)) if shown(x) == s), defaultParseError(s))
+    next(
+        (Right(x) for x in enumFromTo(minBound(tp), maxBound(tp)) if shown(x) == s),
+        defaultParseError(s),
+    )
 
 
-def parseBoundedEnumOfI[A](tp: TypeForm[A], shown: T.Any -> str, s: str) -> Either[str, A] =
+def parseBoundedEnumOfI[A](
+    tp: TypeForm[A],
+    shown: T.Any -> str,
+    s: str,
+) -> Either[str, A] =
     """
     parseBoundedEnumOfI :: (Bounded a, Enum a) => (a -> Text) -> Text -> Either Text a
     -- in any case
     """
-    either(const(defaultParseError(s)), Right, parseBoundedEnumOf(tp, shown ..> .lower(), s.lower()))
+    either(
+        const(defaultParseError(s)),
+        Right,
+        parseBoundedEnumOf(tp, shown ..> .lower(), s.lower()),
+    )
 
 
 def parseBoundedTextData[A](tp: TypeForm[A], s: str) -> Either[str, A] =
@@ -355,7 +440,10 @@ def parseBoundedHeader[A](tp: TypeForm[A], s: bytes) -> Either[str, A] =
     """
     parseBoundedHeader :: (ToHttpApiData a, Bounded a, Enum a) => ByteString -> Either Text a
     """
-    next((Right(x) for x in enumFromTo(minBound(tp), maxBound(tp)) if toHeader(x) == s), defaultParseError(show(s)))
+    next(
+        (Right(x) for x in enumFromTo(minBound(tp), maxBound(tp)) if toHeader(x) == s),
+        defaultParseError(show(s)),
+    )
 
 
 # Helpers:
@@ -407,7 +495,9 @@ data LenientData[A](getLenientData: Either[str, A]):
     )
 
     @staticmethod
-    def __parseHeader__(s: bytes, *args: T.Any) -> Either[str, T.Any] = Right(LenientData(parseHeader(_arg(args), s)))
+    def __parseHeader__(s: bytes, *args: T.Any) -> Either[str, T.Any] = Right(
+        LenientData(parseHeader(_arg(args), s))
+    )
 
 
 __all__ = [

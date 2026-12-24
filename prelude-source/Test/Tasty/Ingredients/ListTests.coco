@@ -12,7 +12,14 @@ from prelude.base.types import Maybe, Just, nothing
 from prelude.Options.Applicative import Parser, short
 from prelude.Test.Tasty.Core import TestName, TestTree, foldTestTree0, trivialFold
 from prelude.Test.Tasty.Ingredients import TestManager
-from prelude.Test.Tasty.Options import IsOption, Option, OptionSet, lookupOption, mkFlagCLParser, safeReadBool
+from prelude.Test.Tasty.Options import (
+    IsOption,
+    Option,
+    OptionSet,
+    lookupOption,
+    mkFlagCLParser,
+    safeReadBool,
+)
 
 
 @deriving(Ord)
@@ -27,7 +34,9 @@ data ListTests(isListing: bool) from IsOption:
     def __defaultValue__() -> ListTests = ListTests(False)
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[ListTests] = safeReadBool(text) |> fmap$(ListTests)
+    def __parseValue__(text: str) -> Maybe[ListTests] = safeReadBool(text) |> fmap$(
+        ListTests
+    )
 
     @classmethod
     def __optionCLParser__(cls) -> Parser = mkFlagCLParser(short("l"), ListTests(True))
@@ -40,7 +49,9 @@ def testsNames(options: OptionSet, tree: TestTree) -> T.List[TestName] =
     """
     foldTestTree0([], trivialFold._replace(
         foldSingle=(_options, name, _test) => [name],
-        foldGroup=(_options, group, names) => [f"{group}.{name}" for name in flatten(names)],
+        foldGroup=(_options, group, names) => [
+            f"{group}.{name}" for name in flatten(names)
+        ],
     ), options, tree)
 
 

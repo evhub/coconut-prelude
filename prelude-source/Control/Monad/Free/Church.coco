@@ -30,10 +30,16 @@ data F[A](run: (T.Any -> T.Any, T.Any -> T.Any) -> T.Any) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> F[B] = F((done, _) => done(x))
 
-    def __fmap__[B](self, func: A -> B) -> F[B] = F((done, step) => self.run(func ..> done, step))
+    def __fmap__[B](self, func: A -> B) -> F[B] = F(
+        (done, step) => self.run(func ..> done, step)
+    )
 
     def __bind__[B](self, func: A -> F[B]) -> F[B] =
-        F((done, step) => self.run((x => (func(x) `asTypeOf` self).run(done, step)), step))
+        F(
+            (done, step) => self.run(
+                (x => (func(x) `asTypeOf` self).run(done, step)), step
+            )
+        )
 
     def __repr__(self) -> str = "<F>"
 

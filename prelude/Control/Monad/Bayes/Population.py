@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x95217fa2
+# __coconut_hash__ = 0x82690193
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Monad/Bayes/Population.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -104,452 +104,470 @@ from prelude.Control.Monad.Bayes.Class import logCategorical  #14 (line in Cocon
 from prelude.Control.Monad.Bayes.Class import random  #14 (line in Coconut source)
 from prelude.Control.Monad.Bayes.Class import score  #14 (line in Coconut source)
 from prelude.Control.Monad.Bayes.Class import uniform  #14 (line in Coconut source)
-from prelude.Control.Monad.Bayes.Internal import Measure  #15 (line in Coconut source)
-from prelude.Control.Monad.Bayes.Weighted import runWeightedT  #16 (line in Coconut source)
-from prelude.Numeric.Log import Log  #17 (line in Coconut source)
-from prelude.Numeric.Log import toLog  #17 (line in Coconut source)
-from prelude.Numeric.Log import sum as _logSum  #18 (line in Coconut source)
+from prelude.Control.Monad.Bayes.Internal import Measure  #21 (line in Coconut source)
+from prelude.Control.Monad.Bayes.Weighted import runWeightedT  #22 (line in Coconut source)
+from prelude.Numeric.Log import Log  #23 (line in Coconut source)
+from prelude.Numeric.Log import toLog  #23 (line in Coconut source)
+from prelude.Numeric.Log import sum as _logSum  #24 (line in Coconut source)
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #20 (line in Coconut source)
-if TYPE_CHECKING:  #20 (line in Coconut source)
-    Particles = _coconut.TypeAliasType("Particles", 'T.List[(_coconut.typing.Tuple[_coconut_typevar_A_0, Log])]', type_params=(_coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  #20 (line in Coconut source)
-else:  #20 (line in Coconut source)
-    Particles = _coconut_type_alias('Particles', 'T.List[(_coconut.typing.Tuple[_coconut_typevar_A_0, Log])]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #20 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #26 (line in Coconut source)
+if TYPE_CHECKING:  #26 (line in Coconut source)
+    Particles = _coconut.TypeAliasType("Particles", 'T.List[(_coconut.typing.Tuple[_coconut_typevar_A_0, Log])]', type_params=(_coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  #26 (line in Coconut source)
+else:  #26 (line in Coconut source)
+    Particles = _coconut_type_alias('Particles', 'T.List[(_coconut.typing.Tuple[_coconut_typevar_A_0, Log])]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #26 (line in Coconut source)
 
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #23 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #30 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #32 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #35 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #39 (line in Coconut source)
-if TYPE_CHECKING:  #23 (line in Coconut source)
-    class _coconut_data_fields_PopulationT(_coconut.typing.Tuple['Measure[Particles[_coconut_typevar_A_1]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_1]):  #23 (line in Coconut source)
-        __match_args__ = ('run',)  #23 (line in Coconut source)
-        def __new__(cls, run: 'Measure[Particles[_coconut_typevar_A_1]]'):  #23 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #23 (line in Coconut source)
-        @_coconut.property  #23 (line in Coconut source)
-        def run(self) -> 'Measure[Particles[_coconut_typevar_A_1]]':  #23 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #23 (line in Coconut source)
-else:  #23 (line in Coconut source)
-    class _coconut_data_fields_PopulationT(_coconut.typing.NamedTuple("PopulationT", [("run", 'Measure[Particles[_coconut_typevar_A_1]]')]), _coconut.typing.Generic[_coconut_typevar_A_1]):  #23 (line in Coconut source)
-        __slots__ = ()  #23 (line in Coconut source)
-class PopulationT(_coconut_data_fields_PopulationT[_coconut_typevar_A_1], Monadic[_coconut_typevar_A_1], _coconut.typing.Generic[_coconut_typevar_A_1]):  #23 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #29 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #36 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #40 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #43 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #47 (line in Coconut source)
+if TYPE_CHECKING:  #29 (line in Coconut source)
+    class _coconut_data_fields_PopulationT(_coconut.typing.Tuple['Measure[Particles[_coconut_typevar_A_1]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_1]):  #29 (line in Coconut source)
+        __match_args__ = ('run',)  #29 (line in Coconut source)
+        def __new__(cls, run: 'Measure[Particles[_coconut_typevar_A_1]]'):  #29 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #29 (line in Coconut source)
+        @_coconut.property  #29 (line in Coconut source)
+        def run(self) -> 'Measure[Particles[_coconut_typevar_A_1]]':  #29 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #29 (line in Coconut source)
+else:  #29 (line in Coconut source)
+    class _coconut_data_fields_PopulationT(_coconut.typing.NamedTuple("PopulationT", [("run", 'Measure[Particles[_coconut_typevar_A_1]]')]), _coconut.typing.Generic[_coconut_typevar_A_1]):  #29 (line in Coconut source)
+        __slots__ = ()  #29 (line in Coconut source)
+class PopulationT(_coconut_data_fields_PopulationT[_coconut_typevar_A_1], Monadic[_coconut_typevar_A_1], _coconut.typing.Generic[_coconut_typevar_A_1]):  #29 (line in Coconut source)
     """
     newtype PopulationT m a = PopulationT { getPopulationT :: WeightedT (ListT m) a }
     -- a model whose results are several, with weights. What's bound to it is
     --  done for each of them
-    """  #28 (line in Coconut source)
-    __slots__ = ()  #23 (line in Coconut source)
-    _coconut_is_data = True  #23 (line in Coconut source)
-    __match_args__ = ('run',)  #23 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #23 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #23 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #23 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #23 (line in Coconut source)
-    def __eq__(self, other):  #23 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #23 (line in Coconut source)
-    def __hash__(self):  #23 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #23 (line in Coconut source)
-    if not TYPE_CHECKING:  #23 (line in Coconut source)
-        run: Measure[Particles[_coconut_typevar_A_1]]  #23 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #23 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #23 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #23 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (run,) = _coconut.data_field_getters(1)  #23 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
+    """  #34 (line in Coconut source)
+    __slots__ = ()  #29 (line in Coconut source)
+    _coconut_is_data = True  #29 (line in Coconut source)
+    __match_args__ = ('run',)  #29 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #29 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #29 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #29 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #29 (line in Coconut source)
+    def __eq__(self, other):  #29 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #29 (line in Coconut source)
+    def __hash__(self):  #29 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #29 (line in Coconut source)
+    if not TYPE_CHECKING:  #29 (line in Coconut source)
+        run: Measure[Particles[_coconut_typevar_A_1]]  #29 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #29 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #29 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #29 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #29 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (run,) = _coconut.data_field_getters(1)  #29 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #29 (line in Coconut source)
 
-    @staticmethod  #29 (line in Coconut source)
-    def __pure__(x: _coconut_typevar_B_0) -> PopulationT[_coconut_typevar_B_0]:  #30 (line in Coconut source)
-        return PopulationT(Measure.__pure__([(x, Log(0.0)),]))  #30 (line in Coconut source)
-
-
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_1]) -> PopulationT[_coconut_typevar_B_1]:  #32 (line in Coconut source)
-        return PopulationT(self.run.__fmap__(lambda particles: [(func(x), w) for x, w in particles]))  #33 (line in Coconut source)
+    @staticmethod  #35 (line in Coconut source)
+    def __pure__(x: _coconut_typevar_B_0) -> PopulationT[_coconut_typevar_B_0]:  #36 (line in Coconut source)
+        return PopulationT(  #36 (line in Coconut source)
+            Measure.__pure__([(x, Log(0.0)),]))  #37 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut.typing.Union[PopulationT[_coconut_typevar_B_2], Measure[_coconut_typevar_B_2]]]) -> PopulationT[_coconut_typevar_B_2]:  #35 (line in Coconut source)
-        return PopulationT(self.run.__bind__(lambda particles: _each(func, particles, 0, None)))  #36 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_1]) -> PopulationT[_coconut_typevar_B_1]:  #40 (line in Coconut source)
+        return PopulationT(self.run.__fmap__(lambda particles: [(func(x), w) for x, w in particles]))  #41 (line in Coconut source)
 
 
-    @staticmethod  #38 (line in Coconut source)
-    def __lift__(m: Measure[_coconut_typevar_B_3]) -> PopulationT[_coconut_typevar_B_3]:  #39 (line in Coconut source)
-        return PopulationT(m.__fmap__(lambda x: [(x, Log(0.0)),]))  #39 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut.typing.Union[PopulationT[_coconut_typevar_B_2], Measure[_coconut_typevar_B_2]]]) -> PopulationT[_coconut_typevar_B_2]:  #43 (line in Coconut source)
+        return PopulationT(self.run.__bind__(lambda particles: _each(func, particles, 0, None)))  #44 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #41 (line in Coconut source)
-        return "<PopulationT>"  #41 (line in Coconut source)
+    @staticmethod  #46 (line in Coconut source)
+    def __lift__(  #47 (line in Coconut source)
+        m: Measure[_coconut_typevar_B_3]) -> PopulationT[_coconut_typevar_B_3]:  #48 (line in Coconut source)
+        return PopulationT(  #47 (line in Coconut source)
+            m.__fmap__(lambda x: [(x, Log(0.0)),]))  #48 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #51 (line in Coconut source)
+        return "<PopulationT>"  #51 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #41 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #51 (line in Coconut source)
 
-@_coconut_tco  #44 (line in Coconut source)
-def _each(func: _coconut.typing.Callable[[T.Any], T.Any], particles: Particles[T.Any], i: int, done: T.Any) -> Measure[Particles[T.Any]]:  #44 (line in Coconut source)
-    """What func does with each particle, from the one at i on."""  #45 (line in Coconut source)
-    if i == len(particles):  #46 (line in Coconut source)
-        return _coconut_tail_call_of(Measure.__pure__)([found for group in [*unfold(ident, done),][::-1] for found in group])  #47 (line in Coconut source)
-    x, weight = particles[i]  #48 (line in Coconut source)
-    return _coconut_tail_call_of(runPopulationT(func(x)).__bind__)(lambda found: (  #49 (line in Coconut source)
-        _each(func, particles, i + 1, ([(y, weight * w) for y, w in found], done))))  #50 (line in Coconut source)
+@_coconut_tco  #54 (line in Coconut source)
+def _each(  #54 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any], T.Any],  #55 (line in Coconut source)
+    particles: Particles[T.Any],  #56 (line in Coconut source)
+    i: int,  #57 (line in Coconut source)
+    done: T.Any  #58 (line in Coconut source)
+    ) -> Measure[Particles[T.Any]]:  #59 (line in Coconut source)
+    """What func does with each particle, from the one at i on."""  #60 (line in Coconut source)
+    if i == len(particles):  #61 (line in Coconut source)
+        return _coconut_tail_call_of(Measure.__pure__)(  #62 (line in Coconut source)
+            [found for group in [*unfold(ident, done),][::-1] for found in group])  #63 (line in Coconut source)
+    x, weight = particles[i]  #65 (line in Coconut source)
+    return _coconut_tail_call_of(runPopulationT(func(x)).__bind__)(lambda found: (  #66 (line in Coconut source)
+        _each(func, particles, i + 1, ([(y, weight * w) for y, w in found], done))))  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_each)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_each)  #54 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #54 (line in Coconut source)
-    _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #54 (line in Coconut source)
-    @_coconut_tco  #54 (line in Coconut source)
-    def runPopulationT(m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_2], Measure[_coconut_typevar_A_2]]) -> Measure[Particles[_coconut_typevar_A_2]]:  #54 (line in Coconut source)
+if TYPE_CHECKING:  #71 (line in Coconut source)
+    _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #71 (line in Coconut source)
+    @_coconut_tco  #71 (line in Coconut source)
+    def runPopulationT(m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_2], Measure[_coconut_typevar_A_2]]) -> Measure[Particles[_coconut_typevar_A_2]]:  #71 (line in Coconut source)
         """
     runPopulationT :: PopulationT m a -> m [(a, Log Double)]
     -- the results, with their weights
-    """  #54 (line in Coconut source)
+    """  #71 (line in Coconut source)
 
-        if _coconut.isinstance(m, PopulationT):  #60 (line in Coconut source)
-            run = m.run  #60 (line in Coconut source)
-            return run  #60 (line in Coconut source)
-        return runWeightedT(m).__fmap__(lambda particle: [particle,])  #61 (line in Coconut source)
+        if _coconut.isinstance(m, PopulationT):  #77 (line in Coconut source)
+            run = m.run  #77 (line in Coconut source)
+            return run  #77 (line in Coconut source)
+        return runWeightedT(m).__fmap__(lambda particle: [particle,])  #78 (line in Coconut source)
 
 
-else:  #54 (line in Coconut source)
-    @_coconut_tco  #54 (line in Coconut source)
-    @_coconut_match_params('0 m')  #58 (line in Coconut source)
-    def runPopulationT(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #54 (line in Coconut source)
+else:  #71 (line in Coconut source)
+    @_coconut_tco  #71 (line in Coconut source)
+    @_coconut_match_params('0 m')  #75 (line in Coconut source)
+    def runPopulationT(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #71 (line in Coconut source)
         """
     runPopulationT :: PopulationT m a -> m [(a, Log Double)]
     -- the results, with their weights
-    """  #54 (line in Coconut source)
+    """  #71 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #54 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #54 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #71 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #71 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #54 (line in Coconut source)
-        if not _coconut_match_check_0:  #60 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #60 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #60 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, PopulationT):  #60 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_data_fields(_coconut_match_temp_0, PopulationT, 'PopulationT', 1)  #60 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #60 (line in Coconut source)
-                        _coconut_match_set_name_run = _coconut_match_temp_1[0]  #60 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #60 (line in Coconut source)
-                            _coconut_match_check_0 = True  #60 (line in Coconut source)
-            if _coconut_match_check_0:  #60 (line in Coconut source)
-                run = _coconut_match_set_name_run  #60 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #71 (line in Coconut source)
+        if not _coconut_match_check_0:  #77 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #77 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #77 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, PopulationT):  #77 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_data_fields(_coconut_match_temp_0, PopulationT, 'PopulationT', 1)  #77 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #77 (line in Coconut source)
+                        _coconut_match_set_name_run = _coconut_match_temp_1[0]  #77 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #77 (line in Coconut source)
+                            _coconut_match_check_0 = True  #77 (line in Coconut source)
+            if _coconut_match_check_0:  #77 (line in Coconut source)
+                run = _coconut_match_set_name_run  #77 (line in Coconut source)
 
-                return run  #60 (line in Coconut source)
+                return run  #77 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #61 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)):  #61 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #61 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_match_temp_2  #61 (line in Coconut source)
-                if not _coconut_match_kwargs:  #61 (line in Coconut source)
-                    _coconut_match_check_0 = True  #61 (line in Coconut source)
-            if _coconut_match_check_0:  #61 (line in Coconut source)
-                m = _coconut_match_set_name_m  #61 (line in Coconut source)
+        if not _coconut_match_check_0:  #78 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)):  #78 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #78 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_temp_2  #78 (line in Coconut source)
+                if not _coconut_match_kwargs:  #78 (line in Coconut source)
+                    _coconut_match_check_0 = True  #78 (line in Coconut source)
+            if _coconut_match_check_0:  #78 (line in Coconut source)
+                m = _coconut_match_set_name_m  #78 (line in Coconut source)
 
-                return _coconut_tail_call_of(runWeightedT(m).__fmap__)(lambda particle: [particle,])  #61 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #54 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def runPopulationT[A]:', _coconut_match_args, _coconut_match_kwargs)  #54 (line in Coconut source)
+                return _coconut_tail_call_of(runWeightedT(m).__fmap__)(lambda particle: [particle,])  #78 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #71 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def runPopulationT[A]:', _coconut_match_args, _coconut_match_kwargs)  #71 (line in Coconut source)
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #64 (line in Coconut source)
 
-@_coconut_tco  #64 (line in Coconut source)
-def explicitPopulation(m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_3], Measure[_coconut_typevar_A_3]]) -> Measure[T.List[(_coconut.typing.Tuple[_coconut_typevar_A_3, float])]]:  #64 (line in Coconut source)
+
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #81 (line in Coconut source)
+
+@_coconut_tco  #81 (line in Coconut source)
+def explicitPopulation(m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_3], Measure[_coconut_typevar_A_3]]) -> Measure[T.List[(_coconut.typing.Tuple[_coconut_typevar_A_3, float])]]:  #81 (line in Coconut source)
     """
     explicitPopulation :: Functor m => PopulationT m a -> m [(a, Double)]
-    """  #67 (line in Coconut source)
-    return _coconut_tail_call_of(runPopulationT(m).__fmap__)(lambda particles: [(x, float(w)) for x, w in particles])  #68 (line in Coconut source)
+    """  #84 (line in Coconut source)
+    return _coconut_tail_call_of(runPopulationT(m).__fmap__)(lambda particles: [(x, float(w)) for x, w in particles])  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(explicitPopulation)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(explicitPopulation)  #81 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #71 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #88 (line in Coconut source)
 
-def fromWeightedList(m: Measure[Particles[_coconut_typevar_A_4]]) -> PopulationT[_coconut_typevar_A_4]:  #71 (line in Coconut source)
+def fromWeightedList(m: Measure[Particles[_coconut_typevar_A_4]]) -> PopulationT[_coconut_typevar_A_4]:  #88 (line in Coconut source)
     """
     fromWeightedList :: Monad m => m [(a, Log Double)] -> PopulationT m a
-    """  #74 (line in Coconut source)
-    return PopulationT(m)  #75 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    return PopulationT(m)  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWeightedList)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWeightedList)  #88 (line in Coconut source)
 
 
-def spawn(n: int) -> PopulationT[Unit]:  #78 (line in Coconut source)
+def spawn(n: int) -> PopulationT[Unit]:  #95 (line in Coconut source)
     """
     spawn :: Monad m => Int -> PopulationT m ()
     -- makes n of each, which share its weight
-    """  #82 (line in Coconut source)
-    return PopulationT(Measure.__pure__([((), toLog(1 / n)),] * n))  #83 (line in Coconut source)
+    """  #99 (line in Coconut source)
+    return PopulationT(Measure.__pure__([((), toLog(1 / n)),] * n))  #100 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(spawn)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(spawn)  #95 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #86 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #103 (line in Coconut source)
 
-@_coconut_tco  #86 (line in Coconut source)
-def withParticles(n: int, m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_5], Measure[_coconut_typevar_A_5]]) -> PopulationT[_coconut_typevar_A_5]:  #86 (line in Coconut source)
+@_coconut_tco  #103 (line in Coconut source)
+def withParticles(n: int, m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_5], Measure[_coconut_typevar_A_5]]) -> PopulationT[_coconut_typevar_A_5]:  #103 (line in Coconut source)
     """
     withParticles :: Monad m => Int -> PopulationT m a -> PopulationT m a
     -- a model done n times
-    """  #90 (line in Coconut source)
-    return _coconut_tail_call_of(spawn(n).__bind__)(lambda _: m)  #91 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call_of(spawn(n).__bind__)(lambda _: m)  #108 (line in Coconut source)
 
 
 # Resampling:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withParticles)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withParticles)  #103 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #97 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #114 (line in Coconut source)
 
-def _resampled(resampler: _coconut.typing.Callable[[_coconut.typing.Sequence[float]], Measure[_coconut.typing.Iterable[int]]], m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_6], Measure[_coconut_typevar_A_6]]) -> PopulationT[_coconut_typevar_A_6]:  #97 (line in Coconut source)
-    """As many particles, of the same weight, which are chosen by theirs."""  #98 (line in Coconut source)
+def _resampled(  #114 (line in Coconut source)
+    resampler: _coconut.typing.Callable[[_coconut.typing.Sequence[float]], Measure[_coconut.typing.Iterable[int]]],  #115 (line in Coconut source)
+    m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_6], Measure[_coconut_typevar_A_6]]  #116 (line in Coconut source)
+    ) -> PopulationT[_coconut_typevar_A_6]:  #117 (line in Coconut source)
+    """As many particles, of the same weight, which are chosen by theirs."""  #118 (line in Coconut source)
 
-    @_coconut_tco  #100 (line in Coconut source)
-    def resample(particles: Particles[_coconut_typevar_A_6]) -> Measure[Particles[_coconut_typevar_A_6]]:  #100 (line in Coconut source)
-        total = _logSum((w for _, w in particles))  #101 (line in Coconut source)
-        if not total:  #102 (line in Coconut source)
-            return _coconut_tail_call_of(Measure.__pure__)(particles)  #103 (line in Coconut source)
-        share = total / len(particles)  #104 (line in Coconut source)
-        return _coconut_tail_call_of(resampler([float(w / total) for _, w in particles]).__fmap__)(lambda chosen: (  #105 (line in Coconut source)
-            [(particles[i][0], share) for i in chosen]))  #106 (line in Coconut source)
+    @_coconut_tco  #120 (line in Coconut source)
+    def resample(particles: Particles[_coconut_typevar_A_6]) -> Measure[Particles[_coconut_typevar_A_6]]:  #120 (line in Coconut source)
+        total = _logSum((w for _, w in particles))  #121 (line in Coconut source)
+        if not total:  #122 (line in Coconut source)
+            return _coconut_tail_call_of(Measure.__pure__)(particles)  #123 (line in Coconut source)
+        share = total / len(particles)  #124 (line in Coconut source)
+        return _coconut_tail_call_of(resampler([float(w / total) for _, w in particles]).__fmap__)(lambda chosen: (  #125 (line in Coconut source)
+            [(particles[i][0], share) for i in chosen]))  #126 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(resample, None, lambda: {"Particles": lambda: Particles, "_coconut_typevar_A_6": lambda: _coconut_typevar_A_6, "Measure": lambda: Measure})  #100 (line in Coconut source)
-
-
-    return PopulationT(runPopulationT(m).__bind__(resample))  #109 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_resampled)  #97 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(resample, None, lambda: {"Particles": lambda: Particles, "_coconut_typevar_A_6": lambda: _coconut_typevar_A_6, "Measure": lambda: Measure})  #120 (line in Coconut source)
 
 
-def _at_positions(positions: _coconut.typing.Iterable[float], weights: _coconut.typing.Sequence[float]) -> T.List[int]:  #112 (line in Coconut source)
-    """Whose part of the weights each position (from 0 to 1, in order) is in."""  #113 (line in Coconut source)
-    sums = [*_accumulate(weights),]  #114 (line in Coconut source)
-    last = len(weights) - 1  #115 (line in Coconut source)
-
-    @_coconut_tco  #117 (line in Coconut source)
-    def advance(i: int, position: float) -> int:  #117 (line in Coconut source)
-        while True:  #117 (line in Coconut source)
-            if i < last and position >= sums[i]:  #117 (line in Coconut source)
-                try:  #117 (line in Coconut source)
-                    _coconut_tre_check_0 = advance is _coconut_recursive_func_0  #117 (line in Coconut source)
-                except _coconut.NameError:  #117 (line in Coconut source)
-                    _coconut_tre_check_0 = False  #117 (line in Coconut source)
-                if _coconut_tre_check_0:  #117 (line in Coconut source)
-                    (i, position,) = (i + 1, position,)  #117 (line in Coconut source)
-                    continue  #117 (line in Coconut source)
-                else:  #117 (line in Coconut source)
-                    return _coconut_tail_call_of(advance)(i + 1, position)  #117 (line in Coconut source)
-            return i  #117 (line in Coconut source)
-            return None  #117 (line in Coconut source)
-
-    _coconut_recursive_func_0 = advance  #117 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(advance, None, lambda: {"int": lambda: int, "float": lambda: float})  #117 (line in Coconut source)
+    return PopulationT(runPopulationT(m).__bind__(resample))  #129 (line in Coconut source)
 
 
-    return [*scan(advance, positions, 0),][1:]  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_resampled)  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at_positions)  #112 (line in Coconut source)
+def _at_positions(positions: _coconut.typing.Iterable[float], weights: _coconut.typing.Sequence[float]) -> T.List[int]:  #132 (line in Coconut source)
+    """Whose part of the weights each position (from 0 to 1, in order) is in."""  #133 (line in Coconut source)
+    sums = [*_accumulate(weights),]  #134 (line in Coconut source)
+    last = len(weights) - 1  #135 (line in Coconut source)
+
+    @_coconut_tco  #137 (line in Coconut source)
+    def advance(i: int, position: float) -> int:  #137 (line in Coconut source)
+        while True:  #137 (line in Coconut source)
+            if i < last and position >= sums[i]:  #138 (line in Coconut source)
+                try:  #138 (line in Coconut source)
+                    _coconut_tre_check_0 = advance is _coconut_recursive_func_0  #138 (line in Coconut source)
+                except _coconut.NameError:  #138 (line in Coconut source)
+                    _coconut_tre_check_0 = False  #138 (line in Coconut source)
+                if _coconut_tre_check_0:  #138 (line in Coconut source)
+                    (i, position,) = (i + 1, position,)  #138 (line in Coconut source)
+                    continue  #138 (line in Coconut source)
+                else:  #138 (line in Coconut source)
+                    return _coconut_tail_call_of(advance)(i + 1, position)  #138 (line in Coconut source)
+            return i  #138 (line in Coconut source)
+            return None  #137 (line in Coconut source)
+
+    _coconut_recursive_func_0 = advance  #137 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(advance, None, lambda: {"int": lambda: int, "float": lambda: float})  #137 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
-def systematic(u: float, weights: _coconut.typing.Sequence[float]) -> T.List[int]:  #122 (line in Coconut source)
+    return [*scan(advance, positions, 0),][1:]  #141 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at_positions)  #132 (line in Coconut source)
+
+
+@_coconut_tco  #144 (line in Coconut source)
+def systematic(u: float, weights: _coconut.typing.Sequence[float]) -> T.List[int]:  #144 (line in Coconut source)
     """
     systematic :: Double -> Vector Double -> [Int]
     -- the indices chosen by evenly spaced positions, from one random number
-    """  #126 (line in Coconut source)
-    return _coconut_tail_call_of(_at_positions)([(u + i) / len(weights) for i in range(len(weights))], weights)  #127 (line in Coconut source)
+    """  #148 (line in Coconut source)
+    return _coconut_tail_call_of(_at_positions)([(u + i) / len(weights) for i in range(len(weights))], weights)  #149 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(systematic)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(systematic)  #144 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #130 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #152 (line in Coconut source)
 
-@_coconut_tco  #130 (line in Coconut source)
-def resampleSystematic(m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_7], Measure[_coconut_typevar_A_7]]) -> PopulationT[_coconut_typevar_A_7]:  #130 (line in Coconut source)
+@_coconut_tco  #152 (line in Coconut source)
+def resampleSystematic(m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_7], Measure[_coconut_typevar_A_7]]) -> PopulationT[_coconut_typevar_A_7]:  #152 (line in Coconut source)
     """
     resampleSystematic :: MonadDistribution m => PopulationT m a -> PopulationT m a
     -- with one random number for all of them
-    """  #134 (line in Coconut source)
-    return _coconut_tail_call_of(_resampled)(lambda weights: random.__fmap__(lambda u: systematic(u, weights)), m)  #135 (line in Coconut source)
+    """  #156 (line in Coconut source)
+    return _coconut_tail_call_of(_resampled)(lambda weights: random.__fmap__(lambda u: systematic(u, weights)), m)  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resampleSystematic)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resampleSystematic)  #152 (line in Coconut source)
 
 
-@_coconut_tco  #138 (line in Coconut source)
-def stratified(weights: _coconut.typing.Sequence[float]) -> Measure[T.List[int]]:  #138 (line in Coconut source)
+@_coconut_tco  #160 (line in Coconut source)
+def stratified(weights: _coconut.typing.Sequence[float]) -> Measure[T.List[int]]:  #160 (line in Coconut source)
     """
     stratified :: MonadDistribution m => Vector Double -> m [Int]
     -- the indices chosen by a random position in each of as many parts
-    """  #142 (line in Coconut source)
-    n = len(weights)  #143 (line in Coconut source)
-    return _coconut_tail_call_of(replicateM(n, uniform(0, 1)).__fmap__)(lambda us: _at_positions([(u + i) / n for i, u in enumerate(us)], weights))  #144 (line in Coconut source)
+    """  #164 (line in Coconut source)
+    n = len(weights)  #165 (line in Coconut source)
+    return _coconut_tail_call_of(replicateM(n, uniform(0, 1)).__fmap__)(  #166 (line in Coconut source)
+        lambda us: _at_positions([(u + i) / n for i, u in enumerate(us)], weights))  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stratified)  #138 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stratified)  #160 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #147 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #171 (line in Coconut source)
 
-@_coconut_tco  #147 (line in Coconut source)
-def resampleStratified(m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_8], Measure[_coconut_typevar_A_8]]) -> PopulationT[_coconut_typevar_A_8]:  #147 (line in Coconut source)
+@_coconut_tco  #171 (line in Coconut source)
+def resampleStratified(m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_8], Measure[_coconut_typevar_A_8]]) -> PopulationT[_coconut_typevar_A_8]:  #171 (line in Coconut source)
     """
     resampleStratified :: MonadDistribution m => PopulationT m a -> PopulationT m a
-    """  #150 (line in Coconut source)
-    return _coconut_tail_call_of(_resampled)(stratified, m)  #151 (line in Coconut source)
+    """  #174 (line in Coconut source)
+    return _coconut_tail_call_of(_resampled)(stratified, m)  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resampleStratified)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resampleStratified)  #171 (line in Coconut source)
 
 
-@_coconut_tco  #154 (line in Coconut source)
-def multinomial(weights: _coconut.typing.Sequence[float]) -> Measure[T.List[int]]:  #154 (line in Coconut source)
+@_coconut_tco  #178 (line in Coconut source)
+def multinomial(weights: _coconut.typing.Sequence[float]) -> Measure[T.List[int]]:  #178 (line in Coconut source)
     """
     multinomial :: MonadDistribution m => Vector Double -> m [Int]
     -- as many indices as there are weights, chosen independently
-    """  #158 (line in Coconut source)
-    return _coconut_tail_call_of(replicateM)(len(weights), categorical(weights))  #159 (line in Coconut source)
+    """  #182 (line in Coconut source)
+    return _coconut_tail_call_of(replicateM)(len(weights), categorical(weights))  #183 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(multinomial)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(multinomial)  #178 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #162 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #186 (line in Coconut source)
 
-@_coconut_tco  #162 (line in Coconut source)
-def resampleMultinomial(m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_9], Measure[_coconut_typevar_A_9]]) -> PopulationT[_coconut_typevar_A_9]:  #162 (line in Coconut source)
+@_coconut_tco  #186 (line in Coconut source)
+def resampleMultinomial(m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_9], Measure[_coconut_typevar_A_9]]) -> PopulationT[_coconut_typevar_A_9]:  #186 (line in Coconut source)
     """
     resampleMultinomial :: MonadDistribution m => PopulationT m a -> PopulationT m a
-    """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(_resampled)(multinomial, m)  #166 (line in Coconut source)
+    """  #189 (line in Coconut source)
+    return _coconut_tail_call_of(_resampled)(multinomial, m)  #190 (line in Coconut source)
 
 
 # Weights:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resampleMultinomial)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resampleMultinomial)  #186 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #172 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #196 (line in Coconut source)
 
-def extractEvidence(m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_10], Measure[_coconut_typevar_A_10]]) -> PopulationT[_coconut_typevar_A_10]:  #172 (line in Coconut source)
+def extractEvidence(m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_10], Measure[_coconut_typevar_A_10]]) -> PopulationT[_coconut_typevar_A_10]:  #196 (line in Coconut source)
     """
     extractEvidence :: Monad m => PopulationT m a -> PopulationT (WeightedT m) a
     -- moves the weight of all of the particles to a factor of the model that they're from
-    """  #176 (line in Coconut source)
+    """  #200 (line in Coconut source)
 
-    @_coconut_tco  #178 (line in Coconut source)
-    def normalized(particles: Particles[_coconut_typevar_A_10]) -> Measure[Particles[_coconut_typevar_A_10]]:  #178 (line in Coconut source)
-        total = _logSum((w for _, w in particles))  #179 (line in Coconut source)
-        return _coconut_tail_call_of(score(total).__fmap__)(  #180 (line in Coconut source)
-            lambda _: [(x, w / total if total else toLog(1 / len(particles))) for x, w in particles])  #181 (line in Coconut source)
+    @_coconut_tco  #202 (line in Coconut source)
+    def normalized(particles: Particles[_coconut_typevar_A_10]) -> Measure[Particles[_coconut_typevar_A_10]]:  #202 (line in Coconut source)
+        total = _logSum((w for _, w in particles))  #203 (line in Coconut source)
+        return _coconut_tail_call_of(score(total).__fmap__)(  #204 (line in Coconut source)
+            lambda _: [  #205 (line in Coconut source)
+                (x, w / total if total else toLog(1 / len(particles)))  #206 (line in Coconut source)
+                for x, w in particles])  #207 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalized, None, lambda: {"Particles": lambda: Particles, "_coconut_typevar_A_10": lambda: _coconut_typevar_A_10, "Measure": lambda: Measure})  #178 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalized, None, lambda: {"Particles": lambda: Particles, "_coconut_typevar_A_10": lambda: _coconut_typevar_A_10, "Measure": lambda: Measure})  #202 (line in Coconut source)
 
 
-    return PopulationT(runPopulationT(m).__bind__(normalized))  #184 (line in Coconut source)
+    return PopulationT(runPopulationT(m).__bind__(normalized))  #211 (line in Coconut source)
 
 
 #: pushEvidence :: MonadFactor m => PopulationT m a -> PopulationT m a -- (it's
 #: the same thing here, where every model can have factors)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractEvidence)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractEvidence)  #196 (line in Coconut source)
 
 
-pushEvidence = extractEvidence  #189 (line in Coconut source)
+pushEvidence = extractEvidence  #216 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #192 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #219 (line in Coconut source)
 
-@_coconut_tco  #192 (line in Coconut source)
-def proper(m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_11], Measure[_coconut_typevar_A_11]]) -> Measure[_coconut_typevar_A_11]:  #192 (line in Coconut source)
+@_coconut_tco  #219 (line in Coconut source)
+def proper(m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_11], Measure[_coconut_typevar_A_11]]) -> Measure[_coconut_typevar_A_11]:  #219 (line in Coconut source)
     """
     proper :: MonadDistribution m => PopulationT m a -> WeightedT m a
     -- a model that gives one of the results, with the weight of all of them
-    """  #196 (line in Coconut source)
-    return _coconut_tail_call_of(runPopulationT(extractEvidence(m)).__bind__)(lambda particles: (  #197 (line in Coconut source)
-        logCategorical([w for _, w in particles]).__fmap__(lambda i: particles[i][0])))  #198 (line in Coconut source)
+    """  #223 (line in Coconut source)
+    return _coconut_tail_call_of(runPopulationT(extractEvidence(m)).__bind__)(lambda particles: (  #224 (line in Coconut source)
+        logCategorical([w for _, w in particles]).__fmap__(lambda i: particles[i][0])))  #225 (line in Coconut source)
 
 
 #: collapse :: MonadMeasure m => PopulationT m a -> m a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(proper)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(proper)  #219 (line in Coconut source)
 
 
-collapse = proper  #203 (line in Coconut source)
+collapse = proper  #230 (line in Coconut source)
 
 
-@_coconut_tco  #206 (line in Coconut source)
-def evidence(m: _coconut.typing.Union[PopulationT[T.Any], Measure[T.Any]]) -> Measure[Log]:  #206 (line in Coconut source)
+@_coconut_tco  #233 (line in Coconut source)
+def evidence(m: _coconut.typing.Union[PopulationT[T.Any], Measure[T.Any]]) -> Measure[Log]:  #233 (line in Coconut source)
     """
     evidence :: Monad m => PopulationT m a -> m (Log Double)
     -- the weight of all of the results, which estimates how likely what the model was conditioned on is
-    """  #210 (line in Coconut source)
-    return _coconut_tail_call_of(runPopulationT(m).__fmap__)(lambda particles: _logSum((w for _, w in particles)))  #211 (line in Coconut source)
+    """  #237 (line in Coconut source)
+    return _coconut_tail_call_of(runPopulationT(m).__fmap__)(lambda particles: _logSum((w for _, w in particles)))  #238 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(evidence)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(evidence)  #233 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #214 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #241 (line in Coconut source)
 
-@_coconut_tco  #214 (line in Coconut source)
-def popAvg(func: _coconut.typing.Callable[[_coconut_typevar_A_12], float], m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_12], Measure[_coconut_typevar_A_12]]) -> Measure[float]:  #214 (line in Coconut source)
+@_coconut_tco  #241 (line in Coconut source)
+def popAvg(func: _coconut.typing.Callable[[_coconut_typevar_A_12], float], m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_12], Measure[_coconut_typevar_A_12]]) -> Measure[float]:  #241 (line in Coconut source)
     """
     popAvg :: Monad m => (a -> Double) -> PopulationT m a -> m Double
     -- the sum of a function of the results, by their weights
-    """  #218 (line in Coconut source)
-    return _coconut_tail_call_of(explicitPopulation(m).__fmap__)(lambda particles: sum((func(x) * w for x, w in particles)))  #219 (line in Coconut source)
+    """  #245 (line in Coconut source)
+    return _coconut_tail_call_of(explicitPopulation(m).__fmap__)(lambda particles: sum((func(x) * w for x, w in particles)))  #246 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(popAvg)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(popAvg)  #241 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #222 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #249 (line in Coconut source)
 
-def hoist(func: _coconut.typing.Callable[[Measure[Particles[_coconut_typevar_A_13]]], Measure[Particles[_coconut_typevar_A_13]]], m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_13], Measure[_coconut_typevar_A_13]]) -> PopulationT[_coconut_typevar_A_13]:  #222 (line in Coconut source)
+def hoist(  #249 (line in Coconut source)
+    func: _coconut.typing.Callable[[Measure[Particles[_coconut_typevar_A_13]]], Measure[Particles[_coconut_typevar_A_13]]],  #250 (line in Coconut source)
+    m: _coconut.typing.Union[PopulationT[_coconut_typevar_A_13], Measure[_coconut_typevar_A_13]]  #251 (line in Coconut source)
+    ) -> PopulationT[_coconut_typevar_A_13]:  #252 (line in Coconut source)
     """
     hoist :: Monad n => (forall x. m x -> n x) -> PopulationT m a -> PopulationT n a
-    """  #225 (line in Coconut source)
-    return PopulationT(func(runPopulationT(m)))  #226 (line in Coconut source)
+    """  #255 (line in Coconut source)
+    return PopulationT(func(runPopulationT(m)))  #256 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoist)  #222 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoist)  #249 (line in Coconut source)
 
 
-__all__ = [  #229 (line in Coconut source)
-    "Particles",  #230 (line in Coconut source)
-    "PopulationT",  #231 (line in Coconut source)
-    "runPopulationT",  #232 (line in Coconut source)
-    "explicitPopulation",  #233 (line in Coconut source)
-    "fromWeightedList",  #234 (line in Coconut source)
-    "spawn",  #235 (line in Coconut source)
-    "withParticles",  #236 (line in Coconut source)
-    "systematic",  #237 (line in Coconut source)
-    "resampleSystematic",  #238 (line in Coconut source)
-    "stratified",  #239 (line in Coconut source)
-    "resampleStratified",  #240 (line in Coconut source)
-    "multinomial",  #241 (line in Coconut source)
-    "resampleMultinomial",  #242 (line in Coconut source)
-    "extractEvidence",  #243 (line in Coconut source)
-    "pushEvidence",  #244 (line in Coconut source)
-    "proper",  #245 (line in Coconut source)
-    "collapse",  #246 (line in Coconut source)
-    "evidence",  #247 (line in Coconut source)
-    "popAvg",  #248 (line in Coconut source)
-    "hoist"]  #249 (line in Coconut source)
+__all__ = [  #259 (line in Coconut source)
+    "Particles",  #260 (line in Coconut source)
+    "PopulationT",  #261 (line in Coconut source)
+    "runPopulationT",  #262 (line in Coconut source)
+    "explicitPopulation",  #263 (line in Coconut source)
+    "fromWeightedList",  #264 (line in Coconut source)
+    "spawn",  #265 (line in Coconut source)
+    "withParticles",  #266 (line in Coconut source)
+    "systematic",  #267 (line in Coconut source)
+    "resampleSystematic",  #268 (line in Coconut source)
+    "stratified",  #269 (line in Coconut source)
+    "resampleStratified",  #270 (line in Coconut source)
+    "multinomial",  #271 (line in Coconut source)
+    "resampleMultinomial",  #272 (line in Coconut source)
+    "extractEvidence",  #273 (line in Coconut source)
+    "pushEvidence",  #274 (line in Coconut source)
+    "proper",  #275 (line in Coconut source)
+    "collapse",  #276 (line in Coconut source)
+    "evidence",  #277 (line in Coconut source)
+    "popAvg",  #278 (line in Coconut source)
+    "hoist"]  #279 (line in Coconut source)

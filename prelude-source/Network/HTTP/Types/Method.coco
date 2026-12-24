@@ -50,7 +50,9 @@ def renderStdMethod(method: StdMethod) -> Method =
 
 _BY_NAME: frozendict[Method, StdMethod] = frozendict({
     renderStdMethod(method): method
-    for method in (GET(), POST(), HEAD(), PUT(), DELETE(), TRACE(), CONNECT(), OPTIONS(), PATCH())
+    for method in (
+        GET(), POST(), HEAD(), PUT(), DELETE(), TRACE(), CONNECT(), OPTIONS(), PATCH()
+    )
 })
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdaa3580e
+# __coconut_hash__ = 0x38fb5fc8
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/Function.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -132,130 +132,142 @@ else:  #25 (line in Coconut source)
 
 @_coconut_tco  #28 (line in Coconut source)
 def createFunction(  #28 (line in Coconut source)
-    conn: Connection, name: str, func: Function, deterministic: bool=False  #29 (line in Coconut source)
-    ) -> IO[Either[T.Any, Unit]]:  #30 (line in Coconut source)
+    conn: Connection,  #29 (line in Coconut source)
+    name: str,  #30 (line in Coconut source)
+    func: Function,  #31 (line in Coconut source)
+    deterministic: bool=False  #32 (line in Coconut source)
+    ) -> IO[Either[T.Any, Unit]]:  #33 (line in Coconut source)
     """
     createFunction :: Function f => Connection -> Text -> f -> IO (Either Error ())
     -- converts the arguments to what func's parameters are annotated as; its
     --  result can be in IO, and is NULL if there's an exception. If it's
     --  always the same for the same arguments, say that it's deterministic,
     --  which lets SQLite call func less often
-    """  #37 (line in Coconut source)
-    _coconut_where_parsers_0, _coconut_where_rest_0 = _parameters(func)  #41 (line in Coconut source)
-    _coconut_where_arity_0 = -1 if _coconut_where_rest_0 is not None else len(_coconut_where_parsers_0)  #42 (line in Coconut source)
-    _coconut_where_remember_0 = modifyIORef(conn.connectionFunctions, lambda known: (  #43 (line in Coconut source)
-        known | frozendict({name: known.get(name, frozenset()) | {_coconut_where_arity_0}})))  #44 (line in Coconut source)
+    """  #40 (line in Coconut source)
+    _coconut_where_parsers_0, _coconut_where_rest_0 = _parameters(func)  #44 (line in Coconut source)
+    _coconut_where_arity_0 = -1 if _coconut_where_rest_0 is not None else len(_coconut_where_parsers_0)  #45 (line in Coconut source)
+    _coconut_where_remember_0 = modifyIORef(conn.connectionFunctions, lambda known: (  #46 (line in Coconut source)
+        known | frozendict({name: known.get(name, frozenset()) | {_coconut_where_arity_0}})))  #47 (line in Coconut source)
 
-    def _coconut_where_register_0() -> Unit:  #47 (line in Coconut source)
-        conn.connectionHandle.create_function(  #48 (line in Coconut source)
-            name, _coconut_where_arity_0, _coconut_partial(_evaluated, func, _coconut_where_parsers_0, _coconut_where_rest_0), deterministic=deterministic)  #49 (line in Coconut source)
-        return ()  #51 (line in Coconut source)
+    def _coconut_where_register_0() -> Unit:  #50 (line in Coconut source)
+        conn.connectionHandle.create_function(  #51 (line in Coconut source)
+            name,  #52 (line in Coconut source)
+            _coconut_where_arity_0, _coconut_partial(_evaluated, func, _coconut_where_parsers_0, _coconut_where_rest_0),  #54 (line in Coconut source)
+            deterministic=deterministic)  #55 (line in Coconut source)
+        return ()  #57 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_register_0, None, lambda: {"Unit": lambda: Unit})  #47 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_register_0, None, lambda: {"Unit": lambda: Unit})  #50 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((bind))(try_(IO(lambda: _coconut_where_register_0()), SQLError),  #38 (line in Coconut source)
-        (lambda result: (seqM)(_coconut_where_remember_0, IO.__pure__(Right(()))) if (isinstance)(result, Right) else IO.__pure__(Left(result.x))))  #39 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(try_(IO(lambda: _coconut_where_register_0()), SQLError),  #41 (line in Coconut source)
+        (lambda result: (seqM)(_coconut_where_remember_0, IO.__pure__(Right(()))) if (isinstance)(result, Right) else IO.__pure__(Left(result.x))))  #42 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(createFunction)  #28 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def deleteFunction(conn: Connection, name: str) -> IO[Either[T.Any, Unit]]:  #54 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def deleteFunction(conn: Connection, name: str) -> IO[Either[T.Any, Unit]]:  #60 (line in Coconut source)
     """
     deleteFunction :: Connection -> Text -> IO (Either Error ())
     -- whichever numbers of arguments it was created with; calling it is an
     --  SQLError from then on
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda result: (fmap)(const(()), result), (bind)(readIORef(conn.connectionFunctions), (lambda known: try_(IO(lambda: consume((conn.connectionHandle.create_function(name, arity, None) for arity in known.get(name, ())))), SQLError))))  # type: ignore  #60 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda result: (fmap)(const(()), result), (bind)(readIORef(conn.connectionFunctions), (lambda known: try_(IO(lambda: consume((conn.connectionHandle.create_function(name, arity, None) for arity in known.get(name, ())))), SQLError))))  # type: ignore  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFunction)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFunction)  #60 (line in Coconut source)
 
 
-def _parameters(func: Function) -> (_coconut.typing.Tuple[T.List[FieldParser[T.Any]], _coconut.typing.Optional[FieldParser[T.Any]]]):  #68 (line in Coconut source)
-    """How to convert func's arguments, and any others that it takes as well."""  #69 (line in Coconut source)
-    params = (tuple)(_inspect.signature(func).parameters.values())  #70 (line in Coconut source)
-    hints = T.get_type_hints(func) if (isinstance)(func, _types.FunctionType) else {}  #71 (line in Coconut source)
+def _parameters(func: Function) -> (_coconut.typing.Tuple[T.List[FieldParser[T.Any]], _coconut.typing.Optional[FieldParser[T.Any]]]):  #74 (line in Coconut source)
+    """How to convert func's arguments, and any others that it takes as well."""  #75 (line in Coconut source)
+    params = (tuple)(_inspect.signature(func).parameters.values())  #76 (line in Coconut source)
+    hints = T.get_type_hints(func) if (isinstance)(func, _types.FunctionType) else {}  #77 (line in Coconut source)
 
-    @_coconut_tco  #73 (line in Coconut source)
-    def parser(param: _inspect.Parameter) -> FieldParser[T.Any]:  #73 (line in Coconut source)
-        return _coconut_tail_call_of(fromField)(hints.get(param.name, T.Any))  #73 (line in Coconut source)
+    @_coconut_tco  #79 (line in Coconut source)
+    def parser(param: _inspect.Parameter) -> FieldParser[T.Any]:  #79 (line in Coconut source)
+        return _coconut_tail_call_of(fromField)(  #79 (line in Coconut source)
+            hints.get(param.name, T.Any))  #80 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parser, None, lambda: {"_inspect": lambda: _inspect, "FieldParser": lambda: FieldParser, "T": lambda: T})  #73 (line in Coconut source)
-
-
-    several = [parser(param) for param in params if param.kind == param.VAR_POSITIONAL]  #75 (line in Coconut source)
-    one_each = [  #76 (line in Coconut source)
-        parser(param) for param in params  #77 (line in Coconut source)
-        if param.kind in (param.POSITIONAL_ONLY, param.POSITIONAL_OR_KEYWORD) and param.default is param.empty]  #78 (line in Coconut source)
-    return one_each, several[0] if several else None  #80 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parser, None, lambda: {"_inspect": lambda: _inspect, "FieldParser": lambda: FieldParser, "T": lambda: T})  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parameters)  #68 (line in Coconut source)
+    several = [parser(param) for param in params if param.kind == param.VAR_POSITIONAL]  #83 (line in Coconut source)
+    one_each = [  #84 (line in Coconut source)
+        parser(param) for param in params  #85 (line in Coconut source)
+        if param.kind in (  #86 (line in Coconut source)
+            param.POSITIONAL_ONLY, param.POSITIONAL_OR_KEYWORD  #87 (line in Coconut source)
+        ) and param.default is param.empty]  #88 (line in Coconut source)
+    return one_each, several[0] if several else None  #90 (line in Coconut source)
 
 
-def _evaluated(  #83 (line in Coconut source)
-    func: Function, parsers: T.List[FieldParser[T.Any]], rest: _coconut.typing.Optional[FieldParser[T.Any]], *args: T.Any,  #84 (line in Coconut source)
-    ) -> T.Any:  #85 (line in Coconut source)
-    """What SQLite gets from calling func."""  #86 (line in Coconut source)
-    try:  #87 (line in Coconut source)
-        result = func(*[  #88 (line in Coconut source)
-            _converted(parser, x, i) for i, (parser, x) in enumerate(zip([*parsers, *[rest,] * len(args)], args))])  #89 (line in Coconut source)
-        return fromSQLData(toField(unIO(result) if (isinstance)(result, IO) else result))  #91 (line in Coconut source)
-    except Exception:  #92 (line in Coconut source)
-        return None  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parameters)  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_evaluated)  #83 (line in Coconut source)
+def _evaluated(  #93 (line in Coconut source)
+    func: Function,  #94 (line in Coconut source)
+    parsers: T.List[FieldParser[T.Any]],  #95 (line in Coconut source)
+    rest: _coconut.typing.Optional[FieldParser[T.Any]],  #96 (line in Coconut source)
+    *args: T.Any  #97 (line in Coconut source)
+    ) -> T.Any:  #98 (line in Coconut source)
+    """What SQLite gets from calling func."""  #99 (line in Coconut source)
+    try:  #100 (line in Coconut source)
+        result = func(*[  #101 (line in Coconut source)
+            _converted(parser, x, i)  #102 (line in Coconut source)
+            for i, (parser, x) in enumerate(zip([*parsers, *[rest,] * len(args)], args))])  #103 (line in Coconut source)
+        return fromSQLData(toField(unIO(result) if (isinstance)(result, IO) else result))  #105 (line in Coconut source)
+    except Exception:  #106 (line in Coconut source)
+        return None  #107 (line in Coconut source)
 
 
-def _converted(parser: T.Any, x: T.Any, i: int) -> T.Any:  #96 (line in Coconut source)
-    _coconut_case_match_to_0 = parser(Field(_sql_data(x), i))  #97 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #98 (line in Coconut source)
-    if TYPE_CHECKING:  #98 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #98 (line in Coconut source)
-        _coconut_match_set_name_y = _coconut_sentinel  #98 (line in Coconut source)
-        y = _coconut_sentinel  #98 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Ok):  #98 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Ok, 'Ok', 1)  # type: _coconut_matched_fields  #98 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #98 (line in Coconut source)
-            _coconut_match_set_name_y = _coconut_match_temp_0[0]  #98 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #98 (line in Coconut source)
-    if _coconut_case_match_check_0:  #98 (line in Coconut source)
-        y = _coconut_match_set_name_y  #98 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #98 (line in Coconut source)
-        return y  #99 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #100 (line in Coconut source)
-        if TYPE_CHECKING:  #100 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #100 (line in Coconut source)
-            _coconut_match_set_name_errors = _coconut_sentinel  #100 (line in Coconut source)
-            errors = _coconut_sentinel  #100 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Errors):  #100 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Errors, 'Errors', 1)  # type: _coconut_matched_fields  #100 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #100 (line in Coconut source)
-                _coconut_match_set_name_errors = _coconut_match_temp_1[0]  #100 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #100 (line in Coconut source)
-        if _coconut_case_match_check_0:  #100 (line in Coconut source)
-            errors = _coconut_match_set_name_errors  #100 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #100 (line in Coconut source)
-            raise ManyErrors(errors)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_evaluated)  #93 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #97 (line in Coconut source)
-        if TYPE_CHECKING:  #97 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #97 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Ok, 1)[0] or Ok) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Errors, 1)[0] or Errors):  #97 (line in Coconut source)
-                _coconut.match_already_handled()  #97 (line in Coconut source)
-            else:  #97 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #97 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #97 (line in Coconut source)
+def _converted(parser: T.Any, x: T.Any, i: int) -> T.Any:  #110 (line in Coconut source)
+    _coconut_case_match_to_0 = parser(Field(_sql_data(x), i))  #111 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #112 (line in Coconut source)
+    if TYPE_CHECKING:  #112 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #112 (line in Coconut source)
+        _coconut_match_set_name_y = _coconut_sentinel  #112 (line in Coconut source)
+        y = _coconut_sentinel  #112 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Ok):  #112 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Ok, 'Ok', 1)  # type: _coconut_matched_fields  #112 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #112 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut_match_temp_0[0]  #112 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #112 (line in Coconut source)
+    if _coconut_case_match_check_0:  #112 (line in Coconut source)
+        y = _coconut_match_set_name_y  #112 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #112 (line in Coconut source)
+        return y  #113 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #114 (line in Coconut source)
+        if TYPE_CHECKING:  #114 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #114 (line in Coconut source)
+            _coconut_match_set_name_errors = _coconut_sentinel  #114 (line in Coconut source)
+            errors = _coconut_sentinel  #114 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Errors):  #114 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Errors, 'Errors', 1)  # type: _coconut_matched_fields  #114 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #114 (line in Coconut source)
+                _coconut_match_set_name_errors = _coconut_match_temp_1[0]  #114 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #114 (line in Coconut source)
+        if _coconut_case_match_check_0:  #114 (line in Coconut source)
+            errors = _coconut_match_set_name_errors  #114 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #114 (line in Coconut source)
+            raise ManyErrors(errors)  #115 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_converted)  #96 (line in Coconut source)
+
+    if _coconut_case_match_check_0 is False:  #111 (line in Coconut source)
+        if TYPE_CHECKING:  #111 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #111 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Ok, 1)[0] or Ok) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Errors, 1)[0] or Errors):  #111 (line in Coconut source)
+                _coconut.match_already_handled()  #111 (line in Coconut source)
+            else:  #111 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #111 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #111 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_converted)  #110 (line in Coconut source)
 
 
-__all__ = [  #104 (line in Coconut source)
-    "Function",  #105 (line in Coconut source)
-    "createFunction",  #106 (line in Coconut source)
-    "deleteFunction"]  #107 (line in Coconut source)
+__all__ = [  #118 (line in Coconut source)
+    "Function",  #119 (line in Coconut source)
+    "createFunction",  #120 (line in Coconut source)
+    "deleteFunction"]  #121 (line in Coconut source)

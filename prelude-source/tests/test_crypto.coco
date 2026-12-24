@@ -82,7 +82,11 @@ cog = b"The quick brown fox jumps over the lazy cog"
 # (from crypton's own tests, as are the vectors below)
 hashes: T.List[T.Any] = [
     (MD5(), "9e107d9d372bb6826bd81d3542a419d6", "1055d3e698d289f2af8663725127bd4b"),
-    (SHA1(), "2fd4e1c67a2d28fced849ee1bb76e7391b93eb12", "de9f2c7fd25e1b3afad3e85a0bd17d9b100db4b3"),
+    (
+        SHA1(),
+        "2fd4e1c67a2d28fced849ee1bb76e7391b93eb12",
+        "de9f2c7fd25e1b3afad3e85a0bd17d9b100db4b3",
+    ),
     (
         SHA224(),
         "730e109bd7a8a32b1cb9d9a09aa2325d2430587ddbc0c38bad911525",
@@ -113,7 +117,11 @@ hashes: T.List[T.Any] = [
         "dd9d67b371519c339ed8dbd25af90e976a1eeefd4ad3d889005e532fc5bef04d",
         "cc8d255a7f2f38fd50388fd1f65ea7910835c5c1e73da46fba01ea50d5dd76fb",
     ),
-    (RIPEMD160(), "37f332f68db77bd9d7edd4969571ad671cf9dd3b", "132072df690933835eb8b6ad0b77e7b6f14acad7"),
+    (
+        RIPEMD160(),
+        "37f332f68db77bd9d7edd4969571ad671cf9dd3b",
+        "132072df690933835eb8b6ad0b77e7b6f14acad7",
+    ),
     (
         SHA3_224(),
         "d15dadceaa4d5d7bb3b48f446421d542e08ad8887305e28d58335795",
@@ -134,7 +142,11 @@ hashes: T.List[T.Any] = [
         "01dedd5de4ef14642445ba5f5b97c15e47b9ad931326e4b0727cd94cefc44fff23f07bf543139939b49128caf436dc1bdee54fcb24023a08d9403f9b4bf0d450",
         "28e361fe8c56e617caa56c28c7c36e5c13be552b77081be82b642f08bb7ef085b9a81910fe98269386b9aacfd2349076c9506126e198f6f6ad44c12017ca77b1",
     ),
-    (Blake2b_160(), "3c523ed102ab45a37d54f5610d5a983162fde84f", "a3d365b5fba5d36fbb19c03b7fde496058969c5a"),
+    (
+        Blake2b_160(),
+        "3c523ed102ab45a37d54f5610d5a983162fde84f",
+        "a3d365b5fba5d36fbb19c03b7fde496058969c5a",
+    ),
     (
         Blake2b_224(),
         "477c3985751dd4d1b8c93827ea5310b33bb02a26463a050dffd3e857",
@@ -155,7 +167,11 @@ hashes: T.List[T.Any] = [
         "a8add4bdddfd93e4877d2746e62817b116364a1fa7bc148d95090bc7333b3673f82401cf7aa2e4cb1ecd90296e3f14cb5413f8ed77be73045b13914cdcd6a918",
         "af438eea5d8cdb209336a7e85bf58090dc21b49d823f89a7d064c119f127bd361af9c7d109edda0f0e91bdce078d1d86b8e6f25727c98f6d3bb6f50acb2dd376",
     ),
-    (Blake2s_160(), "5a604fec9713c369e84b0ed68daed7d7504ef240", "759bef6d041bcbd861b8b51baaece6c8fffd0acf"),
+    (
+        Blake2s_160(),
+        "5a604fec9713c369e84b0ed68daed7d7504ef240",
+        "759bef6d041bcbd861b8b51baaece6c8fffd0acf",
+    ),
     (
         Blake2s_224(),
         "e4e5cb6c7cae41982b397bf7b7d2d9d1949823ae78435326e8db4912",
@@ -176,7 +192,11 @@ hashes: T.List[T.Any] = [
         "2f671343d9b2e1604dc9dcf0753e5fe15c7c64a0d283cbbf722d411a0e36f6ca",
         "fffcaac0606c0edb7bc0d15f033accb68538159016e5ae8470bf9ebea89fa6c9",
     ),
-    (Blake2b(160), "3c523ed102ab45a37d54f5610d5a983162fde84f", "a3d365b5fba5d36fbb19c03b7fde496058969c5a"),
+    (
+        Blake2b(160),
+        "3c523ed102ab45a37d54f5610d5a983162fde84f",
+        "a3d365b5fba5d36fbb19c03b7fde496058969c5a",
+    ),
     (
         Blake2b(224),
         "477c3985751dd4d1b8c93827ea5310b33bb02a26463a050dffd3e857",
@@ -197,7 +217,11 @@ hashes: T.List[T.Any] = [
         "a8add4bdddfd93e4877d2746e62817b116364a1fa7bc148d95090bc7333b3673f82401cf7aa2e4cb1ecd90296e3f14cb5413f8ed77be73045b13914cdcd6a918",
         "af438eea5d8cdb209336a7e85bf58090dc21b49d823f89a7d064c119f127bd361af9c7d109edda0f0e91bdce078d1d86b8e6f25727c98f6d3bb6f50acb2dd376",
     ),
-    (Blake2s(160), "5a604fec9713c369e84b0ed68daed7d7504ef240", "759bef6d041bcbd861b8b51baaece6c8fffd0acf"),
+    (
+        Blake2s(160),
+        "5a604fec9713c369e84b0ed68daed7d7504ef240",
+        "759bef6d041bcbd861b8b51baaece6c8fffd0acf",
+    ),
     (
         Blake2s(224),
         "e4e5cb6c7cae41982b397bf7b7d2d9d1949823ae78435326e8db4912",
@@ -223,19 +247,28 @@ def test_hashes(alg: T.Any, of_dog: str, of_cog: str) -> None:
 def test_contexts() -> None:
     # (adding to a context leaves it as it was)
     the = hashUpdate(hashInitWith(SHA256()), b"The ")
-    one = hashFinalize(hashUpdates(the, [b"quick brown fox ", b"jumps over the lazy dog"]))
+    one = hashFinalize(
+        hashUpdates(the, [b"quick brown fox ", b"jumps over the lazy dog"])
+    )
     two = hashFinalize(hashUpdate(the, cog[4:]))
     assert (one, two) == (hashWith(SHA256(), dog), hashWith(SHA256(), cog))
     assert hashFinalize(the) == hashWith(SHA256(), b"The ")
     assert hashWith(SHA256(), one) == hashWith(SHA256(), convert(one))
     assert hashWith(Blake2b(256), dog) != hashWith(Blake2s(256), dog)
-    assert (hashBlockSize(SHA256()), hashBlockSize(SHA512()), hashBlockSize(SHA3_256())) == (64, 128, 136)
+    assert (
+        (hashBlockSize(SHA256()), hashBlockSize(SHA512()), hashBlockSize(SHA3_256()))
+        == (64, 128, 136)
+    )
     assert "multiple of 8" in str(raised(() => hashWith(SHAKE128(7), dog)))
 
 
 macs: T.List[T.Any] = [
     (MD5(), "74e6f7298a9c2d168935f58c001bad88", "80070713463e7749b90c2dc24911e275"),
-    (SHA1(), "fbdb1d1b18aa6c08324b7d64b71fb76370690e1d", "de7c9b85b8b78aa6bc8a7a36f70a90701c9db4d9"),
+    (
+        SHA1(),
+        "fbdb1d1b18aa6c08324b7d64b71fb76370690e1d",
+        "de7c9b85b8b78aa6bc8a7a36f70a90701c9db4d9",
+    ),
     (
         SHA256(),
         "b613679a0814d9ec772f95d778c35fc5ff1697c493715653c6c712144292c5ad",
@@ -249,7 +282,9 @@ def test_hmac(alg: T.Any, of_empty: str, of_dog: str) -> None:
     assert show(hmac(alg, b"", b"").hmacGetDigest) == of_empty
     code = hmac(alg, b"key", dog)
     assert convert(code).hex() == of_dog
-    assert code == HMAC.hmacLazy(alg, b"key", [dog[:3], dog[3:]]) != hmac(alg, b"key", cog)
+    assert (
+        code == HMAC.hmacLazy(alg, b"key", [dog[:3], dog[3:]]) != hmac(alg, b"key", cog)
+    )
     assert hash(code) == hash(hmac(alg, b"key", dog))
 
 
@@ -257,8 +292,14 @@ def test_hmac_against_python() -> None:
     import hmac as python_hmac
 
     keys = [bytes(range(n)) for n in (1, 63, 64, 65, 128, 129, 200)]
-    assert all(convert(hmac(SHA256(), k, dog)) == python_hmac.new(k, dog, "sha256").digest() for k in keys)
-    assert all(convert(hmac(SHA3_512(), k, dog)) == python_hmac.new(k, dog, "sha3_512").digest() for k in keys)
+    assert all(
+        convert(hmac(SHA256(), k, dog)) == python_hmac.new(k, dog, "sha256").digest()
+        for k in keys
+    )
+    assert all(
+        convert(hmac(SHA3_512(), k, dog)) == python_hmac.new(k, dog, "sha3_512").digest()
+        for k in keys
+    )
 
 
 pbkdf2: T.List[T.Any] = [
@@ -272,7 +313,13 @@ pbkdf2: T.List[T.Any] = [
         "3d2eec4fe41c849b80c8d83662c0e44a8b291a964cf2f07038",
     ),
     (SHA1(), b"pass\x00word", b"sa\x00lt", 4096, "56fa6aa75548099dcc37d7f03425e0c3"),
-    (SHA256(), b"password", b"salt", 2, "ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43"),
+    (
+        SHA256(),
+        b"password",
+        b"salt",
+        2,
+        "ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43",
+    ),
     (
         SHA256(),
         b"passwordPASSWORDpassword",
@@ -280,9 +327,27 @@ pbkdf2: T.List[T.Any] = [
         4096,
         "348c89dbcbd32b2f32d814b8116e84cf2b17347ebc1800181c4e2a1fb8dd53e1c635518c7dac47e9",
     ),
-    (SHA512(), b"password", b"salt", 1, "867f70cf1ade02cff3752599a3a53dc4af34c7a669815ae5d513554e1c8cf252"),
-    (SHA512(), b"password", b"salt", 2, "e1d9c16aa681708a45f5c7c4e215ceb66e011a2e9f0040713f18aefdb866d53c"),
-    (SHA512(), b"password", b"salt", 4096, "d197b1b33db0143e018b12f3d1d1479e6cdebdcc97c5c0f87f6902e072f457b5"),
+    (
+        SHA512(),
+        b"password",
+        b"salt",
+        1,
+        "867f70cf1ade02cff3752599a3a53dc4af34c7a669815ae5d513554e1c8cf252",
+    ),
+    (
+        SHA512(),
+        b"password",
+        b"salt",
+        2,
+        "e1d9c16aa681708a45f5c7c4e215ceb66e011a2e9f0040713f18aefdb866d53c",
+    ),
+    (
+        SHA512(),
+        b"password",
+        b"salt",
+        4096,
+        "d197b1b33db0143e018b12f3d1d1479e6cdebdcc97c5c0f87f6902e072f457b5",
+    ),
     (
         SHA512(),
         b"passwordPASSWORDpassword",
@@ -294,7 +359,13 @@ pbkdf2: T.List[T.Any] = [
 
 
 @pytest.mark.parametrize("alg, password, salt, iterations, expected", pbkdf2)
-def test_pbkdf2(alg: T.Any, password: bytes, salt: bytes, iterations: int, expected: str) -> None:
+def test_pbkdf2(
+    alg: T.Any,
+    password: bytes,
+    salt: bytes,
+    iterations: int,
+    expected: str,
+) -> None:
     params = PBKDF2.Parameters(iterations, len(expected) // 2)
     assert PBKDF2.generate(PBKDF2.prfHMAC(alg), params, password, salt).hex() == expected
     if iterations < 10:
@@ -308,7 +379,12 @@ def test_pbkdf2_fast() -> None:
     assert PBKDF2.fastPBKDF2_SHA1(params, b"password", b"salt").hex() == "ea6c014dc7"
     assert PBKDF2.fastPBKDF2_SHA256(params, b"password", b"salt").hex() == "ae4d0c95af"
     assert PBKDF2.fastPBKDF2_SHA512(params, b"password", b"salt").hex() == "e1d9c16aa6"
-    assert PBKDF2.generate(PBKDF2.prfHMAC(Blake2b_256()), PBKDF2.Parameters(3, 0), b"p", b"s") == b""
+    assert (
+        PBKDF2.generate(
+            PBKDF2.prfHMAC(Blake2b_256()), PBKDF2.Parameters(3, 0), b"p", b"s"
+        )
+        == b""
+    )
 
 
 scrypts: T.List[T.Any] = [
@@ -334,13 +410,21 @@ scrypts: T.List[T.Any] = [
 
 
 @pytest.mark.parametrize("params, password, salt, expected", scrypts)
-def test_scrypt(params: Scrypt.Parameters, password: bytes, salt: bytes, expected: str) -> None:
+def test_scrypt(
+    params: Scrypt.Parameters,
+    password: bytes,
+    salt: bytes,
+    expected: str,
+) -> None:
     assert Scrypt.generate(params, password, salt).hex() == expected
 
 
 def test_scrypt_memory() -> None:
     # (64 MiB, which is more than hashlib lets it have by default)
-    assert len(Scrypt.generate(Scrypt.Parameters(2**16, 8, 1, 32), b"password", b"salt")) == 32
+    assert (
+        len(Scrypt.generate(Scrypt.Parameters(2**16, 8, 1, 32), b"password", b"salt"))
+        == 32
+    )
 
 
 # (from RFC 5869)
@@ -352,7 +436,11 @@ def test_hkdf() -> None:
     assert HKDF.expand(prk, info, 5).hex() == okm[:10]
     assert HKDF.expand(prk, info, 0) == b""
     long = HKDF.extract(SHA256(), bytes(range(0x60, 0xb0)), bytes(range(80)))
-    assert HKDF.expand(long, bytes(range(0xb0, 0x100)), 82).hex().startswith("b11e398dc80327a1c8e7f78c596a4934")
+    assert (
+        HKDF.expand(long, bytes(range(0xb0, 0x100)), 82)
+        .hex()
+        .startswith("b11e398dc80327a1c8e7f78c596a4934")
+    )
     assert len(HKDF.expand(long, b"", 255 * 32)) == 255 * 32
     assert "can't make" in str(raised(() => HKDF.expand(long, b"", 255 * 32 + 1)))
     assert HKDF.toPRK(SHA256(), convert(prk)) == Just(prk)
@@ -362,16 +450,22 @@ def test_hkdf() -> None:
 
 def test_hotp() -> None:
     key = b"12345678901234567890"
-    codes = [755224, 287082, 359152, 969429, 338314, 254676, 287922, 162583, 399871, 520489]
+    codes = [
+        755224, 287082, 359152, 969429, 338314, 254676, 287922, 162583, 399871, 520489
+    ]
     assert [hotp(SHA1(), OTP6(), key, i) for i in range(10)] == codes
-    again = (window, start, passwords) => resynchronize(SHA1(), OTP6(), window, key, start, passwords)
+    again = (window, start, passwords) => resynchronize(
+        SHA1(), OTP6(), window, key, start, passwords
+    )
     assert again(0, 3, (codes[3], [])) == Just(4)
     assert again(5, 0, (codes[4], codes[5:7])) == Just(7)
     assert again(3, 0, (codes[4], [])) == nothing
     assert again(5, 0, (codes[4], [codes[6]])) == nothing
 
 
-def eight(alg: T.Any) -> TOTPParams = fromRight(defaultTOTPParams, mkTOTPParams(alg, 0, 30, OTP8(), TwoSteps()))
+def eight(alg: T.Any) -> TOTPParams = fromRight(
+    defaultTOTPParams, mkTOTPParams(alg, 0, 30, OTP8(), TwoSteps())
+)
 
 
 # (from RFC 6238, whose keys are the digits over and over, as long as the hash is)
@@ -390,7 +484,9 @@ def test_totp() -> None:
     code = totp(defaultTOTPParams, key, 1000)
     # (1000 is 10 seconds into its step)
     shifts = [-71, -70, 0, 79, 80]
-    assert [totpVerify(defaultTOTPParams, key, 1000 + t, code) for t in shifts] == [False, True, True, True, False]
+    assert [totpVerify(defaultTOTPParams, key, 1000 + t, code) for t in shifts] == [
+        False, True, True, True, False
+    ]
     steps = [mkTOTPParams(SHA1(), 0, x, OTP6(), TwoSteps()) for x in (0, 301)]
     assert steps == [
         Left("Time step must be greater than zero"),
@@ -408,15 +504,26 @@ def test_random_bytes() -> None:
 
 def test_byte_arrays() -> None:
     assert BA.unpack(BA.pack([1, 2])) == [1, 2]
-    assert BA.cons(1, b"\2") == BA.snoc(b"\1", 2) == BA.concat([b"\1", bytearray(b"\2")]) == b"\1\2"
+    assert (
+        BA.cons(1, b"\2")
+        == BA.snoc(b"\1", 2)
+        == BA.concat([b"\1", bytearray(b"\2")])
+        == b"\1\2"
+    )
     assert (BA.uncons(b"ab"), BA.uncons(b"")) == (Just((97, b"b")), nothing)
-    assert (BA.take(1, b"abc"), BA.drop(1, b"abc"), BA.splitAt(-1, b"ab")) == (b"a", b"bc", (b"", b"ab"))
+    assert (BA.take(1, b"abc"), BA.drop(1, b"abc"), BA.splitAt(-1, b"ab")) == (
+        b"a", b"bc", (b"", b"ab")
+    )
     assert BA.span((.<98), b"abab") == (b"a", b"bab")
     assert BA.xor(b"\x0f\xff", b"\x01\x01\x01") == b"\x0e\xfe"
     assert BA.reverse(b"abc") == b"cba"
-    assert (BA.replicate(2, 1), BA.zero(2), BA.null(BA.empty)) == (b"\1\1", b"\0\0", True)
+    assert (BA.replicate(2, 1), BA.zero(2), BA.null(BA.empty)) == (
+        b"\1\1", b"\0\0", True
+    )
     assert BA.any((.==97), b"ab") and not BA.all((.==97), b"ab")
-    assert constEq(hashWith(MD5(), dog), convert(hashWith(MD5(), dog))) and not constEq(b"a", b"ab")
+    assert constEq(hashWith(MD5(), dog), convert(hashWith(MD5(), dog))) and not constEq(
+        b"a", b"ab"
+    )
     assert BA.eq(memoryview(b"a"), b"a") and BA.length(hashWith(MD5(), dog)) == 16
     assert raised(() => BA.index(b"a", -1)) `isinstance` IndexError
 
@@ -424,10 +531,15 @@ def test_byte_arrays() -> None:
 def test_scrubbed_bytes() -> None:
     secret = ScrubbedBytes(b"secret")
     assert (show(secret), str(secret), repr(secret)) == ("<scrubbed-bytes>",) * 3
-    assert secret == ScrubbedBytes(b"secret") and secret == b"secret" and secret != b"other"
+    assert (
+        secret == ScrubbedBytes(b"secret") and secret == b"secret" and secret != b"other"
+    )
     assert type(convert(secret)) is bytes and convert(secret) == b"secret"
     assert hash(secret) == hash(b"secret")
-    assert convert(secret <> b"!") == b"secret!" and show(secret <> b"!") == "<scrubbed-bytes>"
+    assert (
+        convert(secret <> b"!") == b"secret!"
+        and show(secret <> b"!") == "<scrubbed-bytes>"
+    )
 
 
 def test_encoding() -> None:
@@ -442,17 +554,36 @@ def test_encoding() -> None:
     ]
     rand = random.Random(1)
     inputs = [bytes(rand.randrange(256) for _ in range(n)) for n in range(20)]
-    assert all(convertFromBase(base, convertToBase(base, b)) == Right(b) for base in bases for b in inputs)
+    assert all(
+        convertFromBase(base, convertToBase(base, b)) == Right(b)
+        for base in bases
+        for b in inputs
+    )
 
 
 def test_encoding_errors() -> None:
     assert convertFromBase(Base64(), b"!!!") == Left("base64: input: invalid length")
-    assert convertFromBase(Base64(), b"ab!=") == Left("base64: input: invalid encoding at offset: 2")
-    assert convertFromBase(Base64(), b"a=bc") == Left("base64: input: invalid encoding at offset: 1")
+    assert convertFromBase(Base64(), b"ab!=") == Left(
+        "base64: input: invalid encoding at offset: 2"
+    )
+    assert convertFromBase(Base64(), b"a=bc") == Left(
+        "base64: input: invalid encoding at offset: 1"
+    )
     assert convertFromBase(Base16(), b"abc") == Left("base16: input: invalid length")
-    assert convertFromBase(Base16(), b"0g") == Left("base16: input: invalid encoding at offset: 1")
-    assert convertFromBase(Base32(), b"mzxw6===") == Left("base32: input: invalid encoding at offset: 0")
+    assert convertFromBase(Base16(), b"0g") == Left(
+        "base16: input: invalid encoding at offset: 1"
+    )
+    assert convertFromBase(Base32(), b"mzxw6===") == Left(
+        "base32: input: invalid encoding at offset: 0"
+    )
     assert convertFromBase(Base32(), b"MZXW6===") == Right(b"foo")
-    assert all(convertFromBase(Base32(), b"A" * (8 - n) + b"=" * n) `isinstance` Left for n in (2, 5, 7, 8))
-    assert convertFromBase(Base64URLUnpadded(), b"a") == Left("base64URL unpadded: input: invalid length")
-    assert convertFromBase(Base64OpenBSD(), b"a+") == Left("base64 unpadded: input: invalid encoding at offset: 1")
+    assert all(
+        convertFromBase(Base32(), b"A" * (8 - n) + b"=" * n) `isinstance` Left
+        for n in (2, 5, 7, 8)
+    )
+    assert convertFromBase(Base64URLUnpadded(), b"a") == Left(
+        "base64URL unpadded: input: invalid length"
+    )
+    assert convertFromBase(Base64OpenBSD(), b"a+") == Left(
+        "base64 unpadded: input: invalid encoding at offset: 1"
+    )

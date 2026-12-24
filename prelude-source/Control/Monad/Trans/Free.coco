@@ -61,9 +61,14 @@ data FreeT[F, M, A](action: T.Any) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> FreeT[T.Any, T.Any, B] = FreeT(pure(Pure(x)))
 
-    def __fmap__[B](self, func: A -> B) -> FreeT[F, M, B] = self.__bind__(a => FreeT(pure(Pure(func(a)))))
+    def __fmap__[B](self, func: A -> B) -> FreeT[F, M, B] = self.__bind__(
+        a => FreeT(pure(Pure(func(a))))
+    )
 
-    def __bind__[B](self, func: A -> FreeT[F, M, B]) -> FreeT[F, M, B] = FreeT(Bind(self, func))
+    def __bind__[B](
+        self,
+        func: A -> FreeT[F, M, B],
+    ) -> FreeT[F, M, B] = FreeT(Bind(self, func))
 
     @staticmethod
     def __lift__(m: T.Any) -> FreeT = FreeT(fmap(Pure, m))
@@ -148,7 +153,9 @@ def _later(func: T.Any -> T.Any) -> (T.Any -> FreeT) =
 
 def _fold_step(on_pure: T.Any -> T.Any, on_free: T.Any -> T.Any, m: T.Any) -> T.Any =
     """runFreeT(m) >>= on_pure for a result, or on_free for an instruction."""
-    runFreeT(m) `bind` (step => on_pure(step.x) if step `isinstance` Pure else on_free(step.fx))
+    runFreeT(m) `bind` (
+        step => on_pure(step.x) if step `isinstance` Pure else on_free(step.fx)
+    )
 
 
 def iterT(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
@@ -165,8 +172,14 @@ def _suspended(func: T.Any -> T.Any, x: T.Any) -> T.Any =
     DeferredBind(pure(x), func)
 
 
-def _over(step_action: T.Any, on_pure: T.Any -> T.Any, on_free: T.Any -> T.Any) -> T.Any =
-    lift(step_action) `bind` (step => on_pure(step.x) if step `isinstance` Pure else on_free(step.fx))
+def _over(
+    step_action: T.Any,
+    on_pure: T.Any -> T.Any,
+    on_free: T.Any -> T.Any,
+) -> T.Any =
+    lift(step_action) `bind` (
+        step => on_pure(step.x) if step `isinstance` Pure else on_free(step.fx)
+    )
 
 
 def iterTM(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
@@ -205,7 +218,11 @@ def transFreeT(nat: T.Any -> T.Any, m: T.Any) -> FreeT =
     transFreeT :: (Monad m, Functor g) => (forall a. f a -> g a) -> FreeT f m b -> FreeT g m b
     -- translates every instruction with nat
     """
-    FreeT(_fold_step(Pure ..> pure, fx => pure(Free(fmap(_later(transFreeT$(nat)), nat(fx)))), m))
+    FreeT(
+        _fold_step(
+            Pure ..> pure, fx => pure(Free(fmap(_later(transFreeT$(nat)), nat(fx)))), m
+        )
+    )
 
 
 def joinFreeT(m: T.Any) -> T.Any =
@@ -230,7 +247,9 @@ def cutoff(n: int, m: T.Any) -> FreeT =
     """
     FreeT(
         pure(Pure(nothing)) if n <= 0
-        else _fold_step(Just ..> Pure ..> pure, fx => pure(Free(fmap(_later(cutoff$(n - 1)), fx))), m)
+        else _fold_step(
+            Just ..> Pure ..> pure, fx => pure(Free(fmap(_later(cutoff$(n - 1)), fx))), m
+        )
     )
 
 
@@ -240,7 +259,9 @@ def partialIterT(n: int, nat: T.Any -> T.Any, m: T.Any) -> FreeT =
     -- interprets the first n instructions with nat, and leaves the rest
     """
     asFreeT(m) if n <= 0 else FreeT(
-        _fold_step(Pure ..> pure, fx => nat(fx) `bind` partialIterT$(n - 1, nat) ..> runFreeT, m)
+        _fold_step(
+            Pure ..> pure, fx => nat(fx) `bind` partialIterT$(n - 1, nat) ..> runFreeT, m
+        )
     )
 
 
@@ -250,7 +271,9 @@ def intersperseT(fx: T.Any, m: T.Any) -> FreeT =
     -- runs the instruction fx between every two instructions of m
     """
     FreeT(_fold_step(
-        Pure ..> pure, step => pure(Free(fmap(_later(iterTM$(_with_instruction$(fx))), step))), m
+        Pure ..> pure,
+        step => pure(Free(fmap(_later(iterTM$(_with_instruction$(fx))), step))),
+        m,
     ))
 
 
@@ -264,7 +287,9 @@ def intercalateT(sep: T.Any, m: T.Any) -> T.Any =
     intercalateT :: (Monad m, MonadTrans t, Monad (t m)) => t m a -> FreeT (t m) m b -> t m b
     -- runs m's instructions as actions, with sep between every two
     """
-    _over(runFreeT(m), pure, fx => fx `bind` iterTM$(rest => sep `bind` (_ => join(rest))))
+    _over(
+        runFreeT(m), pure, fx => fx `bind` iterTM$(rest => sep `bind` (_ => join(rest)))
+    )
 
 
 # For FreeT over Identity (Haskell's Free f, from this module):

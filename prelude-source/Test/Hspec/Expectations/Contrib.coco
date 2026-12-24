@@ -13,7 +13,11 @@ def annotate[A](message: str, action: IO[A]) -> IO[A] =
     -- puts the message before what any failure says
     """
     handle(
-        (def (failure: HUnitFailure) => throwIO(HUnitFailure(_annotated(message, failure.reason), failure.location))),
+        (
+            def (failure: HUnitFailure) => throwIO(
+                HUnitFailure(_annotated(message, failure.reason), failure.location)
+            )
+        ),
         action,
     )
 

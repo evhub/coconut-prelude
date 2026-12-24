@@ -17,7 +17,16 @@ from prelude.base.classes import mappend
 from prelude.base.io import IO, unIO
 from prelude.base.types import Either, Left, Right
 from prelude.Data.Maybe import fromMaybe
-from prelude.Data.Aeson import Array, Bool, encodePretty, Null, Number, Object, String, Value
+from prelude.Data.Aeson import (
+    Array,
+    Bool,
+    encodePretty,
+    Null,
+    Number,
+    Object,
+    String,
+    Value,
+)
 from prelude.Dhall.Core import throws
 from prelude.Dhall.Eval import alphaNormalize, normalize
 from prelude.Dhall.Import import load
@@ -26,7 +35,19 @@ from prelude.Dhall.Lint import useToMap
 from prelude.Dhall.Parser import exprFromText
 from prelude.Dhall.Pretty import \pretty
 from prelude.Dhall.Syntax import (
-    App, BoolLit, Builtin, Const, DoubleLit, Expr, Field, IntegerLit, Lam, ListLit, NaturalLit, overSubExpressions, Pi,
+    App,
+    BoolLit,
+    Builtin,
+    Const,
+    DoubleLit,
+    Expr,
+    Field,
+    IntegerLit,
+    Lam,
+    ListLit,
+    NaturalLit,
+    overSubExpressions,
+    Pi,
     Record, RecordLit, Some, TextLit, Union, Var,
 )
 import prelude.Dhall.Syntax as D
@@ -72,7 +93,13 @@ class CompileError(Exception):
     -- why JSON isn't of a type: where in it, what was expected, and what's there
     """
 
-    def __init__(self, message: str, expected: Expr, value: Value? = None, path: Path = ()):
+    def __init__(
+        self,
+        message: str,
+        expected: Expr,
+        value: Value? = None,
+        path: Path = (),
+    ):
         super().__init__(message, expected, value, path)
         self.message = message  # NOQA (exceptions have to be mutable)
         self.expected = expected  # NOQA (exceptions have to be mutable)
@@ -80,8 +107,14 @@ class CompileError(Exception):
         self.path = path  # NOQA (exceptions have to be mutable)
 
     def __str__(self) -> str:
-        where_ = "$" + "".join(f"[{part}]" if part `isinstance` int else f".{part}" for part in self.path)
-        shown = f"\n\nJSON:\n{encodePretty(self.value).decode()}" if self.value is not None else ""
+        where_ = "$" + "".join(
+            f"[{part}]" if part `isinstance` int else f".{part}" for part in self.path
+        )
+        shown = (
+            f"\n\nJSON:\n{encodePretty(self.value).decode()}"
+            if self.value is not None
+            else ""
+        )
         return f"\nError: {where_}: {self.message}\n\nExpected Dhall type:\n{\pretty(self.expected)}{shown}\n"
 
 
@@ -140,7 +173,9 @@ union Schema:
             case(schema, OfUnion((False, 0, False))) = schema
             case(OfRecord(xs), OfRecord(ys)) = OfRecord({
                 name: (
-                    xs[name].__mappend__(ys[name]) if name in xs and name in ys else _missing(xs.get(name) ?? ys[name])
+                    xs[name].__mappend__(ys[name])
+                    if name in xs and name in ys
+                    else _missing(xs.get(name) ?? ys[name])
                 )
                 for name in sorted({*xs, *ys})
             })
@@ -155,7 +190,9 @@ union Schema:
 
 
 #: The types of numbers, where each has the ones before it.
-_NUMBERS = [("", D.Bool), ("Natural", D.Natural), ("Integer", D.Integer), ("Double", D.Double)]
+_NUMBERS = [
+    ("", D.Bool), ("Natural", D.Natural), ("Integer", D.Integer), ("Double", D.Double)
+]
 
 
 def _missing(x: Schema) -> Schema = x.__mappend__(OfOptional(OfUnion((False, 0, False))))
@@ -175,8 +212,12 @@ case def inferSchema:
     inferSchema :: Value -> Schema
     """
     type(x: Value) -> Schema
-    case(Object(fields)) = OfRecord({name: inferSchema(x) for name, x in sorted(fields.items())})
-    case(Array(xs)) = OfList(reduce(mappend, map(inferSchema, xs), OfUnion((False, 0, False))))
+    case(Object(fields)) = OfRecord(
+        {name: inferSchema(x) for name, x in sorted(fields.items())}
+    )
+    case(Array(xs)) = OfList(
+        reduce(mappend, map(inferSchema, xs), OfUnion((False, 0, False)))
+    )
     case(String(_)) = OfText()
     case(Bool(_)) = OfBool()
     case(Null()) = OfOptional(OfUnion((False, 0, False)))
@@ -193,7 +234,9 @@ case def schemaToDhallType:
     case(OfText()) = D.Text
     case(OfList(x)) = App(D.List, schemaToDhallType(x))
     case(OfOptional(x)) = App(D.Optional, schemaToDhallType(x))
-    case(OfRecord(fields)) = Record({name: schemaToDhallType(x) for name, x in fields.items()})
+    case(OfRecord(fields)) = Record(
+        {name: schemaToDhallType(x) for name, x in fields.items()}
+    )
     case(OfUnion((has_bool, kind, has_text))) = Union(dict(
         ([("Bool", D.Bool)] if has_bool else [])
         + ([_NUMBERS[kind]] if kind else [])
@@ -202,25 +245,38 @@ case def schemaToDhallType:
     case(ArbitraryJSON()) = alphaNormalize(_json_type(JSON_FIELDS[0]))
 
 
-def _json_type(fields: Expr) -> Expr = Pi("JSON", Const("Type"), Pi("json", fields, Var("JSON")))
+def _json_type(fields: Expr) -> Expr = Pi(
+    "JSON", Const("Type"), Pi("json", fields, Var("JSON"))
+)
 
 
 # Expressions:
 
 
-def dhallFromJSON(tp: Expr, value: Value, conversion: Conversion = defaultConversion) -> Either[CompileError, Expr]:
+def dhallFromJSON(
+    tp: Expr,
+    value: Value,
+    conversion: Conversion = defaultConversion,
+) -> Either[CompileError, Expr]:
     """
     dhallFromJSON :: Conversion -> ExprX -> Value -> Either CompileError ExprX
     -- the expression of a type that's a value
     """
     try:
-        return Right(_with_to_map(_expression(conversion, (), alphaNormalize(normalize(tp)), value)))
+        return Right(
+            _with_to_map(
+                _expression(conversion, (), alphaNormalize(normalize(tp)), value)
+            )
+        )
     except CompileError as err:
         return Left(err)
 
 
 def _mismatch(
-    tp: Expr, value: Value, path: Path, message: str = "Dhall type expression and JSON value do not match"
+    tp: Expr,
+    value: Value,
+    path: Path,
+    message: str = "Dhall type expression and JSON value do not match",
 ) -> Expr:
     raise CompileError(message, tp, value, path)
 
@@ -238,12 +294,20 @@ case def _expression:
                 f"Key(s) {', '.join(extra)} are in the JSON object but not in the expected record type",
             )
         return RecordLit(
-            {name: _field_of(options, path, name, field_type, value) for name, field_type in types.items()}
+            {
+                name: _field_of(options, path, name, field_type, value)
+                for name, field_type in types.items()
+            }
         )
     case(options, path, Record(_) as tp, Array(xs) as value):
         entries = [_entry(x) for x in xs]
         if options.noKeyValArr:
-            return _mismatch(tp, value, path, "Arrays of keys and values can't be records, with noKeyValArr")
+            return _mismatch(
+                tp,
+                value,
+                path,
+                "Arrays of keys and values can't be records, with noKeyValArr",
+            )
         if None in entries:
             return _mismatch(tp, value, path)
         return _expression(options, path, tp, Object(frozendict(entries)))  # type: ignore
@@ -254,27 +318,60 @@ case def _expression:
             return _mismatch(tp, value, path)
         key = _key_maker(types["mapKey"]) ?? (_ => _mismatch(tp, value, path))
         return ListLit(None if xs else tp, tuple(
-            RecordLit({"mapKey": key(name), "mapValue": _expression(options, (*path, name), types["mapValue"], x)})
+            RecordLit(
+                {
+                    "mapKey": key(name),
+                    "mapValue": _expression(
+                        options, (*path, name), types["mapValue"], x
+                    ),
+                }
+            )
             for name, x in sorted(xs.items())
         ))
     case(options, path, App(Builtin("List"), inner) as tp, Array(xs)) =
-        ListLit(None if xs else tp, tuple(_expression(options, (*path, i), inner, x) for i, x in enumerate(xs)))
-    case(options, _, App(Builtin("List"), _) as tp, Null() if options.omissibleLists) = ListLit(tp, ())
-    case(_, _, Builtin("Natural"), Number(n) if int(n) == n and n >= 0) = NaturalLit(int(n))
+        ListLit(
+            None if xs else tp,
+            tuple(_expression(options, (*path, i), inner, x) for i, x in enumerate(xs)),
+        )
+    case(
+        options,
+        _,
+        App(Builtin("List"), _) as tp,
+        Null() if options.omissibleLists
+    ) = ListLit(tp, ())
+    case(
+        _,
+        _,
+        Builtin("Natural"),
+        Number(n) if int(n) == n and n >= 0
+    ) = NaturalLit(int(n))
     case(_, _, Builtin("Integer"), Number(n) if int(n) == n) = IntegerLit(int(n))
     case(_, _, Builtin("Double"), Number(n)) = DoubleLit(float(n))
     case(_, _, Builtin("Text"), String(x)) = TextLit((), x)
     case(_, _, Builtin("Bool"), Bool(x)) = BoolLit(x)
     case(_, _, App(Builtin("Optional"), inner), Null()) = App(D.None_, inner)
-    case(options, path, App(Builtin("Optional"), inner), value) = Some(_expression(options, path, inner, value))
+    case(
+        options,
+        path,
+        App(Builtin("Optional"), inner),
+        value,
+    ) = Some(_expression(options, path, inner, value))
     case(_, path, tp, value) = (
         _mismatch(tp, value, path) if not kinds
         else Lam("JSON", Const("Type"), Lam("json", kinds[0], _arbitrary("integer" in kinds[0].fields, value)))
     ) where:
-        kinds = [fields for fields in JSON_FIELDS if alphaNormalize(_json_type(fields)) == tp]
+        kinds = [
+            fields for fields in JSON_FIELDS if alphaNormalize(_json_type(fields)) == tp
+        ]
 
 
-def _field_of(options: Conversion, path: Path, name: str, tp: Expr, value: Value) -> Expr =
+def _field_of(
+    options: Conversion,
+    path: Path,
+    name: str,
+    tp: Expr,
+    value: Value,
+) -> Expr =
     """What a field of a record is, which might not be in an object."""
     match (T.cast(Object, value).items.get(name), tp):
         case (None, App(Builtin("Optional"), inner)) = App(D.None_, inner)
@@ -305,7 +402,9 @@ def _alternative(options: Conversion, path: Path, tp: Expr, value: Value) -> Exp
         for e in _tried(options, path, tp, name, inner, value)
     ]
     if options.unions == UNone():
-        raise CompileError("the Dhall type has a union, which can't be used with UNone", tp)
+        raise CompileError(
+            "the Dhall type has a union, which can't be used with UNone", tp
+        )
     if not found:
         return _mismatch(tp, value, path)
     if options.unions == UStrict() and len(found) > 1:
@@ -313,12 +412,21 @@ def _alternative(options: Conversion, path: Path, tp: Expr, value: Value) -> Exp
             tp,
             value,
             path,
-            "More than one union component type matches the JSON value: " + ", ".join(map(\pretty, found))
+            "More than one union component type matches the JSON value: " + ", ".join(
+                map(\pretty, found)
+            )
         )
     return found[0]
 
 
-def _tried(options: Conversion, path: Path, tp: Expr, name: str, inner: Expr?, value: Value) -> Expr[]:
+def _tried(
+    options: Conversion,
+    path: Path,
+    tp: Expr,
+    name: str,
+    inner: Expr?,
+    value: Value,
+) -> Expr[]:
     """A value as an alternative, if it can be."""
     if inner is None:
         return [Field(tp, name)] if value == String(name) else []
@@ -336,10 +444,18 @@ case def _arbitrary:
     case(_, String(x)) = _made("string", TextLit((), x))
     case(False, Number(n)) = _made("number", DoubleLit(float(n)))
     case(True, Number(n)) = (
-        _made("integer", IntegerLit(int(n))) if int(n) == n else _made("double", DoubleLit(float(n)))
+        _made("integer", IntegerLit(int(n)))
+        if int(n) == n
+        else _made("double", DoubleLit(float(n)))
     )
     case(integers, Array(xs)) =
-        _made("array", ListLit(None if xs else App(D.List, Var("JSON")), tuple(_arbitrary(integers, x) for x in xs)))
+        _made(
+            "array",
+            ListLit(
+                None if xs else App(D.List, Var("JSON")),
+                tuple(_arbitrary(integers, x) for x in xs),
+            ),
+        )
     case(integers, Object(xs)) =
         _made("object", ListLit(None if xs else App(D.List, Record({"mapKey": D.Text, "mapValue": Var("JSON")})), tuple(
             RecordLit({"mapKey": TextLit((), name), "mapValue": _arbitrary(integers, x)})

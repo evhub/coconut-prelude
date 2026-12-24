@@ -7,14 +7,35 @@ import typing as T
 from prelude.base.classes import \pure
 from prelude.base.do_notation import do
 from prelude.Commonmark.Tokens import LineEnd, Spaces, Tok, posLT
-from prelude.Commonmark.TokParsers import guard_, satisfyWord, symbol, takeWhileTok, whitespace, withRaw
-from prelude.Text.Parsec import Parsec, lazy, SourcePos, choice, getPosition, many, optional, try_
+from prelude.Commonmark.TokParsers import (
+    guard_,
+    satisfyWord,
+    symbol,
+    takeWhileTok,
+    whitespace,
+    withRaw,
+)
+from prelude.Text.Parsec import (
+    Parsec,
+    lazy,
+    SourcePos,
+    choice,
+    getPosition,
+    many,
+    optional,
+    try_,
+)
 
 
 type _Toks = T.List[Tok]
 
 
-data Enders(comment: SourcePos?, processing: SourcePos?, declaration: SourcePos?, cdata: SourcePos?):
+data Enders(
+    comment: SourcePos?,
+    processing: SourcePos?,
+    declaration: SourcePos?,
+    cdata: SourcePos?,
+):
     """
     data Enders
     -- where the last "-->", "?>", ">", and "]]>" of some tokens are, so that
@@ -67,7 +88,17 @@ async def _tag_name() -> Parsec[T.Any]:
 @do
 async def _attribute_name() -> Parsec[T.Any]:
     await choice([satisfyWord(_is_name), symbol("_"), symbol(":")])
-    return many(choice([satisfyWord(str.isascii), symbol("_"), symbol("-"), symbol("."), symbol(":")]))
+    return many(
+        choice(
+            [
+                satisfyWord(str.isascii),
+                symbol("_"),
+                symbol("-"),
+                symbol("."),
+                symbol(":"),
+            ]
+        )
+    )
 
 
 #: htmlAttributeName :: ParsecT [Tok] s m [Tok]
@@ -89,7 +120,9 @@ htmlDoubleQuotedAttributeValue: Parsec[_Toks] = _quoted('"')
 
 
 def _unquoted(tok: Tok) -> bool =
-    not tok.tokType `isinstance` (Spaces, LineEnd) and tok.tokContents not in ("<", ">", "=", "`", "'", '"')
+    not tok.tokType `isinstance` (Spaces, LineEnd) and tok.tokContents not in (
+        "<", ">", "=", "`", "'", '"'
+    )
 
 
 @lazy
@@ -101,7 +134,9 @@ async def _some_unquoted() -> Parsec[_Toks]:
 
 
 #: htmlAttributeValue :: ParsecT [Tok] s m [Tok]
-htmlAttributeValue: Parsec[_Toks] = choice([_some_unquoted, _quoted("'"), htmlDoubleQuotedAttributeValue])
+htmlAttributeValue: Parsec[_Toks] = choice(
+    [_some_unquoted, _quoted("'"), htmlDoubleQuotedAttributeValue]
+)
 
 
 @lazy

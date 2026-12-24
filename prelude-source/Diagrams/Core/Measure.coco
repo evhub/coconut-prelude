@@ -22,7 +22,9 @@ data Measured[A](unmeasure: (float, float, float) -> A) from Monadic[A], LiftedN
     -- from the sizes of a local unit, a global unit, and a normalized unit
     """
 
-    def __fmap__[B](self, func: A -> B) -> Measured[B] = Measured(self.unmeasure ..> func)
+    def __fmap__[B](self, func: A -> B) -> Measured[B] = Measured(
+        self.unmeasure ..> func
+    )
 
     @staticmethod
     def __pure__[B](x: B) -> Measured[B] = Measured((_l, _g, _n) => x)
@@ -30,7 +32,9 @@ data Measured[A](unmeasure: (float, float, float) -> A) from Monadic[A], LiftedN
     def __bind__[B](self, func: A -> Measured[B]) -> Measured[B] =
         Measured((l, g, n) => func(self.unmeasure(l, g, n)).unmeasure(l, g, n))
 
-    def __mappend__(self, other: Measured[A]) -> Measured[A] = liftA2(mappend, self, other)
+    def __mappend__(self, other: Measured[A]) -> Measured[A] = liftA2(
+        mappend, self, other
+    )
 
     @staticmethod
     def __mempty__() -> Measured[T.Any] = Measured.__pure__(mempty)

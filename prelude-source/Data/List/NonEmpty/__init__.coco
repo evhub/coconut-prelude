@@ -32,13 +32,17 @@ data NonEmpty[A](head: A, tail: T.List[A]) from Monadic[A]:
 
     def __toList__(self) -> A[] = [self.head] + self.tail
 
-    def __fmap__[B](self, func: A -> B) -> NonEmpty[B] = NonEmpty(func(self.head), [func(x) for x in self.tail])
+    def __fmap__[B](self, func: A -> B) -> NonEmpty[B] = NonEmpty(
+        func(self.head), [func(x) for x in self.tail]
+    )
 
     def __extract__(self) -> A = self.head
 
     def __duplicate__(self) -> NonEmpty[NonEmpty[A]] =
         """The nonempty suffixes (the Comonad instance)."""
-        NonEmpty(self, [NonEmpty(x, self.tail[i + 1 :]) for i, x in enumerate(self.tail)])
+        NonEmpty(
+            self, [NonEmpty(x, self.tail[i + 1 :]) for i, x in enumerate(self.tail)]
+        )
 
     @staticmethod
     def __pure__(x: T.Any) -> NonEmpty[T.Any] = NonEmpty(x)
@@ -46,7 +50,9 @@ data NonEmpty[A](head: A, tail: T.List[A]) from Monadic[A]:
     def __bind__[B](self, func: A -> NonEmpty[B]) -> NonEmpty[B] =
         fromList([y for x in toList(self) for y in toList(func(x))])
 
-    def __mappend__(self, other: NonEmpty[A]) -> NonEmpty[A] = NonEmpty(self.head, self.tail + toList(other))
+    def __mappend__(self, other: NonEmpty[A]) -> NonEmpty[A] = NonEmpty(
+        self.head, self.tail + toList(other)
+    )
 
     def __traverse__(self, func: T.Any) -> T.Any =
         from prelude.base.foldable import traverse
@@ -203,7 +209,10 @@ def groupAllWith[A](key: A -> T.Any, xs: A$[]) -> T.List[NonEmpty[A]] =
     groupAllWith :: Ord b => (a -> b) -> [a] -> [NonEmpty a]
     -- Coconut's collectby, in key order
     """
-    [fromList(members) for _, members in sorted(collectby(key, _elements(xs)).items(), key=.[0])]
+    [
+        fromList(members)
+        for _, members in sorted(collectby(key, _elements(xs)).items(), key=.[0])
+    ]
 
 
 def \zip[A, B](ne1: NonEmpty[A], ne2: NonEmpty[B]) -> NonEmpty[(A; B)] =
@@ -213,7 +222,11 @@ def \zip[A, B](ne1: NonEmpty[A], ne2: NonEmpty[B]) -> NonEmpty[(A; B)] =
     fromList(list(_builtins.zip(toList(ne1), toList(ne2))))
 
 
-def zipWith[A, B, C](func: (A, B) -> C, ne1: NonEmpty[A], ne2: NonEmpty[B]) -> NonEmpty[C] =
+def zipWith[A, B, C](
+    func: (A, B) -> C,
+    ne1: NonEmpty[A],
+    ne2: NonEmpty[B],
+) -> NonEmpty[C] =
     """
     zipWith :: (a -> b -> c) -> NonEmpty a -> NonEmpty b -> NonEmpty c
     """
@@ -224,7 +237,10 @@ def unzip[A, B](ne: NonEmpty[(A; B)]) -> (NonEmpty[A]; NonEmpty[B]) =
     """
     unzip :: Functor f => f (a, b) -> (f a, f b)
     """
-    (NonEmpty(ne.head[0], [x for x, _ in ne.tail]), NonEmpty(ne.head[1], [y for _, y in ne.tail]))
+    (
+        NonEmpty(ne.head[0], [x for x, _ in ne.tail]),
+        NonEmpty(ne.head[1], [y for _, y in ne.tail]),
+    )
 
 
 def singleton[A](x: A) -> NonEmpty[A] =
@@ -309,7 +325,10 @@ def transpose[A](nes: NonEmpty[NonEmpty[A]]) -> NonEmpty[NonEmpty[A]] =
     """
     transpose :: NonEmpty (NonEmpty a) -> NonEmpty (NonEmpty a)
     """
-    [fromList(row) for row in _L.transpose([toList(ne) for ne in toList(nes)])] |> fromList
+    (
+        [fromList(row) for row in _L.transpose([toList(ne) for ne in toList(nes)])]
+        |> fromList
+    )
 
 
 def inits[A](xs: A$[]) -> NonEmpty[A[]] =

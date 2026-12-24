@@ -30,7 +30,13 @@ def _is_combining(c: str) -> bool = _unicodedata.category(c) == "Mn"
 
 
 def _clusters(text: str) -> str$[] =
-    \map(str, groupBy((_, c) => _is_combining(c), text.lstrip("".join(filter(_is_combining, set(text))))))
+    \map(
+        str,
+        groupBy(
+            (_, c) => _is_combining(c),
+            text.lstrip("".join(filter(_is_combining, set(text)))),
+        ),
+    )
 
 
 def stringToGraphemes(text: str) -> Graphemes =
@@ -41,7 +47,8 @@ def stringToGraphemes(text: str) -> Graphemes =
         *_clusters(text),
     ) if "\x1b" not in text else tuple(
         cluster
-        for i, piece in enumerate(_re.split(r"(\x1b[^\x02]*)\x02", text.replace("\x01", "")))
+        for i,
+        piece in enumerate(_re.split(r"(\x1b[^\x02]*)\x02", text.replace("\x01", "")))
         for cluster in ([piece] if i % 2 else _clusters(piece))
     )
 
@@ -114,9 +121,13 @@ data InsertMode(before: Graphemes = (), after: Graphemes = ()):
 
     def restore(self, saved: InsertMode) -> InsertMode = saved
 
-    def goLeft(self) -> InsertMode = InsertMode(self.before[:-1], self.before[-1:] + self.after)
+    def goLeft(self) -> InsertMode = InsertMode(
+        self.before[:-1], self.before[-1:] + self.after
+    )
 
-    def goRight(self) -> InsertMode = InsertMode(self.before + self.after[:1], self.after[1:])
+    def goRight(self) -> InsertMode = InsertMode(
+        self.before + self.after[:1], self.after[1:]
+    )
 
     def moveToStart(self) -> InsertMode = InsertMode((), self.before + self.after)
 
@@ -143,10 +154,14 @@ data CommandMode(before: Graphemes = (), after: Graphemes = ()):
 
     def restore(self, saved: InsertMode) -> CommandMode = enterCommandModeRight(saved)
 
-    def goLeft(self) -> CommandMode = CommandMode(self.before[:-1], self.before[-1:] + self.after)
+    def goLeft(self) -> CommandMode = CommandMode(
+        self.before[:-1], self.before[-1:] + self.after
+    )
 
     def goRight(self) -> CommandMode = (
-        CommandMode(self.before + self.after[:1], self.after[1:]) if len(self.after) > 1 else self
+        CommandMode(self.before + self.after[:1], self.after[1:])
+        if len(self.after) > 1
+        else self
     )
 
     def moveToStart(self) -> CommandMode = CommandMode((), self.before + self.after)
@@ -296,7 +311,9 @@ case def atStart:
     -- is the cursor at the start of a run of characters that satisfy pred?
     """
     type(pred: str -> bool, im: InsertMode) -> bool
-    case(pred, InsertMode((*_, x), (y, *_))) = not pred(baseChar(x)) and pred(baseChar(y))
+    case(pred, InsertMode((*_, x), (y, *_))) = not pred(baseChar(x)) and pred(
+        baseChar(y)
+    )
     case(_, _) = False
 
 
@@ -339,7 +356,11 @@ def enterCommandModeRight(im: InsertMode) -> CommandMode =
     enterCommandModeRight :: InsertMode -> CommandMode
     -- on the grapheme that's after the cursor, if there's one
     """
-    CommandMode(im.before, im.after) if im.after else CommandMode(im.before[:-1], im.before[-1:])
+    (
+        CommandMode(im.before, im.after)
+        if im.after
+        else CommandMode(im.before[:-1], im.before[-1:])
+    )
 
 
 def enterCommandMode(im: InsertMode) -> CommandMode =
@@ -388,7 +409,9 @@ case def replaceChar:
     replaceChar :: Char -> CommandMode -> CommandMode
     """
     type(c: str, cm: CommandMode) -> CommandMode
-    case(c, CommandMode(xs, (x, *ys))) = CommandMode(xs, (x + c if _is_combining(c) else c, *ys))
+    case(c, CommandMode(xs, (x, *ys))) = CommandMode(
+        xs, (x + c if _is_combining(c) else c, *ys)
+    )
     case(_, cm) = cm
 
 
@@ -396,14 +419,22 @@ def pasteGraphemesBefore(graphemes: Graphemes, cm: CommandMode) -> CommandMode =
     """
     pasteGraphemesBefore :: [Grapheme] -> CommandMode -> CommandMode
     """
-    enterCommandMode(insertGraphemes(graphemes, insertFromCommandMode(cm))) if graphemes else cm
+    (
+        enterCommandMode(insertGraphemes(graphemes, insertFromCommandMode(cm)))
+        if graphemes
+        else cm
+    )
 
 
 def pasteGraphemesAfter(graphemes: Graphemes, cm: CommandMode) -> CommandMode =
     """
     pasteGraphemesAfter :: [Grapheme] -> CommandMode -> CommandMode
     """
-    enterCommandMode(insertGraphemes(graphemes, appendFromCommandMode(cm))) if graphemes else cm
+    (
+        enterCommandMode(insertGraphemes(graphemes, appendFromCommandMode(cm)))
+        if graphemes
+        else cm
+    )
 
 
 # Commands with a count, such as vi's 3x:
@@ -437,7 +468,9 @@ def addNum[S](digit: int, state: ArgMode[S]) -> ArgMode[S] =
     state if state.arg >= 1000 else ArgMode(state.arg * 10 + digit, state.argState)
 
 
-def _repeated[S](n: int, func: S -> S, state: S) -> S = func(state) if n <= 1 else _repeated(n - 1, func, func(state))
+def _repeated[S](n: int, func: S -> S, state: S) -> S = (
+    func(state) if n <= 1 else _repeated(n - 1, func, func(state))
+)
 
 
 def applyArg[S](func: S -> S, state: ArgMode[S]) -> S =
@@ -447,7 +480,10 @@ def applyArg[S](func: S -> S, state: ArgMode[S]) -> S =
     _repeated(state.arg, func, state.argState)
 
 
-def applyCmdArg(func: InsertMode -> InsertMode, state: ArgMode[CommandMode]) -> CommandMode =
+def applyCmdArg(
+    func: InsertMode -> InsertMode,
+    state: ArgMode[CommandMode],
+) -> CommandMode =
     """
     applyCmdArg :: (InsertMode -> InsertMode) -> ArgMode CommandMode -> CommandMode
     """
@@ -461,7 +497,9 @@ data Message(messageText: str):
     """
     newtype Message = Message {messageText :: String}
     """
-    def beforeCursor(self, prefix: Prefix) -> Graphemes = stringToGraphemes(self.messageText)
+    def beforeCursor(self, prefix: Prefix) -> Graphemes = stringToGraphemes(
+        self.messageText
+    )
 
     def afterCursor(self) -> Graphemes = ()
 

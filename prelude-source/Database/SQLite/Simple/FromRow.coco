@@ -17,7 +17,14 @@ from prelude.base.instances import defines, method
 from prelude.base.newtype import Wrapper
 from prelude.base.types import Just, Maybe, nothing
 from prelude.Database.SQLite.Simple.FromField import (
-    ConversionFailed, Field, FieldParser, _field_parser, _is_enumeration, _is_subclass, _name_of, fromField,
+    ConversionFailed,
+    Field,
+    FieldParser,
+    _field_parser,
+    _is_enumeration,
+    _is_subclass,
+    _name_of,
+    fromField,
 )
 from prelude.Database.SQLite.Simple.Ok import Errors, ManyErrors, Ok, Result
 from prelude.Database.SQLite.Simple.Types import SQLData, SQLNull, _type_name_of
@@ -71,7 +78,9 @@ def fieldWith[A](parser: FieldParser[A]) -> RowParser[A] =
     -- the next column, converted with parser
     """
     RowParser((row, i) => (
-        parser(Field(row[i], i)) |> fmap$(x => (x, i + 1)) if i < len(row) else Errors([ColumnOutOfBounds(i + 1)])
+        parser(Field(row[i], i)) |> fmap$(x => (x, i + 1))
+        if i < len(row)
+        else Errors([ColumnOutOfBounds(i + 1)])
     ))
 
 
@@ -104,14 +113,24 @@ case def fromRow[A]:
 
 case def _row_parser:
     type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> RowParser[T.Any]
-    case(origin, args if origin `defines` "__fromRow__") = method(origin, "__fromRow__")(*args)
+    case(
+        origin,
+        args if origin `defines` "__fromRow__"
+    ) = method(origin, "__fromRow__")(*args)
     case(origin, _ if origin in (T.Any, object)) = _rest(T.Any, tuple)
     case(==tuple, (() | (_, ==...)) as args) = _rest(args[0] if args else T.Any, tuple)
-    case(origin, args if origin in (list, _abc.Sequence, _abc.Iterable)) = _rest(args[0] if args else T.Any, list)
+    case(
+        origin,
+        args if origin in (list, _abc.Sequence, _abc.Iterable)
+    ) = _rest(args[0] if args else T.Any, list)
     case(origin, args if _is_row(origin)) = _sequence(
-        [fromRow(tp) for tp in _parts(origin, args)], tuple if origin is tuple else (xs => origin(*xs))
+        [fromRow(tp) for tp in _parts(origin, args)],
+        tuple if origin is tuple else (xs => origin(*xs)),
     )
-    case(origin, (tp,) if origin is Maybe and _is_row(type_parts(tp)[0])) = _unless_null(_width(tp), fromRow(tp))
+    case(
+        origin,
+        (tp,) if origin is Maybe and _is_row(type_parts(tp)[0])
+    ) = _unless_null(_width(tp), fromRow(tp))
     case(origin, args) = fieldWith(_field_parser(origin, args))
 
 
@@ -138,19 +157,27 @@ def _width(tp: T.Any) -> int:
         or origin in (list, T.Any)
         or (origin is tuple and (not args or args[-1] is ...))
     ):
-        raise TypeError(f"no FromRow instance for Maybe[{_name_of(origin)}], whose columns can't be counted")
+        raise TypeError(
+            f"no FromRow instance for Maybe[{_name_of(origin)}], whose columns can't be counted"
+        )
     if origin is Maybe and args:
         return _width(args[0])
     return sum(map(_width, _parts(origin, args))) if _is_row(origin) else 1
 
 
-def _sequence(parsers: T.List[RowParser[T.Any]], make: T.Any -> T.Any) -> RowParser[T.Any] =
+def _sequence(
+    parsers: T.List[RowParser[T.Any]],
+    make: T.Any -> T.Any,
+) -> RowParser[T.Any] =
     """Each of parsers in turn."""
     RowParser((row, i) => _in_turn(parsers, row, i, ()) |> fmap$(def ((xs, j)) => (make(xs), j)))
 
 
 def _in_turn(
-    parsers: T.List[RowParser[T.Any]], row: Row, i: int, done: T.Tuple[T.Any, ...],
+    parsers: T.List[RowParser[T.Any]],
+    row: Row,
+    i: int,
+    done: T.Tuple[T.Any, ...],
 ) -> Result[T.Any]:
     if len(done) == len(parsers):
         return Ok((done, i))

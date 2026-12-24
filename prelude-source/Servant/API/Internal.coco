@@ -34,11 +34,14 @@ class Api[S, C]:
     def _served_by(self, _: S, /) -> None:
         """(For type checkers: whatever is a server for this has to be an S.)"""
 
-    def __rtruediv__(self, path: str) -> Api[S, C] = T.cast(T.Any, Under(_parts(path), self))
+    def __rtruediv__(self, path: str) -> Api[S, C] = T.cast(
+        T.Any, Under(_parts(path), self)
+    )
 
     @T.overload
     def __or__[*Ss, *Cs, S2, C2](
-        self: Several[T.Tuple[*Ss], T.Tuple[*Cs]], other: Api[S2, C2]
+        self: Several[T.Tuple[*Ss], T.Tuple[*Cs]],
+        other: Api[S2, C2],
     ) -> Several[T.Tuple[*Ss, S2], T.Tuple[*Cs, C2]]: ...
 
     @T.overload
@@ -82,7 +85,9 @@ class Combinator[S, C]:
     clientArgs: int = 1
     linkArgs: int = 0
 
-    def __rtruediv__(self, path: str) -> Combinator[S, C] = Steps((*_parts(path), *_parts(self)))
+    def __rtruediv__(self, path: str) -> Combinator[S, C] = Steps(
+        (*_parts(path), *_parts(self))
+    )
 
     @T.overload
     def __truediv__[*Ss, *Cs, A](  # pyright: ignore[reportOverlappingOverload]
@@ -106,7 +111,8 @@ class Combinator[S, C]:
 
     @T.overload
     def __truediv__[*Ss, *Cs, S2, C2](
-        self: Combinator[T.Tuple[*Ss], T.Tuple[*Cs]], other: Api[S2, C2]
+        self: Combinator[T.Tuple[*Ss], T.Tuple[*Cs]],
+        other: Api[S2, C2],
     ) -> Api[T.Callable[[*Ss], S2], T.Callable[[*Cs], C2]]: ...
 
     @T.overload
@@ -121,7 +127,11 @@ class Combinator[S, C]:
     ) -> Combinator[T.Tuple[*Ss, A], T.Tuple[*Cs, B]]: ...
 
     def __truediv__(self, other: T.Any) -> T.Any =
-        Under(_parts(self), other) if other `isinstance` Api else Steps((*_parts(self), *_parts(other)))
+        (
+            Under(_parts(self), other)
+            if other `isinstance` Api
+            else Steps((*_parts(self), *_parts(other)))
+        )
 
 
 data Steps[S, C](parts: T.Tuple[T.Any, ...]) from Combinator[S, C]:
@@ -136,7 +146,11 @@ case def _parts:
     case(path) = (path,)
 
 
-data CaptureOf[S, C](mods: Modifiers, captureName: str, captureType: T.Any) from Combinator[S, C]:
+data CaptureOf[S, C](
+    mods: Modifiers,
+    captureName: str,
+    captureType: T.Any,
+) from Combinator[S, C]:
     """
     data Capture' mods sym a
     -- what a Capture is
@@ -162,7 +176,8 @@ def Capture_[A](mods: (T.Type[Lenient] | T.Type[Required])[], name: str, tp: Typ
 
 
 data CaptureAll[A](
-    captureName: str, captureType: TypeForm[A]
+    captureName: str,
+    captureType: TypeForm[A],
 ) from Combinator[T.Tuple[T.Sequence[A]], T.Tuple[T.Sequence[A]]]:
     """
     data CaptureAll (sym :: Symbol) (a :: Type)
@@ -171,7 +186,11 @@ data CaptureAll[A](
     linkArgs = 1
 
 
-data QueryParamOf[S, C](mods: Modifiers, paramName: str, paramType: T.Any) from Combinator[S, C]:
+data QueryParamOf[S, C](
+    mods: Modifiers,
+    paramName: str,
+    paramType: T.Any,
+) from Combinator[S, C]:
     """
     data QueryParam' mods sym a
     -- what a QueryParam is
@@ -206,7 +225,8 @@ def QueryParam_(mods: T.Any, name: str, tp: T.Any) -> T.Any =
 
 
 data QueryParams[A](
-    paramName: str, paramType: TypeForm[A]
+    paramName: str,
+    paramType: TypeForm[A],
 ) from Combinator[T.Tuple[T.Sequence[A]], T.Tuple[T.Sequence[A]]]:
     """
     data QueryParams (sym :: Symbol) (a :: Type)
@@ -230,7 +250,11 @@ data QueryString() from Combinator[T.Tuple[Query], T.Tuple[Query]]:
     """
 
 
-data HeaderOf[S, C](mods: Modifiers, headerName: str, headerType: T.Any) from Combinator[S, C]:
+data HeaderOf[S, C](
+    mods: Modifiers,
+    headerName: str,
+    headerType: T.Any,
+) from Combinator[S, C]:
     """
     data Header' mods sym a
     -- what a Header is
@@ -271,7 +295,11 @@ data Host(hostName: str) from Combinator[T.Tuple[()], T.Tuple[()]]:
     clientArgs = 0
 
 
-data ReqBodyOf[S, C](mods: Modifiers, contentTypes: ContentTypes, bodyType: T.Any) from Combinator[S, C]:
+data ReqBodyOf[S, C](
+    mods: Modifiers,
+    contentTypes: ContentTypes,
+    bodyType: T.Any,
+) from Combinator[S, C]:
     """
     data ReqBody' mods contentTypes a
     -- what a ReqBody is
@@ -387,7 +415,10 @@ data BasicAuthData(basicAuthUsername: bytes, basicAuthPassword: bytes):
     def __repr__(self) -> str = f"BasicAuthData({self.basicAuthUsername!r}, <REDACTED>)"
 
 
-data BasicAuth[A](realm: str, userType: TypeForm[A]) from Combinator[T.Tuple[A], T.Tuple[BasicAuthData]]:
+data BasicAuth[A](
+    realm: str,
+    userType: TypeForm[A],
+) from Combinator[T.Tuple[A], T.Tuple[BasicAuthData]]:
     """
     data BasicAuth (realm :: Symbol) (userData :: Type)
     -- a name and password, that a BasicAuthCheck in the context turns into a
@@ -402,7 +433,10 @@ data AuthenticatedRequest[A](authClientData: A, authenticate: (A, T.Any) -> T.An
     """
 
 
-data AuthProtect[A](tag: str, userType: TypeForm[A]) from Combinator[T.Tuple[A], T.Tuple[AuthenticatedRequest[T.Any]]]:
+data AuthProtect[A](
+    tag: str,
+    userType: TypeForm[A],
+) from Combinator[T.Tuple[A], T.Tuple[AuthenticatedRequest[T.Any]]]:
     """
     data AuthProtect (tag :: k)
     -- any other way to turn a request into a user, by an AuthHandler in the
@@ -413,7 +447,12 @@ data AuthProtect[A](tag: str, userType: TypeForm[A]) from Combinator[T.Tuple[A],
 # Endpoints:
 
 
-data Verb[A](method: StdMethod, status: int, contentTypes: ContentTypes, result: TypeForm[A]) from Endpoint[A]:
+data Verb[A](
+    method: StdMethod,
+    status: int,
+    contentTypes: ContentTypes,
+    result: TypeForm[A],
+) from Endpoint[A]:
     """
     data Verb (method :: k1) (statusCode :: Nat) (contentTypes :: [Type]) (a :: Type)
     -- Get([JSON], User) is Verb(GET(), 200, [JSON], User)
@@ -430,7 +469,9 @@ data VerbOf(method: StdMethod, status: int):
         type(self, contentTypes: ContentTypes, result: TypeForm[A]) -> Verb[A]
         # (a type alias isn't a type[A])
         type(self, contentTypes: ContentTypes, result: T.Any) -> Verb[T.Any]
-        case(self, contentTypes, result) = Verb(self.method, self.status, contentTypes, result)
+        case(self, contentTypes, result) = Verb(
+            self.method, self.status, contentTypes, result
+        )
 
 
 #: type Get = Verb 'GET 200
@@ -502,7 +543,9 @@ data WithStatus[A](status: int, result: A):
 
 
 data UVerb(
-    method: StdMethod, contentTypes: ContentTypes, results: T.Mapping[int, T.Any]
+    method: StdMethod,
+    contentTypes: ContentTypes,
+    results: T.Mapping[int, T.Any],
 ) from Endpoint[WithStatus[T.Any]]:
     """
     data UVerb (method :: StdMethod) (contentTypes :: [Type]) (as :: [Type])
@@ -555,7 +598,11 @@ data NamedRoutes(routes: T.Any) from Api[T.Any, T.Any]:
 
 
 data StreamOf[A](
-    method: StdMethod, status: int, framing: T.Any, contentType: T.Type[Accept], result: TypeForm[A]
+    method: StdMethod,
+    status: int,
+    framing: T.Any,
+    contentType: T.Type[Accept],
+    result: TypeForm[A],
 ) from Endpoint[ConduitT[T.Any, A, T.Any]]:
     """
     data Stream (method :: k1) (status :: Nat) (framing :: Type) (contentType :: Type) (a :: Type)
@@ -563,7 +610,11 @@ data StreamOf[A](
 
 
 def Stream[A](
-    method: StdMethod, status: int, framing: T.Any, contentType: T.Type[Accept], tp: TypeForm[A]
+    method: StdMethod,
+    status: int,
+    framing: T.Any,
+    contentType: T.Type[Accept],
+    tp: TypeForm[A],
 ) -> StreamOf[A] =
     """
     data Stream (method :: k1) (status :: Nat) (framing :: Type) (contentType :: Type) (a :: Type)
@@ -573,7 +624,11 @@ def Stream[A](
     StreamOf(method, status, framing, contentType, tp)
 
 
-def StreamGet[A](framing: T.Any, contentType: T.Type[Accept], tp: TypeForm[A]) -> StreamOf[A] =
+def StreamGet[A](
+    framing: T.Any,
+    contentType: T.Type[Accept],
+    tp: TypeForm[A],
+) -> StreamOf[A] =
     """
     type StreamGet = Stream 'GET 200
     -- StreamGet(NewlineFraming, JSON, User)
@@ -581,7 +636,11 @@ def StreamGet[A](framing: T.Any, contentType: T.Type[Accept], tp: TypeForm[A]) -
     StreamOf(GET(), 200, framing, contentType, tp)
 
 
-def StreamPost[A](framing: T.Any, contentType: T.Type[Accept], tp: TypeForm[A]) -> StreamOf[A] =
+def StreamPost[A](
+    framing: T.Any,
+    contentType: T.Type[Accept],
+    tp: TypeForm[A],
+) -> StreamOf[A] =
     """
     type StreamPost = Stream 'POST 200
     """
@@ -600,7 +659,11 @@ data StreamBody[A](framing: T.Any, contentType: T.Type[Accept], bodyType: T.Type
 # What there is in an API:
 
 
-data Route(parts: T.Tuple[T.Any, ...], endpoint: Api[T.Any, T.Any], handle: (T.Any, T.Tuple[T.Any, ...]) -> T.Any):
+data Route(
+    parts: T.Tuple[T.Any, ...],
+    endpoint: Api[T.Any, T.Any],
+    handle: (T.Any, T.Tuple[T.Any, ...]) -> T.Any,
+):
     """
     One way through an API: what there is along it, what's at the end, and how
     to find what handles it in the API's server, given all of its arguments.
@@ -624,7 +687,9 @@ def _after_parts(parts: T.Tuple[T.Any, ...], n: int, route: Route) -> Route =
     """A route that has n arguments before it, for some parts, which its server is a function of."""
     route._replace(
         parts=(*parts, *route.parts),
-        handle=(server, args) => route.handle(server(*args[:n]) if n else server, args[n:])
+        handle=(server, args) => route.handle(
+            server(*args[:n]) if n else server, args[n:]
+        )
     )
 
 
@@ -635,11 +700,22 @@ case def routesOf:
     --  made from these.
     """
     type(api: Api[T.Any, T.Any]) -> T.List[Route]
-    case(Several(apis)) = [_through(route, .[i]) for i, api in enumerate(apis) for route in routesOf(api)]
+    case(Several(apis)) = [
+        _through(route, .[i]) for i, api in enumerate(apis) for route in routesOf(api)
+    ]
     case(api `isinstance` NamedRoutes) =
-        [_through(route, getattr$(?, name)) for name, inner in api.named().items() for route in routesOf(inner)]
-    case(Under(parts, end `isinstance` Endpoint)) = [Route(parts, end, (server, args) => server(*args))]
-    case(Under(parts, api)) = [_after_parts(parts, countArgs(parts, "serverArgs"), route) for route in routesOf(api)]
+        [
+            _through(route, getattr$(?, name))
+            for name, inner in api.named().items()
+            for route in routesOf(inner)
+        ]
+    case(Under(parts, end `isinstance` Endpoint)) = [
+        Route(parts, end, (server, args) => server(*args))
+    ]
+    case(Under(parts, api)) = [
+        _after_parts(parts, countArgs(parts, "serverArgs"), route)
+        for route in routesOf(api)
+    ]
     case(end `isinstance` Endpoint) = [Route((), end, (server, _) => server())]
     case(EmptyAPI()) = []
     case(end) = [Route((), end, (server, _) => server)]
@@ -658,18 +734,25 @@ case def eachRoute:
         kind: str,
         always: bool,
         supply: (T.Any, T.Tuple[T.Any, ...], T.Any) -> T.Any,
-        finish: (T.Any, T.Any) -> T.Any
+        finish: (T.Any, T.Any) -> T.Any,
     ) -> T.Any
     case(Several(apis), state, kind, always, supply, finish) =
         tuple(eachRoute(api, state, kind, always, supply, finish) for api in apis)
     case(api `isinstance` NamedRoutes, state, kind, always, supply, finish) = _types.SimpleNamespace(**{
-        name: eachRoute(inner, state, kind, always, supply, finish) for name, inner in api.named().items()
+        name: eachRoute(inner, state, kind, always, supply, finish)
+        for name, inner in api.named().items()
     })
     case(Under(parts, api), state, kind, always, supply, finish) =
         ends = api `isinstance` Endpoint
         after = args => _after(parts, _checked(parts, kind, args), state, kind, supply)
-        rest = args => finish(api, after(args)) if ends else eachRoute(api, after(args), kind, always, supply, finish)
-        ((*args) => rest(args)) if countArgs(parts, kind) or (ends and always) else rest(())
+        rest = args => finish(api, after(args)) if ends else eachRoute(
+            api, after(args), kind, always, supply, finish
+        )
+        (
+            ((*args) => rest(args))
+            if countArgs(parts, kind) or (ends and always)
+            else rest(())
+        )
     case(end `isinstance` Endpoint, state, _, always, _, finish) = (
         (() => finish(end, state)) if always else finish(end, state)
     )
@@ -681,13 +764,24 @@ case def hoistRoutes:
     An API's server or client (whose arguments are of a kind that's "serverArgs"
     or "clientArgs"), with nat done to whatever each of its functions gives.
     """
-    type(api: Api[T.Any, T.Any], kind: str, nat: T.Any -> T.Any, handlers: T.Any) -> T.Any
+    type(
+        api: Api[T.Any, T.Any],
+        kind: str,
+        nat: T.Any -> T.Any,
+        handlers: T.Any,
+    ) -> T.Any
     case(Several(apis), kind, nat, handlers) =
         tuple(hoistRoutes(api, kind, nat, one) for api, one in zip(apis, handlers))
     case(api `isinstance` NamedRoutes, kind, nat, handlers) = _types.SimpleNamespace(**{
-        name: hoistRoutes(inner, kind, nat, getattr(handlers, name)) for name, inner in api.named().items()
+        name: hoistRoutes(inner, kind, nat, getattr(handlers, name))
+        for name, inner in api.named().items()
     })
-    case(Under(_, _ `isinstance` Endpoint), _, nat, handler) = (*args) => nat(handler(*args))
+    case(
+        Under(_, _ `isinstance` Endpoint),
+        _,
+        nat,
+        handler,
+    ) = (*args) => nat(handler(*args))
     case(Under(parts, api), kind, nat, handlers) =
         go = hoistRoutes$(api, kind, nat)
         ((*args) => go(handlers(*args))) if countArgs(parts, kind) else go(handlers)
@@ -696,7 +790,11 @@ case def hoistRoutes:
     case(_, _, _, handler) = handler
 
 
-def _checked(parts: T.Tuple[T.Any, ...], kind: str, args: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...]:
+def _checked(
+    parts: T.Tuple[T.Any, ...],
+    kind: str,
+    args: T.Tuple[T.Any, ...],
+) -> T.Tuple[T.Any, ...]:
     wants = [part for part in parts if countArgs((part,), kind)]
     if len(args) != len(wants):
         raise TypeError(

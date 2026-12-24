@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeb3c2c91
+# __coconut_hash__ = 0xe4ad2157
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Resampling/Bootstrap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -117,76 +117,86 @@ else:  #19 (line in Coconut source)
 
 
 
-def bootstrapBCA(cl: CL[float], xs: _coconut.typing.Sequence[float], results: _coconut.typing.Sequence[_Result]) -> T.List[Estimate[ConfInt[float], float]]:  #22 (line in Coconut source)
+def bootstrapBCA(  #22 (line in Coconut source)
+    cl: CL[float],  #23 (line in Coconut source)
+    xs: _coconut.typing.Sequence[float],  #24 (line in Coconut source)
+    results: _coconut.typing.Sequence[_Result]  #25 (line in Coconut source)
+    ) -> T.List[Estimate[ConfInt[float], float]]:  #26 (line in Coconut source)
     """
     bootstrapBCA :: CL Double -> Sample -> [(Estimator, Bootstrap Vector Double)] -> [Estimate ConfInt Double]
     -- bias-corrected and accelerated, which is better for statistics whose
     --  distribution isn't symmetric
-    """  #27 (line in Coconut source)
-    return [_corrected(cl, xs, est, b) for est, b in results]  #28 (line in Coconut source)
+    """  #31 (line in Coconut source)
+    return [_corrected(cl, xs, est, b) for est, b in results]  #32 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bootstrapBCA)  #22 (line in Coconut source)
 
 
-@_coconut_tco  #31 (line in Coconut source)
-def _corrected(  #31 (line in Coconut source)
-    cl: CL[float], xs: _coconut.typing.Sequence[float], est: Estimator, b: Bootstrap[Vector[float], float]  #32 (line in Coconut source)
-    ) -> Estimate[ConfInt[float], float]:  #33 (line in Coconut source)
-    n = len(b.resamples)  #34 (line in Coconut source)
-    bias = quantile(standard, sum((1 for x in b.resamples if x < b.fullSample)) / n)  #35 (line in Coconut source)
-    if len(xs) == 1 or not _math.isfinite(bias):  #36 (line in Coconut source)
-        return _coconut_tail_call_of(estimateFromErr)(b.fullSample, (0.0, 0.0), cl)  #37 (line in Coconut source)
-    without = jackknife(est, xs)  #38 (line in Coconut source)
-    m = mean(without)  #39 (line in Coconut source)
-    squares = sum(((m - x)**2 for x in without))  #40 (line in Coconut source)
-    acceleration = sum(((m - x)**3 for x in without)) / (6 * squares**1.5)  #41 (line in Coconut source)
-    z = quantile(standard, significanceLevel(cl) / 2)  #42 (line in Coconut source)
+@_coconut_tco  #35 (line in Coconut source)
+def _corrected(  #35 (line in Coconut source)
+    cl: CL[float],  #36 (line in Coconut source)
+    xs: _coconut.typing.Sequence[float],  #37 (line in Coconut source)
+    est: Estimator,  #38 (line in Coconut source)
+    b: Bootstrap[Vector[float], float]  #39 (line in Coconut source)
+    ) -> Estimate[ConfInt[float], float]:  #40 (line in Coconut source)
+    n = len(b.resamples)  #41 (line in Coconut source)
+    bias = quantile(standard, sum((1 for x in b.resamples if x < b.fullSample)) / n)  #42 (line in Coconut source)
+    if len(xs) == 1 or not _math.isfinite(bias):  #43 (line in Coconut source)
+        return _coconut_tail_call_of(estimateFromErr)(b.fullSample, (0.0, 0.0), cl)  #44 (line in Coconut source)
+    without = jackknife(est, xs)  #45 (line in Coconut source)
+    m = mean(without)  #46 (line in Coconut source)
+    squares = sum(((m - x)**2 for x in without))  #47 (line in Coconut source)
+    acceleration = sum(((m - x)**3 for x in without)) / (6 * squares**1.5)  #48 (line in Coconut source)
+    z = quantile(standard, significanceLevel(cl) / 2)  #49 (line in Coconut source)
 
-    def bound(b1: float) -> float:  #44 (line in Coconut source)
-        _coconut_where_corrected_0 = bias + b1 / (1 - acceleration * b1)  #46 (line in Coconut source)
+    def bound(b1: float) -> float:  #51 (line in Coconut source)
+        _coconut_where_corrected_0 = bias + b1 / (1 - acceleration * b1)  #53 (line in Coconut source)
 
-        return b.resamples[min(n - 1, max(0, round(n * cumulative(standard, _coconut_where_corrected_0))))]  #45 (line in Coconut source)
+        return b.resamples[min(n - 1, max(0, round(n * cumulative(standard, _coconut_where_corrected_0))))]  #52 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(bound, None, lambda: {"float": lambda: float})  #44 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(estimateFromInterval)(b.fullSample, (bound(bias + z), bound(bias - z)), cl)  #48 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_corrected)  #31 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(bound, None, lambda: {"float": lambda: float})  #51 (line in Coconut source)
 
 
-@_coconut_tco  #51 (line in Coconut source)
-def basicBootstrap(cl: CL[float], b: Bootstrap[Vector[float], float]) -> Estimate[ConfInt[float], float]:  #51 (line in Coconut source)
+    return _coconut_tail_call_of(estimateFromInterval)(b.fullSample, (bound(bias + z), bound(bias - z)), cl)  #55 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_corrected)  #35 (line in Coconut source)
+
+
+@_coconut_tco  #58 (line in Coconut source)
+def basicBootstrap(  #58 (line in Coconut source)
+    cl: CL[float],  #59 (line in Coconut source)
+    b: Bootstrap[Vector[float], float]  #60 (line in Coconut source)
+    ) -> Estimate[ConfInt[float], float]:  #61 (line in Coconut source)
     """
     basicBootstrap :: (Vector v a, Ord a, Num a) => CL Double -> Bootstrap v a -> Estimate ConfInt a
     -- the quantiles of the results
-    """  #55 (line in Coconut source)
-    return _coconut_tail_call_of(estimateFromInterval)(b.fullSample, _middle(cl, b.resamples), cl)  #56 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return _coconut_tail_call_of(estimateFromInterval)(b.fullSample, _middle(cl, b.resamples), cl)  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(basicBootstrap)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(basicBootstrap)  #58 (line in Coconut source)
 
 
-def _middle(cl: CL[float], xs: _coconut.typing.Sequence[float]) -> (_coconut.typing.Tuple[float, float]):  #59 (line in Coconut source)
-    """What the middle of xs is between, leaving out as many on each side as the confidence level says."""  #60 (line in Coconut source)
-    _coconut_where_ys_0 = sorted(xs)  #62 (line in Coconut source)
-    _coconut_where_cut_0 = len(_coconut_where_ys_0) * significanceLevel(cl) / 2  #63 (line in Coconut source)
-    def _coconut_lambda_0(i: int) -> int:  #64 (line in Coconut source)
-        return max(0, min(len(_coconut_where_ys_0) - 1, i))  #64 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  #64 (line in Coconut source)
+def _middle(cl: CL[float], xs: _coconut.typing.Sequence[float]) -> (_coconut.typing.Tuple[float, float]):  #69 (line in Coconut source)
+    """What the middle of xs is between, leaving out as many on each side as the confidence level says."""  #70 (line in Coconut source)
+    _coconut_where_ys_0 = sorted(xs)  #72 (line in Coconut source)
+    _coconut_where_cut_0 = len(_coconut_where_ys_0) * significanceLevel(cl) / 2  #73 (line in Coconut source)
+    def _coconut_lambda_0(i: int) -> int:  #74 (line in Coconut source)
+        return max(0, min(len(_coconut_where_ys_0) - 1, i))  #74 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  #74 (line in Coconut source)
 
 
 
-    _coconut_where_bounded_0 = (_coconut_lambda_0)  #64 (line in Coconut source)
+    _coconut_where_bounded_0 = (_coconut_lambda_0)  #74 (line in Coconut source)
 
 
-    return (_coconut_where_ys_0[_coconut_where_bounded_0(round(_coconut_where_cut_0))], _coconut_where_ys_0[_coconut_where_bounded_0(int(len(_coconut_where_ys_0) - _coconut_where_cut_0))])  #61 (line in Coconut source)
+    return (_coconut_where_ys_0[_coconut_where_bounded_0(round(_coconut_where_cut_0))], _coconut_where_ys_0[_coconut_where_bounded_0(int(len(_coconut_where_ys_0) - _coconut_where_cut_0))])  #71 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_middle)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_middle)  #69 (line in Coconut source)
 
 
-__all__ = [  #67 (line in Coconut source)
-    "bootstrapBCA",  #68 (line in Coconut source)
-    "basicBootstrap"]  #69 (line in Coconut source)
+__all__ = [  #77 (line in Coconut source)
+    "bootstrapBCA",  #78 (line in Coconut source)
+    "basicBootstrap"]  #79 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb1296fd7
+# __coconut_hash__ = 0xd3c9a59c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Monad/Par.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -127,421 +127,436 @@ from prelude.base.types import either  #26 (line in Coconut source)
 from prelude.base.types import maybe  #26 (line in Coconut source)
 from prelude.base.types import nothing  #26 (line in Coconut source)
 from prelude.base.types import Right  #26 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U3c_U7c_U3e  #27 (line in Coconut source)
-from prelude.Control.Concurrent.Async import Async  #28 (line in Coconut source)
-from prelude.Control.Concurrent.Async import async_  #28 (line in Coconut source)
-from prelude.Control.Concurrent.Async import waitCatch  #28 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TMVar import TMVar  #29 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TMVar import newEmptyTMVarIO  #29 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TMVar import newTMVarIO  #29 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TMVar import readTMVar  #29 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TMVar import tryPutTMVar  #29 (line in Coconut source)
-from prelude.Control.Exception import mask  #30 (line in Coconut source)
-from prelude.Control.Exception import throwIO  #30 (line in Coconut source)
-from prelude.Control.Exception import try_  #30 (line in Coconut source)
-from prelude.Control.Monad.STM import STM  #31 (line in Coconut source)
-from prelude.Control.Monad.STM import TVar  #31 (line in Coconut source)
-from prelude.Control.Monad.STM import atomically  #31 (line in Coconut source)
-from prelude.Control.Monad.STM import modifyTVar  #31 (line in Coconut source)
-from prelude.Control.Monad.STM import newTVarIO  #31 (line in Coconut source)
-from prelude.Control.Monad.STM import orElse  #31 (line in Coconut source)
-from prelude.Control.Monad.STM import readTVar  #31 (line in Coconut source)
-from prelude.Control.Monad.STM import readTVarIO  #31 (line in Coconut source)
-from prelude.Control.Monad.STM import retry  #31 (line in Coconut source)
-from prelude.Control.Monad.STM import throwSTM  #31 (line in Coconut source)
-from prelude.Data.IORef import IORef  #43 (line in Coconut source)
-from prelude.Data.IORef import atomicModifyIORef  #43 (line in Coconut source)
-from prelude.Data.IORef import newIORef  #43 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3c_U7c_U3e  #37 (line in Coconut source)
+from prelude.Control.Concurrent.Async import Async  #38 (line in Coconut source)
+from prelude.Control.Concurrent.Async import async_  #38 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitCatch  #38 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TMVar import TMVar  #39 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TMVar import newEmptyTMVarIO  #39 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TMVar import newTMVarIO  #39 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TMVar import readTMVar  #39 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TMVar import tryPutTMVar  #39 (line in Coconut source)
+from prelude.Control.Exception import mask  #46 (line in Coconut source)
+from prelude.Control.Exception import throwIO  #46 (line in Coconut source)
+from prelude.Control.Exception import try_  #46 (line in Coconut source)
+from prelude.Control.Monad.STM import STM  #47 (line in Coconut source)
+from prelude.Control.Monad.STM import TVar  #47 (line in Coconut source)
+from prelude.Control.Monad.STM import atomically  #47 (line in Coconut source)
+from prelude.Control.Monad.STM import modifyTVar  #47 (line in Coconut source)
+from prelude.Control.Monad.STM import newTVarIO  #47 (line in Coconut source)
+from prelude.Control.Monad.STM import orElse  #47 (line in Coconut source)
+from prelude.Control.Monad.STM import readTVar  #47 (line in Coconut source)
+from prelude.Control.Monad.STM import readTVarIO  #47 (line in Coconut source)
+from prelude.Control.Monad.STM import retry  #47 (line in Coconut source)
+from prelude.Control.Monad.STM import throwSTM  #47 (line in Coconut source)
+from prelude.Data.IORef import IORef  #59 (line in Coconut source)
+from prelude.Data.IORef import atomicModifyIORef  #59 (line in Coconut source)
+from prelude.Data.IORef import newIORef  #59 (line in Coconut source)
 
 
-class Forks(_coconut.typing.NamedTuple("Forks", [("started", 'IORef[T.List[Async]]'), ("failure", 'TVar[Maybe[Exception]]')])):  #46 (line in Coconut source)
-    """The forks that nothing has waited for yet, and the first exception in any thread, if there was one."""  #47 (line in Coconut source)
+class Forks(_coconut.typing.NamedTuple("Forks", [("started", 'IORef[T.List[Async]]'), ("failure", 'TVar[Maybe[Exception]]')])):  #62 (line in Coconut source)
+    """The forks that nothing has waited for yet, and the first exception in any thread, if there was one."""  #63 (line in Coconut source)
 
 
-    __slots__ = ()  #46 (line in Coconut source)
-    _coconut_is_data = True  #46 (line in Coconut source)
-    __match_args__ = ('started', 'failure')  #46 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #46 (line in Coconut source)
-    def __eq__(self, other):  #46 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #46 (line in Coconut source)
-    def __hash__(self):  #46 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #46 (line in Coconut source)
-    if not TYPE_CHECKING:  #46 (line in Coconut source)
-        started: IORef[T.List[Async]]  #46 (line in Coconut source)
-        failure: TVar[Maybe[Exception]]  #46 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #46 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #46 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #46 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #46 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #46 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (started, failure,) = _coconut.data_field_getters(2)  #46 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #46 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('started', 'failure'))  #46 (line in Coconut source)
+    __slots__ = ()  #62 (line in Coconut source)
+    _coconut_is_data = True  #62 (line in Coconut source)
+    __match_args__ = ('started', 'failure')  #62 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #62 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #62 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #62 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #62 (line in Coconut source)
+    def __eq__(self, other):  #62 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #62 (line in Coconut source)
+    def __hash__(self):  #62 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #62 (line in Coconut source)
+    if not TYPE_CHECKING:  #62 (line in Coconut source)
+        started: IORef[T.List[Async]]  #62 (line in Coconut source)
+        failure: TVar[Maybe[Exception]]  #62 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #62 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #62 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #62 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #62 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #62 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (started, failure,) = _coconut.data_field_getters(2)  #62 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #62 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('started', 'failure'))  #62 (line in Coconut source)
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #50 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #56 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #64 (line in Coconut source)
-if TYPE_CHECKING:  #50 (line in Coconut source)
-    class _coconut_data_fields_Par(_coconut.typing.Tuple['_coconut.typing.Callable[[Forks], IO[_coconut_typevar_A_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #50 (line in Coconut source)
-        __match_args__ = ('run',)  #50 (line in Coconut source)
-        def __new__(cls, run: '_coconut.typing.Callable[[Forks], IO[_coconut_typevar_A_0]]'):  #50 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #50 (line in Coconut source)
-        @_coconut.property  #50 (line in Coconut source)
-        def run(self) -> '_coconut.typing.Callable[[Forks], IO[_coconut_typevar_A_0]]':  #50 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #50 (line in Coconut source)
-else:  #50 (line in Coconut source)
-    class _coconut_data_fields_Par(_coconut.typing.NamedTuple("Par", [("run", '_coconut.typing.Callable[[Forks], IO[_coconut_typevar_A_0]]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #50 (line in Coconut source)
-        __slots__ = ()  #50 (line in Coconut source)
-class Par(_coconut_data_fields_Par[_coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #50 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #66 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #82 (line in Coconut source)
+if TYPE_CHECKING:  #66 (line in Coconut source)
+    class _coconut_data_fields_Par(_coconut.typing.Tuple['_coconut.typing.Callable[[Forks], IO[_coconut_typevar_A_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #66 (line in Coconut source)
+        __match_args__ = ('run',)  #66 (line in Coconut source)
+        def __new__(cls, run: '_coconut.typing.Callable[[Forks], IO[_coconut_typevar_A_0]]'):  #66 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #66 (line in Coconut source)
+        @_coconut.property  #66 (line in Coconut source)
+        def run(self) -> '_coconut.typing.Callable[[Forks], IO[_coconut_typevar_A_0]]':  #66 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #66 (line in Coconut source)
+else:  #66 (line in Coconut source)
+    class _coconut_data_fields_Par(_coconut.typing.NamedTuple("Par", [("run", '_coconut.typing.Callable[[Forks], IO[_coconut_typevar_A_0]]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #66 (line in Coconut source)
+        __slots__ = ()  #66 (line in Coconut source)
+class Par(_coconut_data_fields_Par[_coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #66 (line in Coconut source)
     """
     data Par a
     -- run gets what all of the threads share
-    """  #54 (line in Coconut source)
+    """  #70 (line in Coconut source)
 
-    __slots__ = ()  #50 (line in Coconut source)
-    _coconut_is_data = True  #50 (line in Coconut source)
-    __match_args__ = ('run',)  #50 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #50 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #50 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #50 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #50 (line in Coconut source)
-    def __eq__(self, other):  #50 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #50 (line in Coconut source)
-    def __hash__(self):  #50 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #50 (line in Coconut source)
-    if not TYPE_CHECKING:  #50 (line in Coconut source)
-        run: _coconut.typing.Callable[[Forks], IO[_coconut_typevar_A_0]]  #50 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #50 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #50 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #50 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #50 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #50 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (run,) = _coconut.data_field_getters(1)  #50 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #50 (line in Coconut source)
+    __slots__ = ()  #66 (line in Coconut source)
+    _coconut_is_data = True  #66 (line in Coconut source)
+    __match_args__ = ('run',)  #66 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #66 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #66 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #66 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #66 (line in Coconut source)
+    def __eq__(self, other):  #66 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #66 (line in Coconut source)
+    def __hash__(self):  #66 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #66 (line in Coconut source)
+    if not TYPE_CHECKING:  #66 (line in Coconut source)
+        run: _coconut.typing.Callable[[Forks], IO[_coconut_typevar_A_0]]  #66 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #66 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #66 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #66 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #66 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #66 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (run,) = _coconut.data_field_getters(1)  #66 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #66 (line in Coconut source)
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Par[_coconut_typevar_B_0]:  #56 (line in Coconut source)
-        return Par(lambda forks: (fmap)(func, self.run(forks)))  #56 (line in Coconut source)
-
-
-    @staticmethod  #58 (line in Coconut source)
-    def __pure__(x: T.Any) -> Par[T.Any]:  #59 (line in Coconut source)
-        return Par(lambda _: IO(lambda: x))  #59 (line in Coconut source)
+    def __fmap__(  #72 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Par[_coconut_typevar_B_0]:  #73 (line in Coconut source)
+        return Par(  #72 (line in Coconut source)
+            lambda forks: (fmap)(func, self.run(forks)))  #73 (line in Coconut source)
 
 
-    @_coconut_tco  #61 (line in Coconut source)
-    def __ap__(self, other: T.Any) -> Par[T.Any]:  #61 (line in Coconut source)
-        return _coconut_tail_call_of(self.__bind__)(lambda func: (fmap)(func, ((asTypeOf)(other, self))))  #62 (line in Coconut source)
+    @staticmethod  #76 (line in Coconut source)
+    def __pure__(x: T.Any) -> Par[T.Any]:  #77 (line in Coconut source)
+        return Par(lambda _: IO(lambda: x))  #77 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Par[_coconut_typevar_B_1]]) -> Par[_coconut_typevar_B_1]:  #64 (line in Coconut source)
-        return Par(lambda forks: (bind)(self.run(forks), (lambda x: ((asTypeOf)(func(x), self)).run(forks))))  #65 (line in Coconut source)
+    @_coconut_tco  #79 (line in Coconut source)
+    def __ap__(self, other: T.Any) -> Par[T.Any]:  #79 (line in Coconut source)
+        return _coconut_tail_call_of(self.__bind__)(lambda func: (fmap)(func, ((asTypeOf)(other, self))))  #80 (line in Coconut source)
+
+
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Par[_coconut_typevar_B_1]]) -> Par[_coconut_typevar_B_1]:  #82 (line in Coconut source)
+        return Par(lambda forks: (bind)(self.run(forks), (lambda x: ((asTypeOf)(func(x), self)).run(forks))))  #83 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #65 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #83 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #68 (line in Coconut source)
-if TYPE_CHECKING:  #68 (line in Coconut source)
-    class _coconut_data_fields_IVar(_coconut.typing.Tuple['TMVar[_coconut_typevar_A_1]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_1]):  #68 (line in Coconut source)
-        __match_args__ = ('var',)  #68 (line in Coconut source)
-        def __new__(cls, var: 'TMVar[_coconut_typevar_A_1]'):  #68 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #68 (line in Coconut source)
-        @_coconut.property  #68 (line in Coconut source)
-        def var(self) -> 'TMVar[_coconut_typevar_A_1]':  #68 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #68 (line in Coconut source)
-else:  #68 (line in Coconut source)
-    class _coconut_data_fields_IVar(_coconut.typing.NamedTuple("IVar", [("var", 'TMVar[_coconut_typevar_A_1]')]), _coconut.typing.Generic[_coconut_typevar_A_1]):  #68 (line in Coconut source)
-        __slots__ = ()  #68 (line in Coconut source)
-class IVar(_coconut_data_fields_IVar[_coconut_typevar_A_1], _coconut.typing.Generic[_coconut_typevar_A_1]):  #68 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #86 (line in Coconut source)
+if TYPE_CHECKING:  #86 (line in Coconut source)
+    class _coconut_data_fields_IVar(_coconut.typing.Tuple['TMVar[_coconut_typevar_A_1]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_1]):  #86 (line in Coconut source)
+        __match_args__ = ('var',)  #86 (line in Coconut source)
+        def __new__(cls, var: 'TMVar[_coconut_typevar_A_1]'):  #86 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #86 (line in Coconut source)
+        @_coconut.property  #86 (line in Coconut source)
+        def var(self) -> 'TMVar[_coconut_typevar_A_1]':  #86 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #86 (line in Coconut source)
+else:  #86 (line in Coconut source)
+    class _coconut_data_fields_IVar(_coconut.typing.NamedTuple("IVar", [("var", 'TMVar[_coconut_typevar_A_1]')]), _coconut.typing.Generic[_coconut_typevar_A_1]):  #86 (line in Coconut source)
+        __slots__ = ()  #86 (line in Coconut source)
+class IVar(_coconut_data_fields_IVar[_coconut_typevar_A_1], _coconut.typing.Generic[_coconut_typevar_A_1]):  #86 (line in Coconut source)
     """
     data IVar a
     -- a variable that's filled once
-    """  #72 (line in Coconut source)
+    """  #90 (line in Coconut source)
 
 
-    __slots__ = ()  #68 (line in Coconut source)
-    _coconut_is_data = True  #68 (line in Coconut source)
-    __match_args__ = ('var',)  #68 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #68 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #68 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #68 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #68 (line in Coconut source)
-    def __eq__(self, other):  #68 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #68 (line in Coconut source)
-    def __hash__(self):  #68 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #68 (line in Coconut source)
-    if not TYPE_CHECKING:  #68 (line in Coconut source)
-        var: TMVar[_coconut_typevar_A_1]  #68 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #68 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #68 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #68 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #68 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #68 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (var,) = _coconut.data_field_getters(1)  #68 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #68 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('var',))  #68 (line in Coconut source)
+    __slots__ = ()  #86 (line in Coconut source)
+    _coconut_is_data = True  #86 (line in Coconut source)
+    __match_args__ = ('var',)  #86 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #86 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #86 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #86 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #86 (line in Coconut source)
+    def __eq__(self, other):  #86 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #86 (line in Coconut source)
+    def __hash__(self):  #86 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #86 (line in Coconut source)
+    if not TYPE_CHECKING:  #86 (line in Coconut source)
+        var: TMVar[_coconut_typevar_A_1]  #86 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #86 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #86 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #86 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #86 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #86 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (var,) = _coconut.data_field_getters(1)  #86 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #86 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('var',))  #86 (line in Coconut source)
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #75 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #93 (line in Coconut source)
 
-def _lift(action: IO[_coconut_typevar_A_2]) -> Par[_coconut_typevar_A_2]:  #75 (line in Coconut source)
-    return Par(lambda _: action)  #75 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lift)  #75 (line in Coconut source)
+def _lift(action: IO[_coconut_typevar_A_2]) -> Par[_coconut_typevar_A_2]:  #93 (line in Coconut source)
+    return Par(lambda _: action)  #93 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lift)  #93 (line in Coconut source)
 
-@_coconut_tco  #78 (line in Coconut source)
-def runPar(p: Par[_coconut_typevar_A_3]) -> _coconut_typevar_A_3:  #78 (line in Coconut source)
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #96 (line in Coconut source)
+
+@_coconut_tco  #96 (line in Coconut source)
+def runPar(p: Par[_coconut_typevar_A_3]) -> _coconut_typevar_A_3:  #96 (line in Coconut source)
     """
     runPar :: Par a -> a
     -- (an exception in any fork is raised here)
-    """  #82 (line in Coconut source)
-    return _coconut_tail_call_of(unIO)(runParIO(p))  #83 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(runParIO(p))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runPar)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runPar)  #96 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #86 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #104 (line in Coconut source)
 
-@_coconut_tco  #86 (line in Coconut source)
-def runParIO(p: Par[_coconut_typevar_A_4]) -> IO[_coconut_typevar_A_4]:  #86 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def runParIO(p: Par[_coconut_typevar_A_4]) -> IO[_coconut_typevar_A_4]:  #104 (line in Coconut source)
     """
     runParIO :: Par a -> IO a
-    """  #89 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(liftA2(Forks, newIORef([]), newTVarIO(nothing)),  #90 (line in Coconut source)
-        (lambda forks: (bind)((bind)(_noting(forks, p), (_coconut_partial(_finish, forks))), _coconut_partial(either, throwIO, pure))))  #91 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(liftA2(Forks, newIORef([]), newTVarIO(nothing)),  #108 (line in Coconut source)
+        (lambda forks: (bind)((bind)(_noting(forks, p), (_coconut_partial(_finish, forks))), _coconut_partial(either, throwIO, pure))))  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runParIO)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runParIO)  #104 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #95 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #113 (line in Coconut source)
 
-@_coconut_tco  #95 (line in Coconut source)
-def _noting(forks: Forks, p: Par[_coconut_typevar_A_5]) -> IO[Either[Exception, _coconut_typevar_A_5]]:  #95 (line in Coconut source)
-    """What p gives, or the exception that it raises, which is noted if it's the first."""  #96 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(try_(p.run(forks)), _coconut_lambda_partial(either,  #97 (line in Coconut source)
-        lambda err: (fmap)(const(Left(err)), atomically(modifyTVar(forks.failure, lambda first: (_coconut_op_U3c_U7c_U3e)(first, Just(err))))),  #98 (line in Coconut source)
-        _coconut_base_compose(Right, (pure, 0, False))))  #99 (line in Coconut source)
+@_coconut_tco  #113 (line in Coconut source)
+def _noting(forks: Forks, p: Par[_coconut_typevar_A_5]) -> IO[Either[Exception, _coconut_typevar_A_5]]:  #113 (line in Coconut source)
+    """What p gives, or the exception that it raises, which is noted if it's the first."""  #114 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(try_(p.run(forks)), _coconut_lambda_partial(either,  #115 (line in Coconut source)
+        lambda err:  #116 (line in Coconut source)
+        (fmap)(const(Left(err)),  #118 (line in Coconut source)
+        atomically(  #116 (line in Coconut source)
+            modifyTVar(forks.failure, lambda first: (_coconut_op_U3c_U7c_U3e)(first, Just(err))))),  #117 (line in Coconut source)
+        _coconut_base_compose(Right, (pure, 0, False))))  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_noting)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_noting)  #113 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #103 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #123 (line in Coconut source)
 
-@_coconut_tco  #103 (line in Coconut source)
-def _finish(forks: Forks, result: Either[Exception, _coconut_typevar_A_6]) -> IO[Either[Exception, _coconut_typevar_A_6]]:  #103 (line in Coconut source)
+@_coconut_tco  #123 (line in Coconut source)
+def _finish(forks: Forks, result: Either[Exception, _coconut_typevar_A_6]) -> IO[Either[Exception, _coconut_typevar_A_6]]:  #123 (line in Coconut source)
 # (waits for all of the forks, and any that they start in the meantime)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #105 (line in Coconut source)
-        if TYPE_CHECKING:  #105 (line in Coconut source)
-            started = _coconut.typing.cast(_coconut.typing.Any, None)  #105 (line in Coconut source)
-        else:  #105 (line in Coconut source)
-            try: started = _coconut_lambda_locals_0['started'] if 'started' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #105 (line in Coconut source)
-            except _coconut.NameError: pass  #105 (line in Coconut source)
-        @_coconut_tco  #105 (line in Coconut source)
-        def _coconut_lambda_0(first: Maybe[Exception]) -> Either[Exception, _coconut_typevar_A_6]:  #108 (line in Coconut source)
-            return _coconut_tail_call_of(maybe)(result, Left, first)  #108 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #105 (line in Coconut source)
-                lambda: {"Maybe": lambda: Maybe, "Exception": lambda: Exception, "Either": lambda: Either, "_coconut_typevar_A_6": lambda: _coconut_typevar_A_6})  #108 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #125 (line in Coconut source)
+        if TYPE_CHECKING:  #125 (line in Coconut source)
+            started = _coconut.typing.cast(_coconut.typing.Any, None)  #125 (line in Coconut source)
+        else:  #125 (line in Coconut source)
+            try: started = _coconut_lambda_locals_0['started'] if 'started' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #125 (line in Coconut source)
+            except _coconut.NameError: pass  #125 (line in Coconut source)
+        @_coconut_tco  #125 (line in Coconut source)
+        def _coconut_lambda_0(first: Maybe[Exception]) -> Either[Exception, _coconut_typevar_A_6]:  #130 (line in Coconut source)
+            return _coconut_tail_call_of(maybe)(  #130 (line in Coconut source)
+                            result, Left, first)  #131 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #125 (line in Coconut source)
+                    lambda: {"Maybe": lambda: Maybe, "Exception": lambda: Exception, "Either": lambda: Either, "_coconut_typevar_A_6": lambda: _coconut_typevar_A_6})  #130 (line in Coconut source)
 
 
 
-        return _coconut_lambda_0  #111 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(atomicModifyIORef(forks.started, lambda started: ([], started)),  #105 (line in Coconut source)
-        (lambda started: (bind)(traverse(waitCatch, started), (lambda _: _finish(forks, result))) if started  #106 (line in Coconut source)
-        else (fmap)((_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: started, )))), readTVarIO(forks.failure))))  #107 (line in Coconut source)
+        return _coconut_lambda_0  #136 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(atomicModifyIORef(forks.started, lambda started: ([], started)),  #125 (line in Coconut source)
+        (lambda started: (bind)(traverse(waitCatch, started), (lambda _: _finish(forks, result)))  #126 (line in Coconut source)
+        if started  #127 (line in Coconut source)
+        else (fmap)((_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: started, )))), readTVarIO(forks.failure))))  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_finish)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_finish)  #123 (line in Coconut source)
 
 
-def fork(p: Par[T.Any]) -> Par[Unit]:  #113 (line in Coconut source)
+def fork(p: Par[T.Any]) -> Par[Unit]:  #138 (line in Coconut source)
     """
     fork :: Par () -> Par ()
-    """  #116 (line in Coconut source)
-    return Par(lambda forks: mask(  #117 (line in Coconut source)
-        lambda _: (bind)(async_(_noting(forks, p)), (lambda a: atomicModifyIORef(forks.started, lambda others: (others + [a,], ()))))))  #118 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return Par(lambda forks: mask(  #142 (line in Coconut source)
+        lambda _: (bind)(async_(_noting(forks, p)),  #143 (line in Coconut source)
+            (lambda a: atomicModifyIORef(forks.started, lambda others: (others + [a,], ()))))))  #144 (line in Coconut source)
 
 
 #: new :: Par (IVar a)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fork)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fork)  #138 (line in Coconut source)
 
 
-new: Par[IVar[T.Any]] = _lift((fmap)(IVar, newEmptyTMVarIO))  #123 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #123 (line in Coconut source)
+new: Par[IVar[T.Any]] = _lift((fmap)(IVar, newEmptyTMVarIO))  #150 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #150 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #126 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #153 (line in Coconut source)
 
-@_coconut_tco  #126 (line in Coconut source)
-def newFull(x: _coconut_typevar_A_7) -> Par[IVar[_coconut_typevar_A_7]]:  #126 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def newFull(x: _coconut_typevar_A_7) -> Par[IVar[_coconut_typevar_A_7]]:  #153 (line in Coconut source)
     """
     newFull :: a -> Par (IVar a)
-    """  #129 (line in Coconut source)
-    return _coconut_tail_call_of(_lift)((fmap)(IVar, newTMVarIO(x)))  #130 (line in Coconut source)
+    """  #156 (line in Coconut source)
+    return _coconut_tail_call_of(_lift)((fmap)(IVar, newTMVarIO(x)))  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newFull)  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newFull)  #153 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #133 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #160 (line in Coconut source)
 
-def get(ivar: IVar[_coconut_typevar_A_8]) -> Par[_coconut_typevar_A_8]:  #133 (line in Coconut source)
+def get(ivar: IVar[_coconut_typevar_A_8]) -> Par[_coconut_typevar_A_8]:  #160 (line in Coconut source)
     """
     get :: IVar a -> Par a
     -- waits until ivar is full
-    """  #137 (line in Coconut source)
-    return Par(lambda forks: atomically((orElse)(readTMVar(ivar.var), _failure(forks))))  #138 (line in Coconut source)
+    """  #164 (line in Coconut source)
+    return Par(lambda forks: atomically((orElse)(readTMVar(ivar.var), _failure(forks))))  #165 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(get)  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(get)  #160 (line in Coconut source)
 
 
-@_coconut_tco  #141 (line in Coconut source)
-def _failure(forks: Forks) -> STM[T.Any]:  #141 (line in Coconut source)
+@_coconut_tco  #168 (line in Coconut source)
+def _failure(forks: Forks) -> STM[T.Any]:  #168 (line in Coconut source)
 # (what would have filled an IVar may not come, or not matter)
-    return _coconut_tail_call_of((bind))(readTVar(forks.failure), _coconut_partial(maybe, retry, throwSTM))  #143 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(forks.failure), _coconut_partial(maybe, retry, throwSTM))  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failure)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failure)  #168 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #146 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #173 (line in Coconut source)
 
-@_coconut_tco  #146 (line in Coconut source)
-def put(ivar: IVar[_coconut_typevar_A_9], x: _coconut_typevar_A_9) -> Par[Unit]:  #146 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
+def put(ivar: IVar[_coconut_typevar_A_9], x: _coconut_typevar_A_9) -> Par[Unit]:  #173 (line in Coconut source)
     """
     put :: IVar a -> a -> Par ()
     -- an error if ivar is full already
-    """  #150 (line in Coconut source)
-    @_coconut_tco  #151 (line in Coconut source)
-    def _coconut_lambda_1(ok: bool):  #151 (line in Coconut source)
-        if ok:  #152 (line in Coconut source)
-            return _coconut_tail_call_of(pure)(())  #152 (line in Coconut source)
-        return _coconut_tail_call_of(throwIO)(ValueError("Control.Monad.Par.put: the IVar is already full"))  #152 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"bool": lambda: bool})  #151 (line in Coconut source)
+    """  #177 (line in Coconut source)
+    @_coconut_tco  #178 (line in Coconut source)
+    def _coconut_lambda_1(ok: bool):  #178 (line in Coconut source)
+        if ok:  #179 (line in Coconut source)
+            return _coconut_tail_call_of(pure)(())  #179 (line in Coconut source)
+        return _coconut_tail_call_of(throwIO)(  #179 (line in Coconut source)
+                ValueError("Control.Monad.Par.put: the IVar is already full"))  #180 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"bool": lambda: bool})  #178 (line in Coconut source)
 
 
 
-    return _coconut_tail_call_of(_lift)((bind)(atomically(tryPutTMVar(ivar.var, x)), (_coconut_lambda_1)))  #151 (line in Coconut source)
+    return _coconut_tail_call_of(_lift)((bind)(atomically(tryPutTMVar(ivar.var, x)), (_coconut_lambda_1)))  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #173 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #156 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #185 (line in Coconut source)
 
-@_coconut_tco  #156 (line in Coconut source)
-def spawn(p: Par[_coconut_typevar_A_10]) -> Par[IVar[_coconut_typevar_A_10]]:  #156 (line in Coconut source)
+@_coconut_tco  #185 (line in Coconut source)
+def spawn(p: Par[_coconut_typevar_A_10]) -> Par[IVar[_coconut_typevar_A_10]]:  #185 (line in Coconut source)
     """
     spawn :: Par a -> Par (IVar a)
     -- fork, with an IVar for the result
-    """  #160 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(new, (lambda ivar: (fmap)(lambda _: ivar, fork((bind)(p, _coconut_partial(put, ivar))))))  #161 (line in Coconut source)
+    """  #189 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(new, (lambda ivar: (fmap)(lambda _: ivar, fork((bind)(p, _coconut_partial(put, ivar))))))  #190 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(spawn)  #156 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(spawn)  #185 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #164 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #193 (line in Coconut source)
 
-@_coconut_tco  #164 (line in Coconut source)
-def spawnP(thunk: _coconut.typing.Callable[[], _coconut_typevar_A_11]) -> Par[IVar[_coconut_typevar_A_11]]:  #164 (line in Coconut source)
+@_coconut_tco  #193 (line in Coconut source)
+def spawnP(thunk: _coconut.typing.Callable[[], _coconut_typevar_A_11]) -> Par[IVar[_coconut_typevar_A_11]]:  #193 (line in Coconut source)
     """
     spawnP :: a -> Par (IVar a)
     -- spawn, for a computation without effects (a thunk, since Python would
     --  evaluate anything else before calling this)
-    """  #169 (line in Coconut source)
-    return _coconut_tail_call_of(spawn)(_lift(IO(thunk)))  #170 (line in Coconut source)
+    """  #198 (line in Coconut source)
+    return _coconut_tail_call_of(spawn)(_lift(IO(thunk)))  #199 (line in Coconut source)
 
 
 # (Python is strict, so these are the same)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(spawnP)  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(spawnP)  #193 (line in Coconut source)
 
 
-newFull_ = newFull  #174 (line in Coconut source)
-put_ = put  #175 (line in Coconut source)
-spawn_ = spawn  #176 (line in Coconut source)
+newFull_ = newFull  #203 (line in Coconut source)
+put_ = put  #204 (line in Coconut source)
+spawn_ = spawn  #205 (line in Coconut source)
 
 
-@_coconut_tco  #179 (line in Coconut source)
-def parMap(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> Par[T.Any]:  #179 (line in Coconut source)
+@_coconut_tco  #208 (line in Coconut source)
+def parMap(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> Par[T.Any]:  #208 (line in Coconut source)
     """
     parMap :: Traversable t => (a -> b) -> t a -> Par (t b)
-    """  #182 (line in Coconut source)
-    return _coconut_tail_call_of(parMapM)(lambda x: _lift(IO(lambda: func(x))), xs)  #183 (line in Coconut source)
+    """  #211 (line in Coconut source)
+    return _coconut_tail_call_of(parMapM)(lambda x: _lift(IO(lambda: func(x))), xs)  #212 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parMap)  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parMap)  #208 (line in Coconut source)
 
 
-@_coconut_tco  #186 (line in Coconut source)
-def parMapM(func: _coconut.typing.Callable[[T.Any], Par[T.Any]], xs: T.Any) -> Par[T.Any]:  #186 (line in Coconut source)
+@_coconut_tco  #215 (line in Coconut source)
+def parMapM(func: _coconut.typing.Callable[[T.Any], Par[T.Any]], xs: T.Any) -> Par[T.Any]:  #215 (line in Coconut source)
     """
     parMapM :: Traversable t => (a -> Par b) -> t a -> Par (t b)
-    """  #189 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(traverse(_coconut_base_compose(func, (spawn, 0, False)), xs), (lambda ivars: traverse(get, ivars)))  #190 (line in Coconut source)
+    """  #218 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(traverse(_coconut_base_compose(func, (spawn, 0, False)), xs), (lambda ivars: traverse(get, ivars)))  #219 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parMapM)  #186 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parMapM)  #215 (line in Coconut source)
 
 
-@_coconut_tco  #193 (line in Coconut source)
-def parMapReduceRange(  #193 (line in Coconut source)
-    threshold: int,  #194 (line in Coconut source)
-    bounds: (_coconut.typing.Tuple[int, int]),  #195 (line in Coconut source)
-    func: _coconut.typing.Callable[[int], Par[T.Any]],  #196 (line in Coconut source)
-    combine: _coconut.typing.Callable[[T.Any, T.Any], Par[T.Any]],  #197 (line in Coconut source)
-    init: T.Any,  #198 (line in Coconut source)
-    ) -> Par[T.Any]:  #199 (line in Coconut source)
+@_coconut_tco  #222 (line in Coconut source)
+def parMapReduceRange(  #222 (line in Coconut source)
+    threshold: int,  #223 (line in Coconut source)
+    bounds: (_coconut.typing.Tuple[int, int]),  #224 (line in Coconut source)
+    func: _coconut.typing.Callable[[int], Par[T.Any]],  #225 (line in Coconut source)
+    combine: _coconut.typing.Callable[[T.Any, T.Any], Par[T.Any]],  #226 (line in Coconut source)
+    init: T.Any  #227 (line in Coconut source)
+    ) -> Par[T.Any]:  #228 (line in Coconut source)
     """
     parMapReduceRange :: InclusiveRange -> (Int -> Par a) -> (a -> a -> Par a) -> a -> Par a
     -- func of every int in bounds (inclusive), put together with combine;
     --  up to threshold of them are done in the same thread
-    """  #204 (line in Coconut source)
-    @_coconut_tco  #205 (line in Coconut source)
-    def _coconut_where_go_0(low: int, high: int) -> Par[T.Any]:  #206 (line in Coconut source)
-        if high - low < threshold:  #207 (line in Coconut source)
-            return _coconut_tail_call_of((asTypeOf))(foldlM(lambda acc, i: (bind)(func(i), _coconut_partial(combine, acc)), init, range(low, high + 1)), _none)  #208 (line in Coconut source)
-        middle = (low + high) // 2  #209 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(spawn(_coconut_where_go_0(low, middle)),  #210 (line in Coconut source)
-            (lambda left: (bind)(_coconut_where_go_0(middle + 1, high), (lambda y: (bind)(get(left), (lambda x: combine(x, y)))))))  #211 (line in Coconut source)
+    """  #233 (line in Coconut source)
+    @_coconut_tco  #234 (line in Coconut source)
+    def _coconut_where_go_0(low: int, high: int) -> Par[T.Any]:  #235 (line in Coconut source)
+        if high - low < threshold:  #236 (line in Coconut source)
+            return _coconut_tail_call_of((asTypeOf))(  #237 (line in Coconut source)
+                foldlM(  #238 (line in Coconut source)
+                    lambda acc, i: (bind)(func(i), _coconut_partial(combine, acc)),  #239 (line in Coconut source)
+                    init,  #240 (line in Coconut source)
+                    range(low, high + 1)),  #241 (line in Coconut source)
+                _none)  #243 (line in Coconut source)
+        middle = (low + high) // 2  #245 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(spawn(_coconut_where_go_0(low, middle)),  #246 (line in Coconut source)
+            (lambda left: (bind)(_coconut_where_go_0(middle + 1, high),  #247 (line in Coconut source)
+                (lambda y: (bind)(get(left), (lambda x: combine(x, y)))))))  #248 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, lambda: {"int": lambda: int, "Par": lambda: Par, "T": lambda: T})  #206 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, lambda: {"int": lambda: int, "Par": lambda: Par, "T": lambda: T})  #235 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_coconut_where_go_0)(*bounds)  #205 (line in Coconut source)
+    return _coconut_tail_call_of(_coconut_where_go_0)(*bounds)  #234 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parMapReduceRange)  #193 (line in Coconut source)
-
-
-_none: Par[None] = Par.__pure__(None)  #215 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #215 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parMapReduceRange)  #222 (line in Coconut source)
 
 
-__all__ = [  #218 (line in Coconut source)
-    "Par",  #219 (line in Coconut source)
-    "IVar",  #220 (line in Coconut source)
-    "runPar",  #221 (line in Coconut source)
-    "runParIO",  #222 (line in Coconut source)
-    "fork",  #223 (line in Coconut source)
-    "new",  #224 (line in Coconut source)
-    "newFull",  #225 (line in Coconut source)
-    "get",  #226 (line in Coconut source)
-    "put",  #227 (line in Coconut source)
-    "spawn",  #228 (line in Coconut source)
-    "spawnP",  #229 (line in Coconut source)
-    "newFull_",  #230 (line in Coconut source)
-    "put_",  #231 (line in Coconut source)
-    "spawn_",  #232 (line in Coconut source)
-    "parMap",  #233 (line in Coconut source)
-    "parMapM",  #234 (line in Coconut source)
-    "parMapReduceRange"]  #235 (line in Coconut source)
+_none: Par[None] = Par.__pure__(None)  #253 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #253 (line in Coconut source)
+
+
+__all__ = [  #256 (line in Coconut source)
+    "Par",  #257 (line in Coconut source)
+    "IVar",  #258 (line in Coconut source)
+    "runPar",  #259 (line in Coconut source)
+    "runParIO",  #260 (line in Coconut source)
+    "fork",  #261 (line in Coconut source)
+    "new",  #262 (line in Coconut source)
+    "newFull",  #263 (line in Coconut source)
+    "get",  #264 (line in Coconut source)
+    "put",  #265 (line in Coconut source)
+    "spawn",  #266 (line in Coconut source)
+    "spawnP",  #267 (line in Coconut source)
+    "newFull_",  #268 (line in Coconut source)
+    "put_",  #269 (line in Coconut source)
+    "spawn_",  #270 (line in Coconut source)
+    "parMap",  #271 (line in Coconut source)
+    "parMapM",  #272 (line in Coconut source)
+    "parMapReduceRange"]  #273 (line in Coconut source)

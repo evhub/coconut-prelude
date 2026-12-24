@@ -17,14 +17,30 @@ of what allocates it. release frees one early.
 import typing as T
 
 from prelude.base.instances import defines, method
-from prelude.base.classes import ByType, Monadic, asActionOf, bind, noInstance, pure, liftIO, seqM, \fmap
+from prelude.base.classes import (
+    ByType,
+    Monadic,
+    asActionOf,
+    bind,
+    noInstance,
+    pure,
+    liftIO,
+    seqM,
+    \fmap,
+)
 from prelude.base.io import IO, unIO
 from prelude.base.types import Maybe, Just, Nothing, maybe, nothing, Either, Left, Unit
 from prelude.Control.Concurrent import forkIO
 from prelude.Control.Exception import catch, mask, mask_, throwIO, try_
 from prelude.Control.Monad.Trans.Control import control
 from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
-from prelude.Data.Acquire import Acquire, ReleaseType, ReleaseEarly, ReleaseNormal, ReleaseExceptionWith
+from prelude.Data.Acquire import (
+    Acquire,
+    ReleaseType,
+    ReleaseEarly,
+    ReleaseNormal,
+    ReleaseExceptionWith,
+)
 from prelude.Data.IORef import IORef, newIORef, atomicModifyIORef
 
 
@@ -33,7 +49,11 @@ from prelude.Data.IORef import IORef, newIORef, atomicModifyIORef
 
 union ReleaseMap:
     """What a ResourceT has to free, how many threads are using it, and the key for the next thing."""
-    data _Open(next_key: int, threads: int, releases: T.Mapping[int, ReleaseType -> IO[T.Any]])
+    data _Open(
+        next_key: int,
+        threads: int,
+        releases: T.Mapping[int, ReleaseType -> IO[T.Any]],
+    )
     data _Closed()
 
 
@@ -74,7 +94,9 @@ class ResourceCleanupException(Exception):
         rceFirstCleanupException: BaseException,
         rceOtherCleanupExceptions: T.List[BaseException],
     ) -> None:
-        super().__init__(rceOriginalException, rceFirstCleanupException, rceOtherCleanupExceptions)
+        super().__init__(
+            rceOriginalException, rceFirstCleanupException, rceOtherCleanupExceptions
+        )
         self.rceOriginalException = rceOriginalException  # NOQA (an exception's own fields)
         self.rceFirstCleanupException = rceFirstCleanupException  # NOQA
         self.rceOtherCleanupExceptions = rceOtherCleanupExceptions  # NOQA
@@ -92,7 +114,9 @@ data ResourceT[M, A](reader: ReaderT) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> ResourceT[T.Any, B] = ResourceT(ReaderT.__pure__(x))
 
-    def __fmap__[B](self, func: A -> B) -> ResourceT[M, B] = ResourceT(self.reader.__fmap__(func))
+    def __fmap__[B](self, func: A -> B) -> ResourceT[M, B] = ResourceT(
+        self.reader.__fmap__(func)
+    )
 
     def __bind__[B](self, func: A -> ResourceT[M, B]) -> ResourceT[M, B] = ResourceT(
         self.reader.__bind__(x => asResourceT(func(x)).reader)
@@ -104,7 +128,9 @@ data ResourceT[M, A](reader: ReaderT) from Monadic[A]:
     @staticmethod
     def __empty__() -> ResourceT = ResourceT(ReaderT.__empty__())
 
-    def __alt__[B](self, other: ResourceT[M, B]) -> ResourceT[M, A | B] = ResourceT(self.reader.__alt__(other.reader))
+    def __alt__[B](self, other: ResourceT[M, B]) -> ResourceT[M, A | B] = ResourceT(
+        self.reader.__alt__(other.reader)
+    )
 
     @staticmethod
     def __lift__(m: T.Any) -> ResourceT = ResourceT(ReaderT.__lift__(m))
@@ -116,7 +142,9 @@ data ResourceT[M, A](reader: ReaderT) from Monadic[A]:
     def __liftResourceT__(m: T.Any) -> ResourceT = transResourceT(liftIO, m)
 
     @staticmethod
-    def __controlT__(func: T.Any) -> ResourceT = withInternalState(state => func(runInternalState$(?, state)))
+    def __controlT__(func: T.Any) -> ResourceT = withInternalState(
+        state => func(runInternalState$(?, state))
+    )
 
     @staticmethod
     def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
@@ -210,8 +238,13 @@ mapResourceT = transResourceT
 
 case def _liftResourceT_at:
     type(m: T.Any, example: T.Any) -> T.Any
-    case(m, example if example `defines` "__liftResourceT__") = method(example, "__liftResourceT__")(m)
-    case(m, example if example `defines` "__lift__") = method(example, "__lift__")(liftResourceT(m))
+    case(
+        m,
+        example if example `defines` "__liftResourceT__"
+    ) = method(example, "__liftResourceT__")(m)
+    case(m, example if example `defines` "__lift__") = method(example, "__lift__")(
+        liftResourceT(m)
+    )
     case(_, example) = noInstance("MonadResource", example)
 
 
@@ -231,7 +264,11 @@ def allocate(acquire: IO[T.Any], free: T.Any -> IO[T.Any]) -> T.Any =
     --  released with the key
     """
     liftResourceT(withInternalState(state => (
-        mask_(acquire.__bind__(x => _register(state, _ => free(x)).__fmap__(key => (key, x))))
+        mask_(
+            acquire.__bind__(
+                x => _register(state, _ => free(x)).__fmap__(key => (key, x))
+            )
+        )
     )))
 
 
@@ -285,7 +322,13 @@ def resourceMask(body: (T.Any -> T.Any) -> T.Any) -> T.Any =
     resourceMask :: MonadResource m => ((forall a. ResourceT IO a -> ResourceT IO a) -> ResourceT IO b) -> m b
     -- mask, for something that allocates
     """
-    liftResourceT(withInternalState(state => mask(restore => runInternalState(body(transResourceT$(restore)), state))))
+    liftResourceT(
+        withInternalState(
+            state => mask(
+                restore => runInternalState(body(transResourceT$(restore)), state)
+            )
+        )
+    )
 
 
 def resourceForkWith(fork: IO[Unit] -> IO[T.Any], m: T.Any) -> ResourceT =
@@ -319,7 +362,10 @@ def _register(state: InternalState, free: ReleaseType -> IO[T.Any]) -> IO[Releas
         case def registered:
             type(releases: ReleaseMap) -> (ReleaseMap; ReleaseKey)
             case(_Open(key, threads, releases)) =
-                (_Open(key + 1, threads, {**releases, key: free}), ReleaseKey(state, key))
+                (
+                    _Open(key + 1, threads, {**releases, key: free}),
+                    ReleaseKey(state, key),
+                )
             case(_Closed()):
                 raise InvalidAccess("register'")
 
@@ -330,7 +376,13 @@ def _unregister(key: ReleaseKey) -> IO[Maybe[ReleaseType -> IO[T.Any]]] =
             type(releases: ReleaseMap) -> (ReleaseMap; Maybe[ReleaseType -> IO[T.Any]])
             case(_Open(next_key, threads, releases) if key.key in releases) =
                 (
-                    _Open(next_key, threads, frozendict({k: free for k, free in releases.items() if k != key.key})),
+                    _Open(
+                        next_key,
+                        threads,
+                        frozendict(
+                            {k: free for k, free in releases.items() if k != key.key}
+                        ),
+                    ),
                     Just(releases[key.key]),
                 )
             case(releases) = (releases, nothing)
@@ -341,7 +393,9 @@ def _enter(state: InternalState) -> IO[Unit] =
     atomicModifyIORef(state, entered) where:
         case def entered:
             type(releases: ReleaseMap) -> (ReleaseMap; Unit)
-            case(_Open(next_key, threads, releases)) = (_Open(next_key, threads + 1, releases), ())
+            case(_Open(next_key, threads, releases)) = (
+                _Open(next_key, threads + 1, releases), ()
+            )
             case(_Closed()):
                 raise InvalidAccess("stateAlloc")
 
@@ -349,8 +403,12 @@ def _enter(state: InternalState) -> IO[Unit] =
 case def _left:
     """What to free when a thread stops using the resources, newest first, which is everything if it's the last one."""
     type(releases: ReleaseMap) -> (ReleaseMap; T.List[ReleaseType -> IO[T.Any]])
-    case(_Open(_, 1, releases)) = (_Closed(), [releases[key] for key in sorted(releases, reverse=True)])
-    case(_Open(next_key, threads, releases)) = (_Open(next_key, threads - 1, releases), [])
+    case(_Open(_, 1, releases)) = (
+        _Closed(), [releases[key] for key in sorted(releases, reverse=True)]
+    )
+    case(_Open(next_key, threads, releases)) = (
+        _Open(next_key, threads - 1, releases), []
+    )
     case(_Closed()):
         raise InvalidAccess("stateCleanup")
 
@@ -370,7 +428,9 @@ def _failures(free: IO[T.Any]) -> T.List[BaseException] =
 
 def _release_checked(original: Maybe[BaseException], state: InternalState) -> IO[Unit] =
     """_release_all, but raises a ResourceCleanupException if something couldn't be freed."""
-    _release_all(maybe(ReleaseNormal(), ReleaseExceptionWith, original), state).__bind__(_raise_failures$(original))
+    _release_all(maybe(ReleaseNormal(), ReleaseExceptionWith, original), state).__bind__(
+        _raise_failures$(original)
+    )
 
 
 case def _raise_failures:

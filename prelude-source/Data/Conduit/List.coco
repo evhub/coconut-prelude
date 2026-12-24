@@ -169,7 +169,10 @@ def mapAccum[A, B, S](func: (A, S) -> (S; B), state: S) -> ConduitT[A, B, S] =
             case(_) = _Return(state)
 
 
-def mapAccumM(func: (T.Any, T.Any) -> T.Any, state: T.Any) -> ConduitT[T.Any, T.Any, T.Any] =
+def mapAccumM(
+    func: (T.Any, T.Any) -> T.Any,
+    state: T.Any,
+) -> ConduitT[T.Any, T.Any, T.Any] =
     """
     mapAccumM :: Monad m => (a -> s -> m (s, b)) -> s -> ConduitT a b m s
     """
@@ -218,10 +221,17 @@ def chunksOf(size: int) -> Conduit[T.Any, T.List[T.Any]]:
     """
     if size <= 0:
         raise ValueError(f"chunksOf size must be positive (given {size})")
-    return _Under(\take(size), _Then(xs => _then(_Yield(xs), () => chunksOf(size)) if xs else _done))
+    return _Under(
+        \take(size),
+        _Then(xs => _then(_Yield(xs), () => chunksOf(size)) if xs else _done),
+    )
 
 
-def _grouping(same: (T.Any, T.Any) -> bool, first: T.Any, others: T.Any) -> ConduitT[T.Any, T.Any, T.Any] =
+def _grouping(
+    same: (T.Any, T.Any) -> bool,
+    first: T.Any,
+    others: T.Any,
+) -> ConduitT[T.Any, T.Any, T.Any] =
     """Yields first and the inputs in a row that are the same as it, for each group."""
     _Under(await_, _Then(go_on)) where:
         group = () => (first, list(reversed(_cells(others))))

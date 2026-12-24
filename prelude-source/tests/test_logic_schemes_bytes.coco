@@ -55,13 +55,19 @@ def test_logic_basics() -> None:
     assert L.results(nats_from(0))$[5] == 5
     assert list(L.results(xs)) == [1, 2, 3]
     # (and computations still copy and pickle)
-    assert L.observeAll(copy.copy(xs)) == L.observeAll(pickle.loads(pickle.dumps(xs))) == [1, 2, 3]
+    assert (
+        L.observeAll(copy.copy(xs))
+        == L.observeAll(pickle.loads(pickle.dumps(xs)))
+        == [1, 2, 3]
+    )
 
 
 def test_logic_fairness() -> None:
     nats = L.choose(_count())
     assert L.observeMany(4, L.interleave(nats, L.choose("ab"))) == [0, "a", 1, "b"]
-    assert L.observeMany(6, L.choose([0, 1]) >>- (s => L.choose(_count(s, 2)))) == [0, 1, 2, 3, 4, 5]
+    assert L.observeMany(6, L.choose([0, 1]) >>- (s => L.choose(_count(s, 2)))) == [
+        0, 1, 2, 3, 4, 5
+    ]
     # the logict docs' example: unfair bind never gets past the first branch
     odds = L.choose(_count(1, 2))
     odds_plus = (n => odds `bind` (a => pure(a + n)))
@@ -86,9 +92,14 @@ def test_logic_stack_safety() -> None:
     limit = sys.getrecursionlimit()
     sys.setrecursionlimit(400)
     try:
-        assert L.observe(nats_from(0) `bind` (x => pure(x) if x > 20000 else empty)) == 20001
+        assert (
+            L.observe(nats_from(0) `bind` (x => pure(x) if x > 20000 else empty))
+            == 20001
+        )
         assert len(L.observeMany(20000, L.choose(_count()) >>- pure)) == 20000
-        deep = reduce((m, _) => m `bind` (x => pure(x + 1)), range(20000), L.asLogic(pure(0)))
+        deep = reduce(
+            (m, _) => m `bind` (x => pure(x + 1)), range(20000), L.asLogic(pure(0))
+        )
         assert L.observe(deep) == 20000
     finally:
         sys.setrecursionlimit(limit)
@@ -129,10 +140,20 @@ def test_recursion_schemes_folds() -> None:
     assert R.cata(sum_alg, [1, 2, 3]) == 6
     assert R.cata(sum_alg, R.refix([1, 2, 3])) == 6
     assert (
-        R.para((def (layer) => [layer.tail[0]] + layer.tail[1] if layer `isinstance` R.Cons else []), [1, 2, 3])
+        R.para(
+            (
+                def (layer) => [layer.tail[0]] + layer.tail[
+                    1
+                ] if layer `isinstance` R.Cons else []
+            ),
+            [1, 2, 3],
+        )
         == [[2, 3], [3], []]
     )
-    assert R.para((def (m) => (m.x[0] + 1) * m.x[1] if m `isinstance` Just else 1), 5) == 120
+    assert (
+        R.para((def (m) => (m.x[0] + 1) * m.x[1] if m `isinstance` Just else 1), 5)
+        == 120
+    )
 
     case def fib_alg:
         type(m: T.Any) -> int
@@ -158,13 +179,17 @@ def test_recursion_schemes_unfolds() -> None:
         case(x, [y] + ys) = R.Cons(y, Right(ys))
 
     assert R.apo(insert_coalg$(3), [1, 2, 4, 5]) == [1, 2, 3, 4, 5]
-    assert R.ana(n => R.NodeF(n, [2 * n, 2 * n + 1] if n < 2 else []), 1) == Node(1, [Node(2), Node(3)])
+    assert R.ana(n => R.NodeF(n, [2 * n, 2 * n + 1] if n < 2 else []), 1) == Node(
+        1, [Node(2), Node(3)]
+    )
     assert R.project([1, 2]) == R.Cons(1, [2])
     assert R.embed(R.Cons(0, [1])) == [0, 1]
 
 
 def test_recursion_schemes_stack_safety() -> None:
-    deep = reduce((acc, i) => R.Fix(Add(R.Fix(Lit(i)), acc)), range(20000), R.Fix(Lit(0)))
+    deep = reduce(
+        (acc, i) => R.Fix(Add(R.Fix(Lit(i)), acc)), range(20000), R.Fix(Lit(0))
+    )
     assert R.cata(eval_alg, deep) == sum(range(20000))
     assert len(R.ana(n => R.Nil() if n == 0 else R.Cons(n, n - 1), 20000)) == 20000
 
@@ -192,7 +217,9 @@ def test_bytestring() -> None:
     assert B.mapAccumL((acc, w) => (acc + w, w * 2), 0, b"\x01\x02") == (3, b"\x02\x04")
     assert B.unfoldr(n => Just((n, n + 1)) if n < 3 else nothing, 0) == b"\x00\x01\x02"
     assert B.unfoldrN(2, n => Just((n, n + 1)), 0) == (b"\x00\x01", Just(2))
-    assert B.unfoldrN(5, n => Just((n, n + 1)) if n < 3 else nothing, 0) == (b"\x00\x01\x02", nothing)
+    assert B.unfoldrN(5, n => Just((n, n + 1)) if n < 3 else nothing, 0) == (
+        b"\x00\x01\x02", nothing
+    )
     assert B.elemIndex(ord("c"), b"abcabc") == Just(2)
     assert B.elemIndexEnd(ord("c"), b"abcabc") == Just(5)
     assert B.findIndex(=> _ > 200, b"abc") == nothing

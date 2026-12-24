@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xed2e1420
+# __coconut_hash__ = 0x7b033def
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Euterpea/IO/Audio/Render.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -129,69 +129,82 @@ else:  #20 (line in Coconut source)
 
 @_coconut_tco  #23 (line in Coconut source)
 def _signal_of(  #23 (line in Coconut source)
-    instruments: T.Mapping[InstrumentName, Instr[SigFun[T.Any, T.Any]]], event: MEvent  #24 (line in Coconut source)
-    ) -> SigFun[T.Any, T.Any]:  #25 (line in Coconut source)
-    if event.eInst not in instruments:  #26 (line in Coconut source)
-        raise ValueError(f"Instrument {event.eInst.name} does not have a matching Instr in the supplied InstrMap.")  #27 (line in Coconut source)
-    return _coconut_tail_call_of(instruments[event.eInst])(event.eDur, event.ePitch, event.eVol, event.eParams)  #28 (line in Coconut source)
+    instruments: T.Mapping[InstrumentName, Instr[SigFun[T.Any, T.Any]]],  #24 (line in Coconut source)
+    event: MEvent  #25 (line in Coconut source)
+    ) -> SigFun[T.Any, T.Any]:  #26 (line in Coconut source)
+    if event.eInst not in instruments:  #27 (line in Coconut source)
+        raise ValueError(  #28 (line in Coconut source)
+            f"Instrument {event.eInst.name} does not have a matching Instr in the supplied InstrMap.")  #29 (line in Coconut source)
+    return _coconut_tail_call_of(instruments[event.eInst])(event.eDur, event.ePitch, event.eVol, event.eParams)  #31 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_signal_of)  #23 (line in Coconut source)
 
 
-@_coconut_tco  #31 (line in Coconut source)
-def _rendered(events: _coconut.typing.Sequence[(_coconut.typing.Tuple[int, int, T.Iterator[T.Any]])]) -> _coconut.typing.Iterable[T.Any]:  #31 (line in Coconut source)
-    """All of the samples, from when each note starts and ends, in samples, and its own."""  #32 (line in Coconut source)
+@_coconut_tco  #34 (line in Coconut source)
+def _rendered(events: _coconut.typing.Sequence[(_coconut.typing.Tuple[int, int, T.Iterator[T.Any]])]) -> _coconut.typing.Iterable[T.Any]:  #34 (line in Coconut source)
+    """All of the samples, from when each note starts and ends, in samples, and its own."""  #35 (line in Coconut source)
 # the notes that are playing only change where one starts or ends
-    changes = sorted({0, *(at for start, end, _ in events for at in (start, end))})  #34 (line in Coconut source)
-    starting = collectby(_coconut.operator.itemgetter((0)), [(start, i) for i, (start, end, _) in enumerate(events) if end > start], _coconut.operator.itemgetter((1)))  #35 (line in Coconut source)
-    ending = collectby(_coconut.operator.itemgetter((0)), [(end, i) for i, (start, end, _) in enumerate(events) if end > start], _coconut.operator.itemgetter((1)))  #36 (line in Coconut source)
-    playing: _coconut.typing.Iterable[T.Any] = _coconut_iter_getitem(scan(  #37 (line in Coconut source)
-        lambda now, at: now - frozenset(ending.get(at, ())) | frozenset(starting.get(at, ())), changes, frozenset()), _coconut.slice(1, None))  #38 (line in Coconut source)
+    changes = sorted({0, *(at for start, end, _ in events for at in (start, end))})  #37 (line in Coconut source)
+    starting = collectby(  #38 (line in Coconut source)
+        _coconut.operator.itemgetter((0)),  #39 (line in Coconut source)
+        [(start, i) for i, (start, end, _) in enumerate(events) if end > start], _coconut.operator.itemgetter((1)))  #40 (line in Coconut source)
+    ending = collectby(  #43 (line in Coconut source)
+        _coconut.operator.itemgetter((0)), [(end, i) for i, (start, end, _) in enumerate(events) if end > start], _coconut.operator.itemgetter((1)))  #44 (line in Coconut source)
+    playing: _coconut.typing.Iterable[T.Any] = _coconut_iter_getitem(scan(  #46 (line in Coconut source)
+        lambda now, at: now - frozenset(ending.get(at, ())) | frozenset(  #47 (line in Coconut source)
+            starting.get(at, ())),  #48 (line in Coconut source)
+        changes,  #50 (line in Coconut source)
+        frozenset()), _coconut.slice(1, None))  #51 (line in Coconut source)
 
-    @_coconut_tco  #41 (line in Coconut source)
-    def between(start: int, end: int, now: frozenset[int]) -> _coconut.typing.Iterable[T.Any]:  #41 (line in Coconut source)
-        notes = [events[i][2] for i in sorted(now)]  #42 (line in Coconut source)
-        sounds: _coconut.typing.Iterable[T.Any] = (reduce(mix, together) for together in zip(*notes)) if notes else _itertools.repeat(0.0)  #43 (line in Coconut source)
-        return _coconut_tail_call_of(_itertools.islice)(sounds, end - start)  #44 (line in Coconut source)
+    @_coconut_tco  #54 (line in Coconut source)
+    def between(start: int, end: int, now: frozenset[int]) -> _coconut.typing.Iterable[T.Any]:  #54 (line in Coconut source)
+        notes = [events[i][2] for i in sorted(now)]  #55 (line in Coconut source)
+        sounds: _coconut.typing.Iterable[T.Any] = (  #56 (line in Coconut source)
+            (reduce(mix, together) for together in zip(*notes))  #57 (line in Coconut source)
+            if notes  #58 (line in Coconut source)
+            else _itertools.repeat(0.0))  #59 (line in Coconut source)
+        return _coconut_tail_call_of(_itertools.islice)(sounds, end - start)  #61 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(between, None, lambda: {"int": lambda: int, "frozenset": lambda: frozenset, "_coconut": lambda: _coconut, "T": lambda: T})  #41 (line in Coconut source)
-
-
-    parts = (between(start, end, now) for start, end, now in zip(changes, changes[1:], playing))  #46 (line in Coconut source)
-    return _coconut_tail_call_of(_itertools.chain)(flatten(parts), _itertools.repeat(0.0))  #47 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rendered)  #31 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(between, None, lambda: {"int": lambda: int, "frozenset": lambda: frozenset, "_coconut": lambda: _coconut, "T": lambda: T})  #54 (line in Coconut source)
 
 
-def renderSF(music: Music[T.Any], instruments: InstrMap[SigFun[T.Any, T.Any]]) -> (_coconut.typing.Tuple[float, SigFun[T.Any, T.Any]]):  #50 (line in Coconut source)
+    parts = (  #63 (line in Coconut source)
+        between(start, end, now)  #64 (line in Coconut source)
+        for start, end, now in zip(changes, changes[1:], playing))  #65 (line in Coconut source)
+    return _coconut_tail_call_of(_itertools.chain)(flatten(parts), _itertools.repeat(0.0))  #67 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rendered)  #34 (line in Coconut source)
+
+
+def renderSF(music: Music[T.Any], instruments: InstrMap[SigFun[T.Any, T.Any]]) -> (_coconut.typing.Tuple[float, SigFun[T.Any, T.Any]]):  #70 (line in Coconut source)
     """
     renderSF :: (Clock p, ToMusic1 a, AudioSample b) => Music a -> InstrMap (Signal p () b) -> (Double, Signal p () b)
     -- how many seconds the music takes, and its sound
-    """  #54 (line in Coconut source)
-    events, d = perform1Dur(toMusic1(music))  #55 (line in Coconut source)
-    by_name = dict(reversed(instruments))  #56 (line in Coconut source)
-    signals = [(event, _signal_of(by_name, event)) for event in events]  #57 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    events, d = perform1Dur(toMusic1(music))  #75 (line in Coconut source)
+    by_name = dict(reversed(instruments))  #76 (line in Coconut source)
+    signals = [(event, _signal_of(by_name, event)) for event in events]  #77 (line in Coconut source)
 
-    @_coconut_tco  #59 (line in Coconut source)
-    def played(rate: float) -> _coconut.typing.Iterable[T.Any]:  #59 (line in Coconut source)
-        return _coconut_tail_call_of(_rendered)([(  #60 (line in Coconut source)
-                samplesUntil(event.eTime, rate),  #62 (line in Coconut source)
-                samplesUntil(event.eTime + event.eDur, rate),  #63 (line in Coconut source)
-                sf.run(rate, _itertools.repeat(())))  #64 (line in Coconut source)
-            for event, sf in signals])  #66 (line in Coconut source)
+    @_coconut_tco  #79 (line in Coconut source)
+    def played(rate: float) -> _coconut.typing.Iterable[T.Any]:  #79 (line in Coconut source)
+        return _coconut_tail_call_of(_rendered)([(  #80 (line in Coconut source)
+                samplesUntil(event.eTime, rate),  #82 (line in Coconut source)
+                samplesUntil(event.eTime + event.eDur, rate),  #83 (line in Coconut source)
+                sf.run(rate, _itertools.repeat(())))  #84 (line in Coconut source)
+            for event, sf in signals])  #86 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(played, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "T": lambda: T})  #59 (line in Coconut source)
-
-
-    return (float(d), source(played))  #69 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(played, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "T": lambda: T})  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderSF)  #50 (line in Coconut source)
+    return (float(d), source(played))  #89 (line in Coconut source)
 
 
-__all__ = [  #72 (line in Coconut source)
-    "Instr",  #73 (line in Coconut source)
-    "InstrMap",  #74 (line in Coconut source)
-    "renderSF"]  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderSF)  #70 (line in Coconut source)
+
+
+__all__ = [  #92 (line in Coconut source)
+    "Instr",  #93 (line in Coconut source)
+    "InstrMap",  #94 (line in Coconut source)
+    "renderSF"]  #95 (line in Coconut source)

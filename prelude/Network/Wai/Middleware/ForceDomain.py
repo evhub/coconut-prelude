@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2e3d6adb
+# __coconut_hash__ = 0x5b6f7db0
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/ForceDomain.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -112,11 +112,13 @@ def forceDomain(check: _coconut.typing.Callable[[bytes], Maybe[bytes]]) -> Middl
     -- redirects to the domain that check gives for the request's, if any
     """  #23 (line in Coconut source)
     return lambda app: lambda req, respond: app(req, respond) if (isinstance)((domain := (bind)(req.requestHeaderHost, check)), Nothing) else (  #24 (line in Coconut source)
-        respond(_redirect((b"https://" if appearsSecure(req) else b"http://") + domain.x, req)))  #25 (line in Coconut source)
+        respond(  #25 (line in Coconut source)
+            _redirect(  #26 (line in Coconut source)
+                (b"https://" if appearsSecure(req) else b"http://") + domain.x, req)))  #27 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(forceDomain)  #19 (line in Coconut source)
 
 
-__all__ = [  #29 (line in Coconut source)
-    "forceDomain",]  #30 (line in Coconut source)
+__all__ = [  #33 (line in Coconut source)
+    "forceDomain",]  #34 (line in Coconut source)

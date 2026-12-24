@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9733ae32
+# __coconut_hash__ = 0x4aa3ca73
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/examples/checks.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -120,154 +120,156 @@ from prelude.Database.SQLite.Simple import execute  #22 (line in Coconut source)
 from prelude.Database.SQLite.Simple import execute_  #22 (line in Coconut source)
 from prelude.Database.SQLite.Simple import query  #22 (line in Coconut source)
 from prelude.Database.SQLite.Simple import withConnection  #22 (line in Coconut source)
-from prelude.System.Exit import ExitSuccess  #23 (line in Coconut source)
-from prelude.System.Process.Typed import readProcessInterleaved  #24 (line in Coconut source)
-from prelude.System.Process.Typed import shell  #24 (line in Coconut source)
+from prelude.System.Exit import ExitSuccess  #29 (line in Coconut source)
+from prelude.System.Process.Typed import readProcessInterleaved  #30 (line in Coconut source)
+from prelude.System.Process.Typed import shell  #30 (line in Coconut source)
 
 
-class Check(_coconut.typing.NamedTuple("Check", [("command", 'str'), ("passed", 'bool'), ("output", 'str'), ("at", 'UTCTime')])):  #27 (line in Coconut source)
-    __slots__ = ()  #27 (line in Coconut source)
-    _coconut_is_data = True  #27 (line in Coconut source)
-    __match_args__ = ('command', 'passed', 'output', 'at')  #27 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #27 (line in Coconut source)
-    def __eq__(self, other):  #27 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #27 (line in Coconut source)
-    def __hash__(self):  #27 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #27 (line in Coconut source)
-    if not TYPE_CHECKING:  #27 (line in Coconut source)
-        command: str  #27 (line in Coconut source)
-        passed: bool  #27 (line in Coconut source)
-        output: str  #27 (line in Coconut source)
-        at: UTCTime  #27 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #27 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #27 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #27 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #27 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #27 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (command, passed, output, at,) = _coconut.data_field_getters(4)  #27 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('command', 'passed', 'output', 'at'))  #27 (line in Coconut source)
+class Check(_coconut.typing.NamedTuple("Check", [("command", 'str'), ("passed", 'bool'), ("output", 'str'), ("at", 'UTCTime')])):  #33 (line in Coconut source)
+    __slots__ = ()  #33 (line in Coconut source)
+    _coconut_is_data = True  #33 (line in Coconut source)
+    __match_args__ = ('command', 'passed', 'output', 'at')  #33 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #33 (line in Coconut source)
+    def __eq__(self, other):  #33 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #33 (line in Coconut source)
+    def __hash__(self):  #33 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #33 (line in Coconut source)
+    if not TYPE_CHECKING:  #33 (line in Coconut source)
+        command: str  #33 (line in Coconut source)
+        passed: bool  #33 (line in Coconut source)
+        output: str  #33 (line in Coconut source)
+        at: UTCTime  #33 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #33 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #33 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #33 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #33 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #33 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (command, passed, output, at,) = _coconut.data_field_getters(4)  #33 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('command', 'passed', 'output', 'at'))  #33 (line in Coconut source)
 
 
 #: three more times, after 50ms, 100ms, and 200ms
-policy = (_coconut_op_U3c_U3e)(exponentialBackoff(50000), limitRetries(3))  #31 (line in Coconut source)
+policy = (_coconut_op_U3c_U3e)(exponentialBackoff(50000), limitRetries(3))  #37 (line in Coconut source)
 
 
-@_coconut_tco  #36 (line in Coconut source)
-def create(conn: Connection) -> IO[Unit]:  #36 (line in Coconut source)
+@_coconut_tco  #42 (line in Coconut source)
+def create(conn: Connection) -> IO[Unit]:  #42 (line in Coconut source)
     return _coconut_tail_call_of(execute_)(conn, """
     CREATE TABLE IF NOT EXISTS checks (command TEXT, passed INTEGER, output TEXT, at TEXT)
-""")  #36 (line in Coconut source)
+""")  #42 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(create)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(create)  #42 (line in Coconut source)
 
 
-@_coconut_tco  #39 (line in Coconut source)
-def latest(conn: Connection, command: str) -> IO[Maybe[Check]]:  #39 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(  #40 (line in Coconut source)
-        listToMaybe,  #41 (line in Coconut source)
-        query(Check, conn, "SELECT * FROM checks WHERE command = ? ORDER BY at DESC LIMIT 1", (command,)))  #40 (line in Coconut source)
+@_coconut_tco  #45 (line in Coconut source)
+def latest(conn: Connection, command: str) -> IO[Maybe[Check]]:  #45 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(  #46 (line in Coconut source)
+        listToMaybe,  #47 (line in Coconut source)
+        query(Check, conn, "SELECT * FROM checks WHERE command = ? ORDER BY at DESC LIMIT 1", (command,)))  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(latest)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(latest)  #45 (line in Coconut source)
 
 
-@do  #45 (line in Coconut source)
-async def attempt(command: str) -> LoggingT[IO, Check]:  #46 (line in Coconut source)
-    code, output = await liftIO(readProcessInterleaved(shell(command)))  #47 (line in Coconut source)
-    at = await liftIO(getCurrentTime)  #48 (line in Coconut source)
-    await (pure(()) if code == ExitSuccess() else logWarn(f"{command}: {show(code)}"))  #49 (line in Coconut source)
-    return pure(Check(command, code == ExitSuccess(), output.decode(errors="replace"), at))  #50 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(attempt)  #45 (line in Coconut source)
-
-
-@do  #53 (line in Coconut source)
-async def check(conn: Connection, command: str) -> LoggingT[IO, str]:  #54 (line in Coconut source)
-    """Runs a command, and describes how it went."""  #55 (line in Coconut source)
-    before = await liftIO(latest(conn, command))  #56 (line in Coconut source)
-    now: Check = await retrying(policy, lambda _, result: pure(not result.passed), lambda _: attempt(command))  #57 (line in Coconut source)
-    await liftIO(execute(conn, "INSERT INTO checks VALUES (?, ?, ?, ?)", now))  #58 (line in Coconut source)
-    await logInfo(f"{command}: done")  #59 (line in Coconut source)
-    return pure(f"{'ok  ' if now.passed else 'FAIL'} {command}{changed(before, now)}")  #60 (line in Coconut source)
+@do  #51 (line in Coconut source)
+async def attempt(command: str) -> LoggingT[IO, Check]:  #52 (line in Coconut source)
+    code, output = await liftIO(readProcessInterleaved(shell(command)))  #53 (line in Coconut source)
+    at = await liftIO(getCurrentTime)  #54 (line in Coconut source)
+    await (pure(()) if code == ExitSuccess() else logWarn(f"{command}: {show(code)}"))  #55 (line in Coconut source)
+    return pure(  #56 (line in Coconut source)
+        Check(command, code == ExitSuccess(), output.decode(errors="replace"), at))  #57 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(check)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(attempt)  #51 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #63 (line in Coconut source)
-    def changed(before: Maybe[Check], now: Check) -> str:  #63 (line in Coconut source)
-
-        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #65 (line in Coconut source)
-        if _coconut.isinstance(before, Just):  #65 (line in Coconut source)
-            _coconut_case_before_0 = _coconut.fields_of(Just)(before)[0]  #65 (line in Coconut source)
-            if _coconut_case_before_0.passed != now.passed:  #65 (line in Coconut source)
-                return (f" ({'fixed' if now.passed else 'broken'} since {show(_coconut_case_before_0.at)})")  #66 (line in Coconut source)
-        return ""  #68 (line in Coconut source)
-
-
-else:  #63 (line in Coconut source)
-    @_coconut_match_params('1 before, now', {"before": 'Maybe[Check]', "now": 'Check', "return": 'str'})  #63 (line in Coconut source)
-    def changed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #63 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #63 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #63 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #63 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #63 (line in Coconut source)
-        if not _coconut_match_check_0:  #65 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #65 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("now" in _coconut_match_kwargs)):  #65 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #65 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("now")  #65 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Just):  #65 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #65 (line in Coconut source)
-                    _coconut_match_set_name_now = _coconut_match_temp_1  #65 (line in Coconut source)
-                    if _coconut_match_temp_2 is not None:  #65 (line in Coconut source)
-                        _coconut_match_set_name_before = _coconut_match_temp_2[0]  #65 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #65 (line in Coconut source)
-                            _coconut_match_check_0 = True  #65 (line in Coconut source)
-            if _coconut_match_check_0:  #65 (line in Coconut source)
-                before = _coconut_match_set_name_before  #65 (line in Coconut source)
-                now = _coconut_match_set_name_now  #65 (line in Coconut source)
-                if before.passed != now.passed:  #65 (line in Coconut source)
-
-                    return (f" ({'fixed' if now.passed else 'broken'} since {show(before.at)})")  #66 (line in Coconut source)
-                else:  #65 (line in Coconut source)
-                    _coconut_match_check_0 = False  #65 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #68 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #68 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #68 (line in Coconut source)
-                if not _coconut_match_kwargs:  #68 (line in Coconut source)
-                    _coconut_match_check_0 = True  #68 (line in Coconut source)
-            if _coconut_match_check_0:  #68 (line in Coconut source)
-
-                return ""  #68 (line in Coconut source)
+@do  #61 (line in Coconut source)
+async def check(conn: Connection, command: str) -> LoggingT[IO, str]:  #62 (line in Coconut source)
+    """Runs a command, and describes how it went."""  #63 (line in Coconut source)
+    before = await liftIO(latest(conn, command))  #64 (line in Coconut source)
+    now: Check = await retrying(  #65 (line in Coconut source)
+        policy, lambda _, result: pure(not result.passed), lambda _: attempt(command))  #66 (line in Coconut source)
+    await liftIO(execute(conn, "INSERT INTO checks VALUES (?, ?, ?, ?)", now))  #68 (line in Coconut source)
+    await logInfo(f"{command}: done")  #69 (line in Coconut source)
+    return pure(f"{'ok  ' if now.passed else 'FAIL'} {command}{changed(before, now)}")  #70 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #63 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def changed:', _coconut_match_args, _coconut_match_kwargs)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(check)  #61 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #73 (line in Coconut source)
+    def changed(before: Maybe[Check], now: Check) -> str:  #73 (line in Coconut source)
+
+        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #75 (line in Coconut source)
+        if _coconut.isinstance(before, Just):  #75 (line in Coconut source)
+            _coconut_case_before_0 = _coconut.fields_of(Just)(before)[0]  #75 (line in Coconut source)
+            if _coconut_case_before_0.passed != now.passed:  #75 (line in Coconut source)
+                return (f" ({'fixed' if now.passed else 'broken'} since {show(_coconut_case_before_0.at)})")  #76 (line in Coconut source)
+        return ""  #78 (line in Coconut source)
+
+
+else:  #73 (line in Coconut source)
+    @_coconut_match_params('1 before, now', {"before": 'Maybe[Check]', "now": 'Check', "return": 'str'})  #73 (line in Coconut source)
+    def changed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #73 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #73 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #73 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #73 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #73 (line in Coconut source)
+        if not _coconut_match_check_0:  #75 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #75 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("now" in _coconut_match_kwargs)):  #75 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #75 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("now")  #75 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Just):  #75 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #75 (line in Coconut source)
+                    _coconut_match_set_name_now = _coconut_match_temp_1  #75 (line in Coconut source)
+                    if _coconut_match_temp_2 is not None:  #75 (line in Coconut source)
+                        _coconut_match_set_name_before = _coconut_match_temp_2[0]  #75 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #75 (line in Coconut source)
+                            _coconut_match_check_0 = True  #75 (line in Coconut source)
+            if _coconut_match_check_0:  #75 (line in Coconut source)
+                before = _coconut_match_set_name_before  #75 (line in Coconut source)
+                now = _coconut_match_set_name_now  #75 (line in Coconut source)
+                if before.passed != now.passed:  #75 (line in Coconut source)
+
+                    return (f" ({'fixed' if now.passed else 'broken'} since {show(before.at)})")  #76 (line in Coconut source)
+                else:  #75 (line in Coconut source)
+                    _coconut_match_check_0 = False  #75 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #78 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #78 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #78 (line in Coconut source)
+                if not _coconut_match_kwargs:  #78 (line in Coconut source)
+                    _coconut_match_check_0 = True  #78 (line in Coconut source)
+            if _coconut_match_check_0:  #78 (line in Coconut source)
+
+                return ""  #78 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #73 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def changed:', _coconut_match_args, _coconut_match_kwargs)  #73 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def main(path: str, commands: T.List[str]) -> IO[Unit]:  #71 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e_U3d))(withConnection(path, lambda conn: (_coconut_op_U3e_U3e_U3e)(create(conn), runStderrLoggingT(mapM(_coconut_partial(check, conn), commands)))), _coconut_partial(mapM_,  #72 (line in Coconut source)
-        putStrLn))  #73 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
+def main(path: str, commands: T.List[str]) -> IO[Unit]:  #81 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e_U3d))(withConnection(path, lambda conn: (_coconut_op_U3e_U3e_U3e)(create(conn), runStderrLoggingT(mapM(_coconut_partial(check, conn), commands)))), _coconut_partial(mapM_,  #82 (line in Coconut source)
+        putStrLn))  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #81 (line in Coconut source)
 
 
-if __name__ == "__main__":  #77 (line in Coconut source)
-    unIO(main(sys.argv[1], sys.argv[2:]))  #78 (line in Coconut source)
+if __name__ == "__main__":  #87 (line in Coconut source)
+    unIO(main(sys.argv[1], sys.argv[2:]))  #88 (line in Coconut source)

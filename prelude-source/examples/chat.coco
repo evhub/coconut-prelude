@@ -15,11 +15,25 @@ import typing as T
 
 from prelude import *  # NOQA (everything in the Prelude)
 from prelude.base.do_notation import do
-from prelude.Control.Concurrent.STM import STM, TVar, atomically, newTVarIO, readTVar, readTVarIO, writeTVar
+from prelude.Control.Concurrent.STM import (
+    STM,
+    TVar,
+    atomically,
+    newTVarIO,
+    readTVar,
+    readTVarIO,
+    writeTVar,
+)
 from prelude.Control.Exception import finally_, handle
 from prelude.Control.Monad import forever
 from prelude.Network.WebSockets import (
-    Connection, ConnectionException, PendingConnection, acceptRequest, receiveData, runServer, sendTextData,
+    Connection,
+    ConnectionException,
+    PendingConnection,
+    acceptRequest,
+    receiveData,
+    runServer,
+    sendTextData,
     withPingThread,
 )
 from prelude.System.Environment import getArgs
@@ -44,14 +58,18 @@ async def enter(room: Room, name: str, connection: Connection) -> STM[bool]:
 @do
 async def leave(room: Room, name: str) -> STM[Unit]:
     present = await readTVar(room)
-    return writeTVar(room, frozendict({other: c for other, c in present.items() if other != name}))
+    return writeTVar(
+        room, frozendict({other: c for other, c in present.items() if other != name})
+    )
 
 
 @do
 async def tellEveryone(room: Room, text: str) -> IO[Unit]:
     present = await readTVarIO(room)
     # (someone whose connection is gone is about to leave)
-    return mapM_(connection => ignoringGone(sendTextData(connection, text)), present.values())
+    return mapM_(
+        connection => ignoringGone(sendTextData(connection, text)), present.values()
+    )
 
 
 def ignoringGone(action: IO[Unit]) -> IO[Unit]:
@@ -65,7 +83,10 @@ async def talk(room: Room, name: str, connection: Connection) -> IO[Unit]:
     present = await readTVarIO(room)
     await sendTextData(connection, f"Here: {', '.join(sorted(present))}")
     await tellEveryone(room, f"{name} joined")
-    return forever(receiveData(str, connection) `bind` (text => tellEveryone(room, f"{name}: {text}")))
+    return forever(
+        receiveData(str, connection)
+        `bind` (text => tellEveryone(room, f"{name}: {text}"))
+    )
 
 
 @do

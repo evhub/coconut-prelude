@@ -23,17 +23,25 @@ def _overridden(req: Request, body: bytes) -> Request:
     ref = unIO(newIORef(body))
     again = setRequestBodyChunks(atomicModifyIORef(ref, left => (b"", left)), req)
     fields = parseSimpleQuery(body)
-    return again._replace(requestMethod=fields[0][1]) if fields and fields[0][0] == b"_method" else again
+    return (
+        again._replace(requestMethod=fields[0][1])
+        if fields and fields[0][0] == b"_method"
+        else again
+    )
 
 
 def _methodOverridePost(
-    app: Application, req: Request, respond: Response -> IO[ResponseReceived]
+    app: Application,
+    req: Request,
+    respond: Response -> IO[ResponseReceived],
 ) -> IO[ResponseReceived] =
     app(req, respond) if not is_form else (
         consumeRequestBodyStrict(req) `bind` (body => app(_overridden(req, body), respond))
     ) where:
         content_type = lookup(hContentType, req.requestHeaders)
-        is_form = req.requestMethod == b"POST" and content_type == Just(b"application/x-www-form-urlencoded")
+        is_form = req.requestMethod == b"POST" and content_type == Just(
+            b"application/x-www-form-urlencoded"
+        )
 
 
 #: methodOverridePost :: Middleware

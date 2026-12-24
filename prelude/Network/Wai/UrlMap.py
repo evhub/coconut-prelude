@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf0e0a672
+# __coconut_hash__ = 0x56ac342b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Network/Wai/UrlMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -100,113 +100,121 @@ from prelude.Network.Wai import responseLBS  #13 (line in Coconut source)
 
 
 #: type Path = [Text]
-if TYPE_CHECKING:  #17 (line in Coconut source)
-    Path = _coconut.TypeAliasType("Path", '_coconut.typing.Sequence[str]')  # type: _coconut.typing.TypeAlias  #17 (line in Coconut source)
-else:  #17 (line in Coconut source)
-    Path = _coconut_type_alias('Path', '_coconut.typing.Sequence[str]', _coconut.globals())  #17 (line in Coconut source)
+if TYPE_CHECKING:  #23 (line in Coconut source)
+    Path = _coconut.TypeAliasType("Path", '_coconut.typing.Sequence[str]')  # type: _coconut.typing.TypeAlias  #23 (line in Coconut source)
+else:  #23 (line in Coconut source)
+    Path = _coconut_type_alias('Path', '_coconut.typing.Sequence[str]', _coconut.globals())  #23 (line in Coconut source)
 
 
 
-class UrlMap(_coconut.typing.NamedTuple("UrlMap", [("mounts", '_coconut.typing.Sequence[(_coconut.typing.Tuple[Path, Application])]')])):  #20 (line in Coconut source)
+class UrlMap(_coconut.typing.NamedTuple("UrlMap", [("mounts", '_coconut.typing.Sequence[(_coconut.typing.Tuple[Path, Application])]')])):  #26 (line in Coconut source)
     """
     newtype UrlMap' a = UrlMap' {unUrlMap :: [(Path, a)]}
     -- (<|>) tries the first, then the second
-    """  #24 (line in Coconut source)
+    """  #30 (line in Coconut source)
 
-    __slots__ = ()  #20 (line in Coconut source)
-    _coconut_is_data = True  #20 (line in Coconut source)
-    __match_args__ = ('mounts',)  #20 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #20 (line in Coconut source)
-    def __eq__(self, other):  #20 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #20 (line in Coconut source)
-    def __hash__(self):  #20 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #20 (line in Coconut source)
-    if not TYPE_CHECKING:  #20 (line in Coconut source)
-        mounts: _coconut.typing.Sequence[(_coconut.typing.Tuple[Path, Application])]  #20 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #20 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #20 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #20 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #20 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #20 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (mounts,) = _coconut.data_field_getters(1)  #20 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
+    __slots__ = ()  #26 (line in Coconut source)
+    _coconut_is_data = True  #26 (line in Coconut source)
+    __match_args__ = ('mounts',)  #26 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #26 (line in Coconut source)
+    def __eq__(self, other):  #26 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
+    def __hash__(self):  #26 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #26 (line in Coconut source)
+    if not TYPE_CHECKING:  #26 (line in Coconut source)
+        mounts: _coconut.typing.Sequence[(_coconut.typing.Tuple[Path, Application])]  #26 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #26 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (mounts,) = _coconut.data_field_getters(1)  #26 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
 
-    def __alt__(self, other: UrlMap) -> UrlMap:  #26 (line in Coconut source)
-        return UrlMap([*self.mounts, *other.mounts])  #26 (line in Coconut source)
-
-
-    @staticmethod  #28 (line in Coconut source)
-    def __empty__() -> UrlMap:  #29 (line in Coconut source)
-        return UrlMap([])  #29 (line in Coconut source)
+    def __alt__(self, other: UrlMap) -> UrlMap:  #32 (line in Coconut source)
+        return UrlMap([*self.mounts, *other.mounts])  #32 (line in Coconut source)
 
 
+    @staticmethod  #34 (line in Coconut source)
+    def __empty__() -> UrlMap:  #35 (line in Coconut source)
+        return UrlMap([])  #35 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('mounts',))  #29 (line in Coconut source)
 
-def mount_(prefix: Path, app: _coconut.typing.Union[Application, UrlMap]) -> UrlMap:  #32 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('mounts',))  #35 (line in Coconut source)
+
+def mount_(prefix: Path, app: _coconut.typing.Union[Application, UrlMap]) -> UrlMap:  #38 (line in Coconut source)
     """
     mount' :: ToApplication a => Path -> a -> UrlMap
-    """  #35 (line in Coconut source)
-    return UrlMap([(prefix, app if callable(app) else mapUrls(app)),])  #36 (line in Coconut source)
+    """  #41 (line in Coconut source)
+    return UrlMap([(prefix, app if callable(app) else mapUrls(app)),])  #42 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mount_)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mount_)  #38 (line in Coconut source)
 
 
-@_coconut_tco  #39 (line in Coconut source)
-def mount(prefix: str, app: _coconut.typing.Union[Application, UrlMap]) -> UrlMap:  #39 (line in Coconut source)
+@_coconut_tco  #45 (line in Coconut source)
+def mount(prefix: str, app: _coconut.typing.Union[Application, UrlMap]) -> UrlMap:  #45 (line in Coconut source)
     """
     mount :: ToApplication a => Text -> a -> UrlMap
-    """  #42 (line in Coconut source)
-    return _coconut_tail_call_of(mount_)([prefix,], app)  #43 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return _coconut_tail_call_of(mount_)([prefix,], app)  #49 (line in Coconut source)
 
 
 #: mountRoot :: ToApplication a => a -> UrlMap
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mount)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mount)  #45 (line in Coconut source)
 
 
-mountRoot: _coconut.typing.Callable[[_coconut.typing.Union[Application, UrlMap]], UrlMap] = _coconut_partial(mount_, [])  #47 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #47 (line in Coconut source)
+mountRoot: _coconut.typing.Callable[[_coconut.typing.Union[Application, UrlMap]], UrlMap] = _coconut_partial(mount_, [])  #53 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #53 (line in Coconut source)
 
 
-def _under(prefix: Path, path: Path) -> _coconut.typing.Optional[Path]:  #50 (line in Coconut source)
-    return path[len(prefix):] if list(path[:len(prefix)]) == list(prefix) else None  #51 (line in Coconut source)
+def _under(prefix: Path, path: Path) -> _coconut.typing.Optional[Path]:  #56 (line in Coconut source)
+    return path[len(prefix):] if list(path[:len(prefix)]) == list(prefix) else None  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_under)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_under)  #56 (line in Coconut source)
 
 
-def mapUrls(urls: UrlMap) -> Application:  #54 (line in Coconut source)
+def mapUrls(urls: UrlMap) -> Application:  #60 (line in Coconut source)
     """
     mapUrls :: UrlMap -> Application
-    """  #57 (line in Coconut source)
-    return _coconut_partial(_route, urls)  #58 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_partial(_route, urls)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapUrls)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapUrls)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def _route(urls: UrlMap, req: Request, respond: _coconut.typing.Callable[[Response], IO[ResponseReceived]]) -> IO[ResponseReceived]:  #61 (line in Coconut source)
-    tried = ((_under(prefix, req.pathInfo), app) for prefix, app in urls.mounts)  #62 (line in Coconut source)
-    found = next(((rest, app) for rest, app in tried if rest is not None), None)  #63 (line in Coconut source)
-    if found is None:  #64 (line in Coconut source)
-        return _coconut_tail_call_of(respond)(responseLBS(status404, [("content-type", "text/plain"),], b"Not found\n"))  #65 (line in Coconut source)
-    path, app = found  #66 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def _route(  #67 (line in Coconut source)
+    urls: UrlMap,  #68 (line in Coconut source)
+    req: Request,  #69 (line in Coconut source)
+    respond: _coconut.typing.Callable[[Response], IO[ResponseReceived]]  #70 (line in Coconut source)
+    ) -> IO[ResponseReceived]:  #71 (line in Coconut source)
+    tried = ((_under(prefix, req.pathInfo), app) for prefix, app in urls.mounts)  #72 (line in Coconut source)
+    found = next(((rest, app) for rest, app in tried if rest is not None), None)  #73 (line in Coconut source)
+    if found is None:  #74 (line in Coconut source)
+        return _coconut_tail_call_of(respond)(  #75 (line in Coconut source)
+            responseLBS(status404, [("content-type", "text/plain"),], b"Not found\n"))  #76 (line in Coconut source)
+    path, app = found  #78 (line in Coconut source)
 # (what the application was mounted at isn't its to know about)
-    return _coconut_tail_call_of(app)(req._replace(pathInfo=path, rawPathInfo=toLazyByteString(encodePathSegments(path)) or b"/"), respond)  #68 (line in Coconut source)
+    return _coconut_tail_call_of(app)(  #80 (line in Coconut source)
+        req._replace(  #81 (line in Coconut source)
+            pathInfo=path, rawPathInfo=toLazyByteString(encodePathSegments(path)) or b"/"),  #82 (line in Coconut source)
+        respond)  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_route)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_route)  #67 (line in Coconut source)
 
 
-__all__ = [  #71 (line in Coconut source)
-    "UrlMap",  #72 (line in Coconut source)
-    "mount_",  #73 (line in Coconut source)
-    "mount",  #74 (line in Coconut source)
-    "mountRoot",  #75 (line in Coconut source)
-    "mapUrls",  #76 (line in Coconut source)
-    "Path"]  #77 (line in Coconut source)
+__all__ = [  #88 (line in Coconut source)
+    "UrlMap",  #89 (line in Coconut source)
+    "mount_",  #90 (line in Coconut source)
+    "mount",  #91 (line in Coconut source)
+    "mountRoot",  #92 (line in Coconut source)
+    "mapUrls",  #93 (line in Coconut source)
+    "Path"]  #94 (line in Coconut source)

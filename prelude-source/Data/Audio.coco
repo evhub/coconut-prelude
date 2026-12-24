@@ -72,7 +72,9 @@ def _samples_to(code: str, xs: float$[]) -> SampleData:
     half = 1 << (bits - 1)
     low, high = (-half, half - 1) if signed else (0, 2 * half - 1)
     offset = 0.0 if signed else 1.0
-    return _array.array(code, [min(max(round((x + offset) * half), low), high) for x in xs])
+    return _array.array(
+        code, [min(max(round((x + offset) * half), low), high) for x in xs]
+    )
 
 
 def _samples_from(samples: SampleData) -> float[]:

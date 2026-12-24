@@ -21,10 +21,13 @@ type InstrMap[A] = (InstrumentName; Instr[A])[]
 
 
 def _signal_of(
-    instruments: T.Mapping[InstrumentName, Instr[SigFun[T.Any, T.Any]]], event: MEvent
+    instruments: T.Mapping[InstrumentName, Instr[SigFun[T.Any, T.Any]]],
+    event: MEvent,
 ) -> SigFun[T.Any, T.Any]:
     if event.eInst not in instruments:
-        raise ValueError(f"Instrument {event.eInst.name} does not have a matching Instr in the supplied InstrMap.")
+        raise ValueError(
+            f"Instrument {event.eInst.name} does not have a matching Instr in the supplied InstrMap."
+        )
     return instruments[event.eInst](event.eDur, event.ePitch, event.eVol, event.eParams)
 
 
@@ -32,18 +35,35 @@ def _rendered(events: (int; int; T.Iterator[T.Any])[]) -> T.Any$[]:
     """All of the samples, from when each note starts and ends, in samples, and its own."""
     # the notes that are playing only change where one starts or ends
     changes = sorted({0, *(at for start, end, _ in events for at in (start, end))})
-    starting = collectby(.[0], [(start, i) for i, (start, end, _) in enumerate(events) if end > start], .[1])
-    ending = collectby(.[0], [(end, i) for i, (start, end, _) in enumerate(events) if end > start], .[1])
+    starting = collectby(
+        .[0],
+        [(start, i) for i, (start, end, _) in enumerate(events) if end > start],
+        .[1],
+    )
+    ending = collectby(
+        .[0], [(end, i) for i, (start, end, _) in enumerate(events) if end > start], .[1]
+    )
     playing: T.Any$[] = scan(
-        (now, at) => now - frozenset(ending.get(at, ())) | frozenset(starting.get(at, ())), changes, frozenset(),
+        (now, at) => now - frozenset(ending.get(at, ())) | frozenset(
+            starting.get(at, ())
+        ),
+        changes,
+        frozenset(),
     )$[1:]
 
     def between(start: int, end: int, now: frozenset[int]) -> T.Any$[]:
         notes = [events[i][2] for i in sorted(now)]
-        sounds: T.Any$[] = (reduce(mix, together) for together in zip(*notes)) if notes else _itertools.repeat(0.0)
+        sounds: T.Any$[] = (
+            (reduce(mix, together) for together in zip(*notes))
+            if notes
+            else _itertools.repeat(0.0)
+        )
         return _itertools.islice(sounds, end - start)
 
-    parts = (between(start, end, now) for start, end, now in zip(changes, changes[1:], playing))
+    parts = (
+        between(start, end, now)
+        for start, end, now in zip(changes, changes[1:], playing)
+    )
     return _itertools.chain(flatten(parts), _itertools.repeat(0.0))
 
 

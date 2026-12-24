@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1c1aae41
+# __coconut_hash__ = 0xa8a2b7a3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Commonmark/Tokens.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -259,241 +259,248 @@ class Tok(_coconut.typing.NamedTuple("Tok", [("tokType", 'TokType'), ("tokPos", 
 @_coconut_tco  #33 (line in Coconut source)
 def _token_regex(text: str) -> _re.Pattern[str]:  #33 (line in Coconut source)
 # (words have letters, digits, and marks, which Python's \w leaves out)
-    marks = "".join(sorted((c for c in set(text) if c > "\x7f" and _unicodedata.category(c).startswith("M"))))  #35 (line in Coconut source)
-    word = f"(?:[^\\W_]|[{marks}])+" if marks else r"[^\W_]+"  #36 (line in Coconut source)
-    return _coconut_tail_call_of(_re.compile)(fr"(?P<word>{word})|(?P<spaces> +|\t)|(?P<end>\r\n?|\n)|(?P<other>.)", _re.DOTALL)  #37 (line in Coconut source)
+    marks = "".join(  #35 (line in Coconut source)
+        sorted(  #36 (line in Coconut source)
+            (c  #37 (line in Coconut source)
+            for c in set(text)  #38 (line in Coconut source)
+            if c > "\x7f" and _unicodedata.category(c).startswith("M"))))  #39 (line in Coconut source)
+    word = f"(?:[^\\W_]|[{marks}])+" if marks else r"[^\W_]+"  #42 (line in Coconut source)
+    return _coconut_tail_call_of(_re.compile)(  #43 (line in Coconut source)
+        fr"(?P<word>{word})|(?P<spaces> +|\t)|(?P<end>\r\n?|\n)|(?P<other>.)", _re.DOTALL)  #44 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_token_regex)  #33 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #40 (line in Coconut source)
-    def _tok(kind: str, pos: SourcePos, text: str) -> Tok:  #40 (line in Coconut source)
+if TYPE_CHECKING:  #48 (line in Coconut source)
+    def _tok(kind: str, pos: SourcePos, text: str) -> Tok:  #48 (line in Coconut source)
 
-        if kind == "word":  #42 (line in Coconut source)
-            return Tok(WordChars(), pos, text)  #42 (line in Coconut source)
-        if kind == "spaces":  #43 (line in Coconut source)
-            return Tok(Spaces(), pos, text)  #43 (line in Coconut source)
-        if kind == "end":  #44 (line in Coconut source)
-            return Tok(LineEnd(), pos, text)  #44 (line in Coconut source)
-        if text == "\0":  #45 (line in Coconut source)
-            return Tok(Symbol("\ufffd"), pos, "\ufffd")  #45 (line in Coconut source)
-        if text.isspace():  #46 (line in Coconut source)
-            _coconut_case_c_0 = text  #46 (line in Coconut source)
-            return Tok(UnicodeSpace(), pos, _coconut_case_c_0)  #46 (line in Coconut source)
-        _coconut_case_c_1 = text  #47 (line in Coconut source)
-        return Tok(Symbol(_coconut_case_c_1), pos, _coconut_case_c_1)  #47 (line in Coconut source)
-
-
-else:  #40 (line in Coconut source)
-    @_coconut_match_params('1 kind, pos, text', {"kind": 'str', "pos": 'SourcePos', "text": 'str', "return": 'Tok'})  #40 (line in Coconut source)
-    def _tok(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #40 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #40 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #40 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #40 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #40 (line in Coconut source)
-        if not _coconut_match_check_0:  #42 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #42 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("pos" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("text" in _coconut_match_kwargs)):  #42 (line in Coconut source)
-                if _coconut_match_args[0] == "word":  #42 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("pos")  #42 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("text")  #42 (line in Coconut source)
-                    _coconut_match_set_name_pos = _coconut_match_temp_0  #42 (line in Coconut source)
-                    _coconut_match_set_name_text = _coconut_match_temp_1  #42 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #42 (line in Coconut source)
-                        _coconut_match_check_0 = True  #42 (line in Coconut source)
-            if _coconut_match_check_0:  #42 (line in Coconut source)
-                pos = _coconut_match_set_name_pos  #42 (line in Coconut source)
-                text = _coconut_match_set_name_text  #42 (line in Coconut source)
-
-                return Tok(WordChars(), pos, text)  #42 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #43 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #43 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("pos" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("text" in _coconut_match_kwargs)):  #43 (line in Coconut source)
-                if _coconut_match_args[0] == "spaces":  #43 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("pos")  #43 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("text")  #43 (line in Coconut source)
-                    _coconut_match_set_name_pos = _coconut_match_temp_2  #43 (line in Coconut source)
-                    _coconut_match_set_name_text = _coconut_match_temp_3  #43 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #43 (line in Coconut source)
-                        _coconut_match_check_0 = True  #43 (line in Coconut source)
-            if _coconut_match_check_0:  #43 (line in Coconut source)
-                pos = _coconut_match_set_name_pos  #43 (line in Coconut source)
-                text = _coconut_match_set_name_text  #43 (line in Coconut source)
-
-                return Tok(Spaces(), pos, text)  #43 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #44 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #44 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("pos" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("text" in _coconut_match_kwargs)):  #44 (line in Coconut source)
-                if _coconut_match_args[0] == "end":  #44 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("pos")  #44 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("text")  #44 (line in Coconut source)
-                    _coconut_match_set_name_pos = _coconut_match_temp_4  #44 (line in Coconut source)
-                    _coconut_match_set_name_text = _coconut_match_temp_5  #44 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #44 (line in Coconut source)
-                        _coconut_match_check_0 = True  #44 (line in Coconut source)
-            if _coconut_match_check_0:  #44 (line in Coconut source)
-                pos = _coconut_match_set_name_pos  #44 (line in Coconut source)
-                text = _coconut_match_set_name_text  #44 (line in Coconut source)
-
-                return Tok(LineEnd(), pos, text)  #44 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #45 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #45 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("pos" not in _coconut_match_kwargs):  #45 (line in Coconut source)
-                if _coconut_match_args[2] == "\0":  #45 (line in Coconut source)
-                    _coconut_match_set_name_pos = _coconut_match_args[1]  #45 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #45 (line in Coconut source)
-                        _coconut_match_check_0 = True  #45 (line in Coconut source)
-            if _coconut_match_check_0:  #45 (line in Coconut source)
-                pos = _coconut_match_set_name_pos  #45 (line in Coconut source)
-
-                return Tok(Symbol("\ufffd"), pos, "\ufffd")  #45 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #46 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #46 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("pos" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("c" in _coconut_match_kwargs)):  #46 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("pos")  #46 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("c")  #46 (line in Coconut source)
-                _coconut_match_set_name_pos = _coconut_match_temp_6  #46 (line in Coconut source)
-                _coconut_match_set_name_c = _coconut_match_temp_7  #46 (line in Coconut source)
-                if not _coconut_match_kwargs:  #46 (line in Coconut source)
-                    _coconut_match_check_0 = True  #46 (line in Coconut source)
-            if _coconut_match_check_0:  #46 (line in Coconut source)
-                pos = _coconut_match_set_name_pos  #46 (line in Coconut source)
-                c = _coconut_match_set_name_c  #46 (line in Coconut source)
-                if c.isspace():  #46 (line in Coconut source)
-
-                    return Tok(UnicodeSpace(), pos, c)  #46 (line in Coconut source)
-                else:  #46 (line in Coconut source)
-                    _coconut_match_check_0 = False  #46 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #47 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #47 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("pos" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("c" in _coconut_match_kwargs)):  #47 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("pos")  #47 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("c")  #47 (line in Coconut source)
-                _coconut_match_set_name_pos = _coconut_match_temp_8  #47 (line in Coconut source)
-                _coconut_match_set_name_c = _coconut_match_temp_9  #47 (line in Coconut source)
-                if not _coconut_match_kwargs:  #47 (line in Coconut source)
-                    _coconut_match_check_0 = True  #47 (line in Coconut source)
-            if _coconut_match_check_0:  #47 (line in Coconut source)
-                pos = _coconut_match_set_name_pos  #47 (line in Coconut source)
-                c = _coconut_match_set_name_c  #47 (line in Coconut source)
-
-                return Tok(Symbol(c), pos, c)  #47 (line in Coconut source)
+        if kind == "word":  #50 (line in Coconut source)
+            return Tok(WordChars(), pos, text)  #50 (line in Coconut source)
+        if kind == "spaces":  #51 (line in Coconut source)
+            return Tok(Spaces(), pos, text)  #51 (line in Coconut source)
+        if kind == "end":  #52 (line in Coconut source)
+            return Tok(LineEnd(), pos, text)  #52 (line in Coconut source)
+        if text == "\0":  #53 (line in Coconut source)
+            return Tok(Symbol("\ufffd"), pos, "\ufffd")  #53 (line in Coconut source)
+        if text.isspace():  #54 (line in Coconut source)
+            _coconut_case_c_0 = text  #54 (line in Coconut source)
+            return Tok(UnicodeSpace(), pos, _coconut_case_c_0)  #54 (line in Coconut source)
+        _coconut_case_c_1 = text  #55 (line in Coconut source)
+        return Tok(Symbol(_coconut_case_c_1), pos, _coconut_case_c_1)  #55 (line in Coconut source)
 
 
+else:  #48 (line in Coconut source)
+    @_coconut_match_params('1 kind, pos, text', {"kind": 'str', "pos": 'SourcePos', "text": 'str', "return": 'Tok'})  #48 (line in Coconut source)
+    def _tok(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #48 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #40 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _tok:', _coconut_match_args, _coconut_match_kwargs)  #40 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #48 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #48 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #48 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #48 (line in Coconut source)
+        if not _coconut_match_check_0:  #50 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #50 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("pos" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("text" in _coconut_match_kwargs)):  #50 (line in Coconut source)
+                if _coconut_match_args[0] == "word":  #50 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("pos")  #50 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("text")  #50 (line in Coconut source)
+                    _coconut_match_set_name_pos = _coconut_match_temp_0  #50 (line in Coconut source)
+                    _coconut_match_set_name_text = _coconut_match_temp_1  #50 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #50 (line in Coconut source)
+                        _coconut_match_check_0 = True  #50 (line in Coconut source)
+            if _coconut_match_check_0:  #50 (line in Coconut source)
+                pos = _coconut_match_set_name_pos  #50 (line in Coconut source)
+                text = _coconut_match_set_name_text  #50 (line in Coconut source)
+
+                return Tok(WordChars(), pos, text)  #50 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #51 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #51 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("pos" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("text" in _coconut_match_kwargs)):  #51 (line in Coconut source)
+                if _coconut_match_args[0] == "spaces":  #51 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("pos")  #51 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("text")  #51 (line in Coconut source)
+                    _coconut_match_set_name_pos = _coconut_match_temp_2  #51 (line in Coconut source)
+                    _coconut_match_set_name_text = _coconut_match_temp_3  #51 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #51 (line in Coconut source)
+                        _coconut_match_check_0 = True  #51 (line in Coconut source)
+            if _coconut_match_check_0:  #51 (line in Coconut source)
+                pos = _coconut_match_set_name_pos  #51 (line in Coconut source)
+                text = _coconut_match_set_name_text  #51 (line in Coconut source)
+
+                return Tok(Spaces(), pos, text)  #51 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #52 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #52 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("pos" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("text" in _coconut_match_kwargs)):  #52 (line in Coconut source)
+                if _coconut_match_args[0] == "end":  #52 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("pos")  #52 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("text")  #52 (line in Coconut source)
+                    _coconut_match_set_name_pos = _coconut_match_temp_4  #52 (line in Coconut source)
+                    _coconut_match_set_name_text = _coconut_match_temp_5  #52 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #52 (line in Coconut source)
+                        _coconut_match_check_0 = True  #52 (line in Coconut source)
+            if _coconut_match_check_0:  #52 (line in Coconut source)
+                pos = _coconut_match_set_name_pos  #52 (line in Coconut source)
+                text = _coconut_match_set_name_text  #52 (line in Coconut source)
+
+                return Tok(LineEnd(), pos, text)  #52 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #53 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #53 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("pos" not in _coconut_match_kwargs):  #53 (line in Coconut source)
+                if _coconut_match_args[2] == "\0":  #53 (line in Coconut source)
+                    _coconut_match_set_name_pos = _coconut_match_args[1]  #53 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #53 (line in Coconut source)
+                        _coconut_match_check_0 = True  #53 (line in Coconut source)
+            if _coconut_match_check_0:  #53 (line in Coconut source)
+                pos = _coconut_match_set_name_pos  #53 (line in Coconut source)
+
+                return Tok(Symbol("\ufffd"), pos, "\ufffd")  #53 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #54 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #54 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("pos" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("c" in _coconut_match_kwargs)):  #54 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("pos")  #54 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("c")  #54 (line in Coconut source)
+                _coconut_match_set_name_pos = _coconut_match_temp_6  #54 (line in Coconut source)
+                _coconut_match_set_name_c = _coconut_match_temp_7  #54 (line in Coconut source)
+                if not _coconut_match_kwargs:  #54 (line in Coconut source)
+                    _coconut_match_check_0 = True  #54 (line in Coconut source)
+            if _coconut_match_check_0:  #54 (line in Coconut source)
+                pos = _coconut_match_set_name_pos  #54 (line in Coconut source)
+                c = _coconut_match_set_name_c  #54 (line in Coconut source)
+                if c.isspace():  #54 (line in Coconut source)
+
+                    return Tok(UnicodeSpace(), pos, c)  #54 (line in Coconut source)
+                else:  #54 (line in Coconut source)
+                    _coconut_match_check_0 = False  #54 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #55 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #55 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("pos" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("c" in _coconut_match_kwargs)):  #55 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("pos")  #55 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("c")  #55 (line in Coconut source)
+                _coconut_match_set_name_pos = _coconut_match_temp_8  #55 (line in Coconut source)
+                _coconut_match_set_name_c = _coconut_match_temp_9  #55 (line in Coconut source)
+                if not _coconut_match_kwargs:  #55 (line in Coconut source)
+                    _coconut_match_check_0 = True  #55 (line in Coconut source)
+            if _coconut_match_check_0:  #55 (line in Coconut source)
+                pos = _coconut_match_set_name_pos  #55 (line in Coconut source)
+                c = _coconut_match_set_name_c  #55 (line in Coconut source)
+
+                return Tok(Symbol(c), pos, c)  #55 (line in Coconut source)
 
 
 
-
-@_coconut_tco  #50 (line in Coconut source)
-def _after(pos: SourcePos, kind: str, text: str) -> SourcePos:  #50 (line in Coconut source)
-    if kind == "end":  #51 (line in Coconut source)
-        return _coconut_tail_call_of(newPos)(pos.sourceName, pos.sourceLine + 1, 1)  #51 (line in Coconut source)
-    if text == "\t":  #53 (line in Coconut source)
-        return _coconut_tail_call_of(newPos)(pos.sourceName, pos.sourceLine, pos.sourceColumn + 4 - (pos.sourceColumn - 1) % 4)  #53 (line in Coconut source)
-    return _coconut_tail_call_of(newPos)(pos.sourceName, pos.sourceLine, pos.sourceColumn + len(text))  #54 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #48 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _tok:', _coconut_match_args, _coconut_match_kwargs)  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_after)  #50 (line in Coconut source)
 
 
-def tokenize(name: str, text: str) -> T.List[Tok]:  #58 (line in Coconut source)
+@_coconut_tco  #58 (line in Coconut source)
+def _after(pos: SourcePos, kind: str, text: str) -> SourcePos:  #58 (line in Coconut source)
+    if kind == "end":  #59 (line in Coconut source)
+        return _coconut_tail_call_of(newPos)(pos.sourceName, pos.sourceLine + 1, 1)  #59 (line in Coconut source)
+    if text == "\t":  #63 (line in Coconut source)
+        return _coconut_tail_call_of(newPos)(  #61 (line in Coconut source)
+                pos.sourceName, pos.sourceLine, pos.sourceColumn + 4 - (pos.sourceColumn - 1) % 4)  #62 (line in Coconut source)
+    return _coconut_tail_call_of(newPos)(pos.sourceName, pos.sourceLine, pos.sourceColumn + len(text))  #64 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_after)  #58 (line in Coconut source)
+
+
+def tokenize(name: str, text: str) -> T.List[Tok]:  #68 (line in Coconut source)
     """
     tokenize :: String -> Text -> [Tok]
     -- the tokens of text, whose positions say that it's in name. The last one
     --  is always the end of a line. (The text is put into Unicode's NFC form)
-    """  #63 (line in Coconut source)
-    normal = text if text.isascii() else _unicodedata.normalize("NFC", text)  #64 (line in Coconut source)
-    pieces = [(("" if (__coconut_none_coalesce_0__ := m.lastgroup) is None else __coconut_none_coalesce_0__), m[0]) for m in _token_regex(normal).finditer(normal)]  #65 (line in Coconut source)
-    positions = list(scan(lambda pos, piece: _after(pos, *piece), pieces, newPos(name, 1, 1)))  #66 (line in Coconut source)
-    end = positions[-1]  #67 (line in Coconut source)
-    toks = [_tok(kind, pos, piece) for (kind, piece), pos in zip(pieces, positions)]  #68 (line in Coconut source)
-    return toks if end.sourceColumn == 1 else [*toks, Tok(LineEnd(), end, "")]  #69 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    normal = text if text.isascii() else _unicodedata.normalize("NFC", text)  #74 (line in Coconut source)
+    pieces = [(("" if (__coconut_none_coalesce_0__ := m.lastgroup) is None else __coconut_none_coalesce_0__), m[0]) for m in _token_regex(normal).finditer(normal)]  #75 (line in Coconut source)
+    positions = list(  #76 (line in Coconut source)
+        scan(lambda pos, piece: _after(pos, *piece), pieces, newPos(name, 1, 1)))  #77 (line in Coconut source)
+    end = positions[-1]  #79 (line in Coconut source)
+    toks = [_tok(kind, pos, piece) for (kind, piece), pos in zip(pieces, positions)]  #80 (line in Coconut source)
+    return toks if end.sourceColumn == 1 else [*toks, Tok(LineEnd(), end, "")]  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tokenize)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tokenize)  #68 (line in Coconut source)
 
 
-def untokenize(toks: _coconut.typing.Iterable[Tok]) -> str:  #72 (line in Coconut source)
+def untokenize(toks: _coconut.typing.Iterable[Tok]) -> str:  #84 (line in Coconut source)
     """
     untokenize :: [Tok] -> Text
-    """  #75 (line in Coconut source)
-    return "".join(map(((lambda _coconut_obj: _coconut_obj.tokContents) if TYPE_CHECKING else _coconut.operator.attrgetter("tokContents")), toks))  #76 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return "".join(map(((lambda _coconut_obj: _coconut_obj.tokContents) if TYPE_CHECKING else _coconut.operator.attrgetter("tokContents")), toks))  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(untokenize)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(untokenize)  #84 (line in Coconut source)
 
 
-def _key(pos: SourcePos) -> (_coconut.typing.Tuple[int, int, str]):  #79 (line in Coconut source)
-    return (pos.sourceLine, pos.sourceColumn, pos.sourceName)  #79 (line in Coconut source)
+def _key(pos: SourcePos) -> (_coconut.typing.Tuple[int, int, str]):  #91 (line in Coconut source)
+    return (pos.sourceLine, pos.sourceColumn, pos.sourceName)  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_key)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_key)  #91 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def comparePos(a: SourcePos, b: SourcePos) -> Ordering:  #82 (line in Coconut source)
+@_coconut_tco  #94 (line in Coconut source)
+def comparePos(a: SourcePos, b: SourcePos) -> Ordering:  #94 (line in Coconut source)
     """
     comparePos :: SourcePos -> SourcePos -> Ordering
     -- by line and column first
-    """  #86 (line in Coconut source)
-    return _coconut_tail_call_of(compare)(_key(a), _key(b))  #87 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    return _coconut_tail_call_of(compare)(_key(a), _key(b))  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(comparePos)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(comparePos)  #94 (line in Coconut source)
 
 
-def posLT(a: SourcePos, b: SourcePos) -> bool:  #90 (line in Coconut source)
+def posLT(a: SourcePos, b: SourcePos) -> bool:  #102 (line in Coconut source)
     """
     posLT :: SourcePos -> SourcePos -> Bool
-    """  #93 (line in Coconut source)
-    return _key(a) < _key(b)  #94 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _key(a) < _key(b)  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(posLT)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(posLT)  #102 (line in Coconut source)
 
 
-def posLE(a: SourcePos, b: SourcePos) -> bool:  #97 (line in Coconut source)
+def posLE(a: SourcePos, b: SourcePos) -> bool:  #109 (line in Coconut source)
     """
     posLE :: SourcePos -> SourcePos -> Bool
-    """  #100 (line in Coconut source)
-    return _key(a) <= _key(b)  #101 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return _key(a) <= _key(b)  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(posLE)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(posLE)  #109 (line in Coconut source)
 
 
-def posEq(a: SourcePos, b: SourcePos) -> bool:  #104 (line in Coconut source)
+def posEq(a: SourcePos, b: SourcePos) -> bool:  #116 (line in Coconut source)
     """
     posEq :: SourcePos -> SourcePos -> Bool
-    """  #107 (line in Coconut source)
-    return _key(a) == _key(b)  #108 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    return _key(a) == _key(b)  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(posEq)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(posEq)  #116 (line in Coconut source)
 
 
-__all__ = [  #111 (line in Coconut source)
-    "TokType",  #112 (line in Coconut source)
-    "Tok",  #113 (line in Coconut source)
-    "tokenize",  #114 (line in Coconut source)
-    "untokenize",  #115 (line in Coconut source)
-    "comparePos",  #116 (line in Coconut source)
-    "posLT",  #117 (line in Coconut source)
-    "posLE",  #118 (line in Coconut source)
-    "posEq",  #119 (line in Coconut source)
-    "Spaces",  #120 (line in Coconut source)
-    "UnicodeSpace",  #121 (line in Coconut source)
-    "LineEnd",  #122 (line in Coconut source)
-    "WordChars",  #123 (line in Coconut source)
-    "Symbol"]  #124 (line in Coconut source)
+__all__ = [  #123 (line in Coconut source)
+    "TokType",  #124 (line in Coconut source)
+    "Tok",  #125 (line in Coconut source)
+    "tokenize",  #126 (line in Coconut source)
+    "untokenize",  #127 (line in Coconut source)
+    "comparePos",  #128 (line in Coconut source)
+    "posLT",  #129 (line in Coconut source)
+    "posLE",  #130 (line in Coconut source)
+    "posEq",  #131 (line in Coconut source)
+    "Spaces",  #132 (line in Coconut source)
+    "UnicodeSpace",  #133 (line in Coconut source)
+    "LineEnd",  #134 (line in Coconut source)
+    "WordChars",  #135 (line in Coconut source)
+    "Symbol"]  #136 (line in Coconut source)

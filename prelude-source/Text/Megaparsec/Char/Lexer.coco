@@ -23,7 +23,17 @@ from builtins import float as _Float
 from prelude.base.classes import \fmap, bind, pure
 from prelude.base.do_notation import do
 from prelude.base.foldable import _push, _pushed
-from prelude.base.types import Maybe, Just, Nothing, nothing, Ordering, Unit, compare, eq, gt
+from prelude.base.types import (
+    Maybe,
+    Just,
+    Nothing,
+    nothing,
+    Ordering,
+    Unit,
+    compare,
+    eq,
+    gt,
+)
 from prelude.Data.Char import isDigit, isHexDigit, isOctDigit, readLitChar
 from prelude.Data.Scientific import Scientific, _from_text
 from prelude.Text.Megaparsec import (
@@ -61,7 +71,11 @@ from prelude.Text.Megaparsec.Char import char, char_, eol, string_
 # White space:
 
 
-def space(spaces: Parsec[T.Any], line_comment: Parsec[T.Any], block_comment: Parsec[T.Any]) -> Parsec[Unit] =
+def space(
+    spaces: Parsec[T.Any],
+    line_comment: Parsec[T.Any],
+    block_comment: Parsec[T.Any],
+) -> Parsec[Unit] =
     """
     space :: MonadParsec e s m => m () -> m () -> m () -> m ()
     -- skips white space and comments, given parsers of (one or more) white
@@ -78,7 +92,9 @@ case def lexeme[A, M]:
     """
     type(spaces: Parsec[T.Any], p: Parsec[A]) -> Parsec[A]
     type(spaces: T.Any, p: M) -> M
-    case(spaces, p) = _made_of((p, spaces), _parser(p) `bind` (x => _parser(spaces) |> fmap$(const(x))))
+    case(spaces, p) = _made_of(
+        (p, spaces), _parser(p) `bind` (x => _parser(spaces) |> fmap$(const(x)))
+    )
 
 
 def symbol(spaces: Parsec[T.Any], s: T.Any) -> Parsec[T.Any] =
@@ -102,14 +118,22 @@ def skipLineComment(prefix: str) -> Parsec[Unit] =
     skipLineComment :: MonadParsec e s m => Tokens s -> m ()
     -- a comment from prefix to the end of the line (not including the newline)
     """
-    _made_of((), chunk(prefix).__bind__(_ => takeWhileP(Just("character"), (.!="\n")).__fmap__(const(()))))
+    _made_of(
+        (),
+        chunk(prefix).__bind__(
+            _ => takeWhileP(Just("character"), (.!="\n")).__fmap__(const(()))
+        ),
+    )
 
 
 def skipBlockComment(start: str, end: str) -> Parsec[Unit] =
     """
     skipBlockComment :: MonadParsec e s m => Tokens s -> Tokens s -> m ()
     """
-    _made_of((), chunk(start).__bind__(_ => manyTill(anySingle, chunk(end)).__fmap__(const(()))))
+    _made_of(
+        (),
+        chunk(start).__bind__(_ => manyTill(anySingle, chunk(end)).__fmap__(const(()))),
+    )
 
 
 def skipBlockCommentNested(start: str, end: str) -> Parsec[Unit] =
@@ -139,7 +163,11 @@ def incorrectIndent(ordering: Ordering, reference: Pos, actual: Pos) -> Parsec[T
 
 
 @do
-async def indentGuard(spaces: Parsec[T.Any], ordering: Ordering, reference: Pos) -> Parsec[Pos]:
+async def indentGuard(
+    spaces: Parsec[T.Any],
+    ordering: Ordering,
+    reference: Pos,
+) -> Parsec[Pos]:
     """
     indentGuard :: MonadParsec e s m => m () -> Ordering -> Pos -> m Pos
     -- skips white space, and checks how the column after it compares to
@@ -195,21 +223,35 @@ def indentBlock(spaces: T.Any, header: T.Any) -> T.Any =
 
 
 case def _indented:
-    type(spaces: Parsec[T.Any], reference: Pos, opt: IndentOpt[T.Any, T.Any]) -> Parsec[T.Any]
+    type(
+        spaces: Parsec[T.Any],
+        reference: Pos,
+        opt: IndentOpt[T.Any, T.Any],
+    ) -> Parsec[T.Any]
     case(spaces, _, IndentNone(x)) = _parser(spaces) |> fmap$(const(x))
-    case(spaces, reference, IndentMany(indent, finish, item)) = _indented_many(spaces, reference, indent, finish, item)
-    case(spaces, reference, IndentSome(indent, finish, item)) = _indented_some(spaces, reference, indent, finish, item)
+    case(spaces, reference, IndentMany(indent, finish, item)) = _indented_many(
+        spaces, reference, indent, finish, item
+    )
+    case(spaces, reference, IndentSome(indent, finish, item)) = _indented_some(
+        spaces, reference, indent, finish, item
+    )
 
 
 @do
 async def _indented_many(
-    spaces: T.Any, reference: Pos, indent: Maybe[Pos], finish: T.Any, item: T.Any
+    spaces: T.Any,
+    reference: Pos,
+    indent: Maybe[Pos],
+    finish: T.Any,
+    item: T.Any,
 ) -> Parsec[T.Any]:
     level = await \optional(try_(eol.__bind__(_ => indentGuard(spaces, gt, reference))))
     done = await \optional(eof)
     match (level, done):
         case (Just(actual), Nothing()):
-            items = await _items(reference, indent.x if indent `isinstance` Just else actual, spaces, item)
+            items = await _items(
+                reference, indent.x if indent `isinstance` Just else actual, spaces, item
+            )
             return finish(items)
         case _:
             await spaces
@@ -218,7 +260,11 @@ async def _indented_many(
 
 @do
 async def _indented_some(
-    spaces: T.Any, reference: Pos, indent: Maybe[Pos], finish: T.Any, item: T.Any
+    spaces: T.Any,
+    reference: Pos,
+    indent: Maybe[Pos],
+    finish: T.Any,
+    item: T.Any,
 ) -> Parsec[T.Any]:
     actual = await eol.__bind__(_ => indentGuard(spaces, gt, reference))
     level = indent.x if indent `isinstance` Just else actual
@@ -227,7 +273,12 @@ async def _indented_some(
     return finish([first] + rest)
 
 
-def _items(reference: Pos, level: Pos, spaces: T.Any, item: T.Any) -> Parsec[T.List[T.Any]] =
+def _items(
+    reference: Pos,
+    level: Pos,
+    spaces: T.Any,
+    item: T.Any,
+) -> Parsec[T.List[T.Any]] =
     """The items that are indented to level, up to a line that isn't indented past reference."""
     step(()) where:
         def step(acc) = _parser(spaces) `bind` (_ => indentLevel) `bind` (
@@ -270,13 +321,18 @@ def _char_literal(s: str) -> Parsec[str]:
 #: --  literal; a string literal is then
 #: --      char('"').__bind__(_ => manyTill(L.charLiteral, char('"')))
 charLiteral: Parsec[str] = label(
-    "literal character", _made_of((), lookAhead(count_(1, 10, anySingle)).__bind__("".join ..> _char_literal))
+    "literal character",
+    _made_of(
+        (), lookAhead(count_(1, 10, anySingle)).__bind__("".join ..> _char_literal)
+    ),
 )
 
 
 def _digits(name: Maybe[str], pred: T.Any -> bool) -> Parsec[str] =
     """One or more digits, as a str even if the input is bytes."""
-    takeWhile1P(name, pred).__fmap__(ds => ds.decode("ascii") if ds `isinstance` bytes else ds)
+    takeWhile1P(name, pred).__fmap__(
+        ds => ds.decode("ascii") if ds `isinstance` bytes else ds
+    )
 
 
 def _integer(base: int, name: str, pred: T.Any -> bool) -> Parsec[int] =
@@ -297,7 +353,12 @@ octal: Parsec[int] = _integer(8, "octal integer", isOctDigit)
 hexadecimal: Parsec[int] = _integer(16, "hexadecimal integer", isHexDigit)
 
 
-def _numbers(point: Parsec[T.Any], exponent: Parsec[T.Any], sign: Parsec[T.Any], digits: Parsec[str]) -> T.Any =
+def _numbers(
+    point: Parsec[T.Any],
+    exponent: Parsec[T.Any],
+    sign: Parsec[T.Any],
+    digits: Parsec[str],
+) -> T.Any =
     """The scientific and float parsers, given parsers of ".", "e", "-" or "+", and digits."""
     (
         digits.__bind__(whole => option("", try_(fraction)).__bind__(
@@ -309,10 +370,14 @@ def _numbers(point: Parsec[T.Any], exponent: Parsec[T.Any], sign: Parsec[T.Any],
         )),
     ) where:
         fraction = point.__bind__(_ => digits).__fmap__(("."+.))
-        power = exponent.__bind__(_ => option("", sign)).__bind__(s => digits.__fmap__(ds => "e" + s + ds))
+        power = exponent.__bind__(_ => option("", sign)).__bind__(
+            s => digits.__fmap__(ds => "e" + s + ds)
+        )
 
 
-_scientific, _float = _numbers(char("."), char_("e"), char("+").__alt__(char("-")), _decimal)
+_scientific, _float = _numbers(
+    char("."), char_("e"), char("+").__alt__(char("-")), _decimal
+)
 
 #: scientific :: MonadParsec e s m => m Scientific
 #: -- a number, with or without a decimal point and an exponent, and

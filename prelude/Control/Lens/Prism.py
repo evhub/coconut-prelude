@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4bb815da
+# __coconut_hash__ = 0x9079c61e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Lens/Prism.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -179,12 +179,14 @@ def matching_(l: Traversal, s: T.Any) -> Either:  #55 (line in Coconut source)
     -- like matching, but for any optic: Right of the first focus
     """  #60 (line in Coconut source)
     if TYPE_CHECKING:  #61 (line in Coconut source)
-        return next((map)(Right, iter(foci(l, s))), None) or Left(run_identity(applied(l, Identity, s)))  #61 (line in Coconut source)
+        return next((map)(Right, iter(foci(l, s))), None) or Left(  #61 (line in Coconut source)
+            run_identity(applied(l, Identity, s)))  #62 (line in Coconut source)
     else:  #61 (line in Coconut source)
         _coconut_tail_operand_0 = next((map)(Right, iter(foci(l, s))), None)  #61 (line in Coconut source)
         if _coconut_tail_operand_0:  #61 (line in Coconut source)
             return _coconut_tail_operand_0  #61 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(run_identity(applied(l, Identity, s)))  #61 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(  #61 (line in Coconut source)
+            run_identity(applied(l, Identity, s)))  #62 (line in Coconut source)
 
 
 
@@ -192,259 +194,265 @@ def matching_(l: Traversal, s: T.Any) -> Either:  #55 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(matching_)  #55 (line in Coconut source)
 
 
-_Left: Prism = prism(Left, lambda e: Right(e.x) if (isinstance)(e, Left) else Left(e))  #65 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #65 (line in Coconut source)
+_Left: Prism = prism(Left, lambda e: Right(e.x) if (isinstance)(e, Left) else Left(e))  #67 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #67 (line in Coconut source)
 
 #: _Right :: Prism (Either c a) (Either c b) a b
-_Right: Prism = prism(Right, lambda e: e if (isinstance)(e, Right) else Left(e))  #68 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #68 (line in Coconut source)
+_Right: Prism = prism(Right, lambda e: e if (isinstance)(e, Right) else Left(e))  #70 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #70 (line in Coconut source)
 
 #: _Just :: Prism (Maybe a) (Maybe b) a b
-_Just: Prism = prism(Just, lambda m: Right(m.x) if (isinstance)(m, Just) else Left(m))  #71 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #71 (line in Coconut source)
+_Just: Prism = prism(Just, lambda m: Right(m.x) if (isinstance)(m, Just) else Left(m))  #73 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #73 (line in Coconut source)
 
 #: _Nothing :: Prism' (Maybe a) ()
-_Nothing: Prism = prism_(const(nothing), lambda m: nothing if (isinstance)(m, Just) else Just(()))  #74 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #74 (line in Coconut source)
+_Nothing: Prism = prism_(  #76 (line in Coconut source)
+    const(nothing), lambda m: nothing if (isinstance)(m, Just) else Just(()))  #77 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #76 (line in Coconut source)
 
 #: _Void :: Prism s s a Void
-_Void: Prism = prism(absurd, Left)  #77 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #77 (line in Coconut source)
+_Void: Prism = prism(absurd, Left)  #81 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #81 (line in Coconut source)
 
 
-@_coconut_tco  #80 (line in Coconut source)
-def _Show(tp: T.Any) -> Prism:  #80 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def _Show(tp: T.Any) -> Prism:  #84 (line in Coconut source)
     """
     _Show :: (Read a, Show a) => Prism' String a
     -- takes the type to read, which Haskell infers: "5" ^? _Show(int) == Just(5)
-    """  #84 (line in Coconut source)
-    return _coconut_tail_call_of(prism_)(show, lambda s: readMaybe(s, tp))  #85 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    return _coconut_tail_call_of(prism_)(show, lambda s: readMaybe(s, tp))  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_Show)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_Show)  #84 (line in Coconut source)
 
 
-@_coconut_tco  #88 (line in Coconut source)
-def only(x: T.Any) -> Prism:  #88 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
+def only(x: T.Any) -> Prism:  #92 (line in Coconut source)
     """
     only :: Eq a => a -> Prism' a ()
     -- focuses on a () if a value is x
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(nearly)(x, (_coconut_complex_partial(_coconut.operator.eq, {1: x}, 2, ())))  #93 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    return _coconut_tail_call_of(nearly)(x, (_coconut_complex_partial(_coconut.operator.eq, {1: x}, 2, ())))  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(only)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(only)  #92 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
-def nearly(x: T.Any, pred: _coconut.typing.Callable[[T.Any], bool]) -> Prism:  #96 (line in Coconut source)
+@_coconut_tco  #100 (line in Coconut source)
+def nearly(x: T.Any, pred: _coconut.typing.Callable[[T.Any], bool]) -> Prism:  #100 (line in Coconut source)
     """
     nearly :: a -> (a -> Bool) -> Prism' a ()
-    """  #99 (line in Coconut source)
-    return _coconut_tail_call_of(prism_)(const(x), lambda s: Just(()) if pred(s) else nothing)  #100 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return _coconut_tail_call_of(prism_)(const(x), lambda s: Just(()) if pred(s) else nothing)  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nearly)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nearly)  #100 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def prefixed(prefix: T.Any) -> Prism:  #103 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def prefixed(prefix: T.Any) -> Prism:  #107 (line in Coconut source)
     """
     prefixed :: Eq a => [a] -> Prism' [a] [a]
     -- what comes after a prefix
-    """  #107 (line in Coconut source)
-    return _coconut_tail_call_of(prism_)((_coconut_left_section(_coconut.operator.add, prefix)), lambda s: Just(s[len(prefix):]) if s[:len(prefix)] == prefix else nothing)  #108 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return _coconut_tail_call_of(prism_)(  #112 (line in Coconut source)
+        (_coconut_left_section(_coconut.operator.add, prefix)),  #113 (line in Coconut source)
+        lambda s: Just(s[len(prefix):]) if s[:len(prefix)] == prefix else nothing)  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prefixed)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prefixed)  #107 (line in Coconut source)
 
 
-@_coconut_tco  #111 (line in Coconut source)
-def suffixed(suffix: T.Any) -> Prism:  #111 (line in Coconut source)
+@_coconut_tco  #118 (line in Coconut source)
+def suffixed(suffix: T.Any) -> Prism:  #118 (line in Coconut source)
     """
     suffixed :: Eq a => [a] -> Prism' [a] [a]
     -- what comes before a suffix
-    """  #115 (line in Coconut source)
-    return _coconut_tail_call_of(prism_)((_coconut_complex_partial(_coconut.operator.add, {1:  #116 (line in Coconut source)
-        suffix}, 2, ())), lambda s: Just(s[:len(s) - len(suffix)]) if s[max(0, len(s) - len(suffix)):] == suffix else nothing)  #117 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return _coconut_tail_call_of(prism_)((_coconut_complex_partial(_coconut.operator.add, {1:  #123 (line in Coconut source)
+        suffix}, 2, ())),  #124 (line in Coconut source)
+        lambda s: Just(s[:len(s) - len(suffix)]) if s[  #125 (line in Coconut source)
+            max(0, len(s) - len(suffix)):  #126 (line in Coconut source)
+        ] == suffix else nothing)  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(suffixed)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(suffixed)  #118 (line in Coconut source)
 
 
-def isn_t(p: Prism, s: T.Any) -> bool:  #121 (line in Coconut source)
+def isn_t(p: Prism, s: T.Any) -> bool:  #131 (line in Coconut source)
     """
     isn't :: Prism s t a b -> s -> Bool
-    """  #124 (line in Coconut source)
-    return (isinstance)(matching(p, s), Left)  #125 (line in Coconut source)
+    """  #134 (line in Coconut source)
+    return (isinstance)(matching(p, s), Left)  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isn_t)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isn_t)  #131 (line in Coconut source)
 
 
-@_coconut_tco  #128 (line in Coconut source)
-def aside(p: Prism) -> Prism:  #128 (line in Coconut source)
+@_coconut_tco  #138 (line in Coconut source)
+def aside(p: Prism) -> Prism:  #138 (line in Coconut source)
     """
     aside :: Prism s t a b -> Prism (e, s) (e, t) (e, a) (e, b)
     -- a prism on the second half of a pair, keeping the first
-    """  #132 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #133 (line in Coconut source)
-        if TYPE_CHECKING:  #133 (line in Coconut source)
-            build = match_ = _coconut.typing.cast(_coconut.typing.Any, None)  #133 (line in Coconut source)
-        else:  #133 (line in Coconut source)
-            try: build = _coconut_lambda_locals_0['build'] if 'build' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #133 (line in Coconut source)
-            except _coconut.NameError: pass  #133 (line in Coconut source)
-            try: match_ = _coconut_lambda_locals_0['match_'] if 'match_' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #133 (line in Coconut source)
-            except _coconut.NameError: pass  #133 (line in Coconut source)
-        if TYPE_CHECKING:  #133 (line in Coconut source)
-            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((e, build(x))) for  #134 (line in Coconut source)
-                [e, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #135 (line in Coconut source)
-        else:  #133 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #133 (line in Coconut source)
-            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #133 (line in Coconut source)
-                _coconut_match_check_0 = False  #133 (line in Coconut source)
-                if TYPE_CHECKING:  #133 (line in Coconut source)
-                    _coconut_match_set_name_e = _coconut_sentinel  #133 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_sentinel  #133 (line in Coconut source)
-                    e = _coconut_sentinel  #133 (line in Coconut source)
-                    x = _coconut_sentinel  #133 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #134 (line in Coconut source)
+    """  #142 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #143 (line in Coconut source)
+        if TYPE_CHECKING:  #143 (line in Coconut source)
+            build = match_ = _coconut.typing.cast(_coconut.typing.Any, None)  #143 (line in Coconut source)
+        else:  #143 (line in Coconut source)
+            try: build = _coconut_lambda_locals_0['build'] if 'build' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #143 (line in Coconut source)
+            except _coconut.NameError: pass  #143 (line in Coconut source)
+            try: match_ = _coconut_lambda_locals_0['match_'] if 'match_' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #143 (line in Coconut source)
+            except _coconut.NameError: pass  #143 (line in Coconut source)
+        if TYPE_CHECKING:  #143 (line in Coconut source)
+            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((e, build(x))) for  #144 (line in Coconut source)
+                [e, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #145 (line in Coconut source)
+        else:  #143 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #143 (line in Coconut source)
+            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #143 (line in Coconut source)
+                _coconut_match_check_0 = False  #143 (line in Coconut source)
+                if TYPE_CHECKING:  #143 (line in Coconut source)
+                    _coconut_match_set_name_e = _coconut_sentinel  #143 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_sentinel  #143 (line in Coconut source)
+                    e = _coconut_sentinel  #143 (line in Coconut source)
+                    x = _coconut_sentinel  #143 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #144 (line in Coconut source)
 
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #133 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #133 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[0]  #133 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #133 (line in Coconut source)
-                        _coconut_match_set_name_e = _coconut_match_temp_0[0]  #133 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_0[1]  #133 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #133 (line in Coconut source)
-                            _coconut_match_check_0 = True  #133 (line in Coconut source)
-                if _coconut_match_check_0:  #133 (line in Coconut source)
-                    e = _coconut_match_set_name_e  #133 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #133 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #133 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((e, x)) => (e, build(x))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #133 (line in Coconut source)
-                if _coconut_match_check_0 is False:  #133 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('(def ((e, x)) => (e, build(x))),', _coconut_match_args, _coconut_match_kwargs)  #133 (line in Coconut source)
-                return (e, build(x))  #134 (line in Coconut source)
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #143 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #143 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[0]  #143 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #143 (line in Coconut source)
+                        _coconut_match_set_name_e = _coconut_match_temp_0[0]  #143 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_0[1]  #143 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #143 (line in Coconut source)
+                            _coconut_match_check_0 = True  #143 (line in Coconut source)
+                if _coconut_match_check_0:  #143 (line in Coconut source)
+                    e = _coconut_match_set_name_e  #143 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #143 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #143 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((e, x)) => (e, build(x))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #143 (line in Coconut source)
+                if _coconut_match_check_0 is False:  #143 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('(def ((e, x)) => (e, build(x))),', _coconut_match_args, _coconut_match_kwargs)  #143 (line in Coconut source)
+                return (e, build(x))  #144 (line in Coconut source)
 
-        return _coconut_lambda_0  #133 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #133 (line in Coconut source)
-        if TYPE_CHECKING:  #133 (line in Coconut source)
-            build = match_ = _coconut.typing.cast(_coconut.typing.Any, None)  #133 (line in Coconut source)
-        else:  #133 (line in Coconut source)
-            try: build = _coconut_lambda_locals_1['build'] if 'build' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #133 (line in Coconut source)
-            except _coconut.NameError: pass  #133 (line in Coconut source)
-            try: match_ = _coconut_lambda_locals_1['match_'] if 'match_' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[1]()  #133 (line in Coconut source)
-            except _coconut.NameError: pass  #133 (line in Coconut source)
-        if TYPE_CHECKING:  #133 (line in Coconut source)
-            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(either(lambda t: Left((e, t)), lambda x: Right((e, x)), match_(s))) for [e, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #135 (line in Coconut source)
-        else:  #133 (line in Coconut source)
-            @_coconut_tco  #133 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #133 (line in Coconut source)
-            def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #133 (line in Coconut source)
-                _coconut_match_check_1 = False  #133 (line in Coconut source)
-                if TYPE_CHECKING:  #133 (line in Coconut source)
-                    _coconut_match_set_name_e = _coconut_sentinel  #133 (line in Coconut source)
-                    _coconut_match_set_name_s = _coconut_sentinel  #133 (line in Coconut source)
-                    e = _coconut_sentinel  #133 (line in Coconut source)
-                    s = _coconut_sentinel  #133 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #135 (line in Coconut source)
+        return _coconut_lambda_0  #143 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #143 (line in Coconut source)
+        if TYPE_CHECKING:  #143 (line in Coconut source)
+            build = match_ = _coconut.typing.cast(_coconut.typing.Any, None)  #143 (line in Coconut source)
+        else:  #143 (line in Coconut source)
+            try: build = _coconut_lambda_locals_1['build'] if 'build' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #143 (line in Coconut source)
+            except _coconut.NameError: pass  #143 (line in Coconut source)
+            try: match_ = _coconut_lambda_locals_1['match_'] if 'match_' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[1]()  #143 (line in Coconut source)
+            except _coconut.NameError: pass  #143 (line in Coconut source)
+        if TYPE_CHECKING:  #143 (line in Coconut source)
+            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(either(lambda t: Left((e, t)), lambda x: Right((e, x)), match_(s))) for [e, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #145 (line in Coconut source)
+        else:  #143 (line in Coconut source)
+            @_coconut_tco  #143 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #143 (line in Coconut source)
+            def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #143 (line in Coconut source)
+                _coconut_match_check_1 = False  #143 (line in Coconut source)
+                if TYPE_CHECKING:  #143 (line in Coconut source)
+                    _coconut_match_set_name_e = _coconut_sentinel  #143 (line in Coconut source)
+                    _coconut_match_set_name_s = _coconut_sentinel  #143 (line in Coconut source)
+                    e = _coconut_sentinel  #143 (line in Coconut source)
+                    s = _coconut_sentinel  #143 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #145 (line in Coconut source)
 
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #133 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #133 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[0]  #133 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #133 (line in Coconut source)
-                        _coconut_match_set_name_e = _coconut_match_temp_1[0]  #133 (line in Coconut source)
-                        _coconut_match_set_name_s = _coconut_match_temp_1[1]  #133 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #133 (line in Coconut source)
-                            _coconut_match_check_1 = True  #133 (line in Coconut source)
-                if _coconut_match_check_1:  #133 (line in Coconut source)
-                    e = _coconut_match_set_name_e  #133 (line in Coconut source)
-                    s = _coconut_match_set_name_s  #133 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #133 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((e, s)) => either(t => Left((e, t)), x => Right((e, x)), match_(s))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #133 (line in Coconut source)
-                if _coconut_match_check_1 is False:  #133 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('(def ((e, s)) => either(t => Left((e, t)), x => Right((e, x)), match_(s))),', _coconut_match_args, _coconut_match_kwargs)  #133 (line in Coconut source)
-                return _coconut_tail_call_of(either)(lambda t: Left((e, t)), lambda x: Right((e, x)), match_(s))  #135 (line in Coconut source)
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #143 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #143 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[0]  #143 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #143 (line in Coconut source)
+                        _coconut_match_set_name_e = _coconut_match_temp_1[0]  #143 (line in Coconut source)
+                        _coconut_match_set_name_s = _coconut_match_temp_1[1]  #143 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #143 (line in Coconut source)
+                            _coconut_match_check_1 = True  #143 (line in Coconut source)
+                if _coconut_match_check_1:  #143 (line in Coconut source)
+                    e = _coconut_match_set_name_e  #143 (line in Coconut source)
+                    s = _coconut_match_set_name_s  #143 (line in Coconut source)
+                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #143 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((e, s)) => either(t => Left((e, t)), x => Right((e, x)), match_(s))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #143 (line in Coconut source)
+                if _coconut_match_check_1 is False:  #143 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('(def ((e, s)) => either(t => Left((e, t)), x => Right((e, x)), match_(s))),', _coconut_match_args, _coconut_match_kwargs)  #143 (line in Coconut source)
+                return _coconut_tail_call_of(either)(lambda t: Left((e, t)), lambda x: Right((e, x)), match_(s))  #145 (line in Coconut source)
 
-        return _coconut_lambda_1  #133 (line in Coconut source)
-    return _coconut_tail_call_of(withPrism)(p, lambda build, match_: prism(  #133 (line in Coconut source)
-        (((lambda _coconut_lambda_arg_0: ([((e, build(x))) for  #134 (line in Coconut source)
-        [e,  #135 (line in Coconut source)
-        x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: build, lambda: match_, ))))),  #134 (line in Coconut source)
-        (((lambda _coconut_lambda_arg_0: ([(either(lambda t: Left((e, t)), lambda x: Right((e, x)), match_(s))) for [e, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: build, lambda: match_, )))))))  #135 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(aside)  #128 (line in Coconut source)
+        return _coconut_lambda_1  #143 (line in Coconut source)
+    return _coconut_tail_call_of(withPrism)(p, lambda build, match_: prism(  #143 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([((e, build(x))) for  #144 (line in Coconut source)
+        [e,  #145 (line in Coconut source)
+        x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: build, lambda: match_, ))))),  #144 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([(either(lambda t: Left((e, t)), lambda x: Right((e, x)), match_(s))) for [e, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: build, lambda: match_, )))))))  #145 (line in Coconut source)
 
 
-@_coconut_tco  #139 (line in Coconut source)
-def without(p: Prism, q: Prism) -> Prism:  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(aside)  #138 (line in Coconut source)
+
+
+@_coconut_tco  #149 (line in Coconut source)
+def without(p: Prism, q: Prism) -> Prism:  #149 (line in Coconut source)
     """
     without :: Prism s t a b -> Prism u v c d -> Prism (Either s u) (Either t v) (Either a c) (Either b d)
     -- a prism on each side of an Either
-    """  #143 (line in Coconut source)
-    return _coconut_tail_call_of(withPrism)(p, lambda p_build, p_match: withPrism(q, lambda q_build, q_match: prism(  #144 (line in Coconut source)
-        _coconut_partial(either, _coconut_base_compose(p_build, (Left, 0, False)), _coconut_base_compose(q_build, (Right, 0, False))),  #145 (line in Coconut source)
-        _coconut_partial(either,  #146 (line in Coconut source)
-            _coconut_base_compose(p_match, (_coconut_partial(either, _coconut_base_compose(Left, (Left, 0, False)), _coconut_base_compose(Left, (Right, 0, False))), 0, False)),  #147 (line in Coconut source)
-            _coconut_base_compose(q_match, (_coconut_partial(either, _coconut_base_compose(Right, (Left, 0, False)), _coconut_base_compose(Right, (Right, 0, False))), 0, False))))))  #148 (line in Coconut source)
+    """  #153 (line in Coconut source)
+    return _coconut_tail_call_of(withPrism)(p, lambda p_build, p_match: withPrism(q, lambda q_build, q_match: prism(  #154 (line in Coconut source)
+        _coconut_partial(either, _coconut_base_compose(p_build, (Left, 0, False)), _coconut_base_compose(q_build, (Right, 0, False))),  #155 (line in Coconut source)
+        _coconut_partial(either,  #156 (line in Coconut source)
+            _coconut_base_compose(p_match, (_coconut_partial(either, _coconut_base_compose(Left, (Left, 0, False)), _coconut_base_compose(Left, (Right, 0, False))), 0, False)),  #157 (line in Coconut source)
+            _coconut_base_compose(q_match, (_coconut_partial(either, _coconut_base_compose(Right, (Left, 0, False)), _coconut_base_compose(Right, (Right, 0, False))), 0, False))))))  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(without)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(without)  #149 (line in Coconut source)
 
 
-@_coconut_tco  #153 (line in Coconut source)
-def below(p: Prism) -> Prism:  #153 (line in Coconut source)
+@_coconut_tco  #163 (line in Coconut source)
+def below(p: Prism) -> Prism:  #163 (line in Coconut source)
     """
     below :: Traversable f => Prism' s a -> Prism' (f s) (f a)
     -- matches only if every element does
-    """  #157 (line in Coconut source)
-    return _coconut_tail_call_of(withPrism)(p, lambda build, match_: prism(  #158 (line in Coconut source)
-        _coconut_partial(fmap, build),  #159 (line in Coconut source)
-        lambda s: either(lambda _: Left(s), Right, (asTypeOf)(traverse(match_, s), Right(None)))))  #160 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return _coconut_tail_call_of(withPrism)(p, lambda build, match_: prism(  #168 (line in Coconut source)
+        _coconut_partial(fmap, build),  #169 (line in Coconut source)
+        lambda s: either(lambda _: Left(s), Right, (asTypeOf)(traverse(match_, s), Right(None)))))  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(below)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(below)  #163 (line in Coconut source)
 
 
-@_coconut_tco  #164 (line in Coconut source)
-def outside(p: Prism) -> Lens:  #164 (line in Coconut source)
+@_coconut_tco  #174 (line in Coconut source)
+def outside(p: Prism) -> Lens:  #174 (line in Coconut source)
     """
     outside :: Representable p => Prism s t a b -> Lens (p t r) (p s r) (p b r) (p a r)
     -- a lens onto what a function does with one constructor:
     --  (const(0) |> outside(_Just) .~ len)(Just([1, 2])) == 2
-    """  #169 (line in Coconut source)
-    return _coconut_tail_call_of(withPrism)(p, lambda build, match_: lens(  #170 (line in Coconut source)
-        lambda f: _coconut_base_compose(build, (f, 0, False)),  #171 (line in Coconut source)
-        lambda f, g: _coconut_base_compose(match_, (_coconut_partial(either, f, g), 0, False))))  #172 (line in Coconut source)
+    """  #179 (line in Coconut source)
+    return _coconut_tail_call_of(withPrism)(p, lambda build, match_: lens(  #180 (line in Coconut source)
+        lambda f: _coconut_base_compose(build, (f, 0, False)),  #181 (line in Coconut source)
+        lambda f, g: _coconut_base_compose(match_, (_coconut_partial(either, f, g), 0, False))))  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(outside)  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(outside)  #174 (line in Coconut source)
 
 
-clonePrism = ident  #176 (line in Coconut source)
+clonePrism = ident  #186 (line in Coconut source)
 
 
-__all__ = [  #179 (line in Coconut source)
-    "prism",  #180 (line in Coconut source)
-    "prism_",  #181 (line in Coconut source)
-    "withPrism",  #182 (line in Coconut source)
-    "matching",  #183 (line in Coconut source)
-    "matching_",  #184 (line in Coconut source)
-    "_Left",  #185 (line in Coconut source)
-    "_Right",  #186 (line in Coconut source)
-    "_Just",  #187 (line in Coconut source)
-    "_Nothing",  #188 (line in Coconut source)
-    "_Void",  #189 (line in Coconut source)
-    "_Show",  #190 (line in Coconut source)
-    "only",  #191 (line in Coconut source)
-    "nearly",  #192 (line in Coconut source)
-    "prefixed",  #193 (line in Coconut source)
-    "suffixed",  #194 (line in Coconut source)
-    "isn_t",  #195 (line in Coconut source)
-    "aside",  #196 (line in Coconut source)
-    "without",  #197 (line in Coconut source)
-    "below",  #198 (line in Coconut source)
-    "outside",  #199 (line in Coconut source)
-    "clonePrism"]  #200 (line in Coconut source)
+__all__ = [  #189 (line in Coconut source)
+    "prism",  #190 (line in Coconut source)
+    "prism_",  #191 (line in Coconut source)
+    "withPrism",  #192 (line in Coconut source)
+    "matching",  #193 (line in Coconut source)
+    "matching_",  #194 (line in Coconut source)
+    "_Left",  #195 (line in Coconut source)
+    "_Right",  #196 (line in Coconut source)
+    "_Just",  #197 (line in Coconut source)
+    "_Nothing",  #198 (line in Coconut source)
+    "_Void",  #199 (line in Coconut source)
+    "_Show",  #200 (line in Coconut source)
+    "only",  #201 (line in Coconut source)
+    "nearly",  #202 (line in Coconut source)
+    "prefixed",  #203 (line in Coconut source)
+    "suffixed",  #204 (line in Coconut source)
+    "isn_t",  #205 (line in Coconut source)
+    "aside",  #206 (line in Coconut source)
+    "without",  #207 (line in Coconut source)
+    "below",  #208 (line in Coconut source)
+    "outside",  #209 (line in Coconut source)
+    "clonePrism"]  #210 (line in Coconut source)

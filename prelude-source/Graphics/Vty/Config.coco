@@ -63,7 +63,9 @@ vtyConfigFileEnvName = "VTY_CONFIG_FILE"
 currentTerminalName: IO[Maybe[str]] = lookupEnv("TERM")
 
 #: overrideEnvConfig :: IO VtyUserConfig -- what the environment says: VTY_DEBUG_LOG is a file
-overrideEnvConfig: IO[VtyUserConfig] = lookupEnv("VTY_DEBUG_LOG").__fmap__(path => VtyUserConfig(configDebugLog=path))
+overrideEnvConfig: IO[VtyUserConfig] = lookupEnv("VTY_DEBUG_LOG").__fmap__(
+    path => VtyUserConfig(configDebugLog=path)
+)
 
 
 def _words(s: str) -> T.List[T.Any]:
@@ -89,7 +91,9 @@ case def _directive:
             case _:
                 return defaultConfig
     case("debugLog", rest) = VtyUserConfig(
-        configDebugLog=next((Just(path) for path in _words(rest)[:1] if path `isinstance` str), nothing)
+        configDebugLog=next(
+            (Just(path) for path in _words(rest)[:1] if path `isinstance` str), nothing
+        )
     )
     case("colorMode", rest) = VtyUserConfig(configPreferredColorMode=next(
         (

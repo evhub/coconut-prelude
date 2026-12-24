@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x64bf1d51
+# __coconut_hash__ = 0xae1ba8f3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Shrink.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -134,7 +134,8 @@ if TYPE_CHECKING:  #27 (line in Coconut source)
 # (so that a bool or a bit only has one thing to try)
         if destination == 0 and x == 1:  #36 (line in Coconut source)
             return [0,]  #36 (line in Coconut source)
-        return consNub(destination, [x - h for h in halves(quot(x, 2) - quot(destination, 2))])  #37 (line in Coconut source)
+        return consNub(  #37 (line in Coconut source)
+            destination, [x - h for h in halves(quot(x, 2) - quot(destination, 2))])  #38 (line in Coconut source)
 
 
 else:  #27 (line in Coconut source)
@@ -194,7 +195,8 @@ else:  #27 (line in Coconut source)
                 destination = _coconut_match_set_name_destination  #37 (line in Coconut source)
                 x = _coconut_match_set_name_x  #37 (line in Coconut source)
 
-                return _coconut_tail_call_of(consNub)(destination, [x - h for h in halves(quot(x, 2) - quot(destination, 2))])  #37 (line in Coconut source)
+                return _coconut_tail_call_of(consNub)(  #37 (line in Coconut source)
+                    destination, [x - h for h in halves(quot(x, 2) - quot(destination, 2))])  #38 (line in Coconut source)
 
 
 
@@ -204,47 +206,49 @@ else:  #27 (line in Coconut source)
 
 
 
-def towardsFloat(destination: float, x: float) -> _coconut.typing.Iterable[float]:  #40 (line in Coconut source)
+def towardsFloat(destination: float, x: float) -> _coconut.typing.Iterable[float]:  #42 (line in Coconut source)
     """
     towardsFloat :: RealFloat a => a -> a -> [a]
-    """  #43 (line in Coconut source)
-    return [] if destination == x else (  #44 (line in Coconut source)
-        (takewhile)(lambda y: y != x and _math.isfinite(y), (map)(lambda d: x - d, iterate((_coconut_complex_partial(_coconut.operator.truediv, {1: 2}, 2, ())), x - destination))))  #45 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return [] if destination == x else (  #46 (line in Coconut source)
+        (takewhile)(lambda y: y != x and _math.isfinite(y),  #49 (line in Coconut source)
+        (map)(lambda d: x - d,  #48 (line in Coconut source)
+        iterate((_coconut_complex_partial(_coconut.operator.truediv, {1: 2}, 2, ())), x - destination))))  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(towardsFloat)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(towardsFloat)  #42 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #49 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #53 (line in Coconut source)
 
-def removes(k: int, xs: _coconut.typing.Sequence[_coconut_typevar_A_1]) -> _coconut.typing.Iterable[T.List[_coconut_typevar_A_1]]:  #49 (line in Coconut source)
+def removes(k: int, xs: _coconut.typing.Sequence[_coconut_typevar_A_1]) -> _coconut.typing.Iterable[T.List[_coconut_typevar_A_1]]:  #53 (line in Coconut source)
     """
     removes :: Int -> [a] -> [[a]]
     -- every way to take out k elements in a row, counting in steps of k
-    """  #53 (line in Coconut source)
-    return (list(xs[:i]) + list(xs[i + k:]) for i in range(0, len(xs) - k + 1, k))  #54 (line in Coconut source)
+    """  #57 (line in Coconut source)
+    return (list(xs[:i]) + list(xs[i + k:]) for i in range(0, len(xs) - k + 1, k))  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(removes)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(removes)  #53 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #57 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #61 (line in Coconut source)
 
-def list_(xs: _coconut.typing.Sequence[_coconut_typevar_A_2]) -> _coconut.typing.Iterable[T.List[_coconut_typevar_A_2]]:  #57 (line in Coconut source)
+def list_(xs: _coconut.typing.Sequence[_coconut_typevar_A_2]) -> _coconut.typing.Iterable[T.List[_coconut_typevar_A_2]]:  #61 (line in Coconut source)
     """
     list :: [a] -> [[a]]
     -- shorter lists: the empty one, both halves, and so on
-    """  #61 (line in Coconut source)
-    return flatten((removes(k, xs) for k in halves(len(xs))))  #62 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return flatten((removes(k, xs) for k in halves(len(xs))))  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(list_)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(list_)  #61 (line in Coconut source)
 
 
-__all__ = [  #65 (line in Coconut source)
-    "towards",  #66 (line in Coconut source)
-    "towardsFloat",  #67 (line in Coconut source)
-    "list_",  #68 (line in Coconut source)
-    "halves",  #69 (line in Coconut source)
-    "removes",  #70 (line in Coconut source)
-    "consNub"]  #71 (line in Coconut source)
+__all__ = [  #69 (line in Coconut source)
+    "towards",  #70 (line in Coconut source)
+    "towardsFloat",  #71 (line in Coconut source)
+    "list_",  #72 (line in Coconut source)
+    "halves",  #73 (line in Coconut source)
+    "removes",  #74 (line in Coconut source)
+    "consNub"]  #75 (line in Coconut source)

@@ -82,16 +82,26 @@ union ConduitT[I, O, R] from Monadic[R]:
             from prelude.base.classes import fail
             _Action(fail(msg))
 
-        def __fmap__[S](self, func: R -> S) -> ConduitT[I, O, S] = _Under(self, _Then(func ..> _Return))
+        def __fmap__[S](self, func: R -> S) -> ConduitT[I, O, S] = _Under(
+            self, _Then(func ..> _Return)
+        )
 
-        def __bind__[S](self, func: R -> ConduitT[T.Any, T.Any, S]) -> ConduitT[I, O, S] = _Under(self, _Then(func))
+        def __bind__[S](
+            self,
+            func: R -> ConduitT[T.Any, T.Any, S],
+        ) -> ConduitT[I, O, S] = _Under(self, _Then(func))
 
-        def __mappend__[S](self, other: ConduitT[I, O, S]) -> ConduitT[I, O, S] = _Under(self, _Then(const(other)))
+        def __mappend__[S](self, other: ConduitT[I, O, S]) -> ConduitT[I, O, S] = _Under(
+            self, _Then(const(other))
+        )
 
         @staticmethod
         def __mempty__() -> ConduitT[T.Any, T.Any, Unit] = _Return(())
 
-        def __hoist__(self, nat: T.Any -> T.Any) -> ConduitT[I, O, R] = transPipe(nat, self)
+        def __hoist__(
+            self,
+            nat: T.Any -> T.Any,
+        ) -> ConduitT[I, O, R] = transPipe(nat, self)
 
         def after[X, S](self, source: ConduitT[X, I, S]) -> ConduitT[X, O, R] =
             """p.after(source) = source .| p"""
@@ -183,7 +193,9 @@ def _run(p: _C, frames: T.Any) -> T.Any:
         case _Leftover(unused):
             return _put_back(unused, frames, ())
         case _:
-            raise TypeError(f"not a conduit (use lift(m) for an action of the inner monad): {p!r}")
+            raise TypeError(
+                f"not a conduit (use lift(m) for an action of the inner monad): {p!r}"
+            )
 
 
 def _return(x: T.Any, frames: T.Any) -> T.Any:
@@ -195,7 +207,9 @@ def _return(x: T.Any, frames: T.Any) -> T.Any:
         case _Then(func):
             return _run(asConduit(func(x)), rest)
         case _Waiting(captured, finish):
-            return _reinstate(nothing, captured, (_Fused(None, (), Just(x), finish), rest))
+            return _reinstate(
+                nothing, captured, (_Fused(None, (), Just(x), finish), rest)
+            )
         case _Fused(source, leftovers, ended, at_end) if at_end is not None:
             return _run(at_end(x, source, leftovers, ended), rest)
         case _Step():
@@ -226,7 +240,9 @@ def _await(frames: T.Any, captured: T.Any) -> T.Any:
             return _await(rest, (frame, captured))
 
         case _Fused(source, (x, xs), ended, finish):
-            return _reinstate(Just(x), captured, (_Fused(source, xs, ended, finish), rest))
+            return _reinstate(
+                Just(x), captured, (_Fused(source, xs, ended, finish), rest)
+            )
         case _Fused(source, _, Nothing(), at_end):
             return _run(asConduit(source), (_Waiting(captured, at_end), rest))
 
@@ -234,7 +250,9 @@ def _await(frames: T.Any, captured: T.Any) -> T.Any:
             return _reinstate(nothing, captured, frames)
 
         case _Feed(feed, _):
-            return _run(asConduit(feed), (_Then(y => _Under(_Resume(captured, y), frame)), rest))
+            return _run(
+                asConduit(feed), (_Then(y => _Under(_Resume(captured, y), frame)), rest)
+            )
 
         case class _Step():
             return _return(Awaited(_Resume$(captured)), rest)
@@ -245,16 +263,25 @@ def _await(frames: T.Any, captured: T.Any) -> T.Any:
 
 def _yield(x: T.Any, frames: T.Any, captured: T.Any) -> T.Any:
     if not frames:
-        raise TypeError("runConduit: the conduit still yields (consume it all with sinkNull or another sink)")
+        raise TypeError(
+            "runConduit: the conduit still yields (consume it all with sinkNull or another sink)"
+        )
     frame, rest = frames
     match frame:
         case class _Then():
             return _yield(x, rest, (frame, captured))
 
         case _Waiting(waiting, finish):
-            return _reinstate(Just(x), waiting, (_Fused(_Resume(captured, ()), (), nothing, finish), rest))
+            return _reinstate(
+                Just(x),
+                waiting,
+                (_Fused(_Resume(captured, ()), (), nothing, finish), rest),
+            )
         case _For(body):
-            return _run(asConduit(body(x)), (_Then(_ => _Under(_Resume(captured, ()), frame)), rest))
+            return _run(
+                asConduit(body(x)),
+                (_Then(_ => _Under(_Resume(captured, ()), frame)), rest),
+            )
 
         case class _Step():
             return _return(Yielded(x, _Resume(captured, ())), rest)
@@ -272,9 +299,14 @@ def _put_back(x: T.Any, frames: T.Any, captured: T.Any) -> T.Any:
             return _put_back(x, rest, (frame, captured))
 
         case _Fused(source, leftovers, ended, finish):
-            return _reinstate((), captured, (_Fused(source, (x, leftovers), ended, finish), rest))
+            return _reinstate(
+                (), captured, (_Fused(source, (x, leftovers), ended, finish), rest)
+            )
         case _Feed(_, back):
-            return _run(asConduit(back(x)), (_Then(_ => _Under(_Resume(captured, ()), frame)), rest))
+            return _run(
+                asConduit(back(x)),
+                (_Then(_ => _Under(_Resume(captured, ()), frame)), rest),
+            )
 
         case class _Step():
             return _return(PutBack(x, _Resume(captured, ())), rest)
@@ -339,7 +371,11 @@ case def proceed:
     returning done(result), or by doing what it did and then going on with
     again(the rest of the conduit).
     """
-    type(done: T.Any -> T.Any, again: T.Any -> _C, stepped: Stepped[T.Any, T.Any, T.Any]) -> _C
+    type(
+        done: T.Any -> T.Any,
+        again: T.Any -> _C,
+        stepped: Stepped[T.Any, T.Any, T.Any],
+    ) -> _C
     case(done, _, Finished(result)) = _Return(done(result))
     case(_, again, Awaited(resume)) = _Await() `bind` (x => again(resume(x)))
     case(_, again, Yielded(x, rest)) = _Yield(x) `bind` (_ => again(rest))
@@ -401,7 +437,11 @@ toProducer = asConduit
 toConsumer = asConduit
 
 
-def bracketP[I, O, R](acquire: T.Any, free: T.Any -> T.Any, use: T.Any -> ConduitT[I, O, R]) -> ConduitT[I, O, R] =
+def bracketP[I, O, R](
+    acquire: T.Any,
+    free: T.Any -> T.Any,
+    use: T.Any -> ConduitT[I, O, R],
+) -> ConduitT[I, O, R] =
     """
     bracketP :: MonadResource m => IO a -> (a -> IO ()) -> (a -> ConduitT i o m r) -> ConduitT i o m r
     -- bracket, for a conduit in a ResourceT: the resource is freed when use
@@ -415,7 +455,10 @@ def bracketP[I, O, R](acquire: T.Any, free: T.Any -> T.Any, use: T.Any -> Condui
 # Connecting conduits:
 
 
-def fuse[A, B, C, R](source: ConduitT[A, B, T.Any], sink: ConduitT[B, C, R]) -> ConduitT[A, C, R] =
+def fuse[A, B, C, R](
+    source: ConduitT[A, B, T.Any],
+    sink: ConduitT[B, C, R],
+) -> ConduitT[A, C, R] =
     """
     (.|) :: Monad m => ConduitT a b m () -> ConduitT b c m r -> ConduitT a c m r
     fuse = (.|) = (=$=) = ($=) = (=$)
@@ -424,7 +467,10 @@ def fuse[A, B, C, R](source: ConduitT[A, B, T.Any], sink: ConduitT[B, C, R]) -> 
     asConduit(sink).after(source)
 
 
-def connect[A, R](source: ConduitT[T.Any, A, T.Any], sink: ConduitT[A, T.Any, R]) -> T.Any =
+def connect[A, R](
+    source: ConduitT[T.Any, A, T.Any],
+    sink: ConduitT[A, T.Any, R],
+) -> T.Any =
     """
     connect :: Monad m => ConduitT () a m () -> ConduitT a Void m r -> m r
     connect = ($$)
@@ -443,7 +489,9 @@ operator $$
 ($$) = connect
 
 
-def _fused_with(finish: T.Any, source: _C, sink: _C) -> _C = _Under(sink, _Fused(source, (), nothing, finish))
+def _fused_with(finish: T.Any, source: _C, sink: _C) -> _C = _Under(
+    sink, _Fused(source, (), nothing, finish)
+)
 
 
 def fuseBothMaybe[A, B, C, R, S](
@@ -453,7 +501,9 @@ def fuseBothMaybe[A, B, C, R, S](
     fuseBothMaybe :: Monad m => ConduitT a b m r1 -> ConduitT b c m r2 -> ConduitT a c m (Maybe r1, r2)
     -- fuse, with source's result as well if it finished
     """
-    _fused_with((result, _rest, _leftovers, ended) => _Return((ended, result)), source, sink)
+    _fused_with(
+        (result, _rest, _leftovers, ended) => _Return((ended, result)), source, sink
+    )
 
 
 def fuseBoth[A, B, C, R, S](source: ConduitT[A, B, R], sink: ConduitT[B, C, S]) -> ConduitT[A, C, (R; S)] =
@@ -462,7 +512,13 @@ def fuseBoth[A, B, C, R, S](source: ConduitT[A, B, R], sink: ConduitT[B, C, S]) 
     -- fuse, with source's result as well: it's run to its end, even if sink
     --  finishes before that
     """
-    _fused_with((result, rest, _leftovers, ended) => _result_of(rest, ended).__fmap__(x => (x, result)), source, sink)
+    _fused_with(
+        (result, rest, _leftovers, ended) => _result_of(rest, ended).__fmap__(
+            x => (x, result)
+        ),
+        source,
+        sink,
+    )
 
 
 case def _result_of:
@@ -471,7 +527,10 @@ case def _result_of:
     case(source, _) = _Under(source, _For(const(_done)))
 
 
-def fuseUpstream[A, B, C, R](source: ConduitT[A, B, R], sink: ConduitT[B, C, T.Any]) -> ConduitT[A, C, R] =
+def fuseUpstream[A, B, C, R](
+    source: ConduitT[A, B, R],
+    sink: ConduitT[B, C, T.Any],
+) -> ConduitT[A, C, R] =
     """
     fuseUpstream :: Monad m => ConduitT a b m r -> ConduitT b c m () -> ConduitT a c m r
     -- fuseBoth, with only source's result
@@ -486,11 +545,17 @@ def fuseReturnLeftovers[A, B, C, R](
     fuseReturnLeftovers :: Monad m => ConduitT a b m () -> ConduitT b c m r -> ConduitT a c m (r, [b])
     -- fuse, with whatever sink put back at the end
     """
-    _fused_with((result, _rest, leftovers, _ended) => _Return((result, _cells(leftovers))), source, sink)
+    _fused_with(
+        (result, _rest, leftovers, _ended) => _Return((result, _cells(leftovers))),
+        source,
+        sink,
+    )
 
 
 def fuseLeftovers[A, B, C, R](
-    func: T.List[B] -> A$[], source: ConduitT[A, B, T.Any], sink: ConduitT[B, C, R]
+    func: T.List[B] -> A$[],
+    source: ConduitT[A, B, T.Any],
+    sink: ConduitT[B, C, R],
 ) -> ConduitT[A, C, R] =
     """
     fuseLeftovers :: Monad m => ([b] -> [a]) -> ConduitT a b m () -> ConduitT b c m r -> ConduitT a c m r
@@ -554,11 +619,18 @@ def connectResumeConduit[A, B, R](
     _fused_with(at_end, source.conduit, sink) where:
         def at_end(result, rest, leftovers, ended) =
             again = _Return(ended.x) if ended `isinstance` Just else rest
-            left = _in_order(_Yield, _cells(leftovers)) `bind` const(again) if leftovers else again
+            left = (
+                _in_order(_Yield, _cells(leftovers)) `bind` const(again)
+                if leftovers
+                else again
+            )
             _Return((SealedConduitT(left), result))
 
 
-def connectResume[A, R](source: SealedConduitT[T.Any, A, T.Any], sink: ConduitT[A, T.Any, R]) -> T.Any =
+def connectResume[A, R](
+    source: SealedConduitT[T.Any, A, T.Any],
+    sink: ConduitT[A, T.Any, R],
+) -> T.Any =
     """
     connectResume :: Monad m => SealedConduitT () a m () -> ConduitT a Void m r -> m (SealedConduitT () a m (), r)
     connectResume = ($$++)
@@ -671,7 +743,10 @@ def mapOutput[I, A, B, R](func: A -> B, p: ConduitT[I, A, R]) -> ConduitT[I, B, 
     _Under(p, _For(func ..> _Yield))
 
 
-def mapOutputMaybe[I, A, B, R](func: A -> Maybe[B], p: ConduitT[I, A, R]) -> ConduitT[I, B, R] =
+def mapOutputMaybe[I, A, B, R](
+    func: A -> Maybe[B],
+    p: ConduitT[I, A, R],
+) -> ConduitT[I, B, R] =
     """
     mapOutputMaybe :: Monad m => (o1 -> Maybe o2) -> ConduitT i o1 m r -> ConduitT i o2 m r
     -- leaves out the outputs that func gives Nothing for
@@ -685,7 +760,11 @@ case def _maybe_do:
     case(_, _) = _done
 
 
-def mapInput[A, B, O, R](func: A -> B, back: B -> Maybe[A], p: ConduitT[B, O, R]) -> ConduitT[A, O, R] =
+def mapInput[A, B, O, R](
+    func: A -> B,
+    back: B -> Maybe[A],
+    p: ConduitT[B, O, R],
+) -> ConduitT[A, O, R] =
     """
     mapInput :: Monad m => (i1 -> i2) -> (i2 -> Maybe i1) -> ConduitT i2 o m r -> ConduitT i1 o m r
     -- back is the inverse of func, for inputs that p puts back
@@ -693,7 +772,11 @@ def mapInput[A, B, O, R](func: A -> B, back: B -> Maybe[A], p: ConduitT[B, O, R]
     _Under(p, _Feed(await_.__fmap__(fmap$(func)), back ..> _maybe_do$(_Leftover)))
 
 
-def mapInputM[O, R](func: T.Any -> T.Any, back: T.Any -> T.Any, p: ConduitT[T.Any, O, R]) -> ConduitT[T.Any, O, R] =
+def mapInputM[O, R](
+    func: T.Any -> T.Any,
+    back: T.Any -> T.Any,
+    p: ConduitT[T.Any, O, R],
+) -> ConduitT[T.Any, O, R] =
     """
     mapInputM :: Monad m => (i1 -> m i2) -> (i2 -> m (Maybe i1)) -> ConduitT i2 o m r -> ConduitT i1 o m r
     """
@@ -704,7 +787,10 @@ def mapInputM[O, R](func: T.Any -> T.Any, back: T.Any -> T.Any, p: ConduitT[T.An
             case(_) = _Return(nothing)
 
 
-def catchC[I, O, R](p: ConduitT[I, O, R], handler: T.Any -> ConduitT[I, O, R]) -> ConduitT[I, O, R] =
+def catchC[I, O, R](
+    p: ConduitT[I, O, R],
+    handler: T.Any -> ConduitT[I, O, R],
+) -> ConduitT[I, O, R] =
     """
     catchC :: (MonadUnliftIO m, Exception e) => ConduitT i o m r -> (e -> ConduitT i o m r) -> ConduitT i o m r
     -- goes on with handler if p raises an exception (but not if something else
@@ -712,27 +798,39 @@ def catchC[I, O, R](p: ConduitT[I, O, R], handler: T.Any -> ConduitT[I, O, R]) -
     --  the type that its parameter is annotated with.
     """
     through(
-        action => _catch_type(_handled_type(handler), fmap(Right, action), Left ..> pure),
-        tried => handler(tried.x) if tried `isinstance` Left else proceed(ident, catchC$(?, handler), tried.x),
+        action => _catch_type(
+            _handled_type(handler), fmap(Right, action), Left ..> pure
+        ),
+        tried => handler(tried.x) if tried `isinstance` Left else proceed(
+            ident, catchC$(?, handler), tried.x
+        ),
         p,
     )
 
 
-def handleC[I, O, R](handler: T.Any -> ConduitT[I, O, R], p: ConduitT[I, O, R]) -> ConduitT[I, O, R] =
+def handleC[I, O, R](
+    handler: T.Any -> ConduitT[I, O, R],
+    p: ConduitT[I, O, R],
+) -> ConduitT[I, O, R] =
     """
     handleC :: (MonadUnliftIO m, Exception e) => (e -> ConduitT i o m r) -> ConduitT i o m r -> ConduitT i o m r
     """
     catchC(p, handler)
 
 
-def tryC[I, O, R](p: ConduitT[I, O, R], exc_type: T.Any = Exception) -> ConduitT[I, O, Either[T.Any, R]] =
+def tryC[I, O, R](
+    p: ConduitT[I, O, R],
+    exc_type: T.Any = Exception,
+) -> ConduitT[I, O, Either[T.Any, R]] =
     """
     tryC :: (MonadUnliftIO m, Exception e) => ConduitT i o m r -> ConduitT i o m (Either e r)
     -- Left(e) if p raises an exc_type, as with try_
     """
     through(
         action => _catch_type(exc_type, fmap(Right, action), Left ..> pure),
-        tried => _Return(tried) if tried `isinstance` Left else proceed(ident, tryC$(?, exc_type), tried.x),
+        tried => _Return(tried) if tried `isinstance` Left else proceed(
+            ident, tryC$(?, exc_type), tried.x
+        ),
         p.__fmap__(Right),
     )
 
@@ -757,15 +855,24 @@ def zipSourcesApp(funcs: Source[T.Any], source: Source[T.Any]) -> Source[T.Any] 
 
 def _zip_sources(func: (T.Any, T.Any) -> T.Any, source1: _C, source2: _C) -> _C =
     _next_output(source1) `bind` first where:
-        def first(output1) = _done if output1 `isinstance` Left else _next_output(source2) `bind` second$(output1.x)
+        def first(output1) = (
+            _done
+            if output1 `isinstance` Left
+            else _next_output(source2) `bind` second$(output1.x)
+        )
 
         def second((x, rest1), output2):
             match Right((y, rest2)) in output2:
-                return _Under(_Yield(func(x, y)), _Then(_ => _zip_sources(func, rest1, rest2)))
+                return _Under(
+                    _Yield(func(x, y)), _Then(_ => _zip_sources(func, rest1, rest2))
+                )
             return _done
 
 
-def zipConduitApp[I, O](funcs: ConduitT[I, O, T.Any], p: ConduitT[I, O, T.Any]) -> ConduitT[I, O, T.Any] =
+def zipConduitApp[I, O](
+    funcs: ConduitT[I, O, T.Any],
+    p: ConduitT[I, O, T.Any],
+) -> ConduitT[I, O, T.Any] =
     """
     zipConduitApp :: Monad m => ConduitT i o m (x -> y) -> ConduitT i o m x -> ConduitT i o m y
     """
@@ -783,7 +890,8 @@ def zipSinks[I, R, S](sink1: Sink[I, R], sink2: Sink[I, S]) -> Sink[I, (R; S)] =
 def _zip_conduits(func: (T.Any, T.Any) -> T.Any, p1: _C, p2: _C) -> _C =
     # (what one of them puts back is only for itself)
     _until_await(fuse(_forward, p1)) `bind` (stepped1 => (
-        _until_await(fuse(_forward, p2)) `bind` (stepped2 => _zip_steps(func, stepped1, stepped2))
+        _until_await(fuse(_forward, p2))
+        `bind` (stepped2 => _zip_steps(func, stepped1, stepped2))
     ))
 
 
@@ -795,7 +903,10 @@ case def _zip_steps:
     ) -> _C
     case(func, Finished(x), Finished(y)) = _Return(func(x, y))
     case(func, stepped1, stepped2) = _await_with(x => (
-        _go_on(stepped1, x) `bind` (next1 => _go_on(stepped2, x) `bind` (next2 => _zip_steps(func, next1, next2)))
+        _go_on(stepped1, x)
+        `bind` (
+            next1 => _go_on(stepped2, x) `bind` (next2 => _zip_steps(func, next1, next2))
+        )
     ))
 
 
@@ -828,7 +939,9 @@ data ZipSource[O](getZipSource: ConduitT[T.Any, O, Unit]):
     @staticmethod
     def __pure__(x: T.Any) -> ZipSource[T.Any] = ZipSource(forever(_Yield(x)))
 
-    def __fmap__[B](self, func: O -> B) -> ZipSource[B] = ZipSource(mapOutput(func, self.getZipSource))
+    def __fmap__[B](self, func: O -> B) -> ZipSource[B] = ZipSource(
+        mapOutput(func, self.getZipSource)
+    )
 
     def __ap__(self, other: ZipSource[T.Any]) -> ZipSource[T.Any] =
         ZipSource(zipSourcesApp(self.getZipSource, other.getZipSource))
@@ -843,7 +956,9 @@ data ZipSink[I, R](getZipSink: ConduitT[I, T.Any, R]):
     @staticmethod
     def __pure__(x: T.Any) -> ZipSink[T.Any, T.Any] = ZipSink(_Return(x))
 
-    def __fmap__[S](self, func: R -> S) -> ZipSink[I, S] = ZipSink(self.getZipSink.__fmap__(func))
+    def __fmap__[S](self, func: R -> S) -> ZipSink[I, S] = ZipSink(
+        self.getZipSink.__fmap__(func)
+    )
 
     def __ap__(self, other: ZipSink[T.Any, T.Any]) -> ZipSink[T.Any, T.Any] =
         ZipSink(zipConduitApp(self.getZipSink, other.getZipSink))
@@ -858,9 +973,14 @@ data ZipConduit[I, O, R](getZipConduit: ConduitT[I, O, R]):
     @staticmethod
     def __pure__(x: T.Any) -> ZipConduit[T.Any, T.Any, T.Any] = ZipConduit(_Return(x))
 
-    def __fmap__[S](self, func: R -> S) -> ZipConduit[I, O, S] = ZipConduit(self.getZipConduit.__fmap__(func))
+    def __fmap__[S](self, func: R -> S) -> ZipConduit[I, O, S] = ZipConduit(
+        self.getZipConduit.__fmap__(func)
+    )
 
-    def __ap__(self, other: ZipConduit[T.Any, T.Any, T.Any]) -> ZipConduit[T.Any, T.Any, T.Any] =
+    def __ap__(
+        self,
+        other: ZipConduit[T.Any, T.Any, T.Any],
+    ) -> ZipConduit[T.Any, T.Any, T.Any] =
         ZipConduit(zipConduitApp(self.getZipConduit, other.getZipConduit))
 
 
@@ -910,7 +1030,12 @@ def passthroughSink[I](sink: Sink[I, T.Any], final: T.Any -> T.Any) -> Conduit[I
     _pass_through(final, nothing, (), sink)
 
 
-def _pass_through(final: T.Any -> T.Any, unsent: Maybe[T.Any], unused: T.Any, sink: _C) -> _C:
+def _pass_through(
+    final: T.Any -> T.Any,
+    unsent: Maybe[T.Any],
+    unused: T.Any,
+    sink: _C,
+) -> _C:
     # (an input is only yielded once the sink is done with it, so that the
     #  sink gets it even if whatever is downstream never asks for another)
     send = _maybe_do(_Yield, unsent)
@@ -919,7 +1044,9 @@ def _pass_through(final: T.Any -> T.Any, unsent: Maybe[T.Any], unused: T.Any, si
         type(stepped: Stepped[T.Any, T.Any, T.Any]) -> _C
         case(Finished(result)) = send `bind` (_ => _Action(final(result)) `bind` const(_forward))
         case(PutBack(x, rest)) = _pass_through(final, unsent, (x, unused), rest)
-        case(Awaited(resume) if unused) = _pass_through(final, unsent, unused[1], resume(Just(unused[0])))
+        case(Awaited(resume) if unused) = _pass_through(
+            final, unsent, unused[1], resume(Just(unused[0]))
+        )
         case(Awaited(resume)) = send `bind` (_ => _await_with(x => _pass_through(final, x, (), resume(x))))
         case(Yielded(_, _)):
             raise TypeError("passthroughSink: the sink yields")
@@ -936,7 +1063,9 @@ def sourceToList(source: Source[T.Any]) -> T.Any =
 
 def _collect(source: _C, collected: T.Any) -> _C =
     _next_output(source) `bind` (output => (
-        _Return(collected) if output `isinstance` Left else _collect(output.x[1], (output.x[0], collected))
+        _Return(collected)
+        if output `isinstance` Left
+        else _collect(output.x[1], (output.x[0], collected))
     ))
 
 
@@ -954,7 +1083,11 @@ union Flush[A]:
             case(Chunk(x), func) = Chunk(func(x))
             case(_, _) = Flush_()
 
-        def __show__(self) -> str = "Flush" if self `isinstance` Flush_ else f"Chunk {showsPrec(11, self[0])('')}"
+        def __show__(self) -> str = (
+            "Flush"
+            if self `isinstance` Flush_
+            else f"Chunk {showsPrec(11, self[0])('')}"
+        )
 
 
 __all__ = [

@@ -33,7 +33,12 @@ from prelude.base.show import show
 from prelude.base.types import Just, Left, Maybe, Right, Unit, nothing
 from prelude.Control.Monad.Catch import throwM
 from prelude.Data.Aeson import Value, eitherDecode
-from prelude.Network.HTTP.Client import HistoriedResponse, Proxy, Response, withManager as _withManager
+from prelude.Network.HTTP.Client import (
+    HistoriedResponse,
+    Proxy,
+    Response,
+    withManager as _withManager,
+)
 from prelude.Network.HTTP.Client.MultipartFormData import Part, partBS, partFile, partFileSource, partLBS  # NOQA (re-exported)
 from prelude.Network.HTTP.Types.Header import hContentType
 from prelude.Network.Wreq.Internal import (
@@ -230,7 +235,12 @@ def customMethod(name: str, url: str) -> IO[Response[bytes]] =
     customMethodWith(name, defaults, url)
 
 
-def customPayloadMethodWith(name: str, opts: Options, url: str, payload: T.Any) -> IO[Response[bytes]] =
+def customPayloadMethodWith(
+    name: str,
+    opts: Options,
+    url: str,
+    payload: T.Any,
+) -> IO[Response[bytes]] =
     """
     customPayloadMethodWith :: Postable a => String -> Options -> String -> a -> IO (Response ByteString)
     """
@@ -244,7 +254,11 @@ def customPayloadMethod(name: str, url: str, payload: T.Any) -> IO[Response[byte
     customPayloadMethodWith(name, defaults, url, payload)
 
 
-def customHistoriedMethodWith(name: str, opts: Options, url: str) -> IO[HistoriedResponse[bytes]] =
+def customHistoriedMethodWith(
+    name: str,
+    opts: Options,
+    url: str,
+) -> IO[HistoriedResponse[bytes]] =
     """
     customHistoriedMethodWith :: String -> Options -> String -> IO (HistoriedResponse ByteString)
     """
@@ -260,7 +274,10 @@ def customHistoriedMethod(name: str, url: str) -> IO[HistoriedResponse[bytes]] =
 
 
 def customHistoriedPayloadMethodWith(
-    name: str, opts: Options, url: str, payload: T.Any
+    name: str,
+    opts: Options,
+    url: str,
+    payload: T.Any,
 ) -> IO[HistoriedResponse[bytes]] =
     """
     customHistoriedPayloadMethodWith :: Postable a => String -> Options -> String -> a -> IO (HistoriedResponse ByteString)
@@ -268,7 +285,11 @@ def customHistoriedPayloadMethodWith(
     preparePayloadMethod(name.encode(), opts, url, payload) `bind` runReadHistory
 
 
-def customHistoriedPayloadMethod(name: str, url: str, payload: T.Any) -> IO[HistoriedResponse[bytes]] =
+def customHistoriedPayloadMethod(
+    name: str,
+    url: str,
+    payload: T.Any,
+) -> IO[HistoriedResponse[bytes]] =
     """
     customHistoriedPayloadMethod :: Postable a => String -> String -> a -> IO (HistoriedResponse ByteString)
     """
@@ -278,7 +299,12 @@ def customHistoriedPayloadMethod(name: str, url: str, payload: T.Any) -> IO[Hist
 # Piece by piece:
 
 
-def foldGetWith[A](opts: Options, func: (A, bytes) -> IO[A], init: A, url: str) -> IO[A] =
+def foldGetWith[A](
+    opts: Options,
+    func: (A, bytes) -> IO[A],
+    init: A,
+    url: str,
+) -> IO[A] =
     """
     foldGetWith :: Options -> (a -> ByteString -> IO a) -> a -> String -> IO a
     """
@@ -299,7 +325,9 @@ def withManager[A](use: Options -> IO[A]) -> IO[A] =
     withManager :: (Options -> IO a) -> IO a
     -- options that share connections
     """
-    _withManager(defaultManagerSettings, shared => use(defaults._replace(manager=Right(shared))))
+    _withManager(
+        defaultManagerSettings, shared => use(defaults._replace(manager=Right(shared)))
+    )
 
 
 # JSON:
@@ -341,7 +369,12 @@ def basicAuth(user: bytes, password: bytes) -> Auth =
     BasicAuth(user, password)
 
 
-def oauth1Auth(consumer_token: bytes, consumer_secret: bytes, token: bytes, secret: bytes) -> Auth =
+def oauth1Auth(
+    consumer_token: bytes,
+    consumer_secret: bytes,
+    token: bytes,
+    secret: bytes,
+) -> Auth =
     """
     oauth1Auth :: ByteString -> ByteString -> ByteString -> ByteString -> Auth
     -- the application's token and secret, and then the user's (see
@@ -374,7 +407,12 @@ def awsAuth(version: AWSAuthVersion, key: bytes, secret: bytes) -> Auth =
     AWSAuth(version, key, secret, nothing)
 
 
-def awsSessionTokenAuth(version: AWSAuthVersion, key: bytes, secret: bytes, session_token: bytes) -> Auth =
+def awsSessionTokenAuth(
+    version: AWSAuthVersion,
+    key: bytes,
+    secret: bytes,
+    session_token: bytes,
+) -> Auth =
     """
     awsSessionTokenAuth :: AWSAuthVersion -> ByteString -> ByteString -> ByteString -> Auth
     """

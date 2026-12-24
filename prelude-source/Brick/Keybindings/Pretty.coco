@@ -38,10 +38,18 @@ def _help_for(config: KeyConfig[T.Any], handler: KeyEventHandler[T.Any]) -> _Hel
     description = handler.kehHandler.handlerDescription
     match handler.kehEventTrigger:
         case ByKey(key):
-            return _Comment("(non-customizable key)"), description, [_Verbatim(ppBinding(key))]
+            return (
+                _Comment("(non-customizable key)"),
+                description,
+                [_Verbatim(ppBinding(key))],
+            )
         case ByEvent(event):
-            name = keyEventName(config.keyConfigEvents, event) |> maybe$(_Comment("(unnamed)"), _Verbatim)
-            keys: T.List[_Hunk] = [_Verbatim(ppBinding(key)) for key in allActiveBindings(config, event)]
+            name = keyEventName(config.keyConfigEvents, event) |> maybe$(
+                _Comment("(unnamed)"), _Verbatim
+            )
+            keys: T.List[_Hunk] = [
+                _Verbatim(ppBinding(key)) for key in allActiveBindings(config, event)
+            ]
             return name, description, keys or [_Comment("(unbound)")]
 
 
@@ -51,7 +59,9 @@ type _Sections[K] = (str; KeyEventHandler[K][])$[]
 def keybindingTextTable[K](config: KeyConfig[K], sections: _Sections[K]) -> str =
     """keybindingTextTable :: Ord k => KeyConfig k -> [(Text, [KeyEventHandler k m])] -> Text"""
     "Keybindings\n===========\n" + "".join(
-        f"\n{heading}\n{'=' * len(heading)}\n" + "".join(_text_row(_help_for(config, h)) for h in handlers)
+        f"\n{heading}\n{'=' * len(heading)}\n" + "".join(
+            _text_row(_help_for(config, h)) for h in handlers
+        )
         for heading, handlers in sections
     )
 
@@ -81,7 +91,10 @@ def _markdown(hunk: _Hunk) -> str =
         case _Verbatim(text) = f"`{text}`"
 
 
-def keybindingHelpWidget[K](config: KeyConfig[K], handlers: KeyEventHandler[K]$[]) -> Widget[T.Any] =
+def keybindingHelpWidget[K](
+    config: KeyConfig[K],
+    handlers: KeyEventHandler[K]$[],
+) -> Widget[T.Any] =
     """keybindingHelpWidget :: Ord k => KeyConfig k -> [KeyEventHandler k m] -> Widget n"""
     withDefAttr(keybindingHelpBaseAttr, vBox(intersperse(str_(" "), [
         _help_widget(_help_for(config, handler)) for handler in handlers
@@ -102,7 +115,9 @@ def _help_widget(help_: _Help) -> Widget[T.Any] =
 
 def ppBinding(key: Binding) -> str =
     """ppBinding :: Binding -> Text -- as parseBinding reads it"""
-    "-".join([ppModifier(modifier) for modifier in sorted(key.kbMods)] + [ppKey(key.kbKey)])
+    "-".join(
+        [ppModifier(modifier) for modifier in sorted(key.kbMods)] + [ppKey(key.kbKey)]
+    )
 
 
 def ppMaybeBinding(key: Maybe[Binding]) -> str =

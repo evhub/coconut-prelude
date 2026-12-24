@@ -15,7 +15,15 @@ label_, form_, cite_, span_, summary_, ...) can be used as either.
 import typing as T
 
 from prelude.base.types import Unit
-from prelude.Lucid.Base import Attribute, HtmlT, makeAttribute, term, termRaw, toHtmlRaw, voidElement
+from prelude.Lucid.Base import (
+    Attribute,
+    HtmlT,
+    makeAttribute,
+    term,
+    termRaw,
+    toHtmlRaw,
+    voidElement,
+)
 
 
 # The whole page:

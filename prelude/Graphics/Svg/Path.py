@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd0506b88
+# __coconut_hash__ = 0x6727a00d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Graphics/Svg/Path.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -270,129 +270,145 @@ def tR(dx: float, dy: float) -> str:  #133 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tR)  #133 (line in Coconut source)
 
 
-def aA(rx: float, ry: float, xrot: float, largeFlag: float, sweepFlag: float, x: float, y: float) -> str:  #140 (line in Coconut source)
+def aA(  #140 (line in Coconut source)
+    rx: float,  #141 (line in Coconut source)
+    ry: float,  #142 (line in Coconut source)
+    xrot: float,  #143 (line in Coconut source)
+    largeFlag: float,  #144 (line in Coconut source)
+    sweepFlag: float,  #145 (line in Coconut source)
+    x: float,  #146 (line in Coconut source)
+    y: float  #147 (line in Coconut source)
+    ) -> str:  #148 (line in Coconut source)
     """
     aA :: RealFloat a => a -> a -> a -> a -> a -> a -> a -> Text
     -- draws an arc of an ellipse
-    """  #144 (line in Coconut source)
-    return f"A {toText(rx)},{toText(ry)} {toText(xrot)} {toText(largeFlag)} {toText(sweepFlag)} {toText(x)} {toText(y)} "  #145 (line in Coconut source)
+    """  #152 (line in Coconut source)
+    return f"A {toText(rx)},{toText(ry)} {toText(xrot)} {toText(largeFlag)} {toText(sweepFlag)} {toText(x)} {toText(y)} "  #153 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(aA)  #140 (line in Coconut source)
 
 
-def aR(rx: float, ry: float, xrot: float, largeFlag: float, sweepFlag: float, dx: float, dy: float) -> str:  #148 (line in Coconut source)
+def aR(  #156 (line in Coconut source)
+    rx: float,  #157 (line in Coconut source)
+    ry: float,  #158 (line in Coconut source)
+    xrot: float,  #159 (line in Coconut source)
+    largeFlag: float,  #160 (line in Coconut source)
+    sweepFlag: float,  #161 (line in Coconut source)
+    dx: float,  #162 (line in Coconut source)
+    dy: float  #163 (line in Coconut source)
+    ) -> str:  #164 (line in Coconut source)
     """
     aR :: RealFloat a => a -> a -> a -> a -> a -> a -> a -> Text
-    """  #151 (line in Coconut source)
-    return f"a {toText(rx)},{toText(ry)} {toText(xrot)} {toText(largeFlag)} {toText(sweepFlag)} {toText(dx)} {toText(dy)} "  #152 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return f"a {toText(rx)},{toText(ry)} {toText(xrot)} {toText(largeFlag)} {toText(sweepFlag)} {toText(dx)} {toText(dy)} "  #168 (line in Coconut source)
 
 
 #: z :: Text
 #: -- goes back to where a path started
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(aR)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(aR)  #156 (line in Coconut source)
 
 
-z = "Z"  #157 (line in Coconut source)
+z = "Z"  #173 (line in Coconut source)
 
 
-def translate(x: float, y: float) -> str:  #160 (line in Coconut source)
+def translate(x: float, y: float) -> str:  #176 (line in Coconut source)
     """
     translate :: RealFloat a => a -> a -> Text
-    """  #163 (line in Coconut source)
-    return f"translate({toText(x)} {toText(y)})"  #164 (line in Coconut source)
+    """  #179 (line in Coconut source)
+    return f"translate({toText(x)} {toText(y)})"  #180 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(translate)  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(translate)  #176 (line in Coconut source)
 
 
-def scale(x: float, y: float) -> str:  #167 (line in Coconut source)
+def scale(x: float, y: float) -> str:  #183 (line in Coconut source)
     """
     scale :: RealFloat a => a -> a -> Text
-    """  #170 (line in Coconut source)
-    return f"scale({toText(x)} {toText(y)})"  #171 (line in Coconut source)
+    """  #186 (line in Coconut source)
+    return f"scale({toText(x)} {toText(y)})"  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scale)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scale)  #183 (line in Coconut source)
 
 
-def rotate(angle: float) -> str:  #174 (line in Coconut source)
+def rotate(angle: float) -> str:  #190 (line in Coconut source)
     """
     rotate :: RealFloat a => a -> Text
     -- by degrees
-    """  #178 (line in Coconut source)
-    return f"rotate({toText(angle)})"  #179 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return f"rotate({toText(angle)})"  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotate)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotate)  #190 (line in Coconut source)
 
 
-def rotateAround(angle: float, rx: float, ry: float) -> str:  #182 (line in Coconut source)
+def rotateAround(angle: float, rx: float, ry: float) -> str:  #198 (line in Coconut source)
     """
     rotateAround :: RealFloat a => a -> a -> a -> Text
     -- by degrees, around a point
-    """  #186 (line in Coconut source)
-    return f"rotate({toText(angle)},{toText(rx)},{toText(ry)})"  #187 (line in Coconut source)
+    """  #202 (line in Coconut source)
+    return f"rotate({toText(angle)},{toText(rx)},{toText(ry)})"  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotateAround)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotateAround)  #198 (line in Coconut source)
 
 
-def skewX(angle: float) -> str:  #190 (line in Coconut source)
+def skewX(angle: float) -> str:  #206 (line in Coconut source)
     """
     skewX :: RealFloat a => a -> Text
-    """  #193 (line in Coconut source)
-    return f"skewX({toText(angle)})"  #194 (line in Coconut source)
+    """  #209 (line in Coconut source)
+    return f"skewX({toText(angle)})"  #210 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skewX)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skewX)  #206 (line in Coconut source)
 
 
-def skewY(angle: float) -> str:  #197 (line in Coconut source)
+def skewY(angle: float) -> str:  #213 (line in Coconut source)
     """
     skewY :: RealFloat a => a -> Text
-    """  #200 (line in Coconut source)
-    return f"skewY({toText(angle)})"  #201 (line in Coconut source)
+    """  #216 (line in Coconut source)
+    return f"skewY({toText(angle)})"  #217 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skewY)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skewY)  #213 (line in Coconut source)
 
 
-def matrix(a: float, b: float, c: float, d: float, e: float, f: float) -> str:  #204 (line in Coconut source)
+def matrix(a: float, b: float, c: float, d: float, e: float, f: float) -> str:  #220 (line in Coconut source)
     """
     matrix :: RealFloat a => a -> a -> a -> a -> a -> a -> Text
-    """  #207 (line in Coconut source)
-    return f"matrix({toText(a)},{toText(b)},{toText(c)},{toText(d)},{toText(e)},{toText(f)})"  #208 (line in Coconut source)
+    """  #223 (line in Coconut source)
+    return f"matrix({toText(a)},{toText(b)},{toText(c)},{toText(d)},{toText(e)},{toText(f)})"  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(matrix)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(matrix)  #220 (line in Coconut source)
 
 
-__all__ = [  #211 (line in Coconut source)
-    "toText",  #212 (line in Coconut source)
-    "mA",  #213 (line in Coconut source)
-    "mR",  #214 (line in Coconut source)
-    "lA",  #215 (line in Coconut source)
-    "lR",  #216 (line in Coconut source)
-    "hA",  #217 (line in Coconut source)
-    "hR",  #218 (line in Coconut source)
-    "vA",  #219 (line in Coconut source)
-    "vR",  #220 (line in Coconut source)
-    "cA",  #221 (line in Coconut source)
-    "cR",  #222 (line in Coconut source)
-    "sA",  #223 (line in Coconut source)
-    "sR",  #224 (line in Coconut source)
-    "qA",  #225 (line in Coconut source)
-    "qR",  #226 (line in Coconut source)
-    "tA",  #227 (line in Coconut source)
-    "tR",  #228 (line in Coconut source)
-    "aA",  #229 (line in Coconut source)
-    "aR",  #230 (line in Coconut source)
-    "z",  #231 (line in Coconut source)
-    "translate",  #232 (line in Coconut source)
-    "scale",  #233 (line in Coconut source)
-    "rotate",  #234 (line in Coconut source)
-    "rotateAround",  #235 (line in Coconut source)
-    "skewX",  #236 (line in Coconut source)
-    "skewY",  #237 (line in Coconut source)
-    "matrix"]  #238 (line in Coconut source)
+__all__ = [  #227 (line in Coconut source)
+    "toText",  #228 (line in Coconut source)
+    "mA",  #229 (line in Coconut source)
+    "mR",  #230 (line in Coconut source)
+    "lA",  #231 (line in Coconut source)
+    "lR",  #232 (line in Coconut source)
+    "hA",  #233 (line in Coconut source)
+    "hR",  #234 (line in Coconut source)
+    "vA",  #235 (line in Coconut source)
+    "vR",  #236 (line in Coconut source)
+    "cA",  #237 (line in Coconut source)
+    "cR",  #238 (line in Coconut source)
+    "sA",  #239 (line in Coconut source)
+    "sR",  #240 (line in Coconut source)
+    "qA",  #241 (line in Coconut source)
+    "qR",  #242 (line in Coconut source)
+    "tA",  #243 (line in Coconut source)
+    "tR",  #244 (line in Coconut source)
+    "aA",  #245 (line in Coconut source)
+    "aR",  #246 (line in Coconut source)
+    "z",  #247 (line in Coconut source)
+    "translate",  #248 (line in Coconut source)
+    "scale",  #249 (line in Coconut source)
+    "rotate",  #250 (line in Coconut source)
+    "rotateAround",  #251 (line in Coconut source)
+    "skewX",  #252 (line in Coconut source)
+    "skewY",  #253 (line in Coconut source)
+    "matrix"]  #254 (line in Coconut source)

@@ -15,7 +15,14 @@ import itertools as _itertools
 import typing as T
 from collections.abc import Mapping as _Mapping
 
-from prelude.base.classes import _is_function, _is_plain_tuple, \fmap, liftA2, pure, rebuild
+from prelude.base.classes import (
+    _is_function,
+    _is_plain_tuple,
+    \fmap,
+    liftA2,
+    pure,
+    rebuild,
+)
 from prelude.base.foldable import mapAccumL, toList
 from prelude.base.instances import defines, method
 from prelude.base.types import Just, Nothing, nothing
@@ -52,7 +59,9 @@ case def liftU2:
     case(func, u `isinstance` Vector, v) = u._zip(func, v)
     case(func, u, v if u `defines` "__liftU2__") = method(u, "__liftU2__")(func, v)
     case(func, u `isinstance` _Mapping, v) =
-        rebuild(u, {**u, **{k: func(u[k], y) if k in u else y for k, y in v.items()}}.items())
+        rebuild(
+            u, {**u, **{k: func(u[k], y) if k in u else y for k, y in v.items()}}.items()
+        )
     case(func, u, v if u `isinstance` list or _is_plain_tuple(u)) =
         rebuild(u, (
             y if x is _missing else x if y is _missing else func(x, y)
@@ -75,9 +84,17 @@ case def liftI2:
     case(func, u `isinstance` Vector, v) = u._zip(func, v)
     case(func, u, v if u `defines` "__liftI2__") = method(u, "__liftI2__")(func, v)
     case(func, u, v if u `defines` "__liftU2__") = method(u, "__liftU2__")(func, v)
-    case(func, u `isinstance` _Mapping, v) = rebuild(u, ((k, func(x, v[k])) for k, x in u.items() if k in v))
-    case(func, u, v if u `isinstance` list or _is_plain_tuple(u)) = rebuild(u, map(func, u, v))
-    case(func, u `isinstance` complex, v) = complex(func(u.real, v.real), func(u.imag, v.imag))
+    case(func, u `isinstance` _Mapping, v) = rebuild(
+        u, ((k, func(x, v[k])) for k, x in u.items() if k in v)
+    )
+    case(
+        func,
+        u,
+        v if u `isinstance` list or _is_plain_tuple(u)
+    ) = rebuild(u, map(func, u, v))
+    case(func, u `isinstance` complex, v) = complex(
+        func(u.real, v.real), func(u.imag, v.imag)
+    )
     case(func, Compose(u), Compose(v)) = Compose(liftI2(liftI2$(func), u, v))
     case(func, Pair(u, x), Pair(v, y)) = Pair(liftI2(func, u, v), liftI2(func, x, y))
     case(func, u, v) = liftA2(func, u, v)
@@ -171,7 +188,11 @@ def sumV(vs: T.Any) -> T.Any =
 
 def _filled(like: T.Any, items: T.List[T.Any]) -> T.Any =
     """A structure like another one, with other items, in order."""
-    like._with(items) if like `isinstance` Vector else mapAccumL(((i, _) => (i + 1, items[i])), 0, like)[1]
+    (
+        like._with(items)
+        if like `isinstance` Vector
+        else mapAccumL(((i, _) => (i + 1, items[i])), 0, like)[1]
+    )
 
 
 def basis(like: T.Any) -> T.List[T.Any] =

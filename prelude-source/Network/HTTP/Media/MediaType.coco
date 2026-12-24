@@ -18,11 +18,17 @@ from prelude.Network.HTTP.Types.Header import _to_bytes
 #: type Parameters = Map (CI ByteString) (CI ByteString)
 type Parameters = T.Mapping[CI[bytes], CI[bytes]]
 
-_allowed = frozenset(b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$&.+-^_")
+_allowed = frozenset(
+    b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$&.+-^_"
+)
 _star = mk(b"*")
 
 
-data MediaType(mainType: CI[bytes], subType: CI[bytes], parameters: Parameters = frozendict()):
+data MediaType(
+    mainType: CI[bytes],
+    subType: CI[bytes],
+    parameters: Parameters = frozendict(),
+):
     """
     data MediaType = MediaType {mainType :: CI ByteString, subType :: CI ByteString, parameters :: Parameters}
     """
@@ -33,7 +39,8 @@ data MediaType(mainType: CI[bytes], subType: CI[bytes], parameters: Parameters =
 
     def __renderHeader__(self) -> bytes =
         self.mainType.original + b"/" + self.subType.original + b"".join(
-            b";" + key.original + b"=" + value.original for key, value in self.parameters.items()
+            b";" + key.original + b"=" + value.original
+            for key, value in self.parameters.items()
         )
 
     @staticmethod
@@ -47,9 +54,20 @@ data MediaType(mainType: CI[bytes], subType: CI[bytes], parameters: Parameters =
         whole, *params = [part.strip(b" \t") for part in s.split(b";")]
         main, _, sub = whole.partition(b"/")
         pairs = [param.partition(b"=") for param in params]
-        if not main or not sub or (main == b"*" and sub != b"*") or not all(eq for _, eq, _ in pairs):
+        if (
+            not main
+            or not sub
+            or (main == b"*" and sub != b"*")
+            or not all(eq for _, eq, _ in pairs)
+        ):
             return nothing
-        return Just(MediaType(mk(main), mk(sub), frozendict((mk(key), mk(value)) for key, _, value in pairs)))
+        return Just(
+            MediaType(
+                mk(main),
+                mk(sub),
+                frozendict((mk(key), mk(value)) for key, _, value in pairs),
+            )
+        )
 
     def __matches__(self, other: MediaType, /) -> bool =
         params and (
@@ -105,7 +123,9 @@ def addParameter(media: MediaType, key: bytes | str, value: bytes | str) -> Medi
     """
     (/:) :: MediaType -> (ByteString, ByteString) -> MediaType
     """
-    media._replace(parameters=frozendict({**media.parameters, _valid(key): mk(_to_bytes(value))}))
+    media._replace(
+        parameters=frozendict({**media.parameters, _valid(key): mk(_to_bytes(value))})
+    )
 
 
 def hasParameter(media: MediaType, key: bytes | str) -> bool =

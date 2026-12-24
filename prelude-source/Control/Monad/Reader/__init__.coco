@@ -80,7 +80,12 @@ case def _part_step:
     type(primitive: T.Any, env: T.Any) -> (T.Any; T.Any)
     case(_Local(func, m), env):
         result = advance(m `asTypeOf` _nullReader, _part_step, func(env))[0]
-        return (Stopped(_any_local(func, result.resume()), ()) if result `isinstance` Stopped else result, env)
+        return (
+            Stopped(
+                _any_local(func, result.resume()), ()
+            ) if result `isinstance` Stopped else result,
+            env,
+        )
     case(func, env) = (func(env), env)
 
 

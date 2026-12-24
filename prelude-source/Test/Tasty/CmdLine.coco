@@ -27,7 +27,9 @@ class BadOption(Exception):
     """
 
     def __init__(self, option: str, variable: str, value: str) -> None:
-        super().__init__(f"Bad environment variable {variable}='{value}' (parsed as option {option})")
+        super().__init__(
+            f"Bad environment variable {variable}='{value}' (parsed as option {option})"
+        )
 
 
 def optionParser(options: Option[]) -> Parser[OptionSet] =
@@ -43,7 +45,8 @@ def _option_parser(description: Option) -> Parser[OptionSet] =
         tp = description.optionType
         shown = maybe(None, ident, tp.__showDefaultValue__(tp.__defaultValue__()))
         given = mapParserOptions(
-            o => o._replace(optProps=o.optProps._replace(propShowDefault=shown)), tp.__optionCLParser__()
+            o => o._replace(optProps=o.optProps._replace(propShowDefault=shown)),
+            tp.__optionCLParser__(),
         )
 
 
@@ -68,10 +71,21 @@ async def suiteEnvOptions(ingredients: Ingredient[], tree: TestTree) -> IO[Optio
         for name in ["TASTY_" + tp.__optionName__.upper().replace("-", "_")]
         if name in env
     ]
-    values = [(tp.__parseValue__(text), tp.__optionName__, name, text) for tp, name, text in found]
-    bad = [BadOption(option, name, text) for value, option, name, text in values if value == nothing]
+    values = [
+        (tp.__parseValue__(text), tp.__optionName__, name, text)
+        for tp, name, text in found
+    ]
+    bad = [
+        BadOption(option, name, text)
+        for value, option, name, text in values
+        if value == nothing
+    ]
     return throwIO(bad[0]) if bad else IO.__pure__(
-        reduce(mappend, [singleOption(x) for value, _, _, _ in values for x in value], OptionSet())
+        reduce(
+            mappend,
+            [singleOption(x) for value, _, _, _ in values for x in value],
+            OptionSet(),
+        )
     )
 
 
@@ -81,13 +95,18 @@ async def parseOptions(ingredients: Ingredient[], tree: TestTree) -> IO[OptionSe
     parseOptions :: [Ingredient] -> TestTree -> IO OptionSet
     """
     parser = suiteOptionParser(ingredients, tree)
-    given: OptionSet = await execParser(info(Nil(ident) <**> helper <*> parser, header("Mmm... tasty test suite")))
+    given: OptionSet = await execParser(
+        info(Nil(ident) <**> helper <*> parser, header("Mmm... tasty test suite"))
+    )
     from_env = await suiteEnvOptions(ingredients, tree)
     return pure(from_env `mappend` given)
 
 
 @do
-async def defaultMainWithIngredients(ingredients: Ingredient[], tree: TestTree) -> IO[Unit]:
+async def defaultMainWithIngredients(
+    ingredients: Ingredient[],
+    tree: TestTree,
+) -> IO[Unit]:
     """
     defaultMainWithIngredients :: [Ingredient] -> TestTree -> IO ()
     -- runs a test suite, and exits

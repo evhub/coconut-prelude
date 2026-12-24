@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdd96886a
+# __coconut_hash__ = 0x1aff1ee4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_active.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -138,47 +138,65 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(constant)  #37 (line in Coconut
 def test_values_over_time() -> None:  #40 (line in Coconut source)
     squares = fmap(lambda t: t * t, stretch(2, ui))  #41 (line in Coconut source)
     assert simulate(2, squares) == [0, 0.0625, 0.25, 0.5625, 1]  #42 (line in Coconut source)
-    assert runActive(squares, 1) == 0.25 and activeStart(squares) == 0 and activeEnd(squares) == 1  #43 (line in Coconut source)
-    assert activeEra(squares) == Just(Era(0, 2)) and activeEra(constant(1)) == nothing  #44 (line in Coconut source)
-    assert isDynamic(ui) and isConstant(constant(1)) and simulate(30, constant(1)) == [1,] and simulate(0, ui) == []  #45 (line in Coconut source)
-    assert len(simulate(30, ui)) == 31 and simulate(3, ui) == [0, 1 / 3, 2 / 3, 1]  #46 (line in Coconut source)
+    assert (  #43 (line in Coconut source)
+        runActive(squares, 1) == 0.25  #44 (line in Coconut source)
+        and activeStart(squares) == 0  #45 (line in Coconut source)
+        and activeEnd(squares) == 1)  #46 (line in Coconut source)
+    assert activeEra(squares) == Just(Era(0, 2)) and activeEra(constant(1)) == nothing  #48 (line in Coconut source)
+    assert (  #49 (line in Coconut source)
+        isDynamic(ui)  #50 (line in Coconut source)
+        and isConstant(constant(1))  #51 (line in Coconut source)
+        and simulate(30, constant(1)) == [1,]  #52 (line in Coconut source)
+        and simulate(0, ui) == [])  #53 (line in Coconut source)
+    assert len(simulate(30, ui)) == 31 and simulate(3, ui) == [0, 1 / 3, 2 / 3, 1]  #55 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_values_over_time)  #40 (line in Coconut source)
 
 
-def test_eras() -> None:  #49 (line in Coconut source)
-    assert activeEra(shift(2, ui)) == Just(Era(2, 3)) and runActive(shift(2, ui), 2.5) == 0.5  #50 (line in Coconut source)
-    assert activeEra(atTime(5, interval(1, 3))) == Just(Era(5, 7))  #51 (line in Coconut source)
-    assert activeEra(stretchTo(5, interval(1, 3))) == Just(Era(1, 6)) and stretchTo(0, ui) == ui  #52 (line in Coconut source)
-    assert activeEra((during)(ui, interval(3, 7))) == Just(Era(3, 7)) and runActive((during)(ui, interval(3, 7)), 5) == 0.5  #53 (line in Coconut source)
-    assert activeEra((after)(ui, interval(3, 7))) == Just(Era(7, 8)) and (after)(ui, constant(1)) == ui  #54 (line in Coconut source)
-    assert activeEra(setEra(Era(1, 2), constant("x"))) == Just(Era(1, 2))  #55 (line in Coconut source)
-    assert simulate(2, backwards(interval(1, 2))) == [2, 1.5, 1]  #56 (line in Coconut source)
-    assert isConstant(snapshot(0.3, ui)) and runActive(snapshot(0.3, ui), 9) == 0.3  #57 (line in Coconut source)
+def test_eras() -> None:  #58 (line in Coconut source)
+    assert (  #59 (line in Coconut source)
+        activeEra(shift(2, ui)) == Just(Era(2, 3))  #60 (line in Coconut source)
+        and runActive(shift(2, ui), 2.5) == 0.5)  #61 (line in Coconut source)
+    assert activeEra(atTime(5, interval(1, 3))) == Just(Era(5, 7))  #63 (line in Coconut source)
+    assert (  #64 (line in Coconut source)
+        activeEra(stretchTo(5, interval(1, 3))) == Just(Era(1, 6))  #65 (line in Coconut source)
+        and stretchTo(0, ui) == ui)  #66 (line in Coconut source)
+    assert (  #68 (line in Coconut source)
+        activeEra((during)(ui, interval(3, 7))) == Just(Era(3, 7))  #69 (line in Coconut source)
+        and runActive((during)(ui, interval(3, 7)), 5) == 0.5)  #70 (line in Coconut source)
+    assert (  #72 (line in Coconut source)
+        activeEra((after)(ui, interval(3, 7))) == Just(Era(7, 8))  #73 (line in Coconut source)
+        and (after)(ui, constant(1)) == ui)  #74 (line in Coconut source)
+    assert activeEra(setEra(Era(1, 2), constant("x"))) == Just(Era(1, 2))  #76 (line in Coconut source)
+    assert simulate(2, backwards(interval(1, 2))) == [2, 1.5, 1]  #77 (line in Coconut source)
+    assert isConstant(snapshot(0.3, ui)) and runActive(snapshot(0.3, ui), 9) == 0.3  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_eras)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_eras)  #58 (line in Coconut source)
 
 
-def test_ends() -> None:  #60 (line in Coconut source)
-    assert [runActive(clamp(interval(1, 2)), t) for t in (0, 1.5, 3)] == [1, 1.5, 2]  #61 (line in Coconut source)
-    words = mkActive(1, 2, const("x"))  #62 (line in Coconut source)
-    assert [runActive((_coconut_op_U3c_U3e)(trim(words), constant("y")), t) for t in (0, 1.5, 3)] == ["y", "xy", "y"]  #63 (line in Coconut source)
+def test_ends() -> None:  #81 (line in Coconut source)
+    assert [runActive(clamp(interval(1, 2)), t) for t in (0, 1.5, 3)] == [1, 1.5, 2]  #82 (line in Coconut source)
+    words = mkActive(1, 2, const("x"))  #83 (line in Coconut source)
+    assert [runActive((_coconut_op_U3c_U3e)(trim(words), constant("y")), t) for t in (0, 1.5, 3)] == [  #84 (line in Coconut source)
+        "y", "xy", "y"]  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ends)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ends)  #81 (line in Coconut source)
 
 
-def test_together() -> None:  #66 (line in Coconut source)
-    assert simulate(1, liftA2((_coconut.operator.add), interval(0, 1), interval(2, 3))) == [0, 2, 4, 6]  #67 (line in Coconut source)
-    assert simulate(1, (_coconut_op_U3c_U2a_U3e)(pure(_coconut_left_section(_coconut.operator.mul, 10)), interval(0, 2))) == [0, 10, 20]  #68 (line in Coconut source)
-    a, b = mkActive(0, 1, lambda t: f"a{t}"), mkActive(5, 6, lambda t: f"b{t}")  #69 (line in Coconut source)
-    assert simulate(1, (_coconut_op_U2d_U3e_U3e)(a, b)) == ["a0b4", "a1b5", "a2b6"]  #70 (line in Coconut source)
-    assert simulate(1, (_coconut_op_U2d_U3e_U3e)(trim(a), trim(b))) == ["a0", "a1b5", "b6"]  #71 (line in Coconut source)
-    assert simulate(2, (_coconut_op_U7c_U3e_U3e)(a, b)) == ["a0", "a0.5", "a1", "b5.5", "b6"]  #72 (line in Coconut source)
-    assert simulate(1, movie([a, b, a])) == ["a0", "a1", "b6", "a1"]  #73 (line in Coconut source)
-    assert simulate(1, (_coconut_op_U7c_U3e_U3e)(a, constant("c"))) == ["a0", "a1"] and runActive((_coconut_op_U7c_U3e_U3e)(a, constant("c")), 2) == "c"  #74 (line in Coconut source)
-    assert simulate(4, discrete("abcd")) == ["a", "b", "c", "d", "d"]  #75 (line in Coconut source)
+def test_together() -> None:  #89 (line in Coconut source)
+    assert simulate(1, liftA2((_coconut.operator.add), interval(0, 1), interval(2, 3))) == [0, 2, 4, 6]  #90 (line in Coconut source)
+    assert simulate(1, (_coconut_op_U3c_U2a_U3e)(pure(_coconut_left_section(_coconut.operator.mul, 10)), interval(0, 2))) == [0, 10, 20]  #91 (line in Coconut source)
+    a, b = mkActive(0, 1, lambda t: f"a{t}"), mkActive(5, 6, lambda t: f"b{t}")  #92 (line in Coconut source)
+    assert simulate(1, (_coconut_op_U2d_U3e_U3e)(a, b)) == ["a0b4", "a1b5", "a2b6"]  #93 (line in Coconut source)
+    assert simulate(1, (_coconut_op_U2d_U3e_U3e)(trim(a), trim(b))) == ["a0", "a1b5", "b6"]  #94 (line in Coconut source)
+    assert simulate(2, (_coconut_op_U7c_U3e_U3e)(a, b)) == ["a0", "a0.5", "a1", "b5.5", "b6"]  #95 (line in Coconut source)
+    assert simulate(1, movie([a, b, a])) == ["a0", "a1", "b6", "a1"]  #96 (line in Coconut source)
+    assert (  #97 (line in Coconut source)
+        simulate(1, (_coconut_op_U7c_U3e_U3e)(a, constant("c"))) == ["a0", "a1"]  #98 (line in Coconut source)
+        and runActive((_coconut_op_U7c_U3e_U3e)(a, constant("c")), 2) == "c")  #99 (line in Coconut source)
+    assert simulate(4, discrete("abcd")) == ["a", "b", "c", "d", "d"]  #101 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_together)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_together)  #89 (line in Coconut source)

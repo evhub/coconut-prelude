@@ -48,7 +48,11 @@ def compressionLevel(n: int) -> CompressionLevel =
     compressionLevel :: Int -> CompressionLevel
     -- from 0 (none) to 9 (the most)
     """
-    CompressionLevel(n) if 0 <= n <= 9 else error("CompressionLevel must be in the range 0..9")
+    (
+        CompressionLevel(n)
+        if 0 <= n <= 9
+        else error("CompressionLevel must be in the range 0..9")
+    )
 
 
 data Method():
@@ -229,11 +233,17 @@ def compress(chosen: Format, params: CompressParams, contents: bytes) -> bytes:
     """
     # (gzip has no dictionaries)
     dictionary = (
-        maybe({}, given => {"zdict": given}, params.compressDictionary) if chosen not in (GZip(), GZipOrZlib()) else {}
+        maybe({}, given => {"zdict": given}, params.compressDictionary)
+        if chosen not in (GZip(), GZipOrZlib())
+        else {}
     )
     compressor = _zlib.compressobj(
-        params.compressLevel.level, _zlib.DEFLATED, _wbits(chosen, params.compressWindowBits),
-        params.compressMemoryLevel.level, _strategy(params.compressStrategy), **dictionary,
+        params.compressLevel.level,
+        _zlib.DEFLATED,
+        _wbits(chosen, params.compressWindowBits),
+        params.compressMemoryLevel.level,
+        _strategy(params.compressStrategy),
+        **dictionary,
     )
     return compressor.compress(contents) + compressor.flush()
 
@@ -249,7 +259,9 @@ def decompress(chosen: Format, params: DecompressParams, contents: bytes) -> byt
 def _members(chosen: Format, params: DecompressParams, contents: bytes) -> bytes$[]:
     """What each of the files that were joined together has in it."""
     decompressor = _zlib.decompressobj(_wbits(chosen, params.decompressWindowBits), **maybe(
-        {}, given => {"zdict": given}, params.decompressDictionary if chosen in (Zlib(), Raw()) else nothing
+        {},
+        given => {"zdict": given},
+        params.decompressDictionary if chosen in (Zlib(), Raw()) else nothing,
     ))
     attempt = safe_call(decompressor.decompress, contents)
     result, left = attempt.result, decompressor.unused_data
@@ -258,14 +270,20 @@ def _members(chosen: Format, params: DecompressParams, contents: bytes) -> bytes
     elif not decompressor.eof:
         raise TruncatedInput()
     # (after a gzip file, whatever isn't another one is ignored)
-    has_more = params.decompressAllMembers and chosen in (GZip(), GZipOrZlib()) and left.startswith(b"\x1f\x8b")
+    has_more = (
+        params.decompressAllMembers
+        and chosen in (GZip(), GZipOrZlib())
+        and left.startswith(b"\x1f\x8b")
+    )
     return (|result|) :: (_members(chosen, params, left) if has_more else ())
 
 
 def _explained(problem: str) -> DecompressError =
     """zlib's error as one of ours, such as "Error -3 while decompressing data: incorrect header check"."""
     DictionaryRequired() if problem.startswith("Error 2 ") else (
-        DictionaryMismatch() if "zdict" in problem else DataFormatError(problem.split(": ")[-1])
+        DictionaryMismatch()
+        if "zdict" in problem
+        else DataFormatError(problem.split(": ")[-1])
     )
 
 

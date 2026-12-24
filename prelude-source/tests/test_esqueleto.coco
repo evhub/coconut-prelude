@@ -105,7 +105,12 @@ from prelude.Database.Esqueleto import (
     operator <-.,
     operator /<-.,
 )
-from prelude.Database.Esqueleto import operator ||., operator =., operator +=., operator -=.
+from prelude.Database.Esqueleto import (
+    operator ||.,
+    operator =.,
+    operator +=.,
+    operator -=.,
+)
 from prelude.Database.Esqueleto import (
     operator &&.,
     operator +.,
@@ -147,7 +152,9 @@ def run[A](action: SqlPersistT[A]) -> A =
     unIO(runSqlite(":memory:", ready `seqM` action))
 
 
-def sql_of(query: SqlQuery[T.Any]) -> str = run(renderQuerySelect(query))[0].replace('"', "")
+def sql_of(query: SqlQuery[T.Any]) -> str = run(renderQuerySelect(query))[0].replace(
+    '"', ""
+)
 
 
 def of_people(func: T.Any -> T.Any) -> T.List[T.Any] =
@@ -210,13 +217,22 @@ def test_conditions(cond: T.Any, names: T.List[str]) -> None:
     (.age, [Just(30), nothing, Just(10)]),
     (.Id, [ann, bob, cy]),
     (p => p.age +. 1, [Just(31), nothing, Just(11)]),
-    (p => ((p.age -. 1) *. 2, p.age /. 4), [(Just(58), Just(7)), (nothing, nothing), (Just(18), Just(2))]),
+    (
+        p => ((p.age -. 1) *. 2, p.age /. 4),
+        [(Just(58), Just(7)), (nothing, nothing), (Just(18), Just(2))],
+    ),
     (p => p.name ++. "!", ["Ann!", "Bob!", "Cy!"]),
     (p => concat_([p.name, "-", p.name]), ["Ann-Ann", "Bob-Bob", "Cy-Cy"]),
-    (p => (upper_(p.name), lower_(p.name), length_(p.name)), [("ANN", "ann", 3), ("BOB", "bob", 3), ("CY", "cy", 2)]),
+    (
+        p => (upper_(p.name), lower_(p.name), length_(p.name)),
+        [("ANN", "ann", 3), ("BOB", "bob", 3), ("CY", "cy", 2)],
+    ),
     (p => coalesceDefault([p.age], 0), [30, 0, 10]),
     (p => coalesce([p.age, p.age]), [Just(30), nothing, Just(10)]),
-    (p => case_([(p.age >=. 18, "adult"), (p.age <. 18, "child")], "?"), ["adult", "?", "child"]),
+    (
+        p => case_([(p.age >=. 18, "adult"), (p.age <. 18, "child")], "?"),
+        ["adult", "?", "child"],
+    ),
     (p => case_([when_(isNothing(p.age), 0)], else_(1)), [1, 0, 1]),
     (p => just(p.name), [Just("Ann"), Just("Bob"), Just("Cy")]),
     (p => val(Just(3)), [Just(3)] * 3),
@@ -224,7 +240,10 @@ def test_conditions(cond: T.Any, names: T.List[str]) -> None:
     (p => unsafeSqlCastAs("TEXT", p.Id, str), ["1", "2", "3"]),
     (_ => (1, "a"), [(1, "a")] * 3),
     (_ => (), [()] * 3),
-    (p => ((p.name, 1), p), [((x.name, 1), Entity(k, x)) for k, x in zip([ann, bob, cy], people)]),
+    (
+        p => ((p.name, 1), p),
+        [((x.name, 1), Entity(k, x)) for k, x in zip([ann, bob, cy], people)],
+    ),
 ])
 def test_results(func: T.Any, results: T.List[T.Any]) -> None:
     assert of_people(func) == results
@@ -233,7 +252,10 @@ def test_results(func: T.Any, results: T.List[T.Any]) -> None:
 def test_expressions_are_not_bools() -> None:
     p_age: T.Any = val(3)
     assert raised(() => bool(p_age >. 2)) `isinstance` TypeError
-    assert raised(() => run(select(from_(Person).__bind__(p => where_(p.name == "Ann"))))) `isinstance` TypeError
+    assert (
+        raised(() => run(select(from_(Person).__bind__(p => where_(p.name == "Ann")))))
+        `isinstance` TypeError
+    )
     assert raised(() => of_people(.height)) `isinstance` AttributeError
     assert raised(() => of_people(p => p ==. 1)) `isinstance` Exception
 
@@ -249,9 +271,14 @@ async def with_posts(join: T.Any) -> SqlQuery[T.Any]:
 
 
 def test_joins() -> None:
-    assert run(select(with_posts(innerJoin))) == [("Ann", "One"), ("Ann", "Two"), ("Cy", "Three")]
+    assert run(select(with_posts(innerJoin))) == [
+        ("Ann", "One"), ("Ann", "Two"), ("Cy", "Three")
+    ]
     assert run(select(with_posts(leftJoin))) == [
-        ("Ann", Just("One")), ("Ann", Just("Two")), ("Bob", nothing), ("Cy", Just("Three")),
+        ("Ann", Just("One")),
+        ("Ann", Just("Two")),
+        ("Bob", nothing),
+        ("Cy", Just("Three")),
     ]
     assert " RIGHT OUTER JOIN " in sql_of(with_posts(rightJoin)) and " FULL OUTER JOIN " in sql_of(
         with_posts(fullOuterJoin)
@@ -277,7 +304,9 @@ async def followers() -> SqlQuery[T.Any]:
 def test_three_tables() -> None:
     followed = Just(Entity(bob, people[1]))
     assert run(select(followers())) == [("Ann", followed), ("Cy", followed)]
-    assert "JOIN person AS person2 ON person2.id = follow.followed" in sql_of(followers())
+    assert "JOIN person AS person2 ON person2.id = follow.followed" in sql_of(
+        followers()
+    )
 
 
 def test_several_froms() -> None:
@@ -302,24 +331,38 @@ async def scores(at_least: int) -> SqlQuery[T.Any]:
     await groupBy(b.authorId)
     await having(countRows >=. at_least)
     await orderBy([desc(b.authorId)])
-    return pure((b.authorId, countRows, sum_(b.score), min_(b.score), max_(b.score), avg_(b.score)))
+    return pure(
+        (
+            b.authorId,
+            countRows,
+            sum_(b.score),
+            min_(b.score),
+            max_(b.score),
+            avg_(b.score),
+        )
+    )
 
 
 def test_aggregates() -> None:
     assert run(select(scores(1))) == [
-        (cy, 1, Just(3), Just(3), Just(3), Just(3.0)), (ann, 2, Just(6), Just(1), Just(5), Just(3.0)),
+        (cy, 1, Just(3), Just(3), Just(3), Just(3.0)),
+        (ann, 2, Just(6), Just(1), Just(5), Just(3.0)),
     ]
     assert [row[0] for row in run(select(scores(2)))] == [ann]
     totals = from_(BlogPost).__fmap__(b => (count(b.Id), countDistinct(b.authorId)))
     assert run(select(totals)) == [(3, 2)]
-    none = from_(BlogPost).__bind__(b => where_(b.score >. 100).__fmap__(const(sum_(b.score))))
+    none = from_(BlogPost).__bind__(
+        b => where_(b.score >. 100).__fmap__(const(sum_(b.score)))
+    )
     assert run(selectOne(none)) == Just(nothing)
     by_row = from_(Person).__bind__(p => groupBy(p).__fmap__(const(p.name)))
     assert "GROUP BY person.id" in sql_of(by_row)
 
 
 def test_limits() -> None:
-    ordered = from_(Person).__bind__(p => orderBy([desc(p.name)]).__fmap__(const(p.name)))
+    ordered = from_(Person).__bind__(
+        p => orderBy([desc(p.name)]).__fmap__(const(p.name))
+    )
     page = ordered.__bind__(name => (limit(1) `seqM` offset(1)).__fmap__(const(name)))
     assert (run(select(page)), run(selectOne(ordered))) == (["Bob"], Just("Cy"))
     authors = distinct(from_(BlogPost).__fmap__(.authorId))
@@ -336,13 +379,19 @@ def posts_of(p: T.Any) -> SqlQuery[T.Any] = from_(BlogPost).__bind__(
 
 def test_subqueries() -> None:
     assert of_people(p => subSelectCount(posts_of(p))) == [2, 0, 1]
-    best = p => posts_of(p).__bind__(b => orderBy([desc(b.score)]).__fmap__(const(b.title)))
+    best = p => posts_of(p).__bind__(
+        b => orderBy([desc(b.score)]).__fmap__(const(b.title))
+    )
     assert of_people(p => subSelect(best(p))) == [Just("Two"), nothing, Just("Three")]
-    assert of_people(p => subSelectUnsafe(posts_of(p).__fmap__(const(countRows)))) == [2, 0, 1]
+    assert of_people(p => subSelectUnsafe(posts_of(p).__fmap__(const(countRows)))) == [
+        2, 0, 1
+    ]
     assert where_names(p => exists(posts_of(p))) == ["Ann", "Cy"]
     assert where_names(p => notExists(posts_of(p))) == ["Bob"]
     # a subquery of the same table has another name for it
-    same_age = p => exists(from_(Person).__bind__(q => where_(q.Id >. p.Id, isNothing(q.age))))
+    same_age = p => exists(
+        from_(Person).__bind__(q => where_(q.Id >. p.Id, isNothing(q.age)))
+    )
     assert where_names(same_age) == ["Ann"]
 
 
@@ -362,7 +411,9 @@ def test_queries_as_tables() -> None:
         await where_(b.score >. 1)
         return pure((p.name, b, one))
 
-    assert run(select(whole_rows())) == [("Cy", Just(Entity(Key(BlogPost, 3), posts[2])), 1)]
+    assert run(select(whole_rows())) == [
+        ("Cy", Just(Entity(Key(BlogPost, 3), posts[2])), 1)
+    ]
 
 
 @do
@@ -374,7 +425,9 @@ async def with_rows() -> SqlQuery[T.Any]:
 
 def test_set_operations() -> None:
     names, titles = from_(Person).__fmap__(.name), from_(BlogPost).__fmap__(.title)
-    first = names.__bind__(name => orderBy([asc(name)]).__bind__(_ => limit(1)).__fmap__(const(name)))
+    first = names.__bind__(
+        name => orderBy([asc(name)]).__bind__(_ => limit(1)).__fmap__(const(name))
+    )
     rows = q => sorted(run(select(from_(q))))
     assert rows(names `union_` titles) == ["Ann", "Bob", "Cy", "One", "Three", "Two"]
     assert rows(names `unionAll_` first) == ["Ann", "Ann", "Bob", "Cy"]
@@ -396,7 +449,9 @@ def test_with() -> None:
     @do
     async def countdown() -> SqlQuery[T.Any]:
         numbers = await withRecursive(
-            pure(val(3)), unionAll_, xs => from_(xs).__bind__(x => where_(x >. 0).__fmap__(const(x -. 1)))
+            pure(val(3)),
+            unionAll_,
+            xs => from_(xs).__bind__(x => where_(x >. 0).__fmap__(const(x -. 1))),
         )
         return from_(numbers)
 
@@ -406,16 +461,33 @@ def test_with() -> None:
 # Changes:
 
 
-def all_of(model: type) -> SqlPersistT[T.Any] = select(from_(model)).__fmap__(rows => [row.entityVal for row in rows])
+def all_of(model: type) -> SqlPersistT[T.Any] = select(from_(model)).__fmap__(
+    rows => [row.entityVal for row in rows]
+)
 
 
 def test_update() -> None:
-    changes = p => set_(p, [P.name =. (p.name ++. "a"), P.age +=. 1]) `seqM` where_(p.age >. 10)
-    assert run(update(Person, changes) `seqM` all_of(Person)) == [Person("Anna", Just(31)), *people[1:]]
+    changes = p => set_(p, [P.name =. (p.name ++. "a"), P.age +=. 1]) `seqM` where_(
+        p.age >. 10
+    )
+    assert run(update(Person, changes) `seqM` all_of(Person)) == [
+        Person("Anna", Just(31)), *people[1:]
+    ]
     assert run(updateCount(Person, p => set_(p, [P.age -=. 1]))) == 3
-    from_posts = b => set_(b, [B.score =. subSelectUnsafe(from_(Person).__fmap__(const(countRows)))])
-    assert {post.score for post in run(update(BlogPost, from_posts) `seqM` all_of(BlogPost))} == {3}
-    assert raised(() => run(update(Person, p => where_(p.age >. 1)))) `isinstance` ValueError
+    from_posts = b => set_(
+        b, [B.score =. subSelectUnsafe(from_(Person).__fmap__(const(countRows)))]
+    )
+    assert (
+        {
+            post.score
+            for post in run(update(BlogPost, from_posts) `seqM` all_of(BlogPost))
+        }
+        == {3}
+    )
+    assert (
+        raised(() => run(update(Person, p => where_(p.age >. 1))))
+        `isinstance` ValueError
+    )
 
 
 def test_delete() -> None:
@@ -424,36 +496,52 @@ def test_delete() -> None:
     assert run(deleteCount(low)) == 2
     assert run(deleteCount(from_(BlogPost))) == 3
     unread = from_(BlogPost).__bind__(
-        b => where_(notExists(from_(Follow).__bind__(f => where_(f.follower ==. b.authorId))))
+        b => where_(
+            notExists(from_(Follow).__bind__(f => where_(f.follower ==. b.authorId)))
+        )
     )
     assert run(deleteCount(unread)) == 0
 
 
 def test_insert_select() -> None:
-    new = from_(Person).__bind__(p => where_(p.name !=. "Bob").__fmap__(const((p.name, p.Id, 0))))
+    new = from_(Person).__bind__(
+        p => where_(p.name !=. "Bob").__fmap__(const((p.name, p.Id, 0)))
+    )
     assert run(insertSelect(BlogPost, new) `seqM` all_of(BlogPost))[3:] == [
         BlogPost("Ann", ann, 0), BlogPost("Cy", cy, 0)
     ]
     assert run(insertSelectCount(BlogPost, new)) == 2
-    assert raised(() => run(insertSelect(BlogPost, from_(Follow)))) `isinstance` ValueError
+    assert (
+        raised(() => run(insertSelect(BlogPost, from_(Follow)))) `isinstance` ValueError
+    )
 
 
 def test_rendering() -> None:
-    query = from_(Person).__bind__(p => where_(p.name ==. "Ann", (p.age >. 1) ||. isNothing(p.age)))
+    query = from_(Person).__bind__(
+        p => where_(p.name ==. "Ann", (p.age >. 1) ||. isNothing(p.age))
+    )
     assert run(renderQuerySelect(query)) == (
         'SELECT NULL FROM "person" WHERE ("person"."name" = ?) AND (("person"."age" > ?) OR ("person"."age" IS NULL))',
         [PersistText("Ann"), PersistInt64(1)],
     )
-    assert run(renderQueryDelete(query))[0].startswith('DELETE FROM "person" WHERE ("person"."name" = ?) AND ')
+    assert run(renderQueryDelete(query))[0].startswith(
+        'DELETE FROM "person" WHERE ("person"."name" = ?) AND '
+    )
     assert run(renderQueryUpdate(Person, p => set_(p, [P.age +=. 1]))) == (
         'UPDATE "person" SET "age" = "age" + ?', [PersistInt64(1)]
     )
-    inserted = run(renderQueryInsertInto(BlogPost, from_(Person).__fmap__(p => (p.name, p.Id, 0))))[0]
-    assert inserted.startswith('INSERT INTO "blog_post"("title", "author_id", "score") SELECT "person"."name"')
+    inserted = run(
+        renderQueryInsertInto(BlogPost, from_(Person).__fmap__(p => (p.name, p.Id, 0)))
+    )[0]
+    assert inserted.startswith(
+        'INSERT INTO "blog_post"("title", "author_id", "score") SELECT "person"."name"'
+    )
 
 
 def test_source() -> None:
-    assert run(runConduit(selectSource(from_(Person).__fmap__(.name)) .| sinkList)) == ["Ann", "Bob", "Cy"]
+    assert run(runConduit(selectSource(from_(Person).__fmap__(.name)) .| sinkList)) == [
+        "Ann", "Bob", "Cy"
+    ]
 
 
 def test_experimental() -> None:

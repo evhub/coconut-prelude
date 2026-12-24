@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc39d6b15
+# __coconut_hash__ = 0x8489390
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Media/Encoding.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -144,65 +144,65 @@ class Encoding(_coconut.typing.NamedTuple("Encoding", [("name", 'CI[bytes]')])):
     @staticmethod  #27 (line in Coconut source)
     @_coconut_tco  #28 (line in Coconut source)
     def __parseAccept__(s: bytes) -> Maybe[Encoding]:  #28 (line in Coconut source)
-        if all((32 < c < 127 and c not in _separators for c in s)):  #29 (line in Coconut source)
-            return _coconut_tail_call_of(Just)(Encoding(mk(s or b"identity")))  #29 (line in Coconut source)
-        return nothing  #29 (line in Coconut source)
+        if all((32 < c < 127 and c not in _separators for c in s)):  #31 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(Encoding(mk(s or b"identity")))  #30 (line in Coconut source)
+        return nothing  #32 (line in Coconut source)
 
 
-    def __matches__(self, other: Encoding, /) -> bool:  #31 (line in Coconut source)
-        return other.name == _star or other.name == self.name  #31 (line in Coconut source)
+    def __matches__(self, other: Encoding, /) -> bool:  #35 (line in Coconut source)
+        return (other.name == _star or other.name == self.name)  #36 (line in Coconut source)
 
 
-    def __moreSpecificThan__(self, other: Encoding, /) -> bool:  #33 (line in Coconut source)
-        return other.name == _star  #33 (line in Coconut source)
+    def __moreSpecificThan__(self, other: Encoding, /) -> bool:  #39 (line in Coconut source)
+        return other.name == _star  #39 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name',))  #33 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name',))  #39 (line in Coconut source)
 
-def encoding(s: str) -> Encoding:  #36 (line in Coconut source)
+def encoding(s: str) -> Encoding:  #42 (line in Coconut source)
     """
     fromString :: String -> Encoding
     -- for a literal, or a ValueError if it isn't one
-    """  #40 (line in Coconut source)
-    _coconut_case_match_to_0 = Encoding.__parseAccept__(s.encode())  #41 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #42 (line in Coconut source)
-    if TYPE_CHECKING:  #42 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #42 (line in Coconut source)
-        _coconut_match_set_name_found = _coconut_sentinel  #42 (line in Coconut source)
-        found = _coconut_sentinel  #42 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #42 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #42 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #42 (line in Coconut source)
-            _coconut_match_set_name_found = _coconut_match_temp_0[0]  #42 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #42 (line in Coconut source)
-    if _coconut_case_match_check_0:  #42 (line in Coconut source)
-        found = _coconut_match_set_name_found  #42 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #42 (line in Coconut source)
-        return found  #43 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #44 (line in Coconut source)
-        if TYPE_CHECKING:  #44 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #44 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #44 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #44 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #44 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #44 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #44 (line in Coconut source)
-            raise ValueError(f"Invalid encoding literal {s}")  #45 (line in Coconut source)
+    """  #46 (line in Coconut source)
+    _coconut_case_match_to_0 = Encoding.__parseAccept__(s.encode())  #47 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #48 (line in Coconut source)
+    if TYPE_CHECKING:  #48 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #48 (line in Coconut source)
+        _coconut_match_set_name_found = _coconut_sentinel  #48 (line in Coconut source)
+        found = _coconut_sentinel  #48 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #48 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #48 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #48 (line in Coconut source)
+            _coconut_match_set_name_found = _coconut_match_temp_0[0]  #48 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #48 (line in Coconut source)
+    if _coconut_case_match_check_0:  #48 (line in Coconut source)
+        found = _coconut_match_set_name_found  #48 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #48 (line in Coconut source)
+        return found  #49 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #50 (line in Coconut source)
+        if TYPE_CHECKING:  #50 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #50 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #50 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #50 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #50 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #50 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #50 (line in Coconut source)
+            raise ValueError(f"Invalid encoding literal {s}")  #51 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #41 (line in Coconut source)
-        if TYPE_CHECKING:  #41 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #41 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #41 (line in Coconut source)
-                _coconut.match_already_handled()  #41 (line in Coconut source)
-            else:  #41 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #41 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #41 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #47 (line in Coconut source)
+        if TYPE_CHECKING:  #47 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #47 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #47 (line in Coconut source)
+                _coconut.match_already_handled()  #47 (line in Coconut source)
+            else:  #47 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #47 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #47 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encoding)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encoding)  #42 (line in Coconut source)
 
 
-__all__ = [  #48 (line in Coconut source)
-    "Encoding",  #49 (line in Coconut source)
-    "encoding"]  #50 (line in Coconut source)
+__all__ = [  #54 (line in Coconut source)
+    "Encoding",  #55 (line in Coconut source)
+    "encoding"]  #56 (line in Coconut source)

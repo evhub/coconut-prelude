@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7deb67fd
+# __coconut_hash__ = 0x118c56e3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_lens3.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -137,76 +137,85 @@ def test_singular():  #25 (line in Coconut source)
 
 def test_head1_last1():  #36 (line in Coconut source)
     xs = NonEmpty(2, [3, 4])  #37 (line in Coconut source)
-    assert ((_coconut_op_U2b_U7e)(L.head1, 10))(xs) == NonEmpty(12, [3, 4]) and ((_coconut_op_U2b_U7e)(L.last1, 10))(xs) == NonEmpty(2, [3, 14])  #38 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e)(xs, L.head1) == 2 and (_coconut_op_U5e_U2e)(xs, L.last1) == 4 and (_coconut_op_U5e_U2e)([7,], L.last1) == 7  #39 (line in Coconut source)
-    assert L.first1Of(L.traverse1, xs) == 2 and L.maximum1Of(L.traverse1, xs) == 4  #40 (line in Coconut source)
+    assert (((_coconut_op_U2b_U7e)(  #38 (line in Coconut source)
+        L.head1, 10))(xs) == NonEmpty(12, [3, 4])  #39 (line in Coconut source)
+        and ((_coconut_op_U2b_U7e)(L.last1, 10))(xs) == NonEmpty(2, [3, 14]))  #40 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e)(xs, L.head1) == 2 and (_coconut_op_U5e_U2e)(xs, L.last1) == 4 and (_coconut_op_U5e_U2e)([7,], L.last1) == 7  #42 (line in Coconut source)
+    assert L.first1Of(L.traverse1, xs) == 2 and L.maximum1Of(L.traverse1, xs) == 4  #43 (line in Coconut source)
 
 
 
-def test_matching_():  #43 (line in Coconut source)
-    assert L.matching_(_coconut_forward_compose(_Just, _2), ("x", Just(True))) == Right(True)  #44 (line in Coconut source)
-    assert L.matching_(_coconut_forward_compose(_Just, _2), ("x", nothing)) == Left(("x", nothing))  #45 (line in Coconut source)
-    assert L.matching_(traversed, "") == Left("") and L.matching_(traversed, "xyz") == Right("x")  #46 (line in Coconut source)
-    assert L.matching_(_Just, Just(1)) == Right(1) and L.matching(_Just, nothing) == Left(nothing)  #47 (line in Coconut source)
+def test_matching_():  #46 (line in Coconut source)
+    assert L.matching_(_coconut_forward_compose(_Just, _2), ("x", Just(True))) == Right(True)  #47 (line in Coconut source)
+    assert L.matching_(_coconut_forward_compose(_Just, _2), ("x", nothing)) == Left(("x", nothing))  #48 (line in Coconut source)
+    assert (  #49 (line in Coconut source)
+        L.matching_(traversed, "") == Left("")  #50 (line in Coconut source)
+        and L.matching_(traversed, "xyz") == Right("x"))  #51 (line in Coconut source)
+    assert (  #53 (line in Coconut source)
+        L.matching_(_Just, Just(1)) == Right(1)  #54 (line in Coconut source)
+        and L.matching(_Just, nothing) == Left(nothing))  #55 (line in Coconut source)
 
 
 
-def test_operators():  #50 (line in Coconut source)
-    s = (42, {"goodnight": "gracie"})  #51 (line in Coconut source)
-    new = (42, {"goodnight": "gracie", "hello": "world"})  #52 (line in Coconut source)
-    assert ((_coconut_op_U3c_U3f_U7e)(_coconut_forward_compose(L.at("hello"), _2), "world"))(s) == ("world", new)  #53 (line in Coconut source)
-    assert ((_coconut_op_U3c_U3c_U3f_U7e)(_coconut_forward_compose(L.at("hello"), _2), "world"))(s) == (nothing, new)  #54 (line in Coconut source)
-    assert runState((_coconut_op_U3c_U3f_U7e_U3d)(_1, 3), (nothing, 0)) == (3, (Just(3), 0))  #55 (line in Coconut source)
-    assert L.storing(_2, "world", ("hello", "there")) == ("hello", "world")  #56 (line in Coconut source)
+def test_operators():  #59 (line in Coconut source)
+    s = (42, {"goodnight": "gracie"})  #60 (line in Coconut source)
+    new = (42, {"goodnight": "gracie", "hello": "world"})  #61 (line in Coconut source)
+    assert ((_coconut_op_U3c_U3f_U7e)(_coconut_forward_compose(L.at("hello"), _2), "world"))(s) == ("world", new)  #62 (line in Coconut source)
+    assert ((_coconut_op_U3c_U3c_U3f_U7e)(_coconut_forward_compose(L.at("hello"), _2), "world"))(s) == (nothing, new)  #63 (line in Coconut source)
+    assert runState((_coconut_op_U3c_U3f_U7e_U3d)(_1, 3), (nothing, 0)) == (3, (Just(3), 0))  #64 (line in Coconut source)
+    assert L.storing(_2, "world", ("hello", "there")) == ("hello", "world")  #65 (line in Coconut source)
 
 
 
-def test_types():  #59 (line in Coconut source)
-    assert (L.toListOf)(ordinals([1, 3, 2, 5, 9, 10, 1, 99]), (tuple)(range(2, 41, 2))) == [4, 8, 6, 12, 20, 22]  #60 (line in Coconut source)
-    assert ((_coconut_op_U2a_U7e)(ordinals([3, 0]), 10))(tuple(range(5))) == (0, 1, 2, 30, 4)  #61 (line in Coconut source)
-    assert ((_coconut_op_U2a_U7e)(_magnitude, 2))(complex(10, 20)) == complex(20, 40)  #62 (line in Coconut source)
-    assert ((_coconut_op_U2e_U7e)(_magnitude, 2))(0j) == 2  #63 (line in Coconut source)
+def test_types():  #68 (line in Coconut source)
+    assert (  #69 (line in Coconut source)
+        (L.toListOf)(ordinals([1, 3, 2, 5, 9, 10, 1, 99]), (tuple)(range(2, 41, 2)))  #70 (line in Coconut source)
+        == [4, 8, 6, 12, 20, 22])  #71 (line in Coconut source)
+    assert ((_coconut_op_U2a_U7e)(ordinals([3, 0]), 10))(tuple(range(5))) == (0, 1, 2, 30, 4)  #73 (line in Coconut source)
+    assert ((_coconut_op_U2a_U7e)(_magnitude, 2))(complex(10, 20)) == complex(20, 40)  #74 (line in Coconut source)
+    assert ((_coconut_op_U2e_U7e)(_magnitude, 2))(0j) == 2  #75 (line in Coconut source)
 
 
 
-def test_Getter():  #66 (line in Coconut source)
-    size = Getter(_coconut_forward_compose(L.to(len), _1))  #67 (line in Coconut source)
-    pair = liftA2((_coconut_comma_op), Getter(_2), size)  #68 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e)(("hello", "world"), pair.runGetter) == ("world", 5)  #69 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e)(("ab", 1), fmap((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), size).runGetter) == 4  #70 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e)(("ab", 1), (size.__bind__(lambda n: Getter(_coconut_forward_compose(L.to((_coconut_complex_partial(_coconut.operator.add, {1: n}, 2, ()))), _2)))).runGetter) == 3  #71 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e)(("ab", "c"), ((mappend)(Getter(_1), Getter(_2))).runGetter) == "abc"  #72 (line in Coconut source)
+def test_Getter():  #78 (line in Coconut source)
+    size = Getter(_coconut_forward_compose(L.to(len), _1))  #79 (line in Coconut source)
+    pair = liftA2((_coconut_comma_op), Getter(_2), size)  #80 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e)(("hello", "world"), pair.runGetter) == ("world", 5)  #81 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e)(("ab", 1), fmap((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), size).runGetter) == 4  #82 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e)(("ab", 1), (size.__bind__(lambda n: Getter(_coconut_forward_compose(L.to((_coconut_complex_partial(_coconut.operator.add, {1: n}, 2, ()))), _2)))).runGetter) == 3  #83 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e)(("ab", "c"), ((mappend)(Getter(_1), Getter(_2))).runGetter) == "abc"  #84 (line in Coconut source)
 
 
 
-def test_Fold():  #75 (line in Coconut source)
-    xs = ("hello", "world")  #76 (line in Coconut source)
-    pairs = liftA2((_coconut_comma_op), Fold(_2), Fold(both))  #77 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e_U2e)(xs, pairs.runFold) == [("world", "hello"), ("world", "world")]  #78 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e_U2e)(xs, ((alt)(Fold(_2), Fold(_1))).runFold) == ["world", "hello"]  #79 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e_U2e)(xs, (Fold(both).__bind__(lambda s: Fold(L.to(const(len(s)))))).runFold) == [5, 5]  #80 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e_U2e)(xs, Fold.__empty__().runFold) == []  #81 (line in Coconut source)
+def test_Fold():  #87 (line in Coconut source)
+    xs = ("hello", "world")  #88 (line in Coconut source)
+    pairs = liftA2((_coconut_comma_op), Fold(_2), Fold(both))  #89 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e_U2e)(xs, pairs.runFold) == [("world", "hello"), ("world", "world")]  #90 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e_U2e)(xs, ((alt)(Fold(_2), Fold(_1))).runFold) == ["world", "hello"]  #91 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e_U2e)(xs, (Fold(both).__bind__(lambda s: Fold(L.to(const(len(s)))))).runFold) == [5, 5]  #92 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e_U2e)(xs, Fold.__empty__().runFold) == []  #93 (line in Coconut source)
 # (an infinite one is fine, too)
-    assert (_coconut_op_U5e_U3f)(count(), ((alt)(Fold(L.folded), Fold(L.folded))).runFold) == Just(0)  #83 (line in Coconut source)
+    assert (_coconut_op_U5e_U3f)(count(), ((alt)(Fold(L.folded), Fold(L.folded))).runFold) == Just(0)  #95 (line in Coconut source)
 
 
 
-def test_indexed():  #86 (line in Coconut source)
-    getter = (fmap)(str, IndexedGetter(L.ito(lambda xs: (len(xs), xs[0]))))  #87 (line in Coconut source)
-    assert L.iview(getter.runIndexedGetter, [5, 6]) == (2, "5")  #88 (line in Coconut source)
-    fold = (fmap)((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), IndexedFold(L.ifolded))  #89 (line in Coconut source)
-    assert L.itoListOf(((mappend)(fold, fold)).runIndexedFold, [1, 2]) == [(0, 2), (1, 4)] * 2  #90 (line in Coconut source)
+def test_indexed():  #98 (line in Coconut source)
+    getter = (fmap)(str, IndexedGetter(L.ito(lambda xs: (len(xs), xs[0]))))  #99 (line in Coconut source)
+    assert L.iview(getter.runIndexedGetter, [5, 6]) == (2, "5")  #100 (line in Coconut source)
+    fold = (fmap)((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), IndexedFold(L.ifolded))  #101 (line in Coconut source)
+    assert (  #102 (line in Coconut source)
+        L.itoListOf(((mappend)(fold, fold)).runIndexedFold, [1, 2]) == [(0, 2), (1, 4)] * 2)  #103 (line in Coconut source)
 
 
 
-def test_Unsound():  #93 (line in Coconut source)
-    ends = lensProduct(_1, _3)  #94 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e)((1, 2, 3), ends) == (1, 3) and ((_coconut_op_U2e_U7e)(ends, (4, 5)))((1, 2, 3)) == (4, 2, 5)  #95 (line in Coconut source)
+def test_Unsound():  #107 (line in Coconut source)
+    ends = lensProduct(_1, _3)  #108 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e)((1, 2, 3), ends) == (1, 3) and ((_coconut_op_U2e_U7e)(ends, (4, 5)))((1, 2, 3)) == (4, 2, 5)  #109 (line in Coconut source)
 # (which isn't a lawful lens if they overlap)
-    same = lensProduct(_1, _1)  #97 (line in Coconut source)
-    assert (L.view)(same, ((_coconut_op_U2e_U7e)(same, (1, 2)))((3, "x"))) == (2, 2)  #98 (line in Coconut source)
-    either_ = prismSum(L._Left, L._Right)  #99 (line in Coconut source)
-    assert (_coconut_op_U5e_U3f)(Left(1), either_) == Just(Left(1)) and (_coconut_op_U5e_U3f)(Right(1), either_) == Just(Right(1))  #100 (line in Coconut source)
-    assert L.review(either_, Right(2)) == Right(2)  #101 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e_U2e)((1, (2, 3), 4), adjoin(_1, _coconut_forward_compose(each, _2))) == [1, 2, 3]  #102 (line in Coconut source)
-    assert ((_coconut_op_U2a_U7e)(adjoin(_1, _coconut_forward_compose(each, _2)), 2))((1, (2, 3), 4)) == (2, (4, 6), 4)  #103 (line in Coconut source)
+    same = lensProduct(_1, _1)  #111 (line in Coconut source)
+    assert (L.view)(same, ((_coconut_op_U2e_U7e)(same, (1, 2)))((3, "x"))) == (2, 2)  #112 (line in Coconut source)
+    either_ = prismSum(L._Left, L._Right)  #113 (line in Coconut source)
+    assert (_coconut_op_U5e_U3f)(Left(1), either_) == Just(Left(1)) and (_coconut_op_U5e_U3f)(Right(1), either_) == Just(Right(1))  #114 (line in Coconut source)
+    assert L.review(either_, Right(2)) == Right(2)  #115 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e_U2e)((1, (2, 3), 4), adjoin(_1, _coconut_forward_compose(each, _2))) == [1, 2, 3]  #116 (line in Coconut source)
+    assert ((_coconut_op_U2a_U7e)(adjoin(_1, _coconut_forward_compose(each, _2)), 2))((1, (2, 3), 4)) == (2, (4, 6), 4)  #117 (line in Coconut source)

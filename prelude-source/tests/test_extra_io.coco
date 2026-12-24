@@ -33,7 +33,9 @@ def _failing(times: int, log: T.List[int]) -> IO[int]:
 def test_either() -> None:
     assert (Ei.fromEither(Left(1)), Ei.fromEither(Right(2))) == (1, 2)
     assert (Ei.eitherToMaybe(Left(1)), Ei.eitherToMaybe(Right(2))) == (nothing, Just(2))
-    assert (Ei.maybeToEither("e", nothing), Ei.maybeToEither("e", Just(1))) == (Left("e"), Right(1))
+    assert (Ei.maybeToEither("e", nothing), Ei.maybeToEither("e", Just(1))) == (
+        Left("e"), Right(1)
+    )
     assert (Ei.mapLeft((.+1), Left(1)), Ei.mapRight((.+1), Left(1)), Ei.mapRight((.+1), Right(1))) == (
         Left(2), Left(1), Right(2)
     )
@@ -41,20 +43,31 @@ def test_either() -> None:
 
 
 def test_tuple() -> None:
-    assert (Tu.dupe(12), Tu.both((.+1), (1, 2)), Tu.swap((1, 2))) == ((12, 12), (2, 3), (2, 1))
+    assert (Tu.dupe(12), Tu.both((.+1), (1, 2)), Tu.swap((1, 2))) == (
+        (12, 12), (2, 3), (2, 1)
+    )
     assert Tu.firstM(x => [x - 1, x + 1], (1, "test")) == [(0, "test"), (2, "test")]
-    assert Tu.secondM(x => [str.lower(x), str.upper(x)], (1, "tEst")) == [(1, "test"), (1, "TEST")]
+    assert Tu.secondM(x => [str.lower(x), str.upper(x)], (1, "tEst")) == [
+        (1, "test"), (1, "TEST")
+    ]
     t = (1, 2, 3)
     assert (Tu.fst3(t), Tu.snd3(t), Tu.thd3(t)) == t
-    assert (Tu.first3(str, t), Tu.second3(str, t), Tu.third3(str, t)) == (("1", 2, 3), (1, "2", 3), (1, 2, "3"))
+    assert (Tu.first3(str, t), Tu.second3(str, t), Tu.third3(str, t)) == (
+        ("1", 2, 3), (1, "2", 3), (1, 2, "3")
+    )
     assert (
-        (Tu.curry3(def (t: T.Any) => sum(t))(1, 2, 3), Tu.uncurry3(def (x: int, y: int, z: int) => x * y + z)(t))
+        (
+            Tu.curry3(def (t: T.Any) => sum(t))(1, 2, 3),
+            Tu.uncurry3(def (x: int, y: int, z: int) => x * y + z)(t),
+        )
         == (6, 5)
     )
 
 
 def test_numeric() -> None:
-    assert (showDP(4, math.pi), showDP(0, math.pi), showDP(2, 3), intToDouble(1)) == ("3.1416", "3", "3.00", 1.0)
+    assert (showDP(4, math.pi), showDP(0, math.pi), showDP(2, 3), intToDouble(1)) == (
+        "3.1416", "3", "3.00", 1.0
+    )
 
 
 def test_exceptions() -> None:
@@ -63,14 +76,21 @@ def test_exceptions() -> None:
     log3: T.List[int] = []
     assert unIO(E.retry(3, _failing(2, log1))) == 3
     assert str(raised(() => unIO(E.retry(2, _failing(5, log2))))) == "2"
-    assert str(raised(() => unIO(E.retryBool(const(False), 5, _failing(5, log3))))) == "1"
+    assert (
+        str(raised(() => unIO(E.retryBool(const(False), 5, _failing(5, log3))))) == "1"
+    )
     assert (len(log1), len(log2), len(log3)) == (3, 2, 1)
     assert raised(() => unIO(E.retry(0, pure(1)))) is not None
     assert unIO(E.ignore(_failing(1, []))) == ()
     is_value = exc => isinstance(exc, ValueError)
     assert unIO(E.catchBool(is_value, _failing(1, []), _ => pure("caught"))) == "caught"
     assert unIO(E.handleBool(is_value, _ => pure("caught"), _failing(1, []))) == "caught"
-    assert raised(() => unIO(E.catchBool(const(False), _failing(1, []), _ => pure("caught")))) `isinstance` ValueError
+    assert (
+        raised(
+            () => unIO(E.catchBool(const(False), _failing(1, []), _ => pure("caught")))
+        )
+        `isinstance` ValueError
+    )
     assert (unIO(E.tryBool(is_value, pure(1))), unIO(E.tryBool(is_value, _failing(1, []))) `isinstance` Left) == (
         Right(1), True
     )
@@ -97,18 +117,28 @@ def test_once() -> None:
 def test_locks_and_barriers() -> None:
     lock = unIO(C.newLock)
     assert unIO(C.withLock(lock, C.withLockTry(lock, pure(1)))) == nothing
-    assert (unIO(C.withLockTry(lock, pure(1))), unIO(C.withLock(lock, pure(2)))) == (Just(1), 2)
-    assert raised(() => unIO(C.withLockTry(lock, _failing(1, [])))) `isinstance` ValueError
+    assert (unIO(C.withLockTry(lock, pure(1))), unIO(C.withLock(lock, pure(2)))) == (
+        Just(1), 2
+    )
+    assert (
+        raised(() => unIO(C.withLockTry(lock, _failing(1, [])))) `isinstance` ValueError
+    )
     assert unIO(C.withLockTry(lock, pure(1))) == Just(1)
     var = unIO(C.newVar(1))
     unIO(C.modifyVar_(var, x => pure(x + 1)))
-    assert (unIO(C.modifyVar(var, x => pure((x * 5, x)))), unIO(C.readVar(var))) == (2, 10)
+    assert (unIO(C.modifyVar(var, x => pure((x * 5, x)))), unIO(C.readVar(var))) == (
+        2, 10
+    )
     unIO(C.writeVar(var, 7))
-    assert (unIO(C.withVar(var, pure)), unIO(C.withNumCapabilities(4, pure(1)))) == (7, 1)
+    assert (unIO(C.withVar(var, pure)), unIO(C.withNumCapabilities(4, pure(1)))) == (
+        7, 1
+    )
     barrier = unIO(C.newBarrier)
     assert unIO(C.waitBarrierMaybe(barrier)) == nothing
     unIO(C.forkIO(C.signalBarrier(barrier, 5)))
-    assert (unIO(C.waitBarrier(barrier)), unIO(C.waitBarrierMaybe(barrier))) == (5, Just(5))
+    assert (unIO(C.waitBarrier(barrier)), unIO(C.waitBarrierMaybe(barrier))) == (
+        5, Just(5)
+    )
     assert "already" in str(raised(() => unIO(C.signalBarrier(barrier, 6))))
 
 
@@ -121,7 +151,9 @@ def test_files() -> None:
     def listing(op: str -> IO[T.List[str]], names: T.List[str]) -> T.List[str]:
         def go(root: str) -> IO[T.List[str]]:
             _touch(root, names)
-            return op(root) `bind` (paths => pure([path[len(root) + 1 :] for path in paths]))
+            return op(root) `bind` (
+                paths => pure([path[len(root) + 1 :] for path in paths])
+            )
 
         return unIO(I.withTempDir(go))
 
@@ -131,39 +163,73 @@ def test_files() -> None:
     assert listing(D.listFiles, names) == ["bar.txt", "zoo"]
     assert sorted(listing(D.listFilesRecursive, names)) == sorted(names)
     visible = path => pure(not takeFileName(path).startswith("."))
-    assert listing(D.listFilesInside$(visible), names) == ["bar.txt", "zoo", "foo/baz.txt"]
+    assert listing(D.listFilesInside$(visible), names) == [
+        "bar.txt", "zoo", "foo/baz.txt"
+    ]
     assert listing(D.listFilesInside$(_ => pure(False)), names) == []
     assert unIO(
-        I.withTempDir(root => D.createDirectoryPrivate(root </> "x") `seqM` D.doesDirectoryExist(root </> "x"))
+        I.withTempDir(
+            root => D.createDirectoryPrivate(root </> "x") `seqM` D.doesDirectoryExist(
+                root </> "x"
+            )
+        )
     )
 
 
 def test_temporary_files() -> None:
-    assert (unIO(I.withTempFile(D.doesFileExist)), unIO(I.withTempDir(D.doesDirectoryExist))) == (True, True)
     assert (
-        (unIO(I.withTempFile(pure) `bind` D.doesFileExist), unIO(I.withTempDir(pure) `bind` D.doesDirectoryExist))
+        (
+            unIO(I.withTempFile(D.doesFileExist)),
+            unIO(I.withTempDir(D.doesDirectoryExist)),
+        )
+        == (True, True)
+    )
+    assert (
+        (
+            unIO(I.withTempFile(pure) `bind` D.doesFileExist),
+            unIO(I.withTempDir(pure) `bind` D.doesDirectoryExist),
+        )
         == (False, False)
     )
     def same(x: str, y: str) -> bool = unIO(I.withTempFile(f1 => I.withTempFile(f2 => (
         I.writeFileUTF8(f1, x) `seqM` I.writeFileUTF8(f2, y) `seqM` I.fileEq(f1, f2)
     ))))
     assert (same("a", "a"), same("a", "b")) == (True, False)
-    assert unIO(I.withTempFile(f => I.writeFileUTF8(f, "é\r\n") `seqM` I.readFileUTF8(f))) == "é\r\n"
-    assert unIO(I.withTempFile(f => I.writeFileUTF8(f, "é") `seqM` I.readFileBinary(f))) == "\xc3\xa9"
-    assert unIO(I.withTempFile(f => I.writeFileBinary(f, "\xff\n") `seqM` I.readFileBinary(f))) == "\xff\n"
+    assert (
+        unIO(I.withTempFile(f => I.writeFileUTF8(f, "é\r\n") `seqM` I.readFileUTF8(f)))
+        == "é\r\n"
+    )
+    assert (
+        unIO(I.withTempFile(f => I.writeFileUTF8(f, "é") `seqM` I.readFileBinary(f)))
+        == "\xc3\xa9"
+    )
+    assert (
+        unIO(
+            I.withTempFile(
+                f => I.writeFileBinary(f, "\xff\n") `seqM` I.readFileBinary(f)
+            )
+        )
+        == "\xff\n"
+    )
 
 
 def test_output() -> None:
     assert unIO(I.captureOutput(I.putStrLn("1"))) == ("1\n", ())
-    assert unIO(P.systemOutput("echo out; echo err >&2; exit 3")) == (ExitFailure(3), "out\nerr\n")
-    assert (unIO(P.systemOutput("echo out")), unIO(P.systemOutput_("echo out"))) == ((ExitSuccess(), "out\n"), "out\n")
+    assert unIO(P.systemOutput("echo out; echo err >&2; exit 3")) == (
+        ExitFailure(3), "out\nerr\n"
+    )
+    assert (unIO(P.systemOutput("echo out")), unIO(P.systemOutput_("echo out"))) == (
+        (ExitSuccess(), "out\n"), "out\n"
+    )
     assert unIO(P.system_("true")) == ()
     assert "exit 3" in str(raised(() => unIO(P.system_("exit 3"))))
     assert raised(() => unIO(P.systemOutput_("exit 3"))) is not None
 
 
 def test_time() -> None:
-    assert [Ti.showDuration(x) for x in (3.435, 623.8, 62003.8, 1e8)] == ["3.44s", "10m24s", "17h13m", "27777h47m"]
+    assert [Ti.showDuration(x) for x in (3.435, 623.8, 62003.8, 1e8)] == [
+        "3.44s", "10m24s", "17h13m", "27777h47m"
+    ]
     taken, x = unIO(Ti.duration(Ti.sleep(0.02) `seqM` pure(5)))
     assert (0.015 < taken < 5, x) == (True, 5)
     assert (unIO(Ti.timeout(-3, pure(1))), unIO(Ti.timeout(5, pure(1))), unIO(Ti.timeout(0.02, Ti.sleep(5)))) == (
@@ -176,7 +242,14 @@ def test_time() -> None:
 
 def test_encodings_and_strings() -> None:
     assert (
-        unIO(I.withTempFile(f => I.writeFileEncoding(I.latin1, f, "é") `seqM` I.readFileEncoding(I.latin1, f))) == "é"
+        unIO(
+            I.withTempFile(
+                f => I.writeFileEncoding(I.latin1, f, "é") `seqM` I.readFileEncoding(
+                    I.latin1, f
+                )
+            )
+        )
+        == "é"
     )
     assert unIO(I.withTempDir(d => I.newTempFileWithin(d) `bind` (def ((path, remove)) => remove `seqM` pure(path.startswith(d)))))
     assert unIO(I.withTempDir(d => I.newTempDirWithin(d) `bind` (def ((path, remove)) => remove `seqM` D.doesPathExist(path)))) == False
@@ -185,5 +258,9 @@ def test_encodings_and_strings() -> None:
         yield "test"
         raise ValueError("undefined")
 
-    assert (unIO(E.stringException("test")), unIO(E.stringException(broken()))) == ("test", "test<Exception>")
-    assert raised(() => Ei.fromLeft_(Right(1))) is not None and Ei.fromRight_(Right(1)) == 1
+    assert (unIO(E.stringException("test")), unIO(E.stringException(broken()))) == (
+        "test", "test<Exception>"
+    )
+    assert (
+        raised(() => Ei.fromLeft_(Right(1))) is not None and Ei.fromRight_(Right(1)) == 1
+    )

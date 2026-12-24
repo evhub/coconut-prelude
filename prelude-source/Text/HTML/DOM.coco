@@ -26,16 +26,43 @@ import prelude.Data.ByteString as _B
 from prelude.Data.Conduit import Conduit, ConduitT, fuse
 from prelude.Data.Conduit.Combinators import sinkList
 from prelude.Data.XML.Types import (
-    Content, ContentText, Event, EventBeginElement, EventComment, EventContent, EventEndElement,
+    Content,
+    ContentText,
+    Event,
+    EventBeginElement,
+    EventComment,
+    EventContent,
+    EventEndElement,
 )
-from prelude.Text.HTML.TagStream import Comment, TagClose, TagOpen, Text, Token, _tokenize, tokenStream
+from prelude.Text.HTML.TagStream import (
+    Comment,
+    TagClose,
+    TagOpen,
+    Text,
+    Token,
+    _tokenize,
+    tokenStream,
+)
 from prelude.Text.XML import Document, NodeElement, _resolved
 from prelude.Text.XML.Stream.Internal import _name, _transduce
 from prelude.Text.XML.Stream.Parse import _stepping
 
 
 _void = {
-    "area", "base", "br", "col", "command", "embed", "hr", "img", "input", "keygen", "link", "meta", "param", "source",
+    "area",
+    "base",
+    "br",
+    "col",
+    "command",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "keygen",
+    "link",
+    "meta",
+    "param",
+    "source",
     "track", "wbr",
 }
 
@@ -54,9 +81,14 @@ case def _events_of:
         ]
         begin = EventBeginElement(element, contents)
         return (
-            (\open, [begin, EventEndElement(element)]) if closed or name.lower() in _void else ((name, \open), [begin])
+            (\open, [begin, EventEndElement(element)])
+            if closed or name.lower() in _void
+            else ((name, \open), [begin])
         )
-    case(\open, TagClose(name) if name.lower() in map(str.lower, _names(\open))) = _closed(\open, name.lower(), [])
+    case(
+        \open,
+        TagClose(name) if name.lower() in map(str.lower, _names(\open))
+    ) = _closed(\open, name.lower(), [])
     case(\open, Text(text)) = (\open, [EventContent(ContentText(text))])
     case(\open, Comment(text)) = (\open, [EventComment(text)])
     case(\open, None) = _closed(\open, None, [])
@@ -71,7 +103,11 @@ case def _closed:
     type(\open: _Open, name: str?, events: T.List[Event]) -> (_Open; T.List[Event])
     case((innermost, outer), name, events):
         \ended: T.List[Event] = [*events, EventEndElement(_name(innermost, None, None))]
-        return (outer, \ended) if innermost.lower() == name else _closed(outer, name, \ended)
+        return (
+            (outer, \ended)
+            if innermost.lower() == name
+            else _closed(outer, name, \ended)
+        )
     case(\open, _, events) = (\open, events)
 
 
@@ -87,7 +123,9 @@ def _decode_step(decoder: _codecs.IncrementalDecoder, chunk: bytes?) -> (_codecs
         text = decoder.decode(chunk or b"", chunk is None)
 
 
-def _utf8() -> _codecs.IncrementalDecoder = _codecs.getincrementaldecoder("utf-8-sig")("replace")
+def _utf8() -> _codecs.IncrementalDecoder = _codecs.getincrementaldecoder("utf-8-sig")(
+    "replace"
+)
 
 
 def eventConduit() -> Conduit[bytes, Event] =
@@ -105,10 +143,17 @@ def _document(chunks: str$[]) -> Document:
     events = _transduce(_events_of, (), _transduce(_tokenize, "", chunks))
     html = _name("html", None, None)
     document = _resolved(_U._document_of(
-        (nothing, event) for event in ([EventBeginElement(html, [])] :: events :: [EventEndElement(html)])
+        (nothing, event)
+        for event in ([EventBeginElement(html, [])] :: events :: [EventEndElement(html)])
     ))
-    elements = [node.element for node in document.documentRoot.elementNodes if node `isinstance` NodeElement]
-    return document._replace(documentRoot=elements[0]) if len(elements) == 1 else document
+    elements = [
+        node.element
+        for node in document.documentRoot.elementNodes
+        if node `isinstance` NodeElement
+    ]
+    return (
+        document._replace(documentRoot=elements[0]) if len(elements) == 1 else document
+    )
 
 
 def parseLT(html: str) -> Document =

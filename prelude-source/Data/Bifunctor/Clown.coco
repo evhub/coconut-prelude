@@ -18,20 +18,37 @@ data Clown(runClown) from Bifunctorial, Wrapper:
     newtype Clown f a b = Clown {runClown :: f a}
     """
 
-    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Clown = Clown(fmap(f, self.runClown))
+    def __bimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Clown = Clown(fmap(f, self.runClown))
 
     @staticmethod
     def __bipure__(a: T.Any, b: T.Any) -> Clown = Clown(pure(a))
 
-    def __biliftA2__(self, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, other: Clown) -> Clown =
+    def __biliftA2__(
+        self,
+        f: (T.Any, T.Any) -> T.Any,
+        g: (T.Any, T.Any) -> T.Any,
+        other: Clown,
+    ) -> Clown =
         Clown(liftA2(f, self.runClown, other.runClown))
 
     def __bitoList__(self) -> T.Any$[] = map(Left, toList(self.runClown))
 
-    def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any = fmap(Clown, traverse(f, self.runClown))
+    def __bitraverse__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> T.Any = fmap(Clown, traverse(f, self.runClown))
 
     # (for a Contravariant functor)
-    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Clown = Clown(contramap(f, self.runClown))
+    def __dimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Clown = Clown(contramap(f, self.runClown))
 
     def __first__(self) -> Clown = Clown(contramap(.[0], self.runClown))
 

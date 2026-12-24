@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9e857d3e
+# __coconut_hash__ = 0xbed57340
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_earley.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -226,305 +226,329 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(total)  #78 (line in Coconut so
 
 def test_expressions():  #82 (line in Coconut source)
     parse = parser(total)  #83 (line in Coconut source)
-    assert fullParses(parse, "1 + x*(2+3) + 4")[0] == [Add(Add(1, Mul("x", Add(2, 3))), 4),]  #84 (line in Coconut source)
-    found, ending = fullParses(parse, "1 +")  #85 (line in Coconut source)
-    assert found == [] and ending.position == 3 and ending.unconsumed == ""  #86 (line in Coconut source)
-    assert set(ending.expected) == {"number", "name", "("}  #87 (line in Coconut source)
-    assert allParses(parse, "1+2*3")[0] == [(1, 1), (Add(1, 2), 3), (Add(1, Mul(2, 3)), 5)]  #88 (line in Coconut source)
-    assert report(parse, "1+2 3") == Report(4, [], "3")  #89 (line in Coconut source)
+    assert fullParses(parse, "1 + x*(2+3) + 4")[0] == [  #84 (line in Coconut source)
+        Add(Add(1, Mul("x", Add(2, 3))), 4),]  #85 (line in Coconut source)
+    found, ending = fullParses(parse, "1 +")  #87 (line in Coconut source)
+    assert found == [] and ending.position == 3 and ending.unconsumed == ""  #88 (line in Coconut source)
+    assert set(ending.expected) == {"number", "name", "("}  #89 (line in Coconut source)
+    assert allParses(parse, "1+2*3")[0] == [  #90 (line in Coconut source)
+        (1, 1), (Add(1, 2), 3), (Add(1, Mul(2, 3)), 5)]  #91 (line in Coconut source)
+    assert report(parse, "1+2 3") == Report(4, [], "3")  #93 (line in Coconut source)
 # (the results are only made when they're needed)
-    assert report(parser((_coconut_op_U3c_U24_U3e)((lambda _: 1 / 0), total)), "1+2").position == 3  #91 (line in Coconut source)
+    assert report(parser((_coconut_op_U3c_U24_U3e)((lambda _: 1 / 0), total)), "1+2").position == 3  #95 (line in Coconut source)
 
 
 
-def test_all_ways():  #94 (line in Coconut source)
-    @nonterminal  #95 (line in Coconut source)
-    @_coconut_tco  #96 (line in Coconut source)
-    def expr():  #96 (line in Coconut source)
-        return _coconut_tail_call_of((_coconut_op_U3c_U7c_U3e))((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U2a)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, Add), expr), namedToken("+")), expr), token("x"))  #97 (line in Coconut source)
+def test_all_ways():  #98 (line in Coconut source)
+    @nonterminal  #99 (line in Coconut source)
+    @_coconut_tco  #100 (line in Coconut source)
+    def expr():  #100 (line in Coconut source)
+        return _coconut_tail_call_of((_coconut_op_U3c_U7c_U3e))((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U2a)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, Add), expr), namedToken("+")), expr), token("x"))  #101 (line in Coconut source)
 
 
-    found, ending = fullParses(parser(expr), "x+x+x")  #99 (line in Coconut source)
-    assert sorted(map(str, found)) == sorted(map(str, [Add("x", Add("x", "x")), Add(Add("x", "x"), "x")]))  #100 (line in Coconut source)
-    assert ending == Report(5, ["+",], "")  #101 (line in Coconut source)
+    found, ending = fullParses(parser(expr), "x+x+x")  #103 (line in Coconut source)
+    assert sorted(map(str, found)) == sorted(  #104 (line in Coconut source)
+        map(str, [Add("x", Add("x", "x")), Add(Add("x", "x"), "x")]))  #105 (line in Coconut source)
+    assert ending == Report(5, ["+",], "")  #107 (line in Coconut source)
 # Catalan's numbers
-    counts = [len(fullParses(parser(expr), "+".join("x" * n))[0]) for n in range(1, 8)]  #103 (line in Coconut source)
-    assert counts == [1, 1, 2, 5, 14, 42, 132]  #104 (line in Coconut source)
+    counts = [len(fullParses(parser(expr), "+".join("x" * n))[0]) for n in range(1, 8)]  #109 (line in Coconut source)
+    assert counts == [1, 1, 2, 5, 14, 42, 132]  #110 (line in Coconut source)
 
 
 
-@nonterminal  #107 (line in Coconut source)
-@_coconut_tco  #108 (line in Coconut source)
-def very_ambiguous() -> Prod:  #108 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3c_U3f_U3e))(((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3c_U24)(None,  #109 (line in Coconut source)
-        token("b"))), ((_coconut_op_U3c_U2a)((_coconut_op_U3c_U24)(None,  #110 (line in Coconut source)
-        very_ambiguous), very_ambiguous))), ((_coconut_op_U3c_U2a)((_coconut_op_U3c_U2a)((_coconut_op_U3c_U24)(None,  #111 (line in Coconut source)
-        very_ambiguous), very_ambiguous), very_ambiguous)))),  #112 (line in Coconut source)
-        "s")  #113 (line in Coconut source)
+@nonterminal  #113 (line in Coconut source)
+@_coconut_tco  #114 (line in Coconut source)
+def very_ambiguous() -> Prod:  #114 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3c_U3f_U3e))(((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3c_U24)(None,  #115 (line in Coconut source)
+        token("b"))), ((_coconut_op_U3c_U2a)((_coconut_op_U3c_U24)(None,  #116 (line in Coconut source)
+        very_ambiguous), very_ambiguous))), ((_coconut_op_U3c_U2a)((_coconut_op_U3c_U2a)((_coconut_op_U3c_U24)(None,  #117 (line in Coconut source)
+        very_ambiguous), very_ambiguous), very_ambiguous)))),  #118 (line in Coconut source)
+        "s")  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(very_ambiguous)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(very_ambiguous)  #113 (line in Coconut source)
 
 
-def test_very_ambiguous():  #116 (line in Coconut source)
-    assert len(fullParses(parser(very_ambiguous), "b" * 8)[0]) == 2871  #117 (line in Coconut source)
-    assert report(parser(very_ambiguous), "bbb") == Report(3, ["s",], "")  #118 (line in Coconut source)
-    gen = generator(very_ambiguous, "b")  #119 (line in Coconut source)
-    assert [len(exactly(n, gen)) for n in range(8)] == [  #120 (line in Coconut source)
-        len(fullParses(parser(very_ambiguous), "b" * n)[0]) for n in range(8)]  #121 (line in Coconut source)
-
-
-
-in_a_row: Prod = (_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, (_coconut_comma_op)), optional(namedToken("a"))), namedToken("b"))  #125 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #125 (line in Coconut source)
-
-
-@pytest.mark.parametrize("prod", [in_a_row, rule(in_a_row)])  #128 (line in Coconut source)
-def test_optional(prod):  #129 (line in Coconut source)
-    assert fullParses(parser(prod), "b") == ([(nothing, "b"),], Report(1, [], ""))  #130 (line in Coconut source)
-    assert fullParses(parser(prod), "ab") == ([(Just("a"), "b"),], Report(2, [], ""))  #131 (line in Coconut source)
-    assert list(language(generator(prod, "ab"))) == [((nothing, "b"), ["b",]), ((Just("a"), "b"), ["a", "b"])]  #132 (line in Coconut source)
+def test_very_ambiguous():  #122 (line in Coconut source)
+    assert len(fullParses(parser(very_ambiguous), "b" * 8)[0]) == 2871  #123 (line in Coconut source)
+    assert report(parser(very_ambiguous), "bbb") == Report(3, ["s",], "")  #124 (line in Coconut source)
+    gen = generator(very_ambiguous, "b")  #125 (line in Coconut source)
+    assert [len(exactly(n, gen)) for n in range(8)] == [  #126 (line in Coconut source)
+        len(fullParses(parser(very_ambiguous), "b" * n)[0]) for n in range(8)]  #127 (line in Coconut source)
 
 
 
-@pytest.mark.parametrize("prod", [optional(namedToken("a")), rule(optional(namedToken("a")))])  #135 (line in Coconut source)
-def test_only_optional(prod):  #136 (line in Coconut source)
-    assert fullParses(parser(prod), "") == ([nothing,], Report(0, ["a",], ""))  #137 (line in Coconut source)
-    assert fullParses(parser(prod), "a") == ([Just("a"),], Report(1, [], ""))  #138 (line in Coconut source)
-    assert list(language(generator(prod, "ab"))) == [(nothing, []), (Just("a"), ["a",])]  #139 (line in Coconut source)
+in_a_row: Prod = (_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, (_coconut_comma_op)), optional(namedToken("a"))), namedToken("b"))  #131 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #131 (line in Coconut source)
+
+
+@pytest.mark.parametrize("prod", [in_a_row, rule(in_a_row)])  #134 (line in Coconut source)
+def test_optional(prod):  #135 (line in Coconut source)
+    assert fullParses(parser(prod), "b") == ([(nothing, "b"),], Report(1, [], ""))  #136 (line in Coconut source)
+    assert fullParses(parser(prod), "ab") == ([(Just("a"), "b"),], Report(2, [], ""))  #137 (line in Coconut source)
+    assert list(language(generator(prod, "ab"))) == [  #138 (line in Coconut source)
+        ((nothing, "b"), ["b",]), ((Just("a"), "b"), ["a", "b"])]  #139 (line in Coconut source)
 
 
 
-def test_nothing():  #142 (line in Coconut source)
-    assert allParses(parser(T.cast(Prod, empty)), "abc") == ([], Report(0, [], "abc"))  #143 (line in Coconut source)
-    assert list(language(generator(T.cast(Prod, empty), "abc"))) == []  #144 (line in Coconut source)
-    no_items = (_coconut_op_U3c_U2a)(many(T.cast(Prod, (_coconut_op_U2a_U3e)(token("a"), empty))), pure("blah"))  #145 (line in Coconut source)
-    assert allParses(parser(no_items), "bc") == ([([], 0),], Report(0, [], "bc"))  #146 (line in Coconut source)
-    assert upTo(0, generator(rule(lambda: pure(1)), "")) == upTo(1, generator(pure(1), "")) == [(1, []),]  #147 (line in Coconut source)
-    assert exactly(1, generator(pure(1), "")) == exactly(-1, generator(pure(1), "")) == []  #148 (line in Coconut source)
+@pytest.mark.parametrize(  #143 (line in Coconut source)
+    "prod", [optional(namedToken("a")), rule(optional(namedToken("a")))])  #144 (line in Coconut source)
+def test_only_optional(prod):  #146 (line in Coconut source)
+    assert fullParses(parser(prod), "") == ([nothing,], Report(0, ["a",], ""))  #147 (line in Coconut source)
+    assert fullParses(parser(prod), "a") == ([Just("a"),], Report(1, [], ""))  #148 (line in Coconut source)
+    assert list(language(generator(prod, "ab"))) == [(nothing, []), (Just("a"), ["a",])]  #149 (line in Coconut source)
 
 
 
-def test_empty_rules():  #151 (line in Coconut source)
+def test_nothing():  #152 (line in Coconut source)
+    assert allParses(parser(T.cast(Prod, empty)), "abc") == ([], Report(0, [], "abc"))  #153 (line in Coconut source)
+    assert list(language(generator(T.cast(Prod, empty), "abc"))) == []  #154 (line in Coconut source)
+    no_items = (_coconut_op_U3c_U2a)(many(T.cast(Prod, (_coconut_op_U2a_U3e)(token("a"), empty))), pure("blah"))  #155 (line in Coconut source)
+    assert allParses(parser(no_items), "bc") == ([([], 0),], Report(0, [], "bc"))  #156 (line in Coconut source)
+    assert (  #157 (line in Coconut source)
+        upTo(0, generator(rule(lambda: pure(1)), ""))  #158 (line in Coconut source)
+        == upTo(1, generator(pure(1), ""))  #159 (line in Coconut source)
+        == [(1, []),])  #160 (line in Coconut source)
+    assert (  #162 (line in Coconut source)
+        exactly(1, generator(pure(1), "")) == exactly(-1, generator(pure(1), "")) == [])  #163 (line in Coconut source)
+
+
+
+def test_empty_rules():  #167 (line in Coconut source)
 # what matches nothing gives each of its results once
-    bit = nonterminal(lambda: (_coconut_op_U3c_U7c_U3e)(pure(0), pure(1)))  #153 (line in Coconut source)
-    pair = nonterminal(lambda: (_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, (_coconut_comma_op)), ((_coconut_op_U3c_U7c_U3e)(bit, ((_coconut_op_U3c_U24)(2, token("a")))))), bit))  #154 (line in Coconut source)
-    assert sorted(fullParses(parser(pair), "")[0]) == [(0, 0), (0, 1), (1, 0), (1, 1)]  #155 (line in Coconut source)
-    assert sorted(fullParses(parser(pair), "a")[0]) == [(2, 0), (2, 1)]  #156 (line in Coconut source)
+    bit = nonterminal(lambda: (_coconut_op_U3c_U7c_U3e)(pure(0), pure(1)))  #169 (line in Coconut source)
+    pair = nonterminal(lambda: (_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, (_coconut_comma_op)), ((_coconut_op_U3c_U7c_U3e)(bit, ((_coconut_op_U3c_U24)(2, token("a")))))), bit))  #170 (line in Coconut source)
+    assert sorted(fullParses(parser(pair), "")[0]) == [(0, 0), (0, 1), (1, 0), (1, 1)]  #171 (line in Coconut source)
+    assert sorted(fullParses(parser(pair), "a")[0]) == [(2, 0), (2, 1)]  #172 (line in Coconut source)
 # rules that only have results without input by way of each other
-    first = nonterminal(lambda: (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U2a)(second, token("x")), pure(1)))  #158 (line in Coconut source)
-    second = nonterminal(lambda: (_coconut_op_U3c_U7c_U3e)(first, pure(2)))  #159 (line in Coconut source)
-    assert sorted(fullParses(parser(second), "")[0]) == [1, 2]  #160 (line in Coconut source)
-    assert sorted(fullParses(parser(second), "x")[0]) == [1, 2]  #161 (line in Coconut source)
+    first = nonterminal(lambda: (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U2a)(second, token("x")), pure(1)))  #174 (line in Coconut source)
+    second = nonterminal(lambda: (_coconut_op_U3c_U7c_U3e)(first, pure(2)))  #175 (line in Coconut source)
+    assert sorted(fullParses(parser(second), "")[0]) == [1, 2]  #176 (line in Coconut source)
+    assert sorted(fullParses(parser(second), "x")[0]) == [1, 2]  #177 (line in Coconut source)
 
 
 
-def test_no_end():  #164 (line in Coconut source)
-    maybes = nonterminal(lambda: (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, (lambda x, xs: [x, *xs])), optional(token("a"))), maybes), pure([])))  #165 (line in Coconut source)
-    assert report(parser(maybes), "aaa") == Report(3, [], "")  #166 (line in Coconut source)
-    with pytest.raises(NonTermination):  #167 (line in Coconut source)
-        fullParses(parser(maybes), "aaa")  #168 (line in Coconut source)
+def test_no_end():  #180 (line in Coconut source)
+    maybes = nonterminal(lambda: (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(  #181 (line in Coconut source)
+        _coconut_partial(_coconut_partial, (lambda x, xs: [x, *xs])), optional(token("a"))), maybes), pure([])))  #182 (line in Coconut source)
+    assert report(parser(maybes), "aaa") == Report(3, [], "")  #184 (line in Coconut source)
+    with pytest.raises(NonTermination):  #185 (line in Coconut source)
+        fullParses(parser(maybes), "aaa")  #186 (line in Coconut source)
 
 
 
-def test_input():  #171 (line in Coconut source)
+def test_input():  #189 (line in Coconut source)
 # any sequence of tokens, or an iterable without an end
-    words = (_coconut_op_U3c_U2a)(some(satisfy(((lambda _coconut_obj: _coconut_obj.isalpha()) if TYPE_CHECKING else _coconut.operator.methodcaller("isalpha")))), token("."))  #173 (line in Coconut source)
-    assert fullParses(parser(words), "to be .".split()) == ([["to", "be"],], Report(3, [], []))  #174 (line in Coconut source)
-    endless = itertools.chain("ab", itertools.repeat("."))  #175 (line in Coconut source)
-    found, ending = allParses(parser(words), endless)  #176 (line in Coconut source)
-    assert found == [(["a", "b"], 3),] and ending.position == 3  #177 (line in Coconut source)
-    assert list(_coconut_iter_getitem(ending.unconsumed, _coconut.slice(None, 2))) == [".", "."]  #178 (line in Coconut source)
-    assert fullParses(parser(terminal(lambda t: Just(t * 2) if t > 2 else nothing)), (3,)) == ([6,], Report(1, [], ()))  #179 (line in Coconut source)
-    assert fullParses(parser((_coconut_op_U3c_U3e)(list_("abc"), list_("de"))), "abcde")[0] == ["abcde",]  #180 (line in Coconut source)
+    words = (_coconut_op_U3c_U2a)(some(satisfy(((lambda _coconut_obj: _coconut_obj.isalpha()) if TYPE_CHECKING else _coconut.operator.methodcaller("isalpha")))), token("."))  #191 (line in Coconut source)
+    assert fullParses(parser(words), "to be .".split()) == (  #192 (line in Coconut source)
+        [["to", "be"],], Report(3, [], []))  #193 (line in Coconut source)
+    endless = itertools.chain("ab", itertools.repeat("."))  #195 (line in Coconut source)
+    found, ending = allParses(parser(words), endless)  #196 (line in Coconut source)
+    assert found == [(["a", "b"], 3),] and ending.position == 3  #197 (line in Coconut source)
+    assert list(_coconut_iter_getitem(ending.unconsumed, _coconut.slice(None, 2))) == [".", "."]  #198 (line in Coconut source)
+    assert (  #199 (line in Coconut source)
+        fullParses(parser(terminal(lambda t: Just(t * 2) if t > 2 else nothing)), (3,))  #200 (line in Coconut source)
+        == ([6,], Report(1, [], ())))  #201 (line in Coconut source)
+    assert fullParses(parser((_coconut_op_U3c_U3e)(list_("abc"), list_("de"))), "abcde")[0] == ["abcde",]  #203 (line in Coconut source)
 
 
 
-def test_steps():  #183 (line in Coconut source)
-    _coconut_case_match_to_0 = parser(some(token("a")))("aab")  #184 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #185 (line in Coconut source)
-    if TYPE_CHECKING:  #185 (line in Coconut source)
-        _coconut_match_set_name_results = _coconut_sentinel  #185 (line in Coconut source)
-        _coconut_match_set_name_rest = _coconut_sentinel  #185 (line in Coconut source)
-        _coconut_match_set_name_following = _coconut_sentinel  #185 (line in Coconut source)
-        results = _coconut_sentinel  #185 (line in Coconut source)
-        rest = _coconut_sentinel  #185 (line in Coconut source)
-        following = _coconut_sentinel  #185 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Parsed):  #185 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Parsed, 'Parsed', 4)  # type: _coconut_matched_fields  #185 (line in Coconut source)
-        if (_coconut_match_temp_0 is not None) and (_coconut_match_temp_0[1] == 1):  #185 (line in Coconut source)
-            _coconut_match_set_name_results = _coconut_match_temp_0[0]  #185 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_match_temp_0[2]  #185 (line in Coconut source)
-            _coconut_match_set_name_following = _coconut_match_temp_0[3]  #185 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #185 (line in Coconut source)
-    if _coconut_case_match_check_0:  #185 (line in Coconut source)
-        results = _coconut_match_set_name_results  #185 (line in Coconut source)
-        rest = _coconut_match_set_name_rest  #185 (line in Coconut source)
-        following = _coconut_match_set_name_following  #185 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #185 (line in Coconut source)
-        assert results() == [["a",],] and rest() == "ab"  #186 (line in Coconut source)
-        second = following()  #187 (line in Coconut source)
-        assert (isinstance)(second, Parsed) and second is following()  #188 (line in Coconut source)
-        assert second.next() == Ended(Report(2, [], "b"))  #189 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #190 (line in Coconut source)
-        assert False  #191 (line in Coconut source)
+def test_steps():  #206 (line in Coconut source)
+    _coconut_case_match_to_0 = parser(some(token("a")))("aab")  #207 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #208 (line in Coconut source)
+    if TYPE_CHECKING:  #208 (line in Coconut source)
+        _coconut_match_set_name_results = _coconut_sentinel  #208 (line in Coconut source)
+        _coconut_match_set_name_rest = _coconut_sentinel  #208 (line in Coconut source)
+        _coconut_match_set_name_following = _coconut_sentinel  #208 (line in Coconut source)
+        results = _coconut_sentinel  #208 (line in Coconut source)
+        rest = _coconut_sentinel  #208 (line in Coconut source)
+        following = _coconut_sentinel  #208 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Parsed):  #208 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Parsed, 'Parsed', 4)  # type: _coconut_matched_fields  #208 (line in Coconut source)
+        if (_coconut_match_temp_0 is not None) and (_coconut_match_temp_0[1] == 1):  #208 (line in Coconut source)
+            _coconut_match_set_name_results = _coconut_match_temp_0[0]  #208 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut_match_temp_0[2]  #208 (line in Coconut source)
+            _coconut_match_set_name_following = _coconut_match_temp_0[3]  #208 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #208 (line in Coconut source)
+    if _coconut_case_match_check_0:  #208 (line in Coconut source)
+        results = _coconut_match_set_name_results  #208 (line in Coconut source)
+        rest = _coconut_match_set_name_rest  #208 (line in Coconut source)
+        following = _coconut_match_set_name_following  #208 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #208 (line in Coconut source)
+        assert results() == [["a",],] and rest() == "ab"  #209 (line in Coconut source)
+        second = following()  #210 (line in Coconut source)
+        assert (isinstance)(second, Parsed) and second is following()  #211 (line in Coconut source)
+        assert second.next() == Ended(Report(2, [], "b"))  #212 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #213 (line in Coconut source)
+        assert False  #214 (line in Coconut source)
 
 
 
-def test_grammar():  #194 (line in Coconut source)
-    @do  #195 (line in Coconut source)
-    async def lists() -> Grammar[Prod[T.List[str]]]:  #196 (line in Coconut source)
-        item = await rule((_coconut_op_U3c_U7c_U3e)(namedToken("a"), namedToken("b")))  #197 (line in Coconut source)
-        items = await mfix(lambda xs: rule(lambda: (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, (lambda x, rest: [x, *rest])), item), xs()), pure([]))))  #198 (line in Coconut source)
-        return pure(named(items, "items"))  #199 (line in Coconut source)
+def test_grammar():  #217 (line in Coconut source)
+    @do  #218 (line in Coconut source)
+    async def lists() -> Grammar[Prod[T.List[str]]]:  #219 (line in Coconut source)
+        item = await rule((_coconut_op_U3c_U7c_U3e)(namedToken("a"), namedToken("b")))  #220 (line in Coconut source)
+        items = await mfix(  #221 (line in Coconut source)
+            lambda xs: rule(lambda: (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, (lambda x, rest: [x, *rest])), item), xs()), pure([]))))  #222 (line in Coconut source)
+        return pure(named(items, "items"))  #224 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(lists, None, lambda: {"Grammar": lambda: Grammar, "Prod": lambda: Prod, "T": lambda: T, "str": lambda: str})  #195 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(lists, None, lambda: {"Grammar": lambda: Grammar, "Prod": lambda: Prod, "T": lambda: T, "str": lambda: str})  #218 (line in Coconut source)
 
 
-    text = "ababbbaaabaa"  #201 (line in Coconut source)
-    assert fullParses(parser(lists()), text)[0] == [list(text),]  #202 (line in Coconut source)
-    assert len(upTo(4, generator(lists(), "ab"))) == 31  #203 (line in Coconut source)
-    found = [("".join(x), "".join(ts)) for x, ts in _coconut_iter_getitem(language(generator(lists(), "ab")), _coconut.slice(None, 1000))]  #204 (line in Coconut source)
-    assert len(set(found)) == 1000 and all((x == ts for x, ts in found))  #205 (line in Coconut source)
-
-
-
-def test_long():  #208 (line in Coconut source)
-    xs = nonterminal(lambda: (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, (lambda _, n: n + 1)), token("a")), xs), pure(0)))  #209 (line in Coconut source)
-    assert fullParses(parser(xs), "a" * 5000)[0] == [5000,]  #210 (line in Coconut source)
-    ends = nonterminal(lambda: (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, (lambda _, n: n + 1)), token("a")), ends), ((_coconut_op_U3c_U24)(0, token("b")))))  #211 (line in Coconut source)
-    assert fullParses(parser(ends), "a" * 5000 + "b")[0] == [5000,]  #212 (line in Coconut source)
-    assert fullParses(parser(many(token("a"))), "a" * 5000)[0] == [["a",] * 5000,]  #213 (line in Coconut source)
-    assert fullParses(parser(list_("ab" * 3000)), "ab" * 3000)[0] == ["ab" * 3000,]  #214 (line in Coconut source)
-    nested = nonterminal(lambda: (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U2a)((_coconut_op_U2a_U3e)(token("("), nested), token(")")), token("x")))  #215 (line in Coconut source)
-    assert fullParses(parser(nested), "(" * 3000 + "x" + ")" * 3000)[0] == ["x",]  #216 (line in Coconut source)
+    text = "ababbbaaabaa"  #226 (line in Coconut source)
+    assert fullParses(parser(lists()), text)[0] == [list(text),]  #227 (line in Coconut source)
+    assert len(upTo(4, generator(lists(), "ab"))) == 31  #228 (line in Coconut source)
+    found = [  #229 (line in Coconut source)
+        ("".join(x), "".join(ts)) for x, ts in _coconut_iter_getitem(language(generator(lists(), "ab")), _coconut.slice(None, 1000))]  #230 (line in Coconut source)
+    assert len(set(found)) == 1000 and all((x == ts for x, ts in found))  #232 (line in Coconut source)
 
 
 
-@_coconut_tco  #219 (line in Coconut source)
-def ways(text, rules, line):  #219 (line in Coconut source)
-    """Every way to match a line of a grammar, found by trying all of them."""  #220 (line in Coconut source)
-    while True:  #219 (line in Coconut source)
-        if not line:  #221 (line in Coconut source)
-            return 0 + (not text)  #222 (line in Coconut source)
-        first, *rest = line  #223 (line in Coconut source)
-        if first.islower():  #224 (line in Coconut source)
-            if text[:1] == first:  #225 (line in Coconut source)
-                try:  #225 (line in Coconut source)
-                    _coconut_tre_check_0 = ways is _coconut_recursive_func_0  #225 (line in Coconut source)
-                except _coconut.NameError:  #225 (line in Coconut source)
-                    _coconut_tre_check_0 = False  #225 (line in Coconut source)
-                if _coconut_tre_check_0:  #225 (line in Coconut source)
-                    (text, rules, line,) = (text[1:], rules, rest,)  #225 (line in Coconut source)
-                    continue  #225 (line in Coconut source)
-                else:  #225 (line in Coconut source)
-                    return _coconut_tail_call_of(ways)(text[1:], rules, rest)  #225 (line in Coconut source)
-            return 0  #225 (line in Coconut source)
-        begin = [sum((ways(text[:i], rules, option) for option in rules[first])) for i in range(len(text) + 1)]  #226 (line in Coconut source)
-        return sum((n * ways(text[i:], rules, rest) for i, n in enumerate(begin) if n))  #227 (line in Coconut source)
-        return None  #219 (line in Coconut source)
-
-
-_coconut_recursive_func_0 = ways  #219 (line in Coconut source)
-
-
-@pytest.mark.parametrize(  #230 (line in Coconut source)
-    "rules", [  #231 (line in Coconut source)
-        {"S": ["aS", "b", "Ab"], "A": ["", "a", "aA"]},  #233 (line in Coconut source)
-        {"S": ["AB", "BA"], "A": ["", "aA"], "B": ["", "bB", "b"]},  #234 (line in Coconut source)
-        {"S": ["aSbC", "", "C"], "C": ["", "a", "cC"]},  #235 (line in Coconut source)
-        {"S": ["CaC", "bS", "cS"], "C": ["D", "ab", ""], "D": ["", "b"]},  #236 (line in Coconut source)
-        {"S": ["bSa", "b", "Aa"], "A": ["b", "ab", "aAb", "aS"]}])  #237 (line in Coconut source)
-def test_against_trying_everything(rules):  #240 (line in Coconut source)
-    def line_of(line):  #241 (line in Coconut source)
-        return reduce(lambda q, c: (_coconut_op_U3c_U2a)(q, (prods[c] if c.isupper() else token(c))), line, pure(line))  #241 (line in Coconut source)
-
-
-    def options_of(key):  #243 (line in Coconut source)
-        return reduce(lambda p, line: (_coconut_op_U3c_U7c_U3e)(p, line_of(line)), rules[key], empty)  #243 (line in Coconut source)
-
-
-    prods = {key: nonterminal(_coconut_partial(options_of, key)) for key in rules}  #245 (line in Coconut source)
-    for_all = [  #246 (line in Coconut source)
-        (text, len(fullParses(parser(prods["S"]), text)[0]), sum((ways(text, rules, line) for line in rules["S"])))  #247 (line in Coconut source)
-        for n in range(6) for text in map("".join, itertools.product("abc", repeat=n))]  #248 (line in Coconut source)
-    assert [(text, found) for text, found, _ in for_all] == [(text, every) for text, _, every in for_all]  #250 (line in Coconut source)
-    assert any((every > 1 for _, _, every in for_all))  #251 (line in Coconut source)
+def test_long():  #235 (line in Coconut source)
+    xs = nonterminal(lambda: (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, (lambda _, n: n + 1)), token("a")), xs), pure(0)))  #236 (line in Coconut source)
+    assert fullParses(parser(xs), "a" * 5000)[0] == [5000,]  #237 (line in Coconut source)
+    ends = nonterminal(lambda: (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(  #238 (line in Coconut source)
+        _coconut_partial(_coconut_partial, (lambda _, n: n + 1)), token("a")), ends), ((_coconut_op_U3c_U24)(0, token("b")))))  #239 (line in Coconut source)
+    assert fullParses(parser(ends), "a" * 5000 + "b")[0] == [5000,]  #241 (line in Coconut source)
+    assert fullParses(parser(many(token("a"))), "a" * 5000)[0] == [["a",] * 5000,]  #242 (line in Coconut source)
+    assert fullParses(parser(list_("ab" * 3000)), "ab" * 3000)[0] == ["ab" * 3000,]  #243 (line in Coconut source)
+    nested = nonterminal(lambda: (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U2a)((_coconut_op_U2a_U3e)(token("("), nested), token(")")), token("x")))  #244 (line in Coconut source)
+    assert fullParses(parser(nested), "(" * 3000 + "x" + ")" * 3000)[0] == ["x",]  #245 (line in Coconut source)
 
 
 
-class App(_coconut.collections.namedtuple("App", ('func', 'args'))):  #254 (line in Coconut source)
-    __slots__ = ()  #254 (line in Coconut source)
-    _coconut_is_data = True  #254 (line in Coconut source)
-    __match_args__ = ('func', 'args')  #254 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #254 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #254 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #254 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #254 (line in Coconut source)
-    def __eq__(self, other):  #254 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #254 (line in Coconut source)
-    def __hash__(self):  #254 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #254 (line in Coconut source)
-    if not TYPE_CHECKING:  #254 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #254 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #254 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #254 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #254 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #254 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (func, args,) = _coconut.data_field_getters(2)  #254 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #254 (line in Coconut source)
+@_coconut_tco  #248 (line in Coconut source)
+def ways(text, rules, line):  #248 (line in Coconut source)
+    """Every way to match a line of a grammar, found by trying all of them."""  #249 (line in Coconut source)
+    while True:  #248 (line in Coconut source)
+        if not line:  #250 (line in Coconut source)
+            return 0 + (not text)  #251 (line in Coconut source)
+        first, *rest = line  #252 (line in Coconut source)
+        if first.islower():  #253 (line in Coconut source)
+            if text[:1] == first:  #254 (line in Coconut source)
+                try:  #254 (line in Coconut source)
+                    _coconut_tre_check_0 = ways is _coconut_recursive_func_0  #254 (line in Coconut source)
+                except _coconut.NameError:  #254 (line in Coconut source)
+                    _coconut_tre_check_0 = False  #254 (line in Coconut source)
+                if _coconut_tre_check_0:  #254 (line in Coconut source)
+                    (text, rules, line,) = (text[1:], rules, rest,)  #254 (line in Coconut source)
+                    continue  #254 (line in Coconut source)
+                else:  #254 (line in Coconut source)
+                    return _coconut_tail_call_of(ways)(text[1:], rules, rest)  #254 (line in Coconut source)
+            return 0  #254 (line in Coconut source)
+        begin = [  #255 (line in Coconut source)
+            sum((ways(text[:i], rules, option) for option in rules[first]))  #256 (line in Coconut source)
+            for i in range(len(text) + 1)]  #257 (line in Coconut source)
+        return sum((n * ways(text[i:], rules, rest) for i, n in enumerate(begin) if n))  #259 (line in Coconut source)
+        return None  #248 (line in Coconut source)
+
+
+_coconut_recursive_func_0 = ways  #248 (line in Coconut source)
+
+
+@pytest.mark.parametrize(  #262 (line in Coconut source)
+    "rules", [  #263 (line in Coconut source)
+        {"S": ["aS", "b", "Ab"], "A": ["", "a", "aA"]},  #265 (line in Coconut source)
+        {"S": ["AB", "BA"], "A": ["", "aA"], "B": ["", "bB", "b"]},  #266 (line in Coconut source)
+        {"S": ["aSbC", "", "C"], "C": ["", "a", "cC"]},  #267 (line in Coconut source)
+        {"S": ["CaC", "bS", "cS"], "C": ["D", "ab", ""], "D": ["", "b"]},  #268 (line in Coconut source)
+        {"S": ["bSa", "b", "Aa"], "A": ["b", "ab", "aAb", "aS"]}])  #269 (line in Coconut source)
+def test_against_trying_everything(rules):  #272 (line in Coconut source)
+    def line_of(line):  #273 (line in Coconut source)
+        return reduce(  #273 (line in Coconut source)
+            lambda q, c: (_coconut_op_U3c_U2a)(q, (prods[c] if c.isupper() else token(c))), line, pure(line))  #274 (line in Coconut source)
+
+
+    def options_of(key):  #277 (line in Coconut source)
+        return reduce(lambda p, line: (_coconut_op_U3c_U7c_U3e)(p, line_of(line)), rules[key], empty)  #277 (line in Coconut source)
+
+
+    prods = {key: nonterminal(_coconut_partial(options_of, key)) for key in rules}  #279 (line in Coconut source)
+    for_all = [(  #280 (line in Coconut source)
+            text,  #282 (line in Coconut source)
+            len(fullParses(parser(prods["S"]), text)[0]),  #283 (line in Coconut source)
+            sum((ways(text, rules, line) for line in rules["S"])))  #284 (line in Coconut source)
+        for n in range(6) for text in map("".join, itertools.product("abc", repeat=n))]  #286 (line in Coconut source)
+    assert [(text, found) for text, found, _ in for_all] == [  #288 (line in Coconut source)
+        (text, every) for text, _, every in for_all]  #289 (line in Coconut source)
+    assert any((every > 1 for _, _, every in for_all))  #291 (line in Coconut source)
 
 
 
-if_else = [Just("if"), nothing, Just("then"), nothing, Just("else"), nothing]  #257 (line in Coconut source)
-prefix = [Just("prefix"), nothing]  #258 (line in Coconut source)
-postfix = [nothing, Just("postfix")]  #259 (line in Coconut source)
-infix1 = [nothing, Just("infix1"), nothing]  #260 (line in Coconut source)
-infix2 = [nothing, Just("infix2"), nothing]  #261 (line in Coconut source)
-closed = [Just("["), nothing, Just("]")]  #262 (line in Coconut source)
-
-rows = [  #264 (line in Coconut source)
-    [(if_else, RightAssoc()),],  #265 (line in Coconut source)
-    [(prefix, RightAssoc()),],  #266 (line in Coconut source)
-    [(postfix, LeftAssoc()),],  #267 (line in Coconut source)
-    [(infix1, LeftAssoc()),],  #268 (line in Coconut source)
-    [(infix2, RightAssoc()),],  #269 (line in Coconut source)
-    [(closed, NonAssoc()),]]  #270 (line in Coconut source)
-
-
-def tokens_of(holey):  #274 (line in Coconut source)
-    return [part.__fmap__(token) for part in holey]  #274 (line in Coconut source)
-
-
-
-mixfix = mixfixExpression([[(tokens_of(x), assoc) for x, assoc in row] for row in rows], namedToken("x"), App)  #277 (line in Coconut source)
-
-
-@pytest.mark.parametrize(  #280 (line in Coconut source)
-    "text, expected", [  #281 (line in Coconut source)
-        ("if x then x else x", App(if_else, ["x", "x", "x"])),  #283 (line in Coconut source)
-        ("prefix x postfix", App(prefix, [App(postfix, ["x",]),])),  #284 (line in Coconut source)
-        ("x infix1 x infix2 x", App(infix1, ["x", App(infix2, ["x", "x"])])),  #285 (line in Coconut source)
-        ("x infix1 x infix1 x", App(infix1, [App(infix1, ["x", "x"]), "x"])),  #286 (line in Coconut source)
-        ("x infix2 x infix2 x", App(infix2, ["x", App(infix2, ["x", "x"])])),  #287 (line in Coconut source)
-        ("[ if x then x else x ]", App(closed, [App(if_else, ["x", "x", "x"]),]))])  #288 (line in Coconut source)
-def test_mixfix(text, expected):  #291 (line in Coconut source)
-    found, ending = fullParses(parser(mixfix), text.split())  #292 (line in Coconut source)
-    assert found == [expected,] and ending.unconsumed == []  #293 (line in Coconut source)
+class App(_coconut.collections.namedtuple("App", ('func', 'args'))):  #294 (line in Coconut source)
+    __slots__ = ()  #294 (line in Coconut source)
+    _coconut_is_data = True  #294 (line in Coconut source)
+    __match_args__ = ('func', 'args')  #294 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #294 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #294 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #294 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #294 (line in Coconut source)
+    def __eq__(self, other):  #294 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #294 (line in Coconut source)
+    def __hash__(self):  #294 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #294 (line in Coconut source)
+    if not TYPE_CHECKING:  #294 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #294 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #294 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #294 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #294 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #294 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (func, args,) = _coconut.data_field_getters(2)  #294 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #294 (line in Coconut source)
 
 
 
-@pytest.mark.parametrize(  #296 (line in Coconut source)
-    "assoc, text, expected", [  #297 (line in Coconut source)
-        (LeftAssoc(), "+ + 5 6 7", []),  #299 (line in Coconut source)
-        (LeftAssoc(), "+ 5 + 6 7", []),  #300 (line in Coconut source)
-        (LeftAssoc(), "+ 5 6", [Add("5", "6"),]),  #301 (line in Coconut source)
-        (RightAssoc(), "+ + 5 6 7", [Add(Add("5", "6"), "7"),]),  #302 (line in Coconut source)
-        (RightAssoc(), "+ 5 + 6 7", [Add("5", Add("6", "7")),]),  #303 (line in Coconut source)
-        (NonAssoc(), "+ + 5 6 7", [Add(Add("5", "6"), "7"),]),  #304 (line in Coconut source)
-        (NonAssoc(), "+ 5 6", [Add("5", "6"),])])  #305 (line in Coconut source)
-def test_holes_in_a_row(assoc, text, expected):  #308 (line in Coconut source)
-    plus = [Just(token("+")), nothing, nothing]  #309 (line in Coconut source)
-    grammar = mixfixExpressionSeparate([[(plus, assoc, lambda _, xs: Add(*xs)),],], satisfy(_coconut_partial((_coconut.operator.ne), "+")))  #310 (line in Coconut source)
-    assert fullParses(parser(grammar), text.split())[0] == expected  #311 (line in Coconut source)
+if_else = [Just("if"), nothing, Just("then"), nothing, Just("else"), nothing]  #297 (line in Coconut source)
+prefix = [Just("prefix"), nothing]  #298 (line in Coconut source)
+postfix = [nothing, Just("postfix")]  #299 (line in Coconut source)
+infix1 = [nothing, Just("infix1"), nothing]  #300 (line in Coconut source)
+infix2 = [nothing, Just("infix2"), nothing]  #301 (line in Coconut source)
+closed = [Just("["), nothing, Just("]")]  #302 (line in Coconut source)
+
+rows = [  #304 (line in Coconut source)
+    [(if_else, RightAssoc()),],  #305 (line in Coconut source)
+    [(prefix, RightAssoc()),],  #306 (line in Coconut source)
+    [(postfix, LeftAssoc()),],  #307 (line in Coconut source)
+    [(infix1, LeftAssoc()),],  #308 (line in Coconut source)
+    [(infix2, RightAssoc()),],  #309 (line in Coconut source)
+    [(closed, NonAssoc()),]]  #310 (line in Coconut source)
+
+
+def tokens_of(holey):  #314 (line in Coconut source)
+    return [part.__fmap__(token) for part in holey]  #314 (line in Coconut source)
+
+
+
+mixfix = mixfixExpression(  #317 (line in Coconut source)
+    [[(tokens_of(x), assoc) for x, assoc in row] for row in rows], namedToken("x"), App)  #318 (line in Coconut source)
+
+
+@pytest.mark.parametrize(  #322 (line in Coconut source)
+    "text, expected", [  #323 (line in Coconut source)
+        ("if x then x else x", App(if_else, ["x", "x", "x"])),  #325 (line in Coconut source)
+        ("prefix x postfix", App(prefix, [App(postfix, ["x",]),])),  #326 (line in Coconut source)
+        ("x infix1 x infix2 x", App(infix1, ["x", App(infix2, ["x", "x"])])),  #327 (line in Coconut source)
+        ("x infix1 x infix1 x", App(infix1, [App(infix1, ["x", "x"]), "x"])),  #328 (line in Coconut source)
+        ("x infix2 x infix2 x", App(infix2, ["x", App(infix2, ["x", "x"])])),  #329 (line in Coconut source)
+        ("[ if x then x else x ]", App(closed, [App(if_else, ["x", "x", "x"]),]))])  #330 (line in Coconut source)
+def test_mixfix(text, expected):  #333 (line in Coconut source)
+    found, ending = fullParses(parser(mixfix), text.split())  #334 (line in Coconut source)
+    assert found == [expected,] and ending.unconsumed == []  #335 (line in Coconut source)
+
+
+
+@pytest.mark.parametrize(  #338 (line in Coconut source)
+    "assoc, text, expected", [  #339 (line in Coconut source)
+        (LeftAssoc(), "+ + 5 6 7", []),  #341 (line in Coconut source)
+        (LeftAssoc(), "+ 5 + 6 7", []),  #342 (line in Coconut source)
+        (LeftAssoc(), "+ 5 6", [Add("5", "6"),]),  #343 (line in Coconut source)
+        (RightAssoc(), "+ + 5 6 7", [Add(Add("5", "6"), "7"),]),  #344 (line in Coconut source)
+        (RightAssoc(), "+ 5 + 6 7", [Add("5", Add("6", "7")),]),  #345 (line in Coconut source)
+        (NonAssoc(), "+ + 5 6 7", [Add(Add("5", "6"), "7"),]),  #346 (line in Coconut source)
+        (NonAssoc(), "+ 5 6", [Add("5", "6"),])])  #347 (line in Coconut source)
+def test_holes_in_a_row(assoc, text, expected):  #350 (line in Coconut source)
+    plus = [Just(token("+")), nothing, nothing]  #351 (line in Coconut source)
+    grammar = mixfixExpressionSeparate(  #352 (line in Coconut source)
+        [[(plus, assoc, lambda _, xs: Add(*xs)),],], satisfy(_coconut_partial((_coconut.operator.ne), "+")))  #353 (line in Coconut source)
+    assert fullParses(parser(grammar), text.split())[0] == expected  #355 (line in Coconut source)

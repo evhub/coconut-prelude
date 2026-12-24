@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6fbece59
+# __coconut_hash__ = 0x9296ffb5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/Parsec/Language.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -161,44 +161,75 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #50 (l
 haskell98Def: LanguageDef = haskellStyle._replace(  #59 (line in Coconut source)
     reservedOpNames=("::", "..", "=", "\\", "|", "<-", "->", "@", "~", "=>"),  #60 (line in Coconut source)
     reservedNames=(  #61 (line in Coconut source)
-        "let", "in", "case", "of", "if", "then", "else", "data", "type", "class", "default", "deriving", "do",  #62 (line in Coconut source)
-        "import", "infix", "infixl", "infixr", "instance", "module", "newtype", "where", "primitive"))  #63 (line in Coconut source)
+        "let",  #62 (line in Coconut source)
+        "in",  #63 (line in Coconut source)
+        "case",  #64 (line in Coconut source)
+        "of",  #65 (line in Coconut source)
+        "if",  #66 (line in Coconut source)
+        "then",  #67 (line in Coconut source)
+        "else",  #68 (line in Coconut source)
+        "data",  #69 (line in Coconut source)
+        "type",  #70 (line in Coconut source)
+        "class",  #71 (line in Coconut source)
+        "default",  #72 (line in Coconut source)
+        "deriving",  #73 (line in Coconut source)
+        "do",  #74 (line in Coconut source)
+        "import",  #75 (line in Coconut source)
+        "infix",  #76 (line in Coconut source)
+        "infixl",  #77 (line in Coconut source)
+        "infixr",  #78 (line in Coconut source)
+        "instance",  #79 (line in Coconut source)
+        "module",  #80 (line in Coconut source)
+        "newtype",  #81 (line in Coconut source)
+        "where",  #82 (line in Coconut source)
+        "primitive"))  #83 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #59 (line in Coconut source)
 
 #: haskellDef :: LanguageDef st
 #: -- Haskell 98 plus GHC's extra reserved words and # in identifiers
-haskellDef: LanguageDef = haskell98Def._replace(  #69 (line in Coconut source)
-    identLetter=(_alt)(_ident_letter, char("#")),  #70 (line in Coconut source)
-    reservedNames=tuple(haskell98Def.reservedNames) + (  #71 (line in Coconut source)
-        "foreign", "import", "export", "primitive", "_ccall_", "_casm_", "forall"))  #72 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #69 (line in Coconut source)
+haskellDef: LanguageDef = haskell98Def._replace(  #89 (line in Coconut source)
+    identLetter=(_alt)(_ident_letter, char("#")),  #90 (line in Coconut source)
+    reservedNames=tuple(haskell98Def.reservedNames) + (  #91 (line in Coconut source)
+        "foreign", "import", "export", "primitive", "_ccall_", "_casm_", "forall"))  #92 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #89 (line in Coconut source)
 
 
 #: mondrianDef :: LanguageDef st
-mondrianDef: LanguageDef = javaStyle._replace(  #78 (line in Coconut source)
-    reservedNames=(  #79 (line in Coconut source)
-        "case", "class", "default", "extends", "import", "in", "infix", "instance", "let", "new", "of", "package"),  #80 (line in Coconut source)
-    caseSensitive=True)  #82 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #78 (line in Coconut source)
+mondrianDef: LanguageDef = javaStyle._replace(  #98 (line in Coconut source)
+    reservedNames=(  #99 (line in Coconut source)
+        "case",  #100 (line in Coconut source)
+        "class",  #101 (line in Coconut source)
+        "default",  #102 (line in Coconut source)
+        "extends",  #103 (line in Coconut source)
+        "import",  #104 (line in Coconut source)
+        "in",  #105 (line in Coconut source)
+        "infix",  #106 (line in Coconut source)
+        "instance",  #107 (line in Coconut source)
+        "let",  #108 (line in Coconut source)
+        "new",  #109 (line in Coconut source)
+        "of",  #110 (line in Coconut source)
+        "package"),  #111 (line in Coconut source)
+    caseSensitive=True)  #113 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #98 (line in Coconut source)
 
 #: haskell :: TokenParser st
 #: -- a lexer for Haskell
-haskell: GenTokenParser = makeTokenParser(haskellDef)  #87 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #87 (line in Coconut source)
+haskell: GenTokenParser = makeTokenParser(haskellDef)  #118 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #118 (line in Coconut source)
 
 #: mondrian :: TokenParser st
-mondrian: GenTokenParser = makeTokenParser(mondrianDef)  #90 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #90 (line in Coconut source)
+mondrian: GenTokenParser = makeTokenParser(mondrianDef)  #121 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #121 (line in Coconut source)
 
 
-__all__ = [  #93 (line in Coconut source)
-    "LanguageDef",  #94 (line in Coconut source)
-    "GenLanguageDef",  #95 (line in Coconut source)
-    "emptyDef",  #96 (line in Coconut source)
-    "haskellStyle",  #97 (line in Coconut source)
-    "javaStyle",  #98 (line in Coconut source)
-    "haskell98Def",  #99 (line in Coconut source)
-    "haskellDef",  #100 (line in Coconut source)
-    "mondrianDef",  #101 (line in Coconut source)
-    "haskell",  #102 (line in Coconut source)
-    "mondrian"]  #103 (line in Coconut source)
+__all__ = [  #124 (line in Coconut source)
+    "LanguageDef",  #125 (line in Coconut source)
+    "GenLanguageDef",  #126 (line in Coconut source)
+    "emptyDef",  #127 (line in Coconut source)
+    "haskellStyle",  #128 (line in Coconut source)
+    "javaStyle",  #129 (line in Coconut source)
+    "haskell98Def",  #130 (line in Coconut source)
+    "haskellDef",  #131 (line in Coconut source)
+    "mondrianDef",  #132 (line in Coconut source)
+    "haskell",  #133 (line in Coconut source)
+    "mondrian"]  #134 (line in Coconut source)

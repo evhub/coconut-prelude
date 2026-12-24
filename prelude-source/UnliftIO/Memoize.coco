@@ -33,7 +33,9 @@ data Memoized[A](io: T.Any) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> Memoized[B] = Memoized(IO(() => x))
 
-    def __bind__[B](self, func: A -> Memoized[B]) -> Memoized[B] = Memoized(self.io `bind` (func ..> .io))
+    def __bind__[B](self, func: A -> Memoized[B]) -> Memoized[B] = Memoized(
+        self.io `bind` (func ..> .io)
+    )
 
     def __repr__(self) -> str = "<<Memoized>>"
 
@@ -53,7 +55,9 @@ def memoizeRef(m: T.Any) -> T.Any =
     """
     withRunInIO(run => newIORef(nothing) |> fmap$(ref => Memoized(
         readIORef(ref) `bind` (known => maybe(
-            tryAny(run(m)) `bind` (result => writeIORef(ref, Just(result)) |> fmap$(const(result))),
+            tryAny(run(m)) `bind` (
+                result => writeIORef(ref, Just(result)) |> fmap$(const(result))
+            ),
             result => IO(() => result),
             known,
         )) `bind` fromEither
@@ -67,7 +71,12 @@ def memoizeMVar(m: T.Any) -> T.Any =
     --  the action
     """
     withRunInIO(run => newMVar(nothing) |> fmap$(var => Memoized(
-        modifyMVar(var, known => maybe(tryAny(run(m)), result => IO(() => result), known) |> fmap$(_known))
+        modifyMVar(
+            var,
+            known => maybe(tryAny(run(m)), result => IO(() => result), known) |> fmap$(
+                _known
+            ),
+        )
         `bind` fromEither
     )))
 

@@ -1,7 +1,17 @@
 import typing as T
 import pytest
 
-from prelude import Either, Left, Right, error, Just, mconcat, mempty, nothing, operator <>
+from prelude import (
+    Either,
+    Left,
+    Right,
+    error,
+    Just,
+    mconcat,
+    mempty,
+    nothing,
+    operator <>,
+)
 from prelude.Commonmark import (
     Html,
     RangedHtml,
@@ -52,7 +62,12 @@ from prelude.Commonmark.Extensions import (
 )
 from prelude.Commonmark.Entity import lookupEntity
 from prelude.Commonmark.Inlines import FormattingSpec
-from prelude.Commonmark.ReferenceMap import LinkInfo, emptyReferenceMap, insertReference, lookupReference
+from prelude.Commonmark.ReferenceMap import (
+    LinkInfo,
+    emptyReferenceMap,
+    insertReference,
+    lookupReference,
+)
 from prelude.Commonmark.Syntax import SyntaxSpec
 from prelude.Text.Parsec import ParseError
 from prelude.Text.Emoji import aliasesFromEmoji, emojiFromAlias, replaceEmojis
@@ -65,7 +80,16 @@ def parsed[A](result: Either[ParseError, A]) -> A =
 
 
 def html(text: str, *specs: SyntaxSpec) -> str =
-    renderHtml(parsed(commonmarkWith(Html, T.cast(SyntaxSpec, mconcat([*specs, defaultSyntaxSpec])), "test", text)))
+    renderHtml(
+        parsed(
+            commonmarkWith(
+                Html,
+                T.cast(SyntaxSpec, mconcat([*specs, defaultSyntaxSpec])),
+                "test",
+                text,
+            )
+        )
+    )
 
 
 @pytest.mark.parametrize(
@@ -73,20 +97,35 @@ def html(text: str, *specs: SyntaxSpec) -> str =
     [
         ("", ""),
         ("Hello\nthere", "<p>Hello\nthere</p>\n"),
-        ("# One\n\n### Three ###\n####### Seven", "<h1>One</h1>\n<h3>Three</h3>\n<p>####### Seven</p>\n"),
+        (
+            "# One\n\n### Three ###\n####### Seven",
+            "<h1>One</h1>\n<h3>Three</h3>\n<p>####### Seven</p>\n",
+        ),
         ("Title\n=====\nLess\n---", "<h1>Title</h1>\n<h2>Less</h2>\n"),
         ("* * *\n___\n--\n", "<hr />\n<hr />\n<p>--</p>\n"),
-        ("    a\tb\n\n      c\n\nd", "<pre><code>a\tb\n\n  c\n</code></pre>\n<p>d</p>\n"),
-        ("```py x\na < b\n```\n", '<pre><code class="language-py">a &lt; b\n</code></pre>\n'),
+        (
+            "    a\tb\n\n      c\n\nd",
+            "<pre><code>a\tb\n\n  c\n</code></pre>\n<p>d</p>\n",
+        ),
+        (
+            "```py x\na < b\n```\n",
+            '<pre><code class="language-py">a &lt; b\n</code></pre>\n',
+        ),
         ("~~~\n```\n~~~~\nafter", "<pre><code>```\n</code></pre>\n<p>after</p>\n"),
-        ("> a\nb\n> > c\n", "<blockquote>\n<p>a\nb</p>\n<blockquote>\n<p>c</p>\n</blockquote>\n</blockquote>\n"),
+        (
+            "> a\nb\n> > c\n",
+            "<blockquote>\n<p>a\nb</p>\n<blockquote>\n<p>c</p>\n</blockquote>\n</blockquote>\n",
+        ),
         ("- a\n- b\n", "<ul>\n<li>a\n</li>\n<li>b\n</li>\n</ul>\n"),
         ("- a\n\n- b\n", "<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n</ul>\n"),
         (
             "3. a\n4. b\n5) c\n",
             '<ol start="3">\n<li>a\n</li>\n<li>b\n</li>\n</ol>\n<ol start="5">\n<li>c\n</li>\n</ol>\n',
         ),
-        ("- a\n  - b\n\n      c", "<ul>\n<li>a\n<ul>\n<li>\n<p>b</p>\n<p>c</p>\n</li>\n</ul>\n</li>\n</ul>\n"),
+        (
+            "- a\n  - b\n\n      c",
+            "<ul>\n<li>a\n<ul>\n<li>\n<p>b</p>\n<p>c</p>\n</li>\n</ul>\n</li>\n</ul>\n",
+        ),
         ("a\n2. b", "<p>a\n2. b</p>\n"),
         ("<div>\n*a*\n\n*b*\n</div>", "<div>\n*a*\n<p><em>b</em></p>\n</div>"),
         ("<!-- a\n\n*b* -->\n*c*", "<!-- a\n\n*b* -->\n<p><em>c</em></p>\n"),
@@ -109,8 +148,14 @@ def test_blocks(text, expected):
         ("**a *b** c*", "<em><em>a <em>b</em></em> c</em>"),
         ("`` a ` b `` and `c", "<code>a ` b</code> and `c"),
         (r"\*a\* \q &amp; &copy; &#65; &nope;", r"*a* \q &amp; © A &amp;nope;"),
-        ("[a *b*](/u \"t\") ![i *j*](k)", '<a href="/u" title="t">a <em>b</em></a> <img src="k" alt="i j" />'),
-        ("[a](/x(y)z) [b](<c d>) [c]( ) [d](", '<a href="/x(y)z">a</a> <a href="c%20d">b</a> <a href="">c</a> [d]('),
+        (
+            "[a *b*](/u \"t\") ![i *j*](k)",
+            '<a href="/u" title="t">a <em>b</em></a> <img src="k" alt="i j" />',
+        ),
+        (
+            "[a](/x(y)z) [b](<c d>) [c]( ) [d](",
+            '<a href="/x(y)z">a</a> <a href="c%20d">b</a> <a href="">c</a> [d](',
+        ),
         ("[out [in](/a)](/b)", '[out <a href="/a">in</a>](/b)'),
         ("*a [b*](c)", '*a <a href="c">b*</a>'),
         (
@@ -130,22 +175,46 @@ def test_inlines(text, expected):
     [
         (smartPunctuationSpec, "\"It's\" 'a' -- b---c...", "<p>“It’s” ‘a’ – b—c…</p>\n"),
         (strikethroughSpec, "~~a~~ ~b~", "<p><del>a</del> ~b~</p>\n"),
-        (superscriptSpec <> subscriptSpec, "x^2^ H~2~O", "<p>x<sup>2</sup> H<sub>2</sub>O</p>\n"),
+        (
+            superscriptSpec <> subscriptSpec,
+            "x^2^ H~2~O",
+            "<p>x<sup>2</sup> H<sub>2</sub>O</p>\n",
+        ),
         (mathSpec, "$x_{a$b}$ $5 and $6",
          '<p><span class="math inline">\\(x_{a$b}\\)</span> $5 and $6</p>\n'),
-        (mathSpec, "$$a\\$b$$", '<p><span class="math display">\\[a\\$b\\]</span></p>\n'),
-        (emojiSpec, ":smile: :nope:", '<p><span class="emoji" data-emoji="smile">😄</span> :nope:</p>\n'),
+        (
+            mathSpec,
+            "$$a\\$b$$",
+            '<p><span class="math display">\\[a\\$b\\]</span></p>\n',
+        ),
+        (
+            emojiSpec,
+            ":smile: :nope:",
+            '<p><span class="emoji" data-emoji="smile">😄</span> :nope:</p>\n',
+        ),
         (hardLineBreaksSpec, "a\nb", "<p>a<br />\nb</p>\n"),
         (autolinkSpec, "see www.a.org/b_c, (http://x.y) or z@w.net.",
          '<p>see <a href="http://www.a.org/b_c">www.a.org/b_c</a>, (<a href="http://x.y">http://x.y</a>)'
          + ' or <a href="mailto:z@w.net">z@w.net</a>.</p>\n'),
-        (wikilinksSpec(TitleBeforePipe()), "[[a b|c]]", '<p><a class="wikilink" href="c">a b</a></p>\n'),
-        (wikilinksSpec(TitleAfterPipe()), "[[a b|c]]", '<p><a class="wikilink" href="a%20b">c</a></p>\n'),
+        (
+            wikilinksSpec(TitleBeforePipe()),
+            "[[a b|c]]",
+            '<p><a class="wikilink" href="c">a b</a></p>\n',
+        ),
+        (
+            wikilinksSpec(TitleAfterPipe()),
+            "[[a b|c]]",
+            '<p><a class="wikilink" href="a%20b">c</a></p>\n',
+        ),
         (fancyListSpec, "(iv) a\n(v) b\n\nB.  c",
          '<ol start="4" type="i">\n<li>a\n</li>\n<li>b\n</li>\n</ol>\n<ol start="2" type="A">\n<li>c\n</li>\n</ol>\n'),
         (definitionListSpec, "a\n: b\n\nc\n\n~ d",
          "<dl>\n<dt>a</dt>\n<dd>\nb\n</dd>\n<dt>c</dt>\n<dd>\n<p>d</p>\n</dd>\n</dl>\n"),
-        (definitionListSpec, "a\n: b\n: c", "<dl>\n<dt>a</dt>\n<dd>b\n</dd>\n<dd>c\n</dd>\n</dl>\n"),
+        (
+            definitionListSpec,
+            "a\n: b\n: c",
+            "<dl>\n<dt>a</dt>\n<dd>b\n</dd>\n<dd>c\n</dd>\n</dl>\n",
+        ),
         (pipeTableSpec, "a|b\n:-|-:\n1 \\| 2|*c*\nd",
          '<table>\n<thead>\n<tr>\n<th style="text-align: left;">a</th>\n<th style="text-align: right;">b</th>\n</tr>\n'
          + '</thead>\n<tbody>\n<tr>\n<td style="text-align: left;">1 | 2</td>\n<td style="text-align: right;"><em>c</em></td>\n'
@@ -161,12 +230,24 @@ def test_inlines(text, expected):
          '<h1 id="b" class="c">A</h1>\n<p><code data-k="v">x</code> <a class="n" href="m">l</a></p>\n<p class="o">p</p>\n'),
         (fencedDivSpec, "::: a\nb\n:::: {#c}\nd\n::::\n:::\ne",
          '<div class="a">\n<p>b</p>\n<div id="c">\n<p>d</p>\n</div>\n</div>\n<p>e</p>\n'),
-        (bracketedSpanSpec, "[a *b*]{.c}", '<p><span class="c">a <em>b</em></span></p>\n'),
-        (rawAttributeSpec, "`<b>`{=html} `c`{=tex}\n\n```{=html}\n<hr>\n```", "<p><b> </p>\n<hr>\n"),
+        (
+            bracketedSpanSpec,
+            "[a *b*]{.c}",
+            '<p><span class="c">a <em>b</em></span></p>\n',
+        ),
+        (
+            rawAttributeSpec,
+            "`<b>`{=html} `c`{=tex}\n\n```{=html}\n<hr>\n```",
+            "<p><b> </p>\n<hr>\n",
+        ),
         (autoIdentifiersSpec <> implicitHeadingReferencesSpec, "# Où est *A*? :-)\n\n[où est *A*? :-)]\n\n# Où est A",
          '<h1 id="où-est-a--">Où est <em>A</em>? :-)</h1>\n<p><a href="#o%C3%B9-est-a--">où est <em>A</em>? :-)</a></p>\n'
          + '<h1 id="où-est-a">Où est A</h1>\n'),
-        (autoIdentifiersAsciiSpec, "# Où\n# Ou", '<h1 id="ou">Où</h1>\n<h1 id="ou-1">Ou</h1>\n'),
+        (
+            autoIdentifiersAsciiSpec,
+            "# Où\n# Ou",
+            '<h1 id="ou">Où</h1>\n<h1 id="ou-1">Ou</h1>\n',
+        ),
     ],
 )
 def test_extensions(spec, text, expected):
@@ -175,9 +256,14 @@ def test_extensions(spec, text, expected):
 
 def test_alerts():
     shown = html("> [!TIP]\n> a\n", alertSpec)
-    assert shown.startswith('<div class="alert alert-tip">\n<p class="alert-title">\n<svg viewBox="0 0 16 16"')
+    assert shown.startswith(
+        '<div class="alert alert-tip">\n<p class="alert-title">\n<svg viewBox="0 0 16 16"'
+    )
     assert shown.endswith("Tip</p>\n<p>a</p>\n</div>\n")
-    assert html("> [!OTHER]\n", alertSpec) == "<blockquote>\n<p>[!OTHER]</p>\n</blockquote>\n"
+    assert (
+        html("> [!OTHER]\n", alertSpec)
+        == "<blockquote>\n<p>[!OTHER]</p>\n</blockquote>\n"
+    )
 
 
 def test_github():
@@ -202,7 +288,9 @@ def test_several_files():
     toks = tokenize("one/a.md", "[x](y.md) [z]\n\n") + tokenize(
         "two/b.md", "[z]: w.png\n\n![i](j.png) [k](/l) [m](http://n)\n"
     )
-    done = parsed(parseCommonmarkWith(Html, rebaseRelativePathsSpec <> defaultSyntaxSpec, toks))
+    done = parsed(
+        parseCommonmarkWith(Html, rebaseRelativePathsSpec <> defaultSyntaxSpec, toks)
+    )
     assert renderHtml(done) == (
         '<p><a href="one/y.md">x</a> <a href="two/w.png">z</a></p>\n'
         + '<p><img src="two/j.png" alt="i" /> <a href="/l">k</a> <a href="http://n">m</a></p>\n'
@@ -220,10 +308,15 @@ def test_source_positions():
 def test_source_map():
     syntax = pipeTableSpec <> mathSpec <> defaultSyntaxSpec
     done, found = runWithSourceMap(
-        parsed(commonmarkWith(withSourceMap(Html), syntax, "", "# *a*\n\n|b|\n|-|\n|$c$|\n"))
+        parsed(
+            commonmarkWith(withSourceMap(Html), syntax, "", "# *a*\n\n|b|\n|-|\n|$c$|\n")
+        )
     )
     assert renderHtml(done).startswith("<h1><em>a</em></h1>\n<table>")
-    names = {(pos.sourceLine, pos.sourceColumn): both for pos, both in found.unSourceMap.items()}
+    names = {
+        (pos.sourceLine, pos.sourceColumn): both
+        for pos, both in found.unSourceMap.items()
+    }
     assert names[1, 1] == (("heading1",), ())
     assert names[1, 3] == (("emph",), ())
     assert names[1, 4] == (("str",), ())
@@ -267,7 +360,9 @@ def test_a_type_of_your_own():
         @staticmethod
         def __heading__(_level, inlines) = inlines
 
-    assert parsed(commonmark(Words, "", "# a *b*\n\n[c](d) `e` f")) == Words(("a", "B", "c", "f"))
+    assert parsed(commonmark(Words, "", "# a *b*\n\n[c](d) `e` f")) == Words(
+        ("a", "B", "c", "f")
+    )
 
 
 def test_syntax_of_your_own():
@@ -277,7 +372,9 @@ def test_syntax_of_your_own():
     assert html("==a *b*== =c=", marked) == "<p><mark>a <em>b</em></mark> =c=</p>\n"
     # what's done with one and two of the same character can come from two extensions
     single = SyntaxSpec(
-        syntaxFormattingSpecs=[FormattingSpec("=", True, False, Just(x => htmlInline("i", x)), nothing, "=")]
+        syntaxFormattingSpecs=[
+            FormattingSpec("=", True, False, Just(x => htmlInline("i", x)), nothing, "=")
+        ]
     )
     assert html("=a= ==b==", single <> marked) == "<p><i>a</i> <mark>b</mark></p>\n"
     assert html("a", mempty <> SyntaxSpec()) == "<p>a</p>\n"
@@ -285,13 +382,22 @@ def test_syntax_of_your_own():
 
 def test_pieces():
     assert untokenize(tokenize("", "a  b\r\nc\td-é")) == "a  b\r\nc\td-é"
-    assert [tok.tokContents for tok in tokenize("", "ab 12, c")] == ["ab", " ", "12", ",", " ", "c", ""]
+    assert [tok.tokContents for tok in tokenize("", "ab 12, c")] == [
+        "ab", " ", "12", ",", " ", "c", ""
+    ]
     assert (
-        lookupEntity("amp;") == Just("&") and lookupEntity("#x41;") == Just("A") and lookupEntity("what;") == nothing
+        lookupEntity("amp;") == Just("&")
+        and lookupEntity("#x41;") == Just("A")
+        and lookupEntity("what;") == nothing
     )
-    refs = insertReference("Foo  bar", LinkInfo("a", ""), insertReference("x", 3, emptyReferenceMap))
+    refs = insertReference(
+        "Foo  bar", LinkInfo("a", ""), insertReference("x", 3, emptyReferenceMap)
+    )
     assert lookupReference(LinkInfo, "foo BAR", refs) == Just(LinkInfo("a", ""))
-    assert lookupReference(int, "x", refs) == Just(3) and lookupReference(str, "x", refs) == nothing
+    assert (
+        lookupReference(int, "x", refs) == Just(3)
+        and lookupReference(str, "x", refs) == nothing
+    )
     assert escapeHtml("<a & \"b\">") == "&lt;a &amp; &quot;b&quot;&gt;"
     assert escapeURI("/a b?c=é&d") == "/a%20b?c=%C3%A9&d"
     assert renderHtml(addAttribute(("class", "a"), addAttribute(("class", "b"), htmlBlock("p", htmlText("<"))))) == (
@@ -302,14 +408,26 @@ def test_pieces():
 
 def test_long_and_deep():
     assert len(html("*a **a " * 300 + "b" + " a** a*" * 300)) > 6000
-    assert html("[" * 1000 + "a" + "]" * 1000) == "<p>" + "[" * 1000 + "a" + "]" * 1000 + "</p>\n"
+    assert (
+        html("[" * 1000 + "a" + "]" * 1000)
+        == "<p>" + "[" * 1000 + "a" + "]" * 1000 + "</p>\n"
+    )
     assert html(">" * 1500 + "a").count("<blockquote>") == 1500
     assert html("a " * 20000).count("a") == 20000
     assert html("![[]()" * 500).count('<a href="">') == 500
 
 
 def test_emojis():
-    assert emojiFromAlias("100") == Just("💯") and emojiFromAlias("saotehusatnoeus") == nothing
+    assert (
+        emojiFromAlias("100") == Just("💯")
+        and emojiFromAlias("saotehusatnoeus") == nothing
+    )
     assert emojiFromAlias("rage") == emojiFromAlias("pout") == Just("😡")
-    assert aliasesFromEmoji("😡") == Just(["rage", "pout"]) and aliasesFromEmoji("oo") == nothing
-    assert replaceEmojis((emoji, names) => f"{names[0]}({emoji})", "myα→ 😡 is 💯") == "myα→ rage(😡) is 100(💯)"
+    assert (
+        aliasesFromEmoji("😡") == Just(["rage", "pout"])
+        and aliasesFromEmoji("oo") == nothing
+    )
+    assert (
+        replaceEmojis((emoji, names) => f"{names[0]}({emoji})", "myα→ 😡 is 💯")
+        == "myα→ rage(😡) is 100(💯)"
+    )

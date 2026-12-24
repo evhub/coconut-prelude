@@ -168,7 +168,14 @@ def endsWith(sub: T.Any$[]) -> Splitter =
 
 def _find(s: Splitter, xs: T.Any[], start: int) -> (int; int)? =
     """The (start, end) of the first delimiter at or after start, if any."""
-    next(((i, i + n) for i in range(start, len(xs)) if (n := s.matcher(xs, i)) is not None), None)
+    next(
+        (
+            (i, i + n)
+            for i in range(start, len(xs))
+            if (n := s.matcher(xs, i)) is not None
+        ),
+        None,
+    )
 
 
 def _delimiters(s: Splitter, xs: T.Any[]) -> T.List[(int; int)] =
@@ -183,8 +190,16 @@ def _delimiters(s: Splitter, xs: T.Any[]) -> T.List[(int; int)] =
 def _condensed(spans: T.List[(int; int)]) -> T.List[(int; int)] =
     """Merge delimiters with nothing between them."""
     zip(
-        (start for (_, end), (start, _) in zip([(None, None)] + spans, spans) if start != end),
-        (end for (_, end), (start, _) in zip(spans, spans[1:] + [(None, None)]) if start != end),
+        (
+            start
+            for (_, end), (start, _) in zip([(None, None)] + spans, spans)
+            if start != end
+        ),
+        (
+            end
+            for (_, end), (start, _) in zip(spans, spans[1:] + [(None, None)])
+            if start != end
+        ),
     ) |> list
 
 
@@ -202,8 +217,12 @@ case def _apply_delim_policy:
     """Drop the delimiters, or merge them into the chunks on their left or right (chunks alternate text, delim, ..., text)."""
     type(policy: str, chunks: T.List[(str; T.Any)]) -> T.List[(str; T.Any)]
     case("drop", chunks) = chunks[::2]
-    case("left", chunks) = [chunks[0]] + [("text", d[1] + t[1]) for d, t in zip(chunks[1::2], chunks[2::2])]
-    case("right", chunks) = [("text", t[1] + d[1]) for t, d in zip(chunks[::2], chunks[1::2])] + [chunks[-1]]
+    case("left", chunks) = [chunks[0]] + [
+        ("text", d[1] + t[1]) for d, t in zip(chunks[1::2], chunks[2::2])
+    ]
+    case("right", chunks) = (
+        [("text", t[1] + d[1]) for t, d in zip(chunks[::2], chunks[1::2])] + [chunks[-1]]
+    )
     case(_, chunks) = chunks
 
 

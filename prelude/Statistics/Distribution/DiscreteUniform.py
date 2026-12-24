@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf217206d
+# __coconut_hash__ = 0xa898c458
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/DiscreteUniform.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -133,71 +133,72 @@ class DiscreteUniform(_coconut.typing.NamedTuple("DiscreteUniform", [("rangeFrom
 
 
     def __probability__(self, n: int) -> float:  #23 (line in Coconut source)
-        return 1 / self._size() if self.rangeFrom <= n <= self.rangeTo else 0.0  #23 (line in Coconut source)
+        return (1 / self._size() if self.rangeFrom <= n <= self.rangeTo else 0.0)  #24 (line in Coconut source)
 
 
-    def __cumulative__(self, x: float) -> float:  #25 (line in Coconut source)
-        return (  #26 (line in Coconut source)
-            0.0 if x < self.rangeFrom  #27 (line in Coconut source)
-            else 1.0 if x > self.rangeTo  #28 (line in Coconut source)
-            else (_math.floor(x) - self.rangeFrom + 1) / self._size())  #29 (line in Coconut source)
+    def __cumulative__(self, x: float) -> float:  #27 (line in Coconut source)
+        return (  #28 (line in Coconut source)
+            0.0 if x < self.rangeFrom  #29 (line in Coconut source)
+            else 1.0 if x > self.rangeTo  #30 (line in Coconut source)
+            else (_math.floor(x) - self.rangeFrom + 1) / self._size())  #31 (line in Coconut source)
 
 
-    def __mean__(self) -> float:  #32 (line in Coconut source)
-        return (self.rangeFrom + self.rangeTo) / 2  #32 (line in Coconut source)
+    def __mean__(self) -> float:  #34 (line in Coconut source)
+        return (self.rangeFrom + self.rangeTo) / 2  #34 (line in Coconut source)
 
 
-    def __variance__(self) -> float:  #34 (line in Coconut source)
-        return (self._size()**2 - 1) / 12  #34 (line in Coconut source)
-
-
-    @_coconut_tco  #36 (line in Coconut source)
-    def __entropy__(self) -> float:  #36 (line in Coconut source)
-        return _coconut_tail_call_of(_math.log)(self._size())  #36 (line in Coconut source)
+    def __variance__(self) -> float:  #36 (line in Coconut source)
+        return (self._size()**2 - 1) / 12  #36 (line in Coconut source)
 
 
     @_coconut_tco  #38 (line in Coconut source)
-    def __genDiscreteVar__(self, gen: T.Any) -> T.Any:  #38 (line in Coconut source)
-        return _coconut_tail_call_of(uniformRM)((self.rangeFrom, self.rangeTo), gen)  #38 (line in Coconut source)
+    def __entropy__(self) -> float:  #38 (line in Coconut source)
+        return _coconut_tail_call_of(_math.log)(self._size())  #38 (line in Coconut source)
 
 
     @_coconut_tco  #40 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(shown("discreteUniformAB", *self))(d)  #40 (line in Coconut source)
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any:  #40 (line in Coconut source)
+        return _coconut_tail_call_of(uniformRM)(  #40 (line in Coconut source)
+            (self.rangeFrom, self.rangeTo), gen)  #41 (line in Coconut source)
+
+
+    @_coconut_tco  #44 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #44 (line in Coconut source)
+        return _coconut_tail_call_of(shown("discreteUniformAB", *self))(d)  #44 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('rangeFrom', 'rangeTo'))  #40 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('rangeFrom', 'rangeTo'))  #44 (line in Coconut source)
 
-@_coconut_tco  #43 (line in Coconut source)
-def discreteUniform(n: int) -> DiscreteUniform:  #43 (line in Coconut source)
+@_coconut_tco  #47 (line in Coconut source)
+def discreteUniform(n: int) -> DiscreteUniform:  #47 (line in Coconut source)
     """
     discreteUniform :: Int -> DiscreteUniform
     -- from 1 to n
-    """  #47 (line in Coconut source)
-    if n >= 1:  #48 (line in Coconut source)
-        return DiscreteUniform(1, n)  #48 (line in Coconut source)
-    return _coconut_tail_call_of(error)(f"discreteUniform: range must be > 0. Got {n}")  #48 (line in Coconut source)
+    """  #51 (line in Coconut source)
+    if n >= 1:  #54 (line in Coconut source)
+        return DiscreteUniform(1, n)  #53 (line in Coconut source)
+    return _coconut_tail_call_of(error)(f"discreteUniform: range must be > 0. Got {n}")  #55 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(discreteUniform)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(discreteUniform)  #47 (line in Coconut source)
 
 
-def discreteUniformAB(a: int, b: int) -> DiscreteUniform:  #51 (line in Coconut source)
+def discreteUniformAB(a: int, b: int) -> DiscreteUniform:  #59 (line in Coconut source)
     """
     discreteUniformAB :: Int -> Int -> DiscreteUniform
     -- from one to the other, both included
-    """  #55 (line in Coconut source)
-    return DiscreteUniform(min(a, b), max(a, b))  #56 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return DiscreteUniform(min(a, b), max(a, b))  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(discreteUniformAB)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(discreteUniformAB)  #59 (line in Coconut source)
 
 
-readable_function(discreteUniformAB, 2)  #59 (line in Coconut source)
+readable_function(discreteUniformAB, 2)  #67 (line in Coconut source)
 
 
-__all__ = [  #62 (line in Coconut source)
-    "DiscreteUniform",  #63 (line in Coconut source)
-    "discreteUniform",  #64 (line in Coconut source)
-    "discreteUniformAB"]  #65 (line in Coconut source)
+__all__ = [  #70 (line in Coconut source)
+    "DiscreteUniform",  #71 (line in Coconut source)
+    "discreteUniform",  #72 (line in Coconut source)
+    "discreteUniformAB"]  #73 (line in Coconut source)

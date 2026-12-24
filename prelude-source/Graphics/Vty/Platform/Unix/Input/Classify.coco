@@ -8,8 +8,27 @@ import typing as T
 
 from prelude.base.types import Just, Maybe, nothing
 from prelude.Graphics.Vty.Input.Events import (
-    BLeft, BMiddle, BRight, BScrollDown, BScrollLeft, BScrollRight, BScrollUp, Button, ClassifyMap, EvGainedFocus,
-    EvKey, EvLostFocus, EvMouseDown, EvMouseUp, EvPaste, Event, KChar, MCtrl, MMeta, MShift, Modifier,
+    BLeft,
+    BMiddle,
+    BRight,
+    BScrollDown,
+    BScrollLeft,
+    BScrollRight,
+    BScrollUp,
+    Button,
+    ClassifyMap,
+    EvGainedFocus,
+    EvKey,
+    EvLostFocus,
+    EvMouseDown,
+    EvMouseUp,
+    EvPaste,
+    Event,
+    KChar,
+    MCtrl,
+    MMeta,
+    MShift,
+    Modifier,
 )
 
 
@@ -53,7 +72,9 @@ def _button(status: int) -> Maybe[Button] = Just(_buttons[code]) if code in _but
 
 
 def _modifiers(status: int) -> T.Tuple[Modifier, ...] = tuple(
-    modifier for bit, modifier in ((4, MShift()), (8, MMeta()), (16, MCtrl())) if status & bit
+    modifier
+    for bit, modifier in ((4, MShift()), (8, MMeta()), (16, MCtrl()))
+    if status & bit
 )
 
 
@@ -115,7 +136,9 @@ def _classify_known(table: _Table, s: bytes) -> KClass:
         return Valid(table.events[s], b"")
     if s in table.prefixes:
         return Prefix()
-    longest = next((n for n in range(min(table.longest, len(s)), 0, -1) if s[:n] in table.events), 0)
+    longest = next(
+        (n for n in range(min(table.longest, len(s)), 0, -1) if s[:n] in table.events), 0
+    )
     return Valid(table.events[s[:longest]], s[longest:]) if longest else Invalid()
 
 
@@ -124,7 +147,9 @@ case def _classify:
     case(_, ClassifierInChunk(first, more), s) = _classify_paste(b"".join(
         [first, *reversed(more), s]
     )) if _paste_end in (more[0] if more else first)[-len(_paste_end) :] + s else Chunk()
-    case(_, _, s if s.startswith(_paste_start)) = _classify_paste(s) if _paste_end in s else Chunk()
+    case(_, _, s if s.startswith(_paste_start)) = (
+        _classify_paste(s) if _paste_end in s else Chunk()
+    )
     case(_, _, s if s.startswith((b"\x1b[M", b"\x1b[<"))) = _classify_mouse(s)
     case(_, _, s if s.startswith(b"\x1b[I")) = Valid(EvGainedFocus(), s[3:])
     case(_, _, s if s.startswith(b"\x1b[O")) = Valid(EvLostFocus(), s[3:])

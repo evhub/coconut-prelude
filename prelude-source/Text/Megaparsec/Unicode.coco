@@ -10,7 +10,10 @@ def isZeroWidthChar(c: str) -> bool =
     isZeroWidthChar :: Char -> Bool
     -- control characters, combining marks, and the like
     """
-    _unicodedata.category(c) in ("Cc", "Cf", "Mn", "Me") and not "\u0600" <= c <= "\u0605"
+    (
+        _unicodedata.category(c) in ("Cc", "Cf", "Mn", "Me")
+        and not "\u0600" <= c <= "\u0605"
+    )
 
 
 def isWideChar(c: str) -> bool =

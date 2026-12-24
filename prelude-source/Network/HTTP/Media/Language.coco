@@ -20,7 +20,9 @@ data Language(parts: CI[bytes][]):
 
     def __repr__(self) -> str = self.__show__()
 
-    def __renderHeader__(self) -> bytes = b"-".join(part.original for part in self.parts) or b"*"
+    def __renderHeader__(self) -> bytes = (
+        b"-".join(part.original for part in self.parts) or b"*"
+    )
 
     @staticmethod
     def __fromString__(s: str) -> Language = language(s)
@@ -32,7 +34,9 @@ data Language(parts: CI[bytes][]):
         else nothing
     )
 
-    def __matches__(self, other: Language, /) -> bool = tuple(self.parts[: len(other.parts)]) == tuple(other.parts)
+    def __matches__(self, other: Language, /) -> bool = (
+        tuple(self.parts[: len(other.parts)]) == tuple(other.parts)
+    )
 
     def __moreSpecificThan__(self, other: Language, /) -> bool =
         self.__matches__(other) and len(self.parts) > len(other.parts)

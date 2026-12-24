@@ -62,7 +62,8 @@ def systemToTAITime(t: SystemTime) -> AbsoluteTime =
     -- counting from midnight TAI of systemEpochDay
     """
     addAbsoluteTime(
-        DiffTime(t.systemSeconds * _PICO + t.systemNanoseconds * 1000), taiNominalDayStart(systemEpochDay)
+        DiffTime(t.systemSeconds * _PICO + t.systemNanoseconds * 1000),
+        taiNominalDayStart(systemEpochDay),
     )
 
 

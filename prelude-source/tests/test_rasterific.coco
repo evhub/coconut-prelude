@@ -7,7 +7,15 @@ import pytest
 
 from prelude.base.do_notation import do
 from prelude.base.types import Just, Right, Unit
-from prelude.Codec.Picture.Types import Image, Pixel8, PixelRGB8, PixelRGBA8, PixelYA8, generateImage, pixelAt
+from prelude.Codec.Picture.Types import (
+    Image,
+    Pixel8,
+    PixelRGB8,
+    PixelRGBA8,
+    PixelYA8,
+    generateImage,
+    pixelAt,
+)
 from prelude.Graphics.Rasterific import (
     Backward,
     Bezier,
@@ -75,7 +83,11 @@ from prelude.Graphics.Rasterific import (
     withTexture,
     withTransformation,
 )
-from prelude.Graphics.Rasterific.Outline import approximatePathLength, dashedStrokize, strokize
+from prelude.Graphics.Rasterific.Outline import (
+    approximatePathLength,
+    dashedStrokize,
+    strokize,
+)
 from prelude.Graphics.Rasterific.Texture import (
     linearGradientTexture,
     modulateTexture,
@@ -106,7 +118,10 @@ def ink(drawing: Drawing[T.Any], width: int = 8, height: int = 8) -> Image[Pixel
 
 
 def rows(img: Image[Pixel8]) -> T.List[T.List[int]] =
-    [list(img.imageData[y * img.imageWidth : (y + 1) * img.imageWidth]) for y in range(img.imageHeight)]
+    [
+        list(img.imageData[y * img.imageWidth : (y + 1) * img.imageWidth])
+        for y in range(img.imageHeight)
+    ]
 
 
 def area(drawing: Drawing[T.Any], size: int = 100) -> float =
@@ -121,13 +136,17 @@ BUTT: (Cap; Cap) = (CapStraight(0), CapStraight(0))
 
 
 def test_whole_pixels() -> None:
-    assert rows(ink(fill(rectangle(V2(1, 1), 2, 1)), 4, 3)) == [[0, 0, 0, 0], [0, 255, 255, 0], [0, 0, 0, 0]]
+    assert rows(ink(fill(rectangle(V2(1, 1), 2, 1)), 4, 3)) == [
+        [0, 0, 0, 0], [0, 255, 255, 0], [0, 0, 0, 0]
+    ]
 
 
 def test_parts_of_pixels() -> None:
     assert rows(ink(fill(rectangle(V2(0.5, 0.25), 1, 1)), 2, 2)) == [[96, 96], [32, 32]]
     # half of a square
-    assert rows(ink(fill(polygon([V2(0, 0), V2(2, 0), V2(0, 2)])), 2, 2)) == [[255, 128], [128, 0]]
+    assert rows(ink(fill(polygon([V2(0, 0), V2(2, 0), V2(0, 2)])), 2, 2)) == [
+        [255, 128], [128, 0]
+    ]
 
 
 def test_what_is_outside() -> None:
@@ -142,13 +161,35 @@ def test_what_is_outside() -> None:
     (fill(roundedRectangle(V2(10, 10), 60, 40, 10, 5)), 60 * 40 - (4 - pi) * 50),
     (stroke(4, JoinRound(), BUTT, circle(V2(50, 50), 30)), pi * (32**2 - 28**2)),
     (stroke(10, JoinRound(), BUTT, line(V2(10, 50), V2(90, 50))), 800),
-    (stroke(10, JoinRound(), (CapStraight(1), CapStraight(0)), line(V2(10, 50), V2(80, 50))), 750),
-    (stroke(10, JoinRound(), (CapRound(), CapRound()), line(V2(10, 50), V2(80, 50))), 700 + pi * 25),
+    (
+        stroke(
+            10,
+            JoinRound(),
+            (CapStraight(1), CapStraight(0)),
+            line(V2(10, 50), V2(80, 50)),
+        ),
+        750,
+    ),
+    (
+        stroke(10, JoinRound(), (CapRound(), CapRound()), line(V2(10, 50), V2(80, 50))),
+        700 + pi * 25,
+    ),
     (stroke(10, JoinMiter(0), BUTT, rectangle(V2(20, 20), 50, 50)), 60**2 - 40**2),
-    (stroke(10, JoinMiter(1), BUTT, rectangle(V2(20, 20), 50, 50)), 60**2 - 40**2 - 4 * 12.5),
-    (stroke(10, JoinRound(), BUTT, rectangle(V2(20, 20), 50, 50)), 60**2 - 40**2 - (4 - pi) * 25),
+    (
+        stroke(10, JoinMiter(1), BUTT, rectangle(V2(20, 20), 50, 50)),
+        60**2 - 40**2 - 4 * 12.5,
+    ),
+    (
+        stroke(10, JoinRound(), BUTT, rectangle(V2(20, 20), 50, 50)),
+        60**2 - 40**2 - (4 - pi) * 25,
+    ),
     (dashedStroke([10, 5], 4, JoinRound(), BUTT, line(V2(0, 50), V2(30, 50))), 80),
-    (dashedStrokeWithOffset(5, [10, 5], 4, JoinRound(), BUTT, line(V2(0, 50), V2(30, 50))), 80),
+    (
+        dashedStrokeWithOffset(
+            5, [10, 5], 4, JoinRound(), BUTT, line(V2(0, 50), V2(30, 50))
+        ),
+        80,
+    ),
     (dashedStroke([], 4, JoinRound(), BUTT, line(V2(0, 50), V2(30, 50))), 120),
 ])
 def test_areas(drawing: Drawing[Unit], expected: float) -> None:
@@ -171,7 +212,9 @@ def test_holes() -> None:
 def test_dashes() -> None:
     drawn = ink(dashedStroke([2, 1], 2, JoinRound(), BUTT, line(V2(0, 1), V2(8, 1))))
     assert rows(drawn)[0] == [255, 255, 0, 255, 255, 0, 255, 255]
-    later = ink(dashedStrokeWithOffset(1, [2, 1], 2, JoinRound(), BUTT, line(V2(0, 1), V2(8, 1))))
+    later = ink(
+        dashedStrokeWithOffset(1, [2, 1], 2, JoinRound(), BUTT, line(V2(0, 1), V2(8, 1)))
+    )
     assert rows(later)[0] == [255, 0, 255, 255, 0, 255, 255, 0]
 
 
@@ -190,8 +233,13 @@ def color(texture: T.Any, x: int = 0, y: int = 0, background: T.Any = WHITE) -> 
 
 def test_colors_on_others() -> None:
     assert color(uniformTexture(RED)) == RED
-    assert color(uniformTexture(PixelRGBA8(255, 0, 0, 128))) == PixelRGBA8(255, 127, 127, 255)
-    assert color(uniformTexture(PixelRGBA8(255, 0, 0, 128)), background=CLEAR) == PixelRGBA8(255, 0, 0, 128)
+    assert color(uniformTexture(PixelRGBA8(255, 0, 0, 128))) == PixelRGBA8(
+        255, 127, 127, 255
+    )
+    assert (
+        color(uniformTexture(PixelRGBA8(255, 0, 0, 128)), background=CLEAR)
+        == PixelRGBA8(255, 0, 0, 128)
+    )
     assert color(uniformTexture(CLEAR)) == WHITE
 
 
@@ -202,18 +250,27 @@ def test_colors_on_others() -> None:
     (PixelRGBA8(1, 2, 3, 255), PixelRGBA8(4, 5, 6, 255)),
 ])
 def test_types_of_pixels(background: T.Any, px: T.Any) -> None:
-    img = renderDrawing(3, 1, background, withTexture(uniformTexture(px), fill(rectangle(V2(1, 0), 1, 1))))
+    img = renderDrawing(
+        3,
+        1,
+        background,
+        withTexture(uniformTexture(px), fill(rectangle(V2(1, 0), 1, 1))),
+    )
     assert [pixelAt(img, x, 0) for x in range(3)] == [background, px, background]
 
 
 def test_black_is_the_default() -> None:
-    assert pixelAt(renderDrawing(2, 2, WHITE, EVERYWHERE), 0, 0) == PixelRGBA8(0, 0, 0, 255)
+    assert pixelAt(renderDrawing(2, 2, WHITE, EVERYWHERE), 0, 0) == PixelRGBA8(
+        0, 0, 0, 255
+    )
     assert pixelAt(renderDrawing(2, 2, 9, EVERYWHERE), 0, 0) == 0
 
 
 def test_edges_mix() -> None:
     half = withTexture(uniformTexture(RED), fill(rectangle(V2(0, 0), 0.5, 1)))
-    assert pixelAt(renderDrawing(1, 1, WHITE, half), 0, 0) == PixelRGBA8(255, 127, 127, 255)
+    assert pixelAt(renderDrawing(1, 1, WHITE, half), 0, 0) == PixelRGBA8(
+        255, 127, 127, 255
+    )
     assert pixelAt(renderDrawing(1, 1, CLEAR, half), 0, 0) == PixelRGBA8(255, 0, 0, 128)
 
 
@@ -228,7 +285,10 @@ RAMP = [(0, 0), (1, 200)]
 def test_linear_gradients(sampler: Sampler, expected: int[]) -> None:
     across = withSampler(sampler, linearGradientTexture(RAMP, V2(0, 0), V2(4, 0)))
     down = withSampler(sampler, linearGradientTexture(RAMP, V2(0, 0), V2(0, 4)))
-    img, other = [renderDrawing(10, 10, 0, withTexture(texture, EVERYWHERE)) for texture in (across, down)]
+    img, other = [
+        renderDrawing(10, 10, 0, withTexture(texture, EVERYWHERE))
+        for texture in (across, down)
+    ]
     found = [pixelAt(img, x, 5) for x in range(10)]
     assert all(abs(x - y) <= 1 for x, y in zip(found, expected))
     assert [pixelAt(other, 5, y) for y in range(10)] == found
@@ -250,7 +310,9 @@ def test_radial_gradients() -> None:
 
 
 def test_gradients_with_more_colors() -> None:
-    texture = linearGradientTexture([(0, 0), (0.5, 100), (0.5, 200), (1, 0)], V2(0, 0), V2(10, 0))
+    texture = linearGradientTexture(
+        [(0, 0), (0.5, 100), (0.5, 200), (1, 0)], V2(0, 0), V2(10, 0)
+    )
     assert [color(texture, x, 0, 0) for x in range(10)] == pytest.approx(
         [10, 30, 50, 70, 90, 180, 140, 100, 60, 20], abs=1
     )
@@ -260,7 +322,9 @@ PICTURE = generateImage((x, y) => 10 * x + 100 * y, 2, 2)
 
 
 @pytest.mark.parametrize("sampler, expected", [
-    (SamplerPad(), [0, 10, 10, 10, 10]), (SamplerRepeat(), [0, 10, 0, 10, 0]), (SamplerReflect(), [0, 10, 10, 0, 0]),
+    (SamplerPad(), [0, 10, 10, 10, 10]),
+    (SamplerRepeat(), [0, 10, 0, 10, 0]),
+    (SamplerReflect(), [0, 10, 10, 0, 0]),
 ])
 def test_images_as_textures(sampler: Sampler, expected: int[]) -> None:
     texture = withSampler(sampler, sampledImageTexture(PICTURE))
@@ -276,16 +340,24 @@ def test_moved_textures() -> None:
     # a texture moves with what it's on
     ramp = withTexture(linearGradientTexture(RAMP, V2(0, 0), V2(4, 0)), EVERYWHERE)
     before, after = (
-        renderDrawing(10, 1, 0, ramp), renderDrawing(10, 1, 0, withTransformation(translate(V2(2, 0)), ramp))
+        renderDrawing(10, 1, 0, ramp),
+        renderDrawing(10, 1, 0, withTransformation(translate(V2(2, 0)), ramp)),
     )
-    assert [pixelAt(after, x + 2, 0) for x in range(4)] == [pixelAt(before, x, 0) for x in range(4)]
+    assert [pixelAt(after, x + 2, 0) for x in range(4)] == [
+        pixelAt(before, x, 0) for x in range(4)
+    ]
 
 
 def test_other_textures() -> None:
     assert color(shaderTexture((x, y) => int(x * 10 + y)), 3, 4, 0) == 39
-    modulated = modulateTexture(uniformTexture(200), linearGradientTexture([(0, 0), (1, 255)], V2(0, 0), V2(10, 0)))
+    modulated = modulateTexture(
+        uniformTexture(200),
+        linearGradientTexture([(0, 0), (1, 255)], V2(0, 0), V2(10, 0)),
+    )
     assert color(modulated, 4, 0, 0) == pytest.approx(90, abs=1)
-    dots = patternTexture(3, 3, 96, 0, withTexture(uniformTexture(50), fill(rectangle(V2(1, 1), 1, 1))))
+    dots = patternTexture(
+        3, 3, 96, 0, withTexture(uniformTexture(50), fill(rectangle(V2(1, 1), 1, 1)))
+    )
     assert [color(dots, x, 4, 0) for x in range(6)] == [0, 50, 0, 0, 50, 0]
     assert [color(dots, x, 3, 0) for x in range(6)] == [0] * 6
 
@@ -314,7 +386,10 @@ def test_clipping() -> None:
     both = withClipping(left, withClipping(fill(rectangle(V2(1, 0), 9, 9)), EVERYWHERE))
     assert rows(ink(both, 4, 1)) == [[0, 255, 0, 0]]
     # an edge is only as faint as the clip is
-    assert rows(ink(withClipping(fill(rectangle(V2(0, 0), 1.5, 9)), EVERYWHERE), 3, 1)) == [[255, 128, 0]]
+    assert (
+        rows(ink(withClipping(fill(rectangle(V2(0, 0), 1.5, 9)), EVERYWHERE), 3, 1))
+        == [[255, 128, 0]]
+    )
     after = withClipping(left, EVERYWHERE).__mappend__(fill(rectangle(V2(3, 0), 1, 1)))
     assert rows(ink(after, 4, 1)) == [[255, 255, 0, 255]]
 
@@ -324,24 +399,46 @@ def test_group_opacity() -> None:
     group = withTexture(uniformTexture(RED), EVERYWHERE).__mappend__(
         withTexture(uniformTexture(PixelRGBA8(0, 0, 255, 255)), EVERYWHERE)
     )
-    assert pixelAt(renderDrawing(2, 2, WHITE, withGroupOpacity(128, group)), 0, 0) == PixelRGBA8(127, 127, 255, 255)
     assert (
-        pixelAt(renderDrawing(2, 2, 0, withGroupOpacity(128, withTexture(uniformTexture(255), EVERYWHERE))), 0, 0)
+        pixelAt(renderDrawing(2, 2, WHITE, withGroupOpacity(128, group)), 0, 0)
+        == PixelRGBA8(127, 127, 255, 255)
+    )
+    assert (
+        pixelAt(
+            renderDrawing(
+                2,
+                2,
+                0,
+                withGroupOpacity(128, withTexture(uniformTexture(255), EVERYWHERE)),
+            ),
+            0,
+            0,
+        )
         == 128
     )
     empty = withGroupOpacity(128, Drawing.__mempty__())
-    assert renderDrawing(2, 2, WHITE, empty) == renderDrawing(2, 2, WHITE, Drawing.__mempty__())
+    assert renderDrawing(2, 2, WHITE, empty) == renderDrawing(
+        2, 2, WHITE, Drawing.__mempty__()
+    )
     outside = withGroupOpacity(128, fill(rectangle(V2(5, 5), 2, 2)))
-    assert renderDrawing(2, 2, WHITE, outside) == renderDrawing(2, 2, WHITE, Drawing.__mempty__())
+    assert renderDrawing(2, 2, WHITE, outside) == renderDrawing(
+        2, 2, WHITE, Drawing.__mempty__()
+    )
 
 
 def test_transformations() -> None:
     square = fill(rectangle(V2(0, 0), 1, 1))
-    assert rows(ink(withTransformation(translate(V2(1, 0)), square), 3, 1)) == [[0, 255, 0]]
+    assert rows(ink(withTransformation(translate(V2(1, 0)), square), 3, 1)) == [
+        [0, 255, 0]
+    ]
     # what's inside happens first
-    inside = withTransformation(scale(2, 1), withTransformation(translate(V2(1, 0)), square))
+    inside = withTransformation(
+        scale(2, 1), withTransformation(translate(V2(1, 0)), square)
+    )
     assert rows(ink(inside, 5, 1)) == [[0, 0, 255, 255, 0]]
-    turned = withTransformation(rotateCenter(pi / 2, V2(1, 1)), fill(rectangle(V2(0, 0), 2, 1)))
+    turned = withTransformation(
+        rotateCenter(pi / 2, V2(1, 1)), fill(rectangle(V2(0, 0), 2, 1))
+    )
     assert rows(ink(turned, 2, 2)) == [[0, 255], [0, 255]]
     assert inverseTransformation(scale(2, 4)) == Just(scale(0.5, 0.25))
     assert inverseTransformation(scale(0, 1)) != Just(scale(0, 1))
@@ -351,8 +448,12 @@ def test_images() -> None:
     drawn = renderDrawing(4, 3, 7, drawImage(PICTURE, 0, V2(1, 1)))
     assert rows(drawn) == [[7, 7, 7, 7], [7, 0, 10, 7], [7, 100, 110, 7]]
     larger = renderDrawing(8, 8, 7, drawImageAtSize(PICTURE, 0, V2(0, 0), 8, 8))
-    assert [pixelAt(larger, *at) for at in ((0, 0), (7, 0), (0, 7), (7, 7))] == [0, 10, 100, 110]
-    bordered = renderDrawing(6, 6, 7, withTexture(uniformTexture(255), drawImage(PICTURE, 2, V2(2, 2))))
+    assert [pixelAt(larger, *at) for at in ((0, 0), (7, 0), (0, 7), (7, 7))] == [
+        0, 10, 100, 110
+    ]
+    bordered = renderDrawing(
+        6, 6, 7, withTexture(uniformTexture(255), drawImage(PICTURE, 2, V2(2, 2)))
+    )
     assert pixelAt(bordered, 0, 0) == 7
     assert pixelAt(bordered, 1, 3) == pixelAt(bordered, 4, 2) == 131
 
@@ -365,20 +466,37 @@ FONT = decodeFont(tinyFont()) |> (def (Right(font)) => font)
 
 def test_text() -> None:
     # (a triangle that's 60 wide and 70 tall)
-    assert area(printTextAt(FONT, PointSize(75), V2(10, 90), "A")) == pytest.approx(2100, rel=2e-3)
+    assert area(printTextAt(FONT, PointSize(75), V2(10, 90), "A")) == pytest.approx(
+        2100, rel=2e-3
+    )
     at_other = ink(
-        fill([Line(V2(10, 90), V2(40, 20)), Line(V2(40, 20), V2(70, 90)), Line(V2(70, 90), V2(10, 90))]), 100, 100
+        fill(
+            [
+                Line(V2(10, 90), V2(40, 20)),
+                Line(V2(40, 20), V2(70, 90)),
+                Line(V2(70, 90), V2(10, 90)),
+            ]
+        ),
+        100,
+        100,
     )
     assert ink(printTextAt(FONT, PointSize(75), V2(10, 90), "A"), 100, 100) == at_other
     small = renderDrawingAtDpi(
-        100, 100, 72, 0, withTexture(uniformTexture(255), printTextAt(FONT, PointSize(100), V2(10, 90), "A"))
+        100,
+        100,
+        72,
+        0,
+        withTexture(
+            uniformTexture(255), printTextAt(FONT, PointSize(100), V2(10, 90), "A")
+        ),
     )
     assert small == at_other
 
 
 def test_texts_with_colors() -> None:
     texts = printTextRanges(V2(0, 9), [
-        TextRange(FONT, PointSize(7.5), "A", uniformTexture(200)), TextRange(FONT, PointSize(7.5), "A"),
+        TextRange(FONT, PointSize(7.5), "A", uniformTexture(200)),
+        TextRange(FONT, PointSize(7.5), "A"),
     ])
     img = renderDrawing(12, 10, 0, withTexture(uniformTexture(100), texts))
     assert (pixelAt(img, 3, 8), pixelAt(img, 9, 8)) == (200, 100)
@@ -388,9 +506,17 @@ def test_along_a_path() -> None:
     down = Path(V2(5, 0), False, [PathLineTo(V2(5, 10))])
     drawn = ink(withPathOrientation(down, 0, fill(rectangle(V2(2, 0), 2, 1))), 10, 10)
     # what's below a path that goes to the right is to the left of one that goes down
-    assert [(x, y) for x in range(10) for y in range(10) if pixelAt(drawn, x, y)] == [(4, 2), (4, 3)]
-    assert not any(ink(withPathOrientation(down, 0, fill(rectangle(V2(20, 0), 2, 1))), 10, 10).imageData)
-    with_text = withPathOrientation(down, 0, printTextAt(FONT, PointSize(3), V2(0, 0), "A O"))
+    assert [(x, y) for x in range(10) for y in range(10) if pixelAt(drawn, x, y)] == [
+        (4, 2), (4, 3)
+    ]
+    assert not any(
+        ink(
+            withPathOrientation(down, 0, fill(rectangle(V2(20, 0), 2, 1))), 10, 10
+        ).imageData
+    )
+    with_text = withPathOrientation(
+        down, 0, printTextAt(FONT, PointSize(3), V2(0, 0), "A O")
+    )
     assert any(ink(with_text, 10, 10).imageData)
 
 
@@ -405,13 +531,17 @@ PATH = Path(V2(0, 0), True, [
 
 
 def test_shapes() -> None:
-    assert polyline([V2(0, 0), V2(1, 0), V2(1, 1)]) == [Line(V2(0, 0), V2(1, 0)), Line(V2(1, 0), V2(1, 1))]
+    assert polyline([V2(0, 0), V2(1, 0), V2(1, 1)]) == [
+        Line(V2(0, 0), V2(1, 0)), Line(V2(1, 0), V2(1, 1))
+    ]
     assert polygon([V2(0, 0), V2(1, 0)]) == []
     assert len(polygon([V2(0, 0), V2(1, 0), V2(1, 1)])) == 3
     assert bezierFromPath([V2(0, 0), V2(1, 1), V2(2, 0), V2(3, 1), V2(4, 0)]) == [
         Bezier(V2(0, 0), V2(1, 1), V2(2, 0)), Bezier(V2(2, 0), V2(3, 1), V2(4, 0))
     ]
-    assert cubicBezierFromPath([V2(i, i) for i in range(4)]) == [CubicBezier(*(V2(i, i) for i in range(4)))]
+    assert cubicBezierFromPath([V2(i, i) for i in range(4)]) == [
+        CubicBezier(*(V2(i, i) for i in range(4)))
+    ]
 
 
 def test_paths() -> None:
@@ -428,7 +558,9 @@ def test_points() -> None:
     moved = transform(applyTransformation$(translate(V2(1, 2))), PATH)
     assert pointsOf(moved) == [point + V2(1, 2) for point in pointsOf(PATH)]
     assert moved.pathCommand[0] == PathLineTo(V2(5, 2))
-    assert transform(p => p * 2, [Line(V2(0, 1), V2(2, 3))]) == [Line(V2(0, 2), V2(4, 6))]
+    assert transform(p => p * 2, [Line(V2(0, 1), V2(2, 3))]) == [
+        Line(V2(0, 2), V2(4, 6))
+    ]
     assert transformM(p => Just(p * 2), PATH) == Just(transform(p => p * 2, PATH))
     assert transformM(p => Just(p) if p.x < 3 else [], V2(4, 4)) == []
     assert foldPoints((total, p) => total + p.x, 0, line(V2(1, 2), V2(3, 4))) == 4
@@ -440,28 +572,41 @@ def test_points() -> None:
 def test_bounds() -> None:
     box = planeBounds(PATH)
     assert box `isinstance` PlaneBound
-    assert (boundLowerLeftCorner(box), boundWidth(box), boundHeight(box)) == (V2(0, 4.75), 5, 4.75)
-    orders = drawOrdersOfDrawing(10, 10, 96, 0, withTransformation(translate(V2(1, 1)), fill(PATH)))
+    assert (boundLowerLeftCorner(box), boundWidth(box), boundHeight(box)) == (
+        V2(0, 4.75), 5, 4.75
+    )
+    orders = drawOrdersOfDrawing(
+        10, 10, 96, 0, withTransformation(translate(V2(1, 1)), fill(PATH))
+    )
     assert len(orders) == 1
     assert boundLowerLeftCorner(planeBounds(orders[0])) == V2(1, 5.75)
 
 
 @pytest.mark.parametrize("join, caps", [
-    (JoinRound(), (CapRound(), CapRound())), (JoinMiter(0), BUTT), (JoinMiter(5), (CapStraight(1), CapStraight(1))),
+    (JoinRound(), (CapRound(), CapRound())),
+    (JoinMiter(0), BUTT),
+    (JoinMiter(5), (CapStraight(1), CapStraight(1))),
 ])
 def test_strokize(join: Join, caps: (Cap; Cap)) -> None:
     shape = polyline([V2(20, 20), V2(80, 20), V2(50, 70)])
-    assert area(fill(strokize(10, join, caps, shape))) == pytest.approx(area(stroke(10, join, caps, shape)), rel=1e-3)
+    assert area(fill(strokize(10, join, caps, shape))) == pytest.approx(
+        area(stroke(10, join, caps, shape)), rel=1e-3
+    )
 
 
 def test_dashed_strokize() -> None:
-    dashes = dashedStrokize(0, [10, 5], 4, JoinRound(), BUTT, line(V2(0, 50), V2(30, 50)))
+    dashes = dashedStrokize(
+        0, [10, 5], 4, JoinRound(), BUTT, line(V2(0, 50), V2(30, 50))
+    )
     assert len(dashes) == 2
     assert area(fill(dashes)) == pytest.approx(80, rel=1e-3)
 
 
 def test_lengths() -> None:
-    assert approximatePathLength(Path(V2(0, 0), False, [PathLineTo(V2(3, 4))])) == pytest.approx(5)
+    assert (
+        approximatePathLength(Path(V2(0, 0), False, [PathLineTo(V2(3, 4))]))
+        == pytest.approx(5)
+    )
     arc = Path(V2(10, 0), False, arcInDirection(V2(0, 0), 10, Forward(), 0.001, 0, pi))
     assert approximatePathLength(arc) == pytest.approx(10 * pi, rel=2e-3)
 

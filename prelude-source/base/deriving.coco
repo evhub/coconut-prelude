@@ -160,7 +160,11 @@ def derivable[F](cls: T.Any) -> (F -> F):
 def _deriver_of(cls: T.Any) -> (type -> None):
     found = [deriver for known, deriver in _derivers if known is cls]
     if not found:
-        hint = f" (import {cls}, and give that instead of its name)" if cls `isinstance` str else ""
+        hint = (
+            f" (import {cls}, and give that instead of its name)"
+            if cls `isinstance` str
+            else ""
+        )
         raise TypeError(
             f"cannot derive {_class_name(cls)}{hint} (can derive {', '.join(_class_name(known) for known, _ in _derivers)})"
         )
@@ -260,11 +264,20 @@ def _derive_ord(tp: T.Any) -> None:
             cons = constructors_of(tp)
             if type(x) not in cons or type(y) not in cons:
                 return NotImplemented
-            return op((cons.index(type(x)), tuple(tuple.__iter__(x))), (cons.index(type(y)), tuple(tuple.__iter__(y))))
+            return op(
+                (cons.index(type(x)), tuple(tuple.__iter__(x))),
+                (cons.index(type(y)), tuple(tuple.__iter__(y))),
+            )
 
         return comparison
 
-    _set_attrs(tp, __lt__=compare((<)), __le__=compare((<=)), __gt__=compare((>)), __ge__=compare((>=)))
+    _set_attrs(
+        tp,
+        __lt__=compare((<)),
+        __le__=compare((<=)),
+        __gt__=compare((>)),
+        __ge__=compare((>=)),
+    )
 
 
 @derivable(Enum)
@@ -317,20 +330,29 @@ readable_infix_constructors: T.Dict[str, (int; T.Any)] = {}
 
 def _is_library(module: str) -> bool =
     """Whether a module is part of the prelude, rather than of a program that uses it."""
-    module.startswith("prelude.") and not module.startswith(("prelude.tests.", "prelude.examples."))
+    module.startswith("prelude.") and not module.startswith(
+        ("prelude.tests.", "prelude.examples.")
+    )
 
 
 def _constructors_named(name: str) -> T.List[T.List[T.Any]]:
     """The constructors that read takes a name for: a program's own, and then the prelude's."""
     with _readable_lock:
-        consume(_add_readable(con) for tp in _readable_types for con in constructors_of(tp))
+        consume(
+            _add_readable(con) for tp in _readable_types for con in constructors_of(tp)
+        )
         _readable_types.clear()  # NOQA (they're all there now)
     named = _readable_constructors.get(name, ())
-    return [[con for con in named if _is_library(con.__module__) is library] for library in (False, True)]
+    return [
+        [con for con in named if _is_library(con.__module__) is library]
+        for library in (False, True)
+    ]
 
 
 def _add_readable(con: T.Any) -> None:
-    others = tuple(c for c in _readable_constructors.get(con.__name__, ()) if c is not con)
+    others = tuple(
+        c for c in _readable_constructors.get(con.__name__, ()) if c is not con
+    )
     _readable_constructors[con.__name__] = (con,) + others  # NOQA (registering constructors is how deriving Read works)
 
 

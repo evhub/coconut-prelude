@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2f3aa443
+# __coconut_hash__ = 0x24f21622
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/Pos.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -186,22 +186,24 @@ def sourcePosPretty(pos: SourcePos) -> str:  #59 (line in Coconut source)
     sourcePosPretty :: SourcePos -> String
     -- name:line:column, or just line:column if the name is empty
     """  #63 (line in Coconut source)
-    return (f"{pos.sourceName}:" if pos.sourceName else "") + f"{pos.sourceLine}:{pos.sourceColumn}"  #64 (line in Coconut source)
+    return (  #64 (line in Coconut source)
+        (f"{pos.sourceName}:" if pos.sourceName else "")  #65 (line in Coconut source)
+        + f"{pos.sourceLine}:{pos.sourceColumn}")  #66 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sourcePosPretty)  #59 (line in Coconut source)
 
 
-__all__ = [  #67 (line in Coconut source)
-    "Pos",  #68 (line in Coconut source)
-    "InvalidPosException",  #69 (line in Coconut source)
-    "mkPos",  #70 (line in Coconut source)
-    "unPos",  #71 (line in Coconut source)
-    "pos1",  #72 (line in Coconut source)
-    "defaultTabWidth",  #73 (line in Coconut source)
-    "SourcePos",  #74 (line in Coconut source)
-    "sourceName",  #75 (line in Coconut source)
-    "sourceLine",  #76 (line in Coconut source)
-    "sourceColumn",  #77 (line in Coconut source)
-    "initialPos",  #78 (line in Coconut source)
-    "sourcePosPretty"]  #79 (line in Coconut source)
+__all__ = [  #70 (line in Coconut source)
+    "Pos",  #71 (line in Coconut source)
+    "InvalidPosException",  #72 (line in Coconut source)
+    "mkPos",  #73 (line in Coconut source)
+    "unPos",  #74 (line in Coconut source)
+    "pos1",  #75 (line in Coconut source)
+    "defaultTabWidth",  #76 (line in Coconut source)
+    "SourcePos",  #77 (line in Coconut source)
+    "sourceName",  #78 (line in Coconut source)
+    "sourceLine",  #79 (line in Coconut source)
+    "sourceColumn",  #80 (line in Coconut source)
+    "initialPos",  #81 (line in Coconut source)
+    "sourcePosPretty"]  #82 (line in Coconut source)

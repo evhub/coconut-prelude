@@ -25,7 +25,9 @@ from prelude.Control.Monad.STM import (
 
 def _register_delay(microseconds: int) -> TVar:
     tvar = TVar(False)
-    timer = _threading.Timer(microseconds / 10**6, () => unIO(atomically(writeTVar(tvar, True))))
+    timer = _threading.Timer(
+        microseconds / 10**6, () => unIO(atomically(writeTVar(tvar, True)))
+    )
     timer.daemon = True  # NOQA (configuring the timer thread)
     timer.start()
     return tvar

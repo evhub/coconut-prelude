@@ -33,7 +33,9 @@ class SignedLog(FloatingNumber):
     def __eq__(self, other: T.Any) -> bool =
         other `isinstance` _NUMBERS and _parts(self) == _parts(toSignedLog(other))
 
-    def __lt__(self, other: SignedLog | float) -> bool = _order(self) < _order(toSignedLog(other))
+    def __lt__(self, other: SignedLog | float) -> bool = _order(self) < _order(
+        toSignedLog(other)
+    )
 
     def __hash__(self) -> int = hash(_parts(self))
 
@@ -57,7 +59,11 @@ class SignedLog(FloatingNumber):
 
     @staticmethod
     def __readsPrec__(d: int, s: str) -> (SignedLog; str)[] =
-        [(toSignedLog(x), rest) for x, rest in readsPrec(d, s) if x `isinstance` (int, float)]
+        [
+            (toSignedLog(x), rest)
+            for x, rest in readsPrec(d, s)
+            if x `isinstance` (int, float)
+        ]
 
     def _times_sign(self, x: float) -> float = x if self.signSL else -x
 
@@ -67,7 +73,9 @@ class SignedLog(FloatingNumber):
 
     def __abs__(self) -> SignedLog = SignedLog(True, self.lnSL)
 
-    def __signum__(self) -> SignedLog = SignedLog(self.signSL, 0.0) if self and not self.__isNaN__() else self
+    def __signum__(self) -> SignedLog = (
+        SignedLog(self.signSL, 0.0) if self and not self.__isNaN__() else self
+    )
 
     def __mul__(self, other: SignedLog | float) -> SignedLog:
         that = toSignedLog(other)
@@ -84,7 +92,11 @@ class SignedLog(FloatingNumber):
     def __add__(self, other: SignedLog | float) -> SignedLog:
         that = toSignedLog(other)
         more, less = (self, that) if self.lnSL >= that.lnSL else (that, self)
-        size = (Log(more.lnSL) + Log(less.lnSL)) if more.signSL == less.signSL else (Log(more.lnSL) - Log(less.lnSL))
+        size = (
+            (Log(more.lnSL) + Log(less.lnSL))
+            if more.signSL == less.signSL
+            else (Log(more.lnSL) - Log(less.lnSL))
+        )
         return SignedLog(more.signSL, size.ln)
 
     def __radd__(self, other: float) -> SignedLog = self + other
@@ -97,13 +109,17 @@ class SignedLog(FloatingNumber):
         power = float(other)
         if not self.signSL and not power.is_integer():
             return _nan
-        return SignedLog(self.signSL or power % 2 == 0, self.lnSL * power if power else 0.0)
+        return SignedLog(
+            self.signSL or power % 2 == 0, self.lnSL * power if power else 0.0
+        )
 
     def __rpow__(self, other: float) -> SignedLog = toSignedLog(other) ** self
 
     # Floating's functions:
 
-    def __sqrt__(self) -> SignedLog = SignedLog(True, self.lnSL / 2) if self.signSL else _nan
+    def __sqrt__(self) -> SignedLog = (
+        SignedLog(True, self.lnSL / 2) if self.signSL else _nan
+    )
 
     def __exp__(self) -> SignedLog = SignedLog(True, float(self))
 

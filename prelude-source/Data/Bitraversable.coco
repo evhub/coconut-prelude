@@ -24,7 +24,11 @@ case def bitraverse:
     case(f, g, x if x `defines` "__bitraverse__") = method(x, "__bitraverse__")(f, g)
     case(f, _, Left(a)) = fmap(Left, f(a))
     case(_, g, Right(b)) = fmap(Right, g(b))
-    case(f, g, (*init, p, q) as x if _is_plain_tuple(x)) = liftA2((c, d) => (*init, c, d), f(p), g(q))
+    case(
+        f,
+        g,
+        (*init, p, q) as x if _is_plain_tuple(x)
+    ) = liftA2((c, d) => (*init, c, d), f(p), g(q))
     case(_, _, x):
         raise TypeError(f"{type(x).__name__} is not Bitraversable")
 
@@ -70,12 +74,19 @@ def bimapAccumR(f: _Step, g: _Step, init: T.Any, x: T.Any) -> (T.Any; T.Any) =
     """
     (acc, y) where:
         # the results are found from right to left, then put back in place
-        acc, results = mapAccumR((s, e) => (f if e `isinstance` Left else g)(s, e.x), init, _bitoList(x))
+        acc, results = mapAccumR(
+            (s, e) => (f if e `isinstance` Left else g)(s, e.x), init, _bitoList(x)
+        )
         put_back = (rest, _) => (rest[1:], rest[0])
         _, y = bimapAccumL(put_back, put_back, results, x)
 
 
-def bimapAccumM(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, init: T.Any, x: T.Any) -> T.Any =
+def bimapAccumM(
+    f: (T.Any, T.Any) -> T.Any,
+    g: (T.Any, T.Any) -> T.Any,
+    init: T.Any,
+    x: T.Any,
+) -> T.Any =
     """
     bimapAccumM :: (Monad m, Bitraversable t) => (a -> b -> m (a, c)) -> (a -> d -> m (a, e)) -> a -> t b d -> m (a, t c e)
     """
@@ -83,7 +94,12 @@ def bimapAccumM(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, init: T.
         step = (h => (a => StateT(s => h(s, a) |> fmap$(.[::-1]))))
 
 
-def biforAccumM(init: T.Any, x: T.Any, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any) -> T.Any =
+def biforAccumM(
+    init: T.Any,
+    x: T.Any,
+    f: (T.Any, T.Any) -> T.Any,
+    g: (T.Any, T.Any) -> T.Any,
+) -> T.Any =
     """
     biforAccumM :: (Monad m, Bitraversable t) => a -> t b d -> (a -> b -> m (a, c)) -> (a -> d -> m (a, e)) -> m (a, t c e)
     """

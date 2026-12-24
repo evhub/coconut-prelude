@@ -13,7 +13,11 @@ def bifmap(nat: T.Any -> T.Any, t: T.Any) -> T.Any =
     bifmap :: BifunctorFunctor t => (p :-> q) -> t p :-> t q
     -- the __bifmap__(nat) method
     """
-    method(t, "__bifmap__")(nat) if t `defines` "__bifmap__" else noInstance("BifunctorFunctor", t)
+    (
+        method(t, "__bifmap__")(nat)
+        if t `defines` "__bifmap__"
+        else noInstance("BifunctorFunctor", t)
+    )
 
 
 def bireturn(cls: type, p: T.Any) -> T.Any =
@@ -29,7 +33,11 @@ def bibind(func: T.Any -> T.Any, t: T.Any) -> T.Any =
     bibind :: BifunctorMonad t => (p :-> t q) -> t p :-> t q
     -- the __bibind__(func) method
     """
-    method(t, "__bibind__")(func) if t `defines` "__bibind__" else noInstance("BifunctorMonad", t)
+    (
+        method(t, "__bibind__")(func)
+        if t `defines` "__bibind__"
+        else noInstance("BifunctorMonad", t)
+    )
 
 
 def bijoin(t: T.Any) -> T.Any =
@@ -51,7 +59,11 @@ def biextract(t: T.Any) -> T.Any =
     biextract :: BifunctorComonad t => t p :-> p
     -- the __biextract__() method
     """
-    method(t, "__biextract__")() if t `defines` "__biextract__" else noInstance("BifunctorComonad", t)
+    (
+        method(t, "__biextract__")()
+        if t `defines` "__biextract__"
+        else noInstance("BifunctorComonad", t)
+    )
 
 
 def biextend(func: T.Any -> T.Any, t: T.Any) -> T.Any =
@@ -59,7 +71,11 @@ def biextend(func: T.Any -> T.Any, t: T.Any) -> T.Any =
     biextend :: BifunctorComonad t => (t p :-> q) -> t p :-> t q
     -- the __biextend__(func) method
     """
-    method(t, "__biextend__")(func) if t `defines` "__biextend__" else noInstance("BifunctorComonad", t)
+    (
+        method(t, "__biextend__")(func)
+        if t `defines` "__biextend__"
+        else noInstance("BifunctorComonad", t)
+    )
 
 
 def biduplicate(t: T.Any) -> T.Any =

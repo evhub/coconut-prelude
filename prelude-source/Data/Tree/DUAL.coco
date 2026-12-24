@@ -35,7 +35,9 @@ union DUALTree[D, U, A, L]:
             type(self, other: DUALTree[D, U, A, L]) -> DUALTree[D, U, A, L]
             case(_Empty(), other) = other
             case(self, _Empty()) = self
-            case(self, other) = _Concat(mappend(self.up, other.up), _side_by_side(self) + _side_by_side(other))
+            case(self, other) = _Concat(
+                mappend(self.up, other.up), _side_by_side(self) + _side_by_side(other)
+            )
 
         @staticmethod
         def __mempty__() -> DUALTree[T.Any, T.Any, T.Any, T.Any] = _Empty()
@@ -43,7 +45,9 @@ union DUALTree[D, U, A, L]:
         case def __fmap__:
             type(self, func: T.Any) -> T.Any
             case(_Leaf(up, x), func) = _Leaf(up, func(x))
-            case(_Concat(up, trees), func) = _Concat(up, tuple(tree.__fmap__(func) for tree in trees))
+            case(_Concat(up, trees), func) = _Concat(
+                up, tuple(tree.__fmap__(func) for tree in trees)
+            )
             case(_Act(up, down, tree), func) = _Act(up, down, tree.__fmap__(func))
             case(_Annot(up, x, tree), func) = _Annot(up, x, tree.__fmap__(func))
             case(self, _) = self
@@ -79,7 +83,10 @@ case def annot[A]:
     annot :: (Semigroup u, Action d u) => a -> DUALTree d u a l -> DUALTree d u a l
     -- with an annotation at its root, which doesn't go anywhere
     """
-    type(x: A, tree: DUALTree[T.Any, T.Any, A, T.Any]) -> DUALTree[T.Any, T.Any, A, T.Any]
+    type(
+        x: A,
+        tree: DUALTree[T.Any, T.Any, A, T.Any],
+    ) -> DUALTree[T.Any, T.Any, A, T.Any]
     case(_, _Empty()) = empty
     case(x, tree) = _Annot(tree.up, x, tree)
 
@@ -89,13 +96,19 @@ case def applyD[D]:
     applyD :: (Semigroup d, Semigroup u, Action d u) => d -> DUALTree d u a l -> DUALTree d u a l
     -- with an annotation that goes down from its root
     """
-    type(down: D, tree: DUALTree[D, T.Any, T.Any, T.Any]) -> DUALTree[D, T.Any, T.Any, T.Any]
+    type(
+        down: D,
+        tree: DUALTree[D, T.Any, T.Any, T.Any],
+    ) -> DUALTree[D, T.Any, T.Any, T.Any]
     case(_, _Empty()) = empty
     case(down, _Act(up, inner, tree)) = _Act(act(down, up), mappend(down, inner), tree)
     case(down, tree) = _Act(act(down, tree.up), down, tree)
 
 
-def applyUpre[U](up: U, tree: DUALTree[T.Any, U, T.Any, T.Any]) -> DUALTree[T.Any, U, T.Any, T.Any] =
+def applyUpre[U](
+    up: U,
+    tree: DUALTree[T.Any, U, T.Any, T.Any],
+) -> DUALTree[T.Any, U, T.Any, T.Any] =
     """
     applyUpre :: (Semigroup u, Action d u) => u -> DUALTree d u a l -> DUALTree d u a l
     -- with an annotation that goes up, before what's gone up from the tree
@@ -103,7 +116,10 @@ def applyUpre[U](up: U, tree: DUALTree[T.Any, U, T.Any, T.Any]) -> DUALTree[T.An
     mappend(leafU(up), tree)
 
 
-def applyUpost[U](up: U, tree: DUALTree[T.Any, U, T.Any, T.Any]) -> DUALTree[T.Any, U, T.Any, T.Any] =
+def applyUpost[U](
+    up: U,
+    tree: DUALTree[T.Any, U, T.Any, T.Any],
+) -> DUALTree[T.Any, U, T.Any, T.Any] =
     """
     applyUpost :: (Semigroup u, Action d u) => u -> DUALTree d u a l -> DUALTree d u a l
     """
@@ -115,11 +131,16 @@ case def mapU:
     mapU :: (u -> u') -> DUALTree d u a l -> DUALTree d u' a l
     -- where func(act(d, u)) should be act(d, func(u))
     """
-    type(func: T.Any -> T.Any, tree: DUALTree[T.Any, T.Any, T.Any, T.Any]) -> DUALTree[T.Any, T.Any, T.Any, T.Any]
+    type(
+        func: T.Any -> T.Any,
+        tree: DUALTree[T.Any, T.Any, T.Any, T.Any],
+    ) -> DUALTree[T.Any, T.Any, T.Any, T.Any]
     case(_, _Empty()) = empty
     case(func, _LeafU(up)) = _LeafU(func(up))
     case(func, _Leaf(up, x)) = _Leaf(func(up), x)
-    case(func, _Concat(up, trees)) = _Concat(func(up), tuple(mapU(func, tree) for tree in trees))
+    case(func, _Concat(up, trees)) = _Concat(
+        func(up), tuple(mapU(func, tree) for tree in trees)
+    )
     case(func, _Act(up, down, tree)) = _Act(func(up), down, mapU(func, tree))
     case(func, _Annot(up, x, tree)) = _Annot(func(up), x, mapU(func, tree))
 
@@ -150,7 +171,14 @@ def foldDUAL[D, L, A, R](
     --  it), an empty leaf, trees next to each other, an annotation that goes
     --  down, and one that doesn't
     """
-    _folded(leaf_func, leaf_u, con, (_above, d, r) => down(d, r), (_above, x, r) => ann(x, r), tree)
+    _folded(
+        leaf_func,
+        leaf_u,
+        con,
+        (_above, d, r) => down(d, r),
+        (_above, x, r) => ann(x, r),
+        tree,
+    )
 
 
 def _folded[D, L, A, R](
@@ -189,7 +217,12 @@ case def _next_place:
     case(()) = None
     case((place, rest)):
         above, tree = place
-        return (place, reduce((stack, below) => (below, stack), reversed(_below(above, tree)), rest))
+        return (
+            place,
+            reduce(
+                (stack, below) => (below, stack), reversed(_below(above, tree)), rest
+            ),
+        )
 
 
 case def _below:

@@ -11,11 +11,31 @@ import prelude.Control.Monad.Reader as Reader
 import prelude.Control.Monad.State as State
 import prelude.Control.Monad.Writer as Writer
 from prelude.Control.Monad.Trans import lift as tlift, liftIO
-from prelude.Control.Monad.Trans.State import runStateT, evalStateT, execStateT, get, put, modify, gets
+from prelude.Control.Monad.Trans.State import (
+    runStateT,
+    evalStateT,
+    execStateT,
+    get,
+    put,
+    modify,
+    gets,
+)
 from prelude.Control.Monad.Trans.Maybe import runMaybeT, hoistMaybe, maybeToExceptT
-from prelude.Control.Monad.Trans.Except import runExceptT, throwE, catchE, tryE, withExceptT
+from prelude.Control.Monad.Trans.Except import (
+    runExceptT,
+    throwE,
+    catchE,
+    tryE,
+    withExceptT,
+)
 from prelude.Control.Monad.Trans.Reader import runReaderT, ask, asks, local
-from prelude.Control.Monad.Trans.Writer import runWriterT, execWriterT, tell, listen, censor
+from prelude.Control.Monad.Trans.Writer import (
+    runWriterT,
+    execWriterT,
+    tell,
+    listen,
+    censor,
+)
 from prelude.Control.Monad.Except import throwError
 from prelude.Control.Monad.RWS import evalRWST, rws
 import prelude.Control.Monad.Catch.Pure as CatchPure
@@ -42,15 +62,23 @@ def test_statet_stack_safe() -> None:
 
 
 def test_statet_other_monads() -> None:
-    assert runStateT(get >>>= (n => put(n * 2)), 5) `asTypeOf` Just(None) == Just(((), 10))
+    assert runStateT(get >>>= (n => put(n * 2)), 5) `asTypeOf` Just(None) == Just(
+        ((), 10)
+    )
     nondet = tlift([1, 2]) >>>= (x => modify((.+x)) >>> pure(x))
     assert runStateT(nondet, 10) `asTypeOf` [] == [(1, 11), (2, 12)]
 
 
 def test_plain_actions_in_transformers() -> None:
     # as in mtl, the modify and tell of State and Writer work in anything over StateT and WriterT
-    assert runStateT(tlift(Just(3)) >>>= (x => State.modify((.+x)) `fmapConstFlipped` x), 1) == Just((3, 4))
-    assert runStateT(runExceptT(State.modify((.+1)) >>> State.get), 1) `asTypeOf` Just(None) == Just((Right(2), 2))
+    assert (
+        runStateT(tlift(Just(3)) >>>= (x => State.modify((.+x)) `fmapConstFlipped` x), 1)
+        == Just((3, 4))
+    )
+    assert (
+        runStateT(runExceptT(State.modify((.+1)) >>> State.get), 1) `asTypeOf` Just(None)
+        == Just((Right(2), 2))
+    )
     assert runWriterT(tlift(Just(3)) >>>= (x => Writer.tell([x]))) == Just(((), [3]))
     assert runReaderT(tlift(Just(3)) >>>= (x => Reader.asks((.+x))), 1) == Just(4)
 
@@ -58,7 +86,9 @@ def test_plain_actions_in_transformers() -> None:
 def test_maybet() -> None:
     log, record = _logger()
     safe = (x => hoistMaybe(Just(x) if x > 0 else nothing))
-    assert unIO(runMaybeT(safe(1) >>>= (x => liftIO(record(x)) >>> safe(x - 1)))) == nothing
+    assert (
+        unIO(runMaybeT(safe(1) >>>= (x => liftIO(record(x)) >>> safe(x - 1)))) == nothing
+    )
     assert log == [1]
     assert unIO(runMaybeT(safe(0) <|> safe(5))) == Just(5)
     assert unIO(runExceptT(maybeToExceptT("none", safe(0)))) == Left("none")
@@ -80,13 +110,19 @@ def test_writert() -> None:
     prog = tell(["a"]) >>> tlift(Just(1)) >>>= (x => tell(["b"]) >>> pure(x + 1))
     assert runWriterT(prog) `asTypeOf` Just(None) == Just((2, ["a", "b"]))
     assert runWriterT(tell(["a"]) >>> tlift(nothing)) `asTypeOf` Just(None) == nothing
-    assert execWriterT(censor(xs => xs * 2, tell([1]))) `asTypeOf` Just(None) == Just([1, 1])
-    assert runWriterT(listen(tell("xy"))) `asTypeOf` Just(None) == Just((((), "xy"), "xy"))
+    assert execWriterT(censor(xs => xs * 2, tell([1]))) `asTypeOf` Just(None) == Just(
+        [1, 1]
+    )
+    assert runWriterT(listen(tell("xy"))) `asTypeOf` Just(None) == Just(
+        (((), "xy"), "xy")
+    )
 
 
 def test_transformer_stack() -> None:
     log, record = _logger()
-    step = get >>>= (n => liftIO(record(n)) >>> (tlift(hoistMaybe(nothing)) if n > 1 else put(n + 1)))
+    step = get >>>= (
+        n => liftIO(record(n)) >>> (tlift(hoistMaybe(nothing)) if n > 1 else put(n + 1))
+    )
     assert unIO(runMaybeT(runStateT(step >>> step >>> step, 0))) == nothing
     assert log == [0, 1, 2]
     assert unIO(runMaybeT(runStateT(step >>> step, 0))) == Just(((), 2))
@@ -112,9 +148,14 @@ def test_rws() -> None:
 
     prog = R.ask >>>= (r => R.tell([r]) >>> R.modify((.+r)) >>> R.gets((.*2)))
     assert R.runRWS(prog, 3, 10) == (26, 13, [3])
-    a, total, w = R.runRWS(mapM_(i => R.tell([i]) >>> R.modify((.+i)), range(10000)), None, 0)
+    a, total, w = R.runRWS(
+        mapM_(i => R.tell([i]) >>> R.modify((.+i)), range(10000)), None, 0
+    )
     assert (a, total, len(w)) == ((), 49995000, 10000)
-    assert R.runRWS(R.listen(R.tell("ab")) >>> R.censor(str.upper, R.tell("cd")), 0, 0) == ((), 0, "abCD")
+    assert (
+        R.runRWS(R.listen(R.tell("ab")) >>> R.censor(str.upper, R.tell("cd")), 0, 0)
+        == ((), 0, "abCD")
+    )
     assert R.evalRWS(R.state(s => (s, s + 1)) >>>= (x => R.tell([x])), 0, 1) == ((), [1])
     assert R.execRWS(R.put(9) >>> R.tell("w"), 0, 1) == (9, "w")
     log, record = _logger()
@@ -163,7 +204,11 @@ def test_ContT() -> None:
 
     @do
     def find_first(pred: T.Any, xs: T.List[int]) -> T.Any:
-        found = yield callCC(exit => forM_(xs, x => (exit(Just(x)) if pred(x) else pure(()))) >>> pure(nothing))
+        found = yield callCC(
+            exit => forM_(xs, x => (exit(Just(x)) if pred(x) else pure(()))) >>> pure(
+                nothing
+            )
+        )
         return found
 
     assert evalCont(find_first(x => x > 2, [1, 2, 3, 4])) == Just(3)
@@ -171,7 +216,10 @@ def test_ContT() -> None:
 
     # delimited continuations: k is called twice
     assert evalCont(reset(shift(k => pure(k(k(10)))) >>>= (x => pure(x + 1)))) == 12
-    assert evalCont(fmap(x => x * 2, reset(fmap((.+10), shift(k => pure(k(1) + k(2))))))) == 46
+    assert (
+        evalCont(fmap(x => x * 2, reset(fmap((.+10), shift(k => pure(k(1) + k(2)))))))
+        == 46
+    )
     assert runCont(mapCont((.+1), pure(1)), ident) == 2
     assert runCont(withCont(k => (x => k(x * 3)), pure(2)), ident) == 6
 
@@ -180,9 +228,14 @@ def test_ContT() -> None:
 
     # ContT over IO
     log, record = _logger()
-    io = evalContT(callCC(exit => liftIO(record(1)) >>> exit("early") >>> liftIO(record(2))))
+    io = evalContT(
+        callCC(exit => liftIO(record(1)) >>> exit("early") >>> liftIO(record(2)))
+    )
     assert unIO(io) == "early" and log == [1]
-    assert unIO(runContT(forM_(range(3000), x => liftIO(record(x))), _ => pure("ok"))) == "ok"
+    assert (
+        unIO(runContT(forM_(range(3000), x => liftIO(record(x))), _ => pure("ok")))
+        == "ok"
+    )
     assert len(log) == 3001
 
 
@@ -215,10 +268,19 @@ def test_MonadError() -> None:
     assert catchError(nothing, _ => Just(5)) == Just(5)
 
     # IO
-    io = catchError(throwError(ValueError("boom")) `asTypeOf` pure(1) `asTypeOf` IO(() => 0), e => pure(str(e)))
+    io = catchError(
+        throwError(ValueError("boom")) `asTypeOf` pure(1) `asTypeOf` IO(() => 0),
+        e => pure(str(e)),
+    )
     assert unIO(io) == "boom"
-    assert unIO(catchError(IO(() => 1 // 0), e => pure(type(e).__name__))) == "ZeroDivisionError"
-    assert unIO(catchError(throwError("msg") `asTypeOf` IO(() => 0), e => pure(str(e)))) == "msg"
+    assert (
+        unIO(catchError(IO(() => 1 // 0), e => pure(type(e).__name__)))
+        == "ZeroDivisionError"
+    )
+    assert (
+        unIO(catchError(throwError("msg") `asTypeOf` IO(() => 0), e => pure(str(e))))
+        == "msg"
+    )
 
     # ExceptT and Except
     @do
@@ -240,7 +302,9 @@ def test_MonadError() -> None:
 
     # (the inner monad is only known once the result is resolved)
     assert runStateT(stateful(), 0) `asTypeOf` Right(0) == Left("stop")
-    recovered = catchError(stateful() `asTypeOf` StateT(s => Right((0, s))), e => pure(e))
+    recovered = catchError(
+        stateful() `asTypeOf` StateT(s => Right((0, s))), e => pure(e)
+    )
     assert runStateT(recovered, 0) `asTypeOf` Right(0) == Right(("stop", 0))
 
 
@@ -266,7 +330,10 @@ def test_mtl_classes() -> None:
     # the same code runs in State, StateT, and RWST
     assert St.runState(counter(), 1) == ("20", 20)
     assert unIO(runStateT(counter(), 1) `asTypeOf` IO(() => None)) == ("20", 20)
-    assert (RWST_.runRWST(counter(), None, 1) `asTypeOf` Id.Identity(None)).runIdentity[:2] == ("20", 20)
+    assert (
+        (RWST_.runRWST(counter(), None, 1) `asTypeOf` Id.Identity(None)).runIdentity[:2]
+        == ("20", 20)
+    )
 
     # get and put are lifted through ExceptT
     @do
@@ -279,7 +346,9 @@ def test_mtl_classes() -> None:
 
     assert St.runState(runExceptT(guarded()), 2) == (Right(2), 4)
     assert St.runState(runExceptT(guarded()), 9) == (Left("too big"), 18)
-    assert St.runState(runExceptT(E.catchError(guarded(), e => pure(len(e)))), 9) == (Right(7), 18)
+    assert St.runState(runExceptT(E.catchError(guarded(), e => pure(len(e)))), 9) == (
+        Right(7), 18
+    )
 
     # ask and local through StateT
     @do
@@ -305,8 +374,13 @@ def test_mtl_classes() -> None:
         return n
 
     assert Wr.runWriter(runStateT(logged(), 1)) == ((1, 2), ["saw 1"])
-    assert Wr.runWriter(runStateT(WC.listen(logged()), 1)) == (((1, ["saw 1"]), 2), ["saw 1"])
-    assert Wr.runWriter(runStateT(WC.censor(ws => [w.upper() for w in ws], logged()), 1)) == ((1, 2), ["SAW 1"])
+    assert Wr.runWriter(runStateT(WC.listen(logged()), 1)) == (
+        ((1, ["saw 1"]), 2), ["saw 1"]
+    )
+    assert (
+        Wr.runWriter(runStateT(WC.censor(ws => [w.upper() for w in ws], logged()), 1))
+        == ((1, 2), ["SAW 1"])
+    )
     assert Wr.runWriter(WC.listens(len, WC.tell("abc"))) == (((), 3), "abc")
 
     # all three in RWST
@@ -318,7 +392,9 @@ def test_mtl_classes() -> None:
         s = yield SC.get
         return s
 
-    assert RWST_.runRWST(rws_prog(), 3, 10) `asTypeOf` Id.Identity(None) == Id.Identity((13, 13, [3]))
+    assert RWST_.runRWST(rws_prog(), 3, 10) `asTypeOf` Id.Identity(None) == Id.Identity(
+        (13, 13, [3])
+    )
 
 
 def test_do_blocks_that_start_with_plain_actions() -> None:
@@ -347,7 +423,9 @@ def test_do_blocks_that_start_with_plain_actions() -> None:
         await Writer.tell(["b"])
         return pure(1)
 
-    assert unIO(runStateT(counting(), 1)) == (1, 20) and unIO(runReaderT(asking(), 3)) == 9
+    assert (
+        unIO(runStateT(counting(), 1)) == (1, 20) and unIO(runReaderT(asking(), 3)) == 9
+    )
     assert unIO(runWriterT(telling())) == (1, ["a", "b"]) and log == [1, (3, 4), "told"]
 
     @do
@@ -379,12 +457,19 @@ def test_alternative_through_transformers():
     assert runWriterT(tlift(Just(1)) <|> tlift(Just(2))) == Just((1, mempty))
     assert runWriterT(tlift(Just(1)) <|> failed) == Just((1, mempty))
     assert runWriterT(failed <|> empty) == nothing
-    assert evalRWST(tlift(nothing) <|> rws((_r, _s) => (5, 0, "x")), 0, 0) == Just((5, "x"))
-    assert evalRWST(empty <|> rws((r, s) => (r + s, 0, "x")), 1, 2) `asTypeOf` Just(1) == Just((3, "x"))
+    assert evalRWST(tlift(nothing) <|> rws((_r, _s) => (5, 0, "x")), 0, 0) == Just(
+        (5, "x")
+    )
+    assert (
+        evalRWST(empty <|> rws((r, s) => (r + s, 0, "x")), 1, 2) `asTypeOf` Just(1)
+        == Just((3, "x"))
+    )
 
 
 def test_empty_errors():
-    assert runExceptT(asTypeOf(empty, throwE("x"))) `asTypeOf` Just(1) == Just(Left(mempty))
+    assert runExceptT(asTypeOf(empty, throwE("x"))) `asTypeOf` Just(1) == Just(
+        Left(mempty)
+    )
     assert runExceptT(empty <|> throwE("x")) `asTypeOf` Just(1) == Just(Left("x"))
     caught = runCatchT(CatchPure.throwM(ValueError("x")) <|> pure(5) <|> pure(6))
     assert caught `asTypeOf` Just(1) == Just(Right(5))

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe13fa1b4
+# __coconut_hash__ = 0xb8fd0f34
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Brick/Keybindings/KeyEvents.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -141,55 +141,59 @@ def keyEvents(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, _cocon
     """keyEvents :: Ord k => [(Text, k)] -> KeyEvents k -- each name and each event only once"""  #15 (line in Coconut source)
     entries = tuple(pairs)  #16 (line in Coconut source)
     names = {_plain(name) for name, _ in entries}  #17 (line in Coconut source)
-    if len(names) < len(entries) or any((event in [e for _, e in entries[:n]] for n, (_, event) in enumerate(entries))):  #18 (line in Coconut source)
-        raise ValueError("keyEvents: input list contains duplicates by name or by event value")  #19 (line in Coconut source)
-    return KeyEvents(entries)  #20 (line in Coconut source)
+    if len(names) < len(entries) or any(  #18 (line in Coconut source)
+        (event in [e for _, e in entries[:n]] for n, (_, event) in enumerate(entries))):  #19 (line in Coconut source)
+        raise ValueError(  #21 (line in Coconut source)
+            "keyEvents: input list contains duplicates by name or by event value")  #22 (line in Coconut source)
+    return KeyEvents(entries)  #24 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(keyEvents)  #14 (line in Coconut source)
 
 
-@_coconut_tco  #23 (line in Coconut source)
-def _plain(name: str) -> str:  #23 (line in Coconut source)
-    return _coconut_tail_call_of(name.strip().lower)()  #23 (line in Coconut source)
+@_coconut_tco  #27 (line in Coconut source)
+def _plain(name: str) -> str:  #27 (line in Coconut source)
+    return _coconut_tail_call_of(name.strip().lower)()  #27 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plain)  #23 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plain)  #27 (line in Coconut source)
 
 
-_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #26 (line in Coconut source)
+_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #30 (line in Coconut source)
 
-def keyEventsList(events: KeyEvents[_coconut_typevar_K_2]) -> T.List[(_coconut.typing.Tuple[str, _coconut_typevar_K_2])]:  #26 (line in Coconut source)
-    """keyEventsList :: KeyEvents k -> [(Text, k)]"""  #27 (line in Coconut source)
-    return list(events.pairs)  #28 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(keyEventsList)  #26 (line in Coconut source)
+def keyEventsList(events: KeyEvents[_coconut_typevar_K_2]) -> T.List[(_coconut.typing.Tuple[str, _coconut_typevar_K_2])]:  #30 (line in Coconut source)
+    """keyEventsList :: KeyEvents k -> [(Text, k)]"""  #31 (line in Coconut source)
+    return list(events.pairs)  #32 (line in Coconut source)
 
 
-_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #31 (line in Coconut source)
-
-def lookupKeyEvent(events: KeyEvents[_coconut_typevar_K_3], name: str) -> Maybe[_coconut_typevar_K_3]:  #31 (line in Coconut source)
-    """lookupKeyEvent :: Ord k => KeyEvents k -> Text -> Maybe k -- whatever the name's case is"""  #32 (line in Coconut source)
-    return next((Just(event) for other, event in events.pairs if _plain(other) == _plain(name)), nothing)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(keyEventsList)  #30 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupKeyEvent)  #31 (line in Coconut source)
+_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #35 (line in Coconut source)
+
+def lookupKeyEvent(events: KeyEvents[_coconut_typevar_K_3], name: str) -> Maybe[_coconut_typevar_K_3]:  #35 (line in Coconut source)
+    """lookupKeyEvent :: Ord k => KeyEvents k -> Text -> Maybe k -- whatever the name's case is"""  #36 (line in Coconut source)
+    return next(  #37 (line in Coconut source)
+        (Just(event) for other, event in events.pairs if _plain(other) == _plain(name)),  #38 (line in Coconut source)
+        nothing)  #39 (line in Coconut source)
 
 
-_coconut_typevar_K_4 = _coconut.typing.TypeVar("_coconut_typevar_K_4", infer_variance=True)  #36 (line in Coconut source)
-
-def keyEventName(events: KeyEvents[_coconut_typevar_K_4], event: _coconut_typevar_K_4) -> Maybe[str]:  #36 (line in Coconut source)
-    """keyEventName :: Ord k => KeyEvents k -> k -> Maybe Text"""  #37 (line in Coconut source)
-    return next((Just(name) for name, other in events.pairs if other == event), nothing)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupKeyEvent)  #35 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(keyEventName)  #36 (line in Coconut source)
+_coconut_typevar_K_4 = _coconut.typing.TypeVar("_coconut_typevar_K_4", infer_variance=True)  #43 (line in Coconut source)
+
+def keyEventName(events: KeyEvents[_coconut_typevar_K_4], event: _coconut_typevar_K_4) -> Maybe[str]:  #43 (line in Coconut source)
+    """keyEventName :: Ord k => KeyEvents k -> k -> Maybe Text"""  #44 (line in Coconut source)
+    return next((Just(name) for name, other in events.pairs if other == event), nothing)  #45 (line in Coconut source)
 
 
-__all__ = [  #41 (line in Coconut source)
-    "KeyEvents",  #42 (line in Coconut source)
-    "keyEvents",  #43 (line in Coconut source)
-    "keyEventsList",  #44 (line in Coconut source)
-    "lookupKeyEvent",  #45 (line in Coconut source)
-    "keyEventName"]  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(keyEventName)  #43 (line in Coconut source)
+
+
+__all__ = [  #48 (line in Coconut source)
+    "KeyEvents",  #49 (line in Coconut source)
+    "keyEvents",  #50 (line in Coconut source)
+    "keyEventsList",  #51 (line in Coconut source)
+    "lookupKeyEvent",  #52 (line in Coconut source)
+    "keyEventName"]  #53 (line in Coconut source)

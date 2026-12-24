@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1c3d994e
+# __coconut_hash__ = 0x16f15102
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Codec/Wav.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -120,238 +120,248 @@ from prelude.Data.ByteString.Builder import word16LE  #20 (line in Coconut sourc
 from prelude.Data.ByteString.Builder import word32LE  #20 (line in Coconut source)
 
 
-class _Invalid(ValueError):  #23 (line in Coconut source)
-    """What's wrong with some bytes."""  #24 (line in Coconut source)
+class _Invalid(ValueError):  #29 (line in Coconut source)
+    """What's wrong with some bytes."""  #30 (line in Coconut source)
 
 
-def _little(samples: SampleData) -> SampleData:  #27 (line in Coconut source)
-    """The samples with their bytes the other way around, if that isn't the machine's."""  #28 (line in Coconut source)
-    if _sys.byteorder == "little":  #29 (line in Coconut source)
-        return samples  #30 (line in Coconut source)
-    swapped = samples[:]  #31 (line in Coconut source)
-    swapped.byteswap()  #32 (line in Coconut source)
-    return swapped  #33 (line in Coconut source)
+def _little(samples: SampleData) -> SampleData:  #33 (line in Coconut source)
+    """The samples with their bytes the other way around, if that isn't the machine's."""  #34 (line in Coconut source)
+    if _sys.byteorder == "little":  #35 (line in Coconut source)
+        return samples  #36 (line in Coconut source)
+    swapped = samples[:]  #37 (line in Coconut source)
+    swapped.byteswap()  #38 (line in Coconut source)
+    return swapped  #39 (line in Coconut source)
 
 
 # Writing:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_little)  #27 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_little)  #33 (line in Coconut source)
 
 
-def bitsPerSample(kind: T.Any) -> int:  #39 (line in Coconut source)
+def bitsPerSample(kind: T.Any) -> int:  #45 (line in Coconut source)
     """
     bitsPerSample :: AudibleInWav a => a -> Int
     -- of a type
-    """  #43 (line in Coconut source)
-    return _array.array(convert(kind, _array.array("d")).typecode).itemsize * 8  #44 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return _array.array(convert(kind, _array.array("d")).typecode).itemsize * 8  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bitsPerSample)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bitsPerSample)  #45 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def buildWav(audio: Audio) -> Builder:  #47 (line in Coconut source)
+@_coconut_tco  #53 (line in Coconut source)
+def buildWav(audio: Audio) -> Builder:  #53 (line in Coconut source)
     """
     buildWav :: AudibleInWav a => Audio a -> Builder
-    """  #50 (line in Coconut source)
-    rate, channels, samples = audio  #51 (line in Coconut source)
-    if samples.typecode not in "Bhiq":  #52 (line in Coconut source)
-        raise ValueError(f"a WAVE file can't have samples of the type {sampleType(samples).__name__}")  #53 (line in Coconut source)
-    size = samples.itemsize  #54 (line in Coconut source)
-    length = sampleNumber(samples) * size  #55 (line in Coconut source)
-    padding = length % 2  #56 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3c_U3e))((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #57 (line in Coconut source)
-        byteString(b"RIFF"), word32LE(36 + length + padding)), byteString(b"WAVEfmt ")),  #58 (line in Coconut source)
-        word32LE(16)), word16LE(1)), word16LE(channels)), word32LE(rate)), word32LE(rate * channels * size)),  #59 (line in Coconut source)
-        word16LE(channels * size)), word16LE(8 * size)),  #60 (line in Coconut source)
-        byteString(b"data")), word32LE(length)), byteString(_little(samples).tobytes())), byteString(  #61 (line in Coconut source)
-            bytes(padding)))  #62 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    rate, channels, samples = audio  #57 (line in Coconut source)
+    if samples.typecode not in "Bhiq":  #58 (line in Coconut source)
+        raise ValueError(  #59 (line in Coconut source)
+            f"a WAVE file can't have samples of the type {sampleType(samples).__name__}")  #60 (line in Coconut source)
+    size = samples.itemsize  #62 (line in Coconut source)
+    length = sampleNumber(samples) * size  #63 (line in Coconut source)
+    padding = length % 2  #64 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3c_U3e))((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #65 (line in Coconut source)
+        byteString(b"RIFF"), word32LE(36 + length + padding)), byteString(b"WAVEfmt ")),  #66 (line in Coconut source)
+        word32LE(16)), word16LE(1)), word16LE(channels)), word32LE(  #67 (line in Coconut source)
+            rate)),  #68 (line in Coconut source)
+        word32LE(rate * channels * size)),  #69 (line in Coconut source)
+        word16LE(channels * size)), word16LE(8 * size)),  #70 (line in Coconut source)
+        byteString(b"data")), word32LE(length)), byteString(_little(samples).tobytes())), byteString(  #71 (line in Coconut source)
+            bytes(padding)))  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildWav)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildWav)  #53 (line in Coconut source)
 
 
-@_coconut_tco  #67 (line in Coconut source)
-def exportFile(path: str, audio: Audio) -> IO[Unit]:  #67 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def exportFile(path: str, audio: Audio) -> IO[Unit]:  #77 (line in Coconut source)
     """
     exportFile :: AudibleInWav a => FilePath -> Audio a -> IO ()
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(IO(lambda: toLazyByteString(buildWav(audio))).__bind__)(_coconut_partial(writeFile, path))  #71 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(IO(lambda: toLazyByteString(buildWav(audio))).__bind__)(_coconut_partial(writeFile, path))  #81 (line in Coconut source)
 
 
 # Reading:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exportFile)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exportFile)  #77 (line in Coconut source)
 
 
-@_coconut_tco  #77 (line in Coconut source)
-def _u(data: bytes) -> int:  #77 (line in Coconut source)
-    return _coconut_tail_call_of(int.from_bytes)(data, "little")  #77 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
+def _u(data: bytes) -> int:  #87 (line in Coconut source)
+    return _coconut_tail_call_of(int.from_bytes)(data, "little")  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_u)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_u)  #87 (line in Coconut source)
 
 
-@_coconut_tco  #80 (line in Coconut source)
-def _chunks(data: bytes) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[bytes, bytes])]:  #80 (line in Coconut source)
-    """The names and contents of a file's parts, which start at even places."""  #81 (line in Coconut source)
+@_coconut_tco  #90 (line in Coconut source)
+def _chunks(data: bytes) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[bytes, bytes])]:  #90 (line in Coconut source)
+    """The names and contents of a file's parts, which start at even places."""  #91 (line in Coconut source)
 
-    def step(at: int) -> _coconut.typing.Optional[(_coconut.typing.Tuple[(_coconut.typing.Tuple[bytes, bytes]), int])]:  #83 (line in Coconut source)
-        if at + 8 > len(data):  #84 (line in Coconut source)
-            return None  #85 (line in Coconut source)
-        size = _u(data[at + 4:at + 8])  #86 (line in Coconut source)
-        return ((data[at:at + 4], data[at + 8:at + 8 + size]), at + 8 + size + size % 2)  #87 (line in Coconut source)
+    def step(at: int) -> _coconut.typing.Optional[(_coconut.typing.Tuple[(_coconut.typing.Tuple[bytes, bytes]), int])]:  #93 (line in Coconut source)
+        if at + 8 > len(data):  #94 (line in Coconut source)
+            return None  #95 (line in Coconut source)
+        size = _u(data[at + 4:at + 8])  #96 (line in Coconut source)
+        return (  #97 (line in Coconut source)
+            (data[at:at + 4], data[at + 8:at + 8 + size]), at + 8 + size + size % 2)  #98 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"int": lambda: int, "_coconut": lambda: _coconut, "bytes": lambda: bytes})  #83 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"int": lambda: int, "_coconut": lambda: _coconut, "bytes": lambda: bytes})  #93 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(unfold)(step, 12)  #89 (line in Coconut source)
+    return _coconut_tail_call_of(unfold)(step, 12)  #101 (line in Coconut source)
 
 
 #: the kinds of samples that there can be: whether they're floats, and how many bits they have
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_chunks)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_chunks)  #90 (line in Coconut source)
 
 
-_codes: T.Dict[(_coconut.typing.Tuple[bool, int]), str] = {  #93 (line in Coconut source)
-    (False, 8): "B",  #94 (line in Coconut source)
-    (False, 16): "h",  #95 (line in Coconut source)
-    (False, 32): "i",  #96 (line in Coconut source)
-    (False, 64): "q",  #97 (line in Coconut source)
-    (True, 32): "f",  #98 (line in Coconut source)
-    (True, 64): "d"}  #99 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #93 (line in Coconut source)
+_codes: T.Dict[(_coconut.typing.Tuple[bool, int]), str] = {  #105 (line in Coconut source)
+    (False, 8): "B",  #106 (line in Coconut source)
+    (False, 16): "h",  #107 (line in Coconut source)
+    (False, 32): "i",  #108 (line in Coconut source)
+    (False, 64): "q",  #109 (line in Coconut source)
+    (True, 32): "f",  #110 (line in Coconut source)
+    (True, 64): "d"}  #111 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #105 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #103 (line in Coconut source)
-    @_coconut_tco  #103 (line in Coconut source)
-    def _samples(floating: bool, bits: int, data: bytes) -> SampleData:  #103 (line in Coconut source)
+if TYPE_CHECKING:  #115 (line in Coconut source)
+    @_coconut_tco  #115 (line in Coconut source)
+    def _samples(floating: bool, bits: int, data: bytes) -> SampleData:  #115 (line in Coconut source)
 
-        if _coconut.isinstance(floating, _coconut.bool) and floating is False and bits == 24:  #105 (line in Coconut source)
-            wide = bytearray(len(data) // 3 * 4)  #107 (line in Coconut source)
-            consume((wide.__setitem__(slice(i + 1, None, 4), data[i::3]) for i in range(3)))  #108 (line in Coconut source)
-            return _little(_array.array("i", bytes(wide)))  #109 (line in Coconut source)
-        if (floating, bits) in _codes:  #110 (line in Coconut source)
-            return _little(_array.array(_codes[(floating, bits)], data))  #110 (line in Coconut source)
-        raise _Invalid(f"{bits} bitsPerSample is not supported")  #112 (line in Coconut source)
+        if _coconut.isinstance(floating, _coconut.bool) and floating is False and bits == 24:  #117 (line in Coconut source)
+            wide = bytearray(len(data) // 3 * 4)  #119 (line in Coconut source)
+            consume((wide.__setitem__(slice(i + 1, None, 4), data[i::3]) for i in range(3)))  #120 (line in Coconut source)
+            return _little(_array.array("i", bytes(wide)))  #121 (line in Coconut source)
+        if (floating, bits) in _codes:  #122 (line in Coconut source)
+            return _little(  #122 (line in Coconut source)
+                _array.array(_codes[(floating, bits)], data))  #123 (line in Coconut source)
+        raise _Invalid(f"{bits} bitsPerSample is not supported")  #126 (line in Coconut source)
 
 
-else:  #103 (line in Coconut source)
-    @_coconut_tco  #103 (line in Coconut source)
-    @_coconut_match_params('0 floating, bits, data', {"floating": 'bool', "bits": 'int', "data": 'bytes', "return": 'SampleData'})  #104 (line in Coconut source)
-    def _samples(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #103 (line in Coconut source)
+else:  #115 (line in Coconut source)
+    @_coconut_tco  #115 (line in Coconut source)
+    @_coconut_match_params('0 floating, bits, data', {"floating": 'bool', "bits": 'int', "data": 'bytes', "return": 'SampleData'})  #116 (line in Coconut source)
+    def _samples(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #115 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #103 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #103 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #115 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #115 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #103 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #103 (line in Coconut source)
-        if not _coconut_match_check_0:  #105 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #105 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("data" in _coconut_match_kwargs)):  #105 (line in Coconut source)
-                if (_coconut_match_args[0] is False) and (_coconut_match_args[1] == 24):  #105 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("data")  #105 (line in Coconut source)
-                    _coconut_match_set_name_data = _coconut_match_temp_0  #105 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #105 (line in Coconut source)
-                        _coconut_match_check_0 = True  #105 (line in Coconut source)
-            if _coconut_match_check_0:  #105 (line in Coconut source)
-                data = _coconut_match_set_name_data  #105 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #115 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #115 (line in Coconut source)
+        if not _coconut_match_check_0:  #117 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #117 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("data" in _coconut_match_kwargs)):  #117 (line in Coconut source)
+                if (_coconut_match_args[0] is False) and (_coconut_match_args[1] == 24):  #117 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("data")  #117 (line in Coconut source)
+                    _coconut_match_set_name_data = _coconut_match_temp_0  #117 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #117 (line in Coconut source)
+                        _coconut_match_check_0 = True  #117 (line in Coconut source)
+            if _coconut_match_check_0:  #117 (line in Coconut source)
+                data = _coconut_match_set_name_data  #117 (line in Coconut source)
 # each with a byte of zeros, as numbers of 32 bits
-                wide = bytearray(len(data) // 3 * 4)  #107 (line in Coconut source)
-                consume((wide.__setitem__(slice(i + 1, None, 4), data[i::3]) for i in range(3)))  #108 (line in Coconut source)
-                return _coconut_tail_call_of(_little)(_array.array("i", bytes(wide)))  #109 (line in Coconut source)
+                wide = bytearray(len(data) // 3 * 4)  #119 (line in Coconut source)
+                consume((wide.__setitem__(slice(i + 1, None, 4), data[i::3]) for i in range(3)))  #120 (line in Coconut source)
+                return _coconut_tail_call_of(_little)(_array.array("i", bytes(wide)))  #121 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #110 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #110 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("floating" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("bits" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("data" in _coconut_match_kwargs)):  #110 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("floating")  #110 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("bits")  #110 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("data")  #110 (line in Coconut source)
-                _coconut_match_set_name_floating = _coconut_match_temp_1  #110 (line in Coconut source)
-                _coconut_match_set_name_bits = _coconut_match_temp_2  #110 (line in Coconut source)
-                _coconut_match_set_name_data = _coconut_match_temp_3  #110 (line in Coconut source)
-                if not _coconut_match_kwargs:  #110 (line in Coconut source)
-                    _coconut_match_check_0 = True  #110 (line in Coconut source)
-            if _coconut_match_check_0:  #110 (line in Coconut source)
-                floating = _coconut_match_set_name_floating  #110 (line in Coconut source)
-                bits = _coconut_match_set_name_bits  #110 (line in Coconut source)
-                data = _coconut_match_set_name_data  #110 (line in Coconut source)
-                if (floating, bits) in _codes:  #110 (line in Coconut source)
+        if not _coconut_match_check_0:  #122 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #122 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("floating" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("bits" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("data" in _coconut_match_kwargs)):  #122 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("floating")  #122 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("bits")  #122 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("data")  #122 (line in Coconut source)
+                _coconut_match_set_name_floating = _coconut_match_temp_1  #122 (line in Coconut source)
+                _coconut_match_set_name_bits = _coconut_match_temp_2  #122 (line in Coconut source)
+                _coconut_match_set_name_data = _coconut_match_temp_3  #122 (line in Coconut source)
+                if not _coconut_match_kwargs:  #122 (line in Coconut source)
+                    _coconut_match_check_0 = True  #122 (line in Coconut source)
+            if _coconut_match_check_0:  #122 (line in Coconut source)
+                floating = _coconut_match_set_name_floating  #122 (line in Coconut source)
+                bits = _coconut_match_set_name_bits  #122 (line in Coconut source)
+                data = _coconut_match_set_name_data  #122 (line in Coconut source)
+                if (floating, bits) in _codes:  #122 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_little)(_array.array(_codes[(floating, bits)], data))  #110 (line in Coconut source)
-                else:  #110 (line in Coconut source)
-                    _coconut_match_check_0 = False  #110 (line in Coconut source)
+                    return _coconut_tail_call_of(_little)(  #122 (line in Coconut source)
+                        _array.array(_codes[(floating, bits)], data))  #123 (line in Coconut source)
+                else:  #122 (line in Coconut source)
+                    _coconut_match_check_0 = False  #122 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #111 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #111 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("bits" not in _coconut_match_kwargs):  #111 (line in Coconut source)
-                _coconut_match_set_name_bits = _coconut_match_args[1]  #111 (line in Coconut source)
-                if not _coconut_match_kwargs:  #111 (line in Coconut source)
-                    _coconut_match_check_0 = True  #111 (line in Coconut source)
-            if _coconut_match_check_0:  #111 (line in Coconut source)
-                bits = _coconut_match_set_name_bits  #111 (line in Coconut source)
+        if not _coconut_match_check_0:  #125 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #125 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("bits" not in _coconut_match_kwargs):  #125 (line in Coconut source)
+                _coconut_match_set_name_bits = _coconut_match_args[1]  #125 (line in Coconut source)
+                if not _coconut_match_kwargs:  #125 (line in Coconut source)
+                    _coconut_match_check_0 = True  #125 (line in Coconut source)
+            if _coconut_match_check_0:  #125 (line in Coconut source)
+                bits = _coconut_match_set_name_bits  #125 (line in Coconut source)
 
-                raise _Invalid(f"{bits} bitsPerSample is not supported")  #112 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #103 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _samples:', _coconut_match_args, _coconut_match_kwargs)  #103 (line in Coconut source)
+                raise _Invalid(f"{bits} bitsPerSample is not supported")  #126 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #115 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _samples:', _coconut_match_args, _coconut_match_kwargs)  #115 (line in Coconut source)
 
-@_coconut_tco  #115 (line in Coconut source)
-def _parsed(kind: T.Any, data: bytes) -> Audio:  #115 (line in Coconut source)
-    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":  #116 (line in Coconut source)
-        raise _Invalid("it isn't a WAVE file")  #117 (line in Coconut source)
-    chunks = dict(_chunks(data))  #118 (line in Coconut source)
-    if b"fmt " not in chunks or b"data" not in chunks or len(chunks[b"fmt "]) < 16:  #119 (line in Coconut source)
-        raise _Invalid("it has no format, or no data")  #120 (line in Coconut source)
-    format_, samples = chunks[b"fmt "], chunks[b"data"]  #121 (line in Coconut source)
+
+
+
+@_coconut_tco  #129 (line in Coconut source)
+def _parsed(kind: T.Any, data: bytes) -> Audio:  #129 (line in Coconut source)
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":  #130 (line in Coconut source)
+        raise _Invalid("it isn't a WAVE file")  #131 (line in Coconut source)
+    chunks = dict(_chunks(data))  #132 (line in Coconut source)
+    if b"fmt " not in chunks or b"data" not in chunks or len(chunks[b"fmt "]) < 16:  #133 (line in Coconut source)
+        raise _Invalid("it has no format, or no data")  #134 (line in Coconut source)
+    format_, samples = chunks[b"fmt "], chunks[b"data"]  #135 (line in Coconut source)
 # (longer formats say what the samples are later)
-    code = _u(format_[24:26]) if _u(format_[:2]) == 0xfffe and len(format_) >= 26 else _u(format_[:2])  #123 (line in Coconut source)
-    if code not in (1, 3):  #124 (line in Coconut source)
-        raise _Invalid(f"its compression ({code}) is not supported")  #125 (line in Coconut source)
-    channels, rate, slice_, bits = _u(format_[2:4]), _u(format_[4:8]), _u(format_[12:14]), _u(format_[14:16])  #126 (line in Coconut source)
-    if not channels or slice_ != bits // 8 * channels:  #127 (line in Coconut source)
-        raise _Invalid("bytesPerSampleSlice /= (div bitsPerSample 8) * channelNumber")  #128 (line in Coconut source)
-    whole = samples[:len(samples) // slice_ * slice_]  #129 (line in Coconut source)
-    return _coconut_tail_call_of(Audio)(rate, channels, convert(kind, _samples(code == 3, bits, whole)))  #130 (line in Coconut source)
+    code = (  #137 (line in Coconut source)
+        _u(format_[24:26])  #138 (line in Coconut source)
+        if _u(format_[:2]) == 0xfffe and len(format_) >= 26  #139 (line in Coconut source)
+        else _u(format_[:2]))  #140 (line in Coconut source)
+    if code not in (1, 3):  #142 (line in Coconut source)
+        raise _Invalid(f"its compression ({code}) is not supported")  #143 (line in Coconut source)
+    channels, rate, slice_, bits = (  #144 (line in Coconut source)
+        _u(format_[2:4]), _u(format_[4:8]), _u(format_[12:14]), _u(format_[14:16]))  #145 (line in Coconut source)
+    if not channels or slice_ != bits // 8 * channels:  #147 (line in Coconut source)
+        raise _Invalid("bytesPerSampleSlice /= (div bitsPerSample 8) * channelNumber")  #148 (line in Coconut source)
+    whole = samples[:len(samples) // slice_ * slice_]  #149 (line in Coconut source)
+    return _coconut_tail_call_of(Audio)(rate, channels, convert(kind, _samples(code == 3, bits, whole)))  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parsed)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parsed)  #129 (line in Coconut source)
 
 
-@_coconut_tco  #133 (line in Coconut source)
-def parseWav(kind: T.Any, data: bytes) -> Either[str, Audio]:  #133 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def parseWav(kind: T.Any, data: bytes) -> Either[str, Audio]:  #153 (line in Coconut source)
     """
     parseWav :: AudibleInWav a => ByteString -> Either String (Audio a)
-    """  #136 (line in Coconut source)
-    try:  #137 (line in Coconut source)
-        return Right(_parsed(kind, data))  #138 (line in Coconut source)
-    except _Invalid as err:  #139 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(str(err))  #140 (line in Coconut source)
+    """  #156 (line in Coconut source)
+    try:  #157 (line in Coconut source)
+        return Right(_parsed(kind, data))  #158 (line in Coconut source)
+    except _Invalid as err:  #159 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(str(err))  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseWav)  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseWav)  #153 (line in Coconut source)
 
 
-@_coconut_tco  #143 (line in Coconut source)
-def importFile(kind: T.Any, path: str) -> IO[Either[str, Audio]]:  #143 (line in Coconut source)
+@_coconut_tco  #163 (line in Coconut source)
+def importFile(kind: T.Any, path: str) -> IO[Either[str, Audio]]:  #163 (line in Coconut source)
     """
     importFile :: AudibleInWav a => FilePath -> IO (Either String (Audio a))
-    """  #146 (line in Coconut source)
-    return _coconut_tail_call_of(readFile(path).__fmap__)(_coconut_partial(parseWav, kind))  #147 (line in Coconut source)
+    """  #166 (line in Coconut source)
+    return _coconut_tail_call_of(readFile(path).__fmap__)(_coconut_partial(parseWav, kind))  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(importFile)  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(importFile)  #163 (line in Coconut source)
 
 
-__all__ = [  #150 (line in Coconut source)
-    "bitsPerSample",  #151 (line in Coconut source)
-    "buildWav",  #152 (line in Coconut source)
-    "exportFile",  #153 (line in Coconut source)
-    "parseWav",  #154 (line in Coconut source)
-    "importFile"]  #155 (line in Coconut source)
+__all__ = [  #170 (line in Coconut source)
+    "bitsPerSample",  #171 (line in Coconut source)
+    "buildWav",  #172 (line in Coconut source)
+    "exportFile",  #173 (line in Coconut source)
+    "parseWav",  #174 (line in Coconut source)
+    "importFile"]  #175 (line in Coconut source)

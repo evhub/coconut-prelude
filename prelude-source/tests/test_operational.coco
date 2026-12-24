@@ -77,7 +77,9 @@ def test_view() -> None:
 
 
 def test_interpretWithMonad() -> None:
-    log = interpretWithMonad(instr => modify(xs => [*xs, show(instr)]) `seqM` pure(1), add())
+    log = interpretWithMonad(
+        instr => modify(xs => [*xs, show(instr)]) `seqM` pure(1), add()
+    )
     assert execState(log, []) == ["Pop", "Pop", "Push 2"]
 
 
@@ -95,6 +97,7 @@ def test_programT() -> None:
 
 def test_mapInstr() -> None:
     doubled = mapInstr(
-        instr => Push(instr.x * 2) if instr `isinstance` Push else instr, push(1) `seqM` push(2) `seqM` add()
+        instr => Push(instr.x * 2) if instr `isinstance` Push else instr,
+        push(1) `seqM` push(2) `seqM` add(),
     )
     assert interpret(view(doubled), []) == [12]

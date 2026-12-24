@@ -110,7 +110,9 @@ data SubM[A](runSubM: (Context, TemplateCache) -> (A; _Pieces)) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> SubM[B] = SubM(const((x, [])))
 
-    def __fmap__[B](self, func: A -> B) -> SubM[B] = self.__bind__(x => SubM(const((func(x), []))))
+    def __fmap__[B](self, func: A -> B) -> SubM[B] = self.__bind__(
+        x => SubM(const((func(x), [])))
+    )
 
     def __bind__[B](self, func: A -> SubM[B]) -> SubM[B] = SubM(_then$(self, func))
 
@@ -161,9 +163,13 @@ case def toMustache:
     case(x `isinstance` bool) = Bool(x)
     case(x `isinstance` str) = String(x)
     case(x `isinstance` (int, float, Scientific)) = Number(x)
-    case(x `isinstance` _abc.Mapping) = Object(fd{str(k): toMustache(v) for k, v in x.items()})
+    case(x `isinstance` _abc.Mapping) = Object(
+        fd{str(k): toMustache(v) for k, v in x.items()}
+    )
     case(()) = Null()
-    case(x if type(x) in (list, tuple) or x `isinstance` _abc.Set) = Array(list(map(toMustache, x)))
+    case(
+        x if type(x) in (list, tuple) or x `isinstance` _abc.Set
+    ) = Array(list(map(toMustache, x)))
     case(_Aeson.Object(fields)) = toMustache(fields)
     case(_Aeson.Array(elements)) = Array(list(map(toMustache, elements)))
     case(_Aeson.Number(n)) = Number(n)
@@ -182,7 +188,9 @@ def _lambda(func: T.Any) -> STree -> SubM[STree] = body => SubM((ctx, partials) 
 
 def _run_lambda(result: T.Any, ctx: Context, partials: TemplateCache) -> (STree; _Pieces) =
     (_as_tree(x), pieces) where:
-        x, pieces = asSubM(SubM.__pure__(result) if result `isinstance` (str, list) else result).runSubM(ctx, partials)
+        x, pieces = asSubM(
+            SubM.__pure__(result) if result `isinstance` (str, list) else result
+        ).runSubM(ctx, partials)
 
 
 def _as_tree(x: T.Any) -> STree = [TextBlock(x)] if x `isinstance` str else x

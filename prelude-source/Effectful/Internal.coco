@@ -25,7 +25,11 @@ type Env = T.Mapping[_Key, T.Any]
 
 def nameOf(key: _Key) -> str =
     """An effect's name, for errors."""
-    f"{nameOf(key[1])} (labeled {nameOf(key[0])})" if key `isinstance` tuple else getattr(key, "__name__", repr(key))
+    (
+        f"{nameOf(key[1])} (labeled {nameOf(key[0])})"
+        if key `isinstance` tuple
+        else getattr(key, "__name__", repr(key))
+    )
 
 
 def lookupEffect(key: _Key, env: Env) -> T.Any =
@@ -58,7 +62,9 @@ data Eff[A](unEff: (Env -> A) | Bind) from Monadic[A]:
     def __bind__[B](self, func: A -> Action[B]) -> Eff[B] = Eff(Bind(self, func))
 
     @staticmethod
-    def __liftIO__(io: IO[T.Any]) -> Eff[T.Any] = Eff(env => lookupEffect(IOE, env) |> _ => unIO(io))
+    def __liftIO__(io: IO[T.Any]) -> Eff[T.Any] = Eff(
+        env => lookupEffect(IOE, env) |> _ => unIO(io)
+    )
 
     @staticmethod
     def __fail__(msg: str) -> Eff[T.Any] =
@@ -77,10 +83,14 @@ data Eff[A](unEff: (Env -> A) | Bind) from Monadic[A]:
     @staticmethod
     def __mempty__() -> Eff[T.Any] = Eff(const(mempty))
 
-    def __mappend__[B](self, other: Action[B]) -> Eff[A | B] = liftA2(mappend, self, other)
+    def __mappend__[B](self, other: Action[B]) -> Eff[A | B] = liftA2(
+        mappend, self, other
+    )
 
     @staticmethod
-    def __withRunInIO__(inner: (T.Any -> IO[T.Any]) -> IO[T.Any]) -> Eff[T.Any] = withSeqEffToIO(inner)
+    def __withRunInIO__(
+        inner: (T.Any -> IO[T.Any]) -> IO[T.Any],
+    ) -> Eff[T.Any] = withSeqEffToIO(inner)
 
     @staticmethod
     def __throwM__(exc: BaseException) -> Eff[T.Any] = Eff(_ => _throw(exc))
@@ -129,7 +139,9 @@ class Effect[A](Monadic[A]):
 
     def __alt__[B](self, other: Action[B]) -> Eff[A | B] = send(self).__alt__(other)
 
-    def __mappend__[B](self, other: Action[B]) -> Eff[A | B] = send(self).__mappend__(other)
+    def __mappend__[B](self, other: Action[B]) -> Eff[A | B] = send(self).__mappend__(
+        other
+    )
 
     # (what an action that starts with an operation goes on with is an Eff)
     __pure__ = staticmethod(Eff.__pure__)
@@ -197,7 +209,11 @@ def withSeqEffToIO(inner: (T.Any -> IO[T.Any]) -> IO[T.Any]) -> Eff[T.Any] =
     --  forkIO. The state of the effects is shared with them, even between
     --  threads
     """
-    Eff(env => lookupEffect(IOE, env) |> _ => unIO(asIO(inner(m => IO(() => runIn(env, m))))))
+    Eff(
+        env => lookupEffect(IOE, env) |> _ => unIO(
+            asIO(inner(m => IO(() => runIn(env, m))))
+        )
+    )
 
 
 # Static dispatch:

@@ -418,7 +418,11 @@ def prettyText(element: Element) -> str:
     -- with each tag on a line of its own, indented
     """
     parts = _tag_part.findall(renderText(element))
-    depths = scan((+), (1 if part == "<" else -1 if part in ("</", "/>") else 0 for part in parts), -1)
+    depths = scan(
+        (+),
+        (1 if part == "<" else -1 if part in ("</", "/>") else 0 for part in parts),
+        -1,
+    )
     return "".join(
         f"\n{'  ' * depth}{part}" if part == "<" else f"\n{'  ' * (depth + 1)}{part}" if part == "</" else part
         for depth, part in zip(depths$[1:], parts)

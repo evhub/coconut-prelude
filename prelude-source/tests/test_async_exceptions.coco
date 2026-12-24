@@ -96,7 +96,12 @@ def _killed_while(masking: IO -> IO, blocking: IO) -> T.List[T.Any]:
     started = unIO(newEmptyMVar)
     done = unIO(newEmptyMVar)
     tid = unIO(
-        forkFinally(masking(putMVar(started, ()) `seqM` blocking `seqM` _record(log, "unblocked")), putMVar$(done))
+        forkFinally(
+            masking(
+                putMVar(started, ()) `seqM` blocking `seqM` _record(log, "unblocked")
+            ),
+            putMVar$(done),
+        )
     )
     unIO(takeMVar(started))
     unIO(killThread(tid))
@@ -154,7 +159,11 @@ def test_forked_thread_inherits_mask() -> None:
     unIO(mask_(forkIO(getMaskingState `bind` putMVar$(done))))
     assert unIO(takeMVar(done)) == MaskedInterruptible()
     unmasked = unIO(newEmptyMVar)
-    unIO(mask_(forkIOWithUnmask(unmask => unmask(getMaskingState) `bind` putMVar$(unmasked))))
+    unIO(
+        mask_(
+            forkIOWithUnmask(unmask => unmask(getMaskingState) `bind` putMVar$(unmasked))
+        )
+    )
     assert unIO(takeMVar(unmasked)) == Unmasked()
 
 
@@ -182,7 +191,9 @@ def test_throwTo_self_and_catching_BaseExceptions() -> None:
     assert caught == "caught"
     result = unIO(try_(throwIO(KeyboardInterrupt()), KeyboardInterrupt))
     assert result `isinstance` Left and result.x `isinstance` KeyboardInterrupt
-    assert ThreadKilled() `isinstance` AsyncException and not (ThreadKilled() `isinstance` Exception)
+    assert ThreadKilled() `isinstance` AsyncException and not (
+        ThreadKilled() `isinstance` Exception
+    )
 
 
 def test_catches_and_displayException() -> None:
@@ -201,7 +212,10 @@ def test_catches_and_displayException() -> None:
 def test_timeout_stops_the_action() -> None:
     log: T.List[T.Any] = []
     start = time.monotonic()
-    assert unIO(timeout(50_000, threadDelay(10**7) `seqM` _record(log, "not reached"))) == nothing
+    assert (
+        unIO(timeout(50_000, threadDelay(10**7) `seqM` _record(log, "not reached")))
+        == nothing
+    )
     assert time.monotonic() - start < 1 and log == []
     assert unIO(timeout(10**6, IO(() => 5))) == Just(5)
     assert unIO(timeout(-1, IO(() => 6))) == Just(6)
@@ -210,7 +224,14 @@ def test_timeout_stops_the_action() -> None:
 
 
 def test_async_wait_poll_cancel() -> None:
-    from prelude.Control.Concurrent.Async import async_, wait, waitCatch, poll, cancel, AsyncCancelled
+    from prelude.Control.Concurrent.Async import (
+        async_,
+        wait,
+        waitCatch,
+        poll,
+        cancel,
+        AsyncCancelled,
+    )
     a = unIO(async_(threadDelay(100_000) `seqM` IO(() => 42)))
     assert unIO(poll(a)) == nothing
     assert unIO(wait(a)) == 42
@@ -224,7 +245,14 @@ def test_async_wait_poll_cancel() -> None:
 
 
 def test_race_and_concurrently_cancel() -> None:
-    from prelude.Control.Concurrent.Async import race, concurrently, withAsync, wait, waitAny, async_
+    from prelude.Control.Concurrent.Async import (
+        race,
+        concurrently,
+        withAsync,
+        wait,
+        waitAny,
+        async_,
+    )
     log: T.List[T.Any] = []
     slow = threadDelay(10**7) `seqM` _record(log, "loser finished")
     assert unIO(race(slow, threadDelay(20_000) `seqM` IO(() => "fast"))) == Right("fast")
@@ -236,7 +264,14 @@ def test_race_and_concurrently_cancel() -> None:
     assert unIO(concurrently(IO(() => 1), IO(() => 2))) == (1, 2)
     assert unIO(withAsync(IO(() => 3), wait)) == 3
     assert (
-        unIO(waitAny([unIO(async_(threadDelay(10**6) `seqM` pure("last"))), unIO(async_(IO(() => "first")))]))[1]
+        unIO(
+            waitAny(
+                [
+                    unIO(async_(threadDelay(10**6) `seqM` pure("last"))),
+                    unIO(async_(IO(() => "first"))),
+                ]
+            )
+        )[1]
         == "first"
     )
 

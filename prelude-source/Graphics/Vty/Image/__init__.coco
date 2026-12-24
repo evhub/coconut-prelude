@@ -113,7 +113,11 @@ def utf8String(attr: Attr, s: int$[]) -> Image =
 
 def charFill(attr: Attr, c: str, w: int, h: int) -> Image =
     """charFill :: Integral d => Attr -> Char -> d -> d -> Image -- copies of a character, w in each of h lines"""
-    vertCat([HorizText(attr, c * w, safeWcwidth(c) * w, w)] * h) if w > 0 and h > 0 else EmptyImage()
+    (
+        vertCat([HorizText(attr, c * w, safeWcwidth(c) * w, w)] * h)
+        if w > 0 and h > 0
+        else EmptyImage()
+    )
 
 
 def pad(left: int, top: int, right: int, bottom: int, image: Image) -> Image =

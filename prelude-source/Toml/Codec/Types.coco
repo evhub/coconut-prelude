@@ -26,7 +26,9 @@ data TomlState[A](unTomlState: TOML -> (Maybe[A]; TOML)) from Monadic[A]:
         """Goes on with other even if there's nothing here, as tomland's does."""
         TomlState(self.unTomlState ..> _applied$(other `asTypeOf` _done))
 
-    def __bind__[B](self, func: A -> TomlState[B]) -> TomlState[B] = TomlState(self.unTomlState ..> _continued$(func))
+    def __bind__[B](self, func: A -> TomlState[B]) -> TomlState[B] = TomlState(
+        self.unTomlState ..> _continued$(func)
+    )
 
     @staticmethod
     def __empty__() -> TomlState[T.Any] = TomlState(toml => (nothing, toml))
@@ -46,7 +48,11 @@ def _applied(other: TomlState[T.Any], done: (Maybe[T.Any]; TOML)) -> (Maybe[T.An
 
 
 def _continued(func: T.Any -> T.Any, done: (Maybe[T.Any]; TOML)) -> (Maybe[T.Any]; TOML) =
-    (func(done[0].x) `asTypeOf` _done).unTomlState(done[1]) if done[0] `isinstance` Just else done
+    (
+        (func(done[0].x) `asTypeOf` _done).unTomlState(done[1])
+        if done[0] `isinstance` Just
+        else done
+    )
 
 
 _done: TomlState[T.Any] = TomlState.__pure__(())
@@ -70,7 +76,9 @@ data Codec[I, O](codecRead: TOML -> T.Any, codecWrite: T.Any -> T.Any):
     --  its constructors
     """
     @staticmethod
-    def __pure__[B](x: B) -> Codec[T.Any, B] = Codec(_ => Success(x), _ => TomlState.__pure__(x))
+    def __pure__[B](x: B) -> Codec[T.Any, B] = Codec(
+        _ => Success(x), _ => TomlState.__pure__(x)
+    )
 
     def __fmap__[B](self, func: O -> B) -> Codec[I, B] =
         Codec(self.codecRead ..> fmap$(func), self.codecWrite ..> fmap$(func))
@@ -81,7 +89,9 @@ data Codec[I, O](codecRead: TOML -> T.Any, codecWrite: T.Any -> T.Any):
     )
 
     @staticmethod
-    def __empty__() -> Codec[T.Any, T.Any] = Codec(_ => Failure([]), _ => TomlState.__empty__())
+    def __empty__() -> Codec[T.Any, T.Any] = Codec(
+        _ => Failure([]), _ => TomlState.__empty__()
+    )
 
     def __alt__[B](self, other: Codec[I, B]) -> Codec[I, O | B] = Codec(
         toml => _read(self, toml).__alt__(_read(other, toml)),
@@ -93,7 +103,9 @@ def _read(codec: Codec[T.Any, T.Any], toml: TOML) -> Validation[T.List[T.Any], T
     codec.codecRead(toml) `asTypeOf` Success(())
 
 
-def _written(codec: Codec[T.Any, T.Any], x: T.Any) -> TomlState[T.Any] = codec.codecWrite(x) `asTypeOf` _done
+def _written(codec: Codec[T.Any, T.Any], x: T.Any) -> TomlState[T.Any] = (
+    codec.codecWrite(x) `asTypeOf` _done
+)
 
 
 #: type TomlCodec a = Codec a a

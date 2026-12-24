@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xba9133a
+# __coconut_hash__ = 0x56fa191c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/StripHeaders.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -99,55 +99,55 @@ from prelude.Network.Wai import mapResponseHeaders  #6 (line in Coconut source)
 from prelude.Network.Wai import modifyResponse  #6 (line in Coconut source)
 
 
-def stripHeaders(names: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Callable[[Response], Response]:  #9 (line in Coconut source)
+def stripHeaders(names: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Callable[[Response], Response]:  #16 (line in Coconut source)
     """
     stripHeaders :: [ByteString] -> (Response -> Response)
-    """  #12 (line in Coconut source)
-    _coconut_where_unwanted_0 = (  #14 (line in Coconut source)
-        (list)(  #17 (line in Coconut source)
-        (map)(_header_name, names)))  #16 (line in Coconut source)
+    """  #19 (line in Coconut source)
+    _coconut_where_unwanted_0 = (  #21 (line in Coconut source)
+        (list)(  #24 (line in Coconut source)
+        (map)(_header_name, names)))  #23 (line in Coconut source)
 
 
-    return _coconut_lambda_partial(mapResponseHeaders, lambda headers: [header for header in headers if header[0] not in _coconut_where_unwanted_0])  #13 (line in Coconut source)
+    return _coconut_lambda_partial(mapResponseHeaders, lambda headers: [header for header in headers if header[0] not in _coconut_where_unwanted_0])  #20 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeaders)  #9 (line in Coconut source)
-
-
-@_coconut_tco  #21 (line in Coconut source)
-def stripHeader(name: T.Any) -> _coconut.typing.Callable[[Response], Response]:  #21 (line in Coconut source)
-    """
-    stripHeader :: ByteString -> (Response -> Response)
-    """  #24 (line in Coconut source)
-    return _coconut_tail_call_of(stripHeaders)([name,])  #25 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeader)  #21 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeaders)  #16 (line in Coconut source)
 
 
 @_coconut_tco  #28 (line in Coconut source)
-def stripHeadersIf(names: _coconut.typing.Iterable[T.Any], pred: _coconut.typing.Callable[[Request], bool]) -> Middleware:  #28 (line in Coconut source)
+def stripHeader(name: T.Any) -> _coconut.typing.Callable[[Response], Response]:  #28 (line in Coconut source)
     """
-    stripHeadersIf :: [ByteString] -> (Request -> Bool) -> Middleware
+    stripHeader :: ByteString -> (Response -> Response)
     """  #31 (line in Coconut source)
-    return _coconut_tail_call_of(ifRequest)(pred, modifyResponse(stripHeaders(names)))  #32 (line in Coconut source)
+    return _coconut_tail_call_of(stripHeaders)([name,])  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeadersIf)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeader)  #28 (line in Coconut source)
 
 
 @_coconut_tco  #35 (line in Coconut source)
-def stripHeaderIf(name: T.Any, pred: _coconut.typing.Callable[[Request], bool]) -> Middleware:  #35 (line in Coconut source)
+def stripHeadersIf(names: _coconut.typing.Iterable[T.Any], pred: _coconut.typing.Callable[[Request], bool]) -> Middleware:  #35 (line in Coconut source)
+    """
+    stripHeadersIf :: [ByteString] -> (Request -> Bool) -> Middleware
+    """  #38 (line in Coconut source)
+    return _coconut_tail_call_of(ifRequest)(pred, modifyResponse(stripHeaders(names)))  #39 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeadersIf)  #35 (line in Coconut source)
+
+
+@_coconut_tco  #42 (line in Coconut source)
+def stripHeaderIf(name: T.Any, pred: _coconut.typing.Callable[[Request], bool]) -> Middleware:  #42 (line in Coconut source)
     """
     stripHeaderIf :: ByteString -> (Request -> Bool) -> Middleware
-    """  #38 (line in Coconut source)
-    return _coconut_tail_call_of(stripHeadersIf)([name,], pred)  #39 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return _coconut_tail_call_of(stripHeadersIf)([name,], pred)  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeaderIf)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeaderIf)  #42 (line in Coconut source)
 
 
-__all__ = [  #42 (line in Coconut source)
-    "stripHeaders",  #43 (line in Coconut source)
-    "stripHeader",  #44 (line in Coconut source)
-    "stripHeadersIf",  #45 (line in Coconut source)
-    "stripHeaderIf"]  #46 (line in Coconut source)
+__all__ = [  #49 (line in Coconut source)
+    "stripHeaders",  #50 (line in Coconut source)
+    "stripHeader",  #51 (line in Coconut source)
+    "stripHeadersIf",  #52 (line in Coconut source)
+    "stripHeaderIf"]  #53 (line in Coconut source)

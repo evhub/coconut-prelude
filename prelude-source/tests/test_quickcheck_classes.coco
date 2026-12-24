@@ -11,7 +11,19 @@ import prelude.Data.Heap as Heap
 import prelude.Data.Sequence as Seq
 import prelude.Text.Parsec as P
 import prelude.Text.ParserCombinators.ReadP as R
-from prelude import asTypeOf, \fmap, Either, Just, Maybe, Ordering, mempty, nothing, read, show, traverse
+from prelude import (
+    asTypeOf,
+    \fmap,
+    Either,
+    Just,
+    Maybe,
+    Ordering,
+    mempty,
+    nothing,
+    read,
+    show,
+    traverse,
+)
 from prelude.Control.Monad.Free import liftF
 from prelude.Control.Monad.Logic import Logic, observeAll
 from prelude.Control.Monad.State import runState, state
@@ -29,7 +41,14 @@ from prelude.Data.These import These
 from prelude.Data.Tree import Tree
 from prelude.Data.Word import Word8
 from prelude.Numeric.Natural import Natural
-from prelude.Test.QuickCheck import arbitrary, forAll, isSuccess, quickCheckWithResult, resize, stdArgs
+from prelude.Test.QuickCheck import (
+    arbitrary,
+    forAll,
+    isSuccess,
+    quickCheckWithResult,
+    resize,
+    stdArgs,
+)
 from prelude.Test.QuickCheck.Classes import *
 from prelude.Text.Read import readMaybe
 from prelude.Validation import Validation
@@ -43,27 +62,46 @@ def _holds(*laws: Laws) -> None:
 
 
 def _failing(laws: Laws) -> str[] =
-    [name for name, law in laws.lawsProperties if not isSuccess(unIO(quickCheckWithResult(_args, law)))]
+    [
+        name
+        for name, law in laws.lawsProperties
+        if not isSuccess(unIO(quickCheckWithResult(_args, law)))
+    ]
 
 
 @pytest.mark.parametrize("tp", [Maybe, Tree, NonEmpty, Identity, Either[str, int]])
 def test_functors(tp: T.Any) -> None =
-    _holds(functorLaws(tp), applicativeLaws(tp), monadLaws(tp), foldableLaws(tp), traversableLaws(tp))
+    _holds(
+        functorLaws(tp),
+        applicativeLaws(tp),
+        monadLaws(tp),
+        foldableLaws(tp),
+        traversableLaws(tp),
+    )
 
 
 @pytest.mark.parametrize("tp", [T.List[int], Seq.Seq[int], DList.DList[int], Proxy])
 def test_alternatives(tp: T.Any) -> None =
     _holds(
-        functorLaws(tp), applicativeLaws(tp), monadLaws(tp), alternativeLaws(tp), foldableLaws(tp), traversableLaws(tp)
+        functorLaws(tp),
+        applicativeLaws(tp),
+        monadLaws(tp),
+        alternativeLaws(tp),
+        foldableLaws(tp),
+        traversableLaws(tp),
     )
 
 
 @pytest.mark.parametrize("tp", [T.Dict[int, int], Const[str, int]])
-def test_traversables(tp: T.Any) -> None = _holds(functorLaws(tp), foldableLaws(tp), traversableLaws(tp))
+def test_traversables(tp: T.Any) -> None = _holds(
+    functorLaws(tp), foldableLaws(tp), traversableLaws(tp)
+)
 
 
 @pytest.mark.parametrize("tp", [Either, Validation, These])
-def test_bifunctors(tp: T.Any) -> None = _holds(bifunctorLaws(tp), bifoldableLaws(tp), bitraversableLaws(tp))
+def test_bifunctors(tp: T.Any) -> None = _holds(
+    bifunctorLaws(tp), bifoldableLaws(tp), bitraversableLaws(tp)
+)
 
 
 def test_reverse() -> None =
@@ -71,23 +109,37 @@ def test_reverse() -> None =
         backwards = _on(T.List[int], Reverse)
 
 
-def test_validation_alternative() -> None = _holds(alternativeLaws(EV.Validation[str, int]))
+def test_validation_alternative() -> None = _holds(
+    alternativeLaws(EV.Validation[str, int])
+)
 
 
 def test_applicatives() -> None =
-    _holds(applicativeLaws(Const[str, int]), applyLaws(Const[str, int]), applicativeLaws(Validation[str, int]))
+    _holds(
+        applicativeLaws(Const[str, int]),
+        applyLaws(Const[str, int]),
+        applicativeLaws(Validation[str, int]),
+    )
 
 
-@pytest.mark.parametrize("tp", [str, T.List[int], Ordering, All, Any, Sum[int], T.Dict[int, str]])
-def test_monoids(tp: T.Any) -> None = _holds(eqLaws(tp), semigroupLaws(tp), monoidLaws(tp))
+@pytest.mark.parametrize(
+    "tp", [str, T.List[int], Ordering, All, Any, Sum[int], T.Dict[int, str]]
+)
+def test_monoids(tp: T.Any) -> None = _holds(
+    eqLaws(tp), semigroupLaws(tp), monoidLaws(tp)
+)
 
 
 @pytest.mark.parametrize("tp", [Max[int], Min[int]])
-def test_semigroups(tp: T.Any) -> None = _holds(semigroupLaws(tp), idempotentSemigroupLaws(tp))
+def test_semigroups(tp: T.Any) -> None = _holds(
+    semigroupLaws(tp), idempotentSemigroupLaws(tp)
+)
 
 
 @pytest.mark.parametrize("tp", [int, Fraction, Word8, Int8])
-def test_numbers(tp: T.Any) -> None = _holds(ordLaws(tp), numLaws(tp), semiringLaws(tp), showReadLaws(tp))
+def test_numbers(tp: T.Any) -> None = _holds(
+    ordLaws(tp), numLaws(tp), semiringLaws(tp), showReadLaws(tp)
+)
 
 
 @pytest.mark.parametrize("tp", [int, Word8, Int8])
@@ -95,26 +147,45 @@ def test_integers(tp: T.Any) -> None = _holds(integralLaws(tp), bitsLaws(tp))
 
 
 @pytest.mark.parametrize("tp", [bool, Ordering, Word8])
-def test_enums(tp: T.Any) -> None = _holds(boundedEnumLaws(tp), showReadLaws(tp), ixLaws(tp))
+def test_enums(tp: T.Any) -> None = _holds(
+    boundedEnumLaws(tp), showReadLaws(tp), ixLaws(tp)
+)
 
 
-@pytest.mark.parametrize("tp", [Seq.Seq[int], DList.DList[int], Heap.Heap[int], T.List[int]])
-def test_lists(tp: T.Any) -> None = _holds(isListLaws(tp), showLaws(tp), showReadLaws(tp), semigroupMonoidLaws(tp))
+@pytest.mark.parametrize(
+    "tp", [Seq.Seq[int], DList.DList[int], Heap.Heap[int], T.List[int]]
+)
+def test_lists(tp: T.Any) -> None = _holds(
+    isListLaws(tp), showLaws(tp), showReadLaws(tp), semigroupMonoidLaws(tp)
+)
 
 
 def test_categories() -> None =
-    _holds(categoryLaws(_on(int, k => (.+k)), f => f(3)), commutativeCategoryLaws(_on(int, k => (.+k)), f => f(3)))
+    _holds(
+        categoryLaws(_on(int, k => (.+k)), f => f(3)),
+        commutativeCategoryLaws(_on(int, k => (.+k)), f => f(3)),
+    )
 
 
-def _on(tp: T.Any, func: T.Any -> T.Any) -> T.Any = resize(3, arbitrary(tp)) |> fmap$(func)
+def _on(tp: T.Any, func: T.Any -> T.Any) -> T.Any = resize(3, arbitrary(tp)) |> fmap$(
+    func
+)
 
 
 def test_monads_that_have_to_be_run() -> None:
     stateful = _on(int, k => state(s => (s * k, s + k)))
-    _holds(functorLaws(stateful, m => runState(m, 3)), applicativeLaws(stateful, m => runState(m, 3)))
+    _holds(
+        functorLaws(stateful, m => runState(m, 3)),
+        applicativeLaws(stateful, m => runState(m, 3)),
+    )
     _holds(monadLaws(stateful, m => runState(m, 3)))
     logics = T.cast(T.Any, Logic)
-    searches = _on(T.List[int], xs => reduce((a, b) => a.__alt__(b), map(logics.__pure__, xs), logics.__empty__()))
+    searches = _on(
+        T.List[int],
+        xs => reduce(
+            (a, b) => a.__alt__(b), map(logics.__pure__, xs), logics.__empty__()
+        ),
+    )
     _holds(monadLaws(searches, observeAll), alternativeLaws(searches, observeAll))
     partial_ = _on(T.List[Maybe[int]], MaybeT)
     _holds(monadLaws(partial_, runMaybeT), alternativeLaws(partial_, runMaybeT))
@@ -137,9 +208,13 @@ def test_free() -> None:
 data Backwards(items: T.List[int]):
     """A list whose instances are wrong."""
 
-    def __fmap__(self, func: T.Any) -> Backwards = Backwards([func(x) for x in self.items][::-1])
+    def __fmap__(self, func: T.Any) -> Backwards = Backwards(
+        [func(x) for x in self.items][::-1]
+    )
 
-    def __mappend__(self, other: Backwards) -> Backwards = Backwards(other.items[1:] + self.items)
+    def __mappend__(self, other: Backwards) -> Backwards = Backwards(
+        other.items[1:] + self.items
+    )
 
     @staticmethod
     def __mempty__() -> Backwards = Backwards([])
@@ -174,7 +249,10 @@ def test_reading_types() -> None:
     assert [read(s, tp) for s, tp, _ in cases] == [x for _, _, x in cases]
     assert type(read("7", Word8)) is Word8 and type(read("7", Natural)) is Natural
     assert readMaybe("-1", Natural) == nothing
-    assert type(read("fromList [1]")) is set and type(read("Just (fromList [(1,2)])").x) is dict
+    assert (
+        type(read("fromList [1]")) is set
+        and type(read("Just (fromList [(1,2)])").x) is dict
+    )
 
 
 def test_defaults_on_empty_containers() -> None:
@@ -188,6 +266,8 @@ def test_defaults_on_empty_containers() -> None:
 def test_random_trees_are_small() -> None:
     import random
     sizes = [
-        sum(1 for _ in tree) for seed in range(20) for tree in [arbitrary(Tree[int]).run(100, random.Random(seed))]
+        sum(1 for _ in tree)
+        for seed in range(20)
+        for tree in [arbitrary(Tree[int]).run(100, random.Random(seed))]
     ]
     assert max(sizes) < 2000

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x892e7804
+# __coconut_hash__ = 0x1f5190e8
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/examples/bank.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -107,76 +107,76 @@ from prelude.Control.Concurrent.STM import check  #14 (line in Coconut source)
 from prelude.Control.Concurrent.STM import modifyTVar  #14 (line in Coconut source)
 from prelude.Control.Concurrent.STM import newTVarIO  #14 (line in Coconut source)
 from prelude.Control.Concurrent.STM import readTVar  #14 (line in Coconut source)
-from prelude.Control.Monad import forever  #15 (line in Coconut source)
-from prelude.Control.Monad import replicateM_  #15 (line in Coconut source)
-from prelude.Control.Monad import unless  #15 (line in Coconut source)
+from prelude.Control.Monad import forever  #23 (line in Coconut source)
+from prelude.Control.Monad import replicateM_  #23 (line in Coconut source)
+from prelude.Control.Monad import unless  #23 (line in Coconut source)
 
-if TYPE_CHECKING:  #17 (line in Coconut source)
-    Account = _coconut.TypeAliasType("Account", 'TVar[int]')  # type: _coconut.typing.TypeAlias  #17 (line in Coconut source)
-else:  #17 (line in Coconut source)
-    Account = _coconut_type_alias('Account', 'TVar[int]', _coconut.globals())  #17 (line in Coconut source)
+if TYPE_CHECKING:  #25 (line in Coconut source)
+    Account = _coconut.TypeAliasType("Account", 'TVar[int]')  # type: _coconut.typing.TypeAlias  #25 (line in Coconut source)
+else:  #25 (line in Coconut source)
+    Account = _coconut_type_alias('Account', 'TVar[int]', _coconut.globals())  #25 (line in Coconut source)
 
-
-
-@do  #20 (line in Coconut source)
-async def transfer(source: Account, target: Account, amount: int) -> STM[Unit]:  #21 (line in Coconut source)
-    balance = await readTVar(source)  #22 (line in Coconut source)
-    await check(balance >= amount)  # try again once the balance changes  #23 (line in Coconut source)
-    await modifyTVar(source, (_coconut_complex_partial(_coconut_minus, {1: amount}, 2, ())))  #24 (line in Coconut source)
-    return modifyTVar(target, (_coconut_complex_partial(_coconut.operator.add, {1: amount}, 2, ())))  #25 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transfer)  #20 (line in Coconut source)
 
 
 @do  #28 (line in Coconut source)
-async def total(accounts: _coconut.typing.Sequence[Account]) -> STM[int]:  #29 (line in Coconut source)
-    balances = await mapM(readTVar, accounts)  #30 (line in Coconut source)
-    return pure(sum(balances))  #31 (line in Coconut source)
+async def transfer(source: Account, target: Account, amount: int) -> STM[Unit]:  #29 (line in Coconut source)
+    balance = await readTVar(source)  #30 (line in Coconut source)
+    await check(balance >= amount)  # try again once the balance changes  #31 (line in Coconut source)
+    await modifyTVar(source, (_coconut_complex_partial(_coconut_minus, {1: amount}, 2, ())))  #32 (line in Coconut source)
+    return modifyTVar(target, (_coconut_complex_partial(_coconut.operator.add, {1: amount}, 2, ())))  #33 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(total)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transfer)  #28 (line in Coconut source)
 
 
-@do  #34 (line in Coconut source)
-async def audit(accounts: _coconut.typing.Sequence[Account], expected: int) -> IO[Unit]:  #35 (line in Coconut source)
-    now = await atomically(total(accounts))  #36 (line in Coconut source)
-    return unless(now == expected, ioError(userError(f"the total is {now}")))  #37 (line in Coconut source)
+@do  #36 (line in Coconut source)
+async def total(accounts: _coconut.typing.Sequence[Account]) -> STM[int]:  #37 (line in Coconut source)
+    balances = await mapM(readTVar, accounts)  #38 (line in Coconut source)
+    return pure(sum(balances))  #39 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(audit)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(total)  #36 (line in Coconut source)
 
 
-@do  #40 (line in Coconut source)
-async def simulate(n: int, rounds: int) -> IO[T.List[int]]:  #41 (line in Coconut source)
+@do  #42 (line in Coconut source)
+async def audit(accounts: _coconut.typing.Sequence[Account], expected: int) -> IO[Unit]:  #43 (line in Coconut source)
+    now = await atomically(total(accounts))  #44 (line in Coconut source)
+    return unless(now == expected, ioError(userError(f"the total is {now}")))  #45 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(audit)  #42 (line in Coconut source)
+
+
+@do  #48 (line in Coconut source)
+async def simulate(n: int, rounds: int) -> IO[T.List[int]]:  #49 (line in Coconut source)
     """
     n accounts in a circle, with a thread for each that keeps paying the next
     one, and another thread that keeps checking the total.
-    """  #45 (line in Coconut source)
+    """  #53 (line in Coconut source)
 # only the first account has any money, so the others have to wait for it
-    accounts = await mapM(newTVarIO, [10,] + [0,] * (n - 1))  #47 (line in Coconut source)
-    pay = lambda a, b: replicateM_(rounds, atomically(transfer(a, b, 10)))  #48 (line in Coconut source)
-    payments = mapConcurrently_(id, map(pay, accounts, accounts[1:] + accounts[:1]))  #49 (line in Coconut source)
-    await race_(forever(audit(accounts, 10)), payments)  #50 (line in Coconut source)
-    return mapM(_coconut_forward_compose(readTVar, atomically), accounts)  #51 (line in Coconut source)
+    accounts = await mapM(newTVarIO, [10,] + [0,] * (n - 1))  #55 (line in Coconut source)
+    pay = lambda a, b: replicateM_(rounds, atomically(transfer(a, b, 10)))  #56 (line in Coconut source)
+    payments = mapConcurrently_(id, map(pay, accounts, accounts[1:] + accounts[:1]))  #57 (line in Coconut source)
+    await race_(forever(audit(accounts, 10)), payments)  #58 (line in Coconut source)
+    return mapM(_coconut_forward_compose(readTVar, atomically), accounts)  #59 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(simulate)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(simulate)  #48 (line in Coconut source)
 
 
-@do  #54 (line in Coconut source)
-async def main() -> IO[Unit]:  #55 (line in Coconut source)
-    balances = await simulate(5, 10)  #56 (line in Coconut source)
-    return print(balances)  #57 (line in Coconut source)
+@do  #62 (line in Coconut source)
+async def main() -> IO[Unit]:  #63 (line in Coconut source)
+    balances = await simulate(5, 10)  #64 (line in Coconut source)
+    return print(balances)  #65 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #62 (line in Coconut source)
 
 
-if __name__ == "__main__":  #60 (line in Coconut source)
-    unsafePerformIO(main())  #61 (line in Coconut source)
+if __name__ == "__main__":  #68 (line in Coconut source)
+    unsafePerformIO(main())  #69 (line in Coconut source)

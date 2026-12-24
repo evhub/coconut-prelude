@@ -28,7 +28,11 @@ def timeout[A](seconds: float, action: IO[A]) -> IO[Maybe[A]] =
     timeout :: Seconds -> IO a -> IO (Maybe a)
     -- Nothing if action takes longer than that
     """
-    _Timeout.timeout(max(round(seconds * 10**6), 1), action) if seconds > 0 else IO(() => nothing)
+    (
+        _Timeout.timeout(max(round(seconds * 10**6), 1), action)
+        if seconds > 0
+        else IO(() => nothing)
+    )
 
 
 def showDuration(seconds: float) -> str =
@@ -48,7 +52,9 @@ def showDuration(seconds: float) -> str =
 
 #: offsetTime :: IO (IO Seconds)
 #: -- run it once to start, and then run what it gives to get the time since then
-offsetTime: IO[IO[float]] = IO(_time.monotonic) |> fmap$(start => IO(() => _time.monotonic() - start))
+offsetTime: IO[IO[float]] = IO(_time.monotonic) |> fmap$(
+    start => IO(() => _time.monotonic() - start)
+)
 
 offsetTimeIncrease = offsetTime
 
@@ -58,7 +64,9 @@ def duration(action: T.Any) -> T.Any =
     duration :: MonadIO m => m a -> m (Seconds, a)
     -- how long action takes, with its result
     """
-    liftIO(offsetTime) `bind` (time => action `bind` (x => liftIO(time) `bind` (t => pure((t, x)))))
+    liftIO(offsetTime) `bind` (
+        time => action `bind` (x => liftIO(time) `bind` (t => pure((t, x))))
+    )
 
 
 __all__ = [

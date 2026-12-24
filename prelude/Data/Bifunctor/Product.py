@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe84bcbbd
+# __coconut_hash__ = 0x10e35259
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Bifunctor/Product.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -137,48 +137,56 @@ class Pair(_coconut.collections.namedtuple("Pair", ('left', 'right')), Within, B
         return Pair(bipure(a, b), bipure(a, b))  #26 (line in Coconut source)
 
 
-    def __biliftA2__(self, f: _coconut.typing.Callable[[T.Any, T.Any], T.Any], g: _coconut.typing.Callable[[T.Any, T.Any], T.Any], other: Pair) -> Pair:  #28 (line in Coconut source)
-        return Pair(biliftA2(f, g, self.left, other.left), biliftA2(f, g, self.right, other.right))  #29 (line in Coconut source)
+    def __biliftA2__(  #28 (line in Coconut source)
+        self,  #29 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #30 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #31 (line in Coconut source)
+        other: Pair  #32 (line in Coconut source)
+        ) -> Pair:  #33 (line in Coconut source)
+        return Pair(  #34 (line in Coconut source)
+            biliftA2(f, g, self.left, other.left),  #35 (line in Coconut source)
+            biliftA2(f, g, self.right, other.right))  #36 (line in Coconut source)
 
 
-    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #31 (line in Coconut source)
-        return [*_bitoList(self.left), *_bitoList(self.right)]  #31 (line in Coconut source)
+    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #39 (line in Coconut source)
+        return [*_bitoList(self.left), *_bitoList(self.right)]  #39 (line in Coconut source)
 
 
-    @_coconut_tco  #33 (line in Coconut source)
-    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #33 (line in Coconut source)
-        return _coconut_tail_call_of(liftA2)(Pair, bitraverse(f, g, self.left), bitraverse(f, g, self.right))  #34 (line in Coconut source)
+    @_coconut_tco  #41 (line in Coconut source)
+    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #41 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(Pair, bitraverse(f, g, self.left), bitraverse(f, g, self.right))  #42 (line in Coconut source)
 
 
-    def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Pair:  #36 (line in Coconut source)
-        return Pair(func(self.left), func(self.right))  #36 (line in Coconut source)
+    def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Pair:  #44 (line in Coconut source)
+        return Pair(  #44 (line in Coconut source)
+            func(self.left), func(self.right))  #45 (line in Coconut source)
 
 
-    @staticmethod  #38 (line in Coconut source)
-    def __arr__(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Pair:  #39 (line in Coconut source)
-        return Pair(func, func)  #39 (line in Coconut source)
+    @staticmethod  #48 (line in Coconut source)
+    def __arr__(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Pair:  #49 (line in Coconut source)
+        return Pair(func, func)  #49 (line in Coconut source)
 
 
-    def __andThen__(self, other: Pair) -> Pair:  #41 (line in Coconut source)
-        return Pair(andThen(self.left, other.left), andThen(self.right, other.right))  #42 (line in Coconut source)
+    def __andThen__(self, other: Pair) -> Pair:  #51 (line in Coconut source)
+        return Pair(andThen(self.left, other.left), andThen(self.right, other.right))  #52 (line in Coconut source)
 
 
-    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> Pair:  #44 (line in Coconut source)
-        return Pair(self.left, nat(self.right))  #44 (line in Coconut source)
+    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> Pair:  #54 (line in Coconut source)
+        return Pair(self.left, nat(self.right))  #54 (line in Coconut source)
 
 
-    def __biextract__(self) -> T.Any:  #46 (line in Coconut source)
-        return self.right  #46 (line in Coconut source)
+    def __biextract__(self) -> T.Any:  #56 (line in Coconut source)
+        return self.right  #56 (line in Coconut source)
 
 
-    def __biextend__(self, func: _coconut.typing.Callable[[Pair], T.Any]) -> Pair:  #48 (line in Coconut source)
-        return Pair(self.left, func(self))  #48 (line in Coconut source)
+    def __biextend__(self, func: _coconut.typing.Callable[[Pair], T.Any]) -> Pair:  #58 (line in Coconut source)
+        return Pair(self.left, func(self))  #58 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('left', 'right'))  #48 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('left', 'right'))  #58 (line in Coconut source)
 
-Product = Pair  #51 (line in Coconut source)
+Product = Pair  #61 (line in Coconut source)
 
 
-__all__ = ["Product", "Pair"]  #54 (line in Coconut source)
+__all__ = ["Product", "Pair"]  #64 (line in Coconut source)

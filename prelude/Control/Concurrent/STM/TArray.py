@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x12d7abeb
+# __coconut_hash__ = 0x3318c76b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TArray.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -108,246 +108,248 @@ from prelude.Control.Monad.STM import newTVar  #15 (line in Coconut source)
 from prelude.Control.Monad.STM import readTVar  #15 (line in Coconut source)
 from prelude.Control.Monad.STM import writeTVar  #15 (line in Coconut source)
 from prelude.Control.Monad.STM import modifyTVar  #15 (line in Coconut source)
-from prelude.Data.Array import Array  #16 (line in Coconut source)
-from prelude.Data.Array import _unset  #16 (line in Coconut source)
-from prelude.Data.Array import _defined  #16 (line in Coconut source)
-from prelude.Data.Array import index  #16 (line in Coconut source)
-from prelude.Data.Array import listArray  #16 (line in Coconut source)
-from prelude.Data.Array import bounds  #16 (line in Coconut source)
-from prelude.Data.Array import assocs  #16 (line in Coconut source)
-from prelude.Data.Array import elems  #16 (line in Coconut source)
-from prelude.Data.Ix import range_  #17 (line in Coconut source)
-from prelude.Data.Ix import rangeSize  #17 (line in Coconut source)
+from prelude.Data.Array import Array  #24 (line in Coconut source)
+from prelude.Data.Array import _unset  #24 (line in Coconut source)
+from prelude.Data.Array import _defined  #24 (line in Coconut source)
+from prelude.Data.Array import index  #24 (line in Coconut source)
+from prelude.Data.Array import listArray  #24 (line in Coconut source)
+from prelude.Data.Array import bounds  #24 (line in Coconut source)
+from prelude.Data.Array import assocs  #24 (line in Coconut source)
+from prelude.Data.Array import elems  #24 (line in Coconut source)
+from prelude.Data.Ix import range_  #34 (line in Coconut source)
+from prelude.Data.Ix import rangeSize  #34 (line in Coconut source)
 
 
-_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #20 (line in Coconut source)
-if TYPE_CHECKING:  #20 (line in Coconut source)
-    class _coconut_data_fields_TArray(_coconut.typing.Tuple['Array[TVar[_coconut_typevar_E_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_E_0]):  #20 (line in Coconut source)
-        __match_args__ = ('arrVars',)  #20 (line in Coconut source)
-        def __new__(cls, arrVars: 'Array[TVar[_coconut_typevar_E_0]]'):  #20 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #20 (line in Coconut source)
-        @_coconut.property  #20 (line in Coconut source)
-        def arrVars(self) -> 'Array[TVar[_coconut_typevar_E_0]]':  #20 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #20 (line in Coconut source)
-else:  #20 (line in Coconut source)
-    class _coconut_data_fields_TArray(_coconut.typing.NamedTuple("TArray", [("arrVars", 'Array[TVar[_coconut_typevar_E_0]]')]), _coconut.typing.Generic[_coconut_typevar_E_0]):  #20 (line in Coconut source)
-        __slots__ = ()  #20 (line in Coconut source)
-class TArray(_coconut_data_fields_TArray[_coconut_typevar_E_0], _coconut.typing.Generic[_coconut_typevar_E_0]):  #20 (line in Coconut source)
+_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #37 (line in Coconut source)
+if TYPE_CHECKING:  #37 (line in Coconut source)
+    class _coconut_data_fields_TArray(_coconut.typing.Tuple['Array[TVar[_coconut_typevar_E_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_E_0]):  #37 (line in Coconut source)
+        __match_args__ = ('arrVars',)  #37 (line in Coconut source)
+        def __new__(cls, arrVars: 'Array[TVar[_coconut_typevar_E_0]]'):  #37 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #37 (line in Coconut source)
+        @_coconut.property  #37 (line in Coconut source)
+        def arrVars(self) -> 'Array[TVar[_coconut_typevar_E_0]]':  #37 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #37 (line in Coconut source)
+else:  #37 (line in Coconut source)
+    class _coconut_data_fields_TArray(_coconut.typing.NamedTuple("TArray", [("arrVars", 'Array[TVar[_coconut_typevar_E_0]]')]), _coconut.typing.Generic[_coconut_typevar_E_0]):  #37 (line in Coconut source)
+        __slots__ = ()  #37 (line in Coconut source)
+class TArray(_coconut_data_fields_TArray[_coconut_typevar_E_0], _coconut.typing.Generic[_coconut_typevar_E_0]):  #37 (line in Coconut source)
     """
     data TArray i e
-    """  #23 (line in Coconut source)
-    __slots__ = ()  #20 (line in Coconut source)
-    _coconut_is_data = True  #20 (line in Coconut source)
-    __match_args__ = ('arrVars',)  #20 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #20 (line in Coconut source)
-    def __eq__(self, other):  #20 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #20 (line in Coconut source)
-    def __hash__(self):  #20 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #20 (line in Coconut source)
-    if not TYPE_CHECKING:  #20 (line in Coconut source)
-        arrVars: Array[TVar[_coconut_typevar_E_0]]  #20 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #20 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #20 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #20 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #20 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (arrVars,) = _coconut.data_field_getters(1)  #20 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
+    """  #40 (line in Coconut source)
+    __slots__ = ()  #37 (line in Coconut source)
+    _coconut_is_data = True  #37 (line in Coconut source)
+    __match_args__ = ('arrVars',)  #37 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #37 (line in Coconut source)
+    def __eq__(self, other):  #37 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
+    def __hash__(self):  #37 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #37 (line in Coconut source)
+    if not TYPE_CHECKING:  #37 (line in Coconut source)
+        arrVars: Array[TVar[_coconut_typevar_E_0]]  #37 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #37 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #37 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #37 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #37 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (arrVars,) = _coconut.data_field_getters(1)  #37 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
 
-    def __repr__(self) -> str:  #24 (line in Coconut source)
-        return f"<TArray {bounds(self.arrVars)!r}>"  #24 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('arrVars',))  #24 (line in Coconut source)
-
-_coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #27 (line in Coconut source)
-
-@_coconut_tco  #27 (line in Coconut source)
-def newGenArray(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), func: _coconut.typing.Callable[[T.Any], STM[_coconut_typevar_E_1]]) -> STM[TArray[_coconut_typevar_E_1]]:  #27 (line in Coconut source)
-    """
-    newGenArray :: Ix i => (i, i) -> (i -> STM e) -> STM (TArray i e)
-    """  #30 (line in Coconut source)
-    return _coconut_tail_call_of(asSTM(traverse(lambda i: func(i).__bind__(newTVar), range_(bnds))).__fmap__)(lambda vs: TArray(listArray(bnds, vs)))  #31 (line in Coconut source)
+    def __repr__(self) -> str:  #41 (line in Coconut source)
+        return f"<TArray {bounds(self.arrVars)!r}>"  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newGenArray)  #27 (line in Coconut source)
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('arrVars',))  #41 (line in Coconut source)
 
-_coconut_typevar_E_2 = _coconut.typing.TypeVar("_coconut_typevar_E_2", infer_variance=True)  #34 (line in Coconut source)
-
-@_coconut_tco  #34 (line in Coconut source)
-def newListArray(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), xs: _coconut.typing.Iterable[_coconut_typevar_E_2]) -> STM[TArray[_coconut_typevar_E_2]]:  #34 (line in Coconut source)
-    """
-    newListArray :: Ix i => (i, i) -> [e] -> STM (TArray i e)
-    """  #37 (line in Coconut source)
-    _coconut_where_size_0 = rangeSize(bnds)  #39 (line in Coconut source)
-    _coconut_where_given_0 = (list)(_coconut_iter_getitem(xs, _coconut.slice(None, _coconut_where_size_0)))  #40 (line in Coconut source)
-    _coconut_where_elems__0: T.List[T.Any] = _coconut_where_given_0 + [_unset,] * (_coconut_where_size_0 - len(_coconut_where_given_0))  #41 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(asSTM(traverse(newTVar, _coconut_where_elems__0)).__fmap__)(lambda vs: TArray(listArray(bnds, vs)))  #38 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newListArray)  #34 (line in Coconut source)
-
-
-_coconut_typevar_E_3 = _coconut.typing.TypeVar("_coconut_typevar_E_3", infer_variance=True)  #44 (line in Coconut source)
+_coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #44 (line in Coconut source)
 
 @_coconut_tco  #44 (line in Coconut source)
-def newArray(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), x: _coconut_typevar_E_3) -> STM[TArray[_coconut_typevar_E_3]]:  #44 (line in Coconut source)
+def newGenArray(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), func: _coconut.typing.Callable[[T.Any], STM[_coconut_typevar_E_1]]) -> STM[TArray[_coconut_typevar_E_1]]:  #44 (line in Coconut source)
+    """
+    newGenArray :: Ix i => (i, i) -> (i -> STM e) -> STM (TArray i e)
+    """  #47 (line in Coconut source)
+    return _coconut_tail_call_of(asSTM(traverse(lambda i: func(i).__bind__(newTVar), range_(bnds))).__fmap__)(  #48 (line in Coconut source)
+        lambda vs: TArray(listArray(bnds, vs)))  #49 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newGenArray)  #44 (line in Coconut source)
+
+
+_coconut_typevar_E_2 = _coconut.typing.TypeVar("_coconut_typevar_E_2", infer_variance=True)  #53 (line in Coconut source)
+
+@_coconut_tco  #53 (line in Coconut source)
+def newListArray(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), xs: _coconut.typing.Iterable[_coconut_typevar_E_2]) -> STM[TArray[_coconut_typevar_E_2]]:  #53 (line in Coconut source)
+    """
+    newListArray :: Ix i => (i, i) -> [e] -> STM (TArray i e)
+    """  #56 (line in Coconut source)
+    _coconut_where_size_0 = rangeSize(bnds)  #58 (line in Coconut source)
+    _coconut_where_given_0 = (list)(_coconut_iter_getitem(xs, _coconut.slice(None, _coconut_where_size_0)))  #59 (line in Coconut source)
+    _coconut_where_elems__0: T.List[T.Any] = _coconut_where_given_0 + [_unset,] * (_coconut_where_size_0 - len(_coconut_where_given_0))  #60 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(asSTM(traverse(newTVar, _coconut_where_elems__0)).__fmap__)(lambda vs: TArray(listArray(bnds, vs)))  #57 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newListArray)  #53 (line in Coconut source)
+
+
+_coconut_typevar_E_3 = _coconut.typing.TypeVar("_coconut_typevar_E_3", infer_variance=True)  #63 (line in Coconut source)
+
+@_coconut_tco  #63 (line in Coconut source)
+def newArray(bnds: (_coconut.typing.Tuple[T.Any, T.Any]), x: _coconut_typevar_E_3) -> STM[TArray[_coconut_typevar_E_3]]:  #63 (line in Coconut source)
     """
     newArray :: Ix i => (i, i) -> e -> STM (TArray i e)
-    """  #47 (line in Coconut source)
-    return _coconut_tail_call_of(newListArray)(bnds, [x,] * rangeSize(bnds))  #48 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of(newListArray)(bnds, [x,] * rangeSize(bnds))  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newArray)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newArray)  #63 (line in Coconut source)
 
 
-@_coconut_tco  #51 (line in Coconut source)
-def newArray_(bnds: (_coconut.typing.Tuple[T.Any, T.Any])) -> STM[TArray[T.Any]]:  #51 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def newArray_(bnds: (_coconut.typing.Tuple[T.Any, T.Any])) -> STM[TArray[T.Any]]:  #70 (line in Coconut source)
     """
     newArray_ :: Ix i => (i, i) -> STM (TArray i e)
-    """  #54 (line in Coconut source)
-    return _coconut_tail_call_of(newListArray)(bnds, [])  #55 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return _coconut_tail_call_of(newListArray)(bnds, [])  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newArray_)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newArray_)  #70 (line in Coconut source)
 
 
-_coconut_typevar_E_4 = _coconut.typing.TypeVar("_coconut_typevar_E_4", infer_variance=True)  #58 (line in Coconut source)
+_coconut_typevar_E_4 = _coconut.typing.TypeVar("_coconut_typevar_E_4", infer_variance=True)  #77 (line in Coconut source)
 
-@_coconut_tco  #58 (line in Coconut source)
-def readArray(arr: TArray[_coconut_typevar_E_4], i: T.Any) -> STM[_coconut_typevar_E_4]:  #58 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def readArray(arr: TArray[_coconut_typevar_E_4], i: T.Any) -> STM[_coconut_typevar_E_4]:  #77 (line in Coconut source)
     """
     readArray :: Ix i => TArray i e -> i -> STM e
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(readTVar(index(arr.arrVars, i)).__fmap__)(_defined)  #62 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(readTVar(index(arr.arrVars, i)).__fmap__)(_defined)  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readArray)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readArray)  #77 (line in Coconut source)
 
 
-_coconut_typevar_E_5 = _coconut.typing.TypeVar("_coconut_typevar_E_5", infer_variance=True)  #65 (line in Coconut source)
+_coconut_typevar_E_5 = _coconut.typing.TypeVar("_coconut_typevar_E_5", infer_variance=True)  #84 (line in Coconut source)
 
-@_coconut_tco  #65 (line in Coconut source)
-def writeArray(arr: TArray[_coconut_typevar_E_5], i: T.Any, x: _coconut_typevar_E_5) -> STM[Unit]:  #65 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def writeArray(arr: TArray[_coconut_typevar_E_5], i: T.Any, x: _coconut_typevar_E_5) -> STM[Unit]:  #84 (line in Coconut source)
     """
     writeArray :: Ix i => TArray i e -> i -> e -> STM ()
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(writeTVar)(index(arr.arrVars, i), x)  #69 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return _coconut_tail_call_of(writeTVar)(index(arr.arrVars, i), x)  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeArray)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeArray)  #84 (line in Coconut source)
 
 
-_coconut_typevar_E_6 = _coconut.typing.TypeVar("_coconut_typevar_E_6", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_E_6 = _coconut.typing.TypeVar("_coconut_typevar_E_6", infer_variance=True)  #91 (line in Coconut source)
 
-@_coconut_tco  #72 (line in Coconut source)
-def modifyArray(arr: TArray[_coconut_typevar_E_6], i: T.Any, func: _coconut.typing.Callable[[_coconut_typevar_E_6], _coconut_typevar_E_6]) -> STM[Unit]:  #72 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def modifyArray(arr: TArray[_coconut_typevar_E_6], i: T.Any, func: _coconut.typing.Callable[[_coconut_typevar_E_6], _coconut_typevar_E_6]) -> STM[Unit]:  #91 (line in Coconut source)
     """
     modifyArray :: Ix i => TArray i e -> i -> (e -> e) -> STM ()
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(modifyTVar)(index(arr.arrVars, i), _coconut_base_compose(_defined, (func, 0, False)))  #76 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return _coconut_tail_call_of(modifyTVar)(index(arr.arrVars, i), _coconut_base_compose(_defined, (func, 0, False)))  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyArray)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyArray)  #91 (line in Coconut source)
 
 
-modifyArray_ = modifyArray  # modifyArray' (evaluation is already strict)  #79 (line in Coconut source)
+modifyArray_ = modifyArray  # modifyArray' (evaluation is already strict)  #98 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def getBounds(arr: TArray[T.Any]) -> STM[(_coconut.typing.Tuple[T.Any, T.Any])]:  #82 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def getBounds(arr: TArray[T.Any]) -> STM[(_coconut.typing.Tuple[T.Any, T.Any])]:  #101 (line in Coconut source)
     """
     getBounds :: Ix i => TArray i e -> STM (i, i)
-    """  #85 (line in Coconut source)
-    return _coconut_tail_call_of(STM.__pure__)(bounds(arr.arrVars))  #86 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    return _coconut_tail_call_of(STM.__pure__)(bounds(arr.arrVars))  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getBounds)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getBounds)  #101 (line in Coconut source)
 
 
-_coconut_typevar_E_7 = _coconut.typing.TypeVar("_coconut_typevar_E_7", infer_variance=True)  #89 (line in Coconut source)
+_coconut_typevar_E_7 = _coconut.typing.TypeVar("_coconut_typevar_E_7", infer_variance=True)  #108 (line in Coconut source)
 
-@_coconut_tco  #89 (line in Coconut source)
-def getElems(arr: TArray[_coconut_typevar_E_7]) -> STM[T.List[_coconut_typevar_E_7]]:  #89 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def getElems(arr: TArray[_coconut_typevar_E_7]) -> STM[T.List[_coconut_typevar_E_7]]:  #108 (line in Coconut source)
     """
     getElems :: Ix i => TArray i e -> STM [e]
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(asSTM)(traverse(lambda var: readTVar(var).__fmap__(_defined), elems(arr.arrVars)))  #93 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return _coconut_tail_call_of(asSTM)(traverse(lambda var: readTVar(var).__fmap__(_defined), elems(arr.arrVars)))  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getElems)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getElems)  #108 (line in Coconut source)
 
 
-_coconut_typevar_E_8 = _coconut.typing.TypeVar("_coconut_typevar_E_8", infer_variance=True)  #96 (line in Coconut source)
+_coconut_typevar_E_8 = _coconut.typing.TypeVar("_coconut_typevar_E_8", infer_variance=True)  #115 (line in Coconut source)
 
-@_coconut_tco  #96 (line in Coconut source)
-def getAssocs(arr: TArray[_coconut_typevar_E_8]) -> STM[T.List[(_coconut.typing.Tuple[T.Any, _coconut_typevar_E_8])]]:  #96 (line in Coconut source)
+@_coconut_tco  #115 (line in Coconut source)
+def getAssocs(arr: TArray[_coconut_typevar_E_8]) -> STM[T.List[(_coconut.typing.Tuple[T.Any, _coconut_typevar_E_8])]]:  #115 (line in Coconut source)
     """
     getAssocs :: Ix i => TArray i e -> STM [(i, e)]
-    """  #99 (line in Coconut source)
-    return _coconut_tail_call_of(getElems(arr).__fmap__)(lambda xs: (list)(zip([i for i, _ in assocs(arr.arrVars)], xs)))  #100 (line in Coconut source)
+    """  #118 (line in Coconut source)
+    return _coconut_tail_call_of(getElems(arr).__fmap__)(lambda xs: (list)(zip([i for i, _ in assocs(arr.arrVars)], xs)))  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAssocs)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAssocs)  #115 (line in Coconut source)
 
 
-_coconut_typevar_E_9 = _coconut.typing.TypeVar("_coconut_typevar_E_9", infer_variance=True)  #103 (line in Coconut source)
+_coconut_typevar_E_9 = _coconut.typing.TypeVar("_coconut_typevar_E_9", infer_variance=True)  #122 (line in Coconut source)
 
-@_coconut_tco  #103 (line in Coconut source)
-def freeze(arr: TArray[_coconut_typevar_E_9]) -> STM[Array[_coconut_typevar_E_9]]:  #103 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
+def freeze(arr: TArray[_coconut_typevar_E_9]) -> STM[Array[_coconut_typevar_E_9]]:  #122 (line in Coconut source)
     """
     freeze :: Ix i => TArray i e -> STM (Array i e)
-    """  #106 (line in Coconut source)
-    return _coconut_tail_call_of(asSTM(traverse(readTVar, elems(arr.arrVars))).__fmap__)(lambda xs: listArray(bounds(arr.arrVars), xs))  #107 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return _coconut_tail_call_of(asSTM(traverse(readTVar, elems(arr.arrVars))).__fmap__)(  #126 (line in Coconut source)
+        lambda xs: listArray(bounds(arr.arrVars), xs))  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(freeze)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(freeze)  #122 (line in Coconut source)
 
 
-_coconut_typevar_E_10 = _coconut.typing.TypeVar("_coconut_typevar_E_10", infer_variance=True)  #110 (line in Coconut source)
+_coconut_typevar_E_10 = _coconut.typing.TypeVar("_coconut_typevar_E_10", infer_variance=True)  #131 (line in Coconut source)
 
-@_coconut_tco  #110 (line in Coconut source)
-def thaw(arr: Array[_coconut_typevar_E_10]) -> STM[TArray[_coconut_typevar_E_10]]:  #110 (line in Coconut source)
+@_coconut_tco  #131 (line in Coconut source)
+def thaw(arr: Array[_coconut_typevar_E_10]) -> STM[TArray[_coconut_typevar_E_10]]:  #131 (line in Coconut source)
     """
     thaw :: Ix i => Array i e -> STM (TArray i e)
-    """  #113 (line in Coconut source)
-    return _coconut_tail_call_of(newListArray)(arr.arrBounds, arr.arrElems)  #114 (line in Coconut source)
+    """  #134 (line in Coconut source)
+    return _coconut_tail_call_of(newListArray)(arr.arrBounds, arr.arrElems)  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(thaw)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(thaw)  #131 (line in Coconut source)
 
 
-_coconut_typevar_E_11 = _coconut.typing.TypeVar("_coconut_typevar_E_11", infer_variance=True)  #117 (line in Coconut source)
+_coconut_typevar_E_11 = _coconut.typing.TypeVar("_coconut_typevar_E_11", infer_variance=True)  #138 (line in Coconut source)
 
-@_coconut_tco  #117 (line in Coconut source)
-def mapMArrayM_(func: _coconut.typing.Callable[[_coconut_typevar_E_11], STM[T.Any]], arr: TArray[_coconut_typevar_E_11]) -> STM[Unit]:  #117 (line in Coconut source)
+@_coconut_tco  #138 (line in Coconut source)
+def mapMArrayM_(func: _coconut.typing.Callable[[_coconut_typevar_E_11], STM[T.Any]], arr: TArray[_coconut_typevar_E_11]) -> STM[Unit]:  #138 (line in Coconut source)
     """
     mapMArrayM_ :: Ix i => (e -> STM b) -> TArray i e -> STM ()
-    """  #120 (line in Coconut source)
-    return _coconut_tail_call_of(getElems(arr).__bind__)(lambda xs: asSTM(mapM_(func, xs)))  #121 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return _coconut_tail_call_of(getElems(arr).__bind__)(lambda xs: asSTM(mapM_(func, xs)))  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMArrayM_)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMArrayM_)  #138 (line in Coconut source)
 
 
-__all__ = [  #124 (line in Coconut source)
-    "TArray",  #125 (line in Coconut source)
-    "newArray",  #126 (line in Coconut source)
-    "newArray_",  #127 (line in Coconut source)
-    "newListArray",  #128 (line in Coconut source)
-    "newGenArray",  #129 (line in Coconut source)
-    "readArray",  #130 (line in Coconut source)
-    "writeArray",  #131 (line in Coconut source)
-    "modifyArray",  #132 (line in Coconut source)
-    "modifyArray_",  #133 (line in Coconut source)
-    "getBounds",  #134 (line in Coconut source)
-    "getElems",  #135 (line in Coconut source)
-    "getAssocs",  #136 (line in Coconut source)
-    "freeze",  #137 (line in Coconut source)
-    "thaw",  #138 (line in Coconut source)
-    "mapMArrayM_"]  #139 (line in Coconut source)
+__all__ = [  #145 (line in Coconut source)
+    "TArray",  #146 (line in Coconut source)
+    "newArray",  #147 (line in Coconut source)
+    "newArray_",  #148 (line in Coconut source)
+    "newListArray",  #149 (line in Coconut source)
+    "newGenArray",  #150 (line in Coconut source)
+    "readArray",  #151 (line in Coconut source)
+    "writeArray",  #152 (line in Coconut source)
+    "modifyArray",  #153 (line in Coconut source)
+    "modifyArray_",  #154 (line in Coconut source)
+    "getBounds",  #155 (line in Coconut source)
+    "getElems",  #156 (line in Coconut source)
+    "getAssocs",  #157 (line in Coconut source)
+    "freeze",  #158 (line in Coconut source)
+    "thaw",  #159 (line in Coconut source)
+    "mapMArrayM_"]  #160 (line in Coconut source)

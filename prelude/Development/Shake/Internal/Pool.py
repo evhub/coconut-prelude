@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb436ede5
+# __coconut_hash__ = 0x550a15fe
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Pool.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -222,316 +222,334 @@ class Pool(_coconut.typing.NamedTuple("Pool", [("state", 'TVar[_State]'), ("thre
 
 @_coconut_tco  #66 (line in Coconut source)
 def _modify(pool: Pool, func: _coconut.typing.Callable[[_State], _State]) -> IO[Unit]:  #66 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(modifyTVar(pool.state, func))  #66 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(  #66 (line in Coconut source)
+        modifyTVar(pool.state, func))  #67 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_modify)  #66 (line in Coconut source)
 
 
-@_coconut_tco  #69 (line in Coconut source)
-def addPool(priority: PoolPriority, pool: Pool, job: IO[T.Any]) -> IO[Unit]:  #69 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def addPool(priority: PoolPriority, pool: Pool, job: IO[T.Any]) -> IO[Unit]:  #71 (line in Coconut source)
     """
     addPool :: PoolPriority -> Pool -> IO a -> IO ()
-    """  #72 (line in Coconut source)
-    return _coconut_tail_call_of(_modify)(pool, lambda s: s._replace(jobs=_Heap.insert(Entry((*priority, s.added), job), s.jobs), added=s.added + 1))  #73 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    return _coconut_tail_call_of(_modify)(  #75 (line in Coconut source)
+        pool,  #76 (line in Coconut source)
+        lambda s: s._replace(  #77 (line in Coconut source)
+            jobs=_Heap.insert(Entry((*priority, s.added), job), s.jobs),  #78 (line in Coconut source)
+            added=s.added + 1))  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addPool)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addPool)  #71 (line in Coconut source)
 
 
-@_coconut_tco  #76 (line in Coconut source)
-def keepAlivePool(pool: Pool) -> IO[IO[Unit]]:  #76 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def keepAlivePool(pool: Pool) -> IO[IO[Unit]]:  #84 (line in Coconut source)
     """
     keepAlivePool :: Pool -> IO (IO ())
     -- the pool doesn't finish until the resulting action has run
-    """  #80 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(_modify(pool, lambda s: s._replace(awaited=s.awaited + 1)), pure(  #81 (line in Coconut source)
-        _modify(pool, lambda s: s._replace(awaited=s.awaited - 1))))  #82 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(_modify(pool, lambda s: s._replace(awaited=s.awaited + 1)), pure(  #89 (line in Coconut source)
+        _modify(pool, lambda s: s._replace(awaited=s.awaited - 1))))  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(keepAlivePool)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(keepAlivePool)  #84 (line in Coconut source)
 
 
-@_coconut_tco  #86 (line in Coconut source)
-def _next_job(pool: Pool) -> STM[Maybe[IO[T.Any]]]:  #86 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(pool.state), (lambda s: _take(pool, s, _Heap.uncons(s.jobs))))  #87 (line in Coconut source)
+@_coconut_tco  #94 (line in Coconut source)
+def _next_job(pool: Pool) -> STM[Maybe[IO[T.Any]]]:  #94 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(pool.state), (lambda s: _take(pool, s, _Heap.uncons(s.jobs))))  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_job)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_job)  #94 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #90 (line in Coconut source)
-    @_coconut_tco  #90 (line in Coconut source)
-    def _take(pool: Pool, s: _State, jobs: Maybe[(_coconut.typing.Tuple[Entry, _Jobs])]) -> STM[Maybe[IO[T.Any]]]:  #90 (line in Coconut source)
+if TYPE_CHECKING:  #98 (line in Coconut source)
+    @_coconut_tco  #98 (line in Coconut source)
+    def _take(pool: Pool, s: _State, jobs: Maybe[(_coconut.typing.Tuple[Entry, _Jobs])]) -> STM[Maybe[IO[T.Any]]]:  #98 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #93 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #95 (line in Coconut source)
-        if (isinstance)(s.failure, Just) or s.workers > s.limit:  #92 (line in Coconut source)
-            return _leave(pool, s)  #92 (line in Coconut source)
-        if _coconut.isinstance(jobs, Just) and _coconut.bool():  #93 (line in Coconut source)
-            _coconut_case_item_0 = _coconut.fields_of(Just)(jobs)[0]  #93 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #93 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_0) == 2  #93 (line in Coconut source)
-            job = _coconut_case_item_0[0]  # pyright: ignore[reportGeneralTypeIssues]  #93 (line in Coconut source)
-            _coconut_case_jobs_0 = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #93 (line in Coconut source)
-            return (seqM)(writeTVar(pool.state, s._replace(jobs=_coconut_case_jobs_0, busy=s.busy + 1)), pure(Just(job.payload)))  #94 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #95 (line in Coconut source)
-        if _coconut.is_instance(jobs, _coconut_case_instance_0):  #95 (line in Coconut source)
-            if not s.busy and not s.awaited:  #95 (line in Coconut source)
-                return _leave(pool, s)  #95 (line in Coconut source)
-        return retry  #96 (line in Coconut source)
-
-
-else:  #90 (line in Coconut source)
-    @_coconut_tco  #90 (line in Coconut source)
-    @_coconut_match_params('3 pool, s, jobs', {"pool": 'Pool', "s": '_State', "jobs": 'Maybe[(_coconut.typing.Tuple[Entry, _Jobs])]', "return": 'STM[Maybe[IO[T.Any]]]'})  #91 (line in Coconut source)
-    def _take(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #90 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #90 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #90 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #90 (line in Coconut source)
-        if not _coconut_match_check_0:  #92 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("pool" not in _coconut_match_kwargs) and ("s" not in _coconut_match_kwargs):  #92 (line in Coconut source)
-                _coconut_match_set_name_pool = _coconut_match_args[0]  #92 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_match_args[1]  #92 (line in Coconut source)
-                if not _coconut_match_kwargs:  #92 (line in Coconut source)
-                    _coconut_match_check_0 = True  #92 (line in Coconut source)
-            if _coconut_match_check_0:  #92 (line in Coconut source)
-                pool = _coconut_match_set_name_pool  #92 (line in Coconut source)
-                s = _coconut_match_set_name_s  #92 (line in Coconut source)
-                if (isinstance)(s.failure, Just) or s.workers > s.limit:  #92 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_leave)(pool, s)  #92 (line in Coconut source)
-                else:  #92 (line in Coconut source)
-                    _coconut_match_check_0 = False  #92 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #93 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("pool" not in _coconut_match_kwargs) and ("s" not in _coconut_match_kwargs):  #93 (line in Coconut source)
-                _coconut_match_set_name_pool = _coconut_match_args[0]  #93 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_match_args[1]  #93 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[2]  #93 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Just):  #93 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #93 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #93 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_temp_1[0]  #93 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #93 (line in Coconut source)
-                            _coconut_match_set_name_job = _coconut_match_temp_2[0]  #93 (line in Coconut source)
-                            _coconut_match_set_name_jobs = _coconut_match_temp_2[1]  #93 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #93 (line in Coconut source)
-                                _coconut_match_check_0 = True  #93 (line in Coconut source)
-            if _coconut_match_check_0:  #93 (line in Coconut source)
-                pool = _coconut_match_set_name_pool  #93 (line in Coconut source)
-                s = _coconut_match_set_name_s  #93 (line in Coconut source)
-                job = _coconut_match_set_name_job  #93 (line in Coconut source)
-                jobs = _coconut_match_set_name_jobs  #93 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #93 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _take:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #93 (line in Coconut source)
-
-                return _coconut_tail_call_of((seqM))(writeTVar(pool.state, s._replace(jobs=jobs, busy=s.busy + 1)), pure(Just(job.payload)))  #94 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #95 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("pool" not in _coconut_match_kwargs) and ("s" not in _coconut_match_kwargs):  #95 (line in Coconut source)
-                _coconut_match_set_name_pool = _coconut_match_args[0]  #95 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_match_args[1]  #95 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[2]  #95 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_3, Nothing):  #95 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #95 (line in Coconut source)
-                    if _coconut_match_temp_4 is not None:  #95 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #95 (line in Coconut source)
-                            _coconut_match_check_0 = True  #95 (line in Coconut source)
-            if _coconut_match_check_0:  #95 (line in Coconut source)
-                pool = _coconut_match_set_name_pool  #95 (line in Coconut source)
-                s = _coconut_match_set_name_s  #95 (line in Coconut source)
-                if not s.busy and not s.awaited:  #95 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_leave)(pool, s)  #95 (line in Coconut source)
-                else:  #95 (line in Coconut source)
-                    _coconut_match_check_0 = False  #95 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #96 (line in Coconut source)
-            if _coconut_match_args_len == 3:  #96 (line in Coconut source)
-                if not _coconut_match_kwargs:  #96 (line in Coconut source)
-                    _coconut_match_check_0 = True  #96 (line in Coconut source)
-            if _coconut_match_check_0:  #96 (line in Coconut source)
-
-                return retry  #96 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #105 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #109 (line in Coconut source)
+        if (isinstance)(s.failure, Just) or s.workers > s.limit:  #103 (line in Coconut source)
+            return _leave(pool, s)  #104 (line in Coconut source)
+        if _coconut.isinstance(jobs, Just) and _coconut.bool():  #105 (line in Coconut source)
+            _coconut_case_item_0 = _coconut.fields_of(Just)(jobs)[0]  #105 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #105 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_0) == 2  #105 (line in Coconut source)
+            job = _coconut_case_item_0[0]  # pyright: ignore[reportGeneralTypeIssues]  #105 (line in Coconut source)
+            _coconut_case_jobs_0 = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #105 (line in Coconut source)
+            return (seqM)(writeTVar(pool.state, s._replace(jobs=_coconut_case_jobs_0, busy=s.busy + 1)), pure(  #106 (line in Coconut source)
+                Just(job.payload)))  #107 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #109 (line in Coconut source)
+        if _coconut.is_instance(jobs, _coconut_case_instance_0):  #109 (line in Coconut source)
+            if not s.busy and not s.awaited:  #109 (line in Coconut source)
+                return _leave(pool, s)  #109 (line in Coconut source)
+        return retry  #110 (line in Coconut source)
 
 
+else:  #98 (line in Coconut source)
+    @_coconut_tco  #98 (line in Coconut source)
+    @_coconut_match_params('3 pool, s, jobs', {"pool": 'Pool', "s": '_State', "jobs": 'Maybe[(_coconut.typing.Tuple[Entry, _Jobs])]', "return": 'STM[Maybe[IO[T.Any]]]'})  #99 (line in Coconut source)
+    def _take(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #98 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #90 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _take:', _coconut_match_args, _coconut_match_kwargs)  #90 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #98 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #98 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #98 (line in Coconut source)
+        if not _coconut_match_check_0:  #100 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("pool" not in _coconut_match_kwargs) and ("s" not in _coconut_match_kwargs):  #100 (line in Coconut source)
+                _coconut_match_set_name_pool = _coconut_match_args[0]  #100 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_match_args[1]  #100 (line in Coconut source)
+                if not _coconut_match_kwargs:  #100 (line in Coconut source)
+                    _coconut_match_check_0 = True  #100 (line in Coconut source)
+            if _coconut_match_check_0:  #100 (line in Coconut source)
+                pool = _coconut_match_set_name_pool  #100 (line in Coconut source)
+                s = _coconut_match_set_name_s  #100 (line in Coconut source)
+                if (isinstance)(s.failure, Just) or s.workers > s.limit:  #103 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_leave)(pool, s)  #104 (line in Coconut source)
+                else:  #103 (line in Coconut source)
+                    _coconut_match_check_0 = False  #100 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #105 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("pool" not in _coconut_match_kwargs) and ("s" not in _coconut_match_kwargs):  #105 (line in Coconut source)
+                _coconut_match_set_name_pool = _coconut_match_args[0]  #105 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_match_args[1]  #105 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[2]  #105 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Just):  #105 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #105 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #105 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_temp_1[0]  #105 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #105 (line in Coconut source)
+                            _coconut_match_set_name_job = _coconut_match_temp_2[0]  #105 (line in Coconut source)
+                            _coconut_match_set_name_jobs = _coconut_match_temp_2[1]  #105 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #105 (line in Coconut source)
+                                _coconut_match_check_0 = True  #105 (line in Coconut source)
+            if _coconut_match_check_0:  #105 (line in Coconut source)
+                pool = _coconut_match_set_name_pool  #105 (line in Coconut source)
+                s = _coconut_match_set_name_s  #105 (line in Coconut source)
+                job = _coconut_match_set_name_job  #105 (line in Coconut source)
+                jobs = _coconut_match_set_name_jobs  #105 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #105 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _take:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #105 (line in Coconut source)
+
+                return _coconut_tail_call_of((seqM))(writeTVar(pool.state, s._replace(jobs=jobs, busy=s.busy + 1)), pure(  #106 (line in Coconut source)
+                    Just(job.payload)))  #107 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #109 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("pool" not in _coconut_match_kwargs) and ("s" not in _coconut_match_kwargs):  #109 (line in Coconut source)
+                _coconut_match_set_name_pool = _coconut_match_args[0]  #109 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_match_args[1]  #109 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[2]  #109 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_3, Nothing):  #109 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #109 (line in Coconut source)
+                    if _coconut_match_temp_4 is not None:  #109 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #109 (line in Coconut source)
+                            _coconut_match_check_0 = True  #109 (line in Coconut source)
+            if _coconut_match_check_0:  #109 (line in Coconut source)
+                pool = _coconut_match_set_name_pool  #109 (line in Coconut source)
+                s = _coconut_match_set_name_s  #109 (line in Coconut source)
+                if not s.busy and not s.awaited:  #109 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_leave)(pool, s)  #109 (line in Coconut source)
+                else:  #109 (line in Coconut source)
+                    _coconut_match_check_0 = False  #109 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #110 (line in Coconut source)
+            if _coconut_match_args_len == 3:  #110 (line in Coconut source)
+                if not _coconut_match_kwargs:  #110 (line in Coconut source)
+                    _coconut_match_check_0 = True  #110 (line in Coconut source)
+            if _coconut_match_check_0:  #110 (line in Coconut source)
+
+                return retry  #110 (line in Coconut source)
 
 
 
-
-@_coconut_tco  #99 (line in Coconut source)
-def _leave(pool: Pool, s: _State) -> STM[Maybe[IO[T.Any]]]:  #99 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(writeTVar(pool.state, s._replace(workers=s.workers - 1)), pure(nothing))  #100 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_leave)  #99 (line in Coconut source)
-
-
-@_coconut_tco  #103 (line in Coconut source)
-def _work(pool: Pool) -> IO[Unit]:  #103 (line in Coconut source)
-    """Runs jobs until there are none, and nothing that could add one."""  #104 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(atomically(_next_job(pool)), _coconut_lambda_partial(maybe,  #105 (line in Coconut source)
-        pure(()),  #106 (line in Coconut source)
-        lambda job: (bind)((bind)(try_(job, BaseException), (lambda result: _modify(pool, _coconut_partial(_finished, result)))), (lambda _: _work(pool)))))  #107 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_work)  #103 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #111 (line in Coconut source)
-    @_coconut_tco  #111 (line in Coconut source)
-    def _finished(result: Either[BaseException, T.Any], s: _State) -> _State:  #111 (line in Coconut source)
-
-        _coconut_case_fields_2 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #113 (line in Coconut source)
-        _coconut_case_item_1 = result  #113 (line in Coconut source)
-        if _coconut.bool():  #113 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_1, Left)  #113 (line in Coconut source)
-            exc = _coconut.fields_of(Left)(_coconut_case_item_1)[0]  #113 (line in Coconut source)
-            if s.failure == nothing:  #113 (line in Coconut source)
-                return s._replace(busy=s.busy - 1, failure=Just(exc))  #113 (line in Coconut source)
-        return s._replace(busy=s.busy - 1)  #114 (line in Coconut source)
-
-
-else:  #111 (line in Coconut source)
-    @_coconut_tco  #111 (line in Coconut source)
-    @_coconut_match_params('1 result, s', {"result": 'Either[BaseException, T.Any]', "s": '_State', "return": '_State'})  #112 (line in Coconut source)
-    def _finished(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #111 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #111 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #111 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #111 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #111 (line in Coconut source)
-        if not _coconut_match_check_1:  #113 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #113 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("s" in _coconut_match_kwargs)):  #113 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0]  #113 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("s")  #113 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_5, Left):  #113 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_5, Left, 'Left', 1)  # type: _coconut_matched_fields  #113 (line in Coconut source)
-                    _coconut_match_set_name_s = _coconut_match_temp_6  #113 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #113 (line in Coconut source)
-                        _coconut_match_set_name_exc = _coconut_match_temp_7[0]  #113 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #113 (line in Coconut source)
-                            _coconut_match_check_1 = True  #113 (line in Coconut source)
-            if _coconut_match_check_1:  #113 (line in Coconut source)
-                exc = _coconut_match_set_name_exc  #113 (line in Coconut source)
-                s = _coconut_match_set_name_s  #113 (line in Coconut source)
-                if s.failure == nothing:  #113 (line in Coconut source)
-
-                    return _coconut_tail_call_of(s._replace)(busy=s.busy - 1, failure=Just(exc))  #113 (line in Coconut source)
-                else:  #113 (line in Coconut source)
-                    _coconut_match_check_1 = False  #113 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #114 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #114 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("s" in _coconut_match_kwargs)):  #114 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("s")  #114 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_match_temp_8  #114 (line in Coconut source)
-                if not _coconut_match_kwargs:  #114 (line in Coconut source)
-                    _coconut_match_check_1 = True  #114 (line in Coconut source)
-            if _coconut_match_check_1:  #114 (line in Coconut source)
-                s = _coconut_match_set_name_s  #114 (line in Coconut source)
-
-                return _coconut_tail_call_of(s._replace)(busy=s.busy - 1)  #114 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #98 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _take:', _coconut_match_args, _coconut_match_kwargs)  #98 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #111 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _finished:', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
+
+@_coconut_tco  #113 (line in Coconut source)
+def _leave(pool: Pool, s: _State) -> STM[Maybe[IO[T.Any]]]:  #113 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(writeTVar(pool.state, s._replace(workers=s.workers - 1)), pure(nothing))  #114 (line in Coconut source)
 
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_leave)  #113 (line in Coconut source)
 
 
 @_coconut_tco  #117 (line in Coconut source)
-def _fork(pool: Pool) -> IO[Unit]:  #117 (line in Coconut source)
-    return _coconut_tail_call_of(mask)(  #117 (line in Coconut source)
-        lambda _: (bind)(asyncWithUnmask(lambda unmask: unmask(_work(pool))),  #118 (line in Coconut source)
-            (lambda thread: atomically(modifyTVar(pool.threads, lambda threads: (*threads, thread))))))  #119 (line in Coconut source)
+def _work(pool: Pool) -> IO[Unit]:  #117 (line in Coconut source)
+    """Runs jobs until there are none, and nothing that could add one."""  #118 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(atomically(_next_job(pool)), _coconut_lambda_partial(maybe,  #119 (line in Coconut source)
+        pure(()),  #120 (line in Coconut source)
+        lambda job: (bind)((bind)(try_(job, BaseException),  #121 (line in Coconut source)
+            (lambda result: _modify(pool, _coconut_partial(_finished, result)))),  #122 (line in Coconut source)
+        (lambda _: _work(pool)))))  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fork)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_work)  #117 (line in Coconut source)
 
 
-@_coconut_tco  #124 (line in Coconut source)
-def increasePool(pool: Pool) -> IO[IO[Unit]]:  #124 (line in Coconut source)
+if TYPE_CHECKING:  #127 (line in Coconut source)
+    @_coconut_tco  #127 (line in Coconut source)
+    def _finished(result: Either[BaseException, T.Any], s: _State) -> _State:  #127 (line in Coconut source)
+
+        _coconut_case_fields_2 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #129 (line in Coconut source)
+        _coconut_case_item_1 = result  #129 (line in Coconut source)
+        if _coconut.bool():  #129 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_1, Left)  #129 (line in Coconut source)
+            exc = _coconut.fields_of(Left)(_coconut_case_item_1)[0]  #129 (line in Coconut source)
+            if s.failure == nothing:  #129 (line in Coconut source)
+                return s._replace(  #129 (line in Coconut source)
+                    busy=s.busy - 1, failure=Just(exc))  #130 (line in Coconut source)
+        return s._replace(busy=s.busy - 1)  #132 (line in Coconut source)
+
+
+else:  #127 (line in Coconut source)
+    @_coconut_tco  #127 (line in Coconut source)
+    @_coconut_match_params('1 result, s', {"result": 'Either[BaseException, T.Any]', "s": '_State', "return": '_State'})  #128 (line in Coconut source)
+    def _finished(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #127 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #127 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #127 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #127 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #127 (line in Coconut source)
+        if not _coconut_match_check_1:  #129 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #129 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("s" in _coconut_match_kwargs)):  #129 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0]  #129 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("s")  #129 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_5, Left):  #129 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_5, Left, 'Left', 1)  # type: _coconut_matched_fields  #129 (line in Coconut source)
+                    _coconut_match_set_name_s = _coconut_match_temp_6  #129 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #129 (line in Coconut source)
+                        _coconut_match_set_name_exc = _coconut_match_temp_7[0]  #129 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #129 (line in Coconut source)
+                            _coconut_match_check_1 = True  #129 (line in Coconut source)
+            if _coconut_match_check_1:  #129 (line in Coconut source)
+                exc = _coconut_match_set_name_exc  #129 (line in Coconut source)
+                s = _coconut_match_set_name_s  #129 (line in Coconut source)
+                if s.failure == nothing:  #129 (line in Coconut source)
+
+                    return _coconut_tail_call_of(s._replace)(  #129 (line in Coconut source)
+                        busy=s.busy - 1, failure=Just(exc))  #130 (line in Coconut source)
+                else:  #129 (line in Coconut source)
+                    _coconut_match_check_1 = False  #129 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #132 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #132 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("s" in _coconut_match_kwargs)):  #132 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("s")  #132 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_match_temp_8  #132 (line in Coconut source)
+                if not _coconut_match_kwargs:  #132 (line in Coconut source)
+                    _coconut_match_check_1 = True  #132 (line in Coconut source)
+            if _coconut_match_check_1:  #132 (line in Coconut source)
+                s = _coconut_match_set_name_s  #132 (line in Coconut source)
+
+                return _coconut_tail_call_of(s._replace)(busy=s.busy - 1)  #132 (line in Coconut source)
+
+
+
+        if _coconut_match_check_1 is False:  #127 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _finished:', _coconut_match_args, _coconut_match_kwargs)  #127 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #135 (line in Coconut source)
+def _fork(pool: Pool) -> IO[Unit]:  #135 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(  #135 (line in Coconut source)
+        lambda _: (bind)(asyncWithUnmask(lambda unmask: unmask(_work(pool))),  #136 (line in Coconut source)
+            (lambda thread: atomically(modifyTVar(pool.threads, lambda threads: (*threads, thread))))))  #137 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fork)  #135 (line in Coconut source)
+
+
+@_coconut_tco  #142 (line in Coconut source)
+def increasePool(pool: Pool) -> IO[IO[Unit]]:  #142 (line in Coconut source)
     """
     increasePool :: Pool -> IO (IO ())
     -- one more thread, until the resulting action has run
-    """  #128 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))((seqM)(_resize(pool, 1), _fork(pool)), pure(_modify(pool, lambda s: s._replace(limit=s.limit - 1))))  #129 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(  #147 (line in Coconut source)
+        (seqM)(  #149 (line in Coconut source)
+        _resize(pool, 1),  #148 (line in Coconut source)
+        _fork(pool)),  #149 (line in Coconut source)
+        pure(_modify(pool, lambda s: s._replace(limit=s.limit - 1))))  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(increasePool)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(increasePool)  #142 (line in Coconut source)
 
 
-@_coconut_tco  #132 (line in Coconut source)
-def _resize(pool: Pool, n: int) -> IO[Unit]:  #132 (line in Coconut source)
-    return _coconut_tail_call_of(_modify)(pool, lambda s: s._replace(limit=s.limit + n, workers=s.workers + n))  #133 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def _resize(pool: Pool, n: int) -> IO[Unit]:  #154 (line in Coconut source)
+    return _coconut_tail_call_of(_modify)(pool, lambda s: s._replace(limit=s.limit + n, workers=s.workers + n))  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_resize)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_resize)  #154 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def _wait_for_pool(pool: Pool) -> IO[Unit]:  #136 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(  #136 (line in Coconut source)
-        (bind)  #137 (line in Coconut source)
-        (  #136 (line in Coconut source)
-        readTVar(pool.state), (lambda s: pure(()) if (isinstance)(s.failure, Just) or not s.workers else retry)))  #137 (line in Coconut source)
+@_coconut_tco  #158 (line in Coconut source)
+def _wait_for_pool(pool: Pool) -> IO[Unit]:  #158 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(  #158 (line in Coconut source)
+        (bind)  #160 (line in Coconut source)
+        (  #158 (line in Coconut source)
+        readTVar(pool.state),  #159 (line in Coconut source)
+        (lambda s: pure(()) if (isinstance)(s.failure, Just) or not s.workers else retry)))  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wait_for_pool)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wait_for_pool)  #158 (line in Coconut source)
 
 
-@_coconut_tco  #141 (line in Coconut source)
-def runPool(threads: int, start: _coconut.typing.Callable[[Pool], IO[T.Any]]) -> IO[Unit]:  #141 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
+def runPool(threads: int, start: _coconut.typing.Callable[[Pool], IO[T.Any]]) -> IO[Unit]:  #164 (line in Coconut source)
     """
     runPool :: Int -> (Pool -> IO ()) -> IO ()
     -- runs the jobs that start adds, and the ones that they do; if one
     --  raises an exception, the rest are stopped. With one thread, it's
     --  this one.
-    """  #147 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(atomically(  #148 (line in Coconut source)
-        (bind)(newTVar(_State(_Heap.empty, 0, 0, 0, 0, 0, nothing)),  #149 (line in Coconut source)
-            (lambda state: (fmap)(lambda forked: Pool(state, forked), newTVar(()))))),  #150 (line in Coconut source)
-        (lambda pool: _run_pool(threads, pool, start)))  #152 (line in Coconut source)
+    """  #170 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(atomically(  #171 (line in Coconut source)
+        (bind)(newTVar(_State(_Heap.empty, 0, 0, 0, 0, 0, nothing)),  #172 (line in Coconut source)
+            (lambda state: (fmap)(lambda forked: Pool(state, forked), newTVar(()))))),  #173 (line in Coconut source)
+        (lambda pool: _run_pool(threads, pool, start)))  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runPool)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runPool)  #164 (line in Coconut source)
 
 
-@_coconut_tco  #155 (line in Coconut source)
-def _run_pool(threads: int, pool: Pool, start: _coconut.typing.Callable[[Pool], IO[T.Any]]) -> IO[Unit]:  #155 (line in Coconut source)
-    return _coconut_tail_call_of((bind))((seqM)(  #161 (line in Coconut source)
-        (finally_)(  #159 (line in Coconut source)
-        ((seqM)((seqM)(  #158 (line in Coconut source)
-        (seqM)(  #157 (line in Coconut source)
-        start(pool),  #156 (line in Coconut source)
-        _resize(pool, threads)),  #157 (line in Coconut source)
-        (_work(pool) if threads == 1 else mapM_(lambda _: _fork(pool), range(threads)))), _wait_for_pool(pool))),  #158 (line in Coconut source)
-        ((bind)(readTVarIO(pool.threads), cancelMany))),  #160 (line in Coconut source)
-        readTVarIO(pool.state)), (lambda s: maybe(pure(()), throwIO, s.failure)))  #161 (line in Coconut source)
+@_coconut_tco  #178 (line in Coconut source)
+def _run_pool(threads: int, pool: Pool, start: _coconut.typing.Callable[[Pool], IO[T.Any]]) -> IO[Unit]:  #178 (line in Coconut source)
+    return _coconut_tail_call_of((bind))((seqM)(  #186 (line in Coconut source)
+        (finally_)(  #184 (line in Coconut source)
+        ((seqM)(  #183 (line in Coconut source)
+        (seqM)(  #181 (line in Coconut source)
+        (seqM)(  #180 (line in Coconut source)
+        start(pool),  #179 (line in Coconut source)
+        _resize(pool, threads)), (  #180 (line in Coconut source)
+            _work(pool) if threads == 1 else mapM_(lambda _: _fork(pool), range(threads)))),  #182 (line in Coconut source)
+        _wait_for_pool(pool))),  #183 (line in Coconut source)
+        ((bind)(readTVarIO(pool.threads), cancelMany))),  #185 (line in Coconut source)
+        readTVarIO(pool.state)), (lambda s: maybe(pure(()), throwIO, s.failure)))  #186 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_pool)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_pool)  #178 (line in Coconut source)
 
 
-__all__ = [  #164 (line in Coconut source)
-    "PoolException",  #165 (line in Coconut source)
-    "PoolResume",  #166 (line in Coconut source)
-    "PoolStart",  #167 (line in Coconut source)
-    "PoolBatch",  #168 (line in Coconut source)
-    "PoolDeprioritize",  #169 (line in Coconut source)
-    "Pool",  #170 (line in Coconut source)
-    "addPool",  #171 (line in Coconut source)
-    "keepAlivePool",  #172 (line in Coconut source)
-    "increasePool",  #173 (line in Coconut source)
-    "runPool",  #174 (line in Coconut source)
-    "PoolPriority"]  #175 (line in Coconut source)
+__all__ = [  #189 (line in Coconut source)
+    "PoolException",  #190 (line in Coconut source)
+    "PoolResume",  #191 (line in Coconut source)
+    "PoolStart",  #192 (line in Coconut source)
+    "PoolBatch",  #193 (line in Coconut source)
+    "PoolDeprioritize",  #194 (line in Coconut source)
+    "Pool",  #195 (line in Coconut source)
+    "addPool",  #196 (line in Coconut source)
+    "keepAlivePool",  #197 (line in Coconut source)
+    "increasePool",  #198 (line in Coconut source)
+    "runPool",  #199 (line in Coconut source)
+    "PoolPriority"]  #200 (line in Coconut source)

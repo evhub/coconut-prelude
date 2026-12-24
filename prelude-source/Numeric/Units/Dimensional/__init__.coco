@@ -200,13 +200,19 @@ def dimensionlessLength(xs: T.Any) -> Dimensionless[int] =
     Quantity(len([*toList(xs)]))
 
 
-def nFromTo[D, A](first: Quantity[D, A], last: Quantity[D, A], n: int) -> T.List[Quantity[D, A]]:
+def nFromTo[D, A](
+    first: Quantity[D, A],
+    last: Quantity[D, A],
+    n: int,
+) -> T.List[Quantity[D, A]]:
     """
     nFromTo :: (Fractional a, Integral b) => Quantity d a -> Quantity d a -> b -> [Quantity d a]
     -- the first, n between them, and the last, equally far apart
     """
     between = max(0, n)
-    return [*(first + (last - first) * (i / (between + 1)) for i in range(between + 1)), last]
+    return [
+        *(first + (last - first) * (i / (between + 1)) for i in range(between + 1)), last
+    ]
 
 
 def changeRep[D](func: T.Any -> T.Any, x: Quantity[D, T.Any]) -> Quantity[D, T.Any] =

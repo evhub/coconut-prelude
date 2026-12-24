@@ -9,16 +9,39 @@ import typing as T
 from prelude.base.classes import pure
 from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
 from prelude.Brick.AttrMap import attrName
-from prelude.Brick.Focus import FocusRing, focusGetCurrent, focusNext, focusPrev, focusRing, focusSetCurrent
+from prelude.Brick.Focus import (
+    FocusRing,
+    focusGetCurrent,
+    focusNext,
+    focusPrev,
+    focusRing,
+    focusSetCurrent,
+)
 from prelude.Brick.Types.Common import Location
 from prelude.Brick.Types.EventM import EventM, modify
 from prelude.Brick.Types.Internal import Widget
 from prelude.Brick.Widgets.Border import border, borderWithLabel
 from prelude.Brick.Widgets.Center import centerLayer, hCenter
-from prelude.Brick.Widgets.Core import clickable, hBox, hLimit, putCursor, str_, vBox, withAttr, withDefAttr
+from prelude.Brick.Widgets.Core import (
+    clickable,
+    hBox,
+    hLimit,
+    putCursor,
+    str_,
+    vBox,
+    withAttr,
+    withDefAttr,
+)
 from prelude.Control.Lens.Lens import field
 from prelude.Data.List import intersperse
-from prelude.Graphics.Vty.Input.Events import EvKey, Event, KBackTab, KChar, KLeft, KRight
+from prelude.Graphics.Vty.Input.Events import (
+    EvKey,
+    Event,
+    KBackTab,
+    KChar,
+    KLeft,
+    KRight,
+)
 
 
 data Dialog[A, N](
@@ -79,7 +102,14 @@ def getDialogFocus[A, N](d: Dialog[A, N]) -> Maybe[N] =
 
 def dialogSelection[A, N](d: Dialog[A, N]) -> Maybe[(N; A)] =
     """dialogSelection :: Eq n => Dialog a n -> Maybe (n, a) -- the button that has the focus"""
-    next((Just((name, x)) for _, name, x in d.dialogButtons if Just(name) == getDialogFocus(d)), nothing)
+    next(
+        (
+            Just((name, x))
+            for _, name, x in d.dialogButtons
+            if Just(name) == getDialogFocus(d)
+        ),
+        nothing,
+    )
 
 
 def renderDialog[A, N](d: Dialog[A, N], body: Widget[N]) -> Widget[N]:
@@ -87,10 +117,17 @@ def renderDialog[A, N](d: Dialog[A, N], body: Widget[N]) -> Widget[N]:
 
     def button(label: str, name: N) -> Widget[N]:
         chosen = Just(name) == getDialogFocus(d)
-        shown = clickable(name, withAttr(buttonSelectedAttr if chosen else buttonAttr, str_(f"  {label}  ")))
+        shown = clickable(
+            name,
+            withAttr(buttonSelectedAttr if chosen else buttonAttr, str_(f"  {label}  ")),
+        )
         return putCursor(name, Location(1, 0), shown) if chosen else shown
 
-    buttons = hBox(intersperse(str_("   "), [button(label, name) for label, name, _ in d.dialogButtons]))
+    buttons = hBox(
+        intersperse(
+            str_("   "), [button(label, name) for label, name, _ in d.dialogButtons]
+        )
+    )
     inside = vBox([body, hCenter(buttons)])
     boxed = match d.dialogTitle:
         case Just(title) = borderWithLabel(title, inside)

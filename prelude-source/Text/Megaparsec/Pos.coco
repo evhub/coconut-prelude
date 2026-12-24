@@ -61,7 +61,10 @@ def sourcePosPretty(pos: SourcePos) -> str =
     sourcePosPretty :: SourcePos -> String
     -- name:line:column, or just line:column if the name is empty
     """
-    (f"{pos.sourceName}:" if pos.sourceName else "") + f"{pos.sourceLine}:{pos.sourceColumn}"
+    (
+        (f"{pos.sourceName}:" if pos.sourceName else "")
+        + f"{pos.sourceLine}:{pos.sourceColumn}"
+    )
 
 
 __all__ = [

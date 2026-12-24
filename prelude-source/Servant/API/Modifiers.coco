@@ -73,7 +73,9 @@ case def unfoldRequestArgument:
     """
     type(mods: Modifiers, found: Maybe[Either[str, T.Any]]) -> Either[str?, T.Any]
     case(mods, Nothing()) = Left(None) if isRequired(mods) else Right(nothing)
-    case(mods, Just(parsed) if isLenient(mods)) = Right(parsed if isRequired(mods) else Just(parsed))
+    case(mods, Just(parsed) if isLenient(mods)) = Right(
+        parsed if isRequired(mods) else Just(parsed)
+    )
     case(mods, Just(Right(x))) = Right(x if isRequired(mods) else Just(x))
     case(_, Just(Left(message))) = Left(message)
 

@@ -9,7 +9,13 @@ import typing as T
 from prelude.base.show import ShowS
 from prelude.base.types import Just, Maybe, nothing
 from prelude.util import readable_function
-from prelude.Numeric.SpecFunctions import complIncompleteGamma, digamma, incompleteGamma, invIncompleteGamma, logGamma
+from prelude.Numeric.SpecFunctions import (
+    complIncompleteGamma,
+    digamma,
+    incompleteGamma,
+    invIncompleteGamma,
+    logGamma,
+)
 from prelude.Statistics.Distribution import ContDistr
 from prelude.Statistics.Internal import required, shown
 from prelude.System.Random.MWC.Distributions import gamma as _gamma
@@ -19,7 +25,9 @@ data GammaDistribution(gdShape: float, gdScale: float) from ContDistr:
     """
     data GammaDistribution = GD {gdShape :: Double, gdScale :: Double}
     """
-    def __cumulative__(self, x: float) -> float = 0.0 if x <= 0 else incompleteGamma(self.gdShape, x / self.gdScale)
+    def __cumulative__(self, x: float) -> float = (
+        0.0 if x <= 0 else incompleteGamma(self.gdShape, x / self.gdScale)
+    )
 
     def __complCumulative__(self, x: float) -> float =
         1.0 if x <= 0 else complIncompleteGamma(self.gdShape, x / self.gdScale)
@@ -32,19 +40,25 @@ data GammaDistribution(gdShape: float, gdScale: float) from ContDistr:
         ) where:
             k, scale = self.gdShape, self.gdScale
 
-    def __quantile__(self, p: float) -> float = self.gdScale * invIncompleteGamma(self.gdShape, p)
+    def __quantile__(self, p: float) -> float = self.gdScale * invIncompleteGamma(
+        self.gdShape, p
+    )
 
     def __mean__(self) -> float = self.gdShape * self.gdScale
 
     def __variance__(self) -> float = self.gdShape * self.gdScale**2
 
-    def __entropy__(self) -> float = required("entropy: an improper distribution", self.__maybeEntropy__())
+    def __entropy__(self) -> float = required(
+        "entropy: an improper distribution", self.__maybeEntropy__()
+    )
 
     def __maybeEntropy__(self) -> Maybe[float] =
         Just(k + _math.log(scale) + logGamma(k) + (1 - k) * digamma(k)) if k > 0 and scale > 0 else nothing where:
             k, scale = self.gdShape, self.gdScale
 
-    def __genContVar__(self, gen: T.Any) -> T.Any = _gamma(self.gdShape, self.gdScale, gen)
+    def __genContVar__(self, gen: T.Any) -> T.Any = _gamma(
+        self.gdShape, self.gdScale, gen
+    )
 
     def __showsPrec__(self, d: int) -> ShowS = shown("improperGammaDistr", *self)(d)
 
@@ -54,7 +68,9 @@ def gammaDistr(k: float, scale: float) -> GammaDistribution =
     gammaDistr :: Double -> Double -> GammaDistribution
     -- its shape and scale
     """
-    required(f"gammaDistr: k={k} theta={scale} but must be positive", gammaDistrE(k, scale))
+    required(
+        f"gammaDistr: k={k} theta={scale} but must be positive", gammaDistrE(k, scale)
+    )
 
 
 def gammaDistrE(k: float, scale: float) -> Maybe[GammaDistribution] =
@@ -69,7 +85,10 @@ def improperGammaDistr(k: float, scale: float) -> GammaDistribution =
     improperGammaDistr :: Double -> Double -> GammaDistribution
     -- the parameters can also be 0
     """
-    required(f"gammaDistr: k={k} theta={scale} but must be non-negative", improperGammaDistrE(k, scale))
+    required(
+        f"gammaDistr: k={k} theta={scale} but must be non-negative",
+        improperGammaDistrE(k, scale),
+    )
 
 
 def improperGammaDistrE(k: float, scale: float) -> Maybe[GammaDistribution] =

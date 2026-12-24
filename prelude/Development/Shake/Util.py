@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5a8d41ef
+# __coconut_hash__ = 0xdfbcb9fb
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Development/Shake/Util.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -198,86 +198,96 @@ def shakeArgsAccumulate(  #70 (line in Coconut source)
     opts: ShakeOptions,  #71 (line in Coconut source)
     flags: _coconut.typing.Sequence[Option[Either[str, _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_A_0]]]],  #72 (line in Coconut source)
     default: _coconut_typevar_A_0,  #73 (line in Coconut source)
-    act: _coconut.typing.Callable[[_coconut_typevar_A_0, T.List[str]], IO[Maybe[Rules[T.Any]]]],  #74 (line in Coconut source)
+    act: _coconut.typing.Callable[[_coconut_typevar_A_0, T.List[str]], IO[Maybe[Rules[T.Any]]]]  #74 (line in Coconut source)
     ) -> IO[Unit]:  #75 (line in Coconut source)
     """
     shakeArgsAccumulate :: ShakeOptions -> [OptDescr (Either String (a -> a))] -> a -> (a -> [String] -> IO (Maybe (Rules ()))) -> IO ()
     -- shakeArgsWith, whose flags are changes to something, such as a record of
     --  settings
     """  #80 (line in Coconut source)
-    return _coconut_tail_call_of(shakeArgsWith)(opts, flags, lambda changes, targets: act(reduce(lambda x, change: change(x), changes, default), targets))  #81 (line in Coconut source)
+    return _coconut_tail_call_of(shakeArgsWith)(  #81 (line in Coconut source)
+        opts,  #82 (line in Coconut source)
+        flags,  #83 (line in Coconut source)
+        lambda changes, targets: act(  #84 (line in Coconut source)
+            reduce(lambda x, change: change(x), changes, default), targets))  #85 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeArgsAccumulate)  #70 (line in Coconut source)
 
 
-@_coconut_tco  #84 (line in Coconut source)
-def shakeArgsPrune(opts: ShakeOptions, prune: _coconut.typing.Callable[[T.List[str]], IO[T.Any]], rules: Rules[T.Any]) -> IO[Unit]:  #84 (line in Coconut source)
+@_coconut_tco  #90 (line in Coconut source)
+def shakeArgsPrune(  #90 (line in Coconut source)
+    opts: ShakeOptions,  #91 (line in Coconut source)
+    prune: _coconut.typing.Callable[[T.List[str]], IO[T.Any]],  #92 (line in Coconut source)
+    rules: Rules[T.Any]  #93 (line in Coconut source)
+    ) -> IO[Unit]:  #94 (line in Coconut source)
     """
     shakeArgsPrune :: ShakeOptions -> ([FilePath] -> IO ()) -> Rules () -> IO ()
     -- shakeArgs, with a --prune flag, which runs prune after the build with
     --  the files that it needed, so that it can remove the others
-    """  #89 (line in Coconut source)
-    return _coconut_tail_call_of(shakeArgsPruneWith)(opts, prune, [], lambda _, targets: pure(  #90 (line in Coconut source)
-        Just((seqM)(want(targets), withoutActions(rules)) if targets else rules)))  #91 (line in Coconut source)
+    """  #99 (line in Coconut source)
+    return _coconut_tail_call_of(shakeArgsPruneWith)(opts, prune, [], lambda _, targets: pure(  #100 (line in Coconut source)
+        Just((seqM)(want(targets), withoutActions(rules)) if targets else rules)))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeArgsPrune)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeArgsPrune)  #90 (line in Coconut source)
 
 
-@_coconut_tco  #95 (line in Coconut source)
-def _wrapped(flag: Option) -> Option:  #95 (line in Coconut source)
-    from prelude.Development.Shake.Internal.Args import _map_arg  #96 (line in Coconut source)
-    return _coconut_tail_call_of(flag._replace)(argDescr=_map_arg(_coconut_partial(fmap, Just), flag.argDescr))  #97 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def _wrapped(flag: Option) -> Option:  #105 (line in Coconut source)
+    from prelude.Development.Shake.Internal.Args import _map_arg  #106 (line in Coconut source)
+    return _coconut_tail_call_of(flag._replace)(argDescr=_map_arg(_coconut_partial(fmap, Just), flag.argDescr))  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wrapped)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wrapped)  #105 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #100 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #110 (line in Coconut source)
 
-@do  #100 (line in Coconut source)
-async def shakeArgsPruneWith(  #101 (line in Coconut source)
-    opts: ShakeOptions,  #102 (line in Coconut source)
-    prune: _coconut.typing.Callable[[T.List[str]], IO[T.Any]],  #103 (line in Coconut source)
-    flags: _coconut.typing.Sequence[Option[Either[str, _coconut_typevar_A_1]]],  #104 (line in Coconut source)
-    act: _coconut.typing.Callable[[T.List[_coconut_typevar_A_1], T.List[str]], IO[Maybe[Rules[T.Any]]]],  #105 (line in Coconut source)
-    ) -> IO[Unit]:  #106 (line in Coconut source)
+@do  #110 (line in Coconut source)
+async def shakeArgsPruneWith(  #111 (line in Coconut source)
+    opts: ShakeOptions,  #112 (line in Coconut source)
+    prune: _coconut.typing.Callable[[T.List[str]], IO[T.Any]],  #113 (line in Coconut source)
+    flags: _coconut.typing.Sequence[Option[Either[str, _coconut_typevar_A_1]]],  #114 (line in Coconut source)
+    act: _coconut.typing.Callable[[T.List[_coconut_typevar_A_1], T.List[str]], IO[Maybe[Rules[T.Any]]]]  #115 (line in Coconut source)
+    ) -> IO[Unit]:  #116 (line in Coconut source)
     """
     shakeArgsPruneWith :: ShakeOptions -> ([FilePath] -> IO ()) -> [OptDescr (Either String a)] -> ([a] -> [String] -> IO (Maybe (Rules ()))) -> IO ()
     -- shakeArgsPrune, with more flags, as in shakeArgsWith
-    """  #110 (line in Coconut source)
-    pruning = await newIORef(False)  #111 (line in Coconut source)
-    more = [Option("P", ["prune",], NoArg(Right(nothing)), "Remove stale files"), *map(_wrapped, flags)]  #112 (line in Coconut source)
-    await shakeArgsWith(opts, more, lambda given, targets:  #113 (line in Coconut source)
-        ((fmap)(lambda _: nothing, writeIORef(pruning, True)) if nothing in given  #114 (line in Coconut source)
-        else act([flag.x for flag in given], targets)))  #115 (line in Coconut source)
-    if not await readIORef(pruning):  #117 (line in Coconut source)
-        return pure(())  #118 (line in Coconut source)
-    path = await IO(_temporary_file)  #119 (line in Coconut source)
-    return (fmap)(lambda _: (), (finally_)((bind)((seqM)(shakeArgsWith(opts._replace(shakeLiveFiles=(path, *opts.shakeLiveFiles)), more, lambda given, targets: (  #120 (line in Coconut source)
-        act([flag.x for flag in given if (isinstance)(flag, Just)], targets))),  #121 (line in Coconut source)
-        IO(lambda: _read(path).splitlines())), prune), IO(lambda: _os.remove(path))))  #122 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    pruning = await newIORef(False)  #121 (line in Coconut source)
+    more = [  #122 (line in Coconut source)
+        Option("P", ["prune",], NoArg(Right(nothing)), "Remove stale files"),  #123 (line in Coconut source)
+        *map(_wrapped, flags)]  #124 (line in Coconut source)
+    await shakeArgsWith(opts, more, lambda given, targets:  #126 (line in Coconut source)
+        ((fmap)(lambda _: nothing, writeIORef(pruning, True)) if nothing in given  #127 (line in Coconut source)
+        else act([flag.x for flag in given], targets)))  #128 (line in Coconut source)
+    if not await readIORef(pruning):  #130 (line in Coconut source)
+        return pure(())  #131 (line in Coconut source)
+    path = await IO(_temporary_file)  #132 (line in Coconut source)
+    return (fmap)(lambda _: (), (finally_)((bind)((seqM)(shakeArgsWith(opts._replace(shakeLiveFiles=(path, *opts.shakeLiveFiles)), more, lambda given, targets: (  #133 (line in Coconut source)
+        act([flag.x for flag in given if (isinstance)(flag, Just)], targets))),  #134 (line in Coconut source)
+        IO(lambda: _read(path).splitlines())), prune), IO(lambda: _os.remove(path))))  #135 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeArgsPruneWith)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeArgsPruneWith)  #110 (line in Coconut source)
 
 
-def _temporary_file() -> str:  #125 (line in Coconut source)
-    import tempfile  #126 (line in Coconut source)
-    handle, path = tempfile.mkstemp()  #127 (line in Coconut source)
-    _os.close(handle)  #128 (line in Coconut source)
-    return path  #129 (line in Coconut source)
+def _temporary_file() -> str:  #138 (line in Coconut source)
+    import tempfile  #139 (line in Coconut source)
+    handle, path = tempfile.mkstemp()  #140 (line in Coconut source)
+    _os.close(handle)  #141 (line in Coconut source)
+    return path  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_temporary_file)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_temporary_file)  #138 (line in Coconut source)
 
 
-__all__ = [  #132 (line in Coconut source)
-    "parseMakefile",  #133 (line in Coconut source)
-    "needMakefileDependencies",  #134 (line in Coconut source)
-    "neededMakefileDependencies",  #135 (line in Coconut source)
-    "shakeArgsAccumulate",  #136 (line in Coconut source)
-    "shakeArgsPrune",  #137 (line in Coconut source)
-    "shakeArgsPruneWith"]  #138 (line in Coconut source)
+__all__ = [  #145 (line in Coconut source)
+    "parseMakefile",  #146 (line in Coconut source)
+    "needMakefileDependencies",  #147 (line in Coconut source)
+    "neededMakefileDependencies",  #148 (line in Coconut source)
+    "shakeArgsAccumulate",  #149 (line in Coconut source)
+    "shakeArgsPrune",  #150 (line in Coconut source)
+    "shakeArgsPruneWith"]  #151 (line in Coconut source)

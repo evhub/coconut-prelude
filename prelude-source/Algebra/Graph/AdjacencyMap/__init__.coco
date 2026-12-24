@@ -29,7 +29,16 @@ data AdjacencyMap[A](adjacencyMap: frozendict[A, T.FrozenSet[A]]) from Algebraic
 
     def __connect__(self, other: T.Any) -> T.Self:
         targets = vertexSet(other)
-        return _like(self, _unions([self, other, AdjacencyMap(frozendict.fromkeys(self.adjacencyMap, targets))]))
+        return _like(
+            self,
+            _unions(
+                [
+                    self,
+                    other,
+                    AdjacencyMap(frozendict.fromkeys(self.adjacencyMap, targets)),
+                ]
+            ),
+        )
 
     @staticmethod
     def __vertex__[B](x: B) -> AdjacencyMap[B] = vertex(x)
@@ -39,13 +48,22 @@ data AdjacencyMap[A](adjacencyMap: frozendict[A, T.FrozenSet[A]]) from Algebraic
 
     def __toAdjacencyMap__(self) -> AdjacencyMap[A] = AdjacencyMap(self.adjacencyMap)
 
-    def __orderKey__(self) -> T.Any = (vertexCount(self), vertexList(self), edgeCount(self), edgeList(self))
+    def __orderKey__(self) -> T.Any = (
+        vertexCount(self), vertexList(self), edgeCount(self), edgeList(self)
+    )
 
     def __showsPrec__(self, d: int) -> (str -> str) =
-        showGraph(d, ("vertex", "vertices", "edge", "edges"), (vertexList(self), edgeList(self), _in_edges(self)))
+        showGraph(
+            d,
+            ("vertex", "vertices", "edge", "edges"),
+            (vertexList(self), edgeList(self), _in_edges(self)),
+        )
 
 
-def _like[G <: AdjacencyMap[T.Any]](g: G, sets: T.Mapping[T.Any, T.FrozenSet[T.Any]]) -> G =
+def _like[G <: AdjacencyMap[T.Any]](
+    g: G,
+    sets: T.Mapping[T.Any, T.FrozenSet[T.Any]],
+) -> G =
     """A graph of the same type as another one."""
     makedata(type(g), frozendict(sets))
 
@@ -113,12 +131,17 @@ def connects[A](graphs: AdjacencyMap[A]$[]) -> AdjacencyMap[A] =
 def fromAdjacencySets[A](sets: (A; T.AbstractSet[A])$[]) -> AdjacencyMap[A]:
     """fromAdjacencySets :: Ord a => [(a, Set a)] -> AdjacencyMap a"""
     from_each = _grouped(sets)
-    return AdjacencyMap(frozendict.fromkeys(flatten(from_each.values()), fs{}) | from_each)
+    return AdjacencyMap(
+        frozendict.fromkeys(flatten(from_each.values()), fs{}) | from_each
+    )
 
 
 def isSubgraphOf[A](x: AdjacencyMap[A], y: AdjacencyMap[A]) -> bool =
     """isSubgraphOf :: Ord a => AdjacencyMap a -> AdjacencyMap a -> Bool"""
-    all(v in y.adjacencyMap and vs <= y.adjacencyMap[v] for v, vs in x.adjacencyMap.items())
+    all(
+        v in y.adjacencyMap and vs <= y.adjacencyMap[v]
+        for v, vs in x.adjacencyMap.items()
+    )
 
 
 def isEmpty(g: AdjacencyMap[T.Any]) -> bool =
@@ -260,7 +283,10 @@ def transpose[G <: AdjacencyMap[T.Any]](g: G) -> G =
     """transpose :: Ord a => AdjacencyMap a -> AdjacencyMap a -- with every edge the other way"""
     _like(g, frozendict.fromkeys(g.adjacencyMap, fs{}) | {
         y: frozenset(xs)
-        for y, xs in collectby(.[1], ((x, y) for x, ys in g.adjacencyMap.items() for y in ys), .[0]).items()
+        for y,
+        xs in collectby(
+            .[1], ((x, y) for x, ys in g.adjacencyMap.items() for y in ys), .[0]
+        ).items()
     })
 
 
@@ -288,7 +314,10 @@ def compose[G <: AdjacencyMap[T.Any]](x: G, y: G) -> G:
     compose :: Ord a => AdjacencyMap a -> AdjacencyMap a -> AdjacencyMap a
     -- an edge from u to w for each from u to v in x and from v to w in y
     """
-    found = [(u, frozenset().union(*(postSet(v, y) for v in vs))) for u, vs in x.adjacencyMap.items()]
+    found = [
+        (u, frozenset().union(*(postSet(v, y) for v in vs)))
+        for u, vs in x.adjacencyMap.items()
+    ]
     return _like(x, fromAdjacencySets((u, ws) for u, ws in found if ws).adjacencyMap)
 
 
@@ -318,11 +347,19 @@ def symmetricClosure[G <: AdjacencyMap[T.Any]](g: G) -> G =
     overlay(g, transpose(g))
 
 
-def _reached[A](g: AdjacencyMap[A], found: T.FrozenSet[A], new: T.FrozenSet[A]) -> T.FrozenSet[A]:
+def _reached[A](
+    g: AdjacencyMap[A],
+    found: T.FrozenSet[A],
+    new: T.FrozenSet[A],
+) -> T.FrozenSet[A]:
     """Everything that there's a path to, going on from what's new."""
     if not new:
         return found
-    return _reached(g, found | new, frozenset().union(*(g.adjacencyMap[x] for x in new)) - found - new)
+    return _reached(
+        g,
+        found | new,
+        frozenset().union(*(g.adjacencyMap[x] for x in new)) - found - new,
+    )
 
 
 def transitiveClosure[G <: AdjacencyMap[T.Any]](g: G) -> G =

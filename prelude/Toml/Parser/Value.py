@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2a94677d
+# __coconut_hash__ = 0x8aec081d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Toml/Parser/Value.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -110,224 +110,241 @@ from prelude.Data.Time import ZonedTime  #13 (line in Coconut source)
 from prelude.Data.Time import fromGregorianValid  #13 (line in Coconut source)
 from prelude.Data.Time import makeTimeOfDayValid  #13 (line in Coconut source)
 from prelude.Data.Time import minutesToTimeZone  #13 (line in Coconut source)
-from prelude.Text.Megaparsec import Parsec  #16 (line in Coconut source)
-from prelude.Text.Megaparsec import between  #16 (line in Coconut source)
-from prelude.Text.Megaparsec import lazy  #16 (line in Coconut source)
-from prelude.Text.Megaparsec import option  #16 (line in Coconut source)
-from prelude.Text.Megaparsec import optional  #16 (line in Coconut source)
-from prelude.Text.Megaparsec import sepBy1  #16 (line in Coconut source)
-from prelude.Text.Megaparsec import sepEndBy  #16 (line in Coconut source)
-from prelude.Text.Megaparsec import takeWhile1P  #16 (line in Coconut source)
-from prelude.Text.Megaparsec import takeP  #16 (line in Coconut source)
-from prelude.Text.Megaparsec import try_  #16 (line in Coconut source)
-from prelude.Text.Megaparsec import _coconut_op_U3c_U3f_U3e  #16 (line in Coconut source)
-from prelude.Text.Megaparsec.Char import char  #19 (line in Coconut source)
-from prelude.Text.Megaparsec.Char import string  #19 (line in Coconut source)
-from prelude.Text.Megaparsec.Char.Lexer import signed  #20 (line in Coconut source)
-from prelude.Toml.Parser.Core import lexeme  #21 (line in Coconut source)
-from prelude.Toml.Parser.Core import sc  #21 (line in Coconut source)
-from prelude.Toml.Parser.Core import text  #21 (line in Coconut source)
-from prelude.Toml.Parser.String import textP  #22 (line in Coconut source)
-from prelude.Toml.Type.Value import AnyValue  #23 (line in Coconut source)
-from prelude.Toml.Type.Value import Bool  #23 (line in Coconut source)
-from prelude.Toml.Type.Value import Day  #23 (line in Coconut source)
-from prelude.Toml.Type.Value import Double  #23 (line in Coconut source)
-from prelude.Toml.Type.Value import Hours  #23 (line in Coconut source)
-from prelude.Toml.Type.Value import Integer  #23 (line in Coconut source)
-from prelude.Toml.Type.Value import Local  #23 (line in Coconut source)
-from prelude.Toml.Type.Value import Text  #23 (line in Coconut source)
-from prelude.Toml.Type.Value import Value  #23 (line in Coconut source)
-from prelude.Toml.Type.Value import Zoned  #23 (line in Coconut source)
-from prelude.Toml.Type.Value import array  #23 (line in Coconut source)
+from prelude.Text.Megaparsec import Parsec  #22 (line in Coconut source)
+from prelude.Text.Megaparsec import between  #22 (line in Coconut source)
+from prelude.Text.Megaparsec import lazy  #22 (line in Coconut source)
+from prelude.Text.Megaparsec import option  #22 (line in Coconut source)
+from prelude.Text.Megaparsec import optional  #22 (line in Coconut source)
+from prelude.Text.Megaparsec import sepBy1  #22 (line in Coconut source)
+from prelude.Text.Megaparsec import sepEndBy  #22 (line in Coconut source)
+from prelude.Text.Megaparsec import takeWhile1P  #22 (line in Coconut source)
+from prelude.Text.Megaparsec import takeP  #22 (line in Coconut source)
+from prelude.Text.Megaparsec import try_  #22 (line in Coconut source)
+from prelude.Text.Megaparsec import _coconut_op_U3c_U3f_U3e  #22 (line in Coconut source)
+from prelude.Text.Megaparsec.Char import char  #35 (line in Coconut source)
+from prelude.Text.Megaparsec.Char import string  #35 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import signed  #36 (line in Coconut source)
+from prelude.Toml.Parser.Core import lexeme  #37 (line in Coconut source)
+from prelude.Toml.Parser.Core import sc  #37 (line in Coconut source)
+from prelude.Toml.Parser.Core import text  #37 (line in Coconut source)
+from prelude.Toml.Parser.String import textP  #38 (line in Coconut source)
+from prelude.Toml.Type.Value import AnyValue  #39 (line in Coconut source)
+from prelude.Toml.Type.Value import Bool  #39 (line in Coconut source)
+from prelude.Toml.Type.Value import Day  #39 (line in Coconut source)
+from prelude.Toml.Type.Value import Double  #39 (line in Coconut source)
+from prelude.Toml.Type.Value import Hours  #39 (line in Coconut source)
+from prelude.Toml.Type.Value import Integer  #39 (line in Coconut source)
+from prelude.Toml.Type.Value import Local  #39 (line in Coconut source)
+from prelude.Toml.Type.Value import Text  #39 (line in Coconut source)
+from prelude.Toml.Type.Value import Value  #39 (line in Coconut source)
+from prelude.Toml.Type.Value import Zoned  #39 (line in Coconut source)
+from prelude.Toml.Type.Value import array  #39 (line in Coconut source)
 
 
-@_coconut_tco  #26 (line in Coconut source)
-def _digits(name: str, base: int) -> Parsec[str]:  #26 (line in Coconut source)
-    """Digits, with underscores between some of them, which are left out."""  #27 (line in Coconut source)
-    return _coconut_tail_call_of(sepBy1(  #28 (line in Coconut source)
-        takeWhile1P(Just(name), lambda c: c in "0123456789abcdefABCDEF"[:base if base <= 10 else None]), char("_")  #29 (line in Coconut source)
-        ).__fmap__)("".join)  #30 (line in Coconut source)
+@_coconut_tco  #54 (line in Coconut source)
+def _digits(name: str, base: int) -> Parsec[str]:  #54 (line in Coconut source)
+    """Digits, with underscores between some of them, which are left out."""  #55 (line in Coconut source)
+    return _coconut_tail_call_of(sepBy1(  #56 (line in Coconut source)
+        takeWhile1P(  #57 (line in Coconut source)
+            Just(name),  #58 (line in Coconut source)
+            lambda c: c in "0123456789abcdefABCDEF"[:base if base <= 10 else None]),  #59 (line in Coconut source)
+        char("_")  #61 (line in Coconut source)
+        ).__fmap__)("".join)  #62 (line in Coconut source)
 
 
 #: decimalP, but as a str
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_digits)  #26 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_digits)  #54 (line in Coconut source)
 
 
-_decimal: Parsec[str] = _digits("digit", 10).__bind__(  #34 (line in Coconut source)
-    lambda s: fail("Leading zero.") if len(s) > 1 and s[0] == "0" else pure(s))  #35 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #34 (line in Coconut source)
+_decimal: Parsec[str] = _digits("digit", 10).__bind__(  #66 (line in Coconut source)
+    lambda s: fail("Leading zero.") if len(s) > 1 and s[0] == "0" else pure(s))  #67 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #66 (line in Coconut source)
 
 
-@_coconut_tco  #39 (line in Coconut source)
-def _prefixed(prefix: str, name: str, base: int) -> Parsec[int]:  #39 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U2a_U3e))(try_(string(prefix)), _digits(name, base).__fmap__(_coconut_complex_partial(int, {1: base}, 2, ())))  #40 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def _prefixed(prefix: str, name: str, base: int) -> Parsec[int]:  #71 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U2a_U3e))(try_(string(prefix)), _digits(name, base).__fmap__(_coconut_complex_partial(int, {1: base}, 2, ())))  #72 (line in Coconut source)
 
 
 #: integerP :: Parser Integer
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_prefixed)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_prefixed)  #71 (line in Coconut source)
 
 
-integerP: Parsec[int] = (_coconut_op_U3c_U3f_U3e)(lexeme((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(  #44 (line in Coconut source)
-    _prefixed("0b", "binary digit", 2),  #45 (line in Coconut source)
-    _prefixed("0o", "octal digit", 8)),  #46 (line in Coconut source)
-    _prefixed("0x", "hexadecimal digit", 16)),  #47 (line in Coconut source)
-    signed(pure(()), _decimal.__fmap__(int)))),  #48 (line in Coconut source)
-    "integer")  #49 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #44 (line in Coconut source)
+integerP: Parsec[int] = (_coconut_op_U3c_U3f_U3e)(lexeme((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(  #76 (line in Coconut source)
+    _prefixed("0b", "binary digit", 2),  #77 (line in Coconut source)
+    _prefixed("0o", "octal digit", 8)),  #78 (line in Coconut source)
+    _prefixed("0x", "hexadecimal digit", 16)),  #79 (line in Coconut source)
+    signed(pure(()), _decimal.__fmap__(int)))),  #80 (line in Coconut source)
+    "integer")  #81 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #76 (line in Coconut source)
 
 
-@do  #52 (line in Coconut source)
-async def _float() -> Parsec[float]:  #53 (line in Coconut source)
-    whole = await _decimal  #54 (line in Coconut source)
-    point = await option("", ((_coconut_op_U2a_U3e)(char("."), _digits("digit", 10))).__fmap__(lambda s: "." + s))  #55 (line in Coconut source)
-    exponent = await option("", _exponent)  #56 (line in Coconut source)
-    return pure(float(whole + point + exponent)) if point or exponent else fail("Not a float")  #57 (line in Coconut source)
+@do  #84 (line in Coconut source)
+async def _float() -> Parsec[float]:  #85 (line in Coconut source)
+    whole = await _decimal  #86 (line in Coconut source)
+    point = await option("", ((_coconut_op_U2a_U3e)(char("."), _digits("digit", 10))).__fmap__(lambda s: "." + s))  #87 (line in Coconut source)
+    exponent = await option("", _exponent)  #88 (line in Coconut source)
+    return (  #89 (line in Coconut source)
+        pure(float(whole + point + exponent))  #90 (line in Coconut source)
+        if point or exponent  #91 (line in Coconut source)
+        else fail("Not a float"))  #92 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_float)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_float)  #84 (line in Coconut source)
 
 
-_exponent: Parsec[str] = (_coconut_op_U2a_U3e)(((_coconut_op_U3c_U7c_U3e)(char("e"), char("E"))), option("", (_coconut_op_U3c_U7c_U3e)(char("+"), char("-"))).__bind__(  #60 (line in Coconut source)
-    lambda sign: _digits("digit", 10).__fmap__(lambda s: "e" + sign + s)))  #61 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #60 (line in Coconut source)
+_exponent: Parsec[str] = (_coconut_op_U2a_U3e)(((_coconut_op_U3c_U7c_U3e)(char("e"), char("E"))), option("", (_coconut_op_U3c_U7c_U3e)(char("+"), char("-"))).__bind__(  #96 (line in Coconut source)
+    lambda sign: _digits("digit", 10).__fmap__(lambda s: "e" + sign + s)))  #97 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #96 (line in Coconut source)
 
 #: doubleP :: Parser Double
-doubleP: Parsec[float] = (_coconut_op_U3c_U3f_U3e)(lexeme(signed(  #65 (line in Coconut source)
-    pure(()), (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(_float(), ((_coconut_op_U3c_U24)(float("inf"), string("inf")))), ((_coconut_op_U3c_U24)(float("nan"), string("nan")))))),  #66 (line in Coconut source)
-    "double")  #67 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #65 (line in Coconut source)
+doubleP: Parsec[float] = (_coconut_op_U3c_U3f_U3e)(lexeme(signed(  #101 (line in Coconut source)
+    pure(()), (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(  #102 (line in Coconut source)
+    _float(), ((_coconut_op_U3c_U24)(float("inf"), string("inf")))), ((_coconut_op_U3c_U24)(float("nan"), string("nan")))))),  #103 (line in Coconut source)
+    "double")  #104 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #101 (line in Coconut source)
 
 #: boolP :: Parser Bool
-boolP: Parsec[bool] = (_coconut_op_U3c_U3f_U3e)((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3c_U24)(False, text("false"))), ((_coconut_op_U3c_U24)(True, text("true")))), "bool")  #70 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #70 (line in Coconut source)
+boolP: Parsec[bool] = (_coconut_op_U3c_U3f_U3e)((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3c_U24)(False, text("false"))), ((_coconut_op_U3c_U24)(True, text("true")))), "bool")  #107 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #107 (line in Coconut source)
 
 
 # Dates and times:
 
 
-@_coconut_tco  #76 (line in Coconut source)
-def _number(n: int) -> Parsec[int]:  #76 (line in Coconut source)
-    """An int of n digits."""  #77 (line in Coconut source)
-    return _coconut_tail_call_of(takeP(Just("digit"), n).__bind__)(lambda s: pure(int(s)) if s.isdecimal() and s.isascii() else fail("Not a number"))  #78 (line in Coconut source)
+@_coconut_tco  #113 (line in Coconut source)
+def _number(n: int) -> Parsec[int]:  #113 (line in Coconut source)
+    """An int of n digits."""  #114 (line in Coconut source)
+    return _coconut_tail_call_of(takeP(Just("digit"), n).__bind__)(  #115 (line in Coconut source)
+        lambda s: pure(int(s)) if s.isdecimal() and s.isascii() else fail("Not a number"))  #116 (line in Coconut source)
 
 
 #: Two digits, and up to twelve after a point.
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #113 (line in Coconut source)
 
 
-_seconds: Parsec[T.Any] = _number(2).__bind__(lambda whole: option(  #82 (line in Coconut source)
-    whole, ((_coconut_op_U2a_U3e)(char("."), takeWhile1P(Just("digit"), str.isdecimal))).__fmap__(lambda s: whole + Fraction(f"0.{s[:12]}"))))  #83 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #82 (line in Coconut source)
+_seconds: Parsec[T.Any] = _number(2).__bind__(lambda whole: option(  #121 (line in Coconut source)
+    whole,  #122 (line in Coconut source)
+    ((_coconut_op_U2a_U3e)(char("."), takeWhile1P(Just("digit"), str.isdecimal))).__fmap__(  #123 (line in Coconut source)
+        lambda s: whole + Fraction(f"0.{s[:12]}"))))  #124 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #121 (line in Coconut source)
 
 
-@do  #87 (line in Coconut source)
-async def _hours() -> Parsec[TimeOfDay]:  #88 (line in Coconut source)
-    hours = await _number(2)  #89 (line in Coconut source)
-    minutes = await ((_coconut_op_U2a_U3e)(char(":"), _number(2)))  #90 (line in Coconut source)
-    seconds = await ((_coconut_op_U2a_U3e)(char(":"), _seconds))  #91 (line in Coconut source)
-    return maybe(  #92 (line in Coconut source)
-        fail(f"Invalid time of day: {hours}:{minutes}:{seconds}"), pure, makeTimeOfDayValid(hours, minutes, seconds))  #93 (line in Coconut source)
+@do  #129 (line in Coconut source)
+async def _hours() -> Parsec[TimeOfDay]:  #130 (line in Coconut source)
+    hours = await _number(2)  #131 (line in Coconut source)
+    minutes = await ((_coconut_op_U2a_U3e)(char(":"), _number(2)))  #132 (line in Coconut source)
+    seconds = await ((_coconut_op_U2a_U3e)(char(":"), _seconds))  #133 (line in Coconut source)
+    return maybe(  #134 (line in Coconut source)
+        fail(f"Invalid time of day: {hours}:{minutes}:{seconds}"),  #135 (line in Coconut source)
+        pure,  #136 (line in Coconut source)
+        makeTimeOfDayValid(hours, minutes, seconds))  #137 (line in Coconut source)
 
 
 #: hoursP :: Parser TimeOfDay
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hours)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hours)  #129 (line in Coconut source)
 
 
-hoursP: Parsec[TimeOfDay] = _hours()  #98 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #98 (line in Coconut source)
+hoursP: Parsec[TimeOfDay] = _hours()  #142 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #142 (line in Coconut source)
 
 
-@do  #101 (line in Coconut source)
-async def _day() -> Parsec[Day_]:  #102 (line in Coconut source)
-    year = await _number(4)  #103 (line in Coconut source)
-    month = await ((_coconut_op_U2a_U3e)(char("-"), _number(2)))  #104 (line in Coconut source)
-    day = await ((_coconut_op_U2a_U3e)(char("-"), _number(2)))  #105 (line in Coconut source)
-    return maybe(fail(f"Invalid date: {year}-{month}-{day}"), pure, fromGregorianValid(year, month, day))  #106 (line in Coconut source)
+@do  #145 (line in Coconut source)
+async def _day() -> Parsec[Day_]:  #146 (line in Coconut source)
+    year = await _number(4)  #147 (line in Coconut source)
+    month = await ((_coconut_op_U2a_U3e)(char("-"), _number(2)))  #148 (line in Coconut source)
+    day = await ((_coconut_op_U2a_U3e)(char("-"), _number(2)))  #149 (line in Coconut source)
+    return maybe(  #150 (line in Coconut source)
+        fail(f"Invalid date: {year}-{month}-{day}"),  #151 (line in Coconut source)
+        pure,  #152 (line in Coconut source)
+        fromGregorianValid(year, month, day))  #153 (line in Coconut source)
 
 
 #: dayP :: Parser Day
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_day)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_day)  #145 (line in Coconut source)
 
 
-dayP: Parsec[Day_] = _day()  #110 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #110 (line in Coconut source)
+dayP: Parsec[Day_] = _day()  #158 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #158 (line in Coconut source)
 
 
-@do  #113 (line in Coconut source)
-async def _offset() -> Parsec[int]:  #114 (line in Coconut source)
-    """The minutes of a time zone after its sign."""  #115 (line in Coconut source)
-    hours = await _number(2)  #116 (line in Coconut source)
-    minutes = await ((_coconut_op_U2a_U3e)(char(":"), _number(2)))  #117 (line in Coconut source)
-    return pure(hours * 60 + minutes)  #118 (line in Coconut source)
+@do  #161 (line in Coconut source)
+async def _offset() -> Parsec[int]:  #162 (line in Coconut source)
+    """The minutes of a time zone after its sign."""  #163 (line in Coconut source)
+    hours = await _number(2)  #164 (line in Coconut source)
+    minutes = await ((_coconut_op_U2a_U3e)(char(":"), _number(2)))  #165 (line in Coconut source)
+    return pure(hours * 60 + minutes)  #166 (line in Coconut source)
 
 
 #: timeOffsetP :: Parser Int
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_offset)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_offset)  #161 (line in Coconut source)
 
 
-timeOffsetP: Parsec[int] = (  #122 (line in Coconut source)
-    (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3c_U24)(0, ((_coconut_op_U3c_U7c_U3e)(char("Z"), char("z"))))), ((_coconut_op_U2a_U3e)(  #123 (line in Coconut source)
-    char("+"), _offset()))), ((_coconut_op_U2a_U3e)(  #124 (line in Coconut source)
-    char("-"), _offset())).__fmap__((_coconut_minus))))  #125 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #122 (line in Coconut source)
+timeOffsetP: Parsec[int] = (  #170 (line in Coconut source)
+    (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3c_U24)(0, ((_coconut_op_U3c_U7c_U3e)(char("Z"), char("z"))))), ((_coconut_op_U2a_U3e)(  #171 (line in Coconut source)
+    char("+"), _offset()))), ((_coconut_op_U2a_U3e)(  #172 (line in Coconut source)
+    char("-"), _offset())).__fmap__((_coconut_minus))))  #173 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #170 (line in Coconut source)
 
 
-@do  #129 (line in Coconut source)
-async def _day_local_zoned() -> Parsec[Value]:  #130 (line in Coconut source)
-    day = await try_(dayP)  #131 (line in Coconut source)
-    hours = await optional(try_((_coconut_op_U2a_U3e)(((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(char("T"), char("t")), char(" "))), hoursP)))  #132 (line in Coconut source)
-    _coconut_case_match_to_0 = hours  #133 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #134 (line in Coconut source)
-    if TYPE_CHECKING:  #134 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #134 (line in Coconut source)
-        _coconut_match_set_name_time = _coconut_sentinel  #134 (line in Coconut source)
-        time = _coconut_sentinel  #134 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #134 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #134 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #134 (line in Coconut source)
-            _coconut_match_set_name_time = _coconut_match_temp_0[0]  #134 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #134 (line in Coconut source)
-    if _coconut_case_match_check_0:  #134 (line in Coconut source)
-        time = _coconut_match_set_name_time  #134 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #134 (line in Coconut source)
-        offset = await optional(try_(timeOffsetP))  #135 (line in Coconut source)
-        return pure(maybe(  #136 (line in Coconut source)
-            Local(LocalTime(day, time)),  #137 (line in Coconut source)
-            lambda minutes: Zoned(ZonedTime(LocalTime(day, time), minutesToTimeZone(minutes))),  #138 (line in Coconut source)
-            offset))  #139 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #141 (line in Coconut source)
-        if TYPE_CHECKING:  #141 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #141 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #141 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #141 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #141 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #141 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #141 (line in Coconut source)
-            return pure(Day(day))  #142 (line in Coconut source)
+@do  #177 (line in Coconut source)
+async def _day_local_zoned() -> Parsec[Value]:  #178 (line in Coconut source)
+    day = await try_(dayP)  #179 (line in Coconut source)
+    hours = await optional(try_((_coconut_op_U2a_U3e)(((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(char("T"), char("t")), char(" "))), hoursP)))  #180 (line in Coconut source)
+    _coconut_case_match_to_0 = hours  #181 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #182 (line in Coconut source)
+    if TYPE_CHECKING:  #182 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #182 (line in Coconut source)
+        _coconut_match_set_name_time = _coconut_sentinel  #182 (line in Coconut source)
+        time = _coconut_sentinel  #182 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #182 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #182 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #182 (line in Coconut source)
+            _coconut_match_set_name_time = _coconut_match_temp_0[0]  #182 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #182 (line in Coconut source)
+    if _coconut_case_match_check_0:  #182 (line in Coconut source)
+        time = _coconut_match_set_name_time  #182 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #182 (line in Coconut source)
+        offset = await optional(try_(timeOffsetP))  #183 (line in Coconut source)
+        return pure(maybe(  #184 (line in Coconut source)
+            Local(LocalTime(day, time)),  #185 (line in Coconut source)
+            lambda minutes: Zoned(  #186 (line in Coconut source)
+                ZonedTime(LocalTime(day, time), minutesToTimeZone(minutes))),  #187 (line in Coconut source)
+            offset))  #189 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #191 (line in Coconut source)
+        if TYPE_CHECKING:  #191 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #191 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #191 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #191 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #191 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #191 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #191 (line in Coconut source)
+            return pure(Day(day))  #192 (line in Coconut source)
 
 
 #: dateTimeP :: Parser UValue
-    if _coconut_case_match_check_0 is False:  #133 (line in Coconut source)
-        if TYPE_CHECKING:  #133 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #133 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #133 (line in Coconut source)
-                _coconut.match_already_handled()  #133 (line in Coconut source)
-            else:  #133 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #133 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #133 (line in Coconut source)
-            try: assert not _coconut.isinstance(hours, (_coconut.unhandled_data_type(Just, 1)[0] or Just, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing))  #133 (line in Coconut source)
-            finally: pass  #133 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #181 (line in Coconut source)
+        if TYPE_CHECKING:  #181 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #181 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #181 (line in Coconut source)
+                _coconut.match_already_handled()  #181 (line in Coconut source)
+            else:  #181 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #181 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #181 (line in Coconut source)
+            try: assert not _coconut.isinstance(hours, (_coconut.unhandled_data_type(Just, 1)[0] or Just, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing))  #181 (line in Coconut source)
+            finally: pass  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_day_local_zoned)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_day_local_zoned)  #177 (line in Coconut source)
 
 
-dateTimeP: Parsec[Value] = (_coconut_op_U3c_U3f_U3e)(lexeme((_coconut_op_U3c_U7c_U3e)(try_(hoursP).__fmap__(Hours), _day_local_zoned())), "datetime")  #146 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #146 (line in Coconut source)
+dateTimeP: Parsec[Value] = ((_coconut_op_U3c_U3f_U3e)(  #196 (line in Coconut source)
+    lexeme((_coconut_op_U3c_U7c_U3e)(try_(hoursP).__fmap__(Hours), _day_local_zoned())), "datetime"))  #197 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #196 (line in Coconut source)
 
 
 # Any value:
@@ -335,31 +352,32 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #146 (
 
 #: arrayP :: Parser [UValue]
 #: -- whose values have the same type
-arrayP: Parsec[Value] = (_coconut_op_U3c_U3f_U3e)(lexeme(between((_coconut_op_U2a_U3e)(  #154 (line in Coconut source)
-    char("["), sc),  #155 (line in Coconut source)
-    char("]"),  #156 (line in Coconut source)
-    sepEndBy(lazy(lambda: anyValueP), text(",")).__bind__(lambda vs: either(_coconut_base_compose(str, (fail, 0, False)), pure, array(vs))))),  #157 (line in Coconut source)
-    "array")  #158 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #154 (line in Coconut source)
+arrayP: Parsec[Value] = (_coconut_op_U3c_U3f_U3e)(lexeme(between((_coconut_op_U2a_U3e)(  #206 (line in Coconut source)
+    char("["), sc),  #207 (line in Coconut source)
+    char("]"),  #208 (line in Coconut source)
+    sepEndBy(lazy(lambda: anyValueP), text(",")).__bind__(  #209 (line in Coconut source)
+        lambda vs: either(_coconut_base_compose(str, (fail, 0, False)), pure, array(vs))))),  #210 (line in Coconut source)
+    "array")  #212 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #206 (line in Coconut source)
 
 #: anyValueP :: Parser AnyValue
-anyValueP: Parsec[AnyValue] = ((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(  #161 (line in Coconut source)
-    textP.__fmap__(Text),  #162 (line in Coconut source)
-    boolP.__fmap__(Bool)),  #163 (line in Coconut source)
-    arrayP),  #164 (line in Coconut source)
-    dateTimeP),  #165 (line in Coconut source)
-    try_(doubleP).__fmap__(Double)),  #166 (line in Coconut source)
-    integerP.__fmap__(Integer)))  #167 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #161 (line in Coconut source)
+anyValueP: Parsec[AnyValue] = ((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(  #215 (line in Coconut source)
+    textP.__fmap__(Text),  #216 (line in Coconut source)
+    boolP.__fmap__(Bool)),  #217 (line in Coconut source)
+    arrayP),  #218 (line in Coconut source)
+    dateTimeP),  #219 (line in Coconut source)
+    try_(doubleP).__fmap__(Double)),  #220 (line in Coconut source)
+    integerP.__fmap__(Integer)))  #221 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #215 (line in Coconut source)
 
 
-__all__ = [  #171 (line in Coconut source)
-    "integerP",  #172 (line in Coconut source)
-    "doubleP",  #173 (line in Coconut source)
-    "boolP",  #174 (line in Coconut source)
-    "hoursP",  #175 (line in Coconut source)
-    "dayP",  #176 (line in Coconut source)
-    "timeOffsetP",  #177 (line in Coconut source)
-    "dateTimeP",  #178 (line in Coconut source)
-    "arrayP",  #179 (line in Coconut source)
-    "anyValueP"]  #180 (line in Coconut source)
+__all__ = [  #225 (line in Coconut source)
+    "integerP",  #226 (line in Coconut source)
+    "doubleP",  #227 (line in Coconut source)
+    "boolP",  #228 (line in Coconut source)
+    "hoursP",  #229 (line in Coconut source)
+    "dayP",  #230 (line in Coconut source)
+    "timeOffsetP",  #231 (line in Coconut source)
+    "dateTimeP",  #232 (line in Coconut source)
+    "arrayP",  #233 (line in Coconut source)
+    "anyValueP"]  #234 (line in Coconut source)

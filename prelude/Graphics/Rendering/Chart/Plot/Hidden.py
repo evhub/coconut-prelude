@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcb3426ab
+# __coconut_hash__ = 0xcac95021
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Plot/Hidden.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -142,21 +142,22 @@ class PlotHidden(_coconut_data_fields_PlotHidden[_coconut_typevar_X_0, _coconut_
 
     @_coconut_tco  #18 (line in Coconut source)
     def __toPlot__(self) -> Plot[_coconut_typevar_X_0, _coconut_typevar_Y_0]:  #18 (line in Coconut source)
-        return _coconut_tail_call_of(Plot)(lambda _: pure(()), [], (self.x_values, self.y_values))  #18 (line in Coconut source)
+        return _coconut_tail_call_of(Plot)(  #18 (line in Coconut source)
+            lambda _: pure(()), [], (self.x_values, self.y_values))  #19 (line in Coconut source)
 
 
 #: plot_hidden_x_values :: Lens' (PlotHidden x y) [x]
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x_values', 'y_values'))  #18 (line in Coconut source)
 
-plot_hidden_x_values: Lens = field("x_values")  #22 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #22 (line in Coconut source)
-#: plot_hidden_y_values :: Lens' (PlotHidden x y) [y]
-plot_hidden_y_values: Lens = field("y_values")  #24 (line in Coconut source)
+plot_hidden_x_values: Lens = field("x_values")  #24 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #24 (line in Coconut source)
+#: plot_hidden_y_values :: Lens' (PlotHidden x y) [y]
+plot_hidden_y_values: Lens = field("y_values")  #26 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #26 (line in Coconut source)
 
 
-__all__ = [  #27 (line in Coconut source)
-    "PlotHidden",  #28 (line in Coconut source)
-    "plot_hidden_x_values",  #29 (line in Coconut source)
-    "plot_hidden_y_values"]  #30 (line in Coconut source)
+__all__ = [  #29 (line in Coconut source)
+    "PlotHidden",  #30 (line in Coconut source)
+    "plot_hidden_x_values",  #31 (line in Coconut source)
+    "plot_hidden_y_values"]  #32 (line in Coconut source)

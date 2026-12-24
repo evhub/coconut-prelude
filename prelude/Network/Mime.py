@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf1bb7086
+# __coconut_hash__ = 0x4bda4745
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Network/Mime.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -127,66 +127,71 @@ else:  #20 (line in Coconut source)
 _TYPES = _mimetypes.MimeTypes(filenames=()).types_map[True]  #23 (line in Coconut source)
 
 #: defaultMimeMap :: MimeMap
-defaultMimeMap: MimeMap = frozendict({  #26 (line in Coconut source)
-    **{extension.lstrip("."): mime_type.encode() for extension, mime_type in _TYPES.items()},  #27 (line in Coconut source)
-    "gz": b"application/x-gzip",  #29 (line in Coconut source)
-    "tgz": b"application/x-tgz",  #30 (line in Coconut source)
-    "tar.gz": b"application/x-tgz",  #31 (line in Coconut source)
-    "bz2": b"application/x-bzip",  #32 (line in Coconut source)
-    "tbz": b"application/x-bzip-compressed-tar",  #33 (line in Coconut source)
-    "tar.bz2": b"application/x-bzip-compressed-tar",  #34 (line in Coconut source)
-    "xz": b"application/x-xz",  #35 (line in Coconut source)
-    "zst": b"application/zstd",  #36 (line in Coconut source)
-    "md": b"text/markdown",  #37 (line in Coconut source)
-    "woff": b"application/font-woff",  #38 (line in Coconut source)
-    "woff2": b"font/woff2",  #39 (line in Coconut source)
-    "webp": b"image/webp",  #40 (line in Coconut source)
-    "yaml": b"text/yaml",  #41 (line in Coconut source)
-    "yml": b"text/yaml"})  #42 (line in Coconut source)
+defaultMimeMap: MimeMap = frozendict({**{  #26 (line in Coconut source)
+        extension.lstrip("."): mime_type.encode()  #28 (line in Coconut source)
+        for extension, mime_type in _TYPES.items()},  #29 (line in Coconut source)
+    "gz": b"application/x-gzip",  #32 (line in Coconut source)
+    "tgz": b"application/x-tgz",  #33 (line in Coconut source)
+    "tar.gz": b"application/x-tgz",  #34 (line in Coconut source)
+    "bz2": b"application/x-bzip",  #35 (line in Coconut source)
+    "tbz": b"application/x-bzip-compressed-tar",  #36 (line in Coconut source)
+    "tar.bz2": b"application/x-bzip-compressed-tar",  #37 (line in Coconut source)
+    "xz": b"application/x-xz",  #38 (line in Coconut source)
+    "zst": b"application/zstd",  #39 (line in Coconut source)
+    "md": b"text/markdown",  #40 (line in Coconut source)
+    "woff": b"application/font-woff",  #41 (line in Coconut source)
+    "woff2": b"font/woff2",  #42 (line in Coconut source)
+    "webp": b"image/webp",  #43 (line in Coconut source)
+    "yaml": b"text/yaml",  #44 (line in Coconut source)
+    "yml": b"text/yaml"})  #45 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #26 (line in Coconut source)
 
 #: defaultMimeType :: MimeType
 #: -- for anything unknown
-defaultMimeType: MimeType = b"application/octet-stream"  #47 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #47 (line in Coconut source)
+defaultMimeType: MimeType = b"application/octet-stream"  #50 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #50 (line in Coconut source)
 
 
-def fileNameExtensions(name: FileName) -> _coconut.typing.Sequence[Extension]:  #50 (line in Coconut source)
+def fileNameExtensions(name: FileName) -> _coconut.typing.Sequence[Extension]:  #53 (line in Coconut source)
     """
     fileNameExtensions :: FileName -> [Extension]
     -- longest first
-    """  #54 (line in Coconut source)
-    _coconut_where_parts_0 = name.split(".")  #56 (line in Coconut source)
+    """  #57 (line in Coconut source)
+    _coconut_where_parts_0 = name.split(".")  #59 (line in Coconut source)
 
 
-    return [".".join(_coconut_where_parts_0[i:]) for i in range(1, len(_coconut_where_parts_0))]  #55 (line in Coconut source)
+    return [".".join(_coconut_where_parts_0[i:]) for i in range(1, len(_coconut_where_parts_0))]  #58 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fileNameExtensions)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fileNameExtensions)  #53 (line in Coconut source)
 
 
-def mimeByExt(types: MimeMap, default: MimeType, name: FileName) -> MimeType:  #59 (line in Coconut source)
+def mimeByExt(types: MimeMap, default: MimeType, name: FileName) -> MimeType:  #62 (line in Coconut source)
     """
     mimeByExt :: MimeMap -> MimeType -> FileName -> MimeType
     -- by the longest of its extensions that has a type
-    """  #63 (line in Coconut source)
-    return next((types[extension] for extension in map(((lambda _coconut_obj: _coconut_obj.lower()) if TYPE_CHECKING else _coconut.operator.methodcaller("lower")), fileNameExtensions(name)) if extension in types), default)  #64 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return next((  #67 (line in Coconut source)
+            types[extension]  #69 (line in Coconut source)
+            for extension in map(((lambda _coconut_obj: _coconut_obj.lower()) if TYPE_CHECKING else _coconut.operator.methodcaller("lower")), fileNameExtensions(name))  #70 (line in Coconut source)
+            if extension in types),  #71 (line in Coconut source)
+        default)  #73 (line in Coconut source)
 
 
 #: defaultMimeLookup :: FileName -> MimeType
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mimeByExt)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mimeByExt)  #62 (line in Coconut source)
 
 
-defaultMimeLookup: _coconut.typing.Callable[[FileName], MimeType] = _coconut_partial(mimeByExt, defaultMimeMap, defaultMimeType)  #68 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #68 (line in Coconut source)
+defaultMimeLookup: _coconut.typing.Callable[[FileName], MimeType] = _coconut_partial(mimeByExt, defaultMimeMap, defaultMimeType)  #78 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #78 (line in Coconut source)
 
 
-__all__ = [  #71 (line in Coconut source)
-    "MimeType",  #72 (line in Coconut source)
-    "Extension",  #73 (line in Coconut source)
-    "FileName",  #74 (line in Coconut source)
-    "MimeMap",  #75 (line in Coconut source)
-    "defaultMimeMap",  #76 (line in Coconut source)
-    "defaultMimeType",  #77 (line in Coconut source)
-    "fileNameExtensions",  #78 (line in Coconut source)
-    "mimeByExt",  #79 (line in Coconut source)
-    "defaultMimeLookup"]  #80 (line in Coconut source)
+__all__ = [  #81 (line in Coconut source)
+    "MimeType",  #82 (line in Coconut source)
+    "Extension",  #83 (line in Coconut source)
+    "FileName",  #84 (line in Coconut source)
+    "MimeMap",  #85 (line in Coconut source)
+    "defaultMimeMap",  #86 (line in Coconut source)
+    "defaultMimeType",  #87 (line in Coconut source)
+    "fileNameExtensions",  #88 (line in Coconut source)
+    "mimeByExt",  #89 (line in Coconut source)
+    "defaultMimeLookup"]  #90 (line in Coconut source)

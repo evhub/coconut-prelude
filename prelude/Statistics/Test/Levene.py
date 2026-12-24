@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf7badb9b
+# __coconut_hash__ = 0xead758ea
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Test/Levene.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -302,39 +302,40 @@ else:  #30 (line in Coconut source)
 
 
 def _far_from(center: float, xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #44 (line in Coconut source)
-    return tuple((abs(x - center) for x in xs))  #44 (line in Coconut source)
+    return tuple(  #44 (line in Coconut source)
+        (abs(x - center) for x in xs))  #45 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_far_from)  #44 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def levenesTest(center: Center, samples: _coconut.typing.Sequence[_coconut.typing.Sequence[float]]) -> Either[str, Test[FDistribution]]:  #47 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def levenesTest(center: Center, samples: _coconut.typing.Sequence[_coconut.typing.Sequence[float]]) -> Either[str, Test[FDistribution]]:  #49 (line in Coconut source)
     """
     levenesTest :: Vector v Double => Center -> [v Double] -> Either String (Test FDistribution)
     -- Left with what's wrong with the samples, if there are fewer than two, or
     --  they don't vary
-    """  #52 (line in Coconut source)
-    if len(samples) < 2:  #53 (line in Coconut source)
-        return _coconut_tail_call_of(Left)("At least two samples required")  #54 (line in Coconut source)
-    distances = [_distances(center, xs) for xs in samples]  #55 (line in Coconut source)
-    n, k = sum(map(len, distances)), len(samples)  #56 (line in Coconut source)
-    middles = list(map(mean, distances))  #57 (line in Coconut source)
-    middle = sum((m * len(zs) for m, zs in zip(middles, distances))) / n  #58 (line in Coconut source)
-    between = sum((len(zs) * (m - middle)**2 for m, zs in zip(middles, distances)))  #59 (line in Coconut source)
-    within = sum(((z - m)**2 for m, zs in zip(middles, distances) for z in zs))  #60 (line in Coconut source)
-    if not 0 < within < _math.inf:  #61 (line in Coconut source)
-        return _coconut_tail_call_of(Left)("Invalid denominator in W-statistic calculation")  #62 (line in Coconut source)
-    w, d = (n - k) / (k - 1) * (between / within), fDistribution(k - 1, n - k)  #63 (line in Coconut source)
-    return _coconut_tail_call_of(Right)(Test(mkPValue(complCumulative(d, w)), w, d))  #64 (line in Coconut source)
+    """  #54 (line in Coconut source)
+    if len(samples) < 2:  #55 (line in Coconut source)
+        return _coconut_tail_call_of(Left)("At least two samples required")  #56 (line in Coconut source)
+    distances = [_distances(center, xs) for xs in samples]  #57 (line in Coconut source)
+    n, k = sum(map(len, distances)), len(samples)  #58 (line in Coconut source)
+    middles = list(map(mean, distances))  #59 (line in Coconut source)
+    middle = sum((m * len(zs) for m, zs in zip(middles, distances))) / n  #60 (line in Coconut source)
+    between = sum((len(zs) * (m - middle)**2 for m, zs in zip(middles, distances)))  #61 (line in Coconut source)
+    within = sum(((z - m)**2 for m, zs in zip(middles, distances) for z in zs))  #62 (line in Coconut source)
+    if not 0 < within < _math.inf:  #63 (line in Coconut source)
+        return _coconut_tail_call_of(Left)("Invalid denominator in W-statistic calculation")  #64 (line in Coconut source)
+    w, d = (n - k) / (k - 1) * (between / within), fDistribution(k - 1, n - k)  #65 (line in Coconut source)
+    return _coconut_tail_call_of(Right)(Test(mkPValue(complCumulative(d, w)), w, d))  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(levenesTest)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(levenesTest)  #49 (line in Coconut source)
 
 
-__all__ = [  #67 (line in Coconut source)
-    "Center",  #68 (line in Coconut source)
-    "Mean",  #69 (line in Coconut source)
-    "Median",  #70 (line in Coconut source)
-    "Trimmed",  #71 (line in Coconut source)
-    "levenesTest"]  #72 (line in Coconut source)
+__all__ = [  #69 (line in Coconut source)
+    "Center",  #70 (line in Coconut source)
+    "Mean",  #71 (line in Coconut source)
+    "Median",  #72 (line in Coconut source)
+    "Trimmed",  #73 (line in Coconut source)
+    "levenesTest"]  #74 (line in Coconut source)

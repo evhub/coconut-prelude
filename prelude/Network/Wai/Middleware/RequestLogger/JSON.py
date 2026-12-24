@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x251e07ec
+# __coconut_hash__ = 0x5cdc41bb
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Network/Wai/Middleware/RequestLogger/JSON.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -116,89 +116,119 @@ from prelude.Network.Wai import Request  #17 (line in Coconut source)
 
 @_coconut_tco  #20 (line in Coconut source)
 def formatAsJSON(  #20 (line in Coconut source)
-    now: str, req: Request, status: Status, size: Maybe[int], took: NominalDiffTime, body: bytes, response: bytes  #21 (line in Coconut source)
-    ) -> str:  #22 (line in Coconut source)
+    now: str,  #21 (line in Coconut source)
+    req: Request,  #22 (line in Coconut source)
+    status: Status,  #23 (line in Coconut source)
+    size: Maybe[int],  #24 (line in Coconut source)
+    took: NominalDiffTime,  #25 (line in Coconut source)
+    body: bytes,  #26 (line in Coconut source)
+    response: bytes  #27 (line in Coconut source)
+    ) -> str:  #28 (line in Coconut source)
     """
     formatAsJSON :: OutputFormatterWithDetails
     -- which has the response's body too, if it's an error
-    """  #26 (line in Coconut source)
-    return _coconut_tail_call_of(_line)(now, req, took, body, _response(status, size, response))  #27 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    return _coconut_tail_call_of(_line)(now, req, took, body, _response(status, size, response))  #33 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatAsJSON)  #20 (line in Coconut source)
 
 
-@_coconut_tco  #30 (line in Coconut source)
-def formatAsJSONWithHeaders(  #30 (line in Coconut source)
-    now: str,  #31 (line in Coconut source)
-    req: Request,  #32 (line in Coconut source)
-    status: Status,  #33 (line in Coconut source)
-    size: Maybe[int],  #34 (line in Coconut source)
-    took: NominalDiffTime,  #35 (line in Coconut source)
-    body: bytes,  #36 (line in Coconut source)
-    response: bytes,  #37 (line in Coconut source)
-    headers: _coconut.typing.Sequence[Header]  #38 (line in Coconut source)
-    ) -> str:  #39 (line in Coconut source)
+@_coconut_tco  #36 (line in Coconut source)
+def formatAsJSONWithHeaders(  #36 (line in Coconut source)
+    now: str,  #37 (line in Coconut source)
+    req: Request,  #38 (line in Coconut source)
+    status: Status,  #39 (line in Coconut source)
+    size: Maybe[int],  #40 (line in Coconut source)
+    took: NominalDiffTime,  #41 (line in Coconut source)
+    body: bytes,  #42 (line in Coconut source)
+    response: bytes,  #43 (line in Coconut source)
+    headers: _coconut.typing.Sequence[Header]  #44 (line in Coconut source)
+    ) -> str:  #45 (line in Coconut source)
     """
     formatAsJSONWithHeaders :: OutputFormatterWithDetailsAndHeaders
-    """  #42 (line in Coconut source)
-    return _coconut_tail_call_of(_line)(now, req, took, body, {**_response(status, size, response), "headers": _headers(hSetCookie, headers)})  #43 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return _coconut_tail_call_of(_line)(  #49 (line in Coconut source)
+        now,  #50 (line in Coconut source)
+        req,  #51 (line in Coconut source)
+        took,  #52 (line in Coconut source)
+        body,  #53 (line in Coconut source)
+        {**_response(status, size, response), "headers": _headers(hSetCookie, headers)})  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatAsJSONWithHeaders)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatAsJSONWithHeaders)  #36 (line in Coconut source)
 
 
-def _line(now: str, req: Request, took: NominalDiffTime, body: bytes, response: T.Any) -> str:  #46 (line in Coconut source)
-    return encode({"request": requestToJSON(req, body, Just(took)), "response": response, "time": now}).decode() + "\n"  #47 (line in Coconut source)
+def _line(  #58 (line in Coconut source)
+    now: str,  #59 (line in Coconut source)
+    req: Request,  #60 (line in Coconut source)
+    took: NominalDiffTime,  #61 (line in Coconut source)
+    body: bytes,  #62 (line in Coconut source)
+    response: T.Any  #63 (line in Coconut source)
+    ) -> str:  #64 (line in Coconut source)
+    return (  #65 (line in Coconut source)
+        encode({  #66 (line in Coconut source)
+                "request": requestToJSON(req, body, Just(took)),  #68 (line in Coconut source)
+                "response": response,  #69 (line in Coconut source)
+                "time": now}  #70 (line in Coconut source)
+        ).decode()  #72 (line in Coconut source)
+        + "\n")  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line)  #58 (line in Coconut source)
 
 
-def _response(status: Status, size: Maybe[int], response: bytes) -> T.Dict[str, T.Any]:  #50 (line in Coconut source)
-    return {"status": status.statusCode, "size": size, "body": _text(response) if status.statusCode >= 400 else None}  #51 (line in Coconut source)
+def _response(status: Status, size: Maybe[int], response: bytes) -> T.Dict[str, T.Any]:  #77 (line in Coconut source)
+    return {"status": status.statusCode,  #78 (line in Coconut source)
+        "size": size,  #79 (line in Coconut source)
+        "body": _text(response) if status.statusCode >= 400 else None}  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_response)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_response)  #77 (line in Coconut source)
 
 
-@_coconut_tco  #55 (line in Coconut source)
-def requestToJSON(req: Request, body: bytes, took: Maybe[NominalDiffTime]) -> Value:  #55 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def requestToJSON(req: Request, body: bytes, took: Maybe[NominalDiffTime]) -> Value:  #84 (line in Coconut source)
     """
     requestToJSON :: Request -> [ByteString] -> Maybe NominalDiffTime -> Value
-    """  #58 (line in Coconut source)
-    return _coconut_tail_call_of(toJSON)({  #59 (line in Coconut source)
-        "method": _text(req.requestMethod),  #60 (line in Coconut source)
-        "path": _text(req.rawPathInfo),  #61 (line in Coconut source)
-        "queryString": [[_text(name), maybe(None, _text, value)] for name, value in req.queryString],  #62 (line in Coconut source)
-        "size": req.requestBodyLength.size if (isinstance)(req.requestBodyLength, KnownLength) else "Unknown",  #63 (line in Coconut source)
-        "body": _text(body),  #64 (line in Coconut source)
-        "remoteHost": {"port": req.remoteHost.port, "hostAddress": req.remoteHost.host},  #65 (line in Coconut source)
-        "httpVersion": f"{req.httpVersion.httpMajor}.{req.httpVersion.httpMinor}",  #66 (line in Coconut source)
-        "headers": _headers(hCookie, req.requestHeaders),  #67 (line in Coconut source)
-        **maybe({}, lambda t: {"durationMs": round(float(nominalDiffTimeToSeconds(t)) * 1000, 2)}, took)})  #68 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return _coconut_tail_call_of(toJSON)({  #88 (line in Coconut source)
+        "method": _text(req.requestMethod),  #89 (line in Coconut source)
+        "path": _text(req.rawPathInfo),  #90 (line in Coconut source)
+        "queryString": [  #91 (line in Coconut source)
+            [_text(name), maybe(None, _text, value)] for name, value in req.queryString],  #92 (line in Coconut source)
+        "size": req.requestBodyLength.size if (isinstance)(req.requestBodyLength, KnownLength) else "Unknown",  #94 (line in Coconut source)
+        "body": _text(body),  #95 (line in Coconut source)
+        "remoteHost": {"port": req.remoteHost.port, "hostAddress": req.remoteHost.host},  #96 (line in Coconut source)
+        "httpVersion": f"{req.httpVersion.httpMajor}.{req.httpVersion.httpMinor}",  #97 (line in Coconut source)
+        "headers": _headers(hCookie, req.requestHeaders),  #98 (line in Coconut source)
+        **maybe({},  #99 (line in Coconut source)
+            lambda t: {"durationMs": round(float(nominalDiffTimeToSeconds(t)) * 1000, 2)},  #101 (line in Coconut source)
+            took)})  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(requestToJSON)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(requestToJSON)  #84 (line in Coconut source)
 
 
-@_coconut_tco  #72 (line in Coconut source)
-def _text(s: bytes) -> str:  #72 (line in Coconut source)
-    return _coconut_tail_call_of(s.decode)("utf-8", "replace")  #72 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def _text(s: bytes) -> str:  #107 (line in Coconut source)
+    return _coconut_tail_call_of(s.decode)("utf-8", "replace")  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_text)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_text)  #107 (line in Coconut source)
 
 
-def _headers(secret: HeaderName, headers: _coconut.typing.Sequence[Header]) -> T.Any:  #75 (line in Coconut source)
-    """All of them, but not what's in cookies."""  #76 (line in Coconut source)
-    return [[_text(name.original), "-RDCT-" if name == secret else _text(value)] for name, value in headers]  #77 (line in Coconut source)
+def _headers(secret: HeaderName, headers: _coconut.typing.Sequence[Header]) -> T.Any:  #110 (line in Coconut source)
+    """All of them, but not what's in cookies."""  #111 (line in Coconut source)
+    return [  #112 (line in Coconut source)
+        [_text(name.original), "-RDCT-" if name == secret else _text(value)]  #113 (line in Coconut source)
+        for name, value in headers]  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_headers)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_headers)  #110 (line in Coconut source)
 
 
-__all__ = [  #80 (line in Coconut source)
-    "formatAsJSON",  #81 (line in Coconut source)
-    "formatAsJSONWithHeaders",  #82 (line in Coconut source)
-    "requestToJSON"]  #83 (line in Coconut source)
+__all__ = [  #118 (line in Coconut source)
+    "formatAsJSON",  #119 (line in Coconut source)
+    "formatAsJSONWithHeaders",  #120 (line in Coconut source)
+    "requestToJSON"]  #121 (line in Coconut source)

@@ -29,8 +29,16 @@ def test_Map() -> None:
     assert M.update(v => Just(v * 2), 1, m)[1] == "aa"
     assert M.lookup(2, m) == Just("b") and M.lookup(9, m) == nothing
     assert M.findWithDefault("?", 9, m) == "?"
-    assert M.member(1, m) and M.notMember(9, m) and M.size(m) == 3 and not M.null(m) and M.null(M.empty)
-    assert M.fromListWith((new, old) => new + old, [(1, "a"), (1, "b"), (2, "c")]) == {1: "ba", 2: "c"}
+    assert (
+        M.member(1, m)
+        and M.notMember(9, m)
+        and M.size(m) == 3
+        and not M.null(m)
+        and M.null(M.empty)
+    )
+    assert M.fromListWith((new, old) => new + old, [(1, "a"), (1, "b"), (2, "c")]) == {
+        1: "ba", 2: "c"
+    }
     assert M.unionWith((+), {1: "x"}, {1: "y", 2: "z"}) == {1: "xy", 2: "z"}
     assert M.union({1: "x"}, {1: "y", 2: "z"}) == {1: "x", 2: "z"}
     assert M.unions([{1: "a"}, {1: "b", 2: "c"}]) == {1: "a", 2: "c"}
@@ -38,10 +46,19 @@ def test_Map() -> None:
     assert M.difference(m, {1: None}) == {2: "b", 3: "c"}
     assert M.lookupLT(2, m) == Just((1, "a")) and M.lookupGE(4, m) == nothing
     assert M.lookupGT(1, m) == Just((2, "b")) and M.lookupLE(0, m) == nothing
-    assert M.findMin(m) == (1, "a") and M.lookupMax(m) == Just((3, "c")) and M.deleteMin(m) == {2: "b", 3: "c"}
+    assert (
+        M.findMin(m) == (1, "a")
+        and M.lookupMax(m) == Just((3, "c"))
+        and M.deleteMin(m) == {2: "b", 3: "c"}
+    )
     assert M.minViewWithKey(m) == Just(((1, "a"), {2: "b", 3: "c"}))
-    assert M.foldrWithKey((k, v, acc) => acc + [(k, v)], [], m) == [(3, "c"), (2, "b"), (1, "a")]
-    assert M.foldr((+), "", m) == "abc" and M.foldlWithKey((acc, k, v) => acc + str(k) + v, "", m) == "1a2b3c"
+    assert M.foldrWithKey((k, v, acc) => acc + [(k, v)], [], m) == [
+        (3, "c"), (2, "b"), (1, "a")
+    ]
+    assert (
+        M.foldr((+), "", m) == "abc"
+        and M.foldlWithKey((acc, k, v) => acc + str(k) + v, "", m) == "1a2b3c"
+    )
     assert fmap(str.upper, m) == {1: "A", 2: "B", 3: "C"}
     assert traverse(v => Just(v * 2), m) == Just({1: "aa", 2: "bb", 3: "cc"})
     assert toList(m) |> list == ["a", "b", "c"]
@@ -49,13 +66,22 @@ def test_Map() -> None:
     assert M.mapKeys(k => k % 2, m) == {0: "b", 1: "c"}
     assert M.split(2, m) == ({1: "a"}, {3: "c"})
     assert M.splitLookup(2, m) == ({1: "a"}, Just("b"), {3: "c"})
-    assert M.elemAt(1, m) == (2, "b") and M.findIndex(3, m) == 2 and M.lookupIndex(9, m) == nothing
-    assert M.traverseWithKey((k, v) => Just(str(k) + v), m) == Just({1: "1a", 2: "2b", 3: "3c"})
+    assert (
+        M.elemAt(1, m) == (2, "b")
+        and M.findIndex(3, m) == 2
+        and M.lookupIndex(9, m) == nothing
+    )
+    assert M.traverseWithKey((k, v) => Just(str(k) + v), m) == Just(
+        {1: "1a", 2: "2b", 3: "3c"}
+    )
     assert M.partition(v => v > "a", m) == ({2: "b", 3: "c"}, {1: "a"})
     assert M.mapMaybe(v => Just(v) if v != "b" else nothing, m) == {1: "a", 3: "c"}
     assert M.filterWithKey((k, _) => k > 1, m) == {2: "b", 3: "c"}
     assert M.isSubmapOf({1: "a"}, m) and not M.isSubmapOf({1: "b"}, m)
-    assert M.restrictKeys(m, {1, 2}) == {1: "a", 2: "b"} and M.withoutKeys(m, {1, 2}) == {3: "c"}
+    assert (
+        M.restrictKeys(m, {1, 2}) == {1: "a", 2: "b"}
+        and M.withoutKeys(m, {1, 2}) == {3: "c"}
+    )
     assert M.take(2, m) == {1: "a", 2: "b"} and M.drop(2, m) == {3: "c"}
     assert M.foldMapWithKey((k, v) => [(k, v)], m) == [(1, "a"), (2, "b"), (3, "c")]
     try:
@@ -72,41 +98,80 @@ def test_Set() -> None:
     assert S.toList(s) == [1, 2, 3] and S.toDescList(s) == [3, 2, 1]
     assert S.insert(0, s) == {0, 1, 2, 3} and S.delete(2, s) == {1, 3} and s == {1, 2, 3}
     assert S.member(1, s) and S.notMember(9, s) and S.size(s) == 3 and S.null(S.empty)
-    assert S.union({1}, {2}) == {1, 2} and S.intersection(s, {2, 9}) == {2} and S.difference(s, {1}) == {2, 3}
+    assert (
+        S.union({1}, {2}) == {1, 2}
+        and S.intersection(s, {2, 9}) == {2}
+        and S.difference(s, {1}) == {2, 3}
+    )
     assert S.unions([{1}, {2}, {3}]) == s
-    assert S.isSubsetOf({1}, s) and S.isProperSubsetOf({1}, s) and not S.isProperSubsetOf(s, s)
+    assert (
+        S.isSubsetOf({1}, s)
+        and S.isProperSubsetOf({1}, s)
+        and not S.isProperSubsetOf(s, s)
+    )
     assert S.disjoint({1}, {2}) and not S.disjoint(s, {1})
     assert S.split(2, s) == ({1}, {3}) and S.splitMember(2, s) == ({1}, True, {3})
-    assert S.lookupLT(2, s) == Just(1) and S.lookupGT(3, s) == nothing and S.lookupGE(2, s) == Just(2)
+    assert (
+        S.lookupLT(2, s) == Just(1)
+        and S.lookupGT(3, s) == nothing
+        and S.lookupGE(2, s) == Just(2)
+    )
     assert S.findMin(s) == 1 and S.findMax(s) == 3 and S.deleteMax(s) == {1, 2}
     assert S.minView(s) == Just((1, {2, 3})) and S.maxView(S.empty) == nothing
-    assert S.elemAt(0, s) == 1 and S.findIndex(3, s) == 2 and S.lookupIndex(9, s) == nothing
-    assert S.powerSet({1, 2}) == {frozenset(), frozenset({1}), frozenset({2}), frozenset({1, 2})}
+    assert (
+        S.elemAt(0, s) == 1 and S.findIndex(3, s) == 2 and S.lookupIndex(9, s) == nothing
+    )
+    assert S.powerSet({1, 2}) == {
+        frozenset(), frozenset({1}), frozenset({2}), frozenset({1, 2})
+    }
     assert S.cartesianProduct({1}, {"a", "b"}) == {(1, "a"), (1, "b")}
     assert S.map(x => x % 2, s) == {0, 1} and S.filter(x => x > 1, s) == {2, 3}
     assert S.partition(x => x > 1, s) == ({2, 3}, {1})
-    assert S.foldr((x, acc) => acc + [x], [], s) == [3, 2, 1] and S.foldl((acc, x) => acc + [x], [], s) == [1, 2, 3]
+    assert (
+        S.foldr((x, acc) => acc + [x], [], s) == [3, 2, 1]
+        and S.foldl((acc, x) => acc + [x], [], s) == [1, 2, 3]
+    )
 
 
 def test_NonEmpty() -> None:
     ne = NonEmpty(1, [2, 3])
     assert show(ne) == "1 :| [2,3]" and show(Just(ne)) == "Just (1 :| [2,3])"
-    assert read("1 :| [2,3]") == ne and read("Just ('a' :| \"bc\")") == Just(NonEmpty("a", "bc"))
+    assert read("1 :| [2,3]") == ne and read("Just ('a' :| \"bc\")") == Just(
+        NonEmpty("a", "bc")
+    )
     assert NE.nonEmpty([]) == nothing and NE.nonEmpty([1, 2]) == Just(NonEmpty(1, [2]))
     assert NE.fromList([1, 2]) == NonEmpty(1, [2]) and NE.toList(ne) == [1, 2, 3]
-    assert NonEmpty(1, [10]) < NonEmpty(2, []) and NonEmpty(2, []) >= NonEmpty(1, [10]) and ne <= ne and not ne > ne
-    assert NE.head(ne) == 1 and NE.tail(ne) == [2, 3] and NE.last(ne) == 3 and NE.init(ne) == [1, 2]
-    assert NE.cons(0, ne) == NonEmpty(0, [1, 2, 3]) and NE.uncons(NonEmpty(1)) == (1, nothing)
+    assert (
+        NonEmpty(1, [10]) < NonEmpty(2, [])
+        and NonEmpty(2, []) >= NonEmpty(1, [10])
+        and ne <= ne
+        and not ne > ne
+    )
+    assert (
+        NE.head(ne) == 1
+        and NE.tail(ne) == [2, 3]
+        and NE.last(ne) == 3
+        and NE.init(ne) == [1, 2]
+    )
+    assert NE.cons(0, ne) == NonEmpty(0, [1, 2, 3]) and NE.uncons(NonEmpty(1)) == (
+        1, nothing
+    )
     assert NE.length(ne) == 3 == length(ne) and sum(ne) == 6 and 2 `elem` ne
-    assert fmap((.*2), ne) == NonEmpty(2, [4, 6]) and NE.map((.*2), ne) == NonEmpty(2, [4, 6])
+    assert fmap((.*2), ne) == NonEmpty(2, [4, 6]) and NE.map((.*2), ne) == NonEmpty(
+        2, [4, 6]
+    )
     assert ne >>>= (x => NonEmpty(x, [x])) == NonEmpty(1, [1, 2, 2, 3, 3])
     assert pure(1) `asTypeOf` ne == NonEmpty(1)
     assert ne <> NonEmpty(4) == NonEmpty(1, [2, 3, 4])
     assert NE.reverse(ne) == NonEmpty(3, [2, 1]) and NE.sort(NonEmpty(3, [1, 2])) == ne
     assert NE.sortWith(x => -x, ne) == NonEmpty(3, [2, 1])
     assert NE.group("aabccc") == [NonEmpty("a", "a"), NonEmpty("b"), NonEmpty("c", "cc")]
-    assert NE.groupAllWith(x => x % 2, [1, 2, 3, 4]) == [NonEmpty(2, [4]), NonEmpty(1, [3])]
-    assert traverse(Just, ne) == Just(ne) and sequenceA(NonEmpty([1, 2])) == [NonEmpty(1), NonEmpty(2)]
+    assert NE.groupAllWith(x => x % 2, [1, 2, 3, 4]) == [
+        NonEmpty(2, [4]), NonEmpty(1, [3])
+    ]
+    assert traverse(Just, ne) == Just(ne) and sequenceA(NonEmpty([1, 2])) == [
+        NonEmpty(1), NonEmpty(2)
+    ]
     assert NE.zip(ne, NonEmpty("a", "bc")) == NonEmpty((1, "a"), [(2, "b"), (3, "c")])
     assert NE.zipWith((+), ne, ne) == NonEmpty(2, [4, 6]) and NE.unzip(NonEmpty((1, "a"))) == (
         NonEmpty(1), NonEmpty("a")
@@ -150,7 +215,10 @@ def test_README(capsys: T.Any) -> None:
 
     main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
     unIO(main)
-    assert capsys.readouterr().out == "1 squared is   1\n2 squared is   4\n3 squared is   9\n"
+    assert (
+        capsys.readouterr().out
+        == "1 squared is   1\n2 squared is   4\n3 squared is   9\n"
+    )
 
     t = Node(Leaf(), 1, Node(Leaf(), 2, Leaf()))
     assert sum(fmap((.*10), t)) == 30

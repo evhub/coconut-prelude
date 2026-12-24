@@ -26,9 +26,15 @@ data Encoding(name: CI[bytes]):
 
     @staticmethod
     def __parseAccept__(s: bytes) -> Maybe[Encoding] =
-        Just(Encoding(mk(s or b"identity"))) if all(32 < c < 127 and c not in _separators for c in s) else nothing
+        (
+            Just(Encoding(mk(s or b"identity")))
+            if all(32 < c < 127 and c not in _separators for c in s)
+            else nothing
+        )
 
-    def __matches__(self, other: Encoding, /) -> bool = other.name == _star or other.name == self.name
+    def __matches__(self, other: Encoding, /) -> bool = (
+        other.name == _star or other.name == self.name
+    )
 
     def __moreSpecificThan__(self, other: Encoding, /) -> bool = other.name == _star
 

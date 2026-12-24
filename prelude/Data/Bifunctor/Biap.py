@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb0a870d9
+# __coconut_hash__ = 0xc0c5cdb4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Bifunctor/Biap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -134,88 +134,100 @@ class Biap(_coconut_data_fields_Biap, Bifunctorial, Wrapper):  #19 (line in Coco
         if _coconut.namedtuple_fields_use_overrides: (getBiap,) = _coconut.data_field_getters(1)  #19 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
 
-    def __bimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Biap:  #24 (line in Coconut source)
-        return Biap(bimap(f, g, self.getBiap))  #24 (line in Coconut source)
+    def __bimap__(  #24 (line in Coconut source)
+        self,  #25 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any], T.Any],  #26 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any], T.Any]) -> Biap:  #27 (line in Coconut source)
+        return Biap(bimap(f, g, self.getBiap))  #28 (line in Coconut source)
 
 
-    @staticmethod  #26 (line in Coconut source)
-    def __bipure__(a: T.Any, b: T.Any) -> Biap:  #27 (line in Coconut source)
-        return Biap(bipure(a, b))  #27 (line in Coconut source)
+    @staticmethod  #30 (line in Coconut source)
+    def __bipure__(a: T.Any, b: T.Any) -> Biap:  #31 (line in Coconut source)
+        return Biap(bipure(a, b))  #31 (line in Coconut source)
 
 
-    def __biliftA2__(self, f: _coconut.typing.Callable[[T.Any, T.Any], T.Any], g: _coconut.typing.Callable[[T.Any, T.Any], T.Any], other: Biap) -> Biap:  #29 (line in Coconut source)
-        return Biap(biliftA2(f, g, self.getBiap, other.getBiap))  #30 (line in Coconut source)
+    def __biliftA2__(  #33 (line in Coconut source)
+        self,  #34 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #35 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #36 (line in Coconut source)
+        other: Biap  #37 (line in Coconut source)
+        ) -> Biap:  #38 (line in Coconut source)
+        return Biap(biliftA2(f, g, self.getBiap, other.getBiap))  #39 (line in Coconut source)
 
 
-    @_coconut_tco  #32 (line in Coconut source)
-    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #32 (line in Coconut source)
-        return _coconut_tail_call_of(_bitoList)(self.getBiap)  #32 (line in Coconut source)
-
-
-    @_coconut_tco  #34 (line in Coconut source)
-    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #34 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(  #34 (line in Coconut source)
-            Biap, bitraverse(f, g, self.getBiap))  #35 (line in Coconut source)
-
-
-    @_coconut_tco  #38 (line in Coconut source)
-    def __mappend__(self, other: Biap) -> Biap:  #38 (line in Coconut source)
-        return _coconut_tail_call_of(self.__biliftA2__)(mappend, mappend, other)  #38 (line in Coconut source)
-
-
-    @staticmethod  #40 (line in Coconut source)
-    def __mempty__() -> Biap:  #41 (line in Coconut source)
-        return Biap(bipure(mempty, mempty))  #41 (line in Coconut source)
+    @_coconut_tco  #41 (line in Coconut source)
+    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #41 (line in Coconut source)
+        return _coconut_tail_call_of(_bitoList)(self.getBiap)  #41 (line in Coconut source)
 
 
     @_coconut_tco  #43 (line in Coconut source)
-    def __add__(self, other: T.Any) -> Biap:  #43 (line in Coconut source)
-        return _coconut_tail_call_of(self.__biliftA2__)((_coconut.operator.add), (_coconut.operator.add), _as_biap(other))  #43 (line in Coconut source)
-
-
-    def __radd__(self, other: T.Any) -> Biap:  #45 (line in Coconut source)
-        return _as_biap(other) + self  #45 (line in Coconut source)
+    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #43 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(  #43 (line in Coconut source)
+            Biap, bitraverse(f, g, self.getBiap))  #44 (line in Coconut source)
 
 
     @_coconut_tco  #47 (line in Coconut source)
-    def __sub__(self, other: T.Any) -> Biap:  #47 (line in Coconut source)
-        return _coconut_tail_call_of(self.__biliftA2__)((_coconut_minus), (_coconut_minus), _as_biap(other))  #47 (line in Coconut source)
+    def __mappend__(self, other: Biap) -> Biap:  #47 (line in Coconut source)
+        return _coconut_tail_call_of(self.__biliftA2__)(  #47 (line in Coconut source)
+            mappend, mappend, other)  #48 (line in Coconut source)
 
 
-    def __rsub__(self, other: T.Any) -> Biap:  #49 (line in Coconut source)
-        return _as_biap(other) - self  #49 (line in Coconut source)
+    @staticmethod  #51 (line in Coconut source)
+    def __mempty__() -> Biap:  #52 (line in Coconut source)
+        return Biap(bipure(mempty, mempty))  #52 (line in Coconut source)
 
 
-    @_coconut_tco  #51 (line in Coconut source)
-    def __mul__(self, other: T.Any) -> Biap:  #51 (line in Coconut source)
-        return _coconut_tail_call_of(self.__biliftA2__)((_coconut.operator.mul), (_coconut.operator.mul), _as_biap(other))  #51 (line in Coconut source)
+    @_coconut_tco  #54 (line in Coconut source)
+    def __add__(self, other: T.Any) -> Biap:  #54 (line in Coconut source)
+        return _coconut_tail_call_of(self.__biliftA2__)((_coconut.operator.add)  #54 (line in Coconut source)
+            , (_coconut.operator.add), _as_biap(other))  #55 (line in Coconut source)
 
 
-    def __rmul__(self, other: T.Any) -> Biap:  #53 (line in Coconut source)
-        return _as_biap(other) * self  #53 (line in Coconut source)
+    def __radd__(self, other: T.Any) -> Biap:  #58 (line in Coconut source)
+        return _as_biap(other) + self  #58 (line in Coconut source)
 
 
-    @_coconut_tco  #55 (line in Coconut source)
-    def __neg__(self) -> Biap:  #55 (line in Coconut source)
-        return _coconut_tail_call_of(self.__bimap__)((_coconut_minus), (_coconut_minus))  #55 (line in Coconut source)
+    @_coconut_tco  #60 (line in Coconut source)
+    def __sub__(self, other: T.Any) -> Biap:  #60 (line in Coconut source)
+        return _coconut_tail_call_of(self.__biliftA2__)((_coconut_minus)  #60 (line in Coconut source)
+            , (_coconut_minus), _as_biap(other))  #61 (line in Coconut source)
 
 
-    @_coconut_tco  #57 (line in Coconut source)
-    def __abs__(self) -> Biap:  #57 (line in Coconut source)
-        return _coconut_tail_call_of(self.__bimap__)(abs, abs)  #57 (line in Coconut source)
+    def __rsub__(self, other: T.Any) -> Biap:  #64 (line in Coconut source)
+        return _as_biap(other) - self  #64 (line in Coconut source)
+
+
+    @_coconut_tco  #66 (line in Coconut source)
+    def __mul__(self, other: T.Any) -> Biap:  #66 (line in Coconut source)
+        return _coconut_tail_call_of(self.__biliftA2__)((_coconut.operator.mul)  #66 (line in Coconut source)
+            , (_coconut.operator.mul), _as_biap(other))  #67 (line in Coconut source)
+
+
+    def __rmul__(self, other: T.Any) -> Biap:  #70 (line in Coconut source)
+        return _as_biap(other) * self  #70 (line in Coconut source)
+
+
+    @_coconut_tco  #72 (line in Coconut source)
+    def __neg__(self) -> Biap:  #72 (line in Coconut source)
+        return _coconut_tail_call_of(self.__bimap__)((_coconut_minus), (_coconut_minus))  #72 (line in Coconut source)
+
+
+    @_coconut_tco  #74 (line in Coconut source)
+    def __abs__(self) -> Biap:  #74 (line in Coconut source)
+        return _coconut_tail_call_of(self.__bimap__)(abs, abs)  #74 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getBiap',))  #57 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getBiap',))  #74 (line in Coconut source)
 
-def _as_biap(x: T.Any) -> Biap:  #60 (line in Coconut source)
-    return x if (isinstance)(x, Biap) else Biap(bipure(x, x))  #60 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_as_biap)  #60 (line in Coconut source)
+def _as_biap(x: T.Any) -> Biap:  #77 (line in Coconut source)
+    return x if (isinstance)(x, Biap) else Biap(bipure(x, x))  #77 (line in Coconut source)
 
 
-getBiap = ((lambda _coconut_obj: _coconut_obj.getBiap) if TYPE_CHECKING else _coconut.operator.attrgetter("getBiap"))  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_as_biap)  #77 (line in Coconut source)
 
 
-__all__ = ["Biap", "getBiap"]  #66 (line in Coconut source)
+getBiap = ((lambda _coconut_obj: _coconut_obj.getBiap) if TYPE_CHECKING else _coconut.operator.attrgetter("getBiap"))  #80 (line in Coconut source)
+
+
+__all__ = ["Biap", "getBiap"]  #83 (line in Coconut source)

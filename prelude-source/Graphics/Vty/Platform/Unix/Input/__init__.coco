@@ -15,8 +15,19 @@ from prelude.Control.Concurrent.STM.TChan import newTChanIO, writeTChan
 from prelude.Control.Monad.STM import atomically
 from prelude.Graphics.Vty.Config import VtyUserConfig
 from prelude.Graphics.Vty.Input import Input
-from prelude.Graphics.Vty.Input.Events import ClassifyMap, Event, InputEvent, InternalEvent, ResumeAfterInterrupt
-from prelude.Graphics.Vty.Platform.Unix.Input.Classify import Classifying, classify, classifyBlock, nothingRead
+from prelude.Graphics.Vty.Input.Events import (
+    ClassifyMap,
+    Event,
+    InputEvent,
+    InternalEvent,
+    ResumeAfterInterrupt,
+)
+from prelude.Graphics.Vty.Platform.Unix.Input.Classify import (
+    Classifying,
+    classify,
+    classifyBlock,
+    nothingRead,
+)
 from prelude.Graphics.Vty.Platform.Unix.Input.Terminfo import classifyMapForTerm
 from prelude.Graphics.Vty.Platform.Unix.Settings import UnixSettings
 from prelude.System.Console.Terminfo.Base import setupTerm
@@ -46,7 +57,10 @@ def _attribute_control(fd: int) -> (IO[Unit]; IO[Unit]):
         lflag & ~(_termios.ISIG | _termios.ECHO | _termios.ICANON | _termios.IEXTEN),
         ispeed,
         ospeed,
-        [1 if n == _termios.VMIN else 0 if n == _termios.VTIME else c for n, c in enumerate(chars)],
+        [
+            1 if n == _termios.VMIN else 0 if n == _termios.VTIME else c
+            for n, c in enumerate(chars)
+        ],
     ]
     return _setting(fd, raw), _setting(fd, before)
 
@@ -66,14 +80,25 @@ def _handle_signals(tell: bytes -> T.Any) -> () -> T.Any:
     """Says when the window changes and when the program is resumed, until what this gives is called."""
     # (Python only lets the main thread have handlers)
     signals = [
-        s for s in (getattr(_signal, "SIGWINCH", None), getattr(_signal, "SIGCONT", None)) if s is not None
+        s
+        for s in (getattr(_signal, "SIGWINCH", None), getattr(_signal, "SIGCONT", None))
+        if s is not None
     ] if _threading.current_thread() is _threading.main_thread() else []
-    before = [(s, _signal.signal(s, (_signum, _frame) => tell(_resized))) for s in signals]
-    return () => consume(_signal.signal(s, handler or _signal.SIG_DFL) for s, handler in before)
+    before = [
+        (s, _signal.signal(s, (_signum, _frame) => tell(_resized))) for s in signals
+    ]
+    return () => consume(
+        _signal.signal(s, handler or _signal.SIG_DFL) for s, handler in before
+    )
 
 
 def _read_events(
-    fd: int, told: int, classifier: T.Any, set_attributes: IO[Unit], emit: InternalEvent -> None, log: str -> None
+    fd: int,
+    told: int,
+    classifier: T.Any,
+    set_attributes: IO[Unit],
+    emit: InternalEvent -> None,
+    log: str -> None,
 ) -> None:
     """Reads until it's told to stop, or there's nothing more to read."""
 
@@ -121,7 +146,11 @@ def buildInput(config: VtyUserConfig, settings: UnixSettings) -> IO[Input] =
 
 def _build_input(config: VtyUserConfig, settings: UnixSettings) -> Input:
     name = settings.settingTermName
-    own = [(sent, event) for term, sent, event in config.configInputMap if term in (Nothing(), Just(name))]
+    own = [
+        (sent, event)
+        for term, sent, event in config.configInputMap
+        if term in (Nothing(), Just(name))
+    ]
     table: ClassifyMap = [*classifyMapForTerm(name, unIO(setupTerm(name))), *own]
     fd = settings.settingInputFd
     set_attributes, restore = _attribute_control(fd)

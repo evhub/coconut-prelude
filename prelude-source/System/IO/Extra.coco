@@ -48,13 +48,17 @@ def withBuffering[A](handle: T.Any, mode: T.Any, action: IO[A]) -> IO[A] =
 
 
 def _write(path: str, contents: T.Any, mode: str, encoding: str?) -> Unit:
-    with open(path, mode, encoding=encoding, newline=None if encoding is None else "") as file:
+    with open(
+        path, mode, encoding=encoding, newline=None if encoding is None else ""
+    ) as file:
         file.write(contents)
     return ()
 
 
 def _read(path: str, mode: str, encoding: str?) -> T.Any:
-    with open(path, mode, encoding=encoding, newline=None if encoding is None else "") as file:
+    with open(
+        path, mode, encoding=encoding, newline=None if encoding is None else ""
+    ) as file:
         return file.read()
 
 
@@ -69,7 +73,9 @@ def writeFileEncoding(encoding: TextEncoding, path: str, contents: str) -> IO[Un
     """
     writeFileEncoding :: TextEncoding -> FilePath -> String -> IO ()
     """
-    withFile(path, WriteMode(), h => hSetEncoding(h, encoding) `seqM` hPutStr(h, contents))
+    withFile(
+        path, WriteMode(), h => hSetEncoding(h, encoding) `seqM` hPutStr(h, contents)
+    )
 
 
 def readFileUTF8(path: str) -> IO[str] =
@@ -155,7 +161,9 @@ def newTempDirWithin(parent: str) -> IO[(str; IO[Unit])] =
     """
     newTempDirWithin :: FilePath -> IO (FilePath, IO ())
     """
-    IO(() => _tempfile.mkdtemp(dir=parent)) |> fmap$(path => (path, IO(() => _remove_dir(path))))
+    IO(() => _tempfile.mkdtemp(dir=parent)) |> fmap$(
+        path => (path, IO(() => _remove_dir(path)))
+    )
 
 
 def withTempFile[A](func: str -> IO[A]) -> IO[A] =

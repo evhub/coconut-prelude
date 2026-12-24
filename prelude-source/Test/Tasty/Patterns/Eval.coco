@@ -12,7 +12,26 @@ from operator import add as _add, sub as _sub
 
 from prelude.base.types import Either, Left, Right, error
 from prelude.Test.Tasty.Patterns.Types import (
-    Expr, Path, IntLit, NF, Add, Sub, Neg, Not, And, LT, GT, LE, GE, EQ, NE, Or, Concat, Match, NoMatch, Field,
+    Expr,
+    Path,
+    IntLit,
+    NF,
+    Add,
+    Sub,
+    Neg,
+    Not,
+    And,
+    LT,
+    GT,
+    LE,
+    GE,
+    EQ,
+    NE,
+    Or,
+    Concat,
+    Match,
+    NoMatch,
+    Field,
     StringLit, If, ERE, ToUpperFn, ToLowerFn, LengthFn, MatchFn, SubstrFn,
 )
 
@@ -97,7 +116,10 @@ case def _eval:
     case(fields, MatchFn(x, pattern)) = VN(_text(fields, x).find(pattern) + 1)
     case(fields, SubstrFn(x, start, length)) =
         rest = _text(fields, x)[max(_as_n(_eval(fields, start)) - 1, 0) :]
-        VS(True, rest if length is None else rest[: max(_as_n(_eval(fields, length)), 0)])
+        VS(
+            True,
+            rest if length is None else rest[: max(_as_n(_eval(fields, length)), 0)],
+        )
 
 
 def _field(fields: Path, n: int) -> Value =
@@ -125,7 +147,9 @@ def _comparison(op: (T.Any, T.Any) -> bool, fields: Path, x: Expr, y: Expr) -> V
     _from_b(op(_as_n(a), _as_n(b)) if as_numbers else op(_as_s(a), _as_s(b))) where:
         a = _eval(fields, x)
         b = _eval(fields, y)
-        as_numbers = (a `isinstance` VN and _is_numeric(b)) or (b `isinstance` VN and _is_numeric(a))
+        as_numbers = (a `isinstance` VN and _is_numeric(b)) or (
+            b `isinstance` VN and _is_numeric(a)
+        )
 
 
 def withFields[A](fields: Path, action: Path -> A) -> Either[str, A] =

@@ -29,7 +29,12 @@ data Biff(runBiff) from Bifunctorial, Wrapper:
     @staticmethod
     def __bipure__(a: T.Any, b: T.Any) -> Biff = Biff(bipure(pure(a), pure(b)))
 
-    def __biliftA2__(self, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, other: Biff) -> Biff =
+    def __biliftA2__(
+        self,
+        f: (T.Any, T.Any) -> T.Any,
+        g: (T.Any, T.Any) -> T.Any,
+        other: Biff,
+    ) -> Biff =
         Biff(biliftA2(liftA2$(f), liftA2$(g), self.runBiff, other.runBiff))
 
     def __bitoList__(self) -> T.Any$[] = flatten(_bitoList(self.runBiff) |> map$(_each))
@@ -37,7 +42,9 @@ data Biff(runBiff) from Bifunctorial, Wrapper:
     def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any =
         fmap(Biff, bitraverse(traverse$(f), traverse$(g), self.runBiff))
 
-    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Biff = Biff(dimap(fmap$(f), fmap$(g), self.runBiff))
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Biff = Biff(
+        dimap(fmap$(f), fmap$(g), self.runBiff)
+    )
 
 
 case def _each:

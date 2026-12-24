@@ -124,17 +124,25 @@ case def rebuild:
     # a String, or a [Char] if the items aren't all Chars
     case(example, items if _is_subtype(example, str)) =
         chars = tuple(items)
-        "".join(chars) if all(c `isinstance` str and len(c) == 1 for c in chars) else list(chars)
+        (
+            "".join(chars)
+            if all(c `isinstance` str and len(c) == 1 for c in chars)
+            else list(chars)
+        )
     case(example, items if _is_subtype(example, (bytes, bytearray))) =
         byte_values = tuple(items)
         (
-            list(byte_values) if not all(b `isinstance` int and 0 <= b < 256 for b in byte_values)
+            list(byte_values)
+            if not all(b `isinstance` int and 0 <= b < 256 for b in byte_values)
             else bytearray(byte_values) if _is_subtype(example, bytearray)
             else bytes(byte_values)
         )
     case(example, items if _is_subtype(example, (range, _MappingView))) = list(items)
     case(example, items if _is_subtype(example, _Mapping)) = _type_of(example)(items)  # type: ignore
-    case(example, items if _is_subtype(example, _Iterator) or not _is_subtype(example, _Iterable)) = iter(tuple(items))
+    case(
+        example,
+        items if _is_subtype(example, _Iterator) or not _is_subtype(example, _Iterable)
+    ) = iter(tuple(items))
     case(example, items) = makedata(_type_of(example), *items, fallback_to_init=True)
 
 
@@ -187,7 +195,9 @@ case def mempty_as:
     type(example: T.Any) -> T.Any
     case(example if example `defines` "__mempty__") = method(example, "__mempty__")()
     case(example if example is None or example is type(None)) = None
-    case(example if _is_plain_tuple(example) and not example `isinstance` type) = tuple(mempty_as(x) for x in example)
+    case(
+        example if _is_plain_tuple(example) and not example `isinstance` type
+    ) = tuple(mempty_as(x) for x in example)
     case(example `_function_value`) = const(mempty)
     case(example if _is_subtype(example, (bool, int, float, complex))):
         raise TypeError(
@@ -202,7 +212,9 @@ case def empty_as:
     type(example: T.Any) -> T.Any
     case(example if example `defines` "__empty__") = method(example, "__empty__")()
     # (a monad transformer's: the inner monad's)
-    case(example if example `defines` "__controlT__") = method(example, "__controlT__")(_ => empty)
+    case(example if example `defines` "__controlT__") = method(example, "__controlT__")(
+        _ => empty
+    )
     case(example `_iterable_like`) = rebuild(example, ())
     case(example) = noInstance("Alternative", example)
 
@@ -313,7 +325,11 @@ data Lift(m) from Polymorphic:
     """
 
     def resolve_as(self, example: T.Any) -> T.Any =
-        method(example, "__lift__")(self.m) if example `defines` "__lift__" else noInstance("MonadTrans", example)
+        (
+            method(example, "__lift__")(self.m)
+            if example `defines` "__lift__"
+            else noInstance("MonadTrans", example)
+        )
 
     def __fmap__(self, func: T.Any) -> T.Any =
         Deferred(self, fmap$(func))
@@ -331,7 +347,11 @@ data LiftIO(io) from Polymorphic:
     """
 
     def resolve_as(self, example: T.Any) -> T.Any =
-        method(example, "__liftIO__")(self.io) if example `defines` "__liftIO__" else noInstance("MonadIO", example)
+        (
+            method(example, "__liftIO__")(self.io)
+            if example `defines` "__liftIO__"
+            else noInstance("MonadIO", example)
+        )
 
     def __fmap__(self, func: T.Any) -> T.Any =
         Deferred(self, fmap$(func))
@@ -434,9 +454,17 @@ def asTypeOf[A](x: A, y: A) -> A:
 
 
 def _resolve(x: T.Any, y: T.Any, depth: int = 0) -> T.Any:
-    if depth < _RESOLUTION_LIMIT and x `isinstance` Polymorphic and not y `isinstance` Polymorphic:
+    if (
+        depth < _RESOLUTION_LIMIT
+        and x `isinstance` Polymorphic
+        and not y `isinstance` Polymorphic
+    ):
         return _resolve(x.resolve_as(y), y, depth + 1)
-    if x `isinstance` Generalizable and not y `isinstance` type(x) and y `defines` "__lift__":
+    if (
+        x `isinstance` Generalizable
+        and not y `isinstance` type(x)
+        and y `defines` "__lift__"
+    ):
         return _resolve(x.generalize(), y, depth)
     return x
 
@@ -447,13 +475,16 @@ def asActionOf[A](x: A, example: A) -> A:
     if resolved `isinstance` type(example):
         return resolved
     hint = (
-        "an action of the monad inside a transformer needs lift or liftIO" if resolved `defines` "__bind__"
+        "an action of the monad inside a transformer needs lift or liftIO"
+        if resolved `defines` "__bind__"
         else (
             "to make a plain value into an action, use pure(value); if it's the result of an await, await binds "
             + "tighter than any operator, so put parentheses around all of the action, as in await (m `catch` f)"
         )
     )
-    raise TypeError(f"expected an action of {type(example).__name__}, but got {resolved!r} ({hint})")
+    raise TypeError(
+        f"expected an action of {type(example).__name__}, but got {resolved!r} ({hint})"
+    )
 
 
 # Functor:
@@ -484,7 +515,10 @@ case def \fmap[A, B, R, F]:
     # (a String is a list of Chars, so this gives back a str only for Char results,
     #  where Coconut's fmap would join longer strs or raise on anything else)
     case(func, obj `isinstance` (str, bytes, bytearray)) = rebuild(obj, map(func, obj))
-    case(_, None | (_ `isinstance` (int, float, complex)) as obj) = noInstance("Functor", obj)
+    case(
+        _,
+        None | (_ `isinstance` (int, float, complex)) as obj,
+    ) = noInstance("Functor", obj)
     # (what a dict's keys(), values(), and items() give can't be made from anything else)
     case(func, obj `isinstance` _MappingView) = list(map(func, obj))
     # (Coconut's fmap maps a Mapping's items and rebuilds it; Haskell's maps its values)
@@ -630,13 +664,18 @@ case def bind[A, B, R, F]:
     type(m: A[], func: A -> B[]) -> B[]
     type(m: T.Tuple[A, ...], func: A -> T.Tuple[B, ...]) -> T.Tuple[B, ...]
     type(m: T.Any, func: T.Any) -> T.Any
-    case(m `isinstance` Polymorphic, func if m `defines` "__bind__") = method(m, "__bind__")(func)
+    case(
+        m `isinstance` Polymorphic,
+        func if m `defines` "__bind__"
+    ) = method(m, "__bind__")(func)
     # (these resolve func's placeholders themselves, since func might return an
     #  action of a monad transformer)
     case(m `isinstance` Generalizable, func) = m.__bind__(func)
     # (the other cases resolve func's placeholders, like pure(x), against m)
     case(m `defines` "__bind__", func) = method(m, "__bind__")(_resolving(func, m))
-    case(m `defines` "__join__", func) = method(fmap(_resolving(func, m), m), "__join__")()
+    case(m `defines` "__join__", func) = method(
+        fmap(_resolving(func, m), m), "__join__"
+    )()
     case(m `is_expected`, func) = m.and_then(_resolving(func, m))
     case(m `_is_function`, func) = r => func(m(r))(r)
     case(m `isinstance` _Iterator, func) = _flat_items(m, func)
@@ -666,7 +705,11 @@ def join(mm: T.Any) -> T.Any =
     -- join is overridden by the __join__ method, if there is one,
     --  and is otherwise bind(mm, id)
     """
-    method(mm, "__join__")() if mm `defines` "__join__" and not mm `defines` "__bind__" else mm `bind` ident
+    (
+        method(mm, "__join__")()
+        if mm `defines` "__join__" and not mm `defines` "__bind__"
+        else mm `bind` ident
+    )
 
 
 def kleisli(f: T.Any, g: T.Any) -> (...) -> T.Any =
@@ -709,7 +752,9 @@ case def _mappend:
     case(x `isinstance` Polymorphic, y) =
         ByType("mappend", example => mappend(x `asTypeOf` example, y `asTypeOf` example))
     case(None, _) = None
-    case(x `_is_plain_tuple`, y if len(x) == len(y)) = tuple(mappend(a, b) for a, b in zip(x, y))
+    case(x `_is_plain_tuple`, y if len(x) == len(y)) = tuple(
+        mappend(a, b) for a, b in zip(x, y)
+    )
     case(_ `_is_plain_tuple`, _):
         raise TypeError("mappend: tuples must have the same length")
     case(_ `isinstance` (bool, int, float, complex), _):
@@ -719,7 +764,9 @@ case def _mappend:
     case(x `isinstance` (str, bytes, list), y) = x + y
     case(x `isinstance` (set, frozenset), y) = x | y
     case(x `isinstance` _Mapping, y) = rebuild(x, (|y.items(), x.items()|) |> flatten)
-    case(f `_is_function`, g) = (*args, **kwargs) => mappend(f(*args, **kwargs), g(*args, **kwargs))
+    case(f `_is_function`, g) = (*args, **kwargs) => mappend(
+        f(*args, **kwargs), g(*args, **kwargs)
+    )
     case(x `isinstance` _Iterator, y) = x :: y
     # (only a data type with any number of fields, data Xs(*xs), is a list of them)
     case(x `_is_data`, y) = (
@@ -778,8 +825,12 @@ case def _alt:
     case(x, y if x `defines` "__alt__") = method(x, "__alt__")(y)
     case(_ `isinstance` (Fail, Empty), y) = y
     # a monad transformer that has no instance of its own uses the inner monad's
-    case(x, y if x `defines` "__controlT__") = method(x, "__controlT__")(run => run(x) `alt` run(y))
-    case(x `isinstance` Polymorphic, y) = ByType("<|>", example => alt(x `asTypeOf` example, y `asTypeOf` example))
+    case(x, y if x `defines` "__controlT__") = method(x, "__controlT__")(
+        run => run(x) `alt` run(y)
+    )
+    case(x `isinstance` Polymorphic, y) = ByType(
+        "<|>", example => alt(x `asTypeOf` example, y `asTypeOf` example)
+    )
     case(x `isinstance` (str, bytes, list, tuple), y) = x + y
     case(x `isinstance` _Iterator, y) = x :: y
     case(x `isinstance` _Iterable, y) = rebuild(x, x :: y)
@@ -796,11 +847,15 @@ case def alt:
     type(x: T.Any, y: T.Any) -> T.Any
     case(Empty(), y) = y
     case(x, Empty()) = x
-    case(x `isinstance` Generalizable, y if x `defines` "__alt__") = method(x, "__alt__")(y)
+    case(
+        x `isinstance` Generalizable,
+        y if x `defines` "__alt__"
+    ) = method(x, "__alt__")(y)
     case(x `isinstance` Generalizable, y) = x.generalize() `alt` y
     case(
         x `isinstance` Polymorphic,
-        y `isinstance` Generalizable if not (y `defines` "__alt__" and x `isinstance` (Pure, Fail))
+        y `isinstance` Generalizable
+        if not (y `defines` "__alt__" and x `isinstance` (Pure, Fail))
     ) = x `alt` y.generalize()
     case(x, y) = (x `asTypeOf` y) |> rx => _alt(rx, y `asTypeOf` rx)
 

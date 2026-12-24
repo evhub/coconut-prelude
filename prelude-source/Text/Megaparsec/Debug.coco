@@ -28,7 +28,13 @@ def dbg_[A](name: str, p: Parsec[A]) -> Parsec[A] =
     _watch(_report$(name, const("NOT SHOWN")), p)
 
 
-def _report(name: str, show_value: T.Any -> str, st: _St, start: int, reply: _Reply) -> None =
+def _report(
+    name: str,
+    show_value: T.Any -> str,
+    st: _St,
+    start: int,
+    reply: _Reply,
+) -> None =
     trace("".join(f"{name}> {line}\n" for line in lines), None) where:
         length = reply.index + reply.state.shift - (start + st.shift)
         given = _show_stream(_chunk(st.inp, start, start + 40))

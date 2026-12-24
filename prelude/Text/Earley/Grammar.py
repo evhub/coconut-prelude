@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x48a12bf2
+# __coconut_hash__ = 0x10045630
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/Earley/Grammar.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -425,31 +425,36 @@ class _coconut_union_Prod(_coconut.union_base, _coconut.typing.Generic[_coconut_
 
     @_coconut_tco  #66 (line in Coconut source)
     def __many__(self: _coconut.typing.Union[Terminal[_coconut_typevar_A_0], NonTerminal[_coconut_typevar_A_0], _Pure[_coconut_typevar_A_0], _Map[_coconut_typevar_A_0], _Ap[_coconut_typevar_A_0], Alts[_coconut_typevar_A_0], Named[_coconut_typevar_A_0]]) -> Prod[T.List[_coconut_typevar_A_0]]:  # pyright: ignore[reportGeneralTypeIssues]  #66 (line in Coconut source)
-        _coconut_where_repeated_0 = nonterminal(lambda: alts([_Pure(None), _Ap(_Map(_and_then, _coconut_where_repeated_0), self)]))  #68 (line in Coconut source)
+        _coconut_where_repeated_0 = nonterminal(  #68 (line in Coconut source)
+            lambda: alts([_Pure(None), _Ap(_Map(_and_then, _coconut_where_repeated_0), self)]))  #69 (line in Coconut source)
 
         return _coconut_tail_call_of(_coconut_where_repeated_0.__fmap__)(_in_order)  #67 (line in Coconut source)
 
 
-    @_coconut_tco  #70 (line in Coconut source)
-    def __some__(self: _coconut.typing.Union[Terminal[_coconut_typevar_A_0], NonTerminal[_coconut_typevar_A_0], _Pure[_coconut_typevar_A_0], _Map[_coconut_typevar_A_0], _Ap[_coconut_typevar_A_0], Alts[_coconut_typevar_A_0], Named[_coconut_typevar_A_0]]) -> Prod[T.List[_coconut_typevar_A_0]]:  # pyright: ignore[reportGeneralTypeIssues]  #70 (line in Coconut source)
-        _coconut_where_repeated_1 = nonterminal(  #72 (line in Coconut source)
-            lambda: alts([self.__fmap__(_and_then(None)), _Ap(_Map(_and_then, _coconut_where_repeated_1), self)]))  #73 (line in Coconut source)
+    @_coconut_tco  #72 (line in Coconut source)
+    def __some__(self: _coconut.typing.Union[Terminal[_coconut_typevar_A_0], NonTerminal[_coconut_typevar_A_0], _Pure[_coconut_typevar_A_0], _Map[_coconut_typevar_A_0], _Ap[_coconut_typevar_A_0], Alts[_coconut_typevar_A_0], Named[_coconut_typevar_A_0]]) -> Prod[T.List[_coconut_typevar_A_0]]:  # pyright: ignore[reportGeneralTypeIssues]  #72 (line in Coconut source)
+        _coconut_where_repeated_1 = nonterminal(  #74 (line in Coconut source)
+            lambda: alts([  #75 (line in Coconut source)
+                    self.__fmap__(_and_then(None)),  #77 (line in Coconut source)
+                    _Ap(_Map(_and_then, _coconut_where_repeated_1), self)]))  #78 (line in Coconut source)
 
-        return _coconut_tail_call_of(_coconut_where_repeated_1.__fmap__)(_in_order)  #71 (line in Coconut source)
-
-
-    @_coconut_tco  #76 (line in Coconut source)
-    def __mappend__(self: _coconut.typing.Union[Terminal[_coconut_typevar_A_0], NonTerminal[_coconut_typevar_A_0], _Pure[_coconut_typevar_A_0], _Map[_coconut_typevar_A_0], _Ap[_coconut_typevar_A_0], Alts[_coconut_typevar_A_0], Named[_coconut_typevar_A_0]], other: T.Any) -> Prod:  # pyright: ignore[reportGeneralTypeIssues]  #76 (line in Coconut source)
-        return _coconut_tail_call_of(self.__fmap__(lambda x: _coconut_partial(mappend, x)).__ap__)(other)  #76 (line in Coconut source)
+        return _coconut_tail_call_of(_coconut_where_repeated_1.__fmap__)(_in_order)  #73 (line in Coconut source)
 
 
-    @staticmethod  #78 (line in Coconut source)
-    def __mempty__() -> Prod:  #79 (line in Coconut source)
-        return _Pure(mempty)  #79 (line in Coconut source)
+    @_coconut_tco  #83 (line in Coconut source)
+    def __mappend__(self: _coconut.typing.Union[Terminal[_coconut_typevar_A_0], NonTerminal[_coconut_typevar_A_0], _Pure[_coconut_typevar_A_0], _Map[_coconut_typevar_A_0], _Ap[_coconut_typevar_A_0], Alts[_coconut_typevar_A_0], Named[_coconut_typevar_A_0]], other: T.Any) -> Prod:  # pyright: ignore[reportGeneralTypeIssues]  #83 (line in Coconut source)
+        return _coconut_tail_call_of(self.__fmap__(  #83 (line in Coconut source)
+            lambda x: _coconut_partial(mappend, x)  #84 (line in Coconut source)
+            ).__ap__)(other)  #85 (line in Coconut source)
 
 
-    def __repr__(self: _coconut.typing.Union[Terminal[_coconut_typevar_A_0], NonTerminal[_coconut_typevar_A_0], _Pure[_coconut_typevar_A_0], _Map[_coconut_typevar_A_0], _Ap[_coconut_typevar_A_0], Alts[_coconut_typevar_A_0], Named[_coconut_typevar_A_0]]) -> str:  # pyright: ignore[reportGeneralTypeIssues]  #81 (line in Coconut source)
-        return "<Prod>"  #81 (line in Coconut source)
+    @staticmethod  #87 (line in Coconut source)
+    def __mempty__() -> Prod:  #88 (line in Coconut source)
+        return _Pure(mempty)  #88 (line in Coconut source)
+
+
+    def __repr__(self: _coconut.typing.Union[Terminal[_coconut_typevar_A_0], NonTerminal[_coconut_typevar_A_0], _Pure[_coconut_typevar_A_0], _Map[_coconut_typevar_A_0], _Ap[_coconut_typevar_A_0], Alts[_coconut_typevar_A_0], Named[_coconut_typevar_A_0]]) -> str:  # pyright: ignore[reportGeneralTypeIssues]  #90 (line in Coconut source)
+        return "<Prod>"  #90 (line in Coconut source)
 
 
 # (What's repeated is on the left of the rule for it, since that's what takes
@@ -704,291 +709,293 @@ else:  #25 (line in Coconut source)
     _coconut_union_Prod.__union__ = _coconut_union_Prod  #25 (line in Coconut source)
     Prod = _coconut_union_Prod  #25 (line in Coconut source)
 
-def _and_then(before: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #89 (line in Coconut source)
-    return lambda x: (before, x)  #89 (line in Coconut source)
+def _and_then(before: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #98 (line in Coconut source)
+    return lambda x: (before, x)  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_and_then)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_and_then)  #98 (line in Coconut source)
 
 
-def _in_order(pairs: T.Any) -> T.List[T.Any]:  #92 (line in Coconut source)
-    return [*unfold(lambda rest: None if rest is None else (rest[1], rest[0]), pairs),][::-1]  #93 (line in Coconut source)
+def _in_order(pairs: T.Any) -> T.List[T.Any]:  #101 (line in Coconut source)
+    return [*unfold(lambda rest: None if rest is None else (rest[1], rest[0]), pairs),][::-1]  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_order)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_order)  #101 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
-def asProd(p: T.Any) -> Prod:  #96 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def asProd(p: T.Any) -> Prod:  #105 (line in Coconut source)
     """
     -- resolves placeholders like pure(x) and empty to a Prod (this isn't in
     --  Haskell's)
-    """  #100 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(p, _nothing_at_all)  #101 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(p, _nothing_at_all)  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asProd)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asProd)  #105 (line in Coconut source)
 
 
-_nothing_at_all: Prod = Alts(())  #104 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #104 (line in Coconut source)
+_nothing_at_all: Prod = Alts(())  #113 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #113 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #107 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #116 (line in Coconut source)
 
-def terminal(test: _coconut.typing.Callable[[T.Any], Maybe[_coconut_typevar_A_1]]) -> Prod[_coconut_typevar_A_1]:  #107 (line in Coconut source)
+def terminal(test: _coconut.typing.Callable[[T.Any], Maybe[_coconut_typevar_A_1]]) -> Prod[_coconut_typevar_A_1]:  #116 (line in Coconut source)
     """
     terminal :: (t -> Maybe a) -> Prod r e t a
     -- a token that test has Just a result for
-    """  #111 (line in Coconut source)
-    return Terminal(test)  #112 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    return Terminal(test)  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(terminal)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(terminal)  #116 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #115 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #124 (line in Coconut source)
 
-def named(p: Prod[_coconut_typevar_A_2], name: T.Any) -> Prod[_coconut_typevar_A_2]:  #115 (line in Coconut source)
+def named(p: Prod[_coconut_typevar_A_2], name: T.Any) -> Prod[_coconut_typevar_A_2]:  #124 (line in Coconut source)
     """
     (<?>) :: Prod r e t a -> e -> Prod r e t a
     named = (<?>)
     -- p, which a Report says was expected as this name
-    """  #120 (line in Coconut source)
-    return Named(asProd(p), name)  #121 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return Named(asProd(p), name)  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(named)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(named)  #124 (line in Coconut source)
 
 
-@_coconut_tco  #124 (line in Coconut source)
-def _coconut_op_U3c_U3f_U3e(p: T.Any, name: T.Any) -> Prod:  #124 (line in Coconut source)
-    return _coconut_tail_call_of(named)(p, name)  #124 (line in Coconut source)
+@_coconut_tco  #133 (line in Coconut source)
+def _coconut_op_U3c_U3f_U3e(p: T.Any, name: T.Any) -> Prod:  #133 (line in Coconut source)
+    return _coconut_tail_call_of(named)(p, name)  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3f_U3e)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3f_U3e)  #133 (line in Coconut source)
 
 
-def alts(options: _coconut.typing.Iterable[Prod]) -> Prod:  #127 (line in Coconut source)
+def alts(options: _coconut.typing.Iterable[Prod]) -> Prod:  #136 (line in Coconut source)
     """
     -- any of these. (Haskell's takes what to do with the results too)
-    """  #130 (line in Coconut source)
-    _coconut_case_match_to_0 = [one for p in options for one in _options(p)]  #131 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #132 (line in Coconut source)
-    if TYPE_CHECKING:  #132 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #132 (line in Coconut source)
-        _coconut_match_set_name_p = _coconut_sentinel  #132 (line in Coconut source)
-        p = _coconut_sentinel  #132 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #132 (line in Coconut source)
-        _coconut_match_set_name_p = _coconut_case_match_to_0[0]  #132 (line in Coconut source)
-        _coconut_case_match_check_0 = True  #132 (line in Coconut source)
-    if _coconut_case_match_check_0:  #132 (line in Coconut source)
-        p = _coconut_match_set_name_p  #132 (line in Coconut source)
-    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #132 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [p] = p\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #132 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #132 (line in Coconut source)
-        return p  #132 (line in Coconut source)
-    if TYPE_CHECKING:  #133 (line in Coconut source)
-        _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #133 (line in Coconut source)
-    ps = _coconut_case_match_to_0  #133 (line in Coconut source)
-    return Alts(tuple(ps))  #133 (line in Coconut source)
+    """  #139 (line in Coconut source)
+    _coconut_case_match_to_0 = [one for p in options for one in _options(p)]  #140 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #141 (line in Coconut source)
+    if TYPE_CHECKING:  #141 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #141 (line in Coconut source)
+        _coconut_match_set_name_p = _coconut_sentinel  #141 (line in Coconut source)
+        p = _coconut_sentinel  #141 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #141 (line in Coconut source)
+        _coconut_match_set_name_p = _coconut_case_match_to_0[0]  #141 (line in Coconut source)
+        _coconut_case_match_check_0 = True  #141 (line in Coconut source)
+    if _coconut_case_match_check_0:  #141 (line in Coconut source)
+        p = _coconut_match_set_name_p  #141 (line in Coconut source)
+    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #141 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [p] = p\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #141 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #141 (line in Coconut source)
+        return p  #141 (line in Coconut source)
+    if TYPE_CHECKING:  #142 (line in Coconut source)
+        _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #142 (line in Coconut source)
+    ps = _coconut_case_match_to_0  #142 (line in Coconut source)
+    return Alts(tuple(ps))  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(alts)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(alts)  #136 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #136 (line in Coconut source)
-    def _options(p: Prod) -> _coconut.typing.Iterable[Prod]:  #136 (line in Coconut source)
-        """The alternatives that a production is made of."""  #136 (line in Coconut source)
+if TYPE_CHECKING:  #145 (line in Coconut source)
+    def _options(p: Prod) -> _coconut.typing.Iterable[Prod]:  #145 (line in Coconut source)
+        """The alternatives that a production is made of."""  #145 (line in Coconut source)
 
-        if _coconut.isinstance(p, Alts):  #139 (line in Coconut source)
-            _coconut_case_options_0 = p.options  #139 (line in Coconut source)
-            return _coconut_case_options_0  #139 (line in Coconut source)
-        if _coconut.isinstance(p, _Map) and _coconut.isinstance(p.mapped, Alts) and _coconut.bool():  #140 (line in Coconut source)
-            func = p.func  #140 (line in Coconut source)
-            _coconut_case_options_1 = p.mapped.options  #140 (line in Coconut source)
-            return [p.__fmap__(func) for p in _coconut_case_options_1]  #140 (line in Coconut source)
-        return [p,]  #141 (line in Coconut source)
-
-
-else:  #136 (line in Coconut source)
-    @_coconut_match_params('0 p', {"p": 'Prod', "return": '_coconut.typing.Iterable[Prod]'})  #136 (line in Coconut source)
-    def _options(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #136 (line in Coconut source)
-        """The alternatives that a production is made of."""  #136 (line in Coconut source)
-
-        _coconut_match_check_3 = False  # type: _coconut.bool  #136 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #136 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #136 (line in Coconut source)
-        if not _coconut_match_check_3:  #139 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #139 (line in Coconut source)
-                _coconut_match_temp_26 = _coconut_match_args[0]  #139 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_26, Alts):  #139 (line in Coconut source)
-                    _coconut_match_temp_27 = _coconut_match_temp_26 if _coconut_type(_coconut_match_temp_26) is Alts and _coconut.len(_coconut_match_temp_26) == 1 else _coconut_match_data_fields(_coconut_match_temp_26, Alts, 'Alts', 1)  #139 (line in Coconut source)
-                    if _coconut_match_temp_27 is not None:  #139 (line in Coconut source)
-                        _coconut_match_set_name_options = _coconut_match_temp_27[0]  #139 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #139 (line in Coconut source)
-                            _coconut_match_check_3 = True  #139 (line in Coconut source)
-            if _coconut_match_check_3:  #139 (line in Coconut source)
-                options = _coconut_match_set_name_options  #139 (line in Coconut source)
-
-                return options  #139 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #140 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #140 (line in Coconut source)
-                _coconut_match_temp_28 = _coconut_match_args[0]  #140 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_28, _Map):  #140 (line in Coconut source)
-                    _coconut_match_temp_29 = _coconut_match_temp_28 if _coconut_type(_coconut_match_temp_28) is _Map and _coconut.len(_coconut_match_temp_28) == 2 else _coconut_match_data_fields(_coconut_match_temp_28, _Map, '_Map', 2)  #140 (line in Coconut source)
-                    if _coconut_match_temp_29 is not None:  #140 (line in Coconut source)
-                        _coconut_match_set_name_func = _coconut_match_temp_29[0]  #140 (line in Coconut source)
-                        _coconut_match_temp_30 = _coconut_match_temp_29[1]  #140 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_30, Alts):  #140 (line in Coconut source)
-                            _coconut_match_temp_31 = _coconut_match_temp_30 if _coconut_type(_coconut_match_temp_30) is Alts and _coconut.len(_coconut_match_temp_30) == 1 else _coconut_match_data_fields(_coconut_match_temp_30, Alts, 'Alts', 1)  #140 (line in Coconut source)
-                            if _coconut_match_temp_31 is not None:  #140 (line in Coconut source)
-                                _coconut_match_set_name_options = _coconut_match_temp_31[0]  #140 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #140 (line in Coconut source)
-                                    _coconut_match_check_3 = True  #140 (line in Coconut source)
-            if _coconut_match_check_3:  #140 (line in Coconut source)
-                func = _coconut_match_set_name_func  #140 (line in Coconut source)
-                options = _coconut_match_set_name_options  #140 (line in Coconut source)
-
-                return [p.__fmap__(func) for p in options]  #140 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #141 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #141 (line in Coconut source)
-                _coconut_match_temp_32 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #141 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_32  #141 (line in Coconut source)
-                if not _coconut_match_kwargs:  #141 (line in Coconut source)
-                    _coconut_match_check_3 = True  #141 (line in Coconut source)
-            if _coconut_match_check_3:  #141 (line in Coconut source)
-                p = _coconut_match_set_name_p  #141 (line in Coconut source)
-
-                return [p,]  #141 (line in Coconut source)
+        if _coconut.isinstance(p, Alts):  #148 (line in Coconut source)
+            _coconut_case_options_0 = p.options  #148 (line in Coconut source)
+            return _coconut_case_options_0  #148 (line in Coconut source)
+        if _coconut.isinstance(p, _Map) and _coconut.isinstance(p.mapped, Alts) and _coconut.bool():  #149 (line in Coconut source)
+            func = p.func  #149 (line in Coconut source)
+            _coconut_case_options_1 = p.mapped.options  #149 (line in Coconut source)
+            return [p.__fmap__(func) for p in _coconut_case_options_1]  #149 (line in Coconut source)
+        return [p,]  #150 (line in Coconut source)
 
 
+else:  #145 (line in Coconut source)
+    @_coconut_match_params('0 p', {"p": 'Prod', "return": '_coconut.typing.Iterable[Prod]'})  #145 (line in Coconut source)
+    def _options(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #145 (line in Coconut source)
+        """The alternatives that a production is made of."""  #145 (line in Coconut source)
 
-        if _coconut_match_check_3 is False:  #136 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _options:', _coconut_match_args, _coconut_match_kwargs)  #136 (line in Coconut source)
+        _coconut_match_check_3 = False  # type: _coconut.bool  #145 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #145 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #145 (line in Coconut source)
+        if not _coconut_match_check_3:  #148 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #148 (line in Coconut source)
+                _coconut_match_temp_26 = _coconut_match_args[0]  #148 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_26, Alts):  #148 (line in Coconut source)
+                    _coconut_match_temp_27 = _coconut_match_temp_26 if _coconut_type(_coconut_match_temp_26) is Alts and _coconut.len(_coconut_match_temp_26) == 1 else _coconut_match_data_fields(_coconut_match_temp_26, Alts, 'Alts', 1)  #148 (line in Coconut source)
+                    if _coconut_match_temp_27 is not None:  #148 (line in Coconut source)
+                        _coconut_match_set_name_options = _coconut_match_temp_27[0]  #148 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #148 (line in Coconut source)
+                            _coconut_match_check_3 = True  #148 (line in Coconut source)
+            if _coconut_match_check_3:  #148 (line in Coconut source)
+                options = _coconut_match_set_name_options  #148 (line in Coconut source)
+
+                return options  #148 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #149 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #149 (line in Coconut source)
+                _coconut_match_temp_28 = _coconut_match_args[0]  #149 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_28, _Map):  #149 (line in Coconut source)
+                    _coconut_match_temp_29 = _coconut_match_temp_28 if _coconut_type(_coconut_match_temp_28) is _Map and _coconut.len(_coconut_match_temp_28) == 2 else _coconut_match_data_fields(_coconut_match_temp_28, _Map, '_Map', 2)  #149 (line in Coconut source)
+                    if _coconut_match_temp_29 is not None:  #149 (line in Coconut source)
+                        _coconut_match_set_name_func = _coconut_match_temp_29[0]  #149 (line in Coconut source)
+                        _coconut_match_temp_30 = _coconut_match_temp_29[1]  #149 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_30, Alts):  #149 (line in Coconut source)
+                            _coconut_match_temp_31 = _coconut_match_temp_30 if _coconut_type(_coconut_match_temp_30) is Alts and _coconut.len(_coconut_match_temp_30) == 1 else _coconut_match_data_fields(_coconut_match_temp_30, Alts, 'Alts', 1)  #149 (line in Coconut source)
+                            if _coconut_match_temp_31 is not None:  #149 (line in Coconut source)
+                                _coconut_match_set_name_options = _coconut_match_temp_31[0]  #149 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #149 (line in Coconut source)
+                                    _coconut_match_check_3 = True  #149 (line in Coconut source)
+            if _coconut_match_check_3:  #149 (line in Coconut source)
+                func = _coconut_match_set_name_func  #149 (line in Coconut source)
+                options = _coconut_match_set_name_options  #149 (line in Coconut source)
+
+                return [p.__fmap__(func) for p in options]  #149 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #150 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #150 (line in Coconut source)
+                _coconut_match_temp_32 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #150 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_32  #150 (line in Coconut source)
+                if not _coconut_match_kwargs:  #150 (line in Coconut source)
+                    _coconut_match_check_3 = True  #150 (line in Coconut source)
+            if _coconut_match_check_3:  #150 (line in Coconut source)
+                p = _coconut_match_set_name_p  #150 (line in Coconut source)
+
+                return [p,]  #150 (line in Coconut source)
 
 
 
+        if _coconut_match_check_3 is False:  #145 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _options:', _coconut_match_args, _coconut_match_kwargs)  #145 (line in Coconut source)
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #144 (line in Coconut source)
 
-def nonterminal(production: _coconut.typing.Callable[[], Prod[_coconut_typevar_A_3]]) -> Prod[_coconut_typevar_A_3]:  #144 (line in Coconut source)
+
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #153 (line in Coconut source)
+
+def nonterminal(production: _coconut.typing.Callable[[], Prod[_coconut_typevar_A_3]]) -> Prod[_coconut_typevar_A_3]:  #153 (line in Coconut source)
     """
     nonterminal(production) is a Prod whose production can use it, or others
     that aren't defined yet, since production is only called when the grammar
     is used. (It's a decorator, and isn't in Haskell, where that takes mdo.)
-    """  #149 (line in Coconut source)
-    found: T.List[Prod] = []  #150 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    found: T.List[Prod] = []  #159 (line in Coconut source)
 
-    def once() -> Prod:  #152 (line in Coconut source)
-        if not found:  #153 (line in Coconut source)
-            found.append(asProd(production()))  #154 (line in Coconut source)
-        return found[0]  #155 (line in Coconut source)
+    def once() -> Prod:  #161 (line in Coconut source)
+        if not found:  #162 (line in Coconut source)
+            found.append(asProd(production()))  #163 (line in Coconut source)
+        return found[0]  #164 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(once, None, lambda: {"Prod": lambda: Prod})  #152 (line in Coconut source)
-
-
-    return NonTerminal(once)  #157 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(once, None, lambda: {"Prod": lambda: Prod})  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonterminal)  #144 (line in Coconut source)
+    return NonTerminal(once)  #166 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #160 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #168 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #170 (line in Coconut source)
-if TYPE_CHECKING:  #160 (line in Coconut source)
-    class _coconut_data_fields_Grammar(_coconut.typing.Tuple['_coconut_typevar_A_4'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_4]):  #160 (line in Coconut source)
-        __match_args__ = ('result',)  #160 (line in Coconut source)
-        def __new__(cls, result: '_coconut_typevar_A_4'):  #160 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #160 (line in Coconut source)
-        @_coconut.property  #160 (line in Coconut source)
-        def result(self) -> '_coconut_typevar_A_4':  #160 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #160 (line in Coconut source)
-else:  #160 (line in Coconut source)
-    class _coconut_data_fields_Grammar(_coconut.typing.NamedTuple("Grammar", [("result", '_coconut_typevar_A_4')]), _coconut.typing.Generic[_coconut_typevar_A_4]):  #160 (line in Coconut source)
-        __slots__ = ()  #160 (line in Coconut source)
-class Grammar(_coconut_data_fields_Grammar[_coconut_typevar_A_4], Monadic[_coconut_typevar_A_4], _coconut.typing.Generic[_coconut_typevar_A_4]):  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonterminal)  #153 (line in Coconut source)
+
+
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #169 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #177 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #179 (line in Coconut source)
+if TYPE_CHECKING:  #169 (line in Coconut source)
+    class _coconut_data_fields_Grammar(_coconut.typing.Tuple['_coconut_typevar_A_4'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_4]):  #169 (line in Coconut source)
+        __match_args__ = ('result',)  #169 (line in Coconut source)
+        def __new__(cls, result: '_coconut_typevar_A_4'):  #169 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #169 (line in Coconut source)
+        @_coconut.property  #169 (line in Coconut source)
+        def result(self) -> '_coconut_typevar_A_4':  #169 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #169 (line in Coconut source)
+else:  #169 (line in Coconut source)
+    class _coconut_data_fields_Grammar(_coconut.typing.NamedTuple("Grammar", [("result", '_coconut_typevar_A_4')]), _coconut.typing.Generic[_coconut_typevar_A_4]):  #169 (line in Coconut source)
+        __slots__ = ()  #169 (line in Coconut source)
+class Grammar(_coconut_data_fields_Grammar[_coconut_typevar_A_4], Monadic[_coconut_typevar_A_4], _coconut.typing.Generic[_coconut_typevar_A_4]):  #169 (line in Coconut source)
     """
     data Grammar r a
     -- something, usually a Prod, that's made with rules
-    """  #164 (line in Coconut source)
-    __slots__ = ()  #160 (line in Coconut source)
-    _coconut_is_data = True  #160 (line in Coconut source)
-    __match_args__ = ('result',)  #160 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #160 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #160 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #160 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #160 (line in Coconut source)
-    def __eq__(self, other):  #160 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #160 (line in Coconut source)
-    def __hash__(self):  #160 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #160 (line in Coconut source)
-    if not TYPE_CHECKING:  #160 (line in Coconut source)
-        result: _coconut_typevar_A_4  #160 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #160 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #160 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #160 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #160 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #160 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (result,) = _coconut.data_field_getters(1)  #160 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #160 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    __slots__ = ()  #169 (line in Coconut source)
+    _coconut_is_data = True  #169 (line in Coconut source)
+    __match_args__ = ('result',)  #169 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #169 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #169 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #169 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #169 (line in Coconut source)
+    def __eq__(self, other):  #169 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #169 (line in Coconut source)
+    def __hash__(self):  #169 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #169 (line in Coconut source)
+    if not TYPE_CHECKING:  #169 (line in Coconut source)
+        result: _coconut_typevar_A_4  #169 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #169 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #169 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #169 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #169 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #169 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (result,) = _coconut.data_field_getters(1)  #169 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #169 (line in Coconut source)
 
-    @staticmethod  #165 (line in Coconut source)
-    def __pure__(x: T.Any) -> Grammar:  #166 (line in Coconut source)
-        return Grammar(x)  #166 (line in Coconut source)
-
-
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut_typevar_B_2]) -> Grammar[_coconut_typevar_B_2]:  #168 (line in Coconut source)
-        return Grammar(func(self.result))  #168 (line in Coconut source)
+    @staticmethod  #174 (line in Coconut source)
+    def __pure__(x: T.Any) -> Grammar:  #175 (line in Coconut source)
+        return Grammar(x)  #175 (line in Coconut source)
 
 
-    @_coconut_tco  #170 (line in Coconut source)
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_4], Grammar[_coconut_typevar_B_3]]) -> Grammar[_coconut_typevar_B_3]:  #170 (line in Coconut source)
-        return _coconut_tail_call_of(T.cast)(Grammar, (asTypeOf)(func(self.result), self))  #170 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut_typevar_B_2]) -> Grammar[_coconut_typevar_B_2]:  #177 (line in Coconut source)
+        return Grammar(func(self.result))  #177 (line in Coconut source)
+
+
+    @_coconut_tco  #179 (line in Coconut source)
+    def __bind__(  #179 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_4], Grammar[_coconut_typevar_B_3]]) -> Grammar[_coconut_typevar_B_3]:  #180 (line in Coconut source)
+        return _coconut_tail_call_of(T.cast)(  #179 (line in Coconut source)
+            Grammar, (asTypeOf)(func(self.result), self))  #180 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('result',))  #170 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('result',))  #179 (line in Coconut source)
 
-def rule(p: _coconut.typing.Union[Prod, (_coconut.typing.Callable[[], Prod])]) -> Grammar[Prod]:  #173 (line in Coconut source)
+def rule(p: _coconut.typing.Union[Prod, (_coconut.typing.Callable[[], Prod])]) -> Grammar[Prod]:  #184 (line in Coconut source)
     """
     rule :: Prod r e t a -> Grammar r (Prod r e t a)
     -- a new nonterminal. For one that's in its own production, with mfix, p
     --  is a function: mfix(xs => rule(() => pure(None) <|> xs() <* token("x")))
-    """  #178 (line in Coconut source)
-    return Grammar(nonterminal(p if (callable)(p) else lambda: p))  #179 (line in Coconut source)
+    """  #189 (line in Coconut source)
+    return Grammar(nonterminal(p if (callable)(p) else lambda: p))  #190 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rule)  #173 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rule)  #184 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #182 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #193 (line in Coconut source)
 
-def runGrammar(grammar: _coconut.typing.Union[Grammar[Prod[_coconut_typevar_A_5]], Prod[_coconut_typevar_A_5]]) -> Prod[_coconut_typevar_A_5]:  #182 (line in Coconut source)
+def runGrammar(grammar: _coconut.typing.Union[Grammar[Prod[_coconut_typevar_A_5]], Prod[_coconut_typevar_A_5]]) -> Prod[_coconut_typevar_A_5]:  #193 (line in Coconut source)
     """
     -- the Prod that a grammar makes (a Prod is one already)
-    """  #185 (line in Coconut source)
-    return grammar.result if (isinstance)(grammar, Grammar) else grammar  #186 (line in Coconut source)
+    """  #196 (line in Coconut source)
+    return grammar.result if (isinstance)(grammar, Grammar) else grammar  #197 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runGrammar)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runGrammar)  #193 (line in Coconut source)
 
 
-__all__ = [  #189 (line in Coconut source)
-    "nonterminal",  #190 (line in Coconut source)
-    "Prod",  #191 (line in Coconut source)
-    "asProd",  #192 (line in Coconut source)
-    "terminal",  #193 (line in Coconut source)
-    "named",  #194 (line in Coconut source)
-    "alts",  #195 (line in Coconut source)
-    "Grammar",  #196 (line in Coconut source)
-    "rule",  #197 (line in Coconut source)
-    "runGrammar", "_coconut_op_U3c_U3f_U3e",  #198 (line in Coconut source)
-    "Terminal",  #200 (line in Coconut source)
-    "NonTerminal",  #201 (line in Coconut source)
-    "Alts",  #202 (line in Coconut source)
-    "Named"]  #203 (line in Coconut source)
+__all__ = [  #200 (line in Coconut source)
+    "nonterminal",  #201 (line in Coconut source)
+    "Prod",  #202 (line in Coconut source)
+    "asProd",  #203 (line in Coconut source)
+    "terminal",  #204 (line in Coconut source)
+    "named",  #205 (line in Coconut source)
+    "alts",  #206 (line in Coconut source)
+    "Grammar",  #207 (line in Coconut source)
+    "rule",  #208 (line in Coconut source)
+    "runGrammar", "_coconut_op_U3c_U3f_U3e",  #209 (line in Coconut source)
+    "Terminal",  #211 (line in Coconut source)
+    "NonTerminal",  #212 (line in Coconut source)
+    "Alts",  #213 (line in Coconut source)
+    "Named"]  #214 (line in Coconut source)

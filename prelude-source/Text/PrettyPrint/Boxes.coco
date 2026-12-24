@@ -92,14 +92,20 @@ def hcat(alignment: Alignment, boxes: Box$[]) -> Box:
     """hcat :: Foldable f => Alignment -> f Box -> Box"""
     row = tuple(boxes)
     height = max(map(.rows, row), default=0)
-    return Box(height, sum(map(.cols, row)), Row(tuple(map(alignVert$(alignment, height), row))))
+    return Box(
+        height, sum(map(.cols, row)), Row(tuple(map(alignVert$(alignment, height), row)))
+    )
 
 
 def vcat(alignment: Alignment, boxes: Box$[]) -> Box:
     """vcat :: Foldable f => Alignment -> f Box -> Box"""
     column = tuple(boxes)
     width = max(map(.cols, column), default=0)
-    return Box(sum(map(.rows, column)), width, Col(tuple(map(alignHoriz$(alignment, width), column))))
+    return Box(
+        sum(map(.rows, column)),
+        width,
+        Col(tuple(map(alignHoriz$(alignment, width), column))),
+    )
 
 
 def hsep(space: int, alignment: Alignment, boxes: Box$[]) -> Box =
@@ -215,10 +221,20 @@ def _fit[A](alignment: Alignment, filler: A, size: int, xs: A[]) -> T.List[A]:
     return [*padding, *kept, *[filler] * (size - len(padding) - len(kept))]
 
 
-def _fit_line(alignment: Alignment, cols: int, line: str) -> str = "".join(_fit(alignment, " ", cols, line))
+def _fit_line(
+    alignment: Alignment,
+    cols: int,
+    line: str,
+) -> str = "".join(_fit(alignment, " ", cols, line))
 
 
-def _resized(rows: int, cols: int, across: Alignment, down: Alignment, lines: T.List[str]) -> T.List[str] =
+def _resized(
+    rows: int,
+    cols: int,
+    across: Alignment,
+    down: Alignment,
+    lines: T.List[str],
+) -> T.List[str] =
     _fit(down, " " * cols, rows, [_fit_line(across, cols, line) for line in lines])
 
 

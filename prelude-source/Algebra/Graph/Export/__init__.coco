@@ -22,7 +22,11 @@ data Doc(parts: str[]):
     def __show__(self) -> str = show(render(self))
 
     def __eq__(self, other: object) -> bool =
-        other `isinstance` Doc and isEmpty(self) == isEmpty(other) and render(self) == render(other)
+        (
+            other `isinstance` Doc
+            and isEmpty(self) == isEmpty(other)
+            and render(self) == render(other)
+        )
 
     def __hash__(self) -> int = hash((isEmpty(self), render(self)))
 

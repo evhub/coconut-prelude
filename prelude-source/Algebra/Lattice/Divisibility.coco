@@ -25,7 +25,9 @@ data Divisibility(getDivisibility: int) from Newtype:
     @staticmethod
     def __bottom__() -> Divisibility = Divisibility(1)
 
-    def __leq__(self, other: Divisibility) -> bool = other.getDivisibility % self.getDivisibility == 0
+    def __leq__(self, other: Divisibility) -> bool = (
+        other.getDivisibility % self.getDivisibility == 0
+    )
 
 
 getDivisibility = .getDivisibility

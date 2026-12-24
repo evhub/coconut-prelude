@@ -13,7 +13,13 @@ they're run (Database.Esqueleto), and commands (Options.Applicative).
 import typing as T
 
 from prelude import *  # NOQA (everything in the Prelude)
-from prelude import operator <$>, operator <*>, operator <**>, operator >>>, operator >>>=
+from prelude import (
+    operator <$>,
+    operator <*>,
+    operator <**>,
+    operator >>>,
+    operator >>>=,
+)
 from prelude.base.io import unsafePerformIO
 import prelude.Database.Esqueleto as E
 from prelude.Database.Esqueleto import (
@@ -41,7 +47,12 @@ from prelude.Database.Esqueleto import (
     upsert,
     where_,
 )
-from prelude.Database.Esqueleto import operator ==., operator <., operator &&., operator =.
+from prelude.Database.Esqueleto import (
+    operator ==.,
+    operator <.,
+    operator &&.,
+    operator =.,
+)
 from prelude.Database.Persist.Sqlite import runSqlite
 from prelude.Data.Time import Day, addDays, getCurrentTime
 from prelude.Options.Applicative import (
@@ -89,7 +100,9 @@ async def lend(title: str, name: str, due: Day) -> SqlPersistT[Either[str, Unit]
             return pure(Left(f"{title} is already lent to {out[0]}"))
         case Just(found):
             member = await upsert(Member(name), [])
-            return insert_(Loan(found.entityKey, member.entityKey, due)) >>> pure(Right(()))
+            return insert_(Loan(found.entityKey, member.entityKey, due)) >>> pure(
+                Right(())
+            )
 
 
 @do
@@ -107,7 +120,10 @@ async def loans_of(title: str) -> SqlQuery[T.Any]:
 def give_back(title: str) -> SqlPersistT[int] =
     """How many loans of a book ended: 1, unless it wasn't lent."""
     E.updateCount(Loan, loan => set_(loan, [L.returned =. True]) >>> where_(
-        loan.returned ==. False, loan.book `E.in_` from_(Book).__bind__(b => where_(b.title ==. title) >>> pure(b.Id))
+        loan.returned ==. False,
+        loan.book `E.in_` from_(Book).__bind__(
+            b => where_(b.title ==. title) >>> pure(b.Id)
+        ),
     ))
 
 
@@ -118,7 +134,12 @@ async def books() -> SqlQuery[T.Any]:
     await groupBy(book.Id)
     await orderBy([asc(book.title)])
     return pure(
-        (book.title, book.author, E.count(loan.Id), max_(E.case_([(loan.returned ==. False, loan.due)], None)))
+        (
+            book.title,
+            book.author,
+            E.count(loan.Id),
+            max_(E.case_([(loan.returned ==. False, loan.due)], None)),
+        )
     )
 
 
@@ -155,7 +176,9 @@ def lend_for_weeks(title: str, name: str) -> Command =
 
 
 def return_book(title: str) -> Command =
-    today => give_back(title).__fmap__(n => Right([]) if n else Left(f"{title} isn't lent to anyone"))
+    today => give_back(title).__fmap__(
+        n => Right([]) if n else Left(f"{title} isn't lent to anyone")
+    )
 
 
 def list_books(today: Day) -> SqlPersistT[Either[str, T.List[str]]] =
@@ -166,16 +189,24 @@ def list_books(today: Day) -> SqlPersistT[Either[str, T.List[str]]] =
 
 
 def list_late(today: Day) -> SqlPersistT[Either[str, T.List[str]]] =
-    select(late(today)).__fmap__(rows => Right([f"{name}: {title}, due {show(due)}" for name, title, due in rows]))
+    select(late(today)).__fmap__(
+        rows => Right([f"{name}: {title}, due {show(due)}" for name, title, due in rows])
+    )
 
 
 title_arg, author_arg, name_arg = (
-    strArgument(metavar("TITLE")), strArgument(metavar("AUTHOR")), strArgument(metavar("NAME"))
+    strArgument(metavar("TITLE")),
+    strArgument(metavar("AUTHOR")),
+    strArgument(metavar("NAME")),
 )
 
 commands: Parser = hsubparser(mconcat([command(name, info(parser, progDesc(what))) for name, parser, what in [
     ("add", curried(add) <$> title_arg <*> author_arg, "Add a book"),
-    ("lend", curried(lend_for_weeks) <$> title_arg <*> name_arg, "Lend a book to someone for three weeks"),
+    (
+        "lend",
+        curried(lend_for_weeks) <$> title_arg <*> name_arg,
+        "Lend a book to someone for three weeks",
+    ),
     ("return", return_book <$> title_arg, "Take back a book"),
     ("books", pure(list_books), "List every book"),
     ("late", pure(list_late), "List who has books that they should have returned"),
@@ -185,13 +216,21 @@ commands: Parser = hsubparser(mconcat([command(name, info(parser, progDesc(what)
 @do
 async def run(path: str, what: Command) -> IO[Unit]:
     now = await getCurrentTime
-    result = await runSqlite(path, runMigrationSilent(migrateModels([Book, Member, Loan])) >>> what(now.utctDay))
+    result = await runSqlite(
+        path,
+        runMigrationSilent(migrateModels([Book, Member, Loan])) >>> what(now.utctDay),
+    )
     return either(die, mapM_$(putStrLn), result)
 
 
 arguments: Parser = curried(run) <$> strArgument(metavar("DATABASE")) <*> commands
 
-main: IO[Unit] = execParser(info(arguments <**> helper, progDesc("Keep a library's catalog and loans"))) >>>= ident
+main: IO[Unit] = (
+    execParser(
+        info(arguments <**> helper, progDesc("Keep a library's catalog and loans"))
+    )
+    >>>= ident
+)
 
 
 if __name__ == "__main__":

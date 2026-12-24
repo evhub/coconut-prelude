@@ -25,7 +25,10 @@ def test_containers() -> None:
     assert show(read("[1,2]", T.List[float])) == "[1.0,2.0]"
     assert read("[1,2]", T.Tuple[int, ...]) == (1, 2)
     assert show(read("fromList [1,2]", T.Set[float])) == show({1.0, 2.0})
-    assert show(read('fromList [("a",[1])]', type T.Dict[str, float[]])) == 'fromList [("a",[1.0])]'
+    assert (
+        show(read('fromList [("a",[1])]', type T.Dict[str, float[]]))
+        == 'fromList [("a",[1.0])]'
+    )
     assert read("fromList [(1,2)]", Edges) == frozenset({(1, 2)})
     assert read("fromList []", frozenset) == frozenset()
 
@@ -61,4 +64,6 @@ def test_unions() -> None:
 
 
 def test_errors() -> None:
-    assert readEither("[1,True]", T.List[int]) == Left("Prelude.read: no parse (expected int but got True)")
+    assert readEither("[1,True]", T.List[int]) == Left(
+        "Prelude.read: no parse (expected int but got True)"
+    )

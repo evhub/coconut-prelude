@@ -11,7 +11,14 @@ from prelude.Control.Monad.Catch import catch, finally_
 from prelude.Control.Monad.State import runStateT, get, modify
 from prelude.Control.Monad.Trans.Resource import *  # NOQA (every name)
 from prelude.Data.Acquire import (
-    Acquire, ReleaseEarly, ReleaseExceptionWith, ReleaseNormal, allocateAcquire, mkAcquire, mkAcquireType, with_,
+    Acquire,
+    ReleaseEarly,
+    ReleaseExceptionWith,
+    ReleaseNormal,
+    allocateAcquire,
+    mkAcquire,
+    mkAcquireType,
+    with_,
 )
 from prelude.tests.helpers import raised
 
@@ -42,14 +49,24 @@ def test_resources_are_freed() -> None:
 def test_failure() -> None:
     log, say = logging()
     failing = register(say("freed")) `seqM` liftIO(throwIO(ValueError("oh no")))
-    assert raised(() => unIO(runResourceT(failing))) `isinstance` ValueError and log == ["freed"]
+    assert raised(() => unIO(runResourceT(failing))) `isinstance` ValueError and log == [
+        "freed"
+    ]
     # freeing goes on after a failure, which is reported at the end
-    bad = register(say("last")) `seqM` register(throwIO(KeyError("a"))) `seqM` register(throwIO(KeyError("b")))
+    bad = (
+        register(say("last"))
+        `seqM` register(throwIO(KeyError("a")))
+        `seqM` register(throwIO(KeyError("b")))
+    )
     e: T.Any = raised(() => unIO(runResourceT(bad)))
     assert e `isinstance` ResourceCleanupException and log == ["freed", "last"]
-    assert (e.rceOriginalException, repr(e.rceFirstCleanupException)) == (nothing, "KeyError('b')")
+    assert (e.rceOriginalException, repr(e.rceFirstCleanupException)) == (
+        nothing, "KeyError('b')"
+    )
     assert [repr(x) for x in e.rceOtherCleanupExceptions] == ["KeyError('a')"]
-    also: T.Any = raised(() => unIO(runResourceT(bad `seqM` liftIO(throwIO(ValueError("c"))))))
+    also: T.Any = raised(
+        () => unIO(runResourceT(bad `seqM` liftIO(throwIO(ValueError("c")))))
+    )
     assert repr(also.rceOriginalException) == "Just(x=ValueError('c'))"
 
 
@@ -67,8 +84,12 @@ def test_in_a_stack() -> None:
     over = register(say("freed")) `seqM` modify((.+1)) `seqM` get
     assert unIO(runResourceT(runStateT(over, 1))) == (2, 2) and log == ["freed"]
     under = register(say("freed again")) `seqM` lift(modify((.+1)))
-    assert unIO(runStateT(runResourceT(under), 1))[1] == 2 and log == ["freed", "freed again"]
-    caught = catch(register(say("c")) `seqM` liftIO(throwIO(ValueError("x"))), e => pure(str(e)))
+    assert unIO(runStateT(runResourceT(under), 1))[1] == 2 and log == [
+        "freed", "freed again"
+    ]
+    caught = catch(
+        register(say("c")) `seqM` liftIO(throwIO(ValueError("x"))), e => pure(str(e))
+    )
     assert unIO(runResourceT(finally_(caught, liftIO(say("finally"))))) == "x"
     assert log == ["freed", "freed again", "finally", "c"]
 
@@ -97,9 +118,19 @@ def test_internal_state() -> None:
     assert log == []
     unIO(closeInternalState(state))
     assert log == ["freed"]
-    assert raised(() => unIO(runInternalState(register(say("x")), state))) `isinstance` InvalidAccess
     assert (
-        unIO(runResourceT(joinResourceT(register(say("outer")) `seqM` lift(register(say("inner")) `seqM` pure(1)))))
+        raised(() => unIO(runInternalState(register(say("x")), state)))
+        `isinstance` InvalidAccess
+    )
+    assert (
+        unIO(
+            runResourceT(
+                joinResourceT(
+                    register(say("outer"))
+                    `seqM` lift(register(say("inner")) `seqM` pure(1))
+                )
+            )
+        )
         == 1
     )
     assert log == ["freed", "inner", "outer"]
@@ -124,7 +155,10 @@ def test_acquire() -> None:
     assert unIO(try_(with_(both(), _ => throwIO(error)))) == Left(error)
     assert log[-2:] == ["free b", ("a", ReleaseExceptionWith(error))]
     # what was acquired first is freed if the second one fails
-    assert unIO(try_(with_(thing("a").__bind__(_ => liftIO(throwIO(error))), pure))) == Left(error)
+    assert (
+        unIO(try_(with_(thing("a").__bind__(_ => liftIO(throwIO(error))), pure)))
+        == Left(error)
+    )
     assert log[-1] == ("a", ReleaseExceptionWith(error))
 
     @do

@@ -93,7 +93,14 @@ def findRoot(maxSteps: int, tolerance: Tolerance, steps: T.Any$[]) -> Root[float
     """
     findRoot :: IterationStep a => Int -> Tolerance -> [a] -> Root Double
     """
-    next((r.x for r in map(matchRoot$(tolerance), steps |> .$[:maxSteps]) if r `isinstance` Just), SearchFailed())
+    next(
+        (
+            r.x
+            for r in map(matchRoot$(tolerance), steps |> .$[:maxSteps])
+            if r `isinstance` Just
+        ),
+        SearchFailed(),
+    )
 
 
 def _halfway(tolerance: Tolerance, a: float, b: float) -> Maybe[Root[float]] =
@@ -103,7 +110,10 @@ def _halfway(tolerance: Tolerance, a: float, b: float) -> Maybe[Root[float]] =
 # Ridders' method:
 
 
-data RiddersParam(riddersMaxIter: int = 100, riddersTol: Tolerance = RelTol(4 * m_epsilon)):
+data RiddersParam(
+    riddersMaxIter: int = 100,
+    riddersTol: Tolerance = RelTol(4 * m_epsilon),
+):
     """
     data RiddersParam = RiddersParam {riddersMaxIter :: Int, riddersTol :: Tolerance}
     """
@@ -151,26 +161,40 @@ def riddersIterations(bracket: (float; float), func: float -> float) -> RiddersS
         return (|RiddersRoot(high)|)
     elif f_low * f_high > 0:
         return (|RiddersNoBracket()|)
-    return (|RiddersInterval(low, high)|) :: _ridders_from(func, low, f_low, high, f_high)
+    return (|RiddersInterval(low, high)|) :: _ridders_from(
+        func, low, f_low, high, f_high
+    )
 
 
-def _ridders_from(func: float -> float, a: float, fa: float, b: float, fb: float) -> RiddersStep$[]:
+def _ridders_from(
+    func: float -> float,
+    a: float,
+    fa: float,
+    b: float,
+    fb: float,
+) -> RiddersStep$[]:
     m = (a + b) / 2
     fm = func(m)
     if fm == 0:
         return (|RiddersRoot(m)|)
-    n = m - _math.copysign(1.0, fb - fa) * (b - a) * 0.5 * fm / _math.sqrt(fm * fm - fa * fb)
+    n = m - _math.copysign(1.0, fb - fa) * (b - a) * 0.5 * fm / _math.sqrt(
+        fm * fm - fa * fb
+    )
     fn = func(n)
     if fn == 0:
         return (|RiddersRoot(n)|)
     inside = a < n < b
     x, fx, y, fy = (
         ((a, fa, m, fm) if fm * fa < 0 else (m, fm, b, fb)) if not inside
-        else (*sorted([(n, fn), (m, fm)])[0], *sorted([(n, fn), (m, fm)])[1]) if fn * fm < 0
+        else (
+            *sorted([(n, fn), (m, fm)])[0], *sorted([(n, fn), (m, fm)])[1]
+        ) if fn * fm < 0
         else (a, fa, n, fn) if fn * fa < 0
         else (n, fn, b, fb)
     )
-    return (|(RiddersInterval if inside else RiddersBisect)(x, y)|) :: _ridders_from(func, x, fx, y, fy)
+    return (|(RiddersInterval if inside else RiddersBisect)(x, y)|) :: _ridders_from(
+        func, x, fx, y, fy
+    )
 
 
 # Newton's method:
@@ -200,7 +224,9 @@ union NewtonStep:
             type(self, tolerance: Tolerance) -> Maybe[Root[float]]
             case(NewtonRoot(x), _) = Just(Found(x))
             case(NewtonNoBracket(), _) = Just(NotBracketed())
-            case(NewtonMove(x, y), tolerance) = Just(Found(y)) if withinTolerance(tolerance, x, y) else nothing
+            case(NewtonMove(x, y), tolerance) = (
+                Just(Found(y)) if withinTolerance(tolerance, x, y) else nothing
+            )
             case(NewtonBisection(a, b), tolerance) = _halfway(tolerance, a, b)
 
 
@@ -227,7 +253,11 @@ def newtonRaphsonIterations(bracket: (float; float; float), func: float -> (floa
         return (|NewtonRoot(high)|)
     elif f_low * f_high > 0:
         return (|NewtonNoBracket()|)
-    return _newton_from(func, high, start, low) if f_low > 0 else _newton_from(func, low, start, high)
+    return (
+        _newton_from(func, high, start, low)
+        if f_low > 0
+        else _newton_from(func, low, start, high)
+    )
 
 
 def _newton_from(func: float -> (float; float), a: float, x: float, b: float) -> NewtonStep$[]:
@@ -239,7 +269,9 @@ def _newton_from(func: float -> (float; float), a: float, x: float, b: float) ->
     y = x - f / slope if slope != 0 else _math.nan
     if (y - a) * (y - b) < 0:
         return (|NewtonMove(x, y)|) :: _newton_from(func, new_a, y, new_b)
-    return (|NewtonBisection(new_a, new_b)|) :: _newton_from(func, new_a, (new_a + new_b) / 2, new_b)
+    return (|NewtonBisection(new_a, new_b)|) :: _newton_from(
+        func, new_a, (new_a + new_b) / 2, new_b
+    )
 
 
 __all__ = [

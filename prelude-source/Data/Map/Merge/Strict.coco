@@ -99,7 +99,10 @@ def filterAMissing(pred: (T.Any, T.Any) -> T.Any) -> WhenMissing =
     WhenMissing((k, x) => fmap(keep => Just(x) if keep else nothing, pred(k, x)), True)
 
 
-def whenMissing(func: (T.Any, T.Any) -> T.Any, func_all: _Map -> T.Any = ident) -> WhenMissing =
+def whenMissing(
+    func: (T.Any, T.Any) -> T.Any,
+    func_all: _Map -> T.Any = ident,
+) -> WhenMissing =
     """
     whenMissing :: (k -> x -> f (Maybe y)) -> (Map k x -> f (Map k y)) -> WhenMissing f k x y
     -- traverseMaybeMissing(func) (func_all is supposed to be a faster way
@@ -178,7 +181,10 @@ def contramapFirstWhenMatched(func: T.Any -> T.Any, tactic: WhenMatched) -> When
     WhenMatched((k, x, y) => tactic.run(k, func(x), y), tactic.applicative)
 
 
-def contramapSecondWhenMatched(func: T.Any -> T.Any, tactic: WhenMatched) -> WhenMatched =
+def contramapSecondWhenMatched(
+    func: T.Any -> T.Any,
+    tactic: WhenMatched,
+) -> WhenMatched =
     """
     contramapSecondWhenMatched :: (b -> a) -> WhenMatched f k x a z -> WhenMatched f k x b z
     """
@@ -188,13 +194,26 @@ def contramapSecondWhenMatched(func: T.Any -> T.Any, tactic: WhenMatched) -> Whe
 # Running merges:
 
 
-def _steps(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, m2: _Map) -> T.List[T.Any] =
+def _steps(
+    only1: WhenMissing,
+    only2: WhenMissing,
+    both: WhenMatched,
+    m1: _Map,
+    m2: _Map,
+) -> T.List[T.Any] =
     """Each key, in ascending order, with its tactic and the arguments to run it on."""
     [(k, _step(only1, only2, both, m1, m2, k)) for k in sorted({*m1, *m2})]
 
 
 case def _step:
-    type(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, m2: _Map, k: T.Any) -> T.Any
+    type(
+        only1: WhenMissing,
+        only2: WhenMissing,
+        both: WhenMatched,
+        m1: _Map,
+        m2: _Map,
+        k: T.Any,
+    ) -> T.Any
     case(_, _, both, m1, m2, k if k in m1 and k in m2) = (both, (k, m1[k], m2[k]))
     case(only1, _, _, m1, _, k if k in m1) = (only1, (k, m1[k]))
     case(_, only2, _, _, m2, k) = (only2, (k, m2[k]))
@@ -213,20 +232,38 @@ case def _run_pure:
         )
 
 
-def merge(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, m2: _Map) -> _Map =
+def merge(
+    only1: WhenMissing,
+    only2: WhenMissing,
+    both: WhenMatched,
+    m1: _Map,
+    m2: _Map,
+) -> _Map =
     """
     merge :: Ord k => SimpleWhenMissing k a c -> SimpleWhenMissing k b c -> SimpleWhenMatched k a b c -> Map k a -> Map k b -> Map k c
     -- runs only1 on the keys only in m1, only2 on those only in m2, and both
     --  on those in both
     """
-    _collect((k, _run_pure(tactic, args)) for k, (tactic, args) in _steps(only1, only2, both, m1, m2))
+    _collect(
+        (k, _run_pure(tactic, args))
+        for k, (tactic, args) in _steps(only1, only2, both, m1, m2)
+    )
 
 
-def _run_applicative(tactic: WhenMissing | WhenMatched, args: T.Tuple[T.Any, ...]) -> T.Any =
+def _run_applicative(
+    tactic: WhenMissing | WhenMatched,
+    args: T.Tuple[T.Any, ...],
+) -> T.Any =
     tactic.run(*args) if tactic.applicative else pure(tactic.run(*args))
 
 
-def mergeA(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, m2: _Map) -> T.Any =
+def mergeA(
+    only1: WhenMissing,
+    only2: WhenMissing,
+    both: WhenMatched,
+    m1: _Map,
+    m2: _Map,
+) -> T.Any =
     """
     mergeA :: (Applicative f, Ord k) => WhenMissing f k a c -> WhenMissing f k b c -> WhenMatched f k a b c -> Map k a -> Map k b -> f (Map k c)
     -- merge with Applicative tactics, run in ascending key order

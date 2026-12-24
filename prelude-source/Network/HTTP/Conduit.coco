@@ -65,7 +65,8 @@ def simpleHttp(url: str) -> IO[bytes] =
     -- throws an HttpExceptionRequest unless the status is one of success
     """
     withManager(tlsManagerSettings, manager => (
-        asTypeOf(parseUrlThrow(url), _an_io) `bind` (req => \fmap(.responseBody, httpLbs(req, manager)))
+        asTypeOf(parseUrlThrow(url), _an_io)
+        `bind` (req => \fmap(.responseBody, httpLbs(req, manager)))
     ))
 
 
@@ -84,7 +85,8 @@ def _gives_source(source: Source[bytes]) -> GivesPopper =
 
 def _pop_source(state: InternalState, ref: T.Any) -> Popper =
     readIORef(ref) `bind` (sealed => (
-        runInternalState(unconsM(sealed), state) `bind` maybe$(IO.__pure__(b""), _popped$(state, ref))
+        runInternalState(unconsM(sealed), state)
+        `bind` maybe$(IO.__pure__(b""), _popped$(state, ref))
     ))
 
 
@@ -93,7 +95,9 @@ case def _popped:
     type(state: InternalState, ref: T.Any, found: (bytes; T.Any)) -> Popper
     # (an empty piece would be the end)
     case(state, ref, (piece, rest)) =
-        writeIORef(ref, rest) `bind` ((_) => IO.__pure__(piece) if piece else _pop_source(state, ref))
+        writeIORef(ref, rest) `bind` (
+            (_) => IO.__pure__(piece) if piece else _pop_source(state, ref)
+        )
 
 
 def requestBodySource(size: int, source: Source[bytes]) -> _RequestBody =

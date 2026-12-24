@@ -41,9 +41,13 @@ data Tambara(runTambara: T.Any) from Rmapped, Wrapper:
     @staticmethod
     def __arr__(func: T.Any -> T.Any) -> Tambara = Tambara(_on_first(func))
 
-    def __andThen__(self, other: Tambara) -> Tambara = Tambara(self.runTambara `andThen` other.runTambara)
+    def __andThen__(self, other: Tambara) -> Tambara = Tambara(
+        self.runTambara `andThen` other.runTambara
+    )
 
-    def __left__(self) -> Tambara = Tambara(dimap(_distributed, _factored, left_(self.runTambara)))
+    def __left__(self) -> Tambara = Tambara(
+        dimap(_distributed, _factored, left_(self.runTambara))
+    )
 
     def __bifmap__(self, nat: T.Any -> T.Any) -> Tambara = Tambara(nat(self.runTambara))
 
@@ -108,7 +112,9 @@ data Pastro(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any) from Rm
             (def ((a, c)) => (def (x, z) => (x, (z, c)))(*self.before(a))),
         )
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> Pastro = self |> ._replace(inner=nat(self.inner))
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Pastro = self |> ._replace(
+        inner=nat(self.inner)
+    )
 
     @staticmethod
     def __bireturn__(p: T.Any) -> Pastro = Pastro(.[0], p, _with_unit)
@@ -147,9 +153,13 @@ data Cotambara(nat: T.Any -> T.Any, inner: T.Any) from Within, Rmapped:
     -- the cofree Costrong profunctor
     """
 
-    def __within__(self, func: T.Any -> T.Any) -> Cotambara = Cotambara(self.nat, func(self.inner))
+    def __within__(self, func: T.Any -> T.Any) -> Cotambara = Cotambara(
+        self.nat, func(self.inner)
+    )
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> Cotambara = Cotambara(self.nat ..> nat, self.inner)
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Cotambara = Cotambara(
+        self.nat ..> nat, self.inner
+    )
 
     def __biextract__(self) -> T.Any = self.nat(self.inner)
 
@@ -176,9 +186,13 @@ data Copastro(runCopastro: (T.Any -> T.Any) -> T.Any) from Within, Rmapped, Wrap
     -- the free Costrong profunctor
     """
 
-    def __within__(self, func: T.Any -> T.Any) -> Copastro = Copastro(self.runCopastro ..> func)
+    def __within__(self, func: T.Any -> T.Any) -> Copastro = Copastro(
+        self.runCopastro ..> func
+    )
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> Copastro = Copastro(n => self.runCopastro(nat ..> n))
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Copastro = Copastro(
+        n => self.runCopastro(nat ..> n)
+    )
 
     @staticmethod
     def __bireturn__(p: T.Any) -> Copastro = Copastro(n => n(p))

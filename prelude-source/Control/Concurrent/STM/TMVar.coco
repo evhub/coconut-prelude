@@ -8,7 +8,15 @@ from prelude.base.classes import seqM, bind, \fmap
 from prelude.base.types import Unit, Maybe, Just, nothing
 from prelude.base.io import IO
 from prelude.System.Mem.Weak import Weak
-from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, retry, check
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    newTVar,
+    readTVar,
+    writeTVar,
+    retry,
+    check,
+)
 
 
 data TMVar[A](tvar: TVar[Maybe[A]]):
@@ -54,7 +62,9 @@ def takeTMVar[A](m: TMVar[A]) -> STM[A] =
     -- empties m, retrying while it's empty
     """
     readTVar(m.tvar) `bind` (
-        x => writeTVar(m.tvar, nothing) `seqM` STM.__pure__(x.x) if x `isinstance` Just else retry
+        x => writeTVar(m.tvar, nothing) `seqM` STM.__pure__(
+            x.x
+        ) if x `isinstance` Just else retry
     )
 
 
@@ -78,7 +88,9 @@ def tryPutTMVar[A](m: TMVar[A], value: A) -> STM[bool] =
     tryPutTMVar :: TMVar a -> a -> STM Bool
     """
     readTVar(m.tvar) `bind` (
-        x => STM.__pure__(False) if x `isinstance` Just else writeTVar(m.tvar, Just(value)) `seqM` STM.__pure__(True)
+        x => STM.__pure__(False) if x `isinstance` Just else writeTVar(
+            m.tvar, Just(value)
+        ) `seqM` STM.__pure__(True)
     )
 
 

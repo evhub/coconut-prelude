@@ -38,18 +38,29 @@ case def convertToBase:
     case(Base64(), b) = base64.b64encode(convert(b))
     case(Base64URLUnpadded(), b) = base64.urlsafe_b64encode(convert(b)).rstrip(b"=")
     case(Base64OpenBSD(), b) = (
-        base64.b64encode(convert(b)).rstrip(b"=").translate(bytes.maketrans(_standard, _openbsd))
+        base64.b64encode(convert(b))
+        .rstrip(b"=")
+        .translate(bytes.maketrans(_standard, _openbsd))
     )
 
 
 def _decoded(
-    name: str, digits: bytes, is_length: int -> bool, decode: bytes -> bytes, b: bytes, padding: int = 0
+    name: str,
+    digits: bytes,
+    is_length: int -> bool,
+    decode: bytes -> bytes,
+    b: bytes,
+    padding: int = 0,
 ) -> Either[str, bytes]:
     """Decodes b, the last of which is padding, if everything else in it is one of the digits."""
     if not is_length(len(b)):
         return Left(f"{name}: input: invalid length")
     wrong = [i for i, x in enumerate(b[: len(b) - padding]) if x not in digits]
-    return Left(f"{name}: input: invalid encoding at offset: {wrong[0]}") if wrong else Right(decode(b))
+    return (
+        Left(f"{name}: input: invalid encoding at offset: {wrong[0]}")
+        if wrong
+        else Right(decode(b))
+    )
 
 
 def _padding(most: int, b: bytes) -> int = min(most, len(b) - len(b.rstrip(b"=")))
@@ -74,7 +85,13 @@ case def convertFromBase:
     """
     type(base: Base, b: ByteArrayAccess) -> Either[str, bytes]
     case(Base16(), b) =
-        _decoded("base16", b"0123456789abcdefABCDEF", _multiple(2), base64.b16decode$(?, casefold=True), convert(b))
+        _decoded(
+            "base16",
+            b"0123456789abcdefABCDEF",
+            _multiple(2),
+            base64.b16decode$(?, casefold=True),
+            convert(b),
+        )
     case(Base32(), b) = _decoded(
         "base32",
         _upper + b"234567",
@@ -84,15 +101,28 @@ case def convertFromBase:
         _base32_padding[_padding(6, convert(b))]
     )
     case(Base64(), b) =
-        _decoded("base64", _standard, _multiple(4), base64.b64decode, convert(b), _padding(2, convert(b)))
+        _decoded(
+            "base64",
+            _standard,
+            _multiple(4),
+            base64.b64decode,
+            convert(b),
+            _padding(2, convert(b)),
+        )
     case(Base64URLUnpadded(), b) = _decoded(
-        "base64URL unpadded", _standard[:-2] + b"-_", _unpadded, _padded ..> base64.urlsafe_b64decode, convert(b)
+        "base64URL unpadded",
+        _standard[:-2] + b"-_",
+        _unpadded,
+        _padded ..> base64.urlsafe_b64decode,
+        convert(b),
     )
     case(Base64OpenBSD(), b) = _decoded(
         "base64 unpadded",
         _openbsd,
         _unpadded,
-        x => base64.b64decode(_padded(x.translate(bytes.maketrans(_openbsd, _standard)))),
+        x => base64.b64decode(
+            _padded(x.translate(bytes.maketrans(_openbsd, _standard)))
+        ),
         convert(b),
     )
 

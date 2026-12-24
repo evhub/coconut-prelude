@@ -13,7 +13,13 @@ import typing as T
 from prelude.base.classes import \fmap, pure
 from prelude.base.io import IO
 from prelude.base.types import Maybe, Unit
-from prelude.Control.Concurrent.MVar import MVar, modifyMVar, modifyMVar_, newMVar, readMVar
+from prelude.Control.Concurrent.MVar import (
+    MVar,
+    modifyMVar,
+    modifyMVar_,
+    newMVar,
+    readMVar,
+)
 from prelude.Data.Cache.LRU import LRU
 import prelude.Data.Cache.LRU as LRU_
 
@@ -97,14 +103,20 @@ def pop[K, V](cache: AtomicLRU[K, V]) -> IO[Maybe[(K; V)]] =
     _changing(LRU_.pop, cache)
 
 
-def modifyAtomicLRU[K, V](func: LRU[K, V] -> LRU[K, V], cache: AtomicLRU[K, V]) -> IO[Unit] =
+def modifyAtomicLRU[K, V](
+    func: LRU[K, V] -> LRU[K, V],
+    cache: AtomicLRU[K, V],
+) -> IO[Unit] =
     """
     modifyAtomicLRU :: (LRU key val -> LRU key val) -> AtomicLRU key val -> IO ()
     """
     modifyAtomicLRU_(func ..> pure, cache)
 
 
-def modifyAtomicLRU_[K, V](func: LRU[K, V] -> IO[LRU[K, V]], cache: AtomicLRU[K, V]) -> IO[Unit] =
+def modifyAtomicLRU_[K, V](
+    func: LRU[K, V] -> IO[LRU[K, V]],
+    cache: AtomicLRU[K, V],
+) -> IO[Unit] =
     """
     modifyAtomicLRU' :: (LRU key val -> IO (LRU key val)) -> AtomicLRU key val -> IO ()
     """

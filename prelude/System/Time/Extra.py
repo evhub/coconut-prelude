@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x830d15a5
+# __coconut_hash__ = 0x47f06aec
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/System/Time/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -128,63 +128,67 @@ def timeout(seconds: float, action: IO[_coconut_typevar_A_0]) -> IO[Maybe[_cocon
     timeout :: Seconds -> IO a -> IO (Maybe a)
     -- Nothing if action takes longer than that
     """  #30 (line in Coconut source)
-    if seconds > 0:  #31 (line in Coconut source)
-        return _coconut_tail_call_of(_Timeout.timeout)(max(round(seconds * 10**6), 1), action)  #31 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: nothing)  #31 (line in Coconut source)
+    if seconds > 0:  #33 (line in Coconut source)
+        return _coconut_tail_call_of(_Timeout.timeout)(max(round(seconds * 10**6), 1), action)  #32 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: nothing)  #34 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeout)  #26 (line in Coconut source)
 
 
-@_coconut_tco  #34 (line in Coconut source)
-def showDuration(seconds: float) -> str:  #34 (line in Coconut source)
+@_coconut_tco  #38 (line in Coconut source)
+def showDuration(seconds: float) -> str:  #38 (line in Coconut source)
     """
     showDuration :: Seconds -> String
     -- showDuration(3.435) == "3.44s", showDuration(623.8) == "10m24s"
-    """  #38 (line in Coconut source)
-    def _coconut_where_parts_0(x: float, big: str, small: str) -> str:  #44 (line in Coconut source)
-        _coconut_where_total_0 = round(x)  #46 (line in Coconut source)
+    """  #42 (line in Coconut source)
+    def _coconut_where_parts_0(x: float, big: str, small: str) -> str:  #48 (line in Coconut source)
+        _coconut_where_total_0 = round(x)  #50 (line in Coconut source)
 
 
 #: offsetTime :: IO (IO Seconds)
 #: -- run it once to start, and then run what it gives to get the time since then
-        return f"{_coconut_where_total_0 // 60}{big}{_coconut_where_total_0 % 60:02}{small}"  #45 (line in Coconut source)
+        return f"{_coconut_where_total_0 // 60}{big}{_coconut_where_total_0 % 60:02}{small}"  #49 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_parts_0, None, lambda: {"float": lambda: float, "str": lambda: str})  #44 (line in Coconut source)
-
-
-    if seconds >= 3600:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(_coconut_where_parts_0)(seconds / 60, "h", "m")  #40 (line in Coconut source)
-    if seconds >= 60:  #41 (line in Coconut source)
-        return _coconut_tail_call_of(_coconut_where_parts_0)(seconds, "m", "s")  #41 (line in Coconut source)
-    return showDP(2, seconds) + "s"  #42 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showDuration)  #34 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_parts_0, None, lambda: {"float": lambda: float, "str": lambda: str})  #48 (line in Coconut source)
 
 
-offsetTime: IO[IO[float]] = (fmap)(lambda start: IO(lambda: _time.monotonic() - start), IO(_time.monotonic))  #51 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
+    if seconds >= 3600:  #44 (line in Coconut source)
+        return _coconut_tail_call_of(_coconut_where_parts_0)(seconds / 60, "h", "m")  #44 (line in Coconut source)
+    if seconds >= 60:  #45 (line in Coconut source)
+        return _coconut_tail_call_of(_coconut_where_parts_0)(seconds, "m", "s")  #45 (line in Coconut source)
+    return showDP(2, seconds) + "s"  #46 (line in Coconut source)
 
-offsetTimeIncrease = offsetTime  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showDuration)  #38 (line in Coconut source)
 
 
-@_coconut_tco  #56 (line in Coconut source)
-def duration(action: T.Any) -> T.Any:  #56 (line in Coconut source)
+offsetTime: IO[IO[float]] = (fmap)(  #55 (line in Coconut source)
+    lambda start:  #56 (line in Coconut source)
+    IO(lambda: _time.monotonic() -  #55 (line in Coconut source)
+    start), IO(_time.monotonic))  #56 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #55 (line in Coconut source)
+
+offsetTimeIncrease = offsetTime  #59 (line in Coconut source)
+
+
+@_coconut_tco  #62 (line in Coconut source)
+def duration(action: T.Any) -> T.Any:  #62 (line in Coconut source)
     """
     duration :: MonadIO m => m a -> m (Seconds, a)
     -- how long action takes, with its result
-    """  #60 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(liftIO(offsetTime), (lambda time: (bind)(action, (lambda x: (bind)(liftIO(time), (lambda t: pure((t, x))))))))  #61 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(liftIO(offsetTime),  #67 (line in Coconut source)
+        (lambda time: (bind)(action, (lambda x: (bind)(liftIO(time), (lambda t: pure((t, x))))))))  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(duration)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(duration)  #62 (line in Coconut source)
 
 
-__all__ = [  #64 (line in Coconut source)
-    "Seconds",  #65 (line in Coconut source)
-    "sleep",  #66 (line in Coconut source)
-    "timeout",  #67 (line in Coconut source)
-    "showDuration",  #68 (line in Coconut source)
-    "offsetTime",  #69 (line in Coconut source)
-    "offsetTimeIncrease",  #70 (line in Coconut source)
-    "duration"]  #71 (line in Coconut source)
+__all__ = [  #72 (line in Coconut source)
+    "Seconds",  #73 (line in Coconut source)
+    "sleep",  #74 (line in Coconut source)
+    "timeout",  #75 (line in Coconut source)
+    "showDuration",  #76 (line in Coconut source)
+    "offsetTime",  #77 (line in Coconut source)
+    "offsetTimeIncrease",  #78 (line in Coconut source)
+    "duration"]  #79 (line in Coconut source)

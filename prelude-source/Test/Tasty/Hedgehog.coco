@@ -32,19 +32,35 @@ from prelude.Hedgehog.Internal.Property import (
     withSkip, withTests,
 )
 from prelude.Hedgehog.Internal.Report import (
-    Failed, GaveUp, OK, Progress as HedgehogProgress, Report, Result as HedgehogResult, Running, paintNothing,
+    Failed,
+    GaveUp,
+    OK,
+    Progress as HedgehogProgress,
+    Report,
+    Result as HedgehogResult,
+    Running,
+    paintNothing,
     renderResult,
 )
 from prelude.Hedgehog.Internal.Runner import checkReport
 from prelude.Hedgehog.Internal.Seed import Seed, random
 from prelude.Test.Tasty.Core import testGroup
-from prelude.Test.Tasty.Options import IsOption, Option, OptionSet, lookupOption, safeRead, safeReadBool
+from prelude.Test.Tasty.Options import (
+    IsOption,
+    Option,
+    OptionSet,
+    lookupOption,
+    safeRead,
+    safeReadBool,
+)
 from prelude.Test.Tasty.Providers import (
     IsTest, Progress, Result, TestName, TestTree, singleTest, testFailed, testPassed,
 )
 
 
-def _number(tp: T.Any, text: str) -> Maybe[T.Any] = safeRead(int, text.replace("_", "")) |> fmap$(Just ..> tp)
+def _number(tp: T.Any, text: str) -> Maybe[T.Any] = (
+    safeRead(int, text.replace("_", "")) |> fmap$(Just ..> tp)
+)
 
 
 data HedgehogReplay(replay: Maybe[(Skip; Seed)]) from IsOption:
@@ -79,7 +95,9 @@ data HedgehogShowReplay(isShowing: bool) from IsOption:
     def __defaultValue__() -> HedgehogShowReplay = HedgehogShowReplay(True)
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[HedgehogShowReplay] = safeReadBool(text) |> fmap$(HedgehogShowReplay)
+    def __parseValue__(text: str) -> Maybe[HedgehogShowReplay] = (
+        safeReadBool(text) |> fmap$(HedgehogShowReplay)
+    )
 
 
 data HedgehogTestLimit(limit: Maybe[int]) from IsOption:
@@ -87,13 +105,17 @@ data HedgehogTestLimit(limit: Maybe[int]) from IsOption:
     newtype HedgehogTestLimit = HedgehogTestLimit (Maybe TestLimit)
     """
     __optionName__ = "hedgehog-tests"
-    __optionHelp__ = "Number of successful test cases required before Hedgehog will pass a test"
+    __optionHelp__ = (
+        "Number of successful test cases required before Hedgehog will pass a test"
+    )
 
     @staticmethod
     def __defaultValue__() -> HedgehogTestLimit = HedgehogTestLimit(nothing)
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[HedgehogTestLimit] = _number(HedgehogTestLimit, text)
+    def __parseValue__(text: str) -> Maybe[HedgehogTestLimit] = _number(
+        HedgehogTestLimit, text
+    )
 
 
 data HedgehogDiscardLimit(limit: Maybe[int]) from IsOption:
@@ -107,7 +129,9 @@ data HedgehogDiscardLimit(limit: Maybe[int]) from IsOption:
     def __defaultValue__() -> HedgehogDiscardLimit = HedgehogDiscardLimit(nothing)
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[HedgehogDiscardLimit] = _number(HedgehogDiscardLimit, text)
+    def __parseValue__(text: str) -> Maybe[HedgehogDiscardLimit] = _number(
+        HedgehogDiscardLimit, text
+    )
 
 
 data HedgehogShrinkLimit(limit: Maybe[int]) from IsOption:
@@ -121,7 +145,9 @@ data HedgehogShrinkLimit(limit: Maybe[int]) from IsOption:
     def __defaultValue__() -> HedgehogShrinkLimit = HedgehogShrinkLimit(nothing)
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[HedgehogShrinkLimit] = _number(HedgehogShrinkLimit, text)
+    def __parseValue__(text: str) -> Maybe[HedgehogShrinkLimit] = _number(
+        HedgehogShrinkLimit, text
+    )
 
 
 data HedgehogShrinkRetries(limit: Maybe[int]) from IsOption:
@@ -135,7 +161,9 @@ data HedgehogShrinkRetries(limit: Maybe[int]) from IsOption:
     def __defaultValue__() -> HedgehogShrinkRetries = HedgehogShrinkRetries(nothing)
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[HedgehogShrinkRetries] = _number(HedgehogShrinkRetries, text)
+    def __parseValue__(text: str) -> Maybe[HedgehogShrinkRetries] = _number(
+        HedgehogShrinkRetries, text
+    )
 
 
 _limits = (
@@ -156,13 +184,24 @@ def _configured(options: OptionSet, prop: Property) -> Property =
 
 case def _outcome:
     """A test's result, from Hedgehog's."""
-    type(name: TestName, show_replay: bool, report: Report[HedgehogResult], result: HedgehogResult) -> Result
+    type(
+        name: TestName,
+        show_replay: bool,
+        report: Report[HedgehogResult],
+        result: HedgehogResult,
+    ) -> Result
     case(_, _, report, OK()) = testPassed(_without_icon(report))
-    case(name, _, report, GaveUp()) = testFailed(renderResult(paintNothing, name, report))
+    case(name, _, report, GaveUp()) = testFailed(
+        renderResult(paintNothing, name, report)
+    )
     case(name, show_replay, report, Failed(failed)) = testFailed(
         renderResult(paintNothing, name, report) + (replay if show_replay else "")
     ) where:
-        skip = skipCompress(SkipToShrink(report.reportTests, report.reportDiscards, failed.failureShrinkPath))
+        skip = skipCompress(
+            SkipToShrink(
+                report.reportTests, report.reportDiscards, failed.failureShrinkPath
+            )
+        )
         seed = f"Seed {report.reportSeed.seedValue} {report.reportSeed.seedGamma}"
         replay = (
             f"\nUse '--pattern \"{name}\" --hedgehog-replay \"{skip} {seed}\"' to reproduce from the command-line."
@@ -174,7 +213,11 @@ def _without_icon(report: Report[HedgehogResult]) -> str =
 
 
 case def _progress:
-    type(limit: int, report: Report[HedgehogProgress], status: HedgehogProgress) -> Progress
+    type(
+        limit: int,
+        report: Report[HedgehogProgress],
+        status: HedgehogProgress,
+    ) -> Progress
     case(limit, report, Running()) = Progress("", report.reportTests / max(limit, 1))
     case(_, _, status) = Progress(f"Shrinking ({status.failure.failureShrinks})", 0.0)
 
@@ -199,10 +242,15 @@ data HP(name: TestName, prop: Property) from IsTest:
         replayed = maybe(prop, (found => withSkip(found[0], prop)), replay)
         return maybe(random, (found => IO.__pure__(found[1])), replay).__bind__(seed => checkReport(
             replayed.propertyConfig, 0, seed, replayed.propertyTest,
-            progress => unIO(report(_progress(limit, progress, progress.reportStatus))) |> const(None),
+            progress => unIO(
+                report(_progress(limit, progress, progress.reportStatus))
+            ) |> const(None),
         )).__fmap__(
             found => _outcome(
-                self.name, lookupOption(HedgehogShowReplay, options).isShowing, found, found.reportStatus
+                self.name,
+                lookupOption(HedgehogShowReplay, options).isShowing,
+                found,
+                found.reportStatus,
             )
         )
 
@@ -214,7 +262,11 @@ def testProperty(name: TestName, prop: Property) -> TestTree =
     singleTest(name, HP(name, prop))
 
 
-def testPropertyNamed(name: TestName, prop_name: PropertyName, prop: Property) -> TestTree =
+def testPropertyNamed(
+    name: TestName,
+    prop_name: PropertyName,
+    prop: Property,
+) -> TestTree =
     """
     testPropertyNamed :: TestName -> PropertyName -> Property -> TestTree
     -- prop_name is what the property is called in the program, which a
@@ -228,7 +280,10 @@ def fromGroup(group: Group) -> TestTree =
     fromGroup :: Group -> TestTree
     -- fromGroup(discover()), for example
     """
-    testGroup(group.groupName, [testProperty(name, prop) for name, prop in group.groupProperties])
+    testGroup(
+        group.groupName,
+        [testProperty(name, prop) for name, prop in group.groupProperties],
+    )
 
 
 __all__ = [

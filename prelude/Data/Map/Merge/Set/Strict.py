@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9ac22cc7
+# __coconut_hash__ = 0xa964c852
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Data/Map/Merge/Set/Strict.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -241,113 +241,124 @@ def filterAMatched(pred: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> Whe
     """
     filterAMatched :: Applicative f => (k -> x -> f Bool) -> WhenMatched f k x x
     """  #104 (line in Coconut source)
-    return _coconut_tail_call_of(WhenMatched)(lambda k, x, _: fmap(lambda keep: Just(x) if keep else nothing, pred(k, x)), True)  #105 (line in Coconut source)
+    return _coconut_tail_call_of(WhenMatched)(  #105 (line in Coconut source)
+        lambda k, x, _: fmap(lambda keep: Just(x) if keep else nothing, pred(k, x)), True)  #106 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterAMatched)  #101 (line in Coconut source)
 
 
-@_coconut_tco  #108 (line in Coconut source)
-def traverseMatched(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> WhenMatched:  #108 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def traverseMatched(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> WhenMatched:  #110 (line in Coconut source)
     """
     traverseMatched :: Applicative f => (k -> x -> f y) -> WhenMatched f k x y
-    """  #111 (line in Coconut source)
-    return _coconut_tail_call_of(WhenMatched)(lambda k, x, _: fmap(Just, func(k, x)), True)  #112 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    return _coconut_tail_call_of(WhenMatched)(lambda k, x, _: fmap(Just, func(k, x)), True)  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseMatched)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseMatched)  #110 (line in Coconut source)
 
 
-@_coconut_tco  #115 (line in Coconut source)
-def traverseMaybeMatched(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> WhenMatched:  #115 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def traverseMaybeMatched(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> WhenMatched:  #117 (line in Coconut source)
     """
     traverseMaybeMatched :: (k -> x -> f (Maybe y)) -> WhenMatched f k x y
-    """  #118 (line in Coconut source)
-    return _coconut_tail_call_of(WhenMatched)(lambda k, x, _: func(k, x), True)  #119 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    return _coconut_tail_call_of(WhenMatched)(lambda k, x, _: func(k, x), True)  #121 (line in Coconut source)
 
 
 # Running merges:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseMaybeMatched)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseMaybeMatched)  #117 (line in Coconut source)
 
 
-@_coconut_tco  #125 (line in Coconut source)
-def merge(only_map: WhenMissing, only_set: WhenMissing, both: WhenMatched, m: _Map, s: T.AbstractSet[T.Any]) -> _Map:  #125 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
+def merge(  #127 (line in Coconut source)
+    only_map: WhenMissing,  #128 (line in Coconut source)
+    only_set: WhenMissing,  #129 (line in Coconut source)
+    both: WhenMatched,  #130 (line in Coconut source)
+    m: _Map,  #131 (line in Coconut source)
+    s: T.AbstractSet[T.Any]  #132 (line in Coconut source)
+    ) -> _Map:  #133 (line in Coconut source)
     """
     merge :: Ord k => SimpleWhenMissing k a b -> SimpleWhenMissingSet k b -> SimpleWhenMatched k a b -> Map k a -> Set k -> Map k b
-    """  #128 (line in Coconut source)
-    return _coconut_tail_call_of(_M.merge)(only_map, only_set, both, m, fromSet(const(()), s))  #129 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return _coconut_tail_call_of(_M.merge)(only_map, only_set, both, m, fromSet(const(()), s))  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(merge)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(merge)  #127 (line in Coconut source)
 
 
-@_coconut_tco  #132 (line in Coconut source)
-def mergeA(  #132 (line in Coconut source)
-    only_map: WhenMissing, only_set: WhenMissing, both: WhenMatched, m: _Map, s: T.AbstractSet[T.Any]  #133 (line in Coconut source)
-    ) -> T.Any:  #134 (line in Coconut source)
+@_coconut_tco  #140 (line in Coconut source)
+def mergeA(  #140 (line in Coconut source)
+    only_map: WhenMissing,  #141 (line in Coconut source)
+    only_set: WhenMissing,  #142 (line in Coconut source)
+    both: WhenMatched,  #143 (line in Coconut source)
+    m: _Map,  #144 (line in Coconut source)
+    s: T.AbstractSet[T.Any]  #145 (line in Coconut source)
+    ) -> T.Any:  #146 (line in Coconut source)
     """
     mergeA :: (Applicative f, Ord k) => WhenMissing f k a b -> WhenMissingSet f k b -> WhenMatched f k a b -> Map k a -> Set k -> f (Map k b)
-    """  #137 (line in Coconut source)
-    return _coconut_tail_call_of(_M.mergeA)(only_map, only_set, both, m, fromSet(const(()), s))  #138 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return _coconut_tail_call_of(_M.mergeA)(only_map, only_set, both, m, fromSet(const(()), s))  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeA)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeA)  #140 (line in Coconut source)
 
 
-@_coconut_tco  #141 (line in Coconut source)
-def runWhenMatched(tactic: WhenMatched, k: T.Any, x: T.Any) -> T.Any:  #141 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def runWhenMatched(tactic: WhenMatched, k: T.Any, x: T.Any) -> T.Any:  #153 (line in Coconut source)
     """
     runWhenMatched :: WhenMatched f k x y -> k -> x -> f (Maybe y)
-    """  #144 (line in Coconut source)
-    return _coconut_tail_call_of(_M.runWhenMatched)(tactic, k, x, ())  #145 (line in Coconut source)
+    """  #156 (line in Coconut source)
+    return _coconut_tail_call_of(_M.runWhenMatched)(tactic, k, x, ())  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWhenMatched)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWhenMatched)  #153 (line in Coconut source)
 
 
-@_coconut_tco  #148 (line in Coconut source)
-def runWhenMissingSet(tactic: WhenMissing, k: T.Any) -> T.Any:  #148 (line in Coconut source)
+@_coconut_tco  #160 (line in Coconut source)
+def runWhenMissingSet(tactic: WhenMissing, k: T.Any) -> T.Any:  #160 (line in Coconut source)
     """
     runWhenMissingSet :: WhenMissingSet f k y -> k -> f (Maybe y)
-    """  #151 (line in Coconut source)
-    return _coconut_tail_call_of(_M.runWhenMissing)(tactic, k, ())  #152 (line in Coconut source)
+    """  #163 (line in Coconut source)
+    return _coconut_tail_call_of(_M.runWhenMissing)(tactic, k, ())  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWhenMissingSet)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWhenMissingSet)  #160 (line in Coconut source)
 
 
-__all__ = [  #155 (line in Coconut source)
-    "WhenMissing",  #156 (line in Coconut source)
-    "WhenMissingSet",  #157 (line in Coconut source)
-    "WhenMatched",  #158 (line in Coconut source)
-    "SimpleWhenMissing",  #159 (line in Coconut source)
-    "SimpleWhenMissingSet",  #160 (line in Coconut source)
-    "SimpleWhenMatched",  #161 (line in Coconut source)
-    "dropMissing",  #162 (line in Coconut source)
-    "preserveMissing",  #163 (line in Coconut source)
-    "mapMissing",  #164 (line in Coconut source)
-    "filterMissing",  #165 (line in Coconut source)
-    "mapMaybeMissing",  #166 (line in Coconut source)
-    "filterAMissing",  #167 (line in Coconut source)
-    "traverseMissing",  #168 (line in Coconut source)
-    "traverseMaybeMissing",  #169 (line in Coconut source)
-    "whenMissing",  #170 (line in Coconut source)
-    "dropMissingSet",  #171 (line in Coconut source)
-    "generateMissingSet",  #172 (line in Coconut source)
-    "generateMaybeMissingSet",  #173 (line in Coconut source)
-    "generateAMissingSet",  #174 (line in Coconut source)
-    "generateMaybeAMissingSet",  #175 (line in Coconut source)
-    "dropMatched",  #176 (line in Coconut source)
-    "preserveMatched",  #177 (line in Coconut source)
-    "filterMatched",  #178 (line in Coconut source)
-    "mapMatched",  #179 (line in Coconut source)
-    "mapMaybeMatched",  #180 (line in Coconut source)
-    "filterAMatched",  #181 (line in Coconut source)
-    "traverseMatched",  #182 (line in Coconut source)
-    "traverseMaybeMatched",  #183 (line in Coconut source)
-    "merge",  #184 (line in Coconut source)
-    "mergeA",  #185 (line in Coconut source)
-    "runWhenMatched",  #186 (line in Coconut source)
-    "runWhenMissingSet"]  #187 (line in Coconut source)
+__all__ = [  #167 (line in Coconut source)
+    "WhenMissing",  #168 (line in Coconut source)
+    "WhenMissingSet",  #169 (line in Coconut source)
+    "WhenMatched",  #170 (line in Coconut source)
+    "SimpleWhenMissing",  #171 (line in Coconut source)
+    "SimpleWhenMissingSet",  #172 (line in Coconut source)
+    "SimpleWhenMatched",  #173 (line in Coconut source)
+    "dropMissing",  #174 (line in Coconut source)
+    "preserveMissing",  #175 (line in Coconut source)
+    "mapMissing",  #176 (line in Coconut source)
+    "filterMissing",  #177 (line in Coconut source)
+    "mapMaybeMissing",  #178 (line in Coconut source)
+    "filterAMissing",  #179 (line in Coconut source)
+    "traverseMissing",  #180 (line in Coconut source)
+    "traverseMaybeMissing",  #181 (line in Coconut source)
+    "whenMissing",  #182 (line in Coconut source)
+    "dropMissingSet",  #183 (line in Coconut source)
+    "generateMissingSet",  #184 (line in Coconut source)
+    "generateMaybeMissingSet",  #185 (line in Coconut source)
+    "generateAMissingSet",  #186 (line in Coconut source)
+    "generateMaybeAMissingSet",  #187 (line in Coconut source)
+    "dropMatched",  #188 (line in Coconut source)
+    "preserveMatched",  #189 (line in Coconut source)
+    "filterMatched",  #190 (line in Coconut source)
+    "mapMatched",  #191 (line in Coconut source)
+    "mapMaybeMatched",  #192 (line in Coconut source)
+    "filterAMatched",  #193 (line in Coconut source)
+    "traverseMatched",  #194 (line in Coconut source)
+    "traverseMaybeMatched",  #195 (line in Coconut source)
+    "merge",  #196 (line in Coconut source)
+    "mergeA",  #197 (line in Coconut source)
+    "runWhenMatched",  #198 (line in Coconut source)
+    "runWhenMissingSet"]  #199 (line in Coconut source)

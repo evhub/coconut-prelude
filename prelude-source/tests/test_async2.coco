@@ -77,9 +77,13 @@ def test_linking() -> None:
     unIO(link2(a, b))
     assert _outcome(a) is ExceptionInLinkedThread
 
-    ignored = async_(_failing("ignored")) `bind` (c => linkOnly(exc => not (exc `isinstance` ValueError), c))
+    ignored = async_(_failing("ignored")) `bind` (
+        c => linkOnly(exc => not (exc `isinstance` ValueError), c)
+    )
     assert unIO(ignored `seqM` threadDelay(20000) `seqM` pure("ok")) == "ok"
-    noticed = withAsync(_failing("noticed"), c => linkOnly(const(True), c) `seqM` forever_)
+    noticed = withAsync(
+        _failing("noticed"), c => linkOnly(const(True), c) `seqM` forever_
+    )
     assert isLeft(unIO(try_(noticed, ExceptionInLinkedThread)))
 
 
@@ -90,8 +94,17 @@ def test_comparing() -> None:
 
 
 def test_concurrentlyE() -> None:
-    assert unIO(concurrentlyE(IO(() => Right(1)), IO(() => Right("a")))) == Right((1, "a"))
-    assert unIO(concurrentlyE(forever_ `seqM` pure(Right(1)), IO(() => Left("stop")))) == Left("stop")
+    assert unIO(concurrentlyE(IO(() => Right(1)), IO(() => Right("a")))) == Right(
+        (1, "a")
+    )
+    assert (
+        unIO(concurrentlyE(forever_ `seqM` pure(Right(1)), IO(() => Left("stop"))))
+        == Left("stop")
+    )
     both = ConcurrentlyE(IO(() => Right((.+1))))
-    assert unIO((both `ap` ConcurrentlyE(IO(() => Right(1)))).runConcurrentlyE) == Right(2)
-    assert unIO((both `ap` ConcurrentlyE(IO(() => Left("e")))).runConcurrentlyE) == Left("e")
+    assert unIO((both `ap` ConcurrentlyE(IO(() => Right(1)))).runConcurrentlyE) == Right(
+        2
+    )
+    assert unIO((both `ap` ConcurrentlyE(IO(() => Left("e")))).runConcurrentlyE) == Left(
+        "e"
+    )

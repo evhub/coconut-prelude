@@ -42,7 +42,13 @@ def iterFrom[A, B](func: (A, A, float, B) -> B, x: B) -> SF[A, B] =
     SF(a => (x, _iterated$(func, a, x)))
 
 
-def _iterated(func: (...) -> T.Any, before: T.Any, y: T.Any, dt: float, x: T.Any) -> T.Any:
+def _iterated(
+    func: (...) -> T.Any,
+    before: T.Any,
+    y: T.Any,
+    dt: float,
+    x: T.Any,
+) -> T.Any:
     after = func(before, x, dt, y)
     return (after, _iterated$(func, x, after))
 
@@ -58,11 +64,15 @@ integral: SF[T.Any, T.Any] = _from_zero((before, _, dt, y) => plus(y, times(dt, 
 
 #: trapezoidIntegral :: (Fractional s, VectorSpace a s) => SF a a
 #: -- with the trapezoid rule
-trapezoidIntegral: SF[T.Any, T.Any] = _from_zero((before, x, dt, y) => plus(y, times(dt / 2, plus(before, x))))
+trapezoidIntegral: SF[T.Any, T.Any] = _from_zero(
+    (before, x, dt, y) => plus(y, times(dt / 2, plus(before, x)))
+)
 
 #: derivative :: (Fractional s, VectorSpace a s) => SF a a
 #: -- how fast the input is changing (0 at first)
-derivative: SF[T.Any, T.Any] = _from_zero((before, x, dt, _) => times(1 / dt, plus(x, times(-1, before))))
+derivative: SF[T.Any, T.Any] = _from_zero(
+    (before, x, dt, _) => times(1 / dt, plus(x, times(-1, before)))
+)
 
 
 def imIntegral[A](x: A) -> SF[A, A] =

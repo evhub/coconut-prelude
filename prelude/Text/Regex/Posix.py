@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcce00237
+# __coconut_hash__ = 0x2a76d3a7
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/Regex/Posix.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -145,50 +145,53 @@ defaultExecOpt = execBlank  #44 (line in Coconut source)
 
 def _options(comp: CompOption) -> (_coconut.typing.Tuple[_TDFA.CompOption, _TDFA.ExecOption]):  #47 (line in Coconut source)
     return (  #48 (line in Coconut source)
-        _TDFA.CompOption(not comp & compIgnoreCase, bool(comp & compNewline), bool(comp & compExtended)),  #49 (line in Coconut source)
-        _TDFA.ExecOption(not comp & compNoSub))  #50 (line in Coconut source)
+        _TDFA.CompOption(  #49 (line in Coconut source)
+            not comp & compIgnoreCase,  #50 (line in Coconut source)
+            bool(comp & compNewline),  #51 (line in Coconut source)
+            bool(comp & compExtended)),  #52 (line in Coconut source)
+        _TDFA.ExecOption(not comp & compNoSub))  #54 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_options)  #47 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def makeRegexOpts(comp: CompOption, exec_: ExecOption, source: _coconut.typing.Union[str, bytes]) -> Regex:  #54 (line in Coconut source)
+@_coconut_tco  #58 (line in Coconut source)
+def makeRegexOpts(comp: CompOption, exec_: ExecOption, source: _coconut.typing.Union[str, bytes]) -> Regex:  #58 (line in Coconut source)
     """
     makeRegexOpts :: RegexMaker regex compOpt execOpt source => compOpt -> execOpt -> source -> regex
-    """  #57 (line in Coconut source)
-    return _coconut_tail_call_of(_TDFA.makeRegexOpts)(*_options(comp), source)  #58 (line in Coconut source)
+    """  #61 (line in Coconut source)
+    return _coconut_tail_call_of(_TDFA.makeRegexOpts)(*_options(comp), source)  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRegexOpts)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRegexOpts)  #58 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def makeRegexOptsM(comp: CompOption, exec_: ExecOption, source: _coconut.typing.Union[str, bytes]) -> T.Any:  #61 (line in Coconut source)
+@_coconut_tco  #65 (line in Coconut source)
+def makeRegexOptsM(comp: CompOption, exec_: ExecOption, source: _coconut.typing.Union[str, bytes]) -> T.Any:  #65 (line in Coconut source)
     """
     makeRegexOptsM :: (RegexMaker regex compOpt execOpt source, MonadFail m)
                    => compOpt -> execOpt -> source -> m regex
-    """  #65 (line in Coconut source)
-    return _coconut_tail_call_of(_TDFA.makeRegexOptsM)(*_options(comp), source)  #66 (line in Coconut source)
+    """  #69 (line in Coconut source)
+    return _coconut_tail_call_of(_TDFA.makeRegexOptsM)(*_options(comp), source)  #70 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRegexOptsM)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRegexOptsM)  #65 (line in Coconut source)
 
 
-__all__ = ["_coconut_op_U3d_U7e", "_coconut_op_U3d_U7e_U7e",  #69 (line in Coconut source)
-    "Regex",  #72 (line in Coconut source)
-    "CompOption",  #73 (line in Coconut source)
-    "ExecOption",  #74 (line in Coconut source)
-    "compBlank",  #75 (line in Coconut source)
-    "compExtended",  #76 (line in Coconut source)
-    "compIgnoreCase",  #77 (line in Coconut source)
-    "compNewline",  #78 (line in Coconut source)
-    "compNoSub",  #79 (line in Coconut source)
-    "defaultCompOpt",  #80 (line in Coconut source)
-    "execBlank",  #81 (line in Coconut source)
-    "defaultExecOpt",  #82 (line in Coconut source)
-    "makeRegex",  #83 (line in Coconut source)
-    "makeRegexM",  #84 (line in Coconut source)
-    "makeRegexOpts",  #85 (line in Coconut source)
-    "makeRegexOptsM"]  #86 (line in Coconut source)
-__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)  #88 (line in Coconut source)
+__all__ = ["_coconut_op_U3d_U7e", "_coconut_op_U3d_U7e_U7e",  #73 (line in Coconut source)
+    "Regex",  #76 (line in Coconut source)
+    "CompOption",  #77 (line in Coconut source)
+    "ExecOption",  #78 (line in Coconut source)
+    "compBlank",  #79 (line in Coconut source)
+    "compExtended",  #80 (line in Coconut source)
+    "compIgnoreCase",  #81 (line in Coconut source)
+    "compNewline",  #82 (line in Coconut source)
+    "compNoSub",  #83 (line in Coconut source)
+    "defaultCompOpt",  #84 (line in Coconut source)
+    "execBlank",  #85 (line in Coconut source)
+    "defaultExecOpt",  #86 (line in Coconut source)
+    "makeRegex",  #87 (line in Coconut source)
+    "makeRegexM",  #88 (line in Coconut source)
+    "makeRegexOpts",  #89 (line in Coconut source)
+    "makeRegexOptsM"]  #90 (line in Coconut source)
+__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)  #92 (line in Coconut source)

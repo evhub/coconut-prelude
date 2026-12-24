@@ -36,7 +36,18 @@ import typing as T
 from prelude.base.classes import bind, liftIO, \fmap
 from prelude.base.instances import defines, method
 from prelude.base.io import IO, putStrLn, unIO
-from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, either, maybe, nothing
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    Unit,
+    either,
+    maybe,
+    nothing,
+)
 from prelude.Control.Exception import Handler, SomeAsyncException, _handled_type, throwIO  # NOQA (re-exported)
 from prelude.Control.Monad.Catch import catch  # NOQA (re-exported)
 from prelude.Control.Monad.State import State, execState, modify
@@ -46,8 +57,22 @@ from prelude.Data.Aeson import Error, Success, eitherDecode, encode, fromJSON
 from prelude.Data.ByteString.Builder import Builder, byteString
 from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef
 from prelude.Data.List import lookup
-from prelude.Network.HTTP.Types.Header import ResponseHeaders, _header_name, _to_bytes, hContentType
-from prelude.Network.HTTP.Types.Method import DELETE, GET, OPTIONS, PATCH, POST, PUT, StdMethod, renderStdMethod
+from prelude.Network.HTTP.Types.Header import (
+    ResponseHeaders,
+    _header_name,
+    _to_bytes,
+    hContentType,
+)
+from prelude.Network.HTTP.Types.Method import (
+    DELETE,
+    GET,
+    OPTIONS,
+    PATCH,
+    POST,
+    PUT,
+    StdMethod,
+    renderStdMethod,
+)
 from prelude.Network.HTTP.Types.Status import (
     Status,
     status200,
@@ -279,7 +304,9 @@ class FormFieldNotFound(ScottyException):
 class FailedToParseParameter(ScottyException):
     """FailedToParseParameter :: Text -> Text -> Text -> ScottyException"""
 
-    def __str__(self) -> str = f"Failed to parse parameter {self.args[0]} {self.args[1]} : {self.args[2]}"
+    def __str__(self) -> str = (
+        f"Failed to parse parameter {self.args[0]} {self.args[1]} : {self.args[2]}"
+    )
 
 
 class WaiRequestParseException(ScottyException):
@@ -329,7 +356,9 @@ def redirect(url: str) -> ActionM[T.Any] =
     redirect302(url)
 
 
-def _redirecting(status: Status) -> str -> ActionM[T.Any] = url => throw(_Redirect(status, url))
+def _redirecting(status: Status) -> str -> ActionM[T.Any] = url => throw(
+    _Redirect(status, url)
+)
 
 
 #: redirect300, redirect301, redirect302, redirect303, redirect304, redirect307, redirect308 :: Text -> ActionM a
@@ -376,7 +405,9 @@ headers: ActionM[(str; str)[]] = asks(env => [
 
 
 def _with_body[A](func: _Body -> A) -> ActionM[A] =
-    asks(def (env: ActionEnv) => env.envBody) `bind` (found => liftIO(IO(() => func(found))))
+    asks(def (env: ActionEnv) => env.envBody) `bind` (
+        found => liftIO(IO(() => func(found)))
+    )
 
 
 #: body :: ActionM ByteString
@@ -398,7 +429,11 @@ def jsonData(tp: T.Any = _Aeson.Value) -> ActionM[T.Any] =
 def _parse_json(tp: T.Any, contents: bytes) -> T.Any:
     if not contents:
         raise MalformedJSON(contents, "no data")
-    value = either(reason => _raise(MalformedJSON(contents, reason)), ident, eitherDecode(_Aeson.Value, contents))
+    value = either(
+        reason => _raise(MalformedJSON(contents, reason)),
+        ident,
+        eitherDecode(_Aeson.Value, contents),
+    )
     match fromJSON(tp, value):
         case Success(x):
             return x
@@ -447,12 +482,21 @@ def parseParamList[A](tp: TypeForm[A], s: str) -> Either[str, T.List[A]]:
     """
     found = [parseParam(tp, piece) for piece in s.split(",")]
     problems = [x for x in found if x `isinstance` Left]
-    return Left(problems[0].x) if problems else Right([x.x for x in found if x `isinstance` Right])
+    return (
+        Left(problems[0].x)
+        if problems
+        else Right([x.x for x in found if x `isinstance` Right])
+    )
 
 
 case def _given:
     """A parameter's value, or what to do if it isn't there or can't be parsed."""
-    type(tp: T.Any, found: Maybe[str], missing: () -> T.Any, invalid: (str, str) -> T.Any) -> T.Any
+    type(
+        tp: T.Any,
+        found: Maybe[str],
+        missing: () -> T.Any,
+        invalid: (str, str) -> T.Any,
+    ) -> T.Any
     case(_, Nothing(), missing, _) = missing()
     case(tp, Just(s), _, invalid) = either(invalid$(s), ident, parseParam(tp, s))
 
@@ -465,11 +509,20 @@ def _param(
     tp: T.Any,
 ) -> ActionM[T.Any] =
     asks(def (env: ActionEnv) => lookup(name, params_of(env))) `bind` (found => liftIO(IO(() => (
-        _given(tp, found, () => _raise(missing(name)), (s, reason) => _raise(invalid(name, s, reason)))
+        _given(
+            tp,
+            found,
+            () => _raise(missing(name)),
+            (s, reason) => _raise(invalid(name, s, reason)),
+        )
     ))))
 
 
-def _param_maybe(params_of: ActionEnv -> Param[], name: str, tp: T.Any) -> ActionM[Maybe[T.Any]] =
+def _param_maybe(
+    params_of: ActionEnv -> Param[],
+    name: str,
+    tp: T.Any,
+) -> ActionM[Maybe[T.Any]] =
     asks(env => _parse_maybe(tp, name, params_of(env)))
 
 
@@ -485,7 +538,9 @@ case def pathParam[A]:
     """
     type(name: str) -> ActionM[str]
     type(name: str, tp: TypeForm[A]) -> ActionM[A]
-    case(name, tp=str) = _param(.envPathParams, PathParameterNotFound, (_name, _s, _reason) => _Next(), name, tp)
+    case(name, tp=str) = _param(
+        .envPathParams, PathParameterNotFound, (_name, _s, _reason) => _Next(), name, tp
+    )
 
 
 case def queryParam[A]:
@@ -495,7 +550,9 @@ case def queryParam[A]:
     """
     type(name: str) -> ActionM[str]
     type(name: str, tp: TypeForm[A]) -> ActionM[A]
-    case(name, tp=str) = _param(.envQueryParams, QueryParameterNotFound, FailedToParseParameter, name, tp)
+    case(name, tp=str) = _param(
+        .envQueryParams, QueryParameterNotFound, FailedToParseParameter, name, tp
+    )
 
 
 case def formParam[A]:
@@ -506,7 +563,9 @@ case def formParam[A]:
     type(name: str) -> ActionM[str]
     type(name: str, tp: TypeForm[A]) -> ActionM[A]
     case(name, tp=str) = formParams `bind` (
-        found => _param(const(found), FormFieldNotFound, FailedToParseParameter, name, tp)
+        found => _param(
+            const(found), FormFieldNotFound, FailedToParseParameter, name, tp
+        )
     )
 
 
@@ -562,7 +621,10 @@ type _Files[C] = (str; FileInfo[C])[]
 def _parse_form(options: ParseRequestBodyOptions, back_end: T.Any, found: _Body) -> (Param[]; _Files[T.Any]):
     try:
         fields, sent = unIO(parseRequestBodyEx(options, back_end, found.again()))
-        return ([_decode_param(field) for field in fields], [_decode_file(one) for one in sent])
+        return (
+            [_decode_param(field) for field in fields],
+            [_decode_file(one) for one in sent],
+        )
     except RequestParseException as err:
         raise WaiRequestParseException(err) from err
 
@@ -580,7 +642,11 @@ def formData[A](tp: TypeForm[A]) -> ActionM[A] =
     --  Web.FormUrlEncoded can make of one
     """
     formParams `bind` (params => liftIO(IO(() => (
-        either(reason => _raise(MalformedForm(reason)), ident, fromForm(tp, Form.fromList(params)))
+        either(
+            reason => _raise(MalformedForm(reason)),
+            ident,
+            fromForm(tp, Form.fromList(params)),
+        )
     ))))
 
 
@@ -589,7 +655,10 @@ def formData[A](tp: TypeForm[A]) -> ActionM[A] =
 files: ActionM[_Files[bytes]] = _form |> fmap$(.[1])
 
 
-def filesOpts(options: ParseRequestBodyOptions, use: (Param[], _Files[str]) -> ActionM[T.Any]) -> ActionM[T.Any] =
+def filesOpts(
+    options: ParseRequestBodyOptions,
+    use: (Param[], _Files[str]) -> ActionM[T.Any],
+) -> ActionM[T.Any] =
     """
     filesOpts :: ParseRequestBodyOptions -> ([Param] -> [File FilePath] -> ActionM a) -> ActionM a
     -- with the files saved as temporary ones, which are deleted afterward
@@ -603,10 +672,14 @@ def filesOpts(options: ParseRequestBodyOptions, use: (Param[], _Files[str]) -> A
 
 
 def _modify_response(func: _ScottyResponse -> _ScottyResponse) -> ActionM[Unit] =
-    asks(def (env: ActionEnv) => env.envResponse) `bind` (ref => liftIO(modifyIORef(ref, func)))
+    asks(def (env: ActionEnv) => env.envResponse) `bind` (
+        ref => liftIO(modifyIORef(ref, func))
+    )
 
 
-def _set_content(content: Content) -> ActionM[Unit] = _modify_response(res => res._replace(srContent=content))
+def _set_content(content: Content) -> ActionM[Unit] = _modify_response(
+    res => res._replace(srContent=content)
+)
 
 
 def status(code: Status) -> ActionM[Unit] =
@@ -635,7 +708,8 @@ def setHeader(name: str, value: str) -> ActionM[Unit] =
     -- in place of any others with the name
     """
     _change_headers(headers => [
-        (_header_name(name), _to_bytes(value)), *(header for header in headers if header[0] != _header_name(name))
+        (_header_name(name), _to_bytes(value)),
+        *(header for header in headers if header[0] != _header_name(name)),
     ])
 
 
@@ -700,7 +774,8 @@ def nested(app: Application) -> ActionM[Unit] =
     -- whatever another application would answer
     """
     request `bind` (req => liftIO(newIORef(nothing) `bind` (ref => (
-        app(req, res => \fmap(const(ResponseReceived()), modifyIORef(ref, const(res)))) `bind` ((_) => readIORef(ref))
+        app(req, res => \fmap(const(ResponseReceived()), modifyIORef(ref, const(res))))
+        `bind` ((_) => readIORef(ref))
     )))) `bind` (ContentResponse ..> _set_content)
 
 
@@ -771,21 +846,35 @@ case def _match_route:
     type(pattern: RoutePattern, req: Request) -> Maybe[Param[]]
     case(Literal(path), req) = Just([]) if path == _path(req) else nothing
     case(Function(func), req) = func(req)
-    case(Capture(pattern), req) = _match_segments(pattern.split("/"), _without_repeats(["", *req.pathInfo]))
+    case(Capture(pattern), req) = _match_segments(
+        pattern.split("/"), _without_repeats(["", *req.pathInfo])
+    )
 
 
 def _without_repeats(segments: str[]) -> str[] =
     """Without the empty segments that are from having several slashes in a row."""
-    [segment for segment, after in zip(segments, [*segments[1:], None]) if segment or after != ""]
+    [
+        segment
+        for segment, after in zip(segments, [*segments[1:], None])
+        if segment or after != ""
+    ]
 
 
 def _match_segments(pattern: str[], segments: str[]) -> Maybe[Param[]]:
     pairs = list(zip(pattern, segments))
     # (either can have a slash at its end)
     left = [*pattern[len(pairs) :], *segments[len(pairs) :]]
-    if any(left) or not all(wanted.startswith(":") or wanted == segment for wanted, segment in pairs):
+    if any(left) or not all(
+        wanted.startswith(":") or wanted == segment for wanted, segment in pairs
+    ):
         return nothing
-    return Just([(wanted[1:], segment) for wanted, segment in reversed(pairs) if wanted.startswith(":")])
+    return Just(
+        [
+            (wanted[1:], segment)
+            for wanted, segment in reversed(pairs)
+            if wanted.startswith(":")
+        ]
+    )
 
 
 data _Route(
@@ -843,13 +932,25 @@ def setMaxRequestBodySize(kilobytes: int) -> ScottyM[Unit]:
     return modify(state => state._replace(limit=kilobytes * 1024))
 
 
-def _add_route(method_: StdMethod?, pattern: RoutePattern | str, action: ActionM[T.Any]) -> ScottyM[Unit] =
+def _add_route(
+    method_: StdMethod?,
+    pattern: RoutePattern | str,
+    action: ActionM[T.Any],
+) -> ScottyM[Unit] =
     modify(state => state._replace(routes=[*state.routes, _Route(
-        method_, Capture(pattern) if pattern `isinstance` str else pattern, action, state.limit, state.handler
+        method_,
+        Capture(pattern) if pattern `isinstance` str else pattern,
+        action,
+        state.limit,
+        state.handler,
     )]))
 
 
-def addroute(method_: StdMethod, pattern: RoutePattern | str, action: ActionM[T.Any]) -> ScottyM[Unit] =
+def addroute(
+    method_: StdMethod,
+    pattern: RoutePattern | str,
+    action: ActionM[T.Any],
+) -> ScottyM[Unit] =
     """
     addroute :: StdMethod -> RoutePattern -> ActionM () -> ScottyM ()
     """
@@ -870,7 +971,10 @@ def notFound(action: ActionM[T.Any]) -> ScottyM[Unit] =
     -- for whatever no route before this answered, with a status of 404 unless
     --  the action sets another
     """
-    matchAny(Function(req => Just([("path", _path(req))])), status(status404) `bind` ((_) => action))
+    matchAny(
+        Function(req => Just([("path", _path(req))])),
+        status(status404) `bind` ((_) => action),
+    )
 
 
 type _AddRoute = (RoutePattern | str, ActionM[T.Any]) -> ScottyM[Unit]
@@ -906,7 +1010,12 @@ defaultOptions: Options = Options()
 type _RunAction = ActionM[T.Any] -> T.Any
 
 
-def _is_answered(handler: Maybe[Handler[T.Any]], verbose: int, run: _RunAction, action: ActionM[T.Any]) -> bool:
+def _is_answered(
+    handler: Maybe[Handler[T.Any]],
+    verbose: int,
+    run: _RunAction,
+    action: ActionM[T.Any],
+) -> bool:
     """Run an action, returning whether there's a response, rather than the next route having to be tried."""
     try:
         run(action)
@@ -919,13 +1028,23 @@ def _is_answered(handler: Maybe[Handler[T.Any]], verbose: int, run: _RunAction, 
 
 case def _recover:
     """The response for an exception."""
-    type(handler: Maybe[Handler[T.Any]], verbose: int, run: _RunAction, exc: Exception) -> bool
+    type(
+        handler: Maybe[Handler[T.Any]],
+        verbose: int,
+        run: _RunAction,
+        exc: Exception,
+    ) -> bool
     case(_, _, _, exc `isinstance` _Next) = False
     case(_, _, _, exc `isinstance` _Finish) = True
     case(_, _, run, exc `isinstance` _Redirect):
         run(status(exc.args[0]) `bind` ((_) => setHeader("Location", exc.args[1])))
         return True
-    case(Just(handler), verbose, run, exc if exc `isinstance` _handled_type(handler.handler)) =
+    case(
+        Just(handler),
+        verbose,
+        run,
+        exc if exc `isinstance` _handled_type(handler.handler)
+    ) =
         _is_answered(nothing, verbose, run, handler.handler(exc))  # type: ignore
     case(_, _, run, exc `isinstance` StatusError):
         title = f"{exc.status.statusCode} {_decode(exc.status.statusMessage)}"
@@ -937,7 +1056,11 @@ case def _recover:
         return True
     case(_, verbose, run, exc):
         if verbose > 0:
-            print("".join(_traceback.format_exception(type(exc), exc, exc.__traceback__)), file=_sys.stderr, end="")
+            print(
+                "".join(_traceback.format_exception(type(exc), exc, exc.__traceback__)),
+                file=_sys.stderr,
+                end="",
+            )
         run(status(status500))
         return True
 
@@ -951,18 +1074,35 @@ def _try_route(verbose: int, req: Request, body_: _Body, route: _Route) -> Respo
             return None
         case Just(params):
             body_.limit = route.limit  # NOQA (as each route can have its own)
-            query = [(_decode(name), maybe("", _decode, value)) for name, value in req.queryString]
+            query = [
+                (_decode(name), maybe("", _decode, value))
+                for name, value in req.queryString
+            ]
             ref = unIO(newIORef(_ScottyResponse()))
             env = ActionEnv(req, params, query, body_, ref)
-            answered = _is_answered(route.handler, verbose, action => unIO(runReaderT(action, env)), route.action)
+            answered = _is_answered(
+                route.handler,
+                verbose,
+                action => unIO(runReaderT(action, env)),
+                route.action,
+            )
             return _make_response(unIO(readIORef(ref))) if answered else None
 
 
 def _find_response(verbose: int, routes: _Route[], req: Request) -> Response =
-    next((found for found in map(_try_route$(verbose, req, _Body(req)), routes) if found is not None), _not_found)
+    next(
+        (
+            found
+            for found in map(_try_route$(verbose, req, _Body(req)), routes)
+            if found is not None
+        ),
+        _not_found,
+    )
 
 
-_not_found: Response = responseLBS(status404, [("Content-Type", "text/html")], b"<h1>404: File Not Found!</h1>")
+_not_found: Response = responseLBS(
+    status404, [("Content-Type", "text/html")], b"<h1>404: File Not Found!</h1>"
+)
 
 
 def _application(verbose: int, state: ScottyState) -> Application =
@@ -979,10 +1119,18 @@ def scottyApp(defs: ScottyM[T.Any]) -> IO[Application] =
     IO(() => _application(1, execState(defs, defaultScottyState)))
 
 
-def _start(opts: Options, defs: ScottyM[T.Any], run: Application -> IO[Unit]) -> IO[Unit]:
+def _start(
+    opts: Options,
+    defs: ScottyM[T.Any],
+    run: Application -> IO[Unit],
+) -> IO[Unit]:
     app = _application(opts.verbose, execState(defs, defaultScottyState))
-    banner = f"Setting phasers to stun... (port {getPort(opts.settings)}) (ctrl-c to quit)"
-    return (putStrLn(banner) if opts.verbose > 0 else IO.__pure__(())) `bind` ((_) => run(app))
+    banner = (
+        f"Setting phasers to stun... (port {getPort(opts.settings)}) (ctrl-c to quit)"
+    )
+    return (putStrLn(banner) if opts.verbose > 0 else IO.__pure__(())) `bind` (
+        (_) => run(app)
+    )
 
 
 def scottyOpts(opts: Options, defs: ScottyM[T.Any]) -> IO[Unit] =

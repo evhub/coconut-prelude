@@ -33,7 +33,8 @@ data AdjacencyMap[A](fromAcyclic: _AM.AdjacencyMap[A]):
 
     def __showsPrec__(self, d: int) -> (str -> str) =
         showsPrec(d, self.fromAcyclic) if edgeCount(self) == 0 else showParen(
-            d > 10, s => "(fromJust . toAcyclic) (" + showsPrec(0, self.fromAcyclic)(")" + s)
+            d > 10,
+            s => "(fromJust . toAcyclic) (" + showsPrec(0, self.fromAcyclic)(")" + s),
         )
 
 

@@ -74,7 +74,9 @@ def goldenVsString(name: TestName, ref: str, action: IO[bytes] | IO[str]) -> Tes
         readFile(ref),
         fmap(_encoded, action),
         (golden, new) => _differ(
-            f"Test output was different from '{ref}'. It was:\n" + _shown(truncateLargeOutput(cutoff, new)),
+            f"Test output was different from '{ref}'. It was:\n" + _shown(
+                truncateLargeOutput(cutoff, new)
+            ),
             golden,
             new
         ),
@@ -82,7 +84,13 @@ def goldenVsString(name: TestName, ref: str, action: IO[bytes] | IO[str]) -> Tes
     ))
 
 
-def goldenVsFileDiff(name: TestName, command: DiffCommand, ref: str, new: str, action: IO[T.Any]) -> TestTree =
+def goldenVsFileDiff(
+    name: TestName,
+    command: DiffCommand,
+    ref: str,
+    new: str,
+    action: IO[T.Any],
+) -> TestTree =
     """
     goldenVsFileDiff :: TestName -> (FilePath -> FilePath -> [String]) -> FilePath -> FilePath -> IO () -> TestTree
     -- goldenVsFile, with a command that compares the files. They're the
@@ -102,7 +110,12 @@ def _missing(path: str) -> T.Any:
     raise FileNotFoundError(_errno.ENOENT, _os.strerror(_errno.ENOENT), path)
 
 
-def goldenVsStringDiff(name: TestName, command: DiffCommand, ref: str, action: IO[bytes] | IO[str]) -> TestTree =
+def goldenVsStringDiff(
+    name: TestName,
+    command: DiffCommand,
+    ref: str,
+    action: IO[bytes] | IO[str],
+) -> TestTree =
     """
     goldenVsStringDiff :: TestName -> (FilePath -> FilePath -> [String]) -> FilePath -> IO ByteString -> TestTree
     -- goldenVsString, with a command that compares the golden file with a
@@ -142,7 +155,9 @@ case def _output:
     case(_, out) = Just(_shown(out))
 
 
-def _encoded(text: bytes | str) -> bytes = text.encode() if text `isinstance` str else text
+def _encoded(text: bytes | str) -> bytes = (
+    text.encode() if text `isinstance` str else text
+)
 
 
 def _shown(text: bytes) -> str = text.decode("utf-8", "replace")
@@ -174,7 +189,9 @@ def findByExtension(extensions: str$[], directory: str) -> IO[T.List[str]] =
     --  these, as in [".txt", ".md"], in order
     """
     listDirectory(directory) `bind` (
-        names => concatMapM(name => _found(frozenset(extensions), f"{directory}/{name}"), sorted(names))
+        names => concatMapM(
+            name => _found(frozenset(extensions), f"{directory}/{name}"), sorted(names)
+        )
     )
 
 
@@ -190,7 +207,9 @@ def createDirectoriesAndWriteFile(path: str, contents: bytes) -> IO[Unit] =
     """
     createDirectoriesAndWriteFile :: FilePath -> ByteString -> IO ()
     """
-    createDirectoryIfMissing(True, takeDirectory(path)) `bind` (_ => writeFile(path, contents))
+    createDirectoryIfMissing(True, takeDirectory(path)) `bind` (
+        _ => writeFile(path, contents)
+    )
 
 
 __all__ = [

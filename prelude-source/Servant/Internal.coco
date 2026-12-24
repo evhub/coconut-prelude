@@ -41,7 +41,12 @@ union Scheme:
     data Https()
 
 
-data BaseUrl(baseUrlScheme: Scheme, baseUrlHost: str, baseUrlPort: int, baseUrlPath: str = ""):
+data BaseUrl(
+    baseUrlScheme: Scheme,
+    baseUrlHost: str,
+    baseUrlPort: int,
+    baseUrlPath: str = "",
+):
     """
     data BaseUrl = BaseUrl {baseUrlScheme :: Scheme, baseUrlHost :: String, baseUrlPort :: Int, baseUrlPath :: String}
     -- where an API is: BaseUrl(Http(), "localhost", 8080), or see parseBaseUrl
@@ -73,14 +78,22 @@ data Request(
 
 
 data Response[A](
-    responseStatusCode: Status, responseHeaders: Header[], responseHttpVersion: HttpVersion, responseBody: A
+    responseStatusCode: Status,
+    responseHeaders: Header[],
+    responseHttpVersion: HttpVersion,
+    responseBody: A,
 ):
     """
     data ResponseF a = Response {responseStatusCode :: Status, responseHeaders :: Seq Header, responseHttpVersion :: HttpVersion, responseBody :: a}
     """
 
     def __fmap__[B](self, func: A -> B) -> Response[B] =
-        Response(self.responseStatusCode, self.responseHeaders, self.responseHttpVersion, func(self.responseBody))
+        Response(
+            self.responseStatusCode,
+            self.responseHeaders,
+            self.responseHttpVersion,
+            func(self.responseBody),
+        )
 
 
 union ClientError:

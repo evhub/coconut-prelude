@@ -81,7 +81,10 @@ def toExpected[A](e: Either[BaseException, A]) -> Expected[A] =
     either(err => Expected(error=err), Expected, e)
 
 
-def tryEither[A](func: () -> A, exc_type: T.Type[BaseException] = Exception) -> Either[BaseException, A] =
+def tryEither[A](
+    func: () -> A,
+    exc_type: T.Type[BaseException] = Exception,
+) -> Either[BaseException, A] =
     """
     tryEither :: (() -> a) -> Either Exception a
     -- calls func, returning Right of the result or Left of any raised

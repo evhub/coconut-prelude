@@ -8,11 +8,25 @@ from prelude.base.io import IO, unIO
 from prelude.base.types import Either, Just, Left, Maybe, Right, either, maybe, nothing
 from prelude.Control.Monad.Except import throwError
 from prelude.Control.Monad.Trans.Cont import Cont, evalCont
-from prelude.Control.Monad.Trans.Except import Except, ExceptT, except_, runExcept, runExceptT, throwE
+from prelude.Control.Monad.Trans.Except import (
+    Except,
+    ExceptT,
+    except_,
+    runExcept,
+    runExceptT,
+    throwE,
+)
 from prelude.Control.Monad.Trans.Maybe import MaybeT, hoistMaybe, runMaybeT
 from prelude.Control.Monad.Trans.Reader import ReaderT, asks, runReaderT
 from prelude.Control.Monad.Trans.RWS import RWS, runRWS
-from prelude.Control.Monad.Trans.State import StateT, evalStateT, gets, modify, put, runStateT
+from prelude.Control.Monad.Trans.State import (
+    StateT,
+    evalStateT,
+    gets,
+    modify,
+    put,
+    runStateT,
+)
 from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT, tell
 import prelude.Control.Monad.Trans.RWS as R
 
@@ -51,7 +65,10 @@ async def port() -> ReaderT[T.Dict[str, str], Maybe, int]:
 
 
 def test_reader() -> None:
-    assert runReaderT(port(), {"port": "80"}) == Just(80) and runReaderT(port(), {}) == nothing
+    assert (
+        runReaderT(port(), {"port": "80"}) == Just(80)
+        and runReaderT(port(), {}) == nothing
+    )
 
 
 @do
@@ -79,8 +96,12 @@ async def first_word(s: str) -> MaybeT[IO, str]:
 
 def test_writer_except_maybe() -> None:
     assert maybe(None, ident, runWriterT(halves(12))) == (3, "12 6 3 ")
-    assert [runExcept(positive(n)) for n in (0, -1, 2)] == [Left("zero"), Left("negative"), Right(2)]
-    assert [unIO(runMaybeT(first_word(s))) for s in ("", "ab c")] == [nothing, Just("AB")]
+    assert [runExcept(positive(n)) for n in (0, -1, 2)] == [
+        Left("zero"), Left("negative"), Right(2)
+    ]
+    assert [unIO(runMaybeT(first_word(s))) for s in ("", "ab c")] == [
+        nothing, Just("AB")
+    ]
 
 
 @do
@@ -113,5 +134,11 @@ def test_eliminating_placeholders() -> None:
     # an inner monad that nothing has decided is still one of these
     results = [either(ident, str, evalStateT(safe_div(7, y), 0)) for y in (2, 0)]
     assert results == ["3", "division by zero"]
-    assert maybe(0, (.+1), pure(1)) == 2 and maybe(0, (.+1), lift(Just(1)) `evalStateT` 0) == 2
-    assert either(len, ident, pure(5)) == 5 and unIO(runExceptT(ExceptT(IO(() => Left("e"))))) == Left("e")
+    assert (
+        maybe(0, (.+1), pure(1)) == 2
+        and maybe(0, (.+1), lift(Just(1)) `evalStateT` 0) == 2
+    )
+    assert (
+        either(len, ident, pure(5)) == 5
+        and unIO(runExceptT(ExceptT(IO(() => Left("e"))))) == Left("e")
+    )

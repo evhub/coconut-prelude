@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4c0d404a
+# __coconut_hash__ = 0x230c1e72
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Vector/Algorithms/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -143,29 +143,39 @@ _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_var
 
 @_coconut_tco  #35 (line in Coconut source)
 def nubByMut(  #35 (line in Coconut source)
-    alg: _coconut.typing.Callable[[Comparison[_coconut_typevar_A_2], MVector[_coconut_typevar_A_2]], IO[MVector[_coconut_typevar_A_2]]], cmp: Comparison[_coconut_typevar_A_2], mv: MVector[_coconut_typevar_A_2]  #36 (line in Coconut source)
-    ) -> IO[MVector[_coconut_typevar_A_2]]:  #37 (line in Coconut source)
+    alg: _coconut.typing.Callable[[Comparison[_coconut_typevar_A_2], MVector[_coconut_typevar_A_2]], IO[MVector[_coconut_typevar_A_2]]],  #36 (line in Coconut source)
+    cmp: Comparison[_coconut_typevar_A_2],  #37 (line in Coconut source)
+    mv: MVector[_coconut_typevar_A_2]  #38 (line in Coconut source)
+    ) -> IO[MVector[_coconut_typevar_A_2]]:  #39 (line in Coconut source)
     """
     nubByMut :: (PrimMonad m, MVector v e) => (Comparison e -> v (PrimState m) e -> m (v (PrimState m) e)) -> Comparison e -> v (PrimState m) e -> m (v (PrimState m) e)
     -- with alg to sort and remove duplicates from a copy
-    """  #41 (line in Coconut source)
-    return _coconut_tail_call_of(clone(mv).__bind__(_coconut_partial(alg, cmp)).__bind__)(lambda uniques: IO(lambda: _firsts(cmp, uniques, _elems(mv))))  #42 (line in Coconut source)
+    """  #43 (line in Coconut source)
+    return _coconut_tail_call_of(clone(mv)  #44 (line in Coconut source)
+        .__bind__(_coconut_partial(alg, cmp))  #46 (line in Coconut source)
+        .__bind__)(lambda uniques: IO(lambda: _firsts(cmp, uniques, _elems(mv))))  #47 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(nubByMut)  #35 (line in Coconut source)
 
 
-@_coconut_tco  #45 (line in Coconut source)
-def _firsts(cmp: Comparison[T.Any], uniques: MVector[T.Any], xs: T.List[T.Any]) -> MVector[T.Any]:  #45 (line in Coconut source)
-    """A vector of the first of xs at each index of uniques."""  #46 (line in Coconut source)
-    firsts = {unIO(binarySearchLBy(cmp, uniques, x)): i for i, x in reversed(list(enumerate(xs)))}  #47 (line in Coconut source)
-    return _coconut_tail_call_of(MVector)([xs[i] for i in sorted(firsts.values())])  #48 (line in Coconut source)
+@_coconut_tco  #51 (line in Coconut source)
+def _firsts(  #51 (line in Coconut source)
+    cmp: Comparison[T.Any],  #52 (line in Coconut source)
+    uniques: MVector[T.Any],  #53 (line in Coconut source)
+    xs: T.List[T.Any]  #54 (line in Coconut source)
+    ) -> MVector[T.Any]:  #55 (line in Coconut source)
+    """A vector of the first of xs at each index of uniques."""  #56 (line in Coconut source)
+    firsts = {  #57 (line in Coconut source)
+        unIO(binarySearchLBy(cmp, uniques, x)): i  #58 (line in Coconut source)
+        for i, x in reversed(list(enumerate(xs)))}  #59 (line in Coconut source)
+    return _coconut_tail_call_of(MVector)([xs[i] for i in sorted(firsts.values())])  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_firsts)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_firsts)  #51 (line in Coconut source)
 
 
-__all__ = [  #51 (line in Coconut source)
-    "nub",  #52 (line in Coconut source)
-    "nubBy",  #53 (line in Coconut source)
-    "nubByMut"]  #54 (line in Coconut source)
+__all__ = [  #64 (line in Coconut source)
+    "nub",  #65 (line in Coconut source)
+    "nubBy",  #66 (line in Coconut source)
+    "nubByMut"]  #67 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x37591a4a
+# __coconut_hash__ = 0xfa8540ee
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_typed_process.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -148,184 +148,217 @@ from prelude.System.Process.Typed import withProcessTerm  #12 (line in Coconut s
 from prelude.System.Process.Typed import withProcessTerm_  #12 (line in Coconut source)
 from prelude.System.Process.Typed import withProcessWait  #12 (line in Coconut source)
 from prelude.System.Process.Typed import withProcessWait_  #12 (line in Coconut source)
-from prelude.tests.helpers import raised  #20 (line in Coconut source)
+from prelude.tests.helpers import raised  #54 (line in Coconut source)
 
 
-@_coconut_tco  #23 (line in Coconut source)
-def py(code: str) -> ProcessConfig[T.Any, T.Any, T.Any]:  #23 (line in Coconut source)
-    return _coconut_tail_call_of(proc)(sys.executable, ["-c", code])  #23 (line in Coconut source)
+@_coconut_tco  #57 (line in Coconut source)
+def py(code: str) -> ProcessConfig[T.Any, T.Any, T.Any]:  #57 (line in Coconut source)
+    return _coconut_tail_call_of(proc)(  #57 (line in Coconut source)
+        sys.executable, ["-c", code])  #58 (line in Coconut source)
 
 
 #: copies its input to its output
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(py)  #23 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(py)  #57 (line in Coconut source)
 
 
-ECHO = "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())"  #27 (line in Coconut source)
+ECHO = "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())"  #63 (line in Coconut source)
 
-BOTH = "import sys; print('out'); sys.stdout.flush(); print('err', file=sys.stderr); sys.exit({})"  #29 (line in Coconut source)
-
-
-@_coconut_tco  #32 (line in Coconut source)
-def lines(bs: bytes) -> T.List[str]:  #32 (line in Coconut source)
-    return _coconut_tail_call_of(bs.decode().split)()  #32 (line in Coconut source)
+BOTH = "import sys; print('out'); sys.stdout.flush(); print('err', file=sys.stderr); sys.exit({})"  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lines)  #32 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def lines(bs: bytes) -> T.List[str]:  #68 (line in Coconut source)
+    return _coconut_tail_call_of(bs.decode().split)()  #68 (line in Coconut source)
 
 
-def test_reading() -> None:  #35 (line in Coconut source)
-    code, *streams = unIO(readProcess(py(BOTH.format(3))))  #36 (line in Coconut source)
-    assert (code, *map(lines, streams)) == (ExitFailure(3), ["out",], ["err",])  #37 (line in Coconut source)
-    assert list(map(lines, unIO(readProcess_(py(BOTH.format(0)))))) == [["out",], ["err",]]  #38 (line in Coconut source)
-    quiet = (  #39 (line in Coconut source)
-        (setStderr)(nullStream,  #42 (line in Coconut source)
-        (setStdout)(nullStream,  #41 (line in Coconut source)
-        py(BOTH.format(0)))))  #40 (line in Coconut source)
-    for_out = unIO(readProcessStdout(quiet))  #44 (line in Coconut source)
-    assert (for_out[0], lines(for_out[1])) == (ExitSuccess(), ["out",])  #45 (line in Coconut source)
-    for_err = unIO(readProcessStderr(quiet))  #46 (line in Coconut source)
-    assert (for_err[0], lines(for_err[1])) == (ExitSuccess(), ["err",])  #47 (line in Coconut source)
-    assert lines(unIO(readProcessStdout_(quiet))) == ["out",] and lines(unIO(readProcessStderr_(quiet))) == ["err",]  #48 (line in Coconut source)
-    assert lines(unIO(readProcessInterleaved_(quiet))) == ["out", "err"]  #49 (line in Coconut source)
-    assert unIO(runProcess(quiet)) == ExitSuccess() and unIO(runProcess_(quiet)) == ()  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lines)  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reading)  #35 (line in Coconut source)
+def test_reading() -> None:  #71 (line in Coconut source)
+    code, *streams = unIO(readProcess(py(BOTH.format(3))))  #72 (line in Coconut source)
+    assert (code, *map(lines, streams)) == (ExitFailure(3), ["out",], ["err",])  #73 (line in Coconut source)
+    assert list(map(lines, unIO(readProcess_(py(BOTH.format(0)))))) == [["out",], ["err",]]  #74 (line in Coconut source)
+    quiet = (  #75 (line in Coconut source)
+        (setStderr)(nullStream,  #78 (line in Coconut source)
+        (setStdout)(nullStream,  #77 (line in Coconut source)
+        py(BOTH.format(0)))))  #76 (line in Coconut source)
+    for_out = unIO(readProcessStdout(quiet))  #80 (line in Coconut source)
+    assert (for_out[0], lines(for_out[1])) == (ExitSuccess(), ["out",])  #81 (line in Coconut source)
+    for_err = unIO(readProcessStderr(quiet))  #82 (line in Coconut source)
+    assert (for_err[0], lines(for_err[1])) == (ExitSuccess(), ["err",])  #83 (line in Coconut source)
+    assert (  #84 (line in Coconut source)
+        lines(unIO(readProcessStdout_(quiet))) == ["out",]  #85 (line in Coconut source)
+        and lines(unIO(readProcessStderr_(quiet))) == ["err",])  #86 (line in Coconut source)
+    assert lines(unIO(readProcessInterleaved_(quiet))) == ["out", "err"]  #88 (line in Coconut source)
+    assert unIO(runProcess(quiet)) == ExitSuccess() and unIO(runProcess_(quiet)) == ()  #89 (line in Coconut source)
 
 
-def test_input() -> None:  #53 (line in Coconut source)
-    big = b"0123456789" * 100000  #54 (line in Coconut source)
-    assert unIO(readProcessStdout_((setStdin)(byteStringInput(big), py(ECHO)))) == big  #55 (line in Coconut source)
-    assert unIO(readProcessStdout_((setStdin)("text", py(ECHO)))) == b"text"  #56 (line in Coconut source)
-    assert unIO(readProcessStdout_((setStdin)(nullStream, py(ECHO)))) == b""  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reading)  #71 (line in Coconut source)
+
+
+def test_input() -> None:  #92 (line in Coconut source)
+    big = b"0123456789" * 100000  #93 (line in Coconut source)
+    assert unIO(readProcessStdout_((setStdin)(byteStringInput(big), py(ECHO)))) == big  #94 (line in Coconut source)
+    assert unIO(readProcessStdout_((setStdin)("text", py(ECHO)))) == b"text"  #95 (line in Coconut source)
+    assert unIO(readProcessStdout_((setStdin)(nullStream, py(ECHO)))) == b""  #96 (line in Coconut source)
 # it doesn't have to be read
-    assert unIO(runProcess((setStdin)(big, py("pass")))) == ExitSuccess()  #59 (line in Coconut source)
+    assert unIO(runProcess((setStdin)(big, py("pass")))) == ExitSuccess()  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_input)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_input)  #92 (line in Coconut source)
 
 
-def test_failing() -> None:  #62 (line in Coconut source)
-    exc: T.Any = raised(lambda: unIO(readProcess_((setEnv)({"SECRET": "hunter2"}, py(BOTH.format(2))))))  #63 (line in Coconut source)
-    assert (isinstance)(exc, ExitCodeException) and exc.eceExitCode == ExitFailure(2)  #64 (line in Coconut source)
-    assert (lines(exc.eceStdout), lines(exc.eceStderr)) == (["out",], ["err",])  #65 (line in Coconut source)
-    assert "Received ExitFailure 2 when running" in str(exc) and "Raw command: " in str(exc) and "out" in str(exc)  #66 (line in Coconut source)
-    assert "hunter2" not in str(exc)  #67 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(runProcess_(py("exit(1)")))), ExitCodeException)  #68 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(withProcessWait_(py("exit(1)"), lambda _: pure(1)))), ExitCodeException)  #69 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(runProcess(proc("no-such-program-as-this", [])))), FileNotFoundError)  #70 (line in Coconut source)
-    config = (  #71 (line in Coconut source)
-        (setStderr)(byteStringOutput,  #74 (line in Coconut source)
-        (setStdout)(byteStringOutput,  #73 (line in Coconut source)
-        py(BOTH.format(2)))))  #72 (line in Coconut source)
-    built = unIO(withProcessWait(config, exitCodeExceptionWithOutput))  #76 (line in Coconut source)
-    assert lines(built.eceStderr) == ["err",]  #77 (line in Coconut source)
+def test_failing() -> None:  #101 (line in Coconut source)
+    exc: T.Any = raised(  #102 (line in Coconut source)
+        lambda: unIO(readProcess_((setEnv)({"SECRET": "hunter2"}, py(BOTH.format(2))))))  #103 (line in Coconut source)
+    assert (isinstance)(exc, ExitCodeException) and exc.eceExitCode == ExitFailure(2)  #105 (line in Coconut source)
+    assert (lines(exc.eceStdout), lines(exc.eceStderr)) == (["out",], ["err",])  #106 (line in Coconut source)
+    assert (  #107 (line in Coconut source)
+        "Received ExitFailure 2 when running" in str(exc)  #108 (line in Coconut source)
+        and "Raw command: " in str(exc)  #109 (line in Coconut source)
+        and "out" in str(exc))  #110 (line in Coconut source)
+    assert "hunter2" not in str(exc)  #112 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unIO(runProcess_(py("exit(1)")))), ExitCodeException)  #113 (line in Coconut source)
+    assert (  #114 (line in Coconut source)
+        (isinstance)(  #116 (line in Coconut source)
+        raised(lambda: unIO(withProcessWait_(py("exit(1)"), lambda _: pure(1)))),  #115 (line in Coconut source)
+        ExitCodeException))  #116 (line in Coconut source)
+    assert (  #118 (line in Coconut source)
+        (isinstance)(  #120 (line in Coconut source)
+        raised(lambda: unIO(runProcess(proc("no-such-program-as-this", [])))),  #119 (line in Coconut source)
+        FileNotFoundError))  #120 (line in Coconut source)
+    config = (  #122 (line in Coconut source)
+        (setStderr)(byteStringOutput,  #125 (line in Coconut source)
+        (setStdout)(byteStringOutput,  #124 (line in Coconut source)
+        py(BOTH.format(2)))))  #123 (line in Coconut source)
+    built = unIO(withProcessWait(config, exitCodeExceptionWithOutput))  #127 (line in Coconut source)
+    assert lines(built.eceStderr) == ["err",]  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_failing)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_failing)  #101 (line in Coconut source)
 
 
-def test_interacting() -> None:  #80 (line in Coconut source)
-    @do  #81 (line in Coconut source)
-    async def go(p) -> IO[T.Any]:  #82 (line in Coconut source)
-        assert (await getExitCode(p)) == nothing and (isinstance)((await getPid(p)), Just)  #83 (line in Coconut source)
-        await mapM_(_coconut_partial(hPutStr, getStdin(p)), ["hello ", "there"])  #84 (line in Coconut source)
-        await hClose(getStdin(p))  #85 (line in Coconut source)
-        out = await atomically(getStdout(p))  #86 (line in Coconut source)
-        await checkExitCode(p)  #87 (line in Coconut source)
-        return pure(out)  #88 (line in Coconut source)
+def test_interacting() -> None:  #131 (line in Coconut source)
+    @do  #132 (line in Coconut source)
+    async def go(p) -> IO[T.Any]:  #133 (line in Coconut source)
+        assert (await getExitCode(p)) == nothing and (isinstance)((await getPid(p)), Just)  #134 (line in Coconut source)
+        await mapM_(_coconut_partial(hPutStr, getStdin(p)), ["hello ", "there"])  #135 (line in Coconut source)
+        await hClose(getStdin(p))  #136 (line in Coconut source)
+        out = await atomically(getStdout(p))  #137 (line in Coconut source)
+        await checkExitCode(p)  #138 (line in Coconut source)
+        return pure(out)  #139 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #81 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #132 (line in Coconut source)
 
 
-    config = (  #90 (line in Coconut source)
-        (setStdout)(byteStringOutput,  #93 (line in Coconut source)
-        (setStdin)(createPipe,  #92 (line in Coconut source)
-        py(ECHO))))  #91 (line in Coconut source)
-    assert unIO(withProcessWait_(config, go)) == b"hello there"  #95 (line in Coconut source)
-    assert unIO(withProcessWait((setStdout)(createPipe, py("print(5)")), lambda p: hGetContents(getStdout(p)))) == "5\n"  #96 (line in Coconut source)
-    assert unIO(withProcessWait(py("pass"), lambda p: pure((getStdin(p), getStderr(p))))) == ((), ())  #97 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interacting)  #80 (line in Coconut source)
-
-
-SLEEP = "import time; time.sleep(60)"  #100 (line in Coconut source)
-
-
-def test_terminating() -> None:  #103 (line in Coconut source)
-    start = time.monotonic()  #104 (line in Coconut source)
-    code: T.Any = unIO((bind)(withProcessTerm(py(SLEEP), pure), waitExitCode))  #105 (line in Coconut source)
-    assert code != ExitSuccess()  #106 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(withProcessTerm_(py(SLEEP), lambda _: pure(())))), ExitCodeException)  #107 (line in Coconut source)
-# even with lots of input that it's never going to read
-    unIO(withProcessTerm((setStdout)(byteStringOutput, (setStdin)(b"x" * 10**6, py(SLEEP))), lambda _: pure(())))  #109 (line in Coconut source)
-
-    @do  #111 (line in Coconut source)
-    async def go() -> IO[T.Any]:  #112 (line in Coconut source)
-        p = await startProcess(py(SLEEP))  #113 (line in Coconut source)
-        await stopProcess(p)  #114 (line in Coconut source)
-        return waitExitCode(p)  #115 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #111 (line in Coconut source)
-
-
-    assert unIO(go()) != ExitSuccess() and time.monotonic() - start < 30  #117 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_terminating)  #103 (line in Coconut source)
-
-
-def test_killing_the_thread() -> None:  #120 (line in Coconut source)
-    @do  #121 (line in Coconut source)
-    async def go() -> IO[T.Any]:  #122 (line in Coconut source)
-        started = await startProcess(py(SLEEP))  #123 (line in Coconut source)
-# (which is stopped by the thread that's killed)
-        thread = await forkIO((fmap)(const(()), withProcessTerm(py(SLEEP), lambda p: waitExitCode(p))))  #125 (line in Coconut source)
-        await threadDelay(50000)  #126 (line in Coconut source)
-        await killThread(thread)  #127 (line in Coconut source)
-        await stopProcess(started)  #128 (line in Coconut source)
-        return waitExitCode(started)  #129 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #121 (line in Coconut source)
-
-
-    start = time.monotonic()  #131 (line in Coconut source)
-    assert unIO(go()) != ExitSuccess() and time.monotonic() - start < 30  #132 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_killing_the_thread)  #120 (line in Coconut source)
-
-
-def test_configs(tmp_path: T.Any) -> None:  #135 (line in Coconut source)
-    assert repr(proc("a", ["b c", "", 'd"'])) == 'Raw command: a "b c" "" "d\\""\n'  #136 (line in Coconut source)
-    config = (  #137 (line in Coconut source)
-        (setEnv)([("K", "v"),],  #140 (line in Coconut source)
-        (setWorkingDir)("/x",  #139 (line in Coconut source)
-        proc("a", []))))  #138 (line in Coconut source)
-    assert repr(config) == "Raw command: a\nRun from: /x\nModified environment:\nK=v\n"  #142 (line in Coconut source)
-    assert repr(setEnvInherit(config)) == "Raw command: a\nRun from: /x\n"  #143 (line in Coconut source)
-    here = (setWorkingDir)(str(tmp_path), py("import os; print(os.path.basename(os.getcwd()))"))  #144 (line in Coconut source)
-    assert lines(unIO(readProcessStdout_(here))) == [tmp_path.name,]  #145 (line in Coconut source)
-# a str is a config, and it's a command for the shell if there's a space
+    config = (  #141 (line in Coconut source)
+        (setStdout)(byteStringOutput,  #144 (line in Coconut source)
+        (setStdin)(createPipe,  #143 (line in Coconut source)
+        py(ECHO))))  #142 (line in Coconut source)
+    assert unIO(withProcessWait_(config, go)) == b"hello there"  #146 (line in Coconut source)
     assert (  #147 (line in Coconut source)
-        repr(setStdin(inherit, "ls")) == "Raw command: ls\n"  #148 (line in Coconut source)
-        and repr(setStdin(inherit, "ls -l")) == "Shell command: ls -l\n")  #149 (line in Coconut source)
-    assert lines(unIO(readProcessStdout_("echo hi"))) == ["hi",]  #151 (line in Coconut source)
-    with open(tmp_path / "out", "w") as f:  #152 (line in Coconut source)
-        unIO((seqM)(runProcess_((setStdout)(useHandleClose(f), py("print('to a file')"))), pure(())))  #153 (line in Coconut source)
-        assert f.closed  #154 (line in Coconut source)
-    assert (tmp_path / "out").read_text() == "to a file\n"  #155 (line in Coconut source)
+        unIO(  #148 (line in Coconut source)
+            withProcessWait(  #149 (line in Coconut source)
+                (setStdout)(createPipe, py("print(5)")), lambda p: hGetContents(getStdout(p))))  #150 (line in Coconut source)
+        == "5\n")  #153 (line in Coconut source)
+    assert unIO(withProcessWait(py("pass"), lambda p: pure((getStdin(p), getStderr(p))))) == ((), ())  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_configs)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interacting)  #131 (line in Coconut source)
 
 
-def test_mapping_streams() -> None:  #158 (line in Coconut source)
-    counted = fmap(lambda stm: fmap(len, stm), byteStringOutput)  #159 (line in Coconut source)
-    assert unIO(withProcessWait((setStdout)(counted, py("print('abc')")), lambda p: atomically(getStdout(p)))) in (4, 5)  #160 (line in Coconut source)
+SLEEP = "import time; time.sleep(60)"  #160 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mapping_streams)  #158 (line in Coconut source)
+
+def test_terminating() -> None:  #163 (line in Coconut source)
+    start = time.monotonic()  #164 (line in Coconut source)
+    code: T.Any = unIO((bind)(withProcessTerm(py(SLEEP), pure), waitExitCode))  #165 (line in Coconut source)
+    assert code != ExitSuccess()  #166 (line in Coconut source)
+    assert (  #167 (line in Coconut source)
+        (isinstance)(  #169 (line in Coconut source)
+        raised(lambda: unIO(withProcessTerm_(py(SLEEP), lambda _: pure(())))),  #168 (line in Coconut source)
+        ExitCodeException))  #169 (line in Coconut source)
+# even with lots of input that it's never going to read
+    unIO(  #172 (line in Coconut source)
+        withProcessTerm(  #173 (line in Coconut source)
+            (setStdout)(byteStringOutput, (setStdin)(b"x" * 10**6, py(SLEEP))),  #174 (line in Coconut source)
+            lambda _: pure(())))  #175 (line in Coconut source)
+
+    @do  #179 (line in Coconut source)
+    async def go() -> IO[T.Any]:  #180 (line in Coconut source)
+        p = await startProcess(py(SLEEP))  #181 (line in Coconut source)
+        await stopProcess(p)  #182 (line in Coconut source)
+        return waitExitCode(p)  #183 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #179 (line in Coconut source)
+
+
+    assert unIO(go()) != ExitSuccess() and time.monotonic() - start < 30  #185 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_terminating)  #163 (line in Coconut source)
+
+
+def test_killing_the_thread() -> None:  #188 (line in Coconut source)
+    @do  #189 (line in Coconut source)
+    async def go() -> IO[T.Any]:  #190 (line in Coconut source)
+        started = await startProcess(py(SLEEP))  #191 (line in Coconut source)
+# (which is stopped by the thread that's killed)
+        thread = await forkIO(  #193 (line in Coconut source)
+            (fmap)(const(()), withProcessTerm(py(SLEEP), lambda p: waitExitCode(p))))  #194 (line in Coconut source)
+        await threadDelay(50000)  #196 (line in Coconut source)
+        await killThread(thread)  #197 (line in Coconut source)
+        await stopProcess(started)  #198 (line in Coconut source)
+        return waitExitCode(started)  #199 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #189 (line in Coconut source)
+
+
+    start = time.monotonic()  #201 (line in Coconut source)
+    assert unIO(go()) != ExitSuccess() and time.monotonic() - start < 30  #202 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_killing_the_thread)  #188 (line in Coconut source)
+
+
+def test_configs(tmp_path: T.Any) -> None:  #205 (line in Coconut source)
+    assert repr(proc("a", ["b c", "", 'd"'])) == 'Raw command: a "b c" "" "d\\""\n'  #206 (line in Coconut source)
+    config = (  #207 (line in Coconut source)
+        (setEnv)([("K", "v"),],  #210 (line in Coconut source)
+        (setWorkingDir)("/x",  #209 (line in Coconut source)
+        proc("a", []))))  #208 (line in Coconut source)
+    assert repr(config) == "Raw command: a\nRun from: /x\nModified environment:\nK=v\n"  #212 (line in Coconut source)
+    assert repr(setEnvInherit(config)) == "Raw command: a\nRun from: /x\n"  #213 (line in Coconut source)
+    here = (setWorkingDir)(  #214 (line in Coconut source)
+        str(tmp_path),  #215 (line in Coconut source)
+        py("import os; print(os.path.basename(os.getcwd()))"))  #214 (line in Coconut source)
+    assert lines(unIO(readProcessStdout_(here))) == [tmp_path.name,]  #217 (line in Coconut source)
+# a str is a config, and it's a command for the shell if there's a space
+    assert (  #219 (line in Coconut source)
+        repr(setStdin(inherit, "ls")) == "Raw command: ls\n"  #220 (line in Coconut source)
+        and repr(setStdin(inherit, "ls -l")) == "Shell command: ls -l\n")  #221 (line in Coconut source)
+    assert lines(unIO(readProcessStdout_("echo hi"))) == ["hi",]  #223 (line in Coconut source)
+    with open(tmp_path / "out", "w") as f:  #224 (line in Coconut source)
+        unIO(  #225 (line in Coconut source)
+            (seqM)(  #227 (line in Coconut source)
+            runProcess_((setStdout)(useHandleClose(f), py("print('to a file')"))),  #226 (line in Coconut source)
+            pure(())))  #227 (line in Coconut source)
+        assert f.closed  #229 (line in Coconut source)
+    assert (tmp_path / "out").read_text() == "to a file\n"  #230 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_configs)  #205 (line in Coconut source)
+
+
+def test_mapping_streams() -> None:  #233 (line in Coconut source)
+    counted = fmap(lambda stm: fmap(len, stm), byteStringOutput)  #234 (line in Coconut source)
+    assert (  #235 (line in Coconut source)
+        unIO(  #236 (line in Coconut source)
+            withProcessWait(  #237 (line in Coconut source)
+                (setStdout)(counted, py("print('abc')")), lambda p: atomically(getStdout(p))))  #238 (line in Coconut source)
+        in (4, 5))  #241 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mapping_streams)  #233 (line in Coconut source)

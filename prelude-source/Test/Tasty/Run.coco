@@ -17,10 +17,26 @@ from prelude.base.classes import bind, \fmap, mappend, pure, seqM
 from prelude.base.do_notation import do
 from prelude.base.foldable import mapM, mapM_
 from prelude.base.io import IO
-from prelude.base.types import Either, Left, Right, Maybe, Just, Unit, either, maybe, nothing
+from prelude.base.types import (
+    Either,
+    Left,
+    Right,
+    Maybe,
+    Just,
+    Unit,
+    either,
+    maybe,
+    nothing,
+)
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import Async, async_, cancel, waitCatch, withAsync
-from prelude.Control.Exception import BlockedIndefinitelyOnSTM, mask, onException, throwIO, try_
+from prelude.Control.Exception import (
+    BlockedIndefinitelyOnSTM,
+    mask,
+    onException,
+    throwIO,
+    try_,
+)
 from prelude.Control.Monad import forever, foldM, join
 from prelude.Control.Monad.Extra import untilJustM
 from prelude.Control.Monad.STM import (
@@ -29,12 +45,34 @@ from prelude.Control.Monad.STM import (
 from prelude.Data.Graph import CyclicSCC, stronglyConnComp
 from prelude.System.Timeout import timeout
 from prelude.Test.Tasty.Core import (
-    AllFinish, Dependent, DependencyType, ExecutionMode, Failure, Independent, InParallel, NonParallel, Progress,
-    ResourceSpec, Result, TestDepFailed, TestTimedOut, TestTree, Time, PlusTestOptions, TreeFold, UnexpectedState,
+    AllFinish,
+    Dependent,
+    DependencyType,
+    ExecutionMode,
+    Failure,
+    Independent,
+    InParallel,
+    NonParallel,
+    Progress,
+    ResourceSpec,
+    Result,
+    TestDepFailed,
+    TestTimedOut,
+    TestTree,
+    Time,
+    PlusTestOptions,
+    TreeFold,
+    UnexpectedState,
     UseOutsideOfTest, emptyProgress, exceptionResult, foldTestTree0, resultSuccessful,
 )
 from prelude.Test.Tasty.Options import OptionSet, lookupOption
-from prelude.Test.Tasty.Options.Core import HideProgress, NoTimeout, NumThreads, Timeout, TimeoutAfter
+from prelude.Test.Tasty.Options.Core import (
+    HideProgress,
+    NoTimeout,
+    NumThreads,
+    Timeout,
+    TimeoutAfter,
+)
 from prelude.Test.Tasty.Patterns import Expr, Path, exprMatches
 
 
@@ -56,7 +94,9 @@ def patiently[A](io: IO[A]) -> IO[A] =
     Waits for a test: if it's blocked forever, that's for the test to find
     out, so this tries again (not in Haskell).
     """
-    untilJustM(try_(io, BlockedIndefinitelyOnSTM) |> fmap$(either$(const(nothing), Just)))
+    untilJustM(
+        try_(io, BlockedIndefinitelyOnSTM) |> fmap$(either$(const(nothing), Just))
+    )
 
 
 @do
@@ -98,7 +138,9 @@ def _acquire(resource: _Resource) -> IO[T.Any] =
 
 case def _next_step:
     type(resource: _Resource, state: _State) -> STM[T.Any]
-    case(resource, _NotCreated()) = writeTVar(resource.state, _BeingCreated()) `seqM` pure(_create(resource))
+    case(resource, _NotCreated()) = (
+        writeTVar(resource.state, _BeingCreated()) `seqM` pure(_create(resource))
+    )
     case(_, _BeingCreated()) = retry
     case(_, _Created(_)) = pure(IO.__pure__(()))
     case(_, _FailedToCreate(exc)) = pure(throwIO(exc))
@@ -126,7 +168,9 @@ case def _value:
     type(state: _State) -> STM[T.Any]
     case(_Created(value)) = pure(value)
     case(_Destroyed()) = throwSTM(UseOutsideOfTest())
-    case(state) = throwSTM(UnexpectedState("getResource", type(state).__name__.strip("_")))
+    case(state) = throwSTM(
+        UnexpectedState("getResource", type(state).__name__.strip("_"))
+    )
 
 
 type _Restore = IO[T.Any] -> IO[T.Any]
@@ -134,20 +178,32 @@ type _Restore = IO[T.Any] -> IO[T.Any]
 
 def _destroy(restore: _Restore, resource: _Resource) -> IO[Maybe[BaseException]] =
     """Releases a resource, if it was ever acquired, for the exception if that fails."""
-    join(patiently(atomically(readTVar(resource.state) `bind` _last_step$(restore, resource))))
+    join(
+        patiently(
+            atomically(readTVar(resource.state) `bind` _last_step$(restore, resource))
+        )
+    )
 
 
 case def _last_step:
     type(restore: _Restore, resource: _Resource, state: _State) -> STM[T.Any]
     case(restore, resource, _Created(value)) =
-        writeTVar(resource.state, _BeingDestroyed()) `seqM` pure(_release(restore, resource, value))
+        writeTVar(resource.state, _BeingDestroyed()) `seqM` pure(
+            _release(restore, resource, value)
+        )
     case(_, _, _BeingCreated() | _BeingDestroyed()) = retry
-    case(_, resource, _NotCreated()) = writeTVar(resource.state, _Destroyed()) `seqM` pure(IO.__pure__(nothing))
+    case(_, resource, _NotCreated()) = (
+        writeTVar(resource.state, _Destroyed()) `seqM` pure(IO.__pure__(nothing))
+    )
     case(_, _, _) = pure(IO.__pure__(nothing))
 
 
 @do
-async def _release(restore: _Restore, resource: _Resource, value: T.Any) -> IO[Maybe[BaseException]]:
+async def _release(
+    restore: _Restore,
+    resource: _Resource,
+    value: T.Any,
+) -> IO[Maybe[BaseException]]:
     result = await try_(restore(resource.spec.release(value)), BaseException)
     await atomically(writeTVar(resource.state, _Destroyed()))
     match result:
@@ -157,7 +213,9 @@ async def _release(restore: _Restore, resource: _Resource, value: T.Any) -> IO[M
             return pure(nothing)
 
 
-def _is_alive(state: _State) -> bool = state `isinstance` (_BeingCreated, _Created, _BeingDestroyed)
+def _is_alive(state: _State) -> bool = state `isinstance` (
+    _BeingCreated, _Created, _BeingDestroyed
+)
 
 
 # Running a test:
@@ -176,7 +234,13 @@ case def _with_timeout:
     type(limit: Timeout, io: IO[Result]) -> IO[Result]
     case(NoTimeout(), io) = io
     case(TimeoutAfter(micros, shown), io) = timeout(micros, io) |> fmap$(maybe$(
-        Result(Failure(TestTimedOut(micros)), f"Timed out after {shown}", "TIMEOUT", micros / 10**6), ident
+        Result(
+            Failure(TestTimedOut(micros)),
+            f"Timed out after {shown}",
+            "TIMEOUT",
+            micros / 10**6,
+        ),
+        ident,
     ))
 
 
@@ -187,7 +251,12 @@ def _wait_for[A](running: Async[A]) -> IO[A] =
 
 @do
 async def _execute(
-    run: _Run, status: TVar[T.Any], limit: Timeout, hide: HideProgress, resources: _Resource[], restore: _Restore
+    run: _Run,
+    status: TVar[T.Any],
+    limit: Timeout,
+    hide: HideProgress,
+    resources: _Resource[],
+    restore: _Restore,
 ) -> IO[Unit]:
     """
     Runs a test, after acquiring the resources it needs, and then releases
@@ -198,12 +267,22 @@ async def _execute(
     @do
     async def attempt() -> IO[(Time; Result)]:
         await mapM_(_acquire, resources)
-        started = atomically(writeTVar(status, Executing(emptyProgress))) `seqM` run(_report$(status, hide))
-        return withAsync(started, running => timed(_with_timeout(limit, _wait_for(running))))
+        started = atomically(writeTVar(status, Executing(emptyProgress))) `seqM` run(
+            _report$(status, hide)
+        )
+        return withAsync(
+            started, running => timed(_with_timeout(limit, _wait_for(running)))
+        )
 
     outcome: Either[BaseException, (Time; Result)] = await try_(restore(attempt()), BaseException)
-    problems: Maybe[BaseException][] = await mapM(_release_if_last$(restore), resources[::-1])
-    return atomically(writeTVar(status, Done(_result(outcome, [exc for found in problems for exc in found]))))
+    problems: Maybe[BaseException][] = await mapM(
+        _release_if_last$(restore), resources[::-1]
+    )
+    return atomically(
+        writeTVar(
+            status, Done(_result(outcome, [exc for found in problems for exc in found]))
+        )
+    )
 
 
 case def _result:
@@ -215,7 +294,10 @@ case def _result:
 
 
 @do
-async def _release_if_last(restore: _Restore, resource: _Resource) -> IO[Maybe[BaseException]]:
+async def _release_if_last(
+    restore: _Restore,
+    resource: _Resource,
+) -> IO[Maybe[BaseException]]:
     @do
     async def leave() -> STM[bool]:
         users = await readTVar(resource.users)
@@ -236,7 +318,8 @@ class DependencyLoop(Exception):
 
     def __init__(self, cycles: Path[][]) -> None:
         super().__init__("Test dependencies have cycles:\n" + "\n".join(
-            "- " + ", ".join(".".join(path) for path in [*loop, *loop[:1]]) for loop in cycles
+            "- " + ", ".join(".".join(path) for path in [*loop, *loop[:1]])
+            for loop in cycles
         ))
         self.cycles = cycles  # NOQA (setting an attribute of a new exception)
 
@@ -253,7 +336,12 @@ union _Spec:
 type _Dependency = (DependencyType; _Spec)
 
 
-data _Test(run: _Restore -> IO[Unit], path: Path, dependencies: _Dependency[], status: TVar[T.Any])
+data _Test(
+    run: _Restore -> IO[Unit],
+    path: Path,
+    dependencies: _Dependency[],
+    status: TVar[T.Any],
+)
 
 
 data _Plan(tests: _Test[] = (), resources: _Resource[] = ()):
@@ -284,9 +372,17 @@ def _plan_test(options: OptionSet, name: str, test: T.Any) -> _Planner =
     )]))
 
 
-def _plan_resource(options: OptionSet, spec: ResourceSpec, tree: IO[T.Any] -> _Planner) -> _Planner:
+def _plan_resource(
+    options: OptionSet,
+    spec: ResourceSpec,
+    tree: IO[T.Any] -> _Planner,
+) -> _Planner:
     @do
-    async def plan(path: Path, dependencies: _Dependency[], resources: _Resource[]) -> IO[_Plan]:
+    async def plan(
+        path: Path,
+        dependencies: _Dependency[],
+        resources: _Resource[],
+    ) -> IO[_Plan]:
         state = await newTVarIO(T.cast(T.Any, _NotCreated()))
         users = await newTVarIO(0)
         resource = _Resource(spec, state, users)
@@ -297,22 +393,41 @@ def _plan_resource(options: OptionSet, spec: ResourceSpec, tree: IO[T.Any] -> _P
     return plan
 
 
-def _plan_after(options: OptionSet, dependency: DependencyType, pattern: Expr, tree: _Planner) -> _Planner =
-    (path, dependencies, resources) => tree(path, [(dependency, _Matching(pattern)), *dependencies], resources)
+def _plan_after(
+    options: OptionSet,
+    dependency: DependencyType,
+    pattern: Expr,
+    tree: _Planner,
+) -> _Planner =
+    (path, dependencies, resources) => tree(
+        path, [(dependency, _Matching(pattern)), *dependencies], resources
+    )
 
 
 def _plan_group(options: OptionSet, name: str, trees: _Planner[]) -> _Planner =
     (path, dependencies, resources) => (
-        _plan_trees(lookupOption(ExecutionMode, options), trees, (*path, name), dependencies, resources)
+        _plan_trees(
+            lookupOption(ExecutionMode, options),
+            trees,
+            (*path, name),
+            dependencies,
+            resources,
+        )
     )
 
 
 case def _plan_trees:
     type(
-        mode: ExecutionMode, trees: _Planner[], path: Path, dependencies: _Dependency[], resources: _Resource[]
+        mode: ExecutionMode,
+        trees: _Planner[],
+        path: Path,
+        dependencies: _Dependency[],
+        resources: _Resource[],
     ) -> IO[_Plan]
     case(Independent(InParallel()), trees, path, dependencies, resources) =
-        mapM(tree => tree(path, dependencies, resources), trees) |> fmap$(plans => reduce(mappend, plans, _Plan()))
+        mapM(tree => tree(path, dependencies, resources), trees) |> fmap$(
+            plans => reduce(mappend, plans, _Plan())
+        )
     case(Independent(NonParallel()), trees, path, dependencies, resources) =
         _plan_in_order(AllFinish(), trees, path, dependencies, resources)
     case(Dependent(dependency), trees, path, dependencies, resources) =
@@ -320,7 +435,11 @@ case def _plan_trees:
 
 
 def _plan_in_order(
-    dependency: DependencyType, trees: _Planner[], path: Path, dependencies: _Dependency[], resources: _Resource[]
+    dependency: DependencyType,
+    trees: _Planner[],
+    path: Path,
+    dependencies: _Dependency[],
+    resources: _Resource[],
 ) -> IO[_Plan]:
     """The plan for trees that each depend on the last one before them that has any tests."""
 
@@ -330,7 +449,9 @@ def _plan_in_order(
         added = await tree(path, [*previous, *dependencies], resources)
         return pure((
             plan `mappend` added,
-            [(dependency, _Exactly(test.path, test.status)) for test in added.tests] or previous,
+            [
+                (dependency, _Exactly(test.path, test.status)) for test in added.tests
+            ] or previous,
         ))
 
     return foldM(add, (_Plan(), ()), trees) |> fmap$(.[0])
@@ -338,7 +459,10 @@ def _plan_in_order(
 
 def _make_plan(options: OptionSet, tree: TestTree) -> IO[_Plan] =
     foldTestTree0(
-        (*_) => IO.__pure__(_Plan()), TreeFold(_plan_test, _plan_group, _plan_resource, _plan_after), options, tree
+        (*_) => IO.__pure__(_Plan()),
+        TreeFold(_plan_test, _plan_group, _plan_resource, _plan_after),
+        options,
+        tree,
     )((), (), ())
 
 
@@ -350,7 +474,11 @@ case def _resolve:
     type(tests: _Test[], dependency: _Dependency) -> T.List[_Resolved]
     case(_, (kind, _Exactly(path, status))) = [(kind, path, status)]
     case(tests, (kind, _Matching(pattern))) =
-        [(kind, test.path, test.status) for test in tests if exprMatches(pattern, test.path)]
+        [
+            (kind, test.path, test.status)
+            for test in tests
+            if exprMatches(pattern, test.path)
+        ]
 
 
 data _Action(status: STM[_Readiness], run: _Restore -> IO[Unit], skip: STM[Unit]):
@@ -391,13 +519,19 @@ _skipped = Done(Result(Failure(TestDepFailed()), "", "SKIP"))
 
 def _actions(tests: _Test[]) -> IO[T.List[_Action]]:
     """The tests as actions, unless they depend on each other in circles."""
-    resolved = [[r for d in test.dependencies for r in _resolve(tests, d)] for test in tests]
+    resolved = [
+        [r for d in test.dependencies for r in _resolve(tests, d)] for test in tests
+    ]
     components = stronglyConnComp(
-        [(test.path, test.path, [path for _, path, _ in found]) for test, found in zip(tests, resolved)]
+        [
+            (test.path, test.path, [path for _, path, _ in found])
+            for test, found in zip(tests, resolved)
+        ]
     ) if any(d[1] `isinstance` _Matching for test in tests for d in test.dependencies) else []
     cycles = [c.vertices for c in components if c `isinstance` CyclicSCC]
     return throwIO(DependencyLoop(cycles)) if cycles else IO.__pure__([
-        _Action(_readiness(found), test.run, writeTVar(test.status, _skipped)) for test, found in zip(tests, resolved)
+        _Action(_readiness(found), test.run, writeTVar(test.status, _skipped))
+        for test, found in zip(tests, resolved)
     ])
 
 
@@ -416,24 +550,35 @@ case def _search:
     type(waiting: TVar[_Action[]], passed: _Action[], rest: _Action[]) -> STM[T.Any]
     case(waiting, [], []) = writeTVar(waiting, ()) `seqM` pure(nothing)
     case(_, _, []) = retry
-    case(waiting, passed, [action, *rest]) = action.status `bind` _take$(waiting, passed, action, rest)
+    case(waiting, passed, [action, *rest]) = action.status `bind` _take$(
+        waiting, passed, action, rest
+    )
 
 
 case def _take:
     """What to do with a test, or else those after it."""
     type(
-        waiting: TVar[_Action[]], passed: _Action[], action: _Action, rest: _Action[], state: _Readiness
+        waiting: TVar[_Action[]],
+        passed: _Action[],
+        action: _Action,
+        rest: _Action[],
+        state: _Readiness,
     ) -> STM[T.Any]
     case(waiting, passed, action, rest, _Ready()) =
         writeTVar(waiting, (*passed, *rest)) `seqM` pure(Just(action))
-    case(waiting, passed, action, rest, _Skip()) = action.skip `seqM` _search(waiting, passed, rest)
-    case(waiting, passed, action, rest, _Wait()) = _search(waiting, (*passed, action), rest)
+    case(waiting, passed, action, rest, _Skip()) = action.skip `seqM` _search(
+        waiting, passed, rest
+    )
+    case(waiting, passed, action, rest, _Wait()) = _search(
+        waiting, (*passed, action), rest
+    )
 
 
 def _work(waiting: TVar[_Action[]]) -> IO[Unit] =
     """Runs tests until there are no more."""
     patiently(atomically(_next_action(waiting))) `bind` maybe$(
-        pure(()), action => mask(restore => action.run(restore)) `bind` (_ => _work(waiting))
+        pure(()),
+        action => mask(restore => action.run(restore)) `bind` (_ => _work(waiting)),
     )
 
 
@@ -448,7 +593,11 @@ def applyTopLevelPlusTestOptions(options: OptionSet, tree: TestTree) -> (OptionS
 
 
 @do
-async def launchTestTree(options: OptionSet, tree: TestTree, watch: StatusMap -> IO[Time -> IO[T.Any]]) -> IO[T.Any]:
+async def launchTestTree(
+    options: OptionSet,
+    tree: TestTree,
+    watch: StatusMap -> IO[Time -> IO[T.Any]],
+) -> IO[T.Any]:
     """
     launchTestTree :: OptionSet -> TestTree -> (StatusMap -> IO (Time -> IO a)) -> IO a
     -- runs the tests in other threads while watch, given their statuses,
@@ -467,14 +616,21 @@ async def launchTestTree(options: OptionSet, tree: TestTree, watch: StatusMap ->
         await mapM_(cancel, workers)
         await mapM_(_destroy$(restore), plan.resources)
         return restore(patiently(atomically(mapM_(
-            resource => readTVar(resource.state) `bind` (state => check(not _is_alive(state))), plan.resources
+            resource => readTVar(resource.state) `bind` (
+                state => check(not _is_alive(state))
+            ),
+            plan.resources,
         ))))
 
     @do
     async def running(restore: _Restore) -> IO[T.Any]:
-        workers = await mapM(_ => async_(restore(_work(waiting))), range(min(threads, len(actions))))
+        workers = await mapM(
+            _ => async_(restore(_work(waiting))), range(min(threads, len(actions)))
+        )
         statuses = {i: test.status for i, test in enumerate(plan.tests)}
-        finish = await (restore(watch(statuses)) `onException` clean_up(workers, restore))
+        finish = await (
+            restore(watch(statuses)) `onException` clean_up(workers, restore)
+        )
         await clean_up(workers, restore)
         return pure(finish)
 

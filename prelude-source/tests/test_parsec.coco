@@ -48,7 +48,15 @@ from prelude.Text.Parsec import (
 from prelude.Text.Parsec import operator <?>
 from prelude.Text.Parsec.Language import haskellDef, javaStyle
 from prelude.Text.Parsec.Token import makeTokenParser
-from prelude.Text.Parsec.Expr import buildExpressionParser, Infix, Prefix, Postfix, AssocLeft, AssocRight, AssocNone
+from prelude.Text.Parsec.Expr import (
+    buildExpressionParser,
+    Infix,
+    Prefix,
+    Postfix,
+    AssocLeft,
+    AssocRight,
+    AssocNone,
+)
 from prelude import operator <|>, operator <$>, operator *>, operator <*
 
 
@@ -100,21 +108,41 @@ def test_parsec_do_notation() -> None:
         value = yield number
         return (str("".join(name)), value)
 
-    assert ok(sepBy(assignment(), char(";") *> spaces), "x = 1; yy=22") == [("x", 1), ("yy", 22)]
+    assert ok(sepBy(assignment(), char(";") *> spaces), "x = 1; yy=22") == [
+        ("x", 1), ("yy", 22)
+    ]
 
 
 def test_parsec_errors() -> None:
     p = sepBy(number, char(",")) <* eof
-    assert err(p, "1,x", "input") == '"input" (line 1, column 3):\nunexpected "x"\nexpecting number'
-    assert err(p, "1;", "") == '(line 1, column 2):\nunexpected \';\'\nexpecting digit, "," or end of input'
-    assert err(number, "") == "(line 1, column 1):\nunexpected end of input\nexpecting number"
-    assert err(char("a") *> char("b"), "a\n\tc") == '(line 1, column 2):\nunexpected "\\n"\nexpecting "b"'
-    assert err(string("ab") *> char("x") <|> pure("y"), "abc") == '(line 1, column 3):\nunexpected "c"\nexpecting "x"'
+    assert (
+        err(p, "1,x", "input")
+        == '"input" (line 1, column 3):\nunexpected "x"\nexpecting number'
+    )
+    assert (
+        err(p, "1;", "")
+        == '(line 1, column 2):\nunexpected \';\'\nexpecting digit, "," or end of input'
+    )
+    assert (
+        err(number, "")
+        == "(line 1, column 1):\nunexpected end of input\nexpecting number"
+    )
+    assert (
+        err(char("a") *> char("b"), "a\n\tc")
+        == '(line 1, column 2):\nunexpected "\\n"\nexpecting "b"'
+    )
+    assert (
+        err(string("ab") *> char("x") <|> pure("y"), "abc")
+        == '(line 1, column 3):\nunexpected "c"\nexpecting "x"'
+    )
     assert (
         err(many(char(" ")) *> (char("\n") *> char("\t") *> char("x")), "  \n\ty")
         == '(line 2, column 9):\nunexpected "y"\nexpecting "x"'
     )
-    assert err(unexpected("thing") <?> "other", "") == "(line 1, column 1):\nunexpected thing\nexpecting other"
+    assert (
+        err(unexpected("thing") <?> "other", "")
+        == "(line 1, column 1):\nunexpected thing\nexpecting other"
+    )
     assert err(eof, "z") == "(line 1, column 1):\nunexpected 'z'\nexpecting end of input"
     assert err(parserFail("custom"), "") == "(line 1, column 1):\ncustom"
 
@@ -173,7 +201,9 @@ def test_parsec_stack_safety() -> None:
         assert ok(sepBy(number, char(",")), ",".join(["1"] * 5000)) == [1] * 5000
         nested = lazy(() => between(char("("), char(")"), nested) <|> pure(0))
         assert ok(nested <* eof, "(" * 3000 + ")" * 3000) == 0
-        assert ok(chainl1(number, char("+") *> pure((+))), "+".join(["1"] * 5000)) == 5000
+        assert (
+            ok(chainl1(number, char("+") *> pure((+))), "+".join(["1"] * 5000)) == 5000
+        )
     finally:
         sys.setrecursionlimit(limit)
 
@@ -187,7 +217,10 @@ def test_parsec_token() -> None:
     assert ok(whole(lexer.identifier), "foo'") == "foo'"
     assert "unexpected reserved word \"let\"" in err(whole(lexer.identifier), "let")
     assert ok(whole(lexer.reserved("let")), "let ") == ()
-    assert err(whole(lexer.reserved("let")), "lets") == "(line 1, column 5):\nunexpected 's'\nexpecting end of \"let\""
+    assert (
+        err(whole(lexer.reserved("let")), "lets")
+        == "(line 1, column 5):\nunexpected 's'\nexpecting end of \"let\""
+    )
     assert ok(whole(lexer.operator), "<+>") == "<+>"
     assert "reserved operator" in err(whole(lexer.operator), "->")
     assert ok(whole(lexer.stringLiteral), r'"a\nb\"c\65\x41\&d\   \e"') == 'a\nb"cAAde'

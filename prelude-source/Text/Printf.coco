@@ -15,7 +15,14 @@ from prelude.base.types import Maybe, Unit, ErrorCall, Just, nothing
 from prelude.base.instances import defines, method
 from prelude.base.io import IO, stdout, _write
 from prelude.base.show import show
-from prelude.Numeric import showEFloat, showFFloat, showGFloat, showFFloatAlt, showGFloatAlt, showIntAtBase
+from prelude.Numeric import (
+    showEFloat,
+    showFFloat,
+    showGFloat,
+    showFFloatAlt,
+    showGFloatAlt,
+    showIntAtBase,
+)
 from prelude.Data.Char import intToDigit
 
 
@@ -74,7 +81,9 @@ def _int_body(conv: str, alt: bool, n: int, prec: int?) -> (str; str):
 def _float_body(conv: str, alt: bool, x: float, prec: int?) -> str:
     decs = nothing if prec is None else Just(prec)
     shower = {
-        "e": showEFloat, "f": showFFloatAlt if alt else showFFloat, "g": showGFloatAlt if alt else showGFloat,
+        "e": showEFloat,
+        "f": showFFloatAlt if alt else showFFloat,
+        "g": showGFloatAlt if alt else showGFloat,
     }[conv.lower()]
     body = shower(decs, abs(x))("")
     return body.upper() if conv.isupper() else body
@@ -138,11 +147,23 @@ data FieldFormat(
 
     @property
     def fmtAdjust(self) -> Maybe[FormatAdjustment] =
-        Just(LeftAdjust()) if "-" in self.fmtFlags else Just(ZeroPad()) if "0" in self.fmtFlags else nothing
+        (
+            Just(LeftAdjust())
+            if "-" in self.fmtFlags
+            else Just(ZeroPad())
+            if "0" in self.fmtFlags
+            else nothing
+        )
 
     @property
     def fmtSign(self) -> Maybe[FormatSign] =
-        Just(SignPlus()) if "+" in self.fmtFlags else Just(SignSpace()) if " " in self.fmtFlags else nothing
+        (
+            Just(SignPlus())
+            if "+" in self.fmtFlags
+            else Just(SignSpace())
+            if " " in self.fmtFlags
+            else nothing
+        )
 
     @property
     def fmtAlternate(self) -> bool = "#" in self.fmtFlags
@@ -162,12 +183,18 @@ class PrintfArg(T.Protocol):
 case def _format_one:
     type(flags: str, width: int?, prec: int?, conv: str, arg: T.Any) -> str
     case(flags, width, prec, conv, arg if arg `defines` "__formatArg__") =
-        method(arg, "__formatArg__")(FieldFormat(_maybe(width), _maybe(prec), flags, conv))
-    case(flags, width, prec, "v", arg) = _format_one(flags, width, prec, _default_conv(arg), arg)
+        method(arg, "__formatArg__")(
+            FieldFormat(_maybe(width), _maybe(prec), flags, conv)
+        )
+    case(flags, width, prec, "v", arg) = _format_one(
+        flags, width, prec, _default_conv(arg), arg
+    )
     case(flags, width, _, "c", arg) = _pad("", "", str(arg), width, "-" in flags, False)
     case(flags, width, prec, "s", arg) =
         text = arg if arg `isinstance` str else show(arg)
-        _pad("", "", text[:prec] if prec is not None else text, width, "-" in flags, False)
+        _pad(
+            "", "", text[:prec] if prec is not None else text, width, "-" in flags, False
+        )
     case(flags, width, prec, conv, arg `isinstance` int if conv in "diuxXob") =
         prefix, digits = _int_body(conv, "#" in flags, arg, prec)
         sign = "-" if arg < 0 else _sign_flag(flags) if conv in "di" else ""
@@ -175,7 +202,14 @@ case def _format_one:
     case(flags, width, prec, conv, arg `isinstance` (int, float) if conv in "eEfFgG") =
         x = float(arg)
         float_sign = "-" if x < 0 or str(x).startswith("-") else _sign_flag(flags)
-        _pad(float_sign, "", _float_body(conv, "#" in flags, x, prec), width, "-" in flags, "0" in flags and x == x)
+        _pad(
+            float_sign,
+            "",
+            _float_body(conv, "#" in flags, x, prec),
+            width,
+            "-" in flags,
+            "0" in flags and x == x,
+        )
     case(_, _, _, conv, _):
         errorBadFormat(conv)
 
@@ -189,7 +223,11 @@ case def _format_spec:
     case((_, _, _, "%"), _) = "%"
     case((flags, width_s, prec_s, conv), next_arg) =
         width_arg = next_arg() if width_s == "*" else (int(width_s) if width_s else None)
-        prec_arg = next_arg() if prec_s == "*" else (int(prec_s) if prec_s else (0 if prec_s == "" else None))
+        prec_arg = (
+            next_arg()
+            if prec_s == "*"
+            else (int(prec_s) if prec_s else (0 if prec_s == "" else None))
+        )
         neg_width = width_arg is not None and width_arg < 0
         _format_one(
             flags + ("-" if neg_width else ""),
@@ -249,7 +287,13 @@ def formatArg(x: T.Any, fmt: FieldFormat) -> str =
     formatArg :: PrintfArg a => a -> FieldFormatter
     -- x formatted as printf would with that specifier
     """
-    _format_one(fmt.fmtFlags, _from_maybe(fmt.fmtWidth), _from_maybe(fmt.fmtPrecision), fmt.fmtChar, x)
+    _format_one(
+        fmt.fmtFlags,
+        _from_maybe(fmt.fmtWidth),
+        _from_maybe(fmt.fmtPrecision),
+        fmt.fmtChar,
+        x,
+    )
 
 
 def _from_maybe(x: Maybe[int]) -> int? = x.x if x `isinstance` Just else None
@@ -267,7 +311,11 @@ def vFmt(char: str, fmt: FieldFormat) -> FieldFormat =
     vFmt :: Char -> FieldFormat -> FieldFormat
     -- fmt, with %v standing for %char
     """
-    FieldFormat(fmt.fmtWidth, fmt.fmtPrecision, fmt.fmtFlags, char) if fmt.fmtChar == "v" else fmt
+    (
+        FieldFormat(fmt.fmtWidth, fmt.fmtPrecision, fmt.fmtFlags, char)
+        if fmt.fmtChar == "v"
+        else fmt
+    )
 
 
 __all__ = [

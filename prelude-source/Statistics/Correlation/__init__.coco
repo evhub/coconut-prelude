@@ -32,7 +32,9 @@ def spearman(xys: (T.Any; T.Any)[]) -> float =
     spearman :: (Ord a, Ord b, Vector v (a, b)) => v (a, b) -> Double
     -- of their ranks, so 1 if one never goes down when the other goes up
     """
-    pearson(list(zip(rankUnsorted([x for x, _ in xys]), rankUnsorted([y for _, y in xys]))))
+    pearson(
+        list(zip(rankUnsorted([x for x, _ in xys]), rankUnsorted([y for _, y in xys])))
+    )
 
 
 def spearman2(xs: T.Any[], ys: T.Any[]) -> float =

@@ -25,7 +25,9 @@ data Ordered[A](getOrdered: A) from Newtype:
 
     def __leq__(self, other: Ordered[A]) -> bool = self <= other
 
-    def __implies__(self, other: Ordered[A]) -> Ordered[A] = other if self > other else self.__top__()
+    def __implies__(self, other: Ordered[A]) -> Ordered[A] = (
+        other if self > other else self.__top__()
+    )
 
 
 getOrdered = .getOrdered

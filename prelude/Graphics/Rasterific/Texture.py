@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd5dc7dc9
+# __coconut_hash__ = 0x701a95be
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Graphics/Rasterific/Texture.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -132,131 +132,158 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(uniformTexture)  #32 (line in C
 
 
 @_coconut_tco  #40 (line in Coconut source)
-def linearGradientTexture(gradient: Gradient, start: Point, end: Point) -> Texture[T.Any]:  #40 (line in Coconut source)
+def linearGradientTexture(  #40 (line in Coconut source)
+    gradient: Gradient,  #41 (line in Coconut source)
+    start: Point,  #42 (line in Coconut source)
+    end: Point  #43 (line in Coconut source)
+    ) -> Texture[T.Any]:  #44 (line in Coconut source)
     """
     linearGradientTexture :: Gradient px -> Point -> Point -> Texture px
     -- from one point to another
-    """  #44 (line in Coconut source)
-    return _coconut_tail_call_of(LinearGradientTexture)(gradient, Line(start, end))  #45 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return _coconut_tail_call_of(LinearGradientTexture)(gradient, Line(start, end))  #49 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(linearGradientTexture)  #40 (line in Coconut source)
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def radialGradientTexture(gradient: Gradient, center: Point, radius: float) -> Texture[T.Any]:  #48 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def radialGradientTexture(  #52 (line in Coconut source)
+    gradient: Gradient,  #53 (line in Coconut source)
+    center: Point,  #54 (line in Coconut source)
+    radius: float  #55 (line in Coconut source)
+    ) -> Texture[T.Any]:  #56 (line in Coconut source)
     """
     radialGradientTexture :: Gradient px -> Point -> Float -> Texture px
     -- from the center of a circle to its edge
-    """  #52 (line in Coconut source)
-    return _coconut_tail_call_of(RadialGradientTexture)(gradient, center, radius)  #53 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    return _coconut_tail_call_of(RadialGradientTexture)(gradient, center, radius)  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(radialGradientTexture)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(radialGradientTexture)  #52 (line in Coconut source)
 
 
-@_coconut_tco  #56 (line in Coconut source)
-def radialGradientWithFocusTexture(gradient: Gradient, center: Point, radius: float, focus: Point) -> Texture[T.Any]:  #56 (line in Coconut source)
+@_coconut_tco  #64 (line in Coconut source)
+def radialGradientWithFocusTexture(  #64 (line in Coconut source)
+    gradient: Gradient,  #65 (line in Coconut source)
+    center: Point,  #66 (line in Coconut source)
+    radius: float,  #67 (line in Coconut source)
+    focus: Point  #68 (line in Coconut source)
+    ) -> Texture[T.Any]:  #69 (line in Coconut source)
     """
     radialGradientWithFocusTexture :: Gradient px -> Point -> Float -> Point -> Texture px
     -- from another point in a circle to its edge
-    """  #60 (line in Coconut source)
-    return _coconut_tail_call_of(RadialGradientWithFocusTexture)(gradient, center, radius, focus)  #61 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return _coconut_tail_call_of(RadialGradientWithFocusTexture)(gradient, center, radius, focus)  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(radialGradientWithFocusTexture)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(radialGradientWithFocusTexture)  #64 (line in Coconut source)
 
 
-_coconut_typevar_P_1 = _coconut.typing.TypeVar("_coconut_typevar_P_1", infer_variance=True)  #64 (line in Coconut source)
+_coconut_typevar_P_1 = _coconut.typing.TypeVar("_coconut_typevar_P_1", infer_variance=True)  #77 (line in Coconut source)
 
-@_coconut_tco  #64 (line in Coconut source)
-def sampledImageTexture(img: Image[_coconut_typevar_P_1]) -> Texture[_coconut_typevar_P_1]:  #64 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def sampledImageTexture(img: Image[_coconut_typevar_P_1]) -> Texture[_coconut_typevar_P_1]:  #77 (line in Coconut source)
     """
     sampledImageTexture :: Image px -> Texture px
     -- an image, with its corner at the origin
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(SampledTexture)(img)  #69 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return _coconut_tail_call_of(SampledTexture)(img)  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampledImageTexture)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampledImageTexture)  #77 (line in Coconut source)
 
 
-@_coconut_tco  #72 (line in Coconut source)
-def shaderTexture(shader: ShaderFunction) -> Texture[T.Any]:  #72 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def shaderTexture(shader: ShaderFunction) -> Texture[T.Any]:  #85 (line in Coconut source)
     """
     -- the color of each point, from a function of it
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(ShaderTexture)(shader)  #76 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    return _coconut_tail_call_of(ShaderTexture)(shader)  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shaderTexture)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shaderTexture)  #85 (line in Coconut source)
 
 
-@_coconut_tco  #79 (line in Coconut source)
-def patternTexture(width: int, height: int, dpi: Dpi, background: T.Any, drawing: Drawing[T.Any]) -> Texture[T.Any]:  #79 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
+def patternTexture(  #92 (line in Coconut source)
+    width: int,  #93 (line in Coconut source)
+    height: int,  #94 (line in Coconut source)
+    dpi: Dpi,  #95 (line in Coconut source)
+    background: T.Any,  #96 (line in Coconut source)
+    drawing: Drawing[T.Any]  #97 (line in Coconut source)
+    ) -> Texture[T.Any]:  #98 (line in Coconut source)
     """
     patternTexture :: RenderablePixel px => Int -> Int -> Dpi -> px -> Drawing px () -> Texture px
     -- a drawing of some size, again and again
-    """  #83 (line in Coconut source)
-    return _coconut_tail_call_of(PatternTexture)(width, height, background, drawing, renderDrawingAtDpi(width, height, dpi, background, drawing))  #84 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return _coconut_tail_call_of(PatternTexture)(  #103 (line in Coconut source)
+        width,  #104 (line in Coconut source)
+        height,  #105 (line in Coconut source)
+        background,  #106 (line in Coconut source)
+        drawing,  #107 (line in Coconut source)
+        renderDrawingAtDpi(width, height, dpi, background, drawing))  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(patternTexture)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(patternTexture)  #92 (line in Coconut source)
 
 
-_coconut_typevar_P_2 = _coconut.typing.TypeVar("_coconut_typevar_P_2", infer_variance=True)  #87 (line in Coconut source)
+_coconut_typevar_P_2 = _coconut.typing.TypeVar("_coconut_typevar_P_2", infer_variance=True)  #112 (line in Coconut source)
 
-@_coconut_tco  #87 (line in Coconut source)
-def withSampler(sampler: Sampler, texture: Texture[_coconut_typevar_P_2]) -> Texture[_coconut_typevar_P_2]:  #87 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def withSampler(sampler: Sampler, texture: Texture[_coconut_typevar_P_2]) -> Texture[_coconut_typevar_P_2]:  #112 (line in Coconut source)
     """
     withSampler :: SamplerRepeat -> Texture px -> Texture px
     -- what's outside of a gradient or an image
-    """  #91 (line in Coconut source)
-    return _coconut_tail_call_of(WithSampler)(sampler, texture)  #92 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    return _coconut_tail_call_of(WithSampler)(sampler, texture)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSampler)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSampler)  #112 (line in Coconut source)
 
 
-_coconut_typevar_P_3 = _coconut.typing.TypeVar("_coconut_typevar_P_3", infer_variance=True)  #95 (line in Coconut source)
+_coconut_typevar_P_3 = _coconut.typing.TypeVar("_coconut_typevar_P_3", infer_variance=True)  #120 (line in Coconut source)
 
-@_coconut_tco  #95 (line in Coconut source)
-def transformTexture(transformation: Transformation, texture: Texture[_coconut_typevar_P_3]) -> Texture[_coconut_typevar_P_3]:  #95 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def transformTexture(  #120 (line in Coconut source)
+    transformation: Transformation,  #121 (line in Coconut source)
+    texture: Texture[_coconut_typevar_P_3]  #122 (line in Coconut source)
+    ) -> Texture[_coconut_typevar_P_3]:  #123 (line in Coconut source)
     """
     transformTexture :: Transformation -> Texture px -> Texture px
     -- a transformation from a point of the drawing to one of the texture: the
     --  inverse of what happens to how it looks
-    """  #100 (line in Coconut source)
-    return _coconut_tail_call_of(WithTextureTransform)(transformation, texture)  #101 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of(WithTextureTransform)(transformation, texture)  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformTexture)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformTexture)  #120 (line in Coconut source)
 
 
-_coconut_typevar_P_4 = _coconut.typing.TypeVar("_coconut_typevar_P_4", infer_variance=True)  #104 (line in Coconut source)
+_coconut_typevar_P_4 = _coconut.typing.TypeVar("_coconut_typevar_P_4", infer_variance=True)  #132 (line in Coconut source)
 
-@_coconut_tco  #104 (line in Coconut source)
-def modulateTexture(texture: Texture[_coconut_typevar_P_4], by: Texture[T.Any]) -> Texture[_coconut_typevar_P_4]:  #104 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def modulateTexture(texture: Texture[_coconut_typevar_P_4], by: Texture[T.Any]) -> Texture[_coconut_typevar_P_4]:  #132 (line in Coconut source)
     """
     modulateTexture :: Texture px -> Texture (PixelBaseComponent px) -> Texture px
     -- multiplies every component by a greyscale texture, where 255 is 1
-    """  #108 (line in Coconut source)
-    return _coconut_tail_call_of(ModulateTexture)(texture, by)  #109 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return _coconut_tail_call_of(ModulateTexture)(texture, by)  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modulateTexture)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modulateTexture)  #132 (line in Coconut source)
 
 
-__all__ = [  #112 (line in Coconut source)
-    "Texture",  #113 (line in Coconut source)
-    "Gradient",  #114 (line in Coconut source)
-    "uniformTexture",  #115 (line in Coconut source)
-    "linearGradientTexture",  #116 (line in Coconut source)
-    "radialGradientTexture",  #117 (line in Coconut source)
-    "radialGradientWithFocusTexture",  #118 (line in Coconut source)
-    "sampledImageTexture",  #119 (line in Coconut source)
-    "shaderTexture",  #120 (line in Coconut source)
-    "patternTexture",  #121 (line in Coconut source)
-    "withSampler",  #122 (line in Coconut source)
-    "transformTexture",  #123 (line in Coconut source)
-    "modulateTexture"]  #124 (line in Coconut source)
+__all__ = [  #140 (line in Coconut source)
+    "Texture",  #141 (line in Coconut source)
+    "Gradient",  #142 (line in Coconut source)
+    "uniformTexture",  #143 (line in Coconut source)
+    "linearGradientTexture",  #144 (line in Coconut source)
+    "radialGradientTexture",  #145 (line in Coconut source)
+    "radialGradientWithFocusTexture",  #146 (line in Coconut source)
+    "sampledImageTexture",  #147 (line in Coconut source)
+    "shaderTexture",  #148 (line in Coconut source)
+    "patternTexture",  #149 (line in Coconut source)
+    "withSampler",  #150 (line in Coconut source)
+    "transformTexture",  #151 (line in Coconut source)
+    "modulateTexture"]  #152 (line in Coconut source)

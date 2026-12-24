@@ -204,7 +204,20 @@ def test_cases(metric, a, b, expected) -> None:
     assert metric(a, b) == expected
 
 
-WORDS = ["", "a", "ab", "ba", "abcd", "badc", "kitten", "sitting", "saturday", "sunday", "mississippi", "imsspipissi"]
+WORDS = [
+    "",
+    "a",
+    "ab",
+    "ba",
+    "abcd",
+    "badc",
+    "kitten",
+    "sitting",
+    "saturday",
+    "sunday",
+    "mississippi",
+    "imsspipissi",
+]
 
 
 @pytest.mark.parametrize(
@@ -229,7 +242,12 @@ def test_limits(metric, within) -> None:
 def test_order_of_distances() -> None:
     # each kind of edit that's allowed can only make the distance shorter
     distances = [
-        [f(a, b) for f in (unrestrictedDamerauLevenshtein, damerauLevenshtein, levenshtein, indel)]
+        [
+            f(a, b)
+            for f in (
+                unrestrictedDamerauLevenshtein, damerauLevenshtein, levenshtein, indel
+            )
+        ]
         for a in WORDS
         for b in WORDS
     ]

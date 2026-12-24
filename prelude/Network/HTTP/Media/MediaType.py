@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xece6c71f
+# __coconut_hash__ = 0xf5905b95
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Media/MediaType.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -114,208 +114,222 @@ else:  #19 (line in Coconut source)
     Parameters = _coconut_type_alias('Parameters', 'T.Mapping[CI[bytes], CI[bytes]]', _coconut.globals())  #19 (line in Coconut source)
 
 
-_allowed = frozenset(b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$&.+-^_")  #21 (line in Coconut source)
-_star = mk(b"*")  #22 (line in Coconut source)
+_allowed = frozenset(  #21 (line in Coconut source)
+    b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$&.+-^_")  #22 (line in Coconut source)
+_star = mk(b"*")  #24 (line in Coconut source)
 
 
-class MediaType(_coconut.typing.NamedTuple("MediaType", [("mainType", 'CI[bytes]'), ("subType", 'CI[bytes]'), ("parameters", 'Parameters')])):  #25 (line in Coconut source)
+class MediaType(_coconut.typing.NamedTuple("MediaType", [("mainType", 'CI[bytes]'), ("subType", 'CI[bytes]'), ("parameters", 'Parameters')])):  #27 (line in Coconut source)
     """
     data MediaType = MediaType {mainType :: CI ByteString, subType :: CI ByteString, parameters :: Parameters}
-    """  #28 (line in Coconut source)
+    """  #34 (line in Coconut source)
 
-    __slots__ = ()  #25 (line in Coconut source)
-    _coconut_is_data = True  #25 (line in Coconut source)
-    __match_args__ = ('mainType', 'subType', 'parameters')  #25 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #25 (line in Coconut source)
-    def __eq__(self, other):  #25 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #25 (line in Coconut source)
-    def __hash__(self):  #25 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #25 (line in Coconut source)
-    if not TYPE_CHECKING:  #25 (line in Coconut source)
-        mainType: CI[bytes]  #25 (line in Coconut source)
-        subType: CI[bytes]  #25 (line in Coconut source)
-        parameters: Parameters  #25 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #25 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (mainType, subType, parameters,) = _coconut.data_field_getters(3)  #25 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
-    def __new__(cls, mainType: CI[bytes], subType: CI[bytes], parameters: Parameters=frozendict()):  #25 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (mainType, subType, parameters))  #25 (line in Coconut source)
-    if not TYPE_CHECKING:  #25 (line in Coconut source)
-        _coconut_data_defaults = {2: __new__.__defaults__[0]}  #25 (line in Coconut source)
-        _field_defaults = {"parameters": __new__.__defaults__[0]}  #25 (line in Coconut source)
+    __slots__ = ()  #27 (line in Coconut source)
+    _coconut_is_data = True  #27 (line in Coconut source)
+    __match_args__ = ('mainType', 'subType', 'parameters')  #27 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #27 (line in Coconut source)
+    def __eq__(self, other):  #27 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #27 (line in Coconut source)
+    def __hash__(self):  #27 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #27 (line in Coconut source)
+    if not TYPE_CHECKING:  #27 (line in Coconut source)
+        mainType: CI[bytes]  #27 (line in Coconut source)
+        subType: CI[bytes]  #27 (line in Coconut source)
+        parameters: Parameters  #27 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #27 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #27 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #27 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #27 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (mainType, subType, parameters,) = _coconut.data_field_getters(3)  #27 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
+    def __new__(cls,  #27 (line in Coconut source)
+        mainType: CI[bytes],  #28 (line in Coconut source)
+        subType: CI[bytes],  #29 (line in Coconut source)
+        parameters: Parameters=frozendict()):  #30 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (mainType, subType, parameters))  #27 (line in Coconut source)
+    if not TYPE_CHECKING:  #27 (line in Coconut source)
+        _coconut_data_defaults = {2: __new__.__defaults__[0]}  #27 (line in Coconut source)
+        _field_defaults = {"parameters": __new__.__defaults__[0]}  #27 (line in Coconut source)
 
-    @_coconut_tco  #30 (line in Coconut source)
-    def __show__(self) -> str:  #30 (line in Coconut source)
-        return _coconut_tail_call_of(self.__renderHeader__().decode)("latin-1")  #30 (line in Coconut source)
-
-
-    @_coconut_tco  #32 (line in Coconut source)
-    def __repr__(self) -> str:  #32 (line in Coconut source)
-        return _coconut_tail_call_of(self.__show__)()  #32 (line in Coconut source)
+    @_coconut_tco  #36 (line in Coconut source)
+    def __show__(self) -> str:  #36 (line in Coconut source)
+        return _coconut_tail_call_of(self.__renderHeader__().decode)("latin-1")  #36 (line in Coconut source)
 
 
-    def __renderHeader__(self) -> bytes:  #34 (line in Coconut source)
-        return self.mainType.original + b"/" + self.subType.original + b"".join(  #35 (line in Coconut source)
-            (b";" + key.original + b"=" + value.original for key, value in self.parameters.items()))  #36 (line in Coconut source)
+    @_coconut_tco  #38 (line in Coconut source)
+    def __repr__(self) -> str:  #38 (line in Coconut source)
+        return _coconut_tail_call_of(self.__show__)()  #38 (line in Coconut source)
 
 
-    @staticmethod  #39 (line in Coconut source)
-    @_coconut_tco  #40 (line in Coconut source)
-    def __fromString__(s: str) -> MediaType:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(mediaType)(s)  #40 (line in Coconut source)
+    def __renderHeader__(self) -> bytes:  #40 (line in Coconut source)
+        return self.mainType.original + b"/" + self.subType.original + b"".join(  #41 (line in Coconut source)
+            (b";" + key.original + b"=" + value.original  #42 (line in Coconut source)
+            for key, value in self.parameters.items()))  #43 (line in Coconut source)
 
 
-    @staticmethod  #42 (line in Coconut source)
-    def __hasExtensionParameters__() -> bool:  #43 (line in Coconut source)
-        return True  #43 (line in Coconut source)
+    @staticmethod  #46 (line in Coconut source)
+    @_coconut_tco  #47 (line in Coconut source)
+    def __fromString__(s: str) -> MediaType:  #47 (line in Coconut source)
+        return _coconut_tail_call_of(mediaType)(s)  #47 (line in Coconut source)
 
 
-    @staticmethod  #45 (line in Coconut source)
-    @_coconut_tco  #46 (line in Coconut source)
-    def __parseAccept__(s: bytes) -> Maybe[MediaType]:  #46 (line in Coconut source)
-        whole, *params = [part.strip(b" \t") for part in s.split(b";")]  #47 (line in Coconut source)
-        main, _, sub = whole.partition(b"/")  #48 (line in Coconut source)
-        pairs = [param.partition(b"=") for param in params]  #49 (line in Coconut source)
-        if not main or not sub or (main == b"*" and sub != b"*") or not all((eq for _, eq, _ in pairs)):  #50 (line in Coconut source)
-            return nothing  #51 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(MediaType(mk(main), mk(sub), frozendict(((mk(key), mk(value)) for key, _, value in pairs))))  #52 (line in Coconut source)
+    @staticmethod  #49 (line in Coconut source)
+    def __hasExtensionParameters__() -> bool:  #50 (line in Coconut source)
+        return True  #50 (line in Coconut source)
 
 
-    def __matches__(self, other: MediaType, /) -> bool:  #54 (line in Coconut source)
-        _coconut_where_params_0 = not other.parameters or self.parameters == other.parameters  #59 (line in Coconut source)
-
-        return _coconut_where_params_0 and (  #55 (line in Coconut source)
-            other.mainType == _star  #56 (line in Coconut source)
-            or (other.mainType == self.mainType and (other.subType == _star or other.subType == self.subType)))  #57 (line in Coconut source)
-
-
-    def __moreSpecificThan__(self, other: MediaType, /) -> bool:  #61 (line in Coconut source)
-        _coconut_where_any_other_0 = other.mainType == _star  #69 (line in Coconut source)
-        _coconut_where_sub_other_0 = other.subType == _star  #70 (line in Coconut source)
-        _coconut_where_params_1 = bool(self.parameters) and not other.parameters  #71 (line in Coconut source)
-
-
-        return self.__matches__(other) and (  #62 (line in Coconut source)
-            (self.mainType == _star and _coconut_where_any_other_0 and _coconut_where_params_1)  #63 (line in Coconut source)
-            or (self.subType == _star and (_coconut_where_any_other_0 or (_coconut_where_sub_other_0 and _coconut_where_params_1))) or _coconut_where_any_other_0 or _coconut_where_sub_other_0 or _coconut_where_params_1)  #64 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('mainType', 'subType', 'parameters'))  #61 (line in Coconut source)
-
-@_coconut_tco  #62 (line in Coconut source)
-def _valid(s: _coconut.typing.Union[bytes, str]) -> CI[bytes]:  #74 (line in Coconut source)
-    part = _to_bytes(s)  #75 (line in Coconut source)
-    if not part or not set(part) <= _allowed:  #76 (line in Coconut source)
-        raise ValueError(f"Invalid token for a media type: {part!r}")  #77 (line in Coconut source)
-    return _coconut_tail_call_of(mk)(part)  #78 (line in Coconut source)
+    @staticmethod  #52 (line in Coconut source)
+    @_coconut_tco  #53 (line in Coconut source)
+    def __parseAccept__(s: bytes) -> Maybe[MediaType]:  #53 (line in Coconut source)
+        whole, *params = [part.strip(b" \t") for part in s.split(b";")]  #54 (line in Coconut source)
+        main, _, sub = whole.partition(b"/")  #55 (line in Coconut source)
+        pairs = [param.partition(b"=") for param in params]  #56 (line in Coconut source)
+        if (  #57 (line in Coconut source)
+            not main  #58 (line in Coconut source)
+            or not sub  #59 (line in Coconut source)
+            or (main == b"*" and sub != b"*")  #60 (line in Coconut source)
+            or not all((eq for _, eq, _ in pairs))):  #61 (line in Coconut source)
+            return nothing  #63 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(  #64 (line in Coconut source)
+            MediaType(  #65 (line in Coconut source)
+                mk(main),  #66 (line in Coconut source)
+                mk(sub),  #67 (line in Coconut source)
+                frozendict(((mk(key), mk(value)) for key, _, value in pairs))))  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_valid)  #74 (line in Coconut source)
+    def __matches__(self, other: MediaType, /) -> bool:  #72 (line in Coconut source)
+        _coconut_where_params_0 = not other.parameters or self.parameters == other.parameters  #77 (line in Coconut source)
+
+        return _coconut_where_params_0 and (  #73 (line in Coconut source)
+            other.mainType == _star  #74 (line in Coconut source)
+            or (other.mainType == self.mainType and (other.subType == _star or other.subType == self.subType)))  #75 (line in Coconut source)
 
 
-def mkMediaType(main: _coconut.typing.Union[bytes, str], sub: _coconut.typing.Union[bytes, str]) -> MediaType:  #81 (line in Coconut source)
+    def __moreSpecificThan__(self, other: MediaType, /) -> bool:  #79 (line in Coconut source)
+        _coconut_where_any_other_0 = other.mainType == _star  #87 (line in Coconut source)
+        _coconut_where_sub_other_0 = other.subType == _star  #88 (line in Coconut source)
+        _coconut_where_params_1 = bool(self.parameters) and not other.parameters  #89 (line in Coconut source)
+
+
+        return self.__matches__(other) and (  #80 (line in Coconut source)
+            (self.mainType == _star and _coconut_where_any_other_0 and _coconut_where_params_1)  #81 (line in Coconut source)
+            or (self.subType == _star and (_coconut_where_any_other_0 or (_coconut_where_sub_other_0 and _coconut_where_params_1))) or _coconut_where_any_other_0 or _coconut_where_sub_other_0 or _coconut_where_params_1)  #82 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('mainType', 'subType', 'parameters'))  #79 (line in Coconut source)
+
+@_coconut_tco  #80 (line in Coconut source)
+def _valid(s: _coconut.typing.Union[bytes, str]) -> CI[bytes]:  #92 (line in Coconut source)
+    part = _to_bytes(s)  #93 (line in Coconut source)
+    if not part or not set(part) <= _allowed:  #94 (line in Coconut source)
+        raise ValueError(f"Invalid token for a media type: {part!r}")  #95 (line in Coconut source)
+    return _coconut_tail_call_of(mk)(part)  #96 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_valid)  #92 (line in Coconut source)
+
+
+def mkMediaType(main: _coconut.typing.Union[bytes, str], sub: _coconut.typing.Union[bytes, str]) -> MediaType:  #99 (line in Coconut source)
     """
     (//) :: ByteString -> ByteString -> MediaType
     -- mkMediaType("text", "html"), or a ValueError if they couldn't be a type
-    """  #85 (line in Coconut source)
-    return MediaType(_star, _star) if main in ("*", b"*") and sub in ("*", b"*") else MediaType(  #86 (line in Coconut source)
-        _valid(main), _star if sub in ("*", b"*") else _valid(sub))  #87 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return MediaType(_star, _star) if main in ("*", b"*") and sub in ("*", b"*") else MediaType(  #104 (line in Coconut source)
+        _valid(main), _star if sub in ("*", b"*") else _valid(sub))  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkMediaType)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkMediaType)  #99 (line in Coconut source)
 
 
-def mediaType(s: str) -> MediaType:  #91 (line in Coconut source)
+def mediaType(s: str) -> MediaType:  #109 (line in Coconut source)
     """
     fromString :: String -> MediaType
     -- for a literal: mediaType("text/html; charset=utf-8"), or a ValueError
     --  if it isn't one
-    """  #96 (line in Coconut source)
-    _coconut_case_match_to_0 = MediaType.__parseAccept__(s.encode())  #97 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #98 (line in Coconut source)
-    if TYPE_CHECKING:  #98 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #98 (line in Coconut source)
-        _coconut_match_set_name_found = _coconut_sentinel  #98 (line in Coconut source)
-        found = _coconut_sentinel  #98 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #98 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #98 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #98 (line in Coconut source)
-            _coconut_match_set_name_found = _coconut_match_temp_0[0]  #98 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #98 (line in Coconut source)
-    if _coconut_case_match_check_0:  #98 (line in Coconut source)
-        found = _coconut_match_set_name_found  #98 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #98 (line in Coconut source)
-        return found  #99 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #100 (line in Coconut source)
-        if TYPE_CHECKING:  #100 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #100 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #100 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #100 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #100 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #100 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #100 (line in Coconut source)
-            raise ValueError(f"Invalid media type literal {s}")  #101 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    _coconut_case_match_to_0 = MediaType.__parseAccept__(s.encode())  #115 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #116 (line in Coconut source)
+    if TYPE_CHECKING:  #116 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #116 (line in Coconut source)
+        _coconut_match_set_name_found = _coconut_sentinel  #116 (line in Coconut source)
+        found = _coconut_sentinel  #116 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #116 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #116 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #116 (line in Coconut source)
+            _coconut_match_set_name_found = _coconut_match_temp_0[0]  #116 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #116 (line in Coconut source)
+    if _coconut_case_match_check_0:  #116 (line in Coconut source)
+        found = _coconut_match_set_name_found  #116 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #116 (line in Coconut source)
+        return found  #117 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #118 (line in Coconut source)
+        if TYPE_CHECKING:  #118 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #118 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #118 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #118 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #118 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #118 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #118 (line in Coconut source)
+            raise ValueError(f"Invalid media type literal {s}")  #119 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #97 (line in Coconut source)
-        if TYPE_CHECKING:  #97 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #97 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #97 (line in Coconut source)
-                _coconut.match_already_handled()  #97 (line in Coconut source)
-            else:  #97 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #97 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #97 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #115 (line in Coconut source)
+        if TYPE_CHECKING:  #115 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #115 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #115 (line in Coconut source)
+                _coconut.match_already_handled()  #115 (line in Coconut source)
+            else:  #115 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #115 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #115 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mediaType)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mediaType)  #109 (line in Coconut source)
 
 
-@_coconut_tco  #104 (line in Coconut source)
-def addParameter(media: MediaType, key: _coconut.typing.Union[bytes, str], value: _coconut.typing.Union[bytes, str]) -> MediaType:  #104 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
+def addParameter(media: MediaType, key: _coconut.typing.Union[bytes, str], value: _coconut.typing.Union[bytes, str]) -> MediaType:  #122 (line in Coconut source)
     """
     (/:) :: MediaType -> (ByteString, ByteString) -> MediaType
-    """  #107 (line in Coconut source)
-    return _coconut_tail_call_of(media._replace)(parameters=frozendict({**media.parameters, _valid(key): mk(_to_bytes(value))}))  #108 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return _coconut_tail_call_of(media._replace)(  #126 (line in Coconut source)
+        parameters=frozendict({**media.parameters, _valid(key): mk(_to_bytes(value))}))  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addParameter)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addParameter)  #122 (line in Coconut source)
 
 
-def hasParameter(media: MediaType, key: _coconut.typing.Union[bytes, str]) -> bool:  #111 (line in Coconut source)
+def hasParameter(media: MediaType, key: _coconut.typing.Union[bytes, str]) -> bool:  #131 (line in Coconut source)
     """
     (/?) :: MediaType -> ByteString -> Bool
-    """  #114 (line in Coconut source)
-    return mk(_to_bytes(key)) in media.parameters  #115 (line in Coconut source)
+    """  #134 (line in Coconut source)
+    return mk(_to_bytes(key)) in media.parameters  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasParameter)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasParameter)  #131 (line in Coconut source)
 
 
-@_coconut_tco  #118 (line in Coconut source)
-def getParameter(media: MediaType, key: _coconut.typing.Union[bytes, str]) -> Maybe[CI[bytes]]:  #118 (line in Coconut source)
+@_coconut_tco  #138 (line in Coconut source)
+def getParameter(media: MediaType, key: _coconut.typing.Union[bytes, str]) -> Maybe[CI[bytes]]:  #138 (line in Coconut source)
     """
     (/.) :: MediaType -> ByteString -> Maybe (CI ByteString)
-    """  #121 (line in Coconut source)
-    _coconut_where_name_0 = mk(_to_bytes(key))  #123 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    _coconut_where_name_0 = mk(_to_bytes(key))  #143 (line in Coconut source)
 
 
-    if _coconut_where_name_0 in media.parameters:  #122 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(media.parameters[_coconut_where_name_0])  #122 (line in Coconut source)
-    return nothing  #122 (line in Coconut source)
+    if _coconut_where_name_0 in media.parameters:  #142 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(media.parameters[_coconut_where_name_0])  #142 (line in Coconut source)
+    return nothing  #142 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getParameter)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getParameter)  #138 (line in Coconut source)
 
 
-__all__ = [  #126 (line in Coconut source)
-    "addParameter",  #127 (line in Coconut source)
-    "MediaType",  #128 (line in Coconut source)
-    "mkMediaType",  #129 (line in Coconut source)
-    "mediaType",  #130 (line in Coconut source)
-    "hasParameter",  #131 (line in Coconut source)
-    "getParameter",  #132 (line in Coconut source)
-    "Parameters"]  #133 (line in Coconut source)
+__all__ = [  #146 (line in Coconut source)
+    "addParameter",  #147 (line in Coconut source)
+    "MediaType",  #148 (line in Coconut source)
+    "mkMediaType",  #149 (line in Coconut source)
+    "mediaType",  #150 (line in Coconut source)
+    "hasParameter",  #151 (line in Coconut source)
+    "getParameter",  #152 (line in Coconut source)
+    "Parameters"]  #153 (line in Coconut source)

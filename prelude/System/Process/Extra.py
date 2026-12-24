@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x97374c3b
+# __coconut_hash__ = 0xc877b10e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/System/Process/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -141,7 +141,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(systemOutput)  #32 (line in Coc
 
 
 def _run(command: str) -> (_coconut.typing.Tuple[ExitCode, str]):  #40 (line in Coconut source)
-    _coconut_where_done_0 = _subprocess.run(command, shell=True, stdout=_subprocess.PIPE, stderr=_subprocess.STDOUT, text=True)  #42 (line in Coconut source)
+    _coconut_where_done_0 = _subprocess.run(  #42 (line in Coconut source)
+        command,  #43 (line in Coconut source)
+        shell=True,  #44 (line in Coconut source)
+        stdout=_subprocess.PIPE,  #45 (line in Coconut source)
+        stderr=_subprocess.STDOUT,  #46 (line in Coconut source)
+        text=True)  #47 (line in Coconut source)
 
 
     return (ExitFailure(_coconut_where_done_0.returncode) if _coconut_where_done_0.returncode else ExitSuccess(), _coconut_where_done_0.stdout)  #41 (line in Coconut source)
@@ -149,48 +154,48 @@ def _run(command: str) -> (_coconut.typing.Tuple[ExitCode, str]):  #40 (line in 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #40 (line in Coconut source)
 
 
-@_coconut_tco  #45 (line in Coconut source)
-def systemOutput_(command: str) -> IO[str]:  #45 (line in Coconut source)
+@_coconut_tco  #51 (line in Coconut source)
+def systemOutput_(command: str) -> IO[str]:  #51 (line in Coconut source)
     """
     systemOutput_ :: String -> IO String
     -- systemOutput, but it raises an error if the command fails
-    """  #49 (line in Coconut source)
-    @_coconut_tco  #50 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #50 (line in Coconut source)
-    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #50 (line in Coconut source)
-        _coconut_match_check_0 = False  #50 (line in Coconut source)
-        if TYPE_CHECKING:  #50 (line in Coconut source)
-            _coconut_match_set_name_code = _coconut_sentinel  #50 (line in Coconut source)
-            _coconut_match_set_name_output = _coconut_sentinel  #50 (line in Coconut source)
-            code = _coconut_sentinel  #50 (line in Coconut source)
-            output = _coconut_sentinel  #50 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #50 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    @_coconut_tco  #56 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #56 (line in Coconut source)
+    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #56 (line in Coconut source)
+        _coconut_match_check_0 = False  #56 (line in Coconut source)
+        if TYPE_CHECKING:  #56 (line in Coconut source)
+            _coconut_match_set_name_code = _coconut_sentinel  #56 (line in Coconut source)
+            _coconut_match_set_name_output = _coconut_sentinel  #56 (line in Coconut source)
+            code = _coconut_sentinel  #56 (line in Coconut source)
+            output = _coconut_sentinel  #56 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #56 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #50 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #50 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_args[0]  #50 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #50 (line in Coconut source)
-                _coconut_match_set_name_code = _coconut_match_temp_0[0]  #50 (line in Coconut source)
-                _coconut_match_set_name_output = _coconut_match_temp_0[1]  #50 (line in Coconut source)
-                if not _coconut_match_kwargs:  #50 (line in Coconut source)
-                    _coconut_match_check_0 = True  #50 (line in Coconut source)
-        if _coconut_match_check_0:  #50 (line in Coconut source)
-            code = _coconut_match_set_name_code  #50 (line in Coconut source)
-            output = _coconut_match_set_name_output  #50 (line in Coconut source)
-        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #50 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'systemOutput(command) `bind` (def ((code, output)) => _check(command, code, output))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #50 (line in Coconut source)
-        if _coconut_match_check_0 is False:  #50 (line in Coconut source)
-            raise _coconut_FunctionMatchError('systemOutput(command) `bind` (def ((code, output)) => _check(command, code, output))', _coconut_match_args, _coconut_match_kwargs)  #50 (line in Coconut source)
-        return _coconut_tail_call_of(_check)(command, code, output)  #50 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #56 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #56 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #56 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #56 (line in Coconut source)
+                _coconut_match_set_name_code = _coconut_match_temp_0[0]  #56 (line in Coconut source)
+                _coconut_match_set_name_output = _coconut_match_temp_0[1]  #56 (line in Coconut source)
+                if not _coconut_match_kwargs:  #56 (line in Coconut source)
+                    _coconut_match_check_0 = True  #56 (line in Coconut source)
+        if _coconut_match_check_0:  #56 (line in Coconut source)
+            code = _coconut_match_set_name_code  #56 (line in Coconut source)
+            output = _coconut_match_set_name_output  #56 (line in Coconut source)
+        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #56 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'systemOutput(command) `bind` (def ((code, output)) => _check(command, code, output))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #56 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #56 (line in Coconut source)
+            raise _coconut_FunctionMatchError('systemOutput(command) `bind` (def ((code, output)) => _check(command, code, output))', _coconut_match_args, _coconut_match_kwargs)  #56 (line in Coconut source)
+        return _coconut_tail_call_of(_check)(command, code, output)  #56 (line in Coconut source)
 
-    return _coconut_tail_call_of((bind))(systemOutput(command), (_coconut_lambda_0))  #50 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(systemOutput_)  #45 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(systemOutput(command), (_coconut_lambda_0))  #56 (line in Coconut source)
 
 
-__all__ = [  #53 (line in Coconut source)
-    "system_",  #54 (line in Coconut source)
-    "systemOutput",  #55 (line in Coconut source)
-    "systemOutput_"]  #56 (line in Coconut source)
-__all__.extend(_Process.__all__)  # NOQA (re-exported; pyright reads this form)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(systemOutput_)  #51 (line in Coconut source)
+
+
+__all__ = [  #59 (line in Coconut source)
+    "system_",  #60 (line in Coconut source)
+    "systemOutput",  #61 (line in Coconut source)
+    "systemOutput_"]  #62 (line in Coconut source)
+__all__.extend(_Process.__all__)  # NOQA (re-exported; pyright reads this form)  #64 (line in Coconut source)

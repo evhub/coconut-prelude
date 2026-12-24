@@ -37,7 +37,9 @@ data V4[A](x: A, y: A, z: A, w: A) from Vector[A]:
     data V4 a = V4 !a !a !a !a
     """
 
-    def __fmap__[B](self, func: A -> B) -> V4[B] = V4(func(self.x), func(self.y), func(self.z), func(self.w))
+    def __fmap__[B](self, func: A -> B) -> V4[B] = V4(
+        func(self.x), func(self.y), func(self.z), func(self.w)
+    )
 
     def __bind__[B](self, func: A -> V4[B]) -> V4[B] = V4(
         func(self.x).x, func(self.y).y, func(self.z).z, func(self.w).w

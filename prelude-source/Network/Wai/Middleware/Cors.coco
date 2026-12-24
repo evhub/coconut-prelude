@@ -14,7 +14,17 @@ use this one.
 import typing as T
 
 from prelude.base.io import IO
-from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, either, maybe, nothing
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    either,
+    maybe,
+    nothing,
+)
 from prelude.Data.CaseInsensitive import mk
 from prelude.Data.List import lookup
 from prelude.Network.HTTP.Types.Header import Header, HeaderName, _header_name
@@ -45,14 +55,23 @@ simpleHeaders: HeaderName[] = (
 
 #: simpleResponseHeaders :: [HeaderName]
 simpleResponseHeaders: HeaderName[] = (
-    [b"Cache-Control", b"Content-Language", b"Content-Type", b"Expires", b"Last-Modified", b"Pragma"]
+    [
+        b"Cache-Control",
+        b"Content-Language",
+        b"Content-Type",
+        b"Expires",
+        b"Last-Modified",
+        b"Pragma",
+    ]
     |> map$(mk)
     |> list
 )
 
 #: simpleContentTypes :: [CI ByteString]
 simpleContentTypes: HeaderName[] = (
-    [b"application/x-www-form-urlencoded", b"multipart/form-data", b"text/plain"] |> map$(mk) |> list
+    [b"application/x-www-form-urlencoded", b"multipart/form-data", b"text/plain"]
+    |> map$(mk)
+    |> list
 )
 
 #: simpleMethods :: [Method]
@@ -64,7 +83,10 @@ def isSimple(method: bytes, headers: Header[]) -> bool =
     isSimple :: Method -> RequestHeaders -> Bool
     """
     method in simpleMethods and all(name in simpleHeaders for name, _value in headers) and (
-        method != b"POST" or maybe(True, mk ..> (in)$(?, simpleContentTypes), lookup(_CONTENT_TYPE, headers))
+        method != b"POST"
+        or maybe(
+            True, mk ..> (in)$(?, simpleContentTypes), lookup(_CONTENT_TYPE, headers)
+        )
     )
 
 
@@ -107,7 +129,9 @@ def cors(policy_for: Request -> Maybe[CorsResourcePolicy]) -> Middleware =
     """
     cors :: (Request -> Maybe CorsResourcePolicy) -> Middleware
     """
-    app => (req, respond) => _with_policy(policy_for(req) if not _is_websocket(req) else nothing, app, req, respond)
+    app => (req, respond) => _with_policy(
+        policy_for(req) if not _is_websocket(req) else nothing, app, req, respond
+    )
 
 
 #: simpleCors :: Middleware
@@ -123,7 +147,10 @@ type _Respond = Response -> IO[ResponseReceived]
 
 
 def _with_policy(
-    chosen: Maybe[CorsResourcePolicy], app: Application, req: Request, respond: _Respond
+    chosen: Maybe[CorsResourcePolicy],
+    app: Application,
+    req: Request,
+    respond: _Respond,
 ) -> IO[ResponseReceived] =
     match (chosen, lookup(mk(b"Origin"), req.requestHeaders)):
         case (Just(policy), Just(origin)) = _apply(policy, origin, app, req, respond)
@@ -132,10 +159,18 @@ def _with_policy(
 
 
 def _apply(
-    policy: CorsResourcePolicy, origin: Origin, app: Application, req: Request, respond: _Respond
+    policy: CorsResourcePolicy,
+    origin: Origin,
+    app: Application,
+    req: Request,
+    respond: _Respond,
 ) -> IO[ResponseReceived]:
     allowed = _origin_headers(policy, origin)
-    extras = _preflight_headers(policy, req) if req.requestMethod == b"OPTIONS" else Right(_exposed(policy))
+    extras = (
+        _preflight_headers(policy, req)
+        if req.requestMethod == b"OPTIONS"
+        else Right(_exposed(policy))
+    )
     match (allowed, extras):
         case (Right(common), Right(others)):
             headers = [*common, *others]
@@ -150,7 +185,10 @@ def _apply(
             return respond(_failure(either(ident, const(b""), problem)))
 
 
-def _origin_headers(policy: CorsResourcePolicy, origin: Origin) -> Either[bytes, Header[]] =
+def _origin_headers(
+    policy: CorsResourcePolicy,
+    origin: Origin,
+) -> Either[bytes, Header[]] =
     match policy.corsOrigins:
         case Nothing() = Right([(mk(b"Access-Control-Allow-Origin"), b"*")])
         case Just((origins, with_credentials)) if origin in origins = Right([
@@ -167,21 +205,38 @@ def _names(names: HeaderName[]) -> bytes = b", ".join(name.original for name in 
 def _exposed(policy: CorsResourcePolicy) -> Header[] =
     maybe(
         [],
-        names => [(mk(b"Access-Control-Expose-Headers"), _names(list(map(_header_name, names))))],
+        names => [
+            (
+                mk(b"Access-Control-Expose-Headers"),
+                _names(list(map(_header_name, names))),
+            )
+        ],
         policy.corsExposedHeaders,
     )
 
 
-def _preflight_headers(policy: CorsResourcePolicy, req: Request) -> Either[bytes, Header[]]:
+def _preflight_headers(
+    policy: CorsResourcePolicy,
+    req: Request,
+) -> Either[bytes, Header[]]:
     methods = list(dict.fromkeys([*policy.corsMethods, *simpleMethods]))
     headers = list(dict.fromkeys([
-        *map(_header_name, policy.corsRequestHeaders), *(name for name in simpleHeaders if name != _CONTENT_TYPE)
+        *map(_header_name, policy.corsRequestHeaders),
+        *(name for name in simpleHeaders if name != _CONTENT_TYPE),
     ]))
-    wanted_method = maybe(None, ident, lookup(mk(b"Access-Control-Request-Method"), req.requestHeaders))
-    asked = maybe(None, ident, lookup(mk(b"Access-Control-Request-Headers"), req.requestHeaders))
-    wanted_headers = [mk(name.strip()) for name in (asked ?? b"").split(b",") if name.strip()]
+    wanted_method = maybe(
+        None, ident, lookup(mk(b"Access-Control-Request-Method"), req.requestHeaders)
+    )
+    asked = maybe(
+        None, ident, lookup(mk(b"Access-Control-Request-Headers"), req.requestHeaders)
+    )
+    wanted_headers = [
+        mk(name.strip()) for name in (asked ?? b"").split(b",") if name.strip()
+    ]
     if wanted_method is None:
-        return Left(b"Access-Control-Request-Method header is missing in CORS preflight request")
+        return Left(
+            b"Access-Control-Request-Method header is missing in CORS preflight request"
+        )
     if wanted_method not in methods:
         return Left(
             b"Method requested in Access-Control-Request-Method of CORS request is not supported; requested: "
@@ -194,8 +249,16 @@ def _preflight_headers(policy: CorsResourcePolicy, req: Request) -> Either[bytes
         )
     return Right([
         (mk(b"Access-Control-Allow-Methods"), b", ".join(methods)),
-        *([(mk(b"Access-Control-Allow-Headers"), _names(headers))] if asked is not None else []),
-        *maybe([], seconds => [(mk(b"Access-Control-Max-Age"), b"%d" % seconds)], policy.corsMaxAge),
+        *(
+            [(mk(b"Access-Control-Allow-Headers"), _names(headers))]
+            if asked is not None
+            else []
+        ),
+        *maybe(
+            [],
+            seconds => [(mk(b"Access-Control-Max-Age"), b"%d" % seconds)],
+            policy.corsMaxAge,
+        ),
     ])
 
 

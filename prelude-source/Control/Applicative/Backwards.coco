@@ -24,12 +24,16 @@ data Backwards(forwards) from Wrapper:
     @classmethod
     def __pure__(cls, x: T.Any) -> Backwards = Backwards(pure(x))
 
-    def __ap__(self, other: Backwards) -> Backwards = Backwards(apFlipped(other.forwards, self.forwards))
+    def __ap__(self, other: Backwards) -> Backwards = Backwards(
+        apFlipped(other.forwards, self.forwards)
+    )
 
     @staticmethod
     def __empty__() -> Backwards = Backwards(empty)
 
-    def __alt__(self, other: Backwards) -> Backwards = Backwards(alt(self.forwards, other.forwards))
+    def __alt__(self, other: Backwards) -> Backwards = Backwards(
+        alt(self.forwards, other.forwards)
+    )
 
     def __toList__(self) -> T.Any$[] =
         from prelude.base.foldable import toList

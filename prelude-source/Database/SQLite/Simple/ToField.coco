@@ -10,7 +10,15 @@ from prelude.base.newtype import Wrapper
 from prelude.base.types import Just, Nothing
 from prelude.Data.Time import Day, UTCTime
 from prelude.Database.SQLite.Simple.Time import showDay, showUTCTime
-from prelude.Database.SQLite.Simple.Types import SQLBlob, SQLData, SQLFloat, SQLInteger, SQLNull, SQLText, Null
+from prelude.Database.SQLite.Simple.Types import (
+    SQLBlob,
+    SQLData,
+    SQLFloat,
+    SQLInteger,
+    SQLNull,
+    SQLText,
+    Null,
+)
 
 
 case def toField:

@@ -15,7 +15,15 @@ that takes the focus's index too, and the ones that isos and prisms use
 import typing as T
 
 from prelude.base.instances import defines, method, instance
-from prelude.base.classes import \fmap, asTypeOf, mempty, pure, pure_as, Polymorphic, Pure
+from prelude.base.classes import (
+    \fmap,
+    asTypeOf,
+    mempty,
+    pure,
+    pure_as,
+    Polymorphic,
+    Pure,
+)
 from prelude.base.types import Either, Left, Right, either
 from prelude.base.foldable import traverse
 from prelude.base.newtype import Wrapper
@@ -169,9 +177,13 @@ data Indexed(runIndexed: (T.Any, T.Any) -> T.Any) from Wrapper:
 
     def __second__(self) -> Indexed = Indexed(def (i, (x, y)) => (x, self.runIndexed(i, y)))
 
-    def __left__(self) -> Indexed = Indexed((i, e) => either(x => Left(self.runIndexed(i, x)), Right, e))
+    def __left__(self) -> Indexed = Indexed(
+        (i, e) => either(x => Left(self.runIndexed(i, x)), Right, e)
+    )
 
-    def __right__(self) -> Indexed = Indexed((i, e) => either(Left, x => Right(self.runIndexed(i, x)), e))
+    def __right__(self) -> Indexed = Indexed(
+        (i, e) => either(Left, x => Right(self.runIndexed(i, x)), e)
+    )
 
 
 data Exchange(there: T.Any -> T.Any, back: T.Any -> T.Any):
@@ -180,7 +192,9 @@ data Exchange(there: T.Any -> T.Any, back: T.Any -> T.Any):
     -- the two directions of an Iso
     """
 
-    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Exchange = Exchange(f ..> self.there, self.back ..> g)
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Exchange = Exchange(
+        f ..> self.there, self.back ..> g
+    )
 
 
 data Market(build: T.Any -> T.Any, match_: T.Any -> Either):
@@ -194,12 +208,16 @@ data Market(build: T.Any -> T.Any, match_: T.Any -> Either):
 
     def __left__(self) -> Market = Market(
         self.build ..> Left,
-        e => either(x => either(Left ..> Left, Right, self.match_(x)), Right ..> Left, e),
+        e => either(
+            x => either(Left ..> Left, Right, self.match_(x)), Right ..> Left, e
+        ),
     )
 
     def __right__(self) -> Market = Market(
         self.build ..> Right,
-        e => either(Left ..> Left, x => either(Right ..> Left, Right, self.match_(x)), e),
+        e => either(
+            Left ..> Left, x => either(Right ..> Left, Right, self.match_(x)), e
+        ),
     )
 
 
@@ -223,10 +241,14 @@ case def plain:
     """
     type(run: (T.Any -> T.Any, T.Any) -> T.Any, k: T.Any) -> T.Any
     case(run, k `isinstance` Indexed) = Indexed((i, s) => run(k.runIndexed$(i), s))
-    case(run, k if k `defines` "__wander__") = method(k, "__wander__")(func => run$(func))
+    case(run, k if k `defines` "__wander__") = method(k, "__wander__")(
+        func => run$(func)
+    )
     case(run, k if callable(k)) = run$(k)
     case(_, k):
-        raise TypeError(f"expected an Iso or a Prism, since a {type(k).__name__} can't go through any other optic")
+        raise TypeError(
+            f"expected an Iso or a Prism, since a {type(k).__name__} can't go through any other optic"
+        )
 
 
 case def withIndices:
@@ -277,7 +299,9 @@ def onFoci(optic: Optic, choose: ((T.Any, T.Any) -> T.Any, (T.Any; T.Any)$[]) ->
     def go(run: (T.Any, T.Any) -> T.Any, i: T.Any, s: T.Any) -> T.Any:
         results = in_sequence(choose(run, foci_from(optic, i, s)))
         # (if nothing changed, there's no need to rebuild s, which a Fold couldn't do)
-        if results `isinstance` Pure and all(new is old for new, (_, old) in zip(results.val, foci_from(optic, i, s))):
+        if results `isinstance` Pure and all(
+            new is old for new, (_, old) in zip(results.val, foci_from(optic, i, s))
+        ):
             return pure(s)
         return results |> fmap$(refill$(optic, s))
 

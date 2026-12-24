@@ -90,24 +90,40 @@ def _cookie(req: T.Any) -> T.Any = (
 
 
 def _serving[A](func: str -> A) -> A = unIO(
-    withApplication(IO.__pure__(_app), port => IO(() => func(f"http://localhost:{port}")))
+    withApplication(
+        IO.__pure__(_app), port => IO(() => func(f"http://localhost:{port}"))
+    )
 )
 
 
 _manager: Manager = unIO(newManager(defaultManagerSettings))
 
 
-def _get(url: str, change: Request -> Request = ident) -> T.Any = unIO(httpLbs(change(parseRequest_(url)), _manager))
+def _get(url: str, change: Request -> Request = ident) -> T.Any = unIO(
+    httpLbs(change(parseRequest_(url)), _manager)
+)
 
 
 def test_requests() -> None:
     def check(url: str) -> None:
-        assert _get(url + "/echo", urlEncodedBody$([(b"a", b"x y"), (b"b", b"&")])).responseBody == b"a=x%20y&b=%26"
-        assert _get("POST " + url + "/echo").responseHeaders |> dict |> .get(mk(b"X-Method")) == b"POST"
+        assert (
+            _get(
+                url + "/echo", urlEncodedBody$([(b"a", b"x y"), (b"b", b"&")])
+            ).responseBody
+            == b"a=x%20y&b=%26"
+        )
+        assert (
+            _get("POST " + url + "/echo").responseHeaders
+            |> dict
+            |> .get(mk(b"X-Method"))
+            == b"POST"
+        )
         assert _get(url + "/gzip").responseBody == b"unzipped"
         assert _get(url + "/query?a=b%20c").responseBody == b"?a=b%20c"
         assert (
-            _get(url + "/query", setQueryString$([(b"a", Just(b"b c")), (b"d", nothing)])).responseBody
+            _get(
+                url + "/query", setQueryString$([(b"a", Just(b"b c")), (b"d", nothing)])
+            ).responseBody
             == b"?a=b%20c&d"
         )
         assert _get(url + "/nope").responseStatus == status404
@@ -120,13 +136,28 @@ def test_redirects() -> None:
     def check(url: str) -> None:
         cookies = _get(url + "/redirect/3").responseBody.split(b";")
         assert sorted(cookies) == [b"seen1=1", b"seen2=1", b"seen3=1"]
-        assert _get(url + "/redirect/3", ._replace(redirectCount=0)).responseStatus == status302
-        failure: T.Any = raised(() => _get(url + "/redirect/3", ._replace(redirectCount=2)))
-        assert failure `isinstance` HttpExceptionRequest and failure.content `isinstance` TooManyRedirects
+        assert (
+            _get(url + "/redirect/3", ._replace(redirectCount=0)).responseStatus
+            == status302
+        )
+        failure: T.Any = raised(
+            () => _get(url + "/redirect/3", ._replace(redirectCount=2))
+        )
+        assert (
+            failure `isinstance` HttpExceptionRequest
+            and failure.content `isinstance` TooManyRedirects
+        )
         history = unIO(responseOpenHistory(parseRequest_(url + "/redirect/2"), _manager))
-        assert [getUri(req).uriPath for req, _res in history.hrRedirects] == ["/redirect/2", "/redirect/1"]
+        assert [getUri(req).uriPath for req, _res in history.hrRedirects] == [
+            "/redirect/2", "/redirect/1"
+        ]
         assert getUri(history.hrFinalRequest).uriPath == "/redirect/0"
-        assert b"".join(unIO(brConsume(history.hrFinalResponse.responseBody))).count(b"seen") == 2
+        assert (
+            b"".join(unIO(brConsume(history.hrFinalResponse.responseBody))).count(
+                b"seen"
+            )
+            == 2
+        )
 
     _serving(check)
 
@@ -140,10 +171,16 @@ def _content(func: () -> T.Any) -> T.Any:
 def test_failures() -> None:
     def check(url: str) -> None:
         assert (
-            _content(() => _get(url + "/slow", ._replace(responseTimeout=responseTimeoutMicro(50000))))
+            _content(
+                () => _get(
+                    url + "/slow", ._replace(responseTimeout=responseTimeoutMicro(50000))
+                )
+            )
             `isinstance` ResponseTimeoutException
         )
-        failure = _content(() => unIO(parseUrlThrow(url + "/nope") `bind` httpLbs$(?, _manager)))
+        failure = _content(
+            () => unIO(parseUrlThrow(url + "/nope") `bind` httpLbs$(?, _manager))
+        )
         assert failure `isinstance` StatusCodeException and b"missing" in failure
 
     _serving(check)
@@ -156,9 +193,19 @@ def test_streaming(tmp_path: T.Any) -> None:
     path.write_bytes(b"0123456789" * 10000)
 
     def check(url: str) -> None:
-        pieces = unIO(withResponse(parseRequest_(url + "/stream"), _manager, res => brConsume(res.responseBody)))
+        pieces = unIO(
+            withResponse(
+                parseRequest_(url + "/stream"),
+                _manager,
+                res => brConsume(res.responseBody),
+            )
+        )
         assert b"".join(pieces).endswith(b"998,999,")
-        first = unIO(withResponse(parseRequest_(url + "/stream"), _manager, res => brRead(res.responseBody)))
+        first = unIO(
+            withResponse(
+                parseRequest_(url + "/stream"), _manager, res => brRead(res.responseBody)
+            )
+        )
         assert first.startswith(b"0,")
         sent = _get(url + "/echo", ._replace(requestBody=unIO(streamFile(str(path)))))
         assert sent.responseBody == path.read_bytes()
@@ -200,11 +247,14 @@ def test_multipart(tmp_path: T.Any) -> None:
 
     def check(url: str) -> None:
         def send(sent: T.Any) -> T.Any = unIO(
-            formDataBodyWithBoundary(b"XX", sent, parseRequest_(url + "/echo")) `bind` httpLbs$(?, _manager)
+            formDataBodyWithBoundary(b"XX", sent, parseRequest_(url + "/echo"))
+            `bind` httpLbs$(?, _manager)
         )
         res = send(parts)
         assert res.responseBody == expected
-        assert dict(res.responseHeaders)[mk(b"X-Length")] == b"KnownLength %d" % len(expected)
+        assert dict(res.responseHeaders)[mk(b"X-Length")] == b"KnownLength %d" % len(
+            expected
+        )
         # (if any part's length isn't known, neither is that of all of it)
         chunked = send([partFileSourceChunked("g", str(path))])
         assert (
@@ -217,7 +267,11 @@ def test_multipart(tmp_path: T.Any) -> None:
 
 def test_mime() -> None:
     assert [defaultMimeLookup(name) for name in ["a.html", "a.tar.gz", "a.PNG", "a", "a.b.js"]] == [
-        b"text/html", b"application/x-tgz", b"image/png", b"application/octet-stream", defaultMimeLookup("a.js")
+        b"text/html",
+        b"application/x-tgz",
+        b"image/png",
+        b"application/octet-stream",
+        defaultMimeLookup("a.js"),
     ]
     assert fileNameExtensions("foo.tar.gz") == ["tar.gz", "gz"]
 
@@ -229,9 +283,16 @@ data User(name: str, age: int)
 
 def test_simple() -> None:
     def check(url: str) -> None:
-        get = (path, change=ident) => unIO(Simple.httpLBS(change(parseRequest_(url + path))))
+        get = (path, change=ident) => unIO(
+            Simple.httpLBS(change(parseRequest_(url + path)))
+        )
         assert Simple.getResponseStatusCode(get("/nope")) == 404
-        assert Simple.getResponseBody(unIO(Simple.httpJSON(User, parseRequest_(url + "/json")))) == User("Ann", 3)
+        assert (
+            Simple.getResponseBody(
+                unIO(Simple.httpJSON(User, parseRequest_(url + "/json")))
+            )
+            == User("Ann", 3)
+        )
         assert (
             raised(() => unIO(Simple.httpJSON(int, parseRequest_(url + "/json"))))
             `isinstance` Simple.JSONConversionException
@@ -240,8 +301,16 @@ def test_simple() -> None:
             raised(() => unIO(Simple.httpJSON(int, parseRequest_(url + "/notjson"))))
             `isinstance` Simple.JSONParseException
         )
-        assert get("/echo", Simple.setRequestBodyJSON$(User("Ann", 3))).responseBody == b'{"name":"Ann","age":3}'
-        shown = get("/headers", Simple.setRequestHeader$("X-A", ["1", "2"]) ..> Simple.addRequestHeader$("X-B", "é"))
+        assert (
+            get("/echo", Simple.setRequestBodyJSON$(User("Ann", 3))).responseBody
+            == b'{"name":"Ann","age":3}'
+        )
+        shown = get(
+            "/headers",
+            Simple.setRequestHeader$("X-A", ["1", "2"]) ..> Simple.addRequestHeader$(
+                "X-B", "é"
+            ),
+        )
         assert [line for line in shown.responseBody.split(b"\n") if line.startswith(b"X-")] == [
             b"X-B: \xc3\xa9", b"X-A: 1", b"X-A: 2"
         ]
@@ -252,9 +321,17 @@ def test_simple() -> None:
         assert unIO(Simple.httpNoBody(parseRequest_(url + "/json"))).responseBody == ()
         sized = Simple.setRequestBodySource$(6, yieldMany([b"abc", b"", b"def"]))
         assert get("/echo", sized).responseBody == b"abcdef"
-        assert unIO(Simple.httpSink(parseRequest_(url + "/stream"), const(sinkLazy))).count(b",") == 1000
+        assert (
+            unIO(Simple.httpSink(parseRequest_(url + "/stream"), const(sinkLazy))).count(
+                b","
+            )
+            == 1000
+        )
         source = Simple.httpSource(parseRequest_(url + "/json"), Simple.getResponseBody)
-        assert b"".join(unIO(runResourceT(runConduit(source `fuse` sinkList)))) == b'{"name": "Ann", "age": 3}'
+        assert (
+            b"".join(unIO(runResourceT(runConduit(source `fuse` sinkList))))
+            == b'{"name": "Ann", "age": 3}'
+        )
 
     _serving(check)
 
@@ -285,15 +362,27 @@ def test_conduit() -> None:
         return runConduit(res.responseBody `fuse` Conduits.foldMap(len ..> Sum))
 
     def check(url: str) -> None:
-        assert unIO(runResourceT(download(url))) == Sum(len("".join(f"{n}," for n in range(1000))))
+        assert unIO(runResourceT(download(url))) == Sum(
+            len("".join(f"{n}," for n in range(1000)))
+        )
         assert unIO(C.simpleHttp(url + "/json")).startswith(b"{")
-        assert _content(() => unIO(C.simpleHttp(url + "/error"))) `isinstance` StatusCodeException
+        assert (
+            _content(() => unIO(C.simpleHttp(url + "/error")))
+            `isinstance` StatusCodeException
+        )
         chunked = C.requestBodySourceChunked(yieldMany([b"a", b"bc"]))
         assert _get(url + "/echo", ._replace(requestBody=chunked)).responseBody == b"abc"
         # what a source has allocated is freed once it's been sent
         freed = unIO(newIORef(0))
-        source = bracketP(IO.__pure__([b"x", b"y"]), _ => modifyIORef(freed, (.+1)), yieldMany)
-        assert _get(url + "/echo", ._replace(requestBody=C.requestBodySource(2, source))).responseBody == b"xy"
+        source = bracketP(
+            IO.__pure__([b"x", b"y"]), _ => modifyIORef(freed, (.+1)), yieldMany
+        )
+        assert (
+            _get(
+                url + "/echo", ._replace(requestBody=C.requestBodySource(2, source))
+            ).responseBody
+            == b"xy"
+        )
         assert unIO(readIORef(freed)) == 1
 
     _serving(check)

@@ -183,7 +183,9 @@ def decodeImageWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Metad
     """
     decodeImageWithMetadata :: ByteString -> Either String (DynamicImage, Metadatas)
     """
-    decodeImageWithPaletteAndMetadata(contents).__fmap__(found => (palettedToTrueColor(found[0]), found[1]))
+    decodeImageWithPaletteAndMetadata(contents).__fmap__(
+        found => (palettedToTrueColor(found[0]), found[1])
+    )
 
 
 def decodeImageWithPaletteAndMetadata(
@@ -197,7 +199,9 @@ def decodeImageWithPaletteAndMetadata(
     name, decoder = _DECODERS[_tried]
     match decoder(contents):
         case Left(problem):
-            return decodeImageWithPaletteAndMetadata(contents, _tried + 1, f"{_problems}{name} {problem}\n")
+            return decodeImageWithPaletteAndMetadata(
+                contents, _tried + 1, f"{_problems}{name} {problem}\n"
+            )
         case Right(_) as found:
             return found
 
@@ -349,24 +353,36 @@ def encodeColorReducedGifImage(img: Image[PixelRGB8]) -> Either[str, bytes] =
     encodeGifImageWithPalette(*palettize(defaultPaletteOptions, img))
 
 
-def writeColorReducedGifImage(path: str, img: Image[PixelRGB8]) -> Either[str, IO[Unit]] =
+def writeColorReducedGifImage(
+    path: str,
+    img: Image[PixelRGB8],
+) -> Either[str, IO[Unit]] =
     """
     writeColorReducedGifImage :: FilePath -> Image PixelRGB8 -> Either String (IO ())
     """
     encodeColorReducedGifImage(img).__fmap__(writeFile$(path))
 
 
-def encodeGifAnimation(delay: int, looping: GifLooping, images: Image[PixelRGB8][]) -> Either[str, bytes]:
+def encodeGifAnimation(
+    delay: int,
+    looping: GifLooping,
+    images: Image[PixelRGB8][],
+) -> Either[str, bytes]:
     """
     encodeGifAnimation :: GifDelay -> GifLooping -> [Image PixelRGB8] -> Either String ByteString
     -- each for delay hundredths of a second
     """
     drawn = [palettize(defaultPaletteOptions, img) for img in images]
-    return encodeGifImages(looping, [(palette, delay, indices) for indices, palette in drawn])
+    return encodeGifImages(
+        looping, [(palette, delay, indices) for indices, palette in drawn]
+    )
 
 
 def writeGifAnimation(
-    path: str, delay: int, looping: GifLooping, images: Image[PixelRGB8][]
+    path: str,
+    delay: int,
+    looping: GifLooping,
+    images: Image[PixelRGB8][],
 ) -> Either[str, IO[Unit]] =
     """
     writeGifAnimation :: FilePath -> GifDelay -> GifLooping -> [Image PixelRGB8] -> Either String (IO ())

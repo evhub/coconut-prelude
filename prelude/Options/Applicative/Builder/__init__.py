@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdb5660e7
+# __coconut_hash__ = 0x2a06b18a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Options/Applicative/Builder/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -480,138 +480,144 @@ def option(reader: ReadM[_coconut_typevar_A_2], mod: Mod=idm) -> Parser[_coconut
     -- an option with an argument (--name ARG, --name=ARG, -n ARG, or -nARG)
     """  #268 (line in Coconut source)
     return _coconut_tail_call_of(_parser)(  #269 (line in Coconut source)
-        OptionReader(mod.names, reader, mod.completer, mod.props.get("no_arg_error", ExpectsArgError)),  #270 (line in Coconut source)
-        (mappend)(metavar("ARG"), mod))  #271 (line in Coconut source)
+        OptionReader(  #270 (line in Coconut source)
+            mod.names,  #271 (line in Coconut source)
+            reader,  #272 (line in Coconut source)
+            mod.completer,  #273 (line in Coconut source)
+            mod.props.get("no_arg_error", ExpectsArgError)),  #274 (line in Coconut source)
+        (mappend)(metavar("ARG"), mod))  #276 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(option)  #264 (line in Coconut source)
 
 
-@_coconut_tco  #275 (line in Coconut source)
-def strOption(mod: Mod=idm) -> Parser[str]:  #275 (line in Coconut source)
+@_coconut_tco  #280 (line in Coconut source)
+def strOption(mod: Mod=idm) -> Parser[str]:  #280 (line in Coconut source)
     """
     strOption :: IsString s => Mod OptionFields s -> Parser s
-    """  #278 (line in Coconut source)
-    return _coconut_tail_call_of(option)(str_, mod)  #279 (line in Coconut source)
+    """  #283 (line in Coconut source)
+    return _coconut_tail_call_of(option)(str_, mod)  #284 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(strOption)  #275 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(strOption)  #280 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #282 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #282 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #287 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #287 (line in Coconut source)
 
-@_coconut_tco  #282 (line in Coconut source)
-def flag(default: _coconut_typevar_A_3, active: _coconut_typevar_B_0, mod: Mod=idm) -> Parser[_coconut.typing.Union[_coconut_typevar_A_3, _coconut_typevar_B_0]]:  #282 (line in Coconut source)
+@_coconut_tco  #287 (line in Coconut source)
+def flag(default: _coconut_typevar_A_3, active: _coconut_typevar_B_0, mod: Mod=idm) -> Parser[_coconut.typing.Union[_coconut_typevar_A_3, _coconut_typevar_B_0]]:  #287 (line in Coconut source)
     """
     flag :: a -> a -> Mod FlagFields a -> Parser a
     -- active if the flag is given, and default if not
-    """  #286 (line in Coconut source)
-    return _coconut_tail_call_of((alt))(flag_(active, mod), Nil(default))  #287 (line in Coconut source)
+    """  #291 (line in Coconut source)
+    return _coconut_tail_call_of((alt))(flag_(active, mod), Nil(default))  #292 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(flag)  #282 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(flag)  #287 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #290 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #295 (line in Coconut source)
 
-@_coconut_tco  #290 (line in Coconut source)
-def flag_(active: _coconut_typevar_A_4, mod: Mod=idm) -> Parser[_coconut_typevar_A_4]:  #290 (line in Coconut source)
+@_coconut_tco  #295 (line in Coconut source)
+def flag_(active: _coconut_typevar_A_4, mod: Mod=idm) -> Parser[_coconut_typevar_A_4]:  #295 (line in Coconut source)
     """
     flag' :: a -> Mod FlagFields a -> Parser a
     -- a flag that has to be given (useful with <|>)
-    """  #294 (line in Coconut source)
-    return _coconut_tail_call_of(_parser)(FlagReader(mod.names, active), mod)  #295 (line in Coconut source)
+    """  #299 (line in Coconut source)
+    return _coconut_tail_call_of(_parser)(FlagReader(mod.names, active), mod)  #300 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(flag_)  #290 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(flag_)  #295 (line in Coconut source)
 
 
-@_coconut_tco  #298 (line in Coconut source)
-def switch(mod: Mod=idm) -> Parser[bool]:  #298 (line in Coconut source)
+@_coconut_tco  #303 (line in Coconut source)
+def switch(mod: Mod=idm) -> Parser[bool]:  #303 (line in Coconut source)
     """
     switch :: Mod FlagFields Bool -> Parser Bool
-    """  #301 (line in Coconut source)
-    return _coconut_tail_call_of(flag)(False, True, mod)  #302 (line in Coconut source)
+    """  #306 (line in Coconut source)
+    return _coconut_tail_call_of(flag)(False, True, mod)  #307 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(switch)  #298 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(switch)  #303 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #305 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #310 (line in Coconut source)
 
-@_coconut_tco  #305 (line in Coconut source)
-def argument(reader: ReadM[_coconut_typevar_A_5], mod: Mod=idm) -> Parser[_coconut_typevar_A_5]:  #305 (line in Coconut source)
+@_coconut_tco  #310 (line in Coconut source)
+def argument(reader: ReadM[_coconut_typevar_A_5], mod: Mod=idm) -> Parser[_coconut_typevar_A_5]:  #310 (line in Coconut source)
     """
     argument :: ReadM a -> Mod ArgumentFields a -> Parser a
     -- a positional argument
-    """  #309 (line in Coconut source)
-    return _coconut_tail_call_of(_parser)(ArgReader(reader, mod.completer), (mappend)(noGlobal, mod))  #310 (line in Coconut source)
+    """  #314 (line in Coconut source)
+    return _coconut_tail_call_of(_parser)(ArgReader(reader, mod.completer), (mappend)(noGlobal, mod))  #315 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(argument)  #305 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(argument)  #310 (line in Coconut source)
 
 
-@_coconut_tco  #313 (line in Coconut source)
-def strArgument(mod: Mod=idm) -> Parser[str]:  #313 (line in Coconut source)
+@_coconut_tco  #318 (line in Coconut source)
+def strArgument(mod: Mod=idm) -> Parser[str]:  #318 (line in Coconut source)
     """
     strArgument :: IsString s => Mod ArgumentFields s -> Parser s
-    """  #316 (line in Coconut source)
-    return _coconut_tail_call_of(argument)(str_, mod)  #317 (line in Coconut source)
+    """  #321 (line in Coconut source)
+    return _coconut_tail_call_of(argument)(str_, mod)  #322 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(strArgument)  #313 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(strArgument)  #318 (line in Coconut source)
 
 
-@_coconut_tco  #320 (line in Coconut source)
-def subparser(mod: Mod) -> Parser[T.Any]:  #320 (line in Coconut source)
+@_coconut_tco  #325 (line in Coconut source)
+def subparser(mod: Mod) -> Parser[T.Any]:  #325 (line in Coconut source)
     """
     subparser :: Mod CommandFields a -> Parser a
     -- a command, which parses the rest of the arguments with its own
     --  ParserInfo (give the commands with command(name, info(...)))
-    """  #325 (line in Coconut source)
-    return _coconut_tail_call_of(_parser)(CmdReader(mod.props.get("group"), mod.commands), (mappend)(metavar("COMMAND"), mod))  #326 (line in Coconut source)
+    """  #330 (line in Coconut source)
+    return _coconut_tail_call_of(_parser)(  #331 (line in Coconut source)
+        CmdReader(mod.props.get("group"), mod.commands), (mappend)(metavar("COMMAND"), mod))  #332 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(subparser)  #320 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(subparser)  #325 (line in Coconut source)
 
 
-@_coconut_tco  #329 (line in Coconut source)
-def abortOption(err: ParseError, mod: Mod=idm) -> Parser[_coconut.typing.Callable[[T.Any], T.Any]]:  #329 (line in Coconut source)
+@_coconut_tco  #336 (line in Coconut source)
+def abortOption(err: ParseError, mod: Mod=idm) -> Parser[_coconut.typing.Callable[[T.Any], T.Any]]:  #336 (line in Coconut source)
     """
     abortOption :: ParseError -> Mod OptionFields (a -> a) -> Parser (a -> a)
     -- an option that always fails with err
-    """  #333 (line in Coconut source)
-    return _coconut_tail_call_of(option)(readerAbort(err), mconcat([noArgError(err), value(ident), metavar(""), mod]))  #334 (line in Coconut source)
+    """  #340 (line in Coconut source)
+    return _coconut_tail_call_of(option)(readerAbort(err), mconcat([noArgError(err), value(ident), metavar(""), mod]))  #341 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(abortOption)  #329 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(abortOption)  #336 (line in Coconut source)
 
 
-@_coconut_tco  #337 (line in Coconut source)
-def infoOption(text: str, mod: Mod=idm) -> Parser[_coconut.typing.Callable[[T.Any], T.Any]]:  #337 (line in Coconut source)
+@_coconut_tco  #344 (line in Coconut source)
+def infoOption(text: str, mod: Mod=idm) -> Parser[_coconut.typing.Callable[[T.Any], T.Any]]:  #344 (line in Coconut source)
     """
     infoOption :: String -> Mod OptionFields (a -> a) -> Parser (a -> a)
     -- an option that prints text and exits (as --version does)
-    """  #341 (line in Coconut source)
-    return _coconut_tail_call_of(abortOption)(InfoMsg(text), mod)  #342 (line in Coconut source)
+    """  #348 (line in Coconut source)
+    return _coconut_tail_call_of(abortOption)(InfoMsg(text), mod)  #349 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(infoOption)  #337 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(infoOption)  #344 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #345 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #352 (line in Coconut source)
 
-@_coconut_tco  #345 (line in Coconut source)
-def parserOptionGroup(title: str, p: Parser[_coconut_typevar_A_6]) -> Parser[_coconut_typevar_A_6]:  #345 (line in Coconut source)
+@_coconut_tco  #352 (line in Coconut source)
+def parserOptionGroup(title: str, p: Parser[_coconut_typevar_A_6]) -> Parser[_coconut_typevar_A_6]:  #352 (line in Coconut source)
     """
     parserOptionGroup :: String -> Parser a -> Parser a
     -- lists the options of p under a title of their own in the help (or for
     --  a group inside of another, under that one's)
-    """  #350 (line in Coconut source)
-    @_coconut_tco  #351 (line in Coconut source)
-    def _coconut_where_grouped_0(o: Option) -> Option:  #352 (line in Coconut source)
-        return _coconut_tail_call_of(o._replace)(optProps=o.optProps._replace(propGroup=(title,) + o.optProps.propGroup))  #353 (line in Coconut source)
+    """  #357 (line in Coconut source)
+    @_coconut_tco  #358 (line in Coconut source)
+    def _coconut_where_grouped_0(o: Option) -> Option:  #359 (line in Coconut source)
+        return _coconut_tail_call_of(o._replace)(  #360 (line in Coconut source)
+            optProps=o.optProps._replace(propGroup=(title,) + o.optProps.propGroup))  #361 (line in Coconut source)
 
 
 # Programs:
@@ -619,300 +625,300 @@ def parserOptionGroup(title: str, p: Parser[_coconut_typevar_A_6]) -> Parser[_co
 
 #: fullDesc :: InfoMod a
 #: -- shows the description and the option list in the help text (the default)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_grouped_0, None, lambda: {"Option": lambda: Option})  #352 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_grouped_0, None, lambda: {"Option": lambda: Option})  #359 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(mapParserOptions)(_coconut_where_grouped_0, p)  #351 (line in Coconut source)
+    return _coconut_tail_call_of(mapParserOptions)(_coconut_where_grouped_0, p)  #358 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserOptionGroup)  #345 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserOptionGroup)  #352 (line in Coconut source)
 
 
-fullDesc: Mod = _prop("infoFullDesc", True)  #361 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #361 (line in Coconut source)
+fullDesc: Mod = _prop("infoFullDesc", True)  #370 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #370 (line in Coconut source)
 
 #: briefDesc :: InfoMod a
 #: -- shows only the usage line in the help text
-briefDesc: Mod = _prop("infoFullDesc", False)  #365 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #365 (line in Coconut source)
+briefDesc: Mod = _prop("infoFullDesc", False)  #374 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #374 (line in Coconut source)
 
 
-@_coconut_tco  #368 (line in Coconut source)
-def progDesc(text: str) -> Mod:  #368 (line in Coconut source)
+@_coconut_tco  #377 (line in Coconut source)
+def progDesc(text: str) -> Mod:  #377 (line in Coconut source)
     """
     progDesc :: String -> InfoMod a
-    """  #371 (line in Coconut source)
-    return _coconut_tail_call_of(_prop)("infoProgDesc", paragraph(text))  #372 (line in Coconut source)
+    """  #380 (line in Coconut source)
+    return _coconut_tail_call_of(_prop)("infoProgDesc", paragraph(text))  #381 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(progDesc)  #368 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(progDesc)  #377 (line in Coconut source)
 
 
-@_coconut_tco  #375 (line in Coconut source)
-def progDescDoc(doc: Maybe[Doc]) -> Mod:  #375 (line in Coconut source)
+@_coconut_tco  #384 (line in Coconut source)
+def progDescDoc(doc: Maybe[Doc]) -> Mod:  #384 (line in Coconut source)
     """
     progDescDoc :: Maybe Doc -> InfoMod a
-    """  #378 (line in Coconut source)
-    return _coconut_tail_call_of(_prop)("infoProgDesc", Chunk(doc))  #379 (line in Coconut source)
+    """  #387 (line in Coconut source)
+    return _coconut_tail_call_of(_prop)("infoProgDesc", Chunk(doc))  #388 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(progDescDoc)  #375 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(progDescDoc)  #384 (line in Coconut source)
 
 
-@_coconut_tco  #382 (line in Coconut source)
-def header(text: str) -> Mod:  #382 (line in Coconut source)
+@_coconut_tco  #391 (line in Coconut source)
+def header(text: str) -> Mod:  #391 (line in Coconut source)
     """
     header :: String -> InfoMod a
-    """  #385 (line in Coconut source)
-    return _coconut_tail_call_of(_prop)("infoHeader", paragraph(text))  #386 (line in Coconut source)
+    """  #394 (line in Coconut source)
+    return _coconut_tail_call_of(_prop)("infoHeader", paragraph(text))  #395 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(header)  #382 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(header)  #391 (line in Coconut source)
 
 
-@_coconut_tco  #389 (line in Coconut source)
-def headerDoc(doc: Maybe[Doc]) -> Mod:  #389 (line in Coconut source)
+@_coconut_tco  #398 (line in Coconut source)
+def headerDoc(doc: Maybe[Doc]) -> Mod:  #398 (line in Coconut source)
     """
     headerDoc :: Maybe Doc -> InfoMod a
-    """  #392 (line in Coconut source)
-    return _coconut_tail_call_of(_prop)("infoHeader", Chunk(doc))  #393 (line in Coconut source)
+    """  #401 (line in Coconut source)
+    return _coconut_tail_call_of(_prop)("infoHeader", Chunk(doc))  #402 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(headerDoc)  #389 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(headerDoc)  #398 (line in Coconut source)
 
 
-@_coconut_tco  #396 (line in Coconut source)
-def footer(text: str) -> Mod:  #396 (line in Coconut source)
+@_coconut_tco  #405 (line in Coconut source)
+def footer(text: str) -> Mod:  #405 (line in Coconut source)
     """
     footer :: String -> InfoMod a
-    """  #399 (line in Coconut source)
-    return _coconut_tail_call_of(_prop)("infoFooter", paragraph(text))  #400 (line in Coconut source)
+    """  #408 (line in Coconut source)
+    return _coconut_tail_call_of(_prop)("infoFooter", paragraph(text))  #409 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(footer)  #396 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(footer)  #405 (line in Coconut source)
 
 
-@_coconut_tco  #403 (line in Coconut source)
-def footerDoc(doc: Maybe[Doc]) -> Mod:  #403 (line in Coconut source)
+@_coconut_tco  #412 (line in Coconut source)
+def footerDoc(doc: Maybe[Doc]) -> Mod:  #412 (line in Coconut source)
     """
     footerDoc :: Maybe Doc -> InfoMod a
-    """  #406 (line in Coconut source)
-    return _coconut_tail_call_of(_prop)("infoFooter", Chunk(doc))  #407 (line in Coconut source)
+    """  #415 (line in Coconut source)
+    return _coconut_tail_call_of(_prop)("infoFooter", Chunk(doc))  #416 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(footerDoc)  #403 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(footerDoc)  #412 (line in Coconut source)
 
 
-@_coconut_tco  #410 (line in Coconut source)
-def failureCode(code: int) -> Mod:  #410 (line in Coconut source)
+@_coconut_tco  #419 (line in Coconut source)
+def failureCode(code: int) -> Mod:  #419 (line in Coconut source)
     """
     failureCode :: Int -> InfoMod a
-    """  #413 (line in Coconut source)
-    return _coconut_tail_call_of(_prop)("infoFailureCode", code)  #414 (line in Coconut source)
+    """  #422 (line in Coconut source)
+    return _coconut_tail_call_of(_prop)("infoFailureCode", code)  #423 (line in Coconut source)
 
 
 #: noIntersperse :: InfoMod a
 #: -- takes everything after the first positional argument as positional
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(failureCode)  #410 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(failureCode)  #419 (line in Coconut source)
 
 
-noIntersperse: Mod = _prop("infoPolicy", NoIntersperse())  #419 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #419 (line in Coconut source)
+noIntersperse: Mod = _prop("infoPolicy", NoIntersperse())  #428 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #428 (line in Coconut source)
 
 #: forwardOptions :: InfoMod a
 #: -- takes options that there aren't as positional arguments (to pass them
 #: --  on to another program)
-forwardOptions: Mod = _prop("infoPolicy", ForwardOptions())  #424 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #424 (line in Coconut source)
+forwardOptions: Mod = _prop("infoPolicy", ForwardOptions())  #433 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #433 (line in Coconut source)
 
 #: allPositional :: InfoMod a
 #: -- takes all arguments as positional
-allPositional: Mod = _prop("infoPolicy", AllPositionals())  #428 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #428 (line in Coconut source)
+allPositional: Mod = _prop("infoPolicy", AllPositionals())  #437 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #437 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #431 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #440 (line in Coconut source)
 
-@_coconut_tco  #431 (line in Coconut source)
-def info(parser: Parser[_coconut_typevar_A_7], mod: Mod=idm) -> ParserInfo[_coconut_typevar_A_7]:  #431 (line in Coconut source)
+@_coconut_tco  #440 (line in Coconut source)
+def info(parser: Parser[_coconut_typevar_A_7], mod: Mod=idm) -> ParserInfo[_coconut_typevar_A_7]:  #440 (line in Coconut source)
     """
     info :: Parser a -> InfoMod a -> ParserInfo a
-    """  #434 (line in Coconut source)
+    """  #443 (line in Coconut source)
 # (the parser could be just pure(x))
-    return _coconut_tail_call_of(ParserInfo)((asTypeOf)(parser, Nil(None)), **mod.props)  #436 (line in Coconut source)
+    return _coconut_tail_call_of(ParserInfo)((asTypeOf)(parser, Nil(None)), **mod.props)  #445 (line in Coconut source)
 
 
 # Preferences:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(info)  #431 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(info)  #440 (line in Coconut source)
 
 
-@_coconut_tco  #442 (line in Coconut source)
-def multiSuffix(suffix: str) -> Mod:  #442 (line in Coconut source)
+@_coconut_tco  #451 (line in Coconut source)
+def multiSuffix(suffix: str) -> Mod:  #451 (line in Coconut source)
     """
     multiSuffix :: String -> PrefsMod
     -- what to put after options that can be repeated, such as "..."
-    """  #446 (line in Coconut source)
-    return _coconut_tail_call_of(_prop)("prefMultiSuffix", suffix)  #447 (line in Coconut source)
+    """  #455 (line in Coconut source)
+    return _coconut_tail_call_of(_prop)("prefMultiSuffix", suffix)  #456 (line in Coconut source)
 
 
 #: disambiguate :: PrefsMod
 #: -- accepts the start of an option's or a command's name if it's the only
 #: --  one that starts like that
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(multiSuffix)  #442 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(multiSuffix)  #451 (line in Coconut source)
 
 
-disambiguate: Mod = _prop("prefDisambiguate", True)  #453 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #453 (line in Coconut source)
+disambiguate: Mod = _prop("prefDisambiguate", True)  #462 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #462 (line in Coconut source)
 
 #: showHelpOnError :: PrefsMod
-showHelpOnError: Mod = _prop("prefShowHelpOnError", True)  #456 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #456 (line in Coconut source)
+showHelpOnError: Mod = _prop("prefShowHelpOnError", True)  #465 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #465 (line in Coconut source)
 
 #: showHelpOnEmpty :: PrefsMod
 #: -- shows the help instead of what's missing if there are no arguments
-showHelpOnEmpty: Mod = _prop("prefShowHelpOnEmpty", True)  #460 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #460 (line in Coconut source)
+showHelpOnEmpty: Mod = _prop("prefShowHelpOnEmpty", True)  #469 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #469 (line in Coconut source)
 
 #: noBacktrack :: PrefsMod
 #: -- doesn't go back to the options of a command's parent after it
-noBacktrack: Mod = _prop("prefBacktrack", NoBacktrack())  #464 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #464 (line in Coconut source)
+noBacktrack: Mod = _prop("prefBacktrack", NoBacktrack())  #473 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #473 (line in Coconut source)
 
 #: subparserInline :: PrefsMod
 #: -- lets the options of a command and its parent be mixed
-subparserInline: Mod = _prop("prefBacktrack", SubparserInline())  #468 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #468 (line in Coconut source)
+subparserInline: Mod = _prop("prefBacktrack", SubparserInline())  #477 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #477 (line in Coconut source)
 
 
-@_coconut_tco  #471 (line in Coconut source)
-def columns(n: int) -> Mod:  #471 (line in Coconut source)
+@_coconut_tco  #480 (line in Coconut source)
+def columns(n: int) -> Mod:  #480 (line in Coconut source)
     """
     columns :: Int -> PrefsMod
     -- the width of the help text (80, if not given)
-    """  #475 (line in Coconut source)
-    return _coconut_tail_call_of(_prop)("prefColumns", n)  #476 (line in Coconut source)
+    """  #484 (line in Coconut source)
+    return _coconut_tail_call_of(_prop)("prefColumns", n)  #485 (line in Coconut source)
 
 
 #: helpLongEquals :: PrefsMod
 #: -- shows --name=ARG instead of --name ARG
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(columns)  #471 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(columns)  #480 (line in Coconut source)
 
 
-helpLongEquals: Mod = _prop("prefHelpLongEquals", True)  #481 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #481 (line in Coconut source)
+helpLongEquals: Mod = _prop("prefHelpLongEquals", True)  #490 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #490 (line in Coconut source)
 
 #: helpShowGlobals :: PrefsMod
 #: -- also lists the options of a command's parents in its help
-helpShowGlobals: Mod = _prop("prefHelpShowGlobal", True)  #485 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #485 (line in Coconut source)
+helpShowGlobals: Mod = _prop("prefHelpShowGlobal", True)  #494 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #494 (line in Coconut source)
 
 
-@_coconut_tco  #488 (line in Coconut source)
-def helpIndent(n: int) -> Mod:  #488 (line in Coconut source)
+@_coconut_tco  #497 (line in Coconut source)
+def helpIndent(n: int) -> Mod:  #497 (line in Coconut source)
     """
     helpIndent :: Int -> PrefsMod
     -- the width of the column of options (24, if not given)
-    """  #492 (line in Coconut source)
-    return _coconut_tail_call_of(_prop)("prefTabulateFill", n)  #493 (line in Coconut source)
+    """  #501 (line in Coconut source)
+    return _coconut_tail_call_of(_prop)("prefTabulateFill", n)  #502 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(helpIndent)  #488 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(helpIndent)  #497 (line in Coconut source)
 
 
-@_coconut_tco  #496 (line in Coconut source)
-def briefHangPoint(n: int) -> Mod:  #496 (line in Coconut source)
+@_coconut_tco  #505 (line in Coconut source)
+def briefHangPoint(n: int) -> Mod:  #505 (line in Coconut source)
     """
     briefHangPoint :: Int -> PrefsMod
     -- how long a program's name can be before the usage goes on the line after it
-    """  #500 (line in Coconut source)
-    return _coconut_tail_call_of(_prop)("prefBriefHangPoint", n)  #501 (line in Coconut source)
+    """  #509 (line in Coconut source)
+    return _coconut_tail_call_of(_prop)("prefBriefHangPoint", n)  #510 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(briefHangPoint)  #496 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(briefHangPoint)  #505 (line in Coconut source)
 
 
-@_coconut_tco  #504 (line in Coconut source)
-def prefs(mod: Mod) -> ParserPrefs:  #504 (line in Coconut source)
+@_coconut_tco  #513 (line in Coconut source)
+def prefs(mod: Mod) -> ParserPrefs:  #513 (line in Coconut source)
     """
     prefs :: PrefsMod -> ParserPrefs
-    """  #507 (line in Coconut source)
-    return _coconut_tail_call_of(ParserPrefs)(**mod.props)  #508 (line in Coconut source)
+    """  #516 (line in Coconut source)
+    return _coconut_tail_call_of(ParserPrefs)(**mod.props)  #517 (line in Coconut source)
 
 
 #: defaultPrefs :: ParserPrefs
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prefs)  #504 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prefs)  #513 (line in Coconut source)
 
 
-defaultPrefs: ParserPrefs = prefs(idm)  #512 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #512 (line in Coconut source)
+defaultPrefs: ParserPrefs = prefs(idm)  #521 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #521 (line in Coconut source)
 
 
-__all__ = [  #515 (line in Coconut source)
-    "str_",  #516 (line in Coconut source)
-    "auto",  #517 (line in Coconut source)
-    "eitherReader",  #518 (line in Coconut source)
-    "maybeReader",  #519 (line in Coconut source)
-    "disabled",  #520 (line in Coconut source)
-    "readerAbort",  #521 (line in Coconut source)
-    "readerError",  #522 (line in Coconut source)
-    "Mod",  #523 (line in Coconut source)
-    "idm",  #524 (line in Coconut source)
-    "long",  #525 (line in Coconut source)
-    "short",  #526 (line in Coconut source)
-    "metavar",  #527 (line in Coconut source)
-    "help",  #528 (line in Coconut source)
-    "helpDoc",  #529 (line in Coconut source)
-    "value",  #530 (line in Coconut source)
-    "showDefault",  #531 (line in Coconut source)
-    "showDefaultWith",  #532 (line in Coconut source)
-    "hidden",  #533 (line in Coconut source)
-    "internal",  #534 (line in Coconut source)
-    "noGlobal",  #535 (line in Coconut source)
-    "style",  #536 (line in Coconut source)
-    "noArgError",  #537 (line in Coconut source)
-    "command",  #538 (line in Coconut source)
-    "commandGroup",  #539 (line in Coconut source)
-    "completer",  #540 (line in Coconut source)
-    "completeWith",  #541 (line in Coconut source)
-    "action",  #542 (line in Coconut source)
-    "listIOCompleter",  #543 (line in Coconut source)
-    "listCompleter",  #544 (line in Coconut source)
-    "bashCompleter",  #545 (line in Coconut source)
-    "option",  #546 (line in Coconut source)
-    "strOption",  #547 (line in Coconut source)
-    "flag",  #548 (line in Coconut source)
-    "flag_",  #549 (line in Coconut source)
-    "switch",  #550 (line in Coconut source)
-    "argument",  #551 (line in Coconut source)
-    "strArgument",  #552 (line in Coconut source)
-    "subparser",  #553 (line in Coconut source)
-    "abortOption",  #554 (line in Coconut source)
-    "infoOption",  #555 (line in Coconut source)
-    "parserOptionGroup",  #556 (line in Coconut source)
-    "fullDesc",  #557 (line in Coconut source)
-    "briefDesc",  #558 (line in Coconut source)
-    "progDesc",  #559 (line in Coconut source)
-    "progDescDoc",  #560 (line in Coconut source)
-    "header",  #561 (line in Coconut source)
-    "headerDoc",  #562 (line in Coconut source)
-    "footer",  #563 (line in Coconut source)
-    "footerDoc",  #564 (line in Coconut source)
-    "failureCode",  #565 (line in Coconut source)
-    "noIntersperse",  #566 (line in Coconut source)
-    "forwardOptions",  #567 (line in Coconut source)
-    "allPositional",  #568 (line in Coconut source)
-    "info",  #569 (line in Coconut source)
-    "multiSuffix",  #570 (line in Coconut source)
-    "disambiguate",  #571 (line in Coconut source)
-    "showHelpOnError",  #572 (line in Coconut source)
-    "showHelpOnEmpty",  #573 (line in Coconut source)
-    "noBacktrack",  #574 (line in Coconut source)
-    "subparserInline",  #575 (line in Coconut source)
-    "columns",  #576 (line in Coconut source)
-    "helpLongEquals",  #577 (line in Coconut source)
-    "helpShowGlobals",  #578 (line in Coconut source)
-    "helpIndent",  #579 (line in Coconut source)
-    "briefHangPoint",  #580 (line in Coconut source)
-    "prefs",  #581 (line in Coconut source)
-    "defaultPrefs"]  #582 (line in Coconut source)
+__all__ = [  #524 (line in Coconut source)
+    "str_",  #525 (line in Coconut source)
+    "auto",  #526 (line in Coconut source)
+    "eitherReader",  #527 (line in Coconut source)
+    "maybeReader",  #528 (line in Coconut source)
+    "disabled",  #529 (line in Coconut source)
+    "readerAbort",  #530 (line in Coconut source)
+    "readerError",  #531 (line in Coconut source)
+    "Mod",  #532 (line in Coconut source)
+    "idm",  #533 (line in Coconut source)
+    "long",  #534 (line in Coconut source)
+    "short",  #535 (line in Coconut source)
+    "metavar",  #536 (line in Coconut source)
+    "help",  #537 (line in Coconut source)
+    "helpDoc",  #538 (line in Coconut source)
+    "value",  #539 (line in Coconut source)
+    "showDefault",  #540 (line in Coconut source)
+    "showDefaultWith",  #541 (line in Coconut source)
+    "hidden",  #542 (line in Coconut source)
+    "internal",  #543 (line in Coconut source)
+    "noGlobal",  #544 (line in Coconut source)
+    "style",  #545 (line in Coconut source)
+    "noArgError",  #546 (line in Coconut source)
+    "command",  #547 (line in Coconut source)
+    "commandGroup",  #548 (line in Coconut source)
+    "completer",  #549 (line in Coconut source)
+    "completeWith",  #550 (line in Coconut source)
+    "action",  #551 (line in Coconut source)
+    "listIOCompleter",  #552 (line in Coconut source)
+    "listCompleter",  #553 (line in Coconut source)
+    "bashCompleter",  #554 (line in Coconut source)
+    "option",  #555 (line in Coconut source)
+    "strOption",  #556 (line in Coconut source)
+    "flag",  #557 (line in Coconut source)
+    "flag_",  #558 (line in Coconut source)
+    "switch",  #559 (line in Coconut source)
+    "argument",  #560 (line in Coconut source)
+    "strArgument",  #561 (line in Coconut source)
+    "subparser",  #562 (line in Coconut source)
+    "abortOption",  #563 (line in Coconut source)
+    "infoOption",  #564 (line in Coconut source)
+    "parserOptionGroup",  #565 (line in Coconut source)
+    "fullDesc",  #566 (line in Coconut source)
+    "briefDesc",  #567 (line in Coconut source)
+    "progDesc",  #568 (line in Coconut source)
+    "progDescDoc",  #569 (line in Coconut source)
+    "header",  #570 (line in Coconut source)
+    "headerDoc",  #571 (line in Coconut source)
+    "footer",  #572 (line in Coconut source)
+    "footerDoc",  #573 (line in Coconut source)
+    "failureCode",  #574 (line in Coconut source)
+    "noIntersperse",  #575 (line in Coconut source)
+    "forwardOptions",  #576 (line in Coconut source)
+    "allPositional",  #577 (line in Coconut source)
+    "info",  #578 (line in Coconut source)
+    "multiSuffix",  #579 (line in Coconut source)
+    "disambiguate",  #580 (line in Coconut source)
+    "showHelpOnError",  #581 (line in Coconut source)
+    "showHelpOnEmpty",  #582 (line in Coconut source)
+    "noBacktrack",  #583 (line in Coconut source)
+    "subparserInline",  #584 (line in Coconut source)
+    "columns",  #585 (line in Coconut source)
+    "helpLongEquals",  #586 (line in Coconut source)
+    "helpShowGlobals",  #587 (line in Coconut source)
+    "helpIndent",  #588 (line in Coconut source)
+    "briefHangPoint",  #589 (line in Coconut source)
+    "prefs",  #590 (line in Coconut source)
+    "defaultPrefs"]  #591 (line in Coconut source)

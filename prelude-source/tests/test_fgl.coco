@@ -8,9 +8,36 @@ from itertools import combinations
 
 from prelude import Just, maybe, \fmap, nothing, read, show, do, pure
 from prelude.Data.Bifunctor import bimap
-from prelude.Data.Graph.Inductive.Basic import efilter, elfilter, gfold, grev, gsel, hasLoop, isSimple, undir, unlab
+from prelude.Data.Graph.Inductive.Basic import (
+    efilter,
+    elfilter,
+    gfold,
+    grev,
+    gsel,
+    hasLoop,
+    isSimple,
+    undir,
+    unlab,
+)
 from prelude.Data.Graph.Inductive.Example import (
-    a, ab, clr486, clr489, clr508, clr528, clr595, cyc3, d3, dag4, e3, g3, g3b, kin248, loop, star, ucycle, vor,
+    a,
+    ab,
+    clr486,
+    clr489,
+    clr508,
+    clr528,
+    clr595,
+    cyc3,
+    d3,
+    dag4,
+    e3,
+    g3,
+    g3b,
+    kin248,
+    loop,
+    star,
+    ucycle,
+    vor,
 )
 from prelude.Data.Graph.Inductive.Internal.Heap import heapsort
 from prelude.Data.Tree import Node as TreeNode
@@ -22,7 +49,10 @@ import prelude.Data.Graph.Inductive.NodeMap as NM
 def _random_graph(seed: int) -> (T.List[int]; T.List[(int; int; int)]):
     rng = random.Random(seed)
     vs = rng.sample(range(-20, 20), rng.randrange(1, 9))
-    es = [(rng.choice(vs), rng.choice(vs), rng.randrange(1, 10)) for _ in range(rng.randrange(0, 16))]
+    es = [
+        (rng.choice(vs), rng.choice(vs), rng.randrange(1, 10))
+        for _ in range(rng.randrange(0, 16))
+    ]
     return (sorted(vs), es)
 
 
@@ -43,7 +73,9 @@ def _leads_to(vs: T.List[int], es: T.List[(int; int; int)]) -> T.Dict[(int; int)
         {(v, w): min(d[v, w], d[v, u] + d[u, w]) for v in vs for w in vs}
 
     reduce(relax, vs, {
-        (v, w): 0 if v == w else min((l for x, y, l in es if (x, y) == (v, w)), default=float("inf"))
+        (v, w): 0 if v == w else min(
+            (l for x, y, l in es if (x, y) == (v, w)), default=float("inf")
+        )
         for v in vs
         for w in vs
     })
@@ -54,7 +86,9 @@ def _leads_to(vs: T.List[int], es: T.List[(int; int; int)]) -> T.Dict[(int; int)
 
 def test_taking_apart_and_putting_together() -> None:
     assert [G.nodes(g) for _, _, g in _graphs] == [vs for vs, _, _ in _graphs]
-    assert [sorted(G.labEdges(g)) for _, _, g in _graphs] == [sorted(es) for _, es, _ in _graphs]
+    assert [sorted(G.labEdges(g)) for _, _, g in _graphs] == [
+        sorted(es) for _, es, _ in _graphs
+    ]
 
     def check(g: G.Gr[str, int], v: int) -> bool:
         match G.match(v, g):
@@ -63,9 +97,15 @@ def test_taking_apart_and_putting_together() -> None:
                 return (
                     v not in rest and len(rest) == len(g) - 1 and G.node_(c) == v
                     and all(v not in e[:2] for e in G.labEdges(rest))
-                    and back == g and back.tree == g.tree and G.labEdges(back) == G.labEdges(g)
-                    and sorted(G.out_(c)) == sorted(e for e in G.labEdges(g) if e[0] == v)
-                    and sorted(G.inn_(c)) == sorted(e for e in G.labEdges(g) if e[1] == v)
+                    and back == g and back.tree == g.tree and G.labEdges(
+                        back
+                    ) == G.labEdges(g)
+                    and sorted(G.out_(c)) == sorted(
+                        e for e in G.labEdges(g) if e[0] == v
+                    )
+                    and sorted(G.inn_(c)) == sorted(
+                        e for e in G.labEdges(g) if e[1] == v
+                    )
                 )
             case _:
                 return False
@@ -75,11 +115,16 @@ def test_taking_apart_and_putting_together() -> None:
 
 
 def test_construction() -> None:
-    one_by_one = [G.insEdges(es, G.insNodes([(v, str(v)) for v in vs], G.empty)) for vs, es, _ in _graphs]
+    one_by_one = [
+        G.insEdges(es, G.insNodes([(v, str(v)) for v in vs], G.empty))
+        for vs, es, _ in _graphs
+    ]
     assert one_by_one == [g for _, _, g in _graphs]
     assert [G.labEdges(g) for g in one_by_one] == [G.labEdges(g) for _, _, g in _graphs]
     assert G.isEmpty(G.empty) and not G.isEmpty(a)
-    assert cyc3 == G.mkGraph([(1, "a"), (2, "b"), (3, "c")], [(3, 1, "ca"), (1, 2, "ab"), (2, 3, "bc")])
+    assert cyc3 == G.mkGraph(
+        [(1, "a"), (2, "b"), (3, "c")], [(3, 1, "ca"), (1, 2, "ab"), (2, 3, "bc")]
+    )
     assert g3 == g3b
     assert G.newNodes(2, dag4) == [5, 6] and G.newNodes(2, G.empty) == [0, 1]
     assert (G.order(dag4), G.size(dag4), G.nodeRange(dag4)) == (4, 5, (1, 4))
@@ -93,23 +138,39 @@ def test_construction() -> None:
 def test_deleting() -> None:
     g = G.insEdge((1, 2, "b"), e3)
     assert G.labEdges(g) == [(1, 2, "b"), (1, 2, "a"), (1, 2, "b"), (1, 2, "a")]
-    assert G.labEdges(G.delLEdge((1, 2, "a"), g)) == [(1, 2, "b"), (1, 2, "b"), (1, 2, "a")]
+    assert G.labEdges(G.delLEdge((1, 2, "a"), g)) == [
+        (1, 2, "b"), (1, 2, "b"), (1, 2, "a")
+    ]
     assert G.labEdges(G.delAllLEdge((1, 2, "a"), g)) == [(1, 2, "b"), (1, 2, "b")]
     assert G.labEdges(G.delEdge((1, 2), g)) == [] == G.inn(G.delEdge((1, 2), g), 2)
     assert G.delEdge((2, 1), g) == g == G.delLEdge((1, 2, "c"), g)
-    assert G.delNodes([1, 9], dag4) == G.mkGraph([(2, 2), (3, 3), (4, 4)], [(2, 3, ()), (2, 4, ()), (4, 3, ())])
+    assert G.delNodes([1, 9], dag4) == G.mkGraph(
+        [(2, 2), (3, 3), (4, 4)], [(2, 3, ()), (2, 4, ()), (4, 3, ())]
+    )
     assert G.subgraph([2, 3, 4], dag4) == G.delNode(1, dag4) == G.labfilter((.>1), dag4)
 
 
 def test_inspecting() -> None:
     assert (G.suc(clr528, 4), G.pre(clr528, 4)) == ([2, 3, 5], [1, 2])
-    assert G.lsuc(clr528, 4) == [(2, 3), (3, 9), (5, 2)] and G.lpre(clr528, 4) == [(1, 5), (2, 2)]
-    assert G.out(clr528, 1) == [(1, 2, 10), (1, 4, 5)] and G.inn(clr528, 1) == [(5, 1, 7)]
+    assert G.lsuc(clr528, 4) == [(2, 3), (3, 9), (5, 2)] and G.lpre(clr528, 4) == [
+        (1, 5), (2, 2)
+    ]
+    assert G.out(clr528, 1) == [(1, 2, 10), (1, 4, 5)] and G.inn(clr528, 1) == [
+        (5, 1, 7)
+    ]
     assert (G.outdeg(clr528, 4), G.indeg(clr528, 4), G.deg(clr528, 4)) == (3, 2, 5)
-    assert G.neighbors(clr528, 1) == [5, 2, 4] and G.suc(loop, 1) == [1] == G.pre(loop, 1)
+    assert G.neighbors(clr528, 1) == [5, 2, 4] and G.suc(loop, 1) == [1] == G.pre(
+        loop, 1
+    )
     assert (G.lab(clr528, 2), G.lab(clr528, 9)) == (Just("u"), nothing)
-    assert (T.cast(T.Any, clr528)[2], 2 in clr528, len(clr528), list(clr528)) == ("u", True, 5, [1, 2, 3, 4, 5])
-    assert G.hasEdge(ab, (2, 1)) and not G.hasEdge(dag4, (2, 1)) and G.hasLEdge(d3, (1, 3, 4))
+    assert (T.cast(T.Any, clr528)[2], 2 in clr528, len(clr528), list(clr528)) == (
+        "u", True, 5, [1, 2, 3, 4, 5]
+    )
+    assert (
+        G.hasEdge(ab, (2, 1))
+        and not G.hasEdge(dag4, (2, 1))
+        and G.hasLEdge(d3, (1, 3, 4))
+    )
     assert G.hasNeighbor(dag4, 2, 1) and G.hasNeighborAdj(d3, 3, (4, 1))
     assert "Node: 9" in str(raised(() => G.context(dag4, 9)))
     assert G.prettify(d3) == "1:1->[(1,2),(4,3)]\n2:2->[(2,3)]\n3:3->[]\n"
@@ -117,9 +178,18 @@ def test_inspecting() -> None:
 
 def test_instances() -> None:
     assert show(Just(ab)) == 'Just (mkGraph [(1,"a"),(2,"b")] [(1,2,()),(2,1,())])'
-    assert read(show(Just(clr528))) == Just(clr528) and read(show(clr528), G.Gr) == clr528
-    assert G.labEdges(fmap((.*2), d3)) == [(1, 2, 2), (1, 3, 8), (2, 3, 4)] and G.emap((.*2), d3) == fmap((.*2), d3)
-    assert bimap(str, (.+1), d3) == G.nemap(str, (.+1), d3) == G.nmap(str, G.emap((.+1), d3))
+    assert (
+        read(show(Just(clr528))) == Just(clr528) and read(show(clr528), G.Gr) == clr528
+    )
+    assert (
+        G.labEdges(fmap((.*2), d3)) == [(1, 2, 2), (1, 3, 8), (2, 3, 4)]
+        and G.emap((.*2), d3) == fmap((.*2), d3)
+    )
+    assert (
+        bimap(str, (.+1), d3)
+        == G.nemap(str, (.+1), d3)
+        == G.nmap(str, G.emap((.+1), d3))
+    )
     assert G.gmap(ident, clr508) == clr508 and hash(g3) == hash(g3b)
     # in any order of the edges between two nodes, but as many times
     assert e3 == G.mkGraph(G.labNodes(e3), G.labEdges(e3)) != G.delLEdge((1, 2, "a"), e3)
@@ -130,16 +200,26 @@ def test_basic() -> None:
     assert [grev(g) for _, _, g in _graphs] == [
         G.mkGraph(G.labNodes(g), [(w, v, l) for v, w, l in es]) for _, es, g in _graphs
     ]
-    assert G.edges(undir(dag4)) == sorted([*G.edges(dag4), *((w, v) for v, w in G.edges(dag4))])
+    assert G.edges(undir(dag4)) == sorted(
+        [*G.edges(dag4), *((w, v) for v, w in G.edges(dag4))]
+    )
     assert undir(undir(clr508)) == undir(clr508)
     assert unlab(d3) == G.mkUGraph([1, 2, 3], [(1, 2), (1, 3), (2, 3)])
-    assert G.labEdges(elfilter((.>3), d3)) == [(1, 3, 4)] == G.labEdges(efilter(e => e[1] - e[0] == 2, d3))
+    assert (
+        G.labEdges(elfilter((.>3), d3))
+        == [(1, 3, 4)]
+        == G.labEdges(efilter(e => e[1] - e[0] == 2, d3))
+    )
     assert [G.node_(c) for c in gsel(c => G.outdeg_(c) == 0, ucycle(4))] == [4]
     assert hasLoop(loop) and hasLoop(kin248) and isSimple(ab)
     assert G.ufold((c, n) => n + G.outdeg_(c) + G.indeg_(c), 0, dag4) == 5
-    assert G.gfiltermap(c => Just(c) if G.node_(c) != 2 else nothing, dag4) == G.delNode(2, dag4)
+    assert G.gfiltermap(c => Just(c) if G.node_(c) != 2 else nothing, dag4) == G.delNode(
+        2, dag4
+    )
     # the number of nodes on the longest path down from the first one
-    height = gfold(G.suc_, (_, n) => n + 1, ((x, n) => maybe(n, max$(n), x), 0), [1], ucycle(6))
+    height = gfold(
+        G.suc_, (_, n) => n + 1, ((x, n) => maybe(n, max$(n), x), 0), [1], ucycle(6)
+    )
     assert height == 6
 
 
@@ -154,15 +234,23 @@ def test_depth_first() -> None:
     order = G.topsort(clr486)
     assert all(order.index(v) < order.index(w) for v, w in G.edges(clr486))
     assert G.topsort_(clr486) == [clr for v in order for clr in G.lab(clr486, v)]
-    assert (G.dfs([1], dag4), G.rdfs([3], dag4), G.udfs([3], dag4)) == ([1, 2, 3, 4], [3, 2, 1, 4], [3, 2, 1, 4])
+    assert (G.dfs([1], dag4), G.rdfs([3], dag4), G.udfs([3], dag4)) == (
+        [1, 2, 3, 4], [3, 2, 1, 4], [3, 2, 1, 4]
+    )
     assert G.components(G.mkUGraph([1, 2, 3, 4], [(1, 2), (4, 3)])) == [[1, 2], [3, 4]]
     assert G.isConnected(dag4) and G.noComponents(G.empty) == 0
 
 
 def test_against_all_paths() -> None:
     lengths = [_leads_to(vs, es) for vs, es, _ in _graphs]
-    reached = [{(v, w) for v in vs for w in vs if ls[v, w] < float("inf")} for (vs, _, _), ls in zip(_graphs, lengths)]
-    assert [{(v, w) for v in vs for w in G.reachable(v, g)} for vs, _, g in _graphs] == reached
+    reached = [
+        {(v, w) for v in vs for w in vs if ls[v, w] < float("inf")}
+        for (vs, _, _), ls in zip(_graphs, lengths)
+    ]
+    assert (
+        [{(v, w) for v in vs for w in G.reachable(v, g)} for vs, _, g in _graphs]
+        == reached
+    )
     assert [{(v, w) for v in vs for w in G.bfs(v, g)} for vs, _, g in _graphs] == reached
     assert [set(G.edges(G.trc(g))) for _, _, g in _graphs] == reached
     assert [set(G.edges(G.tc(g))) for _, _, g in _graphs] == [
@@ -170,10 +258,12 @@ def test_against_all_paths() -> None:
         for (_, es, _), r in zip(_graphs, reached)
     ]
     assert [{tuple(sorted(vs)) for vs in G.scc(g)} for _, _, g in _graphs] == [
-        {tuple(w for w in vs if (v, w) in r and (w, v) in r) for v in vs} for (vs, _, _), r in zip(_graphs, reached)
+        {tuple(w for w in vs if (v, w) in r and (w, v) in r) for v in vs}
+        for (vs, _, _), r in zip(_graphs, reached)
     ]
     assert [{(v, w): G.spLength(v, w, g) for v in vs for w in vs} for vs, _, g in _graphs] == [
-        {vw: Just(l) if l < float("inf") else nothing for vw, l in ls.items()} for ls in lengths
+        {vw: Just(l) if l < float("inf") else nothing for vw, l in ls.items()}
+        for ls in lengths
     ]
 
 
@@ -183,14 +273,23 @@ def _path_length(g: G.Gr[str, int], path: T.List[int]) -> int =
 
 def test_shortest_paths() -> None:
     # (from Introduction to Algorithms)
-    assert [(p.unLPath[0]) for p in G.spTree(1, clr528)] == [(1, 0), (4, 5), (5, 7), (2, 8), (3, 9)]
+    assert [(p.unLPath[0]) for p in G.spTree(1, clr528)] == [
+        (1, 0), (4, 5), (5, 7), (2, 8), (3, 9)
+    ]
     assert G.sp(1, 3, clr528) == Just([1, 4, 2, 3]) and G.sp(1, 2, a) == nothing
-    paths = [(g, G.sp(v, w, g), G.spLength(v, w, g)) for vs, _, g in _graphs for v in vs for w in vs]
+    paths = [
+        (g, G.sp(v, w, g), G.spLength(v, w, g))
+        for vs, _, g in _graphs
+        for v in vs
+        for w in vs
+    ]
     assert all(fmap(_path_length$(g), p) == l for g, p, l in paths)
 
 
 def test_breadth_first() -> None:
-    assert G.level(1, clr489) == [(1, 0), (2, 1), (3, 2), (5, 2), (6, 2), (4, 3), (7, 3), (8, 4)]
+    assert G.level(1, clr489) == [
+        (1, 0), (2, 1), (3, 2), (5, 2), (6, 2), (4, 3), (7, 3), (8, 4)
+    ]
     assert G.bfe(1, dag4) == [(1, 1), (1, 2), (1, 4), (2, 3)]
     assert G.bft(1, dag4) == [[1], [2, 1], [4, 1], [3, 2, 1]]
     assert (G.esp(1, 8, clr489), G.esp(8, 1, clr489)) == ([1, 2, 3, 4, 8], [])
@@ -209,8 +308,12 @@ def test_spanning_tree() -> None:
 
 def test_voronoi() -> None:
     v = G.gvdIn([4, 5], vor)
-    assert (sorted(G.voronoiSet(4, v)), sorted(G.voronoiSet(5, v))) == ([1, 2, 4], [5, 6])
-    assert (G.nearestNode(1, v), G.nearestDist(1, v), G.nearestPath(6, v)) == (Just(4), Just(3), Just([6, 5]))
+    assert (sorted(G.voronoiSet(4, v)), sorted(G.voronoiSet(5, v))) == (
+        [1, 2, 4], [5, 6]
+    )
+    assert (G.nearestNode(1, v), G.nearestDist(1, v), G.nearestPath(6, v)) == (
+        Just(4), Just(3), Just([6, 5])
+    )
     assert G.nearestNode(3, v) == nothing
 
 
@@ -220,7 +323,11 @@ def test_independent_sets() -> None:
         not any(v != w and v in kept and w in kept for v, w, _ in es)
 
     largest = [
-        max(n for n in range(len(vs) + 1) if any(is_independent(ws, es) for ws in combinations(vs, n)))
+        max(
+            n
+            for n in range(len(vs) + 1)
+            if any(is_independent(ws, es) for ws in combinations(vs, n))
+        )
         for vs, es, _ in _graphs
     ]
     found = [G.indepSize(g) for _, _, g in _graphs]
@@ -231,7 +338,10 @@ def test_independent_sets() -> None:
 
 def test_articulation_points() -> None:
     connected = [
-        (vs, g) for vs, es, h in _graphs if G.isConnected(h) for g in (G.mkGraph(G.labNodes(h), _both_ways(es)),)
+        (vs, g)
+        for vs, es, h in _graphs
+        if G.isConnected(h)
+        for g in (G.mkGraph(G.labNodes(h), _both_ways(es)),)
     ]
     assert len(connected) > 20
     assert [sorted(G.ap(g)) for _, g in connected] == [
@@ -248,15 +358,28 @@ def test_articulation_points() -> None:
 def test_dominators() -> None:
     def dominators(g: G.Gr[str, int], root: int) -> T.Dict[int, T.Set[int]] =
         there = G.reachable(root, g)
-        {v: {u for u in there if u == v or v == root == u or v not in _without(g, root, u)} for v in there}
+        {
+            v: {
+                u
+                for u in there
+                if u == v or v == root == u or v not in _without(g, root, u)
+            }
+            for v in there
+        }
 
     def _without(g: G.Gr[str, int], root: int, u: int) -> T.List[int] = (
         [] if u == root else G.reachable(root, G.delNode(u, g))
     )
 
     roots = [(g, v) for vs, _, g in _graphs for v in vs]
-    assert [{v: set(ds) for v, ds in G.dom(g, v)} for g, v in roots] == [dominators(g, v) for g, v in roots]
-    assert all([v, *dict(G.dom(g, r))[d]] == dict(G.dom(g, r))[v] for g, r in roots for v, d in G.iDom(g, r))
+    assert [{v: set(ds) for v, ds in G.dom(g, v)} for g, v in roots] == [
+        dominators(g, v) for g, v in roots
+    ]
+    assert all(
+        [v, *dict(G.dom(g, r))[d]] == dict(G.dom(g, r))[v]
+        for g, r in roots
+        for v, d in G.iDom(g, r)
+    )
     assert "root" in str(raised(() => G.dom(dag4, 9)))
 
 
@@ -271,7 +394,9 @@ def test_max_flow() -> None:
     flows = G.labEdges(G.maxFlowgraph(clr595, 1, 6))
     assert all(flow <= capacity for _, _, (flow, capacity) in flows)
     assert all(
-        sum(f for _, w, (f, _) in flows if w == v) == sum(f for u, _, (f, _) in flows if u == v) for v in (2, 3, 4, 5)
+        sum(f for _, w, (f, _) in flows if w == v)
+        == sum(f for u, _, (f, _) in flows if u == v)
+        for v in (2, 3, 4, 5)
     )
     cases = [(vs, es, g, s, t) for vs, es, g in _graphs[:60] for s in vs[:2] for t in vs[-2:] if s != t]
     cuts = [_smallest_cut(vs, es, s, t) for vs, es, _, s, t in cases]
@@ -284,7 +409,12 @@ def test_max_flow() -> None:
 def test_deep_graphs() -> None:
     n = 5000
     g = ucycle(n)
-    assert G.dfs([1], g) == G.bfs(1, g) == list(range(1, n + 1)) == G.topsort(G.delEdge((n, 1), g))
+    assert (
+        G.dfs([1], g)
+        == G.bfs(1, g)
+        == list(range(1, n + 1))
+        == G.topsort(G.delEdge((n, 1), g))
+    )
     assert len(G.scc(g)) == 1 and G.esp(1, n, g) == list(range(1, n + 1))
     assert G.sp(1, n, G.emap(const(1), g)) == Just(list(range(1, n + 1)))
     assert G.ap(undir(g)) == []
@@ -302,11 +432,20 @@ def test_heaps() -> None:
 def test_node_maps() -> None:
     g, m = NM.mkMapGraph(["a", "b", "c", "a"], [("a", "b", 1), ("b", "c", 2)])
     assert g == G.mkGraph([(0, "a"), (1, "b"), (2, "c")], [(0, 1, 1), (1, 2, 2)])
-    assert (NM.lookupNode("c", m), NM.memberNode("d", m), NM.mkNode_(m, "d")) == (Just(2), False, (3, "d"))
-    assert NM.mkNodes(m, ["d", "a", "d", "e"])[0] == [(3, "d"), (0, "a"), (3, "d"), (4, "e")]
+    assert (NM.lookupNode("c", m), NM.memberNode("d", m), NM.mkNode_(m, "d")) == (
+        Just(2), False, (3, "d")
+    )
+    assert NM.mkNodes(m, ["d", "a", "d", "e"])[0] == [
+        (3, "d"), (0, "a"), (3, "d"), (4, "e")
+    ]
     h, m2, node = NM.insMapNode(NM.fromGraph(g), "d", g)
-    assert node == (3, "d") and NM.insMapEdge(m2, ("d", "a", 3), h) |> G.edges == [(0, 1), (1, 2), (3, 0)]
-    assert NM.delMapNode(m, "b", g) |> G.nodes == [0, 2] and NM.delMapEdge(m, ("a", "b"), g) |> G.edges == [(1, 2)]
+    assert node == (3, "d") and NM.insMapEdge(m2, ("d", "a", 3), h) |> G.edges == [
+        (0, 1), (1, 2), (3, 0)
+    ]
+    assert (
+        NM.delMapNode(m, "b", g) |> G.nodes == [0, 2]
+        and NM.delMapEdge(m, ("a", "b"), g) |> G.edges == [(1, 2)]
+    )
     assert NM.mkEdge(m, ("a", "z", 1)) == nothing
     assert "insMapEdge" in str(raised(() => NM.insMapEdge(m, ("a", "z", 1), g)))
 

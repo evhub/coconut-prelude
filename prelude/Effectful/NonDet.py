@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2127ea56
+# __coconut_hash__ = 0xda3ee9ec
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Effectful/NonDet.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -312,166 +312,169 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(runNonDet)  #66 (line in Coconu
 
 
 @do  #74 (line in Coconut source)
-async def _run_empty(policy: OnEmptyPolicy, m: Action[T.Any]) -> Eff[Either[CallStack, T.Any]]:  #75 (line in Coconut source)
-    undo = await _undoing(policy)  #76 (line in Coconut source)
-    _coconut_case_match_to_0 = await runError(m, _ErrorEmpty)  #77 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #78 (line in Coconut source)
-    if TYPE_CHECKING:  #78 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #78 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #78 (line in Coconut source)
-        x = _coconut_sentinel  #78 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Right):  #78 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #78 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #78 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_match_temp_0[0]  #78 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #78 (line in Coconut source)
-    if _coconut_case_match_check_0:  #78 (line in Coconut source)
-        x = _coconut_match_set_name_x  #78 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #78 (line in Coconut source)
-        return pure(Right(x))  #79 (line in Coconut source)
+async def _run_empty(  #75 (line in Coconut source)
+    policy: OnEmptyPolicy,  #76 (line in Coconut source)
+    m: Action[T.Any]  #77 (line in Coconut source)
+    ) -> Eff[Either[CallStack, T.Any]]:  #78 (line in Coconut source)
+    undo = await _undoing(policy)  #79 (line in Coconut source)
+    _coconut_case_match_to_0 = await runError(m, _ErrorEmpty)  #80 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #81 (line in Coconut source)
+    if TYPE_CHECKING:  #81 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #81 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut_sentinel  #81 (line in Coconut source)
+        x = _coconut_sentinel  #81 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Right):  #81 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #81 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #81 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_match_temp_0[0]  #81 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #81 (line in Coconut source)
+    if _coconut_case_match_check_0:  #81 (line in Coconut source)
+        x = _coconut_match_set_name_x  #81 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #81 (line in Coconut source)
+        return pure(Right(x))  #82 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #83 (line in Coconut source)
+        if TYPE_CHECKING:  #83 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #83 (line in Coconut source)
+            _coconut_match_set_name_stack = _coconut_sentinel  #83 (line in Coconut source)
+            stack = _coconut_sentinel  #83 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Left):  #83 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #83 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #83 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_temp_1[0]  #83 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #83 (line in Coconut source)
+                    _coconut_match_set_name_stack = _coconut_match_temp_2[0]  #83 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #83 (line in Coconut source)
+        if _coconut_case_match_check_0:  #83 (line in Coconut source)
+            stack = _coconut_match_set_name_stack  #83 (line in Coconut source)
+        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #83 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Left((stack, _)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #83 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #83 (line in Coconut source)
+            await undo  #84 (line in Coconut source)
+            return pure(Left(stack))  #85 (line in Coconut source)
+
+
     if _coconut_case_match_check_0 is False:  #80 (line in Coconut source)
         if TYPE_CHECKING:  #80 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #80 (line in Coconut source)
-            _coconut_match_set_name_stack = _coconut_sentinel  #80 (line in Coconut source)
-            stack = _coconut_sentinel  #80 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Left):  #80 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #80 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #80 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_temp_1[0]  #80 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #80 (line in Coconut source)
-                    _coconut_match_set_name_stack = _coconut_match_temp_2[0]  #80 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #80 (line in Coconut source)
-        if _coconut_case_match_check_0:  #80 (line in Coconut source)
-            stack = _coconut_match_set_name_stack  #80 (line in Coconut source)
-        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #80 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Left((stack, _)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #80 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #80 (line in Coconut source)
-            await undo  #81 (line in Coconut source)
-            return pure(Left(stack))  #82 (line in Coconut source)
-
-
-    if _coconut_case_match_check_0 is False:  #77 (line in Coconut source)
-        if TYPE_CHECKING:  #77 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #77 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #77 (line in Coconut source)
-                _coconut.match_already_handled()  #77 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #77 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #77 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Left)(_coconut_case_match_to_0)[0]  #77 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #77 (line in Coconut source)
-                    _coconut.match_already_handled()  #77 (line in Coconut source)
-                else:  #77 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #77 (line in Coconut source)
-                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #77 (line in Coconut source)
-            else:  #77 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #77 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #77 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #80 (line in Coconut source)
+                _coconut.match_already_handled()  #80 (line in Coconut source)
+            elif _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #80 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #80 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Left)(_coconut_case_match_to_0)[0]  #80 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #80 (line in Coconut source)
+                    _coconut.match_already_handled()  #80 (line in Coconut source)
+                else:  #80 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #80 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #80 (line in Coconut source)
+            else:  #80 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #80 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #80 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_empty)  #74 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #85 (line in Coconut source)
-    @_coconut_tco  #85 (line in Coconut source)
-    def _handle(policy: OnEmptyPolicy, env: LocalEnv, op: NonDet[T.Any]) -> Eff[T.Any]:  #85 (line in Coconut source)
+if TYPE_CHECKING:  #88 (line in Coconut source)
+    @_coconut_tco  #88 (line in Coconut source)
+    def _handle(policy: OnEmptyPolicy, env: LocalEnv, op: NonDet[T.Any]) -> Eff[T.Any]:  #88 (line in Coconut source)
 
-        if _coconut.isinstance(op, Plus):  #87 (line in Coconut source)
-            first = op.first  #87 (line in Coconut source)
-            second = op.second  #87 (line in Coconut source)
-            return (bind)(_undoing(policy), (lambda undo: (  #87 (line in Coconut source)
-                localSeqUnlift(env, lambda unlift: (bind)(tryError(unlift(first), _ErrorEmpty), _coconut_lambda_partial(either,  #88 (line in Coconut source)
-                    lambda _: (bind)(undo, (lambda _: unlift(second))), Eff.__pure__))))))  #89 (line in Coconut source)
-        return throwError(_ErrorEmpty())  #92 (line in Coconut source)
+        if _coconut.isinstance(op, Plus):  #90 (line in Coconut source)
+            first = op.first  #90 (line in Coconut source)
+            second = op.second  #90 (line in Coconut source)
+            return (bind)(_undoing(policy), (lambda undo: (  #90 (line in Coconut source)
+                localSeqUnlift(env, lambda unlift: (bind)(tryError(unlift(first), _ErrorEmpty), _coconut_lambda_partial(either,  #91 (line in Coconut source)
+                    lambda _: (bind)(undo, (lambda _: unlift(second))), Eff.__pure__))))))  #92 (line in Coconut source)
+        return throwError(_ErrorEmpty())  #95 (line in Coconut source)
 
 
 #: emptyEff :: (HasCallStack, NonDet :> es) => Eff es a
-else:  #85 (line in Coconut source)
-    @_coconut_tco  #85 (line in Coconut source)
-    @_coconut_match_params('3 policy, env, op', {"policy": 'OnEmptyPolicy', "env": 'LocalEnv', "op": 'NonDet[T.Any]', "return": 'Eff[T.Any]'})  #86 (line in Coconut source)
-    def _handle(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #85 (line in Coconut source)
+else:  #88 (line in Coconut source)
+    @_coconut_tco  #88 (line in Coconut source)
+    @_coconut_match_params('3 policy, env, op', {"policy": 'OnEmptyPolicy', "env": 'LocalEnv', "op": 'NonDet[T.Any]', "return": 'Eff[T.Any]'})  #89 (line in Coconut source)
+    def _handle(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #88 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #85 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #85 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #88 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #88 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #85 (line in Coconut source)
-        if not _coconut_match_check_0:  #87 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("policy" not in _coconut_match_kwargs) and ("env" not in _coconut_match_kwargs):  #87 (line in Coconut source)
-                _coconut_match_set_name_policy = _coconut_match_args[0]  #87 (line in Coconut source)
-                _coconut_match_set_name_env = _coconut_match_args[1]  #87 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[2]  #87 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_3, Plus):  #87 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_data_fields(_coconut_match_temp_3, Plus, 'Plus', 2)  #87 (line in Coconut source)
-                    if _coconut_match_temp_4 is not None:  #87 (line in Coconut source)
-                        _coconut_match_set_name_first = _coconut_match_temp_4[0]  #87 (line in Coconut source)
-                        _coconut_match_set_name_second = _coconut_match_temp_4[1]  #87 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #87 (line in Coconut source)
-                            _coconut_match_check_0 = True  #87 (line in Coconut source)
-            if _coconut_match_check_0:  #87 (line in Coconut source)
-                policy = _coconut_match_set_name_policy  #87 (line in Coconut source)
-                env = _coconut_match_set_name_env  #87 (line in Coconut source)
-                first = _coconut_match_set_name_first  #87 (line in Coconut source)
-                second = _coconut_match_set_name_second  #87 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #88 (line in Coconut source)
+        if not _coconut_match_check_0:  #90 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("policy" not in _coconut_match_kwargs) and ("env" not in _coconut_match_kwargs):  #90 (line in Coconut source)
+                _coconut_match_set_name_policy = _coconut_match_args[0]  #90 (line in Coconut source)
+                _coconut_match_set_name_env = _coconut_match_args[1]  #90 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[2]  #90 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_3, Plus):  #90 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_data_fields(_coconut_match_temp_3, Plus, 'Plus', 2)  #90 (line in Coconut source)
+                    if _coconut_match_temp_4 is not None:  #90 (line in Coconut source)
+                        _coconut_match_set_name_first = _coconut_match_temp_4[0]  #90 (line in Coconut source)
+                        _coconut_match_set_name_second = _coconut_match_temp_4[1]  #90 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #90 (line in Coconut source)
+                            _coconut_match_check_0 = True  #90 (line in Coconut source)
+            if _coconut_match_check_0:  #90 (line in Coconut source)
+                policy = _coconut_match_set_name_policy  #90 (line in Coconut source)
+                env = _coconut_match_set_name_env  #90 (line in Coconut source)
+                first = _coconut_match_set_name_first  #90 (line in Coconut source)
+                second = _coconut_match_set_name_second  #90 (line in Coconut source)
 
-                return _coconut_tail_call_of((bind))(_undoing(policy), (lambda undo: (  #87 (line in Coconut source)
-                    localSeqUnlift(env, lambda unlift: (bind)(tryError(unlift(first), _ErrorEmpty), _coconut_lambda_partial(either,  #88 (line in Coconut source)
-                        lambda _: (bind)(undo, (lambda _: unlift(second))), Eff.__pure__))))))  #89 (line in Coconut source)
+                return _coconut_tail_call_of((bind))(_undoing(policy), (lambda undo: (  #90 (line in Coconut source)
+                    localSeqUnlift(env, lambda unlift: (bind)(tryError(unlift(first), _ErrorEmpty), _coconut_lambda_partial(either,  #91 (line in Coconut source)
+                        lambda _: (bind)(undo, (lambda _: unlift(second))), Eff.__pure__))))))  #92 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #92 (line in Coconut source)
-            if _coconut_match_args_len == 3:  #92 (line in Coconut source)
-                if not _coconut_match_kwargs:  #92 (line in Coconut source)
-                    _coconut_match_check_0 = True  #92 (line in Coconut source)
-            if _coconut_match_check_0:  #92 (line in Coconut source)
+        if not _coconut_match_check_0:  #95 (line in Coconut source)
+            if _coconut_match_args_len == 3:  #95 (line in Coconut source)
+                if not _coconut_match_kwargs:  #95 (line in Coconut source)
+                    _coconut_match_check_0 = True  #95 (line in Coconut source)
+            if _coconut_match_check_0:  #95 (line in Coconut source)
 
-                return _coconut_tail_call_of(throwError)(_ErrorEmpty())  #92 (line in Coconut source)
-
-
-
-
-        if _coconut_match_check_0 is False:  #85 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _handle:', _coconut_match_args, _coconut_match_kwargs)  #85 (line in Coconut source)
+                return _coconut_tail_call_of(throwError)(_ErrorEmpty())  #95 (line in Coconut source)
 
 
 
 
-emptyEff: Eff[T.Any] = send(Empty())  #96 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #96 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #88 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _handle:', _coconut_match_args, _coconut_match_kwargs)  #88 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #99 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #99 (line in Coconut source)
 
-@_coconut_tco  #99 (line in Coconut source)
-def plusEff(first: Action[_coconut_typevar_A_2], second: Action[_coconut_typevar_B_0]) -> Eff[_coconut.typing.Union[_coconut_typevar_A_2, _coconut_typevar_B_0]]:  #99 (line in Coconut source)
+
+emptyEff: Eff[T.Any] = send(Empty())  #99 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #99 (line in Coconut source)
+
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #102 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #102 (line in Coconut source)
+
+@_coconut_tco  #102 (line in Coconut source)
+def plusEff(first: Action[_coconut_typevar_A_2], second: Action[_coconut_typevar_B_0]) -> Eff[_coconut.typing.Union[_coconut_typevar_A_2, _coconut_typevar_B_0]]:  #102 (line in Coconut source)
     """
     plusEff :: (HasCallStack, NonDet :> es) => Eff es a -> Eff es a -> Eff es a
     -- alt, which also works
-    """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(send)(Plus(first, second))  #104 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    return _coconut_tail_call_of(send)(Plus(first, second))  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(plusEff)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(plusEff)  #102 (line in Coconut source)
 
 
-@_coconut_tco  #107 (line in Coconut source)
-def sumEff(ms: _coconut.typing.Iterable[Action[T.Any]]) -> Eff[T.Any]:  #107 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def sumEff(ms: _coconut.typing.Iterable[Action[T.Any]]) -> Eff[T.Any]:  #110 (line in Coconut source)
     """
     sumEff :: (HasCallStack, Foldable t, NonDet :> es) => t (Eff es a) -> Eff es a
     -- the first that isn't empty
-    """  #111 (line in Coconut source)
-    return _coconut_tail_call_of(foldr)(plusEff, emptyEff, ms)  #112 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of(foldr)(plusEff, emptyEff, ms)  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sumEff)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sumEff)  #110 (line in Coconut source)
 
 
-__all__ = [  #115 (line in Coconut source)
-    "NonDet",  #116 (line in Coconut source)
-    "Empty",  #117 (line in Coconut source)
-    "Plus",  #118 (line in Coconut source)
-    "OnEmptyPolicy",  #119 (line in Coconut source)
-    "runNonDet",  #120 (line in Coconut source)
-    "emptyEff",  #121 (line in Coconut source)
-    "plusEff",  #122 (line in Coconut source)
-    "sumEff",  #123 (line in Coconut source)
-    "OnEmptyKeep",  #124 (line in Coconut source)
-    "OnEmptyRollback"]  #125 (line in Coconut source)
+__all__ = [  #118 (line in Coconut source)
+    "NonDet",  #119 (line in Coconut source)
+    "Empty",  #120 (line in Coconut source)
+    "Plus",  #121 (line in Coconut source)
+    "OnEmptyPolicy",  #122 (line in Coconut source)
+    "runNonDet",  #123 (line in Coconut source)
+    "emptyEff",  #124 (line in Coconut source)
+    "plusEff",  #125 (line in Coconut source)
+    "sumEff",  #126 (line in Coconut source)
+    "OnEmptyKeep",  #127 (line in Coconut source)
+    "OnEmptyRollback"]  #128 (line in Coconut source)

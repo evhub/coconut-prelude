@@ -18,7 +18,13 @@ from prelude.Data.Conduit import operator .|
 from prelude.Data.Aeson import eitherDecode, encode
 from prelude.Data.Monoid import Sum
 from prelude.Data.Time import Day, TimeOfDay, UTCTime, fromGregorian, secondsToDiffTime
-from prelude.Database.Persist.PersistValue import PersistDouble, PersistInt64, PersistNull, PersistText, persistParser
+from prelude.Database.Persist.PersistValue import (
+    PersistDouble,
+    PersistInt64,
+    PersistNull,
+    PersistText,
+    persistParser,
+)
 from prelude.Database.Persist.Sqlite import (
     operator ==.,
     operator !=.,
@@ -164,13 +170,19 @@ P = entityFields(Person)
 B = entityFields(BlogPost)
 G = entityFields(Grade)
 MODELS = [Person, BlogPost, Grade, Country, Everything]
-ann, bob, cy = Person("Ann", Just(30), 1.5), Person("Bob", nothing, 2.5), Person("Cy", Just(10), 3.5)
+ann, bob, cy = (
+    Person("Ann", Just(30), 1.5),
+    Person("Bob", nothing, 2.5),
+    Person("Cy", Just(10), 3.5),
+)
 
 
 def run[A](action: SqlPersistT[A], *setup: SqlPersistT[T.Any]) -> A =
     """Runs an action on a new database in memory, that has all of the tables."""
     migration: SqlPersistT[T.Any] = runMigrationSilent(migrateModels(MODELS))
-    before: SqlPersistT[T.Any] = reduce((m, step) => m.__bind__(_ => step), setup, migration)
+    before: SqlPersistT[T.Any] = reduce(
+        (m, step) => m.__bind__(_ => step), setup, migration
+    )
     unIO(runSqlite(":memory:", before.__bind__(_ => action)))
 
 
@@ -186,11 +198,24 @@ type Ints = T.List[int]
 
 
 @pytest.mark.parametrize("tp, x", [
-    (int, 3), (float, 2.5), (str, "é"), (bytes, b"\x00\xff"), (bool, True), (Fraction, Fraction(2, 3)),
+    (int, 3),
+    (float, 2.5),
+    (str, "é"),
+    (bytes, b"\x00\xff"),
+    (bool, True),
+    (Fraction, Fraction(2, 3)),
     (Color, Green()), (Address, Address("Main St", 3)), (Sum[int], Sum(4)),
-    (MaybeInt, Just(3)), (MaybeInt, nothing), (type int?, None), (type int?, 3), (Pair, (1, "a")),
-    (type int | str, 3), (type int | str, "b"), (Ints, [1, 2]), (T.Dict[str, int], {"a": 1}),
-    (TimeOfDay, TimeOfDay(12, 30, 15)), (UTCTime, UTCTime(fromGregorian(2024, 2, 29), secondsToDiffTime(3600))),
+    (MaybeInt, Just(3)),
+    (MaybeInt, nothing),
+    (type int?, None),
+    (type int?, 3),
+    (Pair, (1, "a")),
+    (type int | str, 3),
+    (type int | str, "b"),
+    (Ints, [1, 2]),
+    (T.Dict[str, int], {"a": 1}),
+    (TimeOfDay, TimeOfDay(12, 30, 15)),
+    (UTCTime, UTCTime(fromGregorian(2024, 2, 29), secondsToDiffTime(3600))),
     (Key[Person], Key(Person, 3)), (Key[Grade], Key(Grade, ("math", 2))),
 ])
 def test_values(tp: T.Any, x: T.Any) -> None:
@@ -199,21 +224,38 @@ def test_values(tp: T.Any, x: T.Any) -> None:
 
 def test_wrong_values() -> None:
     assert [fromPersistValue(tp, x) `isinstance` Left for tp, x in [
-        (int, PersistText("a")), (int, PersistNull()), (int, PersistDouble(1.5)), (str, PersistNull()),
-        (Color, PersistText("Blue")), (Ints, PersistText("[")), (Key[Grade], PersistInt64(1)),
+        (int, PersistText("a")),
+        (int, PersistNull()),
+        (int, PersistDouble(1.5)),
+        (str, PersistNull()),
+        (Color, PersistText("Blue")),
+        (Ints, PersistText("[")),
+        (Key[Grade], PersistInt64(1)),
     ]] == [True] * 7
-    assert "expected integer from database" in T.cast(T.Any, fromPersistValue(int, PersistText("a"))).x
+    assert (
+        "expected integer from database"
+        in T.cast(T.Any, fromPersistValue(int, PersistText("a"))).x
+    )
     # what SQLite gives for a bool or a float
     assert [fromPersistValue(bool, PersistInt64(1)), fromPersistValue(float, PersistInt64(1))] == [
         Right(True), Right(1.0)
     ]
     parse = persistParser(MaybeInt)
-    assert [parse(PersistNull()), parse(PersistInt64(1))] == [Right(nothing), Right(Just(1))]
+    assert [parse(PersistNull()), parse(PersistInt64(1))] == [
+        Right(nothing), Right(Just(1))
+    ]
 
 
 def test_sql_types() -> None:
     assert [str(show(sqlType(tp))) for tp in (int, str, bool, float, bytes, MaybeInt, Key[Person], Ints)] == [
-        "SqlInt64", "SqlString", "SqlBool", "SqlReal", "SqlBlob", "SqlInt64", "SqlInt64", "SqlString",
+        "SqlInt64",
+        "SqlString",
+        "SqlBool",
+        "SqlReal",
+        "SqlBlob",
+        "SqlInt64",
+        "SqlInt64",
+        "SqlString",
     ]
 
 
@@ -229,7 +271,15 @@ def test_derived() -> None:
 
 def test_every_kind_of_column() -> None:
     row = Everything(
-        True, fromGregorian(2024, 2, 29), Red(), Address("A", 1), ["x", "y"], {"a": 1}, Sum(3), b"\x01", None
+        True,
+        fromGregorian(2024, 2, 29),
+        Red(),
+        Address("A", 1),
+        ["x", "y"],
+        {"a": 1},
+        Sum(3),
+        b"\x01",
+        None,
     )
     assert run(insert(row).__bind__(get)) == Just(row)
 
@@ -242,7 +292,9 @@ def test_definitions() -> None:
     assert (definition.entityDB, [field.fieldDB for field in definition.entityFields]) == (
         "blog_post", ["title", "author", "editor"]
     )
-    assert [field.fieldReference for field in definition.entityFields] == [nothing, Just(Person), Just(Person)]
+    assert [field.fieldReference for field in definition.entityFields] == [
+        nothing, Just(Person), Just(Person)
+    ]
     assert [show(P.age), show(P.Id), show(Key(Person, 1)), show(Just(Key(Grade, ("a", 1))))] == [
         "PersonAge", "PersonId", "PersonKey 1", 'Just (GradeKey ("a",1))',
     ]
@@ -285,7 +337,9 @@ def test_entity_json() -> None:
 ])
 def test_filters(filters: T.Any, names: T.List[str]) -> None:
     rows, n, there = run(_query(filters), people)
-    assert ([row.entityVal.name for row in rows], n, there) == (names, len(names), bool(names))
+    assert ([row.entityVal.name for row in rows], n, there) == (
+        names, len(names), bool(names)
+    )
 
 
 @do
@@ -304,36 +358,60 @@ async def _query(filters: T.Any) -> SqlPersistT[(T.List[Entity[Person]]; int; bo
     ([Asc(P.name), LimitTo(1), OffsetBy(1)], ["Bob"]),
 ])
 def test_options(opts: T.Any, names: T.List[str]) -> None:
-    assert [row.entityVal.name for row in run(selectList(Person, [], opts), people)] == names
+    assert (
+        [row.entityVal.name for row in run(selectList(Person, [], opts), people)]
+        == names
+    )
 
 
 def test_other_selects() -> None:
-    assert run(selectFirst(Person, [P.name ==. "Bob"], []), people) == Just(Entity(Key(Person, 2), bob))
+    assert run(selectFirst(Person, [P.name ==. "Bob"], []), people) == Just(
+        Entity(Key(Person, 2), bob)
+    )
     assert run(selectFirst(Person, [P.name ==. "Di"], []), people) == nothing
-    assert run(selectKeysList(Person, [], [Desc(P.Id)]), people) == [Key(Person, 3), Key(Person, 2), Key(Person, 1)]
+    assert run(selectKeysList(Person, [], [Desc(P.Id)]), people) == [
+        Key(Person, 3), Key(Person, 2), Key(Person, 1)
+    ]
     streamed = runConduit(selectSource(Person, [], [Asc(P.name)]) .| sinkList)
     assert [row.entityVal for row in run(streamed, people)] == [ann, bob, cy]
-    assert run(getBy(unique(Person, name="Cy")), people) == Just(Entity(Key(Person, 3), cy))
+    assert run(getBy(unique(Person, name="Cy")), people) == Just(
+        Entity(Key(Person, 3), cy)
+    )
     assert run(existsBy(unique(Person, name="Di")), people) is False
-    assert run(getMany([Key(Person, 1), Key(Person, 9)]), people) == {Key(Person, 1): ann}
+    assert run(getMany([Key(Person, 1), Key(Person, 9)]), people) == {
+        Key(Person, 1): ann
+    }
     assert run(getMany([]), people) == {}
     assert run(get(Key(Person, 9))) == nothing
-    assert raised(() => run(getJust(Key(Person, 9)))) `isinstance` PersistForeignConstraintUnmet
+    assert (
+        raised(() => run(getJust(Key(Person, 9))))
+        `isinstance` PersistForeignConstraintUnmet
+    )
 
 
 def test_updates() -> None:
     first = Key(Person, 1)
     changed = [
-        updateGet(first, [P.age =. Just(5), P.score +=. 1.0]), updateGet(first, [P.score -=. 0.5]),
-        updateGet(first, [P.score *=. 3.0]), updateGet(first, [P.score /=. 2.0]), updateGet(first, []),
+        updateGet(first, [P.age =. Just(5), P.score +=. 1.0]),
+        updateGet(first, [P.score -=. 0.5]),
+        updateGet(first, [P.score *=. 3.0]),
+        updateGet(first, [P.score /=. 2.0]),
+        updateGet(first, []),
     ]
     assert [(x.age, x.score) for x in run(sequence(changed), people)] == [
         (Just(5), 2.5), (Just(5), 2.0), (Just(5), 6.0), (Just(5), 3.0), (Just(5), 3.0),
     ]
-    assert run(updateWhereCount(Person, [P.age !=. nothing], [P.age +=. Just(1)]), people) == 2
+    assert (
+        run(updateWhereCount(Person, [P.age !=. nothing], [P.age +=. Just(1)]), people)
+        == 2
+    )
     assert run(deleteWhereCount(Person, [P.age !=. nothing]), people) == 2
-    assert run(selectKeysList(Person, [], []), people, delete(first)) == [Key(Person, 2), Key(Person, 3)]
-    assert run(get(first), people, replace(first, Person("Al", nothing))) == Just(Person("Al", nothing))
+    assert run(selectKeysList(Person, [], []), people, delete(first)) == [
+        Key(Person, 2), Key(Person, 3)
+    ]
+    assert run(get(first), people, replace(first, Person("Al", nothing))) == Just(
+        Person("Al", nothing)
+    )
 
 
 def test_insertions() -> None:
@@ -348,7 +426,10 @@ def test_insertions() -> None:
     assert run(get(Key(Person, 7)), insertKey(Key(Person, 7), ann)) == Just(ann)
     assert (
         run(
-            count(Person, []), insertEntityMany([Entity(Key(Person, n), Person(str(n), nothing)) for n in range(1, 4)])
+            count(Person, []),
+            insertEntityMany(
+                [Entity(Key(Person, n), Person(str(n), nothing)) for n in range(1, 4)]
+            ),
         )
         == 3
     )
@@ -374,10 +455,15 @@ def test_unique_keys() -> None:
     assert run(count(Person, []), people, putMany([older, Person("Di", nothing)])) == 4
     assert run(checkUnique(ann), people) == Just(unique(Person, name="Ann"))
     assert run(checkUniqueUpdateable(Entity(Key(Person, 1), ann)), people) == nothing
-    assert run(replaceUnique(Key(Person, 1), bob), people) == Just(unique(Person, name="Bob"))
+    assert run(replaceUnique(Key(Person, 1), bob), people) == Just(
+        unique(Person, name="Bob")
+    )
     assert run(replaceUnique(Key(Person, 1), older), people) == nothing
     assert run(onlyUnique(ann)) == unique(Person, name="Ann")
-    assert raised(() => run(onlyUnique(BlogPost("a", Key(Person, 1))))) `isinstance` OnlyUniqueException
+    assert (
+        raised(() => run(onlyUnique(BlogPost("a", Key(Person, 1)))))
+        `isinstance` OnlyUniqueException
+    )
     assert run(count(Person, []), people, deleteBy(unique(Person, name="Ann"))) == 2
     assert raised(() => unique(Person, nme="a")) `isinstance` Exception
 
@@ -390,7 +476,9 @@ def test_repsert() -> None:
         run(
             count(Person, []),
             people,
-            repsertMany([(Key(Person, 1), Person("A", nothing)), (key, Person("E", nothing))]),
+            repsertMany(
+                [(Key(Person, 1), Person("A", nothing)), (key, Person("E", nothing))]
+            ),
         )
         == 4
     )
@@ -402,7 +490,9 @@ def test_primary_keys() -> None:
     assert run(insert(grade)) == key
     assert run(get(key), insert(grade)) == Just(grade)
     assert run(updateGet(key, [G.mark -=. 1.0]), insert(grade)) == Grade("math", 1, 4.0)
-    assert run(selectList(Grade, [G.student ==. 1], []), insert(grade)) == [Entity(key, grade)]
+    assert run(selectList(Grade, [G.student ==. 1], []), insert(grade)) == [
+        Entity(key, grade)
+    ]
     assert run(getMany([key, Key(Grade, ("math", 2))]), insert(grade)) == {key: grade}
     assert run(count(Grade, []), insert(grade), delete(key)) == 0
     france = Country("FR", "France")
@@ -420,7 +510,9 @@ def test_references() -> None:
     assert run(selectFirst(BlogPost, [], []), people, insert(post), delete(Key(Person, 2))) == (
         Just(Entity(Key(BlogPost, 1), post._replace(editor=nothing)))
     )
-    assert "FOREIGN KEY" in str(raised(() => run(insert(BlogPost("Hi", Key(Person, 9))), people)))
+    assert "FOREIGN KEY" in str(
+        raised(() => run(insert(BlogPost("Hi", Key(Person, 9))), people))
+    )
 
 
 # SQL:
@@ -431,14 +523,21 @@ type Joined = (Entity[Person]; Single[str])
 
 def test_raw_sql() -> None:
     post = insert(BlogPost("Hi", Key(Person, 1)))
-    assert run(rawSql(Single[int], "SELECT count(*) FROM person", []), people) == [Single(3)]
+    assert run(rawSql(Single[int], "SELECT count(*) FROM person", []), people) == [
+        Single(3)
+    ]
     joined = "SELECT ??, blog_post.title FROM person, blog_post WHERE person.id = blog_post.author"
-    assert run(rawSql(Joined, joined, []), people, post) == [(Entity(Key(Person, 1), ann), Single("Hi"))]
+    assert run(rawSql(Joined, joined, []), people, post) == [
+        (Entity(Key(Person, 1), ann), Single("Hi"))
+    ]
     outer = "SELECT ?? FROM person LEFT JOIN blog_post ON person.id = blog_post.author ORDER BY person.id"
     assert run(rawSql(Maybe[Entity[BlogPost]], outer, []), people, post) == [
         Just(Entity(Key(BlogPost, 1), BlogPost("Hi", Key(Person, 1)))), nothing, nothing,
     ]
-    assert run(rawExecuteCount("UPDATE person SET score = ?", [PersistInt64(1)]), people) == 3
+    assert (
+        run(rawExecuteCount("UPDATE person SET score = ?", [PersistInt64(1)]), people)
+        == 3
+    )
     rows = runConduit(rawQuery("SELECT id FROM person ORDER BY id", []) .| sinkList)
     assert run(rows, people) == [[PersistInt64(1)], [PersistInt64(2)], [PersistInt64(3)]]
 
@@ -470,7 +569,9 @@ def test_migrations() -> None:
     data V2(name: str, size: int)
 
     first, again, changed, after = versions([V1], [V1], [V2], [V2])
-    assert first == ['CREATE TABLE "thing"("id" INTEGER PRIMARY KEY,"name" VARCHAR NOT NULL)']
+    assert first == [
+        'CREATE TABLE "thing"("id" INTEGER PRIMARY KEY,"name" VARCHAR NOT NULL)'
+    ]
     assert (again, after) == ([], [])
     assert len(changed) == 7 and "CREATE TEMP TABLE" in changed[1]
 
@@ -499,8 +600,13 @@ def test_unsafe_migrations() -> None:
             runMigrationSilent(migrate(model)).__bind__(_ => selectList(model, [], []))
         ))
 
-    assert raised(() => unIO(runSqlite(":memory:", migrating(V2)))) `isinstance` PersistUnsafeMigrationException
-    assert [row.entityVal for row in unIO(runSqlite(":memory:", migrating(V3)))] == [V3("a")]
+    assert (
+        raised(() => unIO(runSqlite(":memory:", migrating(V2))))
+        `isinstance` PersistUnsafeMigrationException
+    )
+    assert [row.entityVal for row in unIO(runSqlite(":memory:", migrating(V3)))] == [
+        V3("a")
+    ]
 
 
 @entity(table="owner")
@@ -526,7 +632,9 @@ def test_migration_keeps_references() -> None:
         owners = await selectList(Owner2, [], [])
         return pure((len(pets), owners))
 
-    assert unIO(runSqlite(":memory:", both())) == (1, [Entity(Key(Owner2, 1), Owner2("a", nothing))])
+    assert unIO(runSqlite(":memory:", both())) == (
+        1, [Entity(Key(Owner2, 1), Owner2("a", nothing))]
+    )
 
 
 # Transactions:
@@ -536,10 +644,19 @@ def test_transactions(tmp_path: T.Any) -> None:
     path = str(tmp_path / "test.db")
     fail: SqlPersistT[T.Any] = liftIO(throwIO(ValueError("no")))
     unIO(runSqlite(path, runMigrationSilent(migrateModels(MODELS))))
-    assert raised(() => unIO(runSqlite(path, insert(ann) `seqM` fail))) `isinstance` ValueError
+    assert (
+        raised(() => unIO(runSqlite(path, insert(ann) `seqM` fail)))
+        `isinstance` ValueError
+    )
     total = () => unIO(runSqlite(path, count(Person, [])))
     assert total() == 0
-    assert raised(() => unIO(runSqlite(path, insert(ann) `seqM` transactionSave() `seqM` insert(bob) `seqM` fail)))
+    assert raised(
+        () => unIO(
+            runSqlite(
+                path, insert(ann) `seqM` transactionSave() `seqM` insert(bob) `seqM` fail
+            )
+        )
+    )
     assert total() == 1
     unIO(runSqlite(path, insert(bob) `seqM` transactionUndo() `seqM` insert(cy)))
     assert total() == 2
@@ -550,25 +667,37 @@ def test_pools(tmp_path: T.Any) -> None:
 
     def using(pool: ConnectionPool) -> IO[T.List[int]] =
         setup = runSqlPool(runMigrationSilent(migrateModels(MODELS)) `seqM` people, pool)
-        setup.__bind__(_ => sequence([runSqlPool(count(Person, []), pool) for _ in range(5)]))
+        setup.__bind__(
+            _ => sequence([runSqlPool(count(Person, []), pool) for _ in range(5)])
+        )
 
     assert unIO(withSqlitePool(path, 2, using)) == [3] * 5
-    serializable = withSqlitePool(path, 1, pool => runSqlPoolWithIsolation(count(Person, []), pool, Serializable()))
+    serializable = withSqlitePool(
+        path, 1, pool => runSqlPoolWithIsolation(count(Person, []), pool, Serializable())
+    )
     assert unIO(serializable) == 3
 
 
 def test_lenses() -> None:
     row = Entity(Key(Person, 1), ann)
-    assert (row ^. fieldLens(P.age), row ^. fieldLens(P.Id)) == (Just(30), Key(Person, 1))
-    assert set_(fieldLens(P.name), "Al", row) == Entity(Key(Person, 1), ann._replace(name="Al"))
+    assert (row ^. fieldLens(P.age), row ^. fieldLens(P.Id)) == (
+        Just(30), Key(Person, 1)
+    )
+    assert set_(fieldLens(P.name), "Al", row) == Entity(
+        Key(Person, 1), ann._replace(name="Al")
+    )
     assert set_(fieldLens(P.Id), Key(Person, 2), row) == Entity(Key(Person, 2), ann)
 
 
 def test_checking_foreign_keys() -> None:
     unchecked = mkSqliteConnectionInfo(":memory:")._replace(fkEnabled=False)
-    lost = runMigrationSilent(migrateModels(MODELS)) `seqM` insert_(BlogPost("a", Key(Person, 9)))
+    lost = runMigrationSilent(migrateModels(MODELS)) `seqM` insert_(
+        BlogPost("a", Key(Person, 9))
+    )
     violations = runConduit(checkForeignKeys .| sinkList)
-    assert unIO(runSqliteInfo(unchecked, lost `seqM` violations)) == [ForeignKeyViolation("blog_post", "author", 1)]
+    assert unIO(runSqliteInfo(unchecked, lost `seqM` violations)) == [
+        ForeignKeyViolation("blog_post", "author", 1)
+    ]
 
 
 def test_retrying() -> None:
@@ -582,7 +711,9 @@ def test_retrying() -> None:
 
     assert unIO(retryOnBusy(IO(attempt))) == 4
     assert (
-        raised(() => unIO(retryOnBusy(throwIO(sqlite3.OperationalError("no such table")))))
+        raised(
+            () => unIO(retryOnBusy(throwIO(sqlite3.OperationalError("no such table"))))
+        )
         `isinstance` sqlite3.OperationalError
     )
     assert run(waitForDatabase) == ()

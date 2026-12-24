@@ -41,7 +41,9 @@ def once[A](action: IO[A]) -> IO[IO[A]] =
     -- an action that runs action the first time, and then gives (or raises)
     --  the same thing again
     """
-    newMVar(nothing) `bind` (var => pure(modifyMVar(var, _remember$(action)) `bind` either$(throwIO, pure)))
+    newMVar(nothing) `bind` (
+        var => pure(modifyMVar(var, _remember$(action)) `bind` either$(throwIO, pure))
+    )
 
 
 case def _remember:
@@ -85,7 +87,10 @@ def withLockTry[A](lock: Lock, action: IO[A]) -> IO[Maybe[A]] =
     -- withLock, but gives Nothing if something else has the lock
     """
     mask(restore => tryTakeMVar(lock.var) `bind` (m => (
-        (restore(action) `bind` (x => IO(() => Just(x)))) `finally_` putMVar(lock.var, ()) if m `isinstance` Just
+        (restore(action) `bind` (x => IO(() => Just(x)))) `finally_` putMVar(
+            lock.var, ()
+        )
+        if m `isinstance` Just
         else IO(() => nothing)
     )))
 
@@ -130,7 +135,11 @@ def signalBarrier[A](barrier: Barrier[A], x: A) -> IO[Unit] =
     """
     tryPutMVar(barrier.var, x) `bind` (ok => (
         pure(()) if ok
-        else IO(() => error("Control.Concurrent.Extra.signalBarrier: the barrier has already been signaled"))
+        else IO(
+            () => error(
+                "Control.Concurrent.Extra.signalBarrier: the barrier has already been signaled"
+            )
+        )
     ))
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7040c725
+# __coconut_hash__ = 0xb3fc90d1
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Network/WebSockets/Http.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -274,210 +274,220 @@ def encodeRequestHead(head: RequestHead) -> bytes:  #83 (line in Coconut source)
     """
     encodeRequestHead :: RequestHead -> Builder
     """  #86 (line in Coconut source)
-    return b"GET " + head.requestPath + b" HTTP/1.1\r\n" + _H.render_headers(head.requestHeaders)  #87 (line in Coconut source)
+    return (  #87 (line in Coconut source)
+        b"GET "  #88 (line in Coconut source)
+        + head.requestPath  #89 (line in Coconut source)
+        + b" HTTP/1.1\r\n"  #90 (line in Coconut source)
+        + _H.render_headers(head.requestHeaders))  #91 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeRequestHead)  #83 (line in Coconut source)
 
 
-def encodeRequest(request: Request) -> bytes:  #90 (line in Coconut source)
+def encodeRequest(request: Request) -> bytes:  #95 (line in Coconut source)
     """
     encodeRequest :: Request -> Builder
-    """  #93 (line in Coconut source)
-    return encodeRequestHead(request.head) + request.body  #94 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    return encodeRequestHead(request.head) + request.body  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeRequest)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeRequest)  #95 (line in Coconut source)
 
 
-def encodeResponseHead(head: ResponseHead) -> bytes:  #97 (line in Coconut source)
+def encodeResponseHead(head: ResponseHead) -> bytes:  #102 (line in Coconut source)
     """
     encodeResponseHead :: ResponseHead -> Builder
-    """  #100 (line in Coconut source)
-    return b"HTTP/1.1 %d %b\r\n" % (head.responseCode, head.responseMessage) + _H.render_headers(head.responseHeaders)  #101 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return (  #106 (line in Coconut source)
+        b"HTTP/1.1 %d %b\r\n" % (head.responseCode, head.responseMessage)  #107 (line in Coconut source)
+        + _H.render_headers(head.responseHeaders))  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeResponseHead)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeResponseHead)  #102 (line in Coconut source)
 
 
-def encodeResponse(response: Response) -> bytes:  #104 (line in Coconut source)
+def encodeResponse(response: Response) -> bytes:  #112 (line in Coconut source)
     """
     encodeResponse :: Response -> Builder
-    """  #107 (line in Coconut source)
-    return encodeResponseHead(response.head) + response.body  #108 (line in Coconut source)
+    """  #115 (line in Coconut source)
+    return encodeResponseHead(response.head) + response.body  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeResponse)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeResponse)  #112 (line in Coconut source)
 
 
-def response101(headers: Headers, body: bytes) -> Response:  #111 (line in Coconut source)
+def response101(headers: Headers, body: bytes) -> Response:  #119 (line in Coconut source)
     """
     response101 :: Headers -> ByteString -> Response
-    """  #114 (line in Coconut source)
-    return Response(  #115 (line in Coconut source)
-        ResponseHead(  #116 (line in Coconut source)
-            101,  #117 (line in Coconut source)
-            b"WebSocket Protocol Handshake",  #118 (line in Coconut source)
-            [(mk(b"Upgrade"), b"websocket"), (mk(b"Connection"), b"Upgrade"), *headers]),  #119 (line in Coconut source)
-        body)  #121 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return Response(  #123 (line in Coconut source)
+        ResponseHead(  #124 (line in Coconut source)
+            101,  #125 (line in Coconut source)
+            b"WebSocket Protocol Handshake",  #126 (line in Coconut source)
+            [(mk(b"Upgrade"), b"websocket"), (mk(b"Connection"), b"Upgrade"), *headers]),  #127 (line in Coconut source)
+        body)  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(response101)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(response101)  #119 (line in Coconut source)
 
 
-def response400(headers: Headers, body: bytes) -> Response:  #125 (line in Coconut source)
+def response400(headers: Headers, body: bytes) -> Response:  #133 (line in Coconut source)
     """
     response400 :: Headers -> ByteString -> Response
-    """  #128 (line in Coconut source)
-    return Response(ResponseHead(400, b"Bad Request", headers), body)  #129 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return Response(ResponseHead(400, b"Bad Request", headers), body)  #137 (line in Coconut source)
 
 
 # Reading, from anything with a reader:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(response400)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(response400)  #133 (line in Coconut source)
 
 
-_REQUEST_LINE = _re.compile(br"GET ([^ ]+) HTTP/1\.1")  #135 (line in Coconut source)
-_STATUS_LINE = _re.compile(br"HTTP/1\.1 ([0-9]{3})(?: (.*))?")  #136 (line in Coconut source)
+_REQUEST_LINE = _re.compile(br"GET ([^ ]+) HTTP/1\.1")  #143 (line in Coconut source)
+_STATUS_LINE = _re.compile(br"HTTP/1\.1 ([0-9]{3})(?: (.*))?")  #144 (line in Coconut source)
 
 
-def _head_lines(source: T.Any) -> (_coconut.typing.Tuple[bytes, Headers]):  #139 (line in Coconut source)
-    """The first line, and the headers."""  #140 (line in Coconut source)
-    try:  #141 (line in Coconut source)
-        return (_H.read_line(source), _H.read_headers(source))  #142 (line in Coconut source)
-    except _H.ClosedEarly:  #143 (line in Coconut source)
-        raise ConnectionClosed() from None  #144 (line in Coconut source)
-    except _H.HttpError as err:  #145 (line in Coconut source)
-        raise ParseException(f"the headers aren't HTTP's: {type(err).__name__}: {err}") from None  #146 (line in Coconut source)
+def _head_lines(source: T.Any) -> (_coconut.typing.Tuple[bytes, Headers]):  #147 (line in Coconut source)
+    """The first line, and the headers."""  #148 (line in Coconut source)
+    try:  #149 (line in Coconut source)
+        return (_H.read_line(source), _H.read_headers(source))  #150 (line in Coconut source)
+    except _H.ClosedEarly:  #151 (line in Coconut source)
+        raise ConnectionClosed() from None  #152 (line in Coconut source)
+    except _H.HttpError as err:  #153 (line in Coconut source)
+        raise ParseException(  #154 (line in Coconut source)
+            f"the headers aren't HTTP's: {type(err).__name__}: {err}"  #155 (line in Coconut source)
+            ) from None  #156 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_head_lines)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_head_lines)  #147 (line in Coconut source)
 
 
-def _read_request_head(source: T.Any, secure: bool) -> RequestHead:  #149 (line in Coconut source)
-    line, headers = _head_lines(source)  #150 (line in Coconut source)
-    found = _REQUEST_LINE.fullmatch(line)  #151 (line in Coconut source)
-    if not found:  #152 (line in Coconut source)
-        raise ParseException(f"not a request for a WebSocket: {line!r}")  #153 (line in Coconut source)
-    return RequestHead(found.group(1), headers, secure)  #154 (line in Coconut source)
+def _read_request_head(source: T.Any, secure: bool) -> RequestHead:  #159 (line in Coconut source)
+    line, headers = _head_lines(source)  #160 (line in Coconut source)
+    found = _REQUEST_LINE.fullmatch(line)  #161 (line in Coconut source)
+    if not found:  #162 (line in Coconut source)
+        raise ParseException(f"not a request for a WebSocket: {line!r}")  #163 (line in Coconut source)
+    return RequestHead(found.group(1), headers, secure)  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_request_head)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_request_head)  #159 (line in Coconut source)
 
 
-def _read_response_head(source: T.Any) -> ResponseHead:  #157 (line in Coconut source)
-    line, headers = _head_lines(source)  #158 (line in Coconut source)
-    found = _STATUS_LINE.fullmatch(line)  #159 (line in Coconut source)
-    if not found:  #160 (line in Coconut source)
-        raise ParseException(f"not a response: {line!r}")  #161 (line in Coconut source)
-    return ResponseHead(int(found.group(1)), found.group(2) or b"", headers)  #162 (line in Coconut source)
+def _read_response_head(source: T.Any) -> ResponseHead:  #167 (line in Coconut source)
+    line, headers = _head_lines(source)  #168 (line in Coconut source)
+    found = _STATUS_LINE.fullmatch(line)  #169 (line in Coconut source)
+    if not found:  #170 (line in Coconut source)
+        raise ParseException(f"not a response: {line!r}")  #171 (line in Coconut source)
+    return ResponseHead(int(found.group(1)), found.group(2) or b"", headers)  #172 (line in Coconut source)
 
 
 # Headers:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_response_head)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_response_head)  #167 (line in Coconut source)
 
 
-def getRequestHeader(head: RequestHead, name: CI[bytes]) -> bytes:  #168 (line in Coconut source)
+def getRequestHeader(head: RequestHead, name: CI[bytes]) -> bytes:  #178 (line in Coconut source)
     """
     getRequestHeader :: RequestHead -> CI ByteString -> Either HandshakeException ByteString
     -- raises a MalformedRequest if there isn't one, instead of returning it
-    """  #172 (line in Coconut source)
-    _coconut_case_match_to_0 = lookup(name, head.requestHeaders)  #173 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #174 (line in Coconut source)
-    if TYPE_CHECKING:  #174 (line in Coconut source)
-        _coconut_match_set_name_value = _coconut_sentinel  #174 (line in Coconut source)
-        value = _coconut_sentinel  #174 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #174 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #174 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #174 (line in Coconut source)
-            _coconut_match_set_name_value = _coconut_match_temp_0[0]  #174 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #174 (line in Coconut source)
-    if _coconut_case_match_check_0:  #174 (line in Coconut source)
-        value = _coconut_match_set_name_value  #174 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #174 (line in Coconut source)
-        return value  #175 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #176 (line in Coconut source)
-        raise MalformedRequest(head, f"Header missing: {name.original.decode('latin-1')}")  #177 (line in Coconut source)
+    """  #182 (line in Coconut source)
+    _coconut_case_match_to_0 = lookup(name, head.requestHeaders)  #183 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #184 (line in Coconut source)
+    if TYPE_CHECKING:  #184 (line in Coconut source)
+        _coconut_match_set_name_value = _coconut_sentinel  #184 (line in Coconut source)
+        value = _coconut_sentinel  #184 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #184 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #184 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #184 (line in Coconut source)
+            _coconut_match_set_name_value = _coconut_match_temp_0[0]  #184 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #184 (line in Coconut source)
+    if _coconut_case_match_check_0:  #184 (line in Coconut source)
+        value = _coconut_match_set_name_value  #184 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #184 (line in Coconut source)
+        return value  #185 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #186 (line in Coconut source)
+        raise MalformedRequest(  #187 (line in Coconut source)
+            head, f"Header missing: {name.original.decode('latin-1')}")  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRequestHeader)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRequestHeader)  #178 (line in Coconut source)
 
 
-def getResponseHeader(head: ResponseHead, name: CI[bytes]) -> bytes:  #180 (line in Coconut source)
+def getResponseHeader(head: ResponseHead, name: CI[bytes]) -> bytes:  #192 (line in Coconut source)
     """
     getResponseHeader :: ResponseHead -> CI ByteString -> Either HandshakeException ByteString
     -- raises a MalformedResponse if there isn't one, instead of returning it
-    """  #184 (line in Coconut source)
-    _coconut_case_match_to_1 = lookup(name, head.responseHeaders)  #185 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #186 (line in Coconut source)
-    if TYPE_CHECKING:  #186 (line in Coconut source)
-        _coconut_match_set_name_value = _coconut_sentinel  #186 (line in Coconut source)
-        value = _coconut_sentinel  #186 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Just):  #186 (line in Coconut source)
-        _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #186 (line in Coconut source)
-        if _coconut_match_temp_1 is not None:  #186 (line in Coconut source)
-            _coconut_match_set_name_value = _coconut_match_temp_1[0]  #186 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #186 (line in Coconut source)
-    if _coconut_case_match_check_1:  #186 (line in Coconut source)
-        value = _coconut_match_set_name_value  #186 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #186 (line in Coconut source)
-        return value  #187 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #188 (line in Coconut source)
-        raise MalformedResponse(head, f"Header missing: {name.original.decode('latin-1')}")  #189 (line in Coconut source)
+    """  #196 (line in Coconut source)
+    _coconut_case_match_to_1 = lookup(name, head.responseHeaders)  #197 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #198 (line in Coconut source)
+    if TYPE_CHECKING:  #198 (line in Coconut source)
+        _coconut_match_set_name_value = _coconut_sentinel  #198 (line in Coconut source)
+        value = _coconut_sentinel  #198 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Just):  #198 (line in Coconut source)
+        _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #198 (line in Coconut source)
+        if _coconut_match_temp_1 is not None:  #198 (line in Coconut source)
+            _coconut_match_set_name_value = _coconut_match_temp_1[0]  #198 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #198 (line in Coconut source)
+    if _coconut_case_match_check_1:  #198 (line in Coconut source)
+        value = _coconut_match_set_name_value  #198 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #198 (line in Coconut source)
+        return value  #199 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #200 (line in Coconut source)
+        raise MalformedResponse(  #201 (line in Coconut source)
+            head, f"Header missing: {name.original.decode('latin-1')}")  #202 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getResponseHeader)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getResponseHeader)  #192 (line in Coconut source)
 
 
-@_coconut_tco  #192 (line in Coconut source)
-def getRequestSecWebSocketVersion(head: RequestHead) -> Maybe[bytes]:  #192 (line in Coconut source)
+@_coconut_tco  #206 (line in Coconut source)
+def getRequestSecWebSocketVersion(head: RequestHead) -> Maybe[bytes]:  #206 (line in Coconut source)
     """
     getRequestSecWebSocketVersion :: RequestHead -> Maybe ByteString
-    """  #195 (line in Coconut source)
-    return _coconut_tail_call_of(lookup)(mk(b"Sec-WebSocket-Version"), head.requestHeaders)  #196 (line in Coconut source)
+    """  #209 (line in Coconut source)
+    return _coconut_tail_call_of(lookup)(mk(b"Sec-WebSocket-Version"), head.requestHeaders)  #210 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRequestSecWebSocketVersion)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRequestSecWebSocketVersion)  #206 (line in Coconut source)
 
 
-@_coconut_tco  #199 (line in Coconut source)
-def getRequestSubprotocols(head: RequestHead) -> T.List[bytes]:  #199 (line in Coconut source)
+@_coconut_tco  #213 (line in Coconut source)
+def getRequestSubprotocols(head: RequestHead) -> T.List[bytes]:  #213 (line in Coconut source)
     """
     getRequestSubprotocols :: RequestHead -> [ByteString]
     -- the protocols that the client would like to use over the WebSocket,
     --  best first; the one that's chosen goes in an AcceptRequest
-    """  #204 (line in Coconut source)
-    _coconut_where_asked_0 = lookup(mk(b"Sec-WebSocket-Protocol"), head.requestHeaders)  #206 (line in Coconut source)
+    """  #218 (line in Coconut source)
+    _coconut_where_asked_0 = lookup(mk(b"Sec-WebSocket-Protocol"), head.requestHeaders)  #220 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(maybe)([], lambda names: [name for name in _re.split(br"[, ]", names) if name], _coconut_where_asked_0)  #205 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)([], lambda names: [name for name in _re.split(br"[, ]", names) if name], _coconut_where_asked_0)  #219 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRequestSubprotocols)  #199 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRequestSubprotocols)  #213 (line in Coconut source)
 
 
-__all__ = [  #209 (line in Coconut source)
-    "RequestHead",  #210 (line in Coconut source)
-    "Request",  #211 (line in Coconut source)
-    "ResponseHead",  #212 (line in Coconut source)
-    "Response",  #213 (line in Coconut source)
-    "HandshakeException",  #214 (line in Coconut source)
-    "NotSupported",  #215 (line in Coconut source)
-    "MalformedRequest",  #216 (line in Coconut source)
-    "MalformedResponse",  #217 (line in Coconut source)
-    "RequestRejected",  #218 (line in Coconut source)
-    "ConnectionTimeout",  #219 (line in Coconut source)
-    "OtherHandshakeException",  #220 (line in Coconut source)
-    "encodeRequestHead",  #221 (line in Coconut source)
-    "encodeRequest",  #222 (line in Coconut source)
-    "encodeResponseHead",  #223 (line in Coconut source)
-    "encodeResponse",  #224 (line in Coconut source)
-    "response101",  #225 (line in Coconut source)
-    "response400",  #226 (line in Coconut source)
-    "getRequestHeader",  #227 (line in Coconut source)
-    "getResponseHeader",  #228 (line in Coconut source)
-    "getRequestSecWebSocketVersion",  #229 (line in Coconut source)
-    "getRequestSubprotocols",  #230 (line in Coconut source)
-    "Headers"]  #231 (line in Coconut source)
+__all__ = [  #223 (line in Coconut source)
+    "RequestHead",  #224 (line in Coconut source)
+    "Request",  #225 (line in Coconut source)
+    "ResponseHead",  #226 (line in Coconut source)
+    "Response",  #227 (line in Coconut source)
+    "HandshakeException",  #228 (line in Coconut source)
+    "NotSupported",  #229 (line in Coconut source)
+    "MalformedRequest",  #230 (line in Coconut source)
+    "MalformedResponse",  #231 (line in Coconut source)
+    "RequestRejected",  #232 (line in Coconut source)
+    "ConnectionTimeout",  #233 (line in Coconut source)
+    "OtherHandshakeException",  #234 (line in Coconut source)
+    "encodeRequestHead",  #235 (line in Coconut source)
+    "encodeRequest",  #236 (line in Coconut source)
+    "encodeResponseHead",  #237 (line in Coconut source)
+    "encodeResponse",  #238 (line in Coconut source)
+    "response101",  #239 (line in Coconut source)
+    "response400",  #240 (line in Coconut source)
+    "getRequestHeader",  #241 (line in Coconut source)
+    "getResponseHeader",  #242 (line in Coconut source)
+    "getRequestSecWebSocketVersion",  #243 (line in Coconut source)
+    "getRequestSubprotocols",  #244 (line in Coconut source)
+    "Headers"]  #245 (line in Coconut source)

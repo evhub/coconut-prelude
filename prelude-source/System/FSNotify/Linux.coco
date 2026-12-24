@@ -26,11 +26,22 @@ from prelude.Control.Exception import onException
 from prelude.Control.Monad import foldM
 from prelude.Data.Time.Clock import UTCTime, getCurrentTime
 from prelude.System.FSNotify.Types import (
-    Action, Added, CloseWrite, Event, EventIsDirectory, IsDirectory, IsFile, Modified, ModifiedAttributes, Removed,
+    Action,
+    Added,
+    CloseWrite,
+    Event,
+    EventIsDirectory,
+    IsDirectory,
+    IsFile,
+    Modified,
+    ModifiedAttributes,
+    Removed,
     StopListening, Unknown, WatchedDirectoryRemoved,
 )
 
-_libc: T.Any = ctypes.CDLL(None, use_errno=True) if sys.platform.startswith("linux") else None
+_libc: T.Any = (
+    ctypes.CDLL(None, use_errno=True) if sys.platform.startswith("linux") else None
+)
 
 #: whether this can be used here
 available: bool = hasattr(_libc, "inotify_init1")
@@ -41,7 +52,15 @@ _MOVED_FROM, _MOVED_TO, _CREATE, _DELETE, _DELETE_SELF = 0x40, 0x80, 0x100, 0x20
 _OVERFLOW, _IGNORED, _ONLYDIR, _ISDIR = 0x4000, 0x8000, 0x1000000, 0x40000000
 
 _wanted = (
-    _MODIFY | _ATTRIB | _CLOSE_WRITE | _MOVED_FROM | _MOVED_TO | _CREATE | _DELETE | _DELETE_SELF | _ONLYDIR
+    _MODIFY
+    | _ATTRIB
+    | _CLOSE_WRITE
+    | _MOVED_FROM
+    | _MOVED_TO
+    | _CREATE
+    | _DELETE
+    | _DELETE_SELF
+    | _ONLYDIR
 )
 _appears, _disappears = _CREATE | _MOVED_TO, _DELETE | _MOVED_FROM
 
@@ -56,7 +75,9 @@ def _checked(result: int, path: str? = None) -> int:
     return result
 
 
-def _watch(fd: int, path: str) -> int = _checked(_libc.inotify_add_watch(fd, os.fsencode(path), _wanted), path)
+def _watch(fd: int, path: str) -> int = _checked(
+    _libc.inotify_add_watch(fd, os.fsencode(path), _wanted), path
+)
 
 
 data _Raw(wd: int, mask: int, name: str):
@@ -96,7 +117,10 @@ def _events(raw: _Raw, path: str, now: UTCTime) -> T.List[Event] =
     [
         make(path, now, _kind(bool(raw.mask & _ISDIR)))
         for bits, make in [
-            (_ATTRIB, ModifiedAttributes), (_MODIFY, Modified), (_CLOSE_WRITE, CloseWrite), (_appears, Added),
+            (_ATTRIB, ModifiedAttributes),
+            (_MODIFY, Modified),
+            (_CLOSE_WRITE, CloseWrite),
+            (_appears, Added),
             (_disappears, Removed),
         ]
         if raw.mask & bits
@@ -104,7 +128,13 @@ def _events(raw: _Raw, path: str, now: UTCTime) -> T.List[Event] =
 
 
 @do
-async def _handle(fd: int, recursive: bool, callback: Action, watches: _Watches, raw: _Raw) -> IO[_Watches]:
+async def _handle(
+    fd: int,
+    recursive: bool,
+    callback: Action,
+    watches: _Watches,
+    raw: _Raw,
+) -> IO[_Watches]:
     """Reports an event, and gives what's watched after it."""
     now = await getCurrentTime
     if raw.mask & _OVERFLOW:
@@ -124,7 +154,11 @@ async def _handle(fd: int, recursive: bool, callback: Action, watches: _Watches,
         return IO.__pure__(watches)
     if raw.name in directory.found:
         seen = {**others, raw.wd: directory._replace(found=directory.found - {raw.name})}
-        return IO.__pure__(seen) if raw.mask & _appears else _handle(fd, recursive, callback, seen, raw)
+        return (
+            IO.__pure__(seen)
+            if raw.mask & _appears
+            else _handle(fd, recursive, callback, seen, raw)
+        )
     path = os.path.join(directory.path, raw.name)
     await mapM_(callback, _events(raw, path, now))
     if recursive and raw.mask & _ISDIR and raw.mask & _appears:
@@ -139,20 +173,30 @@ def _shown(mask: int) -> str = f"inotify event {mask:#x}"
 
 def _forget(fd: int, watches: _Watches, path: str) -> _Watches:
     """Stops watching a directory that was moved, and those inside of it."""
-    gone = {wd for wd, d in watches.items() if (d.path + os.sep).startswith(path + os.sep)}
+    gone = {
+        wd for wd, d in watches.items() if (d.path + os.sep).startswith(path + os.sep)
+    }
     consume(_libc.inotify_rm_watch(fd, wd) for wd in gone)
     return {wd: d for wd, d in watches.items() if wd not in gone}
 
 
 @do
-async def _discover(fd: int, callback: Action, now: UTCTime, watches: _Watches, path: str) -> IO[_Watches]:
+async def _discover(
+    fd: int,
+    callback: Action,
+    now: UTCTime,
+    watches: _Watches,
+    path: str,
+) -> IO[_Watches]:
     """Watches a new directory, and reports what's in it already."""
     looked: (int; T.List[(str; bool)])? = await IO(() => _look(fd, path))
     if looked is None:
         return IO.__pure__(watches)
     wd, entries = looked
     await mapM_((def ((name, is_dir)) => callback(Added(os.path.join(path, name), now, _kind(is_dir)))), entries)
-    watching = {**watches, wd: _Directory(path, False, f{*(name for name, _ in entries)})}
+    watching = {
+        **watches, wd: _Directory(path, False, f{*(name for name, _ in entries)})
+    }
     inner = [os.path.join(path, name) for name, is_dir in entries if is_dir]
     return foldM(_discover$(fd, callback, now), watching, inner)
 
@@ -177,7 +221,12 @@ def _directories(path: str) -> str$[] =
 
 
 @do
-async def _follow(fd: int, recursive: bool, callback: Action, watches: _Watches) -> IO[Unit]:
+async def _follow(
+    fd: int,
+    recursive: bool,
+    callback: Action,
+    watches: _Watches,
+) -> IO[Unit]:
     """Reports events for as long as there's something to watch."""
     if not watches:
         return pure(())
@@ -193,7 +242,14 @@ def _start(fd: int, recursive: bool, path: str) -> _Watches:
     if not recursive:
         return root
     looked = [(sub, _look(fd, sub)) for sub in _directories(path)]
-    return {**{found[0]: _Directory(sub, False, fs{}) for sub, found in looked if found is not None}, **root}
+    return {
+        **{
+            found[0]: _Directory(sub, False, fs{})
+            for sub, found in looked
+            if found is not None
+        },
+        **root,
+    }
 
 
 @do
@@ -201,7 +257,9 @@ async def listen(recursive: bool, path: str, callback: Action) -> IO[StopListeni
     """Watches a directory with inotify."""
     fd = await IO(() => _checked(_libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)))
     close = IO(() => os.close(fd) or ())
-    watches = await (IO(() => _start(fd, recursive, os.path.realpath(path))) `onException` close)
+    watches = await (
+        IO(() => _start(fd, recursive, os.path.realpath(path))) `onException` close
+    )
     following = await async_(_follow(fd, recursive, callback, watches))
     return IO.__pure__(cancel(following).__bind__(_ => close))
 

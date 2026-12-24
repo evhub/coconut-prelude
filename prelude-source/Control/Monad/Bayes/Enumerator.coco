@@ -61,7 +61,9 @@ case def _values:
     case(Lift(_)):
         raise ValueError("a model that does IO can't be enumerated")
     case(_):
-        raise ValueError("infinitely supported random variables are not supported in Enumerator")
+        raise ValueError(
+            "infinitely supported random variables are not supported in Enumerator"
+        )
 
 
 def logExplicit[A](m: Measure[A]) -> T.List[(A; Log)] =
@@ -168,7 +170,11 @@ def fromList[A](weighted: (A; Log | float)$[]) -> Measure[A]:
     pairs = [(x, toLog(w)) for x, w in weighted]
     total = _logSum(w for _, w in pairs)
     values = tuple(x for x, _ in pairs)
-    chosen = Measure(Choice(values, [float(w / total) for _, w in pairs])) if total else uniformD(values)
+    chosen = (
+        Measure(Choice(values, [float(w / total) for _, w in pairs]))
+        if total
+        else uniformD(values)
+    )
     return score(total).__bind__(_ => chosen)
 
 

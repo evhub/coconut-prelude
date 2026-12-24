@@ -49,7 +49,9 @@ def assoc2(key: T.Any) -> Lens =
     """
     lens(
         pairs => [x for k, x in pairs if k == key],
-        (pairs, xs) => [*((key, x) for x in xs), *((k, x) for k, x in pairs if k != key)],
+        (pairs, xs) => [
+            *((key, x) for x in xs), *((k, x) for k, x in pairs if k != key)
+        ],
     )
 
 
@@ -81,7 +83,11 @@ def header(name: CI[bytes] | bytes | str) -> Lens =
     header :: HeaderName -> Lens' Options [ByteString]
     -- the values of one header, which can be given as strs
     """
-    headers .. assoc2(_header_name(name)) .. lens(ident, (_, values) => [_to_bytes(value) for value in values])
+    (
+        headers
+        .. assoc2(_header_name(name))
+        .. lens(ident, (_, values) => [_to_bytes(value) for value in values])
+    )
 
 
 def param(name: str) -> Lens =
@@ -162,7 +168,11 @@ def responseCookie(name: bytes) -> Fold =
     """
     responseCookie :: ByteString -> Fold (Response body) Cookie
     """
-    responseCookieJar .. folding(destroyCookieJar) .. filtered(c => c.cookie_name == name)
+    (
+        responseCookieJar
+        .. folding(destroyCookieJar)
+        .. filtered(c => c.cookie_name == name)
+    )
 
 
 def responseLink(name: bytes, value: bytes) -> Fold =
@@ -170,7 +180,11 @@ def responseLink(name: bytes, value: bytes) -> Fold =
     responseLink :: ByteString -> ByteString -> Fold (Response body) Link
     -- the links with a parameter that has this value, such as rel and next
     """
-    responseHeader("Link") .. folding(links) .. filtered(link => (name, value) in link.linkParams)
+    (
+        responseHeader("Link")
+        .. folding(links)
+        .. filtered(link => (name, value) in link.linkParams)
+    )
 
 
 #: statusCode :: Lens' Status Int

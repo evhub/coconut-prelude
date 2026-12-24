@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1025ee14
+# __coconut_hash__ = 0x674a198e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Query.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -153,137 +153,139 @@ class Query(_coconut_data_fields_Query[_coconut_typevar_M_0], _coconut.typing.Ge
 
 
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_M_0], Query[_coconut_typevar_B_2]]) -> Query[_coconut_typevar_B_2]:  #23 (line in Coconut source)
-        return Query(lambda p: func(self.runQuery(p)).runQuery(p))  #23 (line in Coconut source)
+        return Query(  #23 (line in Coconut source)
+            lambda p: func(self.runQuery(p)).runQuery(p))  #24 (line in Coconut source)
 
 
-    def __mappend__(self, other: Query[_coconut_typevar_M_0]) -> Query[_coconut_typevar_M_0]:  #25 (line in Coconut source)
-        return Query(_Joined(_parts(self.runQuery) + _parts(other.runQuery)))  #26 (line in Coconut source)
+    def __mappend__(self, other: Query[_coconut_typevar_M_0]) -> Query[_coconut_typevar_M_0]:  #27 (line in Coconut source)
+        return Query(_Joined(_parts(self.runQuery) + _parts(other.runQuery)))  #28 (line in Coconut source)
 
 
-    @staticmethod  #28 (line in Coconut source)
-    def __mempty__() -> Query[T.Any]:  #29 (line in Coconut source)
-        return Query(_nowhere)  #29 (line in Coconut source)
+    @staticmethod  #30 (line in Coconut source)
+    def __mempty__() -> Query[T.Any]:  #31 (line in Coconut source)
+        return Query(_nowhere)  #31 (line in Coconut source)
 
 
-    def __moveOriginTo__(self, o: Point) -> Query[_coconut_typevar_M_0]:  #31 (line in Coconut source)
-        return Query(lambda p: self.runQuery(P(p.unP + o.unP)))  #31 (line in Coconut source)
+    def __moveOriginTo__(self, o: Point) -> Query[_coconut_typevar_M_0]:  #33 (line in Coconut source)
+        return Query(  #33 (line in Coconut source)
+            lambda p: self.runQuery(P(p.unP + o.unP)))  #34 (line in Coconut source)
 
 
-    def __transform__(self, t: Transformation) -> Query[_coconut_typevar_M_0]:  #33 (line in Coconut source)
-        back = inv(t)  #34 (line in Coconut source)
-        return Query(lambda p: self.runQuery(papply(back, p)))  #35 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runQuery',))  #35 (line in Coconut source)
-
-class _Joined(_coconut.typing.NamedTuple("_Joined", [("funcs", 'T.Tuple[T.Any, ...]')])):  #38 (line in Coconut source)
-    """Some functions whose results are joined, which aren't nested when more are."""  #39 (line in Coconut source)
-
-    __slots__ = ()  #38 (line in Coconut source)
-    _coconut_is_data = True  #38 (line in Coconut source)
-    __match_args__ = ('funcs',)  #38 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #38 (line in Coconut source)
-    def __eq__(self, other):  #38 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)
-    def __hash__(self):  #38 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #38 (line in Coconut source)
-    if not TYPE_CHECKING:  #38 (line in Coconut source)
-        funcs: T.Tuple[T.Any, ...]  #38 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #38 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #38 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #38 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #38 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #38 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (funcs,) = _coconut.data_field_getters(1)  #38 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #38 (line in Coconut source)
-
-    @_coconut_tco  #41 (line in Coconut source)
-    def __call__(self, p: Point) -> T.Any:  #41 (line in Coconut source)
-        return _coconut_tail_call_of(mconcat)((func(p) for func in self.funcs))  #41 (line in Coconut source)
+    def __transform__(self, t: Transformation) -> Query[_coconut_typevar_M_0]:  #37 (line in Coconut source)
+        back = inv(t)  #38 (line in Coconut source)
+        return Query(lambda p: self.runQuery(papply(back, p)))  #39 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('funcs',))  #41 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runQuery',))  #39 (line in Coconut source)
 
-if TYPE_CHECKING:  #44 (line in Coconut source)
-    def _parts(func: T.Any) -> T.Tuple[T.Any, ...]:  #44 (line in Coconut source)
+class _Joined(_coconut.typing.NamedTuple("_Joined", [("funcs", 'T.Tuple[T.Any, ...]')])):  #42 (line in Coconut source)
+    """Some functions whose results are joined, which aren't nested when more are."""  #43 (line in Coconut source)
 
-        if _coconut.isinstance(func, _Joined):  #46 (line in Coconut source)
-            funcs = func.funcs  #46 (line in Coconut source)
-            return funcs  #46 (line in Coconut source)
-        _coconut_case_func_0 = func  #47 (line in Coconut source)
-        if _coconut_case_func_0 is _nowhere:  #47 (line in Coconut source)
-            return ()  #47 (line in Coconut source)
-        return (func,)  #48 (line in Coconut source)
+    __slots__ = ()  #42 (line in Coconut source)
+    _coconut_is_data = True  #42 (line in Coconut source)
+    __match_args__ = ('funcs',)  #42 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #42 (line in Coconut source)
+    def __eq__(self, other):  #42 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #42 (line in Coconut source)
+    def __hash__(self):  #42 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #42 (line in Coconut source)
+    if not TYPE_CHECKING:  #42 (line in Coconut source)
+        funcs: T.Tuple[T.Any, ...]  #42 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #42 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #42 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #42 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #42 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #42 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (funcs,) = _coconut.data_field_getters(1)  #42 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #42 (line in Coconut source)
 
-
-else:  #44 (line in Coconut source)
-    @_coconut_match_params('0 func', {"func": 'T.Any', "return": 'T.Tuple[T.Any, ...]'})  #44 (line in Coconut source)
-    def _parts(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #44 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #44 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #44 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #44 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #44 (line in Coconut source)
-        if not _coconut_match_check_0:  #46 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #46 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #46 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, _Joined):  #46 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is _Joined and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, _Joined, '_Joined', 1)  #46 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #46 (line in Coconut source)
-                        _coconut_match_set_name_funcs = _coconut_match_temp_1[0]  #46 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #46 (line in Coconut source)
-                            _coconut_match_check_0 = True  #46 (line in Coconut source)
-            if _coconut_match_check_0:  #46 (line in Coconut source)
-                funcs = _coconut_match_set_name_funcs  #46 (line in Coconut source)
-
-                return funcs  #46 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #47 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #47 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)):  #47 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #47 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_temp_2  #47 (line in Coconut source)
-                if not _coconut_match_kwargs:  #47 (line in Coconut source)
-                    _coconut_match_check_0 = True  #47 (line in Coconut source)
-            if _coconut_match_check_0:  #47 (line in Coconut source)
-                func = _coconut_match_set_name_func  #47 (line in Coconut source)
-                if func is _nowhere:  #47 (line in Coconut source)
-
-                    return ()  #47 (line in Coconut source)
-                else:  #47 (line in Coconut source)
-                    _coconut_match_check_0 = False  #47 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #48 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #48 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)):  #48 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #48 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_temp_3  #48 (line in Coconut source)
-                if not _coconut_match_kwargs:  #48 (line in Coconut source)
-                    _coconut_match_check_0 = True  #48 (line in Coconut source)
-            if _coconut_match_check_0:  #48 (line in Coconut source)
-                func = _coconut_match_set_name_func  #48 (line in Coconut source)
-
-                return (func,)  #48 (line in Coconut source)
+    @_coconut_tco  #45 (line in Coconut source)
+    def __call__(self, p: Point) -> T.Any:  #45 (line in Coconut source)
+        return _coconut_tail_call_of(mconcat)((func(p) for func in self.funcs))  #45 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #44 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _parts:', _coconut_match_args, _coconut_match_kwargs)  #44 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('funcs',))  #45 (line in Coconut source)
+
+if TYPE_CHECKING:  #48 (line in Coconut source)
+    def _parts(func: T.Any) -> T.Tuple[T.Any, ...]:  #48 (line in Coconut source)
+
+        if _coconut.isinstance(func, _Joined):  #50 (line in Coconut source)
+            funcs = func.funcs  #50 (line in Coconut source)
+            return funcs  #50 (line in Coconut source)
+        _coconut_case_func_0 = func  #51 (line in Coconut source)
+        if _coconut_case_func_0 is _nowhere:  #51 (line in Coconut source)
+            return ()  #51 (line in Coconut source)
+        return (func,)  #52 (line in Coconut source)
+
+
+else:  #48 (line in Coconut source)
+    @_coconut_match_params('0 func', {"func": 'T.Any', "return": 'T.Tuple[T.Any, ...]'})  #48 (line in Coconut source)
+    def _parts(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #48 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #48 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #48 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #48 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #48 (line in Coconut source)
+        if not _coconut_match_check_0:  #50 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #50 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #50 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, _Joined):  #50 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is _Joined and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, _Joined, '_Joined', 1)  #50 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #50 (line in Coconut source)
+                        _coconut_match_set_name_funcs = _coconut_match_temp_1[0]  #50 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #50 (line in Coconut source)
+                            _coconut_match_check_0 = True  #50 (line in Coconut source)
+            if _coconut_match_check_0:  #50 (line in Coconut source)
+                funcs = _coconut_match_set_name_funcs  #50 (line in Coconut source)
+
+                return funcs  #50 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #51 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #51 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)):  #51 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #51 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_2  #51 (line in Coconut source)
+                if not _coconut_match_kwargs:  #51 (line in Coconut source)
+                    _coconut_match_check_0 = True  #51 (line in Coconut source)
+            if _coconut_match_check_0:  #51 (line in Coconut source)
+                func = _coconut_match_set_name_func  #51 (line in Coconut source)
+                if func is _nowhere:  #51 (line in Coconut source)
+
+                    return ()  #51 (line in Coconut source)
+                else:  #51 (line in Coconut source)
+                    _coconut_match_check_0 = False  #51 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #52 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #52 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)):  #52 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #52 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_3  #52 (line in Coconut source)
+                if not _coconut_match_kwargs:  #52 (line in Coconut source)
+                    _coconut_match_check_0 = True  #52 (line in Coconut source)
+            if _coconut_match_check_0:  #52 (line in Coconut source)
+                func = _coconut_match_set_name_func  #52 (line in Coconut source)
+
+                return (func,)  #52 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #48 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _parts:', _coconut_match_args, _coconut_match_kwargs)  #48 (line in Coconut source)
 
 
 
 
-def _nowhere(_: Point) -> T.Any:  #51 (line in Coconut source)
-    return mempty  #51 (line in Coconut source)
+def _nowhere(_: Point) -> T.Any:  #55 (line in Coconut source)
+    return mempty  #55 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nowhere)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nowhere)  #55 (line in Coconut source)
 
 
-__all__ = ["Query",]  #54 (line in Coconut source)
+__all__ = ["Query",]  #58 (line in Coconut source)

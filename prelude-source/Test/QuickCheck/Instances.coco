@@ -51,7 +51,12 @@ import prelude.Data.MultiSet as _MultiSet
 import prelude.Data.OrdPSQ as _OrdPSQ
 
 
-def _via(tp: T.Any, via: (...) -> T.Any, to: T.Any -> T.Any, back: T.Any -> T.Any) -> None:
+def _via(
+    tp: T.Any,
+    via: (...) -> T.Any,
+    to: T.Any -> T.Any,
+    back: T.Any -> T.Any,
+) -> None:
     """
     Declare the instance of a type whose values to makes from those of the
     type that via gives for its arguments, and that back turns into one again.
@@ -60,9 +65,13 @@ def _via(tp: T.Any, via: (...) -> T.Any, to: T.Any -> T.Any, back: T.Any -> T.An
     @instance(tp)
     class _Via:
         @staticmethod
-        def __arbitrary__(*args: T.Any) -> Gen[T.Any] = arbitrary(via(*args)) |> fmap$(to)
+        def __arbitrary__(*args: T.Any) -> Gen[T.Any] = arbitrary(via(*args)) |> fmap$(
+            to
+        )
 
-        def __shrink__(self, *args: T.Any) -> T.Any$[] = shrinkMap(to, back, via(*args), self)
+        def __shrink__(self, *args: T.Any) -> T.Any$[] = shrinkMap(
+            to, back, via(*args), self
+        )
 
 
 # Numbers:
@@ -73,7 +82,13 @@ class _FixedIntArbitrary(FixedInt):
     @classmethod
     def __arbitrary__(cls) -> Gen[T.Any] =
         lo, hi = int(cls.__minBound__()), int(cls.__maxBound__())
-        Gen((n, r) => cls(r.randint(max(lo, -n), min(hi, n)) if r.random() < 0.8 else r.randint(lo, hi)))
+        Gen(
+            (n, r) => cls(
+                r.randint(max(lo, -n), min(hi, n))
+                if r.random() < 0.8
+                else r.randint(lo, hi)
+            )
+        )
 
     def __shrink__(self) -> T.Any$[] = shrinkIntegral(int(self)) |> map$(type(self))
 
@@ -91,7 +106,9 @@ class _FixedArbitrary(Fixed):
     @classmethod
     def __arbitrary__(cls) -> Gen[T.Any] = arbitrary(int) |> fmap$(cls.MkFixed)
 
-    def __shrink__(self) -> T.Any$[] = shrinkIntegral(self.__fromEnum__()) |> map$(type(self).MkFixed)
+    def __shrink__(self) -> T.Any$[] = shrinkIntegral(self.__fromEnum__()) |> map$(
+        type(self).MkFixed
+    )
 
 
 type _Ratio = (int; Positive[int])
@@ -107,9 +124,13 @@ _via(complex, () => _Parts, (def ((x, y)) => complex(x, y)), z => (z.real, z.ima
 @instance(bytes)
 class _BytesArbitrary(bytes):
     @staticmethod
-    def __arbitrary__() -> Gen[bytes] = Gen((n, r) => bytes(r.randrange(256) for _ in range(r.randint(0, n))))
+    def __arbitrary__() -> Gen[bytes] = Gen(
+        (n, r) => bytes(r.randrange(256) for _ in range(r.randint(0, n)))
+    )
 
-    def __shrink__(self) -> bytes$[] = shrinkList(shrinkIntegral, list(self)) |> map$(bytes)
+    def __shrink__(self) -> bytes$[] = shrinkList(shrinkIntegral, list(self)) |> map$(
+        bytes
+    )
 
 
 _via(CI, (a=str) => a, mk, .original)
@@ -125,8 +146,15 @@ _via(Seq, _list_of, xs => Seq(*xs), toList)
 _via(DList, _list_of, tuple ..> DList, toList)
 _via(_MultiSet.MultiSet, _list_of, _MultiSet.fromList, _MultiSet.toList)
 _via(_Heap.Heap, _list_of, _Heap.fromList, toList)
-_via(_Bimap.Bimap, (a=int, b=int) => T.List[T.Tuple[a, b]], _Bimap.fromList, _Bimap.toList)
-_via(_OrdPSQ.OrdPSQ, (k=int, p=int, v=int) => T.List[T.Tuple[k, p, v]], _OrdPSQ.fromList, _OrdPSQ.toList)
+_via(
+    _Bimap.Bimap, (a=int, b=int) => T.List[T.Tuple[a, b]], _Bimap.fromList, _Bimap.toList
+)
+_via(
+    _OrdPSQ.OrdPSQ,
+    (k=int, p=int, v=int) => T.List[T.Tuple[k, p, v]],
+    _OrdPSQ.fromList,
+    _OrdPSQ.toList,
+)
 _via(
     Array,
     (a=int) => T.Tuple[int, T.List[a]],
@@ -152,7 +180,11 @@ def _picoseconds(low: int, high: int) -> Gen[int] =
 
 def _shrink_picoseconds(pico: int) -> int$[] =
     """First to a whole number of seconds, and then to fewer of them."""
-    shrinkIntegral(pico // _PICO) |> map$(.*_PICO) if pico % _PICO == 0 else (pico // _PICO * _PICO,)
+    (
+        shrinkIntegral(pico // _PICO) |> map$(.*_PICO)
+        if pico % _PICO == 0
+        else (pico // _PICO * _PICO,)
+    )
 
 
 @instance(Day)
@@ -160,7 +192,9 @@ class _DayArbitrary:
     """Days in the decades around the start of 2000."""
 
     @staticmethod
-    def __arbitrary__() -> Gen[Day] = Gen((n, r) => Day(_Y2K + r.randint(-n, n) * r.randint(1, 2 * n + 1)))
+    def __arbitrary__() -> Gen[Day] = Gen(
+        (n, r) => Day(_Y2K + r.randint(-n, n) * r.randint(1, 2 * n + 1))
+    )
 
     def __shrink__(self) -> Day$[] = shrinkIntegral(T.cast(Day, self).toModifiedJulianDay - _Y2K) |> map$(
         (.+_Y2K) ..> Day
@@ -174,16 +208,22 @@ _Y2K = 51544
 class _DiffTimeArbitrary:
     @classmethod
     def __arbitrary__(cls) -> Gen[T.Any] =
-        sized(n => _picoseconds(-n * 100 * _PICO, n * 100 * _PICO)) |> fmap$(T.cast(T.Any, cls))
+        sized(n => _picoseconds(-n * 100 * _PICO, n * 100 * _PICO)) |> fmap$(
+            T.cast(T.Any, cls)
+        )
 
     def __shrink__(self) -> T.Any$[] =
-        _shrink_picoseconds(T.cast(DiffTime, self).picoseconds) |> map$(T.cast(T.Any, type(self)))
+        _shrink_picoseconds(T.cast(DiffTime, self).picoseconds) |> map$(
+            T.cast(T.Any, type(self))
+        )
 
 
 @instance(UTCTime)
 class _UTCTimeArbitrary:
     @staticmethod
-    def __arbitrary__() -> Gen[UTCTime] = liftA2(UTCTime, arbitrary(Day), _picoseconds(0, _DAY - 1) |> fmap$(DiffTime))
+    def __arbitrary__() -> Gen[UTCTime] = liftA2(
+        UTCTime, arbitrary(Day), _picoseconds(0, _DAY - 1) |> fmap$(DiffTime)
+    )
 
     def __shrink__(self) -> UTCTime$[] =
         (UTCTime(d, t) for d in shrink(Day, day)) :: (UTCTime(day, u) for u in shrink(DiffTime, t)) where:
@@ -193,16 +233,23 @@ class _UTCTimeArbitrary:
 @instance(TimeOfDay)
 class _TimeOfDayArbitrary:
     @staticmethod
-    def __arbitrary__() -> Gen[TimeOfDay] = _picoseconds(0, _DAY - 1) |> fmap$(DiffTime ..> timeToTimeOfDay)
+    def __arbitrary__() -> Gen[TimeOfDay] = _picoseconds(0, _DAY - 1) |> fmap$(
+        DiffTime ..> timeToTimeOfDay
+    )
 
     def __shrink__(self) -> TimeOfDay$[] =
-        _shrink_picoseconds(timeOfDayToTime(T.cast(TimeOfDay, self)).picoseconds) |> map$(DiffTime ..> timeToTimeOfDay)
+        (
+            _shrink_picoseconds(timeOfDayToTime(T.cast(TimeOfDay, self)).picoseconds)
+            |> map$(DiffTime ..> timeToTimeOfDay)
+        )
 
 
 @instance(TimeZone)
 class _TimeZoneArbitrary:
     @staticmethod
-    def __arbitrary__() -> Gen[TimeZone] = choose((-12 * 60, 14 * 60)) |> fmap$(minutesToTimeZone)
+    def __arbitrary__() -> Gen[TimeZone] = choose((-12 * 60, 14 * 60)) |> fmap$(
+        minutesToTimeZone
+    )
 
     def __shrink__(self) -> TimeZone$[] =
         shrinkIntegral(T.cast(TimeZone, self).timeZoneMinutes) |> map$(minutesToTimeZone)

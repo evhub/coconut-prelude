@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x745eab03
+# __coconut_hash__ = 0x46ec9648
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Monad/IO/Unlift.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -147,17 +147,18 @@ if TYPE_CHECKING:  #42 (line in Coconut source)
     def _with_run_at(inner: _Inner, example: T.Any) -> T.Any:  #42 (line in Coconut source)
 
         _coconut_case_example_0 = example  #44 (line in Coconut source)
-        if (defines)(_coconut_case_example_0, "__withRunInIO__"):  #44 (line in Coconut source)
-            return method(_coconut_case_example_0, "__withRunInIO__")(inner)  #44 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(IO, _coconut.typing.cast(IO, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #45 (line in Coconut source)
-        if _coconut.is_instance(example, _coconut_case_instance_0):  #45 (line in Coconut source)
-            return asIO(inner(asIO))  #45 (line in Coconut source)
-        _coconut_case_item_0 = example  #46 (line in Coconut source)
-        if _coconut.bool():  #46 (line in Coconut source)
-            _coconut_case_example_1 = _coconut_sentinel  #46 (line in Coconut source)
-            return method(_coconut_case_example_1, "__controlT__")(lambda run: withRunInIO(lambda run_io: inner(_coconut_base_compose(run, (run_io, 0, False)))))  #47 (line in Coconut source)
-        _coconut_case_example_2 = _coconut_sentinel  #48 (line in Coconut source)
-        return noInstance("MonadUnliftIO", _coconut_case_example_2)  #48 (line in Coconut source)
+        if (defines)(_coconut_case_example_0, "__withRunInIO__"):  #46 (line in Coconut source)
+            return method(_coconut_case_example_0, "__withRunInIO__")(inner)  #47 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(IO, _coconut.typing.cast(IO, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #48 (line in Coconut source)
+        if _coconut.is_instance(example, _coconut_case_instance_0):  #48 (line in Coconut source)
+            return asIO(inner(asIO))  #48 (line in Coconut source)
+        _coconut_case_item_0 = example  #49 (line in Coconut source)
+        if _coconut.bool():  #49 (line in Coconut source)
+            _coconut_case_example_1 = _coconut_sentinel  #49 (line in Coconut source)
+            return method(_coconut_case_example_1, "__controlT__")(  #50 (line in Coconut source)
+                lambda run: withRunInIO(lambda run_io: inner(_coconut_base_compose(run, (run_io, 0, False)))))  #51 (line in Coconut source)
+        _coconut_case_example_2 = _coconut_sentinel  #53 (line in Coconut source)
+        return noInstance("MonadUnliftIO", _coconut_case_example_2)  #53 (line in Coconut source)
 
 
 else:  #42 (line in Coconut source)
@@ -182,51 +183,52 @@ else:  #42 (line in Coconut source)
             if _coconut_match_check_0:  #44 (line in Coconut source)
                 inner = _coconut_match_set_name_inner  #44 (line in Coconut source)
                 example = _coconut_match_set_name_example  #44 (line in Coconut source)
-                if (defines)(example, "__withRunInIO__"):  #44 (line in Coconut source)
+                if (defines)(example, "__withRunInIO__"):  #46 (line in Coconut source)
 
-                    return _coconut_tail_call_of(method(example, "__withRunInIO__"))(inner)  #44 (line in Coconut source)
-                else:  #44 (line in Coconut source)
+                    return _coconut_tail_call_of(method(example, "__withRunInIO__"))(inner)  #47 (line in Coconut source)
+                else:  #46 (line in Coconut source)
                     _coconut_match_check_0 = False  #44 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #45 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #45 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("inner" not in _coconut_match_kwargs):  #45 (line in Coconut source)
-                _coconut_match_set_name_inner = _coconut_match_args[0]  #45 (line in Coconut source)
-                if (isinstance)(_coconut_match_args[1], IO):  #45 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #45 (line in Coconut source)
-                        _coconut_match_check_0 = True  #45 (line in Coconut source)
-            if _coconut_match_check_0:  #45 (line in Coconut source)
-                inner = _coconut_match_set_name_inner  #45 (line in Coconut source)
-
-                return _coconut_tail_call_of(asIO)(inner(asIO))  #45 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #46 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #46 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("inner" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #46 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("inner")  #46 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #46 (line in Coconut source)
-                _coconut_match_set_name_inner = _coconut_match_temp_2  #46 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_3, (ReaderT, IdentityT, ResourceT)):  #46 (line in Coconut source)
-                    _coconut_match_set_name_example = _coconut_match_temp_3  #46 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #46 (line in Coconut source)
-                        _coconut_match_check_0 = True  #46 (line in Coconut source)
-            if _coconut_match_check_0:  #46 (line in Coconut source)
-                inner = _coconut_match_set_name_inner  #46 (line in Coconut source)
-                example = _coconut_match_set_name_example  #46 (line in Coconut source)
-
-                return _coconut_tail_call_of(method(example, "__controlT__"))(lambda run: withRunInIO(lambda run_io: inner(_coconut_base_compose(run, (run_io, 0, False)))))  #47 (line in Coconut source)
 
         if not _coconut_match_check_0:  #48 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #48 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #48 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #48 (line in Coconut source)
-                _coconut_match_set_name_example = _coconut_match_temp_4  #48 (line in Coconut source)
-                if not _coconut_match_kwargs:  #48 (line in Coconut source)
-                    _coconut_match_check_0 = True  #48 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("inner" not in _coconut_match_kwargs):  #48 (line in Coconut source)
+                _coconut_match_set_name_inner = _coconut_match_args[0]  #48 (line in Coconut source)
+                if (isinstance)(_coconut_match_args[1], IO):  #48 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #48 (line in Coconut source)
+                        _coconut_match_check_0 = True  #48 (line in Coconut source)
             if _coconut_match_check_0:  #48 (line in Coconut source)
-                example = _coconut_match_set_name_example  #48 (line in Coconut source)
+                inner = _coconut_match_set_name_inner  #48 (line in Coconut source)
 
-                return _coconut_tail_call_of(noInstance)("MonadUnliftIO", example)  #48 (line in Coconut source)
+                return _coconut_tail_call_of(asIO)(inner(asIO))  #48 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #49 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #49 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("inner" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #49 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("inner")  #49 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #49 (line in Coconut source)
+                _coconut_match_set_name_inner = _coconut_match_temp_2  #49 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_3, (ReaderT, IdentityT, ResourceT)):  #49 (line in Coconut source)
+                    _coconut_match_set_name_example = _coconut_match_temp_3  #49 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #49 (line in Coconut source)
+                        _coconut_match_check_0 = True  #49 (line in Coconut source)
+            if _coconut_match_check_0:  #49 (line in Coconut source)
+                inner = _coconut_match_set_name_inner  #49 (line in Coconut source)
+                example = _coconut_match_set_name_example  #49 (line in Coconut source)
+
+                return _coconut_tail_call_of(method(example, "__controlT__"))(  #50 (line in Coconut source)
+                    lambda run: withRunInIO(lambda run_io: inner(_coconut_base_compose(run, (run_io, 0, False)))))  #51 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #53 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #53 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #53 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #53 (line in Coconut source)
+                _coconut_match_set_name_example = _coconut_match_temp_4  #53 (line in Coconut source)
+                if not _coconut_match_kwargs:  #53 (line in Coconut source)
+                    _coconut_match_check_0 = True  #53 (line in Coconut source)
+            if _coconut_match_check_0:  #53 (line in Coconut source)
+                example = _coconut_match_set_name_example  #53 (line in Coconut source)
+
+                return _coconut_tail_call_of(noInstance)("MonadUnliftIO", example)  #53 (line in Coconut source)
 
 
 
@@ -236,241 +238,245 @@ else:  #42 (line in Coconut source)
 
 
 
-@_coconut_tco  #51 (line in Coconut source)
-def withRunInIO(inner: _Inner) -> T.Any:  #51 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def withRunInIO(inner: _Inner) -> T.Any:  #56 (line in Coconut source)
     """
     withRunInIO :: MonadUnliftIO m => ((forall a. m a -> IO a) -> IO b) -> m b
     -- inner gets a function that turns actions into IO
-    """  #55 (line in Coconut source)
-    return _coconut_tail_call_of(ByType)("withRunInIO", _coconut_partial(_with_run_at, inner))  #56 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    return _coconut_tail_call_of(ByType)("withRunInIO", _coconut_partial(_with_run_at, inner))  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withRunInIO)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withRunInIO)  #56 (line in Coconut source)
 
 
-class UnliftIO(_coconut.typing.NamedTuple("UnliftIO", [("unliftIO", '_coconut.typing.Callable[[T.Any], IO[T.Any]]')])):  #59 (line in Coconut source)
+class UnliftIO(_coconut.typing.NamedTuple("UnliftIO", [("unliftIO", '_coconut.typing.Callable[[T.Any], IO[T.Any]]')])):  #64 (line in Coconut source)
     """
     newtype UnliftIO m = UnliftIO {unliftIO :: forall a. m a -> IO a}
     -- a function that turns actions into IO
-    """  #63 (line in Coconut source)
+    """  #68 (line in Coconut source)
 
 
-    __slots__ = ()  #59 (line in Coconut source)
-    _coconut_is_data = True  #59 (line in Coconut source)
-    __match_args__ = ('unliftIO',)  #59 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #59 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #59 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #59 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #59 (line in Coconut source)
-    def __eq__(self, other):  #59 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #59 (line in Coconut source)
-    def __hash__(self):  #59 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #59 (line in Coconut source)
-    if not TYPE_CHECKING:  #59 (line in Coconut source)
-        unliftIO: _coconut.typing.Callable[[T.Any], IO[T.Any]]  #59 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #59 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #59 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #59 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #59 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #59 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (unliftIO,) = _coconut.data_field_getters(1)  #59 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #59 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unliftIO',))  #59 (line in Coconut source)
+    __slots__ = ()  #64 (line in Coconut source)
+    _coconut_is_data = True  #64 (line in Coconut source)
+    __match_args__ = ('unliftIO',)  #64 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #64 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #64 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #64 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #64 (line in Coconut source)
+    def __eq__(self, other):  #64 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #64 (line in Coconut source)
+    def __hash__(self):  #64 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #64 (line in Coconut source)
+    if not TYPE_CHECKING:  #64 (line in Coconut source)
+        unliftIO: _coconut.typing.Callable[[T.Any], IO[T.Any]]  #64 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #64 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #64 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #64 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #64 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #64 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (unliftIO,) = _coconut.data_field_getters(1)  #64 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #64 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unliftIO',))  #64 (line in Coconut source)
 
-unliftIO = ((lambda _coconut_obj: _coconut_obj.unliftIO) if TYPE_CHECKING else _coconut.operator.attrgetter("unliftIO"))  #66 (line in Coconut source)
+unliftIO = ((lambda _coconut_obj: _coconut_obj.unliftIO) if TYPE_CHECKING else _coconut.operator.attrgetter("unliftIO"))  #71 (line in Coconut source)
 
 #: askUnliftIO :: MonadUnliftIO m => m (UnliftIO m)
-askUnliftIO: T.Any = withRunInIO(_coconut_base_compose(UnliftIO, (pure, 0, False)))  #69 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #69 (line in Coconut source)
+askUnliftIO: T.Any = withRunInIO(_coconut_base_compose(UnliftIO, (pure, 0, False)))  #74 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #74 (line in Coconut source)
 
 #: askRunInIO :: MonadUnliftIO m => m (m a -> IO a)
-askRunInIO: T.Any = withRunInIO(pure)  #72 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #72 (line in Coconut source)
+askRunInIO: T.Any = withRunInIO(pure)  #77 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #77 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def withUnliftIO(inner: _coconut.typing.Callable[[UnliftIO], T.Any]) -> T.Any:  #75 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
+def withUnliftIO(inner: _coconut.typing.Callable[[UnliftIO], T.Any]) -> T.Any:  #80 (line in Coconut source)
     """
     withUnliftIO :: MonadUnliftIO m => (UnliftIO m -> IO a) -> m a
-    """  #78 (line in Coconut source)
-    return _coconut_tail_call_of(withRunInIO)(_coconut_base_compose(UnliftIO, (inner, 0, False)))  #79 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return _coconut_tail_call_of(withRunInIO)(_coconut_base_compose(UnliftIO, (inner, 0, False)))  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withUnliftIO)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withUnliftIO)  #80 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def toIO(m: T.Any) -> T.Any:  #82 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
+def toIO(m: T.Any) -> T.Any:  #87 (line in Coconut source)
     """
     toIO :: MonadUnliftIO m => m a -> m (IO a)
-    """  #85 (line in Coconut source)
-    return _coconut_tail_call_of(withRunInIO)(lambda run: pure(run(m)))  #86 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return _coconut_tail_call_of(withRunInIO)(lambda run: pure(run(m)))  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toIO)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toIO)  #87 (line in Coconut source)
 
 
-@_coconut_tco  #89 (line in Coconut source)
-def wrappedWithRunInIO(wrap: _coconut.typing.Callable[[T.Any], T.Any], unwrap: _coconut.typing.Callable[[T.Any], T.Any], inner: _Inner) -> T.Any:  #89 (line in Coconut source)
+@_coconut_tco  #94 (line in Coconut source)
+def wrappedWithRunInIO(  #94 (line in Coconut source)
+    wrap: _coconut.typing.Callable[[T.Any], T.Any],  #95 (line in Coconut source)
+    unwrap: _coconut.typing.Callable[[T.Any], T.Any],  #96 (line in Coconut source)
+    inner: _Inner  #97 (line in Coconut source)
+    ) -> T.Any:  #98 (line in Coconut source)
     """
     wrappedWithRunInIO :: MonadUnliftIO n => (n b -> m b) -> (forall a. m a -> n a) -> ((forall a. m a -> IO a) -> IO b) -> m b
     -- withRunInIO for a monad m that's a wrapper around another n, for
     --  defining __withRunInIO__
-    """  #94 (line in Coconut source)
-    return _coconut_tail_call_of(wrap)(withRunInIO(lambda run: inner(_coconut_base_compose(unwrap, (run, 0, False)))))  #95 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return _coconut_tail_call_of(wrap)(withRunInIO(lambda run: inner(_coconut_base_compose(unwrap, (run, 0, False)))))  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wrappedWithRunInIO)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wrappedWithRunInIO)  #94 (line in Coconut source)
 
 
-@_coconut_tco  #98 (line in Coconut source)
-def liftIOOp(op: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #98 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def liftIOOp(op: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #107 (line in Coconut source)
     """
     liftIOOp :: MonadUnliftIO m => (IO a -> IO b) -> m a -> m b
-    """  #101 (line in Coconut source)
-    return _coconut_tail_call_of(withRunInIO)(lambda run: op(run(m)))  #102 (line in Coconut source)
+    """  #110 (line in Coconut source)
+    return _coconut_tail_call_of(withRunInIO)(lambda run: op(run(m)))  #111 (line in Coconut source)
 
 
 # Lifting functions (which isn't in Haskell):
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftIOOp)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftIOOp)  #107 (line in Coconut source)
 
 
-_coconut_typevar_P_0 = _coconut.typing.ParamSpec("_coconut_typevar_P_0")  #108 (line in Coconut source)
+_coconut_typevar_P_0 = _coconut.typing.ParamSpec("_coconut_typevar_P_0")  #117 (line in Coconut source)
 
-def lifted(func: _coconut.typing.Callable[_coconut_typevar_P_0, IO[T.Any]]) -> _coconut.typing.Callable[_coconut_typevar_P_0, T.Any]:  #108 (line in Coconut source)
+def lifted(func: _coconut.typing.Callable[_coconut_typevar_P_0, IO[T.Any]]) -> _coconut.typing.Callable[_coconut_typevar_P_0, T.Any]:  #117 (line in Coconut source)
     """
     lifted(func) is func, a function that returns an IO, for any MonadIO: e.g.
     lifted(putStrLn) is putStrLn ..> liftIO.
-    """  #112 (line in Coconut source)
-    @_wraps(func)  #113 (line in Coconut source)
-    @_coconut_tco  #114 (line in Coconut source)
-    def in_any_monad(*args, **kwargs):  #114 (line in Coconut source)
-        return _coconut_tail_call_of(liftIO)(func(*args, **kwargs))  #114 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    @_wraps(func)  #122 (line in Coconut source)
+    @_coconut_tco  #123 (line in Coconut source)
+    def in_any_monad(*args, **kwargs):  #123 (line in Coconut source)
+        return _coconut_tail_call_of(liftIO)(func(*args, **kwargs))  #123 (line in Coconut source)
 
-    return in_any_monad  #115 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lifted)  #108 (line in Coconut source)
+    return in_any_monad  #124 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #118 (line in Coconut source)
-    @_coconut_tco  #118 (line in Coconut source)
-    def _run_arg(run: _coconut.typing.Callable[[T.Any], T.Any], arg: T.Any) -> T.Any:  #118 (line in Coconut source)
-        """An action as an IO, or a function that returns actions as one that returns IOs."""  #118 (line in Coconut source)
-
-        _coconut_case_instance_1 = _coconut.instance_of(Monadic, _coconut.typing.cast(Monadic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #121 (line in Coconut source)
-        if _coconut.is_instance(arg, _coconut_case_instance_1):  #121 (line in Coconut source)
-            m = arg  #121 (line in Coconut source)
-            return run(m)  #121 (line in Coconut source)
-        func = arg  #122 (line in Coconut source)
-        return _coconut_base_compose(func, (run, 0, False))  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lifted)  #117 (line in Coconut source)
 
 
-else:  #118 (line in Coconut source)
-    @_coconut_tco  #118 (line in Coconut source)
-    @_coconut_match_params('2 run, arg', {"run": '_coconut.typing.Callable[[T.Any], T.Any]', "arg": 'T.Any', "return": 'T.Any'})  #119 (line in Coconut source)
-    def _run_arg(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #118 (line in Coconut source)
-        """An action as an IO, or a function that returns actions as one that returns IOs."""  #118 (line in Coconut source)
+if TYPE_CHECKING:  #127 (line in Coconut source)
+    @_coconut_tco  #127 (line in Coconut source)
+    def _run_arg(run: _coconut.typing.Callable[[T.Any], T.Any], arg: T.Any) -> T.Any:  #127 (line in Coconut source)
+        """An action as an IO, or a function that returns actions as one that returns IOs."""  #127 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #118 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #118 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #118 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #118 (line in Coconut source)
-        if not _coconut_match_check_1:  #121 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #121 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("run" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("m" in _coconut_match_kwargs)):  #121 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("run")  #121 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("m")  #121 (line in Coconut source)
-                _coconut_match_set_name_run = _coconut_match_temp_5  #121 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_6, Monadic):  #121 (line in Coconut source)
-                    _coconut_match_set_name_m = _coconut_match_temp_6  #121 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #121 (line in Coconut source)
-                        _coconut_match_check_1 = True  #121 (line in Coconut source)
-            if _coconut_match_check_1:  #121 (line in Coconut source)
-                run = _coconut_match_set_name_run  #121 (line in Coconut source)
-                m = _coconut_match_set_name_m  #121 (line in Coconut source)
-
-                return _coconut_tail_call_of(run)(m)  #121 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #122 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #122 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("run" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #122 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("run")  #122 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #122 (line in Coconut source)
-                _coconut_match_set_name_run = _coconut_match_temp_7  #122 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_temp_8  #122 (line in Coconut source)
-                if not _coconut_match_kwargs:  #122 (line in Coconut source)
-                    _coconut_match_check_1 = True  #122 (line in Coconut source)
-            if _coconut_match_check_1:  #122 (line in Coconut source)
-                run = _coconut_match_set_name_run  #122 (line in Coconut source)
-                func = _coconut_match_set_name_func  #122 (line in Coconut source)
-
-                return _coconut_base_compose(func, (run, 0, False))  #122 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(Monadic, _coconut.typing.cast(Monadic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #130 (line in Coconut source)
+        if _coconut.is_instance(arg, _coconut_case_instance_1):  #130 (line in Coconut source)
+            m = arg  #130 (line in Coconut source)
+            return run(m)  #130 (line in Coconut source)
+        func = arg  #131 (line in Coconut source)
+        return _coconut_base_compose(func, (run, 0, False))  #131 (line in Coconut source)
 
 
+else:  #127 (line in Coconut source)
+    @_coconut_tco  #127 (line in Coconut source)
+    @_coconut_match_params('2 run, arg', {"run": '_coconut.typing.Callable[[T.Any], T.Any]', "arg": 'T.Any', "return": 'T.Any'})  #128 (line in Coconut source)
+    def _run_arg(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #127 (line in Coconut source)
+        """An action as an IO, or a function that returns actions as one that returns IOs."""  #127 (line in Coconut source)
 
-        if _coconut_match_check_1 is False:  #118 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _run_arg:', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #127 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #127 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #127 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #127 (line in Coconut source)
+        if not _coconut_match_check_1:  #130 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #130 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("run" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("m" in _coconut_match_kwargs)):  #130 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("run")  #130 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("m")  #130 (line in Coconut source)
+                _coconut_match_set_name_run = _coconut_match_temp_5  #130 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_6, Monadic):  #130 (line in Coconut source)
+                    _coconut_match_set_name_m = _coconut_match_temp_6  #130 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #130 (line in Coconut source)
+                        _coconut_match_check_1 = True  #130 (line in Coconut source)
+            if _coconut_match_check_1:  #130 (line in Coconut source)
+                run = _coconut_match_set_name_run  #130 (line in Coconut source)
+                m = _coconut_match_set_name_m  #130 (line in Coconut source)
+
+                return _coconut_tail_call_of(run)(m)  #130 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #131 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #131 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("run" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #131 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("run")  #131 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #131 (line in Coconut source)
+                _coconut_match_set_name_run = _coconut_match_temp_7  #131 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_8  #131 (line in Coconut source)
+                if not _coconut_match_kwargs:  #131 (line in Coconut source)
+                    _coconut_match_check_1 = True  #131 (line in Coconut source)
+            if _coconut_match_check_1:  #131 (line in Coconut source)
+                run = _coconut_match_set_name_run  #131 (line in Coconut source)
+                func = _coconut_match_set_name_func  #131 (line in Coconut source)
+
+                return _coconut_base_compose(func, (run, 0, False))  #131 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #127 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _run_arg:', _coconut_match_args, _coconut_match_kwargs)  #127 (line in Coconut source)
 
-def unlifted(func: _coconut.typing.Callable[..., T.Any], *which: int) -> _coconut.typing.Callable[..., T.Any]:  #125 (line in Coconut source)
+
+
+
+def unlifted(func: _coconut.typing.Callable[..., T.Any], *which: int) -> _coconut.typing.Callable[..., T.Any]:  #134 (line in Coconut source)
     """
     unlifted(func, *which) is func, a function that returns an IO, for any
     MonadUnliftIO, where which are the positions of the arguments that are
     actions, or functions that return actions: e.g. unlifted(timeout, 1).
-    """  #130 (line in Coconut source)
-    @_wraps(func)  #131 (line in Coconut source)
-    @_coconut_tco  #132 (line in Coconut source)
-    def in_any_monad(*args):  #132 (line in Coconut source)
-        return _coconut_tail_call_of(withRunInIO)(lambda run: func(*(  #132 (line in Coconut source)
-            _run_arg(run, arg) if i in which else arg for i, arg in enumerate(args))))  #133 (line in Coconut source)
+    """  #139 (line in Coconut source)
+    @_wraps(func)  #140 (line in Coconut source)
+    @_coconut_tco  #141 (line in Coconut source)
+    def in_any_monad(*args):  #141 (line in Coconut source)
+        return _coconut_tail_call_of(withRunInIO)(lambda run: func(*(  #141 (line in Coconut source)
+            _run_arg(run, arg) if i in which else arg for i, arg in enumerate(args))))  #142 (line in Coconut source)
 
-    return in_any_monad  #135 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unlifted)  #125 (line in Coconut source)
+    return in_any_monad  #144 (line in Coconut source)
 
 
-def _run_unmasker(run: _coconut.typing.Callable[[T.Any], T.Any], body: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #138 (line in Coconut source)
-    """A function that gets one that runs an action unmasked, and returns an action, for IO."""  #139 (line in Coconut source)
-    return lambda unmask: run(body(lambda m: liftIO(unmask(run(m)))))  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unlifted)  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_unmasker)  #138 (line in Coconut source)
+def _run_unmasker(run: _coconut.typing.Callable[[T.Any], T.Any], body: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #147 (line in Coconut source)
+    """A function that gets one that runs an action unmasked, and returns an action, for IO."""  #148 (line in Coconut source)
+    return lambda unmask: run(body(lambda m: liftIO(unmask(run(m)))))  #149 (line in Coconut source)
 
 
-def _with_unmask(func: _coconut.typing.Callable[..., T.Any], at: int, *which: int) -> _coconut.typing.Callable[..., T.Any]:  #143 (line in Coconut source)
-    """unlifted, where the argument numbered at is a function that gets one that runs an action unmasked."""  #144 (line in Coconut source)
-    @_wraps(func)  #145 (line in Coconut source)
-    @_coconut_tco  #146 (line in Coconut source)
-    def in_any_monad(*args):  #146 (line in Coconut source)
-        return _coconut_tail_call_of(withRunInIO)(lambda run: func(*(  #146 (line in Coconut source)
-            _run_unmasker(run, arg) if i == at else _run_arg(run, arg) if i in which else arg  #147 (line in Coconut source)
-            for i, arg in enumerate(args))))  #148 (line in Coconut source)
-
-    return in_any_monad  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_unmasker)  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_unmask)  #143 (line in Coconut source)
+def _with_unmask(func: _coconut.typing.Callable[..., T.Any], at: int, *which: int) -> _coconut.typing.Callable[..., T.Any]:  #152 (line in Coconut source)
+    """unlifted, where the argument numbered at is a function that gets one that runs an action unmasked."""  #153 (line in Coconut source)
+    @_wraps(func)  #154 (line in Coconut source)
+    @_coconut_tco  #155 (line in Coconut source)
+    def in_any_monad(*args):  #155 (line in Coconut source)
+        return _coconut_tail_call_of(withRunInIO)(lambda run: func(*(  #155 (line in Coconut source)
+            _run_unmasker(run, arg) if i == at else _run_arg(run, arg) if i in which else arg  #156 (line in Coconut source)
+            for i, arg in enumerate(args))))  #157 (line in Coconut source)
+
+    return in_any_monad  #159 (line in Coconut source)
 
 
-__all__ = [  #153 (line in Coconut source)
-    "MonadIO",  #154 (line in Coconut source)
-    "liftIO",  #155 (line in Coconut source)
-    "MonadUnliftIO",  #156 (line in Coconut source)
-    "withRunInIO",  #157 (line in Coconut source)
-    "UnliftIO",  #158 (line in Coconut source)
-    "unliftIO",  #159 (line in Coconut source)
-    "askUnliftIO",  #160 (line in Coconut source)
-    "askRunInIO",  #161 (line in Coconut source)
-    "withUnliftIO",  #162 (line in Coconut source)
-    "toIO",  #163 (line in Coconut source)
-    "wrappedWithRunInIO",  #164 (line in Coconut source)
-    "liftIOOp",  #165 (line in Coconut source)
-    "lifted",  #166 (line in Coconut source)
-    "unlifted"]  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_unmask)  #152 (line in Coconut source)
+
+
+__all__ = [  #162 (line in Coconut source)
+    "MonadIO",  #163 (line in Coconut source)
+    "liftIO",  #164 (line in Coconut source)
+    "MonadUnliftIO",  #165 (line in Coconut source)
+    "withRunInIO",  #166 (line in Coconut source)
+    "UnliftIO",  #167 (line in Coconut source)
+    "unliftIO",  #168 (line in Coconut source)
+    "askUnliftIO",  #169 (line in Coconut source)
+    "askRunInIO",  #170 (line in Coconut source)
+    "withUnliftIO",  #171 (line in Coconut source)
+    "toIO",  #172 (line in Coconut source)
+    "wrappedWithRunInIO",  #173 (line in Coconut source)
+    "liftIOOp",  #174 (line in Coconut source)
+    "lifted",  #175 (line in Coconut source)
+    "unlifted"]  #176 (line in Coconut source)

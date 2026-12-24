@@ -27,7 +27,10 @@ def _choose(n: float, k: int) -> float =
     )
 
 
-data NegativeBinomialDistribution(nbdSuccesses: float, nbdProbability: float) from DiscreteDistr:
+data NegativeBinomialDistribution(
+    nbdSuccesses: float,
+    nbdProbability: float,
+) from DiscreteDistr:
     """
     data NegativeBinomialDistribution = NBD {nbdSuccesses :: Double, nbdProbability :: Double}
     """
@@ -53,23 +56,33 @@ data NegativeBinomialDistribution(nbdSuccesses: float, nbdProbability: float) fr
         (
             0.0 if x < 0
             else 1.0 if x == _math.inf
-            else incompleteBeta(self.nbdSuccesses, _math.floor(x) + 1, self.nbdProbability)
+            else incompleteBeta(
+                self.nbdSuccesses, _math.floor(x) + 1, self.nbdProbability
+            )
         )
 
     def __complCumulative__(self, x: float) -> float =
         (
             1.0 if x < 0
             else 0.0 if x == _math.inf
-            else incompleteBeta(_math.floor(x) + 1, self.nbdSuccesses, 1 - self.nbdProbability)
+            else incompleteBeta(
+                _math.floor(x) + 1, self.nbdSuccesses, 1 - self.nbdProbability
+            )
         )
 
     def __genDiscreteVar__(self, gen: T.Any) -> T.Any =
         # (a Poisson distribution, whose mean has a gamma distribution)
-        _gamma(self.nbdSuccesses, 1 / self.nbdProbability - 1, gen) `bind` (rate => _poisson(rate, gen))
+        _gamma(self.nbdSuccesses, 1 / self.nbdProbability - 1, gen) `bind` (
+            rate => _poisson(rate, gen)
+        )
 
-    def __mean__(self) -> float = self.nbdSuccesses * (1 - self.nbdProbability) / self.nbdProbability
+    def __mean__(self) -> float = (
+        self.nbdSuccesses * (1 - self.nbdProbability) / self.nbdProbability
+    )
 
-    def __variance__(self) -> float = self.nbdSuccesses * (1 - self.nbdProbability) / self.nbdProbability**2
+    def __variance__(self) -> float = (
+        self.nbdSuccesses * (1 - self.nbdProbability) / self.nbdProbability**2
+    )
 
     def __entropy__(self) -> float = summedEntropy(self, 0, _math.inf)
 
@@ -81,14 +94,21 @@ def negativeBinomial(r: float, p: float) -> NegativeBinomialDistribution =
     negativeBinomial :: Double -> Double -> NegativeBinomialDistribution
     -- the number of successes, and the probability of each
     """
-    required(f"negativeBinomial: r={r} p={p}, but need r>0 and p in (0,1]", negativeBinomialE(r, p))
+    required(
+        f"negativeBinomial: r={r} p={p}, but need r>0 and p in (0,1]",
+        negativeBinomialE(r, p),
+    )
 
 
 def negativeBinomialE(r: float, p: float) -> Maybe[NegativeBinomialDistribution] =
     """
     negativeBinomialE :: Double -> Double -> Maybe NegativeBinomialDistribution
     """
-    Just(NegativeBinomialDistribution(float(r), float(p))) if r > 0 and 0 < p <= 1 else nothing
+    (
+        Just(NegativeBinomialDistribution(float(r), float(p)))
+        if r > 0 and 0 < p <= 1
+        else nothing
+    )
 
 
 readable_function(negativeBinomial, 2)

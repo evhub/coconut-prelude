@@ -56,9 +56,24 @@ from prelude.base.show import showParen, showString, showsPrec
 from prelude.base.instances import defines, method, instance
 from prelude.base.io import IO
 from prelude.base.newtype import Wrapper
-from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right, Unit, maybe
+from prelude.base.types import (
+    Maybe,
+    Just,
+    Nothing,
+    nothing,
+    Either,
+    Left,
+    Right,
+    Unit,
+    maybe,
+)
 from prelude.typevars import TypeForm
-from prelude.util import _union_of as _variant_base, _union_variants as _cases, type_parts, field_types
+from prelude.util import (
+    _union_of as _variant_base,
+    _union_variants as _cases,
+    type_parts,
+    field_types,
+)
 from prelude.Control.Monad.Catch import throwM
 from prelude.Data.Aeson.Path import JSONPathElement, _element_path, _key_path
 from prelude.Data.Fixed import Fixed
@@ -151,7 +166,9 @@ def _arbitrary_value(size: int) -> T.Any =
     ])
 
 
-def _value_type_name(v: T.Any) -> str = type(v).__name__ if v `isinstance` Value else "a non-Value"
+def _value_type_name(v: T.Any) -> str = (
+    type(v).__name__ if v `isinstance` Value else "a non-Value"
+)
 
 
 def \object(pairs: T.Any = (), **kwargs: T.Any) -> Value =
@@ -161,7 +178,9 @@ def \object(pairs: T.Any = (), **kwargs: T.Any) -> Value =
     --  the values are converted with toJSON
     """
     Object(fd{str(k): toJSON(v) for k, v in items}) where:
-        items = list(pairs.items() if pairs `isinstance` _abc.Mapping else pairs) + list(kwargs.items())
+        items = list(pairs.items() if pairs `isinstance` _abc.Mapping else pairs) + list(
+            kwargs.items()
+        )
 
 
 def pair(key: str, value: T.Any) -> (str; Value) =
@@ -273,7 +292,9 @@ case def toJSON:
     case(None) = Null()
     case(x `isinstance` bool) = Bool(x)
     case(x if x `isinstance` float and _math.isnan(x)) = Null()
-    case(x if x `isinstance` float and _math.isinf(x)) = String("+inf" if x > 0 else "-inf")
+    case(
+        x if x `isinstance` float and _math.isinf(x)
+    ) = String("+inf" if x > 0 else "-inf")
     case(x `isinstance` (int, float)) = Number(x)
     case(x `isinstance` str) = String(x)
     case(Just(y)) = toJSON(y)
@@ -283,8 +304,12 @@ case def toJSON:
     case(x `isinstance` Wrapper) = toJSON(x.unwrap())
     case(x if x `hasattr` "_fields") = genericToJSON(defaultOptions, x)
     case(x `isinstance` _abc.Mapping) = _mapping_to_json(x)
-    case(x `isinstance` (frozenset, set)) = Array(tuple(map(toJSON, _sorted_if_possible(x))))
-    case(x `isinstance` _abc.Iterable if not x `isinstance` (bytes, bytearray)) = Array(tuple(map(toJSON, x)))
+    case(x `isinstance` (frozenset, set)) = Array(
+        tuple(map(toJSON, _sorted_if_possible(x)))
+    )
+    case(
+        x `isinstance` _abc.Iterable if not x `isinstance` (bytes, bytearray)
+    ) = Array(tuple(map(toJSON, x)))
     case(x):
         raise TypeError(f"no ToJSON instance for {type(x).__name__}")
 
@@ -298,7 +323,11 @@ def omitField(x: T.Any) -> bool =
 
 
 def _sorted_if_possible(xs: T.Any$[]) -> T.List[T.Any] =
-    sorted(xs) if all(x `isinstance` (int, float, str, Scientific) for x in xs) else list(xs)
+    (
+        sorted(xs)
+        if all(x `isinstance` (int, float, str, Scientific) for x in xs)
+        else list(xs)
+    )
 
 
 def genericToJSON(opts: Options, x: T.Any) -> Value =
@@ -324,7 +353,11 @@ def _encode_fields(opts: Options, x: T.Any) -> Value = (
 
 
 def _encode_variant(opts: Options, name: str, x: T.Any) -> Value:
-    if opts.allNullaryToStringTag and _all_nullary(_variant_base(type(x)) ?? type(x)) and not x._fields:
+    if (
+        opts.allNullaryToStringTag
+        and _all_nullary(_variant_base(type(x)) ?? type(x))
+        and not x._fields
+    ):
         return String(name)
     fields = _encode_fields(opts, x)
     return match opts.sumEncoding:
@@ -348,7 +381,9 @@ case def toJSONKey:
     case(x `isinstance` bool) = Just("true" if x else "false")
     case(x `isinstance` (int, float)) = Just(repr(x))
     case(x `isinstance` Wrapper) = toJSONKey(x.unwrap())
-    case(x if _variant_base(type(x)) is not None and _all_nullary(_variant_base(type(x)))) = Just(type(x).__name__)
+    case(
+        x if _variant_base(type(x)) is not None and _all_nullary(_variant_base(type(x)))
+    ) = Just(type(x).__name__)
     case(_) = nothing
 
 
@@ -364,7 +399,9 @@ def _mapping_to_json(m: T.Mapping[T.Any, T.Any]) -> Value = (
     )
 
 
-def _python_number(n: int | float | Scientific) -> int | float = float(n) if n `isinstance` Scientific else n
+def _python_number(n: int | float | Scientific) -> int | float = (
+    float(n) if n `isinstance` Scientific else n
+)
 
 
 def _plain(v: Value, number: T.Any -> T.Any = _python_number) -> T.Any:
@@ -431,7 +468,12 @@ def _dumps(v: Value, indent: int?) -> bytes:
 
 
 def _style(indent: int?) -> dict[str, T.Any] =
-    {"indent": indent, "separators": (",", ":" if indent is None else ": "), "ensure_ascii": False, "allow_nan": False}
+    {
+        "indent": indent,
+        "separators": (",", ":" if indent is None else ": "),
+        "ensure_ascii": False,
+        "allow_nan": False,
+    }
 
 
 case def _written:
@@ -441,17 +483,32 @@ case def _written:
         colon = ":" if indent is None else ": "
         inner = margin + " " * (indent ?? 0)
         _bracketed("{", "}", indent, margin, [
-            _json.dumps(k, ensure_ascii=False) + colon + _written(indent, inner, item) for k, item in items.items()
+            _json.dumps(k, ensure_ascii=False) + colon + _written(indent, inner, item)
+            for k, item in items.items()
         ])
     case(indent, margin, Array(elems) if elems) =
-        _bracketed("[", "]", indent, margin, [_written(indent, margin + " " * (indent ?? 0), e) for e in elems])
+        _bracketed(
+            "[",
+            "]",
+            indent,
+            margin,
+            [_written(indent, margin + " " * (indent ?? 0), e) for e in elems],
+        )
     case(
-        _, _, Number(n) if _plainest(n) `isinstance` Scientific
+        _,
+        _,
+        Number(n) if _plainest(n) `isinstance` Scientific
     ) = formatScientific(Generic(), nothing, T.cast(T.Any, n))
     case(indent, _, v) = _json.dumps(_plain(v, _dumpable), **_style(indent))
 
 
-def _bracketed(start: str, end: str, indent: int?, margin: str, items: T.List[str]) -> str =
+def _bracketed(
+    start: str,
+    end: str,
+    indent: int?,
+    margin: str,
+    items: T.List[str],
+) -> str =
     start + f",{gap}".join(["", *items])[1:] + ("" if indent is None else margin) + end where:
         gap = "" if indent is None else margin + " " * indent
 
@@ -489,7 +546,9 @@ def _type_name(tp: T.Any) -> str =
 
 
 def _mismatch(tp_name: str, expected: str, v: T.Any) -> Either =
-    Left(f"parsing {tp_name} failed, expected {expected}, but encountered {_value_type_name(v)}")
+    Left(
+        f"parsing {tp_name} failed, expected {expected}, but encountered {_value_type_name(v)}"
+    )
 
 
 def _sequence(results: Either$[]) -> Either =
@@ -530,17 +589,36 @@ case def _parse_as:
     """_parse, given tp's origin and args."""
     type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any, v: Value) -> Either
     case(origin `_is_value_type`, _, _, v) = (
-        Right(v) if v `isinstance` origin else _mismatch(_type_name(origin), origin.__name__, v)
+        Right(v)
+        if v `isinstance` origin
+        else _mismatch(_type_name(origin), origin.__name__, v)
     )
-    case(origin, args, _, v if origin `defines` "__parseJSON__") = method(origin, "__parseJSON__")(v, *args)
+    case(
+        origin,
+        args,
+        _,
+        v if origin `defines` "__parseJSON__"
+    ) = method(origin, "__parseJSON__")(v, *args)
     case(origin, _, _, v if origin is T.Any or origin is object) = Right(_plain(v))
     case(origin, _, tp, Null() if origin is type(None) or tp is None) = Right(None)
-    case(origin, _, tp, v if origin is type(None) or tp is None) = _mismatch("()", "Null", v)
+    case(
+        origin,
+        _,
+        tp,
+        v if origin is type(None) or tp is None
+    ) = _mismatch("()", "Null", v)
     case(==bool, _, _, Bool(b)) = Right(b)
     case(==bool, _, _, v) = _mismatch("Bool", "Bool", v)
-    case(==int, _, _, Number(n) if n `isinstance` Scientific) = _bounded(n).__bind__(_parse_integral)
+    case(
+        ==int,
+        _,
+        _,
+        Number(n) if n `isinstance` Scientific
+    ) = _bounded(n).__bind__(_parse_integral)
     case(==int, _, _, Number(n) if n `isinstance` int or n.is_integer()) = Right(int(n))
-    case(==int, _, _, Number(m)) = Left(f"parsing Int failed, unexpected floating number {m}")
+    case(==int, _, _, Number(m)) = Left(
+        f"parsing Int failed, unexpected floating number {m}"
+    )
     case(==int, _, _, v) = _mismatch("Int", "Number", v)
     case(==float, _, _, Number(f)) = Right(float(f))
     # (as toJSON writes the ones that JSON doesn't have)
@@ -561,20 +639,47 @@ case def _parse_as:
     case(==Either, _, _, _) = Left(
         'parsing Either failed, expected an object with a single property "Left" or "Right"'
     )
-    case(origin `_is_array_type`, args, tp, Array(elems)) = _parse_array(tp, origin, args, elems)
+    case(
+        origin `_is_array_type`,
+        args,
+        tp,
+        Array(elems),
+    ) = _parse_array(tp, origin, args, elems)
     case(origin `_is_array_type`, _, tp, v) = _mismatch(_type_name(tp), "Array", v)
-    case(origin, args, _, Object(items) if origin in _MAPPINGS) = _parse_mapping(args, items)
+    case(
+        origin,
+        args,
+        _,
+        Object(items) if origin in _MAPPINGS
+    ) = _parse_mapping(args, items)
     # (keys that aren't text are written as an Array of pairs)
-    case(origin, (key_tp, value_tp), _, Array(elems) if origin in _MAPPINGS and key_tp not in (str, int)) =
+    case(
+        origin,
+        (key_tp, value_tp),
+        _,
+        Array(elems) if origin in _MAPPINGS and key_tp not in (str, int)
+    ) =
         _parse(T.List[T.Tuple[key_tp, value_tp]], Array(elems)) |> fmap$(dict)
-    case(origin, _, tp, v if origin in _MAPPINGS) = _mismatch(_type_name(tp), "Object", v)
-    case(origin, args, _, v if origin `_is_subclass` Wrapper) = _parse(_wrapped(origin, args), v) |> fmap$(origin)
+    case(
+        origin,
+        _,
+        tp,
+        v if origin in _MAPPINGS
+    ) = _mismatch(_type_name(tp), "Object", v)
+    case(
+        origin,
+        args,
+        _,
+        v if origin `_is_subclass` Wrapper
+    ) = _parse(_wrapped(origin, args), v) |> fmap$(origin)
     case(_, _, tp, v if _is_data(tp)) = genericParseJSON(defaultOptions, tp, v)
     case(_, _, tp, _):
         raise TypeError("no FromJSON instance for " + _type_name(tp))
 
 
-def _is_subclass(origin: T.Any, cls: type) -> bool = origin `isinstance` type and origin `issubclass` cls
+def _is_subclass(origin: T.Any, cls: type) -> bool = (
+    origin `isinstance` type and origin `issubclass` cls
+)
 
 
 def _wrapped(newtype: T.Any, args: T.Tuple[T.Any, ...]) -> T.Any =
@@ -602,7 +707,11 @@ case def _bounded:
 
 
 def _parse_integral(n: T.Any) -> Either =
-    Right(int(n)) if isInteger(n) else Left(f"parsing Int failed, unexpected floating number {n}")
+    (
+        Right(int(n))
+        if isInteger(n)
+        else Left(f"parsing Int failed, unexpected floating number {n}")
+    )
 
 
 case def _exact:
@@ -631,7 +740,9 @@ def _parse_union(tp: T.Any, args: T.Tuple[T.Any, ...], v: Value) -> Either =
 def _parse_either(args: T.Tuple[T.Any, ...], items: T.Mapping[str, Value]) -> Either = (
     _at('.Left', _parse(args[0] if args else T.Any, items["Left"])) |> fmap$(Left)
     if "Left" in items
-    else _at('.Right', _parse(args[1] if len(args) > 1 else T.Any, items["Right"])) |> fmap$(Right)
+    else _at(
+        '.Right', _parse(args[1] if len(args) > 1 else T.Any, items["Right"])
+    ) |> fmap$(Right)
 )
 
 
@@ -642,15 +753,28 @@ _MAPPINGS = (dict, _abc.Mapping, frozendict)
 
 case def _parse_array:
     """Parse the elements of an Array at tp, whose origin and args are given."""
-    type(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], elems: T.Tuple[Value, ...]) -> Either
+    type(
+        tp: T.Any,
+        origin: T.Any,
+        args: T.Tuple[T.Any, ...],
+        elems: T.Tuple[Value, ...],
+    ) -> Either
     # a homogeneous tuple, T.Tuple[A, ...]
-    case(_, ==tuple, (elem_tp, ==Ellipsis), elems) = _parse_elems([elem_tp] * len(elems), elems) |> fmap$(tuple)
+    case(_, ==tuple, (elem_tp, ==Ellipsis), elems) = (
+        _parse_elems([elem_tp] * len(elems), elems) |> fmap$(tuple)
+    )
     case(_, ==tuple, args, elems if args and len(args) != len(elems)) = Left(
         f"parsing {len(args)}-tuple failed, expected an array of length {len(args)}, but encountered an array of length {len(elems)}"
     )
-    case(_, ==tuple, args, elems) = _parse_elems(list(args) or [T.Any] * len(elems), elems) |> fmap$(tuple)
+    case(_, ==tuple, args, elems) = (
+        _parse_elems(list(args) or [T.Any] * len(elems), elems) |> fmap$(tuple)
+    )
     case(_, origin, args, elems) = _parse_elems([args[0] if args else T.Any] * len(elems), elems) |> fmap$(
-        origin if origin in (list, frozenset, set) else list if origin in _SEQUENCES else frozenset
+        origin
+        if origin in (list, frozenset, set)
+        else list
+        if origin in _SEQUENCES
+        else frozenset
     )
 
 
@@ -667,7 +791,8 @@ case def fromJSONKey:
     """
     type(tp: T.Any, key: str) -> Either
     case(
-        tp, key if type_parts(tp)[0] `defines` "__parseJSONKey__"
+        tp,
+        key if type_parts(tp)[0] `defines` "__parseJSONKey__"
     ) = method(type_parts(tp)[0], "__parseJSONKey__")(key)
     case(==bool, key) = {"true": Right(True), "false": Right(False)}.get(
         key, Left(f"parsing Bool failed, cannot parse key {key!r} into Bool")
@@ -675,7 +800,11 @@ case def fromJSONKey:
     case(tp, key if tp `_is_subclass` int or tp is float) = (
         safe_call(tp, key)
         |> fmap$(Right)
-        |> .result_or(Left(f"parsing {_haskell_names.get(tp, tp.__name__)} failed, could not parse key {key!r}"))
+        |> .result_or(
+            Left(
+                f"parsing {_haskell_names.get(tp, tp.__name__)} failed, could not parse key {key!r}"
+            )
+        )
     )
     case(tp, key if type_parts(tp)[0] `_is_subclass` Wrapper) = (
         fromJSONKey(_wrapped(*type_parts(tp)), key) |> fmap$(type_parts(tp)[0])
@@ -713,24 +842,42 @@ def genericParseJSON[A](opts: Options, tp: TypeForm[A], v: Value) -> Either[str,
         origin, args = type_parts(tp)
 
 
-def _parse_data(opts: Options, cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any, v: Value) -> Either:
+def _parse_data(
+    opts: Options,
+    cls: T.Any,
+    args: T.Tuple[T.Any, ...],
+    owner: T.Any,
+    v: Value,
+) -> Either:
     """A data type (or a variant of the union owner) from an Object of its fields."""
     types = field_types(cls, args, owner)
     if opts.unwrapUnaryRecords and len(types) == 1 and _variant_base(cls) is None:
         return _parse(types[cls._fields[0]], v) |> fmap$(cls)
     if not v `isinstance` Object:
         return _mismatch(cls.__name__, "Object", v)
-    unknown = v.items.keys() - {*map(opts.fieldLabelModifier, types), _tag_field(opts.sumEncoding)}
+    unknown = v.items.keys() - {
+        *map(opts.fieldLabelModifier, types), _tag_field(opts.sumEncoding)
+    }
     if opts.rejectUnknownFields and unknown:
-        return Left(f"parsing {cls.__name__} failed, unknown fields: {sorted(unknown)!r}")
+        return Left(
+            f"parsing {cls.__name__} failed, unknown fields: {sorted(unknown)!r}"
+        )
     fields = (_parse_field(opts, cls, tp, v.items, name) for name, tp in types.items())
     return _sequence(fields) |> fmap$(values => cls(*values))
 
 
-def _tag_field(encoding: SumEncoding) -> str? = encoding.tagFieldName if encoding `isinstance` TaggedObject else None
+def _tag_field(encoding: SumEncoding) -> str? = (
+    encoding.tagFieldName if encoding `isinstance` TaggedObject else None
+)
 
 
-def _parse_field(opts: Options, cls: T.Any, tp: T.Any, items: T.Mapping[str, Value], name: str) -> Either:
+def _parse_field(
+    opts: Options,
+    cls: T.Any,
+    tp: T.Any,
+    items: T.Mapping[str, Value],
+    name: str,
+) -> Either:
     """The field called name (of type tp) of a cls, from the items of an Object."""
     label = opts.fieldLabelModifier(name)
     if label in items:
@@ -747,39 +894,68 @@ def omittedField[A](tp: TypeForm[A]) -> Maybe[A] =
     omittedField :: FromJSON a => Maybe a
     -- what a missing field of type tp is, if it can be missing
     """
-    nothing if not _is_optional(tp) else Just(T.cast(T.Any, nothing if type_parts(tp)[0] in (Maybe, Just) else None))
+    (
+        nothing
+        if not _is_optional(tp)
+        else Just(T.cast(T.Any, nothing if type_parts(tp)[0] in (Maybe, Just) else None))
+    )
 
 
 def _parse_variant(
-    opts: Options, base: T.Any, args: T.Tuple[T.Any, ...], classes: T.Tuple[T.Any, ...], v: Value
+    opts: Options,
+    base: T.Any,
+    args: T.Tuple[T.Any, ...],
+    classes: T.Tuple[T.Any, ...],
+    v: Value,
 ) -> Either:
     """A union, by the name of its variant, however opts say that's written."""
     variants = {opts.constructorTagModifier(cls.__name__): cls for cls in classes}
-    if opts.allNullaryToStringTag and _all_nullary(base) and v `isinstance` String and v.text in variants:
+    if (
+        opts.allNullaryToStringTag
+        and _all_nullary(base)
+        and v `isinstance` String
+        and v.text in variants
+    ):
         return Right(variants[v.text]())
     if opts.sumEncoding `isinstance` UntaggedValue:
         return _parse_untagged(opts, base, args, variants, v)
     match _untag(opts.sumEncoding, v):
         case (name, contents) if name in variants:
             return _parse_data(
-                opts, variants[name], args, base, contents if variants[name]._fields else emptyObject
+                opts,
+                variants[name],
+                args,
+                base,
+                contents if variants[name]._fields else emptyObject,
             )
         case _:
-            return Left(f"parsing {base.__name__} failed, expected one of the tags {sorted(variants)!r}")
+            return Left(
+                f"parsing {base.__name__} failed, expected one of the tags {sorted(variants)!r}"
+            )
 
 
 case def _untag:
     """The name of the variant that v says it is, and the Value holding its fields, if v has the form for it."""
     type(encoding: SumEncoding, v: Value) -> (str; Value)?
-    case(TaggedObject(tag, _), Object(items) if tag in items and items[tag] `isinstance` String) =
+    case(
+        TaggedObject(tag, _),
+        Object(items) if tag in items and items[tag] `isinstance` String
+    ) =
         (items[tag].text, Object(items))
-    case(ObjectWithSingleField(), Object(items) if len(items) == 1) = tuple(items.items())[0]
+    case(
+        ObjectWithSingleField(),
+        Object(items) if len(items) == 1
+    ) = tuple(items.items())[0]
     case(TwoElemArray(), Array((String(name), contents))) = (name, contents)
     case(_, _) = None
 
 
 def _parse_untagged(
-    opts: Options, base: T.Any, args: T.Tuple[T.Any, ...], variants: T.Mapping[str, T.Any], v: Value
+    opts: Options,
+    base: T.Any,
+    args: T.Tuple[T.Any, ...],
+    variants: T.Mapping[str, T.Any],
+    v: Value,
 ) -> Either =
     """The first variant that v can be."""
     next(successes, None) ?? Left(f"parsing {base.__name__} failed, no variant matched {_value_type_name(v)}") where:
@@ -899,7 +1075,9 @@ def throwDecode(tp: T.Any, s: bytes | str) -> T.Any =
     """
     throwDecode :: (FromJSON a, MonadThrow m) => ByteString -> m a
     """
-    eitherDecode(tp, s) |> (r => pure(r.x) if r `isinstance` Right else throwM(AesonException(r.x)))
+    eitherDecode(tp, s) |> (
+        r => pure(r.x) if r `isinstance` Right else throwM(AesonException(r.x))
+    )
 
 
 throwDecodeStrict = throwDecode
@@ -986,7 +1164,11 @@ def withText(name: str, func: str -> Either, v: Value) -> Either =
     _with(name, String, func, v)
 
 
-def withScientific(name: str, func: (int | float | Scientific) -> Either, v: Value) -> Either =
+def withScientific(
+    name: str,
+    func: (int | float | Scientific) -> Either,
+    v: Value,
+) -> Either =
     """
     withScientific :: String -> (Scientific -> Parser a) -> Value -> Parser a
     """
@@ -1064,23 +1246,43 @@ operator <?>
 (<?>) = withPath
 
 
-def explicitParseField(parser: Value -> Either, obj: T.Mapping[str, Value], key: str) -> Either =
+def explicitParseField(
+    parser: Value -> Either,
+    obj: T.Mapping[str, Value],
+    key: str,
+) -> Either =
     """
     explicitParseField :: (Value -> Parser a) -> Object -> Key -> Parser a
     -- the key's value, parsed with parser
     """
-    _at(_key_path(key), parser(obj[key])) if key in obj else Left(f'key "{key}" not found')
+    (
+        _at(_key_path(key), parser(obj[key]))
+        if key in obj
+        else Left(f'key "{key}" not found')
+    )
 
 
-def explicitParseFieldMaybe(parser: Value -> Either, obj: T.Mapping[str, Value], key: str) -> Either =
+def explicitParseFieldMaybe(
+    parser: Value -> Either,
+    obj: T.Mapping[str, Value],
+    key: str,
+) -> Either =
     """
     explicitParseFieldMaybe :: (Value -> Parser a) -> Object -> Key -> Parser (Maybe a)
     -- Nothing if the key is missing or null
     """
-    Right(nothing) if obj.get(key) `isinstance` Null else explicitParseFieldMaybe_(parser, obj, key)
+    (
+        Right(nothing)
+        if obj.get(key) `isinstance` Null
+        else explicitParseFieldMaybe_(parser, obj, key)
+    )
 
 
-def explicitParseFieldMaybe_(parser: Value -> Either, obj: T.Mapping[str, Value], key: str) -> Either =
+def explicitParseFieldMaybe_(
+    parser: Value -> Either,
+    obj: T.Mapping[str, Value],
+    key: str,
+) -> Either =
     """
     explicitParseFieldMaybe' :: (Value -> Parser a) -> Object -> Key -> Parser (Maybe a)
     -- Nothing if the key is missing
@@ -1088,7 +1290,11 @@ def explicitParseFieldMaybe_(parser: Value -> Either, obj: T.Mapping[str, Value]
     explicitParseField(parser, obj, key) |> fmap$(Just) if key in obj else Right(nothing)
 
 
-def field[A](obj: T.Mapping[str, Value], key: str, tp: TypeForm[A] = T.Any) -> Either[str, A] =
+def field[A](
+    obj: T.Mapping[str, Value],
+    key: str,
+    tp: TypeForm[A] = T.Any,
+) -> Either[str, A] =
     """
     (.:) :: FromJSON a => Object -> Key -> Parser a
     -- the key's value, parsed at tp (plain Python by default)
@@ -1096,7 +1302,11 @@ def field[A](obj: T.Mapping[str, Value], key: str, tp: TypeForm[A] = T.Any) -> E
     explicitParseField(_parse$(tp), obj, key)
 
 
-def fieldMaybe[A](obj: T.Mapping[str, Value], key: str, tp: TypeForm[A] = T.Any) -> Either[str, Maybe[A]] =
+def fieldMaybe[A](
+    obj: T.Mapping[str, Value],
+    key: str,
+    tp: TypeForm[A] = T.Any,
+) -> Either[str, Maybe[A]] =
     """
     (.:?) :: FromJSON a => Object -> Key -> Parser (Maybe a)
     -- Nothing if the key is missing or null
@@ -1104,7 +1314,11 @@ def fieldMaybe[A](obj: T.Mapping[str, Value], key: str, tp: TypeForm[A] = T.Any)
     explicitParseFieldMaybe(_parse$(tp), obj, key)
 
 
-def fieldMaybe_[A](obj: T.Mapping[str, Value], key: str, tp: TypeForm[A] = T.Any) -> Either[str, Maybe[A]] =
+def fieldMaybe_[A](
+    obj: T.Mapping[str, Value],
+    key: str,
+    tp: TypeForm[A] = T.Any,
+) -> Either[str, Maybe[A]] =
     """
     (.:!) :: FromJSON a => Object -> Key -> Parser (Maybe a)
     -- Nothing if the key is missing (a null has to parse as a tp)
@@ -1112,7 +1326,11 @@ def fieldMaybe_[A](obj: T.Mapping[str, Value], key: str, tp: TypeForm[A] = T.Any
     explicitParseFieldMaybe_(_parse$(tp), obj, key)
 
 
-def fieldOmit[A](obj: T.Mapping[str, Value], key: str, tp: TypeForm[A]) -> Either[str, A] =
+def fieldOmit[A](
+    obj: T.Mapping[str, Value],
+    key: str,
+    tp: TypeForm[A],
+) -> Either[str, A] =
     """
     (.:?=) :: FromJSON a => Object -> Key -> Parser a
     -- the omittedField of tp if the key is missing or null
@@ -1140,7 +1358,11 @@ def listParser(parser: Value -> Either, v: Value) -> Either =
     """
     listParser :: (Value -> Parser a) -> Value -> Parser [a]
     """
-    withArray("[]", xs => _sequence(parseIndexedJSON(parser, i, x) for i, x in enumerate(xs)), v)
+    withArray(
+        "[]",
+        xs => _sequence(parseIndexedJSON(parser, i, x) for i, x in enumerate(xs)),
+        v,
+    )
 
 
 operator .!=
@@ -1163,7 +1385,9 @@ def _parse_text(name: str, parser: str -> Maybe[T.Any], text: str) -> Either =
         case Nothing() = Left(f"could not parse {name}: {text!r}")
 
 
-def _parse_iso(tp: T.Any, text: str) -> Maybe[T.Any] = iso8601ParseM(tp, text) `asTypeOf` nothing
+def _parse_iso(tp: T.Any, text: str) -> Maybe[T.Any] = (
+    iso8601ParseM(tp, text) `asTypeOf` nothing
+)
 
 
 @instance(Day, TimeOfDay, LocalTime, Month, CalendarDiffDays, CalendarDiffTime)
@@ -1175,10 +1399,14 @@ class _ISO8601JSON:
     def __toJSON__(self) -> Value = String(iso8601Show(self))
 
     @classmethod
-    def __parseJSONKey__(cls, text: str) -> Either = _parse_text(cls.__name__, _parse_iso$(cls), text)
+    def __parseJSONKey__(cls, text: str) -> Either = _parse_text(
+        cls.__name__, _parse_iso$(cls), text
+    )
 
     @classmethod
-    def __parseJSON__(cls, v: Value) -> Either = withText(cls.__name__, fromJSONKey$(cls), v)
+    def __parseJSON__(cls, v: Value) -> Either = withText(
+        cls.__name__, fromJSONKey$(cls), v
+    )
 
 
 def _parse_zoned(text: str) -> Maybe[ZonedTime] =
@@ -1193,10 +1421,14 @@ class _ZonedTimeJSON:
     def __toJSON__(self) -> Value = String(_ZonedTimeJSON.__toJSONKey__(self))
 
     @staticmethod
-    def __parseJSONKey__(text: str) -> Either = _parse_text("ZonedTime", _parse_zoned, text)
+    def __parseJSONKey__(text: str) -> Either = _parse_text(
+        "ZonedTime", _parse_zoned, text
+    )
 
     @staticmethod
-    def __parseJSON__(v: Value) -> Either = withText("ZonedTime", fromJSONKey$(ZonedTime), v)
+    def __parseJSON__(v: Value) -> Either = withText(
+        "ZonedTime", fromJSONKey$(ZonedTime), v
+    )
 
 
 @instance(UTCTime)
@@ -1215,7 +1447,11 @@ class _UTCTimeJSON:
 
 def _number(x: _Fraction) -> Value =
     """The Number for x, or the nearest one to it if its digits never end."""
-    Number(x.numerator if x.denominator == 1 else maybe(float(x), _simplest, _terminating(x)))
+    Number(
+        x.numerator
+        if x.denominator == 1
+        else maybe(float(x), _simplest, _terminating(x))
+    )
 
 
 @instance(Scientific)
@@ -1225,10 +1461,14 @@ class _ScientificJSON:
     def __toJSON__(self) -> Value = Number(_plainest(T.cast(Scientific, self)))
 
     @staticmethod
-    def __parseJSONKey__(text: str) -> Either = _parse_text("Scientific", _from_text, text)
+    def __parseJSONKey__(text: str) -> Either = _parse_text(
+        "Scientific", _from_text, text
+    )
 
     @staticmethod
-    def __parseJSON__(v: Value) -> Either = withScientific("Scientific", _as_scientific ..> Right, v)
+    def __parseJSON__(v: Value) -> Either = withScientific(
+        "Scientific", _as_scientific ..> Right, v
+    )
 
 
 @instance(DiffTime, NominalDiffTime)
@@ -1240,7 +1480,11 @@ class _DiffTimeJSON:
     @classmethod
     def __parseJSON__(cls, v: Value) -> Either =
         withScientific(cls.__name__, _exact ..> fmap$(to_diff_time), v) where:
-            to_diff_time: T.Any = secondsToDiffTime if cls `issubclass` DiffTime else secondsToNominalDiffTime
+            to_diff_time: T.Any = (
+                secondsToDiffTime
+                if cls `issubclass` DiffTime
+                else secondsToNominalDiffTime
+            )
 
 
 deriveJSON(defaultOptions._replace(constructorTagModifier=.lower()))(DayOfWeek)
@@ -1251,13 +1495,18 @@ class _FixedJSON:
     def __toJSON__(self) -> Value = _number(_Fraction(T.cast(Fixed, self)))
 
     @classmethod
-    def __parseJSON__(cls, v: Value) -> Either = withScientific(cls.__name__, _exact ..> fmap$(cls), v)
+    def __parseJSON__(cls, v: Value) -> Either = withScientific(
+        cls.__name__, _exact ..> fmap$(cls), v
+    )
 
 
 @instance(_Fraction)
 class _RatioJSON:
     def __toJSON__(self) -> Value =
-        \object(numerator=T.cast(_Fraction, self).numerator, denominator=T.cast(_Fraction, self).denominator)
+        \object(
+            numerator=T.cast(_Fraction, self).numerator,
+            denominator=T.cast(_Fraction, self).denominator,
+        )
 
     @staticmethod
     def __parseJSON__(v: Value) -> Either =
@@ -1277,7 +1526,9 @@ class _NonEmptyJSON:
     def __toJSON__(self) -> Value = toJSON([self.head, *self.tail])  # type: ignore
 
     @staticmethod
-    def __parseJSON__(v: Value, tp: T.Any = T.Any) -> Either = _parse(T.List[tp], v).__bind__(_nonempty)
+    def __parseJSON__(v: Value, tp: T.Any = T.Any) -> Either = _parse(
+        T.List[tp], v
+    ).__bind__(_nonempty)
 
 
 case def _nonempty:
@@ -1291,7 +1542,9 @@ class _SeqJSON:
     def __toJSON__(self) -> Value = toJSON(tuple(T.cast(T.Any, self)))
 
     @staticmethod
-    def __parseJSON__(v: Value, tp: T.Any = T.Any) -> Either = _parse(T.List[tp], v) |> fmap$(xs => Seq(*xs))
+    def __parseJSON__(v: Value, tp: T.Any = T.Any) -> Either = (
+        _parse(T.List[tp], v) |> fmap$(xs => Seq(*xs))
+    )
 
 
 @instance(Node)
@@ -1329,7 +1582,17 @@ def _parse_these(a: T.Any, b: T.Any, obj: T.Mapping[str, Value]) -> Either =
 
 
 def _parse_version(text: str) -> Maybe[Version] =
-    next((Just(version) for version, rest in readP_to_S(parseVersion, text) if not rest), None) ?? nothing
+    (
+        next(
+            (
+                Just(version)
+                for version, rest in readP_to_S(parseVersion, text)
+                if not rest
+            ),
+            None,
+        )
+        ?? nothing
+    )
 
 
 @instance(Version)
@@ -1339,7 +1602,9 @@ class _VersionJSON:
     def __toJSON__(self) -> Value = String(showVersion(T.cast(Version, self)))
 
     @staticmethod
-    def __parseJSONKey__(text: str) -> Either = _parse_text("Version", _parse_version, text)
+    def __parseJSONKey__(text: str) -> Either = _parse_text(
+        "Version", _parse_version, text
+    )
 
     @staticmethod
     def __parseJSON__(v: Value) -> Either = withText("Version", fromJSONKey$(Version), v)

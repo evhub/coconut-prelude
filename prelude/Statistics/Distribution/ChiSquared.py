@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x55ca1839
+# __coconut_hash__ = 0xe5d9d4f8
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/ChiSquared.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -104,118 +104,119 @@ from prelude.Numeric.SpecFunctions import digamma  #12 (line in Coconut source)
 from prelude.Numeric.SpecFunctions import incompleteGamma  #12 (line in Coconut source)
 from prelude.Numeric.SpecFunctions import invIncompleteGamma  #12 (line in Coconut source)
 from prelude.Numeric.SpecFunctions import logGamma  #12 (line in Coconut source)
-from prelude.Statistics.Distribution import ContDistr  #13 (line in Coconut source)
-from prelude.Statistics.Internal import required  #14 (line in Coconut source)
-from prelude.Statistics.Internal import shown  #14 (line in Coconut source)
-from prelude.System.Random.MWC.Distributions import chiSquare as _chiSquare  #15 (line in Coconut source)
+from prelude.Statistics.Distribution import ContDistr  #19 (line in Coconut source)
+from prelude.Statistics.Internal import required  #20 (line in Coconut source)
+from prelude.Statistics.Internal import shown  #20 (line in Coconut source)
+from prelude.System.Random.MWC.Distributions import chiSquare as _chiSquare  #21 (line in Coconut source)
 
 
-class ChiSquared(_coconut.typing.NamedTuple("ChiSquared", [("chiSquaredNDF", 'int')]), ContDistr):  #18 (line in Coconut source)
+class ChiSquared(_coconut.typing.NamedTuple("ChiSquared", [("chiSquaredNDF", 'int')]), ContDistr):  #24 (line in Coconut source)
     """
     newtype ChiSquared = ChiSquared {chiSquaredNDF :: Int}
-    """  #21 (line in Coconut source)
+    """  #27 (line in Coconut source)
 
-    __slots__ = ()  #18 (line in Coconut source)
-    _coconut_is_data = True  #18 (line in Coconut source)
-    __match_args__ = ('chiSquaredNDF',)  #18 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #18 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #18 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #18 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #18 (line in Coconut source)
-    def __eq__(self, other):  #18 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #18 (line in Coconut source)
-    def __hash__(self):  #18 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #18 (line in Coconut source)
-    if not TYPE_CHECKING:  #18 (line in Coconut source)
-        chiSquaredNDF: int  #18 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #18 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #18 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #18 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #18 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #18 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (chiSquaredNDF,) = _coconut.data_field_getters(1)  #18 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #18 (line in Coconut source)
+    __slots__ = ()  #24 (line in Coconut source)
+    _coconut_is_data = True  #24 (line in Coconut source)
+    __match_args__ = ('chiSquaredNDF',)  #24 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #24 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #24 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #24 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #24 (line in Coconut source)
+    def __eq__(self, other):  #24 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #24 (line in Coconut source)
+    def __hash__(self):  #24 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #24 (line in Coconut source)
+    if not TYPE_CHECKING:  #24 (line in Coconut source)
+        chiSquaredNDF: int  #24 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #24 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #24 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #24 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #24 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #24 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (chiSquaredNDF,) = _coconut.data_field_getters(1)  #24 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
 
-    @_coconut_tco  #23 (line in Coconut source)
-    def __cumulative__(self, x: float) -> float:  #23 (line in Coconut source)
-        if x <= 0:  #24 (line in Coconut source)
-            return 0.0  #24 (line in Coconut source)
-        return _coconut_tail_call_of(incompleteGamma)(self.chiSquaredNDF / 2, x / 2)  #24 (line in Coconut source)
-
-
-    @_coconut_tco  #26 (line in Coconut source)
-    def __complCumulative__(self, x: float) -> float:  #26 (line in Coconut source)
-        if x <= 0:  #27 (line in Coconut source)
-            return 1.0  #27 (line in Coconut source)
-        return _coconut_tail_call_of(complIncompleteGamma)(self.chiSquaredNDF / 2, x / 2)  #27 (line in Coconut source)
+    @_coconut_tco  #29 (line in Coconut source)
+    def __cumulative__(self, x: float) -> float:  #29 (line in Coconut source)
+        if x <= 0:  #30 (line in Coconut source)
+            return 0.0  #30 (line in Coconut source)
+        return _coconut_tail_call_of(incompleteGamma)(self.chiSquaredNDF / 2, x / 2)  #30 (line in Coconut source)
 
 
-    def __logDensity__(self, x: float) -> float:  #29 (line in Coconut source)
-        _coconut_where_half_0 = self.chiSquaredNDF / 2  #31 (line in Coconut source)
-
-        return -_math.inf if x <= 0 else _math.log(x) * (_coconut_where_half_0 - 1) - x / 2 - logGamma(_coconut_where_half_0) - _math.log(2) * _coconut_where_half_0  #30 (line in Coconut source)
-
-
-    def __quantile__(self, p: float) -> float:  #33 (line in Coconut source)
-        return 2 * invIncompleteGamma(self.chiSquaredNDF / 2, p)  #33 (line in Coconut source)
+    @_coconut_tco  #32 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #32 (line in Coconut source)
+        if x <= 0:  #33 (line in Coconut source)
+            return 1.0  #33 (line in Coconut source)
+        return _coconut_tail_call_of(complIncompleteGamma)(self.chiSquaredNDF / 2, x / 2)  #33 (line in Coconut source)
 
 
-    def __mean__(self) -> float:  #35 (line in Coconut source)
-        return float(self.chiSquaredNDF)  #35 (line in Coconut source)
+    def __logDensity__(self, x: float) -> float:  #35 (line in Coconut source)
+        _coconut_where_half_0 = self.chiSquaredNDF / 2  #37 (line in Coconut source)
+
+        return -_math.inf if x <= 0 else _math.log(x) * (_coconut_where_half_0 - 1) - x / 2 - logGamma(_coconut_where_half_0) - _math.log(2) * _coconut_where_half_0  #36 (line in Coconut source)
 
 
-    def __variance__(self) -> float:  #37 (line in Coconut source)
-        return 2.0 * self.chiSquaredNDF  #37 (line in Coconut source)
+    def __quantile__(self, p: float) -> float:  #39 (line in Coconut source)
+        return 2 * invIncompleteGamma(  #39 (line in Coconut source)
+            self.chiSquaredNDF / 2, p)  #40 (line in Coconut source)
 
 
-    def __entropy__(self) -> float:  #39 (line in Coconut source)
-        _coconut_where_half_1 = self.chiSquaredNDF / 2  #41 (line in Coconut source)
-
-        return _coconut_where_half_1 + _math.log(2) + logGamma(_coconut_where_half_1) + (1 - _coconut_where_half_1) * digamma(_coconut_where_half_1)  #40 (line in Coconut source)
+    def __mean__(self) -> float:  #43 (line in Coconut source)
+        return float(self.chiSquaredNDF)  #43 (line in Coconut source)
 
 
-    @_coconut_tco  #43 (line in Coconut source)
-    def __genContVar__(self, gen: T.Any) -> T.Any:  #43 (line in Coconut source)
-        return _coconut_tail_call_of(_chiSquare)(self.chiSquaredNDF, gen)  #43 (line in Coconut source)
+    def __variance__(self) -> float:  #45 (line in Coconut source)
+        return 2.0 * self.chiSquaredNDF  #45 (line in Coconut source)
 
 
-    @_coconut_tco  #45 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #45 (line in Coconut source)
-        return _coconut_tail_call_of(shown("chiSquared", *self))(d)  #45 (line in Coconut source)
+    def __entropy__(self) -> float:  #47 (line in Coconut source)
+        _coconut_where_half_1 = self.chiSquaredNDF / 2  #49 (line in Coconut source)
+
+        return _coconut_where_half_1 + _math.log(2) + logGamma(_coconut_where_half_1) + (1 - _coconut_where_half_1) * digamma(_coconut_where_half_1)  #48 (line in Coconut source)
+
+
+    @_coconut_tco  #51 (line in Coconut source)
+    def __genContVar__(self, gen: T.Any) -> T.Any:  #51 (line in Coconut source)
+        return _coconut_tail_call_of(_chiSquare)(self.chiSquaredNDF, gen)  #51 (line in Coconut source)
+
+
+    @_coconut_tco  #53 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #53 (line in Coconut source)
+        return _coconut_tail_call_of(shown("chiSquared", *self))(d)  #53 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('chiSquaredNDF',))  #45 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('chiSquaredNDF',))  #53 (line in Coconut source)
 
-@_coconut_tco  #48 (line in Coconut source)
-def chiSquared(n: int) -> ChiSquared:  #48 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def chiSquared(n: int) -> ChiSquared:  #56 (line in Coconut source)
     """
     chiSquared :: Int -> ChiSquared
     -- the number of degrees of freedom
-    """  #52 (line in Coconut source)
-    return _coconut_tail_call_of(required)(f"chiSquared: N.D.F. must be positive. Got {n}", chiSquaredE(n))  #53 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    return _coconut_tail_call_of(required)(f"chiSquared: N.D.F. must be positive. Got {n}", chiSquaredE(n))  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(chiSquared)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(chiSquared)  #56 (line in Coconut source)
 
 
-@_coconut_tco  #56 (line in Coconut source)
-def chiSquaredE(n: int) -> Maybe[ChiSquared]:  #56 (line in Coconut source)
+@_coconut_tco  #64 (line in Coconut source)
+def chiSquaredE(n: int) -> Maybe[ChiSquared]:  #64 (line in Coconut source)
     """
     chiSquaredE :: Int -> Maybe ChiSquared
-    """  #59 (line in Coconut source)
-    if n > 0:  #60 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(ChiSquared(n))  #60 (line in Coconut source)
-    return nothing  #60 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    if n > 0:  #68 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(ChiSquared(n))  #68 (line in Coconut source)
+    return nothing  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(chiSquaredE)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(chiSquaredE)  #64 (line in Coconut source)
 
 
-readable_function(chiSquared, 1)  #63 (line in Coconut source)
+readable_function(chiSquared, 1)  #71 (line in Coconut source)
 
 
-__all__ = [  #66 (line in Coconut source)
-    "ChiSquared",  #67 (line in Coconut source)
-    "chiSquared",  #68 (line in Coconut source)
-    "chiSquaredE"]  #69 (line in Coconut source)
+__all__ = [  #74 (line in Coconut source)
+    "ChiSquared",  #75 (line in Coconut source)
+    "chiSquared",  #76 (line in Coconut source)
+    "chiSquaredE"]  #77 (line in Coconut source)

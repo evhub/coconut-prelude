@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x42fc3c80
+# __coconut_hash__ = 0x940e547d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Monoid/SemiDirectProduct.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -146,91 +146,93 @@ class Semi(_coconut_data_fields_Semi[_coconut_typevar_S_0, _coconut_typevar_M_0]
         __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
 
     def __mappend__(self, other: Semi[_coconut_typevar_S_0, _coconut_typevar_M_0]) -> Semi[_coconut_typevar_S_0, _coconut_typevar_M_0]:  #21 (line in Coconut source)
-        return Semi(mappend(self.value, act(self.action, other.value)), mappend(self.action, other.action))  #22 (line in Coconut source)
+        return Semi(  #22 (line in Coconut source)
+            mappend(self.value, act(self.action, other.value)),  #23 (line in Coconut source)
+            mappend(self.action, other.action))  #24 (line in Coconut source)
 
 
-    @staticmethod  #24 (line in Coconut source)
-    def __mempty__() -> Semi[T.Any, T.Any]:  #25 (line in Coconut source)
-        return Semi(mempty, mempty)  #25 (line in Coconut source)
+    @staticmethod  #27 (line in Coconut source)
+    def __mempty__() -> Semi[T.Any, T.Any]:  #28 (line in Coconut source)
+        return Semi(mempty, mempty)  #28 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'action'))  #25 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'action'))  #28 (line in Coconut source)
 
-_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #28 (line in Coconut source)
-_coconut_typevar_M_1 = _coconut.typing.TypeVar("_coconut_typevar_M_1", infer_variance=True)  #28 (line in Coconut source)
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #31 (line in Coconut source)
+_coconut_typevar_M_1 = _coconut.typing.TypeVar("_coconut_typevar_M_1", infer_variance=True)  #31 (line in Coconut source)
 
-def unSemi(x: Semi[_coconut_typevar_S_1, _coconut_typevar_M_1]) -> (_coconut.typing.Tuple[_coconut_typevar_S_1, _coconut_typevar_M_1]):  #28 (line in Coconut source)
+def unSemi(x: Semi[_coconut_typevar_S_1, _coconut_typevar_M_1]) -> (_coconut.typing.Tuple[_coconut_typevar_S_1, _coconut_typevar_M_1]):  #31 (line in Coconut source)
     """
     unSemi :: Semi s m -> (s, m)
-    """  #31 (line in Coconut source)
-    return (x.value, x.action)  #32 (line in Coconut source)
+    """  #34 (line in Coconut source)
+    return (x.value, x.action)  #35 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unSemi)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unSemi)  #31 (line in Coconut source)
 
 
-_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #35 (line in Coconut source)
-_coconut_typevar_M_2 = _coconut.typing.TypeVar("_coconut_typevar_M_2", infer_variance=True)  #35 (line in Coconut source)
+_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #38 (line in Coconut source)
+_coconut_typevar_M_2 = _coconut.typing.TypeVar("_coconut_typevar_M_2", infer_variance=True)  #38 (line in Coconut source)
 
-def tag(value: _coconut_typevar_S_2, action: _coconut_typevar_M_2) -> Semi[_coconut_typevar_S_2, _coconut_typevar_M_2]:  #35 (line in Coconut source)
+def tag(value: _coconut_typevar_S_2, action: _coconut_typevar_M_2) -> Semi[_coconut_typevar_S_2, _coconut_typevar_M_2]:  #38 (line in Coconut source)
     """
     tag :: s -> m -> Semi s m
-    """  #38 (line in Coconut source)
-    return Semi(value, action)  #39 (line in Coconut source)
+    """  #41 (line in Coconut source)
+    return Semi(value, action)  #42 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tag)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tag)  #38 (line in Coconut source)
 
 
-_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #42 (line in Coconut source)
+_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #45 (line in Coconut source)
 
-def untag(x: Semi[_coconut_typevar_S_3, T.Any]) -> _coconut_typevar_S_3:  #42 (line in Coconut source)
+def untag(x: Semi[_coconut_typevar_S_3, T.Any]) -> _coconut_typevar_S_3:  #45 (line in Coconut source)
     """
     untag :: Semi s m -> s
-    """  #45 (line in Coconut source)
-    return x.value  #46 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return x.value  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(untag)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(untag)  #45 (line in Coconut source)
 
 
-_coconut_typevar_M_3 = _coconut.typing.TypeVar("_coconut_typevar_M_3", infer_variance=True)  #49 (line in Coconut source)
+_coconut_typevar_M_3 = _coconut.typing.TypeVar("_coconut_typevar_M_3", infer_variance=True)  #52 (line in Coconut source)
 
-def quotient(x: Semi[T.Any, _coconut_typevar_M_3]) -> _coconut_typevar_M_3:  #49 (line in Coconut source)
+def quotient(x: Semi[T.Any, _coconut_typevar_M_3]) -> _coconut_typevar_M_3:  #52 (line in Coconut source)
     """
     quotient :: Semi s m -> m
-    """  #52 (line in Coconut source)
-    return x.action  #53 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    return x.action  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(quotient)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(quotient)  #52 (line in Coconut source)
 
 
-_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #56 (line in Coconut source)
+_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #59 (line in Coconut source)
 
-def inject(value: _coconut_typevar_S_4) -> Semi[_coconut_typevar_S_4, T.Any]:  #56 (line in Coconut source)
+def inject(value: _coconut_typevar_S_4) -> Semi[_coconut_typevar_S_4, T.Any]:  #59 (line in Coconut source)
     """
     inject :: Monoid m => s -> Semi s m
     -- a value, with nothing done to those after it
-    """  #60 (line in Coconut source)
-    return Semi(value, mempty)  #61 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return Semi(value, mempty)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inject)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inject)  #59 (line in Coconut source)
 
 
-_coconut_typevar_M_4 = _coconut.typing.TypeVar("_coconut_typevar_M_4", infer_variance=True)  #64 (line in Coconut source)
+_coconut_typevar_M_4 = _coconut.typing.TypeVar("_coconut_typevar_M_4", infer_variance=True)  #67 (line in Coconut source)
 
-def embed(action: _coconut_typevar_M_4) -> Semi[T.Any, _coconut_typevar_M_4]:  #64 (line in Coconut source)
+def embed(action: _coconut_typevar_M_4) -> Semi[T.Any, _coconut_typevar_M_4]:  #67 (line in Coconut source)
     """
     embed :: Monoid s => m -> Semi s m
     -- only an action
-    """  #68 (line in Coconut source)
-    return Semi(mempty, action)  #69 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return Semi(mempty, action)  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(embed)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(embed)  #67 (line in Coconut source)
 
 
-__all__ = ["Semi", "unSemi", "tag", "untag", "quotient", "inject", "embed"]  #72 (line in Coconut source)
+__all__ = ["Semi", "unSemi", "tag", "untag", "quotient", "inject", "embed"]  #75 (line in Coconut source)

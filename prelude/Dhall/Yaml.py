@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x66d82bb9
+# __coconut_hash__ = 0x576cd85b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Dhall/Yaml.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -104,118 +104,127 @@ from prelude.Data.Yaml import decodeEither_  #14 (line in Coconut source)
 from prelude.Data.Yaml import defaultEncodeOptions  #14 (line in Coconut source)
 from prelude.Data.Yaml import encodeWith  #14 (line in Coconut source)
 from prelude.Data.Yaml import setStringStyle  #14 (line in Coconut source)
-from prelude.Dhall.JSON import codeToValue  #15 (line in Coconut source)
-from prelude.Dhall.JSON import Conversion  #15 (line in Coconut source)
-from prelude.Dhall.JSON import defaultConversion  #15 (line in Coconut source)
-from prelude.Dhall.JSON import UseYAMLEncoding  #15 (line in Coconut source)
-import prelude.Dhall.JSONToDhall as _ToDhall  #16 (line in Coconut source)
-from prelude.Dhall.Syntax import Expr  #17 (line in Coconut source)
-from prelude.Text.Libyaml import DoubleQuoted  #18 (line in Coconut source)
-from prelude.Text.Libyaml import NoTag  #18 (line in Coconut source)
+from prelude.Dhall.JSON import codeToValue  #20 (line in Coconut source)
+from prelude.Dhall.JSON import Conversion  #20 (line in Coconut source)
+from prelude.Dhall.JSON import defaultConversion  #20 (line in Coconut source)
+from prelude.Dhall.JSON import UseYAMLEncoding  #20 (line in Coconut source)
+import prelude.Dhall.JSONToDhall as _ToDhall  #26 (line in Coconut source)
+from prelude.Dhall.Syntax import Expr  #27 (line in Coconut source)
+from prelude.Text.Libyaml import DoubleQuoted  #28 (line in Coconut source)
+from prelude.Text.Libyaml import NoTag  #28 (line in Coconut source)
 
 
-class Options(_coconut.typing.NamedTuple("Options", [("omission", '_coconut.typing.Callable[[Value], Value]'), ("documents", 'bool'), ("quoted", 'bool'), ("conversion", 'Conversion'), ("noEdit", 'bool')])):  #21 (line in Coconut source)
+class Options(_coconut.typing.NamedTuple("Options", [("omission", '_coconut.typing.Callable[[Value], Value]'), ("documents", 'bool'), ("quoted", 'bool'), ("conversion", 'Conversion'), ("noEdit", 'bool')])):  #31 (line in Coconut source)
     """
     data Options
     -- what to leave out (omitNull or omitEmpty), whether each element of a list
     --  is a document, whether every string has quotes, which lists of records
     --  are maps, and whether to start with generatedCodeNotice
-    """  #33 (line in Coconut source)
+    """  #43 (line in Coconut source)
 
 
 #: defaultOptions :: Options
-    __slots__ = ()  #21 (line in Coconut source)
-    _coconut_is_data = True  #21 (line in Coconut source)
-    __match_args__ = ('omission', 'documents', 'quoted', 'conversion', 'noEdit')  #21 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
-    def __eq__(self, other):  #21 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
-    def __hash__(self):  #21 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
-    if not TYPE_CHECKING:  #21 (line in Coconut source)
-        omission: _coconut.typing.Callable[[Value], Value]  #21 (line in Coconut source)
-        documents: bool  #21 (line in Coconut source)
-        quoted: bool  #21 (line in Coconut source)
-        conversion: Conversion  #21 (line in Coconut source)
-        noEdit: bool  #21 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #21 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (omission, documents, quoted, conversion, noEdit,) = _coconut.data_field_getters(5)  #21 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
-    def __new__(cls,  #21 (line in Coconut source)
-        omission: _coconut.typing.Callable[[Value], Value]=ident,  #22 (line in Coconut source)
-        documents: bool=False,  #23 (line in Coconut source)
-        quoted: bool=False,  #24 (line in Coconut source)
-        conversion: Conversion=defaultConversion,  #25 (line in Coconut source)
-        noEdit: bool=False):  #26 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (omission, documents, quoted, conversion, noEdit))  #21 (line in Coconut source)
-    if not TYPE_CHECKING:  #21 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4]}  #21 (line in Coconut source)
-        _field_defaults = {"omission": __new__.__defaults__[0], "documents": __new__.__defaults__[1], "quoted": __new__.__defaults__[2], "conversion": __new__.__defaults__[3], "noEdit": __new__.__defaults__[4]}  #21 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('omission', 'documents', 'quoted', 'conversion', 'noEdit'))  #21 (line in Coconut source)
+    __slots__ = ()  #31 (line in Coconut source)
+    _coconut_is_data = True  #31 (line in Coconut source)
+    __match_args__ = ('omission', 'documents', 'quoted', 'conversion', 'noEdit')  #31 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #31 (line in Coconut source)
+    def __eq__(self, other):  #31 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
+    def __hash__(self):  #31 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #31 (line in Coconut source)
+    if not TYPE_CHECKING:  #31 (line in Coconut source)
+        omission: _coconut.typing.Callable[[Value], Value]  #31 (line in Coconut source)
+        documents: bool  #31 (line in Coconut source)
+        quoted: bool  #31 (line in Coconut source)
+        conversion: Conversion  #31 (line in Coconut source)
+        noEdit: bool  #31 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #31 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #31 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #31 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #31 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (omission, documents, quoted, conversion, noEdit,) = _coconut.data_field_getters(5)  #31 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
+    def __new__(cls,  #31 (line in Coconut source)
+        omission: _coconut.typing.Callable[[Value], Value]=ident,  #32 (line in Coconut source)
+        documents: bool=False,  #33 (line in Coconut source)
+        quoted: bool=False,  #34 (line in Coconut source)
+        conversion: Conversion=defaultConversion,  #35 (line in Coconut source)
+        noEdit: bool=False):  #36 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (omission, documents, quoted, conversion, noEdit))  #31 (line in Coconut source)
+    if not TYPE_CHECKING:  #31 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4]}  #31 (line in Coconut source)
+        _field_defaults = {"omission": __new__.__defaults__[0], "documents": __new__.__defaults__[1], "quoted": __new__.__defaults__[2], "conversion": __new__.__defaults__[3], "noEdit": __new__.__defaults__[4]}  #31 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('omission', 'documents', 'quoted', 'conversion', 'noEdit'))  #31 (line in Coconut source)
 
-defaultOptions = Options()  #37 (line in Coconut source)
+defaultOptions = Options()  #47 (line in Coconut source)
 
 #: generatedCodeNotice :: ByteString
-generatedCodeNotice = b"# Code generated by dhall-to-yaml.  DO NOT EDIT.\n"  #40 (line in Coconut source)
+generatedCodeNotice = b"# Code generated by dhall-to-yaml.  DO NOT EDIT.\n"  #50 (line in Coconut source)
 
 
-@_coconut_tco  #43 (line in Coconut source)
-def dhallToYaml(code: str, options: Options=defaultOptions, path: _coconut.typing.Optional[str]=None) -> IO[bytes]:  #43 (line in Coconut source)
+@_coconut_tco  #53 (line in Coconut source)
+def dhallToYaml(  #53 (line in Coconut source)
+    code: str,  #54 (line in Coconut source)
+    options: Options=defaultOptions,  #55 (line in Coconut source)
+    path: _coconut.typing.Optional[str]=None  #56 (line in Coconut source)
+    ) -> IO[bytes]:  #57 (line in Coconut source)
     """
     dhallToYaml :: Options -> Maybe FilePath -> Text -> IO ByteString
     -- YAML from an expression's text, whose imports are relative to where the
     --  path is, if there is one
-    """  #48 (line in Coconut source)
-    return _coconut_tail_call_of(codeToValue(code, options.conversion, UseYAMLEncoding(), path).__fmap__)(lambda value: (  #49 (line in Coconut source)
-        (generatedCodeNotice if options.noEdit else b"")  #50 (line in Coconut source)
-        + jsonToYaml(options.omission(value), options.documents, options.quoted)))  #51 (line in Coconut source)
+    """  #62 (line in Coconut source)
+    return _coconut_tail_call_of(codeToValue(code, options.conversion, UseYAMLEncoding(), path).__fmap__)(lambda value: (  #63 (line in Coconut source)
+        (generatedCodeNotice if options.noEdit else b"")  #64 (line in Coconut source)
+        + jsonToYaml(options.omission(value), options.documents, options.quoted)))  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dhallToYaml)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dhallToYaml)  #53 (line in Coconut source)
 
 
-@_coconut_tco  #55 (line in Coconut source)
-def jsonToYaml(value: Value, documents: bool=False, quoted: bool=False) -> bytes:  #55 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def jsonToYaml(value: Value, documents: bool=False, quoted: bool=False) -> bytes:  #69 (line in Coconut source)
     """
     jsonToYaml :: Value -> Bool -> Bool -> ByteString
-    """  #58 (line in Coconut source)
-    _coconut_where_write_0 = _coconut_partial(encodeWith,  #63 (line in Coconut source)
-        setStringStyle(const((NoTag(), DoubleQuoted())), defaultEncodeOptions) if quoted else defaultEncodeOptions)  #64 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    _coconut_where_write_0 = _coconut_partial(encodeWith,  #77 (line in Coconut source)
+        setStringStyle(const((NoTag(), DoubleQuoted())), defaultEncodeOptions)  #78 (line in Coconut source)
+        if quoted  #79 (line in Coconut source)
+        else defaultEncodeOptions)  #80 (line in Coconut source)
 
 
-    if documents:  #60 (line in Coconut source)
-        return b"".join((b"---\n" + _coconut_where_write_0(x) for x in (value.elems if (isinstance)(value, Array) else [value,])))  #60 (line in Coconut source)
-    return _coconut_tail_call_of(_coconut_where_write_0)(value)  #60 (line in Coconut source)
+    if documents:  #74 (line in Coconut source)
+        return b"".join((b"---\n" + _coconut_where_write_0(x) for x in (value.elems if (isinstance)(value, Array) else [value,])))  #74 (line in Coconut source)
+    return _coconut_tail_call_of(_coconut_where_write_0)(value)  #74 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(jsonToYaml)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(jsonToYaml)  #69 (line in Coconut source)
 
 
-@_coconut_tco  #68 (line in Coconut source)
-def dhallFromYaml(  #68 (line in Coconut source)
-    tp: Expr, document: _coconut.typing.Union[bytes, str], conversion: _ToDhall.Conversion=_ToDhall.defaultConversion  #69 (line in Coconut source)
-    ) -> Either[Exception, Expr]:  #70 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def dhallFromYaml(  #84 (line in Coconut source)
+    tp: Expr,  #85 (line in Coconut source)
+    document: _coconut.typing.Union[bytes, str],  #86 (line in Coconut source)
+    conversion: _ToDhall.Conversion=_ToDhall.defaultConversion  #87 (line in Coconut source)
+    ) -> Either[Exception, Expr]:  #88 (line in Coconut source)
     """
     dhallFromYaml :: Options -> Text -> IO Expr
     -- the expression of a type that's what's in a document, or what's wrong
     --  with it (either a ParseException or a CompileError)
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(T.cast(T.Any, decodeEither_(Value, document)).__bind__)(lambda value: _ToDhall.dhallFromJSON(tp, value, conversion))  #76 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast(T.Any, decodeEither_(Value, document)).__bind__)(  #94 (line in Coconut source)
+        lambda value: _ToDhall.dhallFromJSON(tp, value, conversion))  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dhallFromYaml)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dhallFromYaml)  #84 (line in Coconut source)
 
 
-__all__ = [  #79 (line in Coconut source)
-    "Options",  #80 (line in Coconut source)
-    "defaultOptions",  #81 (line in Coconut source)
-    "generatedCodeNotice",  #82 (line in Coconut source)
-    "dhallToYaml",  #83 (line in Coconut source)
-    "jsonToYaml",  #84 (line in Coconut source)
-    "dhallFromYaml"]  #85 (line in Coconut source)
+__all__ = [  #99 (line in Coconut source)
+    "Options",  #100 (line in Coconut source)
+    "defaultOptions",  #101 (line in Coconut source)
+    "generatedCodeNotice",  #102 (line in Coconut source)
+    "dhallToYaml",  #103 (line in Coconut source)
+    "jsonToYaml",  #104 (line in Coconut source)
+    "dhallFromYaml"]  #105 (line in Coconut source)

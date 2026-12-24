@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8225cda2
+# __coconut_hash__ = 0x5535b1af
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Internal/Heap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -359,7 +359,8 @@ def mergeAll(heaps: _coconut.typing.Iterable[Heap[_coconut_typevar_A_4, _coconut
     -- merges them in pairs, and then the results from the last to the first
     """  #54 (line in Coconut source)
     _coconut_where_hs_0 = tuple(heaps)  #56 (line in Coconut source)
-    _coconut_where_pairs_0 = [merge(h, i) for h, i in zip(_coconut_where_hs_0[::2], _coconut_where_hs_0[1::2])] + ([_coconut_where_hs_0[-1],] if len(_coconut_where_hs_0) % 2 else [])  #57 (line in Coconut source)
+    _coconut_where_pairs_0 = [merge(h, i) for h, i in zip(_coconut_where_hs_0[::2], _coconut_where_hs_0[1::2])] + (  #57 (line in Coconut source)
+        [_coconut_where_hs_0[-1],] if len(_coconut_where_hs_0) % 2 else [])  #58 (line in Coconut source)
 
 
     return reduce(lambda rest, h: merge(h, rest), _coconut_where_pairs_0[::-1], empty)  #55 (line in Coconut source)
@@ -367,220 +368,220 @@ def mergeAll(heaps: _coconut.typing.Iterable[Heap[_coconut_typevar_A_4, _coconut
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeAll)  #50 (line in Coconut source)
 
 
-def isEmpty(heap: Heap[T.Any, T.Any]) -> bool:  #60 (line in Coconut source)
+def isEmpty(heap: Heap[T.Any, T.Any]) -> bool:  #62 (line in Coconut source)
     """
     isEmpty :: Heap a b -> Bool
-    """  #63 (line in Coconut source)
-    return (isinstance)(heap, Empty)  #64 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return (isinstance)(heap, Empty)  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmpty)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmpty)  #62 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #67 (line in Coconut source)
-    _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #67 (line in Coconut source)
-    _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #67 (line in Coconut source)
-    @_coconut_tco  #67 (line in Coconut source)
-    def findMin(heap: Heap[_coconut_typevar_A_5, _coconut_typevar_B_5]) -> (_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_B_5]):  #67 (line in Coconut source)
+if TYPE_CHECKING:  #69 (line in Coconut source)
+    _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #69 (line in Coconut source)
+    _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #69 (line in Coconut source)
+    @_coconut_tco  #69 (line in Coconut source)
+    def findMin(heap: Heap[_coconut_typevar_A_5, _coconut_typevar_B_5]) -> (_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_B_5]):  #69 (line in Coconut source)
         """
     findMin :: Heap a b -> (a, b)
-    """  #67 (line in Coconut source)
+    """  #69 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #67 (line in Coconut source)
-            if _coconut.isinstance(heap, Empty) or _coconut.isinstance(heap, Node):  #67 (line in Coconut source)
-                pass  #67 (line in Coconut source)
-            else:  #67 (line in Coconut source)
-                _coconut.match_must_be_total(heap)  #67 (line in Coconut source)
-        if _coconut.isinstance(heap, Empty):  #72 (line in Coconut source)
-            return error("Heap.findMin: empty heap")  #72 (line in Coconut source)
-        if _coconut.isinstance(heap, Node):  #73 (line in Coconut source)
-            k = heap.key  #73 (line in Coconut source)
-            x = heap.val  #73 (line in Coconut source)
-            return (k, x)  #73 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #69 (line in Coconut source)
+            if _coconut.isinstance(heap, Empty) or _coconut.isinstance(heap, Node):  #69 (line in Coconut source)
+                pass  #69 (line in Coconut source)
+            else:  #69 (line in Coconut source)
+                _coconut.match_must_be_total(heap)  #69 (line in Coconut source)
+        if _coconut.isinstance(heap, Empty):  #74 (line in Coconut source)
+            return error("Heap.findMin: empty heap")  #74 (line in Coconut source)
+        if _coconut.isinstance(heap, Node):  #75 (line in Coconut source)
+            k = heap.key  #75 (line in Coconut source)
+            x = heap.val  #75 (line in Coconut source)
+            return (k, x)  #75 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #67 (line in Coconut source)
-else:  #67 (line in Coconut source)
-    @_coconut_tco  #67 (line in Coconut source)
-    @_coconut_match_params('1 heap')  #70 (line in Coconut source)
-    def findMin(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #67 (line in Coconut source)
+        raise _coconut.NotImplementedError  #69 (line in Coconut source)
+else:  #69 (line in Coconut source)
+    @_coconut_tco  #69 (line in Coconut source)
+    @_coconut_match_params('1 heap')  #72 (line in Coconut source)
+    def findMin(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #69 (line in Coconut source)
         """
     findMin :: Heap a b -> (a, b)
-    """  #67 (line in Coconut source)
+    """  #69 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #67 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #67 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #69 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #69 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #67 (line in Coconut source)
-        if not _coconut_match_check_1:  #72 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #72 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[0]  #72 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_11, Empty):  #72 (line in Coconut source)
-                    _coconut_match_temp_12 = _coconut_match_temp_11 if _coconut_type(_coconut_match_temp_11) is Empty and _coconut.len(_coconut_match_temp_11) == 0 else _coconut_match_data_fields(_coconut_match_temp_11, Empty, 'Empty', 0)  #72 (line in Coconut source)
-                    if _coconut_match_temp_12 is not None:  #72 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #72 (line in Coconut source)
-                            _coconut_match_check_1 = True  #72 (line in Coconut source)
-            if _coconut_match_check_1:  #72 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #69 (line in Coconut source)
+        if not _coconut_match_check_1:  #74 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #74 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[0]  #74 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_11, Empty):  #74 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut_match_temp_11 if _coconut_type(_coconut_match_temp_11) is Empty and _coconut.len(_coconut_match_temp_11) == 0 else _coconut_match_data_fields(_coconut_match_temp_11, Empty, 'Empty', 0)  #74 (line in Coconut source)
+                    if _coconut_match_temp_12 is not None:  #74 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #74 (line in Coconut source)
+                            _coconut_match_check_1 = True  #74 (line in Coconut source)
+            if _coconut_match_check_1:  #74 (line in Coconut source)
 
-                return _coconut_tail_call_of(error)("Heap.findMin: empty heap")  #72 (line in Coconut source)
+                return _coconut_tail_call_of(error)("Heap.findMin: empty heap")  #74 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #73 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #73 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[0]  #73 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_13, Node):  #73 (line in Coconut source)
-                    _coconut_match_temp_14 = _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is Node and _coconut.len(_coconut_match_temp_13) == 3 else _coconut_match_data_fields(_coconut_match_temp_13, Node, 'Node', 3)  #73 (line in Coconut source)
-                    if _coconut_match_temp_14 is not None:  #73 (line in Coconut source)
-                        _coconut_match_set_name_k = _coconut_match_temp_14[0]  #73 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_14[1]  #73 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #73 (line in Coconut source)
-                            _coconut_match_check_1 = True  #73 (line in Coconut source)
-            if _coconut_match_check_1:  #73 (line in Coconut source)
-                k = _coconut_match_set_name_k  #73 (line in Coconut source)
-                x = _coconut_match_set_name_x  #73 (line in Coconut source)
+        if not _coconut_match_check_1:  #75 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #75 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[0]  #75 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_13, Node):  #75 (line in Coconut source)
+                    _coconut_match_temp_14 = _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is Node and _coconut.len(_coconut_match_temp_13) == 3 else _coconut_match_data_fields(_coconut_match_temp_13, Node, 'Node', 3)  #75 (line in Coconut source)
+                    if _coconut_match_temp_14 is not None:  #75 (line in Coconut source)
+                        _coconut_match_set_name_k = _coconut_match_temp_14[0]  #75 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_14[1]  #75 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #75 (line in Coconut source)
+                            _coconut_match_check_1 = True  #75 (line in Coconut source)
+            if _coconut_match_check_1:  #75 (line in Coconut source)
+                k = _coconut_match_set_name_k  #75 (line in Coconut source)
+                x = _coconut_match_set_name_x  #75 (line in Coconut source)
 
-                return (k, x)  #73 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #67 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def findMin[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #67 (line in Coconut source)
+                return (k, x)  #75 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #69 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def findMin[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #69 (line in Coconut source)
 
-if TYPE_CHECKING:  #76 (line in Coconut source)
-    _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #76 (line in Coconut source)
-    _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #76 (line in Coconut source)
-    @_coconut_tco  #76 (line in Coconut source)
-    def deleteMin(heap: Heap[_coconut_typevar_A_6, _coconut_typevar_B_6]) -> Heap[_coconut_typevar_A_6, _coconut_typevar_B_6]:  #76 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #78 (line in Coconut source)
+    _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #78 (line in Coconut source)
+    _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #78 (line in Coconut source)
+    @_coconut_tco  #78 (line in Coconut source)
+    def deleteMin(heap: Heap[_coconut_typevar_A_6, _coconut_typevar_B_6]) -> Heap[_coconut_typevar_A_6, _coconut_typevar_B_6]:  #78 (line in Coconut source)
         """
     deleteMin :: Ord a => Heap a b -> Heap a b
-    """  #76 (line in Coconut source)
+    """  #78 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #76 (line in Coconut source)
-            if _coconut.isinstance(heap, Empty) or _coconut.isinstance(heap, Node):  #76 (line in Coconut source)
-                pass  #76 (line in Coconut source)
-            else:  #76 (line in Coconut source)
-                _coconut.match_must_be_total(heap)  #76 (line in Coconut source)
-        if _coconut.isinstance(heap, Empty):  #81 (line in Coconut source)
-            return empty  #81 (line in Coconut source)
-        if _coconut.isinstance(heap, Node):  #82 (line in Coconut source)
-            hs = heap.heaps  #82 (line in Coconut source)
-            return mergeAll(unfold(ident, hs))  #82 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #78 (line in Coconut source)
+            if _coconut.isinstance(heap, Empty) or _coconut.isinstance(heap, Node):  #78 (line in Coconut source)
+                pass  #78 (line in Coconut source)
+            else:  #78 (line in Coconut source)
+                _coconut.match_must_be_total(heap)  #78 (line in Coconut source)
+        if _coconut.isinstance(heap, Empty):  #83 (line in Coconut source)
+            return empty  #83 (line in Coconut source)
+        if _coconut.isinstance(heap, Node):  #84 (line in Coconut source)
+            hs = heap.heaps  #84 (line in Coconut source)
+            return mergeAll(unfold(ident, hs))  #84 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #76 (line in Coconut source)
-else:  #76 (line in Coconut source)
-    @_coconut_tco  #76 (line in Coconut source)
-    @_coconut_match_params('1 heap')  #79 (line in Coconut source)
-    def deleteMin(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #76 (line in Coconut source)
+        raise _coconut.NotImplementedError  #78 (line in Coconut source)
+else:  #78 (line in Coconut source)
+    @_coconut_tco  #78 (line in Coconut source)
+    @_coconut_match_params('1 heap')  #81 (line in Coconut source)
+    def deleteMin(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #78 (line in Coconut source)
         """
     deleteMin :: Ord a => Heap a b -> Heap a b
-    """  #76 (line in Coconut source)
+    """  #78 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #76 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #76 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #78 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #78 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #76 (line in Coconut source)
-        if not _coconut_match_check_2:  #81 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #81 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[0]  #81 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_15, Empty):  #81 (line in Coconut source)
-                    _coconut_match_temp_16 = _coconut_match_temp_15 if _coconut_type(_coconut_match_temp_15) is Empty and _coconut.len(_coconut_match_temp_15) == 0 else _coconut_match_data_fields(_coconut_match_temp_15, Empty, 'Empty', 0)  #81 (line in Coconut source)
-                    if _coconut_match_temp_16 is not None:  #81 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #81 (line in Coconut source)
-                            _coconut_match_check_2 = True  #81 (line in Coconut source)
-            if _coconut_match_check_2:  #81 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #78 (line in Coconut source)
+        if not _coconut_match_check_2:  #83 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #83 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[0]  #83 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_15, Empty):  #83 (line in Coconut source)
+                    _coconut_match_temp_16 = _coconut_match_temp_15 if _coconut_type(_coconut_match_temp_15) is Empty and _coconut.len(_coconut_match_temp_15) == 0 else _coconut_match_data_fields(_coconut_match_temp_15, Empty, 'Empty', 0)  #83 (line in Coconut source)
+                    if _coconut_match_temp_16 is not None:  #83 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #83 (line in Coconut source)
+                            _coconut_match_check_2 = True  #83 (line in Coconut source)
+            if _coconut_match_check_2:  #83 (line in Coconut source)
 
-                return empty  #81 (line in Coconut source)
+                return empty  #83 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #82 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #82 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[0]  #82 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_17, Node):  #82 (line in Coconut source)
-                    _coconut_match_temp_18 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is Node and _coconut.len(_coconut_match_temp_17) == 3 else _coconut_match_data_fields(_coconut_match_temp_17, Node, 'Node', 3)  #82 (line in Coconut source)
-                    if _coconut_match_temp_18 is not None:  #82 (line in Coconut source)
-                        _coconut_match_set_name_hs = _coconut_match_temp_18[2]  #82 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #82 (line in Coconut source)
-                            _coconut_match_check_2 = True  #82 (line in Coconut source)
-            if _coconut_match_check_2:  #82 (line in Coconut source)
-                hs = _coconut_match_set_name_hs  #82 (line in Coconut source)
+        if not _coconut_match_check_2:  #84 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #84 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[0]  #84 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_17, Node):  #84 (line in Coconut source)
+                    _coconut_match_temp_18 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is Node and _coconut.len(_coconut_match_temp_17) == 3 else _coconut_match_data_fields(_coconut_match_temp_17, Node, 'Node', 3)  #84 (line in Coconut source)
+                    if _coconut_match_temp_18 is not None:  #84 (line in Coconut source)
+                        _coconut_match_set_name_hs = _coconut_match_temp_18[2]  #84 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #84 (line in Coconut source)
+                            _coconut_match_check_2 = True  #84 (line in Coconut source)
+            if _coconut_match_check_2:  #84 (line in Coconut source)
+                hs = _coconut_match_set_name_hs  #84 (line in Coconut source)
 
-                return _coconut_tail_call_of(mergeAll)(unfold(ident, hs))  #82 (line in Coconut source)
-
-
-
-        if _coconut_match_check_2 is False:  #76 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def deleteMin[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #76 (line in Coconut source)
+                return _coconut_tail_call_of(mergeAll)(unfold(ident, hs))  #84 (line in Coconut source)
 
 
 
+        if _coconut_match_check_2 is False:  #78 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def deleteMin[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #78 (line in Coconut source)
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #85 (line in Coconut source)
-_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #85 (line in Coconut source)
 
-def splitMin(heap: Heap[_coconut_typevar_A_7, _coconut_typevar_B_7]) -> (_coconut.typing.Tuple[_coconut_typevar_A_7, _coconut_typevar_B_7, Heap[_coconut_typevar_A_7, _coconut_typevar_B_7]]):  #85 (line in Coconut source)
+
+
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #87 (line in Coconut source)
+_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #87 (line in Coconut source)
+
+def splitMin(heap: Heap[_coconut_typevar_A_7, _coconut_typevar_B_7]) -> (_coconut.typing.Tuple[_coconut_typevar_A_7, _coconut_typevar_B_7, Heap[_coconut_typevar_A_7, _coconut_typevar_B_7]]):  #87 (line in Coconut source)
     """
     splitMin :: Ord a => Heap a b -> (a, b, Heap a b)
-    """  #88 (line in Coconut source)
-    return (*findMin(heap), deleteMin(heap))  #89 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return (*findMin(heap), deleteMin(heap))  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitMin)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitMin)  #87 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #92 (line in Coconut source)
-_coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #92 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #94 (line in Coconut source)
+_coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #94 (line in Coconut source)
 
-def build(items: _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_8, _coconut_typevar_B_8])]) -> Heap[_coconut_typevar_A_8, _coconut_typevar_B_8]:  #92 (line in Coconut source)
+def build(items: _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_8, _coconut_typevar_B_8])]) -> Heap[_coconut_typevar_A_8, _coconut_typevar_B_8]:  #94 (line in Coconut source)
     """
     build :: Ord a => [(a, b)] -> Heap a b
-    """  #95 (line in Coconut source)
-    return reduce(lambda heap, item: insert(item, heap), items[::-1], empty)  #96 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return reduce(lambda heap, item: insert(item, heap), items[::-1], empty)  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(build)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(build)  #94 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #99 (line in Coconut source)
-_coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #99 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #101 (line in Coconut source)
+_coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #101 (line in Coconut source)
 
-def toList(heap: Heap[_coconut_typevar_A_9, _coconut_typevar_B_9]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_9, _coconut_typevar_B_9])]:  #99 (line in Coconut source)
+def toList(heap: Heap[_coconut_typevar_A_9, _coconut_typevar_B_9]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_9, _coconut_typevar_B_9])]:  #101 (line in Coconut source)
     """
     toList :: Ord a => Heap a b -> [(a, b)]
     -- in order
-    """  #103 (line in Coconut source)
-    return (list)(unfold((lambda h: None if isEmpty(h) else (findMin(h), deleteMin(h))), heap))  #104 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return (list)(unfold((lambda h: None if isEmpty(h) else (findMin(h), deleteMin(h))), heap))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #101 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #107 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #109 (line in Coconut source)
 
-def heapsort(xs: _coconut.typing.Sequence[_coconut_typevar_A_10]) -> T.List[_coconut_typevar_A_10]:  #107 (line in Coconut source)
+def heapsort(xs: _coconut.typing.Sequence[_coconut_typevar_A_10]) -> T.List[_coconut_typevar_A_10]:  #109 (line in Coconut source)
     """
     heapsort :: Ord a => [a] -> [a]
-    """  #110 (line in Coconut source)
-    return [k for k, _ in toList(build([(x, x) for x in xs]))]  #111 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return [k for k, _ in toList(build([(x, x) for x in xs]))]  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(heapsort)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(heapsort)  #109 (line in Coconut source)
 
 
-__all__ = [  #114 (line in Coconut source)
-    "Empty",  #115 (line in Coconut source)
-    "Node",  #116 (line in Coconut source)
-    "Heap",  #117 (line in Coconut source)
-    "empty",  #118 (line in Coconut source)
-    "unit",  #119 (line in Coconut source)
-    "insert",  #120 (line in Coconut source)
-    "merge",  #121 (line in Coconut source)
-    "mergeAll",  #122 (line in Coconut source)
-    "isEmpty",  #123 (line in Coconut source)
-    "findMin",  #124 (line in Coconut source)
-    "deleteMin",  #125 (line in Coconut source)
-    "splitMin",  #126 (line in Coconut source)
-    "build",  #127 (line in Coconut source)
-    "toList",  #128 (line in Coconut source)
-    "heapsort"]  #129 (line in Coconut source)
+__all__ = [  #116 (line in Coconut source)
+    "Empty",  #117 (line in Coconut source)
+    "Node",  #118 (line in Coconut source)
+    "Heap",  #119 (line in Coconut source)
+    "empty",  #120 (line in Coconut source)
+    "unit",  #121 (line in Coconut source)
+    "insert",  #122 (line in Coconut source)
+    "merge",  #123 (line in Coconut source)
+    "mergeAll",  #124 (line in Coconut source)
+    "isEmpty",  #125 (line in Coconut source)
+    "findMin",  #126 (line in Coconut source)
+    "deleteMin",  #127 (line in Coconut source)
+    "splitMin",  #128 (line in Coconut source)
+    "build",  #129 (line in Coconut source)
+    "toList",  #130 (line in Coconut source)
+    "heapsort"]  #131 (line in Coconut source)

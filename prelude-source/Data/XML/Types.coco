@@ -13,7 +13,11 @@ from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.types import Just, Maybe, maybe, nothing
 
 
-data Name(nameLocalName: str, nameNamespace: Maybe[str] = nothing, namePrefix: Maybe[str] = nothing):
+data Name(
+    nameLocalName: str,
+    nameNamespace: Maybe[str] = nothing,
+    namePrefix: Maybe[str] = nothing,
+):
     """
     data Name = Name {nameLocalName :: Text, nameNamespace :: Maybe Text, namePrefix :: Maybe Text}
     -- the prefix is only how the namespace was written, so names that
@@ -25,7 +29,11 @@ data Name(nameLocalName: str, nameNamespace: Maybe[str] = nothing, namePrefix: M
     @property
     def clark(self) -> str =
         """The name as a str, with its namespace in braces."""
-        maybe(self.nameLocalName, namespace => f"{{{namespace}}}{self.nameLocalName}", self.nameNamespace)
+        maybe(
+            self.nameLocalName,
+            namespace => f"{{{namespace}}}{self.nameLocalName}",
+            self.nameNamespace,
+        )
 
     def __eq__(self, other: object) -> bool =
         self.clark == (other.clark if other `isinstance` Name else other)
@@ -119,7 +127,11 @@ type Attributes = (Name; Content[])[]
 
 
 @deriving(Ord, Read)
-data Element(elementName: Name, elementAttributes: Attributes = (), elementNodes: Node[] = ()):
+data Element(
+    elementName: Name,
+    elementAttributes: Attributes = (),
+    elementNodes: Node[] = (),
+):
     """
     data Element = Element {elementName :: Name, elementAttributes :: [(Name, [Content])], elementNodes :: [Node]}
     """
@@ -137,7 +149,11 @@ union Node:
 
 
 @deriving(Ord, Read)
-data Document(documentPrologue: Prologue, documentRoot: Element, documentEpilogue: Miscellaneous[] = ()):
+data Document(
+    documentPrologue: Prologue,
+    documentRoot: Element,
+    documentEpilogue: Miscellaneous[] = (),
+):
     """
     data Document = Document {documentPrologue :: Prologue, documentRoot :: Element, documentEpilogue :: [Miscellaneous]}
     """
@@ -257,7 +273,11 @@ def hasAttribute(name: Name | str, element: Element) -> T.List[Element] =
     hasAttributeText(name, const(True), element)
 
 
-def hasAttributeText(name: Name | str, pred: str -> bool, element: Element) -> T.List[Element] =
+def hasAttributeText(
+    name: Name | str,
+    pred: str -> bool,
+    element: Element,
+) -> T.List[Element] =
     """
     hasAttributeText :: Name -> (Text -> Bool) -> Element -> [Element]
     """
@@ -268,7 +288,10 @@ def attributeContent(name: Name | str, element: Element) -> Maybe[Content[]] =
     """
     attributeContent :: Name -> Element -> Maybe [Content]
     """
-    ([Just(value) for key, value in element.elementAttributes if key == name] :: [nothing])$[0]
+    (
+        [Just(value) for key, value in element.elementAttributes if key == name]
+        :: [nothing]
+    )$[0]
 
 
 def attributeText(name: Name | str, element: Element) -> Maybe[str] =

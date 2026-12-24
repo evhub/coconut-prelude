@@ -28,17 +28,27 @@ data CI[S](original: S, foldedCase: S):
     -- make one with mk(s)
     """
 
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` CI and self.foldedCase == other.foldedCase
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` CI and self.foldedCase == other.foldedCase
+    )
 
     def __ne__(self, other: T.Any) -> bool = not self == other
 
-    def __lt__(self, other: T.Any) -> bool = T.cast(T.Any, self.foldedCase) < other.foldedCase
+    def __lt__(self, other: T.Any) -> bool = (
+        T.cast(T.Any, self.foldedCase) < other.foldedCase
+    )
 
-    def __le__(self, other: T.Any) -> bool = T.cast(T.Any, self.foldedCase) <= other.foldedCase
+    def __le__(self, other: T.Any) -> bool = (
+        T.cast(T.Any, self.foldedCase) <= other.foldedCase
+    )
 
-    def __gt__(self, other: T.Any) -> bool = T.cast(T.Any, self.foldedCase) > other.foldedCase
+    def __gt__(self, other: T.Any) -> bool = (
+        T.cast(T.Any, self.foldedCase) > other.foldedCase
+    )
 
-    def __ge__(self, other: T.Any) -> bool = T.cast(T.Any, self.foldedCase) >= other.foldedCase
+    def __ge__(self, other: T.Any) -> bool = (
+        T.cast(T.Any, self.foldedCase) >= other.foldedCase
+    )
 
     def __hash__(self) -> int = hash(self.foldedCase)
 
@@ -51,7 +61,10 @@ data CI[S](original: S, foldedCase: S):
     def __foldCase__(self) -> CI[S] = CI(self.foldedCase, self.foldedCase)
 
     def __mappend__(self, other: CI[S]) -> CI[S] =
-        CI(self.original `mappend` other.original, self.foldedCase `mappend` other.foldedCase)
+        CI(
+            self.original `mappend` other.original,
+            self.foldedCase `mappend` other.foldedCase,
+        )
 
     def __mempty__(self) -> CI[S] = CI(nil, nil) where:
         nil: T.Any = mempty `asTypeOf` self.original

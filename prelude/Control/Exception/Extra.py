@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x12821bb8
+# __coconut_hash__ = 0x46595f33
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Exception/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -133,9 +133,11 @@ def retryBool(pred: _coconut.typing.Callable[[T.Any], bool], n: int, action: IO[
     """  #29 (line in Coconut source)
     if n <= 0:  #30 (line in Coconut source)
         return _coconut_tail_call_of(error)("Control.Exception.Extra.retry: count must be 1 or more")  #31 (line in Coconut source)
-    if n == 1:  #32 (line in Coconut source)
-        return action  #32 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(tryBool(pred, action), _coconut_lambda_partial(either, lambda _: retryBool(pred, n - 1, action), pure))  #32 (line in Coconut source)
+    if n == 1:  #34 (line in Coconut source)
+        return action  #34 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(  #36 (line in Coconut source)
+        tryBool(pred, action),  #35 (line in Coconut source)
+        _coconut_lambda_partial(either, lambda _: retryBool(pred, n - 1, action), pure))  #36 (line in Coconut source)
 
 
 # (In the prelude, these catch every exception anyway. In Haskell, they're
@@ -143,144 +145,152 @@ def retryBool(pred: _coconut.typing.Callable[[T.Any], bool], n: int, action: IO[
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(retryBool)  #25 (line in Coconut source)
 
 
-catch_ = catch  #37 (line in Coconut source)
-handle_ = handle  #38 (line in Coconut source)
-catchJust_ = catchJust  #39 (line in Coconut source)
-handleJust_ = handleJust  #40 (line in Coconut source)
-tryJust_ = tryJust  #41 (line in Coconut source)
+catch_ = catch  #42 (line in Coconut source)
+handle_ = handle  #43 (line in Coconut source)
+catchJust_ = catchJust  #44 (line in Coconut source)
+handleJust_ = handleJust  #45 (line in Coconut source)
+tryJust_ = tryJust  #46 (line in Coconut source)
 
 
-_end: T.Any = sentinel("_end")  #44 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #44 (line in Coconut source)
+_end: T.Any = sentinel("_end")  #49 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #49 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def errorIO(msg: str) -> IO[T.Any]:  #47 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def errorIO(msg: str) -> IO[T.Any]:  #52 (line in Coconut source)
     """
     errorIO :: String -> IO a
     -- calls error when it's run
-    """  #51 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: error(msg))  #52 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: error(msg))  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorIO)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorIO)  #52 (line in Coconut source)
 
 
-@_coconut_tco  #55 (line in Coconut source)
-def assertIO(cond: bool) -> IO[Unit]:  #55 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def assertIO(cond: bool) -> IO[Unit]:  #60 (line in Coconut source)
     """
     assertIO :: Bool -> IO ()
-    """  #58 (line in Coconut source)
-    if cond:  #59 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(())  #59 (line in Coconut source)
-    return _coconut_tail_call_of(throwIO)(AssertionFailed("Assertion failed"))  #59 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    if cond:  #64 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(())  #64 (line in Coconut source)
+    return _coconut_tail_call_of(throwIO)(AssertionFailed("Assertion failed"))  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertIO)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertIO)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #62 (line in Coconut source)
-def ignore(action: IO[T.Any]) -> IO[Unit]:  #62 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def ignore(action: IO[T.Any]) -> IO[Unit]:  #67 (line in Coconut source)
     """
     ignore :: IO () -> IO ()
     -- ignores any exception that action raises
-    """  #66 (line in Coconut source)
-    return _coconut_tail_call_of((catch))(void(action), (lambda _: pure(())))  #67 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return _coconut_tail_call_of((catch))(void(action), (lambda _: pure(())))  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ignore)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ignore)  #67 (line in Coconut source)
 
 
-_joined: T.Any = "".join  #70 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #70 (line in Coconut source)
+_joined: T.Any = "".join  #75 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #75 (line in Coconut source)
 
 
-@_coconut_tco  #73 (line in Coconut source)
-def stringException(s: _coconut.typing.Iterable[T.Any]) -> IO[str]:  #73 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def stringException(s: _coconut.typing.Iterable[T.Any]) -> IO[str]:  #78 (line in Coconut source)
     """
     stringException :: String -> IO String
     -- joins some characters (or strings), ending with "<Exception>" if
     --  getting one of them raises
-    """  #78 (line in Coconut source)
-    def _coconut_where_following_0(step):  #80 (line in Coconut source)
-        if step is None or step.error:  #81 (line in Coconut source)
-            return None if step is None else ("<Exception>", None)  #82 (line in Coconut source)
-        char = safe_call(next, step.result, _end)  #83 (line in Coconut source)
-        return (  #84 (line in Coconut source)
-            ("<Exception>", None) if char.error  #85 (line in Coconut source)
-            else None if char.result is _end  #86 (line in Coconut source)
-            else (char.result, step))  #87 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    def _coconut_where_following_0(step):  #85 (line in Coconut source)
+        if step is None or step.error:  #86 (line in Coconut source)
+            return None if step is None else ("<Exception>", None)  #87 (line in Coconut source)
+        char = safe_call(next, step.result, _end)  #88 (line in Coconut source)
+        return (  #89 (line in Coconut source)
+            ("<Exception>", None) if char.error  #90 (line in Coconut source)
+            else None if char.result is _end  #91 (line in Coconut source)
+            else (char.result, step))  #92 (line in Coconut source)
 
 
 
-    return _coconut_tail_call_of(IO)(lambda: (_joined)(unfold(_coconut_where_following_0, safe_call(iter, s))))  #79 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (_joined)(unfold(_coconut_where_following_0, safe_call(iter, s))))  #84 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stringException)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stringException)  #78 (line in Coconut source)
 
 
-@_coconut_tco  #91 (line in Coconut source)
-def showException(exc: BaseException) -> IO[str]:  #91 (line in Coconut source)
+@_coconut_tco  #96 (line in Coconut source)
+def showException(exc: BaseException) -> IO[str]:  #96 (line in Coconut source)
     """
     showException :: Show e => e -> IO String
     -- shows exc, or gives "<Exception>" if that raises
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of((catch))(IO(lambda: show(exc)), (lambda _: pure("<Exception>")))  #96 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of((catch))(IO(lambda: show(exc)), (lambda _: pure("<Exception>")))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showException)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showException)  #96 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #99 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #104 (line in Coconut source)
 
-@_coconut_tco  #99 (line in Coconut source)
-def tryBool(pred: _coconut.typing.Callable[[T.Any], bool], action: IO[_coconut_typevar_A_2]) -> IO[Either[T.Any, _coconut_typevar_A_2]]:  #99 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def tryBool(pred: _coconut.typing.Callable[[T.Any], bool], action: IO[_coconut_typevar_A_2]) -> IO[Either[T.Any, _coconut_typevar_A_2]]:  #104 (line in Coconut source)
     """
     tryBool :: Exception e => (e -> Bool) -> IO a -> IO (Either e a)
     -- try, but only for the exceptions that satisfy pred
-    """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(tryJust)(lambda exc: Just(exc) if pred(exc) else nothing, action)  #104 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_tail_call_of(tryJust)(lambda exc: Just(exc) if pred(exc) else nothing, action)  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryBool)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryBool)  #104 (line in Coconut source)
 
 
-@_coconut_tco  #107 (line in Coconut source)
-def catchBool(pred: _coconut.typing.Callable[[T.Any], bool], action: IO[T.Any], handler: _coconut.typing.Callable[[T.Any], IO[T.Any]]) -> IO[T.Any]:  #107 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def catchBool(  #112 (line in Coconut source)
+    pred: _coconut.typing.Callable[[T.Any], bool],  #113 (line in Coconut source)
+    action: IO[T.Any],  #114 (line in Coconut source)
+    handler: _coconut.typing.Callable[[T.Any], IO[T.Any]]  #115 (line in Coconut source)
+    ) -> IO[T.Any]:  #116 (line in Coconut source)
     """
     catchBool :: Exception e => (e -> Bool) -> IO a -> (e -> IO a) -> IO a
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(catchJust)(lambda exc: Just(exc) if pred(exc) else nothing, action, handler)  #111 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    return _coconut_tail_call_of(catchJust)(lambda exc: Just(exc) if pred(exc) else nothing, action, handler)  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchBool)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchBool)  #112 (line in Coconut source)
 
 
-@_coconut_tco  #114 (line in Coconut source)
-def handleBool(pred: _coconut.typing.Callable[[T.Any], bool], handler: _coconut.typing.Callable[[T.Any], IO[T.Any]], action: IO[T.Any]) -> IO[T.Any]:  #114 (line in Coconut source)
+@_coconut_tco  #123 (line in Coconut source)
+def handleBool(  #123 (line in Coconut source)
+    pred: _coconut.typing.Callable[[T.Any], bool],  #124 (line in Coconut source)
+    handler: _coconut.typing.Callable[[T.Any], IO[T.Any]],  #125 (line in Coconut source)
+    action: IO[T.Any]  #126 (line in Coconut source)
+    ) -> IO[T.Any]:  #127 (line in Coconut source)
     """
     handleBool :: Exception e => (e -> Bool) -> (e -> IO a) -> IO a -> IO a
-    """  #117 (line in Coconut source)
-    return _coconut_tail_call_of(catchBool)(pred, action, handler)  #118 (line in Coconut source)
+    """  #130 (line in Coconut source)
+    return _coconut_tail_call_of(catchBool)(pred, action, handler)  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleBool)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleBool)  #123 (line in Coconut source)
 
 
-__all__ = [  #121 (line in Coconut source)
-    "errorWithoutStackTrace",  #122 (line in Coconut source)
-    "retry",  #123 (line in Coconut source)
-    "retryBool",  #124 (line in Coconut source)
-    "catch_",  #125 (line in Coconut source)
-    "handle_",  #126 (line in Coconut source)
-    "catchJust_",  #127 (line in Coconut source)
-    "handleJust_",  #128 (line in Coconut source)
-    "tryJust_",  #129 (line in Coconut source)
-    "errorIO",  #130 (line in Coconut source)
-    "assertIO",  #131 (line in Coconut source)
-    "ignore",  #132 (line in Coconut source)
-    "stringException",  #133 (line in Coconut source)
-    "showException",  #134 (line in Coconut source)
-    "tryBool",  #135 (line in Coconut source)
-    "catchBool",  #136 (line in Coconut source)
-    "handleBool"]  #137 (line in Coconut source)
-__all__.extend(_Exception.__all__)  # NOQA (re-exported; pyright reads this form)  #139 (line in Coconut source)
+__all__ = [  #134 (line in Coconut source)
+    "errorWithoutStackTrace",  #135 (line in Coconut source)
+    "retry",  #136 (line in Coconut source)
+    "retryBool",  #137 (line in Coconut source)
+    "catch_",  #138 (line in Coconut source)
+    "handle_",  #139 (line in Coconut source)
+    "catchJust_",  #140 (line in Coconut source)
+    "handleJust_",  #141 (line in Coconut source)
+    "tryJust_",  #142 (line in Coconut source)
+    "errorIO",  #143 (line in Coconut source)
+    "assertIO",  #144 (line in Coconut source)
+    "ignore",  #145 (line in Coconut source)
+    "stringException",  #146 (line in Coconut source)
+    "showException",  #147 (line in Coconut source)
+    "tryBool",  #148 (line in Coconut source)
+    "catchBool",  #149 (line in Coconut source)
+    "handleBool"]  #150 (line in Coconut source)
+__all__.extend(_Exception.__all__)  # NOQA (re-exported; pyright reads this form)  #152 (line in Coconut source)

@@ -38,7 +38,15 @@ def _encode(r: Record) -> bytes = _size.pack(len(body)) + body where:
     traces = _json.dumps(r.traces).encode("utf-8") if r.traces else b""
     body = b"".join([
         _fixed.pack(
-            r.key, r.kind, r.built, r.changed, r.execution, len(r.encoded), len(r.store), len(counts), len(traces)
+            r.key,
+            r.kind,
+            r.built,
+            r.changed,
+            r.execution,
+            len(r.encoded),
+            len(r.store),
+            len(counts),
+            len(traces),
         ),
         r.encoded,
         r.store,
@@ -61,7 +69,11 @@ def _decode(body: bytes) -> Record =
         keys = fixed + sizes[0]
         stores = keys + sizes[1]
         counts = _struct.unpack_from(f"<{sizes[2]}I", body, stores)
-        traces = tuple(map(tuple, _json.loads(body[stores + 4 * sizes[2] :]))) if sizes[3] else ()
+        traces = (
+            tuple(map(tuple, _json.loads(body[stores + 4 * sizes[2] :])))
+            if sizes[3]
+            else ()
+        )
 
 
 def _record(data: bytes, start: int) -> ((int; Record); int)?:
@@ -72,7 +84,13 @@ def _record(data: bytes, start: int) -> ((int; Record); int)?:
     return ((end, _decode(data[body:end])), end)
 
 
-data Storage(records: T.List[Record], kinds: T.List[str], file: T.BinaryIO, lock: T.BinaryIO?, note: str):
+data Storage(
+    records: T.List[Record],
+    kinds: T.List[str],
+    file: T.BinaryIO,
+    lock: T.BinaryIO?,
+    note: str,
+):
     """The open file, with what was in it, the names of the kinds of rules, and anything to say about it."""
 
 
@@ -128,11 +146,16 @@ def _open(directory: str, version: str?, kinds: str[]) -> Storage:
         else ""
     )
     if parsed is None or note:
-        return Storage([], list(kinds), _rewritten(path, version or "", kinds, []), lock, note)
+        return Storage(
+            [], list(kinds), _rewritten(path, version or "", kinds, []), lock, note
+        )
     old_version, old_kinds, start = parsed
     records = list(unfold(_record$(data), start))
     # (the last record of each key, in the order that they were written)
-    latest = [records[i][1] for i in sorted({r.key: i for i, (_, r) in enumerate(records)}.values())]
+    latest = [
+        records[i][1]
+        for i in sorted({r.key: i for i, (_, r) in enumerate(records)}.values())
+    ]
     # (new kinds go after the old ones, so that the numbers in the records stay right)
     all_kinds = [*old_kinds, *(kind for kind in kinds if kind not in old_kinds)]
     current = (
@@ -143,7 +166,9 @@ def _open(directory: str, version: str?, kinds: str[]) -> Storage:
     return Storage(
         latest,
         all_kinds,
-        open(path, "ab", buffering=0) if current else _rewritten(path, old_version, all_kinds, latest),
+        open(path, "ab", buffering=0) if current else _rewritten(
+            path, old_version, all_kinds, latest
+        ),
         lock,
         "",
     )
@@ -163,7 +188,12 @@ def openStorage(directory: str, version: str?, kinds: str[]) -> IO[Storage] =
 
 
 def closeStorage(storage: Storage) -> IO[Unit] =
-    IO(() => (storage.file.close(), storage.lock.close() if storage.lock is not None else None) |> _ => ())
+    IO(
+        () => (
+            storage.file.close(),
+            storage.lock.close() if storage.lock is not None else None,
+        ) |> _ => ()
+    )
 
 
 def writeRecord(storage: Storage, r: Record) -> IO[Unit] =

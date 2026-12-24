@@ -64,7 +64,9 @@ def _chunks(size: int, wrap: int -> T.Any, k: (T.Any, T.Any) -> T.Any, x: int) -
     fixed: T.Any = type(x) if x `isinstance` FixedInt else None
     val = int(x)
     n = fixed._bits // size if fixed else max(val, ~val).bit_length() // size + 1
-    results = in_sequence(k(i, wrap(val >> size * i & (1 << size) - 1)) for i in range(n))
+    results = in_sequence(
+        k(i, wrap(val >> size * i & (1 << size) - 1)) for i in range(n)
+    )
     return results |> fmap$(
         new => reduce((acc, chunk) => acc << size | int(chunk), list(new)[::-1], 0)
         |> _signed$(size * n)

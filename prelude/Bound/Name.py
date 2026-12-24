@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9282e7f3
+# __coconut_hash__ = 0x929c3f5e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Bound/Name.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -104,195 +104,206 @@ from prelude.Bound.Scope import instantiate  #10 (line in Coconut source)
 from prelude.Bound.Scope import instantiate1  #10 (line in Coconut source)
 from prelude.Bound.Scope import instantiateEither  #10 (line in Coconut source)
 from prelude.Bound.Scope import Scope  #10 (line in Coconut source)
-from prelude.Control.Comonad import extract  #11 (line in Coconut source)
-from prelude.Control.Lens.Iso import iso  #12 (line in Coconut source)
-from prelude.Control.Lens.Type import Iso  #13 (line in Coconut source)
-from prelude.Data.Bifunctor import first  #14 (line in Coconut source)
+from prelude.Control.Comonad import extract  #18 (line in Coconut source)
+from prelude.Control.Lens.Iso import iso  #19 (line in Coconut source)
+from prelude.Control.Lens.Type import Iso  #20 (line in Coconut source)
+from prelude.Data.Bifunctor import first  #21 (line in Coconut source)
 
 
-_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #17 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #17 (line in Coconut source)
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #35 (line in Coconut source)
-if TYPE_CHECKING:  #17 (line in Coconut source)
-    class _coconut_data_fields_Name(_coconut.typing.Tuple['_coconut_typevar_N_0', '_coconut_typevar_B_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_N_0, _coconut_typevar_B_0]):  #17 (line in Coconut source)
-        __match_args__ = ('name', 'value')  #17 (line in Coconut source)
-        def __new__(cls, name: '_coconut_typevar_N_0', value: '_coconut_typevar_B_0'):  #17 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #17 (line in Coconut source)
-        @_coconut.property  #17 (line in Coconut source)
-        def name(self) -> '_coconut_typevar_N_0':  #17 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #17 (line in Coconut source)
-        @_coconut.property  #17 (line in Coconut source)
-        def value(self) -> '_coconut_typevar_B_0':  #17 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #17 (line in Coconut source)
-else:  #17 (line in Coconut source)
-    class _coconut_data_fields_Name(_coconut.typing.NamedTuple("Name", [("name", '_coconut_typevar_N_0'), ("value", '_coconut_typevar_B_0')]), _coconut.typing.Generic[_coconut_typevar_N_0, _coconut_typevar_B_0]):  #17 (line in Coconut source)
-        __slots__ = ()  #17 (line in Coconut source)
-class Name(_coconut_data_fields_Name[_coconut_typevar_N_0, _coconut_typevar_B_0], _coconut.typing.Generic[_coconut_typevar_N_0, _coconut_typevar_B_0]):  #17 (line in Coconut source)
+_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #24 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #24 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #44 (line in Coconut source)
+if TYPE_CHECKING:  #24 (line in Coconut source)
+    class _coconut_data_fields_Name(_coconut.typing.Tuple['_coconut_typevar_N_0', '_coconut_typevar_B_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_N_0, _coconut_typevar_B_0]):  #24 (line in Coconut source)
+        __match_args__ = ('name', 'value')  #24 (line in Coconut source)
+        def __new__(cls, name: '_coconut_typevar_N_0', value: '_coconut_typevar_B_0'):  #24 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #24 (line in Coconut source)
+        @_coconut.property  #24 (line in Coconut source)
+        def name(self) -> '_coconut_typevar_N_0':  #24 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #24 (line in Coconut source)
+        @_coconut.property  #24 (line in Coconut source)
+        def value(self) -> '_coconut_typevar_B_0':  #24 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #24 (line in Coconut source)
+else:  #24 (line in Coconut source)
+    class _coconut_data_fields_Name(_coconut.typing.NamedTuple("Name", [("name", '_coconut_typevar_N_0'), ("value", '_coconut_typevar_B_0')]), _coconut.typing.Generic[_coconut_typevar_N_0, _coconut_typevar_B_0]):  #24 (line in Coconut source)
+        __slots__ = ()  #24 (line in Coconut source)
+class Name(_coconut_data_fields_Name[_coconut_typevar_N_0, _coconut_typevar_B_0], _coconut.typing.Generic[_coconut_typevar_N_0, _coconut_typevar_B_0]):  #24 (line in Coconut source)
     """
     data Name n b = Name n b
-    """  #20 (line in Coconut source)
-    __slots__ = ()  #17 (line in Coconut source)
-    _coconut_is_data = True  #17 (line in Coconut source)
-    __match_args__ = ('name', 'value')  #17 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    if not TYPE_CHECKING:  #17 (line in Coconut source)
-        name: _coconut_typevar_N_0  #17 (line in Coconut source)
-        value: _coconut_typevar_B_0  #17 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #17 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (name, value,) = _coconut.data_field_getters(2)  #17 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
+    """  #27 (line in Coconut source)
+    __slots__ = ()  #24 (line in Coconut source)
+    _coconut_is_data = True  #24 (line in Coconut source)
+    __match_args__ = ('name', 'value')  #24 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
+    if not TYPE_CHECKING:  #24 (line in Coconut source)
+        name: _coconut_typevar_N_0  #24 (line in Coconut source)
+        value: _coconut_typevar_B_0  #24 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #24 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #24 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #24 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #24 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #24 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (name, value,) = _coconut.data_field_getters(2)  #24 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
 
-    def __eq__(self, other: T.Any) -> bool:  #21 (line in Coconut source)
-        return (isinstance)(other, Name) and self.value == other.value  #21 (line in Coconut source)
-
-
-    def __ne__(self, other: T.Any) -> bool:  #23 (line in Coconut source)
-        return not self == other  #23 (line in Coconut source)
+    def __eq__(self, other: T.Any) -> bool:  #28 (line in Coconut source)
+        return ((isinstance)(other, Name) and self.value == other.value)  #29 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #25 (line in Coconut source)
-        return hash(self.value)  #25 (line in Coconut source)
+    def __ne__(self, other: T.Any) -> bool:  #32 (line in Coconut source)
+        return not self == other  #32 (line in Coconut source)
 
 
-    def __lt__(self, other) -> bool:  #27 (line in Coconut source)
-        return self.value < other.value  #27 (line in Coconut source)
+    def __hash__(self) -> int:  #34 (line in Coconut source)
+        return hash(self.value)  #34 (line in Coconut source)
 
 
-    def __le__(self, other) -> bool:  #29 (line in Coconut source)
-        return self.value <= other.value  #29 (line in Coconut source)
+    def __lt__(self, other) -> bool:  #36 (line in Coconut source)
+        return self.value < other.value  #36 (line in Coconut source)
 
 
-    def __gt__(self, other) -> bool:  #31 (line in Coconut source)
-        return self.value > other.value  #31 (line in Coconut source)
+    def __le__(self, other) -> bool:  #38 (line in Coconut source)
+        return self.value <= other.value  #38 (line in Coconut source)
 
 
-    def __ge__(self, other) -> bool:  #33 (line in Coconut source)
-        return self.value >= other.value  #33 (line in Coconut source)
+    def __gt__(self, other) -> bool:  #40 (line in Coconut source)
+        return self.value > other.value  #40 (line in Coconut source)
 
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_B_0], _coconut_typevar_C_0]) -> Name[_coconut_typevar_N_0, _coconut_typevar_C_0]:  #35 (line in Coconut source)
-        return Name(self.name, func(self.value))  #35 (line in Coconut source)
+    def __ge__(self, other) -> bool:  #42 (line in Coconut source)
+        return self.value >= other.value  #42 (line in Coconut source)
 
 
-    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_B_0]:  #37 (line in Coconut source)
-        return [self.value,]  #37 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_B_0], _coconut_typevar_C_0]) -> Name[_coconut_typevar_N_0, _coconut_typevar_C_0]:  #44 (line in Coconut source)
+        return Name(self.name, func(self.value))  #44 (line in Coconut source)
 
 
-    @_coconut_tco  #39 (line in Coconut source)
-    def __traverse__(self, func: T.Any) -> T.Any:  #39 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(_coconut_partial(Name, self.name), func(self.value))  #39 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_B_0]:  #46 (line in Coconut source)
+        return [self.value,]  #46 (line in Coconut source)
 
 
-    def __bimap__(self, on_name: T.Any, on_value: T.Any) -> T.Any:  #41 (line in Coconut source)
-        return Name(on_name(self.name), on_value(self.value))  #41 (line in Coconut source)
+    @_coconut_tco  #48 (line in Coconut source)
+    def __traverse__(self, func: T.Any) -> T.Any:  #48 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(_coconut_partial(  #48 (line in Coconut source)
+            Name, self.name), func(self.value))  #49 (line in Coconut source)
 
 
-    def __extract__(self) -> _coconut_typevar_B_0:  #43 (line in Coconut source)
-        return self.value  #43 (line in Coconut source)
+    def __bimap__(self, on_name: T.Any, on_value: T.Any) -> T.Any:  #52 (line in Coconut source)
+        return Name(  #52 (line in Coconut source)
+            on_name(self.name), on_value(self.value))  #53 (line in Coconut source)
 
 
-    def __duplicate__(self) -> Name[_coconut_typevar_N_0, Name[_coconut_typevar_N_0, _coconut_typevar_B_0]]:  #45 (line in Coconut source)
-        return Name(self.name, self)  #45 (line in Coconut source)
+    def __extract__(self) -> _coconut_typevar_B_0:  #56 (line in Coconut source)
+        return self.value  #56 (line in Coconut source)
+
+
+    def __duplicate__(self) -> Name[_coconut_typevar_N_0, Name[_coconut_typevar_N_0, _coconut_typevar_B_0]]:  #58 (line in Coconut source)
+        return Name(self.name, self)  #58 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'value'))  #45 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'value'))  #58 (line in Coconut source)
 
-_Name: Iso = iso(lambda n: (n.name, n.value), lambda pair: Name(*pair))  #48 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #48 (line in Coconut source)
+_Name: Iso = iso(lambda n: (n.name, n.value), lambda pair: Name(*pair))  #61 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #61 (line in Coconut source)
 
 
-_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #51 (line in Coconut source)
+_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #64 (line in Coconut source)
 
-def name(x: Name[_coconut_typevar_N_1, T.Any]) -> _coconut_typevar_N_1:  #51 (line in Coconut source)
+def name(x: Name[_coconut_typevar_N_1, T.Any]) -> _coconut_typevar_N_1:  #64 (line in Coconut source)
     """
     name :: Name n b -> n
-    """  #54 (line in Coconut source)
-    return x.name  #55 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    return x.name  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(name)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(name)  #64 (line in Coconut source)
 
 
-@_coconut_tco  #58 (line in Coconut source)
-def abstractName(func: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], term: T.Any) -> Scope[T.Any, T.Any, T.Any]:  #58 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def abstractName(  #71 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any], Maybe[T.Any]],  #72 (line in Coconut source)
+    term: T.Any  #73 (line in Coconut source)
+    ) -> Scope[T.Any, T.Any, T.Any]:  #74 (line in Coconut source)
     """
     abstractName :: Monad f => (a -> Maybe b) -> f a -> Scope (Name a b) f a
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(abstract)((lambda a: fmap(_coconut_partial(Name, a), func(a))), term)  #62 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return _coconut_tail_call_of(abstract)((lambda a: fmap(_coconut_partial(Name, a), func(a))), term)  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(abstractName)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(abstractName)  #71 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def abstract1Name(a: T.Any, term: T.Any) -> Scope[T.Any, T.Any, T.Any]:  #65 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
+def abstract1Name(a: T.Any, term: T.Any) -> Scope[T.Any, T.Any, T.Any]:  #81 (line in Coconut source)
     """
     abstract1Name :: (Monad f, Eq a) => a -> f a -> Scope (Name a ()) f a
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(abstractName)(lambda x: Just(()) if x == a else nothing, term)  #69 (line in Coconut source)
+    """  #84 (line in Coconut source)
+    return _coconut_tail_call_of(abstractName)(lambda x: Just(()) if x == a else nothing, term)  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(abstract1Name)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(abstract1Name)  #81 (line in Coconut source)
 
 
-@_coconut_tco  #72 (line in Coconut source)
-def abstractEitherName(func: _coconut.typing.Callable[[T.Any], Either[T.Any, T.Any]], term: T.Any) -> Scope[T.Any, T.Any, T.Any]:  #72 (line in Coconut source)
+@_coconut_tco  #88 (line in Coconut source)
+def abstractEitherName(  #88 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any], Either[T.Any, T.Any]],  #89 (line in Coconut source)
+    term: T.Any  #90 (line in Coconut source)
+    ) -> Scope[T.Any, T.Any, T.Any]:  #91 (line in Coconut source)
     """
     abstractEitherName :: Monad f => (a -> Either b c) -> f a -> Scope (Name a b) f c
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(abstractEither)(lambda a: first(_coconut_partial(Name, a), func(a)), term)  #76 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return _coconut_tail_call_of(abstractEither)(lambda a: first(_coconut_partial(Name, a), func(a)), term)  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(abstractEitherName)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(abstractEitherName)  #88 (line in Coconut source)
 
 
-@_coconut_tco  #79 (line in Coconut source)
-def instantiateName(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #79 (line in Coconut source)
+@_coconut_tco  #98 (line in Coconut source)
+def instantiateName(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #98 (line in Coconut source)
     """
     instantiateName :: (Monad f, Comonad n) => (b -> f a) -> Scope (n b) f a -> f a
-    """  #82 (line in Coconut source)
-    return _coconut_tail_call_of(instantiate)(_coconut_base_compose(extract, (func, 0, False)), scope)  #83 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    return _coconut_tail_call_of(instantiate)(_coconut_base_compose(extract, (func, 0, False)), scope)  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(instantiateName)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(instantiateName)  #98 (line in Coconut source)
 
 
-@_coconut_tco  #86 (line in Coconut source)
-def instantiate1Name(term: T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #86 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def instantiate1Name(term: T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #105 (line in Coconut source)
     """
     instantiate1Name :: Monad f => f a -> Scope n f a -> f a
-    """  #89 (line in Coconut source)
-    return _coconut_tail_call_of(instantiate1)(term, scope)  #90 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_tail_call_of(instantiate1)(term, scope)  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(instantiate1Name)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(instantiate1Name)  #105 (line in Coconut source)
 
 
-@_coconut_tco  #93 (line in Coconut source)
-def instantiateEitherName(func: _coconut.typing.Callable[[Either[T.Any, T.Any]], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #93 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def instantiateEitherName(  #112 (line in Coconut source)
+    func: _coconut.typing.Callable[[Either[T.Any, T.Any]], T.Any],  #113 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #114 (line in Coconut source)
+    ) -> T.Any:  #115 (line in Coconut source)
     """
     instantiateEitherName :: (Monad f, Comonad n) => (Either b a -> f c) -> Scope (n b) f a -> f c
-    """  #96 (line in Coconut source)
-    return _coconut_tail_call_of(instantiateEither)(_coconut_base_compose(_coconut_partial(first, extract), (func, 0, False)), scope)  #97 (line in Coconut source)
+    """  #118 (line in Coconut source)
+    return _coconut_tail_call_of(instantiateEither)(_coconut_base_compose(_coconut_partial(first, extract), (func, 0, False)), scope)  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(instantiateEitherName)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(instantiateEitherName)  #112 (line in Coconut source)
 
 
-__all__ = [  #100 (line in Coconut source)
-    "Name",  #101 (line in Coconut source)
-    "_Name",  #102 (line in Coconut source)
-    "name",  #103 (line in Coconut source)
-    "abstractName",  #104 (line in Coconut source)
-    "abstract1Name",  #105 (line in Coconut source)
-    "abstractEitherName",  #106 (line in Coconut source)
-    "instantiateName",  #107 (line in Coconut source)
-    "instantiate1Name",  #108 (line in Coconut source)
-    "instantiateEitherName"]  #109 (line in Coconut source)
+__all__ = [  #122 (line in Coconut source)
+    "Name",  #123 (line in Coconut source)
+    "_Name",  #124 (line in Coconut source)
+    "name",  #125 (line in Coconut source)
+    "abstractName",  #126 (line in Coconut source)
+    "abstract1Name",  #127 (line in Coconut source)
+    "abstractEitherName",  #128 (line in Coconut source)
+    "instantiateName",  #129 (line in Coconut source)
+    "instantiate1Name",  #130 (line in Coconut source)
+    "instantiateEitherName"]  #131 (line in Coconut source)

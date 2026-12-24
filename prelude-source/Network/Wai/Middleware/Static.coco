@@ -48,7 +48,9 @@ data Policy(tryPolicy: str -> Maybe[str]):
     @staticmethod
     def __mempty__() -> Policy = Policy(Just)
 
-    def __alt__(self, other: Policy) -> Policy = Policy(path => self.tryPolicy(path) `alt` other.tryPolicy(path))
+    def __alt__(self, other: Policy) -> Policy = Policy(
+        path => self.tryPolicy(path) `alt` other.tryPolicy(path)
+    )
 
     @staticmethod
     def __empty__() -> Policy = Policy(const(nothing))
@@ -182,7 +184,11 @@ def initCaching(strategy: CachingStrategy) -> IO[CacheContainer] =
     initCaching :: CachingStrategy -> IO CacheContainer
     -- which remembers what's in each file for as long as it isn't modified
     """
-    IO(() => CacheContainer(_meta_for$(_functools.lru_cache(maxsize=200)(_file_meta)), strategy))
+    IO(
+        () => CacheContainer(
+            _meta_for$(_functools.lru_cache(maxsize=200)(_file_meta)), strategy
+        )
+    )
 
 
 def _meta_for(remembered: (str, int, int) -> FileMeta, path: str) -> FileMeta = remembered(path, info.st_mtime_ns, info.st_size) where:
@@ -192,7 +198,11 @@ def _meta_for(remembered: (str, int, int) -> FileMeta, path: str) -> FileMeta = 
 def _file_meta(path: str, modified: int, _size: int) -> FileMeta:
     with \open(path, "rb") as contents:
         digest = _hashlib.sha1(contents.read(), usedforsecurity=False).hexdigest()
-    return FileMeta(_email.formatdate(modified // 10**9, usegmt=True).encode(), f'"{digest}"'.encode(), path)
+    return FileMeta(
+        _email.formatdate(modified // 10**9, usegmt=True).encode(),
+        f'"{digest}"'.encode(),
+        path,
+    )
 
 
 def getMimeType(path: str) -> bytes =
@@ -265,7 +275,9 @@ def _served(options: Options, req: Request, path: str) -> Response:
         meta = meta_for(path)
         headers = _cache_headers(strategy, meta)
         return responseLBS(status304, headers, b"") if _has_it(meta, req) else (
-            responseFile(status200, [("Content-Type", options.mimeTypes(path)), *headers], path)
+            responseFile(
+                status200, [("Content-Type", options.mimeTypes(path)), *headers], path
+            )
         )
 
 
@@ -274,7 +286,9 @@ def _has_it(meta: FileMeta, req: Request) -> bool:
     tags = lookup(hIfNoneMatch, req.requestHeaders)
     return maybe(
         lookup(hIfModifiedSince, req.requestHeaders) == Just(meta.fm_lastModified),
-        given => meta.fm_etag in [tag.strip().removeprefix(b"W/") for tag in given.split(b",")],
+        given => meta.fm_etag in [
+            tag.strip().removeprefix(b"W/") for tag in given.split(b",")
+        ],
         tags,
     )
 

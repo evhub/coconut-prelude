@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x80be3956
+# __coconut_hash__ = 0x5998df20
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Comonad/Density.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -128,74 +128,76 @@ class Density(_coconut.typing.NamedTuple("Density", [("func", '_coconut.typing.C
         __reduce__ = _coconut_data_reduce  #13 (line in Coconut source)
 
     def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Density:  #18 (line in Coconut source)
-        return Density(_coconut_base_compose(self.func, (func, 0, False)), self.value)  #18 (line in Coconut source)
+        return Density(  #18 (line in Coconut source)
+            _coconut_base_compose(self.func, (func, 0, False)), self.value)  #19 (line in Coconut source)
 
 
-    @_coconut_tco  #20 (line in Coconut source)
-    def __extract__(self) -> T.Any:  #20 (line in Coconut source)
-        return _coconut_tail_call_of(self.func)(self.value)  #20 (line in Coconut source)
+    @_coconut_tco  #22 (line in Coconut source)
+    def __extract__(self) -> T.Any:  #22 (line in Coconut source)
+        return _coconut_tail_call_of(self.func)(self.value)  #22 (line in Coconut source)
 
 
-    def __extend__(self, func: _coconut.typing.Callable[[Density], T.Any]) -> Density:  #22 (line in Coconut source)
-        return Density(lambda w: func(Density(self.func, w)), self.value)  #22 (line in Coconut source)
+    def __extend__(self, func: _coconut.typing.Callable[[Density], T.Any]) -> Density:  #24 (line in Coconut source)
+        return Density(  #24 (line in Coconut source)
+            lambda w: func(Density(self.func, w)), self.value)  #25 (line in Coconut source)
 
 
-    @_coconut_tco  #24 (line in Coconut source)
-    def __lower__(self) -> T.Any:  #24 (line in Coconut source)
-        return _coconut_tail_call_of(extend)(self.func, self.value)  #24 (line in Coconut source)
+    @_coconut_tco  #28 (line in Coconut source)
+    def __lower__(self) -> T.Any:  #28 (line in Coconut source)
+        return _coconut_tail_call_of(extend)(self.func, self.value)  #28 (line in Coconut source)
 
 
-    @staticmethod  #26 (line in Coconut source)
-    def __pure__(x: T.Any) -> Density:  #27 (line in Coconut source)
-        return Density(const(x), pure(()))  #27 (line in Coconut source)
+    @staticmethod  #30 (line in Coconut source)
+    def __pure__(x: T.Any) -> Density:  #31 (line in Coconut source)
+        return Density(const(x), pure(()))  #31 (line in Coconut source)
 
 
-    def __ap__(self, other: Density) -> Density:  #29 (line in Coconut source)
-        return Density(  #30 (line in Coconut source)
-            lambda pairs: self.func(fmap(_coconut.operator.itemgetter((0)), pairs))(other.func(fmap(_coconut.operator.itemgetter((1)), pairs))),  #31 (line in Coconut source)
-            liftA2((_coconut_comma_op), self.value, other.value))  #32 (line in Coconut source)
+    def __ap__(self, other: Density) -> Density:  #33 (line in Coconut source)
+        return Density(  #34 (line in Coconut source)
+            lambda pairs: self.func(fmap(_coconut.operator.itemgetter((0)), pairs))(other.func(fmap(_coconut.operator.itemgetter((1)), pairs))),  #35 (line in Coconut source)
+            liftA2((_coconut_comma_op), self.value, other.value))  #36 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #35 (line in Coconut source)
-        return f"Density(..., {self.value!r})"  #35 (line in Coconut source)
+    def __repr__(self) -> str:  #39 (line in Coconut source)
+        return f"Density(..., {self.value!r})"  #39 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('func', 'value'))  #35 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('func', 'value'))  #39 (line in Coconut source)
 
-def liftDensity(w: T.Any) -> Density:  #38 (line in Coconut source)
+def liftDensity(w: T.Any) -> Density:  #42 (line in Coconut source)
     """
     liftDensity :: Comonad w => w a -> Density w a
-    """  #41 (line in Coconut source)
-    return Density(extract, w)  #42 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return Density(extract, w)  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftDensity)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftDensity)  #42 (line in Coconut source)
 
 
-@_coconut_tco  #45 (line in Coconut source)
-def densityToLan(m: Density) -> Lan:  #45 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def densityToLan(m: Density) -> Lan:  #49 (line in Coconut source)
     """
     densityToLan :: Density f a -> Lan f f a
-    """  #48 (line in Coconut source)
-    return _coconut_tail_call_of(Lan)(m.func, m.value)  #49 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return _coconut_tail_call_of(Lan)(m.func, m.value)  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(densityToLan)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(densityToLan)  #49 (line in Coconut source)
 
 
-def lanToDensity(m: Lan) -> Density:  #52 (line in Coconut source)
+def lanToDensity(m: Lan) -> Density:  #56 (line in Coconut source)
     """
     lanToDensity :: Lan f f a -> Density f a
-    """  #55 (line in Coconut source)
-    return Density(m.func, m.value)  #56 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    return Density(m.func, m.value)  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lanToDensity)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lanToDensity)  #56 (line in Coconut source)
 
 
-__all__ = [  #59 (line in Coconut source)
-    "Density",  #60 (line in Coconut source)
-    "liftDensity",  #61 (line in Coconut source)
-    "densityToLan",  #62 (line in Coconut source)
-    "lanToDensity"]  #63 (line in Coconut source)
+__all__ = [  #63 (line in Coconut source)
+    "Density",  #64 (line in Coconut source)
+    "liftDensity",  #65 (line in Coconut source)
+    "densityToLan",  #66 (line in Coconut source)
+    "lanToDensity"]  #67 (line in Coconut source)

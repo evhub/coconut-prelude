@@ -63,9 +63,23 @@ _generic = {
         "Roboto",
         "Ubuntu", "FreeSans",
     ),
-    "serif": ("Times", "Times New Roman", "DejaVu Serif", "Liberation Serif", "Noto Serif", "Georgia", "FreeSerif"),
+    "serif": (
+        "Times",
+        "Times New Roman",
+        "DejaVu Serif",
+        "Liberation Serif",
+        "Noto Serif",
+        "Georgia",
+        "FreeSerif",
+    ),
     "monospace": (
-        "Menlo", "Consolas", "Courier New", "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "FreeMono"
+        "Menlo",
+        "Consolas",
+        "Courier New",
+        "DejaVu Sans Mono",
+        "Liberation Mono",
+        "Noto Sans Mono",
+        "FreeMono",
     ),
 }
 
@@ -77,7 +91,10 @@ _DPI = 72
 def _system_fonts() -> T.Mapping[(str; FontStyle), str]:
     """The fonts that there are, by their names in lower case."""
     fonts = unsafePerformIO(buildCache).fonts
-    return {(kind.descriptorFamilyName.lower(), kind.descriptorStyle): path for kind, path in fonts.items()}
+    return {
+        (kind.descriptorFamilyName.lower(), kind.descriptorStyle): path
+        for kind, path in fonts.items()
+    }
 
 
 @memoize(None)
@@ -96,7 +113,11 @@ def _font_of(family: str, style: FontStyle) -> Font:
     wanted = [name.strip(" '\"") for name in family.split(",")]
     if wanted[0].lower().endswith((".ttf", ".ttc")):
         return _from_file(wanted[0])
-    names = [other for name in [*wanted, "sans-serif"] for other in _generic.get(name.lower(), (name,))]
+    names = [
+        other
+        for name in [*wanted, "sans-serif"]
+        for other in _generic.get(name.lower(), (name,))
+    ]
     fonts = _system_fonts()
     found = (
         fonts[key]
@@ -107,7 +128,9 @@ def _font_of(family: str, style: FontStyle) -> Font:
     )
     match next(found, None) ?? next(iter(fonts.values()), None):
         case None:
-            raise FontError("Diagrams.Backend.Rasterific: there are no TrueType fonts on this system")
+            raise FontError(
+                "Diagrams.Backend.Rasterific: there are no TrueType fonts on this system"
+            )
         case path:
             return _from_file(path)
 
@@ -119,7 +142,11 @@ def fontNamed(family: str, slant: FontSlant, weight: FontWeight) -> Font =
     """
     _font_of(family, FontStyle(
         weight `isinstance` (
-            FontWeightBold, FontWeightBolder, FontWeightSemiBold, FontWeightUltraBold, FontWeightHeavy
+            FontWeightBold,
+            FontWeightBolder,
+            FontWeightSemiBold,
+            FontWeightUltraBold,
+            FontWeightHeavy,
         ),
         slant != FontSlantNormal(),
     ))
@@ -156,7 +183,10 @@ def texterific_(slant: FontSlant, weight: FontWeight, s: str) -> QDiagram:
     box = textBoundingBox(fromFontStyle(slant, weight), 1, s)
     return (
         mkQD(
-            Text(identity, BaselineText(), s), getEnvelope(box), getTrace(box), q=Query(p => Any(contains(box, p)))
+            Text(identity, BaselineText(), s),
+            getEnvelope(box),
+            getTrace(box),
+            q=Query(p => Any(contains(box, p))),
         )
         |> fontSlant$(slant)
         |> fontWeight$(weight)
@@ -175,4 +205,11 @@ def texterific(s: str) -> QDiagram =
     texterific_(FontSlantNormal(), FontWeightNormal(), s)
 
 
-__all__ = ["texterific", "texterific_", "fromFontStyle", "fontNamed", "textBoundingBox", "textWidth"]
+__all__ = [
+    "texterific",
+    "texterific_",
+    "fromFontStyle",
+    "fontNamed",
+    "textBoundingBox",
+    "textWidth",
+]

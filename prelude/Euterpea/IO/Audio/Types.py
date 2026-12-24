@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbb1b61f0
+# __coconut_hash__ = 0x9ba85899
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Euterpea/IO/Audio/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -170,9 +170,9 @@ _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_var
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #41 (line in Coconut source)
 _coconut_typevar_X_0 = _coconut.typing.TypeVar("_coconut_typevar_X_0", infer_variance=True)  #49 (line in Coconut source)
 _coconut_typevar_Y_0 = _coconut.typing.TypeVar("_coconut_typevar_Y_0", infer_variance=True)  #49 (line in Coconut source)
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #51 (line in Coconut source)
-_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #63 (line in Coconut source)
-_coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #65 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #53 (line in Coconut source)
+_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #65 (line in Coconut source)
+_coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #67 (line in Coconut source)
 if TYPE_CHECKING:  #41 (line in Coconut source)
     class _coconut_data_fields_SigFun(_coconut.data_ops, _coconut.typing.Tuple['_coconut.typing.Callable[[float, T.Iterator[_coconut_typevar_A_0]], T.Iterator[_coconut_typevar_B_1]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0, _coconut_typevar_B_1]):  #41 (line in Coconut source)
         __match_args__ = ('run',)  #41 (line in Coconut source)
@@ -210,570 +210,596 @@ class SigFun(_coconut_data_fields_SigFun[_coconut_typevar_A_0, _coconut_typevar_
 
     @staticmethod  #48 (line in Coconut source)
     def __arr__(func: _coconut.typing.Callable[[_coconut_typevar_X_0], _coconut_typevar_Y_0]) -> SigFun[_coconut_typevar_X_0, _coconut_typevar_Y_0]:  #49 (line in Coconut source)
-        return SigFun(lambda _, xs: iter(map(func, xs)))  #49 (line in Coconut source)
+        return SigFun(  #49 (line in Coconut source)
+            lambda _, xs: iter(map(func, xs)))  #50 (line in Coconut source)
 
 
-    def __andThen__(  #51 (line in Coconut source)
-        self, other:  #52 (line in Coconut source)
-        SigFun[_coconut_typevar_B_1, _coconut_typevar_C_0]) -> SigFun[_coconut_typevar_A_0, _coconut_typevar_C_0]:  #51 (line in Coconut source)
-        return SigFun(  #51 (line in Coconut source)
-            lambda rate, xs: other.run(rate, self.run(rate, xs)))  #52 (line in Coconut source)
+    def __andThen__(  #53 (line in Coconut source)
+        self, other:  #54 (line in Coconut source)
+        SigFun[_coconut_typevar_B_1, _coconut_typevar_C_0]) -> SigFun[_coconut_typevar_A_0, _coconut_typevar_C_0]:  #53 (line in Coconut source)
+        return SigFun(  #53 (line in Coconut source)
+            lambda rate, xs: other.run(rate, self.run(rate, xs)))  #54 (line in Coconut source)
 
 
-    def __first__(self) -> SigFun[(_coconut.typing.Tuple[_coconut_typevar_A_0, T.Any]), (_coconut.typing.Tuple[_coconut_typevar_B_1, T.Any])]:  #55 (line in Coconut source)
-        def run(rate: float, pairs: T.Iterator[(_coconut.typing.Tuple[_coconut_typevar_A_0, T.Any])]) -> T.Iterator[T.Any]:  #56 (line in Coconut source)
-            one, other = _itertools.tee(pairs)  #57 (line in Coconut source)
-            return zip(self.run(rate, map(_coconut.operator.itemgetter((0)), one)), map(_coconut.operator.itemgetter((1)), other))  #58 (line in Coconut source)
+    def __first__(self) -> SigFun[(_coconut.typing.Tuple[_coconut_typevar_A_0, T.Any]), (_coconut.typing.Tuple[_coconut_typevar_B_1, T.Any])]:  #57 (line in Coconut source)
+        def run(rate: float, pairs: T.Iterator[(_coconut.typing.Tuple[_coconut_typevar_A_0, T.Any])]) -> T.Iterator[T.Any]:  #58 (line in Coconut source)
+            one, other = _itertools.tee(pairs)  #59 (line in Coconut source)
+            return zip(self.run(rate, map(_coconut.operator.itemgetter((0)), one)), map(_coconut.operator.itemgetter((1)), other))  #60 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"float": lambda: float, "T": lambda: T, "_coconut": lambda: _coconut, "_coconut_typevar_A_0": lambda: _coconut_typevar_A_0})  #56 (line in Coconut source)
-
-
-        return SigFun(run)  #60 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"float": lambda: float, "T": lambda: T, "_coconut": lambda: _coconut, "_coconut_typevar_A_0": lambda: _coconut_typevar_A_0})  #58 (line in Coconut source)
 
 
-    @staticmethod  #62 (line in Coconut source)
-    @_coconut_tco  #63 (line in Coconut source)
-    def __pure__(x: _coconut_typevar_C_1) -> SigFun[T.Any, _coconut_typevar_C_1]:  #63 (line in Coconut source)
-        return _coconut_tail_call_of(SigFun.__arr__)(const(x))  #63 (line in Coconut source)
+        return SigFun(run)  #62 (line in Coconut source)
 
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_B_1], _coconut_typevar_C_2]) -> SigFun[_coconut_typevar_A_0, _coconut_typevar_C_2]:  #65 (line in Coconut source)
-        return SigFun(lambda rate, xs: iter(map(func, self.run(rate, xs))))  #65 (line in Coconut source)
+    @staticmethod  #64 (line in Coconut source)
+    @_coconut_tco  #65 (line in Coconut source)
+    def __pure__(x: _coconut_typevar_C_1) -> SigFun[T.Any, _coconut_typevar_C_1]:  #65 (line in Coconut source)
+        return _coconut_tail_call_of(SigFun.__arr__)(const(x))  #65 (line in Coconut source)
 
 
-    @_coconut_tco  #67 (line in Coconut source)
-    def __ap__(self, other: SigFun[_coconut_typevar_A_0, T.Any]) -> SigFun[_coconut_typevar_A_0, T.Any]:  #67 (line in Coconut source)
-        return _coconut_tail_call_of(_both)(call, self, other)  #67 (line in Coconut source)
+    def __fmap__(  #67 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_B_1], _coconut_typevar_C_2]) -> SigFun[_coconut_typevar_A_0, _coconut_typevar_C_2]:  #68 (line in Coconut source)
+        return SigFun(  #67 (line in Coconut source)
+            lambda rate, xs: iter(map(func, self.run(rate, xs))))  #68 (line in Coconut source)
 
 
-    def __call__(self, x: _coconut_typevar_A_0) -> _Applied[_coconut_typevar_B_1]:  #69 (line in Coconut source)
-        """What it gives for x, to be awaited in a proc."""  #70 (line in Coconut source)
-        return _Applied(self, x)  #71 (line in Coconut source)
+    @_coconut_tco  #71 (line in Coconut source)
+    def __ap__(  #71 (line in Coconut source)
+        self,  #72 (line in Coconut source)
+        other: SigFun[_coconut_typevar_A_0, T.Any]  #73 (line in Coconut source)
+        ) -> SigFun[_coconut_typevar_A_0, T.Any]:  #74 (line in Coconut source)
+        return _coconut_tail_call_of(_both)(call, self, other)  #74 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #73 (line in Coconut source)
-    def __add__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  # type: ignore[override]  #73 (line in Coconut source)
-        return _coconut_tail_call_of(_both)(_operator.add, self, other)  # type: ignore[override]  #73 (line in Coconut source)
+    def __call__(self, x: _coconut_typevar_A_0) -> _Applied[_coconut_typevar_B_1]:  #76 (line in Coconut source)
+        """What it gives for x, to be awaited in a proc."""  #77 (line in Coconut source)
+        return _Applied(self, x)  #78 (line in Coconut source)
 
-    @_coconut_tco  #74 (line in Coconut source)
-    def __radd__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  #74 (line in Coconut source)
-        return _coconut_tail_call_of(_both)(_operator.add, other, self)  #74 (line in Coconut source)
 
-    @_coconut_tco  #75 (line in Coconut source)
-    def __sub__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  #75 (line in Coconut source)
-        return _coconut_tail_call_of(_both)(_operator.sub, self, other)  #75 (line in Coconut source)
-
-    @_coconut_tco  #76 (line in Coconut source)
-    def __rsub__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  #76 (line in Coconut source)
-        return _coconut_tail_call_of(_both)(_operator.sub, other, self)  #76 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #77 (line in Coconut source)
-    def __mul__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  # type: ignore[override]  #77 (line in Coconut source)
-        return _coconut_tail_call_of(_both)(_operator.mul, self, other)  # type: ignore[override]  #77 (line in Coconut source)
-
-    @_coconut_tco  # type: ignore[override]  #78 (line in Coconut source)
-    def __rmul__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  # type: ignore[override]  #78 (line in Coconut source)
-        return _coconut_tail_call_of(_both)(_operator.mul, other, self)  # type: ignore[override]  #78 (line in Coconut source)
-
-    @_coconut_tco  #79 (line in Coconut source)
-    def __truediv__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  #79 (line in Coconut source)
-        return _coconut_tail_call_of(_both)(_operator.truediv, self, other)  #79 (line in Coconut source)
-
-    @_coconut_tco  #80 (line in Coconut source)
-    def __rtruediv__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  #80 (line in Coconut source)
-        return _coconut_tail_call_of(_both)(_operator.truediv, other, self)  #80 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #80 (line in Coconut source)
+    def __add__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  # type: ignore[override]  #80 (line in Coconut source)
+        return _coconut_tail_call_of(_both)(_operator.add, self, other)  # type: ignore[override]  #80 (line in Coconut source)
 
     @_coconut_tco  #81 (line in Coconut source)
-    def __neg__(self) -> SigFun[_coconut_typevar_A_0, T.Any]:  #81 (line in Coconut source)
-        return _coconut_tail_call_of(self.__fmap__)(lambda x: -T.cast(T.Any, x))  #81 (line in Coconut source)
+    def __radd__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  #81 (line in Coconut source)
+        return _coconut_tail_call_of(_both)(  #81 (line in Coconut source)
+            _operator.add, other, self)  #82 (line in Coconut source)
+
+    @_coconut_tco  #84 (line in Coconut source)
+    def __sub__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  #84 (line in Coconut source)
+        return _coconut_tail_call_of(_both)(  #84 (line in Coconut source)
+            _operator.sub, self, other)  #85 (line in Coconut source)
+
+    @_coconut_tco  #87 (line in Coconut source)
+    def __rsub__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  #87 (line in Coconut source)
+        return _coconut_tail_call_of(_both)(  #87 (line in Coconut source)
+            _operator.sub, other, self)  #88 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #90 (line in Coconut source)
+    def __mul__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  # type: ignore[override]  #90 (line in Coconut source)
+        return _coconut_tail_call_of(_both)(_operator.mul, self, other)  # type: ignore[override]  #90 (line in Coconut source)
+
+    @_coconut_tco  # type: ignore[override]  #91 (line in Coconut source)
+    def __rmul__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  # type: ignore[override]  #91 (line in Coconut source)
+        return _coconut_tail_call_of(_both)(_operator.mul, other, self)  # type: ignore[override]  #91 (line in Coconut source)
+
+    @_coconut_tco  #92 (line in Coconut source)
+    def __truediv__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  #92 (line in Coconut source)
+        return _coconut_tail_call_of(_both)(  #92 (line in Coconut source)
+            _operator.truediv, self, other)  #93 (line in Coconut source)
+
+    @_coconut_tco  #95 (line in Coconut source)
+    def __rtruediv__(self, other: T.Any) -> SigFun[_coconut_typevar_A_0, T.Any]:  #95 (line in Coconut source)
+        return _coconut_tail_call_of(_both)(  #95 (line in Coconut source)
+            _operator.truediv, other, self)  #96 (line in Coconut source)
+
+    @_coconut_tco  #98 (line in Coconut source)
+    def __neg__(self) -> SigFun[_coconut_typevar_A_0, T.Any]:  #98 (line in Coconut source)
+        return _coconut_tail_call_of(self.__fmap__)(lambda x: -T.cast(T.Any, x))  #98 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #83 (line in Coconut source)
-        return "<SigFun>"  #83 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #83 (line in Coconut source)
-
-if TYPE_CHECKING:  #86 (line in Coconut source)
-    @_coconut_tco  #86 (line in Coconut source)
-    def _both(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], one: T.Any, other: T.Any) -> SigFun[T.Any, T.Any]:  #86 (line in Coconut source)
-        """A function of what two signals (or a number and a signal) are at each moment."""  #86 (line in Coconut source)
-
-        _coconut_case_item_0 = one  #89 (line in Coconut source)
-        _coconut_case_item_1 = other  #89 (line in Coconut source)
-        if _coconut.bool():  #89 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, SigFun)  #89 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_1, SigFun)  #89 (line in Coconut source)
-            _coconut_case_one_0 = _coconut_case_item_0.run  #89 (line in Coconut source)
-            _coconut_case_other_0 = _coconut_case_item_1.run  #89 (line in Coconut source)
-            def run(rate: float, xs: T.Iterator[T.Any]) -> T.Iterator[T.Any]:  #90 (line in Coconut source)
-                xs1, xs2 = _itertools.tee(xs)  #91 (line in Coconut source)
-                return iter(map(func, _coconut_case_one_0(rate, xs1), _coconut_case_other_0(rate, xs2)))  #92 (line in Coconut source)
-
-            if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"float": lambda: float, "T": lambda: T})  #90 (line in Coconut source)
-
-
-            return SigFun(run)  #94 (line in Coconut source)
-        if _coconut.isinstance(one, SigFun):  #95 (line in Coconut source)
-            _coconut_case_y_0 = _coconut_sentinel  #95 (line in Coconut source)
-            _coconut_case_one_1 = one  #95 (line in Coconut source)
-            return _coconut_case_one_1.__fmap__(lambda x: func(x, _coconut_case_y_0))  #95 (line in Coconut source)
-        _coconut_case_x_0 = one  #96 (line in Coconut source)
-        return other.__fmap__(lambda y: func(_coconut_case_x_0, y))  #96 (line in Coconut source)
-
-
-else:  #86 (line in Coconut source)
-    @_coconut_tco  #86 (line in Coconut source)
-    @_coconut_match_params('0 func, one, other', {"func": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "one": 'T.Any', "other": 'T.Any', "return": 'SigFun[T.Any, T.Any]'})  #87 (line in Coconut source)
-    def _both(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #86 (line in Coconut source)
-        """A function of what two signals (or a number and a signal) are at each moment."""  #86 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #86 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #86 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #86 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #86 (line in Coconut source)
-        if not _coconut_match_check_0:  #89 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("func" not in _coconut_match_kwargs):  #89 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_args[0]  #89 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1]  #89 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[2]  #89 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_0, SigFun)) and (_coconut.isinstance(_coconut_match_temp_1, SigFun)):  #89 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_data_fields(_coconut_match_temp_0, SigFun, 'SigFun', 1)  #89 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_match_temp_1, SigFun, 'SigFun', 1)  #89 (line in Coconut source)
-                    if (_coconut_match_temp_2 is not None) and (_coconut_match_temp_3 is not None):  #89 (line in Coconut source)
-                        _coconut_match_set_name_one = _coconut_match_temp_2[0]  #89 (line in Coconut source)
-                        _coconut_match_set_name_other = _coconut_match_temp_3[0]  #89 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #89 (line in Coconut source)
-                            _coconut_match_check_0 = True  #89 (line in Coconut source)
-            if _coconut_match_check_0:  #89 (line in Coconut source)
-                func = _coconut_match_set_name_func  #89 (line in Coconut source)
-                one = _coconut_match_set_name_one  #89 (line in Coconut source)
-                other = _coconut_match_set_name_other  #89 (line in Coconut source)
-
-                def run(rate: float, xs: T.Iterator[T.Any]) -> T.Iterator[T.Any]:  #90 (line in Coconut source)
-                    xs1, xs2 = _itertools.tee(xs)  #91 (line in Coconut source)
-                    return iter(map(func, one(rate, xs1), other(rate, xs2)))  #92 (line in Coconut source)
-
-                if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"float": lambda: float, "T": lambda: T})  #90 (line in Coconut source)
-
-
-                return SigFun(run)  #94 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #95 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #95 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("one" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("y" in _coconut_match_kwargs)):  #95 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #95 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("one")  #95 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("y")  #95 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_5, SigFun):  #95 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_4  #95 (line in Coconut source)
-                    _coconut_match_set_name_one = _coconut_match_temp_5  #95 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_data_fields(_coconut_match_temp_5, SigFun, 'SigFun', 1)  #95 (line in Coconut source)
-                    _coconut_match_set_name_y = _coconut_match_temp_6  #95 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #95 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #95 (line in Coconut source)
-                            _coconut_match_check_0 = True  #95 (line in Coconut source)
-            if _coconut_match_check_0:  #95 (line in Coconut source)
-                func = _coconut_match_set_name_func  #95 (line in Coconut source)
-                one = _coconut_match_set_name_one  #95 (line in Coconut source)
-                y = _coconut_match_set_name_y  #95 (line in Coconut source)
-
-                return _coconut_tail_call_of(one.__fmap__)(lambda x: func(x, y))  #95 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #96 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #96 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("other" in _coconut_match_kwargs)):  #96 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #96 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #96 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("other")  #96 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_temp_8  #96 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_9  #96 (line in Coconut source)
-                _coconut_match_set_name_other = _coconut_match_temp_10  #96 (line in Coconut source)
-                if not _coconut_match_kwargs:  #96 (line in Coconut source)
-                    _coconut_match_check_0 = True  #96 (line in Coconut source)
-            if _coconut_match_check_0:  #96 (line in Coconut source)
-                func = _coconut_match_set_name_func  #96 (line in Coconut source)
-                x = _coconut_match_set_name_x  #96 (line in Coconut source)
-                other = _coconut_match_set_name_other  #96 (line in Coconut source)
-
-                return _coconut_tail_call_of(other.__fmap__)(lambda y: func(x, y))  #96 (line in Coconut source)
+    def __repr__(self) -> str:  #100 (line in Coconut source)
+        return "<SigFun>"  #100 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #86 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _both:', _coconut_match_args, _coconut_match_kwargs)  #86 (line in Coconut source)
-
-
-
-
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #99 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #99 (line in Coconut source)
-if TYPE_CHECKING:  #99 (line in Coconut source)
-    AudSF = _coconut.TypeAliasType("AudSF", 'SigFun[_coconut_typevar_A_1, _coconut_typevar_B_2]', type_params=(_coconut_typevar_A_1, _coconut_typevar_B_2,))  # type: _coconut.typing.TypeAlias  #99 (line in Coconut source)
-else:  #99 (line in Coconut source)
-    AudSF = _coconut_type_alias('AudSF', 'SigFun[_coconut_typevar_A_1, _coconut_typevar_B_2]', _coconut.globals(), None, None, (_coconut_typevar_A_1, _coconut_typevar_B_2,))  #99 (line in Coconut source)
-
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #100 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #100 (line in Coconut source)
-if TYPE_CHECKING:  #100 (line in Coconut source)
-    CtrSF = _coconut.TypeAliasType("CtrSF", 'SigFun[_coconut_typevar_A_2, _coconut_typevar_B_3]', type_params=(_coconut_typevar_A_2, _coconut_typevar_B_3,))  # type: _coconut.typing.TypeAlias  #100 (line in Coconut source)
-else:  #100 (line in Coconut source)
-    CtrSF = _coconut_type_alias('CtrSF', 'SigFun[_coconut_typevar_A_2, _coconut_typevar_B_3]', _coconut.globals(), None, None, (_coconut_typevar_A_2, _coconut_typevar_B_3,))  #100 (line in Coconut source)
-
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #101 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #101 (line in Coconut source)
-if TYPE_CHECKING:  #101 (line in Coconut source)
-    Signal = _coconut.TypeAliasType("Signal", 'SigFun[_coconut_typevar_A_3, _coconut_typevar_B_4]', type_params=(_coconut_typevar_A_3, _coconut_typevar_B_4,))  # type: _coconut.typing.TypeAlias  #101 (line in Coconut source)
-else:  #101 (line in Coconut source)
-    Signal = _coconut_type_alias('Signal', 'SigFun[_coconut_typevar_A_3, _coconut_typevar_B_4]', _coconut.globals(), None, None, (_coconut_typevar_A_3, _coconut_typevar_B_4,))  #101 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #100 (line in Coconut source)
 
 if TYPE_CHECKING:  #103 (line in Coconut source)
-    Mono = _coconut.TypeAliasType("Mono", 'SigFun[Unit, float]')  # type: _coconut.typing.TypeAlias  #103 (line in Coconut source)
-else:  #103 (line in Coconut source)
-    Mono = _coconut_type_alias('Mono', 'SigFun[Unit, float]', _coconut.globals())  #103 (line in Coconut source)
+    @_coconut_tco  #103 (line in Coconut source)
+    def _both(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], one: T.Any, other: T.Any) -> SigFun[T.Any, T.Any]:  #103 (line in Coconut source)
+        """A function of what two signals (or a number and a signal) are at each moment."""  #103 (line in Coconut source)
 
-if TYPE_CHECKING:  #104 (line in Coconut source)
-    Stereo = _coconut.TypeAliasType("Stereo", 'SigFun[Unit, (_coconut.typing.Tuple[float, float])]')  # type: _coconut.typing.TypeAlias  #104 (line in Coconut source)
-else:  #104 (line in Coconut source)
-    Stereo = _coconut_type_alias('Stereo', 'SigFun[Unit, (_coconut.typing.Tuple[float, float])]', _coconut.globals())  #104 (line in Coconut source)
+        _coconut_case_item_0 = one  #106 (line in Coconut source)
+        _coconut_case_item_1 = other  #106 (line in Coconut source)
+        if _coconut.bool():  #106 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, SigFun)  #106 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_1, SigFun)  #106 (line in Coconut source)
+            _coconut_case_one_0 = _coconut_case_item_0.run  #106 (line in Coconut source)
+            _coconut_case_other_0 = _coconut_case_item_1.run  #106 (line in Coconut source)
+            def run(rate: float, xs: T.Iterator[T.Any]) -> T.Iterator[T.Any]:  #107 (line in Coconut source)
+                xs1, xs2 = _itertools.tee(xs)  #108 (line in Coconut source)
+                return iter(map(func, _coconut_case_one_0(rate, xs1), _coconut_case_other_0(rate, xs2)))  #109 (line in Coconut source)
+
+            if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"float": lambda: float, "T": lambda: T})  #107 (line in Coconut source)
+
+
+            return SigFun(run)  #111 (line in Coconut source)
+        if _coconut.isinstance(one, SigFun):  #112 (line in Coconut source)
+            _coconut_case_y_0 = _coconut_sentinel  #112 (line in Coconut source)
+            _coconut_case_one_1 = one  #112 (line in Coconut source)
+            return _coconut_case_one_1.__fmap__(lambda x: func(x, _coconut_case_y_0))  #112 (line in Coconut source)
+        _coconut_case_x_0 = one  #113 (line in Coconut source)
+        return other.__fmap__(lambda y: func(_coconut_case_x_0, y))  #113 (line in Coconut source)
+
+
+else:  #103 (line in Coconut source)
+    @_coconut_tco  #103 (line in Coconut source)
+    @_coconut_match_params('0 func, one, other', {"func": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "one": 'T.Any', "other": 'T.Any', "return": 'SigFun[T.Any, T.Any]'})  #104 (line in Coconut source)
+    def _both(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #103 (line in Coconut source)
+        """A function of what two signals (or a number and a signal) are at each moment."""  #103 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #103 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #103 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #103 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #103 (line in Coconut source)
+        if not _coconut_match_check_0:  #106 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("func" not in _coconut_match_kwargs):  #106 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_args[0]  #106 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1]  #106 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[2]  #106 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_0, SigFun)) and (_coconut.isinstance(_coconut_match_temp_1, SigFun)):  #106 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_data_fields(_coconut_match_temp_0, SigFun, 'SigFun', 1)  #106 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_match_temp_1, SigFun, 'SigFun', 1)  #106 (line in Coconut source)
+                    if (_coconut_match_temp_2 is not None) and (_coconut_match_temp_3 is not None):  #106 (line in Coconut source)
+                        _coconut_match_set_name_one = _coconut_match_temp_2[0]  #106 (line in Coconut source)
+                        _coconut_match_set_name_other = _coconut_match_temp_3[0]  #106 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #106 (line in Coconut source)
+                            _coconut_match_check_0 = True  #106 (line in Coconut source)
+            if _coconut_match_check_0:  #106 (line in Coconut source)
+                func = _coconut_match_set_name_func  #106 (line in Coconut source)
+                one = _coconut_match_set_name_one  #106 (line in Coconut source)
+                other = _coconut_match_set_name_other  #106 (line in Coconut source)
+
+                def run(rate: float, xs: T.Iterator[T.Any]) -> T.Iterator[T.Any]:  #107 (line in Coconut source)
+                    xs1, xs2 = _itertools.tee(xs)  #108 (line in Coconut source)
+                    return iter(map(func, one(rate, xs1), other(rate, xs2)))  #109 (line in Coconut source)
+
+                if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"float": lambda: float, "T": lambda: T})  #107 (line in Coconut source)
+
+
+                return SigFun(run)  #111 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #112 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #112 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("one" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("y" in _coconut_match_kwargs)):  #112 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #112 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("one")  #112 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("y")  #112 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_5, SigFun):  #112 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_4  #112 (line in Coconut source)
+                    _coconut_match_set_name_one = _coconut_match_temp_5  #112 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_data_fields(_coconut_match_temp_5, SigFun, 'SigFun', 1)  #112 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_match_temp_6  #112 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #112 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #112 (line in Coconut source)
+                            _coconut_match_check_0 = True  #112 (line in Coconut source)
+            if _coconut_match_check_0:  #112 (line in Coconut source)
+                func = _coconut_match_set_name_func  #112 (line in Coconut source)
+                one = _coconut_match_set_name_one  #112 (line in Coconut source)
+                y = _coconut_match_set_name_y  #112 (line in Coconut source)
+
+                return _coconut_tail_call_of(one.__fmap__)(lambda x: func(x, y))  #112 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #113 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #113 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("other" in _coconut_match_kwargs)):  #113 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #113 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #113 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("other")  #113 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_8  #113 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_9  #113 (line in Coconut source)
+                _coconut_match_set_name_other = _coconut_match_temp_10  #113 (line in Coconut source)
+                if not _coconut_match_kwargs:  #113 (line in Coconut source)
+                    _coconut_match_check_0 = True  #113 (line in Coconut source)
+            if _coconut_match_check_0:  #113 (line in Coconut source)
+                func = _coconut_match_set_name_func  #113 (line in Coconut source)
+                x = _coconut_match_set_name_x  #113 (line in Coconut source)
+                other = _coconut_match_set_name_other  #113 (line in Coconut source)
+
+                return _coconut_tail_call_of(other.__fmap__)(lambda y: func(x, y))  #113 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #103 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _both:', _coconut_match_args, _coconut_match_kwargs)  #103 (line in Coconut source)
+
+
+
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #116 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #116 (line in Coconut source)
+if TYPE_CHECKING:  #116 (line in Coconut source)
+    AudSF = _coconut.TypeAliasType("AudSF", 'SigFun[_coconut_typevar_A_1, _coconut_typevar_B_2]', type_params=(_coconut_typevar_A_1, _coconut_typevar_B_2,))  # type: _coconut.typing.TypeAlias  #116 (line in Coconut source)
+else:  #116 (line in Coconut source)
+    AudSF = _coconut_type_alias('AudSF', 'SigFun[_coconut_typevar_A_1, _coconut_typevar_B_2]', _coconut.globals(), None, None, (_coconut_typevar_A_1, _coconut_typevar_B_2,))  #116 (line in Coconut source)
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #117 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #117 (line in Coconut source)
+if TYPE_CHECKING:  #117 (line in Coconut source)
+    CtrSF = _coconut.TypeAliasType("CtrSF", 'SigFun[_coconut_typevar_A_2, _coconut_typevar_B_3]', type_params=(_coconut_typevar_A_2, _coconut_typevar_B_3,))  # type: _coconut.typing.TypeAlias  #117 (line in Coconut source)
+else:  #117 (line in Coconut source)
+    CtrSF = _coconut_type_alias('CtrSF', 'SigFun[_coconut_typevar_A_2, _coconut_typevar_B_3]', _coconut.globals(), None, None, (_coconut_typevar_A_2, _coconut_typevar_B_3,))  #117 (line in Coconut source)
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #118 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #118 (line in Coconut source)
+if TYPE_CHECKING:  #118 (line in Coconut source)
+    Signal = _coconut.TypeAliasType("Signal", 'SigFun[_coconut_typevar_A_3, _coconut_typevar_B_4]', type_params=(_coconut_typevar_A_3, _coconut_typevar_B_4,))  # type: _coconut.typing.TypeAlias  #118 (line in Coconut source)
+else:  #118 (line in Coconut source)
+    Signal = _coconut_type_alias('Signal', 'SigFun[_coconut_typevar_A_3, _coconut_typevar_B_4]', _coconut.globals(), None, None, (_coconut_typevar_A_3, _coconut_typevar_B_4,))  #118 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #120 (line in Coconut source)
+    Mono = _coconut.TypeAliasType("Mono", 'SigFun[Unit, float]')  # type: _coconut.typing.TypeAlias  #120 (line in Coconut source)
+else:  #120 (line in Coconut source)
+    Mono = _coconut_type_alias('Mono', 'SigFun[Unit, float]', _coconut.globals())  #120 (line in Coconut source)
+
+if TYPE_CHECKING:  #121 (line in Coconut source)
+    Stereo = _coconut.TypeAliasType("Stereo", 'SigFun[Unit, (_coconut.typing.Tuple[float, float])]')  # type: _coconut.typing.TypeAlias  #121 (line in Coconut source)
+else:  #121 (line in Coconut source)
+    Stereo = _coconut_type_alias('Stereo', 'SigFun[Unit, (_coconut.typing.Tuple[float, float])]', _coconut.globals())  #121 (line in Coconut source)
 
 
 
 # What signal functions are made from:
 
 
-@_coconut_tco  #110 (line in Coconut source)
-def samplesUntil(seconds: T.Any, rate: float) -> int:  #110 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
+def samplesUntil(seconds: T.Any, rate: float) -> int:  #127 (line in Coconut source)
     """
     How many samples there are before some time (nearly the same time as a
     sample's is that one's).
-    """  #114 (line in Coconut source)
-    return _coconut_tail_call_of(_math.ceil)(round(float(seconds * rate), 6))  #115 (line in Coconut source)
+    """  #131 (line in Coconut source)
+    return _coconut_tail_call_of(_math.ceil)(round(float(seconds * rate), 6))  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(samplesUntil)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(samplesUntil)  #127 (line in Coconut source)
 
 
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #118 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #135 (line in Coconut source)
 
-def source(make: _coconut.typing.Callable[[float], _coconut.typing.Iterable[_coconut_typevar_B_5]]) -> SigFun[T.Any, _coconut_typevar_B_5]:  #118 (line in Coconut source)
+def source(make: _coconut.typing.Callable[[float], _coconut.typing.Iterable[_coconut_typevar_B_5]]) -> SigFun[T.Any, _coconut_typevar_B_5]:  #135 (line in Coconut source)
     """
     One whose output doesn't depend on its input, from a function of the
     number of samples in a second.
-    """  #122 (line in Coconut source)
-    return SigFun(lambda rate, xs: iter(map(lambda _, y: y, xs, make(rate))))  #123 (line in Coconut source)
+    """  #139 (line in Coconut source)
+    return SigFun(lambda rate, xs: iter(map(lambda _, y: y, xs, make(rate))))  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(source)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(source)  #135 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #126 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #126 (line in Coconut source)
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #126 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #143 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #143 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #143 (line in Coconut source)
 
-def stateful(init: _coconut_typevar_S_0, step: _coconut.typing.Callable[[float], _coconut.typing.Callable[[_coconut_typevar_S_0, _coconut_typevar_A_4], _coconut_typevar_S_0]], output: _coconut.typing.Callable[[_coconut_typevar_S_0], _coconut_typevar_B_6]) -> SigFun[_coconut_typevar_A_4, _coconut_typevar_B_6]:  #126 (line in Coconut source)
+def stateful(  #143 (line in Coconut source)
+    init: _coconut_typevar_S_0,  #144 (line in Coconut source)
+    step: _coconut.typing.Callable[[float], _coconut.typing.Callable[[_coconut_typevar_S_0, _coconut_typevar_A_4], _coconut_typevar_S_0]],  #145 (line in Coconut source)
+    output: _coconut.typing.Callable[[_coconut_typevar_S_0], _coconut_typevar_B_6]  #146 (line in Coconut source)
+    ) -> SigFun[_coconut_typevar_A_4, _coconut_typevar_B_6]:  #147 (line in Coconut source)
     """
     One that has a state, which each input changes, and what it gives for
     each state.
-    """  #130 (line in Coconut source)
-    return SigFun(  #131 (line in Coconut source)
-        lambda rate, xs: iter(  #132 (line in Coconut source)
-            map(output, _itertools.islice(_itertools.accumulate(xs, step(rate), initial=init), 1, None))))  #133 (line in Coconut source)
+    """  #151 (line in Coconut source)
+    return SigFun(  #152 (line in Coconut source)
+        lambda rate, xs: iter(  #153 (line in Coconut source)
+            map(  #154 (line in Coconut source)
+                output,  #155 (line in Coconut source)
+                _itertools.islice(  #156 (line in Coconut source)
+                    _itertools.accumulate(xs, step(rate), initial=init), 1, None))))  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stateful)  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stateful)  #143 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #138 (line in Coconut source)
-_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #138 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #164 (line in Coconut source)
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #164 (line in Coconut source)
 
-def delayed(init: _coconut_typevar_S_1, step: _coconut.typing.Callable[[float], _coconut.typing.Callable[[_coconut_typevar_S_1, _coconut_typevar_A_5], _coconut_typevar_S_1]]) -> SigFun[_coconut_typevar_A_5, _coconut_typevar_S_1]:  #138 (line in Coconut source)
+def delayed(init: _coconut_typevar_S_1, step: _coconut.typing.Callable[[float], _coconut.typing.Callable[[_coconut_typevar_S_1, _coconut_typevar_A_5], _coconut_typevar_S_1]]) -> SigFun[_coconut_typevar_A_5, _coconut_typevar_S_1]:  #164 (line in Coconut source)
     """
     One whose output is a state, before the input at the same time changes
     it.
-    """  #142 (line in Coconut source)
+    """  #168 (line in Coconut source)
 
-    def run(rate: float, xs: T.Iterator[_coconut_typevar_A_5]) -> T.Iterator[_coconut_typevar_S_1]:  #144 (line in Coconut source)
-        now, before = _itertools.tee(xs)  #145 (line in Coconut source)
-        return iter(map(lambda _, state: state, now, _itertools.accumulate(before, step(rate), initial=init)))  #146 (line in Coconut source)
+    def run(rate: float, xs: T.Iterator[_coconut_typevar_A_5]) -> T.Iterator[_coconut_typevar_S_1]:  #170 (line in Coconut source)
+        now, before = _itertools.tee(xs)  #171 (line in Coconut source)
+        return iter(  #172 (line in Coconut source)
+            map(  #173 (line in Coconut source)
+                lambda _, state: state,  #174 (line in Coconut source)
+                now,  #175 (line in Coconut source)
+                _itertools.accumulate(before, step(rate), initial=init)))  #176 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"float": lambda: float, "T": lambda: T, "_coconut_typevar_A_5": lambda: _coconut_typevar_A_5, "_coconut_typevar_S_1": lambda: _coconut_typevar_S_1})  #144 (line in Coconut source)
-
-
-    return SigFun(run)  #148 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(delayed)  #138 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"float": lambda: float, "T": lambda: T, "_coconut_typevar_A_5": lambda: _coconut_typevar_A_5, "_coconut_typevar_S_1": lambda: _coconut_typevar_S_1})  #170 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #151 (line in Coconut source)
+    return SigFun(run)  #180 (line in Coconut source)
 
-@_coconut_tco  #151 (line in Coconut source)
-def delay(init: _coconut_typevar_A_6) -> SigFun[_coconut_typevar_A_6, _coconut_typevar_A_6]:  #151 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(delayed)  #164 (line in Coconut source)
+
+
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #183 (line in Coconut source)
+
+@_coconut_tco  #183 (line in Coconut source)
+def delay(init: _coconut_typevar_A_6) -> SigFun[_coconut_typevar_A_6, _coconut_typevar_A_6]:  #183 (line in Coconut source)
     """
     delay :: ArrowCircuit a => b -> a b b
     -- what the input was one sample ago
-    """  #155 (line in Coconut source)
-    return _coconut_tail_call_of(delayed)(init, lambda _: lambda _, x: x)  #156 (line in Coconut source)
+    """  #187 (line in Coconut source)
+    return _coconut_tail_call_of(delayed)(init, lambda _: lambda _, x: x)  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(delay)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(delay)  #183 (line in Coconut source)
 
 
-_NEVER = object()  #159 (line in Coconut source)
+_NEVER = object()  #191 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #162 (line in Coconut source)
-_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #162 (line in Coconut source)
-_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #162 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #194 (line in Coconut source)
+_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #194 (line in Coconut source)
+_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #194 (line in Coconut source)
 
-def loopPre(init: _coconut_typevar_S_2, sf: SigFun[(_coconut.typing.Tuple[_coconut_typevar_A_7, _coconut_typevar_S_2]), (_coconut.typing.Tuple[_coconut_typevar_B_7, _coconut_typevar_S_2])]) -> SigFun[_coconut_typevar_A_7, _coconut_typevar_B_7]:  #162 (line in Coconut source)
+def loopPre(init: _coconut_typevar_S_2, sf: SigFun[(_coconut.typing.Tuple[_coconut_typevar_A_7, _coconut_typevar_S_2]), (_coconut.typing.Tuple[_coconut_typevar_B_7, _coconut_typevar_S_2])]) -> SigFun[_coconut_typevar_A_7, _coconut_typevar_B_7]:  #194 (line in Coconut source)
     """
     loopPre :: s -> SigFun clk (a, s) (b, s) -> SigFun clk a b
     -- feeds back the second part of its output, one sample later (this is
     --  how to write rec and delay)
-    """  #167 (line in Coconut source)
+    """  #199 (line in Coconut source)
 
-    def run(rate: float, xs: T.Iterator[_coconut_typevar_A_7]) -> T.Iterator[_coconut_typevar_B_7]:  #169 (line in Coconut source)
-        fed_back: T.List[_coconut_typevar_S_2] = [init,]  #170 (line in Coconut source)
+    def run(rate: float, xs: T.Iterator[_coconut_typevar_A_7]) -> T.Iterator[_coconut_typevar_B_7]:  #201 (line in Coconut source)
+        fed_back: T.List[_coconut_typevar_S_2] = [init,]  #202 (line in Coconut source)
 
-        def note(output: (_coconut.typing.Tuple[_coconut_typevar_B_7, _coconut_typevar_S_2])) -> _coconut_typevar_B_7:  #172 (line in Coconut source)
-            fed_back.append(output[1])  # NOQA (what the next sample gets)  #173 (line in Coconut source)
-            return output[0]  #174 (line in Coconut source)
+        def note(output: (_coconut.typing.Tuple[_coconut_typevar_B_7, _coconut_typevar_S_2])) -> _coconut_typevar_B_7:  #204 (line in Coconut source)
+            fed_back.append(output[1])  # NOQA (what the next sample gets)  #205 (line in Coconut source)
+            return output[0]  #206 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(note, None, lambda: {"_coconut": lambda: _coconut, "_coconut_typevar_B_7": lambda: _coconut_typevar_B_7, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #172 (line in Coconut source)
-
-
-        return iter(map(note, sf.run(rate, zip(xs, iter(fed_back.pop, _NEVER)))))  #176 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"float": lambda: float, "T": lambda: T, "_coconut_typevar_A_7": lambda: _coconut_typevar_A_7, "_coconut_typevar_B_7": lambda: _coconut_typevar_B_7})  #169 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(note, None, lambda: {"_coconut": lambda: _coconut, "_coconut_typevar_B_7": lambda: _coconut_typevar_B_7, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #204 (line in Coconut source)
 
 
-    return SigFun(run)  #178 (line in Coconut source)
+        return iter(map(note, sf.run(rate, zip(xs, iter(fed_back.pop, _NEVER)))))  #208 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"float": lambda: float, "T": lambda: T, "_coconut_typevar_A_7": lambda: _coconut_typevar_A_7, "_coconut_typevar_B_7": lambda: _coconut_typevar_B_7})  #201 (line in Coconut source)
+
+
+    return SigFun(run)  #210 (line in Coconut source)
 
 
 # Arrow notation:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loopPre)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loopPre)  #194 (line in Coconut source)
 
 
-def _started(rate: float, sf: SigFun[T.Any, T.Any]) -> (_coconut.typing.Callable[[T.Any], T.Any]):  #184 (line in Coconut source)
-    """A signal function that's running, as a function of its next input."""  #185 (line in Coconut source)
-    waiting: T.List[T.Any] = []  #186 (line in Coconut source)
-    outputs = sf.run(rate, iter(waiting.pop, _NEVER))  #187 (line in Coconut source)
+def _started(rate: float, sf: SigFun[T.Any, T.Any]) -> (_coconut.typing.Callable[[T.Any], T.Any]):  #216 (line in Coconut source)
+    """A signal function that's running, as a function of its next input."""  #217 (line in Coconut source)
+    waiting: T.List[T.Any] = []  #218 (line in Coconut source)
+    outputs = sf.run(rate, iter(waiting.pop, _NEVER))  #219 (line in Coconut source)
 
-    def after(x: T.Any) -> T.Any:  #189 (line in Coconut source)
-        waiting.append(x)  # NOQA (taken as the output is)  #190 (line in Coconut source)
-        return next(outputs)  #191 (line in Coconut source)
+    def after(x: T.Any) -> T.Any:  #221 (line in Coconut source)
+        waiting.append(x)  # NOQA (taken as the output is)  #222 (line in Coconut source)
+        return next(outputs)  #223 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(after, None, lambda: {"T": lambda: T})  #189 (line in Coconut source)
-
-
-    return after  #193 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(after, None, lambda: {"T": lambda: T})  #221 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_started)  #184 (line in Coconut source)
+    return after  #225 (line in Coconut source)
 
 
-@_coconut_tco  #196 (line in Coconut source)
-def _moment(  #196 (line in Coconut source)
-    rate: float, running: T.List[_coconut.typing.Callable[[T.Any], T.Any]], moment: T.Coroutine[T.Any, T.Any, T.Any], i: int, answer: T.Any  #197 (line in Coconut source)
-    ) -> T.Any:  #198 (line in Coconut source)
-    """The rest of one moment: each thing that's awaited goes on from the one in the same place before."""  #199 (line in Coconut source)
-    while True:  #196 (line in Coconut source)
-        try:  #200 (line in Coconut source)
-            applied = moment.send(answer)  #201 (line in Coconut source)
-        except StopIteration as done:  #202 (line in Coconut source)
-            return done.value  #203 (line in Coconut source)
-        if i == len(running):  #204 (line in Coconut source)
-            running.append(_started(rate, applied.sf))  # NOQA (it's kept for the next moments)  #205 (line in Coconut source)
-        try:  #206 (line in Coconut source)
-            _coconut_tre_check_0 = _moment is _coconut_recursive_func_0  #206 (line in Coconut source)
-        except _coconut.NameError:  #206 (line in Coconut source)
-            _coconut_tre_check_0 = False  #206 (line in Coconut source)
-        if _coconut_tre_check_0:  #206 (line in Coconut source)
-            (rate, running, moment, i, answer,) = (rate, running, moment, i + 1, running[i](applied.x),)  #206 (line in Coconut source)
-            continue  #206 (line in Coconut source)
-        else:  #206 (line in Coconut source)
-            return _coconut_tail_call_of(_moment)(rate, running, moment, i + 1, running[i](applied.x))  #206 (line in Coconut source)
-        return None  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_started)  #216 (line in Coconut source)
 
 
-_coconut_recursive_func_0 = _moment  #196 (line in Coconut source)
+@_coconut_tco  #228 (line in Coconut source)
+def _moment(  #228 (line in Coconut source)
+    rate: float,  #229 (line in Coconut source)
+    running: T.List[_coconut.typing.Callable[[T.Any], T.Any]],  #230 (line in Coconut source)
+    moment: T.Coroutine[T.Any, T.Any, T.Any],  #231 (line in Coconut source)
+    i: int,  #232 (line in Coconut source)
+    answer: T.Any  #233 (line in Coconut source)
+    ) -> T.Any:  #234 (line in Coconut source)
+    """The rest of one moment: each thing that's awaited goes on from the one in the same place before."""  #235 (line in Coconut source)
+    while True:  #228 (line in Coconut source)
+        try:  #236 (line in Coconut source)
+            applied = moment.send(answer)  #237 (line in Coconut source)
+        except StopIteration as done:  #238 (line in Coconut source)
+            return done.value  #239 (line in Coconut source)
+        if i == len(running):  #240 (line in Coconut source)
+            running.append(_started(rate, applied.sf))  # NOQA (it's kept for the next moments)  #241 (line in Coconut source)
+        try:  #242 (line in Coconut source)
+            _coconut_tre_check_0 = _moment is _coconut_recursive_func_0  #242 (line in Coconut source)
+        except _coconut.NameError:  #242 (line in Coconut source)
+            _coconut_tre_check_0 = False  #242 (line in Coconut source)
+        if _coconut_tre_check_0:  #242 (line in Coconut source)
+            (rate, running, moment, i, answer,) = (rate, running, moment, i + 1, running[i](applied.x),)  #242 (line in Coconut source)
+            continue  #242 (line in Coconut source)
+        else:  #242 (line in Coconut source)
+            return _coconut_tail_call_of(_moment)(rate, running, moment, i + 1, running[i](applied.x))  #242 (line in Coconut source)
+        return None  #228 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_moment)  #196 (line in Coconut source)
+
+_coconut_recursive_func_0 = _moment  #228 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_moment)  #228 (line in Coconut source)
 
 
-_coconut_typevar_X_1 = _coconut.typing.TypeVar("_coconut_typevar_X_1", infer_variance=True)  #209 (line in Coconut source)
-_coconut_typevar_Y_1 = _coconut.typing.TypeVar("_coconut_typevar_Y_1", infer_variance=True)  #209 (line in Coconut source)
+_coconut_typevar_X_1 = _coconut.typing.TypeVar("_coconut_typevar_X_1", infer_variance=True)  #245 (line in Coconut source)
+_coconut_typevar_Y_1 = _coconut.typing.TypeVar("_coconut_typevar_Y_1", infer_variance=True)  #245 (line in Coconut source)
 
-def proc(func: _coconut.typing.Callable[[_coconut_typevar_X_1], T.Coroutine[T.Any, T.Any, _coconut_typevar_Y_1]]) -> SigFun[_coconut_typevar_X_1, _coconut_typevar_Y_1]:  #209 (line in Coconut source)
+def proc(func: _coconut.typing.Callable[[_coconut_typevar_X_1], T.Coroutine[T.Any, T.Any, _coconut_typevar_Y_1]]) -> SigFun[_coconut_typevar_X_1, _coconut_typevar_Y_1]:  #245 (line in Coconut source)
     """
     -- arrow notation: a signal function from an async function, which
     --  describes one sample. In it, y = await sf(x) is y <- sf -< x. Every
     --  sample has to reach the same signal functions, in the same order
-    """  #214 (line in Coconut source)
+    """  #250 (line in Coconut source)
 
-    def run(rate: float, xs: T.Iterator[_coconut_typevar_X_1]) -> T.Iterator[_coconut_typevar_Y_1]:  #216 (line in Coconut source)
-        running: T.List[_coconut.typing.Callable[[T.Any], T.Any]] = []  #217 (line in Coconut source)
-        return iter(map(lambda x: _moment(rate, running, func(x), 0, None), xs))  #218 (line in Coconut source)
+    def run(rate: float, xs: T.Iterator[_coconut_typevar_X_1]) -> T.Iterator[_coconut_typevar_Y_1]:  #252 (line in Coconut source)
+        running: T.List[_coconut.typing.Callable[[T.Any], T.Any]] = []  #253 (line in Coconut source)
+        return iter(map(lambda x: _moment(rate, running, func(x), 0, None), xs))  #254 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"float": lambda: float, "T": lambda: T, "_coconut_typevar_X_1": lambda: _coconut_typevar_X_1, "_coconut_typevar_Y_1": lambda: _coconut_typevar_Y_1})  #216 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"float": lambda: float, "T": lambda: T, "_coconut_typevar_X_1": lambda: _coconut_typevar_X_1, "_coconut_typevar_Y_1": lambda: _coconut_typevar_Y_1})  #252 (line in Coconut source)
 
 
-    return SigFun(run)  #220 (line in Coconut source)
+    return SigFun(run)  #256 (line in Coconut source)
 
 
 # Samples:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(proc)  #209 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(proc)  #245 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #226 (line in Coconut source)
-    def mix(x: T.Any, y: T.Any) -> T.Any:  #226 (line in Coconut source)
+if TYPE_CHECKING:  #262 (line in Coconut source)
+    def mix(x: T.Any, y: T.Any) -> T.Any:  #262 (line in Coconut source)
         """
     mix :: AudioSample a => a -> a -> a
     -- a sample is a number, or a tuple of one for each channel
-    """  #226 (line in Coconut source)
+    """  #262 (line in Coconut source)
 
-        _coconut_case_item_2 = x  #232 (line in Coconut source)
-        _coconut_case_item_3 = y  #232 (line in Coconut source)
-        if _coconut.bool():  #232 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_2, tuple)  #232 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_3, tuple)  #232 (line in Coconut source)
-            _coconut_case_x_1 = _coconut_case_item_2  #232 (line in Coconut source)
-            _coconut_case_y_1 = _coconut_case_item_3  #232 (line in Coconut source)
-            return tuple((a + b for a, b in zip(_coconut_case_x_1, _coconut_case_y_1)))  #232 (line in Coconut source)
+        _coconut_case_item_2 = x  #268 (line in Coconut source)
+        _coconut_case_item_3 = y  #268 (line in Coconut source)
+        if _coconut.bool():  #268 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_2, tuple)  #268 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_3, tuple)  #268 (line in Coconut source)
+            _coconut_case_x_1 = _coconut_case_item_2  #268 (line in Coconut source)
+            _coconut_case_y_1 = _coconut_case_item_3  #268 (line in Coconut source)
+            return tuple((a + b for a, b in zip(_coconut_case_x_1, _coconut_case_y_1)))  #268 (line in Coconut source)
 # (what's silent can be 0 for any number of channels)
-        if _coconut.isinstance(x, tuple):  #234 (line in Coconut source)
-            _coconut_case_x_2 = x  #234 (line in Coconut source)
-            return _coconut_case_x_2  #234 (line in Coconut source)
-        if _coconut.isinstance(y, tuple):  #235 (line in Coconut source)
-            _coconut_case_y_2 = y  #235 (line in Coconut source)
-            return _coconut_case_y_2  #235 (line in Coconut source)
-        return x + y  #236 (line in Coconut source)
+        if _coconut.isinstance(x, tuple):  #270 (line in Coconut source)
+            _coconut_case_x_2 = x  #270 (line in Coconut source)
+            return _coconut_case_x_2  #270 (line in Coconut source)
+        if _coconut.isinstance(y, tuple):  #271 (line in Coconut source)
+            _coconut_case_y_2 = y  #271 (line in Coconut source)
+            return _coconut_case_y_2  #271 (line in Coconut source)
+        return x + y  #272 (line in Coconut source)
 
 
-else:  #226 (line in Coconut source)
-    @_coconut_match_params('0 x, y', {"x": 'T.Any', "y": 'T.Any', "return": 'T.Any'})  #226 (line in Coconut source)
-    def mix(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #226 (line in Coconut source)
+else:  #262 (line in Coconut source)
+    @_coconut_match_params('0 x, y', {"x": 'T.Any', "y": 'T.Any', "return": 'T.Any'})  #262 (line in Coconut source)
+    def mix(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #262 (line in Coconut source)
         """
     mix :: AudioSample a => a -> a -> a
     -- a sample is a number, or a tuple of one for each channel
-    """  #226 (line in Coconut source)
+    """  #262 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #226 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #226 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #262 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #262 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #226 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #226 (line in Coconut source)
-        if not _coconut_match_check_1:  #232 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #232 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #232 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #232 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #232 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_11, tuple):  #232 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_11  #232 (line in Coconut source)
-                    if (isinstance)(_coconut_match_temp_12, tuple):  #232 (line in Coconut source)
-                        _coconut_match_set_name_y = _coconut_match_temp_12  #232 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #232 (line in Coconut source)
-                            _coconut_match_check_1 = True  #232 (line in Coconut source)
-            if _coconut_match_check_1:  #232 (line in Coconut source)
-                x = _coconut_match_set_name_x  #232 (line in Coconut source)
-                y = _coconut_match_set_name_y  #232 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #262 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #262 (line in Coconut source)
+        if not _coconut_match_check_1:  #268 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #268 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #268 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #268 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #268 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_11, tuple):  #268 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_11  #268 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_12, tuple):  #268 (line in Coconut source)
+                        _coconut_match_set_name_y = _coconut_match_temp_12  #268 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #268 (line in Coconut source)
+                            _coconut_match_check_1 = True  #268 (line in Coconut source)
+            if _coconut_match_check_1:  #268 (line in Coconut source)
+                x = _coconut_match_set_name_x  #268 (line in Coconut source)
+                y = _coconut_match_set_name_y  #268 (line in Coconut source)
 
-                return tuple((a + b for a, b in zip(x, y)))  #232 (line in Coconut source)
-
-
-        if not _coconut_match_check_1:  #234 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #234 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("x" not in _coconut_match_kwargs):  #234 (line in Coconut source)
-                if (isinstance)(_coconut_match_args[0], tuple):  #234 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_args[0]  #234 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #234 (line in Coconut source)
-                        _coconut_match_check_1 = True  #234 (line in Coconut source)
-            if _coconut_match_check_1:  #234 (line in Coconut source)
-                x = _coconut_match_set_name_x  #234 (line in Coconut source)
-
-                return x  #234 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #235 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #235 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #235 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #235 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_13, tuple):  #235 (line in Coconut source)
-                    _coconut_match_set_name_y = _coconut_match_temp_13  #235 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #235 (line in Coconut source)
-                        _coconut_match_check_1 = True  #235 (line in Coconut source)
-            if _coconut_match_check_1:  #235 (line in Coconut source)
-                y = _coconut_match_set_name_y  #235 (line in Coconut source)
-
-                return y  #235 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #236 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #236 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #236 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #236 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #236 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_14  #236 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_15  #236 (line in Coconut source)
-                if not _coconut_match_kwargs:  #236 (line in Coconut source)
-                    _coconut_match_check_1 = True  #236 (line in Coconut source)
-            if _coconut_match_check_1:  #236 (line in Coconut source)
-                x = _coconut_match_set_name_x  #236 (line in Coconut source)
-                y = _coconut_match_set_name_y  #236 (line in Coconut source)
-
-                return x + y  #236 (line in Coconut source)
+                return tuple((a + b for a, b in zip(x, y)))  #268 (line in Coconut source)
 
 
+        if not _coconut_match_check_1:  #270 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #270 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("x" not in _coconut_match_kwargs):  #270 (line in Coconut source)
+                if (isinstance)(_coconut_match_args[0], tuple):  #270 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_args[0]  #270 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #270 (line in Coconut source)
+                        _coconut_match_check_1 = True  #270 (line in Coconut source)
+            if _coconut_match_check_1:  #270 (line in Coconut source)
+                x = _coconut_match_set_name_x  #270 (line in Coconut source)
 
-        if _coconut_match_check_1 is False:  #226 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def mix:', _coconut_match_args, _coconut_match_kwargs)  #226 (line in Coconut source)
+                return x  #270 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #271 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #271 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #271 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #271 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_13, tuple):  #271 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_match_temp_13  #271 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #271 (line in Coconut source)
+                        _coconut_match_check_1 = True  #271 (line in Coconut source)
+            if _coconut_match_check_1:  #271 (line in Coconut source)
+                y = _coconut_match_set_name_y  #271 (line in Coconut source)
+
+                return y  #271 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #272 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #272 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #272 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #272 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #272 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_14  #272 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_15  #272 (line in Coconut source)
+                if not _coconut_match_kwargs:  #272 (line in Coconut source)
+                    _coconut_match_check_1 = True  #272 (line in Coconut source)
+            if _coconut_match_check_1:  #272 (line in Coconut source)
+                x = _coconut_match_set_name_x  #272 (line in Coconut source)
+                y = _coconut_match_set_name_y  #272 (line in Coconut source)
+
+                return x + y  #272 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #262 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def mix:', _coconut_match_args, _coconut_match_kwargs)  #262 (line in Coconut source)
 
-def collapse(x: T.Any) -> _coconut.typing.Sequence[float]:  #239 (line in Coconut source)
+
+
+
+def collapse(x: T.Any) -> _coconut.typing.Sequence[float]:  #275 (line in Coconut source)
     """
     collapse :: AudioSample a => a -> [Double]
-    """  #242 (line in Coconut source)
-    return x if (isinstance)(x, tuple) else (x,)  #243 (line in Coconut source)
+    """  #278 (line in Coconut source)
+    return x if (isinstance)(x, tuple) else (x,)  #279 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(collapse)  #239 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(collapse)  #275 (line in Coconut source)
 
 
-def numChans(x: T.Any) -> int:  #246 (line in Coconut source)
+def numChans(x: T.Any) -> int:  #282 (line in Coconut source)
     """
     numChans :: AudioSample a => a -> Int
-    """  #249 (line in Coconut source)
-    return len(collapse(x))  #250 (line in Coconut source)
+    """  #285 (line in Coconut source)
+    return len(collapse(x))  #286 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(numChans)  #246 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(numChans)  #282 (line in Coconut source)
 
 
-__all__ = [  #253 (line in Coconut source)
-    "AudRate",  #254 (line in Coconut source)
-    "CtrRate",  #255 (line in Coconut source)
-    "SigFun",  #256 (line in Coconut source)
-    "AudSF",  #257 (line in Coconut source)
-    "CtrSF",  #258 (line in Coconut source)
-    "Signal",  #259 (line in Coconut source)
-    "Mono",  #260 (line in Coconut source)
-    "Stereo",  #261 (line in Coconut source)
-    "samplesUntil",  #262 (line in Coconut source)
-    "source",  #263 (line in Coconut source)
-    "stateful",  #264 (line in Coconut source)
-    "delayed",  #265 (line in Coconut source)
-    "delay",  #266 (line in Coconut source)
-    "loopPre",  #267 (line in Coconut source)
-    "proc",  #268 (line in Coconut source)
-    "mix",  #269 (line in Coconut source)
-    "collapse",  #270 (line in Coconut source)
-    "numChans"]  #271 (line in Coconut source)
+__all__ = [  #289 (line in Coconut source)
+    "AudRate",  #290 (line in Coconut source)
+    "CtrRate",  #291 (line in Coconut source)
+    "SigFun",  #292 (line in Coconut source)
+    "AudSF",  #293 (line in Coconut source)
+    "CtrSF",  #294 (line in Coconut source)
+    "Signal",  #295 (line in Coconut source)
+    "Mono",  #296 (line in Coconut source)
+    "Stereo",  #297 (line in Coconut source)
+    "samplesUntil",  #298 (line in Coconut source)
+    "source",  #299 (line in Coconut source)
+    "stateful",  #300 (line in Coconut source)
+    "delayed",  #301 (line in Coconut source)
+    "delay",  #302 (line in Coconut source)
+    "loopPre",  #303 (line in Coconut source)
+    "proc",  #304 (line in Coconut source)
+    "mix",  #305 (line in Coconut source)
+    "collapse",  #306 (line in Coconut source)
+    "numChans"]  #307 (line in Coconut source)

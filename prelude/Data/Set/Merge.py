@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2e746e75
+# __coconut_hash__ = 0x3d417f6e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Set/Merge.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -189,65 +189,79 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterAMatched)  #63 (line in C
 
 
 @_coconut_tco  #70 (line in Coconut source)
-def merge(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, s1: _Set, s2: _Set) -> T.FrozenSet[T.Any]:  #70 (line in Coconut source)
+def merge(  #70 (line in Coconut source)
+    only1: WhenMissing,  #71 (line in Coconut source)
+    only2: WhenMissing,  #72 (line in Coconut source)
+    both: WhenMatched,  #73 (line in Coconut source)
+    s1: _Set,  #74 (line in Coconut source)
+    s2: _Set  #75 (line in Coconut source)
+    ) -> T.FrozenSet[T.Any]:  #76 (line in Coconut source)
     """
     merge :: Ord a => SimpleWhenMissing a -> SimpleWhenMissing a -> SimpleWhenMatched a -> Set a -> Set a -> Set a
-    """  #73 (line in Coconut source)
-    return _coconut_tail_call_of((keysSet))(_M.merge(only1, only2, both, fromSet(ident, s1), fromSet(ident, s2)))  #74 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return _coconut_tail_call_of((keysSet))(_M.merge(only1, only2, both, fromSet(ident, s1), fromSet(ident, s2)))  #80 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(merge)  #70 (line in Coconut source)
 
 
-@_coconut_tco  #77 (line in Coconut source)
-def mergeA(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, s1: _Set, s2: _Set) -> T.Any:  #77 (line in Coconut source)
+@_coconut_tco  #83 (line in Coconut source)
+def mergeA(  #83 (line in Coconut source)
+    only1: WhenMissing,  #84 (line in Coconut source)
+    only2: WhenMissing,  #85 (line in Coconut source)
+    both: WhenMatched,  #86 (line in Coconut source)
+    s1: _Set,  #87 (line in Coconut source)
+    s2: _Set  #88 (line in Coconut source)
+    ) -> T.Any:  #89 (line in Coconut source)
     """
     mergeA :: (Applicative f, Ord a) => WhenMissing f a -> WhenMissing f a -> WhenMatched f a -> Set a -> Set a -> f (Set a)
     -- merge with Applicative tactics, run in ascending order
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(keysSet, _M.mergeA(only1, only2, both, fromSet(ident, s1), fromSet(ident, s2)))  #82 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(  #94 (line in Coconut source)
+        keysSet,  #95 (line in Coconut source)
+        _M.mergeA(only1, only2, both, fromSet(ident, s1), fromSet(ident, s2)))  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeA)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeA)  #83 (line in Coconut source)
 
 
-@_coconut_tco  #85 (line in Coconut source)
-def runWhenMissing(tactic: WhenMissing, x: T.Any) -> T.Any:  #85 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
+def runWhenMissing(tactic: WhenMissing, x: T.Any) -> T.Any:  #99 (line in Coconut source)
     """
     runWhenMissing :: Functor f => WhenMissing f a -> a -> f Bool
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda kept: (isinstance)(kept, Just), _M.runWhenMissing(tactic, x, x))  #89 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda kept: (isinstance)(kept, Just), _M.runWhenMissing(tactic, x, x))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWhenMissing)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWhenMissing)  #99 (line in Coconut source)
 
 
-@_coconut_tco  #92 (line in Coconut source)
-def runWhenMatched(tactic: WhenMatched, x: T.Any) -> T.Any:  #92 (line in Coconut source)
+@_coconut_tco  #106 (line in Coconut source)
+def runWhenMatched(tactic: WhenMatched, x: T.Any) -> T.Any:  #106 (line in Coconut source)
     """
     runWhenMatched :: Functor f => WhenMatched f a -> a -> f Bool
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda kept: (isinstance)(kept, Just), _M.runWhenMatched(tactic, x, x, x))  #96 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda kept: (isinstance)(kept, Just), _M.runWhenMatched(tactic, x, x, x))  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWhenMatched)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWhenMatched)  #106 (line in Coconut source)
 
 
-__all__ = [  #99 (line in Coconut source)
-    "WhenMissing",  #100 (line in Coconut source)
-    "WhenMatched",  #101 (line in Coconut source)
-    "SimpleWhenMissing",  #102 (line in Coconut source)
-    "SimpleWhenMatched",  #103 (line in Coconut source)
-    "merge",  #104 (line in Coconut source)
-    "mergeA",  #105 (line in Coconut source)
-    "dropMissing",  #106 (line in Coconut source)
-    "preserveMissing",  #107 (line in Coconut source)
-    "filterMissing",  #108 (line in Coconut source)
-    "filterAMissing",  #109 (line in Coconut source)
-    "whenMissing",  #110 (line in Coconut source)
-    "dropMatched",  #111 (line in Coconut source)
-    "preserveMatched",  #112 (line in Coconut source)
-    "filterMatched",  #113 (line in Coconut source)
-    "filterAMatched",  #114 (line in Coconut source)
-    "runWhenMissing",  #115 (line in Coconut source)
-    "runWhenMatched"]  #116 (line in Coconut source)
+__all__ = [  #113 (line in Coconut source)
+    "WhenMissing",  #114 (line in Coconut source)
+    "WhenMatched",  #115 (line in Coconut source)
+    "SimpleWhenMissing",  #116 (line in Coconut source)
+    "SimpleWhenMatched",  #117 (line in Coconut source)
+    "merge",  #118 (line in Coconut source)
+    "mergeA",  #119 (line in Coconut source)
+    "dropMissing",  #120 (line in Coconut source)
+    "preserveMissing",  #121 (line in Coconut source)
+    "filterMissing",  #122 (line in Coconut source)
+    "filterAMissing",  #123 (line in Coconut source)
+    "whenMissing",  #124 (line in Coconut source)
+    "dropMatched",  #125 (line in Coconut source)
+    "preserveMatched",  #126 (line in Coconut source)
+    "filterMatched",  #127 (line in Coconut source)
+    "filterAMatched",  #128 (line in Coconut source)
+    "runWhenMissing",  #129 (line in Coconut source)
+    "runWhenMatched"]  #130 (line in Coconut source)

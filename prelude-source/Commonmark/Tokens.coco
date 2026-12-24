@@ -32,9 +32,17 @@ data Tok(tokType: TokType, tokPos: SourcePos, tokContents: str):
 
 def _token_regex(text: str) -> _re.Pattern[str]:
     # (words have letters, digits, and marks, which Python's \w leaves out)
-    marks = "".join(sorted(c for c in set(text) if c > "\x7f" and _unicodedata.category(c).startswith("M")))
+    marks = "".join(
+        sorted(
+            c
+            for c in set(text)
+            if c > "\x7f" and _unicodedata.category(c).startswith("M")
+        )
+    )
     word = f"(?:[^\\W_]|[{marks}])+" if marks else r"[^\W_]+"
-    return _re.compile(rf"(?P<word>{word})|(?P<spaces> +|\t)|(?P<end>\r\n?|\n)|(?P<other>.)", _re.DOTALL)
+    return _re.compile(
+        rf"(?P<word>{word})|(?P<spaces> +|\t)|(?P<end>\r\n?|\n)|(?P<other>.)", _re.DOTALL
+    )
 
 
 case def _tok:
@@ -50,7 +58,9 @@ case def _tok:
 def _after(pos: SourcePos, kind: str, text: str) -> SourcePos = (
     newPos(pos.sourceName, pos.sourceLine + 1, 1) if kind == "end"
     # (a tab goes to the next column that's one more than a multiple of four)
-    else newPos(pos.sourceName, pos.sourceLine, pos.sourceColumn + 4 - (pos.sourceColumn - 1) % 4) if text == "\t"
+    else newPos(
+        pos.sourceName, pos.sourceLine, pos.sourceColumn + 4 - (pos.sourceColumn - 1) % 4
+    ) if text == "\t"
     else newPos(pos.sourceName, pos.sourceLine, pos.sourceColumn + len(text))
 )
 
@@ -63,7 +73,9 @@ def tokenize(name: str, text: str) -> T.List[Tok]:
     """
     normal = text if text.isascii() else _unicodedata.normalize("NFC", text)
     pieces = [(m.lastgroup ?? "", m[0]) for m in _token_regex(normal).finditer(normal)]
-    positions = list(scan((pos, piece) => _after(pos, *piece), pieces, newPos(name, 1, 1)))
+    positions = list(
+        scan((pos, piece) => _after(pos, *piece), pieces, newPos(name, 1, 1))
+    )
     end = positions[-1]
     toks = [_tok(kind, pos, piece) for (kind, piece), pos in zip(pieces, positions)]
     return toks if end.sourceColumn == 1 else [*toks, Tok(LineEnd(), end, "")]

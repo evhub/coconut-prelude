@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb5fddf37
+# __coconut_hash__ = 0xb7b9519a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/brick_helpers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -112,115 +112,119 @@ from prelude.Graphics.Vty import KEsc  #12 (line in Coconut source)
 from prelude.Graphics.Vty import Picture  #12 (line in Coconut source)
 from prelude.Graphics.Vty import Vty  #12 (line in Coconut source)
 from prelude.Graphics.Vty import mkVtyFromPair  #12 (line in Coconut source)
-from prelude.Graphics.Vty.Output.Mock import mockTerminal  #13 (line in Coconut source)
-from prelude.Graphics.Vty.PictureToSpans import displayOpsForPic  #14 (line in Coconut source)
-from prelude.Graphics.Vty.Span import Skip  #15 (line in Coconut source)
-from prelude.Graphics.Vty.Span import TextSpan  #15 (line in Coconut source)
+from prelude.Graphics.Vty.Output.Mock import mockTerminal  #23 (line in Coconut source)
+from prelude.Graphics.Vty.PictureToSpans import displayOpsForPic  #24 (line in Coconut source)
+from prelude.Graphics.Vty.Span import Skip  #25 (line in Coconut source)
+from prelude.Graphics.Vty.Span import TextSpan  #25 (line in Coconut source)
 
 
-def _lines(picture: Picture, width: int, height: int) -> T.List[str]:  #18 (line in Coconut source)
-    """What's on each line, without the spaces at its end."""  #19 (line in Coconut source)
+def _lines(picture: Picture, width: int, height: int) -> T.List[str]:  #28 (line in Coconut source)
+    """What's on each line, without the spaces at its end."""  #29 (line in Coconut source)
 
-    def shown(op: T.Any) -> str:  #21 (line in Coconut source)
-        _coconut_case_match_to_0 = op  #22 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #23 (line in Coconut source)
-        if TYPE_CHECKING:  #23 (line in Coconut source)
-            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #23 (line in Coconut source)
-            _coconut_match_set_name_text = _coconut_sentinel  #23 (line in Coconut source)
-            text = _coconut_sentinel  #23 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, TextSpan):  #23 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, TextSpan, 'TextSpan', 4)  # type: _coconut_matched_fields  #23 (line in Coconut source)
-            if _coconut_match_temp_0 is not None:  #23 (line in Coconut source)
-                _coconut_match_set_name_text = _coconut_match_temp_0[3]  #23 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #23 (line in Coconut source)
-        if _coconut_case_match_check_0:  #23 (line in Coconut source)
-            text = _coconut_match_set_name_text  #23 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #23 (line in Coconut source)
-            return text  #23 (line in Coconut source)
-        if _coconut_case_match_check_0 is False:  #24 (line in Coconut source)
-            if TYPE_CHECKING:  #24 (line in Coconut source)
-                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #24 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_sentinel  #24 (line in Coconut source)
-                n = _coconut_sentinel  #24 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Skip):  #24 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Skip, 'Skip', 1)  # type: _coconut_matched_fields  #24 (line in Coconut source)
-                if _coconut_match_temp_1 is not None:  #24 (line in Coconut source)
-                    _coconut_match_set_name_n = _coconut_match_temp_1[0]  #24 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #24 (line in Coconut source)
-            if _coconut_case_match_check_0:  #24 (line in Coconut source)
-                n = _coconut_match_set_name_n  #24 (line in Coconut source)
-            if _coconut_case_match_check_0 is True:  #24 (line in Coconut source)
-                return "." * n  #24 (line in Coconut source)
-        return ""  #25 (line in Coconut source)
+    def shown(op: T.Any) -> str:  #31 (line in Coconut source)
+        _coconut_case_match_to_0 = op  #32 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #33 (line in Coconut source)
+        if TYPE_CHECKING:  #33 (line in Coconut source)
+            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #33 (line in Coconut source)
+            _coconut_match_set_name_text = _coconut_sentinel  #33 (line in Coconut source)
+            text = _coconut_sentinel  #33 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, TextSpan):  #33 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, TextSpan, 'TextSpan', 4)  # type: _coconut_matched_fields  #33 (line in Coconut source)
+            if _coconut_match_temp_0 is not None:  #33 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut_match_temp_0[3]  #33 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #33 (line in Coconut source)
+        if _coconut_case_match_check_0:  #33 (line in Coconut source)
+            text = _coconut_match_set_name_text  #33 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #33 (line in Coconut source)
+            return text  #33 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #34 (line in Coconut source)
+            if TYPE_CHECKING:  #34 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #34 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_sentinel  #34 (line in Coconut source)
+                n = _coconut_sentinel  #34 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, Skip):  #34 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Skip, 'Skip', 1)  # type: _coconut_matched_fields  #34 (line in Coconut source)
+                if _coconut_match_temp_1 is not None:  #34 (line in Coconut source)
+                    _coconut_match_set_name_n = _coconut_match_temp_1[0]  #34 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #34 (line in Coconut source)
+            if _coconut_case_match_check_0:  #34 (line in Coconut source)
+                n = _coconut_match_set_name_n  #34 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #34 (line in Coconut source)
+                return "." * n  #34 (line in Coconut source)
+        return ""  #35 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(shown, None, lambda: {"T": lambda: T, "str": lambda: str})  #21 (line in Coconut source)
-
-
-    return ["".join(map(shown, row)).rstrip() for row in displayOpsForPic(picture, (width, height))]  #27 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(shown, None, lambda: {"T": lambda: T, "str": lambda: str})  #31 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lines)  #18 (line in Coconut source)
+    return [  #37 (line in Coconut source)
+        "".join(map(shown, row)).rstrip()  #38 (line in Coconut source)
+        for row in displayOpsForPic(picture, (width, height))]  #39 (line in Coconut source)
 
 
-@_coconut_tco  #30 (line in Coconut source)
-def drawn(width: int, height: int, *layers: Widget[T.Any]) -> T.List[str]:  #30 (line in Coconut source)
-    return _coconut_tail_call_of(_lines)(renderWidget(nothing, layers, (width, height)), width, height)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lines)  #28 (line in Coconut source)
+
+
+@_coconut_tco  #43 (line in Coconut source)
+def drawn(width: int, height: int, *layers: Widget[T.Any]) -> T.List[str]:  #43 (line in Coconut source)
+    return _coconut_tail_call_of(_lines)(renderWidget(nothing, layers, (width, height)), width, height)  #44 (line in Coconut source)
 
 
 # Whole applications, on a terminal that only remembers what was written:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawn)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawn)  #43 (line in Coconut source)
 
 
-def _put(channel: T.Any, event: Event) -> T.Any:  #37 (line in Coconut source)
-    return consume([unIO(atomically(writeTChan(channel, InputEvent(event)))),])  #38 (line in Coconut source)
+def _put(channel: T.Any, event: Event) -> T.Any:  #50 (line in Coconut source)
+    return consume([unIO(atomically(writeTChan(channel, InputEvent(event)))),])  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put)  #50 (line in Coconut source)
 
 
-@do  #41 (line in Coconut source)
-async def with_events(size: (_coconut.typing.Tuple[int, int]), events: _coconut.typing.Iterable[Event]) -> IO[Vty]:  #42 (line in Coconut source)
-    channel = await newTChanIO  #43 (line in Coconut source)
-    await IO(lambda: consume(map(_coconut_partial(_put, channel), events)))  #44 (line in Coconut source)
-    _written, output = await mockTerminal(size)  #45 (line in Coconut source)
-    nothing_to_do: IO[Unit] = IO(lambda: ())  #46 (line in Coconut source)
-    return mkVtyFromPair(Input(channel, nothing_to_do, nothing_to_do, const(nothing_to_do)), output)  #47 (line in Coconut source)
+@do  #54 (line in Coconut source)
+async def with_events(size: (_coconut.typing.Tuple[int, int]), events: _coconut.typing.Iterable[Event]) -> IO[Vty]:  #55 (line in Coconut source)
+    channel = await newTChanIO  #56 (line in Coconut source)
+    await IO(lambda: consume(map(_coconut_partial(_put, channel), events)))  #57 (line in Coconut source)
+    _written, output = await mockTerminal(size)  #58 (line in Coconut source)
+    nothing_to_do: IO[Unit] = IO(lambda: ())  #59 (line in Coconut source)
+    return mkVtyFromPair(  #60 (line in Coconut source)
+        Input(channel, nothing_to_do, nothing_to_do, const(nothing_to_do)), output)  #61 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_events)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_events)  #54 (line in Coconut source)
 
 
-def run_app(app: App[T.Any, T.Any, T.Any], state: T.Any, events: _coconut.typing.Iterable[Event], size: (_coconut.typing.Tuple[int, int])=(40, 12)) -> T.Any:  #50 (line in Coconut source)
-    """The state after these events; escape ends an application, so it's added to them."""  #51 (line in Coconut source)
-    vty = unIO(with_events(size, [*events, key(KEsc())]))  #52 (line in Coconut source)
-    final, _last = unIO(customMainWithVty(vty, pure(vty), nothing, app, state))  #53 (line in Coconut source)
-    return final  #54 (line in Coconut source)
+def run_app(app: App[T.Any, T.Any, T.Any], state: T.Any, events: _coconut.typing.Iterable[Event], size: (_coconut.typing.Tuple[int, int])=(40, 12)) -> T.Any:  #65 (line in Coconut source)
+    """The state after these events; escape ends an application, so it's added to them."""  #66 (line in Coconut source)
+    vty = unIO(with_events(size, [*events, key(KEsc())]))  #67 (line in Coconut source)
+    final, _last = unIO(customMainWithVty(vty, pure(vty), nothing, app, state))  #68 (line in Coconut source)
+    return final  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(run_app)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(run_app)  #65 (line in Coconut source)
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def key(k: T.Any, *modifiers: T.Any) -> Event:  #57 (line in Coconut source)
-    return _coconut_tail_call_of(EvKey)(KChar(k) if (isinstance)(k, str) else k, modifiers)  #57 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def key(k: T.Any, *modifiers: T.Any) -> Event:  #72 (line in Coconut source)
+    return _coconut_tail_call_of(EvKey)(  #72 (line in Coconut source)
+        KChar(k) if (isinstance)(k, str) else k, modifiers)  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(key)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(key)  #72 (line in Coconut source)
 
 
-def typed(text: str) -> T.List[Event]:  #60 (line in Coconut source)
-    return [key(c) for c in text]  #60 (line in Coconut source)
+def typed(text: str) -> T.List[Event]:  #77 (line in Coconut source)
+    return [key(c) for c in text]  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(typed)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(typed)  #77 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
-def press(app: App[T.Any, T.Any, T.Any], state: T.Any, *keys: T.Any, size: (_coconut.typing.Tuple[int, int])=(60, 20)) -> T.Any:  #63 (line in Coconut source)
-    """The state after these keys, or characters."""  #64 (line in Coconut source)
-    return _coconut_tail_call_of(run_app)(app, state, [k if (isinstance)(k, EvKey) else key(k) for k in keys], size)  #65 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
+def press(app: App[T.Any, T.Any, T.Any], state: T.Any, *keys: T.Any, size: (_coconut.typing.Tuple[int, int])=(60, 20)) -> T.Any:  #80 (line in Coconut source)
+    """The state after these keys, or characters."""  #81 (line in Coconut source)
+    return _coconut_tail_call_of(run_app)(app, state, [k if (isinstance)(k, EvKey) else key(k) for k in keys], size)  #82 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(press)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(press)  #80 (line in Coconut source)

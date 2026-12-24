@@ -91,7 +91,11 @@ data NonNegative[A](finite: A?):
 
     def __mul__(self, other: T.Any) -> NonNegative[T.Any] =  # type: ignore[override]
         # (0 times infinity is 0)
-        unsafeFinite(0) if 0 in (self.finite, _nonnegative(other).finite) else _lifted((*), self, other)
+        (
+            unsafeFinite(0)
+            if 0 in (self.finite, _nonnegative(other).finite)
+            else _lifted((*), self, other)
+        )
 
     def __rmul__(self, other: T.Any) -> NonNegative[T.Any] = self * other  # type: ignore[override]
 
@@ -114,9 +118,17 @@ def _nonnegative(x: T.Any) -> NonNegative[T.Any]:
     return NonNegative(x)
 
 
-def _lifted(op: (T.Any, T.Any) -> T.Any, x: NonNegative[T.Any], y: T.Any) -> NonNegative[T.Any]:
+def _lifted(
+    op: (T.Any, T.Any) -> T.Any,
+    x: NonNegative[T.Any],
+    y: T.Any,
+) -> NonNegative[T.Any]:
     other = _nonnegative(y)
-    return infinite if x.finite is None or other.finite is None else NonNegative(op(x.finite, other.finite))
+    return (
+        infinite
+        if x.finite is None or other.finite is None
+        else NonNegative(op(x.finite, other.finite))
+    )
 
 
 def finite[A](x: A) -> Maybe[NonNegative[A]] =
@@ -148,7 +160,9 @@ class _Amount(_Semiring):
     __slots__ = ()
     _infinity: str
 
-    def __show__(self: T.Any) -> str = self._infinity if self.amount.finite is None else show(self.amount.finite)
+    def __show__(self: T.Any) -> str = (
+        self._infinity if self.amount.finite is None else show(self.amount.finite)
+    )
 
 
 @derive_data_methods
@@ -165,7 +179,9 @@ data Distance[A](amount: NonNegative[A]) from _Amount:
     @staticmethod
     def __mempty__() -> Distance[T.Any] = Distance(infinite)
 
-    def __times__(self, other: T.Any) -> Distance[A] = Distance(self.amount + other.amount)
+    def __times__(self, other: T.Any) -> Distance[A] = Distance(
+        self.amount + other.amount
+    )
 
     @staticmethod
     def __one__() -> Distance[T.Any] = distance(0)
@@ -234,7 +250,9 @@ data Count[A](amount: NonNegative[A]) from _Amount:
     @staticmethod
     def __one__() -> Count[T.Any] = \count(1)
 
-    def __star__(self) -> Count[T.Any] = Count(infinite) if self.amount.finite != 0 else \count(1)
+    def __star__(self) -> Count[T.Any] = (
+        Count(infinite) if self.amount.finite != 0 else \count(1)
+    )
 
 
 def \count[A](x: NonNegative[A] | A) -> Count[A] =
@@ -272,7 +290,9 @@ data Minimum[A](found: Maybe[A]) from _Semiring:
         ) if self.found `isinstance` Just and other.found != nothing else noMinimum
 
     def __one__(self) -> Minimum[T.Any] =
-        minimum_(mempty `asTypeOf` self.found.x if self.found `isinstance` Just else mempty)
+        minimum_(
+            mempty `asTypeOf` self.found.x if self.found `isinstance` Just else mempty
+        )
 
     def __star__(self) -> Minimum[T.Any] =
         """Since mempty is the least value of a Monoid like list or str, this is one."""
@@ -298,15 +318,21 @@ data PowerSet[A](getPowerSet: T.FrozenSet[A]) from Newtype, _Semiring:
     newtype PowerSet a = PowerSet {getPowerSet :: Set a}
     -- all of some values of a Monoid, which <.> puts together in every way
     """
-    def __mappend__(self, other: T.Any) -> PowerSet[A] = PowerSet(self.getPowerSet | other.getPowerSet)
+    def __mappend__(self, other: T.Any) -> PowerSet[A] = PowerSet(
+        self.getPowerSet | other.getPowerSet
+    )
 
     @staticmethod
     def __mempty__() -> PowerSet[T.Any] = PowerSet(fs{})
 
     def __times__(self, other: T.Any) -> PowerSet[A] =
-        PowerSet(f{*(mappend(x, y) for x in self.getPowerSet for y in other.getPowerSet)})
+        PowerSet(
+            f{*(mappend(x, y) for x in self.getPowerSet for y in other.getPowerSet)}
+        )
 
-    def __one__(self) -> PowerSet[T.Any] = PowerSet(f{mempty `asTypeOf` next(iter(self.getPowerSet), mempty)})
+    def __one__(self) -> PowerSet[T.Any] = PowerSet(
+        f{mempty `asTypeOf` next(iter(self.getPowerSet), mempty)}
+    )
 
 
 union Label[A]:
@@ -326,8 +352,12 @@ union Label[A]:
             case(Zero(), _) = showString("0")
             case(One(), _) = showString("1")
             case(Symbol(x), _) = showString(show(x))
-            case(Either_(x, y), d) = showParen(d >= 6, s => showsPrec(6, x)(" | " + showsPrec(6, y)(s)))
-            case(Then(x, y), d) = showParen(d >= 7, s => showsPrec(7, x)(" ; " + showsPrec(7, y)(s)))
+            case(Either_(x, y), d) = showParen(
+                d >= 6, s => showsPrec(6, x)(" | " + showsPrec(6, y)(s))
+            )
+            case(Then(x, y), d) = showParen(
+                d >= 7, s => showsPrec(7, x)(" ; " + showsPrec(7, y)(s))
+            )
             case(Star(x), d) = showParen(d >= 8, s => showsPrec(8, x)("*" + s))
 
         def __repr__(self) -> str = show(self)
@@ -407,21 +437,36 @@ data Optimum[O, A](getOptimum: O, getArgument: A) from _Semiring:
 
     def __mappend__(self, other: T.Any) -> Optimum[O, A]:
         if self.getOptimum == other.getOptimum:
-            return self._replace(getArgument=mappend(self.getArgument, other.getArgument))
-        return self if mappend(self.getOptimum, other.getOptimum) == self.getOptimum else other
+            return self._replace(
+                getArgument=mappend(self.getArgument, other.getArgument)
+            )
+        return (
+            self
+            if mappend(self.getOptimum, other.getOptimum) == self.getOptimum
+            else other
+        )
 
     def __mempty__(self) -> Optimum[O, A] =
         Optimum(mempty `asTypeOf` self.getOptimum, mempty `asTypeOf` self.getArgument)
 
     def __times__(self, other: T.Any) -> Optimum[O, A] =
-        Optimum(times(self.getOptimum, other.getOptimum), times(self.getArgument, other.getArgument))
+        Optimum(
+            times(self.getOptimum, other.getOptimum),
+            times(self.getArgument, other.getArgument),
+        )
 
-    def __one__(self) -> Optimum[O, A] = Optimum(one `asTypeOf` self.getOptimum, one `asTypeOf` self.getArgument)
+    def __one__(self) -> Optimum[O, A] = Optimum(
+        one `asTypeOf` self.getOptimum, one `asTypeOf` self.getArgument
+    )
 
     def __star__(self) -> Optimum[O, A]:
         """Going around is no better than not, unless it doesn't make a difference to the optimum."""
         nowhere = self.__one__()
-        if self.getOptimum != nowhere.getOptimum == mappend(nowhere.getOptimum, self.getOptimum):
+        if (
+            self.getOptimum
+            != nowhere.getOptimum
+            == mappend(nowhere.getOptimum, self.getOptimum)
+        ):
             return nowhere
         return Optimum(star(self.getOptimum), star(self.getArgument))
 

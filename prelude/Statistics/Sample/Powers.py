@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4922d705
+# __coconut_hash__ = 0x9d54965d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Sample/Powers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -136,134 +136,136 @@ def powers(k: int, xs: _coconut.typing.Iterable[float]) -> Powers:  #24 (line in
     if k < 2:  #30 (line in Coconut source)
         return _coconut_tail_call_of(error)("powers: too few powers")  #30 (line in Coconut source)
     return Powers(reduce(  #31 (line in Coconut source)
-            lambda sums, x: tuple((s + x**i for i, s in enumerate(sums))), xs, (0.0,) * (k + 1)))  #32 (line in Coconut source)
+            lambda sums, x: tuple((s + x**i for i, s in enumerate(sums))),  #32 (line in Coconut source)
+            xs,  #33 (line in Coconut source)
+            (0.0,) * (k + 1)))  #34 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(powers)  #24 (line in Coconut source)
 
 
-def order(p: Powers) -> int:  #37 (line in Coconut source)
+def order(p: Powers) -> int:  #39 (line in Coconut source)
     """
     order :: Powers -> Int
     -- the greatest power
-    """  #41 (line in Coconut source)
-    return len(p.sums) - 1  #42 (line in Coconut source)
+    """  #43 (line in Coconut source)
+    return len(p.sums) - 1  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(order)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(order)  #39 (line in Coconut source)
 
 
-def count(p: Powers) -> int:  #45 (line in Coconut source)
+def count(p: Powers) -> int:  #47 (line in Coconut source)
     """
     count :: Powers -> Int
-    """  #48 (line in Coconut source)
-    return int(p.sums[0])  #49 (line in Coconut source)
+    """  #50 (line in Coconut source)
+    return int(p.sums[0])  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(count)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(count)  #47 (line in Coconut source)
 
 
-def sum(p: Powers) -> float:  #52 (line in Coconut source)
+def sum(p: Powers) -> float:  #54 (line in Coconut source)
     """
     sum :: Powers -> Double
-    """  #55 (line in Coconut source)
-    return p.sums[1]  #56 (line in Coconut source)
+    """  #57 (line in Coconut source)
+    return p.sums[1]  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum)  #54 (line in Coconut source)
 
 
-def mean(p: Powers) -> float:  #59 (line in Coconut source)
+def mean(p: Powers) -> float:  #61 (line in Coconut source)
     """
     mean :: Powers -> Double
-    """  #62 (line in Coconut source)
-    return p.sums[1] / p.sums[0] if p.sums[0] else 0.0  #63 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return p.sums[1] / p.sums[0] if p.sums[0] else 0.0  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mean)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mean)  #61 (line in Coconut source)
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def centralMoment(k: int, p: Powers) -> float:  #66 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def centralMoment(k: int, p: Powers) -> float:  #68 (line in Coconut source)
     """
     centralMoment :: Int -> Powers -> Double
-    """  #69 (line in Coconut source)
-    _coconut_where_m_0 = mean(p)  #77 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    _coconut_where_m_0 = mean(p)  #79 (line in Coconut source)
 
 
-    if not 0 <= k <= order(p):  #71 (line in Coconut source)
-        return _coconut_tail_call_of(error)(f"centralMoment: invalid argument {k}, of {order(p)} powers")  #71 (line in Coconut source)
-    return 1.0 if k == 0 else reduce(  #72 (line in Coconut source)
-            lambda total, i: total + _math.comb(k, i) * (-_coconut_where_m_0)**(k - i) * p.sums[i], range(k + 1), 0.0  #74 (line in Coconut source)
-        ) / p.sums[0]  #75 (line in Coconut source)
+    if not 0 <= k <= order(p):  #73 (line in Coconut source)
+        return _coconut_tail_call_of(error)(f"centralMoment: invalid argument {k}, of {order(p)} powers")  #73 (line in Coconut source)
+    return 1.0 if k == 0 else reduce(  #74 (line in Coconut source)
+            lambda total, i: total + _math.comb(k, i) * (-_coconut_where_m_0)**(k - i) * p.sums[i], range(k + 1), 0.0  #76 (line in Coconut source)
+        ) / p.sums[0]  #77 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(centralMoment)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(centralMoment)  #68 (line in Coconut source)
 
 
-@_coconut_tco  #80 (line in Coconut source)
-def variance(p: Powers) -> float:  #80 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
+def variance(p: Powers) -> float:  #82 (line in Coconut source)
     """
     variance :: Powers -> Double
-    """  #83 (line in Coconut source)
-    return _coconut_tail_call_of(centralMoment)(2, p)  #84 (line in Coconut source)
+    """  #85 (line in Coconut source)
+    return _coconut_tail_call_of(centralMoment)(2, p)  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(variance)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(variance)  #82 (line in Coconut source)
 
 
-def varianceUnbiased(p: Powers) -> float:  #87 (line in Coconut source)
+def varianceUnbiased(p: Powers) -> float:  #89 (line in Coconut source)
     """
     varianceUnbiased :: Powers -> Double
-    """  #90 (line in Coconut source)
-    _coconut_where_n_0 = count(p)  #92 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    _coconut_where_n_0 = count(p)  #94 (line in Coconut source)
 
 
-    return variance(p) * _coconut_where_n_0 / (_coconut_where_n_0 - 1) if _coconut_where_n_0 > 1 else 0.0  #91 (line in Coconut source)
+    return variance(p) * _coconut_where_n_0 / (_coconut_where_n_0 - 1) if _coconut_where_n_0 > 1 else 0.0  #93 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(varianceUnbiased)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(varianceUnbiased)  #89 (line in Coconut source)
 
 
-@_coconut_tco  #95 (line in Coconut source)
-def stdDev(p: Powers) -> float:  #95 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def stdDev(p: Powers) -> float:  #97 (line in Coconut source)
     """
     stdDev :: Powers -> Double
-    """  #98 (line in Coconut source)
-    return _coconut_tail_call_of((_math.sqrt))(variance(p))  #99 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of((_math.sqrt))(variance(p))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stdDev)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stdDev)  #97 (line in Coconut source)
 
 
-def skewness(p: Powers) -> float:  #102 (line in Coconut source)
+def skewness(p: Powers) -> float:  #104 (line in Coconut source)
     """
     skewness :: Powers -> Double
-    """  #105 (line in Coconut source)
-    return centralMoment(3, p) * variance(p)**(-1.5)  #106 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return centralMoment(3, p) * variance(p)**(-1.5)  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skewness)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skewness)  #104 (line in Coconut source)
 
 
-def kurtosis(p: Powers) -> float:  #109 (line in Coconut source)
+def kurtosis(p: Powers) -> float:  #111 (line in Coconut source)
     """
     kurtosis :: Powers -> Double
-    """  #112 (line in Coconut source)
-    return centralMoment(4, p) / variance(p)**2 - 3  #113 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return centralMoment(4, p) / variance(p)**2 - 3  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kurtosis)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kurtosis)  #111 (line in Coconut source)
 
 
-__all__ = [  #116 (line in Coconut source)
-    "Powers",  #117 (line in Coconut source)
-    "powers",  #118 (line in Coconut source)
-    "order",  #119 (line in Coconut source)
-    "count",  #120 (line in Coconut source)
-    "sum",  #121 (line in Coconut source)
-    "mean",  #122 (line in Coconut source)
-    "centralMoment",  #123 (line in Coconut source)
-    "variance",  #124 (line in Coconut source)
-    "varianceUnbiased",  #125 (line in Coconut source)
-    "stdDev",  #126 (line in Coconut source)
-    "skewness",  #127 (line in Coconut source)
-    "kurtosis"]  #128 (line in Coconut source)
+__all__ = [  #118 (line in Coconut source)
+    "Powers",  #119 (line in Coconut source)
+    "powers",  #120 (line in Coconut source)
+    "order",  #121 (line in Coconut source)
+    "count",  #122 (line in Coconut source)
+    "sum",  #123 (line in Coconut source)
+    "mean",  #124 (line in Coconut source)
+    "centralMoment",  #125 (line in Coconut source)
+    "variance",  #126 (line in Coconut source)
+    "varianceUnbiased",  #127 (line in Coconut source)
+    "stdDev",  #128 (line in Coconut source)
+    "skewness",  #129 (line in Coconut source)
+    "kurtosis"]  #130 (line in Coconut source)

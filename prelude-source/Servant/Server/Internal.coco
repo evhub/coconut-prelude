@@ -18,7 +18,11 @@ from prelude.base.instances import defines, method, noInstance
 from prelude.base.io import IO
 from prelude.base.types import Either, Just, Left, Maybe, either, maybe, nothing
 from prelude.Control.Monad.Trans.Except import runExceptT
-from prelude.Control.Monad.Trans.Resource import runInternalState, runResourceT, withInternalState
+from prelude.Control.Monad.Trans.Resource import (
+    runInternalState,
+    runResourceT,
+    withInternalState,
+)
 from prelude.Data.Acquire import Acquire, allocateAcquire
 from prelude.Data.Conduit import fuse, runConduitRes
 import prelude.Data.Conduit.Combinators as _C
@@ -27,7 +31,12 @@ from prelude.Data.ByteString.Base64 import decodeLenient
 from prelude.Data.List import lookup
 from prelude.Data.Maybe import fromMaybe
 from prelude.Network.HTTP.Media import renderHeader
-from prelude.Network.HTTP.Types.Header import _header_name, hAccept, hAuthorization, hContentType
+from prelude.Network.HTTP.Types.Header import (
+    _header_name,
+    hAccept,
+    hAuthorization,
+    hContentType,
+)
 from prelude.Network.HTTP.Types.Method import GET, StdMethod, renderStdMethod
 from prelude.Network.HTTP.Types.Status import Status, mkStatus
 from prelude.Network.HTTP.Types.URI import queryToQueryText
@@ -43,12 +52,22 @@ from prelude.Network.Wai import (
 )
 import prelude.Servant.API.Internal as _A
 from prelude.Servant.API.Internal import Api, BasicAuthData, Route, routesOf
-from prelude.Servant.API.ContentTypes import canHandleAcceptH, canHandleCTypeH, contentType, handleAcceptH
+from prelude.Servant.API.ContentTypes import (
+    canHandleAcceptH,
+    canHandleCTypeH,
+    contentType,
+    handleAcceptH,
+)
 from prelude.Servant.API.Modifiers import isLenient, unfoldRequestArgument
 from prelude.Servant.API.ResponseHeaders import splitHeaders
 from prelude.Servant.API.Stream import toSourceIO
 from prelude.Servant.Internal import Handler, ServerError
-from prelude.Web.HttpApiData import parseHeader, parseQueryParam, parseUrlPiece, parseUrlPieces
+from prelude.Web.HttpApiData import (
+    parseHeader,
+    parseQueryParam,
+    parseUrlPiece,
+    parseUrlPieces,
+)
 
 # Results:
 
@@ -71,7 +90,11 @@ def responseServerError(err: ServerError) -> Response =
     """
     responseServerError :: ServerError -> Response
     """
-    responseLBS(mkStatus(err.errHTTPCode, err.errReasonPhrase.encode()), err.errHeaders, err.errBody)
+    responseLBS(
+        mkStatus(err.errHTTPCode, err.errReasonPhrase.encode()),
+        err.errHeaders,
+        err.errBody,
+    )
 
 
 def runHandler[A](handler: Handler[A]) -> IO[Either[ServerError, A]] =
@@ -95,7 +118,9 @@ data ErrorFormatters(
     bodyParserErrorFormatter: ErrorFormatter = _bad_request,
     urlParseErrorFormatter: ErrorFormatter = _bad_request,
     headerParseErrorFormatter: ErrorFormatter = _bad_request,
-    notFoundErrorFormatter: Request -> ServerError = const(ServerError(404, "Not Found")),
+    notFoundErrorFormatter: Request -> ServerError = const(
+        ServerError(404, "Not Found")
+    ),
 ):
     """
     data ErrorFormatters = ErrorFormatters
@@ -165,14 +190,20 @@ def getContextEntry(context: Context, wanted: T.Any -> bool, what: str) -> T.Any
 
 
 def _formatters(context: Context) -> ErrorFormatters =
-    getContextEntry([*context, defaultErrorFormatters], isinstance$(?, ErrorFormatters), "ErrorFormatters")
+    getContextEntry(
+        [*context, defaultErrorFormatters],
+        isinstance$(?, ErrorFormatters),
+        "ErrorFormatters",
+    )
 
 
 # Checks:
 
 
 #: The stages that checks are done in.
-CaptureStage, MethodStage, AuthStage, AcceptStage, ContentTypeStage, ParamStage, HeaderStage, BodyStage = range(8)
+CaptureStage, MethodStage, AuthStage, AcceptStage, ContentTypeStage, ParamStage, HeaderStage, BodyStage = (
+    range(8)
+)
 
 
 data Asked(request: Request, captured: T.Any, resources: T.Any):
@@ -199,7 +230,12 @@ def _guard(stage: int, holds: Request -> bool, code: int, reason: str) -> T.List
 
 
 def _argument(
-    part: T.Any, mods: T.Any, found: Maybe[Either[str, T.Any]], make: str -> ServerError, what: str, name: str
+    part: T.Any,
+    mods: T.Any,
+    found: Maybe[Either[str, T.Any]],
+    make: str -> ServerError,
+    what: str,
+    name: str,
 ) -> RouteResult[T.Any] =
     """A query parameter or header, as its modifiers would have it."""
     either(problem ..> make ..> FailFatal, Matched, unfoldRequestArgument(mods, found)) where:
@@ -209,7 +245,11 @@ def _argument(
         )
 
 
-def _captured(part: _A.CaptureOf[T.Any, T.Any], asked: Asked, context: Context) -> RouteResult[T.Any] =
+def _captured(
+    part: _A.CaptureOf[T.Any, T.Any],
+    asked: Asked,
+    context: Context,
+) -> RouteResult[T.Any] =
     Matched(parsed) if isLenient(part.mods) else either(fail ..> Fail, Matched, parsed) where:
         parsed = parseUrlPiece(part.captureType, asked.captured)
         fail = _formatters(context).urlParseErrorFormatter$(part, asked.request)
@@ -219,10 +259,18 @@ def _query(req: Request) -> T.Any = queryToQueryText(req.queryString)
 
 
 def _has_flag(name: str, req: Request) -> bool =
-    maybe(False, value => maybe(True, flag => flag in ("true", "1", ""), value), lookup(name, _query(req)))
+    maybe(
+        False,
+        value => maybe(True, flag => flag in ("true", "1", ""), value),
+        lookup(name, _query(req)),
+    )
 
 
-def _params(part: _A.QueryParams[T.Any], asked: Asked, context: Context) -> RouteResult[T.Any]:
+def _params(
+    part: _A.QueryParams[T.Any],
+    asked: Asked,
+    context: Context,
+) -> RouteResult[T.Any]:
     values = [
         value.x for name, value in _query(asked.request)
         if name in (part.paramName, part.paramName + "[]") and value `isinstance` Just
@@ -231,12 +279,17 @@ def _params(part: _A.QueryParams[T.Any], asked: Asked, context: Context) -> Rout
     errors = [x.x for x in parsed if x `isinstance` Left]
     return Matched([x.x for x in parsed]) if not errors else FailFatal(
         _formatters(context).urlParseErrorFormatter(
-            part, asked.request, f"Error parsing query parameter(s) {part.paramName} failed: {', '.join(errors)}"
+            part,
+            asked.request,
+            f"Error parsing query parameter(s) {part.paramName} failed: {', '.join(errors)}",
         )
     )
 
 
-def _reader(part: _A.ReqBodyOf[T.Any, T.Any], req: Request) -> Maybe[bytes -> Either[str, T.Any]] =
+def _reader(
+    part: _A.ReqBodyOf[T.Any, T.Any],
+    req: Request,
+) -> Maybe[bytes -> Either[str, T.Any]] =
     """What reads the body of a request, from its Content-Type."""
     canHandleCTypeH(
         part.contentTypes,
@@ -245,10 +298,16 @@ def _reader(part: _A.ReqBodyOf[T.Any, T.Any], req: Request) -> Maybe[bytes -> Ei
     )
 
 
-def _body(part: _A.ReqBodyOf[T.Any, T.Any], req: Request, context: Context) -> IO[RouteResult[T.Any]] =
+def _body(
+    part: _A.ReqBodyOf[T.Any, T.Any],
+    req: Request,
+    context: Context,
+) -> IO[RouteResult[T.Any]] =
     \fmap(body => result(maybe(Left("no content type"), call$(?, body), _reader(part, req))), lazyRequestBody(req)) where:
         fail = _formatters(context).bodyParserErrorFormatter$(part, req)
-        result = parsed => Matched(parsed) if isLenient(part.mods) else either(fail ..> FailFatal, Matched, parsed)
+        result = parsed => Matched(parsed) if isLenient(part.mods) else either(
+            fail ..> FailFatal, Matched, parsed
+        )
 
 
 def _host_check(part: _A.Host, req: Request, context: Context) -> RouteResult[T.Any] =
@@ -256,13 +315,20 @@ def _host_check(part: _A.Host, req: Request, context: Context) -> RouteResult[T.
         _formatters(context).headerParseErrorFormatter(
             part,
             req,
-            maybe("Host header missing", host => f"Invalid host: {host.decode('latin-1')}", req.requestHeaderHost)
+            maybe(
+                "Host header missing",
+                host => f"Invalid host: {host.decode('latin-1')}",
+                req.requestHeaderHost,
+            )
         )
     )
 
 
 def _in_resource(entry: Resource, asked: Asked) -> IO[RouteResult[T.Any]] =
-    \fmap(.[1] ..> Matched, runInternalState(allocateAcquire(entry.acquire), asked.resources))
+    \fmap(
+        .[1] ..> Matched,
+        runInternalState(allocateAcquire(entry.acquire), asked.resources),
+    )
 
 
 def decodeBAHdr(req: Request) -> Maybe[BasicAuthData]:
@@ -270,17 +336,34 @@ def decodeBAHdr(req: Request) -> Maybe[BasicAuthData]:
     decodeBAHdr :: Request -> Maybe BasicAuthData
     -- what's in a request's Authorization header, if it's Basic
     """
-    kind, _, encoded = maybe(b"", ident, lookup(hAuthorization, req.requestHeaders)).partition(b" ")
+    kind, _, encoded = maybe(
+        b"", ident, lookup(hAuthorization, req.requestHeaders)
+    ).partition(b" ")
     name, colon, password = decodeLenient(encoded.strip()).partition(b":")
-    return Just(BasicAuthData(name, password)) if kind.lower() == b"basic" and colon else nothing
+    return (
+        Just(BasicAuthData(name, password))
+        if kind.lower() == b"basic" and colon
+        else nothing
+    )
 
 
-def runBasicAuth(req: Request, realm: str, check: BasicAuthCheck[T.Any]) -> IO[RouteResult[T.Any]] =
+def runBasicAuth(
+    req: Request,
+    realm: str,
+    check: BasicAuthCheck[T.Any],
+) -> IO[RouteResult[T.Any]] =
     """
     runBasicAuth :: Request -> ByteString -> BasicAuthCheck usr -> DelayedIO usr
     """
     maybe(IO.__pure__(ask), \fmap$(_auth_result$(ask)) <.. check.unBasicAuthCheck, decodeBAHdr(req)) where:
-        ask = FailFatal(ServerError(401, "Unauthorized", b"", [("WWW-Authenticate", f'Basic realm="{realm}"')]))
+        ask = FailFatal(
+            ServerError(
+                401,
+                "Unauthorized",
+                b"",
+                [("WWW-Authenticate", f'Basic realm="{realm}"')],
+            )
+        )
 
 
 case def _auth_result:
@@ -297,8 +380,13 @@ case def checksOf:
     --  __checks__(context) method.
     """
     type(part: T.Any, context: Context) -> T.List[Check]
-    case(part, context if part `defines` "__checks__") = method(part, "__checks__")(context)
-    case(part `isinstance` _A.CaptureOf, context) = _check(CaptureStage, _captured$(part, ?, context))
+    case(
+        part,
+        context if part `defines` "__checks__"
+    ) = method(part, "__checks__")(context)
+    case(part `isinstance` _A.CaptureOf, context) = _check(
+        CaptureStage, _captured$(part, ?, context)
+    )
     case(part `isinstance` _A.CaptureAll, context) = _check(CaptureStage, asked => either(
         _formatters(context).urlParseErrorFormatter$(part, asked.request) ..> Fail,
         Matched, parseUrlPieces(part.captureType, asked.captured)
@@ -306,49 +394,90 @@ case def checksOf:
     case(part `isinstance` _A.QueryParamOf, context) = _check(ParamStage, asked => _argument(
         part,
         part.mods,
-        \fmap(parseQueryParam$(part.paramType), lookup(part.paramName, _query(asked.request)) `bind` ident),
-        _formatters(context).urlParseErrorFormatter$(part, asked.request), "query parameter", part.paramName
+        \fmap(
+            parseQueryParam$(part.paramType),
+            lookup(part.paramName, _query(asked.request)) `bind` ident,
+        ),
+        _formatters(context).urlParseErrorFormatter$(part, asked.request),
+        "query parameter",
+        part.paramName
     ))
-    case(part `isinstance` _A.QueryParams, context) = _check(ParamStage, _params$(part, ?, context))
-    case(_A.QueryFlag(name), _) = _check(ParamStage, asked => Matched(_has_flag(name, asked.request)))
-    case(_A.QueryString(), _) = _check(ParamStage, asked => Matched(asked.request.queryString))
+    case(part `isinstance` _A.QueryParams, context) = _check(
+        ParamStage, _params$(part, ?, context)
+    )
+    case(_A.QueryFlag(name), _) = _check(
+        ParamStage, asked => Matched(_has_flag(name, asked.request))
+    )
+    case(_A.QueryString(), _) = _check(
+        ParamStage, asked => Matched(asked.request.queryString)
+    )
     case(part `isinstance` _A.HeaderOf, context) = _check(HeaderStage, asked => _argument(
         part,
         part.mods,
-        \fmap(parseHeader$(part.headerType), lookup(_header_name(part.headerName), asked.request.requestHeaders)),
-        _formatters(context).headerParseErrorFormatter$(part, asked.request), "header", part.headerName
+        \fmap(
+            parseHeader$(part.headerType),
+            lookup(_header_name(part.headerName), asked.request.requestHeaders),
+        ),
+        _formatters(context).headerParseErrorFormatter$(part, asked.request),
+        "header",
+        part.headerName
     ))
     case(part `isinstance` _A.Host, context) = [
         check._replace(isArgument=False)
-        for check in _check(HeaderStage, asked => _host_check(part, asked.request, context))
+        for check in _check(
+            HeaderStage, asked => _host_check(part, asked.request, context)
+        )
     ]
     case(part `isinstance` _A.ReqBodyOf, context) = [
-        *_guard(ContentTypeStage, req => _reader(part, req) `isinstance` Just, 415, "Unsupported Media Type"),
+        *_guard(
+            ContentTypeStage,
+            req => _reader(part, req) `isinstance` Just,
+            415,
+            "Unsupported Media Type",
+        ),
         Check(BodyStage, asked => _body(part, asked.request, context))
     ]
     case(_A.StreamBody(framing, ctype, tp), _) = _check(BodyStage, asked => Matched(fuse(
         repeatWhileM(liftIO(getRequestBodyChunk(asked.request)), bool),
         framing.framingUnrender(ctype.mimeUnrender$(tp))
     )))
-    case(_A.RemoteHost(), _) = _check(ParamStage, asked => Matched(asked.request.remoteHost))
+    case(_A.RemoteHost(), _) = _check(
+        ParamStage, asked => Matched(asked.request.remoteHost)
+    )
     case(_A.IsSecure(), _) = _check(ParamStage, asked => Matched(asked.request.isSecure))
-    case(_A.HttpVersion(), _) = _check(ParamStage, asked => Matched(asked.request.httpVersion))
+    case(_A.HttpVersion(), _) = _check(
+        ParamStage, asked => Matched(asked.request.httpVersion)
+    )
     case(_A.Vault(), _) = _check(ParamStage, asked => Matched(asked.request.vault))
     case(_A.WithResource(tp), context) = [Check(ParamStage, _in_resource$(getContextEntry(
-        context, x => x `isinstance` Resource and x.resourceType == tp, f"a Resource for {tp}"
+        context,
+        x => x `isinstance` Resource and x.resourceType == tp,
+        f"a Resource for {tp}",
     )))]
     case(_A.BasicAuth(realm, _), context) =
-        check = getContextEntry(context, isinstance$(?, BasicAuthCheck), "a BasicAuthCheck")
+        check = getContextEntry(
+            context, isinstance$(?, BasicAuthCheck), "a BasicAuthCheck"
+        )
         [Check(AuthStage, asked => runBasicAuth(asked.request, realm, check))]
     case(_A.AuthProtect(tag, _), context) =
-        handler = getContextEntry(context, isinstance$(?, AuthHandler), f"an AuthHandler, for {tag}")
+        handler = getContextEntry(
+            context, isinstance$(?, AuthHandler), f"an AuthHandler, for {tag}"
+        )
         [
             Check(
                 AuthStage,
-                asked => \fmap(either$(FailFatal, Matched), runHandler(handler.unAuthHandler(asked.request))),
+                asked => \fmap(
+                    either$(FailFatal, Matched),
+                    runHandler(handler.unAuthHandler(asked.request)),
+                ),
             )
         ]
-    case(_ `isinstance` (str, _A.Summary, _A.Description, _A.Fragment, _A.WithNamedContext), _) = []
+    case(
+        _ `isinstance` (
+            str, _A.Summary, _A.Description, _A.Fragment, _A.WithNamedContext
+        ),
+        _,
+    ) = []
     case(part, _) = noInstance("HasServer", part)
 
 
@@ -366,10 +495,17 @@ case def _run_checks:
 
 case def _next_check:
     type(
-        rest: T.Any, asked: Asked, env: T.Any, got: T.Any, position: int?, result: RouteResult[T.Any]
+        rest: T.Any,
+        asked: Asked,
+        env: T.Any,
+        got: T.Any,
+        position: int?,
+        result: RouteResult[T.Any],
     ) -> IO[RouteResult[T.Any]]
     case(rest, asked, env, got, None, Matched(_)) = _run_checks(rest, asked, env, got)
-    case(rest, asked, env, got, position, Matched(x)) = _run_checks(rest, asked, env, (*got, (position, x)))
+    case(rest, asked, env, got, position, Matched(x)) = _run_checks(
+        rest, asked, env, (*got, (position, x))
+    )
     case(_, _, _, _, _, failed) = IO.__pure__(failed)
 
 
@@ -379,10 +515,14 @@ case def _next_check:
 type _Action = (T.Tuple[T.Any, ...], Request, Respond) -> IO[ResponseReceived]
 
 
-def _accepted(req: Request) -> bytes = maybe(b"*/*", ident, lookup(hAccept, req.requestHeaders))
+def _accepted(req: Request) -> bytes = maybe(
+    b"*/*", ident, lookup(hAccept, req.requestHeaders)
+)
 
 
-def _is_head(verb: StdMethod, req: Request) -> bool = verb == GET() and req.requestMethod == b"HEAD"
+def _is_head(verb: StdMethod, req: Request) -> bool = (
+    verb == GET() and req.requestMethod == b"HEAD"
+)
 
 
 def _method_check(verb: StdMethod) -> T.List[Check] =
@@ -395,7 +535,12 @@ def _method_check(verb: StdMethod) -> T.List[Check] =
 
 
 def _accept_check(ctypes: T.Any) -> T.List[Check] =
-    _guard(AcceptStage, req => canHandleAcceptH(ctypes, _accepted(req)), 406, "Not Acceptable")
+    _guard(
+        AcceptStage,
+        req => canHandleAcceptH(ctypes, _accepted(req)),
+        406,
+        "Not Acceptable",
+    )
 
 
 case def endpointChecks:
@@ -403,14 +548,23 @@ case def endpointChecks:
     type(end: T.Any) -> T.List[Check]
     case(end if end `defines` "__endpointChecks__") = method(end, "__endpointChecks__")()
     case(_A.NoContentVerb(verb)) = _method_check(verb)
-    case(_A.StreamOf(verb, _, _, ctype, _)) = _method_check(verb) + _accept_check([ctype])
-    case(end `isinstance` (_A.Verb, _A.UVerb)) = _method_check(end.method) + _accept_check(end.contentTypes)
+    case(_A.StreamOf(verb, _, _, ctype, _)) = _method_check(verb) + _accept_check(
+        [ctype]
+    )
+    case(end `isinstance` (_A.Verb, _A.UVerb)) = (
+        _method_check(end.method) + _accept_check(end.contentTypes)
+    )
     case(_A.Raw()) = []
     case(end) = noInstance("HasServer", end)
 
 
 def _rendered(
-    verb: StdMethod, code: int, ctypes: T.Any, tp: T.Any, req: Request, output: T.Any
+    verb: StdMethod,
+    code: int,
+    ctypes: T.Any,
+    tp: T.Any,
+    req: Request,
+    output: T.Any,
 ) -> RouteResult[Response] =
     maybe(FailFatal(ServerError(406, "Not Acceptable")), Matched <.. respond, handleAcceptH(ctypes, _accepted(req), x)) where:
         headers, x, _ = splitHeaders(tp, output)
@@ -422,16 +576,27 @@ def _rendered(
 case def renderResult:
     """The response for what an endpoint's handler results in."""
     type(end: T.Any, req: Request, output: T.Any) -> RouteResult[Response]
-    case(end, req, output if end `defines` "__renderResult__") = method(end, "__renderResult__")(req, output)
+    case(
+        end,
+        req,
+        output if end `defines` "__renderResult__"
+    ) = method(end, "__renderResult__")(req, output)
     case(_A.NoContentVerb(_), _, _) = Matched(responseLBS(toEnum(204, Status), [], b""))
-    case(_A.Verb(verb, code, ctypes, tp), req, output) = _rendered(verb, code, ctypes, tp, req, output)
-    case(_A.UVerb(verb, ctypes, results), req, _A.WithStatus(code, output) if code in results) =
+    case(_A.Verb(verb, code, ctypes, tp), req, output) = _rendered(
+        verb, code, ctypes, tp, req, output
+    )
+    case(
+        _A.UVerb(verb, ctypes, results),
+        req,
+        _A.WithStatus(code, output) if code in results
+    ) =
         _rendered(verb, code, ctypes, results[code], req, output)
     case(_A.StreamOf(verb, code, framing, ctype, tp), req, output) =
         headers, xs, _ = splitHeaders(tp, output)
         pieces = fuse(toSourceIO(xs), framing.framingRender(ctype.mimeRender))
         Matched(responseStream(
-            toEnum(code, Status), [(hContentType, renderHeader(contentType(ctype))), *headers],
+            toEnum(code, Status),
+            [(hContentType, renderHeader(contentType(ctype))), *headers],
             (write, flush) => flush if _is_head(verb, req) else runConduitRes(
                 fuse(pieces, _C.mapM_(piece => liftIO(write(piece) `seqM` flush)))
             )
@@ -447,7 +612,10 @@ def _action(route: Route, server: T.Any, context: Context) -> _Action =
         captures = [i for i, part in enumerate(route.parts) if _captures(part)]
         checks = [
             (i, captures.index(i) if i in captures else None, check)
-            for i, (part, around) in enumerate(zip(route.parts, contexts)) for check in checksOf(part, around)
+            for i,
+            (part, around) in enumerate(
+                zip(route.parts, contexts)
+            ) for check in checksOf(part, around)
         ] + [(None, None, check) for check in endpointChecks(route.endpoint)]
         ordered = tuple(sorted(checks, key=def ((_, _, check)) => check.stage))
         act = (env, req, respond) => runResourceT(withInternalState(
@@ -466,7 +634,9 @@ def _contexts(parts: T.Tuple[T.Any, ...], context: Context) -> T.List[Context] =
         case def _within:
             type(context: Context, part: T.Any) -> Context
             case(context, _A.WithNamedContext(name)) = getContextEntry(
-                context, x => x `isinstance` NamedContext and x.contextName == name, f"a NamedContext {name!r}"
+                context,
+                x => x `isinstance` NamedContext and x.contextName == name,
+                f"a NamedContext {name!r}",
             ).context
             case(context, _) = context
 
@@ -479,7 +649,13 @@ case def _finish:
     case(route, server, req, respond, Matched(got)) =
         found = route.handle(server, tuple(x for _, x in sorted(got, key=.[0])))
         found(req, respond <.. Matched) if route.endpoint `isinstance` _A.Raw else runHandler(found) `bind` (
-            result => respond(either(Matched <.. responseServerError, renderResult$(route.endpoint, req), result))
+            result => respond(
+                either(
+                    Matched <.. responseServerError,
+                    renderResult$(route.endpoint, req),
+                    result,
+                )
+            )
         )
     case(_, _, _, respond, failed) = respond(T.cast(T.Any, failed))
 
@@ -510,9 +686,14 @@ case def choice:
     """
     type(r1: Router, r2: Router) -> Router
     case(StaticRouter(table1, leaves1), StaticRouter(table2, leaves2)) =
-        both = {name: choice(router, table2[name]) if name in table2 else router for name, router in table1.items()}
+        both = {
+            name: choice(router, table2[name]) if name in table2 else router
+            for name, router in table1.items()
+        }
         StaticRouter({**table2, **both}, leaves1 + leaves2)
-    case(CaptureRouter(hints1, r1), CaptureRouter(hints2, r2)) = CaptureRouter(_nub(hints1 + hints2), choice(r1, r2))
+    case(CaptureRouter(hints1, r1), CaptureRouter(hints2, r2)) = CaptureRouter(
+        _nub(hints1 + hints2), choice(r1, r2)
+    )
     case(r1, Choice(r2, r3)) = Choice(choice(r1, r2), r3)
     case(r1, r2) = Choice(r1, r2)
 
@@ -529,9 +710,15 @@ case def _router:
     """The way to one action, through the parts of its route."""
     type(parts: T.Tuple[T.Any, ...], end: Router) -> Router
     case((), end) = end
-    case((name `isinstance` str,) + rest, end) = StaticRouter({name: _router(rest, end)}, ())
-    case((_A.CaptureOf(_, name, tp),) + rest, end) = CaptureRouter(_hint(name, tp, "%s"), _router(rest, end))
-    case((_A.CaptureAll(name, tp),) + rest, end) = CaptureAllRouter(_hint(name, tp, "[%s]"), _router(rest, end))
+    case((name `isinstance` str,) + rest, end) = StaticRouter(
+        {name: _router(rest, end)}, ()
+    )
+    case((_A.CaptureOf(_, name, tp),) + rest, end) = CaptureRouter(
+        _hint(name, tp, "%s"), _router(rest, end)
+    )
+    case((_A.CaptureAll(name, tp),) + rest, end) = CaptureAllRouter(
+        _hint(name, tp, "[%s]"), _router(rest, end)
+    )
     case((_,) + rest, end) = _router(rest, end)
 
 
@@ -541,13 +728,23 @@ def makeRouter(api: Api[T.Any, T.Any], context: Context, server: T.Any) -> Route
     """
     reduce((r1, r2) => choice(r2, r1), reversed(routers)) if routers else StaticRouter({}, ()) where:
         routers = [
-            _router(route.parts, RawRouter(act) if route.endpoint `isinstance` _A.Raw else StaticRouter({}, (act,)))
-            for route, act in [(route, _action(route, server, context)) for route in routesOf(api)]
+            _router(
+                route.parts,
+                RawRouter(act) if route.endpoint `isinstance` _A.Raw else StaticRouter(
+                    {}, (act,)
+                ),
+            )
+            for route,
+            act in [(route, _action(route, server, context)) for route in routesOf(api)]
         ]
 
 
 def _go(
-    router: Router, formatters: ErrorFormatters, env: T.Tuple[T.Any, ...], req: Request, respond: Respond
+    router: Router,
+    formatters: ErrorFormatters,
+    env: T.Tuple[T.Any, ...],
+    req: Request,
+    respond: Respond,
 ) -> IO[ResponseReceived]:
     lost = () => respond(Fail(formatters.notFoundErrorFormatter(req)))
     onward = path => req._replace(pathInfo=path)
@@ -559,7 +756,13 @@ def _go(
         case (CaptureRouter(_, inner), [name] + rest) if name or rest:
             return _go(inner, formatters, (*env, name), onward(rest), respond)
         case (CaptureAllRouter(_, inner), path):
-            return _go(inner, formatters, (*env, path[1:] if path[:1] == [""] else path), onward([]), respond)
+            return _go(
+                inner,
+                formatters,
+                (*env, path[1:] if path[:1] == [""] else path),
+                onward([]),
+                respond,
+            )
         case (RawRouter(act), _):
             return act(env, req, respond)
         case (Choice(r1, r2), _):
@@ -573,7 +776,12 @@ def _go(
 
 case def _run_choice:
     """The first to give an answer, or if none does, the worst of their errors."""
-    type(options: T.Any, env: T.Tuple[T.Any, ...], req: Request, respond: Respond) -> IO[ResponseReceived]
+    type(
+        options: T.Any,
+        env: T.Tuple[T.Any, ...],
+        req: Request,
+        respond: Respond,
+    ) -> IO[ResponseReceived]
     case([act], env, req, respond) = act(env, req, respond)
     case([act] + rest, env, req, respond) = act(env, req, result => (
         _run_choice(rest, env, req, other => respond(_worse(result, other)))
@@ -584,11 +792,15 @@ case def _run_choice:
 
 case def _worse:
     type(r1: RouteResult[Response], r2: RouteResult[Response]) -> RouteResult[Response]
-    case(Fail(e1), Fail(e2)) = Fail(e2 if _badness(e1.errHTTPCode) < _badness(e2.errHTTPCode) else e1)
+    case(Fail(e1), Fail(e2)) = Fail(
+        e2 if _badness(e1.errHTTPCode) < _badness(e2.errHTTPCode) else e1
+    )
     case(_, r2) = r2
 
 
-def _badness(code: int) -> int = {404: 0, 405: 1, 401: 2, 415: 3, 406: 4, 400: 6}.get(code, 5)
+def _badness(code: int) -> int = {404: 0, 405: 1, 401: 2, 415: 3, 406: 4, 400: 6}.get(
+    code, 5
+)
 
 
 def toApplication(run: RoutingApplication) -> Application =
@@ -596,7 +808,9 @@ def toApplication(run: RoutingApplication) -> Application =
     toApplication :: RoutingApplication -> Application
     """
     (req, respond) => run(req, result => respond(
-        result.result if result `isinstance` Matched else responseServerError(result.error)
+        result.result
+        if result `isinstance` Matched
+        else responseServerError(result.error)
     ))
 
 
@@ -621,12 +835,23 @@ case def _layout:
     """A router's part of the picture, whose lines go on downward if there's more of it."""
     type(router: Router, more: bool) -> T.List[str]
     case(StaticRouter(table, leaves), more) =
-        subtrees = [_subtree(name, _layout(inner, False)) for name, inner in sorted(table.items())]
+        subtrees = [
+            _subtree(name, _layout(inner, False))
+            for name, inner in sorted(table.items())
+        ]
         ends = [_leaf] * len(leaves)
         items = [*subtrees, *ends]
-        [line for i, item in enumerate(items) for line in item(more or i < len(items) - 1)]
-    case(CaptureRouter(hints, inner), more) = _subtree(f"<{'|'.join(hints)}>", _layout(inner, False))(more)
-    case(CaptureAllRouter(hints, inner), more) = _subtree(f"<{'|'.join(hints)}>", _layout(inner, False))(more)
+        [
+            line
+            for i, item in enumerate(items)
+            for line in item(more or i < len(items) - 1)
+        ]
+    case(CaptureRouter(hints, inner), more) = _subtree(
+        f"<{'|'.join(hints)}>", _layout(inner, False)
+    )(more)
+    case(CaptureAllRouter(hints, inner), more) = _subtree(
+        f"<{'|'.join(hints)}>", _layout(inner, False)
+    )(more)
     case(RawRouter(_), more) = ["├─ <raw>" if more else "└─ <raw>"]
     case(Choice(r1, r2), more) = [*_layout(r1, True), "┆", *_layout(r2, more)]
 

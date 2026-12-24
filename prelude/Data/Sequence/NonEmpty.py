@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6131dac1
+# __coconut_hash__ = 0xa97ca047
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Sequence/NonEmpty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -177,889 +177,905 @@ class NESeq(Seq[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_
 
 
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Seq[_coconut_typevar_B_1]]) -> NESeq[_coconut_typevar_B_1]:  #74 (line in Coconut source)
-        return NESeq(*Seq(*self).__bind__(func))  #74 (line in Coconut source)
+        return NESeq(  #74 (line in Coconut source)
+            *Seq(*self).__bind__(func))  #75 (line in Coconut source)
 
 
-    def __mappend__(self, other: Seq[_coconut_typevar_A_0]) -> NESeq[_coconut_typevar_A_0]:  #76 (line in Coconut source)
-        return NESeq(*self, *other)  #76 (line in Coconut source)
+    def __mappend__(self, other: Seq[_coconut_typevar_A_0]) -> NESeq[_coconut_typevar_A_0]:  #78 (line in Coconut source)
+        return NESeq(*self, *other)  #78 (line in Coconut source)
 
 
-    @_coconut_tco  #78 (line in Coconut source)
-    def __traverse__(self, func: T.Any) -> T.Any:  #78 (line in Coconut source)
-        return _coconut_tail_call_of(traverseWithIndex)(lambda _, x: func(x), self)  #78 (line in Coconut source)
+    @_coconut_tco  #80 (line in Coconut source)
+    def __traverse__(self, func: T.Any) -> T.Any:  #80 (line in Coconut source)
+        return _coconut_tail_call_of(traverseWithIndex)(  #80 (line in Coconut source)
+            lambda _, x: func(x), self)  #81 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #78 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #78 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #80 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #80 (line in Coconut source)
 
-_builtin_map = map  #81 (line in Coconut source)
+_builtin_map = map  #85 (line in Coconut source)
 
 
 # From and to sequences:
 
 
-@_coconut_tco  #87 (line in Coconut source)
-def nonEmptySeq(s: Seq[A]) -> Maybe[NESeq[A]]:  #87 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def nonEmptySeq(s: Seq[A]) -> Maybe[NESeq[A]]:  #91 (line in Coconut source)
     """
     nonEmptySeq :: Seq a -> Maybe (NESeq a)
-    """  #90 (line in Coconut source)
-    if s:  #91 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(NESeq(*s))  #91 (line in Coconut source)
-    return nothing  #91 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    if s:  #95 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(NESeq(*s))  #95 (line in Coconut source)
+    return nothing  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonEmptySeq)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonEmptySeq)  #91 (line in Coconut source)
 
 
-@_coconut_tco  #94 (line in Coconut source)
-def toSeq(s: NESeq[A]) -> Seq[A]:  #94 (line in Coconut source)
+@_coconut_tco  #98 (line in Coconut source)
+def toSeq(s: NESeq[A]) -> Seq[A]:  #98 (line in Coconut source)
     """
     toSeq :: NESeq a -> Seq a
-    """  #97 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*s)  #98 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    return _coconut_tail_call_of(Seq)(*s)  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSeq)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSeq)  #98 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
-def withNonEmpty(default: B, func: _coconut.typing.Callable[[NESeq[A]], B], s: Seq[A]) -> B:  #101 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def withNonEmpty(default: B, func: _coconut.typing.Callable[[NESeq[A]], B], s: Seq[A]) -> B:  #105 (line in Coconut source)
     """
     withNonEmpty :: r -> (NESeq a -> r) -> Seq a -> r
-    """  #104 (line in Coconut source)
-    if s:  #105 (line in Coconut source)
-        return _coconut_tail_call_of(func)(NESeq(*s))  #105 (line in Coconut source)
-    return default  #105 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    if s:  #109 (line in Coconut source)
+        return _coconut_tail_call_of(func)(NESeq(*s))  #109 (line in Coconut source)
+    return default  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withNonEmpty)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withNonEmpty)  #105 (line in Coconut source)
 
 
-def unsafeFromSeq(s: Seq[A]) -> NESeq[A]:  #108 (line in Coconut source)
+def unsafeFromSeq(s: Seq[A]) -> NESeq[A]:  #112 (line in Coconut source)
     """
     unsafeFromSeq :: Seq a -> NESeq a
     -- an error if it's empty
-    """  #112 (line in Coconut source)
-    return NESeq(*s)  #113 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    return NESeq(*s)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeFromSeq)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeFromSeq)  #112 (line in Coconut source)
 
 
-def insertSeqAt(i: int, x: A, s: Seq[A]) -> NESeq[A]:  #116 (line in Coconut source)
+def insertSeqAt(i: int, x: A, s: Seq[A]) -> NESeq[A]:  #120 (line in Coconut source)
     """
     insertSeqAt :: Int -> a -> Seq a -> NESeq a
-    """  #119 (line in Coconut source)
-    return NESeq(*_Seq.insertAt(i, x, s))  #120 (line in Coconut source)
+    """  #123 (line in Coconut source)
+    return NESeq(*_Seq.insertAt(i, x, s))  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertSeqAt)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertSeqAt)  #120 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #123 (line in Coconut source)
-    _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #123 (line in Coconut source)
-    @_coconut_tco  #123 (line in Coconut source)
-    def _these(parts: (_coconut.typing.Tuple[Seq[_coconut_typevar_A_1], Seq[_coconut_typevar_A_1]])) -> These_[NESeq[_coconut_typevar_A_1], NESeq[_coconut_typevar_A_1]]:  #123 (line in Coconut source)
-        """Two parts of a nonempty sequence."""  #123 (line in Coconut source)
+if TYPE_CHECKING:  #127 (line in Coconut source)
+    _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #127 (line in Coconut source)
+    @_coconut_tco  #127 (line in Coconut source)
+    def _these(parts: (_coconut.typing.Tuple[Seq[_coconut_typevar_A_1], Seq[_coconut_typevar_A_1]])) -> These_[NESeq[_coconut_typevar_A_1], NESeq[_coconut_typevar_A_1]]:  #127 (line in Coconut source)
+        """Two parts of a nonempty sequence."""  #127 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #123 (line in Coconut source)
-            if _coconut.isinstance(parts, _coconut.tuple) and _coconut.len(parts) == 2:  #123 (line in Coconut source)
-                pass  #123 (line in Coconut source)
-            else:  #123 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(parts, parts if not _coconut.isinstance(parts, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #123 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Seq, 'Seq', 0)  # type: _coconut_matched_fields  #126 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Seq, 'Seq', 0)  # type: _coconut_matched_fields  #127 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Seq, _coconut.typing.cast(Seq, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #126 (line in Coconut source)
-        if _coconut.isinstance(parts, _coconut.abc.Sequence) and _coconut.len(parts) == 2 and _coconut.bool():  #126 (line in Coconut source)
-            _coconut_case_item_0 = parts[1]  # pyright: ignore[reportGeneralTypeIssues]  #126 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_0, _coconut_case_instance_0)  #126 (line in Coconut source)
-            _coconut_case_s_0 = parts[0]  # pyright: ignore[reportGeneralTypeIssues]  #126 (line in Coconut source)
-            return This(NESeq(*_coconut_case_s_0))  #126 (line in Coconut source)
-        _coconut_case_instance_1 = _coconut.instance_of(Seq, _coconut.typing.cast(Seq, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #127 (line in Coconut source)
-        if _coconut.isinstance(parts, _coconut.abc.Sequence) and _coconut.len(parts) == 2 and _coconut.bool():  #127 (line in Coconut source)
-            _coconut_case_t_0 = _coconut_sentinel  #127 (line in Coconut source)
-            _coconut_case_item_1 = parts[0]  # pyright: ignore[reportGeneralTypeIssues]  #127 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_1, _coconut_case_instance_1)  #127 (line in Coconut source)
-            return That(NESeq(*_coconut_case_t_0))  #127 (line in Coconut source)
-        if _coconut.isinstance(parts, _coconut.abc.Sequence) and _coconut.len(parts) == 2:  #128 (line in Coconut source)
-            _coconut_case_s_1 = _coconut_case_t_1 = _coconut_sentinel  #128 (line in Coconut source)
-            return These(NESeq(*_coconut_case_s_1), NESeq(*_coconut_case_t_1))  #128 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #127 (line in Coconut source)
+            if _coconut.isinstance(parts, _coconut.tuple) and _coconut.len(parts) == 2:  #127 (line in Coconut source)
+                pass  #127 (line in Coconut source)
+            else:  #127 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(parts, parts if not _coconut.isinstance(parts, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #127 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Seq, 'Seq', 0)  # type: _coconut_matched_fields  #130 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Seq, 'Seq', 0)  # type: _coconut_matched_fields  #131 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Seq, _coconut.typing.cast(Seq, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #130 (line in Coconut source)
+        if _coconut.isinstance(parts, _coconut.abc.Sequence) and _coconut.len(parts) == 2 and _coconut.bool():  #130 (line in Coconut source)
+            _coconut_case_item_0 = parts[1]  # pyright: ignore[reportGeneralTypeIssues]  #130 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_0, _coconut_case_instance_0)  #130 (line in Coconut source)
+            _coconut_case_s_0 = parts[0]  # pyright: ignore[reportGeneralTypeIssues]  #130 (line in Coconut source)
+            return This(NESeq(*_coconut_case_s_0))  #130 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(Seq, _coconut.typing.cast(Seq, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #131 (line in Coconut source)
+        if _coconut.isinstance(parts, _coconut.abc.Sequence) and _coconut.len(parts) == 2 and _coconut.bool():  #131 (line in Coconut source)
+            _coconut_case_t_0 = _coconut_sentinel  #131 (line in Coconut source)
+            _coconut_case_item_1 = parts[0]  # pyright: ignore[reportGeneralTypeIssues]  #131 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_1, _coconut_case_instance_1)  #131 (line in Coconut source)
+            return That(NESeq(*_coconut_case_t_0))  #131 (line in Coconut source)
+        if _coconut.isinstance(parts, _coconut.abc.Sequence) and _coconut.len(parts) == 2:  #132 (line in Coconut source)
+            _coconut_case_s_1 = _coconut_case_t_1 = _coconut_sentinel  #132 (line in Coconut source)
+            return These(NESeq(*_coconut_case_s_1), NESeq(*_coconut_case_t_1))  #132 (line in Coconut source)
 
 
 # Construction:
 
 
-        raise _coconut.NotImplementedError  #123 (line in Coconut source)
-else:  #123 (line in Coconut source)
-    @_coconut_tco  #123 (line in Coconut source)
-    @_coconut_match_params('1 parts')  #124 (line in Coconut source)
-    def _these(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #123 (line in Coconut source)
-        """Two parts of a nonempty sequence."""  #123 (line in Coconut source)
+        raise _coconut.NotImplementedError  #127 (line in Coconut source)
+else:  #127 (line in Coconut source)
+    @_coconut_tco  #127 (line in Coconut source)
+    @_coconut_match_params('1 parts')  #128 (line in Coconut source)
+    def _these(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #127 (line in Coconut source)
+        """Two parts of a nonempty sequence."""  #127 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #123 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #123 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #127 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #127 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #123 (line in Coconut source)
-        if not _coconut_match_check_0:  #126 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #126 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #126 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #126 (line in Coconut source)
-                    _coconut_match_set_name_s = _coconut_match_temp_0[0]  #126 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_temp_0[1]  #126 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_1, Seq):  #126 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Seq, 'Seq', 0)  # type: _coconut_matched_fields  #126 (line in Coconut source)
-                        if _coconut_match_temp_2 is not None:  #126 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #126 (line in Coconut source)
-                                _coconut_match_check_0 = True  #126 (line in Coconut source)
-            if _coconut_match_check_0:  #126 (line in Coconut source)
-                s = _coconut_match_set_name_s  #126 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #126 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _these[A]:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #126 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #127 (line in Coconut source)
+        if not _coconut_match_check_0:  #130 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #130 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #130 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #130 (line in Coconut source)
+                    _coconut_match_set_name_s = _coconut_match_temp_0[0]  #130 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_temp_0[1]  #130 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_1, Seq):  #130 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Seq, 'Seq', 0)  # type: _coconut_matched_fields  #130 (line in Coconut source)
+                        if _coconut_match_temp_2 is not None:  #130 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #130 (line in Coconut source)
+                                _coconut_match_check_0 = True  #130 (line in Coconut source)
+            if _coconut_match_check_0:  #130 (line in Coconut source)
+                s = _coconut_match_set_name_s  #130 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #130 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _these[A]:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #130 (line in Coconut source)
 
-                return _coconut_tail_call_of(This)(NESeq(*s))  #126 (line in Coconut source)
+                return _coconut_tail_call_of(This)(NESeq(*s))  #130 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #127 (line in Coconut source)
-            if not TYPE_CHECKING:  #127 (line in Coconut source)
-                _coconut_case_fact_0 = (_coconut.len(_coconut_match_args[0]) if (_coconut.isinstance(_coconut_match_args[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[0], _coconut.list) or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence)) else -1) if _coconut_match_args_len == 1 else -1  #127 (line in Coconut source)
-            if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #127 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #127 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_args[0]  #127 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2):  #127 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_temp_3[0]  #127 (line in Coconut source)
-                        _coconut_match_set_name_t = _coconut_match_temp_3[1]  #127 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_4, Seq):  #127 (line in Coconut source)
-                            _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Seq, 'Seq', 0)  # type: _coconut_matched_fields  #127 (line in Coconut source)
-                            if _coconut_match_temp_5 is not None:  #127 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #127 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #127 (line in Coconut source)
-                if _coconut_match_check_0:  #127 (line in Coconut source)
-                    t = _coconut_match_set_name_t  #127 (line in Coconut source)
-                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #127 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _these[A]:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #127 (line in Coconut source)
+        if not _coconut_match_check_0:  #131 (line in Coconut source)
+            if not TYPE_CHECKING:  #131 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.len(_coconut_match_args[0]) if (_coconut.isinstance(_coconut_match_args[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[0], _coconut.list) or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence)) else -1) if _coconut_match_args_len == 1 else -1  #131 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #131 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #131 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_args[0]  #131 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2):  #131 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_temp_3[0]  #131 (line in Coconut source)
+                        _coconut_match_set_name_t = _coconut_match_temp_3[1]  #131 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_4, Seq):  #131 (line in Coconut source)
+                            _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Seq, 'Seq', 0)  # type: _coconut_matched_fields  #131 (line in Coconut source)
+                            if _coconut_match_temp_5 is not None:  #131 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #131 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #131 (line in Coconut source)
+                if _coconut_match_check_0:  #131 (line in Coconut source)
+                    t = _coconut_match_set_name_t  #131 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #131 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _these[A]:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #131 (line in Coconut source)
 
-                    return _coconut_tail_call_of(That)(NESeq(*t))  #127 (line in Coconut source)
+                    return _coconut_tail_call_of(That)(NESeq(*t))  #131 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #128 (line in Coconut source)
-            if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #128 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #128 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_match_args[0]  #128 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 2):  #128 (line in Coconut source)
-                        _coconut_match_set_name_s = _coconut_match_temp_6[0]  #128 (line in Coconut source)
-                        _coconut_match_set_name_t = _coconut_match_temp_6[1]  #128 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #128 (line in Coconut source)
-                            _coconut_match_check_0 = True  #128 (line in Coconut source)
-                if _coconut_match_check_0:  #128 (line in Coconut source)
-                    s = _coconut_match_set_name_s  #128 (line in Coconut source)
-                    t = _coconut_match_set_name_t  #128 (line in Coconut source)
-                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #128 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _these[A]:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #128 (line in Coconut source)
+        if not _coconut_match_check_0:  #132 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #132 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #132 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_args[0]  #132 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 2):  #132 (line in Coconut source)
+                        _coconut_match_set_name_s = _coconut_match_temp_6[0]  #132 (line in Coconut source)
+                        _coconut_match_set_name_t = _coconut_match_temp_6[1]  #132 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #132 (line in Coconut source)
+                            _coconut_match_check_0 = True  #132 (line in Coconut source)
+                if _coconut_match_check_0:  #132 (line in Coconut source)
+                    s = _coconut_match_set_name_s  #132 (line in Coconut source)
+                    t = _coconut_match_set_name_t  #132 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #132 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _these[A]:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #132 (line in Coconut source)
 
-                    return _coconut_tail_call_of(These)(NESeq(*s), NESeq(*t))  #128 (line in Coconut source)
-
-
+                    return _coconut_tail_call_of(These)(NESeq(*s), NESeq(*t))  #132 (line in Coconut source)
 
 
 
 
-        if _coconut_match_check_0 is False:  #123 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _these[A]:', _coconut_match_args, _coconut_match_kwargs)  #123 (line in Coconut source)
+
+
+        if _coconut_match_check_0 is False:  #127 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _these[A]:', _coconut_match_args, _coconut_match_kwargs)  #127 (line in Coconut source)
 
 
 
 
-def singleton(x: A) -> NESeq[A]:  #134 (line in Coconut source)
+def singleton(x: A) -> NESeq[A]:  #138 (line in Coconut source)
     """
     singleton :: a -> NESeq a
-    """  #137 (line in Coconut source)
-    return NESeq(x)  #138 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return NESeq(x)  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #138 (line in Coconut source)
 
 
-def cons(x: A, s: Seq[A]) -> NESeq[A]:  #141 (line in Coconut source)
+def cons(x: A, s: Seq[A]) -> NESeq[A]:  #145 (line in Coconut source)
     """
     cons :: a -> NESeq a -> NESeq a
     -- (<|), and (:<||) for a Seq
-    """  #145 (line in Coconut source)
-    return NESeq(x, *s)  #146 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return NESeq(x, *s)  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cons)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cons)  #145 (line in Coconut source)
 
 
-def snoc(s: Seq[A], x: A) -> NESeq[A]:  #149 (line in Coconut source)
+def snoc(s: Seq[A], x: A) -> NESeq[A]:  #153 (line in Coconut source)
     """
     snoc :: NESeq a -> a -> NESeq a
     -- (|>), and (:||>) for a Seq
-    """  #153 (line in Coconut source)
-    return NESeq(*s, x)  #154 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return NESeq(*s, x)  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(snoc)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(snoc)  #153 (line in Coconut source)
 
 
-def append(s: Seq[A], t: Seq[A]) -> NESeq[A]:  #157 (line in Coconut source)
+def append(s: Seq[A], t: Seq[A]) -> NESeq[A]:  #161 (line in Coconut source)
     """
     append :: NESeq a -> NESeq a -> NESeq a
     -- (><), and (|><) and (><|) for when one of them can be empty
-    """  #161 (line in Coconut source)
-    return NESeq(*s, *t)  #162 (line in Coconut source)
+    """  #165 (line in Coconut source)
+    return NESeq(*s, *t)  #166 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #161 (line in Coconut source)
 
 
-def fromList(xs: _coconut.typing.Union[NonEmpty[A], _coconut.typing.Iterable[A]]) -> NESeq[A]:  #165 (line in Coconut source)
+def fromList(xs: _coconut.typing.Union[NonEmpty[A], _coconut.typing.Iterable[A]]) -> NESeq[A]:  #169 (line in Coconut source)
     """
     fromList :: NonEmpty a -> NESeq a
     -- xs can also be a list, if it isn't empty
-    """  #169 (line in Coconut source)
-    return NESeq(*_elements(xs))  #170 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    return NESeq(*_elements(xs))  #174 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #169 (line in Coconut source)
 
 
-def fromFunction(n: int, func: _coconut.typing.Callable[[int], A]) -> NESeq[A]:  #173 (line in Coconut source)
+def fromFunction(n: int, func: _coconut.typing.Callable[[int], A]) -> NESeq[A]:  #177 (line in Coconut source)
     """
     fromFunction :: Int -> (Int -> a) -> NESeq a
-    """  #176 (line in Coconut source)
-    return NESeq(*_Seq.fromFunction(n, func))  #177 (line in Coconut source)
+    """  #180 (line in Coconut source)
+    return NESeq(*_Seq.fromFunction(n, func))  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromFunction)  #173 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromFunction)  #177 (line in Coconut source)
 
 
-def replicate(n: int, x: A) -> NESeq[A]:  #180 (line in Coconut source)
+def replicate(n: int, x: A) -> NESeq[A]:  #184 (line in Coconut source)
     """
     replicate :: Int -> a -> NESeq a
-    """  #183 (line in Coconut source)
-    return NESeq(*_Seq.replicate(n, x))  #184 (line in Coconut source)
+    """  #187 (line in Coconut source)
+    return NESeq(*_Seq.replicate(n, x))  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicate)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicate)  #184 (line in Coconut source)
 
 
-@_coconut_tco  #187 (line in Coconut source)
-def replicateA(n: int, action: T.Any) -> T.Any:  #187 (line in Coconut source)
+@_coconut_tco  #191 (line in Coconut source)
+def replicateA(n: int, action: T.Any) -> T.Any:  #191 (line in Coconut source)
     """
     replicateA :: Applicative f => Int -> f a -> f (NESeq a)
-    """  #190 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(unsafeFromSeq, _Seq.replicateA(n, action))  #191 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(unsafeFromSeq, _Seq.replicateA(n, action))  #195 (line in Coconut source)
 
 
 #: replicateA1 :: Apply f => Int -> f a -> f (NESeq a)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicateA)  #187 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicateA)  #191 (line in Coconut source)
 
 
-replicateA1 = replicateA  #195 (line in Coconut source)
+replicateA1 = replicateA  #199 (line in Coconut source)
 
 #: replicateM :: Applicative m => Int -> m a -> m (NESeq a)
-replicateM = replicateA  #198 (line in Coconut source)
+replicateM = replicateA  #202 (line in Coconut source)
 
 
-def cycleTaking(n: int, s: NESeq[A]) -> NESeq[A]:  #201 (line in Coconut source)
+def cycleTaking(n: int, s: NESeq[A]) -> NESeq[A]:  #205 (line in Coconut source)
     """
     cycleTaking :: Int -> NESeq a -> NESeq a
-    """  #204 (line in Coconut source)
-    return NESeq(*_Seq.cycleTaking(n, s))  #205 (line in Coconut source)
+    """  #208 (line in Coconut source)
+    return NESeq(*_Seq.cycleTaking(n, s))  #209 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cycleTaking)  #201 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cycleTaking)  #205 (line in Coconut source)
 
 
-def iterateN(n: int, func: _coconut.typing.Callable[[A], A], x: A) -> NESeq[A]:  #208 (line in Coconut source)
+def iterateN(n: int, func: _coconut.typing.Callable[[A], A], x: A) -> NESeq[A]:  #212 (line in Coconut source)
     """
     iterateN :: Int -> (a -> a) -> a -> NESeq a
-    """  #211 (line in Coconut source)
-    return NESeq(*_Seq.iterateN(n, func, x))  #212 (line in Coconut source)
+    """  #215 (line in Coconut source)
+    return NESeq(*_Seq.iterateN(n, func, x))  #216 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(iterateN)  #208 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(iterateN)  #212 (line in Coconut source)
 
 
-def unfoldr(func: _coconut.typing.Callable[[B], (_coconut.typing.Tuple[A, Maybe[B]])], seed: B) -> NESeq[A]:  #215 (line in Coconut source)
+def unfoldr(func: _coconut.typing.Callable[[B], (_coconut.typing.Tuple[A, Maybe[B]])], seed: B) -> NESeq[A]:  #219 (line in Coconut source)
     """
     unfoldr :: (b -> (a, Maybe b)) -> b -> NESeq a
-    """  #218 (line in Coconut source)
-    return NESeq(*_Seq.unfoldr(_coconut_partial(_unfold_step, func), Just(seed)))  #219 (line in Coconut source)
+    """  #222 (line in Coconut source)
+    return NESeq(*_Seq.unfoldr(_coconut_partial(_unfold_step, func), Just(seed)))  #223 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldr)  #215 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldr)  #219 (line in Coconut source)
 
 
-@_coconut_tco  #222 (line in Coconut source)
-def unfoldl(func: _coconut.typing.Callable[[B], (_coconut.typing.Tuple[Maybe[B], A])], seed: B) -> NESeq[A]:  #222 (line in Coconut source)
+@_coconut_tco  #226 (line in Coconut source)
+def unfoldl(func: _coconut.typing.Callable[[B], (_coconut.typing.Tuple[Maybe[B], A])], seed: B) -> NESeq[A]:  #226 (line in Coconut source)
     """
     unfoldl :: (b -> (Maybe b, a)) -> b -> NESeq a
-    """  #225 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #226 (line in Coconut source)
-        if TYPE_CHECKING:  #226 (line in Coconut source)
-            b = _coconut.typing.cast(_coconut.typing.Any, None)  #226 (line in Coconut source)
-        else:  #226 (line in Coconut source)
-            try: b = _coconut_lambda_locals_0['b'] if 'b' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #226 (line in Coconut source)
-            except _coconut.NameError: pass  #226 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #226 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #226 (line in Coconut source)
-            _coconut_match_check_1 = False  #226 (line in Coconut source)
-            if TYPE_CHECKING:  #226 (line in Coconut source)
-                _coconut_match_set_name_rest = _coconut_sentinel  #226 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #226 (line in Coconut source)
-                rest = _coconut_sentinel  #226 (line in Coconut source)
-                x = _coconut_sentinel  #226 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #226 (line in Coconut source)
+    """  #229 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #230 (line in Coconut source)
+        if TYPE_CHECKING:  #230 (line in Coconut source)
+            b = _coconut.typing.cast(_coconut.typing.Any, None)  #230 (line in Coconut source)
+        else:  #230 (line in Coconut source)
+            try: b = _coconut_lambda_locals_0['b'] if 'b' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #230 (line in Coconut source)
+            except _coconut.NameError: pass  #230 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #230 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #230 (line in Coconut source)
+            _coconut_match_check_1 = False  #230 (line in Coconut source)
+            if TYPE_CHECKING:  #230 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut_sentinel  #230 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #230 (line in Coconut source)
+                rest = _coconut_sentinel  #230 (line in Coconut source)
+                x = _coconut_sentinel  #230 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #230 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #226 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #226 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[0]  #226 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) == 2):  #226 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_match_temp_7[0]  #226 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_7[1]  #226 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #226 (line in Coconut source)
-                        _coconut_match_check_1 = True  #226 (line in Coconut source)
-            if _coconut_match_check_1:  #226 (line in Coconut source)
-                rest = _coconut_match_set_name_rest  #226 (line in Coconut source)
-                x = _coconut_match_set_name_x  #226 (line in Coconut source)
-            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #226 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'reverse(unfoldr(b => func(b) |> (def ((rest, x)) => (x, rest)), seed))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #226 (line in Coconut source)
-            if _coconut_match_check_1 is False:  #226 (line in Coconut source)
-                raise _coconut_FunctionMatchError('reverse(unfoldr(b => func(b) |> (def ((rest, x)) => (x, rest)), seed))', _coconut_match_args, _coconut_match_kwargs)  #226 (line in Coconut source)
-            return (x, rest)  #226 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #230 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #230 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0]  #230 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) == 2):  #230 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_match_temp_7[0]  #230 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_7[1]  #230 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #230 (line in Coconut source)
+                        _coconut_match_check_1 = True  #230 (line in Coconut source)
+            if _coconut_match_check_1:  #230 (line in Coconut source)
+                rest = _coconut_match_set_name_rest  #230 (line in Coconut source)
+                x = _coconut_match_set_name_x  #230 (line in Coconut source)
+            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #230 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'reverse(unfoldr(b => func(b) |> (def ((rest, x)) => (x, rest)), seed))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #230 (line in Coconut source)
+            if _coconut_match_check_1 is False:  #230 (line in Coconut source)
+                raise _coconut_FunctionMatchError('reverse(unfoldr(b => func(b) |> (def ((rest, x)) => (x, rest)), seed))', _coconut_match_args, _coconut_match_kwargs)  #230 (line in Coconut source)
+            return (x, rest)  #230 (line in Coconut source)
 
-        return _coconut_lambda_0  #226 (line in Coconut source)
-    return _coconut_tail_call_of(reverse)(unfoldr(lambda b: ((_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: b, )))))(func(b)), seed))  #226 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldl)  #222 (line in Coconut source)
+        return _coconut_lambda_0  #230 (line in Coconut source)
+    return _coconut_tail_call_of(reverse)(unfoldr(lambda b: ((_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: b, )))))(func(b)), seed))  #230 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #229 (line in Coconut source)
-    @_coconut_tco  #229 (line in Coconut source)
-    def _unfold_step(func: _coconut.typing.Callable[[T.Any], T.Any], seed: Maybe[T.Any]) -> Maybe[T.Any]:  #229 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldl)  #226 (line in Coconut source)
 
-        _coconut_case_fields_2 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #231 (line in Coconut source)
-        if _coconut.isinstance(seed, Just):  #231 (line in Coconut source)
-            b = _coconut.fields_of(Just)(seed)[0]  #231 (line in Coconut source)
-            return Just(func(b))  #231 (line in Coconut source)
-        return nothing  #232 (line in Coconut source)
+
+if TYPE_CHECKING:  #233 (line in Coconut source)
+    @_coconut_tco  #233 (line in Coconut source)
+    def _unfold_step(func: _coconut.typing.Callable[[T.Any], T.Any], seed: Maybe[T.Any]) -> Maybe[T.Any]:  #233 (line in Coconut source)
+
+        _coconut_case_fields_2 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #235 (line in Coconut source)
+        if _coconut.isinstance(seed, Just):  #235 (line in Coconut source)
+            b = _coconut.fields_of(Just)(seed)[0]  #235 (line in Coconut source)
+            return Just(func(b))  #235 (line in Coconut source)
+        return nothing  #236 (line in Coconut source)
 
 
 # Parts:
 
 
-else:  #229 (line in Coconut source)
-    @_coconut_tco  #229 (line in Coconut source)
-    @_coconut_match_params('2 func, seed', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "seed": 'Maybe[T.Any]', "return": 'Maybe[T.Any]'})  #230 (line in Coconut source)
-    def _unfold_step(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #229 (line in Coconut source)
+else:  #233 (line in Coconut source)
+    @_coconut_tco  #233 (line in Coconut source)
+    @_coconut_match_params('2 func, seed', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "seed": 'Maybe[T.Any]', "return": 'Maybe[T.Any]'})  #234 (line in Coconut source)
+    def _unfold_step(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #233 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #229 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #229 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #233 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #233 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #229 (line in Coconut source)
-        if not _coconut_match_check_2:  #231 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("func" not in _coconut_match_kwargs):  #231 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_args[0]  #231 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[1]  #231 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, Just):  #231 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Just, 'Just', 1)  # type: _coconut_matched_fields  #231 (line in Coconut source)
-                    if _coconut_match_temp_9 is not None:  #231 (line in Coconut source)
-                        _coconut_match_set_name_b = _coconut_match_temp_9[0]  #231 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #231 (line in Coconut source)
-                            _coconut_match_check_2 = True  #231 (line in Coconut source)
-            if _coconut_match_check_2:  #231 (line in Coconut source)
-                func = _coconut_match_set_name_func  #231 (line in Coconut source)
-                b = _coconut_match_set_name_b  #231 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #233 (line in Coconut source)
+        if not _coconut_match_check_2:  #235 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("func" not in _coconut_match_kwargs):  #235 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_args[0]  #235 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[1]  #235 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, Just):  #235 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Just, 'Just', 1)  # type: _coconut_matched_fields  #235 (line in Coconut source)
+                    if _coconut_match_temp_9 is not None:  #235 (line in Coconut source)
+                        _coconut_match_set_name_b = _coconut_match_temp_9[0]  #235 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #235 (line in Coconut source)
+                            _coconut_match_check_2 = True  #235 (line in Coconut source)
+            if _coconut_match_check_2:  #235 (line in Coconut source)
+                func = _coconut_match_set_name_func  #235 (line in Coconut source)
+                b = _coconut_match_set_name_b  #235 (line in Coconut source)
 
-                return _coconut_tail_call_of(Just)(func(b))  #231 (line in Coconut source)
+                return _coconut_tail_call_of(Just)(func(b))  #235 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #232 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #232 (line in Coconut source)
-                if not _coconut_match_kwargs:  #232 (line in Coconut source)
-                    _coconut_match_check_2 = True  #232 (line in Coconut source)
-            if _coconut_match_check_2:  #232 (line in Coconut source)
+        if not _coconut_match_check_2:  #236 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #236 (line in Coconut source)
+                if not _coconut_match_kwargs:  #236 (line in Coconut source)
+                    _coconut_match_check_2 = True  #236 (line in Coconut source)
+            if _coconut_match_check_2:  #236 (line in Coconut source)
 
-                return nothing  #232 (line in Coconut source)
-
-
+                return nothing  #236 (line in Coconut source)
 
 
 
 
-        if _coconut_match_check_2 is False:  #229 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _unfold_step:', _coconut_match_args, _coconut_match_kwargs)  #229 (line in Coconut source)
+
+
+        if _coconut_match_check_2 is False:  #233 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _unfold_step:', _coconut_match_args, _coconut_match_kwargs)  #233 (line in Coconut source)
 
 
 
 
-def head(s: NESeq[A]) -> A:  #238 (line in Coconut source)
+def head(s: NESeq[A]) -> A:  #242 (line in Coconut source)
     """
     head :: NESeq a -> a
-    """  #241 (line in Coconut source)
-    return s[0]  #242 (line in Coconut source)
+    """  #245 (line in Coconut source)
+    return s[0]  #246 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(head)  #238 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(head)  #242 (line in Coconut source)
 
 
-@_coconut_tco  #245 (line in Coconut source)
-def tail(s: NESeq[A]) -> Seq[A]:  #245 (line in Coconut source)
+@_coconut_tco  #249 (line in Coconut source)
+def tail(s: NESeq[A]) -> Seq[A]:  #249 (line in Coconut source)
     """
     tail :: NESeq a -> Seq a
-    """  #248 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*s[1:])  #249 (line in Coconut source)
+    """  #252 (line in Coconut source)
+    return _coconut_tail_call_of(Seq)(*s[1:])  #253 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail)  #245 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail)  #249 (line in Coconut source)
 
 
-def last(s: NESeq[A]) -> A:  #252 (line in Coconut source)
+def last(s: NESeq[A]) -> A:  #256 (line in Coconut source)
     """
     last :: NESeq a -> a
-    """  #255 (line in Coconut source)
-    return s[-1]  #256 (line in Coconut source)
+    """  #259 (line in Coconut source)
+    return s[-1]  #260 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(last)  #252 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(last)  #256 (line in Coconut source)
 
 
-@_coconut_tco  #259 (line in Coconut source)
-def init(s: NESeq[A]) -> Seq[A]:  #259 (line in Coconut source)
+@_coconut_tco  #263 (line in Coconut source)
+def init(s: NESeq[A]) -> Seq[A]:  #263 (line in Coconut source)
     """
     init :: NESeq a -> Seq a
-    """  #262 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*s[:-1])  #263 (line in Coconut source)
+    """  #266 (line in Coconut source)
+    return _coconut_tail_call_of(Seq)(*s[:-1])  #267 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(init)  #259 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(init)  #263 (line in Coconut source)
 
 
-def tails(s: NESeq[A]) -> NESeq[NESeq[A]]:  #266 (line in Coconut source)
+def tails(s: NESeq[A]) -> NESeq[NESeq[A]]:  #270 (line in Coconut source)
     """
     tails :: NESeq a -> NESeq (NESeq a)
     -- all but the empty one, as with inits
-    """  #270 (line in Coconut source)
-    return NESeq(*(NESeq(*s[i:]) for i in range(len(s))))  #271 (line in Coconut source)
+    """  #274 (line in Coconut source)
+    return NESeq(*(NESeq(*s[i:]) for i in range(len(s))))  #275 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tails)  #266 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tails)  #270 (line in Coconut source)
 
 
-def inits(s: NESeq[A]) -> NESeq[NESeq[A]]:  #274 (line in Coconut source)
+def inits(s: NESeq[A]) -> NESeq[NESeq[A]]:  #278 (line in Coconut source)
     """
     inits :: NESeq a -> NESeq (NESeq a)
-    """  #277 (line in Coconut source)
-    return NESeq(*(NESeq(*s[:i + 1]) for i in range(len(s))))  #278 (line in Coconut source)
+    """  #281 (line in Coconut source)
+    return NESeq(*(NESeq(*s[:i + 1]) for i in range(len(s))))  #282 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inits)  #274 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inits)  #278 (line in Coconut source)
 
 
-def chunksOf(n: int, s: NESeq[A]) -> NESeq[NESeq[A]]:  #281 (line in Coconut source)
+def chunksOf(n: int, s: NESeq[A]) -> NESeq[NESeq[A]]:  #285 (line in Coconut source)
     """
     chunksOf :: Int -> NESeq a -> NESeq (NESeq a)
-    """  #284 (line in Coconut source)
-    return NESeq(*_builtin_map(unsafeFromSeq, _Seq.chunksOf(n, s)))  #285 (line in Coconut source)
+    """  #288 (line in Coconut source)
+    return NESeq(*_builtin_map(unsafeFromSeq, _Seq.chunksOf(n, s)))  #289 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(chunksOf)  #281 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(chunksOf)  #285 (line in Coconut source)
 
 
-@_coconut_tco  #288 (line in Coconut source)
-def spanl(pred: _coconut.typing.Callable[[A], bool], s: NESeq[A]) -> These_[NESeq[A], NESeq[A]]:  #288 (line in Coconut source)
+@_coconut_tco  #292 (line in Coconut source)
+def spanl(pred: _coconut.typing.Callable[[A], bool], s: NESeq[A]) -> These_[NESeq[A], NESeq[A]]:  #292 (line in Coconut source)
     """
     spanl :: (a -> Bool) -> NESeq a -> These (NESeq a) (NESeq a)
-    """  #291 (line in Coconut source)
-    return _coconut_tail_call_of(_these)(_Seq.spanl(pred, s))  #292 (line in Coconut source)
+    """  #295 (line in Coconut source)
+    return _coconut_tail_call_of(_these)(_Seq.spanl(pred, s))  #296 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanl)  #288 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanl)  #292 (line in Coconut source)
 
 
-@_coconut_tco  #295 (line in Coconut source)
-def spanr(pred: _coconut.typing.Callable[[A], bool], s: NESeq[A]) -> These_[NESeq[A], NESeq[A]]:  #295 (line in Coconut source)
+@_coconut_tco  #299 (line in Coconut source)
+def spanr(pred: _coconut.typing.Callable[[A], bool], s: NESeq[A]) -> These_[NESeq[A], NESeq[A]]:  #299 (line in Coconut source)
     """
     spanr :: (a -> Bool) -> NESeq a -> These (NESeq a) (NESeq a)
-    """  #298 (line in Coconut source)
-    return _coconut_tail_call_of(_these)(_Seq.spanr(pred, s))  #299 (line in Coconut source)
+    """  #302 (line in Coconut source)
+    return _coconut_tail_call_of(_these)(_Seq.spanr(pred, s))  #303 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanr)  #295 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanr)  #299 (line in Coconut source)
 
 
-@_coconut_tco  #302 (line in Coconut source)
-def breakl(pred: _coconut.typing.Callable[[A], bool], s: NESeq[A]) -> These_[NESeq[A], NESeq[A]]:  #302 (line in Coconut source)
+@_coconut_tco  #306 (line in Coconut source)
+def breakl(pred: _coconut.typing.Callable[[A], bool], s: NESeq[A]) -> These_[NESeq[A], NESeq[A]]:  #306 (line in Coconut source)
     """
     breakl :: (a -> Bool) -> NESeq a -> These (NESeq a) (NESeq a)
-    """  #305 (line in Coconut source)
-    return _coconut_tail_call_of(_these)(_Seq.breakl(pred, s))  #306 (line in Coconut source)
+    """  #309 (line in Coconut source)
+    return _coconut_tail_call_of(_these)(_Seq.breakl(pred, s))  #310 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakl)  #302 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakl)  #306 (line in Coconut source)
 
 
-@_coconut_tco  #309 (line in Coconut source)
-def breakr(pred: _coconut.typing.Callable[[A], bool], s: NESeq[A]) -> These_[NESeq[A], NESeq[A]]:  #309 (line in Coconut source)
+@_coconut_tco  #313 (line in Coconut source)
+def breakr(pred: _coconut.typing.Callable[[A], bool], s: NESeq[A]) -> These_[NESeq[A], NESeq[A]]:  #313 (line in Coconut source)
     """
     breakr :: (a -> Bool) -> NESeq a -> These (NESeq a) (NESeq a)
-    """  #312 (line in Coconut source)
-    return _coconut_tail_call_of(_these)(_Seq.breakr(pred, s))  #313 (line in Coconut source)
+    """  #316 (line in Coconut source)
+    return _coconut_tail_call_of(_these)(_Seq.breakr(pred, s))  #317 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakr)  #309 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakr)  #313 (line in Coconut source)
 
 
-@_coconut_tco  #316 (line in Coconut source)
-def partition(pred: _coconut.typing.Callable[[A], bool], s: NESeq[A]) -> These_[NESeq[A], NESeq[A]]:  #316 (line in Coconut source)
+@_coconut_tco  #320 (line in Coconut source)
+def partition(pred: _coconut.typing.Callable[[A], bool], s: NESeq[A]) -> These_[NESeq[A], NESeq[A]]:  #320 (line in Coconut source)
     """
     partition :: (a -> Bool) -> NESeq a -> These (NESeq a) (NESeq a)
-    """  #319 (line in Coconut source)
-    return _coconut_tail_call_of(_these)(_Seq.partition(pred, s))  #320 (line in Coconut source)
+    """  #323 (line in Coconut source)
+    return _coconut_tail_call_of(_these)(_Seq.partition(pred, s))  #324 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(partition)  #316 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(partition)  #320 (line in Coconut source)
 
 
-@_coconut_tco  #323 (line in Coconut source)
-def splitAt(n: int, s: NESeq[A]) -> These_[NESeq[A], NESeq[A]]:  #323 (line in Coconut source)
+@_coconut_tco  #327 (line in Coconut source)
+def splitAt(n: int, s: NESeq[A]) -> These_[NESeq[A], NESeq[A]]:  #327 (line in Coconut source)
     """
     splitAt :: Int -> NESeq a -> These (NESeq a) (NESeq a)
-    """  #326 (line in Coconut source)
-    return _coconut_tail_call_of(_these)(_Seq.splitAt(n, s))  #327 (line in Coconut source)
+    """  #330 (line in Coconut source)
+    return _coconut_tail_call_of(_these)(_Seq.splitAt(n, s))  #331 (line in Coconut source)
 
 
 # Changing sequences:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #323 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #327 (line in Coconut source)
 
 
-def adjust(func: _coconut.typing.Callable[[A], A], i: int, s: NESeq[A]) -> NESeq[A]:  #333 (line in Coconut source)
+def adjust(func: _coconut.typing.Callable[[A], A], i: int, s: NESeq[A]) -> NESeq[A]:  #337 (line in Coconut source)
     """
     adjust :: (a -> a) -> Int -> NESeq a -> NESeq a
-    """  #336 (line in Coconut source)
-    return NESeq(*_Seq.adjust(func, i, s))  #337 (line in Coconut source)
+    """  #340 (line in Coconut source)
+    return NESeq(*_Seq.adjust(func, i, s))  #341 (line in Coconut source)
 
 
 #: adjust' :: (a -> a) -> Int -> NESeq a -> NESeq a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjust)  #333 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjust)  #337 (line in Coconut source)
 
 
-adjust_ = adjust  #341 (line in Coconut source)
+adjust_ = adjust  #345 (line in Coconut source)
 
 
-def update(i: int, x: A, s: NESeq[A]) -> NESeq[A]:  #344 (line in Coconut source)
+def update(i: int, x: A, s: NESeq[A]) -> NESeq[A]:  #348 (line in Coconut source)
     """
     update :: Int -> a -> NESeq a -> NESeq a
-    """  #347 (line in Coconut source)
-    return NESeq(*_Seq.update(i, x, s))  #348 (line in Coconut source)
+    """  #351 (line in Coconut source)
+    return NESeq(*_Seq.update(i, x, s))  #352 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #344 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #348 (line in Coconut source)
 
 
-@_coconut_tco  #351 (line in Coconut source)
-def insertAt(i: int, x: A, s: NESeq[A]) -> NESeq[A]:  #351 (line in Coconut source)
+@_coconut_tco  #355 (line in Coconut source)
+def insertAt(i: int, x: A, s: NESeq[A]) -> NESeq[A]:  #355 (line in Coconut source)
     """
     insertAt :: Int -> a -> NESeq a -> NESeq a
-    """  #354 (line in Coconut source)
-    return _coconut_tail_call_of(insertSeqAt)(i, x, s)  #355 (line in Coconut source)
+    """  #358 (line in Coconut source)
+    return _coconut_tail_call_of(insertSeqAt)(i, x, s)  #359 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertAt)  #351 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertAt)  #355 (line in Coconut source)
 
 
-def mapWithIndex(func: _coconut.typing.Callable[[int, A], B], s: NESeq[A]) -> NESeq[B]:  #358 (line in Coconut source)
+def mapWithIndex(func: _coconut.typing.Callable[[int, A], B], s: NESeq[A]) -> NESeq[B]:  #362 (line in Coconut source)
     """
     mapWithIndex :: (Int -> a -> b) -> NESeq a -> NESeq b
-    """  #361 (line in Coconut source)
-    return NESeq(*_Seq.mapWithIndex(func, s))  #362 (line in Coconut source)
+    """  #365 (line in Coconut source)
+    return NESeq(*_Seq.mapWithIndex(func, s))  #366 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapWithIndex)  #358 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapWithIndex)  #362 (line in Coconut source)
 
 
-@_coconut_tco  #365 (line in Coconut source)
-def traverseWithIndex(func: _coconut.typing.Callable[[int, A], T.Any], s: NESeq[A]) -> T.Any:  #365 (line in Coconut source)
+@_coconut_tco  #369 (line in Coconut source)
+def traverseWithIndex(func: _coconut.typing.Callable[[int, A], T.Any], s: NESeq[A]) -> T.Any:  #369 (line in Coconut source)
     """
     traverseWithIndex :: Applicative f => (Int -> a -> f b) -> NESeq a -> f (NESeq b)
-    """  #368 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(unsafeFromSeq, _Seq.traverseWithIndex(func, Seq(*s)))  #369 (line in Coconut source)
+    """  #372 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(unsafeFromSeq, _Seq.traverseWithIndex(func, Seq(*s)))  #373 (line in Coconut source)
 
 
 #: traverseWithIndex1 :: Apply f => (Int -> a -> f b) -> NESeq a -> f (NESeq b)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseWithIndex)  #365 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseWithIndex)  #369 (line in Coconut source)
 
 
-traverseWithIndex1 = traverseWithIndex  #373 (line in Coconut source)
+traverseWithIndex1 = traverseWithIndex  #377 (line in Coconut source)
 
 
-def reverse(s: NESeq[A]) -> NESeq[A]:  #376 (line in Coconut source)
+def reverse(s: NESeq[A]) -> NESeq[A]:  #380 (line in Coconut source)
     """
     reverse :: NESeq a -> NESeq a
-    """  #379 (line in Coconut source)
-    return NESeq(*s[::-1])  #380 (line in Coconut source)
+    """  #383 (line in Coconut source)
+    return NESeq(*s[::-1])  #384 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverse)  #376 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverse)  #380 (line in Coconut source)
 
 
-def intersperse(sep: A, s: NESeq[A]) -> NESeq[A]:  #383 (line in Coconut source)
+def intersperse(sep: A, s: NESeq[A]) -> NESeq[A]:  #387 (line in Coconut source)
     """
     intersperse :: a -> NESeq a -> NESeq a
-    """  #386 (line in Coconut source)
-    return NESeq(*_Seq.intersperse(sep, s))  #387 (line in Coconut source)
+    """  #390 (line in Coconut source)
+    return NESeq(*_Seq.intersperse(sep, s))  #391 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersperse)  #383 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersperse)  #387 (line in Coconut source)
 
 
-def scanl(func: _coconut.typing.Callable[[B, A], B], init: B, s: NESeq[A]) -> NESeq[B]:  #390 (line in Coconut source)
+def scanl(func: _coconut.typing.Callable[[B, A], B], init: B, s: NESeq[A]) -> NESeq[B]:  #394 (line in Coconut source)
     """
     scanl :: (a -> b -> a) -> a -> NESeq b -> NESeq a
-    """  #393 (line in Coconut source)
-    return NESeq(*_Seq.scanl(func, init, s))  #394 (line in Coconut source)
+    """  #397 (line in Coconut source)
+    return NESeq(*_Seq.scanl(func, init, s))  #398 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl)  #390 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl)  #394 (line in Coconut source)
 
 
-def scanl1(func: _coconut.typing.Callable[[A, A], A], s: NESeq[A]) -> NESeq[A]:  #397 (line in Coconut source)
+def scanl1(func: _coconut.typing.Callable[[A, A], A], s: NESeq[A]) -> NESeq[A]:  #401 (line in Coconut source)
     """
     scanl1 :: (a -> a -> a) -> NESeq a -> NESeq a
-    """  #400 (line in Coconut source)
-    return NESeq(*_Seq.scanl1(func, s))  #401 (line in Coconut source)
+    """  #404 (line in Coconut source)
+    return NESeq(*_Seq.scanl1(func, s))  #405 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl1)  #397 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl1)  #401 (line in Coconut source)
 
 
-def scanr(func: _coconut.typing.Callable[[A, B], B], init: B, s: NESeq[A]) -> NESeq[B]:  #404 (line in Coconut source)
+def scanr(func: _coconut.typing.Callable[[A, B], B], init: B, s: NESeq[A]) -> NESeq[B]:  #408 (line in Coconut source)
     """
     scanr :: (a -> b -> b) -> b -> NESeq a -> NESeq b
-    """  #407 (line in Coconut source)
-    return NESeq(*_Seq.scanr(func, init, s))  #408 (line in Coconut source)
+    """  #411 (line in Coconut source)
+    return NESeq(*_Seq.scanr(func, init, s))  #412 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr)  #404 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr)  #408 (line in Coconut source)
 
 
-def scanr1(func: _coconut.typing.Callable[[A, A], A], s: NESeq[A]) -> NESeq[A]:  #411 (line in Coconut source)
+def scanr1(func: _coconut.typing.Callable[[A, A], A], s: NESeq[A]) -> NESeq[A]:  #415 (line in Coconut source)
     """
     scanr1 :: (a -> a -> a) -> NESeq a -> NESeq a
-    """  #414 (line in Coconut source)
-    return NESeq(*_Seq.scanr1(func, s))  #415 (line in Coconut source)
+    """  #418 (line in Coconut source)
+    return NESeq(*_Seq.scanr1(func, s))  #419 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr1)  #411 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr1)  #415 (line in Coconut source)
 
 
-def sort(s: NESeq[A]) -> NESeq[A]:  #418 (line in Coconut source)
+def sort(s: NESeq[A]) -> NESeq[A]:  #422 (line in Coconut source)
     """
     sort :: Ord a => NESeq a -> NESeq a
-    """  #421 (line in Coconut source)
-    return NESeq(*_Seq.sort(s))  #422 (line in Coconut source)
+    """  #425 (line in Coconut source)
+    return NESeq(*_Seq.sort(s))  #426 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort)  #418 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort)  #422 (line in Coconut source)
 
 
-def sortBy(cmp: _coconut.typing.Callable[[A, A], Ordering], s: NESeq[A]) -> NESeq[A]:  #425 (line in Coconut source)
+def sortBy(cmp: _coconut.typing.Callable[[A, A], Ordering], s: NESeq[A]) -> NESeq[A]:  #429 (line in Coconut source)
     """
     sortBy :: (a -> a -> Ordering) -> NESeq a -> NESeq a
-    """  #428 (line in Coconut source)
-    return NESeq(*_Seq.sortBy(cmp, s))  #429 (line in Coconut source)
+    """  #432 (line in Coconut source)
+    return NESeq(*_Seq.sortBy(cmp, s))  #433 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortBy)  #425 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortBy)  #429 (line in Coconut source)
 
 
-def sortOn(key: _coconut.typing.Callable[[A], T.Any], s: NESeq[A]) -> NESeq[A]:  #432 (line in Coconut source)
+def sortOn(key: _coconut.typing.Callable[[A], T.Any], s: NESeq[A]) -> NESeq[A]:  #436 (line in Coconut source)
     """
     sortOn :: Ord b => (a -> b) -> NESeq a -> NESeq a
-    """  #435 (line in Coconut source)
-    return NESeq(*_Seq.sortOn(key, s))  #436 (line in Coconut source)
+    """  #439 (line in Coconut source)
+    return NESeq(*_Seq.sortOn(key, s))  #440 (line in Coconut source)
 
 
 #: unstableSort, unstableSortBy, unstableSortOn (which are stable here)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortOn)  #432 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortOn)  #436 (line in Coconut source)
 
 
-unstableSort = sort  #440 (line in Coconut source)
-unstableSortBy = sortBy  #441 (line in Coconut source)
-unstableSortOn = sortOn  #442 (line in Coconut source)
+unstableSort = sort  #444 (line in Coconut source)
+unstableSortBy = sortBy  #445 (line in Coconut source)
+unstableSortOn = sortOn  #446 (line in Coconut source)
 
 
 # Zips:
 
 
-@_coconut_tco  #448 (line in Coconut source)
-def zip(s: NESeq[A], t: NESeq[B]) -> NESeq[(_coconut.typing.Tuple[A, B])]:  #448 (line in Coconut source)
+@_coconut_tco  #452 (line in Coconut source)
+def zip(s: NESeq[A], t: NESeq[B]) -> NESeq[(_coconut.typing.Tuple[A, B])]:  #452 (line in Coconut source)
     """
     zip :: NESeq a -> NESeq b -> NESeq (a, b)
-    """  #451 (line in Coconut source)
-    return _coconut_tail_call_of(zipWith)(lambda x, y: (x, y), s, t)  #452 (line in Coconut source)
+    """  #455 (line in Coconut source)
+    return _coconut_tail_call_of(zipWith)(lambda x, y: (x, y), s, t)  #456 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip)  #448 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip)  #452 (line in Coconut source)
 
 
-def zipWith(func: _coconut.typing.Callable[[A, B], C], s: NESeq[A], t: NESeq[B]) -> NESeq[C]:  #455 (line in Coconut source)
+def zipWith(func: _coconut.typing.Callable[[A, B], C], s: NESeq[A], t: NESeq[B]) -> NESeq[C]:  #459 (line in Coconut source)
     """
     zipWith :: (a -> b -> c) -> NESeq a -> NESeq b -> NESeq c
-    """  #458 (line in Coconut source)
-    return NESeq(*_Seq.zipWith(func, s, t))  #459 (line in Coconut source)
+    """  #462 (line in Coconut source)
+    return NESeq(*_Seq.zipWith(func, s, t))  #463 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith)  #455 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith)  #459 (line in Coconut source)
 
 
-def zip3(s: NESeq[T.Any], t: NESeq[T.Any], u: NESeq[T.Any]) -> NESeq[T.Any]:  #462 (line in Coconut source)
+def zip3(s: NESeq[T.Any], t: NESeq[T.Any], u: NESeq[T.Any]) -> NESeq[T.Any]:  #466 (line in Coconut source)
     """
     zip3 :: NESeq a -> NESeq b -> NESeq c -> NESeq (a, b, c)
-    """  #465 (line in Coconut source)
-    return NESeq(*_Seq.zip3(s, t, u))  #466 (line in Coconut source)
+    """  #469 (line in Coconut source)
+    return NESeq(*_Seq.zip3(s, t, u))  #470 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip3)  #462 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip3)  #466 (line in Coconut source)
 
 
-def zipWith3(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], C], s: NESeq[T.Any], t: NESeq[T.Any], u: NESeq[T.Any]) -> NESeq[C]:  #469 (line in Coconut source)
+def zipWith3(  #473 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], C],  #474 (line in Coconut source)
+    s: NESeq[T.Any],  #475 (line in Coconut source)
+    t: NESeq[T.Any],  #476 (line in Coconut source)
+    u: NESeq[T.Any]  #477 (line in Coconut source)
+    ) -> NESeq[C]:  #478 (line in Coconut source)
     """
     zipWith3 :: (a -> b -> c -> d) -> NESeq a -> NESeq b -> NESeq c -> NESeq d
-    """  #472 (line in Coconut source)
-    return NESeq(*_Seq.zipWith3(func, s, t, u))  #473 (line in Coconut source)
+    """  #481 (line in Coconut source)
+    return NESeq(*_Seq.zipWith3(func, s, t, u))  #482 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith3)  #469 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith3)  #473 (line in Coconut source)
 
 
-def zip4(s: NESeq[T.Any], t: NESeq[T.Any], u: NESeq[T.Any], v: NESeq[T.Any]) -> NESeq[T.Any]:  #476 (line in Coconut source)
+def zip4(  #485 (line in Coconut source)
+    s: NESeq[T.Any],  #486 (line in Coconut source)
+    t: NESeq[T.Any],  #487 (line in Coconut source)
+    u: NESeq[T.Any],  #488 (line in Coconut source)
+    v: NESeq[T.Any]  #489 (line in Coconut source)
+    ) -> NESeq[T.Any]:  #490 (line in Coconut source)
     """
     zip4 :: NESeq a -> NESeq b -> NESeq c -> NESeq d -> NESeq (a, b, c, d)
-    """  #479 (line in Coconut source)
-    return NESeq(*_Seq.zip4(s, t, u, v))  #480 (line in Coconut source)
+    """  #493 (line in Coconut source)
+    return NESeq(*_Seq.zip4(s, t, u, v))  #494 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip4)  #476 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip4)  #485 (line in Coconut source)
 
 
-def zipWith4(  #483 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any, T.Any], C], s: NESeq[T.Any], t: NESeq[T.Any], u: NESeq[T.Any], v: NESeq[T.Any]  #484 (line in Coconut source)
-    ) -> NESeq[C]:  #485 (line in Coconut source)
+def zipWith4(  #497 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any, T.Any], C],  #498 (line in Coconut source)
+    s: NESeq[T.Any],  #499 (line in Coconut source)
+    t: NESeq[T.Any],  #500 (line in Coconut source)
+    u: NESeq[T.Any],  #501 (line in Coconut source)
+    v: NESeq[T.Any]  #502 (line in Coconut source)
+    ) -> NESeq[C]:  #503 (line in Coconut source)
     """
     zipWith4 :: (a -> b -> c -> d -> e) -> NESeq a -> NESeq b -> NESeq c -> NESeq d -> NESeq e
-    """  #488 (line in Coconut source)
-    return NESeq(*_Seq.zipWith4(func, s, t, u, v))  #489 (line in Coconut source)
+    """  #506 (line in Coconut source)
+    return NESeq(*_Seq.zipWith4(func, s, t, u, v))  #507 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith4)  #483 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith4)  #497 (line in Coconut source)
 
 
-@_coconut_tco  #492 (line in Coconut source)
-def unzip(s: NESeq[(_coconut.typing.Tuple[A, B])]) -> (_coconut.typing.Tuple[NESeq[A], NESeq[B]]):  #492 (line in Coconut source)
+@_coconut_tco  #510 (line in Coconut source)
+def unzip(s: NESeq[(_coconut.typing.Tuple[A, B])]) -> (_coconut.typing.Tuple[NESeq[A], NESeq[B]]):  #510 (line in Coconut source)
     """
     unzip :: NESeq (a, b) -> (NESeq a, NESeq b)
-    """  #495 (line in Coconut source)
-    return _coconut_tail_call_of(unzipWith)(ident, s)  #496 (line in Coconut source)
+    """  #513 (line in Coconut source)
+    return _coconut_tail_call_of(unzipWith)(ident, s)  #514 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unzip)  #492 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unzip)  #510 (line in Coconut source)
 
 
-def unzipWith(func: _coconut.typing.Callable[[C], (_coconut.typing.Tuple[A, B])], s: NESeq[C]) -> (_coconut.typing.Tuple[NESeq[A], NESeq[B]]):  #499 (line in Coconut source)
+def unzipWith(func: _coconut.typing.Callable[[C], (_coconut.typing.Tuple[A, B])], s: NESeq[C]) -> (_coconut.typing.Tuple[NESeq[A], NESeq[B]]):  #517 (line in Coconut source)
     """
     unzipWith :: (a -> (b, c)) -> NESeq a -> (NESeq b, NESeq c)
-    """  #502 (line in Coconut source)
-    _coconut_where_pairs_0 = [func(x) for x in s]  #504 (line in Coconut source)
+    """  #520 (line in Coconut source)
+    _coconut_where_pairs_0 = [func(x) for x in s]  #522 (line in Coconut source)
 
 
-    return (NESeq(*(x for x, _ in _coconut_where_pairs_0)), NESeq(*(y for _, y in _coconut_where_pairs_0)))  #503 (line in Coconut source)
+    return (NESeq(*(x for x, _ in _coconut_where_pairs_0)), NESeq(*(y for _, y in _coconut_where_pairs_0)))  #521 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unzipWith)  #499 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unzipWith)  #517 (line in Coconut source)
 
 
-__all__ = [  #507 (line in Coconut source)
-    "NESeq",  #508 (line in Coconut source)
-    "nonEmptySeq",  #509 (line in Coconut source)
-    "toSeq",  #510 (line in Coconut source)
-    "withNonEmpty",  #511 (line in Coconut source)
-    "unsafeFromSeq",  #512 (line in Coconut source)
-    "insertSeqAt",  #513 (line in Coconut source)
-    "singleton",  #514 (line in Coconut source)
-    "cons",  #515 (line in Coconut source)
-    "snoc",  #516 (line in Coconut source)
-    "append",  #517 (line in Coconut source)
-    "fromList",  #518 (line in Coconut source)
-    "fromFunction",  #519 (line in Coconut source)
-    "replicate",  #520 (line in Coconut source)
-    "replicateA",  #521 (line in Coconut source)
-    "replicateA1",  #522 (line in Coconut source)
-    "replicateM",  #523 (line in Coconut source)
-    "cycleTaking",  #524 (line in Coconut source)
-    "iterateN",  #525 (line in Coconut source)
-    "unfoldr",  #526 (line in Coconut source)
-    "unfoldl",  #527 (line in Coconut source)
-    "head",  #528 (line in Coconut source)
-    "tail",  #529 (line in Coconut source)
-    "last",  #530 (line in Coconut source)
-    "init",  #531 (line in Coconut source)
-    "tails",  #532 (line in Coconut source)
-    "inits",  #533 (line in Coconut source)
-    "chunksOf",  #534 (line in Coconut source)
-    "spanl",  #535 (line in Coconut source)
-    "spanr",  #536 (line in Coconut source)
-    "breakl",  #537 (line in Coconut source)
-    "breakr",  #538 (line in Coconut source)
-    "partition",  #539 (line in Coconut source)
-    "splitAt",  #540 (line in Coconut source)
-    "adjust",  #541 (line in Coconut source)
-    "adjust_",  #542 (line in Coconut source)
-    "update",  #543 (line in Coconut source)
-    "insertAt",  #544 (line in Coconut source)
-    "mapWithIndex",  #545 (line in Coconut source)
-    "traverseWithIndex",  #546 (line in Coconut source)
-    "traverseWithIndex1",  #547 (line in Coconut source)
-    "reverse",  #548 (line in Coconut source)
-    "intersperse",  #549 (line in Coconut source)
-    "scanl",  #550 (line in Coconut source)
-    "scanl1",  #551 (line in Coconut source)
-    "scanr",  #552 (line in Coconut source)
-    "scanr1",  #553 (line in Coconut source)
-    "sort",  #554 (line in Coconut source)
-    "sortBy",  #555 (line in Coconut source)
-    "sortOn",  #556 (line in Coconut source)
-    "unstableSort",  #557 (line in Coconut source)
-    "unstableSortBy",  #558 (line in Coconut source)
-    "unstableSortOn",  #559 (line in Coconut source)
-    "zip",  #560 (line in Coconut source)
-    "zipWith",  #561 (line in Coconut source)
-    "zip3",  #562 (line in Coconut source)
-    "zipWith3",  #563 (line in Coconut source)
-    "zip4",  #564 (line in Coconut source)
-    "zipWith4",  #565 (line in Coconut source)
-    "unzip",  #566 (line in Coconut source)
-    "unzipWith",  #567 (line in Coconut source)
-    "length",  #568 (line in Coconut source)
-    "lookup",  #569 (line in Coconut source)
-    "index",  #570 (line in Coconut source)
-    "filter_",  #571 (line in Coconut source)
-    "takeWhileL",  #572 (line in Coconut source)
-    "takeWhileR",  #573 (line in Coconut source)
-    "dropWhileL",  #574 (line in Coconut source)
-    "dropWhileR",  #575 (line in Coconut source)
-    "take",  #576 (line in Coconut source)
-    "drop",  #577 (line in Coconut source)
-    "deleteAt",  #578 (line in Coconut source)
-    "elemIndexL",  #579 (line in Coconut source)
-    "elemIndexR",  #580 (line in Coconut source)
-    "elemIndicesL",  #581 (line in Coconut source)
-    "elemIndicesR",  #582 (line in Coconut source)
-    "findIndexL",  #583 (line in Coconut source)
-    "findIndexR",  #584 (line in Coconut source)
-    "findIndicesL",  #585 (line in Coconut source)
-    "findIndicesR",  #586 (line in Coconut source)
-    "foldMapWithIndex",  #587 (line in Coconut source)
-    "foldlWithIndex",  #588 (line in Coconut source)
-    "foldrWithIndex"]  #589 (line in Coconut source)
+__all__ = [  #525 (line in Coconut source)
+    "NESeq",  #526 (line in Coconut source)
+    "nonEmptySeq",  #527 (line in Coconut source)
+    "toSeq",  #528 (line in Coconut source)
+    "withNonEmpty",  #529 (line in Coconut source)
+    "unsafeFromSeq",  #530 (line in Coconut source)
+    "insertSeqAt",  #531 (line in Coconut source)
+    "singleton",  #532 (line in Coconut source)
+    "cons",  #533 (line in Coconut source)
+    "snoc",  #534 (line in Coconut source)
+    "append",  #535 (line in Coconut source)
+    "fromList",  #536 (line in Coconut source)
+    "fromFunction",  #537 (line in Coconut source)
+    "replicate",  #538 (line in Coconut source)
+    "replicateA",  #539 (line in Coconut source)
+    "replicateA1",  #540 (line in Coconut source)
+    "replicateM",  #541 (line in Coconut source)
+    "cycleTaking",  #542 (line in Coconut source)
+    "iterateN",  #543 (line in Coconut source)
+    "unfoldr",  #544 (line in Coconut source)
+    "unfoldl",  #545 (line in Coconut source)
+    "head",  #546 (line in Coconut source)
+    "tail",  #547 (line in Coconut source)
+    "last",  #548 (line in Coconut source)
+    "init",  #549 (line in Coconut source)
+    "tails",  #550 (line in Coconut source)
+    "inits",  #551 (line in Coconut source)
+    "chunksOf",  #552 (line in Coconut source)
+    "spanl",  #553 (line in Coconut source)
+    "spanr",  #554 (line in Coconut source)
+    "breakl",  #555 (line in Coconut source)
+    "breakr",  #556 (line in Coconut source)
+    "partition",  #557 (line in Coconut source)
+    "splitAt",  #558 (line in Coconut source)
+    "adjust",  #559 (line in Coconut source)
+    "adjust_",  #560 (line in Coconut source)
+    "update",  #561 (line in Coconut source)
+    "insertAt",  #562 (line in Coconut source)
+    "mapWithIndex",  #563 (line in Coconut source)
+    "traverseWithIndex",  #564 (line in Coconut source)
+    "traverseWithIndex1",  #565 (line in Coconut source)
+    "reverse",  #566 (line in Coconut source)
+    "intersperse",  #567 (line in Coconut source)
+    "scanl",  #568 (line in Coconut source)
+    "scanl1",  #569 (line in Coconut source)
+    "scanr",  #570 (line in Coconut source)
+    "scanr1",  #571 (line in Coconut source)
+    "sort",  #572 (line in Coconut source)
+    "sortBy",  #573 (line in Coconut source)
+    "sortOn",  #574 (line in Coconut source)
+    "unstableSort",  #575 (line in Coconut source)
+    "unstableSortBy",  #576 (line in Coconut source)
+    "unstableSortOn",  #577 (line in Coconut source)
+    "zip",  #578 (line in Coconut source)
+    "zipWith",  #579 (line in Coconut source)
+    "zip3",  #580 (line in Coconut source)
+    "zipWith3",  #581 (line in Coconut source)
+    "zip4",  #582 (line in Coconut source)
+    "zipWith4",  #583 (line in Coconut source)
+    "unzip",  #584 (line in Coconut source)
+    "unzipWith",  #585 (line in Coconut source)
+    "length",  #586 (line in Coconut source)
+    "lookup",  #587 (line in Coconut source)
+    "index",  #588 (line in Coconut source)
+    "filter_",  #589 (line in Coconut source)
+    "takeWhileL",  #590 (line in Coconut source)
+    "takeWhileR",  #591 (line in Coconut source)
+    "dropWhileL",  #592 (line in Coconut source)
+    "dropWhileR",  #593 (line in Coconut source)
+    "take",  #594 (line in Coconut source)
+    "drop",  #595 (line in Coconut source)
+    "deleteAt",  #596 (line in Coconut source)
+    "elemIndexL",  #597 (line in Coconut source)
+    "elemIndexR",  #598 (line in Coconut source)
+    "elemIndicesL",  #599 (line in Coconut source)
+    "elemIndicesR",  #600 (line in Coconut source)
+    "findIndexL",  #601 (line in Coconut source)
+    "findIndexR",  #602 (line in Coconut source)
+    "findIndicesL",  #603 (line in Coconut source)
+    "findIndicesR",  #604 (line in Coconut source)
+    "foldMapWithIndex",  #605 (line in Coconut source)
+    "foldlWithIndex",  #606 (line in Coconut source)
+    "foldrWithIndex"]  #607 (line in Coconut source)

@@ -63,7 +63,10 @@ union These_[A, B] from Monadic[B]:
 
         def __mappend__(self, other: T.Any) -> T.Any =
             # the heres and the theres combine separately, as Maybes
-            _from_parts(mappend(justHere(self), justHere(other)), mappend(justThere(self), justThere(other)))
+            _from_parts(
+                mappend(justHere(self), justHere(other)),
+                mappend(justThere(self), justThere(other)),
+            )
 
         case def __toList__:
             type(self) -> B[]
@@ -141,7 +144,12 @@ def fromThese[A, B](default_x: A, default_y: B, t: These_[A, B]) -> (A; B) =
     these((x => (x, default_y)), (y => (default_x, y)), (x, y) => (x, y), t)
 
 
-def mergeTheseWith[A, B, C](f: A -> C, g: B -> C, combine: (C, C) -> C, t: These_[A, B]) -> C =
+def mergeTheseWith[A, B, C](
+    f: A -> C,
+    g: B -> C,
+    combine: (C, C) -> C,
+    t: These_[A, B],
+) -> C =
     """
     mergeTheseWith :: (a -> c) -> (b -> c) -> (c -> c -> c) -> These a b -> c
     """

@@ -13,9 +13,21 @@ from prelude.Control.Exception import throwIO
 from prelude.Text.Read import readMaybe
 from prelude.Options.Applicative import Parser, internal
 from prelude.Test.Tasty.Options import (
-    IsOption, Option, OptionSet, lookupOption, mkOptionCLParser, setOption, uniqueOptionDescriptions,
+    IsOption,
+    Option,
+    OptionSet,
+    lookupOption,
+    mkOptionCLParser,
+    setOption,
+    uniqueOptionDescriptions,
 )
-from prelude.Test.Tasty.Patterns import Expr, Path, TestPattern, parseExpr, testPatternMatches
+from prelude.Test.Tasty.Patterns import (
+    Expr,
+    Path,
+    TestPattern,
+    parseExpr,
+    testPatternMatches,
+)
 
 
 type TestName = str
@@ -164,7 +176,9 @@ class ResourceError(Exception):
 
 class NotRunningTests(ResourceError):
     def __init__(self) -> None:
-        super().__init__("Unhandled resource. Probably a bug in the runner you're using.")
+        super().__init__(
+            "Unhandled resource. Probably a bug in the runner you're using."
+        )
 
 
 class UnexpectedState(ResourceError):
@@ -216,7 +230,9 @@ union ExecutionMode from IsOption:
         def __defaultValue__() -> ExecutionMode = Independent(InParallel())
 
         @staticmethod
-        def __parseValue__(text: str) -> Maybe[ExecutionMode] = readMaybe(text, ExecutionMode)
+        def __parseValue__(text: str) -> Maybe[ExecutionMode] = readMaybe(
+            text, ExecutionMode
+        )
 
         @classmethod
         def __optionCLParser__(cls) -> Parser = mkOptionCLParser(ExecutionMode, internal)
@@ -253,7 +269,11 @@ def _with_mode(outer: ExecutionMode, name: TestName, trees: TestTree$[]) -> Test
         def in_mode(mode, tree) = PlusTestOptions(setOption$(mode), tree)
 
 
-def dependentTestGroup(name: TestName, dependency: DependencyType, trees: TestTree$[]) -> TestTree =
+def dependentTestGroup(
+    name: TestName,
+    dependency: DependencyType,
+    trees: TestTree$[],
+) -> TestTree =
     """
     dependentTestGroup :: TestName -> DependencyType -> [TestTree] -> TestTree
     -- a group whose tests run in order, each depending on the one before it
@@ -261,7 +281,11 @@ def dependentTestGroup(name: TestName, dependency: DependencyType, trees: TestTr
     _with_mode(Dependent(dependency), name, trees)
 
 
-def sequentialTestGroup(name: TestName, dependency: DependencyType, trees: TestTree$[]) -> TestTree =
+def sequentialTestGroup(
+    name: TestName,
+    dependency: DependencyType,
+    trees: TestTree$[],
+) -> TestTree =
     """
     sequentialTestGroup :: TestName -> DependencyType -> [TestTree] -> TestTree
     -- an older name of dependentTestGroup
@@ -334,7 +358,12 @@ def foldTestTree(fold: TreeFold, options: OptionSet, tree: TestTree) -> T.Any =
     foldTestTree0(mempty, fold, options, tree)
 
 
-def foldTestTree0(empty: T.Any, fold: TreeFold, options: OptionSet, tree: TestTree) -> T.Any =
+def foldTestTree0(
+    empty: T.Any,
+    fold: TreeFold,
+    options: OptionSet,
+    tree: TestTree,
+) -> T.Any =
     """
     foldTestTree0 :: b -> TreeFold b -> OptionSet -> TestTree -> b
     -- foldTestTree, with the result for a tree without any tests
@@ -346,8 +375,17 @@ union _Located:
     """A tree in which each node has its options and path, and options aren't changed or asked for any more."""
     data _Test(options: OptionSet, path: Path, test: T.Any)
     data _Group(options: OptionSet, path: Path, name: str, trees: _Located[])
-    data _Resource(options: OptionSet, resource: ResourceSpec, tree: IO[T.Any] -> _Located)
-    data _After(options: OptionSet, dependency: DependencyType, pattern: Expr, tree: _Located)
+    data _Resource(
+        options: OptionSet,
+        resource: ResourceSpec,
+        tree: IO[T.Any] -> _Located,
+    )
+    data _After(
+        options: OptionSet,
+        dependency: DependencyType,
+        pattern: Expr,
+        tree: _Located,
+    )
 
 
 case def _located:
@@ -356,7 +394,11 @@ case def _located:
     case(options, path, TestGroup(name, trees)) =
         inside = (*path, name)
         _Group(options, inside, name, [_located(options, inside, t) for t in trees])
-    case(options, path, PlusTestOptions(change, tree)) = _located(change(options), path, tree)
+    case(
+        options,
+        path,
+        PlusTestOptions(change, tree),
+    ) = _located(change(options), path, tree)
     case(options, path, WithResource(resource, tree)) =
         _Resource(options, resource, get => _located(options, path, tree(get)))
     case(options, path, AskOptions(tree)) = _located(options, path, tree(options))
@@ -374,10 +416,14 @@ case def _select:
     """
     type(forced: bool, tree: _Located) -> _Selected
     case(forced, tree `isinstance` _Test) =
-        selected = forced or testPatternMatches(lookupOption(TestPattern, tree.options), tree.path)
+        selected = forced or testPatternMatches(
+            lookupOption(TestPattern, tree.options), tree.path
+        )
         (selected, Just(tree) if selected else nothing)
     case(forced, _Group(options, path, name, trees)) =
-        any_selected, chosen = _select_all(forced, lookupOption(ExecutionMode, options), trees)
+        any_selected, chosen = _select_all(
+            forced, lookupOption(ExecutionMode, options), trees
+        )
         (any_selected, Just(_Group(options, path, name, chosen)) if chosen else nothing)
     case(forced, _Resource(options, resource, tree)) =
         selected, chosen = _select(forced, tree(_not_running))
@@ -389,7 +435,9 @@ case def _select:
         (selected, chosen |> fmap$(_After$(options, dependency, pattern)))
 
 
-def _just(tree: Maybe[_Located]) -> _Located = maybe(_Group(OptionSet(), (), "", ()), ident, tree)
+def _just(tree: Maybe[_Located]) -> _Located = maybe(
+    _Group(OptionSet(), (), "", ()), ident, tree
+)
 
 
 case def _select_all:
@@ -398,7 +446,9 @@ case def _select_all:
     case(forced, Dependent(_), trees) =
         # (from the last to the first, since each depends on those before it)
         results = list(scan(
-            (acc, tree) => _select(acc[0], tree), reversed(trees), (forced, T.cast(Maybe[_Located], nothing))
+            (acc, tree) => _select(acc[0], tree),
+            reversed(trees),
+            (forced, T.cast(Maybe[_Located], nothing)),
         ))
         (results[-1][0], _chosen(reversed(results)))
     case(forced, _, trees) =
@@ -406,7 +456,9 @@ case def _select_all:
         (any(selected for selected, _ in results), _chosen(results))
 
 
-def _chosen(results: _Selected$[]) -> T.List[_Located] = [tree for _, found in results for tree in found]
+def _chosen(results: _Selected$[]) -> T.List[_Located] = [
+    tree for _, found in results for tree in found
+]
 
 
 case def _fold_selected:

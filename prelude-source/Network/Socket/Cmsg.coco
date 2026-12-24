@@ -14,7 +14,12 @@ from struct import calcsize, pack, unpack_from
 
 from prelude.base.types import Just, Maybe, nothing
 from prelude.Network.Socket.Options import _number
-from prelude.Network.Socket.Types import HostAddress, HostAddress6, hostAddress6ToTuple, hostAddressToTuple
+from prelude.Network.Socket.Types import (
+    HostAddress,
+    HostAddress6,
+    hostAddress6ToTuple,
+    hostAddressToTuple,
+)
 
 
 data CmsgId(level: int, kind: int):
@@ -22,7 +27,9 @@ data CmsgId(level: int, kind: int):
     data CmsgId = CmsgId CInt CInt
     -- what kind of control message it is
     """
-    def __show__(self) -> str = _names.get((self.level, self.kind)) ?? f"CmsgId {self.level} {self.kind}"
+    def __show__(self) -> str = (
+        _names.get((self.level, self.kind)) ?? f"CmsgId {self.level} {self.kind}"
+    )
 
     def __repr__(self) -> str = self.__show__()
 
@@ -109,7 +116,9 @@ data IPv4TTL(ttl: int):
     def __encodeCmsg__(self) -> bytes = pack("b" if _BSD else "i", self.ttl)
 
     @staticmethod
-    def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv4TTL] = _decoded("b" if _BSD else "i", IPv4TTL, bs)
+    def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv4TTL] = _decoded(
+        "b" if _BSD else "i", IPv4TTL, bs
+    )
 
 
 data IPv6HopLimit(hops: int):
@@ -122,7 +131,9 @@ data IPv6HopLimit(hops: int):
     def __encodeCmsg__(self) -> bytes = pack("i", self.hops)
 
     @staticmethod
-    def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv6HopLimit] = _decoded("i", IPv6HopLimit, bs)
+    def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv6HopLimit] = _decoded(
+        "i", IPv6HopLimit, bs
+    )
 
 
 data IPv4TOS(tos: int):
@@ -163,26 +174,38 @@ data IPv4PktInfo(interface: int, source: HostAddress, host: HostAddress):
     @staticmethod
     def __controlMessageId__() -> CmsgId = CmsgIdIPv4PktInfo
 
-    def __encodeCmsg__(self) -> bytes = pack("iII", self.interface, self.source, self.host)
+    def __encodeCmsg__(self) -> bytes = pack(
+        "iII", self.interface, self.source, self.host
+    )
 
     @staticmethod
-    def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv4PktInfo] = _decoded("iII", IPv4PktInfo, bs)
+    def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv4PktInfo] = _decoded(
+        "iII", IPv4PktInfo, bs
+    )
 
 
 data IPv6PktInfo(interface: int, host: HostAddress6):
     """
     data IPv6PktInfo = IPv6PktInfo Int HostAddress6
     """
-    def __show__(self) -> str = f"IPv6PktInfo {self.interface} {_tuple(hostAddress6ToTuple(self.host))}"
+    def __show__(self) -> str = (
+        f"IPv6PktInfo {self.interface} {_tuple(hostAddress6ToTuple(self.host))}"
+    )
 
     @staticmethod
     def __controlMessageId__() -> CmsgId = CmsgIdIPv6PktInfo
 
-    def __encodeCmsg__(self) -> bytes = pack(">4I", *self.host) + pack("i", self.interface)
+    def __encodeCmsg__(self) -> bytes = pack(">4I", *self.host) + pack(
+        "i", self.interface
+    )
 
     @staticmethod
     def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv6PktInfo] =
-        IPv6PktInfo(*unpack_from("i", bs, 16), unpack_from(">4I", bs)) |> Just if len(bs) >= 20 else nothing
+        (
+            IPv6PktInfo(*unpack_from("i", bs, 16), unpack_from(">4I", bs)) |> Just
+            if len(bs) >= 20
+            else nothing
+        )
 
 
 def _tuple(xs: int[]) -> str = "(" + ",".join(map(str, xs)) + ")"
@@ -222,7 +245,11 @@ def decodeCmsg[A <: ControlMessage](tp: type[A], message: Cmsg) -> Maybe[A] =
     decodeCmsg :: ControlMessage a => Cmsg -> Maybe a
     -- a message as that type, unless it's of another
     """
-    tp.__decodeCmsg__(message.cmsgData) if message.cmsgId == tp.__controlMessageId__() else nothing
+    (
+        tp.__decodeCmsg__(message.cmsgData)
+        if message.cmsgId == tp.__controlMessageId__()
+        else nothing
+    )
 
 
 __all__ = [

@@ -44,7 +44,9 @@ data ReadP[A](run: (str, int) -> Results) from Monadic[A]:
         T.cast(ReadP[T.Any], self).__bind__(f => asReadP(other).__fmap__(f))
 
     def __bind__[B](self, func: A -> ReadP[B]) -> ReadP[B] =
-        ReadP((s, i) => [r for a, j in self.run(s, i) for r in asReadP(func(a)).run(s, j)])
+        ReadP(
+            (s, i) => [r for a, j in self.run(s, i) for r in asReadP(func(a)).run(s, j)]
+        )
 
     @staticmethod
     def __fail__(msg: str) -> ReadP = pfail
@@ -234,7 +236,9 @@ def _repeat(p: ReadP, s: str, i: int, at_least: int, at_most: int | None) -> Res
     breadth-first (so without deep recursion)."""
 
     def step(frontier: T.List[(T.Tuple[T.Any, ...]; int)], n: int, found: Results) -> Results:
-        new_found = found + [(list(xs), j) for xs, j in frontier] if n >= at_least else found
+        new_found = (
+            found + [(list(xs), j) for xs, j in frontier] if n >= at_least else found
+        )
         if not frontier or (at_most is not None and n >= at_most):
             return new_found
         next_frontier = [
@@ -349,8 +353,12 @@ def manyTill[A](p: ReadP[A], end: ReadP[T.Any]) -> ReadP[T.List[A]]:
         def step(frontier: T.List[(T.Tuple[T.Any, ...]; int)], found: Results) -> Results:
             if not frontier:
                 return found
-            new_found = found + [(list(xs), k) for xs, j in frontier for _, k in end.run(s, j)]
-            next_frontier = [(xs + (a,), k) for xs, j in frontier for a, k in p.run(s, j) if k > j]
+            new_found = found + [
+                (list(xs), k) for xs, j in frontier for _, k in end.run(s, j)
+            ]
+            next_frontier = [
+                (xs + (a,), k) for xs, j in frontier for a, k in p.run(s, j) if k > j
+            ]
             return step(next_frontier, new_found)
 
         return step([((), i)], [])
@@ -364,7 +372,9 @@ def chainl1[A](p: ReadP[A], op: ReadP[(A, A) -> A]) -> ReadP[A]:
     -- one or more p separated by op, combined left-associatively
     """
     rest = many(op.__bind__(f => p.__fmap__(y => (f, y))))
-    return p.__bind__(x => rest.__fmap__(pairs => reduce((acc, fy) => fy[0](acc, fy[1]), pairs, x)))
+    return p.__bind__(
+        x => rest.__fmap__(pairs => reduce((acc, fy) => fy[0](acc, fy[1]), pairs, x))
+    )
 
 
 def chainr1[A](p: ReadP[A], op: ReadP[(A, A) -> A]) -> ReadP[A]:

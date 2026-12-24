@@ -9,7 +9,15 @@ from prelude.base.io import IO, unIO
 from prelude.base.classes import bind
 from prelude.base.foldable import mapM_
 from prelude.Control.Exception import mask_
-from prelude.Control.Concurrent.MVar import MVar, newMVar, newEmptyMVar, takeMVar, putMVar, readMVar, modifyMVar
+from prelude.Control.Concurrent.MVar import (
+    MVar,
+    newMVar,
+    newEmptyMVar,
+    takeMVar,
+    putMVar,
+    readMVar,
+    modifyMVar,
+)
 from prelude.base.do_notation import do
 
 
@@ -66,7 +74,10 @@ def readChan[A](chan: Chan[A]) -> IO[A] =
     readChan :: Chan a -> IO a
     -- blocks until a value is available
     """
-    modifyMVar(chan.read_end, stream => readMVar(stream) `bind` (item => IO.__pure__((item.rest, item.value))))
+    modifyMVar(
+        chan.read_end,
+        stream => readMVar(stream) `bind` (item => IO.__pure__((item.rest, item.value))),
+    )
 
 
 @do

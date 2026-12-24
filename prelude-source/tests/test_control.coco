@@ -25,9 +25,28 @@ from prelude.Control.Monad import (
     liftM3,
     guard,
 )
-from prelude.Control.Monad.State import State, state, runState, evalState, execState, get, put, modify, gets, withState
+from prelude.Control.Monad.State import (
+    State,
+    state,
+    runState,
+    evalState,
+    execState,
+    get,
+    put,
+    modify,
+    gets,
+    withState,
+)
 from prelude.Control.Monad.Reader import runReader, ask, asks, local, reader
-from prelude.Control.Monad.Writer import Writer, runWriter, execWriter, tell, writer, listen, censor
+from prelude.Control.Monad.Writer import (
+    Writer,
+    runWriter,
+    execWriter,
+    tell,
+    writer,
+    listen,
+    censor,
+)
 from prelude.Control.Applicative import ZipList, liftA2, Identity
 from prelude.Control.Exception import (
     catch,
@@ -55,8 +74,12 @@ def test_Monad() -> None:
     assert replicateM_(2, Just(1)) == Just(())
     assert filterM(_ => [True, False], [1, 2]) == [[1, 2], [1], [2], []]
     assert filterM(x => Just(x > 1), [1, 2, 3]) == Just([2, 3])
-    assert foldM((acc, x) => Just(acc + x) if x > 0 else nothing, 0, [1, 2, 3]) == Just(6)
-    assert foldM((acc, x) => Just(acc + x) if x > 0 else nothing, 0, [1, 0, 3]) == nothing
+    assert foldM((acc, x) => Just(acc + x) if x > 0 else nothing, 0, [1, 2, 3]) == Just(
+        6
+    )
+    assert (
+        foldM((acc, x) => Just(acc + x) if x > 0 else nothing, 0, [1, 0, 3]) == nothing
+    )
     assert foldM_((acc, x) => Just(acc + x), 0, [1]) == Just(())
     assert zipWithM((x, y) => Just(x + y), [1, 2], [3, 4]) == Just([4, 6])
     assert zipWithM_((x, y) => Just(x + y), [1, 2], [3, 4]) == Just(())
@@ -77,7 +100,9 @@ def test_State() -> None:
     counter = modify((.+1)) >>> modify((.*2)) >>> get >>>= (s => pure(s * 10))
     assert runState(counter, 1) == (40, 4)
     assert execState(mapM_(x => modify((.+x)), range(10**5)), 0) == sum(range(10**5))
-    assert runState(mapM(x => state(s => (x * s, s + 1)), [1, 2, 3]), 1) == ([1, 4, 9], 4)
+    assert runState(mapM(x => state(s => (x * s, s + 1)), [1, 2, 3]), 1) == (
+        [1, 4, 9], 4
+    )
     assert evalState(sequence([get, gets((.+1))]), 5) == [5, 6]
     assert evalState(put(3) >>> get, 0) == 3
     assert runState(withState((.*2), get), 5) == (10, 10)
@@ -117,7 +142,9 @@ def test_Writer() -> None:
 
 def test_Applicative() -> None:
     assert ZipList([(.+1), (.*2)]) <*> ZipList([10, 20]) == ZipList([11, 40])
-    assert pure(curried((+))) <*> ZipList([1, 2]) <*> ZipList([10, 20, 30]) == ZipList([11, 22])
+    assert pure(curried((+))) <*> ZipList([1, 2]) <*> ZipList([10, 20, 30]) == ZipList(
+        [11, 22]
+    )
     assert liftA2((+), ZipList([1, 2, 3]), pure(10)) == ZipList([11, 12, 13])
     assert ZipList([1]) <|> ZipList([5, 6, 7]) == ZipList([1, 6, 7])
     assert show(ZipList([1])) == "ZipList {getZipList = [1]}"
@@ -125,24 +152,45 @@ def test_Applicative() -> None:
 
 
 def test_Exception() -> None:
-    assert unIO(catch(evaluate(=> 1 / 0), def (e: ZeroDivisionError) => pure("div0"))) == "div0"
+    assert (
+        unIO(catch(evaluate(=> 1 / 0), def (e: ZeroDivisionError) => pure("div0")))
+        == "div0"
+    )
     try:
         unIO(catch(evaluate(=> 1 / 0), def (e: KeyError) => pure("key")))
     except ZeroDivisionError:
         pass
     else:
         assert False
-    assert unIO(catch(throwIO(ErrorCall("x")), def (e: ErrorCall | KeyError) => pure("errcall"))) == "errcall"
+    assert (
+        unIO(
+            catch(
+                throwIO(ErrorCall("x")), def (e: ErrorCall | KeyError) => pure("errcall")
+            )
+        )
+        == "errcall"
+    )
     assert unIO(handle(e => pure(str(e)), throwIO(ValueError("boom")))) == "boom"
     assert unIO(try_(pure(1))) == Right(1)
     assert unIO(try_(evaluate(=> 1 / 0))) `isinstance` Left
-    assert unIO(tryJust(e => Just("k") if e `isinstance` KeyError else nothing, throwIO(KeyError()))) == Left("k")
+    assert (
+        unIO(
+            tryJust(
+                e => Just("k") if e `isinstance` KeyError else nothing,
+                throwIO(KeyError()),
+            )
+        )
+        == Left("k")
+    )
     log: T.List[T.Any] = []
     record = (x => IO(=> log.append(x)))  # NOQA (recording the order of effects)
     assert unIO(bracket(IO(=> 5), r => record(("release", r)), r => pure(r * 2))) == 10
     assert unIO(bracket_(record("before"), record("after"), pure(1))) == 1
     try:
-        unIO(finally_(throwIO(KeyError()), record("finally")) |> onException$(?, record("onException")))
+        unIO(
+            finally_(throwIO(KeyError()), record("finally"))
+            |> onException$(?, record("onException"))
+        )
     except KeyError:
         pass
     assert log == [("release", 5), "before", "after", "finally", "onException"]

@@ -16,7 +16,18 @@ import prelude.Data.Map as Map
 from prelude.Data.List import sortOn
 from prelude.Data.Ord import Down
 from prelude.Lucid import (
-    Html, body_, class_, doctypehtml_, h1_, head_, renderText, table_, td_, th_, title_, tr_,
+    Html,
+    body_,
+    class_,
+    doctypehtml_,
+    h1_,
+    head_,
+    renderText,
+    table_,
+    td_,
+    th_,
+    title_,
+    tr_,
 )
 from prelude.Options.Applicative import (
     Parser,
@@ -66,7 +77,10 @@ def page(heading: str, rows: (str; float)[]) -> Html[T.Any] =
             table_(
                 [class_("totals")],
                 tr_(th_("Region"), th_("Total")),
-                *[tr_(td_(region), td_(printfString("%.2f", total))) for region, total in rows],
+                *[
+                    tr_(td_(region), td_(printfString("%.2f", total)))
+                    for region, total in rows
+                ],
             ),
         ),
     )

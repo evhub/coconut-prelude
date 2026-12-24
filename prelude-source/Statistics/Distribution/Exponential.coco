@@ -20,16 +20,24 @@ data ExponentialDistribution(edLambda: float) from ContDistr:
     """
     newtype ExponentialDistribution = ED {edLambda :: Double}
     """
-    def __cumulative__(self, x: float) -> float = 0.0 if x <= 0 else -expm1(-self.edLambda * x)
+    def __cumulative__(self, x: float) -> float = (
+        0.0 if x <= 0 else -expm1(-self.edLambda * x)
+    )
 
-    def __complCumulative__(self, x: float) -> float = 1.0 if x <= 0 else _math.exp(-self.edLambda * x)
+    def __complCumulative__(self, x: float) -> float = (
+        1.0 if x <= 0 else _math.exp(-self.edLambda * x)
+    )
 
     def __logDensity__(self, x: float) -> float =
         -_math.inf if x < 0 else _math.log(self.edLambda) - self.edLambda * x
 
-    def __quantile__(self, p: float) -> float = _math.inf if p == 1 else -log1p(-p) / self.edLambda
+    def __quantile__(self, p: float) -> float = (
+        _math.inf if p == 1 else -log1p(-p) / self.edLambda
+    )
 
-    def __complQuantile__(self, p: float) -> float = _math.inf if p == 0 else -_math.log(p) / self.edLambda
+    def __complQuantile__(self, p: float) -> float = (
+        _math.inf if p == 0 else -_math.log(p) / self.edLambda
+    )
 
     def __mean__(self) -> float = 1 / self.edLambda
 
@@ -52,7 +60,9 @@ def exponential(rate: float) -> ExponentialDistribution =
     exponential :: Double -> ExponentialDistribution
     -- how often it happens
     """
-    required(f"exponential: scale parameter must be positive. Got {rate}", exponentialE(rate))
+    required(
+        f"exponential: scale parameter must be positive. Got {rate}", exponentialE(rate)
+    )
 
 
 def exponentialE(rate: float) -> Maybe[ExponentialDistribution] =

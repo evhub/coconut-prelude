@@ -24,7 +24,9 @@ class Rope:
     def __init__(self, piece: T.Any) -> None:
         self._piece = piece  # NOQA (initialization)
 
-    def __mappend__(self, other: T.Self) -> T.Self = type(self)(_Append(self._piece, other._piece))
+    def __mappend__(self, other: T.Self) -> T.Self = type(self)(
+        _Append(self._piece, other._piece)
+    )
 
     @classmethod
     def __mempty__(cls) -> T.Self = cls(cls._empty)
@@ -37,7 +39,9 @@ class Rope:
         """The whole string."""
         self._empty.join(self.chunks())
 
-    def __eq__(self, other: T.Any) -> bool = type(self) is type(other) and self.build() == other.build()
+    def __eq__(self, other: T.Any) -> bool = (
+        type(self) is type(other) and self.build() == other.build()
+    )
 
     def __hash__(self) -> int = hash(self.build())
 

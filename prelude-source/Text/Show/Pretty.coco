@@ -38,7 +38,18 @@ from prelude.Text.Parsec import (
     initialPos,
 )
 from prelude.Prettyprinter import (
-    AvailablePerLine, Doc, LayoutOptions, align, hcat, layoutPretty, nest, parens, pretty, sep, vsep, operator <+>
+    AvailablePerLine,
+    Doc,
+    LayoutOptions,
+    align,
+    hcat,
+    layoutPretty,
+    nest,
+    parens,
+    pretty,
+    sep,
+    vsep,
+    operator <+>,
 )
 from prelude.Prettyprinter.Render.Text import renderStrict
 
@@ -101,20 +112,28 @@ _tokens = _re.compile(r"""
 
 
 def _lexed(s: str) -> T.List[_Token] =
-    [_Token(m.lastgroup or "unknown", m.group()) for m in _tokens.finditer(s) if m.lastgroup != "space"]
+    [
+        _Token(m.lastgroup or "unknown", m.group())
+        for m in _tokens.finditer(s)
+        if m.lastgroup != "space"
+    ]
 
 
 def _satisfying(pred: _Token -> bool) -> Parsec[str] =
     token(show, const(initialPos("")), t => Just(t.text) if pred(t) else nothing)
 
 
-def _exactly(s: str) -> Parsec[str] = _satisfying(=> _.text == s and _.kind in ("special", "symbol"))
+def _exactly(s: str) -> Parsec[str] = _satisfying(
+    => _.text == s and _.kind in ("special", "symbol")
+)
 
 
 def _kind(kind: str) -> Parsec[str] = _satisfying(=> _.kind == kind)
 
 
-def _wrapped(\open: str, p: T.Any, close: str) -> Parsec[T.Any] = between(_exactly(\open), _exactly(close), p)
+def _wrapped(\open: str, p: T.Any, close: str) -> Parsec[T.Any] = between(
+    _exactly(\open), _exactly(close), p
+)
 
 
 def _literal(kind: str, make: str -> Value) -> Parsec[Value] = _kind(kind).__fmap__(make)
@@ -145,9 +164,12 @@ _field: Parsec[(Name; Value)] = _kind("name").__bind__(
 
 _atom: Parsec[Value] = choice([
     _con.__bind__(name => option(
-        Con(name, []), _wrapped("{", sepBy(_field, _exactly(",")), "}").__fmap__(Rec$(name))
+        Con(name, []),
+        _wrapped("{", sepBy(_field, _exactly(",")), "}").__fmap__(Rec$(name)),
     )),
-    _wrapped("(", sepBy(_value, _exactly(",")), ")").__fmap__(vs => vs[0] if len(vs) == 1 else Tuple(vs)),
+    _wrapped("(", sepBy(_value, _exactly(",")), ")").__fmap__(
+        vs => vs[0] if len(vs) == 1 else Tuple(vs)
+    ),
     _wrapped("[", sepBy(_value, _exactly(",")), "]").__fmap__(List),
     _literal("integer", Integer),
     _literal("float", Float),
@@ -177,7 +199,14 @@ case def _applied:
     case([Con("", [])] + vs) = _applied(vs)
     case([Con(x, args)] + vs) = Con(x, [*args, *vs])
     # (not something that Haskell shows, so the constructor has no name)
-    case(vs) = Con("", [w for v in vs for w in (v.fields if v `isinstance` Con and not v.name else [v])])
+    case(vs) = Con(
+        "",
+        [
+            w
+            for v in vs
+            for w in (v.fields if v `isinstance` Con and not v.name else [v])
+        ],
+    )
 
 
 def parseValue(s: str) -> Maybe[Value] =
@@ -211,12 +240,17 @@ case def valToDoc:
     """
     type(val: Value) -> Doc
     case(Con("", vs)) = align(sep(map(_atom_doc, vs)))
-    case(Con(c, vs)) = _hung(pretty(c), align(sep(map(_atom_doc, vs)))) if vs else pretty(c)
+    case(Con(c, vs)) = (
+        _hung(pretty(c), align(sep(map(_atom_doc, vs)))) if vs else pretty(c)
+    )
     case(InfixCons(v, others)) = _hung(docs[0], align(sep(docs[1:]))) where:
         items = [_infix_doc(x) for x in [v] + [x for _, x in others]]
         docs = [x <+> pretty(op) for x, (op, _) in zip(items, others)] + items[-1:]
     case(Rec(c, fields)) = _hung(pretty(c), _block(
-        sep, "{", "}", [_hung(hcat([pretty(name), pretty(" =")]), valToDoc(v)) for name, v in fields]
+        sep,
+        "{",
+        "}",
+        [_hung(hcat([pretty(name), pretty(" =")]), valToDoc(v)) for name, v in fields],
     ))
     case(List(vs)) = _block(sep, "[", "]", map(valToDoc, vs))
     case(Tuple(vs)) = _block(sep, "(", ")", map(valToDoc, vs))
@@ -233,13 +267,19 @@ def _hung(title: Doc, body: Doc) -> Doc =
 def _is_infix_atom(v: Value) -> bool = not v `isinstance` (InfixCons, Ratio, Neg)
 
 
-def _is_atom(v: Value) -> bool = _is_infix_atom(v) and not (v `isinstance` Con and v.fields)
+def _is_atom(v: Value) -> bool = _is_infix_atom(v) and not (
+    v `isinstance` Con and v.fields
+)
 
 
-def _atom_doc(v: Value) -> Doc = valToDoc(v) if _is_atom(v) else parens(align(valToDoc(v)))
+def _atom_doc(v: Value) -> Doc = (
+    valToDoc(v) if _is_atom(v) else parens(align(valToDoc(v)))
+)
 
 
-def _infix_doc(v: Value) -> Doc = valToDoc(v) if _is_infix_atom(v) else parens(align(valToDoc(v)))
+def _infix_doc(v: Value) -> Doc = (
+    valToDoc(v) if _is_infix_atom(v) else parens(align(valToDoc(v)))
+)
 
 
 def _block(join: T.Any, \open: str, close: str, docs: Doc$[]) -> Doc =
@@ -334,18 +374,29 @@ case def _without:
     type(collapse: bool, hidden: Name -> bool, val: Value) -> Maybe[Value]
     case(_, hidden, Con(x, _) if hidden(x)) = nothing
     case(_, hidden, Rec(x, _) if hidden(x)) = nothing
-    case(_, hidden, InfixCons(_, others) if any(hidden(op) for op, _ in others)) = nothing
-    case(collapse, hidden, Con(x, vs)) = _without_all(collapse, hidden, vs).__fmap__(Con$(x))
+    case(
+        _,
+        hidden,
+        InfixCons(_, others) if any(hidden(op) for op, _ in others)
+    ) = nothing
+    case(collapse, hidden, Con(x, vs)) = _without_all(collapse, hidden, vs).__fmap__(
+        Con$(x)
+    )
     case(collapse, hidden, Rec(x, fields)) =
         nothing if collapse and fields and not kept else Just(Rec(x, kept)) where:
             kept = [
-                (name, new.x) for name, v in fields for new in [_without(collapse, hidden, v)] if new `isinstance` Just
+                (name, new.x)
+                for name, v in fields
+                for new in [_without(collapse, hidden, v)]
+                if new `isinstance` Just
             ]
     case(collapse, hidden, InfixCons(v, others)) =
         _without_all(collapse, hidden, [v] + [x for _, x in others]).__fmap__(
             vs => InfixCons(vs[0], list(zip([op for op, _ in others], vs[1:])))
         )
-    case(collapse, hidden, Tuple(vs)) = _without_all(collapse, hidden, vs).__fmap__(Tuple)
+    case(collapse, hidden, Tuple(vs)) = _without_all(collapse, hidden, vs).__fmap__(
+        Tuple
+    )
     case(collapse, hidden, List(vs)) = _without_all(collapse, hidden, vs).__fmap__(List)
     case(collapse, hidden, Neg(v)) = _without(collapse, hidden, v).__fmap__(Neg)
     case(collapse, hidden, Ratio(x, y)) =
@@ -353,7 +404,11 @@ case def _without:
     case(_, _, literal) = Just(literal)
 
 
-def _without_all(collapse: bool, hidden: Name -> bool, vals: Value[]) -> Maybe[T.List[Value]] =
+def _without_all(
+    collapse: bool,
+    hidden: Name -> bool,
+    vals: Value[],
+) -> Maybe[T.List[Value]] =
     nothing if collapse and vals and all(new `isinstance` Nothing for new in news) else Just(
         [maybe(_hidden, ident, new) for new in news]
     ) where:
@@ -369,7 +424,10 @@ data PreProc[A](preprocess: Value -> Value, x: A):
     def __showsPrec__(self, d: int) -> (str -> str):
         shown = showsPrec(d, self.x)("")
         new = maybe(shown, self.preprocess ..> valToStr, parseValue(shown))
-        return ((f"({new})" if shown.startswith("(") and not new.startswith("(") else new) + .)
+        return (
+            (f"({new})" if shown.startswith("(") and not new.startswith("(") else new)
+            + .
+        )
 
 
 def ppHide[A](hidden: Name -> bool, x: A) -> PreProc[A] =

@@ -21,14 +21,31 @@ from prelude.Options.Applicative import Parser, metavar
 from prelude.Test.QuickCheck import *  # type: ignore  # NOQA (re-exported)
 from prelude.Test.Tasty.Core import testGroup
 from prelude.Test.Tasty.Options import (
-    IsOption, Option, OptionSet, idm, lookupOption, mkFlagCLParser, mkOptionCLParser, safeRead, safeReadBool,
+    IsOption,
+    Option,
+    OptionSet,
+    idm,
+    lookupOption,
+    mkFlagCLParser,
+    mkOptionCLParser,
+    safeRead,
+    safeReadBool,
 )
 from prelude.Test.Tasty.Providers import (
-    IsTest, Progress, Result as TestResult, TestName, TestTree, singleTest, testFailed, testPassed,
+    IsTest,
+    Progress,
+    Result as TestResult,
+    TestName,
+    TestTree,
+    singleTest,
+    testFailed,
+    testPassed,
 )
 
 
-def _number(tp: T.Any, text: str) -> Maybe[T.Any] = safeRead(int, text.replace("_", "")) |> fmap$(tp)
+def _number(tp: T.Any, text: str) -> Maybe[T.Any] = (
+    safeRead(int, text.replace("_", "")) |> fmap$(tp)
+)
 
 
 @deriving(Ord)
@@ -43,7 +60,9 @@ data QuickCheckTests(getTests: int) from IsOption:
     def __defaultValue__() -> QuickCheckTests = QuickCheckTests(100)
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[QuickCheckTests] = _number(QuickCheckTests, text)
+    def __parseValue__(text: str) -> Maybe[QuickCheckTests] = _number(
+        QuickCheckTests, text
+    )
 
     @staticmethod
     def __showDefaultValue__(x: QuickCheckTests) -> Maybe[str] = Just(str(x.getTests))
@@ -92,7 +111,9 @@ data QuickCheckShowReplay(isShowing: bool) from IsOption:
     def __defaultValue__() -> QuickCheckShowReplay = QuickCheckShowReplay(True)
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[QuickCheckShowReplay] = safeReadBool(text) |> fmap$(QuickCheckShowReplay)
+    def __parseValue__(text: str) -> Maybe[QuickCheckShowReplay] = (
+        safeReadBool(text) |> fmap$(QuickCheckShowReplay)
+    )
 
 
 @deriving(Ord)
@@ -107,10 +128,14 @@ data QuickCheckMaxSize(getMaxSize: int) from IsOption:
     def __defaultValue__() -> QuickCheckMaxSize = QuickCheckMaxSize(_QC.stdArgs.maxSize)
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[QuickCheckMaxSize] = _number(QuickCheckMaxSize, text)
+    def __parseValue__(text: str) -> Maybe[QuickCheckMaxSize] = _number(
+        QuickCheckMaxSize, text
+    )
 
     @staticmethod
-    def __showDefaultValue__(x: QuickCheckMaxSize) -> Maybe[str] = Just(str(x.getMaxSize))
+    def __showDefaultValue__(x: QuickCheckMaxSize) -> Maybe[str] = Just(
+        str(x.getMaxSize)
+    )
 
     @classmethod
     def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
@@ -122,16 +147,24 @@ data QuickCheckMaxRatio(getMaxRatio: int) from IsOption:
     newtype QuickCheckMaxRatio = QuickCheckMaxRatio Int
     """
     __optionName__ = "quickcheck-max-ratio"
-    __optionHelp__ = "Maximum number of discarded tests per successful test before giving up"
+    __optionHelp__ = (
+        "Maximum number of discarded tests per successful test before giving up"
+    )
 
     @staticmethod
-    def __defaultValue__() -> QuickCheckMaxRatio = QuickCheckMaxRatio(_QC.stdArgs.maxDiscardRatio)
+    def __defaultValue__() -> QuickCheckMaxRatio = QuickCheckMaxRatio(
+        _QC.stdArgs.maxDiscardRatio
+    )
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[QuickCheckMaxRatio] = _number(QuickCheckMaxRatio, text)
+    def __parseValue__(text: str) -> Maybe[QuickCheckMaxRatio] = _number(
+        QuickCheckMaxRatio, text
+    )
 
     @staticmethod
-    def __showDefaultValue__(x: QuickCheckMaxRatio) -> Maybe[str] = Just(str(x.getMaxRatio))
+    def __showDefaultValue__(x: QuickCheckMaxRatio) -> Maybe[str] = Just(
+        str(x.getMaxRatio)
+    )
 
     @classmethod
     def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
@@ -148,7 +181,9 @@ data QuickCheckVerbose(isVerbose: bool) from IsOption:
     def __defaultValue__() -> QuickCheckVerbose = QuickCheckVerbose(False)
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[QuickCheckVerbose] = safeReadBool(text) |> fmap$(QuickCheckVerbose)
+    def __parseValue__(text: str) -> Maybe[QuickCheckVerbose] = (
+        safeReadBool(text) |> fmap$(QuickCheckVerbose)
+    )
 
     @classmethod
     def __optionCLParser__(cls) -> Parser = mkFlagCLParser(idm, QuickCheckVerbose(True))
@@ -163,13 +198,19 @@ data QuickCheckMaxShrinks(getMaxShrinks: int) from IsOption:
     __optionHelp__ = "Number of shrinks allowed before QuickCheck will fail a test"
 
     @staticmethod
-    def __defaultValue__() -> QuickCheckMaxShrinks = QuickCheckMaxShrinks(_QC.stdArgs.maxShrinks)
+    def __defaultValue__() -> QuickCheckMaxShrinks = QuickCheckMaxShrinks(
+        _QC.stdArgs.maxShrinks
+    )
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[QuickCheckMaxShrinks] = _number(QuickCheckMaxShrinks, text)
+    def __parseValue__(text: str) -> Maybe[QuickCheckMaxShrinks] = _number(
+        QuickCheckMaxShrinks, text
+    )
 
     @staticmethod
-    def __showDefaultValue__(x: QuickCheckMaxShrinks) -> Maybe[str] = Just(str(x.getMaxShrinks))
+    def __showDefaultValue__(x: QuickCheckMaxShrinks) -> Maybe[str] = Just(
+        str(x.getMaxShrinks)
+    )
 
     @classmethod
     def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
@@ -219,11 +260,19 @@ data QC(prop: T.Any) from IsTest:
         Option(QuickCheckMaxShrinks),
     ]
 
-    def __run__(self, options: OptionSet, report: Progress -> IO[T.Any]) -> IO[TestResult] =
+    def __run__(
+        self,
+        options: OptionSet,
+        report: Progress -> IO[T.Any],
+    ) -> IO[TestResult] =
         _QC.quickCheckWithResult(optionSetToArgs(options), prop) |> fmap$(
             _outcome$(lookupOption(QuickCheckShowReplay, options).isShowing)
         ) where:
-            prop = _QC.verbose(self.prop) if lookupOption(QuickCheckVerbose, options).isVerbose else self.prop
+            prop = (
+                _QC.verbose(self.prop)
+                if lookupOption(QuickCheckVerbose, options).isVerbose
+                else self.prop
+            )
 
 
 def testProperty(name: TestName, prop: T.Any) -> TestTree =

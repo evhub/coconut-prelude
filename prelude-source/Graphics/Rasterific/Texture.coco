@@ -37,7 +37,11 @@ def uniformTexture[P](px: P) -> Texture[P] =
     SolidTexture(px)
 
 
-def linearGradientTexture(gradient: Gradient, start: Point, end: Point) -> Texture[T.Any] =
+def linearGradientTexture(
+    gradient: Gradient,
+    start: Point,
+    end: Point,
+) -> Texture[T.Any] =
     """
     linearGradientTexture :: Gradient px -> Point -> Point -> Texture px
     -- from one point to another
@@ -45,7 +49,11 @@ def linearGradientTexture(gradient: Gradient, start: Point, end: Point) -> Textu
     LinearGradientTexture(gradient, Line(start, end))
 
 
-def radialGradientTexture(gradient: Gradient, center: Point, radius: float) -> Texture[T.Any] =
+def radialGradientTexture(
+    gradient: Gradient,
+    center: Point,
+    radius: float,
+) -> Texture[T.Any] =
     """
     radialGradientTexture :: Gradient px -> Point -> Float -> Texture px
     -- from the center of a circle to its edge
@@ -53,7 +61,12 @@ def radialGradientTexture(gradient: Gradient, center: Point, radius: float) -> T
     RadialGradientTexture(gradient, center, radius)
 
 
-def radialGradientWithFocusTexture(gradient: Gradient, center: Point, radius: float, focus: Point) -> Texture[T.Any] =
+def radialGradientWithFocusTexture(
+    gradient: Gradient,
+    center: Point,
+    radius: float,
+    focus: Point,
+) -> Texture[T.Any] =
     """
     radialGradientWithFocusTexture :: Gradient px -> Point -> Float -> Point -> Texture px
     -- from another point in a circle to its edge
@@ -76,12 +89,24 @@ def shaderTexture(shader: ShaderFunction) -> Texture[T.Any] =
     ShaderTexture(shader)
 
 
-def patternTexture(width: int, height: int, dpi: Dpi, background: T.Any, drawing: Drawing[T.Any]) -> Texture[T.Any] =
+def patternTexture(
+    width: int,
+    height: int,
+    dpi: Dpi,
+    background: T.Any,
+    drawing: Drawing[T.Any],
+) -> Texture[T.Any] =
     """
     patternTexture :: RenderablePixel px => Int -> Int -> Dpi -> px -> Drawing px () -> Texture px
     -- a drawing of some size, again and again
     """
-    PatternTexture(width, height, background, drawing, renderDrawingAtDpi(width, height, dpi, background, drawing))
+    PatternTexture(
+        width,
+        height,
+        background,
+        drawing,
+        renderDrawingAtDpi(width, height, dpi, background, drawing),
+    )
 
 
 def withSampler[P](sampler: Sampler, texture: Texture[P]) -> Texture[P] =
@@ -92,7 +117,10 @@ def withSampler[P](sampler: Sampler, texture: Texture[P]) -> Texture[P] =
     WithSampler(sampler, texture)
 
 
-def transformTexture[P](transformation: Transformation, texture: Texture[P]) -> Texture[P] =
+def transformTexture[P](
+    transformation: Transformation,
+    texture: Texture[P],
+) -> Texture[P] =
     """
     transformTexture :: Transformation -> Texture px -> Texture px
     -- a transformation from a point of the drawing to one of the texture: the

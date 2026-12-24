@@ -18,7 +18,13 @@ from prelude.Network.Wai import KnownLength, Request
 
 
 def formatAsJSON(
-    now: str, req: Request, status: Status, size: Maybe[int], took: NominalDiffTime, body: bytes, response: bytes
+    now: str,
+    req: Request,
+    status: Status,
+    size: Maybe[int],
+    took: NominalDiffTime,
+    body: bytes,
+    response: bytes,
 ) -> str =
     """
     formatAsJSON :: OutputFormatterWithDetails
@@ -35,20 +41,43 @@ def formatAsJSONWithHeaders(
     took: NominalDiffTime,
     body: bytes,
     response: bytes,
-    headers: Header[]
+    headers: Header[],
 ) -> str =
     """
     formatAsJSONWithHeaders :: OutputFormatterWithDetailsAndHeaders
     """
-    _line(now, req, took, body, {**_response(status, size, response), "headers": _headers(hSetCookie, headers)})
+    _line(
+        now,
+        req,
+        took,
+        body,
+        {**_response(status, size, response), "headers": _headers(hSetCookie, headers)},
+    )
 
 
-def _line(now: str, req: Request, took: NominalDiffTime, body: bytes, response: T.Any) -> str =
-    encode({"request": requestToJSON(req, body, Just(took)), "response": response, "time": now}).decode() + "\n"
+def _line(
+    now: str,
+    req: Request,
+    took: NominalDiffTime,
+    body: bytes,
+    response: T.Any,
+) -> str =
+    (
+        encode(
+            {
+                "request": requestToJSON(req, body, Just(took)),
+                "response": response,
+                "time": now,
+            }
+        ).decode()
+        + "\n"
+    )
 
 
 def _response(status: Status, size: Maybe[int], response: bytes) -> T.Dict[str, T.Any] = {
-    "status": status.statusCode, "size": size, "body": _text(response) if status.statusCode >= 400 else None
+    "status": status.statusCode,
+    "size": size,
+    "body": _text(response) if status.statusCode >= 400 else None,
 }
 
 
@@ -59,13 +88,19 @@ def requestToJSON(req: Request, body: bytes, took: Maybe[NominalDiffTime]) -> Va
     toJSON({
         "method": _text(req.requestMethod),
         "path": _text(req.rawPathInfo),
-        "queryString": [[_text(name), maybe(None, _text, value)] for name, value in req.queryString],
+        "queryString": [
+            [_text(name), maybe(None, _text, value)] for name, value in req.queryString
+        ],
         "size": req.requestBodyLength.size if req.requestBodyLength `isinstance` KnownLength else "Unknown",
         "body": _text(body),
         "remoteHost": {"port": req.remoteHost.port, "hostAddress": req.remoteHost.host},
         "httpVersion": f"{req.httpVersion.httpMajor}.{req.httpVersion.httpMinor}",
         "headers": _headers(hCookie, req.requestHeaders),
-        **maybe({}, t => {"durationMs": round(float(nominalDiffTimeToSeconds(t)) * 1000, 2)}, took),
+        **maybe(
+            {},
+            t => {"durationMs": round(float(nominalDiffTimeToSeconds(t)) * 1000, 2)},
+            took,
+        ),
     })
 
 
@@ -74,7 +109,10 @@ def _text(s: bytes) -> str = s.decode("utf-8", "replace")
 
 def _headers(secret: HeaderName, headers: Header[]) -> T.Any =
     """All of them, but not what's in cookies."""
-    [[_text(name.original), "-RDCT-" if name == secret else _text(value)] for name, value in headers]
+    [
+        [_text(name.original), "-RDCT-" if name == secret else _text(value)]
+        for name, value in headers
+    ]
 
 
 __all__ = [

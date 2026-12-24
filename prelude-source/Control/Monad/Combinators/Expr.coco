@@ -66,15 +66,24 @@ def _add_level(term: T.Any, operators: Operator$[]) -> T.Any =
         def parsers(kind) = [o.op for o in ops if o `isinstance` kind]
         signed = _with_signs(parsers(Prefix), parsers(Postfix), term)
         infixes = [
-            make$(choice(found), signed) for kind, make in _infix_kinds for found in (parsers(kind),) if found
+            make$(choice(found), signed)
+            for kind, make in _infix_kinds
+            for found in (parsers(kind),)
+            if found
         ]
 
 
-def _with_signs(prefixes: T.List[T.Any], postfixes: T.List[T.Any], term: T.Any) -> T.Any =
+def _with_signs(
+    prefixes: T.List[T.Any],
+    postfixes: T.List[T.Any],
+    term: T.Any,
+) -> T.Any =
     """A term, with at most one of prefixes before it and of postfixes after it."""
     before `bind` (pre => term `bind` (x => after(pre(x)))) if prefixes else term `bind` after where:
         before = option(ident, choice(prefixes))
-        def after(x) = option(x, choice(postfixes) |> fmap$(f => f(x))) if postfixes else pure(x)
+        def after(x) = (
+            option(x, choice(postfixes) |> fmap$(f => f(x))) if postfixes else pure(x)
+        )
 
 
 def _infix_n(op: T.Any, p: T.Any, x: T.Any) -> T.Any =
@@ -98,7 +107,9 @@ def _more(rest: T.Any -> T.Any, x: T.Any) -> T.Any = rest(x) `alt` pure(x)
 
 
 # (tried in this order at each level, as in parser-combinators)
-_infix_kinds: T.Any = ((InfixR, _infix_r), (InfixL, _infix_l), (InfixN, _infix_n), (TernR, _tern_r))
+_infix_kinds: T.Any = (
+    (InfixR, _infix_r), (InfixL, _infix_l), (InfixN, _infix_n), (TernR, _tern_r)
+)
 
 
 __all__ = [

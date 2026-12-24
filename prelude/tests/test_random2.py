@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xffd6270
+# __coconut_hash__ = 0x9b05d3d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_random2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -105,69 +105,84 @@ g = mkStdGen(42)  #9 (line in Coconut source)
 
 def test_lists_and_bytes():  #12 (line in Coconut source)
     xs, g2 = uniformListR(100, (1, 6), g)  #13 (line in Coconut source)
-    assert xs == list(_coconut_iter_getitem(randomRs((1, 6), g), _coconut.slice(None, 100))) and set(xs) == {1, 2, 3, 4, 5, 6} and g2 != g  #14 (line in Coconut source)
-    assert uniformList(0, int, g) == ([], g) and uniformList(2, bool, g)[0] == list(_coconut_iter_getitem(randoms(bool, g), _coconut.slice(None, 2)))  #15 (line in Coconut source)
-    shuffled, _ = uniformShuffleList(range(50), g)  #16 (line in Coconut source)
-    assert sorted(shuffled) == list(range(50)) and shuffled != list(range(50))  #17 (line in Coconut source)
-    firsts = [uniformShuffleList("abc", mkStdGen(n))[0][0] for n in range(600)]  #18 (line in Coconut source)
-    assert all((150 < firsts.count(c) < 250 for c in "abc"))  #19 (line in Coconut source)
-    raw, _ = uniformByteString(13, g)  #20 (line in Coconut source)
-    assert len(raw) == 13 and raw[:8] == genWord64(g)[0].to_bytes(8, "little") and genWord8(g)[0] == raw[0]  #21 (line in Coconut source)
-    assert isInRange((3, 1), 2) and not isInRange(((0, 0), (1, 1)), (0, 2)) and genWord16(g)[0] < 65536  #22 (line in Coconut source)
+    assert (  #14 (line in Coconut source)
+        xs == list(_coconut_iter_getitem(randomRs((1, 6), g), _coconut.slice(None, 100)))  #15 (line in Coconut source)
+        and set(xs) == {1, 2, 3, 4, 5, 6}  #16 (line in Coconut source)
+        and g2 != g)  #17 (line in Coconut source)
+    assert uniformList(0, int, g) == ([], g) and uniformList(2, bool, g)[0] == list(  #19 (line in Coconut source)
+        _coconut_iter_getitem(randoms(bool, g), _coconut.slice(None, 2)))  #20 (line in Coconut source)
+    shuffled, _ = uniformShuffleList(range(50), g)  #22 (line in Coconut source)
+    assert sorted(shuffled) == list(range(50)) and shuffled != list(range(50))  #23 (line in Coconut source)
+    firsts = [uniformShuffleList("abc", mkStdGen(n))[0][0] for n in range(600)]  #24 (line in Coconut source)
+    assert all((150 < firsts.count(c) < 250 for c in "abc"))  #25 (line in Coconut source)
+    raw, _ = uniformByteString(13, g)  #26 (line in Coconut source)
+    assert (  #27 (line in Coconut source)
+        len(raw) == 13  #28 (line in Coconut source)
+        and raw[:8] == genWord64(g)[0].to_bytes(8, "little")  #29 (line in Coconut source)
+        and genWord8(g)[0] == raw[0])  #30 (line in Coconut source)
+    assert (  #32 (line in Coconut source)
+        isInRange((3, 1), 2)  #33 (line in Coconut source)
+        and not isInRange(((0, 0), (1, 1)), (0, 2))  #34 (line in Coconut source)
+        and genWord16(g)[0] < 65536)  #35 (line in Coconut source)
 
 
 
-def test_seeds(tmp_path):  #25 (line in Coconut source)
-    seed = toSeed(g)  #26 (line in Coconut source)
-    assert fromSeed(seed) == g == fromSeed64(toSeed64(g)) and seedSize() == len(unSeed(seed)) == 16  #27 (line in Coconut source)
-    assert ((asTypeOf)(mkSeed(unSeed(seed)), nothing)) == Just(seed)  #28 (line in Coconut source)
-    assert (asTypeOf)(mkSeed(b"123"), Left("")) == Left(  #29 (line in Coconut source)
-        "Unexpected number of bytes: 3. Exactly 16 bytes is required by the StdGen")  #30 (line in Coconut source)
-    x, seed2 = withSeed(seed, _coconut_partial(random, int))  #32 (line in Coconut source)
-    assert (x, fromSeed(seed2)) == random(int, g)  #33 (line in Coconut source)
-    path = tmp_path / "seed"  #34 (line in Coconut source)
-    path.write_bytes(unSeed(seed))  #35 (line in Coconut source)
-    roll = withSeedFile(str(path), lambda s: IO(lambda: withSeed(s, _coconut_partial(random, int))))  #36 (line in Coconut source)
-    first, second = (unIO)(roll), (unIO)(roll)  #37 (line in Coconut source)
-    assert [first, second] == uniformList(2, int, g)[0]  #38 (line in Coconut source)
+def test_seeds(tmp_path):  #39 (line in Coconut source)
+    seed = toSeed(g)  #40 (line in Coconut source)
+    assert (  #41 (line in Coconut source)
+        fromSeed(seed) == g == fromSeed64(toSeed64(g))  #42 (line in Coconut source)
+        and seedSize() == len(unSeed(seed)) == 16)  #43 (line in Coconut source)
+    assert ((asTypeOf)(mkSeed(unSeed(seed)), nothing)) == Just(seed)  #45 (line in Coconut source)
+    assert (asTypeOf)(mkSeed(b"123"), Left("")) == Left(  #46 (line in Coconut source)
+        "Unexpected number of bytes: 3. Exactly 16 bytes is required by the StdGen")  #47 (line in Coconut source)
+    x, seed2 = withSeed(seed, _coconut_partial(random, int))  #49 (line in Coconut source)
+    assert (x, fromSeed(seed2)) == random(int, g)  #50 (line in Coconut source)
+    path = tmp_path / "seed"  #51 (line in Coconut source)
+    path.write_bytes(unSeed(seed))  #52 (line in Coconut source)
+    roll = withSeedFile(str(path), lambda s: IO(lambda: withSeed(s, _coconut_partial(random, int))))  #53 (line in Coconut source)
+    first, second = (unIO)(roll), (unIO)(roll)  #54 (line in Coconut source)
+    assert [first, second] == uniformList(2, int, g)[0]  #55 (line in Coconut source)
 
 
 
-@do  #41 (line in Coconut source)
-async def roll(gen) -> T.Any:  #42 (line in Coconut source)
-    dice = await uniformListRM(2, (1, 6), gen)  #43 (line in Coconut source)
-    coin = await uniformM(bool, gen)  #44 (line in Coconut source)
-    word = await uniformWord64R(9, gen)  #45 (line in Coconut source)
-    x = await uniformDoublePositive01M(gen)  #46 (line in Coconut source)
-    return pure((dice, coin, word, x))  #47 (line in Coconut source)
+@do  #58 (line in Coconut source)
+async def roll(gen) -> T.Any:  #59 (line in Coconut source)
+    dice = await uniformListRM(2, (1, 6), gen)  #60 (line in Coconut source)
+    coin = await uniformM(bool, gen)  #61 (line in Coconut source)
+    word = await uniformWord64R(9, gen)  #62 (line in Coconut source)
+    x = await uniformDoublePositive01M(gen)  #63 (line in Coconut source)
+    return pure((dice, coin, word, x))  #64 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(roll)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(roll)  #58 (line in Coconut source)
 
 
-def test_stateful():  #50 (line in Coconut source)
-    expected, final = runStateGen(g, roll)  #51 (line in Coconut source)
-    assert expected[0] == uniformListR(2, (1, 6), g)[0] and 0 < expected[-1] <= 1  #52 (line in Coconut source)
-    assert runSTGen(g, roll) == (expected, final) and runStateGen_(g, roll) == expected  #53 (line in Coconut source)
-    assert [(unIO)(((bind)(newGen(g), roll))) for newGen in (newIOGenM, newAtomicGenM)] == [expected,] * 2  #54 (line in Coconut source)
-    assert (unIO)(atomically((bind)(newTGenM(g), roll))) == expected  #55 (line in Coconut source)
-    io_gen = (unIO)(newIOGenM(mkStdGen(0)))  #56 (line in Coconut source)
-    assert (unIO)(withMutableGen(io_gen, g, roll)) == (expected, final)  #57 (line in Coconut source)
-    assert (unIO)(withSeedMutableGen(io_gen, toSeed(g), roll)) == (expected, toSeed(final))  #58 (line in Coconut source)
-    assert (unIO)(freezeGen(io_gen)) == mkStdGen(0)  #59 (line in Coconut source)
-    (unIO)(overwriteGen(io_gen, g))  #60 (line in Coconut source)
-    assert ((unIO)(splitGenM(io_gen)), (unIO)(freezeGen(io_gen))) == split(g)[::-1]  #61 (line in Coconut source)
-    assert sorted((unIO)(uniformShuffleListM("abc", globalStdGen))) == ["a", "b", "c"]  #62 (line in Coconut source)
+def test_stateful():  #67 (line in Coconut source)
+    expected, final = runStateGen(g, roll)  #68 (line in Coconut source)
+    assert expected[0] == uniformListR(2, (1, 6), g)[0] and 0 < expected[-1] <= 1  #69 (line in Coconut source)
+    assert runSTGen(g, roll) == (expected, final) and runStateGen_(g, roll) == expected  #70 (line in Coconut source)
+    assert (  #71 (line in Coconut source)
+        [(unIO)(((bind)(newGen(g), roll))) for newGen in (newIOGenM, newAtomicGenM)]  #72 (line in Coconut source)
+        == [expected,] * 2)  #73 (line in Coconut source)
+    assert (unIO)(atomically((bind)(newTGenM(g), roll))) == expected  #75 (line in Coconut source)
+    io_gen = (unIO)(newIOGenM(mkStdGen(0)))  #76 (line in Coconut source)
+    assert (unIO)(withMutableGen(io_gen, g, roll)) == (expected, final)  #77 (line in Coconut source)
+    assert (unIO)(withSeedMutableGen(io_gen, toSeed(g), roll)) == (  #78 (line in Coconut source)
+        expected, toSeed(final))  #79 (line in Coconut source)
+    assert (unIO)(freezeGen(io_gen)) == mkStdGen(0)  #81 (line in Coconut source)
+    (unIO)(overwriteGen(io_gen, g))  #82 (line in Coconut source)
+    assert ((unIO)(splitGenM(io_gen)), (unIO)(freezeGen(io_gen))) == split(g)[::-1]  #83 (line in Coconut source)
+    assert sorted((unIO)(uniformShuffleListM("abc", globalStdGen))) == ["a", "b", "c"]  #84 (line in Coconut source)
 
-    @do  #64 (line in Coconut source)
-    async def in_io(gen) -> T.Any:  #65 (line in Coconut source)
-        n = await uniformRM((1, 6), gen)  #66 (line in Coconut source)
-        await liftIO(IO(lambda: n))  #67 (line in Coconut source)
-        return pure(n)  #68 (line in Coconut source)
+    @do  #86 (line in Coconut source)
+    async def in_io(gen) -> T.Any:  #87 (line in Coconut source)
+        n = await uniformRM((1, 6), gen)  #88 (line in Coconut source)
+        await liftIO(IO(lambda: n))  #89 (line in Coconut source)
+        return pure(n)  #90 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(in_io, None, lambda: {"T": lambda: T})  #64 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(in_io, None, lambda: {"T": lambda: T})  #86 (line in Coconut source)
 
 
-    assert (unIO)(runStateGenT_(g, in_io)) == randomR((1, 6), g)[0]  #70 (line in Coconut source)
+    assert (unIO)(runStateGenT_(g, in_io)) == randomR((1, 6), g)[0]  #92 (line in Coconut source)

@@ -25,7 +25,9 @@ class ScrubbedBytes(bytes):
     """
 
     def __eq__(self, other: object) -> bool =
-        other `isinstance` bytes and _hmac.compare_digest(bytes(self), bytes(T.cast(bytes, other)))
+        other `isinstance` bytes and _hmac.compare_digest(
+            bytes(self), bytes(T.cast(bytes, other))
+        )
 
     def __ne__(self, other: object) -> bool = not self == other
 
@@ -39,7 +41,9 @@ class ScrubbedBytes(bytes):
 
     def __bytes__(self) -> bytes = b"".join([memoryview(self)])
 
-    def __mappend__(self, other: ByteArrayAccess) -> ScrubbedBytes = ScrubbedBytes(append(self, other))
+    def __mappend__(self, other: ByteArrayAccess) -> ScrubbedBytes = ScrubbedBytes(
+        append(self, other)
+    )
 
 
 Bytes = bytes

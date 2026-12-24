@@ -137,7 +137,15 @@ def tR(dx: float, dy: float) -> str =
     f"t {toText(dx)},{toText(dy)} "
 
 
-def aA(rx: float, ry: float, xrot: float, largeFlag: float, sweepFlag: float, x: float, y: float) -> str =
+def aA(
+    rx: float,
+    ry: float,
+    xrot: float,
+    largeFlag: float,
+    sweepFlag: float,
+    x: float,
+    y: float,
+) -> str =
     """
     aA :: RealFloat a => a -> a -> a -> a -> a -> a -> a -> Text
     -- draws an arc of an ellipse
@@ -145,7 +153,15 @@ def aA(rx: float, ry: float, xrot: float, largeFlag: float, sweepFlag: float, x:
     f"A {toText(rx)},{toText(ry)} {toText(xrot)} {toText(largeFlag)} {toText(sweepFlag)} {toText(x)} {toText(y)} "
 
 
-def aR(rx: float, ry: float, xrot: float, largeFlag: float, sweepFlag: float, dx: float, dy: float) -> str =
+def aR(
+    rx: float,
+    ry: float,
+    xrot: float,
+    largeFlag: float,
+    sweepFlag: float,
+    dx: float,
+    dy: float,
+) -> str =
     """
     aR :: RealFloat a => a -> a -> a -> a -> a -> a -> a -> Text
     """

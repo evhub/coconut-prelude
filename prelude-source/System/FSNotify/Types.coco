@@ -25,11 +25,28 @@ union Event:
     """
     data Added(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
     data Modified(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
-    data ModifiedAttributes(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
+    data ModifiedAttributes(
+        eventPath: str,
+        eventTime: UTCTime,
+        eventIsDirectory: EventIsDirectory,
+    )
     data Removed(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
-    data WatchedDirectoryRemoved(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
-    data CloseWrite(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
-    data Unknown(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory, eventString: str)
+    data WatchedDirectoryRemoved(
+        eventPath: str,
+        eventTime: UTCTime,
+        eventIsDirectory: EventIsDirectory,
+    )
+    data CloseWrite(
+        eventPath: str,
+        eventTime: UTCTime,
+        eventIsDirectory: EventIsDirectory,
+    )
+    data Unknown(
+        eventPath: str,
+        eventTime: UTCTime,
+        eventIsDirectory: EventIsDirectory,
+        eventString: str,
+    )
 
 
 #: type EventChannel = Chan Event
@@ -75,7 +92,9 @@ union ThreadingMode:
 data WatchConfig(
     confWatchMode: WatchMode = WatchModeOS(),
     confThreadingMode: ThreadingMode = SingleThread(),
-    confOnHandlerException: Exception -> IO[T.Any] = e => putStrLn(f"fsnotify: handler threw exception: {e!r}"),
+    confOnHandlerException: Exception -> IO[T.Any] = e => putStrLn(
+        f"fsnotify: handler threw exception: {e!r}"
+    ),
 ):
     """
     data WatchConfig = WatchConfig {confWatchMode :: WatchMode, confThreadingMode :: ThreadingMode, confOnHandlerException :: SomeException -> IO ()}

@@ -10,7 +10,11 @@ from prelude.base.types import Either, Left, Right, either
 from prelude.Control.Exception import throwIO
 from prelude.System.IO.Extra import readFileUTF8, writeFileUTF8
 from prelude.Toml.Codec.Error import (
-    LoadTomlException, NotExactDecode, ParseError, TomlDecodeError, prettyTomlDecodeErrors,
+    LoadTomlException,
+    NotExactDecode,
+    ParseError,
+    TomlDecodeError,
+    prettyTomlDecodeErrors,
 )
 from prelude.Toml.Codec.Types import Codec, TomlState, _read
 from prelude.Toml.Parser import parse
@@ -19,7 +23,10 @@ from prelude.Toml.Type.TOML import TOML, nested, tomlDiff
 from prelude.Validation import Failure, Validation, validationToEither
 
 
-def runTomlCodec[A](codec: Codec[T.Any, A], toml: TOML) -> Validation[T.List[TomlDecodeError], A] =
+def runTomlCodec[A](
+    codec: Codec[T.Any, A],
+    toml: TOML,
+) -> Validation[T.List[TomlDecodeError], A] =
     """
     runTomlCodec :: TomlCodec a -> TOML -> Validation [TomlDecodeError] a
     """
@@ -33,7 +40,10 @@ def execTomlCodec[A](codec: Codec[A, T.Any], x: A) -> TOML =
     asTypeOf(codec.codecWrite(x), TomlState.__pure__(())).unTomlState(TOML())[1]
 
 
-def decodeValidation[A](codec: Codec[T.Any, A], text: str) -> Validation[T.List[TomlDecodeError], A] =
+def decodeValidation[A](
+    codec: Codec[T.Any, A],
+    text: str,
+) -> Validation[T.List[TomlDecodeError], A] =
     """
     decodeValidation :: TomlCodec a -> Text -> Validation [TomlDecodeError] a
     """

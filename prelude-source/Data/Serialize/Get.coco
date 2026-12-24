@@ -137,7 +137,9 @@ def runGetLazyState[A](m: Get[A], chunks: bytes | bytes$[]) -> Either[str, (A; b
     runGetState(m, _joined(chunks), 0)
 
 
-def _joined(chunks: bytes | bytes$[]) -> bytes = chunks if chunks `isinstance` bytes else b"".join(chunks)
+def _joined(chunks: bytes | bytes$[]) -> bytes = (
+    chunks if chunks `isinstance` bytes else b"".join(chunks)
+)
 
 
 def runGetPartial[A](m: Get[A], bs: bytes) -> Result[A] =
@@ -166,7 +168,13 @@ def ensure(n: int) -> Get[bytes] =
     -- the input that there is so far, without consuming it, which is at
     --  least n bytes; fails if there aren't that many
     """
-    Get(_Read((buf, start, end, _) => Right((buf[start:end], start)) if end - start >= n else None))
+    Get(
+        _Read(
+            (buf, start, end, _) => Right(
+                (buf[start:end], start)
+            ) if end - start >= n else None
+        )
+    )
 
 
 def uncheckedLookAhead(n: int) -> Get[bytes] =
@@ -190,7 +198,11 @@ def getBytes(n: int) -> Get[bytes] =
     getBytes :: Int -> Get ByteString
     -- the next n bytes; fails if there aren't that many
     """
-    Get(_Read(_take$(n))) if n >= 0 else Get.__fail__("getBytes: negative length requested")
+    (
+        Get(_Read(_take$(n)))
+        if n >= 0
+        else Get.__fail__("getBytes: negative length requested")
+    )
 
 
 getByteString = getBytes
@@ -263,7 +275,9 @@ def getMaybeOf[A](m: Get[A]) -> Get[Maybe[A]] =
     getMaybeOf :: Get a -> Get (Maybe a)
     -- a byte that's 0 for Nothing, and otherwise the value after it
     """
-    getWord8.__bind__(tag => Get.__pure__(nothing) if tag == 0 else asGet(m).__fmap__(Just))
+    getWord8.__bind__(
+        tag => Get.__pure__(nothing) if tag == 0 else asGet(m).__fmap__(Just)
+    )
 
 
 def getEitherOf[A, B](left: Get[A], right: Get[B]) -> Get[Either[A, B]] =
@@ -271,7 +285,9 @@ def getEitherOf[A, B](left: Get[A], right: Get[B]) -> Get[Either[A, B]] =
     getEitherOf :: Get a -> Get b -> Get (Either a b)
     -- a byte that's 0 for a Left, and then the value
     """
-    getWord8.__bind__(tag => asGet(left).__fmap__(Left) if tag == 0 else asGet(right).__fmap__(Right))
+    getWord8.__bind__(
+        tag => asGet(left).__fmap__(Left) if tag == 0 else asGet(right).__fmap__(Right)
+    )
 
 
 def getNested[A](size: Get[int], m: Get[A]) -> Get[A] =

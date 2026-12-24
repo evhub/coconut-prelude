@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd5fa0376
+# __coconut_hash__ = 0x6f6894dc
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Trace.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -159,337 +159,338 @@ class Trace(_coconut.typing.NamedTuple("Trace", [("hits", 'T.Tuple[_Hits, ...]')
 
 
     def _changed(self, func: _coconut.typing.Callable[[_Hits], _Hits]) -> Trace:  #38 (line in Coconut source)
-        return Trace((func(self._all_hits),)) if self.hits else self  #38 (line in Coconut source)
+        return (Trace((func(self._all_hits),)) if self.hits else self)  #39 (line in Coconut source)
 
 
-    def _all_hits(self, px: float, py: float, vx: float, vy: float) -> T.List[float]:  #40 (line in Coconut source)
-        return [s for hits in self.hits for s in hits(px, py, vx, vy)]  #41 (line in Coconut source)
+    def _all_hits(self, px: float, py: float, vx: float, vy: float) -> T.List[float]:  #42 (line in Coconut source)
+        return [s for hits in self.hits for s in hits(px, py, vx, vy)]  #43 (line in Coconut source)
 
 
-    @_coconut_tco  #43 (line in Coconut source)
-    def __moveOriginTo__(self, p: Point) -> Trace:  #43 (line in Coconut source)
-        dx, dy = p.unP  #44 (line in Coconut source)
-        return _coconut_tail_call_of(self._changed)(lambda hits: lambda px, py, vx, vy: hits(px + dx, py + dy, vx, vy))  #45 (line in Coconut source)
+    @_coconut_tco  #45 (line in Coconut source)
+    def __moveOriginTo__(self, p: Point) -> Trace:  #45 (line in Coconut source)
+        dx, dy = p.unP  #46 (line in Coconut source)
+        return _coconut_tail_call_of(self._changed)(lambda hits: lambda px, py, vx, vy: hits(px + dx, py + dy, vx, vy))  #47 (line in Coconut source)
 
 
-    @_coconut_tco  #47 (line in Coconut source)
-    def __transform__(self, t: Transformation) -> Trace:  #47 (line in Coconut source)
-        i = inv(t)  #48 (line in Coconut source)
-        return _coconut_tail_call_of(self._changed)(  #49 (line in Coconut source)
-            lambda hits: lambda px, py, vx, vy: hits(  #50 (line in Coconut source)
-                i.xx * px + i.xy * py + i.dx,  #51 (line in Coconut source)
-                i.yx * px + i.yy * py + i.dy,  #52 (line in Coconut source)
-                i.xx * vx + i.xy * vy,  #53 (line in Coconut source)
-                i.yx * vx + i.yy * vy))  #54 (line in Coconut source)
+    @_coconut_tco  #49 (line in Coconut source)
+    def __transform__(self, t: Transformation) -> Trace:  #49 (line in Coconut source)
+        i = inv(t)  #50 (line in Coconut source)
+        return _coconut_tail_call_of(self._changed)(  #51 (line in Coconut source)
+            lambda hits: lambda px, py, vx, vy: hits(  #52 (line in Coconut source)
+                i.xx * px + i.xy * py + i.dx,  #53 (line in Coconut source)
+                i.yx * px + i.yy * py + i.dy,  #54 (line in Coconut source)
+                i.xx * vx + i.xy * vy,  #55 (line in Coconut source)
+                i.yx * vx + i.yy * vy))  #56 (line in Coconut source)
 
 
-    def __getTrace__(self) -> Trace:  #58 (line in Coconut source)
-        return self  #58 (line in Coconut source)
+    def __getTrace__(self) -> Trace:  #60 (line in Coconut source)
+        return self  #60 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #60 (line in Coconut source)
-        return "<trace>"  #60 (line in Coconut source)
+    def __repr__(self) -> str:  #62 (line in Coconut source)
+        return "<trace>"  #62 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('hits',))  #60 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('hits',))  #62 (line in Coconut source)
 
-emptyTrace = Trace(())  #63 (line in Coconut source)
+emptyTrace = Trace(())  #65 (line in Coconut source)
 
 
-def appTrace(trace: Trace, p: Point, v: Vector) -> T.List[float]:  #66 (line in Coconut source)
+def appTrace(trace: Trace, p: Point, v: Vector) -> T.List[float]:  #68 (line in Coconut source)
     """
     appTrace :: Trace v n -> Point v n -> v n -> SortedList n
     -- how many times v from p each edge is, in order
-    """  #70 (line in Coconut source)
-    return sorted(trace._all_hits(p.unP.x, p.unP.y, v.x, v.y))  #71 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return sorted(trace._all_hits(p.unP.x, p.unP.y, v.x, v.y))  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(appTrace)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(appTrace)  #68 (line in Coconut source)
 
 
-def mkTrace(func: _coconut.typing.Callable[[Point, Vector], _coconut.typing.Iterable[float]]) -> Trace:  #74 (line in Coconut source)
+def mkTrace(func: _coconut.typing.Callable[[Point, Vector], _coconut.typing.Iterable[float]]) -> Trace:  #76 (line in Coconut source)
     """
     mkTrace :: (Point v n -> v n -> SortedList n) -> Trace v n
-    """  #77 (line in Coconut source)
-    return Trace((lambda px, py, vx, vy: list(func(P(V2(px, py)), V2(vx, vy))),))  #78 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return Trace((lambda px, py, vx, vy: list(func(P(V2(px, py)), V2(vx, vy))),))  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkTrace)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkTrace)  #76 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #81 (line in Coconut source)
-    @_coconut_tco  #81 (line in Coconut source)
-    def getTrace(x: T.Any) -> Trace:  #81 (line in Coconut source)
+if TYPE_CHECKING:  #83 (line in Coconut source)
+    @_coconut_tco  #83 (line in Coconut source)
+    def getTrace(x: T.Any) -> Trace:  #83 (line in Coconut source)
         """
     getTrace :: Traced a => a -> Trace (V a) (N a)
-    """  #81 (line in Coconut source)
+    """  #83 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, TransInv, 'TransInv', 1)  # type: _coconut_matched_fields  #88 (line in Coconut source)
-        _coconut_case_item_0 = x  #86 (line in Coconut source)
-        if _coconut.bool():  #86 (line in Coconut source)
-            _coconut_case_x_0 = _coconut_sentinel  #86 (line in Coconut source)
-            return method(_coconut_case_x_0, "__getTrace__")()  #86 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Point, _coconut.typing.cast(Point, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #87 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_0):  #87 (line in Coconut source)
-            return emptyTrace  #87 (line in Coconut source)
-        if _coconut.isinstance(x, TransInv):  #88 (line in Coconut source)
-            _coconut_case_x_1 = _coconut.fields_of(TransInv)(x)[0]  #88 (line in Coconut source)
-            return getTrace(_coconut_case_x_1)  #88 (line in Coconut source)
-        _coconut_case_instance_1 = _coconut.instance_of(T.Mapping, _coconut.typing.cast(T.Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #89 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_1):  #89 (line in Coconut source)
-            _coconut_case_xs_0 = _coconut_sentinel  #89 (line in Coconut source)
-            return getTrace([*_coconut_case_xs_0.values(),])  #89 (line in Coconut source)
-        _coconut_case_xs_1 = _coconut_sentinel  #90 (line in Coconut source)
-        if (isinstance)(_coconut_case_xs_1, (list, set, frozenset)) or _is_plain_tuple(_coconut_case_xs_1):  #90 (line in Coconut source)
-            return reduce(lambda x, y: x.__mappend__(y), map(getTrace, _coconut_case_xs_1), emptyTrace)  #91 (line in Coconut source)
-        _coconut_case_x_2 = _coconut_sentinel  #92 (line in Coconut source)
-        return noInstance("Traced", _coconut_case_x_2)  #92 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, TransInv, 'TransInv', 1)  # type: _coconut_matched_fields  #90 (line in Coconut source)
+        _coconut_case_item_0 = x  #88 (line in Coconut source)
+        if _coconut.bool():  #88 (line in Coconut source)
+            _coconut_case_x_0 = _coconut_sentinel  #88 (line in Coconut source)
+            return method(_coconut_case_x_0, "__getTrace__")()  #88 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Point, _coconut.typing.cast(Point, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #89 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_0):  #89 (line in Coconut source)
+            return emptyTrace  #89 (line in Coconut source)
+        if _coconut.isinstance(x, TransInv):  #90 (line in Coconut source)
+            _coconut_case_x_1 = _coconut.fields_of(TransInv)(x)[0]  #90 (line in Coconut source)
+            return getTrace(_coconut_case_x_1)  #90 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(T.Mapping, _coconut.typing.cast(T.Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #91 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_1):  #91 (line in Coconut source)
+            _coconut_case_xs_0 = _coconut_sentinel  #91 (line in Coconut source)
+            return getTrace([*_coconut_case_xs_0.values(),])  #91 (line in Coconut source)
+        _coconut_case_xs_1 = _coconut_sentinel  #92 (line in Coconut source)
+        if (isinstance)(_coconut_case_xs_1, (list, set, frozenset)) or _is_plain_tuple(_coconut_case_xs_1):  #92 (line in Coconut source)
+            return reduce(lambda x, y: x.__mappend__(y), map(getTrace, _coconut_case_xs_1), emptyTrace)  #93 (line in Coconut source)
+        _coconut_case_x_2 = _coconut_sentinel  #94 (line in Coconut source)
+        return noInstance("Traced", _coconut_case_x_2)  #94 (line in Coconut source)
 
 
-else:  #81 (line in Coconut source)
-    @_coconut_tco  #81 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'Trace'})  #84 (line in Coconut source)
-    def getTrace(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #81 (line in Coconut source)
+else:  #83 (line in Coconut source)
+    @_coconut_tco  #83 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'Trace'})  #86 (line in Coconut source)
+    def getTrace(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #83 (line in Coconut source)
         """
     getTrace :: Traced a => a -> Trace (V a) (N a)
-    """  #81 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #81 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #81 (line in Coconut source)
-        while True:  #81 (line in Coconut source)
+    """  #83 (line in Coconut source)
+        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #83 (line in Coconut source)
+            return (_coconut_match_args, _coconut_match_kwargs,)  #83 (line in Coconut source)
+        while True:  #83 (line in Coconut source)
 
-            _coconut_match_check_0 = False  # type: _coconut.bool  #81 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #81 (line in Coconut source)
+            _coconut_match_check_0 = False  # type: _coconut.bool  #83 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #83 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #81 (line in Coconut source)
-            _coconut_match_kwargs_store = _coconut_match_kwargs  #81 (line in Coconut source)
-            if not _coconut_match_check_0:  #86 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #86 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #86 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #86 (line in Coconut source)
-                    if (defines)(_coconut_match_temp_0, "__getTrace__"):  #86 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_0  #86 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #86 (line in Coconut source)
-                            _coconut_match_check_0 = True  #86 (line in Coconut source)
-                if _coconut_match_check_0:  #86 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #86 (line in Coconut source)
-
-                    return _coconut_tail_call_of(method(x, "__getTrace__"))()  #86 (line in Coconut source)
-
-            if not _coconut_match_check_0:  #87 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #87 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #87 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[0]  #87 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_1, Point):  #87 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #87 (line in Coconut source)
-                            _coconut_match_check_0 = True  #87 (line in Coconut source)
-                if _coconut_match_check_0:  #87 (line in Coconut source)
-
-                    return emptyTrace  #87 (line in Coconut source)
-
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #83 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #83 (line in Coconut source)
             if not _coconut_match_check_0:  #88 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #88 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #88 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[0]  #88 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_2, TransInv):  #88 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, TransInv, 'TransInv', 1)  # type: _coconut_matched_fields  #88 (line in Coconut source)
-                        if _coconut_match_temp_3 is not None:  #88 (line in Coconut source)
-                            _coconut_match_set_name_x = _coconut_match_temp_3[0]  #88 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #88 (line in Coconut source)
-                                _coconut_match_check_0 = True  #88 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #88 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #88 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #88 (line in Coconut source)
+                    if (defines)(_coconut_match_temp_0, "__getTrace__"):  #88 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_0  #88 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #88 (line in Coconut source)
+                            _coconut_match_check_0 = True  #88 (line in Coconut source)
                 if _coconut_match_check_0:  #88 (line in Coconut source)
                     x = _coconut_match_set_name_x  #88 (line in Coconut source)
 
-                    try:  #88 (line in Coconut source)
-                        _coconut_tre_check_0 = getTrace is _coconut_recursive_func_0  #88 (line in Coconut source)
-                    except _coconut.NameError:  #88 (line in Coconut source)
-                        _coconut_tre_check_0 = False  #88 (line in Coconut source)
-                    if _coconut_tre_check_0:  #88 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(x)  #88 (line in Coconut source)
-                        continue  #88 (line in Coconut source)
-                    else:  #88 (line in Coconut source)
-                        return _coconut_tail_call_of(getTrace)(x)  #88 (line in Coconut source)
-
+                    return _coconut_tail_call_of(method(x, "__getTrace__"))()  #88 (line in Coconut source)
 
             if not _coconut_match_check_0:  #89 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #89 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("xs" in _coconut_match_kwargs)):  #89 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #89 (line in Coconut source)
-                    if (isinstance)(_coconut_match_temp_4, T.Mapping):  #89 (line in Coconut source)
-                        _coconut_match_set_name_xs = _coconut_match_temp_4  #89 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #89 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #89 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[0]  #89 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_1, Point):  #89 (line in Coconut source)
                         if not _coconut_match_kwargs:  #89 (line in Coconut source)
                             _coconut_match_check_0 = True  #89 (line in Coconut source)
                 if _coconut_match_check_0:  #89 (line in Coconut source)
-                    xs = _coconut_match_set_name_xs  #89 (line in Coconut source)
 
-                    try:  #89 (line in Coconut source)
-                        _coconut_tre_check_0 = getTrace is _coconut_recursive_func_0  #89 (line in Coconut source)
-                    except _coconut.NameError:  #89 (line in Coconut source)
-                        _coconut_tre_check_0 = False  #89 (line in Coconut source)
-                    if _coconut_tre_check_0:  #89 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0([*xs.values(),])  #89 (line in Coconut source)
-                        continue  #89 (line in Coconut source)
-                    else:  #89 (line in Coconut source)
-                        return _coconut_tail_call_of(getTrace)([*xs.values(),])  #89 (line in Coconut source)
-
+                    return emptyTrace  #89 (line in Coconut source)
 
             if not _coconut_match_check_0:  #90 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #90 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("xs" in _coconut_match_kwargs)):  #90 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #90 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_5  #90 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #90 (line in Coconut source)
-                        _coconut_match_check_0 = True  #90 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #90 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #90 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0]  #90 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_2, TransInv):  #90 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, TransInv, 'TransInv', 1)  # type: _coconut_matched_fields  #90 (line in Coconut source)
+                        if _coconut_match_temp_3 is not None:  #90 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_match_temp_3[0]  #90 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #90 (line in Coconut source)
+                                _coconut_match_check_0 = True  #90 (line in Coconut source)
                 if _coconut_match_check_0:  #90 (line in Coconut source)
-                    xs = _coconut_match_set_name_xs  #90 (line in Coconut source)
-                    if (isinstance)(xs, (list, set, frozenset)) or _is_plain_tuple(xs):  #90 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #90 (line in Coconut source)
 
-                        return reduce(lambda x, y: x.__mappend__(y), map(getTrace, xs), emptyTrace)  #91 (line in Coconut source)
+                    try:  #90 (line in Coconut source)
+                        _coconut_tre_check_0 = getTrace is _coconut_recursive_func_0  #90 (line in Coconut source)
+                    except _coconut.NameError:  #90 (line in Coconut source)
+                        _coconut_tre_check_0 = False  #90 (line in Coconut source)
+                    if _coconut_tre_check_0:  #90 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(x)  #90 (line in Coconut source)
+                        continue  #90 (line in Coconut source)
                     else:  #90 (line in Coconut source)
-                        _coconut_match_check_0 = False  #90 (line in Coconut source)
+                        return _coconut_tail_call_of(getTrace)(x)  #90 (line in Coconut source)
+
+
+            if not _coconut_match_check_0:  #91 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #91 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("xs" in _coconut_match_kwargs)):  #91 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #91 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_4, T.Mapping):  #91 (line in Coconut source)
+                        _coconut_match_set_name_xs = _coconut_match_temp_4  #91 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #91 (line in Coconut source)
+                            _coconut_match_check_0 = True  #91 (line in Coconut source)
+                if _coconut_match_check_0:  #91 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #91 (line in Coconut source)
+
+                    try:  #91 (line in Coconut source)
+                        _coconut_tre_check_0 = getTrace is _coconut_recursive_func_0  #91 (line in Coconut source)
+                    except _coconut.NameError:  #91 (line in Coconut source)
+                        _coconut_tre_check_0 = False  #91 (line in Coconut source)
+                    if _coconut_tre_check_0:  #91 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0([*xs.values(),])  #91 (line in Coconut source)
+                        continue  #91 (line in Coconut source)
+                    else:  #91 (line in Coconut source)
+                        return _coconut_tail_call_of(getTrace)([*xs.values(),])  #91 (line in Coconut source)
+
 
             if not _coconut_match_check_0:  #92 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #92 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #92 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #92 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_6  #92 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #92 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("xs" in _coconut_match_kwargs)):  #92 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #92 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_5  #92 (line in Coconut source)
                     if not _coconut_match_kwargs:  #92 (line in Coconut source)
                         _coconut_match_check_0 = True  #92 (line in Coconut source)
                 if _coconut_match_check_0:  #92 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #92 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #92 (line in Coconut source)
+                    if (isinstance)(xs, (list, set, frozenset)) or _is_plain_tuple(xs):  #92 (line in Coconut source)
 
-                    return _coconut_tail_call_of(noInstance)("Traced", x)  #92 (line in Coconut source)
+                        return reduce(lambda x, y: x.__mappend__(y), map(getTrace, xs), emptyTrace)  #93 (line in Coconut source)
+                    else:  #92 (line in Coconut source)
+                        _coconut_match_check_0 = False  #92 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #94 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #94 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #94 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #94 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_6  #94 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #94 (line in Coconut source)
+                        _coconut_match_check_0 = True  #94 (line in Coconut source)
+                if _coconut_match_check_0:  #94 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #94 (line in Coconut source)
+
+                    return _coconut_tail_call_of(noInstance)("Traced", x)  #94 (line in Coconut source)
 
 
 
-            if _coconut_match_check_0 is False:  #81 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def getTrace:', _coconut_match_args, _coconut_match_kwargs)  #81 (line in Coconut source)
-            return None  #81 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #83 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def getTrace:', _coconut_match_args, _coconut_match_kwargs)  #83 (line in Coconut source)
+            return None  #83 (line in Coconut source)
 
-    _coconut_recursive_func_0 = getTrace  #81 (line in Coconut source)
+    _coconut_recursive_func_0 = getTrace  #83 (line in Coconut source)
 
 
 
-@_coconut_tco  #95 (line in Coconut source)
-def getRayTrace(x: T.Any) -> Trace:  #95 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def getRayTrace(x: T.Any) -> Trace:  #97 (line in Coconut source)
     """
     getRayTrace :: Traced a => a -> Trace (V a) (N a)
     -- without what's behind the point
-    """  #99 (line in Coconut source)
-    return _coconut_tail_call_of(getTrace(x)._changed)(lambda hits: lambda px, py, vx, vy: [s for s in hits(px, py, vx, vy) if s >= 0])  #100 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    return _coconut_tail_call_of(getTrace(x)._changed)(  #102 (line in Coconut source)
+        lambda hits: lambda px, py, vx, vy: [s for s in hits(px, py, vx, vy) if s >= 0])  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRayTrace)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRayTrace)  #97 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def traceV(p: Point, v: Vector, x: T.Any) -> Maybe[Vector]:  #103 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def traceV(p: Point, v: Vector, x: T.Any) -> Maybe[Vector]:  #107 (line in Coconut source)
     """
     traceV :: Traced a => Point v n -> v n -> a -> Maybe (v n)
     -- the vector from p to the first edge on the line, which can be behind it
-    """  #107 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda s: v * s,  #108 (line in Coconut source)
-        (listToMaybe)(  #110 (line in Coconut source)
-        appTrace(getTrace(x), p, v)))  #109 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda s: v * s,  #112 (line in Coconut source)
+        (listToMaybe)(  #114 (line in Coconut source)
+        appTrace(getTrace(x), p, v)))  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceV)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceV)  #107 (line in Coconut source)
 
 
-@_coconut_tco  #115 (line in Coconut source)
-def traceP(p: Point, v: Vector, x: T.Any) -> Maybe[Point]:  #115 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
+def traceP(p: Point, v: Vector, x: T.Any) -> Maybe[Point]:  #119 (line in Coconut source)
     """
     traceP :: Traced a => Point v n -> v n -> a -> Maybe (Point v n)
-    """  #118 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda u: (_coconut_op_U2e_U2b_U5e)(p, u), traceV(p, v, x))  #119 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda u: (_coconut_op_U2e_U2b_U5e)(p, u), traceV(p, v, x))  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceP)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traceP)  #119 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
-def maxTraceV(p: Point, v: Vector, x: T.Any) -> Maybe[Vector]:  #122 (line in Coconut source)
+@_coconut_tco  #126 (line in Coconut source)
+def maxTraceV(p: Point, v: Vector, x: T.Any) -> Maybe[Vector]:  #126 (line in Coconut source)
     """
     maxTraceV :: Traced a => Point v n -> v n -> a -> Maybe (v n)
     -- the vector from p to the last edge on the line
-    """  #126 (line in Coconut source)
-    return _coconut_tail_call_of(traceV)(p, -v, x)  #127 (line in Coconut source)
+    """  #130 (line in Coconut source)
+    return _coconut_tail_call_of(traceV)(p, -v, x)  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxTraceV)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxTraceV)  #126 (line in Coconut source)
 
 
-@_coconut_tco  #130 (line in Coconut source)
-def maxTraceP(p: Point, v: Vector, x: T.Any) -> Maybe[Point]:  #130 (line in Coconut source)
+@_coconut_tco  #134 (line in Coconut source)
+def maxTraceP(p: Point, v: Vector, x: T.Any) -> Maybe[Point]:  #134 (line in Coconut source)
     """
     maxTraceP :: Traced a => Point v n -> v n -> a -> Maybe (Point v n)
-    """  #133 (line in Coconut source)
-    return _coconut_tail_call_of(traceP)(p, -v, x)  #134 (line in Coconut source)
+    """  #137 (line in Coconut source)
+    return _coconut_tail_call_of(traceP)(p, -v, x)  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxTraceP)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxTraceP)  #134 (line in Coconut source)
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def rayTraceV(p: Point, v: Vector, x: T.Any) -> Maybe[Vector]:  #137 (line in Coconut source)
+@_coconut_tco  #141 (line in Coconut source)
+def rayTraceV(p: Point, v: Vector, x: T.Any) -> Maybe[Vector]:  #141 (line in Coconut source)
     """
     rayTraceV :: Traced a => Point v n -> v n -> a -> Maybe (v n)
     -- to the first edge that's in the direction of v
-    """  #141 (line in Coconut source)
-    return _coconut_tail_call_of(traceV)(p, v, getRayTrace(x))  #142 (line in Coconut source)
+    """  #145 (line in Coconut source)
+    return _coconut_tail_call_of(traceV)(p, v, getRayTrace(x))  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rayTraceV)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rayTraceV)  #141 (line in Coconut source)
 
 
-@_coconut_tco  #145 (line in Coconut source)
-def rayTraceP(p: Point, v: Vector, x: T.Any) -> Maybe[Point]:  #145 (line in Coconut source)
+@_coconut_tco  #149 (line in Coconut source)
+def rayTraceP(p: Point, v: Vector, x: T.Any) -> Maybe[Point]:  #149 (line in Coconut source)
     """
     rayTraceP :: Traced a => Point v n -> v n -> a -> Maybe (Point v n)
-    """  #148 (line in Coconut source)
-    return _coconut_tail_call_of(traceP)(p, v, getRayTrace(x))  #149 (line in Coconut source)
+    """  #152 (line in Coconut source)
+    return _coconut_tail_call_of(traceP)(p, v, getRayTrace(x))  #153 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rayTraceP)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rayTraceP)  #149 (line in Coconut source)
 
 
-@_coconut_tco  #152 (line in Coconut source)
-def maxRayTraceV(p: Point, v: Vector, x: T.Any) -> Maybe[Vector]:  #152 (line in Coconut source)
+@_coconut_tco  #156 (line in Coconut source)
+def maxRayTraceV(p: Point, v: Vector, x: T.Any) -> Maybe[Vector]:  #156 (line in Coconut source)
     """
     maxRayTraceV :: Traced a => Point v n -> v n -> a -> Maybe (v n)
     -- to the last edge that's in the direction of v
-    """  #156 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda s: v * s,  #157 (line in Coconut source)
-        (listToMaybe)(  #159 (line in Coconut source)
-        appTrace(getRayTrace(x), p, v)[::-1]))  #158 (line in Coconut source)
+    """  #160 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda s: v * s,  #161 (line in Coconut source)
+        (listToMaybe)(  #163 (line in Coconut source)
+        appTrace(getRayTrace(x), p, v)[::-1]))  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxRayTraceV)  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxRayTraceV)  #156 (line in Coconut source)
 
 
-@_coconut_tco  #164 (line in Coconut source)
-def maxRayTraceP(p: Point, v: Vector, x: T.Any) -> Maybe[Point]:  #164 (line in Coconut source)
+@_coconut_tco  #168 (line in Coconut source)
+def maxRayTraceP(p: Point, v: Vector, x: T.Any) -> Maybe[Point]:  #168 (line in Coconut source)
     """
     maxRayTraceP :: Traced a => Point v n -> v n -> a -> Maybe (Point v n)
-    """  #167 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda u: (_coconut_op_U2e_U2b_U5e)(p, u), maxRayTraceV(p, v, x))  #168 (line in Coconut source)
+    """  #171 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda u: (_coconut_op_U2e_U2b_U5e)(p, u), maxRayTraceV(p, v, x))  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxRayTraceP)  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxRayTraceP)  #168 (line in Coconut source)
 
 
-__all__ = [  #171 (line in Coconut source)
-    "Trace",  #172 (line in Coconut source)
-    "emptyTrace",  #173 (line in Coconut source)
-    "appTrace",  #174 (line in Coconut source)
-    "mkTrace",  #175 (line in Coconut source)
-    "getTrace",  #176 (line in Coconut source)
-    "getRayTrace",  #177 (line in Coconut source)
-    "traceV",  #178 (line in Coconut source)
-    "traceP",  #179 (line in Coconut source)
-    "maxTraceV",  #180 (line in Coconut source)
-    "maxTraceP",  #181 (line in Coconut source)
-    "rayTraceV",  #182 (line in Coconut source)
-    "rayTraceP",  #183 (line in Coconut source)
-    "maxRayTraceV",  #184 (line in Coconut source)
-    "maxRayTraceP"]  #185 (line in Coconut source)
+__all__ = [  #175 (line in Coconut source)
+    "Trace",  #176 (line in Coconut source)
+    "emptyTrace",  #177 (line in Coconut source)
+    "appTrace",  #178 (line in Coconut source)
+    "mkTrace",  #179 (line in Coconut source)
+    "getTrace",  #180 (line in Coconut source)
+    "getRayTrace",  #181 (line in Coconut source)
+    "traceV",  #182 (line in Coconut source)
+    "traceP",  #183 (line in Coconut source)
+    "maxTraceV",  #184 (line in Coconut source)
+    "maxTraceP",  #185 (line in Coconut source)
+    "rayTraceV",  #186 (line in Coconut source)
+    "rayTraceP",  #187 (line in Coconut source)
+    "maxRayTraceV",  #188 (line in Coconut source)
+    "maxRayTraceP"]  #189 (line in Coconut source)

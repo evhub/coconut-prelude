@@ -89,7 +89,10 @@ data Imported(importStack: Import[], nested: T.Any):
     """
 
     def __str__(self) -> str:
-        chain_ = "\n".join(f"{'  ' * i}↳ {prettyImport(import_)}" for i, import_ in enumerate(self.importStack))
+        chain_ = "\n".join(
+            f"{'  ' * i}↳ {prettyImport(import_)}"
+            for i, import_ in enumerate(self.importStack)
+        )
         return f"\n{chain_}\n\n{self.nested}" if chain_ else str(self.nested)
 
 
@@ -112,7 +115,10 @@ class MissingImports(Exception):
 
 def _is_final(err: MissingImports) -> bool =
     """Whether this is something that ? doesn't go on from, since something was there, but it was wrong."""
-    any(error.nested `isinstance` (TypeError_, ParseError, Cycle, HashMismatch) for error in err.errors)
+    any(
+        error.nested `isinstance` (TypeError_, ParseError, Cycle, HashMismatch)
+        for error in err.errors
+    )
 
 
 # Statuses:
@@ -200,7 +206,9 @@ def _alternative(status: Status, e: Expr, first: MissingImports) -> Expr:
     try:
         return _loaded(status, e)
     except MissingImports as err:
-        raise (err if _is_final(err) else MissingImports(*first.errors, *err.errors)) from None
+        raise (
+            err if _is_final(err) else MissingImports(*first.errors, *err.errors)
+        ) from None
 
 
 def _failed_import(status: Status, failure: T.Any) -> MissingImports =
@@ -228,7 +236,11 @@ def _imported(status: Status, import_: Import) -> Expr:
 
 
 def _cache_file(hash_: bytes) -> str =
-    _os.path.join(_os.environ.get("XDG_CACHE_HOME") or _os.path.expanduser("~/.cache"), "dhall", f"1220{hash_.hex()}")
+    _os.path.join(
+        _os.environ.get("XDG_CACHE_HOME") or _os.path.expanduser("~/.cache"),
+        "dhall",
+        f"1220{hash_.hex()}",
+    )
 
 
 def _from_cache(status: Status, child: Import) -> Expr:
@@ -338,13 +350,16 @@ case def _location:
     case(Missing()) = Field(_LOCATION, "Missing")
     case(Env(name)) = App(Field(_LOCATION, "Environment"), TextLit((), name))
     case(tp) = App(
-        Field(_LOCATION, "Local" if tp `isinstance` Local else "Remote"), TextLit((), prettyImport(Import(tp)))
+        Field(_LOCATION, "Local" if tp `isinstance` Local else "Remote"),
+        TextLit((), prettyImport(Import(tp))),
     )
 
 
 def _path_of(tp: Local) -> str =
     """The path of a file."""
-    _os.path.join(_os.path.expanduser("~") if tp.prefix == "~" else tp.prefix or _os.sep, *tp.path)
+    _os.path.join(
+        _os.path.expanduser("~") if tp.prefix == "~" else tp.prefix or _os.sep, *tp.path
+    )
 
 
 def _text_of(status: Status, tp: ImportType) -> str:
@@ -365,7 +380,11 @@ case def _bytes_of:
     case(status, Env(name)):
         if name not in _os.environ:
             raise _failed_import(status, MissingEnvironmentVariable(name))
-        return _os.environb[name.encode("utf-8")] if _os.supports_bytes_environ else _os.environ[name].encode("utf-8")
+        return (
+            _os.environb[name.encode("utf-8")]
+            if _os.supports_bytes_environ
+            else _os.environ[name].encode("utf-8")
+        )
     case(status, Remote(_, _, _, _, _) as url) = _remote(status, url)
     case(_, Missing()):
         raise MissingImports()
@@ -375,16 +394,22 @@ case def _bytes_of:
 
 
 def _remote(status: Status, url: Remote) -> bytes:
-    headers = dict((_header_list(url.headers) :: _origin_headers(status).get(_host(url), ())))
+    headers = dict(
+        (_header_list(url.headers) :: _origin_headers(status).get(_host(url), ()))
+    )
     fetch = status.readRemote if status.readRemote is not None else _read_http$(status)
     body, allowed = fetch(url, [*headers.items()])
     parent = status.stack[1].type
-    if parent `isinstance` Remote and not _may_import(allowed, _origin(parent), _origin(url)):
+    if parent `isinstance` Remote and not _may_import(
+        allowed, _origin(parent), _origin(url)
+    ):
         raise _failed_import(status, NotCORSCompliant(allowed, _origin(parent)))
     return body
 
 
-def _may_import(allowed: str[], parent: str, child: str) -> bool = parent == child or [*allowed] in (["*"], [parent])
+def _may_import(allowed: str[], parent: str, child: str) -> bool = (
+    parent == child or [*allowed] in (["*"], [parent])
+)
 
 
 def _origin(url: Remote) -> str = f"{url.scheme}://{url.authority}"
@@ -393,7 +418,11 @@ def _origin(url: Remote) -> str = f"{url.scheme}://{url.authority}"
 def _host(url: Remote) -> str:
     """The host and port that headers are for."""
     host = url.authority.rpartition("@")[2]
-    return host if host.rpartition("]")[2].count(":") else f"{host}:{443 if url.scheme == 'https' else 80}"
+    return (
+        host
+        if host.rpartition("]")[2].count(":")
+        else f"{host}:{443 if url.scheme == 'https' else 80}"
+    )
 
 
 def _read_http(status: Status, url: Remote, headers: Headers) -> (bytes; str[]):
@@ -408,13 +437,22 @@ def _read_http(status: Status, url: Remote, headers: Headers) -> (bytes; str[]):
         raise _failed_import(status, HTTPFailure(where, str(err))) from None
     if res.responseStatus.statusCode >= 300:
         raise _failed_import(status, HTTPFailure(where, f"HTTP status {res.responseStatus.statusCode}"))
-    return (res.responseBody, [x.decode() for name, x in res.responseHeaders if name == "Access-Control-Allow-Origin"])
+    return (
+        res.responseBody,
+        [
+            x.decode()
+            for name, x in res.responseHeaders
+            if name == "Access-Control-Allow-Origin"
+        ],
+    )
 
 
 # Headers:
 
 
-def _entries_type(key: str, value: str) -> Expr = App(List, Record({key: Text, value: Text}))
+def _entries_type(key: str, value: str) -> Expr = App(
+    List, Record({key: Text, value: Text})
+)
 
 
 _HEADERS_TYPE = _entries_type("mapKey", "mapValue")
@@ -437,7 +475,11 @@ def _with_headers(status: Status, import_: Import) -> Import:
 
 def _entries(e: T.Any) -> ((str; Expr))[]:
     """The entries of a list of records, in its normal form."""
-    fields = [[*x.fields.values()] for x in T.cast(T.Any, e).items] if e `isinstance` ListLit else []
+    fields = (
+        [[*x.fields.values()] for x in T.cast(T.Any, e).items]
+        if e `isinstance` ListLit
+        else []
+    )
     return [(key.end, value) for key, value in fields if key `isinstance` TextLit]
 
 
@@ -451,9 +493,13 @@ def _origin_headers(status: Status) -> T.Mapping[str, Headers]:
     if "headers" not in status.originHeaders:
         outside = status._replace(stack=status.stack[1:])
         config = _os.environ.get("XDG_CONFIG_HOME") or _os.path.expanduser("~/.config")
-        file = canonicalized(Local("", (*config.strip("/").split("/"), "dhall", "headers.dhall")))
+        file = canonicalized(
+            Local("", (*config.strip("/").split("/"), "dhall", "headers.dhall"))
+        )
         e = _loaded(outside, reduce(Op$("?"), [
-            Embed(Import(Env("DHALL_HEADERS"))), Embed(Import(file)), ListLit(_ORIGIN_HEADERS_TYPE, ()),
+            Embed(Import(Env("DHALL_HEADERS"))),
+            Embed(Import(file)),
+            ListLit(_ORIGIN_HEADERS_TYPE, ()),
         ]))
         match typeOf(Annot(e, _ORIGIN_HEADERS_TYPE)):
             case Left(err):

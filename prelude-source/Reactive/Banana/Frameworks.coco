@@ -129,7 +129,9 @@ def execute[A](event: Event[MomentIO[A]]) -> MomentIO[Event[A]]:
     execute :: Event (MomentIO a) -> MomentIO (Event a)
     -- the results of doing the event's values when they occur, which can add to the network
     """
-    done: Event[A] = Event(step => event.at(step).__fmap__(m => unIO(runMoment(m, step))))
+    done: Event[A] = Event(
+        step => event.at(step).__fmap__(m => unIO(runMoment(m, step)))
+    )
     return atStep(step => (step.network.effects.add(done), done)[1])  # NOQA (a network is mutable)
 
 
@@ -169,7 +171,9 @@ def \compile(description: MomentIO[T.Any]) -> IO[EventNetwork]:
 
     def compiling() -> EventNetwork:
         network = Network()
-        _, actions = network.advance({}, step => unIO(runMoment(asMoment(description), step)))
+        _, actions = network.advance(
+            {}, step => unIO(runMoment(asMoment(description), step))
+        )
         consume(map(unIO, actions))
         return EventNetwork(network)
 
@@ -205,7 +209,18 @@ def getSize(network: EventNetwork) -> IO[int] =
     getSize :: EventNetwork -> IO Int
     -- how much the network remembers and does
     """
-    IO(() => sum(map(len, (network.network.latches, network.network.effects, network.network.outputs))))
+    IO(
+        () => sum(
+            map(
+                len,
+                (
+                    network.network.latches,
+                    network.network.effects,
+                    network.network.outputs,
+                ),
+            )
+        )
+    )
 
 
 # Simple use:
@@ -213,7 +228,8 @@ def getSize(network: EventNetwork) -> IO[int] =
 
 @do
 async def interpretFrameworks[A, B](
-    func: Event[A] -> MomentIO[Event[B]], inputs: Maybe[A][],
+    func: Event[A] -> MomentIO[Event[B]],
+    inputs: Maybe[A][],
 ) -> IO[T.List[Maybe[B]]]:
     """
     interpretFrameworks :: (Event a -> MomentIO (Event b)) -> [Maybe a] -> IO [Maybe b]
@@ -234,13 +250,20 @@ async def interpretFrameworks[A, B](
 
 
 @do
-async def _answer(output: T.Any, fire: Handler[T.Any], x: Maybe[T.Any]) -> IO[Maybe[T.Any]]:
+async def _answer(
+    output: T.Any,
+    fire: Handler[T.Any],
+    x: Maybe[T.Any],
+) -> IO[Maybe[T.Any]]:
     await writeIORef(output, nothing)
     await (fire(x.x) if x `isinstance` Just else IO.__pure__(()))
     return readIORef(output)
 
 
-def interpretAsHandler[A, B](func: Event[A] -> Moment[Event[B]], source: AddHandler[A]) -> AddHandler[B]:
+def interpretAsHandler[A, B](
+    func: Event[A] -> Moment[Event[B]],
+    source: AddHandler[A],
+) -> AddHandler[B]:
     """
     interpretAsHandler :: (Event a -> Moment (Event b)) -> AddHandler a -> AddHandler b
     -- a source of what comes out of the event, from a source of what comes in
@@ -248,7 +271,11 @@ def interpretAsHandler[A, B](func: Event[A] -> Moment[Event[B]], source: AddHand
 
     @do
     async def registering(handler: Handler[B]) -> IO[IO[Unit]]:
-        describing = fromAddHandler(source) `bind` func `bind` (result => reactimate(result.__fmap__(handler)))
+        describing = (
+            fromAddHandler(source)
+            `bind` func
+            `bind` (result => reactimate(result.__fmap__(handler)))
+        )
         network = await \compile(describing)
         await actuate(network)
         return pure(pause(network))

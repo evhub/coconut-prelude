@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcee08dfd
+# __coconut_hash__ = 0x964ef757
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/examples/bouncing.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -93,165 +93,169 @@ from prelude.Codec.Picture import Image  #9 (line in Coconut source)
 from prelude.Codec.Picture import LoopingForever  #9 (line in Coconut source)
 from prelude.Codec.Picture import PixelRGB8  #9 (line in Coconut source)
 from prelude.Codec.Picture import writeGifAnimation  #9 (line in Coconut source)
-from prelude.FRP.Yampa import constant  #10 (line in Coconut source)
-from prelude.FRP.Yampa import deltaEncode  #10 (line in Coconut source)
-from prelude.FRP.Yampa import edge  #10 (line in Coconut source)
-from prelude.FRP.Yampa import embed  #10 (line in Coconut source)
-from prelude.FRP.Yampa import integral  #10 (line in Coconut source)
-from prelude.FRP.Yampa import proc  #10 (line in Coconut source)
-from prelude.FRP.Yampa import SF  #10 (line in Coconut source)
-from prelude.FRP.Yampa import switch  #10 (line in Coconut source)
-from prelude.FRP.Yampa import tagWith  #10 (line in Coconut source)
-from prelude.System.Environment import getArgs  #11 (line in Coconut source)
+from prelude.FRP.Yampa import constant  #16 (line in Coconut source)
+from prelude.FRP.Yampa import deltaEncode  #16 (line in Coconut source)
+from prelude.FRP.Yampa import edge  #16 (line in Coconut source)
+from prelude.FRP.Yampa import embed  #16 (line in Coconut source)
+from prelude.FRP.Yampa import integral  #16 (line in Coconut source)
+from prelude.FRP.Yampa import proc  #16 (line in Coconut source)
+from prelude.FRP.Yampa import SF  #16 (line in Coconut source)
+from prelude.FRP.Yampa import switch  #16 (line in Coconut source)
+from prelude.FRP.Yampa import tagWith  #16 (line in Coconut source)
+from prelude.System.Environment import getArgs  #27 (line in Coconut source)
 
-if TYPE_CHECKING:  #13 (line in Coconut source)
-    Point = _coconut.TypeAliasType("Point", '(_coconut.typing.Tuple[float, float])')  # type: _coconut.typing.TypeAlias  #13 (line in Coconut source)
-else:  #13 (line in Coconut source)
-    Point = _coconut_type_alias('Point', '(_coconut.typing.Tuple[float, float])', _coconut.globals())  #13 (line in Coconut source)
+if TYPE_CHECKING:  #29 (line in Coconut source)
+    Point = _coconut.TypeAliasType("Point", '(_coconut.typing.Tuple[float, float])')  # type: _coconut.typing.TypeAlias  #29 (line in Coconut source)
+else:  #29 (line in Coconut source)
+    Point = _coconut_type_alias('Point', '(_coconut.typing.Tuple[float, float])', _coconut.globals())  #29 (line in Coconut source)
 
 
 # (in meters and seconds)
-GRAVITY = -9.8  #16 (line in Coconut source)
-WIDTH, HEIGHT = 4.0, 3.0  #17 (line in Coconut source)
-RADIUS = 0.2  #18 (line in Coconut source)
+GRAVITY = -9.8  #32 (line in Coconut source)
+WIDTH, HEIGHT = 4.0, 3.0  #33 (line in Coconut source)
+RADIUS = 0.2  #34 (line in Coconut source)
 
-COLORS = [PixelRGB8(225, 87, 89), PixelRGB8(78, 121, 167), PixelRGB8(242, 142, 43)]  #20 (line in Coconut source)
-SKY, SHADOW = PixelRGB8(245, 247, 250), PixelRGB8(205, 210, 218)  #21 (line in Coconut source)
+COLORS = [PixelRGB8(225, 87, 89), PixelRGB8(78, 121, 167), PixelRGB8(242, 142, 43)]  #36 (line in Coconut source)
+SKY, SHADOW = PixelRGB8(245, 247, 250), PixelRGB8(205, 210, 218)  #37 (line in Coconut source)
 
 
-@_coconut_tco  #24 (line in Coconut source)
-def bouncing(height: float, speed: float) -> SF[(_coconut.typing.Tuple[()]), float]:  #24 (line in Coconut source)
-    """How high a ball is, which loses some of its speed each time that it lands."""  #25 (line in Coconut source)
+@_coconut_tco  #40 (line in Coconut source)
+def bouncing(height: float, speed: float) -> SF[(_coconut.typing.Tuple[()]), float]:  #40 (line in Coconut source)
+    """How high a ball is, which loses some of its speed each time that it lands."""  #41 (line in Coconut source)
 # (from its energy, which is exact, since the ground is between two of the moments)
-    rebound = 0.8 * sqrt(speed**2 - 2 * GRAVITY * height)  #27 (line in Coconut source)
+    rebound = 0.8 * sqrt(speed**2 - 2 * GRAVITY * height)  #43 (line in Coconut source)
 
-    @proc  #29 (line in Coconut source)
-    async def falling(_: (_coconut.typing.Tuple[()])):  #30 (line in Coconut source)
-        new_speed = speed + await integral(GRAVITY)  #31 (line in Coconut source)
-        new_height = height + await integral(new_speed)  #32 (line in Coconut source)
-        landed = await edge(new_height <= 0 and new_speed < 0)  #33 (line in Coconut source)
-        return (max(0.0, new_height), landed)  #34 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(falling, None, lambda: {"_coconut": lambda: _coconut})  #29 (line in Coconut source)
+    @proc  #45 (line in Coconut source)
+    async def falling(_: (_coconut.typing.Tuple[()])):  #46 (line in Coconut source)
+        new_speed = speed + await integral(GRAVITY)  #47 (line in Coconut source)
+        new_height = height + await integral(new_speed)  #48 (line in Coconut source)
+        landed = await edge(new_height <= 0 and new_speed < 0)  #49 (line in Coconut source)
+        return (max(0.0, new_height), landed)  #50 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(switch)(falling, lambda _: bouncing(0.0, rebound) if rebound > 0.3 else constant(0.0))  #36 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(falling, None, lambda: {"_coconut": lambda: _coconut})  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bouncing)  #24 (line in Coconut source)
+    return _coconut_tail_call_of(switch)(  #52 (line in Coconut source)
+        falling, lambda _: bouncing(0.0, rebound) if rebound > 0.3 else constant(0.0))  #53 (line in Coconut source)
 
 
-@_coconut_tco  #39 (line in Coconut source)
-def crossing(place: float, speed: float) -> SF[(_coconut.typing.Tuple[()]), float]:  #39 (line in Coconut source)
-    """How far along a ball is, which turns around at the walls."""  #40 (line in Coconut source)
-
-    @proc  #42 (line in Coconut source)
-    async def moving(_: (_coconut.typing.Tuple[()])):  #43 (line in Coconut source)
-        new_place = place + await integral(speed)  #44 (line in Coconut source)
-        hit = await edge(not 0 <= new_place <= WIDTH - 2 * RADIUS)  #45 (line in Coconut source)
-        return (min(max(0, new_place), WIDTH - 2 * RADIUS), (tagWith)(new_place, hit))  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bouncing)  #40 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(moving, None, lambda: {"_coconut": lambda: _coconut})  #42 (line in Coconut source)
+@_coconut_tco  #57 (line in Coconut source)
+def crossing(place: float, speed: float) -> SF[(_coconut.typing.Tuple[()]), float]:  #57 (line in Coconut source)
+    """How far along a ball is, which turns around at the walls."""  #58 (line in Coconut source)
+
+    @proc  #60 (line in Coconut source)
+    async def moving(_: (_coconut.typing.Tuple[()])):  #61 (line in Coconut source)
+        new_place = place + await integral(speed)  #62 (line in Coconut source)
+        hit = await edge(not 0 <= new_place <= WIDTH - 2 * RADIUS)  #63 (line in Coconut source)
+        return (min(max(0, new_place), WIDTH - 2 * RADIUS), (tagWith)(new_place, hit))  #64 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(switch)(moving, lambda at: crossing(min(max(0, at), WIDTH - 2 * RADIUS), -speed))  #48 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(moving, None, lambda: {"_coconut": lambda: _coconut})  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(crossing)  #39 (line in Coconut source)
+    return _coconut_tail_call_of(switch)(moving, lambda at: crossing(min(max(0, at), WIDTH - 2 * RADIUS), -speed))  #66 (line in Coconut source)
 
 
-@proc  #51 (line in Coconut source)
-async def balls(_: (_coconut.typing.Tuple[()])) -> _coconut.typing.Sequence[Point]:  #52 (line in Coconut source)
-    return [  #53 (line in Coconut source)
-        (await crossing(0.2, 1.1)(()), await bouncing(2.4, 0)(())),  #54 (line in Coconut source)
-        (await crossing(2.0, -1.7)(()), await bouncing(1.2, 2.5)(())),  #55 (line in Coconut source)
-        (await crossing(3.0, 0.6)(()), await bouncing(0.3, 5)(()))]  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(crossing)  #57 (line in Coconut source)
+
+
+@proc  #69 (line in Coconut source)
+async def balls(_: (_coconut.typing.Tuple[()])) -> _coconut.typing.Sequence[Point]:  #70 (line in Coconut source)
+    return [  #71 (line in Coconut source)
+        (await crossing(0.2, 1.1)(()), await bouncing(2.4, 0)(())),  #72 (line in Coconut source)
+        (await crossing(2.0, -1.7)(()), await bouncing(1.2, 2.5)(())),  #73 (line in Coconut source)
+        (await crossing(3.0, 0.6)(()), await bouncing(0.3, 5)(()))]  #74 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(balls)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(balls)  #69 (line in Coconut source)
 
 
-@_coconut_tco  #60 (line in Coconut source)
-def drawn(scale: int, places: _coconut.typing.Sequence[Point]) -> Image[PixelRGB8]:  #60 (line in Coconut source)
-    """The box from the front, with that many pixels for each meter."""  #61 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def drawn(scale: int, places: _coconut.typing.Sequence[Point]) -> Image[PixelRGB8]:  #78 (line in Coconut source)
+    """The box from the front, with that many pixels for each meter."""  #79 (line in Coconut source)
 
-    def pixel(i: int, j: int) -> PixelRGB8:  #63 (line in Coconut source)
-        x, y = (i + 0.5) / scale - RADIUS, HEIGHT - (j + 0.5) / scale - RADIUS  #64 (line in Coconut source)
-        for_ball = [  #65 (line in Coconut source)
-            color for color, (at, height) in zip(COLORS, places) if (x - at)**2 + (y - height)**2 < RADIUS**2]  #66 (line in Coconut source)
+    def pixel(i: int, j: int) -> PixelRGB8:  #81 (line in Coconut source)
+        x, y = (i + 0.5) / scale - RADIUS, HEIGHT - (j + 0.5) / scale - RADIUS  #82 (line in Coconut source)
+        for_ball = [  #83 (line in Coconut source)
+            color  #84 (line in Coconut source)
+            for color, (at, height) in zip(COLORS, places)  #85 (line in Coconut source)
+            if (x - at)**2 + (y - height)**2 < RADIUS**2]  #86 (line in Coconut source)
 # (a shadow gets smaller as its ball goes up)
-        is_shaded = y < 0.04 - RADIUS and any((abs(x - at) < RADIUS * (1.2 - height / HEIGHT) for at, height in places))  #69 (line in Coconut source)
-        return for_ball[0] if for_ball else SHADOW if is_shaded else SKY  #70 (line in Coconut source)
+        is_shaded = y < 0.04 - RADIUS and any(  #89 (line in Coconut source)
+            (abs(x - at) < RADIUS * (1.2 - height / HEIGHT) for at, height in places))  #90 (line in Coconut source)
+        return for_ball[0] if for_ball else SHADOW if is_shaded else SKY  #92 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pixel, None, lambda: {"int": lambda: int, "PixelRGB8": lambda: PixelRGB8})  #63 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(generateImage)(pixel, int(WIDTH * scale), int(HEIGHT * scale))  #72 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pixel, None, lambda: {"int": lambda: int, "PixelRGB8": lambda: PixelRGB8})  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawn)  #60 (line in Coconut source)
+    return _coconut_tail_call_of(generateImage)(pixel, int(WIDTH * scale), int(HEIGHT * scale))  #94 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def frames(seconds: float, scale: int) -> _coconut.typing.Iterable[Image[PixelRGB8]]:  #75 (line in Coconut source)
-    """25 pictures for each second."""  #76 (line in Coconut source)
-    return _coconut_tail_call_of((map))(_coconut_partial(drawn, scale), embed(balls, deltaEncode(1 / 25, [(),] * int(seconds * 25))))  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawn)  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(frames)  #75 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def frames(seconds: float, scale: int) -> _coconut.typing.Iterable[Image[PixelRGB8]]:  #97 (line in Coconut source)
+    """25 pictures for each second."""  #98 (line in Coconut source)
+    return _coconut_tail_call_of((map))(_coconut_partial(drawn, scale), embed(balls, deltaEncode(1 / 25, [(),] * int(seconds * 25))))  #99 (line in Coconut source)
 
 
-@do  #80 (line in Coconut source)
-async def main() -> IO[Unit]:  #81 (line in Coconut source)
-    args = await getArgs  #82 (line in Coconut source)
-    path = args[0] if args else "balls.gif"  #83 (line in Coconut source)
-    _coconut_case_match_to_0 = writeGifAnimation(path, 4, LoopingForever(), (list)(frames(6, 30)))  #84 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #85 (line in Coconut source)
-    if TYPE_CHECKING:  #85 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #85 (line in Coconut source)
-        _coconut_match_set_name_problem = _coconut_sentinel  #85 (line in Coconut source)
-        problem = _coconut_sentinel  #85 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Left):  #85 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #85 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #85 (line in Coconut source)
-            _coconut_match_set_name_problem = _coconut_match_temp_0[0]  #85 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #85 (line in Coconut source)
-    if _coconut_case_match_check_0:  #85 (line in Coconut source)
-        problem = _coconut_match_set_name_problem  #85 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #85 (line in Coconut source)
-        return putStrLn(problem)  #86 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #87 (line in Coconut source)
-        if TYPE_CHECKING:  #87 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #87 (line in Coconut source)
-            _coconut_match_set_name_write = _coconut_sentinel  #87 (line in Coconut source)
-            write = _coconut_sentinel  #87 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Right):  #87 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #87 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #87 (line in Coconut source)
-                _coconut_match_set_name_write = _coconut_match_temp_1[0]  #87 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #87 (line in Coconut source)
-        if _coconut_case_match_check_0:  #87 (line in Coconut source)
-            write = _coconut_match_set_name_write  #87 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #87 (line in Coconut source)
-            await write  #88 (line in Coconut source)
-            return putStrLn(f"Wrote {path}")  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(frames)  #97 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #84 (line in Coconut source)
-        if TYPE_CHECKING:  #84 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #84 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #84 (line in Coconut source)
-                _coconut.match_already_handled()  #84 (line in Coconut source)
-            else:  #84 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #84 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #84 (line in Coconut source)
+@do  #102 (line in Coconut source)
+async def main() -> IO[Unit]:  #103 (line in Coconut source)
+    args = await getArgs  #104 (line in Coconut source)
+    path = args[0] if args else "balls.gif"  #105 (line in Coconut source)
+    _coconut_case_match_to_0 = writeGifAnimation(path, 4, LoopingForever(), (list)(frames(6, 30)))  #106 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #107 (line in Coconut source)
+    if TYPE_CHECKING:  #107 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #107 (line in Coconut source)
+        _coconut_match_set_name_problem = _coconut_sentinel  #107 (line in Coconut source)
+        problem = _coconut_sentinel  #107 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Left):  #107 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #107 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #107 (line in Coconut source)
+            _coconut_match_set_name_problem = _coconut_match_temp_0[0]  #107 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #107 (line in Coconut source)
+    if _coconut_case_match_check_0:  #107 (line in Coconut source)
+        problem = _coconut_match_set_name_problem  #107 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #107 (line in Coconut source)
+        return putStrLn(problem)  #108 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #109 (line in Coconut source)
+        if TYPE_CHECKING:  #109 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #109 (line in Coconut source)
+            _coconut_match_set_name_write = _coconut_sentinel  #109 (line in Coconut source)
+            write = _coconut_sentinel  #109 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Right):  #109 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #109 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #109 (line in Coconut source)
+                _coconut_match_set_name_write = _coconut_match_temp_1[0]  #109 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #109 (line in Coconut source)
+        if _coconut_case_match_check_0:  #109 (line in Coconut source)
+            write = _coconut_match_set_name_write  #109 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #109 (line in Coconut source)
+            await write  #110 (line in Coconut source)
+            return putStrLn(f"Wrote {path}")  #111 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #80 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #106 (line in Coconut source)
+        if TYPE_CHECKING:  #106 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #106 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #106 (line in Coconut source)
+                _coconut.match_already_handled()  #106 (line in Coconut source)
+            else:  #106 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #106 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #106 (line in Coconut source)
 
 
-if __name__ == "__main__":  #92 (line in Coconut source)
-    (unIO)(main())  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #102 (line in Coconut source)
+
+
+if __name__ == "__main__":  #114 (line in Coconut source)
+    (unIO)(main())  #115 (line in Coconut source)

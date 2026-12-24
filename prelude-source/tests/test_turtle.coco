@@ -113,7 +113,11 @@ _cat = text("cat")
     (lowerBounded(2, dot), "123", [["1", "2", "3"]]),
     (upperBounded(5, dot), "123", [["1", "2", "3"]]),
     (upperBounded(2, dot), "123", []),
-    (liftA2((,), upperBounded(2, dot), chars), "123", [(["1", "2"], "3"), (["1"], "23")]),
+    (
+        liftA2((,), upperBounded(2, dot), chars),
+        "123",
+        [(["1", "2"], "3"), (["1"], "23")],
+    ),
     (bounded(2, 5, "cat"), "cat" * 3, [["cat"] * 3]),
     (bounded(2, 5, "cat"), "cat", []),
     (bounded(2, 5, "cat"), "cat" * 6, []),
@@ -146,7 +150,12 @@ def test_pattern_blocks():
         await space
         height = await decimal
         await newline
-        rows = await \count(height, \count(width, fixed(1, decimal)) |> .__bind__(row => fmap(const(row), newline)))
+        rows = await \count(
+            height,
+            \count(width, fixed(1, decimal)) |> .__bind__(
+                row => fmap(const(row), newline)
+            ),
+        )
         return pure((width, height, rows))
 
     assert match_(bitmap(), "P1\n3 2\n010\n101\n") == [(3, 2, [[0, 1, 0], [1, 0, 1]])]
@@ -161,7 +170,9 @@ def test_long_text():
 
 
 @pytest.mark.parametrize("path, before, after", [("", "", nothing), ("foo", "foo", nothing), ("foo.", "foo", Just(""))] + [
-    ("foo.a", "foo", Just("a")), ("foo.a/", "foo.a/", nothing), ("foo.a/bar", "foo.a/bar", nothing),
+    ("foo.a", "foo", Just("a")),
+    ("foo.a/", "foo.a/", nothing),
+    ("foo.a/bar", "foo.a/bar", nothing),
     ("foo.a/bar.b", "foo.a/bar", Just("b")), ("foo.a/bar.b.c", "foo.a/bar.b", Just("c")),
 ])
 def test_split_extension(path, before, after):
@@ -171,7 +182,13 @@ def test_split_extension(path, before, after):
 @pytest.mark.parametrize("func, cases", [
     (root, {"": "", "/": "/", "/foo": "/", "foo": ""}),
     (directory, {
-        "": "./", "/": "/", "/foo/bar": "/foo/", "/foo/bar/": "/foo/bar/", ".": "./", "..": "../", "../foo": "../",
+        "": "./",
+        "/": "/",
+        "/foo/bar": "/foo/",
+        "/foo/bar/": "/foo/bar/",
+        ".": "./",
+        "..": "../",
+        "../foo": "../",
         "../foo/": "../foo/", "foo": "./", "foo/bar": "foo/",
     }),
     (parent, {
@@ -184,27 +201,63 @@ def test_split_extension(path, before, after):
         "./..": "./",
         "../..": "../",
         "../.": "../",
-        "/": "/", "foo": "./", "./foo": "./", "foo/bar": "./foo/", "foo/bar/": "./foo/", "./foo/bar": "./foo/",
+        "/": "/",
+        "foo": "./",
+        "./foo": "./",
+        "foo/bar": "./foo/",
+        "foo/bar/": "./foo/",
+        "./foo/bar": "./foo/",
         "/foo": "/", "/foo/bar": "/foo/",
     }),
     (filename, {
-        "": "", ".": "", "..": "", "/": "", "/foo/": "", "/foo/bar": "bar", "/foo/bar.txt": "bar.txt",
+        "": "",
+        ".": "",
+        "..": "",
+        "/": "",
+        "/foo/": "",
+        "/foo/bar": "bar",
+        "/foo/bar.txt": "bar.txt",
     }),
     (dirname, {
-        "": "", "/": "", "foo": "", "..": "..", "foo/bar": "foo", "foo/bar/": "bar", "foo/bar/baz.txt": "bar",
+        "": "",
+        "/": "",
+        "foo": "",
+        "..": "..",
+        "foo/bar": "foo",
+        "foo/bar/": "bar",
+        "foo/bar/baz.txt": "bar",
         "foo.d/bar": "foo.d",
     }),
     (basename, {
-        "..": "", "/": "", ".": "", ".txt": ".txt", "foo.txt": "foo", "foo/bar.txt": "bar", "/foo/bar": "bar",
+        "..": "",
+        "/": "",
+        ".": "",
+        ".txt": ".txt",
+        "foo.txt": "foo",
+        "foo/bar.txt": "bar",
+        "/foo/bar": "bar",
         "/foo/bar.txt": "bar",
     }),
     (absolute, {"/": True, "/foo/bar": True, "": False, "foo/bar": False}),
     (relative, {"/": False, "/foo/bar": False, "": True, "foo/bar": True}),
-    (collapse, {"foo/../bar": "foo/../bar", "foo/bar": "foo/bar", "foo/./bar": "foo/bar"}),
+    (
+        collapse,
+        {"foo/../bar": "foo/../bar", "foo/bar": "foo/bar", "foo/./bar": "foo/bar"},
+    ),
     (splitDirectories, {
-        "": [], ".": ["./"], "..": ["../"], "foo/..": ["foo/", "../"], "foo/.": ["foo/", "./"], "/": ["/"],
-        "/a": ["/", "a"], "/ab/cd": ["/", "ab/", "cd"], "/ab/cd/": ["/", "ab/", "cd/"], "ab/cd": ["ab/", "cd"],
-        "ab/cd/": ["ab/", "cd/"], "ab/cd.txt": ["ab/", "cd.txt"], "ab/cd/.txt": ["ab/", "cd/", ".txt"],
+        "": [],
+        ".": ["./"],
+        "..": ["../"],
+        "foo/..": ["foo/", "../"],
+        "foo/.": ["foo/", "./"],
+        "/": ["/"],
+        "/a": ["/", "a"],
+        "/ab/cd": ["/", "ab/", "cd"],
+        "/ab/cd/": ["/", "ab/", "cd/"],
+        "ab/cd": ["ab/", "cd"],
+        "ab/cd/": ["ab/", "cd/"],
+        "ab/cd.txt": ["ab/", "cd.txt"],
+        "ab/cd/.txt": ["ab/", "cd/", ".txt"],
         "ab/./cd": ["ab/", "./", "cd"],
     }),
 ])
@@ -221,11 +274,19 @@ def test_common_prefix(paths, prefix_):
 
 
 @pytest.mark.parametrize("before, path, rest", [
-    ("", "", Just("")), ("", "/", Just("/")), ("/", "/", Just("")), ("/", "/foo", Just("foo")),
-    ("./", "./foo", Just("foo")), ("./", "./foo.ext", Just("foo.ext")), ("/", "/foo/bar", Just("foo/bar")),
+    ("", "", Just("")),
+    ("", "/", Just("/")),
+    ("/", "/", Just("")),
+    ("/", "/foo", Just("foo")),
+    ("./", "./foo", Just("foo")),
+    ("./", "./foo.ext", Just("foo.ext")),
+    ("/", "/foo/bar", Just("foo/bar")),
     ("/foo/", "/foo/bar", Just("bar")), ("/foo/", "/foo/bar/baz", Just("bar/baz")),
-    ("/foo/bar", "/foo/bar.txt", Just(".txt")), ("/foo/bar.txt", "/foo/bar.txt.gz", Just(".gz")),
-    ("/foo", "/foo/bar", nothing), ("/foo/bar/baz", "/foo", nothing), ("/foo/baz/", "/foo/bar/qux", nothing),
+    ("/foo/bar", "/foo/bar.txt", Just(".txt")),
+    ("/foo/bar.txt", "/foo/bar.txt.gz", Just(".gz")),
+    ("/foo", "/foo/bar", nothing),
+    ("/foo/bar/baz", "/foo", nothing),
+    ("/foo/baz/", "/foo/bar/qux", nothing),
     ("/foo/bar/baz", "/foo/bar/qux", nothing),
 ])
 def test_strip_prefix(before, path, rest):
@@ -257,7 +318,9 @@ def test_format(capsys):
 
 
 def test_lines():
-    assert textToLines("a\nb\n") == ["a", "b", ""] and linesToText(["a", "b"]) == "a\nb\n"
+    assert (
+        textToLines("a\nb\n") == ["a", "b", ""] and linesToText(["a", "b"]) == "a\nb\n"
+    )
     assert textToLine("a\nb") == nothing and textToLine("a") == Just("a")
     assert raised(=> Sh.line("a\nb")) `isinstance` NewlineForbidden
 
@@ -273,7 +336,9 @@ def test_shell():
     assert _values(pairs()) == [(1, "a"), (1, "b"), (1, "z"), (2, "b"), (2, "z")]
     assert _values(select(["a", "b"]) <> select(["x", "y"])) == ["ax", "ay", "bx", "by"]
     assert _values(cat([select([1]), empty, pure(2)])) == [1, 2]
-    assert run(Sh.fold(select(range(5)), liftA2((,), Foldl.sum, Foldl.length))) == (10, 5)
+    assert run(Sh.fold(select(range(5)), liftA2((,), Foldl.sum, Foldl.length))) == (
+        10, 5
+    )
     assert run(foldIO(select([1, 2]), Foldl.generalize(Foldl.sum))) == 3
 
 
@@ -292,26 +357,50 @@ def test_stopping():
     assert _values(limitWhile(-> _ < 2, select(range(10**9)))) == [0, 1]
     # the outer Shell goes on
     twice = select("ab").__bind__(c => limit(2, yes).__fmap__(y => c + y))
-    assert _values(twice) == ["ay", "ay", "by", "by"] == _values(limit(4, twice `alt` yes))
+    assert (
+        _values(twice) == ["ay", "ay", "by", "by"] == _values(limit(4, twice `alt` yes))
+    )
     assert _values(limit(0, yes)) == []
 
 
 def test_changing_shells():
     xs = select([1, 1, 2, 1, 3, 3])
     assert _values(uniq(xs)) == [1, 2, 1, 3] and _values(nub(xs)) == [1, 2, 3]
-    assert _values(uniqOn(-> _ // 2, xs)) == [1, 2, 1, 3] and _values(nubOn(-> _ % 2, xs)) == [1, 2]
+    assert (
+        _values(uniqOn(-> _ // 2, xs)) == [1, 2, 1, 3]
+        and _values(nubOn(-> _ % 2, xs)) == [1, 2]
+    )
     assert _values(nl(select("ab"))) == [(0, "a"), (1, "b")]
-    assert run(Sh.sort(xs)) == [1, 1, 1, 2, 3, 3] and run(sortOn((-), uniq(xs))) == [3, 2, 1, 1]
-    assert _values(header(select("abc"))) == [Sh.Header("a"), Row("a", "b"), Row("a", "c")]
-    assert _values(toLines(select(["a", "b\nc", "", "d\n", "\ne"]))) == ["ab", "cd", "", "e"]
-    assert run(single(pure(1))) == 1 and "there were 2" in str(raised(=> run(single(select([1, 2])))))
-    assert [run(Sh.fold(select(["a b", "c"]), count_)) for count_ in (countChars, countWords, countLines)] == [6, 3, 2]
-    assert cut(plus(space), "a  b c") == ["a", "b", "c"] and cut(",", "a,,b,") == ["a", "", "b", ""]
+    assert run(Sh.sort(xs)) == [1, 1, 1, 2, 3, 3] and run(sortOn((-), uniq(xs))) == [
+        3, 2, 1, 1
+    ]
+    assert _values(header(select("abc"))) == [
+        Sh.Header("a"), Row("a", "b"), Row("a", "c")
+    ]
+    assert _values(toLines(select(["a", "b\nc", "", "d\n", "\ne"]))) == [
+        "ab", "cd", "", "e"
+    ]
+    assert run(single(pure(1))) == 1 and "there were 2" in str(
+        raised(=> run(single(select([1, 2]))))
+    )
+    assert (
+        [
+            run(Sh.fold(select(["a b", "c"]), count_))
+            for count_ in (countChars, countWords, countLines)
+        ]
+        == [6, 3, 2]
+    )
+    assert cut(plus(space), "a  b c") == ["a", "b", "c"] and cut(",", "a,,b,") == [
+        "a", "", "b", ""
+    ]
 
 
 def test_grep_and_sed():
     lines = select(["concatenate", "dog"])
-    assert _values(grep(has("cat"), lines)) == ["concatenate"] and _values(grep("dog", lines)) == ["dog"]
+    assert (
+        _values(grep(has("cat"), lines)) == ["concatenate"]
+        and _values(grep("dog", lines)) == ["dog"]
+    )
     dog = fmap(const("dog"), _cat)
     assert _values(sed(dog, pure("cat concatenate"))) == ["dog condogenate"]
     assert _values(sed(fmap(const("\n"), _cat), pure("a cat"))) == ["a ", ""]
@@ -323,14 +412,24 @@ def test_grep_and_sed():
 
 def test_paste():
     assert _values(paste(select([1, 2, 3]), select("ab"))) == [(1, "a"), (2, "b")]
-    assert _values(paste(select([1]), yes)) == [(1, "y")] == _values(limit(1, paste(endless.__fmap__(const(1)), yes)))
+    assert (
+        _values(paste(select([1]), yes))
+        == [(1, "y")]
+        == _values(limit(1, paste(endless.__fmap__(const(1)), yes)))
+    )
     fails = select([1]) `alt` liftIO(IO(() => 1 / 0))
-    assert raised(=> _values(paste(select([1, 2, 3]), fails))) `isinstance` ZeroDivisionError
+    assert (
+        raised(=> _values(paste(select([1, 2, 3]), fails)))
+        `isinstance` ZeroDivisionError
+    )
 
 
 def test_parallel():
     barrier = threading.Barrier(3, timeout=10)
-    assert _values(parallel(map(n => IO(() => barrier.wait() and n or n), range(3)))) == [0, 1, 2]
+    assert (
+        _values(parallel(map(n => IO(() => barrier.wait() and n or n), range(3))))
+        == [0, 1, 2]
+    )
 
 
 # Files:
@@ -351,9 +450,13 @@ def test_files(here):
     assert _values(limit(1, Sh.input("a.txt"))) == ["one"]
     run(cp("a.txt", "b.txt"))
     run(mv("b.txt", "c.txt"))
-    assert [run(is_file(path)) for path in ("a.txt", "b.txt", "c.txt", ".")] == [True, False, True, False]
+    assert [run(is_file(path)) for path in ("a.txt", "b.txt", "c.txt", ".")] == [
+        True, False, True, False
+    ]
     run(inplace(fmap(const("2"), text("two")), "a.txt"))
-    assert open("a.txt").read() == "one\n2\nthree\n" and sorted(os.listdir()) == ["a.txt", "c.txt"]
+    assert open("a.txt").read() == "one\n2\nthree\n" and sorted(os.listdir()) == [
+        "a.txt", "c.txt"
+    ]
     run(rm("c.txt"))
     assert not run(is_there("c.txt")) and run(is_there(".")) and run(is_dir("."))
     assert run(du("a.txt")) == B(12)
@@ -374,16 +477,25 @@ def test_directories(here):
     run(symlink("top.txt", "src/link"))
     run(symlink("directory", "src/linked"))
     run(symlink("nowhere", "src/broken"))
-    assert sorted(_values(ls("src"))) == ["src/broken", "src/directory", "src/link", "src/linked", "src/top.txt"]
+    assert sorted(_values(ls("src"))) == [
+        "src/broken", "src/directory", "src/link", "src/linked", "src/top.txt"
+    ]
     assert len(_values(lstree("src"))) == 9
     assert sorted(_values(lsdepth(2, 2, "src"))) == sorted(
-        os.path.join("src", d_, name) for d_ in ("directory", "linked") for name in ("deep", "file.py")
+        os.path.join("src", d_, name)
+        for d_ in ("directory", "linked")
+        for name in ("deep", "file.py")
     )
     assert _values(Sh.find(suffix(".py"), "src")) == ["src/directory/file.py"]
-    assert sorted(_values(findtree(ends(".py"), lstree("src")))) == ["src/directory/file.py", "src/linked/file.py"]
+    assert sorted(_values(findtree(ends(".py"), lstree("src")))) == [
+        "src/directory/file.py", "src/linked/file.py"
+    ]
     run(cptree("src", "dest"))
     assert os.readlink("dest/link") == "top.txt" and os.path.isdir("dest/directory/deep")
-    assert os.readlink("dest/linked") == "directory" and os.readlink("dest/broken") == "nowhere"
+    assert (
+        os.readlink("dest/linked") == "directory"
+        and os.readlink("dest/broken") == "nowhere"
+    )
     os.remove("src/broken")
     run(cptreeL("src/", "copied"))
     assert not os.path.islink("copied/link") and os.path.isfile("copied/linked/file.py")
@@ -392,12 +504,18 @@ def test_directories(here):
     run(mkdir("empty"))
     run(rmdir("empty"))
     assert raised(=> _values(ls("empty"))) `isinstance` FileNotFoundError
-    assert run(readlink("src/link")) == "top.txt" and run(realpath("src/link")) == os.path.realpath("src/top.txt")
+    assert (
+        run(readlink("src/link")) == "top.txt"
+        and run(realpath("src/link")) == os.path.realpath("src/top.txt")
+    )
 
 
 def test_permissions(here):
     run(touch("a"))
-    assert run(chmod(rox, "a")) == Permissions(True, False, True) and os.stat("a").st_mode & 0o700 == 0o500
+    assert (
+        run(chmod(rox, "a")) == Permissions(True, False, True)
+        and os.stat("a").st_mode & 0o700 == 0o500
+    )
     # (root can write to it anyway)
     run(chmod(nonwritable ..> nonexecutable, "a"))
     run(touch("b"))
@@ -416,7 +534,11 @@ def test_resources(here):
         line_ = await Sh.input("x")
         return pure(line_ + os.path.basename(os.getcwd())[:4])
 
-    assert _values(script()) == ["1work", "2work"] and os.getcwd() == os.path.realpath(here) and os.listdir() == []
+    assert (
+        _values(script()) == ["1work", "2work"]
+        and os.getcwd() == os.path.realpath(here)
+        and os.listdir() == []
+    )
 
 
 def test_environment(monkeypatch):
@@ -430,9 +552,13 @@ def test_environment(monkeypatch):
 
 def test_cache(here):
     made: T.List[int] = []
-    numbers = cache("numbers", select([1, 2]).__bind__(n => liftIO(IO(() => made.append(n) or n))))
+    numbers = cache(
+        "numbers", select([1, 2]).__bind__(n => liftIO(IO(() => made.append(n) or n)))
+    )
     # (an incomplete one isn't used)
-    assert _values(limit(1, numbers)) == [1] and _values(numbers) == [1, 2] == _values(numbers)
+    assert _values(limit(1, numbers)) == [1] and _values(numbers) == [1, 2] == _values(
+        numbers
+    )
     assert made == [1, 1, 2] and open("numbers").read() == "Just 1\nJust 2\nNothing\n"
     open("numbers", "w").write("what\n")
     assert "Invalid data" in str(raised(=> _values(numbers)))
@@ -442,25 +568,43 @@ def test_cache(here):
 
 
 def test_commands(here):
-    assert run(proc("true", [], empty)) == ExitSuccess() and run(shell("exit 3", empty)) == ExitFailure(3)
+    assert (
+        run(proc("true", [], empty)) == ExitSuccess()
+        and run(shell("exit 3", empty)) == ExitFailure(3)
+    )
     assert run(procStrict("cat", [], select(["a", "b"]))) == (ExitSuccess(), "a\nb\n")
     assert run(shellStrict("cat; exit 2", pure("x"))) == (ExitFailure(2), "x\n")
-    assert run(shellStrictWithErr("echo out; echo err >&2", empty)) == (ExitSuccess(), "out\n", "err\n")
+    assert run(shellStrictWithErr("echo out; echo err >&2", empty)) == (
+        ExitSuccess(), "out\n", "err\n"
+    )
     assert _values(inproc("sort", ["-r"], select(["a", "c", "b"]))) == ["c", "b", "a"]
-    assert sorted(_values(inshellWithErr("echo out; echo err >&2", empty)), key=repr) == [Left("err"), Right("out")]
-    assert _values(inshell("cat", inshell("cat", select(map(str, range(5000)))))) == [str(n) for n in range(5000)]
+    assert (
+        sorted(_values(inshellWithErr("echo out; echo err >&2", empty)), key=repr)
+        == [Left("err"), Right("out")]
+    )
+    assert _values(inshell("cat", inshell("cat", select(map(str, range(5000)))))) == [
+        str(n) for n in range(5000)
+    ]
 
 
 def test_failing_commands():
     failed = raised(=> run(procs("false", ["x"], empty)))
-    assert failed `isinstance` ProcFailed and failed.args == ("false", ["x"], ExitFailure(1))
+    assert failed `isinstance` ProcFailed and failed.args == (
+        "false", ["x"], ExitFailure(1)
+    )
     failed_shell = raised(=> run(shells("exit 4", empty)))
-    assert failed_shell `isinstance` ShellFailed and failed_shell.shellExitCode == ExitFailure(4)
+    assert (
+        failed_shell `isinstance` ShellFailed
+        and failed_shell.shellExitCode == ExitFailure(4)
+    )
     got: T.List[str] = []
     with pytest.raises(SystemExit):
         run(sh(inshell("echo a; exit 5", empty).__fmap__(got.append)))
     assert got == ["a"]
-    assert raised(=> run(proc("cat", [], liftIO(IO(() => 1 / 0))))) `isinstance` ZeroDivisionError
+    assert (
+        raised(=> run(proc("cat", [], liftIO(IO(() => 1 / 0)))))
+        `isinstance` ZeroDivisionError
+    )
 
 
 def test_commands_that_stop():
@@ -470,7 +614,9 @@ def test_commands_that_stop():
     start = python_time.monotonic()
     assert _values(limit(1, inshell("echo a; exec sleep 60", empty))) == ["a"]
     assert _values(limit(2, inproc("yes", [], empty))) == ["y", "y"]
-    assert _values(limit(1, inshellWithErr("echo a; exec sleep 60", empty))) == [Right("a")]
+    assert _values(limit(1, inshellWithErr("echo a; exec sleep 60", empty))) == [
+        Right("a")
+    ]
     run(runManaged(with_sleeper()))
     assert python_time.monotonic() - start < 30
 
@@ -502,10 +648,18 @@ def test_exit_codes():
 def test_which(here, monkeypatch):
     run(mktree("one"))
     run(mktree("two"))
-    consume(map(path => open(path, "w").close() or os.chmod(path, 0o755), ["one/tool", "two/tool"]))
+    consume(
+        map(
+            path => open(path, "w").close() or os.chmod(path, 0o755),
+            ["one/tool", "two/tool"],
+        )
+    )
     open("one/plain", "w").close()
     monkeypatch.setenv("PATH", "missing:one:two")
-    assert _values(whichAll("tool")) == ["one/tool", "two/tool"] and run(which("tool")) == Just("one/tool")
+    assert (
+        _values(whichAll("tool")) == ["one/tool", "two/tool"]
+        and run(which("tool")) == Just("one/tool")
+    )
     assert run(which("plain")) == nothing
 
 
@@ -518,7 +672,9 @@ def test_time_and_errors():
 
 
 def test_options(monkeypatch, capsys):
-    parser = liftA2((,), optText("name", "n", "Whom to greet"), argInt("times", "How many times"))
+    parser = liftA2(
+        (,), optText("name", "n", "Whom to greet"), argInt("times", "How many times")
+    )
     monkeypatch.setattr(sys, "argv", ["greet", "--name", "Ann", "3"])
     assert run(options("Greets somebody", parser)) == ("Ann", 3)
     monkeypatch.setattr(sys, "argv", ["greet", "-nAnn", "x"])
@@ -528,9 +684,15 @@ def test_options(monkeypatch, capsys):
     with pytest.raises(SystemExit):
         run(optionsExt("Head", "Foot", "What it does", "1.2", parser))
     shown = capsys.readouterr().out
-    assert all(part in shown for part in ("Head", "Foot", "What it does", "--version", "NAME", "Whom to greet"))
+    assert all(
+        part in shown
+        for part in (
+            "Head", "Foot", "What it does", "--version", "NAME", "Whom to greet"
+        )
+    )
     commands = subcommandGroup("Commands:", [
-        ("add", "Adds", fmap((,)$("add"), argText("what"))), ("drop", "Drops", fmap((,)$("drop"), switch("all", "a"))),
+        ("add", "Adds", fmap((,)$("add"), argText("what"))),
+        ("drop", "Drops", fmap((,)$("drop"), switch("all", "a"))),
     ])
     monkeypatch.setattr(sys, "argv", ["tool", "drop", "-a"])
     assert run(options("A tool", commands)) == ("drop", True)

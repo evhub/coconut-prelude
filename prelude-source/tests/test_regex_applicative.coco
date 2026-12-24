@@ -45,7 +45,13 @@ from prelude.Text.Regex.Applicative import (
     withMatched,
 )
 from prelude.Text.Regex.Applicative import operator =~
-from prelude.Text.Regex.Applicative.Common import decimal, digit, hexDigit, hexadecimal, signed
+from prelude.Text.Regex.Applicative.Common import (
+    decimal,
+    digit,
+    hexDigit,
+    hexadecimal,
+    signed,
+)
 from prelude.Witherable import mapMaybe
 
 a, b, c = sym("a"), sym("b"), sym("c")
@@ -81,15 +87,23 @@ def test_not_finding():
     finds = [findFirstPrefix, findLongestPrefix, findShortestPrefix]
     assert [find(string("bc"), "abc") for find in finds] == [nothing] * 3
     assert (
-        [find(string("bd"), "abc") for find in (findFirstInfix, findLongestInfix, findShortestInfix)] == [nothing] * 3
+        [
+            find(string("bd"), "abc")
+            for find in (findFirstInfix, findLongestInfix, findShortestInfix)
+        ]
+        == [nothing] * 3
     )
 
 
 def test_uncons():
     def uncons(xs) = Just((xs[0], xs[1:])) if xs else nothing
-    assert findFirstPrefixWithUncons(uncons, withMatched(many(a)), "aab") == Just(((["a", "a"], ["a", "a"]), "b"))
+    assert findFirstPrefixWithUncons(uncons, withMatched(many(a)), "aab") == Just(
+        ((["a", "a"], ["a", "a"]), "b")
+    )
     assert findLongestPrefixWithUncons(uncons, short_or_long, "abc") == Just(("ab", "c"))
-    assert findShortestPrefixWithUncons(uncons, long_or_short, "abc") == Just(("a", "bc"))
+    assert findShortestPrefixWithUncons(uncons, long_or_short, "abc") == Just(
+        ("a", "bc")
+    )
 
 
 @pytest.mark.parametrize(
@@ -124,7 +138,10 @@ def test_results():
     assert match(string("ab") <> string("cd"), "abcd") == Just("abcd")
     total = reFoldl(Greedy(), (n, x) => n + x, 0, digit)
     assert match(total, "123") == Just(6)
-    assert findFirstPrefix(reFoldl(NonGreedy(), (n, x) => n + x, 0, digit), "123") == Just((0, "123"))
+    assert (
+        findFirstPrefix(reFoldl(NonGreedy(), (n, x) => n + x, 0, digit), "123")
+        == Just((0, "123"))
+    )
 
 
 def test_symbols():
@@ -132,16 +149,31 @@ def test_symbols():
     evens = msym(n => Just(n // 2) if n % 2 == 0 else nothing)
     assert match(many(evens), [2, 4, 6]) == Just([1, 2, 3])
     assert match(many(evens), [2, 3]) == nothing
-    assert match(comap(.lower(), string("ab") <* withMatched(many(anySym))), "ABC") == Just("ab")
-    assert match(comap((.+1), withMatched(some(sym(1)))), (0, 0)) == Just(([1, 1], [1, 1]))
+    assert (
+        match(comap(.lower(), string("ab") <* withMatched(many(anySym))), "ABC")
+        == Just("ab")
+    )
+    assert match(comap((.+1), withMatched(some(sym(1)))), (0, 0)) == Just(
+        ([1, 1], [1, 1])
+    )
 
 
 def test_matched():
     pieces = withMatched(many(string("a") <|> string("ba")))
-    results = [(text, text =~ pieces) for n in range(6) for text in map("".join, itertools.product("ab", repeat=n))]
+    results = [
+        (text, text =~ pieces)
+        for n in range(6)
+        for text in map("".join, itertools.product("ab", repeat=n))
+    ]
     assert any(found == nothing for _, found in results)
-    assert all("".join(x) == ys == text for text, found in results for x, ys in maybeToList(found))
-    assert findLongestInfix(withMatched(decimal), "a 12 b") == Just(("a ", (12, "12"), " b"))
+    assert all(
+        "".join(x) == ys == text
+        for text, found in results
+        for x, ys in maybeToList(found)
+    )
+    assert findLongestInfix(withMatched(decimal), "a 12 b") == Just(
+        ("a ", (12, "12"), " b")
+    )
 
 
 def test_maybes():
@@ -164,8 +196,14 @@ def test_maybes():
     ],
 )
 def test_against_re(regex, pattern):
-    texts = [text for n in range(7) for text in map("".join, itertools.product("abc", repeat=n))]
-    assert [t for t in texts if match(regex, t) != nothing] == [t for t in texts if _re.fullmatch(pattern, t)]
+    texts = [
+        text
+        for n in range(7)
+        for text in map("".join, itertools.product("abc", repeat=n))
+    ]
+    assert [t for t in texts if match(regex, t) != nothing] == [
+        t for t in texts if _re.fullmatch(pattern, t)
+    ]
     # an earlier alternative is preferred in the same way
     def ours(text) = maybe(None, (def ((before, (_, here), _)) => (before, here)), findFirstInfix(withMatched(regex), text))
 
@@ -184,6 +222,11 @@ def test_long():
 
 
 def test_common():
-    assert match(signed(decimal), "-120") == Just(-120) and match(signed(decimal), "+7") == Just(7)
-    assert match(signed(hexadecimal), "fF") == Just(255) and match(hexDigit, "g") == nothing
+    assert (
+        match(signed(decimal), "-120") == Just(-120)
+        and match(signed(decimal), "+7") == Just(7)
+    )
+    assert (
+        match(signed(hexadecimal), "fF") == Just(255) and match(hexDigit, "g") == nothing
+    )
     assert match(decimal, "") == nothing

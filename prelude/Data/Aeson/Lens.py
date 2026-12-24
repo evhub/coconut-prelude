@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5f2a6e9c
+# __coconut_hash__ = 0x9e7ef492
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Aeson/Lens.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -298,10 +298,10 @@ if TYPE_CHECKING:  #66 (line in Coconut source)
     """  #66 (line in Coconut source)
 
         _coconut_case_k_0 = k  #73 (line in Coconut source)
-        if (isinstance)(_coconut_case_k_0, Indexed) or callable(_coconut_case_k_0) or (defines)(_coconut_case_k_0, "__wander__"):  #73 (line in Coconut source)
-            return plain(_traverse_value, _coconut_case_k_0)  #73 (line in Coconut source)
-        _coconut_case_k_1 = _coconut_sentinel  #74 (line in Coconut source)
-        return prism_(toJSON, _text_value)(_coconut_case_k_1)  #74 (line in Coconut source)
+        if (isinstance)(_coconut_case_k_0, Indexed) or callable(_coconut_case_k_0) or (defines)(_coconut_case_k_0, "__wander__"):  #74 (line in Coconut source)
+            return plain(_traverse_value, _coconut_case_k_0)  #75 (line in Coconut source)
+        _coconut_case_k_1 = _coconut_sentinel  #76 (line in Coconut source)
+        return prism_(toJSON, _text_value)(_coconut_case_k_1)  #76 (line in Coconut source)
 
 
 #: (what a Value is replaced by can be anything with a toJSON)
@@ -329,23 +329,23 @@ else:  #66 (line in Coconut source)
                     _coconut_match_check_2 = True  #73 (line in Coconut source)
             if _coconut_match_check_2:  #73 (line in Coconut source)
                 k = _coconut_match_set_name_k  #73 (line in Coconut source)
-                if (isinstance)(k, Indexed) or callable(k) or (defines)(k, "__wander__"):  #73 (line in Coconut source)
+                if (isinstance)(k, Indexed) or callable(k) or (defines)(k, "__wander__"):  #74 (line in Coconut source)
 
-                    return _coconut_tail_call_of(plain)(_traverse_value, k)  #73 (line in Coconut source)
-                else:  #73 (line in Coconut source)
+                    return _coconut_tail_call_of(plain)(_traverse_value, k)  #75 (line in Coconut source)
+                else:  #74 (line in Coconut source)
                     _coconut_match_check_2 = False  #73 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #74 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #74 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("k" in _coconut_match_kwargs)):  #74 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("k")  #74 (line in Coconut source)
-                _coconut_match_set_name_k = _coconut_match_temp_6  #74 (line in Coconut source)
-                if not _coconut_match_kwargs:  #74 (line in Coconut source)
-                    _coconut_match_check_2 = True  #74 (line in Coconut source)
-            if _coconut_match_check_2:  #74 (line in Coconut source)
-                k = _coconut_match_set_name_k  #74 (line in Coconut source)
+        if not _coconut_match_check_2:  #76 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #76 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("k" in _coconut_match_kwargs)):  #76 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("k")  #76 (line in Coconut source)
+                _coconut_match_set_name_k = _coconut_match_temp_6  #76 (line in Coconut source)
+                if not _coconut_match_kwargs:  #76 (line in Coconut source)
+                    _coconut_match_check_2 = True  #76 (line in Coconut source)
+            if _coconut_match_check_2:  #76 (line in Coconut source)
+                k = _coconut_match_set_name_k  #76 (line in Coconut source)
 
-                return _coconut_tail_call_of(prism_(toJSON, _text_value))(k)  #74 (line in Coconut source)
+                return _coconut_tail_call_of(prism_(toJSON, _text_value))(k)  #76 (line in Coconut source)
 
 
 
@@ -356,132 +356,135 @@ else:  #66 (line in Coconut source)
 
 
 
-_as_json: Iso = iso(ident, toJSON)  #78 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #78 (line in Coconut source)
+_as_json: Iso = iso(ident, toJSON)  #80 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #80 (line in Coconut source)
 
 
-def _primitive(cls: T.Any, get: _coconut.typing.Callable[[T.Any], T.Any]) -> Prism:  #81 (line in Coconut source)
-    return _coconut_forward_compose(prism_(cls, lambda v: Just(get(v)) if (isinstance)(v, cls) else nothing), _Value)  #82 (line in Coconut source)
+def _primitive(cls: T.Any, get: _coconut.typing.Callable[[T.Any], T.Any]) -> Prism:  #83 (line in Coconut source)
+    return _coconut_forward_compose(prism_(cls, lambda v: Just(get(v)) if (isinstance)(v, cls) else nothing), _Value)  #84 (line in Coconut source)
 
 
 #: _String :: AsValue t => Prism' t Text
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_primitive)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_primitive)  #83 (line in Coconut source)
 
 
-_String: Prism = _primitive(String, ((lambda _coconut_obj: _coconut_obj.text) if TYPE_CHECKING else _coconut.operator.attrgetter("text")))  #86 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #86 (line in Coconut source)
+_String: Prism = _primitive(String, ((lambda _coconut_obj: _coconut_obj.text) if TYPE_CHECKING else _coconut.operator.attrgetter("text")))  #88 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #88 (line in Coconut source)
 
 #: _Bool :: AsValue t => Prism' t Bool
-_Bool: Prism = _primitive(Bool, ((lambda _coconut_obj: _coconut_obj.b) if TYPE_CHECKING else _coconut.operator.attrgetter("b")))  #89 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #89 (line in Coconut source)
+_Bool: Prism = _primitive(Bool, ((lambda _coconut_obj: _coconut_obj.b) if TYPE_CHECKING else _coconut.operator.attrgetter("b")))  #91 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #91 (line in Coconut source)
 
 #: _Object :: AsValue t => Prism' t (KeyMap Value)
-_Object: Prism = _primitive(Object, ((lambda _coconut_obj: _coconut_obj.items) if TYPE_CHECKING else _coconut.operator.attrgetter("items")))  #92 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #92 (line in Coconut source)
+_Object: Prism = _primitive(Object, ((lambda _coconut_obj: _coconut_obj.items) if TYPE_CHECKING else _coconut.operator.attrgetter("items")))  #94 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #94 (line in Coconut source)
 
 #: _Array :: AsValue t => Prism' t (Vector Value)
-_Array: Prism = _primitive(Array, ((lambda _coconut_obj: _coconut_obj.elems) if TYPE_CHECKING else _coconut.operator.attrgetter("elems")))  #95 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #95 (line in Coconut source)
+_Array: Prism = _primitive(Array, ((lambda _coconut_obj: _coconut_obj.elems) if TYPE_CHECKING else _coconut.operator.attrgetter("elems")))  #97 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #97 (line in Coconut source)
 
 #: _Null :: AsValue t => Prism' t ()
-_Null: Prism = _coconut_forward_compose(prism_(lambda _: Null(), lambda v: Just(()) if (isinstance)(v, Null) else nothing), _Value)  #98 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #98 (line in Coconut source)
+_Null: Prism = _coconut_forward_compose(prism_(  #100 (line in Coconut source)
+    lambda _: Null(), lambda v: Just(()) if (isinstance)(v, Null) else nothing), _Value)  #101 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #100 (line in Coconut source)
 
 #: nonNull :: Prism' Value Value
-nonNull: Prism = prism_(ident, lambda v: nothing if (isinstance)(v, Null) else Just(v))  #101 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #101 (line in Coconut source)
+nonNull: Prism = prism_(ident, lambda v: nothing if (isinstance)(v, Null) else Just(v))  #105 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #105 (line in Coconut source)
 
 #: _Number :: AsNumber t => Prism' t Scientific
-_Number: Prism = _primitive(Number, ((lambda _coconut_obj: _coconut_obj.n) if TYPE_CHECKING else _coconut.operator.attrgetter("n")))  #104 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #104 (line in Coconut source)
+_Number: Prism = _primitive(Number, ((lambda _coconut_obj: _coconut_obj.n) if TYPE_CHECKING else _coconut.operator.attrgetter("n")))  #108 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #108 (line in Coconut source)
 
 #: _Double :: AsNumber t => Prism' t Double
-_Double: Prism = _coconut_forward_compose(iso(float, ident), _Number)  #107 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #107 (line in Coconut source)
+_Double: Prism = _coconut_forward_compose(iso(float, ident), _Number)  #111 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #111 (line in Coconut source)
 
 #: _Integer :: AsNumber t => Prism' t Integer
 #: -- rounded down
-_Integer: Prism = _coconut_forward_compose(iso(_math.floor, ident), _Number)  #111 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #111 (line in Coconut source)
+_Integer: Prism = _coconut_forward_compose(iso(_math.floor, ident), _Number)  #115 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #115 (line in Coconut source)
 
-_Integral = _Integer  #113 (line in Coconut source)
+_Integral = _Integer  #117 (line in Coconut source)
 
 #: _Key :: IsKey t => Iso' t Key
 #: -- keys are strs; this decodes bytes
-_Key: Iso = iso(lambda k: k.decode("utf-8", "replace") if (isinstance)(k, bytes) else k, ident)  #117 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #117 (line in Coconut source)
+_Key: Iso = iso(lambda k: k.decode("utf-8", "replace") if (isinstance)(k, bytes) else k, ident)  #121 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #121 (line in Coconut source)
 
 #: values :: AsValue t => IndexedTraversal' Int t Value
 #: -- the elements of an array
-values: IndexedTraversal = _coconut_forward_compose(_as_json, itraversed, _Array)  #121 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #121 (line in Coconut source)
+values: IndexedTraversal = _coconut_forward_compose(_as_json, itraversed, _Array)  #125 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #125 (line in Coconut source)
 
 #: members :: AsValue t => IndexedTraversal' Key t Value
 #: -- the values of an object
-members: IndexedTraversal = _coconut_forward_compose(_as_json, itraversed, _Object)  #125 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #125 (line in Coconut source)
+members: IndexedTraversal = _coconut_forward_compose(_as_json, itraversed, _Object)  #129 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #129 (line in Coconut source)
 
 
-def key(k: str) -> Traversal:  #128 (line in Coconut source)
+def key(k: str) -> Traversal:  #132 (line in Coconut source)
     """
     key :: AsValue t => Key -> Traversal' t Value
     -- the value at a key, if this is an object that has it
-    """  #132 (line in Coconut source)
-    return _coconut_forward_compose(_as_json, ix(k), _Object)  #133 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return _coconut_forward_compose(_as_json, ix(k), _Object)  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(key)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(key)  #132 (line in Coconut source)
 
 
-def atKey(k: str) -> Traversal:  #136 (line in Coconut source)
+def atKey(k: str) -> Traversal:  #140 (line in Coconut source)
     """
     atKey :: AsValue t => Key -> Traversal' t (Maybe Value)
     -- the value at a key, or Nothing; this can add and remove keys
-    """  #140 (line in Coconut source)
-    return _coconut_forward_compose(mapping(_as_json), at(k), _Object)  #141 (line in Coconut source)
+    """  #144 (line in Coconut source)
+    return _coconut_forward_compose(mapping(_as_json), at(k), _Object)  #145 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(atKey)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(atKey)  #140 (line in Coconut source)
 
 
-def nth(i: int) -> Traversal:  #144 (line in Coconut source)
+def nth(i: int) -> Traversal:  #148 (line in Coconut source)
     """
     nth :: AsValue t => Int -> Traversal' t Value
     -- an element of an array
-    """  #148 (line in Coconut source)
-    return _coconut_forward_compose(_as_json, ix(i), _Array)  #149 (line in Coconut source)
+    """  #152 (line in Coconut source)
+    return _coconut_forward_compose(_as_json, ix(i), _Array)  #153 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nth)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nth)  #148 (line in Coconut source)
 
 
-def _JSON(tp: T.Any) -> Prism:  #152 (line in Coconut source)
+def _JSON(tp: T.Any) -> Prism:  #156 (line in Coconut source)
     """
     _JSON :: (FromJSON a, ToJSON a) => Prism' t a
     -- JSON as a value of a type, which Haskell infers
-    """  #156 (line in Coconut source)
-    return _coconut_forward_compose(prism_(toJSON, lambda v: ((lambda r: Just(r.x) if (isinstance)(r, Success) else nothing))(fromJSON(tp, v))), _Value)  #157 (line in Coconut source)
+    """  #160 (line in Coconut source)
+    return _coconut_forward_compose(prism_(  #161 (line in Coconut source)
+        toJSON,  #162 (line in Coconut source)
+        lambda v: ((lambda r: Just(r.x) if (isinstance)(r, Success) else nothing))(fromJSON(tp, v))), _Value)  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_JSON)  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_JSON)  #156 (line in Coconut source)
 
 
-__all__ = [  #160 (line in Coconut source)
-    "_Value",  #161 (line in Coconut source)
-    "_String",  #162 (line in Coconut source)
-    "_Bool",  #163 (line in Coconut source)
-    "_Object",  #164 (line in Coconut source)
-    "_Array",  #165 (line in Coconut source)
-    "_Null",  #166 (line in Coconut source)
-    "nonNull",  #167 (line in Coconut source)
-    "_Number",  #168 (line in Coconut source)
-    "_Double",  #169 (line in Coconut source)
-    "_Integer",  #170 (line in Coconut source)
-    "_Integral",  #171 (line in Coconut source)
-    "_Key",  #172 (line in Coconut source)
-    "values",  #173 (line in Coconut source)
-    "members",  #174 (line in Coconut source)
-    "key",  #175 (line in Coconut source)
-    "atKey",  #176 (line in Coconut source)
-    "nth",  #177 (line in Coconut source)
-    "_JSON"]  #178 (line in Coconut source)
+__all__ = [  #167 (line in Coconut source)
+    "_Value",  #168 (line in Coconut source)
+    "_String",  #169 (line in Coconut source)
+    "_Bool",  #170 (line in Coconut source)
+    "_Object",  #171 (line in Coconut source)
+    "_Array",  #172 (line in Coconut source)
+    "_Null",  #173 (line in Coconut source)
+    "nonNull",  #174 (line in Coconut source)
+    "_Number",  #175 (line in Coconut source)
+    "_Double",  #176 (line in Coconut source)
+    "_Integer",  #177 (line in Coconut source)
+    "_Integral",  #178 (line in Coconut source)
+    "_Key",  #179 (line in Coconut source)
+    "values",  #180 (line in Coconut source)
+    "members",  #181 (line in Coconut source)
+    "key",  #182 (line in Coconut source)
+    "atKey",  #183 (line in Coconut source)
+    "nth",  #184 (line in Coconut source)
+    "_JSON"]  #185 (line in Coconut source)

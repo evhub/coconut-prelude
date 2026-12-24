@@ -139,14 +139,20 @@ def _from_json(tp: T.Any, req: Request, res: Response[bytes]) -> Either[JSONExce
 
 
 def _converted(
-    tp: T.Any, value: _Aeson.Value, req: Request, res: Response[_Aeson.Value]
+    tp: T.Any,
+    value: _Aeson.Value,
+    req: Request,
+    res: Response[_Aeson.Value],
 ) -> Either[JSONException, T.Any] =
     match fromJSON(tp, value):
         case Error(reason) = Left(JSONConversionException(req, res, reason))
         case Success(x) = Right(x)
 
 
-def httpJSONEither[A](tp: TypeForm[A], req: Request) -> IO[Response[Either[JSONException, A]]] =
+def httpJSONEither[A](
+    tp: TypeForm[A],
+    req: Request,
+) -> IO[Response[Either[JSONException, A]]] =
     """
     httpJSONEither :: (MonadIO m, FromJSON a) => Request -> m (Response (Either JSONException a))
     -- takes the type to read, as decode does
@@ -165,10 +171,14 @@ def httpJSON[A](tp: TypeForm[A], req: Request) -> IO[Response[A]] =
     ))
 
 
-def _with_source(res: Response[T.Any]) -> Response[Source[bytes]] = \fmap(bodyReaderSource, res)
+def _with_source(res: Response[T.Any]) -> Response[Source[bytes]] = \fmap(
+    bodyReaderSource, res
+)
 
 
-_open: Request -> IO[Response[T.Any]] = req => getGlobalManager `bind` (manager => responseOpen(req, manager))
+_open: Request -> IO[Response[T.Any]] = req => getGlobalManager `bind` (
+    manager => responseOpen(req, manager)
+)
 
 
 def withResponse(req: Request, use: Response[Source[bytes]] -> T.Any) -> T.Any =
@@ -179,16 +189,22 @@ def withResponse(req: Request, use: Response[Source[bytes]] -> T.Any) -> T.Any =
     withRunInIO(run => bracket(_open(req), responseClose, _with_source ..> use ..> run))
 
 
-def httpSink(req: Request, sink: Response[Unit] -> ConduitT[bytes, T.Any, T.Any]) -> T.Any =
+def httpSink(
+    req: Request,
+    sink: Response[Unit] -> ConduitT[bytes, T.Any, T.Any],
+) -> T.Any =
     """
     httpSink :: MonadUnliftIO m => Request -> (Response () -> ConduitM ByteString Void m a) -> m a
     -- runs a conduit on the body, chosen by the rest of the response
     """
-    withResponse(req, res => runConduit(res.responseBody `fuse` sink(\fmap(const(()), res))))
+    withResponse(
+        req, res => runConduit(res.responseBody `fuse` sink(\fmap(const(()), res)))
+    )
 
 
 def httpSource(
-    req: Request, use: Response[Source[bytes]] -> ConduitT[T.Any, T.Any, T.Any]
+    req: Request,
+    use: Response[Source[bytes]] -> ConduitT[T.Any, T.Any, T.Any],
 ) -> ConduitT[T.Any, T.Any, T.Any] =
     """
     httpSource :: (MonadResource m, MonadIO n) =>
@@ -279,7 +295,11 @@ def setRequestHeader(name: _Name, values: (bytes | str)[], req: Request) -> Requ
     -- in place of any that it has already
     """
     req._replace(requestHeaders=[*others, *(_to_header((name, value)) for value in values)]) where:
-        others = [header for header in map(_to_header, req.requestHeaders) if header[0] != _header_name(name)]
+        others = [
+            header
+            for header in map(_to_header, req.requestHeaders)
+            if header[0] != _header_name(name)
+        ]
 
 
 def setRequestHeaders(headers: (_Name; bytes | str)[], req: Request) -> Request =

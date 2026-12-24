@@ -16,7 +16,12 @@ from prelude.Data.Time.Calendar import (
     fromGregorian,
     toGregorian,
 )
-from prelude.Data.Time.Clock import UTCTime, diffUTCTime, nominalDiffTimeToSeconds, picosecondsToDiffTime
+from prelude.Data.Time.Clock import (
+    UTCTime,
+    diffUTCTime,
+    nominalDiffTimeToSeconds,
+    picosecondsToDiffTime,
+)
 from prelude.Data.Time.Format import defaultTimeLocale, formatTime
 from prelude.Data.Time.LocalTime import LocalTime, timeOfDayToTime, timeToTimeOfDay
 from prelude.Graphics.Rendering.Chart.Axis.Types import AxisData, invLinMap, linMap
@@ -37,7 +42,8 @@ case def utctimeFromTV:
     case(t `isinstance` _datetime):
         since = t.replace(tzinfo=None) - _epoch
         return UTCTime(
-            ModifiedJulianDay(since.days), picosecondsToDiffTime((since.seconds * 10**6 + since.microseconds) * 10**6)
+            ModifiedJulianDay(since.days),
+            picosecondsToDiffTime((since.seconds * 10**6 + since.microseconds) * 10**6),
         )
     case(t `isinstance` _date) = utctimeFromTV(_datetime(t.year, t.month, t.day))
     case(t):
@@ -51,7 +57,10 @@ case def tvFromUTCTime:
     """
     type(like: T.Any, t: UTCTime) -> T.Any
     case(_ `isinstance` UTCTime, t) = t
-    case(_ `isinstance` LocalTime, UTCTime(day, time)) = LocalTime(day, timeToTimeOfDay(time))
+    case(
+        _ `isinstance` LocalTime,
+        UTCTime(day, time),
+    ) = LocalTime(day, timeToTimeOfDay(time))
     case(_ `isinstance` Day, UTCTime(day, _)) = day
     case(_ `isinstance` _datetime, UTCTime(day, time)) = _epoch + _timedelta(
         days=day.toModifiedJulianDay, microseconds=time.picoseconds // 10**6
@@ -75,7 +84,12 @@ def timeValueFromDouble(like: T.Any, d: float) -> T.Any =
     timeValueFromDouble :: TimeValue t => Double -> t
     -- of the same type as the first argument
     """
-    tvFromUTCTime(like, UTCTime(ModifiedJulianDay(int(d // 1)), picosecondsToDiffTime(round(d % 1 * _DAY))))
+    tvFromUTCTime(
+        like,
+        UTCTime(
+            ModifiedJulianDay(int(d // 1)), picosecondsToDiffTime(round(d % 1 * _DAY))
+        ),
+    )
 
 
 # Sequences of times:
@@ -116,10 +130,16 @@ def secondSeq(seconds_: float) -> TimeSeq:
 
     def move(n: int, t: UTCTime) -> UTCTime:
         day, pico = divmod(t.utctDayTime.picoseconds + n * step, _DAY)
-        return UTCTime(ModifiedJulianDay(t.utctDay.toModifiedJulianDay + day), picosecondsToDiffTime(pico))
+        return UTCTime(
+            ModifiedJulianDay(t.utctDay.toModifiedJulianDay + day),
+            picosecondsToDiffTime(pico),
+        )
 
     return _sequence(
-        t => UTCTime(t.utctDay, picosecondsToDiffTime(t.utctDayTime.picoseconds // step * step)), move
+        t => UTCTime(
+            t.utctDay, picosecondsToDiffTime(t.utctDayTime.picoseconds // step * step)
+        ),
+        move,
     )
 
 
@@ -142,7 +162,9 @@ def _first_of_month(t: UTCTime) -> UTCTime:
 
 
 #: months :: TimeSeq
-months: TimeSeq = _sequence(_first_of_month, (n, t) => _midnight(addGregorianMonthsClip(n, t.utctDay)))
+months: TimeSeq = _sequence(
+    _first_of_month, (n, t) => _midnight(addGregorianMonthsClip(n, t.utctDay))
+)
 
 #: years :: TimeSeq
 years: TimeSeq = _sequence(
@@ -203,7 +225,9 @@ def timeValueAxis(
         starts = _covering(sequence, first, last)
         return [
             (at, show(start)) for start, end in zip(starts, starts[1:])
-            for at in [_aligned(alignment, max(start, first), min(end, last))] if first <= at <= last
+            for at in [
+                _aligned(alignment, max(start, first), min(end, last))
+            ] if first <= at <= last
         ]
 
     ends = (first, last)
@@ -212,7 +236,9 @@ def timeValueAxis(
         viewport=(range_, t) => linMap(doubleFromTimeValue, ends, range_, t),
         tropweiv=invLinMap$(timeValueFromDouble$(like), doubleFromTimeValue, ends),
         ticks=[(convert(t), 2.0) for t in small] + [(convert(t), 5.0) for t in big],
-        labels=[row(show_label, labels, align), row(show_context, contexts, context_align)],
+        labels=[
+            row(show_label, labels, align), row(show_context, contexts, context_align)
+        ],
         grid=[convert(t) for t in big],
     )
 
@@ -266,12 +292,25 @@ def autoTimeValueAxis(xs: T.Any[]) -> AxisData[T.Any]:
     -- from thousandths of seconds to years, whichever fits
     """
     times = [utctimeFromTV(x) for x in xs]
-    length = nominalDiffTimeToSeconds(diffUTCTime(max(times), min(times))) if len(set(times)) > 1 else 86400
+    length = (
+        nominalDiffTimeToSeconds(diffUTCTime(max(times), min(times)))
+        if len(set(times)) > 1
+        else 86400
+    )
     _, ticks, (labels, shown, align), (contexts, shown_context, context_align) = next(
         filter((def ((most, _, _, _)) => length < most), _scales), (0, years, _years, _none)
     )
     show = def (style: str) => formatTime$(defaultTimeLocale, style)
-    return timeValueAxis(ticks, labels, show(shown), align, contexts, show(shown_context), context_align, xs)
+    return timeValueAxis(
+        ticks,
+        labels,
+        show(shown),
+        align,
+        contexts,
+        show(shown_context),
+        context_align,
+        xs,
+    )
 
 
 __all__ = [

@@ -19,7 +19,10 @@ data Semi[S, M](value: S, action: M):
     """
 
     def __mappend__(self, other: Semi[S, M]) -> Semi[S, M] =
-        Semi(mappend(self.value, act(self.action, other.value)), mappend(self.action, other.action))
+        Semi(
+            mappend(self.value, act(self.action, other.value)),
+            mappend(self.action, other.action),
+        )
 
     @staticmethod
     def __mempty__() -> Semi[T.Any, T.Any] = Semi(mempty, mempty)

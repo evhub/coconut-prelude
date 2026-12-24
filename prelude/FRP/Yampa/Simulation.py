@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x36bcd15e
+# __coconut_hash__ = 0x4050cac8
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/FRP/Yampa/Simulation.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -157,329 +157,339 @@ def _react_with(sense: T.Any, actuate: T.Any, output: T.Any, x: T.Any) -> T.Any:
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(go_on, None, lambda: {"T": lambda: T})  #35 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((bind))(actuate(True, y), (lambda done: pure(()) if done else (bind)(sense(False), go_on)))  #40 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(actuate(True, y),  #40 (line in Coconut source)
+        (lambda done: pure(()) if done else (bind)(sense(False), go_on)))  #41 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_react_with)  #32 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #43 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #43 (line in Coconut source)
-if TYPE_CHECKING:  #43 (line in Coconut source)
-    class _coconut_data_fields_ReactHandle(_coconut.typing.Tuple['IORef[T.Any]', 'T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2, _coconut_typevar_B_1]):  #43 (line in Coconut source)
-        __match_args__ = ('ref', 'actuate')  #43 (line in Coconut source)
-        def __new__(cls, ref: 'IORef[T.Any]', actuate: 'T.Any') -> 'ReactHandle[_coconut.typing.Any, _coconut.typing.Any]':  #43 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #43 (line in Coconut source)
-        @_coconut.property  #43 (line in Coconut source)
-        def ref(self) -> 'IORef[T.Any]':  #43 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #43 (line in Coconut source)
-        @_coconut.property  #43 (line in Coconut source)
-        def actuate(self) -> 'T.Any':  #43 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #43 (line in Coconut source)
-else:  #43 (line in Coconut source)
-    class _coconut_data_fields_ReactHandle(_coconut.typing.NamedTuple("ReactHandle", [("ref", 'IORef[T.Any]'), ("actuate", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_A_2, _coconut_typevar_B_1]):  #43 (line in Coconut source)
-        __slots__ = ()  #43 (line in Coconut source)
-class ReactHandle(_coconut_data_fields_ReactHandle[_coconut_typevar_A_2, _coconut_typevar_B_1], _coconut.typing.Generic[_coconut_typevar_A_2, _coconut_typevar_B_1]):  #43 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #45 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #45 (line in Coconut source)
+if TYPE_CHECKING:  #45 (line in Coconut source)
+    class _coconut_data_fields_ReactHandle(_coconut.typing.Tuple['IORef[T.Any]', 'T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2, _coconut_typevar_B_1]):  #45 (line in Coconut source)
+        __match_args__ = ('ref', 'actuate')  #45 (line in Coconut source)
+        def __new__(cls, ref: 'IORef[T.Any]', actuate: 'T.Any') -> 'ReactHandle[_coconut.typing.Any, _coconut.typing.Any]':  #45 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #45 (line in Coconut source)
+        @_coconut.property  #45 (line in Coconut source)
+        def ref(self) -> 'IORef[T.Any]':  #45 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #45 (line in Coconut source)
+        @_coconut.property  #45 (line in Coconut source)
+        def actuate(self) -> 'T.Any':  #45 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #45 (line in Coconut source)
+else:  #45 (line in Coconut source)
+    class _coconut_data_fields_ReactHandle(_coconut.typing.NamedTuple("ReactHandle", [("ref", 'IORef[T.Any]'), ("actuate", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_A_2, _coconut_typevar_B_1]):  #45 (line in Coconut source)
+        __slots__ = ()  #45 (line in Coconut source)
+class ReactHandle(_coconut_data_fields_ReactHandle[_coconut_typevar_A_2, _coconut_typevar_B_1], _coconut.typing.Generic[_coconut_typevar_A_2, _coconut_typevar_B_1]):  #45 (line in Coconut source)
     """
     newtype ReactHandle a b
     -- a signal function that's running, for when something else has the loop
-    """  #47 (line in Coconut source)
+    """  #49 (line in Coconut source)
 
 
-    __slots__ = ()  #43 (line in Coconut source)
-    _coconut_is_data = True  #43 (line in Coconut source)
-    __match_args__ = ('ref', 'actuate')  #43 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #43 (line in Coconut source)
-    def __eq__(self, other):  #43 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #43 (line in Coconut source)
-    def __hash__(self):  #43 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #43 (line in Coconut source)
-    if not TYPE_CHECKING:  #43 (line in Coconut source)
-        ref: IORef[T.Any]  #43 (line in Coconut source)
-        actuate: T.Any  #43 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #43 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #43 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #43 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #43 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #43 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (ref, actuate,) = _coconut.data_field_getters(2)  #43 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('ref', 'actuate'))  #43 (line in Coconut source)
+    __slots__ = ()  #45 (line in Coconut source)
+    _coconut_is_data = True  #45 (line in Coconut source)
+    __match_args__ = ('ref', 'actuate')  #45 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #45 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #45 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #45 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #45 (line in Coconut source)
+    def __eq__(self, other):  #45 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #45 (line in Coconut source)
+    def __hash__(self):  #45 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #45 (line in Coconut source)
+    if not TYPE_CHECKING:  #45 (line in Coconut source)
+        ref: IORef[T.Any]  #45 (line in Coconut source)
+        actuate: T.Any  #45 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #45 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #45 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #45 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #45 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #45 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (ref, actuate,) = _coconut.data_field_getters(2)  #45 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('ref', 'actuate'))  #45 (line in Coconut source)
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #50 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #50 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #52 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #52 (line in Coconut source)
 
-@do  #50 (line in Coconut source)
-async def reactInit(  #51 (line in Coconut source)
-    init: IO[_coconut_typevar_A_3], actuate: _coconut.typing.Callable[[ReactHandle[_coconut_typevar_A_3, _coconut_typevar_B_2], bool, _coconut_typevar_B_2], IO[bool]], sf: SF[_coconut_typevar_A_3, _coconut_typevar_B_2]  #52 (line in Coconut source)
-    ) -> IO[ReactHandle[_coconut_typevar_A_3, _coconut_typevar_B_2]]:  #53 (line in Coconut source)
+@do  #52 (line in Coconut source)
+async def reactInit(  #53 (line in Coconut source)
+    init: IO[_coconut_typevar_A_3],  #54 (line in Coconut source)
+    actuate: _coconut.typing.Callable[[ReactHandle[_coconut_typevar_A_3, _coconut_typevar_B_2], bool, _coconut_typevar_B_2], IO[bool]],  #55 (line in Coconut source)
+    sf: SF[_coconut_typevar_A_3, _coconut_typevar_B_2]  #56 (line in Coconut source)
+    ) -> IO[ReactHandle[_coconut_typevar_A_3, _coconut_typevar_B_2]]:  #57 (line in Coconut source)
     """
     reactInit :: IO a -> (ReactHandle a b -> Bool -> b -> IO Bool) -> SF a b -> IO (ReactHandle a b)
-    """  #56 (line in Coconut source)
-    x = await init  #57 (line in Coconut source)
-    y, step = asSF(sf).sfTF(x)  #58 (line in Coconut source)
-    handle = ReactHandle(await newIORef((step, x)), actuate)  #59 (line in Coconut source)
-    await actuate(handle, True, y)  #60 (line in Coconut source)
-    return pure(handle)  #61 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    x = await init  #61 (line in Coconut source)
+    y, step = asSF(sf).sfTF(x)  #62 (line in Coconut source)
+    handle = ReactHandle(await newIORef((step, x)), actuate)  #63 (line in Coconut source)
+    await actuate(handle, True, y)  #64 (line in Coconut source)
+    return pure(handle)  #65 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reactInit)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reactInit)  #52 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #64 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #64 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #68 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #68 (line in Coconut source)
 
-@do  #64 (line in Coconut source)
-async def react(handle: ReactHandle[_coconut_typevar_A_4, _coconut_typevar_B_3], sensed: (_coconut.typing.Tuple[float, Maybe[_coconut_typevar_A_4]])) -> IO[bool]:  #65 (line in Coconut source)
+@do  #68 (line in Coconut source)
+async def react(handle: ReactHandle[_coconut_typevar_A_4, _coconut_typevar_B_3], sensed: (_coconut.typing.Tuple[float, Maybe[_coconut_typevar_A_4]])) -> IO[bool]:  #69 (line in Coconut source)
     """
     react :: ReactHandle a b -> (DTime, Maybe a) -> IO Bool
     -- one more input, which gives what actuate does
-    """  #69 (line in Coconut source)
-    dt, given = sensed  #70 (line in Coconut source)
-    step, last = await readIORef(handle.ref)  #71 (line in Coconut source)
-    x = fromMaybe(last, given)  #72 (line in Coconut source)
-    y, after = step(dt, x)  #73 (line in Coconut source)
-    await writeIORef(handle.ref, (after, x))  #74 (line in Coconut source)
-    return handle.actuate(handle, True, y)  #75 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    dt, given = sensed  #74 (line in Coconut source)
+    step, last = await readIORef(handle.ref)  #75 (line in Coconut source)
+    x = fromMaybe(last, given)  #76 (line in Coconut source)
+    y, after = step(dt, x)  #77 (line in Coconut source)
+    await writeIORef(handle.ref, (after, x))  #78 (line in Coconut source)
+    return handle.actuate(handle, True, y)  #79 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(react)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(react)  #68 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #78 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #82 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #82 (line in Coconut source)
 
-def embed(sf: AnySF[_coconut_typevar_A_5, _coconut_typevar_B_4], samples: _Samples[_coconut_typevar_A_5]) -> _coconut.typing.Iterable[_coconut_typevar_B_4]:  #78 (line in Coconut source)
+def embed(sf: AnySF[_coconut_typevar_A_5, _coconut_typevar_B_4], samples: _Samples[_coconut_typevar_A_5]) -> _coconut.typing.Iterable[_coconut_typevar_B_4]:  #82 (line in Coconut source)
     """
     embed :: SF a b -> (a, [(DTime, Maybe a)]) -> [b]
     -- the outputs for some inputs, where each has the time since the last one.
     --  They can be infinite, so this is an iterator
-    """  #83 (line in Coconut source)
-    first, later = samples  #84 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    first, later = samples  #88 (line in Coconut source)
 
-    def next_sample(state: T.Any, sample: (_coconut.typing.Tuple[float, Maybe[_coconut_typevar_A_5]])) -> T.Any:  #86 (line in Coconut source)
-        ((_, step), last) = state  #87 (line in Coconut source)
-        x = fromMaybe(last, sample[1])  #88 (line in Coconut source)
-        return (step(sample[0], x), x)  #89 (line in Coconut source)
+    def next_sample(state: T.Any, sample: (_coconut.typing.Tuple[float, Maybe[_coconut_typevar_A_5]])) -> T.Any:  #90 (line in Coconut source)
+        ((_, step), last) = state  #91 (line in Coconut source)
+        x = fromMaybe(last, sample[1])  #92 (line in Coconut source)
+        return (step(sample[0], x), x)  #93 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(next_sample, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "float": lambda: float, "Maybe": lambda: Maybe, "_coconut_typevar_A_5": lambda: _coconut_typevar_A_5})  #86 (line in Coconut source)
-
-
-    return (map)(lambda state: state[0][0], scan(next_sample, later, (asSF(sf).sfTF(first), first)))  #91 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(next_sample, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "float": lambda: float, "Maybe": lambda: Maybe, "_coconut_typevar_A_5": lambda: _coconut_typevar_A_5})  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(embed)  #78 (line in Coconut source)
+    return (map)(  #95 (line in Coconut source)
+        lambda state: state[0][0],  #96 (line in Coconut source)
+        scan(next_sample, later, (asSF(sf).sfTF(first), first)))  #95 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #94 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(embed)  #82 (line in Coconut source)
 
-@_coconut_tco  #94 (line in Coconut source)
-def embedSynch(sf: AnySF[_coconut_typevar_A_6, _coconut_typevar_B_5], samples: _Samples[_coconut_typevar_A_6]) -> SF[float, _coconut_typevar_B_5]:  #94 (line in Coconut source)
+
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #100 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #100 (line in Coconut source)
+
+@_coconut_tco  #100 (line in Coconut source)
+def embedSynch(sf: AnySF[_coconut_typevar_A_6, _coconut_typevar_B_5], samples: _Samples[_coconut_typevar_A_6]) -> SF[float, _coconut_typevar_B_5]:  #100 (line in Coconut source)
     """
     embedSynch :: SF a b -> (a, [(DTime, Maybe a)]) -> SF Double b
     -- runs it inside of another, at the speed that the input says (1 is as
     --  fast as the time outside). It stays at the last output
-    """  #99 (line in Coconut source)
-    first, later = samples  #100 (line in Coconut source)
-    times = scan((_coconut.operator.add), map(_coconut.operator.itemgetter((0)), later), 0.0)  #101 (line in Coconut source)
-    return _coconut_tail_call_of(SF)(lambda _: _synched(0, lazily(iter(zip(times, embed(sf, (first, later))))), 0, 0))  #102 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    first, later = samples  #106 (line in Coconut source)
+    times = scan((_coconut.operator.add), map(_coconut.operator.itemgetter((0)), later), 0.0)  #107 (line in Coconut source)
+    return _coconut_tail_call_of(SF)(  #108 (line in Coconut source)
+        lambda _: _synched(0, lazily(iter(zip(times, embed(sf, (first, later))))), 0, 0))  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(embedSynch)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(embedSynch)  #100 (line in Coconut source)
 
 
-def _synched(now: float, outputs: Lazy, dt: float, ratio: float) -> T.Any:  #105 (line in Coconut source)
-    if ratio < 0:  #106 (line in Coconut source)
-        raise ValueError(f"embedSynch: Negative ratio ({ratio}).")  #107 (line in Coconut source)
-    time = now + dt * ratio  #108 (line in Coconut source)
-    left = _until(time, outputs)  #109 (line in Coconut source)
-    return (left()[0][1], _coconut_partial(_synched, time, left))  #110 (line in Coconut source)
+def _synched(now: float, outputs: Lazy, dt: float, ratio: float) -> T.Any:  #113 (line in Coconut source)
+    if ratio < 0:  #114 (line in Coconut source)
+        raise ValueError(f"embedSynch: Negative ratio ({ratio}).")  #115 (line in Coconut source)
+    time = now + dt * ratio  #116 (line in Coconut source)
+    left = _until(time, outputs)  #117 (line in Coconut source)
+    return (left()[0][1], _coconut_partial(_synched, time, left))  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_synched)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_synched)  #113 (line in Coconut source)
 
 
-@_coconut_tco  #113 (line in Coconut source)
-def _until(time: float, outputs: Lazy) -> Lazy:  #113 (line in Coconut source)
-    """The outputs from the last one that's before a time, or at it."""  #114 (line in Coconut source)
-    while True:  #113 (line in Coconut source)
-        rest = outputs()[1]  #115 (line in Coconut source)
-        following = rest()  #116 (line in Coconut source)
-        if following is not None and following[0][0] <= time:  #117 (line in Coconut source)
-            try:  #117 (line in Coconut source)
-                _coconut_tre_check_0 = _until is _coconut_recursive_func_0  #117 (line in Coconut source)
-            except _coconut.NameError:  #117 (line in Coconut source)
-                _coconut_tre_check_0 = False  #117 (line in Coconut source)
-            if _coconut_tre_check_0:  #117 (line in Coconut source)
-                (time, outputs,) = (time, rest,)  #117 (line in Coconut source)
-                continue  #117 (line in Coconut source)
-            else:  #117 (line in Coconut source)
-                return _coconut_tail_call_of(_until)(time, rest)  #117 (line in Coconut source)
-        return outputs  #117 (line in Coconut source)
-        return None  #113 (line in Coconut source)
+@_coconut_tco  #121 (line in Coconut source)
+def _until(time: float, outputs: Lazy) -> Lazy:  #121 (line in Coconut source)
+    """The outputs from the last one that's before a time, or at it."""  #122 (line in Coconut source)
+    while True:  #121 (line in Coconut source)
+        rest = outputs()[1]  #123 (line in Coconut source)
+        following = rest()  #124 (line in Coconut source)
+        if following is not None and following[0][0] <= time:  #127 (line in Coconut source)
+            try:  #126 (line in Coconut source)
+                _coconut_tre_check_0 = _until is _coconut_recursive_func_0  #126 (line in Coconut source)
+            except _coconut.NameError:  #126 (line in Coconut source)
+                _coconut_tre_check_0 = False  #126 (line in Coconut source)
+            if _coconut_tre_check_0:  #126 (line in Coconut source)
+                (time, outputs,) = (time, rest,)  #126 (line in Coconut source)
+                continue  #126 (line in Coconut source)
+            else:  #126 (line in Coconut source)
+                return _coconut_tail_call_of(_until)(time, rest)  #126 (line in Coconut source)
+        return outputs  #128 (line in Coconut source)
+        return None  #121 (line in Coconut source)
 
 
-_coconut_recursive_func_0 = _until  #113 (line in Coconut source)
+_coconut_recursive_func_0 = _until  #121 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_until)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_until)  #121 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #120 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #132 (line in Coconut source)
 
-@_coconut_tco  #120 (line in Coconut source)
-def deltaEncode(dt: float, xs: _coconut.typing.Iterable[_coconut_typevar_A_7]) -> _Samples[_coconut_typevar_A_7]:  #120 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def deltaEncode(dt: float, xs: _coconut.typing.Iterable[_coconut_typevar_A_7]) -> _Samples[_coconut_typevar_A_7]:  #132 (line in Coconut source)
     """
     deltaEncode :: Eq a => DTime -> [a] -> (a, [(DTime, Maybe a)])
     -- samples for embed, at regular times
-    """  #124 (line in Coconut source)
-    return _coconut_tail_call_of(deltaEncodeBy)((_coconut.operator.eq), dt, xs)  #125 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return _coconut_tail_call_of(deltaEncodeBy)((_coconut.operator.eq), dt, xs)  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deltaEncode)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deltaEncode)  #132 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #128 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #140 (line in Coconut source)
 
-def deltaEncodeBy(eq: _coconut.typing.Callable[[_coconut_typevar_A_8, _coconut_typevar_A_8], bool], dt: float, xs: _coconut.typing.Iterable[_coconut_typevar_A_8]) -> _Samples[_coconut_typevar_A_8]:  #128 (line in Coconut source)
+def deltaEncodeBy(eq: _coconut.typing.Callable[[_coconut_typevar_A_8, _coconut_typevar_A_8], bool], dt: float, xs: _coconut.typing.Iterable[_coconut_typevar_A_8]) -> _Samples[_coconut_typevar_A_8]:  #140 (line in Coconut source)
     """
     deltaEncodeBy :: (a -> a -> Bool) -> DTime -> [a] -> (a, [(DTime, Maybe a)])
-    """  #131 (line in Coconut source)
-    inputs = reiterable(xs)  #132 (line in Coconut source)
-    _coconut_case_match_to_0 = inputs  #133 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #134 (line in Coconut source)
-    if TYPE_CHECKING:  #134 (line in Coconut source)
-        _coconut_match_set_name_first = _coconut_sentinel  #134 (line in Coconut source)
-        _coconut_match_set_name_later = _coconut_sentinel  #134 (line in Coconut source)
-        first = _coconut_sentinel  #134 (line in Coconut source)
-        later = _coconut_sentinel  #134 (line in Coconut source)
-    if (not TYPE_CHECKING and (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Iterable)):  #134 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut.iter(_coconut_case_match_to_0)  #134 (line in Coconut source)
-        _coconut_match_temp_1 = _coconut.tuple(_coconut_iter_getitem(_coconut_match_temp_0, _coconut.slice(None, 1)))  #134 (line in Coconut source)
-        if _coconut.len(_coconut_match_temp_1) == 1:  #134 (line in Coconut source)
-            _coconut_match_set_name_first = _coconut_match_temp_1[0]  #134 (line in Coconut source)
-            _coconut_match_set_name_later = _coconut_match_temp_0  #134 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #134 (line in Coconut source)
-    if _coconut_case_match_check_0:  #134 (line in Coconut source)
-        first = _coconut_match_set_name_first  #134 (line in Coconut source)
-        later = _coconut_match_set_name_later  #134 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #134 (line in Coconut source)
-        if TYPE_CHECKING:  #134 (line in Coconut source)
-            try: assert inputs is not None  #134 (line in Coconut source)
-            finally: pass  #134 (line in Coconut source)
-        return (first, zip(_repeat(dt), map(lambda last, x: nothing if eq(last, x) else Just(x), inputs, later)))  #135 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #136 (line in Coconut source)
-        raise ValueError("deltaEncodeBy: Empty input list.")  #137 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    inputs = reiterable(xs)  #144 (line in Coconut source)
+    _coconut_case_match_to_0 = inputs  #145 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #146 (line in Coconut source)
+    if TYPE_CHECKING:  #146 (line in Coconut source)
+        _coconut_match_set_name_first = _coconut_sentinel  #146 (line in Coconut source)
+        _coconut_match_set_name_later = _coconut_sentinel  #146 (line in Coconut source)
+        first = _coconut_sentinel  #146 (line in Coconut source)
+        later = _coconut_sentinel  #146 (line in Coconut source)
+    if (not TYPE_CHECKING and (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Iterable)):  #146 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut.iter(_coconut_case_match_to_0)  #146 (line in Coconut source)
+        _coconut_match_temp_1 = _coconut.tuple(_coconut_iter_getitem(_coconut_match_temp_0, _coconut.slice(None, 1)))  #146 (line in Coconut source)
+        if _coconut.len(_coconut_match_temp_1) == 1:  #146 (line in Coconut source)
+            _coconut_match_set_name_first = _coconut_match_temp_1[0]  #146 (line in Coconut source)
+            _coconut_match_set_name_later = _coconut_match_temp_0  #146 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #146 (line in Coconut source)
+    if _coconut_case_match_check_0:  #146 (line in Coconut source)
+        first = _coconut_match_set_name_first  #146 (line in Coconut source)
+        later = _coconut_match_set_name_later  #146 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #146 (line in Coconut source)
+        if TYPE_CHECKING:  #146 (line in Coconut source)
+            try: assert inputs is not None  #146 (line in Coconut source)
+            finally: pass  #146 (line in Coconut source)
+        return (  #147 (line in Coconut source)
+            first,  #148 (line in Coconut source)
+            zip(  #149 (line in Coconut source)
+                _repeat(dt),  #150 (line in Coconut source)
+                map(lambda last, x: nothing if eq(last, x) else Just(x), inputs, later)))  #151 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #154 (line in Coconut source)
+        raise ValueError("deltaEncodeBy: Empty input list.")  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deltaEncodeBy)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deltaEncodeBy)  #140 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #140 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #140 (line in Coconut source)
-if TYPE_CHECKING:  #140 (line in Coconut source)
-    class _coconut_data_fields_FutureSF(_coconut.typing.Tuple['Step'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_9, _coconut_typevar_B_6]):  #140 (line in Coconut source)
-        __match_args__ = ('unsafeSF',)  #140 (line in Coconut source)
-        def __new__(cls, unsafeSF: 'Step') -> 'FutureSF[_coconut.typing.Any, _coconut.typing.Any]':  #140 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #140 (line in Coconut source)
-        @_coconut.property  #140 (line in Coconut source)
-        def unsafeSF(self) -> 'Step':  #140 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #140 (line in Coconut source)
-else:  #140 (line in Coconut source)
-    class _coconut_data_fields_FutureSF(_coconut.typing.NamedTuple("FutureSF", [("unsafeSF", 'Step')]), _coconut.typing.Generic[_coconut_typevar_A_9, _coconut_typevar_B_6]):  #140 (line in Coconut source)
-        __slots__ = ()  #140 (line in Coconut source)
-class FutureSF(_coconut_data_fields_FutureSF[_coconut_typevar_A_9, _coconut_typevar_B_6], _coconut.typing.Generic[_coconut_typevar_A_9, _coconut_typevar_B_6]):  #140 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #158 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #158 (line in Coconut source)
+if TYPE_CHECKING:  #158 (line in Coconut source)
+    class _coconut_data_fields_FutureSF(_coconut.typing.Tuple['Step'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_9, _coconut_typevar_B_6]):  #158 (line in Coconut source)
+        __match_args__ = ('unsafeSF',)  #158 (line in Coconut source)
+        def __new__(cls, unsafeSF: 'Step') -> 'FutureSF[_coconut.typing.Any, _coconut.typing.Any]':  #158 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #158 (line in Coconut source)
+        @_coconut.property  #158 (line in Coconut source)
+        def unsafeSF(self) -> 'Step':  #158 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #158 (line in Coconut source)
+else:  #158 (line in Coconut source)
+    class _coconut_data_fields_FutureSF(_coconut.typing.NamedTuple("FutureSF", [("unsafeSF", 'Step')]), _coconut.typing.Generic[_coconut_typevar_A_9, _coconut_typevar_B_6]):  #158 (line in Coconut source)
+        __slots__ = ()  #158 (line in Coconut source)
+class FutureSF(_coconut_data_fields_FutureSF[_coconut_typevar_A_9, _coconut_typevar_B_6], _coconut.typing.Generic[_coconut_typevar_A_9, _coconut_typevar_B_6]):  #158 (line in Coconut source)
     """
     newtype FutureSF a b
     -- a signal function that has started
-    """  #144 (line in Coconut source)
+    """  #162 (line in Coconut source)
 
 
-    __slots__ = ()  #140 (line in Coconut source)
-    _coconut_is_data = True  #140 (line in Coconut source)
-    __match_args__ = ('unsafeSF',)  #140 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #140 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #140 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #140 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #140 (line in Coconut source)
-    def __eq__(self, other):  #140 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #140 (line in Coconut source)
-    def __hash__(self):  #140 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #140 (line in Coconut source)
-    if not TYPE_CHECKING:  #140 (line in Coconut source)
-        unsafeSF: Step  #140 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #140 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #140 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #140 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #140 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #140 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (unsafeSF,) = _coconut.data_field_getters(1)  #140 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #140 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unsafeSF',))  #140 (line in Coconut source)
+    __slots__ = ()  #158 (line in Coconut source)
+    _coconut_is_data = True  #158 (line in Coconut source)
+    __match_args__ = ('unsafeSF',)  #158 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #158 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #158 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #158 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #158 (line in Coconut source)
+    def __eq__(self, other):  #158 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #158 (line in Coconut source)
+    def __hash__(self):  #158 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #158 (line in Coconut source)
+    if not TYPE_CHECKING:  #158 (line in Coconut source)
+        unsafeSF: Step  #158 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #158 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #158 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #158 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #158 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #158 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (unsafeSF,) = _coconut.data_field_getters(1)  #158 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #158 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unsafeSF',))  #158 (line in Coconut source)
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #147 (line in Coconut source)
-_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #147 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #165 (line in Coconut source)
+_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #165 (line in Coconut source)
 
-def evalAtZero(sf: AnySF[_coconut_typevar_A_10, _coconut_typevar_B_7], x: _coconut_typevar_A_10) -> (_coconut.typing.Tuple[_coconut_typevar_B_7, FutureSF[_coconut_typevar_A_10, _coconut_typevar_B_7]]):  #147 (line in Coconut source)
+def evalAtZero(sf: AnySF[_coconut_typevar_A_10, _coconut_typevar_B_7], x: _coconut_typevar_A_10) -> (_coconut.typing.Tuple[_coconut_typevar_B_7, FutureSF[_coconut_typevar_A_10, _coconut_typevar_B_7]]):  #165 (line in Coconut source)
     """
     evalAtZero :: SF a b -> a -> (b, FutureSF a b)
     -- the first output, and the rest of it
-    """  #151 (line in Coconut source)
-    _coconut_where_y_0, _coconut_where_step_0 = asSF(sf).sfTF(x)  #153 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    _coconut_where_y_0, _coconut_where_step_0 = asSF(sf).sfTF(x)  #171 (line in Coconut source)
 
 
-    return (_coconut_where_y_0, FutureSF(_coconut_where_step_0))  #152 (line in Coconut source)
+    return (_coconut_where_y_0, FutureSF(_coconut_where_step_0))  #170 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(evalAtZero)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(evalAtZero)  #165 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #156 (line in Coconut source)
-_coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #156 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #174 (line in Coconut source)
+_coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #174 (line in Coconut source)
 
-def evalAt(future: FutureSF[_coconut_typevar_A_11, _coconut_typevar_B_8], dt: float, x: _coconut_typevar_A_11) -> (_coconut.typing.Tuple[_coconut_typevar_B_8, FutureSF[_coconut_typevar_A_11, _coconut_typevar_B_8]]):  #156 (line in Coconut source)
+def evalAt(future: FutureSF[_coconut_typevar_A_11, _coconut_typevar_B_8], dt: float, x: _coconut_typevar_A_11) -> (_coconut.typing.Tuple[_coconut_typevar_B_8, FutureSF[_coconut_typevar_A_11, _coconut_typevar_B_8]]):  #174 (line in Coconut source)
     """
     evalAt :: FutureSF a b -> DTime -> a -> (b, FutureSF a b)
     -- the next output, that long after the last one
-    """  #160 (line in Coconut source)
-    _coconut_where_y_1, _coconut_where_step_1 = future.unsafeSF(dt, x)  #162 (line in Coconut source)
+    """  #178 (line in Coconut source)
+    _coconut_where_y_1, _coconut_where_step_1 = future.unsafeSF(dt, x)  #180 (line in Coconut source)
 
 
-    return (_coconut_where_y_1, FutureSF(_coconut_where_step_1))  #161 (line in Coconut source)
+    return (_coconut_where_y_1, FutureSF(_coconut_where_step_1))  #179 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(evalAt)  #156 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(evalAt)  #174 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #165 (line in Coconut source)
-_coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #165 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #183 (line in Coconut source)
+_coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #183 (line in Coconut source)
 
-def evalFuture(sf: AnySF[_coconut_typevar_A_12, _coconut_typevar_B_9], x: _coconut_typevar_A_12, dt: float) -> (_coconut.typing.Tuple[_coconut_typevar_B_9, SF[_coconut_typevar_A_12, _coconut_typevar_B_9]]):  #165 (line in Coconut source)
+def evalFuture(sf: AnySF[_coconut_typevar_A_12, _coconut_typevar_B_9], x: _coconut_typevar_A_12, dt: float) -> (_coconut.typing.Tuple[_coconut_typevar_B_9, SF[_coconut_typevar_A_12, _coconut_typevar_B_9]]):  #183 (line in Coconut source)
     """
     evalFuture :: SF a b -> a -> DTime -> (b, SF a b)
     -- the first output, and a signal function that goes on dt later
-    """  #169 (line in Coconut source)
-    _coconut_where_y_2, _coconut_where_step_2 = asSF(sf).sfTF(x)  #171 (line in Coconut source)
+    """  #187 (line in Coconut source)
+    _coconut_where_y_2, _coconut_where_step_2 = asSF(sf).sfTF(x)  #189 (line in Coconut source)
 
 
-    return (_coconut_where_y_2, frozen(_coconut_where_step_2, dt))  #170 (line in Coconut source)
+    return (_coconut_where_y_2, frozen(_coconut_where_step_2, dt))  #188 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(evalFuture)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(evalFuture)  #183 (line in Coconut source)
 
 
-__all__ = [  #174 (line in Coconut source)
-    "reactimate",  #175 (line in Coconut source)
-    "ReactHandle",  #176 (line in Coconut source)
-    "reactInit",  #177 (line in Coconut source)
-    "react",  #178 (line in Coconut source)
-    "embed",  #179 (line in Coconut source)
-    "embedSynch",  #180 (line in Coconut source)
-    "deltaEncode",  #181 (line in Coconut source)
-    "deltaEncodeBy",  #182 (line in Coconut source)
-    "FutureSF",  #183 (line in Coconut source)
-    "evalAtZero",  #184 (line in Coconut source)
-    "evalAt",  #185 (line in Coconut source)
-    "evalFuture"]  #186 (line in Coconut source)
+__all__ = [  #192 (line in Coconut source)
+    "reactimate",  #193 (line in Coconut source)
+    "ReactHandle",  #194 (line in Coconut source)
+    "reactInit",  #195 (line in Coconut source)
+    "react",  #196 (line in Coconut source)
+    "embed",  #197 (line in Coconut source)
+    "embedSynch",  #198 (line in Coconut source)
+    "deltaEncode",  #199 (line in Coconut source)
+    "deltaEncodeBy",  #200 (line in Coconut source)
+    "FutureSF",  #201 (line in Coconut source)
+    "evalAtZero",  #202 (line in Coconut source)
+    "evalAt",  #203 (line in Coconut source)
+    "evalFuture"]  #204 (line in Coconut source)

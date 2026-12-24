@@ -5,7 +5,14 @@ Control.Lens.Getter: reading through an optic.
 import typing as T
 
 from prelude.base.classes import \fmap, asTypeOf
-from prelude.Control.Lens.Internal import Indexed, applied, plain, withIndices, phantom, nothing_seen
+from prelude.Control.Lens.Internal import (
+    Indexed,
+    applied,
+    plain,
+    withIndices,
+    phantom,
+    nothing_seen,
+)
 from prelude.Control.Lens.Type import Getter, IndexedGetter
 from prelude.Control.Monad.State.Class import gets
 from prelude.Control.Monad.Writer.Class import listen
@@ -71,7 +78,9 @@ def iviews(l: IndexedGetter, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =
     """
     iviews :: IndexedGetter i s a -> (i -> a -> r) -> s -> r
     """
-    (applied(l, Indexed((i, x) => Const(func(i, x))), s) `asTypeOf` nothing_seen).getConst
+    (
+        applied(l, Indexed((i, x) => Const(func(i, x))), s) `asTypeOf` nothing_seen
+    ).getConst
 
 
 def use(l: Getter) -> T.Any =

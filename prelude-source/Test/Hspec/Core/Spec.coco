@@ -106,22 +106,30 @@ case def _quickcheck_status:
     """The Result of a property."""
     type(result: _QC.Result) -> Result
     case(result `isinstance` _QC.Success) = Result(result.output, Success())
-    case(result `isinstance` _QC.Failure) = Result("", _property_failure(result.theException, result))
-    case(result) = Result("", Failure(nothing, Reason(result.output.removeprefix("*** ").strip())))
+    case(result `isinstance` _QC.Failure) = Result(
+        "", _property_failure(result.theException, result)
+    )
+    case(result) = Result(
+        "", Failure(nothing, Reason(result.output.removeprefix("*** ").strip()))
+    )
 
 
 case def _property_failure:
     """Why a property failed, given what it raised."""
     type(exc: BaseException?, result: T.Any) -> ResultStatus
     case(None, result) = Failure(
-        nothing, Reason("\n".join([f"{result.reason} {_numbers(result)}:"] + _arguments(result)))
+        nothing,
+        Reason("\n".join([f"{result.reason} {_numbers(result)}:"] + _arguments(result))),
     )
     case(exc `isinstance` HUnitFailure, result) = Failure(exc.location, _with_preface(
         "\n".join([f"Falsifiable {_numbers(result)}:"] + _arguments(result)), exc.reason
     ))
     case(exc `isinstance` PendingException, _) = Pending(exc.location, exc.reason)
     case(exc, result) = Failure(nothing, Reason(
-        "\n".join(["uncaught exception: " + formatException(exc), _numbers(result)] + _arguments(result))
+        "\n".join(
+            ["uncaught exception: " + formatException(exc), _numbers(result)]
+            + _arguments(result)
+        )
     ))
 
 
@@ -134,10 +142,14 @@ case def _with_preface:
 
 def _numbers(result: T.Any) -> str =
     f"(after {_plural(result.numTests, 'test')}{shrinks})" where:
-        shrinks = f" and {_plural(result.numShrinks, 'shrink')}" if result.numShrinks else ""
+        shrinks = (
+            f" and {_plural(result.numShrinks, 'shrink')}" if result.numShrinks else ""
+        )
 
 
-def _arguments(result: T.Any) -> T.List[str] = ["  " + arg for arg in result.failingTestCase]
+def _arguments(result: T.Any) -> T.List[str] = [
+    "  " + arg for arg in result.failingTestCase
+]
 
 
 def formatException(exc: BaseException) -> str =
@@ -159,22 +171,33 @@ case def _outcome:
     """
     type(params: Params, arg: T.Any, example: T.Any) -> IO[Result]
     case(_, _, x `isinstance` Result) = IO.__pure__(x)
-    case(_, _, x `isinstance` bool) = IO.__pure__(_success if x else Result("", Failure(nothing, NoReason())))
+    case(_, _, x `isinstance` bool) = IO.__pure__(
+        _success if x else Result("", Failure(nothing, NoReason()))
+    )
     case(params, _, prop `isinstance` _QC.Property) =
-        _QC.quickCheckWithResult(params.paramsQuickCheckArgs._replace(chatty=False), prop) |> fmap$(_quickcheck_status)
+        (
+            _QC.quickCheckWithResult(
+                params.paramsQuickCheckArgs._replace(chatty=False), prop
+            )
+            |> fmap$(_quickcheck_status)
+        )
     case(params, arg, io `isinstance` IO) = io `bind` _outcome$(params, arg)
     # (another monad says how to run its actions)
     case(params, arg, m `defines` "__evaluateExample__") = method(m, "__evaluateExample__")(arg) `bind` _outcome$(
         params, arg
     )
     case(params, arg, xs `isinstance` list) = _all_of(params, arg, xs)
-    case(params, arg, func if callable(func)) = IO(() => _apply(func, arg)) `bind` _outcome$(params, arg)
+    case(params, arg, func if callable(func)) = (
+        IO(() => _apply(func, arg)) `bind` _outcome$(params, arg)
+    )
     case(_, _, _) = IO.__pure__(_success)
 
 
 def _all_of(params: Params, arg: T.Any, examples: T.List[T.Any]) -> IO[Result] =
     IO.__pure__(_success) if not examples else _outcome(params, arg, examples[0]) `bind` (
-        result => _all_of(params, arg, examples[1:]) if result.resultStatus `isinstance` Success else pure(result)
+        result => _all_of(
+            params, arg, examples[1:]
+        ) if result.resultStatus `isinstance` Success else pure(result)
     )
 
 
@@ -191,7 +214,9 @@ def _hooked_rose(hook: Hook, test: () -> T.Any) -> T.Any:
     return (
         _QC._Rose(_QC._Outcome(False, error=ran.error)) if ran.error is not None
         else rose if rose is None
-        else rose._replace(children=() => unfold(_next_rose$(hook), iter(rose.children())))
+        else rose._replace(
+            children=() => unfold(_next_rose$(hook), iter(rose.children()))
+        )
     )
 
 
@@ -219,21 +244,31 @@ case def _exception_status:
     """What an exception from an example says about it."""
     type(exc: BaseException) -> ResultStatus
     case(exc `isinstance` PendingException) = Pending(exc.location, exc.reason)
-    case(exc `isinstance` HUnitFailure) = Failure(exc.location, _hunit_reason(exc.reason))
-    case(exc `isinstance` AssertionError) = Failure(_raised_at(exc), Reason(str(exc) or "assertion failed"))
+    case(exc `isinstance` HUnitFailure) = Failure(
+        exc.location, _hunit_reason(exc.reason)
+    )
+    case(exc `isinstance` AssertionError) = Failure(
+        _raised_at(exc), Reason(str(exc) or "assertion failed")
+    )
     case(exc) = Failure(nothing, Error(nothing, exc))
 
 
 case def _hunit_reason:
     type(reason: _HUnit.FailureReason) -> FailureReason
     case(_HUnit.Reason(msg)) = Reason(msg)
-    case(_HUnit.ExpectedButGot(preface, expected, actual)) = ExpectedButGot(preface, expected, actual)
+    case(
+        _HUnit.ExpectedButGot(preface, expected, actual),
+    ) = ExpectedButGot(preface, expected, actual)
 
 
 def _raised_at(exc: BaseException) -> Maybe[SrcLoc]:
     """Where exc was raised."""
-    tracebacks = unfold(tb => (tb, tb.tb_next) if tb is not None else None, exc.__traceback__)
-    frames = [(tb.tb_frame, tb.tb_lineno) for tb in tracebacks if not _is_runtime(tb.tb_frame)]
+    tracebacks = unfold(
+        tb => (tb, tb.tb_next) if tb is not None else None, exc.__traceback__
+    )
+    frames = [
+        (tb.tb_frame, tb.tb_lineno) for tb in tracebacks if not _is_runtime(tb.tb_frame)
+    ]
     return Just(_location(*frames[-1])) if frames else nothing
 
 
@@ -278,8 +313,12 @@ type Forest = T.Tuple[Tree, ...]
 case def _map_items:
     """Changes every item of a tree."""
     type(func: Item -> Item, tree: Tree) -> Tree
-    case(func, Node(name, children)) = Node(name, tuple(map(_map_items$(func), children)))
-    case(func, NodeWithCleanup(cleanup, children)) = NodeWithCleanup(cleanup, tuple(map(_map_items$(func), children)))
+    case(func, Node(name, children)) = Node(
+        name, tuple(map(_map_items$(func), children))
+    )
+    case(func, NodeWithCleanup(cleanup, children)) = NodeWithCleanup(
+        cleanup, tuple(map(_map_items$(func), children))
+    )
     case(func, Leaf(item)) = Leaf(func(item))
 
 
@@ -293,7 +332,9 @@ case def _filter_tree:
         kept = _filter_forest(pred, groups + (name,), children)
     case(pred, groups, NodeWithCleanup(cleanup, children)) = (NodeWithCleanup(cleanup, kept),) if kept else () where:
         kept = _filter_forest(pred, groups, children)
-    case(pred, groups, tree and Leaf(item)) = (tree,) if pred((groups, item.itemRequirement), item) else ()
+    case(pred, groups, tree and Leaf(item)) = (
+        (tree,) if pred((groups, item.itemRequirement), item) else ()
+    )
 
 
 def _filter_forest(
@@ -302,7 +343,9 @@ def _filter_forest(
     tuple(kept for tree in forest for kept in _filter_tree(pred, groups, tree))
 
 
-def _items(forest: Forest) -> T.List[Item] = [item for tree in forest for item in _tree_items(tree)]
+def _items(forest: Forest) -> T.List[Item] = [
+    item for tree in forest for item in _tree_items(tree)
+]
 
 
 case def _tree_items:
@@ -326,7 +369,9 @@ data SpecM[A](runSpecM: IO[(A; Forest)]) from Monadic[A]:
     @staticmethod
     def __pure__(x: T.Any) -> SpecM[T.Any] = SpecM(IO.__pure__((x, ())))
 
-    def __fmap__[B](self, func: A -> B) -> SpecM[B] = self.__bind__(x => SpecM.__pure__(func(x)))
+    def __fmap__[B](self, func: A -> B) -> SpecM[B] = self.__bind__(
+        x => SpecM.__pure__(func(x))
+    )
 
     def __bind__[B](self, func: A -> SpecM[B]) -> SpecM[B] =
         SpecM(self.runSpecM `bind` (
@@ -388,7 +433,12 @@ def modifyParams(func: Params -> Params, *specs: Spec) -> Spec =
     """
     modifyParams :: (Params -> Params) -> SpecWith a -> SpecWith a
     """
-    mapSpecItem_(item => item._replace(itemExample=(ps, hook) => item.itemExample(func(ps), hook)), *specs)
+    mapSpecItem_(
+        item => item._replace(
+            itemExample=(ps, hook) => item.itemExample(func(ps), hook)
+        ),
+        *specs,
+    )
 
 
 def describe(name: str, *specs: Spec) -> Spec =
@@ -410,7 +460,19 @@ def it(name: str, example: T.Any) -> Spec =
     --  uses assert), whose argument (if it has one) comes from a hook, such
     --  as before
     """
-    fromSpecList([Leaf(Item(name, _call_site(), nothing, False, evaluateExample$(example) ..> safeEvaluate))])
+    fromSpecList(
+        [
+            Leaf(
+                Item(
+                    name,
+                    _call_site(),
+                    nothing,
+                    False,
+                    evaluateExample$(example) ..> safeEvaluate,
+                )
+            )
+        ]
+    )
 
 
 specify = it
@@ -472,7 +534,10 @@ fcontext = fdescribe
 
 def _set_parallel(value: bool, *specs: Spec) -> Spec =
     mapSpecItem_(
-        item => item._replace(itemIsParallelizable=item.itemIsParallelizable `alt` Just(value)), *specs
+        item => item._replace(
+            itemIsParallelizable=item.itemIsParallelizable `alt` Just(value)
+        ),
+        *specs,
     )
 
 

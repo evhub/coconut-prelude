@@ -14,7 +14,14 @@ from prelude.Data.ByteString.Base64 import decodeLenient
 from prelude.Data.List import lookup
 from prelude.Network.HTTP.Types.Header import _to_bytes, hAuthorization
 from prelude.Network.HTTP.Types.Status import status401
-from prelude.Network.Wai import Application, Middleware, Request, Response, ResponseReceived, responseLBS
+from prelude.Network.Wai import (
+    Application,
+    Middleware,
+    Request,
+    Response,
+    ResponseReceived,
+    responseLBS,
+)
 
 
 #: type CheckCreds = ByteString -> ByteString -> IO Bool
@@ -24,7 +31,10 @@ type CheckCreds = (bytes, bytes) -> IO[bool]
 def _ask(realm: bytes) -> Application =
     (_req, respond) => respond(responseLBS(
         status401,
-        [("Content-Type", "text/plain"), ("WWW-Authenticate", b'Basic realm="' + realm + b'"')],
+        [
+            ("Content-Type", "text/plain"),
+            ("WWW-Authenticate", b'Basic realm="' + realm + b'"'),
+        ],
         b"Basic authentication is required",
     ))
 
@@ -51,12 +61,19 @@ def basicAuth(check: CheckCreds, settings: AuthSettings | str | bytes) -> Middle
     basicAuth_(const(check), settings)
 
 
-def basicAuth_(check: Request -> CheckCreds, settings: AuthSettings | str | bytes) -> Middleware =
+def basicAuth_(
+    check: Request -> CheckCreds,
+    settings: AuthSettings | str | bytes,
+) -> Middleware =
     """
     basicAuth' :: (Request -> CheckCreds) -> AuthSettings -> Middleware
     """
     app => _authorized$(
-        check, settings if settings `isinstance` AuthSettings else AuthSettings(_to_bytes(settings)), app
+        check,
+        settings if settings `isinstance` AuthSettings else AuthSettings(
+            _to_bytes(settings)
+        ),
+        app,
     )
 
 
@@ -65,10 +82,12 @@ def _authorized(
     settings: AuthSettings,
     app: Application,
     req: Request,
-    respond: Response -> IO[ResponseReceived]
+    respond: Response -> IO[ResponseReceived],
 ) -> IO[ResponseReceived] =
     settings.authIsProtected(req) `bind` (is_protected => (_checked(check(req), req) if is_protected else IO.__pure__(True))) `bind` (
-        allowed => (app if allowed else settings.authOnNoAuth(settings.authRealm))(req, respond)
+        allowed => (app if allowed else settings.authOnNoAuth(settings.authRealm))(
+            req, respond
+        )
     )
 
 

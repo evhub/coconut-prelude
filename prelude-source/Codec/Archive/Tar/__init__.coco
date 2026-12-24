@@ -134,7 +134,9 @@ def create(tar: str, base: str, paths: str$[]) -> IO[Unit] =
 
 def _extract(base: str, tar: str) -> Unit:
     with open(tar, "rb") as file:
-        return _Unpack.unpackEach(True, checkEntrySecurity, base, _Read.readFrom(_Read.takeFrom$(file)))
+        return _Unpack.unpackEach(
+            True, checkEntrySecurity, base, _Read.readFrom(_Read.takeFrom$(file))
+        )
 
 
 def extract(base: str, tar: str) -> IO[Unit] =
@@ -154,7 +156,9 @@ def append(tar: str, base: str, paths: str$[]) -> IO[Unit] =
     withBinaryFile(
         tar,
         ReadWriteMode(),
-        file => hSeekEndEntryOffset(file, nothing) `seqM` IO(() => _write_all(file, base, paths)),
+        file => hSeekEndEntryOffset(file, nothing) `seqM` IO(
+            () => _write_all(file, base, paths)
+        ),
     )
 
 

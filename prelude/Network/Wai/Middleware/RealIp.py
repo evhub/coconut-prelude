@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe79025c4
+# __coconut_hash__ = 0x4c0b76f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/RealIp.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -135,64 +135,67 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_ip)  #34 (line in Coconut s
 def _find_real_ip(headers: T.Any, name: T.Any, is_trusted: _coconut.typing.Callable[[str], bool]) -> _coconut.typing.Optional[str]:  #37 (line in Coconut source)
     """The last address, going back from this server, that isn't one of its own proxies."""  #38 (line in Coconut source)
     said = [  #39 (line in Coconut source)
-        piece.decode("latin-1").strip() for header, value in headers if header == name for piece in value.split(b",")]  #40 (line in Coconut source)
-    ips = (  #42 (line in Coconut source)
-        (list)(  #45 (line in Coconut source)
-        (filter)(_is_ip, said)))  #44 (line in Coconut source)
-    others = (  #47 (line in Coconut source)
-        (list)(  #50 (line in Coconut source)
-        (filter)(_coconut_base_compose(is_trusted, ((_coconut.operator.not_), 0, False)), ips)))  #49 (line in Coconut source)
-    return others[-1] if others else ips[0] if ips else None  #52 (line in Coconut source)
+        piece.decode("latin-1").strip()  #40 (line in Coconut source)
+        for header, value in headers  #41 (line in Coconut source)
+        if header == name  #42 (line in Coconut source)
+        for piece in value.split(b",")]  #43 (line in Coconut source)
+    ips = (  #45 (line in Coconut source)
+        (list)(  #48 (line in Coconut source)
+        (filter)(_is_ip, said)))  #47 (line in Coconut source)
+    others = (  #50 (line in Coconut source)
+        (list)(  #53 (line in Coconut source)
+        (filter)(_coconut_base_compose(is_trusted, ((_coconut.operator.not_), 0, False)), ips)))  #52 (line in Coconut source)
+    return others[-1] if others else ips[0] if ips else None  #55 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_find_real_ip)  #37 (line in Coconut source)
 
 
-@_coconut_tco  #55 (line in Coconut source)
-def realIpTrusted(name: T.Any, is_trusted: _coconut.typing.Callable[[str], bool]) -> Middleware:  #55 (line in Coconut source)
+@_coconut_tco  #58 (line in Coconut source)
+def realIpTrusted(name: T.Any, is_trusted: _coconut.typing.Callable[[str], bool]) -> Middleware:  #58 (line in Coconut source)
     """
     realIpTrusted :: HeaderName -> (IP -> Bool) -> Middleware
     -- only believes the header if it's from an address that's trusted
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call_of(modifyRequest)(_coconut_partial(_with_real_ip, _header_name(name), is_trusted))  #60 (line in Coconut source)
+    """  #62 (line in Coconut source)
+    return _coconut_tail_call_of(modifyRequest)(_coconut_partial(_with_real_ip, _header_name(name), is_trusted))  #63 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(realIpTrusted)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(realIpTrusted)  #58 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
-def _with_real_ip(name: T.Any, is_trusted: _coconut.typing.Callable[[str], bool], req: Request) -> Request:  #63 (line in Coconut source)
-    if not is_trusted(req.remoteHost.host):  #64 (line in Coconut source)
-        return req  #65 (line in Coconut source)
-    ip = _find_real_ip(req.requestHeaders, name, is_trusted)  #66 (line in Coconut source)
-    if ip is None:  #67 (line in Coconut source)
-        return req  #67 (line in Coconut source)
-    return _coconut_tail_call_of(req._replace)(remoteHost=SockAddr(ip, req.remoteHost.port))  #67 (line in Coconut source)
+@_coconut_tco  #66 (line in Coconut source)
+def _with_real_ip(name: T.Any, is_trusted: _coconut.typing.Callable[[str], bool], req: Request) -> Request:  #66 (line in Coconut source)
+    if not is_trusted(req.remoteHost.host):  #67 (line in Coconut source)
+        return req  #68 (line in Coconut source)
+    ip = _find_real_ip(req.requestHeaders, name, is_trusted)  #69 (line in Coconut source)
+    if ip is None:  #71 (line in Coconut source)
+        return req  #71 (line in Coconut source)
+    return _coconut_tail_call_of(req._replace)(remoteHost=SockAddr(ip, req.remoteHost.port))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_real_ip)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_real_ip)  #66 (line in Coconut source)
 
 
-@_coconut_tco  #70 (line in Coconut source)
-def realIpHeader(name: T.Any) -> Middleware:  #70 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def realIpHeader(name: T.Any) -> Middleware:  #75 (line in Coconut source)
     """
     realIpHeader :: HeaderName -> Middleware
-    """  #73 (line in Coconut source)
-    return _coconut_tail_call_of(realIpTrusted)(name, lambda ip: _is_ip(ip) and any(map(_coconut_partial(ipInRange, ip), defaultTrusted)))  #74 (line in Coconut source)
+    """  #78 (line in Coconut source)
+    return _coconut_tail_call_of(realIpTrusted)(name, lambda ip: _is_ip(ip) and any(map(_coconut_partial(ipInRange, ip), defaultTrusted)))  #79 (line in Coconut source)
 
 
 #: realIp :: Middleware
 #: -- sets remoteHost to the address in X-Forwarded-For
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(realIpHeader)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(realIpHeader)  #75 (line in Coconut source)
 
 
-realIp: Middleware = realIpHeader(mk(b"X-Forwarded-For"))  #79 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #79 (line in Coconut source)
+realIp: Middleware = realIpHeader(mk(b"X-Forwarded-For"))  #84 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #84 (line in Coconut source)
 
 
-__all__ = [  #82 (line in Coconut source)
-    "defaultTrusted",  #83 (line in Coconut source)
-    "ipInRange",  #84 (line in Coconut source)
-    "realIpTrusted",  #85 (line in Coconut source)
-    "realIpHeader",  #86 (line in Coconut source)
-    "realIp"]  #87 (line in Coconut source)
+__all__ = [  #87 (line in Coconut source)
+    "defaultTrusted",  #88 (line in Coconut source)
+    "ipInRange",  #89 (line in Coconut source)
+    "realIpTrusted",  #90 (line in Coconut source)
+    "realIpHeader",  #91 (line in Coconut source)
+    "realIp"]  #92 (line in Coconut source)

@@ -160,7 +160,12 @@ def mapArray[I, E, F](func: E -> F, arr: MArray[I, E]) -> IO[MArray[I, F]] =
     mapArray :: (MArray a e' m, MArray a e m, Ix i) => (e' -> e) -> a i e' -> m (a i e)
     -- a new array of func applied to each element
     """
-    IO(() => MArray(arr.arrBounds, [T.cast(T.Any, x) if x is _unset else func(x) for x in arr._elems]))
+    IO(
+        () => MArray(
+            arr.arrBounds,
+            [T.cast(T.Any, x) if x is _unset else func(x) for x in arr._elems],
+        )
+    )
 
 
 def mapIndices[I, J, E](bnds: (I; I), func: I -> J, arr: MArray[J, E]) -> IO[MArray[I, E]] =
@@ -168,7 +173,11 @@ def mapIndices[I, J, E](bnds: (I; I), func: I -> J, arr: MArray[J, E]) -> IO[MAr
     mapIndices :: (MArray a e m, Ix i, Ix j) => (i, i) -> (i -> j) -> a j e -> m (a i e)
     -- a new array with bounds bnds, whose element at i is arr's at func(i)
     """
-    IO(() => MArray(bnds, [arr._elems[ix_index(arr.arrBounds, func(i))] for i in range_(bnds)]))
+    IO(
+        () => MArray(
+            bnds, [arr._elems[ix_index(arr.arrBounds, func(i))] for i in range_(bnds)]
+        )
+    )
 
 
 # Folds over an array's elements, all of which read the whole array first:

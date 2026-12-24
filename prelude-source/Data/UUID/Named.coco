@@ -8,12 +8,19 @@ from prelude.Data.Maybe import fromJust
 from prelude.Data.UUID import UUID, _from_bytes, _versioned, fromString, toByteString
 
 
-def generateNamed(hash_: bytes -> bytes, version: int, namespace: UUID, name: bytes | int$[]) -> UUID =
+def generateNamed(
+    hash_: bytes -> bytes,
+    version: int,
+    namespace: UUID,
+    name: bytes | int$[],
+) -> UUID =
     """
     generateNamed :: (ByteString -> ByteString) -> Word8 -> UUID -> [Word8] -> UUID
     -- given a hash function, and the version that goes with it
     """
-    _versioned(version, _from_bytes(hash_(toByteString(namespace) + bytes(name))[:16]).number)
+    _versioned(
+        version, _from_bytes(hash_(toByteString(namespace) + bytes(name))[:16]).number
+    )
 
 
 #: namespaceDNS :: UUID
@@ -29,4 +36,6 @@ namespaceOID: UUID = fromJust(fromString("6ba7b812-9dad-11d1-80b4-00c04fd430c8")
 namespaceX500: UUID = fromJust(fromString("6ba7b814-9dad-11d1-80b4-00c04fd430c8"))
 
 
-__all__ = ["generateNamed", "namespaceDNS", "namespaceURL", "namespaceOID", "namespaceX500"]
+__all__ = [
+    "generateNamed", "namespaceDNS", "namespaceURL", "namespaceOID", "namespaceX500"
+]

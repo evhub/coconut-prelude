@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1e2e929e
+# __coconut_hash__ = 0x8429abf5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/Autolink.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -101,252 +101,260 @@ from prelude.Commonmark.Inlines import InlineParser  #11 (line in Coconut source
 from prelude.Commonmark.Inlines import getOutput  #11 (line in Coconut source)
 from prelude.Commonmark.Inlines import getPrecedingTokType  #11 (line in Coconut source)
 from prelude.Commonmark.Inlines import startsWith  #11 (line in Coconut source)
-from prelude.Commonmark.Syntax import SyntaxSpec  #12 (line in Coconut source)
-from prelude.Commonmark.Tokens import LineEnd  #13 (line in Coconut source)
-from prelude.Commonmark.Tokens import Spaces  #13 (line in Coconut source)
-from prelude.Commonmark.Tokens import Symbol  #13 (line in Coconut source)
-from prelude.Commonmark.Tokens import Tok  #13 (line in Coconut source)
-from prelude.Commonmark.Tokens import TokType  #13 (line in Coconut source)
-from prelude.Commonmark.Tokens import WordChars  #13 (line in Coconut source)
-from prelude.Commonmark.Tokens import posLT  #13 (line in Coconut source)
-from prelude.Commonmark.Tokens import untokenize  #13 (line in Coconut source)
-from prelude.Commonmark.TokParsers import anyTok  #14 (line in Coconut source)
-from prelude.Commonmark.TokParsers import guard_  #14 (line in Coconut source)
-from prelude.Commonmark.TokParsers import satisfyTok  #14 (line in Coconut source)
-from prelude.Commonmark.TokParsers import satisfyWord  #14 (line in Coconut source)
-from prelude.Commonmark.TokParsers import symbol  #14 (line in Coconut source)
-from prelude.Commonmark.TokParsers import takeWhileTok  #14 (line in Coconut source)
-from prelude.Commonmark.TokParsers import whitespace  #14 (line in Coconut source)
-from prelude.Commonmark.TokParsers import withRaw  #14 (line in Coconut source)
-from prelude.Commonmark.Types import link  #24 (line in Coconut source)
-from prelude.Commonmark.Types import str_  #24 (line in Coconut source)
-from prelude.Text.Parsec import choice  #25 (line in Coconut source)
-from prelude.Text.Parsec import eof  #25 (line in Coconut source)
-from prelude.Text.Parsec import getInput  #25 (line in Coconut source)
-from prelude.Text.Parsec import getPosition  #25 (line in Coconut source)
-from prelude.Text.Parsec import lazy  #25 (line in Coconut source)
-from prelude.Text.Parsec import lookAhead  #25 (line in Coconut source)
-from prelude.Text.Parsec import many1  #25 (line in Coconut source)
-from prelude.Text.Parsec import notFollowedBy  #25 (line in Coconut source)
-from prelude.Text.Parsec import option  #25 (line in Coconut source)
-from prelude.Text.Parsec import optional  #25 (line in Coconut source)
-from prelude.Text.Parsec import skipMany1  #25 (line in Coconut source)
-from prelude.Text.Parsec import try_  #25 (line in Coconut source)
+from prelude.Commonmark.Syntax import SyntaxSpec  #17 (line in Coconut source)
+from prelude.Commonmark.Tokens import LineEnd  #18 (line in Coconut source)
+from prelude.Commonmark.Tokens import Spaces  #18 (line in Coconut source)
+from prelude.Commonmark.Tokens import Symbol  #18 (line in Coconut source)
+from prelude.Commonmark.Tokens import Tok  #18 (line in Coconut source)
+from prelude.Commonmark.Tokens import TokType  #18 (line in Coconut source)
+from prelude.Commonmark.Tokens import WordChars  #18 (line in Coconut source)
+from prelude.Commonmark.Tokens import posLT  #18 (line in Coconut source)
+from prelude.Commonmark.Tokens import untokenize  #18 (line in Coconut source)
+from prelude.Commonmark.TokParsers import anyTok  #28 (line in Coconut source)
+from prelude.Commonmark.TokParsers import guard_  #28 (line in Coconut source)
+from prelude.Commonmark.TokParsers import satisfyTok  #28 (line in Coconut source)
+from prelude.Commonmark.TokParsers import satisfyWord  #28 (line in Coconut source)
+from prelude.Commonmark.TokParsers import symbol  #28 (line in Coconut source)
+from prelude.Commonmark.TokParsers import takeWhileTok  #28 (line in Coconut source)
+from prelude.Commonmark.TokParsers import whitespace  #28 (line in Coconut source)
+from prelude.Commonmark.TokParsers import withRaw  #28 (line in Coconut source)
+from prelude.Commonmark.Types import link  #38 (line in Coconut source)
+from prelude.Commonmark.Types import str_  #38 (line in Coconut source)
+from prelude.Text.Parsec import choice  #39 (line in Coconut source)
+from prelude.Text.Parsec import eof  #39 (line in Coconut source)
+from prelude.Text.Parsec import getInput  #39 (line in Coconut source)
+from prelude.Text.Parsec import getPosition  #39 (line in Coconut source)
+from prelude.Text.Parsec import lazy  #39 (line in Coconut source)
+from prelude.Text.Parsec import lookAhead  #39 (line in Coconut source)
+from prelude.Text.Parsec import many1  #39 (line in Coconut source)
+from prelude.Text.Parsec import notFollowedBy  #39 (line in Coconut source)
+from prelude.Text.Parsec import option  #39 (line in Coconut source)
+from prelude.Text.Parsec import optional  #39 (line in Coconut source)
+from prelude.Text.Parsec import skipMany1  #39 (line in Coconut source)
+from prelude.Text.Parsec import try_  #39 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #41 (line in Coconut source)
-    def _can_be_before(kind: TokType) -> bool:  #41 (line in Coconut source)
-        """Whether a link can come after a token of this kind."""  #41 (line in Coconut source)
+if TYPE_CHECKING:  #55 (line in Coconut source)
+    def _can_be_before(kind: TokType) -> bool:  #55 (line in Coconut source)
+        """Whether a link can come after a token of this kind."""  #55 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, Symbol, 'Symbol', 1)  # type: _coconut_matched_fields  #44 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, WordChars, 'WordChars', 0)  # type: _coconut_matched_fields  #45 (line in Coconut source)
-        if _coconut.isinstance(kind, Symbol):  #44 (line in Coconut source)
-            c = _coconut.fields_of(Symbol)(kind)[0]  #44 (line in Coconut source)
-            return c in "(*_~["  #44 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(WordChars, _coconut.typing.cast(WordChars, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #45 (line in Coconut source)
-        if _coconut.is_instance(kind, _coconut_case_instance_0):  #45 (line in Coconut source)
-            return False  #45 (line in Coconut source)
-        return True  #46 (line in Coconut source)
-
-
-else:  #41 (line in Coconut source)
-    @_coconut_match_params('1 kind', {"kind": 'TokType', "return": 'bool'})  #41 (line in Coconut source)
-    def _can_be_before(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #41 (line in Coconut source)
-        """Whether a link can come after a token of this kind."""  #41 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #41 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #41 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #41 (line in Coconut source)
-        if not _coconut_match_check_0:  #44 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #44 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #44 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Symbol):  #44 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Symbol, 'Symbol', 1)  # type: _coconut_matched_fields  #44 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #44 (line in Coconut source)
-                        _coconut_match_set_name_c = _coconut_match_temp_1[0]  #44 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #44 (line in Coconut source)
-                            _coconut_match_check_0 = True  #44 (line in Coconut source)
-            if _coconut_match_check_0:  #44 (line in Coconut source)
-                c = _coconut_match_set_name_c  #44 (line in Coconut source)
-
-                return c in "(*_~["  #44 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #45 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #45 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #45 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, WordChars):  #45 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, WordChars, 'WordChars', 0)  # type: _coconut_matched_fields  #45 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #45 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #45 (line in Coconut source)
-                            _coconut_match_check_0 = True  #45 (line in Coconut source)
-            if _coconut_match_check_0:  #45 (line in Coconut source)
-
-                return False  #45 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #46 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #46 (line in Coconut source)
-                if not _coconut_match_kwargs:  #46 (line in Coconut source)
-                    _coconut_match_check_0 = True  #46 (line in Coconut source)
-            if _coconut_match_check_0:  #46 (line in Coconut source)
-
-                return True  #46 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Symbol, 'Symbol', 1)  # type: _coconut_matched_fields  #58 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, WordChars, 'WordChars', 0)  # type: _coconut_matched_fields  #59 (line in Coconut source)
+        if _coconut.isinstance(kind, Symbol):  #58 (line in Coconut source)
+            c = _coconut.fields_of(Symbol)(kind)[0]  #58 (line in Coconut source)
+            return c in "(*_~["  #58 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(WordChars, _coconut.typing.cast(WordChars, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #59 (line in Coconut source)
+        if _coconut.is_instance(kind, _coconut_case_instance_0):  #59 (line in Coconut source)
+            return False  #59 (line in Coconut source)
+        return True  #60 (line in Coconut source)
 
 
+else:  #55 (line in Coconut source)
+    @_coconut_match_params('1 kind', {"kind": 'TokType', "return": 'bool'})  #55 (line in Coconut source)
+    def _can_be_before(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #55 (line in Coconut source)
+        """Whether a link can come after a token of this kind."""  #55 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #41 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _can_be_before:', _coconut_match_args, _coconut_match_kwargs)  #41 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #55 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #55 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #55 (line in Coconut source)
+        if not _coconut_match_check_0:  #58 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #58 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #58 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Symbol):  #58 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Symbol, 'Symbol', 1)  # type: _coconut_matched_fields  #58 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #58 (line in Coconut source)
+                        _coconut_match_set_name_c = _coconut_match_temp_1[0]  #58 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #58 (line in Coconut source)
+                            _coconut_match_check_0 = True  #58 (line in Coconut source)
+            if _coconut_match_check_0:  #58 (line in Coconut source)
+                c = _coconut_match_set_name_c  #58 (line in Coconut source)
+
+                return c in "(*_~["  #58 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #59 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #59 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #59 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, WordChars):  #59 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, WordChars, 'WordChars', 0)  # type: _coconut_matched_fields  #59 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #59 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #59 (line in Coconut source)
+                            _coconut_match_check_0 = True  #59 (line in Coconut source)
+            if _coconut_match_check_0:  #59 (line in Coconut source)
+
+                return False  #59 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #60 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #60 (line in Coconut source)
+                if not _coconut_match_kwargs:  #60 (line in Coconut source)
+                    _coconut_match_check_0 = True  #60 (line in Coconut source)
+            if _coconut_match_check_0:  #60 (line in Coconut source)
+
+                return True  #60 (line in Coconut source)
 
 
 
-
-_preceded: InlineParser[Unit] = getPrecedingTokType.__bind__(lambda kind: guard_(maybe(True, _can_be_before, kind)))  #49 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #49 (line in Coconut source)
-
-
-def _is_in_domain(tok: Tok) -> bool:  #52 (line in Coconut source)
-    return (isinstance)(tok.tokType, WordChars) or tok.tokContents in ("-", "_")  #52 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_in_domain)  #52 (line in Coconut source)
-
-
-@lazy  #55 (line in Coconut source)
-@do  #56 (line in Coconut source)
-async def _domain_part() -> InlineParser[Unit]:  #57 (line in Coconut source)
-    toks = await takeWhileTok(_is_in_domain)  #58 (line in Coconut source)
-    return guard_(toks and (isinstance)(toks[-1].tokType, WordChars))  #59 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #55 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _can_be_before:', _coconut_match_args, _coconut_match_kwargs)  #55 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_domain_part)  #55 (line in Coconut source)
+
+_preceded: InlineParser[Unit] = getPrecedingTokType.__bind__(  #63 (line in Coconut source)
+    lambda kind: guard_(maybe(True, _can_be_before, kind)))  #64 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #63 (line in Coconut source)
 
 
-_domain: InlineParser[T.Any] = _domain_part.__bind__(  #62 (line in Coconut source)
-    lambda _: skipMany1(try_(symbol(".").__bind__(lambda _: _domain_part))))  #63 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #62 (line in Coconut source)
-
-_trailing: InlineParser[Tok] = satisfyTok(lambda tok: tok.tokContents in tuple("!\"')*,.:;?_~<"))  #66 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #66 (line in Coconut source)
-
-_link_end: InlineParser[T.Any] = try_(option([], many1(_trailing)).__bind__(  #68 (line in Coconut source)
-    lambda _: whitespace.__fmap__(const(())).__alt__(eof)))  #69 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #68 (line in Coconut source)
+def _is_in_domain(tok: Tok) -> bool:  #68 (line in Coconut source)
+    return ((isinstance)(tok.tokType, WordChars) or tok.tokContents in ("-", "_"))  #69 (line in Coconut source)
 
 
-@do  #73 (line in Coconut source)
-async def _path(parens: int, brackets: int) -> InlineParser[Unit]:  #74 (line in Coconut source)
-    """The rest of a link, inside this many parentheses and brackets."""  #75 (line in Coconut source)
-    found = await option(None, lookAhead(anyTok))  #76 (line in Coconut source)
-    if found is None or (isinstance)(found.tokType, (Spaces, LineEnd)):  #77 (line in Coconut source)
-        return pure(())  #78 (line in Coconut source)
-    c = found.tokContents if (isinstance)(found.tokType, Symbol) else ""  #79 (line in Coconut source)
-    if c == "<" or c == ")" and not parens or c == "]" and not brackets:  #80 (line in Coconut source)
-        return pure(())  #81 (line in Coconut source)
-    if c == "&":  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_in_domain)  #68 (line in Coconut source)
+
+
+@lazy  #73 (line in Coconut source)
+@do  #74 (line in Coconut source)
+async def _domain_part() -> InlineParser[Unit]:  #75 (line in Coconut source)
+    toks = await takeWhileTok(_is_in_domain)  #76 (line in Coconut source)
+    return guard_(toks and (isinstance)(toks[-1].tokType, WordChars))  #77 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_domain_part)  #73 (line in Coconut source)
+
+
+_domain: InlineParser[T.Any] = _domain_part.__bind__(  #80 (line in Coconut source)
+    lambda _: skipMany1(try_(symbol(".").__bind__(lambda _: _domain_part))))  #81 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #80 (line in Coconut source)
+
+_trailing: InlineParser[Tok] = satisfyTok(  #84 (line in Coconut source)
+    lambda tok: tok.tokContents in tuple("!\"')*,.:;?_~<"))  #85 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #84 (line in Coconut source)
+
+_link_end: InlineParser[T.Any] = try_(option([], many1(_trailing)).__bind__(  #88 (line in Coconut source)
+    lambda _: whitespace.__fmap__(const(())).__alt__(eof)))  #89 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #88 (line in Coconut source)
+
+
+@do  #93 (line in Coconut source)
+async def _path(parens: int, brackets: int) -> InlineParser[Unit]:  #94 (line in Coconut source)
+    """The rest of a link, inside this many parentheses and brackets."""  #95 (line in Coconut source)
+    found = await option(None, lookAhead(anyTok))  #96 (line in Coconut source)
+    if found is None or (isinstance)(found.tokType, (Spaces, LineEnd)):  #97 (line in Coconut source)
+        return pure(())  #98 (line in Coconut source)
+    c = found.tokContents if (isinstance)(found.tokType, Symbol) else ""  #99 (line in Coconut source)
+    if c == "<" or c == ")" and not parens or c == "]" and not brackets:  #100 (line in Coconut source)
+        return pure(())  #101 (line in Coconut source)
+    if c == "&":  #102 (line in Coconut source)
 # (an entity at the end isn't part of it)
-        entity = satisfyWord(const(True)).__bind__(lambda _: symbol(";")).__bind__(lambda _: _link_end)  #84 (line in Coconut source)
-        return optional(  #85 (line in Coconut source)
-            try_(symbol("&").__bind__(lambda _: notFollowedBy(try_(entity))).__bind__(lambda _: _path(parens, brackets))))  #86 (line in Coconut source)
-    if c and c in "!\"'*,.:;?_~":  #88 (line in Coconut source)
-        return optional(try_(_punctuation(parens, brackets)))  #89 (line in Coconut source)
-    await anyTok  #90 (line in Coconut source)
-    return _path(parens + (c == "(") - (c == ")"), brackets + (c == "[") - (c == "]"))  #91 (line in Coconut source)
+        entity = (  #104 (line in Coconut source)
+            satisfyWord(const(True)).__bind__(lambda _: symbol(";")).__bind__(lambda _: _link_end))  #105 (line in Coconut source)
+        return optional(  #107 (line in Coconut source)
+            try_(  #108 (line in Coconut source)
+                symbol("&")  #109 (line in Coconut source)
+                .__bind__(lambda _: notFollowedBy(try_(entity)))  #110 (line in Coconut source)
+                .__bind__(lambda _: _path(parens, brackets))))  #111 (line in Coconut source)
+    if c and c in "!\"'*,.:;?_~":  #114 (line in Coconut source)
+        return optional(try_(_punctuation(parens, brackets)))  #115 (line in Coconut source)
+    await anyTok  #116 (line in Coconut source)
+    return _path(parens + (c == "(") - (c == ")"), brackets + (c == "[") - (c == "]"))  #117 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_path)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_path)  #93 (line in Coconut source)
 
 
-@do  #94 (line in Coconut source)
-async def _punctuation(parens: int, brackets: int) -> InlineParser[Unit]:  #95 (line in Coconut source)
-    """Punctuation, if the link goes on after it."""  #96 (line in Coconut source)
-    await skipMany1(_trailing)  #97 (line in Coconut source)
-    pos = await getPosition  #98 (line in Coconut source)
-    await _path(parens, brackets)  #99 (line in Coconut source)
-    end = await getPosition  #100 (line in Coconut source)
-    return guard_(posLT(pos, end))  #101 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_punctuation)  #94 (line in Coconut source)
-
-
-@lazy  #104 (line in Coconut source)
-@do  #105 (line in Coconut source)
-async def _www() -> InlineParser[str]:  #106 (line in Coconut source)
-    await _preceded  #107 (line in Coconut source)
-    await lookAhead(satisfyWord((_coconut_complex_partial(_coconut.operator.eq, {1: "www"}, 2, ()))))  #108 (line in Coconut source)
-    await _domain  #109 (line in Coconut source)
-    await _path(0, 0)  #110 (line in Coconut source)
-    return pure("http://")  #111 (line in Coconut source)
+@do  #120 (line in Coconut source)
+async def _punctuation(parens: int, brackets: int) -> InlineParser[Unit]:  #121 (line in Coconut source)
+    """Punctuation, if the link goes on after it."""  #122 (line in Coconut source)
+    await skipMany1(_trailing)  #123 (line in Coconut source)
+    pos = await getPosition  #124 (line in Coconut source)
+    await _path(parens, brackets)  #125 (line in Coconut source)
+    end = await getPosition  #126 (line in Coconut source)
+    return guard_(posLT(pos, end))  #127 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_www)  #104 (line in Coconut source)
-
-
-@lazy  #114 (line in Coconut source)
-@do  #115 (line in Coconut source)
-async def _url() -> InlineParser[str]:  #116 (line in Coconut source)
-    await _preceded  #117 (line in Coconut source)
-    await satisfyWord((_coconut_complex_partial(_coconut_in, {1: ("http", "https", "ftp")}, 2, ())))  #118 (line in Coconut source)
-    await symbol(":")  #119 (line in Coconut source)
-    await symbol("/")  #120 (line in Coconut source)
-    await symbol("/")  #121 (line in Coconut source)
-    await _domain  #122 (line in Coconut source)
-    await _path(0, 0)  #123 (line in Coconut source)
-    return pure("")  #124 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_url)  #114 (line in Coconut source)
-
-
-def _is_in_name(tok: Tok) -> bool:  #127 (line in Coconut source)
-    return (isinstance)(tok.tokType, WordChars) or tok.tokContents in (".", "-", "_", "+")  #127 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_in_name)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_punctuation)  #120 (line in Coconut source)
 
 
 @lazy  #130 (line in Coconut source)
 @do  #131 (line in Coconut source)
-async def _email() -> InlineParser[str]:  #132 (line in Coconut source)
-    await guard_(await takeWhileTok(_is_in_name))  #133 (line in Coconut source)
-    await symbol("@")  #134 (line in Coconut source)
+async def _www() -> InlineParser[str]:  #132 (line in Coconut source)
+    await _preceded  #133 (line in Coconut source)
+    await lookAhead(satisfyWord((_coconut_complex_partial(_coconut.operator.eq, {1: "www"}, 2, ()))))  #134 (line in Coconut source)
     await _domain  #135 (line in Coconut source)
-    return pure("mailto:")  #136 (line in Coconut source)
+    await _path(0, 0)  #136 (line in Coconut source)
+    return pure("http://")  #137 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_email)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_www)  #130 (line in Coconut source)
 
 
-@lazy  #139 (line in Coconut source)
-@do  #140 (line in Coconut source)
-async def _parse_autolink() -> InlineParser[T.Any]:  #141 (line in Coconut source)
-    toks = T.cast(T.List[Tok], await getInput)  #142 (line in Coconut source)
+@lazy  #140 (line in Coconut source)
+@do  #141 (line in Coconut source)
+async def _url() -> InlineParser[str]:  #142 (line in Coconut source)
+    await _preceded  #143 (line in Coconut source)
+    await satisfyWord((_coconut_complex_partial(_coconut_in, {1: ("http", "https", "ftp")}, 2, ())))  #144 (line in Coconut source)
+    await symbol(":")  #145 (line in Coconut source)
+    await symbol("/")  #146 (line in Coconut source)
+    await symbol("/")  #147 (line in Coconut source)
+    await _domain  #148 (line in Coconut source)
+    await _path(0, 0)  #149 (line in Coconut source)
+    return pure("")  #150 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_url)  #140 (line in Coconut source)
+
+
+def _is_in_name(tok: Tok) -> bool:  #153 (line in Coconut source)
+    return ((isinstance)(tok.tokType, WordChars) or tok.tokContents in (".", "-", "_", "+"))  #154 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_in_name)  #153 (line in Coconut source)
+
+
+@lazy  #158 (line in Coconut source)
+@do  #159 (line in Coconut source)
+async def _email() -> InlineParser[str]:  #160 (line in Coconut source)
+    await guard_(await takeWhileTok(_is_in_name))  #161 (line in Coconut source)
+    await symbol("@")  #162 (line in Coconut source)
+    await _domain  #163 (line in Coconut source)
+    return pure("mailto:")  #164 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_email)  #158 (line in Coconut source)
+
+
+@lazy  #167 (line in Coconut source)
+@do  #168 (line in Coconut source)
+async def _parse_autolink() -> InlineParser[T.Any]:  #169 (line in Coconut source)
+    toks = T.cast(T.List[Tok], await getInput)  #170 (line in Coconut source)
 # (a quick check, since any word could be the start of one)
-    after_name = next(dropwhile(_is_in_name, toks), None)  #144 (line in Coconut source)
-    await guard_(toks and (  #145 (line in Coconut source)
-        toks[0].tokContents in ("www", "http", "https", "ftp")  #146 (line in Coconut source)
-        or after_name is not None  #147 (line in Coconut source)
-        and after_name.tokContents == "@"))  #148 (line in Coconut source)
-    prefix, found = await withRaw(choice([try_(_www), try_(_url), try_(_email)]))  #150 (line in Coconut source)
-    output = await getOutput  #151 (line in Coconut source)
-    text = untokenize(found)  #152 (line in Coconut source)
-    return pure(link(prefix + text, "", str_(output, text)))  #153 (line in Coconut source)
+    after_name = next(dropwhile(_is_in_name, toks), None)  #172 (line in Coconut source)
+    await guard_(toks and (  #173 (line in Coconut source)
+        toks[0].tokContents in ("www", "http", "https", "ftp")  #174 (line in Coconut source)
+        or after_name is not None  #175 (line in Coconut source)
+        and after_name.tokContents == "@"))  #176 (line in Coconut source)
+    prefix, found = await withRaw(choice([try_(_www), try_(_url), try_(_email)]))  #178 (line in Coconut source)
+    output = await getOutput  #179 (line in Coconut source)
+    text = untokenize(found)  #180 (line in Coconut source)
+    return pure(link(prefix + text, "", str_(output, text)))  #181 (line in Coconut source)
 
 
 #: autolinkSpec :: (Monad m, IsBlock il bl, IsInline il) => SyntaxSpec m il bl
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_autolink)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_autolink)  #167 (line in Coconut source)
 
 
-autolinkSpec = SyntaxSpec(syntaxInlineParsers=[  #157 (line in Coconut source)
-    startsWith([WordChars(), Symbol("."), Symbol("-"), Symbol("_"), Symbol("+")], _parse_autolink),])  #158 (line in Coconut source)
+autolinkSpec = SyntaxSpec(syntaxInlineParsers=[  #185 (line in Coconut source)
+    startsWith(  #186 (line in Coconut source)
+        [WordChars(), Symbol("."), Symbol("-"), Symbol("_"), Symbol("+")],  #187 (line in Coconut source)
+        _parse_autolink),])  #188 (line in Coconut source)
 
 
-__all__ = [  #162 (line in Coconut source)
-    "autolinkSpec",]  #163 (line in Coconut source)
+__all__ = [  #193 (line in Coconut source)
+    "autolinkSpec",]  #194 (line in Coconut source)

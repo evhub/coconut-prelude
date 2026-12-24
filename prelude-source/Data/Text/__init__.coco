@@ -374,7 +374,9 @@ def mapAccumL[A](func: (A, str) -> (A; str), acc: A, t: str) -> (A; str) =
     mapAccumL :: (a -> Char -> (a, Char)) -> a -> Text -> (a, Text)
     """
     (steps[-1][0], steps[1:] |> fmap$(.[1]) |> "".join) where:
-        steps: T.List[T.Any] = scan((acc_c, c) => func(acc_c[0], c), t, (acc, "")) |> list
+        steps: T.List[T.Any] = (
+            scan((acc_c, c) => func(acc_c[0], c), t, (acc, "")) |> list
+        )
 
 
 def mapAccumR[A](func: (A, str) -> (A; str), acc: A, t: str) -> (A; str) =
@@ -537,11 +539,17 @@ def breakOnAll(needle: str, haystack: str) -> T.List[(str; str)] =
     -- every way of splitting haystack at a (non-overlapping) needle:
     --  breakOnAll("::", "a::b::c") == [("a", "::b::c"), ("a::b", "::c")]
     """
-    [(haystack[:i], haystack[i:]) for i in _find_all(_nonempty("breakOnAll", needle), haystack)]
+    [
+        (haystack[:i], haystack[i:])
+        for i in _find_all(_nonempty("breakOnAll", needle), haystack)
+    ]
 
 
 def _find_all(needle: str, haystack: str) -> int$[] =
-    iterate(i => haystack.find(needle, i + len(needle)), haystack.find(needle)) |> takewhile$(.>=0)
+    (
+        iterate(i => haystack.find(needle, i + len(needle)), haystack.find(needle))
+        |> takewhile$(.>=0)
+    )
 
 
 def break_(pred: str -> bool, t: str) -> (str; str) =
@@ -798,7 +806,11 @@ def foldlM_(func: (T.Any, str) -> T.Any, z: T.Any, t: str) -> T.Any =
 
 def _spanM(pred: str -> T.Any, cs: str, n: int) -> T.Any =
     """How many of the characters in cs, from the nth on, satisfy pred before one doesn't (plus n)."""
-    pred(cs[n]) `_bind` (ok => _spanM(pred, cs, n + 1) if ok else _pure(n)) if n < len(cs) else _pure(n)
+    (
+        pred(cs[n]) `_bind` (ok => _spanM(pred, cs, n + 1) if ok else _pure(n))
+        if n < len(cs)
+        else _pure(n)
+    )
 
 
 def spanM(pred: str -> T.Any, t: str) -> T.Any =

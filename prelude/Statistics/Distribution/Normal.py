@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4bb4608c
+# __coconut_hash__ = 0x515dc6b8
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Normal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -142,109 +142,110 @@ class NormalDistribution(_coconut.typing.NamedTuple("NormalDistribution", [("mu"
         __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
 
     def __cumulative__(self, x: float) -> float:  #27 (line in Coconut source)
-        return erfc((self.mu - x) / (m_sqrt_2 * self.sigma)) / 2  #27 (line in Coconut source)
+        return (erfc((self.mu - x) / (m_sqrt_2 * self.sigma)) / 2)  #28 (line in Coconut source)
 
 
-    def __complCumulative__(self, x: float) -> float:  #29 (line in Coconut source)
-        return erfc((x - self.mu) / (m_sqrt_2 * self.sigma)) / 2  #29 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #31 (line in Coconut source)
+        return (erfc((x - self.mu) / (m_sqrt_2 * self.sigma)) / 2)  #32 (line in Coconut source)
 
 
-    def __logDensity__(self, x: float) -> float:  #31 (line in Coconut source)
-        _coconut_where_y_0 = (x - self.mu) / self.sigma  #33 (line in Coconut source)
+    def __logDensity__(self, x: float) -> float:  #35 (line in Coconut source)
+        _coconut_where_y_0 = (x - self.mu) / self.sigma  #37 (line in Coconut source)
 
-        return -_coconut_where_y_0 * _coconut_where_y_0 / 2 - _math.log(self.sigma) - m_ln_sqrt_2_pi  #32 (line in Coconut source)
-
-
-    def __quantile__(self, p: float) -> float:  #35 (line in Coconut source)
-        return self.mu if p == 0.5 else self.mu - invErfc(2 * p) * m_sqrt_2 * self.sigma  #36 (line in Coconut source)
+        return -_coconut_where_y_0 * _coconut_where_y_0 / 2 - _math.log(self.sigma) - m_ln_sqrt_2_pi  #36 (line in Coconut source)
 
 
-    def __complQuantile__(self, p: float) -> float:  #38 (line in Coconut source)
-        return self.mu if p == 0.5 else self.mu + invErfc(2 * p) * m_sqrt_2 * self.sigma  #39 (line in Coconut source)
+    def __quantile__(self, p: float) -> float:  #39 (line in Coconut source)
+        return self.mu if p == 0.5 else self.mu - invErfc(2 * p) * m_sqrt_2 * self.sigma  #40 (line in Coconut source)
 
 
-    def __mean__(self) -> float:  #41 (line in Coconut source)
-        return self.mu  #41 (line in Coconut source)
+    def __complQuantile__(self, p: float) -> float:  #42 (line in Coconut source)
+        return self.mu if p == 0.5 else self.mu + invErfc(2 * p) * m_sqrt_2 * self.sigma  #43 (line in Coconut source)
 
 
-    def __variance__(self) -> float:  #43 (line in Coconut source)
-        return self.sigma**2  #43 (line in Coconut source)
+    def __mean__(self) -> float:  #45 (line in Coconut source)
+        return self.mu  #45 (line in Coconut source)
 
 
-    def __entropy__(self) -> float:  #45 (line in Coconut source)
-        return 0.5 * _math.log(2 * _math.pi * _math.e * self.sigma**2)  #45 (line in Coconut source)
+    def __variance__(self) -> float:  #47 (line in Coconut source)
+        return self.sigma**2  #47 (line in Coconut source)
 
 
-    @_coconut_tco  #47 (line in Coconut source)
-    def __genContVar__(self, gen: T.Any) -> T.Any:  #47 (line in Coconut source)
-        return _coconut_tail_call_of(_normal)(self.mu, self.sigma, gen)  #47 (line in Coconut source)
+    def __entropy__(self) -> float:  #49 (line in Coconut source)
+        return 0.5 * _math.log(  #49 (line in Coconut source)
+            2 * _math.pi * _math.e * self.sigma**2)  #50 (line in Coconut source)
 
 
-    @staticmethod  #49 (line in Coconut source)
-    @_coconut_tco  #50 (line in Coconut source)
-    def __fromSample__(xs: _coconut.typing.Sequence[float]) -> Maybe[NormalDistribution]:  #50 (line in Coconut source)
-        _coconut_where_m_0, _coconut_where_v_0 = meanVariance(xs) if xs else (0.0, 0.0)  #52 (line in Coconut source)
-
-        if len(xs) > 1:  #51 (line in Coconut source)
-            return _coconut_tail_call_of(normalDistrE)(_coconut_where_m_0, _math.sqrt(_coconut_where_v_0))  #51 (line in Coconut source)
-        return nothing  #51 (line in Coconut source)
+    @_coconut_tco  #53 (line in Coconut source)
+    def __genContVar__(self, gen: T.Any) -> T.Any:  #53 (line in Coconut source)
+        return _coconut_tail_call_of(_normal)(self.mu, self.sigma, gen)  #53 (line in Coconut source)
 
 
-    @_coconut_tco  #54 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #54 (line in Coconut source)
-        return _coconut_tail_call_of(shown("normalDistr", *self))(d)  #54 (line in Coconut source)
+    @staticmethod  #55 (line in Coconut source)
+    @_coconut_tco  #56 (line in Coconut source)
+    def __fromSample__(xs: _coconut.typing.Sequence[float]) -> Maybe[NormalDistribution]:  #56 (line in Coconut source)
+        _coconut_where_m_0, _coconut_where_v_0 = meanVariance(xs) if xs else (0.0, 0.0)  #58 (line in Coconut source)
+
+        if len(xs) > 1:  #57 (line in Coconut source)
+            return _coconut_tail_call_of(normalDistrE)(_coconut_where_m_0, _math.sqrt(_coconut_where_v_0))  #57 (line in Coconut source)
+        return nothing  #57 (line in Coconut source)
+
+
+    @_coconut_tco  #60 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #60 (line in Coconut source)
+        return _coconut_tail_call_of(shown("normalDistr", *self))(d)  #60 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('mu', 'sigma'))  #54 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('mu', 'sigma'))  #60 (line in Coconut source)
 
-@_coconut_tco  #57 (line in Coconut source)
-def normalDistr(mu: float, sigma: float) -> NormalDistribution:  #57 (line in Coconut source)
+@_coconut_tco  #63 (line in Coconut source)
+def normalDistr(mu: float, sigma: float) -> NormalDistribution:  #63 (line in Coconut source)
     """
     normalDistr :: Double -> Double -> NormalDistribution
     -- its mean and standard deviation
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(either)(error, ident, normalDistrErr(mu, sigma))  #62 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    return _coconut_tail_call_of(either)(error, ident, normalDistrErr(mu, sigma))  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalDistr)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalDistr)  #63 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def normalDistrE(mu: float, sigma: float) -> Maybe[NormalDistribution]:  #65 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def normalDistrE(mu: float, sigma: float) -> Maybe[NormalDistribution]:  #71 (line in Coconut source)
     """
     normalDistrE :: Double -> Double -> Maybe NormalDistribution
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(eitherToMaybe)(normalDistrErr(mu, sigma))  #69 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    return _coconut_tail_call_of(eitherToMaybe)(normalDistrErr(mu, sigma))  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalDistrE)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalDistrE)  #71 (line in Coconut source)
 
 
-@_coconut_tco  #72 (line in Coconut source)
-def normalDistrErr(mu: float, sigma: float) -> Either[str, NormalDistribution]:  #72 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def normalDistrErr(mu: float, sigma: float) -> Either[str, NormalDistribution]:  #78 (line in Coconut source)
     """
     normalDistrErr :: Double -> Double -> Either String NormalDistribution
-    """  #75 (line in Coconut source)
-    if sigma > 0:  #77 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(NormalDistribution(float(mu), float(sigma)))  #77 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(f"normalDistr: standard deviation must be positive. Got {sigma}")  #78 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    if sigma > 0:  #83 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(NormalDistribution(float(mu), float(sigma)))  #83 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f"normalDistr: standard deviation must be positive. Got {sigma}")  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalDistrErr)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalDistrErr)  #78 (line in Coconut source)
 
 
-readable_function(normalDistr, 2)  #82 (line in Coconut source)
+readable_function(normalDistr, 2)  #88 (line in Coconut source)
 
 
 #: standard :: NormalDistribution
 #: -- with a mean of 0 and a standard deviation of 1
-standard = normalDistr(0, 1)  #87 (line in Coconut source)
+standard = normalDistr(0, 1)  #93 (line in Coconut source)
 
 
-__all__ = [  #90 (line in Coconut source)
-    "NormalDistribution",  #91 (line in Coconut source)
-    "normalDistr",  #92 (line in Coconut source)
-    "normalDistrE",  #93 (line in Coconut source)
-    "normalDistrErr",  #94 (line in Coconut source)
-    "standard"]  #95 (line in Coconut source)
+__all__ = [  #96 (line in Coconut source)
+    "NormalDistribution",  #97 (line in Coconut source)
+    "normalDistr",  #98 (line in Coconut source)
+    "normalDistrE",  #99 (line in Coconut source)
+    "normalDistrErr",  #100 (line in Coconut source)
+    "standard"]  #101 (line in Coconut source)

@@ -23,7 +23,9 @@ union Tree[A, B]:
 type IntTree = Tree[int, str]
 
 
-def samples(tp: T.Any) -> T.List[T.Any] = [Q.arbitrary(tp).run(n, random.Random(n)) for n in range(40)]
+def samples(tp: T.Any) -> T.List[T.Any] = [
+    Q.arbitrary(tp).run(n, random.Random(n)) for n in range(40)
+]
 
 
 def test_field_types() -> None:
@@ -33,7 +35,10 @@ def test_field_types() -> None:
 
 
 def test_arbitrary_generic() -> None:
-    assert all(b.x `isinstance` str and all(y `isinstance` str for y in b.ys) for b in samples(Box[str]))
+    assert all(
+        b.x `isinstance` str and all(y `isinstance` str for y in b.ys)
+        for b in samples(Box[str])
+    )
     trees = samples(IntTree)
     assert set(map(type, trees)) == {Leaf, Fork, Tip}
     assert all(t.value `isinstance` int for t in trees if t `isinstance` Leaf)
@@ -58,8 +63,12 @@ def test_shrink_union() -> None:
 
 def test_binary_generic() -> None:
     boxes = samples(Box[Maybe[int]])
-    assert [B.decode(Box[Maybe[int]], B.encode(b, Box[Maybe[int]])) for b in boxes] == boxes
-    assert B.decode(Box[Maybe[int]], B.encode(Box(Just(1), [nothing]))) == Box(Just(1), [nothing])
+    assert (
+        [B.decode(Box[Maybe[int]], B.encode(b, Box[Maybe[int]])) for b in boxes] == boxes
+    )
+    assert B.decode(Box[Maybe[int]], B.encode(Box(Just(1), [nothing]))) == Box(
+        Just(1), [nothing]
+    )
     trees = samples(IntTree)
     assert [B.decode(IntTree, B.encode(t, IntTree)) for t in trees] == trees
 

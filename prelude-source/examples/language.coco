@@ -25,11 +25,27 @@ from prelude.Control.Monad.Trans.Class import \lift
 from prelude.Data.Char import isAlpha
 import prelude.Data.Map as Map
 from prelude.System.Console.Haskeline import (
-    InputT, Settings, completeWord_, getInputLine, handleInterrupt, outputStrLn, runInputT, simpleCompletion,
+    InputT,
+    Settings,
+    completeWord_,
+    getInputLine,
+    handleInterrupt,
+    outputStrLn,
+    runInputT,
+    simpleCompletion,
     withInterrupt,
 )
 from prelude.Text.Megaparsec import (
-    Parsec, between, eof as end, errorBundlePretty, lazy, notFollowedBy, parse, some, takeWhile1P, try_ as attempt,
+    Parsec,
+    between,
+    eof as end,
+    errorBundlePretty,
+    lazy,
+    notFollowedBy,
+    parse,
+    some,
+    takeWhile1P,
+    try_ as attempt,
 )
 from prelude.Text.Megaparsec import operator <?>
 from prelude.Text.Megaparsec.Char import alphaNumChar, space1, string
@@ -55,7 +71,9 @@ parens = between$(symbol("("), symbol(")"))
 
 keywords = {"let", "in", "if", "then", "else"}
 
-def keyword(word: str) -> Parsec[str] = lexeme(attempt(string(word) <* notFollowedBy(alphaNumChar)))
+def keyword(word: str) -> Parsec[str] = lexeme(
+    attempt(string(word) <* notFollowedBy(alphaNumChar))
+)
 
 
 @do
@@ -129,13 +147,19 @@ async def ev(e: Expr) -> Eval[Value]:
         case Lit(value):
             return pure(value)
         case Var(name_):
-            return maybe(throwError(f"no variable {name_}"), pure, Map.lookup(name_, env))
+            return maybe(
+                throwError(f"no variable {name_}"), pure, Map.lookup(name_, env)
+            )
         case Lam(param, inside):
             return pure(Function(x => local(_ => Map.insert(param, x, env), ev(inside))))
         case App(f, x):
             func = await ev(f)
             arg = await ev(x)
-            return func.call(arg) if func `isinstance` Function else throwError(f"{func} isn't a function")
+            return (
+                func.call(arg)
+                if func `isinstance` Function
+                else throwError(f"{func} isn't a function")
+            )
         case Op(op, a, b):
             left = await ev(a)
             right = await ev(b)
@@ -175,7 +199,11 @@ statement: Parsec[(str; Expr)] = definition <|> ((e => ("it", e)) <$> expr)
 
 def names(word: str) -> T.Any =
     """The names that start with word."""
-    gets(def (env: Env) => [simpleCompletion(x) for x in sorted({*keywords, *env}) if x.startswith(word)])
+    gets(
+        def (env: Env) => [
+            simpleCompletion(x) for x in sorted({*keywords, *env}) if x.startswith(word)
+        ]
+    )
 
 
 @do
@@ -209,7 +237,9 @@ async def define(source: str) -> StateT[Env, IO, str]:
             return pure(message)
         case Right((name_, value, steps)):
             await State.put(Map.insert(name_, value, env))
-            return pure(f"{name_} = {'a function' if value `isinstance` Function else value}, in {steps} steps")
+            return pure(
+                f"{name_} = {'a function' if value `isinstance` Function else value}, in {steps} steps"
+            )
 
 
 settings = Settings(completeWord_(Nothing(), c => not isAlpha(c), names))

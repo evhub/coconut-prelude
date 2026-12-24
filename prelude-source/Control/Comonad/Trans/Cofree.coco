@@ -20,14 +20,18 @@ class CofreeF[A](LazyTail[A]):
     --  CofreeF.lazy(head, () => tail)
     """
 
-    def __fmap__(self, func: T.Any -> T.Any) -> CofreeF[A] = CofreeF.lazy(self.head, () => \fmap(func, self.tail))
+    def __fmap__(self, func: T.Any -> T.Any) -> CofreeF[A] = CofreeF.lazy(
+        self.head, () => \fmap(func, self.tail)
+    )
 
     def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> CofreeF[T.Any] =
         CofreeF.lazy(f(self.head), () => \fmap(g, self.tail))
 
     def __toList__(self) -> T.Iterator[T.Any] = iter(toList(self.tail))
 
-    def __traverse__(self, func: T.Any -> T.Any) -> T.Any = \fmap(CofreeF$(self.head), traverse(func, self.tail))
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any = \fmap(
+        CofreeF$(self.head), traverse(func, self.tail)
+    )
 
 
 def headF[A](w: CofreeF[A]) -> A =
@@ -60,14 +64,23 @@ data CofreeT[A](runCofreeT: T.Any) from Monadic[A]:
 
     def __bind__[B](self, func: A -> CofreeT[B]) -> CofreeT[B] = CofreeT(self.runCofreeT `bind` (
         w => func(w.head).runCofreeT `bind` (
-            v => pure(CofreeF.lazy(v.head, () => alt(v.tail, \fmap(rest => rest.__bind__(func), w.tail))))
+            v => pure(
+                CofreeF.lazy(
+                    v.head, () => alt(v.tail, \fmap(rest => rest.__bind__(func), w.tail))
+                )
+            )
         )
     ))
 
     def __extract__(self) -> A = extract(self.runCofreeT).head
 
     def __extend__[B](self, func: CofreeT[A] -> B) -> CofreeT[B] = CofreeT(extend(
-        (w => CofreeF.lazy(func(CofreeT(w)), () => \fmap(extend$(func), extract(w).tail))), self.runCofreeT
+        (
+            w => CofreeF.lazy(
+                func(CofreeT(w)), () => \fmap(extend$(func), extract(w).tail)
+            )
+        ),
+        self.runCofreeT,
     ))
 
     def __unwrap__(self) -> T.Any = extract(self.runCofreeT).tail
@@ -78,10 +91,16 @@ data CofreeT[A](runCofreeT: T.Any) from Monadic[A]:
         CofreeT(\fmap(w => w.__fmap__(cohoist$(nat)), nat(self.runCofreeT)))
 
     def __toList__(self) -> T.Iterator[A] =
-        iter(flatten((w.head,) :: flatten(map(toList, w.__toList__())) for w in toList(self.runCofreeT)))
+        iter(
+            flatten(
+                (w.head,) :: flatten(map(toList, w.__toList__()))
+                for w in toList(self.runCofreeT)
+            )
+        )
 
     def __traverse__(self, func: A -> T.Any) -> T.Any = \fmap(CofreeT, traverse(
-        (w => liftA2(CofreeF, func(w.head), traverse(traverse$(func), w.tail))), self.runCofreeT
+        (w => liftA2(CofreeF, func(w.head), traverse(traverse$(func), w.tail))),
+        self.runCofreeT,
     ))
 
 
@@ -105,14 +124,21 @@ def transCofreeT[A](nat: T.Any -> T.Any, w: CofreeT[A]) -> CofreeT[A] =
     transCofreeT :: (Functor g, Comonad w) => (forall x. f x -> g x) -> CofreeT f w a -> CofreeT g w a
     -- applies nat to every tail
     """
-    CofreeT(\fmap(v => CofreeF.lazy(v.head, () => \fmap(transCofreeT$(nat), nat(v.tail))), w.runCofreeT))
+    CofreeT(
+        \fmap(
+            v => CofreeF.lazy(v.head, () => \fmap(transCofreeT$(nat), nat(v.tail))),
+            w.runCofreeT,
+        )
+    )
 
 
 def coiterT(func: T.Any -> T.Any, w: T.Any) -> CofreeT[T.Any] =
     """
     coiterT :: (Functor f, Comonad w) => (w a -> f (w a)) -> w a -> CofreeT f w a
     """
-    CofreeT(extend((v => CofreeF.lazy(extract(v), () => \fmap(coiterT$(func), func(v)))), w))
+    CofreeT(
+        extend((v => CofreeF.lazy(extract(v), () => \fmap(coiterT$(func), func(v)))), w)
+    )
 
 
 __all__ = [

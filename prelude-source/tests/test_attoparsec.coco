@@ -22,11 +22,15 @@ import prelude.Data.Attoparsec.Types as Types
 
 
 def test_recursive_grammar():
-    nested: T.Any = lazy(() => decimal <|> (char("[") *> sepBy(nested, char(",")) <* char("]")))
+    nested: T.Any = lazy(
+        () => decimal <|> (char("[") *> sepBy(nested, char(",")) <* char("]"))
+    )
     assert parseOnly(nested, "[1,[2,3],[]]") == Right([1, [2, 3], []])
     deep = 3000
     assert parseOnly(nested, "[" * deep + "]" * deep) `isinstance` Right
-    in_bytes: T.Any = W.lazy(() => C.decimal <|> (W.string(b"[") *> W.many_(in_bytes) <* W.string(b"]")))
+    in_bytes: T.Any = W.lazy(
+        () => C.decimal <|> (W.string(b"[") *> W.many_(in_bytes) <* W.string(b"]"))
+    )
     assert W.parseOnly(in_bytes, b"[[1]]") == Right([[1]])
 
 
@@ -49,19 +53,31 @@ def ok(p: T.Any, s: str) -> T.Any =
 
 def in_pieces(p: T.Any, s: str | bytes, size: int = 1) -> T.Any =
     """The result of a parser that's given its input a few characters at a time."""
-    feed(reduce(feed, [s[i : i + size] for i in range(size, len(s), size)], parse(p, s[:size])), s[:0])
+    feed(
+        reduce(
+            feed,
+            [s[i : i + size] for i in range(size, len(s), size)],
+            parse(p, s[:size]),
+        ),
+        s[:0],
+    )
 
 
 def test_running() -> None:
     assert parseOnly(setting(), "width = 80") == Right(("width", 80))
     assert parse(setting(), "width = 80;") == Done(";", ("width", 80))
     assert parse(setting(), "width = 80") `isinstance` Partial
-    assert feed(feed(feed(parse(setting(), "wid"), "th=8"), "0"), "") == Done("", ("width", 80))
+    assert feed(feed(feed(parse(setting(), "wid"), "th=8"), "0"), "") == Done(
+        "", ("width", 80)
+    )
     assert in_pieces(setting(), "width = 80") == Done("", ("width", 80))
     assert parseOnly(setting(), "width 80") == Left("'=': Failed reading: satisfy")
     assert parseOnly(setting(), "width") == Left("'=': not enough input")
     # more input goes on the end of what's left
-    assert feed(Done("a", 1), "b") == Done("ab", 1) and feed(Fail("a", [], "x"), "b") == Fail("ab", [], "x")
+    assert (
+        feed(Done("a", 1), "b") == Done("ab", 1)
+        and feed(Fail("a", [], "x"), "b") == Fail("ab", [], "x")
+    )
 
 
 def test_results() -> None:
@@ -72,18 +88,26 @@ def test_results() -> None:
     assert (eitherResult(partial), eitherResult(Fail("", ["a", "b"], "x"))) == (
         Left("Result: incomplete input"), Left("a > b: x")
     )
-    assert show(Done("a", Just(1))) == 'Done "a" (Just 1)' and show(Fail("a", ["b"], "c")) == 'Fail "a" ["b"] "c"'
+    assert (
+        show(Done("a", Just(1))) == 'Done "a" (Just 1)'
+        and show(Fail("a", ["b"], "c")) == 'Fail "a" ["b"] "c"'
+    )
     assert show(Just(partial)) == "Just (Partial _)"
     assert fmap((.+1), partial) |> feed$(?, "2 ") == Done(" ", 13) and fmap((.+1), Fail("", [], "x")) == Fail(
         "", [], "x"
     )
-    assert compareResults(partial, partial) == nothing and compareResults(Done("", 1), Done("", 1)) == Just(True)
+    assert (
+        compareResults(partial, partial) == nothing
+        and compareResults(Done("", 1), Done("", 1)) == Just(True)
+    )
     assert compareResults(partial, Done("", 1)) == Just(False)
 
 
 def test_parse_with(capsys: T.Any) -> None:
     pieces = iter(["th = ", "8", "0", "", "unused"])
-    assert unIO(parseWith(IO(() => next(pieces)), setting(), "wid")) == Done("", ("width", 80))
+    assert unIO(parseWith(IO(() => next(pieces)), setting(), "wid")) == Done(
+        "", ("width", 80)
+    )
     assert next(pieces) == "unused"
     assert parseWith(Just("1 "), decimal, "1") == Just(Done(" ", 11))
     unIO(parseTest(decimal, "12 "))
@@ -91,39 +115,71 @@ def test_parse_with(capsys: T.Any) -> None:
 
 
 def test_characters() -> None:
-    assert [ok(p, "ab") for p in (char("a"), notChar("b"), anyChar, satisfy(isAlpha), letter)] == [("a", "b")] * 5
+    assert (
+        [
+            ok(p, "ab")
+            for p in (char("a"), notChar("b"), anyChar, satisfy(isAlpha), letter)
+        ]
+        == [("a", "b")] * 5
+    )
     assert ok(char("a"), "b") == "'a': Failed reading: satisfy at 'b'"
     assert ok(notChar("'"), "'") == "not '\\'': Failed reading: satisfy at \"'\""
     assert (
         ok(satisfyWith(ord, (.>96)), "ab") == (97, "b")
         and ok(satisfyWith(ord, (.>97)), "a") == ": Failed reading: satisfyWith at 'a'"
     )
-    assert ok(skip(isAlpha), "ab") == ((), "b") and ok(skip(isDigit), "ab") == ": Failed reading: skip at 'ab'"
     assert (
-        ok(digit, "1") == ("1", "") and ok(space, " ") == (" ", "") and ok(anyChar, "") == ": not enough input at ''"
+        ok(skip(isAlpha), "ab") == ((), "b")
+        and ok(skip(isDigit), "ab") == ": Failed reading: skip at 'ab'"
+    )
+    assert (
+        ok(digit, "1") == ("1", "")
+        and ok(space, " ") == (" ", "")
+        and ok(anyChar, "") == ": not enough input at ''"
     )
     assert ok(peekChar, "ab") == (Just("a"), "ab") and ok(peekChar, "") == (nothing, "")
-    assert ok(peekChar_, "ab") == ("a", "ab") and ok(peekChar_, "") == ": not enough input at ''"
+    assert (
+        ok(peekChar_, "ab") == ("a", "ab")
+        and ok(peekChar_, "") == ": not enough input at ''"
+    )
     assert [c for c in "a-z_5F" if inClass("a-y0-9_")(c)] == ["a", "_", "5"]
-    assert [c for c in "a-z" if inClass("-a")(c)] == ["a", "-"] and [c for c in "a-z" if notInClass("z-")(c)] == ["a"]
+    assert (
+        [c for c in "a-z" if inClass("-a")(c)] == ["a", "-"]
+        and [c for c in "a-z" if notInClass("z-")(c)] == ["a"]
+    )
 
 
 def test_strings() -> None:
-    assert ok(string("ab"), "abc") == ("ab", "c") and ok(string("ab"), "acb") == ": string at 'acb'"
-    assert parse(string("ab"), "a") `isinstance` Partial and parse(string("ab"), "b") == Fail("b", [], "string")
-    assert ok(string("ab"), "a") == ": not enough input at 'a'" and ok(string(""), "a") == ("", "a")
+    assert (
+        ok(string("ab"), "abc") == ("ab", "c")
+        and ok(string("ab"), "acb") == ": string at 'acb'"
+    )
+    assert (
+        parse(string("ab"), "a") `isinstance` Partial
+        and parse(string("ab"), "b") == Fail("b", [], "string")
+    )
+    assert (
+        ok(string("ab"), "a") == ": not enough input at 'a'"
+        and ok(string(""), "a") == ("", "a")
+    )
     assert (
         ok(take(2), "abc") == ("ab", "c")
         and ok(take(2), "a") == ": not enough input at 'a'"
         and ok(take(-1), "a") == ("", "a")
     )
-    assert ok(takeWhile(isAlpha), "ab1") == ("ab", "1") and ok(takeWhile(isAlpha), "1") == ("", "1")
+    assert (
+        ok(takeWhile(isAlpha), "ab1") == ("ab", "1")
+        and ok(takeWhile(isAlpha), "1") == ("", "1")
+    )
     assert (
         ok(takeWhile1(isAlpha), "ab") == ("ab", "")
         and ok(takeWhile1(isAlpha), "1") == ": Failed reading: takeWhile1 at '1'"
     )
     assert ok(takeWhile1(isAlpha), "") == ": not enough input at ''"
-    assert ok(takeTill(isDigit), "ab1") == ("ab", "1") and ok(skipWhile(isAlpha), "ab1") == ((), "1")
+    assert (
+        ok(takeTill(isDigit), "ab1") == ("ab", "1")
+        and ok(skipWhile(isAlpha), "ab1") == ((), "1")
+    )
     assert ok(skipSpace, "  a") == ((), "a") and ok(takeText, "abc") == ("abc", "")
     assert in_pieces(takeText, "abc") == Done("", "abc")
     assert (
@@ -136,7 +192,10 @@ def test_strings() -> None:
 
 
 def test_case_insensitive_strings() -> None:
-    assert ok(asciiCI("Content-1"), "cONTENT-1x") == ("cONTENT-1", "x") and ok(asciiCI("É"), "É") == ("É", "")
+    assert (
+        ok(asciiCI("Content-1"), "cONTENT-1x") == ("cONTENT-1", "x")
+        and ok(asciiCI("É"), "É") == ("É", "")
+    )
     assert ok(asciiCI("ab"), "ac") |> .startswith("'B': ")
     assert (
         ok(stringCI("STRASSE"), "straße!") == ("straße", "!")
@@ -147,27 +206,53 @@ def test_case_insensitive_strings() -> None:
 
 def test_scanning() -> None:
     # up to the bracket that closes the first one
-    def depth(n: int, c: str) -> T.Any = nothing if n == 0 else Just(n + {"(": 1, ")": -1}.get(c, 0))
+    def depth(n: int, c: str) -> T.Any = (
+        nothing if n == 0 else Just(n + {"(": 1, ")": -1}.get(c, 0))
+    )
 
     assert ok(char("(") *> runScanner(1, depth), "((a)b)c") == (("(a)b)", 0), "c")
-    assert ok(scan(1, depth), "(a") == ("(a", "") and in_pieces(scan(1, depth), "(a))b") == Done("b", "(a))")
+    assert (
+        ok(scan(1, depth), "(a") == ("(a", "")
+        and in_pieces(scan(1, depth), "(a))b") == Done("b", "(a))")
+    )
 
 
 def test_choice() -> None:
     # a parser that fails goes back to where it started, however much it read
     p = (string("for") *> char(" ") *> decimal) <|> (1 <$ string("fortune"))
-    assert ok(p, "for 12") == (12, "") and ok(p, "fortune") == (1, "") and in_pieces(p, "fortune") == Done("", 1)
-    assert ok(choice([string("a"), string("b")]), "b") == ("b", "") and ok(choice([]), "b") |> .startswith(": ")
-    assert ok(option("x", string("a")), "b") == ("x", "b") and ok(eitherP(decimal, letter), "a") == (Right("a"), "")
-    assert ok(string("a") <> string("b"), "b") == ("b", "") and ok(mempty <> string("b"), "b") == ("b", "")
+    assert (
+        ok(p, "for 12") == (12, "")
+        and ok(p, "fortune") == (1, "")
+        and in_pieces(p, "fortune") == Done("", 1)
+    )
+    assert (
+        ok(choice([string("a"), string("b")]), "b") == ("b", "")
+        and ok(choice([]), "b") |> .startswith(": ")
+    )
+    assert (
+        ok(option("x", string("a")), "b") == ("x", "b")
+        and ok(eitherP(decimal, letter), "a") == (Right("a"), "")
+    )
+    assert (
+        ok(string("a") <> string("b"), "b") == ("b", "")
+        and ok(mempty <> string("b"), "b") == ("b", "")
+    )
     assert ok(try_(string("a")), "a") == ("a", "")
     # the error is the last one's
-    assert ok((char("a") <?> "x") <|> (char("b") <?> "y"), "c") == "y > 'b': Failed reading: satisfy at 'c'"
+    assert (
+        ok((char("a") <?> "x") <|> (char("b") <?> "y"), "c")
+        == "y > 'b': Failed reading: satisfy at 'c'"
+    )
 
 
 def test_repeating() -> None:
-    assert ok(many(letter), "ab1") == (["a", "b"], "1") and ok(some(letter), "1") |> .startswith("letter: ")
-    assert ok(many_(letter), "1") == ([], "1") and ok(many1(letter), "ab") == (["a", "b"], "")
+    assert (
+        ok(many(letter), "ab1") == (["a", "b"], "1")
+        and ok(some(letter), "1") |> .startswith("letter: ")
+    )
+    assert ok(many_(letter), "1") == ([], "1") and ok(many1(letter), "ab") == (
+        ["a", "b"], ""
+    )
     assert ok(sepBy(decimal, char(",")), "1,2,3,") == ([1, 2, 3], ",") and ok(sepBy(decimal, char(",")), "x") == (
         [], "x"
     )
@@ -176,8 +261,14 @@ def test_repeating() -> None:
     )
     comment = string("<!--") *> manyTill(anyChar, string("-->"))
     assert ok(comment, "<!--a--b-->c") == (["a", "-", "-", "b"], "c")
-    assert ok(count(2, letter), "abc") == (["a", "b"], "c") and ok(count(0, letter), "abc") == ([], "abc")
-    assert ok(skipMany(letter), "ab1") == ((), "1") and ok(skipMany1(letter), "1") |> .startswith("letter: ")
+    assert (
+        ok(count(2, letter), "abc") == (["a", "b"], "c")
+        and ok(count(0, letter), "abc") == ([], "abc")
+    )
+    assert (
+        ok(skipMany(letter), "ab1") == ((), "1")
+        and ok(skipMany1(letter), "1") |> .startswith("letter: ")
+    )
     # without using up the stack
     assert parseOnly(many(char("a")), "a" * 20000) == Right(["a"] * 20000)
     assert parseOnly(skipMany(char("a")) *> endOfInput, "a" * 20000) == Right(())
@@ -186,9 +277,13 @@ def test_repeating() -> None:
 def test_looking() -> None:
     assert ok(match_(sepBy(decimal, char(","))), "1,02;") == (("1,02", [1, 2]), ";")
     assert ok(AC.lookAhead(string("ab")), "abc") == ("ab", "abc")
-    assert in_pieces(match_(many(letter)) <* char(";"), "ab;") == Done("", ("ab", ["a", "b"]))
+    assert in_pieces(match_(many(letter)) <* char(";"), "ab;") == Done(
+        "", ("ab", ["a", "b"])
+    )
     assert (ok(atEnd, ""), ok(atEnd, "a")) == ((True, ""), (False, "a"))
-    assert ok(endOfInput, "") == ((), "") and ok(endOfInput, "a") == ": endOfInput at 'a'"
+    assert (
+        ok(endOfInput, "") == ((), "") and ok(endOfInput, "a") == ": endOfInput at 'a'"
+    )
     assert parse(endOfInput, "") `isinstance` Partial and feed(parse(endOfInput, ""), "a") == Fail(
         "a", [], "endOfInput"
     )
@@ -203,13 +298,18 @@ def test_numbers() -> None:
     ]
     assert [ok(double, s) for s, _, _ in cases] == [(x, rest) for _, x, rest in cases]
     assert [in_pieces(double, s) for s, _, _ in cases] == [Done(rest, x) for _, x, rest in cases]
-    assert ok(double, ".5") == ": Failed reading: takeWhile1 at '.5'" and ok(double, "-") == ": not enough input at ''"
+    assert (
+        ok(double, ".5") == ": Failed reading: takeWhile1 at '.5'"
+        and ok(double, "-") == ": not enough input at ''"
+    )
     assert ok(scientific, "1.25e1000000000") == (Scientific(125, 999999998), "") and ok(double, "1e400") == (
         float("inf"), ""
     )
     assert ok(rational, "0.1") == (Fraction(1, 10), "")
     numbers = [ok(number, s)[0] for s in ("120", "1.5", "1e2", "10e-1")]
-    assert numbers == [120, 1.5, 100, 1.0] and [type(n) for n in numbers] == [int, float, int, float]
+    assert numbers == [120, 1.5, 100, 1.0] and [type(n) for n in numbers] == [
+        int, float, int, float
+    ]
 
 
 def test_word8s() -> None:
@@ -223,15 +323,29 @@ def test_word8s() -> None:
     assert in_pieces(packet(), b"\x01\x03abc") == Done(b"", (1, b"abc"))
     assert W.parseOnly(W.word8(1), b"\x02") == Left("1: Failed reading: satisfy")
     assert W.parseOnly(W.notWord8(1), b"\x01") == Left("not 1: Failed reading: satisfy")
-    assert W.parse(W.peekWord8, b"a") == Done(b"a", Just(97)) and W.parse(W.peekWord8_, b"a") == Done(b"a", 97)
-    assert W.parse(W.takeWhile(W.inClass("a-c")), b"abcd") == Done(b"d", b"abc") and W.notInClass("a")(98)
+    assert (
+        W.parse(W.peekWord8, b"a") == Done(b"a", Just(97))
+        and W.parse(W.peekWord8_, b"a") == Done(b"a", 97)
+    )
+    assert (
+        W.parse(W.takeWhile(W.inClass("a-c")), b"abcd") == Done(b"d", b"abc")
+        and W.notInClass("a")(98)
+    )
     assert W.parse(W.takeWhileIncluding((.!=0)), b"ab\x00c") == Done(b"c", b"ab\x00")
     assert in_pieces(W.takeWhileIncluding((.!=0)), b"ab\x00c") == Done(b"c", b"ab\x00")
     assert W.parseOnly(W.takeWhileIncluding((.!=0)), b"ab") == Left(
         "Failed reading: takeWhileIncluding reached end of input"
     )
-    assert W.parse(W.getChunk, b"ab") == Done(b"ab", Just(b"ab")) and W.parseOnly(W.getChunk, b"") == Right(nothing)
-    assert W.parseOnly(W.runScanner(0, (n, w) => Just(n + w) if n < 200 else nothing), b"abcd") == Right((b"abc", 294))
+    assert (
+        W.parse(W.getChunk, b"ab") == Done(b"ab", Just(b"ab"))
+        and W.parseOnly(W.getChunk, b"") == Right(nothing)
+    )
+    assert (
+        W.parseOnly(
+            W.runScanner(0, (n, w) => Just(n + w) if n < 200 else nothing), b"abcd"
+        )
+        == Right((b"abc", 294))
+    )
     assert W.parseOnly(W.string(b"ab") *> W.takeByteString, b"abcd") == Right(b"cd")
     assert W.parseOnly(W.skip((.==97)) *> W.takeTill((.==99)) <* W.skipWhile((.>0)) <* W.endOfInput, b"abcd") == Right(
         b"b"
@@ -256,20 +370,52 @@ def test_char8() -> None:
     expected = [(b"Host", b"example.com"), (b"Accept", b"*/*")]
     assert C.parse(headers, text) == Done(b"", expected)
     assert [in_pieces(headers, text, n) for n in (1, 2, 5)] == [Done(b"", expected)] * 3
-    assert C.parse(C.char("a"), b"ab") == Done(b"b", "a") and C.parse(C.char8("a"), b"ab") == Done(b"b", 97)
+    assert (
+        C.parse(C.char("a"), b"ab") == Done(b"b", "a")
+        and C.parse(C.char8("a"), b"ab") == Done(b"b", 97)
+    )
     assert C.parseOnly(C.notChar("a"), b"a") == Left("not a: Failed reading: satisfy")
-    assert C.parse(C.peekChar, b"a") == Done(b"a", Just("a")) and C.parse(C.peekChar_, b"a") == Done(b"a", "a")
+    assert (
+        C.parse(C.peekChar, b"a") == Done(b"a", Just("a"))
+        and C.parse(C.peekChar_, b"a") == Done(b"a", "a")
+    )
     assert C.parseOnly(C.stringCI(b"HTTP"), b"http") == Right(b"http") and in_pieces(C.stringCI(b"ab"), b"AB") == Done(
         b"", b"AB"
     )
-    assert [C.parseOnly(p, b"-12.5e1") for p in (C.double, C.scientific, C.rational, C.number)] == [Right(-125)] * 4
+    assert (
+        [
+            C.parseOnly(p, b"-12.5e1")
+            for p in (C.double, C.scientific, C.rational, C.number)
+        ]
+        == [Right(-125)] * 4
+    )
     assert in_pieces(C.double, b"1.5e1") == Done(b"", 15.0)
-    assert C.parseOnly(C.signed(C.decimal), b"-12") == Right(-12) and C.parseOnly(C.hexadecimal, b"fF") == Right(255)
-    assert C.parseOnly(C.scan(0, (n, c) => Just(n + 1) if n < 2 and c.isalpha() else nothing), b"abc") == Right(b"ab")
-    letters = [chr(n) for n in range(256) if C.isAlpha_iso8859_15(chr(n)) and not C.isAlpha_ascii(chr(n))]
+    assert (
+        C.parseOnly(C.signed(C.decimal), b"-12") == Right(-12)
+        and C.parseOnly(C.hexadecimal, b"fF") == Right(255)
+    )
+    assert (
+        C.parseOnly(
+            C.scan(0, (n, c) => Just(n + 1) if n < 2 and c.isalpha() else nothing),
+            b"abc",
+        )
+        == Right(b"ab")
+    )
+    letters = [
+        chr(n)
+        for n in range(256)
+        if C.isAlpha_iso8859_15(chr(n)) and not C.isAlpha_ascii(chr(n))
+    ]
     # (in ISO-8859-15, these are letters that aren't at the same place in Unicode)
-    assert [c for c in letters if not c.isalpha()] == ["\xa6", "\xa8", "\xb4", "\xb8", "\xbc", "\xbd", "\xbe"]
-    assert C.isSpace("\v") and not C.isSpace("\xa0") and C.isSpace_w8(32) and C.isDigit_w8(48)
+    assert [c for c in letters if not c.isalpha()] == [
+        "\xa6", "\xa8", "\xb4", "\xb8", "\xbc", "\xbd", "\xbe"
+    ]
+    assert (
+        C.isSpace("\v")
+        and not C.isSpace("\xa0")
+        and C.isSpace_w8(32)
+        and C.isDigit_w8(48)
+    )
 
 
 def test_lazy() -> None:
@@ -278,7 +424,10 @@ def test_lazy() -> None:
     # (the pieces that it doesn't need are still there)
     assert result.x == [1, 23, 4] and next(pieces) == "5"
     assert list(result.rest) == [" ", "6"]
-    assert L.parseOnly(takeText, ["ab", "c"]) == Right("abc") and L.parseOnly(takeText, []) == Right("")
+    assert (
+        L.parseOnly(takeText, ["ab", "c"]) == Right("abc")
+        and L.parseOnly(takeText, []) == Right("")
+    )
     assert L.parse(decimal, "12") == Done("", 12) and L.parseOnly(char("a"), ["b"]) == Left(
         "'a': Failed reading: satisfy"
     )
@@ -290,7 +439,9 @@ def test_lazy() -> None:
 
 def test_many_pieces() -> None:
     piece = b"x" * 1000
-    assert WL.parseOnly(WL.take(10_000_000) <* WL.endOfInput, [piece] * 10_000) == Right(piece * 10_000)
+    assert WL.parseOnly(WL.take(10_000_000) <* WL.endOfInput, [piece] * 10_000) == Right(
+        piece * 10_000
+    )
     assert WL.parseOnly(WL.takeByteString, [piece] * 10_000) == Right(piece * 10_000)
     # a Partial can be given different input more than once
     partial = feed(parse(take(3), "a"), "b")
@@ -301,7 +452,10 @@ def test_many_pieces() -> None:
 
 
 def test_types() -> None:
-    assert [Types.chunkElemToChar(x) for x in ("a", 97)] == ["a", "a"] and setting() `isinstance` Types.Parser
+    assert (
+        [Types.chunkElemToChar(x) for x in ("a", 97)] == ["a", "a"]
+        and setting() `isinstance` Types.Parser
+    )
 
 
 def test_pieces_make_no_difference() -> None:

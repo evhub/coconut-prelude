@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa304a702
+# __coconut_hash__ = 0x9e0fe32
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Monoid/Coproduct.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -152,222 +152,229 @@ class Coproduct(_coconut_data_fields_Coproduct[_coconut_typevar_M_0, _coconut_ty
 
     @_coconut_tco  #26 (line in Coconut source)
     def __mappend__(self, other: Coproduct[_coconut_typevar_M_0, _coconut_typevar_N_0]) -> Coproduct[_coconut_typevar_M_0, _coconut_typevar_N_0]:  #26 (line in Coconut source)
-        return _coconut_tail_call_of(Coproduct)(self.parts + other.parts)  #26 (line in Coconut source)
+        return _coconut_tail_call_of(Coproduct)(  #26 (line in Coconut source)
+            self.parts + other.parts)  #27 (line in Coconut source)
 
 
-    @staticmethod  #28 (line in Coconut source)
-    @_coconut_tco  #29 (line in Coconut source)
-    def __mempty__() -> Coproduct[T.Any, T.Any]:  #29 (line in Coconut source)
-        return _coconut_tail_call_of(Coproduct)(())  #29 (line in Coconut source)
+    @staticmethod  #30 (line in Coconut source)
+    @_coconut_tco  #31 (line in Coconut source)
+    def __mempty__() -> Coproduct[T.Any, T.Any]:  #31 (line in Coconut source)
+        return _coconut_tail_call_of(Coproduct)(())  #31 (line in Coconut source)
 
 
-    def __eq__(self, other: object) -> bool:  #31 (line in Coconut source)
-        """If they're the same once the values next to each other are joined, and any mempty is left out."""  #32 (line in Coconut source)
-        return (isinstance)(other, Coproduct) and toReducedAltList(self) == toReducedAltList(other)  #33 (line in Coconut source)
+    def __eq__(self, other: object) -> bool:  #33 (line in Coconut source)
+        """If they're the same once the values next to each other are joined, and any mempty is left out."""  #34 (line in Coconut source)
+        return (isinstance)(other, Coproduct) and toReducedAltList(self) == toReducedAltList(  #35 (line in Coconut source)
+            other)  #36 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #35 (line in Coconut source)
-        return hash(tuple(toReducedAltList(self)))  #35 (line in Coconut source)
+    def __hash__(self) -> int:  #39 (line in Coconut source)
+        return hash(tuple(toReducedAltList(self)))  #39 (line in Coconut source)
 
 
-    def __act__(self, x: T.Any) -> T.Any:  #37 (line in Coconut source)
-        return reduce(lambda x, m: act(either(ident, ident, m), x), reversed(self.parts), x)  #37 (line in Coconut source)
+    def __act__(self, x: T.Any) -> T.Any:  #41 (line in Coconut source)
+        return reduce(  #41 (line in Coconut source)
+            lambda x, m: act(either(ident, ident, m), x), reversed(self.parts), x)  #42 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('parts',))  #37 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('parts',))  #41 (line in Coconut source)
 
-_coconut_typevar_M_1 = _coconut.typing.TypeVar("_coconut_typevar_M_1", infer_variance=True)  #40 (line in Coconut source)
+_coconut_typevar_M_1 = _coconut.typing.TypeVar("_coconut_typevar_M_1", infer_variance=True)  #46 (line in Coconut source)
 
-@_coconut_tco  #40 (line in Coconut source)
-def inL(x: _coconut_typevar_M_1) -> Coproduct[_coconut_typevar_M_1, T.Any]:  #40 (line in Coconut source)
+@_coconut_tco  #46 (line in Coconut source)
+def inL(x: _coconut_typevar_M_1) -> Coproduct[_coconut_typevar_M_1, T.Any]:  #46 (line in Coconut source)
     """
     inL :: m -> m :+: n
-    """  #43 (line in Coconut source)
-    return _coconut_tail_call_of(Coproduct)((Left(x),))  #44 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return _coconut_tail_call_of(Coproduct)((Left(x),))  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inL)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inL)  #46 (line in Coconut source)
 
 
-_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #47 (line in Coconut source)
+_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #53 (line in Coconut source)
 
-@_coconut_tco  #47 (line in Coconut source)
-def inR(y: _coconut_typevar_N_1) -> Coproduct[T.Any, _coconut_typevar_N_1]:  #47 (line in Coconut source)
+@_coconut_tco  #53 (line in Coconut source)
+def inR(y: _coconut_typevar_N_1) -> Coproduct[T.Any, _coconut_typevar_N_1]:  #53 (line in Coconut source)
     """
     inR :: n -> m :+: n
-    """  #50 (line in Coconut source)
-    return _coconut_tail_call_of(Coproduct)((Right(y),))  #51 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return _coconut_tail_call_of(Coproduct)((Right(y),))  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inR)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inR)  #53 (line in Coconut source)
 
 
-_coconut_typevar_M_2 = _coconut.typing.TypeVar("_coconut_typevar_M_2", infer_variance=True)  #54 (line in Coconut source)
-_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #54 (line in Coconut source)
+_coconut_typevar_M_2 = _coconut.typing.TypeVar("_coconut_typevar_M_2", infer_variance=True)  #60 (line in Coconut source)
+_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #60 (line in Coconut source)
 
-@_coconut_tco  #54 (line in Coconut source)
-def mappendL(x: _coconut_typevar_M_2, both: Coproduct[_coconut_typevar_M_2, _coconut_typevar_N_2]) -> Coproduct[_coconut_typevar_M_2, _coconut_typevar_N_2]:  #54 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def mappendL(x: _coconut_typevar_M_2, both: Coproduct[_coconut_typevar_M_2, _coconut_typevar_N_2]) -> Coproduct[_coconut_typevar_M_2, _coconut_typevar_N_2]:  #60 (line in Coconut source)
     """
     mappendL :: m -> m :+: n -> m :+: n
-    """  #57 (line in Coconut source)
-    return _coconut_tail_call_of(mappend)(inL(x), both)  #58 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call_of(mappend)(inL(x), both)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mappendL)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mappendL)  #60 (line in Coconut source)
 
 
-_coconut_typevar_M_3 = _coconut.typing.TypeVar("_coconut_typevar_M_3", infer_variance=True)  #61 (line in Coconut source)
-_coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #61 (line in Coconut source)
+_coconut_typevar_M_3 = _coconut.typing.TypeVar("_coconut_typevar_M_3", infer_variance=True)  #67 (line in Coconut source)
+_coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #67 (line in Coconut source)
 
-@_coconut_tco  #61 (line in Coconut source)
-def mappendR(y: _coconut_typevar_N_3, both: Coproduct[_coconut_typevar_M_3, _coconut_typevar_N_3]) -> Coproduct[_coconut_typevar_M_3, _coconut_typevar_N_3]:  #61 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def mappendR(y: _coconut_typevar_N_3, both: Coproduct[_coconut_typevar_M_3, _coconut_typevar_N_3]) -> Coproduct[_coconut_typevar_M_3, _coconut_typevar_N_3]:  #67 (line in Coconut source)
     """
     mappendR :: n -> m :+: n -> m :+: n
-    """  #64 (line in Coconut source)
-    return _coconut_tail_call_of(mappend)(inR(y), both)  #65 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return _coconut_tail_call_of(mappend)(inR(y), both)  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mappendR)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mappendR)  #67 (line in Coconut source)
 
 
-_coconut_typevar_M_4 = _coconut.typing.TypeVar("_coconut_typevar_M_4", infer_variance=True)  #68 (line in Coconut source)
-_coconut_typevar_N_4 = _coconut.typing.TypeVar("_coconut_typevar_N_4", infer_variance=True)  #68 (line in Coconut source)
+_coconut_typevar_M_4 = _coconut.typing.TypeVar("_coconut_typevar_M_4", infer_variance=True)  #74 (line in Coconut source)
+_coconut_typevar_N_4 = _coconut.typing.TypeVar("_coconut_typevar_N_4", infer_variance=True)  #74 (line in Coconut source)
 
-@_coconut_tco  #68 (line in Coconut source)
-def cop(f: _coconut.typing.Callable[[_coconut_typevar_M_4], T.Any], g: _coconut.typing.Callable[[_coconut_typevar_N_4], T.Any], both: Coproduct[_coconut_typevar_M_4, _coconut_typevar_N_4]) -> T.Any:  #68 (line in Coconut source)
+@_coconut_tco  #74 (line in Coconut source)
+def cop(f: _coconut.typing.Callable[[_coconut_typevar_M_4], T.Any], g: _coconut.typing.Callable[[_coconut_typevar_N_4], T.Any], both: Coproduct[_coconut_typevar_M_4, _coconut_typevar_N_4]) -> T.Any:  #74 (line in Coconut source)
     """
     cop :: Monoid k => (m -> k) -> (n -> k) -> m :+: n -> k
-    """  #71 (line in Coconut source)
-    return _coconut_tail_call_of(mconcat)((either(f, g, part) for part in both.parts))  #72 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return _coconut_tail_call_of(mconcat)((either(f, g, part) for part in both.parts))  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cop)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cop)  #74 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def killR(both: Coproduct[T.Any, T.Any]) -> T.Any:  #75 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
+def killR(both: Coproduct[T.Any, T.Any]) -> T.Any:  #81 (line in Coconut source)
     """
     killR :: Monoid m => m :+: n -> m
-    """  #78 (line in Coconut source)
-    return _coconut_tail_call_of(cop)(ident, const(mempty), both)  #79 (line in Coconut source)
+    """  #84 (line in Coconut source)
+    return _coconut_tail_call_of(cop)(ident, const(mempty), both)  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(killR)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(killR)  #81 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def killL(both: Coproduct[T.Any, T.Any]) -> T.Any:  #82 (line in Coconut source)
+@_coconut_tco  #88 (line in Coconut source)
+def killL(both: Coproduct[T.Any, T.Any]) -> T.Any:  #88 (line in Coconut source)
     """
     killL :: Monoid n => m :+: n -> n
-    """  #85 (line in Coconut source)
-    return _coconut_tail_call_of(cop)(const(mempty), ident, both)  #86 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    return _coconut_tail_call_of(cop)(const(mempty), ident, both)  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(killL)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(killL)  #88 (line in Coconut source)
 
 
-_coconut_typevar_M_5 = _coconut.typing.TypeVar("_coconut_typevar_M_5", infer_variance=True)  #89 (line in Coconut source)
-_coconut_typevar_N_5 = _coconut.typing.TypeVar("_coconut_typevar_N_5", infer_variance=True)  #89 (line in Coconut source)
+_coconut_typevar_M_5 = _coconut.typing.TypeVar("_coconut_typevar_M_5", infer_variance=True)  #95 (line in Coconut source)
+_coconut_typevar_N_5 = _coconut.typing.TypeVar("_coconut_typevar_N_5", infer_variance=True)  #95 (line in Coconut source)
 
-@_coconut_tco  #89 (line in Coconut source)
-def toAltList(both: Coproduct[_coconut_typevar_M_5, _coconut_typevar_N_5]) -> T.List[Either[_coconut_typevar_M_5, _coconut_typevar_N_5]]:  #89 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def toAltList(both: Coproduct[_coconut_typevar_M_5, _coconut_typevar_N_5]) -> T.List[Either[_coconut_typevar_M_5, _coconut_typevar_N_5]]:  #95 (line in Coconut source)
     """
     toAltList :: (Semigroup m, Semigroup n) => (m :+: n) -> [Either m n]
     -- with the values that are next to each other joined, so that each is from
     --  the other monoid than the last
-    """  #94 (line in Coconut source)
-    return _coconut_tail_call_of(_joined)(both.parts)  #95 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of(_joined)(both.parts)  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toAltList)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toAltList)  #95 (line in Coconut source)
 
 
-def _joined(parts: _coconut.typing.Iterable[T.Any]) -> T.List[T.Any]:  #98 (line in Coconut source)
-    return [type(run[0])(sconcat((either(ident, ident, part) for part in run))) for run in groupBy(_same_side, parts)]  #99 (line in Coconut source)
+def _joined(parts: _coconut.typing.Iterable[T.Any]) -> T.List[T.Any]:  #104 (line in Coconut source)
+    return [type(run[0])(sconcat((either(ident, ident, part) for part in run)))  #105 (line in Coconut source)
+        for run in groupBy(_same_side, parts)]  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #104 (line in Coconut source)
 
 
-def _same_side(x: T.Any, y: T.Any) -> bool:  #103 (line in Coconut source)
-    return type(x) is type(y)  #103 (line in Coconut source)
+def _same_side(x: T.Any, y: T.Any) -> bool:  #110 (line in Coconut source)
+    return type(x) is type(y)  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_same_side)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_same_side)  #110 (line in Coconut source)
 
 
-_coconut_typevar_M_6 = _coconut.typing.TypeVar("_coconut_typevar_M_6", infer_variance=True)  #106 (line in Coconut source)
-_coconut_typevar_N_6 = _coconut.typing.TypeVar("_coconut_typevar_N_6", infer_variance=True)  #106 (line in Coconut source)
+_coconut_typevar_M_6 = _coconut.typing.TypeVar("_coconut_typevar_M_6", infer_variance=True)  #113 (line in Coconut source)
+_coconut_typevar_N_6 = _coconut.typing.TypeVar("_coconut_typevar_N_6", infer_variance=True)  #113 (line in Coconut source)
 
-@_coconut_tco  #106 (line in Coconut source)
-def toReducedAltList(both: Coproduct[_coconut_typevar_M_6, _coconut_typevar_N_6]) -> T.List[Either[_coconut_typevar_M_6, _coconut_typevar_N_6]]:  #106 (line in Coconut source)
+@_coconut_tco  #113 (line in Coconut source)
+def toReducedAltList(both: Coproduct[_coconut_typevar_M_6, _coconut_typevar_N_6]) -> T.List[Either[_coconut_typevar_M_6, _coconut_typevar_N_6]]:  #113 (line in Coconut source)
     """
     toReducedAltList :: (Eq m, Eq n, Monoid m, Monoid n) => (m :+: n) -> [Either m n]
     -- toAltList, without any that are mempty
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(_reduced)(_joined(both.parts))  #111 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    return _coconut_tail_call_of(_reduced)(_joined(both.parts))  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toReducedAltList)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toReducedAltList)  #113 (line in Coconut source)
 
 
-@_coconut_tco  #114 (line in Coconut source)
-def _reduced(parts: T.List[T.Any]) -> T.List[T.Any]:  #114 (line in Coconut source)
-    while True:  #114 (line in Coconut source)
-        kept = [part for part in parts if part != type(part)((asTypeOf)(mempty, either(ident, ident, part)))]  #115 (line in Coconut source)
-        if len(kept) == len(parts):  #116 (line in Coconut source)
-            return parts  #116 (line in Coconut source)
-        try:  #116 (line in Coconut source)
-            _coconut_tre_check_0 = _reduced is _coconut_recursive_func_0  #116 (line in Coconut source)
-        except _coconut.NameError:  #116 (line in Coconut source)
-            _coconut_tre_check_0 = False  #116 (line in Coconut source)
-        if _coconut_tre_check_0:  #116 (line in Coconut source)
-            (parts,) = (_joined(kept),)  #116 (line in Coconut source)
-            continue  #116 (line in Coconut source)
-        else:  #116 (line in Coconut source)
-            return _coconut_tail_call_of(_reduced)(_joined(kept))  #116 (line in Coconut source)
-        return None  #114 (line in Coconut source)
+@_coconut_tco  #121 (line in Coconut source)
+def _reduced(parts: T.List[T.Any]) -> T.List[T.Any]:  #121 (line in Coconut source)
+    while True:  #121 (line in Coconut source)
+        kept = [  #122 (line in Coconut source)
+            part  #123 (line in Coconut source)
+            for part in parts  #124 (line in Coconut source)
+            if part != type(part)((asTypeOf)(mempty, either(ident, ident, part)))]  #125 (line in Coconut source)
+        if len(kept) == len(parts):  #127 (line in Coconut source)
+            return parts  #127 (line in Coconut source)
+        try:  #127 (line in Coconut source)
+            _coconut_tre_check_0 = _reduced is _coconut_recursive_func_0  #127 (line in Coconut source)
+        except _coconut.NameError:  #127 (line in Coconut source)
+            _coconut_tre_check_0 = False  #127 (line in Coconut source)
+        if _coconut_tre_check_0:  #127 (line in Coconut source)
+            (parts,) = (_joined(kept),)  #127 (line in Coconut source)
+            continue  #127 (line in Coconut source)
+        else:  #127 (line in Coconut source)
+            return _coconut_tail_call_of(_reduced)(_joined(kept))  #127 (line in Coconut source)
+        return None  #121 (line in Coconut source)
 
 
-_coconut_recursive_func_0 = _reduced  #114 (line in Coconut source)
+_coconut_recursive_func_0 = _reduced  #121 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reduced)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reduced)  #121 (line in Coconut source)
 
 
-@_coconut_tco  #119 (line in Coconut source)
-def untangleSemi(both: Coproduct[T.Any, T.Any]) -> Semi[T.Any, T.Any]:  #119 (line in Coconut source)
+@_coconut_tco  #130 (line in Coconut source)
+def untangleSemi(both: Coproduct[T.Any, T.Any]) -> Semi[T.Any, T.Any]:  #130 (line in Coconut source)
     """
     untangleSemi :: (Action m n, Monoid m, Monoid n) => m :+: n -> Semi n m
-    """  #122 (line in Coconut source)
-    return _coconut_tail_call_of(cop)(embed, inject, both)  #123 (line in Coconut source)
+    """  #133 (line in Coconut source)
+    return _coconut_tail_call_of(cop)(embed, inject, both)  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(untangleSemi)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(untangleSemi)  #130 (line in Coconut source)
 
 
-def untangle(both: Coproduct[T.Any, T.Any]) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #126 (line in Coconut source)
+def untangle(both: Coproduct[T.Any, T.Any]) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #137 (line in Coconut source)
     """
     untangle :: (Action m n, Monoid m, Monoid n) => m :+: n -> (m, n)
     -- moving every m to the left, by having it act on each n that it passes
-    """  #130 (line in Coconut source)
-    semi = untangleSemi(both)  #131 (line in Coconut source)
-    return (semi.action, semi.value)  #132 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    semi = untangleSemi(both)  #142 (line in Coconut source)
+    return (semi.action, semi.value)  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(untangle)  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(untangle)  #137 (line in Coconut source)
 
 
-__all__ = [  #135 (line in Coconut source)
-    "Coproduct",  #136 (line in Coconut source)
-    "inL",  #137 (line in Coconut source)
-    "inR",  #138 (line in Coconut source)
-    "mappendL",  #139 (line in Coconut source)
-    "mappendR",  #140 (line in Coconut source)
-    "cop",  #141 (line in Coconut source)
-    "killL",  #142 (line in Coconut source)
-    "killR",  #143 (line in Coconut source)
-    "toAltList",  #144 (line in Coconut source)
-    "toReducedAltList",  #145 (line in Coconut source)
-    "untangle",  #146 (line in Coconut source)
-    "untangleSemi"]  #147 (line in Coconut source)
+__all__ = [  #146 (line in Coconut source)
+    "Coproduct",  #147 (line in Coconut source)
+    "inL",  #148 (line in Coconut source)
+    "inR",  #149 (line in Coconut source)
+    "mappendL",  #150 (line in Coconut source)
+    "mappendR",  #151 (line in Coconut source)
+    "cop",  #152 (line in Coconut source)
+    "killL",  #153 (line in Coconut source)
+    "killR",  #154 (line in Coconut source)
+    "toAltList",  #155 (line in Coconut source)
+    "toReducedAltList",  #156 (line in Coconut source)
+    "untangle",  #157 (line in Coconut source)
+    "untangleSemi"]  #158 (line in Coconut source)

@@ -9,9 +9,18 @@ from prelude.base.types import Just, Maybe, Unit, nothing
 from prelude.Control.Lens.Lens import field
 from prelude.Control.Lens.Type import Lens
 from prelude.Data.Colour.SRGB import sRGB
-from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram, fillPath, withFillStyle, withLineStyle
+from prelude.Graphics.Rendering.Chart.Backend.Impl import (
+    BackendProgram,
+    fillPath,
+    withFillStyle,
+    withLineStyle,
+)
 from prelude.Graphics.Rendering.Chart.Backend.Types import FillStyle, LineStyle
-from prelude.Graphics.Rendering.Chart.Drawing import fillPointPath, solidFillStyle, strokePointPath
+from prelude.Graphics.Rendering.Chart.Drawing import (
+    fillPointPath,
+    solidFillStyle,
+    strokePointPath,
+)
 from prelude.Graphics.Rendering.Chart.Geometry import PointMapFn, rectPath
 from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
 
@@ -44,7 +53,10 @@ plot_fillbetween_line: Lens = field("line")
 plot_fillbetween_values: Lens = field("values")
 
 
-def _render[X, Y](p: PlotFillBetween[X, Y], place: PointMapFn[X, Y]) -> BackendProgram[Unit]:
+def _render[X, Y](
+    p: PlotFillBetween[X, Y],
+    place: PointMapFn[X, Y],
+) -> BackendProgram[Unit]:
     points = [
         *(mapXY(place, x, y) for x, (y, _) in p.values),
         *(mapXY(place, x, y) for x, (_, y) in reversed(p.values)),

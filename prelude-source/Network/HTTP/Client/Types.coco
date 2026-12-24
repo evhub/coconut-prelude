@@ -13,7 +13,12 @@ from prelude.Data.ByteString.Builder import Builder, toLazyByteString
 from prelude.Data.CaseInsensitive import foldCase
 from prelude.Data.IORef import newIORef, readIORef, writeIORef
 from prelude.Data.Time.Clock import UTCTime
-from prelude.Network.HTTP.Types.Header import HeaderName, RequestHeaders, ResponseHeaders, hAuthorization
+from prelude.Network.HTTP.Types.Header import (
+    HeaderName,
+    RequestHeaders,
+    ResponseHeaders,
+    hAuthorization,
+)
 from prelude.Network.HTTP.Types.Status import Status
 from prelude.Network.HTTP.Types.Version import HttpVersion, http11
 
@@ -79,13 +84,19 @@ case def _simplify:
     case(RequestBodyStream(size, gives_popper)) = Right((Just(size), gives_popper))
     case(RequestBodyStreamChunked(gives_popper)) = Right((nothing, gives_popper))
     case(RequestBodyIO(get_body)) = Right(
-        (nothing, needs => get_body `bind` (body => _as_stream(_simplify(body))[1](needs)))
+        (
+            nothing,
+            needs => get_body `bind` (body => _as_stream(_simplify(body))[1](needs)),
+        )
     )
 
 
 def _one_piece(contents: bytes) -> GivesPopper =
     needs => newIORef(contents) `bind` (
-        ref => needs(readIORef(ref) `bind` (piece => writeIORef(ref, b"") `bind` ((_) => pure(piece))))
+        ref => needs(
+            readIORef(ref)
+            `bind` (piece => writeIORef(ref, b"") `bind` ((_) => pure(piece)))
+        )
     )
 
 
@@ -103,7 +114,13 @@ case def _in_order:
 
 
 def _both(xs: GivesPopper, ys: GivesPopper) -> GivesPopper =
-    needs => xs(first => ys(second => newIORef(False) `bind` (done => needs(_first_then(done, first, second)))))
+    needs => xs(
+        first => ys(
+            second => newIORef(False) `bind` (
+                done => needs(_first_then(done, first, second))
+            )
+        )
+    )
 
 
 def _first_then(done: T.Any, first: Popper, second: Popper) -> Popper =
@@ -249,7 +266,8 @@ data Request(
             "",
         )) where:
             headers = [
-                (name, b"<REDACTED>" if name in self.redactHeaders else value) for name, value in self.requestHeaders
+                (name, b"<REDACTED>" if name in self.redactHeaders else value)
+                for name, value in self.requestHeaders
             ]
             shown = (
                 ("host", self.host),
@@ -375,7 +393,9 @@ class HttpExceptionRequest(HttpException):
         self.request = request  # NOQA (an exception's fields)
         self.content = content  # NOQA (an exception's fields)
 
-    def __str__(self) -> str = f"HttpExceptionRequest {show(self.request)} {show(self.content)}"
+    def __str__(self) -> str = (
+        f"HttpExceptionRequest {show(self.request)} {show(self.content)}"
+    )
 
 
 class InvalidUrlException(HttpException):
@@ -389,7 +409,9 @@ class InvalidUrlException(HttpException):
         self.url = url  # NOQA (an exception's fields)
         self.reason = reason  # NOQA (an exception's fields)
 
-    def __str__(self) -> str = f"InvalidUrlException {show(self.url)} {show(self.reason)}"
+    def __str__(self) -> str = (
+        f"InvalidUrlException {show(self.url)} {show(self.reason)}"
+    )
 
 
 __all__ = [

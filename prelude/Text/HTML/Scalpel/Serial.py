@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xde2090f1
+# __coconut_hash__ = 0x4aef77f5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Text/HTML/Scalpel/Serial.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -173,227 +173,243 @@ def inSerial(scraper: ScraperT[Siblings, _coconut_typevar_M_1, _coconut_typevar_
     --  chose, or on the outermost nodes of a page, starting before the first
     """  #36 (line in Coconut source)
     return _coconut_tail_call_of(_scraper)(  #37 (line in Coconut source)
-        lambda spec: (fmap)(_coconut_lambda_partial(fmap, lambda a: (a, spec)), _scraped(scraper, _siblings(spec))) if spec.forest else pure(nothing))  #38 (line in Coconut source)
+        lambda spec: (fmap)(_coconut_lambda_partial(fmap,  #38 (line in Coconut source)
+            lambda a: (a,  #39 (line in Coconut source)
+        spec)), _scraped(scraper, _siblings(  #38 (line in Coconut source)
+            spec))  #39 (line in Coconut source)
+        ) if spec.forest else pure(nothing))  #40 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(inSerial)  #31 (line in Coconut source)
 
 
-def _siblings(spec: TagSpec) -> Siblings:  #42 (line in Coconut source)
-    _coconut_where_nodes_0 = spec.forest[0].inside if spec.inChroot else spec.forest  #44 (line in Coconut source)
+def _siblings(spec: TagSpec) -> Siblings:  #44 (line in Coconut source)
+    _coconut_where_nodes_0 = spec.forest[0].inside if spec.inChroot else spec.forest  #46 (line in Coconut source)
 
 
-    return Siblings([spec._replace(forest=(node,)) for node in _coconut_where_nodes_0], -1)  #43 (line in Coconut source)
+    return Siblings([spec._replace(forest=(node,)) for node in _coconut_where_nodes_0], -1)  #45 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_siblings)  #42 (line in Coconut source)
-
-
-_coconut_typevar_M_2 = _coconut.typing.TypeVar("_coconut_typevar_M_2", infer_variance=True)  #47 (line in Coconut source)
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #47 (line in Coconut source)
-
-@_coconut_tco  #47 (line in Coconut source)
-def _step(by: int, scraper: ScraperT[TagSpec, _coconut_typevar_M_2, _coconut_typevar_A_3]) -> ScraperT[Siblings, _coconut_typevar_M_2, _coconut_typevar_A_3]:  #47 (line in Coconut source)
-    if TYPE_CHECKING:  #48 (line in Coconut source)
-        _coconut_lambda_0 = (lambda here: (_at(here.at(here.i + by), scraper)))  #48 (line in Coconut source)
-    else:  #48 (line in Coconut source)
-        @_coconut_tco  #48 (line in Coconut source)
-        def _coconut_lambda_0(here):  #48 (line in Coconut source)
-            return _coconut_tail_call_of(_at)(here.at(here.i + by), scraper)  #48 (line in Coconut source)
-
-    return _coconut_tail_call_of(_scraper)(((lambda here: (_at(here.at(here.i + by), scraper))) if TYPE_CHECKING else _coconut_lambda_0))  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_siblings)  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_step)  #47 (line in Coconut source)
+_coconut_typevar_M_2 = _coconut.typing.TypeVar("_coconut_typevar_M_2", infer_variance=True)  #49 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #49 (line in Coconut source)
+
+@_coconut_tco  #49 (line in Coconut source)
+def _step(by: int, scraper: ScraperT[TagSpec, _coconut_typevar_M_2, _coconut_typevar_A_3]) -> ScraperT[Siblings, _coconut_typevar_M_2, _coconut_typevar_A_3]:  #49 (line in Coconut source)
+    if TYPE_CHECKING:  #50 (line in Coconut source)
+        _coconut_lambda_0 = (lambda here: (_at(here.at(here.i + by), scraper)))  #50 (line in Coconut source)
+    else:  #50 (line in Coconut source)
+        @_coconut_tco  #50 (line in Coconut source)
+        def _coconut_lambda_0(here):  #50 (line in Coconut source)
+            return _coconut_tail_call_of(_at)(here.at(here.i + by), scraper)  #50 (line in Coconut source)
+
+    return _coconut_tail_call_of(_scraper)(((lambda here: (_at(here.at(here.i + by), scraper))) if TYPE_CHECKING else _coconut_lambda_0))  #50 (line in Coconut source)
 
 
-@_coconut_tco  #51 (line in Coconut source)
-def _at(here: Siblings, scraper: T.Any) -> T.Any:  #51 (line in Coconut source)
-    """Runs a scraper at one of the siblings, if there is one."""  #52 (line in Coconut source)
-    if here.has(here.i):  #53 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(_coconut_lambda_partial(fmap, lambda a: (a, here)), _scraped(scraper, here.specs[here.i]))  #53 (line in Coconut source)
-    return _coconut_tail_call_of(pure)(nothing)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_step)  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at)  #51 (line in Coconut source)
+@_coconut_tco  #53 (line in Coconut source)
+def _at(here: Siblings, scraper: T.Any) -> T.Any:  #53 (line in Coconut source)
+    """Runs a scraper at one of the siblings, if there is one."""  #54 (line in Coconut source)
+    if here.has(here.i):  #57 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(_coconut_lambda_partial(fmap, lambda a: (a, here)), _scraped(scraper, here.specs[here.i]))  #56 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(nothing)  #58 (line in Coconut source)
 
 
-_coconut_typevar_M_3 = _coconut.typing.TypeVar("_coconut_typevar_M_3", infer_variance=True)  #56 (line in Coconut source)
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at)  #53 (line in Coconut source)
 
-@_coconut_tco  #56 (line in Coconut source)
-def stepNext(scraper: ScraperT[TagSpec, _coconut_typevar_M_3, _coconut_typevar_A_4]) -> ScraperT[Siblings, _coconut_typevar_M_3, _coconut_typevar_A_4]:  #56 (line in Coconut source)
+
+_coconut_typevar_M_3 = _coconut.typing.TypeVar("_coconut_typevar_M_3", infer_variance=True)  #62 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #62 (line in Coconut source)
+
+@_coconut_tco  #62 (line in Coconut source)
+def stepNext(scraper: ScraperT[TagSpec, _coconut_typevar_M_3, _coconut_typevar_A_4]) -> ScraperT[Siblings, _coconut_typevar_M_3, _coconut_typevar_A_4]:  #62 (line in Coconut source)
     """
     stepNext :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m a
     -- goes to the next node, and runs a scraper there
-    """  #60 (line in Coconut source)
-    return _coconut_tail_call_of(_step)(1, scraper)  #61 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of(_step)(1, scraper)  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stepNext)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stepNext)  #62 (line in Coconut source)
 
 
-_coconut_typevar_M_4 = _coconut.typing.TypeVar("_coconut_typevar_M_4", infer_variance=True)  #64 (line in Coconut source)
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #64 (line in Coconut source)
+_coconut_typevar_M_4 = _coconut.typing.TypeVar("_coconut_typevar_M_4", infer_variance=True)  #70 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #70 (line in Coconut source)
 
-@_coconut_tco  #64 (line in Coconut source)
-def stepBack(scraper: ScraperT[TagSpec, _coconut_typevar_M_4, _coconut_typevar_A_5]) -> ScraperT[Siblings, _coconut_typevar_M_4, _coconut_typevar_A_5]:  #64 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def stepBack(scraper: ScraperT[TagSpec, _coconut_typevar_M_4, _coconut_typevar_A_5]) -> ScraperT[Siblings, _coconut_typevar_M_4, _coconut_typevar_A_5]:  #70 (line in Coconut source)
     """
     stepBack :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m a
-    """  #67 (line in Coconut source)
-    return _coconut_tail_call_of(_step)(-1, scraper)  #68 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return _coconut_tail_call_of(_step)(-1, scraper)  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stepBack)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stepBack)  #70 (line in Coconut source)
 
 
-_coconut_typevar_M_5 = _coconut.typing.TypeVar("_coconut_typevar_M_5", infer_variance=True)  #71 (line in Coconut source)
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #71 (line in Coconut source)
+_coconut_typevar_M_5 = _coconut.typing.TypeVar("_coconut_typevar_M_5", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #77 (line in Coconut source)
 
-@_coconut_tco  #71 (line in Coconut source)
-def _seek(by: int, scraper: ScraperT[TagSpec, _coconut_typevar_M_5, _coconut_typevar_A_6]) -> ScraperT[Siblings, _coconut_typevar_M_5, _coconut_typevar_A_6]:  #71 (line in Coconut source)
-    return _coconut_tail_call_of(_scraper)(_coconut_complex_partial(_sought, {0: by, 2: scraper}, 3, ()))  #72 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_seek)  #71 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def _seek(by: int, scraper: ScraperT[TagSpec, _coconut_typevar_M_5, _coconut_typevar_A_6]) -> ScraperT[Siblings, _coconut_typevar_M_5, _coconut_typevar_A_6]:  #77 (line in Coconut source)
+    return _coconut_tail_call_of(_scraper)(_coconut_complex_partial(_sought, {0: by, 2: scraper}, 3, ()))  #78 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def _sought(by: int, here: Siblings, scraper: T.Any) -> T.Any:  #75 (line in Coconut source)
-    """Runs a scraper at each of the siblings on one side of here until it doesn't fail."""  #76 (line in Coconut source)
-    _coconut_where_others_0 = range(here.i + 1, len(here.specs)) if by > 0 else range(here.i - 1, -1, -1)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_seek)  #77 (line in Coconut source)
 
-
-    return _coconut_tail_call_of(firstJustM)(lambda i: _at(here.at(i), scraper), _coconut_where_others_0)  #77 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sought)  #75 (line in Coconut source)
-
-
-_coconut_typevar_M_6 = _coconut.typing.TypeVar("_coconut_typevar_M_6", infer_variance=True)  #81 (line in Coconut source)
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #81 (line in Coconut source)
 
 @_coconut_tco  #81 (line in Coconut source)
-def seekNext(scraper: ScraperT[TagSpec, _coconut_typevar_M_6, _coconut_typevar_A_7]) -> ScraperT[Siblings, _coconut_typevar_M_6, _coconut_typevar_A_7]:  #81 (line in Coconut source)
+def _sought(by: int, here: Siblings, scraper: T.Any) -> T.Any:  #81 (line in Coconut source)
+    """Runs a scraper at each of the siblings on one side of here until it doesn't fail."""  #82 (line in Coconut source)
+    _coconut_where_others_0 = (  #84 (line in Coconut source)
+        range(here.i + 1, len(here.specs)) if by > 0 else range(here.i - 1, -1, -1))  #85 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(firstJustM)(lambda i: _at(here.at(i), scraper), _coconut_where_others_0)  #83 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sought)  #81 (line in Coconut source)
+
+
+_coconut_typevar_M_6 = _coconut.typing.TypeVar("_coconut_typevar_M_6", infer_variance=True)  #89 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #89 (line in Coconut source)
+
+@_coconut_tco  #89 (line in Coconut source)
+def seekNext(scraper: ScraperT[TagSpec, _coconut_typevar_M_6, _coconut_typevar_A_7]) -> ScraperT[Siblings, _coconut_typevar_M_6, _coconut_typevar_A_7]:  #89 (line in Coconut source)
     """
     seekNext :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m a
     -- goes forward to the next node that a scraper doesn't fail for
-    """  #85 (line in Coconut source)
-    return _coconut_tail_call_of(_seek)(1, scraper)  #86 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(_seek)(1, scraper)  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(seekNext)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(seekNext)  #89 (line in Coconut source)
 
 
-_coconut_typevar_M_7 = _coconut.typing.TypeVar("_coconut_typevar_M_7", infer_variance=True)  #89 (line in Coconut source)
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #89 (line in Coconut source)
+_coconut_typevar_M_7 = _coconut.typing.TypeVar("_coconut_typevar_M_7", infer_variance=True)  #97 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #97 (line in Coconut source)
 
-@_coconut_tco  #89 (line in Coconut source)
-def seekBack(scraper: ScraperT[TagSpec, _coconut_typevar_M_7, _coconut_typevar_A_8]) -> ScraperT[Siblings, _coconut_typevar_M_7, _coconut_typevar_A_8]:  #89 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def seekBack(scraper: ScraperT[TagSpec, _coconut_typevar_M_7, _coconut_typevar_A_8]) -> ScraperT[Siblings, _coconut_typevar_M_7, _coconut_typevar_A_8]:  #97 (line in Coconut source)
     """
     seekBack :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m a
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(_seek)(-1, scraper)  #93 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of(_seek)(-1, scraper)  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(seekBack)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(seekBack)  #97 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
-def _until(by: int, stop: T.Any, scraper: T.Any) -> ScraperT[Siblings, T.Any, T.Any]:  #96 (line in Coconut source)
-    if TYPE_CHECKING:  #97 (line in Coconut source)
-        _coconut_lambda_1 = (lambda here: ((bind)(_sought(by, here, stop), (lambda found: _between(by, here, found, scraper)))))  #97 (line in Coconut source)
-    else:  #97 (line in Coconut source)
-        @_coconut_tco  #97 (line in Coconut source)
-        def _coconut_lambda_1(here):  #97 (line in Coconut source)
-            return _coconut_tail_call_of((bind))(_sought(by, here, stop), (lambda found: _between(by, here, found, scraper)))  #97 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def _until(by: int, stop: T.Any, scraper: T.Any) -> ScraperT[Siblings, T.Any, T.Any]:  #104 (line in Coconut source)
+    if TYPE_CHECKING:  #105 (line in Coconut source)
+        _coconut_lambda_1 = (lambda here: ((bind)(_sought(by, here, stop),  #106 (line in Coconut source)
+                (lambda found: _between(by, here, found, scraper)))))  #107 (line in Coconut source)
+    else:  #105 (line in Coconut source)
+        @_coconut_tco  #105 (line in Coconut source)
+        def _coconut_lambda_1(here):  #106 (line in Coconut source)
+            return _coconut_tail_call_of((bind))(_sought(by, here, stop),  #106 (line in Coconut source)
+                    (lambda found: _between(by, here, found, scraper)))  #107 (line in Coconut source)
 
-    return _coconut_tail_call_of(_scraper)(((lambda here: ((bind)(_sought(by, here, stop), (lambda found: _between(by, here, found, scraper))))) if TYPE_CHECKING else _coconut_lambda_1))  #97 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_until)  #96 (line in Coconut source)
-
-
-@_coconut_tco  #100 (line in Coconut source)
-def _between(by: int, here: Siblings, found: T.Any, scraper: T.Any) -> T.Any:  #100 (line in Coconut source)
-    """Runs a scraper on the siblings between here and the one that was found, and goes to the last of those."""  #101 (line in Coconut source)
-    _coconut_where_end_0 = found.x[1].i if (isinstance)(found, Just) else len(here.specs) if by > 0 else -1  #103 (line in Coconut source)
-    _coconut_where_inner_0 = Siblings(here.specs[here.i + 1:_coconut_where_end_0], -1) if by > 0 else (  #104 (line in Coconut source)
-        Siblings(here.specs[_coconut_where_end_0 + 1:here.i], here.i - _coconut_where_end_0 - 1))  #105 (line in Coconut source)
+    return _coconut_tail_call_of(_scraper)(  #105 (line in Coconut source)
+        ((lambda here: ((bind)(_sought(by, here, stop),  #106 (line in Coconut source)
+            (lambda found: _between(by, here, found, scraper))))) if TYPE_CHECKING else _coconut_lambda_1))  #107 (line in Coconut source)
 
 
-    if TYPE_CHECKING:  #109 (line in Coconut source)
-        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([((a, here.at(_coconut_where_end_0 - by))) for [a, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #109 (line in Coconut source)
-    else:  #109 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #109 (line in Coconut source)
-        def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #109 (line in Coconut source)
-            _coconut_match_check_0 = False  #109 (line in Coconut source)
-            if TYPE_CHECKING:  #109 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut_sentinel  #109 (line in Coconut source)
-                a = _coconut_sentinel  #109 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #109 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #109 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #109 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #109 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #109 (line in Coconut source)
-                    _coconut_match_set_name_a = _coconut_match_temp_0[0]  #109 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #109 (line in Coconut source)
-                        _coconut_match_check_0 = True  #109 (line in Coconut source)
-            if _coconut_match_check_0:  #109 (line in Coconut source)
-                a = _coconut_match_set_name_a  #109 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #109 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_run(scraper, inner) |> fmap$(fmap$(def ((a, _)) => (a, here.at(end - by)))) where:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #109 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #109 (line in Coconut source)
-                raise _coconut_FunctionMatchError('_run(scraper, inner) |> fmap$(fmap$(def ((a, _)) => (a, here.at(end - by)))) where:', _coconut_match_args, _coconut_match_kwargs)  #109 (line in Coconut source)
-            return (a, here.at(_coconut_where_end_0 - by))  #109 (line in Coconut source)
-
-    return _coconut_tail_call_of((fmap))(_coconut_lambda_partial(fmap, ((lambda _coconut_lambda_arg_0: ([((a, here.at(_coconut_where_end_0 - by))) for [a, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)), _run(scraper, _coconut_where_inner_0))  #102 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_until)  #104 (line in Coconut source)
 
 
-_coconut_typevar_M_8 = _coconut.typing.TypeVar("_coconut_typevar_M_8", infer_variance=True)  #109 (line in Coconut source)
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #109 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def _between(by: int, here: Siblings, found: T.Any, scraper: T.Any) -> T.Any:  #112 (line in Coconut source)
+    """Runs a scraper on the siblings between here and the one that was found, and goes to the last of those."""  #113 (line in Coconut source)
+    _coconut_where_end_0 = (  #115 (line in Coconut source)
+        found.x[1].i  #116 (line in Coconut source)
+        if (isinstance)(found, Just)  #117 (line in Coconut source)
+        else len(here.specs)  #118 (line in Coconut source)
+        if by > 0  #119 (line in Coconut source)
+        else -1)  #120 (line in Coconut source)
+    _coconut_where_inner_0 = Siblings(here.specs[here.i + 1:_coconut_where_end_0], -1) if by > 0 else (  #122 (line in Coconut source)
+        Siblings(here.specs[_coconut_where_end_0 + 1:here.i], here.i - _coconut_where_end_0 - 1))  #123 (line in Coconut source)
 
-@_coconut_tco  #109 (line in Coconut source)
-def untilNext(  #109 (line in Coconut source)
-    stop: ScraperT[TagSpec, _coconut_typevar_M_8, T.Any], scraper: ScraperT[Siblings, _coconut_typevar_M_8, _coconut_typevar_A_9]  #110 (line in Coconut source)
-    ) -> ScraperT[Siblings, _coconut_typevar_M_8, _coconut_typevar_A_9]:  #111 (line in Coconut source)
+
+    if TYPE_CHECKING:  #127 (line in Coconut source)
+        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([((a, here.at(_coconut_where_end_0 - by))) for [a, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #127 (line in Coconut source)
+    else:  #127 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #127 (line in Coconut source)
+        def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #127 (line in Coconut source)
+            _coconut_match_check_0 = False  #127 (line in Coconut source)
+            if TYPE_CHECKING:  #127 (line in Coconut source)
+                _coconut_match_set_name_a = _coconut_sentinel  #127 (line in Coconut source)
+                a = _coconut_sentinel  #127 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #127 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #127 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #127 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #127 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #127 (line in Coconut source)
+                    _coconut_match_set_name_a = _coconut_match_temp_0[0]  #127 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #127 (line in Coconut source)
+                        _coconut_match_check_0 = True  #127 (line in Coconut source)
+            if _coconut_match_check_0:  #127 (line in Coconut source)
+                a = _coconut_match_set_name_a  #127 (line in Coconut source)
+            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #127 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_run(scraper, inner) |> fmap$(fmap$(def ((a, _)) => (a, here.at(end - by)))) where:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #127 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #127 (line in Coconut source)
+                raise _coconut_FunctionMatchError('_run(scraper, inner) |> fmap$(fmap$(def ((a, _)) => (a, here.at(end - by)))) where:', _coconut_match_args, _coconut_match_kwargs)  #127 (line in Coconut source)
+            return (a, here.at(_coconut_where_end_0 - by))  #127 (line in Coconut source)
+
+    return _coconut_tail_call_of((fmap))(_coconut_lambda_partial(fmap, ((lambda _coconut_lambda_arg_0: ([((a, here.at(_coconut_where_end_0 - by))) for [a, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)), _run(scraper, _coconut_where_inner_0))  #114 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #112 (line in Coconut source)
+
+
+_coconut_typevar_M_8 = _coconut.typing.TypeVar("_coconut_typevar_M_8", infer_variance=True)  #127 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #127 (line in Coconut source)
+
+@_coconut_tco  #127 (line in Coconut source)
+def untilNext(  #127 (line in Coconut source)
+    stop: ScraperT[TagSpec, _coconut_typevar_M_8, T.Any],  #128 (line in Coconut source)
+    scraper: ScraperT[Siblings, _coconut_typevar_M_8, _coconut_typevar_A_9]  #129 (line in Coconut source)
+    ) -> ScraperT[Siblings, _coconut_typevar_M_8, _coconut_typevar_A_9]:  #130 (line in Coconut source)
     """
     untilNext :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m b -> SerialScraperT str m b
     -- runs a serial scraper on only the nodes up to the next one that stop
     --  doesn't fail for, or all of the rest if there's none
-    """  #116 (line in Coconut source)
-    return _coconut_tail_call_of(_until)(1, stop, scraper)  #117 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    return _coconut_tail_call_of(_until)(1, stop, scraper)  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(untilNext)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(untilNext)  #127 (line in Coconut source)
 
 
-_coconut_typevar_M_9 = _coconut.typing.TypeVar("_coconut_typevar_M_9", infer_variance=True)  #120 (line in Coconut source)
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #120 (line in Coconut source)
+_coconut_typevar_M_9 = _coconut.typing.TypeVar("_coconut_typevar_M_9", infer_variance=True)  #139 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #139 (line in Coconut source)
 
-@_coconut_tco  #120 (line in Coconut source)
-def untilBack(  #120 (line in Coconut source)
-    stop: ScraperT[TagSpec, _coconut_typevar_M_9, T.Any], scraper: ScraperT[Siblings, _coconut_typevar_M_9, _coconut_typevar_A_10]  #121 (line in Coconut source)
-    ) -> ScraperT[Siblings, _coconut_typevar_M_9, _coconut_typevar_A_10]:  #122 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def untilBack(  #139 (line in Coconut source)
+    stop: ScraperT[TagSpec, _coconut_typevar_M_9, T.Any],  #140 (line in Coconut source)
+    scraper: ScraperT[Siblings, _coconut_typevar_M_9, _coconut_typevar_A_10]  #141 (line in Coconut source)
+    ) -> ScraperT[Siblings, _coconut_typevar_M_9, _coconut_typevar_A_10]:  #142 (line in Coconut source)
     """
     untilBack :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m b -> SerialScraperT str m b
     -- which starts after the last of those nodes, to go backwards
-    """  #126 (line in Coconut source)
-    return _coconut_tail_call_of(_until)(-1, stop, scraper)  #127 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of(_until)(-1, stop, scraper)  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(untilBack)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(untilBack)  #139 (line in Coconut source)
 
 
-__all__ = [  #130 (line in Coconut source)
-    "Siblings",  #131 (line in Coconut source)
-    "inSerial",  #132 (line in Coconut source)
-    "stepNext",  #133 (line in Coconut source)
-    "stepBack",  #134 (line in Coconut source)
-    "seekNext",  #135 (line in Coconut source)
-    "seekBack",  #136 (line in Coconut source)
-    "untilNext",  #137 (line in Coconut source)
-    "untilBack",  #138 (line in Coconut source)
-    "SerialScraperT",  #139 (line in Coconut source)
-    "SerialScraper"]  #140 (line in Coconut source)
+__all__ = [  #150 (line in Coconut source)
+    "Siblings",  #151 (line in Coconut source)
+    "inSerial",  #152 (line in Coconut source)
+    "stepNext",  #153 (line in Coconut source)
+    "stepBack",  #154 (line in Coconut source)
+    "seekNext",  #155 (line in Coconut source)
+    "seekBack",  #156 (line in Coconut source)
+    "untilNext",  #157 (line in Coconut source)
+    "untilBack",  #158 (line in Coconut source)
+    "SerialScraperT",  #159 (line in Coconut source)
+    "SerialScraper"]  #160 (line in Coconut source)

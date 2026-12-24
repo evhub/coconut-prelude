@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3f279543
+# __coconut_hash__ = 0xc89de80f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Axis/Floating.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -106,422 +106,443 @@ from prelude.Graphics.Rendering.Chart.Axis.Types import AxisData  #16 (line in C
 from prelude.Graphics.Rendering.Chart.Axis.Types import fromValue  #16 (line in Coconut source)
 from prelude.Graphics.Rendering.Chart.Axis.Types import makeAxis_  #16 (line in Coconut source)
 from prelude.Graphics.Rendering.Chart.Axis.Types import toValue  #16 (line in Coconut source)
-from prelude.Graphics.Rendering.Chart.Geometry import Range  #17 (line in Coconut source)
-from prelude.Graphics.Rendering.Chart.Utils import isValidNumber  #18 (line in Coconut source)
-from prelude.Numeric import showEFloat  #19 (line in Coconut source)
-from prelude.Numeric import showFFloat  #19 (line in Coconut source)
+from prelude.Graphics.Rendering.Chart.Geometry import Range  #22 (line in Coconut source)
+from prelude.Graphics.Rendering.Chart.Utils import isValidNumber  #23 (line in Coconut source)
+from prelude.Numeric import showEFloat  #24 (line in Coconut source)
+from prelude.Numeric import showFFloat  #24 (line in Coconut source)
 
 
-class _Number(float):  #22 (line in Coconut source)
-    """A float whose arithmetic keeps its type."""  #23 (line in Coconut source)
-
-    @_coconut_tco  #25 (line in Coconut source)
-    def __add__(self, other: float) -> T.Any:  #25 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(float(self) + float(other))  #25 (line in Coconut source)
-
-    @_coconut_tco  #26 (line in Coconut source)
-    def __radd__(self, other: float) -> T.Any:  #26 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(float(other) + float(self))  #26 (line in Coconut source)
-
-    @_coconut_tco  #27 (line in Coconut source)
-    def __sub__(self, other: float) -> T.Any:  #27 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(float(self) - float(other))  #27 (line in Coconut source)
-
-    @_coconut_tco  #28 (line in Coconut source)
-    def __rsub__(self, other: float) -> T.Any:  #28 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(float(other) - float(self))  #28 (line in Coconut source)
-
-    @_coconut_tco  #29 (line in Coconut source)
-    def __mul__(self, other: float) -> T.Any:  #29 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(float(self) * float(other))  #29 (line in Coconut source)
+class _Number(float):  #27 (line in Coconut source)
+    """A float whose arithmetic keeps its type."""  #28 (line in Coconut source)
 
     @_coconut_tco  #30 (line in Coconut source)
-    def __rmul__(self, other: float) -> T.Any:  #30 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(float(other) * float(self))  #30 (line in Coconut source)
+    def __add__(self, other: float) -> T.Any:  #30 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(float(self) + float(other))  #30 (line in Coconut source)
 
     @_coconut_tco  #31 (line in Coconut source)
-    def __truediv__(self, other: float) -> T.Any:  #31 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(float(self) / float(other))  #31 (line in Coconut source)
+    def __radd__(self, other: float) -> T.Any:  #31 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(float(other) + float(self))  #31 (line in Coconut source)
 
     @_coconut_tco  #32 (line in Coconut source)
-    def __rtruediv__(self, other: float) -> T.Any:  #32 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(float(other) / float(self))  #32 (line in Coconut source)
+    def __sub__(self, other: float) -> T.Any:  #32 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(float(self) - float(other))  #32 (line in Coconut source)
 
     @_coconut_tco  #33 (line in Coconut source)
-    def __neg__(self) -> T.Any:  #33 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(-float(self))  #33 (line in Coconut source)
+    def __rsub__(self, other: float) -> T.Any:  #33 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(float(other) - float(self))  #33 (line in Coconut source)
 
     @_coconut_tco  #34 (line in Coconut source)
-    def __abs__(self) -> T.Any:  #34 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(abs(float(self)))  #34 (line in Coconut source)
+    def __mul__(self, other: float) -> T.Any:  #34 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(float(self) * float(other))  #34 (line in Coconut source)
+
+    @_coconut_tco  #35 (line in Coconut source)
+    def __rmul__(self, other: float) -> T.Any:  #35 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(float(other) * float(self))  #35 (line in Coconut source)
+
+    @_coconut_tco  #36 (line in Coconut source)
+    def __truediv__(self, other: float) -> T.Any:  #36 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(float(self) / float(other))  #36 (line in Coconut source)
+
+    @_coconut_tco  #37 (line in Coconut source)
+    def __rtruediv__(self, other: float) -> T.Any:  #37 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(  #37 (line in Coconut source)
+            float(other) / float(self))  #38 (line in Coconut source)
+
+    @_coconut_tco  #40 (line in Coconut source)
+    def __neg__(self) -> T.Any:  #40 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(-float(self))  #40 (line in Coconut source)
+
+    @_coconut_tco  #41 (line in Coconut source)
+    def __abs__(self) -> T.Any:  #41 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(abs(float(self)))  #41 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #34 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #34 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #41 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #41 (line in Coconut source)
 
-class Percent(_Number):  #37 (line in Coconut source)
+class Percent(_Number):  #44 (line in Coconut source)
     """
     newtype Percent = Percent {unPercent :: Double}
     -- Percent(0.5) is shown as 50%
-    """  #41 (line in Coconut source)
-    def __repr__(self) -> str:  #42 (line in Coconut source)
-        return _shown(100 * float(self)) + "%"  #42 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    def __repr__(self) -> str:  #49 (line in Coconut source)
+        return _shown(100 * float(self)) + "%"  #49 (line in Coconut source)
 
 
-    def __str__(self) -> str:  #44 (line in Coconut source)
-        return repr(self)  #44 (line in Coconut source)
+    def __str__(self) -> str:  #51 (line in Coconut source)
+        return repr(self)  #51 (line in Coconut source)
 
 
-    @staticmethod  #46 (line in Coconut source)
-    def __fromValue__(d: float) -> Percent:  #47 (line in Coconut source)
-        return Percent(d)  #47 (line in Coconut source)
+    @staticmethod  #53 (line in Coconut source)
+    def __fromValue__(d: float) -> Percent:  #54 (line in Coconut source)
+        return Percent(d)  #54 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #47 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #47 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #54 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #54 (line in Coconut source)
 
-class LogValue(_Number):  #50 (line in Coconut source)
+class LogValue(_Number):  #57 (line in Coconut source)
     """
     newtype LogValue = LogValue {unLogValue :: Double}
     -- a number on a logarithmic axis
-    """  #54 (line in Coconut source)
-    def __repr__(self) -> str:  #55 (line in Coconut source)
-        return f"{float(self)!r}"  #55 (line in Coconut source)
+    """  #61 (line in Coconut source)
+    def __repr__(self) -> str:  #62 (line in Coconut source)
+        return f"{float(self)!r}"  #62 (line in Coconut source)
 
 
-    @_coconut_tco  #57 (line in Coconut source)
-    def __toValue__(self) -> float:  #57 (line in Coconut source)
-        if self > 0:  #57 (line in Coconut source)
-            return _coconut_tail_call_of(math.log)(self)  #57 (line in Coconut source)
-        return -math.inf  #57 (line in Coconut source)
+    @_coconut_tco  #64 (line in Coconut source)
+    def __toValue__(self) -> float:  #64 (line in Coconut source)
+        if self > 0:  #64 (line in Coconut source)
+            return _coconut_tail_call_of(math.log)(self)  #64 (line in Coconut source)
+        return -math.inf  #64 (line in Coconut source)
 
 
-    @staticmethod  #59 (line in Coconut source)
-    def __fromValue__(d: float) -> LogValue:  #60 (line in Coconut source)
-        return LogValue(math.exp(d))  #60 (line in Coconut source)
+    @staticmethod  #66 (line in Coconut source)
+    def __fromValue__(d: float) -> LogValue:  #67 (line in Coconut source)
+        return LogValue(math.exp(d))  #67 (line in Coconut source)
 
 
-    @staticmethod  #62 (line in Coconut source)
-    @_coconut_tco  #63 (line in Coconut source)
-    def __autoAxis__(xs: _coconut.typing.Sequence[LogValue]) -> AxisData[LogValue]:  #63 (line in Coconut source)
-        return _coconut_tail_call_of(autoScaledLogAxis)(LogAxisParams(), xs)  #63 (line in Coconut source)
+    @staticmethod  #69 (line in Coconut source)
+    @_coconut_tco  #70 (line in Coconut source)
+    def __autoAxis__(xs: _coconut.typing.Sequence[LogValue]) -> AxisData[LogValue]:  #70 (line in Coconut source)
+        return _coconut_tail_call_of(autoScaledLogAxis)(  #70 (line in Coconut source)
+            LogAxisParams(), xs)  #71 (line in Coconut source)
 
 
-    def __barsIsNull__(self) -> bool:  #65 (line in Coconut source)
-        return self == 0  #65 (line in Coconut source)
+    def __barsIsNull__(self) -> bool:  #74 (line in Coconut source)
+        return self == 0  #74 (line in Coconut source)
 
 
-    @staticmethod  #67 (line in Coconut source)
-    def __barsReference__(xs: _coconut.typing.Sequence[LogValue]) -> LogValue:  #68 (line in Coconut source)
-        """The power of ten that's below all of the bars."""  #69 (line in Coconut source)
-        return LogValue(10.0**math.floor(math.log10(min((float(x) for x in xs if x > 0), default=1.0))))  #70 (line in Coconut source)
+    @staticmethod  #76 (line in Coconut source)
+    def __barsReference__(xs: _coconut.typing.Sequence[LogValue]) -> LogValue:  #77 (line in Coconut source)
+        """The power of ten that's below all of the bars."""  #78 (line in Coconut source)
+        return LogValue(  #79 (line in Coconut source)
+            10.0**math.floor(  #80 (line in Coconut source)
+                math.log10(min((float(x) for x in xs if x > 0), default=1.0))))  #81 (line in Coconut source)
 
 
 # Labels:
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #70 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #70 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #79 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #79 (line in Coconut source)
 
-def _shown(x: float) -> str:  #76 (line in Coconut source)
-    """x with as few digits as it needs, and no .0."""  #77 (line in Coconut source)
-    s = showFFloat(nothing, float(x))("")  #78 (line in Coconut source)
-    return s[:-2] if s.endswith(".0") else s  #79 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown)  #76 (line in Coconut source)
+def _shown(x: float) -> str:  #89 (line in Coconut source)
+    """x with as few digits as it needs, and no .0."""  #90 (line in Coconut source)
+    s = showFFloat(nothing, float(x))("")  #91 (line in Coconut source)
+    return s[:-2] if s.endswith(".0") else s  #92 (line in Coconut source)
 
 
-def _plain(xs: _coconut.typing.Sequence[float]) -> _coconut.typing.Sequence[str]:  #82 (line in Coconut source)
-    largest = max(map(abs, xs), default=0)  #83 (line in Coconut source)
-    return [  #84 (line in Coconut source)
-        showEFloat(Just(1), float(x))("") if largest >= 1e6 or largest <= 1e-6 else str(  #85 (line in Coconut source)
-            x  #86 (line in Coconut source)
-        ) if (isinstance)(x, Percent) else _shown(x)  #87 (line in Coconut source)
-        for x in xs]  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown)  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plain)  #82 (line in Coconut source)
+def _plain(xs: _coconut.typing.Sequence[float]) -> _coconut.typing.Sequence[str]:  #95 (line in Coconut source)
+    largest = max(map(abs, xs), default=0)  #96 (line in Coconut source)
+    return [  #97 (line in Coconut source)
+        showEFloat(Just(1), float(x))("") if largest >= 1e6 or largest <= 1e-6 else str(  #98 (line in Coconut source)
+            x  #99 (line in Coconut source)
+        ) if (isinstance)(x, Percent) else _shown(x)  #100 (line in Coconut source)
+        for x in xs]  #101 (line in Coconut source)
 
 
-def _labels(xs: _coconut.typing.Sequence[float]) -> _coconut.typing.Sequence[str]:  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plain)  #95 (line in Coconut source)
+
+
+def _labels(xs: _coconut.typing.Sequence[float]) -> _coconut.typing.Sequence[str]:  #105 (line in Coconut source)
     """
     showDs :: RealFloat d => [d] -> [String]
     -- numbers that are too close to be told apart are shown as how much they
     --  are above the least of them
-    """  #97 (line in Coconut source)
-    shown = _plain(xs)  #98 (line in Coconut source)
-    offset = min(xs, default=0)  #99 (line in Coconut source)
-    return shown if all(starmap((_coconut.operator.ne), zip(shown, shown[1:]))) else [  #100 (line in Coconut source)
-        f"{_plain([offset,])[0]} + {s}" for s in _plain([x - offset for x in xs])]  #101 (line in Coconut source)
+    """  #110 (line in Coconut source)
+    shown = _plain(xs)  #111 (line in Coconut source)
+    offset = min(xs, default=0)  #112 (line in Coconut source)
+    return shown if all(starmap((_coconut.operator.ne), zip(shown, shown[1:]))) else [  #113 (line in Coconut source)
+        f"{_plain([offset,])[0]} + {s}" for s in _plain([x - offset for x in xs])]  #114 (line in Coconut source)
 
 
 # Linear axes:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_labels)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_labels)  #105 (line in Coconut source)
 
 
-class LinearAxisParams(_coconut.typing.NamedTuple("LinearAxisParams", [("labelf", '_coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], _coconut.typing.Sequence[str]]'), ("nLabels", 'int'), ("nTicks", 'int')])):  #108 (line in Coconut source)
+class LinearAxisParams(_coconut.typing.NamedTuple("LinearAxisParams", [("labelf", '_coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], _coconut.typing.Sequence[str]]'), ("nLabels", 'int'), ("nTicks", 'int')])):  #121 (line in Coconut source)
     """
     data LinearAxisParams a = LinearAxisParams {_la_labelf :: [a] -> [String], _la_nLabels, _la_nTicks :: Int}
     -- how to show some numbers, and about how many labels and ticks to have
-    """  #112 (line in Coconut source)
+    """  #129 (line in Coconut source)
 
 
 #: la_labelf :: Lens' (LinearAxisParams a) ([a] -> [String])
-    __slots__ = ()  #108 (line in Coconut source)
-    _coconut_is_data = True  #108 (line in Coconut source)
-    __match_args__ = ('labelf', 'nLabels', 'nTicks')  #108 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #108 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #108 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #108 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #108 (line in Coconut source)
-    def __eq__(self, other):  #108 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #108 (line in Coconut source)
-    def __hash__(self):  #108 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #108 (line in Coconut source)
-    if not TYPE_CHECKING:  #108 (line in Coconut source)
-        labelf: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], _coconut.typing.Sequence[str]]  #108 (line in Coconut source)
-        nLabels: int  #108 (line in Coconut source)
-        nTicks: int  #108 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #108 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #108 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #108 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #108 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #108 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (labelf, nLabels, nTicks,) = _coconut.data_field_getters(3)  #108 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #108 (line in Coconut source)
-    def __new__(cls, labelf: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], _coconut.typing.Sequence[str]]=_labels, nLabels: int=5, nTicks: int=50):  #108 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (labelf, nLabels, nTicks))  #108 (line in Coconut source)
-    if not TYPE_CHECKING:  #108 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #108 (line in Coconut source)
-        _field_defaults = {"labelf": __new__.__defaults__[0], "nLabels": __new__.__defaults__[1], "nTicks": __new__.__defaults__[2]}  #108 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('labelf', 'nLabels', 'nTicks'))  #108 (line in Coconut source)
+    __slots__ = ()  #121 (line in Coconut source)
+    _coconut_is_data = True  #121 (line in Coconut source)
+    __match_args__ = ('labelf', 'nLabels', 'nTicks')  #121 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #121 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #121 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #121 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #121 (line in Coconut source)
+    def __eq__(self, other):  #121 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #121 (line in Coconut source)
+    def __hash__(self):  #121 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #121 (line in Coconut source)
+    if not TYPE_CHECKING:  #121 (line in Coconut source)
+        labelf: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], _coconut.typing.Sequence[str]]  #121 (line in Coconut source)
+        nLabels: int  #121 (line in Coconut source)
+        nTicks: int  #121 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #121 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #121 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #121 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #121 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #121 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (labelf, nLabels, nTicks,) = _coconut.data_field_getters(3)  #121 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #121 (line in Coconut source)
+    def __new__(cls,  #121 (line in Coconut source)
+        labelf: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], _coconut.typing.Sequence[str]]=_labels,  #122 (line in Coconut source)
+        nLabels: int=5,  #123 (line in Coconut source)
+        nTicks: int=50):  #124 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (labelf, nLabels, nTicks))  #121 (line in Coconut source)
+    if not TYPE_CHECKING:  #121 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #121 (line in Coconut source)
+        _field_defaults = {"labelf": __new__.__defaults__[0], "nLabels": __new__.__defaults__[1], "nTicks": __new__.__defaults__[2]}  #121 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('labelf', 'nLabels', 'nTicks'))  #121 (line in Coconut source)
 
-la_labelf: Lens = field("labelf")  #116 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #116 (line in Coconut source)
+la_labelf: Lens = field("labelf")  #133 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #133 (line in Coconut source)
 #: la_nLabels :: Lens' (LinearAxisParams a) Int
-la_nLabels: Lens = field("nLabels")  #118 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #118 (line in Coconut source)
+la_nLabels: Lens = field("nLabels")  #135 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #135 (line in Coconut source)
 #: la_nTicks :: Lens' (LinearAxisParams a) Int
-la_nTicks: Lens = field("nTicks")  #120 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #120 (line in Coconut source)
+la_nTicks: Lens = field("nTicks")  #137 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #137 (line in Coconut source)
 
 
-@_coconut_tco  #123 (line in Coconut source)
-def scaledAxis(params: LinearAxisParams, ends: (_coconut.typing.Tuple[T.Any, T.Any]), xs: _coconut.typing.Sequence[T.Any]) -> AxisData[T.Any]:  #123 (line in Coconut source)
+@_coconut_tco  #140 (line in Coconut source)
+def scaledAxis(params: LinearAxisParams, ends: (_coconut.typing.Tuple[T.Any, T.Any]), xs: _coconut.typing.Sequence[T.Any]) -> AxisData[T.Any]:  #140 (line in Coconut source)
     """
     scaledAxis :: RealFloat a => LinearAxisParams a -> (a, a) -> AxisFn a
     -- an axis that has at least the numbers between two of them
-    """  #127 (line in Coconut source)
-    lo, hi = map(float, ends)  #128 (line in Coconut source)
-    like = next(iter(xs), lo)  #129 (line in Coconut source)
-    exact = (  #130 (line in Coconut source)
-        (0.0, 1.0) if not any((isValidNumber(x) for x in xs))  #131 (line in Coconut source)
-        else (lo, hi) if lo != hi  #132 (line in Coconut source)
-        else (-1.0, 1.0) if lo == 0  #133 (line in Coconut source)
-        else (lo - abs(lo * 0.01), hi + abs(hi * 0.01)))  #134 (line in Coconut source)
-    labels = steps(params.nLabels, exact)  #136 (line in Coconut source)
-    ticks = steps(params.nTicks, (float(min(labels)), float(max(labels))))  #137 (line in Coconut source)
-    def _coconut_lambda_0(values: _coconut.typing.Sequence[_Fraction]):  #138 (line in Coconut source)
-        return [fromValue(like if (isinstance)(like, float) else 0.0, float(x)) for x in values]  #139 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"_coconut": lambda: _coconut, "_Fraction": lambda: _Fraction})  #138 (line in Coconut source)
+    """  #144 (line in Coconut source)
+    lo, hi = map(float, ends)  #145 (line in Coconut source)
+    like = next(iter(xs), lo)  #146 (line in Coconut source)
+    exact = (  #147 (line in Coconut source)
+        (0.0, 1.0) if not any((isValidNumber(x) for x in xs))  #148 (line in Coconut source)
+        else (lo, hi) if lo != hi  #149 (line in Coconut source)
+        else (-1.0, 1.0) if lo == 0  #150 (line in Coconut source)
+        else (lo - abs(lo * 0.01), hi + abs(hi * 0.01)))  #151 (line in Coconut source)
+    labels = steps(params.nLabels, exact)  #153 (line in Coconut source)
+    ticks = steps(params.nTicks, (float(min(labels)), float(max(labels))))  #154 (line in Coconut source)
+    def _coconut_lambda_0(values: _coconut.typing.Sequence[_Fraction]):  #155 (line in Coconut source)
+        return [fromValue(like if (isinstance)(like, float) else 0.0, float(x)) for x in values]  #156 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"_coconut": lambda: _coconut, "_Fraction": lambda: _Fraction})  #155 (line in Coconut source)
 
 
 
-    convert = _coconut_lambda_0  #138 (line in Coconut source)
-    return _coconut_tail_call_of(makeAxis_)(float, _coconut_partial(fromValue, like), params.labelf, (convert(labels), convert(ticks), convert(labels)))  #141 (line in Coconut source)
+    convert = _coconut_lambda_0  #155 (line in Coconut source)
+    return _coconut_tail_call_of(makeAxis_)(  #158 (line in Coconut source)
+        float,  #159 (line in Coconut source)
+        _coconut_partial(fromValue, like),  #160 (line in Coconut source)
+        params.labelf,  #161 (line in Coconut source)
+        (convert(labels), convert(ticks), convert(labels)))  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaledAxis)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaledAxis)  #140 (line in Coconut source)
 
 
-@_coconut_tco  #144 (line in Coconut source)
-def autoScaledAxis(params: LinearAxisParams, xs: _coconut.typing.Sequence[T.Any]) -> AxisData[T.Any]:  #144 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
+def autoScaledAxis(params: LinearAxisParams, xs: _coconut.typing.Sequence[T.Any]) -> AxisData[T.Any]:  #166 (line in Coconut source)
     """
     autoScaledAxis :: RealFloat a => LinearAxisParams a -> AxisFn a
-    """  #147 (line in Coconut source)
-    valid = [x for x in xs if isValidNumber(x)]  #148 (line in Coconut source)
-    return _coconut_tail_call_of(scaledAxis)(params, (min(valid, default=0.0), max(valid, default=1.0)), valid)  #149 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    valid = [x for x in xs if isValidNumber(x)]  #170 (line in Coconut source)
+    return _coconut_tail_call_of(scaledAxis)(params, (min(valid, default=0.0), max(valid, default=1.0)), valid)  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(autoScaledAxis)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(autoScaledAxis)  #166 (line in Coconut source)
 
 
-def steps(n: float, ends: Range) -> _coconut.typing.Sequence[_Fraction]:  #152 (line in Coconut source)
+def steps(n: float, ends: Range) -> _coconut.typing.Sequence[_Fraction]:  #174 (line in Coconut source)
     """
     steps :: RealFloat a => a -> (a, a) -> [Rational]
     -- about n round numbers, from below one number to above another
-    """  #156 (line in Coconut source)
-    step = _choose_step(n, ends[1] - ends[0])  #157 (line in Coconut source)
-    return [step * i for i in range(math.floor(_Fraction(ends[0]) / step), math.ceil(_Fraction(ends[1]) / step) + 1)]  #158 (line in Coconut source)
+    """  #178 (line in Coconut source)
+    step = _choose_step(n, ends[1] - ends[0])  #179 (line in Coconut source)
+    return [  #180 (line in Coconut source)
+        step * i  #181 (line in Coconut source)
+        for i in range(  #182 (line in Coconut source)
+            math.floor(_Fraction(ends[0]) / step),  #183 (line in Coconut source)
+            math.ceil(_Fraction(ends[1]) / step) + 1)]  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(steps)  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(steps)  #174 (line in Coconut source)
 
 
-def _choose_step(n: float, delta: float) -> _Fraction:  #161 (line in Coconut source)
-    power = _Fraction(10)**(math.floor(math.log10(delta / n)) if delta > 0 else 0)  #162 (line in Coconut source)
-    return min(  #163 (line in Coconut source)
-        [power * _Fraction(k) / 100 for k in (10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000)],  #164 (line in Coconut source)
-        key=lambda step: abs(delta / step - n))  #165 (line in Coconut source)
+def _choose_step(n: float, delta: float) -> _Fraction:  #189 (line in Coconut source)
+    power = _Fraction(10)**(math.floor(math.log10(delta / n)) if delta > 0 else 0)  #190 (line in Coconut source)
+    return min([  #191 (line in Coconut source)
+            power * _Fraction(k) / 100  #193 (line in Coconut source)
+            for k in (10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000)],  #194 (line in Coconut source)
+        key=lambda step: abs(delta / step - n))  #196 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_choose_step)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_choose_step)  #189 (line in Coconut source)
 
 
-def autoSteps(n: int, xs: _coconut.typing.Sequence[float]) -> _coconut.typing.Sequence[float]:  #169 (line in Coconut source)
+def autoSteps(n: int, xs: _coconut.typing.Sequence[float]) -> _coconut.typing.Sequence[float]:  #200 (line in Coconut source)
     """
     autoSteps :: Int -> [Double] -> [Double]
     -- about n round numbers around some others
-    """  #173 (line in Coconut source)
-    valid = [x for x in xs if isValidNumber(x)]  #174 (line in Coconut source)
-    lo, hi = min(valid, default=0.0), max(valid, default=1.0)  #175 (line in Coconut source)
-    return [float(x) for x in steps(n, (lo, hi) if lo != hi else (lo - 0.5, hi + 0.5))]  #176 (line in Coconut source)
+    """  #204 (line in Coconut source)
+    valid = [x for x in xs if isValidNumber(x)]  #205 (line in Coconut source)
+    lo, hi = min(valid, default=0.0), max(valid, default=1.0)  #206 (line in Coconut source)
+    return [float(x) for x in steps(n, (lo, hi) if lo != hi else (lo - 0.5, hi + 0.5))]  #207 (line in Coconut source)
 
 
 # Logarithmic axes:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(autoSteps)  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(autoSteps)  #200 (line in Coconut source)
 
 
-class LogAxisParams(_coconut.typing.NamedTuple("LogAxisParams", [("labelf", '_coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], _coconut.typing.Sequence[str]]')])):  #182 (line in Coconut source)
+class LogAxisParams(_coconut.typing.NamedTuple("LogAxisParams", [("labelf", '_coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], _coconut.typing.Sequence[str]]')])):  #213 (line in Coconut source)
     """
     data LogAxisParams a = LogAxisParams {_loga_labelf :: [a] -> [String]}
-    """  #185 (line in Coconut source)
+    """  #216 (line in Coconut source)
 
 
 #: loga_labelf :: Lens' (LogAxisParams a) ([a] -> [String])
-    __slots__ = ()  #182 (line in Coconut source)
-    _coconut_is_data = True  #182 (line in Coconut source)
-    __match_args__ = ('labelf',)  #182 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #182 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #182 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #182 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #182 (line in Coconut source)
-    def __eq__(self, other):  #182 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #182 (line in Coconut source)
-    def __hash__(self):  #182 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #182 (line in Coconut source)
-    if not TYPE_CHECKING:  #182 (line in Coconut source)
-        labelf: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], _coconut.typing.Sequence[str]]  #182 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #182 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #182 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #182 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #182 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #182 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (labelf,) = _coconut.data_field_getters(1)  #182 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #182 (line in Coconut source)
-    def __new__(cls, labelf: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], _coconut.typing.Sequence[str]]=_labels):  #182 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (labelf,))  #182 (line in Coconut source)
-    if not TYPE_CHECKING:  #182 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0]}  #182 (line in Coconut source)
-        _field_defaults = {"labelf": __new__.__defaults__[0]}  #182 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('labelf',))  #182 (line in Coconut source)
+    __slots__ = ()  #213 (line in Coconut source)
+    _coconut_is_data = True  #213 (line in Coconut source)
+    __match_args__ = ('labelf',)  #213 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #213 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #213 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #213 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #213 (line in Coconut source)
+    def __eq__(self, other):  #213 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #213 (line in Coconut source)
+    def __hash__(self):  #213 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #213 (line in Coconut source)
+    if not TYPE_CHECKING:  #213 (line in Coconut source)
+        labelf: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], _coconut.typing.Sequence[str]]  #213 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #213 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #213 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #213 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #213 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #213 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (labelf,) = _coconut.data_field_getters(1)  #213 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #213 (line in Coconut source)
+    def __new__(cls, labelf: _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], _coconut.typing.Sequence[str]]=_labels):  #213 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (labelf,))  #213 (line in Coconut source)
+    if not TYPE_CHECKING:  #213 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0]}  #213 (line in Coconut source)
+        _field_defaults = {"labelf": __new__.__defaults__[0]}  #213 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('labelf',))  #213 (line in Coconut source)
 
-loga_labelf: Lens = field("labelf")  #189 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #189 (line in Coconut source)
+loga_labelf: Lens = field("labelf")  #220 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #220 (line in Coconut source)
 
 
-@_coconut_tco  #192 (line in Coconut source)
-def autoScaledLogAxis(params: LogAxisParams, xs: _coconut.typing.Sequence[T.Any]) -> AxisData[T.Any]:  #192 (line in Coconut source)
+@_coconut_tco  #223 (line in Coconut source)
+def autoScaledLogAxis(params: LogAxisParams, xs: _coconut.typing.Sequence[T.Any]) -> AxisData[T.Any]:  #223 (line in Coconut source)
     """
     autoScaledLogAxis :: RealFloat a => LogAxisParams a -> AxisFn a
-    """  #195 (line in Coconut source)
-    valid = [float(x) for x in xs if isValidNumber(x) and x > 0]  #196 (line in Coconut source)
-    lo, hi = min(valid, default=3.0), max(valid, default=30.0)  #197 (line in Coconut source)
-    labels, ticks = _log_ticks((lo / 3, hi * 3) if lo == hi else (lo, hi))  #198 (line in Coconut source)
-    convert = _coconut_base_compose(_coconut_builtin_partial(map, _coconut_base_compose(float, (LogValue, 0, False))), (list, 0, False))  #199 (line in Coconut source)
-    return _coconut_tail_call_of(makeAxis_)(  #200 (line in Coconut source)
-        toValue, LogValue.__fromValue__, params.labelf, (convert(labels), convert(ticks), convert(labels)))  #201 (line in Coconut source)
+    """  #226 (line in Coconut source)
+    valid = [float(x) for x in xs if isValidNumber(x) and x > 0]  #227 (line in Coconut source)
+    lo, hi = min(valid, default=3.0), max(valid, default=30.0)  #228 (line in Coconut source)
+    labels, ticks = _log_ticks((lo / 3, hi * 3) if lo == hi else (lo, hi))  #229 (line in Coconut source)
+    convert = _coconut_base_compose(_coconut_builtin_partial(map, _coconut_base_compose(float, (LogValue, 0, False))), (list, 0, False))  #230 (line in Coconut source)
+    return _coconut_tail_call_of(makeAxis_)(  #231 (line in Coconut source)
+        toValue,  #232 (line in Coconut source)
+        LogValue.__fromValue__,  #233 (line in Coconut source)
+        params.labelf,  #234 (line in Coconut source)
+        (convert(labels), convert(ticks), convert(labels)))  #235 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(autoScaledLogAxis)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(autoScaledLogAxis)  #223 (line in Coconut source)
 
 
-def _power(x: float) -> _Fraction:  #205 (line in Coconut source)
-    return _Fraction(10)**round(x)  #205 (line in Coconut source)
+def _power(x: float) -> _Fraction:  #239 (line in Coconut source)
+    return _Fraction(10)**round(x)  #239 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_power)  #205 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_power)  #239 (line in Coconut source)
 
 
-def _powers(ends: Range, digits: _coconut.typing.Sequence[_Fraction]) -> _coconut.typing.Sequence[_Fraction]:  #208 (line in Coconut source)
-    """Every digit times a power of ten, for the powers of ten around some numbers."""  #209 (line in Coconut source)
-    exponents = range(math.floor(math.log10(ends[0])), math.ceil(math.log10(ends[1])) + 1)  #210 (line in Coconut source)
-    return sorted({d * _Fraction(10)**p for p in exponents for d in digits})  #211 (line in Coconut source)
+def _powers(ends: Range, digits: _coconut.typing.Sequence[_Fraction]) -> _coconut.typing.Sequence[_Fraction]:  #242 (line in Coconut source)
+    """Every digit times a power of ten, for the powers of ten around some numbers."""  #243 (line in Coconut source)
+    exponents = range(  #244 (line in Coconut source)
+        math.floor(math.log10(ends[0])), math.ceil(math.log10(ends[1])) + 1)  #245 (line in Coconut source)
+    return sorted({d * _Fraction(10)**p for p in exponents for d in digits})  #247 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_powers)  #208 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_powers)  #242 (line in Coconut source)
 
 
-def _around(ends: Range, digits: _coconut.typing.Sequence[_Fraction]) -> _coconut.typing.Sequence[_Fraction]:  #214 (line in Coconut source)
-    """Those of _powers from the last that's no more than the first end, to the first that's no less than the other."""  #215 (line in Coconut source)
-    powers = _powers(ends, digits)  #216 (line in Coconut source)
-    lower = max((x for x in powers if x <= ends[0]), default=powers[0])  #217 (line in Coconut source)
-    upper = min((x for x in powers if x >= ends[1]), default=powers[-1])  #218 (line in Coconut source)
-    return [x for x in powers if lower <= x <= upper]  #219 (line in Coconut source)
+def _around(ends: Range, digits: _coconut.typing.Sequence[_Fraction]) -> _coconut.typing.Sequence[_Fraction]:  #250 (line in Coconut source)
+    """Those of _powers from the last that's no more than the first end, to the first that's no less than the other."""  #251 (line in Coconut source)
+    powers = _powers(ends, digits)  #252 (line in Coconut source)
+    lower = max((x for x in powers if x <= ends[0]), default=powers[0])  #253 (line in Coconut source)
+    upper = min((x for x in powers if x >= ends[1]), default=powers[-1])  #254 (line in Coconut source)
+    return [x for x in powers if lower <= x <= upper]  #255 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_around)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_around)  #250 (line in Coconut source)
 
 
-_whole: _coconut.typing.Sequence[_Fraction] = tuple(map(_Fraction, range(1, 11)))  #222 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #222 (line in Coconut source)
+_whole: _coconut.typing.Sequence[_Fraction] = tuple(map(_Fraction, range(1, 11)))  #258 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #258 (line in Coconut source)
 
 
-def _log_ticks(ends: Range) -> (_coconut.typing.Tuple[_coconut.typing.Sequence[_Fraction], _coconut.typing.Sequence[_Fraction]]):  #225 (line in Coconut source)
+def _log_ticks(ends: Range) -> (_coconut.typing.Tuple[_coconut.typing.Sequence[_Fraction], _coconut.typing.Sequence[_Fraction]]):  #261 (line in Coconut source)
     """
     logTicks :: Range -> ([Rational], [Rational])
     -- the numbers that get labels, and those that get ticks
-    """  #229 (line in Coconut source)
-    lo, hi = ends  #230 (line in Coconut source)
-    logs = (math.log10(lo), math.log10(hi))  #231 (line in Coconut source)
-    span = logs[1] - logs[0]  #232 (line in Coconut source)
-    digits = _coconut_base_compose(_coconut_builtin_partial(map, _Fraction), (tuple, 0, False))  #233 (line in Coconut source)
-    major = (  #234 (line in Coconut source)
-        sorted)((set)(  #243 (line in Coconut source)
-        ([_power(float(x)) for x in steps(min(5, span), logs)] if span > 17.5  #235 (line in Coconut source)
-        else [_power(float(x)) for x in steps(span / 5, logs)] if span > 12  #236 (line in Coconut source)
-        else [_power(float(x)) for x in steps(span / 2, logs)] if span > 6  #237 (line in Coconut source)
-        else _around(ends, digits([1, 10])) if span > 3  #238 (line in Coconut source)
-        else _around(ends, digits([1, 5, 10])) if hi / lo > 20  #239 (line in Coconut source)
-        else _around(ends, digits([1, 2, 4, 6, 8, 10])) if hi / lo > 6  #240 (line in Coconut source)
-        else _around(ends, _whole) if hi / lo > 3  #241 (line in Coconut source)
-        else steps(5, ends))))  #242 (line in Coconut source)
-    first, last = float(major[0]), float(major[-1])  #244 (line in Coconut source)
-    between = lambda by: [x for x in _powers((first, last), by) if major[0] <= x <= major[-1]]  #245 (line in Coconut source)
-    ratio = last / first  #246 (line in Coconut source)
-    minor = (  #247 (line in Coconut source)
-        sorted)((set)(  #254 (line in Coconut source)
-        ([_power(float(x)) for x in steps(50, (math.log10(first), math.log10(last)))] if ratio > 1e50  #248 (line in Coconut source)
-        else between(digits([1, 10])) if ratio > 1e6  #249 (line in Coconut source)
-        else between(digits([1, 5, 10])) if ratio > 1e4  #250 (line in Coconut source)
-        else between(_whole) if ratio > 6  #251 (line in Coconut source)
-        else between([_Fraction(i, 5) for i in range(5, 51)]) if ratio > 3  #252 (line in Coconut source)
-        else steps(50, (first, last)))))  #253 (line in Coconut source)
-    return (major, minor)  #255 (line in Coconut source)
+    """  #265 (line in Coconut source)
+    lo, hi = ends  #266 (line in Coconut source)
+    logs = (math.log10(lo), math.log10(hi))  #267 (line in Coconut source)
+    span = logs[1] - logs[0]  #268 (line in Coconut source)
+    digits = _coconut_base_compose(_coconut_builtin_partial(map, _Fraction), (tuple, 0, False))  #269 (line in Coconut source)
+    major = (  #270 (line in Coconut source)
+        sorted)((set)(  #279 (line in Coconut source)
+        ([_power(float(x)) for x in steps(min(5, span), logs)] if span > 17.5  #271 (line in Coconut source)
+        else [_power(float(x)) for x in steps(span / 5, logs)] if span > 12  #272 (line in Coconut source)
+        else [_power(float(x)) for x in steps(span / 2, logs)] if span > 6  #273 (line in Coconut source)
+        else _around(ends, digits([1, 10])) if span > 3  #274 (line in Coconut source)
+        else _around(ends, digits([1, 5, 10])) if hi / lo > 20  #275 (line in Coconut source)
+        else _around(ends, digits([1, 2, 4, 6, 8, 10])) if hi / lo > 6  #276 (line in Coconut source)
+        else _around(ends, _whole) if hi / lo > 3  #277 (line in Coconut source)
+        else steps(5, ends))))  #278 (line in Coconut source)
+    first, last = float(major[0]), float(major[-1])  #280 (line in Coconut source)
+    between = lambda by: [x for x in _powers((first, last), by) if major[0] <= x <= major[-1]]  #281 (line in Coconut source)
+    ratio = last / first  #282 (line in Coconut source)
+    minor = (  #283 (line in Coconut source)
+        sorted)((set)(  #291 (line in Coconut source)
+        ([_power(float(x)) for x in steps(50, (math.log10(first), math.log10(last)))]  #284 (line in Coconut source)
+        if ratio > 1e50  #285 (line in Coconut source)
+        else between(digits([1, 10])) if ratio > 1e6  #286 (line in Coconut source)
+        else between(digits([1, 5, 10])) if ratio > 1e4  #287 (line in Coconut source)
+        else between(_whole) if ratio > 6  #288 (line in Coconut source)
+        else between([_Fraction(i, 5) for i in range(5, 51)]) if ratio > 3  #289 (line in Coconut source)
+        else steps(50, (first, last)))))  #290 (line in Coconut source)
+    return (major, minor)  #292 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_log_ticks)  #225 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_log_ticks)  #261 (line in Coconut source)
 
 
-__all__ = [  #258 (line in Coconut source)
-    "Percent",  #259 (line in Coconut source)
-    "LogValue",  #260 (line in Coconut source)
-    "LinearAxisParams",  #261 (line in Coconut source)
-    "la_labelf",  #262 (line in Coconut source)
-    "la_nLabels",  #263 (line in Coconut source)
-    "la_nTicks",  #264 (line in Coconut source)
-    "scaledAxis",  #265 (line in Coconut source)
-    "autoScaledAxis",  #266 (line in Coconut source)
-    "steps",  #267 (line in Coconut source)
-    "autoSteps",  #268 (line in Coconut source)
-    "LogAxisParams",  #269 (line in Coconut source)
-    "loga_labelf",  #270 (line in Coconut source)
-    "autoScaledLogAxis"]  #271 (line in Coconut source)
+__all__ = [  #295 (line in Coconut source)
+    "Percent",  #296 (line in Coconut source)
+    "LogValue",  #297 (line in Coconut source)
+    "LinearAxisParams",  #298 (line in Coconut source)
+    "la_labelf",  #299 (line in Coconut source)
+    "la_nLabels",  #300 (line in Coconut source)
+    "la_nTicks",  #301 (line in Coconut source)
+    "scaledAxis",  #302 (line in Coconut source)
+    "autoScaledAxis",  #303 (line in Coconut source)
+    "steps",  #304 (line in Coconut source)
+    "autoSteps",  #305 (line in Coconut source)
+    "LogAxisParams",  #306 (line in Coconut source)
+    "loga_labelf",  #307 (line in Coconut source)
+    "autoScaledLogAxis"]  #308 (line in Coconut source)

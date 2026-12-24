@@ -16,7 +16,10 @@ case def _parts:
     case(Cubic(b, c, d) as segment, t):
         first = tangentAtParam(segment, t)
         second = b * (6 * (3 * t - 2)) + c * (6 - 18 * t) + d * (6 * t)
-        return (first.x * second.y - first.y * second.x, (first.x * first.x + first.y * first.y) ** 3)
+        return (
+            first.x * second.y - first.y * second.x,
+            (first.x * first.x + first.y * first.y) ** 3,
+        )
 
 
 def _quotient(p: float, q: float) -> PosInf[float]:
@@ -59,4 +62,6 @@ def squaredRadiusOfCurvature(segment: Segment, t: float) -> PosInf[float]:
     return _quotient(q, p * p)
 
 
-__all__ = ["curvature", "radiusOfCurvature", "squaredCurvature", "squaredRadiusOfCurvature"]
+__all__ = [
+    "curvature", "radiusOfCurvature", "squaredCurvature", "squaredRadiusOfCurvature"
+]

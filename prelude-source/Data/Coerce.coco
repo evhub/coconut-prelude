@@ -35,14 +35,18 @@ def _newtype(tp: T.Any) -> bool =
 def _function_type(tp: T.Any) -> bool = _origin(tp) is _abc.Callable
 
 
-def _fixed_tuple(tp: T.Any) -> bool = _origin(tp) is tuple and T.get_args(tp)[-1:] != (...,)
+def _fixed_tuple(tp: T.Any) -> bool = _origin(tp) is tuple and T.get_args(tp)[-1:] != (
+    ...,
+)
 
 
 def _mapping_type(tp: T.Any) -> bool =
     _origin(tp) `isinstance` type and _origin(tp) `issubclass` _abc.Mapping
 
 
-def _binary(tp: T.Any) -> bool = len(T.get_args(tp)) == 2 and T.get_args(tp)[-1] is not ...
+def _binary(tp: T.Any) -> bool = (
+    len(T.get_args(tp)) == 2 and T.get_args(tp)[-1] is not ...
+)
 
 
 def _substitute(hint: T.Any, subst: T.Dict[str, T.Any]) -> T.Any =
@@ -63,7 +67,10 @@ def _field_type(tp: T.Any) -> T.Any =
         |> next$(?, T.Any)
     )
     (
-        _substitute(hint, {param.__name__: arg for param, arg in zip(params, T.get_args(tp))}) if params
+        _substitute(
+            hint, {param.__name__: arg for param, arg in zip(params, T.get_args(tp))}
+        )
+        if params
         # a newtype that isn't declared generic (Identity) wraps its one type argument
         else T.get_args(tp)[0] if len(T.get_args(tp)) == 1 and _unknown(hint)
         else hint
@@ -74,7 +81,10 @@ def _coerced_function(tp: T.Any, func: (...) -> T.Any) -> (...) -> T.Any =
     """func with its arguments coerced to its own annotations and its result to tp's."""
     *_, result = T.get_args(tp) or (T.Any,)
     hints = safe_call(T.get_type_hints, func).result_or({})
-    params = getattr(func, "__code__", None) |> c => c.co_varnames[: c.co_argcount] if c is not None else ()
+    params = (
+        getattr(func, "__code__", None)
+        |> c => c.co_varnames[: c.co_argcount] if c is not None else ()
+    )
     arg_types = (
         params
         |> map$(hints.get$(?, T.Any))
@@ -82,7 +92,10 @@ def _coerced_function(tp: T.Any, func: (...) -> T.Any) -> (...) -> T.Any =
     )
     (*args) => coerce(
         T.cast(T.Any, result),
-        func(*(coerce(T.cast(T.Any, t), a) for t, a in zip(arg_types, args)), *args[len(arg_types) :]),
+        func(
+            *(coerce(T.cast(T.Any, t), a) for t, a in zip(arg_types, args)),
+            *args[len(arg_types) :],
+        ),
     )
 
 
@@ -107,8 +120,12 @@ case def coerce[A]:
         |> starmap$(coerce)
         |> tuple  # type: ignore
     )
-    case(tp `_mapping_type`, m) = fmap(coerce$(T.get_args(tp)[-1]), m) if T.get_args(tp) else m
-    case(tp `_binary`, x) = bimap(coerce$(T.get_args(tp)[0]), coerce$(T.get_args(tp)[1]), x)
+    case(tp `_mapping_type`, m) = (
+        fmap(coerce$(T.get_args(tp)[-1]), m) if T.get_args(tp) else m
+    )
+    case(tp `_binary`, x) = bimap(
+        coerce$(T.get_args(tp)[0]), coerce$(T.get_args(tp)[1]), x
+    )
     case(tp `T.get_args`, x) = fmap(coerce$(T.get_args(tp)[0]), x)
     case(_, x) = x
 

@@ -19,7 +19,11 @@ def tangentAtParam(x: T.Any, t: float) -> Vector =
     """
     tangentAtParam :: Parametric (Tangent t) => t -> N t -> Vn t
     """
-    method(x, "__tangentAtParam__")(t) if x `defines` "__tangentAtParam__" else noInstance("Parametric (Tangent t)", x)
+    (
+        method(x, "__tangentAtParam__")(t)
+        if x `defines` "__tangentAtParam__"
+        else noInstance("Parametric (Tangent t)", x)
+    )
 
 
 def tangentAtStart(x: T.Any) -> Vector =
@@ -36,7 +40,11 @@ def tangentAtEnd(x: T.Any) -> Vector =
     """
     tangentAtEnd :: EndValues (Tangent t) => t -> Vn t
     """
-    method(x, "__tangentAtEnd__")() if x `defines` "__tangentAtEnd__" else tangentAtParam(x, domainUpper(x))
+    (
+        method(x, "__tangentAtEnd__")()
+        if x `defines` "__tangentAtEnd__"
+        else tangentAtParam(x, domainUpper(x))
+    )
 
 
 def _normal(v: Vector) -> Vector:
@@ -66,4 +74,11 @@ def normalAtEnd(x: T.Any) -> Vector =
     _normal(tangentAtEnd(x))
 
 
-__all__ = ["tangentAtParam", "tangentAtStart", "tangentAtEnd", "normalAtParam", "normalAtStart", "normalAtEnd"]
+__all__ = [
+    "tangentAtParam",
+    "tangentAtStart",
+    "tangentAtEnd",
+    "normalAtParam",
+    "normalAtStart",
+    "normalAtEnd",
+]

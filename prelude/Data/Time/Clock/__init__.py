@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf5af722
+# __coconut_hash__ = 0xdd6aa98
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Time/Clock/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -210,457 +210,464 @@ class _PicoSeconds():  #33 (line in Coconut source)
 
     @_coconut_tco  #50 (line in Coconut source)
     def __add__(self, other: T.Any) -> T.Any:  #50 (line in Coconut source)
-        return _coconut_tail_call_of(self._with_pico)(self._pico() + _to_pico(other))  #50 (line in Coconut source)
-
-
-    @_coconut_tco  #52 (line in Coconut source)
-    def __radd__(self, other: T.Any) -> T.Any:  #52 (line in Coconut source)
-        return _coconut_tail_call_of(self._with_pico)(_to_pico(other) + self._pico())  #52 (line in Coconut source)
+        return _coconut_tail_call_of(self._with_pico)(  #50 (line in Coconut source)
+            self._pico() + _to_pico(other))  #51 (line in Coconut source)
 
 
     @_coconut_tco  #54 (line in Coconut source)
-    def __sub__(self, other: T.Any) -> T.Any:  #54 (line in Coconut source)
-        return _coconut_tail_call_of(self._with_pico)(self._pico() - _to_pico(other))  #54 (line in Coconut source)
-
-
-    @_coconut_tco  #56 (line in Coconut source)
-    def __rsub__(self, other: T.Any) -> T.Any:  #56 (line in Coconut source)
-        return _coconut_tail_call_of(self._with_pico)(_to_pico(other) - self._pico())  #56 (line in Coconut source)
+    def __radd__(self, other: T.Any) -> T.Any:  #54 (line in Coconut source)
+        return _coconut_tail_call_of(self._with_pico)(  #54 (line in Coconut source)
+            _to_pico(other) + self._pico())  #55 (line in Coconut source)
 
 
     @_coconut_tco  #58 (line in Coconut source)
-    def __mul__(self, other: T.Any) -> T.Any:  #58 (line in Coconut source)
+    def __sub__(self, other: T.Any) -> T.Any:  #58 (line in Coconut source)
         return _coconut_tail_call_of(self._with_pico)(  #58 (line in Coconut source)
-            _math.floor(self._pico() * _Fraction(_to_pico(other), _PICO)))  #59 (line in Coconut source)
+            self._pico() - _to_pico(other))  #59 (line in Coconut source)
 
 
     @_coconut_tco  #62 (line in Coconut source)
-    def __rmul__(self, other: T.Any) -> T.Any:  #62 (line in Coconut source)
-        return _coconut_tail_call_of(self.__mul__)(other)  #62 (line in Coconut source)
+    def __rsub__(self, other: T.Any) -> T.Any:  #62 (line in Coconut source)
+        return _coconut_tail_call_of(self._with_pico)(  #62 (line in Coconut source)
+            _to_pico(other) - self._pico())  #63 (line in Coconut source)
 
 
-    @_coconut_tco  #64 (line in Coconut source)
-    def __truediv__(self, other: T.Any) -> T.Any:  #64 (line in Coconut source)
-        return _coconut_tail_call_of(self._with_pico)(  #64 (line in Coconut source)
-            _math.floor(self._pico() / _Fraction(_to_pico(other), _PICO)))  #65 (line in Coconut source)
+    @_coconut_tco  #66 (line in Coconut source)
+    def __mul__(self, other: T.Any) -> T.Any:  #66 (line in Coconut source)
+        return _coconut_tail_call_of(self._with_pico)(  #66 (line in Coconut source)
+            _math.floor(self._pico() * _Fraction(_to_pico(other), _PICO)))  #67 (line in Coconut source)
 
 
-    @_coconut_tco  #68 (line in Coconut source)
-    def __neg__(self) -> T.Any:  #68 (line in Coconut source)
-        return _coconut_tail_call_of(self._with_pico)(-self._pico())  #68 (line in Coconut source)
-
-
-    def __pos__(self) -> T.Any:  #70 (line in Coconut source)
-        return self  #70 (line in Coconut source)
+    @_coconut_tco  #70 (line in Coconut source)
+    def __rmul__(self, other: T.Any) -> T.Any:  #70 (line in Coconut source)
+        return _coconut_tail_call_of(self.__mul__)(other)  #70 (line in Coconut source)
 
 
     @_coconut_tco  #72 (line in Coconut source)
-    def __abs__(self) -> T.Any:  #72 (line in Coconut source)
-        return _coconut_tail_call_of(self._with_pico)(abs(self._pico()))  #72 (line in Coconut source)
+    def __truediv__(self, other: T.Any) -> T.Any:  #72 (line in Coconut source)
+        return _coconut_tail_call_of(self._with_pico)(  #72 (line in Coconut source)
+            _math.floor(self._pico() / _Fraction(_to_pico(other), _PICO)))  #73 (line in Coconut source)
 
 
-    def __float__(self) -> float:  #74 (line in Coconut source)
-        return self._pico() / _PICO  #74 (line in Coconut source)
+    @_coconut_tco  #76 (line in Coconut source)
+    def __neg__(self) -> T.Any:  #76 (line in Coconut source)
+        return _coconut_tail_call_of(self._with_pico)(-self._pico())  #76 (line in Coconut source)
 
 
-    def __eq__(self, other: object) -> bool:  #76 (line in Coconut source)
-        return _comparable(other) and self._pico() == _to_pico(other)  #76 (line in Coconut source)
+    def __pos__(self) -> T.Any:  #78 (line in Coconut source)
+        return self  #78 (line in Coconut source)
 
 
-    def __ne__(self, other: object) -> bool:  #78 (line in Coconut source)
-        return not self.__eq__(other)  #78 (line in Coconut source)
+    @_coconut_tco  #80 (line in Coconut source)
+    def __abs__(self) -> T.Any:  #80 (line in Coconut source)
+        return _coconut_tail_call_of(self._with_pico)(abs(self._pico()))  #80 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #80 (line in Coconut source)
-        return hash(self.seconds())  #80 (line in Coconut source)
+    def __float__(self) -> float:  #82 (line in Coconut source)
+        return self._pico() / _PICO  #82 (line in Coconut source)
 
 
-    def __lt__(self, other: T.Any) -> bool:  #82 (line in Coconut source)
-        return self._pico() < _to_pico(other)  #82 (line in Coconut source)
+    def __eq__(self, other: object) -> bool:  #84 (line in Coconut source)
+        return (_comparable(other) and self._pico() == _to_pico(other))  #85 (line in Coconut source)
 
 
-    def __le__(self, other: T.Any) -> bool:  #84 (line in Coconut source)
-        return self._pico() <= _to_pico(other)  #84 (line in Coconut source)
+    def __ne__(self, other: object) -> bool:  #88 (line in Coconut source)
+        return not self.__eq__(other)  #88 (line in Coconut source)
 
 
-    def __gt__(self, other: T.Any) -> bool:  #86 (line in Coconut source)
-        return self._pico() > _to_pico(other)  #86 (line in Coconut source)
+    def __hash__(self) -> int:  #90 (line in Coconut source)
+        return hash(self.seconds())  #90 (line in Coconut source)
 
 
-    def __ge__(self, other: T.Any) -> bool:  #88 (line in Coconut source)
-        return self._pico() >= _to_pico(other)  #88 (line in Coconut source)
+    def __lt__(self, other: T.Any) -> bool:  #92 (line in Coconut source)
+        return self._pico() < _to_pico(other)  #92 (line in Coconut source)
 
 
-    def __show__(self) -> str:  #90 (line in Coconut source)
-        return showFixed(True, self.seconds()) + "s"  #90 (line in Coconut source)
+    def __le__(self, other: T.Any) -> bool:  #94 (line in Coconut source)
+        return self._pico() <= _to_pico(other)  #94 (line in Coconut source)
+
+
+    def __gt__(self, other: T.Any) -> bool:  #96 (line in Coconut source)
+        return self._pico() > _to_pico(other)  #96 (line in Coconut source)
+
+
+    def __ge__(self, other: T.Any) -> bool:  #98 (line in Coconut source)
+        return self._pico() >= _to_pico(other)  #98 (line in Coconut source)
+
+
+    def __show__(self) -> str:  #100 (line in Coconut source)
+        return showFixed(True, self.seconds()) + "s"  #100 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #90 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #100 (line in Coconut source)
 
-def _comparable(x: object) -> bool:  #93 (line in Coconut source)
-    return (isinstance)(x, (_PicoSeconds, int, float, _Fraction)) and not (isinstance)(x, bool)  #94 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_comparable)  #93 (line in Coconut source)
+def _comparable(x: object) -> bool:  #103 (line in Coconut source)
+    return (isinstance)(x, (_PicoSeconds, int, float, _Fraction)) and not (isinstance)(x, bool)  #104 (line in Coconut source)
 
 
-class _DiffTime(_coconut.typing.NamedTuple("_DiffTime", [("picoseconds", 'int')])):  #97 (line in Coconut source)
-    __slots__ = ()  #97 (line in Coconut source)
-    _coconut_is_data = True  #97 (line in Coconut source)
-    __match_args__ = ('picoseconds',)  #97 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #97 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #97 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #97 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #97 (line in Coconut source)
-    def __eq__(self, other):  #97 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #97 (line in Coconut source)
-    def __hash__(self):  #97 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #97 (line in Coconut source)
-    if not TYPE_CHECKING:  #97 (line in Coconut source)
-        picoseconds: int  #97 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #97 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #97 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #97 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #97 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #97 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (picoseconds,) = _coconut.data_field_getters(1)  #97 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #97 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('picoseconds',))  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_comparable)  #103 (line in Coconut source)
 
 
-class DiffTime(_PicoSeconds, _DiffTime):  #100 (line in Coconut source)
+class _DiffTime(_coconut.typing.NamedTuple("_DiffTime", [("picoseconds", 'int')])):  #107 (line in Coconut source)
+    __slots__ = ()  #107 (line in Coconut source)
+    _coconut_is_data = True  #107 (line in Coconut source)
+    __match_args__ = ('picoseconds',)  #107 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #107 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #107 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #107 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #107 (line in Coconut source)
+    def __eq__(self, other):  #107 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #107 (line in Coconut source)
+    def __hash__(self):  #107 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #107 (line in Coconut source)
+    if not TYPE_CHECKING:  #107 (line in Coconut source)
+        picoseconds: int  #107 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #107 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #107 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #107 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #107 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #107 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (picoseconds,) = _coconut.data_field_getters(1)  #107 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #107 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('picoseconds',))  #107 (line in Coconut source)
+
+
+class DiffTime(_PicoSeconds, _DiffTime):  #110 (line in Coconut source)
     """
     data DiffTime
     -- a length of time in seconds (picosecond resolution), such as the
     --  time since midnight; it can include leap seconds
-    """  #105 (line in Coconut source)
-    __slots__ = ()  #106 (line in Coconut source)
+    """  #115 (line in Coconut source)
+    __slots__ = ()  #116 (line in Coconut source)
 
 
-class _NominalDiffTime(_coconut.typing.NamedTuple("_NominalDiffTime", [("picoseconds", 'int')])):  #109 (line in Coconut source)
-    __slots__ = ()  #109 (line in Coconut source)
-    _coconut_is_data = True  #109 (line in Coconut source)
-    __match_args__ = ('picoseconds',)  #109 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #109 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #109 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #109 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #109 (line in Coconut source)
-    def __eq__(self, other):  #109 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #109 (line in Coconut source)
-    def __hash__(self):  #109 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #109 (line in Coconut source)
-    if not TYPE_CHECKING:  #109 (line in Coconut source)
-        picoseconds: int  #109 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #109 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #109 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #109 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #109 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #109 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (picoseconds,) = _coconut.data_field_getters(1)  #109 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #109 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('picoseconds',))  #109 (line in Coconut source)
+class _NominalDiffTime(_coconut.typing.NamedTuple("_NominalDiffTime", [("picoseconds", 'int')])):  #119 (line in Coconut source)
+    __slots__ = ()  #119 (line in Coconut source)
+    _coconut_is_data = True  #119 (line in Coconut source)
+    __match_args__ = ('picoseconds',)  #119 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #119 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #119 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #119 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #119 (line in Coconut source)
+    def __eq__(self, other):  #119 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #119 (line in Coconut source)
+    def __hash__(self):  #119 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #119 (line in Coconut source)
+    if not TYPE_CHECKING:  #119 (line in Coconut source)
+        picoseconds: int  #119 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #119 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #119 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #119 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #119 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #119 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (picoseconds,) = _coconut.data_field_getters(1)  #119 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #119 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('picoseconds',))  #119 (line in Coconut source)
 
 
-class NominalDiffTime(_PicoSeconds, _NominalDiffTime):  #112 (line in Coconut source)
+class NominalDiffTime(_PicoSeconds, _NominalDiffTime):  #122 (line in Coconut source)
     """
     data NominalDiffTime
     -- a length of UTC time in seconds (picosecond resolution), ignoring
     --  leap seconds (so a nominal day is always 86400 seconds)
-    """  #117 (line in Coconut source)
-    __slots__ = ()  #118 (line in Coconut source)
+    """  #127 (line in Coconut source)
+    __slots__ = ()  #128 (line in Coconut source)
 
 
-def secondsToDiffTime(seconds: T.Any) -> DiffTime:  #121 (line in Coconut source)
+def secondsToDiffTime(seconds: T.Any) -> DiffTime:  #131 (line in Coconut source)
     """
     secondsToDiffTime :: Integer -> DiffTime
-    """  #124 (line in Coconut source)
-    return DiffTime(_to_pico(seconds))  #125 (line in Coconut source)
+    """  #134 (line in Coconut source)
+    return DiffTime(_to_pico(seconds))  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(secondsToDiffTime)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(secondsToDiffTime)  #131 (line in Coconut source)
 
 
-def picosecondsToDiffTime(pico: int) -> DiffTime:  #128 (line in Coconut source)
+def picosecondsToDiffTime(pico: int) -> DiffTime:  #138 (line in Coconut source)
     """
     picosecondsToDiffTime :: Integer -> DiffTime
-    """  #131 (line in Coconut source)
-    return DiffTime(pico)  #132 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return DiffTime(pico)  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(picosecondsToDiffTime)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(picosecondsToDiffTime)  #138 (line in Coconut source)
 
 
-def diffTimeToPicoseconds(t: DiffTime) -> int:  #135 (line in Coconut source)
+def diffTimeToPicoseconds(t: DiffTime) -> int:  #145 (line in Coconut source)
     """
     diffTimeToPicoseconds :: DiffTime -> Integer
-    """  #138 (line in Coconut source)
-    return t.picoseconds  #139 (line in Coconut source)
+    """  #148 (line in Coconut source)
+    return t.picoseconds  #149 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffTimeToPicoseconds)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffTimeToPicoseconds)  #145 (line in Coconut source)
 
 
-def secondsToNominalDiffTime(seconds: T.Any) -> NominalDiffTime:  #142 (line in Coconut source)
+def secondsToNominalDiffTime(seconds: T.Any) -> NominalDiffTime:  #152 (line in Coconut source)
     """
     secondsToNominalDiffTime :: Pico -> NominalDiffTime
-    """  #145 (line in Coconut source)
-    return NominalDiffTime(_to_pico(seconds))  #146 (line in Coconut source)
+    """  #155 (line in Coconut source)
+    return NominalDiffTime(_to_pico(seconds))  #156 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(secondsToNominalDiffTime)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(secondsToNominalDiffTime)  #152 (line in Coconut source)
 
 
-@_coconut_tco  #149 (line in Coconut source)
-def nominalDiffTimeToSeconds(t: NominalDiffTime) -> _Fraction:  #149 (line in Coconut source)
+@_coconut_tco  #159 (line in Coconut source)
+def nominalDiffTimeToSeconds(t: NominalDiffTime) -> _Fraction:  #159 (line in Coconut source)
     """
     nominalDiffTimeToSeconds :: NominalDiffTime -> Pico
     -- the number of seconds, as an exact Fraction
-    """  #153 (line in Coconut source)
-    return _coconut_tail_call_of(t.seconds)()  #154 (line in Coconut source)
+    """  #163 (line in Coconut source)
+    return _coconut_tail_call_of(t.seconds)()  #164 (line in Coconut source)
 
 
 #: nominalDay :: NominalDiffTime
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nominalDiffTimeToSeconds)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nominalDiffTimeToSeconds)  #159 (line in Coconut source)
 
 
-nominalDay: NominalDiffTime = NominalDiffTime(86400 * _PICO)  #158 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #158 (line in Coconut source)
+nominalDay: NominalDiffTime = NominalDiffTime(86400 * _PICO)  #168 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #168 (line in Coconut source)
 
 
-class UTCTime(_coconut.typing.NamedTuple("UTCTime", [("utctDay", 'Day'), ("utctDayTime", 'DiffTime')])):  #161 (line in Coconut source)
+class UTCTime(_coconut.typing.NamedTuple("UTCTime", [("utctDay", 'Day'), ("utctDayTime", 'DiffTime')])):  #171 (line in Coconut source)
     """
     data UTCTime = UTCTime {utctDay :: Day, utctDayTime :: DiffTime}
     -- shown as YYYY-MM-DD HH:MM:SS[.sss] UTC
-    """  #165 (line in Coconut source)
-    __slots__ = ()  #161 (line in Coconut source)
-    _coconut_is_data = True  #161 (line in Coconut source)
-    __match_args__ = ('utctDay', 'utctDayTime')  #161 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #161 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #161 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #161 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #161 (line in Coconut source)
-    def __eq__(self, other):  #161 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #161 (line in Coconut source)
-    def __hash__(self):  #161 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #161 (line in Coconut source)
-    if not TYPE_CHECKING:  #161 (line in Coconut source)
-        utctDay: Day  #161 (line in Coconut source)
-        utctDayTime: DiffTime  #161 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #161 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #161 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #161 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #161 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #161 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (utctDay, utctDayTime,) = _coconut.data_field_getters(2)  #161 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #161 (line in Coconut source)
-    __record_syntax__ = True  #166 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    __slots__ = ()  #171 (line in Coconut source)
+    _coconut_is_data = True  #171 (line in Coconut source)
+    __match_args__ = ('utctDay', 'utctDayTime')  #171 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #171 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #171 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #171 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #171 (line in Coconut source)
+    def __eq__(self, other):  #171 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #171 (line in Coconut source)
+    def __hash__(self):  #171 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #171 (line in Coconut source)
+    if not TYPE_CHECKING:  #171 (line in Coconut source)
+        utctDay: Day  #171 (line in Coconut source)
+        utctDayTime: DiffTime  #171 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #171 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #171 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #171 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #171 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #171 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (utctDay, utctDayTime,) = _coconut.data_field_getters(2)  #171 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #171 (line in Coconut source)
+    __record_syntax__ = True  #176 (line in Coconut source)
 
-    def __show__(self) -> str:  #168 (line in Coconut source)
-        _coconut_where_h_0, _coconut_where_m_0, _coconut_where_s_0 = _hms(self.utctDayTime._pico())  #169 (line in Coconut source)
-
-
-        return showGregorian(self.utctDay) + " " + _show_hms(_coconut_where_h_0, _coconut_where_m_0, DiffTime(_coconut_where_s_0)) + " UTC"  #168 (line in Coconut source)
+    def __show__(self) -> str:  #178 (line in Coconut source)
+        _coconut_where_h_0, _coconut_where_m_0, _coconut_where_s_0 = _hms(self.utctDayTime._pico())  #179 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('utctDay', 'utctDayTime'))  #166 (line in Coconut source)
-
-if TYPE_CHECKING:  #172 (line in Coconut source)
-    def _hms(pico: int) -> (_coconut.typing.Tuple[int, int, int]):  #172 (line in Coconut source)
-        """Hours, minutes, and picoseconds into the minute, from picoseconds since midnight (a leap second is 23:59:60.x)."""  #172 (line in Coconut source)
-
-        if pico >= 86400 * _PICO:  #175 (line in Coconut source)
-            return (23, 59, pico - 86340 * _PICO)  #175 (line in Coconut source)
-        minutes, seconds = divmod(pico, 60 * _PICO)  #177 (line in Coconut source)
-        h, m = divmod(minutes, 60)  #178 (line in Coconut source)
-        return (h, m, seconds)  #179 (line in Coconut source)
+        return showGregorian(self.utctDay) + " " + _show_hms(_coconut_where_h_0, _coconut_where_m_0, DiffTime(_coconut_where_s_0)) + " UTC"  #178 (line in Coconut source)
 
 
-else:  #172 (line in Coconut source)
-    @_coconut_match_params('0 pico', {"pico": 'int', "return": '(_coconut.typing.Tuple[int, int, int])'})  #172 (line in Coconut source)
-    def _hms(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #172 (line in Coconut source)
-        """Hours, minutes, and picoseconds into the minute, from picoseconds since midnight (a leap second is 23:59:60.x)."""  #172 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('utctDay', 'utctDayTime'))  #176 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #172 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #172 (line in Coconut source)
+if TYPE_CHECKING:  #182 (line in Coconut source)
+    def _hms(pico: int) -> (_coconut.typing.Tuple[int, int, int]):  #182 (line in Coconut source)
+        """Hours, minutes, and picoseconds into the minute, from picoseconds since midnight (a leap second is 23:59:60.x)."""  #182 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #172 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #172 (line in Coconut source)
-        if not _coconut_match_check_1:  #175 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #175 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("pico" in _coconut_match_kwargs)):  #175 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("pico")  #175 (line in Coconut source)
-                _coconut_match_set_name_pico = _coconut_match_temp_3  #175 (line in Coconut source)
-                if not _coconut_match_kwargs:  #175 (line in Coconut source)
-                    _coconut_match_check_1 = True  #175 (line in Coconut source)
-            if _coconut_match_check_1:  #175 (line in Coconut source)
-                pico = _coconut_match_set_name_pico  #175 (line in Coconut source)
-                if pico >= 86400 * _PICO:  #175 (line in Coconut source)
-
-                    return (23, 59, pico - 86340 * _PICO)  #175 (line in Coconut source)
-                else:  #175 (line in Coconut source)
-                    _coconut_match_check_1 = False  #175 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #176 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #176 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("pico" in _coconut_match_kwargs)):  #176 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("pico")  #176 (line in Coconut source)
-                _coconut_match_set_name_pico = _coconut_match_temp_4  #176 (line in Coconut source)
-                if not _coconut_match_kwargs:  #176 (line in Coconut source)
-                    _coconut_match_check_1 = True  #176 (line in Coconut source)
-            if _coconut_match_check_1:  #176 (line in Coconut source)
-                pico = _coconut_match_set_name_pico  #176 (line in Coconut source)
-
-                minutes, seconds = divmod(pico, 60 * _PICO)  #177 (line in Coconut source)
-                h, m = divmod(minutes, 60)  #178 (line in Coconut source)
-                return (h, m, seconds)  #179 (line in Coconut source)
+        if pico >= 86400 * _PICO:  #185 (line in Coconut source)
+            return (23, 59, pico - 86340 * _PICO)  #185 (line in Coconut source)
+        minutes, seconds = divmod(pico, 60 * _PICO)  #187 (line in Coconut source)
+        h, m = divmod(minutes, 60)  #188 (line in Coconut source)
+        return (h, m, seconds)  #189 (line in Coconut source)
 
 
+else:  #182 (line in Coconut source)
+    @_coconut_match_params('0 pico', {"pico": 'int', "return": '(_coconut.typing.Tuple[int, int, int])'})  #182 (line in Coconut source)
+    def _hms(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #182 (line in Coconut source)
+        """Hours, minutes, and picoseconds into the minute, from picoseconds since midnight (a leap second is 23:59:60.x)."""  #182 (line in Coconut source)
 
-        if _coconut_match_check_1 is False:  #172 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _hms:', _coconut_match_args, _coconut_match_kwargs)  #172 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #182 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #182 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #182 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #182 (line in Coconut source)
+        if not _coconut_match_check_1:  #185 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #185 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("pico" in _coconut_match_kwargs)):  #185 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("pico")  #185 (line in Coconut source)
+                _coconut_match_set_name_pico = _coconut_match_temp_3  #185 (line in Coconut source)
+                if not _coconut_match_kwargs:  #185 (line in Coconut source)
+                    _coconut_match_check_1 = True  #185 (line in Coconut source)
+            if _coconut_match_check_1:  #185 (line in Coconut source)
+                pico = _coconut_match_set_name_pico  #185 (line in Coconut source)
+                if pico >= 86400 * _PICO:  #185 (line in Coconut source)
+
+                    return (23, 59, pico - 86340 * _PICO)  #185 (line in Coconut source)
+                else:  #185 (line in Coconut source)
+                    _coconut_match_check_1 = False  #185 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #186 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #186 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("pico" in _coconut_match_kwargs)):  #186 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("pico")  #186 (line in Coconut source)
+                _coconut_match_set_name_pico = _coconut_match_temp_4  #186 (line in Coconut source)
+                if not _coconut_match_kwargs:  #186 (line in Coconut source)
+                    _coconut_match_check_1 = True  #186 (line in Coconut source)
+            if _coconut_match_check_1:  #186 (line in Coconut source)
+                pico = _coconut_match_set_name_pico  #186 (line in Coconut source)
+
+                minutes, seconds = divmod(pico, 60 * _PICO)  #187 (line in Coconut source)
+                h, m = divmod(minutes, 60)  #188 (line in Coconut source)
+                return (h, m, seconds)  #189 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #182 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _hms:', _coconut_match_args, _coconut_match_kwargs)  #182 (line in Coconut source)
 
-def _show_hms(h: int, m: int, seconds: T.Any) -> str:  #182 (line in Coconut source)
-    """HH:MM:SS[.sss], with seconds a number or a length of time."""  #183 (line in Coconut source)
-    _coconut_where_zero_0 = "0" if _to_pico(seconds) < 10 * _PICO else ""  #185 (line in Coconut source)
+
+
+
+def _show_hms(h: int, m: int, seconds: T.Any) -> str:  #192 (line in Coconut source)
+    """HH:MM:SS[.sss], with seconds a number or a length of time."""  #193 (line in Coconut source)
+    _coconut_where_zero_0 = "0" if _to_pico(seconds) < 10 * _PICO else ""  #195 (line in Coconut source)
 
 
 # POSIX time:
 
 #: the Day of the POSIX epoch, 1970-01-01
-    return f"{h:02d}:{m:02d}:{_coconut_where_zero_0}{showFixed(True, _Fraction(_to_pico(seconds), _PICO))}"  #184 (line in Coconut source)
+    return f"{h:02d}:{m:02d}:{_coconut_where_zero_0}{showFixed(True, _Fraction(_to_pico(seconds), _PICO))}"  #194 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_hms)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_hms)  #192 (line in Coconut source)
 
 
-_EPOCH_MJD = 40587  #191 (line in Coconut source)
+_EPOCH_MJD = 40587  #201 (line in Coconut source)
 
 #: type POSIXTime = NominalDiffTime: seconds since 1970-01-01 00:00 UTC
-if TYPE_CHECKING:  #194 (line in Coconut source)
-    POSIXTime = _coconut.TypeAliasType("POSIXTime", 'NominalDiffTime')  # type: _coconut.typing.TypeAlias  #194 (line in Coconut source)
-else:  #194 (line in Coconut source)
-    POSIXTime = _coconut_type_alias('POSIXTime', 'NominalDiffTime', _coconut.globals())  #194 (line in Coconut source)
+if TYPE_CHECKING:  #204 (line in Coconut source)
+    POSIXTime = _coconut.TypeAliasType("POSIXTime", 'NominalDiffTime')  # type: _coconut.typing.TypeAlias  #204 (line in Coconut source)
+else:  #204 (line in Coconut source)
+    POSIXTime = _coconut_type_alias('POSIXTime', 'NominalDiffTime', _coconut.globals())  #204 (line in Coconut source)
 
 
 #: posixDayLength :: NominalDiffTime
-posixDayLength: NominalDiffTime = nominalDay  #197 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #197 (line in Coconut source)
+posixDayLength: NominalDiffTime = nominalDay  #207 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #207 (line in Coconut source)
 
 
-def posixSecondsToUTCTime(t: NominalDiffTime) -> UTCTime:  #200 (line in Coconut source)
+def posixSecondsToUTCTime(t: NominalDiffTime) -> UTCTime:  #210 (line in Coconut source)
     """
     posixSecondsToUTCTime :: POSIXTime -> UTCTime
-    """  #203 (line in Coconut source)
-    _coconut_where_days_0, _coconut_where_pico_0 = divmod(_to_pico(t), 86400 * _PICO)  #205 (line in Coconut source)
+    """  #213 (line in Coconut source)
+    _coconut_where_days_0, _coconut_where_pico_0 = divmod(_to_pico(t), 86400 * _PICO)  #215 (line in Coconut source)
 
 
-    return UTCTime(Day(_coconut_where_days_0 + _EPOCH_MJD), DiffTime(_coconut_where_pico_0))  #204 (line in Coconut source)
+    return UTCTime(Day(_coconut_where_days_0 + _EPOCH_MJD), DiffTime(_coconut_where_pico_0))  #214 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(posixSecondsToUTCTime)  #200 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(posixSecondsToUTCTime)  #210 (line in Coconut source)
 
 
-def utcTimeToPOSIXSeconds(t: UTCTime) -> NominalDiffTime:  #208 (line in Coconut source)
+def utcTimeToPOSIXSeconds(t: UTCTime) -> NominalDiffTime:  #218 (line in Coconut source)
     """
     utcTimeToPOSIXSeconds :: UTCTime -> POSIXTime
     -- a leap second counts as the second before it
-    """  #212 (line in Coconut source)
-    return NominalDiffTime(  #213 (line in Coconut source)
-        (t.utctDay.toModifiedJulianDay - _EPOCH_MJD) * 86400 * _PICO + min(t.utctDayTime._pico(), 86400 * _PICO - 1))  #214 (line in Coconut source)
+    """  #222 (line in Coconut source)
+    return NominalDiffTime(  #223 (line in Coconut source)
+        (t.utctDay.toModifiedJulianDay - _EPOCH_MJD) * 86400 * _PICO  #224 (line in Coconut source)
+        + min(t.utctDayTime._pico(), 86400 * _PICO - 1))  #225 (line in Coconut source)
 
 
 #: getPOSIXTime :: IO POSIXTime
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcTimeToPOSIXSeconds)  #208 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcTimeToPOSIXSeconds)  #218 (line in Coconut source)
 
 
-getPOSIXTime: IO[NominalDiffTime] = IO(lambda: NominalDiffTime(_time.time_ns() * 1000))  #219 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #219 (line in Coconut source)
+getPOSIXTime: IO[NominalDiffTime] = IO(lambda: NominalDiffTime(_time.time_ns() * 1000))  #230 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #230 (line in Coconut source)
 
 #: getCurrentTime :: IO UTCTime
-getCurrentTime: IO[UTCTime] = IO(lambda: posixSecondsToUTCTime(NominalDiffTime(_time.time_ns() * 1000)))  #222 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #222 (line in Coconut source)
+getCurrentTime: IO[UTCTime] = IO(  #233 (line in Coconut source)
+    lambda: posixSecondsToUTCTime(NominalDiffTime(_time.time_ns() * 1000)))  #234 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #233 (line in Coconut source)
 
 
-@_coconut_tco  #225 (line in Coconut source)
-def addUTCTime(t: T.Any, utc: UTCTime) -> UTCTime:  #225 (line in Coconut source)
+@_coconut_tco  #238 (line in Coconut source)
+def addUTCTime(t: T.Any, utc: UTCTime) -> UTCTime:  #238 (line in Coconut source)
     """
     addUTCTime :: NominalDiffTime -> UTCTime -> UTCTime
-    """  #228 (line in Coconut source)
-    return _coconut_tail_call_of(posixSecondsToUTCTime)(utcTimeToPOSIXSeconds(utc) + t)  #229 (line in Coconut source)
+    """  #241 (line in Coconut source)
+    return _coconut_tail_call_of(posixSecondsToUTCTime)(utcTimeToPOSIXSeconds(utc) + t)  #242 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addUTCTime)  #225 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addUTCTime)  #238 (line in Coconut source)
 
 
-def diffUTCTime(a: UTCTime, b: UTCTime) -> NominalDiffTime:  #232 (line in Coconut source)
+def diffUTCTime(a: UTCTime, b: UTCTime) -> NominalDiffTime:  #245 (line in Coconut source)
     """
     diffUTCTime :: UTCTime -> UTCTime -> NominalDiffTime
     -- a - b
-    """  #236 (line in Coconut source)
-    return utcTimeToPOSIXSeconds(a) - utcTimeToPOSIXSeconds(b)  #237 (line in Coconut source)
+    """  #249 (line in Coconut source)
+    return utcTimeToPOSIXSeconds(a) - utcTimeToPOSIXSeconds(b)  #250 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffUTCTime)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffUTCTime)  #245 (line in Coconut source)
 
 
-class UniversalTime(_coconut.typing.NamedTuple("UniversalTime", [("getModJulianDate", '_Fraction')])):  #240 (line in Coconut source)
+class UniversalTime(_coconut.typing.NamedTuple("UniversalTime", [("getModJulianDate", '_Fraction')])):  #253 (line in Coconut source)
     """
     newtype UniversalTime = ModJulianDate {getModJulianDate :: Rational}
     -- UT1, which follows the Earth's rotation, as a Modified Julian Date
     --  (a number of days)
-    """  #245 (line in Coconut source)
+    """  #258 (line in Coconut source)
 
 
-    __slots__ = ()  #240 (line in Coconut source)
-    _coconut_is_data = True  #240 (line in Coconut source)
-    __match_args__ = ('getModJulianDate',)  #240 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #240 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #240 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #240 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #240 (line in Coconut source)
-    def __eq__(self, other):  #240 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #240 (line in Coconut source)
-    def __hash__(self):  #240 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #240 (line in Coconut source)
-    if not TYPE_CHECKING:  #240 (line in Coconut source)
-        getModJulianDate: _Fraction  #240 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #240 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #240 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #240 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #240 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #240 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getModJulianDate,) = _coconut.data_field_getters(1)  #240 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #240 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getModJulianDate',))  #240 (line in Coconut source)
+    __slots__ = ()  #253 (line in Coconut source)
+    _coconut_is_data = True  #253 (line in Coconut source)
+    __match_args__ = ('getModJulianDate',)  #253 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #253 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #253 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #253 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #253 (line in Coconut source)
+    def __eq__(self, other):  #253 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #253 (line in Coconut source)
+    def __hash__(self):  #253 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #253 (line in Coconut source)
+    if not TYPE_CHECKING:  #253 (line in Coconut source)
+        getModJulianDate: _Fraction  #253 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #253 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #253 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #253 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #253 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #253 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getModJulianDate,) = _coconut.data_field_getters(1)  #253 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #253 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getModJulianDate',))  #253 (line in Coconut source)
 
-ModJulianDate = UniversalTime  #248 (line in Coconut source)
+ModJulianDate = UniversalTime  #261 (line in Coconut source)
 
 #: getTime_resolution :: DiffTime
 #: -- the resolution of getCurrentTime
-getTime_resolution: DiffTime = DiffTime(max(1, _to_pico(_time.get_clock_info("time").resolution)))  #252 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #252 (line in Coconut source)
+getTime_resolution: DiffTime = DiffTime(  #265 (line in Coconut source)
+    max(1, _to_pico(_time.get_clock_info("time").resolution)))  #266 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #265 (line in Coconut source)
 
 
-__all__ = [  #255 (line in Coconut source)
-    "DiffTime",  #256 (line in Coconut source)
-    "NominalDiffTime",  #257 (line in Coconut source)
-    "secondsToDiffTime",  #258 (line in Coconut source)
-    "picosecondsToDiffTime",  #259 (line in Coconut source)
-    "diffTimeToPicoseconds",  #260 (line in Coconut source)
-    "secondsToNominalDiffTime",  #261 (line in Coconut source)
-    "nominalDiffTimeToSeconds",  #262 (line in Coconut source)
-    "nominalDay",  #263 (line in Coconut source)
-    "UTCTime",  #264 (line in Coconut source)
-    "POSIXTime",  #265 (line in Coconut source)
-    "posixDayLength",  #266 (line in Coconut source)
-    "posixSecondsToUTCTime",  #267 (line in Coconut source)
-    "utcTimeToPOSIXSeconds",  #268 (line in Coconut source)
-    "getPOSIXTime",  #269 (line in Coconut source)
-    "getCurrentTime",  #270 (line in Coconut source)
-    "addUTCTime",  #271 (line in Coconut source)
-    "diffUTCTime",  #272 (line in Coconut source)
-    "getTime_resolution",  #273 (line in Coconut source)
-    "UniversalTime",  #274 (line in Coconut source)
-    "ModJulianDate"]  #275 (line in Coconut source)
+__all__ = [  #270 (line in Coconut source)
+    "DiffTime",  #271 (line in Coconut source)
+    "NominalDiffTime",  #272 (line in Coconut source)
+    "secondsToDiffTime",  #273 (line in Coconut source)
+    "picosecondsToDiffTime",  #274 (line in Coconut source)
+    "diffTimeToPicoseconds",  #275 (line in Coconut source)
+    "secondsToNominalDiffTime",  #276 (line in Coconut source)
+    "nominalDiffTimeToSeconds",  #277 (line in Coconut source)
+    "nominalDay",  #278 (line in Coconut source)
+    "UTCTime",  #279 (line in Coconut source)
+    "POSIXTime",  #280 (line in Coconut source)
+    "posixDayLength",  #281 (line in Coconut source)
+    "posixSecondsToUTCTime",  #282 (line in Coconut source)
+    "utcTimeToPOSIXSeconds",  #283 (line in Coconut source)
+    "getPOSIXTime",  #284 (line in Coconut source)
+    "getCurrentTime",  #285 (line in Coconut source)
+    "addUTCTime",  #286 (line in Coconut source)
+    "diffUTCTime",  #287 (line in Coconut source)
+    "getTime_resolution",  #288 (line in Coconut source)
+    "UniversalTime",  #289 (line in Coconut source)
+    "ModJulianDate"]  #290 (line in Coconut source)

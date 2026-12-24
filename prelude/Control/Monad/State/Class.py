@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4d69001f
+# __coconut_hash__ = 0xd13aa389
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Monad/State/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -152,13 +152,13 @@ class StateOp(_coconut.collections.namedtuple("StateOp", ('func',)), Polymorphic
         def resolve_as(self, example: T.Any) -> T.Any:  #34 (line in Coconut source)
 
             _coconut_case_example_0 = example  #36 (line in Coconut source)
-            if (defines)(_coconut_case_example_0, "__state__"):  #36 (line in Coconut source)
-                return method(_coconut_case_example_0, "__state__")(self.func)  #36 (line in Coconut source)
-            _coconut_case_example_1 = _coconut_sentinel  #37 (line in Coconut source)
-            if (defines)(_coconut_case_example_1, "__lift__"):  #37 (line in Coconut source)
-                return method(_coconut_case_example_1, "__lift__")(self)  #37 (line in Coconut source)
-            _coconut_case_example_2 = _coconut_sentinel  #38 (line in Coconut source)
-            raise TypeError(f"no MonadState instance for {type(_coconut_case_example_2).__name__}")  #39 (line in Coconut source)
+            if (defines)(_coconut_case_example_0, "__state__"):  #38 (line in Coconut source)
+                return method(_coconut_case_example_0, "__state__")(self.func)  #39 (line in Coconut source)
+            _coconut_case_example_1 = _coconut_sentinel  #40 (line in Coconut source)
+            if (defines)(_coconut_case_example_1, "__lift__"):  #42 (line in Coconut source)
+                return method(_coconut_case_example_1, "__lift__")(self)  #43 (line in Coconut source)
+            _coconut_case_example_2 = _coconut_sentinel  #44 (line in Coconut source)
+            raise TypeError(f"no MonadState instance for {type(_coconut_case_example_2).__name__}")  #45 (line in Coconut source)
 
     else:  #34 (line in Coconut source)
         @_coconut_tco  #34 (line in Coconut source)
@@ -183,41 +183,41 @@ class StateOp(_coconut.collections.namedtuple("StateOp", ('func',)), Polymorphic
                 if _coconut_match_check_0:  #36 (line in Coconut source)
                     self = _coconut_match_set_name_self  #36 (line in Coconut source)
                     example = _coconut_match_set_name_example  #36 (line in Coconut source)
-                    if (defines)(example, "__state__"):  #36 (line in Coconut source)
+                    if (defines)(example, "__state__"):  #38 (line in Coconut source)
 
-                        return _coconut_tail_call_of(method(example, "__state__"))(self.func)  #36 (line in Coconut source)
-                    else:  #36 (line in Coconut source)
+                        return _coconut_tail_call_of(method(example, "__state__"))(self.func)  #39 (line in Coconut source)
+                    else:  #38 (line in Coconut source)
                         _coconut_match_check_0 = False  #36 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #37 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #37 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("self" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #37 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("self")  #37 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #37 (line in Coconut source)
-                    _coconut_match_set_name_self = _coconut_match_temp_2  #37 (line in Coconut source)
-                    _coconut_match_set_name_example = _coconut_match_temp_3  #37 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #37 (line in Coconut source)
-                        _coconut_match_check_0 = True  #37 (line in Coconut source)
-                if _coconut_match_check_0:  #37 (line in Coconut source)
-                    self = _coconut_match_set_name_self  #37 (line in Coconut source)
-                    example = _coconut_match_set_name_example  #37 (line in Coconut source)
-                    if (defines)(example, "__lift__"):  #37 (line in Coconut source)
+            if not _coconut_match_check_0:  #40 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #40 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("self" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #40 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("self")  #40 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #40 (line in Coconut source)
+                    _coconut_match_set_name_self = _coconut_match_temp_2  #40 (line in Coconut source)
+                    _coconut_match_set_name_example = _coconut_match_temp_3  #40 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #40 (line in Coconut source)
+                        _coconut_match_check_0 = True  #40 (line in Coconut source)
+                if _coconut_match_check_0:  #40 (line in Coconut source)
+                    self = _coconut_match_set_name_self  #40 (line in Coconut source)
+                    example = _coconut_match_set_name_example  #40 (line in Coconut source)
+                    if (defines)(example, "__lift__"):  #42 (line in Coconut source)
 
-                        return _coconut_tail_call_of(method(example, "__lift__"))(self)  #37 (line in Coconut source)
-                    else:  #37 (line in Coconut source)
-                        _coconut_match_check_0 = False  #37 (line in Coconut source)
+                        return _coconut_tail_call_of(method(example, "__lift__"))(self)  #43 (line in Coconut source)
+                    else:  #42 (line in Coconut source)
+                        _coconut_match_check_0 = False  #40 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #38 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #38 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #38 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #38 (line in Coconut source)
-                    _coconut_match_set_name_example = _coconut_match_temp_4  #38 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #38 (line in Coconut source)
-                        _coconut_match_check_0 = True  #38 (line in Coconut source)
-                if _coconut_match_check_0:  #38 (line in Coconut source)
-                    example = _coconut_match_set_name_example  #38 (line in Coconut source)
+            if not _coconut_match_check_0:  #44 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #44 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #44 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #44 (line in Coconut source)
+                    _coconut_match_set_name_example = _coconut_match_temp_4  #44 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #44 (line in Coconut source)
+                        _coconut_match_check_0 = True  #44 (line in Coconut source)
+                if _coconut_match_check_0:  #44 (line in Coconut source)
+                    example = _coconut_match_set_name_example  #44 (line in Coconut source)
 
-                    raise TypeError(f"no MonadState instance for {type(example).__name__}")  #39 (line in Coconut source)
+                    raise TypeError(f"no MonadState instance for {type(example).__name__}")  #45 (line in Coconut source)
 
 
             if _coconut_match_check_0 is False:  #34 (line in Coconut source)
@@ -226,80 +226,80 @@ class StateOp(_coconut.collections.namedtuple("StateOp", ('func',)), Polymorphic
 
 
 
-    @_coconut_tco  #41 (line in Coconut source)
-    def __fmap__(self, func: T.Any) -> T.Any:  #41 (line in Coconut source)
-        return _coconut_tail_call_of(Deferred)(self, _coconut_partial(fmap, func))  #41 (line in Coconut source)
+    @_coconut_tco  #47 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> T.Any:  #47 (line in Coconut source)
+        return _coconut_tail_call_of(Deferred)(self, _coconut_partial(fmap, func))  #47 (line in Coconut source)
 
 
-    @_coconut_tco  #43 (line in Coconut source)
-    def __bind__(self, func: T.Any) -> T.Any:  #43 (line in Coconut source)
-        return _coconut_tail_call_of(DeferredBind)(self, func)  #43 (line in Coconut source)
+    @_coconut_tco  #49 (line in Coconut source)
+    def __bind__(self, func: T.Any) -> T.Any:  #49 (line in Coconut source)
+        return _coconut_tail_call_of(DeferredBind)(self, func)  #49 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #45 (line in Coconut source)
-        return "<state>"  #45 (line in Coconut source)
+    def __repr__(self) -> str:  #51 (line in Coconut source)
+        return "<state>"  #51 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('func',))  #45 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('func',))  #51 (line in Coconut source)
 
-def state(func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]) -> StateOp:  #48 (line in Coconut source)
+def state(func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]) -> StateOp:  #54 (line in Coconut source)
     """
     state :: MonadState s m => (s -> (a, s)) -> m a
-    """  #51 (line in Coconut source)
-    return StateOp(func)  #52 (line in Coconut source)
+    """  #57 (line in Coconut source)
+    return StateOp(func)  #58 (line in Coconut source)
 
 
 # get :: MonadState s m => m s
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(state)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(state)  #54 (line in Coconut source)
 
 
-get: StateOp = state(lambda s: (s, s))  #56 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #56 (line in Coconut source)
+get: StateOp = state(lambda s: (s, s))  #62 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #62 (line in Coconut source)
 
 
-@_coconut_tco  #59 (line in Coconut source)
-def put(s: T.Any) -> StateOp:  #59 (line in Coconut source)
+@_coconut_tco  #65 (line in Coconut source)
+def put(s: T.Any) -> StateOp:  #65 (line in Coconut source)
     """
     put :: MonadState s m => s -> m ()
-    """  #62 (line in Coconut source)
-    return _coconut_tail_call_of(state)(lambda _: ((), s))  #63 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    return _coconut_tail_call_of(state)(lambda _: ((), s))  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #65 (line in Coconut source)
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def modify(func: _coconut.typing.Callable[[T.Any], T.Any]) -> StateOp:  #66 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def modify(func: _coconut.typing.Callable[[T.Any], T.Any]) -> StateOp:  #72 (line in Coconut source)
     """
     modify :: MonadState s m => (s -> s) -> m ()
-    """  #69 (line in Coconut source)
-    return _coconut_tail_call_of(state)(lambda s: ((), func(s)))  #70 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return _coconut_tail_call_of(state)(lambda s: ((), func(s)))  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modify)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modify)  #72 (line in Coconut source)
 
 
-modify_ = modify  #73 (line in Coconut source)
+modify_ = modify  #79 (line in Coconut source)
 
 
-@_coconut_tco  #76 (line in Coconut source)
-def gets(func: _coconut.typing.Callable[[T.Any], T.Any]) -> StateOp:  #76 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
+def gets(func: _coconut.typing.Callable[[T.Any], T.Any]) -> StateOp:  #82 (line in Coconut source)
     """
     gets :: MonadState s m => (s -> a) -> m a
-    """  #79 (line in Coconut source)
-    return _coconut_tail_call_of(state)(lambda s: (func(s), s))  #80 (line in Coconut source)
+    """  #85 (line in Coconut source)
+    return _coconut_tail_call_of(state)(lambda s: (func(s), s))  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gets)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gets)  #82 (line in Coconut source)
 
 
-__all__ = [  #83 (line in Coconut source)
-    "StateOp",  #84 (line in Coconut source)
-    "state",  #85 (line in Coconut source)
-    "get",  #86 (line in Coconut source)
-    "put",  #87 (line in Coconut source)
-    "modify",  #88 (line in Coconut source)
-    "modify_",  #89 (line in Coconut source)
-    "gets",  #90 (line in Coconut source)
-    "MonadState"]  #91 (line in Coconut source)
+__all__ = [  #89 (line in Coconut source)
+    "StateOp",  #90 (line in Coconut source)
+    "state",  #91 (line in Coconut source)
+    "get",  #92 (line in Coconut source)
+    "put",  #93 (line in Coconut source)
+    "modify",  #94 (line in Coconut source)
+    "modify_",  #95 (line in Coconut source)
+    "gets",  #96 (line in Coconut source)
+    "MonadState"]  #97 (line in Coconut source)

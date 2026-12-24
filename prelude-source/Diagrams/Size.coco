@@ -13,7 +13,13 @@ from prelude.Data.Maybe import fromMaybe
 from prelude.Diagrams.BoundingBox import BoundingBox, boxCenter, boxExtents
 from prelude.Diagrams.Core.Envelope import size  # NOQA (re-exported)
 from prelude.Diagrams.Core.Points import origin
-from prelude.Diagrams.Core.Transform import Transformation, Vector, scaling, transform, translation
+from prelude.Diagrams.Core.Transform import (
+    Transformation,
+    Vector,
+    scaling,
+    transform,
+    translation,
+)
 from prelude.Linear.V2 import V2
 
 
@@ -64,7 +70,14 @@ def requiredScale(spec: SizeSpec, v: Vector) -> float =
     requiredScale :: SizeSpec v n -> v n -> n
     -- how much to scale something of size v by, so that it fits
     """
-    min((wanted / there for wanted, there in zip(spec.vector, v) if wanted > 0 and there > 0), default=1)
+    min(
+        (
+            wanted / there
+            for wanted, there in zip(spec.vector, v)
+            if wanted > 0 and there > 0
+        ),
+        default=1,
+    )
 
 
 def requiredScaling(spec: SizeSpec, v: Vector) -> Transformation =
@@ -96,7 +109,9 @@ def sizeAdjustment(spec: SizeSpec, box: BoundingBox) -> (Vector; Transformation)
     """
     there = boxExtents(box)
     s = requiredScale(spec, there)
-    page = spec.vector if all(x > 0 for x in spec.vector) else V2(s * there.x, s * there.y)
+    page = (
+        spec.vector if all(x > 0 for x in spec.vector) else V2(s * there.x, s * there.y)
+    )
     middle = fromMaybe(origin, boxCenter(box)).unP
     return (page, translation(page * 0.5 - middle * s).__mappend__(scaling(s)))
 

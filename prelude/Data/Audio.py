@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7c956964
+# __coconut_hash__ = 0xf5881676
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Data/Audio.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -314,100 +314,101 @@ def _samples_to(code: str, xs: _coconut.typing.Iterable[float]) -> SampleData:  
     half = 1 << (bits - 1)  #72 (line in Coconut source)
     low, high = (-half, half - 1) if signed else (0, 2 * half - 1)  #73 (line in Coconut source)
     offset = 0.0 if signed else 1.0  #74 (line in Coconut source)
-    return _coconut_tail_call_of(_array.array)(code, [min(max(round((x + offset) * half), low), high) for x in xs])  #75 (line in Coconut source)
+    return _coconut_tail_call_of(_array.array)(  #75 (line in Coconut source)
+        code, [min(max(round((x + offset) * half), low), high) for x in xs])  #76 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_samples_to)  #67 (line in Coconut source)
 
 
-def _samples_from(samples: SampleData) -> _coconut.typing.Sequence[float]:  #78 (line in Coconut source)
-    if samples.typecode not in _code_ints:  #79 (line in Coconut source)
-        return samples  #80 (line in Coconut source)
-    bits, signed = _code_ints[samples.typecode]  #81 (line in Coconut source)
-    half = float(1 << (bits - 1))  #82 (line in Coconut source)
-    offset = 0.0 if signed else 1.0  #83 (line in Coconut source)
-    return [x / half - offset for x in samples]  #84 (line in Coconut source)
+def _samples_from(samples: SampleData) -> _coconut.typing.Sequence[float]:  #80 (line in Coconut source)
+    if samples.typecode not in _code_ints:  #81 (line in Coconut source)
+        return samples  #82 (line in Coconut source)
+    bits, signed = _code_ints[samples.typecode]  #83 (line in Coconut source)
+    half = float(1 << (bits - 1))  #84 (line in Coconut source)
+    offset = 0.0 if signed else 1.0  #85 (line in Coconut source)
+    return [x / half - offset for x in samples]  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_samples_from)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_samples_from)  #80 (line in Coconut source)
 
 
-@_coconut_tco  #87 (line in Coconut source)
-def fromSample(kind: T.Any, x: Sample) -> T.Any:  #87 (line in Coconut source)
+@_coconut_tco  #89 (line in Coconut source)
+def fromSample(kind: T.Any, x: Sample) -> T.Any:  #89 (line in Coconut source)
     """
     fromSample :: Audible a => Sample -> a
     -- (samples past 1 and -1 stay at the ends, where Haskell's wrap around)
-    """  #91 (line in Coconut source)
-    return _coconut_tail_call_of(kind)(_samples_to(_code(kind), [x,])[0])  #92 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(kind)(_samples_to(_code(kind), [x,])[0])  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromSample)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromSample)  #89 (line in Coconut source)
 
 
-def toSample(x: T.Any) -> Sample:  #95 (line in Coconut source)
+def toSample(x: T.Any) -> Sample:  #97 (line in Coconut source)
     """
     toSample :: Audible a => a -> Sample
-    """  #98 (line in Coconut source)
-    return _samples_from(_array.array(_code(type(x)), [x,]))[0]  #99 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _samples_from(_array.array(_code(type(x)), [x,]))[0]  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSample)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSample)  #97 (line in Coconut source)
 
 
-@_coconut_tco  #102 (line in Coconut source)
-def sampleArray(kind: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> SampleData:  #102 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def sampleArray(kind: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> SampleData:  #104 (line in Coconut source)
     """
     An array of samples from numbers of that type.
-    """  #105 (line in Coconut source)
-    return _coconut_tail_call_of(_array.array)(_code(kind), xs)  #106 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call_of(_array.array)(_code(kind), xs)  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampleArray)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampleArray)  #104 (line in Coconut source)
 
 
-def sampleNumber(samples: SampleData) -> int:  #109 (line in Coconut source)
+def sampleNumber(samples: SampleData) -> int:  #111 (line in Coconut source)
     """
     sampleNumber :: SampleData a -> Int
-    """  #112 (line in Coconut source)
-    return len(samples)  #113 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return len(samples)  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampleNumber)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampleNumber)  #111 (line in Coconut source)
 
 
-def sampleType(samples: SampleData) -> T.Any:  #116 (line in Coconut source)
+def sampleType(samples: SampleData) -> T.Any:  #118 (line in Coconut source)
     """
     sampleType :: SampleData a -> a
     -- (the type itself)
-    """  #120 (line in Coconut source)
-    return next(iter((kind for kind in _ints if _code(kind) == samples.typecode)), Double)  #121 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return next(iter((kind for kind in _ints if _code(kind) == samples.typecode)), Double)  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampleType)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampleType)  #118 (line in Coconut source)
 
 
-@_coconut_tco  #124 (line in Coconut source)
-def convert(kind: T.Any, samples: SampleData) -> SampleData:  #124 (line in Coconut source)
+@_coconut_tco  #126 (line in Coconut source)
+def convert(kind: T.Any, samples: SampleData) -> SampleData:  #126 (line in Coconut source)
     """
     convert :: (Audible a, Audible b) => SampleData a -> SampleData b
-    """  #127 (line in Coconut source)
-    return _coconut_tail_call_of(_samples_to)(_code(kind), _samples_from(samples))  #128 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return _coconut_tail_call_of(_samples_to)(_code(kind), _samples_from(samples))  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(convert)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(convert)  #126 (line in Coconut source)
 
 
-__all__ = [  #131 (line in Coconut source)
-    "Sample",  #132 (line in Coconut source)
-    "SampleData",  #133 (line in Coconut source)
-    "Audio",  #134 (line in Coconut source)
-    "SampleMode",  #135 (line in Coconut source)
-    "NoLoop",  #136 (line in Coconut source)
-    "ContLoop",  #137 (line in Coconut source)
-    "PressLoop",  #138 (line in Coconut source)
-    "fromSample",  #139 (line in Coconut source)
-    "toSample",  #140 (line in Coconut source)
-    "sampleArray",  #141 (line in Coconut source)
-    "sampleNumber",  #142 (line in Coconut source)
-    "sampleType",  #143 (line in Coconut source)
-    "convert"]  #144 (line in Coconut source)
+__all__ = [  #133 (line in Coconut source)
+    "Sample",  #134 (line in Coconut source)
+    "SampleData",  #135 (line in Coconut source)
+    "Audio",  #136 (line in Coconut source)
+    "SampleMode",  #137 (line in Coconut source)
+    "NoLoop",  #138 (line in Coconut source)
+    "ContLoop",  #139 (line in Coconut source)
+    "PressLoop",  #140 (line in Coconut source)
+    "fromSample",  #141 (line in Coconut source)
+    "toSample",  #142 (line in Coconut source)
+    "sampleArray",  #143 (line in Coconut source)
+    "sampleNumber",  #144 (line in Coconut source)
+    "sampleType",  #145 (line in Coconut source)
+    "convert"]  #146 (line in Coconut source)

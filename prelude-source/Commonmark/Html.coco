@@ -55,7 +55,11 @@ union Html:
         def __toPlainText__(self) -> str = "".join(_plain_texts((self, ()), ()))
 
         def __addAttributes__(self, attributes: Attribute[]) -> Html =
-            reduce((html, attribute) => addAttribute(attribute, html), reversed(attributes), self)
+            reduce(
+                (html, attribute) => addAttribute(attribute, html),
+                reversed(attributes),
+                self,
+            )
 
         # IsInline:
 
@@ -92,7 +96,14 @@ union Html:
 
         def __image__(self, source: str, title: str) -> Html =
             _element(
-                False, "img", (("src", escapeURI(source)), ("alt", self.__toPlainText__()), *_title(title)), None
+                False,
+                "img",
+                (
+                    ("src", escapeURI(source)),
+                    ("alt", self.__toPlainText__()),
+                    *_title(title),
+                ),
+                None,
             )
 
         # IsBlock:
@@ -111,7 +122,11 @@ union Html:
         @staticmethod
         def __codeBlock__(info: str, text: str) -> Html =
             htmlBlock("pre", _element(False, "code", lang, HtmlText(text))) where:
-                lang = (("class", "language-" + info.split()[0]),) if info.strip() and not info[0].isspace() else ()
+                lang = (
+                    (("class", "language-" + info.split()[0]),)
+                    if info.strip() and not info[0].isspace()
+                    else ()
+                )
 
         @staticmethod
         def __heading__(level: int, inlines: Html) -> Html =
@@ -125,11 +140,18 @@ union Html:
         def __referenceLinkDefinition__(_name: str, _target: (str; str)) -> Html = HtmlNull()
 
         @staticmethod
-        def __listOf__(listType: ListType, spacing: ListSpacing, items: T.List[Html]) -> Html =
+        def __listOf__(
+            listType: ListType,
+            spacing: ListSpacing,
+            items: T.List[Html],
+        ) -> Html =
             _element(True, tag, attributes, reduce((html, item) => html.__mappend__(item), contents, _nl)) where:
                 tag, attributes = _list_tag(listType)
                 contents = [
-                    htmlBlock("li", item if spacing == TightList() else _nl.__mappend__(item)) for item in items
+                    htmlBlock(
+                        "li", item if spacing == TightList() else _nl.__mappend__(item)
+                    )
+                    for item in items
                 ]
 
 
@@ -159,7 +181,10 @@ case def _list_tag:
     type(listType: ListType) -> (str; Attributes)
     case(BulletList(_)) = ("ul", ())
     case(OrderedList(start, enumerator, _)) =
-        ("ol", ((("start", str(start)),) if start != 1 else ()) + _enumerators[enumerator])
+        (
+            "ol",
+            ((("start", str(start)),) if start != 1 else ()) + _enumerators[enumerator],
+        )
 
 
 def _title(title: str) -> Attributes = (("title", title),) if title else ()
@@ -209,7 +234,12 @@ case def addAttribute:
     """
     type(attribute: Attribute, html: Html) -> Html
     case((name, value), HtmlElement(isBlock, tag, attributes, contents)) =
-        HtmlElement(isBlock, tag, _with_attribute(_attribute_name(name), value, attributes), contents)
+        HtmlElement(
+            isBlock,
+            tag,
+            _with_attribute(_attribute_name(name), value, attributes),
+            contents,
+        )
     case((name, value), HtmlText(_) as html) =
         _element(False, "span", ((_attribute_name(name), value),), html)
     case(_, html) = html
@@ -241,10 +271,14 @@ def _rendered(todo: T.Any, done: T.Any) -> T.Any:
         case (HtmlRaw(text), rest):
             return _rendered(rest, (text, done))
         case (HtmlElement(isBlock, tag, attributes, None), rest):
-            return _rendered(rest, (_opening(tag, attributes) + (" />\n" if isBlock else " />"), done))
+            return _rendered(
+                rest, (_opening(tag, attributes) + (" />\n" if isBlock else " />"), done)
+            )
         case (HtmlElement(isBlock, tag, attributes, contents), rest):
             ending = HtmlRaw(f"</{tag}>\n" if isBlock else f"</{tag}>")
-            return _rendered((contents, (ending, rest)), (_opening(tag, attributes) + ">", done))
+            return _rendered(
+                (contents, (ending, rest)), (_opening(tag, attributes) + ">", done)
+            )
         case (_, rest):
             return _rendered(rest, done)
         case _:
@@ -260,7 +294,8 @@ def _plain_texts(todo: T.Any, done: T.Any) -> str$[]:
         case (HtmlElement(_, _, attributes, contents), rest):
             alt = dict(attributes).get("alt" if contents is None else "data-emoji")
             return (
-                _plain_texts(rest, (alt if contents is None else f":{alt}:", done)) if alt is not None
+                _plain_texts(rest, (alt if contents is None else f":{alt}:", done))
+                if alt is not None
                 else _plain_texts(rest if contents is None else (contents, rest), done)
             )
         case (_, rest):

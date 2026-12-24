@@ -12,7 +12,14 @@ import typing as T
 from prelude.base.io import IO
 from prelude.base.types import Unit, Maybe
 from prelude.Data.Binary import decode, encode
-from prelude.Development.Shake.Internal.Core import BinaryOp, Rules, RunMode, RunResult, addBuiltinRuleAt, ruleLocation
+from prelude.Development.Shake.Internal.Core import (
+    BinaryOp,
+    Rules,
+    RunMode,
+    RunResult,
+    addBuiltinRuleAt,
+    ruleLocation,
+)
 from prelude.Development.Shake.Internal.Monad import Action
 from prelude.Development.Shake.Internal.Action import (
     lintTrackAllow,
@@ -58,12 +65,19 @@ type BuiltinIdentity = (T.Any, T.Any) -> Maybe[bytes]
 type BuiltinRun = (T.Any, Maybe[bytes], RunMode) -> Action[RunResult[T.Any]]
 
 
-def addBuiltinRule(tp: type, lint: BuiltinLint, identity: BuiltinIdentity, run: BuiltinRun) -> Rules[Unit] =
+def addBuiltinRule(
+    tp: type,
+    lint: BuiltinLint,
+    identity: BuiltinIdentity,
+    run: BuiltinRun,
+) -> Rules[Unit] =
     """
     addBuiltinRule :: (RuleResult key ~ value, ShakeValue key, ...) => BuiltinLint key value -> BuiltinIdentity key value -> BuiltinRun key value -> Rules ()
     -- what to do for keys of type tp
     """
-    addBuiltinRuleAt(ruleLocation(), tp, BinaryOp(encode, decode$(tp)), lint, identity, run)
+    addBuiltinRuleAt(
+        ruleLocation(), tp, BinaryOp(encode, decode$(tp)), lint, identity, run
+    )
 
 
 __all__ = [

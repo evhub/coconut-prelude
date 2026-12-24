@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8e5aceb3
+# __coconut_hash__ = 0x5c2d5a64
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Ingredients/ListTests.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -116,85 +116,88 @@ from prelude.Test.Tasty.Options import mkFlagCLParser  #15 (line in Coconut sour
 from prelude.Test.Tasty.Options import safeReadBool  #15 (line in Coconut source)
 
 
-@deriving(Ord)  #18 (line in Coconut source)
-class ListTests(_coconut.typing.NamedTuple("ListTests", [("isListing", 'bool')]), IsOption):  #19 (line in Coconut source)
+@deriving(Ord)  #25 (line in Coconut source)
+class ListTests(_coconut.typing.NamedTuple("ListTests", [("isListing", 'bool')]), IsOption):  #26 (line in Coconut source)
     """
     newtype ListTests = ListTests Bool
-    """  #22 (line in Coconut source)
-    __slots__ = ()  #19 (line in Coconut source)
-    _coconut_is_data = True  #19 (line in Coconut source)
-    __match_args__ = ('isListing',)  #19 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #19 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #19 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #19 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #19 (line in Coconut source)
-    def __eq__(self, other):  #19 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #19 (line in Coconut source)
-    def __hash__(self):  #19 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #19 (line in Coconut source)
-    if not TYPE_CHECKING:  #19 (line in Coconut source)
-        isListing: bool  #19 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #19 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #19 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #19 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #19 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #19 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (isListing,) = _coconut.data_field_getters(1)  #19 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
-    __optionName__ = "list-tests"  #23 (line in Coconut source)
-    __optionHelp__ = "Do not run the tests; just print their names"  #24 (line in Coconut source)
+    """  #29 (line in Coconut source)
+    __slots__ = ()  #26 (line in Coconut source)
+    _coconut_is_data = True  #26 (line in Coconut source)
+    __match_args__ = ('isListing',)  #26 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #26 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #26 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #26 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #26 (line in Coconut source)
+    def __eq__(self, other):  #26 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
+    def __hash__(self):  #26 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #26 (line in Coconut source)
+    if not TYPE_CHECKING:  #26 (line in Coconut source)
+        isListing: bool  #26 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #26 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (isListing,) = _coconut.data_field_getters(1)  #26 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
+    __optionName__ = "list-tests"  #30 (line in Coconut source)
+    __optionHelp__ = "Do not run the tests; just print their names"  #31 (line in Coconut source)
 
-    @staticmethod  #26 (line in Coconut source)
-    @_coconut_tco  #27 (line in Coconut source)
-    def __defaultValue__() -> ListTests:  #27 (line in Coconut source)
-        return _coconut_tail_call_of(ListTests)(False)  #27 (line in Coconut source)
-
-
-    @staticmethod  #29 (line in Coconut source)
-    @_coconut_tco  #30 (line in Coconut source)
-    def __parseValue__(text: str) -> Maybe[ListTests]:  #30 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(ListTests, safeReadBool(text))  #30 (line in Coconut source)
+    @staticmethod  #33 (line in Coconut source)
+    @_coconut_tco  #34 (line in Coconut source)
+    def __defaultValue__() -> ListTests:  #34 (line in Coconut source)
+        return _coconut_tail_call_of(ListTests)(False)  #34 (line in Coconut source)
 
 
-    @classmethod  #32 (line in Coconut source)
-    @_coconut_tco  #33 (line in Coconut source)
-    def __optionCLParser__(cls) -> Parser:  #33 (line in Coconut source)
-        return _coconut_tail_call_of(mkFlagCLParser)(short("l"), ListTests(True))  #33 (line in Coconut source)
+    @staticmethod  #36 (line in Coconut source)
+    @_coconut_tco  #37 (line in Coconut source)
+    def __parseValue__(text: str) -> Maybe[ListTests]:  #37 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(  #37 (line in Coconut source)
+            ListTests,  #38 (line in Coconut source)
+            safeReadBool(text))  #37 (line in Coconut source)
+
+
+    @classmethod  #41 (line in Coconut source)
+    @_coconut_tco  #42 (line in Coconut source)
+    def __optionCLParser__(cls) -> Parser:  #42 (line in Coconut source)
+        return _coconut_tail_call_of(mkFlagCLParser)(short("l"), ListTests(True))  #42 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('isListing',))  #33 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('isListing',))  #42 (line in Coconut source)
 
-@_coconut_tco  #36 (line in Coconut source)
-def testsNames(options: OptionSet, tree: TestTree) -> T.List[TestName]:  #36 (line in Coconut source)
+@_coconut_tco  #45 (line in Coconut source)
+def testsNames(options: OptionSet, tree: TestTree) -> T.List[TestName]:  #45 (line in Coconut source)
     """
     testsNames :: OptionSet -> TestTree -> [TestName]
     -- each test's name, after those of the groups it's in
-    """  #40 (line in Coconut source)
-    return _coconut_tail_call_of(foldTestTree0)([], trivialFold._replace(  #41 (line in Coconut source)
-        foldSingle=lambda _options, name, _test: [name,],  #42 (line in Coconut source)
-        foldGroup=lambda _options, group, names: [f"{group}.{name}" for name in flatten(names)])  #43 (line in Coconut source)
-        , options, tree)  #44 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return _coconut_tail_call_of(foldTestTree0)([], trivialFold._replace(  #50 (line in Coconut source)
+        foldSingle=lambda _options, name, _test: [name,],  #51 (line in Coconut source)
+        foldGroup=lambda _options, group, names: [  #52 (line in Coconut source)
+            f"{group}.{name}" for name in flatten(names)])  #53 (line in Coconut source)
+        , options, tree)  #55 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(testsNames)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(testsNames)  #45 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def _list(options: OptionSet, tree: TestTree) -> Maybe[IO[bool]]:  #47 (line in Coconut source)
-    if (lookupOption(ListTests, options).isListing):  #49 (line in Coconut source)
-        return _coconut_tail_call_of(Just)((fmap)(const(True), mapM_(putStrLn, testsNames(options, tree))))  #48 (line in Coconut source)
-    return nothing  #50 (line in Coconut source)
+@_coconut_tco  #58 (line in Coconut source)
+def _list(options: OptionSet, tree: TestTree) -> Maybe[IO[bool]]:  #58 (line in Coconut source)
+    if (lookupOption(ListTests, options).isListing):  #60 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((fmap)(const(True), mapM_(putStrLn, testsNames(options, tree))))  #59 (line in Coconut source)
+    return nothing  #61 (line in Coconut source)
 
 
 #: listingTests :: Ingredient
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_list)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_list)  #58 (line in Coconut source)
 
 
-listingTests = TestManager([Option(ListTests),], _list)  #54 (line in Coconut source)
+listingTests = TestManager([Option(ListTests),], _list)  #65 (line in Coconut source)
 
 
-__all__ = [  #57 (line in Coconut source)
-    "ListTests",  #58 (line in Coconut source)
-    "testsNames",  #59 (line in Coconut source)
-    "listingTests"]  #60 (line in Coconut source)
+__all__ = [  #68 (line in Coconut source)
+    "ListTests",  #69 (line in Coconut source)
+    "testsNames",  #70 (line in Coconut source)
+    "listingTests"]  #71 (line in Coconut source)

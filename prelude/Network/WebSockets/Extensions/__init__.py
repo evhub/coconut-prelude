@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd739cac2
+# __coconut_hash__ = 0xfe38bca
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/WebSockets/Extensions/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -109,7 +109,7 @@ class Extension(_coconut.typing.NamedTuple("Extension", [("extHeaders", 'Headers
     """
     data Extension = Extension {extHeaders :: Headers, extParse :: IO (Maybe Message) -> IO (IO (Maybe Message)), extWrite :: ([Message] -> IO ()) -> IO ([Message] -> IO ())}
     -- what to tell the client, and what changes how messages are read and written
-    """  #21 (line in Coconut source)
+    """  #25 (line in Coconut source)
 
 
     __slots__ = ()  #17 (line in Coconut source)
@@ -136,4 +136,4 @@ class Extension(_coconut.typing.NamedTuple("Extension", [("extHeaders", 'Headers
         __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('extHeaders', 'extParse', 'extWrite'))  #17 (line in Coconut source)
 
-__all__ = ["Extension",]  #24 (line in Coconut source)
+__all__ = ["Extension",]  #28 (line in Coconut source)

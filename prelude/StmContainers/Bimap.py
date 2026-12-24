@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe51005bd
+# __coconut_hash__ = 0x16fd6025
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/StmContainers/Bimap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -194,37 +194,37 @@ if TYPE_CHECKING:  #71 (line in Coconut source)
     def _update_other(m: Bimap[T.Any, T.Any], left: T.Any, old: Maybe[T.Any], change: _F.Change[T.Any]) -> STM[T.Any]:  #71 (line in Coconut source)
         """Makes the change to a left key's right key in the map from right keys."""  #71 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, _F.Leave, '_F.Leave', 0)  # type: _coconut_matched_fields  #74 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #75 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, _F.Remove, '_F.Remove', 0)  # type: _coconut_matched_fields  #75 (line in Coconut source)
-        _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #76 (line in Coconut source)
-        _coconut_case_fields_4 = _coconut_match_fields(None, _F.Set, '_F.Set', 1)  # type: _coconut_matched_fields  #76 (line in Coconut source)
-        _coconut_case_fields_5 = _coconut_match_fields(None, _F.Set, '_F.Set', 1)  # type: _coconut_matched_fields  #78 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(_F.Leave, _coconut.typing.cast(_F.Leave, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #74 (line in Coconut source)
-        if _coconut.is_instance(change, _coconut_case_instance_0):  #74 (line in Coconut source)
-            return pure(())  #74 (line in Coconut source)
-        _coconut_case_item_0 = old  #75 (line in Coconut source)
-        _coconut_case_item_1 = change  #75 (line in Coconut source)
-        _coconut_case_instance_1 = _coconut.instance_of(_F.Remove, _coconut.typing.cast(_F.Remove, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #75 (line in Coconut source)
-        if _coconut.bool():  #75 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, Just)  #75 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_1, _coconut_case_instance_1)  #75 (line in Coconut source)
-            _coconut_case_right_0 = _coconut.fields_of(Just)(_coconut_case_item_0)[0]  #75 (line in Coconut source)
-            return _Map.delete(_coconut_case_right_0, m._lefts)  #75 (line in Coconut source)
-        _coconut_case_item_2 = old  #76 (line in Coconut source)
-        _coconut_case_item_3 = change  #76 (line in Coconut source)
-        if _coconut.bool():  #76 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_2, Just)  #76 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_3, _F.Set)  #76 (line in Coconut source)
-            _coconut_case_left_0 = left  #76 (line in Coconut source)
-            _coconut_case_right_1 = _coconut.fields_of(Just)(_coconut_case_item_2)[0]  #76 (line in Coconut source)
-            new_right = _coconut.fields_of(_F.Set)(_coconut_case_item_3)[0]  #76 (line in Coconut source)
-            if _coconut_case_right_1 != new_right:  #76 (line in Coconut source)
-                return (seqM)(_Map.delete(_coconut_case_right_1, m._lefts), _take_over(m, _coconut_case_left_0, new_right))  #77 (line in Coconut source)
-        if _coconut.isinstance(change, _F.Set):  #78 (line in Coconut source)
-            _coconut_case_right_2 = _coconut.fields_of(_F.Set)(change)[0]  #78 (line in Coconut source)
-            return _take_over(m, left, _coconut_case_right_2)  #78 (line in Coconut source)
-        return pure(())  #79 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, _F.Leave, '_F.Leave', 0)  # type: _coconut_matched_fields  #79 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #80 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, _F.Remove, '_F.Remove', 0)  # type: _coconut_matched_fields  #80 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #81 (line in Coconut source)
+        _coconut_case_fields_4 = _coconut_match_fields(None, _F.Set, '_F.Set', 1)  # type: _coconut_matched_fields  #81 (line in Coconut source)
+        _coconut_case_fields_5 = _coconut_match_fields(None, _F.Set, '_F.Set', 1)  # type: _coconut_matched_fields  #83 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(_F.Leave, _coconut.typing.cast(_F.Leave, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #79 (line in Coconut source)
+        if _coconut.is_instance(change, _coconut_case_instance_0):  #79 (line in Coconut source)
+            return pure(())  #79 (line in Coconut source)
+        _coconut_case_item_0 = old  #80 (line in Coconut source)
+        _coconut_case_item_1 = change  #80 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(_F.Remove, _coconut.typing.cast(_F.Remove, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #80 (line in Coconut source)
+        if _coconut.bool():  #80 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, Just)  #80 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_1, _coconut_case_instance_1)  #80 (line in Coconut source)
+            _coconut_case_right_0 = _coconut.fields_of(Just)(_coconut_case_item_0)[0]  #80 (line in Coconut source)
+            return _Map.delete(_coconut_case_right_0, m._lefts)  #80 (line in Coconut source)
+        _coconut_case_item_2 = old  #81 (line in Coconut source)
+        _coconut_case_item_3 = change  #81 (line in Coconut source)
+        if _coconut.bool():  #81 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_2, Just)  #81 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_3, _F.Set)  #81 (line in Coconut source)
+            _coconut_case_left_0 = left  #81 (line in Coconut source)
+            _coconut_case_right_1 = _coconut.fields_of(Just)(_coconut_case_item_2)[0]  #81 (line in Coconut source)
+            new_right = _coconut.fields_of(_F.Set)(_coconut_case_item_3)[0]  #81 (line in Coconut source)
+            if _coconut_case_right_1 != new_right:  #81 (line in Coconut source)
+                return (seqM)(_Map.delete(_coconut_case_right_1, m._lefts), _take_over(m, _coconut_case_left_0, new_right))  #82 (line in Coconut source)
+        if _coconut.isinstance(change, _F.Set):  #83 (line in Coconut source)
+            _coconut_case_right_2 = _coconut.fields_of(_F.Set)(change)[0]  #83 (line in Coconut source)
+            return _take_over(m, left, _coconut_case_right_2)  #83 (line in Coconut source)
+        return pure(())  #84 (line in Coconut source)
 
 
 else:  #71 (line in Coconut source)
@@ -237,86 +237,86 @@ else:  #71 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #71 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #71 (line in Coconut source)
-        if not _coconut_match_check_0:  #74 (line in Coconut source)
-            if _coconut_match_args_len == 4:  #74 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[3]  #74 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, _F.Leave):  #74 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, _F.Leave, '_F.Leave', 0)  # type: _coconut_matched_fields  #74 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #74 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #74 (line in Coconut source)
-                            _coconut_match_check_0 = True  #74 (line in Coconut source)
-            if _coconut_match_check_0:  #74 (line in Coconut source)
-
-                return _coconut_tail_call_of(pure)(())  #74 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #75 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("m" not in _coconut_match_kwargs):  #75 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_match_args[0]  #75 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[2]  #75 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[3]  #75 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_2, Just)) and (_coconut.isinstance(_coconut_match_temp_3, _F.Remove)):  #75 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #75 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_3, _F.Remove, '_F.Remove', 0)  # type: _coconut_matched_fields  #75 (line in Coconut source)
-                    if (_coconut_match_temp_4 is not None) and (_coconut_match_temp_5 is not None):  #75 (line in Coconut source)
-                        _coconut_match_set_name_right = _coconut_match_temp_4[0]  #75 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #75 (line in Coconut source)
-                            _coconut_match_check_0 = True  #75 (line in Coconut source)
-            if _coconut_match_check_0:  #75 (line in Coconut source)
-                m = _coconut_match_set_name_m  #75 (line in Coconut source)
-                right = _coconut_match_set_name_right  #75 (line in Coconut source)
-
-                return _coconut_tail_call_of(_Map.delete)(right, m._lefts)  #75 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #76 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("m" not in _coconut_match_kwargs) and ("left" not in _coconut_match_kwargs):  #76 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_match_args[0]  #76 (line in Coconut source)
-                _coconut_match_set_name_left = _coconut_match_args[1]  #76 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[2]  #76 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[3]  #76 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_6, Just)) and (_coconut.isinstance(_coconut_match_temp_7, _F.Set)):  #76 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_6, Just, 'Just', 1)  # type: _coconut_matched_fields  #76 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_7, _F.Set, '_F.Set', 1)  # type: _coconut_matched_fields  #76 (line in Coconut source)
-                    if (_coconut_match_temp_8 is not None) and (_coconut_match_temp_9 is not None):  #76 (line in Coconut source)
-                        _coconut_match_set_name_right = _coconut_match_temp_8[0]  #76 (line in Coconut source)
-                        _coconut_match_set_name_new_right = _coconut_match_temp_9[0]  #76 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #76 (line in Coconut source)
-                            _coconut_match_check_0 = True  #76 (line in Coconut source)
-            if _coconut_match_check_0:  #76 (line in Coconut source)
-                m = _coconut_match_set_name_m  #76 (line in Coconut source)
-                left = _coconut_match_set_name_left  #76 (line in Coconut source)
-                right = _coconut_match_set_name_right  #76 (line in Coconut source)
-                new_right = _coconut_match_set_name_new_right  #76 (line in Coconut source)
-                if right != new_right:  #76 (line in Coconut source)
-
-                    return _coconut_tail_call_of((seqM))(_Map.delete(right, m._lefts), _take_over(m, left, new_right))  #77 (line in Coconut source)
-                else:  #76 (line in Coconut source)
-                    _coconut_match_check_0 = False  #76 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #78 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("m" not in _coconut_match_kwargs) and ("left" not in _coconut_match_kwargs):  #78 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_match_args[0]  #78 (line in Coconut source)
-                _coconut_match_set_name_left = _coconut_match_args[1]  #78 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[3]  #78 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_10, _F.Set):  #78 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, _F.Set, '_F.Set', 1)  # type: _coconut_matched_fields  #78 (line in Coconut source)
-                    if _coconut_match_temp_11 is not None:  #78 (line in Coconut source)
-                        _coconut_match_set_name_right = _coconut_match_temp_11[0]  #78 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #78 (line in Coconut source)
-                            _coconut_match_check_0 = True  #78 (line in Coconut source)
-            if _coconut_match_check_0:  #78 (line in Coconut source)
-                m = _coconut_match_set_name_m  #78 (line in Coconut source)
-                left = _coconut_match_set_name_left  #78 (line in Coconut source)
-                right = _coconut_match_set_name_right  #78 (line in Coconut source)
-
-                return _coconut_tail_call_of(_take_over)(m, left, right)  #78 (line in Coconut source)
-
         if not _coconut_match_check_0:  #79 (line in Coconut source)
             if _coconut_match_args_len == 4:  #79 (line in Coconut source)
-                if not _coconut_match_kwargs:  #79 (line in Coconut source)
-                    _coconut_match_check_0 = True  #79 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[3]  #79 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, _F.Leave):  #79 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, _F.Leave, '_F.Leave', 0)  # type: _coconut_matched_fields  #79 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #79 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #79 (line in Coconut source)
+                            _coconut_match_check_0 = True  #79 (line in Coconut source)
             if _coconut_match_check_0:  #79 (line in Coconut source)
 
                 return _coconut_tail_call_of(pure)(())  #79 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #80 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("m" not in _coconut_match_kwargs):  #80 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_args[0]  #80 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[2]  #80 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[3]  #80 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_2, Just)) and (_coconut.isinstance(_coconut_match_temp_3, _F.Remove)):  #80 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #80 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_3, _F.Remove, '_F.Remove', 0)  # type: _coconut_matched_fields  #80 (line in Coconut source)
+                    if (_coconut_match_temp_4 is not None) and (_coconut_match_temp_5 is not None):  #80 (line in Coconut source)
+                        _coconut_match_set_name_right = _coconut_match_temp_4[0]  #80 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #80 (line in Coconut source)
+                            _coconut_match_check_0 = True  #80 (line in Coconut source)
+            if _coconut_match_check_0:  #80 (line in Coconut source)
+                m = _coconut_match_set_name_m  #80 (line in Coconut source)
+                right = _coconut_match_set_name_right  #80 (line in Coconut source)
+
+                return _coconut_tail_call_of(_Map.delete)(right, m._lefts)  #80 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #81 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("m" not in _coconut_match_kwargs) and ("left" not in _coconut_match_kwargs):  #81 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_args[0]  #81 (line in Coconut source)
+                _coconut_match_set_name_left = _coconut_match_args[1]  #81 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[2]  #81 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[3]  #81 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_6, Just)) and (_coconut.isinstance(_coconut_match_temp_7, _F.Set)):  #81 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_6, Just, 'Just', 1)  # type: _coconut_matched_fields  #81 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_7, _F.Set, '_F.Set', 1)  # type: _coconut_matched_fields  #81 (line in Coconut source)
+                    if (_coconut_match_temp_8 is not None) and (_coconut_match_temp_9 is not None):  #81 (line in Coconut source)
+                        _coconut_match_set_name_right = _coconut_match_temp_8[0]  #81 (line in Coconut source)
+                        _coconut_match_set_name_new_right = _coconut_match_temp_9[0]  #81 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #81 (line in Coconut source)
+                            _coconut_match_check_0 = True  #81 (line in Coconut source)
+            if _coconut_match_check_0:  #81 (line in Coconut source)
+                m = _coconut_match_set_name_m  #81 (line in Coconut source)
+                left = _coconut_match_set_name_left  #81 (line in Coconut source)
+                right = _coconut_match_set_name_right  #81 (line in Coconut source)
+                new_right = _coconut_match_set_name_new_right  #81 (line in Coconut source)
+                if right != new_right:  #81 (line in Coconut source)
+
+                    return _coconut_tail_call_of((seqM))(_Map.delete(right, m._lefts), _take_over(m, left, new_right))  #82 (line in Coconut source)
+                else:  #81 (line in Coconut source)
+                    _coconut_match_check_0 = False  #81 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #83 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("m" not in _coconut_match_kwargs) and ("left" not in _coconut_match_kwargs):  #83 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_args[0]  #83 (line in Coconut source)
+                _coconut_match_set_name_left = _coconut_match_args[1]  #83 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[3]  #83 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_10, _F.Set):  #83 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, _F.Set, '_F.Set', 1)  # type: _coconut_matched_fields  #83 (line in Coconut source)
+                    if _coconut_match_temp_11 is not None:  #83 (line in Coconut source)
+                        _coconut_match_set_name_right = _coconut_match_temp_11[0]  #83 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #83 (line in Coconut source)
+                            _coconut_match_check_0 = True  #83 (line in Coconut source)
+            if _coconut_match_check_0:  #83 (line in Coconut source)
+                m = _coconut_match_set_name_m  #83 (line in Coconut source)
+                left = _coconut_match_set_name_left  #83 (line in Coconut source)
+                right = _coconut_match_set_name_right  #83 (line in Coconut source)
+
+                return _coconut_tail_call_of(_take_over)(m, left, right)  #83 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #84 (line in Coconut source)
+            if _coconut_match_args_len == 4:  #84 (line in Coconut source)
+                if not _coconut_match_kwargs:  #84 (line in Coconut source)
+                    _coconut_match_check_0 = True  #84 (line in Coconut source)
+            if _coconut_match_check_0:  #84 (line in Coconut source)
+
+                return _coconut_tail_call_of(pure)(())  #84 (line in Coconut source)
 
 
 
@@ -326,218 +326,218 @@ else:  #71 (line in Coconut source)
 
 
 
-@do  #82 (line in Coconut source)
-async def _take_over(m: Bimap[T.Any, T.Any], left: T.Any, right: T.Any) -> STM[T.Any]:  #83 (line in Coconut source)
-    """Makes left the only left key of a right one."""  #84 (line in Coconut source)
-    before = await _Map.focus(_F.accessAndAdjust(ident, const(left)), right, m._lefts)  #85 (line in Coconut source)
-    _coconut_case_match_to_0 = before  #86 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #87 (line in Coconut source)
-    if TYPE_CHECKING:  #87 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #87 (line in Coconut source)
-        _coconut_match_set_name_other = _coconut_sentinel  #87 (line in Coconut source)
-        other = _coconut_sentinel  #87 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #87 (line in Coconut source)
-        _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #87 (line in Coconut source)
-        if _coconut_match_temp_12 is not None:  #87 (line in Coconut source)
-            _coconut_match_set_name_other = _coconut_match_temp_12[0]  #87 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #87 (line in Coconut source)
-    if _coconut_case_match_check_0:  #87 (line in Coconut source)
-        other = _coconut_match_set_name_other  #87 (line in Coconut source)
-    if _coconut_case_match_check_0 and not (other != left):  #87 (line in Coconut source)
-        _coconut_case_match_check_0 = False  #87 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #87 (line in Coconut source)
-        if TYPE_CHECKING:  #87 (line in Coconut source)
-            assert other != left  #87 (line in Coconut source)
-        return _Map.delete(other, m._rights)  #88 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #89 (line in Coconut source)
-        if TYPE_CHECKING:  #89 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #89 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #89 (line in Coconut source)
-            _coconut_match_temp_13 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #89 (line in Coconut source)
-            if _coconut_match_temp_13 is not None:  #89 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #89 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #89 (line in Coconut source)
-            return pure(())  #90 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #91 (line in Coconut source)
-        return _Map.insert(left, right, m._lefts)  #92 (line in Coconut source)
+@do  #87 (line in Coconut source)
+async def _take_over(m: Bimap[T.Any, T.Any], left: T.Any, right: T.Any) -> STM[T.Any]:  #88 (line in Coconut source)
+    """Makes left the only left key of a right one."""  #89 (line in Coconut source)
+    before = await _Map.focus(_F.accessAndAdjust(ident, const(left)), right, m._lefts)  #90 (line in Coconut source)
+    _coconut_case_match_to_0 = before  #91 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #92 (line in Coconut source)
+    if TYPE_CHECKING:  #92 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #92 (line in Coconut source)
+        _coconut_match_set_name_other = _coconut_sentinel  #92 (line in Coconut source)
+        other = _coconut_sentinel  #92 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #92 (line in Coconut source)
+        _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #92 (line in Coconut source)
+        if _coconut_match_temp_12 is not None:  #92 (line in Coconut source)
+            _coconut_match_set_name_other = _coconut_match_temp_12[0]  #92 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #92 (line in Coconut source)
+    if _coconut_case_match_check_0:  #92 (line in Coconut source)
+        other = _coconut_match_set_name_other  #92 (line in Coconut source)
+    if _coconut_case_match_check_0 and not (other != left):  #92 (line in Coconut source)
+        _coconut_case_match_check_0 = False  #92 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #92 (line in Coconut source)
+        if TYPE_CHECKING:  #92 (line in Coconut source)
+            assert other != left  #92 (line in Coconut source)
+        return _Map.delete(other, m._rights)  #93 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #94 (line in Coconut source)
+        if TYPE_CHECKING:  #94 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #94 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #94 (line in Coconut source)
+            _coconut_match_temp_13 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #94 (line in Coconut source)
+            if _coconut_match_temp_13 is not None:  #94 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #94 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #94 (line in Coconut source)
+            return pure(())  #95 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #96 (line in Coconut source)
+        return _Map.insert(left, right, m._lefts)  #97 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_take_over)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_take_over)  #87 (line in Coconut source)
 
 
-_coconut_typevar_L_2 = _coconut.typing.TypeVar("_coconut_typevar_L_2", infer_variance=True)  #95 (line in Coconut source)
-_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #95 (line in Coconut source)
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #95 (line in Coconut source)
+_coconut_typevar_L_2 = _coconut.typing.TypeVar("_coconut_typevar_L_2", infer_variance=True)  #100 (line in Coconut source)
+_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #100 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #100 (line in Coconut source)
 
-@do  #95 (line in Coconut source)
-async def focusLeft(f: Focus[_coconut_typevar_R_2, _coconut_typevar_A_0], left: _coconut_typevar_L_2, m: Bimap[_coconut_typevar_L_2, _coconut_typevar_R_2]) -> STM[_coconut_typevar_A_0]:  #96 (line in Coconut source)
+@do  #100 (line in Coconut source)
+async def focusLeft(f: Focus[_coconut_typevar_R_2, _coconut_typevar_A_0], left: _coconut_typevar_L_2, m: Bimap[_coconut_typevar_L_2, _coconut_typevar_R_2]) -> STM[_coconut_typevar_A_0]:  #101 (line in Coconut source)
     """
     focusLeft :: (Hashable leftKey, Hashable rightKey) => Focus rightKey STM result -> leftKey -> Bimap leftKey rightKey -> STM result
     -- does something with the right key of a left one
-    """  #100 (line in Coconut source)
-    found = await _Map.focus(_F.extractingInput(_F.extractingChange(f)), left, m._rights)  #101 (line in Coconut source)
-    (result, change), old = found  #102 (line in Coconut source)
-    await _update_other(m, left, old, change)  #103 (line in Coconut source)
-    return pure(result)  #104 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    found = await _Map.focus(_F.extractingInput(_F.extractingChange(f)), left, m._rights)  #106 (line in Coconut source)
+    (result, change), old = found  #107 (line in Coconut source)
+    await _update_other(m, left, old, change)  #108 (line in Coconut source)
+    return pure(result)  #109 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusLeft)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusLeft)  #100 (line in Coconut source)
 
 
-_coconut_typevar_L_3 = _coconut.typing.TypeVar("_coconut_typevar_L_3", infer_variance=True)  #107 (line in Coconut source)
-_coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #107 (line in Coconut source)
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #107 (line in Coconut source)
+_coconut_typevar_L_3 = _coconut.typing.TypeVar("_coconut_typevar_L_3", infer_variance=True)  #112 (line in Coconut source)
+_coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #112 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #112 (line in Coconut source)
 
-@_coconut_tco  #107 (line in Coconut source)
-def focusRight(f: Focus[_coconut_typevar_L_3, _coconut_typevar_A_1], right: _coconut_typevar_R_3, m: Bimap[_coconut_typevar_L_3, _coconut_typevar_R_3]) -> STM[_coconut_typevar_A_1]:  #107 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def focusRight(f: Focus[_coconut_typevar_L_3, _coconut_typevar_A_1], right: _coconut_typevar_R_3, m: Bimap[_coconut_typevar_L_3, _coconut_typevar_R_3]) -> STM[_coconut_typevar_A_1]:  #112 (line in Coconut source)
     """
     focusRight :: (Hashable leftKey, Hashable rightKey) => Focus leftKey STM result -> rightKey -> Bimap leftKey rightKey -> STM result
     -- does something with the left key of a right one
-    """  #111 (line in Coconut source)
-    return _coconut_tail_call_of(focusLeft)(f, right, _flipped(m))  #112 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    return _coconut_tail_call_of(focusLeft)(f, right, _flipped(m))  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusRight)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusRight)  #112 (line in Coconut source)
 
 
-_coconut_typevar_L_4 = _coconut.typing.TypeVar("_coconut_typevar_L_4", infer_variance=True)  #115 (line in Coconut source)
-_coconut_typevar_R_4 = _coconut.typing.TypeVar("_coconut_typevar_R_4", infer_variance=True)  #115 (line in Coconut source)
+_coconut_typevar_L_4 = _coconut.typing.TypeVar("_coconut_typevar_L_4", infer_variance=True)  #120 (line in Coconut source)
+_coconut_typevar_R_4 = _coconut.typing.TypeVar("_coconut_typevar_R_4", infer_variance=True)  #120 (line in Coconut source)
 
-@_coconut_tco  #115 (line in Coconut source)
-def lookupLeft(left: _coconut_typevar_L_4, m: Bimap[_coconut_typevar_L_4, _coconut_typevar_R_4]) -> STM[Maybe[_coconut_typevar_R_4]]:  #115 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def lookupLeft(left: _coconut_typevar_L_4, m: Bimap[_coconut_typevar_L_4, _coconut_typevar_R_4]) -> STM[Maybe[_coconut_typevar_R_4]]:  #120 (line in Coconut source)
     """
     lookupLeft :: Hashable leftKey => leftKey -> Bimap leftKey rightKey -> STM (Maybe rightKey)
     -- the right key of a left one
-    """  #119 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.lookup)(left, m._rights)  #120 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.lookup)(left, m._rights)  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupLeft)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupLeft)  #120 (line in Coconut source)
 
 
-_coconut_typevar_L_5 = _coconut.typing.TypeVar("_coconut_typevar_L_5", infer_variance=True)  #123 (line in Coconut source)
-_coconut_typevar_R_5 = _coconut.typing.TypeVar("_coconut_typevar_R_5", infer_variance=True)  #123 (line in Coconut source)
+_coconut_typevar_L_5 = _coconut.typing.TypeVar("_coconut_typevar_L_5", infer_variance=True)  #128 (line in Coconut source)
+_coconut_typevar_R_5 = _coconut.typing.TypeVar("_coconut_typevar_R_5", infer_variance=True)  #128 (line in Coconut source)
 
-@_coconut_tco  #123 (line in Coconut source)
-def lookupRight(right: _coconut_typevar_R_5, m: Bimap[_coconut_typevar_L_5, _coconut_typevar_R_5]) -> STM[Maybe[_coconut_typevar_L_5]]:  #123 (line in Coconut source)
+@_coconut_tco  #128 (line in Coconut source)
+def lookupRight(right: _coconut_typevar_R_5, m: Bimap[_coconut_typevar_L_5, _coconut_typevar_R_5]) -> STM[Maybe[_coconut_typevar_L_5]]:  #128 (line in Coconut source)
     """
     lookupRight :: Hashable rightKey => rightKey -> Bimap leftKey rightKey -> STM (Maybe leftKey)
     -- the left key of a right one
-    """  #127 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.lookup)(right, m._lefts)  #128 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.lookup)(right, m._lefts)  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupRight)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupRight)  #128 (line in Coconut source)
 
 
-_coconut_typevar_L_6 = _coconut.typing.TypeVar("_coconut_typevar_L_6", infer_variance=True)  #131 (line in Coconut source)
-_coconut_typevar_R_6 = _coconut.typing.TypeVar("_coconut_typevar_R_6", infer_variance=True)  #131 (line in Coconut source)
+_coconut_typevar_L_6 = _coconut.typing.TypeVar("_coconut_typevar_L_6", infer_variance=True)  #136 (line in Coconut source)
+_coconut_typevar_R_6 = _coconut.typing.TypeVar("_coconut_typevar_R_6", infer_variance=True)  #136 (line in Coconut source)
 
-@_coconut_tco  #131 (line in Coconut source)
-def insertLeft(right: _coconut_typevar_R_6, left: _coconut_typevar_L_6, m: Bimap[_coconut_typevar_L_6, _coconut_typevar_R_6]) -> STM[Unit]:  #131 (line in Coconut source)
+@_coconut_tco  #136 (line in Coconut source)
+def insertLeft(right: _coconut_typevar_R_6, left: _coconut_typevar_L_6, m: Bimap[_coconut_typevar_L_6, _coconut_typevar_R_6]) -> STM[Unit]:  #136 (line in Coconut source)
     """
     insertLeft :: (Hashable leftKey, Hashable rightKey) => rightKey -> leftKey -> Bimap leftKey rightKey -> STM ()
     -- in place of any pairs that either of them is in
-    """  #135 (line in Coconut source)
-    return _coconut_tail_call_of(focusLeft)(_F.insert(right), left, m)  #136 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(focusLeft)(_F.insert(right), left, m)  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertLeft)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertLeft)  #136 (line in Coconut source)
 
 
-_coconut_typevar_L_7 = _coconut.typing.TypeVar("_coconut_typevar_L_7", infer_variance=True)  #139 (line in Coconut source)
-_coconut_typevar_R_7 = _coconut.typing.TypeVar("_coconut_typevar_R_7", infer_variance=True)  #139 (line in Coconut source)
+_coconut_typevar_L_7 = _coconut.typing.TypeVar("_coconut_typevar_L_7", infer_variance=True)  #144 (line in Coconut source)
+_coconut_typevar_R_7 = _coconut.typing.TypeVar("_coconut_typevar_R_7", infer_variance=True)  #144 (line in Coconut source)
 
-@_coconut_tco  #139 (line in Coconut source)
-def insertRight(left: _coconut_typevar_L_7, right: _coconut_typevar_R_7, m: Bimap[_coconut_typevar_L_7, _coconut_typevar_R_7]) -> STM[Unit]:  #139 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def insertRight(left: _coconut_typevar_L_7, right: _coconut_typevar_R_7, m: Bimap[_coconut_typevar_L_7, _coconut_typevar_R_7]) -> STM[Unit]:  #144 (line in Coconut source)
     """
     insertRight :: (Hashable leftKey, Hashable rightKey) => leftKey -> rightKey -> Bimap leftKey rightKey -> STM ()
-    """  #142 (line in Coconut source)
-    return _coconut_tail_call_of(focusRight)(_F.insert(left), right, m)  #143 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return _coconut_tail_call_of(focusRight)(_F.insert(left), right, m)  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertRight)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertRight)  #144 (line in Coconut source)
 
 
-_coconut_typevar_L_8 = _coconut.typing.TypeVar("_coconut_typevar_L_8", infer_variance=True)  #146 (line in Coconut source)
+_coconut_typevar_L_8 = _coconut.typing.TypeVar("_coconut_typevar_L_8", infer_variance=True)  #151 (line in Coconut source)
 
-@_coconut_tco  #146 (line in Coconut source)
-def deleteLeft(left: _coconut_typevar_L_8, m: Bimap[_coconut_typevar_L_8, T.Any]) -> STM[Unit]:  #146 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
+def deleteLeft(left: _coconut_typevar_L_8, m: Bimap[_coconut_typevar_L_8, T.Any]) -> STM[Unit]:  #151 (line in Coconut source)
     """
     deleteLeft :: (Hashable leftKey, Hashable rightKey) => leftKey -> Bimap leftKey rightKey -> STM ()
-    """  #149 (line in Coconut source)
-    return _coconut_tail_call_of(focusLeft)(_F.delete, left, m)  #150 (line in Coconut source)
+    """  #154 (line in Coconut source)
+    return _coconut_tail_call_of(focusLeft)(_F.delete, left, m)  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteLeft)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteLeft)  #151 (line in Coconut source)
 
 
-_coconut_typevar_R_8 = _coconut.typing.TypeVar("_coconut_typevar_R_8", infer_variance=True)  #153 (line in Coconut source)
+_coconut_typevar_R_8 = _coconut.typing.TypeVar("_coconut_typevar_R_8", infer_variance=True)  #158 (line in Coconut source)
 
-@_coconut_tco  #153 (line in Coconut source)
-def deleteRight(right: _coconut_typevar_R_8, m: Bimap[T.Any, _coconut_typevar_R_8]) -> STM[Unit]:  #153 (line in Coconut source)
+@_coconut_tco  #158 (line in Coconut source)
+def deleteRight(right: _coconut_typevar_R_8, m: Bimap[T.Any, _coconut_typevar_R_8]) -> STM[Unit]:  #158 (line in Coconut source)
     """
     deleteRight :: (Hashable leftKey, Hashable rightKey) => rightKey -> Bimap leftKey rightKey -> STM ()
-    """  #156 (line in Coconut source)
-    return _coconut_tail_call_of(focusRight)(_F.delete, right, m)  #157 (line in Coconut source)
+    """  #161 (line in Coconut source)
+    return _coconut_tail_call_of(focusRight)(_F.delete, right, m)  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteRight)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteRight)  #158 (line in Coconut source)
 
 
-@_coconut_tco  #160 (line in Coconut source)
-def reset(m: Bimap[T.Any, T.Any]) -> STM[Unit]:  #160 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def reset(m: Bimap[T.Any, T.Any]) -> STM[Unit]:  #165 (line in Coconut source)
     """
     reset :: Bimap leftKey rightKey -> STM ()
     -- removes everything
-    """  #164 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(_Map.reset(m._rights), _Map.reset(m._lefts))  #165 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(_Map.reset(m._rights), _Map.reset(m._lefts))  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reset)  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reset)  #165 (line in Coconut source)
 
 
-_coconut_typevar_L_9 = _coconut.typing.TypeVar("_coconut_typevar_L_9", infer_variance=True)  #168 (line in Coconut source)
-_coconut_typevar_R_9 = _coconut.typing.TypeVar("_coconut_typevar_R_9", infer_variance=True)  #168 (line in Coconut source)
+_coconut_typevar_L_9 = _coconut.typing.TypeVar("_coconut_typevar_L_9", infer_variance=True)  #173 (line in Coconut source)
+_coconut_typevar_R_9 = _coconut.typing.TypeVar("_coconut_typevar_R_9", infer_variance=True)  #173 (line in Coconut source)
 
-@_coconut_tco  #168 (line in Coconut source)
-def unfoldlM(m: Bimap[_coconut_typevar_L_9, _coconut_typevar_R_9]) -> UnfoldlM[STM, (_coconut.typing.Tuple[_coconut_typevar_L_9, _coconut_typevar_R_9])]:  #168 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
+def unfoldlM(m: Bimap[_coconut_typevar_L_9, _coconut_typevar_R_9]) -> UnfoldlM[STM, (_coconut.typing.Tuple[_coconut_typevar_L_9, _coconut_typevar_R_9])]:  #173 (line in Coconut source)
     """
     unfoldlM :: Bimap leftKey rightKey -> UnfoldlM STM (leftKey, rightKey)
-    """  #171 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.unfoldlM)(m._rights)  #172 (line in Coconut source)
+    """  #176 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.unfoldlM)(m._rights)  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldlM)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldlM)  #173 (line in Coconut source)
 
 
-_coconut_typevar_L_10 = _coconut.typing.TypeVar("_coconut_typevar_L_10", infer_variance=True)  #175 (line in Coconut source)
-_coconut_typevar_R_10 = _coconut.typing.TypeVar("_coconut_typevar_R_10", infer_variance=True)  #175 (line in Coconut source)
+_coconut_typevar_L_10 = _coconut.typing.TypeVar("_coconut_typevar_L_10", infer_variance=True)  #180 (line in Coconut source)
+_coconut_typevar_R_10 = _coconut.typing.TypeVar("_coconut_typevar_R_10", infer_variance=True)  #180 (line in Coconut source)
 
-@_coconut_tco  #175 (line in Coconut source)
-def listT(m: Bimap[_coconut_typevar_L_10, _coconut_typevar_R_10]) -> ListT[STM, (_coconut.typing.Tuple[_coconut_typevar_L_10, _coconut_typevar_R_10])]:  #175 (line in Coconut source)
+@_coconut_tco  #180 (line in Coconut source)
+def listT(m: Bimap[_coconut_typevar_L_10, _coconut_typevar_R_10]) -> ListT[STM, (_coconut.typing.Tuple[_coconut_typevar_L_10, _coconut_typevar_R_10])]:  #180 (line in Coconut source)
     """
     listT :: Bimap key value -> ListT STM (key, value)
-    """  #178 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.listT)(m._rights)  #179 (line in Coconut source)
+    """  #183 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.listT)(m._rights)  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listT)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listT)  #180 (line in Coconut source)
 
 
-__all__ = [  #182 (line in Coconut source)
-    "Bimap",  #183 (line in Coconut source)
-    "null",  #184 (line in Coconut source)
-    "size",  #185 (line in Coconut source)
-    "focusRight",  #186 (line in Coconut source)
-    "lookupLeft",  #187 (line in Coconut source)
-    "lookupRight",  #188 (line in Coconut source)
-    "insertLeft",  #189 (line in Coconut source)
-    "insertRight",  #190 (line in Coconut source)
-    "deleteLeft",  #191 (line in Coconut source)
-    "deleteRight",  #192 (line in Coconut source)
-    "reset",  #193 (line in Coconut source)
-    "unfoldlM",  #194 (line in Coconut source)
-    "listT"]  #195 (line in Coconut source)
+__all__ = [  #187 (line in Coconut source)
+    "Bimap",  #188 (line in Coconut source)
+    "null",  #189 (line in Coconut source)
+    "size",  #190 (line in Coconut source)
+    "focusRight",  #191 (line in Coconut source)
+    "lookupLeft",  #192 (line in Coconut source)
+    "lookupRight",  #193 (line in Coconut source)
+    "insertLeft",  #194 (line in Coconut source)
+    "insertRight",  #195 (line in Coconut source)
+    "deleteLeft",  #196 (line in Coconut source)
+    "deleteRight",  #197 (line in Coconut source)
+    "reset",  #198 (line in Coconut source)
+    "unfoldlM",  #199 (line in Coconut source)
+    "listT"]  #200 (line in Coconut source)

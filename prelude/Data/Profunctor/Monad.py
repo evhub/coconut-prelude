@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x59ebb6b5
+# __coconut_hash__ = 0xe6a5dd12
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Monad.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -94,25 +94,25 @@ from prelude.Data.Bifunctor.Functor import bijoin  #8 (line in Coconut source)
 from prelude.Data.Bifunctor.Functor import bireturn  #8 (line in Coconut source)
 
 #: promap :: (ProfunctorFunctor t, Profunctor p) => (p :-> q) -> t p :-> t q
-promap = bifmap  #11 (line in Coconut source)
+promap = bifmap  #17 (line in Coconut source)
 
 #: proreturn :: (ProfunctorMonad t, Profunctor p) => p :-> t p
 #: -- takes the type first: proreturn(Pastro, p)
-proreturn = bireturn  #15 (line in Coconut source)
+proreturn = bireturn  #21 (line in Coconut source)
 
 #: projoin :: (ProfunctorMonad t, Profunctor p) => t (t p) :-> t p
-projoin = bijoin  #18 (line in Coconut source)
+projoin = bijoin  #24 (line in Coconut source)
 
 #: proextract :: (ProfunctorComonad t, Profunctor p) => t p :-> p
-proextract = biextract  #21 (line in Coconut source)
+proextract = biextract  #27 (line in Coconut source)
 
 #: produplicate :: (ProfunctorComonad t, Profunctor p) => t p :-> t (t p)
-produplicate = biduplicate  #24 (line in Coconut source)
+produplicate = biduplicate  #30 (line in Coconut source)
 
 
-__all__ = [  #27 (line in Coconut source)
-    "promap",  #28 (line in Coconut source)
-    "proreturn",  #29 (line in Coconut source)
-    "projoin",  #30 (line in Coconut source)
-    "proextract",  #31 (line in Coconut source)
-    "produplicate"]  #32 (line in Coconut source)
+__all__ = [  #33 (line in Coconut source)
+    "promap",  #34 (line in Coconut source)
+    "proreturn",  #35 (line in Coconut source)
+    "projoin",  #36 (line in Coconut source)
+    "proextract",  #37 (line in Coconut source)
+    "produplicate"]  #38 (line in Coconut source)

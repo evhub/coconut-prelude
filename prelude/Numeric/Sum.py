@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x980d614f
+# __coconut_hash__ = 0x18f2b9d5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Numeric/Sum.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -164,219 +164,221 @@ class KahanSum(_coconut.typing.NamedTuple("KahanSum", [("total", 'float'), ("los
 
     @_coconut_tco  #41 (line in Coconut source)
     def __mappend__(self, other: KahanSum) -> KahanSum:  #41 (line in Coconut source)
-        return _coconut_tail_call_of(self.add(other.total).add)(-other.lost)  #41 (line in Coconut source)
+        return _coconut_tail_call_of(self.add(other.total).add)(  #41 (line in Coconut source)
+            -other.lost)  #42 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('total', 'lost'))  #41 (line in Coconut source)
 
-class KBNSum(_coconut.typing.NamedTuple("KBNSum", [("total", 'float'), ("lost", 'float')])):  #44 (line in Coconut source)
+class KBNSum(_coconut.typing.NamedTuple("KBNSum", [("total", 'float'), ("lost", 'float')])):  #46 (line in Coconut source)
     """
     data KBNSum = KBNSum Double Double
-    """  #47 (line in Coconut source)
+    """  #49 (line in Coconut source)
 
-    __slots__ = ()  #44 (line in Coconut source)
-    _coconut_is_data = True  #44 (line in Coconut source)
-    __match_args__ = ('total', 'lost')  #44 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #44 (line in Coconut source)
-    def __eq__(self, other):  #44 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #44 (line in Coconut source)
-    def __hash__(self):  #44 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #44 (line in Coconut source)
-    if not TYPE_CHECKING:  #44 (line in Coconut source)
-        total: float  #44 (line in Coconut source)
-        lost: float  #44 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #44 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #44 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #44 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #44 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #44 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (total, lost,) = _coconut.data_field_getters(2)  #44 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #44 (line in Coconut source)
-    def __new__(cls, total: float=0.0, lost: float=0.0):  #44 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (total, lost))  #44 (line in Coconut source)
-    if not TYPE_CHECKING:  #44 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1]}  #44 (line in Coconut source)
-        _field_defaults = {"total": __new__.__defaults__[0], "lost": __new__.__defaults__[1]}  #44 (line in Coconut source)
+    __slots__ = ()  #46 (line in Coconut source)
+    _coconut_is_data = True  #46 (line in Coconut source)
+    __match_args__ = ('total', 'lost')  #46 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #46 (line in Coconut source)
+    def __eq__(self, other):  #46 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #46 (line in Coconut source)
+    def __hash__(self):  #46 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #46 (line in Coconut source)
+    if not TYPE_CHECKING:  #46 (line in Coconut source)
+        total: float  #46 (line in Coconut source)
+        lost: float  #46 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #46 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #46 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #46 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #46 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #46 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (total, lost,) = _coconut.data_field_getters(2)  #46 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #46 (line in Coconut source)
+    def __new__(cls, total: float=0.0, lost: float=0.0):  #46 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (total, lost))  #46 (line in Coconut source)
+    if not TYPE_CHECKING:  #46 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1]}  #46 (line in Coconut source)
+        _field_defaults = {"total": __new__.__defaults__[0], "lost": __new__.__defaults__[1]}  #46 (line in Coconut source)
 
-    def add(self, x: float) -> KBNSum:  #49 (line in Coconut source)
-        _coconut_where_new_1 = self.total + x  #51 (line in Coconut source)
+    def add(self, x: float) -> KBNSum:  #51 (line in Coconut source)
+        _coconut_where_new_1 = self.total + x  #53 (line in Coconut source)
 
-        return KBNSum(_coconut_where_new_1, self.lost + _lost(self.total, x, _coconut_where_new_1))  #50 (line in Coconut source)
-
-
-    @staticmethod  #53 (line in Coconut source)
-    def __mempty__() -> KBNSum:  #54 (line in Coconut source)
-        return KBNSum()  #54 (line in Coconut source)
+        return KBNSum(_coconut_where_new_1, self.lost + _lost(self.total, x, _coconut_where_new_1))  #52 (line in Coconut source)
 
 
-    @_coconut_tco  #56 (line in Coconut source)
-    def __mappend__(self, other: KBNSum) -> KBNSum:  #56 (line in Coconut source)
-        return _coconut_tail_call_of(self.add(other.total).add)(other.lost)  #56 (line in Coconut source)
+    @staticmethod  #55 (line in Coconut source)
+    def __mempty__() -> KBNSum:  #56 (line in Coconut source)
+        return KBNSum()  #56 (line in Coconut source)
+
+
+    @_coconut_tco  #58 (line in Coconut source)
+    def __mappend__(self, other: KBNSum) -> KBNSum:  #58 (line in Coconut source)
+        return _coconut_tail_call_of(self.add(other.total).add)(  #58 (line in Coconut source)
+            other.lost)  #59 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('total', 'lost'))  #56 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('total', 'lost'))  #58 (line in Coconut source)
 
-class KB2Sum(_coconut.typing.NamedTuple("KB2Sum", [("total", 'float'), ("lost", 'float'), ("lost2", 'float')])):  #59 (line in Coconut source)
+class KB2Sum(_coconut.typing.NamedTuple("KB2Sum", [("total", 'float'), ("lost", 'float'), ("lost2", 'float')])):  #63 (line in Coconut source)
     """
     data KB2Sum = KB2Sum Double Double Double
-    """  #62 (line in Coconut source)
+    """  #66 (line in Coconut source)
 
-    __slots__ = ()  #59 (line in Coconut source)
-    _coconut_is_data = True  #59 (line in Coconut source)
-    __match_args__ = ('total', 'lost', 'lost2')  #59 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #59 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #59 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #59 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #59 (line in Coconut source)
-    def __eq__(self, other):  #59 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #59 (line in Coconut source)
-    def __hash__(self):  #59 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #59 (line in Coconut source)
-    if not TYPE_CHECKING:  #59 (line in Coconut source)
-        total: float  #59 (line in Coconut source)
-        lost: float  #59 (line in Coconut source)
-        lost2: float  #59 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #59 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #59 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #59 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #59 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #59 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (total, lost, lost2,) = _coconut.data_field_getters(3)  #59 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #59 (line in Coconut source)
-    def __new__(cls, total: float=0.0, lost: float=0.0, lost2: float=0.0):  #59 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (total, lost, lost2))  #59 (line in Coconut source)
-    if not TYPE_CHECKING:  #59 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #59 (line in Coconut source)
-        _field_defaults = {"total": __new__.__defaults__[0], "lost": __new__.__defaults__[1], "lost2": __new__.__defaults__[2]}  #59 (line in Coconut source)
+    __slots__ = ()  #63 (line in Coconut source)
+    _coconut_is_data = True  #63 (line in Coconut source)
+    __match_args__ = ('total', 'lost', 'lost2')  #63 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #63 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #63 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #63 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #63 (line in Coconut source)
+    def __eq__(self, other):  #63 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #63 (line in Coconut source)
+    def __hash__(self):  #63 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #63 (line in Coconut source)
+    if not TYPE_CHECKING:  #63 (line in Coconut source)
+        total: float  #63 (line in Coconut source)
+        lost: float  #63 (line in Coconut source)
+        lost2: float  #63 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #63 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #63 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #63 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #63 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #63 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (total, lost, lost2,) = _coconut.data_field_getters(3)  #63 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #63 (line in Coconut source)
+    def __new__(cls, total: float=0.0, lost: float=0.0, lost2: float=0.0):  #63 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (total, lost, lost2))  #63 (line in Coconut source)
+    if not TYPE_CHECKING:  #63 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #63 (line in Coconut source)
+        _field_defaults = {"total": __new__.__defaults__[0], "lost": __new__.__defaults__[1], "lost2": __new__.__defaults__[2]}  #63 (line in Coconut source)
 
-    def add(self, x: float) -> KB2Sum:  #64 (line in Coconut source)
-        _coconut_where_new_2 = self.total + x  #66 (line in Coconut source)
-        _coconut_where_k_0 = _lost(self.total, x, _coconut_where_new_2)  #67 (line in Coconut source)
-        _coconut_where_new_lost_0 = self.lost + _coconut_where_k_0  #68 (line in Coconut source)
+    def add(self, x: float) -> KB2Sum:  #68 (line in Coconut source)
+        _coconut_where_new_2 = self.total + x  #70 (line in Coconut source)
+        _coconut_where_k_0 = _lost(self.total, x, _coconut_where_new_2)  #71 (line in Coconut source)
+        _coconut_where_new_lost_0 = self.lost + _coconut_where_k_0  #72 (line in Coconut source)
 
-        return KB2Sum(_coconut_where_new_2, _coconut_where_new_lost_0, self.lost2 + _lost(self.lost, _coconut_where_k_0, _coconut_where_new_lost_0))  #65 (line in Coconut source)
-
-
-    @staticmethod  #70 (line in Coconut source)
-    def __mempty__() -> KB2Sum:  #71 (line in Coconut source)
-        return KB2Sum()  #71 (line in Coconut source)
+        return KB2Sum(_coconut_where_new_2, _coconut_where_new_lost_0, self.lost2 + _lost(self.lost, _coconut_where_k_0, _coconut_where_new_lost_0))  #69 (line in Coconut source)
 
 
-    @_coconut_tco  #73 (line in Coconut source)
-    def __mappend__(self, other: KB2Sum) -> KB2Sum:  #73 (line in Coconut source)
-        return _coconut_tail_call_of(self.add(other.total).add(other.lost).add)(other.lost2)  #73 (line in Coconut source)
+    @staticmethod  #74 (line in Coconut source)
+    def __mempty__() -> KB2Sum:  #75 (line in Coconut source)
+        return KB2Sum()  #75 (line in Coconut source)
+
+
+    @_coconut_tco  #77 (line in Coconut source)
+    def __mappend__(self, other: KB2Sum) -> KB2Sum:  #77 (line in Coconut source)
+        return _coconut_tail_call_of(self.add(other.total).add(other.lost).add)(other.lost2)  #78 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('total', 'lost', 'lost2'))  #73 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('total', 'lost', 'lost2'))  #77 (line in Coconut source)
 
-def _lost(a: float, b: float, total: float) -> float:  #76 (line in Coconut source)
-    """What rounding lost in a + b."""  #77 (line in Coconut source)
-    return (a - total) + b if abs(a) >= abs(b) else (b - total) + a  #78 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lost)  #76 (line in Coconut source)
+def _lost(a: float, b: float, total: float) -> float:  #82 (line in Coconut source)
+    """What rounding lost in a + b."""  #83 (line in Coconut source)
+    return (a - total) + b if abs(a) >= abs(b) else (b - total) + a  #84 (line in Coconut source)
 
 
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lost)  #82 (line in Coconut source)
 
-@_coconut_tco  #81 (line in Coconut source)
-def add(s: _coconut_typevar_S_0, x: float) -> _coconut_typevar_S_0:  #81 (line in Coconut source)
+
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #87 (line in Coconut source)
+
+@_coconut_tco  #87 (line in Coconut source)
+def add(s: _coconut_typevar_S_0, x: float) -> _coconut_typevar_S_0:  #87 (line in Coconut source)
     """
     add :: Summation s => s -> Double -> s
-    """  #84 (line in Coconut source)
-    return _coconut_tail_call_of(T.cast(T.Any, s).add)(x)  #85 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast(T.Any, s).add)(x)  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(add)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(add)  #87 (line in Coconut source)
 
 
-def kahan(s: KahanSum) -> float:  #88 (line in Coconut source)
+def kahan(s: KahanSum) -> float:  #94 (line in Coconut source)
     """
     kahan :: KahanSum -> Double
-    """  #91 (line in Coconut source)
-    return s.total  #92 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return s.total  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kahan)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kahan)  #94 (line in Coconut source)
 
 
-def kbn(s: KBNSum) -> float:  #95 (line in Coconut source)
+def kbn(s: KBNSum) -> float:  #101 (line in Coconut source)
     """
     kbn :: KBNSum -> Double
-    """  #98 (line in Coconut source)
-    return s.total + s.lost  #99 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    return s.total + s.lost  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kbn)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kbn)  #101 (line in Coconut source)
 
 
-def kb2(s: KB2Sum) -> float:  #102 (line in Coconut source)
+def kb2(s: KB2Sum) -> float:  #108 (line in Coconut source)
     """
     kb2 :: KB2Sum -> Double
-    """  #105 (line in Coconut source)
-    return s.total + s.lost + s.lost2  #106 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return s.total + s.lost + s.lost2  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kb2)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kb2)  #108 (line in Coconut source)
 
 
-_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #109 (line in Coconut source)
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #115 (line in Coconut source)
 
-@_coconut_tco  #109 (line in Coconut source)
-def sumWith(zero: _coconut_typevar_S_1, func: _coconut.typing.Callable[[_coconut_typevar_S_1], float], xs: T.Any) -> float:  #109 (line in Coconut source)
-    """Any summation of xs, from its zero, and with what gets the sum from it."""  #110 (line in Coconut source)
-    return _coconut_tail_call_of(func)(reduce(add, toList(xs), zero))  #111 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sumWith)  #109 (line in Coconut source)
+@_coconut_tco  #115 (line in Coconut source)
+def sumWith(zero: _coconut_typevar_S_1, func: _coconut.typing.Callable[[_coconut_typevar_S_1], float], xs: T.Any) -> float:  #115 (line in Coconut source)
+    """Any summation of xs, from its zero, and with what gets the sum from it."""  #116 (line in Coconut source)
+    return _coconut_tail_call_of(func)(reduce(add, toList(xs), zero))  #117 (line in Coconut source)
 
 
-_zeros = {kahan: KahanSum(), kbn: KBNSum(), kb2: KB2Sum()}  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sumWith)  #115 (line in Coconut source)
 
 
-@_coconut_tco  #117 (line in Coconut source)
-def sum(func: _coconut.typing.Callable[[T.Any], float], xs: T.Any) -> float:  #117 (line in Coconut source)
+_zeros = {kahan: KahanSum(), kbn: KBNSum(), kb2: KB2Sum()}  #120 (line in Coconut source)
+
+
+@_coconut_tco  #123 (line in Coconut source)
+def sum(func: _coconut.typing.Callable[[T.Any], float], xs: T.Any) -> float:  #123 (line in Coconut source)
     """
     sum :: (Summation s, Foldable f) => (s -> Double) -> f Double -> Double
-    """  #120 (line in Coconut source)
-    return _coconut_tail_call_of(sumWith)(_zeros[func], func, xs)  #121 (line in Coconut source)
+    """  #126 (line in Coconut source)
+    return _coconut_tail_call_of(sumWith)(_zeros[func], func, xs)  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum)  #123 (line in Coconut source)
 
 
-sumVector = sum  #124 (line in Coconut source)
+sumVector = sum  #130 (line in Coconut source)
 
 
-def pairwiseSum(xs: _coconut.typing.Sequence[float]) -> float:  #127 (line in Coconut source)
+def pairwiseSum(xs: _coconut.typing.Sequence[float]) -> float:  #133 (line in Coconut source)
     """
     pairwiseSum :: Vector v Double => v Double -> Double
     -- by halves, which loses less than adding from the start
-    """  #131 (line in Coconut source)
-    _coconut_where_half_0 = len(xs) // 2  #133 (line in Coconut source)
+    """  #137 (line in Coconut source)
+    _coconut_where_half_0 = len(xs) // 2  #139 (line in Coconut source)
 
 
-    return reduce((_coconut.operator.add), xs, 0.0) if len(xs) <= 256 else pairwiseSum(xs[:_coconut_where_half_0]) + pairwiseSum(xs[_coconut_where_half_0:])  #132 (line in Coconut source)
+    return reduce((_coconut.operator.add), xs, 0.0) if len(xs) <= 256 else pairwiseSum(xs[:_coconut_where_half_0]) + pairwiseSum(xs[_coconut_where_half_0:])  #138 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pairwiseSum)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pairwiseSum)  #133 (line in Coconut source)
 
 
-__all__ = [  #136 (line in Coconut source)
-    "Summation",  #137 (line in Coconut source)
-    "KahanSum",  #138 (line in Coconut source)
-    "KBNSum",  #139 (line in Coconut source)
-    "KB2Sum",  #140 (line in Coconut source)
-    "add",  #141 (line in Coconut source)
-    "kahan",  #142 (line in Coconut source)
-    "kbn",  #143 (line in Coconut source)
-    "kb2",  #144 (line in Coconut source)
-    "sumWith",  #145 (line in Coconut source)
-    "sum",  #146 (line in Coconut source)
-    "sumVector",  #147 (line in Coconut source)
-    "pairwiseSum"]  #148 (line in Coconut source)
+__all__ = [  #142 (line in Coconut source)
+    "Summation",  #143 (line in Coconut source)
+    "KahanSum",  #144 (line in Coconut source)
+    "KBNSum",  #145 (line in Coconut source)
+    "KB2Sum",  #146 (line in Coconut source)
+    "add",  #147 (line in Coconut source)
+    "kahan",  #148 (line in Coconut source)
+    "kbn",  #149 (line in Coconut source)
+    "kb2",  #150 (line in Coconut source)
+    "sumWith",  #151 (line in Coconut source)
+    "sum",  #152 (line in Coconut source)
+    "sumVector",  #153 (line in Coconut source)
+    "pairwiseSum"]  #154 (line in Coconut source)

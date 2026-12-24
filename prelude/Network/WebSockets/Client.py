@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x96945ee8
+# __coconut_hash__ = 0xb5c60728
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Network/WebSockets/Client.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -104,168 +104,195 @@ from prelude.Network.WebSockets.Connection import Connection  #15 (line in Cocon
 from prelude.Network.WebSockets.Connection import _connection  #15 (line in Coconut source)
 from prelude.Network.WebSockets.Connection.Options import ConnectionOptions  #16 (line in Coconut source)
 from prelude.Network.WebSockets.Connection.Options import defaultConnectionOptions  #16 (line in Coconut source)
-from prelude.Network.WebSockets.Http import ConnectionTimeout  #17 (line in Coconut source)
-from prelude.Network.WebSockets.Http import Headers  #17 (line in Coconut source)
-from prelude.Network.WebSockets.Http import OtherHandshakeException  #17 (line in Coconut source)
-from prelude.Network.WebSockets.Http import RequestHead  #17 (line in Coconut source)
-from prelude.Network.WebSockets.Http import _read_response_head  #17 (line in Coconut source)
-from prelude.Network.WebSockets.Http import encodeRequestHead  #17 (line in Coconut source)
-from prelude.Network.WebSockets.Hybi13 import createRequest  #25 (line in Coconut source)
-from prelude.Network.WebSockets.Hybi13 import finishResponse  #25 (line in Coconut source)
-from prelude.Network.WebSockets.Stream import Stream  #26 (line in Coconut source)
-from prelude.Network.WebSockets.Stream import close  #26 (line in Coconut source)
-from prelude.Network.WebSockets.Stream import makeSocketStream  #26 (line in Coconut source)
-from prelude.Network.WebSockets.Stream import write  #26 (line in Coconut source)
-from prelude.Network.WebSockets.Types import ClientConnection  #27 (line in Coconut source)
-from prelude.Network.WebSockets.Types import ConnectionClosed  #27 (line in Coconut source)
+from prelude.Network.WebSockets.Http import ConnectionTimeout  #20 (line in Coconut source)
+from prelude.Network.WebSockets.Http import Headers  #20 (line in Coconut source)
+from prelude.Network.WebSockets.Http import OtherHandshakeException  #20 (line in Coconut source)
+from prelude.Network.WebSockets.Http import RequestHead  #20 (line in Coconut source)
+from prelude.Network.WebSockets.Http import _read_response_head  #20 (line in Coconut source)
+from prelude.Network.WebSockets.Http import encodeRequestHead  #20 (line in Coconut source)
+from prelude.Network.WebSockets.Hybi13 import createRequest  #28 (line in Coconut source)
+from prelude.Network.WebSockets.Hybi13 import finishResponse  #28 (line in Coconut source)
+from prelude.Network.WebSockets.Stream import Stream  #29 (line in Coconut source)
+from prelude.Network.WebSockets.Stream import close  #29 (line in Coconut source)
+from prelude.Network.WebSockets.Stream import makeSocketStream  #29 (line in Coconut source)
+from prelude.Network.WebSockets.Stream import write  #29 (line in Coconut source)
+from prelude.Network.WebSockets.Types import ClientConnection  #30 (line in Coconut source)
+from prelude.Network.WebSockets.Types import ConnectionClosed  #30 (line in Coconut source)
 
 
 #: type ClientApp a = Connection -> IO a
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #31 (line in Coconut source)
-if TYPE_CHECKING:  #31 (line in Coconut source)
-    ClientApp = _coconut.TypeAliasType("ClientApp", '_coconut.typing.Callable[[Connection], IO[_coconut_typevar_A_0]]', type_params=(_coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  #31 (line in Coconut source)
-else:  #31 (line in Coconut source)
-    ClientApp = _coconut_type_alias('ClientApp', '_coconut.typing.Callable[[Connection], IO[_coconut_typevar_A_0]]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #31 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #34 (line in Coconut source)
+if TYPE_CHECKING:  #34 (line in Coconut source)
+    ClientApp = _coconut.TypeAliasType("ClientApp", '_coconut.typing.Callable[[Connection], IO[_coconut_typevar_A_0]]', type_params=(_coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  #34 (line in Coconut source)
+else:  #34 (line in Coconut source)
+    ClientApp = _coconut_type_alias('ClientApp', '_coconut.typing.Callable[[Connection], IO[_coconut_typevar_A_0]]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #34 (line in Coconut source)
 
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #34 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #37 (line in Coconut source)
 
-@_coconut_tco  #34 (line in Coconut source)
-def runClient(host: str, port: int, path: str, app: ClientApp[_coconut_typevar_A_1]) -> IO[_coconut_typevar_A_1]:  #34 (line in Coconut source)
+@_coconut_tco  #37 (line in Coconut source)
+def runClient(host: str, port: int, path: str, app: ClientApp[_coconut_typevar_A_1]) -> IO[_coconut_typevar_A_1]:  #37 (line in Coconut source)
     """
     runClient :: String -> Int -> String -> ClientApp a -> IO a
     -- connects, and closes the connection when the application's done
-    """  #38 (line in Coconut source)
-    return _coconut_tail_call_of(runClientWith)(host, port, path, defaultConnectionOptions, [], app)  #39 (line in Coconut source)
+    """  #41 (line in Coconut source)
+    return _coconut_tail_call_of(runClientWith)(host, port, path, defaultConnectionOptions, [], app)  #42 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runClient)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runClient)  #37 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #42 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #45 (line in Coconut source)
 
-@_coconut_tco  #42 (line in Coconut source)
-def runClientWith(  #42 (line in Coconut source)
-    host: str, port: int, path: str, options: ConnectionOptions, headers: Headers, app: ClientApp[_coconut_typevar_A_2]  #43 (line in Coconut source)
-    ) -> IO[_coconut_typevar_A_2]:  #44 (line in Coconut source)
+@_coconut_tco  #45 (line in Coconut source)
+def runClientWith(  #45 (line in Coconut source)
+    host: str,  #46 (line in Coconut source)
+    port: int,  #47 (line in Coconut source)
+    path: str,  #48 (line in Coconut source)
+    options: ConnectionOptions,  #49 (line in Coconut source)
+    headers: Headers,  #50 (line in Coconut source)
+    app: ClientApp[_coconut_typevar_A_2]  #51 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_2]:  #52 (line in Coconut source)
     """
     runClientWith :: String -> Int -> String -> ConnectionOptions -> Headers -> ClientApp a -> IO a
-    """  #47 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(  #48 (line in Coconut source)
-        IO(lambda: _connect(host, port, options.connectionTimeout)),  #49 (line in Coconut source)
-        lambda sock: IO(sock.close),  #50 (line in Coconut source)
-        lambda sock: runClientWithSocket(  #51 (line in Coconut source)
-            sock, host if port == 80 else f"{host}:{port}", path or "/", options, headers, app))  #52 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(  #56 (line in Coconut source)
+        IO(lambda: _connect(host, port, options.connectionTimeout)),  #57 (line in Coconut source)
+        lambda sock: IO(sock.close),  #58 (line in Coconut source)
+        lambda sock: runClientWithSocket(  #59 (line in Coconut source)
+            sock,  #60 (line in Coconut source)
+            host if port == 80 else f"{host}:{port}",  #61 (line in Coconut source)
+            path or "/",  #62 (line in Coconut source)
+            options,  #63 (line in Coconut source)
+            headers,  #64 (line in Coconut source)
+            app))  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runClientWith)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runClientWith)  #45 (line in Coconut source)
 
 
-def _connect(host: str, port: int, seconds: int) -> T.Any:  #57 (line in Coconut source)
-    try:  #58 (line in Coconut source)
-        return _H.connect_tcp(host, port, seconds)  #59 (line in Coconut source)
-    except _socket.timeout:  #60 (line in Coconut source)
-        raise ConnectionTimeout() from None  #61 (line in Coconut source)
+def _connect(host: str, port: int, seconds: int) -> T.Any:  #70 (line in Coconut source)
+    try:  #71 (line in Coconut source)
+        return _H.connect_tcp(host, port, seconds)  #72 (line in Coconut source)
+    except _socket.timeout:  #73 (line in Coconut source)
+        raise ConnectionTimeout() from None  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_connect)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_connect)  #70 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #64 (line in Coconut source)
-
-@_coconut_tco  #64 (line in Coconut source)
-def runClientWithSocket(  #64 (line in Coconut source)
-    sock: T.Any, host: str, path: str, options: ConnectionOptions, headers: Headers, app: ClientApp[_coconut_typevar_A_3]  #65 (line in Coconut source)
-    ) -> IO[_coconut_typevar_A_3]:  #66 (line in Coconut source)
-    """
-    runClientWithSocket :: Socket -> String -> String -> ConnectionOptions -> Headers -> ClientApp a -> IO a
-    """  #69 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(  #70 (line in Coconut source)
-        IO(lambda: makeSocketStream(sock)),  #71 (line in Coconut source)
-        close,  #72 (line in Coconut source)
-        lambda stream: runClientWithStream(stream, host, path, options, headers, app))  #73 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runClientWithSocket)  #64 (line in Coconut source)
-
-
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #77 (line in Coconut source)
 
 @_coconut_tco  #77 (line in Coconut source)
-def runClientWithStream(  #77 (line in Coconut source)
-    stream: Stream, host: str, path: str, options: ConnectionOptions, headers: Headers, app: ClientApp[_coconut_typevar_A_4]  #78 (line in Coconut source)
-    ) -> IO[_coconut_typevar_A_4]:  #79 (line in Coconut source)
+def runClientWithSocket(  #77 (line in Coconut source)
+    sock: T.Any,  #78 (line in Coconut source)
+    host: str,  #79 (line in Coconut source)
+    path: str,  #80 (line in Coconut source)
+    options: ConnectionOptions,  #81 (line in Coconut source)
+    headers: Headers,  #82 (line in Coconut source)
+    app: ClientApp[_coconut_typevar_A_3]  #83 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_3]:  #84 (line in Coconut source)
+    """
+    runClientWithSocket :: Socket -> String -> String -> ConnectionOptions -> Headers -> ClientApp a -> IO a
+    """  #87 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(  #88 (line in Coconut source)
+        IO(lambda: makeSocketStream(sock)),  #89 (line in Coconut source)
+        close,  #90 (line in Coconut source)
+        lambda stream: runClientWithStream(stream, host, path, options, headers, app))  #91 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runClientWithSocket)  #77 (line in Coconut source)
+
+
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #95 (line in Coconut source)
+
+@_coconut_tco  #95 (line in Coconut source)
+def runClientWithStream(  #95 (line in Coconut source)
+    stream: Stream,  #96 (line in Coconut source)
+    host: str,  #97 (line in Coconut source)
+    path: str,  #98 (line in Coconut source)
+    options: ConnectionOptions,  #99 (line in Coconut source)
+    headers: Headers,  #100 (line in Coconut source)
+    app: ClientApp[_coconut_typevar_A_4]  #101 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_4]:  #102 (line in Coconut source)
     """
     runClientWithStream :: Stream -> String -> String -> ConnectionOptions -> Headers -> ClientApp a -> IO a
-    """  #82 (line in Coconut source)
-    return _coconut_tail_call_of(newClientConnection(stream, host, path, options, headers).__bind__)(app)  #83 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_tail_call_of(newClientConnection(stream, host, path, options, headers).__bind__)(app)  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runClientWithStream)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runClientWithStream)  #95 (line in Coconut source)
 
 
-@do  #86 (line in Coconut source)
-async def newClientConnection(  #87 (line in Coconut source)
-    stream: Stream, host: str, path: str, options: ConnectionOptions, headers: Headers  #88 (line in Coconut source)
-    ) -> IO[Connection]:  #89 (line in Coconut source)
+@do  #109 (line in Coconut source)
+async def newClientConnection(  #110 (line in Coconut source)
+    stream: Stream,  #111 (line in Coconut source)
+    host: str,  #112 (line in Coconut source)
+    path: str,  #113 (line in Coconut source)
+    options: ConnectionOptions,  #114 (line in Coconut source)
+    headers: Headers  #115 (line in Coconut source)
+    ) -> IO[Connection]:  #116 (line in Coconut source)
     """
     newClientConnection :: Stream -> String -> String -> ConnectionOptions -> Headers -> IO Connection
     -- asks for a WebSocket, over something that's connected already
-    """  #93 (line in Coconut source)
-    request = await createRequest(host.encode(), path.encode(), False, headers)  #94 (line in Coconut source)
-    await write(stream, encodeRequestHead(request))  #95 (line in Coconut source)
-    await checkServerResponse(stream, request)  #96 (line in Coconut source)
-    return streamToClientConnection(stream, options)  #97 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    request = await createRequest(host.encode(), path.encode(), False, headers)  #121 (line in Coconut source)
+    await write(stream, encodeRequestHead(request))  #122 (line in Coconut source)
+    await checkServerResponse(stream, request)  #123 (line in Coconut source)
+    return streamToClientConnection(stream, options)  #124 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newClientConnection)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newClientConnection)  #109 (line in Coconut source)
 
 
-@_coconut_tco  #100 (line in Coconut source)
-def checkServerResponse(stream: Stream, request: RequestHead) -> IO[Unit]:  #100 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
+def checkServerResponse(stream: Stream, request: RequestHead) -> IO[Unit]:  #127 (line in Coconut source)
     """
     checkServerResponse :: Stream -> RequestHead -> IO ()
     -- throws a HandshakeException if the server didn't agree
-    """  #104 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(IO(lambda: _check_response(stream, request)), IO.__pure__(()))  #105 (line in Coconut source)
+    """  #131 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(IO(lambda: _check_response(stream, request)), IO.__pure__(()))  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkServerResponse)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkServerResponse)  #127 (line in Coconut source)
 
 
-def _check_response(stream: Stream, request: RequestHead) -> None:  #108 (line in Coconut source)
-    try:  #109 (line in Coconut source)
-        response = _read_response_head(stream)  #110 (line in Coconut source)
-    except ConnectionClosed:  #111 (line in Coconut source)
-        raise OtherHandshakeException(  #112 (line in Coconut source)
-            "Network.WebSockets.Client.newClientConnection: no handshake response from server"  #113 (line in Coconut source)
-            ) from None  #114 (line in Coconut source)
-    finishResponse(request, response)  #115 (line in Coconut source)
+def _check_response(stream: Stream, request: RequestHead) -> None:  #135 (line in Coconut source)
+    try:  #136 (line in Coconut source)
+        response = _read_response_head(stream)  #137 (line in Coconut source)
+    except ConnectionClosed:  #138 (line in Coconut source)
+        raise OtherHandshakeException(  #139 (line in Coconut source)
+            "Network.WebSockets.Client.newClientConnection: no handshake response from server"  #140 (line in Coconut source)
+            ) from None  #141 (line in Coconut source)
+    finishResponse(request, response)  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_response)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_response)  #135 (line in Coconut source)
 
 
-@_coconut_tco  #118 (line in Coconut source)
-def streamToClientConnection(stream: Stream, options: ConnectionOptions) -> IO[Connection]:  #118 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
+def streamToClientConnection(  #145 (line in Coconut source)
+    stream: Stream,  #146 (line in Coconut source)
+    options: ConnectionOptions  #147 (line in Coconut source)
+    ) -> IO[Connection]:  #148 (line in Coconut source)
     """
     streamToClientConnection :: Stream -> ConnectionOptions -> IO Connection
     -- a connection that the server has agreed to already
-    """  #122 (line in Coconut source)
-    return _coconut_tail_call_of(_connection)(ClientConnection(), options, [], stream)  #123 (line in Coconut source)
+    """  #152 (line in Coconut source)
+    return _coconut_tail_call_of(_connection)(ClientConnection(), options, [], stream)  #153 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(streamToClientConnection)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(streamToClientConnection)  #145 (line in Coconut source)
 
 
-__all__ = [  #126 (line in Coconut source)
-    "runClient",  #127 (line in Coconut source)
-    "runClientWith",  #128 (line in Coconut source)
-    "runClientWithSocket",  #129 (line in Coconut source)
-    "runClientWithStream",  #130 (line in Coconut source)
-    "checkServerResponse",  #131 (line in Coconut source)
-    "streamToClientConnection",  #132 (line in Coconut source)
-    "ClientApp",  #133 (line in Coconut source)
-    "newClientConnection"]  #134 (line in Coconut source)
+__all__ = [  #156 (line in Coconut source)
+    "runClient",  #157 (line in Coconut source)
+    "runClientWith",  #158 (line in Coconut source)
+    "runClientWithSocket",  #159 (line in Coconut source)
+    "runClientWithStream",  #160 (line in Coconut source)
+    "checkServerResponse",  #161 (line in Coconut source)
+    "streamToClientConnection",  #162 (line in Coconut source)
+    "ClientApp",  #163 (line in Coconut source)
+    "newClientConnection"]  #164 (line in Coconut source)

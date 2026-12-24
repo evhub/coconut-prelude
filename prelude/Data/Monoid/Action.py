@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6ae69cf3
+# __coconut_hash__ = 0x79d0a9ee
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Monoid/Action.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -506,68 +506,69 @@ class Regular(_coconut_data_fields_Regular[_coconut_typevar_M_0], Wrapper, _coco
 
     @_coconut_tco  #57 (line in Coconut source)
     def __difference__(self, other: Regular[_coconut_typevar_M_0]) -> _coconut_typevar_M_0:  #57 (line in Coconut source)
-        return _coconut_tail_call_of(mappend)(self.getRegular, T.cast(T.Any, inv(other.getRegular)))  #57 (line in Coconut source)
+        return _coconut_tail_call_of(mappend)(  #57 (line in Coconut source)
+            self.getRegular, T.cast(T.Any, inv(other.getRegular)))  #58 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getRegular',))  #57 (line in Coconut source)
 
-_coconut_typevar_M_1 = _coconut.typing.TypeVar("_coconut_typevar_M_1", infer_variance=True)  #60 (line in Coconut source)
-if TYPE_CHECKING:  #60 (line in Coconut source)
-    class _coconut_data_fields_Conjugate(_coconut.typing.Tuple['_coconut_typevar_M_1'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_M_1]):  #60 (line in Coconut source)
-        __match_args__ = ('getConjugate',)  #60 (line in Coconut source)
-        def __new__(cls, getConjugate: '_coconut_typevar_M_1'):  #60 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #60 (line in Coconut source)
-        @_coconut.property  #60 (line in Coconut source)
-        def getConjugate(self) -> '_coconut_typevar_M_1':  #60 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #60 (line in Coconut source)
-else:  #60 (line in Coconut source)
-    class _coconut_data_fields_Conjugate(_coconut.typing.NamedTuple("Conjugate", [("getConjugate", '_coconut_typevar_M_1')]), _coconut.typing.Generic[_coconut_typevar_M_1]):  #60 (line in Coconut source)
-        __slots__ = ()  #60 (line in Coconut source)
-class Conjugate(_coconut_data_fields_Conjugate[_coconut_typevar_M_1], Wrapper, _coconut.typing.Generic[_coconut_typevar_M_1]):  #60 (line in Coconut source)
+_coconut_typevar_M_1 = _coconut.typing.TypeVar("_coconut_typevar_M_1", infer_variance=True)  #62 (line in Coconut source)
+if TYPE_CHECKING:  #62 (line in Coconut source)
+    class _coconut_data_fields_Conjugate(_coconut.typing.Tuple['_coconut_typevar_M_1'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_M_1]):  #62 (line in Coconut source)
+        __match_args__ = ('getConjugate',)  #62 (line in Coconut source)
+        def __new__(cls, getConjugate: '_coconut_typevar_M_1'):  #62 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #62 (line in Coconut source)
+        @_coconut.property  #62 (line in Coconut source)
+        def getConjugate(self) -> '_coconut_typevar_M_1':  #62 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #62 (line in Coconut source)
+else:  #62 (line in Coconut source)
+    class _coconut_data_fields_Conjugate(_coconut.typing.NamedTuple("Conjugate", [("getConjugate", '_coconut_typevar_M_1')]), _coconut.typing.Generic[_coconut_typevar_M_1]):  #62 (line in Coconut source)
+        __slots__ = ()  #62 (line in Coconut source)
+class Conjugate(_coconut_data_fields_Conjugate[_coconut_typevar_M_1], Wrapper, _coconut.typing.Generic[_coconut_typevar_M_1]):  #62 (line in Coconut source)
     """
     newtype Conjugate m = Conjugate {getConjugate :: m}
     -- what's acted on by joining to both sides, with the inverse on the right
-    """  #64 (line in Coconut source)
+    """  #66 (line in Coconut source)
 
-    __slots__ = ()  #60 (line in Coconut source)
-    _coconut_is_data = True  #60 (line in Coconut source)
-    __match_args__ = ('getConjugate',)  #60 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #60 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #60 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #60 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #60 (line in Coconut source)
-    def __eq__(self, other):  #60 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #60 (line in Coconut source)
-    def __hash__(self):  #60 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #60 (line in Coconut source)
-    if not TYPE_CHECKING:  #60 (line in Coconut source)
-        getConjugate: _coconut_typevar_M_1  #60 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #60 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #60 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #60 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #60 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #60 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getConjugate,) = _coconut.data_field_getters(1)  #60 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #60 (line in Coconut source)
+    __slots__ = ()  #62 (line in Coconut source)
+    _coconut_is_data = True  #62 (line in Coconut source)
+    __match_args__ = ('getConjugate',)  #62 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #62 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #62 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #62 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #62 (line in Coconut source)
+    def __eq__(self, other):  #62 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #62 (line in Coconut source)
+    def __hash__(self):  #62 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #62 (line in Coconut source)
+    if not TYPE_CHECKING:  #62 (line in Coconut source)
+        getConjugate: _coconut_typevar_M_1  #62 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #62 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #62 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #62 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #62 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #62 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getConjugate,) = _coconut.data_field_getters(1)  #62 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #62 (line in Coconut source)
 
-    def __actedOnBy__(self, m: _coconut_typevar_M_1) -> Conjugate[_coconut_typevar_M_1]:  #66 (line in Coconut source)
-        return Conjugate(mappend(mappend(m, self.getConjugate), T.cast(T.Any, inv(m))))  #67 (line in Coconut source)
+    def __actedOnBy__(self, m: _coconut_typevar_M_1) -> Conjugate[_coconut_typevar_M_1]:  #68 (line in Coconut source)
+        return Conjugate(mappend(mappend(m, self.getConjugate), T.cast(T.Any, inv(m))))  #69 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getConjugate',))  #67 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getConjugate',))  #69 (line in Coconut source)
 
-@_coconut_tco  #70 (line in Coconut source)
-def difference(x: T.Any, y: T.Any) -> T.Any:  #70 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def difference(x: T.Any, y: T.Any) -> T.Any:  #72 (line in Coconut source)
     """
     difference :: Torsor m s => s -> s -> m
     -- what takes y to x: act(difference(x, y), y) == x
-    """  #74 (line in Coconut source)
-    return _coconut_tail_call_of(method(x, "__difference__"))(y)  #75 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    return _coconut_tail_call_of(method(x, "__difference__"))(y)  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(difference)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(difference)  #72 (line in Coconut source)
 
 
-__all__ = ["act", "Regular", "Conjugate", "difference"]  #78 (line in Coconut source)
+__all__ = ["act", "Regular", "Conjugate", "difference"]  #80 (line in Coconut source)

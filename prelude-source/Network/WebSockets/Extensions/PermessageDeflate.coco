@@ -38,8 +38,16 @@ from prelude.Network.WebSockets.Types import (
 def _to_header(deflate: PermessageDeflate) -> bytes =
     """The header that says what the server chose."""
     encodeExtensionDescriptions([ExtensionDescription(b"permessage-deflate", [
-        *([(b"server_no_context_takeover", nothing)] if deflate.serverNoContextTakeover else []),
-        *([(b"client_no_context_takeover", nothing)] if deflate.clientNoContextTakeover else []),
+        *(
+            [(b"server_no_context_takeover", nothing)]
+            if deflate.serverNoContextTakeover
+            else []
+        ),
+        *(
+            [(b"client_no_context_takeover", nothing)]
+            if deflate.clientNoContextTakeover
+            else []
+        ),
         *_bits(b"server_max_window_bits", deflate.serverMaxWindowBits),
         *_bits(b"client_max_window_bits", deflate.clientMaxWindowBits),
     ])])
@@ -50,7 +58,9 @@ def _bits(name: bytes, bits: int) -> T.List[ExtensionParam] =
 
 
 def negotiateDeflate(
-    limit: SizeLimit, ours: Maybe[PermessageDeflate], offers: ExtensionDescriptions
+    limit: SizeLimit,
+    ours: Maybe[PermessageDeflate],
+    offers: ExtensionDescriptions,
 ) -> Either[str, Extension] =
     """
     negotiateDeflate :: SizeLimit -> Maybe PermessageDeflate -> ExtensionDescriptions -> Either String Extension
@@ -63,7 +73,10 @@ type _Chosen = (T.List[bytes]; Maybe[PermessageDeflate])
 
 
 case def _choose:
-    type(ours: Maybe[PermessageDeflate], offers: ExtensionDescriptions) -> Either[str, _Chosen]
+    type(
+        ours: Maybe[PermessageDeflate],
+        offers: ExtensionDescriptions,
+    ) -> Either[str, _Chosen]
     case(Just(ours), [offer, *rest]):
         if offer.extName == b"x-webkit-deflate-frame":
             return Right(([b"x-webkit-deflate-frame"], Just(ours)))
@@ -76,9 +89,16 @@ case def _choose:
 
 
 case def _with_param:
-    type(deflate: PermessageDeflate, param: ExtensionParam) -> Either[str, PermessageDeflate]
-    case(deflate, (b"server_no_context_takeover", _)) = Right(deflate._replace(serverNoContextTakeover=True))
-    case(deflate, (b"client_no_context_takeover", _)) = Right(deflate._replace(clientNoContextTakeover=True))
+    type(
+        deflate: PermessageDeflate,
+        param: ExtensionParam,
+    ) -> Either[str, PermessageDeflate]
+    case(deflate, (b"server_no_context_takeover", _)) = Right(
+        deflate._replace(serverNoContextTakeover=True)
+    )
+    case(deflate, (b"client_no_context_takeover", _)) = Right(
+        deflate._replace(clientNoContextTakeover=True)
+    )
     case(deflate, (b"server_max_window_bits", bits)) =
         \fmap(n => deflate._replace(serverMaxWindowBits=n), _parse_window(bits))
     case(deflate, (b"client_max_window_bits", bits)) =
@@ -92,15 +112,24 @@ case def _parse_window:
     case(Just(bits)):
         if not bits.isdigit():
             return Left(f"Can't parse window: {bits!r}")
-        return Right(int(bits)) if 8 <= int(bits) <= 15 else Left(f"Window out of bounds: {int(bits)}")
+        return (
+            Right(int(bits))
+            if 8 <= int(bits) <= 15
+            else Left(f"Window out of bounds: {int(bits)}")
+        )
 
 
 case def _extension:
     type(limit: SizeLimit, chosen: _Chosen) -> Extension
     case(limit, (headers, deflate)) = Extension(
         [(mk(b"Sec-WebSocket-Extensions"), header) for header in headers],
-        read => \fmap(inflate => read `bind` mapM$(inflate), makeMessageInflater(limit, deflate)),
-        write => \fmap(compress => (messages => mapM(compress, messages) `bind` write), makeMessageDeflater(deflate)),
+        read => \fmap(
+            inflate => read `bind` mapM$(inflate), makeMessageInflater(limit, deflate)
+        ),
+        write => \fmap(
+            compress => (messages => mapM(compress, messages) `bind` write),
+            makeMessageDeflater(deflate),
+        ),
     )
 
 
@@ -129,7 +158,11 @@ case def _with_payload:
 
 def _keeping[A](start: () -> A, takeover: bool) -> IO[IO[A]] =
     """What gives the state to go on with for each message: the same one, or a new one."""
-    IO(start) `bind` (state => IO.__pure__(IO(() => state))) if takeover else IO.__pure__(IO(start))
+    (
+        IO(start) `bind` (state => IO.__pure__(IO(() => state)))
+        if takeover
+        else IO.__pure__(IO(start))
+    )
 
 
 case def makeMessageDeflater:
@@ -145,7 +178,9 @@ case def makeMessageDeflater:
             _keeping(start, not deflate.serverNoContextTakeover),
         ) where:
             start = () => _zlib.compressobj(
-                deflate.pdCompressionLevel, _zlib.DEFLATED, _window(deflate.serverMaxWindowBits)
+                deflate.pdCompressionLevel,
+                _zlib.DEFLATED,
+                _window(deflate.serverMaxWindowBits),
             )
 
 
@@ -162,13 +197,21 @@ case def makeMessageInflater:
     makeMessageInflater :: SizeLimit -> Maybe PermessageDeflate -> IO (Message -> IO Message)
     -- the inverse, which stops at a message that's too large when it's decompressed
     """
-    type(limit: SizeLimit, deflate: Maybe[PermessageDeflate]) -> IO[Message -> IO[Message]]
+    type(
+        limit: SizeLimit,
+        deflate: Maybe[PermessageDeflate],
+    ) -> IO[Message -> IO[Message]]
     case(_, Nothing()) = IO.__pure__(message => IO(() => _reject(message)))
     case(limit, Just(deflate)) =
         \fmap(
-            decompressor => (message => decompressor `bind` (state => IO(() => _inflated(limit, state, message)))),
+            decompressor => (
+                message => decompressor `bind` (
+                    state => IO(() => _inflated(limit, state, message))
+                )
+            ),
             _keeping(
-                () => _zlib.decompressobj(_window(deflate.clientMaxWindowBits)), not deflate.clientNoContextTakeover
+                () => _zlib.decompressobj(_window(deflate.clientMaxWindowBits)),
+                not deflate.clientNoContextTakeover,
             ),
         )
 
@@ -176,7 +219,12 @@ case def makeMessageInflater:
 case def _inflated:
     type(limit: SizeLimit, state: T.Any, message: Message) -> Message
     case(limit, state, Data(message, True, rsv2, rsv3)) =
-        Data(_with_payload(message, _inflate(limit, state, message.payload + _TAIL)), False, rsv2, rsv3)
+        Data(
+            _with_payload(message, _inflate(limit, state, message.payload + _TAIL)),
+            False,
+            rsv2,
+            rsv3,
+        )
     case(_, _, message) = message
 
 

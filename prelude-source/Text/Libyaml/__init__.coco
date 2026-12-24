@@ -104,14 +104,18 @@ def decodeMarked(document: bytes | str) -> ConduitT[T.Any, MarkedEvent, Unit] =
     yieldMany(parse_marked(_text(document)) if document else [])
 
 
-def _events(document: bytes | str) -> Event$[] = parse(_text(document)) if document else []
+def _events(document: bytes | str) -> Event$[] = (
+    parse(_text(document)) if document else []
+)
 
 
 case def _text:
     """The text of a document, which can be in UTF-16 if it starts with a byte order mark."""
     type(document: bytes | str) -> str
     case(document `isinstance` str) = document
-    case(document if document.startswith((b"\xff\xfe", b"\xfe\xff"))) = _decoded(document, "utf-16")
+    case(
+        document if document.startswith((b"\xff\xfe", b"\xfe\xff"))
+    ) = _decoded(document, "utf-16")
     case(document) = _decoded(document, "utf-8")
 
 
@@ -179,7 +183,9 @@ def encodeFile(path: str) -> ConduitT[Event, T.Any, Unit] =
     encodeFileWith(defaultFormatOptions, path)
 
 
-def _write_file(path: str, document: bytes) -> IO[Unit] = IO(() => _write_bytes(path, document))
+def _write_file(path: str, document: bytes) -> IO[Unit] = IO(
+    () => _write_bytes(path, document)
+)
 
 
 def _write_bytes(path: str, document: bytes) -> Unit:

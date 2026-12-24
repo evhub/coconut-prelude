@@ -6,8 +6,24 @@ function, whose outputs are drawn.
 """
 
 from prelude import *  # NOQA
-from prelude.Codec.Picture import generateImage, Image, LoopingForever, PixelRGB8, writeGifAnimation
-from prelude.FRP.Yampa import constant, deltaEncode, edge, embed, integral, proc, SF, switch, tagWith
+from prelude.Codec.Picture import (
+    generateImage,
+    Image,
+    LoopingForever,
+    PixelRGB8,
+    writeGifAnimation,
+)
+from prelude.FRP.Yampa import (
+    constant,
+    deltaEncode,
+    edge,
+    embed,
+    integral,
+    proc,
+    SF,
+    switch,
+    tagWith,
+)
 from prelude.System.Environment import getArgs
 
 type Point = (float; float)
@@ -33,7 +49,9 @@ def bouncing(height: float, speed: float) -> SF[(;), float]:
         landed = await edge(new_height <= 0 and new_speed < 0)
         return (max(0.0, new_height), landed)
 
-    return switch(falling, _ => bouncing(0.0, rebound) if rebound > 0.3 else constant(0.0))
+    return switch(
+        falling, _ => bouncing(0.0, rebound) if rebound > 0.3 else constant(0.0)
+    )
 
 
 def crossing(place: float, speed: float) -> SF[(;), float]:
@@ -63,10 +81,14 @@ def drawn(scale: int, places: Point[]) -> Image[PixelRGB8]:
     def pixel(i: int, j: int) -> PixelRGB8:
         x, y = (i + 0.5) / scale - RADIUS, HEIGHT - (j + 0.5) / scale - RADIUS
         for_ball = [
-            color for color, (at, height) in zip(COLORS, places) if (x - at) ** 2 + (y - height) ** 2 < RADIUS**2
+            color
+            for color, (at, height) in zip(COLORS, places)
+            if (x - at) ** 2 + (y - height) ** 2 < RADIUS**2
         ]
         # (a shadow gets smaller as its ball goes up)
-        is_shaded = y < 0.04 - RADIUS and any(abs(x - at) < RADIUS * (1.2 - height / HEIGHT) for at, height in places)
+        is_shaded = y < 0.04 - RADIUS and any(
+            abs(x - at) < RADIUS * (1.2 - height / HEIGHT) for at, height in places
+        )
         return for_ball[0] if for_ball else SHADOW if is_shaded else SKY
 
     return generateImage(pixel, int(WIDTH * scale), int(HEIGHT * scale))

@@ -9,7 +9,15 @@ from prelude.base.foldable import toList
 from prelude.base.types import Maybe, maybe
 from prelude.Data.Machine.Is import Is
 from prelude.Data.Machine.Process import _giving, feedTo, taking
-from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, stopped
+from prelude.Data.Machine.Type import (
+    Acting,
+    Await,
+    Later,
+    MachineT,
+    Yield,
+    acting,
+    stopped,
+)
 
 #: type Source b = forall k. Machine k b
 type Source[B] = MachineT[T.Any, B]

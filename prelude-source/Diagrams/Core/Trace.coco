@@ -35,7 +35,9 @@ data Trace(hits: T.Tuple[_Hits, ...]):
     @staticmethod
     def __mempty__() -> Trace = emptyTrace
 
-    def _changed(self, func: _Hits -> _Hits) -> Trace = Trace((func(self._all_hits),)) if self.hits else self
+    def _changed(self, func: _Hits -> _Hits) -> Trace = (
+        Trace((func(self._all_hits),)) if self.hits else self
+    )
 
     def _all_hits(self, px: float, py: float, vx: float, vy: float) -> T.List[float] =
         [s for hits in self.hits for s in hits(px, py, vx, vy)]
@@ -97,7 +99,9 @@ def getRayTrace(x: T.Any) -> Trace =
     getRayTrace :: Traced a => a -> Trace (V a) (N a)
     -- without what's behind the point
     """
-    getTrace(x)._changed(hits => (px, py, vx, vy) => [s for s in hits(px, py, vx, vy) if s >= 0])
+    getTrace(x)._changed(
+        hits => (px, py, vx, vy) => [s for s in hits(px, py, vx, vy) if s >= 0]
+    )
 
 
 def traceV(p: Point, v: Vector, x: T.Any) -> Maybe[Vector] =

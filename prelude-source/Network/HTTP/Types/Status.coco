@@ -18,7 +18,9 @@ data Status(statusCode: int, statusMessage: bytes = b""):
 
     __record_syntax__ = True
 
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` Status and self.statusCode == other.statusCode
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` Status and self.statusCode == other.statusCode
+    )
 
     def __ne__(self, other: T.Any) -> bool = not self == other
 

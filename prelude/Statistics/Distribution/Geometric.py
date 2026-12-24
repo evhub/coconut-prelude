@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x653e1a3c
+# __coconut_hash__ = 0x5578fdfd
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Geometric.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -109,229 +109,230 @@ from prelude.Statistics.Distribution import entropy  #14 (line in Coconut source
 from prelude.Statistics.Distribution import logProbability  #14 (line in Coconut source)
 from prelude.Statistics.Distribution import probability  #14 (line in Coconut source)
 from prelude.Statistics.Distribution import variance  #14 (line in Coconut source)
-from prelude.Statistics.Internal import required  #17 (line in Coconut source)
-from prelude.Statistics.Internal import shown  #17 (line in Coconut source)
-from prelude.System.Random.MWC.Distributions import geometric0 as _geometric0  #18 (line in Coconut source)
-from prelude.System.Random.MWC.Distributions import geometric1 as _geometric1  #18 (line in Coconut source)
+from prelude.Statistics.Internal import required  #23 (line in Coconut source)
+from prelude.Statistics.Internal import shown  #23 (line in Coconut source)
+from prelude.System.Random.MWC.Distributions import geometric0 as _geometric0  #24 (line in Coconut source)
+from prelude.System.Random.MWC.Distributions import geometric1 as _geometric1  #24 (line in Coconut source)
 
 
-class GeometricDistribution(_coconut.typing.NamedTuple("GeometricDistribution", [("gdSuccess", 'float')]), DiscreteDistr):  #21 (line in Coconut source)
+class GeometricDistribution(_coconut.typing.NamedTuple("GeometricDistribution", [("gdSuccess", 'float')]), DiscreteDistr):  #30 (line in Coconut source)
     """
     newtype GeometricDistribution = GD {gdSuccess :: Double}
-    """  #24 (line in Coconut source)
+    """  #33 (line in Coconut source)
 
-    __slots__ = ()  #21 (line in Coconut source)
-    _coconut_is_data = True  #21 (line in Coconut source)
-    __match_args__ = ('gdSuccess',)  #21 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #21 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #21 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #21 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
-    def __eq__(self, other):  #21 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
-    def __hash__(self):  #21 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
-    if not TYPE_CHECKING:  #21 (line in Coconut source)
-        gdSuccess: float  #21 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #21 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (gdSuccess,) = _coconut.data_field_getters(1)  #21 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
+    __slots__ = ()  #30 (line in Coconut source)
+    _coconut_is_data = True  #30 (line in Coconut source)
+    __match_args__ = ('gdSuccess',)  #30 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #30 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #30 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #30 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #30 (line in Coconut source)
+    def __eq__(self, other):  #30 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
+    def __hash__(self):  #30 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #30 (line in Coconut source)
+    if not TYPE_CHECKING:  #30 (line in Coconut source)
+        gdSuccess: float  #30 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #30 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #30 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #30 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (gdSuccess,) = _coconut.data_field_getters(1)  #30 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
 
-    def __probability__(self, n: int) -> float:  #26 (line in Coconut source)
-        _coconut_where_p_0 = self.gdSuccess  #28 (line in Coconut source)
+    def __probability__(self, n: int) -> float:  #35 (line in Coconut source)
+        _coconut_where_p_0 = self.gdSuccess  #37 (line in Coconut source)
 
-        return 0.0 if n < 1 else _coconut_where_p_0 * (1 - _coconut_where_p_0)**(n - 1) if _coconut_where_p_0 >= 0.5 else _coconut_where_p_0 * _math.exp(log1p(-_coconut_where_p_0) * (n - 1))  #27 (line in Coconut source)
-
-
-    def __logProbability__(self, n: int) -> float:  #30 (line in Coconut source)
-        _coconut_where_p_1 = self.gdSuccess  #32 (line in Coconut source)
-
-        return -_math.inf if n < 1 or _coconut_where_p_1 == 1 != n else 0.0 if _coconut_where_p_1 == 1 else _math.log(_coconut_where_p_1) + log1p(-_coconut_where_p_1) * (n - 1)  #31 (line in Coconut source)
+        return 0.0 if n < 1 else _coconut_where_p_0 * (1 - _coconut_where_p_0)**(n - 1) if _coconut_where_p_0 >= 0.5 else _coconut_where_p_0 * _math.exp(log1p(-_coconut_where_p_0) * (n - 1))  #36 (line in Coconut source)
 
 
-    def __cumulative__(self, x: float) -> float:  #34 (line in Coconut source)
-        return (  #35 (line in Coconut source)
-            0.0 if x < 1  #36 (line in Coconut source)
-            else 1.0 if x == _math.inf  #37 (line in Coconut source)
-            else 1 - (1 - self.gdSuccess)**_math.floor(x) if self.gdSuccess >= 0.5  #38 (line in Coconut source)
-            else -expm1(_math.floor(x) * log1p(-self.gdSuccess)))  #39 (line in Coconut source)
+    def __logProbability__(self, n: int) -> float:  #39 (line in Coconut source)
+        _coconut_where_p_1 = self.gdSuccess  #41 (line in Coconut source)
+
+        return -_math.inf if n < 1 or _coconut_where_p_1 == 1 != n else 0.0 if _coconut_where_p_1 == 1 else _math.log(_coconut_where_p_1) + log1p(-_coconut_where_p_1) * (n - 1)  #40 (line in Coconut source)
 
 
-    @_coconut_tco  #42 (line in Coconut source)
-    def __complCumulative__(self, x: float) -> float:  #42 (line in Coconut source)
-        if x < 1:  #44 (line in Coconut source)
-            return 1.0  #44 (line in Coconut source)
-        if x == _math.inf:  #45 (line in Coconut source)
-            return 0.0  #45 (line in Coconut source)
-        if self.gdSuccess >= 0.5:  #46 (line in Coconut source)
-            return (1 - self.gdSuccess)**_math.floor(x)  #46 (line in Coconut source)
-        return _coconut_tail_call_of(_math.exp)(_math.floor(x) * log1p(-self.gdSuccess))  #47 (line in Coconut source)
+    def __cumulative__(self, x: float) -> float:  #43 (line in Coconut source)
+        return (  #44 (line in Coconut source)
+            0.0 if x < 1  #45 (line in Coconut source)
+            else 1.0 if x == _math.inf  #46 (line in Coconut source)
+            else 1 - (1 - self.gdSuccess)**_math.floor(x) if self.gdSuccess >= 0.5  #47 (line in Coconut source)
+            else -expm1(_math.floor(x) * log1p(-self.gdSuccess)))  #48 (line in Coconut source)
 
 
-    def __mean__(self) -> float:  #50 (line in Coconut source)
-        return 1 / self.gdSuccess  #50 (line in Coconut source)
+    @_coconut_tco  #51 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #51 (line in Coconut source)
+        if x < 1:  #53 (line in Coconut source)
+            return 1.0  #53 (line in Coconut source)
+        if x == _math.inf:  #54 (line in Coconut source)
+            return 0.0  #54 (line in Coconut source)
+        if self.gdSuccess >= 0.5:  #55 (line in Coconut source)
+            return (1 - self.gdSuccess)**_math.floor(x)  #55 (line in Coconut source)
+        return _coconut_tail_call_of(_math.exp)(_math.floor(x) * log1p(-self.gdSuccess))  #56 (line in Coconut source)
 
 
-    def __variance__(self) -> float:  #52 (line in Coconut source)
-        return (1 - self.gdSuccess) / self.gdSuccess**2  #52 (line in Coconut source)
+    def __mean__(self) -> float:  #59 (line in Coconut source)
+        return 1 / self.gdSuccess  #59 (line in Coconut source)
 
 
-    def __entropy__(self) -> float:  #54 (line in Coconut source)
-        _coconut_where_p_2 = self.gdSuccess  #56 (line in Coconut source)
-
-        return 0.0 if _coconut_where_p_2 == 1 else -(_coconut_where_p_2 * _math.log(_coconut_where_p_2) + (1 - _coconut_where_p_2) * log1p(-_coconut_where_p_2)) / _coconut_where_p_2  #55 (line in Coconut source)
+    def __variance__(self) -> float:  #61 (line in Coconut source)
+        return (1 - self.gdSuccess) / self.gdSuccess**2  #61 (line in Coconut source)
 
 
-    @_coconut_tco  #58 (line in Coconut source)
-    def __genDiscreteVar__(self, gen: T.Any) -> T.Any:  #58 (line in Coconut source)
-        return _coconut_tail_call_of(_geometric1)(self.gdSuccess, gen)  #58 (line in Coconut source)
+    def __entropy__(self) -> float:  #63 (line in Coconut source)
+        _coconut_where_p_2 = self.gdSuccess  #65 (line in Coconut source)
+
+        return 0.0 if _coconut_where_p_2 == 1 else -(_coconut_where_p_2 * _math.log(_coconut_where_p_2) + (1 - _coconut_where_p_2) * log1p(-_coconut_where_p_2)) / _coconut_where_p_2  #64 (line in Coconut source)
 
 
-    @_coconut_tco  #60 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #60 (line in Coconut source)
-        return _coconut_tail_call_of(shown("geometric", *self))(d)  #60 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('gdSuccess',))  #60 (line in Coconut source)
-
-class GeometricDistribution0(_coconut.typing.NamedTuple("GeometricDistribution0", [("gdSuccess0", 'float')]), DiscreteDistr):  #63 (line in Coconut source)
-    """
-    newtype GeometricDistribution0 = GD0 {gdSuccess0 :: Double}
-    """  #66 (line in Coconut source)
-    __slots__ = ()  #63 (line in Coconut source)
-    _coconut_is_data = True  #63 (line in Coconut source)
-    __match_args__ = ('gdSuccess0',)  #63 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #63 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #63 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #63 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #63 (line in Coconut source)
-    def __eq__(self, other):  #63 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #63 (line in Coconut source)
-    def __hash__(self):  #63 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #63 (line in Coconut source)
-    if not TYPE_CHECKING:  #63 (line in Coconut source)
-        gdSuccess0: float  #63 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #63 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #63 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #63 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #63 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #63 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (gdSuccess0,) = _coconut.data_field_getters(1)  #63 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #63 (line in Coconut source)
-
-    def _from1(self) -> GeometricDistribution:  #67 (line in Coconut source)
-        return GeometricDistribution(self.gdSuccess0)  #67 (line in Coconut source)
+    @_coconut_tco  #67 (line in Coconut source)
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any:  #67 (line in Coconut source)
+        return _coconut_tail_call_of(_geometric1)(self.gdSuccess, gen)  #67 (line in Coconut source)
 
 
     @_coconut_tco  #69 (line in Coconut source)
-    def __probability__(self, n: int) -> float:  #69 (line in Coconut source)
-        return _coconut_tail_call_of(probability)(self._from1(), n + 1)  #69 (line in Coconut source)
-
-
-    @_coconut_tco  #71 (line in Coconut source)
-    def __logProbability__(self, n: int) -> float:  #71 (line in Coconut source)
-        return _coconut_tail_call_of(logProbability)(self._from1(), n + 1)  #71 (line in Coconut source)
-
-
-    @_coconut_tco  #73 (line in Coconut source)
-    def __cumulative__(self, x: float) -> float:  #73 (line in Coconut source)
-        return _coconut_tail_call_of(cumulative)(self._from1(), x + 1)  #73 (line in Coconut source)
-
-
-    @_coconut_tco  #75 (line in Coconut source)
-    def __complCumulative__(self, x: float) -> float:  #75 (line in Coconut source)
-        return _coconut_tail_call_of(complCumulative)(self._from1(), x + 1)  #75 (line in Coconut source)
-
-
-    def __mean__(self) -> float:  #77 (line in Coconut source)
-        return 1 / self.gdSuccess0 - 1  #77 (line in Coconut source)
-
-
-    @_coconut_tco  #79 (line in Coconut source)
-    def __variance__(self) -> float:  #79 (line in Coconut source)
-        return _coconut_tail_call_of(variance)(self._from1())  #79 (line in Coconut source)
-
-
-    @_coconut_tco  #81 (line in Coconut source)
-    def __entropy__(self) -> float:  #81 (line in Coconut source)
-        return _coconut_tail_call_of(entropy)(self._from1())  #81 (line in Coconut source)
-
-
-    @_coconut_tco  #83 (line in Coconut source)
-    def __genDiscreteVar__(self, gen: T.Any) -> T.Any:  #83 (line in Coconut source)
-        return _coconut_tail_call_of(_geometric0)(self.gdSuccess0, gen)  #83 (line in Coconut source)
-
-
-    @_coconut_tco  #85 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #85 (line in Coconut source)
-        return _coconut_tail_call_of(shown("geometric0", *self))(d)  #85 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #69 (line in Coconut source)
+        return _coconut_tail_call_of(shown("geometric", *self))(d)  #69 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('gdSuccess0',))  #85 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('gdSuccess',))  #69 (line in Coconut source)
 
-@_coconut_tco  #88 (line in Coconut source)
-def geometric(p: float) -> GeometricDistribution:  #88 (line in Coconut source)
+class GeometricDistribution0(_coconut.typing.NamedTuple("GeometricDistribution0", [("gdSuccess0", 'float')]), DiscreteDistr):  #72 (line in Coconut source)
+    """
+    newtype GeometricDistribution0 = GD0 {gdSuccess0 :: Double}
+    """  #75 (line in Coconut source)
+    __slots__ = ()  #72 (line in Coconut source)
+    _coconut_is_data = True  #72 (line in Coconut source)
+    __match_args__ = ('gdSuccess0',)  #72 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #72 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #72 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #72 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #72 (line in Coconut source)
+    def __eq__(self, other):  #72 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #72 (line in Coconut source)
+    def __hash__(self):  #72 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #72 (line in Coconut source)
+    if not TYPE_CHECKING:  #72 (line in Coconut source)
+        gdSuccess0: float  #72 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #72 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #72 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #72 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #72 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #72 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (gdSuccess0,) = _coconut.data_field_getters(1)  #72 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #72 (line in Coconut source)
+
+    def _from1(self) -> GeometricDistribution:  #76 (line in Coconut source)
+        return GeometricDistribution(self.gdSuccess0)  #76 (line in Coconut source)
+
+
+    @_coconut_tco  #78 (line in Coconut source)
+    def __probability__(self, n: int) -> float:  #78 (line in Coconut source)
+        return _coconut_tail_call_of(probability)(self._from1(), n + 1)  #78 (line in Coconut source)
+
+
+    @_coconut_tco  #80 (line in Coconut source)
+    def __logProbability__(self, n: int) -> float:  #80 (line in Coconut source)
+        return _coconut_tail_call_of(logProbability)(self._from1(), n + 1)  #80 (line in Coconut source)
+
+
+    @_coconut_tco  #82 (line in Coconut source)
+    def __cumulative__(self, x: float) -> float:  #82 (line in Coconut source)
+        return _coconut_tail_call_of(cumulative)(self._from1(), x + 1)  #82 (line in Coconut source)
+
+
+    @_coconut_tco  #84 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #84 (line in Coconut source)
+        return _coconut_tail_call_of(complCumulative)(  #84 (line in Coconut source)
+            self._from1(), x + 1)  #85 (line in Coconut source)
+
+
+    def __mean__(self) -> float:  #88 (line in Coconut source)
+        return 1 / self.gdSuccess0 - 1  #88 (line in Coconut source)
+
+
+    @_coconut_tco  #90 (line in Coconut source)
+    def __variance__(self) -> float:  #90 (line in Coconut source)
+        return _coconut_tail_call_of(variance)(self._from1())  #90 (line in Coconut source)
+
+
+    @_coconut_tco  #92 (line in Coconut source)
+    def __entropy__(self) -> float:  #92 (line in Coconut source)
+        return _coconut_tail_call_of(entropy)(self._from1())  #92 (line in Coconut source)
+
+
+    @_coconut_tco  #94 (line in Coconut source)
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any:  #94 (line in Coconut source)
+        return _coconut_tail_call_of(_geometric0)(self.gdSuccess0, gen)  #94 (line in Coconut source)
+
+
+    @_coconut_tco  #96 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #96 (line in Coconut source)
+        return _coconut_tail_call_of(shown("geometric0", *self))(d)  #96 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('gdSuccess0',))  #96 (line in Coconut source)
+
+@_coconut_tco  #99 (line in Coconut source)
+def geometric(p: float) -> GeometricDistribution:  #99 (line in Coconut source)
     """
     geometric :: Double -> GeometricDistribution
     -- the probability that each trial succeeds
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(required)(f"geometric: probability must be in (0,1] range. Got {p}", geometricE(p))  #93 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return _coconut_tail_call_of(required)(f"geometric: probability must be in (0,1] range. Got {p}", geometricE(p))  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(geometric)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(geometric)  #99 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
-def geometricE(p: float) -> Maybe[GeometricDistribution]:  #96 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def geometricE(p: float) -> Maybe[GeometricDistribution]:  #107 (line in Coconut source)
     """
     geometricE :: Double -> Maybe GeometricDistribution
-    """  #99 (line in Coconut source)
-    if 0 < p <= 1:  #100 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(GeometricDistribution(float(p)))  #100 (line in Coconut source)
-    return nothing  #100 (line in Coconut source)
+    """  #110 (line in Coconut source)
+    if 0 < p <= 1:  #111 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(GeometricDistribution(float(p)))  #111 (line in Coconut source)
+    return nothing  #111 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(geometricE)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(geometricE)  #107 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def geometric0(p: float) -> GeometricDistribution0:  #103 (line in Coconut source)
+@_coconut_tco  #114 (line in Coconut source)
+def geometric0(p: float) -> GeometricDistribution0:  #114 (line in Coconut source)
     """
     geometric0 :: Double -> GeometricDistribution0
-    """  #106 (line in Coconut source)
-    return _coconut_tail_call_of(required)(f"geometric0: probability must be in (0,1] range. Got {p}", geometric0E(p))  #107 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    return _coconut_tail_call_of(required)(f"geometric0: probability must be in (0,1] range. Got {p}", geometric0E(p))  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(geometric0)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(geometric0)  #114 (line in Coconut source)
 
 
-@_coconut_tco  #110 (line in Coconut source)
-def geometric0E(p: float) -> Maybe[GeometricDistribution0]:  #110 (line in Coconut source)
+@_coconut_tco  #121 (line in Coconut source)
+def geometric0E(p: float) -> Maybe[GeometricDistribution0]:  #121 (line in Coconut source)
     """
     geometric0E :: Double -> Maybe GeometricDistribution0
-    """  #113 (line in Coconut source)
-    if 0 < p <= 1:  #114 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(GeometricDistribution0(float(p)))  #114 (line in Coconut source)
-    return nothing  #114 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    if 0 < p <= 1:  #125 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(GeometricDistribution0(float(p)))  #125 (line in Coconut source)
+    return nothing  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(geometric0E)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(geometric0E)  #121 (line in Coconut source)
 
 
-readable_function(geometric, 1)  #117 (line in Coconut source)
-readable_function(geometric0, 1)  #118 (line in Coconut source)
+readable_function(geometric, 1)  #128 (line in Coconut source)
+readable_function(geometric0, 1)  #129 (line in Coconut source)
 
 
-__all__ = [  #121 (line in Coconut source)
-    "GeometricDistribution0",  #122 (line in Coconut source)
-    "GeometricDistribution",  #123 (line in Coconut source)
-    "geometric",  #124 (line in Coconut source)
-    "geometricE",  #125 (line in Coconut source)
-    "geometric0",  #126 (line in Coconut source)
-    "geometric0E"]  #127 (line in Coconut source)
+__all__ = [  #132 (line in Coconut source)
+    "GeometricDistribution0",  #133 (line in Coconut source)
+    "GeometricDistribution",  #134 (line in Coconut source)
+    "geometric",  #135 (line in Coconut source)
+    "geometricE",  #136 (line in Coconut source)
+    "geometric0",  #137 (line in Coconut source)
+    "geometric0E"]  #138 (line in Coconut source)

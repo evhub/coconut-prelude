@@ -8,10 +8,22 @@ from prelude.base.classes import mconcat, \pure
 from prelude.base.do_notation import do
 from prelude.base.instances import instance, noInstance, overloaded
 from prelude.Commonmark.Html import Html, addAttribute, htmlInline, htmlRaw, htmlText
-from prelude.Commonmark.Inlines import InlineParser, getOutput, startsWith, withAttributes
+from prelude.Commonmark.Inlines import (
+    InlineParser,
+    getOutput,
+    startsWith,
+    withAttributes,
+)
 from prelude.Commonmark.Syntax import SyntaxSpec
 from prelude.Commonmark.Tokens import Symbol, Tok, untokenize
-from prelude.Commonmark.TokParsers import anyTok, guard_, restOfLine, satisfyWord, symbol, whitespace
+from prelude.Commonmark.TokParsers import (
+    anyTok,
+    guard_,
+    restOfLine,
+    satisfyWord,
+    symbol,
+    whitespace,
+)
 from prelude.Text.Parsec import lazy, notFollowedBy, option, try_
 
 
@@ -38,7 +50,9 @@ def displayMath(tp: T.Any, text: str) -> T.Any =
 def _math(kind: str, opening: str, text: str, closing: str) -> Html =
     addAttribute(
         ("class", "math " + kind),
-        htmlInline("span", mconcat([htmlRaw(opening), htmlText(text), htmlRaw(closing)])),
+        htmlInline(
+            "span", mconcat([htmlRaw(opening), htmlText(text), htmlRaw(closing)])
+        ),
     )
 
 
@@ -83,7 +97,9 @@ async def _dollars(display: bool, depth: int, done: T.Any) -> InlineParser[T.Lis
         return _dollars(display, depth, (escaped, (tok, done)))
     if c == "%":
         comment = await restOfLine
-        return _dollars(display, depth, reduce((rest, t) => (t, rest), comment, (tok, done)))
+        return _dollars(
+            display, depth, reduce((rest, t) => (t, rest), comment, (tok, done))
+        )
     if c == "}":
         await guard_(depth > 0)
     return _dollars(display, depth + (c == "{") - (c == "}"), (tok, done))
@@ -93,7 +109,9 @@ async def _dollars(display: bool, depth: int, done: T.Any) -> InlineParser[T.Lis
 parseMath: InlineParser[T.Any] = try_(_parse_math)
 
 #: mathSpec :: (Monad m, IsBlock il bl, IsInline il, HasMath il) => SyntaxSpec m il bl
-mathSpec = SyntaxSpec(syntaxInlineParsers=[startsWith([Symbol("$")], withAttributes(parseMath))])
+mathSpec = SyntaxSpec(
+    syntaxInlineParsers=[startsWith([Symbol("$")], withAttributes(parseMath))]
+)
 
 
 __all__ = [

@@ -6,7 +6,14 @@ between them.
 import typing as T
 
 from prelude.base.types import Just, Nothing, error
-from prelude.Data.Graph.Inductive.Graph import Gr, \match, deg, delNodes, neighbors_, nodes
+from prelude.Data.Graph.Inductive.Graph import (
+    Gr,
+    \match,
+    deg,
+    delNodes,
+    neighbors_,
+    nodes,
+)
 
 
 def indep(g: Gr[T.Any, T.Any]) -> T.List[int] =

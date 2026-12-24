@@ -55,7 +55,10 @@ def setSimpleCookie(name: str, value: str) -> ActionM[Unit] =
 #: getCookies :: Monad m => ActionT m CookiesText
 #: -- all of them, as a dict
 getCookies: ActionM[T.Mapping[str, str]] = \fmap(
-    found => maybe(frozendict(), s => frozendict(dict(parseCookiesText(s.encode()))), found), header("Cookie")
+    found => maybe(
+        frozendict(), s => frozendict(dict(parseCookiesText(s.encode()))), found
+    ),
+    header("Cookie"),
 )
 
 
@@ -71,7 +74,9 @@ def deleteCookie(name: str) -> ActionM[Unit] =
     deleteCookie :: MonadIO m => Text -> ActionT m ()
     """
     setCookie(
-        makeSimpleCookie(name, "")._replace(setCookieExpires=Just(posixSecondsToUTCTime(secondsToNominalDiffTime(0))))
+        makeSimpleCookie(name, "")._replace(
+            setCookieExpires=Just(posixSecondsToUTCTime(secondsToNominalDiffTime(0)))
+        )
     )
 
 

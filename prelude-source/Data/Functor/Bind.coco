@@ -19,7 +19,9 @@ case def bind1:
     """
     type(m: T.Any, func: T.Any -> T.Any) -> T.Any
     case(m `isinstance` _Mapping, func) =
-        rebuild(m, ((k, ys[k]) for k, ys in ((k, func(x)) for k, x in m.items()) if k in ys))
+        rebuild(
+            m, ((k, ys[k]) for k, ys in ((k, func(x)) for k, x in m.items()) if k in ys)
+        )
     case(m, func) = bind(m, func)
 
 

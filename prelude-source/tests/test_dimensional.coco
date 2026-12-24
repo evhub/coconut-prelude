@@ -20,7 +20,12 @@ from prelude.Data.ExactPi import (
     rationalApproximations, toExactInteger, toExactRational,
 )
 from prelude.Linear.V2 import V2
-from prelude.Numeric.Units.Dimensional import operator *~, operator /~, operator *~~, operator /~~
+from prelude.Numeric.Units.Dimensional import (
+    operator *~,
+    operator /~,
+    operator *~~,
+    operator /~~,
+)
 from prelude.Numeric.Units.Dimensional.Dimensions import (
     asList,
     Dim,
@@ -47,14 +52,28 @@ import prelude.Numeric.Units.Dimensional.Float as F
 import prelude.Numeric.Units.Dimensional.NonSI as N
 from prelude.Numeric.Units.Dimensional.Prelude import *
 import prelude.Numeric.Units.Dimensional.Quantities as Q
-from prelude.Numeric.Units.Dimensional.UnitNames import atom, interchangeName, reduce_, ucum
+from prelude.Numeric.Units.Dimensional.UnitNames import (
+    atom,
+    interchangeName,
+    reduce_,
+    ucum,
+)
 from prelude.tests.helpers import raised
 
 
 def test_exact_pi() -> None:
     half = Exact(1, Fraction(1, 2))
-    assert 2 * half == Exact(1, Fraction(1)) and isExact(half + half) and float(half) == math.pi / 2
-    assert half / half == 1 and half**2 == Exact(2, Fraction(1, 4)) and not isExact(half + 1) and half + 0 == half
+    assert (
+        2 * half == Exact(1, Fraction(1))
+        and isExact(half + half)
+        and float(half) == math.pi / 2
+    )
+    assert (
+        half / half == 1
+        and half**2 == Exact(2, Fraction(1, 4))
+        and not isExact(half + 1)
+        and half + 0 == half
+    )
     assert [repr(x) for x in (asExactPi(0.1), half, half**-2, Approximate(1.5))] == [
         "Exactly 1/10", "Exactly pi * 1/2", "Exactly pi^-2 * 4", "Approximately 1.5",
     ]
@@ -64,28 +83,59 @@ def test_exact_pi() -> None:
         and half < 2 < half + half
         and -half < 0 < abs(-half)
     )
-    assert sin(half) == Approximate(1.0) and sin(half) `isinstance` ExactPi and isExact(exp(asExactPi(0)))
-    assert toExactInteger(asExactPi(3)) == Just(3) and not isExactInteger(half) and toExactRational(half) == nothing
+    assert (
+        sin(half) == Approximate(1.0)
+        and sin(half) `isinstance` ExactPi
+        and isExact(exp(asExactPi(0)))
+    )
+    assert (
+        toExactInteger(asExactPi(3)) == Just(3)
+        and not isExactInteger(half)
+        and toExactRational(half) == nothing
+    )
     assert areExactlyEqual(Exact(1, Fraction(0)), Exact(0, Fraction(0))) and not areExactlyEqual(
         Approximate(1.0), Approximate(1.0)
     )
     near = rationalApproximations(half)$[:4] |> list
-    assert float(near[0]) == pytest.approx(math.pi / 2, abs=1e-3) and float(near[3]) == math.pi / 2
-    assert [abs(x - near[3]) > abs(y - near[3]) for x, y in zip(near, near[1:])] == [True] * 3
+    assert (
+        float(near[0]) == pytest.approx(math.pi / 2, abs=1e-3)
+        and float(near[3]) == math.pi / 2
+    )
+    assert (
+        [abs(x - near[3]) > abs(y - near[3]) for x, y in zip(near, near[1:])]
+        == [True] * 3
+    )
     assert getRationalLimit((==), rationalApproximations(Exact(2, Fraction(3)))) == pytest.approx(
         approximateValue(Exact(2, Fraction(3)))
     )
 
 
 def test_arithmetic() -> None:
-    assert (3 *~ one) ** 2 == 9 *~ one and (12.1231 *~ one) ** 0 == 1 *~ one and (2 *~ one) ** -2 == 0.25 *~ one
+    assert (
+        (3 *~ one) ** 2 == 9 *~ one
+        and (12.1231 *~ one) ** 0 == 1 *~ one
+        and (2 *~ one) ** -2 == 0.25 *~ one
+    )
     assert _3**_2 == 9 and _3 ** (-2.231) == 3**-2.231
-    assert 2 * meter + 3 * meter == 5 * meter == (5 *~ meter) and 1 * kilo(meter) - 1 * meter == 999 * meter
-    assert 90 * kilo(meter) / hour == 25 * meter / second and (90.0 *~ kilo(meter) / hour) /~ meter / second == 25
+    assert (
+        2 * meter + 3 * meter == 5 * meter == (5 *~ meter)
+        and 1 * kilo(meter) - 1 * meter == 999 * meter
+    )
+    assert (
+        90 * kilo(meter) / hour == 25 * meter / second
+        and (90.0 *~ kilo(meter) / hour) /~ meter / second == 25
+    )
     assert (5 *~ hour) /~ minute == 300 and 1000 * gram == 1 * kilo(gram) and ((1 *~ foot) /~ inch) == pytest.approx(12) where:
         foot, inch = N.foot, N.inch
-    assert abs(-3 * meter) == 3 * meter and signum(-3 * meter) == -1 and -(2 * second) < 0 < 2 * second
-    assert max([3 * minute, 170 * second, 0.01 * hour]) == 3 * minute and sorted([2 * gram, 1 * gram])[0] == 1 * gram
+    assert (
+        abs(-3 * meter) == 3 * meter
+        and signum(-3 * meter) == -1
+        and -(2 * second) < 0 < 2 * second
+    )
+    assert (
+        max([3 * minute, 170 * second, 0.01 * hour]) == 3 * minute
+        and sorted([2 * gram, 1 * gram])[0] == 1 * gram
+    )
     assert (
         5 / second == 5 * hertz
         and meter * (2 * second) == 2 * meter * second
@@ -96,18 +146,30 @@ def test_arithmetic() -> None:
         and 1 * meter != 1
         and {1.0 * meter: 3}[0.001 * kilo(meter)] == 3
     )
-    assert Fraction(1, 3) * hour == 20 * minute and Fraction(1, 3) * hour /~ minute `isinstance` Fraction
+    assert (
+        Fraction(1, 3) * hour == 20 * minute
+        and Fraction(1, 3) * hour /~ minute `isinstance` Fraction
+    )
 
 
 def test_showing() -> None:
     assert [show(x) for x in (1.0 *~ one, 2.0 *~ meter, 2.0 *~ meter / second, 2.0 *~ meter**2 / second**2)] == [
         "1.0", "2.0\xa0m", "2.0\xa0m\xa0s^-1", "2.0\xa0m^2\xa0s^-2",
     ]
-    assert repr(2 * kilo(newton)) == "2000\xa0m\xa0kg\xa0s^-2" and f"{2 * meter / 3:.2f}" == "0.67\xa0m"
+    assert (
+        repr(2 * kilo(newton)) == "2000\xa0m\xa0kg\xa0s^-2"
+        and f"{2 * meter / 3:.2f}" == "0.67\xa0m"
+    )
     speed = 25 * meter / second
-    assert showIn(kilo(meter) / hour, speed) == "90.0\xa0km\xa0/\xa0h" and showIn(one, _2) == "2"
+    assert (
+        showIn(kilo(meter) / hour, speed) == "90.0\xa0km\xa0/\xa0h"
+        and showIn(one, _2) == "2"
+    )
     assert showIn((meter / second) ** 2, speed * speed) == "625.0\xa0(m\xa0/\xa0s)^2"
-    assert repr(degree) == "The unit °, with value Exactly pi * 1/180 (or 0.017453292519943295)"
+    assert (
+        repr(degree)
+        == "The unit °, with value Exactly pi * 1/180 (or 0.017453292519943295)"
+    )
     assert showIn(milli(liter), 1 * cubic(centi(meter))) == "1.0\xa0mL"
 
 
@@ -133,7 +195,12 @@ def test_checking() -> None:
         "** needs a plain number, not length (m)",
     ]
     assert raised(() => 1 * meter + 1 * second) `isinstance` DimensionError  # type: ignore[operator]
-    assert _0 + 2 * meter == 2 * meter and _0 == 0 * second and 0 * meter != 0 * second and 0 < 1 * second
+    assert (
+        _0 + 2 * meter == 2 * meter
+        and _0 == 0 * second
+        and 0 * meter != 0 * second
+        and 0 < 1 * second
+    )
 
 
 def test_functions() -> None:
@@ -142,17 +209,32 @@ def test_functions() -> None:
         and cbrt(8.0 * cubic(meter)) == 2 * meter
         and (4 * square(meter)) ** 0.5 == 2 * meter
     )
-    assert sin(30.0 * degree) == pytest.approx(0.5) and atan2(1 * meter, 1 * meter) == pytest.approx(math.pi / 4)
+    assert (
+        sin(30.0 * degree) == pytest.approx(0.5)
+        and atan2(1 * meter, 1 * meter) == pytest.approx(math.pi / 4)
+    )
     assert exp(_1).value == math.e and log(_1) == 0 and recip(4 * second) == 0.25 * hertz
     assert (
-        sum([1 * meter, 2 * meter]) == 3 * meter and sum([]) == 0 * second and mean([1 * gram, 3 * gram]) == 2 * gram
+        sum([1 * meter, 2 * meter]) == 3 * meter
+        and sum([]) == 0 * second
+        and mean([1 * gram, 3 * gram]) == 2 * gram
     )
-    assert product([_2, _3]) == 6 and dimensionlessLength("abc") == 3 and reduce((+), [1 * meter] * 3, 0) == 3 * meter
-    assert ([60, 30] *~~ minute) == [1 * hour, 0.5 * hour] and ([1 * hour] /~~ minute) == [60]
+    assert (
+        product([_2, _3]) == 6
+        and dimensionlessLength("abc") == 3
+        and reduce((+), [1 * meter] * 3, 0) == 3 * meter
+    )
+    assert (
+        ([60, 30] *~~ minute) == [1 * hour, 0.5 * hour]
+        and ([1 * hour] /~~ minute) == [60]
+    )
     cases = [(1, 6, 0, [1, 6]), (1, 6, -1, [1, 6]), (1, 6, 4, [1, 2, 3, 4, 5, 6]), (0, 6, 2, [0, 2, 4, 6]), (6, 0, 2, [6, 4, 2, 0])]
     assert [nFromTo(a * meter, b * meter, n) /~~ meter for a, b, n, _ in cases] == [pytest.approx(e) for _, _, _, e in cases]
     assert nFromTo(_0, _0, 2) == [0, 0, 0, 0]
-    assert over(asLens(minute), (.+1), 1 * hour) == 61 * minute and view(asLens(gram), 1 * kilo(gram)) == 1000
+    assert (
+        over(asLens(minute), (.+1), 1 * hour) == 61 * minute
+        and view(asLens(gram), 1 * kilo(gram)) == 1000
+    )
     assert changeRep(Fraction, 0.5 * meter).value `isinstance` Fraction
     # numbers can be vectors
     assert V2(3, 4) *~ kilo(meter) == Quantity(V2(3000, 4000), dimension(meter))
@@ -175,36 +257,70 @@ def test_escape_velocity() -> None:
 # Each unit beside one that has to have the same dimension:
 
 SYNONYMS = {
-    "Area": meter**2, "Volume": meter**3, "Velocity": meter / second, "Acceleration": meter / second**2,
-    "WaveNumber": meter**-1, "Density": kilo(gram) / meter**3, "SpecificVolume": meter**3 / kilo(gram),
-    "CurrentDensity": ampere / meter**2, "MagneticFieldStrength": ampere / meter, "Concentration": mole / meter**3,
-    "Luminance": candela / meter**2, "PlaneAngle": meter / meter, "SolidAngle": meter**2 / meter**2,
-    "Frequency": one / second, "Force": meter * kilo(gram) / second**2, "Pressure": newton / meter**2,
+    "Area": meter**2,
+    "Volume": meter**3,
+    "Velocity": meter / second,
+    "Acceleration": meter / second**2,
+    "WaveNumber": meter**-1,
+    "Density": kilo(gram) / meter**3,
+    "SpecificVolume": meter**3 / kilo(gram),
+    "CurrentDensity": ampere / meter**2,
+    "MagneticFieldStrength": ampere / meter,
+    "Concentration": mole / meter**3,
+    "Luminance": candela / meter**2,
+    "PlaneAngle": meter / meter,
+    "SolidAngle": meter**2 / meter**2,
+    "Frequency": one / second,
+    "Force": meter * kilo(gram) / second**2,
+    "Pressure": newton / meter**2,
     "Energy": newton * meter, "Power": joule / second, "ElectricCharge": second * ampere,
-    "ElectricPotential": watt / ampere, "Capacitance": coulomb / volt, "ElectricResistance": volt / ampere,
-    "ElectricConductance": ampere / volt, "MagneticFlux": volt * second, "MagneticFluxDensity": weber / meter**2,
-    "Inductance": weber / ampere, "LuminousFlux": candela * steradian, "Illuminance": lumen / meter**2,
-    "Activity": one / second, "AbsorbedDose": joule / kilo(gram), "DoseEquivalent": joule / kilo(gram),
-    "CatalyticActivity": mole / second, "AngularVelocity": radian / second, "AngularAcceleration": radian / second**2,
-    "DynamicViscosity": pascal * second, "MomentOfForce": newton * meter, "SurfaceTension": newton / meter,
+    "ElectricPotential": watt / ampere,
+    "Capacitance": coulomb / volt,
+    "ElectricResistance": volt / ampere,
+    "ElectricConductance": ampere / volt,
+    "MagneticFlux": volt * second,
+    "MagneticFluxDensity": weber / meter**2,
+    "Inductance": weber / ampere,
+    "LuminousFlux": candela * steradian,
+    "Illuminance": lumen / meter**2,
+    "Activity": one / second,
+    "AbsorbedDose": joule / kilo(gram),
+    "DoseEquivalent": joule / kilo(gram),
+    "CatalyticActivity": mole / second,
+    "AngularVelocity": radian / second,
+    "AngularAcceleration": radian / second**2,
+    "DynamicViscosity": pascal * second,
+    "MomentOfForce": newton * meter,
+    "SurfaceTension": newton / meter,
     "HeatFluxDensity": watt / meter**2,
     "RadiantIntensity": watt / steradian,
     "Radiance": watt / (meter**2 * steradian),
-    "HeatCapacity": joule / kelvin, "SpecificHeatCapacity": joule / (kilo(gram) * kelvin),
+    "HeatCapacity": joule / kelvin,
+    "SpecificHeatCapacity": joule / (kilo(gram) * kelvin),
     "ThermalConductivity": watt / (meter * kelvin),
     "EnergyDensity": joule / meter**3,
     "ElectricFieldStrength": volt / meter,
     "ElectricChargeDensity": coulomb / meter**3,
     "ElectricFluxDensity": coulomb / meter**2,
     "Permittivity": farad / meter,
-    "Permeability": henry / meter, "MolarEnergy": joule / mole, "MolarEntropy": joule / (mole * kelvin),
+    "Permeability": henry / meter,
+    "MolarEnergy": joule / mole,
+    "MolarEntropy": joule / (mole * kelvin),
     "Exposure": coulomb / kilo(gram),
     "AbsorbedDoseRate": gray / second,
     "GravitationalParameter": kilo(meter) ** 3 / second**2,
 }
 NAMED = {
-    hertz: "Frequency", newton: "Force", pascal: "Pressure", joule: "Energy", watt: "Power", coulomb: "ElectricCharge",
-    volt: "ElectricPotential", farad: "Capacitance", ohm: "ElectricResistance", siemens: "ElectricConductance",
+    hertz: "Frequency",
+    newton: "Force",
+    pascal: "Pressure",
+    joule: "Energy",
+    watt: "Power",
+    coulomb: "ElectricCharge",
+    volt: "ElectricPotential",
+    farad: "Capacitance",
+    ohm: "ElectricResistance",
+    siemens: "ElectricConductance",
     weber: "MagneticFlux",
     tesla: "MagneticFluxDensity",
     henry: "Inductance",
@@ -227,8 +343,22 @@ NAMED = {
 
 def test_synonyms() -> None:
     quantities = {**vars(Q), "Mass": Mass}
-    assert [name for name, unit in SYNONYMS.items() if promoteQuantity(quantities[name], 1.0 *~ unit) == nothing] == []
-    assert [name for unit, name in NAMED.items() if promoteQuantity(quantities[name], 1.0 *~ unit) == nothing] == []
+    assert (
+        [
+            name
+            for name, unit in SYNONYMS.items()
+            if promoteQuantity(quantities[name], 1.0 *~ unit) == nothing
+        ]
+        == []
+    )
+    assert (
+        [
+            name
+            for unit, name in NAMED.items()
+            if promoteQuantity(quantities[name], 1.0 *~ unit) == nothing
+        ]
+        == []
+    )
     assert [dimension(vars(Q)["D" + name]) == dimension(unit) for name, unit in SYNONYMS.items()] == [True] * len(
         SYNONYMS
     )
@@ -236,15 +366,29 @@ def test_synonyms() -> None:
 
 def test_units() -> None:
     values = [(x *~ u) /~ v for x, u, v in [
-        (1.0, N.mile, kilo(meter)), (1.0, N.poundForce, newton), (1.0, N.horsepower, watt), (1.0, N.psi, pascal),
-        (1.0, N.usGallon, liter), (180.0, degree, radian), (1.0, N.revolution, degree), (1.0, N.year, day),
+        (1.0, N.mile, kilo(meter)),
+        (1.0, N.poundForce, newton),
+        (1.0, N.horsepower, watt),
+        (1.0, N.psi, pascal),
+        (1.0, N.usGallon, liter),
+        (180.0, degree, radian),
+        (1.0, N.revolution, degree),
+        (1.0, N.year, day),
         (1.0, N.atmosphere, N.mmHg),
         (100.0, N.knot, kilo(meter) / hour),
         (1.0, N.electronVolt, joule),
         (1.0, N.acre, square(meter)),
     ]]
     assert values == pytest.approx([
-        1.609344, 4.4482216152605, 745.6998715822702, 6894.757293168, 3.785411784, math.pi, 360, 365.25, 760.0021,
+        1.609344,
+        4.4482216152605,
+        745.6998715822702,
+        6894.757293168,
+        3.785411784,
+        math.pi,
+        360,
+        365.25,
+        760.0021,
         185.2, 1.60217733e-19, 4046.8564224,
     ], rel=1e-7)
     assert fromDegreeCelsiusAbsolute(20) == 293.15 * kelvin and toDegreeCelsiusAbsolute(300 * kelvin) == pytest.approx(
@@ -259,12 +403,22 @@ def test_units() -> None:
         showIn(smoot, 620.09 * meter)[:6] == "364.37"
         and raised(() => mkUnitZ(ucum("x", "x", "x"), 0, meter)) `isinstance` ValueError
     )
-    assert show(reduce_((kilo(meter) / one * one).name)) == "km" and show(reduce_(((meter**2) ** 3).name)) == "m^6"
+    assert (
+        show(reduce_((kilo(meter) / one * one).name)) == "km"
+        and show(reduce_(((meter**2) ** 3).name)) == "m^6"
+    )
 
 
 def test_dimensions() -> None:
-    assert dLength * dMass / dLength == dMass and asList(dLength**2) == [2, 0, 0, 0, 0, 0, 0] and dLength**0 == Dim()
-    assert dimRoot(2, dLength**4) == Just(dLength**2) and dimRoot(2, dLength) == nothing == dimRoot(0, dLength)
+    assert (
+        dLength * dMass / dLength == dMass
+        and asList(dLength**2) == [2, 0, 0, 0, 0, 0, 0]
+        and dLength**0 == Dim()
+    )
+    assert (
+        dimRoot(2, dLength**4) == Just(dLength**2)
+        and dimRoot(2, dLength) == nothing == dimRoot(0, dLength)
+    )
     assert fractionalPower(dLength**3, 1 / 3) == Just(dLength)
     assert matchDimensions(SomeDimension(dLength), SomeDimension(dMass)) == NoDimension()
 
@@ -275,18 +429,28 @@ def test_dynamic() -> None:
         promoteQuantity(type Length[float], x) == Just(12.3 * meter)
         and promoteQuantity(type Mass[float], x) == nothing
     )
-    assert promoteQuantity(type Length[float], invalidQuantity) == nothing == howMany(x, second)
+    assert (
+        promoteQuantity(type Length[float], invalidQuantity)
+        == nothing
+        == howMany(x, second)
+    )
     assert howMany(x, centi(meter)) == Just(pytest.approx(1230))
     assert (
-        promoteUnit(type Unit[Q.DForce], newton) == Just(newton) and promoteUnit(type Unit[Q.DForce], meter) == nothing
+        promoteUnit(type Unit[Q.DForce], newton) == Just(newton)
+        and promoteUnit(type Unit[Q.DForce], meter) == nothing
     )
-    a, b, t = demoteQuantity(x), demoteQuantity(-7.9 *~ meter), demoteQuantity(14.9 *~ second)
+    a, b, t = (
+        demoteQuantity(x), demoteQuantity(-7.9 *~ meter), demoteQuantity(14.9 *~ second)
+    )
     assert (
         a + b == demoteQuantity(12.3 * meter + -7.9 * meter)
         and a + t == invalidQuantity == (a + t) * a
         and a * t == t * a
     )
-    assert t + polydimensionalZero == t == polydimensionalZero + t and t * polydimensionalZero == polydimensionalZero
+    assert (
+        t + polydimensionalZero == t == polydimensionalZero + t
+        and t * polydimensionalZero == polydimensionalZero
+    )
     assert (
         sqrt(a) == invalidQuantity == sin(a)
         and sqrt(a * a) == a
@@ -306,7 +470,9 @@ def test_float() -> None:
         and F.isNaN(F.nan + 1 * meter)
         and F.infinity > 3 * meter
     )
-    assert F.isNegativeZero(F.copySign(0.0 * meter, -1.0 * meter)) and F.identicalIEEE(F.nan, F.nan)
+    assert F.isNegativeZero(F.copySign(0.0 * meter, -1.0 * meter)) and F.identicalIEEE(
+        F.nan, F.nan
+    )
     assert (
         F.scaleFloat(3, 1.0 * meter) == 8 * meter
         and F.isDenormalized(F.minNormal / 2)

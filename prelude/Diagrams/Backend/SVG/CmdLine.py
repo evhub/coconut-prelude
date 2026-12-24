@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbe6e3fc4
+# __coconut_hash__ = 0x6217f288
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Diagrams/Backend/SVG/CmdLine.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -110,84 +110,87 @@ from prelude.Diagrams.Backend.CmdLine import DiagramOpts  #20 (line in Coconut s
 from prelude.Diagrams.Backend.CmdLine import diagramOpts  #20 (line in Coconut source)
 from prelude.Diagrams.Backend.CmdLine import mainWithRender  #20 (line in Coconut source)
 from prelude.Diagrams.Backend.CmdLine import output  #20 (line in Coconut source)
-from prelude.Diagrams.Backend.SVG import B  #21 (line in Coconut source)
-from prelude.Diagrams.Backend.SVG import SVG  #21 (line in Coconut source)
-from prelude.Diagrams.Backend.SVG import renderPretty  #21 (line in Coconut source)
-from prelude.Diagrams.Backend.SVG import renderSVG  #21 (line in Coconut source)
-from prelude.Diagrams.Core.Types import QDiagram  #22 (line in Coconut source)
-from prelude.Diagrams.TwoD.Size import mkSizeSpec2D  #23 (line in Coconut source)
-from prelude.Options.Applicative import help as help_  #24 (line in Coconut source)
-from prelude.Options.Applicative import long  #24 (line in Coconut source)
-from prelude.Options.Applicative import short  #24 (line in Coconut source)
-from prelude.Options.Applicative import switch  #24 (line in Coconut source)
-from prelude.System.FilePath import takeExtension  #25 (line in Coconut source)
+from prelude.Diagrams.Backend.SVG import B  #26 (line in Coconut source)
+from prelude.Diagrams.Backend.SVG import SVG  #26 (line in Coconut source)
+from prelude.Diagrams.Backend.SVG import renderPretty  #26 (line in Coconut source)
+from prelude.Diagrams.Backend.SVG import renderSVG  #26 (line in Coconut source)
+from prelude.Diagrams.Core.Types import QDiagram  #27 (line in Coconut source)
+from prelude.Diagrams.TwoD.Size import mkSizeSpec2D  #28 (line in Coconut source)
+from prelude.Options.Applicative import help as help_  #29 (line in Coconut source)
+from prelude.Options.Applicative import long  #29 (line in Coconut source)
+from prelude.Options.Applicative import short  #29 (line in Coconut source)
+from prelude.Options.Applicative import switch  #29 (line in Coconut source)
+from prelude.System.FilePath import takeExtension  #30 (line in Coconut source)
 
 
-@_coconut_tco  #28 (line in Coconut source)
-def _render(opts: (_coconut.typing.Tuple[DiagramOpts, bool]), d: QDiagram) -> IO[Unit]:  #28 (line in Coconut source)
-    options, pretty = opts  #29 (line in Coconut source)
-    path = options.output  #30 (line in Coconut source)
-    if not path:  #31 (line in Coconut source)
-        return _coconut_tail_call_of(putStrLn)("No output file given.")  #32 (line in Coconut source)
-    if takeExtension(path) != ".svg":  #33 (line in Coconut source)
-        return _coconut_tail_call_of(putStrLn)(f"Unknown file type: {takeExtension(path)[1:]}")  #34 (line in Coconut source)
-    draw = renderPretty if pretty else renderSVG  #35 (line in Coconut source)
-    return _coconut_tail_call_of(draw)(path, mkSizeSpec2D(options.width, options.height), d)  #36 (line in Coconut source)
+@_coconut_tco  #33 (line in Coconut source)
+def _render(opts: (_coconut.typing.Tuple[DiagramOpts, bool]), d: QDiagram) -> IO[Unit]:  #33 (line in Coconut source)
+    options, pretty = opts  #34 (line in Coconut source)
+    path = options.output  #35 (line in Coconut source)
+    if not path:  #36 (line in Coconut source)
+        return _coconut_tail_call_of(putStrLn)("No output file given.")  #37 (line in Coconut source)
+    if takeExtension(path) != ".svg":  #38 (line in Coconut source)
+        return _coconut_tail_call_of(putStrLn)(f"Unknown file type: {takeExtension(path)[1:]}")  #39 (line in Coconut source)
+    draw = renderPretty if pretty else renderSVG  #40 (line in Coconut source)
+    return _coconut_tail_call_of(draw)(path, mkSizeSpec2D(options.width, options.height), d)  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render)  #33 (line in Coconut source)
 
 
-@_coconut_tco  #39 (line in Coconut source)
-def mainWith(d: T.Any) -> IO[Unit]:  #39 (line in Coconut source)
+@_coconut_tco  #44 (line in Coconut source)
+def mainWith(d: T.Any) -> IO[Unit]:  #44 (line in Coconut source)
     """
     mainWith :: (Mainable d, Parseable (MainOpts d)) => d -> IO ()
     -- for a diagram, several of them with names, an animation, an IO action
     --  that makes one of these, or a function to one
-    """  #44 (line in Coconut source)
-    return _coconut_tail_call_of(mainWithRender)(  #45 (line in Coconut source)
-        liftA2((_coconut_comma_op), diagramOpts, switch((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("pretty"), short("p")), help_("Pretty print the SVG output")))),  #46 (line in Coconut source)
-        _coconut_forward_compose(output, _1),  #47 (line in Coconut source)
-        _render,  #48 (line in Coconut source)
-        d)  #49 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return _coconut_tail_call_of(mainWithRender)(  #50 (line in Coconut source)
+        liftA2(  #51 (line in Coconut source)
+            (_coconut_comma_op),  #52 (line in Coconut source)
+            diagramOpts,  #53 (line in Coconut source)
+            switch((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("pretty"), short("p")), help_("Pretty print the SVG output")))),  #54 (line in Coconut source)
+        _coconut_forward_compose(output, _1),  #56 (line in Coconut source)
+        _render,  #57 (line in Coconut source)
+        d)  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mainWith)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mainWith)  #44 (line in Coconut source)
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def defaultMain(d: QDiagram) -> IO[Unit]:  #53 (line in Coconut source)
+@_coconut_tco  #62 (line in Coconut source)
+def defaultMain(d: QDiagram) -> IO[Unit]:  #62 (line in Coconut source)
     """
     defaultMain :: QDiagram SVG V2 n Any -> IO ()
-    """  #56 (line in Coconut source)
-    return _coconut_tail_call_of(mainWith)(d)  #57 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return _coconut_tail_call_of(mainWith)(d)  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultMain)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultMain)  #62 (line in Coconut source)
 
 
-@_coconut_tco  #60 (line in Coconut source)
-def multiMain(ds: _coconut.typing.Union[T.Mapping[str, QDiagram], _coconut.typing.Sequence[(_coconut.typing.Tuple[str, QDiagram])]]) -> IO[Unit]:  #60 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def multiMain(ds: _coconut.typing.Union[T.Mapping[str, QDiagram], _coconut.typing.Sequence[(_coconut.typing.Tuple[str, QDiagram])]]) -> IO[Unit]:  #69 (line in Coconut source)
     """
     multiMain :: [(String, QDiagram SVG V2 n Any)] -> IO ()
     -- with -S for the name of the one to draw, and -L to list them
-    """  #64 (line in Coconut source)
-    return _coconut_tail_call_of(mainWith)(ds)  #65 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return _coconut_tail_call_of(mainWith)(ds)  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(multiMain)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(multiMain)  #69 (line in Coconut source)
 
 
-@_coconut_tco  #68 (line in Coconut source)
-def animMain(animation: Active[QDiagram]) -> IO[Unit]:  #68 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def animMain(animation: Active[QDiagram]) -> IO[Unit]:  #77 (line in Coconut source)
     """
     animMain :: Animation SVG V2 n -> IO ()
     -- a file for each frame. (Haskell only has this for other backends.)
-    """  #72 (line in Coconut source)
-    return _coconut_tail_call_of(mainWith)(animation)  #73 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return _coconut_tail_call_of(mainWith)(animation)  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(animMain)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(animMain)  #77 (line in Coconut source)
 
 
-__all__ = ["mainWith", "defaultMain", "multiMain", "animMain", "SVG", "B"]  #76 (line in Coconut source)
+__all__ = ["mainWith", "defaultMain", "multiMain", "animMain", "SVG", "B"]  #85 (line in Coconut source)

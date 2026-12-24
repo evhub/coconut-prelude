@@ -26,7 +26,10 @@ data Range[A](origin: A, boundsAt: Size -> (A; A)):
     """
 
     def __fmap__[B](self, func: A -> B) -> Range[B] =
-        Range(func(self.origin), size => (func(self.boundsAt(size)[0]), func(self.boundsAt(size)[1])))
+        Range(
+            func(self.origin),
+            size => (func(self.boundsAt(size)[0]), func(self.boundsAt(size)[1])),
+        )
 
     def __repr__(self) -> str = f"<Range {self.origin!r} {self.boundsAt(99)!r}>"
 
@@ -96,7 +99,12 @@ def constantBounded[A <: int](tp: type[A]) -> Range[A] =
 # Ranges that grow with the size:
 
 
-def _scaled(scale: (Size, T.Any, T.Any) -> T.Any, z: T.Any, x: T.Any, y: T.Any) -> Range[T.Any] =
+def _scaled(
+    scale: (Size, T.Any, T.Any) -> T.Any,
+    z: T.Any,
+    x: T.Any,
+    y: T.Any,
+) -> Range[T.Any] =
     Range(z, size => (clamp(x, y, scale(size, z, x)), clamp(x, y, scale(size, z, y))))
 
 

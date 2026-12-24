@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x244210c6
+# __coconut_hash__ = 0x1e447181
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/State.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -105,7 +105,7 @@ class PosState(_coconut.typing.NamedTuple("PosState", [("pstateInput", 'T.Any'),
     -- the position of one offset, and the input from there on, from which
     --  the positions of later offsets can be found; pstateLinePrefix is
     --  what comes before it on its line
-    """  #19 (line in Coconut source)
+    """  #23 (line in Coconut source)
 
 
     __slots__ = ()  #10 (line in Coconut source)
@@ -134,62 +134,62 @@ class PosState(_coconut.typing.NamedTuple("PosState", [("pstateInput", 'T.Any'),
         __reduce__ = _coconut_data_reduce  #10 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('pstateInput', 'pstateOffset', 'pstateSourcePos', 'pstateTabWidth', 'pstateLinePrefix'))  #10 (line in Coconut source)
 
-class State(_coconut.typing.NamedTuple("State", [("stateInput", 'T.Any'), ("stateOffset", 'int'), ("statePosState", 'PosState'), ("stateParseErrors", 'T.List[T.Any]')])):  #22 (line in Coconut source)
+class State(_coconut.typing.NamedTuple("State", [("stateInput", 'T.Any'), ("stateOffset", 'int'), ("statePosState", 'PosState'), ("stateParseErrors", 'T.List[T.Any]')])):  #26 (line in Coconut source)
     """
     data State s e = State {stateInput :: s, stateOffset :: Int, statePosState :: PosState s,
                             stateParseErrors :: [ParseError s e]}
     -- the rest of the input, how many tokens came before it, and the
     --  errors registered so far (latest first)
-    """  #28 (line in Coconut source)
+    """  #37 (line in Coconut source)
 
 
-    __slots__ = ()  #22 (line in Coconut source)
-    _coconut_is_data = True  #22 (line in Coconut source)
-    __match_args__ = ('stateInput', 'stateOffset', 'statePosState', 'stateParseErrors')  #22 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
-    def __eq__(self, other):  #22 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
-    def __hash__(self):  #22 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
-    if not TYPE_CHECKING:  #22 (line in Coconut source)
-        stateInput: T.Any  #22 (line in Coconut source)
-        stateOffset: int  #22 (line in Coconut source)
-        statePosState: PosState  #22 (line in Coconut source)
-        stateParseErrors: T.List[T.Any]  #22 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #22 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #22 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (stateInput, stateOffset, statePosState, stateParseErrors,) = _coconut.data_field_getters(4)  #22 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('stateInput', 'stateOffset', 'statePosState', 'stateParseErrors'))  #22 (line in Coconut source)
+    __slots__ = ()  #26 (line in Coconut source)
+    _coconut_is_data = True  #26 (line in Coconut source)
+    __match_args__ = ('stateInput', 'stateOffset', 'statePosState', 'stateParseErrors')  #26 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #26 (line in Coconut source)
+    def __eq__(self, other):  #26 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
+    def __hash__(self):  #26 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #26 (line in Coconut source)
+    if not TYPE_CHECKING:  #26 (line in Coconut source)
+        stateInput: T.Any  #26 (line in Coconut source)
+        stateOffset: int  #26 (line in Coconut source)
+        statePosState: PosState  #26 (line in Coconut source)
+        stateParseErrors: T.List[T.Any]  #26 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #26 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (stateInput, stateOffset, statePosState, stateParseErrors,) = _coconut.data_field_getters(4)  #26 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('stateInput', 'stateOffset', 'statePosState', 'stateParseErrors'))  #26 (line in Coconut source)
 
-def initialPosState(name: str, inp: T.Any) -> PosState:  #31 (line in Coconut source)
+def initialPosState(name: str, inp: T.Any) -> PosState:  #40 (line in Coconut source)
     """
     initialPosState :: FilePath -> s -> PosState s
-    """  #34 (line in Coconut source)
-    return PosState(inp, 0, initialPos(name), defaultTabWidth, "")  #35 (line in Coconut source)
+    """  #43 (line in Coconut source)
+    return PosState(inp, 0, initialPos(name), defaultTabWidth, "")  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(initialPosState)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(initialPosState)  #40 (line in Coconut source)
 
 
-def initialState(name: str, inp: T.Any) -> State:  #38 (line in Coconut source)
+def initialState(name: str, inp: T.Any) -> State:  #47 (line in Coconut source)
     """
     initialState :: FilePath -> s -> State s e
-    """  #41 (line in Coconut source)
-    return State(inp, 0, initialPosState(name, inp), [])  #42 (line in Coconut source)
+    """  #50 (line in Coconut source)
+    return State(inp, 0, initialPosState(name, inp), [])  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(initialState)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(initialState)  #47 (line in Coconut source)
 
 
-__all__ = [  #45 (line in Coconut source)
-    "PosState",  #46 (line in Coconut source)
-    "State",  #47 (line in Coconut source)
-    "initialPosState",  #48 (line in Coconut source)
-    "initialState"]  #49 (line in Coconut source)
+__all__ = [  #54 (line in Coconut source)
+    "PosState",  #55 (line in Coconut source)
+    "State",  #56 (line in Coconut source)
+    "initialPosState",  #57 (line in Coconut source)
+    "initialState"]  #58 (line in Coconut source)

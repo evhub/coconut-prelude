@@ -26,7 +26,11 @@ class _HtmlSubscript:
 
 
 #: subscriptSpec :: (Monad m, IsBlock il bl, IsInline il, HasSubscript il) => SyntaxSpec m il bl
-subscriptSpec = SyntaxSpec(syntaxFormattingSpecs=[FormattingSpec("~", True, True, Just(subscript), nothing, "~")])
+subscriptSpec = SyntaxSpec(
+    syntaxFormattingSpecs=[
+        FormattingSpec("~", True, True, Just(subscript), nothing, "~")
+    ]
+)
 
 
 __all__ = [

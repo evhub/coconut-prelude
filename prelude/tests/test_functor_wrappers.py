@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x139b85f6
+# __coconut_hash__ = 0x3e99c1bb
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_functor_wrappers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -187,34 +187,40 @@ def test_lift_and_errors() -> None:  #54 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(check_name, None, lambda: {"str": lambda: str, "Lift": lambda: Lift})  #56 (line in Coconut source)
 
 
-    assert runErrors(liftA2(lambda a, b: (a, b), check_name(""), check_age(-1))) == Left(["empty name", "negative age"])  #57 (line in Coconut source)
-    assert runErrors(liftA2(lambda a, b: (a, b), check_name("x"), check_age(-1))) == Left(["negative age",])  #58 (line in Coconut source)
-    assert runErrors(liftA2(lambda a, b: (a, b), check_name("x"), check_age(3))) == Right(("x", 3))  #59 (line in Coconut source)
-    assert runErrors(traverse(check_age, [1, -2, 3, -4])) == Left(["negative age", "negative age"])  #60 (line in Coconut source)
-    assert runErrors(eitherToErrors(Left("bad"))) == Left("bad")  #61 (line in Coconut source)
-    assert runErrors(eitherToErrors(Right(1))) == Right(1)  #62 (line in Coconut source)
-    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Pure(1)) == Pure(2)  #63 (line in Coconut source)
-    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Other(Just(1))) == Other(Just(2))  #64 (line in Coconut source)
-    assert unLift(Other(Just(1))) == Just(1)  #65 (line in Coconut source)
-    assert ((bind)(unLift(Pure(1)), (lambda x: Just(x + 1)))) == Just(2)  #66 (line in Coconut source)
-    assert mapLift(lambda m: m.x if (isinstance)(m, Just) else m, Other(Just([5,]))) == Other([5,])  #67 (line in Coconut source)
-    assert elimLift(lambda x: "pure", lambda fx: "other", Pure(1)) == "pure"  #68 (line in Coconut source)
-    assert list(toList(Other([1, 2]))) == [1, 2]  #69 (line in Coconut source)
-    assert getConstant(Constant(3)) == 3  #70 (line in Coconut source)
+    assert runErrors(liftA2(lambda a, b: (a, b), check_name(""), check_age(-1))) == Left(  #57 (line in Coconut source)
+        ["empty name", "negative age"])  #58 (line in Coconut source)
+    assert runErrors(liftA2(lambda a, b: (a, b), check_name("x"), check_age(-1))) == Left(  #60 (line in Coconut source)
+        ["negative age",])  #61 (line in Coconut source)
+    assert runErrors(liftA2(lambda a, b: (a, b), check_name("x"), check_age(3))) == Right(  #63 (line in Coconut source)
+        ("x", 3))  #64 (line in Coconut source)
+    assert runErrors(traverse(check_age, [1, -2, 3, -4])) == Left(  #66 (line in Coconut source)
+        ["negative age", "negative age"])  #67 (line in Coconut source)
+    assert runErrors(eitherToErrors(Left("bad"))) == Left("bad")  #69 (line in Coconut source)
+    assert runErrors(eitherToErrors(Right(1))) == Right(1)  #70 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Pure(1)) == Pure(2)  #71 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Other(Just(1))) == Other(Just(2))  #72 (line in Coconut source)
+    assert unLift(Other(Just(1))) == Just(1)  #73 (line in Coconut source)
+    assert ((bind)(unLift(Pure(1)), (lambda x: Just(x + 1)))) == Just(2)  #74 (line in Coconut source)
+    assert mapLift(lambda m: m.x if (isinstance)(m, Just) else m, Other(Just([5,]))) == Other(  #75 (line in Coconut source)
+        [5,])  #76 (line in Coconut source)
+    assert elimLift(lambda x: "pure", lambda fx: "other", Pure(1)) == "pure"  #78 (line in Coconut source)
+    assert list(toList(Other([1, 2]))) == [1, 2]  #79 (line in Coconut source)
+    assert getConstant(Constant(3)) == 3  #80 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lift_and_errors)  #54 (line in Coconut source)
 
 
-def test_identityT() -> None:  #73 (line in Coconut source)
-    m = (bind)(IdentityT(get), (lambda s: (seqM)(lift(put(s + 1)), pure(s * 10))))  #74 (line in Coconut source)
-    assert runState(runIdentityT(m), 4) == (40, 5)  #75 (line in Coconut source)
-    assert evalState(runIdentityT(fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), IdentityT(get))), 1) == 2  #76 (line in Coconut source)
-    assert runIdentityT((bind)(IdentityT(Just(1)), (lambda x: IdentityT(Just(x + 1))))) == Just(2)  #77 (line in Coconut source)
-    assert runIdentityT(alt(IdentityT(nothing), IdentityT(Just(2)))) == Just(2)  #78 (line in Coconut source)
-    assert mapIdentityT(lambda m: Identity(m.x), IdentityT(Just(3))) == IdentityT(Identity(3))  #79 (line in Coconut source)
-    io = runIdentityT((bind)(IdentityT(IO(lambda: 1)), (lambda x: pure(x + 1))))  #80 (line in Coconut source)
-    assert unIO(io) == 2  #81 (line in Coconut source)
-    assert list(toList(IdentityT([1, 2]))) == [1, 2]  #82 (line in Coconut source)
+def test_identityT() -> None:  #83 (line in Coconut source)
+    m = (bind)(IdentityT(get), (lambda s: (seqM)(lift(put(s + 1)), pure(s * 10))))  #84 (line in Coconut source)
+    assert runState(runIdentityT(m), 4) == (40, 5)  #85 (line in Coconut source)
+    assert evalState(runIdentityT(fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), IdentityT(get))), 1) == 2  #86 (line in Coconut source)
+    assert runIdentityT((bind)(IdentityT(Just(1)), (lambda x: IdentityT(Just(x + 1))))) == Just(  #87 (line in Coconut source)
+        2)  #88 (line in Coconut source)
+    assert runIdentityT(alt(IdentityT(nothing), IdentityT(Just(2)))) == Just(2)  #90 (line in Coconut source)
+    assert mapIdentityT(lambda m: Identity(m.x), IdentityT(Just(3))) == IdentityT(Identity(3))  #91 (line in Coconut source)
+    io = runIdentityT((bind)(IdentityT(IO(lambda: 1)), (lambda x: pure(x + 1))))  #92 (line in Coconut source)
+    assert unIO(io) == 2  #93 (line in Coconut source)
+    assert list(toList(IdentityT([1, 2]))) == [1, 2]  #94 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_identityT)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_identityT)  #83 (line in Coconut source)

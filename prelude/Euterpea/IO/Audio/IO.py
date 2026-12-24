@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x929c4cae
+# __coconut_hash__ = 0x9891ec4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Euterpea/IO/Audio/IO.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -141,42 +141,56 @@ def _audio(normalize: bool, d: float, sf: SigFun[T.Any, T.Any], rate: float) -> 
     found = list(_samples(d, sf, rate))  #38 (line in Coconut source)
 # (silence can be 0 for any number of channels)
     channels = max(map(numChans, found), default=1)  #40 (line in Coconut source)
-    samples = [x for y in found for x in (y if (isinstance)(y, tuple) else (y,) * channels)]  #41 (line in Coconut source)
-    loudest = max(map(abs, samples), default=0.0) if normalize else 1.0  #42 (line in Coconut source)
-    return _coconut_tail_call_of(Audio)(  #43 (line in Coconut source)
-        int(rate), channels, _samples_to("i", [0.999 * max(-1.0, min(1.0, x / max(loudest, 1.0))) for x in samples]))  #44 (line in Coconut source)
+    samples = [  #41 (line in Coconut source)
+        x for y in found for x in (y if (isinstance)(y, tuple) else (y,) * channels)]  #42 (line in Coconut source)
+    loudest = max(map(abs, samples), default=0.0) if normalize else 1.0  #44 (line in Coconut source)
+    return _coconut_tail_call_of(Audio)(  #45 (line in Coconut source)
+        int(rate),  #46 (line in Coconut source)
+        channels,  #47 (line in Coconut source)
+        _samples_to(  #48 (line in Coconut source)
+            "i", [0.999 * max(-1.0, min(1.0, x / max(loudest, 1.0))) for x in samples]))  #49 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_audio)  #37 (line in Coconut source)
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def outFile(path: str, d: float, sf: SigFun[T.Any, T.Any], rate: float=AudRate) -> IO[Unit]:  #48 (line in Coconut source)
+@_coconut_tco  #54 (line in Coconut source)
+def outFile(  #54 (line in Coconut source)
+    path: str,  #55 (line in Coconut source)
+    d: float,  #56 (line in Coconut source)
+    sf: SigFun[T.Any, T.Any],  #57 (line in Coconut source)
+    rate: float=AudRate  #58 (line in Coconut source)
+    ) -> IO[Unit]:  #59 (line in Coconut source)
     """
     outFile :: (AudioSample a, Clock p) => String -> Double -> Signal p () a -> IO ()
     -- writes that many seconds of a signal to a WAVE file. What's louder
     --  than 1 is cut off
-    """  #53 (line in Coconut source)
-    return _coconut_tail_call_of(IO(lambda: _audio(False, d, sf, rate)).__bind__)(_coconut_partial(exportFile, path))  #54 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return _coconut_tail_call_of(IO(lambda: _audio(False, d, sf, rate)).__bind__)(_coconut_partial(exportFile, path))  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(outFile)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(outFile)  #54 (line in Coconut source)
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def outFileNorm(path: str, d: float, sf: SigFun[T.Any, T.Any], rate: float=AudRate) -> IO[Unit]:  #57 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def outFileNorm(  #68 (line in Coconut source)
+    path: str,  #69 (line in Coconut source)
+    d: float,  #70 (line in Coconut source)
+    sf: SigFun[T.Any, T.Any],  #71 (line in Coconut source)
+    rate: float=AudRate  #72 (line in Coconut source)
+    ) -> IO[Unit]:  #73 (line in Coconut source)
     """
     outFileNorm :: (AudioSample a, Clock p) => String -> Double -> Signal p () a -> IO ()
     -- quieter as a whole, if any of it is louder than 1
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(IO(lambda: _audio(True, d, sf, rate)).__bind__)(_coconut_partial(exportFile, path))  #62 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return _coconut_tail_call_of(IO(lambda: _audio(True, d, sf, rate)).__bind__)(_coconut_partial(exportFile, path))  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(outFileNorm)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(outFileNorm)  #68 (line in Coconut source)
 
 
-__all__ = [  #65 (line in Coconut source)
-    "toSamples",  #66 (line in Coconut source)
-    "maxSample",  #67 (line in Coconut source)
-    "outFile",  #68 (line in Coconut source)
-    "outFileNorm"]  #69 (line in Coconut source)
+__all__ = [  #81 (line in Coconut source)
+    "toSamples",  #82 (line in Coconut source)
+    "maxSample",  #83 (line in Coconut source)
+    "outFile",  #84 (line in Coconut source)
+    "outFileNorm"]  #85 (line in Coconut source)

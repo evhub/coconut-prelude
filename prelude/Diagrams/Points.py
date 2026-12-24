@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x87418eb8
+# __coconut_hash__ = 0x9e4fd651
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Diagrams/Points.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -99,12 +99,12 @@ def centroid(ps: _coconut.typing.Iterable[Point]) -> Point:  #11 (line in Coconu
     -- their average, or the origin if there are none
     """  #15 (line in Coconut source)
     at = [p.unP for p in ps]  #16 (line in Coconut source)
-    if at:  #17 (line in Coconut source)
-        return _coconut_tail_call_of(P)(V2(sum((v.x for v in at)) / len(at), sum((v.y for v in at)) / len(at)))  #17 (line in Coconut source)
-    return origin  #17 (line in Coconut source)
+    if at:  #19 (line in Coconut source)
+        return _coconut_tail_call_of(P)(V2(sum((v.x for v in at)) / len(at), sum((v.y for v in at)) / len(at)))  #18 (line in Coconut source)
+    return origin  #20 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(centroid)  #11 (line in Coconut source)
 
 
-__all__ = ["Point", "P", "_Point", "origin", "pointDiagram", "centroid"]  #20 (line in Coconut source)
+__all__ = ["Point", "P", "_Point", "origin", "pointDiagram", "centroid"]  #24 (line in Coconut source)

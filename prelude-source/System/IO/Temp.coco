@@ -16,7 +16,12 @@ from prelude.base.io import IO
 from prelude.base.types import Unit
 from prelude.Control.Exception import try_
 from prelude.Control.Monad.Catch import bracket
-from prelude.System.Directory import canonicalizePath, getTemporaryDirectory, removeDirectoryRecursive, removeFile
+from prelude.System.Directory import (
+    canonicalizePath,
+    getTemporaryDirectory,
+    removeDirectoryRecursive,
+    removeFile,
+)
 from prelude.System.IO import hClose, openBinaryTempFile, openTempFile  # NOQA (openBinaryTempFile is re-exported)
 
 openNewBinaryFile = openBinaryTempFile
@@ -100,7 +105,11 @@ def withTempDirectory(directory: str, template: str, use: str -> T.Any) -> T.Any
     -- creates a directory (see createTempDirectory), and deletes it and
     --  everything in it afterward
     """
-    bracket(liftIO(createTempDirectory(directory, template)), removeDirectoryRecursive ..> _ignoring_errors, use)
+    bracket(
+        liftIO(createTempDirectory(directory, template)),
+        removeDirectoryRecursive ..> _ignoring_errors,
+        use,
+    )
 
 
 def withSystemTempFile(template: str, use: (str, T.Any) -> T.Any) -> T.Any =

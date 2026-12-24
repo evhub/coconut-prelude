@@ -85,7 +85,11 @@ def forkJob(job: Job) -> IO[ThreadId]:
     async def minute() -> IO[Unit]:
         start, delay = await findNextMinuteDelay
         await threadDelay(delay)
-        return void(forkIO(job.action)) if scheduleMatches(job.schedule, start) else pure(())
+        return (
+            void(forkIO(job.action))
+            if scheduleMatches(job.schedule, start)
+            else pure(())
+        )
 
     return forkIO(forever(minute()))
 

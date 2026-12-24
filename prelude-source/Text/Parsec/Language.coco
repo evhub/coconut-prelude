@@ -59,8 +59,28 @@ javaStyle: LanguageDef = emptyDef._replace(
 haskell98Def: LanguageDef = haskellStyle._replace(
     reservedOpNames=("::", "..", "=", "\\", "|", "<-", "->", "@", "~", "=>"),
     reservedNames=(
-        "let", "in", "case", "of", "if", "then", "else", "data", "type", "class", "default", "deriving", "do",
-        "import", "infix", "infixl", "infixr", "instance", "module", "newtype", "where", "primitive",
+        "let",
+        "in",
+        "case",
+        "of",
+        "if",
+        "then",
+        "else",
+        "data",
+        "type",
+        "class",
+        "default",
+        "deriving",
+        "do",
+        "import",
+        "infix",
+        "infixl",
+        "infixr",
+        "instance",
+        "module",
+        "newtype",
+        "where",
+        "primitive",
     ),
 )
 
@@ -77,7 +97,18 @@ haskellDef: LanguageDef = haskell98Def._replace(
 #: mondrianDef :: LanguageDef st
 mondrianDef: LanguageDef = javaStyle._replace(
     reservedNames=(
-        "case", "class", "default", "extends", "import", "in", "infix", "instance", "let", "new", "of", "package"
+        "case",
+        "class",
+        "default",
+        "extends",
+        "import",
+        "in",
+        "infix",
+        "instance",
+        "let",
+        "new",
+        "of",
+        "package",
     ),
     caseSensitive=True,
 )

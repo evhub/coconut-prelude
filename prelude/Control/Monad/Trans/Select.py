@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5fb9c569
+# __coconut_hash__ = 0x474a60e9
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Select.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -119,8 +119,8 @@ _coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_var
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #23 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #30 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #32 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #34 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #48 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #36 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #50 (line in Coconut source)
 if TYPE_CHECKING:  #23 (line in Coconut source)
     class _coconut_data_fields_SelectT(_coconut.typing.Tuple['_coconut.typing.Callable[[_coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]], T.Any]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_R_0, _coconut_typevar_M_0, _coconut_typevar_A_0]):  #23 (line in Coconut source)
         __match_args__ = ('run',)  #23 (line in Coconut source)
@@ -164,195 +164,197 @@ class SelectT(_coconut_data_fields_SelectT[_coconut_typevar_R_0, _coconut_typeva
 
 
     @_coconut_tco  #32 (line in Coconut source)
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> SelectT[_coconut_typevar_R_0, _coconut_typevar_M_0, _coconut_typevar_B_1]:  #32 (line in Coconut source)
-        return _coconut_tail_call_of(self.__bind__)(lambda a: SelectT(lambda _: pure(func(a))))  #32 (line in Coconut source)
+    def __fmap__(self,  #32 (line in Coconut source)
+        func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> SelectT[_coconut_typevar_R_0, _coconut_typevar_M_0, _coconut_typevar_B_1]:  #33 (line in Coconut source)
+        return _coconut_tail_call_of(self.__bind__)(  #32 (line in Coconut source)
+            lambda a: SelectT(lambda _: pure(func(a))))  #33 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], SelectT[_coconut_typevar_R_0, _coconut_typevar_M_0, _coconut_typevar_B_2]]) -> SelectT[_coconut_typevar_R_0, _coconut_typevar_M_0, _coconut_typevar_B_2]:  #34 (line in Coconut source)
-        _coconut_where_best_0 = lambda a, score: runSelectT(func(a), score)  #36 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], SelectT[_coconut_typevar_R_0, _coconut_typevar_M_0, _coconut_typevar_B_2]]) -> SelectT[_coconut_typevar_R_0, _coconut_typevar_M_0, _coconut_typevar_B_2]:  #36 (line in Coconut source)
+        _coconut_where_best_0 = lambda a, score: runSelectT(func(a), score)  #38 (line in Coconut source)
 
-        return SelectT(lambda score: (bind)(self.run(lambda a: (bind)(_coconut_where_best_0(a, score), score)), (lambda a: _coconut_where_best_0(a, score))))  #35 (line in Coconut source)
-
-
-    @staticmethod  #38 (line in Coconut source)
-    def __fail__(msg: str) -> SelectT:  #39 (line in Coconut source)
-        from prelude.base.classes import fail  #40 (line in Coconut source)
-        return SelectT(lambda _: fail(msg))  #41 (line in Coconut source)
+        return SelectT(lambda score: (bind)(self.run(lambda a: (bind)(_coconut_where_best_0(a, score), score)), (lambda a: _coconut_where_best_0(a, score))))  #37 (line in Coconut source)
 
 
-    @staticmethod  #43 (line in Coconut source)
-    def __empty__() -> SelectT:  #44 (line in Coconut source)
-        from prelude.base.classes import empty  #45 (line in Coconut source)
-        return SelectT(lambda _: empty)  #46 (line in Coconut source)
+    @staticmethod  #40 (line in Coconut source)
+    def __fail__(msg: str) -> SelectT:  #41 (line in Coconut source)
+        from prelude.base.classes import fail  #42 (line in Coconut source)
+        return SelectT(lambda _: fail(msg))  #43 (line in Coconut source)
 
 
-    def __alt__(self, other: SelectT[_coconut_typevar_R_0, _coconut_typevar_M_0, _coconut_typevar_B_3]) -> SelectT[_coconut_typevar_R_0, _coconut_typevar_M_0, _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #48 (line in Coconut source)
-        from prelude.base.classes import alt  #49 (line in Coconut source)
-        return SelectT(lambda score: alt(runSelectT(self, score), runSelectT(other, score)))  #50 (line in Coconut source)
+    @staticmethod  #45 (line in Coconut source)
+    def __empty__() -> SelectT:  #46 (line in Coconut source)
+        from prelude.base.classes import empty  #47 (line in Coconut source)
+        return SelectT(lambda _: empty)  #48 (line in Coconut source)
 
 
-    @staticmethod  #52 (line in Coconut source)
-    def __lift__(m: T.Any) -> SelectT:  #53 (line in Coconut source)
-        return SelectT(lambda _: m)  #53 (line in Coconut source)
+    def __alt__(self, other: SelectT[_coconut_typevar_R_0, _coconut_typevar_M_0, _coconut_typevar_B_3]) -> SelectT[_coconut_typevar_R_0, _coconut_typevar_M_0, _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #50 (line in Coconut source)
+        from prelude.base.classes import alt  #51 (line in Coconut source)
+        return SelectT(lambda score: alt(runSelectT(self, score), runSelectT(other, score)))  #52 (line in Coconut source)
 
 
-    @staticmethod  #55 (line in Coconut source)
-    def __liftIO__(io: T.Any) -> SelectT:  #56 (line in Coconut source)
-        return SelectT(lambda _: liftIO(io))  #56 (line in Coconut source)
+    @staticmethod  #54 (line in Coconut source)
+    def __lift__(m: T.Any) -> SelectT:  #55 (line in Coconut source)
+        return SelectT(lambda _: m)  #55 (line in Coconut source)
 
 
-    @staticmethod  #58 (line in Coconut source)
-    @_coconut_tco  #59 (line in Coconut source)
-    def __select__(func: T.Any) -> SelectT:  #59 (line in Coconut source)
-        return _coconut_tail_call_of(select)(func)  #59 (line in Coconut source)
+    @staticmethod  #57 (line in Coconut source)
+    def __liftIO__(io: T.Any) -> SelectT:  #58 (line in Coconut source)
+        return SelectT(lambda _: liftIO(io))  #58 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #61 (line in Coconut source)
-        return "<SelectT>"  #61 (line in Coconut source)
+    @staticmethod  #60 (line in Coconut source)
+    @_coconut_tco  #61 (line in Coconut source)
+    def __select__(func: T.Any) -> SelectT:  #61 (line in Coconut source)
+        return _coconut_tail_call_of(select)(func)  #61 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #63 (line in Coconut source)
+        return "<SelectT>"  #63 (line in Coconut source)
 
 
 #: Select r is SelectT r Identity
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #61 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #63 (line in Coconut source)
 
-_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #65 (line in Coconut source)
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #65 (line in Coconut source)
-if TYPE_CHECKING:  #65 (line in Coconut source)
-    Select = _coconut.TypeAliasType("Select", 'SelectT[_coconut_typevar_R_1, Identity, _coconut_typevar_A_1]', type_params=(_coconut_typevar_R_1, _coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #65 (line in Coconut source)
-else:  #65 (line in Coconut source)
-    Select = _coconut_type_alias('Select', 'SelectT[_coconut_typevar_R_1, Identity, _coconut_typevar_A_1]', _coconut.globals(), None, None, (_coconut_typevar_R_1, _coconut_typevar_A_1,))  #65 (line in Coconut source)
+_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #67 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #67 (line in Coconut source)
+if TYPE_CHECKING:  #67 (line in Coconut source)
+    Select = _coconut.TypeAliasType("Select", 'SelectT[_coconut_typevar_R_1, Identity, _coconut_typevar_A_1]', type_params=(_coconut_typevar_R_1, _coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #67 (line in Coconut source)
+else:  #67 (line in Coconut source)
+    Select = _coconut_type_alias('Select', 'SelectT[_coconut_typevar_R_1, Identity, _coconut_typevar_A_1]', _coconut.globals(), None, None, (_coconut_typevar_R_1, _coconut_typevar_A_1,))  #67 (line in Coconut source)
 
 
 
-@_coconut_tco  #68 (line in Coconut source)
-def runSelectT(m: T.Any, score: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #68 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def runSelectT(m: T.Any, score: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #70 (line in Coconut source)
     """
     runSelectT :: SelectT r m a -> (a -> m r) -> m a
-    """  #71 (line in Coconut source)
-    return _coconut_tail_call_of(((asTypeOf)(m, SelectT.__pure__(None))).run)(score)  #72 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return _coconut_tail_call_of(((asTypeOf)(m, SelectT.__pure__(None))).run)(score)  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSelectT)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSelectT)  #70 (line in Coconut source)
 
 
-_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #75 (line in Coconut source)
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #75 (line in Coconut source)
+_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #77 (line in Coconut source)
 
-def select(func: _coconut.typing.Callable[[_coconut.typing.Callable[[_coconut_typevar_A_2], _coconut_typevar_R_2]], _coconut_typevar_A_2]) -> SelectT[_coconut_typevar_R_2, T.Any, _coconut_typevar_A_2]:  #75 (line in Coconut source)
+def select(func: _coconut.typing.Callable[[_coconut.typing.Callable[[_coconut_typevar_A_2], _coconut_typevar_R_2]], _coconut_typevar_A_2]) -> SelectT[_coconut_typevar_R_2, T.Any, _coconut_typevar_A_2]:  #77 (line in Coconut source)
     """
     select :: ((a -> r) -> a) -> Select r a
     -- the scores that func sees are plain values, as are its results
-    """  #79 (line in Coconut source)
-    return SelectT(lambda score: pure(func(lambda x: _unPure(score(x)))))  #80 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return SelectT(lambda score: pure(func(lambda x: _unPure(score(x)))))  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(select)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(select)  #77 (line in Coconut source)
 
 
-_coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #83 (line in Coconut source)
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #83 (line in Coconut source)
+_coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #85 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #85 (line in Coconut source)
 
-@_coconut_tco  #83 (line in Coconut source)
-def runSelect(m: SelectT[_coconut_typevar_R_3, T.Any, _coconut_typevar_A_3], score: _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut_typevar_R_3]) -> _coconut_typevar_A_3:  #83 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def runSelect(m: SelectT[_coconut_typevar_R_3, T.Any, _coconut_typevar_A_3], score: _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut_typevar_R_3]) -> _coconut_typevar_A_3:  #85 (line in Coconut source)
     """
     runSelect :: Select r a -> (a -> r) -> a
-    """  #86 (line in Coconut source)
-    return _coconut_tail_call_of(_unPure)(runSelectT(m, _coconut_base_compose(score, (pure, 0, False))))  #87 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    return _coconut_tail_call_of(_unPure)(runSelectT(m, _coconut_base_compose(score, (pure, 0, False))))  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSelect)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSelect)  #85 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #90 (line in Coconut source)
-    def _unPure(m: T.Any) -> T.Any:  #90 (line in Coconut source)
+if TYPE_CHECKING:  #92 (line in Coconut source)
+    def _unPure(m: T.Any) -> T.Any:  #92 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #92 (line in Coconut source)
-        if _coconut.isinstance(m, Pure):  #92 (line in Coconut source)
-            x = _coconut.fields_of(Pure)(m)[0]  #92 (line in Coconut source)
-            return x  #92 (line in Coconut source)
-        raise TypeError(f"Select: expected no effects (use SelectT), but got {m!r}")  #94 (line in Coconut source)
-
-
-else:  #90 (line in Coconut source)
-    @_coconut_match_params('0 m', {"m": 'T.Any', "return": 'T.Any'})  #90 (line in Coconut source)
-    def _unPure(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #90 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #90 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #90 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #90 (line in Coconut source)
-        if not _coconut_match_check_0:  #92 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #92 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #92 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Pure):  #92 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #92 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #92 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #92 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #92 (line in Coconut source)
-                            _coconut_match_check_0 = True  #92 (line in Coconut source)
-            if _coconut_match_check_0:  #92 (line in Coconut source)
-                x = _coconut_match_set_name_x  #92 (line in Coconut source)
-
-                return x  #92 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #93 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)):  #93 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #93 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_match_temp_2  #93 (line in Coconut source)
-                if not _coconut_match_kwargs:  #93 (line in Coconut source)
-                    _coconut_match_check_0 = True  #93 (line in Coconut source)
-            if _coconut_match_check_0:  #93 (line in Coconut source)
-                m = _coconut_match_set_name_m  #93 (line in Coconut source)
-
-                raise TypeError(f"Select: expected no effects (use SelectT), but got {m!r}")  #94 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #94 (line in Coconut source)
+        if _coconut.isinstance(m, Pure):  #94 (line in Coconut source)
+            x = _coconut.fields_of(Pure)(m)[0]  #94 (line in Coconut source)
+            return x  #94 (line in Coconut source)
+        raise TypeError(f"Select: expected no effects (use SelectT), but got {m!r}")  #96 (line in Coconut source)
 
 
+else:  #92 (line in Coconut source)
+    @_coconut_match_params('0 m', {"m": 'T.Any', "return": 'T.Any'})  #92 (line in Coconut source)
+    def _unPure(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #92 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #90 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _unPure:', _coconut_match_args, _coconut_match_kwargs)  #90 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #92 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #92 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #92 (line in Coconut source)
+        if not _coconut_match_check_0:  #94 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #94 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #94 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Pure):  #94 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #94 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #94 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #94 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #94 (line in Coconut source)
+                            _coconut_match_check_0 = True  #94 (line in Coconut source)
+            if _coconut_match_check_0:  #94 (line in Coconut source)
+                x = _coconut_match_set_name_x  #94 (line in Coconut source)
+
+                return x  #94 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #95 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)):  #95 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #95 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_temp_2  #95 (line in Coconut source)
+                if not _coconut_match_kwargs:  #95 (line in Coconut source)
+                    _coconut_match_check_0 = True  #95 (line in Coconut source)
+            if _coconut_match_check_0:  #95 (line in Coconut source)
+                m = _coconut_match_set_name_m  #95 (line in Coconut source)
+
+                raise TypeError(f"Select: expected no effects (use SelectT), but got {m!r}")  #96 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #92 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _unPure:', _coconut_match_args, _coconut_match_kwargs)  #92 (line in Coconut source)
 
-def mapSelectT(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> SelectT:  #97 (line in Coconut source)
+
+
+
+def mapSelectT(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> SelectT:  #99 (line in Coconut source)
     """
     mapSelectT :: (m a -> m a) -> SelectT r m a -> SelectT r m a
-    """  #100 (line in Coconut source)
-    return SelectT(lambda score: func(runSelectT(m, score)))  #101 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return SelectT(lambda score: func(runSelectT(m, score)))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapSelectT)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapSelectT)  #99 (line in Coconut source)
 
 
-@_coconut_tco  #104 (line in Coconut source)
-def mapSelect(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> SelectT:  #104 (line in Coconut source)
+@_coconut_tco  #106 (line in Coconut source)
+def mapSelect(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> SelectT:  #106 (line in Coconut source)
     """
     mapSelect :: (a -> a) -> Select r a -> Select r a
-    """  #107 (line in Coconut source)
-    return _coconut_tail_call_of(mapSelectT)(_coconut_partial(fmap, func), m)  #108 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return _coconut_tail_call_of(mapSelectT)(_coconut_partial(fmap, func), m)  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapSelect)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapSelect)  #106 (line in Coconut source)
 
 
-@_coconut_tco  #111 (line in Coconut source)
-def selectToContT(m: T.Any) -> T.Any:  #111 (line in Coconut source)
+@_coconut_tco  #113 (line in Coconut source)
+def selectToContT(m: T.Any) -> T.Any:  #113 (line in Coconut source)
     """
     selectToContT :: Monad m => SelectT r m a -> ContT r m a
-    """  #114 (line in Coconut source)
-    from prelude.Control.Monad.Trans.Cont import ContT  #115 (line in Coconut source)
-    return _coconut_tail_call_of(ContT)(lambda k: (bind)(runSelectT(m, k), k))  #116 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    from prelude.Control.Monad.Trans.Cont import ContT  #117 (line in Coconut source)
+    return _coconut_tail_call_of(ContT)(lambda k: (bind)(runSelectT(m, k), k))  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(selectToContT)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(selectToContT)  #113 (line in Coconut source)
 
 
-__all__ = [  #119 (line in Coconut source)
-    "SelectT",  #120 (line in Coconut source)
-    "Select",  #121 (line in Coconut source)
-    "runSelectT",  #122 (line in Coconut source)
-    "select",  #123 (line in Coconut source)
-    "runSelect",  #124 (line in Coconut source)
-    "mapSelectT",  #125 (line in Coconut source)
-    "selectToContT",  #126 (line in Coconut source)
-    "mapSelect"]  #127 (line in Coconut source)
+__all__ = [  #121 (line in Coconut source)
+    "SelectT",  #122 (line in Coconut source)
+    "Select",  #123 (line in Coconut source)
+    "runSelectT",  #124 (line in Coconut source)
+    "select",  #125 (line in Coconut source)
+    "runSelect",  #126 (line in Coconut source)
+    "mapSelectT",  #127 (line in Coconut source)
+    "selectToContT",  #128 (line in Coconut source)
+    "mapSelect"]  #129 (line in Coconut source)

@@ -45,7 +45,14 @@ from prelude.System.IO import (
     readFile,
 )
 from prelude.System.Exit import exitWith, ExitFailure, exitSuccess, die
-from prelude.System.Environment import getArgs, withArgs, lookupEnv, setEnv, unsetEnv, getEnv
+from prelude.System.Environment import (
+    getArgs,
+    withArgs,
+    lookupEnv,
+    setEnv,
+    unsetEnv,
+    getEnv,
+)
 from prelude import operator >>>=, operator >>>
 
 
@@ -113,7 +120,10 @@ def test_Printf(capsys: T.Any) -> None:
     ]
     assert [printfString(*args) for args, _ in cases] == [expected for _, expected in cases]
     bads = [("%d",), ("%d", 1, 2), ("%y", 1), ("%",)]
-    assert [str(raised(() => printfString(*bad)))[:7] for bad in bads] == ["printf:"] * len(bads)
+    assert (
+        [str(raised(() => printfString(*bad)))[:7] for bad in bads]
+        == ["printf:"] * len(bads)
+    )
     unIO(printf("%s=%d\n", "x", 3) >>> hPrintf(stdout, "%03d\n", 7))
     assert capsys.readouterr().out == "x=3\n007\n"
     assert unIO(printf("")) == () == unIO(hPrintf(stdout, "%s", ""))
@@ -145,7 +155,10 @@ def test_System_IO(tmp_path: T.Any, capsys: T.Any) -> None:
 
 
 def test_System_Exit(capsys: T.Any) -> None:
-    exits = [raised(() => unIO(action)) for action in [exitWith(ExitFailure(3)), exitSuccess, die("oops")]]
+    exits = [
+        raised(() => unIO(action))
+        for action in [exitWith(ExitFailure(3)), exitSuccess, die("oops")]
+    ]
     assert all(err `isinstance` SystemExit for err in exits) and [getattr(err, "code", None) for err in exits] == [
         3, 0, 1
     ]

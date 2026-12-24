@@ -23,7 +23,11 @@ class PongTimeout(Exception):
     """
 
 
-data PingPongOptions(pingInterval: int = 15, pongTimeout: int = 30, pingAction: IO[T.Any] = IO.__pure__(())):
+data PingPongOptions(
+    pingInterval: int = 15,
+    pongTimeout: int = 30,
+    pingAction: IO[T.Any] = IO.__pure__(()),
+):
     """
     data PingPongOptions = PingPongOptions {pingInterval :: Int, pongTimeout :: Int, pingAction :: IO ()}
     -- how often to send a ping, and how long to go without an answer, in
@@ -35,7 +39,11 @@ data PingPongOptions(pingInterval: int = 15, pongTimeout: int = 30, pingAction: 
 defaultPingPongOptions: PingPongOptions = PingPongOptions()
 
 
-def withPingPong(options: PingPongOptions, connection: Connection, app: Connection -> IO[T.Any]) -> IO[Unit] =
+def withPingPong(
+    options: PingPongOptions,
+    connection: Connection,
+    app: Connection -> IO[T.Any],
+) -> IO[Unit] =
     """
     withPingPong :: PingPongOptions -> Connection -> (Connection -> IO ()) -> IO ()
     -- runs the application, which has to be receiving for pongs to be
@@ -43,15 +51,24 @@ def withPingPong(options: PingPongOptions, connection: Connection, app: Connecti
     """
     withAsync(app(connection), running => (
         withAsync(pingThread(connection, options.pingInterval, options.pingAction), pinging => (
-            withAsync(_heartbeat(options, connection), beating => waitAnyCancel([running, pinging, beating]))
+            withAsync(
+                _heartbeat(options, connection),
+                beating => waitAnyCancel([running, pinging, beating]),
+            )
         ))
     )) `seqM` IO.__pure__(())
 
 
 @do
 async def _heartbeat(options: PingPongOptions, connection: Connection) -> IO[Unit]:
-    answered = await timeout(options.pongTimeout * 1000000, takeMVar(connection.connectionHeartbeat))
-    return _heartbeat(options, connection) if answered `isinstance` Just else throwIO(PongTimeout())
+    answered = await timeout(
+        options.pongTimeout * 1000000, takeMVar(connection.connectionHeartbeat)
+    )
+    return (
+        _heartbeat(options, connection)
+        if answered `isinstance` Just
+        else throwIO(PongTimeout())
+    )
 
 
 __all__ = [

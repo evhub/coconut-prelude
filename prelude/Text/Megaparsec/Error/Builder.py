@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x38d18e69
+# __coconut_hash__ = 0x4ac90854
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Error/Builder.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -300,72 +300,73 @@ else:  #69 (line in Coconut source)
 
 @_coconut_tco  #76 (line in Coconut source)
 def _token(tok: T.Any) -> ErrorItem:  #76 (line in Coconut source)
-    return _coconut_tail_call_of(_tokens)(tok if (isinstance)(tok, (str, bytes)) else (tok,))  #76 (line in Coconut source)
+    return _coconut_tail_call_of(_tokens)(  #76 (line in Coconut source)
+        tok if (isinstance)(tok, (str, bytes)) else (tok,))  #77 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_token)  #76 (line in Coconut source)
 
 
-@_coconut_tco  #79 (line in Coconut source)
-def _label(name: str) -> ErrorItem:  #79 (line in Coconut source)
-    if not name:  #80 (line in Coconut source)
-        raise ValueError("Text.Megaparsec.Error.Builder: empty label")  #81 (line in Coconut source)
-    return _coconut_tail_call_of(Label)(name)  #82 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
+def _label(name: str) -> ErrorItem:  #81 (line in Coconut source)
+    if not name:  #82 (line in Coconut source)
+        raise ValueError("Text.Megaparsec.Error.Builder: empty label")  #83 (line in Coconut source)
+    return _coconut_tail_call_of(Label)(name)  #84 (line in Coconut source)
 
 
 #: utok :: Token s -> ET s
 #: -- an unexpected token
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_label)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_label)  #81 (line in Coconut source)
 
 
-utok = _coconut_base_compose(_token, (_unexpect, 0, False))  #87 (line in Coconut source)
+utok = _coconut_base_compose(_token, (_unexpect, 0, False))  #89 (line in Coconut source)
 
 #: utoks :: Tokens s -> ET s
-utoks = _coconut_base_compose(_tokens, (_unexpect, 0, False))  #90 (line in Coconut source)
+utoks = _coconut_base_compose(_tokens, (_unexpect, 0, False))  #92 (line in Coconut source)
 
 #: ulabel :: String -> ET s
-ulabel = _coconut_base_compose(_label, (_unexpect, 0, False))  #93 (line in Coconut source)
+ulabel = _coconut_base_compose(_label, (_unexpect, 0, False))  #95 (line in Coconut source)
 
 #: ueof :: ET s
-ueof: ET = _unexpect(EndOfInput())  #96 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #96 (line in Coconut source)
+ueof: ET = _unexpect(EndOfInput())  #98 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #98 (line in Coconut source)
 
 #: etok :: Token s -> ET s
 #: -- an expected token
-etok = _coconut_base_compose(_token, (_expect, 0, False))  #100 (line in Coconut source)
+etok = _coconut_base_compose(_token, (_expect, 0, False))  #102 (line in Coconut source)
 
 #: etoks :: Tokens s -> ET s
-etoks = _coconut_base_compose(_tokens, (_expect, 0, False))  #103 (line in Coconut source)
+etoks = _coconut_base_compose(_tokens, (_expect, 0, False))  #105 (line in Coconut source)
 
 #: elabel :: String -> ET s
-elabel = _coconut_base_compose(_label, (_expect, 0, False))  #106 (line in Coconut source)
+elabel = _coconut_base_compose(_label, (_expect, 0, False))  #108 (line in Coconut source)
 
 #: eeof :: ET s
-eeof: ET = _expect(EndOfInput())  #109 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #109 (line in Coconut source)
+eeof: ET = _expect(EndOfInput())  #111 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #111 (line in Coconut source)
 
 
-def fancy(error: ErrorFancy) -> EF:  #112 (line in Coconut source)
+def fancy(error: ErrorFancy) -> EF:  #114 (line in Coconut source)
     """
     fancy :: ErrorFancy e -> EF e
-    """  #115 (line in Coconut source)
-    return EF(_coconut.frozenset([error]))  #116 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    return EF(_coconut.frozenset([error]))  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fancy)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fancy)  #114 (line in Coconut source)
 
 
-__all__ = [  #119 (line in Coconut source)
-    "ET",  #120 (line in Coconut source)
-    "EF",  #121 (line in Coconut source)
-    "err",  #122 (line in Coconut source)
-    "errFancy",  #123 (line in Coconut source)
-    "utok",  #124 (line in Coconut source)
-    "utoks",  #125 (line in Coconut source)
-    "ulabel",  #126 (line in Coconut source)
-    "ueof",  #127 (line in Coconut source)
-    "etok",  #128 (line in Coconut source)
-    "etoks",  #129 (line in Coconut source)
-    "elabel",  #130 (line in Coconut source)
-    "eeof",  #131 (line in Coconut source)
-    "fancy"]  #132 (line in Coconut source)
+__all__ = [  #121 (line in Coconut source)
+    "ET",  #122 (line in Coconut source)
+    "EF",  #123 (line in Coconut source)
+    "err",  #124 (line in Coconut source)
+    "errFancy",  #125 (line in Coconut source)
+    "utok",  #126 (line in Coconut source)
+    "utoks",  #127 (line in Coconut source)
+    "ulabel",  #128 (line in Coconut source)
+    "ueof",  #129 (line in Coconut source)
+    "etok",  #130 (line in Coconut source)
+    "etoks",  #131 (line in Coconut source)
+    "elabel",  #132 (line in Coconut source)
+    "eeof",  #133 (line in Coconut source)
+    "fancy"]  #134 (line in Coconut source)

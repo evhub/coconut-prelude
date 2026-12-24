@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa409907
+# __coconut_hash__ = 0xbfa0316f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Turtle/Shell.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -131,8 +131,8 @@ from prelude.Control.Monad.Managed import with_  #30 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #33 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #45 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #47 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #57 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #49 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #59 (line in Coconut source)
 if TYPE_CHECKING:  #33 (line in Coconut source)
     class _coconut_data_fields_Shell(_coconut.typing.Tuple['_coconut.typing.Callable[[_coconut.typing.Callable[[_coconut_typevar_A_0], bool]], bool]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #33 (line in Coconut source)
         __match_args__ = ('feed',)  #33 (line in Coconut source)
@@ -179,273 +179,278 @@ class Shell(_coconut_data_fields_Shell[_coconut_typevar_A_0], Monadic[_coconut_t
         return Shell(lambda step: step(x))  #43 (line in Coconut source)
 
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Shell[_coconut_typevar_B_0]:  #45 (line in Coconut source)
-        return Shell(lambda step: self.feed(_coconut_base_compose(func, (step, 0, False))))  #45 (line in Coconut source)
+    def __fmap__(  #45 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Shell[_coconut_typevar_B_0]:  #46 (line in Coconut source)
+        return Shell(  #45 (line in Coconut source)
+            lambda step: self.feed(_coconut_base_compose(func, (step, 0, False))))  #46 (line in Coconut source)
 
 
-    def __bind__(  #47 (line in Coconut source)
-        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0],  #48 (line in Coconut source)
-        Shell[_coconut_typevar_B_1]]) -> Shell[_coconut_typevar_B_1]:  #47 (line in Coconut source)
-        return Shell(  #47 (line in Coconut source)
-            lambda step: self.feed(lambda x: asShell(func(x)).feed(step)))  #48 (line in Coconut source)
+    def __bind__(  #49 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0],  #50 (line in Coconut source)
+        Shell[_coconut_typevar_B_1]]) -> Shell[_coconut_typevar_B_1]:  #49 (line in Coconut source)
+        return Shell(  #49 (line in Coconut source)
+            lambda step: self.feed(lambda x: asShell(func(x)).feed(step)))  #50 (line in Coconut source)
 
 
-    @staticmethod  #51 (line in Coconut source)
-    def __empty__() -> Shell[T.Any]:  #52 (line in Coconut source)
-        return Shell(const(True))  #52 (line in Coconut source)
+    @staticmethod  #53 (line in Coconut source)
+    def __empty__() -> Shell[T.Any]:  #54 (line in Coconut source)
+        return Shell(const(True))  #54 (line in Coconut source)
 
 
-    @staticmethod  #54 (line in Coconut source)
-    def __fail__(_: str) -> Shell[T.Any]:  #55 (line in Coconut source)
-        return Shell(const(True))  #55 (line in Coconut source)
+    @staticmethod  #56 (line in Coconut source)
+    def __fail__(_: str) -> Shell[T.Any]:  #57 (line in Coconut source)
+        return Shell(const(True))  #57 (line in Coconut source)
 
 
-    def __alt__(  #57 (line in Coconut source)
-        self, other:  #58 (line in Coconut source)
-        Shell[_coconut_typevar_B_2]) -> Shell[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_2]]:  #57 (line in Coconut source)
-        return Shell(  #57 (line in Coconut source)
-            lambda step: self.feed(step) and asShell(other).feed(step))  #58 (line in Coconut source)
+    def __alt__(  #59 (line in Coconut source)
+        self, other:  #60 (line in Coconut source)
+        Shell[_coconut_typevar_B_2]) -> Shell[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_2]]:  #59 (line in Coconut source)
+        return Shell(  #59 (line in Coconut source)
+            lambda step: self.feed(step) and asShell(other).feed(step))  #60 (line in Coconut source)
 
 
-    @staticmethod  #61 (line in Coconut source)
-    @_coconut_tco  #62 (line in Coconut source)
-    def __mempty__() -> Shell[T.Any]:  #62 (line in Coconut source)
-        return _coconut_tail_call_of(Shell.__pure__)(mempty)  #62 (line in Coconut source)
-
-
+    @staticmethod  #63 (line in Coconut source)
     @_coconut_tco  #64 (line in Coconut source)
-    def __mappend__(self, other: Shell[T.Any]) -> Shell[T.Any]:  #64 (line in Coconut source)
-        return _coconut_tail_call_of(liftA2)(mappend, self, asShell(other))  #64 (line in Coconut source)
+    def __mempty__() -> Shell[T.Any]:  #64 (line in Coconut source)
+        return _coconut_tail_call_of(Shell.__pure__)(mempty)  #64 (line in Coconut source)
 
 
-    @staticmethod  #66 (line in Coconut source)
-    def __liftIO__(io: IO[T.Any]) -> Shell[T.Any]:  #67 (line in Coconut source)
-        return Shell(lambda step: step(unIO(asIO(io))))  #67 (line in Coconut source)
+    @_coconut_tco  #66 (line in Coconut source)
+    def __mappend__(self, other: Shell[T.Any]) -> Shell[T.Any]:  #66 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(  #66 (line in Coconut source)
+            mappend, self, asShell(other))  #67 (line in Coconut source)
 
 
-    @staticmethod  #69 (line in Coconut source)
-    def __using__(m: Managed[T.Any]) -> Shell[T.Any]:  #70 (line in Coconut source)
-        return Shell(  #70 (line in Coconut source)
-            lambda step: unIO(with_(m, lambda x: IO(lambda: step(x)))))  #71 (line in Coconut source)
+    @staticmethod  #70 (line in Coconut source)
+    def __liftIO__(io: IO[T.Any]) -> Shell[T.Any]:  #71 (line in Coconut source)
+        return Shell(lambda step: step(unIO(asIO(io))))  #71 (line in Coconut source)
+
+
+    @staticmethod  #73 (line in Coconut source)
+    def __using__(m: Managed[T.Any]) -> Shell[T.Any]:  #74 (line in Coconut source)
+        return Shell(  #74 (line in Coconut source)
+            lambda step: unIO(with_(m, lambda x: IO(lambda: step(x)))))  #75 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('feed',))  #70 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('feed',))  #74 (line in Coconut source)
 
-_nothing_shell: Shell[T.Any] = Shell(const(True))  #75 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #75 (line in Coconut source)
+_nothing_shell: Shell[T.Any] = Shell(const(True))  #79 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #79 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #82 (line in Coconut source)
 
-@_coconut_tco  #78 (line in Coconut source)
-def asShell(s: Shell[_coconut_typevar_A_1]) -> Shell[_coconut_typevar_A_1]:  #78 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
+def asShell(s: Shell[_coconut_typevar_A_1]) -> Shell[_coconut_typevar_A_1]:  #82 (line in Coconut source)
     """
     asShell :: Shell a -> Shell a
     -- resolves placeholders, like pure(x) and liftIO(io), to a Shell
-    """  #82 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(s, _nothing_shell)  #83 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(s, _nothing_shell)  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asShell)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asShell)  #82 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #86 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #90 (line in Coconut source)
 
-def _running(step: _coconut.typing.Callable[[_coconut_typevar_A_2], object], s: Shell[_coconut_typevar_A_2]) -> (_coconut.typing.Tuple[()]):  #86 (line in Coconut source)
-    """Runs all of a Shell."""  #87 (line in Coconut source)
+def _running(step: _coconut.typing.Callable[[_coconut_typevar_A_2], object], s: Shell[_coconut_typevar_A_2]) -> (_coconut.typing.Tuple[()]):  #90 (line in Coconut source)
+    """Runs all of a Shell."""  #91 (line in Coconut source)
 
-    def each(x: _coconut_typevar_A_2) -> bool:  #89 (line in Coconut source)
-        step(x)  #90 (line in Coconut source)
-        return True  #91 (line in Coconut source)
+    def each(x: _coconut_typevar_A_2) -> bool:  #93 (line in Coconut source)
+        step(x)  #94 (line in Coconut source)
+        return True  #95 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(each, None, lambda: {"_coconut_typevar_A_2": lambda: _coconut_typevar_A_2, "bool": lambda: bool})  #89 (line in Coconut source)
-
-
-    asShell(s).feed(each)  #93 (line in Coconut source)
-    return ()  #94 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(each, None, lambda: {"_coconut_typevar_A_2": lambda: _coconut_typevar_A_2, "bool": lambda: bool})  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_running)  #86 (line in Coconut source)
+    asShell(s).feed(each)  #97 (line in Coconut source)
+    return ()  #98 (line in Coconut source)
 
 
-@_coconut_tco  #97 (line in Coconut source)
-def sh(s: Shell[T.Any]) -> IO[Unit]:  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_running)  #90 (line in Coconut source)
+
+
+@_coconut_tco  #101 (line in Coconut source)
+def sh(s: Shell[T.Any]) -> IO[Unit]:  #101 (line in Coconut source)
     """
     sh :: MonadIO io => Shell a -> io ()
     -- runs it, for what it does rather than for its values
-    """  #101 (line in Coconut source)
-    return _coconut_tail_call_of(liftIO)(IO(lambda: _running(ident, s)))  #102 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)(IO(lambda: _running(ident, s)))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sh)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sh)  #101 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #105 (line in Coconut source)
-_coconut_typevar_X_0 = _coconut.typing.TypeVar("_coconut_typevar_X_0", infer_variance=True)  #105 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #109 (line in Coconut source)
+_coconut_typevar_X_0 = _coconut.typing.TypeVar("_coconut_typevar_X_0", infer_variance=True)  #109 (line in Coconut source)
 
-def _folded(step: _coconut.typing.Callable[[_coconut_typevar_X_0, _coconut_typevar_A_3], _coconut_typevar_X_0], begin: _coconut_typevar_X_0, s: Shell[_coconut_typevar_A_3]) -> _coconut_typevar_X_0:  #105 (line in Coconut source)
+def _folded(step: _coconut.typing.Callable[[_coconut_typevar_X_0, _coconut_typevar_A_3], _coconut_typevar_X_0], begin: _coconut_typevar_X_0, s: Shell[_coconut_typevar_A_3]) -> _coconut_typevar_X_0:  #109 (line in Coconut source)
 # (the deque only ever has the newest state in it)
-    state: _deque[_coconut_typevar_X_0] = _deque([begin,], maxlen=1)  #107 (line in Coconut source)
-    _running(lambda x: state.append(step(state[0], x)), s)  #108 (line in Coconut source)
-    return state[0]  #109 (line in Coconut source)
+    state: _deque[_coconut_typevar_X_0] = _deque([begin,], maxlen=1)  #111 (line in Coconut source)
+    _running(lambda x: state.append(step(state[0], x)), s)  #112 (line in Coconut source)
+    return state[0]  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_folded)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_folded)  #109 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #112 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #112 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #116 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #116 (line in Coconut source)
 
-@_coconut_tco  #112 (line in Coconut source)
-def fold(s: Shell[_coconut_typevar_A_4], f: Fold[_coconut_typevar_A_4, _coconut_typevar_B_3]) -> IO[_coconut_typevar_B_3]:  #112 (line in Coconut source)
+@_coconut_tco  #116 (line in Coconut source)
+def fold(s: Shell[_coconut_typevar_A_4], f: Fold[_coconut_typevar_A_4, _coconut_typevar_B_3]) -> IO[_coconut_typevar_B_3]:  #116 (line in Coconut source)
     """
     fold :: MonadIO io => Shell a -> Fold a b -> io b
     -- what a Fold from Control.Foldl gives for the values
-    """  #116 (line in Coconut source)
-    return _coconut_tail_call_of(liftIO)(IO(lambda: f.done(_folded(f.step, f.begin, s))))  #117 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)(IO(lambda: f.done(_folded(f.step, f.begin, s))))  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #116 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #120 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #124 (line in Coconut source)
 
-@_coconut_tco  #120 (line in Coconut source)
-def foldIO(s: Shell[_coconut_typevar_A_5], f: FoldM[_coconut_typevar_A_5, T.Any]) -> IO[T.Any]:  #120 (line in Coconut source)
-    """foldIO :: MonadIO io => Shell a -> FoldM IO a r -> io r"""  #121 (line in Coconut source)
-    return _coconut_tail_call_of(liftIO)(IO(lambda: unIO(f.done(_folded(lambda x, a: unIO(f.step(x, a)), unIO(f.begin), s)))))  #122 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldIO)  #120 (line in Coconut source)
+@_coconut_tco  #124 (line in Coconut source)
+def foldIO(s: Shell[_coconut_typevar_A_5], f: FoldM[_coconut_typevar_A_5, T.Any]) -> IO[T.Any]:  #124 (line in Coconut source)
+    """foldIO :: MonadIO io => Shell a -> FoldM IO a r -> io r"""  #125 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)(  #126 (line in Coconut source)
+        IO(lambda: unIO(f.done(_folded(lambda x, a: unIO(f.step(x, a)), unIO(f.begin), s)))))  #127 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #125 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #125 (line in Coconut source)
-
-@_coconut_tco  #125 (line in Coconut source)
-def reduce_(f: Fold[_coconut_typevar_A_6, _coconut_typevar_B_4], s: Shell[_coconut_typevar_A_6]) -> IO[_coconut_typevar_B_4]:  #125 (line in Coconut source)
-    """reduce :: MonadIO io => Fold a b -> Shell a -> io b -- fold, the other way around (reduce is a built-in)"""  #126 (line in Coconut source)
-    return _coconut_tail_call_of(fold)(s, f)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldIO)  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reduce_)  #125 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #131 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #131 (line in Coconut source)
+
+@_coconut_tco  #131 (line in Coconut source)
+def reduce_(f: Fold[_coconut_typevar_A_6, _coconut_typevar_B_4], s: Shell[_coconut_typevar_A_6]) -> IO[_coconut_typevar_B_4]:  #131 (line in Coconut source)
+    """reduce :: MonadIO io => Fold a b -> Shell a -> io b -- fold, the other way around (reduce is a built-in)"""  #132 (line in Coconut source)
+    return _coconut_tail_call_of(fold)(s, f)  #133 (line in Coconut source)
 
 
-@_coconut_tco  #130 (line in Coconut source)
-def view(s: Shell[T.Any]) -> IO[Unit]:  #130 (line in Coconut source)
-    """view :: (MonadIO io, Show a) => Shell a -> io () -- prints the values"""  #131 (line in Coconut source)
-    return _coconut_tail_call_of(sh)(asShell(s).__fmap__(lambda x: print(showPrec(0, x))))  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reduce_)  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(view)  #130 (line in Coconut source)
+@_coconut_tco  #136 (line in Coconut source)
+def view(s: Shell[T.Any]) -> IO[Unit]:  #136 (line in Coconut source)
+    """view :: (MonadIO io, Show a) => Shell a -> io () -- prints the values"""  #137 (line in Coconut source)
+    return _coconut_tail_call_of(sh)(asShell(s).__fmap__(lambda x: print(showPrec(0, x))))  #138 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(view)  #136 (line in Coconut source)
 
-def select(xs: T.Any) -> Shell[T.Any]:  #135 (line in Coconut source)
+
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #141 (line in Coconut source)
+
+def select(xs: T.Any) -> Shell[T.Any]:  #141 (line in Coconut source)
     """
     select :: Foldable f => f a -> Shell a
     -- lazily, so xs can be infinite
-    """  #139 (line in Coconut source)
-    _coconut_where_values_0 = xs if (isinstance)(xs, (list, tuple, range, str)) else reiterable(toList(xs))  #141 (line in Coconut source)
+    """  #145 (line in Coconut source)
+    _coconut_where_values_0 = (  #147 (line in Coconut source)
+        xs if (isinstance)(xs, (list, tuple, range, str)) else reiterable(toList(xs)))  #148 (line in Coconut source)
 
 
-    return Shell(lambda step: all(map(step, _coconut_where_values_0)))  #140 (line in Coconut source)
+    return Shell(lambda step: all(map(step, _coconut_where_values_0)))  #146 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(select)  #135 (line in Coconut source)
-
-
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #144 (line in Coconut source)
-
-def fromIO(io: IO[Maybe[_coconut_typevar_A_8]]) -> Shell[_coconut_typevar_A_8]:  #144 (line in Coconut source)
-    """fromIO :: IO (Maybe a) -> Shell a -- what an action gives until it gives Nothing"""  #145 (line in Coconut source)
-    return Shell(_asking(io))  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(select)  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromIO)  #144 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #152 (line in Coconut source)
+
+def fromIO(io: IO[Maybe[_coconut_typevar_A_8]]) -> Shell[_coconut_typevar_A_8]:  #152 (line in Coconut source)
+    """fromIO :: IO (Maybe a) -> Shell a -- what an action gives until it gives Nothing"""  #153 (line in Coconut source)
+    return Shell(_asking(io))  #154 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #149 (line in Coconut source)
-
-def _asking(io: IO[Maybe[_coconut_typevar_A_9]]) -> _coconut.typing.Callable[[_coconut.typing.Callable[[_coconut_typevar_A_9], bool]], bool]:  #149 (line in Coconut source)
-    @_coconut_tco  #150 (line in Coconut source)
-    def feed(step: _coconut.typing.Callable[[_coconut_typevar_A_9], bool]) -> bool:  #150 (line in Coconut source)
-        while True:  #150 (line in Coconut source)
-            x = unIO(io)  #151 (line in Coconut source)
-            if (isinstance)(x, Just):  #152 (line in Coconut source)
-                if step(x.x):  #153 (line in Coconut source)
-                    try:  #153 (line in Coconut source)
-                        _coconut_tre_check_0 = feed is _coconut_recursive_func_0  #153 (line in Coconut source)
-                    except _coconut.NameError:  #153 (line in Coconut source)
-                        _coconut_tre_check_0 = False  #153 (line in Coconut source)
-                    if _coconut_tre_check_0:  #153 (line in Coconut source)
-                        continue  #153 (line in Coconut source)
-                    else:  #153 (line in Coconut source)
-                        return _coconut_tail_call_of(feed)(step)  #153 (line in Coconut source)
-                return False  #153 (line in Coconut source)
-            return True  #154 (line in Coconut source)
-            return None  #150 (line in Coconut source)
-
-    _coconut_recursive_func_0 = feed  #150 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(feed, None, lambda: {"_coconut": lambda: _coconut, "_coconut_typevar_A_9": lambda: _coconut_typevar_A_9, "bool": lambda: bool})  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromIO)  #152 (line in Coconut source)
 
 
-    return feed  #156 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #157 (line in Coconut source)
+
+def _asking(io: IO[Maybe[_coconut_typevar_A_9]]) -> _coconut.typing.Callable[[_coconut.typing.Callable[[_coconut_typevar_A_9], bool]], bool]:  #157 (line in Coconut source)
+    @_coconut_tco  #158 (line in Coconut source)
+    def feed(step: _coconut.typing.Callable[[_coconut_typevar_A_9], bool]) -> bool:  #158 (line in Coconut source)
+        while True:  #158 (line in Coconut source)
+            x = unIO(io)  #159 (line in Coconut source)
+            if (isinstance)(x, Just):  #160 (line in Coconut source)
+                if step(x.x):  #161 (line in Coconut source)
+                    try:  #161 (line in Coconut source)
+                        _coconut_tre_check_0 = feed is _coconut_recursive_func_0  #161 (line in Coconut source)
+                    except _coconut.NameError:  #161 (line in Coconut source)
+                        _coconut_tre_check_0 = False  #161 (line in Coconut source)
+                    if _coconut_tre_check_0:  #161 (line in Coconut source)
+                        continue  #161 (line in Coconut source)
+                    else:  #161 (line in Coconut source)
+                        return _coconut_tail_call_of(feed)(step)  #161 (line in Coconut source)
+                return False  #161 (line in Coconut source)
+            return True  #162 (line in Coconut source)
+            return None  #158 (line in Coconut source)
+
+    _coconut_recursive_func_0 = feed  #158 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(feed, None, lambda: {"_coconut": lambda: _coconut, "_coconut_typevar_A_9": lambda: _coconut_typevar_A_9, "bool": lambda: bool})  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_asking)  #149 (line in Coconut source)
+    return feed  #164 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #159 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #159 (line in Coconut source)
-_coconut_typevar_X_1 = _coconut.typing.TypeVar("_coconut_typevar_X_1", infer_variance=True)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_asking)  #157 (line in Coconut source)
 
-def scanning(  #159 (line in Coconut source)
-    begin: _coconut_typevar_X_1, step: _coconut.typing.Callable[[_coconut_typevar_X_1, _coconut_typevar_A_10], (_coconut.typing.Tuple[_coconut_typevar_X_1, _coconut.typing.Iterable[_coconut_typevar_B_5], bool])], s: Shell[_coconut_typevar_A_10], done: _coconut.typing.Callable[[_coconut_typevar_X_1], _coconut.typing.Iterable[_coconut_typevar_B_5]]=const(())  #160 (line in Coconut source)
-    ) -> Shell[_coconut_typevar_B_5]:  #161 (line in Coconut source)
+
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #167 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #167 (line in Coconut source)
+_coconut_typevar_X_1 = _coconut.typing.TypeVar("_coconut_typevar_X_1", infer_variance=True)  #167 (line in Coconut source)
+
+def scanning(  #167 (line in Coconut source)
+    begin: _coconut_typevar_X_1, step: _coconut.typing.Callable[[_coconut_typevar_X_1, _coconut_typevar_A_10], (_coconut.typing.Tuple[_coconut_typevar_X_1, _coconut.typing.Iterable[_coconut_typevar_B_5], bool])], s: Shell[_coconut_typevar_A_10], done: _coconut.typing.Callable[[_coconut_typevar_X_1], _coconut.typing.Iterable[_coconut_typevar_B_5]]=const(())  #168 (line in Coconut source)
+    ) -> Shell[_coconut_typevar_B_5]:  #169 (line in Coconut source)
     """
     A Shell made from another one with a state that each value changes, which
     starts afresh whenever the Shell runs: step gives the next state, the
     values to go on with, and whether to get any more of them, and done gives
     what's left at the end.
-    """  #167 (line in Coconut source)
+    """  #175 (line in Coconut source)
 
-    def feed(out: _coconut.typing.Callable[[_coconut_typevar_B_5], bool]) -> bool:  #169 (line in Coconut source)
+    def feed(out: _coconut.typing.Callable[[_coconut_typevar_B_5], bool]) -> bool:  #177 (line in Coconut source)
 # (these only ever have the newest state, and out's last answer)
-        state: _deque[_coconut_typevar_X_1] = _deque([begin,], maxlen=1)  #171 (line in Coconut source)
-        wanted: _deque[bool] = _deque([True,], maxlen=1)  #172 (line in Coconut source)
+        state: _deque[_coconut_typevar_X_1] = _deque([begin,], maxlen=1)  #179 (line in Coconut source)
+        wanted: _deque[bool] = _deque([True,], maxlen=1)  #180 (line in Coconut source)
 
-        def each(x: _coconut_typevar_A_10) -> bool:  #174 (line in Coconut source)
-            after, found, more = step(state[0], x)  #175 (line in Coconut source)
-            state.append(after)  #176 (line in Coconut source)
-            wanted.append(all(map(out, found)))  #177 (line in Coconut source)
-            return wanted[0] and more  #178 (line in Coconut source)
+        def each(x: _coconut_typevar_A_10) -> bool:  #182 (line in Coconut source)
+            after, found, more = step(state[0], x)  #183 (line in Coconut source)
+            state.append(after)  #184 (line in Coconut source)
+            wanted.append(all(map(out, found)))  #185 (line in Coconut source)
+            return wanted[0] and more  #186 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(each, None, lambda: {"_coconut_typevar_A_10": lambda: _coconut_typevar_A_10, "bool": lambda: bool})  #174 (line in Coconut source)
-
-
-        asShell(s).feed(each)  #180 (line in Coconut source)
-        return wanted[0] and all(map(out, done(state[0])))  #181 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(feed, None, lambda: {"_coconut": lambda: _coconut, "_coconut_typevar_B_5": lambda: _coconut_typevar_B_5, "bool": lambda: bool})  #169 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(each, None, lambda: {"_coconut_typevar_A_10": lambda: _coconut_typevar_A_10, "bool": lambda: bool})  #182 (line in Coconut source)
 
 
-    return Shell(feed)  #183 (line in Coconut source)
+        asShell(s).feed(each)  #188 (line in Coconut source)
+        return wanted[0] and all(map(out, done(state[0])))  #189 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(feed, None, lambda: {"_coconut": lambda: _coconut, "_coconut_typevar_B_5": lambda: _coconut_typevar_B_5, "bool": lambda: bool})  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanning)  #159 (line in Coconut source)
+    return Shell(feed)  #191 (line in Coconut source)
 
 
-__all__ = [  #186 (line in Coconut source)
-    "sh",  #187 (line in Coconut source)
-    "Shell",  #188 (line in Coconut source)
-    "asShell",  #189 (line in Coconut source)
-    "fold",  #190 (line in Coconut source)
-    "foldIO",  #191 (line in Coconut source)
-    "reduce_",  #192 (line in Coconut source)
-    "view",  #193 (line in Coconut source)
-    "select",  #194 (line in Coconut source)
-    "fromIO",  #195 (line in Coconut source)
-    "scanning"]  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanning)  #167 (line in Coconut source)
+
+
+__all__ = [  #194 (line in Coconut source)
+    "sh",  #195 (line in Coconut source)
+    "Shell",  #196 (line in Coconut source)
+    "asShell",  #197 (line in Coconut source)
+    "fold",  #198 (line in Coconut source)
+    "foldIO",  #199 (line in Coconut source)
+    "reduce_",  #200 (line in Coconut source)
+    "view",  #201 (line in Coconut source)
+    "select",  #202 (line in Coconut source)
+    "fromIO",  #203 (line in Coconut source)
+    "scanning"]  #204 (line in Coconut source)

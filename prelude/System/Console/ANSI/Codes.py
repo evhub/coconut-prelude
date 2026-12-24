@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x45850f9e
+# __coconut_hash__ = 0xfbd42c29
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/System/Console/ANSI/Codes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -166,14 +166,14 @@ if TYPE_CHECKING:  #60 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, SetSwapForegroundBackground, 'SetSwapForegroundBackground', 1)  # type: _coconut_matched_fields  #68 (line in Coconut source)
         _coconut_case_fields_7 = _coconut_match_fields(None, SetColor, 'SetColor', 3)  # type: _coconut_matched_fields  #69 (line in Coconut source)
         _coconut_case_fields_8 = _coconut_match_fields(None, Underlining, 'Underlining', 0)  # type: _coconut_matched_fields  #69 (line in Coconut source)
-        _coconut_case_fields_9 = _coconut_match_fields(None, SetColor, 'SetColor', 3)  # type: _coconut_matched_fields  #70 (line in Coconut source)
-        _coconut_case_fields_10 = _coconut_match_fields(None, SetPaletteColor, 'SetPaletteColor', 2)  # type: _coconut_matched_fields  #77 (line in Coconut source)
-        _coconut_case_fields_11 = _coconut_match_fields(None, Underlining, 'Underlining', 0)  # type: _coconut_matched_fields  #77 (line in Coconut source)
-        _coconut_case_fields_12 = _coconut_match_fields(None, SetPaletteColor, 'SetPaletteColor', 2)  # type: _coconut_matched_fields  #78 (line in Coconut source)
-        _coconut_case_fields_13 = _coconut_match_fields(None, SetRGBColor, 'SetRGBColor', 2)  # type: _coconut_matched_fields  #79 (line in Coconut source)
-        _coconut_case_fields_14 = _coconut_match_fields(None, Underlining, 'Underlining', 0)  # type: _coconut_matched_fields  #79 (line in Coconut source)
-        _coconut_case_fields_15 = _coconut_match_fields(None, SetRGBColor, 'SetRGBColor', 2)  # type: _coconut_matched_fields  #80 (line in Coconut source)
-        _coconut_case_fields_16 = _coconut_match_fields(None, SetDefaultColor, 'SetDefaultColor', 1)  # type: _coconut_matched_fields  #81 (line in Coconut source)
+        _coconut_case_fields_9 = _coconut_match_fields(None, SetColor, 'SetColor', 3)  # type: _coconut_matched_fields  #72 (line in Coconut source)
+        _coconut_case_fields_10 = _coconut_match_fields(None, SetPaletteColor, 'SetPaletteColor', 2)  # type: _coconut_matched_fields  #79 (line in Coconut source)
+        _coconut_case_fields_11 = _coconut_match_fields(None, Underlining, 'Underlining', 0)  # type: _coconut_matched_fields  #79 (line in Coconut source)
+        _coconut_case_fields_12 = _coconut_match_fields(None, SetPaletteColor, 'SetPaletteColor', 2)  # type: _coconut_matched_fields  #80 (line in Coconut source)
+        _coconut_case_fields_13 = _coconut_match_fields(None, SetRGBColor, 'SetRGBColor', 2)  # type: _coconut_matched_fields  #81 (line in Coconut source)
+        _coconut_case_fields_14 = _coconut_match_fields(None, Underlining, 'Underlining', 0)  # type: _coconut_matched_fields  #81 (line in Coconut source)
+        _coconut_case_fields_15 = _coconut_match_fields(None, SetRGBColor, 'SetRGBColor', 2)  # type: _coconut_matched_fields  #84 (line in Coconut source)
+        _coconut_case_fields_16 = _coconut_match_fields(None, SetDefaultColor, 'SetDefaultColor', 1)  # type: _coconut_matched_fields  #87 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(Reset, _coconut.typing.cast(Reset, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #62 (line in Coconut source)
         if _coconut.is_instance(sgr, _coconut_case_instance_0):  #62 (line in Coconut source)
             return "0"  #62 (line in Coconut source)
@@ -196,43 +196,45 @@ if TYPE_CHECKING:  #60 (line in Coconut source)
             _coconut_case_on_2 = _coconut.fields_of(SetSwapForegroundBackground)(sgr)[0]  #68 (line in Coconut source)
             return "7" if _coconut_case_on_2 else "27"  #68 (line in Coconut source)
         _coconut_case_instance_1 = _coconut.instance_of(Underlining, _coconut.typing.cast(Underlining, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #69 (line in Coconut source)
-        if _coconut.isinstance(sgr, SetColor) and _coconut.bool():  #69 (line in Coconut source)
-            _coconut_case_item_0 = _coconut.fields_of(SetColor)(sgr)[0]  #69 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_0, _coconut_case_instance_1)  #69 (line in Coconut source)
-            _coconut_case_intensity_1 = _coconut.fields_of(SetColor)(sgr)[1]  #69 (line in Coconut source)
-            _coconut_case_color_0 = _coconut.fields_of(SetColor)(sgr)[2]  #69 (line in Coconut source)
-            return f"58:5:{xtermSystem(_coconut_case_intensity_1, _coconut_case_color_0)}"  #69 (line in Coconut source)
-        if _coconut.isinstance(sgr, SetColor):  #70 (line in Coconut source)
-            _coconut_case_layer_0 = _coconut_sentinel  #70 (line in Coconut source)
-            _coconut_case_intensity_2 = _coconut.fields_of(SetColor)(sgr)[1]  #70 (line in Coconut source)
-            _coconut_case_color_1 = _coconut.fields_of(SetColor)(sgr)[2]  #70 (line in Coconut source)
-            return (str(  #71 (line in Coconut source)
-                    fromEnum(_coconut_case_color_1)  #72 (line in Coconut source)
-                    + (90 if (isinstance)(_coconut_case_intensity_2, Vivid) else 30)  #73 (line in Coconut source)
-                    + (10 if (isinstance)(_coconut_case_layer_0, Background) else 0)))  #74 (line in Coconut source)
-        _coconut_case_instance_2 = _coconut.instance_of(Underlining, _coconut.typing.cast(Underlining, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #77 (line in Coconut source)
-        if _coconut.isinstance(sgr, SetPaletteColor) and _coconut.bool():  #77 (line in Coconut source)
-            _coconut_case_item_1 = _coconut.fields_of(SetPaletteColor)(sgr)[0]  #77 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_1, _coconut_case_instance_2)  #77 (line in Coconut source)
-            _coconut_case_i_0 = _coconut.fields_of(SetPaletteColor)(sgr)[1]  #77 (line in Coconut source)
-            return f"58:5:{_coconut_case_i_0}"  #77 (line in Coconut source)
-        if _coconut.isinstance(sgr, SetPaletteColor):  #78 (line in Coconut source)
-            _coconut_case_layer_1 = _coconut_sentinel  #78 (line in Coconut source)
-            _coconut_case_i_1 = _coconut.fields_of(SetPaletteColor)(sgr)[1]  #78 (line in Coconut source)
-            return f"{_LAYERS[type(_coconut_case_layer_1)]}8;5;{_coconut_case_i_1}"  #78 (line in Coconut source)
-        _coconut_case_instance_3 = _coconut.instance_of(Underlining, _coconut.typing.cast(Underlining, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #79 (line in Coconut source)
-        if _coconut.isinstance(sgr, SetRGBColor) and _coconut.bool():  #79 (line in Coconut source)
-            _coconut_case_item_2 = _coconut.fields_of(SetRGBColor)(sgr)[0]  #79 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_2, _coconut_case_instance_3)  #79 (line in Coconut source)
-            _coconut_case_c_0 = _coconut.fields_of(SetRGBColor)(sgr)[1]  #79 (line in Coconut source)
-            return "58:2::" + ":".join(map(str, tuple.__iter__(toSRGB24(_coconut_case_c_0))))  #79 (line in Coconut source)
-        if _coconut.isinstance(sgr, SetRGBColor):  #80 (line in Coconut source)
-            _coconut_case_layer_2 = _coconut_sentinel  #80 (line in Coconut source)
-            _coconut_case_c_1 = _coconut.fields_of(SetRGBColor)(sgr)[1]  #80 (line in Coconut source)
-            return f"{_LAYERS[type(_coconut_case_layer_2)]}8;2;" + ";".join(map(str, tuple.__iter__(toSRGB24(_coconut_case_c_1))))  #80 (line in Coconut source)
-        if _coconut.isinstance(sgr, SetDefaultColor):  #81 (line in Coconut source)
-            _coconut_case_layer_3 = _coconut_sentinel  #81 (line in Coconut source)
-            return f"{_LAYERS[type(_coconut_case_layer_3)]}9"  #81 (line in Coconut source)
+        if _coconut.isinstance(sgr, SetColor) and _coconut.bool():  #70 (line in Coconut source)
+            _coconut_case_item_0 = _coconut.fields_of(SetColor)(sgr)[0]  #70 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_0, _coconut_case_instance_1)  #70 (line in Coconut source)
+            _coconut_case_intensity_1 = _coconut.fields_of(SetColor)(sgr)[1]  #70 (line in Coconut source)
+            _coconut_case_color_0 = _coconut.fields_of(SetColor)(sgr)[2]  #70 (line in Coconut source)
+            return f"58:5:{xtermSystem(_coconut_case_intensity_1, _coconut_case_color_0)}"  #71 (line in Coconut source)
+        if _coconut.isinstance(sgr, SetColor):  #72 (line in Coconut source)
+            _coconut_case_layer_0 = _coconut_sentinel  #72 (line in Coconut source)
+            _coconut_case_intensity_2 = _coconut.fields_of(SetColor)(sgr)[1]  #72 (line in Coconut source)
+            _coconut_case_color_1 = _coconut.fields_of(SetColor)(sgr)[2]  #72 (line in Coconut source)
+            return (str(  #73 (line in Coconut source)
+                    fromEnum(_coconut_case_color_1)  #74 (line in Coconut source)
+                    + (90 if (isinstance)(_coconut_case_intensity_2, Vivid) else 30)  #75 (line in Coconut source)
+                    + (10 if (isinstance)(_coconut_case_layer_0, Background) else 0)))  #76 (line in Coconut source)
+        _coconut_case_instance_2 = _coconut.instance_of(Underlining, _coconut.typing.cast(Underlining, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #79 (line in Coconut source)
+        if _coconut.isinstance(sgr, SetPaletteColor) and _coconut.bool():  #79 (line in Coconut source)
+            _coconut_case_item_1 = _coconut.fields_of(SetPaletteColor)(sgr)[0]  #79 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_1, _coconut_case_instance_2)  #79 (line in Coconut source)
+            _coconut_case_i_0 = _coconut.fields_of(SetPaletteColor)(sgr)[1]  #79 (line in Coconut source)
+            return f"58:5:{_coconut_case_i_0}"  #79 (line in Coconut source)
+        if _coconut.isinstance(sgr, SetPaletteColor):  #80 (line in Coconut source)
+            _coconut_case_layer_1 = _coconut_sentinel  #80 (line in Coconut source)
+            _coconut_case_i_1 = _coconut.fields_of(SetPaletteColor)(sgr)[1]  #80 (line in Coconut source)
+            return f"{_LAYERS[type(_coconut_case_layer_1)]}8;5;{_coconut_case_i_1}"  #80 (line in Coconut source)
+        _coconut_case_instance_3 = _coconut.instance_of(Underlining, _coconut.typing.cast(Underlining, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #81 (line in Coconut source)
+        if _coconut.isinstance(sgr, SetRGBColor) and _coconut.bool():  #81 (line in Coconut source)
+            _coconut_case_item_2 = _coconut.fields_of(SetRGBColor)(sgr)[0]  #81 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_2, _coconut_case_instance_3)  #81 (line in Coconut source)
+            _coconut_case_c_0 = _coconut.fields_of(SetRGBColor)(sgr)[1]  #81 (line in Coconut source)
+            return "58:2::" + ":".join(  #81 (line in Coconut source)
+                map(str, tuple.__iter__(toSRGB24(_coconut_case_c_0))))  #82 (line in Coconut source)
+        if _coconut.isinstance(sgr, SetRGBColor):  #84 (line in Coconut source)
+            _coconut_case_layer_2 = _coconut_sentinel  #84 (line in Coconut source)
+            _coconut_case_c_1 = _coconut.fields_of(SetRGBColor)(sgr)[1]  #84 (line in Coconut source)
+            return f"{_LAYERS[type(_coconut_case_layer_2)]}8;2;" + ";".join(  #84 (line in Coconut source)
+                map(str, tuple.__iter__(toSRGB24(_coconut_case_c_1))))  #85 (line in Coconut source)
+        if _coconut.isinstance(sgr, SetDefaultColor):  #87 (line in Coconut source)
+            _coconut_case_layer_3 = _coconut_sentinel  #87 (line in Coconut source)
+            return f"{_LAYERS[type(_coconut_case_layer_3)]}9"  #87 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #60 (line in Coconut source)
@@ -358,110 +360,112 @@ else:  #60 (line in Coconut source)
                 intensity = _coconut_match_set_name_intensity  #69 (line in Coconut source)
                 color = _coconut_match_set_name_color  #69 (line in Coconut source)
 
-                return f"58:5:{xtermSystem(intensity, color)}"  #69 (line in Coconut source)
+                return f"58:5:{xtermSystem(intensity, color)}"  #71 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #70 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #70 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[0]  #70 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_18, SetColor):  #70 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_temp_18, SetColor, 'SetColor', 3)  # type: _coconut_matched_fields  #70 (line in Coconut source)
-                    if _coconut_match_temp_19 is not None:  #70 (line in Coconut source)
-                        _coconut_match_set_name_layer = _coconut_match_temp_19[0]  #70 (line in Coconut source)
-                        _coconut_match_set_name_intensity = _coconut_match_temp_19[1]  #70 (line in Coconut source)
-                        _coconut_match_set_name_color = _coconut_match_temp_19[2]  #70 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #70 (line in Coconut source)
-                            _coconut_match_check_0 = True  #70 (line in Coconut source)
-            if _coconut_match_check_0:  #70 (line in Coconut source)
-                layer = _coconut_match_set_name_layer  #70 (line in Coconut source)
-                intensity = _coconut_match_set_name_intensity  #70 (line in Coconut source)
-                color = _coconut_match_set_name_color  #70 (line in Coconut source)
+        if not _coconut_match_check_0:  #72 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #72 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[0]  #72 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_18, SetColor):  #72 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_temp_18, SetColor, 'SetColor', 3)  # type: _coconut_matched_fields  #72 (line in Coconut source)
+                    if _coconut_match_temp_19 is not None:  #72 (line in Coconut source)
+                        _coconut_match_set_name_layer = _coconut_match_temp_19[0]  #72 (line in Coconut source)
+                        _coconut_match_set_name_intensity = _coconut_match_temp_19[1]  #72 (line in Coconut source)
+                        _coconut_match_set_name_color = _coconut_match_temp_19[2]  #72 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #72 (line in Coconut source)
+                            _coconut_match_check_0 = True  #72 (line in Coconut source)
+            if _coconut_match_check_0:  #72 (line in Coconut source)
+                layer = _coconut_match_set_name_layer  #72 (line in Coconut source)
+                intensity = _coconut_match_set_name_intensity  #72 (line in Coconut source)
+                color = _coconut_match_set_name_color  #72 (line in Coconut source)
 
-                return (str(  #71 (line in Coconut source)
-                        fromEnum(color)  #72 (line in Coconut source)
-                        + (90 if (isinstance)(intensity, Vivid) else 30)  #73 (line in Coconut source)
-                        + (10 if (isinstance)(layer, Background) else 0)))  #74 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #77 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #77 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[0]  #77 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_20, SetPaletteColor):  #77 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_20, SetPaletteColor, 'SetPaletteColor', 2)  # type: _coconut_matched_fields  #77 (line in Coconut source)
-                    if _coconut_match_temp_21 is not None:  #77 (line in Coconut source)
-                        _coconut_match_temp_22 = _coconut_match_temp_21[0]  #77 (line in Coconut source)
-                        _coconut_match_set_name_i = _coconut_match_temp_21[1]  #77 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_22, Underlining):  #77 (line in Coconut source)
-                            _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_22, Underlining, 'Underlining', 0)  # type: _coconut_matched_fields  #77 (line in Coconut source)
-                            if _coconut_match_temp_23 is not None:  #77 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #77 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #77 (line in Coconut source)
-            if _coconut_match_check_0:  #77 (line in Coconut source)
-                i = _coconut_match_set_name_i  #77 (line in Coconut source)
-
-                return f"58:5:{i}"  #77 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #78 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #78 (line in Coconut source)
-                _coconut_match_temp_24 = _coconut_match_args[0]  #78 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_24, SetPaletteColor):  #78 (line in Coconut source)
-                    _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_24, SetPaletteColor, 'SetPaletteColor', 2)  # type: _coconut_matched_fields  #78 (line in Coconut source)
-                    if _coconut_match_temp_25 is not None:  #78 (line in Coconut source)
-                        _coconut_match_set_name_layer = _coconut_match_temp_25[0]  #78 (line in Coconut source)
-                        _coconut_match_set_name_i = _coconut_match_temp_25[1]  #78 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #78 (line in Coconut source)
-                            _coconut_match_check_0 = True  #78 (line in Coconut source)
-            if _coconut_match_check_0:  #78 (line in Coconut source)
-                layer = _coconut_match_set_name_layer  #78 (line in Coconut source)
-                i = _coconut_match_set_name_i  #78 (line in Coconut source)
-
-                return f"{_LAYERS[type(layer)]}8;5;{i}"  #78 (line in Coconut source)
+                return (str(  #73 (line in Coconut source)
+                        fromEnum(color)  #74 (line in Coconut source)
+                        + (90 if (isinstance)(intensity, Vivid) else 30)  #75 (line in Coconut source)
+                        + (10 if (isinstance)(layer, Background) else 0)))  #76 (line in Coconut source)
 
         if not _coconut_match_check_0:  #79 (line in Coconut source)
             if _coconut_match_args_len == 1:  #79 (line in Coconut source)
-                _coconut_match_temp_26 = _coconut_match_args[0]  #79 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_26, SetRGBColor):  #79 (line in Coconut source)
-                    _coconut_match_temp_27 = _coconut_match_fields(_coconut_match_temp_26, SetRGBColor, 'SetRGBColor', 2)  # type: _coconut_matched_fields  #79 (line in Coconut source)
-                    if _coconut_match_temp_27 is not None:  #79 (line in Coconut source)
-                        _coconut_match_temp_28 = _coconut_match_temp_27[0]  #79 (line in Coconut source)
-                        _coconut_match_set_name_c = _coconut_match_temp_27[1]  #79 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_28, Underlining):  #79 (line in Coconut source)
-                            _coconut_match_temp_29 = _coconut_match_fields(_coconut_match_temp_28, Underlining, 'Underlining', 0)  # type: _coconut_matched_fields  #79 (line in Coconut source)
-                            if _coconut_match_temp_29 is not None:  #79 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[0]  #79 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_20, SetPaletteColor):  #79 (line in Coconut source)
+                    _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_20, SetPaletteColor, 'SetPaletteColor', 2)  # type: _coconut_matched_fields  #79 (line in Coconut source)
+                    if _coconut_match_temp_21 is not None:  #79 (line in Coconut source)
+                        _coconut_match_temp_22 = _coconut_match_temp_21[0]  #79 (line in Coconut source)
+                        _coconut_match_set_name_i = _coconut_match_temp_21[1]  #79 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_22, Underlining):  #79 (line in Coconut source)
+                            _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_22, Underlining, 'Underlining', 0)  # type: _coconut_matched_fields  #79 (line in Coconut source)
+                            if _coconut_match_temp_23 is not None:  #79 (line in Coconut source)
                                 if not _coconut_match_kwargs:  #79 (line in Coconut source)
                                     _coconut_match_check_0 = True  #79 (line in Coconut source)
             if _coconut_match_check_0:  #79 (line in Coconut source)
-                c = _coconut_match_set_name_c  #79 (line in Coconut source)
+                i = _coconut_match_set_name_i  #79 (line in Coconut source)
 
-                return "58:2::" + ":".join(map(str, tuple.__iter__(toSRGB24(c))))  #79 (line in Coconut source)
+                return f"58:5:{i}"  #79 (line in Coconut source)
 
         if not _coconut_match_check_0:  #80 (line in Coconut source)
             if _coconut_match_args_len == 1:  #80 (line in Coconut source)
-                _coconut_match_temp_30 = _coconut_match_args[0]  #80 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_30, SetRGBColor):  #80 (line in Coconut source)
-                    _coconut_match_temp_31 = _coconut_match_fields(_coconut_match_temp_30, SetRGBColor, 'SetRGBColor', 2)  # type: _coconut_matched_fields  #80 (line in Coconut source)
-                    if _coconut_match_temp_31 is not None:  #80 (line in Coconut source)
-                        _coconut_match_set_name_layer = _coconut_match_temp_31[0]  #80 (line in Coconut source)
-                        _coconut_match_set_name_c = _coconut_match_temp_31[1]  #80 (line in Coconut source)
+                _coconut_match_temp_24 = _coconut_match_args[0]  #80 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_24, SetPaletteColor):  #80 (line in Coconut source)
+                    _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_24, SetPaletteColor, 'SetPaletteColor', 2)  # type: _coconut_matched_fields  #80 (line in Coconut source)
+                    if _coconut_match_temp_25 is not None:  #80 (line in Coconut source)
+                        _coconut_match_set_name_layer = _coconut_match_temp_25[0]  #80 (line in Coconut source)
+                        _coconut_match_set_name_i = _coconut_match_temp_25[1]  #80 (line in Coconut source)
                         if not _coconut_match_kwargs:  #80 (line in Coconut source)
                             _coconut_match_check_0 = True  #80 (line in Coconut source)
             if _coconut_match_check_0:  #80 (line in Coconut source)
                 layer = _coconut_match_set_name_layer  #80 (line in Coconut source)
-                c = _coconut_match_set_name_c  #80 (line in Coconut source)
+                i = _coconut_match_set_name_i  #80 (line in Coconut source)
 
-                return f"{_LAYERS[type(layer)]}8;2;" + ";".join(map(str, tuple.__iter__(toSRGB24(c))))  #80 (line in Coconut source)
+                return f"{_LAYERS[type(layer)]}8;5;{i}"  #80 (line in Coconut source)
 
         if not _coconut_match_check_0:  #81 (line in Coconut source)
             if _coconut_match_args_len == 1:  #81 (line in Coconut source)
-                _coconut_match_temp_32 = _coconut_match_args[0]  #81 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_32, SetDefaultColor):  #81 (line in Coconut source)
-                    _coconut_match_temp_33 = _coconut_match_fields(_coconut_match_temp_32, SetDefaultColor, 'SetDefaultColor', 1)  # type: _coconut_matched_fields  #81 (line in Coconut source)
-                    if _coconut_match_temp_33 is not None:  #81 (line in Coconut source)
-                        _coconut_match_set_name_layer = _coconut_match_temp_33[0]  #81 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #81 (line in Coconut source)
-                            _coconut_match_check_0 = True  #81 (line in Coconut source)
+                _coconut_match_temp_26 = _coconut_match_args[0]  #81 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_26, SetRGBColor):  #81 (line in Coconut source)
+                    _coconut_match_temp_27 = _coconut_match_fields(_coconut_match_temp_26, SetRGBColor, 'SetRGBColor', 2)  # type: _coconut_matched_fields  #81 (line in Coconut source)
+                    if _coconut_match_temp_27 is not None:  #81 (line in Coconut source)
+                        _coconut_match_temp_28 = _coconut_match_temp_27[0]  #81 (line in Coconut source)
+                        _coconut_match_set_name_c = _coconut_match_temp_27[1]  #81 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_28, Underlining):  #81 (line in Coconut source)
+                            _coconut_match_temp_29 = _coconut_match_fields(_coconut_match_temp_28, Underlining, 'Underlining', 0)  # type: _coconut_matched_fields  #81 (line in Coconut source)
+                            if _coconut_match_temp_29 is not None:  #81 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #81 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #81 (line in Coconut source)
             if _coconut_match_check_0:  #81 (line in Coconut source)
-                layer = _coconut_match_set_name_layer  #81 (line in Coconut source)
+                c = _coconut_match_set_name_c  #81 (line in Coconut source)
 
-                return f"{_LAYERS[type(layer)]}9"  #81 (line in Coconut source)
+                return "58:2::" + ":".join(  #81 (line in Coconut source)
+                    map(str, tuple.__iter__(toSRGB24(c))))  #82 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #84 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #84 (line in Coconut source)
+                _coconut_match_temp_30 = _coconut_match_args[0]  #84 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_30, SetRGBColor):  #84 (line in Coconut source)
+                    _coconut_match_temp_31 = _coconut_match_fields(_coconut_match_temp_30, SetRGBColor, 'SetRGBColor', 2)  # type: _coconut_matched_fields  #84 (line in Coconut source)
+                    if _coconut_match_temp_31 is not None:  #84 (line in Coconut source)
+                        _coconut_match_set_name_layer = _coconut_match_temp_31[0]  #84 (line in Coconut source)
+                        _coconut_match_set_name_c = _coconut_match_temp_31[1]  #84 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #84 (line in Coconut source)
+                            _coconut_match_check_0 = True  #84 (line in Coconut source)
+            if _coconut_match_check_0:  #84 (line in Coconut source)
+                layer = _coconut_match_set_name_layer  #84 (line in Coconut source)
+                c = _coconut_match_set_name_c  #84 (line in Coconut source)
+
+                return f"{_LAYERS[type(layer)]}8;2;" + ";".join(  #84 (line in Coconut source)
+                    map(str, tuple.__iter__(toSRGB24(c))))  #85 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #87 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #87 (line in Coconut source)
+                _coconut_match_temp_32 = _coconut_match_args[0]  #87 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_32, SetDefaultColor):  #87 (line in Coconut source)
+                    _coconut_match_temp_33 = _coconut_match_fields(_coconut_match_temp_32, SetDefaultColor, 'SetDefaultColor', 1)  # type: _coconut_matched_fields  #87 (line in Coconut source)
+                    if _coconut_match_temp_33 is not None:  #87 (line in Coconut source)
+                        _coconut_match_set_name_layer = _coconut_match_temp_33[0]  #87 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #87 (line in Coconut source)
+                            _coconut_match_check_0 = True  #87 (line in Coconut source)
+            if _coconut_match_check_0:  #87 (line in Coconut source)
+                layer = _coconut_match_set_name_layer  #87 (line in Coconut source)
+
+                return f"{_LAYERS[type(layer)]}9"  #87 (line in Coconut source)
 
 
 
@@ -471,295 +475,303 @@ else:  #60 (line in Coconut source)
 
 
 
-_LAYERS: T.Dict[T.Any, str] = {Foreground: "3", Background: "4", Underlining: "5"}  #84 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #84 (line in Coconut source)
-_INTENSITIES: T.Dict[T.Any, str] = {BoldIntensity: "1", FaintIntensity: "2", NormalIntensity: "22"}  #85 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #85 (line in Coconut source)
-_BLINKS: T.Dict[T.Any, str] = {SlowBlink: "5", RapidBlink: "6", NoBlink: "25"}  #86 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #86 (line in Coconut source)
-_UNDERLINES: T.Dict[T.Any, str] = {  #87 (line in Coconut source)
-    SingleUnderline: "4", DoubleUnderline: "21", CurlyUnderline: "4:3", DottedUnderline: "4:4", DashedUnderline: "4:5",  #88 (line in Coconut source)
-    NoUnderline: "24"}  #89 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #87 (line in Coconut source)
+_LAYERS: T.Dict[T.Any, str] = {Foreground: "3", Background: "4", Underlining: "5"}  #90 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #90 (line in Coconut source)
+_INTENSITIES: T.Dict[T.Any, str] = {  #91 (line in Coconut source)
+    BoldIntensity: "1", FaintIntensity: "2", NormalIntensity: "22"}  #92 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #91 (line in Coconut source)
+_BLINKS: T.Dict[T.Any, str] = {SlowBlink: "5", RapidBlink: "6", NoBlink: "25"}  #94 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #94 (line in Coconut source)
+_UNDERLINES: T.Dict[T.Any, str] = {  #95 (line in Coconut source)
+    SingleUnderline: "4",  #96 (line in Coconut source)
+    DoubleUnderline: "21",  #97 (line in Coconut source)
+    CurlyUnderline: "4:3",  #98 (line in Coconut source)
+    DottedUnderline: "4:4",  #99 (line in Coconut source)
+    DashedUnderline: "4:5",  #100 (line in Coconut source)
+    NoUnderline: "24"}  #101 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #95 (line in Coconut source)
 
 
-def setSGRCode(sgrs: _coconut.typing.Iterable[SGR]) -> str:  #93 (line in Coconut source)
+def setSGRCode(sgrs: _coconut.typing.Iterable[SGR]) -> str:  #105 (line in Coconut source)
     """
     setSGRCode :: [SGR] -> String
     -- (an empty list is the same as [Reset])
-    """  #97 (line in Coconut source)
-    return f"\x1b[{';'.join(map(_sgr_args, sgrs))}m"  #98 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return f"\x1b[{';'.join(map(_sgr_args, sgrs))}m"  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setSGRCode)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setSGRCode)  #105 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
-def cursorUpCode(n: int) -> str:  #101 (line in Coconut source)
+@_coconut_tco  #113 (line in Coconut source)
+def cursorUpCode(n: int) -> str:  #113 (line in Coconut source)
     """
     cursorUpCode :: Int -> String
-    """  #104 (line in Coconut source)
-    if n:  #105 (line in Coconut source)
-        return _coconut_tail_call_of(csi)([n,], "A")  #105 (line in Coconut source)
-    return ""  #105 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    if n:  #117 (line in Coconut source)
+        return _coconut_tail_call_of(csi)([n,], "A")  #117 (line in Coconut source)
+    return ""  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cursorUpCode)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cursorUpCode)  #113 (line in Coconut source)
 
 
-@_coconut_tco  #108 (line in Coconut source)
-def cursorDownCode(n: int) -> str:  #108 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def cursorDownCode(n: int) -> str:  #120 (line in Coconut source)
     """
     cursorDownCode :: Int -> String
-    """  #111 (line in Coconut source)
-    if n:  #112 (line in Coconut source)
-        return _coconut_tail_call_of(csi)([n,], "B")  #112 (line in Coconut source)
-    return ""  #112 (line in Coconut source)
+    """  #123 (line in Coconut source)
+    if n:  #124 (line in Coconut source)
+        return _coconut_tail_call_of(csi)([n,], "B")  #124 (line in Coconut source)
+    return ""  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cursorDownCode)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cursorDownCode)  #120 (line in Coconut source)
 
 
-@_coconut_tco  #115 (line in Coconut source)
-def cursorForwardCode(n: int) -> str:  #115 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
+def cursorForwardCode(n: int) -> str:  #127 (line in Coconut source)
     """
     cursorForwardCode :: Int -> String
-    """  #118 (line in Coconut source)
-    if n:  #119 (line in Coconut source)
-        return _coconut_tail_call_of(csi)([n,], "C")  #119 (line in Coconut source)
-    return ""  #119 (line in Coconut source)
+    """  #130 (line in Coconut source)
+    if n:  #131 (line in Coconut source)
+        return _coconut_tail_call_of(csi)([n,], "C")  #131 (line in Coconut source)
+    return ""  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cursorForwardCode)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cursorForwardCode)  #127 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
-def cursorBackwardCode(n: int) -> str:  #122 (line in Coconut source)
+@_coconut_tco  #134 (line in Coconut source)
+def cursorBackwardCode(n: int) -> str:  #134 (line in Coconut source)
     """
     cursorBackwardCode :: Int -> String
-    """  #125 (line in Coconut source)
-    if n:  #126 (line in Coconut source)
-        return _coconut_tail_call_of(csi)([n,], "D")  #126 (line in Coconut source)
-    return ""  #126 (line in Coconut source)
+    """  #137 (line in Coconut source)
+    if n:  #138 (line in Coconut source)
+        return _coconut_tail_call_of(csi)([n,], "D")  #138 (line in Coconut source)
+    return ""  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cursorBackwardCode)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cursorBackwardCode)  #134 (line in Coconut source)
 
 
-@_coconut_tco  #129 (line in Coconut source)
-def cursorUpLineCode(n: int) -> str:  #129 (line in Coconut source)
+@_coconut_tco  #141 (line in Coconut source)
+def cursorUpLineCode(n: int) -> str:  #141 (line in Coconut source)
     """
     cursorUpLineCode :: Int -> String
     -- to the start of the line that's n lines up
-    """  #133 (line in Coconut source)
-    if n:  #134 (line in Coconut source)
-        return _coconut_tail_call_of(csi)([n,], "F")  #134 (line in Coconut source)
-    return _coconut_tail_call_of(csi)([1,], "G")  #134 (line in Coconut source)
+    """  #145 (line in Coconut source)
+    if n:  #146 (line in Coconut source)
+        return _coconut_tail_call_of(csi)([n,], "F")  #146 (line in Coconut source)
+    return _coconut_tail_call_of(csi)([1,], "G")  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cursorUpLineCode)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cursorUpLineCode)  #141 (line in Coconut source)
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def cursorDownLineCode(n: int) -> str:  #137 (line in Coconut source)
+@_coconut_tco  #149 (line in Coconut source)
+def cursorDownLineCode(n: int) -> str:  #149 (line in Coconut source)
     """
     cursorDownLineCode :: Int -> String
     -- to the start of the line that's n lines down
-    """  #141 (line in Coconut source)
-    if n:  #142 (line in Coconut source)
-        return _coconut_tail_call_of(csi)([n,], "E")  #142 (line in Coconut source)
-    return _coconut_tail_call_of(csi)([1,], "G")  #142 (line in Coconut source)
+    """  #153 (line in Coconut source)
+    if n:  #154 (line in Coconut source)
+        return _coconut_tail_call_of(csi)([n,], "E")  #154 (line in Coconut source)
+    return _coconut_tail_call_of(csi)([1,], "G")  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cursorDownLineCode)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cursorDownLineCode)  #149 (line in Coconut source)
 
 
-@_coconut_tco  #145 (line in Coconut source)
-def setCursorColumnCode(n: int) -> str:  #145 (line in Coconut source)
+@_coconut_tco  #157 (line in Coconut source)
+def setCursorColumnCode(n: int) -> str:  #157 (line in Coconut source)
     """
     setCursorColumnCode :: Int -> String
-    """  #148 (line in Coconut source)
-    return _coconut_tail_call_of(csi)([n + 1,], "G")  #149 (line in Coconut source)
+    """  #160 (line in Coconut source)
+    return _coconut_tail_call_of(csi)([n + 1,], "G")  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setCursorColumnCode)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setCursorColumnCode)  #157 (line in Coconut source)
 
 
-@_coconut_tco  #152 (line in Coconut source)
-def setCursorPositionCode(row: int, column: int) -> str:  #152 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
+def setCursorPositionCode(row: int, column: int) -> str:  #164 (line in Coconut source)
     """
     setCursorPositionCode :: Int -> Int -> String
-    """  #155 (line in Coconut source)
-    return _coconut_tail_call_of(csi)([row + 1, column + 1], "H")  #156 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return _coconut_tail_call_of(csi)([row + 1, column + 1], "H")  #168 (line in Coconut source)
 
 
 #: saveCursorCode :: String
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setCursorPositionCode)  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setCursorPositionCode)  #164 (line in Coconut source)
 
 
-saveCursorCode = "\x1b7"  #160 (line in Coconut source)
+saveCursorCode = "\x1b7"  #172 (line in Coconut source)
 
 #: restoreCursorCode :: String
-restoreCursorCode = "\x1b8"  #163 (line in Coconut source)
+restoreCursorCode = "\x1b8"  #175 (line in Coconut source)
 
 #: reportCursorPositionCode :: String
 #: -- makes the terminal type the position (which getCursorPosition reads)
-reportCursorPositionCode = csi([], "6n")  #167 (line in Coconut source)
+reportCursorPositionCode = csi([], "6n")  #179 (line in Coconut source)
 
 #: clearFromCursorToScreenEndCode :: String
-clearFromCursorToScreenEndCode = csi([0,], "J")  #170 (line in Coconut source)
+clearFromCursorToScreenEndCode = csi([0,], "J")  #182 (line in Coconut source)
 
 #: clearFromCursorToLineEndCode :: String
-clearFromCursorToLineEndCode = csi([0,], "K")  #173 (line in Coconut source)
+clearFromCursorToLineEndCode = csi([0,], "K")  #185 (line in Coconut source)
 
 #: clearFromCursorToScreenBeginningCode :: String
-clearFromCursorToScreenBeginningCode = csi([1,], "J")  #176 (line in Coconut source)
+clearFromCursorToScreenBeginningCode = csi([1,], "J")  #188 (line in Coconut source)
 
 #: clearFromCursorToLineBeginningCode :: String
-clearFromCursorToLineBeginningCode = csi([1,], "K")  #179 (line in Coconut source)
+clearFromCursorToLineBeginningCode = csi([1,], "K")  #191 (line in Coconut source)
 
 #: clearScreenCode :: String
 #: -- (without moving the cursor)
-clearScreenCode = csi([2,], "J")  #183 (line in Coconut source)
+clearScreenCode = csi([2,], "J")  #195 (line in Coconut source)
 
 #: clearLineCode :: String
-clearLineCode = csi([2,], "K")  #186 (line in Coconut source)
+clearLineCode = csi([2,], "K")  #198 (line in Coconut source)
 
 #: enableLineWrapCode :: String
-enableLineWrapCode = csi([], "?7h")  #189 (line in Coconut source)
+enableLineWrapCode = csi([], "?7h")  #201 (line in Coconut source)
 
 #: disableLineWrapCode :: String
-disableLineWrapCode = csi([], "?7l")  #192 (line in Coconut source)
+disableLineWrapCode = csi([], "?7l")  #204 (line in Coconut source)
 
 
-@_coconut_tco  #195 (line in Coconut source)
-def scrollPageUpCode(n: int) -> str:  #195 (line in Coconut source)
+@_coconut_tco  #207 (line in Coconut source)
+def scrollPageUpCode(n: int) -> str:  #207 (line in Coconut source)
     """
     scrollPageUpCode :: Int -> String
-    """  #198 (line in Coconut source)
-    if n:  #199 (line in Coconut source)
-        return _coconut_tail_call_of(csi)([n,], "S")  #199 (line in Coconut source)
-    return ""  #199 (line in Coconut source)
+    """  #210 (line in Coconut source)
+    if n:  #211 (line in Coconut source)
+        return _coconut_tail_call_of(csi)([n,], "S")  #211 (line in Coconut source)
+    return ""  #211 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scrollPageUpCode)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scrollPageUpCode)  #207 (line in Coconut source)
 
 
-@_coconut_tco  #202 (line in Coconut source)
-def scrollPageDownCode(n: int) -> str:  #202 (line in Coconut source)
+@_coconut_tco  #214 (line in Coconut source)
+def scrollPageDownCode(n: int) -> str:  #214 (line in Coconut source)
     """
     scrollPageDownCode :: Int -> String
-    """  #205 (line in Coconut source)
-    if n:  #206 (line in Coconut source)
-        return _coconut_tail_call_of(csi)([n,], "T")  #206 (line in Coconut source)
-    return ""  #206 (line in Coconut source)
+    """  #217 (line in Coconut source)
+    if n:  #218 (line in Coconut source)
+        return _coconut_tail_call_of(csi)([n,], "T")  #218 (line in Coconut source)
+    return ""  #218 (line in Coconut source)
 
 
 #: useAlternateScreenBufferCode :: String
 #: -- a screen that goes away again, for full-screen programs
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scrollPageDownCode)  #202 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scrollPageDownCode)  #214 (line in Coconut source)
 
 
-useAlternateScreenBufferCode = csi([], "?1049h")  #211 (line in Coconut source)
+useAlternateScreenBufferCode = csi([], "?1049h")  #223 (line in Coconut source)
 
 #: useNormalScreenBufferCode :: String
-useNormalScreenBufferCode = csi([], "?1049l")  #214 (line in Coconut source)
+useNormalScreenBufferCode = csi([], "?1049l")  #226 (line in Coconut source)
 
 #: hideCursorCode :: String
-hideCursorCode = csi([], "?25l")  #217 (line in Coconut source)
+hideCursorCode = csi([], "?25l")  #229 (line in Coconut source)
 
 #: showCursorCode :: String
-showCursorCode = csi([], "?25h")  #220 (line in Coconut source)
+showCursorCode = csi([], "?25h")  #232 (line in Coconut source)
 
 
-@_coconut_tco  #223 (line in Coconut source)
-def reportLayerColorCode(layer: ConsoleLayer) -> str:  #223 (line in Coconut source)
+@_coconut_tco  #235 (line in Coconut source)
+def reportLayerColorCode(layer: ConsoleLayer) -> str:  #235 (line in Coconut source)
     """
     reportLayerColorCode :: ConsoleLayer -> String
-    """  #226 (line in Coconut source)
-    if (isinstance)(layer, Underlining):  #227 (line in Coconut source)
-        return ""  #227 (line in Coconut source)
-    return _coconut_tail_call_of(osc)("10" if (isinstance)(layer, Foreground) else "11", "?")  #227 (line in Coconut source)
+    """  #238 (line in Coconut source)
+    if (isinstance)(layer, Underlining):  #241 (line in Coconut source)
+        return ""  #240 (line in Coconut source)
+    return _coconut_tail_call_of(osc)("10" if (isinstance)(layer, Foreground) else "11", "?")  #242 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reportLayerColorCode)  #223 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reportLayerColorCode)  #235 (line in Coconut source)
 
 
-def hyperlinkWithParamsCode(params: T.Any, uri: str, text: str) -> str:  #230 (line in Coconut source)
+def hyperlinkWithParamsCode(params: T.Any, uri: str, text: str) -> str:  #246 (line in Coconut source)
     """
     hyperlinkWithParamsCode :: [(String, String)] -> String -> String -> String
-    """  #233 (line in Coconut source)
-    return osc("8", f"{':'.join((f'{k}={v}' for k, v in dict(params).items()))};{uri}") + text + osc("8", ";")  #234 (line in Coconut source)
+    """  #249 (line in Coconut source)
+    return (  #250 (line in Coconut source)
+        osc("8", f"{':'.join((f'{k}={v}' for k, v in dict(params).items()))};{uri}")  #251 (line in Coconut source)
+        + text  #252 (line in Coconut source)
+        + osc("8", ";"))  #253 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hyperlinkWithParamsCode)  #230 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hyperlinkWithParamsCode)  #246 (line in Coconut source)
 
 
-@_coconut_tco  #237 (line in Coconut source)
-def hyperlinkWithIdCode(link_id: str, uri: str, text: str) -> str:  #237 (line in Coconut source)
+@_coconut_tco  #257 (line in Coconut source)
+def hyperlinkWithIdCode(link_id: str, uri: str, text: str) -> str:  #257 (line in Coconut source)
     """
     hyperlinkWithIdCode :: String -> String -> String -> String
     -- links with the same id are highlighted together
-    """  #241 (line in Coconut source)
-    return _coconut_tail_call_of(hyperlinkWithParamsCode)({"id": link_id}, uri, text)  #242 (line in Coconut source)
+    """  #261 (line in Coconut source)
+    return _coconut_tail_call_of(hyperlinkWithParamsCode)({"id": link_id}, uri, text)  #262 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hyperlinkWithIdCode)  #237 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hyperlinkWithIdCode)  #257 (line in Coconut source)
 
 
-@_coconut_tco  #245 (line in Coconut source)
-def hyperlinkCode(uri: str, text: str) -> str:  #245 (line in Coconut source)
+@_coconut_tco  #265 (line in Coconut source)
+def hyperlinkCode(uri: str, text: str) -> str:  #265 (line in Coconut source)
     """
     hyperlinkCode :: String -> String -> String
-    """  #248 (line in Coconut source)
-    return _coconut_tail_call_of(hyperlinkWithParamsCode)({}, uri, text)  #249 (line in Coconut source)
+    """  #268 (line in Coconut source)
+    return _coconut_tail_call_of(hyperlinkWithParamsCode)({}, uri, text)  #269 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hyperlinkCode)  #245 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hyperlinkCode)  #265 (line in Coconut source)
 
 
-@_coconut_tco  #252 (line in Coconut source)
-def setTitleCode(title: str) -> str:  #252 (line in Coconut source)
+@_coconut_tco  #272 (line in Coconut source)
+def setTitleCode(title: str) -> str:  #272 (line in Coconut source)
     """
     setTitleCode :: String -> String
-    """  #255 (line in Coconut source)
-    return _coconut_tail_call_of(osc)("0", "".join((x for x in title if x.isprintable())))  #256 (line in Coconut source)
+    """  #275 (line in Coconut source)
+    return _coconut_tail_call_of(osc)("0", "".join((x for x in title if x.isprintable())))  #276 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setTitleCode)  #252 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setTitleCode)  #272 (line in Coconut source)
 
 
-__all__ = [  #259 (line in Coconut source)
-    "csi",  #260 (line in Coconut source)
-    "osc",  #261 (line in Coconut source)
-    "setSGRCode",  #262 (line in Coconut source)
-    "cursorUpCode",  #263 (line in Coconut source)
-    "cursorDownCode",  #264 (line in Coconut source)
-    "cursorForwardCode",  #265 (line in Coconut source)
-    "cursorBackwardCode",  #266 (line in Coconut source)
-    "cursorUpLineCode",  #267 (line in Coconut source)
-    "cursorDownLineCode",  #268 (line in Coconut source)
-    "setCursorColumnCode",  #269 (line in Coconut source)
-    "setCursorPositionCode",  #270 (line in Coconut source)
-    "saveCursorCode",  #271 (line in Coconut source)
-    "restoreCursorCode",  #272 (line in Coconut source)
-    "reportCursorPositionCode",  #273 (line in Coconut source)
-    "clearFromCursorToScreenEndCode",  #274 (line in Coconut source)
-    "clearFromCursorToLineEndCode",  #275 (line in Coconut source)
-    "clearFromCursorToScreenBeginningCode",  #276 (line in Coconut source)
-    "clearFromCursorToLineBeginningCode",  #277 (line in Coconut source)
-    "clearScreenCode",  #278 (line in Coconut source)
-    "clearLineCode",  #279 (line in Coconut source)
-    "enableLineWrapCode",  #280 (line in Coconut source)
-    "disableLineWrapCode",  #281 (line in Coconut source)
-    "scrollPageUpCode",  #282 (line in Coconut source)
-    "scrollPageDownCode",  #283 (line in Coconut source)
-    "useAlternateScreenBufferCode",  #284 (line in Coconut source)
-    "useNormalScreenBufferCode",  #285 (line in Coconut source)
-    "hideCursorCode",  #286 (line in Coconut source)
-    "showCursorCode",  #287 (line in Coconut source)
-    "reportLayerColorCode",  #288 (line in Coconut source)
-    "hyperlinkWithParamsCode",  #289 (line in Coconut source)
-    "hyperlinkWithIdCode",  #290 (line in Coconut source)
-    "hyperlinkCode",  #291 (line in Coconut source)
-    "setTitleCode"]  #292 (line in Coconut source)
+__all__ = [  #279 (line in Coconut source)
+    "csi",  #280 (line in Coconut source)
+    "osc",  #281 (line in Coconut source)
+    "setSGRCode",  #282 (line in Coconut source)
+    "cursorUpCode",  #283 (line in Coconut source)
+    "cursorDownCode",  #284 (line in Coconut source)
+    "cursorForwardCode",  #285 (line in Coconut source)
+    "cursorBackwardCode",  #286 (line in Coconut source)
+    "cursorUpLineCode",  #287 (line in Coconut source)
+    "cursorDownLineCode",  #288 (line in Coconut source)
+    "setCursorColumnCode",  #289 (line in Coconut source)
+    "setCursorPositionCode",  #290 (line in Coconut source)
+    "saveCursorCode",  #291 (line in Coconut source)
+    "restoreCursorCode",  #292 (line in Coconut source)
+    "reportCursorPositionCode",  #293 (line in Coconut source)
+    "clearFromCursorToScreenEndCode",  #294 (line in Coconut source)
+    "clearFromCursorToLineEndCode",  #295 (line in Coconut source)
+    "clearFromCursorToScreenBeginningCode",  #296 (line in Coconut source)
+    "clearFromCursorToLineBeginningCode",  #297 (line in Coconut source)
+    "clearScreenCode",  #298 (line in Coconut source)
+    "clearLineCode",  #299 (line in Coconut source)
+    "enableLineWrapCode",  #300 (line in Coconut source)
+    "disableLineWrapCode",  #301 (line in Coconut source)
+    "scrollPageUpCode",  #302 (line in Coconut source)
+    "scrollPageDownCode",  #303 (line in Coconut source)
+    "useAlternateScreenBufferCode",  #304 (line in Coconut source)
+    "useNormalScreenBufferCode",  #305 (line in Coconut source)
+    "hideCursorCode",  #306 (line in Coconut source)
+    "showCursorCode",  #307 (line in Coconut source)
+    "reportLayerColorCode",  #308 (line in Coconut source)
+    "hyperlinkWithParamsCode",  #309 (line in Coconut source)
+    "hyperlinkWithIdCode",  #310 (line in Coconut source)
+    "hyperlinkCode",  #311 (line in Coconut source)
+    "setTitleCode"]  #312 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8af4ca8e
+# __coconut_hash__ = 0x27c9b730
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Points.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -108,18 +108,20 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_chain)  #12 (line in Coconut s
 @_coconut_tco  #17 (line in Coconut source)
 def _pulled(chain: T.List[Point], p: Point) -> T.List[Point]:  #17 (line in Coconut source)
     while True:  #17 (line in Coconut source)
-        straight = len(chain) < 2 or cross2(chain[-1].unP - chain[-2].unP, p.unP - chain[-1].unP) < 0  #18 (line in Coconut source)
-        if straight:  #19 (line in Coconut source)
-            return [*chain, p]  #19 (line in Coconut source)
-        try:  #19 (line in Coconut source)
-            _coconut_tre_check_0 = _pulled is _coconut_recursive_func_0  #19 (line in Coconut source)
-        except _coconut.NameError:  #19 (line in Coconut source)
-            _coconut_tre_check_0 = False  #19 (line in Coconut source)
-        if _coconut_tre_check_0:  #19 (line in Coconut source)
-            (chain, p,) = (chain[:-1], p,)  #19 (line in Coconut source)
-            continue  #19 (line in Coconut source)
-        else:  #19 (line in Coconut source)
-            return _coconut_tail_call_of(_pulled)(chain[:-1], p)  #19 (line in Coconut source)
+        straight = (  #18 (line in Coconut source)
+            len(chain) < 2  #19 (line in Coconut source)
+            or cross2(chain[-1].unP - chain[-2].unP, p.unP - chain[-1].unP) < 0)  #20 (line in Coconut source)
+        if straight:  #22 (line in Coconut source)
+            return [*chain, p]  #22 (line in Coconut source)
+        try:  #22 (line in Coconut source)
+            _coconut_tre_check_0 = _pulled is _coconut_recursive_func_0  #22 (line in Coconut source)
+        except _coconut.NameError:  #22 (line in Coconut source)
+            _coconut_tre_check_0 = False  #22 (line in Coconut source)
+        if _coconut_tre_check_0:  #22 (line in Coconut source)
+            (chain, p,) = (chain[:-1], p,)  #22 (line in Coconut source)
+            continue  #22 (line in Coconut source)
+        else:  #22 (line in Coconut source)
+            return _coconut_tail_call_of(_pulled)(chain[:-1], p)  #22 (line in Coconut source)
         return None  #17 (line in Coconut source)
 
 
@@ -128,17 +130,17 @@ _coconut_recursive_func_0 = _pulled  #17 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pulled)  #17 (line in Coconut source)
 
 
-def convexHull2D(points: T.Any) -> T.List[Point]:  #22 (line in Coconut source)
+def convexHull2D(points: T.Any) -> T.List[Point]:  #25 (line in Coconut source)
     """
     convexHull2D :: OrderedField n => [P2 n] -> [P2 n]
     -- the corners of the smallest convex shape around some points (or a
     --  trail's vertices), clockwise from the leftmost one
-    """  #27 (line in Coconut source)
-    ps = sorted(set(toPoints(points)), key=lambda p: (p.unP.x, p.unP.y))  #28 (line in Coconut source)
-    return ps if len(ps) < 3 else _chain(ps)[:-1] + _chain(reversed(ps))[:-1]  #29 (line in Coconut source)
+    """  #30 (line in Coconut source)
+    ps = sorted(set(toPoints(points)), key=lambda p: (p.unP.x, p.unP.y))  #31 (line in Coconut source)
+    return ps if len(ps) < 3 else _chain(ps)[:-1] + _chain(reversed(ps))[:-1]  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(convexHull2D)  #22 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(convexHull2D)  #25 (line in Coconut source)
 
 
-__all__ = ["convexHull2D",]  #32 (line in Coconut source)
+__all__ = ["convexHull2D",]  #35 (line in Coconut source)

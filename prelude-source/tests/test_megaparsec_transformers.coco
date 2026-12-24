@@ -51,7 +51,11 @@ async def number() -> StateT[int, Parsec, int]:
     return pure(n)
 
 
-def run_state(p: T.Any, inp: str, start: T.Any = 0) -> T.Any = parse(runStateT(p, start), "", inp)
+def run_state(
+    p: T.Any,
+    inp: str,
+    start: T.Any = 0,
+) -> T.Any = parse(runStateT(p, start), "", inp)
 
 
 def error(result: T.Any) -> str = errorBundlePretty(result.x)
@@ -203,15 +207,23 @@ def test_a_plain_block_goes_on_in_a_transformer():
 def test_lexer():
     spaces = L.space(space1, L.skipLineComment("//"), L.skipBlockComment("/*", "*/"))
     lexeme: T.Any = L.lexeme$(spaces)
-    assert run_state(many(lexeme(number())), "1 2 /* x */ 3 // y") == Right(([1, 2, 3], 6))
+    assert run_state(many(lexeme(number())), "1 2 /* x */ 3 // y") == Right(
+        ([1, 2, 3], 6)
+    )
     assert run_state(L.signed(spaces, number()), "- 5") == Right((-5, 5))
     assert run_state(L.nonIndented(spaces, number()), "5") == Right((5, 5))
     assert isLeft(run_state(L.nonIndented(spaces, number()), " 5"))
-    line = L.space(string(" ") *> pure(()), pure(()) <* L.skipLineComment("#"), L.skipBlockComment("/*", "*/"))
+    line = L.space(
+        string(" ") *> pure(()),
+        pure(()) <* L.skipLineComment("#"),
+        L.skipBlockComment("/*", "*/"),
+    )
     header: T.Any = L.lexeme(line, number()).__bind__(
         n => pure(L.IndentMany(nothing, xs => pure((n, xs)), L.lexeme(line, number())))
     )
-    assert run_state(L.indentBlock(spaces, header), "1\n  2\n  3\n") == Right(((1, [2, 3]), 6))
+    assert run_state(L.indentBlock(spaces, header), "1\n  2\n  3\n") == Right(
+        ((1, [2, 3]), 6)
+    )
 
 
 def test_errors():

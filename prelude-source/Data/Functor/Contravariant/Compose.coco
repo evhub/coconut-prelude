@@ -18,7 +18,9 @@ data Compose(getCompose) from Wrapper:
     --  both are Functors)
     """
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Compose = Compose(contramap(contramap$(func), self.getCompose))
+    def __fmap__(self, func: T.Any -> T.Any) -> Compose = Compose(
+        contramap(contramap$(func), self.getCompose)
+    )
 
 
 data ComposeFC(getComposeFC) from Wrapper:
@@ -27,9 +29,13 @@ data ComposeFC(getComposeFC) from Wrapper:
     -- a Contravariant g in a Functor f
     """
 
-    def __contramap__(self, func: T.Any -> T.Any) -> ComposeFC = ComposeFC(fmap(contramap$(func), self.getComposeFC))
+    def __contramap__(self, func: T.Any -> T.Any) -> ComposeFC = ComposeFC(
+        fmap(contramap$(func), self.getComposeFC)
+    )
 
-    def __fmap__(self, func: T.Any -> T.Any) -> ComposeFC = ComposeFC(fmap(fmap$(func), self.getComposeFC))
+    def __fmap__(self, func: T.Any -> T.Any) -> ComposeFC = ComposeFC(
+        fmap(fmap$(func), self.getComposeFC)
+    )
 
     @staticmethod
     def __conquer__() -> ComposeFC = ComposeFC(pure(conquer))
@@ -53,13 +59,17 @@ data ComposeCF(getComposeCF) from Wrapper:
     def __contramap__(self, func: T.Any -> T.Any) -> ComposeCF =
         ComposeCF(contramap(fmap$(func), self.getComposeCF))
 
-    def __fmap__(self, func: T.Any -> T.Any) -> ComposeCF = ComposeCF(fmap(fmap$(func), self.getComposeCF))
+    def __fmap__(self, func: T.Any -> T.Any) -> ComposeCF = ComposeCF(
+        fmap(fmap$(func), self.getComposeCF)
+    )
 
     @staticmethod
     def __conquer__() -> ComposeCF = ComposeCF(conquer)
 
     def __divide__(self, func: T.Any -> T.Any, other: ComposeCF) -> ComposeCF =
-        ComposeCF(divide(fmap$(func) ..> _unzipped, self.getComposeCF, other.getComposeCF))
+        ComposeCF(
+            divide(fmap$(func) ..> _unzipped, self.getComposeCF, other.getComposeCF)
+        )
 
 
 def _unzipped(pairs: T.Any) -> (T.Any; T.Any) = (fmap(.[0], pairs), fmap(.[1], pairs))

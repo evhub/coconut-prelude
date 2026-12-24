@@ -18,7 +18,12 @@ data Attribute(name: str, value: str):
     """
 
 
-data _Node(name: str, attributes: T.Tuple[Attribute, ...], end: str, children: Element | None):
+data _Node(
+    name: str,
+    attributes: T.Tuple[Attribute, ...],
+    end: str,
+    children: Element | None,
+):
     """An element: end is what its first tag ends with."""
 
     def _opening(self) -> str =
@@ -28,7 +33,8 @@ data _Node(name: str, attributes: T.Tuple[Attribute, ...], end: str, children: E
             self.name,
             *(
                 f' {name}="{_escaped("".join(values))}"' if any(values) else f" {name}"
-                for name, values in collectby(.name, self.attributes, value_func=.value).items()
+                for name,
+                values in collectby(.name, self.attributes, value_func=.value).items()
             ),
             self.end,
         ))
@@ -54,18 +60,24 @@ def _collected(elements: Element[]) -> str$[]:
         case(None) = None
         case((class _Node() as node, rest)) = (
             node._opening(),
-            rest if node.children is None else _pushed(node.children, (f"</{node.name}>", rest)),
+            rest if node.children is None else _pushed(
+                node.children, (f"</{node.name}>", rest)
+            ),
         )
         case(todo) = todo
 
-    return unfold(step, reduce((todo, element) => _pushed(element, todo), reversed(elements), None))
+    return unfold(
+        step, reduce((todo, element) => _pushed(element, todo), reversed(elements), None)
+    )
 
 
 def _pushed(element: Element, todo: T.Any) -> T.Any =
     reduce((rest, piece) => (piece, rest), reversed(tuple(element.chunks())), todo)
 
 
-_escapes = str.maketrans({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})
+_escapes = str.maketrans(
+    {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}
+)
 
 
 def _escaped(text: str) -> str = text.translate(_escapes)
@@ -85,7 +97,12 @@ def makeAttribute(name: str, value: str | float) -> Attribute =
     """
     makeAttribute :: Text -> Text -> Attribute
     """
-    Attribute(name, value if value `isinstance` str else str(value) if value `isinstance` int else toText(value))
+    Attribute(
+        name,
+        value if value `isinstance` str else str(
+            value
+        ) if value `isinstance` int else toText(value),
+    )
 
 
 def makeElement(name: str, *inside: str | Element) -> Element =
@@ -93,7 +110,14 @@ def makeElement(name: str, *inside: str | Element) -> Element =
     makeElement :: Text -> Element -> Element
     -- with a tag at its end too
     """
-    Element(_Node(name, (), ">", reduce((x, y) => x.__mappend__(y), map(toElement, inside), Element(""))))
+    Element(
+        _Node(
+            name,
+            (),
+            ">",
+            reduce((x, y) => x.__mappend__(y), map(toElement, inside), Element("")),
+        )
+    )
 
 
 def makeElementNoEnd(name: str) -> Element =
@@ -120,7 +144,11 @@ def with_(element: Element, attributes: Attribute$[]) -> Element:
     return reduce(
         (x, y) => x.__mappend__(y),
         (
-            Element(chunk._replace(attributes=more + chunk.attributes) if chunk `isinstance` _Node else chunk)
+            Element(
+                chunk._replace(attributes=more + chunk.attributes)
+                if chunk `isinstance` _Node
+                else chunk
+            )
             for chunk in element.chunks()
         ),
         Element(""),

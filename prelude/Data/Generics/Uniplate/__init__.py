@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfac617f9
+# __coconut_hash__ = 0x5fa4afa5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Generics/Uniplate/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -45,7 +45,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -194,340 +194,340 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(descendM)  #83 (line in Coconut
 
 
 def _pairs(stores: _coconut.typing.Sequence[Store[T.Any, T.Any]]) -> T.List[T.Any]:  #90 (line in Coconut source)
-    return [(s.position, s.accessor) for s in stores]  #90 (line in Coconut source)
+    return [(s.position, s.accessor) for s in stores]  #91 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pairs)  #90 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #93 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #95 (line in Coconut source)
 
-@_coconut_tco  #93 (line in Coconut source)
-def contexts(x: _coconut_typevar_A_3) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_3, _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut_typevar_A_3]])]:  #93 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def contexts(x: _coconut_typevar_A_3) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_3, _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut_typevar_A_3]])]:  #95 (line in Coconut source)
     """
     contexts :: Uniplate on => on -> [(on, on -> on)]
     -- everything that universe gives, each with a function that rebuilds the
     --  whole value with something else in its place
-    """  #98 (line in Coconut source)
-    return _coconut_tail_call_of((_pairs))(contextsOf(plate, x))  #99 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of((_pairs))(contextsOf(plate, x))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(contexts)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(contexts)  #95 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #102 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #104 (line in Coconut source)
 
-@_coconut_tco  #102 (line in Coconut source)
-def holes(x: _coconut_typevar_A_4) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_4, _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut_typevar_A_4]])]:  #102 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def holes(x: _coconut_typevar_A_4) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_4, _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut_typevar_A_4]])]:  #104 (line in Coconut source)
     """
     holes :: Uniplate on => on -> [(on, on -> on)]
     -- contexts, but only for the children
-    """  #106 (line in Coconut source)
-    return _coconut_tail_call_of((_pairs))(holesOf(plate, x))  #107 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_tail_call_of((_pairs))(holesOf(plate, x))  #109 (line in Coconut source)
 
 
 # One type inside another:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(holes)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(holes)  #104 (line in Coconut source)
 
 
-def _outermost(tp: T.Any) -> Traversal:  #113 (line in Coconut source)
-    """The outermost values of a type in a value, which might be the value itself."""  #114 (line in Coconut source)
-    @_coconut_tco  #115 (line in Coconut source)
-    def _coconut_where__go_0(k: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #115 (line in Coconut source)
-        if _is_a(tp, x):  #116 (line in Coconut source)
-            return _coconut_tail_call_of(k)(x)  #116 (line in Coconut source)
-        return _coconut_tail_call_of(_inside)(tp, k, x)  #116 (line in Coconut source)
+def _outermost(tp: T.Any) -> Traversal:  #115 (line in Coconut source)
+    """The outermost values of a type in a value, which might be the value itself."""  #116 (line in Coconut source)
+    @_coconut_tco  #117 (line in Coconut source)
+    def _coconut_where__go_0(k: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #117 (line in Coconut source)
+        if _is_a(tp, x):  #119 (line in Coconut source)
+            return _coconut_tail_call_of(k)(x)  #119 (line in Coconut source)
+        return _coconut_tail_call_of(_inside)(tp, k, x)  #119 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where__go_0, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T})  #116 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where__go_0, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T})  #118 (line in Coconut source)
 
 
-    return _coconut_partial(plain, _coconut_where__go_0)  #115 (line in Coconut source)
+    return _coconut_partial(plain, _coconut_where__go_0)  #117 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_outermost)  #113 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #119 (line in Coconut source)
-    def _plate_in(tp: T.Any) -> Traversal:  #119 (line in Coconut source)
-        """The children of values that have been found by their type (see the module's docstring about str)."""  #119 (line in Coconut source)
-
-        _coconut_case_tp_0 = tp  #122 (line in Coconut source)
-        if _coconut_case_tp_0 in (str, bytes):  #122 (line in Coconut source)
-            return ignored  #122 (line in Coconut source)
-        return plate  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_outermost)  #115 (line in Coconut source)
 
 
-else:  #119 (line in Coconut source)
-    @_coconut_match_params('0 tp', {"tp": 'T.Any', "return": 'Traversal'})  #119 (line in Coconut source)
-    def _plate_in(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #119 (line in Coconut source)
-        """The children of values that have been found by their type (see the module's docstring about str)."""  #119 (line in Coconut source)
+if TYPE_CHECKING:  #123 (line in Coconut source)
+    def _plate_in(tp: T.Any) -> Traversal:  #123 (line in Coconut source)
+        """The children of values that have been found by their type (see the module's docstring about str)."""  #123 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #119 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #119 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #119 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #119 (line in Coconut source)
-        if not _coconut_match_check_0:  #122 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #122 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #122 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #122 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_0  #122 (line in Coconut source)
-                if not _coconut_match_kwargs:  #122 (line in Coconut source)
-                    _coconut_match_check_0 = True  #122 (line in Coconut source)
-            if _coconut_match_check_0:  #122 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #122 (line in Coconut source)
-                if tp in (str, bytes):  #122 (line in Coconut source)
-
-                    return ignored  #122 (line in Coconut source)
-                else:  #122 (line in Coconut source)
-                    _coconut_match_check_0 = False  #122 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #123 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #123 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #123 (line in Coconut source)
-                if not _coconut_match_kwargs:  #123 (line in Coconut source)
-                    _coconut_match_check_0 = True  #123 (line in Coconut source)
-            if _coconut_match_check_0:  #123 (line in Coconut source)
-
-                return plate  #123 (line in Coconut source)
+        _coconut_case_tp_0 = tp  #126 (line in Coconut source)
+        if _coconut_case_tp_0 in (str, bytes):  #126 (line in Coconut source)
+            return ignored  #126 (line in Coconut source)
+        return plate  #127 (line in Coconut source)
 
 
+else:  #123 (line in Coconut source)
+    @_coconut_match_params('0 tp', {"tp": 'T.Any', "return": 'Traversal'})  #123 (line in Coconut source)
+    def _plate_in(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #123 (line in Coconut source)
+        """The children of values that have been found by their type (see the module's docstring about str)."""  #123 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #119 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _plate_in:', _coconut_match_args, _coconut_match_kwargs)  #119 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #123 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #123 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #123 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #123 (line in Coconut source)
+        if not _coconut_match_check_0:  #126 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #126 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #126 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #126 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_0  #126 (line in Coconut source)
+                if not _coconut_match_kwargs:  #126 (line in Coconut source)
+                    _coconut_match_check_0 = True  #126 (line in Coconut source)
+            if _coconut_match_check_0:  #126 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #126 (line in Coconut source)
+                if tp in (str, bytes):  #126 (line in Coconut source)
+
+                    return ignored  #126 (line in Coconut source)
+                else:  #126 (line in Coconut source)
+                    _coconut_match_check_0 = False  #126 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #127 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #127 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #127 (line in Coconut source)
+                if not _coconut_match_kwargs:  #127 (line in Coconut source)
+                    _coconut_match_check_0 = True  #127 (line in Coconut source)
+            if _coconut_match_check_0:  #127 (line in Coconut source)
+
+                return plate  #127 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #123 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _plate_in:', _coconut_match_args, _coconut_match_kwargs)  #123 (line in Coconut source)
 
-def biplate(tp: T.Any, x: T.Any) -> (_coconut.typing.Tuple[_coconut.typing.Sequence[T.Any], _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], T.Any]]):  #126 (line in Coconut source)
+
+
+
+def biplate(tp: T.Any, x: T.Any) -> (_coconut.typing.Tuple[_coconut.typing.Sequence[T.Any], _coconut.typing.Callable[[_coconut.typing.Sequence[T.Any]], T.Any]]):  #130 (line in Coconut source)
     """
     biplate :: Biplate from to => from -> (Str to, Str to -> from)
     -- the outermost values of a type in x, which might be x itself, and a
     --  function that puts others in their place
-    """  #131 (line in Coconut source)
-    return (childrenBi(tp, x), lambda xs: refill(_outermost(tp), x, xs))  #132 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    return (childrenBi(tp, x), lambda xs: refill(_outermost(tp), x, xs))  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(biplate)  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(biplate)  #130 (line in Coconut source)
 
 
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #135 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #139 (line in Coconut source)
 
-@_coconut_tco  #135 (line in Coconut source)
-def descendBi(tp: T.Any, func: _coconut.typing.Callable[..., T.Any], x: _coconut_typevar_S_0) -> _coconut_typevar_S_0:  #135 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def descendBi(tp: T.Any, func: _coconut.typing.Callable[..., T.Any], x: _coconut_typevar_S_0) -> _coconut_typevar_S_0:  #139 (line in Coconut source)
     """
     descendBi :: Biplate from to => (to -> to) -> from -> from
-    """  #138 (line in Coconut source)
-    return _coconut_tail_call_of(over)(_outermost(tp), func, x)  #139 (line in Coconut source)
+    """  #142 (line in Coconut source)
+    return _coconut_tail_call_of(over)(_outermost(tp), func, x)  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(descendBi)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(descendBi)  #139 (line in Coconut source)
 
 
-@_coconut_tco  #142 (line in Coconut source)
-def descendBiM(tp: T.Any, func: _coconut.typing.Callable[..., T.Any], x: T.Any) -> T.Any:  #142 (line in Coconut source)
+@_coconut_tco  #146 (line in Coconut source)
+def descendBiM(tp: T.Any, func: _coconut.typing.Callable[..., T.Any], x: T.Any) -> T.Any:  #146 (line in Coconut source)
     """
     descendBiM :: (Applicative m, Biplate from to) => (to -> m to) -> from -> m from
-    """  #145 (line in Coconut source)
-    return _coconut_tail_call_of(traverseOf)(_outermost(tp), func, x)  #146 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return _coconut_tail_call_of(traverseOf)(_outermost(tp), func, x)  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(descendBiM)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(descendBiM)  #146 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #149 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #153 (line in Coconut source)
 
-@_coconut_tco  #149 (line in Coconut source)
-def childrenBi(tp: TypeForm[_coconut_typevar_A_5], x: T.Any) -> T.List[_coconut_typevar_A_5]:  #149 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def childrenBi(tp: TypeForm[_coconut_typevar_A_5], x: T.Any) -> T.List[_coconut_typevar_A_5]:  #153 (line in Coconut source)
     """
     childrenBi :: Biplate from to => from -> [to]
     -- the outermost values of a type in x
-    """  #153 (line in Coconut source)
-    return _coconut_tail_call_of(toListOf)(_outermost(tp), x)  #154 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return _coconut_tail_call_of(toListOf)(_outermost(tp), x)  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(childrenBi)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(childrenBi)  #153 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #157 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #161 (line in Coconut source)
 
-@_coconut_tco  #157 (line in Coconut source)
-def universeBi(tp: TypeForm[_coconut_typevar_A_6], x: T.Any) -> T.List[_coconut_typevar_A_6]:  #157 (line in Coconut source)
+@_coconut_tco  #161 (line in Coconut source)
+def universeBi(tp: TypeForm[_coconut_typevar_A_6], x: T.Any) -> T.List[_coconut_typevar_A_6]:  #161 (line in Coconut source)
     """
     universeBi :: Biplate from to => from -> [to]
     -- every value of a type in x, from the top down
-    """  #161 (line in Coconut source)
-    return _coconut_tail_call_of(universeOnOf)(_outermost(tp), _plate_in(tp), x)  #162 (line in Coconut source)
+    """  #165 (line in Coconut source)
+    return _coconut_tail_call_of(universeOnOf)(_outermost(tp), _plate_in(tp), x)  #166 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(universeBi)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(universeBi)  #161 (line in Coconut source)
 
 
-_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #165 (line in Coconut source)
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #169 (line in Coconut source)
 
-@_coconut_tco  #165 (line in Coconut source)
-def transformBi(tp: T.Any, func: _coconut.typing.Callable[..., T.Any], x: _coconut_typevar_S_1) -> _coconut_typevar_S_1:  #165 (line in Coconut source)
+@_coconut_tco  #169 (line in Coconut source)
+def transformBi(tp: T.Any, func: _coconut.typing.Callable[..., T.Any], x: _coconut_typevar_S_1) -> _coconut_typevar_S_1:  #169 (line in Coconut source)
     """
     transformBi :: Biplate from to => (to -> to) -> from -> from
     -- func applied to every value of a type in x, from the bottom up
-    """  #169 (line in Coconut source)
-    return _coconut_tail_call_of(transformOnOf)(_outermost(tp), _plate_in(tp), func, x)  #170 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    return _coconut_tail_call_of(transformOnOf)(_outermost(tp), _plate_in(tp), func, x)  #174 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformBi)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformBi)  #169 (line in Coconut source)
 
 
-@_coconut_tco  #173 (line in Coconut source)
-def transformBiM(tp: T.Any, func: _coconut.typing.Callable[..., T.Any], x: T.Any) -> T.Any:  #173 (line in Coconut source)
+@_coconut_tco  #177 (line in Coconut source)
+def transformBiM(tp: T.Any, func: _coconut.typing.Callable[..., T.Any], x: T.Any) -> T.Any:  #177 (line in Coconut source)
     """
     transformBiM :: (Monad m, Applicative m, Biplate from to) => (to -> m to) -> from -> m from
-    """  #176 (line in Coconut source)
-    return _coconut_tail_call_of(transformMOnOf)(_outermost(tp), _plate_in(tp), func, x)  #177 (line in Coconut source)
+    """  #180 (line in Coconut source)
+    return _coconut_tail_call_of(transformMOnOf)(_outermost(tp), _plate_in(tp), func, x)  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformBiM)  #173 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformBiM)  #177 (line in Coconut source)
 
 
-_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #180 (line in Coconut source)
+_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #184 (line in Coconut source)
 
-@_coconut_tco  #180 (line in Coconut source)
-def rewriteBi(tp: T.Any, func: _coconut.typing.Callable[..., Maybe[T.Any]], x: _coconut_typevar_S_2) -> _coconut_typevar_S_2:  #180 (line in Coconut source)
+@_coconut_tco  #184 (line in Coconut source)
+def rewriteBi(tp: T.Any, func: _coconut.typing.Callable[..., Maybe[T.Any]], x: _coconut_typevar_S_2) -> _coconut_typevar_S_2:  #184 (line in Coconut source)
     """
     rewriteBi :: Biplate from to => (to -> Maybe to) -> from -> from
     -- applies func everywhere until it gives Nothing everywhere
-    """  #184 (line in Coconut source)
-    return _coconut_tail_call_of(rewriteOnOf)(_outermost(tp), _plate_in(tp), func, x)  #185 (line in Coconut source)
+    """  #188 (line in Coconut source)
+    return _coconut_tail_call_of(rewriteOnOf)(_outermost(tp), _plate_in(tp), func, x)  #189 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewriteBi)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewriteBi)  #184 (line in Coconut source)
 
 
-@_coconut_tco  #188 (line in Coconut source)
-def rewriteBiM(tp: T.Any, func: _coconut.typing.Callable[..., T.Any], x: T.Any) -> T.Any:  #188 (line in Coconut source)
+@_coconut_tco  #192 (line in Coconut source)
+def rewriteBiM(tp: T.Any, func: _coconut.typing.Callable[..., T.Any], x: T.Any) -> T.Any:  #192 (line in Coconut source)
     """
     rewriteBiM :: (Monad m, Applicative m, Biplate from to) => (to -> m (Maybe to)) -> from -> m from
-    """  #191 (line in Coconut source)
-    return _coconut_tail_call_of(rewriteMOnOf)(_outermost(tp), _plate_in(tp), func, x)  #192 (line in Coconut source)
+    """  #195 (line in Coconut source)
+    return _coconut_tail_call_of(rewriteMOnOf)(_outermost(tp), _plate_in(tp), func, x)  #196 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewriteBiM)  #188 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewriteBiM)  #192 (line in Coconut source)
 
 
-_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #195 (line in Coconut source)
+_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #199 (line in Coconut source)
 
-@_coconut_tco  #195 (line in Coconut source)
-def contextsBi(tp: T.Any, x: _coconut_typevar_S_3) -> T.List[(_coconut.typing.Tuple[T.Any, _coconut.typing.Callable[[T.Any], _coconut_typevar_S_3]])]:  #195 (line in Coconut source)
+@_coconut_tco  #199 (line in Coconut source)
+def contextsBi(tp: T.Any, x: _coconut_typevar_S_3) -> T.List[(_coconut.typing.Tuple[T.Any, _coconut.typing.Callable[[T.Any], _coconut_typevar_S_3]])]:  #199 (line in Coconut source)
     """
     contextsBi :: Biplate from to => from -> [(to, to -> from)]
-    """  #198 (line in Coconut source)
-    return _coconut_tail_call_of((_pairs))(contextsOnOf(_outermost(tp), _plate_in(tp), x))  #199 (line in Coconut source)
+    """  #202 (line in Coconut source)
+    return _coconut_tail_call_of((_pairs))(contextsOnOf(_outermost(tp), _plate_in(tp), x))  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(contextsBi)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(contextsBi)  #199 (line in Coconut source)
 
 
-_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #202 (line in Coconut source)
+_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #206 (line in Coconut source)
 
-@_coconut_tco  #202 (line in Coconut source)
-def holesBi(tp: T.Any, x: _coconut_typevar_S_4) -> T.List[(_coconut.typing.Tuple[T.Any, _coconut.typing.Callable[[T.Any], _coconut_typevar_S_4]])]:  #202 (line in Coconut source)
+@_coconut_tco  #206 (line in Coconut source)
+def holesBi(tp: T.Any, x: _coconut_typevar_S_4) -> T.List[(_coconut.typing.Tuple[T.Any, _coconut.typing.Callable[[T.Any], _coconut_typevar_S_4]])]:  #206 (line in Coconut source)
     """
     holesBi :: Biplate from to => from -> [(to, to -> from)]
-    """  #205 (line in Coconut source)
-    return _coconut_tail_call_of((_pairs))(holesOf(_outermost(tp), x))  #206 (line in Coconut source)
+    """  #209 (line in Coconut source)
+    return _coconut_tail_call_of((_pairs))(holesOf(_outermost(tp), x))  #210 (line in Coconut source)
 
 
 # Several types at once:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(holesBi)  #202 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(holesBi)  #206 (line in Coconut source)
 
 
-class Transformer(_coconut.typing.NamedTuple("Transformer", [("tp", 'T.Any'), ("func", '_coconut.typing.Callable[[T.Any], T.Any]')])):  #212 (line in Coconut source)
+class Transformer(_coconut.typing.NamedTuple("Transformer", [("tp", 'T.Any'), ("func", '_coconut.typing.Callable[[T.Any], T.Any]')])):  #216 (line in Coconut source)
     """
     data Transformer
     -- a type, and what to do to each value of it
-    """  #216 (line in Coconut source)
+    """  #220 (line in Coconut source)
 
-    __slots__ = ()  #212 (line in Coconut source)
-    _coconut_is_data = True  #212 (line in Coconut source)
-    __match_args__ = ('tp', 'func')  #212 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #212 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #212 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #212 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #212 (line in Coconut source)
-    def __eq__(self, other):  #212 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #212 (line in Coconut source)
-    def __hash__(self):  #212 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #212 (line in Coconut source)
-    if not TYPE_CHECKING:  #212 (line in Coconut source)
-        tp: T.Any  #212 (line in Coconut source)
-        func: _coconut.typing.Callable[[T.Any], T.Any]  #212 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #212 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #212 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #212 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #212 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #212 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (tp, func,) = _coconut.data_field_getters(2)  #212 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #212 (line in Coconut source)
+    __slots__ = ()  #216 (line in Coconut source)
+    _coconut_is_data = True  #216 (line in Coconut source)
+    __match_args__ = ('tp', 'func')  #216 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #216 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #216 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #216 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #216 (line in Coconut source)
+    def __eq__(self, other):  #216 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #216 (line in Coconut source)
+    def __hash__(self):  #216 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #216 (line in Coconut source)
+    if not TYPE_CHECKING:  #216 (line in Coconut source)
+        tp: T.Any  #216 (line in Coconut source)
+        func: _coconut.typing.Callable[[T.Any], T.Any]  #216 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #216 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #216 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #216 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #216 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #216 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (tp, func,) = _coconut.data_field_getters(2)  #216 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #216 (line in Coconut source)
 
-    def __show__(self) -> str:  #218 (line in Coconut source)
-        return "Transformer"  #218 (line in Coconut source)
+    def __show__(self) -> str:  #222 (line in Coconut source)
+        return "Transformer"  #222 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tp', 'func'))  #218 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tp', 'func'))  #222 (line in Coconut source)
 
-def transformer(tp: T.Any, func: _coconut.typing.Callable[..., T.Any]) -> Transformer:  #221 (line in Coconut source)
+def transformer(tp: T.Any, func: _coconut.typing.Callable[..., T.Any]) -> Transformer:  #225 (line in Coconut source)
     """
     transformer :: Data a => (a -> a) -> Transformer
-    """  #224 (line in Coconut source)
-    return Transformer(tp, func)  #225 (line in Coconut source)
+    """  #228 (line in Coconut source)
+    return Transformer(tp, func)  #229 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformer)  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformer)  #225 (line in Coconut source)
 
 
-_coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #228 (line in Coconut source)
+_coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #232 (line in Coconut source)
 
-def transformBis(groups: _coconut.typing.Sequence[_coconut.typing.Sequence[Transformer]], x: _coconut_typevar_S_5) -> _coconut_typevar_S_5:  #228 (line in Coconut source)
+def transformBis(groups: _coconut.typing.Sequence[_coconut.typing.Sequence[Transformer]], x: _coconut_typevar_S_5) -> _coconut_typevar_S_5:  #232 (line in Coconut source)
     """
     transformBis :: Data a => [[Transformer]] -> a -> a
     -- transformBi with each of these, the last one first:
     --  transformBis([[transformer(A, f), transformer(B, g)], [transformer(A, h)]], x)
     --  is transformBi(A, f, transformBi(B, g, transformBi(A, h, x)))
-    """  #234 (line in Coconut source)
-    return reduce(lambda y, t: transformBi(t.tp, t.func, y), ((list)((flatten)(groups)))[::-1], x)  #235 (line in Coconut source)
+    """  #238 (line in Coconut source)
+    return reduce(lambda y, t: transformBi(t.tp, t.func, y), ((list)((flatten)(groups)))[::-1], x)  #239 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformBis)  #228 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformBis)  #232 (line in Coconut source)
 
 
-__all__ = [  #238 (line in Coconut source)
-    "children",  #239 (line in Coconut source)
-    "para",  #240 (line in Coconut source)
-    "rewrite",  #241 (line in Coconut source)
-    "rewriteM",  #242 (line in Coconut source)
-    "transform",  #243 (line in Coconut source)
-    "transformM",  #244 (line in Coconut source)
-    "universe",  #245 (line in Coconut source)
-    "uniplate",  #246 (line in Coconut source)
-    "descend",  #247 (line in Coconut source)
-    "descendM",  #248 (line in Coconut source)
-    "contexts",  #249 (line in Coconut source)
-    "holes",  #250 (line in Coconut source)
-    "biplate",  #251 (line in Coconut source)
-    "descendBi",  #252 (line in Coconut source)
-    "descendBiM",  #253 (line in Coconut source)
-    "childrenBi",  #254 (line in Coconut source)
-    "universeBi",  #255 (line in Coconut source)
-    "transformBi",  #256 (line in Coconut source)
-    "transformBiM",  #257 (line in Coconut source)
-    "rewriteBi",  #258 (line in Coconut source)
-    "rewriteBiM",  #259 (line in Coconut source)
-    "contextsBi",  #260 (line in Coconut source)
-    "holesBi",  #261 (line in Coconut source)
-    "Transformer",  #262 (line in Coconut source)
-    "transformer",  #263 (line in Coconut source)
-    "transformBis"]  #264 (line in Coconut source)
+__all__ = [  #242 (line in Coconut source)
+    "children",  #243 (line in Coconut source)
+    "para",  #244 (line in Coconut source)
+    "rewrite",  #245 (line in Coconut source)
+    "rewriteM",  #246 (line in Coconut source)
+    "transform",  #247 (line in Coconut source)
+    "transformM",  #248 (line in Coconut source)
+    "universe",  #249 (line in Coconut source)
+    "uniplate",  #250 (line in Coconut source)
+    "descend",  #251 (line in Coconut source)
+    "descendM",  #252 (line in Coconut source)
+    "contexts",  #253 (line in Coconut source)
+    "holes",  #254 (line in Coconut source)
+    "biplate",  #255 (line in Coconut source)
+    "descendBi",  #256 (line in Coconut source)
+    "descendBiM",  #257 (line in Coconut source)
+    "childrenBi",  #258 (line in Coconut source)
+    "universeBi",  #259 (line in Coconut source)
+    "transformBi",  #260 (line in Coconut source)
+    "transformBiM",  #261 (line in Coconut source)
+    "rewriteBi",  #262 (line in Coconut source)
+    "rewriteBiM",  #263 (line in Coconut source)
+    "contextsBi",  #264 (line in Coconut source)
+    "holesBi",  #265 (line in Coconut source)
+    "Transformer",  #266 (line in Coconut source)
+    "transformer",  #267 (line in Coconut source)
+    "transformBis"]  #268 (line in Coconut source)

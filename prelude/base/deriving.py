@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4492ee2
+# __coconut_hash__ = 0xf94307c9
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/base/deriving.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -288,18 +288,21 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivable)  #134 (line in Cocon
 def _deriver_of(cls: T.Any) -> (_coconut.typing.Callable[[type], None]):  #160 (line in Coconut source)
     found = [deriver for known, deriver in _derivers if known is cls]  #161 (line in Coconut source)
     if not found:  #162 (line in Coconut source)
-        hint = f" (import {cls}, and give that instead of its name)" if (isinstance)(cls, str) else ""  #163 (line in Coconut source)
-        raise TypeError(  #164 (line in Coconut source)
-            f"cannot derive {_class_name(cls)}{hint} (can derive {', '.join((_class_name(known) for known, _ in _derivers))})")  #165 (line in Coconut source)
-    return found[-1]  #167 (line in Coconut source)
+        hint = (  #163 (line in Coconut source)
+            f" (import {cls}, and give that instead of its name)"  #164 (line in Coconut source)
+            if (isinstance)(cls, str)  #165 (line in Coconut source)
+            else "")  #166 (line in Coconut source)
+        raise TypeError(  #168 (line in Coconut source)
+            f"cannot derive {_class_name(cls)}{hint} (can derive {', '.join((_class_name(known) for known, _ in _derivers))})")  #169 (line in Coconut source)
+    return found[-1]  #171 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_deriver_of)  #160 (line in Coconut source)
 
 
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #170 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #174 (line in Coconut source)
 
-def deriving(*classes: T.Any) -> (_coconut.typing.Callable[[_coconut_typevar_C_0], _coconut_typevar_C_0]):  #170 (line in Coconut source)
+def deriving(*classes: T.Any) -> (_coconut.typing.Callable[[_coconut_typevar_C_0], _coconut_typevar_C_0]):  #174 (line in Coconut source)
     """
     A decorator that derives type classes for a data type or a union:
 
@@ -325,168 +328,175 @@ def deriving(*classes: T.Any) -> (_coconut.typing.Callable[[_coconut_typevar_C_0
     a function gives.
 
     For a type that's already defined, call it: deriving(Ord)(MyType).
-    """  #196 (line in Coconut source)
-    derivers = [_deriver_of(cls) for cls in classes]  #197 (line in Coconut source)
+    """  #200 (line in Coconut source)
+    derivers = [_deriver_of(cls) for cls in classes]  #201 (line in Coconut source)
 
-    def derive(tp: _coconut_typevar_C_0) -> _coconut_typevar_C_0:  #199 (line in Coconut source)
-        consume((deriver(T.cast(T.Any, tp)) for deriver in derivers))  #200 (line in Coconut source)
-        return tp  #201 (line in Coconut source)
+    def derive(tp: _coconut_typevar_C_0) -> _coconut_typevar_C_0:  #203 (line in Coconut source)
+        consume((deriver(T.cast(T.Any, tp)) for deriver in derivers))  #204 (line in Coconut source)
+        return tp  #205 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(derive, None, lambda: {"_coconut_typevar_C_0": lambda: _coconut_typevar_C_0})  #199 (line in Coconut source)
-
-
-    return derive  #203 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(derive, None, lambda: {"_coconut_typevar_C_0": lambda: _coconut_typevar_C_0})  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deriving)  #170 (line in Coconut source)
+    return derive  #207 (line in Coconut source)
 
 
-_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deriving)  #174 (line in Coconut source)
 
-@_coconut_tco  #206 (line in Coconut source)
-def derivingOrd(tp: _coconut_typevar_C_1) -> _coconut_typevar_C_1:  #206 (line in Coconut source)
-    """@derivingOrd is @deriving(Ord)"""  #207 (line in Coconut source)
-    return _coconut_tail_call_of(deriving(Ord))(tp)  #208 (line in Coconut source)
+
+_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #210 (line in Coconut source)
+
+@_coconut_tco  #210 (line in Coconut source)
+def derivingOrd(tp: _coconut_typevar_C_1) -> _coconut_typevar_C_1:  #210 (line in Coconut source)
+    """@derivingOrd is @deriving(Ord)"""  #211 (line in Coconut source)
+    return _coconut_tail_call_of(deriving(Ord))(tp)  #212 (line in Coconut source)
 
 
 # What derivers are made from:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivingOrd)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivingOrd)  #210 (line in Coconut source)
 
 
-@_coconut_tco  #214 (line in Coconut source)
-def _set_attr(obj: T.Any, name: str, val: T.Any) -> None:  #214 (line in Coconut source)
-    """Set obj.name = val; used only to add instances to classes, as deriving does."""  #215 (line in Coconut source)
-    return _coconut_tail_call_of(setattr)(obj, name, val)  #216 (line in Coconut source)
+@_coconut_tco  #218 (line in Coconut source)
+def _set_attr(obj: T.Any, name: str, val: T.Any) -> None:  #218 (line in Coconut source)
+    """Set obj.name = val; used only to add instances to classes, as deriving does."""  #219 (line in Coconut source)
+    return _coconut_tail_call_of(setattr)(obj, name, val)  #220 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_attr)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_attr)  #218 (line in Coconut source)
 
 
-def _set_attrs(cls: type, **attrs: T.Any) -> None:  #219 (line in Coconut source)
-    """Set each of attrs on a class."""  #220 (line in Coconut source)
-    consume((_set_attr(cls, name, val) for name, val in attrs.items()))  #221 (line in Coconut source)
+def _set_attrs(cls: type, **attrs: T.Any) -> None:  #223 (line in Coconut source)
+    """Set each of attrs on a class."""  #224 (line in Coconut source)
+    consume((_set_attr(cls, name, val) for name, val in attrs.items()))  #225 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_attrs)  #219 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_attrs)  #223 (line in Coconut source)
 
 
-@_coconut_tco  #224 (line in Coconut source)
-def _union_of(cls: type) -> _coconut.typing.Optional[type]:  #224 (line in Coconut source)
-    """The union that cls is a variant of (or is), if any."""  #225 (line in Coconut source)
-    return _coconut_tail_call_of(getattr)(cls, "__union__", None)  #226 (line in Coconut source)
+@_coconut_tco  #228 (line in Coconut source)
+def _union_of(cls: type) -> _coconut.typing.Optional[type]:  #228 (line in Coconut source)
+    """The union that cls is a variant of (or is), if any."""  #229 (line in Coconut source)
+    return _coconut_tail_call_of(getattr)(cls, "__union__", None)  #230 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_union_of)  #224 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_union_of)  #228 (line in Coconut source)
 
 
-@_coconut_tco  #229 (line in Coconut source)
-def _union_variants(union: type) -> T.Tuple[type, ...]:  #229 (line in Coconut source)
-    """The variants of a union, in the order they're defined (none for anything else)."""  #230 (line in Coconut source)
-    return _coconut_tail_call_of(union.__dict__.get)("__union_variants__", ())  #231 (line in Coconut source)
+@_coconut_tco  #233 (line in Coconut source)
+def _union_variants(union: type) -> T.Tuple[type, ...]:  #233 (line in Coconut source)
+    """The variants of a union, in the order they're defined (none for anything else)."""  #234 (line in Coconut source)
+    return _coconut_tail_call_of(union.__dict__.get)("__union_variants__", ())  #235 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_union_variants)  #229 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_union_variants)  #233 (line in Coconut source)
 
 
-@_coconut_tco  #234 (line in Coconut source)
-def constructors_of(tp: T.Any) -> T.Tuple[T.Any, ...]:  #234 (line in Coconut source)
-    """A type's constructors: a union's variants, or just the type itself."""  #235 (line in Coconut source)
-    if (hasattr)(tp, "_fields"):  #236 (line in Coconut source)
-        return (tp,)  #236 (line in Coconut source)
-    return _coconut_tail_call_of(_union_variants)(tp)  #236 (line in Coconut source)
+@_coconut_tco  #238 (line in Coconut source)
+def constructors_of(tp: T.Any) -> T.Tuple[T.Any, ...]:  #238 (line in Coconut source)
+    """A type's constructors: a union's variants, or just the type itself."""  #239 (line in Coconut source)
+    if (hasattr)(tp, "_fields"):  #240 (line in Coconut source)
+        return (tp,)  #240 (line in Coconut source)
+    return _coconut_tail_call_of(_union_variants)(tp)  #240 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(constructors_of)  #234 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(constructors_of)  #238 (line in Coconut source)
 
 
-def _nullary_constructors(cls: T.Any, tp: T.Any) -> T.Tuple[T.Any, ...]:  #239 (line in Coconut source)
-    cons = constructors_of(tp)  #240 (line in Coconut source)
-    if any((con._fields for con in cons)):  #241 (line in Coconut source)
-        raise TypeError(  #242 (line in Coconut source)
-            f"can only derive {_class_name(cls)} for types whose constructors are all nullary, unlike {tp.__name__}")  #243 (line in Coconut source)
-    return cons  #245 (line in Coconut source)
+def _nullary_constructors(cls: T.Any, tp: T.Any) -> T.Tuple[T.Any, ...]:  #243 (line in Coconut source)
+    cons = constructors_of(tp)  #244 (line in Coconut source)
+    if any((con._fields for con in cons)):  #245 (line in Coconut source)
+        raise TypeError(  #246 (line in Coconut source)
+            f"can only derive {_class_name(cls)} for types whose constructors are all nullary, unlike {tp.__name__}")  #247 (line in Coconut source)
+    return cons  #249 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nullary_constructors)  #239 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nullary_constructors)  #243 (line in Coconut source)
 
 
-@derivable(Show)  #248 (line in Coconut source)
-@derivable(Eq)  #249 (line in Coconut source)
-def _derive_nothing(tp: T.Any) -> None:  #250 (line in Coconut source)
-    """Data types already have structural equality, and show works on them all."""  #251 (line in Coconut source)
+@derivable(Show)  #252 (line in Coconut source)
+@derivable(Eq)  #253 (line in Coconut source)
+def _derive_nothing(tp: T.Any) -> None:  #254 (line in Coconut source)
+    """Data types already have structural equality, and show works on them all."""  #255 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_nothing)  #248 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_nothing)  #252 (line in Coconut source)
 
 
-@derivable(Ord)  #254 (line in Coconut source)
-def _derive_ord(tp: T.Any) -> None:  #255 (line in Coconut source)
-    def compare(op: _coconut.typing.Callable[[T.Any, T.Any], bool]) -> _coconut.typing.Callable[[T.Any, T.Any], T.Any]:  #256 (line in Coconut source)
-        """Compares the positions of the constructors, and then their fields."""  #257 (line in Coconut source)
+@derivable(Ord)  #258 (line in Coconut source)
+def _derive_ord(tp: T.Any) -> None:  #259 (line in Coconut source)
+    def compare(op: _coconut.typing.Callable[[T.Any, T.Any], bool]) -> _coconut.typing.Callable[[T.Any, T.Any], T.Any]:  #260 (line in Coconut source)
+        """Compares the positions of the constructors, and then their fields."""  #261 (line in Coconut source)
 
-        @_coconut_tco  #259 (line in Coconut source)
-        def comparison(x: T.Any, y: T.Any) -> T.Any:  #259 (line in Coconut source)
-            cons = constructors_of(tp)  #260 (line in Coconut source)
-            if type(x) not in cons or type(y) not in cons:  #261 (line in Coconut source)
-                return NotImplemented  #262 (line in Coconut source)
-            return _coconut_tail_call_of(op)((cons.index(type(x)), tuple(tuple.__iter__(x))), (cons.index(type(y)), tuple(tuple.__iter__(y))))  #263 (line in Coconut source)
+        @_coconut_tco  #263 (line in Coconut source)
+        def comparison(x: T.Any, y: T.Any) -> T.Any:  #263 (line in Coconut source)
+            cons = constructors_of(tp)  #264 (line in Coconut source)
+            if type(x) not in cons or type(y) not in cons:  #265 (line in Coconut source)
+                return NotImplemented  #266 (line in Coconut source)
+            return _coconut_tail_call_of(op)(  #267 (line in Coconut source)
+                (cons.index(type(x)), tuple(tuple.__iter__(x))),  #268 (line in Coconut source)
+                (cons.index(type(y)), tuple(tuple.__iter__(y))))  #269 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(comparison, None, lambda: {"T": lambda: T})  #259 (line in Coconut source)
-
-
-        return comparison  #265 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(compare, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "bool": lambda: bool})  #256 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(comparison, None, lambda: {"T": lambda: T})  #263 (line in Coconut source)
 
 
-    _set_attrs(tp, __lt__=compare((_coconut.operator.lt)), __le__=compare((_coconut.operator.le)), __gt__=compare((_coconut.operator.gt)), __ge__=compare((_coconut.operator.ge)))  #267 (line in Coconut source)
+        return comparison  #272 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(compare, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "bool": lambda: bool})  #260 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_ord)  #254 (line in Coconut source)
+    _set_attrs(  #274 (line in Coconut source)
+        tp,  #275 (line in Coconut source)
+        __lt__=compare((_coconut.operator.lt)),  #276 (line in Coconut source)
+        __le__=compare((_coconut.operator.le)),  #277 (line in Coconut source)
+        __gt__=compare((_coconut.operator.gt)),  #278 (line in Coconut source)
+        __ge__=compare((_coconut.operator.ge)))  #279 (line in Coconut source)
 
 
-@derivable(Enum)  #270 (line in Coconut source)
-def _derive_enum(tp: T.Any) -> None:  #271 (line in Coconut source)
-    @_coconut_tco  #272 (line in Coconut source)
-    def to_enum(n: int) -> T.Any:  #272 (line in Coconut source)
-        cons = _nullary_constructors(Enum, tp)  #273 (line in Coconut source)
-        if not 0 <= n < len(cons):  #274 (line in Coconut source)
-            raise ValueError(f"toEnum: bad argument {n!r} for {cons!r}")  #275 (line in Coconut source)
-        return _coconut_tail_call_of(cons[n])()  #276 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(to_enum, None, lambda: {"int": lambda: int, "T": lambda: T})  #272 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_ord)  #258 (line in Coconut source)
 
 
-    _nullary_constructors(Enum, tp)  #278 (line in Coconut source)
-    _set_attrs(  #279 (line in Coconut source)
-        tp,  #280 (line in Coconut source)
-        __fromEnum__=lambda x: _nullary_constructors(Enum, tp).index(type(x)),  #281 (line in Coconut source)
-        __toEnum__=staticmethod(to_enum))  #282 (line in Coconut source)
+@derivable(Enum)  #283 (line in Coconut source)
+def _derive_enum(tp: T.Any) -> None:  #284 (line in Coconut source)
+    @_coconut_tco  #285 (line in Coconut source)
+    def to_enum(n: int) -> T.Any:  #285 (line in Coconut source)
+        cons = _nullary_constructors(Enum, tp)  #286 (line in Coconut source)
+        if not 0 <= n < len(cons):  #287 (line in Coconut source)
+            raise ValueError(f"toEnum: bad argument {n!r} for {cons!r}")  #288 (line in Coconut source)
+        return _coconut_tail_call_of(cons[n])()  #289 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(to_enum, None, lambda: {"int": lambda: int, "T": lambda: T})  #285 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_enum)  #270 (line in Coconut source)
+    _nullary_constructors(Enum, tp)  #291 (line in Coconut source)
+    _set_attrs(  #292 (line in Coconut source)
+        tp,  #293 (line in Coconut source)
+        __fromEnum__=lambda x: _nullary_constructors(Enum, tp).index(type(x)),  #294 (line in Coconut source)
+        __toEnum__=staticmethod(to_enum))  #295 (line in Coconut source)
 
 
-@derivable(Bounded)  #286 (line in Coconut source)
-def _derive_bounded(tp: T.Any) -> None:  #287 (line in Coconut source)
-    _nullary_constructors(Bounded, tp)  #288 (line in Coconut source)
-    _set_attrs(  #289 (line in Coconut source)
-        tp,  #290 (line in Coconut source)
-        __minBound__=staticmethod(lambda: _nullary_constructors(Bounded, tp)[0]()),  #291 (line in Coconut source)
-        __maxBound__=staticmethod(lambda: _nullary_constructors(Bounded, tp)[-1]()))  #292 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_enum)  #283 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_bounded)  #286 (line in Coconut source)
+@derivable(Bounded)  #299 (line in Coconut source)
+def _derive_bounded(tp: T.Any) -> None:  #300 (line in Coconut source)
+    _nullary_constructors(Bounded, tp)  #301 (line in Coconut source)
+    _set_attrs(  #302 (line in Coconut source)
+        tp,  #303 (line in Coconut source)
+        __minBound__=staticmethod(lambda: _nullary_constructors(Bounded, tp)[0]()),  #304 (line in Coconut source)
+        __maxBound__=staticmethod(lambda: _nullary_constructors(Bounded, tp)[-1]()))  #305 (line in Coconut source)
 
 
-_coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #296 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_bounded)  #299 (line in Coconut source)
 
-@_coconut_tco  #296 (line in Coconut source)
-def derivingBoundedEnum(tp: _coconut_typevar_C_2) -> _coconut_typevar_C_2:  #296 (line in Coconut source)
-    """@derivingBoundedEnum is @deriving(Bounded, Enum)"""  #297 (line in Coconut source)
-    return _coconut_tail_call_of(deriving(Bounded, Enum))(tp)  #298 (line in Coconut source)
+
+_coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #309 (line in Coconut source)
+
+@_coconut_tco  #309 (line in Coconut source)
+def derivingBoundedEnum(tp: _coconut_typevar_C_2) -> _coconut_typevar_C_2:  #309 (line in Coconut source)
+    """@derivingBoundedEnum is @deriving(Bounded, Enum)"""  #310 (line in Coconut source)
+    return _coconut_tail_call_of(deriving(Bounded, Enum))(tp)  #311 (line in Coconut source)
 
 
 # Read:
@@ -495,141 +505,146 @@ def derivingBoundedEnum(tp: _coconut_typevar_C_2) -> _coconut_typevar_C_2:  #296
 #:  constructors with that name, most recently registered first}; read tries
 #:  each, since different types can have constructors with the same name, but
 #:  the prelude's own only if none of a program's can be read there
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivingBoundedEnum)  #296 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivingBoundedEnum)  #309 (line in Coconut source)
 
 
-_readable_constructors: T.Dict[str, T.Tuple[T.Any, ...]] = {}  #307 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #307 (line in Coconut source)
+_readable_constructors: T.Dict[str, T.Tuple[T.Any, ...]] = {}  #320 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #320 (line in Coconut source)
 
 #: the types whose constructors aren't there yet, since a union derives Read
 #:  before it has any
-_readable_types: T.List[T.Any] = []  #311 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #311 (line in Coconut source)
-_readable_lock = _threading.Lock()  #312 (line in Coconut source)
+_readable_types: T.List[T.Any] = []  #324 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #324 (line in Coconut source)
+_readable_lock = _threading.Lock()  #325 (line in Coconut source)
 
 #: infix constructors that read understands, as {operator: (precedence, constructor)}
-readable_infix_constructors: T.Dict[str, (_coconut.typing.Tuple[int, T.Any])] = {}  #315 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #315 (line in Coconut source)
+readable_infix_constructors: T.Dict[str, (_coconut.typing.Tuple[int, T.Any])] = {}  #328 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #328 (line in Coconut source)
 
 
-def _is_library(module: str) -> bool:  #318 (line in Coconut source)
-    """Whether a module is part of the prelude, rather than of a program that uses it."""  #319 (line in Coconut source)
-    return module.startswith("prelude.") and not module.startswith(("prelude.tests.", "prelude.examples."))  #320 (line in Coconut source)
+def _is_library(module: str) -> bool:  #331 (line in Coconut source)
+    """Whether a module is part of the prelude, rather than of a program that uses it."""  #332 (line in Coconut source)
+    return module.startswith("prelude.") and not module.startswith(  #333 (line in Coconut source)
+        ("prelude.tests.", "prelude.examples."))  #334 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_library)  #318 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_library)  #331 (line in Coconut source)
 
 
-def _constructors_named(name: str) -> T.List[T.List[T.Any]]:  #323 (line in Coconut source)
-    """The constructors that read takes a name for: a program's own, and then the prelude's."""  #324 (line in Coconut source)
-    with _readable_lock:  #325 (line in Coconut source)
-        consume((_add_readable(con) for tp in _readable_types for con in constructors_of(tp)))  #326 (line in Coconut source)
-        _readable_types.clear()  # NOQA (they're all there now)  #327 (line in Coconut source)
-    named = _readable_constructors.get(name, ())  #328 (line in Coconut source)
-    return [[con for con in named if _is_library(con.__module__) is library] for library in (False, True)]  #329 (line in Coconut source)
+def _constructors_named(name: str) -> T.List[T.List[T.Any]]:  #338 (line in Coconut source)
+    """The constructors that read takes a name for: a program's own, and then the prelude's."""  #339 (line in Coconut source)
+    with _readable_lock:  #340 (line in Coconut source)
+        consume(  #341 (line in Coconut source)
+            (_add_readable(con) for tp in _readable_types for con in constructors_of(tp)))  #342 (line in Coconut source)
+        _readable_types.clear()  # NOQA (they're all there now)  #344 (line in Coconut source)
+    named = _readable_constructors.get(name, ())  #345 (line in Coconut source)
+    return [  #346 (line in Coconut source)
+        [con for con in named if _is_library(con.__module__) is library]  #347 (line in Coconut source)
+        for library in (False, True)]  #348 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_constructors_named)  #323 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_constructors_named)  #338 (line in Coconut source)
 
 
-def _add_readable(con: T.Any) -> None:  #332 (line in Coconut source)
-    others = tuple((c for c in _readable_constructors.get(con.__name__, ()) if c is not con))  #333 (line in Coconut source)
-    _readable_constructors[con.__name__] = (con,) + others  # NOQA (registering constructors is how deriving Read works)  #334 (line in Coconut source)
+def _add_readable(con: T.Any) -> None:  #352 (line in Coconut source)
+    others = tuple(  #353 (line in Coconut source)
+        (c for c in _readable_constructors.get(con.__name__, ()) if c is not con))  #354 (line in Coconut source)
+    _readable_constructors[con.__name__] = (con,) + others  # NOQA (registering constructors is how deriving Read works)  #356 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_readable)  #332 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_readable)  #352 (line in Coconut source)
 
 
-@derivable(Read)  #337 (line in Coconut source)
-def _derive_read(tp: T.Any) -> None:  #338 (line in Coconut source)
-    with _readable_lock:  #339 (line in Coconut source)
-        _readable_types.append(tp)  # NOQA (registering constructors is how deriving Read works)  #340 (line in Coconut source)
+@derivable(Read)  #359 (line in Coconut source)
+def _derive_read(tp: T.Any) -> None:  #360 (line in Coconut source)
+    with _readable_lock:  #361 (line in Coconut source)
+        _readable_types.append(tp)  # NOQA (registering constructors is how deriving Read works)  #362 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_read)  #337 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_read)  #359 (line in Coconut source)
 
 
-class _SmartConstructor():  #343 (line in Coconut source)
-    """A function that read takes for the constructor of a type that's shown as a call of it."""  #344 (line in Coconut source)
+class _SmartConstructor():  #365 (line in Coconut source)
+    """A function that read takes for the constructor of a type that's shown as a call of it."""  #366 (line in Coconut source)
 
-    def __init__(self, func: _coconut.typing.Callable[..., T.Any], arity: int) -> None:  #346 (line in Coconut source)
-        self.func = func  # NOQA (setting the fields of a new object)  #347 (line in Coconut source)
-        self._fields = (None,) * arity  # NOQA (setting the fields of a new object)  #348 (line in Coconut source)
-        self.__name__ = func.__name__  # NOQA (setting the fields of a new object)  #349 (line in Coconut source)
-
-
-    @_coconut_tco  #351 (line in Coconut source)
-    def __call__(self, *args: T.Any) -> T.Any:  #351 (line in Coconut source)
-        return _coconut_tail_call_of(self.func)(*args)  #351 (line in Coconut source)
+    def __init__(self, func: _coconut.typing.Callable[..., T.Any], arity: int) -> None:  #368 (line in Coconut source)
+        self.func = func  # NOQA (setting the fields of a new object)  #369 (line in Coconut source)
+        self._fields = (None,) * arity  # NOQA (setting the fields of a new object)  #370 (line in Coconut source)
+        self.__name__ = func.__name__  # NOQA (setting the fields of a new object)  #371 (line in Coconut source)
 
 
+    @_coconut_tco  #373 (line in Coconut source)
+    def __call__(self, *args: T.Any) -> T.Any:  #373 (line in Coconut source)
+        return _coconut_tail_call_of(self.func)(*args)  #373 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #351 (line in Coconut source)
 
-def readable_function(func: _coconut.typing.Callable[..., T.Any], arity: int) -> None:  #354 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #373 (line in Coconut source)
+
+def readable_function(func: _coconut.typing.Callable[..., T.Any], arity: int) -> None:  #376 (line in Coconut source)
     """
     Make read understand calls of a function, for types that are shown as one
     rather than as their constructor (as an fgl graph is, as mkGraph ...).
-    """  #358 (line in Coconut source)
-    _derive_read(_SmartConstructor(func, arity))  #359 (line in Coconut source)
+    """  #380 (line in Coconut source)
+    _derive_read(_SmartConstructor(func, arity))  #381 (line in Coconut source)
 
 
 # Functor, Foldable, and Traversable:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readable_function)  #354 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readable_function)  #376 (line in Coconut source)
 
 
-def _derive_for_elements(cls: T.Any, method: str) -> None:  #365 (line in Coconut source)
-    """Makes a class derivable whose method works on a type's elements, which are found once they're needed."""  #366 (line in Coconut source)
+def _derive_for_elements(cls: T.Any, method: str) -> None:  #387 (line in Coconut source)
+    """Makes a class derivable whose method works on a type's elements, which are found once they're needed."""  #388 (line in Coconut source)
 
-    @derivable(cls)  #368 (line in Coconut source)
-    def _(tp: T.Any) -> None:  #369 (line in Coconut source)
-        @memoize()  #370 (line in Coconut source)
-        @_coconut_tco  #371 (line in Coconut source)
-        def shapes(con: T.Any) -> T.Any:  #371 (line in Coconut source)
-            from prelude.base.fields import shapes_of  #372 (line in Coconut source)
-            return _coconut_tail_call_of(shapes_of)(con)  #373 (line in Coconut source)
+    @derivable(cls)  #390 (line in Coconut source)
+    def _(tp: T.Any) -> None:  #391 (line in Coconut source)
+        @memoize()  #392 (line in Coconut source)
+        @_coconut_tco  #393 (line in Coconut source)
+        def shapes(con: T.Any) -> T.Any:  #393 (line in Coconut source)
+            from prelude.base.fields import shapes_of  #394 (line in Coconut source)
+            return _coconut_tail_call_of(shapes_of)(con)  #395 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(shapes, None, lambda: {"T": lambda: T})  #370 (line in Coconut source)
-
-
-        @_coconut_tco  #375 (line in Coconut source)
-        def derived_method(self: T.Any, *args: T.Any) -> T.Any:  #375 (line in Coconut source)
-            from prelude.base.fields import derived  #376 (line in Coconut source)
-            return _coconut_tail_call_of(derived(_class_name(cls), lambda: shapes(type(self))))(self, *args)  #377 (line in Coconut source)
-
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(derived_method, None, lambda: {"T": lambda: T})  #375 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(shapes, None, lambda: {"T": lambda: T})  #392 (line in Coconut source)
 
 
-        _set_attr(tp, method, derived_method)  #379 (line in Coconut source)
+        @_coconut_tco  #397 (line in Coconut source)
+        def derived_method(self: T.Any, *args: T.Any) -> T.Any:  #397 (line in Coconut source)
+            from prelude.base.fields import derived  #398 (line in Coconut source)
+            return _coconut_tail_call_of(derived(_class_name(cls), lambda: shapes(type(self))))(self, *args)  #399 (line in Coconut source)
+
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(derived_method, None, lambda: {"T": lambda: T})  #397 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_, None, lambda: {"T": lambda: T})  #368 (line in Coconut source)
+        _set_attr(tp, method, derived_method)  #401 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_for_elements)  #365 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_, None, lambda: {"T": lambda: T})  #390 (line in Coconut source)
 
 
-_derive_for_elements(Functor, "__fmap__")  #382 (line in Coconut source)
-_derive_for_elements(Foldable, "__toList__")  #383 (line in Coconut source)
-_derive_for_elements(Traversable, "__traverse__")  #384 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_for_elements)  #387 (line in Coconut source)
 
 
-__all__ = [  #387 (line in Coconut source)
-    "Eq",  #388 (line in Coconut source)
-    "Ord",  #389 (line in Coconut source)
-    "Show",  #390 (line in Coconut source)
-    "Read",  #391 (line in Coconut source)
-    "Enum",  #392 (line in Coconut source)
-    "Bounded",  #393 (line in Coconut source)
-    "Functor",  #394 (line in Coconut source)
-    "Foldable",  #395 (line in Coconut source)
-    "Traversable",  #396 (line in Coconut source)
-    "deriving",  #397 (line in Coconut source)
-    "derivable",  #398 (line in Coconut source)
-    "derivingOrd",  #399 (line in Coconut source)
-    "derivingBoundedEnum",  #400 (line in Coconut source)
-    "constructors_of",  #401 (line in Coconut source)
-    "readable_function",  #402 (line in Coconut source)
-    "readable_infix_constructors"]  #403 (line in Coconut source)
+_derive_for_elements(Functor, "__fmap__")  #404 (line in Coconut source)
+_derive_for_elements(Foldable, "__toList__")  #405 (line in Coconut source)
+_derive_for_elements(Traversable, "__traverse__")  #406 (line in Coconut source)
+
+
+__all__ = [  #409 (line in Coconut source)
+    "Eq",  #410 (line in Coconut source)
+    "Ord",  #411 (line in Coconut source)
+    "Show",  #412 (line in Coconut source)
+    "Read",  #413 (line in Coconut source)
+    "Enum",  #414 (line in Coconut source)
+    "Bounded",  #415 (line in Coconut source)
+    "Functor",  #416 (line in Coconut source)
+    "Foldable",  #417 (line in Coconut source)
+    "Traversable",  #418 (line in Coconut source)
+    "deriving",  #419 (line in Coconut source)
+    "derivable",  #420 (line in Coconut source)
+    "derivingOrd",  #421 (line in Coconut source)
+    "derivingBoundedEnum",  #422 (line in Coconut source)
+    "constructors_of",  #423 (line in Coconut source)
+    "readable_function",  #424 (line in Coconut source)
+    "readable_infix_constructors"]  #425 (line in Coconut source)

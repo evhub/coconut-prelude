@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6522ecb1
+# __coconut_hash__ = 0x3b8ff857
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_tasty_bench.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -128,7 +128,8 @@ time = r"[\d.]+ +[nμm]?s ± +[\d.]+ [nμmp]?s"  #25 (line in Coconut source)
 
 
 def test_output(capsys: T.Any) -> None:  #28 (line in Coconut source)
-    code, out = run_main(capsys, [B.bgroup("fibo", [fast, B.bcompare("fast", slow)]),], "--stdev", "30")  #29 (line in Coconut source)
+    code, out = run_main(  #29 (line in Coconut source)
+        capsys, [B.bgroup("fibo", [fast, B.bcompare("fast", slow)]),], "--stdev", "30")  #30 (line in Coconut source)
     assert re.fullmatch(f"""All
   fibo
     fast: OK
@@ -137,86 +138,111 @@ def test_output(capsys: T.Any) -> None:  #28 (line in Coconut source)
       {time}, [\\d.]+x
 
 All 2 tests passed \\(.*\\)
-""", out), out  #38 (line in Coconut source)
-    assert (code, float(re.findall(r"([\d.]+)x", out)[0]) > 5) == (0, True)  #39 (line in Coconut source)
+""", out), out  #40 (line in Coconut source)
+    assert (code, float(re.findall(r"([\d.]+)x", out)[0]) > 5) == (0, True)  #41 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_output)  #28 (line in Coconut source)
 
 
-def test_bcompare_within(capsys: T.Any) -> None:  #42 (line in Coconut source)
-    codes = [  #43 (line in Coconut source)
-        run_main(capsys, [fast, B.bcompareWithin(low, high, "fast", slow)], "--stdev", "30")[0]  #44 (line in Coconut source)
-        for low, high in [(2, 10**6), (0, 2)]]  #45 (line in Coconut source)
-    assert codes == [0, 1]  #47 (line in Coconut source)
+def test_bcompare_within(capsys: T.Any) -> None:  #44 (line in Coconut source)
+    codes = [  #45 (line in Coconut source)
+        run_main(  #46 (line in Coconut source)
+            capsys, [fast, B.bcompareWithin(low, high, "fast", slow)], "--stdev", "30"  #47 (line in Coconut source)
+        )[0]  #48 (line in Coconut source)
+        for low, high in [(2, 10**6), (0, 2)]]  #49 (line in Coconut source)
+    assert codes == [0, 1]  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bcompare_within)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bcompare_within)  #44 (line in Coconut source)
 
 
-def test_reports(capsys: T.Any, tmp_path: T.Any) -> None:  #50 (line in Coconut source)
-    csv, svg = tmp_path / "a.csv", tmp_path / "a.svg"  #51 (line in Coconut source)
-    code, _ = run_main(  #52 (line in Coconut source)
-        capsys, [fast, B.bench("a, <b>", B.whnf(fibo, 5))], "--stdev", "30", "--csv", str(csv), "--svg", str(svg))  #53 (line in Coconut source)
-    lines = csv.read_text().splitlines()  #55 (line in Coconut source)
-    assert (code, lines[0], len(lines)) == (0, "Name,Mean (ps),2*Stdev (ps)", 3)  #56 (line in Coconut source)
-    assert re.fullmatch(r'"All.a, <b>",\d+,\d+', lines[2])  #57 (line in Coconut source)
-    assert "a, &lt;b&gt; " in svg.read_text()  #58 (line in Coconut source)
+def test_reports(capsys: T.Any, tmp_path: T.Any) -> None:  #54 (line in Coconut source)
+    csv, svg = tmp_path / "a.csv", tmp_path / "a.svg"  #55 (line in Coconut source)
+    code, _ = run_main(  #56 (line in Coconut source)
+        capsys,  #57 (line in Coconut source)
+        [fast, B.bench("a, <b>", B.whnf(fibo, 5))],  #58 (line in Coconut source)
+        "--stdev",  #59 (line in Coconut source)
+        "30",  #60 (line in Coconut source)
+        "--csv",  #61 (line in Coconut source)
+        str(csv),  #62 (line in Coconut source)
+        "--svg",  #63 (line in Coconut source)
+        str(svg))  #64 (line in Coconut source)
+    lines = csv.read_text().splitlines()  #66 (line in Coconut source)
+    assert (code, lines[0], len(lines)) == (0, "Name,Mean (ps),2*Stdev (ps)", 3)  #67 (line in Coconut source)
+    assert re.fullmatch(r'"All.a, <b>",\d+,\d+', lines[2])  #68 (line in Coconut source)
+    assert "a, &lt;b&gt; " in svg.read_text()  #69 (line in Coconut source)
 # against a baseline that's far too slow, and one that's far too fast
-    def _coconut_lambda_0(mean: int):  #60 (line in Coconut source)
-        return ident(  #60 (line in Coconut source)
-            csv, side_effect=_coconut.operator.methodcaller("write_text", f"Name,Mean (ps),2*Stdev (ps)\nAll.fast,{mean},1\n"))  #61 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  #60 (line in Coconut source)
+    def _coconut_lambda_0(mean: int):  #71 (line in Coconut source)
+        return ident(  #71 (line in Coconut source)
+            csv, side_effect=_coconut.operator.methodcaller("write_text", f"Name,Mean (ps),2*Stdev (ps)\nAll.fast,{mean},1\n"))  #72 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  #71 (line in Coconut source)
 
 
 
-    for_baseline = _coconut_lambda_0  #60 (line in Coconut source)
-    slower = run_main(capsys, [fast,], "--stdev", "30", "--baseline", str(for_baseline(1)), "--fail-if-slower", "50")  #63 (line in Coconut source)
-    faster = run_main(capsys, [fast,], "--stdev", "30", "--baseline", str(for_baseline(10**15)))  #64 (line in Coconut source)
-    assert (slower[0], "FAIL" in slower[1], "% more than baseline" in slower[1]) == (1, True, True)  #65 (line in Coconut source)
-    assert (faster[0], "99% less than baseline" in faster[1]) == (0, True)  #66 (line in Coconut source)
+    for_baseline = _coconut_lambda_0  #71 (line in Coconut source)
+    slower = run_main(  #74 (line in Coconut source)
+        capsys,  #75 (line in Coconut source)
+        [fast,],  #76 (line in Coconut source)
+        "--stdev",  #77 (line in Coconut source)
+        "30",  #78 (line in Coconut source)
+        "--baseline",  #79 (line in Coconut source)
+        str(for_baseline(1)),  #80 (line in Coconut source)
+        "--fail-if-slower",  #81 (line in Coconut source)
+        "50")  #82 (line in Coconut source)
+    faster = run_main(  #84 (line in Coconut source)
+        capsys, [fast,], "--stdev", "30", "--baseline", str(for_baseline(10**15)))  #85 (line in Coconut source)
+    assert (slower[0], "FAIL" in slower[1], "% more than baseline" in slower[1]) == (  #87 (line in Coconut source)
+        1, True, True)  #88 (line in Coconut source)
+    assert (faster[0], "99% less than baseline" in faster[1]) == (0, True)  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reports)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reports)  #54 (line in Coconut source)
 
 
-def test_running_once(capsys: T.Any) -> None:  #69 (line in Coconut source)
-    counts: IORef[int] = unIO(newIORef(0))  #70 (line in Coconut source)
-    counting = atomicModifyIORef_(counts, lambda n: (n + 1, ()))  #71 (line in Coconut source)
-    code, out = run_main(capsys, [B.bench("once", B.whnfIO(counting)),], "--stdev", "Infinity")  #72 (line in Coconut source)
-    assert (code, unIO(readIORef(counts)), "±" in out) == (0, 1, False)  #73 (line in Coconut source)
+def test_running_once(capsys: T.Any) -> None:  #93 (line in Coconut source)
+    counts: IORef[int] = unIO(newIORef(0))  #94 (line in Coconut source)
+    counting = atomicModifyIORef_(counts, lambda n: (n + 1, ()))  #95 (line in Coconut source)
+    code, out = run_main(  #96 (line in Coconut source)
+        capsys, [B.bench("once", B.whnfIO(counting)),], "--stdev", "Infinity")  #97 (line in Coconut source)
+    assert (code, unIO(readIORef(counts)), "±" in out) == (0, 1, False)  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_running_once)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_running_once)  #93 (line in Coconut source)
 
 
-def test_env(capsys: T.Any) -> None:  #76 (line in Coconut source)
-    acquired: T.List[str] = []  #77 (line in Coconut source)
-    setup = IO(lambda: ident(list(range(100)), side_effect=lambda _: acquired.append("acquired")))  #78 (line in Coconut source)
-    benchmarks = [B.envWithCleanup(setup, lambda _: IO(lambda: acquired.append("released")), lambda xs: B.bgroup("lists", [  #79 (line in Coconut source)
-        B.bench("sum", B.nf(sum, xs)), B.bench("first", B.nfAppIO(_coconut_base_compose(pure, (T.cast(T.Any, ident), 0, False)), (fmap)(_coconut.operator.itemgetter((0)), xs)))])),]  #80 (line in Coconut source)
-    code, _ = run_main(capsys, benchmarks, "--stdev", "50", "--time-mode", "wall")  #82 (line in Coconut source)
-    assert (code, acquired) == (0, ["acquired", "released"])  #83 (line in Coconut source)
+def test_env(capsys: T.Any) -> None:  #102 (line in Coconut source)
+    acquired: T.List[str] = []  #103 (line in Coconut source)
+    setup = IO(  #104 (line in Coconut source)
+        lambda: ident(list(range(100)), side_effect=lambda _: acquired.append("acquired")))  #105 (line in Coconut source)
+    benchmarks = [B.envWithCleanup(setup, lambda _: IO(lambda: acquired.append("released")), lambda xs: B.bgroup("lists", [  #107 (line in Coconut source)
+        B.bench("sum", B.nf(sum, xs)),  #108 (line in Coconut source)
+        B.bench("first", B.nfAppIO(_coconut_base_compose(pure, (T.cast(T.Any, ident), 0, False)), (fmap)(_coconut.operator.itemgetter((0)), xs)))])),]  #109 (line in Coconut source)
+    code, _ = run_main(capsys, benchmarks, "--stdev", "50", "--time-mode", "wall")  #111 (line in Coconut source)
+    assert (code, acquired) == (0, ["acquired", "released"])  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_env)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_env)  #102 (line in Coconut source)
 
 
-def test_locating() -> None:  #86 (line in Coconut source)
-    tree = B.bgroup("a", [B.bgroup("b", [fast,]), slow])  #87 (line in Coconut source)
-    paths: T.List[T.Any] = []  #88 (line in Coconut source)
-    _ = B.mapLeafBenchmarks(lambda path, b: ident(b, side_effect=lambda _: paths.append(path)), tree)  #89 (line in Coconut source)
-    assert paths == [["fast", "b", "a"], ["slow", "a"]]  #90 (line in Coconut source)
-    assert printAwkExpr(B.locateBenchmark(["fast", "b"])) == '$(NF-0)=="fast"&&$(NF-1)=="b"'  #91 (line in Coconut source)
+def test_locating() -> None:  #115 (line in Coconut source)
+    tree = B.bgroup("a", [B.bgroup("b", [fast,]), slow])  #116 (line in Coconut source)
+    paths: T.List[T.Any] = []  #117 (line in Coconut source)
+    _ = B.mapLeafBenchmarks(  #118 (line in Coconut source)
+        lambda path, b: ident(b, side_effect=lambda _: paths.append(path)), tree)  #119 (line in Coconut source)
+    assert paths == [["fast", "b", "a"], ["slow", "a"]]  #121 (line in Coconut source)
+    assert (  #122 (line in Coconut source)
+        printAwkExpr(B.locateBenchmark(["fast", "b"])) == '$(NF-0)=="fast"&&$(NF-1)=="b"')  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_locating)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_locating)  #115 (line in Coconut source)
 
 
-def test_measuring() -> None:  #94 (line in Coconut source)
-    mean, deviation = unIO(B.measureCpuTimeAndStDev(mkTimeout(10**6), RelStDev(0.3), B.nf(fibo, 12)))  #95 (line in Coconut source)
-    assert 1e-6 < mean < 0.1 and 0 <= deviation  #96 (line in Coconut source)
-    assert [B.prettyEstimate(Estimate(n, d)) for n, d in [(5, 0), (9520, 205), (123456789, 10**7), (12 * 10**11, 10**9)]] == [  #97 (line in Coconut source)
-        "  5  ps", "9.52 ns ± 410 ps", "123  μs ±  20 μs", "1.200 s ± 2.0 ms"]  #98 (line in Coconut source)
+def test_measuring() -> None:  #127 (line in Coconut source)
+    mean, deviation = unIO(  #128 (line in Coconut source)
+        B.measureCpuTimeAndStDev(mkTimeout(10**6), RelStDev(0.3), B.nf(fibo, 12)))  #129 (line in Coconut source)
+    assert 1e-6 < mean < 0.1 and 0 <= deviation  #131 (line in Coconut source)
+    assert [B.prettyEstimate(Estimate(n, d)) for n, d in [(5, 0), (9520, 205), (123456789, 10**7), (12 * 10**11, 10**9)]] == [  #132 (line in Coconut source)
+        "  5  ps", "9.52 ns ± 410 ps", "123  μs ±  20 μs", "1.200 s ± 2.0 ms"]  #133 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_measuring)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_measuring)  #127 (line in Coconut source)

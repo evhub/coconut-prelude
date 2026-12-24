@@ -52,7 +52,12 @@ case def _elements_at:
     case(_, _) = ()
 
 
-def find(key_of: T.Any -> T.Any, key: T.Any, root: TVar[T.Any], log: T.Any) -> Maybe[T.Any] =
+def find(
+    key_of: T.Any -> T.Any,
+    key: T.Any,
+    root: TVar[T.Any],
+    log: T.Any,
+) -> Maybe[T.Any] =
     """The element with a key."""
     _with_key(key_of, key, _elements_at(_find(root, hashOf(key), log)[1], hashOf(key)))
 
@@ -66,13 +71,25 @@ case def _with_leaf:
     type(node: T.Any, leaf: _Leaf, depth: int) -> T.Any
     case(None, leaf, _) = leaf
     case(_Leaf(hashed, _), leaf, _ if hashed == leaf.hashed) = leaf
-    case(_Leaf(hashed, elements), leaf, depth if _child(hashed, depth) == _child(leaf.hashed, depth)) =
-        _Branch({_child(hashed, depth): TVar(_with_leaf(_Leaf(hashed, elements), leaf, depth + 1))})
+    case(
+        _Leaf(hashed, elements),
+        leaf,
+        depth if _child(hashed, depth) == _child(leaf.hashed, depth)
+    ) =
+        _Branch(
+            {
+                _child(hashed, depth): TVar(
+                    _with_leaf(_Leaf(hashed, elements), leaf, depth + 1)
+                )
+            }
+        )
     case(_Leaf(hashed, elements), leaf, depth) = _Branch({
         _child(hashed, depth): TVar(_Leaf(hashed, elements)),
         _child(leaf.hashed, depth): TVar(leaf),
     })
-    case(_Branch(children), leaf, depth) = _Branch({**children, _child(leaf.hashed, depth): TVar(leaf)})
+    case(_Branch(children), leaf, depth) = _Branch(
+        {**children, _child(leaf.hashed, depth): TVar(leaf)}
+    )
 
 
 def put(key_of: T.Any -> T.Any, x: T.Any, root: TVar[T.Any], log: T.Any) -> T.Any:
@@ -89,7 +106,11 @@ def remove(key_of: T.Any -> T.Any, key: T.Any, root: TVar[T.Any], log: T.Any) ->
     tvar, node, _ = _find(root, hashOf(key), log)
     elements = _elements_at(node, hashOf(key))
     others = tuple(y for y in elements if key_of(y) != key)
-    return log if len(others) == len(elements) else {**log, tvar: _Leaf(hashOf(key), others) if others else None}
+    return (
+        log
+        if len(others) == len(elements)
+        else {**log, tvar: _Leaf(hashOf(key), others) if others else None}
+    )
 
 
 case def _elements:
@@ -117,7 +138,11 @@ def allElements(root: TVar[T.Any]) -> STM[T.List[T.Any]] =
 def sizeTable(root: TVar[T.Any]) -> STM[int] = allElements(root).__fmap__(len)
 
 
-def lookupTable(key_of: T.Any -> T.Any, key: T.Any, root: TVar[T.Any]) -> STM[Maybe[T.Any]] =
+def lookupTable(
+    key_of: T.Any -> T.Any,
+    key: T.Any,
+    root: TVar[T.Any],
+) -> STM[Maybe[T.Any]] =
     STM(log => (find(key_of, key, root, log), log))
 
 
@@ -133,13 +158,23 @@ def resetTable(root: TVar[T.Any]) -> STM[T.Any] = STM(log => ((), {**log, root: 
 
 
 case def _changeTable:
-    type(key_of: T.Any -> T.Any, key: T.Any, root: TVar[T.Any], change: Change[T.Any]) -> STM[T.Any]
+    type(
+        key_of: T.Any -> T.Any,
+        key: T.Any,
+        root: TVar[T.Any],
+        change: Change[T.Any],
+    ) -> STM[T.Any]
     case(_, _, _, Leave()) = STM(log => ((), log))
     case(key_of, key, root, Remove()) = deleteTable(key_of, key, root)
     case(key_of, _, root, Set(x)) = insertTable(key_of, x, root)
 
 
-def focusTable(key_of: T.Any -> T.Any, focus: Focus[T.Any, T.Any], key: T.Any, root: TVar[T.Any]) -> STM[T.Any] =
+def focusTable(
+    key_of: T.Any -> T.Any,
+    focus: Focus[T.Any, T.Any],
+    key: T.Any,
+    root: TVar[T.Any],
+) -> STM[T.Any] =
     """Runs a focus on the element with a key, and makes the change that it results in."""
     lookupTable(key_of, key, root).__bind__(
         found => focus.present(found.x) if found `isinstance` Just else focus.absent
@@ -147,7 +182,9 @@ def focusTable(key_of: T.Any -> T.Any, focus: Focus[T.Any, T.Any], key: T.Any, r
 
 
 def unfoldTable(root: TVar[T.Any]) -> UnfoldlM[T.Any, T.Any] =
-    UnfoldlM((step, acc) => allElements(root).__bind__(xs => foldable(xs).run(step, acc)))
+    UnfoldlM(
+        (step, acc) => allElements(root).__bind__(xs => foldable(xs).run(step, acc))
+    )
 
 
 def listTable(root: TVar[T.Any]) -> ListT[T.Any, T.Any] =
@@ -155,7 +192,9 @@ def listTable(root: TVar[T.Any]) -> ListT[T.Any, T.Any] =
 
 
 def listTableIO(root: TVar[T.Any]) -> ListT[T.Any, T.Any] =
-    ListT.__lift__(IO(() => list(_elements(._value, root._value)))).__bind__(fromFoldable)
+    ListT.__lift__(IO(() => list(_elements(._value, root._value)))).__bind__(
+        fromFoldable
+    )
 
 
 __all__ = [

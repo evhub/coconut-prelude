@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe0c272ab
+# __coconut_hash__ = 0xd3518085
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Commonmark/Entity.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -134,214 +134,215 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_numeric)  #19 (line in Coconut
 
 
 def _all_digits(base: int, text: str) -> bool:  #24 (line in Coconut source)
-    return bool(text) and set(text) <= set("0123456789" if base == 10 else "0123456789abcdefABCDEF")  #25 (line in Coconut source)
+    return bool(text) and set(text) <= set(  #25 (line in Coconut source)
+        "0123456789" if base == 10 else "0123456789abcdefABCDEF")  #26 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_digits)  #24 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #28 (line in Coconut source)
-    @_coconut_tco  #28 (line in Coconut source)
-    def lookupEntity(name: str) -> Maybe[str]:  #28 (line in Coconut source)
+if TYPE_CHECKING:  #30 (line in Coconut source)
+    @_coconut_tco  #30 (line in Coconut source)
+    def lookupEntity(name: str) -> Maybe[str]:  #30 (line in Coconut source)
         """
     lookupEntity :: Text -> Maybe Text
     -- the characters of an entity, from what's between "&" and ";"
-    """  #28 (line in Coconut source)
+    """  #30 (line in Coconut source)
 
-        _coconut_case_item_0 = name  #34 (line in Coconut source)
-        if _coconut.bool():  #34 (line in Coconut source)
-            _coconut_case_digits_0 = _coconut_sentinel  #34 (line in Coconut source)
-            return _numeric(16, _coconut_case_digits_0)  #34 (line in Coconut source)
-        _coconut_case_item_1 = name  #35 (line in Coconut source)
-        if _coconut.bool():  #35 (line in Coconut source)
-            _coconut_case_digits_1 = _coconut_sentinel  #35 (line in Coconut source)
-            return _numeric(16, _coconut_case_digits_1)  #35 (line in Coconut source)
-        _coconut_case_item_2 = name  #36 (line in Coconut source)
+        _coconut_case_item_0 = name  #36 (line in Coconut source)
         if _coconut.bool():  #36 (line in Coconut source)
-            _coconut_case_digits_2 = _coconut_sentinel  #36 (line in Coconut source)
-            return _numeric(10, _coconut_case_digits_2)  #36 (line in Coconut source)
-        if name in _entities.html5:  #37 (line in Coconut source)
-            return Just(_entities.html5[name])  #37 (line in Coconut source)
-        return nothing  #38 (line in Coconut source)
+            _coconut_case_digits_0 = _coconut_sentinel  #36 (line in Coconut source)
+            return _numeric(16, _coconut_case_digits_0)  #36 (line in Coconut source)
+        _coconut_case_item_1 = name  #37 (line in Coconut source)
+        if _coconut.bool():  #37 (line in Coconut source)
+            _coconut_case_digits_1 = _coconut_sentinel  #37 (line in Coconut source)
+            return _numeric(16, _coconut_case_digits_1)  #37 (line in Coconut source)
+        _coconut_case_item_2 = name  #38 (line in Coconut source)
+        if _coconut.bool():  #38 (line in Coconut source)
+            _coconut_case_digits_2 = _coconut_sentinel  #38 (line in Coconut source)
+            return _numeric(10, _coconut_case_digits_2)  #38 (line in Coconut source)
+        if name in _entities.html5:  #39 (line in Coconut source)
+            return Just(_entities.html5[name])  #39 (line in Coconut source)
+        return nothing  #40 (line in Coconut source)
 
 
-else:  #28 (line in Coconut source)
-    @_coconut_tco  #28 (line in Coconut source)
-    @_coconut_match_params('0 name', {"name": 'str', "return": 'Maybe[str]'})  #32 (line in Coconut source)
-    def lookupEntity(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #28 (line in Coconut source)
+else:  #30 (line in Coconut source)
+    @_coconut_tco  #30 (line in Coconut source)
+    @_coconut_match_params('0 name', {"name": 'str', "return": 'Maybe[str]'})  #34 (line in Coconut source)
+    def lookupEntity(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #30 (line in Coconut source)
         """
     lookupEntity :: Text -> Maybe Text
     -- the characters of an entity, from what's between "&" and ";"
-    """  #28 (line in Coconut source)
+    """  #30 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #28 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #28 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #30 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #30 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #28 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #28 (line in Coconut source)
-        if not _coconut_match_check_0:  #34 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #34 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_args[0], _coconut.str)) and (_coconut.len(_coconut_match_args[0]) >= 2) and (_coconut_match_args[0].startswith("#x")):  #34 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[0][2:]  #34 (line in Coconut source)
-                    _coconut_match_set_name_digits = _coconut_match_temp_0  #34 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #34 (line in Coconut source)
-                        _coconut_match_check_0 = True  #34 (line in Coconut source)
-            if _coconut_match_check_0:  #34 (line in Coconut source)
-                digits = _coconut_match_set_name_digits  #34 (line in Coconut source)
-
-                return _coconut_tail_call_of(_numeric)(16, digits)  #34 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #35 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #35 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_args[0], _coconut.str)) and (_coconut.len(_coconut_match_args[0]) >= 2) and (_coconut_match_args[0].startswith("#X")):  #35 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[0][2:]  #35 (line in Coconut source)
-                    _coconut_match_set_name_digits = _coconut_match_temp_1  #35 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #35 (line in Coconut source)
-                        _coconut_match_check_0 = True  #35 (line in Coconut source)
-            if _coconut_match_check_0:  #35 (line in Coconut source)
-                digits = _coconut_match_set_name_digits  #35 (line in Coconut source)
-
-                return _coconut_tail_call_of(_numeric)(16, digits)  #35 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #30 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #30 (line in Coconut source)
         if not _coconut_match_check_0:  #36 (line in Coconut source)
             if _coconut_match_args_len == 1:  #36 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_args[0], _coconut.str)) and (_coconut.len(_coconut_match_args[0]) >= 1) and (_coconut_match_args[0].startswith("#")):  #36 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[0][1:]  #36 (line in Coconut source)
-                    _coconut_match_set_name_digits = _coconut_match_temp_2  #36 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_args[0], _coconut.str)) and (_coconut.len(_coconut_match_args[0]) >= 2) and (_coconut_match_args[0].startswith("#x")):  #36 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[0][2:]  #36 (line in Coconut source)
+                    _coconut_match_set_name_digits = _coconut_match_temp_0  #36 (line in Coconut source)
                     if not _coconut_match_kwargs:  #36 (line in Coconut source)
                         _coconut_match_check_0 = True  #36 (line in Coconut source)
             if _coconut_match_check_0:  #36 (line in Coconut source)
                 digits = _coconut_match_set_name_digits  #36 (line in Coconut source)
 
-                return _coconut_tail_call_of(_numeric)(10, digits)  #36 (line in Coconut source)
+                return _coconut_tail_call_of(_numeric)(16, digits)  #36 (line in Coconut source)
 
         if not _coconut_match_check_0:  #37 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #37 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)):  #37 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #37 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_temp_3  #37 (line in Coconut source)
-                if not _coconut_match_kwargs:  #37 (line in Coconut source)
-                    _coconut_match_check_0 = True  #37 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #37 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_args[0], _coconut.str)) and (_coconut.len(_coconut_match_args[0]) >= 2) and (_coconut_match_args[0].startswith("#X")):  #37 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[0][2:]  #37 (line in Coconut source)
+                    _coconut_match_set_name_digits = _coconut_match_temp_1  #37 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #37 (line in Coconut source)
+                        _coconut_match_check_0 = True  #37 (line in Coconut source)
             if _coconut_match_check_0:  #37 (line in Coconut source)
-                name = _coconut_match_set_name_name  #37 (line in Coconut source)
-                if name in _entities.html5:  #37 (line in Coconut source)
+                digits = _coconut_match_set_name_digits  #37 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Just)(_entities.html5[name])  #37 (line in Coconut source)
-                else:  #37 (line in Coconut source)
-                    _coconut_match_check_0 = False  #37 (line in Coconut source)
+                return _coconut_tail_call_of(_numeric)(16, digits)  #37 (line in Coconut source)
 
         if not _coconut_match_check_0:  #38 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #38 (line in Coconut source)
             if _coconut_match_args_len == 1:  #38 (line in Coconut source)
-                if not _coconut_match_kwargs:  #38 (line in Coconut source)
-                    _coconut_match_check_0 = True  #38 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_args[0], _coconut.str)) and (_coconut.len(_coconut_match_args[0]) >= 1) and (_coconut_match_args[0].startswith("#")):  #38 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0][1:]  #38 (line in Coconut source)
+                    _coconut_match_set_name_digits = _coconut_match_temp_2  #38 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #38 (line in Coconut source)
+                        _coconut_match_check_0 = True  #38 (line in Coconut source)
             if _coconut_match_check_0:  #38 (line in Coconut source)
+                digits = _coconut_match_set_name_digits  #38 (line in Coconut source)
 
-                return nothing  #38 (line in Coconut source)
+                return _coconut_tail_call_of(_numeric)(10, digits)  #38 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #39 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #39 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)):  #39 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #39 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_temp_3  #39 (line in Coconut source)
+                if not _coconut_match_kwargs:  #39 (line in Coconut source)
+                    _coconut_match_check_0 = True  #39 (line in Coconut source)
+            if _coconut_match_check_0:  #39 (line in Coconut source)
+                name = _coconut_match_set_name_name  #39 (line in Coconut source)
+                if name in _entities.html5:  #39 (line in Coconut source)
+
+                    return _coconut_tail_call_of(Just)(_entities.html5[name])  #39 (line in Coconut source)
+                else:  #39 (line in Coconut source)
+                    _coconut_match_check_0 = False  #39 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #40 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #40 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #40 (line in Coconut source)
+                if not _coconut_match_kwargs:  #40 (line in Coconut source)
+                    _coconut_match_check_0 = True  #40 (line in Coconut source)
+            if _coconut_match_check_0:  #40 (line in Coconut source)
+
+                return nothing  #40 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #28 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def lookupEntity:', _coconut_match_args, _coconut_match_kwargs)  #28 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #30 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def lookupEntity:', _coconut_match_args, _coconut_match_kwargs)  #30 (line in Coconut source)
 
 
 
 
-@lazy  #41 (line in Coconut source)
-@do  #42 (line in Coconut source)
-async def _char_entity() -> Parsec[T.List[Tok]]:  #43 (line in Coconut source)
-    name = await satisfyWord(lambda name: name + ";" in _entities.html5)  #44 (line in Coconut source)
-    return symbol(";").__fmap__(lambda semicolon: [name, semicolon])  #45 (line in Coconut source)
+@lazy  #43 (line in Coconut source)
+@do  #44 (line in Coconut source)
+async def _char_entity() -> Parsec[T.List[Tok]]:  #45 (line in Coconut source)
+    name = await satisfyWord(lambda name: name + ";" in _entities.html5)  #46 (line in Coconut source)
+    return symbol(";").__fmap__(lambda semicolon: [name, semicolon])  #47 (line in Coconut source)
 
 
 #: charEntity :: ParsecT [Tok] s m [Tok]
 #: -- a named entity, without its "&"
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_char_entity)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_char_entity)  #43 (line in Coconut source)
 
 
-charEntity: Parsec[T.List[Tok]] = _char_entity  #50 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #50 (line in Coconut source)
+charEntity: Parsec[T.List[Tok]] = _char_entity  #52 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #52 (line in Coconut source)
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def _is_number(word: str) -> bool:  #53 (line in Coconut source)
-    if word[:1] in ("x", "X"):  #55 (line in Coconut source)
-        if TYPE_CHECKING:  #54 (line in Coconut source)
-            return len(word) <= 7 and _all_digits(16, word[1:])  #55 (line in Coconut source)
-        else:  #55 (line in Coconut source)
-            _coconut_tail_operand_0 = len(word) <= 7  #55 (line in Coconut source)
-            if not _coconut_tail_operand_0:  #55 (line in Coconut source)
-                return _coconut_tail_operand_0  #55 (line in Coconut source)
-            return _coconut_tail_call_of(_all_digits)(16, word[1:])  #55 (line in Coconut source)
-    if TYPE_CHECKING:  #54 (line in Coconut source)
-        return len(word) <= 7 and _all_digits(10, word)  #56 (line in Coconut source)
-    else:  #56 (line in Coconut source)
-        _coconut_tail_operand_0 = len(word) <= 7  #56 (line in Coconut source)
-        if not _coconut_tail_operand_0:  #56 (line in Coconut source)
-            return _coconut_tail_operand_0  #56 (line in Coconut source)
-        return _coconut_tail_call_of(_all_digits)(10, word)  #56 (line in Coconut source)
+@_coconut_tco  #55 (line in Coconut source)
+def _is_number(word: str) -> bool:  #55 (line in Coconut source)
+    if word[:1] in ("x", "X"):  #57 (line in Coconut source)
+        if TYPE_CHECKING:  #56 (line in Coconut source)
+            return len(word) <= 7 and _all_digits(16, word[1:])  #57 (line in Coconut source)
+        else:  #57 (line in Coconut source)
+            _coconut_tail_operand_0 = len(word) <= 7  #57 (line in Coconut source)
+            if not _coconut_tail_operand_0:  #57 (line in Coconut source)
+                return _coconut_tail_operand_0  #57 (line in Coconut source)
+            return _coconut_tail_call_of(_all_digits)(16, word[1:])  #57 (line in Coconut source)
+    if TYPE_CHECKING:  #56 (line in Coconut source)
+        return len(word) <= 7 and _all_digits(10, word)  #58 (line in Coconut source)
+    else:  #58 (line in Coconut source)
+        _coconut_tail_operand_0 = len(word) <= 7  #58 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #58 (line in Coconut source)
+            return _coconut_tail_operand_0  #58 (line in Coconut source)
+        return _coconut_tail_call_of(_all_digits)(10, word)  #58 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_number)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_number)  #55 (line in Coconut source)
 
 
-@lazy  #60 (line in Coconut source)
-@do  #61 (line in Coconut source)
-async def _num_entity() -> Parsec[T.List[Tok]]:  #62 (line in Coconut source)
-    octothorpe = await symbol("#")  #63 (line in Coconut source)
-    number = await satisfyWord(_is_number)  #64 (line in Coconut source)
-    return symbol(";").__fmap__(lambda semicolon: [octothorpe, number, semicolon])  #65 (line in Coconut source)
+@lazy  #62 (line in Coconut source)
+@do  #63 (line in Coconut source)
+async def _num_entity() -> Parsec[T.List[Tok]]:  #64 (line in Coconut source)
+    octothorpe = await symbol("#")  #65 (line in Coconut source)
+    number = await satisfyWord(_is_number)  #66 (line in Coconut source)
+    return symbol(";").__fmap__(lambda semicolon: [octothorpe, number, semicolon])  #67 (line in Coconut source)
 
 
 #: numEntity :: ParsecT [Tok] s m [Tok]
 #: -- a number of a character, without its "&"
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_num_entity)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_num_entity)  #62 (line in Coconut source)
 
 
-numEntity: Parsec[T.List[Tok]] = _num_entity  #70 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #70 (line in Coconut source)
+numEntity: Parsec[T.List[Tok]] = _num_entity  #72 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #72 (line in Coconut source)
 
 
-@lazy  #73 (line in Coconut source)
-@do  #74 (line in Coconut source)
-async def _entity() -> Parsec[Tok]:  #75 (line in Coconut source)
-    pos = await getPosition  #76 (line in Coconut source)
-    await symbol("&")  #77 (line in Coconut source)
-    found = lookupEntity(untokenize(await numEntity.__alt__(charEntity)))  #78 (line in Coconut source)
-    await guard_((isinstance)(found, Just))  #79 (line in Coconut source)
-    return pure(Tok(WordChars(), pos, T.cast(Just[str], found).x))  #80 (line in Coconut source)
+@lazy  #75 (line in Coconut source)
+@do  #76 (line in Coconut source)
+async def _entity() -> Parsec[Tok]:  #77 (line in Coconut source)
+    pos = await getPosition  #78 (line in Coconut source)
+    await symbol("&")  #79 (line in Coconut source)
+    found = lookupEntity(untokenize(await numEntity.__alt__(charEntity)))  #80 (line in Coconut source)
+    await guard_((isinstance)(found, Just))  #81 (line in Coconut source)
+    return pure(Tok(WordChars(), pos, T.cast(Just[str], found).x))  #82 (line in Coconut source)
 
 
 #: pEntity :: ParsecT [Tok] s m Tok
 #: -- an entity, as a token of the characters that it's for
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entity)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entity)  #75 (line in Coconut source)
 
 
-pEntity: Parsec[Tok] = try_(_entity)  #85 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #85 (line in Coconut source)
+pEntity: Parsec[Tok] = try_(_entity)  #87 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #87 (line in Coconut source)
 
 
-@_coconut_tco  #88 (line in Coconut source)
-def unEntity(toks: _coconut.typing.Sequence[Tok]) -> str:  #88 (line in Coconut source)
+@_coconut_tco  #90 (line in Coconut source)
+def unEntity(toks: _coconut.typing.Sequence[Tok]) -> str:  #90 (line in Coconut source)
     """
     unEntity :: [Tok] -> Text
     -- the text of toks, with the characters that entities are for
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(untokenize)(  #93 (line in Coconut source)
-        either(const(toks), ident, parse(many(pEntity.__alt__(anyTok)), "", toks))  #94 (line in Coconut source)
-        if any((tok.tokContents == "&" for tok in toks)) else toks)  #95 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return _coconut_tail_call_of(untokenize)(  #95 (line in Coconut source)
+        either(const(toks), ident, parse(many(pEntity.__alt__(anyTok)), "", toks))  #96 (line in Coconut source)
+        if any((tok.tokContents == "&" for tok in toks)) else toks)  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unEntity)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unEntity)  #90 (line in Coconut source)
 
 
-__all__ = [  #99 (line in Coconut source)
-    "lookupEntity",  #100 (line in Coconut source)
-    "charEntity",  #101 (line in Coconut source)
-    "numEntity",  #102 (line in Coconut source)
-    "pEntity",  #103 (line in Coconut source)
-    "unEntity"]  #104 (line in Coconut source)
+__all__ = [  #101 (line in Coconut source)
+    "lookupEntity",  #102 (line in Coconut source)
+    "charEntity",  #103 (line in Coconut source)
+    "numEntity",  #104 (line in Coconut source)
+    "pEntity",  #105 (line in Coconut source)
+    "unEntity"]  #106 (line in Coconut source)

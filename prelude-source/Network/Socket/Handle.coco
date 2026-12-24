@@ -28,7 +28,9 @@ class _Raw(_io.RawIOBase):
         self._socket, False, () => self._socket.sock.recv_into(buffer)
     )
 
-    def write(self, data: T.Any) -> int = _once_ready(self._socket, True, () => self._socket.sock.send(data))
+    def write(self, data: T.Any) -> int = _once_ready(
+        self._socket, True, () => self._socket.sock.send(data)
+    )
 
     def close(self) -> None:
         if not self.closed:

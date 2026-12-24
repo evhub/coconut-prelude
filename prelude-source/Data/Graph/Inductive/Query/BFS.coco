@@ -89,7 +89,11 @@ def _path[A](p: T.Any) -> T.List[A] = unfold(ident, p) |> list
 
 
 def _bft(v: int, g: _Graph) -> T.Any$[] =
-    (p for p, _ in breadthFirst(.[0], (p, c) => ((w, p) for w in suc_(c)), [(v, None)], g))
+    (
+        p
+        for p,
+        _ in breadthFirst(.[0], (p, c) => ((w, p) for w in suc_(c)), [(v, None)], g)
+    )
 
 
 def bft(v: int, g: _Graph) -> RTree =

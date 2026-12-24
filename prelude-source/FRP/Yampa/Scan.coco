@@ -20,7 +20,10 @@ def sscanPrim[A, B, C](func: (C, A) -> Maybe[(C; B)], state: C, output: B) -> SF
     -- from a function to the next state and output, or to Nothing if they
     --  stay the same
     """
-    stateful((last, x) => (after := maybe(last, ident, func(last[0], x)), after[1]), (state, output))
+    stateful(
+        (last, x) => (after := maybe(last, ident, func(last[0], x)), after[1]),
+        (state, output),
+    )
 
 
 def stateful[A, B, S](func: (S, A) -> (S; B), initial: S) -> SF[A, B] =

@@ -53,14 +53,22 @@ data Config(
 
 
 @deriving(Read)
-data Outliers(samplesSeen: int = 0, lowSevere: int = 0, lowMild: int = 0, highMild: int = 0, highSevere: int = 0):
+data Outliers(
+    samplesSeen: int = 0,
+    lowSevere: int = 0,
+    lowMild: int = 0,
+    highMild: int = 0,
+    highSevere: int = 0,
+):
     """
     data Outliers = Outliers {samplesSeen, lowSevere, lowMild, highMild, highSevere :: Int64}
     -- how many samples are further from the middle half of them than 1.5
     --  times its size (mild), or 3 times (severe)
     """
 
-    def __mappend__(self, other: Outliers) -> Outliers = Outliers(*[x + y for x, y in zip(self, other)])
+    def __mappend__(self, other: Outliers) -> Outliers = Outliers(
+        *[x + y for x, y in zip(self, other)]
+    )
 
     @staticmethod
     def __mempty__() -> Outliers = Outliers()
@@ -86,7 +94,11 @@ data OutlierVariance(ovEffect: OutlierEffect, ovDesc: str, ovFraction: float):
     """
 
 
-data Regression(regResponder: str, regCoeffs: T.Mapping[str, Estimated], regRSquare: Estimated):
+data Regression(
+    regResponder: str,
+    regCoeffs: T.Mapping[str, Estimated],
+    regRSquare: Estimated,
+):
     """
     data Regression = Regression
       { regResponder :: String, regCoeffs :: Map String (Estimate ConfInt Double)
@@ -96,7 +108,10 @@ data Regression(regResponder: str, regCoeffs: T.Mapping[str, Estimated], regRSqu
 
 
 data SampleAnalysis(
-    anRegress: T.List[Regression], anMean: Estimated, anStdDev: Estimated, anOutlierVar: OutlierVariance
+    anRegress: T.List[Regression],
+    anMean: Estimated,
+    anStdDev: Estimated,
+    anOutlierVar: OutlierVariance,
 ):
     """
     data SampleAnalysis = SampleAnalysis

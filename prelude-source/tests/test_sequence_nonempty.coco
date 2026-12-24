@@ -39,10 +39,16 @@ def test_instances() -> None:
 
 def test_making() -> None:
     assert (
-        NE.singleton(1) == NE.cons(1, Seq.empty) == NE.snoc(Seq.empty, 1) == NE.append(Seq.empty, NESeq(1)) == NESeq(1)
+        NE.singleton(1)
+        == NE.cons(1, Seq.empty)
+        == NE.snoc(Seq.empty, 1)
+        == NE.append(Seq.empty, NESeq(1))
+        == NESeq(1)
     )
     assert NE.fromFunction(3, (.*2)) == NESeq(0, 2, 4)
-    assert NE.replicate(2, "a") == unIO(NE.replicateA(2, IO(() => "a"))) == NESeq("a", "a")
+    assert (
+        NE.replicate(2, "a") == unIO(NE.replicateA(2, IO(() => "a"))) == NESeq("a", "a")
+    )
     assert NE.cycleTaking(5, s) == NESeq(3, 1, 2, 3, 1)
     assert NE.iterateN(3, (.*2), 1) == NESeq(1, 2, 4)
     down = n => (n, Just(n - 1) if n > 1 else nothing)
@@ -51,7 +57,9 @@ def test_making() -> None:
 
 
 def test_parts() -> None:
-    assert (NE.head(s), NE.tail(s), NE.last(s), NE.init(s)) == (3, Seq.Seq(1, 2), 2, Seq.Seq(3, 1))
+    assert (NE.head(s), NE.tail(s), NE.last(s), NE.init(s)) == (
+        3, Seq.Seq(1, 2), 2, Seq.Seq(3, 1)
+    )
     assert NE.tails(s) == NESeq(s, NESeq(1, 2), NESeq(2))
     assert NE.inits(s) == NESeq(NESeq(3), NESeq(3, 1), s)
     assert NE.chunksOf(2, s) == NESeq(NESeq(3, 1), NESeq(2))

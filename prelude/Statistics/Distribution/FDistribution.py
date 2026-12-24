@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6a5b9528
+# __coconut_hash__ = 0xaf179999
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/FDistribution.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -96,191 +96,196 @@ from prelude.Numeric.SpecFunctions import digamma  #11 (line in Coconut source)
 from prelude.Numeric.SpecFunctions import incompleteBeta  #11 (line in Coconut source)
 from prelude.Numeric.SpecFunctions import invIncompleteBeta  #11 (line in Coconut source)
 from prelude.Numeric.SpecFunctions import logBeta  #11 (line in Coconut source)
-from prelude.Statistics.Distribution import ContDistr  #12 (line in Coconut source)
-from prelude.Statistics.Internal import required  #13 (line in Coconut source)
-from prelude.Statistics.Internal import shown  #13 (line in Coconut source)
+from prelude.Statistics.Distribution import ContDistr  #17 (line in Coconut source)
+from prelude.Statistics.Internal import required  #18 (line in Coconut source)
+from prelude.Statistics.Internal import shown  #18 (line in Coconut source)
 
 
-class FDistribution(_coconut.typing.NamedTuple("FDistribution", [("fDistributionNDF1", 'float'), ("fDistributionNDF2", 'float')]), ContDistr):  #16 (line in Coconut source)
+class FDistribution(_coconut.typing.NamedTuple("FDistribution", [("fDistributionNDF1", 'float'), ("fDistributionNDF2", 'float')]), ContDistr):  #21 (line in Coconut source)
     """
     data FDistribution = F {fDistributionNDF1 :: Double, fDistributionNDF2 :: Double}
-    """  #19 (line in Coconut source)
+    """  #24 (line in Coconut source)
 
-    __slots__ = ()  #16 (line in Coconut source)
-    _coconut_is_data = True  #16 (line in Coconut source)
-    __match_args__ = ('fDistributionNDF1', 'fDistributionNDF2')  #16 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #16 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #16 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #16 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #16 (line in Coconut source)
-    def __eq__(self, other):  #16 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #16 (line in Coconut source)
-    def __hash__(self):  #16 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #16 (line in Coconut source)
-    if not TYPE_CHECKING:  #16 (line in Coconut source)
-        fDistributionNDF1: float  #16 (line in Coconut source)
-        fDistributionNDF2: float  #16 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #16 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #16 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #16 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #16 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #16 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (fDistributionNDF1, fDistributionNDF2,) = _coconut.data_field_getters(2)  #16 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
+    __slots__ = ()  #21 (line in Coconut source)
+    _coconut_is_data = True  #21 (line in Coconut source)
+    __match_args__ = ('fDistributionNDF1', 'fDistributionNDF2')  #21 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #21 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #21 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #21 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
+    def __eq__(self, other):  #21 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
+    def __hash__(self):  #21 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
+    if not TYPE_CHECKING:  #21 (line in Coconut source)
+        fDistributionNDF1: float  #21 (line in Coconut source)
+        fDistributionNDF2: float  #21 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #21 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (fDistributionNDF1, fDistributionNDF2,) = _coconut.data_field_getters(2)  #21 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
 
-    @_coconut_tco  #21 (line in Coconut source)
-    def __cumulative__(self, x: float) -> float:  #21 (line in Coconut source)
-        _coconut_where_n_0, _coconut_where_m_0 = self.fDistributionNDF1, self.fDistributionNDF2  #28 (line in Coconut source)
+    @_coconut_tco  #26 (line in Coconut source)
+    def __cumulative__(self, x: float) -> float:  #26 (line in Coconut source)
+        _coconut_where_n_0, _coconut_where_m_0 = self.fDistributionNDF1, self.fDistributionNDF2  #33 (line in Coconut source)
 
-        if x <= 0:  #23 (line in Coconut source)
-            return 0.0  #23 (line in Coconut source)
-        if x == _math.inf:  #24 (line in Coconut source)
-            return 1.0  #24 (line in Coconut source)
-        if _coconut_where_n_0 * x < _coconut_where_m_0:  #26 (line in Coconut source)
-            return _coconut_tail_call_of(incompleteBeta)(_coconut_where_n_0 / 2, _coconut_where_m_0 / 2, _coconut_where_n_0 * x / (_coconut_where_m_0 + _coconut_where_n_0 * x))  #26 (line in Coconut source)
-        return 1 - incompleteBeta(_coconut_where_m_0 / 2, _coconut_where_n_0 / 2, _coconut_where_m_0 / (_coconut_where_m_0 + _coconut_where_n_0 * x))  #26 (line in Coconut source)
-
-
-    @_coconut_tco  #30 (line in Coconut source)
-    def __complCumulative__(self, x: float) -> float:  #30 (line in Coconut source)
-        _coconut_where_n_1, _coconut_where_m_1 = self.fDistributionNDF1, self.fDistributionNDF2  #37 (line in Coconut source)
-
-        if x <= 0:  #32 (line in Coconut source)
-            return 1.0  #32 (line in Coconut source)
-        if x == _math.inf:  #33 (line in Coconut source)
-            return 0.0  #33 (line in Coconut source)
-        if _coconut_where_n_1 * x < _coconut_where_m_1:  #34 (line in Coconut source)
-            return 1 - incompleteBeta(_coconut_where_n_1 / 2, _coconut_where_m_1 / 2, _coconut_where_n_1 * x / (_coconut_where_m_1 + _coconut_where_n_1 * x))  #34 (line in Coconut source)
-        return _coconut_tail_call_of(incompleteBeta)(_coconut_where_m_1 / 2, _coconut_where_n_1 / 2, _coconut_where_m_1 / (_coconut_where_m_1 + _coconut_where_n_1 * x))  #34 (line in Coconut source)
+        if x <= 0:  #28 (line in Coconut source)
+            return 0.0  #28 (line in Coconut source)
+        if x == _math.inf:  #29 (line in Coconut source)
+            return 1.0  #29 (line in Coconut source)
+        if _coconut_where_n_0 * x < _coconut_where_m_0:  #31 (line in Coconut source)
+            return _coconut_tail_call_of(incompleteBeta)(_coconut_where_n_0 / 2, _coconut_where_m_0 / 2, _coconut_where_n_0 * x / (_coconut_where_m_0 + _coconut_where_n_0 * x))  #31 (line in Coconut source)
+        return 1 - incompleteBeta(_coconut_where_m_0 / 2, _coconut_where_n_0 / 2, _coconut_where_m_0 / (_coconut_where_m_0 + _coconut_where_n_0 * x))  #31 (line in Coconut source)
 
 
-    def __logDensity__(self, x: float) -> float:  #39 (line in Coconut source)
-        _coconut_where_n_2, _coconut_where_m_2 = self.fDistributionNDF1, self.fDistributionNDF2  #47 (line in Coconut source)
+    @_coconut_tco  #35 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #35 (line in Coconut source)
+        _coconut_where_n_1, _coconut_where_m_1 = self.fDistributionNDF1, self.fDistributionNDF2  #42 (line in Coconut source)
 
-        return (  #40 (line in Coconut source)
-            -_math.inf if x <= 0  #41 (line in Coconut source)
-            else (  #42 (line in Coconut source)
-                0.5 * (_math.log(_coconut_where_m_2) * _coconut_where_m_2 + _math.log(_coconut_where_n_2) * _coconut_where_n_2) - logBeta(0.5 * _coconut_where_n_2, 0.5 * _coconut_where_m_2) +  #43 (line in Coconut source)
-                _math.log(x) * (0.5 * _coconut_where_n_2 - 1) - _math.log(_coconut_where_m_2 + _coconut_where_n_2 * x) * 0.5 * (_coconut_where_n_2 + _coconut_where_m_2)))  #44 (line in Coconut source)
+        if x <= 0:  #37 (line in Coconut source)
+            return 1.0  #37 (line in Coconut source)
+        if x == _math.inf:  #38 (line in Coconut source)
+            return 0.0  #38 (line in Coconut source)
+        if _coconut_where_n_1 * x < _coconut_where_m_1:  #39 (line in Coconut source)
+            return 1 - incompleteBeta(_coconut_where_n_1 / 2, _coconut_where_m_1 / 2, _coconut_where_n_1 * x / (_coconut_where_m_1 + _coconut_where_n_1 * x))  #39 (line in Coconut source)
+        return _coconut_tail_call_of(incompleteBeta)(_coconut_where_m_1 / 2, _coconut_where_n_1 / 2, _coconut_where_m_1 / (_coconut_where_m_1 + _coconut_where_n_1 * x))  #39 (line in Coconut source)
 
 
-    @_coconut_tco  #49 (line in Coconut source)
-    def __quantile__(self, p: float) -> float:  #49 (line in Coconut source)
-        _coconut_where_n_3, _coconut_where_m_3 = self.fDistributionNDF1, self.fDistributionNDF2  #51 (line in Coconut source)
-        _coconut_where_x_0 = invIncompleteBeta(0.5 * _coconut_where_n_3, 0.5 * _coconut_where_m_3, p) if p <= 0.5 else 0.0  #52 (line in Coconut source)
+    def __logDensity__(self, x: float) -> float:  #44 (line in Coconut source)
+        _coconut_where_n_2, _coconut_where_m_2 = self.fDistributionNDF1, self.fDistributionNDF2  #52 (line in Coconut source)
 
-        if p > 0.5:  #50 (line in Coconut source)
-            return _coconut_tail_call_of(self.__complQuantile__)(1 - p)  #50 (line in Coconut source)
-        return _coconut_where_m_3 * _coconut_where_x_0 / (_coconut_where_n_3 * (1 - _coconut_where_x_0))  #50 (line in Coconut source)
+        return (  #45 (line in Coconut source)
+            -_math.inf if x <= 0  #46 (line in Coconut source)
+            else (  #47 (line in Coconut source)
+                0.5 * (_math.log(_coconut_where_m_2) * _coconut_where_m_2 + _math.log(_coconut_where_n_2) * _coconut_where_n_2) - logBeta(0.5 * _coconut_where_n_2, 0.5 * _coconut_where_m_2) +  #48 (line in Coconut source)
+                _math.log(x) * (0.5 * _coconut_where_n_2 - 1) - _math.log(_coconut_where_m_2 + _coconut_where_n_2 * x) * 0.5 * (_coconut_where_n_2 + _coconut_where_m_2)))  #49 (line in Coconut source)
 
 
     @_coconut_tco  #54 (line in Coconut source)
-    def __complQuantile__(self, p: float) -> float:  #54 (line in Coconut source)
-        _coconut_where_n_4, _coconut_where_m_4 = self.fDistributionNDF1, self.fDistributionNDF2  #56 (line in Coconut source)
-        _coconut_where_x_1 = invIncompleteBeta(0.5 * _coconut_where_m_4, 0.5 * _coconut_where_n_4, p) if p <= 0.5 else 0.0  #57 (line in Coconut source)
+    def __quantile__(self, p: float) -> float:  #54 (line in Coconut source)
+        _coconut_where_n_3, _coconut_where_m_3 = self.fDistributionNDF1, self.fDistributionNDF2  #56 (line in Coconut source)
+        _coconut_where_x_0 = invIncompleteBeta(0.5 * _coconut_where_n_3, 0.5 * _coconut_where_m_3, p) if p <= 0.5 else 0.0  #57 (line in Coconut source)
 
         if p > 0.5:  #55 (line in Coconut source)
-            return _coconut_tail_call_of(self.__quantile__)(1 - p)  #55 (line in Coconut source)
-        return _coconut_where_m_4 * (1 - _coconut_where_x_1) / (_coconut_where_n_4 * _coconut_where_x_1) if _coconut_where_x_1 > 0 else _math.inf  #55 (line in Coconut source)
+            return _coconut_tail_call_of(self.__complQuantile__)(1 - p)  #55 (line in Coconut source)
+        return _coconut_where_m_3 * _coconut_where_x_0 / (_coconut_where_n_3 * (1 - _coconut_where_x_0))  #55 (line in Coconut source)
 
 
     @_coconut_tco  #59 (line in Coconut source)
-    def __mean__(self) -> float:  #59 (line in Coconut source)
-        return _coconut_tail_call_of(required)("mean: FDistribution doesn't have one", self.__maybeMean__())  #59 (line in Coconut source)
+    def __complQuantile__(self, p: float) -> float:  #59 (line in Coconut source)
+        _coconut_where_n_4, _coconut_where_m_4 = self.fDistributionNDF1, self.fDistributionNDF2  #61 (line in Coconut source)
+        _coconut_where_x_1 = invIncompleteBeta(0.5 * _coconut_where_m_4, 0.5 * _coconut_where_n_4, p) if p <= 0.5 else 0.0  #62 (line in Coconut source)
+
+        if p > 0.5:  #60 (line in Coconut source)
+            return _coconut_tail_call_of(self.__quantile__)(1 - p)  #60 (line in Coconut source)
+        return _coconut_where_m_4 * (1 - _coconut_where_x_1) / (_coconut_where_n_4 * _coconut_where_x_1) if _coconut_where_x_1 > 0 else _math.inf  #60 (line in Coconut source)
 
 
-    @_coconut_tco  #61 (line in Coconut source)
-    def __maybeMean__(self) -> Maybe[float]:  #61 (line in Coconut source)
-        _coconut_where_m_5 = self.fDistributionNDF2  #63 (line in Coconut source)
-
-        if _coconut_where_m_5 > 2:  #62 (line in Coconut source)
-            return _coconut_tail_call_of(Just)(_coconut_where_m_5 / (_coconut_where_m_5 - 2))  #62 (line in Coconut source)
-        return nothing  #62 (line in Coconut source)
+    @_coconut_tco  #64 (line in Coconut source)
+    def __mean__(self) -> float:  #64 (line in Coconut source)
+        return _coconut_tail_call_of(required)(  #64 (line in Coconut source)
+            "mean: FDistribution doesn't have one", self.__maybeMean__())  #65 (line in Coconut source)
 
 
-    @_coconut_tco  #65 (line in Coconut source)
-    def __variance__(self) -> float:  #65 (line in Coconut source)
-        return _coconut_tail_call_of(required)("variance: FDistribution doesn't have one", self.__maybeVariance__())  #65 (line in Coconut source)
+    @_coconut_tco  #68 (line in Coconut source)
+    def __maybeMean__(self) -> Maybe[float]:  #68 (line in Coconut source)
+        _coconut_where_m_5 = self.fDistributionNDF2  #70 (line in Coconut source)
+
+        if _coconut_where_m_5 > 2:  #69 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(_coconut_where_m_5 / (_coconut_where_m_5 - 2))  #69 (line in Coconut source)
+        return nothing  #69 (line in Coconut source)
 
 
-    @_coconut_tco  #67 (line in Coconut source)
-    def __maybeVariance__(self) -> Maybe[float]:  #67 (line in Coconut source)
-        _coconut_where_n_5, _coconut_where_m_6 = self.fDistributionNDF1, self.fDistributionNDF2  #69 (line in Coconut source)
-
-        if _coconut_where_m_6 > 4:  #68 (line in Coconut source)
-            return _coconut_tail_call_of(Just)(2 * _coconut_where_m_6**2 * (_coconut_where_m_6 + _coconut_where_n_5 - 2) / (_coconut_where_n_5 * (_coconut_where_m_6 - 2)**2 * (_coconut_where_m_6 - 4)))  #68 (line in Coconut source)
-        return nothing  #68 (line in Coconut source)
+    @_coconut_tco  #72 (line in Coconut source)
+    def __variance__(self) -> float:  #72 (line in Coconut source)
+        return _coconut_tail_call_of(required)(  #72 (line in Coconut source)
+            "variance: FDistribution doesn't have one", self.__maybeVariance__())  #73 (line in Coconut source)
 
 
-    def __entropy__(self) -> float:  #71 (line in Coconut source)
-        _coconut_where_a_0, _coconut_where_b_0 = 0.5 * self.fDistributionNDF1, 0.5 * self.fDistributionNDF2  #75 (line in Coconut source)
+    @_coconut_tco  #76 (line in Coconut source)
+    def __maybeVariance__(self) -> Maybe[float]:  #76 (line in Coconut source)
+        _coconut_where_n_5, _coconut_where_m_6 = self.fDistributionNDF1, self.fDistributionNDF2  #78 (line in Coconut source)
 
-        return (  #72 (line in Coconut source)
-            _math.log(_coconut_where_b_0 / _coconut_where_a_0) + logBeta(_coconut_where_a_0, _coconut_where_b_0) + (1 - _coconut_where_a_0) * digamma(_coconut_where_a_0) - (1 + _coconut_where_b_0) * digamma(_coconut_where_b_0) + (_coconut_where_a_0 + _coconut_where_b_0) * digamma(_coconut_where_a_0 + _coconut_where_b_0))  #73 (line in Coconut source)
-
-
-    @_coconut_tco  #77 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #77 (line in Coconut source)
-        return _coconut_tail_call_of(shown("fDistributionReal", *self))(d)  #77 (line in Coconut source)
+        if _coconut_where_m_6 > 4:  #77 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(2 * _coconut_where_m_6**2 * (_coconut_where_m_6 + _coconut_where_n_5 - 2) / (_coconut_where_n_5 * (_coconut_where_m_6 - 2)**2 * (_coconut_where_m_6 - 4)))  #77 (line in Coconut source)
+        return nothing  #77 (line in Coconut source)
 
 
+    def __entropy__(self) -> float:  #80 (line in Coconut source)
+        _coconut_where_a_0, _coconut_where_b_0 = 0.5 * self.fDistributionNDF1, 0.5 * self.fDistributionNDF2  #84 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('fDistributionNDF1', 'fDistributionNDF2'))  #77 (line in Coconut source)
+        return (  #81 (line in Coconut source)
+            _math.log(_coconut_where_b_0 / _coconut_where_a_0) + logBeta(_coconut_where_a_0, _coconut_where_b_0) + (1 - _coconut_where_a_0) * digamma(_coconut_where_a_0) - (1 + _coconut_where_b_0) * digamma(_coconut_where_b_0) + (_coconut_where_a_0 + _coconut_where_b_0) * digamma(_coconut_where_a_0 + _coconut_where_b_0))  #82 (line in Coconut source)
 
-@_coconut_tco  #80 (line in Coconut source)
-def fDistribution(n: int, m: int) -> FDistribution:  #80 (line in Coconut source)
+
+    @_coconut_tco  #86 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #86 (line in Coconut source)
+        return _coconut_tail_call_of(shown("fDistributionReal", *self))(d)  #86 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('fDistributionNDF1', 'fDistributionNDF2'))  #86 (line in Coconut source)
+
+@_coconut_tco  #89 (line in Coconut source)
+def fDistribution(n: int, m: int) -> FDistribution:  #89 (line in Coconut source)
     """
     fDistribution :: Int -> Int -> FDistribution
-    """  #83 (line in Coconut source)
-    return _coconut_tail_call_of(required)("fDistribution: non-positive number of degrees of freedom", fDistributionE(n, m))  #84 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    return _coconut_tail_call_of(required)(  #93 (line in Coconut source)
+        "fDistribution: non-positive number of degrees of freedom", fDistributionE(n, m))  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fDistribution)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fDistribution)  #89 (line in Coconut source)
 
 
-@_coconut_tco  #87 (line in Coconut source)
-def fDistributionE(n: int, m: int) -> Maybe[FDistribution]:  #87 (line in Coconut source)
+@_coconut_tco  #98 (line in Coconut source)
+def fDistributionE(n: int, m: int) -> Maybe[FDistribution]:  #98 (line in Coconut source)
     """
     fDistributionE :: Int -> Int -> Maybe FDistribution
-    """  #90 (line in Coconut source)
-    if n > 0 and m > 0:  #91 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(FDistribution(float(n), float(m)))  #91 (line in Coconut source)
-    return nothing  #91 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    if n > 0 and m > 0:  #102 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(FDistribution(float(n), float(m)))  #102 (line in Coconut source)
+    return nothing  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fDistributionE)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fDistributionE)  #98 (line in Coconut source)
 
 
-@_coconut_tco  #94 (line in Coconut source)
-def fDistributionReal(n: float, m: float) -> FDistribution:  #94 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def fDistributionReal(n: float, m: float) -> FDistribution:  #105 (line in Coconut source)
     """
     fDistributionReal :: Double -> Double -> FDistribution
-    """  #97 (line in Coconut source)
-    return _coconut_tail_call_of(required)("fDistribution: non-positive number of degrees of freedom", fDistributionRealE(n, m))  #98 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_tail_call_of(required)(  #109 (line in Coconut source)
+        "fDistribution: non-positive number of degrees of freedom",  #110 (line in Coconut source)
+        fDistributionRealE(n, m))  #111 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fDistributionReal)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fDistributionReal)  #105 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
-def fDistributionRealE(n: float, m: float) -> Maybe[FDistribution]:  #101 (line in Coconut source)
+@_coconut_tco  #115 (line in Coconut source)
+def fDistributionRealE(n: float, m: float) -> Maybe[FDistribution]:  #115 (line in Coconut source)
     """
     fDistributionRealE :: Double -> Double -> Maybe FDistribution
-    """  #104 (line in Coconut source)
-    if n > 0 and m > 0:  #105 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(FDistribution(float(n), float(m)))  #105 (line in Coconut source)
-    return nothing  #105 (line in Coconut source)
+    """  #118 (line in Coconut source)
+    if n > 0 and m > 0:  #119 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(FDistribution(float(n), float(m)))  #119 (line in Coconut source)
+    return nothing  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fDistributionRealE)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fDistributionRealE)  #115 (line in Coconut source)
 
 
-readable_function(fDistributionReal, 2)  #108 (line in Coconut source)
+readable_function(fDistributionReal, 2)  #122 (line in Coconut source)
 
 
-__all__ = [  #111 (line in Coconut source)
-    "FDistribution",  #112 (line in Coconut source)
-    "fDistribution",  #113 (line in Coconut source)
-    "fDistributionE",  #114 (line in Coconut source)
-    "fDistributionReal",  #115 (line in Coconut source)
-    "fDistributionRealE"]  #116 (line in Coconut source)
+__all__ = [  #125 (line in Coconut source)
+    "FDistribution",  #126 (line in Coconut source)
+    "fDistribution",  #127 (line in Coconut source)
+    "fDistributionE",  #128 (line in Coconut source)
+    "fDistributionReal",  #129 (line in Coconut source)
+    "fDistributionRealE"]  #130 (line in Coconut source)

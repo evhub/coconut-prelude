@@ -39,7 +39,9 @@ class PersistUnsafeMigrationException(Exception):
     def __str__(self) -> str = (
         "\n\nDatabase migration: manual intervention required.\n"
         + "The unsafe actions are prefixed by '***' below:\n\n"
-        + "".join(f"{'*** ' if unsafe else '    '}{sql};\n" for unsafe, sql in self.migration)
+        + "".join(
+            f"{'*** ' if unsafe else '    '}{sql};\n" for unsafe, sql in self.migration
+        )
     )
 
 
@@ -48,7 +50,9 @@ def migrate(entity: type) -> Migration =
     migrate :: [EntityDef] -> EntityDef -> Migration
     -- what makes an entity's table be as its type is now
     """
-    _in_database(withBackend(conn => conn.connMigrateSql(entityDef(entity)))).__bind__(addMigrations)
+    _in_database(withBackend(conn => conn.connMigrateSql(entityDef(entity)))).__bind__(
+        addMigrations
+    )
 
 
 def _in_database(action: SqlPersistT[T.Any]) -> WriterT[T.List[str], WriterT, T.Any] = T.cast(T.Any, WriterT).__lift__(
@@ -101,7 +105,9 @@ def runSqlCommand(action: SqlPersistT[Unit]) -> Migration =
     _in_database(action)
 
 
-def parseMigration(migration: Migration) -> SqlPersistT[Either[T.List[str], CautiousMigration]] =
+def parseMigration(
+    migration: Migration,
+) -> SqlPersistT[Either[T.List[str], CautiousMigration]] =
     """
     parseMigration :: MonadIO m => Migration -> ReaderT SqlBackend m (Either [Text] CautiousMigration)
     -- what it would do, or the errors
@@ -147,7 +153,11 @@ async def printMigration(migration: Migration) -> SqlPersistT[Unit]:
 
 
 @do
-async def _run(migration: Migration, unsafe: bool, quiet: bool) -> SqlPersistT[T.List[str]]:
+async def _run(
+    migration: Migration,
+    unsafe: bool,
+    quiet: bool,
+) -> SqlPersistT[T.List[str]]:
     found = await _statements(migration)
     if not unsafe and any(is_unsafe for is_unsafe, _ in found):
         return withBackend(_ => throwIO(PersistUnsafeMigrationException(found)))

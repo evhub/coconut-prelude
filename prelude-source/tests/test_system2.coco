@@ -56,7 +56,14 @@ from prelude.System.FilePath import (
     takeDrive,
     operator -<.>,
 )
-from prelude.System.IO import hClose, hGetContents, hPutStr, openFile, ReadMode, WriteMode
+from prelude.System.IO import (
+    hClose,
+    hGetContents,
+    hPutStr,
+    openFile,
+    ReadMode,
+    WriteMode,
+)
 from prelude.System.Process import (
     callCreateProcess,
     createPipe,
@@ -87,15 +94,30 @@ def test_drives() -> None:
         ("/", "test"), ("//", "test"), ("", "test/file"), ("", "file")
     ]
     assert [isDrive(p) for p in ("/", "/foo", "")] == [True, False, False]
-    assert takeDrive("/a") == "/" and dropDrive("/a") == "a" and hasDrive("/a") and not hasDrive("a")
-    assert [joinDrive(*splitDrive(p)) for p in ("/a/b", "a/b", "/", "")] == ["/a/b", "a/b", "/", ""]
+    assert (
+        takeDrive("/a") == "/"
+        and dropDrive("/a") == "a"
+        and hasDrive("/a")
+        and not hasDrive("a")
+    )
+    assert [joinDrive(*splitDrive(p)) for p in ("/a/b", "a/b", "/", "")] == [
+        "/a/b", "a/b", "/", ""
+    ]
 
 
 def test_filepath_gaps(monkeypatch: T.Any) -> None:
     assert replaceExtensions("file.fred.bob", "txt") == "file.txt"
     assert replaceExtensions("file.fred.bob", "tar.gz") == "file.tar.gz"
-    assert "a.txt" -<.> "md" == "a.md" and isExtSeparator(".") and isSearchPathSeparator(os.pathsep)
-    assert makeValid("") == "_" and makeValid("file\0name") == "file_name" and makeValid("ok") == "ok"
+    assert (
+        "a.txt" -<.> "md" == "a.md"
+        and isExtSeparator(".")
+        and isSearchPathSeparator(os.pathsep)
+    )
+    assert (
+        makeValid("") == "_"
+        and makeValid("file\0name") == "file_name"
+        and makeValid("ok") == "ok"
+    )
     monkeypatch.setenv("PATH", os.pathsep.join(["a", "", "b"]))
     assert unIO(getSearchPath) == ["a", ".", "b"] == unIO(getExecSearchPath)
 
@@ -104,19 +126,35 @@ def test_filepath_gaps(monkeypatch: T.Any) -> None:
 def test_xdg_directories(monkeypatch: T.Any) -> None:
     kinds = [XdgData(), XdgConfig(), XdgCache(), XdgState()]
     names = [
-        "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME", "XDG_DATA_DIRS", "XDG_CONFIG_DIRS"
+        "XDG_DATA_HOME",
+        "XDG_CONFIG_HOME",
+        "XDG_CACHE_HOME",
+        "XDG_STATE_HOME",
+        "XDG_DATA_DIRS",
+        "XDG_CONFIG_DIRS",
     ]
     consume(monkeypatch.delenv(name, raising=False) for name in names)
     monkeypatch.setenv("HOME", "/home/me")
     assert [unIO(getXdgDirectory(kind, "app")) for kind in kinds] == [
-        "/home/me/.local/share/app", "/home/me/.config/app", "/home/me/.cache/app", "/home/me/.local/state/app"
+        "/home/me/.local/share/app",
+        "/home/me/.config/app",
+        "/home/me/.cache/app",
+        "/home/me/.local/state/app",
     ]
-    assert unIO(getXdgDirectoryList(XdgDataDirs())) == ["/usr/local/share/", "/usr/share/"]
-    assert unIO(getXdgDirectoryList(XdgConfigDirs())) == ["/etc/xdg"] and unIO(getUserDocumentsDirectory) == "/home/me"
+    assert unIO(getXdgDirectoryList(XdgDataDirs())) == [
+        "/usr/local/share/", "/usr/share/"
+    ]
+    assert (
+        unIO(getXdgDirectoryList(XdgConfigDirs())) == ["/etc/xdg"]
+        and unIO(getUserDocumentsDirectory) == "/home/me"
+    )
     monkeypatch.setenv("XDG_CONFIG_HOME", "/config")
     monkeypatch.setenv("XDG_CACHE_HOME", "relative")
     monkeypatch.setenv("XDG_DATA_DIRS", "/a:/b")
-    assert unIO(getXdgDirectory(XdgConfig(), "")) == "/config" and unIO(getXdgDirectory(XdgConfig(), "/app")) == "/app"
+    assert (
+        unIO(getXdgDirectory(XdgConfig(), "")) == "/config"
+        and unIO(getXdgDirectory(XdgConfig(), "/app")) == "/app"
+    )
     assert unIO(getXdgDirectory(XdgCache(), "app")) == "/home/me/.cache/app"
     assert unIO(getXdgDirectoryList(XdgDataDirs())) == ["/a", "/b"]
 
@@ -127,13 +165,21 @@ def test_finding_files_and_permissions(tmp_path: T.Any, monkeypatch: T.Any) -> N
     tools = [os.path.join(d, "tool") for d in dirs]
     consume(map(os.mkdir, dirs))
     consume(open(tool, "w").close() for tool in tools)
-    unIO(setPermissions(tools[1], unIO(getPermissions(tools[1])) |> setOwnerExecutable$(True)))
+    unIO(
+        setPermissions(
+            tools[1], unIO(getPermissions(tools[1])) |> setOwnerExecutable$(True)
+        )
+    )
     assert unIO(findExecutablesInDirectories(dirs, "tool")) == [tools[1]]
     monkeypatch.setenv("PATH", ":".join(dirs))
-    assert unIO(findExecutables("tool")) == [tools[1]] and unIO(findExecutables("other")) == []
+    assert (
+        unIO(findExecutables("tool")) == [tools[1]]
+        and unIO(findExecutables("other")) == []
+    )
     in_two = path => IO(() => "two" in os.path.basename(os.path.dirname(path)))
     assert (
-        unIO(findFileWith(in_two, dirs, "tool")) == Just(tools[1]) and unIO(findFileWith(in_two, dirs, "x")) == nothing
+        unIO(findFileWith(in_two, dirs, "tool")) == Just(tools[1])
+        and unIO(findFileWith(in_two, dirs, "x")) == nothing
     )
     unIO(copyPermissions(tools[1], tools[0]))
     assert (
@@ -146,7 +192,10 @@ def test_finding_files_and_permissions(tmp_path: T.Any, monkeypatch: T.Any) -> N
 def test_times_and_links(tmp_path: T.Any) -> None:
     path, target = str(tmp_path / "file"), str(tmp_path / "dir")
     open(path, "w").close()
-    old, older = datetime(2001, 2, 3, 4, 5, 6, 789012, timezone.utc), datetime(1999, 1, 1, tzinfo=timezone.utc)
+    old, older = (
+        datetime(2001, 2, 3, 4, 5, 6, 789012, timezone.utc),
+        datetime(1999, 1, 1, tzinfo=timezone.utc),
+    )
     unIO(setModificationTime(path, old))
     unIO(setAccessTime(path, older))
     assert unIO(getModificationTime(path)) == old and unIO(getAccessTime(path)) == older
@@ -161,7 +210,9 @@ python: T.List[str] = ["-c", "import sys; print(sys.stdin.read().upper(), end=''
 
 
 def test_interactive_processes(tmp_path: T.Any) -> None:
-    inp, out, err, ph = unIO(runInteractiveProcess(sys.executable, python, Just(str(tmp_path)), nothing))
+    inp, out, err, ph = unIO(
+        runInteractiveProcess(sys.executable, python, Just(str(tmp_path)), nothing)
+    )
     unIO(hPutStr(inp, "hello"))
     unIO(hClose(inp))
     assert (
@@ -170,26 +221,51 @@ def test_interactive_processes(tmp_path: T.Any) -> None:
         and unIO(waitForProcess(ph)) == ExitSuccess()
     )
     inp2, out2, err2, ph2 = unIO(runInteractiveCommand("echo hi"))
-    assert unIO(hGetContents(out2)).strip() == "hi" and unIO(waitForProcess(ph2)) == ExitSuccess()
+    assert (
+        unIO(hGetContents(out2)).strip() == "hi"
+        and unIO(waitForProcess(ph2)) == ExitSuccess()
+    )
     consume(unIO(hClose(h)) for h in (inp2, out2, err2, out, err))
     assert unIO(waitForProcess(unIO(runCommand("exit 3")))) == ExitFailure(3)
     # with handles for its input and output
     path = str(tmp_path / "out")
     (tmp_path / "in").write_text("abc")
-    source, sink = unIO(openFile(str(tmp_path / "in"), ReadMode())), unIO(openFile(path, WriteMode()))
-    unIO(waitForProcess(unIO(runProcess(sys.executable, python, nothing, nothing, Just(source), Just(sink), nothing))))
+    source, sink = (
+        unIO(openFile(str(tmp_path / "in"), ReadMode())),
+        unIO(openFile(path, WriteMode())),
+    )
+    unIO(
+        waitForProcess(
+            unIO(
+                runProcess(
+                    sys.executable,
+                    python,
+                    nothing,
+                    nothing,
+                    Just(source),
+                    Just(sink),
+                    nothing,
+                )
+            )
+        )
+    )
     consume(unIO(hClose(h)) for h in (source, sink))
     assert (tmp_path / "out").read_text() == "ABC"
 
 
 def test_process_gaps() -> None:
-    assert unIO(getCurrentPid) == os.getpid() and cmdspec(proc("ls", ["-l"])) == RawCommand("ls", ("-l",))
+    assert (
+        unIO(getCurrentPid) == os.getpid()
+        and cmdspec(proc("ls", ["-l"])) == RawCommand("ls", ("-l",))
+    )
     read_end, write_end = unIO(createPipe)
     unIO(hPutStr(write_end, "through a pipe"))
     unIO(hClose(write_end))
     assert unIO(hGetContents(read_end)) == "through a pipe"
     unIO(hClose(read_end))
-    assert "callCreateProcess" in str(raised(=> unIO(callCreateProcess(shell("exit 2")))))
+    assert "callCreateProcess" in str(
+        raised(=> unIO(callCreateProcess(shell("exit 2"))))
+    )
     _, _, _, ph = unIO(createProcess_("test", proc(sys.executable, ["-c", ""])))
     assert unIO(waitForProcess(ph)) == ExitSuccess()
 
@@ -197,15 +273,37 @@ def test_process_gaps() -> None:
 @posix_only
 def test_process_groups_and_quoting() -> None:
     show_group = proc(
-        sys.executable, ["-c", "import os; print(os.getpgrp() == os.getpid(), os.getsid(0) == os.getpid())"]
+        sys.executable,
+        [
+            "-c",
+            "import os; print(os.getpgrp() == os.getpid(), os.getsid(0) == os.getpid())",
+        ],
     )
     assert unIO(readCreateProcess(show_group, "")) == "False False\n"
-    assert unIO(readCreateProcess(show_group._replace(create_group=True), "")) == "True False\n"
-    assert unIO(readCreateProcess(show_group._replace(new_session=True), "")) == "True True\n"
+    assert (
+        unIO(readCreateProcess(show_group._replace(create_group=True), ""))
+        == "True False\n"
+    )
+    assert (
+        unIO(readCreateProcess(show_group._replace(new_session=True), ""))
+        == "True True\n"
+    )
     # (a shell's background jobs ignore SIGINT, and what they start inherits that)
     signal.signal(signal.SIGINT, signal.default_int_handler)
-    _, _, _, ph = unIO(createProcess_("test", proc("sleep", ["30"])._replace(create_group=True)))
+    _, _, _, ph = unIO(
+        createProcess_("test", proc("sleep", ["30"])._replace(create_group=True))
+    )
     unIO(interruptProcessGroupOf(ph))
     assert unIO(waitForProcess(ph)) == ExitFailure(-2)
-    assert showCommandForUser("echo", ["a b", "it's", "", "x.y/z"]) == "echo 'a b' 'it'\\''s' '' x.y/z"
-    assert unIO(readCreateProcess(shell(showCommandForUser("printf", ["%s", "it's $HOME"])), "")) == "it's $HOME"
+    assert (
+        showCommandForUser("echo", ["a b", "it's", "", "x.y/z"])
+        == "echo 'a b' 'it'\\''s' '' x.y/z"
+    )
+    assert (
+        unIO(
+            readCreateProcess(
+                shell(showCommandForUser("printf", ["%s", "it's $HOME"])), ""
+            )
+        )
+        == "it's $HOME"
+    )

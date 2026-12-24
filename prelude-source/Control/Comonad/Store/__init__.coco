@@ -24,17 +24,24 @@ data Store[S, A](accessor: S -> A, position: S):
     data Store s a = Store (s -> a) s
     -- the value at each position (accessor), and the position in focus
     """
-    def __fmap__[B](self, func: A -> B) -> Store[S, B] = Store(func .. self.accessor, self.position)
+    def __fmap__[B](self, func: A -> B) -> Store[S, B] = Store(
+        func .. self.accessor, self.position
+    )
 
     def __extract__(self) -> A = self.accessor(self.position)
 
-    def __duplicate__(self) -> Store[S, Store[S, A]] = Store(s => Store(self.accessor, s), self.position)
+    def __duplicate__(self) -> Store[S, Store[S, A]] = Store(
+        s => Store(self.accessor, s), self.position
+    )
 
     def __extend__[B](self, func: Store[S, A] -> B) -> Store[S, B] =
         Store(s => func(Store(self.accessor, s)), self.position)
 
     def __capply__(self, other: Store[S, T.Any]) -> Store[S, T.Any] =
-        Store(s => T.cast(T.Any, self.accessor(s))(other.accessor(s)), mappend(self.position, other.position))
+        Store(
+            s => T.cast(T.Any, self.accessor(s))(other.accessor(s)),
+            mappend(self.position, other.position),
+        )
 
     def __repr__(self) -> str = f"Store(<function>, {self.position!r})"
 
@@ -47,12 +54,17 @@ data StoreT(accessors, position):
     @property
     def accessor(self) -> T.Any -> T.Any = extract(self.accessors)
 
-    def __fmap__(self, func: T.Any) -> StoreT = StoreT(fmap(get => get ..> func, self.accessors), self.position)
+    def __fmap__(self, func: T.Any) -> StoreT = StoreT(
+        fmap(get => get ..> func, self.accessors), self.position
+    )
 
     def __extract__(self) -> T.Any = self.accessor(self.position)
 
     def __extend__(self, func: T.Any -> T.Any) -> StoreT =
-        StoreT(extend(accessors => (s => func(StoreT(accessors, s))), self.accessors), self.position)
+        StoreT(
+            extend(accessors => (s => func(StoreT(accessors, s))), self.accessors),
+            self.position,
+        )
 
     def __capply__(self, other: StoreT) -> StoreT =
         StoreT(
@@ -62,7 +74,9 @@ data StoreT(accessors, position):
 
     def __lower__(self) -> T.Any = fmap(get => get(self.position), self.accessors)
 
-    def __cohoist__(self, nat: T.Any -> T.Any) -> StoreT = StoreT(nat(self.accessors), self.position)
+    def __cohoist__(self, nat: T.Any -> T.Any) -> StoreT = StoreT(
+        nat(self.accessors), self.position
+    )
 
     def __repr__(self) -> str = f"StoreT(<...>, {self.position!r})"
 

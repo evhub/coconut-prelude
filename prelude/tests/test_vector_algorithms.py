@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7bcecb40
+# __coconut_hash__ = 0x1e469cf
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_vector_algorithms.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -139,112 +139,122 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sorting)  #32 (line in Coc
 
 
 def test_ranges() -> None:  #41 (line in Coconut source)
-    assert modify(_coconut_complex_partial(Intro.sortByBounds, {0: compare, 2: 1, 3: 5}, 4, ()), xs) == (3, 1, 1, 4, 5, 9, 2, 6, 5, 3)  #42 (line in Coconut source)
-    assert modify(_coconut_complex_partial(Insertion.sortByBounds_, {0: compare, 2: 1, 3: 3, 4: 5}, 5, ()), xs) == (3, 1, 1, 4, 5, 9, 2, 6, 5, 3)  #43 (line in Coconut source)
-    assert sorted(modify(_coconut_complex_partial(Intro.select, {1: 3}, 2, ()), xs)[:3]) == [1, 1, 2]  #44 (line in Coconut source)
-    assert modify(_coconut_complex_partial(Intro.partialSort, {1: 3}, 2, ()), xs)[:3] == (1, 1, 2)  #45 (line in Coconut source)
-    assert modify(_coconut_complex_partial(Intro.partialSortByBounds, {0: down, 2: 2, 3: 4, 4: 8}, 5, ()), xs)[4:6] == (9, 6)  #46 (line in Coconut source)
-    assert "bounds" in str(raised(lambda: modify(_coconut_complex_partial(Intro.sortByBounds, {0: compare, 2: 1, 3: 99}, 4, ()), xs)))  #47 (line in Coconut source)
+    assert modify(_coconut_complex_partial(Intro.sortByBounds, {0: compare, 2: 1, 3: 5}, 4, ()), xs) == (  #42 (line in Coconut source)
+        3, 1, 1, 4, 5, 9, 2, 6, 5, 3)  #43 (line in Coconut source)
+    assert modify(_coconut_complex_partial(Insertion.sortByBounds_, {0: compare, 2: 1, 3: 3, 4: 5}, 5, ()), xs) == (  #45 (line in Coconut source)
+        3, 1, 1, 4, 5, 9, 2, 6, 5, 3)  #46 (line in Coconut source)
+    assert sorted(modify(_coconut_complex_partial(Intro.select, {1: 3}, 2, ()), xs)[:3]) == [1, 1, 2]  #48 (line in Coconut source)
+    assert modify(_coconut_complex_partial(Intro.partialSort, {1: 3}, 2, ()), xs)[:3] == (1, 1, 2)  #49 (line in Coconut source)
+    assert modify(_coconut_complex_partial(Intro.partialSortByBounds, {0: down, 2: 2, 3: 4, 4: 8}, 5, ()), xs)[4:6] == (9, 6)  #50 (line in Coconut source)
+    assert "bounds" in str(  #51 (line in Coconut source)
+        raised(lambda: modify(_coconut_complex_partial(Intro.sortByBounds, {0: compare, 2: 1, 3: 99}, 4, ()), xs)))  #52 (line in Coconut source)
 # a slice shares its elements with the whole
-    mv = unIO(thaw(xs))  #49 (line in Coconut source)
-    unIO(Intro.sort(slice(2, 4, mv)))  #50 (line in Coconut source)
-    assert frozen(mv) == (3, 1, 1, 4, 5, 9, 2, 6, 5, 3)  #51 (line in Coconut source)
+    mv = unIO(thaw(xs))  #55 (line in Coconut source)
+    unIO(Intro.sort(slice(2, 4, mv)))  #56 (line in Coconut source)
+    assert frozen(mv) == (3, 1, 1, 4, 5, 9, 2, 6, 5, 3)  #57 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ranges)  #41 (line in Coconut source)
 
 
-def test_optimal() -> None:  #54 (line in Coconut source)
-    assert modify(_coconut_complex_partial(Optimal.sort2ByOffset, {0: compare, 2: 0}, 3, ()), xs)[:2] == (1, 3)  #55 (line in Coconut source)
-    assert modify(_coconut_complex_partial(Optimal.sort2ByIndex, {0: compare, 2: 5, 3: 0}, 4, ()), xs)[:6] == (9, 1, 4, 1, 5, 3)  #56 (line in Coconut source)
-    assert modify(_coconut_complex_partial(Optimal.sort3ByOffset, {0: compare, 2: 5}, 3, ()), xs)[5:8] == (2, 6, 9)  #57 (line in Coconut source)
-    assert modify(_coconut_complex_partial(Optimal.sort4ByIndex, {0: compare, 2: 0, 3: 1, 4: 2, 5: 3}, 6, ()), xs)[:4] == (1, 1, 3, 4)  #58 (line in Coconut source)
+def test_optimal() -> None:  #60 (line in Coconut source)
+    assert modify(_coconut_complex_partial(Optimal.sort2ByOffset, {0: compare, 2: 0}, 3, ()), xs)[:2] == (1, 3)  #61 (line in Coconut source)
+    assert modify(_coconut_complex_partial(Optimal.sort2ByIndex, {0: compare, 2: 5, 3: 0}, 4, ()), xs)[:6] == (9, 1, 4, 1, 5, 3)  #62 (line in Coconut source)
+    assert modify(_coconut_complex_partial(Optimal.sort3ByOffset, {0: compare, 2: 5}, 3, ()), xs)[5:8] == (2, 6, 9)  #63 (line in Coconut source)
+    assert modify(_coconut_complex_partial(Optimal.sort4ByIndex, {0: compare, 2: 0, 3: 1, 4: 2, 5: 3}, 6, ()), xs)[:4] == (1, 1, 3, 4)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_optimal)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_optimal)  #60 (line in Coconut source)
 
 
-def test_radix() -> None:  #61 (line in Coconut source)
-    rand = random.Random(1)  #62 (line in Coconut source)
-    words = tuple((rand.randrange(2**32) for _ in range(200)))  #63 (line in Coconut source)
-    assert modify(_coconut_lambda_partial(Radix.sortBy, 4, 256, lambda i, x: x >> 8 * i & 255), words) == tuple(sorted(words))  #64 (line in Coconut source)
+def test_radix() -> None:  #67 (line in Coconut source)
+    rand = random.Random(1)  #68 (line in Coconut source)
+    words = tuple((rand.randrange(2**32) for _ in range(200)))  #69 (line in Coconut source)
+    assert modify(_coconut_lambda_partial(Radix.sortBy, 4, 256, lambda i, x: x >> 8 * i & 255), words) == tuple(  #70 (line in Coconut source)
+        sorted(words))  #71 (line in Coconut source)
 # it's stable
-    pairs = ((2, "a"), (1, "b"), (2, "c"), (1, "d"))  #66 (line in Coconut source)
-    assert modify(_coconut_lambda_partial(Radix.sortBy, 1, 3, lambda _, x: x[0]), pairs) == ((1, "b"), (1, "d"), (2, "a"), (2, "c"))  #67 (line in Coconut source)
+    pairs = ((2, "a"), (1, "b"), (2, "c"), (1, "d"))  #74 (line in Coconut source)
+    assert modify(_coconut_lambda_partial(Radix.sortBy, 1, 3, lambda _, x: x[0]), pairs) == (  #75 (line in Coconut source)
+        (1, "b"), (1, "d"), (2, "a"), (2, "c"))  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_radix)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_radix)  #67 (line in Coconut source)
 
 
-def is_heap(ys: _coconut.typing.Sequence[T.Any]) -> bool:  #70 (line in Coconut source)
-    return all((ys[(i - 1) // 4] >= ys[i] for i in range(1, len(ys))))  #70 (line in Coconut source)
+def is_heap(ys: _coconut.typing.Sequence[T.Any]) -> bool:  #80 (line in Coconut source)
+    return all(  #80 (line in Coconut source)
+        (ys[(i - 1) // 4] >= ys[i] for i in range(1, len(ys))))  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_heap)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_heap)  #80 (line in Coconut source)
 
 
-@pytest.mark.parametrize("n", range(0, 40))  #73 (line in Coconut source)
-def test_heap(n: int) -> None:  #74 (line in Coconut source)
-    rand = random.Random(n)  #75 (line in Coconut source)
-    ys = tuple((rand.randrange(30) for _ in range(n)))  #76 (line in Coconut source)
+@pytest.mark.parametrize("n", range(0, 40))  #85 (line in Coconut source)
+def test_heap(n: int) -> None:  #86 (line in Coconut source)
+    rand = random.Random(n)  #87 (line in Coconut source)
+    ys = tuple((rand.randrange(30) for _ in range(n)))  #88 (line in Coconut source)
 # (with something on each side of it, that has to stay there)
-    mv = unIO(thaw((99, *ys, -99, 99)))  #78 (line in Coconut source)
-    unIO(Heap.heapify(compare, mv, 1, n + 1))  #79 (line in Coconut source)
-    heap = frozen(mv)  #80 (line in Coconut source)
-    assert (heap[0], heap[n + 1:]) == (99, (-99, 99))  #81 (line in Coconut source)
-    assert is_heap(heap[1:n + 1]) and sorted(heap[1:n + 1]) == sorted(ys)  #82 (line in Coconut source)
-    unIO(Heap.heapInsert(compare, mv, 1, n + 1, 15))  #83 (line in Coconut source)
-    more = frozen(mv)[1:n + 2]  #84 (line in Coconut source)
-    assert is_heap(more) and sorted(more) == sorted((*ys, 15))  #85 (line in Coconut source)
-    unIO(Heap.pop(compare, mv, 1, n + 1))  #86 (line in Coconut source)
-    assert frozen(mv)[n + 1] == max((*ys, 15)) and is_heap(frozen(mv)[1:n + 1])  #87 (line in Coconut source)
-    unIO(Heap.sortHeap(compare, mv, 1, 1, n + 1))  #88 (line in Coconut source)
-    assert frozen(mv)[1:n + 2] == tuple(sorted((*ys, 15)))  #89 (line in Coconut source)
-    assert (frozen(mv)[0], frozen(mv)[-1]) == (99, 99)  #90 (line in Coconut source)
+    mv = unIO(thaw((99, *ys, -99, 99)))  #90 (line in Coconut source)
+    unIO(Heap.heapify(compare, mv, 1, n + 1))  #91 (line in Coconut source)
+    heap = frozen(mv)  #92 (line in Coconut source)
+    assert (heap[0], heap[n + 1:]) == (99, (-99, 99))  #93 (line in Coconut source)
+    assert is_heap(heap[1:n + 1]) and sorted(heap[1:n + 1]) == sorted(ys)  #94 (line in Coconut source)
+    unIO(Heap.heapInsert(compare, mv, 1, n + 1, 15))  #95 (line in Coconut source)
+    more = frozen(mv)[1:n + 2]  #96 (line in Coconut source)
+    assert is_heap(more) and sorted(more) == sorted((*ys, 15))  #97 (line in Coconut source)
+    unIO(Heap.pop(compare, mv, 1, n + 1))  #98 (line in Coconut source)
+    assert frozen(mv)[n + 1] == max((*ys, 15)) and is_heap(frozen(mv)[1:n + 1])  #99 (line in Coconut source)
+    unIO(Heap.sortHeap(compare, mv, 1, 1, n + 1))  #100 (line in Coconut source)
+    assert frozen(mv)[1:n + 2] == tuple(sorted((*ys, 15)))  #101 (line in Coconut source)
+    assert (frozen(mv)[0], frozen(mv)[-1]) == (99, 99)  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_heap)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_heap)  #85 (line in Coconut source)
 
 
-def test_heap_partly_sorted() -> None:  #93 (line in Coconut source)
-    mv = unIO(thaw(xs))  #94 (line in Coconut source)
-    unIO(Heap.heapify(compare, mv, 0, 10))  #95 (line in Coconut source)
-    unIO(Heap.sortHeap(compare, mv, 0, 7, 10))  #96 (line in Coconut source)
-    assert frozen(mv)[7:] == (5, 6, 9) and sorted(frozen(mv)) == sorted(xs)  #97 (line in Coconut source)
+def test_heap_partly_sorted() -> None:  #105 (line in Coconut source)
+    mv = unIO(thaw(xs))  #106 (line in Coconut source)
+    unIO(Heap.heapify(compare, mv, 0, 10))  #107 (line in Coconut source)
+    unIO(Heap.sortHeap(compare, mv, 0, 7, 10))  #108 (line in Coconut source)
+    assert frozen(mv)[7:] == (5, 6, 9) and sorted(frozen(mv)) == sorted(xs)  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_heap_partly_sorted)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_heap_partly_sorted)  #105 (line in Coconut source)
 
 
-def test_searching() -> None:  #100 (line in Coconut source)
-    ys = (1, 3, 3, 3, 7)  #101 (line in Coconut source)
-    mv = unIO(thaw(ys))  #102 (line in Coconut source)
-    each = lambda search: [unIO(search(mv, x)) for x in (0, 1, 3, 5, 7, 8)]  #103 (line in Coconut source)
-    assert each(Search.binarySearchL) == [0, 0, 1, 4, 4, 5]  #104 (line in Coconut source)
-    assert each(Search.binarySearchR) == [0, 1, 4, 4, 5, 5]  #105 (line in Coconut source)
-    assert unIO(Search.binarySearchLByBounds(compare, mv, 3, 2, 4)) == 2  #106 (line in Coconut source)
-    assert unIO(Search.binarySearchRByBounds(compare, mv, 3, 0, 2)) == 2  #107 (line in Coconut source)
-    assert "bounds" in str(raised(lambda: unIO(Search.binarySearchPBounds(const(True), mv, 0, 6))))  #108 (line in Coconut source)
+def test_searching() -> None:  #112 (line in Coconut source)
+    ys = (1, 3, 3, 3, 7)  #113 (line in Coconut source)
+    mv = unIO(thaw(ys))  #114 (line in Coconut source)
+    each = lambda search: [unIO(search(mv, x)) for x in (0, 1, 3, 5, 7, 8)]  #115 (line in Coconut source)
+    assert each(Search.binarySearchL) == [0, 0, 1, 4, 4, 5]  #116 (line in Coconut source)
+    assert each(Search.binarySearchR) == [0, 1, 4, 4, 5, 5]  #117 (line in Coconut source)
+    assert unIO(Search.binarySearchLByBounds(compare, mv, 3, 2, 4)) == 2  #118 (line in Coconut source)
+    assert unIO(Search.binarySearchRByBounds(compare, mv, 3, 0, 2)) == 2  #119 (line in Coconut source)
+    assert "bounds" in str(  #120 (line in Coconut source)
+        raised(lambda: unIO(Search.binarySearchPBounds(const(True), mv, 0, 6))))  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_searching)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_searching)  #112 (line in Coconut source)
 
 
-@pytest.mark.parametrize("n", [0, 1, 2, 7, 33])  #111 (line in Coconut source)
-def test_galloping(n: int) -> None:  #112 (line in Coconut source)
-    mv = unIO(thaw(range(n)))  #113 (line in Coconut source)
-    searches = [Search.binarySearchP, Search.gallopingSearchLeftP, Search.gallopingSearchRightP]  #114 (line in Coconut source)
-    assert all(([unIO(search((_coconut_complex_partial(_coconut.operator.ge, {1: k}, 2, ())), mv)) for k in range(n + 1)] == list(range(n + 1)) for search in searches))  #115 (line in Coconut source)
+@pytest.mark.parametrize("n", [0, 1, 2, 7, 33])  #125 (line in Coconut source)
+def test_galloping(n: int) -> None:  #126 (line in Coconut source)
+    mv = unIO(thaw(range(n)))  #127 (line in Coconut source)
+    searches = [  #128 (line in Coconut source)
+        Search.binarySearchP, Search.gallopingSearchLeftP, Search.gallopingSearchRightP]  #129 (line in Coconut source)
+    assert all(  #131 (line in Coconut source)
+        ([unIO(search((_coconut_complex_partial(_coconut.operator.ge, {1: k}, 2, ())), mv)) for k in range(n + 1)] == list(range(n + 1))  #132 (line in Coconut source)
+        for search in searches))  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_galloping)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_galloping)  #125 (line in Coconut source)
 
 
-def test_nub() -> None:  #118 (line in Coconut source)
-    assert nub(xs) == (3, 1, 4, 5, 9, 2, 6)  #119 (line in Coconut source)
-    assert nubBy(comparing((_coconut_complex_partial(_coconut.operator.mod, {1: 3}, 2, ()))), xs) == (3, 1, 5)  #120 (line in Coconut source)
-    assert nub(()) == ()  #121 (line in Coconut source)
-    mv = unIO(thaw((1, 1, 2, 2, 2, 3)))  #122 (line in Coconut source)
-    assert frozen(unIO(Common.uniqueMutableBy(compare, mv))) == (1, 2, 3)  #123 (line in Coconut source)
+def test_nub() -> None:  #137 (line in Coconut source)
+    assert nub(xs) == (3, 1, 4, 5, 9, 2, 6)  #138 (line in Coconut source)
+    assert nubBy(comparing((_coconut_complex_partial(_coconut.operator.mod, {1: 3}, 2, ()))), xs) == (3, 1, 5)  #139 (line in Coconut source)
+    assert nub(()) == ()  #140 (line in Coconut source)
+    mv = unIO(thaw((1, 1, 2, 2, 2, 3)))  #141 (line in Coconut source)
+    assert frozen(unIO(Common.uniqueMutableBy(compare, mv))) == (1, 2, 3)  #142 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_nub)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_nub)  #137 (line in Coconut source)

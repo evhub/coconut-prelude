@@ -30,7 +30,10 @@ def _split_at[A, B](gs: T.List[Gr[A, B]], v: int) -> T.List[Gr[A, B]] =
 def _parts[A, B](v: int, g: Gr[A, B]) -> T.List[Gr[A, B]]:
     match match(v, g):
         case (Just(c), rest):
-            return [insert(_context_in(c, part), part) for part in (subgraph(vs, rest) for vs in components(rest))]
+            return [
+                insert(_context_in(c, part), part)
+                for part in (subgraph(vs, rest) for vs in components(rest))
+            ]
         case (Nothing(), _):
             return error("bcc: invalid node")
 

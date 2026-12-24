@@ -100,7 +100,8 @@ case def _command:
 
 
 def _new_group() -> T.Dict[str, T.Any] = (
-    {"creationflags": getattr(_subprocess, "CREATE_NEW_PROCESS_GROUP")} if _os.name == "nt"
+    {"creationflags": getattr(_subprocess, "CREATE_NEW_PROCESS_GROUP")}
+    if _os.name == "nt"
     else {"process_group": 0} if _sys.version_info >= (3, 11)
     else {"preexec_fn": _os.setpgrp}
 )
@@ -118,7 +119,14 @@ def _popen(cp: CreateProcess, **kwargs: T.Any) -> _subprocess.Popen =
         **(_new_group() if cp.create_group else {}),
         **({"group": cp.child_group.x} if cp.child_group `isinstance` Just else {}),
         **({"user": cp.child_user.x} if cp.child_user `isinstance` Just else {}),
-        **({"stdin": _stream(cp.std_in), "stdout": _stream(cp.std_out), "stderr": _stream(cp.std_err)} | kwargs),
+        **(
+            {
+                "stdin": _stream(cp.std_in),
+                "stdout": _stream(cp.std_out),
+                "stderr": _stream(cp.std_err),
+            }
+            | kwargs
+        ),
     )
 
 
@@ -157,7 +165,8 @@ def cleanupProcess(handles: (Maybe; Maybe; Maybe; ProcessHandle)) -> IO[Unit] =
 
 
 def withCreateProcess[R](
-    cp: CreateProcess, action: (Maybe[T.Any], Maybe[T.Any], Maybe[T.Any], ProcessHandle) -> IO[R]
+    cp: CreateProcess,
+    action: (Maybe[T.Any], Maybe[T.Any], Maybe[T.Any], ProcessHandle) -> IO[R],
 ) -> IO[R] =
     """
     withCreateProcess :: CreateProcess -> (Maybe Handle -> Maybe Handle -> Maybe Handle -> ProcessHandle -> IO a) -> IO a
@@ -191,7 +200,11 @@ def runProcess(
     """
     IO(() => ProcessHandle(_popen(
         proc(executable, args)._replace(
-            cwd=cwd, env=env, std_in=_given(std_in), std_out=_given(std_out), std_err=_given(std_err)
+            cwd=cwd,
+            env=env,
+            std_in=_given(std_in),
+            std_out=_given(std_out),
+            std_err=_given(std_err),
         )
     )))
 
@@ -202,7 +215,9 @@ def _given(handle: Maybe[T.Any]) -> StdStream =
 
 def _interactive(cp: CreateProcess) -> (T.Any; T.Any; T.Any; ProcessHandle) =
     (p.stdin, p.stdout, p.stderr, ProcessHandle(p)) where:
-        p = _popen(cp._replace(std_in=CreatePipe(), std_out=CreatePipe(), std_err=CreatePipe()))
+        p = _popen(
+            cp._replace(std_in=CreatePipe(), std_out=CreatePipe(), std_err=CreatePipe())
+        )
 
 
 def runInteractiveProcess(
@@ -310,7 +325,11 @@ def getProcessExitCode(ph: ProcessHandle) -> IO[Maybe[ExitCode]] =
     getProcessExitCode :: ProcessHandle -> IO (Maybe ExitCode)
     -- Nothing while the process is still running
     """
-    IO(() => ph.popen.poll() |> (code => nothing if code is None else Just(_exit_code(code))))
+    IO(
+        () => ph.popen.poll() |> (
+            code => nothing if code is None else Just(_exit_code(code))
+        )
+    )
 
 
 def terminateProcess(ph: ProcessHandle) -> IO[Unit] =
@@ -348,7 +367,11 @@ def interruptProcessGroupOf(ph: ProcessHandle) -> IO[Unit] =
 
 
 def _quote(arg: str) -> str =
-    arg if arg and all(c.isalnum() or c in "-_.,/" for c in arg) else "'" + arg.replace("'", "'\\''") + "'"
+    (
+        arg
+        if arg and all(c.isalnum() or c in "-_.,/" for c in arg)
+        else "'" + arg.replace("'", "'\\''") + "'"
+    )
 
 
 def showCommandForUser(executable: str, args: str$[]) -> str =
@@ -356,7 +379,11 @@ def showCommandForUser(executable: str, args: str$[]) -> str =
     showCommandForUser :: FilePath -> [String] -> String
     -- the command as it could be typed into a shell
     """
-    _subprocess.list2cmdline([executable, *args]) if _os.name == "nt" else " ".join(map(_quote, [executable, *args]))
+    (
+        _subprocess.list2cmdline([executable, *args])
+        if _os.name == "nt"
+        else " ".join(map(_quote, [executable, *args]))
+    )
 
 
 def _describe(cp: CreateProcess) -> str = match cp.cmdspec:
@@ -366,7 +393,9 @@ def _describe(cp: CreateProcess) -> str = match cp.cmdspec:
 
 def _run(cp: CreateProcess, stdin: str) -> (ExitCode; str; str) =
     (_exit_code(p.returncode), out or "", err or "") where:
-        p = _popen(cp, stdin=_subprocess.PIPE, stdout=_subprocess.PIPE, stderr=_subprocess.PIPE)
+        p = _popen(
+            cp, stdin=_subprocess.PIPE, stdout=_subprocess.PIPE, stderr=_subprocess.PIPE
+        )
         out, err = p.communicate(stdin)
 
 

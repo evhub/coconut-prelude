@@ -34,17 +34,31 @@ async def _escape() -> Parsec[str]:
     match c:
         case "u" | "U":
             digits = await takeP(Just("hexadecimal digits"), 4 if c == "u" else 8)
-            code = int(digits, 16) if all(d in "0123456789abcdefABCDEF" for d in digits) else -1
+            code = (
+                int(digits, 16)
+                if all(d in "0123456789abcdefABCDEF" for d in digits)
+                else -1
+            )
             valid = 0 <= code <= 0xD7FF or 0xE000 <= code <= 0x10FFFF
-            return pure(chr(code)) if valid else fail(f"Invalid unicode character: \\{c}{digits}")
+            return (
+                pure(chr(code))
+                if valid
+                else fail(f"Invalid unicode character: \\{c}{digits}")
+            )
         case _:
-            return pure(_escapes[c]) if c in _escapes else fail(f"Invalid escape sequence: \\{c}")
+            return (
+                pure(_escapes[c])
+                if c in _escapes
+                else fail(f"Invalid escape sequence: \\{c}")
+            )
 
 
 def _joined(p: Parsec[T.List[str]]) -> Parsec[str] = p.__fmap__("".join)
 
 
-_basic: Parsec[str] = _joined(char('"') *> manyTill(_plain("\"\\") <|> _escape(), char('"')))
+_basic: Parsec[str] = _joined(
+    char('"') *> manyTill(_plain("\"\\") <|> _escape(), char('"'))
+)
 _literal: Parsec[str] = _joined(char("'") *> manyTill(_plain("'"), char("'")))
 
 #: basicStringP :: Parser Text
@@ -70,7 +84,9 @@ def _multiline(quote: str, part: Parsec[str]) -> Parsec[str] =
 _line_ending: Parsec[str] = "" <$ (try_(char("\\") *> hspace *> eol) *> space)
 
 #: multilineBasicStringP :: Parser Text
-multilineBasicStringP: Parsec[str] = _multiline('"', _plain("\"\\") <|> _line_ending <|> _escape())
+multilineBasicStringP: Parsec[str] = _multiline(
+    '"', _plain("\"\\") <|> _line_ending <|> _escape()
+)
 
 #: multilineLiteralStringP :: Parser Text
 multilineLiteralStringP: Parsec[str] = _multiline("'", _plain("'"))

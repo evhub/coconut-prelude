@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x29787225
+# __coconut_hash__ = 0x1d80a3a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Comonad/Store/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -114,7 +114,7 @@ B = T.TypeVar("B")  #19 (line in Coconut source)
 _coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #22 (line in Coconut source)
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #22 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #27 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #33 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #37 (line in Coconut source)
 if TYPE_CHECKING:  #22 (line in Coconut source)
     class _coconut_data_fields_Store(_coconut.typing.Tuple['_coconut.typing.Callable[[_coconut_typevar_S_0], _coconut_typevar_A_0]', '_coconut_typevar_S_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_S_0, _coconut_typevar_A_0]):  #22 (line in Coconut source)
         __match_args__ = ('accessor', 'position')  #22 (line in Coconut source)
@@ -155,363 +155,372 @@ class Store(_coconut_data_fields_Store[_coconut_typevar_S_0, _coconut_typevar_A_
         if _coconut.namedtuple_fields_use_overrides: (accessor, position,) = _coconut.data_field_getters(2)  #22 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Store[_coconut_typevar_S_0, _coconut_typevar_B_0]:  #27 (line in Coconut source)
-        return Store(_coconut_forward_compose(self.accessor, func), self.position)  #27 (line in Coconut source)
+    def __fmap__(  #27 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Store[_coconut_typevar_S_0, _coconut_typevar_B_0]:  #28 (line in Coconut source)
+        return Store(  #27 (line in Coconut source)
+            _coconut_forward_compose(self.accessor, func), self.position)  #28 (line in Coconut source)
 
 
-    @_coconut_tco  #29 (line in Coconut source)
-    def __extract__(self) -> _coconut_typevar_A_0:  #29 (line in Coconut source)
-        return _coconut_tail_call_of(self.accessor)(self.position)  #29 (line in Coconut source)
+    @_coconut_tco  #31 (line in Coconut source)
+    def __extract__(self) -> _coconut_typevar_A_0:  #31 (line in Coconut source)
+        return _coconut_tail_call_of(self.accessor)(self.position)  #31 (line in Coconut source)
 
 
-    def __duplicate__(self) -> Store[_coconut_typevar_S_0, Store[_coconut_typevar_S_0, _coconut_typevar_A_0]]:  #31 (line in Coconut source)
-        return Store(lambda s: Store(self.accessor, s), self.position)  #31 (line in Coconut source)
+    def __duplicate__(self) -> Store[_coconut_typevar_S_0, Store[_coconut_typevar_S_0, _coconut_typevar_A_0]]:  #33 (line in Coconut source)
+        return Store(  #33 (line in Coconut source)
+            lambda s: Store(self.accessor, s), self.position)  #34 (line in Coconut source)
 
 
-    def __extend__(self, func: _coconut.typing.Callable[[Store[_coconut_typevar_S_0, _coconut_typevar_A_0]], _coconut_typevar_B_1]) -> Store[_coconut_typevar_S_0, _coconut_typevar_B_1]:  #33 (line in Coconut source)
-        return Store(lambda s: func(Store(self.accessor, s)), self.position)  #34 (line in Coconut source)
+    def __extend__(self, func: _coconut.typing.Callable[[Store[_coconut_typevar_S_0, _coconut_typevar_A_0]], _coconut_typevar_B_1]) -> Store[_coconut_typevar_S_0, _coconut_typevar_B_1]:  #37 (line in Coconut source)
+        return Store(lambda s: func(Store(self.accessor, s)), self.position)  #38 (line in Coconut source)
 
 
-    def __capply__(self, other: Store[_coconut_typevar_S_0, T.Any]) -> Store[_coconut_typevar_S_0, T.Any]:  #36 (line in Coconut source)
-        return Store(lambda s: T.cast(T.Any, self.accessor(s))(other.accessor(s)), mappend(self.position, other.position))  #37 (line in Coconut source)
+    def __capply__(self, other: Store[_coconut_typevar_S_0, T.Any]) -> Store[_coconut_typevar_S_0, T.Any]:  #40 (line in Coconut source)
+        return Store(  #41 (line in Coconut source)
+            lambda s: T.cast(T.Any, self.accessor(s))(other.accessor(s)),  #42 (line in Coconut source)
+            mappend(self.position, other.position))  #43 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #39 (line in Coconut source)
-        return f"Store(<function>, {self.position!r})"  #39 (line in Coconut source)
+    def __repr__(self) -> str:  #46 (line in Coconut source)
+        return f"Store(<function>, {self.position!r})"  #46 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('accessor', 'position'))  #39 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('accessor', 'position'))  #46 (line in Coconut source)
 
-class StoreT(_coconut.collections.namedtuple("StoreT", ('accessors', 'position'))):  #42 (line in Coconut source)
+class StoreT(_coconut.collections.namedtuple("StoreT", ('accessors', 'position'))):  #49 (line in Coconut source)
     """
     data StoreT s w a = StoreT (w (s -> a)) s
     -- the store comonad transformer (the functions below work on it too)
-    """  #46 (line in Coconut source)
-    __slots__ = ()  #42 (line in Coconut source)
-    _coconut_is_data = True  #42 (line in Coconut source)
-    __match_args__ = ('accessors', 'position')  #42 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #42 (line in Coconut source)
-    def __eq__(self, other):  #42 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #42 (line in Coconut source)
-    def __hash__(self):  #42 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #42 (line in Coconut source)
-    if not TYPE_CHECKING:  #42 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #42 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #42 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #42 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #42 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (accessors, position,) = _coconut.data_field_getters(2)  #42 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #42 (line in Coconut source)
+    """  #53 (line in Coconut source)
+    __slots__ = ()  #49 (line in Coconut source)
+    _coconut_is_data = True  #49 (line in Coconut source)
+    __match_args__ = ('accessors', 'position')  #49 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #49 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #49 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #49 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #49 (line in Coconut source)
+    def __eq__(self, other):  #49 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #49 (line in Coconut source)
+    def __hash__(self):  #49 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #49 (line in Coconut source)
+    if not TYPE_CHECKING:  #49 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #49 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #49 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #49 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #49 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (accessors, position,) = _coconut.data_field_getters(2)  #49 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #49 (line in Coconut source)
 
-    @property  #47 (line in Coconut source)
-    @_coconut_tco  #48 (line in Coconut source)
-    def accessor(self) -> _coconut.typing.Callable[[T.Any], T.Any]:  #48 (line in Coconut source)
-        return _coconut_tail_call_of(extract)(self.accessors)  #48 (line in Coconut source)
-
-
-    def __fmap__(self, func: T.Any) -> StoreT:  #50 (line in Coconut source)
-        return StoreT(fmap(lambda get: _coconut_base_compose(get, (func, 0, False)), self.accessors), self.position)  #50 (line in Coconut source)
+    @property  #54 (line in Coconut source)
+    @_coconut_tco  #55 (line in Coconut source)
+    def accessor(self) -> _coconut.typing.Callable[[T.Any], T.Any]:  #55 (line in Coconut source)
+        return _coconut_tail_call_of(extract)(self.accessors)  #55 (line in Coconut source)
 
 
-    @_coconut_tco  #52 (line in Coconut source)
-    def __extract__(self) -> T.Any:  #52 (line in Coconut source)
-        return _coconut_tail_call_of(self.accessor)(self.position)  #52 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> StoreT:  #57 (line in Coconut source)
+        return StoreT(  #57 (line in Coconut source)
+            fmap(lambda get: _coconut_base_compose(get, (func, 0, False)), self.accessors), self.position)  #58 (line in Coconut source)
 
 
-    def __extend__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> StoreT:  #54 (line in Coconut source)
-        return StoreT(extend(lambda accessors: (lambda s: func(StoreT(accessors, s))), self.accessors), self.position)  #55 (line in Coconut source)
+    @_coconut_tco  #61 (line in Coconut source)
+    def __extract__(self) -> T.Any:  #61 (line in Coconut source)
+        return _coconut_tail_call_of(self.accessor)(self.position)  #61 (line in Coconut source)
 
 
-    def __capply__(self, other: StoreT) -> StoreT:  #57 (line in Coconut source)
-        return StoreT(  #58 (line in Coconut source)
-            liftW2(lambda f, x: (lambda s: f(s)(x(s))), self.accessors, other.accessors),  #59 (line in Coconut source)
-            mappend(self.position, other.position))  #60 (line in Coconut source)
+    def __extend__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> StoreT:  #63 (line in Coconut source)
+        return StoreT(  #64 (line in Coconut source)
+            extend(lambda accessors: (lambda s: func(StoreT(accessors, s))), self.accessors),  #65 (line in Coconut source)
+            self.position)  #66 (line in Coconut source)
 
 
-    @_coconut_tco  #63 (line in Coconut source)
-    def __lower__(self) -> T.Any:  #63 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(lambda get: get(self.position), self.accessors)  #63 (line in Coconut source)
+    def __capply__(self, other: StoreT) -> StoreT:  #69 (line in Coconut source)
+        return StoreT(  #70 (line in Coconut source)
+            liftW2(lambda f, x: (lambda s: f(s)(x(s))), self.accessors, other.accessors),  #71 (line in Coconut source)
+            mappend(self.position, other.position))  #72 (line in Coconut source)
 
 
-    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> StoreT:  #65 (line in Coconut source)
-        return StoreT(nat(self.accessors), self.position)  #65 (line in Coconut source)
+    @_coconut_tco  #75 (line in Coconut source)
+    def __lower__(self) -> T.Any:  #75 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(lambda get: get(self.position), self.accessors)  #75 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #67 (line in Coconut source)
-        return f"StoreT(<...>, {self.position!r})"  #67 (line in Coconut source)
+    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> StoreT:  #77 (line in Coconut source)
+        return StoreT(  #77 (line in Coconut source)
+            nat(self.accessors), self.position)  #78 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #81 (line in Coconut source)
+        return f"StoreT(<...>, {self.position!r})"  #81 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('accessors', 'position'))  #67 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('accessors', 'position'))  #81 (line in Coconut source)
 
-def runStoreT(w: StoreT) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #70 (line in Coconut source)
+def runStoreT(w: StoreT) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #84 (line in Coconut source)
     """
     runStoreT :: StoreT s w a -> (w (s -> a), s)
-    """  #73 (line in Coconut source)
-    return (w.accessors, w.position)  #74 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return (w.accessors, w.position)  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStoreT)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStoreT)  #84 (line in Coconut source)
 
 
-_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #77 (line in Coconut source)
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #77 (line in Coconut source)
-if TYPE_CHECKING:  #77 (line in Coconut source)
-    AnyStore = _coconut.TypeAliasType("AnyStore", '_coconut.typing.Union[Store[_coconut_typevar_S_1, _coconut_typevar_A_1], StoreT]', type_params=(_coconut_typevar_S_1, _coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #77 (line in Coconut source)
-else:  #77 (line in Coconut source)
-    AnyStore = _coconut_type_alias('AnyStore', '_coconut.typing.Union[Store[_coconut_typevar_S_1, _coconut_typevar_A_1], StoreT]', _coconut.globals(), None, None, (_coconut_typevar_S_1, _coconut_typevar_A_1,))  #77 (line in Coconut source)
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #91 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #91 (line in Coconut source)
+if TYPE_CHECKING:  #91 (line in Coconut source)
+    AnyStore = _coconut.TypeAliasType("AnyStore", '_coconut.typing.Union[Store[_coconut_typevar_S_1, _coconut_typevar_A_1], StoreT]', type_params=(_coconut_typevar_S_1, _coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #91 (line in Coconut source)
+else:  #91 (line in Coconut source)
+    AnyStore = _coconut_type_alias('AnyStore', '_coconut.typing.Union[Store[_coconut_typevar_S_1, _coconut_typevar_A_1], StoreT]', _coconut.globals(), None, None, (_coconut_typevar_S_1, _coconut_typevar_A_1,))  #91 (line in Coconut source)
 
 
 
-_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #80 (line in Coconut source)
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #80 (line in Coconut source)
+_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #94 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #94 (line in Coconut source)
 
-def store(accessor: _coconut.typing.Callable[[_coconut_typevar_S_2], _coconut_typevar_A_2], position: _coconut_typevar_S_2) -> Store[_coconut_typevar_S_2, _coconut_typevar_A_2]:  #80 (line in Coconut source)
+def store(accessor: _coconut.typing.Callable[[_coconut_typevar_S_2], _coconut_typevar_A_2], position: _coconut_typevar_S_2) -> Store[_coconut_typevar_S_2, _coconut_typevar_A_2]:  #94 (line in Coconut source)
     """
     store :: (s -> a) -> s -> Store s a
-    """  #83 (line in Coconut source)
-    return Store(accessor, position)  #84 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return Store(accessor, position)  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(store)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(store)  #94 (line in Coconut source)
 
 
-_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #87 (line in Coconut source)
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #87 (line in Coconut source)
+_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #101 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #101 (line in Coconut source)
 
-def runStore(w: Store[_coconut_typevar_S_3, _coconut_typevar_A_3]) -> (_coconut.typing.Tuple[_coconut.typing.Callable[[_coconut_typevar_S_3], _coconut_typevar_A_3], _coconut_typevar_S_3]):  #87 (line in Coconut source)
+def runStore(w: Store[_coconut_typevar_S_3, _coconut_typevar_A_3]) -> (_coconut.typing.Tuple[_coconut.typing.Callable[[_coconut_typevar_S_3], _coconut_typevar_A_3], _coconut_typevar_S_3]):  #101 (line in Coconut source)
     """
     runStore :: Store s a -> (s -> a, s)
-    """  #90 (line in Coconut source)
-    return (w.accessor, w.position)  #91 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    return (w.accessor, w.position)  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStore)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStore)  #101 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #94 (line in Coconut source)
-    _coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #94 (line in Coconut source)
-    @_coconut.typing.overload  #94 (line in Coconut source)
-    def pos(w: Store[_coconut_typevar_S_4, T.Any]) -> _coconut_typevar_S_4:  #94 (line in Coconut source)
+if TYPE_CHECKING:  #108 (line in Coconut source)
+    _coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #108 (line in Coconut source)
+    @_coconut.typing.overload  #108 (line in Coconut source)
+    def pos(w: Store[_coconut_typevar_S_4, T.Any]) -> _coconut_typevar_S_4:  #108 (line in Coconut source)
         """
     pos :: ComonadStore s w => w a -> s
     -- the position in focus of a Store, or of one inside other comonad
     --  transformers
-    """  #94 (line in Coconut source)
+    """  #108 (line in Coconut source)
 
-        return _inside("accessor", w).position  #102 (line in Coconut source)
+        return _inside("accessor", w).position  #116 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #94 (line in Coconut source)
-    def pos(w: T.Any) -> T.Any:  #94 (line in Coconut source)
+    @_coconut.typing.overload  #108 (line in Coconut source)
+    def pos(w: T.Any) -> T.Any:  #108 (line in Coconut source)
         """
     pos :: ComonadStore s w => w a -> s
     -- the position in focus of a Store, or of one inside other comonad
     --  transformers
-    """  #94 (line in Coconut source)
+    """  #108 (line in Coconut source)
 
-        return _inside("accessor", w).position  #102 (line in Coconut source)
+        return _inside("accessor", w).position  #116 (line in Coconut source)
 
 
-    def pos(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #94 (line in Coconut source)
+    def pos(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #108 (line in Coconut source)
         """
     pos :: ComonadStore s w => w a -> s
     -- the position in focus of a Store, or of one inside other comonad
     --  transformers
-    """  #94 (line in Coconut source)
+    """  #108 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #94 (line in Coconut source)
-else:  #94 (line in Coconut source)
-    @_coconut_match_params('0 w')  #94 (line in Coconut source)
-    def pos(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #94 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #108 (line in Coconut source)
+else:  #108 (line in Coconut source)
+    @_coconut_match_params('0 w')  #108 (line in Coconut source)
+    def pos(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #108 (line in Coconut source)
         """
     pos :: ComonadStore s w => w a -> s
     -- the position in focus of a Store, or of one inside other comonad
     --  transformers
-    """  #94 (line in Coconut source)
+    """  #108 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #94 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #94 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #108 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #108 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #94 (line in Coconut source)
-        if not _coconut_match_check_0:  #102 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("w" in _coconut_match_kwargs)):  #102 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("w")  #102 (line in Coconut source)
-                _coconut_match_set_name_w = _coconut_match_temp_0  #102 (line in Coconut source)
-                if not _coconut_match_kwargs:  #102 (line in Coconut source)
-                    _coconut_match_check_0 = True  #102 (line in Coconut source)
-            if _coconut_match_check_0:  #102 (line in Coconut source)
-                w = _coconut_match_set_name_w  #102 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #108 (line in Coconut source)
+        if not _coconut_match_check_0:  #116 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("w" in _coconut_match_kwargs)):  #116 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("w")  #116 (line in Coconut source)
+                _coconut_match_set_name_w = _coconut_match_temp_0  #116 (line in Coconut source)
+                if not _coconut_match_kwargs:  #116 (line in Coconut source)
+                    _coconut_match_check_0 = True  #116 (line in Coconut source)
+            if _coconut_match_check_0:  #116 (line in Coconut source)
+                w = _coconut_match_set_name_w  #116 (line in Coconut source)
 
-                return _inside("accessor", w).position  #102 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #94 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def pos[S]:', _coconut_match_args, _coconut_match_kwargs)  #94 (line in Coconut source)
+                return _inside("accessor", w).position  #116 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #108 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def pos[S]:', _coconut_match_args, _coconut_match_kwargs)  #108 (line in Coconut source)
 
-if TYPE_CHECKING:  #105 (line in Coconut source)
-    _coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #105 (line in Coconut source)
-    _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #105 (line in Coconut source)
-    @_coconut.typing.overload  #105 (line in Coconut source)
-    @_coconut_tco  #105 (line in Coconut source)
-    def peek(s: _coconut_typevar_S_5, w: Store[_coconut_typevar_S_5, _coconut_typevar_A_4]) -> _coconut_typevar_A_4:  #105 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #119 (line in Coconut source)
+    _coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #119 (line in Coconut source)
+    _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #119 (line in Coconut source)
+    @_coconut.typing.overload  #119 (line in Coconut source)
+    @_coconut_tco  #119 (line in Coconut source)
+    def peek(s: _coconut_typevar_S_5, w: Store[_coconut_typevar_S_5, _coconut_typevar_A_4]) -> _coconut_typevar_A_4:  #119 (line in Coconut source)
         """
     peek :: ComonadStore s w => s -> w a -> a
     -- the value at position s
-    """  #105 (line in Coconut source)
+    """  #119 (line in Coconut source)
 
-        return _inside("accessor", w).accessor(s)  #112 (line in Coconut source)
+        return _inside("accessor", w).accessor(s)  #126 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #105 (line in Coconut source)
-    @_coconut_tco  #105 (line in Coconut source)
-    def peek(s: T.Any, w: T.Any) -> T.Any:  #105 (line in Coconut source)
+    @_coconut.typing.overload  #119 (line in Coconut source)
+    @_coconut_tco  #119 (line in Coconut source)
+    def peek(s: T.Any, w: T.Any) -> T.Any:  #119 (line in Coconut source)
         """
     peek :: ComonadStore s w => s -> w a -> a
     -- the value at position s
-    """  #105 (line in Coconut source)
+    """  #119 (line in Coconut source)
 
-        return _inside("accessor", w).accessor(s)  #112 (line in Coconut source)
+        return _inside("accessor", w).accessor(s)  #126 (line in Coconut source)
 
 
-    @_coconut_tco  #105 (line in Coconut source)
-    def peek(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #105 (line in Coconut source)
+    @_coconut_tco  #119 (line in Coconut source)
+    def peek(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #119 (line in Coconut source)
         """
     peek :: ComonadStore s w => s -> w a -> a
     -- the value at position s
-    """  #105 (line in Coconut source)
+    """  #119 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #105 (line in Coconut source)
-else:  #105 (line in Coconut source)
-    @_coconut_tco  #105 (line in Coconut source)
-    @_coconut_match_params('0 s, w')  #109 (line in Coconut source)
-    def peek(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #105 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #119 (line in Coconut source)
+else:  #119 (line in Coconut source)
+    @_coconut_tco  #119 (line in Coconut source)
+    @_coconut_match_params('0 s, w')  #123 (line in Coconut source)
+    def peek(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #119 (line in Coconut source)
         """
     peek :: ComonadStore s w => s -> w a -> a
     -- the value at position s
-    """  #105 (line in Coconut source)
+    """  #119 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #105 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #105 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #119 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #119 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #105 (line in Coconut source)
-        if not _coconut_match_check_1:  #112 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("w" in _coconut_match_kwargs)):  #112 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #112 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("w")  #112 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_match_temp_1  #112 (line in Coconut source)
-                _coconut_match_set_name_w = _coconut_match_temp_2  #112 (line in Coconut source)
-                if not _coconut_match_kwargs:  #112 (line in Coconut source)
-                    _coconut_match_check_1 = True  #112 (line in Coconut source)
-            if _coconut_match_check_1:  #112 (line in Coconut source)
-                s = _coconut_match_set_name_s  #112 (line in Coconut source)
-                w = _coconut_match_set_name_w  #112 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #119 (line in Coconut source)
+        if not _coconut_match_check_1:  #126 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("w" in _coconut_match_kwargs)):  #126 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #126 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("w")  #126 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_match_temp_1  #126 (line in Coconut source)
+                _coconut_match_set_name_w = _coconut_match_temp_2  #126 (line in Coconut source)
+                if not _coconut_match_kwargs:  #126 (line in Coconut source)
+                    _coconut_match_check_1 = True  #126 (line in Coconut source)
+            if _coconut_match_check_1:  #126 (line in Coconut source)
+                s = _coconut_match_set_name_s  #126 (line in Coconut source)
+                w = _coconut_match_set_name_w  #126 (line in Coconut source)
 
-                return _coconut_tail_call_of(_inside("accessor", w).accessor)(s)  #112 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #105 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def peek[S, A]:', _coconut_match_args, _coconut_match_kwargs)  #105 (line in Coconut source)
+                return _coconut_tail_call_of(_inside("accessor", w).accessor)(s)  #126 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #119 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def peek[S, A]:', _coconut_match_args, _coconut_match_kwargs)  #119 (line in Coconut source)
 
-@_coconut_tco  #115 (line in Coconut source)
-def peeks(func: _coconut.typing.Callable[[T.Any], T.Any], w: T.Any) -> T.Any:  #115 (line in Coconut source)
+
+
+
+@_coconut_tco  #129 (line in Coconut source)
+def peeks(func: _coconut.typing.Callable[[T.Any], T.Any], w: T.Any) -> T.Any:  #129 (line in Coconut source)
     """
     peeks :: ComonadStore s w => (s -> s) -> w a -> a
     -- the value at func(position), relative to the focus
-    """  #119 (line in Coconut source)
-    return _coconut_tail_call_of(peek)(func(pos(w)), w)  #120 (line in Coconut source)
+    """  #133 (line in Coconut source)
+    return _coconut_tail_call_of(peek)(func(pos(w)), w)  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(peeks)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(peeks)  #129 (line in Coconut source)
 
 
-_coconut_typevar_W_0 = _coconut.typing.TypeVar("_coconut_typevar_W_0", bound='_coconut.typing.Union[Store[T.Any, T.Any], StoreT]', infer_variance=True)  #123 (line in Coconut source)
+_coconut_typevar_W_0 = _coconut.typing.TypeVar("_coconut_typevar_W_0", bound='_coconut.typing.Union[Store[T.Any, T.Any], StoreT]', infer_variance=True)  #137 (line in Coconut source)
 
-@_coconut_tco  #123 (line in Coconut source)
-def seek(s: T.Any, w: _coconut_typevar_W_0) -> _coconut_typevar_W_0:  #123 (line in Coconut source)
+@_coconut_tco  #137 (line in Coconut source)
+def seek(s: T.Any, w: _coconut_typevar_W_0) -> _coconut_typevar_W_0:  #137 (line in Coconut source)
     """
     seek :: s -> Store s a -> Store s a
     -- moves the focus to s
-    """  #127 (line in Coconut source)
-    return _coconut_tail_call_of(w._replace)(position=s)  #128 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return _coconut_tail_call_of(w._replace)(position=s)  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(seek)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(seek)  #137 (line in Coconut source)
 
 
-_coconut_typevar_W_1 = _coconut.typing.TypeVar("_coconut_typevar_W_1", bound='_coconut.typing.Union[Store[T.Any, T.Any], StoreT]', infer_variance=True)  #131 (line in Coconut source)
+_coconut_typevar_W_1 = _coconut.typing.TypeVar("_coconut_typevar_W_1", bound='_coconut.typing.Union[Store[T.Any, T.Any], StoreT]', infer_variance=True)  #145 (line in Coconut source)
 
-@_coconut_tco  #131 (line in Coconut source)
-def seeks(func: _coconut.typing.Callable[[T.Any], T.Any], w: _coconut_typevar_W_1) -> _coconut_typevar_W_1:  #131 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
+def seeks(func: _coconut.typing.Callable[[T.Any], T.Any], w: _coconut_typevar_W_1) -> _coconut_typevar_W_1:  #145 (line in Coconut source)
     """
     seeks :: (s -> s) -> Store s a -> Store s a
     -- moves the focus to func(position)
-    """  #135 (line in Coconut source)
-    return _coconut_tail_call_of(w._replace)(position=func(w.position))  #136 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return _coconut_tail_call_of(w._replace)(position=func(w.position))  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(seeks)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(seeks)  #145 (line in Coconut source)
 
 
-@_coconut_tco  #139 (line in Coconut source)
-def experiment(func: _coconut.typing.Callable[[T.Any], T.Any], w: T.Any) -> T.Any:  #139 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def experiment(func: _coconut.typing.Callable[[T.Any], T.Any], w: T.Any) -> T.Any:  #153 (line in Coconut source)
     """
     experiment :: (Functor f, ComonadStore s w) => (s -> f s) -> w a -> f a
     -- the values at the positions func gives (relative to the focus)
-    """  #143 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(_coconut_complex_partial(peek, {1: w}, 2, ()), func(pos(w)))  #144 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(_coconut_complex_partial(peek, {1: w}, 2, ()), func(pos(w)))  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(experiment)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(experiment)  #153 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def lowerPos(w: T.Any) -> T.Any:  #147 (line in Coconut source)
+@_coconut_tco  #161 (line in Coconut source)
+def lowerPos(w: T.Any) -> T.Any:  #161 (line in Coconut source)
     """
     lowerPos :: (ComonadTrans t, ComonadStore s w) => t w a -> s
     -- pos, of the comonad inside a transformer
-    """  #151 (line in Coconut source)
-    return _coconut_tail_call_of(pos)(lower(w))  #152 (line in Coconut source)
+    """  #165 (line in Coconut source)
+    return _coconut_tail_call_of(pos)(lower(w))  #166 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerPos)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerPos)  #161 (line in Coconut source)
 
 
-@_coconut_tco  #155 (line in Coconut source)
-def lowerPeek(s: T.Any, w: T.Any) -> T.Any:  #155 (line in Coconut source)
+@_coconut_tco  #169 (line in Coconut source)
+def lowerPeek(s: T.Any, w: T.Any) -> T.Any:  #169 (line in Coconut source)
     """
     lowerPeek :: (ComonadTrans t, ComonadStore s w) => s -> t w a -> a
     -- peek, of the comonad inside a transformer
-    """  #159 (line in Coconut source)
-    return _coconut_tail_call_of(peek)(s, lower(w))  #160 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    return _coconut_tail_call_of(peek)(s, lower(w))  #174 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerPeek)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerPeek)  #169 (line in Coconut source)
 
 
-__all__ = [  #163 (line in Coconut source)
-    "Store",  #164 (line in Coconut source)
-    "store",  #165 (line in Coconut source)
-    "runStore",  #166 (line in Coconut source)
-    "pos",  #167 (line in Coconut source)
-    "peek",  #168 (line in Coconut source)
-    "peeks",  #169 (line in Coconut source)
-    "seek",  #170 (line in Coconut source)
-    "seeks",  #171 (line in Coconut source)
-    "experiment",  #172 (line in Coconut source)
-    "lowerPos",  #173 (line in Coconut source)
-    "lowerPeek",  #174 (line in Coconut source)
-    "StoreT",  #175 (line in Coconut source)
-    "runStoreT"]  #176 (line in Coconut source)
+__all__ = [  #177 (line in Coconut source)
+    "Store",  #178 (line in Coconut source)
+    "store",  #179 (line in Coconut source)
+    "runStore",  #180 (line in Coconut source)
+    "pos",  #181 (line in Coconut source)
+    "peek",  #182 (line in Coconut source)
+    "peeks",  #183 (line in Coconut source)
+    "seek",  #184 (line in Coconut source)
+    "seeks",  #185 (line in Coconut source)
+    "experiment",  #186 (line in Coconut source)
+    "lowerPos",  #187 (line in Coconut source)
+    "lowerPeek",  #188 (line in Coconut source)
+    "StoreT",  #189 (line in Coconut source)
+    "runStoreT"]  #190 (line in Coconut source)

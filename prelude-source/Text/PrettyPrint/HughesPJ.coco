@@ -64,7 +64,9 @@ union Doc:
 
         def __show__(self) -> str = render(self)
 
-        def __eq__(self, other: T.Any) -> bool = other `isinstance` Doc and render(self) == render(other)
+        def __eq__(self, other: T.Any) -> bool = (
+            other `isinstance` Doc and render(self) == render(other)
+        )
 
         def __ne__(self, other: T.Any) -> bool = not self == other
 
@@ -403,12 +405,17 @@ case def _above_nest:
     type(p: Doc, g: bool, k: int, q: T.Any) -> Doc
     case(p `isinstance` _NoDoc, _, _, _) = p
     case(_Union(p1, p2), g, k, q) = _Union(
-        _Later(=> _above_nest(_force(p1), g, k, q)), _Later(=> _above_nest(_force(p2), g, k, q))
+        _Later(=> _above_nest(_force(p1), g, k, q)),
+        _Later(=> _above_nest(_force(p2), g, k, q)),
     )
     case(_Empty(), _, k, q) = _mk_nest(k, _force(q))
-    case(_Nest(k1, p), g, k, q) = _Nest(k1, _Later(=> _above_nest(_force(p), g, k - k1, q)))
+    case(_Nest(k1, p), g, k, q) = _Nest(
+        k1, _Later(=> _above_nest(_force(p), g, k - k1, q))
+    )
     case(_NilAbove(p), g, k, q) = _NilAbove(_Later(=> _above_nest(_force(p), g, k, q)))
-    case(_TextBeside(s, size, p), g, k, q) = _TextBeside(s, size, _Later(=> _above_rest(_force(p), g, k - size, q)))
+    case(_TextBeside(s, size, p), g, k, q) = _TextBeside(
+        s, size, _Later(=> _above_rest(_force(p), g, k - size, q))
+    )
     case(p `isinstance` (_Beside, _Above), g, k, q) = _above_nest(_reduce(p), g, k, q)
 
 
@@ -431,12 +438,18 @@ case def _beside:
     """p beside q (which is reduced, but maybe not forced), with a space between them if g."""
     type(p: Doc, g: bool, q: T.Any) -> Doc
     case(p `isinstance` _NoDoc, _, _) = p
-    case(_Union(p1, p2), g, q) = _Union(_Later(=> _beside(_force(p1), g, q)), _Later(=> _beside(_force(p2), g, q)))
+    case(_Union(p1, p2), g, q) = _Union(
+        _Later(=> _beside(_force(p1), g, q)), _Later(=> _beside(_force(p2), g, q))
+    )
     case(_Empty(), _, q) = _force(q)
     case(_Nest(k, p), g, q) = _Nest(k, _Later(=> _beside(_force(p), g, q)))
-    case(_Beside(p1, g1, q1), g2, q2 if g1 == g2) = _beside(p1, g1, _Later(=> _beside(q1, g2, q2)))
+    case(_Beside(p1, g1, q1), g2, q2 if g1 == g2) = _beside(
+        p1, g1, _Later(=> _beside(q1, g2, q2))
+    )
     case(_NilAbove(p), g, q) = _NilAbove(_Later(=> _beside(_force(p), g, q)))
-    case(_TextBeside(s, size, p), g, q) = _TextBeside(s, size, _Later(=> _beside_rest(_force(p), g, q)))
+    case(_TextBeside(s, size, p), g, q) = _TextBeside(
+        s, size, _Later(=> _beside_rest(_force(p), g, q))
+    )
     case(p `isinstance` (_Beside, _Above), g, q) = _beside(_reduce(p), g, q)
 
 
@@ -470,12 +483,17 @@ case def _sep1:
     type(g: bool, p: Doc, k: int, ds: _Docs) -> Doc
     case(_, p `isinstance` _NoDoc, _, _) = p
     case(g, _Union(p, q), k, ds) = _Union(
-        _Later(=> _sep1(g, _force(p), k, ds)), _Later(=> _above_nest(_force(q), False, k, _vcat_later(ds)))
+        _Later(=> _sep1(g, _force(p), k, ds)),
+        _Later(=> _above_nest(_force(q), False, k, _vcat_later(ds))),
     )
     case(g, _Empty(), k, ds) = _mk_nest(k, _sep_x(g, ds))
     case(g, _Nest(n, p), k, ds) = _Nest(n, _Later(=> _sep1(g, _force(p), k - n, ds)))
-    case(_, _NilAbove(p), k, ds) = _NilAbove(_Later(=> _above_nest(_force(p), False, k, _vcat_later(ds))))
-    case(g, _TextBeside(s, size, p), k, ds) = _TextBeside(s, size, _Later(=> _sep_nb(g, _force(p), k - size, ds)))
+    case(_, _NilAbove(p), k, ds) = _NilAbove(
+        _Later(=> _above_nest(_force(p), False, k, _vcat_later(ds)))
+    )
+    case(g, _TextBeside(s, size, p), k, ds) = _TextBeside(
+        s, size, _Later(=> _sep_nb(g, _force(p), k - size, ds))
+    )
     case(g, p `isinstance` (_Beside, _Above), k, ds) = _sep1(g, _reduce(p), k, ds)
 
 
@@ -502,12 +520,17 @@ case def _fill1:
     type(g: bool, p: Doc, k: int, ds: _Docs) -> Doc
     case(_, p `isinstance` _NoDoc, _, _) = p
     case(g, _Union(p, q), k, ds) = _Union(
-        _Later(=> _fill1(g, _force(p), k, ds)), _Later(=> _above_nest(_force(q), False, k, _fill_later(g, ds)))
+        _Later(=> _fill1(g, _force(p), k, ds)),
+        _Later(=> _above_nest(_force(q), False, k, _fill_later(g, ds))),
     )
     case(g, _Empty(), k, ds) = _mk_nest(k, _fill(g, ds))
     case(g, _Nest(n, p), k, ds) = _Nest(n, _Later(=> _fill1(g, _force(p), k - n, ds)))
-    case(g, _NilAbove(p), k, ds) = _NilAbove(_Later(=> _above_nest(_force(p), False, k, _fill_later(g, ds))))
-    case(g, _TextBeside(s, size, p), k, ds) = _TextBeside(s, size, _Later(=> _fill_nb(g, _force(p), k - size, ds)))
+    case(g, _NilAbove(p), k, ds) = _NilAbove(
+        _Later(=> _above_nest(_force(p), False, k, _fill_later(g, ds)))
+    )
+    case(g, _TextBeside(s, size, p), k, ds) = _TextBeside(
+        s, size, _Later(=> _fill_nb(g, _force(p), k - size, ds))
+    )
     case(g, p `isinstance` (_Beside, _Above), k, ds) = _fill1(g, _reduce(p), k, ds)
 
 
@@ -518,7 +541,12 @@ case def _fill_nb:
     case(_, p `isinstance` _Empty, _, ()) = p
     case(g, p `isinstance` _Empty, k, (_Empty(),) + ds) = _fill_nb(g, p, k, ds)
     case(g, _Empty(), k, ds) = _mk_union(
-        _nil_beside(g, _fill1(g, _elide_nest(_one_liner(_reduce(ds[0]))), k - 1 if g else k, ds[1:])),
+        _nil_beside(
+            g,
+            _fill1(
+                g, _elide_nest(_one_liner(_reduce(ds[0]))), k - 1 if g else k, ds[1:]
+            ),
+        ),
         _Later(=> _nil_above_nest(False, k, _fill(g, ds))),
     )
     case(g, p, k, ds) = _fill1(g, p, k, ds)
@@ -534,7 +562,9 @@ case def _one_liner:
     """Only the layouts of a document that are on one line."""
     type(d: Doc) -> Doc
     case(_NilAbove(_)) = _NoDoc()
-    case(_TextBeside(s, size, p)) = _TextBeside(s, size, _Later(=> _one_liner(_force(p))))
+    case(_TextBeside(s, size, p)) = _TextBeside(
+        s, size, _Later(=> _one_liner(_force(p)))
+    )
     case(_Nest(k, p)) = _Nest(k, _Later(=> _one_liner(_force(p))))
     case(_Union(p, _)) = _one_liner(_force(p))
     case(d) = d
@@ -548,7 +578,9 @@ case def _one_liner:
 
 case def _best:
     type(ribbon: int, width: float, used: int?, d: Doc) -> Doc
-    case(r, w, used, _NilAbove(p)) = _NilAbove(_Later(=> _best(r, w - (used ?? 0), None, _force(p))))
+    case(r, w, used, _NilAbove(p)) = _NilAbove(
+        _Later(=> _best(r, w - (used ?? 0), None, _force(p)))
+    )
     case(r, w, used, _TextBeside(s, size, p)) =
         _TextBeside(s, size, _Later(=> _best(r, w, (used ?? 0) + size, _force(p))))
     case(r, w, None, _Nest(k, p)) = _Nest(k, _Later(=> _best(r, w - k, None, _force(p))))
@@ -649,11 +681,19 @@ def _lay(zigzag: (int; int)?, k: int, starting: bool, d: Doc, done: _Pieces) -> 
             return _lay(zigzag, k + size, False, _force(p), (s, done))
         case _TextBeside(s, size, p) if zigzag is not None and k >= zigzag[0]:
             return _lay(
-                zigzag, k - zigzag[1] + size, False, _force(p), _zigzag("/", zigzag[1], k - zigzag[1], s, done)
+                zigzag,
+                k - zigzag[1] + size,
+                False,
+                _force(p),
+                _zigzag("/", zigzag[1], k - zigzag[1], s, done),
             )
         case _TextBeside(s, size, p) if zigzag is not None and k < 0:
             return _lay(
-                zigzag, k + zigzag[1] + size, False, _force(p), _zigzag("\\", zigzag[1], k + zigzag[1], s, done)
+                zigzag,
+                k + zigzag[1] + size,
+                False,
+                _force(p),
+                _zigzag("\\", zigzag[1], k + zigzag[1], s, done),
             )
         case _TextBeside(s, size, p):
             return _lay(zigzag, k + size, False, _force(p), (s, (Str(" " * k), done)))
@@ -672,18 +712,29 @@ case def _pieces:
     case(LeftMode(), _, _, d) = _lay_easily(_newline, False, _reduce(d), None)
     case(m, line, ribbons, d) = _lay(zigzag, 0, True, _best(ribbon, width, None, _reduce(d)), None) where:
         ribbon = round(line / ribbons)
-        zigzag = (line - ribbon, (line - ribbon) // 2) if m `isinstance` ZigZagMode else None
+        zigzag = (
+            (line - ribbon, (line - ribbon) // 2) if m `isinstance` ZigZagMode else None
+        )
         width = line if zigzag is None else float("inf")
 
 
 def fullRender[A](
-    mode: Mode, lineLength: int, ribbonsPerLine: float, txt: (TextDetails, A) -> A, end: A, d: Doc
+    mode: Mode,
+    lineLength: int,
+    ribbonsPerLine: float,
+    txt: (TextDetails, A) -> A,
+    end: A,
+    d: Doc,
 ) -> A =
     """
     fullRender :: Mode -> Int -> Float -> (TextDetails -> a -> a) -> a -> Doc -> a
     -- a right fold with txt over the pieces of the output, starting from end
     """
-    reduce((acc, piece) => txt(piece, acc), unfold(ident, _pieces(mode, lineLength, ribbonsPerLine, d)), end)
+    reduce(
+        (acc, piece) => txt(piece, acc),
+        unfold(ident, _pieces(mode, lineLength, ribbonsPerLine, d)),
+        end,
+    )
 
 
 def renderStyle(style: Style, d: Doc) -> str =

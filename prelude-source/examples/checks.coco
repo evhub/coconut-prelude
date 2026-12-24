@@ -19,7 +19,13 @@ from prelude.Control.Monad.Logger import LoggingT, logInfo, logWarn, runStderrLo
 from prelude.Control.Retry import exponentialBackoff, limitRetries, retrying
 from prelude.Data.Maybe import listToMaybe
 from prelude.Data.Time import UTCTime, getCurrentTime
-from prelude.Database.SQLite.Simple import Connection, execute, execute_, query, withConnection
+from prelude.Database.SQLite.Simple import (
+    Connection,
+    execute,
+    execute_,
+    query,
+    withConnection,
+)
 from prelude.System.Exit import ExitSuccess
 from prelude.System.Process.Typed import readProcessInterleaved, shell
 
@@ -47,14 +53,18 @@ async def attempt(command: str) -> LoggingT[IO, Check]:
     code, output = await liftIO(readProcessInterleaved(shell(command)))
     at = await liftIO(getCurrentTime)
     await (pure(()) if code == ExitSuccess() else logWarn(f"{command}: {show(code)}"))
-    return pure(Check(command, code == ExitSuccess(), output.decode(errors="replace"), at))
+    return pure(
+        Check(command, code == ExitSuccess(), output.decode(errors="replace"), at)
+    )
 
 
 @do
 async def check(conn: Connection, command: str) -> LoggingT[IO, str]:
     """Runs a command, and describes how it went."""
     before = await liftIO(latest(conn, command))
-    now: Check = await retrying(policy, (_, result) => pure(not result.passed), _ => attempt(command))
+    now: Check = await retrying(
+        policy, (_, result) => pure(not result.passed), _ => attempt(command)
+    )
     await liftIO(execute(conn, "INSERT INTO checks VALUES (?, ?, ?, ?)", now))
     await logInfo(f"{command}: done")
     return pure(f"{'ok  ' if now.passed else 'FAIL'} {command}{changed(before, now)}")

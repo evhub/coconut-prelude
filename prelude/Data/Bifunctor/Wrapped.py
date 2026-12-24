@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc37fed6e
+# __coconut_hash__ = 0x49120196
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Bifunctor/Wrapped.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -138,27 +138,29 @@ class WrapBifunctor(_coconut.collections.namedtuple("WrapBifunctor", ('unwrapBif
 
 
     def __biliftA2__(  #28 (line in Coconut source)
-        self, f: _coconut.typing.Callable[[T.Any, T.Any], T.Any], g: _coconut.typing.Callable[[T.Any, T.Any], T.Any], other: WrapBifunctor  #29 (line in Coconut source)
-        ) -> WrapBifunctor:  #30 (line in Coconut source)
-        return WrapBifunctor(biliftA2(f, g, self.unwrapBifunctor, other.unwrapBifunctor))  #30 (line in Coconut source)
+        self,  #29 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #30 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #31 (line in Coconut source)
+        other: WrapBifunctor) -> WrapBifunctor:  #32 (line in Coconut source)
+        return WrapBifunctor(biliftA2(f, g, self.unwrapBifunctor, other.unwrapBifunctor))  #33 (line in Coconut source)
 
 
-    @_coconut_tco  #32 (line in Coconut source)
-    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #32 (line in Coconut source)
-        return _coconut_tail_call_of(_bitoList)(self.unwrapBifunctor)  #32 (line in Coconut source)
+    @_coconut_tco  #35 (line in Coconut source)
+    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #35 (line in Coconut source)
+        return _coconut_tail_call_of(_bitoList)(self.unwrapBifunctor)  #35 (line in Coconut source)
 
 
-    @_coconut_tco  #34 (line in Coconut source)
-    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #34 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(WrapBifunctor, bitraverse(f, g, self.unwrapBifunctor))  #35 (line in Coconut source)
+    @_coconut_tco  #37 (line in Coconut source)
+    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #37 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(WrapBifunctor, bitraverse(f, g, self.unwrapBifunctor))  #38 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unwrapBifunctor',))  #35 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unwrapBifunctor',))  #38 (line in Coconut source)
 
-WrappedBifunctor = WrapBifunctor  #38 (line in Coconut source)
+WrappedBifunctor = WrapBifunctor  #41 (line in Coconut source)
 
-unwrapBifunctor = ((lambda _coconut_obj: _coconut_obj.unwrapBifunctor) if TYPE_CHECKING else _coconut.operator.attrgetter("unwrapBifunctor"))  #40 (line in Coconut source)
+unwrapBifunctor = ((lambda _coconut_obj: _coconut_obj.unwrapBifunctor) if TYPE_CHECKING else _coconut.operator.attrgetter("unwrapBifunctor"))  #43 (line in Coconut source)
 
 
-__all__ = ["WrappedBifunctor", "WrapBifunctor", "unwrapBifunctor"]  #43 (line in Coconut source)
+__all__ = ["WrappedBifunctor", "WrapBifunctor", "unwrapBifunctor"]  #46 (line in Coconut source)

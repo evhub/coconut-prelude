@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbf4e843
+# __coconut_hash__ = 0x1e31ad4a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_managed.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -95,84 +95,88 @@ from prelude.Control.Monad.Managed import managed_  #7 (line in Coconut source)
 from prelude.Control.Monad.Managed import runManaged  #7 (line in Coconut source)
 from prelude.Control.Monad.Managed import using  #7 (line in Coconut source)
 from prelude.Control.Monad.Managed import with_  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Reader import ReaderT  #8 (line in Coconut source)
-from prelude.Control.Monad.Trans.Reader import ask  #8 (line in Coconut source)
-from prelude.Control.Monad.Trans.Reader import runReaderT  #8 (line in Coconut source)
-from prelude.Data.IORef import IORef  #9 (line in Coconut source)
-from prelude.Data.IORef import modifyIORef  #9 (line in Coconut source)
-from prelude.Data.IORef import newIORef  #9 (line in Coconut source)
-from prelude.Data.IORef import readIORef  #9 (line in Coconut source)
-from prelude.base.classes import liftIO  #10 (line in Coconut source)
-from prelude.base.do_notation import do  #11 (line in Coconut source)
-from prelude.base.io import unsafePerformIO  #12 (line in Coconut source)
-from prelude.tests.helpers import raised  #13 (line in Coconut source)
-
-
-@_coconut_tco  #16 (line in Coconut source)
-def _saying(log: IORef[_coconut.typing.Sequence[str]], what: str) -> IO[Unit]:  #16 (line in Coconut source)
-    return _coconut_tail_call_of(modifyIORef)(log, lambda xs: (*xs, what))  #16 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_saying)  #16 (line in Coconut source)
-
-
-@_coconut_tco  #19 (line in Coconut source)
-def _resource(log: IORef[_coconut.typing.Sequence[str]], name: str) -> Managed[str]:  #19 (line in Coconut source)
-    return _coconut_tail_call_of(managed)(lambda use:  #19 (line in Coconut source)
-        ((finally_)(_saying(log, "open " + name).__bind__(lambda _: use(name.upper())), _saying(log, "close " + name))))  #20 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_resource)  #19 (line in Coconut source)
+from prelude.Control.Monad.Trans.Reader import ReaderT  #16 (line in Coconut source)
+from prelude.Control.Monad.Trans.Reader import ask  #16 (line in Coconut source)
+from prelude.Control.Monad.Trans.Reader import runReaderT  #16 (line in Coconut source)
+from prelude.Data.IORef import IORef  #17 (line in Coconut source)
+from prelude.Data.IORef import modifyIORef  #17 (line in Coconut source)
+from prelude.Data.IORef import newIORef  #17 (line in Coconut source)
+from prelude.Data.IORef import readIORef  #17 (line in Coconut source)
+from prelude.base.classes import liftIO  #18 (line in Coconut source)
+from prelude.base.do_notation import do  #19 (line in Coconut source)
+from prelude.base.io import unsafePerformIO  #20 (line in Coconut source)
+from prelude.tests.helpers import raised  #21 (line in Coconut source)
 
 
 @_coconut_tco  #24 (line in Coconut source)
-def _run(program: _coconut.typing.Callable[[IORef[_coconut.typing.Sequence[str]]], IO[object]]) -> _coconut.typing.Sequence[str]:  #24 (line in Coconut source)
-    log = unsafePerformIO(newIORef(()))  #25 (line in Coconut source)
-    unsafePerformIO(program(log))  #26 (line in Coconut source)
-    return _coconut_tail_call_of(unsafePerformIO)(readIORef(log))  #27 (line in Coconut source)
+def _saying(log: IORef[_coconut.typing.Sequence[str]], what: str) -> IO[Unit]:  #24 (line in Coconut source)
+    return _coconut_tail_call_of(modifyIORef)(  #24 (line in Coconut source)
+        log, lambda xs: (*xs, what))  #25 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #24 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_saying)  #24 (line in Coconut source)
 
 
-def test_managed():  #30 (line in Coconut source)
-    @do  #31 (line in Coconut source)
-    async def block(log: IORef[_coconut.typing.Sequence[str]]) -> Managed[Unit]:  #32 (line in Coconut source)
-        a = await _resource(log, "a")  #33 (line in Coconut source)
-        await defer(_saying(log, "deferred"))  #34 (line in Coconut source)
-        b = await _resource(log, "b")  #35 (line in Coconut source)
-        await managed_(lambda io: _saying(log, "around").__bind__(lambda _: io))  #36 (line in Coconut source)
-        await liftIO(_saying(log, a + b))  #37 (line in Coconut source)
-        return pure(())  #38 (line in Coconut source)
+@_coconut_tco  #29 (line in Coconut source)
+def _resource(log: IORef[_coconut.typing.Sequence[str]], name: str) -> Managed[str]:  #29 (line in Coconut source)
+    return _coconut_tail_call_of(managed)(lambda use:  #29 (line in Coconut source)
+        ((finally_)(_saying(log,  #31 (line in Coconut source)
+        "open " + name).__bind__(lambda _: use(name.upper())),  #30 (line in Coconut source)
+        _saying(log, "close " + name))))  #31 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(block, None, lambda: {"IORef": lambda: IORef, "_coconut": lambda: _coconut, "str": lambda: str, "Managed": lambda: Managed, "Unit": lambda: Unit})  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_resource)  #29 (line in Coconut source)
 
 
-    assert _run(lambda log: runManaged(block(log))) == (  #40 (line in Coconut source)
-        "open a", "open b", "around", "AB", "close b", "deferred", "close a")  #41 (line in Coconut source)
+@_coconut_tco  #35 (line in Coconut source)
+def _run(program: _coconut.typing.Callable[[IORef[_coconut.typing.Sequence[str]]], IO[object]]) -> _coconut.typing.Sequence[str]:  #35 (line in Coconut source)
+    log = unsafePerformIO(newIORef(()))  #36 (line in Coconut source)
+    unsafePerformIO(program(log))  #37 (line in Coconut source)
+    return _coconut_tail_call_of(unsafePerformIO)(readIORef(log))  #38 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #35 (line in Coconut source)
+
+
+def test_managed():  #41 (line in Coconut source)
+    @do  #42 (line in Coconut source)
+    async def block(log: IORef[_coconut.typing.Sequence[str]]) -> Managed[Unit]:  #43 (line in Coconut source)
+        a = await _resource(log, "a")  #44 (line in Coconut source)
+        await defer(_saying(log, "deferred"))  #45 (line in Coconut source)
+        b = await _resource(log, "b")  #46 (line in Coconut source)
+        await managed_(lambda io: _saying(log, "around").__bind__(lambda _: io))  #47 (line in Coconut source)
+        await liftIO(_saying(log, a + b))  #48 (line in Coconut source)
+        return pure(())  #49 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(block, None, lambda: {"IORef": lambda: IORef, "_coconut": lambda: _coconut, "str": lambda: str, "Managed": lambda: Managed, "Unit": lambda: Unit})  #42 (line in Coconut source)
+
+
+    assert _run(lambda log: runManaged(block(log))) == (  #51 (line in Coconut source)
+        "open a", "open b", "around", "AB", "close b", "deferred", "close a")  #52 (line in Coconut source)
 
 
 
-def test_with():  #45 (line in Coconut source)
-    log = unsafePerformIO(newIORef(()))  #46 (line in Coconut source)
-    assert unsafePerformIO(with_(_resource(log, "a"), lambda a: pure(a + "!"))) == "A!"  #47 (line in Coconut source)
-    fails = with_(_resource(log, "b"), lambda _: IO(lambda: 1 / 0))  #48 (line in Coconut source)
-    assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: unsafePerformIO(fails))), ZeroDivisionError)  #49 (line in Coconut source)
-    assert unsafePerformIO(readIORef(log)) == ("open a", "close a", "open b", "close b")  #50 (line in Coconut source)
+def test_with():  #56 (line in Coconut source)
+    log = unsafePerformIO(newIORef(()))  #57 (line in Coconut source)
+    assert unsafePerformIO(with_(_resource(log, "a"), lambda a: pure(a + "!"))) == "A!"  #58 (line in Coconut source)
+    fails = with_(_resource(log, "b"), lambda _: IO(lambda: 1 / 0))  #59 (line in Coconut source)
+    assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: unsafePerformIO(fails))), ZeroDivisionError)  #60 (line in Coconut source)
+    assert unsafePerformIO(readIORef(log)) == ("open a", "close a", "open b", "close b")  #61 (line in Coconut source)
 
 
 
-def test_using():  #53 (line in Coconut source)
-    @do  #54 (line in Coconut source)
-    async def block(log: IORef[_coconut.typing.Sequence[str]]) -> ReaderT[str, Managed, Unit]:  #55 (line in Coconut source)
-        name = await ask  #56 (line in Coconut source)
-        a = await using(_resource(log, name))  #57 (line in Coconut source)
-        await liftIO(_saying(log, a))  #58 (line in Coconut source)
-        return pure(())  #59 (line in Coconut source)
+def test_using():  #64 (line in Coconut source)
+    @do  #65 (line in Coconut source)
+    async def block(log: IORef[_coconut.typing.Sequence[str]]) -> ReaderT[str, Managed, Unit]:  #66 (line in Coconut source)
+        name = await ask  #67 (line in Coconut source)
+        a = await using(_resource(log, name))  #68 (line in Coconut source)
+        await liftIO(_saying(log, a))  #69 (line in Coconut source)
+        return pure(())  #70 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(block, None, lambda: {"IORef": lambda: IORef, "_coconut": lambda: _coconut, "str": lambda: str, "ReaderT": lambda: ReaderT, "Managed": lambda: Managed, "Unit": lambda: Unit})  #54 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(block, None, lambda: {"IORef": lambda: IORef, "_coconut": lambda: _coconut, "str": lambda: str, "ReaderT": lambda: ReaderT, "Managed": lambda: Managed, "Unit": lambda: Unit})  #65 (line in Coconut source)
 
 
-    assert _run(lambda log: runManaged(runReaderT(block(log), "x"))) == ("open x", "X", "close x")  #61 (line in Coconut source)
+    assert _run(lambda log: runManaged(runReaderT(block(log), "x"))) == (  #72 (line in Coconut source)
+        "open x", "X", "close x")  #73 (line in Coconut source)

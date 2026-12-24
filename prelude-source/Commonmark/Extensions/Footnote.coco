@@ -25,9 +25,26 @@ from prelude.Commonmark.Blocks import (
     _new_node,
     _render_all,
 )
-from prelude.Commonmark.Html import Html, addAttribute, htmlBlock, htmlInline, htmlRaw, htmlText
-from prelude.Commonmark.Inlines import InlineParser, getReferenceMap, pEscaped, startsWith, withAttributes
-from prelude.Commonmark.ReferenceMap import ReferenceMap, insertReference, lookupReference
+from prelude.Commonmark.Html import (
+    Html,
+    addAttribute,
+    htmlBlock,
+    htmlInline,
+    htmlRaw,
+    htmlText,
+)
+from prelude.Commonmark.Inlines import (
+    InlineParser,
+    getReferenceMap,
+    pEscaped,
+    startsWith,
+    withAttributes,
+)
+from prelude.Commonmark.ReferenceMap import (
+    ReferenceMap,
+    insertReference,
+    lookupReference,
+)
 from prelude.Commonmark.Syntax import SyntaxSpec
 from prelude.Commonmark.Tokens import LineEnd, SourcePos, Symbol, Tok, untokenize
 from prelude.Commonmark.TokParsers import (
@@ -96,18 +113,27 @@ class _HtmlFootnote:
         addAttribute(("class", "footnote"), addAttribute(("id", "fn-" + name), htmlBlock("div", mconcat([
             _nl,
             addAttribute(("class", "footnote-number"), htmlBlock("div", mconcat([
-                _nl, addAttribute(("href", "#fnref-" + name), htmlInline("a", htmlText(str(number)))), _nl
+                _nl,
+                addAttribute(
+                    ("href", "#fnref-" + name), htmlInline("a", htmlText(str(number)))
+                ),
+                _nl,
             ]))),
-            addAttribute(("class", "footnote-contents"), htmlBlock("div", mconcat([_nl, self]))),
+            addAttribute(
+                ("class", "footnote-contents"), htmlBlock("div", mconcat([_nl, self]))
+            ),
         ]))))
 
     @staticmethod
     def __footnoteList__(notes: T.List[Html]) -> Html =
-        addAttribute(("class", "footnotes"), htmlBlock("section", mconcat([_nl, *notes])))
+        addAttribute(
+            ("class", "footnotes"), htmlBlock("section", mconcat([_nl, *notes]))
+        )
 
     def __footnoteRef__(self: T.Any, number: str, name: str) -> Html =
         addAttribute(("class", "footnote-ref"), htmlInline("sup", addAttribute(
-            ("href", "#fn-" + name), addAttribute(("id", "fnref-" + name), htmlInline("a", htmlText(number)))
+            ("href", "#fn-" + name),
+            addAttribute(("id", "fnref-" + name), htmlInline("a", htmlText(number))),
         )))
 
 
@@ -116,7 +142,10 @@ class _HtmlFootnote:
 
 
 data FootnoteDef(
-    noteNumber: int, noteName: str, noteUses: T.List[str], noteContents: ReferenceMap -> Either[ParseError, T.Any]
+    noteNumber: int,
+    noteName: str,
+    noteUses: T.List[str],
+    noteContents: ReferenceMap -> Either[ParseError, T.Any],
 )
 
 data FootnoteRendered(renderedNumber: int, renderedContents: T.Any)
@@ -124,7 +153,9 @@ data FootnoteRendered(renderedNumber: int, renderedContents: T.Any)
 data FootnoteInProgress()
 
 
-def _is_name(text: str) -> bool = text.startswith("^") and bool(text[1:].strip(" \t")) and "\n" not in text
+def _is_name(text: str) -> bool = (
+    text.startswith("^") and bool(text[1:].strip(" \t")) and "\n" not in text
+)
 
 
 @lazy
@@ -132,7 +163,11 @@ def _is_name(text: str) -> bool = text.startswith("^") and bool(text[1:].strip("
 async def _label() -> Parsec[str]:
     await symbol("[")
     _, toks = await withRaw(many(pEscaped.__alt__(
-        satisfyTok(tok => tok.tokContents not in ("]", "[") and not tok.tokType `isinstance` LineEnd)
+        satisfyTok(
+            tok => tok.tokContents not in (
+                "]", "["
+            ) and not tok.tokType `isinstance` LineEnd
+        )
     )))
     await symbol("]")
     text = untokenize(toks)
@@ -166,7 +201,9 @@ async def _continue(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
     return pure((pos, node))
 
 
-def _all_toks(node: BlockNode) -> T.List[Tok] = list(flatten(map(getBlockText, _blocks_of([node]))))
+def _all_toks(node: BlockNode) -> T.List[Tok] = list(
+    flatten(map(getBlockText, _blocks_of([node])))
+)
 
 
 def _uses(toks: T.List[Tok]) -> T.List[str] =
@@ -201,7 +238,11 @@ footnoteBlockSpec = BlockSpec(
 )
 
 
-def _rendered(name: str, note: FootnoteDef, refs: ReferenceMap) -> Either[ParseError, T.Any] =
+def _rendered(
+    name: str,
+    note: FootnoteDef,
+    refs: ReferenceMap,
+) -> Either[ParseError, T.Any] =
     note.noteContents(insertReference(name, FootnoteInProgress(), refs))
 
 
@@ -214,7 +255,9 @@ async def _reference() -> InlineParser[T.Any]:
     await guard_(not lookupReference(FootnoteInProgress, name, refs) `isinstance` Just)
     match lookupReference(FootnoteRendered, name, refs):
         case Just(done):
-            return pure(footnoteRef(done.renderedContents, str(done.renderedNumber), name))
+            return pure(
+                footnoteRef(done.renderedContents, str(done.renderedNumber), name)
+            )
         case _:
             pass
     match lookupReference(FootnoteDef, name, refs):
@@ -240,9 +283,12 @@ async def _add_footnotes() -> BlockParser[T.Any]:
     if not notes or "footnote:listAdded" in st.counters:
         return pure(noContent(output))
     components = stronglyConnComp([
-        (note, _normal(note.noteName), list(map(_normal, note.noteUses))) for note in notes
+        (note, _normal(note.noteName), list(map(_normal, note.noteUses)))
+        for note in notes
     ])
-    done = await _render_notes([note for component in components for note in flattenSCC(component)], refs)
+    done = await _render_notes(
+        [note for component in components for note in flattenSCC(component)], refs
+    )
     await _modify(referenceMap=done, counters=st.counters | {"footnote:listAdded": True})
     rendered = [lookupReference(FootnoteRendered, note.noteName, done) for note in notes]
     return pure(footnoteList(output, [
@@ -255,14 +301,20 @@ def _normal(text: str) -> str = " ".join(text.split()).casefold()
 
 
 @do
-async def _render_notes(notes: T.List[FootnoteDef], refs: ReferenceMap) -> BlockParser[ReferenceMap]:
+async def _render_notes(
+    notes: T.List[FootnoteDef],
+    refs: ReferenceMap,
+) -> BlockParser[ReferenceMap]:
     if not notes:
         return pure(refs)
     note = notes[0]
     match _rendered(note.noteName, note, refs):
         case Right(contents):
             return _render_notes(
-                notes[1:], insertReference(note.noteName, FootnoteRendered(note.noteNumber, contents), refs)
+                notes[1:],
+                insertReference(
+                    note.noteName, FootnoteRendered(note.noteNumber, contents), refs
+                ),
             )
         case Left(err):
             return parserFail(str(err))

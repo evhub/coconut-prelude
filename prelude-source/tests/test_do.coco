@@ -11,7 +11,16 @@ from prelude.Data.IORef import newIORef, readIORef, modifyIORef
 from prelude.Control.Monad.State import State, get, put, evalState, runState
 from prelude.Control.Monad.Reader import Reader, asks, runReader
 from prelude.Control.Monad.Writer import Writer, tell, runWriter
-from prelude.Control.Monad.STM import STM, TVar, newTVarIO, readTVar, writeTVar, readTVarIO, atomically, check
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    newTVarIO,
+    readTVar,
+    writeTVar,
+    readTVarIO,
+    atomically,
+    check,
+)
 from prelude.Control.Monad.Logic import Logic, choose, observeAll
 from prelude.Control.Monad.Trans.State import StateT, evalStateT
 from prelude.Control.Monad.State.Class import get as getM, put as putM
@@ -239,7 +248,10 @@ def test_do_without_an_action_at_the_end() -> None:
 def test_awaiting_values() -> None:
     message = x => str(raised(() => _awaiting(x)))
     assert "among(xs)" in message([1, 2]) and "missing its arguments" in message(len)
-    assert "prelude.Control.Monad.Trans.Class" in message(type("lift", (), {})()) and "only actions" in message(1)
+    assert (
+        "prelude.Control.Monad.Trans.Class" in message(type("lift", (), {})())
+        and "only actions" in message(1)
+    )
 
 
 @do

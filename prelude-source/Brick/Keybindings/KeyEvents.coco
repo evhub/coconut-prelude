@@ -15,8 +15,12 @@ def keyEvents[K](pairs: (str; K)$[]) -> KeyEvents[K]:
     """keyEvents :: Ord k => [(Text, k)] -> KeyEvents k -- each name and each event only once"""
     entries = tuple(pairs)
     names = {_plain(name) for name, _ in entries}
-    if len(names) < len(entries) or any(event in [e for _, e in entries[:n]] for n, (_, event) in enumerate(entries)):
-        raise ValueError("keyEvents: input list contains duplicates by name or by event value")
+    if len(names) < len(entries) or any(
+        event in [e for _, e in entries[:n]] for n, (_, event) in enumerate(entries)
+    ):
+        raise ValueError(
+            "keyEvents: input list contains duplicates by name or by event value"
+        )
     return KeyEvents(entries)
 
 
@@ -30,7 +34,10 @@ def keyEventsList[K](events: KeyEvents[K]) -> T.List[(str; K)] =
 
 def lookupKeyEvent[K](events: KeyEvents[K], name: str) -> Maybe[K] =
     """lookupKeyEvent :: Ord k => KeyEvents k -> Text -> Maybe k -- whatever the name's case is"""
-    next((Just(event) for other, event in events.pairs if _plain(other) == _plain(name)), nothing)
+    next(
+        (Just(event) for other, event in events.pairs if _plain(other) == _plain(name)),
+        nothing,
+    )
 
 
 def keyEventName[K](events: KeyEvents[K], event: K) -> Maybe[str] =

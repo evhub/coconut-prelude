@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc2c0f604
+# __coconut_hash__ = 0xf4dc0f96
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Bayes/Inference/SMC.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -102,78 +102,84 @@ from prelude.Control.Monad.Bayes.Population import PopulationT  #13 (line in Coc
 from prelude.Control.Monad.Bayes.Population import pushEvidence  #13 (line in Coconut source)
 from prelude.Control.Monad.Bayes.Population import resampleMultinomial  #13 (line in Coconut source)
 from prelude.Control.Monad.Bayes.Population import withParticles  #13 (line in Coconut source)
-from prelude.Control.Monad.Bayes.Sequential.Coroutine import hoistFirst  #14 (line in Coconut source)
-from prelude.Control.Monad.Bayes.Sequential.Coroutine import sequentially  #14 (line in Coconut source)
+from prelude.Control.Monad.Bayes.Sequential.Coroutine import hoistFirst  #19 (line in Coconut source)
+from prelude.Control.Monad.Bayes.Sequential.Coroutine import sequentially  #19 (line in Coconut source)
 
 
-class SMCConfig(_coconut.typing.NamedTuple("SMCConfig", [("resampler", '_coconut.typing.Callable[[PopulationT[T.Any]], PopulationT[T.Any]]'), ("numSteps", 'int'), ("numParticles", 'int')])):  #17 (line in Coconut source)
+class SMCConfig(_coconut.typing.NamedTuple("SMCConfig", [("resampler", '_coconut.typing.Callable[[PopulationT[T.Any]], PopulationT[T.Any]]'), ("numSteps", 'int'), ("numParticles", 'int')])):  #22 (line in Coconut source)
     """
     data SMCConfig m = SMCConfig
         { resampler :: forall x. PopulationT m x -> PopulationT m x, numSteps :: Int, numParticles :: Int }
-    """  #25 (line in Coconut source)
+    """  #30 (line in Coconut source)
 
 
-    __slots__ = ()  #17 (line in Coconut source)
-    _coconut_is_data = True  #17 (line in Coconut source)
-    __match_args__ = ('resampler', 'numSteps', 'numParticles')  #17 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #17 (line in Coconut source)
-    def __eq__(self, other):  #17 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
-    def __hash__(self):  #17 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #17 (line in Coconut source)
-    if not TYPE_CHECKING:  #17 (line in Coconut source)
-        resampler: _coconut.typing.Callable[[PopulationT[T.Any]], PopulationT[T.Any]]  #17 (line in Coconut source)
-        numSteps: int  #17 (line in Coconut source)
-        numParticles: int  #17 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #17 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (resampler, numSteps, numParticles,) = _coconut.data_field_getters(3)  #17 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
-    def __new__(cls,  #17 (line in Coconut source)
-        resampler: _coconut.typing.Callable[[PopulationT[T.Any]], PopulationT[T.Any]]=resampleMultinomial,  #18 (line in Coconut source)
-        numSteps: int=1,  #19 (line in Coconut source)
-        numParticles: int=100):  #20 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (resampler, numSteps, numParticles))  #17 (line in Coconut source)
-    if not TYPE_CHECKING:  #17 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #17 (line in Coconut source)
-        _field_defaults = {"resampler": __new__.__defaults__[0], "numSteps": __new__.__defaults__[1], "numParticles": __new__.__defaults__[2]}  #17 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('resampler', 'numSteps', 'numParticles'))  #17 (line in Coconut source)
+    __slots__ = ()  #22 (line in Coconut source)
+    _coconut_is_data = True  #22 (line in Coconut source)
+    __match_args__ = ('resampler', 'numSteps', 'numParticles')  #22 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
+    def __eq__(self, other):  #22 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
+    def __hash__(self):  #22 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
+    if not TYPE_CHECKING:  #22 (line in Coconut source)
+        resampler: _coconut.typing.Callable[[PopulationT[T.Any]], PopulationT[T.Any]]  #22 (line in Coconut source)
+        numSteps: int  #22 (line in Coconut source)
+        numParticles: int  #22 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #22 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #22 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (resampler, numSteps, numParticles,) = _coconut.data_field_getters(3)  #22 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
+    def __new__(cls,  #22 (line in Coconut source)
+        resampler: _coconut.typing.Callable[[PopulationT[T.Any]], PopulationT[T.Any]]=resampleMultinomial,  #23 (line in Coconut source)
+        numSteps: int=1,  #24 (line in Coconut source)
+        numParticles: int=100):  #25 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (resampler, numSteps, numParticles))  #22 (line in Coconut source)
+    if not TYPE_CHECKING:  #22 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #22 (line in Coconut source)
+        _field_defaults = {"resampler": __new__.__defaults__[0], "numSteps": __new__.__defaults__[1], "numParticles": __new__.__defaults__[2]}  #22 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('resampler', 'numSteps', 'numParticles'))  #22 (line in Coconut source)
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #28 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #33 (line in Coconut source)
 
-@_coconut_tco  #28 (line in Coconut source)
-def smc(config: SMCConfig, m: Measure[_coconut_typevar_A_0]) -> PopulationT[_coconut_typevar_A_0]:  #28 (line in Coconut source)
+@_coconut_tco  #33 (line in Coconut source)
+def smc(config: SMCConfig, m: Measure[_coconut_typevar_A_0]) -> PopulationT[_coconut_typevar_A_0]:  #33 (line in Coconut source)
     """
     smc :: MonadDistribution m => SMCConfig m -> SequentialT (PopulationT m) a -> PopulationT m a
     -- resamples after each of the first numSteps factors
-    """  #32 (line in Coconut source)
-    return _coconut_tail_call_of(sequentially)(config.resampler, config.numSteps, hoistFirst(_coconut_partial(withParticles, config.numParticles), m))  #33 (line in Coconut source)
+    """  #37 (line in Coconut source)
+    return _coconut_tail_call_of(sequentially)(  #38 (line in Coconut source)
+        config.resampler,  #39 (line in Coconut source)
+        config.numSteps,  #40 (line in Coconut source)
+        hoistFirst(_coconut_partial(withParticles, config.numParticles), m))  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(smc)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(smc)  #33 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #36 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #45 (line in Coconut source)
 
-@_coconut_tco  #36 (line in Coconut source)
-def smcPush(config: SMCConfig, m: Measure[_coconut_typevar_A_1]) -> PopulationT[_coconut_typevar_A_1]:  #36 (line in Coconut source)
+@_coconut_tco  #45 (line in Coconut source)
+def smcPush(config: SMCConfig, m: Measure[_coconut_typevar_A_1]) -> PopulationT[_coconut_typevar_A_1]:  #45 (line in Coconut source)
     """
     smcPush :: MonadMeasure m => SMCConfig m -> SequentialT (PopulationT m) a -> PopulationT m a
     -- the same, with factors for how likely each step's observations were
-    """  #40 (line in Coconut source)
-    return _coconut_tail_call_of(smc)(config._replace(resampler=(lambda particles: pushEvidence(config.resampler(particles)))), m)  #41 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return _coconut_tail_call_of(smc)(  #50 (line in Coconut source)
+        config._replace(  #51 (line in Coconut source)
+            resampler=(lambda particles: pushEvidence(config.resampler(particles)))),  #52 (line in Coconut source)
+        m)  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(smcPush)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(smcPush)  #45 (line in Coconut source)
 
 
-__all__ = [  #44 (line in Coconut source)
-    "SMCConfig",  #45 (line in Coconut source)
-    "smc",  #46 (line in Coconut source)
-    "smcPush"]  #47 (line in Coconut source)
+__all__ = [  #58 (line in Coconut source)
+    "SMCConfig",  #59 (line in Coconut source)
+    "smc",  #60 (line in Coconut source)
+    "smcPush"]  #61 (line in Coconut source)

@@ -374,7 +374,9 @@ type MolarEnergy[A] = Quantity[DMolarEnergy, A]
 
 
 class DMolarEntropy(Dimension):
-    dim = Dim(length=2, mass=1, time=-2, thermodynamicTemperature=-1, amountOfSubstance=-1)
+    dim = Dim(
+        length=2, mass=1, time=-2, thermodynamicTemperature=-1, amountOfSubstance=-1
+    )
 
 
 DMolarHeatCapacity = DMolarEntropy

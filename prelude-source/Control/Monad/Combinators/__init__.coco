@@ -39,7 +39,8 @@ def _until(end: T.Any, p: T.Any) -> T.Any =
     """Runs p until end succeeds, giving the results of p, and then end's result."""
     loopM(step, ()) where:
         def step(acc) = optional(end) `bind` maybe$(
-            p |> fmap$(x => Left(_push(acc, x))), done => pure(Right((_pushed(acc), done)))
+            p |> fmap$(x => Left(_push(acc, x))),
+            done => pure(Right((_pushed(acc), done))),
         )
 
 
@@ -141,7 +142,9 @@ def sepEndBy(p: T.Any, sep: T.Any) -> T.Any =
     -- zero or more p, separated by sep, and optionally ending with it
     """
     loopM(step, ()) where:
-        def step(acc) = optional(p) `bind` (result => after(acc, result.x) if result else pure(Right(_pushed(acc))))
+        def step(acc) = optional(p) `bind` (
+            result => after(acc, result.x) if result else pure(Right(_pushed(acc)))
+        )
 
         def after(xs, x) = optional(sep) |> fmap$(more => Left(new) if more else Right(_pushed(new))) where:
             new = _push(xs, x)
@@ -204,7 +207,9 @@ def skipManyTill(p: T.Any, end: T.Any) -> T.Any =
     skipManyTill :: MonadPlus m => m a -> m end -> m end
     -- p until end succeeds, giving end's result
     """
-    loopM(_ => optional(end) `bind` maybe$(p |> fmap$(const(Left(()))), Right ..> pure), ())
+    loopM(
+        _ => optional(end) `bind` maybe$(p |> fmap$(const(Left(()))), Right ..> pure), ()
+    )
 
 
 def skipSomeTill(p: T.Any, end: T.Any) -> T.Any =

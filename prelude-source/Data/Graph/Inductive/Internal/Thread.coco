@@ -26,7 +26,12 @@ def unvisited(g: Gr[T.Any, T.Any]) -> _Visit:
     gone: T.Set[int] = set()
 
     def adj(edges: inttree.Tree, own: int?) -> T.List[(T.Any; int)] =
-        [(l, w) for w, ls in inttree.items(edges) if w not in gone or w == own for l in ls]
+        [
+            (l, w)
+            for w, ls in inttree.items(edges)
+            if w not in gone or w == own
+            for l in ls
+        ]
 
     def visit(v: int) -> Context[T.Any, T.Any]?:
         entry = None if v in gone else inttree.lookup(v, g.tree)
@@ -60,7 +65,13 @@ def depthFirst[A, B, C, D](
 
 
 def _depth_first(
-    visit: _Visit, direction: T.Any, finish: T.Any, level: T.Any, todo: T.Iterator[int], done: T.Any, stack: T.Any
+    visit: _Visit,
+    direction: T.Any,
+    finish: T.Any,
+    level: T.Any,
+    todo: T.Iterator[int],
+    done: T.Any,
+    stack: T.Any,
 ) -> T.Any:
     v = next(todo, None)
     if v is None:
@@ -69,13 +80,26 @@ def _depth_first(
             return results
         (c, siblings, before), outer = stack
         return _depth_first(
-            visit, direction, finish, level, siblings, (Just(finish(c, results)), before), outer
+            visit,
+            direction,
+            finish,
+            level,
+            siblings,
+            (Just(finish(c, results)), before),
+            outer,
         )
     context = visit(v)
     return (
-        _depth_first(visit, direction, finish, level, todo, (nothing, done), stack) if context is None
+        _depth_first(visit, direction, finish, level, todo, (nothing, done), stack)
+        if context is None
         else _depth_first(
-            visit, direction, finish, level, iter(direction(context)), None, ((context, todo, done), stack)
+            visit,
+            direction,
+            finish,
+            level,
+            iter(direction(context)),
+            None,
+            ((context, todo, done), stack),
         )
     )
 

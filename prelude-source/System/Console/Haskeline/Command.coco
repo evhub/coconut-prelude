@@ -86,12 +86,16 @@ union CmdM[A] from Monadic[A]:
         @staticmethod
         def __pure__[B](x: B) -> CmdM[B] = Result(x)
 
-        def __fmap__[B](self, func: A -> B) -> CmdM[B] = self.__bind__(x => Result(func(x)))
+        def __fmap__[B](self, func: A -> B) -> CmdM[B] = self.__bind__(
+            x => Result(func(x))
+        )
 
         case def __bind__[B]:
             type(self, func: A -> CmdM[B]) -> CmdM[B]
             case(Result(x), func) = func(x)
-            case(GetKey(keys), func) = GetKey(keys.__fmap__(next_ => next_.__bind__(func)))
+            case(GetKey(keys), func) = GetKey(
+                keys.__fmap__(next_ => next_.__bind__(func))
+            )
             case(DoEffect(effect, next_), func) = DoEffect(effect, next_.__bind__(func))
             case(Edit(edit), func):
                 def edited(editor: Editor) -> (T.Any; Editor):
@@ -99,7 +103,9 @@ union CmdM[A] from Monadic[A]:
                     return (next_.__bind__(func), new)
 
                 return Edit(edited)
-            case(Complete(line, next_), func) = Complete(line, found => next_(found).__bind__(func))
+            case(Complete(line, next_), func) = Complete(
+                line, found => next_(found).__bind__(func)
+            )
 
 
 type Command[S, B] = S -> CmdM[B]
@@ -125,7 +131,11 @@ def useChar[A](func: str -> A) -> KeyMap[A] =
     useChar :: (Char -> Command m s t) -> KeyCommand m s t
     -- any printable character
     """
-    KeyMap(key => Just((True, func(T.cast(KeyChar, key.base).char))) if _is_printable(key) else Nothing())
+    KeyMap(
+        key => Just((True, func(T.cast(KeyChar, key.base).char))) if _is_printable(
+            key
+        ) else Nothing()
+    )
 
 
 def withoutConsuming[A](action: A) -> KeyMap[A] =
@@ -162,14 +172,20 @@ def keyChoiceCmd[S, B](choices: KeyMap[S -> CmdM[B]][]) -> (S -> CmdM[B]) =
     keyCommand(choiceCmd(choices))
 
 
-def doAfter[S, B, C](keys: KeyMap[S -> CmdM[B]], after: B -> CmdM[C]) -> KeyMap[S -> CmdM[C]] =
+def doAfter[S, B, C](
+    keys: KeyMap[S -> CmdM[B]],
+    after: B -> CmdM[C],
+) -> KeyMap[S -> CmdM[C]] =
     """
     (>+>) :: Monad m => KeyCommand m s t -> Command m t u -> KeyCommand m s u
     """
     keys.__fmap__(command => (state => command(state).__bind__(after)))
 
 
-def doBefore[S, B, C](before: S -> CmdM[B], keys: KeyMap[B -> CmdM[C]]) -> KeyMap[S -> CmdM[C]] =
+def doBefore[S, B, C](
+    before: S -> CmdM[B],
+    keys: KeyMap[B -> CmdM[C]],
+) -> KeyMap[S -> CmdM[C]] =
     """
     doBefore :: Monad m => Command m s t -> KeyCommand m t u -> KeyCommand m s u
     """
@@ -248,7 +264,10 @@ data HistLog(past: T.Tuple[Graphemes, ...] = (), future: T.Tuple[Graphemes, ...]
     """
 
 
-data Undo(past: T.Tuple[InsertMode, ...] = (emptyIM,), future: T.Tuple[InsertMode, ...] = ()):
+data Undo(
+    past: T.Tuple[InsertMode, ...] = (emptyIM,),
+    future: T.Tuple[InsertMode, ...] = (),
+):
     """
     data Undo = Undo {pastUndo, futureRedo :: [InsertMode]}
     """
@@ -286,7 +305,9 @@ def modify(func: Editor -> Editor) -> CmdM[None] =
 # Undoing:
 
 
-def _saved(im: InsertMode, undo: Undo) -> Undo = undo if undo.past[:1] == (im,) else Undo((im, *undo.past), ())
+def _saved(im: InsertMode, undo: Undo) -> Undo = (
+    undo if undo.past[:1] == (im,) else Undo((im, *undo.past), ())
+)
 
 
 def saveForUndo[S](state: S) -> CmdM[S] =
@@ -418,7 +439,9 @@ def _reversed(log: HistLog) -> HistLog = HistLog(log.future, log.past)
 case def _previous:
     type(state: (Graphemes; HistLog)) -> Maybe[(Graphemes; HistLog)]
     case((_, HistLog((), _))) = Nothing()
-    case((line, HistLog((last, *past), future))) = Just((last, HistLog(tuple(past), (line, *future))))
+    case((line, HistLog((last, *past), future))) = Just(
+        (last, HistLog(tuple(past), (line, *future)))
+    )
 
 
 def _all_previous(line: Graphemes, log: HistLog) -> T.Iterator[(Graphemes; HistLog)]:
@@ -442,10 +465,14 @@ def _in_history[S](forward: bool, state: S, find: (Graphemes, HistLog) -> Maybe[
 
 def _step[S](forward: bool, all_the_way: bool, state: S) -> CmdM[S]:
     def find(line: Graphemes, log: HistLog) -> Maybe[(S; HistLog)]:
-        *_, (found, new) = [(line, log), *_all_previous(line, log)$[: None if all_the_way else 1]]
+        *_, (found, new) = [
+            (line, log), *_all_previous(line, log)$[: None if all_the_way else 1]
+        ]
         return Just((listRestore(state, found), new))
 
-    return _in_history(forward, state, find).__bind__(found => maybe(Result(state), setState, found))
+    return _in_history(forward, state, find).__bind__(
+        found => maybe(Result(state), setState, found)
+    )
 
 
 def historyBack[S](state: S) -> CmdM[S] =
@@ -484,7 +511,9 @@ data SearchMode(searchTerm: Graphemes, foundHistory: InsertMode, forward: bool):
     data SearchMode = SearchMode {searchTerm :: [Grapheme], foundHistory :: InsertMode, direction :: Direction}
     """
     def beforeCursor(self, prefix: Prefix) -> Graphemes = self.foundHistory.beforeCursor((
-        *("(i-search)`" if self.forward else "(reverse-i-search)`"), *self.searchTerm, *"': ",
+        *("(i-search)`" if self.forward else "(reverse-i-search)`"),
+        *self.searchTerm,
+        *"': ",
     ))
 
     def afterCursor(self) -> Graphemes = self.foundHistory.afterCursor()
@@ -493,7 +522,11 @@ data SearchMode(searchTerm: Graphemes, foundHistory: InsertMode, forward: bool):
 
 
 def _find_in_line(term: Graphemes, line: Graphemes) -> Maybe[InsertMode] = next(
-    (Just(InsertMode(line[:i], line[i:])) for i in range(len(line)) if line[i : i + len(term)] == term),
+    (
+        Just(InsertMode(line[:i], line[i:]))
+        for i in range(len(line))
+        if line[i : i + len(term)] == term
+    ),
     Nothing(),
 )
 
@@ -515,7 +548,11 @@ def searchHistories(use_current: bool, search: SearchMode) -> CmdM[Maybe[SearchM
     ))
 
 
-def _searching(use_current: bool, search: SearchMode, was: SearchMode) -> CmdM[SearchMode] =
+def _searching(
+    use_current: bool,
+    search: SearchMode,
+    was: SearchMode,
+) -> CmdM[SearchMode] =
     searchHistories(use_current, search).__bind__(partial(_shown_or_bell, was))
 
 
@@ -523,12 +560,22 @@ def _keep_searching(search: SearchMode) -> CmdM[InsertMode] =
     keyChoiceCmd([
         doAfter(choiceCmd([
             useChar(c => (def (s: SearchMode) => _searching(
-                True, s._replace(searchTerm=listSave(insertChar(c, InsertMode(s.searchTerm)))), s,
+                True,
+                s._replace(searchTerm=listSave(insertChar(c, InsertMode(s.searchTerm)))),
+                s,
             ))),
             keyMap({
-                ctrlChar("r"): (def (s: SearchMode) => _searching(False, s._replace(forward=False), s)),
-                ctrlChar("s"): (def (s: SearchMode) => _searching(False, s._replace(forward=True), s)),
-                simpleKey(Backspace()): change(def (s: SearchMode) => s._replace(searchTerm=s.searchTerm[:-1])),
+                ctrlChar("r"): (
+                    def (s: SearchMode) => _searching(
+                        False, s._replace(forward=False), s
+                    )
+                ),
+                ctrlChar("s"): (
+                    def (s: SearchMode) => _searching(False, s._replace(forward=True), s)
+                ),
+                simpleKey(Backspace()): change(
+                    def (s: SearchMode) => s._replace(searchTerm=s.searchTerm[:-1])
+                ),
             }),
         ]), _keep_searching),
         withoutConsuming(change(def (s: SearchMode) => s.foundHistory)),
@@ -554,8 +601,12 @@ def searchForPrefix(forward: bool, im: InsertMode) -> CmdM[InsertMode] =
 searchHistory: KeyMap[InsertMode -> CmdM[InsertMode]] = keyMap({
     metaChar("j"): searchForPrefix$(True),
     metaChar("k"): searchForPrefix$(False),
-    ctrlChar("r"): change(def (im: InsertMode) => SearchMode((), im, False)) >=> _keep_searching,
-    ctrlChar("s"): change(def (im: InsertMode) => SearchMode((), im, True)) >=> _keep_searching,
+    ctrlChar("r"): change(
+        def (im: InsertMode) => SearchMode((), im, False)
+    ) >=> _keep_searching,
+    ctrlChar("s"): change(
+        def (im: InsertMode) => SearchMode((), im, True)
+    ) >=> _keep_searching,
 })
 
 
@@ -589,17 +640,29 @@ def _complete(key: Key, im: InsertMode) -> CmdM[InsertMode]:
             case [completion]:
                 return setState(_with(rest, completion))
             case several:
-                return gets(.prefs).__bind__(prefs => _choose(key, prefs, im, rest, several))
+                return gets(.prefs).__bind__(
+                    prefs => _choose(key, prefs, im, rest, several)
+                )
 
-    return Complete((graphemesToString(im.before)[::-1], graphemesToString(im.after)), found)
+    return Complete(
+        (graphemesToString(im.before)[::-1], graphemesToString(im.after)), found
+    )
 
 
-def _choose(key: Key, prefs: Prefs, im: InsertMode, rest: InsertMode, completions: Completion[]) -> CmdM[InsertMode]:
+def _choose(
+    key: Key,
+    prefs: Prefs,
+    im: InsertMode,
+    rest: InsertMode,
+    completions: Completion[],
+) -> CmdM[InsertMode]:
     if prefs.completionType == MenuCompletion():
         return _menu(key, [_with(rest, x) for x in completions], im)
     partly = insertString(reduce(_common_prefix, map(.replacement, completions)), rest)
     return setState(partly).__bind__(
-        shown => Result(shown) if shown != im else _list_completions(key, prefs, completions, shown)
+        shown => Result(shown) if shown != im else _list_completions(
+            key, prefs, completions, shown
+        )
     )
 
 
@@ -607,13 +670,24 @@ case def _menu:
     """Go through the choices, each time that the key is pressed, and back to how it was."""
     type(key: Key, choices: InsertMode[], im: InsertMode) -> CmdM[InsertMode]
     case(_, [], im) = setState(im)
-    case(key, [choice] + rest, im) = setState(choice).__bind__(try_(keyMap({key: _ => _menu(key, rest, im)})))
+    case(key, [choice] + rest, im) = setState(choice).__bind__(
+        try_(keyMap({key: _ => _menu(key, rest, im)}))
+    )
 
 
-def _list_completions(key: Key, prefs: Prefs, completions: Completion[], im: InsertMode) -> CmdM[InsertMode]:
+def _list_completions(
+    key: Key,
+    prefs: Prefs,
+    completions: Completion[],
+    im: InsertMode,
+) -> CmdM[InsertMode]:
     def show_all(size: (int; int)) -> CmdM[InsertMode]:
         lines = _columns([x.display for x in completions], size[0])
-        listing = _print_page(lines, size[1]) if prefs.completionPaging else effect(PrintLines(lines))
+        listing = (
+            _print_page(lines, size[1])
+            if prefs.completionPaging
+            else effect(PrintLines(lines))
+        )
         return _ask_first(prefs, len(completions), listing).__bind__(_ => setState(im))
 
     shown = gets(.size).__bind__(show_all)
@@ -630,7 +704,9 @@ def _ask_first(prefs: Prefs, n: int, listing: CmdM[None]) -> CmdM[None] =
 
 
 def _print_page(lines: str[], height: int) -> CmdM[None] =
-    effect(PrintLines([*lines[: height - 1]])) `bind` (_ => _more(lines[height - 1 :], height))
+    effect(PrintLines([*lines[: height - 1]])) `bind` (
+        _ => _more(lines[height - 1 :], height)
+    )
 
 
 def _more(lines: str[], height: int) -> CmdM[None]:
@@ -644,7 +720,9 @@ def _more(lines: str[], height: int) -> CmdM[None]:
         simpleChar("\n"): one_line,
         simpleKey(DownKey()): one_line,
         simpleChar("q"): (def (_: Message) => Result(None)),
-        simpleChar(" "): (def (_: Message) => cleared `bind` (_ => _print_page(lines, height))),
+        simpleChar(" "): (
+            def (_: Message) => cleared `bind` (_ => _print_page(lines, height))
+        ),
     })])
 
 

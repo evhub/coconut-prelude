@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2b6e4352
+# __coconut_hash__ = 0xa3237d9
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Control/DeepSeq.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -151,17 +151,18 @@ if TYPE_CHECKING:  #35 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(_abc.Mapping, _coconut.typing.cast(_abc.Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #47 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_0):  #47 (line in Coconut source)
             _coconut_case_x_5 = _coconut_sentinel  #47 (line in Coconut source)
-            return T.cast(T.Any, type(_coconut_case_x_5))({k: force(v) for k, v in _coconut_case_x_5.items()})  #47 (line in Coconut source)
-        _coconut_case_item_1 = x  #48 (line in Coconut source)
-        if _coconut.bool():  #48 (line in Coconut source)
-            _coconut_case_x_6 = _coconut_sentinel  #48 (line in Coconut source)
-            return T.cast(T.Any, type(_coconut_case_x_6))(map(force, _coconut_case_x_6))  #48 (line in Coconut source)
-        _coconut_case_item_2 = x  #49 (line in Coconut source)
-        if _coconut.bool():  #49 (line in Coconut source)
-            _coconut_case_x_7 = _coconut_sentinel  #49 (line in Coconut source)
-            return [force(y) for y in _coconut_case_x_7]  #49 (line in Coconut source)
-        _coconut_case_x_8 = _coconut_sentinel  #50 (line in Coconut source)
-        return _coconut_case_x_8  #50 (line in Coconut source)
+            return T.cast(T.Any, type(_coconut_case_x_5))(  #47 (line in Coconut source)
+                {k: force(v) for k, v in _coconut_case_x_5.items()})  #48 (line in Coconut source)
+        _coconut_case_item_1 = x  #50 (line in Coconut source)
+        if _coconut.bool():  #52 (line in Coconut source)
+            _coconut_case_x_6 = _coconut_sentinel  #50 (line in Coconut source)
+            return T.cast(T.Any, type(_coconut_case_x_6))(map(force, _coconut_case_x_6))  #52 (line in Coconut source)
+        _coconut_case_item_2 = x  #53 (line in Coconut source)
+        if _coconut.bool():  #53 (line in Coconut source)
+            _coconut_case_x_7 = _coconut_sentinel  #53 (line in Coconut source)
+            return [force(y) for y in _coconut_case_x_7]  #53 (line in Coconut source)
+        _coconut_case_x_8 = _coconut_sentinel  #54 (line in Coconut source)
+        return _coconut_case_x_8  #54 (line in Coconut source)
 
 
 else:  #35 (line in Coconut source)
@@ -263,45 +264,46 @@ else:  #35 (line in Coconut source)
             if _coconut_match_check_0:  #47 (line in Coconut source)
                 x = _coconut_match_set_name_x  #47 (line in Coconut source)
 
-                return _coconut_tail_call_of(T.cast(T.Any, type(x)))({k: force(v) for k, v in x.items()})  #47 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #48 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #48 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #48 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #48 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_6, (tuple, list, frozenset, set)):  #48 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_6  #48 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #48 (line in Coconut source)
-                        _coconut_match_check_0 = True  #48 (line in Coconut source)
-            if _coconut_match_check_0:  #48 (line in Coconut source)
-                x = _coconut_match_set_name_x  #48 (line in Coconut source)
-
-                return _coconut_tail_call_of(T.cast(T.Any, type(x)))(map(force, x))  #48 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #49 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #49 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #49 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #49 (line in Coconut source)
-                if (_is_lazy)(_coconut_match_temp_7):  #49 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_7  #49 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #49 (line in Coconut source)
-                        _coconut_match_check_0 = True  #49 (line in Coconut source)
-            if _coconut_match_check_0:  #49 (line in Coconut source)
-                x = _coconut_match_set_name_x  #49 (line in Coconut source)
-
-                return [force(y) for y in x]  #49 (line in Coconut source)
+                return _coconut_tail_call_of(T.cast(T.Any, type(x)))(  #47 (line in Coconut source)
+                    {k: force(v) for k, v in x.items()})  #48 (line in Coconut source)
 
         if not _coconut_match_check_0:  #50 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #50 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #50 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #50 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #50 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_8  #50 (line in Coconut source)
-                if not _coconut_match_kwargs:  #50 (line in Coconut source)
-                    _coconut_match_check_0 = True  #50 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #50 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_6, (tuple, list, frozenset, set)):  #50 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_6  #50 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #50 (line in Coconut source)
+                        _coconut_match_check_0 = True  #50 (line in Coconut source)
             if _coconut_match_check_0:  #50 (line in Coconut source)
                 x = _coconut_match_set_name_x  #50 (line in Coconut source)
 
-                return x  #50 (line in Coconut source)
+                return _coconut_tail_call_of(T.cast(T.Any, type(x)))(map(force, x))  #52 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #53 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #53 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #53 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #53 (line in Coconut source)
+                if (_is_lazy)(_coconut_match_temp_7):  #53 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_7  #53 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #53 (line in Coconut source)
+                        _coconut_match_check_0 = True  #53 (line in Coconut source)
+            if _coconut_match_check_0:  #53 (line in Coconut source)
+                x = _coconut_match_set_name_x  #53 (line in Coconut source)
+
+                return [force(y) for y in x]  #53 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #54 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #54 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #54 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #54 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_8  #54 (line in Coconut source)
+                if not _coconut_match_kwargs:  #54 (line in Coconut source)
+                    _coconut_match_check_0 = True  #54 (line in Coconut source)
+            if _coconut_match_check_0:  #54 (line in Coconut source)
+                x = _coconut_match_set_name_x  #54 (line in Coconut source)
+
+                return x  #54 (line in Coconut source)
 
 
 
@@ -311,153 +313,153 @@ else:  #35 (line in Coconut source)
 
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def rnf(x: T.Any) -> None:  #53 (line in Coconut source)
+@_coconut_tco  #57 (line in Coconut source)
+def rnf(x: T.Any) -> None:  #57 (line in Coconut source)
     """
     rnf :: NFData a => a -> ()
-    """  #56 (line in Coconut source)
-    return _coconut_tail_call_of((const(None)))(force(x))  #57 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    return _coconut_tail_call_of((const(None)))(force(x))  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rnf)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rnf)  #57 (line in Coconut source)
 
 
-@_coconut_tco  #60 (line in Coconut source)
-def deepseq(x: T.Any, y: T.Any) -> T.Any:  #60 (line in Coconut source)
+@_coconut_tco  #64 (line in Coconut source)
+def deepseq(x: T.Any, y: T.Any) -> T.Any:  #64 (line in Coconut source)
     """
     deepseq :: NFData a => a -> b -> b
-    """  #63 (line in Coconut source)
-    return _coconut_tail_call_of((const(y)))(force(x))  #64 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    return _coconut_tail_call_of((const(y)))(force(x))  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deepseq)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deepseq)  #64 (line in Coconut source)
 
 
-def rwhnf(x: T.Any) -> None:  #67 (line in Coconut source)
+def rwhnf(x: T.Any) -> None:  #71 (line in Coconut source)
     """
     rwhnf :: a -> ()
     -- (Python values are always in weak head normal form)
-    """  #71 (line in Coconut source)
-    return None  #72 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return None  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rwhnf)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rwhnf)  #71 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def rnf1(x: T.Any) -> None:  #75 (line in Coconut source)
+@_coconut_tco  #79 (line in Coconut source)
+def rnf1(x: T.Any) -> None:  #79 (line in Coconut source)
     """
     rnf1 :: (NFData1 f, NFData a) => f a -> ()
     -- rnf, since rnf already works on every type constructor
-    """  #79 (line in Coconut source)
-    return _coconut_tail_call_of(rnf)(x)  #80 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return _coconut_tail_call_of(rnf)(x)  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rnf1)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rnf1)  #79 (line in Coconut source)
 
 
-rnf2 = rnf1  #83 (line in Coconut source)
+rnf2 = rnf1  #87 (line in Coconut source)
 
 
-def liftRnf(func: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> None:  #86 (line in Coconut source)
+def liftRnf(func: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> None:  #90 (line in Coconut source)
     """
     liftRnf :: NFData1 f => (a -> ()) -> f a -> ()
     -- evaluates x's elements with func
-    """  #90 (line in Coconut source)
-    return ident(None, side_effect=lambda _: consume(map(func, toList(x))))  #91 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return ident(None, side_effect=lambda _: consume(map(func, toList(x))))  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftRnf)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftRnf)  #90 (line in Coconut source)
 
 
-def liftRnf2(func1: _coconut.typing.Callable[[T.Any], T.Any], func2: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> None:  #94 (line in Coconut source)
+def liftRnf2(func1: _coconut.typing.Callable[[T.Any], T.Any], func2: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> None:  #98 (line in Coconut source)
     """
     liftRnf2 :: NFData2 p => (a -> ()) -> (b -> ()) -> p a b -> ()
-    """  #97 (line in Coconut source)
-    return ident(None, side_effect=lambda _: bifoldMap((lambda y: [func1(y),]), (lambda y: [func2(y),]), x))  #98 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    return ident(None, side_effect=lambda _: bifoldMap((lambda y: [func1(y),]), (lambda y: [func2(y),]), x))  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftRnf2)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftRnf2)  #98 (line in Coconut source)
 
 
-class Unit(_coconut.collections.namedtuple("Unit", ())):  #101 (line in Coconut source)
+class Unit(_coconut.collections.namedtuple("Unit", ())):  #105 (line in Coconut source)
     """
     newtype Unit = Unit {runUnit :: ()}
     -- a Monoid whose (<>) is seq, for evaluating things with foldMap
-    """  #105 (line in Coconut source)
-    __slots__ = ()  #101 (line in Coconut source)
-    _coconut_is_data = True  #101 (line in Coconut source)
-    __match_args__ = ()  #101 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #101 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #101 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #101 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #101 (line in Coconut source)
-    def __eq__(self, other):  #101 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #101 (line in Coconut source)
-    def __hash__(self):  #101 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #101 (line in Coconut source)
-    if not TYPE_CHECKING:  #101 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #101 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #101 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #101 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #101 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #101 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #101 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    __slots__ = ()  #105 (line in Coconut source)
+    _coconut_is_data = True  #105 (line in Coconut source)
+    __match_args__ = ()  #105 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #105 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #105 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #105 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #105 (line in Coconut source)
+    def __eq__(self, other):  #105 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #105 (line in Coconut source)
+    def __hash__(self):  #105 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #105 (line in Coconut source)
+    if not TYPE_CHECKING:  #105 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #105 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #105 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #105 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #105 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #105 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #105 (line in Coconut source)
 
-    def __mappend__(self, other: Unit) -> Unit:  #106 (line in Coconut source)
-        return other  #106 (line in Coconut source)
-
-
-    @staticmethod  #108 (line in Coconut source)
-    def __mempty__() -> Unit:  #109 (line in Coconut source)
-        return Unit()  #109 (line in Coconut source)
+    def __mappend__(self, other: Unit) -> Unit:  #110 (line in Coconut source)
+        return other  #110 (line in Coconut source)
 
 
+    @staticmethod  #112 (line in Coconut source)
+    def __mempty__() -> Unit:  #113 (line in Coconut source)
+        return Unit()  #113 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #109 (line in Coconut source)
 
-def runUnit(unit: Unit) -> (_coconut.typing.Tuple[()]):  #112 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #113 (line in Coconut source)
+
+def runUnit(unit: Unit) -> (_coconut.typing.Tuple[()]):  #116 (line in Coconut source)
     """
     runUnit :: Unit -> ()
-    """  #115 (line in Coconut source)
-    return ()  #116 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    return ()  #120 (line in Coconut source)
 
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runUnit)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runUnit)  #116 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
-def _coconut_op_U24_U21_U21(func, x):  #122 (line in Coconut source)
+@_coconut_tco  #126 (line in Coconut source)
+def _coconut_op_U24_U21_U21(func, x):  #126 (line in Coconut source)
     """
     ($!!) :: NFData a => (a -> b) -> a -> b
     -- func applied to force(x)
-    """  #126 (line in Coconut source)
-    return _coconut_tail_call_of(func)(force(x))  #127 (line in Coconut source)
+    """  #130 (line in Coconut source)
+    return _coconut_tail_call_of(func)(force(x))  #131 (line in Coconut source)
 
 
 
 
 
-@_coconut_tco  #133 (line in Coconut source)
-def _coconut_op_U3c_U24_U21_U21_U3e(func, m):  #133 (line in Coconut source)
+@_coconut_tco  #137 (line in Coconut source)
+def _coconut_op_U3c_U24_U21_U21_U3e(func, m):  #137 (line in Coconut source)
     """
     (<$!!>) :: (Monad m, NFData b) => (a -> b) -> m a -> m b
     -- fmap, forcing the result
-    """  #137 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(_coconut_base_compose(func, (force, 0, False)), m)  #138 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(_coconut_base_compose(func, (force, 0, False)), m)  #142 (line in Coconut source)
 
 
 
-__all__ = [  #141 (line in Coconut source)
-    "force",  #142 (line in Coconut source)
-    "rnf",  #143 (line in Coconut source)
-    "deepseq",  #144 (line in Coconut source)
-    "rwhnf", "_coconut_op_U24_U21_U21", "_coconut_op_U3c_U24_U21_U21_U3e",  #145 (line in Coconut source)
-    "rnf1",  #148 (line in Coconut source)
-    "rnf2",  #149 (line in Coconut source)
-    "liftRnf",  #150 (line in Coconut source)
-    "liftRnf2",  #151 (line in Coconut source)
-    "Unit",  #152 (line in Coconut source)
-    "runUnit"]  #153 (line in Coconut source)
+__all__ = [  #145 (line in Coconut source)
+    "force",  #146 (line in Coconut source)
+    "rnf",  #147 (line in Coconut source)
+    "deepseq",  #148 (line in Coconut source)
+    "rwhnf", "_coconut_op_U24_U21_U21", "_coconut_op_U3c_U24_U21_U21_U3e",  #149 (line in Coconut source)
+    "rnf1",  #152 (line in Coconut source)
+    "rnf2",  #153 (line in Coconut source)
+    "liftRnf",  #154 (line in Coconut source)
+    "liftRnf2",  #155 (line in Coconut source)
+    "Unit",  #156 (line in Coconut source)
+    "runUnit"]  #157 (line in Coconut source)

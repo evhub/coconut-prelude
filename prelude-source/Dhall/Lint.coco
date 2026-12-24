@@ -10,7 +10,19 @@ better as, if the improvement is one for the outside of that expression.
 
 from prelude.base.types import Just, Maybe, nothing
 from prelude.Dhall.Syntax import (
-    App, Assert, Builtin, Embed, Expr, freeIn, Import, Let, ListLit, Local, Op, overSubExpressions, Record,
+    App,
+    Assert,
+    Builtin,
+    Embed,
+    Expr,
+    freeIn,
+    Import,
+    Let,
+    ListLit,
+    Local,
+    Op,
+    overSubExpressions,
+    Record,
     RecordLit, Remote, \shift, shallowDenote, subExpressions, TextLit, ToMap,
 )
 
@@ -20,13 +32,22 @@ def lint(e: Expr) -> Expr =
     lint :: Eq s => Expr s Import -> Expr s Import
     -- does all of the improvements but useToMap, everywhere
     """
-    rewritten([fixAssert, removeUnusedBindings, fixParentPath, addPreludeExtensions], overSubExpressions(lint, e))
+    rewritten(
+        [fixAssert, removeUnusedBindings, fixParentPath, addPreludeExtensions],
+        overSubExpressions(lint, e),
+    )
 
 
 def rewritten(rules: (Expr -> Maybe[Expr])[], e: Expr) -> Expr:
     """An expression, whose parts have been rewritten already, with the first rule that applies, until none does."""
-    better = next((new.x for rule in rules for new in [rule(e)] if new `isinstance` Just), None)
-    return e if better is None else rewritten(rules, overSubExpressions(rewritten$(rules), better))
+    better = next(
+        (new.x for rule in rules for new in [rule(e)] if new `isinstance` Just), None
+    )
+    return (
+        e
+        if better is None
+        else rewritten(rules, overSubExpressions(rewritten$(rules), better))
+    )
 
 
 case def removeUnusedBindings:
@@ -35,7 +56,10 @@ case def removeUnusedBindings:
     -- without a let whose name isn't used, unless it has an assert
     """
     type(e: Expr) -> Maybe[Expr]
-    case(Let(name, _, value, body) if not freeIn(name, 0, body) and not isOrContainsAssert(value)) =
+    case(
+        Let(name, _, value, body)
+        if not freeIn(name, 0, body) and not isOrContainsAssert(value)
+    ) =
         Just(\shift(-1, name, 0, body))
     case(_) = nothing
 
@@ -86,7 +110,13 @@ case def addPreludeExtensions:
     """
     type(e: Expr) -> Maybe[Expr]
     case(
-        Embed(Import(Remote(_, "prelude.dhall-lang.org", (*path, file), _, _) as url, hash_, mode))
+        Embed(
+            Import(
+                Remote(_, "prelude.dhall-lang.org", (*path, file), _, _) as url,
+                hash_,
+                mode,
+            )
+        )
         if not file.endswith(".dhall")
     ) =
         Just(Embed(Import(url._replace(path=(*path, file + ".dhall")), hash_, mode)))
@@ -99,7 +129,9 @@ case def useToMap:
     -- a list of records of a mapKey and a mapValue as what toMap gives
     """
     type(e: Expr) -> Maybe[Expr]
-    case(ListLit(tp, ())) = Just(ToMap(RecordLit({}), tp)) if tp is not None and _is_map(tp) else nothing
+    case(ListLit(tp, ())) = (
+        Just(ToMap(RecordLit({}), tp)) if tp is not None and _is_map(tp) else nothing
+    )
     case(ListLit(_, items)) =
         nothing if None in entries else Just(ToMap(RecordLit(dict(entries)), None)) where:  # type: ignore
             entries = [_entry(shallowDenote(item)) for item in items]
@@ -114,7 +146,9 @@ def _is_map(tp: Expr) -> bool =
 
 case def _is_entry:
     type(tp: Expr) -> bool
-    case(Record({"mapKey": key, "mapValue": _, **rest})) = not rest and shallowDenote(key) == Builtin("Text")
+    case(Record({"mapKey": key, "mapValue": _, **rest})) = (
+        not rest and shallowDenote(key) == Builtin("Text")
+    )
     case(_) = False
 
 

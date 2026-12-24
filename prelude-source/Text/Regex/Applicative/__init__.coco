@@ -65,11 +65,17 @@ union RE[A]:
 
         def __many__(self) -> RE[T.List[A]] = _in_order(Greedy(), self)
 
-        def __some__(self) -> RE[T.List[A]] = _Ap(_Map(x => xs => [x, *xs], self), self.__many__())
+        def __some__(self) -> RE[T.List[A]] = _Ap(
+            _Map(x => xs => [x, *xs], self), self.__many__()
+        )
 
-        def __mapMaybe__[B](self, func: A -> Maybe[B]) -> RE[B] = _CatMaybes(_Map(func, self))
+        def __mapMaybe__[B](self, func: A -> Maybe[B]) -> RE[B] = _CatMaybes(
+            _Map(func, self)
+        )
 
-        def __mappend__(self, other: T.Any) -> RE = _Ap(_Map(x => mappend$(x), self), _asRE(other))
+        def __mappend__(self, other: T.Any) -> RE = _Ap(
+            _Map(x => mappend$(x), self), _asRE(other)
+        )
 
         @staticmethod
         def __mempty__() -> RE = _Value(mempty)
@@ -83,7 +89,10 @@ def _asRE(re: T.Any) -> RE = re `asTypeOf` _Fail()
 def _in_order(greediness: Greediness, re: RE) -> RE[T.List[T.Any]] =
     """All of the results of repeating re."""
     # (each of them is kept with the ones before it, to add one in no time)
-    _Map(pairs => [*unfold(ident, pairs)][::-1], _Rep(greediness, (before, x) => (x, before), None, re))
+    _Map(
+        pairs => [*unfold(ident, pairs)][::-1],
+        _Rep(greediness, (before, x) => (x, before), None, re),
+    )
 
 
 # What to match:
@@ -124,7 +133,12 @@ def string[A](xs: A) -> RE[A] =
     _Literal(tuple(T.cast(T.Any, xs)), xs)
 
 
-def reFoldl[A, B](greediness: Greediness, func: (B, A) -> B, initial: B, re: RE[A]) -> RE[B] =
+def reFoldl[A, B](
+    greediness: Greediness,
+    func: (B, A) -> B,
+    initial: B,
+    re: RE[A],
+) -> RE[B] =
     """
     reFoldl :: Greediness -> (b -> a -> b) -> b -> RE s a -> RE s b
     -- re any number of times, with its results put together from the left
@@ -223,7 +237,15 @@ case def _parts:
     case(_Matched(matched)) = [_Position(), matched, _EndSlice()]
     case(_Alt(left, right)):
         first, second, end = object(), object(), object()
-        return [_Split(first, second), _Here(first), left, _Jump(end), _Here(second), right, _Here(end)]
+        return [
+            _Split(first, second),
+            _Here(first),
+            left,
+            _Jump(end),
+            _Here(second),
+            right,
+            _Here(end),
+        ]
     case(_Rep(greediness, func, initial, repeated)):
         loop, body, end = object(), object(), object()
         split = _Split(body, end) if greediness == Greedy() else _Split(end, body)
@@ -246,11 +268,19 @@ def _program(re: RE | _Step, *others: RE | _Step) -> T.List[_Step]:
             return (here, rest)
         return step(reduce((after, x) => (x, after), reversed(_parts(here)), rest))
 
-    steps = list(unfold(step, reduce((after, x) => (x, after), [_Accept(), *reversed(others), re], None)))
+    steps = list(
+        unfold(
+            step,
+            reduce((after, x) => (x, after), [_Accept(), *reversed(others), re], None),
+        )
+    )
     # (an address is the number of instructions, without the _Heres, before it)
     places = {
         id(found.address): i - n
-        for n, (i, found) in enumerate((i, one) for i, one in enumerate(steps) if one `isinstance` _Here)
+        for n,
+        (i, found) in enumerate(
+            (i, one) for i, one in enumerate(steps) if one `isinstance` _Here
+        )
     }
     return [_placed(places, one) for one in steps if not one `isinstance` _Here]
 
@@ -283,7 +313,12 @@ case def _done:
     case(_, _, _Known(stack)) = stack
 
 
-def _reached(program: T.List[_Step], between: _Between, index: int, threads: T.List[_Thread]) -> T.List[_Thread]:
+def _reached(
+    program: T.List[_Step],
+    between: _Between,
+    index: int,
+    threads: T.List[_Thread],
+) -> T.List[_Thread]:
     """
     Where these threads can get to without another symbol. Only the first to get
     to a place that takes one goes on there.
@@ -326,7 +361,9 @@ def _follow(
         case _DropNothing():
             result, stack = _made(between, ops)
             if result `isinstance` Just:
-                todo.append(_Thread(at + 1, (_Known((result.x, stack)), None), entered, start))
+                todo.append(
+                    _Thread(at + 1, (_Known((result.x, stack)), None), entered, start)
+                )
         case _Position():
             todo.append(_Thread(at + 1, (_Push(index), ops), entered, start))
         case _EndSlice():
@@ -398,13 +435,19 @@ def _search(
 ) -> _Found?:
     """What's found from a position on, given the threads that got there."""
     here = _reached(program, source.between, index, threads)
-    matched = [_Found(thread, index, rest) for thread in here if thread.at == len(program) - 1]
+    matched = [
+        _Found(thread, index, rest) for thread in here if thread.at == len(program) - 1
+    ]
     going, found = choose(matched, here, before)
     after = source.uncons(rest) if going else nothing
     match after:
         case Just((symbol, others)):
             left = list(flatten(map(_taken$(program, symbol), going)))
-            return _search(program, choose, source, index + 1, others, left, found) if left else found
+            return (
+                _search(program, choose, source, index + 1, others, left, found)
+                if left
+                else found
+            )
         case _:
             return found
 
@@ -419,7 +462,11 @@ def _whole(matched: T.List[_Found], here: T.List[_Thread], _before: _Found?) -> 
 
 def _first(matched: T.List[_Found], here: T.List[_Thread], before: _Found?) -> (T.List[_Thread]; _Found?) =
     """The first one that matched is preferred to all of the threads after it."""
-    (list(takewhile(thread => thread is not matched[0].thread, here)), matched[0]) if matched else (here, before)
+    (
+        (list(takewhile(thread => thread is not matched[0].thread, here)), matched[0])
+        if matched
+        else (here, before)
+    )
 
 
 def _longest(matched: T.List[_Found], here: T.List[_Thread], before: _Found?) -> (T.List[_Thread]; _Found?) =
@@ -440,10 +487,14 @@ def _infix(
         return (here, None)
     best = min(found, key=one => one.thread.start)
     # (a thread that hasn't begun would only begin after this one)
-    return ([t for t in here if t.start is not None and t.start <= best.thread.start], best)
+    return (
+        [t for t in here if t.start is not None and t.start <= best.thread.start], best
+    )
 
 
-def _result(source: _Input, found: _Found) -> T.Any = _made(source.between, found.thread.ops)[0]
+def _result(source: _Input, found: _Found) -> T.Any = _made(
+    source.between, found.thread.ops
+)[0]
 
 
 # Matching:
@@ -456,7 +507,11 @@ def \match[A](re: RE[A], xs: T.Any) -> Maybe[A]:
     """
     source = _sequence(xs)
     found = _begin(_program(_asRE(re)), _whole, source)
-    return Just(_result(source, found)) if found is not None and found.end == len(xs) else nothing
+    return (
+        Just(_result(source, found))
+        if found is not None and found.end == len(xs)
+        else nothing
+    )
 
 
 def (xs: T.Any) =~ (re: RE[T.Any]) -> Maybe[T.Any] =

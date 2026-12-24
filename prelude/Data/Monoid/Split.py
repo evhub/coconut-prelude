@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x520ee7b
+# __coconut_hash__ = 0xbe3ded7c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Monoid/Split.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -158,7 +158,8 @@ class _coconut_union_Split(_coconut.union_base, _coconut.typing.Generic[_coconut
                 _coconut_case_y_2 = self.after  #30 (line in Coconut source)
                 _coconut_case_before_2 = other.before  #30 (line in Coconut source)
                 _coconut_case_after_2 = other.after  #30 (line in Coconut source)
-                return Splits(mappend(mappend(_coconut_case_x_2, _coconut_case_y_2), _coconut_case_before_2), _coconut_case_after_2)  #30 (line in Coconut source)
+                return Splits(  #30 (line in Coconut source)
+                    mappend(mappend(_coconut_case_x_2, _coconut_case_y_2), _coconut_case_before_2), _coconut_case_after_2)  #31 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #25 (line in Coconut source)
     else:  #25 (line in Coconut source)
@@ -248,7 +249,8 @@ class _coconut_union_Split(_coconut.union_base, _coconut.typing.Generic[_coconut
                     before = _coconut_match_set_name_before  #30 (line in Coconut source)
                     after = _coconut_match_set_name_after  #30 (line in Coconut source)
 
-                    return Splits(mappend(mappend(x, y), before), after)  #30 (line in Coconut source)
+                    return Splits(  #30 (line in Coconut source)
+                        mappend(mappend(x, y), before), after)  #31 (line in Coconut source)
 
 
             if _coconut_match_check_0 is False:  #25 (line in Coconut source)
@@ -257,14 +259,14 @@ class _coconut_union_Split(_coconut.union_base, _coconut.typing.Generic[_coconut
 
 
 
-    @staticmethod  #32 (line in Coconut source)
-    def __mempty__() -> Split:  #33 (line in Coconut source)
-        return M(mempty)  #33 (line in Coconut source)
+    @staticmethod  #34 (line in Coconut source)
+    def __mempty__() -> Split:  #35 (line in Coconut source)
+        return M(mempty)  #35 (line in Coconut source)
 
 
-    @_coconut_tco  #35 (line in Coconut source)
-    def __act__(self: _coconut.typing.Union[M[_coconut_typevar_A_0], Splits[_coconut_typevar_A_0]], x: T.Any) -> T.Any:  # pyright: ignore[reportGeneralTypeIssues]  #35 (line in Coconut source)
-        return _coconut_tail_call_of(act)(unsplit(self), x)  #35 (line in Coconut source)
+    @_coconut_tco  #37 (line in Coconut source)
+    def __act__(self: _coconut.typing.Union[M[_coconut_typevar_A_0], Splits[_coconut_typevar_A_0]], x: T.Any) -> T.Any:  # pyright: ignore[reportGeneralTypeIssues]  #37 (line in Coconut source)
+        return _coconut_tail_call_of(act)(unsplit(self), x)  #37 (line in Coconut source)
 
 
 #: split :: Monoid m => Split m
@@ -347,80 +349,80 @@ else:  #17 (line in Coconut source)
     _coconut_union_Split.__union__ = _coconut_union_Split  #17 (line in Coconut source)
     Split = _coconut_union_Split  #17 (line in Coconut source)
 
-split = Splits(mempty, mempty)  #39 (line in Coconut source)
+split = Splits(mempty, mempty)  #41 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #42 (line in Coconut source)
-    _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #42 (line in Coconut source)
-    @_coconut_tco  #42 (line in Coconut source)
-    def unsplit(x: Split[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #42 (line in Coconut source)
+if TYPE_CHECKING:  #44 (line in Coconut source)
+    _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #44 (line in Coconut source)
+    @_coconut_tco  #44 (line in Coconut source)
+    def unsplit(x: Split[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #44 (line in Coconut source)
         """
     unsplit :: Semigroup m => Split m -> m
-    """  #42 (line in Coconut source)
+    """  #44 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #42 (line in Coconut source)
-            if _coconut.isinstance(x, M) or _coconut.isinstance(x, Splits):  #42 (line in Coconut source)
-                pass  #42 (line in Coconut source)
-            else:  #42 (line in Coconut source)
-                _coconut.match_must_be_total(x)  #42 (line in Coconut source)
-        if _coconut.isinstance(x, M):  #47 (line in Coconut source)
-            _coconut_case_x_3 = x.value  #47 (line in Coconut source)
-            return _coconut_case_x_3  #47 (line in Coconut source)
-        if _coconut.isinstance(x, Splits):  #48 (line in Coconut source)
-            before = x.before  #48 (line in Coconut source)
-            after = x.after  #48 (line in Coconut source)
-            return mappend(before, after)  #48 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #44 (line in Coconut source)
+            if _coconut.isinstance(x, M) or _coconut.isinstance(x, Splits):  #44 (line in Coconut source)
+                pass  #44 (line in Coconut source)
+            else:  #44 (line in Coconut source)
+                _coconut.match_must_be_total(x)  #44 (line in Coconut source)
+        if _coconut.isinstance(x, M):  #49 (line in Coconut source)
+            _coconut_case_x_3 = x.value  #49 (line in Coconut source)
+            return _coconut_case_x_3  #49 (line in Coconut source)
+        if _coconut.isinstance(x, Splits):  #50 (line in Coconut source)
+            before = x.before  #50 (line in Coconut source)
+            after = x.after  #50 (line in Coconut source)
+            return mappend(before, after)  #50 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #42 (line in Coconut source)
-else:  #42 (line in Coconut source)
-    @_coconut_tco  #42 (line in Coconut source)
-    @_coconut_match_params('1 x')  #45 (line in Coconut source)
-    def unsplit(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #42 (line in Coconut source)
+        raise _coconut.NotImplementedError  #44 (line in Coconut source)
+else:  #44 (line in Coconut source)
+    @_coconut_tco  #44 (line in Coconut source)
+    @_coconut_match_params('1 x')  #47 (line in Coconut source)
+    def unsplit(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #44 (line in Coconut source)
         """
     unsplit :: Semigroup m => Split m -> m
-    """  #42 (line in Coconut source)
+    """  #44 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #42 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #42 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #44 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #44 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #42 (line in Coconut source)
-        if not _coconut_match_check_1:  #47 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #47 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[0]  #47 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_16, M):  #47 (line in Coconut source)
-                    _coconut_match_temp_17 = _coconut_match_data_fields(_coconut_match_temp_16, M, 'M', 1)  #47 (line in Coconut source)
-                    if _coconut_match_temp_17 is not None:  #47 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_17[0]  #47 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #47 (line in Coconut source)
-                            _coconut_match_check_1 = True  #47 (line in Coconut source)
-            if _coconut_match_check_1:  #47 (line in Coconut source)
-                x = _coconut_match_set_name_x  #47 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #44 (line in Coconut source)
+        if not _coconut_match_check_1:  #49 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #49 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[0]  #49 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_16, M):  #49 (line in Coconut source)
+                    _coconut_match_temp_17 = _coconut_match_data_fields(_coconut_match_temp_16, M, 'M', 1)  #49 (line in Coconut source)
+                    if _coconut_match_temp_17 is not None:  #49 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_17[0]  #49 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #49 (line in Coconut source)
+                            _coconut_match_check_1 = True  #49 (line in Coconut source)
+            if _coconut_match_check_1:  #49 (line in Coconut source)
+                x = _coconut_match_set_name_x  #49 (line in Coconut source)
 
-                return x  #47 (line in Coconut source)
+                return x  #49 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #48 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #48 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[0]  #48 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_18, Splits):  #48 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_data_fields(_coconut_match_temp_18, Splits, 'Splits', 2)  #48 (line in Coconut source)
-                    if _coconut_match_temp_19 is not None:  #48 (line in Coconut source)
-                        _coconut_match_set_name_before = _coconut_match_temp_19[0]  #48 (line in Coconut source)
-                        _coconut_match_set_name_after = _coconut_match_temp_19[1]  #48 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #48 (line in Coconut source)
-                            _coconut_match_check_1 = True  #48 (line in Coconut source)
-            if _coconut_match_check_1:  #48 (line in Coconut source)
-                before = _coconut_match_set_name_before  #48 (line in Coconut source)
-                after = _coconut_match_set_name_after  #48 (line in Coconut source)
+        if not _coconut_match_check_1:  #50 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #50 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[0]  #50 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_18, Splits):  #50 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut_match_data_fields(_coconut_match_temp_18, Splits, 'Splits', 2)  #50 (line in Coconut source)
+                    if _coconut_match_temp_19 is not None:  #50 (line in Coconut source)
+                        _coconut_match_set_name_before = _coconut_match_temp_19[0]  #50 (line in Coconut source)
+                        _coconut_match_set_name_after = _coconut_match_temp_19[1]  #50 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #50 (line in Coconut source)
+                            _coconut_match_check_1 = True  #50 (line in Coconut source)
+            if _coconut_match_check_1:  #50 (line in Coconut source)
+                before = _coconut_match_set_name_before  #50 (line in Coconut source)
+                after = _coconut_match_set_name_after  #50 (line in Coconut source)
 
-                return _coconut_tail_call_of(mappend)(before, after)  #48 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #42 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def unsplit[A]:', _coconut_match_args, _coconut_match_kwargs)  #42 (line in Coconut source)
+                return _coconut_tail_call_of(mappend)(before, after)  #50 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #44 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def unsplit[A]:', _coconut_match_args, _coconut_match_kwargs)  #44 (line in Coconut source)
 
-__all__ = ["Split", "M", "Splits", "split", "unsplit"]  #51 (line in Coconut source)
+
+
+
+__all__ = ["Split", "M", "Splits", "split", "unsplit"]  #53 (line in Coconut source)

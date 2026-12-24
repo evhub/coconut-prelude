@@ -65,7 +65,9 @@ def test_cereal_format() -> None:
 ])
 def test_cereal_round_trips(tp: T.Any, x: T.Any) -> None:
     assert S.decode(tp, S.encode(x, tp)) == Right(x)
-    assert S.runGetState(S.get(tp), b"!" + S.encode(x, tp) + b"rest", 1) == Right((x, b"rest"))
+    assert S.runGetState(S.get(tp), b"!" + S.encode(x, tp) + b"rest", 1) == Right(
+        (x, b"rest")
+    )
 
 
 def test_cereal_errors() -> None:
@@ -74,7 +76,9 @@ def test_cereal_errors() -> None:
     assert S.runGet(S.label("a", S.label("b", S.getWord8)), b"") == Left(
         "too few bytes\nFrom:\tdemandInput\n\tb\n\ta\n\n"
     )
-    assert S.runGet(S.Get.__fail__("oh"), b"") == Left("Failed reading: oh\nEmpty call stack\n")
+    assert S.runGet(S.Get.__fail__("oh"), b"") == Left(
+        "Failed reading: oh\nEmpty call stack\n"
+    )
     assert T.cast(T.Any, S.decode(T.List[Celsius], size(1) + b"\x78")).x[0].degrees == 20
     assert S.runGet(S.expect(5), S.encode(5)) == Right(5)
     assert S.runGet(S.expect(5) `alt` S.expect(6), S.encode(6)) == Right(6)
@@ -87,13 +91,24 @@ def test_cereal_partial() -> None:
     pieces = [data_[i : i + 3] for i in range(0, len(data_), 3)]
 
     def fed(result: T.Any, piece: bytes) -> T.Any =
-        result.resume(piece) if result `isinstance` S.Partial else S.Done(result.value, result.rest + piece)
+        (
+            result.resume(piece)
+            if result `isinstance` S.Partial
+            else S.Done(result.value, result.rest + piece)
+        )
 
     assert reduce(fed, pieces, first) == S.Done([1.0, 2.0], b"rest")
     assert reduce(fed, pieces, first.__fmap__(sum)) == S.Done(3.0, b"rest")
     assert first.resume(b"") == S.Fail("too few bytes\nFrom:\tdemandInput\n\n", b"")
-    assert S.runGetLazyState(S.getWord16be, [b"\x01", b"\x02", b"\x03"]) == Right((258, b"\x03"))
-    assert S.runGet(S.ensure(2) `bind` (bs => S.uncheckedSkip(9).__fmap__(const(bs))), b"abc") == Right(b"abc")
+    assert S.runGetLazyState(S.getWord16be, [b"\x01", b"\x02", b"\x03"]) == Right(
+        (258, b"\x03")
+    )
+    assert (
+        S.runGet(
+            S.ensure(2) `bind` (bs => S.uncheckedSkip(9).__fmap__(const(bs))), b"abc"
+        )
+        == Right(b"abc")
+    )
     assert S.runGet(S.ensure(4), b"abc") `isinstance` Left
     assert S.runGet(S.uncheckedLookAhead(2) `bind` (bs => S.getBytes(3).__fmap__(more => (bs, more))), b"abc") == Right(
         (b"ab", b"abc")
@@ -101,17 +116,41 @@ def test_cereal_partial() -> None:
 
 
 @pytest.mark.parametrize("putter, getter, x", [
-    (S.putTwoOf(S.putWord8, S.putFloat32le), S.getTwoOf(S.getWord8, S.getFloat32le), (1, 0.5)),
+    (
+        S.putTwoOf(S.putWord8, S.putFloat32le),
+        S.getTwoOf(S.getWord8, S.getFloat32le),
+        (1, 0.5),
+    ),
     (S.putListOf(S.putWord16be), S.getListOf(S.getWord16be), [1, 2, 3]),
     (S.putSeqOf(S.putWord8), S.getSeqOf(S.getWord8), Seq(1, 2)),
-    (S.putIArrayOf(S.putWord8, S.putInt8), S.getIArrayOf(S.getWord8, S.getInt8), listArray((1, 3), [-1, 0, 1])),
-    (S.putTreeOf(S.putWord8), S.getTreeOf(S.getWord8), Node(1, [Node(2, []), Node(3, [Node(4, [])])])),
-    (S.putMapOf(S.putWord8, S.putWord8), S.getMapOf(S.getWord8, S.getWord8), {2: 3, 1: 4}),
+    (
+        S.putIArrayOf(S.putWord8, S.putInt8),
+        S.getIArrayOf(S.getWord8, S.getInt8),
+        listArray((1, 3), [-1, 0, 1]),
+    ),
+    (
+        S.putTreeOf(S.putWord8),
+        S.getTreeOf(S.getWord8),
+        Node(1, [Node(2, []), Node(3, [Node(4, [])])]),
+    ),
+    (
+        S.putMapOf(S.putWord8, S.putWord8),
+        S.getMapOf(S.getWord8, S.getWord8),
+        {2: 3, 1: 4},
+    ),
     (S.putSetOf(S.putWord8), S.getSetOf(S.getWord8), frozenset((3, 1))),
     (S.putMaybeOf(S.putWord8), S.getMaybeOf(S.getWord8), Just(1)),
     (S.putMaybeOf(S.putWord8), S.getMaybeOf(S.getWord8), nothing),
-    (S.putEitherOf(S.putWord8, S.putInt8), S.getEitherOf(S.getWord8, S.getInt8), Left(1)),
-    (S.putEitherOf(S.putWord8, S.putInt8), S.getEitherOf(S.getWord8, S.getInt8), Right(-1)),
+    (
+        S.putEitherOf(S.putWord8, S.putInt8),
+        S.getEitherOf(S.getWord8, S.getInt8),
+        Left(1),
+    ),
+    (
+        S.putEitherOf(S.putWord8, S.putInt8),
+        S.getEitherOf(S.getWord8, S.getInt8),
+        Right(-1),
+    ),
 ])
 def test_cereal_containers(putter: T.Any, getter: T.Any, x: T.Any) -> None:
     assert S.runGet(getter, S.runPut(putter(x))) == Right(x)
@@ -120,12 +159,22 @@ def test_cereal_containers(putter: T.Any, getter: T.Any, x: T.Any) -> None:
 def test_cereal_nested() -> None:
     nested = S.putNested(S.putWord8, S.putWord16be(258))
     assert S.runPut(nested) == b"\x02\x01\x02"
-    assert S.runGet(S.getNested(S.getWord8, S.getWord16be), b"\x02\x01\x02") == Right(258)
-    assert S.runGet(S.getNested(S.getWord8, S.getWord8), b"\x02\x01\x02") `isinstance` Left
-    assert S.runPut(S.putMapOf(S.putWord8, S.putWord8)({2: 3, 1: 4})) == size(2) + b"\x01\x04\x02\x03"
+    assert S.runGet(S.getNested(S.getWord8, S.getWord16be), b"\x02\x01\x02") == Right(
+        258
+    )
+    assert (
+        S.runGet(S.getNested(S.getWord8, S.getWord8), b"\x02\x01\x02") `isinstance` Left
+    )
+    assert (
+        S.runPut(S.putMapOf(S.putWord8, S.putWord8)({2: 3, 1: 4}))
+        == size(2) + b"\x01\x04\x02\x03"
+    )
     assert S.runPutMBuilder(S.putWord8(1).__fmap__(const("x")))[1].build() == b"\x01"
     many = [*range(20_000)]
-    assert S.runGet(S.getListOf(S.getWord16be), S.runPut(S.putListOf(S.putWord16be)(many))) == Right(many)
+    assert (
+        S.runGet(S.getListOf(S.getWord16be), S.runPut(S.putListOf(S.putWord16be)(many)))
+        == Right(many)
+    )
 
 
 # cassava:
@@ -146,7 +195,9 @@ def _fed_one(sofar: (T.List[T.Any]; T.Any), piece: T.Any) -> (T.List[T.Any]; T.A
         after = sofar[1].feed(piece)
 
 
-def split(n: int, xs: T.Any) -> T.List[T.Any] = [xs[i : i + n] for i in range(0, len(xs), n)] + [xs[:0]]
+def split(n: int, xs: T.Any) -> T.List[T.Any] = (
+    [xs[i : i + n] for i in range(0, len(xs), n)] + [xs[:0]]
+)
 
 
 TEXT = 'name,age\r\n"Ada ""L"", x",36\r\n\r\n"two\r\nlines",41\nZo\xeb,5\rlast,6'
@@ -165,7 +216,11 @@ def test_csv_incremental(n: int, text: T.Any) -> None:
 
 
 def after_header(parser: T.Any, pieces: T.List[T.Any]) -> (T.Any; T.List[T.Any]) =
-    (parser, pieces) if not parser `isinstance` I.PartialH else after_header(parser.feed(pieces[0]), pieces[1:])
+    (
+        (parser, pieces)
+        if not parser `isinstance` I.PartialH
+        else after_header(parser.feed(pieces[0]), pieces[1:])
+    )
 
 
 @pytest.mark.parametrize("n", [1, 4, 1000])
@@ -190,7 +245,11 @@ def test_csv_incremental_gives_records_early() -> None:
 
 def test_csv_incremental_errors() -> None:
     bad = fed(I.decode(Row, I.NoHeader()), ['a,1\n"b', ",2\n", ""])
-    assert bad[0] == [Right(("a", 1))] and bad[1] `isinstance` I.Fail and bad[1].msg.startswith("parse error")
+    assert (
+        bad[0] == [Right(("a", 1))]
+        and bad[1] `isinstance` I.Fail
+        and bad[1].msg.startswith("parse error")
+    )
     header_ = T.cast(T.Any, I.decodeHeader())
     assert header_.feed("a;b\nrest") == I.DoneH(["a;b"], b"rest")
     semicolons = T.cast(T.Any, I.decodeHeaderWith(Csv.DecodeOptions(";")))
@@ -202,11 +261,17 @@ def test_csv_incremental_errors() -> None:
 
 def test_csv_incremental_encoding() -> None:
     rows = [("a", 1), ("b,", 2)]
-    assert I.encode(mconcat(map(I.encodeRecord, rows))) == Csv.encode(rows) == b'a,1\r\n"b,",2\r\n'
+    assert (
+        I.encode(mconcat(map(I.encodeRecord, rows)))
+        == Csv.encode(rows)
+        == b'a,1\r\n"b,",2\r\n'
+    )
     people = [Person("a", 1), Person("b", 2)]
     named = I.encodeNamedRecord(people[0]) <> I.encodeNamedRecord(people[1])
     assert I.encodeByName(["age", "name"], named) == b"age,name\r\n1,a\r\n2,b\r\n"
     assert I.encodeDefaultOrderedByName(named) == b"name,age\r\na,1\r\nb,2\r\n"
-    assert named == I.NamedBuilder(tuple(people)) and hash(named) == hash(I.NamedBuilder(tuple(people)))
+    assert named == I.NamedBuilder(tuple(people)) and hash(named) == hash(
+        I.NamedBuilder(tuple(people))
+    )
     many = reduce((b, i) => b <> I.encodeRecord([i]), range(20_000), I.Builder(()))
     assert I.encode(many).count(b"\n") == 20_000

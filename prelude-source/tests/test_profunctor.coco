@@ -38,7 +38,9 @@ def test_functions():
     assert uncurry_(x => y => x + y)((1, 2)) == 3
     assert strong((x, y) => (x, y), x => x * 10)(3) == (3, 30)
     assert [left_(x => x + 1)(e) for e in [Left(1), Right("a")]] == [Left(2), Right("a")]
-    assert [right_(x => x + 1)(e) for e in [Left("a"), Right(1)]] == [Left("a"), Right(2)]
+    assert [right_(x => x + 1)(e) for e in [Left("a"), Right(1)]] == [
+        Left("a"), Right(2)
+    ]
     assert closed(x => x + 1)(x => x * 2)(5) == 11
     assert curry_(def ((x, y)) => x - y)(10)(3) == 7
     assert map_(x => x + 1)([1, 2]) == [2, 3]
@@ -64,7 +66,9 @@ def test_star():
         Just(Left("l")),
     ]
     # traversing with a Star is traverse: one failure fails the whole thing
-    assert [traverseP(star)(xs) for xs in [[1, 2, 4], [1, 0]]] == [Just([1.0, 0.5, 0.25]), nothing]
+    assert [traverseP(star)(xs) for xs in [[1, 2, 4], [1, 0]]] == [
+        Just([1.0, 0.5, 0.25]), nothing
+    ]
     assert traverseP(star)([]) `asTypeOf` nothing == Just([])
     assert wander(both, star)((2, 4)) == Just((0.5, 0.25))
 

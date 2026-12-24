@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd9c0a7e6
+# __coconut_hash__ = 0xed74e0ee
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_read_types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -214,65 +214,68 @@ def test_containers() -> None:  #23 (line in Coconut source)
     assert read("[1,2]", T.Tuple[int, ...]) == (1, 2)  #26 (line in Coconut source)
     assert show(read("fromList [1,2]", T.Set[float])) == show({1.0, 2.0})  #27 (line in Coconut source)
     _coconut_type_expr_0 = lambda: not TYPE_CHECKING and T.Dict[str, _coconut.typing.Sequence[float]]  #28 (line in Coconut source)
-    assert show(read('fromList [("a",[1])]', _coconut.Annotated['T.Dict[str, _coconut.typing.Sequence[float]]', _coconut_type_expr_0])) == 'fromList [("a",[1.0])]'  #28 (line in Coconut source)
-    assert read("fromList [(1,2)]", Edges) == frozenset({(1, 2)})  #29 (line in Coconut source)
-    assert read("fromList []", frozenset) == frozenset()  #30 (line in Coconut source)
+    assert (  #28 (line in Coconut source)
+        show(read('fromList [("a",[1])]', _coconut.Annotated['T.Dict[str, _coconut.typing.Sequence[float]]', _coconut_type_expr_0]))  #29 (line in Coconut source)
+        == 'fromList [("a",[1.0])]')  #30 (line in Coconut source)
+    assert read("fromList [(1,2)]", Edges) == frozenset({(1, 2)})  #32 (line in Coconut source)
+    assert read("fromList []", frozenset) == frozenset()  #33 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_containers)  #23 (line in Coconut source)
 
 
-def test_tuples_and_aliases() -> None:  #33 (line in Coconut source)
-    assert show(read("(1,2)", Pair[float])) == "(1.0,2.0)"  #34 (line in Coconut source)
-    assert readMaybe("(1,2,3)", Pair[float]) == nothing  #35 (line in Coconut source)
-    assert readMaybe('(1,"a")', Pair[int]) == nothing  #36 (line in Coconut source)
+def test_tuples_and_aliases() -> None:  #36 (line in Coconut source)
+    assert show(read("(1,2)", Pair[float])) == "(1.0,2.0)"  #37 (line in Coconut source)
+    assert readMaybe("(1,2,3)", Pair[float]) == nothing  #38 (line in Coconut source)
+    assert readMaybe('(1,"a")', Pair[int]) == nothing  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_tuples_and_aliases)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_tuples_and_aliases)  #36 (line in Coconut source)
 
 
-def test_data_types() -> None:  #39 (line in Coconut source)
-    assert show(read("Just 3", Maybe[float])) == "Just 3.0"  #40 (line in Coconut source)
-    _coconut_type_expr_1 = lambda: not TYPE_CHECKING and Maybe[_coconut.typing.Sequence[Either[int, str]]]  #41 (line in Coconut source)
-    assert read("Just [Left 1]", _coconut.Annotated['Maybe[_coconut.typing.Sequence[Either[int, str]]]', _coconut_type_expr_1]) == Just([Left(1),])  #41 (line in Coconut source)
-    _coconut_type_expr_2 = lambda: not TYPE_CHECKING and Maybe[_coconut.typing.Sequence[Either[int, str]]]  #42 (line in Coconut source)
-    assert readMaybe("Just [Right 1]", _coconut.Annotated['Maybe[_coconut.typing.Sequence[Either[int, str]]]', _coconut_type_expr_2]) == nothing  #42 (line in Coconut source)
-    assert read("Nothing", Maybe[int]) == nothing  #43 (line in Coconut source)
-    assert show(read("Circle 1", Shape)) == "Circle 1.0"  #44 (line in Coconut source)
-    assert show(read("Polygon [(0,1)] 2", Shape[float])) == "Polygon [(0.0,1.0)] 2.0"  #45 (line in Coconut source)
-    assert readMaybe("Circle 1", Maybe[int]) == nothing  #46 (line in Coconut source)
+def test_data_types() -> None:  #42 (line in Coconut source)
+    assert show(read("Just 3", Maybe[float])) == "Just 3.0"  #43 (line in Coconut source)
+    _coconut_type_expr_1 = lambda: not TYPE_CHECKING and Maybe[_coconut.typing.Sequence[Either[int, str]]]  #44 (line in Coconut source)
+    assert read("Just [Left 1]", _coconut.Annotated['Maybe[_coconut.typing.Sequence[Either[int, str]]]', _coconut_type_expr_1]) == Just([Left(1),])  #44 (line in Coconut source)
+    _coconut_type_expr_2 = lambda: not TYPE_CHECKING and Maybe[_coconut.typing.Sequence[Either[int, str]]]  #45 (line in Coconut source)
+    assert readMaybe("Just [Right 1]", _coconut.Annotated['Maybe[_coconut.typing.Sequence[Either[int, str]]]', _coconut_type_expr_2]) == nothing  #45 (line in Coconut source)
+    assert read("Nothing", Maybe[int]) == nothing  #46 (line in Coconut source)
+    assert show(read("Circle 1", Shape)) == "Circle 1.0"  #47 (line in Coconut source)
+    assert show(read("Polygon [(0,1)] 2", Shape[float])) == "Polygon [(0.0,1.0)] 2.0"  #48 (line in Coconut source)
+    assert readMaybe("Circle 1", Maybe[int]) == nothing  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_data_types)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_data_types)  #42 (line in Coconut source)
 
 
-def test_numbers() -> None:  #49 (line in Coconut source)
-    _coconut_type_expr_3 = lambda: not TYPE_CHECKING and _coconut.typing.Sequence[Fraction]  #50 (line in Coconut source)
-    assert read("[1,2]", _coconut.Annotated['_coconut.typing.Sequence[Fraction]', _coconut_type_expr_3]) == [Fraction(1), Fraction(2)]  #50 (line in Coconut source)
-    assert readMaybe("True", int) == nothing  #51 (line in Coconut source)
-    assert readMaybe("1.5", int) == nothing  #52 (line in Coconut source)
+def test_numbers() -> None:  #52 (line in Coconut source)
+    _coconut_type_expr_3 = lambda: not TYPE_CHECKING and _coconut.typing.Sequence[Fraction]  #53 (line in Coconut source)
+    assert read("[1,2]", _coconut.Annotated['_coconut.typing.Sequence[Fraction]', _coconut_type_expr_3]) == [Fraction(1), Fraction(2)]  #53 (line in Coconut source)
+    assert readMaybe("True", int) == nothing  #54 (line in Coconut source)
+    assert readMaybe("1.5", int) == nothing  #55 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_numbers)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_numbers)  #52 (line in Coconut source)
 
 
-def test_unions() -> None:  #55 (line in Coconut source)
-    _coconut_type_expr_4 = lambda: not TYPE_CHECKING and _coconut.typing.Union[int, str]  #56 (line in Coconut source)
-    assert type_parts(_coconut.Annotated['_coconut.typing.Union[int, str]', _coconut_type_expr_4]) == (T.Union, (int, str))  #56 (line in Coconut source)
-    _coconut_type_expr_5 = lambda: not TYPE_CHECKING and _coconut.typing.Sequence[(_coconut.typing.Union[int, str])]  #57 (line in Coconut source)
-    assert read('[1,"a"]', _coconut.Annotated['_coconut.typing.Sequence[(_coconut.typing.Union[int, str])]', _coconut_type_expr_5]) == [1, "a"]  #57 (line in Coconut source)
-    _coconut_type_expr_6 = lambda: not TYPE_CHECKING and _coconut.typing.Union[float, int]  #58 (line in Coconut source)
-    assert show(read("1", _coconut.Annotated['_coconut.typing.Union[float, int]', _coconut_type_expr_6])) == "1"  #58 (line in Coconut source)
-    _coconut_type_expr_7 = lambda: not TYPE_CHECKING and _coconut.typing.Union[float, str]  #59 (line in Coconut source)
-    assert show(read("1", _coconut.Annotated['_coconut.typing.Union[float, str]', _coconut_type_expr_7])) == "1.0"  #59 (line in Coconut source)
-    _coconut_type_expr_8 = lambda: not TYPE_CHECKING and _coconut.typing.Union[int, str]  #60 (line in Coconut source)
-    assert readMaybe("[]", _coconut.Annotated['_coconut.typing.Union[int, str]', _coconut_type_expr_8]) == nothing  #60 (line in Coconut source)
+def test_unions() -> None:  #58 (line in Coconut source)
+    _coconut_type_expr_4 = lambda: not TYPE_CHECKING and _coconut.typing.Union[int, str]  #59 (line in Coconut source)
+    assert type_parts(_coconut.Annotated['_coconut.typing.Union[int, str]', _coconut_type_expr_4]) == (T.Union, (int, str))  #59 (line in Coconut source)
+    _coconut_type_expr_5 = lambda: not TYPE_CHECKING and _coconut.typing.Sequence[(_coconut.typing.Union[int, str])]  #60 (line in Coconut source)
+    assert read('[1,"a"]', _coconut.Annotated['_coconut.typing.Sequence[(_coconut.typing.Union[int, str])]', _coconut_type_expr_5]) == [1, "a"]  #60 (line in Coconut source)
+    _coconut_type_expr_6 = lambda: not TYPE_CHECKING and _coconut.typing.Union[float, int]  #61 (line in Coconut source)
+    assert show(read("1", _coconut.Annotated['_coconut.typing.Union[float, int]', _coconut_type_expr_6])) == "1"  #61 (line in Coconut source)
+    _coconut_type_expr_7 = lambda: not TYPE_CHECKING and _coconut.typing.Union[float, str]  #62 (line in Coconut source)
+    assert show(read("1", _coconut.Annotated['_coconut.typing.Union[float, str]', _coconut_type_expr_7])) == "1.0"  #62 (line in Coconut source)
+    _coconut_type_expr_8 = lambda: not TYPE_CHECKING and _coconut.typing.Union[int, str]  #63 (line in Coconut source)
+    assert readMaybe("[]", _coconut.Annotated['_coconut.typing.Union[int, str]', _coconut_type_expr_8]) == nothing  #63 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unions)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unions)  #58 (line in Coconut source)
 
 
-def test_errors() -> None:  #63 (line in Coconut source)
-    assert readEither("[1,True]", T.List[int]) == Left("Prelude.read: no parse (expected int but got True)")  #64 (line in Coconut source)
+def test_errors() -> None:  #66 (line in Coconut source)
+    assert readEither("[1,True]", T.List[int]) == Left(  #67 (line in Coconut source)
+        "Prelude.read: no parse (expected int but got True)")  #68 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_errors)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_errors)  #66 (line in Coconut source)

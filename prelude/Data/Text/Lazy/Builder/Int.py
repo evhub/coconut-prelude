@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5267b0a1
+# __coconut_hash__ = 0x179c4ca2
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Data/Text/Lazy/Builder/Int.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -105,14 +105,14 @@ def hexadecimal(n: int) -> Builder:  #16 (line in Coconut source)
     hexadecimal :: Integral a => a -> Builder
     -- in lowercase; n can't be negative
     """  #20 (line in Coconut source)
-    if n >= 0:  #21 (line in Coconut source)
-        return _coconut_tail_call_of(Builder)(f"{n:x}")  #21 (line in Coconut source)
-    return _coconut_tail_call_of(error)("Data.Text.Lazy.Builder.Int.hexadecimal: applied to negative number")  #21 (line in Coconut source)
+    if n >= 0:  #23 (line in Coconut source)
+        return _coconut_tail_call_of(Builder)(f"{n:x}")  #22 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Data.Text.Lazy.Builder.Int.hexadecimal: applied to negative number")  #24 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hexadecimal)  #16 (line in Coconut source)
 
 
-__all__ = [  #24 (line in Coconut source)
-    "decimal",  #25 (line in Coconut source)
-    "hexadecimal"]  #26 (line in Coconut source)
+__all__ = [  #28 (line in Coconut source)
+    "decimal",  #29 (line in Coconut source)
+    "hexadecimal"]  #30 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf3381c2e
+# __coconut_hash__ = 0x814f83c6
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Development/Shake/Internal/Rules/Directory.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -241,7 +241,8 @@ class GetDirectoryContentsQ(_coconut.typing.NamedTuple("GetDirectoryContentsQ", 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('path',))  #45 (line in Coconut source)
 
-class GetDirectoryFilesQ(_coconut.typing.NamedTuple("GetDirectoryFilesQ", [("path", 'str'), ("patterns", 'T.Tuple[str, ...]')]), RuleResult[T.List[str]]):  #48 (line in Coconut source)
+class GetDirectoryFilesQ(_coconut.typing.NamedTuple("GetDirectoryFilesQ", [("path", 'str'), ("patterns", 'T.Tuple[str, ...]')]),  #48 (line in Coconut source)
+    RuleResult[T.List[str]]):  #51 (line in Coconut source)
     __slots__ = ()  #48 (line in Coconut source)
     _coconut_is_data = True  #48 (line in Coconut source)
     __match_args__ = ('path', 'patterns')  #48 (line in Coconut source)
@@ -264,353 +265,378 @@ class GetDirectoryFilesQ(_coconut.typing.NamedTuple("GetDirectoryFilesQ", [("pat
         if _coconut.namedtuple_fields_use_overrides: (path, patterns,) = _coconut.data_field_getters(2)  #48 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
 
-    def __show__(self) -> str:  #49 (line in Coconut source)
-        return f"getDirectoryFiles {self.path} [{' '.join(self.patterns)}]"  #49 (line in Coconut source)
+    def __show__(self) -> str:  #52 (line in Coconut source)
+        return (f"getDirectoryFiles {self.path} [{' '.join(self.patterns)}]")  #53 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('path', 'patterns'))  #49 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('path', 'patterns'))  #52 (line in Coconut source)
 
-class GetDirectoryDirsQ(_coconut.typing.NamedTuple("GetDirectoryDirsQ", [("path", 'str')]), RuleResult[T.List[str]]):  #52 (line in Coconut source)
-    __slots__ = ()  #52 (line in Coconut source)
-    _coconut_is_data = True  #52 (line in Coconut source)
-    __match_args__ = ('path',)  #52 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #52 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #52 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #52 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #52 (line in Coconut source)
-    def __eq__(self, other):  #52 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #52 (line in Coconut source)
-    def __hash__(self):  #52 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #52 (line in Coconut source)
-    if not TYPE_CHECKING:  #52 (line in Coconut source)
-        path: str  #52 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #52 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #52 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #52 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #52 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #52 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #52 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #52 (line in Coconut source)
+class GetDirectoryDirsQ(_coconut.typing.NamedTuple("GetDirectoryDirsQ", [("path", 'str')]), RuleResult[T.List[str]]):  #57 (line in Coconut source)
+    __slots__ = ()  #57 (line in Coconut source)
+    _coconut_is_data = True  #57 (line in Coconut source)
+    __match_args__ = ('path',)  #57 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #57 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #57 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #57 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #57 (line in Coconut source)
+    def __eq__(self, other):  #57 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #57 (line in Coconut source)
+    def __hash__(self):  #57 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #57 (line in Coconut source)
+    if not TYPE_CHECKING:  #57 (line in Coconut source)
+        path: str  #57 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #57 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #57 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #57 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #57 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #57 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #57 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #57 (line in Coconut source)
 
-    def __show__(self) -> str:  #53 (line in Coconut source)
-        return f"getDirectoryDirs {self.path}"  #53 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('path',))  #53 (line in Coconut source)
-
-def _contents(path: str) -> T.List[str]:  #56 (line in Coconut source)
-    return sorted(_os.listdir(path or "."))  #56 (line in Coconut source)
+    def __show__(self) -> str:  #58 (line in Coconut source)
+        return f"getDirectoryDirs {self.path}"  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_contents)  #56 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('path',))  #58 (line in Coconut source)
+
+def _contents(path: str) -> T.List[str]:  #61 (line in Coconut source)
+    return sorted(_os.listdir(path or "."))  #61 (line in Coconut source)
 
 
-def _directories(path: str) -> T.List[str]:  #59 (line in Coconut source)
-    return [name for name in _contents(path) if _os.path.isdir(_os.path.join(path, name))]  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_contents)  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_directories)  #59 (line in Coconut source)
+def _directories(path: str) -> T.List[str]:  #64 (line in Coconut source)
+    return [name for name in _contents(path) if _os.path.isdir(_os.path.join(path, name))]  #65 (line in Coconut source)
 
 
-def _files(root: str, directory: str, found: Walk) -> T.List[str]:  #63 (line in Coconut source)
-    _coconut_where_inside_0 = (lambda name: f"{directory}/{name}" if directory else name)  #69 (line in Coconut source)
-    _coconut_where_files_0, _coconut_where_directories_0 = _step(_os.path.join(root, directory), found)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_directories)  #64 (line in Coconut source)
 
 
-    return (  #64 (line in Coconut source)
-        [path for path in map(_coconut_where_inside_0, _coconut_where_files_0) if _os.path.isfile(_os.path.join(root, path))]  #65 (line in Coconut source)
-        + [path for name, rest in _coconut_where_directories_0 if _os.path.isdir(_os.path.join(root, _coconut_where_inside_0(name)))  #66 (line in Coconut source)
-           for path in _files(root, _coconut_where_inside_0(name), rest)])  #67 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_files)  #63 (line in Coconut source)
+def _files(root: str, directory: str, found: Walk) -> T.List[str]:  #68 (line in Coconut source)
+    _coconut_where_inside_0 = (lambda name: f"{directory}/{name}" if directory else name)  #74 (line in Coconut source)
+    _coconut_where_files_0, _coconut_where_directories_0 = _step(_os.path.join(root, directory), found)  #75 (line in Coconut source)
 
 
-@_coconut_tco  #73 (line in Coconut source)
-def _step(directory: str, found: Walk) -> (_coconut.typing.Tuple[T.List[str], T.List[(_coconut.typing.Tuple[str, Walk])]]):  #73 (line in Coconut source)
-    return _coconut_tail_call_of(found.matching)(_contents(directory) if found.names is None else found.names)  #74 (line in Coconut source)
+    return (  #69 (line in Coconut source)
+        [path for path in map(_coconut_where_inside_0, _coconut_where_files_0) if _os.path.isfile(_os.path.join(root, path))]  #70 (line in Coconut source)
+        + [path for name, rest in _coconut_where_directories_0 if _os.path.isdir(_os.path.join(root, _coconut_where_inside_0(name)))  #71 (line in Coconut source)
+           for path in _files(root, _coconut_where_inside_0(name), rest)])  #72 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_files)  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_step)  #73 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def _step(directory: str, found: Walk) -> (_coconut.typing.Tuple[T.List[str], T.List[(_coconut.typing.Tuple[str, Walk])]]):  #78 (line in Coconut source)
+    return _coconut_tail_call_of(found.matching)(_contents(directory) if found.names is None else found.names)  #79 (line in Coconut source)
 
 
-@_coconut_tco  #77 (line in Coconut source)
-def getDirectoryFilesIO(root: str, patterns: _coconut.typing.Iterable[FilePattern]) -> IO[T.List[str]]:  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_step)  #78 (line in Coconut source)
+
+
+@_coconut_tco  #82 (line in Coconut source)
+def getDirectoryFilesIO(root: str, patterns: _coconut.typing.Iterable[FilePattern]) -> IO[T.List[str]]:  #82 (line in Coconut source)
     """
     getDirectoryFilesIO :: FilePath -> [FilePattern] -> IO [FilePath]
-    """  #80 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _files(root, "", walk(patterns)[1]))  #81 (line in Coconut source)
+    """  #85 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _files(root, "", walk(patterns)[1]))  #86 (line in Coconut source)
 
 
 # Their rules, which always find out again, but only count as changed if the
 #  answer is different:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getDirectoryFilesIO)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getDirectoryFilesIO)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #88 (line in Coconut source)
-def _query_rule(tp: type, get: _coconut.typing.Callable[..., T.Any], ask: _coconut.typing.Callable[[T.Any], T.Any], witness: _coconut.typing.Callable[[T.Any], bytes]) -> Rules[Unit]:  #88 (line in Coconut source)
-    return _coconut_tail_call_of(addBuiltinRuleEx)(  #89 (line in Coconut source)
-        tp,  #90 (line in Coconut source)
-        BinaryOp(_put_fields, lambda data: get(*_json.loads(data))),  #91 (line in Coconut source)
-        lambda key, old: (fmap)(lambda new: nothing if new == old else Just(repr(new)), IO(lambda: ask(key))),  #92 (line in Coconut source)
-        lambda _, value: Just(witness(value)),  #93 (line in Coconut source)
-        lambda key, old, _: (fmap)(_coconut_partial(_answered, witness, old), liftAction(IO(lambda: ask(key)))))  #94 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def _query_rule(  #93 (line in Coconut source)
+    tp: type,  #94 (line in Coconut source)
+    get: _coconut.typing.Callable[..., T.Any],  #95 (line in Coconut source)
+    ask: _coconut.typing.Callable[[T.Any], T.Any],  #96 (line in Coconut source)
+    witness: _coconut.typing.Callable[[T.Any], bytes]  #97 (line in Coconut source)
+    ) -> Rules[Unit]:  #98 (line in Coconut source)
+    return _coconut_tail_call_of(addBuiltinRuleEx)(  #99 (line in Coconut source)
+        tp,  #100 (line in Coconut source)
+        BinaryOp(_put_fields, lambda data: get(*_json.loads(data))),  #101 (line in Coconut source)
+        lambda key, old: (fmap)(  #102 (line in Coconut source)
+            lambda new: nothing if new == old else Just(repr(new)),  #103 (line in Coconut source)
+        IO(lambda: ask(key))),  #102 (line in Coconut source)
+        lambda _, value: Just(witness(value)),  #105 (line in Coconut source)
+        lambda key, old, _: (fmap)(  #106 (line in Coconut source)
+            _coconut_partial(_answered, witness, old),  #107 (line in Coconut source)
+        liftAction(IO(lambda: ask(key)))))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_query_rule)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_query_rule)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #98 (line in Coconut source)
-def _put_fields(key: T.Any) -> bytes:  #98 (line in Coconut source)
-    return _coconut_tail_call_of(_json.dumps(tuple(key)).encode)("utf-8")  #98 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def _put_fields(key: T.Any) -> bytes:  #112 (line in Coconut source)
+    return _coconut_tail_call_of(_json.dumps(tuple(key)).encode)("utf-8")  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_fields)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_fields)  #112 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
-def _answered(witness: _coconut.typing.Callable[[T.Any], bytes], old: Maybe[bytes], new: T.Any) -> RunResult[T.Any]:  #101 (line in Coconut source)
-    _coconut_where_kept_0 = witness(new)  #103 (line in Coconut source)
+@_coconut_tco  #115 (line in Coconut source)
+def _answered(  #115 (line in Coconut source)
+    witness: _coconut.typing.Callable[[T.Any], bytes],  #116 (line in Coconut source)
+    old: Maybe[bytes],  #117 (line in Coconut source)
+    new: T.Any  #118 (line in Coconut source)
+    ) -> RunResult[T.Any]:  #119 (line in Coconut source)
+    _coconut_where_kept_0 = witness(new)  #121 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(RunResult)(ChangedNothing() if old == Just(_coconut_where_kept_0) else ChangedRecomputeDiff(), _coconut_where_kept_0, new)  #102 (line in Coconut source)
+    return _coconut_tail_call_of(RunResult)(ChangedNothing() if old == Just(_coconut_where_kept_0) else ChangedRecomputeDiff(), _coconut_where_kept_0, new)  #120 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_answered)  #101 (line in Coconut source)
-
-
-@_coconut_tco  #106 (line in Coconut source)
-def _shown(value: T.Any) -> bytes:  #106 (line in Coconut source)
-    return _coconut_tail_call_of(repr(value).encode)("utf-8", "surrogateescape")  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_answered)  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown)  #106 (line in Coconut source)
+@_coconut_tco  #124 (line in Coconut source)
+def _shown(value: T.Any) -> bytes:  #124 (line in Coconut source)
+    return _coconut_tail_call_of(repr(value).encode)("utf-8", "surrogateescape")  #124 (line in Coconut source)
 
 
-@_coconut_tco  #109 (line in Coconut source)
-def _hashed(value: T.Any) -> bytes:  #109 (line in Coconut source)
-    return _coconut_tail_call_of(_hashlib.blake2b(_shown(value), digest_size=16).digest)()  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown)  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hashed)  #109 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
+def _hashed(value: T.Any) -> bytes:  #127 (line in Coconut source)
+    return _coconut_tail_call_of(_hashlib.blake2b(  #127 (line in Coconut source)
+        _shown(value), digest_size=16  #128 (line in Coconut source)
+        ).digest)()  #129 (line in Coconut source)
 
 
-def _get_files_q(path: str, patterns: T.List[str]) -> GetDirectoryFilesQ:  #112 (line in Coconut source)
-    return GetDirectoryFilesQ(path, tuple(patterns))  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hashed)  #127 (line in Coconut source)
+
+
+def _get_files_q(path: str, patterns: T.List[str]) -> GetDirectoryFilesQ:  #132 (line in Coconut source)
+    return (GetDirectoryFilesQ(path, tuple(patterns)))  #133 (line in Coconut source)
 
 
 #: defaultRuleDirectory :: Rules ()
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_files_q)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_files_q)  #132 (line in Coconut source)
 
 
-defaultRuleDirectory: Rules[Unit] = (  #116 (line in Coconut source)
-    (seqM)(  #124 (line in Coconut source)
-    (seqM)(  #121 (line in Coconut source)
-    (seqM)(  #120 (line in Coconut source)
-    (seqM)(  #119 (line in Coconut source)
-    (seqM)(  #118 (line in Coconut source)
-    _query_rule(DoesFileExistQ, DoesFileExistQ, (lambda key: _os.path.isfile(key.path)), _shown),  #117 (line in Coconut source)
-    _query_rule(DoesDirectoryExistQ, DoesDirectoryExistQ, (lambda key: _os.path.isdir(key.path)), _shown)),  #118 (line in Coconut source)
-    _query_rule(GetEnvQ, GetEnvQ, (lambda key: _environment(key.name)), _hashed)),  #119 (line in Coconut source)
-    _query_rule(GetDirectoryContentsQ, GetDirectoryContentsQ, (lambda key: _contents(key.path)), _hashed)),  #120 (line in Coconut source)
-    _query_rule(  #121 (line in Coconut source)
-        GetDirectoryFilesQ, _get_files_q, (lambda key: _files(key.path, "", walk(key.patterns)[1])), _hashed)),  #122 (line in Coconut source)
-    _query_rule(GetDirectoryDirsQ, GetDirectoryDirsQ, (lambda key: _directories(key.path)), _hashed)))  #124 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #116 (line in Coconut source)
+defaultRuleDirectory: Rules[Unit] = ((seqM)((seqM)((seqM)((seqM)((seqM)(  #138 (line in Coconut source)
+    _query_rule(  #139 (line in Coconut source)
+        DoesFileExistQ, DoesFileExistQ, (lambda key: _os.path.isfile(key.path)), _shown),  #140 (line in Coconut source)
+    _query_rule(  #142 (line in Coconut source)
+        DoesDirectoryExistQ,  #143 (line in Coconut source)
+        DoesDirectoryExistQ,  #144 (line in Coconut source)
+        (lambda key: _os.path.isdir(key.path)),  #145 (line in Coconut source)
+        _shown)),  #146 (line in Coconut source)
+    _query_rule(GetEnvQ, GetEnvQ, (lambda key: _environment(key.name)), _hashed)),  #148 (line in Coconut source)
+    _query_rule(  #149 (line in Coconut source)
+        GetDirectoryContentsQ,  #150 (line in Coconut source)
+        GetDirectoryContentsQ,  #151 (line in Coconut source)
+        (lambda key: _contents(key.path)),  #152 (line in Coconut source)
+        _hashed)),  #153 (line in Coconut source)
+    _query_rule(  #155 (line in Coconut source)
+        GetDirectoryFilesQ,  #156 (line in Coconut source)
+        _get_files_q,  #157 (line in Coconut source)
+        (lambda key: _files(key.path, "", walk(key.patterns)[1])),  #158 (line in Coconut source)
+        _hashed)),  #159 (line in Coconut source)
+    _query_rule(  #161 (line in Coconut source)
+        GetDirectoryDirsQ, GetDirectoryDirsQ, (lambda key: _directories(key.path)), _hashed)))  #162 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #138 (line in Coconut source)
 
 
-@_coconut_tco  #128 (line in Coconut source)
-def _environment(name: str) -> Maybe[str]:  #128 (line in Coconut source)
-    if name in _os.environ:  #128 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(_os.environ[name])  #128 (line in Coconut source)
-    return nothing  #128 (line in Coconut source)
+@_coconut_tco  #167 (line in Coconut source)
+def _environment(name: str) -> Maybe[str]:  #167 (line in Coconut source)
+    if name in _os.environ:  #168 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_os.environ[name])  #168 (line in Coconut source)
+    return nothing  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_environment)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_environment)  #167 (line in Coconut source)
 
 
-@_coconut_tco  #131 (line in Coconut source)
-def doesFileExist(path: str) -> Action[bool]:  #131 (line in Coconut source)
+@_coconut_tco  #172 (line in Coconut source)
+def doesFileExist(path: str) -> Action[bool]:  #172 (line in Coconut source)
     """
     doesFileExist :: FilePath -> Action Bool
     -- runs the rule again if that changes (as do the ones below). Don't use
     --  these for files that the build makes.
-    """  #136 (line in Coconut source)
-    return _coconut_tail_call_of(apply1)(DoesFileExistQ(toStandard(path)))  #137 (line in Coconut source)
+    """  #177 (line in Coconut source)
+    return _coconut_tail_call_of(apply1)(DoesFileExistQ(toStandard(path)))  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesFileExist)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesFileExist)  #172 (line in Coconut source)
 
 
-@_coconut_tco  #140 (line in Coconut source)
-def doesDirectoryExist(path: str) -> Action[bool]:  #140 (line in Coconut source)
+@_coconut_tco  #181 (line in Coconut source)
+def doesDirectoryExist(path: str) -> Action[bool]:  #181 (line in Coconut source)
     """
     doesDirectoryExist :: FilePath -> Action Bool
-    """  #143 (line in Coconut source)
-    return _coconut_tail_call_of(apply1)(DoesDirectoryExistQ(toStandard(path)))  #144 (line in Coconut source)
+    """  #184 (line in Coconut source)
+    return _coconut_tail_call_of(apply1)(DoesDirectoryExistQ(toStandard(path)))  #185 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesDirectoryExist)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesDirectoryExist)  #181 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def getEnv(name: str) -> Action[Maybe[str]]:  #147 (line in Coconut source)
+@_coconut_tco  #188 (line in Coconut source)
+def getEnv(name: str) -> Action[Maybe[str]]:  #188 (line in Coconut source)
     """
     getEnv :: String -> Action (Maybe String)
     -- an environment variable
-    """  #151 (line in Coconut source)
-    return _coconut_tail_call_of(apply1)(GetEnvQ(name))  #152 (line in Coconut source)
+    """  #192 (line in Coconut source)
+    return _coconut_tail_call_of(apply1)(GetEnvQ(name))  #193 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getEnv)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getEnv)  #188 (line in Coconut source)
 
 
-@_coconut_tco  #155 (line in Coconut source)
-def getEnvWithDefault(default: str, name: str) -> Action[str]:  #155 (line in Coconut source)
+@_coconut_tco  #196 (line in Coconut source)
+def getEnvWithDefault(default: str, name: str) -> Action[str]:  #196 (line in Coconut source)
     """
     getEnvWithDefault :: String -> String -> Action String
-    """  #158 (line in Coconut source)
-    return _coconut_tail_call_of(getEnv(name).__fmap__)(_coconut_partial(maybe, default, ident))  #159 (line in Coconut source)
+    """  #199 (line in Coconut source)
+    return _coconut_tail_call_of(getEnv(name).__fmap__)(_coconut_partial(maybe, default, ident))  #200 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getEnvWithDefault)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getEnvWithDefault)  #196 (line in Coconut source)
 
 
-@_coconut_tco  #162 (line in Coconut source)
-def getEnvError(name: str) -> Action[str]:  #162 (line in Coconut source)
+@_coconut_tco  #203 (line in Coconut source)
+def getEnvError(name: str) -> Action[str]:  #203 (line in Coconut source)
     """
     getEnvError :: String -> Action String
-    """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(getEnv(name).__fmap__)(lambda value: (  #166 (line in Coconut source)
-        value.x if (isinstance)(value, Just) else error(f"getEnvError: Environment variable {name} is undefined")))  #167 (line in Coconut source)
+    """  #206 (line in Coconut source)
+    return _coconut_tail_call_of(getEnv(name).__fmap__)(lambda value: (  #207 (line in Coconut source)
+        value.x  #208 (line in Coconut source)
+        if (isinstance)(value, Just)  #209 (line in Coconut source)
+        else error(f"getEnvError: Environment variable {name} is undefined")))  #210 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getEnvError)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getEnvError)  #203 (line in Coconut source)
 
 
-@_coconut_tco  #171 (line in Coconut source)
-def getDirectoryContents(path: str) -> Action[T.List[str]]:  #171 (line in Coconut source)
+@_coconut_tco  #214 (line in Coconut source)
+def getDirectoryContents(path: str) -> Action[T.List[str]]:  #214 (line in Coconut source)
     """
     getDirectoryContents :: FilePath -> Action [FilePath]
     -- everything in a directory, sorted
-    """  #175 (line in Coconut source)
-    return _coconut_tail_call_of(apply1)(GetDirectoryContentsQ(path))  #176 (line in Coconut source)
+    """  #218 (line in Coconut source)
+    return _coconut_tail_call_of(apply1)(GetDirectoryContentsQ(path))  #219 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getDirectoryContents)  #171 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getDirectoryContents)  #214 (line in Coconut source)
 
 
-@_coconut_tco  #179 (line in Coconut source)
-def getDirectoryFiles(path: str, patterns: _coconut.typing.Sequence[FilePattern]) -> Action[T.List[str]]:  #179 (line in Coconut source)
+@_coconut_tco  #222 (line in Coconut source)
+def getDirectoryFiles(path: str, patterns: _coconut.typing.Sequence[FilePattern]) -> Action[T.List[str]]:  #222 (line in Coconut source)
     """
     getDirectoryFiles :: FilePath -> [FilePattern] -> Action [FilePath]
     -- the files under path that match any of patterns, relative to it
-    """  #183 (line in Coconut source)
-    return _coconut_tail_call_of(apply1)(GetDirectoryFilesQ(path, tuple(patterns)))  #184 (line in Coconut source)
+    """  #226 (line in Coconut source)
+    return _coconut_tail_call_of(apply1)(GetDirectoryFilesQ(path, tuple(patterns)))  #227 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getDirectoryFiles)  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getDirectoryFiles)  #222 (line in Coconut source)
 
 
-@_coconut_tco  #187 (line in Coconut source)
-def getDirectoryDirs(path: str) -> Action[T.List[str]]:  #187 (line in Coconut source)
+@_coconut_tco  #230 (line in Coconut source)
+def getDirectoryDirs(path: str) -> Action[T.List[str]]:  #230 (line in Coconut source)
     """
     getDirectoryDirs :: FilePath -> Action [FilePath]
     -- the directories in a directory
-    """  #191 (line in Coconut source)
-    return _coconut_tail_call_of(apply1)(GetDirectoryDirsQ(path))  #192 (line in Coconut source)
+    """  #234 (line in Coconut source)
+    return _coconut_tail_call_of(apply1)(GetDirectoryDirsQ(path))  #235 (line in Coconut source)
 
 
 # Removing files:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getDirectoryDirs)  #187 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getDirectoryDirs)  #230 (line in Coconut source)
 
 
-def _remove_directory(path: str) -> None:  #198 (line in Coconut source)
-    _shutil.rmtree(path) if not _os.path.islink(path) else _os.remove(path)  #199 (line in Coconut source)
+def _remove_directory(path: str) -> None:  #241 (line in Coconut source)
+    _shutil.rmtree(path) if not _os.path.islink(path) else _os.remove(path)  #242 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove_directory)  #198 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove_directory)  #241 (line in Coconut source)
 
 
-@_coconut_tco  #202 (line in Coconut source)
-def _remove_item(path: str) -> None:  #202 (line in Coconut source)
-    if _os.path.isdir(path):  #203 (line in Coconut source)
-        return _coconut_tail_call_of(_remove_directory)(path)  #203 (line in Coconut source)
-    if _os.path.lexists(path):  #203 (line in Coconut source)
-        return _coconut_tail_call_of(_os.remove)(path)  #203 (line in Coconut source)
-    return None  #203 (line in Coconut source)
+@_coconut_tco  #245 (line in Coconut source)
+def _remove_item(path: str) -> None:  #245 (line in Coconut source)
+    if _os.path.isdir(path):  #248 (line in Coconut source)
+        return _coconut_tail_call_of(_remove_directory)(path)  #247 (line in Coconut source)
+    if _os.path.lexists(path):  #250 (line in Coconut source)
+        return _coconut_tail_call_of(_os.remove)(path)  #249 (line in Coconut source)
+    return None  #246 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove_item)  #202 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove_item)  #245 (line in Coconut source)
 
 
-def _remove(directory: str, found: Walk) -> None:  #206 (line in Coconut source)
-    files, directories = _step(directory, found)  #207 (line in Coconut source)
-    consume(map(lambda name: _remove_item(_os.path.join(directory, name)), files))  #208 (line in Coconut source)
-    consume(  #209 (line in Coconut source)
-        (_remove(path, rest) for name, rest in directories if name not in files  #210 (line in Coconut source)
-        for path in [_os.path.join(directory, name),] if _os.path.isdir(path)))  #211 (line in Coconut source)
+def _remove(directory: str, found: Walk) -> None:  #255 (line in Coconut source)
+    files, directories = _step(directory, found)  #256 (line in Coconut source)
+    consume(map(lambda name: _remove_item(_os.path.join(directory, name)), files))  #257 (line in Coconut source)
+    consume(  #258 (line in Coconut source)
+        (_remove(path, rest) for name, rest in directories if name not in files  #259 (line in Coconut source)
+        for path in [_os.path.join(directory, name),] if _os.path.isdir(path)))  #260 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove)  #255 (line in Coconut source)
 
 
-def _remove_files(directory: str, patterns: _coconut.typing.Iterable[FilePattern]) -> (_coconut.typing.Tuple[()]):  #215 (line in Coconut source)
-    if _os.path.isdir(directory):  #216 (line in Coconut source)
-        everything, found = walk(patterns)  #217 (line in Coconut source)
-        _remove_directory(directory) if everything else _remove(directory, found)  #218 (line in Coconut source)
-    return ()  #219 (line in Coconut source)
+def _remove_files(directory: str, patterns: _coconut.typing.Iterable[FilePattern]) -> (_coconut.typing.Tuple[()]):  #264 (line in Coconut source)
+    if _os.path.isdir(directory):  #265 (line in Coconut source)
+        everything, found = walk(patterns)  #266 (line in Coconut source)
+        _remove_directory(directory) if everything else _remove(directory, found)  #267 (line in Coconut source)
+    return ()  #268 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove_files)  #215 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove_files)  #264 (line in Coconut source)
 
 
-@_coconut_tco  #222 (line in Coconut source)
-def removeFiles(directory: str, patterns: _coconut.typing.Sequence[FilePattern]) -> IO[Unit]:  #222 (line in Coconut source)
+@_coconut_tco  #271 (line in Coconut source)
+def removeFiles(directory: str, patterns: _coconut.typing.Sequence[FilePattern]) -> IO[Unit]:  #271 (line in Coconut source)
     """
     removeFiles :: FilePath -> [FilePattern] -> IO ()
     -- removes the files (and whole directories) under directory that match
     --  any of patterns: removeFiles("output", ["**"]) removes directory itself
-    """  #227 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _remove_files(directory, patterns))  #228 (line in Coconut source)
+    """  #276 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _remove_files(directory, patterns))  #277 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeFiles)  #222 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeFiles)  #271 (line in Coconut source)
 
 
-@_coconut_tco  #231 (line in Coconut source)
-def removeFilesAfter(directory: str, patterns: _coconut.typing.Sequence[FilePattern]) -> Action[Unit]:  #231 (line in Coconut source)
+@_coconut_tco  #280 (line in Coconut source)
+def removeFilesAfter(directory: str, patterns: _coconut.typing.Sequence[FilePattern]) -> Action[Unit]:  #280 (line in Coconut source)
     """
     removeFilesAfter :: FilePath -> [FilePattern] -> Action ()
     -- removes files once the build has finished, for a rule that cleans up
-    """  #235 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(putWhen(Verbose(), f"Will remove {' '.join(patterns)} from {directory}"), runAfter(  #236 (line in Coconut source)
-        removeFiles(directory, patterns)))  #237 (line in Coconut source)
+    """  #284 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(putWhen(Verbose(), f"Will remove {' '.join(patterns)} from {directory}"), runAfter(  #285 (line in Coconut source)
+        removeFiles(directory, patterns)))  #286 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeFilesAfter)  #231 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeFilesAfter)  #280 (line in Coconut source)
 
 
-__all__ = [  #241 (line in Coconut source)
-    "DoesFileExistQ",  #242 (line in Coconut source)
-    "DoesDirectoryExistQ",  #243 (line in Coconut source)
-    "GetEnvQ",  #244 (line in Coconut source)
-    "GetDirectoryContentsQ",  #245 (line in Coconut source)
-    "GetDirectoryFilesQ",  #246 (line in Coconut source)
-    "GetDirectoryDirsQ",  #247 (line in Coconut source)
-    "getDirectoryFilesIO",  #248 (line in Coconut source)
-    "defaultRuleDirectory",  #249 (line in Coconut source)
-    "doesFileExist",  #250 (line in Coconut source)
-    "doesDirectoryExist",  #251 (line in Coconut source)
-    "getEnv",  #252 (line in Coconut source)
-    "getEnvWithDefault",  #253 (line in Coconut source)
-    "getEnvError",  #254 (line in Coconut source)
-    "getDirectoryContents",  #255 (line in Coconut source)
-    "getDirectoryFiles",  #256 (line in Coconut source)
-    "getDirectoryDirs",  #257 (line in Coconut source)
-    "removeFiles",  #258 (line in Coconut source)
-    "removeFilesAfter"]  #259 (line in Coconut source)
+__all__ = [  #290 (line in Coconut source)
+    "DoesFileExistQ",  #291 (line in Coconut source)
+    "DoesDirectoryExistQ",  #292 (line in Coconut source)
+    "GetEnvQ",  #293 (line in Coconut source)
+    "GetDirectoryContentsQ",  #294 (line in Coconut source)
+    "GetDirectoryFilesQ",  #295 (line in Coconut source)
+    "GetDirectoryDirsQ",  #296 (line in Coconut source)
+    "getDirectoryFilesIO",  #297 (line in Coconut source)
+    "defaultRuleDirectory",  #298 (line in Coconut source)
+    "doesFileExist",  #299 (line in Coconut source)
+    "doesDirectoryExist",  #300 (line in Coconut source)
+    "getEnv",  #301 (line in Coconut source)
+    "getEnvWithDefault",  #302 (line in Coconut source)
+    "getEnvError",  #303 (line in Coconut source)
+    "getDirectoryContents",  #304 (line in Coconut source)
+    "getDirectoryFiles",  #305 (line in Coconut source)
+    "getDirectoryDirs",  #306 (line in Coconut source)
+    "removeFiles",  #307 (line in Coconut source)
+    "removeFilesAfter"]  #308 (line in Coconut source)

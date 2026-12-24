@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xae1a6c1e
+# __coconut_hash__ = 0x82e57e5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Dynamic/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -107,123 +107,123 @@ from prelude.Data.Typeable import typeRep  #13 (line in Coconut source)
 from prelude.Data.Typeable import funResultTy  #13 (line in Coconut source)
 from prelude.Data.Typeable import _matches  #13 (line in Coconut source)
 from prelude.Data.Typeable import _show_rep  #13 (line in Coconut source)
-from prelude.typevars import TypeForm  #14 (line in Coconut source)
+from prelude.typevars import TypeForm  #21 (line in Coconut source)
 
 
-class Dynamic(_coconut.typing.NamedTuple("Dynamic", [("value", 'T.Any'), ("rep", 'TypeRep')])):  #17 (line in Coconut source)
+class Dynamic(_coconut.typing.NamedTuple("Dynamic", [("value", 'T.Any'), ("rep", 'TypeRep')])):  #24 (line in Coconut source)
     """
     data Dynamic
     -- shown as its type, as in GHC: <<Integer>>
-    """  #21 (line in Coconut source)
+    """  #28 (line in Coconut source)
 
-    __slots__ = ()  #17 (line in Coconut source)
-    _coconut_is_data = True  #17 (line in Coconut source)
-    __match_args__ = ('value', 'rep')  #17 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #17 (line in Coconut source)
-    def __eq__(self, other):  #17 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
-    def __hash__(self):  #17 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #17 (line in Coconut source)
-    if not TYPE_CHECKING:  #17 (line in Coconut source)
-        value: T.Any  #17 (line in Coconut source)
-        rep: TypeRep  #17 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #17 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (value, rep,) = _coconut.data_field_getters(2)  #17 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
+    __slots__ = ()  #24 (line in Coconut source)
+    _coconut_is_data = True  #24 (line in Coconut source)
+    __match_args__ = ('value', 'rep')  #24 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #24 (line in Coconut source)
+    def __eq__(self, other):  #24 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #24 (line in Coconut source)
+    def __hash__(self):  #24 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #24 (line in Coconut source)
+    if not TYPE_CHECKING:  #24 (line in Coconut source)
+        value: T.Any  #24 (line in Coconut source)
+        rep: TypeRep  #24 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #24 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #24 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #24 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #24 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #24 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (value, rep,) = _coconut.data_field_getters(2)  #24 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
 
-    def __show__(self) -> str:  #23 (line in Coconut source)
-        return "<<" + _show_rep(0, self.rep) + ">>"  #23 (line in Coconut source)
+    def __show__(self) -> str:  #30 (line in Coconut source)
+        return "<<" + _show_rep(0, self.rep) + ">>"  #30 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'rep'))  #23 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'rep'))  #30 (line in Coconut source)
 
-def toDyn(x: T.Any) -> Dynamic:  #26 (line in Coconut source)
+def toDyn(x: T.Any) -> Dynamic:  #33 (line in Coconut source)
     """
     toDyn :: Typeable a => a -> Dynamic
-    """  #29 (line in Coconut source)
-    return Dynamic(x, typeOf(x))  #30 (line in Coconut source)
+    """  #36 (line in Coconut source)
+    return Dynamic(x, typeOf(x))  #37 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDyn)  #26 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDyn)  #33 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #33 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #40 (line in Coconut source)
 
-@_coconut_tco  #33 (line in Coconut source)
-def fromDynamic(tp: TypeForm[_coconut_typevar_A_0], d: Dynamic) -> Maybe[_coconut_typevar_A_0]:  #33 (line in Coconut source)
+@_coconut_tco  #40 (line in Coconut source)
+def fromDynamic(tp: TypeForm[_coconut_typevar_A_0], d: Dynamic) -> Maybe[_coconut_typevar_A_0]:  #40 (line in Coconut source)
     """
     fromDynamic :: Typeable a => Dynamic -> Maybe a
     -- Just(the value) if d holds a tp, else Nothing
-    """  #37 (line in Coconut source)
-    if _matches(d.rep, typeRep(tp)):  #38 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(d.value)  #38 (line in Coconut source)
-    return nothing  #38 (line in Coconut source)
+    """  #44 (line in Coconut source)
+    if _matches(d.rep, typeRep(tp)):  #45 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(d.value)  #45 (line in Coconut source)
+    return nothing  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromDynamic)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromDynamic)  #40 (line in Coconut source)
 
 
-def fromDyn(d: Dynamic, default: T.Any) -> T.Any:  #41 (line in Coconut source)
+def fromDyn(d: Dynamic, default: T.Any) -> T.Any:  #48 (line in Coconut source)
     """
     fromDyn :: Typeable a => Dynamic -> a -> a
     -- d's value if it has the same type as default, else default
-    """  #45 (line in Coconut source)
-    return d.value if _matches(d.rep, typeOf(default)) else default  #46 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return d.value if _matches(d.rep, typeOf(default)) else default  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromDyn)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromDyn)  #48 (line in Coconut source)
 
 
-def dynTypeRep(d: Dynamic) -> TypeRep:  #49 (line in Coconut source)
+def dynTypeRep(d: Dynamic) -> TypeRep:  #56 (line in Coconut source)
     """
     dynTypeRep :: Dynamic -> SomeTypeRep
-    """  #52 (line in Coconut source)
-    return d.rep  #53 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    return d.rep  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dynTypeRep)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dynTypeRep)  #56 (line in Coconut source)
 
 
-def dynApply(func: Dynamic, arg: Dynamic) -> Maybe:  #56 (line in Coconut source)
+def dynApply(func: Dynamic, arg: Dynamic) -> Maybe:  #63 (line in Coconut source)
     """
     dynApply :: Dynamic -> Dynamic -> Maybe Dynamic
     -- Just(func applied to arg) if func holds a function that takes arg's
     --  type, else Nothing
-    """  #61 (line in Coconut source)
-    return (fmap)(lambda res: Dynamic(func.value(arg.value), res), funResultTy(func.rep, arg.rep))  #62 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    return (fmap)(lambda res: Dynamic(func.value(arg.value), res), funResultTy(func.rep, arg.rep))  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dynApply)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dynApply)  #63 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def dynApp(func: Dynamic, arg: Dynamic) -> Dynamic:  #65 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def dynApp(func: Dynamic, arg: Dynamic) -> Dynamic:  #72 (line in Coconut source)
     """
     dynApp :: Dynamic -> Dynamic -> Dynamic
     -- dynApply, raising an error if the types don't match
-    """  #69 (line in Coconut source)
-    if (isinstance)((result := dynApply(func, arg)), Just):  #71 (line in Coconut source)
-        return result.x  #71 (line in Coconut source)
-    return _coconut_tail_call_of(error)(  #72 (line in Coconut source)
-            f"Type error in dynamic application.\nCan't apply function {_show_rep(0, func.rep)} to argument {_show_rep(0, arg.rep)}")  #73 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    if (isinstance)((result := dynApply(func, arg)), Just):  #78 (line in Coconut source)
+        return result.x  #78 (line in Coconut source)
+    return _coconut_tail_call_of(error)(  #79 (line in Coconut source)
+            f"Type error in dynamic application.\nCan't apply function {_show_rep(0, func.rep)} to argument {_show_rep(0, arg.rep)}")  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dynApp)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dynApp)  #72 (line in Coconut source)
 
 
-__all__ = [  #78 (line in Coconut source)
-    "Dynamic",  #79 (line in Coconut source)
-    "toDyn",  #80 (line in Coconut source)
-    "fromDynamic",  #81 (line in Coconut source)
-    "fromDyn",  #82 (line in Coconut source)
-    "dynTypeRep",  #83 (line in Coconut source)
-    "dynApply",  #84 (line in Coconut source)
-    "dynApp"]  #85 (line in Coconut source)
+__all__ = [  #85 (line in Coconut source)
+    "Dynamic",  #86 (line in Coconut source)
+    "toDyn",  #87 (line in Coconut source)
+    "fromDynamic",  #88 (line in Coconut source)
+    "fromDyn",  #89 (line in Coconut source)
+    "dynTypeRep",  #90 (line in Coconut source)
+    "dynApply",  #91 (line in Coconut source)
+    "dynApp"]  #92 (line in Coconut source)

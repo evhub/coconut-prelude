@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9e161e57
+# __coconut_hash__ = 0x6fd0a00
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Prettyprinter/Render/Terminal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -332,209 +332,213 @@ class AnsiStyle(_coconut.typing.NamedTuple("AnsiStyle", [("foreground", '_coconu
         return AnsiStyle(  #53 (line in Coconut source)
             (other.foreground if (__coconut_none_coalesce_0__ := self.foreground) is None else __coconut_none_coalesce_0__),  #54 (line in Coconut source)
             (other.background if (__coconut_none_coalesce_1__ := self.background) is None else __coconut_none_coalesce_1__),  #55 (line in Coconut source)
-            self.styles + tuple((code for code in other.styles if code not in self.styles)))  #56 (line in Coconut source)
+            self.styles + tuple(  #56 (line in Coconut source)
+                (code for code in other.styles if code not in self.styles)))  #57 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('foreground', 'background', 'styles'))  #53 (line in Coconut source)
 
-def color(c: Color) -> AnsiStyle:  #60 (line in Coconut source)
+def color(c: Color) -> AnsiStyle:  #62 (line in Coconut source)
     """
     color :: Color -> AnsiStyle
     -- the bright version of a colour
-    """  #64 (line in Coconut source)
-    return AnsiStyle(90 + _codes[type(c)], None, ())  #65 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return AnsiStyle(90 + _codes[type(c)], None, ())  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(color)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(color)  #62 (line in Coconut source)
 
 
-def colorDull(c: Color) -> AnsiStyle:  #68 (line in Coconut source)
+def colorDull(c: Color) -> AnsiStyle:  #70 (line in Coconut source)
     """
     colorDull :: Color -> AnsiStyle
-    """  #71 (line in Coconut source)
-    return AnsiStyle(30 + _codes[type(c)], None, ())  #72 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return AnsiStyle(30 + _codes[type(c)], None, ())  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(colorDull)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(colorDull)  #70 (line in Coconut source)
 
 
-def bgColor(c: Color) -> AnsiStyle:  #75 (line in Coconut source)
+def bgColor(c: Color) -> AnsiStyle:  #77 (line in Coconut source)
     """
     bgColor :: Color -> AnsiStyle
-    """  #78 (line in Coconut source)
-    return AnsiStyle(None, 100 + _codes[type(c)], ())  #79 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return AnsiStyle(None, 100 + _codes[type(c)], ())  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bgColor)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bgColor)  #77 (line in Coconut source)
 
 
-def bgColorDull(c: Color) -> AnsiStyle:  #82 (line in Coconut source)
+def bgColorDull(c: Color) -> AnsiStyle:  #84 (line in Coconut source)
     """
     bgColorDull :: Color -> AnsiStyle
-    """  #85 (line in Coconut source)
-    return AnsiStyle(None, 40 + _codes[type(c)], ())  #86 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return AnsiStyle(None, 40 + _codes[type(c)], ())  #88 (line in Coconut source)
 
 
 #: bold :: AnsiStyle
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bgColorDull)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bgColorDull)  #84 (line in Coconut source)
 
 
-bold = AnsiStyle(None, None, (1,))  #90 (line in Coconut source)
+bold = AnsiStyle(None, None, (1,))  #92 (line in Coconut source)
 #: italicized :: AnsiStyle
-italicized = AnsiStyle(None, None, (3,))  #92 (line in Coconut source)
+italicized = AnsiStyle(None, None, (3,))  #94 (line in Coconut source)
 #: underlined :: AnsiStyle
-underlined = AnsiStyle(None, None, (4,))  #94 (line in Coconut source)
+underlined = AnsiStyle(None, None, (4,))  #96 (line in Coconut source)
 
 
-def _escape(style: AnsiStyle) -> str:  #97 (line in Coconut source)
-    """The escape sequence that sets a style (and nothing else)."""  #98 (line in Coconut source)
-    _coconut_where_codes_0 = [code for code in (0, *style.styles, style.foreground, style.background) if code is not None]  #100 (line in Coconut source)
+def _escape(style: AnsiStyle) -> str:  #99 (line in Coconut source)
+    """The escape sequence that sets a style (and nothing else)."""  #100 (line in Coconut source)
+    _coconut_where_codes_0 = [  #102 (line in Coconut source)
+        code  #103 (line in Coconut source)
+        for code in (0, *style.styles, style.foreground, style.background)  #104 (line in Coconut source)
+        if code is not None]  #105 (line in Coconut source)
 
 
-    return "\x1b[" + ";".join(map(str, _coconut_where_codes_0)) + "m"  #99 (line in Coconut source)
+    return "\x1b[" + ";".join(map(str, _coconut_where_codes_0)) + "m"  #101 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_escape)  #97 (line in Coconut source)
-
-
-def _style_after(styles: T.Any, elem: SimpleDoc) -> T.Any:  #103 (line in Coconut source)
-    """The styles that are on after elem (innermost first, as a cons list, each including those outside it)."""  #104 (line in Coconut source)
-    _coconut_case_match_to_0 = elem  #105 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #106 (line in Coconut source)
-    if TYPE_CHECKING:  #106 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #106 (line in Coconut source)
-        _coconut_match_set_name_style = _coconut_sentinel  #106 (line in Coconut source)
-        style = _coconut_sentinel  #106 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, SAnnPush):  #106 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, SAnnPush, 'SAnnPush', 1)  # type: _coconut_matched_fields  #106 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #106 (line in Coconut source)
-            _coconut_match_set_name_style = _coconut_match_temp_0[0]  #106 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #106 (line in Coconut source)
-    if _coconut_case_match_check_0:  #106 (line in Coconut source)
-        style = _coconut_match_set_name_style  #106 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #106 (line in Coconut source)
-        return (style.__mappend__(styles[0]), styles)  #106 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #107 (line in Coconut source)
-        if TYPE_CHECKING:  #107 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #107 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, SAnnPop):  #107 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, SAnnPop, 'SAnnPop', 0)  # type: _coconut_matched_fields  #107 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #107 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #107 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #107 (line in Coconut source)
-            return styles[1]  #107 (line in Coconut source)
-    return styles  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_escape)  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_style_after)  #103 (line in Coconut source)
+def _style_after(styles: T.Any, elem: SimpleDoc) -> T.Any:  #109 (line in Coconut source)
+    """The styles that are on after elem (innermost first, as a cons list, each including those outside it)."""  #110 (line in Coconut source)
+    _coconut_case_match_to_0 = elem  #111 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #112 (line in Coconut source)
+    if TYPE_CHECKING:  #112 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #112 (line in Coconut source)
+        _coconut_match_set_name_style = _coconut_sentinel  #112 (line in Coconut source)
+        style = _coconut_sentinel  #112 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, SAnnPush):  #112 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, SAnnPush, 'SAnnPush', 1)  # type: _coconut_matched_fields  #112 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #112 (line in Coconut source)
+            _coconut_match_set_name_style = _coconut_match_temp_0[0]  #112 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #112 (line in Coconut source)
+    if _coconut_case_match_check_0:  #112 (line in Coconut source)
+        style = _coconut_match_set_name_style  #112 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #112 (line in Coconut source)
+        return (style.__mappend__(styles[0]), styles)  #112 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #113 (line in Coconut source)
+        if TYPE_CHECKING:  #113 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #113 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, SAnnPop):  #113 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, SAnnPop, 'SAnnPop', 0)  # type: _coconut_matched_fields  #113 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #113 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #113 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #113 (line in Coconut source)
+            return styles[1]  #113 (line in Coconut source)
+    return styles  #114 (line in Coconut source)
 
 
-@_coconut_tco  #111 (line in Coconut source)
-def _render(elem: SimpleDoc, style: AnsiStyle) -> str:  #111 (line in Coconut source)
-    _coconut_case_match_to_1 = elem  #112 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #113 (line in Coconut source)
-    if TYPE_CHECKING:  #113 (line in Coconut source)
-        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #113 (line in Coconut source)
-        _coconut_match_set_name_text = _coconut_sentinel  #113 (line in Coconut source)
-        text = _coconut_sentinel  #113 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, SText):  #113 (line in Coconut source)
-        _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, SText, 'SText', 1)  # type: _coconut_matched_fields  #113 (line in Coconut source)
-        if _coconut_match_temp_2 is not None:  #113 (line in Coconut source)
-            _coconut_match_set_name_text = _coconut_match_temp_2[0]  #113 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #113 (line in Coconut source)
-    if _coconut_case_match_check_1:  #113 (line in Coconut source)
-        text = _coconut_match_set_name_text  #113 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #113 (line in Coconut source)
-        return text  #113 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #114 (line in Coconut source)
-        if TYPE_CHECKING:  #114 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #114 (line in Coconut source)
-            _coconut_match_set_name_indent = _coconut_sentinel  #114 (line in Coconut source)
-            indent = _coconut_sentinel  #114 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, SLine):  #114 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, SLine, 'SLine', 1)  # type: _coconut_matched_fields  #114 (line in Coconut source)
-            if _coconut_match_temp_3 is not None:  #114 (line in Coconut source)
-                _coconut_match_set_name_indent = _coconut_match_temp_3[0]  #114 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #114 (line in Coconut source)
-        if _coconut_case_match_check_1:  #114 (line in Coconut source)
-            indent = _coconut_match_set_name_indent  #114 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #114 (line in Coconut source)
-            return "\n" + " " * indent  #114 (line in Coconut source)
-    return _coconut_tail_call_of(_escape)(style)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_style_after)  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render)  #111 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def _render(elem: SimpleDoc, style: AnsiStyle) -> str:  #117 (line in Coconut source)
+    _coconut_case_match_to_1 = elem  #118 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #119 (line in Coconut source)
+    if TYPE_CHECKING:  #119 (line in Coconut source)
+        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #119 (line in Coconut source)
+        _coconut_match_set_name_text = _coconut_sentinel  #119 (line in Coconut source)
+        text = _coconut_sentinel  #119 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, SText):  #119 (line in Coconut source)
+        _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, SText, 'SText', 1)  # type: _coconut_matched_fields  #119 (line in Coconut source)
+        if _coconut_match_temp_2 is not None:  #119 (line in Coconut source)
+            _coconut_match_set_name_text = _coconut_match_temp_2[0]  #119 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #119 (line in Coconut source)
+    if _coconut_case_match_check_1:  #119 (line in Coconut source)
+        text = _coconut_match_set_name_text  #119 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #119 (line in Coconut source)
+        return text  #119 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #120 (line in Coconut source)
+        if TYPE_CHECKING:  #120 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #120 (line in Coconut source)
+            _coconut_match_set_name_indent = _coconut_sentinel  #120 (line in Coconut source)
+            indent = _coconut_sentinel  #120 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, SLine):  #120 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, SLine, 'SLine', 1)  # type: _coconut_matched_fields  #120 (line in Coconut source)
+            if _coconut_match_temp_3 is not None:  #120 (line in Coconut source)
+                _coconut_match_set_name_indent = _coconut_match_temp_3[0]  #120 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #120 (line in Coconut source)
+        if _coconut_case_match_check_1:  #120 (line in Coconut source)
+            indent = _coconut_match_set_name_indent  #120 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #120 (line in Coconut source)
+            return "\n" + " " * indent  #120 (line in Coconut source)
+    return _coconut_tail_call_of(_escape)(style)  #121 (line in Coconut source)
 
 
-def renderStrict(stream: SimpleDocStream) -> str:  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render)  #117 (line in Coconut source)
+
+
+def renderStrict(stream: SimpleDocStream) -> str:  #124 (line in Coconut source)
     """
     renderStrict :: SimpleDocStream AnsiStyle -> Text
     -- the text with ANSI escape sequences for its styles
-    """  #122 (line in Coconut source)
-    _coconut_where_after_0 = _coconut_iter_getitem(scan(_style_after, stream, (AnsiStyle.__mempty__(), ())), _coconut.slice(1, None))  #124 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    _coconut_where_after_0 = _coconut_iter_getitem(scan(_style_after, stream, (AnsiStyle.__mempty__(), ())), _coconut.slice(1, None))  #130 (line in Coconut source)
 
 
-    return "".join((_render(elem, styles[0]) for elem, styles in zip(stream, _coconut_where_after_0)))  #123 (line in Coconut source)
+    return "".join((_render(elem, styles[0]) for elem, styles in zip(stream, _coconut_where_after_0)))  #129 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderStrict)  #118 (line in Coconut source)
-
-
-renderLazy = renderStrict  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderStrict)  #124 (line in Coconut source)
 
 
-@_coconut_tco  #130 (line in Coconut source)
-def renderIO(handle: Handle, stream: SimpleDocStream) -> IO[Unit]:  #130 (line in Coconut source)
+renderLazy = renderStrict  #133 (line in Coconut source)
+
+
+@_coconut_tco  #136 (line in Coconut source)
+def renderIO(handle: Handle, stream: SimpleDocStream) -> IO[Unit]:  #136 (line in Coconut source)
     """
     renderIO :: Handle -> SimpleDocStream AnsiStyle -> IO ()
-    """  #133 (line in Coconut source)
-    return _coconut_tail_call_of(hPutStr)(handle, renderStrict(stream))  #134 (line in Coconut source)
+    """  #139 (line in Coconut source)
+    return _coconut_tail_call_of(hPutStr)(handle, renderStrict(stream))  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderIO)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderIO)  #136 (line in Coconut source)
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def putDoc(doc: T.Any) -> IO[Unit]:  #137 (line in Coconut source)
+@_coconut_tco  #143 (line in Coconut source)
+def putDoc(doc: T.Any) -> IO[Unit]:  #143 (line in Coconut source)
     """
     putDoc :: Doc AnsiStyle -> IO ()
-    """  #140 (line in Coconut source)
-    return _coconut_tail_call_of(putStr)(renderStrict(layoutPretty(defaultLayoutOptions, doc)))  #141 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of(putStr)(renderStrict(layoutPretty(defaultLayoutOptions, doc)))  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putDoc)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putDoc)  #143 (line in Coconut source)
 
 
-@_coconut_tco  #144 (line in Coconut source)
-def hPutDoc(handle: Handle, doc: T.Any) -> IO[Unit]:  #144 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
+def hPutDoc(handle: Handle, doc: T.Any) -> IO[Unit]:  #150 (line in Coconut source)
     """
     hPutDoc :: Handle -> Doc AnsiStyle -> IO ()
-    """  #147 (line in Coconut source)
-    return _coconut_tail_call_of(renderIO)(handle, layoutPretty(defaultLayoutOptions, doc))  #148 (line in Coconut source)
+    """  #153 (line in Coconut source)
+    return _coconut_tail_call_of(renderIO)(handle, layoutPretty(defaultLayoutOptions, doc))  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutDoc)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutDoc)  #150 (line in Coconut source)
 
 
-__all__ = [  #151 (line in Coconut source)
-    "Color",  #152 (line in Coconut source)
-    "Black",  #153 (line in Coconut source)
-    "Red",  #154 (line in Coconut source)
-    "Green",  #155 (line in Coconut source)
-    "Yellow",  #156 (line in Coconut source)
-    "Blue",  #157 (line in Coconut source)
-    "Magenta",  #158 (line in Coconut source)
-    "Cyan",  #159 (line in Coconut source)
-    "White",  #160 (line in Coconut source)
-    "AnsiStyle",  #161 (line in Coconut source)
-    "color",  #162 (line in Coconut source)
-    "colorDull",  #163 (line in Coconut source)
-    "bgColor",  #164 (line in Coconut source)
-    "bgColorDull",  #165 (line in Coconut source)
-    "bold",  #166 (line in Coconut source)
-    "italicized",  #167 (line in Coconut source)
-    "underlined",  #168 (line in Coconut source)
-    "renderStrict",  #169 (line in Coconut source)
-    "renderLazy",  #170 (line in Coconut source)
-    "renderIO",  #171 (line in Coconut source)
-    "putDoc",  #172 (line in Coconut source)
-    "hPutDoc"]  #173 (line in Coconut source)
+__all__ = [  #157 (line in Coconut source)
+    "Color",  #158 (line in Coconut source)
+    "Black",  #159 (line in Coconut source)
+    "Red",  #160 (line in Coconut source)
+    "Green",  #161 (line in Coconut source)
+    "Yellow",  #162 (line in Coconut source)
+    "Blue",  #163 (line in Coconut source)
+    "Magenta",  #164 (line in Coconut source)
+    "Cyan",  #165 (line in Coconut source)
+    "White",  #166 (line in Coconut source)
+    "AnsiStyle",  #167 (line in Coconut source)
+    "color",  #168 (line in Coconut source)
+    "colorDull",  #169 (line in Coconut source)
+    "bgColor",  #170 (line in Coconut source)
+    "bgColorDull",  #171 (line in Coconut source)
+    "bold",  #172 (line in Coconut source)
+    "italicized",  #173 (line in Coconut source)
+    "underlined",  #174 (line in Coconut source)
+    "renderStrict",  #175 (line in Coconut source)
+    "renderLazy",  #176 (line in Coconut source)
+    "renderIO",  #177 (line in Coconut source)
+    "putDoc",  #178 (line in Coconut source)
+    "hPutDoc"]  #179 (line in Coconut source)

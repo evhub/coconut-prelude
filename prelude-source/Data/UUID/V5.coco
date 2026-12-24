@@ -16,7 +16,11 @@ def generateNamed(namespace: UUID, name: bytes | int$[]) -> UUID =
     generateNamed :: UUID -> [Word8] -> UUID
     -- given the namespace and the bytes of the name
     """
-    _generateNamed(bs => hashlib.sha1(bs, usedforsecurity=False).digest(), 5, namespace, name)
+    _generateNamed(
+        bs => hashlib.sha1(bs, usedforsecurity=False).digest(), 5, namespace, name
+    )
 
 
-__all__ = ["generateNamed", "namespaceDNS", "namespaceURL", "namespaceOID", "namespaceX500"]
+__all__ = [
+    "generateNamed", "namespaceDNS", "namespaceURL", "namespaceOID", "namespaceX500"
+]

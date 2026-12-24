@@ -24,9 +24,13 @@ data Const[A, B](getConst: A) from Wrapper:
     @classmethod
     def __pure__(cls, x: T.Any) -> Const = Const(mempty)
 
-    def __ap__(self, other: Const) -> Const = Const(mappend(self.getConst, other.getConst))
+    def __ap__(self, other: Const) -> Const = Const(
+        mappend(self.getConst, other.getConst)
+    )
 
-    def __mappend__(self, other: Const) -> Const = Const(mappend(self.getConst, other.getConst))
+    def __mappend__(self, other: Const) -> Const = Const(
+        mappend(self.getConst, other.getConst)
+    )
 
     @staticmethod
     def __mempty__() -> Const = Const(mempty)
@@ -38,11 +42,19 @@ data Const[A, B](getConst: A) from Wrapper:
         pure(self)
 
     # Const is a Bifunctor, Bifoldable, and Bitraversable over its one value
-    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Const = Const(f(self.getConst))
+    def __bimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Const = Const(f(self.getConst))
 
     def __bitoList__(self) -> T.List[T.Any] = [Left(self.getConst)]
 
-    def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any = fmap(Const, f(self.getConst))
+    def __bitraverse__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> T.Any = fmap(Const, f(self.getConst))
 
 
 # Const isn't a Monad

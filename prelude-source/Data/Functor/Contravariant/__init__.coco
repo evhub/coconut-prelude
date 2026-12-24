@@ -26,7 +26,11 @@ def contramap(func: T.Any -> T.Any, x: T.Any) -> T.Any =
     """
     contramap :: Contravariant f => (a' -> a) -> f a -> f a'
     """
-    method(x, "__contramap__")(func) if x `defines` "__contramap__" else noInstance("Contravariant", x)
+    (
+        method(x, "__contramap__")(func)
+        if x `defines` "__contramap__"
+        else noInstance("Contravariant", x)
+    )
 
 
 def contramapFlipped(x: T.Any, func: T.Any -> T.Any) -> T.Any =
@@ -58,7 +62,9 @@ data Predicate(getPredicate: T.Any -> bool) from Wrapper:
     newtype Predicate a = Predicate {getPredicate :: a -> Bool}
     -- a Monoid under conjunction
     """
-    def __contramap__(self, func: T.Any -> T.Any) -> Predicate = Predicate(func ..> self.getPredicate)
+    def __contramap__(self, func: T.Any -> T.Any) -> Predicate = Predicate(
+        func ..> self.getPredicate
+    )
 
     def __mappend__(self, other: Predicate) -> Predicate =
         Predicate(x => self.getPredicate(x) and other.getPredicate(x))
@@ -80,7 +86,9 @@ data Comparison(getComparison: (T.Any, T.Any) -> T.Any) from Wrapper:
         Comparison((x, y) => self.getComparison(func(x), func(y)))
 
     def __mappend__(self, other: Comparison) -> Comparison =
-        Comparison((x, y) => mappend(self.getComparison(x, y), other.getComparison(x, y)))
+        Comparison(
+            (x, y) => mappend(self.getComparison(x, y), other.getComparison(x, y))
+        )
 
     @staticmethod
     def __mempty__() -> Comparison = Comparison((x, y) => EQ())
@@ -113,7 +121,9 @@ data Op(getOp: T.Any -> T.Any) from Wrapper:
     """
     def __contramap__(self, func: T.Any -> T.Any) -> Op = Op(func ..> self.getOp)
 
-    def __mappend__(self, other: Op) -> Op = Op(x => mappend(self.getOp(x), other.getOp(x)))
+    def __mappend__(self, other: Op) -> Op = Op(
+        x => mappend(self.getOp(x), other.getOp(x))
+    )
 
     @staticmethod
     def __mempty__() -> Op = Op(_ => mempty)

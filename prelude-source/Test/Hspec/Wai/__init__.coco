@@ -47,13 +47,16 @@ data WaiSession[St, A](unWaiSession: (St, _WT._Env) -> IO[A]) from Monadic[A]:
     """
 
     @staticmethod
-    def __pure__[B](x: B) -> WaiSession[T.Any, B] = WaiSession((_state, _env) => IO.__pure__(x))
+    def __pure__[B](x: B) -> WaiSession[T.Any, B] = WaiSession(
+        (_state, _env) => IO.__pure__(x)
+    )
 
     def __fmap__[B](self, func: A -> B) -> WaiSession[St, B] =
         WaiSession((state, env) => \fmap(func, self.unWaiSession(state, env)))
 
     def __bind__[B](self, func: A -> WaiSession[St, B]) -> WaiSession[St, B] = WaiSession((state, env) => (
-        self.unWaiSession(state, env) `bind` (x => asWaiSession(func(x)).unWaiSession(state, env))
+        self.unWaiSession(state, env)
+        `bind` (x => asWaiSession(func(x)).unWaiSession(state, env))
     ))
 
     @staticmethod
@@ -107,7 +110,9 @@ def withState(make: IO[(T.Any; Application)], *specs: Spec) -> Spec =
 getState: WaiSession[T.Any, T.Any] = WaiSession((state, _env) => IO.__pure__(state))
 
 #: getApp :: WaiSession st Application
-getApp: WaiSession[T.Any, Application] = WaiSession((_state, env) => IO.__pure__(env.app))
+getApp: WaiSession[T.Any, Application] = WaiSession(
+    (_state, env) => IO.__pure__(env.app)
+)
 
 #: pending :: WaiSession st ()
 pending: WaiSession[T.Any, T.Any] = WaiSession((_state, _env) => _Spec.pending)
@@ -132,12 +137,18 @@ def pendingWith(reason: str) -> WaiSession[T.Any, T.Any] =
 
 
 def request(
-    method: bytes | str, path: bytes | str, headers: T.Any[], body: bytes | str
+    method: bytes | str,
+    path: bytes | str,
+    headers: T.Any[],
+    body: bytes | str,
 ) -> WaiSession[T.Any, SResponse]:
     """
     request :: Method -> ByteString -> [Header] -> ByteString -> WaiSession st SResponse
     """
-    bare = defaultRequest._replace(requestMethod=_to_bytes(method), requestHeaders=headers |> map$(_to_header) |> list)
+    bare = defaultRequest._replace(
+        requestMethod=_to_bytes(method),
+        requestHeaders=headers |> map$(_to_header) |> list,
+    )
     sent = _WT.srequest(SRequest(_WT.setPath(bare, path), _to_bytes(body)))
     return WaiSession((_state, env) => _WT.runReaderT(sent, env))
 
@@ -190,7 +201,8 @@ def postHtmlForm(path: bytes | str, fields: (str; str)[]) -> WaiSession[T.Any, S
     -- as a browser sends a form
     """
     request("POST", path, [(hContentType, b"application/x-www-form-urlencoded")], _parse.urlencode([
-        (name.replace("\n", "\r\n"), value.replace("\n", "\r\n")) for name, value in fields
+        (name.replace("\n", "\r\n"), value.replace("\n", "\r\n"))
+        for name, value in fields
     ]))
 
 
@@ -214,7 +226,11 @@ def bodyEquals(body: bytes) -> MatchBody =
     """
     bodyEquals :: Body -> MatchBody
     """
-    MatchBody((_headers, actual) => _unless(actual == body, _mismatch("body", *_both(actual, body))))
+    MatchBody(
+        (_headers, actual) => _unless(
+            actual == body, _mismatch("body", *_both(actual, body))
+        )
+    )
 
 
 def jsonBody(x: T.Any) -> MatchBody =
@@ -268,7 +284,11 @@ def _both(actual: bytes, expected: bytes) -> (str; str) =
 def _readable(s: bytes) -> str?:
     """As it would be printed, if that would show what's in it."""
     decoded = safe_call(s.decode).result
-    return decoded if decoded and decoded.isprintable() and not decoded[-1].isspace() else None
+    return (
+        decoded
+        if decoded and decoded.isprintable() and not decoded[-1].isspace()
+        else None
+    )
 
 
 def formatHeader(header: Header) -> str =
@@ -298,13 +318,22 @@ def match_(res: SResponse, wanted: ResponseMatcher | int | str | bytes) -> Maybe
     code, headers, body = _as_matcher(wanted)
     actual = res.simpleStatus.statusCode
     missing = list(
-        catMaybes([header.check(res.simpleHeaders, res.simpleBody) for header in map(_as_match_header, headers)])
+        catMaybes(
+            [
+                header.check(res.simpleHeaders, res.simpleBody)
+                for header in map(_as_match_header, headers)
+            ]
+        )
     )
     body_matcher = body if body `isinstance` MatchBody else bodyEquals(_to_bytes(body))
     problems = "".join([
         _mismatch("status", actual, code) if actual != code else "",
         "".join(
-            [*missing, "the actual headers were:\n", *(formatHeader(header) + "\n" for header in res.simpleHeaders)]
+            [
+                *missing,
+                "the actual headers were:\n",
+                *(formatHeader(header) + "\n" for header in res.simpleHeaders),
+            ]
         ) if missing else "",
         fromMaybe("", body_matcher.check(res.simpleHeaders, res.simpleBody)),
     ])
@@ -312,7 +341,8 @@ def match_(res: SResponse, wanted: ResponseMatcher | int | str | bytes) -> Maybe
 
 
 def shouldRespondWith(
-    action: WaiSession[T.Any, SResponse], matcher: ResponseMatcher | int | str | bytes
+    action: WaiSession[T.Any, SResponse],
+    matcher: ResponseMatcher | int | str | bytes,
 ) -> WaiSession[T.Any, Unit] =
     """
     shouldRespondWith :: HasCallStack => WaiSession st SResponse -> ResponseMatcher -> WaiExpectation st

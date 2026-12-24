@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe771992d
+# __coconut_hash__ = 0xe74624e9
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_dhall_marshal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -410,254 +410,299 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(expr)  #80 (line in Coconut sou
     (Either[int, str], "< Left : Natural | Right : Text >.Left 3", Left(3)),  #95 (line in Coconut source)
     (NonEmpty[int], "[ 1, 2 ]", NonEmpty(1, [2,])),  #96 (line in Coconut source)
     (Color, "< RED | BLUE >.BLUE", Color.BLUE),  #97 (line in Coconut source)
-    (Server, '{ host = "a", port = 80, tags = [ "x" ] }', Server("a", 80, ["x",])),  #98 (line in Coconut source)
-    (Shape, "< Circle : { radius : Double } | Dot | Square : { side : Double } >.Dot", Dot()),  #99 (line in Coconut source)
-    (datetime.date, "2020-01-02", datetime.date(2020, 1, 2)),  #100 (line in Coconut source)
-    (datetime.datetime, "2020-01-02T03:04:05.25", datetime.datetime(2020, 1, 2, 3, 4, 5, 250000))])  #101 (line in Coconut source)
-def test_input(tp: T.Any, text: str, expected: T.Any) -> None:  #103 (line in Coconut source)
-    assert read(tp, text) == expected  #104 (line in Coconut source)
+    (Server, '{ host = "a", port = 80, tags = [ "x" ] }', Server("a", 80, ["x",])), (  #98 (line in Coconut source)
+        Shape,  #100 (line in Coconut source)
+        "< Circle : { radius : Double } | Dot | Square : { side : Double } >.Dot",  #101 (line in Coconut source)
+        Dot()),  #102 (line in Coconut source)
+    (datetime.date, "2020-01-02", datetime.date(2020, 1, 2)), (  #104 (line in Coconut source)
+        datetime.datetime,  #106 (line in Coconut source)
+        "2020-01-02T03:04:05.25",  #107 (line in Coconut source)
+        datetime.datetime(2020, 1, 2, 3, 4, 5, 250000))])  #108 (line in Coconut source)
+def test_input(tp: T.Any, text: str, expected: T.Any) -> None:  #111 (line in Coconut source)
+    assert read(tp, text) == expected  #112 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_input)  #86 (line in Coconut source)
 
 
-def test_input_functions() -> None:  #107 (line in Coconut source)
-    assert read(Endo, r"\(x : Natural) -> x + 1")(4) == 5  #108 (line in Coconut source)
-    assert read(Endo, "Integer/negate")(4) == -4  #109 (line in Coconut source)
+def test_input_functions() -> None:  #115 (line in Coconut source)
+    assert read(Endo, r"\(x : Natural) -> x + 1")(4) == 5  #116 (line in Coconut source)
+    assert read(Endo, "Integer/negate")(4) == -4  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_input_functions)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_input_functions)  #115 (line in Coconut source)
 
 
-def test_input_recursive() -> None:  #112 (line in Coconut source)
+def test_input_recursive() -> None:  #120 (line in Coconut source)
     assert read(Rose, r"""
         \(R : Type) -> \(make : { children : List R, value : Natural } -> R) ->
           make { value = 1, children = [ make { value = 2, children = [] : List R } ] }
-    """) == Rose(1, [Rose(2, []),])  #116 (line in Coconut source)
+    """) == Rose(1, [Rose(2, []),])  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_input_recursive)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_input_recursive)  #120 (line in Coconut source)
 
 
-def test_input_dynamic() -> None:  #119 (line in Coconut source)
-    assert read(T.Any, '{ a = [ 1, 2 ], b = Some "x", c = None Bool, d = < A | B >.A }') == {  #120 (line in Coconut source)
-        "a": [1, 2], "b": "x", "c": None, "d": "A"}  #121 (line in Coconut source)
+def test_input_dynamic() -> None:  #127 (line in Coconut source)
+    assert read(T.Any, '{ a = [ 1, 2 ], b = Some "x", c = None Bool, d = < A | B >.A }') == {  #128 (line in Coconut source)
+        "a": [1, 2], "b": "x", "c": None, "d": "A"}  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_input_dynamic)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_input_dynamic)  #127 (line in Coconut source)
 
 
-@pytest.mark.parametrize("tp, text, error", [  #125 (line in Coconut source)
-    (int, "1 +", ParseError),  #126 (line in Coconut source)
-    (int, "1 + True", TypeError_),  #127 (line in Coconut source)
-    (int, "./nothing.dhall", MissingImports),  #128 (line in Coconut source)
-    (str, "1", TypeError_),  #129 (line in Coconut source)
-    (Server, '{ host = "a", port = 80 }', TypeError_),  #130 (line in Coconut source)
-    (Word8, "300", ExtractErrors),  #131 (line in Coconut source)
-    (NonEmpty[int], "[] : List Natural", ExtractErrors)])  #132 (line in Coconut source)
-def test_input_errors(tp: T.Any, text: str, error: T.Any) -> None:  #134 (line in Coconut source)
-    assert (isinstance)(raised(lambda: read(tp, text)), error)  #135 (line in Coconut source)
+@pytest.mark.parametrize("tp, text, error", [  #133 (line in Coconut source)
+    (int, "1 +", ParseError),  #134 (line in Coconut source)
+    (int, "1 + True", TypeError_),  #135 (line in Coconut source)
+    (int, "./nothing.dhall", MissingImports),  #136 (line in Coconut source)
+    (str, "1", TypeError_),  #137 (line in Coconut source)
+    (Server, '{ host = "a", port = 80 }', TypeError_),  #138 (line in Coconut source)
+    (Word8, "300", ExtractErrors),  #139 (line in Coconut source)
+    (NonEmpty[int], "[] : List Natural", ExtractErrors)])  #140 (line in Coconut source)
+def test_input_errors(tp: T.Any, text: str, error: T.Any) -> None:  #142 (line in Coconut source)
+    assert (isinstance)(raised(lambda: read(tp, text)), error)  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_input_errors)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_input_errors)  #133 (line in Coconut source)
 
 
-def test_input_file_and_settings(tmp_path) -> None:  #138 (line in Coconut source)
-    (tmp_path / "port.dhall").write_text("80")  #139 (line in Coconut source)
-    (tmp_path / "server.dhall").write_text('{ host = "a", port = ./port.dhall, tags = [] : List Text }')  #140 (line in Coconut source)
-    assert unIO(inputFile(Server, str(tmp_path / "server.dhall"))) == Server("a", 80, [])  #141 (line in Coconut source)
-    settings = defaultInputSettings._replace(rootDirectory=str(tmp_path), substitutions={"Port": expr("Natural")})  #142 (line in Coconut source)
-    assert unIO(inputWithSettings(settings, int, "./port.dhall : Port")) == 80  #143 (line in Coconut source)
-    assert (  #144 (line in Coconut source)
-        (isinstance)(  #146 (line in Coconut source)
-        raised(lambda: unIO(inputWithSettings(settings._replace(imports=False), int, "./port.dhall"))),  #145 (line in Coconut source)
-        MissingImports))  #146 (line in Coconut source)
-    assert unIO(inputExpr("1 + 1")) == expr("2")  #148 (line in Coconut source)
+def test_input_file_and_settings(tmp_path) -> None:  #146 (line in Coconut source)
+    (tmp_path / "port.dhall").write_text("80")  #147 (line in Coconut source)
+    (tmp_path / "server.dhall").write_text(  #148 (line in Coconut source)
+        '{ host = "a", port = ./port.dhall, tags = [] : List Text }')  #149 (line in Coconut source)
+    assert unIO(inputFile(Server, str(tmp_path / "server.dhall"))) == Server("a", 80, [])  #151 (line in Coconut source)
+    settings = defaultInputSettings._replace(  #152 (line in Coconut source)
+        rootDirectory=str(tmp_path), substitutions={"Port": expr("Natural")})  #153 (line in Coconut source)
+    assert unIO(inputWithSettings(settings, int, "./port.dhall : Port")) == 80  #155 (line in Coconut source)
+    assert (  #156 (line in Coconut source)
+        (isinstance)(  #162 (line in Coconut source)
+        raised(  #157 (line in Coconut source)
+            lambda: unIO(  #158 (line in Coconut source)
+                inputWithSettings(settings._replace(imports=False), int, "./port.dhall"))),  #159 (line in Coconut source)
+        MissingImports))  #162 (line in Coconut source)
+    assert unIO(inputExpr("1 + 1")) == expr("2")  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_input_file_and_settings)  #138 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_input_file_and_settings)  #146 (line in Coconut source)
 
 
-def test_decoders() -> None:  #151 (line in Coconut source)
-    server = record(liftA2(lambda h, p: (h, p), field("host", strictText), field("port", natural)))  #152 (line in Coconut source)
-    assert read(server, '{ host = "x", port = 1 }') == ("x", 1)  #153 (line in Coconut source)
-    named = union_((mappend)(constructor("Name", strictText), constructor("Nobody", unit)))  # type: ignore  #154 (line in Coconut source)
-    assert read(named, '< Name : Text | Nobody >.Name "x"') == "x"  #155 (line in Coconut source)
-    assert read(D.list_(D.maybe_(D.bool_)), "[ Some True, None Bool ]") == [Just(True), nothing]  #156 (line in Coconut source)
-    assert rawInput(auto(int), expr("1 + 1")) == 2  #157 (line in Coconut source)
+def test_decoders() -> None:  #167 (line in Coconut source)
+    server = record(  #168 (line in Coconut source)
+        liftA2(lambda h, p: (h, p), field("host", strictText), field("port", natural)))  #169 (line in Coconut source)
+    assert read(server, '{ host = "x", port = 1 }') == ("x", 1)  #171 (line in Coconut source)
+    named = union_((mappend)(constructor("Name", strictText), constructor("Nobody", unit)))  # type: ignore  #172 (line in Coconut source)
+    assert read(named, '< Name : Text | Nobody >.Name "x"') == "x"  #173 (line in Coconut source)
+    assert read(D.list_(D.maybe_(D.bool_)), "[ Some True, None Bool ]") == [  #174 (line in Coconut source)
+        Just(True), nothing]  #175 (line in Coconut source)
+    assert rawInput(auto(int), expr("1 + 1")) == 2  #177 (line in Coconut source)
 
 
 # Encoding:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_decoders)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_decoders)  #167 (line in Coconut source)
 
 
-@pytest.mark.parametrize("tp, x", [  #163 (line in Coconut source)
-    (Server, Server("h", 1, [])),  #164 (line in Coconut source)
-    (Shape, Square(1.5)),  #165 (line in Coconut source)
-    (Shape, Dot()),  #166 (line in Coconut source)
-    (Tree[int], Node(Leaf(), 3, Node(Leaf(), 4, Leaf()))),  #167 (line in Coconut source)
-    (Rose, Rose(1, [Rose(2, []),])),  #168 (line in Coconut source)
-    (T.Mapping[str, Maybe[Natural]], {"a": Just(Natural(1)), "b": nothing}),  #169 (line in Coconut source)
-    (Color, Color.RED),  #170 (line in Coconut source)
-    (datetime.datetime, datetime.datetime(2020, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc)),  #171 (line in Coconut source)
-    (Either[int, str], Right("a")),  #172 (line in Coconut source)
-    (T.Tuple[int, ...], (1, 2)),  #173 (line in Coconut source)
-    (T.FrozenSet[str], frozenset(["a",])),  #174 (line in Coconut source)
-    (Pair, (1, "a")),  #175 (line in Coconut source)
-    (Word8, Word8(3)),  #176 (line in Coconut source)
-    (bytes, b"ab")])  #177 (line in Coconut source)
-def test_round_trip(tp: T.Any, x: T.Any) -> None:  #179 (line in Coconut source)
-    assert unIO(fromExpr(tp, toDhall(tp, x))) == x  #180 (line in Coconut source)
+@pytest.mark.parametrize("tp, x", [  #183 (line in Coconut source)
+    (Server, Server("h", 1, [])),  #184 (line in Coconut source)
+    (Shape, Square(1.5)),  #185 (line in Coconut source)
+    (Shape, Dot()),  #186 (line in Coconut source)
+    (Tree[int], Node(Leaf(), 3, Node(Leaf(), 4, Leaf()))),  #187 (line in Coconut source)
+    (Rose, Rose(1, [Rose(2, []),])),  #188 (line in Coconut source)
+    (T.Mapping[str, Maybe[Natural]], {"a": Just(Natural(1)), "b": nothing}),  #189 (line in Coconut source)
+    (Color, Color.RED), (  #190 (line in Coconut source)
+        datetime.datetime,  #192 (line in Coconut source)
+        datetime.datetime(2020, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc)),  #193 (line in Coconut source)
+    (Either[int, str], Right("a")),  #195 (line in Coconut source)
+    (T.Tuple[int, ...], (1, 2)),  #196 (line in Coconut source)
+    (T.FrozenSet[str], frozenset(["a",])),  #197 (line in Coconut source)
+    (Pair, (1, "a")),  #198 (line in Coconut source)
+    (Word8, Word8(3)),  #199 (line in Coconut source)
+    (bytes, b"ab")])  #200 (line in Coconut source)
+def test_round_trip(tp: T.Any, x: T.Any) -> None:  #202 (line in Coconut source)
+    assert unIO(fromExpr(tp, toDhall(tp, x))) == x  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_round_trip)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_round_trip)  #183 (line in Coconut source)
 
 
-def test_to_dhall() -> None:  #183 (line in Coconut source)
-    assert pretty(toDhall(Server, Server("h", 1, ["a",]))) == '{ host = "h", port = +1, tags = [ "a" ] }'  #184 (line in Coconut source)
-    assert pretty(toDhall(Color, Color.RED)) == "< RED | BLUE >.RED"  #185 (line in Coconut source)
+def test_to_dhall() -> None:  #206 (line in Coconut source)
+    assert (  #207 (line in Coconut source)
+        pretty(toDhall(Server, Server("h", 1, ["a",])))  #208 (line in Coconut source)
+        == '{ host = "h", port = +1, tags = [ "a" ] }')  #209 (line in Coconut source)
+    assert pretty(toDhall(Color, Color.RED)) == "< RED | BLUE >.RED"  #211 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_to_dhall)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_to_dhall)  #206 (line in Coconut source)
 
 
-def test_encoders() -> None:  #188 (line in Coconut source)
-    server = recordEncoder((_coconut_op_U3e_U2a_U3c)(encodeField(str, "host"), encodeField(Natural, "port")))  #189 (line in Coconut source)
-    assert pretty(server.embed(("a", 1))) == '{ host = "a", port = 1 }'  #190 (line in Coconut source)
-    assert pretty(server.declared) == "{ host : Text, port : Natural }"  #191 (line in Coconut source)
-    named = unionEncoder((_coconut_op_U3e_U7c_U3c)(encodeConstructor(str, "Name"), encodeConstructor(T.Tuple[()], "Nobody")))  #192 (line in Coconut source)
-    assert pretty(named.embed(Left("a"))) == '< Name : Text | Nobody >.Name "a"'  #193 (line in Coconut source)
-    assert pretty(named.embed(Right(()))) == "< Name : Text | Nobody >.Nobody"  #194 (line in Coconut source)
+def test_encoders() -> None:  #214 (line in Coconut source)
+    server = recordEncoder((_coconut_op_U3e_U2a_U3c)(encodeField(str, "host"), encodeField(Natural, "port")))  #215 (line in Coconut source)
+    assert pretty(server.embed(("a", 1))) == '{ host = "a", port = 1 }'  #216 (line in Coconut source)
+    assert pretty(server.declared) == "{ host : Text, port : Natural }"  #217 (line in Coconut source)
+    named = unionEncoder((_coconut_op_U3e_U7c_U3c)(  #218 (line in Coconut source)
+        encodeConstructor(str, "Name"), encodeConstructor(T.Tuple[()], "Nobody")))  #219 (line in Coconut source)
+    assert pretty(named.embed(Left("a"))) == '< Name : Text | Nobody >.Name "a"'  #221 (line in Coconut source)
+    assert pretty(named.embed(Right(()))) == "< Name : Text | Nobody >.Nobody"  #222 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_encoders)  #188 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_encoders)  #214 (line in Coconut source)
 
 
-def test_options() -> None:  #197 (line in Coconut source)
-    options = D.defaultInterpretOptions._replace(fieldModifier=(lambda name: "server_" + name))  #198 (line in Coconut source)
-    assert pretty(genericToDhallWith(options, Server).embed(Server("h", 1, ["a",]))).startswith("{ server_host =")  #199 (line in Coconut source)
-    assert (  #200 (line in Coconut source)
-        unIO(  #201 (line in Coconut source)
-            input_(D.genericAutoWith(options, Server), '{ server_host = "h", server_port = 1, server_tags = [ "a" ] }'))  #202 (line in Coconut source)
-        == Server("h", 1, ["a",]))  #204 (line in Coconut source)
+def test_options() -> None:  #225 (line in Coconut source)
+    options = D.defaultInterpretOptions._replace(  #226 (line in Coconut source)
+        fieldModifier=(lambda name: "server_" + name))  #227 (line in Coconut source)
+    assert pretty(  #229 (line in Coconut source)
+        genericToDhallWith(options, Server).embed(Server("h", 1, ["a",]))  #230 (line in Coconut source)
+        ).startswith("{ server_host =")  #231 (line in Coconut source)
+    assert (  #232 (line in Coconut source)
+        unIO(  #233 (line in Coconut source)
+            input_(  #234 (line in Coconut source)
+                D.genericAutoWith(options, Server),  #235 (line in Coconut source)
+                '{ server_host = "h", server_port = 1, server_tags = [ "a" ] }'))  #236 (line in Coconut source)
+        == Server("h", 1, ["a",]))  #239 (line in Coconut source)
 
 
 # JSON:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_options)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_options)  #225 (line in Coconut source)
 
 
-def value(text: str) -> T.Any:  #211 (line in Coconut source)
-    return eitherDecode(Value, text).x  #211 (line in Coconut source)
+def value(text: str) -> T.Any:  #246 (line in Coconut source)
+    return eitherDecode(Value, text).x  #246 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(value)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(value)  #246 (line in Coconut source)
 
 
-@pytest.mark.parametrize("text, expected", [  #214 (line in Coconut source)
-    ('{ a = 1, b = [ True ], c = Some -1.5, d = None Bool }', '{"a": 1, "b": [true], "c": -1.5, "d": null}'),  #215 (line in Coconut source)
-    ("toMap { a = 1 }", '{"a": 1}'),  #216 (line in Coconut source)
-    ("[ < A : Natural | B >.A 1, < A : Natural | B >.B ]", '[1, "B"]'),  #217 (line in Coconut source)
-    ("[] : List { mapKey : Text, mapValue : Bool }", "{}"),  #218 (line in Coconut source)
-    ("{ day = 2020-01-02, at = 2020-01-02T03:04:05Z }", '{"day": "2020-01-02", "at": "2020-01-02T03:04:05+00:00"}'),  #219 (line in Coconut source)
+@pytest.mark.parametrize("text, expected", [  #249 (line in Coconut source)
+    ('{ a = 1, b = [ True ], c = Some -1.5, d = None Bool }', '{"a": 1, "b": [true], "c": -1.5, "d": null}'),  #250 (line in Coconut source)
+    ("toMap { a = 1 }", '{"a": 1}'),  #251 (line in Coconut source)
+    ("[ < A : Natural | B >.A 1, < A : Natural | B >.B ]", '[1, "B"]'),  #252 (line in Coconut source)
+    ("[] : List { mapKey : Text, mapValue : Bool }", "{}"),  #253 (line in Coconut source)
+    ("{ day = 2020-01-02, at = 2020-01-02T03:04:05Z }", '{"day": "2020-01-02", "at": "2020-01-02T03:04:05+00:00"}'),  #254 (line in Coconut source)
     ('''let Shape = < Circle : { radius : Natural } | Dot >
         let Way = < Inline | Nested : Text >
         in  { a = { field = "type", nesting = Way.Inline, contents = Shape.Circle { radius = 1 } }
             , b = { field = "type", nesting = Way.Nested "is", contents = Shape.Dot }
-            }''', '{"a": {"type": "Circle", "radius": 1}, "b": {"type": "Dot", "is": null}}'),  #224 (line in Coconut source)
+            }''', '{"a": {"type": "Circle", "radius": 1}, "b": {"type": "Dot", "is": null}}'),  #259 (line in Coconut source)
     ('''\\(JSON : Type) ->
         \\(json : { array : List JSON -> JSON, bool : Bool -> JSON, double : Double -> JSON, integer : Integer -> JSON
                  , null : JSON, object : List { mapKey : Text, mapValue : JSON } -> JSON, string : Text -> JSON }) ->
-          json.object [ { mapKey = "x", mapValue = json.array [ json.null, json.integer +2 ] } ]''', '{"x": [null, 2]}')])  #228 (line in Coconut source)
-def test_to_json(text: str, expected: str) -> None:  #230 (line in Coconut source)
-    assert unIO(J.codeToValue(text)) == value(expected)  #231 (line in Coconut source)
+          json.object [ { mapKey = "x", mapValue = json.array [ json.null, json.integer +2 ] } ]''', '{"x": [null, 2]}')])  #263 (line in Coconut source)
+def test_to_json(text: str, expected: str) -> None:  #265 (line in Coconut source)
+    assert unIO(J.codeToValue(text)) == value(expected)  #266 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_to_json)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_to_json)  #249 (line in Coconut source)
 
 
-def test_to_json_options() -> None:  #234 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(J.codeToValue("Natural"))), J.CompileError)  #235 (line in Coconut source)
-    assert "λ(x : Bool) → x" in str(raised(lambda: unIO(J.codeToValue(r"\(x : Bool) -> x"))))  #236 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(J.codeToValue("Infinity"))), J.CompileError)  #237 (line in Coconut source)
-    assert unIO(J.codeToValue("[ NaN, -Infinity ]", mode=J.ApproximateWithinJSON())) == value(  #238 (line in Coconut source)
-        "[null, -1.7976931348623157e308]")  #239 (line in Coconut source)
-    assert unIO(J.codeToValue("toMap { a = 1 }", J.NoConversion())) == value('[{"mapKey": "a", "mapValue": 1}]')  #241 (line in Coconut source)
-    assert J.omitNull(value('{"a": null, "b": {}}')) == value('{"b": {}}')  #242 (line in Coconut source)
-    assert J.omitEmpty(value('{"a": null, "b": {"c": [[]]}}')) == Null()  #243 (line in Coconut source)
+def test_to_json_options() -> None:  #269 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unIO(J.codeToValue("Natural"))), J.CompileError)  #270 (line in Coconut source)
+    assert "λ(x : Bool) → x" in str(  #271 (line in Coconut source)
+        raised(lambda: unIO(J.codeToValue(r"\(x : Bool) -> x"))))  #272 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unIO(J.codeToValue("Infinity"))), J.CompileError)  #274 (line in Coconut source)
+    assert unIO(J.codeToValue("[ NaN, -Infinity ]", mode=J.ApproximateWithinJSON())) == value(  #275 (line in Coconut source)
+        "[null, -1.7976931348623157e308]")  #276 (line in Coconut source)
+    assert unIO(J.codeToValue("toMap { a = 1 }", J.NoConversion())) == value(  #278 (line in Coconut source)
+        '[{"mapKey": "a", "mapValue": 1}]')  #279 (line in Coconut source)
+    assert J.omitNull(value('{"a": null, "b": {}}')) == value('{"b": {}}')  #281 (line in Coconut source)
+    assert J.omitEmpty(value('{"a": null, "b": {"c": [[]]}}')) == Null()  #282 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_to_json_options)  #234 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_to_json_options)  #269 (line in Coconut source)
 
 
-@pytest.mark.parametrize("schema, text, expected", [  #246 (line in Coconut source)
-    ("{ a : Natural, b : Optional Bool }", '{"a": 1, "c": 2}', "{ a = 1, b = None Bool }"),  #247 (line in Coconut source)
-    ("{ a : Double, b : List Integer }", '{"a": 1, "b": [-1]}', "{ a = 1.0, b = [ -1 ] }"),  #248 (line in Coconut source)
-    ("List { mapKey : Text, mapValue : Natural }", '{"x": 1}', "toMap { x = 1 }"),  #249 (line in Coconut source)
-    ("{ x : Natural }", '[{"key": "x", "value": 1}]', "{ x = 1 }"),  #250 (line in Coconut source)
-    ("< A : Natural | B : Text >", '"x"', '< A : Natural | B : Text >.B "x"'),  #251 (line in Coconut source)
-    ("< Off | On >", '"Off"', "< Off | On >.Off")])  #252 (line in Coconut source)
-def test_from_json(schema: str, text: str, expected: str) -> None:  #254 (line in Coconut source)
-    assert pretty(throws(F.dhallFromJSON(expr(schema), value(text)))) == pretty(expr(expected))  #255 (line in Coconut source)
+@pytest.mark.parametrize("schema, text, expected", [(  #285 (line in Coconut source)
+        "{ a : Natural, b : Optional Bool }",  #287 (line in Coconut source)
+        '{"a": 1, "c": 2}',  #288 (line in Coconut source)
+        "{ a = 1, b = None Bool }"), (  #289 (line in Coconut source)
+        "{ a : Double, b : List Integer }",  #292 (line in Coconut source)
+        '{"a": 1, "b": [-1]}',  #293 (line in Coconut source)
+        "{ a = 1.0, b = [ -1 ] }"),  #294 (line in Coconut source)
+    ("List { mapKey : Text, mapValue : Natural }", '{"x": 1}', "toMap { x = 1 }"),  #296 (line in Coconut source)
+    ("{ x : Natural }", '[{"key": "x", "value": 1}]', "{ x = 1 }"),  #297 (line in Coconut source)
+    ("< A : Natural | B : Text >", '"x"', '< A : Natural | B : Text >.B "x"'),  #298 (line in Coconut source)
+    ("< Off | On >", '"Off"', "< Off | On >.Off")])  #299 (line in Coconut source)
+def test_from_json(schema: str, text: str, expected: str) -> None:  #301 (line in Coconut source)
+    assert pretty(throws(F.dhallFromJSON(expr(schema), value(text)))) == pretty(  #302 (line in Coconut source)
+        expr(expected))  #303 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_from_json)  #246 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_from_json)  #285 (line in Coconut source)
 
 
-def test_from_json_options() -> None:  #258 (line in Coconut source)
-    def failure(schema: str, text: str, conversion: F.Conversion=F.defaultConversion) -> str:  #259 (line in Coconut source)
-        return str(F.dhallFromJSON(expr(schema), value(text), conversion).x)  #260 (line in Coconut source)
+def test_from_json_options() -> None:  #307 (line in Coconut source)
+    def failure(  #308 (line in Coconut source)
+        schema: str,  #309 (line in Coconut source)
+        text: str,  #310 (line in Coconut source)
+        conversion: F.Conversion=F.defaultConversion  #311 (line in Coconut source)
+        ) -> str:  #312 (line in Coconut source)
+        return str(F.dhallFromJSON(expr(schema), value(text), conversion).x)  #313 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(failure, None, lambda: {"str": lambda: str, "F": lambda: F})  #259 (line in Coconut source)
-
-
-    assert "$.a[1]" in failure("{ a : List Natural }", '{"a": [1, "x"]}')  #262 (line in Coconut source)
-    assert "Key b" in failure("{ b : Natural }", "{}")  #263 (line in Coconut source)
-    assert "Key(s) c" in failure("{}", '{"c": 1}', F.Conversion(strictRecs=True))  #264 (line in Coconut source)
-    assert "More than one" in failure("< A : Natural | B : Integer >", "1", F.Conversion(unions=F.UStrict()))  #265 (line in Coconut source)
-    assert "UNone" in failure("< A : Natural >", "1", F.Conversion(unions=F.UNone()))  #266 (line in Coconut source)
-    assert "noKeyValArr" in failure("{ x : Natural }", "[]", F.Conversion(noKeyValArr=True))  #267 (line in Coconut source)
-    assert "noKeyValMap" in failure("List { mapKey : Text, mapValue : Natural }", "{}", F.Conversion(noKeyValMap=True))  #268 (line in Coconut source)
-    assert (  #269 (line in Coconut source)
-        pretty(throws(F.dhallFromJSON(expr("{ a : List Bool }"), value("{}"), F.Conversion(omissibleLists=True))))  #270 (line in Coconut source)
-        == "{ a = [] : List Bool }")  #271 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(failure, None, lambda: {"str": lambda: str,  #308 (line in Coconut source)
+        "F": lambda: F})  #311 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_from_json_options)  #258 (line in Coconut source)
+    assert "$.a[1]" in failure("{ a : List Natural }", '{"a": [1, "x"]}')  #315 (line in Coconut source)
+    assert "Key b" in failure("{ b : Natural }", "{}")  #316 (line in Coconut source)
+    assert "Key(s) c" in failure("{}", '{"c": 1}', F.Conversion(strictRecs=True))  #317 (line in Coconut source)
+    assert "More than one" in failure(  #318 (line in Coconut source)
+        "< A : Natural | B : Integer >", "1", F.Conversion(unions=F.UStrict()))  #319 (line in Coconut source)
+    assert "UNone" in failure("< A : Natural >", "1", F.Conversion(unions=F.UNone()))  #321 (line in Coconut source)
+    assert "noKeyValArr" in failure(  #322 (line in Coconut source)
+        "{ x : Natural }", "[]", F.Conversion(noKeyValArr=True))  #323 (line in Coconut source)
+    assert "noKeyValMap" in failure(  #325 (line in Coconut source)
+        "List { mapKey : Text, mapValue : Natural }",  #326 (line in Coconut source)
+        "{}",  #327 (line in Coconut source)
+        F.Conversion(noKeyValMap=True))  #328 (line in Coconut source)
+    assert (  #330 (line in Coconut source)
+        pretty(  #331 (line in Coconut source)
+            throws(  #332 (line in Coconut source)
+                F.dhallFromJSON(  #333 (line in Coconut source)
+                    expr("{ a : List Bool }"),  #334 (line in Coconut source)
+                    value("{}"),  #335 (line in Coconut source)
+                    F.Conversion(omissibleLists=True))))  #336 (line in Coconut source)
+        == "{ a = [] : List Bool }")  #340 (line in Coconut source)
 
 
-@pytest.mark.parametrize("text, expected", [  #275 (line in Coconut source)
-    ("[1, -2]", "List Integer"),  #276 (line in Coconut source)
-    ("[1, 2.5]", "List Double"),  #277 (line in Coconut source)
-    ('[1, "a", true]', "List < Bool : Bool | Natural : Natural | Text : Text >"),  #278 (line in Coconut source)
-    ('[{"a": 1}, {"b": null}]', "List { a : Optional Natural, b : Optional <> }"),  #279 (line in Coconut source)
-    ("[]", "List <>")])  #280 (line in Coconut source)
-def test_infer_schema(text: str, expected: str) -> None:  #282 (line in Coconut source)
-    schema = F.schemaToDhallType(F.inferSchema(value(text)))  #283 (line in Coconut source)
-    assert pretty(schema) == pretty(expr(expected))  #284 (line in Coconut source)
-    assert (isinstance)(F.dhallFromJSON(schema, value(text)), Right)  #285 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_from_json_options)  #307 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_infer_schema)  #275 (line in Coconut source)
+@pytest.mark.parametrize("text, expected", [  #344 (line in Coconut source)
+    ("[1, -2]", "List Integer"),  #345 (line in Coconut source)
+    ("[1, 2.5]", "List Double"),  #346 (line in Coconut source)
+    ('[1, "a", true]', "List < Bool : Bool | Natural : Natural | Text : Text >"),  #347 (line in Coconut source)
+    ('[{"a": 1}, {"b": null}]', "List { a : Optional Natural, b : Optional <> }"),  #348 (line in Coconut source)
+    ("[]", "List <>")])  #349 (line in Coconut source)
+def test_infer_schema(text: str, expected: str) -> None:  #351 (line in Coconut source)
+    schema = F.schemaToDhallType(F.inferSchema(value(text)))  #352 (line in Coconut source)
+    assert pretty(schema) == pretty(expr(expected))  #353 (line in Coconut source)
+    assert (isinstance)(F.dhallFromJSON(schema, value(text)), Right)  #354 (line in Coconut source)
 
 
-def test_infer_arbitrary() -> None:  #288 (line in Coconut source)
-    mixed = value('[1, [2.5], {"a": null}]')  #289 (line in Coconut source)
-    e = throws(F.dhallFromJSON(F.schemaToDhallType(F.inferSchema(mixed)), mixed))  #290 (line in Coconut source)
-    assert J.dhallToJSON(e) == Right(mixed)  #291 (line in Coconut source)
-    assert encode(unIO(J.codeToValue(pretty(e)))) == encode(mixed)  #292 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_infer_schema)  #344 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_infer_arbitrary)  #288 (line in Coconut source)
+def test_infer_arbitrary() -> None:  #357 (line in Coconut source)
+    mixed = value('[1, [2.5], {"a": null}]')  #358 (line in Coconut source)
+    e = throws(F.dhallFromJSON(F.schemaToDhallType(F.inferSchema(mixed)), mixed))  #359 (line in Coconut source)
+    assert J.dhallToJSON(e) == Right(mixed)  #360 (line in Coconut source)
+    assert encode(unIO(J.codeToValue(pretty(e)))) == encode(mixed)  #361 (line in Coconut source)
 
 
-def test_yaml() -> None:  #295 (line in Coconut source)
-    assert unIO(dhallToYaml('{ name = "x", ports = [ 80, 443 ] }')) == b"name: x\nports:\n- 80\n- 443\n"  #296 (line in Coconut source)
-    assert unIO(dhallToYaml('[ "a", "b" ]', Options(documents=True, quoted=True))) == b'---\n"a"\n---\n"b"\n'  #297 (line in Coconut source)
-    assert pretty(throws(dhallFromYaml(expr("{ a : Natural }"), "a: 1"))) == "{ a = 1 }"  #298 (line in Coconut source)
-    assert (isinstance)(dhallFromYaml(expr("{ a : Natural }"), "a: ["), Left)  #299 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_infer_arbitrary)  #357 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_yaml)  #295 (line in Coconut source)
+
+def test_yaml() -> None:  #364 (line in Coconut source)
+    assert (  #365 (line in Coconut source)
+        unIO(dhallToYaml('{ name = "x", ports = [ 80, 443 ] }'))  #366 (line in Coconut source)
+        == b"name: x\nports:\n- 80\n- 443\n")  #367 (line in Coconut source)
+    assert (  #369 (line in Coconut source)
+        unIO(dhallToYaml('[ "a", "b" ]', Options(documents=True, quoted=True)))  #370 (line in Coconut source)
+        == b'---\n"a"\n---\n"b"\n')  #371 (line in Coconut source)
+    assert pretty(throws(dhallFromYaml(expr("{ a : Natural }"), "a: 1"))) == "{ a = 1 }"  #373 (line in Coconut source)
+    assert (isinstance)(dhallFromYaml(expr("{ a : Natural }"), "a: ["), Left)  #374 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_yaml)  #364 (line in Coconut source)

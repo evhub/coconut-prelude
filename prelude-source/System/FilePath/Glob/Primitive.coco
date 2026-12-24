@@ -8,7 +8,13 @@ their parts, which (<>) puts together, instead of from a str.
 from prelude.base.types import Maybe, maybe
 from prelude.System.FilePath import isPathSeparator
 from prelude.System.FilePath.Glob import (
-    AnyDirectory, AnyNonPathSeparator, CharOrRange, CharRange, Literal, NonPathSeparator, OpenRange,
+    AnyDirectory,
+    AnyNonPathSeparator,
+    CharOrRange,
+    CharRange,
+    Literal,
+    NonPathSeparator,
+    OpenRange,
     PathSeparator, Pattern, _optimize,
 )
 

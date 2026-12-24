@@ -12,7 +12,15 @@ import typing as T
 
 from prelude.base.show import show
 from prelude.Algebra.Graph.Export import (
-    Doc, _together, brackets, doubleQuotes, indent, literal, render, unlines, operator <+>,
+    Doc,
+    _together,
+    brackets,
+    doubleQuotes,
+    indent,
+    literal,
+    render,
+    unlines,
+    operator <+>,
 )
 from prelude.Algebra.Graph.Export import export as _export
 
@@ -82,7 +90,10 @@ def export[A](style: Style[A], g: T.Any) -> str:
         section("edge", style.defaultEdgeAttributes),
         _export(
             x => line(label(x) <+> attributes(style.vertexAttributes(x))),
-            (x, y) => line(_together([label(x), " -> ", label(y)]) <+> attributes(style.edgeAttributes(x, y))),
+            (x, y) => line(
+                _together([label(x), " -> ", label(y)])
+                <+> attributes(style.edgeAttributes(x, y))
+            ),
             g,
         ),
         "}\n",

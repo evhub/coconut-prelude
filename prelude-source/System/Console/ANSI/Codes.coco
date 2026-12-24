@@ -66,7 +66,9 @@ case def _sgr_args:
     case(SetBlinkSpeed(speed)) = _BLINKS[type(speed)]
     case(SetVisible(on)) = "28" if on else "8"
     case(SetSwapForegroundBackground(on)) = "7" if on else "27"
-    case(SetColor(Underlining(), intensity, color)) = f"58:5:{xtermSystem(intensity, color)}"
+    case(
+        SetColor(Underlining(), intensity, color),
+    ) = f"58:5:{xtermSystem(intensity, color)}"
     case(SetColor(layer, intensity, color)) = (
         str(
             fromEnum(color)
@@ -76,16 +78,26 @@ case def _sgr_args:
     )
     case(SetPaletteColor(Underlining(), i)) = f"58:5:{i}"
     case(SetPaletteColor(layer, i)) = f"{_LAYERS[type(layer)]}8;5;{i}"
-    case(SetRGBColor(Underlining(), c)) = "58:2::" + ":".join(map(str, tuple.__iter__(toSRGB24(c))))
-    case(SetRGBColor(layer, c)) = f"{_LAYERS[type(layer)]}8;2;" + ";".join(map(str, tuple.__iter__(toSRGB24(c))))
+    case(SetRGBColor(Underlining(), c)) = "58:2::" + ":".join(
+        map(str, tuple.__iter__(toSRGB24(c)))
+    )
+    case(SetRGBColor(layer, c)) = f"{_LAYERS[type(layer)]}8;2;" + ";".join(
+        map(str, tuple.__iter__(toSRGB24(c)))
+    )
     case(SetDefaultColor(layer)) = f"{_LAYERS[type(layer)]}9"
 
 
 _LAYERS: T.Dict[T.Any, str] = {Foreground: "3", Background: "4", Underlining: "5"}
-_INTENSITIES: T.Dict[T.Any, str] = {BoldIntensity: "1", FaintIntensity: "2", NormalIntensity: "22"}
+_INTENSITIES: T.Dict[T.Any, str] = {
+    BoldIntensity: "1", FaintIntensity: "2", NormalIntensity: "22"
+}
 _BLINKS: T.Dict[T.Any, str] = {SlowBlink: "5", RapidBlink: "6", NoBlink: "25"}
 _UNDERLINES: T.Dict[T.Any, str] = {
-    SingleUnderline: "4", DoubleUnderline: "21", CurlyUnderline: "4:3", DottedUnderline: "4:4", DashedUnderline: "4:5",
+    SingleUnderline: "4",
+    DoubleUnderline: "21",
+    CurlyUnderline: "4:3",
+    DottedUnderline: "4:4",
+    DashedUnderline: "4:5",
     NoUnderline: "24",
 }
 
@@ -224,14 +236,22 @@ def reportLayerColorCode(layer: ConsoleLayer) -> str =
     """
     reportLayerColorCode :: ConsoleLayer -> String
     """
-    "" if layer `isinstance` Underlining else osc("10" if layer `isinstance` Foreground else "11", "?")
+    (
+        ""
+        if layer `isinstance` Underlining
+        else osc("10" if layer `isinstance` Foreground else "11", "?")
+    )
 
 
 def hyperlinkWithParamsCode(params: T.Any, uri: str, text: str) -> str =
     """
     hyperlinkWithParamsCode :: [(String, String)] -> String -> String -> String
     """
-    osc("8", f"{':'.join(f'{k}={v}' for k, v in dict(params).items())};{uri}") + text + osc("8", ";")
+    (
+        osc("8", f"{':'.join(f'{k}={v}' for k, v in dict(params).items())};{uri}")
+        + text
+        + osc("8", ";")
+    )
 
 
 def hyperlinkWithIdCode(link_id: str, uri: str, text: str) -> str =

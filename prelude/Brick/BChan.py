@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7a7458b4
+# __coconut_hash__ = 0x70ddbab8
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Brick/BChan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -105,123 +105,126 @@ from prelude.Control.Concurrent.STM.TBQueue import isFullTBQueue  #12 (line in C
 from prelude.Control.Concurrent.STM.TBQueue import newTBQueue  #12 (line in Coconut source)
 from prelude.Control.Concurrent.STM.TBQueue import readTBQueue  #12 (line in Coconut source)
 from prelude.Control.Concurrent.STM.TBQueue import writeTBQueue  #12 (line in Coconut source)
-from prelude.Control.Monad.STM import STM  #13 (line in Coconut source)
-from prelude.Control.Monad.STM import atomically  #13 (line in Coconut source)
-from prelude.Control.Monad.STM import orElse  #13 (line in Coconut source)
+from prelude.Control.Monad.STM import STM  #19 (line in Coconut source)
+from prelude.Control.Monad.STM import atomically  #19 (line in Coconut source)
+from prelude.Control.Monad.STM import orElse  #19 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #16 (line in Coconut source)
-if TYPE_CHECKING:  #16 (line in Coconut source)
-    class _coconut_data_fields_BChan(_coconut.typing.Tuple['TBQueue[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #16 (line in Coconut source)
-        __match_args__ = ('queue',)  #16 (line in Coconut source)
-        def __new__(cls, queue: 'TBQueue[_coconut_typevar_A_0]'):  #16 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #16 (line in Coconut source)
-        @_coconut.property  #16 (line in Coconut source)
-        def queue(self) -> 'TBQueue[_coconut_typevar_A_0]':  #16 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #16 (line in Coconut source)
-else:  #16 (line in Coconut source)
-    class _coconut_data_fields_BChan(_coconut.typing.NamedTuple("BChan", [("queue", 'TBQueue[_coconut_typevar_A_0]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #16 (line in Coconut source)
-        __slots__ = ()  #16 (line in Coconut source)
-class BChan(_coconut_data_fields_BChan[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #16 (line in Coconut source)
-    """data BChan a"""  #17 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #22 (line in Coconut source)
+if TYPE_CHECKING:  #22 (line in Coconut source)
+    class _coconut_data_fields_BChan(_coconut.typing.Tuple['TBQueue[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #22 (line in Coconut source)
+        __match_args__ = ('queue',)  #22 (line in Coconut source)
+        def __new__(cls, queue: 'TBQueue[_coconut_typevar_A_0]'):  #22 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #22 (line in Coconut source)
+        @_coconut.property  #22 (line in Coconut source)
+        def queue(self) -> 'TBQueue[_coconut_typevar_A_0]':  #22 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #22 (line in Coconut source)
+else:  #22 (line in Coconut source)
+    class _coconut_data_fields_BChan(_coconut.typing.NamedTuple("BChan", [("queue", 'TBQueue[_coconut_typevar_A_0]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #22 (line in Coconut source)
+        __slots__ = ()  #22 (line in Coconut source)
+class BChan(_coconut_data_fields_BChan[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #22 (line in Coconut source)
+    """data BChan a"""  #23 (line in Coconut source)
 
-    __slots__ = ()  #16 (line in Coconut source)
-    _coconut_is_data = True  #16 (line in Coconut source)
-    __match_args__ = ('queue',)  #16 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #16 (line in Coconut source)
-    def __eq__(self, other):  #16 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #16 (line in Coconut source)
-    def __hash__(self):  #16 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #16 (line in Coconut source)
-    if not TYPE_CHECKING:  #16 (line in Coconut source)
-        queue: TBQueue[_coconut_typevar_A_0]  #16 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #16 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #16 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #16 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #16 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (queue,) = _coconut.data_field_getters(1)  #16 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
+    __slots__ = ()  #22 (line in Coconut source)
+    _coconut_is_data = True  #22 (line in Coconut source)
+    __match_args__ = ('queue',)  #22 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
+    def __eq__(self, other):  #22 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
+    def __hash__(self):  #22 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
+    if not TYPE_CHECKING:  #22 (line in Coconut source)
+        queue: TBQueue[_coconut_typevar_A_0]  #22 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #22 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (queue,) = _coconut.data_field_getters(1)  #22 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
 
-    def __repr__(self) -> str:  #19 (line in Coconut source)
-        return "<BChan>"  #19 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('queue',))  #19 (line in Coconut source)
-
-@_coconut_tco  #22 (line in Coconut source)
-def newBChan(size: int) -> IO[BChan[T.Any]]:  #22 (line in Coconut source)
-    """newBChan :: Int -> IO (BChan a) -- that can hold this many"""  #23 (line in Coconut source)
-    return _coconut_tail_call_of(atomically(newTBQueue(size)).__fmap__)(BChan)  #24 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newBChan)  #22 (line in Coconut source)
-
-
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #27 (line in Coconut source)
-
-@_coconut_tco  #27 (line in Coconut source)
-def writeBChan(chan: BChan[_coconut_typevar_A_1], x: _coconut_typevar_A_1) -> IO[Unit]:  #27 (line in Coconut source)
-    """writeBChan :: BChan a -> a -> IO ()"""  #28 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(writeTBQueue(chan.queue, x))  #29 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeBChan)  #27 (line in Coconut source)
-
-
-@do  #32 (line in Coconut source)
-async def _write_if_room(queue: TBQueue[T.Any], x: T.Any) -> STM[bool]:  #33 (line in Coconut source)
-    if await isFullTBQueue(queue):  #34 (line in Coconut source)
-        return pure(False)  #35 (line in Coconut source)
-    await writeTBQueue(queue, x)  #36 (line in Coconut source)
-    return pure(True)  #37 (line in Coconut source)
+    def __repr__(self) -> str:  #25 (line in Coconut source)
+        return "<BChan>"  #25 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write_if_room)  #32 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('queue',))  #25 (line in Coconut source)
+
+@_coconut_tco  #28 (line in Coconut source)
+def newBChan(size: int) -> IO[BChan[T.Any]]:  #28 (line in Coconut source)
+    """newBChan :: Int -> IO (BChan a) -- that can hold this many"""  #29 (line in Coconut source)
+    return _coconut_tail_call_of(atomically(newTBQueue(size)).__fmap__)(BChan)  #30 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #40 (line in Coconut source)
-
-@_coconut_tco  #40 (line in Coconut source)
-def writeBChanNonBlocking(chan: BChan[_coconut_typevar_A_2], x: _coconut_typevar_A_2) -> IO[bool]:  #40 (line in Coconut source)
-    """writeBChanNonBlocking :: BChan a -> a -> IO Bool -- False if it's full"""  #41 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(_write_if_room(chan.queue, x))  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newBChan)  #28 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeBChanNonBlocking)  #40 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #33 (line in Coconut source)
+
+@_coconut_tco  #33 (line in Coconut source)
+def writeBChan(chan: BChan[_coconut_typevar_A_1], x: _coconut_typevar_A_1) -> IO[Unit]:  #33 (line in Coconut source)
+    """writeBChan :: BChan a -> a -> IO ()"""  #34 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(writeTBQueue(chan.queue, x))  #35 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #45 (line in Coconut source)
-
-@_coconut_tco  #45 (line in Coconut source)
-def readBChan(chan: BChan[_coconut_typevar_A_3]) -> IO[_coconut_typevar_A_3]:  #45 (line in Coconut source)
-    """readBChan :: BChan a -> IO a"""  #46 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(readTBQueue(chan.queue))  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeBChan)  #33 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readBChan)  #45 (line in Coconut source)
+@do  #38 (line in Coconut source)
+async def _write_if_room(queue: TBQueue[T.Any], x: T.Any) -> STM[bool]:  #39 (line in Coconut source)
+    if await isFullTBQueue(queue):  #40 (line in Coconut source)
+        return pure(False)  #41 (line in Coconut source)
+    await writeTBQueue(queue, x)  #42 (line in Coconut source)
+    return pure(True)  #43 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #50 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #50 (line in Coconut source)
 
-@_coconut_tco  #50 (line in Coconut source)
-def readBChan2(first: BChan[_coconut_typevar_A_4], second: BChan[_coconut_typevar_B_0]) -> IO[Either[_coconut_typevar_A_4, _coconut_typevar_B_0]]:  #50 (line in Coconut source)
-    """readBChan2 :: BChan a -> BChan b -> IO (Either a b) -- from whichever has something, the first if both do"""  #51 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(orElse(readTBQueue(first.queue).__fmap__(Left), readTBQueue(second.queue).__fmap__(Right)))  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write_if_room)  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readBChan2)  #50 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #46 (line in Coconut source)
+
+@_coconut_tco  #46 (line in Coconut source)
+def writeBChanNonBlocking(chan: BChan[_coconut_typevar_A_2], x: _coconut_typevar_A_2) -> IO[bool]:  #46 (line in Coconut source)
+    """writeBChanNonBlocking :: BChan a -> a -> IO Bool -- False if it's full"""  #47 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(_write_if_room(chan.queue, x))  #48 (line in Coconut source)
 
 
-__all__ = [  #55 (line in Coconut source)
-    "BChan",  #56 (line in Coconut source)
-    "newBChan",  #57 (line in Coconut source)
-    "writeBChan",  #58 (line in Coconut source)
-    "writeBChanNonBlocking",  #59 (line in Coconut source)
-    "readBChan",  #60 (line in Coconut source)
-    "readBChan2"]  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeBChanNonBlocking)  #46 (line in Coconut source)
+
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #51 (line in Coconut source)
+
+@_coconut_tco  #51 (line in Coconut source)
+def readBChan(chan: BChan[_coconut_typevar_A_3]) -> IO[_coconut_typevar_A_3]:  #51 (line in Coconut source)
+    """readBChan :: BChan a -> IO a"""  #52 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(readTBQueue(chan.queue))  #53 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readBChan)  #51 (line in Coconut source)
+
+
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #56 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #56 (line in Coconut source)
+
+@_coconut_tco  #56 (line in Coconut source)
+def readBChan2(first: BChan[_coconut_typevar_A_4], second: BChan[_coconut_typevar_B_0]) -> IO[Either[_coconut_typevar_A_4, _coconut_typevar_B_0]]:  #56 (line in Coconut source)
+    """readBChan2 :: BChan a -> BChan b -> IO (Either a b) -- from whichever has something, the first if both do"""  #57 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(  #58 (line in Coconut source)
+        orElse(  #59 (line in Coconut source)
+            readTBQueue(first.queue).__fmap__(Left),  #60 (line in Coconut source)
+            readTBQueue(second.queue).__fmap__(Right)))  #61 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readBChan2)  #56 (line in Coconut source)
+
+
+__all__ = [  #66 (line in Coconut source)
+    "BChan",  #67 (line in Coconut source)
+    "newBChan",  #68 (line in Coconut source)
+    "writeBChan",  #69 (line in Coconut source)
+    "writeBChanNonBlocking",  #70 (line in Coconut source)
+    "readBChan",  #71 (line in Coconut source)
+    "readBChan2"]  #72 (line in Coconut source)

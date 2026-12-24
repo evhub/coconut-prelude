@@ -89,7 +89,12 @@ class Fixed(_Fraction):
     @classmethod
     def __toEnum__(cls, n: int) -> T.Self = cls.MkFixed(n)
 
-    def _with(self, op: (_Fraction, _Fraction) -> T.Any, other: T.Any, swapped: bool = False) -> T.Any:
+    def _with(
+        self,
+        op: (_Fraction, _Fraction) -> T.Any,
+        other: T.Any,
+        swapped: bool = False,
+    ) -> T.Any:
         """op(self, other), at self's precision; as in Haskell, two different precisions don't mix."""
         if (
             not other `isinstance` (int, float, _Fraction)
@@ -126,11 +131,15 @@ class Fixed(_Fraction):
 
     def __abs__(self) -> T.Self = -self if self < 0 else self
 
-    def __showsPrec__(self, d: int) -> ShowS = showParen(d > 6 and self < 0, showString(str(self)))
+    def __showsPrec__(self, d: int) -> ShowS = showParen(
+        d > 6 and self < 0, showString(str(self))
+    )
 
     def __str__(self) -> str = showFixed(False, self)
 
-    def __format__(self, spec: str) -> str = super().__format__(spec) if spec else str(self)
+    def __format__(self, spec: str) -> str = (
+        super().__format__(spec) if spec else str(self)
+    )
 
     def __repr__(self) -> str = f"{type(self).__name__}({self})"
 
@@ -204,7 +213,11 @@ case def _resolution_of:
     case(_, given) = given
 
 
-def showFixed(chop_zeros: bool, x: _Decimal | _Fraction | float | int, resolution: int? = None) -> str:
+def showFixed(
+    chop_zeros: bool,
+    x: _Decimal | _Fraction | float | int,
+    resolution: int? = None,
+) -> str:
     """
     showFixed :: HasResolution a => Bool -> Fixed a -> String
     -- shows x with the number of decimal places that its type's resolution

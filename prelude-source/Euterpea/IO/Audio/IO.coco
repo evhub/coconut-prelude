@@ -38,14 +38,25 @@ def _audio(normalize: bool, d: float, sf: SigFun[T.Any, T.Any], rate: float) -> 
     found = list(_samples(d, sf, rate))
     # (silence can be 0 for any number of channels)
     channels = max(map(numChans, found), default=1)
-    samples = [x for y in found for x in (y if y `isinstance` tuple else (y,) * channels)]
+    samples = [
+        x for y in found for x in (y if y `isinstance` tuple else (y,) * channels)
+    ]
     loudest = max(map(abs, samples), default=0.0) if normalize else 1.0
     return Audio(
-        int(rate), channels, _samples_to("i", [0.999 * max(-1.0, min(1.0, x / max(loudest, 1.0))) for x in samples])
+        int(rate),
+        channels,
+        _samples_to(
+            "i", [0.999 * max(-1.0, min(1.0, x / max(loudest, 1.0))) for x in samples]
+        ),
     )
 
 
-def outFile(path: str, d: float, sf: SigFun[T.Any, T.Any], rate: float = AudRate) -> IO[Unit] =
+def outFile(
+    path: str,
+    d: float,
+    sf: SigFun[T.Any, T.Any],
+    rate: float = AudRate,
+) -> IO[Unit] =
     """
     outFile :: (AudioSample a, Clock p) => String -> Double -> Signal p () a -> IO ()
     -- writes that many seconds of a signal to a WAVE file. What's louder
@@ -54,7 +65,12 @@ def outFile(path: str, d: float, sf: SigFun[T.Any, T.Any], rate: float = AudRate
     IO(() => _audio(False, d, sf, rate)).__bind__(exportFile$(path))
 
 
-def outFileNorm(path: str, d: float, sf: SigFun[T.Any, T.Any], rate: float = AudRate) -> IO[Unit] =
+def outFileNorm(
+    path: str,
+    d: float,
+    sf: SigFun[T.Any, T.Any],
+    rate: float = AudRate,
+) -> IO[Unit] =
     """
     outFileNorm :: (AudioSample a, Clock p) => String -> Double -> Signal p () a -> IO ()
     -- quieter as a whole, if any of it is louder than 1

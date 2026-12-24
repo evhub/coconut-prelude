@@ -74,12 +74,20 @@ union Trail:
         case def __transform__:
             type(self, t: Transformation) -> Trail
             case(Line(xs), t) = Line(tuple(x.__transform__(t) for x in xs))
-            case(Loop(xs, closing), t) = Loop(tuple(x.__transform__(t) for x in xs), closing.__transform__(t))
+            case(Loop(xs, closing), t) = Loop(
+                tuple(x.__transform__(t) for x in xs), closing.__transform__(t)
+            )
 
         def __getEnvelope__(self) -> Envelope = _envelope(fixTrail(at(self, origin)))
 
         def __getTrace__(self) -> Trace =
-            Trace(tuple(hits for x in fixTrail(at(self, origin)) for hits in x.__getTrace__().hits))
+            Trace(
+                tuple(
+                    hits
+                    for x in fixTrail(at(self, origin))
+                    for hits in x.__getTrace__().hits
+                )
+            )
 
         def __atParam__(self, t: float) -> Vector:
             match _along(self, t):
@@ -111,13 +119,17 @@ union Trail:
             before, after, _ = _split(_segments(self), t)
             return (Line(before), Line(after))
 
-        def __section__(self, t1: float, t2: float) -> Trail = Line(_section(_segments(self), t1, t2))
+        def __section__(self, t1: float, t2: float) -> Trail = Line(
+            _section(_segments(self), t1, t2)
+        )
 
         def __reverseDomain__(self) -> Trail = reverseTrail(self)
 
         def __arcLengthBounded__(self, eps: float) -> (float; float) = _length(_segments(self), eps)
 
-        def __arcLengthToParam__(self, eps: float, length: float) -> float = _param_at(eps, _segments(self), length)
+        def __arcLengthToParam__(self, eps: float, length: float) -> float = _param_at(
+            eps, _segments(self), length
+        )
 
         def __toTrail__(self) -> Trail = self
 
@@ -159,12 +171,18 @@ def _split(segments: _Segments, t: float) -> (_Segments; _Segments; float -> flo
 
     def rescaled(t1: float) -> float:
         at_index, at_share = _place(total, t1)
-        return (at_index + at_share / share) / (last + 1) if at_index == last else t1 * total / (last + 1)
+        return (
+            (at_index + at_share / share) / (last + 1)
+            if at_index == last
+            else t1 * total / (last + 1)
+        )
 
     return (before, after, rescaled)
 
 
-def _reversed(segments: _Segments) -> _Segments = tuple(x.__reverseDomain__() for x in reversed(segments))
+def _reversed(segments: _Segments) -> _Segments = tuple(
+    x.__reverseDomain__() for x in reversed(segments)
+)
 
 
 case def _section:
@@ -185,9 +203,17 @@ def _param_at(eps: float, segments: _Segments, length: float) -> float:
     if not segments:
         return 0
     total = len(segments)
-    sums = scan((+), (_mid(x.__arcLengthBounded__(eps / (2 * total))) for x in segments), 0.0) |> list
+    sums = (
+        scan(
+            (+), (_mid(x.__arcLengthBounded__(eps / (2 * total))) for x in segments), 0.0
+        )
+        |> list
+    )
     index = min(total - 1, len([x for x in sums[1:] if x <= length]))
-    return (index + segments[index].__arcLengthToParam__(eps / 2, length - sums[index])) / total
+    return (
+        (index + segments[index].__arcLengthToParam__(eps / 2, length - sums[index]))
+        / total
+    )
 
 
 def _envelope(segments: FixedSegment[]) -> Envelope:
@@ -196,13 +222,16 @@ def _envelope(segments: FixedSegment[]) -> Envelope:
         return emptyEnvelope
     ends = [segments[0].p0.unP, *(x.p1.unP for x in segments)]
     curves = [
-        (x.p0.unP, x.c1.unP, x.c2.unP, x.p1.unP) for x in segments if x `isinstance` FCubic
+        (x.p0.unP, x.c1.unP, x.c2.unP, x.p1.unP)
+        for x in segments
+        if x `isinstance` FCubic
     ]
 
     def reach(x: float, y: float) -> float:
         dot = v => x * v.x + y * v.y
         return max([
-            *map(dot, ends), *(_reach(dot(u), dot(c1), dot(c2), dot(v)) for u, c1, c2, v in curves),
+            *map(dot, ends),
+            *(_reach(dot(u), dot(c1), dot(c2), dot(v)) for u, c1, c2, v in curves),
         ])
 
     return Envelope((reach,))
@@ -336,7 +365,12 @@ case def _segments:
     case(Loop((), OpenLinear())) = ()
     case(Loop(xs, closing)):
         last = -_starts(xs)[-1]
-        return (*xs, Cubic(closing.c1, closing.c2, last) if closing `isinstance` OpenCubic else Linear(last))
+        return (
+            *xs,
+            Cubic(
+                closing.c1, closing.c2, last
+            ) if closing `isinstance` OpenCubic else Linear(last),
+        )
 
 
 def withTrail[A](line: Trail -> A, loop: Trail -> A, trail: T.Any) -> A:
@@ -492,12 +526,18 @@ def trailVertices_(tolerance: float, trail: T.Any) -> T.List[Point]:
     if not segments:
         return trailPoints(at(t, start))
     points = [P(_plus(start.unP, v)) for v in _starts(segments)]
-    ends = [(_unit(x.__tangentAtStart__()), _unit(x.__tangentAtEnd__())) for x in segments]
-    turns = [_distance(into, out) > tolerance for (_, into), (out, _) in windowsof(2, ends)]
+    ends = [
+        (_unit(x.__tangentAtStart__()), _unit(x.__tangentAtEnd__())) for x in segments
+    ]
+    turns = [
+        _distance(into, out) > tolerance for (_, into), (out, _) in windowsof(2, ends)
+    ]
     if t `isinstance` Loop:
         around = [_distance(ends[-1][1], ends[0][0]) > tolerance, *turns]
         return [p for p, turned in zip(points, around) if turned]
-    return [points[0], *(p for p, turned in zip(points[1:], turns) if turned), points[-1]]
+    return [
+        points[0], *(p for p, turned in zip(points[1:], turns) if turned), points[-1]
+    ]
 
 
 def _unit(v: Vector) -> Vector:
@@ -555,7 +595,10 @@ def unfixTrail(segments: FixedSegment[]) -> Located[Trail]:
     -- which only looks at where the first one starts
     """
     located = map(fromFixedSeg, segments) |> list
-    return at(trailFromSegments(x.unLoc for x in located), located[0].loc if located else origin)
+    return at(
+        trailFromSegments(x.unLoc for x in located),
+        located[0].loc if located else origin,
+    )
 
 
 __all__ = [

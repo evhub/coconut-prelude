@@ -9,7 +9,16 @@ from prelude.base.classes import mappend, mempty
 from prelude.base.io import unIO
 from prelude.base.types import Unit
 from prelude.Data.IORef import IORef, newIORef, readIORef
-from prelude.Effectful.Internal import Action, Eff, Effect, Env, execStaticRep, runIn, runStaticRep, stateStaticRep
+from prelude.Effectful.Internal import (
+    Action,
+    Eff,
+    Effect,
+    Env,
+    execStaticRep,
+    runIn,
+    runStaticRep,
+    stateStaticRep,
+)
 
 
 class Writer(Effect[T.Any]):

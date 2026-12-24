@@ -31,7 +31,10 @@ def ilens(getter: T.Any -> (T.Any; T.Any), setter: (T.Any, T.Any) -> T.Any) -> I
     withIndices$((k, s) => k(*getter(s)) |> fmap$(setter$(s)))
 
 
-def withLens(l: Lens, func: (T.Any -> T.Any, (T.Any, T.Any) -> T.Any) -> T.Any) -> T.Any =
+def withLens(
+    l: Lens,
+    func: (T.Any -> T.Any, (T.Any, T.Any) -> T.Any) -> T.Any,
+) -> T.Any =
     """
     withLens :: Lens s t a b -> ((s -> a) -> (s -> b -> t) -> r) -> r
     """
@@ -39,7 +42,11 @@ def withLens(l: Lens, func: (T.Any -> T.Any, (T.Any, T.Any) -> T.Any) -> T.Any) 
 
 
 def _replaced(s: T.Any, **changes: T.Any) -> T.Any =
-    T.cast(T.Any, _dataclasses.replace)(s, **changes) if _dataclasses.is_dataclass(s) else s._replace(**changes)
+    (
+        T.cast(T.Any, _dataclasses.replace)(s, **changes)
+        if _dataclasses.is_dataclass(s)
+        else s._replace(**changes)
+    )
 
 
 def field(name: str) -> Lens =
@@ -137,7 +144,9 @@ data _Also(first: T.Any, second: T.Any):
     @staticmethod
     def __pure__(x: T.Any) -> _Also = _Also(mempty, x)
 
-    def __ap__(self, other: _Also) -> _Also = _Also(mappend(self.first, other.first), self.second(other.second))
+    def __ap__(self, other: _Also) -> _Also = _Also(
+        mappend(self.first, other.first), self.second(other.second)
+    )
 
 
 def overWith(l: Lens, func: T.Any -> (T.Any; T.Any), s: T.Any) -> (T.Any; T.Any) =

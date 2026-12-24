@@ -13,7 +13,12 @@ from fractions import Fraction as _Fraction
 from prelude.base.types import Just, nothing
 from prelude.Control.Lens.Type import Lens
 from prelude.Control.Lens.Lens import field
-from prelude.Graphics.Rendering.Chart.Axis.Types import AxisData, fromValue, makeAxis_, toValue
+from prelude.Graphics.Rendering.Chart.Axis.Types import (
+    AxisData,
+    fromValue,
+    makeAxis_,
+    toValue,
+)
 from prelude.Graphics.Rendering.Chart.Geometry import Range
 from prelude.Graphics.Rendering.Chart.Utils import isValidNumber
 from prelude.Numeric import showEFloat, showFFloat
@@ -29,7 +34,9 @@ class _Number(float):
     def __mul__(self, other: float) -> T.Any = type(self)(float(self) * float(other))
     def __rmul__(self, other: float) -> T.Any = type(self)(float(other) * float(self))
     def __truediv__(self, other: float) -> T.Any = type(self)(float(self) / float(other))
-    def __rtruediv__(self, other: float) -> T.Any = type(self)(float(other) / float(self))
+    def __rtruediv__(self, other: float) -> T.Any = type(self)(
+        float(other) / float(self)
+    )
     def __neg__(self) -> T.Any = type(self)(-float(self))
     def __abs__(self) -> T.Any = type(self)(abs(float(self)))
 
@@ -60,14 +67,20 @@ class LogValue(_Number):
     def __fromValue__(d: float) -> LogValue = LogValue(math.exp(d))
 
     @staticmethod
-    def __autoAxis__(xs: LogValue[]) -> AxisData[LogValue] = autoScaledLogAxis(LogAxisParams(), xs)
+    def __autoAxis__(xs: LogValue[]) -> AxisData[LogValue] = autoScaledLogAxis(
+        LogAxisParams(), xs
+    )
 
     def __barsIsNull__(self) -> bool = self == 0
 
     @staticmethod
     def __barsReference__(xs: LogValue[]) -> LogValue =
         """The power of ten that's below all of the bars."""
-        LogValue(10.0 ** math.floor(math.log10(min((float(x) for x in xs if x > 0), default=1.0))))
+        LogValue(
+            10.0 ** math.floor(
+                math.log10(min((float(x) for x in xs if x > 0), default=1.0))
+            )
+        )
 
 
 # Labels:
@@ -105,7 +118,11 @@ def _labels(xs: float[]) -> str[]:
 # Linear axes:
 
 
-data LinearAxisParams(labelf: T.Any[] -> str[] = _labels, nLabels: int = 5, nTicks: int = 50):
+data LinearAxisParams(
+    labelf: T.Any[] -> str[] = _labels,
+    nLabels: int = 5,
+    nTicks: int = 50,
+):
     """
     data LinearAxisParams a = LinearAxisParams {_la_labelf :: [a] -> [String], _la_nLabels, _la_nTicks :: Int}
     -- how to show some numbers, and about how many labels and ticks to have
@@ -138,7 +155,12 @@ def scaledAxis(params: LinearAxisParams, ends: (T.Any; T.Any), xs: T.Any[]) -> A
     convert = def (values: _Fraction[]) => [
         fromValue(like if like `isinstance` float else 0.0, float(x)) for x in values
     ]
-    return makeAxis_(float, fromValue$(like), params.labelf, (convert(labels), convert(ticks), convert(labels)))
+    return makeAxis_(
+        float,
+        fromValue$(like),
+        params.labelf,
+        (convert(labels), convert(ticks), convert(labels)),
+    )
 
 
 def autoScaledAxis(params: LinearAxisParams, xs: T.Any[]) -> AxisData[T.Any]:
@@ -155,13 +177,22 @@ def steps(n: float, ends: Range) -> _Fraction[]:
     -- about n round numbers, from below one number to above another
     """
     step = _choose_step(n, ends[1] - ends[0])
-    return [step * i for i in range(math.floor(_Fraction(ends[0]) / step), math.ceil(_Fraction(ends[1]) / step) + 1)]
+    return [
+        step * i
+        for i in range(
+            math.floor(_Fraction(ends[0]) / step),
+            math.ceil(_Fraction(ends[1]) / step) + 1,
+        )
+    ]
 
 
 def _choose_step(n: float, delta: float) -> _Fraction:
     power = _Fraction(10) ** (math.floor(math.log10(delta / n)) if delta > 0 else 0)
     return min(
-        [power * _Fraction(k) / 100 for k in (10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000)],
+        [
+            power * _Fraction(k) / 100
+            for k in (10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000)
+        ],
         key=step => abs(delta / step - n),
     )
 
@@ -198,7 +229,10 @@ def autoScaledLogAxis(params: LogAxisParams, xs: T.Any[]) -> AxisData[T.Any]:
     labels, ticks = _log_ticks((lo / 3, hi * 3) if lo == hi else (lo, hi))
     convert = map$(float ..> LogValue) ..> list
     return makeAxis_(
-        toValue, LogValue.__fromValue__, params.labelf, (convert(labels), convert(ticks), convert(labels))
+        toValue,
+        LogValue.__fromValue__,
+        params.labelf,
+        (convert(labels), convert(ticks), convert(labels)),
     )
 
 
@@ -207,7 +241,9 @@ def _power(x: float) -> _Fraction = _Fraction(10) ** round(x)
 
 def _powers(ends: Range, digits: _Fraction[]) -> _Fraction[]:
     """Every digit times a power of ten, for the powers of ten around some numbers."""
-    exponents = range(math.floor(math.log10(ends[0])), math.ceil(math.log10(ends[1])) + 1)
+    exponents = range(
+        math.floor(math.log10(ends[0])), math.ceil(math.log10(ends[1])) + 1
+    )
     return sorted({d * _Fraction(10) ** p for p in exponents for d in digits})
 
 
@@ -245,7 +281,8 @@ def _log_ticks(ends: Range) -> (_Fraction[]; _Fraction[]):
     between = by => [x for x in _powers((first, last), by) if major[0] <= x <= major[-1]]
     ratio = last / first
     minor = (
-        [_power(float(x)) for x in steps(50, (math.log10(first), math.log10(last)))] if ratio > 1e50
+        [_power(float(x)) for x in steps(50, (math.log10(first), math.log10(last)))]
+        if ratio > 1e50
         else between(digits([1, 10])) if ratio > 1e6
         else between(digits([1, 5, 10])) if ratio > 1e4
         else between(_whole) if ratio > 6

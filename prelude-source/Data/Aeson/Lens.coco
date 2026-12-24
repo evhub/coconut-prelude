@@ -70,7 +70,9 @@ case def _Value:
     --  gives a Value
     """
     type(k: T.Any) -> T.Any
-    case(k if k `isinstance` Indexed or callable(k) or k `defines` "__wander__") = plain(_traverse_value, k)
+    case(
+        k if k `isinstance` Indexed or callable(k) or k `defines` "__wander__"
+    ) = plain(_traverse_value, k)
     case(k) = prism_(toJSON, _text_value)(k)
 
 
@@ -95,7 +97,9 @@ _Object: Prism = _primitive(Object, .items)
 _Array: Prism = _primitive(Array, .elems)
 
 #: _Null :: AsValue t => Prism' t ()
-_Null: Prism = _Value .. prism_(_ => Null(), v => Just(()) if v `isinstance` Null else nothing)
+_Null: Prism = _Value .. prism_(
+    _ => Null(), v => Just(()) if v `isinstance` Null else nothing
+)
 
 #: nonNull :: Prism' Value Value
 nonNull: Prism = prism_(ident, v => nothing if v `isinstance` Null else Just(v))
@@ -154,7 +158,10 @@ def _JSON(tp: T.Any) -> Prism =
     _JSON :: (FromJSON a, ToJSON a) => Prism' t a
     -- JSON as a value of a type, which Haskell infers
     """
-    _Value .. prism_(toJSON, v => fromJSON(tp, v) |> (r => Just(r.x) if r `isinstance` Success else nothing))
+    _Value .. prism_(
+        toJSON,
+        v => fromJSON(tp, v) |> (r => Just(r.x) if r `isinstance` Success else nothing),
+    )
 
 
 __all__ = [

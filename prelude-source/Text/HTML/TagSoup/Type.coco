@@ -35,7 +35,9 @@ union Tag[S]:
         case def __fmap__[R]:
             type(self, func: S -> R) -> Tag[R]
             case(TagOpen(name, attributes), func) =
-                TagOpen(func(name), [(func(key), func(value)) for key, value in attributes])
+                TagOpen(
+                    func(name), [(func(key), func(value)) for key, value in attributes]
+                )
             case(TagPosition(row, column), _) = TagPosition(row, column)
             case(TagClose(name), func) = TagClose(func(name))
             case(TagText(text), func) = TagText(func(text))

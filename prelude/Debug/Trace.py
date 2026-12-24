@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd1912f97
+# __coconut_hash__ = 0x6c0fdd96
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Debug/Trace.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -277,28 +277,29 @@ traceMarker = traceEvent  #123 (line in Coconut source)
 traceMarkerIO = traceEventIO  #124 (line in Coconut source)
 
 #: flushEventLog :: IO ()
-flushEventLog: IO[Unit] = IO(lambda: ident((), side_effect=lambda _: consume((h.flush() for h in _eventlog.handlers))))  #127 (line in Coconut source)
+flushEventLog: IO[Unit] = IO(  #127 (line in Coconut source)
+    lambda: ident((), side_effect=lambda _: consume((h.flush() for h in _eventlog.handlers))))  #128 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #127 (line in Coconut source)
 
 
-putTraceMsg = traceIO  #130 (line in Coconut source)
+putTraceMsg = traceIO  #132 (line in Coconut source)
 
 
-__all__ = [  #133 (line in Coconut source)
-    "trace",  #134 (line in Coconut source)
-    "traceShow",  #135 (line in Coconut source)
-    "traceId",  #136 (line in Coconut source)
-    "traceShowId",  #137 (line in Coconut source)
-    "traceWith",  #138 (line in Coconut source)
-    "traceShowWith",  #139 (line in Coconut source)
-    "traceM",  #140 (line in Coconut source)
-    "traceShowM",  #141 (line in Coconut source)
-    "traceIO",  #142 (line in Coconut source)
-    "traceStack",  #143 (line in Coconut source)
-    "traceEvent",  #144 (line in Coconut source)
-    "traceEventWith",  #145 (line in Coconut source)
-    "traceEventIO",  #146 (line in Coconut source)
-    "flushEventLog",  #147 (line in Coconut source)
-    "traceMarker",  #148 (line in Coconut source)
-    "traceMarkerIO",  #149 (line in Coconut source)
-    "putTraceMsg"]  #150 (line in Coconut source)
+__all__ = [  #135 (line in Coconut source)
+    "trace",  #136 (line in Coconut source)
+    "traceShow",  #137 (line in Coconut source)
+    "traceId",  #138 (line in Coconut source)
+    "traceShowId",  #139 (line in Coconut source)
+    "traceWith",  #140 (line in Coconut source)
+    "traceShowWith",  #141 (line in Coconut source)
+    "traceM",  #142 (line in Coconut source)
+    "traceShowM",  #143 (line in Coconut source)
+    "traceIO",  #144 (line in Coconut source)
+    "traceStack",  #145 (line in Coconut source)
+    "traceEvent",  #146 (line in Coconut source)
+    "traceEventWith",  #147 (line in Coconut source)
+    "traceEventIO",  #148 (line in Coconut source)
+    "flushEventLog",  #149 (line in Coconut source)
+    "traceMarker",  #150 (line in Coconut source)
+    "traceMarkerIO",  #151 (line in Coconut source)
+    "putTraceMsg"]  #152 (line in Coconut source)

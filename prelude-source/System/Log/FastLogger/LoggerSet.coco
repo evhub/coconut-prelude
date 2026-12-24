@@ -28,7 +28,11 @@ from prelude.base.types import Just, Maybe, Unit, maybe, nothing
 from prelude.Control.Concurrent.MVar import MVar, modifyMVarMasked, newMVar
 from prelude.Control.Debounce import DebounceSettings, mkDebounce
 from prelude.Control.Exception import throwIO
-from prelude.System.IO.Error import illegalOperationErrorType, ioeSetErrorString, mkIOError
+from prelude.System.IO.Error import (
+    illegalOperationErrorType,
+    ioeSetErrorString,
+    mkIOError,
+)
 from prelude.System.Log.FastLogger.LogStr import LogStr, toLogStr
 
 
@@ -47,7 +51,12 @@ data _Buffer(output: _Output?, waiting: LogStr):
     """Where to write, unless it's closed, and what's waiting for that."""
 
 
-data LoggerSet(path: Maybe[str], size: BufSize, buffer: MVar[_Buffer], flushSoon: IO[Unit]):
+data LoggerSet(
+    path: Maybe[str],
+    size: BufSize,
+    buffer: MVar[_Buffer],
+    flushSoon: IO[Unit],
+):
     """
     data LoggerSet
     """
@@ -64,11 +73,20 @@ def _write_all(fd: int, text: bytes) -> None:
         _write_all(fd, text[written:])
 
 
-def _fd_output(fd: int, close: bool) -> _Output = _Output(_write_all$(fd), () => _os.close(fd) if close else None)
+def _fd_output(fd: int, close: bool) -> _Output = _Output(
+    _write_all$(fd), () => _os.close(fd) if close else None
+)
 
 
 def _open_file(path: str) -> _Output =
-    _fd_output(_os.open(path, _os.O_CREAT | _os.O_WRONLY | _os.O_APPEND | getattr(_os, "O_BINARY", 0), 0o644), True)
+    _fd_output(
+        _os.open(
+            path,
+            _os.O_CREAT | _os.O_WRONLY | _os.O_APPEND | getattr(_os, "O_BINARY", 0),
+            0o644,
+        ),
+        True,
+    )
 
 
 def _stream_output(stream: () -> T.Any) -> _Output:
@@ -140,7 +158,9 @@ def _replaced(\open: () -> _Output?, buffer: _Buffer) -> (_Buffer; Unit):
 async def _new(size: BufSize, path: Maybe[str], \open: () -> _Output) -> IO[LoggerSet]:
     buffer = await newMVar(_Buffer(await IO(\open), _nothing_waiting))
     flush = modifyMVarMasked(buffer, contents => IO(() => _flushed(contents)))
-    flush_soon = await mkDebounce(DebounceSettings(flush, debounceThreadName="FastLogger's flushing"))
+    flush_soon = await mkDebounce(
+        DebounceSettings(flush, debounceThreadName="FastLogger's flushing")
+    )
     return pure(LoggerSet(path, max(1, size), buffer, flush_soon))
 
 
@@ -195,7 +215,12 @@ def newLoggerSet(size: BufSize, buffers: Maybe[int], path: Maybe[str]) -> IO[Log
     maybe(newStdoutLoggerSet(size), newFileLoggerSet$(size), path)
 
 
-def newFDLoggerSet(size: BufSize, buffers: Maybe[int], path: Maybe[str], fd: int) -> IO[LoggerSet] =
+def newFDLoggerSet(
+    size: BufSize,
+    buffers: Maybe[int],
+    path: Maybe[str],
+    fd: int,
+) -> IO[LoggerSet] =
     """
     newFDLoggerSet :: BufSize -> Maybe Int -> Maybe FilePath -> FD -> IO LoggerSet
     -- to a file descriptor, which is closed at the end if there's a path
@@ -213,7 +238,8 @@ def pushLogStr(logs: LoggerSet, msg: T.Any) -> IO[Unit] =
 
 def _removed(logs: LoggerSet) -> BaseException =
     ioeSetErrorString(
-        mkIOError(illegalOperationErrorType, "pushLogStr", nothing, logs.path), "LoggerSet already removed"
+        mkIOError(illegalOperationErrorType, "pushLogStr", nothing, logs.path),
+        "LoggerSet already removed",
     )
 
 
@@ -237,7 +263,11 @@ def renewLoggerSet(logs: LoggerSet) -> IO[Unit] =
     renewLoggerSet :: LoggerSet -> IO ()
     -- opens the file again, for when it has been renamed
     """
-    maybe(IO.__pure__(()), path => _changing(logs, _replaced$(() => _open_file(path))), logs.path)
+    maybe(
+        IO.__pure__(()),
+        path => _changing(logs, _replaced$(() => _open_file(path))),
+        logs.path,
+    )
 
 
 def rmLoggerSet(logs: LoggerSet) -> IO[Unit] =

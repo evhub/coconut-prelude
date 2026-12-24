@@ -50,10 +50,14 @@ FONT = the_font()
 def test_what_a_font_says() -> None:
     assert unitsPerEm(FONT) == 1000
     assert descriptorOf(FONT) == Just(FontDescriptor("Tiny", FontStyle(False, False)))
-    assert descriptorOf(the_font(tinyFont("Loud", 3))) == Just(FontDescriptor("Loud", FontStyle(True, True)))
+    assert descriptorOf(the_font(tinyFont("Loud", 3))) == Just(
+        FontDescriptor("Loud", FontStyle(True, True))
+    )
     assert repr(FONT) == "<Font 'Tiny'>"
     assert fontHeightAtDpi(FONT, 72, PointSize(10)) == (9, 2)
-    assert [isPlaceholder(FONT, c) for c in "AOÅ B"] == [False, False, False, False, True]
+    assert [isPlaceholder(FONT, c) for c in "AOÅ B"] == [
+        False, False, False, False, True
+    ]
 
 
 def test_sizes() -> None:
@@ -77,7 +81,9 @@ def test_outlines() -> None:
 
 
 def test_places_and_sizes() -> None:
-    (first,), (second,) = getStringCurveAtPoint(72, (10, 20), [(FONT, PointSize(10), "A"), (FONT, PointSize(20), "A")])
+    (first,), (second,) = getStringCurveAtPoint(
+        72, (10, 20), [(FONT, PointSize(10), "A"), (FONT, PointSize(20), "A")]
+    )
     assert set(first[::2]) == {(10, 20), (13, 13), (16, 20)}
     assert set(second[::2]) == {(16, 20), (22, 6), (28, 20)}
 
@@ -100,10 +106,14 @@ def test_boxes() -> None:
 
 
 def test_glyphs_for_strings() -> None:
-    assert getGlyphForStrings(72, [(FONT, BIG, "A")]) == getStringCurveAtPoint(72, (0, 0), [(FONT, BIG, "A")])
+    assert getGlyphForStrings(72, [(FONT, BIG, "A")]) == getStringCurveAtPoint(
+        72, (0, 0), [(FONT, BIG, "A")]
+    )
 
 
-@pytest.mark.parametrize("raw", [b"", b"not a font", b"OTTO" + bytes(8), tinyFont()[:40]])
+@pytest.mark.parametrize(
+    "raw", [b"", b"not a font", b"OTTO" + bytes(8), tinyFont()[:40]]
+)
 def test_what_is_not_a_font(raw: bytes) -> None:
     assert decodeFont(raw) `isinstance` Left
 
@@ -112,7 +122,10 @@ def test_files(tmp_path) -> None:
     path = tmp_path / "tiny.ttf"
     path.write_bytes(tinyFont())
     assert unsafePerformIO(loadFontFile(str(path))).__fmap__(unitsPerEm) == Right(1000)
-    assert raised(() => unsafePerformIO(loadFontFile(str(tmp_path / "none.ttf")))) `isinstance` FileNotFoundError
+    assert (
+        raised(() => unsafePerformIO(loadFontFile(str(tmp_path / "none.ttf"))))
+        `isinstance` FileNotFoundError
+    )
 
 
 def test_finding_fonts(tmp_path, monkeypatch) -> None:
@@ -128,4 +141,6 @@ def test_finding_fonts(tmp_path, monkeypatch) -> None:
     bold = FontDescriptor("The Test's Own Font", FontStyle(True))
     assert findFontInCache(cache, bold) == Just(os_path.join(str(folder), "b.ttf"))
     assert findFontInCache(cache, bold._replace(descriptorFamilyName="None")) == nothing
-    assert {bold, bold._replace(descriptorStyle=FontStyle())} <= set(enumerateFonts(cache))
+    assert {bold, bold._replace(descriptorStyle=FontStyle())} <= set(
+        enumerateFonts(cache)
+    )

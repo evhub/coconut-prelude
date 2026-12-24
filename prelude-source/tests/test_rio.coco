@@ -106,7 +106,14 @@ from prelude.RIO import (
     operator ^.,
 )
 from prelude.RIO.Deque import (
-    dequeToList, dequeToVector, foldlDeque, foldrDeque, freezeDeque, getDequeSize, newDeque, popBackDeque,
+    dequeToList,
+    dequeToVector,
+    foldlDeque,
+    foldrDeque,
+    freezeDeque,
+    getDequeSize,
+    newDeque,
+    popBackDeque,
     popFrontDeque, pushBackDeque, pushFrontDeque,
 )
 from prelude.RIO.Process import (
@@ -159,15 +166,35 @@ def logged(change: LogOptions -> LogOptions, m) -> str:
 
 
 def test_logging():
-    assert logged(ident, logDebug("should not appear") `seqM` logInfo("should appear")) == "should appear\n"
-    assert logged(setLogMinLevel$(LevelDebug()), logDebug(1.5) `seqM` logWarn("x")) == "1.5\nx\n"
-    assert logged(setLogFormat$(("[context] "+.)), logInfo("formatted")) == "[context] formatted\n"
+    assert (
+        logged(ident, logDebug("should not appear") `seqM` logInfo("should appear"))
+        == "should appear\n"
+    )
+    assert (
+        logged(setLogMinLevel$(LevelDebug()), logDebug(1.5) `seqM` logWarn("x"))
+        == "1.5\nx\n"
+    )
+    assert (
+        logged(setLogFormat$(("[context] "+.)), logInfo("formatted"))
+        == "[context] formatted\n"
+    )
     assert logged(ident, logInfoS("tests", "should appear")) == "(tests) should appear\n"
     verbose = setLogVerboseFormat$(True)
-    assert logged(verbose, logInfoS("tests", "should appear")) == "[info] (tests) should appear\n"
-    assert logged(verbose, logInfo("yes") `seqM` noLogging(logInfo("no"))) == "[info] yes\n"
-    assert logged(verbose, logOther("fatal", "x") `seqM` logOtherS("odd", "s", "y")) == "[fatal] x\n[odd] (s) y\n"
-    assert logged(verbose, logGeneric("", LevelError(), "x") `seqM` logError("y")) == "[error] x\n[error] y\n"
+    assert (
+        logged(verbose, logInfoS("tests", "should appear"))
+        == "[info] (tests) should appear\n"
+    )
+    assert (
+        logged(verbose, logInfo("yes") `seqM` noLogging(logInfo("no"))) == "[info] yes\n"
+    )
+    assert (
+        logged(verbose, logOther("fatal", "x") `seqM` logOtherS("odd", "s", "y"))
+        == "[fatal] x\n[odd] (s) y\n"
+    )
+    assert (
+        logged(verbose, logGeneric("", LevelError(), "x") `seqM` logError("y"))
+        == "[error] x\n[error] y\n"
+    )
 
 
 def test_sticky():
@@ -181,7 +208,10 @@ def test_sticky():
     erased = "\b\b\b   \b\b\b"
     assert logged(ident, messages()) == f"ABC{erased}should appear\nABC{erased}XYZ\n"
     assert logged(ident, logSticky("ö") `seqM` logStickyDone(".")) == "ö\b \b.\n"
-    assert logged(ident, logSticky("\x1b[31mABC\x1b[0m") `seqM` logStickyDone(".")) == f"\x1b[31mABC\x1b[0m{erased}.\n"
+    assert (
+        logged(ident, logSticky("\x1b[31mABC\x1b[0m") `seqM` logStickyDone("."))
+        == f"\x1b[31mABC\x1b[0m{erased}.\n"
+    )
     # one that's left at the end gets a newline
     assert logged(ident, logSticky("ABC")) == "ABC\n"
     # and without a terminal, they're like any others
@@ -195,7 +225,9 @@ def test_options_that_change():
         level = await newIORef(LevelDebug())
         verbose = await newIORef(True)
         await withLogFunc(
-            options |> setLogMinLevelIO$(asIO(readIORef(level))) |> setLogVerboseFormatIO$(asIO(readIORef(verbose))),
+            options |> setLogMinLevelIO$(
+                asIO(readIORef(level))
+            ) |> setLogVerboseFormatIO$(asIO(readIORef(verbose))),
             log => runRIO(log, logDebug("yes") `seqM` writeIORef(level, LevelInfo()) `seqM` logDebug("no")
                 `seqM` writeIORef(verbose, False) `seqM` logInfo("yes")),
         )
@@ -218,7 +250,8 @@ def test_colors_times_and_places():
     time = r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{6}: "
     place = r"\n@\([^\n]*test_rio\.(coco|py):\d+\)"
     assert re.fullmatch(
-        rf"\x1b\[90m{time}\x1b\[33m\[warn\] \x1b\[0mcareful\x1b\[90m{place}\x1b\[0m\n", out
+        rf"\x1b\[90m{time}\x1b\[33m\[warn\] \x1b\[0mcareful\x1b\[90m{place}\x1b\[0m\n",
+        out,
     ) is not None, out
 
     changed = (
@@ -255,7 +288,9 @@ def test_handles():
     @do
     async def main() -> IO[Unit]:
         options = await logOptionsHandle(out, False)
-        return withLogFunc(options, log => runRIO(log, logInfo("‘quoted’") `seqM` logSticky("x")))
+        return withLogFunc(
+            options, log => runRIO(log, logInfo("‘quoted’") `seqM` logSticky("x"))
+        )
 
     unIO(main())
     assert out.buffer.getvalue() == b"`quoted'\nx\n"  # type: ignore
@@ -265,14 +300,21 @@ def test_handles():
     verbose_out = io.StringIO()
     log, done = run(newLogFunc(run(logOptionsHandle(verbose_out, True))))
     run(runRIO(log, logDebug("x")) `seqM` done)
-    assert re.match(r"\d{4}-.*: \[debug\] x\n@\(.*test_rio", verbose_out.getvalue()) is not None
+    assert (
+        re.match(r"\d{4}-.*: \[debug\] x\n@\(.*test_rio", verbose_out.getvalue())
+        is not None
+    )
 
 
 def test_log_funcs_are_monoids():
     seen: list = []
 
     def to_list(name: str) -> LogFunc =
-        mkLogFunc((stack, src, level, msg) => IO(() => seen.append((name, src, level, msg)) or ()))
+        mkLogFunc(
+            (stack, src, level, msg) => IO(
+                () => seen.append((name, src, level, msg)) or ()
+            )
+        )
 
     both = to_list("a") <> mempty <> to_list("b")
     run(runRIO(both, logInfoS("s", "x")))
@@ -289,13 +331,17 @@ union Event:
             case(Started(name)) = f"started {name}"
             case(Failed(name, code)) = f"{name} failed: {code}"
 
-        def __getLogLevel__(self) = LevelError() if self `isinstance` Failed else LevelInfo()
+        def __getLogLevel__(self) = (
+            LevelError() if self `isinstance` Failed else LevelInfo()
+        )
 
 
 def test_messages_of_any_type():
     seen: list = []
     events = mkGLogFunc((stack, event) => IO(() => seen.append(event) or ()))
-    only_failures = contramapMaybeGLogFunc(e => Just(e.code) if e `isinstance` Failed else nothing, events)
+    only_failures = contramapMaybeGLogFunc(
+        e => Just(e.code) if e `isinstance` Failed else nothing, events
+    )
     run(runRIO(only_failures <> events, glog(Started("x")) `seqM` glog(Failed("x", 3))))
     assert seen == [Started("x"), 3, Failed("x", 3)]
     run(runRIO(contramap(len, events), glog("four")))
@@ -345,8 +391,12 @@ def test_has():
     assert [env ^. configL for env in environments] == [config] * 6
     other = Config("z", 5)
     assert [(env |> configL .~ other) ^. configL for env in environments] == [other] * 6
-    assert (Nested(App(silent, config), 3) |> configL .~ other) == Nested(App(silent, other), 3)
-    assert (WithChosen(3, Chosen(config, config)) |> configL .~ other) == WithChosen(3, Chosen(config, other))
+    assert (Nested(App(silent, config), 3) |> configL .~ other) == Nested(
+        App(silent, other), 3
+    )
+    assert (WithChosen(3, Chosen(config, config)) |> configL .~ other) == WithChosen(
+        3, Chosen(config, other)
+    )
     assert "HasConfig" in str(raised(() => view(configL, (1, 2))))
     assert "__configL__" in str(raised(() => view(configL, Two(config, config))))
 
@@ -382,7 +432,9 @@ def test_rio():
         var = await newEmptyMVar
         await forkIO(work(1).__bind__(putMVar$(var)))
         from_thread = await takeMVar(var)
-        caught = await catchAny(throwIO(ValueError("no")) `seqM` work(1), e => work(len(str(e))))
+        caught = await catchAny(
+            throwIO(ValueError("no")) `seqM` work(1), e => work(len(str(e)))
+        )
         return pure((from_thread, caught))
 
     assert unIO(runRIO(app, unlifted())) == ("x2y", "x3y")
@@ -404,7 +456,9 @@ def test_writer():
     assert run(readSomeRef(ref)) == "hello\nworld\n"
 
     ref2 = run(newSomeRef(""))
-    assert unIO(runRIO(ref2, listen(tell("hello\n") `seqM` tell("world\n")))) == ((), "hello\nworld\n")
+    assert unIO(runRIO(ref2, listen(tell("hello\n") `seqM` tell("world\n")))) == (
+        (), "hello\nworld\n"
+    )
     assert run(readSomeRef(ref2)) == ""
 
     ref3 = run(newSomeRef(""))
@@ -451,7 +505,9 @@ def test_state():
 
 
 def test_display():
-    assert [display(x) for x in ["x", 3, 1.5, ValueError("no"), Started("y")]] == ["x", "3", "1.5", "no", "started y"]
+    assert [display(x) for x in ["x", 3, 1.5, ValueError("no"), Started("y")]] == [
+        "x", "3", "1.5", "no", "started y"
+    ]
     assert display(plain_proc("ls", ["a b"])) == 'Raw command: ls "a b"\n'
     assert displayShow("x") == '"x"'
     assert displayBytesUtf8(b"\xc3\xb6\xff") == "ö�"
@@ -462,10 +518,16 @@ def test_extra(tmp_path):
     assert fromFirst(3, First(nothing)) == 3
     assert fromFirst(3, First(Just(4))) == 4
     assert unIO(foldMapM(x => IO.__pure__([x, x]), [1, 2])) == [1, 1, 2, 2]
-    assert unIO(forMaybeA([1, 2, 3], x => IO.__pure__(Just(x * 2) if x != 2 else nothing))) == [2, 6]
+    assert (
+        unIO(forMaybeA([1, 2, 3], x => IO.__pure__(Just(x * 2) if x != 2 else nothing)))
+        == [2, 6]
+    )
     path = str(tmp_path / "x")
     assert run(writeFileUtf8(path, "ö") `seqM` readFileUtf8(path)) == "ö"
-    assert run(writeFileUtf8Builder(path, "öö") `seqM` withLazyFileUtf8(path, len ..> pure)) == 2
+    assert (
+        run(writeFileUtf8Builder(path, "öö") `seqM` withLazyFileUtf8(path, len ..> pure))
+        == 2
+    )
     assert run(getCurrentTime) <= run(getCurrentTime)
 
 
@@ -497,7 +559,16 @@ def test_deque():
         items = await dequeToList(dq)
         frozen = await freezeDeque(dq)
         vector = await dequeToVector(dq)
-        return pure([empty_, front, back, n, left == right == items == list(frozen) == list(vector), items])
+        return pure(
+            [
+                empty_,
+                front,
+                back,
+                n,
+                left == right == items == list(frozen) == list(vector),
+                items,
+            ]
+        )
 
     expected = [*range(98, 49, -1), *range(49)]
     assert unIO(main()) == [nothing, Just(99), Just(49), 98, True, expected]
@@ -517,10 +588,16 @@ def test_processes(tmp_path):
         os.path.realpath(directory)
     )
     in_env = withModifyEnvVars(
-        env => {**env, "GREETING": "hi"}, proc("sh", ["-c", "echo $GREETING; exit 3"], readProcess)
+        env => {**env, "GREETING": "hi"},
+        proc("sh", ["-c", "echo $GREETING; exit 3"], readProcess),
     )
     assert with_context(in_env) == (ExitFailure(3), b"hi\n", b"")
-    assert with_context(withModifyEnvVars(env => {**env, "A": "b"}, lookupEnvFromContext("A"))) == Just("b")
+    assert (
+        with_context(
+            withModifyEnvVars(env => {**env, "A": "b"}, lookupEnvFromContext("A"))
+        )
+        == Just("b")
+    )
     assert with_context(lookupEnvFromContext("SURELY_NOT_SET")) == nothing
     waited = proc("sh", ["-c", "exit 4"], pc => withProcessWait(pc, waitExitCode))
     assert with_context(waited) == ExitFailure(4)
@@ -552,7 +629,9 @@ def test_finding_programs(tmp_path):
     assert within(doesExecutableExist("ls")) is False
     assert within(findExecutable(str(program))) == Right(str(program))
     assert within(findExecutable("./no-such")) == Left(ExecutableNotFoundAt("./no-such"))
-    assert str(not_found.x).startswith("Executable named program not found on path: [\"/nowhere\"")
+    assert str(not_found.x).startswith(
+        "Executable named program not found on path: [\"/nowhere\""
+    )
     assert within(view(exeSearchPathL)) == ("/nowhere", str(tmp_path))
     assert within(view(envVarsL)) == {"PATH": f"/nowhere:{tmp_path}"}
     assert (pc |> workingDirL .~ Just("/")) ^. workingDirL == Just("/")
@@ -566,8 +645,12 @@ def test_paths():
     assert augmentPath(["/a/", "/b"], Just("/c:/d")) == Right("/a:/b:/c:/d")
     assert augmentPath(["/a"], nothing) == Right("/a")
     assert augmentPath(["/a:b", "/c"], nothing) == Left(PathsInvalidInPath(["/a:b"]))
-    assert augmentPathMap(["/a"], {"PATH": "/b", "X": "y"}) == Right({"PATH": "/a:/b", "X": "y"})
-    assert [showProcessArgDebug(s) for s in ["x", "", "a b", 'a"b']] == ["x", '""', '"a b"', '"a\\"b"']
+    assert augmentPathMap(["/a"], {"PATH": "/b", "X": "y"}) == Right(
+        {"PATH": "/a:/b", "X": "y"}
+    )
+    assert [showProcessArgDebug(s) for s in ["x", "", "a b", 'a"b']] == [
+        "x", '""', '"a b"', '"a\\"b"'
+    ]
 
 
 def test_exec():
@@ -582,14 +665,17 @@ m = exec("sh", ["-c", "echo $X $PWD; exit 6"])
 unIO(asIO(runSimpleApp(withWorkingDir("/", withModifyEnvVars(lambda env: {**env, "X": "y"}, m)))))
 print("after")
 """
-    done = subprocess.run([sys.executable, "-c", program], capture_output=True, text=True)
+    done = subprocess.run(
+        [sys.executable, "-c", program], capture_output=True, text=True
+    )
     assert (done.returncode, done.stdout) == (6, "before\ny /\n"), done.stderr
 
 
 def test_exit_codes():
     from prelude.RIO import exitFailure, exitSuccess, exitWith
     codes = [
-        getattr(raised(() => with_context(m)), "code") for m in [exitFailure, exitSuccess, exitWith(ExitFailure(9))]
+        getattr(raised(() => with_context(m)), "code")
+        for m in [exitFailure, exitSuccess, exitWith(ExitFailure(9))]
     ]
     assert codes == [1, 0, 9]
     assert with_context(proc("true", [], readProcess))[0] == ExitSuccess()

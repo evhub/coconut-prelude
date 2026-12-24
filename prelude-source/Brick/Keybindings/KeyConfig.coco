@@ -10,7 +10,15 @@ from prelude.Brick.Keybindings.KeyEvents import KeyEvents
 from prelude.Brick.Keybindings.Normalize import normalizeKey
 from prelude.Data.List import nub
 from prelude.Data.Maybe import listToMaybe
-from prelude.Graphics.Vty.Input.Events import KChar, KFun, Key, MCtrl, MMeta, Modifier, MShift
+from prelude.Graphics.Vty.Input.Events import (
+    KChar,
+    KFun,
+    Key,
+    MCtrl,
+    MMeta,
+    Modifier,
+    MShift,
+)
 
 
 data Binding(kbKey: Key, kbMods: frozenset[Modifier] = frozenset()):
@@ -86,7 +94,9 @@ def keyEventMappings[K](config: KeyConfig[K]) -> T.List[(Binding; frozenset[K])]
     keyEventMappings :: Ord k => KeyConfig k -> [(Binding, Set k)]
     -- everything that each key does, to find those that do more than one thing
     """
-    unbound = [event for event, state in config.keyConfigCustomBindings if state == Unbound()]
+    unbound = [
+        event for event, state in config.keyConfigCustomBindings if state == Unbound()
+    ]
     pairs = [
         (key, event)
         for event, keys in config.keyConfigDefaultBindings
@@ -98,12 +108,22 @@ def keyEventMappings[K](config: KeyConfig[K]) -> T.List[(Binding; frozenset[K])]
         if state `isinstance` BindingList
         for key in state.bindings
     ]
-    return [(key, frozenset(event for other, event in pairs if other == key)) for key in nub(key for key, _ in pairs)]
+    return [
+        (key, frozenset(event for other, event in pairs if other == key))
+        for key in nub(key for key, _ in pairs)
+    ]
 
 
 def lookupKeyConfigBindings[K](config: KeyConfig[K], event: K) -> Maybe[BindingState] =
     """lookupKeyConfigBindings :: Ord k => KeyConfig k -> k -> Maybe BindingState -- only if it's been changed"""
-    next((Just(state) for other, state in config.keyConfigCustomBindings if other == event), nothing)
+    next(
+        (
+            Just(state)
+            for other, state in config.keyConfigCustomBindings
+            if other == event
+        ),
+        nothing,
+    )
 
 
 def allDefaultBindings[K](config: KeyConfig[K], event: K) -> Binding[] =

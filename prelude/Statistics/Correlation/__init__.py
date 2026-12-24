@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf54000bb
+# __coconut_hash__ = 0x4efcf5e5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Correlation/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -131,38 +131,39 @@ def spearman(xys: _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, T.Any])
     spearman :: (Ord a, Ord b, Vector v (a, b)) => v (a, b) -> Double
     -- of their ranks, so 1 if one never goes down when the other goes up
     """  #34 (line in Coconut source)
-    return _coconut_tail_call_of(pearson)(list(zip(rankUnsorted([x for x, _ in xys]), rankUnsorted([y for _, y in xys]))))  #35 (line in Coconut source)
+    return _coconut_tail_call_of(pearson)(  #35 (line in Coconut source)
+        list(zip(rankUnsorted([x for x, _ in xys]), rankUnsorted([y for _, y in xys]))))  #36 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(spearman)  #30 (line in Coconut source)
 
 
-@_coconut_tco  #38 (line in Coconut source)
-def spearman2(xs: _coconut.typing.Sequence[T.Any], ys: _coconut.typing.Sequence[T.Any]) -> float:  #38 (line in Coconut source)
+@_coconut_tco  #40 (line in Coconut source)
+def spearman2(xs: _coconut.typing.Sequence[T.Any], ys: _coconut.typing.Sequence[T.Any]) -> float:  #40 (line in Coconut source)
     """
     spearman2 :: (Ord a, Ord b, Vector v a, Vector v b) => v a -> v b -> Double
-    """  #41 (line in Coconut source)
-    return _coconut_tail_call_of(spearman)(pair(xs, ys))  #42 (line in Coconut source)
+    """  #43 (line in Coconut source)
+    return _coconut_tail_call_of(spearman)(pair(xs, ys))  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(spearman2)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(spearman2)  #40 (line in Coconut source)
 
 
-@_coconut_tco  #45 (line in Coconut source)
-def spearmanMatByRow(m: Matrix) -> Matrix:  #45 (line in Coconut source)
+@_coconut_tco  #47 (line in Coconut source)
+def spearmanMatByRow(m: Matrix) -> Matrix:  #47 (line in Coconut source)
     """
     spearmanMatByRow :: Matrix -> Matrix
-    """  #48 (line in Coconut source)
-    return _coconut_tail_call_of(pearsonMatByRow)(fromRows(list(map(rankUnsorted, toRows(m)))))  #49 (line in Coconut source)
+    """  #50 (line in Coconut source)
+    return _coconut_tail_call_of(pearsonMatByRow)(fromRows(list(map(rankUnsorted, toRows(m)))))  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(spearmanMatByRow)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(spearmanMatByRow)  #47 (line in Coconut source)
 
 
-__all__ = [  #52 (line in Coconut source)
-    "pearson",  #53 (line in Coconut source)
-    "pearson2",  #54 (line in Coconut source)
-    "pearsonMatByRow",  #55 (line in Coconut source)
-    "spearman",  #56 (line in Coconut source)
-    "spearman2",  #57 (line in Coconut source)
-    "spearmanMatByRow"]  #58 (line in Coconut source)
+__all__ = [  #54 (line in Coconut source)
+    "pearson",  #55 (line in Coconut source)
+    "pearson2",  #56 (line in Coconut source)
+    "pearsonMatByRow",  #57 (line in Coconut source)
+    "spearman",  #58 (line in Coconut source)
+    "spearman2",  #59 (line in Coconut source)
+    "spearmanMatByRow"]  #60 (line in Coconut source)

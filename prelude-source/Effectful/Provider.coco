@@ -27,7 +27,11 @@ class Provider[A](Effect[A]):
     """
 
 
-data ProvideWith(effect: T.Any, input: T.Any, action: Action[T.Any]) from Provider[T.Any]:
+data ProvideWith(
+    effect: T.Any,
+    input: T.Any,
+    action: Action[T.Any],
+) from Provider[T.Any]:
     """
     ProvideWith :: input -> Eff (e : es) a -> Provider e input f (Eff es) (f a)
     """
@@ -35,13 +39,21 @@ data ProvideWith(effect: T.Any, input: T.Any, action: Action[T.Any]) from Provid
     def __operation__(self) -> (T.Any; T.Any) = ((keyOf(self.effect), Provider), self)
 
 
-def runProvider(effect: T.Any, provider: T.Any -> _Runner, m: Action[T.Any]) -> Eff[T.Any] =
+def runProvider(
+    effect: T.Any,
+    provider: T.Any -> _Runner,
+    m: Action[T.Any],
+) -> Eff[T.Any] =
     """
     runProvider :: HasCallStack => (forall r. input -> Eff (e : es) r -> Eff es (f r)) -> Eff (Provider e input f : es) a -> Eff es a
     -- provider makes the effect's handler (something that runs actions, like
     --  interpret_$(effect, ...)) out of an input
     """
-    interpret((keyOf(effect), Provider), (env, op) => _provide(keyOf(effect), provider(op.input), env, op.action), m)
+    interpret(
+        (keyOf(effect), Provider),
+        (env, op) => _provide(keyOf(effect), provider(op.input), env, op.action),
+        m,
+    )
 
 
 def _provide(key: T.Any, run: _Runner, env: LocalEnv, action: T.Any) -> Eff[T.Any] =

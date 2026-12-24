@@ -7,7 +7,18 @@ import typing as T
 
 import pytest
 
-from prelude import Just, Left, Maybe, Right, do, error, liftA2, nothing, unIO, operator <|>
+from prelude import (
+    Just,
+    Left,
+    Maybe,
+    Right,
+    do,
+    error,
+    liftA2,
+    nothing,
+    unIO,
+    operator <|>,
+)
 from prelude.Data.Either import isLeft
 from prelude.Data.Monoid import All, Any, First, Last, Sum
 from prelude.Data.Time import Day, LocalTime, TimeOfDay, ZonedTime, toGregorian
@@ -15,7 +26,15 @@ from prelude.Validation import Failure
 import prelude.Data.List.NonEmpty as NE
 import prelude.Toml as Toml
 import prelude.Toml.Type.Edsl as Edsl
-from prelude.Toml.Type.PrefixTree import Branch, Leaf, differenceWith, fromList, lookup, single, toList
+from prelude.Toml.Type.PrefixTree import (
+    Branch,
+    Leaf,
+    differenceWith,
+    fromList,
+    lookup,
+    single,
+    toList,
+)
 
 from .helpers import raised
 
@@ -35,10 +54,14 @@ case def plain_value:
     case(Toml.Array(vs)) = [plain_value(v) for v in vs]
     case(Toml.Day(d)) = dt.date(*toGregorian(d))
     case(Toml.Hours(t)) = plain_time(t)
-    case(Toml.Local(LocalTime(d, t))) = dt.datetime.combine(dt.date(*toGregorian(d)), plain_time(t))
+    case(Toml.Local(LocalTime(d, t))) = dt.datetime.combine(
+        dt.date(*toGregorian(d)), plain_time(t)
+    )
     case(Toml.Zoned(ZonedTime(LocalTime(d, t), zone))) =
         dt.datetime.combine(
-            dt.date(*toGregorian(d)), plain_time(t), dt.timezone(dt.timedelta(minutes=zone.timeZoneMinutes))
+            dt.date(*toGregorian(d)),
+            plain_time(t),
+            dt.timezone(dt.timedelta(minutes=zone.timeZoneMinutes)),
         )
     case(v) = v.value
 
@@ -53,14 +76,21 @@ def within(pieces: str$[], x: T.Any) -> T.Dict[str, T.Any] = reduce(
 
 
 def merged(d1: T.Any, d2: T.Any) -> T.Any =
-    {**d1, **d2, **{k: merged(d1[k], d2[k]) for k in d1 if k in d2 and d1[k] `isinstance` dict}}
+    {
+        **d1,
+        **d2,
+        **{k: merged(d1[k], d2[k]) for k in d1 if k in d2 and d1[k] `isinstance` dict},
+    }
 
 
 def plain(toml: Toml.TOML) -> T.Any =
     reduce(merged, [
         *(within(k.unKey, plain_value(v)) for k, v in toml.tomlPairs.items()),
         *(within(k.unKey, plain(t)) for k, t in toList(toml.tomlTables)),
-        *(within(k.unKey, [plain(t) for t in ts]) for k, ts in toml.tomlTableArrays.items()),
+        *(
+            within(k.unKey, [plain(t) for t in ts])
+            for k, ts in toml.tomlTableArrays.items()
+        ),
     ], {})
 
 
@@ -151,7 +181,9 @@ def test_parser() -> None:
     assert [doc for doc in INVALID if not isLeft(Toml.parse(doc))] == []
     # what it printed parses to the same thing again
     tomls = [parsed(doc) for doc in VALID]
-    assert [Toml.nested(parsed(Toml.pretty(t))) for t in tomls] == [Toml.nested(t) for t in tomls]
+    assert [Toml.nested(parsed(Toml.pretty(t))) for t in tomls] == [
+        Toml.nested(t) for t in tomls
+    ]
 
 
 @pytest.mark.skipif(sys.version_info < (3, 11), reason="needs tomllib")
@@ -160,7 +192,9 @@ def test_parser_against_tomllib() -> None:
     assert [plain(parsed(doc)) for doc in VALID] == [tomllib.loads(doc) for doc in VALID]
     assert [doc for doc in INVALID if raised(() => tomllib.loads(doc)) is None] == []
     printed = [Toml.pretty(parsed(doc)) for doc in VALID]
-    assert [tomllib.loads(doc) for doc in printed] == [tomllib.loads(doc) for doc in VALID]
+    assert [tomllib.loads(doc) for doc in printed] == [
+        tomllib.loads(doc) for doc in VALID
+    ]
 
 
 def test_values() -> None:
@@ -168,10 +202,14 @@ def test_values() -> None:
     assert x `isinstance` Toml.Double and math.isnan(x.value)
     # only arrays of one type, as in TOML 0.5
     assert isLeft(Toml.parse('a = [1, "x"]'))
-    assert Toml.array([Toml.Integer(1), Toml.Text("x")]) == Left(Toml.TypeMismatchError(Toml.TInteger(), Toml.TText()))
+    assert Toml.array([Toml.Integer(1), Toml.Text("x")]) == Left(
+        Toml.TypeMismatchError(Toml.TInteger(), Toml.TText())
+    )
     assert Toml.valueType(Toml.toValue([1, 2])) == Toml.TArray()
     assert Toml.showType(Toml.TInteger()) == "Integer"
-    assert Toml.matchInteger(Toml.Text("x")) == Left(Toml.TomlMatchError(Toml.TInteger(), Toml.Text("x")))
+    assert Toml.matchInteger(Toml.Text("x")) == Left(
+        Toml.TomlMatchError(Toml.TInteger(), Toml.Text("x"))
+    )
     assert Toml.parse("a = 1\n[a]") == Left(Toml.TomlParseError("SameNameKeyTable a"))
 
 
@@ -180,14 +218,28 @@ def test_prefix_trees() -> None:
     trees = fromList([(k, i) for i, k in enumerate(keys)])
     assert dict(toList(trees)) == {k: i for i, k in enumerate(keys)}
     assert [lookup(k, trees) for k in keys] == [Just(i) for i in range(7)]
-    assert [lookup(Toml.key(k), trees) for k in ("a.b.e", "q", "x.z", "a.b.c.d")] == [nothing] * 4
+    assert (
+        [lookup(Toml.key(k), trees) for k in ("a.b.e", "q", "x.z", "a.b.c.d")]
+        == [nothing] * 4
+    )
     assert fromList([(Toml.key("a.b"), 1), (Toml.key("a.c"), 2)]) == {
-        "a": Branch(Toml.key("a"), nothing, frozendict(b=Leaf(Toml.key("b"), 1), c=Leaf(Toml.key("c"), 2)))
+        "a": Branch(
+            Toml.key("a"),
+            nothing,
+            frozendict(b=Leaf(Toml.key("b"), 1), c=Leaf(Toml.key("c"), 2)),
+        )
     }
-    assert Toml.keysDiff(Toml.key("a.b"), Toml.key("a.c")) == Toml.Diff(Toml.key("a"), Toml.key("b"), Toml.key("c"))
+    assert Toml.keysDiff(Toml.key("a.b"), Toml.key("a.c")) == Toml.Diff(
+        Toml.key("a"), Toml.key("b"), Toml.key("c")
+    )
     assert Toml.keysDiff(Toml.key("a"), Toml.key("a.c")) == Toml.FstIsPref(Toml.key("c"))
-    without = differenceWith((x, y) => nothing if x == y else Just(x), trees, single(Toml.key("a.b"), 4))
-    assert lookup(Toml.key("a.b"), without) == nothing and lookup(Toml.key("a.b.c"), without) == Just(1)
+    without = differenceWith(
+        (x, y) => nothing if x == y else Just(x), trees, single(Toml.key("a.b"), 4)
+    )
+    assert (
+        lookup(Toml.key("a.b"), without) == nothing
+        and lookup(Toml.key("a.b.c"), without) == Just(1)
+    )
 
 
 def test_edsl_and_printer() -> None:
@@ -196,7 +248,9 @@ def test_edsl_and_printer() -> None:
         await Edsl.keyVal("title", "Example")
         await Edsl.keyVal("ports", [80, 443])
         await Edsl.table("server", Edsl.keyVal("host", "x"))
-        return Edsl.tableArray("users", [Edsl.keyVal("name", "a"), Edsl.keyVal("name", "b")])
+        return Edsl.tableArray(
+            "users", [Edsl.keyVal("name", "a"), Edsl.keyVal("name", "b")]
+        )
 
     toml = Edsl.mkToml(document())
     text = '''ports = [80, 443]
@@ -212,8 +266,12 @@ title = "Example"
   name = "b"
 '''
     assert Toml.pretty(toml) == text and Toml.parse(text) == Right(toml)
-    multiline = Toml.defaultOptions |> ._replace(printOptionsLines=Toml.MultiLine(), printOptionsIndent=0)
-    assert Toml.prettyOptions(multiline, toml).startswith("ports = [ 80\n, 443\n]\ntitle")
+    multiline = Toml.defaultOptions |> ._replace(
+        printOptionsLines=Toml.MultiLine(), printOptionsIndent=0
+    )
+    assert Toml.prettyOptions(multiline, toml).startswith(
+        "ports = [ 80\n, 443\n]\ntitle"
+    )
     assert Toml.parse(Toml.prettyOptions(multiline, toml)) == Right(toml)
     assert Toml.tomlDiff(toml, toml) == Toml.TOML()
     assert Toml.tomlDiff(toml, Edsl.mkToml(Edsl.keyVal("title", "Example"))) == parsed(
@@ -231,10 +289,24 @@ union Level:
 
 data Server(host: str, port: int)
 data User(name: str, admin: Maybe[bool])
-data Config(title: str, level: Level, server: Server, users: T.List[User], tags: T.List[str], ratio: Maybe[float])
+data Config(
+    title: str,
+    level: Level,
+    server: Server,
+    users: T.List[User],
+    tags: T.List[str],
+    ratio: Maybe[float],
+)
 
 
-CONFIG = Config("x", Release(), Server("h", 80), [User("a", Just(True)), User("b", nothing)], ["t", "u"], nothing)
+CONFIG = Config(
+    "x",
+    Release(),
+    Server("h", 80),
+    [User("a", Just(True)), User("b", nothing)],
+    ["t", "u"],
+    nothing,
+)
 CONFIG_TEXT = '''level = "Release"
 tags = ["t", "u"]
 title = "x"
@@ -259,23 +331,44 @@ def test_generic_codec() -> None:
     assert Toml.decodeExact(codec, CONFIG_TEXT) == Right(CONFIG)
     extra = CONFIG_TEXT.replace("[server]", "[server]\nextra = 1")
     assert Toml.decode(codec, extra) == Right(CONFIG)
-    assert Toml.decodeExact(codec, extra) == Left([Toml.NotExactDecode(parsed("[server]\nextra = 1"))])
+    assert Toml.decodeExact(codec, extra) == Left(
+        [Toml.NotExactDecode(parsed("[server]\nextra = 1"))]
+    )
     # every error, not only the first
-    broken = CONFIG_TEXT.replace('title = "x"', "title = 1").replace("host = ", "h = ").replace('"Release"', '"Fast"')
+    broken = (
+        CONFIG_TEXT.replace('title = "x"', "title = 1")
+        .replace("host = ", "h = ")
+        .replace('"Release"', '"Fast"')
+    )
     found = Toml.decodeValidation(codec, broken)
     assert found `isinstance` Failure
     errors = found.error
-    assert [type(e).__name__ for e in errors] == ["BiMapError", "BiMapError", "KeyNotFound"]
+    assert [type(e).__name__ for e in errors] == [
+        "BiMapError", "BiMapError", "KeyNotFound"
+    ]
     assert errors[2] == Toml.KeyNotFound(Toml.key("server.host"))
     message = Toml.prettyTomlDecodeErrors(errors)
-    assert message.startswith("tomland errors number: 3\n") and "Key server.host is not found" in message
+    assert (
+        message.startswith("tomland errors number: 3\n")
+        and "Key server.host is not found" in message
+    )
     assert "Expected: TText" in message and "expected one of: Debug, Release" in message
     assert Toml.decode(codec, "x = ").x[0] `isinstance` Toml.ParseError
 
 
-data Account(accountName: str, accountTags: frozenset[int], accountLimits: T.Mapping[str, int], note: str?)
+data Account(
+    accountName: str,
+    accountTags: frozenset[int],
+    accountLimits: T.Mapping[str, int],
+    note: str?,
+)
 data Flags(
-    verbose: All, quiet: Any, total: Sum[int], first: First[str], last: Last[int], bytes_: Toml.ByteStringAsBytes
+    verbose: All,
+    quiet: Any,
+    total: Sum[int],
+    first: First[str],
+    last: Last[int],
+    bytes_: Toml.ByteStringAsBytes,
 )
 
 
@@ -295,9 +388,18 @@ tags = [1, 3]
   val = 2
 '''
     assert Toml.decode(codec, text) == Right(account)
-    assert Toml.decode(codec, 'note = "n"\n' + text) == Right(account |> ._replace(note="n"))
+    assert Toml.decode(codec, 'note = "n"\n' + text) == Right(
+        account |> ._replace(note="n")
+    )
     flags = Toml.genericCodec(Flags)
-    empty = Flags(All(True), Any(False), Sum(0), First(nothing), Last(nothing), Toml.ByteStringAsBytes(b"hi"))
+    empty = Flags(
+        All(True),
+        Any(False),
+        Sum(0),
+        First(nothing),
+        Last(nothing),
+        Toml.ByteStringAsBytes(b"hi"),
+    )
     assert (
         Toml.encode(flags, empty |> ._replace(total=Sum(3)))
         == "bytes_ = [104, 105]\nquiet = false\ntotal = 3\nverbose = true\n"
@@ -309,7 +411,9 @@ tags = [1, 3]
 
 data Point(x: int, y: int):
     @staticmethod
-    def __hasItemCodec__() -> T.Any = Left(Toml._TextBy(p => f"{p.x},{p.y}", _parse_point))
+    def __hasItemCodec__() -> T.Any = Left(
+        Toml._TextBy(p => f"{p.x},{p.y}", _parse_point)
+    )
 
 
 def _parse_point(s: str) -> T.Any =
@@ -327,7 +431,9 @@ def test_own_item_codec() -> None:
     assert Toml.encode(Toml.genericCodec(Shape), shape) == text
     assert Toml.decode(Toml.genericCodec(Shape), text) == Right(shape)
     bad = Toml.decode(Toml.genericCodec(Shape), text.replace("3,4", "3"))
-    assert bad == Left([Toml.BiMapError(Toml.key("points"), Toml.ArbitraryError("not a point"))])
+    assert bad == Left(
+        [Toml.BiMapError(Toml.key("points"), Toml.ArbitraryError("not a point"))]
+    )
 
 
 def roundtrip(codec: Toml.TomlCodec[T.Any], xs: T.Any[]) -> T.Any[] = [
@@ -378,17 +484,25 @@ def test_ways_to_write_a_table() -> None:
     # tomland's codecs only find a.b = 1 as the key a.b, and not as b in the table a
     codec = Toml.table(Toml.pair(Toml.int("b"), Toml.table(Toml.int("d"), "c")), "a")
     documents = [
-        "[a]\nb = 1\n[a.c]\nd = 2", "[a.c]\nd = 2\n[a]\nb = 1", "a.b = 1\na.c.d = 2", "a = {b = 1, c = {d = 2}}"
+        "[a]\nb = 1\n[a.c]\nd = 2",
+        "[a.c]\nd = 2\n[a]\nb = 1",
+        "a.b = 1\na.c.d = 2",
+        "a = {b = 1, c = {d = 2}}",
     ]
     assert [Toml.decodeExact(codec, doc) for doc in documents] == [Right((1, 2))] * 4
     dotted = Toml.pair(Toml.int("a.b"), Toml.int("a.c.d"))
     assert [Toml.decodeExact(dotted, doc) for doc in documents] == [Right((1, 2))] * 4
     colors = Toml.tableMap(Toml._KeyText, Toml.text, "colors")
-    assert Toml.encode(colors, frozendict({"a.b c": "x"})) == '[colors]\n  "a.b c" = "x"\n'
+    assert (
+        Toml.encode(colors, frozendict({"a.b c": "x"})) == '[colors]\n  "a.b c" = "x"\n'
+    )
 
 
 def errors(codec: Toml.TomlCodec[T.Any], text: str) -> T.List[str] =
-    [Toml.prettyTomlDecodeError(e).removeprefix("tomland decode error:  ") for e in Toml.decode(codec, text).x]
+    [
+        Toml.prettyTomlDecodeError(e).removeprefix("tomland decode error:  ")
+        for e in Toml.decode(codec, text).x
+    ]
 
 
 def test_combinators_errors() -> None:
@@ -399,14 +513,23 @@ def test_combinators_errors() -> None:
         "BiMap error in key 'k' : Value is below zero, but expected Natural: -1"
     ]
     assert errors(Toml.table(Toml.int("x"), "a.b"), "") == ["Table [a.b] is not found"]
-    assert errors(Toml.nonEmpty(Toml.int("x"), "a"), "") == ["Table array [[a]] is not found"]
-    assert errors(Toml.table(Toml.list(Toml.int("x"), "b"), "a"), "[[a.b]]\ny = 1") == ["Key a.b.x is not found"]
+    assert errors(Toml.nonEmpty(Toml.int("x"), "a"), "") == [
+        "Table array [[a]] is not found"
+    ]
+    assert errors(Toml.table(Toml.list(Toml.int("x"), "b"), "a"), "[[a.b]]\ny = 1") == [
+        "Key a.b.x is not found"
+    ]
     assert len(errors(Toml.list(Toml.int("x"), "b"), "[[b]]\ny = 1\n[[b]]\n")) == 2
     even = Toml.validateIf(n => n % 2 == 0, Toml._Int, "k")
     assert Toml.decode(even, "k = 2") == Right(2)
-    assert errors(even, "k = 1") == ["BiMap error in key 'k' : Value does not pass the validation for key: k"]
+    assert errors(even, "k = 1") == [
+        "BiMap error in key 'k' : Value does not pass the validation for key: k"
+    ]
     one = Toml.hardcoded("v1", Toml._Text, "version")
-    assert Toml.decode(one, 'version = "v1"') == Right("v1") and len(errors(one, 'version = "v2"')) == 1
+    assert (
+        Toml.decode(one, 'version = "v1"') == Right("v1")
+        and len(errors(one, 'version = "v2"')) == 1
+    )
     assert errors(Toml.arrayNonEmptyOf(Toml._Text, "k"), "k = []") == [
         "BiMap error in key 'k' : Empty array list, but expected NonEmpty"
     ]
@@ -417,14 +540,20 @@ union Auth:
     data Login(user: str, password: str)
 
 
-def _token(auth: Auth) -> Maybe[str] = Just(auth.token) if auth `isinstance` Token else nothing
+def _token(auth: Auth) -> Maybe[str] = (
+    Just(auth.token) if auth `isinstance` Token else nothing
+)
 
 
 def _login(auth: Auth) -> Maybe[(str; str)] = Just((auth.user, auth.password)) if auth `isinstance` Login else nothing
 
 
 def test_written_codecs() -> None:
-    server = liftA2(Server, Toml.getting(Toml.text("host"), .host), Toml.getting(Toml.int("port"), .port))
+    server = liftA2(
+        Server,
+        Toml.getting(Toml.text("host"), .host),
+        Toml.getting(Toml.int("port"), .port),
+    )
     assert Toml.encode(server, Server("a", 1)) == 'host = "a"\nport = 1\n'
     assert Toml.decode(server, 'port = 1\nhost = "a"') == Right(Server("a", 1))
     assert len(Toml.decode(server, "").x) == 2
@@ -432,10 +561,15 @@ def test_written_codecs() -> None:
         _login, (def ((user, password)) => Login(user, password)), Toml.pair(Toml.text("user"), Toml.text("password"))
     )
     values = [Token("t"), Login("u", "p")]
-    assert [Toml.encode(auth, x) for x in values] == ['token = "t"\n', 'password = "p"\nuser = "u"\n']
+    assert [Toml.encode(auth, x) for x in values] == [
+        'token = "t"\n', 'password = "p"\nuser = "u"\n'
+    ]
     assert roundtrip(auth, values) == [Right(x) for x in values]
     doubled = Toml.dimap(x => x // 2, x => x * 2, Toml.int("k"))
-    assert Toml.encode(doubled, 6) == "k = 3\n" and Toml.decode(doubled, "k = 3") == Right(6)
+    assert (
+        Toml.encode(doubled, 6) == "k = 3\n"
+        and Toml.decode(doubled, "k = 3") == Right(6)
+    )
     assert Toml.encode(Toml.diwrap(Sum, Toml.int("k")), Sum(6)) == "k = 6\n"
 
 
@@ -447,4 +581,6 @@ def test_files(tmp_path: T.Any) -> None:
     assert unIO(Toml.decodeFileEither(codec, path)) == Right(CONFIG)
     assert unIO(Toml.decodeFileExact(codec, path)) == Right(CONFIG)
     err = raised(() => unIO(Toml.decodeFile(Toml.int("nope"), path)))
-    assert err `isinstance` Toml.LoadTomlException and "Key nope is not found" in str(err)
+    assert err `isinstance` Toml.LoadTomlException and "Key nope is not found" in str(
+        err
+    )

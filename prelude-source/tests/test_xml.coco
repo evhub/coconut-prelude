@@ -15,7 +15,13 @@ from prelude.Data.Conduit.Attoparsec import ParseError
 from prelude.Data.XML.Types import Name, toName
 from prelude.Text.XML import *  # NOQA (every name)
 from prelude.Text.XML.Cursor import *  # NOQA (every name)
-from prelude.Text.XML.Cursor import operator $//, operator &/, operator &//, operator &|, operator $/
+from prelude.Text.XML.Cursor import (
+    operator $//,
+    operator &/,
+    operator &//,
+    operator &|,
+    operator $/,
+)
 from prelude.base.io import unIO
 from prelude.tests.helpers import raised
 
@@ -29,7 +35,9 @@ def root(text: str) -> Element = parseText_(PS(), text).documentRoot
 
 def test_names() -> None:
     name = toName("{http://x}a")
-    assert name == Name("a", Just("http://x"), Just("p")) == "{http://x}a" and name != "a"
+    assert (
+        name == Name("a", Just("http://x"), Just("p")) == "{http://x}a" and name != "a"
+    )
     assert {name, Name("b")} == {"{http://x}a", "b"}
     assert sorted([name, Name("b"), Name("a")]) == ["a", "b", "{http://x}a"]
     assert raised(() => toName("{x")) `isinstance` ValueError
@@ -47,7 +55,9 @@ def test_parse() -> None:
         (MiscComment(" before "), MiscInstruction(Instruction("style", 'x="1"')))
     )
     assert document.documentRoot == Element(
-        "a", {"href": '/?x=1&y="2"', "b": "AB"}, ["1 < ", Element("b"), "two\nlines<raw>", NodeComment("c")]
+        "a",
+        {"href": '/?x=1&y="2"', "b": "AB"},
+        ["1 < ", Element("b"), "two\nlines<raw>", NodeComment("c")],
     )
     assert document.documentEpilogue == (MiscComment(" after "),)
     assert document.documentRoot.elementAttributes["b"] == "AB"
@@ -55,7 +65,9 @@ def test_parse() -> None:
 
 def test_namespaces() -> None:
     found = root('<a xmlns="u" xmlns:p="v" x="1" p:y="2"><p:b/><c xmlns=""/></a>')
-    assert found == Element("{u}a", {"x": "1", "{v}y": "2"}, [Element("{v}b"), Element("c")])
+    assert found == Element(
+        "{u}a", {"x": "1", "{v}y": "2"}, [Element("{v}b"), Element("c")]
+    )
     rendered = renderText(COMPACT, Document(Prologue(), found))
     assert rendered == '<a xmlns:p="v" x="1" p:y="2" xmlns="u"><p:b/><c xmlns=""/></a>'.replace(
         'xmlns:p="v" x="1" p:y="2" xmlns="u"', 'x="1" xmlns:p="v" p:y="2" xmlns="u"'
@@ -64,8 +76,12 @@ def test_namespaces() -> None:
     given = RS(rsXMLDeclaration=False, rsNamespaces=[("q", "v")])
     assert renderText(given, Document(Prologue(), Element("a"))) == '<a xmlns:q="v"/>'
     retained = P.ParseSettings(psRetainNamespaces=True)
-    assert parseText_(retained, '<a xmlns:p="v"/>').documentRoot.elementAttributes == {"xmlns:p": "v"}
-    assert root('<a xml:lang="en"/>').elementAttributes == {"{http://www.w3.org/XML/1998/namespace}lang": "en"}
+    assert parseText_(retained, '<a xmlns:p="v"/>').documentRoot.elementAttributes == {
+        "xmlns:p": "v"
+    }
+    assert root('<a xml:lang="en"/>').elementAttributes == {
+        "{http://www.w3.org/XML/1998/namespace}lang": "en"
+    }
 
 
 def test_entities() -> None:
@@ -90,14 +106,21 @@ def test_entities() -> None:
             f'<!DOCTYPE a [<!ENTITY l0 "">{laughs}]><a>&l20;</a>',
         )
     ]
-    assert all(found `isinstance` Left and found.x `isinstance` UnresolvedEntityException for found in for_all)
+    assert all(
+        found `isinstance` Left and found.x `isinstance` UnresolvedEntityException
+        for found in for_all
+    )
     ignoring = PS(psIgnoreInternalEntityDeclarations=True)
-    assert parseText(ignoring, '<!DOCTYPE a [<!ENTITY x "1">]><a>&x;</a>') `isinstance` Left
+    assert (
+        parseText(ignoring, '<!DOCTYPE a [<!ENTITY x "1">]><a>&x;</a>') `isinstance` Left
+    )
 
 
 def test_errors() -> None:
     def error(text: str) -> str =
-        either(err => f"{type(err).__name__}: {err}", const("fine"), parseText(PS(), text))
+        either(
+            err => f"{type(err).__name__}: {err}", const("fine"), parseText(PS(), text)
+        )
 
     assert [error(text) for text in ("<a>", "", "<a/><b/>", "<a></b>", "x<a/>")] == [
         "MissingEndElement: Expected end element for: a, but received: EventEndDocument()",
@@ -120,12 +143,17 @@ def test_errors() -> None:
         "<a><![CDATA[</a>", "<!DOCTYPE><a/>",
     ]
     assert (
-        [type(found.x) if found `isinstance` Left else found for found in map(parseText$(PS()), bad)]
+        [
+            type(found.x) if found `isinstance` Left else found
+            for found in map(parseText$(PS()), bad)
+        ]
         == [ParseError] * len(bad)
     )
     assert error(bad[6]).startswith("ParseError: 2:2 (27)")
     fixing = PS(psDecodeIllegalCharacters=const(Just("?")))
-    assert parseText_(fixing, "<a>&#0;</a>").documentRoot.elementNodes == [NodeContent("?")]
+    assert parseText_(fixing, "<a>&#0;</a>").documentRoot.elementNodes == [
+        NodeContent("?")
+    ]
 
 
 def test_encodings() -> None:
@@ -133,16 +161,27 @@ def test_encodings() -> None:
     declared = '<?xml version="1.0" encoding="iso-8859-1"?><a>é</a>'
     documents = [
         text.encode(), text.encode("utf-16"), "\ufeff".encode() + text.encode(),
-        ('<?xml version="1.0"?>' + text).encode("utf-16-le"), ("\ufeff" + text).encode("utf-32-be"),
+        ('<?xml version="1.0"?>' + text).encode("utf-16-le"),
+        ("\ufeff" + text).encode("utf-32-be"),
     ]
-    assert [parseLBS_(PS(), document).documentRoot for document in documents] == [Element("a", {}, ["é€"])] * 5
-    assert parseLBS_(PS(), declared.encode("latin-1")).documentRoot == Element("a", {}, ["é"])
+    assert (
+        [parseLBS_(PS(), document).documentRoot for document in documents]
+        == [Element("a", {}, ["é€"])] * 5
+    )
+    assert parseLBS_(PS(), declared.encode("latin-1")).documentRoot == Element(
+        "a", {}, ["é"]
+    )
     # the same a byte at a time
     streamed = [
-        runConduit(C.yieldMany(document[i : i + 1] for i in range(len(document))) .| sinkDoc(PS()))
+        runConduit(
+            C.yieldMany(document[i : i + 1] for i in range(len(document)))
+            .| sinkDoc(PS())
+        )
         for document in [*documents, declared.encode("latin-1")]
     ]
-    assert [unIO(m).documentRoot for m in streamed] == [Element("a", {}, ["é€"])] * 5 + [Element("a", {}, ["é"])]
+    assert [unIO(m).documentRoot for m in streamed] == [Element("a", {}, ["é€"])] * 5 + [
+        Element("a", {}, ["é"])
+    ]
 
 
 def test_render() -> None:
@@ -151,7 +190,11 @@ def test_render() -> None:
         Element(
             "p",
             {"class": 'x "y" <z>'},
-            ["Hi,  ", Element("em", {}, ["you & 'me'"]), NodeInstruction(Instruction("a", "b"))],
+            [
+                "Hi,  ",
+                Element("em", {}, ["you & 'me'"]),
+                NodeInstruction(Instruction("a", "b")),
+            ],
         ),
     )
     assert renderText(RS(), document) == (
@@ -177,13 +220,18 @@ def test_render() -> None:
     )
     spaces = Element("a", {"b": "1\n2\t\r3"}, ["\r\n"])
     assert root(renderText(COMPACT, Document(Prologue(), spaces))) == spaces
-    assert renderLBS(COMPACT, Document(Prologue(), Element("a", {}, ["é"]))) == "<a>é</a>".encode()
+    assert (
+        renderLBS(COMPACT, Document(Prologue(), Element("a", {}, ["é"])))
+        == "<a>é</a>".encode()
+    )
 
 
 def test_deep() -> None:
     depth = 5000
     document = parseText_(PS(), "<a>" * depth + "</a>" * depth)
-    assert renderText(COMPACT, document) == "<a>" * (depth - 1) + "<a/>" + "</a>" * (depth - 1)
+    assert renderText(COMPACT, document) == "<a>" * (depth - 1) + "<a/>" + "</a>" * (
+        depth - 1
+    )
     assert len(descendant(fromDocument(document))) == depth - 1
 
 
@@ -195,7 +243,9 @@ def test_files(tmp_path: T.Any) -> None:
     unIO(U.writeFile(RS(), path, U.parseText_(PS(), "<a>&b;</a>")))
     err = raised(() => unIO(readFile(PS(), path)))
     assert err `isinstance` XMLException and str(err).endswith("Unresolved entities: b")
-    assert unIO(U.readFile(PS(), path)).documentRoot == X.Element(Name("a"), [], [X.NodeContent(X.ContentEntity("b"))])
+    assert unIO(U.readFile(PS(), path)).documentRoot == X.Element(
+        Name("a"), [], [X.NodeContent(X.ContentEntity("b"))]
+    )
 
 
 PAGE = """
@@ -205,9 +255,18 @@ PAGE = """
 
 def test_cursor() -> None:
     page = fromDocument(parseText_(PS(), PAGE))
-    links = page |> descendant >=> element("li") >=> child >=> element("a") >=> attribute("href")
-    assert links == ["/one"] == page $// (element("li") &/ element("a") >=> attribute("href"))
-    assert page $// (element("li") &// element("a") &| (a => "".join(a $/ content))) == ["One", "2"]
+    links = (
+        page
+        |> descendant >=> element("li") >=> child >=> element("a") >=> attribute("href")
+    )
+    assert (
+        links
+        == ["/one"]
+        == page $// (element("li") &/ element("a") >=> attribute("href"))
+    )
+    assert page $// (element("li") &// element("a") &| (a => "".join(a $/ content))) == [
+        "One", "2"
+    ]
     [b] = (
         descendant(page)
         |> filter$(boolean <.. element("b"))
@@ -216,9 +275,15 @@ def test_cursor() -> None:
     assert [at.node.element.elementName.nameLocalName for at in ancestor(b) if at.node `isinstance` NodeElement] == [
         "li", "ul", "body", "html"
     ]
-    tags = cursors => [at.node.element.elementName.nameLocalName for at in cursors if at.node `isinstance` NodeElement]
+    tags = cursors => [
+        at.node.element.elementName.nameLocalName
+        for at in cursors
+        if at.node `isinstance` NodeElement
+    ]
     assert (tags(preceding(b)), tags(following(b))) == (["a", "li"], ["p", "a"])
-    assert (tags(parent(b)), precedingSibling(b)[0].node, followingSibling(b)) == (["li"], NodeContent("Two "), [])
+    assert (tags(parent(b)), precedingSibling(b)[0].node, followingSibling(b)) == (
+        ["li"], NodeContent("Two "), []
+    )
     assert page $// (laxElement("UL") >=> hasAttribute("id") >=> attributeIs("id", "1") >=> laxAttribute("ID")) == [
         "1"
     ]
@@ -232,7 +297,11 @@ data Person(age: int, name: str)
 
 
 def test_stream_parse() -> None:
-    parse_person = P.tag_("person", P.requireAttr("age"), age => P.content |> fmap$(name => Person(int(age), name)))
+    parse_person = P.tag_(
+        "person",
+        P.requireAttr("age"),
+        age => P.content |> fmap$(name => Person(int(age), name)),
+    )
     parse_people = P.tagNoAttr("people", P.many(parse_person))
     def parse(p: T.Any, text: bytes) -> T.Any = unIO(
         runConduit(P.parseLBS(PS(), text) .| P.force("people required", p))
@@ -242,8 +311,14 @@ def test_stream_parse() -> None:
     )
     assert parse(parse_people, people) == [Person(25, "Michael"), Person(2, "Eliezer")]
     err = raised(() => parse(parse_people, b"<nobody/>"))
-    assert err `isinstance` P.XmlException and str(err) == "Error while parsing XML: people required"
-    assert raised(() => parse(parse_people, b"<people><dog/></people>")) `isinstance` P.InvalidEndElement
+    assert (
+        err `isinstance` P.XmlException
+        and str(err) == "Error while parsing XML: people required"
+    )
+    assert (
+        raised(() => parse(parse_people, b"<people><dog/></people>"))
+        `isinstance` P.InvalidEndElement
+    )
     skipping = P.tagIgnoreAttrs("people", P.manySkipping(parse_person))
     assert parse(skipping, b'<people x="1"><dog><cat/></dog>hi<person age="1">A</person>.</people>') == [
         Person(1, "A")
@@ -251,23 +326,39 @@ def test_stream_parse() -> None:
 
 
 def test_stream_combinators() -> None:
-    def parse(p: T.Any, text: str) -> T.Any = runConduitPure(C.yieldMany([text]) .| P.parseText(PS()) .| p)
+    def parse(p: T.Any, text: str) -> T.Any = runConduitPure(
+        C.yieldMany([text]) .| P.parseText(PS()) .| p
+    )
     def taken(p: T.Any, text: str) -> T.Any = parse(
         p .| R.renderText(COMPACT) .| C.fold, text
     )
-    either_of = P.choose([P.tagNoAttr("a", P.content), P.tagNoAttr(P.anyOf(["b", "c"]), pure("other"))])
+    either_of = P.choose(
+        [P.tagNoAttr("a", P.content), P.tagNoAttr(P.anyOf(["b", "c"]), pure("other"))]
+    )
     assert [parse(either_of, text) for text in ("<a>1<!-- --> 2</a>", "<c/>", "<d/>")] == [
         Just("1 2"), Just("other"), nothing
     ]
-    assert taken(P.takeTree("a", P.ignoreAttrs), "<a><b>1</b><a/></a>") == "<a><b>1</b><a/></a>"
     assert (
-        taken(P.tagNoAttr("a", P.ignoreTree("b", P.ignoreAttrs) >>> P.takeAnyTreeContent), "<a><b>1</b><c/></a>")
+        taken(P.takeTree("a", P.ignoreAttrs), "<a><b>1</b><a/></a>")
+        == "<a><b>1</b><a/></a>"
+    )
+    assert (
+        taken(
+            P.tagNoAttr("a", P.ignoreTree("b", P.ignoreAttrs) >>> P.takeAnyTreeContent),
+            "<a><b>1</b><c/></a>",
+        )
         == "<c/>"
     )
-    both = P.tag_("a", fmap(x => y => (x, y), P.attr("x")) <*> P.optionalAttr("y"), x => pure(x))
+    both = P.tag_(
+        "a", fmap(x => y => (x, y), P.attr("x")) <*> P.optionalAttr("y"), x => pure(x)
+    )
     assert parse(both, '<a y="1"/>') == Just((nothing, Just("1")))
     assert parse(both, '<a z="1"/>') == nothing
-    named = P.tag(P.matching(name => name.nameLocalName.startswith("h")), name => pure(name), name => pure(name))
+    named = P.tag(
+        P.matching(name => name.nameLocalName.startswith("h")),
+        name => pure(name),
+        name => pure(name),
+    )
     assert parse(named, "<h1/>") == Just(Name("h1"))
     assert taken(P.tagNoAttr("a", P.manyYield(P.tagNoAttr("b", P.content |> fmap$(x => X.EventComment(x))))), "<a><b>1</b><b/></a>") == (
         "<!--1--><!---->"
@@ -275,22 +366,39 @@ def test_stream_combinators() -> None:
 
 
 def test_stream_render() -> None:
-    link = R.tag("a", R.attr("href", "/?x=1&y=2") <> R.optionalAttr("id", nothing), R.content("1 < 2"))
+    link = R.tag(
+        "a",
+        R.attr("href", "/?x=1&y=2") <> R.optionalAttr("id", nothing),
+        R.content("1 < 2"),
+    )
     assert runConduitPure(R.document(link) .| R.renderText(RS()) .| C.fold) == (
         '<?xml version="1.0" encoding="UTF-8"?><a href="/?x=1&amp;y=2">1 &lt; 2</a>'
     )
-    assert runConduitPure(R.document(R.tag("a", mempty, pure(()))) .| R.renderBytes(COMPACT) .| C.fold) == b"<a/>"
+    assert (
+        runConduitPure(
+            R.document(R.tag("a", mempty, pure(()))) .| R.renderBytes(COMPACT) .| C.fold
+        )
+        == b"<a/>"
+    )
 
 
 def test_types() -> None:
     element = U.parseText_(PS(), '<a b="&c;d">1<e/>&f;</a>').documentRoot
-    assert (X.attributeText("b", element), X.elementText(element)) == (Just("&c;d"), ["1", "&", "f", ";"])
+    assert (X.attributeText("b", element), X.elementText(element)) == (
+        Just("&c;d"), ["1", "&", "f", ";"]
+    )
     assert (X.elementChildren(element) >>>= X.isNamed$("e")) == [
         X.Element(Name("e"))._replace(elementAttributes=[], elementNodes=[])
     ]
-    assert X.hasAttribute("b", element) == [element] and X.hasAttributeText("b", .startswith("x"), element) == []
+    assert (
+        X.hasAttribute("b", element) == [element]
+        and X.hasAttributeText("b", .startswith("x"), element) == []
+    )
     assert fromXMLElement(element) == Left(frozenset({"c", "f"}))
     ours = root("<a b='1'>2<!--3--></a>")
     assert fromXMLElement(toXMLElement(ours)) == Right(ours)
     events = U.toEvents(U.parseText_(PS(), "<!DOCTYPE a><a>1</a>"))
-    assert events[1:3] == [X.EventBeginDoctype("a", nothing), X.EventEndDoctype()] and len(events) == 7
+    assert (
+        events[1:3] == [X.EventBeginDoctype("a", nothing), X.EventEndDoctype()]
+        and len(events) == 7
+    )

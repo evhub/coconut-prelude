@@ -58,7 +58,9 @@ case def _parse:
 
 
 @_functools.lru_cache(maxsize=None)
-def _pattern(pattern: str) -> T.Tuple[_Pat, ...] = _parse(False, True, _re.findall("//|/|[^/]+", toStandard(pattern)))
+def _pattern(pattern: str) -> T.Tuple[_Pat, ...] = _parse(
+    False, True, _re.findall("//|/|[^/]+", toStandard(pattern))
+)
 
 
 # Matching a pattern is up to a regular expression for a path with a separator
@@ -72,7 +74,9 @@ case def _part_regex:
     case(Star()) = "([^/]*)/"
     case(Skip()) = "((?:[^/]*/)*?)"
     case(Skip1()) = "((?:[^/]*/)+?)"
-    case(Stars(before, between, after)) = "([^/]*?)".join(map(_re.escape, (before, *between, after))) + "/"
+    case(Stars(before, between, after)) = (
+        "([^/]*?)".join(map(_re.escape, (before, *between, after))) + "/"
+    )
 
 
 @_functools.lru_cache(maxsize=None)
@@ -84,10 +88,14 @@ def _regex(pattern: str) -> _re.Pattern[str] = (
 )
 
 
-def _is_relative_pattern(pattern: str) -> bool = pattern == "**" or toStandard(pattern[:3]) == "**/"
+def _is_relative_pattern(pattern: str) -> bool = (
+    pattern == "**" or toStandard(pattern[:3]) == "**/"
+)
 
 
-def _is_relative(path: str) -> bool = not (path[:1] and isPathSeparator(path[0]) or _on_windows and path[1:2] == ":")
+def _is_relative(path: str) -> bool = not (
+    path[:1] and isPathSeparator(path[0]) or _on_windows and path[1:2] == ":"
+)
 
 
 def _match(pattern: str, path: str) -> _re.Match[str]? = (
@@ -124,7 +132,11 @@ def (a: str) <//> (b: str) -> str =
     (<//>) :: FilePattern -> FilePattern -> FilePattern
     -- b any number of directories under a
     """
-    a.rstrip("/\\" if _on_windows else "/") + "//" + b.lstrip("/\\" if _on_windows else "/")
+    (
+        a.rstrip("/\\" if _on_windows else "/")
+        + "//"
+        + b.lstrip("/\\" if _on_windows else "/")
+    )
 
 
 case def _specials:
@@ -178,10 +190,15 @@ case def _substitute:
     case((left, parts), Lit(name)) = (left, parts + [name])
     case(([part] + left, parts), Star()) = (left, parts + [part])
     case((names, parts), Stars(before, between, after) if len(names) > len(between)) =
-        (names[len(between) + 1 :], parts + [before + "".join(map((+), names, (*between, after)))])
+        (
+            names[len(between) + 1 :],
+            parts + [before + "".join(map((+), names, (*between, after)))],
+        )
     case(([names] + left, parts), Skip()) = (left, parts + names.split("/")[:-1])
     case(([names] + left, parts), Skip1()) = (left, parts + names.split("/")[:-1])
-    case(_, _) = error("Substitution failed: a pattern has more *s than there were matches")
+    case(_, _) = error(
+        "Substitution failed: a pattern has more *s than there were matches"
+    )
 
 
 def substitute(names: T.List[str], pattern: str) -> str =
@@ -243,7 +260,9 @@ case def _literal:
 
 
 @_functools.lru_cache(maxsize=None)
-def _matches_one(pat: _Pat, name: str) -> bool = _re.fullmatch(_part_regex(pat), name + "/") is not None
+def _matches_one(pat: _Pat, name: str) -> bool = (
+    _re.fullmatch(_part_regex(pat), name + "/") is not None
+)
 
 
 def _walk(pats: T.Tuple[T.Tuple[_Pat, ...], ...]) -> Walk =
@@ -262,10 +281,15 @@ def _walk(pats: T.Tuple[T.Tuple[_Pat, ...], ...]) -> Walk =
             |> list
         )
         patterns, names = partitionEithers(map(_literal, last))
-        next_patterns, next_names = partitionEithers(_literal(pat) for pat, _ in following)
+        next_patterns, next_names = partitionEithers(
+            _literal(pat) for pat, _ in following
+        )
 
         def under(name: str) -> T.Tuple[T.Tuple[_Pat, ...], ...] =
-            dict.fromkeys(pats for pat, pats in following if _matches_one(pat, name)) |> tuple
+            (
+                dict.fromkeys(pats for pat, pats in following if _matches_one(pat, name))
+                |> tuple
+            )
 
         def matching(present: T.List[str]) -> (T.List[str]; T.List[(str; Walk)]) = (
             [name for name in present if any(_matches_one(pat, name) for pat in last)],
@@ -282,7 +306,11 @@ def walk(patterns: str$[]) -> (bool; Walk) =
     (any("" == pattern or pattern ?== "" for pattern in patterns), _walk(pats)) where:
         pats = (
             patterns
-            |> map$(pattern => tuple(pat for pat in _optimise(_pattern(pattern)) if pat != Lit(".")))
+            |> map$(
+                pattern => tuple(
+                    pat for pat in _optimise(_pattern(pattern)) if pat != Lit(".")
+                )
+            )
             |> tuple
         )
 

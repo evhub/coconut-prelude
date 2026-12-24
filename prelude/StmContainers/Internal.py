@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x69c0ebae
+# __coconut_hash__ = 0xd1a439b4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/StmContainers/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -289,485 +289,510 @@ else:  #49 (line in Coconut source)
 
 
 @_coconut_tco  #55 (line in Coconut source)
-def find(key_of: _coconut.typing.Callable[[T.Any], T.Any], key: T.Any, root: TVar[T.Any], log: T.Any) -> Maybe[T.Any]:  #55 (line in Coconut source)
-    """The element with a key."""  #56 (line in Coconut source)
-    return _coconut_tail_call_of(_with_key)(key_of, key, _elements_at(_find(root, hashOf(key), log)[1], hashOf(key)))  #57 (line in Coconut source)
+def find(  #55 (line in Coconut source)
+    key_of: _coconut.typing.Callable[[T.Any], T.Any],  #56 (line in Coconut source)
+    key: T.Any,  #57 (line in Coconut source)
+    root: TVar[T.Any],  #58 (line in Coconut source)
+    log: T.Any  #59 (line in Coconut source)
+    ) -> Maybe[T.Any]:  #60 (line in Coconut source)
+    """The element with a key."""  #61 (line in Coconut source)
+    return _coconut_tail_call_of(_with_key)(key_of, key, _elements_at(_find(root, hashOf(key), log)[1], hashOf(key)))  #62 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(find)  #55 (line in Coconut source)
 
 
-def _with_key(key_of: _coconut.typing.Callable[[T.Any], T.Any], key: T.Any, elements: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #60 (line in Coconut source)
-    return next((Just(x) for x in elements if key_of(x) == key), nothing)  #61 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_key)  #60 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #64 (line in Coconut source)
-    def _with_leaf(node: T.Any, leaf: _Leaf, depth: int) -> T.Any:  #64 (line in Coconut source)
-        """A node with a leaf added to it."""  #64 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #64 (line in Coconut source)
-            if node is None or _coconut.isinstance(node, _Leaf) or _coconut.isinstance(node, _Branch):  #64 (line in Coconut source)
-                pass  #64 (line in Coconut source)
-            else:  #64 (line in Coconut source)
-                _coconut.match_must_be_total(node)  #64 (line in Coconut source)
-        if node is None:  #67 (line in Coconut source)
-            return leaf  #67 (line in Coconut source)
-        _coconut_case_item_1 = node  #68 (line in Coconut source)
-        if _coconut.bool():  #68 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_1, _Leaf)  #68 (line in Coconut source)
-            _coconut_case_hashed_0 = _coconut_case_item_1.hashed  #68 (line in Coconut source)
-            if _coconut_case_hashed_0 == leaf.hashed:  #68 (line in Coconut source)
-                return leaf  #68 (line in Coconut source)
-        _coconut_case_item_2 = node  #69 (line in Coconut source)
-        if _coconut.bool():  #69 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_2, _Leaf)  #69 (line in Coconut source)
-            _coconut_case_hashed_1 = _coconut_case_item_2.hashed  #69 (line in Coconut source)
-            _coconut_case_elements_0 = _coconut_case_item_2.elements  #69 (line in Coconut source)
-            if _child(_coconut_case_hashed_1, depth) == _child(leaf.hashed, depth):  #69 (line in Coconut source)
-                return _Branch({_child(_coconut_case_hashed_1, depth): TVar(_with_leaf(_Leaf(_coconut_case_hashed_1, _coconut_case_elements_0), leaf, depth + 1))})  #70 (line in Coconut source)
-        if _coconut.isinstance(node, _Leaf):  #71 (line in Coconut source)
-            _coconut_case_hashed_2 = node.hashed  #71 (line in Coconut source)
-            _coconut_case_elements_1 = node.elements  #71 (line in Coconut source)
-            return _Branch({  #71 (line in Coconut source)
-                _child(_coconut_case_hashed_2, depth): TVar(_Leaf(_coconut_case_hashed_2, _coconut_case_elements_1)),  #72 (line in Coconut source)
-                _child(leaf.hashed, depth): TVar(leaf)})  #73 (line in Coconut source)
-        if _coconut.isinstance(node, _Branch):  #75 (line in Coconut source)
-            children = node.children  #75 (line in Coconut source)
-            return _Branch({**children, _child(leaf.hashed, depth): TVar(leaf)})  #75 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #64 (line in Coconut source)
-else:  #64 (line in Coconut source)
-    @_coconut_match_params('1 node, leaf, depth', {"node": 'T.Any', "leaf": '_Leaf', "depth": 'int', "return": 'T.Any'})  #64 (line in Coconut source)
-    def _with_leaf(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #64 (line in Coconut source)
-        """A node with a leaf added to it."""  #64 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #64 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #64 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #64 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #64 (line in Coconut source)
-        if not _coconut_match_check_1:  #67 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("leaf" not in _coconut_match_kwargs):  #67 (line in Coconut source)
-                if _coconut_match_args[0] is None:  #67 (line in Coconut source)
-                    _coconut_match_set_name_leaf = _coconut_match_args[1]  #67 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #67 (line in Coconut source)
-                        _coconut_match_check_1 = True  #67 (line in Coconut source)
-            if _coconut_match_check_1:  #67 (line in Coconut source)
-                leaf = _coconut_match_set_name_leaf  #67 (line in Coconut source)
-
-                return leaf  #67 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #68 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("leaf" not in _coconut_match_kwargs):  #68 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0]  #68 (line in Coconut source)
-                _coconut_match_set_name_leaf = _coconut_match_args[1]  #68 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, _Leaf):  #68 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is _Leaf and _coconut.len(_coconut_match_temp_4) == 2 else _coconut_match_data_fields(_coconut_match_temp_4, _Leaf, '_Leaf', 2)  #68 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #68 (line in Coconut source)
-                        _coconut_match_set_name_hashed = _coconut_match_temp_5[0]  #68 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #68 (line in Coconut source)
-                            _coconut_match_check_1 = True  #68 (line in Coconut source)
-            if _coconut_match_check_1:  #68 (line in Coconut source)
-                hashed = _coconut_match_set_name_hashed  #68 (line in Coconut source)
-                leaf = _coconut_match_set_name_leaf  #68 (line in Coconut source)
-                if hashed == leaf.hashed:  #68 (line in Coconut source)
-
-                    return leaf  #68 (line in Coconut source)
-                else:  #68 (line in Coconut source)
-                    _coconut_match_check_1 = False  #68 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #69 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #69 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("leaf" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("depth" in _coconut_match_kwargs)):  #69 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #69 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("leaf")  #69 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("depth")  #69 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, _Leaf):  #69 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is _Leaf and _coconut.len(_coconut_match_temp_6) == 2 else _coconut_match_data_fields(_coconut_match_temp_6, _Leaf, '_Leaf', 2)  #69 (line in Coconut source)
-                    _coconut_match_set_name_leaf = _coconut_match_temp_7  #69 (line in Coconut source)
-                    _coconut_match_set_name_depth = _coconut_match_temp_8  #69 (line in Coconut source)
-                    if _coconut_match_temp_9 is not None:  #69 (line in Coconut source)
-                        _coconut_match_set_name_hashed = _coconut_match_temp_9[0]  #69 (line in Coconut source)
-                        _coconut_match_set_name_elements = _coconut_match_temp_9[1]  #69 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #69 (line in Coconut source)
-                            _coconut_match_check_1 = True  #69 (line in Coconut source)
-            if _coconut_match_check_1:  #69 (line in Coconut source)
-                hashed = _coconut_match_set_name_hashed  #69 (line in Coconut source)
-                elements = _coconut_match_set_name_elements  #69 (line in Coconut source)
-                leaf = _coconut_match_set_name_leaf  #69 (line in Coconut source)
-                depth = _coconut_match_set_name_depth  #69 (line in Coconut source)
-                if _child(hashed, depth) == _child(leaf.hashed, depth):  #69 (line in Coconut source)
-
-                    return _Branch({_child(hashed, depth): TVar(_with_leaf(_Leaf(hashed, elements), leaf, depth + 1))})  #70 (line in Coconut source)
-                else:  #69 (line in Coconut source)
-                    _coconut_match_check_1 = False  #69 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #71 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #71 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("leaf" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("depth" in _coconut_match_kwargs)):  #71 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0]  #71 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("leaf")  #71 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("depth")  #71 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_10, _Leaf):  #71 (line in Coconut source)
-                    _coconut_match_temp_13 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is _Leaf and _coconut.len(_coconut_match_temp_10) == 2 else _coconut_match_data_fields(_coconut_match_temp_10, _Leaf, '_Leaf', 2)  #71 (line in Coconut source)
-                    _coconut_match_set_name_leaf = _coconut_match_temp_11  #71 (line in Coconut source)
-                    _coconut_match_set_name_depth = _coconut_match_temp_12  #71 (line in Coconut source)
-                    if _coconut_match_temp_13 is not None:  #71 (line in Coconut source)
-                        _coconut_match_set_name_hashed = _coconut_match_temp_13[0]  #71 (line in Coconut source)
-                        _coconut_match_set_name_elements = _coconut_match_temp_13[1]  #71 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #71 (line in Coconut source)
-                            _coconut_match_check_1 = True  #71 (line in Coconut source)
-            if _coconut_match_check_1:  #71 (line in Coconut source)
-                hashed = _coconut_match_set_name_hashed  #71 (line in Coconut source)
-                elements = _coconut_match_set_name_elements  #71 (line in Coconut source)
-                leaf = _coconut_match_set_name_leaf  #71 (line in Coconut source)
-                depth = _coconut_match_set_name_depth  #71 (line in Coconut source)
-
-                return _Branch({  #71 (line in Coconut source)
-                    _child(hashed, depth): TVar(_Leaf(hashed, elements)),  #72 (line in Coconut source)
-                    _child(leaf.hashed, depth): TVar(leaf)})  #73 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #75 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #75 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("leaf" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("depth" in _coconut_match_kwargs)):  #75 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[0]  #75 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("leaf")  #75 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("depth")  #75 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_14, _Branch):  #75 (line in Coconut source)
-                    _coconut_match_temp_17 = _coconut_match_temp_14 if _coconut_type(_coconut_match_temp_14) is _Branch and _coconut.len(_coconut_match_temp_14) == 1 else _coconut_match_data_fields(_coconut_match_temp_14, _Branch, '_Branch', 1)  #75 (line in Coconut source)
-                    _coconut_match_set_name_leaf = _coconut_match_temp_15  #75 (line in Coconut source)
-                    _coconut_match_set_name_depth = _coconut_match_temp_16  #75 (line in Coconut source)
-                    if _coconut_match_temp_17 is not None:  #75 (line in Coconut source)
-                        _coconut_match_set_name_children = _coconut_match_temp_17[0]  #75 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #75 (line in Coconut source)
-                            _coconut_match_check_1 = True  #75 (line in Coconut source)
-            if _coconut_match_check_1:  #75 (line in Coconut source)
-                children = _coconut_match_set_name_children  #75 (line in Coconut source)
-                leaf = _coconut_match_set_name_leaf  #75 (line in Coconut source)
-                depth = _coconut_match_set_name_depth  #75 (line in Coconut source)
-
-                return _Branch({**children, _child(leaf.hashed, depth): TVar(leaf)})  #75 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #64 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _with_leaf:', _coconut_match_args, _coconut_match_kwargs)  #64 (line in Coconut source)
-
-
-
-
-def put(key_of: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any, root: TVar[T.Any], log: T.Any) -> T.Any:  #78 (line in Coconut source)
-    """The log after adding an element, in place of any that has its key."""  #79 (line in Coconut source)
-    key = key_of(x)  #80 (line in Coconut source)
-    hashed = hashOf(key)  #81 (line in Coconut source)
-    tvar, node, depth = _find(root, hashed, log)  #82 (line in Coconut source)
-    others = tuple((y for y in _elements_at(node, hashed) if key_of(y) != key))  #83 (line in Coconut source)
-    return {**log, tvar: _with_leaf(node, _Leaf(hashed, (*others, x)), depth)}  #84 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #78 (line in Coconut source)
-
-
-def remove(key_of: _coconut.typing.Callable[[T.Any], T.Any], key: T.Any, root: TVar[T.Any], log: T.Any) -> T.Any:  #87 (line in Coconut source)
-    """The log after removing the element with a key."""  #88 (line in Coconut source)
-    tvar, node, _ = _find(root, hashOf(key), log)  #89 (line in Coconut source)
-    elements = _elements_at(node, hashOf(key))  #90 (line in Coconut source)
-    others = tuple((y for y in elements if key_of(y) != key))  #91 (line in Coconut source)
-    return log if len(others) == len(elements) else {**log, tvar: _Leaf(hashOf(key), others) if others else None}  #92 (line in Coconut source)
+def _with_key(key_of: _coconut.typing.Callable[[T.Any], T.Any], key: T.Any, elements: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #65 (line in Coconut source)
+    return next((Just(x) for x in elements if key_of(x) == key), nothing)  #66 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_key)  #65 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #69 (line in Coconut source)
+    def _with_leaf(node: T.Any, leaf: _Leaf, depth: int) -> T.Any:  #69 (line in Coconut source)
+        """A node with a leaf added to it."""  #69 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #69 (line in Coconut source)
+            if node is None or _coconut.isinstance(node, _Leaf) or _coconut.isinstance(node, _Branch):  #69 (line in Coconut source)
+                pass  #69 (line in Coconut source)
+            else:  #69 (line in Coconut source)
+                _coconut.match_must_be_total(node)  #69 (line in Coconut source)
+        if node is None:  #72 (line in Coconut source)
+            return leaf  #72 (line in Coconut source)
+        _coconut_case_item_1 = node  #73 (line in Coconut source)
+        if _coconut.bool():  #73 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_1, _Leaf)  #73 (line in Coconut source)
+            _coconut_case_hashed_0 = _coconut_case_item_1.hashed  #73 (line in Coconut source)
+            if _coconut_case_hashed_0 == leaf.hashed:  #73 (line in Coconut source)
+                return leaf  #73 (line in Coconut source)
+        _coconut_case_item_2 = node  #74 (line in Coconut source)
+        if _coconut.bool():  #75 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_2, _Leaf)  #75 (line in Coconut source)
+            _coconut_case_hashed_1 = _coconut_case_item_2.hashed  #75 (line in Coconut source)
+            _coconut_case_elements_0 = _coconut_case_item_2.elements  #75 (line in Coconut source)
+            if _child(_coconut_case_hashed_1, depth) == _child(leaf.hashed, depth):  #77 (line in Coconut source)
+                return _Branch({  #79 (line in Coconut source)
+                        _child(_coconut_case_hashed_1, depth): TVar(  #81 (line in Coconut source)
+                            _with_leaf(_Leaf(_coconut_case_hashed_1, _coconut_case_elements_0), leaf, depth + 1))})  #82 (line in Coconut source)
+        if _coconut.isinstance(node, _Leaf):  #86 (line in Coconut source)
+            _coconut_case_hashed_2 = node.hashed  #86 (line in Coconut source)
+            _coconut_case_elements_1 = node.elements  #86 (line in Coconut source)
+            return _Branch({  #86 (line in Coconut source)
+                _child(_coconut_case_hashed_2, depth): TVar(_Leaf(_coconut_case_hashed_2, _coconut_case_elements_1)),  #87 (line in Coconut source)
+                _child(leaf.hashed, depth): TVar(leaf)})  #88 (line in Coconut source)
+        if _coconut.isinstance(node, _Branch):  #90 (line in Coconut source)
+            children = node.children  #90 (line in Coconut source)
+            return _Branch(  #90 (line in Coconut source)
+                {**children, _child(leaf.hashed, depth): TVar(leaf)})  #91 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #69 (line in Coconut source)
+else:  #69 (line in Coconut source)
+    @_coconut_match_params('1 node, leaf, depth', {"node": 'T.Any', "leaf": '_Leaf', "depth": 'int', "return": 'T.Any'})  #69 (line in Coconut source)
+    def _with_leaf(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #69 (line in Coconut source)
+        """A node with a leaf added to it."""  #69 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #69 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #69 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #69 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #69 (line in Coconut source)
+        if not _coconut_match_check_1:  #72 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("leaf" not in _coconut_match_kwargs):  #72 (line in Coconut source)
+                if _coconut_match_args[0] is None:  #72 (line in Coconut source)
+                    _coconut_match_set_name_leaf = _coconut_match_args[1]  #72 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #72 (line in Coconut source)
+                        _coconut_match_check_1 = True  #72 (line in Coconut source)
+            if _coconut_match_check_1:  #72 (line in Coconut source)
+                leaf = _coconut_match_set_name_leaf  #72 (line in Coconut source)
+
+                return leaf  #72 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #73 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("leaf" not in _coconut_match_kwargs):  #73 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0]  #73 (line in Coconut source)
+                _coconut_match_set_name_leaf = _coconut_match_args[1]  #73 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, _Leaf):  #73 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is _Leaf and _coconut.len(_coconut_match_temp_4) == 2 else _coconut_match_data_fields(_coconut_match_temp_4, _Leaf, '_Leaf', 2)  #73 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #73 (line in Coconut source)
+                        _coconut_match_set_name_hashed = _coconut_match_temp_5[0]  #73 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #73 (line in Coconut source)
+                            _coconut_match_check_1 = True  #73 (line in Coconut source)
+            if _coconut_match_check_1:  #73 (line in Coconut source)
+                hashed = _coconut_match_set_name_hashed  #73 (line in Coconut source)
+                leaf = _coconut_match_set_name_leaf  #73 (line in Coconut source)
+                if hashed == leaf.hashed:  #73 (line in Coconut source)
+
+                    return leaf  #73 (line in Coconut source)
+                else:  #73 (line in Coconut source)
+                    _coconut_match_check_1 = False  #73 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #74 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #74 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("leaf" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("depth" in _coconut_match_kwargs)):  #74 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0]  #74 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("leaf")  #74 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("depth")  #74 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, _Leaf):  #74 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is _Leaf and _coconut.len(_coconut_match_temp_6) == 2 else _coconut_match_data_fields(_coconut_match_temp_6, _Leaf, '_Leaf', 2)  #74 (line in Coconut source)
+                    _coconut_match_set_name_leaf = _coconut_match_temp_7  #74 (line in Coconut source)
+                    _coconut_match_set_name_depth = _coconut_match_temp_8  #74 (line in Coconut source)
+                    if _coconut_match_temp_9 is not None:  #74 (line in Coconut source)
+                        _coconut_match_set_name_hashed = _coconut_match_temp_9[0]  #74 (line in Coconut source)
+                        _coconut_match_set_name_elements = _coconut_match_temp_9[1]  #74 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #74 (line in Coconut source)
+                            _coconut_match_check_1 = True  #74 (line in Coconut source)
+            if _coconut_match_check_1:  #74 (line in Coconut source)
+                hashed = _coconut_match_set_name_hashed  #74 (line in Coconut source)
+                elements = _coconut_match_set_name_elements  #74 (line in Coconut source)
+                leaf = _coconut_match_set_name_leaf  #74 (line in Coconut source)
+                depth = _coconut_match_set_name_depth  #74 (line in Coconut source)
+                if _child(hashed, depth) == _child(leaf.hashed, depth):  #77 (line in Coconut source)
+
+                    return _Branch({  #79 (line in Coconut source)
+                            _child(hashed, depth): TVar(  #81 (line in Coconut source)
+                                _with_leaf(_Leaf(hashed, elements), leaf, depth + 1))})  #82 (line in Coconut source)
+                else:  #77 (line in Coconut source)
+                    _coconut_match_check_1 = False  #74 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #86 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #86 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("leaf" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("depth" in _coconut_match_kwargs)):  #86 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0]  #86 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("leaf")  #86 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("depth")  #86 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_10, _Leaf):  #86 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is _Leaf and _coconut.len(_coconut_match_temp_10) == 2 else _coconut_match_data_fields(_coconut_match_temp_10, _Leaf, '_Leaf', 2)  #86 (line in Coconut source)
+                    _coconut_match_set_name_leaf = _coconut_match_temp_11  #86 (line in Coconut source)
+                    _coconut_match_set_name_depth = _coconut_match_temp_12  #86 (line in Coconut source)
+                    if _coconut_match_temp_13 is not None:  #86 (line in Coconut source)
+                        _coconut_match_set_name_hashed = _coconut_match_temp_13[0]  #86 (line in Coconut source)
+                        _coconut_match_set_name_elements = _coconut_match_temp_13[1]  #86 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #86 (line in Coconut source)
+                            _coconut_match_check_1 = True  #86 (line in Coconut source)
+            if _coconut_match_check_1:  #86 (line in Coconut source)
+                hashed = _coconut_match_set_name_hashed  #86 (line in Coconut source)
+                elements = _coconut_match_set_name_elements  #86 (line in Coconut source)
+                leaf = _coconut_match_set_name_leaf  #86 (line in Coconut source)
+                depth = _coconut_match_set_name_depth  #86 (line in Coconut source)
+
+                return _Branch({  #86 (line in Coconut source)
+                    _child(hashed, depth): TVar(_Leaf(hashed, elements)),  #87 (line in Coconut source)
+                    _child(leaf.hashed, depth): TVar(leaf)})  #88 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #90 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #90 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("leaf" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("depth" in _coconut_match_kwargs)):  #90 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[0]  #90 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("leaf")  #90 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("depth")  #90 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_14, _Branch):  #90 (line in Coconut source)
+                    _coconut_match_temp_17 = _coconut_match_temp_14 if _coconut_type(_coconut_match_temp_14) is _Branch and _coconut.len(_coconut_match_temp_14) == 1 else _coconut_match_data_fields(_coconut_match_temp_14, _Branch, '_Branch', 1)  #90 (line in Coconut source)
+                    _coconut_match_set_name_leaf = _coconut_match_temp_15  #90 (line in Coconut source)
+                    _coconut_match_set_name_depth = _coconut_match_temp_16  #90 (line in Coconut source)
+                    if _coconut_match_temp_17 is not None:  #90 (line in Coconut source)
+                        _coconut_match_set_name_children = _coconut_match_temp_17[0]  #90 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #90 (line in Coconut source)
+                            _coconut_match_check_1 = True  #90 (line in Coconut source)
+            if _coconut_match_check_1:  #90 (line in Coconut source)
+                children = _coconut_match_set_name_children  #90 (line in Coconut source)
+                leaf = _coconut_match_set_name_leaf  #90 (line in Coconut source)
+                depth = _coconut_match_set_name_depth  #90 (line in Coconut source)
+
+                return _Branch(  #90 (line in Coconut source)
+                    {**children, _child(leaf.hashed, depth): TVar(leaf)})  #91 (line in Coconut source)
+
+
+
+        if _coconut_match_check_1 is False:  #69 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _with_leaf:', _coconut_match_args, _coconut_match_kwargs)  #69 (line in Coconut source)
+
+
+
+
+def put(key_of: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any, root: TVar[T.Any], log: T.Any) -> T.Any:  #95 (line in Coconut source)
+    """The log after adding an element, in place of any that has its key."""  #96 (line in Coconut source)
+    key = key_of(x)  #97 (line in Coconut source)
+    hashed = hashOf(key)  #98 (line in Coconut source)
+    tvar, node, depth = _find(root, hashed, log)  #99 (line in Coconut source)
+    others = tuple((y for y in _elements_at(node, hashed) if key_of(y) != key))  #100 (line in Coconut source)
+    return {**log, tvar: _with_leaf(node, _Leaf(hashed, (*others, x)), depth)}  #101 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #95 (line in Coconut source)
+
+
+def remove(key_of: _coconut.typing.Callable[[T.Any], T.Any], key: T.Any, root: TVar[T.Any], log: T.Any) -> T.Any:  #104 (line in Coconut source)
+    """The log after removing the element with a key."""  #105 (line in Coconut source)
+    tvar, node, _ = _find(root, hashOf(key), log)  #106 (line in Coconut source)
+    elements = _elements_at(node, hashOf(key))  #107 (line in Coconut source)
+    others = tuple((y for y in elements if key_of(y) != key))  #108 (line in Coconut source)
+    return (  #109 (line in Coconut source)
+        log  #110 (line in Coconut source)
+        if len(others) == len(elements)  #111 (line in Coconut source)
+        else {**log, tvar: _Leaf(hashOf(key), others) if others else None})  #112 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(remove)  #104 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #116 (line in Coconut source)
+    def _elements(read: _coconut.typing.Callable[[TVar[T.Any]], T.Any], node: T.Any) -> _coconut.typing.Iterable[T.Any]:  #116 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #116 (line in Coconut source)
+            if node is None or _coconut.isinstance(node, _Leaf) or _coconut.isinstance(node, _Branch):  #116 (line in Coconut source)
+                pass  #116 (line in Coconut source)
+            else:  #116 (line in Coconut source)
+                _coconut.match_must_be_total(node)  #116 (line in Coconut source)
+        if node is None:  #118 (line in Coconut source)
+            return ()  #118 (line in Coconut source)
+        if _coconut.isinstance(node, _Leaf):  #119 (line in Coconut source)
+            elements = node.elements  #119 (line in Coconut source)
+            return elements  #119 (line in Coconut source)
+        if _coconut.isinstance(node, _Branch):  #120 (line in Coconut source)
+            children = node.children  #120 (line in Coconut source)
+            return (x for i in sorted(children) for x in _elements(read, read(children[i])))  #121 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #116 (line in Coconut source)
+else:  #116 (line in Coconut source)
+    @_coconut_match_params('2 read, node', {"read": '_coconut.typing.Callable[[TVar[T.Any]], T.Any]', "node": 'T.Any', "return": '_coconut.typing.Iterable[T.Any]'})  #116 (line in Coconut source)
+    def _elements(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #116 (line in Coconut source)
+
+        _coconut_match_check_2 = False  # type: _coconut.bool  #116 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #116 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #116 (line in Coconut source)
+        if not _coconut_match_check_2:  #118 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #118 (line in Coconut source)
+                if _coconut_match_args[1] is None:  #118 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #118 (line in Coconut source)
+                        _coconut_match_check_2 = True  #118 (line in Coconut source)
+            if _coconut_match_check_2:  #118 (line in Coconut source)
+
+                return ()  #118 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #119 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #119 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[1]  #119 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_18, _Leaf):  #119 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut_match_temp_18 if _coconut_type(_coconut_match_temp_18) is _Leaf and _coconut.len(_coconut_match_temp_18) == 2 else _coconut_match_data_fields(_coconut_match_temp_18, _Leaf, '_Leaf', 2)  #119 (line in Coconut source)
+                    if _coconut_match_temp_19 is not None:  #119 (line in Coconut source)
+                        _coconut_match_set_name_elements = _coconut_match_temp_19[1]  #119 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #119 (line in Coconut source)
+                            _coconut_match_check_2 = True  #119 (line in Coconut source)
+            if _coconut_match_check_2:  #119 (line in Coconut source)
+                elements = _coconut_match_set_name_elements  #119 (line in Coconut source)
+
+                return elements  #119 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #120 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("read" not in _coconut_match_kwargs):  #120 (line in Coconut source)
+                _coconut_match_set_name_read = _coconut_match_args[0]  #120 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[1]  #120 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_20, _Branch):  #120 (line in Coconut source)
+                    _coconut_match_temp_21 = _coconut_match_temp_20 if _coconut_type(_coconut_match_temp_20) is _Branch and _coconut.len(_coconut_match_temp_20) == 1 else _coconut_match_data_fields(_coconut_match_temp_20, _Branch, '_Branch', 1)  #120 (line in Coconut source)
+                    if _coconut_match_temp_21 is not None:  #120 (line in Coconut source)
+                        _coconut_match_set_name_children = _coconut_match_temp_21[0]  #120 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #120 (line in Coconut source)
+                            _coconut_match_check_2 = True  #120 (line in Coconut source)
+            if _coconut_match_check_2:  #120 (line in Coconut source)
+                read = _coconut_match_set_name_read  #120 (line in Coconut source)
+                children = _coconut_match_set_name_children  #120 (line in Coconut source)
+
+                return (x for i in sorted(children) for x in _elements(read, read(children[i])))  #121 (line in Coconut source)
+
+
+
+        if _coconut_match_check_2 is False:  #116 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _elements:', _coconut_match_args, _coconut_match_kwargs)  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(remove)  #87 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #95 (line in Coconut source)
-    def _elements(read: _coconut.typing.Callable[[TVar[T.Any]], T.Any], node: T.Any) -> _coconut.typing.Iterable[T.Any]:  #95 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #95 (line in Coconut source)
-            if node is None or _coconut.isinstance(node, _Leaf) or _coconut.isinstance(node, _Branch):  #95 (line in Coconut source)
-                pass  #95 (line in Coconut source)
-            else:  #95 (line in Coconut source)
-                _coconut.match_must_be_total(node)  #95 (line in Coconut source)
-        if node is None:  #97 (line in Coconut source)
-            return ()  #97 (line in Coconut source)
-        if _coconut.isinstance(node, _Leaf):  #98 (line in Coconut source)
-            elements = node.elements  #98 (line in Coconut source)
-            return elements  #98 (line in Coconut source)
-        if _coconut.isinstance(node, _Branch):  #99 (line in Coconut source)
-            children = node.children  #99 (line in Coconut source)
-            return (x for i in sorted(children) for x in _elements(read, read(children[i])))  #100 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #95 (line in Coconut source)
-else:  #95 (line in Coconut source)
-    @_coconut_match_params('2 read, node', {"read": '_coconut.typing.Callable[[TVar[T.Any]], T.Any]', "node": 'T.Any', "return": '_coconut.typing.Iterable[T.Any]'})  #95 (line in Coconut source)
-    def _elements(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #95 (line in Coconut source)
-
-        _coconut_match_check_2 = False  # type: _coconut.bool  #95 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #95 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #95 (line in Coconut source)
-        if not _coconut_match_check_2:  #97 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #97 (line in Coconut source)
-                if _coconut_match_args[1] is None:  #97 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #97 (line in Coconut source)
-                        _coconut_match_check_2 = True  #97 (line in Coconut source)
-            if _coconut_match_check_2:  #97 (line in Coconut source)
-
-                return ()  #97 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #98 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #98 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[1]  #98 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_18, _Leaf):  #98 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_temp_18 if _coconut_type(_coconut_match_temp_18) is _Leaf and _coconut.len(_coconut_match_temp_18) == 2 else _coconut_match_data_fields(_coconut_match_temp_18, _Leaf, '_Leaf', 2)  #98 (line in Coconut source)
-                    if _coconut_match_temp_19 is not None:  #98 (line in Coconut source)
-                        _coconut_match_set_name_elements = _coconut_match_temp_19[1]  #98 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #98 (line in Coconut source)
-                            _coconut_match_check_2 = True  #98 (line in Coconut source)
-            if _coconut_match_check_2:  #98 (line in Coconut source)
-                elements = _coconut_match_set_name_elements  #98 (line in Coconut source)
-
-                return elements  #98 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #99 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("read" not in _coconut_match_kwargs):  #99 (line in Coconut source)
-                _coconut_match_set_name_read = _coconut_match_args[0]  #99 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[1]  #99 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_20, _Branch):  #99 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut_match_temp_20 if _coconut_type(_coconut_match_temp_20) is _Branch and _coconut.len(_coconut_match_temp_20) == 1 else _coconut_match_data_fields(_coconut_match_temp_20, _Branch, '_Branch', 1)  #99 (line in Coconut source)
-                    if _coconut_match_temp_21 is not None:  #99 (line in Coconut source)
-                        _coconut_match_set_name_children = _coconut_match_temp_21[0]  #99 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #99 (line in Coconut source)
-                            _coconut_match_check_2 = True  #99 (line in Coconut source)
-            if _coconut_match_check_2:  #99 (line in Coconut source)
-                read = _coconut_match_set_name_read  #99 (line in Coconut source)
-                children = _coconut_match_set_name_children  #99 (line in Coconut source)
-
-                return (x for i in sorted(children) for x in _elements(read, read(children[i])))  #100 (line in Coconut source)
-
-
-
-        if _coconut_match_check_2 is False:  #95 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _elements:', _coconut_match_args, _coconut_match_kwargs)  #95 (line in Coconut source)
-
-
-
-
-@_coconut_tco  #103 (line in Coconut source)
-def newTable() -> STM[TVar[T.Any]]:  #103 (line in Coconut source)
-    return _coconut_tail_call_of(STM)(lambda log: (TVar(None), log))  #103 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTable)  #103 (line in Coconut source)
-
-
-@_coconut_tco  #106 (line in Coconut source)
-def newTableIO() -> IO[TVar[T.Any]]:  #106 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: TVar(None))  #106 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTableIO)  #106 (line in Coconut source)
-
-
-@_coconut_tco  #109 (line in Coconut source)
-def nullTable(root: TVar[T.Any]) -> STM[bool]:  #109 (line in Coconut source)
-    return _coconut_tail_call_of(STM)(lambda log: (not any((True for _ in _elements(_coconut_complex_partial(_read, {1: log}, 2, ()), _read(root, log)))), log))  #110 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nullTable)  #109 (line in Coconut source)
-
-
-@_coconut_tco  #113 (line in Coconut source)
-def allElements(root: TVar[T.Any]) -> STM[T.List[T.Any]]:  #113 (line in Coconut source)
-    return _coconut_tail_call_of(STM)(lambda log: (list(_elements(_coconut_complex_partial(_read, {1: log}, 2, ()), _read(root, log))), log))  #114 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(allElements)  #113 (line in Coconut source)
-
-
-@_coconut_tco  #117 (line in Coconut source)
-def sizeTable(root: TVar[T.Any]) -> STM[int]:  #117 (line in Coconut source)
-    return _coconut_tail_call_of(allElements(root).__fmap__)(len)  #117 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sizeTable)  #117 (line in Coconut source)
-
-
-@_coconut_tco  #120 (line in Coconut source)
-def lookupTable(key_of: _coconut.typing.Callable[[T.Any], T.Any], key: T.Any, root: TVar[T.Any]) -> STM[Maybe[T.Any]]:  #120 (line in Coconut source)
-    return _coconut_tail_call_of(STM)(lambda log: (find(key_of, key, root, log), log))  #121 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupTable)  #120 (line in Coconut source)
 
 
 @_coconut_tco  #124 (line in Coconut source)
-def insertTable(key_of: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any, root: TVar[T.Any]) -> STM[T.Any]:  #124 (line in Coconut source)
-    return _coconut_tail_call_of(STM)(lambda log: ((), put(key_of, x, root, log)))  #125 (line in Coconut source)
+def newTable() -> STM[TVar[T.Any]]:  #124 (line in Coconut source)
+    return _coconut_tail_call_of(STM)(lambda log: (TVar(None), log))  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertTable)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTable)  #124 (line in Coconut source)
 
 
-@_coconut_tco  #128 (line in Coconut source)
-def deleteTable(key_of: _coconut.typing.Callable[[T.Any], T.Any], key: T.Any, root: TVar[T.Any]) -> STM[T.Any]:  #128 (line in Coconut source)
-    return _coconut_tail_call_of(STM)(lambda log: ((), remove(key_of, key, root, log)))  #129 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
+def newTableIO() -> IO[TVar[T.Any]]:  #127 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: TVar(None))  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteTable)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTableIO)  #127 (line in Coconut source)
 
 
-@_coconut_tco  #132 (line in Coconut source)
-def resetTable(root: TVar[T.Any]) -> STM[T.Any]:  #132 (line in Coconut source)
-    return _coconut_tail_call_of(STM)(lambda log: ((), {**log, root: None}))  #132 (line in Coconut source)
+@_coconut_tco  #130 (line in Coconut source)
+def nullTable(root: TVar[T.Any]) -> STM[bool]:  #130 (line in Coconut source)
+    return _coconut_tail_call_of(STM)(lambda log: (not any((True for _ in _elements(_coconut_complex_partial(_read, {1: log}, 2, ()), _read(root, log)))), log))  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resetTable)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nullTable)  #130 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #135 (line in Coconut source)
-    @_coconut_tco  #135 (line in Coconut source)
-    def _changeTable(key_of: _coconut.typing.Callable[[T.Any], T.Any], key: T.Any, root: TVar[T.Any], change: Change[T.Any]) -> STM[T.Any]:  #135 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #135 (line in Coconut source)
-            if _coconut.isinstance(change, _coconut.unhandled_data_type(Leave, 0)[0] or Leave) or _coconut.isinstance(change, _coconut.unhandled_data_type(Remove, 0)[0] or Remove) or _coconut.isinstance(change, _coconut.unhandled_data_type(Set, 1)[0] or Set):  #135 (line in Coconut source)
-                pass  #135 (line in Coconut source)
-            else:  #135 (line in Coconut source)
-                _coconut.match_must_be_total(change)  #135 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Leave, 'Leave', 0)  # type: _coconut_matched_fields  #137 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Remove, 'Remove', 0)  # type: _coconut_matched_fields  #138 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, Set, 'Set', 1)  # type: _coconut_matched_fields  #139 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Leave, _coconut.typing.cast(Leave, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #137 (line in Coconut source)
-        if _coconut.is_instance(change, _coconut_case_instance_0):  #137 (line in Coconut source)
-            return STM(lambda log: ((), log))  #137 (line in Coconut source)
-        _coconut_case_instance_1 = _coconut.instance_of(Remove, _coconut.typing.cast(Remove, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #138 (line in Coconut source)
-        if _coconut.is_instance(change, _coconut_case_instance_1):  #138 (line in Coconut source)
-            return deleteTable(key_of, key, root)  #138 (line in Coconut source)
-        if _coconut.isinstance(change, Set):  #139 (line in Coconut source)
-            x = _coconut.fields_of(Set)(change)[0]  #139 (line in Coconut source)
-            return insertTable(key_of, x, root)  #139 (line in Coconut source)
+@_coconut_tco  #134 (line in Coconut source)
+def allElements(root: TVar[T.Any]) -> STM[T.List[T.Any]]:  #134 (line in Coconut source)
+    return _coconut_tail_call_of(STM)(lambda log: (list(_elements(_coconut_complex_partial(_read, {1: log}, 2, ()), _read(root, log))), log))  #135 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #135 (line in Coconut source)
-else:  #135 (line in Coconut source)
-    @_coconut_tco  #135 (line in Coconut source)
-    @_coconut_match_params('4 key_of, key, root, change', {"key_of": '_coconut.typing.Callable[[T.Any], T.Any]', "key": 'T.Any', "root": 'TVar[T.Any]', "change": 'Change[T.Any]', "return": 'STM[T.Any]'})  #136 (line in Coconut source)
-    def _changeTable(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #135 (line in Coconut source)
-
-        _coconut_match_check_3 = False  # type: _coconut.bool  #135 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #135 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #135 (line in Coconut source)
-        if not _coconut_match_check_3:  #137 (line in Coconut source)
-            if _coconut_match_args_len == 4:  #137 (line in Coconut source)
-                _coconut_match_temp_22 = _coconut_match_args[3]  #137 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_22, Leave):  #137 (line in Coconut source)
-                    _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_22, Leave, 'Leave', 0)  # type: _coconut_matched_fields  #137 (line in Coconut source)
-                    if _coconut_match_temp_23 is not None:  #137 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #137 (line in Coconut source)
-                            _coconut_match_check_3 = True  #137 (line in Coconut source)
-            if _coconut_match_check_3:  #137 (line in Coconut source)
-
-                return _coconut_tail_call_of(STM)(lambda log: ((), log))  #137 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #138 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("key_of" not in _coconut_match_kwargs) and ("key" not in _coconut_match_kwargs) and ("root" not in _coconut_match_kwargs):  #138 (line in Coconut source)
-                _coconut_match_set_name_key_of = _coconut_match_args[0]  #138 (line in Coconut source)
-                _coconut_match_set_name_key = _coconut_match_args[1]  #138 (line in Coconut source)
-                _coconut_match_set_name_root = _coconut_match_args[2]  #138 (line in Coconut source)
-                _coconut_match_temp_24 = _coconut_match_args[3]  #138 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_24, Remove):  #138 (line in Coconut source)
-                    _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_24, Remove, 'Remove', 0)  # type: _coconut_matched_fields  #138 (line in Coconut source)
-                    if _coconut_match_temp_25 is not None:  #138 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #138 (line in Coconut source)
-                            _coconut_match_check_3 = True  #138 (line in Coconut source)
-            if _coconut_match_check_3:  #138 (line in Coconut source)
-                key_of = _coconut_match_set_name_key_of  #138 (line in Coconut source)
-                key = _coconut_match_set_name_key  #138 (line in Coconut source)
-                root = _coconut_match_set_name_root  #138 (line in Coconut source)
-
-                return _coconut_tail_call_of(deleteTable)(key_of, key, root)  #138 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #139 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("key_of" not in _coconut_match_kwargs) and ("root" not in _coconut_match_kwargs):  #139 (line in Coconut source)
-                _coconut_match_set_name_key_of = _coconut_match_args[0]  #139 (line in Coconut source)
-                _coconut_match_set_name_root = _coconut_match_args[2]  #139 (line in Coconut source)
-                _coconut_match_temp_26 = _coconut_match_args[3]  #139 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_26, Set):  #139 (line in Coconut source)
-                    _coconut_match_temp_27 = _coconut_match_fields(_coconut_match_temp_26, Set, 'Set', 1)  # type: _coconut_matched_fields  #139 (line in Coconut source)
-                    if _coconut_match_temp_27 is not None:  #139 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_27[0]  #139 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #139 (line in Coconut source)
-                            _coconut_match_check_3 = True  #139 (line in Coconut source)
-            if _coconut_match_check_3:  #139 (line in Coconut source)
-                key_of = _coconut_match_set_name_key_of  #139 (line in Coconut source)
-                root = _coconut_match_set_name_root  #139 (line in Coconut source)
-                x = _coconut_match_set_name_x  #139 (line in Coconut source)
-
-                return _coconut_tail_call_of(insertTable)(key_of, x, root)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(allElements)  #134 (line in Coconut source)
 
 
-
-        if _coconut_match_check_3 is False:  #135 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _changeTable:', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
-
-
+@_coconut_tco  #138 (line in Coconut source)
+def sizeTable(root: TVar[T.Any]) -> STM[int]:  #138 (line in Coconut source)
+    return _coconut_tail_call_of(allElements(root).__fmap__)(len)  #138 (line in Coconut source)
 
 
-@_coconut_tco  #142 (line in Coconut source)
-def focusTable(key_of: _coconut.typing.Callable[[T.Any], T.Any], focus: Focus[T.Any, T.Any], key: T.Any, root: TVar[T.Any]) -> STM[T.Any]:  #142 (line in Coconut source)
-    """Runs a focus on the element with a key, and makes the change that it results in."""  #143 (line in Coconut source)
-    return _coconut_tail_call_of(lookupTable(key_of, key, root).__bind__(  #144 (line in Coconut source)
-        lambda found: focus.present(found.x) if (isinstance)(found, Just) else focus.absent  #145 (line in Coconut source)
-        ).__bind__)(lambda done: _changeTable(key_of, key, root, done[1]).__fmap__(const(done[0])))  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sizeTable)  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusTable)  #142 (line in Coconut source)
+@_coconut_tco  #141 (line in Coconut source)
+def lookupTable(  #141 (line in Coconut source)
+    key_of: _coconut.typing.Callable[[T.Any], T.Any],  #142 (line in Coconut source)
+    key: T.Any,  #143 (line in Coconut source)
+    root: TVar[T.Any]  #144 (line in Coconut source)
+    ) -> STM[Maybe[T.Any]]:  #145 (line in Coconut source)
+    return _coconut_tail_call_of(STM)(lambda log: (find(key_of, key, root, log), log))  #146 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupTable)  #141 (line in Coconut source)
 
 
 @_coconut_tco  #149 (line in Coconut source)
-def unfoldTable(root: TVar[T.Any]) -> UnfoldlM[T.Any, T.Any]:  #149 (line in Coconut source)
-    return _coconut_tail_call_of(UnfoldlM)(lambda step, acc: allElements(root).__bind__(lambda xs: foldable(xs).run(step, acc)))  #150 (line in Coconut source)
+def insertTable(key_of: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any, root: TVar[T.Any]) -> STM[T.Any]:  #149 (line in Coconut source)
+    return _coconut_tail_call_of(STM)(lambda log: ((), put(key_of, x, root, log)))  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldTable)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertTable)  #149 (line in Coconut source)
 
 
 @_coconut_tco  #153 (line in Coconut source)
-def listTable(root: TVar[T.Any]) -> ListT[T.Any, T.Any]:  #153 (line in Coconut source)
-    return _coconut_tail_call_of(ListT.__lift__(allElements(root)).__bind__)(fromFoldable)  #154 (line in Coconut source)
+def deleteTable(key_of: _coconut.typing.Callable[[T.Any], T.Any], key: T.Any, root: TVar[T.Any]) -> STM[T.Any]:  #153 (line in Coconut source)
+    return _coconut_tail_call_of(STM)(lambda log: ((), remove(key_of, key, root, log)))  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listTable)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteTable)  #153 (line in Coconut source)
 
 
 @_coconut_tco  #157 (line in Coconut source)
-def listTableIO(root: TVar[T.Any]) -> ListT[T.Any, T.Any]:  #157 (line in Coconut source)
-    return _coconut_tail_call_of(ListT.__lift__(IO(lambda: list(_elements(((lambda _coconut_obj: _coconut_obj._value) if TYPE_CHECKING else _coconut.operator.attrgetter("_value")), root._value)))).__bind__)(fromFoldable)  #158 (line in Coconut source)
+def resetTable(root: TVar[T.Any]) -> STM[T.Any]:  #157 (line in Coconut source)
+    return _coconut_tail_call_of(STM)(lambda log: ((), {**log, root: None}))  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listTableIO)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resetTable)  #157 (line in Coconut source)
 
 
-__all__ = [  #161 (line in Coconut source)
-    "hashOf",  #162 (line in Coconut source)
-    "find",  #163 (line in Coconut source)
-    "put",  #164 (line in Coconut source)
-    "remove",  #165 (line in Coconut source)
-    "newTable",  #166 (line in Coconut source)
-    "newTableIO",  #167 (line in Coconut source)
-    "nullTable",  #168 (line in Coconut source)
-    "allElements",  #169 (line in Coconut source)
-    "sizeTable",  #170 (line in Coconut source)
-    "lookupTable",  #171 (line in Coconut source)
-    "insertTable",  #172 (line in Coconut source)
-    "deleteTable",  #173 (line in Coconut source)
-    "resetTable",  #174 (line in Coconut source)
-    "focusTable",  #175 (line in Coconut source)
-    "unfoldTable",  #176 (line in Coconut source)
-    "listTable",  #177 (line in Coconut source)
-    "listTableIO"]  #178 (line in Coconut source)
+if TYPE_CHECKING:  #160 (line in Coconut source)
+    @_coconut_tco  #160 (line in Coconut source)
+    def _changeTable(key_of: _coconut.typing.Callable[[T.Any], T.Any], key: T.Any, root: TVar[T.Any], change: Change[T.Any]) -> STM[T.Any]:  #160 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #160 (line in Coconut source)
+            if _coconut.isinstance(change, _coconut.unhandled_data_type(Leave, 0)[0] or Leave) or _coconut.isinstance(change, _coconut.unhandled_data_type(Remove, 0)[0] or Remove) or _coconut.isinstance(change, _coconut.unhandled_data_type(Set, 1)[0] or Set):  #160 (line in Coconut source)
+                pass  #160 (line in Coconut source)
+            else:  #160 (line in Coconut source)
+                _coconut.match_must_be_total(change)  #160 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Leave, 'Leave', 0)  # type: _coconut_matched_fields  #167 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Remove, 'Remove', 0)  # type: _coconut_matched_fields  #168 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, Set, 'Set', 1)  # type: _coconut_matched_fields  #169 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Leave, _coconut.typing.cast(Leave, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #167 (line in Coconut source)
+        if _coconut.is_instance(change, _coconut_case_instance_0):  #167 (line in Coconut source)
+            return STM(lambda log: ((), log))  #167 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(Remove, _coconut.typing.cast(Remove, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #168 (line in Coconut source)
+        if _coconut.is_instance(change, _coconut_case_instance_1):  #168 (line in Coconut source)
+            return deleteTable(key_of, key, root)  #168 (line in Coconut source)
+        if _coconut.isinstance(change, Set):  #169 (line in Coconut source)
+            x = _coconut.fields_of(Set)(change)[0]  #169 (line in Coconut source)
+            return insertTable(key_of, x, root)  #169 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #160 (line in Coconut source)
+else:  #160 (line in Coconut source)
+    @_coconut_tco  #160 (line in Coconut source)
+    @_coconut_match_params('4 key_of, key, root, change', {"key_of": '_coconut.typing.Callable[[T.Any], T.Any]', "key": 'T.Any', "root": 'TVar[T.Any]', "change": 'Change[T.Any]', "return": 'STM[T.Any]'})  #161 (line in Coconut source)
+    def _changeTable(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #160 (line in Coconut source)
+
+        _coconut_match_check_3 = False  # type: _coconut.bool  #160 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #160 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #160 (line in Coconut source)
+        if not _coconut_match_check_3:  #167 (line in Coconut source)
+            if _coconut_match_args_len == 4:  #167 (line in Coconut source)
+                _coconut_match_temp_22 = _coconut_match_args[3]  #167 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_22, Leave):  #167 (line in Coconut source)
+                    _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_22, Leave, 'Leave', 0)  # type: _coconut_matched_fields  #167 (line in Coconut source)
+                    if _coconut_match_temp_23 is not None:  #167 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #167 (line in Coconut source)
+                            _coconut_match_check_3 = True  #167 (line in Coconut source)
+            if _coconut_match_check_3:  #167 (line in Coconut source)
+
+                return _coconut_tail_call_of(STM)(lambda log: ((), log))  #167 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #168 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("key_of" not in _coconut_match_kwargs) and ("key" not in _coconut_match_kwargs) and ("root" not in _coconut_match_kwargs):  #168 (line in Coconut source)
+                _coconut_match_set_name_key_of = _coconut_match_args[0]  #168 (line in Coconut source)
+                _coconut_match_set_name_key = _coconut_match_args[1]  #168 (line in Coconut source)
+                _coconut_match_set_name_root = _coconut_match_args[2]  #168 (line in Coconut source)
+                _coconut_match_temp_24 = _coconut_match_args[3]  #168 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_24, Remove):  #168 (line in Coconut source)
+                    _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_24, Remove, 'Remove', 0)  # type: _coconut_matched_fields  #168 (line in Coconut source)
+                    if _coconut_match_temp_25 is not None:  #168 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #168 (line in Coconut source)
+                            _coconut_match_check_3 = True  #168 (line in Coconut source)
+            if _coconut_match_check_3:  #168 (line in Coconut source)
+                key_of = _coconut_match_set_name_key_of  #168 (line in Coconut source)
+                key = _coconut_match_set_name_key  #168 (line in Coconut source)
+                root = _coconut_match_set_name_root  #168 (line in Coconut source)
+
+                return _coconut_tail_call_of(deleteTable)(key_of, key, root)  #168 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #169 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("key_of" not in _coconut_match_kwargs) and ("root" not in _coconut_match_kwargs):  #169 (line in Coconut source)
+                _coconut_match_set_name_key_of = _coconut_match_args[0]  #169 (line in Coconut source)
+                _coconut_match_set_name_root = _coconut_match_args[2]  #169 (line in Coconut source)
+                _coconut_match_temp_26 = _coconut_match_args[3]  #169 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_26, Set):  #169 (line in Coconut source)
+                    _coconut_match_temp_27 = _coconut_match_fields(_coconut_match_temp_26, Set, 'Set', 1)  # type: _coconut_matched_fields  #169 (line in Coconut source)
+                    if _coconut_match_temp_27 is not None:  #169 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_27[0]  #169 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #169 (line in Coconut source)
+                            _coconut_match_check_3 = True  #169 (line in Coconut source)
+            if _coconut_match_check_3:  #169 (line in Coconut source)
+                key_of = _coconut_match_set_name_key_of  #169 (line in Coconut source)
+                root = _coconut_match_set_name_root  #169 (line in Coconut source)
+                x = _coconut_match_set_name_x  #169 (line in Coconut source)
+
+                return _coconut_tail_call_of(insertTable)(key_of, x, root)  #169 (line in Coconut source)
+
+
+
+        if _coconut_match_check_3 is False:  #160 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _changeTable:', _coconut_match_args, _coconut_match_kwargs)  #160 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #172 (line in Coconut source)
+def focusTable(  #172 (line in Coconut source)
+    key_of: _coconut.typing.Callable[[T.Any], T.Any],  #173 (line in Coconut source)
+    focus: Focus[T.Any, T.Any],  #174 (line in Coconut source)
+    key: T.Any,  #175 (line in Coconut source)
+    root: TVar[T.Any]  #176 (line in Coconut source)
+    ) -> STM[T.Any]:  #177 (line in Coconut source)
+    """Runs a focus on the element with a key, and makes the change that it results in."""  #178 (line in Coconut source)
+    return _coconut_tail_call_of(lookupTable(key_of, key, root).__bind__(  #179 (line in Coconut source)
+        lambda found: focus.present(found.x) if (isinstance)(found, Just) else focus.absent  #180 (line in Coconut source)
+        ).__bind__)(lambda done: _changeTable(key_of, key, root, done[1]).__fmap__(const(done[0])))  #181 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusTable)  #172 (line in Coconut source)
+
+
+@_coconut_tco  #184 (line in Coconut source)
+def unfoldTable(root: TVar[T.Any]) -> UnfoldlM[T.Any, T.Any]:  #184 (line in Coconut source)
+    return _coconut_tail_call_of(UnfoldlM)(  #185 (line in Coconut source)
+        lambda step, acc: allElements(root).__bind__(lambda xs: foldable(xs).run(step, acc)))  #186 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldTable)  #184 (line in Coconut source)
+
+
+@_coconut_tco  #190 (line in Coconut source)
+def listTable(root: TVar[T.Any]) -> ListT[T.Any, T.Any]:  #190 (line in Coconut source)
+    return _coconut_tail_call_of(ListT.__lift__(allElements(root)).__bind__)(fromFoldable)  #191 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listTable)  #190 (line in Coconut source)
+
+
+@_coconut_tco  #194 (line in Coconut source)
+def listTableIO(root: TVar[T.Any]) -> ListT[T.Any, T.Any]:  #194 (line in Coconut source)
+    return _coconut_tail_call_of(ListT.__lift__(IO(lambda: list(_elements(((lambda _coconut_obj: _coconut_obj._value) if TYPE_CHECKING else _coconut.operator.attrgetter("_value")), root._value)))).__bind__)(  #195 (line in Coconut source)
+        fromFoldable)  #196 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listTableIO)  #194 (line in Coconut source)
+
+
+__all__ = [  #200 (line in Coconut source)
+    "hashOf",  #201 (line in Coconut source)
+    "find",  #202 (line in Coconut source)
+    "put",  #203 (line in Coconut source)
+    "remove",  #204 (line in Coconut source)
+    "newTable",  #205 (line in Coconut source)
+    "newTableIO",  #206 (line in Coconut source)
+    "nullTable",  #207 (line in Coconut source)
+    "allElements",  #208 (line in Coconut source)
+    "sizeTable",  #209 (line in Coconut source)
+    "lookupTable",  #210 (line in Coconut source)
+    "insertTable",  #211 (line in Coconut source)
+    "deleteTable",  #212 (line in Coconut source)
+    "resetTable",  #213 (line in Coconut source)
+    "focusTable",  #214 (line in Coconut source)
+    "unfoldTable",  #215 (line in Coconut source)
+    "listTable",  #216 (line in Coconut source)
+    "listTableIO"]  #217 (line in Coconut source)

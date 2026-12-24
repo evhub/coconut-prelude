@@ -10,10 +10,21 @@ from prelude.base.foldable import mapM_
 from prelude.base.types import Unit
 from prelude.Control.Lens.Lens import field
 from prelude.Control.Lens.Type import Lens
-from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram, strokePath, withLineStyle
+from prelude.Graphics.Rendering.Chart.Backend.Impl import (
+    BackendProgram,
+    strokePath,
+    withLineStyle,
+)
 from prelude.Graphics.Rendering.Chart.Backend.Types import LineStyle
 from prelude.Graphics.Rendering.Chart.Drawing import defaultColorSeq, solidLine
-from prelude.Graphics.Rendering.Chart.Geometry import LineTo, MoveTo, Path, Point, PointMapFn, Rect
+from prelude.Graphics.Rendering.Chart.Geometry import (
+    LineTo,
+    MoveTo,
+    Path,
+    Point,
+    PointMapFn,
+    Rect,
+)
 from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
 
 
@@ -71,7 +82,10 @@ plot_errbars_overhang: Lens = field("overhang")
 plot_errbars_values: Lens = field("values")
 
 
-def _mapped(place: PointMapFn[T.Any, T.Any], p: ErrPoint[T.Any, T.Any]) -> ErrPoint[float, float]:
+def _mapped(
+    place: PointMapFn[T.Any, T.Any],
+    p: ErrPoint[T.Any, T.Any],
+) -> ErrPoint[float, float]:
     low, best, high = (mapXY(place, *xy) for xy in zip(p.x, p.y))
     return ErrPoint(ErrValue(low.x, best.x, high.x), ErrValue(low.y, best.y, high.y))
 
@@ -87,7 +101,9 @@ def _draw(p: PlotErrBars, at: ErrPoint[float, float]) -> BackendProgram[Unit]:
         *(((x - tick, end), (x + tick, end)) for end in (yl, yh) if yl != yh),
     ]
     return withLineStyle(p.line_style, strokePath(Path(tuple(
-        step for start, end in lines for step in (MoveTo(Point(*start)), LineTo(Point(*end)))
+        step
+        for start, end in lines
+        for step in (MoveTo(Point(*start)), LineTo(Point(*end)))
     ))))
 
 
@@ -95,7 +111,8 @@ def _in_legend(p: PlotErrBars, r: Rect) -> BackendProgram[Unit]:
     size = min((r.end.x - r.start.x) / 6, (r.end.y - r.start.y) / 2)
     middle = (r.start.y + r.end.y) / 2
     return mapM_(
-        x => _draw(p, symErrPoint(x, middle, size, size)), [r.start.x, (r.start.x + r.end.x) / 2, r.end.x]
+        x => _draw(p, symErrPoint(x, middle, size, size)),
+        [r.start.x, (r.start.x + r.end.x) / 2, r.end.x],
     )
 
 

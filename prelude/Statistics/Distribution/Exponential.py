@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa6cd63b0
+# __coconut_hash__ = 0x27bf7322
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Exponential.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -134,92 +134,93 @@ class ExponentialDistribution(_coconut.typing.NamedTuple("ExponentialDistributio
         __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
 
     def __cumulative__(self, x: float) -> float:  #23 (line in Coconut source)
-        return 0.0 if x <= 0 else -expm1(-self.edLambda * x)  #23 (line in Coconut source)
+        return (0.0 if x <= 0 else -expm1(-self.edLambda * x))  #24 (line in Coconut source)
 
 
-    @_coconut_tco  #25 (line in Coconut source)
-    def __complCumulative__(self, x: float) -> float:  #25 (line in Coconut source)
-        if x <= 0:  #25 (line in Coconut source)
-            return 1.0  #25 (line in Coconut source)
-        return _coconut_tail_call_of(_math.exp)(-self.edLambda * x)  #25 (line in Coconut source)
+    @_coconut_tco  #27 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #27 (line in Coconut source)
+        if x <= 0:  #28 (line in Coconut source)
+            return 1.0  #28 (line in Coconut source)
+        return _coconut_tail_call_of(_math.exp)(-self.edLambda * x)  #28 (line in Coconut source)
 
 
-    def __logDensity__(self, x: float) -> float:  #27 (line in Coconut source)
-        return -_math.inf if x < 0 else _math.log(self.edLambda) - self.edLambda * x  #28 (line in Coconut source)
+    def __logDensity__(self, x: float) -> float:  #31 (line in Coconut source)
+        return -_math.inf if x < 0 else _math.log(self.edLambda) - self.edLambda * x  #32 (line in Coconut source)
 
 
-    def __quantile__(self, p: float) -> float:  #30 (line in Coconut source)
-        return _math.inf if p == 1 else -log1p(-p) / self.edLambda  #30 (line in Coconut source)
+    def __quantile__(self, p: float) -> float:  #34 (line in Coconut source)
+        return (_math.inf if p == 1 else -log1p(-p) / self.edLambda)  #35 (line in Coconut source)
 
 
-    def __complQuantile__(self, p: float) -> float:  #32 (line in Coconut source)
-        return _math.inf if p == 0 else -_math.log(p) / self.edLambda  #32 (line in Coconut source)
+    def __complQuantile__(self, p: float) -> float:  #38 (line in Coconut source)
+        return (_math.inf if p == 0 else -_math.log(p) / self.edLambda)  #39 (line in Coconut source)
 
 
-    def __mean__(self) -> float:  #34 (line in Coconut source)
-        return 1 / self.edLambda  #34 (line in Coconut source)
+    def __mean__(self) -> float:  #42 (line in Coconut source)
+        return 1 / self.edLambda  #42 (line in Coconut source)
 
 
-    def __variance__(self) -> float:  #36 (line in Coconut source)
-        return 1 / self.edLambda**2  #36 (line in Coconut source)
+    def __variance__(self) -> float:  #44 (line in Coconut source)
+        return 1 / self.edLambda**2  #44 (line in Coconut source)
 
 
-    def __entropy__(self) -> float:  #38 (line in Coconut source)
-        return 1 - _math.log(self.edLambda)  #38 (line in Coconut source)
+    def __entropy__(self) -> float:  #46 (line in Coconut source)
+        return 1 - _math.log(self.edLambda)  #46 (line in Coconut source)
 
 
-    @_coconut_tco  #40 (line in Coconut source)
-    def __genContVar__(self, gen: T.Any) -> T.Any:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(_exponential)(self.edLambda, gen)  #40 (line in Coconut source)
+    @_coconut_tco  #48 (line in Coconut source)
+    def __genContVar__(self, gen: T.Any) -> T.Any:  #48 (line in Coconut source)
+        return _coconut_tail_call_of(_exponential)(self.edLambda, gen)  #48 (line in Coconut source)
 
 
-    @staticmethod  #42 (line in Coconut source)
-    @_coconut_tco  #43 (line in Coconut source)
-    def __fromSample__(xs: _coconut.typing.Sequence[float]) -> Maybe[ExponentialDistribution]:  #43 (line in Coconut source)
-        _coconut_where_m_0 = sampleMean(xs) if xs else 0.0  #45 (line in Coconut source)
+    @staticmethod  #50 (line in Coconut source)
+    @_coconut_tco  #51 (line in Coconut source)
+    def __fromSample__(xs: _coconut.typing.Sequence[float]) -> Maybe[ExponentialDistribution]:  #51 (line in Coconut source)
+        _coconut_where_m_0 = sampleMean(xs) if xs else 0.0  #53 (line in Coconut source)
 
-        if xs and _coconut_where_m_0 > 0:  #44 (line in Coconut source)
-            return _coconut_tail_call_of(exponentialE)(1 / _coconut_where_m_0)  #44 (line in Coconut source)
-        return nothing  #44 (line in Coconut source)
-
-
-    @_coconut_tco  #47 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #47 (line in Coconut source)
-        return _coconut_tail_call_of(shown("exponential", *self))(d)  #47 (line in Coconut source)
+        if xs and _coconut_where_m_0 > 0:  #52 (line in Coconut source)
+            return _coconut_tail_call_of(exponentialE)(1 / _coconut_where_m_0)  #52 (line in Coconut source)
+        return nothing  #52 (line in Coconut source)
 
 
+    @_coconut_tco  #55 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #55 (line in Coconut source)
+        return _coconut_tail_call_of(shown("exponential", *self))(d)  #55 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('edLambda',))  #47 (line in Coconut source)
 
-@_coconut_tco  #50 (line in Coconut source)
-def exponential(rate: float) -> ExponentialDistribution:  #50 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('edLambda',))  #55 (line in Coconut source)
+
+@_coconut_tco  #58 (line in Coconut source)
+def exponential(rate: float) -> ExponentialDistribution:  #58 (line in Coconut source)
     """
     exponential :: Double -> ExponentialDistribution
     -- how often it happens
-    """  #54 (line in Coconut source)
-    return _coconut_tail_call_of(required)(f"exponential: scale parameter must be positive. Got {rate}", exponentialE(rate))  #55 (line in Coconut source)
+    """  #62 (line in Coconut source)
+    return _coconut_tail_call_of(required)(  #63 (line in Coconut source)
+        f"exponential: scale parameter must be positive. Got {rate}", exponentialE(rate))  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponential)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponential)  #58 (line in Coconut source)
 
 
-@_coconut_tco  #58 (line in Coconut source)
-def exponentialE(rate: float) -> Maybe[ExponentialDistribution]:  #58 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def exponentialE(rate: float) -> Maybe[ExponentialDistribution]:  #68 (line in Coconut source)
     """
     exponentialE :: Double -> Maybe ExponentialDistribution
-    """  #61 (line in Coconut source)
-    if rate > 0:  #62 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(ExponentialDistribution(float(rate)))  #62 (line in Coconut source)
-    return nothing  #62 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    if rate > 0:  #72 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(ExponentialDistribution(float(rate)))  #72 (line in Coconut source)
+    return nothing  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponentialE)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponentialE)  #68 (line in Coconut source)
 
 
-readable_function(exponential, 1)  #65 (line in Coconut source)
+readable_function(exponential, 1)  #75 (line in Coconut source)
 
 
-__all__ = [  #68 (line in Coconut source)
-    "ExponentialDistribution",  #69 (line in Coconut source)
-    "exponential",  #70 (line in Coconut source)
-    "exponentialE"]  #71 (line in Coconut source)
+__all__ = [  #78 (line in Coconut source)
+    "ExponentialDistribution",  #79 (line in Coconut source)
+    "exponential",  #80 (line in Coconut source)
+    "exponentialE"]  #81 (line in Coconut source)

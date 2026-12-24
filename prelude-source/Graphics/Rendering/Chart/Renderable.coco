@@ -40,8 +40,21 @@ from prelude.Graphics.Rendering.Chart.Backend.Types import (
     VTA_Top,
     VTextAnchor,
 )
-from prelude.Graphics.Rendering.Chart.Drawing import alignFillPath, withRotation, withTranslation
-from prelude.Graphics.Rendering.Chart.Geometry import Path, Point, Rect, RectSize, arcNeg, close, polyline, rectPath
+from prelude.Graphics.Rendering.Chart.Drawing import (
+    alignFillPath,
+    withRotation,
+    withTranslation,
+)
+from prelude.Graphics.Rendering.Chart.Geometry import (
+    Path,
+    Point,
+    Rect,
+    RectSize,
+    arcNeg,
+    close,
+    polyline,
+    rectPath,
+)
 
 
 type PickFn[A] = Point -> Maybe[A]
@@ -51,7 +64,10 @@ type PickFn[A] = Point -> Maybe[A]
 nullPickFn: PickFn[T.Any] = const(nothing)
 
 
-data Renderable[A](minsize: BackendProgram[RectSize], render: RectSize -> BackendProgram[PickFn[A]]):
+data Renderable[A](
+    minsize: BackendProgram[RectSize],
+    render: RectSize -> BackendProgram[PickFn[A]],
+):
     """
     data Renderable a = Renderable {minsize :: BackendProgram RectSize, render :: RectSize -> BackendProgram (PickFn a)}
     """
@@ -101,7 +117,9 @@ def mapMaybePickFn[A, B](func: A -> Maybe[B], r: Renderable[A]) -> Renderable[B]
     """
     mapMaybePickFn :: (a -> Maybe b) -> Renderable a -> Renderable b
     """
-    Renderable(r.minsize, size => r.render(size).__fmap__(pick => p => pick(p).__bind__(func)))
+    Renderable(
+        r.minsize, size => r.render(size).__fmap__(pick => p => pick(p).__bind__(func))
+    )
 
 
 def mapPickFn[A, B](func: A -> B, r: Renderable[A]) -> Renderable[B] =
@@ -135,7 +153,8 @@ def fillBackground[A](style: FillStyle, r: Renderable[A]) -> Renderable[A] =
     fillBackground :: FillStyle -> Renderable a -> Renderable a
     """
     Renderable(r.minsize, size => withFillStyle(
-        style, alignFillPath(rectPath(Rect(Point(0, 0), Point(*size)))).__bind__(fillPath)
+        style,
+        alignFillPath(rectPath(Rect(Point(0, 0), Point(*size)))).__bind__(fillPath),
     ).__bind__(_ => r.render(size)))
 
 
@@ -144,13 +163,20 @@ def embedRenderable[A](program: BackendProgram[Renderable[A]]) -> Renderable[A] 
     embedRenderable :: BackendProgram (Renderable a) -> Renderable a
     -- something that depends on the size of text
     """
-    Renderable(program.__bind__(r => r.minsize), size => program.__bind__(r => r.render(size)))
+    Renderable(
+        program.__bind__(r => r.minsize), size => program.__bind__(r => r.render(size))
+    )
 
 
 # Text:
 
 
-def label(style: FontStyle, hta: HTextAnchor, vta: VTextAnchor, s: str) -> Renderable[str] =
+def label(
+    style: FontStyle,
+    hta: HTextAnchor,
+    vta: VTextAnchor,
+    s: str,
+) -> Renderable[str] =
     """
     label :: FontStyle -> HTextAnchor -> VTextAnchor -> String -> Renderable String
     -- some text, in some part of the room that it gets
@@ -158,7 +184,13 @@ def label(style: FontStyle, hta: HTextAnchor, vta: VTextAnchor, s: str) -> Rende
     rlabel(style, hta, vta, 0, s)
 
 
-def rlabel(style: FontStyle, hta: HTextAnchor, vta: VTextAnchor, angle: float, s: str) -> Renderable[str]:
+def rlabel(
+    style: FontStyle,
+    hta: HTextAnchor,
+    vta: VTextAnchor,
+    angle: float,
+    s: str,
+) -> Renderable[str]:
     """
     rlabel :: FontStyle -> HTextAnchor -> VTextAnchor -> Double -> String -> Renderable String
     -- at an angle in degrees
@@ -167,17 +199,27 @@ def rlabel(style: FontStyle, hta: HTextAnchor, vta: VTextAnchor, angle: float, s
     c, s_ = abs(math.cos(radians)), abs(math.sin(radians))
 
     def room(size: TextSize) -> RectSize =
-        (size.textSizeWidth * c + size.textSizeHeight * s_, size.textSizeWidth * s_ + size.textSizeHeight * c)
+        (
+            size.textSizeWidth * c + size.textSizeHeight * s_,
+            size.textSizeWidth * s_ + size.textSizeHeight * c,
+        )
 
     def render(size: RectSize) -> BackendProgram[PickFn[str]]:
         def drawn(ts: TextSize) -> BackendProgram[Unit]:
             width, height = room(ts)
-            place = Point(_across(hta, width, size[0]), _down(vta, height, size[1], ts.textSizeDescent * c))
+            place = Point(
+                _across(hta, width, size[0]),
+                _down(vta, height, size[1], ts.textSizeDescent * c),
+            )
             # (around the middle of the text's box)
-            start = Point(-ts.textSizeWidth / 2, ts.textSizeHeight / 2 - ts.textSizeDescent)
+            start = Point(
+                -ts.textSizeWidth / 2, ts.textSizeHeight / 2 - ts.textSizeDescent
+            )
             return withTranslation(place, withRotation(radians, drawText(start, s)))
 
-        return withFontStyle(style, textSize(s).__bind__(drawn)).__fmap__(_ => const(Just(s)))
+        return withFontStyle(style, textSize(s).__bind__(drawn)).__fmap__(
+            _ => const(Just(s))
+        )
 
     return Renderable(withFontStyle(style, textSize(s).__fmap__(room)), render)
 
@@ -236,7 +278,9 @@ def rectangleToRenderable(r: Rectangle) -> Renderable[T.Any] =
     """
     rectangleToRenderable :: Rectangle -> Renderable a
     """
-    Renderable(pure(r.minsize), size => drawRectangle(Point(0, 0), r._replace(minsize=size)))
+    Renderable(
+        pure(r.minsize), size => drawRectangle(Point(0, 0), r._replace(minsize=size))
+    )
 
 
 @do
@@ -263,7 +307,14 @@ case def _outline:
     type(corner: RectCornerStyle, x0: float, y0: float, x1: float, y1: float) -> Path
     case(RCornerSquare(), x0, y0, x1, y1) = rectPath(Rect(Point(x0, y0), Point(x1, y1)))
     case(RCornerBevel(s), x0, y0, x1, y1) = polyline(starmap(Point, [
-        (x0, y0 + s), (x0, y1 - s), (x0 + s, y1), (x1 - s, y1), (x1, y1 - s), (x1, y0 + s), (x1 - s, y0), (x0 + s, y0),
+        (x0, y0 + s),
+        (x0, y1 - s),
+        (x0 + s, y1),
+        (x1 - s, y1),
+        (x1, y1 - s),
+        (x1, y0 + s),
+        (x1 - s, y0),
+        (x0 + s, y0),
     ])).__mappend__(close)
     case(RCornerRounded(s), x0, y0, x1, y1) = arcNeg(Point(x0 + s, y1 - s), s, math.pi, math.pi / 2).__mconcat__([
         arcNeg(Point(x1 - s, y1 - s), s, math.pi / 2, 0),

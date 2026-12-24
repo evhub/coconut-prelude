@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2b7d6f5f
+# __coconut_hash__ = 0x90cfa2ef
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Graphics/Vty/Attributes/Color240.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -102,13 +102,15 @@ if TYPE_CHECKING:  #11 (line in Coconut source)
     """  #11 (line in Coconut source)
 
         if max(r, g, b) < 0:  #17 (line in Coconut source)
-            return error("rgbColor with negative color component intensity")  #17 (line in Coconut source)
-        if max(r, g, b) > 255:  #18 (line in Coconut source)
-            return error(f"RGB color {r} {g} {b} does not map to 240 palette.")  #18 (line in Coconut source)
-        if _coconut.bool():  #19 (line in Coconut source)
-            if 8 <= r <= 238 and r % 10 == 8:  #19 (line in Coconut source)
-                return 216 + (r - 8) // 10  #19 (line in Coconut source)
-        return 36 * _level(r) + 6 * _level(g) + _level(b)  #20 (line in Coconut source)
+            return error(  #17 (line in Coconut source)
+                "rgbColor with negative color component intensity")  #18 (line in Coconut source)
+        if max(r, g, b) > 255:  #20 (line in Coconut source)
+            return error(  #20 (line in Coconut source)
+                f"RGB color {r} {g} {b} does not map to 240 palette.")  #21 (line in Coconut source)
+        if _coconut.bool():  #23 (line in Coconut source)
+            if 8 <= r <= 238 and r % 10 == 8:  #23 (line in Coconut source)
+                return 216 + (r - 8) // 10  #23 (line in Coconut source)
+        return 36 * _level(r) + 6 * _level(g) + _level(b)  #24 (line in Coconut source)
 
 
 else:  #11 (line in Coconut source)
@@ -142,64 +144,66 @@ else:  #11 (line in Coconut source)
                 b = _coconut_match_set_name_b  #17 (line in Coconut source)
                 if max(r, g, b) < 0:  #17 (line in Coconut source)
 
-                    return _coconut_tail_call_of(error)("rgbColor with negative color component intensity")  #17 (line in Coconut source)
+                    return _coconut_tail_call_of(error)(  #17 (line in Coconut source)
+                        "rgbColor with negative color component intensity")  #18 (line in Coconut source)
                 else:  #17 (line in Coconut source)
                     _coconut_match_check_0 = False  #17 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #18 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #18 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("r" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("g" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("b" in _coconut_match_kwargs)):  #18 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("r")  #18 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("g")  #18 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("b")  #18 (line in Coconut source)
-                _coconut_match_set_name_r = _coconut_match_temp_3  #18 (line in Coconut source)
-                _coconut_match_set_name_g = _coconut_match_temp_4  #18 (line in Coconut source)
-                _coconut_match_set_name_b = _coconut_match_temp_5  #18 (line in Coconut source)
-                if not _coconut_match_kwargs:  #18 (line in Coconut source)
-                    _coconut_match_check_0 = True  #18 (line in Coconut source)
-            if _coconut_match_check_0:  #18 (line in Coconut source)
-                r = _coconut_match_set_name_r  #18 (line in Coconut source)
-                g = _coconut_match_set_name_g  #18 (line in Coconut source)
-                b = _coconut_match_set_name_b  #18 (line in Coconut source)
-                if max(r, g, b) > 255:  #18 (line in Coconut source)
-
-                    return _coconut_tail_call_of(error)(f"RGB color {r} {g} {b} does not map to 240 palette.")  #18 (line in Coconut source)
-                else:  #18 (line in Coconut source)
-                    _coconut_match_check_0 = False  #18 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #19 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #19 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("r" not in _coconut_match_kwargs):  #19 (line in Coconut source)
-                _coconut_match_set_name_r = _coconut_match_args[0]  #19 (line in Coconut source)
-                r = _coconut_match_set_name_r  #19 (line in Coconut source)
-                if (_coconut_match_args[1] == r) and (_coconut_match_args[2] == r):  #19 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #19 (line in Coconut source)
-                        _coconut_match_check_0 = True  #19 (line in Coconut source)
-            if _coconut_match_check_0:  #19 (line in Coconut source)
-                r = _coconut_match_set_name_r  #19 (line in Coconut source)
-                if 8 <= r <= 238 and r % 10 == 8:  #19 (line in Coconut source)
-
-                    return 216 + (r - 8) // 10  #19 (line in Coconut source)
-                else:  #19 (line in Coconut source)
-                    _coconut_match_check_0 = False  #19 (line in Coconut source)
-
         if not _coconut_match_check_0:  #20 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #20 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #20 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("r" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("g" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("b" in _coconut_match_kwargs)):  #20 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("r")  #20 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("g")  #20 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("b")  #20 (line in Coconut source)
-                _coconut_match_set_name_r = _coconut_match_temp_6  #20 (line in Coconut source)
-                _coconut_match_set_name_g = _coconut_match_temp_7  #20 (line in Coconut source)
-                _coconut_match_set_name_b = _coconut_match_temp_8  #20 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("r")  #20 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("g")  #20 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("b")  #20 (line in Coconut source)
+                _coconut_match_set_name_r = _coconut_match_temp_3  #20 (line in Coconut source)
+                _coconut_match_set_name_g = _coconut_match_temp_4  #20 (line in Coconut source)
+                _coconut_match_set_name_b = _coconut_match_temp_5  #20 (line in Coconut source)
                 if not _coconut_match_kwargs:  #20 (line in Coconut source)
                     _coconut_match_check_0 = True  #20 (line in Coconut source)
             if _coconut_match_check_0:  #20 (line in Coconut source)
                 r = _coconut_match_set_name_r  #20 (line in Coconut source)
                 g = _coconut_match_set_name_g  #20 (line in Coconut source)
                 b = _coconut_match_set_name_b  #20 (line in Coconut source)
+                if max(r, g, b) > 255:  #20 (line in Coconut source)
 
-                return 36 * _level(r) + 6 * _level(g) + _level(b)  #20 (line in Coconut source)
+                    return _coconut_tail_call_of(error)(  #20 (line in Coconut source)
+                        f"RGB color {r} {g} {b} does not map to 240 palette.")  #21 (line in Coconut source)
+                else:  #20 (line in Coconut source)
+                    _coconut_match_check_0 = False  #20 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #23 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #23 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("r" not in _coconut_match_kwargs):  #23 (line in Coconut source)
+                _coconut_match_set_name_r = _coconut_match_args[0]  #23 (line in Coconut source)
+                r = _coconut_match_set_name_r  #23 (line in Coconut source)
+                if (_coconut_match_args[1] == r) and (_coconut_match_args[2] == r):  #23 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #23 (line in Coconut source)
+                        _coconut_match_check_0 = True  #23 (line in Coconut source)
+            if _coconut_match_check_0:  #23 (line in Coconut source)
+                r = _coconut_match_set_name_r  #23 (line in Coconut source)
+                if 8 <= r <= 238 and r % 10 == 8:  #23 (line in Coconut source)
+
+                    return 216 + (r - 8) // 10  #23 (line in Coconut source)
+                else:  #23 (line in Coconut source)
+                    _coconut_match_check_0 = False  #23 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #24 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #24 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("r" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("g" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("b" in _coconut_match_kwargs)):  #24 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("r")  #24 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("g")  #24 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("b")  #24 (line in Coconut source)
+                _coconut_match_set_name_r = _coconut_match_temp_6  #24 (line in Coconut source)
+                _coconut_match_set_name_g = _coconut_match_temp_7  #24 (line in Coconut source)
+                _coconut_match_set_name_b = _coconut_match_temp_8  #24 (line in Coconut source)
+                if not _coconut_match_kwargs:  #24 (line in Coconut source)
+                    _coconut_match_check_0 = True  #24 (line in Coconut source)
+            if _coconut_match_check_0:  #24 (line in Coconut source)
+                r = _coconut_match_set_name_r  #24 (line in Coconut source)
+                g = _coconut_match_set_name_g  #24 (line in Coconut source)
+                b = _coconut_match_set_name_b  #24 (line in Coconut source)
+
+                return 36 * _level(r) + 6 * _level(g) + _level(b)  #24 (line in Coconut source)
 
 
 
@@ -209,87 +213,89 @@ else:  #11 (line in Coconut source)
 
 
 
-def _level(c: int) -> int:  #23 (line in Coconut source)
-    return 0 if c <= 0 else 1 if c <= 95 else (c - 16) // 40  #23 (line in Coconut source)
+def _level(c: int) -> int:  #27 (line in Coconut source)
+    return 0 if c <= 0 else 1 if c <= 95 else (c - 16) // 40  #27 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_level)  #23 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_level)  #27 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #26 (line in Coconut source)
-    @_coconut_tco  #26 (line in Coconut source)
-    def color240CodeToRGB(code: int) -> Maybe[(_coconut.typing.Tuple[int, int, int])]:  #26 (line in Coconut source)
+if TYPE_CHECKING:  #30 (line in Coconut source)
+    @_coconut_tco  #30 (line in Coconut source)
+    def color240CodeToRGB(code: int) -> Maybe[(_coconut.typing.Tuple[int, int, int])]:  #30 (line in Coconut source)
         """
     color240CodeToRGB :: Word8 -> Maybe (Int, Int, Int)
-    """  #26 (line in Coconut source)
+    """  #30 (line in Coconut source)
 
-        if 0 <= code < 216:  #31 (line in Coconut source)
-            return Just((_levels[code // 36], _levels[code // 6 % 6], _levels[code % 6]))  #31 (line in Coconut source)
-        if 216 <= code < 240:  # type: ignore  #32 (line in Coconut source)
-            return Just((8 + 10 * (code - 216),) * 3)  # type: ignore  #32 (line in Coconut source)
-        return nothing  #33 (line in Coconut source)
+        if 0 <= code < 216:  #35 (line in Coconut source)
+            return Just(  #35 (line in Coconut source)
+                (_levels[code // 36], _levels[code // 6 % 6], _levels[code % 6]))  #36 (line in Coconut source)
+        if 216 <= code < 240:  # type: ignore  #38 (line in Coconut source)
+            return Just((8 + 10 * (code - 216),) * 3)  # type: ignore  #38 (line in Coconut source)
+        return nothing  #39 (line in Coconut source)
 
 
-else:  #26 (line in Coconut source)
-    @_coconut_tco  #26 (line in Coconut source)
-    @_coconut_match_params('0 code', {"code": 'int', "return": 'Maybe[(_coconut.typing.Tuple[int, int, int])]'})  #29 (line in Coconut source)
-    def color240CodeToRGB(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #26 (line in Coconut source)
+else:  #30 (line in Coconut source)
+    @_coconut_tco  #30 (line in Coconut source)
+    @_coconut_match_params('0 code', {"code": 'int', "return": 'Maybe[(_coconut.typing.Tuple[int, int, int])]'})  #33 (line in Coconut source)
+    def color240CodeToRGB(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #30 (line in Coconut source)
         """
     color240CodeToRGB :: Word8 -> Maybe (Int, Int, Int)
-    """  #26 (line in Coconut source)
+    """  #30 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #26 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #26 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #30 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #30 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #26 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #26 (line in Coconut source)
-        if not _coconut_match_check_1:  #31 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #31 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("code" in _coconut_match_kwargs)):  #31 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("code")  #31 (line in Coconut source)
-                _coconut_match_set_name_code = _coconut_match_temp_9  #31 (line in Coconut source)
-                if not _coconut_match_kwargs:  #31 (line in Coconut source)
-                    _coconut_match_check_1 = True  #31 (line in Coconut source)
-            if _coconut_match_check_1:  #31 (line in Coconut source)
-                code = _coconut_match_set_name_code  #31 (line in Coconut source)
-                if 0 <= code < 216:  #31 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #30 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #30 (line in Coconut source)
+        if not _coconut_match_check_1:  #35 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #35 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("code" in _coconut_match_kwargs)):  #35 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("code")  #35 (line in Coconut source)
+                _coconut_match_set_name_code = _coconut_match_temp_9  #35 (line in Coconut source)
+                if not _coconut_match_kwargs:  #35 (line in Coconut source)
+                    _coconut_match_check_1 = True  #35 (line in Coconut source)
+            if _coconut_match_check_1:  #35 (line in Coconut source)
+                code = _coconut_match_set_name_code  #35 (line in Coconut source)
+                if 0 <= code < 216:  #35 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Just)((_levels[code // 36], _levels[code // 6 % 6], _levels[code % 6]))  #31 (line in Coconut source)
-                else:  #31 (line in Coconut source)
-                    _coconut_match_check_1 = False  #31 (line in Coconut source)
+                    return _coconut_tail_call_of(Just)(  #35 (line in Coconut source)
+                        (_levels[code // 36], _levels[code // 6 % 6], _levels[code % 6]))  #36 (line in Coconut source)
+                else:  #35 (line in Coconut source)
+                    _coconut_match_check_1 = False  #35 (line in Coconut source)
 
-        if not _coconut_match_check_1:  # type: ignore  #32 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  # type: ignore  #32 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("code" in _coconut_match_kwargs)):  # type: ignore  #32 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("code")  # type: ignore  #32 (line in Coconut source)
-                _coconut_match_set_name_code = _coconut_match_temp_10  # type: ignore  #32 (line in Coconut source)
-                if not _coconut_match_kwargs:  # type: ignore  #32 (line in Coconut source)
-                    _coconut_match_check_1 = True  # type: ignore  #32 (line in Coconut source)
-            if _coconut_match_check_1:  # type: ignore  #32 (line in Coconut source)
-                code = _coconut_match_set_name_code  # type: ignore  #32 (line in Coconut source)
-                if 216 <= code < 240:  # type: ignore  #32 (line in Coconut source)
+        if not _coconut_match_check_1:  # type: ignore  #38 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  # type: ignore  #38 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("code" in _coconut_match_kwargs)):  # type: ignore  #38 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("code")  # type: ignore  #38 (line in Coconut source)
+                _coconut_match_set_name_code = _coconut_match_temp_10  # type: ignore  #38 (line in Coconut source)
+                if not _coconut_match_kwargs:  # type: ignore  #38 (line in Coconut source)
+                    _coconut_match_check_1 = True  # type: ignore  #38 (line in Coconut source)
+            if _coconut_match_check_1:  # type: ignore  #38 (line in Coconut source)
+                code = _coconut_match_set_name_code  # type: ignore  #38 (line in Coconut source)
+                if 216 <= code < 240:  # type: ignore  #38 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Just)((8 + 10 * (code - 216),) * 3)  # type: ignore  #32 (line in Coconut source)
-                else:  # type: ignore  #32 (line in Coconut source)
-                    _coconut_match_check_1 = False  # type: ignore  #32 (line in Coconut source)
+                    return _coconut_tail_call_of(Just)((8 + 10 * (code - 216),) * 3)  # type: ignore  #38 (line in Coconut source)
+                else:  # type: ignore  #38 (line in Coconut source)
+                    _coconut_match_check_1 = False  # type: ignore  #38 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #33 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #33 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #33 (line in Coconut source)
-                if not _coconut_match_kwargs:  #33 (line in Coconut source)
-                    _coconut_match_check_1 = True  #33 (line in Coconut source)
-            if _coconut_match_check_1:  #33 (line in Coconut source)
+        if not _coconut_match_check_1:  #39 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #39 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #39 (line in Coconut source)
+                if not _coconut_match_kwargs:  #39 (line in Coconut source)
+                    _coconut_match_check_1 = True  #39 (line in Coconut source)
+            if _coconut_match_check_1:  #39 (line in Coconut source)
 
-                return nothing  #33 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #26 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def color240CodeToRGB:', _coconut_match_args, _coconut_match_kwargs)  #26 (line in Coconut source)
+                return nothing  #39 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #30 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def color240CodeToRGB:', _coconut_match_args, _coconut_match_kwargs)  #30 (line in Coconut source)
 
-__all__ = [  #36 (line in Coconut source)
-    "rgbColorToColor240",  #37 (line in Coconut source)
-    "color240CodeToRGB"]  #38 (line in Coconut source)
+
+
+
+__all__ = [  #42 (line in Coconut source)
+    "rgbColorToColor240",  #43 (line in Coconut source)
+    "color240CodeToRGB"]  #44 (line in Coconut source)

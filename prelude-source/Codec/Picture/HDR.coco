@@ -17,7 +17,9 @@ from prelude.Codec.Picture.Types import Image, PixelRGBF
 from prelude.Data.ByteString import writeFile
 
 # (each pixel has a byte for each color, and one that says what to multiply them by)
-_HEADER = re.compile(rb"#\?(?:RADIANCE|RGBE)\n((?:.*\n)*?)\n[-+][XY] (\d+) [-+][XY] (\d+)\n")
+_HEADER = re.compile(
+    rb"#\?(?:RADIANCE|RGBE)\n((?:.*\n)*?)\n[-+][XY] (\d+) [-+][XY] (\d+)\n"
+)
 _SCALES = [0.0, *(ldexp(1.0, exponent - 136) for exponent in range(1, 256))]
 
 
@@ -27,7 +29,11 @@ def _decode(contents: bytes) -> (Image[PixelRGBF]; Metadatas):
         raise ImageError("Invalid radiance file signature")
     formats = re.findall(rb"^FORMAT=(.*)$", found[1], re.MULTILINE)
     if len(formats) != 1:
-        raise ImageError("Multiple radiance format specified" if formats else "No radiance format specified")
+        raise ImageError(
+            "Multiple radiance format specified"
+            if formats
+            else "No radiance format specified"
+        )
     if formats[0].strip() not in (b"32-bit_rle_rgbe", b"32-bit_rle_xyze"):
         raise ImageError("Unrecognized Radiance format")
     height, width = int(found[2]), int(found[3])
@@ -42,9 +48,13 @@ def _decode(contents: bytes) -> (Image[PixelRGBF]; Metadatas):
     scales = [_SCALES[exponent] for exponent in pixels[3::4]]
     colors = array("f", bytes(12 * width * height))
     consume(
-        colors.__setitem__(slice(i, None, 3), array("f", map((*), pixels[i::4], scales))) for i in range(3)
+        colors.__setitem__(slice(i, None, 3), array("f", map((*), pixels[i::4], scales)))
+        for i in range(3)
     )
-    return (Image(width, height, colors, PixelRGBF), basicMetadata(SourceHDR(), width, height))
+    return (
+        Image(width, height, colors, PixelRGBF),
+        basicMetadata(SourceHDR(), width, height),
+    )
 
 
 def _line(contents: bytes, at: int, width: int) -> (bytes; int):
@@ -61,15 +71,23 @@ def _line(contents: bytes, at: int, width: int) -> (bytes; int):
             return None
         code = take_bytes(contents, place, 1)[0]
         if code > 128:
-            return ((take_bytes(contents, place + 1, 1) * (code & 127), place + 2), (place + 2, left - (code & 127)))
+            return (
+                (take_bytes(contents, place + 1, 1) * (code & 127), place + 2),
+                (place + 2, left - (code & 127)),
+            )
         after = place + 1 + code
-        return ((take_bytes(contents, place + 1, code), after), (after, left - code if code else 0))
+        return (
+            (take_bytes(contents, place + 1, code), after),
+            (after, left - code if code else 0),
+        )
 
     runs = list(unfold(next_run, (at + 4, 4 * width)))
     whole = b"".join(run for run, _ in runs)
     if len(whole) != 4 * width:
         raise ImageError("Out of bound HDR scanline")
-    return (interleaved(whole[i * width : (i + 1) * width] for i in range(4)), runs[-1][1])
+    return (
+        interleaved(whole[i * width : (i + 1) * width] for i in range(4)), runs[-1][1]
+    )
 
 
 def _old_line(contents: bytes, at: int, width: int) -> (bytes; int):
@@ -82,7 +100,10 @@ def _old_line(contents: bytes, at: int, width: int) -> (bytes; int):
         if pixel[:3] != b"\x01\x01\x01":
             return ((pixel, place + 4), (place + 4, pixel, 0, left - 1))
         times = pixel[3] << shift
-        return ((before * min(times, left), place + 4), (place + 4, before, shift + 8, left - times))
+        return (
+            (before * min(times, left), place + 4),
+            (place + 4, before, shift + 8, left - times),
+        )
 
     runs = list(unfold(next_run, (at, bytes(4), 0, width)))
     return (b"".join(run for run, _ in runs), runs[-1][1])
@@ -104,8 +125,12 @@ def decodeHDRWithMetadata(contents: bytes) -> Either[str, (Image[PixelRGBF]; Met
 
 def _header(img: Image[PixelRGBF]) -> bytes:
     if img.pixelType is not PixelRGBF:
-        raise TypeError(f"HDR files can't have {img.pixelType.__name__}s (convertImage changes their type)")
-    return b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y %d +X %d\n" % (img.imageHeight, img.imageWidth)
+        raise TypeError(
+            f"HDR files can't have {img.pixelType.__name__}s (convertImage changes their type)"
+        )
+    return b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y %d +X %d\n" % (
+        img.imageHeight, img.imageWidth
+    )
 
 
 def _packed(img: Image[PixelRGBF]) -> bytes:
@@ -117,9 +142,18 @@ def _packed(img: Image[PixelRGBF]) -> bytes:
             return (0, 0, 0, 0)
         part, exponent = frexp(most)
         scale = part * 256 / most
-        return (int(max(0, r) * scale), int(max(0, g) * scale), int(max(0, b) * scale), exponent + 128)
+        return (
+            int(max(0, r) * scale),
+            int(max(0, g) * scale),
+            int(max(0, b) * scale),
+            exponent + 128,
+        )
 
-    return bytes(flatten(map(packed, img.imageData[0::3], img.imageData[1::3], img.imageData[2::3])))
+    return bytes(
+        flatten(
+            map(packed, img.imageData[0::3], img.imageData[1::3], img.imageData[2::3])
+        )
+    )
 
 
 def encodeHDR(img: Image[PixelRGBF]) -> bytes =
@@ -151,11 +185,19 @@ def encodeRLENewStyleHDR(img: Image[PixelRGBF]) -> bytes:
     pixels = _packed(img)
 
     def squeezed(run: T.Match[bytes]) -> bytes =
-        bytes([128 | len(run[0]), run[0][0]]) if run[1] is not None else bytes([len(run[0])]) + run[0]
+        (
+            bytes([128 | len(run[0]), run[0][0]])
+            if run[1] is not None
+            else bytes([len(run[0])]) + run[0]
+        )
 
     def line(y: int) -> bytes:
         inside = pixels[y * width * 4 : (y + 1) * width * 4]
-        return b"\x02\x02" + width.to_bytes(2, "big") + b"".join(_RUNS.sub(squeezed, inside[i::4]) for i in range(4))
+        return (
+            b"\x02\x02"
+            + width.to_bytes(2, "big")
+            + b"".join(_RUNS.sub(squeezed, inside[i::4]) for i in range(4))
+        )
 
     return _header(img) + b"".join(map(line, range(img.imageHeight)))
 

@@ -37,7 +37,9 @@ class V[A](Vector[A]):
     def __tabulate__(self, func: int -> T.Any) -> V[T.Any] =  # type: ignore[override]
         V(map(func, range(len(self.toVector))))
 
-    def __eq__(self, other: object) -> bool = other `isinstance` V and self.toVector == other.toVector
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` V and self.toVector == other.toVector
+    )
 
     def __hash__(self) -> int = hash((V, self.toVector))
 

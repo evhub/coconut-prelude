@@ -35,9 +35,25 @@ from prelude.base.io import IO
 from prelude.base.types import Just, Maybe, Right, Unit, nothing
 from prelude.Control.Concurrent.Async import concurrently
 from prelude.Hedgehog.Internal import Program as _P, Seed as _Seed, Tree as _Tree
-from prelude.Hedgehog.Internal.Gen import Gen, GenT, element_, ensure, freeze, integral_, just, sized
+from prelude.Hedgehog.Internal.Gen import (
+    Gen,
+    GenT,
+    element_,
+    ensure,
+    freeze,
+    integral_,
+    just,
+    sized,
+)
 from prelude.Hedgehog.Internal.Property import (
-    Annotation, PropertyT, ShownLater, asPropertyT, success, _exception_message, _fail_at, _log,
+    Annotation,
+    PropertyT,
+    ShownLater,
+    asPropertyT,
+    success,
+    _exception_message,
+    _fail_at,
+    _log,
 )
 from prelude.Hedgehog.Internal.Show import showPretty
 from prelude.Hedgehog.Internal.Source import Span, getCaller
@@ -105,8 +121,13 @@ case def mapVars:
     case(func, x `isinstance` Var) = func(x)
     case(func, x `isinstance` tuple if x `hasattr` "_fields") =
         makedata(type(x), *[mapVars(func, field) for field in tuple.__iter__(x)])
-    case(func, x `isinstance` (list, tuple, set, frozenset)) = type(x)(mapVars(func, y) for y in x)
-    case(func, x `isinstance` _abc.Mapping) = {mapVars(func, k): mapVars(func, v) for k, v in x.items()}
+    case(
+        func,
+        x `isinstance` (list, tuple, set, frozenset),
+    ) = type(x)(mapVars(func, y) for y in x)
+    case(func, x `isinstance` _abc.Mapping) = {
+        mapVars(func, k): mapVars(func, v) for k, v in x.items()
+    }
     case(_, x) = x
 
 
@@ -116,8 +137,12 @@ case def variables:
     case(Var(Symbolic(name))) = frozenset((name,))
     case(Var(_)) = frozenset()
     case(x `isinstance` _abc.Mapping) = variables(list(x.items()))
-    case(x `isinstance` tuple) = frozenset(name for y in tuple.__iter__(x) for name in variables(y))
-    case(x `isinstance` (list, set, frozenset)) = frozenset(name for y in x for name in variables(y))
+    case(x `isinstance` tuple) = frozenset(
+        name for y in tuple.__iter__(x) for name in variables(y)
+    )
+    case(x `isinstance` (list, set, frozenset)) = frozenset(
+        name for y in x for name in variables(y)
+    )
     case(_) = frozenset()
 
 
@@ -126,7 +151,12 @@ def reify(env: Environment, x: T.Any) -> T.Any =
     reify :: TraversableB t => Environment -> t Symbolic -> Either EnvironmentError (t Concrete)
     -- raises a KeyError if a Var isn't there
     """
-    mapVars(var => Var(Concrete(env[var.var.name])) if var.var `isinstance` Symbolic else var, x)
+    mapVars(
+        var => Var(
+            Concrete(env[var.var.name])
+        ) if var.var `isinstance` Symbolic else var,
+        x,
+    )
 
 
 # Commands:
@@ -168,16 +198,31 @@ data Action(actionInput: T.Any, actionOutput: Symbolic, actionCommand: Command):
 
 
 def _is_allowed(command: Command, state: T.Any, input_: T.Any) -> bool =
-    all(c.func(state, input_) for c in command.commandCallbacks if c `isinstance` Require)
-
-
-def _updated(command: Command, state: T.Any, input_: T.Any, output: Var[T.Any]) -> T.Any =
-    reduce(
-        (s, c) => c.func(s, input_, output), [c for c in command.commandCallbacks if c `isinstance` Update], state
+    all(
+        c.func(state, input_) for c in command.commandCallbacks if c `isinstance` Require
     )
 
 
-def _ensured(command: Command, before: T.Any, after: T.Any, input_: T.Any, output: T.Any) -> PropertyT[T.Any, T.Any] =
+def _updated(
+    command: Command,
+    state: T.Any,
+    input_: T.Any,
+    output: Var[T.Any],
+) -> T.Any =
+    reduce(
+        (s, c) => c.func(s, input_, output),
+        [c for c in command.commandCallbacks if c `isinstance` Update],
+        state,
+    )
+
+
+def _ensured(
+    command: Command,
+    before: T.Any,
+    after: T.Any,
+    input_: T.Any,
+    output: T.Any,
+) -> PropertyT[T.Any, T.Any] =
     [c.func for c in command.commandCallbacks if c `isinstance` Ensure] |> reduce$(
         (acc, func) => acc.__bind__(_ => func(before, after, input_, output)), ?, success
     )
@@ -191,7 +236,12 @@ data _Context(state: T.Any, known: frozenset[int]):
 
     def after(self, action: Action) -> _Context =
         _Context(
-            _updated(action.actionCommand, self.state, action.actionInput, Var(action.actionOutput)),
+            _updated(
+                action.actionCommand,
+                self.state,
+                action.actionInput,
+                Var(action.actionOutput),
+            ),
             self.known | {action.actionOutput.name},
         )
 
@@ -204,7 +254,10 @@ data _Context(state: T.Any, known: frozenset[int]):
 def _gen_action(commands: Command[], context: _Context) -> Gen[Action]:
     """Any action that's allowed."""
     usable = [
-        (command, g.x) for command in commands for g in [command.commandGen(context.state)] if g `isinstance` Just
+        (command, g.x)
+        for command in commands
+        for g in [command.commandGen(context.state)]
+        if g `isinstance` Just
     ]
     output = Symbolic(max(context.known, default=-1) + 1)
     return just(element_(usable).__bind__(def ((command, g)) => g.__fmap__(
@@ -212,7 +265,12 @@ def _gen_action(commands: Command[], context: _Context) -> Gen[Action]:
     )))
 
 
-def _gen_frozen(n: int, commands: Command[], context: _Context, done: T.Any) -> Gen[T.Any] =
+def _gen_frozen(
+    n: int,
+    commands: Command[],
+    context: _Context,
+    done: T.Any,
+) -> Gen[T.Any] =
     """n actions, each allowed after the ones before it, as generators that only shrink."""
     GenT.__pure__(_reversed_stack(done)) if n <= 0 else freeze(_gen_action(commands, context)).__bind__(
         def ((action, frozen)) => _gen_frozen(n - 1, commands, context.after(action), (frozen, done))
@@ -234,19 +292,33 @@ def _gen_actions(r: Range[int], commands: Command[], context: _Context) -> Gen[(
 
 def _drop_invalid(actions: T.List[Action], context: _Context) -> (T.List[Action]; _Context):
     """Leaves out the actions that aren't allowed any more, now that some before them are gone."""
-    contexts = scan((acc, action) => acc.after(action) if acc.allows(action) else acc, actions, context) |> list
-    return ([action for action, before in zip(actions, contexts) if before.allows(action)], contexts[-1])
+    contexts = (
+        scan(
+            (acc, action) => acc.after(action) if acc.allows(action) else acc,
+            actions,
+            context,
+        )
+        |> list
+    )
+    return (
+        [action for action, before in zip(actions, contexts) if before.allows(action)],
+        contexts[-1],
+    )
 
 
 data Sequential(sequentialActions: T.List[Action]) from ShownLater:
     """
     newtype Sequential m state = Sequential {sequentialActions :: [Action m state]}
     """
-    def __show__(self) -> str = "\n".join(_all_lines(_action_lines, self.sequentialActions))
+    def __show__(self) -> str = "\n".join(
+        _all_lines(_action_lines, self.sequentialActions)
+    )
 
 
 data Parallel(
-    parallelPrefix: T.List[Action], parallelBranch1: T.List[Action], parallelBranch2: T.List[Action]
+    parallelPrefix: T.List[Action],
+    parallelBranch1: T.List[Action],
+    parallelBranch2: T.List[Action],
 ) from ShownLater:
     """
     data Parallel m state = Parallel {parallelPrefix, parallelBranch1, parallelBranch2 :: [Action m state]}
@@ -264,7 +336,12 @@ def sequential(r: Range[int], initial: T.Any, commands: Command[]) -> Gen[Sequen
     _gen_actions(r, commands, _Context(initial, frozenset())).__fmap__(def ((actions, _)) => Sequential(actions))
 
 
-def parallel(prefix: Range[int], branch: Range[int], initial: T.Any, commands: Command[]) -> Gen[Parallel] =
+def parallel(
+    prefix: Range[int],
+    branch: Range[int],
+    initial: T.Any,
+    commands: Command[],
+) -> Gen[Parallel] =
     """
     parallel
         :: (MonadGen gen, MonadTest m)
@@ -288,7 +365,9 @@ def _titled(action: Action, shown: str) -> T.List[str] =
         title = f"Var {action.actionOutput.name} = "
 
 
-def _action_lines(action: Action) -> T.List[str] = _titled(action, showPretty(action.actionInput))
+def _action_lines(action: Action) -> T.List[str] = _titled(
+    action, showPretty(action.actionInput)
+)
 
 
 def _result_lines(env: Environment, action: Action) -> T.List[str] =
@@ -314,7 +393,9 @@ def _render_parallel(render: Action -> T.List[str], p: Parallel) -> str =
 data _Check(command: Command, input_: T.Any, output: T.Any):
     """What an action did, to check against the model."""
 
-    def update(self, state: T.Any) -> T.Any = _updated(self.command, state, self.input_, Var(Concrete(self.output)))
+    def update(self, state: T.Any) -> T.Any = _updated(
+        self.command, state, self.input_, Var(Concrete(self.output))
+    )
 
     def ensure(self, before: T.Any, after: T.Any) -> PropertyT[T.Any, T.Any] =
         _ensured(self.command, before, after, self.input_, self.output)
@@ -329,10 +410,13 @@ case def _as_test:
 def _execute(site: Span?, env: Environment, action: Action) -> PropertyT[T.Any, (_Check; Environment)]:
     missing = variables(action.actionInput) - env.keys()
     if missing:
-        return _fail_at(site, f"Var {min(missing)} is used, but the action that gives it wasn't run")
+        return _fail_at(
+            site, f"Var {min(missing)} is used, but the action that gives it wasn't run"
+        )
     input_ = reify(env, action.actionInput)
     return _as_test(action.actionCommand.commandExecute(input_)).__fmap__(output => (
-        _Check(action.actionCommand, input_, output), {**env, action.actionOutput.name: output},
+        _Check(action.actionCommand, input_, output),
+        {**env, action.actionOutput.name: output},
     ))
 
 
@@ -365,7 +449,9 @@ def _execute_branch(
 def _failing_at(site: Span?, m: PropertyT[T.Any, T.Any]) -> PropertyT[T.Any, T.Any] =
     """evalM, for a call at site."""
     PropertyT(_P.Try(m.program)).__bind__(
-        x => PropertyT.__pure__(x.x) if x `isinstance` Right else _fail_at(site, _exception_message(x.x))
+        x => PropertyT.__pure__(x.x) if x `isinstance` Right else _fail_at(
+            site, _exception_message(x.x)
+        )
     )
 
 
@@ -377,7 +463,9 @@ def executeSequential(initial: T.Any, actions: Sequential) -> PropertyT[T.Any, U
     -- runs the actions, checking that each does what the model says
     """
     site = getCaller()
-    _failing_at(site, _execute_checking(site, initial, {}, actions.sequentialActions)).__fmap__(const(()))
+    _failing_at(
+        site, _execute_checking(site, initial, {}, actions.sequentialActions)
+    ).__fmap__(const(()))
 
 
 def executeParallel(initial: T.Any, p: Parallel) -> PropertyT[T.Any, Unit] =
@@ -401,7 +489,10 @@ def executeParallel(initial: T.Any, p: Parallel) -> PropertyT[T.Any, Unit] =
     ))
 
 
-def _concurrently(m1: PropertyT[T.Any, T.Any], m2: PropertyT[T.Any, T.Any]) -> PropertyT[T.Any, T.Any] =
+def _concurrently(
+    m1: PropertyT[T.Any, T.Any],
+    m2: PropertyT[T.Any, T.Any],
+) -> PropertyT[T.Any, T.Any] =
     PropertyT(_P.Control(run => concurrently(run(m1.program), run(m2.program)).__fmap__(def ((n1, n2)) => _both(n1, n2))))
 
 
@@ -421,12 +512,20 @@ def _passes(m: PropertyT[T.Any, T.Any]) -> bool =
         node = _P.evaluate(asPropertyT(m).program, 0, _Seed.from_(0))
 
 
-def _can_order(state: T.Any, xs: T.Tuple[_Check, ...], ys: T.Tuple[_Check, ...]) -> bool =
+def _can_order(
+    state: T.Any,
+    xs: T.Tuple[_Check, ...],
+    ys: T.Tuple[_Check, ...],
+) -> bool =
     """Whether some interleaving of xs and ys is right."""
     (
         not (xs or ys)
-        or bool(xs) and _can_start(state, xs[0], (after => _can_order(after, xs[1:], ys)))
-        or bool(ys) and _can_start(state, ys[0], (after => _can_order(after, xs, ys[1:])))
+        or bool(xs) and _can_start(
+            state, xs[0], (after => _can_order(after, xs[1:], ys))
+        )
+        or bool(ys) and _can_start(
+            state, ys[0], (after => _can_order(after, xs, ys[1:]))
+        )
     )
 
 

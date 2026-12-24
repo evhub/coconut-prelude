@@ -65,7 +65,13 @@ from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
 from prelude.Data.Attoparsec.Text import parseOnly
 from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.Data.Time.Calendar import Day, fromGregorian
-from prelude.Data.Time.Clock import UTCTime, addUTCTime, diffUTCTime, picosecondsToDiffTime, secondsToDiffTime
+from prelude.Data.Time.Clock import (
+    UTCTime,
+    addUTCTime,
+    diffUTCTime,
+    picosecondsToDiffTime,
+    secondsToDiffTime,
+)
 from prelude.System.Cron.Internal.Schedule import findNextMinuteDelay_
 from prelude import operator <>
 
@@ -78,8 +84,17 @@ def parsed(s: str) -> CronSchedule:
             raise ValueError(message)
 
 
-def at(y: int, m: int, d: int, hour: int = 0, minute: int = 0, second: int = 0) -> UTCTime =
-    UTCTime(fromGregorian(y, m, d), secondsToDiffTime(hour * 3600 + minute * 60 + second))
+def at(
+    y: int,
+    m: int,
+    d: int,
+    hour: int = 0,
+    minute: int = 0,
+    second: int = 0,
+) -> UTCTime =
+    UTCTime(
+        fromGregorian(y, m, d), secondsToDiffTime(hour * 3600 + minute * 60 + second)
+    )
 
 
 F, N, R = Field, SpecificField, RangeField
@@ -87,14 +102,30 @@ F, N, R = Field, SpecificField, RangeField
 
 @pytest.mark.parametrize("text, schedule", [
     ("* * * * *", everyMinute),
-    ("1 2 3 * *", everyMinute._replace(minute=Minutes(F(N(1))), hour=Hours(F(N(2))), dayOfMonth=DaysOfMonth(F(N(3))))),
-    ("* * 3,4 * *", everyMinute._replace(dayOfMonth=DaysOfMonth(ListField(NonEmpty(N(3), [N(4)]))))),
+    (
+        "1 2 3 * *",
+        everyMinute._replace(
+            minute=Minutes(F(N(1))), hour=Hours(F(N(2))), dayOfMonth=DaysOfMonth(F(N(3)))
+        ),
+    ),
+    (
+        "* * 3,4 * *",
+        everyMinute._replace(dayOfMonth=DaysOfMonth(ListField(NonEmpty(N(3), [N(4)])))),
+    ),
     ("* * 3-4 * *", everyMinute._replace(dayOfMonth=DaysOfMonth(F(R(3, 4))))),
     ("*/2 * 2-10/4 * *", everyMinute._replace(
-        minute=Minutes(StepField(Star(), 2)), dayOfMonth=DaysOfMonth(StepField(R(2, 10), 4)),
+        minute=Minutes(StepField(Star(), 2)),
+        dayOfMonth=DaysOfMonth(StepField(R(2, 10), 4)),
     )),
-    ("* * * 2 1-5", everyMinute._replace(month=Months(F(N(2))), dayOfWeek=DaysOfWeek(F(R(1, 5))))),
-    ("0 0 1 1 *", yearly), ("0 0 1 * *", monthly), ("0 0 * * 0", weekly), ("0 0 * * *", daily), ("0 * * * *", hourly),
+    (
+        "* * * 2 1-5",
+        everyMinute._replace(month=Months(F(N(2))), dayOfWeek=DaysOfWeek(F(R(1, 5)))),
+    ),
+    ("0 0 1 1 *", yearly),
+    ("0 0 1 * *", monthly),
+    ("0 0 * * 0", weekly),
+    ("0 0 * * *", daily),
+    ("0 * * * *", hourly),
 ])
 def test_written(text: str, schedule: CronSchedule):
     assert parseCronSchedule(text) == Right(schedule)
@@ -110,8 +141,23 @@ def test_parse():
     assert parsed("* * * * sun") == parsed("* * * * 7")
     assert parseOnly(cronScheduleLoose, "* * * * * *") == Right(everyMinute)
     bad = [
-        "", "* * * *", "* * * * * *", "60 * * * *", "* 24 * * *", "* * 0 * *", "* * 32 * *", "* * * 0 *", "* * * 13 *",
-        "* * * * 8", "1, * * * *", "5-1 * * * *", "*/0 * * * *", "-1 * * * *", "jan * * * *", "* * mon * *", "@never",
+        "",
+        "* * * *",
+        "* * * * * *",
+        "60 * * * *",
+        "* 24 * * *",
+        "* * 0 * *",
+        "* * 32 * *",
+        "* * * 0 *",
+        "* * * 13 *",
+        "* * * * 8",
+        "1, * * * *",
+        "5-1 * * * *",
+        "*/0 * * * *",
+        "-1 * * * *",
+        "jan * * * *",
+        "* * mon * *",
+        "@never",
     ]
     assert [s for s in bad if not parseCronSchedule(s) `isinstance` Left] == []
 
@@ -119,12 +165,22 @@ def test_parse():
 def test_smart_constructors():
     assert mkSpecificField(-1) == nothing and mkSpecificField(0) == Just(N(0))
     assert mkRangeField(2, 1) == nothing and mkRangeField(1, 1) == Just(R(1, 1))
-    assert mkStepField(Star(), 0) == nothing and mkStepField(Star(), 1) == Just(StepField(Star(), 1))
-    assert mkMinuteSpec(F(N(59))) == Just(Minutes(F(N(59)))) and mkMinuteSpec(F(N(60))) == nothing
-    assert mkHourSpec(F(R(20, 24))) == nothing and mkHourSpec(F(Star())) == Just(Hours(F(Star())))
+    assert mkStepField(Star(), 0) == nothing and mkStepField(Star(), 1) == Just(
+        StepField(Star(), 1)
+    )
+    assert (
+        mkMinuteSpec(F(N(59))) == Just(Minutes(F(N(59))))
+        and mkMinuteSpec(F(N(60))) == nothing
+    )
+    assert mkHourSpec(F(R(20, 24))) == nothing and mkHourSpec(F(Star())) == Just(
+        Hours(F(Star()))
+    )
     assert mkDayOfMonthSpec(ListField(NonEmpty(N(1), [N(0)]))) == nothing
     assert mkMonthSpec(StepField(Star(), 13)) == nothing
-    assert mkDayOfWeekSpec(F(N(7))) == Just(DaysOfWeek(F(N(7)))) and mkDayOfWeekSpec(F(N(8))) == nothing
+    assert (
+        mkDayOfWeekSpec(F(N(7))) == Just(DaysOfWeek(F(N(7))))
+        and mkDayOfWeekSpec(F(N(8))) == nothing
+    )
 
 
 def test_fields():
@@ -151,7 +207,9 @@ def test_crontab_shows():
     assert show(Crontab([])) == ""
     assert show(Crontab([VARIABLE, ENTRY])) == "FOO=BAR\n* * * * * do stuff"
     assert show(CronCommand("ls")) == 'CronCommand {cronCommand = "ls"}'
-    assert parseCrontabEntry("@daily  back up") == Right(CommandEntry(daily, CronCommand("back up")))
+    assert parseCrontabEntry("@daily  back up") == Right(
+        CommandEntry(daily, CronCommand("back up"))
+    )
 
 
 @pytest.mark.parametrize("schedule, time, expected", [
@@ -184,15 +242,25 @@ def test_matches(schedule: str, time: UTCTime, expected: bool):
 
 def randomField(r: random.Random, least: int, most: int) -> str:
     base = () -> r.choice([
-        "*", str(r.randint(least, most)), "-".join(map(str, sorted([r.randint(least, most), r.randint(least, most)]))),
+        "*",
+        str(r.randint(least, most)),
+        "-".join(map(str, sorted([r.randint(least, most), r.randint(least, most)]))),
     ])
     return r.choice([
-        "*", base(), f"{base()}/{r.randint(max(least, 1), most)}", ",".join(base() for _ in range(r.randint(2, 4))),
+        "*",
+        base(),
+        f"{base()}/{r.randint(max(least, 1), most)}",
+        ",".join(base() for _ in range(r.randint(2, 4))),
     ])
 
 
 def randomSchedule(r: random.Random) -> CronSchedule =
-    parsed(" ".join(randomField(r, *ends) for ends in [(0, 59), (0, 23), (1, 31), (1, 12), (0, 7)]))
+    parsed(
+        " ".join(
+            randomField(r, *ends)
+            for ends in [(0, 59), (0, 23), (1, 31), (1, 12), (0, 7)]
+        )
+    )
 
 
 @pytest.mark.parametrize("seed", range(60))
@@ -200,7 +268,12 @@ def test_next_match(seed: int):
     r = random.Random(seed)
     schedule = randomSchedule(r)
     now = at(
-        r.randint(1970, 2100), r.randint(1, 12), r.randint(1, 28), r.randint(0, 23), r.randint(0, 59), r.randint(0, 59)
+        r.randint(1970, 2100),
+        r.randint(1, 12),
+        r.randint(1, 28),
+        r.randint(0, 23),
+        r.randint(0, 59),
+        r.randint(0, 59),
     )
     minute, _ = findNextMinuteDelay_(now)
     match nextMatch(schedule, now):
@@ -210,10 +283,14 @@ def test_next_match(seed: int):
             assert minutes >= 0
             # nothing before it matches (or not in the day before it, if that's a long time)
             assert not any(
-                scheduleMatches(schedule, addUTCTime(60 * i, minute)) for i in range(max(0, minutes - 1440), minutes)
+                scheduleMatches(schedule, addUTCTime(60 * i, minute))
+                for i in range(max(0, minutes - 1440), minutes)
             )
         case _:
-            assert not any(scheduleMatches(schedule, addUTCTime(86400 * i, minute)) for i in range(366))
+            assert not any(
+                scheduleMatches(schedule, addUTCTime(86400 * i, minute))
+                for i in range(366)
+            )
 
 
 def test_next_match_examples():
@@ -225,15 +302,21 @@ def test_next_match_examples():
     assert nextMatch(parsed("0 0 30 2 *"), at(1970, 1, 1)) == nothing
     assert nextMatch(parsed("0 0 29 2 *"), at(2096, 3, 1)) == Just(at(2104, 2, 29))
     assert nextMatch(parsed("0 0 29 2 1"), at(2024, 2, 27)) == Just(at(2024, 2, 29))
-    assert nextMatch(parsed("59 23 31 12 *"), at(2020, 12, 31, 23, 59)) == Just(at(2021, 12, 31, 23, 59))
+    assert nextMatch(parsed("59 23 31 12 *"), at(2020, 12, 31, 23, 59)) == Just(
+        at(2021, 12, 31, 23, 59)
+    )
     assert nextMatch(everyMinute, at(2020, 12, 31, 23, 59, 30)) == Just(at(2021, 1, 1))
 
 
 def test_datetimes():
     lunch = parsed("0 12 * * mon-fri")
-    assert nextMatch(lunch, datetime(2026, 12, 25, 12, 0, 0, 1)) == Just(datetime(2026, 12, 28, 12, 0))
+    assert nextMatch(lunch, datetime(2026, 12, 25, 12, 0, 0, 1)) == Just(
+        datetime(2026, 12, 28, 12, 0)
+    )
     tz = timezone(timedelta(hours=9))
-    assert nextMatch(lunch, datetime(2026, 12, 23, 3, tzinfo=tz)) == Just(datetime(2026, 12, 23, 12, tzinfo=tz))
+    assert nextMatch(lunch, datetime(2026, 12, 23, 3, tzinfo=tz)) == Just(
+        datetime(2026, 12, 23, 12, tzinfo=tz)
+    )
     assert scheduleMatches(lunch, datetime(2026, 12, 23, 12, 0, 59))
     assert not scheduleMatches(lunch, datetime(2026, 12, 23, 12, 1))
 
@@ -251,7 +334,9 @@ SECOND = 10**12
 ])
 def test_next_minute(day: int, pico: int, next_day: int, next_seconds: int, delay: int):
     now = UTCTime(Day(day), picosecondsToDiffTime(pico))
-    assert findNextMinuteDelay_(now) == (UTCTime(Day(next_day), secondsToDiffTime(next_seconds)), delay)
+    assert findNextMinuteDelay_(now) == (
+        UTCTime(Day(next_day), secondsToDiffTime(next_seconds)), delay
+    )
 
 
 @do
@@ -265,7 +350,9 @@ def test_schedule(capsys):
     match runSchedule(three()):
         case Right((_, jobs)):
             assert list(map(show, jobs)) == [
-                "(Job CronSchedule 0 0 * * *)", "(Job CronSchedule 0 * * * *)", "(Job CronSchedule * * * * *)",
+                "(Job CronSchedule 0 0 * * *)",
+                "(Job CronSchedule 0 * * * *)",
+                "(Job CronSchedule * * * * *)",
             ]
         case Left(_):
             assert False
@@ -278,7 +365,9 @@ def test_schedule(capsys):
 def test_run_schedule(monkeypatch):
     """Each minute only takes a millisecond, and they're all at noon."""
     monkeypatch.setattr(
-        sys.modules["prelude.System.Cron.Schedule"], "findNextMinuteDelay", IO(() => (at(2020, 1, 1, 12), 1000))
+        sys.modules["prelude.System.Cron.Schedule"],
+        "findNextMinuteDelay",
+        IO(() => (at(2020, 1, 1, 12), 1000)),
     )
     noon, midnight = unIO(newEmptyMVar), unIO(newEmptyMVar)
 
@@ -294,8 +383,16 @@ def test_run_schedule(monkeypatch):
 
 
 @pytest.mark.parametrize("schedule, long, short", [
-    ("* * * * *", "Every minute, every hour, every day, every day of the week", "Every minute"),
-    ("1 2 3 * *", "At 02:01, on day 3 of the month, every day of the week", "At 02:01, on day 3 of the month"),
+    (
+        "* * * * *",
+        "Every minute, every hour, every day, every day of the week",
+        "Every minute",
+    ),
+    (
+        "1 2 3 * *",
+        "At 02:01, on day 3 of the month, every day of the week",
+        "At 02:01, on day 3 of the month",
+    ),
     ("* * 3,5 * *", "Every minute, every hour, on days 3 and 5 of the month, every day of the week",
      "Every minute, on days 3 and 5 of the month"),
     ("* * 3-4 * *", "Every minute, every hour, between days 3 and 4 of the month, every day of the week",
@@ -324,7 +421,11 @@ def test_run_schedule(monkeypatch):
     ("1 13 * * *", "At 13:01, every day, every day of the week", "At 13:01"),
     ("1-10 12 * * *", "Every minute between 12:01 and 12:10, every day, every day of the week",
      "Every minute between 12:01 and 12:10"),
-    ("1 2,3 * * *", "At 02:01 and 03:01, every day, every day of the week", "At 02:01 and 03:01"),
+    (
+        "1 2,3 * * *",
+        "At 02:01 and 03:01, every day, every day of the week",
+        "At 02:01 and 03:01",
+    ),
     ("1 2,3,4-13 * * *",
      "At 02:01, 03:01 and at 1 minutes past the hour between 04:00 and 13:00, every day, every day of the week",
      "At 02:01, 03:01 and at 1 minutes past the hour between 04:00 and 13:00"),
@@ -338,7 +439,11 @@ def test_run_schedule(monkeypatch):
     ("10-15 3/3 * * *",
      "Minutes 10 through 15 past the hour, every 3 hours, starting at 03:00, every day, every day of the week",
      "Minutes 10 through 15 past the hour, every 3 hours, starting at 03:00"),
-    ("2,* 3 * * *", "Every minute, at 03:00, every day, every day of the week", "Every minute, at 03:00"),
+    (
+        "2,* 3 * * *",
+        "Every minute, at 03:00, every day, every day of the week",
+        "Every minute, at 03:00",
+    ),
     ("10-15/3 10/5 * * *",
      "Every 3 minutes, minutes 10 through 15 past the hour, every 5 hours, starting at 10:00, every day, every day of the week",
      "Every 3 minutes, minutes 10 through 15 past the hour, every 5 hours, starting at 10:00"),
@@ -351,7 +456,10 @@ def test_describe(schedule: str, long: str, short: str):
 @pytest.mark.parametrize("schedule, expected", [
     ("1 2 3 * *", "At 02:01 AM, on day 3 of the month, every day of the week"),
     ("1 13 * * *", "At 01:01 PM, every day, every day of the week"),
-    ("1-10 12 * * *", "Every minute between 12:01 PM and 12:10 PM, every day, every day of the week"),
+    (
+        "1-10 12 * * *",
+        "Every minute between 12:01 PM and 12:10 PM, every day, every day of the week",
+    ),
     ("1 2,3 * * *", "At 02:01 AM and 03:01 AM, every day, every day of the week"),
     ("1 2,3,4-13 * * *",
      "At 02:01 AM, 03:01 AM and at 1 minutes past the hour between 04:00 AM and 01:00 PM, every day, every day of the week"),

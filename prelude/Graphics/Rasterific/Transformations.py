@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc66671c7
+# __coconut_hash__ = 0xed71ce2b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Graphics/Rasterific/Transformations.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -104,7 +104,7 @@ class Transformation(_coconut.typing.NamedTuple("Transformation", [("transformA"
         { _transformA, _transformC, _transformE :: !Float
         , _transformB, _transformD, _transformF :: !Float }
     -- x is a * x + c * y + e, and y is b * x + d * y + f. A Monoid
-    """  #21 (line in Coconut source)
+    """  #26 (line in Coconut source)
 
     __slots__ = ()  #13 (line in Coconut source)
     _coconut_is_data = True  #13 (line in Coconut source)
@@ -132,160 +132,165 @@ class Transformation(_coconut.typing.NamedTuple("Transformation", [("transformA"
         if _coconut.namedtuple_fields_use_overrides: (transformA, transformC, transformE, transformB, transformD, transformF,) = _coconut.data_field_getters(6)  #13 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #13 (line in Coconut source)
 
-    def __mappend__(self, other: Transformation) -> Transformation:  #23 (line in Coconut source)
-        a, c, e, b, d, f = tuple(self)  #24 (line in Coconut source)
-        a2, c2, e2, b2, d2, f2 = tuple(other)  #25 (line in Coconut source)
-        return Transformation(  #26 (line in Coconut source)
-            a * a2 + c * b2,  #27 (line in Coconut source)
-            a * c2 + c * d2,  #28 (line in Coconut source)
-            a * e2 + c * f2 + e,  #29 (line in Coconut source)
-            b * a2 + d * b2,  #30 (line in Coconut source)
-            b * c2 + d * d2,  #31 (line in Coconut source)
-            b * e2 + d * f2 + f)  #32 (line in Coconut source)
+    def __mappend__(self, other: Transformation) -> Transformation:  #28 (line in Coconut source)
+        a, c, e, b, d, f = tuple(self)  #29 (line in Coconut source)
+        a2, c2, e2, b2, d2, f2 = tuple(other)  #30 (line in Coconut source)
+        return Transformation(  #31 (line in Coconut source)
+            a * a2 + c * b2,  #32 (line in Coconut source)
+            a * c2 + c * d2,  #33 (line in Coconut source)
+            a * e2 + c * f2 + e,  #34 (line in Coconut source)
+            b * a2 + d * b2,  #35 (line in Coconut source)
+            b * c2 + d * d2,  #36 (line in Coconut source)
+            b * e2 + d * f2 + f)  #37 (line in Coconut source)
 
 
-    @classmethod  #35 (line in Coconut source)
-    def __mempty__(cls) -> Transformation:  #36 (line in Coconut source)
-        return identity  #36 (line in Coconut source)
+    @classmethod  #40 (line in Coconut source)
+    def __mempty__(cls) -> Transformation:  #41 (line in Coconut source)
+        return identity  #41 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('transformA', 'transformC', 'transformE', 'transformB', 'transformD', 'transformF'))  #36 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('transformA', 'transformC', 'transformE', 'transformB', 'transformD', 'transformF'))  #41 (line in Coconut source)
 
-identity: Transformation = Transformation(1, 0, 0, 0, 1, 0)  #39 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #39 (line in Coconut source)
+identity: Transformation = Transformation(1, 0, 0, 0, 1, 0)  #44 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #44 (line in Coconut source)
 """
 mempty :: Transformation
-"""  #42 (line in Coconut source)
+"""  #47 (line in Coconut source)
 
 
-@_coconut_tco  #45 (line in Coconut source)
-def applyTransformation(trans: Transformation, point: Point) -> Point:  #45 (line in Coconut source)
+@_coconut_tco  #50 (line in Coconut source)
+def applyTransformation(trans: Transformation, point: Point) -> Point:  #50 (line in Coconut source)
     """
     applyTransformation :: Transformation -> Point -> Point
-    """  #48 (line in Coconut source)
-    a, c, e, b, d, f = tuple(trans)  #49 (line in Coconut source)
-    return _coconut_tail_call_of(V2)(a * point.x + c * point.y + e, b * point.x + d * point.y + f)  #50 (line in Coconut source)
+    """  #53 (line in Coconut source)
+    a, c, e, b, d, f = tuple(trans)  #54 (line in Coconut source)
+    return _coconut_tail_call_of(V2)(a * point.x + c * point.y + e, b * point.x + d * point.y + f)  #55 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(applyTransformation)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(applyTransformation)  #50 (line in Coconut source)
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def applyVectorTransformation(trans: Transformation, vector: Vector) -> Vector:  #53 (line in Coconut source)
+@_coconut_tco  #58 (line in Coconut source)
+def applyVectorTransformation(trans: Transformation, vector: Vector) -> Vector:  #58 (line in Coconut source)
     """
     applyVectorTransformation :: Transformation -> Vector -> Vector
     -- without moving it
-    """  #57 (line in Coconut source)
-    a, c, _, b, d, _ = tuple(trans)  #58 (line in Coconut source)
-    return _coconut_tail_call_of(V2)(a * vector.x + c * vector.y, b * vector.x + d * vector.y)  #59 (line in Coconut source)
+    """  #62 (line in Coconut source)
+    a, c, _, b, d, _ = tuple(trans)  #63 (line in Coconut source)
+    return _coconut_tail_call_of(V2)(a * vector.x + c * vector.y, b * vector.x + d * vector.y)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(applyVectorTransformation)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(applyVectorTransformation)  #58 (line in Coconut source)
 
 
-def translate(vector: Vector) -> Transformation:  #62 (line in Coconut source)
+def translate(vector: Vector) -> Transformation:  #67 (line in Coconut source)
     """
     translate :: Vector -> Transformation
-    """  #65 (line in Coconut source)
-    return Transformation(1, 0, vector.x, 0, 1, vector.y)  #66 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return Transformation(1, 0, vector.x, 0, 1, vector.y)  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(translate)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(translate)  #67 (line in Coconut source)
 
 
-def scale(x: float, y: float) -> Transformation:  #69 (line in Coconut source)
+def scale(x: float, y: float) -> Transformation:  #74 (line in Coconut source)
     """
     scale :: Float -> Float -> Transformation
-    """  #72 (line in Coconut source)
-    return Transformation(x, 0, 0, 0, y, 0)  #73 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return Transformation(x, 0, 0, 0, y, 0)  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scale)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scale)  #74 (line in Coconut source)
 
 
-def rotate(angle: float) -> Transformation:  #76 (line in Coconut source)
+def rotate(angle: float) -> Transformation:  #81 (line in Coconut source)
     """
     rotate :: Float -> Transformation
     -- by an angle in radians: clockwise, since y goes down
-    """  #80 (line in Coconut source)
-    return Transformation(cos(angle), -sin(angle), 0, sin(angle), cos(angle), 0)  #81 (line in Coconut source)
+    """  #85 (line in Coconut source)
+    return Transformation(cos(angle), -sin(angle), 0, sin(angle), cos(angle), 0)  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotate)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotate)  #81 (line in Coconut source)
 
 
-@_coconut_tco  #84 (line in Coconut source)
-def rotateCenter(angle: float, center: Point) -> Transformation:  #84 (line in Coconut source)
+@_coconut_tco  #89 (line in Coconut source)
+def rotateCenter(angle: float, center: Point) -> Transformation:  #89 (line in Coconut source)
     """
     rotateCenter :: Float -> Point -> Transformation
-    """  #87 (line in Coconut source)
-    return _coconut_tail_call_of(translate(center).__mappend__(rotate(angle)).__mappend__)(translate(-center))  #88 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    return _coconut_tail_call_of(translate(center).__mappend__(rotate(angle)).__mappend__)(translate(-center))  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotateCenter)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotateCenter)  #89 (line in Coconut source)
 
 
-def skewX(angle: float) -> Transformation:  #91 (line in Coconut source)
+def skewX(angle: float) -> Transformation:  #96 (line in Coconut source)
     """
     skewX :: Float -> Transformation
-    """  #94 (line in Coconut source)
-    return Transformation(1, tan(angle), 0, 0, 1, 0)  #95 (line in Coconut source)
+    """  #99 (line in Coconut source)
+    return Transformation(1, tan(angle), 0, 0, 1, 0)  #100 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skewX)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skewX)  #96 (line in Coconut source)
 
 
-def skewY(angle: float) -> Transformation:  #98 (line in Coconut source)
+def skewY(angle: float) -> Transformation:  #103 (line in Coconut source)
     """
     skewY :: Float -> Transformation
-    """  #101 (line in Coconut source)
-    return Transformation(1, 0, 0, tan(angle), 1, 0)  #102 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    return Transformation(1, 0, 0, tan(angle), 1, 0)  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skewY)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skewY)  #103 (line in Coconut source)
 
 
-def toNewXBase(vector: Vector) -> Transformation:  #105 (line in Coconut source)
+def toNewXBase(vector: Vector) -> Transformation:  #110 (line in Coconut source)
     """
     toNewXBase :: Vector -> Transformation
     -- turns things so that what was to the right is in a direction
-    """  #109 (line in Coconut source)
-    size = hypot(vector.x, vector.y) or 1.0  #110 (line in Coconut source)
-    dx, dy = vector.x / size, vector.y / size  #111 (line in Coconut source)
-    return Transformation(dx, -dy, 0, dy, dx, 0)  #112 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    size = hypot(vector.x, vector.y) or 1.0  #115 (line in Coconut source)
+    dx, dy = vector.x / size, vector.y / size  #116 (line in Coconut source)
+    return Transformation(dx, -dy, 0, dy, dx, 0)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toNewXBase)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toNewXBase)  #110 (line in Coconut source)
 
 
-@_coconut_tco  #115 (line in Coconut source)
-def inverseTransformation(trans: Transformation) -> Maybe[Transformation]:  #115 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def inverseTransformation(trans: Transformation) -> Maybe[Transformation]:  #120 (line in Coconut source)
     """
     inverseTransformation :: Transformation -> Maybe Transformation
     -- Nothing if it makes everything flat
-    """  #119 (line in Coconut source)
-    a, c, e, b, d, f = tuple(trans)  #120 (line in Coconut source)
-    det = a * d - b * c  #121 (line in Coconut source)
-    if det == 0:  #122 (line in Coconut source)
-        return nothing  #122 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(Transformation(  #122 (line in Coconut source)
-        d / det, -c / det, (c * f - e * d) / det, -b / det, a / det, (e * b - a * f) / det))  #123 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    a, c, e, b, d, f = tuple(trans)  #125 (line in Coconut source)
+    det = a * d - b * c  #126 (line in Coconut source)
+    if det == 0:  #127 (line in Coconut source)
+        return nothing  #127 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(Transformation(  #127 (line in Coconut source)
+        d / det,  #128 (line in Coconut source)
+        -c / det,  #129 (line in Coconut source)
+        (c * f - e * d) / det,  #130 (line in Coconut source)
+        -b / det,  #131 (line in Coconut source)
+        a / det,  #132 (line in Coconut source)
+        (e * b - a * f) / det))  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inverseTransformation)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inverseTransformation)  #120 (line in Coconut source)
 
 
-__all__ = [  #127 (line in Coconut source)
-    "Transformation",  #128 (line in Coconut source)
-    "identity",  #129 (line in Coconut source)
-    "applyTransformation",  #130 (line in Coconut source)
-    "applyVectorTransformation",  #131 (line in Coconut source)
-    "translate",  #132 (line in Coconut source)
-    "scale",  #133 (line in Coconut source)
-    "rotate",  #134 (line in Coconut source)
-    "rotateCenter",  #135 (line in Coconut source)
-    "skewX",  #136 (line in Coconut source)
-    "skewY",  #137 (line in Coconut source)
-    "toNewXBase",  #138 (line in Coconut source)
-    "inverseTransformation"]  #139 (line in Coconut source)
+__all__ = [  #137 (line in Coconut source)
+    "Transformation",  #138 (line in Coconut source)
+    "identity",  #139 (line in Coconut source)
+    "applyTransformation",  #140 (line in Coconut source)
+    "applyVectorTransformation",  #141 (line in Coconut source)
+    "translate",  #142 (line in Coconut source)
+    "scale",  #143 (line in Coconut source)
+    "rotate",  #144 (line in Coconut source)
+    "rotateCenter",  #145 (line in Coconut source)
+    "skewX",  #146 (line in Coconut source)
+    "skewY",  #147 (line in Coconut source)
+    "toNewXBase",  #148 (line in Coconut source)
+    "inverseTransformation"]  #149 (line in Coconut source)

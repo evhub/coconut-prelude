@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc61e63ba
+# __coconut_hash__ = 0xdaf36582
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Arrowheads.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -179,264 +179,289 @@ def arrowheadTriangle(theta: Angle) -> ArrowHT:  #62 (line in Coconut source)
 
     def head(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #68 (line in Coconut source)
         r = length / (1 + _math.cos(_math.pi - theta.radians))  #69 (line in Coconut source)
-        return (alignL(toPath(polyTrail(PolygonOpts(PolyPolar([theta, theta * -2], [r,] * 3), NoOrient())))), _nothing)  #70 (line in Coconut source)
+        return (  #70 (line in Coconut source)
+            alignL(  #71 (line in Coconut source)
+                toPath(  #72 (line in Coconut source)
+                    polyTrail(  #73 (line in Coconut source)
+                        PolygonOpts(PolyPolar([theta, theta * -2], [r,] * 3), NoOrient())))),  #74 (line in Coconut source)
+            _nothing)  #78 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(head, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Path": lambda: Path})  #68 (line in Coconut source)
 
 
-    return head  #72 (line in Coconut source)
+    return head  #81 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowheadTriangle)  #62 (line in Coconut source)
 
 
-def arrowheadDart(theta: Angle) -> ArrowHT:  #75 (line in Coconut source)
+def arrowheadDart(theta: Angle) -> ArrowHT:  #84 (line in Coconut source)
     """
     arrowheadDart :: Angle n -> ArrowHT n
     -- a triangle whose back is bent inwards
-    """  #79 (line in Coconut source)
-    v = angleV(theta)  #80 (line in Coconut source)
-    t1, t2 = unit_X + v, V2(-0.5, 0) - v  #81 (line in Coconut source)
-    psi = _math.pi - _get_theta(-t2).radians  #82 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    v = angleV(theta)  #89 (line in Coconut source)
+    t1, t2 = unit_X + v, V2(-0.5, 0) - v  #90 (line in Coconut source)
+    psi = _math.pi - _get_theta(-t2).radians  #91 (line in Coconut source)
 
-    def head(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #84 (line in Coconut source)
-        joint = shaftWidth / (2 * _math.tan(psi))  #85 (line in Coconut source)
-        dart_path = snugL(toPath(at(glueTrail(  #86 (line in Coconut source)
-            trailFromOffsets([t1, t2, reflectY(-t2), reflectY(-t1)]))  #87 (line in Coconut source)
-            , origin)))  #88 (line in Coconut source)
-        return (scale(max(1, (length - joint) / 1.5), dart_path), _joint(joint, shaftWidth))  #89 (line in Coconut source)
+    def head(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #93 (line in Coconut source)
+        joint = shaftWidth / (2 * _math.tan(psi))  #94 (line in Coconut source)
+        dart_path = snugL(toPath(at(glueTrail(  #95 (line in Coconut source)
+            trailFromOffsets([t1, t2, reflectY(-t2), reflectY(-t1)]))  #96 (line in Coconut source)
+            , origin)))  #97 (line in Coconut source)
+        return (  #98 (line in Coconut source)
+            scale(max(1, (length - joint) / 1.5), dart_path), _joint(joint, shaftWidth))  #99 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(head, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Path": lambda: Path})  #84 (line in Coconut source)
-
-
-    return head  #91 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(head, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Path": lambda: Path})  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowheadDart)  #75 (line in Coconut source)
+    return head  #102 (line in Coconut source)
 
 
-def arrowheadHalfDart(theta: Angle) -> ArrowHT:  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowheadDart)  #84 (line in Coconut source)
+
+
+def arrowheadHalfDart(theta: Angle) -> ArrowHT:  #105 (line in Coconut source)
     """
     arrowheadHalfDart :: Angle n -> ArrowHT n
     -- only the upper half of a dart
-    """  #98 (line in Coconut source)
-    v = angleV(theta)  #99 (line in Coconut source)
-    t1, t2 = unit_X + v, unit_X * 0.5 - v  #100 (line in Coconut source)
-    psi = _math.pi - _get_theta(-t2).radians  #101 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    v = angleV(theta)  #110 (line in Coconut source)
+    t1, t2 = unit_X + v, unit_X * 0.5 - v  #111 (line in Coconut source)
+    psi = _math.pi - _get_theta(-t2).radians  #112 (line in Coconut source)
 
-    def head(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #103 (line in Coconut source)
-        joint = shaftWidth / _math.tan(psi)  #104 (line in Coconut source)
-        return (  #105 (line in Coconut source)
-            (snugL)(  #110 (line in Coconut source)
-            (translateY)(-shaftWidth / 2,  #109 (line in Coconut source)
-            (scale)(max(1, (length - joint) / 1.5),  #108 (line in Coconut source)
-            (translateX)(1.5,  #107 (line in Coconut source)
-            _closed(trailFromOffsets([t1, t2])))))),  #106 (line in Coconut source)
-            (snugR)((translateY)(-shaftWidth / 2, _closed(trailFromOffsets([V2(-joint, 0), V2(0, shaftWidth)])))))  #111 (line in Coconut source)
+    def head(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #114 (line in Coconut source)
+        joint = shaftWidth / _math.tan(psi)  #115 (line in Coconut source)
+        return (  #116 (line in Coconut source)
+            (snugL)(  #121 (line in Coconut source)
+            (translateY)(-shaftWidth / 2,  #120 (line in Coconut source)
+            (scale)(max(1, (length - joint) / 1.5),  #119 (line in Coconut source)
+            (translateX)(1.5,  #118 (line in Coconut source)
+            _closed(trailFromOffsets([t1, t2])))))),  #117 (line in Coconut source)
+            (snugR)(  #124 (line in Coconut source)
+            (translateY)(-shaftWidth / 2, _closed(trailFromOffsets([V2(-joint, 0), V2(0, shaftWidth)])))))  #122 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(head, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Path": lambda: Path})  #103 (line in Coconut source)
-
-
-    return head  #114 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(head, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Path": lambda: Path})  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowheadHalfDart)  #94 (line in Coconut source)
+    return head  #127 (line in Coconut source)
 
 
-def arrowheadSpike(theta: Angle) -> ArrowHT:  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowheadHalfDart)  #105 (line in Coconut source)
+
+
+def arrowheadSpike(theta: Angle) -> ArrowHT:  #130 (line in Coconut source)
     """
     arrowheadSpike :: Angle n -> ArrowHT n
     -- with straight sides, and an arc at its back
-    """  #121 (line in Coconut source)
-    v = angleV(theta)  #122 (line in Coconut source)
-    alpha = fullTurn / 2 - theta  #123 (line in Coconut source)
-    a = 1 - 2 * _math.cos(theta.radians)  #124 (line in Coconut source)
-    spike_path = snugL(_closed((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #125 (line in Coconut source)
-        trailFromSegments([straight(unit_X + v),]),  #126 (line in Coconut source)
-        arcT(Direction(angleV(alpha)), alpha * -2)),  #127 (line in Coconut source)
-        trailFromOffsets([-(unit_X + reflectY(v)),]))))  #128 (line in Coconut source)
+    """  #134 (line in Coconut source)
+    v = angleV(theta)  #135 (line in Coconut source)
+    alpha = fullTurn / 2 - theta  #136 (line in Coconut source)
+    a = 1 - 2 * _math.cos(theta.radians)  #137 (line in Coconut source)
+    spike_path = snugL(_closed((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #138 (line in Coconut source)
+        trailFromSegments([straight(unit_X + v),]),  #139 (line in Coconut source)
+        arcT(Direction(angleV(alpha)), alpha * -2)),  #140 (line in Coconut source)
+        trailFromOffsets([-(unit_X + reflectY(v)),]))))  #141 (line in Coconut source)
 
-    def head(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #131 (line in Coconut source)
-        y = shaftWidth / 2  #132 (line in Coconut source)
-        r = (a * length + _math.sqrt(max(1, length * length + (1 - a * a) * y * y))) / (a * a - 1)  #133 (line in Coconut source)
-        phi = Angle(_math.asin(max(-1, min(1, y / r))))  #134 (line in Coconut source)
-        joint = (  #135 (line in Coconut source)
-            (alignR)(  #138 (line in Coconut source)
-            (centerY)(  #137 (line in Coconut source)
-            _closed(arcT(Direction(angleV(-phi)), phi * 2)))))  #136 (line in Coconut source)
-        return (scale(r, spike_path), scale(r, joint))  #140 (line in Coconut source)
+    def head(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #144 (line in Coconut source)
+        y = shaftWidth / 2  #145 (line in Coconut source)
+        r = (a * length + _math.sqrt(max(1, length * length + (1 - a * a) * y * y))) / (  #146 (line in Coconut source)
+            a * a - 1)  #147 (line in Coconut source)
+        phi = Angle(_math.asin(max(-1, min(1, y / r))))  #149 (line in Coconut source)
+        joint = (  #150 (line in Coconut source)
+            (alignR)(  #153 (line in Coconut source)
+            (centerY)(  #152 (line in Coconut source)
+            _closed(arcT(Direction(angleV(-phi)), phi * 2)))))  #151 (line in Coconut source)
+        return (scale(r, spike_path), scale(r, joint))  #155 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(head, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Path": lambda: Path})  #131 (line in Coconut source)
-
-
-    return head  #142 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(head, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Path": lambda: Path})  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowheadSpike)  #117 (line in Coconut source)
+    return head  #157 (line in Coconut source)
 
 
-def arrowheadThorn(theta: Angle) -> ArrowHT:  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowheadSpike)  #130 (line in Coconut source)
+
+
+def arrowheadThorn(theta: Angle) -> ArrowHT:  #160 (line in Coconut source)
     """
     arrowheadThorn :: Angle n -> ArrowHT n
     -- with curved sides
-    """  #149 (line in Coconut source)
-    v = angleV(theta)  #150 (line in Coconut source)
-    t = v - V2(-0.5, 0)  #151 (line in Coconut source)
-    psi = _math.pi - _get_theta(-t).radians  #152 (line in Coconut source)
-    top = closeTrail(trailFromSegments([bezier3(unit_X, unit_X + v, unit_X + v), straight(-t)]))  #153 (line in Coconut source)
-    thorn_path = snugL(_symmetric(top))  #154 (line in Coconut source)
+    """  #164 (line in Coconut source)
+    v = angleV(theta)  #165 (line in Coconut source)
+    t = v - V2(-0.5, 0)  #166 (line in Coconut source)
+    psi = _math.pi - _get_theta(-t).radians  #167 (line in Coconut source)
+    top = closeTrail(  #168 (line in Coconut source)
+        trailFromSegments([bezier3(unit_X, unit_X + v, unit_X + v), straight(-t)]))  #169 (line in Coconut source)
+    thorn_path = snugL(_symmetric(top))  #171 (line in Coconut source)
 
-    def head(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #156 (line in Coconut source)
-        joint = shaftWidth / (2 * _math.tan(psi))  #157 (line in Coconut source)
-        return (scale(max(1, (length - joint) / 1.5), thorn_path), _joint(joint, shaftWidth))  #158 (line in Coconut source)
+    def head(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #173 (line in Coconut source)
+        joint = shaftWidth / (2 * _math.tan(psi))  #174 (line in Coconut source)
+        return (  #175 (line in Coconut source)
+            scale(max(1, (length - joint) / 1.5), thorn_path), _joint(joint, shaftWidth))  #176 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(head, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Path": lambda: Path})  #156 (line in Coconut source)
-
-
-    return head  #160 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowheadThorn)  #145 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(head, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Path": lambda: Path})  #173 (line in Coconut source)
 
 
-def lineHead(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #163 (line in Coconut source)
+    return head  #179 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowheadThorn)  #160 (line in Coconut source)
+
+
+def lineHead(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #182 (line in Coconut source)
     """
     lineHead :: ArrowHT n
     -- as if the shaft went on
-    """  #167 (line in Coconut source)
-    return (alignL(toPath(rect(length, shaftWidth))), _nothing)  #168 (line in Coconut source)
+    """  #186 (line in Coconut source)
+    return (alignL(toPath(rect(length, shaftWidth))), _nothing)  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineHead)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineHead)  #182 (line in Coconut source)
 
 
-def noHead(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #171 (line in Coconut source)
+def noHead(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #190 (line in Coconut source)
     """
     noHead :: ArrowHT n
-    """  #174 (line in Coconut source)
-    return (_nothing, _nothing)  #175 (line in Coconut source)
+    """  #193 (line in Coconut source)
+    return (_nothing, _nothing)  #194 (line in Coconut source)
 
 
 #: tri, spike, thorn, dart, halfDart :: ArrowHT n
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(noHead)  #171 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(noHead)  #190 (line in Coconut source)
 
 
-tri = arrowheadTriangle(fullTurn / 3)  #179 (line in Coconut source)
-spike = arrowheadSpike(fullTurn * (3 / 8))  #180 (line in Coconut source)
-thorn = arrowheadThorn(fullTurn * (3 / 8))  #181 (line in Coconut source)
-dart = arrowheadDart(fullTurn * (2 / 5))  #182 (line in Coconut source)
-halfDart = arrowheadHalfDart(fullTurn * (2 / 5))  #183 (line in Coconut source)
+tri = arrowheadTriangle(fullTurn / 3)  #198 (line in Coconut source)
+spike = arrowheadSpike(fullTurn * (3 / 8))  #199 (line in Coconut source)
+thorn = arrowheadThorn(fullTurn * (3 / 8))  #200 (line in Coconut source)
+dart = arrowheadDart(fullTurn * (2 / 5))  #201 (line in Coconut source)
+halfDart = arrowheadHalfDart(fullTurn * (2 / 5))  #202 (line in Coconut source)
 
 
 # tails:
 
 
-def headToTail(head: ArrowHT) -> ArrowHT:  #189 (line in Coconut source)
+def headToTail(head: ArrowHT) -> ArrowHT:  #208 (line in Coconut source)
     """
     headToTail :: ArrowHT n -> ArrowHT n
     -- the same, but the other way around
-    """  #193 (line in Coconut source)
+    """  #212 (line in Coconut source)
 
-    def tail(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #195 (line in Coconut source)
-        path, joint = head(length, shaftWidth)  #196 (line in Coconut source)
-        return (reflectX(path), reflectX(joint))  #197 (line in Coconut source)
+    def tail(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #214 (line in Coconut source)
+        path, joint = head(length, shaftWidth)  #215 (line in Coconut source)
+        return (reflectX(path), reflectX(joint))  #216 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Path": lambda: Path})  #195 (line in Coconut source)
-
-
-    return tail  #199 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Path": lambda: Path})  #214 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(headToTail)  #189 (line in Coconut source)
+    return tail  #218 (line in Coconut source)
 
 
-def arrowtailBlock(theta: Angle) -> ArrowHT:  #202 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(headToTail)  #208 (line in Coconut source)
+
+
+def arrowtailBlock(theta: Angle) -> ArrowHT:  #221 (line in Coconut source)
     """
     arrowtailBlock :: Angle n -> ArrowHT n
     -- a rectangle
-    """  #206 (line in Coconut source)
-    height = 2 * abs(_math.sin(theta.radians))  #207 (line in Coconut source)
-    return lambda length, shaftWidth: (alignR(toPath(rect(length, length * height))), _nothing)  #208 (line in Coconut source)
+    """  #225 (line in Coconut source)
+    height = 2 * abs(_math.sin(theta.radians))  #226 (line in Coconut source)
+    return lambda length, shaftWidth: (  #227 (line in Coconut source)
+        alignR(toPath(rect(length, length * height))), _nothing)  #228 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowtailBlock)  #202 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowtailBlock)  #221 (line in Coconut source)
 
 
-def arrowtailQuill(theta: Angle) -> ArrowHT:  #211 (line in Coconut source)
+def arrowtailQuill(theta: Angle) -> ArrowHT:  #232 (line in Coconut source)
     """
     arrowtailQuill :: Angle n -> ArrowHT n
     -- like the feathers of a dart
-    """  #215 (line in Coconut source)
-    upper = angleV(theta) * 0.5  #216 (line in Coconut source)
-    start = V2(0.5, 0)  #217 (line in Coconut source)
-    corners = [start, upper + V2(5 / 8, 0), upper, V2(-0.1, 0), reflectY(upper), reflectY(upper) + V2(5 / 8, 0), start]  #218 (line in Coconut source)
-    _, v1, _, _, _, v5, _ = corners  #219 (line in Coconut source)
+    """  #236 (line in Coconut source)
+    upper = angleV(theta) * 0.5  #237 (line in Coconut source)
+    start = V2(0.5, 0)  #238 (line in Coconut source)
+    corners = [  #239 (line in Coconut source)
+        start,  #240 (line in Coconut source)
+        upper + V2(5 / 8, 0),  #241 (line in Coconut source)
+        upper,  #242 (line in Coconut source)
+        V2(-0.1, 0),  #243 (line in Coconut source)
+        reflectY(upper),  #244 (line in Coconut source)
+        reflectY(upper) + V2(5 / 8, 0),  #245 (line in Coconut source)
+        start]  #246 (line in Coconut source)
+    _, v1, _, _, _, v5, _ = corners  #248 (line in Coconut source)
 
-    def tail(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #221 (line in Coconut source)
-        path = (  #222 (line in Coconut source)
-            (alignR)(  #225 (line in Coconut source)
-            (scale)(length / 0.6,  #224 (line in Coconut source)
-            _closed(trailFromVertices(map(P, corners))))))  #223 (line in Coconut source)
-        s = 1 - shaftWidth / (v1.y - v5.y)  #227 (line in Coconut source)
-        above, below = start + V2(0, shaftWidth / 2), start - V2(0, shaftWidth / 2)  #228 (line in Coconut source)
-        joint = [start, above, v1 - (v1 - start) * s, start, v5 - (v5 - start) * s, below, start]  #229 (line in Coconut source)
-        return (path, _closed(trailFromVertices(map(P, joint))))  #230 (line in Coconut source)
+    def tail(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #250 (line in Coconut source)
+        path = (  #251 (line in Coconut source)
+            (alignR)(  #254 (line in Coconut source)
+            (scale)(length / 0.6,  #253 (line in Coconut source)
+            _closed(trailFromVertices(map(P, corners))))))  #252 (line in Coconut source)
+        s = 1 - shaftWidth / (v1.y - v5.y)  #256 (line in Coconut source)
+        above, below = start + V2(0, shaftWidth / 2), start - V2(0, shaftWidth / 2)  #257 (line in Coconut source)
+        joint = [  #258 (line in Coconut source)
+            start,  #259 (line in Coconut source)
+            above,  #260 (line in Coconut source)
+            v1 - (v1 - start) * s,  #261 (line in Coconut source)
+            start,  #262 (line in Coconut source)
+            v5 - (v5 - start) * s,  #263 (line in Coconut source)
+            below,  #264 (line in Coconut source)
+            start]  #265 (line in Coconut source)
+        return (path, _closed(trailFromVertices(map(P, joint))))  #267 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Path": lambda: Path})  #221 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Path": lambda: Path})  #250 (line in Coconut source)
 
 
-    return tail  #232 (line in Coconut source)
+    return tail  #269 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowtailQuill)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowtailQuill)  #232 (line in Coconut source)
 
 
-def lineTail(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #235 (line in Coconut source)
+def lineTail(length: float, shaftWidth: float) -> (_coconut.typing.Tuple[Path, Path]):  #272 (line in Coconut source)
     """
     lineTail :: ArrowHT n
-    """  #238 (line in Coconut source)
-    return (alignR(toPath(rect(length, shaftWidth))), _nothing)  #239 (line in Coconut source)
+    """  #275 (line in Coconut source)
+    return (alignR(toPath(rect(length, shaftWidth))), _nothing)  #276 (line in Coconut source)
 
 
 #: noTail :: ArrowHT n
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineTail)  #235 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineTail)  #272 (line in Coconut source)
 
 
-noTail = noHead  #243 (line in Coconut source)
+noTail = noHead  #280 (line in Coconut source)
 
 #: tri', spike', thorn', dart', halfDart', quill, block :: ArrowHT n
-tri_ = headToTail(tri)  #246 (line in Coconut source)
-spike_ = headToTail(spike)  #247 (line in Coconut source)
-thorn_ = headToTail(thorn)  #248 (line in Coconut source)
-dart_ = headToTail(dart)  #249 (line in Coconut source)
-halfDart_ = headToTail(halfDart)  #250 (line in Coconut source)
-quill = arrowtailQuill(fullTurn * (2 / 5))  #251 (line in Coconut source)
-block = arrowtailBlock(fullTurn * (7 / 16))  #252 (line in Coconut source)
+tri_ = headToTail(tri)  #283 (line in Coconut source)
+spike_ = headToTail(spike)  #284 (line in Coconut source)
+thorn_ = headToTail(thorn)  #285 (line in Coconut source)
+dart_ = headToTail(dart)  #286 (line in Coconut source)
+halfDart_ = headToTail(halfDart)  #287 (line in Coconut source)
+quill = arrowtailQuill(fullTurn * (2 / 5))  #288 (line in Coconut source)
+block = arrowtailBlock(fullTurn * (7 / 16))  #289 (line in Coconut source)
 
 
-__all__ = [  #255 (line in Coconut source)
-    "ArrowHT",  #256 (line in Coconut source)
-    "tri",  #257 (line in Coconut source)
-    "dart",  #258 (line in Coconut source)
-    "halfDart",  #259 (line in Coconut source)
-    "spike",  #260 (line in Coconut source)
-    "thorn",  #261 (line in Coconut source)
-    "lineHead",  #262 (line in Coconut source)
-    "noHead",  #263 (line in Coconut source)
-    "arrowheadTriangle",  #264 (line in Coconut source)
-    "arrowheadDart",  #265 (line in Coconut source)
-    "arrowheadHalfDart",  #266 (line in Coconut source)
-    "arrowheadSpike",  #267 (line in Coconut source)
-    "arrowheadThorn",  #268 (line in Coconut source)
-    "headToTail",  #269 (line in Coconut source)
-    "tri_",  #270 (line in Coconut source)
-    "dart_",  #271 (line in Coconut source)
-    "halfDart_",  #272 (line in Coconut source)
-    "spike_",  #273 (line in Coconut source)
-    "thorn_",  #274 (line in Coconut source)
-    "lineTail",  #275 (line in Coconut source)
-    "noTail",  #276 (line in Coconut source)
-    "quill",  #277 (line in Coconut source)
-    "block",  #278 (line in Coconut source)
-    "arrowtailQuill",  #279 (line in Coconut source)
-    "arrowtailBlock"]  #280 (line in Coconut source)
+__all__ = [  #292 (line in Coconut source)
+    "ArrowHT",  #293 (line in Coconut source)
+    "tri",  #294 (line in Coconut source)
+    "dart",  #295 (line in Coconut source)
+    "halfDart",  #296 (line in Coconut source)
+    "spike",  #297 (line in Coconut source)
+    "thorn",  #298 (line in Coconut source)
+    "lineHead",  #299 (line in Coconut source)
+    "noHead",  #300 (line in Coconut source)
+    "arrowheadTriangle",  #301 (line in Coconut source)
+    "arrowheadDart",  #302 (line in Coconut source)
+    "arrowheadHalfDart",  #303 (line in Coconut source)
+    "arrowheadSpike",  #304 (line in Coconut source)
+    "arrowheadThorn",  #305 (line in Coconut source)
+    "headToTail",  #306 (line in Coconut source)
+    "tri_",  #307 (line in Coconut source)
+    "dart_",  #308 (line in Coconut source)
+    "halfDart_",  #309 (line in Coconut source)
+    "spike_",  #310 (line in Coconut source)
+    "thorn_",  #311 (line in Coconut source)
+    "lineTail",  #312 (line in Coconut source)
+    "noTail",  #313 (line in Coconut source)
+    "quill",  #314 (line in Coconut source)
+    "block",  #315 (line in Coconut source)
+    "arrowtailQuill",  #316 (line in Coconut source)
+    "arrowtailBlock"]  #317 (line in Coconut source)

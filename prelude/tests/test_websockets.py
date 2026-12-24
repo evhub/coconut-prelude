@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1d266321
+# __coconut_hash__ = 0x8d99260a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_websockets.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -114,333 +114,392 @@ from prelude.Network.Wai.Handler.WebSockets import websocketsOr  #19 (line in Co
 from prelude.Network.WebSockets import *  # NOQA (every name)  #20 (line in Coconut source)
 from prelude.Network.WebSockets.Extensions.Description import ExtensionDescription  #21 (line in Coconut source)
 from prelude.Network.WebSockets.Extensions.Description import parseExtensionDescriptions  #21 (line in Coconut source)
-from prelude.Network.WebSockets.Hybi13 import encodeMessage  #22 (line in Coconut source)
-from prelude.Network.WebSockets.Hybi13.Demultiplex import ContinuationFrame  #23 (line in Coconut source)
-from prelude.Network.WebSockets.Hybi13.Demultiplex import DemultiplexContinue  #23 (line in Coconut source)
-from prelude.Network.WebSockets.Hybi13.Demultiplex import DemultiplexError  #23 (line in Coconut source)
-from prelude.Network.WebSockets.Hybi13.Demultiplex import DemultiplexSuccess  #23 (line in Coconut source)
-from prelude.Network.WebSockets.Hybi13.Demultiplex import Frame  #23 (line in Coconut source)
-from prelude.Network.WebSockets.Hybi13.Demultiplex import PingFrame  #23 (line in Coconut source)
-from prelude.Network.WebSockets.Hybi13.Demultiplex import TextFrame  #23 (line in Coconut source)
-from prelude.Network.WebSockets.Hybi13.Demultiplex import demultiplex  #23 (line in Coconut source)
-from prelude.Network.WebSockets.Hybi13.Demultiplex import emptyDemultiplexState  #23 (line in Coconut source)
-from prelude.Network.WebSockets.Hybi13.Mask import maskPayload  #27 (line in Coconut source)
-from prelude.Network.WebSockets.Stream import makeSocketStream  #28 (line in Coconut source)
-from prelude.tests.helpers import raised  #29 (line in Coconut source)
+from prelude.Network.WebSockets.Hybi13 import encodeMessage  #25 (line in Coconut source)
+from prelude.Network.WebSockets.Hybi13.Demultiplex import ContinuationFrame  #26 (line in Coconut source)
+from prelude.Network.WebSockets.Hybi13.Demultiplex import DemultiplexContinue  #26 (line in Coconut source)
+from prelude.Network.WebSockets.Hybi13.Demultiplex import DemultiplexError  #26 (line in Coconut source)
+from prelude.Network.WebSockets.Hybi13.Demultiplex import DemultiplexSuccess  #26 (line in Coconut source)
+from prelude.Network.WebSockets.Hybi13.Demultiplex import Frame  #26 (line in Coconut source)
+from prelude.Network.WebSockets.Hybi13.Demultiplex import PingFrame  #26 (line in Coconut source)
+from prelude.Network.WebSockets.Hybi13.Demultiplex import TextFrame  #26 (line in Coconut source)
+from prelude.Network.WebSockets.Hybi13.Demultiplex import demultiplex  #26 (line in Coconut source)
+from prelude.Network.WebSockets.Hybi13.Demultiplex import emptyDemultiplexState  #26 (line in Coconut source)
+from prelude.Network.WebSockets.Hybi13.Mask import maskPayload  #36 (line in Coconut source)
+from prelude.Network.WebSockets.Stream import makeSocketStream  #37 (line in Coconut source)
+from prelude.tests.helpers import raised  #38 (line in Coconut source)
 
 
-def test_masking() -> None:  #32 (line in Coconut source)
-    assert maskPayload(Just(b"\x01\x02\x03\x04"), b"\0\0\0\0\0\1") == b"\x01\x02\x03\x04\x01\x03"  #33 (line in Coconut source)
-    assert [maskPayload(Just(b"abcd"), maskPayload(Just(b"abcd"), b"x" * n)) for n in range(9)] == [  #34 (line in Coconut source)
-        b"x" * n for n in range(9)]  #35 (line in Coconut source)
+def test_masking() -> None:  #41 (line in Coconut source)
+    assert (  #42 (line in Coconut source)
+        maskPayload(Just(b"\x01\x02\x03\x04"), b"\0\0\0\0\0\1")  #43 (line in Coconut source)
+        == b"\x01\x02\x03\x04\x01\x03")  #44 (line in Coconut source)
+    assert [maskPayload(Just(b"abcd"), maskPayload(Just(b"abcd"), b"x" * n)) for n in range(9)] == [  #46 (line in Coconut source)
+        b"x" * n for n in range(9)]  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_masking)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_masking)  #41 (line in Coconut source)
 
 
-def test_encoding() -> None:  #39 (line in Coconut source)
+def test_encoding() -> None:  #51 (line in Coconut source)
 # (examples from the RFC)
-    assert encodeMessage(ServerConnection(), Data(Text(b"Hello"))) == b"\x81\x05Hello"  #41 (line in Coconut source)
-    assert encodeMessage(ServerConnection(), Data(Binary(bytes(256))))[:4] == b"\x82\x7e\x01\x00"  #42 (line in Coconut source)
-    assert encodeMessage(ServerConnection(), Data(Binary(bytes(65536))))[:10] == b"\x82\x7f\0\0\0\0\0\x01\0\0"  #43 (line in Coconut source)
-    assert encodeMessage(ServerConnection(), Control(Close(1000, b"ok"))) == b"\x88\x04\x03\xe8ok"  #44 (line in Coconut source)
-    masked = encodeMessage(ClientConnection(), Data(Text(b"Hello")))  #45 (line in Coconut source)
-    assert masked[:2] == b"\x81\x85" and maskPayload(Just(masked[2:6]), masked[6:]) == b"Hello"  #46 (line in Coconut source)
+    assert encodeMessage(ServerConnection(), Data(Text(b"Hello"))) == b"\x81\x05Hello"  #53 (line in Coconut source)
+    assert (  #54 (line in Coconut source)
+        encodeMessage(ServerConnection(), Data(Binary(bytes(256))))[:4]  #55 (line in Coconut source)
+        == b"\x82\x7e\x01\x00")  #56 (line in Coconut source)
+    assert (  #58 (line in Coconut source)
+        encodeMessage(ServerConnection(), Data(Binary(bytes(65536))))[:10]  #59 (line in Coconut source)
+        == b"\x82\x7f\0\0\0\0\0\x01\0\0")  #60 (line in Coconut source)
+    assert (  #62 (line in Coconut source)
+        encodeMessage(ServerConnection(), Control(Close(1000, b"ok")))  #63 (line in Coconut source)
+        == b"\x88\x04\x03\xe8ok")  #64 (line in Coconut source)
+    masked = encodeMessage(ClientConnection(), Data(Text(b"Hello")))  #66 (line in Coconut source)
+    assert (  #67 (line in Coconut source)
+        masked[:2] == b"\x81\x85"  #68 (line in Coconut source)
+        and maskPayload(Just(masked[2:6]), masked[6:]) == b"Hello")  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_encoding)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_encoding)  #51 (line in Coconut source)
 
 
-def test_demultiplex() -> None:  #49 (line in Coconut source)
-    @_coconut_tco  #50 (line in Coconut source)
-    def frame(fin: bool, tp: T.Any, payload: bytes) -> Frame:  #50 (line in Coconut source)
-        return _coconut_tail_call_of(Frame)(fin, False, False, False, tp, payload)  #50 (line in Coconut source)
+def test_demultiplex() -> None:  #73 (line in Coconut source)
+    @_coconut_tco  #74 (line in Coconut source)
+    def frame(fin: bool, tp: T.Any, payload: bytes) -> Frame:  #74 (line in Coconut source)
+        return _coconut_tail_call_of(Frame)(  #74 (line in Coconut source)
+            fin, False, False, False, tp, payload)  #75 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(frame, None, lambda: {"bool": lambda: bool, "T": lambda: T, "bytes": lambda: bytes, "Frame": lambda: Frame})  #50 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(frame, None, lambda: {"bool": lambda: bool, "T": lambda: T, "bytes": lambda: bytes, "Frame": lambda: Frame})  #74 (line in Coconut source)
 
 
-    first, state1 = demultiplex(NoSizeLimit(), emptyDemultiplexState, frame(False, TextFrame(), b"Hel"))  #51 (line in Coconut source)
-    ping, state2 = demultiplex(NoSizeLimit(), state1, frame(True, PingFrame(), b"p"))  #52 (line in Coconut source)
-    last, state3 = demultiplex(NoSizeLimit(), state2, frame(True, ContinuationFrame(), b"lo"))  #53 (line in Coconut source)
-    assert (first, ping, last, state3) == (  #54 (line in Coconut source)
-        DemultiplexContinue(),  #55 (line in Coconut source)
-        DemultiplexSuccess(Control(Ping(b"p"))),  #56 (line in Coconut source)
-        DemultiplexSuccess(Data(Text(b"Hello"))),  #57 (line in Coconut source)
-        emptyDemultiplexState)  #58 (line in Coconut source)
-    large, _ = demultiplex(AtMost(4), state1, frame(True, ContinuationFrame(), b"lo"))  #60 (line in Coconut source)
-    wrong, _ = demultiplex(NoSizeLimit(), emptyDemultiplexState, frame(True, ContinuationFrame(), b""))  #61 (line in Coconut source)
-    assert [type(result.error) for result in (large, wrong) if (isinstance)(result, DemultiplexError)] == [  #62 (line in Coconut source)
-        ParseException, CloseRequest]  #63 (line in Coconut source)
+    first, state1 = demultiplex(  #77 (line in Coconut source)
+        NoSizeLimit(), emptyDemultiplexState, frame(False, TextFrame(), b"Hel"))  #78 (line in Coconut source)
+    ping, state2 = demultiplex(NoSizeLimit(), state1, frame(True, PingFrame(), b"p"))  #80 (line in Coconut source)
+    last, state3 = demultiplex(  #81 (line in Coconut source)
+        NoSizeLimit(), state2, frame(True, ContinuationFrame(), b"lo"))  #82 (line in Coconut source)
+    assert (first, ping, last, state3) == (  #84 (line in Coconut source)
+        DemultiplexContinue(),  #85 (line in Coconut source)
+        DemultiplexSuccess(Control(Ping(b"p"))),  #86 (line in Coconut source)
+        DemultiplexSuccess(Data(Text(b"Hello"))),  #87 (line in Coconut source)
+        emptyDemultiplexState)  #88 (line in Coconut source)
+    large, _ = demultiplex(AtMost(4), state1, frame(True, ContinuationFrame(), b"lo"))  #90 (line in Coconut source)
+    wrong, _ = demultiplex(  #91 (line in Coconut source)
+        NoSizeLimit(), emptyDemultiplexState, frame(True, ContinuationFrame(), b""))  #92 (line in Coconut source)
+    assert [type(result.error) for result in (large, wrong) if (isinstance)(result, DemultiplexError)] == [  #94 (line in Coconut source)
+        ParseException, CloseRequest]  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_demultiplex)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_demultiplex)  #73 (line in Coconut source)
 
 
-def test_extension_descriptions() -> None:  #67 (line in Coconut source)
-    assert parseExtensionDescriptions(b"permessage-deflate; client_max_window_bits, x; a=1") == Right([  #68 (line in Coconut source)
-        ExtensionDescription(b"permessage-deflate", [(b"client_max_window_bits", nothing),]),  #69 (line in Coconut source)
-        ExtensionDescription(b"x", [(b"a", Just(b"1")),])])  #70 (line in Coconut source)
-    assert ((_coconut_op_U3c_U3e)(NoSizeLimit(), AtMost(3)), (_coconut_op_U3c_U3e)(AtMost(2), AtMost(3))) == (AtMost(3), AtMost(2))  #72 (line in Coconut source)
+def test_extension_descriptions() -> None:  #99 (line in Coconut source)
+    assert parseExtensionDescriptions(b"permessage-deflate; client_max_window_bits, x; a=1") == Right([  #100 (line in Coconut source)
+        ExtensionDescription(  #101 (line in Coconut source)
+            b"permessage-deflate", [(b"client_max_window_bits", nothing),]),  #102 (line in Coconut source)
+        ExtensionDescription(b"x", [(b"a", Just(b"1")),])])  #104 (line in Coconut source)
+    assert ((_coconut_op_U3c_U3e)(NoSizeLimit(), AtMost(3)), (_coconut_op_U3c_U3e)(AtMost(2), AtMost(3))) == (AtMost(3), AtMost(2))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_extension_descriptions)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_extension_descriptions)  #99 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #75 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #109 (line in Coconut source)
 
-def connected(options: ConnectionOptions, server: _coconut.typing.Callable[[PendingConnection], IO[T.Any]], client: _coconut.typing.Callable[[T.Any], IO[_coconut_typevar_A_0]]) -> _coconut_typevar_A_0:  #75 (line in Coconut source)
-    """Runs both sides, over a pair of sockets; the client gets a stream."""  #76 (line in Coconut source)
-    left, right = socket.socketpair()  #77 (line in Coconut source)
-    serving = (finally_)((bind)(makePendingConnection(left, options), server), IO(left.close))  #78 (line in Coconut source)
-    try:  #79 (line in Coconut source)
-        return unIO(withAsync(try_(serving, ConnectionException), lambda _: client(makeSocketStream(right))))  #80 (line in Coconut source)
-    finally:  #81 (line in Coconut source)
-        right.close()  #82 (line in Coconut source)
+def connected(  #109 (line in Coconut source)
+    options: ConnectionOptions,  #110 (line in Coconut source)
+    server: _coconut.typing.Callable[[PendingConnection], IO[T.Any]],  #111 (line in Coconut source)
+    client: _coconut.typing.Callable[[T.Any], IO[_coconut_typevar_A_0]]) -> _coconut_typevar_A_0:  #112 (line in Coconut source)
+    """Runs both sides, over a pair of sockets; the client gets a stream."""  #114 (line in Coconut source)
+    left, right = socket.socketpair()  #115 (line in Coconut source)
+    serving = (  #116 (line in Coconut source)
+        (finally_)((bind)(makePendingConnection(left, options), server), IO(left.close)))  #117 (line in Coconut source)
+    try:  #119 (line in Coconut source)
+        return unIO(  #120 (line in Coconut source)
+            withAsync(  #121 (line in Coconut source)
+                try_(serving, ConnectionException), lambda _: client(makeSocketStream(right))))  #122 (line in Coconut source)
+    finally:  #125 (line in Coconut source)
+        right.close()  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(connected)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(connected)  #109 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #85 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #129 (line in Coconut source)
 
-@_coconut_tco  #85 (line in Coconut source)
-def run(  #85 (line in Coconut source)
-    server: _coconut.typing.Callable[[PendingConnection], IO[T.Any]],  #86 (line in Coconut source)
-    client: _coconut.typing.Callable[[Connection], IO[_coconut_typevar_A_1]],  #87 (line in Coconut source)
-    options: ConnectionOptions=defaultConnectionOptions  #88 (line in Coconut source)
-    ) -> _coconut_typevar_A_1:  #89 (line in Coconut source)
-    return _coconut_tail_call_of(connected)(options, server, lambda stream: runClientWithStream(stream, "example.com", "/chat?x=1", options, [], client))  #90 (line in Coconut source)
+@_coconut_tco  #129 (line in Coconut source)
+def run(  #129 (line in Coconut source)
+    server: _coconut.typing.Callable[[PendingConnection], IO[T.Any]],  #130 (line in Coconut source)
+    client: _coconut.typing.Callable[[Connection], IO[_coconut_typevar_A_1]],  #131 (line in Coconut source)
+    options: ConnectionOptions=defaultConnectionOptions) -> _coconut_typevar_A_1:  #132 (line in Coconut source)
+    return _coconut_tail_call_of(connected)(  #134 (line in Coconut source)
+        options,  #135 (line in Coconut source)
+        server,  #136 (line in Coconut source)
+        lambda stream: runClientWithStream(  #137 (line in Coconut source)
+            stream, "example.com", "/chat?x=1", options, [], client))  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(run)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(run)  #129 (line in Coconut source)
 
 
-@do  #93 (line in Coconut source)
-async def echo(pending: PendingConnection) -> IO[T.Any]:  #94 (line in Coconut source)
-    connection = await acceptRequest(pending)  #95 (line in Coconut source)
-    return forever((bind)(receiveDataMessage(connection), _coconut_partial(sendDataMessage, connection)))  #96 (line in Coconut source)
+@do  #143 (line in Coconut source)
+async def echo(pending: PendingConnection) -> IO[T.Any]:  #144 (line in Coconut source)
+    connection = await acceptRequest(pending)  #145 (line in Coconut source)
+    return forever((bind)(receiveDataMessage(connection), _coconut_partial(sendDataMessage, connection)))  #146 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(echo)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(echo)  #143 (line in Coconut source)
 
 
-def test_echo() -> None:  #99 (line in Coconut source)
-    @do  #100 (line in Coconut source)
-    async def client(connection: Connection) -> IO[T.Any]:  #101 (line in Coconut source)
-        await sendTextData(connection, "héllo")  #102 (line in Coconut source)
-        text = await receiveData(str, connection)  #103 (line in Coconut source)
-        await sendBinaryDatas(connection, [b"1", b"2" * 100000])  #104 (line in Coconut source)
-        one = await receiveData(bytes, connection)  #105 (line in Coconut source)
-        two = await receiveData(bytes, connection)  #106 (line in Coconut source)
-        await sendPing(connection, b"are you there?")  #107 (line in Coconut source)
-        pong = await receive(connection)  #108 (line in Coconut source)
-        await sendClose(connection, "bye")  #109 (line in Coconut source)
-        return (bind)(try_(receiveData(str, connection)), (lambda closed: pure((text, one, len(two), pong, closed))))  #110 (line in Coconut source)
+def test_echo() -> None:  #149 (line in Coconut source)
+    @do  #150 (line in Coconut source)
+    async def client(connection: Connection) -> IO[T.Any]:  #151 (line in Coconut source)
+        await sendTextData(connection, "héllo")  #152 (line in Coconut source)
+        text = await receiveData(str, connection)  #153 (line in Coconut source)
+        await sendBinaryDatas(connection, [b"1", b"2" * 100000])  #154 (line in Coconut source)
+        one = await receiveData(bytes, connection)  #155 (line in Coconut source)
+        two = await receiveData(bytes, connection)  #156 (line in Coconut source)
+        await sendPing(connection, b"are you there?")  #157 (line in Coconut source)
+        pong = await receive(connection)  #158 (line in Coconut source)
+        await sendClose(connection, "bye")  #159 (line in Coconut source)
+        return (bind)(try_(receiveData(str, connection)),  #160 (line in Coconut source)
+            (lambda closed: pure((text, one, len(two), pong, closed))))  #161 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(client, None, lambda: {"Connection": lambda: Connection, "IO": lambda: IO, "T": lambda: T})  #100 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(client, None, lambda: {"Connection": lambda: Connection, "IO": lambda: IO, "T": lambda: T})  #150 (line in Coconut source)
 
 
-    assert run(echo, client) == (  #112 (line in Coconut source)
-        "héllo", b"1", 100000, Control(Pong(b"are you there?")), Left(CloseRequest(1000, b"bye")))  #113 (line in Coconut source)
+    assert run(echo, client) == (  #164 (line in Coconut source)
+        "héllo",  #165 (line in Coconut source)
+        b"1",  #166 (line in Coconut source)
+        100000,  #167 (line in Coconut source)
+        Control(Pong(b"are you there?")),  #168 (line in Coconut source)
+        Left(CloseRequest(1000, b"bye")))  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_echo)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_echo)  #149 (line in Coconut source)
 
 
-def test_requests() -> None:  #117 (line in Coconut source)
-    @do  #118 (line in Coconut source)
-    async def server(pending: PendingConnection) -> IO[T.Any]:  #119 (line in Coconut source)
-        head = pending.pendingRequest  #120 (line in Coconut source)
-        connection = await acceptRequestWith(  #121 (line in Coconut source)
-            pending, AcceptRequest(Just(getRequestSubprotocols(head)[-1]), [(mk(b"X-Mine"), b"1"),]))  #122 (line in Coconut source)
-        return sendTextData(connection, head.requestPath)  #124 (line in Coconut source)
+def test_requests() -> None:  #173 (line in Coconut source)
+    @do  #174 (line in Coconut source)
+    async def server(pending: PendingConnection) -> IO[T.Any]:  #175 (line in Coconut source)
+        head = pending.pendingRequest  #176 (line in Coconut source)
+        connection = await acceptRequestWith(  #177 (line in Coconut source)
+            pending,  #178 (line in Coconut source)
+            AcceptRequest(  #179 (line in Coconut source)
+                Just(getRequestSubprotocols(head)[-1]), [(mk(b"X-Mine"), b"1"),]))  #180 (line in Coconut source)
+        return sendTextData(connection, head.requestPath)  #183 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(server, None, lambda: {"PendingConnection": lambda: PendingConnection, "IO": lambda: IO, "T": lambda: T})  #118 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(server, None, lambda: {"PendingConnection": lambda: PendingConnection, "IO": lambda: IO, "T": lambda: T})  #174 (line in Coconut source)
 
 
-    asked = connected(defaultConnectionOptions, server, lambda stream: runClientWithStream(  #126 (line in Coconut source)
-        stream, "h", "/a", defaultConnectionOptions, [(mk(b"Sec-WebSocket-Protocol"), b"one, two"),], _coconut_partial(receiveData, str)))  #127 (line in Coconut source)
-    assert asked == "/a", _coconut_assert_msg('asked == "/a"', 'asked', asked)  #129 (line in Coconut source)
-    refused = raised(lambda: run(_coconut_complex_partial(rejectRequest, {1: b"no"}, 2, ()), const(pure(()))))  #130 (line in Coconut source)
-    assert (isinstance)(refused, RequestRejected) and refused.args[1].responseCode == 400  #131 (line in Coconut source)
-    odd = raised(lambda: run(_coconut_complex_partial(rejectRequestWith, {1: RejectRequest(404, b"Not Found")}, 2, ()), const(pure(()))))  #132 (line in Coconut source)
-    assert (isinstance)(odd, MalformedResponse)  #133 (line in Coconut source)
-    gone = raised(lambda: run(const(pure(())), const(pure(()))))  #134 (line in Coconut source)
-    assert (isinstance)(gone, (OtherHandshakeException, ConnectionClosed))  #135 (line in Coconut source)
+    asked = connected(defaultConnectionOptions, server, lambda stream: runClientWithStream(  #185 (line in Coconut source)
+        stream,  #186 (line in Coconut source)
+        "h",  #187 (line in Coconut source)
+        "/a",  #188 (line in Coconut source)
+        defaultConnectionOptions,  #189 (line in Coconut source)
+        [(mk(b"Sec-WebSocket-Protocol"), b"one, two"),],  #190 (line in Coconut source)
+        _coconut_partial(receiveData, str)))  #191 (line in Coconut source)
+    assert asked == "/a", _coconut_assert_msg('asked == "/a"', 'asked', asked)  #193 (line in Coconut source)
+    refused = raised(lambda: run(_coconut_complex_partial(rejectRequest, {1: b"no"}, 2, ()), const(pure(()))))  #194 (line in Coconut source)
+    assert (isinstance)(refused, RequestRejected) and refused.args[1].responseCode == 400  #195 (line in Coconut source)
+    odd = raised(  #196 (line in Coconut source)
+        lambda: run(  #197 (line in Coconut source)
+            _coconut_complex_partial(rejectRequestWith, {1: RejectRequest(404, b"Not Found")}, 2, ()), const(pure(()))))  #198 (line in Coconut source)
+    assert (isinstance)(odd, MalformedResponse)  #201 (line in Coconut source)
+    gone = raised(lambda: run(const(pure(())), const(pure(()))))  #202 (line in Coconut source)
+    assert (isinstance)(gone, (OtherHandshakeException, ConnectionClosed))  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_requests)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_requests)  #173 (line in Coconut source)
 
 
-def test_compression() -> None:  #138 (line in Coconut source)
-    compressing = ConnectionOptions(  #139 (line in Coconut source)
-        connectionCompressionOptions=PermessageDeflateCompression(defaultPermessageDeflate),  #140 (line in Coconut source)
-        connectionMessageDataSizeLimit=AtMost(10000))  #141 (line in Coconut source)
-    import zlib  #143 (line in Coconut source)
+def test_compression() -> None:  #206 (line in Coconut source)
+    compressing = ConnectionOptions(  #207 (line in Coconut source)
+        connectionCompressionOptions=PermessageDeflateCompression(  #208 (line in Coconut source)
+            defaultPermessageDeflate),  #209 (line in Coconut source)
+        connectionMessageDataSizeLimit=AtMost(10000))  #211 (line in Coconut source)
+    import zlib  #213 (line in Coconut source)
 
-    @_coconut_tco  #145 (line in Coconut source)
-    def client(stream: T.Any) -> IO[T.Any]:  #145 (line in Coconut source)
-        return _coconut_tail_call_of(runClientWithStream)(  #145 (line in Coconut source)
-            stream, "h", "/", defaultConnectionOptions, [(mk(b"Sec-WebSocket-Extensions"), b"permessage-deflate"),], talk)  #146 (line in Coconut source)
+    @_coconut_tco  #215 (line in Coconut source)
+    def client(stream: T.Any) -> IO[T.Any]:  #215 (line in Coconut source)
+        return _coconut_tail_call_of(runClientWithStream)(  #215 (line in Coconut source)
+            stream,  #216 (line in Coconut source)
+            "h",  #217 (line in Coconut source)
+            "/",  #218 (line in Coconut source)
+            defaultConnectionOptions,  #219 (line in Coconut source)
+            [(mk(b"Sec-WebSocket-Extensions"), b"permessage-deflate"),],  #220 (line in Coconut source)
+            talk)  #221 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(client, None, lambda: {"T": lambda: T, "IO": lambda: IO})  #145 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(client, None, lambda: {"T": lambda: T, "IO": lambda: IO})  #215 (line in Coconut source)
 
 
-    squeezer = zlib.compressobj(wbits=-15)  #148 (line in Coconut source)
-    unsqueezer = zlib.decompressobj(-15)  #149 (line in Coconut source)
-
-    @_coconut_tco  #151 (line in Coconut source)
-    def squeezed(text: bytes) -> Message:  #151 (line in Coconut source)
-        return _coconut_tail_call_of(Data)(Text((squeezer.compress(text) + squeezer.flush(zlib.Z_SYNC_FLUSH)).removesuffix(b"\0\0\xff\xff")), True)  #152 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(squeezed, None, lambda: {"bytes": lambda: bytes, "Message": lambda: Message})  #151 (line in Coconut source)
-
-
-    @do  #154 (line in Coconut source)
-    async def talk(connection: Connection) -> IO[T.Any]:  #155 (line in Coconut source)
-        await send(connection, squeezed(b"hello " * 100))  #156 (line in Coconut source)
-        await send(connection, squeezed(b"hello " * 100))  #157 (line in Coconut source)
-        first = await receive(connection)  #158 (line in Coconut source)
-        second = await receive(connection)  #159 (line in Coconut source)
-        await send(connection, squeezed(b"x" * 1000000))  #160 (line in Coconut source)
-        ended = await try_(receive(connection))  #161 (line in Coconut source)
-        return pure((first, second, ended))  #162 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, lambda: {"Connection": lambda: Connection, "IO": lambda: IO, "T": lambda: T})  #154 (line in Coconut source)
-
-
-    first, second, ended = connected(compressing, echo, client)  #164 (line in Coconut source)
-    texts = [unsqueezer.decompress(m.message.payload + b"\0\0\xff\xff") for m in (first, second)]  #165 (line in Coconut source)
-    assert (  #166 (line in Coconut source)
-        texts == [b"hello " * 100,] * 2 and first.rsv1 and len(second.message.payload) < len(first.message.payload) < 30)  #167 (line in Coconut source)
-    assert (isinstance)(ended, Left)  #169 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_compression)  #138 (line in Coconut source)
-
-
-def test_options() -> None:  #172 (line in Coconut source)
-    strict = ConnectionOptions(connectionStrictUnicode=True)  #173 (line in Coconut source)
-    outcome = (unIO)(newEmptyMVar)  #174 (line in Coconut source)
-
-    @do  #176 (line in Coconut source)
-    async def server(pending: PendingConnection) -> IO[T.Any]:  #177 (line in Coconut source)
-        connection = await acceptRequest(pending)  #178 (line in Coconut source)
-        return (bind)(try_(receive(connection)), _coconut_partial(putMVar, outcome))  #179 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(server, None, lambda: {"PendingConnection": lambda: PendingConnection, "IO": lambda: IO, "T": lambda: T})  #176 (line in Coconut source)
-
-
-    def outcome_of(sent: T.Any) -> _coconut.typing.Callable[[Connection], IO[T.Any]]:  #181 (line in Coconut source)
-        return lambda connection: (seqM)(sendTextData(connection, sent), takeMVar(outcome))  #182 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(outcome_of, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "Connection": lambda: Connection, "IO": lambda: IO})  #181 (line in Coconut source)
-
-
-    found = run(server, outcome_of(b"\xff"), strict)  #184 (line in Coconut source)
-    assert (isinstance)(found, Left) and (isinstance)(found.x, UnicodeException)  #185 (line in Coconut source)
-    small = ConnectionOptions(connectionFramePayloadSizeLimit=AtMost(10))  #186 (line in Coconut source)
-    too_large = run(server, outcome_of("x" * 11), small)  #187 (line in Coconut source)
-    assert (isinstance)(too_large, Left) and (isinstance)(too_large.x, ParseException)  #188 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_options)  #172 (line in Coconut source)
-
-
-def test_ping_pong() -> None:  #191 (line in Coconut source)
-    @do  #192 (line in Coconut source)
-    async def server(pending: PendingConnection) -> IO[T.Any]:  #193 (line in Coconut source)
-        connection = await acceptRequest(pending)  #194 (line in Coconut source)
-# (the client doesn't receive, so it doesn't answer)
-        return (  #196 (line in Coconut source)
-            (bind)(  #198 (line in Coconut source)
-            try_(withPingPong(PingPongOptions(1, 1), connection, _coconut_base_compose(receiveDataMessage, (forever, 0, False)))),  #197 (line in Coconut source)
-            _coconut_partial(putMVar, outcome)))  #198 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(server, None, lambda: {"PendingConnection": lambda: PendingConnection, "IO": lambda: IO, "T": lambda: T})  #192 (line in Coconut source)
-
-
-    outcome = (unIO)(newEmptyMVar)  #201 (line in Coconut source)
-    found = run(server, const(takeMVar(outcome)))  #202 (line in Coconut source)
-    assert (isinstance)(found, Left) and (isinstance)(found.x, PongTimeout)  #203 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ping_pong)  #191 (line in Coconut source)
-
-
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #206 (line in Coconut source)
-
-@do  #206 (line in Coconut source)
-async def with_server(app: ServerApp, client: _coconut.typing.Callable[[int], IO[_coconut_typevar_A_2]]) -> IO[_coconut_typevar_A_2]:  #207 (line in Coconut source)
-    sock = await makeListenSocket("127.0.0.1", 0)  #208 (line in Coconut source)
-    port = sock.getsockname()[1]  #209 (line in Coconut source)
-    sock.close()  #210 (line in Coconut source)
-    return withAsync(runServer("127.0.0.1", port, app), lambda _: (seqM)(threadDelay(200000), client(port)))  #211 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_server)  #206 (line in Coconut source)
-
-
-def test_server() -> None:  #214 (line in Coconut source)
-    @do  #215 (line in Coconut source)
-    async def talk(connection: Connection) -> IO[str]:  #216 (line in Coconut source)
-        await sendTextData(connection, "over TCP")  #217 (line in Coconut source)
-        return receiveData(str, connection)  #218 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, lambda: {"Connection": lambda: Connection, "IO": lambda: IO, "str": lambda: str})  #215 (line in Coconut source)
-
-
-    assert unIO(with_server(echo, lambda port: replicateM(3, runClient("127.0.0.1", port, "/", talk)))) == ["over TCP",] * 3  #220 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_server)  #214 (line in Coconut source)
-
-
-def test_wai() -> None:  #223 (line in Coconut source)
-    import http.client  #224 (line in Coconut source)
+    squeezer = zlib.compressobj(wbits=-15)  #223 (line in Coconut source)
+    unsqueezer = zlib.decompressobj(-15)  #224 (line in Coconut source)
 
     @_coconut_tco  #226 (line in Coconut source)
-    def leaving(err: ConnectionException) -> IO[T.Any]:  #226 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(())  #226 (line in Coconut source)
+    def squeezed(text: bytes) -> Message:  #226 (line in Coconut source)
+        return _coconut_tail_call_of(Data)(  #227 (line in Coconut source)
+            Text((  #228 (line in Coconut source)
+                    squeezer.compress(text) + squeezer.flush(zlib.Z_SYNC_FLUSH)  #230 (line in Coconut source)
+                ).removesuffix(b"\0\0\xff\xff")),  #231 (line in Coconut source)
+            True)  #233 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(squeezed, None, lambda: {"bytes": lambda: bytes, "Message": lambda: Message})  #226 (line in Coconut source)
+
+
+    @do  #236 (line in Coconut source)
+    async def talk(connection: Connection) -> IO[T.Any]:  #237 (line in Coconut source)
+        await send(connection, squeezed(b"hello " * 100))  #238 (line in Coconut source)
+        await send(connection, squeezed(b"hello " * 100))  #239 (line in Coconut source)
+        first = await receive(connection)  #240 (line in Coconut source)
+        second = await receive(connection)  #241 (line in Coconut source)
+        await send(connection, squeezed(b"x" * 1000000))  #242 (line in Coconut source)
+        ended = await try_(receive(connection))  #243 (line in Coconut source)
+        return pure((first, second, ended))  #244 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, lambda: {"Connection": lambda: Connection, "IO": lambda: IO, "T": lambda: T})  #236 (line in Coconut source)
+
+
+    first, second, ended = connected(compressing, echo, client)  #246 (line in Coconut source)
+    texts = [  #247 (line in Coconut source)
+        unsqueezer.decompress(m.message.payload + b"\0\0\xff\xff")  #248 (line in Coconut source)
+        for m in (first, second)]  #249 (line in Coconut source)
+    assert (  #251 (line in Coconut source)
+        texts == [b"hello " * 100,] * 2  #252 (line in Coconut source)
+        and first.rsv1  #253 (line in Coconut source)
+        and len(second.message.payload) < len(first.message.payload) < 30)  #254 (line in Coconut source)
+    assert (isinstance)(ended, Left)  #256 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_compression)  #206 (line in Coconut source)
+
+
+def test_options() -> None:  #259 (line in Coconut source)
+    strict = ConnectionOptions(connectionStrictUnicode=True)  #260 (line in Coconut source)
+    outcome = (unIO)(newEmptyMVar)  #261 (line in Coconut source)
+
+    @do  #263 (line in Coconut source)
+    async def server(pending: PendingConnection) -> IO[T.Any]:  #264 (line in Coconut source)
+        connection = await acceptRequest(pending)  #265 (line in Coconut source)
+        return (bind)(try_(receive(connection)), _coconut_partial(putMVar, outcome))  #266 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(server, None, lambda: {"PendingConnection": lambda: PendingConnection, "IO": lambda: IO, "T": lambda: T})  #263 (line in Coconut source)
+
+
+    def outcome_of(sent: T.Any) -> _coconut.typing.Callable[[Connection], IO[T.Any]]:  #268 (line in Coconut source)
+        return lambda connection: (seqM)(sendTextData(connection, sent), takeMVar(outcome))  #269 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(outcome_of, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "Connection": lambda: Connection, "IO": lambda: IO})  #268 (line in Coconut source)
+
+
+    found = run(server, outcome_of(b"\xff"), strict)  #271 (line in Coconut source)
+    assert (isinstance)(found, Left) and (isinstance)(found.x, UnicodeException)  #272 (line in Coconut source)
+    small = ConnectionOptions(connectionFramePayloadSizeLimit=AtMost(10))  #273 (line in Coconut source)
+    too_large = run(server, outcome_of("x" * 11), small)  #274 (line in Coconut source)
+    assert (isinstance)(too_large, Left) and (isinstance)(too_large.x, ParseException)  #275 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_options)  #259 (line in Coconut source)
+
+
+def test_ping_pong() -> None:  #278 (line in Coconut source)
+    @do  #279 (line in Coconut source)
+    async def server(pending: PendingConnection) -> IO[T.Any]:  #280 (line in Coconut source)
+        connection = await acceptRequest(pending)  #281 (line in Coconut source)
+# (the client doesn't receive, so it doesn't answer)
+        return (  #283 (line in Coconut source)
+            (bind)(  #289 (line in Coconut source)
+            try_(  #284 (line in Coconut source)
+                withPingPong(  #285 (line in Coconut source)
+                    PingPongOptions(1, 1), connection, _coconut_base_compose(receiveDataMessage, (forever, 0, False)))),  #286 (line in Coconut source)
+            _coconut_partial(putMVar, outcome)))  #289 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(server, None, lambda: {"PendingConnection": lambda: PendingConnection, "IO": lambda: IO, "T": lambda: T})  #279 (line in Coconut source)
+
+
+    outcome = (unIO)(newEmptyMVar)  #292 (line in Coconut source)
+    found = run(server, const(takeMVar(outcome)))  #293 (line in Coconut source)
+    assert (isinstance)(found, Left) and (isinstance)(found.x, PongTimeout)  #294 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ping_pong)  #278 (line in Coconut source)
+
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #297 (line in Coconut source)
+
+@do  #297 (line in Coconut source)
+async def with_server(app: ServerApp, client: _coconut.typing.Callable[[int], IO[_coconut_typevar_A_2]]) -> IO[_coconut_typevar_A_2]:  #298 (line in Coconut source)
+    sock = await makeListenSocket("127.0.0.1", 0)  #299 (line in Coconut source)
+    port = sock.getsockname()[1]  #300 (line in Coconut source)
+    sock.close()  #301 (line in Coconut source)
+    return withAsync(  #302 (line in Coconut source)
+        runServer("127.0.0.1", port, app), lambda _: (seqM)(threadDelay(200000), client(port)))  #303 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_server)  #297 (line in Coconut source)
+
+
+def test_server() -> None:  #307 (line in Coconut source)
+    @do  #308 (line in Coconut source)
+    async def talk(connection: Connection) -> IO[str]:  #309 (line in Coconut source)
+        await sendTextData(connection, "over TCP")  #310 (line in Coconut source)
+        return receiveData(str, connection)  #311 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, lambda: {"Connection": lambda: Connection, "IO": lambda: IO, "str": lambda: str})  #308 (line in Coconut source)
+
+
+    assert (  #313 (line in Coconut source)
+        unIO(  #314 (line in Coconut source)
+            with_server(  #315 (line in Coconut source)
+                echo, lambda port: replicateM(3, runClient("127.0.0.1", port, "/", talk))))  #316 (line in Coconut source)
+        == ["over TCP",] * 3)  #319 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_server)  #307 (line in Coconut source)
+
+
+def test_wai() -> None:  #323 (line in Coconut source)
+    import http.client  #324 (line in Coconut source)
+
+    @_coconut_tco  #326 (line in Coconut source)
+    def leaving(err: ConnectionException) -> IO[T.Any]:  #326 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(())  #326 (line in Coconut source)
 
 # (withApplication throws whatever the application does)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(leaving, None, lambda: {"ConnectionException": lambda: ConnectionException, "IO": lambda: IO, "T": lambda: T})  #226 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(leaving, None, lambda: {"ConnectionException": lambda: ConnectionException, "IO": lambda: IO, "T": lambda: T})  #326 (line in Coconut source)
 
 
-    app = websocketsOr(  #229 (line in Coconut source)
-        defaultConnectionOptions,  #230 (line in Coconut source)
-        lambda pending: handle(leaving, echo(pending)),  #231 (line in Coconut source)
-        lambda _, respond: respond(responseLBS(status200, [], b"a page")))  #232 (line in Coconut source)
+    app = websocketsOr(  #329 (line in Coconut source)
+        defaultConnectionOptions,  #330 (line in Coconut source)
+        lambda pending: handle(leaving, echo(pending)),  #331 (line in Coconut source)
+        lambda _, respond: respond(responseLBS(status200, [], b"a page")))  #332 (line in Coconut source)
 
-    def get(port: int) -> bytes:  #235 (line in Coconut source)
-        connection = http.client.HTTPConnection("127.0.0.1", port)  #236 (line in Coconut source)
-        try:  #237 (line in Coconut source)
-            connection.request("GET", "/")  #238 (line in Coconut source)
-            return connection.getresponse().read()  #239 (line in Coconut source)
-        finally:  #240 (line in Coconut source)
-            connection.close()  #241 (line in Coconut source)
+    def get(port: int) -> bytes:  #335 (line in Coconut source)
+        connection = http.client.HTTPConnection("127.0.0.1", port)  #336 (line in Coconut source)
+        try:  #337 (line in Coconut source)
+            connection.request("GET", "/")  #338 (line in Coconut source)
+            return connection.getresponse().read()  #339 (line in Coconut source)
+        finally:  #340 (line in Coconut source)
+            connection.close()  #341 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(get, None, lambda: {"int": lambda: int, "bytes": lambda: bytes})  #235 (line in Coconut source)
-
-
-    @do  #243 (line in Coconut source)
-    async def client(port: int) -> IO[T.Any]:  #244 (line in Coconut source)
-        text = await runClient("127.0.0.1", port, "/", lambda connection:  #245 (line in Coconut source)
-            ((seqM)(sendTextData(connection, "over Warp"), receiveData(str, connection))))  #246 (line in Coconut source)
-        return IO(lambda: (text, get(port)))  #248 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(get, None, lambda: {"int": lambda: int, "bytes": lambda: bytes})  #335 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(client, None, lambda: {"int": lambda: int, "IO": lambda: IO, "T": lambda: T})  #243 (line in Coconut source)
+    @do  #343 (line in Coconut source)
+    async def client(port: int) -> IO[T.Any]:  #344 (line in Coconut source)
+        text = await runClient("127.0.0.1", port, "/", lambda connection:  #345 (line in Coconut source)
+            ((seqM)(sendTextData(connection, "over Warp"), receiveData(str, connection))))  #346 (line in Coconut source)
+        return IO(lambda: (text, get(port)))  #348 (line in Coconut source)
 
 
-    assert unIO(withApplication(pure(app), client)) == ("over Warp", b"a page")  #250 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(client, None, lambda: {"int": lambda: int, "IO": lambda: IO, "T": lambda: T})  #343 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_wai)  #223 (line in Coconut source)
+
+    assert unIO(withApplication(pure(app), client)) == ("over Warp", b"a page")  #350 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_wai)  #323 (line in Coconut source)

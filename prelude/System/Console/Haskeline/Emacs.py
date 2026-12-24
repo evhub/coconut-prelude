@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xae68903b
+# __coconut_hash__ = 0xf7d4e0ec
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/Emacs.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -255,69 +255,70 @@ controlActions: KeyMap[_coconut.typing.Callable[[InsertMode], CmdM[InsertMode]]]
     metaChar("l"): change(_coconut_lambda_partial(modifyWord, _coconut_lambda_partial(mapBaseChars, ((lambda _coconut_obj: _coconut_obj.lower()) if TYPE_CHECKING else _coconut.operator.methodcaller("lower"))))),  #142 (line in Coconut source)
     metaChar("u"): change(_coconut_lambda_partial(modifyWord, _coconut_lambda_partial(mapBaseChars, ((lambda _coconut_obj: _coconut_obj.upper()) if TYPE_CHECKING else _coconut.operator.methodcaller("upper"))))),  #143 (line in Coconut source)
     ctrlChar("_"): commandUndo,  #144 (line in Coconut source)
-    ctrlChar("x"): try_(keyMap({ctrlChar("u"): commandUndo, simpleKey(KillLine()): commandUndo})),  #145 (line in Coconut source)
-    ctrlChar("t"): change(transposeChars),  #146 (line in Coconut source)
-    ctrlChar("p"): historyBack,  #147 (line in Coconut source)
-    ctrlChar("n"): historyForward,  #148 (line in Coconut source)
-    metaChar("<"): historyStart,  #149 (line in Coconut source)
-    metaChar(">"): historyEnd,  #150 (line in Coconut source)
-    simpleKey(Home()): change(moveToStart),  #151 (line in Coconut source)
-    simpleKey(End()): change(moveToEnd),  #152 (line in Coconut source)
-    ctrlChar("w"): killFromHelper(SimpleMove(bigWordLeft)),  #153 (line in Coconut source)
-    metaKey(simpleKey(Backspace())): killFromHelper(SimpleMove(wordLeft)),  #154 (line in Coconut source)
-    metaChar("d"): killFromHelper(SimpleMove(wordRight)),  #155 (line in Coconut source)
-    ctrlChar("k"): killFromHelper(SimpleMove(moveToEnd)),  #156 (line in Coconut source)
-    simpleKey(KillLine()): killFromHelper(SimpleMove(moveToStart)),  #157 (line in Coconut source)
-    ctrlChar("y"): rotatePaste})  #158 (line in Coconut source)
+    ctrlChar("x"): try_(  #145 (line in Coconut source)
+        keyMap({ctrlChar("u"): commandUndo, simpleKey(KillLine()): commandUndo})),  #146 (line in Coconut source)
+    ctrlChar("t"): change(transposeChars),  #148 (line in Coconut source)
+    ctrlChar("p"): historyBack,  #149 (line in Coconut source)
+    ctrlChar("n"): historyForward,  #150 (line in Coconut source)
+    metaChar("<"): historyStart,  #151 (line in Coconut source)
+    metaChar(">"): historyEnd,  #152 (line in Coconut source)
+    simpleKey(Home()): change(moveToStart),  #153 (line in Coconut source)
+    simpleKey(End()): change(moveToEnd),  #154 (line in Coconut source)
+    ctrlChar("w"): killFromHelper(SimpleMove(bigWordLeft)),  #155 (line in Coconut source)
+    metaKey(simpleKey(Backspace())): killFromHelper(SimpleMove(wordLeft)),  #156 (line in Coconut source)
+    metaChar("d"): killFromHelper(SimpleMove(wordRight)),  #157 (line in Coconut source)
+    ctrlChar("k"): killFromHelper(SimpleMove(moveToEnd)),  #158 (line in Coconut source)
+    simpleKey(KillLine()): killFromHelper(SimpleMove(moveToStart)),  #159 (line in Coconut source)
+    ctrlChar("y"): rotatePaste})  #160 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #131 (line in Coconut source)
 
 
-@_coconut_tco  #162 (line in Coconut source)
-def _delete_or_end(im: InsertMode) -> CmdM[Maybe[str]]:  #162 (line in Coconut source)
-    """What ctrl-d does: delete a character, or, if there aren't any and it isn't held down, end the input."""  #163 (line in Coconut source)
-    if im == emptyIM:  #164 (line in Coconut source)
-        return _coconut_tail_call_of(Result)(Nothing())  #164 (line in Coconut source)
-    return _coconut_tail_call_of(change(deleteNext)(im).__bind__)(_just_delete)  #164 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
+def _delete_or_end(im: InsertMode) -> CmdM[Maybe[str]]:  #164 (line in Coconut source)
+    """What ctrl-d does: delete a character, or, if there aren't any and it isn't held down, end the input."""  #165 (line in Coconut source)
+    if im == emptyIM:  #166 (line in Coconut source)
+        return _coconut_tail_call_of(Result)(Nothing())  #166 (line in Coconut source)
+    return _coconut_tail_call_of(change(deleteNext)(im).__bind__)(_just_delete)  #166 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_delete_or_end)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_delete_or_end)  #164 (line in Coconut source)
 
 
-@_coconut_tco  #167 (line in Coconut source)
-def _just_delete(im: InsertMode) -> CmdM[Maybe[str]]:  #167 (line in Coconut source)
-    return _coconut_tail_call_of(keyChoiceCmd([  #167 (line in Coconut source)
-        keyMap({ctrlChar("d"): (_coconut_op_U3e_U3d_U3e)(change(deleteNext), _just_delete)}),  #168 (line in Coconut source)
-        _emacs_keys])  #169 (line in Coconut source)
-        )(im)  #170 (line in Coconut source)
+@_coconut_tco  #169 (line in Coconut source)
+def _just_delete(im: InsertMode) -> CmdM[Maybe[str]]:  #169 (line in Coconut source)
+    return _coconut_tail_call_of(keyChoiceCmd([  #169 (line in Coconut source)
+        keyMap({ctrlChar("d"): (_coconut_op_U3e_U3d_U3e)(change(deleteNext), _just_delete)}),  #170 (line in Coconut source)
+        _emacs_keys])  #171 (line in Coconut source)
+        )(im)  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_just_delete)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_just_delete)  #169 (line in Coconut source)
 
 
-@_coconut_tco  #173 (line in Coconut source)
-def emacsCommands(im: InsertMode) -> CmdM[Maybe[str]]:  #173 (line in Coconut source)
+@_coconut_tco  #175 (line in Coconut source)
+def emacsCommands(im: InsertMode) -> CmdM[Maybe[str]]:  #175 (line in Coconut source)
     """
     emacsCommands :: InputKeyCmd InsertMode (Maybe String)
-    """  #176 (line in Coconut source)
-    return _coconut_tail_call_of(keyChoiceCmd([_emacs_keys,]))(im)  #177 (line in Coconut source)
+    """  #178 (line in Coconut source)
+    return _coconut_tail_call_of(keyChoiceCmd([_emacs_keys,]))(im)  #179 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(emacsCommands)  #173 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(emacsCommands)  #175 (line in Coconut source)
 
 
-_emacs_keys: KeyMap[_coconut.typing.Callable[[InsertMode], CmdM[Maybe[str]]]] = choiceCmd([  #180 (line in Coconut source)
-    doAfter(choiceCmd([simpleActions, controlActions]), emacsCommands),  #181 (line in Coconut source)
-    keyMap({simpleChar("\n"): finish, ctrlChar("d"): _delete_or_end})])  #182 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #180 (line in Coconut source)
+_emacs_keys: KeyMap[_coconut.typing.Callable[[InsertMode], CmdM[Maybe[str]]]] = choiceCmd([  #182 (line in Coconut source)
+    doAfter(choiceCmd([simpleActions, controlActions]), emacsCommands),  #183 (line in Coconut source)
+    keyMap({simpleChar("\n"): finish, ctrlChar("d"): _delete_or_end})])  #184 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #182 (line in Coconut source)
 
 
-__all__ = [  #186 (line in Coconut source)
-    "wordRight",  #187 (line in Coconut source)
-    "wordLeft",  #188 (line in Coconut source)
-    "bigWordLeft",  #189 (line in Coconut source)
-    "modifyWord",  #190 (line in Coconut source)
-    "capitalize",  #191 (line in Coconut source)
-    "rotatePaste",  #192 (line in Coconut source)
-    "simpleActions",  #193 (line in Coconut source)
-    "controlActions",  #194 (line in Coconut source)
-    "emacsCommands"]  #195 (line in Coconut source)
+__all__ = [  #188 (line in Coconut source)
+    "wordRight",  #189 (line in Coconut source)
+    "wordLeft",  #190 (line in Coconut source)
+    "bigWordLeft",  #191 (line in Coconut source)
+    "modifyWord",  #192 (line in Coconut source)
+    "capitalize",  #193 (line in Coconut source)
+    "rotatePaste",  #194 (line in Coconut source)
+    "simpleActions",  #195 (line in Coconut source)
+    "controlActions",  #196 (line in Coconut source)
+    "emacsCommands"]  #197 (line in Coconut source)

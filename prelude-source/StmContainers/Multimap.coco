@@ -124,7 +124,9 @@ def unfoldlM[K, V](m: Multimap[K, V]) -> UnfoldlM[STM, (K; V)] =
     """
     unfoldlM :: Multimap key value -> UnfoldlM STM (key, value)
     """
-    _Map.unfoldlM(m._map).__bind__(found => _Set.unfoldlM(found[1]).__fmap__(value => (found[0], value)))
+    _Map.unfoldlM(m._map).__bind__(
+        found => _Set.unfoldlM(found[1]).__fmap__(value => (found[0], value))
+    )
 
 
 def unfoldlMKeys[K](m: Multimap[K, T.Any]) -> UnfoldlM[STM, K] =
@@ -138,14 +140,20 @@ def unfoldlMByKey[K, V](key: K, m: Multimap[K, V]) -> UnfoldlM[STM, V] =
     """
     unfoldlMByKey :: Hashable key => key -> Multimap key value -> UnfoldlM STM value
     """
-    UnfoldlM((step, acc) => lookupByKey(key, m).__bind__(maybe$(pure(acc), s => _Set.unfoldlM(s).run(step, acc))))
+    UnfoldlM(
+        (step, acc) => lookupByKey(key, m).__bind__(
+            maybe$(pure(acc), s => _Set.unfoldlM(s).run(step, acc))
+        )
+    )
 
 
 def listT[K, V](m: Multimap[K, V]) -> ListT[STM, (K; V)] =
     """
     listT :: Multimap key value -> ListT STM (key, value)
     """
-    _Map.listT(m._map).__bind__(found => _Set.listT(found[1]).__fmap__(value => (found[0], value)))
+    _Map.listT(m._map).__bind__(
+        found => _Set.listT(found[1]).__fmap__(value => (found[0], value))
+    )
 
 
 def listTKeys[K](m: Multimap[K, T.Any]) -> ListT[STM, K] =

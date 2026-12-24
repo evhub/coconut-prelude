@@ -74,7 +74,9 @@ data WatchManager(config: WatchConfig, listen: _Listen, shared: (_Queue; Async[T
 #: -- the operating system's way if there's one, or else looking twice a
 #: --  second, and one thread for all of the actions; if one raises an
 #: --  exception, prints it
-defaultConfig: WatchConfig = WatchConfig(WatchModeOS() if _Linux.available else WatchModePoll(500000))
+defaultConfig: WatchConfig = WatchConfig(
+    WatchModeOS() if _Linux.available else WatchModePoll(500000)
+)
 
 
 @do
@@ -93,7 +95,9 @@ case def _listener:
     case(WatchModePoll(interval)) = _Polling.listen$(interval)
     case(WatchModeOS() if _Linux.available) = _Linux.listen
     case(WatchModeOS()):
-        raise OSError("fsnotify: this operating system can't tell of changes; use WatchModePoll")
+        raise OSError(
+            "fsnotify: this operating system can't tell of changes; use WatchModePoll"
+        )
 
 
 @do
@@ -143,10 +147,16 @@ def withManager[A](body: WatchManager -> IO[A]) -> IO[A] =
 
 @do
 async def _listen(
-    recursive: bool, manager: WatchManager, path: str, wanted: ActionPredicate, callback: Action
+    recursive: bool,
+    manager: WatchManager,
+    path: str,
+    wanted: ActionPredicate,
+    callback: Action,
 ) -> IO[StopListening]:
     """Watches a directory; the result only stops it once, whoever does it."""
-    stop = await manager.listen(recursive, path, e => callback(e) if wanted(e) else pure(()))
+    stop = await manager.listen(
+        recursive, path, e => callback(e) if wanted(e) else pure(())
+    )
     once = await newMVar(stop)
     stop_once: StopListening = join(swapMVar(once, pure(())))
     await modifyMVar_(manager.stops, stops => pure([stop_once, *stops]))
@@ -155,30 +165,48 @@ async def _listen(
     )))
 
 
-def _queued(queue: _Queue, action: Action) -> Action = event => writeChan(queue, (action, event))
+def _queued(queue: _Queue, action: Action) -> Action = event => writeChan(
+    queue, (action, event)
+)
 
 
 @do
 async def _run(
-    recursive: bool, manager: WatchManager, path: str, wanted: ActionPredicate, action: Action
+    recursive: bool,
+    manager: WatchManager,
+    path: str,
+    wanted: ActionPredicate,
+    action: Action,
 ) -> IO[StopListening]:
     """Watches a directory, running the action in the right thread."""
-    handled: Action = event => handleAny(manager.config.confOnHandlerException, action(event))
+    handled: Action = event => handleAny(
+        manager.config.confOnHandlerException, action(event)
+    )
     if manager.config.confThreadingMode == ThreadPerEvent():
         return _listen(
-            recursive, manager, path, wanted, event => void(asyncWithUnmask(unmask => unmask(handled(event))))
+            recursive,
+            manager,
+            path,
+            wanted,
+            event => void(asyncWithUnmask(unmask => unmask(handled(event)))),
         )
     if manager.shared is not None:
         shared_queue, _ = manager.shared
         return _listen(recursive, manager, path, wanted, _queued(shared_queue, handled))
     queue, thread = await _worker()
-    stop = await (_listen(recursive, manager, path, wanted, _queued(queue, handled)) `onException` cancel(thread))
+    stop = await (
+        _listen(recursive, manager, path, wanted, _queued(queue, handled))
+        `onException` cancel(thread)
+    )
     await modifyMVar_(manager.stops, stops => pure([*stops, cancel(thread)]))
     return IO.__pure__(stop.__bind__(_ => cancel(thread)))
 
 
 def watchDirChan(
-    manager: WatchManager, path: str, wanted: ActionPredicate, chan: Chan[Event]
+    manager: WatchManager,
+    path: str,
+    wanted: ActionPredicate,
+    chan: Chan[Event],
 ) -> IO[StopListening] =
     """
     watchDirChan :: WatchManager -> FilePath -> ActionPredicate -> EventChannel -> IO StopListening
@@ -188,7 +216,10 @@ def watchDirChan(
 
 
 def watchTreeChan(
-    manager: WatchManager, path: str, wanted: ActionPredicate, chan: Chan[Event]
+    manager: WatchManager,
+    path: str,
+    wanted: ActionPredicate,
+    chan: Chan[Event],
 ) -> IO[StopListening] =
     """
     watchTreeChan :: WatchManager -> FilePath -> ActionPredicate -> EventChannel -> IO StopListening
@@ -197,7 +228,12 @@ def watchTreeChan(
     mask_(_listen(True, manager, path, wanted, writeChan$(chan)))
 
 
-def watchDir(manager: WatchManager, path: str, wanted: ActionPredicate, action: Action) -> IO[StopListening] =
+def watchDir(
+    manager: WatchManager,
+    path: str,
+    wanted: ActionPredicate,
+    action: Action,
+) -> IO[StopListening] =
     """
     watchDir :: WatchManager -> FilePath -> ActionPredicate -> Action -> IO StopListening
     -- runs the action for each of the wanted events about what's right in a
@@ -206,7 +242,12 @@ def watchDir(manager: WatchManager, path: str, wanted: ActionPredicate, action: 
     mask_(_run(False, manager, path, wanted, action))
 
 
-def watchTree(manager: WatchManager, path: str, wanted: ActionPredicate, action: Action) -> IO[StopListening] =
+def watchTree(
+    manager: WatchManager,
+    path: str,
+    wanted: ActionPredicate,
+    action: Action,
+) -> IO[StopListening] =
     """
     watchTree :: WatchManager -> FilePath -> ActionPredicate -> Action -> IO StopListening
     -- like watchDir, for everything in the directory at any depth

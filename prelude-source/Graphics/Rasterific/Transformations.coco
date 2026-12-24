@@ -11,7 +11,12 @@ from prelude.Linear.V2 import V2
 
 
 data Transformation(
-    transformA: float, transformC: float, transformE: float, transformB: float, transformD: float, transformF: float
+    transformA: float,
+    transformC: float,
+    transformE: float,
+    transformB: float,
+    transformD: float,
+    transformF: float,
 ):
     """
     data Transformation = Transformation
@@ -120,7 +125,12 @@ def inverseTransformation(trans: Transformation) -> Maybe[Transformation]:
     a, c, e, b, d, f = tuple(trans)
     det = a * d - b * c
     return nothing if det == 0 else Just(Transformation(
-        d / det, -c / det, (c * f - e * d) / det, -b / det, a / det, (e * b - a * f) / det
+        d / det,
+        -c / det,
+        (c * f - e * d) / det,
+        -b / det,
+        a / det,
+        (e * b - a * f) / det,
     ))
 
 

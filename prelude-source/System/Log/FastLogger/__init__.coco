@@ -84,7 +84,9 @@ case def newFastLogger:
     case(LogStdout(size)) = \fmap(_logger, newStdoutLoggerSet(size))
     case(LogStderr(size)) = \fmap(_logger, newStderrLoggerSet(size))
     case(LogFileNoRotate(path, size)) = \fmap(_logger, newFileLoggerSet(size, path))
-    case(LogCallback(callback, flush)) = IO.__pure__((msg => callback(msg) `seqM` flush, IO.__pure__(())))
+    case(LogCallback(callback, flush)) = IO.__pure__(
+        (msg => callback(msg) `seqM` flush, IO.__pure__(()))
+    )
     case(LogFile(spec, size)) = _rotating(spec, size)
     case(LogFileTimedRotate(spec, size)) = _timed_rotating(spec, size)
 
@@ -120,7 +122,11 @@ def _timed(getTime: IO[FormattedTime], made: _Made) -> (TimedFastLogger; IO[Unit
         \log, close = made
 
 
-def withTimedFastLogger[A](getTime: IO[FormattedTime], kind: LogType, use: TimedFastLogger -> IO[A]) -> IO[A] =
+def withTimedFastLogger[A](
+    getTime: IO[FormattedTime],
+    kind: LogType,
+    use: TimedFastLogger -> IO[A],
+) -> IO[A] =
     """
     withTimedFastLogger :: IO FormattedTime -> LogType -> (TimedFastLogger -> IO a) -> IO a
     """
@@ -141,14 +147,22 @@ async def _rotating(spec: FileLogSpec, size: BufSize) -> IO[_Made]:
     async def push(msg: T.Any) -> IO[Unit]:
         n = await atomicModifyIORef(left, n => (n - 1, n - 1))
         await pushLogStr(logs, msg)
-        return _unless_busy(lock, _rotate_if_large(logs, spec, left)) if n <= 0 else pure(())
+        return (
+            _unless_busy(lock, _rotate_if_large(logs, spec, left))
+            if n <= 0
+            else pure(())
+        )
 
     return pure((push, rmLoggerSet(logs)))
 
 
 def _unless_busy(lock: MVar[Unit], action: IO[Unit]) -> IO[Unit] =
     """Runs an action, unless another thread is doing that already."""
-    bracket(tryTakeMVar(lock), maybe$(IO.__pure__(()), putMVar$(lock)), maybe$(IO.__pure__(()), _ => action))
+    bracket(
+        tryTakeMVar(lock),
+        maybe$(IO.__pure__(()), putMVar$(lock)),
+        maybe$(IO.__pure__(()), _ => action),
+    )
 
 
 def _size_of(path: str) -> Maybe[int]:
@@ -159,13 +173,21 @@ def _size_of(path: str) -> Maybe[int]:
 
 
 @do
-async def _rotate_if_large(logs: LoggerSet, spec: FileLogSpec, left: IORef[int]) -> IO[Unit]:
+async def _rotate_if_large(
+    logs: LoggerSet,
+    spec: FileLogSpec,
+    left: IORef[int],
+) -> IO[Unit]:
     limit = spec.log_file_size
     size = await IO(() => _size_of(spec.log_file))
     is_large = size `isinstance` Just and size.x > limit
     await when(is_large, rotate(spec) `seqM` renewLoggerSet(logs))
     return writeIORef(left, (
-        1000000 if size `isinstance` Nothing else limit // 200 if is_large else (limit - size.x) // 200
+        1000000
+        if size `isinstance` Nothing
+        else limit // 200
+        if is_large
+        else (limit - size.x) // 200
     ))
 
 
@@ -182,18 +204,26 @@ async def _timed_rotating(spec: TimedFileLogSpec, size: BufSize) -> IO[_Made]:
         now = await getTime
         before = await atomicModifyIORef(latest, before => (now, before))
         same = spec.timed_same_timeframe(before, now)
-        await when(not same, _change_file(spec, prefixTime(now, spec.timed_log_file), current))
+        await when(
+            not same, _change_file(spec, prefixTime(now, spec.timed_log_file), current)
+        )
         return pushLogStr(logs, msg)
 
     return pure((push, rmLoggerSet(logs)))
 
 
 @do
-async def _change_file(spec: TimedFileLogSpec, path: str, current: MVar[LoggerSet]) -> IO[Unit]:
+async def _change_file(
+    spec: TimedFileLogSpec,
+    path: str,
+    current: MVar[LoggerSet],
+) -> IO[Unit]:
     # (logger sets with the same buffer only differ in the path that they open a file at)
     old = await bracket(
         tryTakeMVar(current),
-        maybe$(IO.__pure__(()), logs => putMVar(current, replaceLoggerSet(logs, path)[0])),
+        maybe$(
+            IO.__pure__(()), logs => putMVar(current, replaceLoggerSet(logs, path)[0])
+        ),
         maybe$(IO.__pure__(nothing), logs => (
             renewLoggerSet(replaceLoggerSet(logs, path)[0]) `seqM` IO.__pure__(logs.path)
         )),

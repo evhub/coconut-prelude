@@ -29,7 +29,9 @@ data Of[A, B](elem: A, rest: B):
     def __mappend__(self, other: Of[T.Any, T.Any]) -> Of[T.Any, T.Any] =
         Of(mappend(self.elem, other.elem), mappend(self.rest, other.rest))
 
-    def __bimap__[C, D](self, f: A -> C, g: B -> D) -> Of[C, D] = Of(f(self.elem), g(self.rest))
+    def __bimap__[C, D](self, f: A -> C, g: B -> D) -> Of[C, D] = Of(
+        f(self.elem), g(self.rest)
+    )
 
     def __showsPrec__(self, d: int) -> str -> str = showParen(
         d > 5, after => showsPrec(6, self.elem)(" :> " + showsPrec(6, self.rest)(after))

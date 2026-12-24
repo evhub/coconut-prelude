@@ -19,7 +19,16 @@ import typing as T
 from prelude.base.types import Unit, Either, Left, Right, Just, nothing, either
 from prelude.base.classes import \fmap, asTypeOf, pure, bind
 from prelude.base.foldable import mapM
-from prelude.Control.Monad.Trans.Free import FreeT, FreeF, Pure, Free, runFreeT, hoistFreeT, wrap, _later
+from prelude.Control.Monad.Trans.Free import (
+    FreeT,
+    FreeF,
+    Pure,
+    Free,
+    runFreeT,
+    hoistFreeT,
+    wrap,
+    _later,
+)
 from prelude.Data.Functor.Identity import Identity, runIdentity
 
 
@@ -93,7 +102,8 @@ def cutoff(n: int, m: T.Any) -> FreeT =
     -- m's result, or Nothing if it isn't finished after n steps
     """
     FreeT(pure(Pure(nothing))) if n <= 0 else iterT(
-        runIterT(m) |> fmap$(either$(Left .. Just, rest => Right(_later(cutoff$(n - 1))(rest))))
+        runIterT(m)
+        |> fmap$(either$(Left .. Just, rest => Right(_later(cutoff$(n - 1))(rest))))
     )
 
 
@@ -130,7 +140,9 @@ def untilJust(action: T.Any) -> FreeT =
     untilJust :: Monad m => m (Maybe a) -> IterT m a
     -- runs action over and over, once per step, until it gives a Just
     """
-    FreeT.__lift__(action).__bind__(m => pure(m.x) if m `isinstance` Just else delay(() => untilJust(action)))
+    FreeT.__lift__(action).__bind__(
+        m => pure(m.x) if m `isinstance` Just else delay(() => untilJust(action))
+    )
 
 
 def interleave(ms: T.Any$[]) -> FreeT =
@@ -141,7 +153,9 @@ def interleave(ms: T.Any$[]) -> FreeT =
     iterT(mapM(runIterT, list(ms)) |> fmap$(_interleaved))
 
 
-def _go(steps: T.List[T.Any]) -> FreeT = iterT(mapM(either$(Left ..> pure, runIterT), steps) |> fmap$(_interleaved))
+def _go(steps: T.List[T.Any]) -> FreeT = iterT(
+    mapM(either$(Left ..> pure, runIterT), steps) |> fmap$(_interleaved)
+)
 
 
 def _interleaved(steps: T.Any$[]) -> Either[T.Any, T.Any] =

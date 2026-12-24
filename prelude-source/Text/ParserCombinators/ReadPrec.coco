@@ -57,7 +57,9 @@ data ReadPrec[A](run: Prec -> ReadP[A]) from Monadic[A]:
     @staticmethod
     def __empty__() -> ReadPrec = pfail
 
-    def __alt__[B](self, other: ReadPrec[B]) -> ReadPrec[A | B] = self `choice2` asReadPrec(other)
+    def __alt__[B](self, other: ReadPrec[B]) -> ReadPrec[A | B] = (
+        self `choice2` asReadPrec(other)
+    )
 
     def __many__(self) -> ReadPrec = ReadPrec(n => _P.many(self.run(n)))
 

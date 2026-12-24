@@ -7,7 +7,15 @@ import typing as T
 from prelude.base.classes import seqM, bind, \fmap
 from prelude.base.types import Maybe, Unit, Just, nothing
 from prelude.base.io import IO
-from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, modifyTVar, retry
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    newTVar,
+    readTVar,
+    writeTVar,
+    modifyTVar,
+    retry,
+)
 
 #: a cons list: () or (head, tail)
 type _Cons = (T.Any; _Cons) | Unit
@@ -37,7 +45,9 @@ data TQueue[A](front: TVar, back: TVar):
 
 
 #: newTQueue :: STM (TQueue a)
-newTQueue: STM[TQueue[T.Any]] = newTVar(()) `bind` (front => newTVar(()) |> fmap$(TQueue$(front)))
+newTQueue: STM[TQueue[T.Any]] = newTVar(()) `bind` (
+    front => newTVar(()) |> fmap$(TQueue$(front))
+)
 
 #: newTQueueIO :: IO (TQueue a)
 newTQueueIO: IO[TQueue[T.Any]] = IO(() => TQueue(TVar(()), TVar(())))
@@ -52,7 +62,9 @@ def writeTQueue[A](q: TQueue[A], value: A) -> STM[Unit] =
 
 def _front(q: TQueue) -> STM =
     """The list to read q from, moving the written items onto it once it's empty."""
-    readTVar(q.front) `bind` (front => STM.__pure__(front) if front else readTVar(q.back) `bind` _refill$(q))
+    readTVar(q.front) `bind` (
+        front => STM.__pure__(front) if front else readTVar(q.back) `bind` _refill$(q)
+    )
 
 
 def _refill(q: TQueue, back: _Cons) -> STM =
@@ -121,7 +133,9 @@ def isEmptyTQueue(q: TQueue[T.Any]) -> STM[bool] =
     """
     isEmptyTQueue :: TQueue a -> STM Bool
     """
-    readTVar(q.front) `bind` (front => readTVar(q.back) |> fmap$(back => not front and not back))
+    readTVar(q.front) `bind` (
+        front => readTVar(q.back) |> fmap$(back => not front and not back)
+    )
 
 
 __all__ = [

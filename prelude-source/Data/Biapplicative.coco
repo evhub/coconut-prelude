@@ -27,16 +27,33 @@ data BiPure(a, b) from Polymorphic:
 
     def resolve_as(self, example: T.Any) -> T.Any = _bipure_like(example, self.a, self.b)
 
-    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> BiPure = BiPure(f(self.a), g(self.b))
+    def __bimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> BiPure = BiPure(f(self.a), g(self.b))
 
-    def __biliftA2__(self, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, other: BiPure) -> BiPure =
+    def __biliftA2__(
+        self,
+        f: (T.Any, T.Any) -> T.Any,
+        g: (T.Any, T.Any) -> T.Any,
+        other: BiPure,
+    ) -> BiPure =
         BiPure(f(self.a, other.a), g(self.b, other.b))
 
 
 case def _bipure_like:
     type(example: T.Any, a: T.Any, b: T.Any) -> T.Any
-    case(example, a, b if example `defines` "__bipure__") = method(example, "__bipure__")(a, b)
-    case(example, a, b if _is_plain_tuple(example)) = (*([mempty] * (len(example) - 2)), a, b)
+    case(
+        example,
+        a,
+        b if example `defines` "__bipure__"
+    ) = method(example, "__bipure__")(a, b)
+    case(
+        example,
+        a,
+        b if _is_plain_tuple(example)
+    ) = (*([mempty] * (len(example) - 2)), a, b)
     case(example `isinstance` Const, a, _) = Const(a)
     case(example `isinstance` Tagged, _, b) = Tagged(b)
     case(example, _, _) = noInstance("Biapplicative", example)
@@ -49,7 +66,12 @@ def bipure(a: T.Any, b: T.Any) -> T.Any =
     BiPure(a, b)
 
 
-def biliftA2(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> T.Any =
+def biliftA2(
+    f: (T.Any, T.Any) -> T.Any,
+    g: (T.Any, T.Any) -> T.Any,
+    x: T.Any,
+    y: T.Any,
+) -> T.Any =
     """
     biliftA2 :: Biapplicative p => (a -> b -> c) -> (d -> e -> f) -> p a d -> p b e -> p c f
     -- biliftA2((+), max, (1, 2), (3, 4)) == (4, 4)
@@ -58,7 +80,12 @@ def biliftA2(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, x: T.Any, y
 
 
 case def _biliftA2:
-    type(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> T.Any
+    type(
+        f: (T.Any, T.Any) -> T.Any,
+        g: (T.Any, T.Any) -> T.Any,
+        x: T.Any,
+        y: T.Any,
+    ) -> T.Any
     case(f, g, x, y if x `defines` "__biliftA2__") = method(x, "__biliftA2__")(f, g, y)
     case(f, g, (*init, a, b) as x, (*other, c, d) if _is_plain_tuple(x)) =
         (*map(mappend, init, other), f(a, c), g(b, d))
@@ -108,7 +135,11 @@ operator <<*
 
 
 def biliftA3(
-    f: (T.Any, T.Any, T.Any) -> T.Any, g: (T.Any, T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any, z: T.Any
+    f: (T.Any, T.Any, T.Any) -> T.Any,
+    g: (T.Any, T.Any, T.Any) -> T.Any,
+    x: T.Any,
+    y: T.Any,
+    z: T.Any,
 ) -> T.Any =
     """
     biliftA3 :: Biapplicative w => (a -> b -> c -> d) -> (e -> f -> g -> h) -> w a e -> w b f -> w c g -> w d h
@@ -144,7 +175,9 @@ def traverseBiaWith(trav: _Traversal, func: T.Any -> T.Any, s: T.Any) -> T.Any =
     both = (
         targets
         |> map$(func)
-        |> reduce$(biliftA2$((xs, x) => (*xs, x), (xs, x) => (*xs, x)), ?, bipure((), ()))
+        |> reduce$(
+            biliftA2$((xs, x) => (*xs, x), (xs, x) => (*xs, x)), ?, bipure((), ())
+        )
     )
     bimap(_refill$(trav, s), _refill$(trav, s), both)
 

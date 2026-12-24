@@ -18,9 +18,24 @@ import typing as T
 from prelude.base.classes import bind, \fmap, liftIO, mappend, pure, seqM
 from prelude.base.deriving import deriving, Read
 from prelude.base.io import IO, putStrLn
-from prelude.base.types import Either, Left, Maybe, Just, Right, Unit, either, maybe, nothing
+from prelude.base.types import (
+    Either,
+    Left,
+    Maybe,
+    Just,
+    Right,
+    Unit,
+    either,
+    maybe,
+    nothing,
+)
 from prelude.Control.Concurrent import threadDelay
-from prelude.Control.Exception import AsyncException, Handler, SomeAsyncException, _handled_type
+from prelude.Control.Exception import (
+    AsyncException,
+    Handler,
+    SomeAsyncException,
+    _handled_type,
+)
 from prelude.Control.Lens.Lens import lens
 from prelude.Control.Monad import foldM, mapM_
 from prelude.Control.Monad.Catch import mask, throwM, try_
@@ -62,7 +77,9 @@ data RetryPolicyM(getRetryPolicyM: RetryStatus -> T.Any):
     """
     def __mappend__(self, other: RetryPolicyM) -> RetryPolicyM = RetryPolicyM(
         status => self.getRetryPolicyM(status) `bind` (
-            a => pure(nothing) if a == nothing else fmap(_longer$(a), other.getRetryPolicyM(status))
+            a => pure(nothing) if a == nothing else fmap(
+                _longer$(a), other.getRetryPolicyM(status)
+            )
         )
     )
 
@@ -155,9 +172,16 @@ def natTransformRetryPolicy(nat: T.Any -> T.Any, policy: RetryPolicyM) -> RetryP
     RetryPolicyM(policy.getRetryPolicyM ..> nat)
 
 
-def _changed(change: (RetryStatus, int) -> Maybe[int], policy: RetryPolicyM) -> RetryPolicyM =
+def _changed(
+    change: (RetryStatus, int) -> Maybe[int],
+    policy: RetryPolicyM,
+) -> RetryPolicyM =
     """A policy with each of its delays changed, or turned into giving up."""
-    RetryPolicyM(status => policy.getRetryPolicyM(status) |> fmap$(maybe$(nothing, change$(status))))
+    RetryPolicyM(
+        status => policy.getRetryPolicyM(status) |> fmap$(
+            maybe$(nothing, change$(status))
+        )
+    )
 
 
 def limitRetriesByDelay(limit: int, policy: RetryPolicyM) -> RetryPolicyM =
@@ -173,7 +197,12 @@ def limitRetriesByCumulativeDelay(limit: int, policy: RetryPolicyM) -> RetryPoli
     limitRetriesByCumulativeDelay :: Monad m => Int -> RetryPolicyM m -> RetryPolicyM m
     -- gives up once all of the delays would be longer than limit together
     """
-    _changed((status, delay) => nothing if status.rsCumulativeDelay + delay > limit else Just(delay), policy)
+    _changed(
+        (status, delay) => nothing if status.rsCumulativeDelay + delay > limit else Just(
+            delay
+        ),
+        policy,
+    )
 
 
 def capDelay(limit: int, policy: RetryPolicyM) -> RetryPolicyM =
@@ -193,7 +222,9 @@ def applyPolicy(policy: RetryPolicyM, status: RetryStatus) -> T.Any =
     -- the status of the next try, if there should be one
     """
     policy.getRetryPolicyM(status) |> fmap$(fmap$(delay => RetryStatus(
-        status.rsIterNumber + 1, min(status.rsCumulativeDelay + delay, _LONGEST), Just(delay)
+        status.rsIterNumber + 1,
+        min(status.rsCumulativeDelay + delay, _LONGEST),
+        Just(delay),
     )))
 
 
@@ -231,12 +262,24 @@ def toRetryAction(retry: bool) -> RetryAction =
 case def _go_on:
     """Runs again(the next status) if the action and the policy say so, and otherwise give_up."""
     type(
-        policy: RetryPolicyM, status: RetryStatus, give_up: T.Any, again: RetryStatus -> T.Any, action: RetryAction
+        policy: RetryPolicyM,
+        status: RetryStatus,
+        give_up: T.Any,
+        again: RetryStatus -> T.Any,
+        action: RetryAction,
     ) -> T.Any
     case(_, _, give_up, _, DontRetry()) = give_up
-    case(policy, status, give_up, again, ConsultPolicy()) = applyAndDelay(policy, status) `bind` maybe$(give_up, again)
+    case(policy, status, give_up, again, ConsultPolicy()) = (
+        applyAndDelay(policy, status) `bind` maybe$(give_up, again)
+    )
     case(policy, status, give_up, again, ConsultPolicyOverrideDelay(delay)) =
-        _go_on(_changed((_, _old) => Just(delay), policy), status, give_up, again, ConsultPolicy())
+        _go_on(
+            _changed((_, _old) => Just(delay), policy),
+            status,
+            give_up,
+            again,
+            ConsultPolicy(),
+        )
 
 
 # By the result:
@@ -253,7 +296,10 @@ def resumeRetryingDynamic(
     """
     action(status) `bind` (
         result => check(status, result) `bind` _go_on$(
-            policy, status, pure(result), resumeRetryingDynamic$(?, policy, check, action)
+            policy,
+            status,
+            pure(result),
+            resumeRetryingDynamic$(?, policy, check, action),
         )
     )
 
@@ -290,13 +336,20 @@ type _Handlers = (RetryStatus -> Handler[T.Any])$[]
 def _asked(handlers: _Handlers, status: RetryStatus, exc: BaseException) -> T.Any =
     """What the first handler that catches exc says to do about it."""
     next(
-        (h.handler for h in (handler(status) for handler in handlers) if exc `isinstance` _handled_type(h.handler)),
+        (
+            h.handler
+            for h in (handler(status) for handler in handlers)
+            if exc `isinstance` _handled_type(h.handler)
+        ),
         const(throwM(exc)),
     )(exc)
 
 
 def resumeRecoveringDynamic(
-    status: RetryStatus, policy: RetryPolicyM, handlers: _Handlers, action: RetryStatus -> T.Any
+    status: RetryStatus,
+    policy: RetryPolicyM,
+    handlers: _Handlers,
+    action: RetryStatus -> T.Any,
 ) -> T.Any =
     """
     resumeRecoveringDynamic :: (MonadIO m, MonadMask m) => RetryStatus -> RetryPolicyM m -> [RetryStatus -> Handler m RetryAction] -> (RetryStatus -> m a) -> m a
@@ -305,7 +358,9 @@ def resumeRecoveringDynamic(
         known = tuple(handlers)
 
         def go(restore: T.Any, current: RetryStatus) -> T.Any =
-            try_(restore(action(current)), BaseException) `bind` _recovered$(policy, known, current, go$(restore))
+            try_(restore(action(current)), BaseException) `bind` _recovered$(
+                policy, known, current, go$(restore)
+            )
 
 
 case def _recovered:
@@ -326,14 +381,20 @@ def _with_actions(handlers: _Handlers) -> _Handlers =
     [_with_action$(handler) for handler in handlers]
 
 
-def _with_action(handler: RetryStatus -> Handler[T.Any], status: RetryStatus) -> Handler[T.Any]:
+def _with_action(
+    handler: RetryStatus -> Handler[T.Any],
+    status: RetryStatus,
+) -> Handler[T.Any]:
     func = handler(status).handler
     exc_type: T.Any = _handled_type(func)
     return Handler(def (exc: exc_type) => func(exc) |> fmap$(toRetryAction))  # type: ignore
 
 
 def resumeRecovering(
-    status: RetryStatus, policy: RetryPolicyM, handlers: _Handlers, action: RetryStatus -> T.Any
+    status: RetryStatus,
+    policy: RetryPolicyM,
+    handlers: _Handlers,
+    action: RetryStatus -> T.Any,
 ) -> T.Any =
     """
     resumeRecovering :: (MonadIO m, MonadMask m) => RetryStatus -> RetryPolicyM m -> [RetryStatus -> Handler m Bool] -> (RetryStatus -> m a) -> m a
@@ -360,12 +421,19 @@ skipAsyncExceptions: T.List[RetryStatus -> Handler[T.Any]] = [
 ]
 
 
-def resumeRecoverAll(status: RetryStatus, policy: RetryPolicyM, action: RetryStatus -> T.Any) -> T.Any =
+def resumeRecoverAll(
+    status: RetryStatus,
+    policy: RetryPolicyM,
+    action: RetryStatus -> T.Any,
+) -> T.Any =
     """
     resumeRecoverAll :: (MonadIO m, MonadMask m) => RetryStatus -> RetryPolicyM m -> (RetryStatus -> m a) -> m a
     """
     resumeRecovering(
-        status, policy, [*skipAsyncExceptions, _ => Handler(def (_: Exception) => pure(True))], action
+        status,
+        policy,
+        [*skipAsyncExceptions, _ => Handler(def (_: Exception) => pure(True))],
+        action,
     )
 
 
@@ -397,7 +465,9 @@ def stepping(
 
 
 def retryOnError(
-    policy: RetryPolicyM, check: (RetryStatus, T.Any) -> T.Any, action: RetryStatus -> T.Any
+    policy: RetryPolicyM,
+    check: (RetryStatus, T.Any) -> T.Any,
+    action: RetryStatus -> T.Any,
 ) -> T.Any =
     """
     retryOnError :: (MonadIO m, MonadError e m) => RetryPolicyM m -> (RetryStatus -> e -> m Bool) -> (RetryStatus -> m a) -> m a
@@ -417,7 +487,9 @@ def retryOnError(
 
 
 def logRetries(
-    test: T.Any -> T.Any, reporter: (bool, T.Any, RetryStatus) -> T.Any, status: RetryStatus
+    test: T.Any -> T.Any,
+    reporter: (bool, T.Any, RetryStatus) -> T.Any,
+    status: RetryStatus,
 ) -> Handler[T.Any]:
     """
     logRetries :: (Monad m, Exception e) => (e -> m Bool) -> (Bool -> e -> RetryStatus -> m ()) -> RetryStatus -> Handler m Bool
@@ -467,7 +539,9 @@ def _report(delays: (int; Maybe[int])[]) -> IO[Unit] =
     )
 
 
-def _milliseconds(delay: int) -> str = f"{delay}us" if delay < 1000 else f"{delay / 1000}ms"
+def _milliseconds(delay: int) -> str = (
+    f"{delay}us" if delay < 1000 else f"{delay / 1000}ms"
+)
 
 
 __all__ = [

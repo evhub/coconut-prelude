@@ -67,7 +67,12 @@ union Auth:
     data BasicAuth(user: bytes, password: bytes)
     data OAuth2Bearer(token: bytes)
     data OAuth2Token(token: bytes)
-    data AWSAuth(version: AWSAuthVersion, key: bytes, secret: bytes, sessionToken: Maybe[bytes])
+    data AWSAuth(
+        version: AWSAuthVersion,
+        key: bytes,
+        secret: bytes,
+        sessionToken: Maybe[bytes],
+    )
     data AWSFullAuth(
         version: AWSAuthVersion,
         key: bytes,
@@ -152,18 +157,28 @@ data FormParam(name: bytes | str, value: T.Any):
     -- a field of a form. (A pair will do, and so will a mapping for a whole form.)
     """
 
-    def __show__(self) -> str = f"{show(_to_bytes(self.name))} := {show(renderFormValue(self.value))}"
+    def __show__(self) -> str = (
+        f"{show(_to_bytes(self.name))} := {show(renderFormValue(self.value))}"
+    )
 
 
 def _sent_as(content_type: ContentType, contents: bytes, req: Request) -> IO[Request] =
     _with_payload(content_type, RequestBodyBS(contents), req)
 
 
-def _with_payload(content_type: ContentType, body: RequestBody, req: Request) -> IO[Request] =
+def _with_payload(
+    content_type: ContentType,
+    body: RequestBody,
+    req: Request,
+) -> IO[Request] =
     """The body, with its type unless another was asked for."""
     IO.__pure__(req._replace(requestBody=body, requestHeaders=headers)) where:
         has_type = any(name == hContentType for name, _value in req.requestHeaders)
-        headers = req.requestHeaders if has_type else [(hContentType, content_type), *req.requestHeaders]
+        headers = (
+            req.requestHeaders
+            if has_type
+            else [(hContentType, content_type), *req.requestHeaders]
+        )
 
 
 def _form(fields: (T.Any; T.Any)$[], req: Request) -> IO[Request] =
@@ -191,10 +206,19 @@ case def putPayload:
     case(x `isinstance` Part, req) = putPayload([x], req)
     case(x `isinstance` T.Mapping, req) = _form(x.items(), req)
     case(x `isinstance` FormParam, req) = _form([x], req)
-    case(x, req if _is_plain_tuple(x) and len(x) == 2 and x[0] `isinstance` (str, bytes)) = _form([x], req)
-    case(x `isinstance` (list, tuple), req if x and all(part `isinstance` Part for part in x)) =
+    case(
+        x,
+        req if _is_plain_tuple(x) and len(x) == 2 and x[0] `isinstance` (str, bytes)
+    ) = _form([x], req)
+    case(
+        x `isinstance` (list, tuple),
+        req if x and all(part `isinstance` Part for part in x)
+    ) =
         formDataBody(x, req) |> fmap$(._replace(method=req.method))
-    case(x `isinstance` (list, tuple), req if all(field `isinstance` _FORM_PARTS for field in x)) = _form(x, req)
+    case(
+        x `isinstance` (list, tuple),
+        req if all(field `isinstance` _FORM_PARTS for field in x)
+    ) = _form(x, req)
     case(x, _) = _raise_no_payload(x)
 
 
@@ -209,7 +233,11 @@ def postPayload(x: T.Any, req: Request) -> IO[Request] =
     class Postable a where postPayload :: a -> Request -> IO Request
     -- putPayload, unless the type defines __postPayload__
     """
-    method(x, "__postPayload__")(req) if x `defines` "__postPayload__" else putPayload(x, req)
+    (
+        method(x, "__postPayload__")(req)
+        if x `defines` "__postPayload__"
+        else putPayload(x, req)
+    )
 
 
 def patchPayload(x: T.Any, req: Request) -> IO[Request] =
@@ -217,7 +245,11 @@ def patchPayload(x: T.Any, req: Request) -> IO[Request] =
     class Patchable a where patchPayload :: a -> Request -> IO Request
     -- putPayload, unless the type defines __patchPayload__
     """
-    method(x, "__patchPayload__")(req) if x `defines` "__patchPayload__" else putPayload(x, req)
+    (
+        method(x, "__patchPayload__")(req)
+        if x `defines` "__patchPayload__"
+        else putPayload(x, req)
+    )
 
 
 # Responses:
@@ -238,7 +270,11 @@ data Link(linkURL: bytes, linkParams: (bytes; bytes)[]):
     __record_syntax__ = True
 
 
-data CacheEntry[B](entryCreated: UTCTime, entryExpires: Maybe[UTCTime], entryResponse: Response[B]):
+data CacheEntry[B](
+    entryCreated: UTCTime,
+    entryExpires: Maybe[UTCTime],
+    entryResponse: Response[B],
+):
     """
     data CacheEntry body = CacheEntry {
         entryCreated :: UTCTime, entryExpires :: Maybe UTCTime, entryResponse :: Response body

@@ -37,7 +37,10 @@ def ifft(xs: CD[]) -> Vector[complex] =
     ifft :: Vector v CD => v CD -> v CD
     -- fft's inverse
     """
-    tuple(y.conjugate() / len(xs) for y in fft([complex(x).conjugate() for x in _checked("ifft", xs)]))
+    tuple(
+        y.conjugate() / len(xs)
+        for y in fft([complex(x).conjugate() for x in _checked("ifft", xs)])
+    )
 
 
 def dct(xs: float[]) -> Vector[float]:
@@ -48,7 +51,14 @@ def dct(xs: float[]) -> Vector[float]:
     """
     n = len(_checked("dct", xs))
     ys = fft([*xs[::2], *xs[::-2]] if n > 1 else xs)
-    return (2 * ys[0].real, *((2 * _cmath.rect(1.0, -k * _math.pi / (2 * n)) * y).real for k, y in enumerate(ys) if k))
+    return (
+        2 * ys[0].real,
+        *(
+            (2 * _cmath.rect(1.0, -k * _math.pi / (2 * n)) * y).real
+            for k, y in enumerate(ys)
+            if k
+        ),
+    )
 
 
 def idct(xs: float[]) -> Vector[float]:
@@ -57,7 +67,12 @@ def idct(xs: float[]) -> Vector[float]:
     -- 2N times dct's inverse
     """
     n = len(_checked("idct", xs))
-    ys = ifft([(n if k == 0 else 2 * n) * _cmath.rect(1.0, k * _math.pi / (2 * n)) * x for k, x in enumerate(xs)])
+    ys = ifft(
+        [
+            (n if k == 0 else 2 * n) * _cmath.rect(1.0, k * _math.pi / (2 * n)) * x
+            for k, x in enumerate(xs)
+        ]
+    )
     return tuple(ys[k // 2 if k % 2 == 0 else n - k // 2 - 1].real for k in range(n))
 
 

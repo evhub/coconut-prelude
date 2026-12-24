@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfc850d01
+# __coconut_hash__ = 0x416b1497
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Data/Fix.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -314,195 +314,195 @@ class Mu(_coconut.typing.NamedTuple("Mu", [("unMu", '_coconut.typing.Callable[[_
         __reduce__ = _coconut_data_reduce  #117 (line in Coconut source)
 
     def __eq__(self, other: object) -> bool:  #123 (line in Coconut source)
-        return (isinstance)(other, Mu) and foldMu(Fix, self) == foldMu(Fix, other)  #123 (line in Coconut source)
+        return ((isinstance)(other, Mu) and foldMu(Fix, self) == foldMu(Fix, other))  #124 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #125 (line in Coconut source)
-        return hash((Mu, foldMu(Fix, self)))  #125 (line in Coconut source)
+    def __hash__(self) -> int:  #127 (line in Coconut source)
+        return hash((Mu, foldMu(Fix, self)))  #127 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #127 (line in Coconut source)
-        return f"unfoldMu(unFix, {foldMu(Fix, self)!r})"  #127 (line in Coconut source)
+    def __repr__(self) -> str:  #129 (line in Coconut source)
+        return f"unfoldMu(unFix, {foldMu(Fix, self)!r})"  #129 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unMu',))  #127 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unMu',))  #129 (line in Coconut source)
 
-@_coconut_tco  #130 (line in Coconut source)
-def foldMu(alg: _Algebra, t: Mu) -> T.Any:  #130 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def foldMu(alg: _Algebra, t: Mu) -> T.Any:  #132 (line in Coconut source)
     """
     foldMu :: (f a -> a) -> Mu f -> a
-    """  #133 (line in Coconut source)
-    return _coconut_tail_call_of(t.unMu)(alg)  #134 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    return _coconut_tail_call_of(t.unMu)(alg)  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMu)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMu)  #132 (line in Coconut source)
 
 
-def unfoldMu(coalg: _Algebra, seed: T.Any) -> Mu:  #137 (line in Coconut source)
+def unfoldMu(coalg: _Algebra, seed: T.Any) -> Mu:  #139 (line in Coconut source)
     """
     unfoldMu :: Functor f => (a -> f a) -> a -> Mu f
-    """  #140 (line in Coconut source)
-    return Mu(lambda alg: hylo(alg, coalg, seed))  #141 (line in Coconut source)
+    """  #142 (line in Coconut source)
+    return Mu(lambda alg: hylo(alg, coalg, seed))  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldMu)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldMu)  #139 (line in Coconut source)
 
 
-def hoistMu(nat: _coconut.typing.Callable[[T.Any], T.Any], t: Mu) -> Mu:  #144 (line in Coconut source)
+def hoistMu(nat: _coconut.typing.Callable[[T.Any], T.Any], t: Mu) -> Mu:  #146 (line in Coconut source)
     """
     hoistMu :: (forall a. f a -> g a) -> Mu f -> Mu g
-    """  #147 (line in Coconut source)
-    return Mu(lambda alg: t.unMu(_coconut_base_compose(nat, (alg, 0, False))))  #148 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return Mu(lambda alg: t.unMu(_coconut_base_compose(nat, (alg, 0, False))))  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistMu)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistMu)  #146 (line in Coconut source)
 
 
-def wrapMu(layer: T.Any) -> Mu:  #151 (line in Coconut source)
+def wrapMu(layer: T.Any) -> Mu:  #153 (line in Coconut source)
     """
     wrapMu :: Functor f => f (Mu f) -> Mu f
-    """  #154 (line in Coconut source)
-    return Mu(lambda alg: alg(fmap(_coconut_partial(foldMu, alg), layer)))  #155 (line in Coconut source)
+    """  #156 (line in Coconut source)
+    return Mu(lambda alg: alg(fmap(_coconut_partial(foldMu, alg), layer)))  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wrapMu)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wrapMu)  #153 (line in Coconut source)
 
 
-@_coconut_tco  #158 (line in Coconut source)
-def unwrapMu(t: Mu) -> T.Any:  #158 (line in Coconut source)
+@_coconut_tco  #160 (line in Coconut source)
+def unwrapMu(t: Mu) -> T.Any:  #160 (line in Coconut source)
     """
     unwrapMu :: Functor f => Mu f -> f (Mu f)
-    """  #161 (line in Coconut source)
-    return _coconut_tail_call_of(foldMu)(_coconut_partial(fmap, wrapMu), t)  #162 (line in Coconut source)
+    """  #163 (line in Coconut source)
+    return _coconut_tail_call_of(foldMu)(_coconut_partial(fmap, wrapMu), t)  #164 (line in Coconut source)
 
 
 # Nu:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unwrapMu)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unwrapMu)  #160 (line in Coconut source)
 
 
-class Nu(_coconut.typing.NamedTuple("Nu", [("step", '_coconut.typing.Callable[[T.Any], T.Any]'), ("seed", 'T.Any')])):  #168 (line in Coconut source)
+class Nu(_coconut.typing.NamedTuple("Nu", [("step", '_coconut.typing.Callable[[T.Any], T.Any]'), ("seed", 'T.Any')])):  #170 (line in Coconut source)
     """
     data Nu f = forall a. Nu (a -> f a) a
     -- a structure, as what unfolds it
-    """  #172 (line in Coconut source)
+    """  #174 (line in Coconut source)
 
-    __slots__ = ()  #168 (line in Coconut source)
-    _coconut_is_data = True  #168 (line in Coconut source)
-    __match_args__ = ('step', 'seed')  #168 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #168 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #168 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #168 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #168 (line in Coconut source)
-    if not TYPE_CHECKING:  #168 (line in Coconut source)
-        step: _coconut.typing.Callable[[T.Any], T.Any]  #168 (line in Coconut source)
-        seed: T.Any  #168 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #168 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #168 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #168 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #168 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (step, seed,) = _coconut.data_field_getters(2)  #168 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #168 (line in Coconut source)
+    __slots__ = ()  #170 (line in Coconut source)
+    _coconut_is_data = True  #170 (line in Coconut source)
+    __match_args__ = ('step', 'seed')  #170 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #170 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #170 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #170 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #170 (line in Coconut source)
+    if not TYPE_CHECKING:  #170 (line in Coconut source)
+        step: _coconut.typing.Callable[[T.Any], T.Any]  #170 (line in Coconut source)
+        seed: T.Any  #170 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #170 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #170 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #170 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #170 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (step, seed,) = _coconut.data_field_getters(2)  #170 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #170 (line in Coconut source)
 
-    def __eq__(self, other: object) -> bool:  #174 (line in Coconut source)
-        return (isinstance)(other, Nu) and foldNu(Fix, self) == foldNu(Fix, other)  #174 (line in Coconut source)
-
-
-    def __hash__(self) -> int:  #176 (line in Coconut source)
-        return hash((Nu, foldNu(Fix, self)))  #176 (line in Coconut source)
+    def __eq__(self, other: object) -> bool:  #176 (line in Coconut source)
+        return ((isinstance)(other, Nu) and foldNu(Fix, self) == foldNu(Fix, other))  #177 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #178 (line in Coconut source)
-        return "<Nu>"  #178 (line in Coconut source)
+    def __hash__(self) -> int:  #180 (line in Coconut source)
+        return hash((Nu, foldNu(Fix, self)))  #180 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #182 (line in Coconut source)
+        return "<Nu>"  #182 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('step', 'seed'))  #178 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('step', 'seed'))  #182 (line in Coconut source)
 
-@_coconut_tco  #181 (line in Coconut source)
-def foldNu(alg: _Algebra, t: Nu) -> T.Any:  #181 (line in Coconut source)
+@_coconut_tco  #185 (line in Coconut source)
+def foldNu(alg: _Algebra, t: Nu) -> T.Any:  #185 (line in Coconut source)
     """
     foldNu :: Functor f => (f a -> a) -> Nu f -> a
     -- which only ends if the structure does
-    """  #185 (line in Coconut source)
-    return _coconut_tail_call_of(hylo)(alg, t.step, t.seed)  #186 (line in Coconut source)
+    """  #189 (line in Coconut source)
+    return _coconut_tail_call_of(hylo)(alg, t.step, t.seed)  #190 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldNu)  #181 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldNu)  #185 (line in Coconut source)
 
 
-def unfoldNu(coalg: _Algebra, seed: T.Any) -> Nu:  #189 (line in Coconut source)
+def unfoldNu(coalg: _Algebra, seed: T.Any) -> Nu:  #193 (line in Coconut source)
     """
     unfoldNu :: (a -> f a) -> a -> Nu f
-    """  #192 (line in Coconut source)
-    return Nu(coalg, seed)  #193 (line in Coconut source)
+    """  #196 (line in Coconut source)
+    return Nu(coalg, seed)  #197 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldNu)  #189 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldNu)  #193 (line in Coconut source)
 
 
-def hoistNu(nat: _coconut.typing.Callable[[T.Any], T.Any], t: Nu) -> Nu:  #196 (line in Coconut source)
+def hoistNu(nat: _coconut.typing.Callable[[T.Any], T.Any], t: Nu) -> Nu:  #200 (line in Coconut source)
     """
     hoistNu :: (forall a. f a -> g a) -> Nu f -> Nu g
-    """  #199 (line in Coconut source)
-    return Nu(_coconut_base_compose(t.step, (nat, 0, False)), t.seed)  #200 (line in Coconut source)
+    """  #203 (line in Coconut source)
+    return Nu(_coconut_base_compose(t.step, (nat, 0, False)), t.seed)  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistNu)  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistNu)  #200 (line in Coconut source)
 
 
-def wrapNu(layer: T.Any) -> Nu:  #203 (line in Coconut source)
+def wrapNu(layer: T.Any) -> Nu:  #207 (line in Coconut source)
     """
     wrapNu :: Functor f => f (Nu f) -> Nu f
-    """  #206 (line in Coconut source)
-    return Nu(_coconut_partial(fmap, unwrapNu), layer)  #207 (line in Coconut source)
+    """  #210 (line in Coconut source)
+    return Nu(_coconut_partial(fmap, unwrapNu), layer)  #211 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wrapNu)  #203 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wrapNu)  #207 (line in Coconut source)
 
 
-@_coconut_tco  #210 (line in Coconut source)
-def unwrapNu(t: Nu) -> T.Any:  #210 (line in Coconut source)
+@_coconut_tco  #214 (line in Coconut source)
+def unwrapNu(t: Nu) -> T.Any:  #214 (line in Coconut source)
     """
     unwrapNu :: Functor f => Nu f -> f (Nu f)
     -- the first layer, with what's below it still to be unfolded
-    """  #214 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(_coconut_partial(Nu, t.step), t.step(t.seed))  #215 (line in Coconut source)
+    """  #218 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(_coconut_partial(Nu, t.step), t.step(t.seed))  #219 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unwrapNu)  #210 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unwrapNu)  #214 (line in Coconut source)
 
 
-__all__ = [  #218 (line in Coconut source)
-    "Fix",  #219 (line in Coconut source)
-    "ana",  #220 (line in Coconut source)
-    "cata",  #221 (line in Coconut source)
-    "hylo",  #222 (line in Coconut source)
-    "refold",  #223 (line in Coconut source)
-    "unFix",  #224 (line in Coconut source)
-    "foldFix",  #225 (line in Coconut source)
-    "unfoldFix",  #226 (line in Coconut source)
-    "hoistFix",  #227 (line in Coconut source)
-    "hoistFix_",  #228 (line in Coconut source)
-    "wrapFix",  #229 (line in Coconut source)
-    "unwrapFix",  #230 (line in Coconut source)
-    "refoldM",  #231 (line in Coconut source)
-    "foldFixM",  #232 (line in Coconut source)
-    "unfoldFixM",  #233 (line in Coconut source)
-    "cataM",  #234 (line in Coconut source)
-    "anaM",  #235 (line in Coconut source)
-    "hyloM",  #236 (line in Coconut source)
-    "Mu",  #237 (line in Coconut source)
-    "foldMu",  #238 (line in Coconut source)
-    "unfoldMu",  #239 (line in Coconut source)
-    "hoistMu",  #240 (line in Coconut source)
-    "wrapMu",  #241 (line in Coconut source)
-    "unwrapMu",  #242 (line in Coconut source)
-    "Nu",  #243 (line in Coconut source)
-    "foldNu",  #244 (line in Coconut source)
-    "unfoldNu",  #245 (line in Coconut source)
-    "hoistNu",  #246 (line in Coconut source)
-    "wrapNu",  #247 (line in Coconut source)
-    "unwrapNu"]  #248 (line in Coconut source)
+__all__ = [  #222 (line in Coconut source)
+    "Fix",  #223 (line in Coconut source)
+    "ana",  #224 (line in Coconut source)
+    "cata",  #225 (line in Coconut source)
+    "hylo",  #226 (line in Coconut source)
+    "refold",  #227 (line in Coconut source)
+    "unFix",  #228 (line in Coconut source)
+    "foldFix",  #229 (line in Coconut source)
+    "unfoldFix",  #230 (line in Coconut source)
+    "hoistFix",  #231 (line in Coconut source)
+    "hoistFix_",  #232 (line in Coconut source)
+    "wrapFix",  #233 (line in Coconut source)
+    "unwrapFix",  #234 (line in Coconut source)
+    "refoldM",  #235 (line in Coconut source)
+    "foldFixM",  #236 (line in Coconut source)
+    "unfoldFixM",  #237 (line in Coconut source)
+    "cataM",  #238 (line in Coconut source)
+    "anaM",  #239 (line in Coconut source)
+    "hyloM",  #240 (line in Coconut source)
+    "Mu",  #241 (line in Coconut source)
+    "foldMu",  #242 (line in Coconut source)
+    "unfoldMu",  #243 (line in Coconut source)
+    "hoistMu",  #244 (line in Coconut source)
+    "wrapMu",  #245 (line in Coconut source)
+    "unwrapMu",  #246 (line in Coconut source)
+    "Nu",  #247 (line in Coconut source)
+    "foldNu",  #248 (line in Coconut source)
+    "unfoldNu",  #249 (line in Coconut source)
+    "hoistNu",  #250 (line in Coconut source)
+    "wrapNu",  #251 (line in Coconut source)
+    "unwrapNu"]  #252 (line in Coconut source)

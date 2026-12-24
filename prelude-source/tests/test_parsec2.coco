@@ -7,7 +7,15 @@ import prelude.Text.ParserCombinators.Parsec as P2
 from prelude import Just, nothing, Left, Right, Either, unIO, lt, eq
 from prelude import operator <|>, operator *>, operator <*
 from prelude.Text.Parsec.Char import char, digit, anyChar, letter, spaces, string
-from prelude.Text.Parsec.Combinator import eof, many1, sepBy, anyToken, parserTraced, notFollowedBy, option
+from prelude.Text.Parsec.Combinator import (
+    eof,
+    many1,
+    sepBy,
+    anyToken,
+    parserTraced,
+    notFollowedBy,
+    option,
+)
 from prelude.Text.Parsec.Error import (
     Expect,
     Msg,
@@ -22,7 +30,14 @@ from prelude.Text.Parsec.Error import (
     setErrorPos,
 )
 from prelude.Text.Parsec.Language import haskell
-from prelude.Text.Parsec.Perm import permute, PermParser, operator <$$>, operator <$?>, operator <||>, operator <|?>
+from prelude.Text.Parsec.Perm import (
+    permute,
+    PermParser,
+    operator <$$>,
+    operator <$?>,
+    operator <||>,
+    operator <|?>,
+)
 from prelude.Text.Parsec.Pos import (
     SourcePos,
     incSourceColumn,
@@ -72,8 +87,13 @@ def failure(result: Either[ParseError, T.Any]) -> str:
 
 def test_positions() -> None:
     pos = initialPos("f")
-    assert pos == newPos("f", 1, 1) and incSourceColumn(incSourceLine(pos, 2), 3) == SourcePos("f", 3, 4)
-    assert setSourceName(setSourceLine(setSourceColumn(pos, 5), 6), "g") == SourcePos("g", 6, 5)
+    assert (
+        pos == newPos("f", 1, 1)
+        and incSourceColumn(incSourceLine(pos, 2), 3) == SourcePos("f", 3, 4)
+    )
+    assert setSourceName(setSourceLine(setSourceColumn(pos, 5), 6), "g") == SourcePos(
+        "g", 6, 5
+    )
     assert updatePosString(pos, "ab\ncd\te") == SourcePos("f", 2, 10) and updatePosChar(pos, "\t") == SourcePos(
         "f", 1, 9
     )
@@ -97,18 +117,27 @@ lexer: Parsec[T.List[Tok]] = spaces *> many(
 
 
 def tok(kind: str, value: T.Any = None) -> Parsec[T.Any] =
-    token(t => repr(t.value), .pos, t => Just(t.value) if t.kind == kind and value in (None, t.value) else nothing)
+    token(
+        t => repr(t.value),
+        .pos,
+        t => Just(t.value) if t.kind == kind and value in (None, t.value) else nothing,
+    )
 
 
 def total() -> Parsec[int] =
-    tok("number").__bind__(n => option(n, tok("symbol", "+").__bind__(_ => total().__fmap__((.+n)))))
+    tok("number").__bind__(
+        n => option(n, tok("symbol", "+").__bind__(_ => total().__fmap__((.+n))))
+    )
 
 
 def test_parsing_a_list_of_tokens() -> None:
     match Right(toks) in parse(lexer, "sum", "1 + 20\n + 300"):
         assert parse(total() <* eof, "sum", toks) == Right(321)
         # an error is at the token's position in the source, not its index in the list
-        assert failure(parse(total() <* eof, "sum", toks[:4])) == '"sum" (line 2, column 2):\nunexpected end of input'
+        assert (
+            failure(parse(total() <* eof, "sum", toks[:4]))
+            == '"sum" (line 2, column 2):\nunexpected end of input'
+        )
         assert failure(parse(total() <* eof, "sum", [*toks, toks[0]])).startswith(
             '"sum" (line 1, column 1):\nunexpected Tok ('
         )
@@ -120,13 +149,20 @@ def test_parsing_a_list_of_tokens() -> None:
 
 def test_token_primitives() -> None:
     # any type can be a token; here the "column" is just the number of tokens
-    small = tokenPrim(str, (pos, *_) => incSourceColumn(pos, 1), n => Just(n) if n < 10 else nothing)
+    small = tokenPrim(
+        str, (pos, *_) => incSourceColumn(pos, 1), n => Just(n) if n < 10 else nothing
+    )
     assert parse(many(small) <* eof, "", [1, 2, 3]) == Right([1, 2, 3])
-    assert failure(parse(many(small) <* eof, "", [1, 2, 30])).startswith("(line 1, column 3):\nunexpected 30")
+    assert failure(parse(many(small) <* eof, "", [1, 2, 30])).startswith(
+        "(line 1, column 3):\nunexpected 30"
+    )
     pair = tokens(show_ints, (pos, toks) => incSourceColumn(pos, len(toks)), [1, 2])
     assert parse(pair *> getPosition, "", [1, 2]) == Right(SourcePos("", 1, 3))
     # as with string, a partial match consumes input
-    assert failure(parse(pair <|> parserReturn([]), "", [1, 3])) == "(line 1, column 1):\nunexpected 3\nexpecting 1 2"
+    assert (
+        failure(parse(pair <|> parserReturn([]), "", [1, 3]))
+        == "(line 1, column 1):\nunexpected 3\nexpecting 1 2"
+    )
     assert parse(pair <|> parserReturn([]), "", [4]) == Right([])
     assert parse(anyToken *> notFollowedBy(anyToken), "", [(1, 2)]) == Right(())
 
@@ -139,14 +175,18 @@ def test_setting_the_state() -> None:
     macro = char("$") *> getInput.__bind__(rest => setInput("xy" + rest))
     expand = many(letter <|> (macro *> letter))
     assert parse(expand <* eof, "", "a$b") == Right(["a", "x", "y", "b"])
-    assert failure(parse(expand <* eof, "", "a$1")).startswith('(line 1, column 5):\nunexpected \'1\'')
+    assert failure(parse(expand <* eof, "", "a$1")).startswith(
+        '(line 1, column 5):\nunexpected \'1\''
+    )
     moved = char("a") *> setPosition(newPos("other", 10, 1)) *> char("b") *> getPosition
     assert parse(moved, "f", "ab") == Right(SourcePos("other", 10, 2))
     # try_ and <|> go back to the input and position from before they were set
     assert parse(try_(moved *> parserFail("no")) <|> (anyChar *> getPosition), "f", "ab") == Right(
         SourcePos("f", 1, 2)
     )
-    assert parse(char("a") *> getParserState, "f", "ab") == Right(State("b", SourcePos("f", 1, 2), ()))
+    assert parse(char("a") *> getParserState, "f", "ab") == Right(
+        State("b", SourcePos("f", 1, 2), ())
+    )
     changed = setParserState(State("12", initialPos("g"), 5)) *> many(digit).__bind__(
         ds => getState.__fmap__(u => (ds, u))
     )
@@ -156,7 +196,9 @@ def test_setting_the_state() -> None:
 
 
 def test_prim_and_tracing(capsys: T.Any) -> None:
-    assert parse(manyAccum((x, xs) => [x] + xs, digit), "", "123") == Right(["3", "2", "1"])
+    assert parse(manyAccum((x, xs) => [x] + xs, digit), "", "123") == Right(
+        ["3", "2", "1"]
+    )
     ds = parserBind(digit, d => parserPlus(parsecMap((d+.), letter), parserReturn(d)))
     assert [parse(ds, "", s) for s in ("1a", "1")] == [Right("1a"), Right("1")]
     traced = parserTraced("digit", digit) <|> parserTraced("letter", letter)
@@ -169,20 +211,35 @@ def test_errors() -> None:
     err = newErrorMessage(UnExpect("x"), pos)
     both = addErrorMessage(Expect("y"), err)
     assert str(both) == '"f" (line 1, column 1):\nunexpected x\nexpecting y'
-    assert errorMessages(setErrorMessage(Expect("z"), both)) == [UnExpect("x"), Expect("z")]
+    assert errorMessages(setErrorMessage(Expect("z"), both)) == [
+        UnExpect("x"), Expect("z")
+    ]
     further = setErrorPos(incSourceLine(pos, 1), err)
     assert mergeError(err, further) == further == mergeError(further, err)
     assert mergeError(newErrorUnknown(incSourceLine(pos, 1)), err) == err
-    assert errorMessages(mergeError(err, newErrorMessage(Msg("m"), pos))) == [UnExpect("x"), Msg("m")]
-    assert (messageCompare(UnExpect("b"), Expect("a")), messageCompare(Msg("b"), Msg("a"))) == (lt, eq)
+    assert errorMessages(mergeError(err, newErrorMessage(Msg("m"), pos))) == [
+        UnExpect("x"), Msg("m")
+    ]
+    assert (
+        (messageCompare(UnExpect("b"), Expect("a")), messageCompare(Msg("b"), Msg("a")))
+        == (lt, eq)
+    )
     assert messageEq(Msg("b"), Msg("a"))
 
 
 def test_permutations() -> None:
     # the example in Text.Parsec.Perm's documentation
-    test = permute(((a, b, c) => ("".join(a), b, c)) <$?> ("", many1(char("a"))) <||> char("b") <|?> ("_", char("c")))
+    test = permute(
+        ((a, b, c) => ("".join(a), b, c))
+        <$?> ("", many1(char("a")))
+        <||> char("b")
+        <|?> ("_", char("c"))
+    )
     assert [parse(test <* eof, "", s) for s in ("b", "ab", "cbaa", "aacb")] == [
-        Right(("", "b", "_")), Right(("a", "b", "_")), Right(("aa", "b", "c")), Right(("aa", "b", "c"))
+        Right(("", "b", "_")),
+        Right(("a", "b", "_")),
+        Right(("aa", "b", "c")),
+        Right(("aa", "b", "c")),
     ]
     assert "expecting" in failure(parse(test, "", "aac")) and failure(parse(test <* eof, "", "bb")).startswith(
         "(line 1, column 2)"
@@ -194,9 +251,16 @@ def test_permutations() -> None:
 def test_other_modules(tmp_path: T.Any) -> None:
     path = tmp_path / "input"
     path.write_bytes(b"1,\xe9")
-    assert unIO(PB.parseFromFile(sepBy(anyChar, char(",")), str(path))) == Right(["1", "\xe9"])
+    assert unIO(PB.parseFromFile(sepBy(anyChar, char(",")), str(path))) == Right(
+        ["1", "\xe9"]
+    )
     assert parse(string("ab"), "", b"abc") == Right("ab")
     path.write_text("12")
     assert unIO(P2.parseFromFile(P2.many1(P2.digit), str(path))) == Right(["1", "2"])
     assert P2.pzero is P2.parserZero
-    assert parse(haskell.parens(haskell.commaSep(haskell.integer)), "", "( 1, 2 {- two -} )") == Right([1, 2])
+    assert (
+        parse(
+            haskell.parens(haskell.commaSep(haskell.integer)), "", "( 1, 2 {- two -} )"
+        )
+        == Right([1, 2])
+    )

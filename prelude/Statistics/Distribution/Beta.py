@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x61934898
+# __coconut_hash__ = 0x8c4829b1
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Beta.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -97,153 +97,159 @@ from prelude.Numeric.SpecFunctions import incompleteBeta  #11 (line in Coconut s
 from prelude.Numeric.SpecFunctions import invIncompleteBeta  #11 (line in Coconut source)
 from prelude.Numeric.SpecFunctions import log1p  #11 (line in Coconut source)
 from prelude.Numeric.SpecFunctions import logBeta  #11 (line in Coconut source)
-from prelude.Statistics.Distribution import ContDistr  #12 (line in Coconut source)
-from prelude.Statistics.Internal import required  #13 (line in Coconut source)
-from prelude.Statistics.Internal import shown  #13 (line in Coconut source)
+from prelude.Statistics.Distribution import ContDistr  #18 (line in Coconut source)
+from prelude.Statistics.Internal import required  #19 (line in Coconut source)
+from prelude.Statistics.Internal import shown  #19 (line in Coconut source)
 
 
-class BetaDistribution(_coconut.typing.NamedTuple("BetaDistribution", [("bdAlpha", 'float'), ("bdBeta", 'float')]), ContDistr):  #16 (line in Coconut source)
+class BetaDistribution(_coconut.typing.NamedTuple("BetaDistribution", [("bdAlpha", 'float'), ("bdBeta", 'float')]), ContDistr):  #22 (line in Coconut source)
     """
     data BetaDistribution = BD {bdAlpha :: Double, bdBeta :: Double}
-    """  #19 (line in Coconut source)
+    """  #25 (line in Coconut source)
 
-    __slots__ = ()  #16 (line in Coconut source)
-    _coconut_is_data = True  #16 (line in Coconut source)
-    __match_args__ = ('bdAlpha', 'bdBeta')  #16 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #16 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #16 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #16 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #16 (line in Coconut source)
-    def __eq__(self, other):  #16 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #16 (line in Coconut source)
-    def __hash__(self):  #16 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #16 (line in Coconut source)
-    if not TYPE_CHECKING:  #16 (line in Coconut source)
-        bdAlpha: float  #16 (line in Coconut source)
-        bdBeta: float  #16 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #16 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #16 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #16 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #16 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #16 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (bdAlpha, bdBeta,) = _coconut.data_field_getters(2)  #16 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
+    __slots__ = ()  #22 (line in Coconut source)
+    _coconut_is_data = True  #22 (line in Coconut source)
+    __match_args__ = ('bdAlpha', 'bdBeta')  #22 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #22 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #22 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #22 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
+    def __eq__(self, other):  #22 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
+    def __hash__(self):  #22 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
+    if not TYPE_CHECKING:  #22 (line in Coconut source)
+        bdAlpha: float  #22 (line in Coconut source)
+        bdBeta: float  #22 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #22 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #22 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (bdAlpha, bdBeta,) = _coconut.data_field_getters(2)  #22 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
 
-    @_coconut_tco  #21 (line in Coconut source)
-    def __cumulative__(self, x: float) -> float:  #21 (line in Coconut source)
-        if x <= 0:  #22 (line in Coconut source)
-            return 0.0  #22 (line in Coconut source)
-        if x >= 1:  #22 (line in Coconut source)
-            return 1.0  #22 (line in Coconut source)
-        return _coconut_tail_call_of(incompleteBeta)(self.bdAlpha, self.bdBeta, x)  #22 (line in Coconut source)
-
-
-    @_coconut_tco  #24 (line in Coconut source)
-    def __complCumulative__(self, x: float) -> float:  #24 (line in Coconut source)
-        if x <= 0:  #25 (line in Coconut source)
-            return 1.0  #25 (line in Coconut source)
-        if x >= 1:  #25 (line in Coconut source)
-            return 0.0  #25 (line in Coconut source)
-        return _coconut_tail_call_of(incompleteBeta)(self.bdBeta, self.bdAlpha, 1 - x)  #25 (line in Coconut source)
+    @_coconut_tco  #27 (line in Coconut source)
+    def __cumulative__(self, x: float) -> float:  #27 (line in Coconut source)
+        if x <= 0:  #30 (line in Coconut source)
+            return 0.0  #30 (line in Coconut source)
+        if x >= 1:  #32 (line in Coconut source)
+            return 1.0  #32 (line in Coconut source)
+        return _coconut_tail_call_of(incompleteBeta)(self.bdAlpha, self.bdBeta, x)  #33 (line in Coconut source)
 
 
-    def __logDensity__(self, x: float) -> float:  #27 (line in Coconut source)
-        _coconut_where_a_0, _coconut_where_b_0 = self.bdAlpha, self.bdBeta  #33 (line in Coconut source)
-
-        return (  #28 (line in Coconut source)
-            _math.nan if _coconut_where_a_0 <= 0 or _coconut_where_b_0 <= 0  #29 (line in Coconut source)
-            else (_coconut_where_a_0 - 1) * _math.log(x) + (_coconut_where_b_0 - 1) * log1p(-x) - logBeta(_coconut_where_a_0, _coconut_where_b_0) if 0 < x < 1  #30 (line in Coconut source)
-            else -_math.inf)  #31 (line in Coconut source)
-
-
-    @_coconut_tco  #35 (line in Coconut source)
-    def __quantile__(self, p: float) -> float:  #35 (line in Coconut source)
-        return _coconut_tail_call_of(invIncompleteBeta)(self.bdAlpha, self.bdBeta, p)  #35 (line in Coconut source)
+    @_coconut_tco  #36 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #36 (line in Coconut source)
+        if x <= 0:  #39 (line in Coconut source)
+            return 1.0  #39 (line in Coconut source)
+        if x >= 1:  #41 (line in Coconut source)
+            return 0.0  #41 (line in Coconut source)
+        return _coconut_tail_call_of(incompleteBeta)(self.bdBeta, self.bdAlpha, 1 - x)  #42 (line in Coconut source)
 
 
-    def __complQuantile__(self, p: float) -> float:  #37 (line in Coconut source)
-        return 1 - invIncompleteBeta(self.bdBeta, self.bdAlpha, p)  #37 (line in Coconut source)
+    def __logDensity__(self, x: float) -> float:  #45 (line in Coconut source)
+        _coconut_where_a_0, _coconut_where_b_0 = self.bdAlpha, self.bdBeta  #51 (line in Coconut source)
+
+        return (  #46 (line in Coconut source)
+            _math.nan if _coconut_where_a_0 <= 0 or _coconut_where_b_0 <= 0  #47 (line in Coconut source)
+            else (_coconut_where_a_0 - 1) * _math.log(x) + (_coconut_where_b_0 - 1) * log1p(-x) - logBeta(_coconut_where_a_0, _coconut_where_b_0) if 0 < x < 1  #48 (line in Coconut source)
+            else -_math.inf)  #49 (line in Coconut source)
 
 
-    def __mean__(self) -> float:  #39 (line in Coconut source)
-        return self.bdAlpha / (self.bdAlpha + self.bdBeta)  #39 (line in Coconut source)
+    @_coconut_tco  #53 (line in Coconut source)
+    def __quantile__(self, p: float) -> float:  #53 (line in Coconut source)
+        return _coconut_tail_call_of(invIncompleteBeta)(  #53 (line in Coconut source)
+            self.bdAlpha, self.bdBeta, p)  #54 (line in Coconut source)
 
 
-    def __variance__(self) -> float:  #41 (line in Coconut source)
-        _coconut_where_total_0 = self.bdAlpha + self.bdBeta  #43 (line in Coconut source)
-
-        return self.bdAlpha * self.bdBeta / (_coconut_where_total_0 * _coconut_where_total_0 * (_coconut_where_total_0 + 1))  #42 (line in Coconut source)
-
-
-    def __entropy__(self) -> float:  #45 (line in Coconut source)
-        _coconut_where_a_1, _coconut_where_b_1 = self.bdAlpha, self.bdBeta  #47 (line in Coconut source)
-
-        return logBeta(_coconut_where_a_1, _coconut_where_b_1) - (_coconut_where_a_1 - 1) * digamma(_coconut_where_a_1) - (_coconut_where_b_1 - 1) * digamma(_coconut_where_b_1) + (_coconut_where_a_1 + _coconut_where_b_1 - 2) * digamma(_coconut_where_a_1 + _coconut_where_b_1)  #46 (line in Coconut source)
+    def __complQuantile__(self, p: float) -> float:  #57 (line in Coconut source)
+        return 1 - invIncompleteBeta(  #57 (line in Coconut source)
+            self.bdBeta, self.bdAlpha, p)  #58 (line in Coconut source)
 
 
-    @_coconut_tco  #49 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #49 (line in Coconut source)
-        return _coconut_tail_call_of(shown("improperBetaDistr", *self))(d)  #49 (line in Coconut source)
+    def __mean__(self) -> float:  #61 (line in Coconut source)
+        return self.bdAlpha / (self.bdAlpha + self.bdBeta)  #61 (line in Coconut source)
+
+
+    def __variance__(self) -> float:  #63 (line in Coconut source)
+        _coconut_where_total_0 = self.bdAlpha + self.bdBeta  #65 (line in Coconut source)
+
+        return self.bdAlpha * self.bdBeta / (_coconut_where_total_0 * _coconut_where_total_0 * (_coconut_where_total_0 + 1))  #64 (line in Coconut source)
+
+
+    def __entropy__(self) -> float:  #67 (line in Coconut source)
+        _coconut_where_a_1, _coconut_where_b_1 = self.bdAlpha, self.bdBeta  #69 (line in Coconut source)
+
+        return logBeta(_coconut_where_a_1, _coconut_where_b_1) - (_coconut_where_a_1 - 1) * digamma(_coconut_where_a_1) - (_coconut_where_b_1 - 1) * digamma(_coconut_where_b_1) + (_coconut_where_a_1 + _coconut_where_b_1 - 2) * digamma(_coconut_where_a_1 + _coconut_where_b_1)  #68 (line in Coconut source)
+
+
+    @_coconut_tco  #71 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #71 (line in Coconut source)
+        return _coconut_tail_call_of(shown("improperBetaDistr", *self))(d)  #71 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('bdAlpha', 'bdBeta'))  #49 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('bdAlpha', 'bdBeta'))  #71 (line in Coconut source)
 
-@_coconut_tco  #52 (line in Coconut source)
-def betaDistr(a: float, b: float) -> BetaDistribution:  #52 (line in Coconut source)
+@_coconut_tco  #74 (line in Coconut source)
+def betaDistr(a: float, b: float) -> BetaDistribution:  #74 (line in Coconut source)
     """
     betaDistr :: Double -> Double -> BetaDistribution
-    """  #55 (line in Coconut source)
-    return _coconut_tail_call_of(required)(f"betaDistr: shape parameters must be positive. Got a = {a} b = {b}", betaDistrE(a, b))  #56 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return _coconut_tail_call_of(required)(  #78 (line in Coconut source)
+        f"betaDistr: shape parameters must be positive. Got a = {a} b = {b}",  #79 (line in Coconut source)
+        betaDistrE(a, b))  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(betaDistr)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(betaDistr)  #74 (line in Coconut source)
 
 
-@_coconut_tco  #59 (line in Coconut source)
-def betaDistrE(a: float, b: float) -> Maybe[BetaDistribution]:  #59 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def betaDistrE(a: float, b: float) -> Maybe[BetaDistribution]:  #84 (line in Coconut source)
     """
     betaDistrE :: Double -> Double -> Maybe BetaDistribution
-    """  #62 (line in Coconut source)
-    if a > 0 and b > 0:  #63 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(BetaDistribution(float(a), float(b)))  #63 (line in Coconut source)
-    return nothing  #63 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    if a > 0 and b > 0:  #88 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(BetaDistribution(float(a), float(b)))  #88 (line in Coconut source)
+    return nothing  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(betaDistrE)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(betaDistrE)  #84 (line in Coconut source)
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def improperBetaDistr(a: float, b: float) -> BetaDistribution:  #66 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def improperBetaDistr(a: float, b: float) -> BetaDistribution:  #91 (line in Coconut source)
     """
     improperBetaDistr :: Double -> Double -> BetaDistribution
     -- the parameters can also be 0
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(required)(f"betaDistr: shape parameters must be non-negative. Got a = {a} b = {b}", improperBetaDistrE(a, b))  #71 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return _coconut_tail_call_of(required)(  #96 (line in Coconut source)
+        f"betaDistr: shape parameters must be non-negative. Got a = {a} b = {b}",  #97 (line in Coconut source)
+        improperBetaDistrE(a, b))  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(improperBetaDistr)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(improperBetaDistr)  #91 (line in Coconut source)
 
 
-@_coconut_tco  #74 (line in Coconut source)
-def improperBetaDistrE(a: float, b: float) -> Maybe[BetaDistribution]:  #74 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
+def improperBetaDistrE(a: float, b: float) -> Maybe[BetaDistribution]:  #102 (line in Coconut source)
     """
     improperBetaDistrE :: Double -> Double -> Maybe BetaDistribution
-    """  #77 (line in Coconut source)
-    if a >= 0 and b >= 0:  #78 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(BetaDistribution(float(a), float(b)))  #78 (line in Coconut source)
-    return nothing  #78 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    if a >= 0 and b >= 0:  #106 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(BetaDistribution(float(a), float(b)))  #106 (line in Coconut source)
+    return nothing  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(improperBetaDistrE)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(improperBetaDistrE)  #102 (line in Coconut source)
 
 
-readable_function(improperBetaDistr, 2)  #81 (line in Coconut source)
+readable_function(improperBetaDistr, 2)  #109 (line in Coconut source)
 
 
-__all__ = [  #84 (line in Coconut source)
-    "BetaDistribution",  #85 (line in Coconut source)
-    "betaDistr",  #86 (line in Coconut source)
-    "betaDistrE",  #87 (line in Coconut source)
-    "improperBetaDistr",  #88 (line in Coconut source)
-    "improperBetaDistrE"]  #89 (line in Coconut source)
+__all__ = [  #112 (line in Coconut source)
+    "BetaDistribution",  #113 (line in Coconut source)
+    "betaDistr",  #114 (line in Coconut source)
+    "betaDistrE",  #115 (line in Coconut source)
+    "improperBetaDistr",  #116 (line in Coconut source)
+    "improperBetaDistrE"]  #117 (line in Coconut source)

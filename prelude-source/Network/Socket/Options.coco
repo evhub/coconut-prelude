@@ -15,7 +15,12 @@ from struct import calcsize, pack, unpack
 
 from prelude.base.io import IO
 from prelude.base.types import Unit
-from prelude.Network.Socket.Types import HostAddress, Socket, SocketType, hostAddressToTuple
+from prelude.Network.Socket.Types import (
+    HostAddress,
+    Socket,
+    SocketType,
+    hostAddressToTuple,
+)
 from prelude.typevars import TypeForm
 
 
@@ -24,7 +29,9 @@ data SocketOption(level: int, name: int):
     data SocketOption = SockOpt CInt CInt
     -- the level that has the option, and its number there
     """
-    def __show__(self) -> str = _names.get((self.level, self.name)) ?? f"SockOpt {self.level} {self.name}"
+    def __show__(self) -> str = (
+        _names.get((self.level, self.name)) ?? f"SockOpt {self.level} {self.name}"
+    )
 
     def __repr__(self) -> str = self.__show__()
 
@@ -96,7 +103,9 @@ DontFragment: SocketOption = _option("IPPROTO_IP", "IP_DONTFRAG", "IP_MTU_DISCOV
 IPv6Only: SocketOption = _option("IPPROTO_IPV6", "IPV6_V6ONLY")
 RecvIPv6HopLimit: SocketOption = _option("IPPROTO_IPV6", "IPV6_RECVHOPLIMIT")
 RecvIPv6TClass: SocketOption = _option("IPPROTO_IPV6", "IPV6_RECVTCLASS")
-RecvIPv6PktInfo: SocketOption = _option("IPPROTO_IPV6", "IPV6_RECVPKTINFO", "IPV6_PKTINFO")
+RecvIPv6PktInfo: SocketOption = _option(
+    "IPPROTO_IPV6", "IPV6_RECVPKTINFO", "IPV6_PKTINFO"
+)
 MulticastIF: SocketOption = _option("IPPROTO_IP", "IP_MULTICAST_IF")
 MulticastTTL: SocketOption = _option("IPPROTO_IP", "IP_MULTICAST_TTL")
 MulticastLoop: SocketOption = _option("IPPROTO_IP", "IP_MULTICAST_LOOP")
@@ -159,7 +168,9 @@ case def _packed:
     type(value: SockOptValue) -> int | bytes
     case(StructLinger(on, seconds)) = pack("ii", on, seconds)
     case(SocketTimeout(us)) = pack("@ll", us // 1_000_000, us % 1_000_000)
-    case(MulticastGroup(group, interface)) = bytes((*hostAddressToTuple(group), *hostAddressToTuple(interface)))
+    case(MulticastGroup(group, interface)) = bytes(
+        (*hostAddressToTuple(group), *hostAddressToTuple(interface))
+    )
     case(value) = value
 
 
@@ -186,11 +197,17 @@ def getSockOpt[A](tp: TypeForm[A], s: Socket, option: SocketOption) -> IO[A] =
 case def _unpacked:
     type(tp: T.Any, s: Socket, option: SocketOption) -> T.Any
     case(tp, s, option if tp is StructLinger) =
-        StructLinger(*unpack("ii", s.sock.getsockopt(option.level, option.name, calcsize("ii"))))
+        StructLinger(
+            *unpack("ii", s.sock.getsockopt(option.level, option.name, calcsize("ii")))
+        )
     case(tp, s, option if tp is SocketTimeout):
-        seconds, us = unpack("@ll", s.sock.getsockopt(option.level, option.name, calcsize("@ll")))
+        seconds, us = unpack(
+            "@ll", s.sock.getsockopt(option.level, option.name, calcsize("@ll"))
+        )
         return SocketTimeout(seconds * 1_000_000 + us)
-    case(tp, s, option if tp is bytes) = s.sock.getsockopt(option.level, option.name, 1024)
+    case(tp, s, option if tp is bytes) = s.sock.getsockopt(
+        option.level, option.name, 1024
+    )
     case(_, s, option) = s.sock.getsockopt(option.level, option.name)
 
 
@@ -215,7 +232,9 @@ case def getSocketOption:
     """
     type(s: Socket, option: SocketOption) -> IO[int]
     case(s, option if option == Linger) =
-        getSockOpt(StructLinger, s, option).__fmap__(linger => linger.sl_linger if linger.sl_onoff else 0)
+        getSockOpt(StructLinger, s, option).__fmap__(
+            linger => linger.sl_linger if linger.sl_onoff else 0
+        )
     case(s, option if option in (RecvTimeOut, SendTimeOut)) =
         getSockOpt(SocketTimeout, s, option).__fmap__(timeout => timeout.microseconds)
     case(s, option) = getSockOpt(int, s, option)

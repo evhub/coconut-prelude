@@ -16,7 +16,9 @@ data Covector[A](runCovector: (A -> T.Any) -> T.Any) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> Covector[B] = Covector(k => k(x))
 
-    def __fmap__[B](self, func: A -> B) -> Covector[B] = Covector(k => self.runCovector(func ..> k))
+    def __fmap__[B](self, func: A -> B) -> Covector[B] = Covector(
+        k => self.runCovector(func ..> k)
+    )
 
     def __bind__[B](self, func: A -> Covector[B]) -> Covector[B] =
         Covector(k => self.runCovector(x => func(x).runCovector(k)))
@@ -29,7 +31,9 @@ data Covector[A](runCovector: (A -> T.Any) -> T.Any) from Monadic[A]:
 
     def __add__(self, other: T.Any) -> Covector[T.Any] = self.__alt__(asTypeOf(other, self))  # type: ignore[override]
 
-    def __sub__(self, other: T.Any) -> Covector[T.Any] = self.__alt__(-asTypeOf(other, self))
+    def __sub__(self, other: T.Any) -> Covector[T.Any] = self.__alt__(
+        -asTypeOf(other, self)
+    )
 
     def __neg__(self) -> Covector[A] = Covector(k => -self.runCovector(k))
 

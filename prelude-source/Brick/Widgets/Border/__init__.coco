@@ -6,13 +6,37 @@ touch.
 import typing as T
 
 from prelude.Brick.AttrMap import attrName
-from prelude.Brick.BorderMap import BorderMap, emptyCoordinates, insertH, insertV, singleton
+from prelude.Brick.BorderMap import (
+    BorderMap,
+    emptyCoordinates,
+    insertH,
+    insertV,
+    singleton,
+)
 from prelude.Brick.Types.Common import Edges, origin
 from prelude.Brick.Types.Internal import (
-    BorderSegment, Context, DynBorder, Fixed, Greedy, RenderM, RenderState, Result, Widget
+    BorderSegment,
+    Context,
+    DynBorder,
+    Fixed,
+    Greedy,
+    RenderM,
+    RenderState,
+    Result,
+    Widget,
 )
 from prelude.Brick.Widgets.Border.Style import BorderStyle
-from prelude.Brick.Widgets.Core import char, drawnAs, fill, hBox, hLimit, raw, vBox, vLimit, withAttr
+from prelude.Brick.Widgets.Core import (
+    char,
+    drawnAs,
+    fill,
+    hBox,
+    hLimit,
+    raw,
+    vBox,
+    vLimit,
+    withAttr,
+)
 from prelude.Brick.Widgets.Internal import renderDynBorder
 from prelude.Data.IMap import Run
 from prelude.Graphics.Vty.Image import imageHeight, imageWidth
@@ -44,11 +68,25 @@ def borderWithLabel[N](label: Widget[N], p: Widget[N]) -> Widget[N] =
 
 def _bordered(top: Widget[T.Any], p: Widget[T.Any]) -> Widget[T.Any]:
     def draw(context: Context[T.Any], state: RenderState[T.Any]) -> _Drawn:
-        result, after = hLimit(context.availWidth - 2, vLimit(context.availHeight - 2, p)).render.run(context, state)
+        result, after = hLimit(
+            context.availWidth - 2, vLimit(context.availHeight - 2, p)
+        ).render.run(context, state)
         whole = vBox([
-            hBox([_corner(False, True, False, True), top, _corner(False, True, True, False)]),
+            hBox(
+                [
+                    _corner(False, True, False, True),
+                    top,
+                    _corner(False, True, True, False),
+                ]
+            ),
             hBox([vBorder, drawnAs(result), vBorder]),
-            hBox([_corner(True, False, False, True), hBorder, _corner(True, False, True, False)]),
+            hBox(
+                [
+                    _corner(True, False, False, True),
+                    hBorder,
+                    _corner(True, False, True, False),
+                ]
+            ),
         ])
         return hLimit(imageWidth(result.image) + 2, vLimit(imageHeight(result.image) + 2, whole)).render.run(
             context, after
@@ -62,10 +100,18 @@ def _corner(top: bool, bottom: bool, left: bool, right: bool) -> Widget[T.Any] =
 
 
 def _dynamic(context: Context[T.Any], sides: Edges[bool]) -> DynBorder =
-    DynBorder(context.ctxBorderStyle, context.attr, sides.__fmap__(drawn => BorderSegment(True, drawn, drawn)))
+    DynBorder(
+        context.ctxBorderStyle,
+        context.attr,
+        sides.__fmap__(drawn => BorderSegment(True, drawn, drawn)),
+    )
 
 
-def _with_borders(context: Context[T.Any], borders: BorderMap[DynBorder], drawn: _Drawn) -> _Drawn =
+def _with_borders(
+    context: Context[T.Any],
+    borders: BorderMap[DynBorder],
+    drawn: _Drawn,
+) -> _Drawn =
     (drawn[0]._replace(borders=borders), drawn[1]) if context.ctxDynBorders else drawn
 
 
@@ -75,7 +121,9 @@ def joinableBorder(sides: Edges[bool]) -> Widget[T.Any]:
     def draw(context: Context[T.Any], state: RenderState[T.Any]) -> _Drawn:
         dynamic = _dynamic(context, sides)
         return _with_borders(
-            context, singleton(origin, dynamic), raw(renderDynBorder(dynamic)).render.run(context, state)
+            context,
+            singleton(origin, dynamic),
+            raw(renderDynBorder(dynamic)).render.run(context, state),
         )
 
     return withAttr(borderAttr, Widget(Fixed(), Fixed(), RenderM(draw)))
@@ -91,7 +139,9 @@ def _draw_h_border(context: Context[T.Any], state: RenderState[T.Any]) -> _Drawn
 
 
 #: hBorder :: Widget n -- all the way across
-hBorder: Widget[T.Any] = withAttr(borderAttr, Widget(Greedy(), Fixed(), RenderM(_draw_h_border)))
+hBorder: Widget[T.Any] = withAttr(
+    borderAttr, Widget(Greedy(), Fixed(), RenderM(_draw_h_border))
+)
 
 
 def hBorderWithLabel[N](label: Widget[N]) -> Widget[N] =
@@ -109,7 +159,9 @@ def _draw_v_border(context: Context[T.Any], state: RenderState[T.Any]) -> _Drawn
 
 
 #: vBorder :: Widget n -- all the way down
-vBorder: Widget[T.Any] = withAttr(borderAttr, Widget(Fixed(), Greedy(), RenderM(_draw_v_border)))
+vBorder: Widget[T.Any] = withAttr(
+    borderAttr, Widget(Fixed(), Greedy(), RenderM(_draw_v_border))
+)
 
 
 __all__ = [

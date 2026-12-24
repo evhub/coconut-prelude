@@ -15,7 +15,12 @@ from prelude.Linear.V2 import V2
 type Integrator[A] = float -> (A -> A)
 
 
-def stormerVerlet2H(h: float, nablaQ: T.Any -> T.Any, nablaP: T.Any -> T.Any, prev: V2[T.Any]) -> V2[T.Any]:
+def stormerVerlet2H(
+    h: float,
+    nablaQ: T.Any -> T.Any,
+    nablaP: T.Any -> T.Any,
+    prev: V2[T.Any],
+) -> V2[T.Any]:
     """
     stormerVerlet2H
         :: (Applicative f, Num (f a), Fractional a) => a -> (f a -> f a) -> (f a -> f a) -> V2 (f a) -> V2 (f a)
@@ -35,7 +40,11 @@ def integrateV[A](step: Integrator[A], initial: A, times: float[]) -> T.List[A] 
     -- where a system is at each of these times, the first of which is when it starts
     """
     [
-        *scan((now, h) => step(h)(now), (after - before for before, after in zip(times, times[1:])), initial)
+        *scan(
+            (now, h) => step(h)(now),
+            (after - before for before, after in zip(times, times[1:])),
+            initial,
+        )
     ] if times else []
 
 

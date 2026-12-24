@@ -31,7 +31,14 @@ from prelude.Data.Bifunctor.Biff import Biff
 from prelude.Data.Bifunctor.Clown import Clown
 from prelude.Data.Bifunctor.Fix import In
 from prelude.Data.Bifunctor.Flip import Flip
-from prelude.Data.Bifunctor.Functor import biduplicate, biextract, bifmap, bijoin, biliftM, bireturn
+from prelude.Data.Bifunctor.Functor import (
+    biduplicate,
+    biextract,
+    bifmap,
+    bijoin,
+    biliftM,
+    bireturn,
+)
 from prelude.Data.Bifunctor.Join import Join
 from prelude.Data.Bifunctor.Joker import Joker
 from prelude.Data.Bifunctor.Product import Pair
@@ -122,7 +129,9 @@ def test_folds() -> None:
         [("l", 1), ("r", 2)],
     ]
     assert [bisum(x) for x in BOTH] == [3, 3, 3, 3, 3, 5, 2, 3, 1, 1, 2, 3]
-    assert [list(toList(x)) for x in BOTH[1:]] == [[2], [2], [2], [2], [2, 2], [], [2], [], [], [2], [2]]
+    assert [list(toList(x)) for x in BOTH[1:]] == [
+        [2], [2], [2], [2], [2, 2], [], [2], [], [], [2], [2]
+    ]
 
 
 def test_traversals() -> None:
@@ -130,8 +139,14 @@ def test_traversals() -> None:
     assert [bitraverse(x => Just(x + 1), y => Just(str(y)), x) for x in BOTH] == [
         Just(bimap(up, str, x)) for x in BOTH
     ]
-    assert all(bitraverse(Just, const(nothing), x) == nothing for x in BOTH[1:] if list(toList(x)))
-    assert traverse(x => [x, -x], Tannen([(1, 2)])) == [Tannen([(1, 2)]), Tannen([(1, -2)])]
+    assert all(
+        bitraverse(Just, const(nothing), x) == nothing
+        for x in BOTH[1:]
+        if list(toList(x))
+    )
+    assert traverse(x => [x, -x], Tannen([(1, 2)])) == [
+        Tannen([(1, 2)]), Tannen([(1, -2)])
+    ]
 
 
 def test_biapplicative() -> None:
@@ -140,13 +155,22 @@ def test_biapplicative() -> None:
     assert ((x => (up(x), str(x))) <<$>> 1) == (2, "1")
     assert ((1, 2) <<* (3, 4)) == (1, 2)
     assert ((1, 2) *>> (3, 4)) == (3, 4)
-    assert biliftA3((a, b, c) => a + b + c, (a, b, c) => [a, b, c], (1, 2), (3, 4), (5, 6)) == (9, [2, 4, 6])
+    assert (
+        biliftA3((a, b, c) => a + b + c, (a, b, c) => [a, b, c], (1, 2), (3, 4), (5, 6))
+        == (9, [2, 4, 6])
+    )
     assert biliftA2((+), (+), Const(1), Const(2)) == Const(3)
-    assert biliftA2((+), (*), Pair((1, 2), (3, 4)), Pair((5, 6), (7, 8))) == Pair((6, 12), (10, 32))
-    assert biliftA2((+), (*), Biff((Just(1), [2, 3])), Biff((Just(3), [4]))) == Biff((Just(4), [8, 12]))
+    assert biliftA2((+), (*), Pair((1, 2), (3, 4)), Pair((5, 6), (7, 8))) == Pair(
+        (6, 12), (10, 32)
+    )
+    assert biliftA2((+), (*), Biff((Just(1), [2, 3])), Biff((Just(3), [4]))) == Biff(
+        (Just(4), [8, 12])
+    )
     assert biliftA2((+), (*), Clown([1]), Clown([2, 3])) == Clown([3, 4])
     assert biliftA2((+), (*), Joker([1]), Joker([2, 3])) == Joker([2, 3])
-    assert biliftA2((+), (*), Tannen(Just((1, 2))), Tannen(Just((3, 4)))) == Tannen(Just((4, 8)))
+    assert biliftA2((+), (*), Tannen(Just((1, 2))), Tannen(Just((3, 4)))) == Tannen(
+        Just((4, 8))
+    )
     assert biliftA2((+), (*), Flip((1, 2)), Flip((3, 4))) == Flip((3, 6))
     assert biliftA2((+), (*), bipure(1, 2), (3, 4)) == (4, 8)
     assert traverseBia(x => (x, str(x)), [1, 2, 3]) == ([1, 2, 3], ["1", "2", "3"])
@@ -164,7 +188,9 @@ def test_fix() -> None:
     layered = In(Tannen(Just((In(Tannen(nothing)), 5))))
     assert fmap(up, layered) == In(Tannen(Just((In(Tannen(nothing)), 6))))
     assert list(toList(layered)) == [5]
-    assert traverse(x => Just(x * 2), layered) == Just(In(Tannen(Just((In(Tannen(nothing)), 10)))))
+    assert traverse(x => Just(x * 2), layered) == Just(
+        In(Tannen(Just((In(Tannen(nothing)), 10))))
+    )
 
 
 def test_functor() -> None:
@@ -174,7 +200,9 @@ def test_functor() -> None:
     assert bifmap(swap, R2((1, 2))) == R2((2, 1))
     assert bifmap(swap, Pair((1, 2), (3, 4))) == Pair((1, 2), (4, 3))
     assert (bireturn(Tannen, (1, 2)).runTannen `asTypeOf` []) == [(1, 2)]
-    assert bijoin(Tannen([Tannen([(1, 2)]), Tannen([(3, 4)])])) == Tannen([(1, 2), (3, 4)])
+    assert bijoin(Tannen([Tannen([(1, 2)]), Tannen([(3, 4)])])) == Tannen(
+        [(1, 2), (3, 4)]
+    )
     assert bijoin(R2(L2((1, 2)))) == L2((1, 2))
     assert bijoin(L2((1, 2))) == L2((1, 2))
     assert biextract(Pair((1, 2), (3, 4))) == (3, 4)
@@ -184,13 +212,25 @@ def test_functor() -> None:
 
 def test_arrows() -> None:
     # Tannen's static effects come before the arrow, so they can be seen without running it
-    ask_age = Tannen(writer((Kleisli(def (d: T.Any) => Just(d["age"]) if "age" in d else nothing), ["age"])))
-    both = ask_age `andThen` Tannen(writer((Kleisli(def (x: T.Any) => Just(x * 2)), ["double"])))
+    ask_age = Tannen(
+        writer(
+            (
+                Kleisli(def (d: T.Any) => Just(d["age"]) if "age" in d else nothing),
+                ["age"],
+            )
+        )
+    )
+    both = ask_age `andThen` Tannen(
+        writer((Kleisli(def (x: T.Any) => Just(x * 2)), ["double"]))
+    )
     k, names = runWriter(runTannen(both))
     assert names == ["age", "double"]
     assert k.runKleisli({"age": 4}) == Just(8)
     assert k.runKleisli({}) == nothing
-    assert runWriter((ask_age `andThen` str).runTannen)[0].runKleisli({"age": 4}) == Just("4")
+    assert (
+        runWriter((ask_age `andThen` str).runTannen)[0].runKleisli({"age": 4})
+        == Just("4")
+    )
 
 
 def test_biap() -> None:
@@ -207,13 +247,23 @@ def is_word(s: str) -> bool = s.isalpha()
 
 def test_divide() -> None:
     valid = divide(ident, Predicate(is_word), Predicate((.>=18)))
-    assert [valid(u) for u in [("ann", 20), ("4nn", 20), ("ann", 2)]] == [True, False, False]
+    assert [valid(u) for u in [("ann", 20), ("4nn", 20), ("ann", 2)]] == [
+        True, False, False
+    ]
     by_age = divide(ident, conquer, defaultComparison)
-    assert [by_age(("a", x), ("b", y)) for x, y in [(1, 2), (2, 2), (2, 1)]] == [LT(), EQ(), GT()]
+    assert [by_age(("a", x), ("b", y)) for x, y in [(1, 2), (2, 2), (2, 1)]] == [
+        LT(), EQ(), GT()
+    ]
     by_both = divided(defaultComparison, contramap((x => -x), defaultComparison))
-    assert list(sortBy(by_both.getComparison, [(1, 2), (0, 1), (1, 3)])) == [(0, 1), (1, 3), (1, 2)]
+    assert list(sortBy(by_both.getComparison, [(1, 2), (0, 1), (1, 3)])) == [
+        (0, 1), (1, 3), (1, 2)
+    ]
     same = divided(defaultEquivalence, Equivalence((x, y) => x % 2 == y % 2))
-    assert same(("a", 1), ("a", 3)) and not same(("a", 1), ("a", 2)) and not same(("a", 1), ("b", 1))
+    assert (
+        same(("a", 1), ("a", 3))
+        and not same(("a", 1), ("a", 2))
+        and not same(("a", 1), ("b", 1))
+    )
     encode = divided(Op(x => [x]), Op(y => [y, y]))
     assert encode((1, 2)) == [1, 2, 2]
     assert liftD(len, Predicate((.>2)))("abc")
@@ -223,13 +273,17 @@ def test_divide() -> None:
 def test_conquer() -> None:
     # (a placeholder until it's combined)
     p = Predicate(is_word)
-    assert divide(x => (x, x), p, conquer)("a") and not divide(x => (x, x), conquer, p)("1")
+    assert divide(x => (x, x), p, conquer)("a") and not divide(x => (x, x), conquer, p)(
+        "1"
+    )
     assert contramap(len, conquer) is conquer
     assert divided(conquer, conquer) is conquer
     assert raised(() => divided(1, conquer)) `isinstance` TypeError
 
 
-def _split(x: int | str) -> Either[int, str] = Left(x) if x `isinstance` int else Right(x)
+def _split(x: int | str) -> Either[int, str] = (
+    Left(x) if x `isinstance` int else Right(x)
+)
 
 
 def test_choose() -> None:
@@ -262,8 +316,13 @@ def test_divisible_transformers() -> None:
 def test_contravariant_compose() -> None:
     fc = ComposeFC([Predicate((.>0)), Predicate((.>5))])
     assert [p(3) for p in contramap((.+1), fc).getComposeFC] == [True, False]
-    assert [p((3, "a")) for p in divided(fc, ComposeFC([Predicate(is_word)])).getComposeFC] == [True, False]
+    assert (
+        [p((3, "a")) for p in divided(fc, ComposeFC([Predicate(is_word)])).getComposeFC]
+        == [True, False]
+    )
     cf = ComposeCF(Predicate(xs => sum(xs) > 5))
     assert contramap((.+1), cf).getComposeCF([1, 2, 3]) and not cf.getComposeCF([1, 2])
     both = divided(cf, ComposeCF(Predicate(xs => "".join(xs) == "ab")))
-    assert both.getComposeCF([(3, "a"), (4, "b")]) and not both.getComposeCF([(3, "b"), (4, "a")])
+    assert both.getComposeCF([(3, "a"), (4, "b")]) and not both.getComposeCF(
+        [(3, "b"), (4, "a")]
+    )

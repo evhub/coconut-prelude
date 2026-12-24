@@ -12,7 +12,13 @@ import typing as T
 from prelude.base.classes import \fmap, pure
 from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
 from prelude.Brick.Keybindings.KeyConfig import (
-    Binding, BindingList, KeyConfig, ToBinding, allDefaultBindings, lookupKeyConfigBindings, toBinding
+    Binding,
+    BindingList,
+    KeyConfig,
+    ToBinding,
+    allDefaultBindings,
+    lookupKeyConfigBindings,
+    toBinding,
 )
 from prelude.Graphics.Vty.Input.Events import Key, Modifier
 
@@ -68,20 +74,38 @@ def keyDispatcher[K](
         Either [(Binding, [KeyHandler k m])] (KeyDispatcher k m)
     -- Left has the keys that would do more than one thing
     """
-    found = [KeyHandler(handler, key) for handler in handlers for key in _keys_of(config, handler)]
+    found = [
+        KeyHandler(handler, key)
+        for handler in handlers
+        for key in _keys_of(config, handler)
+    ]
     by_key = collectby(.khBinding, found)
-    clashes = [(key, list(several)) for key, several in by_key.items() if len(several) > 1]
-    return Left(clashes) if clashes else Right(KeyDispatcher(frozendict((h.khBinding, h) for h in found)))
+    clashes = [
+        (key, list(several)) for key, several in by_key.items() if len(several) > 1
+    ]
+    return (
+        Left(clashes)
+        if clashes
+        else Right(KeyDispatcher(frozendict((h.khBinding, h) for h in found)))
+    )
 
 
-def handleKey(dispatcher: KeyDispatcher[T.Any], key: Key, modifiers: Modifier$[]) -> T.Any =
+def handleKey(
+    dispatcher: KeyDispatcher[T.Any],
+    key: Key,
+    modifiers: Modifier$[],
+) -> T.Any =
     """handleKey :: Monad m => KeyDispatcher k m -> Key -> [Modifier] -> m Bool -- was there anything to do for it?"""
     match lookupVtyEvent(key, modifiers, dispatcher):
         case Just(found) = found.khHandler.kehHandler.handlerAction |> fmap$(const(True))
         case Nothing() = pure(False)
 
 
-def lookupVtyEvent[K](key: Key, modifiers: Modifier$[], dispatcher: KeyDispatcher[K]) -> Maybe[KeyHandler[K]] =
+def lookupVtyEvent[K](
+    key: Key,
+    modifiers: Modifier$[],
+    dispatcher: KeyDispatcher[K],
+) -> Maybe[KeyHandler[K]] =
     """lookupVtyEvent :: Key -> [Modifier] -> KeyDispatcher k m -> Maybe (KeyHandler k m)"""
     Just(dispatcher.handlers[wanted]) if wanted in dispatcher.handlers else nothing where:
         wanted = Binding(key, frozenset(modifiers))

@@ -26,7 +26,13 @@ from prelude.Control.Exception import (
     BlockedIndefinitelyOnMVar,
 )  # NOQA (re-exported)
 from prelude.System.Mem.Weak import Weak
-from prelude.base.masking import _interruptible_point, _masked, _wait_for_start, _wait_until, _with_mask
+from prelude.base.masking import (
+    _interruptible_point,
+    _masked,
+    _wait_for_start,
+    _wait_until,
+    _with_mask,
+)
 from prelude.Control.Concurrent.MVar import (
     MVar,
     newMVar,
@@ -66,7 +72,9 @@ class ThreadId:
 
 
 def _fork(action: T.Any) -> ThreadId:
-    thread = _threading.Thread(target=_run_thread$(unIO(getMaskingState), action), daemon=True)
+    thread = _threading.Thread(
+        target=_run_thread$(unIO(getMaskingState), action), daemon=True
+    )
     thread.start()
     _wait_for_start(thread)
     return ThreadId(thread)
@@ -81,7 +89,10 @@ def forkIO(action: IO[T.Any]) -> IO[ThreadId] =
     IO(() => _fork(action))
 
 
-def forkFinally[A](action: IO[A], finalizer: Either[BaseException, A] -> IO[T.Any]) -> IO[ThreadId] =
+def forkFinally[A](
+    action: IO[A],
+    finalizer: Either[BaseException, A] -> IO[T.Any],
+) -> IO[ThreadId] =
     """
     forkFinally :: IO a -> (Either SomeException a -> IO ()) -> IO ThreadId
     -- forks action, then runs finalizer on its result or the exception that
@@ -144,7 +155,11 @@ def waitThread(tid: ThreadId) -> IO[Unit] =
     -- waits for a thread to finish (not in Haskell, where you'd use an MVar)
     """
     IO(() => _masked(
-        () => _wait_until(() => tid.thread.join(0.05), () => not tid.thread.is_alive(), BlockedIndefinitelyOnMVar)
+        () => _wait_until(
+            () => tid.thread.join(0.05),
+            () => not tid.thread.is_alive(),
+            BlockedIndefinitelyOnMVar,
+        )
     ) or ())
 
 
@@ -233,7 +248,14 @@ def mkWeakThreadId(tid: ThreadId) -> IO[Weak[ThreadId]] =
 
 def _wait_in_stm(wait: IO[Unit]) -> IO[(T.Any; IO[Unit])]:
     """A transaction that retries until wait is done, and an action to stop waiting."""
-    from prelude.Control.Monad.STM import newTVarIO, readTVar, writeTVar, atomically, check, STM
+    from prelude.Control.Monad.STM import (
+        newTVarIO,
+        readTVar,
+        writeTVar,
+        atomically,
+        check,
+        STM,
+    )
 
     @do
     async def start() -> IO[(STM[Unit]; IO[Unit])]:

@@ -73,7 +73,9 @@ case def _tokens:
     case(toks) = Tokens(tuple(toks))
 
 
-def _token(tok: T.Any) -> ErrorItem = _tokens(tok if tok `isinstance` (str, bytes) else (tok,))
+def _token(tok: T.Any) -> ErrorItem = _tokens(
+    tok if tok `isinstance` (str, bytes) else (tok,)
+)
 
 
 def _label(name: str) -> ErrorItem:

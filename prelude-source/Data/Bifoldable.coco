@@ -52,14 +52,28 @@ def bifoldMap(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any =
     )
 
 
-def bifoldr(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, init: T.Any, x: T.Any) -> T.Any =
+def bifoldr(
+    f: (T.Any, T.Any) -> T.Any,
+    g: (T.Any, T.Any) -> T.Any,
+    init: T.Any,
+    x: T.Any,
+) -> T.Any =
     """
     bifoldr :: (a -> c -> c) -> (b -> c -> c) -> c -> p a b -> c
     """
-    reduce((acc, e) => (f if e `isinstance` Left else g)(e.x, acc), reversed(_bitoList(x)), init)
+    reduce(
+        (acc, e) => (f if e `isinstance` Left else g)(e.x, acc),
+        reversed(_bitoList(x)),
+        init,
+    )
 
 
-def bifoldl(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, init: T.Any, x: T.Any) -> T.Any =
+def bifoldl(
+    f: (T.Any, T.Any) -> T.Any,
+    g: (T.Any, T.Any) -> T.Any,
+    init: T.Any,
+    x: T.Any,
+) -> T.Any =
     """
     bifoldl :: (c -> a -> c) -> (c -> b -> c) -> c -> p a b -> c
     """
@@ -91,14 +105,24 @@ def bifoldl1[A](f: (A, A) -> A, x: T.Any) -> A =
     foldl1(f, biList(x))
 
 
-def bifoldrM(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, init: T.Any, x: T.Any) -> T.Any =
+def bifoldrM(
+    f: (T.Any, T.Any) -> T.Any,
+    g: (T.Any, T.Any) -> T.Any,
+    init: T.Any,
+    x: T.Any,
+) -> T.Any =
     """
     bifoldrM :: (Bifoldable t, Monad m) => (a -> c -> m c) -> (b -> c -> m c) -> c -> t a b -> m c
     """
     foldrM((e, acc) => (f if e `isinstance` Left else g)(e.x, acc), init, _bitoList(x))
 
 
-def bifoldlM(f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, init: T.Any, x: T.Any) -> T.Any =
+def bifoldlM(
+    f: (T.Any, T.Any) -> T.Any,
+    g: (T.Any, T.Any) -> T.Any,
+    init: T.Any,
+    x: T.Any,
+) -> T.Any =
     """
     bifoldlM :: (Bifoldable t, Monad m) => (a -> b -> m a) -> (a -> c -> m a) -> a -> t b c -> m a
     """

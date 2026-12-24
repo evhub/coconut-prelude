@@ -121,46 +121,92 @@ meter: Unit[DLength] = metre
 gram: Unit[DMass] = mkUnitQ(nGram, 1e-3, siUnit(DMass.dim))
 second: Unit[DTime] = mkUnitZ(nSecond, 1, siUnit(DTime.dim))
 ampere: Unit[DElectricCurrent] = mkUnitZ(nAmpere, 1, siUnit(DElectricCurrent.dim))
-kelvin: Unit[DThermodynamicTemperature] = mkUnitZ(nKelvin, 1, siUnit(DThermodynamicTemperature.dim))
+kelvin: Unit[DThermodynamicTemperature] = mkUnitZ(
+    nKelvin, 1, siUnit(DThermodynamicTemperature.dim)
+)
 mole: Unit[DAmountOfSubstance] = mkUnitZ(nMole, 1, siUnit(DAmountOfSubstance.dim))
 candela: Unit[DLuminousIntensity] = mkUnitZ(nCandela, 1, siUnit(DLuminousIntensity.dim))
-radian: Unit[DPlaneAngle] = mkUnitZ(ucumMetric("rad", "rad", "radian"), 1, siUnit(DPlaneAngle.dim))
-steradian: Unit[DSolidAngle] = mkUnitZ(ucumMetric("sr", "sr", "steradian"), 1, siUnit(DSolidAngle.dim))
-hertz: Unit[DFrequency] = mkUnitZ(ucumMetric("Hz", "Hz", "Hertz"), 1, siUnit(DFrequency.dim))
+radian: Unit[DPlaneAngle] = mkUnitZ(
+    ucumMetric("rad", "rad", "radian"), 1, siUnit(DPlaneAngle.dim)
+)
+steradian: Unit[DSolidAngle] = mkUnitZ(
+    ucumMetric("sr", "sr", "steradian"), 1, siUnit(DSolidAngle.dim)
+)
+hertz: Unit[DFrequency] = mkUnitZ(
+    ucumMetric("Hz", "Hz", "Hertz"), 1, siUnit(DFrequency.dim)
+)
 newton: Unit[DForce] = mkUnitZ(ucumMetric("N", "N", "Newton"), 1, siUnit(DForce.dim))
-pascal: Unit[DPressure] = mkUnitZ(ucumMetric("Pa", "Pa", "Pascal"), 1, siUnit(DPressure.dim))
+pascal: Unit[DPressure] = mkUnitZ(
+    ucumMetric("Pa", "Pa", "Pascal"), 1, siUnit(DPressure.dim)
+)
 joule: Unit[DEnergy] = mkUnitZ(ucumMetric("J", "J", "Joule"), 1, siUnit(DEnergy.dim))
 watt: Unit[DPower] = mkUnitZ(ucumMetric("W", "W", "Watt"), 1, siUnit(DPower.dim))
-coulomb: Unit[DElectricCharge] = mkUnitZ(ucumMetric("C", "C", "Coulomb"), 1, siUnit(DElectricCharge.dim))
-volt: Unit[DElectricPotential] = mkUnitZ(ucumMetric("V", "V", "Volt"), 1, siUnit(DElectricPotential.dim))
-farad: Unit[DCapacitance] = mkUnitZ(ucumMetric("F", "F", "Farad"), 1, siUnit(DCapacitance.dim))
-ohm: Unit[DElectricResistance] = mkUnitZ(ucumMetric("Ohm", "Ω", "Ohm"), 1, siUnit(DElectricResistance.dim))
-siemens: Unit[DElectricConductance] = mkUnitZ(ucumMetric("S", "S", "Siemens"), 1, siUnit(DElectricConductance.dim))
-weber: Unit[DMagneticFlux] = mkUnitZ(ucumMetric("Wb", "Wb", "Weber"), 1, siUnit(DMagneticFlux.dim))
-tesla: Unit[DMagneticFluxDensity] = mkUnitZ(ucumMetric("T", "T", "Tesla"), 1, siUnit(DMagneticFluxDensity.dim))
-henry: Unit[DInductance] = mkUnitZ(ucumMetric("H", "H", "Henry"), 1, siUnit(DInductance.dim))
-lumen: Unit[DLuminousFlux] = mkUnitZ(ucumMetric("lm", "lm", "lumen"), 1, siUnit(DLuminousFlux.dim))
-lux: Unit[DIlluminance] = mkUnitZ(ucumMetric("lx", "lx", "lux"), 1, siUnit(DIlluminance.dim))
+coulomb: Unit[DElectricCharge] = mkUnitZ(
+    ucumMetric("C", "C", "Coulomb"), 1, siUnit(DElectricCharge.dim)
+)
+volt: Unit[DElectricPotential] = mkUnitZ(
+    ucumMetric("V", "V", "Volt"), 1, siUnit(DElectricPotential.dim)
+)
+farad: Unit[DCapacitance] = mkUnitZ(
+    ucumMetric("F", "F", "Farad"), 1, siUnit(DCapacitance.dim)
+)
+ohm: Unit[DElectricResistance] = mkUnitZ(
+    ucumMetric("Ohm", "Ω", "Ohm"), 1, siUnit(DElectricResistance.dim)
+)
+siemens: Unit[DElectricConductance] = mkUnitZ(
+    ucumMetric("S", "S", "Siemens"), 1, siUnit(DElectricConductance.dim)
+)
+weber: Unit[DMagneticFlux] = mkUnitZ(
+    ucumMetric("Wb", "Wb", "Weber"), 1, siUnit(DMagneticFlux.dim)
+)
+tesla: Unit[DMagneticFluxDensity] = mkUnitZ(
+    ucumMetric("T", "T", "Tesla"), 1, siUnit(DMagneticFluxDensity.dim)
+)
+henry: Unit[DInductance] = mkUnitZ(
+    ucumMetric("H", "H", "Henry"), 1, siUnit(DInductance.dim)
+)
+lumen: Unit[DLuminousFlux] = mkUnitZ(
+    ucumMetric("lm", "lm", "lumen"), 1, siUnit(DLuminousFlux.dim)
+)
+lux: Unit[DIlluminance] = mkUnitZ(
+    ucumMetric("lx", "lx", "lux"), 1, siUnit(DIlluminance.dim)
+)
 degreeCelsius: Unit[DCelsiusTemperature] = kelvin
-becquerel: Unit[DActivity] = mkUnitZ(ucumMetric("Bq", "Bq", "Becquerel"), 1, siUnit(DActivity.dim))
-gray: Unit[DAbsorbedDose] = mkUnitZ(ucumMetric("Gy", "Gy", "Gray"), 1, siUnit(DAbsorbedDose.dim))
-sievert: Unit[DDoseEquivalent] = mkUnitZ(ucumMetric("Sv", "Sv", "Sievert"), 1, siUnit(DDoseEquivalent.dim))
-katal: Unit[DCatalyticActivity] = mkUnitZ(ucumMetric("kat", "kat", "katal"), 1, siUnit(DCatalyticActivity.dim))
+becquerel: Unit[DActivity] = mkUnitZ(
+    ucumMetric("Bq", "Bq", "Becquerel"), 1, siUnit(DActivity.dim)
+)
+gray: Unit[DAbsorbedDose] = mkUnitZ(
+    ucumMetric("Gy", "Gy", "Gray"), 1, siUnit(DAbsorbedDose.dim)
+)
+sievert: Unit[DDoseEquivalent] = mkUnitZ(
+    ucumMetric("Sv", "Sv", "Sievert"), 1, siUnit(DDoseEquivalent.dim)
+)
+katal: Unit[DCatalyticActivity] = mkUnitZ(
+    ucumMetric("kat", "kat", "katal"), 1, siUnit(DCatalyticActivity.dim)
+)
 minute: Unit[DTime] = mkUnitZ(ucum("min", "min", "minute"), 60, second)
 hour: Unit[DTime] = mkUnitZ(ucum("h", "h", "hour"), 60, minute)
 day: Unit[DTime] = mkUnitZ(ucum("d", "d", "day"), 24, hour)
-degree: Unit[DPlaneAngle] = mkUnitR(ucum("deg", "°", "degree"), Exact(1, over(1, 1)) / 180, radian)
+degree: Unit[DPlaneAngle] = mkUnitR(
+    ucum("deg", "°", "degree"), Exact(1, over(1, 1)) / 180, radian
+)
 degreeOfArc: Unit[DPlaneAngle] = degree
-arcminute: Unit[DPlaneAngle] = mkUnitR(ucum("'", "'", "arcminute"), over(1, 60), degreeOfArc)
+arcminute: Unit[DPlaneAngle] = mkUnitR(
+    ucum("'", "'", "arcminute"), over(1, 60), degreeOfArc
+)
 minuteOfArc: Unit[DPlaneAngle] = arcminute
-arcsecond: Unit[DPlaneAngle] = mkUnitR(ucum("''", "''", "arcsecond"), over(1, 60), minuteOfArc)
+arcsecond: Unit[DPlaneAngle] = mkUnitR(
+    ucum("''", "''", "arcsecond"), over(1, 60), minuteOfArc
+)
 secondOfArc: Unit[DPlaneAngle] = arcsecond
 hectare: Unit[DArea] = square(hecto(meter))
 litre: Unit[DVolume] = mkUnitQ(ucumMetric("L", "L", "litre"), 1, deci(meter) ** 3)
 liter: Unit[DVolume] = litre
 tonne: Unit[DMass] = mkUnitZ(ucumMetric("t", "t", "tonne"), 1000, siUnit(DMass.dim))
 metricTon: Unit[DMass] = tonne
-astronomicalUnit: Unit[DLength] = mkUnitZ(ucum("au", "au", "astronomical unit"), 149597870700, meter)
+astronomicalUnit: Unit[DLength] = mkUnitZ(
+    ucum("au", "au", "astronomical unit"), 149597870700, meter
+)
 
 
 # Temperatures:

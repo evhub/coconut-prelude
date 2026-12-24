@@ -18,7 +18,9 @@ def kendall(xys: (T.Any; T.Any)[]) -> float:
     if len(xys) <= 1:
         return _math.nan
     total = _pairs(len(xys))
-    ties_x, ties_y, ties = (_ties(zs) for zs in ([x for x, _ in xys], [y for _, y in xys], xys))
+    ties_x, ties_y, ties = (
+        _ties(zs) for zs in ([x for x, _ in xys], [y for _, y in xys], xys)
+    )
     discordant = _inversions([y for _, y in sorted(xys)])[1]
     concordant = total - discordant - ties_x - ties_y + ties
     spread = _math.sqrt((total - ties_x) * (total - ties_y))

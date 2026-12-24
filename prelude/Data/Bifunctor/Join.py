@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x780af09a
+# __coconut_hash__ = 0x34c1aa99
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Bifunctor/Join.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -130,31 +130,34 @@ class Join(_coconut.collections.namedtuple("Join", ('runJoin',)), Wrapper):  #18
         __reduce__ = _coconut_data_reduce  #18 (line in Coconut source)
 
     def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Join:  #23 (line in Coconut source)
-        return Join(bimap(func, func, self.runJoin))  #23 (line in Coconut source)
+        return Join(  #23 (line in Coconut source)
+            bimap(func, func, self.runJoin))  #24 (line in Coconut source)
 
 
-    @staticmethod  #25 (line in Coconut source)
-    def __pure__(x: T.Any) -> Join:  #26 (line in Coconut source)
-        return Join(bipure(x, x))  #26 (line in Coconut source)
+    @staticmethod  #27 (line in Coconut source)
+    def __pure__(x: T.Any) -> Join:  #28 (line in Coconut source)
+        return Join(bipure(x, x))  #28 (line in Coconut source)
 
 
-    def __ap__(self, other: Join) -> Join:  #28 (line in Coconut source)
-        return Join(biliftA2((_coconut_back_pipe), (_coconut_back_pipe), self.runJoin, other.runJoin))  #28 (line in Coconut source)
+    def __ap__(self, other: Join) -> Join:  #30 (line in Coconut source)
+        return Join(  #30 (line in Coconut source)
+            biliftA2((_coconut_back_pipe), (_coconut_back_pipe), self.runJoin, other.runJoin))  #31 (line in Coconut source)
 
 
-    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #30 (line in Coconut source)
-        return [e.x for e in _bitoList(self.runJoin)]  #30 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #34 (line in Coconut source)
+        return [e.x for e in _bitoList(self.runJoin)]  #34 (line in Coconut source)
 
 
-    @_coconut_tco  #32 (line in Coconut source)
-    def __traverse__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #32 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(Join, bitraverse(func, func, self.runJoin))  #32 (line in Coconut source)
+    @_coconut_tco  #36 (line in Coconut source)
+    def __traverse__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #36 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(  #36 (line in Coconut source)
+            Join, bitraverse(func, func, self.runJoin))  #37 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runJoin',))  #32 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runJoin',))  #36 (line in Coconut source)
 
-runJoin = ((lambda _coconut_obj: _coconut_obj.runJoin) if TYPE_CHECKING else _coconut.operator.attrgetter("runJoin"))  #35 (line in Coconut source)
+runJoin = ((lambda _coconut_obj: _coconut_obj.runJoin) if TYPE_CHECKING else _coconut.operator.attrgetter("runJoin"))  #41 (line in Coconut source)
 
 
-__all__ = ["Join", "runJoin"]  #38 (line in Coconut source)
+__all__ = ["Join", "runJoin"]  #44 (line in Coconut source)

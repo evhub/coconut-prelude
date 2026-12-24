@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x20e32a74
+# __coconut_hash__ = 0xdeeb67d4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Hedgehog/Range.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -157,334 +157,341 @@ class Range(_coconut_data_fields_Range[_coconut_typevar_A_0], _coconut.typing.Ge
         __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
 
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Range[_coconut_typevar_B_0]:  #28 (line in Coconut source)
-        return Range(func(self.origin), lambda size: (func(self.boundsAt(size)[0]), func(self.boundsAt(size)[1])))  #29 (line in Coconut source)
+        return Range(  #29 (line in Coconut source)
+            func(self.origin),  #30 (line in Coconut source)
+            lambda size: (func(self.boundsAt(size)[0]), func(self.boundsAt(size)[1])))  #31 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #31 (line in Coconut source)
-        return f"<Range {self.origin!r} {self.boundsAt(99)!r}>"  #31 (line in Coconut source)
+    def __repr__(self) -> str:  #34 (line in Coconut source)
+        return f"<Range {self.origin!r} {self.boundsAt(99)!r}>"  #34 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('origin', 'boundsAt'))  #31 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('origin', 'boundsAt'))  #34 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #34 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #37 (line in Coconut source)
 
-def origin(r: Range[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #34 (line in Coconut source)
+def origin(r: Range[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #37 (line in Coconut source)
     """
     origin :: Range a -> a
-    """  #37 (line in Coconut source)
-    return r.origin  #38 (line in Coconut source)
+    """  #40 (line in Coconut source)
+    return r.origin  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(origin)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(origin)  #37 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #41 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #44 (line in Coconut source)
 
-@_coconut_tco  #41 (line in Coconut source)
-def bounds(size: Size, r: Range[_coconut_typevar_A_2]) -> (_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_A_2]):  #41 (line in Coconut source)
+@_coconut_tco  #44 (line in Coconut source)
+def bounds(size: Size, r: Range[_coconut_typevar_A_2]) -> (_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_A_2]):  #44 (line in Coconut source)
     """
     bounds :: Size -> Range a -> (a, a)
-    """  #44 (line in Coconut source)
-    return _coconut_tail_call_of(r.boundsAt)(size)  #45 (line in Coconut source)
+    """  #47 (line in Coconut source)
+    return _coconut_tail_call_of(r.boundsAt)(size)  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bounds)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bounds)  #44 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #48 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #51 (line in Coconut source)
 
-def lowerBound(size: Size, r: Range[_coconut_typevar_A_3]) -> _coconut_typevar_A_3:  #48 (line in Coconut source)
+def lowerBound(size: Size, r: Range[_coconut_typevar_A_3]) -> _coconut_typevar_A_3:  #51 (line in Coconut source)
     """
     lowerBound :: Ord a => Size -> Range a -> a
-    """  #51 (line in Coconut source)
-    return min(*T.cast(T.Any, r.boundsAt(size)))  #52 (line in Coconut source)
+    """  #54 (line in Coconut source)
+    return min(*T.cast(T.Any, r.boundsAt(size)))  #55 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerBound)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerBound)  #51 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #55 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #58 (line in Coconut source)
 
-def upperBound(size: Size, r: Range[_coconut_typevar_A_4]) -> _coconut_typevar_A_4:  #55 (line in Coconut source)
+def upperBound(size: Size, r: Range[_coconut_typevar_A_4]) -> _coconut_typevar_A_4:  #58 (line in Coconut source)
     """
     upperBound :: Ord a => Size -> Range a -> a
-    """  #58 (line in Coconut source)
-    return max(*T.cast(T.Any, r.boundsAt(size)))  #59 (line in Coconut source)
+    """  #61 (line in Coconut source)
+    return max(*T.cast(T.Any, r.boundsAt(size)))  #62 (line in Coconut source)
 
 
 # Ranges that don't depend on the size:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(upperBound)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(upperBound)  #58 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #65 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #68 (line in Coconut source)
 
-@_coconut_tco  #65 (line in Coconut source)
-def singleton(x: _coconut_typevar_A_5) -> Range[_coconut_typevar_A_5]:  #65 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def singleton(x: _coconut_typevar_A_5) -> Range[_coconut_typevar_A_5]:  #68 (line in Coconut source)
     """
     singleton :: a -> Range a
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(constant)(x, x)  #69 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return _coconut_tail_call_of(constant)(x, x)  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #68 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #75 (line in Coconut source)
 
-@_coconut_tco  #72 (line in Coconut source)
-def constant(x: _coconut_typevar_A_6, y: _coconut_typevar_A_6) -> Range[_coconut_typevar_A_6]:  #72 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def constant(x: _coconut_typevar_A_6, y: _coconut_typevar_A_6) -> Range[_coconut_typevar_A_6]:  #75 (line in Coconut source)
     """
     constant :: a -> a -> Range a
     -- from x to y, shrinking towards x
-    """  #76 (line in Coconut source)
-    return _coconut_tail_call_of(constantFrom)(x, x, y)  #77 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return _coconut_tail_call_of(constantFrom)(x, x, y)  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(constant)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(constant)  #75 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #80 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #83 (line in Coconut source)
 
-def constantFrom(z: _coconut_typevar_A_7, x: _coconut_typevar_A_7, y: _coconut_typevar_A_7) -> Range[_coconut_typevar_A_7]:  #80 (line in Coconut source)
+def constantFrom(z: _coconut_typevar_A_7, x: _coconut_typevar_A_7, y: _coconut_typevar_A_7) -> Range[_coconut_typevar_A_7]:  #83 (line in Coconut source)
     """
     constantFrom :: a -> a -> a -> Range a
     -- from x to y, shrinking towards z
-    """  #84 (line in Coconut source)
-    return Range(z, const((x, y)))  #85 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return Range(z, const((x, y)))  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(constantFrom)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(constantFrom)  #83 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", bound='int', infer_variance=True)  #88 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", bound='int', infer_variance=True)  #91 (line in Coconut source)
 
-@_coconut_tco  #88 (line in Coconut source)
-def constantBounded(tp: type[_coconut_typevar_A_8]) -> Range[_coconut_typevar_A_8]:  #88 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def constantBounded(tp: type[_coconut_typevar_A_8]) -> Range[_coconut_typevar_A_8]:  #91 (line in Coconut source)
     """
     constantBounded :: (Bounded a, Num a) => Range a
     -- all of the type tp, e.g. constantBounded(Int8)
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(constantFrom)(tp(0), minBound(tp), maxBound(tp))  #93 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return _coconut_tail_call_of(constantFrom)(tp(0), minBound(tp), maxBound(tp))  #96 (line in Coconut source)
 
 
 # Ranges that grow with the size:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(constantBounded)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(constantBounded)  #91 (line in Coconut source)
 
 
-def _scaled(scale: _coconut.typing.Callable[[Size, T.Any, T.Any], T.Any], z: T.Any, x: T.Any, y: T.Any) -> Range[T.Any]:  #99 (line in Coconut source)
-    return Range(z, lambda size: (clamp(x, y, scale(size, z, x)), clamp(x, y, scale(size, z, y))))  #100 (line in Coconut source)
+def _scaled(  #102 (line in Coconut source)
+    scale: _coconut.typing.Callable[[Size, T.Any, T.Any], T.Any],  #103 (line in Coconut source)
+    z: T.Any,  #104 (line in Coconut source)
+    x: T.Any,  #105 (line in Coconut source)
+    y: T.Any  #106 (line in Coconut source)
+    ) -> Range[T.Any]:  #107 (line in Coconut source)
+    return Range(z, lambda size: (clamp(x, y, scale(size, z, x)), clamp(x, y, scale(size, z, y))))  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_scaled)  #99 (line in Coconut source)
-
-
-@_coconut_tco  #103 (line in Coconut source)
-def linear(x: int, y: int) -> Range[int]:  #103 (line in Coconut source)
-    """
-    linear :: Integral a => a -> a -> Range a
-    -- from x to y, where the bound at y grows with the size
-    """  #107 (line in Coconut source)
-    return _coconut_tail_call_of(linearFrom)(x, x, y)  #108 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(linear)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_scaled)  #102 (line in Coconut source)
 
 
 @_coconut_tco  #111 (line in Coconut source)
-def linearFrom(z: int, x: int, y: int) -> Range[int]:  #111 (line in Coconut source)
+def linear(x: int, y: int) -> Range[int]:  #111 (line in Coconut source)
+    """
+    linear :: Integral a => a -> a -> Range a
+    -- from x to y, where the bound at y grows with the size
+    """  #115 (line in Coconut source)
+    return _coconut_tail_call_of(linearFrom)(x, x, y)  #116 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(linear)  #111 (line in Coconut source)
+
+
+@_coconut_tco  #119 (line in Coconut source)
+def linearFrom(z: int, x: int, y: int) -> Range[int]:  #119 (line in Coconut source)
     """
     linearFrom :: Integral a => a -> a -> a -> Range a
     -- from x to y, where both bounds start at z:
     --  bounds(50, linearFrom(0, -10, 20)) == (-5, 10)
-    """  #116 (line in Coconut source)
-    return _coconut_tail_call_of(_scaled)(scaleLinear, z, x, y)  #117 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    return _coconut_tail_call_of(_scaled)(scaleLinear, z, x, y)  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(linearFrom)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(linearFrom)  #119 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
-def linearFrac(x: float, y: float) -> Range[float]:  #120 (line in Coconut source)
+@_coconut_tco  #128 (line in Coconut source)
+def linearFrac(x: float, y: float) -> Range[float]:  #128 (line in Coconut source)
     """
     linearFrac :: (Fractional a, Ord a) => a -> a -> Range a
-    """  #123 (line in Coconut source)
-    return _coconut_tail_call_of(linearFracFrom)(x, x, y)  #124 (line in Coconut source)
+    """  #131 (line in Coconut source)
+    return _coconut_tail_call_of(linearFracFrom)(x, x, y)  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(linearFrac)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(linearFrac)  #128 (line in Coconut source)
 
 
-@_coconut_tco  #127 (line in Coconut source)
-def linearFracFrom(z: float, x: float, y: float) -> Range[float]:  #127 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def linearFracFrom(z: float, x: float, y: float) -> Range[float]:  #135 (line in Coconut source)
     """
     linearFracFrom :: (Fractional a, Ord a) => a -> a -> a -> Range a
-    """  #130 (line in Coconut source)
-    return _coconut_tail_call_of(_scaled)(scaleLinearFrac, z, x, y)  #131 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return _coconut_tail_call_of(_scaled)(scaleLinearFrac, z, x, y)  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(linearFracFrom)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(linearFracFrom)  #135 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", bound='int', infer_variance=True)  #134 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", bound='int', infer_variance=True)  #142 (line in Coconut source)
 
-@_coconut_tco  #134 (line in Coconut source)
-def linearBounded(tp: type[_coconut_typevar_A_9]) -> Range[_coconut_typevar_A_9]:  #134 (line in Coconut source)
+@_coconut_tco  #142 (line in Coconut source)
+def linearBounded(tp: type[_coconut_typevar_A_9]) -> Range[_coconut_typevar_A_9]:  #142 (line in Coconut source)
     """
     linearBounded :: (Bounded a, Integral a) => Range a
     -- e.g. linearBounded(Word8)
-    """  #138 (line in Coconut source)
-    return _coconut_tail_call_of(T.cast)(T.Any, linearFrom(tp(0), minBound(tp), maxBound(tp)))  #139 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(linearBounded)  #134 (line in Coconut source)
-
-
-@_coconut_tco  #142 (line in Coconut source)
-def exponential(x: int, y: int) -> Range[int]:  #142 (line in Coconut source)
-    """
-    exponential :: Integral a => a -> a -> Range a
-    -- linear, with a bound that grows exponentially
     """  #146 (line in Coconut source)
-    return _coconut_tail_call_of(exponentialFrom)(x, x, y)  #147 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast)(T.Any, linearFrom(tp(0), minBound(tp), maxBound(tp)))  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponential)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(linearBounded)  #142 (line in Coconut source)
 
 
 @_coconut_tco  #150 (line in Coconut source)
-def exponentialFrom(z: int, x: int, y: int) -> Range[int]:  #150 (line in Coconut source)
+def exponential(x: int, y: int) -> Range[int]:  #150 (line in Coconut source)
+    """
+    exponential :: Integral a => a -> a -> Range a
+    -- linear, with a bound that grows exponentially
+    """  #154 (line in Coconut source)
+    return _coconut_tail_call_of(exponentialFrom)(x, x, y)  #155 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponential)  #150 (line in Coconut source)
+
+
+@_coconut_tco  #158 (line in Coconut source)
+def exponentialFrom(z: int, x: int, y: int) -> Range[int]:  #158 (line in Coconut source)
     """
     exponentialFrom :: Integral a => a -> a -> a -> Range a
-    """  #153 (line in Coconut source)
-    return _coconut_tail_call_of(_scaled)(scaleExponential, z, x, y)  #154 (line in Coconut source)
+    """  #161 (line in Coconut source)
+    return _coconut_tail_call_of(_scaled)(scaleExponential, z, x, y)  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponentialFrom)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponentialFrom)  #158 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", bound='int', infer_variance=True)  #157 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", bound='int', infer_variance=True)  #165 (line in Coconut source)
 
-@_coconut_tco  #157 (line in Coconut source)
-def exponentialBounded(tp: type[_coconut_typevar_A_10]) -> Range[_coconut_typevar_A_10]:  #157 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def exponentialBounded(tp: type[_coconut_typevar_A_10]) -> Range[_coconut_typevar_A_10]:  #165 (line in Coconut source)
     """
     exponentialBounded :: (Bounded a, Integral a) => Range a
-    """  #160 (line in Coconut source)
-    return _coconut_tail_call_of(T.cast)(T.Any, exponentialFrom(tp(0), minBound(tp), maxBound(tp)))  #161 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast)(T.Any, exponentialFrom(tp(0), minBound(tp), maxBound(tp)))  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponentialBounded)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponentialBounded)  #165 (line in Coconut source)
 
 
-@_coconut_tco  #164 (line in Coconut source)
-def exponentialFloat(x: float, y: float) -> Range[float]:  #164 (line in Coconut source)
+@_coconut_tco  #172 (line in Coconut source)
+def exponentialFloat(x: float, y: float) -> Range[float]:  #172 (line in Coconut source)
     """
     exponentialFloat :: (Floating a, Ord a) => a -> a -> Range a
-    """  #167 (line in Coconut source)
-    return _coconut_tail_call_of(exponentialFloatFrom)(x, x, y)  #168 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    return _coconut_tail_call_of(exponentialFloatFrom)(x, x, y)  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponentialFloat)  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponentialFloat)  #172 (line in Coconut source)
 
 
-@_coconut_tco  #171 (line in Coconut source)
-def exponentialFloatFrom(z: float, x: float, y: float) -> Range[float]:  #171 (line in Coconut source)
+@_coconut_tco  #179 (line in Coconut source)
+def exponentialFloatFrom(z: float, x: float, y: float) -> Range[float]:  #179 (line in Coconut source)
     """
     exponentialFloatFrom :: (Floating a, Ord a) => a -> a -> a -> Range a
-    """  #174 (line in Coconut source)
-    return _coconut_tail_call_of(_scaled)(scaleExponentialFloat, z, x, y)  #175 (line in Coconut source)
+    """  #182 (line in Coconut source)
+    return _coconut_tail_call_of(_scaled)(scaleExponentialFloat, z, x, y)  #183 (line in Coconut source)
 
 
 # How they grow:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponentialFloatFrom)  #171 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exponentialFloatFrom)  #179 (line in Coconut source)
 
 
-@_coconut_tco  #181 (line in Coconut source)
-def clamp(x: T.Any, y: T.Any, n: T.Any) -> T.Any:  #181 (line in Coconut source)
+@_coconut_tco  #189 (line in Coconut source)
+def clamp(x: T.Any, y: T.Any, n: T.Any) -> T.Any:  #189 (line in Coconut source)
     """
     clamp :: Ord a => a -> a -> a -> a
     -- n, or whichever of x and y (in either order) it's past
-    """  #185 (line in Coconut source)
-    return _coconut_tail_call_of(type(x))(max(min(x, y), min(max(x, y), n)))  #186 (line in Coconut source)
+    """  #193 (line in Coconut source)
+    return _coconut_tail_call_of(type(x))(max(min(x, y), min(max(x, y), n)))  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamp)  #181 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamp)  #189 (line in Coconut source)
 
 
-def scaleLinear(size: Size, z: int, n: int) -> int:  #189 (line in Coconut source)
+def scaleLinear(size: Size, z: int, n: int) -> int:  #197 (line in Coconut source)
     """
     scaleLinear :: Integral a => Size -> a -> a -> a
-    """  #192 (line in Coconut source)
-    _coconut_where_d_0 = int(n) - int(z)  #194 (line in Coconut source)
+    """  #200 (line in Coconut source)
+    _coconut_where_d_0 = int(n) - int(z)  #202 (line in Coconut source)
 
 
-    return int(z) + quot((_coconut_where_d_0 + signum(_coconut_where_d_0)) * clamp(0, 99, size), 100)  #193 (line in Coconut source)
+    return int(z) + quot((_coconut_where_d_0 + signum(_coconut_where_d_0)) * clamp(0, 99, size), 100)  #201 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleLinear)  #189 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleLinear)  #197 (line in Coconut source)
 
 
-def scaleLinearFrac(size: Size, z: T.Any, n: T.Any) -> T.Any:  #197 (line in Coconut source)
+def scaleLinearFrac(size: Size, z: T.Any, n: T.Any) -> T.Any:  #205 (line in Coconut source)
     """
     scaleLinearFrac :: Fractional a => Size -> a -> a -> a
-    """  #200 (line in Coconut source)
-    return z + (n - z) * (type(n)(clamp(0, 99, size)) / 99)  #201 (line in Coconut source)
+    """  #208 (line in Coconut source)
+    return z + (n - z) * (type(n)(clamp(0, 99, size)) / 99)  #209 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleLinearFrac)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleLinearFrac)  #205 (line in Coconut source)
 
 
-def scaleExponential(size: Size, z: int, n: int) -> int:  #204 (line in Coconut source)
+def scaleExponential(size: Size, z: int, n: int) -> int:  #212 (line in Coconut source)
     """
     scaleExponential :: Integral a => Size -> a -> a -> a
-    """  #207 (line in Coconut source)
-    if clamp(0, 99, size) == 99:  #208 (line in Coconut source)
+    """  #215 (line in Coconut source)
+    if clamp(0, 99, size) == 99:  #216 (line in Coconut source)
 # (exactly, though a float might not hold it)
-        return n  #210 (line in Coconut source)
-    return round(scaleExponentialFloat(size, int(z), int(n)))  #211 (line in Coconut source)
+        return n  #218 (line in Coconut source)
+    return round(scaleExponentialFloat(size, int(z), int(n)))  #219 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleExponential)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleExponential)  #212 (line in Coconut source)
 
 
-def scaleExponentialFloat(size: Size, z: float, n: float) -> float:  #214 (line in Coconut source)
+def scaleExponentialFloat(size: Size, z: float, n: float) -> float:  #222 (line in Coconut source)
     """
     scaleExponentialFloat :: Floating a => Size -> a -> a -> a
-    """  #217 (line in Coconut source)
-    return z + _math.copysign((abs(n - z) + 1)**(clamp(0, 99, size) / 99) - 1, n - z)  #218 (line in Coconut source)
+    """  #225 (line in Coconut source)
+    return z + _math.copysign((abs(n - z) + 1)**(clamp(0, 99, size) / 99) - 1, n - z)  #226 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleExponentialFloat)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleExponentialFloat)  #222 (line in Coconut source)
 
 
-__all__ = [  #221 (line in Coconut source)
-    "Size",  #222 (line in Coconut source)
-    "Range",  #223 (line in Coconut source)
-    "origin",  #224 (line in Coconut source)
-    "bounds",  #225 (line in Coconut source)
-    "lowerBound",  #226 (line in Coconut source)
-    "upperBound",  #227 (line in Coconut source)
-    "singleton",  #228 (line in Coconut source)
-    "constant",  #229 (line in Coconut source)
-    "constantFrom",  #230 (line in Coconut source)
-    "constantBounded",  #231 (line in Coconut source)
-    "linear",  #232 (line in Coconut source)
-    "linearFrom",  #233 (line in Coconut source)
-    "linearFrac",  #234 (line in Coconut source)
-    "linearFracFrom",  #235 (line in Coconut source)
-    "linearBounded",  #236 (line in Coconut source)
-    "exponential",  #237 (line in Coconut source)
-    "exponentialFrom",  #238 (line in Coconut source)
-    "exponentialBounded",  #239 (line in Coconut source)
-    "exponentialFloat",  #240 (line in Coconut source)
-    "exponentialFloatFrom",  #241 (line in Coconut source)
-    "clamp",  #242 (line in Coconut source)
-    "scaleLinear",  #243 (line in Coconut source)
-    "scaleLinearFrac",  #244 (line in Coconut source)
-    "scaleExponential",  #245 (line in Coconut source)
-    "scaleExponentialFloat"]  #246 (line in Coconut source)
+__all__ = [  #229 (line in Coconut source)
+    "Size",  #230 (line in Coconut source)
+    "Range",  #231 (line in Coconut source)
+    "origin",  #232 (line in Coconut source)
+    "bounds",  #233 (line in Coconut source)
+    "lowerBound",  #234 (line in Coconut source)
+    "upperBound",  #235 (line in Coconut source)
+    "singleton",  #236 (line in Coconut source)
+    "constant",  #237 (line in Coconut source)
+    "constantFrom",  #238 (line in Coconut source)
+    "constantBounded",  #239 (line in Coconut source)
+    "linear",  #240 (line in Coconut source)
+    "linearFrom",  #241 (line in Coconut source)
+    "linearFrac",  #242 (line in Coconut source)
+    "linearFracFrom",  #243 (line in Coconut source)
+    "linearBounded",  #244 (line in Coconut source)
+    "exponential",  #245 (line in Coconut source)
+    "exponentialFrom",  #246 (line in Coconut source)
+    "exponentialBounded",  #247 (line in Coconut source)
+    "exponentialFloat",  #248 (line in Coconut source)
+    "exponentialFloatFrom",  #249 (line in Coconut source)
+    "clamp",  #250 (line in Coconut source)
+    "scaleLinear",  #251 (line in Coconut source)
+    "scaleLinearFrac",  #252 (line in Coconut source)
+    "scaleExponential",  #253 (line in Coconut source)
+    "scaleExponentialFloat"]  #254 (line in Coconut source)

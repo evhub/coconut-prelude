@@ -20,7 +20,9 @@ data Query[M](runQuery: Point -> M):
     @staticmethod
     def __pure__[B](x: B) -> Query[B] = Query(_ => x)
 
-    def __bind__[B](self, func: M -> Query[B]) -> Query[B] = Query(p => func(self.runQuery(p)).runQuery(p))
+    def __bind__[B](self, func: M -> Query[B]) -> Query[B] = Query(
+        p => func(self.runQuery(p)).runQuery(p)
+    )
 
     def __mappend__(self, other: Query[M]) -> Query[M] =
         Query(_Joined(_parts(self.runQuery) + _parts(other.runQuery)))
@@ -28,7 +30,9 @@ data Query[M](runQuery: Point -> M):
     @staticmethod
     def __mempty__() -> Query[T.Any] = Query(_nowhere)
 
-    def __moveOriginTo__(self, o: Point) -> Query[M] = Query(p => self.runQuery(P(p.unP + o.unP)))
+    def __moveOriginTo__(self, o: Point) -> Query[M] = Query(
+        p => self.runQuery(P(p.unP + o.unP))
+    )
 
     def __transform__(self, t: Transformation) -> Query[M]:
         back = inv(t)

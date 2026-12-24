@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xac8dd853
+# __coconut_hash__ = 0x3f2350aa
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Serialize/Put.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -169,7 +169,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(runPutMBuilder)  #61 (line in C
 
 
 def _all(puts: _coconut.typing.Iterable[Put]) -> Put:  #68 (line in Coconut source)
-    return reduce(lambda a, b: a.__mappend__(asPutM(b)), puts, PutM.__mempty__())  #68 (line in Coconut source)
+    return reduce(  #68 (line in Coconut source)
+        lambda a, b: a.__mappend__(asPutM(b)), puts, PutM.__mempty__())  #69 (line in Coconut source)
 
 
 # Containers:
@@ -178,359 +179,360 @@ def _all(puts: _coconut.typing.Iterable[Put]) -> Put:  #68 (line in Coconut sour
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all)  #68 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #74 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #74 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #76 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #76 (line in Coconut source)
 
-def putTwoOf(first: Putter[_coconut_typevar_A_2], second: Putter[_coconut_typevar_B_0]) -> Putter[(_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_B_0])]:  #74 (line in Coconut source)
+def putTwoOf(first: Putter[_coconut_typevar_A_2], second: Putter[_coconut_typevar_B_0]) -> Putter[(_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_B_0])]:  #76 (line in Coconut source)
     """
     putTwoOf :: Putter a -> Putter b -> Putter (a, b)
-    """  #77 (line in Coconut source)
-    @_coconut_tco  #78 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #78 (line in Coconut source)
-    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #78 (line in Coconut source)
-        _coconut_match_check_0 = False  #78 (line in Coconut source)
-        if TYPE_CHECKING:  #78 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #78 (line in Coconut source)
-            _coconut_match_set_name_y = _coconut_sentinel  #78 (line in Coconut source)
-            x = _coconut_sentinel  #78 (line in Coconut source)
-            y = _coconut_sentinel  #78 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #78 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    @_coconut_tco  #80 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #80 (line in Coconut source)
+    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #80 (line in Coconut source)
+        _coconut_match_check_0 = False  #80 (line in Coconut source)
+        if TYPE_CHECKING:  #80 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #80 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut_sentinel  #80 (line in Coconut source)
+            x = _coconut_sentinel  #80 (line in Coconut source)
+            y = _coconut_sentinel  #80 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #80 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #78 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #78 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_args[0]  #78 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #78 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_0[0]  #78 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_0[1]  #78 (line in Coconut source)
-                if not _coconut_match_kwargs:  #78 (line in Coconut source)
-                    _coconut_match_check_0 = True  #78 (line in Coconut source)
-        if _coconut_match_check_0:  #78 (line in Coconut source)
-            x = _coconut_match_set_name_x  #78 (line in Coconut source)
-            y = _coconut_match_set_name_y  #78 (line in Coconut source)
-        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #78 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((x, y)) => _all([first(x), second(y)])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #78 (line in Coconut source)
-        if _coconut_match_check_0 is False:  #78 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def ((x, y)) => _all([first(x), second(y)])', _coconut_match_args, _coconut_match_kwargs)  #78 (line in Coconut source)
-        return _coconut_tail_call_of(_all)([first(x), second(y)])  #78 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #80 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #80 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #80 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #80 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_0[0]  #80 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_0[1]  #80 (line in Coconut source)
+                if not _coconut_match_kwargs:  #80 (line in Coconut source)
+                    _coconut_match_check_0 = True  #80 (line in Coconut source)
+        if _coconut_match_check_0:  #80 (line in Coconut source)
+            x = _coconut_match_set_name_x  #80 (line in Coconut source)
+            y = _coconut_match_set_name_y  #80 (line in Coconut source)
+        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #80 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((x, y)) => _all([first(x), second(y)])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #80 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #80 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((x, y)) => _all([first(x), second(y)])', _coconut_match_args, _coconut_match_kwargs)  #80 (line in Coconut source)
+        return _coconut_tail_call_of(_all)([first(x), second(y)])  #80 (line in Coconut source)
 
-    return _coconut_lambda_0  #78 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putTwoOf)  #74 (line in Coconut source)
+    return _coconut_lambda_0  #80 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putTwoOf)  #76 (line in Coconut source)
 
-def putListOf(putter: Putter[_coconut_typevar_A_3]) -> Putter[_coconut.typing.Iterable[_coconut_typevar_A_3]]:  #81 (line in Coconut source)
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #83 (line in Coconut source)
+
+def putListOf(putter: Putter[_coconut_typevar_A_3]) -> Putter[_coconut.typing.Iterable[_coconut_typevar_A_3]]:  #83 (line in Coconut source)
     """
     putListOf :: Putter a -> Putter [a]
     -- how many there are, as a Word64, and then each one
-    """  #85 (line in Coconut source)
-    return lambda xs: _put_list(putter, list(xs))  #86 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return lambda xs: _put_list(putter, list(xs))  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putListOf)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putListOf)  #83 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #89 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #91 (line in Coconut source)
 
-@_coconut_tco  #89 (line in Coconut source)
-def _put_list(putter: Putter[_coconut_typevar_A_4], xs: T.List[_coconut_typevar_A_4]) -> Put:  #89 (line in Coconut source)
-    return _coconut_tail_call_of(_all)(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [putWord64be(len(xs)),], lambda: map(putter, xs)))))  #89 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_list)  #89 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def _put_list(putter: Putter[_coconut_typevar_A_4], xs: T.List[_coconut_typevar_A_4]) -> Put:  #91 (line in Coconut source)
+    return _coconut_tail_call_of(_all)(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in  #91 (line in Coconut source)
+        (lambda: [putWord64be(len(xs)),], lambda: map(putter, xs)))))  #92 (line in Coconut source)
 
 
-_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_list)  #91 (line in Coconut source)
 
-def putIArrayOf(index: Putter[T.Any], elem: Putter[_coconut_typevar_E_0]) -> Putter[Array[_coconut_typevar_E_0]]:  #92 (line in Coconut source)
+
+_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #96 (line in Coconut source)
+
+def putIArrayOf(index: Putter[T.Any], elem: Putter[_coconut_typevar_E_0]) -> Putter[Array[_coconut_typevar_E_0]]:  #96 (line in Coconut source)
     """
     putIArrayOf :: (Ix i, IArray a e) => Putter i -> Putter e -> Putter (a i e)
     -- the bounds, and then a list
-    """  #96 (line in Coconut source)
-    return lambda arr: _all([putTwoOf(index, index)(bounds(arr)), putListOf(elem)(elems(arr))])  #97 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return lambda arr: _all([putTwoOf(index, index)(bounds(arr)), putListOf(elem)(elems(arr))])  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putIArrayOf)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putIArrayOf)  #96 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #100 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #104 (line in Coconut source)
 
-def putTreeOf(putter: Putter[_coconut_typevar_A_5]) -> Putter[Tree[_coconut_typevar_A_5]]:  #100 (line in Coconut source)
+def putTreeOf(putter: Putter[_coconut_typevar_A_5]) -> Putter[Tree[_coconut_typevar_A_5]]:  #104 (line in Coconut source)
     """
     putTreeOf :: Putter a -> Putter (Tree a)
-    """  #103 (line in Coconut source)
-    return lambda tree: _all([putter(tree.rootLabel), putListOf(putTreeOf(putter))(tree.subForest)])  #104 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return lambda tree: _all([putter(tree.rootLabel), putListOf(putTreeOf(putter))(tree.subForest)])  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putTreeOf)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putTreeOf)  #104 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #107 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #111 (line in Coconut source)
 
-@_coconut_tco  #107 (line in Coconut source)
-def putSeqOf(putter: Putter[_coconut_typevar_A_6]) -> Putter[Seq[_coconut_typevar_A_6]]:  #107 (line in Coconut source)
+@_coconut_tco  #111 (line in Coconut source)
+def putSeqOf(putter: Putter[_coconut_typevar_A_6]) -> Putter[Seq[_coconut_typevar_A_6]]:  #111 (line in Coconut source)
     """
     putSeqOf :: Putter a -> Putter (Seq a)
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(putListOf)(putter)  #111 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of(putListOf)(putter)  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putSeqOf)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putSeqOf)  #111 (line in Coconut source)
 
 
-_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #114 (line in Coconut source)
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #114 (line in Coconut source)
+_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #118 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #118 (line in Coconut source)
 
-def putMapOf(key: Putter[_coconut_typevar_K_0], value: Putter[_coconut_typevar_A_7]) -> Putter[T.Mapping[_coconut_typevar_K_0, _coconut_typevar_A_7]]:  #114 (line in Coconut source)
+def putMapOf(key: Putter[_coconut_typevar_K_0], value: Putter[_coconut_typevar_A_7]) -> Putter[T.Mapping[_coconut_typevar_K_0, _coconut_typevar_A_7]]:  #118 (line in Coconut source)
     """
     putMapOf :: Putter k -> Putter a -> Putter (Map k a)
     -- a list of the pairs, in the order of their keys
-    """  #118 (line in Coconut source)
-    return lambda pairs: putListOf(putTwoOf(key, value))(sorted(pairs.items(), key=_coconut.operator.itemgetter((0))))  # type: ignore  #119 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return lambda pairs: putListOf(putTwoOf(key, value))(sorted(pairs.items(), key=_coconut.operator.itemgetter((0))))  # type: ignore  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putMapOf)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putMapOf)  #118 (line in Coconut source)
 
 
-putIntMapOf = putMapOf  #122 (line in Coconut source)
+putIntMapOf = putMapOf  #126 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #125 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #129 (line in Coconut source)
 
-def putSetOf(putter: Putter[_coconut_typevar_A_8]) -> Putter[T.AbstractSet[_coconut_typevar_A_8]]:  #125 (line in Coconut source)
+def putSetOf(putter: Putter[_coconut_typevar_A_8]) -> Putter[T.AbstractSet[_coconut_typevar_A_8]]:  #129 (line in Coconut source)
     """
     putSetOf :: Putter a -> Putter (Set a)
-    """  #128 (line in Coconut source)
-    return lambda xs: putListOf(putter)(sorted(xs))  # type: ignore  #129 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return lambda xs: putListOf(putter)(sorted(xs))  # type: ignore  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putSetOf)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putSetOf)  #129 (line in Coconut source)
 
 
-putIntSetOf = putSetOf  #132 (line in Coconut source)
+putIntSetOf = putSetOf  #136 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #135 (line in Coconut source)
-    @_coconut_tco  #135 (line in Coconut source)
-    def _put_maybe(putter: T.Any, m: Maybe[T.Any]) -> Put:  #135 (line in Coconut source)
+if TYPE_CHECKING:  #139 (line in Coconut source)
+    @_coconut_tco  #139 (line in Coconut source)
+    def _put_maybe(putter: T.Any, m: Maybe[T.Any]) -> Put:  #139 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #135 (line in Coconut source)
-            if _coconut.isinstance(m, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(m, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #135 (line in Coconut source)
-                pass  #135 (line in Coconut source)
-            else:  #135 (line in Coconut source)
-                _coconut.match_must_be_total(m)  #135 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #137 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #138 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #137 (line in Coconut source)
-        if _coconut.is_instance(m, _coconut_case_instance_0):  #137 (line in Coconut source)
-            return putWord8(0)  #137 (line in Coconut source)
-        if _coconut.isinstance(m, Just):  #138 (line in Coconut source)
-            x = _coconut.fields_of(Just)(m)[0]  #138 (line in Coconut source)
-            return _all([putWord8(1), putter(x)])  #138 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #135 (line in Coconut source)
-else:  #135 (line in Coconut source)
-    @_coconut_tco  #135 (line in Coconut source)
-    @_coconut_match_params('2 putter, m', {"putter": 'T.Any', "m": 'Maybe[T.Any]', "return": 'Put'})  #136 (line in Coconut source)
-    def _put_maybe(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #135 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #135 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #135 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #135 (line in Coconut source)
-        if not _coconut_match_check_1:  #137 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #137 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1]  #137 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_1, Nothing):  #137 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #137 (line in Coconut source)
-                    if _coconut_match_temp_2 is not None:  #137 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #137 (line in Coconut source)
-                            _coconut_match_check_1 = True  #137 (line in Coconut source)
-            if _coconut_match_check_1:  #137 (line in Coconut source)
-
-                return _coconut_tail_call_of(putWord8)(0)  #137 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #138 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("putter" not in _coconut_match_kwargs):  #138 (line in Coconut source)
-                _coconut_match_set_name_putter = _coconut_match_args[0]  #138 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[1]  #138 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_3, Just):  #138 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Just, 'Just', 1)  # type: _coconut_matched_fields  #138 (line in Coconut source)
-                    if _coconut_match_temp_4 is not None:  #138 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_4[0]  #138 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #138 (line in Coconut source)
-                            _coconut_match_check_1 = True  #138 (line in Coconut source)
-            if _coconut_match_check_1:  #138 (line in Coconut source)
-                putter = _coconut_match_set_name_putter  #138 (line in Coconut source)
-                x = _coconut_match_set_name_x  #138 (line in Coconut source)
-
-                return _coconut_tail_call_of(_all)([putWord8(1), putter(x)])  #138 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #139 (line in Coconut source)
+            if _coconut.isinstance(m, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(m, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #139 (line in Coconut source)
+                pass  #139 (line in Coconut source)
+            else:  #139 (line in Coconut source)
+                _coconut.match_must_be_total(m)  #139 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #141 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #142 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #141 (line in Coconut source)
+        if _coconut.is_instance(m, _coconut_case_instance_0):  #141 (line in Coconut source)
+            return putWord8(0)  #141 (line in Coconut source)
+        if _coconut.isinstance(m, Just):  #142 (line in Coconut source)
+            x = _coconut.fields_of(Just)(m)[0]  #142 (line in Coconut source)
+            return _all([putWord8(1), putter(x)])  #142 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #139 (line in Coconut source)
+else:  #139 (line in Coconut source)
+    @_coconut_tco  #139 (line in Coconut source)
+    @_coconut_match_params('2 putter, m', {"putter": 'T.Any', "m": 'Maybe[T.Any]', "return": 'Put'})  #140 (line in Coconut source)
+    def _put_maybe(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #139 (line in Coconut source)
 
-        if _coconut_match_check_1 is False:  #135 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _put_maybe:', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #139 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #139 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #139 (line in Coconut source)
+        if not _coconut_match_check_1:  #141 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #141 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1]  #141 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_1, Nothing):  #141 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #141 (line in Coconut source)
+                    if _coconut_match_temp_2 is not None:  #141 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #141 (line in Coconut source)
+                            _coconut_match_check_1 = True  #141 (line in Coconut source)
+            if _coconut_match_check_1:  #141 (line in Coconut source)
+
+                return _coconut_tail_call_of(putWord8)(0)  #141 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #142 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("putter" not in _coconut_match_kwargs):  #142 (line in Coconut source)
+                _coconut_match_set_name_putter = _coconut_match_args[0]  #142 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1]  #142 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_3, Just):  #142 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Just, 'Just', 1)  # type: _coconut_matched_fields  #142 (line in Coconut source)
+                    if _coconut_match_temp_4 is not None:  #142 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_4[0]  #142 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #142 (line in Coconut source)
+                            _coconut_match_check_1 = True  #142 (line in Coconut source)
+            if _coconut_match_check_1:  #142 (line in Coconut source)
+                putter = _coconut_match_set_name_putter  #142 (line in Coconut source)
+                x = _coconut_match_set_name_x  #142 (line in Coconut source)
+
+                return _coconut_tail_call_of(_all)([putWord8(1), putter(x)])  #142 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #139 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _put_maybe:', _coconut_match_args, _coconut_match_kwargs)  #139 (line in Coconut source)
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #141 (line in Coconut source)
 
-def putMaybeOf(putter: Putter[_coconut_typevar_A_9]) -> Putter[Maybe[_coconut_typevar_A_9]]:  #141 (line in Coconut source)
+
+
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #145 (line in Coconut source)
+
+def putMaybeOf(putter: Putter[_coconut_typevar_A_9]) -> Putter[Maybe[_coconut_typevar_A_9]]:  #145 (line in Coconut source)
     """
     putMaybeOf :: Putter a -> Putter (Maybe a)
-    """  #144 (line in Coconut source)
-    return _coconut_partial(_put_maybe, putter)  #145 (line in Coconut source)
+    """  #148 (line in Coconut source)
+    return _coconut_partial(_put_maybe, putter)  #149 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putMaybeOf)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putMaybeOf)  #145 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #148 (line in Coconut source)
-    @_coconut_tco  #148 (line in Coconut source)
-    def _put_either(left: T.Any, right: T.Any, e: Either[T.Any, T.Any]) -> Put:  #148 (line in Coconut source)
+if TYPE_CHECKING:  #152 (line in Coconut source)
+    @_coconut_tco  #152 (line in Coconut source)
+    def _put_either(left: T.Any, right: T.Any, e: Either[T.Any, T.Any]) -> Put:  #152 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #148 (line in Coconut source)
-            if _coconut.isinstance(e, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(e, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #148 (line in Coconut source)
-                pass  #148 (line in Coconut source)
-            else:  #148 (line in Coconut source)
-                _coconut.match_must_be_total(e)  #148 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #150 (line in Coconut source)
-        _coconut_case_fields_3 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #151 (line in Coconut source)
-        if _coconut.isinstance(e, Left):  #150 (line in Coconut source)
-            _coconut_case_x_0 = _coconut.fields_of(Left)(e)[0]  #150 (line in Coconut source)
-            return _all([putWord8(0), left(_coconut_case_x_0)])  #150 (line in Coconut source)
-        if _coconut.isinstance(e, Right):  #151 (line in Coconut source)
-            _coconut_case_x_1 = _coconut.fields_of(Right)(e)[0]  #151 (line in Coconut source)
-            return _all([putWord8(1), right(_coconut_case_x_1)])  #151 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #148 (line in Coconut source)
-else:  #148 (line in Coconut source)
-    @_coconut_tco  #148 (line in Coconut source)
-    @_coconut_match_params('3 left, right, e', {"left": 'T.Any', "right": 'T.Any', "e": 'Either[T.Any, T.Any]', "return": 'Put'})  #149 (line in Coconut source)
-    def _put_either(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #148 (line in Coconut source)
-
-        _coconut_match_check_2 = False  # type: _coconut.bool  #148 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #148 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #148 (line in Coconut source)
-        if not _coconut_match_check_2:  #150 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("left" not in _coconut_match_kwargs):  #150 (line in Coconut source)
-                _coconut_match_set_name_left = _coconut_match_args[0]  #150 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[2]  #150 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_5, Left):  #150 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, Left, 'Left', 1)  # type: _coconut_matched_fields  #150 (line in Coconut source)
-                    if _coconut_match_temp_6 is not None:  #150 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_6[0]  #150 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #150 (line in Coconut source)
-                            _coconut_match_check_2 = True  #150 (line in Coconut source)
-            if _coconut_match_check_2:  #150 (line in Coconut source)
-                left = _coconut_match_set_name_left  #150 (line in Coconut source)
-                x = _coconut_match_set_name_x  #150 (line in Coconut source)
-
-                return _coconut_tail_call_of(_all)([putWord8(0), left(x)])  #150 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #151 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("right" not in _coconut_match_kwargs):  #151 (line in Coconut source)
-                _coconut_match_set_name_right = _coconut_match_args[1]  #151 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[2]  #151 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_7, Right):  #151 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_7, Right, 'Right', 1)  # type: _coconut_matched_fields  #151 (line in Coconut source)
-                    if _coconut_match_temp_8 is not None:  #151 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_8[0]  #151 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #151 (line in Coconut source)
-                            _coconut_match_check_2 = True  #151 (line in Coconut source)
-            if _coconut_match_check_2:  #151 (line in Coconut source)
-                right = _coconut_match_set_name_right  #151 (line in Coconut source)
-                x = _coconut_match_set_name_x  #151 (line in Coconut source)
-
-                return _coconut_tail_call_of(_all)([putWord8(1), right(x)])  #151 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #152 (line in Coconut source)
+            if _coconut.isinstance(e, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(e, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #152 (line in Coconut source)
+                pass  #152 (line in Coconut source)
+            else:  #152 (line in Coconut source)
+                _coconut.match_must_be_total(e)  #152 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #154 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #155 (line in Coconut source)
+        if _coconut.isinstance(e, Left):  #154 (line in Coconut source)
+            _coconut_case_x_0 = _coconut.fields_of(Left)(e)[0]  #154 (line in Coconut source)
+            return _all([putWord8(0), left(_coconut_case_x_0)])  #154 (line in Coconut source)
+        if _coconut.isinstance(e, Right):  #155 (line in Coconut source)
+            _coconut_case_x_1 = _coconut.fields_of(Right)(e)[0]  #155 (line in Coconut source)
+            return _all([putWord8(1), right(_coconut_case_x_1)])  #155 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #152 (line in Coconut source)
+else:  #152 (line in Coconut source)
+    @_coconut_tco  #152 (line in Coconut source)
+    @_coconut_match_params('3 left, right, e', {"left": 'T.Any', "right": 'T.Any', "e": 'Either[T.Any, T.Any]', "return": 'Put'})  #153 (line in Coconut source)
+    def _put_either(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #152 (line in Coconut source)
 
-        if _coconut_match_check_2 is False:  #148 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _put_either:', _coconut_match_args, _coconut_match_kwargs)  #148 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #152 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #152 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #152 (line in Coconut source)
+        if not _coconut_match_check_2:  #154 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("left" not in _coconut_match_kwargs):  #154 (line in Coconut source)
+                _coconut_match_set_name_left = _coconut_match_args[0]  #154 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[2]  #154 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_5, Left):  #154 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, Left, 'Left', 1)  # type: _coconut_matched_fields  #154 (line in Coconut source)
+                    if _coconut_match_temp_6 is not None:  #154 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_6[0]  #154 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #154 (line in Coconut source)
+                            _coconut_match_check_2 = True  #154 (line in Coconut source)
+            if _coconut_match_check_2:  #154 (line in Coconut source)
+                left = _coconut_match_set_name_left  #154 (line in Coconut source)
+                x = _coconut_match_set_name_x  #154 (line in Coconut source)
+
+                return _coconut_tail_call_of(_all)([putWord8(0), left(x)])  #154 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #155 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("right" not in _coconut_match_kwargs):  #155 (line in Coconut source)
+                _coconut_match_set_name_right = _coconut_match_args[1]  #155 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[2]  #155 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_7, Right):  #155 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_7, Right, 'Right', 1)  # type: _coconut_matched_fields  #155 (line in Coconut source)
+                    if _coconut_match_temp_8 is not None:  #155 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_8[0]  #155 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #155 (line in Coconut source)
+                            _coconut_match_check_2 = True  #155 (line in Coconut source)
+            if _coconut_match_check_2:  #155 (line in Coconut source)
+                right = _coconut_match_set_name_right  #155 (line in Coconut source)
+                x = _coconut_match_set_name_x  #155 (line in Coconut source)
+
+                return _coconut_tail_call_of(_all)([putWord8(1), right(x)])  #155 (line in Coconut source)
 
 
 
+        if _coconut_match_check_2 is False:  #152 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _put_either:', _coconut_match_args, _coconut_match_kwargs)  #152 (line in Coconut source)
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #154 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #154 (line in Coconut source)
 
-def putEitherOf(left: Putter[_coconut_typevar_A_10], right: Putter[_coconut_typevar_B_1]) -> Putter[Either[_coconut_typevar_A_10, _coconut_typevar_B_1]]:  #154 (line in Coconut source)
+
+
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #158 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #158 (line in Coconut source)
+
+def putEitherOf(left: Putter[_coconut_typevar_A_10], right: Putter[_coconut_typevar_B_1]) -> Putter[Either[_coconut_typevar_A_10, _coconut_typevar_B_1]]:  #158 (line in Coconut source)
     """
     putEitherOf :: Putter a -> Putter b -> Putter (Either a b)
-    """  #157 (line in Coconut source)
-    return _coconut_partial(_put_either, left, right)  #158 (line in Coconut source)
+    """  #161 (line in Coconut source)
+    return _coconut_partial(_put_either, left, right)  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putEitherOf)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putEitherOf)  #158 (line in Coconut source)
 
 
-@_coconut_tco  #161 (line in Coconut source)
-def putNested(putSize: Putter[int], m: Put) -> Put:  #161 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def putNested(putSize: Putter[int], m: Put) -> Put:  #165 (line in Coconut source)
     """
     putNested :: Putter Int -> Put -> Put
     -- the size of what m writes, and then that
-    """  #165 (line in Coconut source)
-    _coconut_where_bs_0 = runPut(m)  #167 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    _coconut_where_bs_0 = runPut(m)  #171 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_all)([putSize(len(_coconut_where_bs_0)), putByteString(_coconut_where_bs_0)])  #166 (line in Coconut source)
+    return _coconut_tail_call_of(_all)([putSize(len(_coconut_where_bs_0)), putByteString(_coconut_where_bs_0)])  #170 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putNested)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putNested)  #165 (line in Coconut source)
 
 
-__all__ = [  #170 (line in Coconut source)
-    "Put",  #171 (line in Coconut source)
-    "PutM",  #172 (line in Coconut source)
-    "Putter",  #173 (line in Coconut source)
-    "runPut",  #174 (line in Coconut source)
-    "runPutM",  #175 (line in Coconut source)
-    "runPutLazy",  #176 (line in Coconut source)
-    "runPutMLazy",  #177 (line in Coconut source)
-    "runPutMBuilder",  #178 (line in Coconut source)
-    "putBuilder",  #179 (line in Coconut source)
-    "execPut",  #180 (line in Coconut source)
-    "flush",  #181 (line in Coconut source)
-    "putWord8",  #182 (line in Coconut source)
-    "putInt8",  #183 (line in Coconut source)
-    "putByteString",  #184 (line in Coconut source)
-    "putLazyByteString",  #185 (line in Coconut source)
-    "putShortByteString",  #186 (line in Coconut source)
-    "putWord16be",  #187 (line in Coconut source)
-    "putWord32be",  #188 (line in Coconut source)
-    "putWord64be",  #189 (line in Coconut source)
-    "putInt16be",  #190 (line in Coconut source)
-    "putInt32be",  #191 (line in Coconut source)
-    "putInt64be",  #192 (line in Coconut source)
-    "putWord16le",  #193 (line in Coconut source)
-    "putWord32le",  #194 (line in Coconut source)
-    "putWord64le",  #195 (line in Coconut source)
-    "putInt16le",  #196 (line in Coconut source)
-    "putInt32le",  #197 (line in Coconut source)
-    "putInt64le",  #198 (line in Coconut source)
-    "putWordhost",  #199 (line in Coconut source)
-    "putWord16host",  #200 (line in Coconut source)
-    "putWord32host",  #201 (line in Coconut source)
-    "putWord64host",  #202 (line in Coconut source)
-    "putInthost",  #203 (line in Coconut source)
-    "putInt16host",  #204 (line in Coconut source)
-    "putInt32host",  #205 (line in Coconut source)
-    "putInt64host",  #206 (line in Coconut source)
-    "putTwoOf",  #207 (line in Coconut source)
-    "putListOf",  #208 (line in Coconut source)
-    "putIArrayOf",  #209 (line in Coconut source)
-    "putSeqOf",  #210 (line in Coconut source)
-    "putTreeOf",  #211 (line in Coconut source)
-    "putMapOf",  #212 (line in Coconut source)
-    "putIntMapOf",  #213 (line in Coconut source)
-    "putSetOf",  #214 (line in Coconut source)
-    "putIntSetOf",  #215 (line in Coconut source)
-    "putMaybeOf",  #216 (line in Coconut source)
-    "putEitherOf",  #217 (line in Coconut source)
-    "putNested"]  #218 (line in Coconut source)
+__all__ = [  #174 (line in Coconut source)
+    "Put",  #175 (line in Coconut source)
+    "PutM",  #176 (line in Coconut source)
+    "Putter",  #177 (line in Coconut source)
+    "runPut",  #178 (line in Coconut source)
+    "runPutM",  #179 (line in Coconut source)
+    "runPutLazy",  #180 (line in Coconut source)
+    "runPutMLazy",  #181 (line in Coconut source)
+    "runPutMBuilder",  #182 (line in Coconut source)
+    "putBuilder",  #183 (line in Coconut source)
+    "execPut",  #184 (line in Coconut source)
+    "flush",  #185 (line in Coconut source)
+    "putWord8",  #186 (line in Coconut source)
+    "putInt8",  #187 (line in Coconut source)
+    "putByteString",  #188 (line in Coconut source)
+    "putLazyByteString",  #189 (line in Coconut source)
+    "putShortByteString",  #190 (line in Coconut source)
+    "putWord16be",  #191 (line in Coconut source)
+    "putWord32be",  #192 (line in Coconut source)
+    "putWord64be",  #193 (line in Coconut source)
+    "putInt16be",  #194 (line in Coconut source)
+    "putInt32be",  #195 (line in Coconut source)
+    "putInt64be",  #196 (line in Coconut source)
+    "putWord16le",  #197 (line in Coconut source)
+    "putWord32le",  #198 (line in Coconut source)
+    "putWord64le",  #199 (line in Coconut source)
+    "putInt16le",  #200 (line in Coconut source)
+    "putInt32le",  #201 (line in Coconut source)
+    "putInt64le",  #202 (line in Coconut source)
+    "putWordhost",  #203 (line in Coconut source)
+    "putWord16host",  #204 (line in Coconut source)
+    "putWord32host",  #205 (line in Coconut source)
+    "putWord64host",  #206 (line in Coconut source)
+    "putInthost",  #207 (line in Coconut source)
+    "putInt16host",  #208 (line in Coconut source)
+    "putInt32host",  #209 (line in Coconut source)
+    "putInt64host",  #210 (line in Coconut source)
+    "putTwoOf",  #211 (line in Coconut source)
+    "putListOf",  #212 (line in Coconut source)
+    "putIArrayOf",  #213 (line in Coconut source)
+    "putSeqOf",  #214 (line in Coconut source)
+    "putTreeOf",  #215 (line in Coconut source)
+    "putMapOf",  #216 (line in Coconut source)
+    "putIntMapOf",  #217 (line in Coconut source)
+    "putSetOf",  #218 (line in Coconut source)
+    "putIntSetOf",  #219 (line in Coconut source)
+    "putMaybeOf",  #220 (line in Coconut source)
+    "putEitherOf",  #221 (line in Coconut source)
+    "putNested"]  #222 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4d25bba5
+# __coconut_hash__ = 0x5deef312
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Client/MultipartFormData.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -270,11 +270,24 @@ def renderPart(boundary: bytes, part: Part) -> T.Any:  #117 (line in Coconut sou
     """
     renderPart :: Functor m => ByteString -> PartM m -> m RequestBody
     """  #120 (line in Coconut source)
-    _coconut_where_file_name_0 = maybe(b"", lambda path: b'; filename="' + _quoted(_os.path.basename(path)) + b'"', part.partFilename)  #122 (line in Coconut source)
-    _coconut_where_content_type_0 = maybe(b"", (_coconut_left_section(_coconut.operator.add, b"\r\nContent-Type: ")), part.partContentType)  #123 (line in Coconut source)
-    _coconut_where_others_0 = b"".join((b"\r\n" + key.original + b": " + value for key, value in part.partHeaders))  #124 (line in Coconut source)
-    _coconut_where_disposition_0 = b'Content-Disposition: form-data; name="' + _quoted(part.partName) + b'"' + _coconut_where_file_name_0  #125 (line in Coconut source)
-    _coconut_where_head_0 = b"--" + boundary + b"\r\n" + _coconut_where_disposition_0 + _coconut_where_content_type_0 + _coconut_where_others_0 + b"\r\n\r\n"  #126 (line in Coconut source)
+    _coconut_where_file_name_0 = maybe(  #122 (line in Coconut source)
+        b"",  #123 (line in Coconut source)
+        lambda path: b'; filename="' + _quoted(_os.path.basename(path)) + b'"',  #124 (line in Coconut source)
+        part.partFilename)  #125 (line in Coconut source)
+    _coconut_where_content_type_0 = maybe(b"", (_coconut_left_section(_coconut.operator.add, b"\r\nContent-Type: ")), part.partContentType)  #127 (line in Coconut source)
+    _coconut_where_others_0 = b"".join(  #128 (line in Coconut source)
+        (b"\r\n" + key.original + b": " + value for key, value in part.partHeaders))  #129 (line in Coconut source)
+    _coconut_where_disposition_0 = (  #131 (line in Coconut source)
+        b'Content-Disposition: form-data; name="'  #132 (line in Coconut source)
+        + _quoted(part.partName)  #133 (line in Coconut source)
+        + b'"'  #134 (line in Coconut source)
+        + _coconut_where_file_name_0)  #135 (line in Coconut source)
+    _coconut_where_head_0 = (  #137 (line in Coconut source)
+        b"--"  #138 (line in Coconut source)
+        + boundary  #139 (line in Coconut source)
+        + b"\r\n"  #140 (line in Coconut source)
+        +  #141 (line in Coconut source)
+        _coconut_where_disposition_0 + _coconut_where_content_type_0 + _coconut_where_others_0 + b"\r\n\r\n")  #144 (line in Coconut source)
 
 
     return _coconut_tail_call_of(fmap)(lambda body: (mappend)((mappend)(RequestBodyBS(_coconut_where_head_0), body), RequestBodyBS(b"\r\n")), part.partGetBody)  #121 (line in Coconut source)
@@ -282,64 +295,71 @@ def renderPart(boundary: bytes, part: Part) -> T.Any:  #117 (line in Coconut sou
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderPart)  #117 (line in Coconut source)
 
 
-@_coconut_tco  #129 (line in Coconut source)
-def renderParts(boundary: bytes, parts: _coconut.typing.Sequence[Part]) -> T.Any:  #129 (line in Coconut source)
+@_coconut_tco  #148 (line in Coconut source)
+def renderParts(boundary: bytes, parts: _coconut.typing.Sequence[Part]) -> T.Any:  #148 (line in Coconut source)
     """
     renderParts :: Applicative m => ByteString -> [PartM m] -> m RequestBody
-    """  #132 (line in Coconut source)
-    _coconut_where_end_0 = RequestBodyBS(b"--" + boundary + b"--\r\n")  #134 (line in Coconut source)
+    """  #151 (line in Coconut source)
+    _coconut_where_end_0 = RequestBodyBS(b"--" + boundary + b"--\r\n")  #153 (line in Coconut source)
 
 
 #: webkitBoundary :: IO ByteString
 #: -- something that won't be in any of the parts
-    return _coconut_tail_call_of(fmap)(lambda bodies: reduce(mappend, [*bodies, _coconut_where_end_0]), sequenceA([renderPart(boundary, part) for part in parts]))  #133 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(lambda bodies: reduce(mappend, [*bodies, _coconut_where_end_0]), sequenceA([renderPart(boundary, part) for part in parts]))  #152 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderParts)  #129 (line in Coconut source)
-
-
-webkitBoundary: IO[bytes] = IO(lambda: b"----WebKitFormBoundary" + _secrets.token_hex(8).encode())  #139 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderParts)  #148 (line in Coconut source)
 
 
-@_coconut_tco  #142 (line in Coconut source)
-def formDataBody(parts: _coconut.typing.Sequence[Part], req: Request) -> IO[Request]:  #142 (line in Coconut source)
+webkitBoundary: IO[bytes] = IO(  #158 (line in Coconut source)
+    lambda: b"----WebKitFormBoundary" + _secrets.token_hex(8).encode())  #159 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(),  #158 (line in Coconut source)
+    _coconut.globals())  #159 (line in Coconut source)
+
+
+@_coconut_tco  #163 (line in Coconut source)
+def formDataBody(parts: _coconut.typing.Sequence[Part], req: Request) -> IO[Request]:  #163 (line in Coconut source)
     """
     formDataBody :: MonadIO m => [Part] -> Request -> m Request
     -- a POST of the form
-    """  #146 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(webkitBoundary, (lambda boundary: (asTypeOf)(formDataBodyWithBoundary(boundary, parts, req), IO.__pure__(req))))  #147 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(webkitBoundary,  #168 (line in Coconut source)
+        (lambda boundary:  #169 (line in Coconut source)
+        (asTypeOf)(  #171 (line in Coconut source)
+        formDataBodyWithBoundary(  #169 (line in Coconut source)
+            boundary, parts, req),  #170 (line in Coconut source)
+        IO.__pure__(req))))  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(formDataBody)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(formDataBody)  #163 (line in Coconut source)
 
 
-@_coconut_tco  #150 (line in Coconut source)
-def formDataBodyWithBoundary(boundary: bytes, parts: _coconut.typing.Sequence[Part], req: Request) -> T.Any:  #150 (line in Coconut source)
+@_coconut_tco  #175 (line in Coconut source)
+def formDataBodyWithBoundary(boundary: bytes, parts: _coconut.typing.Sequence[Part], req: Request) -> T.Any:  #175 (line in Coconut source)
     """
     formDataBodyWithBoundary :: Applicative m => ByteString -> [PartM m] -> Request -> m Request
-    """  #153 (line in Coconut source)
-    _coconut_where_headers_0 = [  #155 (line in Coconut source)
-        (hContentType, b"multipart/form-data; boundary=" + boundary),  #156 (line in Coconut source)
-        *(header for header in req.requestHeaders if header[0] != hContentType)]  #157 (line in Coconut source)
+    """  #178 (line in Coconut source)
+    _coconut_where_headers_0 = [  #180 (line in Coconut source)
+        (hContentType, b"multipart/form-data; boundary=" + boundary),  #181 (line in Coconut source)
+        *(header for header in req.requestHeaders if header[0] != hContentType)]  #182 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(fmap)(lambda body: req._replace(method=b"POST", requestHeaders=_coconut_where_headers_0, requestBody=body), renderParts(boundary, parts))  #154 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(lambda body: req._replace(method=b"POST", requestHeaders=_coconut_where_headers_0, requestBody=body), renderParts(boundary, parts))  #179 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(formDataBodyWithBoundary)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(formDataBodyWithBoundary)  #175 (line in Coconut source)
 
 
-__all__ = [  #161 (line in Coconut source)
-    "Part",  #162 (line in Coconut source)
-    "partBS",  #163 (line in Coconut source)
-    "partLBS",  #164 (line in Coconut source)
-    "partFile",  #165 (line in Coconut source)
-    "partFileSource",  #166 (line in Coconut source)
-    "partFileSourceChunked",  #167 (line in Coconut source)
-    "partFileRequestBody",  #168 (line in Coconut source)
-    "partFileRequestBodyM",  #169 (line in Coconut source)
-    "addPartHeaders",  #170 (line in Coconut source)
-    "renderPart",  #171 (line in Coconut source)
-    "renderParts",  #172 (line in Coconut source)
-    "webkitBoundary",  #173 (line in Coconut source)
-    "formDataBody",  #174 (line in Coconut source)
-    "formDataBodyWithBoundary"]  #175 (line in Coconut source)
+__all__ = [  #186 (line in Coconut source)
+    "Part",  #187 (line in Coconut source)
+    "partBS",  #188 (line in Coconut source)
+    "partLBS",  #189 (line in Coconut source)
+    "partFile",  #190 (line in Coconut source)
+    "partFileSource",  #191 (line in Coconut source)
+    "partFileSourceChunked",  #192 (line in Coconut source)
+    "partFileRequestBody",  #193 (line in Coconut source)
+    "partFileRequestBodyM",  #194 (line in Coconut source)
+    "addPartHeaders",  #195 (line in Coconut source)
+    "renderPart",  #196 (line in Coconut source)
+    "renderParts",  #197 (line in Coconut source)
+    "webkitBoundary",  #198 (line in Coconut source)
+    "formDataBody",  #199 (line in Coconut source)
+    "formDataBodyWithBoundary"]  #200 (line in Coconut source)

@@ -41,7 +41,9 @@ def _merge(a: _Tree[T.Any], b: _Tree[T.Any]) -> _Tree[T.Any]:
     return _tree(small[1], small[2], _merge(small[3], big))
 
 
-def _from_sorted(xs: T.List[T.Any]) -> _Tree[T.Any] = reduce((tree, x) => (1, x, tree, None), reversed(xs), None)
+def _from_sorted(xs: T.List[T.Any]) -> _Tree[T.Any] = reduce(
+    (tree, x) => (1, x, tree, None), reversed(xs), None
+)
 
 
 # (type checkers take what a data type iterates over from its fields' types)
@@ -53,7 +55,14 @@ data Heap[A](total: T.Any, tree: T.Any):
 
     def __iter__(self) -> T.Iterator[A] =
         # (in order)
-        iter(unfold(tree => (tree[1], _merge(tree[2], tree[3])) if tree is not None else None, self.tree))
+        iter(
+            unfold(
+                tree => (
+                    tree[1], _merge(tree[2], tree[3])
+                ) if tree is not None else None,
+                self.tree,
+            )
+        )
 
     def __len__(self) -> int = self.total
 
@@ -66,7 +75,11 @@ data Heap[A](total: T.Any, tree: T.Any):
     def __contains__(self, x: T.Any) -> bool = x in list(self)
 
     def __eq__(self, other: T.Any) -> bool =
-        other `isinstance` Heap and len(self) == len(other) and all(x == y for x, y in zip(self, other))
+        (
+            other `isinstance` Heap
+            and len(self) == len(other)
+            and all(x == y for x, y in zip(self, other))
+        )
 
     def __lt__(self, other: T.Any) -> bool = list(self) < list(other)
 
@@ -95,15 +108,21 @@ data Entry[P, A](priority: P, payload: A):
     -- an element for a Heap that's compared by its priority alone
     """
 
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` Entry and self.priority == other.priority
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` Entry and self.priority == other.priority
+    )
 
     def __hash__(self) -> int = hash(self.priority)
 
     def __lt__(self, other: T.Any) -> bool = self.priority < other.priority
 
-    def __fmap__[B](self, func: A -> B) -> Entry[P, B] = Entry(self.priority, func(self.payload))
+    def __fmap__[B](self, func: A -> B) -> Entry[P, B] = Entry(
+        self.priority, func(self.payload)
+    )
 
-    def __traverse__(self, func: T.Any) -> T.Any = func(self.payload) |> fmap$(Entry$(self.priority))
+    def __traverse__(self, func: T.Any) -> T.Any = func(self.payload) |> fmap$(
+        Entry$(self.priority)
+    )
 
 
 priority = .priority
@@ -160,7 +179,11 @@ def deleteMin[A](heap: Heap[A]) -> Heap[A] =
     """
     deleteMin :: Heap a -> Heap a
     """
-    heap if heap.tree is None else Heap(heap.total - 1, _merge(heap.tree[2], heap.tree[3]))
+    (
+        heap
+        if heap.tree is None
+        else Heap(heap.total - 1, _merge(heap.tree[2], heap.tree[3]))
+    )
 
 
 def adjustMin[A](func: A -> A, heap: Heap[A]) -> Heap[A] =
@@ -205,7 +228,9 @@ def toUnsortedList[A](heap: Heap[A]) -> T.List[A] =
     unfold(_popped, _pushed(heap.tree, ())) |> list
 
 
-def _pushed(tree: _Tree[T.Any], stack: T.Any) -> T.Any = stack if tree is None else (tree, stack)
+def _pushed(tree: _Tree[T.Any], stack: T.Any) -> T.Any = (
+    stack if tree is None else (tree, stack)
+)
 
 
 case def _popped:
@@ -368,9 +393,17 @@ case def _next_match:
     # (what's in both heaps next, with the rest of them)
     type(func: (T.Any, T.Any) -> T.Any, heaps: (Heap[T.Any]; Heap[T.Any])) -> T.Any
     case(_, (xs, ys) if not xs or not ys) = None
-    case(func, (xs, ys) if minimum(xs) < minimum(ys)) = _next_match(func, (deleteMin(xs), ys))
-    case(func, (xs, ys) if minimum(ys) < minimum(xs)) = _next_match(func, (xs, deleteMin(ys)))
-    case(func, (xs, ys)) = (func(minimum(xs), minimum(ys)), (deleteMin(xs), deleteMin(ys)))
+    case(
+        func,
+        (xs, ys) if minimum(xs) < minimum(ys)
+    ) = _next_match(func, (deleteMin(xs), ys))
+    case(
+        func,
+        (xs, ys) if minimum(ys) < minimum(xs)
+    ) = _next_match(func, (xs, deleteMin(ys)))
+    case(func, (xs, ys)) = (
+        func(minimum(xs), minimum(ys)), (deleteMin(xs), deleteMin(ys))
+    )
 
 
 def replicate[A](x: A, n: int) -> Heap[A] =

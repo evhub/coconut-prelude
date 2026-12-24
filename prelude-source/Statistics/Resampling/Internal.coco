@@ -65,7 +65,9 @@ def resampleVector[A](gen: T.Any, xs: A[]) -> T.Any =
     resampleVector :: (PrimMonad m, Vector v a) => Gen (PrimState m) -> v a -> m (v a)
     -- as many as there are, each of which is any of them
     """
-    _indices(gen, len(xs)) |> fmap$(def (ks: int[]) -> Vector[A] => tuple(xs[k] for k in ks))
+    _indices(gen, len(xs)) |> fmap$(
+        def (ks: int[]) -> Vector[A] => tuple(xs[k] for k in ks)
+    )
 
 
 case def _indices:
@@ -78,11 +80,20 @@ case def _indices:
 
 def _estimates(gen: T.Any, ests: Estimator[], n: int, xs: float[]) -> T.Any =
     """Of each of n samples, what every estimator gives."""
-    replicateM(n, resampleVector(gen, xs) |> fmap$(ys => [estimate(e, ys) for e in ests]))
+    replicateM(
+        n, resampleVector(gen, xs) |> fmap$(ys => [estimate(e, ys) for e in ests])
+    )
 
 
-def _bootstraps(ests: Estimator[], xs: float[], rows: float[][]) -> T.List[Bootstrap[Vector[float], float]] =
-    [Bootstrap(estimate(e, xs), tuple(sorted(row[i] for row in rows))) for i, e in enumerate(ests)]
+def _bootstraps(
+    ests: Estimator[],
+    xs: float[],
+    rows: float[][],
+) -> T.List[Bootstrap[Vector[float], float]] =
+    [
+        Bootstrap(estimate(e, xs), tuple(sorted(row[i] for row in rows)))
+        for i, e in enumerate(ests)
+    ]
 
 
 def resampleST(gen: T.Any, ests: Estimator[], n: int, xs: float[]) -> T.Any =
@@ -121,7 +132,9 @@ def splitGen(n: int, gen: Gen) -> IO[T.List[Gen]] =
     splitGen :: Int -> GenIO -> IO [GenIO]
     -- n generators, of which gen is the first, and the others start from it
     """
-    mapM(_ => uniformVector(gen, 256, Word32) `bind` initialize, range(n - 1)) |> fmap$(gens => [gen, *gens][:n])
+    mapM(_ => uniformVector(gen, 256, Word32) `bind` initialize, range(n - 1)) |> fmap$(
+        gens => [gen, *gens][:n]
+    )
 
 
 # The jackknife, a statistic of a sample without each of its elements:
@@ -136,7 +149,9 @@ case def jackknife:
     case(Variance(), xs) = jackknifeVariance(xs)
     case(VarianceUnbiased(), xs) = jackknifeVarianceUnb(xs)
     case(StdDev(), xs) = jackknifeStdDev(xs)
-    case(Function(func), xs if len(xs) > 1) = tuple(func([*xs[:i], *xs[i + 1 :]]) for i in range(len(xs)))
+    case(Function(func), xs if len(xs) > 1) = tuple(
+        func([*xs[:i], *xs[i + 1 :]]) for i in range(len(xs))
+    )
     case(_, _) = error("jackknife: not enough elements in sample")
 
 

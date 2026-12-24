@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x477edd96
+# __coconut_hash__ = 0x50105fac
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Time/Format/ISO8601.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -308,21 +308,22 @@ if TYPE_CHECKING:  #111 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #114 (line in Coconut source)
             assert _coconut.len(_coconut_case_item_0) >= 1  #114 (line in Coconut source)
             text = _coconut_case_item_0[0]  # pyright: ignore[reportGeneralTypeIssues]  #114 (line in Coconut source)
-            _coconut_case_rest_0 = _coconut.list(_coconut_case_item_0)[1:]  #114 (line in Coconut source)
-            if (isinstance)(text, str):  #114 (line in Coconut source)
-                return (fmap)(_coconut_left_section(_coconut.operator.add, text), _show_parts(_coconut_case_rest_0, xs))  #114 (line in Coconut source)
-        _coconut_case_item_1 = parts  #115 (line in Coconut source)
-        _coconut_case_item_2 = xs  #115 (line in Coconut source)
-        if _coconut.bool():  #115 (line in Coconut source)
-            fmt = _coconut_sentinel  #115 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_1, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_1, (_coconut.str, _coconut.bytes))  #115 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_1) >= 1  #115 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_2, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_2, (_coconut.str, _coconut.bytes))  #115 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_2) >= 1  #115 (line in Coconut source)
-            _coconut_case_rest_1 = _coconut.list(_coconut_case_item_1)[1:]  #115 (line in Coconut source)
-            x = _coconut_case_item_2[0]  # pyright: ignore[reportGeneralTypeIssues]  #115 (line in Coconut source)
-            others = _coconut.list(_coconut_case_item_2)[1:]  #115 (line in Coconut source)
-            return (bind)(fmt.formatShowM(x), (lambda s: (fmap)(_coconut_left_section(_coconut.operator.add, s), _show_parts(_coconut_case_rest_1, others))))  #115 (line in Coconut source)
+            _coconut_case_rest_0 = _coconut.list(_coconut_case_item_0)[1:]  #116 (line in Coconut source)
+            if (isinstance)(text, str):  #116 (line in Coconut source)
+                return (fmap)(_coconut_left_section(_coconut.operator.add, text), _show_parts(_coconut_case_rest_0, xs))  #117 (line in Coconut source)
+        _coconut_case_item_1 = parts  #118 (line in Coconut source)
+        _coconut_case_item_2 = xs  #118 (line in Coconut source)
+        if _coconut.bool():  #118 (line in Coconut source)
+            fmt = _coconut_sentinel  #118 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_1, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_1, (_coconut.str, _coconut.bytes))  #118 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_1) >= 1  #118 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_2, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_2, (_coconut.str, _coconut.bytes))  #118 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_2) >= 1  #118 (line in Coconut source)
+            _coconut_case_rest_1 = _coconut.list(_coconut_case_item_1)[1:]  #118 (line in Coconut source)
+            x = _coconut_case_item_2[0]  # pyright: ignore[reportGeneralTypeIssues]  #118 (line in Coconut source)
+            others = _coconut.list(_coconut_case_item_2)[1:]  #118 (line in Coconut source)
+            return (bind)(fmt.formatShowM(x),  #118 (line in Coconut source)
+                (lambda s: (fmap)(_coconut_left_section(_coconut.operator.add, s), _show_parts(_coconut_case_rest_1, others))))  #119 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #111 (line in Coconut source)
@@ -364,37 +365,38 @@ else:  #111 (line in Coconut source)
                 text = _coconut_match_set_name_text  #114 (line in Coconut source)
                 rest = _coconut_match_set_name_rest  #114 (line in Coconut source)
                 xs = _coconut_match_set_name_xs  #114 (line in Coconut source)
-                if (isinstance)(text, str):  #114 (line in Coconut source)
+                if (isinstance)(text, str):  #116 (line in Coconut source)
                     if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #114 (line in Coconut source)
                         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _show_parts:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #114 (line in Coconut source)
 
-                    return (fmap)(_coconut_left_section(_coconut.operator.add, text), _show_parts(rest, xs))  #114 (line in Coconut source)
-                else:  #114 (line in Coconut source)
+                    return (fmap)(_coconut_left_section(_coconut.operator.add, text), _show_parts(rest, xs))  #117 (line in Coconut source)
+                else:  #116 (line in Coconut source)
                     _coconut_match_check_0 = False  #114 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #115 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #115 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #115 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #115 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[1]  #115 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) >= 1) and ((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) >= 1):  #115 (line in Coconut source)
-                    _coconut_match_set_name_fmt = _coconut_match_temp_6[0]  #115 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_7[0]  #115 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut.list(_coconut_match_temp_6)[1:]  #115 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut.list(_coconut_match_temp_7)[1:]  #115 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_match_temp_8  #115 (line in Coconut source)
-                    _coconut_match_set_name_others = _coconut_match_temp_9  #115 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #115 (line in Coconut source)
-                        _coconut_match_check_0 = True  #115 (line in Coconut source)
-            if _coconut_match_check_0:  #115 (line in Coconut source)
-                fmt = _coconut_match_set_name_fmt  #115 (line in Coconut source)
-                rest = _coconut_match_set_name_rest  #115 (line in Coconut source)
-                x = _coconut_match_set_name_x  #115 (line in Coconut source)
-                others = _coconut_match_set_name_others  #115 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #115 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _show_parts:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #115 (line in Coconut source)
+        if not _coconut_match_check_0:  #118 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #118 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #118 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0]  #118 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[1]  #118 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) >= 1) and ((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) >= 1):  #118 (line in Coconut source)
+                    _coconut_match_set_name_fmt = _coconut_match_temp_6[0]  #118 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_7[0]  #118 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut.list(_coconut_match_temp_6)[1:]  #118 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut.list(_coconut_match_temp_7)[1:]  #118 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_match_temp_8  #118 (line in Coconut source)
+                    _coconut_match_set_name_others = _coconut_match_temp_9  #118 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #118 (line in Coconut source)
+                        _coconut_match_check_0 = True  #118 (line in Coconut source)
+            if _coconut_match_check_0:  #118 (line in Coconut source)
+                fmt = _coconut_match_set_name_fmt  #118 (line in Coconut source)
+                rest = _coconut_match_set_name_rest  #118 (line in Coconut source)
+                x = _coconut_match_set_name_x  #118 (line in Coconut source)
+                others = _coconut_match_set_name_others  #118 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #118 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _show_parts:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #118 (line in Coconut source)
 
-                return _coconut_tail_call_of((bind))(fmt.formatShowM(x), (lambda s: (fmap)(_coconut_left_section(_coconut.operator.add, s), _show_parts(rest, others))))  #115 (line in Coconut source)
+                return _coconut_tail_call_of((bind))(fmt.formatShowM(x),  #118 (line in Coconut source)
+                    (lambda s: (fmap)(_coconut_left_section(_coconut.operator.add, s), _show_parts(rest, others))))  #119 (line in Coconut source)
 
 
 
@@ -404,999 +406,1031 @@ else:  #111 (line in Coconut source)
 
 
 
-if TYPE_CHECKING:  #118 (line in Coconut source)
-    @_coconut_tco  #118 (line in Coconut source)
-    def _read_parts(parts: _coconut.typing.Sequence[T.Any]) -> ReadP:  #118 (line in Coconut source)
+if TYPE_CHECKING:  #123 (line in Coconut source)
+    @_coconut_tco  #123 (line in Coconut source)
+    def _read_parts(parts: _coconut.typing.Sequence[T.Any]) -> ReadP:  #123 (line in Coconut source)
 
-        if _coconut.isinstance(parts, _coconut.abc.Sequence) and not _coconut.isinstance(parts, (_coconut.str, _coconut.bytes)) and _coconut.len(parts) == 0:  #120 (line in Coconut source)
-            return ReadP.__pure__(())  #120 (line in Coconut source)
-        _coconut_case_item_3 = parts  #121 (line in Coconut source)
-        if _coconut.bool():  #121 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_3, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_3, (_coconut.str, _coconut.bytes))  #121 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_3) >= 1  #121 (line in Coconut source)
-            text = _coconut_case_item_3[0]  # pyright: ignore[reportGeneralTypeIssues]  #121 (line in Coconut source)
-            _coconut_case_rest_2 = _coconut.list(_coconut_case_item_3)[1:]  #121 (line in Coconut source)
-            if (isinstance)(text, str):  #121 (line in Coconut source)
-                return (bind)(string(text), (lambda _: _read_parts(_coconut_case_rest_2)))  #121 (line in Coconut source)
-        if _coconut.isinstance(parts, _coconut.abc.Sequence) and not _coconut.isinstance(parts, (_coconut.str, _coconut.bytes)) and _coconut.len(parts) >= 1:  #122 (line in Coconut source)
-            fmt = _coconut_sentinel  #122 (line in Coconut source)
-            _coconut_case_rest_3 = _coconut.list(parts)[1:]  #122 (line in Coconut source)
-            return (bind)(fmt.formatReadP, (lambda x: (fmap)(lambda xs: (x, *xs), _read_parts(_coconut_case_rest_3))))  #122 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #118 (line in Coconut source)
-else:  #118 (line in Coconut source)
-    @_coconut_tco  #118 (line in Coconut source)
-    @_coconut_match_params('1 parts', {"parts": '_coconut.typing.Sequence[T.Any]', "return": 'ReadP'})  #119 (line in Coconut source)
-    def _read_parts(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #118 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #118 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #118 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #118 (line in Coconut source)
-        if not _coconut_match_check_1:  #120 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #120 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0]  #120 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list) or _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_10) == 0):  #120 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #120 (line in Coconut source)
-                        _coconut_match_check_1 = True  #120 (line in Coconut source)
-            if _coconut_match_check_1:  #120 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_10, _coconut.str_like_types)):  #120 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _read_parts:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #120 (line in Coconut source)
-
-                return _coconut_tail_call_of(ReadP.__pure__)(())  #120 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #121 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #121 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[0]  #121 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_11, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_11, _coconut.list) or _coconut.isinstance(_coconut_match_temp_11, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_11) >= 1):  #121 (line in Coconut source)
-                    _coconut_match_set_name_text = _coconut_match_temp_11[0]  #121 (line in Coconut source)
-                    _coconut_match_temp_12 = _coconut.list(_coconut_match_temp_11)[1:]  #121 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_match_temp_12  #121 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #121 (line in Coconut source)
-                        _coconut_match_check_1 = True  #121 (line in Coconut source)
-            if _coconut_match_check_1:  #121 (line in Coconut source)
-                text = _coconut_match_set_name_text  #121 (line in Coconut source)
-                rest = _coconut_match_set_name_rest  #121 (line in Coconut source)
-                if (isinstance)(text, str):  #121 (line in Coconut source)
-                    if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_11, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_11, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_11, _coconut.str_like_types)):  #121 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _read_parts:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #121 (line in Coconut source)
-
-                    return _coconut_tail_call_of((bind))(string(text), (lambda _: _read_parts(rest)))  #121 (line in Coconut source)
-                else:  #121 (line in Coconut source)
-                    _coconut_match_check_1 = False  #121 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #122 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #122 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[0]  #122 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list) or _coconut.isinstance(_coconut_match_temp_13, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_13) >= 1):  #122 (line in Coconut source)
-                    _coconut_match_set_name_fmt = _coconut_match_temp_13[0]  #122 (line in Coconut source)
-                    _coconut_match_temp_14 = _coconut.list(_coconut_match_temp_13)[1:]  #122 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_match_temp_14  #122 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #122 (line in Coconut source)
-                        _coconut_match_check_1 = True  #122 (line in Coconut source)
-            if _coconut_match_check_1:  #122 (line in Coconut source)
-                fmt = _coconut_match_set_name_fmt  #122 (line in Coconut source)
-                rest = _coconut_match_set_name_rest  #122 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_13, _coconut.str_like_types)):  #122 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _read_parts:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #122 (line in Coconut source)
-
-                return _coconut_tail_call_of((bind))(fmt.formatReadP, (lambda x: (fmap)(lambda xs: (x, *xs), _read_parts(rest))))  #122 (line in Coconut source)
+        if _coconut.isinstance(parts, _coconut.abc.Sequence) and not _coconut.isinstance(parts, (_coconut.str, _coconut.bytes)) and _coconut.len(parts) == 0:  #125 (line in Coconut source)
+            return ReadP.__pure__(())  #125 (line in Coconut source)
+        _coconut_case_item_3 = parts  #126 (line in Coconut source)
+        if _coconut.bool():  #126 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_3, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_3, (_coconut.str, _coconut.bytes))  #126 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_3) >= 1  #126 (line in Coconut source)
+            text = _coconut_case_item_3[0]  # pyright: ignore[reportGeneralTypeIssues]  #126 (line in Coconut source)
+            _coconut_case_rest_2 = _coconut.list(_coconut_case_item_3)[1:]  #126 (line in Coconut source)
+            if (isinstance)(text, str):  #126 (line in Coconut source)
+                return (bind)(string(text),  #126 (line in Coconut source)
+                    (lambda _: _read_parts(_coconut_case_rest_2)))  #127 (line in Coconut source)
+        if _coconut.isinstance(parts, _coconut.abc.Sequence) and not _coconut.isinstance(parts, (_coconut.str, _coconut.bytes)) and _coconut.len(parts) >= 1:  #129 (line in Coconut source)
+            fmt = _coconut_sentinel  #129 (line in Coconut source)
+            _coconut_case_rest_3 = _coconut.list(parts)[1:]  #129 (line in Coconut source)
+            return (bind)(fmt.formatReadP,  #129 (line in Coconut source)
+                (lambda x: (fmap)(lambda xs: (x, *xs), _read_parts(_coconut_case_rest_3))))  #130 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #123 (line in Coconut source)
+else:  #123 (line in Coconut source)
+    @_coconut_tco  #123 (line in Coconut source)
+    @_coconut_match_params('1 parts', {"parts": '_coconut.typing.Sequence[T.Any]', "return": 'ReadP'})  #124 (line in Coconut source)
+    def _read_parts(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #123 (line in Coconut source)
 
-        if _coconut_match_check_1 is False:  #118 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _read_parts:', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #123 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #123 (line in Coconut source)
 
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #123 (line in Coconut source)
+        if not _coconut_match_check_1:  #125 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #125 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0]  #125 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list) or _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_10) == 0):  #125 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #125 (line in Coconut source)
+                        _coconut_match_check_1 = True  #125 (line in Coconut source)
+            if _coconut_match_check_1:  #125 (line in Coconut source)
+                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_10, _coconut.str_like_types)):  #125 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _read_parts:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #125 (line in Coconut source)
+
+                return _coconut_tail_call_of(ReadP.__pure__)(())  #125 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #126 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #126 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[0]  #126 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_11, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_11, _coconut.list) or _coconut.isinstance(_coconut_match_temp_11, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_11) >= 1):  #126 (line in Coconut source)
+                    _coconut_match_set_name_text = _coconut_match_temp_11[0]  #126 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut.list(_coconut_match_temp_11)[1:]  #126 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_match_temp_12  #126 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #126 (line in Coconut source)
+                        _coconut_match_check_1 = True  #126 (line in Coconut source)
+            if _coconut_match_check_1:  #126 (line in Coconut source)
+                text = _coconut_match_set_name_text  #126 (line in Coconut source)
+                rest = _coconut_match_set_name_rest  #126 (line in Coconut source)
+                if (isinstance)(text, str):  #126 (line in Coconut source)
+                    if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_11, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_11, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_11, _coconut.str_like_types)):  #126 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _read_parts:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #126 (line in Coconut source)
+
+                    return _coconut_tail_call_of((bind))(string(text),  #126 (line in Coconut source)
+                        (lambda _: _read_parts(rest)))  #127 (line in Coconut source)
+                else:  #126 (line in Coconut source)
+                    _coconut_match_check_1 = False  #126 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #129 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #129 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[0]  #129 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list) or _coconut.isinstance(_coconut_match_temp_13, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_13) >= 1):  #129 (line in Coconut source)
+                    _coconut_match_set_name_fmt = _coconut_match_temp_13[0]  #129 (line in Coconut source)
+                    _coconut_match_temp_14 = _coconut.list(_coconut_match_temp_13)[1:]  #129 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_match_temp_14  #129 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #129 (line in Coconut source)
+                        _coconut_match_check_1 = True  #129 (line in Coconut source)
+            if _coconut_match_check_1:  #129 (line in Coconut source)
+                fmt = _coconut_match_set_name_fmt  #129 (line in Coconut source)
+                rest = _coconut_match_set_name_rest  #129 (line in Coconut source)
+                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_13, _coconut.str_like_types)):  #129 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _read_parts:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #129 (line in Coconut source)
+
+                return _coconut_tail_call_of((bind))(fmt.formatReadP,  #129 (line in Coconut source)
+                    (lambda x: (fmap)(lambda xs: (x, *xs), _read_parts(rest))))  #130 (line in Coconut source)
 
 
 
-def _sequence(*parts: _coconut.typing.Union[str, Format]) -> Format:  #125 (line in Coconut source)
-    """The format for a tuple of what each part that isn't a literal string formats."""  #126 (line in Coconut source)
-    return Format(lambda xs: _show_parts(list(parts), list(xs)), _read_parts(list(parts)))  #127 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #123 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _read_parts:', _coconut_match_args, _coconut_match_kwargs)  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sequence)  #125 (line in Coconut source)
 
 
-@_coconut_tco  #130 (line in Coconut source)
-def _around(before: str, fmt: Format, after: str) -> Format:  #130 (line in Coconut source)
-    return _coconut_tail_call_of(_map)(lambda xs: Just(xs[0]), lambda x: (x,), _sequence(before, fmt, after))  #131 (line in Coconut source)
+def _sequence(*parts: _coconut.typing.Union[str, Format]) -> Format:  #134 (line in Coconut source)
+    """The format for a tuple of what each part that isn't a literal string formats."""  #135 (line in Coconut source)
+    return Format(lambda xs: _show_parts(list(parts), list(xs)), _read_parts(list(parts)))  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_around)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sequence)  #134 (line in Coconut source)
 
 
-def _omitting(default: T.Any, fmt: Format) -> Format:  #134 (line in Coconut source)
-    """fmt, except that default is shown as nothing at all."""  #135 (line in Coconut source)
-    return Format(lambda x: Just("") if x == default else fmt.formatShowM(x), option(default, fmt.formatReadP))  #136 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def _around(before: str, fmt: Format, after: str) -> Format:  #139 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(lambda xs: Just(xs[0]), lambda x: (x,), _sequence(before, fmt, after))  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_omitting)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_around)  #139 (line in Coconut source)
 
 
-_digit: ReadP[str] = satisfy(lambda c: c in "0123456789")  #139 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #139 (line in Coconut source)
+def _omitting(default: T.Any, fmt: Format) -> Format:  #143 (line in Coconut source)
+    """fmt, except that default is shown as nothing at all."""  #144 (line in Coconut source)
+    return Format(  #145 (line in Coconut source)
+        lambda x: Just("") if x == default else fmt.formatShowM(x),  #146 (line in Coconut source)
+        option(default, fmt.formatReadP))  #147 (line in Coconut source)
 
 
-@_coconut_tco  #142 (line in Coconut source)
-def _read_digits(digits: _coconut.typing.Optional[int]) -> ReadP[str]:  #142 (line in Coconut source)
-    """Exactly that many digits, or at least one if it's None."""  #143 (line in Coconut source)
-    if digits is not None:  #144 (line in Coconut source)
-        return (fmap)("".join, count(digits, _digit))  #144 (line in Coconut source)
-    return _coconut_tail_call_of(munch1)(lambda c: c in "0123456789")  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_omitting)  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_digits)  #142 (line in Coconut source)
+_digit: ReadP[str] = satisfy(lambda c: c in "0123456789")  #151 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #151 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def _read_sign(signs: str) -> ReadP[int]:  #147 (line in Coconut source)
-    """A sign out of signs, as 1 or -1; only a + has to be there when it's positive."""  #148 (line in Coconut source)
-    _coconut_where_sign_0 = (fmap)(lambda c: -1 if c == "-" else 1, satisfy(lambda c: c in signs))  #150 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def _read_digits(digits: _coconut.typing.Optional[int]) -> ReadP[str]:  #154 (line in Coconut source)
+    """Exactly that many digits, or at least one if it's None."""  #155 (line in Coconut source)
+    if digits is not None:  #158 (line in Coconut source)
+        return (fmap)("".join, count(digits, _digit))  #157 (line in Coconut source)
+    return _coconut_tail_call_of(munch1)(lambda c: c in "0123456789")  #159 (line in Coconut source)
 
 
-    if "+" in signs:  #149 (line in Coconut source)
-        return _coconut_where_sign_0  #149 (line in Coconut source)
-    return _coconut_tail_call_of(option)(1, _coconut_where_sign_0)  #149 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_sign)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_digits)  #154 (line in Coconut source)
 
 
-def _number(signs: str, digits: _coconut.typing.Optional[int], fraction: bool=False) -> Format:  #153 (line in Coconut source)
+@_coconut_tco  #163 (line in Coconut source)
+def _read_sign(signs: str) -> ReadP[int]:  #163 (line in Coconut source)
+    """A sign out of signs, as 1 or -1; only a + has to be there when it's positive."""  #164 (line in Coconut source)
+    _coconut_where_sign_0 = (fmap)(lambda c: -1 if c == "-" else 1, satisfy(lambda c: c in signs))  #166 (line in Coconut source)
+
+
+    if "+" in signs:  #165 (line in Coconut source)
+        return _coconut_where_sign_0  #165 (line in Coconut source)
+    return _coconut_tail_call_of(option)(1, _coconut_where_sign_0)  #165 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_sign)  #163 (line in Coconut source)
+
+
+def _number(signs: str, digits: _coconut.typing.Optional[int], fraction: bool=False) -> Format:  #169 (line in Coconut source)
     """
     A number whose whole part has a number of digits (or any number, if it's None), after a sign if it's negative
     and signs is "-", or always if signs is "+-"; with fraction, it can have decimals.
-    """  #157 (line in Coconut source)
-    @_coconut_tco  #158 (line in Coconut source)
-    def _coconut_where_show_0(x: T.Any) -> Maybe[str]:  #159 (line in Coconut source)
-        whole, pico = divmod(_to_pico(abs(x)), _PICO)  #160 (line in Coconut source)
-        decimals = f".{pico:012d}".rstrip("0") if pico else ""  #161 (line in Coconut source)
-        sign = "-" if x < 0 else "+" if "+" in signs else ""  #162 (line in Coconut source)
-        if x < 0 and "-" not in signs:  #163 (line in Coconut source)
-            return nothing  #163 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(sign + str(whole).zfill(digits or 1) + decimals)  #163 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    @_coconut_tco  #174 (line in Coconut source)
+    def _coconut_where_show_0(x: T.Any) -> Maybe[str]:  #175 (line in Coconut source)
+        whole, pico = divmod(_to_pico(abs(x)), _PICO)  #176 (line in Coconut source)
+        decimals = f".{pico:012d}".rstrip("0") if pico else ""  #177 (line in Coconut source)
+        sign = "-" if x < 0 else "+" if "+" in signs else ""  #178 (line in Coconut source)
+        if x < 0 and "-" not in signs:  #181 (line in Coconut source)
+            return nothing  #180 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(sign + str(whole).zfill(digits or 1) + decimals)  #182 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_show_0, None, lambda: {"T": lambda: T, "Maybe": lambda: Maybe, "str": lambda: str})  #159 (line in Coconut source)
-
-
-    _coconut_where_decimals__0 = option(  #165 (line in Coconut source)
-        "", (bind)(satisfy(lambda c: c in ".,"), (lambda _: munch1(lambda c: c in "0123456789")))  #166 (line in Coconut source)
-        ) if fraction else ReadP.__pure__("")  #167 (line in Coconut source)
-    _coconut_where_unsigned_0 = (bind)(_read_digits(digits), (lambda whole: (fmap)(_coconut_partial(_to_number, whole), _coconut_where_decimals__0)))  #168 (line in Coconut source)
-    _coconut_where_read_0 = (bind)(_read_sign(signs), (lambda sign: (fmap)(lambda n: sign * n, _coconut_where_unsigned_0)))  #169 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_show_0, None, lambda: {"T": lambda: T, "Maybe": lambda: Maybe, "str": lambda: str})  #175 (line in Coconut source)
 
 
-    return Format(_coconut_where_show_0, _coconut_where_read_0)  #158 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #153 (line in Coconut source)
-
-
-@_coconut_tco  #172 (line in Coconut source)
-def _to_number(whole: str, decimals: str) -> _coconut.typing.Union[int, _Fraction]:  #172 (line in Coconut source)
-    if decimals:  #173 (line in Coconut source)
-        return _coconut_tail_call_of(_whole)(_Fraction(f"{whole}.{decimals}"))  #173 (line in Coconut source)
-    return int(whole)  #173 (line in Coconut source)
+    _coconut_where_decimals__0 = option(  #185 (line in Coconut source)
+        "", (bind)(satisfy(lambda c: c in ".,"), (lambda _: munch1(lambda c: c in "0123456789")))  #186 (line in Coconut source)
+        ) if fraction else ReadP.__pure__("")  #187 (line in Coconut source)
+    _coconut_where_unsigned_0 = (bind)(_read_digits(digits),  #188 (line in Coconut source)
+        (lambda whole: (fmap)(_coconut_partial(_to_number, whole), _coconut_where_decimals__0)))  #189 (line in Coconut source)
+    _coconut_where_read_0 = (bind)(_read_sign(signs), (lambda sign: (fmap)(lambda n: sign * n, _coconut_where_unsigned_0)))  #191 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_to_number)  #172 (line in Coconut source)
+    return Format(_coconut_where_show_0, _coconut_where_read_0)  #174 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #169 (line in Coconut source)
 
 
-def _whole(x: _Fraction) -> _coconut.typing.Union[int, _Fraction]:  #176 (line in Coconut source)
-    return int(x) if x.denominator == 1 else x  #176 (line in Coconut source)
+@_coconut_tco  #194 (line in Coconut source)
+def _to_number(whole: str, decimals: str) -> _coconut.typing.Union[int, _Fraction]:  #194 (line in Coconut source)
+    if decimals:  #195 (line in Coconut source)
+        return _coconut_tail_call_of(_whole)(_Fraction(f"{whole}.{decimals}"))  #195 (line in Coconut source)
+    return int(whole)  #195 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_to_number)  #194 (line in Coconut source)
+
+
+def _whole(x: _Fraction) -> _coconut.typing.Union[int, _Fraction]:  #198 (line in Coconut source)
+    return int(x) if x.denominator == 1 else x  #198 (line in Coconut source)
 
 
 # Extended and basic formats:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_whole)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_whole)  #198 (line in Coconut source)
 
 
-class _coconut_union_FormatExtension(_coconut.union_base):  #182 (line in Coconut source)
+class _coconut_union_FormatExtension(_coconut.union_base):  #204 (line in Coconut source)
     """
     data FormatExtension = ExtendedFormat | BasicFormat
     -- whether to separate fields, as in 2024-01-05 rather than 20240105
-    """  #186 (line in Coconut source)
-    __slots__ = ()  #182 (line in Coconut source)
-    if TYPE_CHECKING:  #182 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[ExtendedFormat], _coconut.typing.Type[BasicFormat]], ...]]'  #182 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_FormatExtension]]'  #182 (line in Coconut source)
-    else:  #182 (line in Coconut source)
-        _coconut_union_variants = ('ExtendedFormat', 'BasicFormat')  #182 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('FormatExtension'))(_coconut_union_FormatExtension)  #182 (line in Coconut source)
-class ExtendedFormat(_coconut_union_FormatExtension, _coconut.collections.namedtuple("ExtendedFormat", ()), _coconut.union_variant):  #187 (line in Coconut source)
-    __slots__ = ()  #187 (line in Coconut source)
-    _coconut_is_data = True  #187 (line in Coconut source)
-    __match_args__ = ()  #187 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #187 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #187 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #187 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #187 (line in Coconut source)
-    def __eq__(self, other):  #187 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #187 (line in Coconut source)
-    def __hash__(self):  #187 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #187 (line in Coconut source)
-    if not TYPE_CHECKING:  #187 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #187 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #187 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #187 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #187 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #187 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #187 (line in Coconut source)
+    """  #208 (line in Coconut source)
+    __slots__ = ()  #204 (line in Coconut source)
+    if TYPE_CHECKING:  #204 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[ExtendedFormat], _coconut.typing.Type[BasicFormat]], ...]]'  #204 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_FormatExtension]]'  #204 (line in Coconut source)
+    else:  #204 (line in Coconut source)
+        _coconut_union_variants = ('ExtendedFormat', 'BasicFormat')  #204 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('FormatExtension'))(_coconut_union_FormatExtension)  #204 (line in Coconut source)
+class ExtendedFormat(_coconut_union_FormatExtension, _coconut.collections.namedtuple("ExtendedFormat", ()), _coconut.union_variant):  #209 (line in Coconut source)
+    __slots__ = ()  #209 (line in Coconut source)
+    _coconut_is_data = True  #209 (line in Coconut source)
+    __match_args__ = ()  #209 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #209 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #209 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #209 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #209 (line in Coconut source)
+    def __eq__(self, other):  #209 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #209 (line in Coconut source)
+    def __hash__(self):  #209 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #209 (line in Coconut source)
+    if not TYPE_CHECKING:  #209 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #209 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #209 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #209 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #209 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #209 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #209 (line in Coconut source)
 
-class BasicFormat(_coconut_union_FormatExtension, _coconut.collections.namedtuple("BasicFormat", ()), _coconut.union_variant):  #188 (line in Coconut source)
-    __slots__ = ()  #188 (line in Coconut source)
-    _coconut_is_data = True  #188 (line in Coconut source)
-    __match_args__ = ()  #188 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #188 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #188 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #188 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #188 (line in Coconut source)
-    def __eq__(self, other):  #188 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #188 (line in Coconut source)
-    def __hash__(self):  #188 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #188 (line in Coconut source)
-    if not TYPE_CHECKING:  #188 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #188 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #188 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #188 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #188 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #188 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #188 (line in Coconut source)
-
-
-
-if TYPE_CHECKING:  #182 (line in Coconut source)
-    FormatExtension = ExtendedFormat | BasicFormat  #182 (line in Coconut source)
-else:  #182 (line in Coconut source)
-    _coconut_union_FormatExtension.__union_variants__ = (ExtendedFormat, BasicFormat)  #182 (line in Coconut source)
-    _coconut_union_FormatExtension.__union__ = _coconut_union_FormatExtension  #182 (line in Coconut source)
-    FormatExtension = _coconut_union_FormatExtension  #182 (line in Coconut source)
-
-if TYPE_CHECKING:  #191 (line in Coconut source)
-    def _if_extended(ext: FormatExtension, separator: str) -> str:  #191 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #191 (line in Coconut source)
-            if _coconut.isinstance(ext, ExtendedFormat) or _coconut.isinstance(ext, BasicFormat):  #191 (line in Coconut source)
-                pass  #191 (line in Coconut source)
-            else:  #191 (line in Coconut source)
-                _coconut.match_must_be_total(ext)  #191 (line in Coconut source)
-        if _coconut.isinstance(ext, ExtendedFormat):  #193 (line in Coconut source)
-            return separator  #193 (line in Coconut source)
-        if _coconut.isinstance(ext, BasicFormat):  #194 (line in Coconut source)
-            return ""  #194 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #191 (line in Coconut source)
-else:  #191 (line in Coconut source)
-    @_coconut_match_params('1 ext, separator', {"ext": 'FormatExtension', "separator": 'str', "return": 'str'})  #191 (line in Coconut source)
-    def _if_extended(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #191 (line in Coconut source)
-
-        _coconut_match_check_2 = False  # type: _coconut.bool  #191 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #191 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #191 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #191 (line in Coconut source)
-        if not _coconut_match_check_2:  #193 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #193 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("separator" in _coconut_match_kwargs)):  #193 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[0]  #193 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("separator")  #193 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_15, ExtendedFormat):  #193 (line in Coconut source)
-                    _coconut_match_temp_17 = _coconut_match_temp_15 if _coconut_type(_coconut_match_temp_15) is ExtendedFormat and _coconut.len(_coconut_match_temp_15) == 0 else _coconut_match_data_fields(_coconut_match_temp_15, ExtendedFormat, 'ExtendedFormat', 0)  #193 (line in Coconut source)
-                    _coconut_match_set_name_separator = _coconut_match_temp_16  #193 (line in Coconut source)
-                    if _coconut_match_temp_17 is not None:  #193 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #193 (line in Coconut source)
-                            _coconut_match_check_2 = True  #193 (line in Coconut source)
-            if _coconut_match_check_2:  #193 (line in Coconut source)
-                separator = _coconut_match_set_name_separator  #193 (line in Coconut source)
-
-                return separator  #193 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #194 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #194 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #194 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[0]  #194 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_18, BasicFormat):  #194 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_temp_18 if _coconut_type(_coconut_match_temp_18) is BasicFormat and _coconut.len(_coconut_match_temp_18) == 0 else _coconut_match_data_fields(_coconut_match_temp_18, BasicFormat, 'BasicFormat', 0)  #194 (line in Coconut source)
-                    if _coconut_match_temp_19 is not None:  #194 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #194 (line in Coconut source)
-                            _coconut_match_check_2 = True  #194 (line in Coconut source)
-            if _coconut_match_check_2:  #194 (line in Coconut source)
-
-                return ""  #194 (line in Coconut source)
+class BasicFormat(_coconut_union_FormatExtension, _coconut.collections.namedtuple("BasicFormat", ()), _coconut.union_variant):  #210 (line in Coconut source)
+    __slots__ = ()  #210 (line in Coconut source)
+    _coconut_is_data = True  #210 (line in Coconut source)
+    __match_args__ = ()  #210 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #210 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #210 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #210 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #210 (line in Coconut source)
+    def __eq__(self, other):  #210 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #210 (line in Coconut source)
+    def __hash__(self):  #210 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #210 (line in Coconut source)
+    if not TYPE_CHECKING:  #210 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #210 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #210 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #210 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #210 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #210 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #210 (line in Coconut source)
 
 
 
-        if _coconut_match_check_2 is False:  #191 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _if_extended:', _coconut_match_args, _coconut_match_kwargs)  #191 (line in Coconut source)
+if TYPE_CHECKING:  #204 (line in Coconut source)
+    FormatExtension = ExtendedFormat | BasicFormat  #204 (line in Coconut source)
+else:  #204 (line in Coconut source)
+    _coconut_union_FormatExtension.__union_variants__ = (ExtendedFormat, BasicFormat)  #204 (line in Coconut source)
+    _coconut_union_FormatExtension.__union__ = _coconut_union_FormatExtension  #204 (line in Coconut source)
+    FormatExtension = _coconut_union_FormatExtension  #204 (line in Coconut source)
+
+if TYPE_CHECKING:  #213 (line in Coconut source)
+    def _if_extended(ext: FormatExtension, separator: str) -> str:  #213 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #213 (line in Coconut source)
+            if _coconut.isinstance(ext, ExtendedFormat) or _coconut.isinstance(ext, BasicFormat):  #213 (line in Coconut source)
+                pass  #213 (line in Coconut source)
+            else:  #213 (line in Coconut source)
+                _coconut.match_must_be_total(ext)  #213 (line in Coconut source)
+        if _coconut.isinstance(ext, ExtendedFormat):  #215 (line in Coconut source)
+            return separator  #215 (line in Coconut source)
+        if _coconut.isinstance(ext, BasicFormat):  #216 (line in Coconut source)
+            return ""  #216 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #213 (line in Coconut source)
+else:  #213 (line in Coconut source)
+    @_coconut_match_params('1 ext, separator', {"ext": 'FormatExtension', "separator": 'str', "return": 'str'})  #213 (line in Coconut source)
+    def _if_extended(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #213 (line in Coconut source)
+
+        _coconut_match_check_2 = False  # type: _coconut.bool  #213 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #213 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #213 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #213 (line in Coconut source)
+        if not _coconut_match_check_2:  #215 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #215 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("separator" in _coconut_match_kwargs)):  #215 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[0]  #215 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("separator")  #215 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_15, ExtendedFormat):  #215 (line in Coconut source)
+                    _coconut_match_temp_17 = _coconut_match_temp_15 if _coconut_type(_coconut_match_temp_15) is ExtendedFormat and _coconut.len(_coconut_match_temp_15) == 0 else _coconut_match_data_fields(_coconut_match_temp_15, ExtendedFormat, 'ExtendedFormat', 0)  #215 (line in Coconut source)
+                    _coconut_match_set_name_separator = _coconut_match_temp_16  #215 (line in Coconut source)
+                    if _coconut_match_temp_17 is not None:  #215 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #215 (line in Coconut source)
+                            _coconut_match_check_2 = True  #215 (line in Coconut source)
+            if _coconut_match_check_2:  #215 (line in Coconut source)
+                separator = _coconut_match_set_name_separator  #215 (line in Coconut source)
+
+                return separator  #215 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #216 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #216 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #216 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[0]  #216 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_18, BasicFormat):  #216 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut_match_temp_18 if _coconut_type(_coconut_match_temp_18) is BasicFormat and _coconut.len(_coconut_match_temp_18) == 0 else _coconut_match_data_fields(_coconut_match_temp_18, BasicFormat, 'BasicFormat', 0)  #216 (line in Coconut source)
+                    if _coconut_match_temp_19 is not None:  #216 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #216 (line in Coconut source)
+                            _coconut_match_check_2 = True  #216 (line in Coconut source)
+            if _coconut_match_check_2:  #216 (line in Coconut source)
+
+                return ""  #216 (line in Coconut source)
+
+
+
+        if _coconut_match_check_2 is False:  #213 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _if_extended:', _coconut_match_args, _coconut_match_kwargs)  #213 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #197 (line in Coconut source)
-def formatReadPExtension(fmt: _coconut.typing.Callable[[FormatExtension], Format[T.Any]]) -> ReadP:  #197 (line in Coconut source)
+@_coconut_tco  #219 (line in Coconut source)
+def formatReadPExtension(fmt: _coconut.typing.Callable[[FormatExtension], Format[T.Any]]) -> ReadP:  #219 (line in Coconut source)
     """
     formatReadPExtension :: (FormatExtension -> Format t) -> ReadP t
     -- parses either the extended or the basic format
-    """  #201 (line in Coconut source)
-    return _coconut_tail_call_of(ReadP)(lambda s, i: fmt(ExtendedFormat()).formatReadP.run(s, i) + fmt(BasicFormat()).formatReadP.run(s, i))  #202 (line in Coconut source)
+    """  #223 (line in Coconut source)
+    return _coconut_tail_call_of(ReadP)(  #224 (line in Coconut source)
+        lambda s, i: fmt(ExtendedFormat()).formatReadP.run(s, i) + fmt(  #225 (line in Coconut source)
+            BasicFormat()  #226 (line in Coconut source)
+        ).formatReadP.run(s, i))  #227 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatReadPExtension)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatReadPExtension)  #219 (line in Coconut source)
 
 
-@_coconut_tco  #205 (line in Coconut source)
-def parseFormatExtension(fmt: _coconut.typing.Callable[[FormatExtension], Format[T.Any]], s: str) -> T.Any:  #205 (line in Coconut source)
+@_coconut_tco  #231 (line in Coconut source)
+def parseFormatExtension(fmt: _coconut.typing.Callable[[FormatExtension], Format[T.Any]], s: str) -> T.Any:  #231 (line in Coconut source)
     """
     parseFormatExtension :: MonadFail m => (FormatExtension -> Format t) -> String -> m t
-    """  #208 (line in Coconut source)
-    return _coconut_tail_call_of(formatParseM)(Format(lambda _: nothing, formatReadPExtension(fmt)), s)  #209 (line in Coconut source)
+    """  #234 (line in Coconut source)
+    return _coconut_tail_call_of(formatParseM)(Format(lambda _: nothing, formatReadPExtension(fmt)), s)  #235 (line in Coconut source)
 
 
 # Dates:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseFormatExtension)  #205 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseFormatExtension)  #231 (line in Coconut source)
 
 
-@_coconut_tco  #215 (line in Coconut source)
-def _calendar(year: Format, ext: FormatExtension) -> Format:  #215 (line in Coconut source)
-    _coconut_where_dash_0 = _if_extended(ext, "-")  #219 (line in Coconut source)
+@_coconut_tco  #241 (line in Coconut source)
+def _calendar(year: Format, ext: FormatExtension) -> Format:  #241 (line in Coconut source)
+    _coconut_where_dash_0 = _if_extended(ext, "-")  #245 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_map)(  #216 (line in Coconut source)
-        lambda ymd: fromGregorianValid(*ymd), toGregorian, _sequence(year, _coconut_where_dash_0, _number("", 2), _coconut_where_dash_0, _number("", 2)))  #217 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #242 (line in Coconut source)
+        lambda ymd: fromGregorianValid(*ymd), toGregorian, _sequence(year, _coconut_where_dash_0, _number("", 2), _coconut_where_dash_0, _number("", 2)))  #243 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_calendar)  #215 (line in Coconut source)
-
-
-@_coconut_tco  #222 (line in Coconut source)
-def _ordinal(year: Format, ext: FormatExtension) -> Format:  #222 (line in Coconut source)
-    return _coconut_tail_call_of(_map)(lambda yd: fromOrdinalDateValid(*yd), toOrdinalDate, _sequence(year, _if_extended(ext, "-"), _number("", 3)))  #223 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_calendar)  #241 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ordinal)  #222 (line in Coconut source)
+@_coconut_tco  #248 (line in Coconut source)
+def _ordinal(year: Format, ext: FormatExtension) -> Format:  #248 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #249 (line in Coconut source)
+        lambda yd: fromOrdinalDateValid(*yd),  #250 (line in Coconut source)
+        toOrdinalDate,  #251 (line in Coconut source)
+        _sequence(year, _if_extended(ext, "-"), _number("", 3)))  #252 (line in Coconut source)
 
 
-@_coconut_tco  #226 (line in Coconut source)
-def _week_date(year: Format, ext: FormatExtension) -> Format:  #226 (line in Coconut source)
-    _coconut_where_dash_1 = _if_extended(ext, "-")  #230 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ordinal)  #248 (line in Coconut source)
+
+
+@_coconut_tco  #256 (line in Coconut source)
+def _week_date(year: Format, ext: FormatExtension) -> Format:  #256 (line in Coconut source)
+    _coconut_where_dash_1 = _if_extended(ext, "-")  #260 (line in Coconut source)
 
 
 #: yearFormat :: Format Integer
 #: -- yyyy
-    return _coconut_tail_call_of(_map)(  #227 (line in Coconut source)
-        lambda ywd: fromWeekDateValid(*ywd), toWeekDate, _sequence(year, _coconut_where_dash_1 + "W", _number("", 2), _coconut_where_dash_1, _number("", 1)))  #228 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #257 (line in Coconut source)
+        lambda ywd: fromWeekDateValid(*ywd), toWeekDate, _sequence(year, _coconut_where_dash_1 + "W", _number("", 2), _coconut_where_dash_1, _number("", 1)))  #258 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_week_date)  #226 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_week_date)  #256 (line in Coconut source)
 
 
-yearFormat: Format[int] = _number("-", 4)  #235 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #235 (line in Coconut source)
+yearFormat: Format[int] = _number("-", 4)  #265 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #265 (line in Coconut source)
 
 #: centuryFormat :: Format Integer
 #: -- yy
-centuryFormat: Format[int] = _number("-", 2)  #239 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #239 (line in Coconut source)
+centuryFormat: Format[int] = _number("-", 2)  #269 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #269 (line in Coconut source)
 
 #: yearMonthFormat :: Format (Integer, Int)
 #: -- yyyy-mm
-yearMonthFormat: Format[(_coconut.typing.Tuple[int, int])] = _sequence(yearFormat, "-", _number("", 2))  #243 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #243 (line in Coconut source)
+yearMonthFormat: Format[(_coconut.typing.Tuple[int, int])] = _sequence(yearFormat, "-", _number("", 2))  #273 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #273 (line in Coconut source)
 
 
-@_coconut_tco  #246 (line in Coconut source)
-def calendarFormat(ext: FormatExtension) -> Format[Day]:  #246 (line in Coconut source)
+@_coconut_tco  #276 (line in Coconut source)
+def calendarFormat(ext: FormatExtension) -> Format[Day]:  #276 (line in Coconut source)
     """
     calendarFormat :: FormatExtension -> Format Day
     -- yyyy-mm-dd, or yyyymmdd
-    """  #250 (line in Coconut source)
-    return _coconut_tail_call_of(_calendar)(yearFormat, ext)  #251 (line in Coconut source)
+    """  #280 (line in Coconut source)
+    return _coconut_tail_call_of(_calendar)(yearFormat, ext)  #281 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(calendarFormat)  #246 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(calendarFormat)  #276 (line in Coconut source)
 
 
-@_coconut_tco  #254 (line in Coconut source)
-def ordinalDateFormat(ext: FormatExtension) -> Format[Day]:  #254 (line in Coconut source)
+@_coconut_tco  #284 (line in Coconut source)
+def ordinalDateFormat(ext: FormatExtension) -> Format[Day]:  #284 (line in Coconut source)
     """
     ordinalDateFormat :: FormatExtension -> Format Day
     -- yyyy-ddd, or yyyyddd
-    """  #258 (line in Coconut source)
-    return _coconut_tail_call_of(_ordinal)(yearFormat, ext)  #259 (line in Coconut source)
+    """  #288 (line in Coconut source)
+    return _coconut_tail_call_of(_ordinal)(yearFormat, ext)  #289 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ordinalDateFormat)  #254 (line in Coconut source)
-
-
-@_coconut_tco  #262 (line in Coconut source)
-def weekDateFormat(ext: FormatExtension) -> Format[Day]:  #262 (line in Coconut source)
-    """
-    weekDateFormat :: FormatExtension -> Format Day
-    -- yyyy-Www-d, or yyyyWwwd
-    """  #266 (line in Coconut source)
-    return _coconut_tail_call_of(_week_date)(yearFormat, ext)  #267 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(weekDateFormat)  #262 (line in Coconut source)
-
-
-@_coconut_tco  #270 (line in Coconut source)
-def weekFormat(ext: FormatExtension) -> Format[(_coconut.typing.Tuple[int, int])]:  #270 (line in Coconut source)
-    """
-    weekFormat :: FormatExtension -> Format (Year, WeekOfYear)
-    -- yyyy-Www, or yyyyWww
-    """  #274 (line in Coconut source)
-    return _coconut_tail_call_of(_sequence)(yearFormat, _if_extended(ext, "-") + "W", _number("", 2))  #275 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(weekFormat)  #270 (line in Coconut source)
-
-
-yearWeekFormat = weekFormat  #278 (line in Coconut source)
-
-
-@_coconut_tco  #281 (line in Coconut source)
-def expandedYearFormat(digits: int) -> Format[int]:  #281 (line in Coconut source)
-    """
-    expandedYearFormat :: Int -> Format Integer
-    -- a year with a sign and any number of digits, such as +02024
-    """  #285 (line in Coconut source)
-    return _coconut_tail_call_of(_number)("+-", digits)  #286 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(expandedYearFormat)  #281 (line in Coconut source)
-
-
-expandedCenturyFormat = expandedYearFormat  #289 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ordinalDateFormat)  #284 (line in Coconut source)
 
 
 @_coconut_tco  #292 (line in Coconut source)
-def expandedYearMonthFormat(digits: int) -> Format[(_coconut.typing.Tuple[int, int])]:  #292 (line in Coconut source)
+def weekDateFormat(ext: FormatExtension) -> Format[Day]:  #292 (line in Coconut source)
+    """
+    weekDateFormat :: FormatExtension -> Format Day
+    -- yyyy-Www-d, or yyyyWwwd
+    """  #296 (line in Coconut source)
+    return _coconut_tail_call_of(_week_date)(yearFormat, ext)  #297 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(weekDateFormat)  #292 (line in Coconut source)
+
+
+@_coconut_tco  #300 (line in Coconut source)
+def weekFormat(ext: FormatExtension) -> Format[(_coconut.typing.Tuple[int, int])]:  #300 (line in Coconut source)
+    """
+    weekFormat :: FormatExtension -> Format (Year, WeekOfYear)
+    -- yyyy-Www, or yyyyWww
+    """  #304 (line in Coconut source)
+    return _coconut_tail_call_of(_sequence)(yearFormat, _if_extended(ext, "-") + "W", _number("", 2))  #305 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(weekFormat)  #300 (line in Coconut source)
+
+
+yearWeekFormat = weekFormat  #308 (line in Coconut source)
+
+
+@_coconut_tco  #311 (line in Coconut source)
+def expandedYearFormat(digits: int) -> Format[int]:  #311 (line in Coconut source)
+    """
+    expandedYearFormat :: Int -> Format Integer
+    -- a year with a sign and any number of digits, such as +02024
+    """  #315 (line in Coconut source)
+    return _coconut_tail_call_of(_number)("+-", digits)  #316 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expandedYearFormat)  #311 (line in Coconut source)
+
+
+expandedCenturyFormat = expandedYearFormat  #319 (line in Coconut source)
+
+
+@_coconut_tco  #322 (line in Coconut source)
+def expandedYearMonthFormat(digits: int) -> Format[(_coconut.typing.Tuple[int, int])]:  #322 (line in Coconut source)
     """
     expandedYearMonthFormat :: Int -> Format (Integer, Int)
-    """  #295 (line in Coconut source)
-    return _coconut_tail_call_of(_sequence)(expandedYearFormat(digits), "-", _number("", 2))  #296 (line in Coconut source)
+    """  #325 (line in Coconut source)
+    return _coconut_tail_call_of(_sequence)(expandedYearFormat(digits), "-", _number("", 2))  #326 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(expandedYearMonthFormat)  #292 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expandedYearMonthFormat)  #322 (line in Coconut source)
 
 
-@_coconut_tco  #299 (line in Coconut source)
-def expandedCalendarFormat(digits: int, ext: FormatExtension) -> Format[Day]:  #299 (line in Coconut source)
+@_coconut_tco  #329 (line in Coconut source)
+def expandedCalendarFormat(digits: int, ext: FormatExtension) -> Format[Day]:  #329 (line in Coconut source)
     """
     expandedCalendarFormat :: Int -> FormatExtension -> Format Day
-    """  #302 (line in Coconut source)
-    return _coconut_tail_call_of(_calendar)(expandedYearFormat(digits), ext)  #303 (line in Coconut source)
+    """  #332 (line in Coconut source)
+    return _coconut_tail_call_of(_calendar)(expandedYearFormat(digits), ext)  #333 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(expandedCalendarFormat)  #299 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expandedCalendarFormat)  #329 (line in Coconut source)
 
 
-@_coconut_tco  #306 (line in Coconut source)
-def expandedOrdinalDateFormat(digits: int, ext: FormatExtension) -> Format[Day]:  #306 (line in Coconut source)
+@_coconut_tco  #336 (line in Coconut source)
+def expandedOrdinalDateFormat(digits: int, ext: FormatExtension) -> Format[Day]:  #336 (line in Coconut source)
     """
     expandedOrdinalDateFormat :: Int -> FormatExtension -> Format Day
-    """  #309 (line in Coconut source)
-    return _coconut_tail_call_of(_ordinal)(expandedYearFormat(digits), ext)  #310 (line in Coconut source)
+    """  #339 (line in Coconut source)
+    return _coconut_tail_call_of(_ordinal)(expandedYearFormat(digits), ext)  #340 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(expandedOrdinalDateFormat)  #306 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expandedOrdinalDateFormat)  #336 (line in Coconut source)
 
 
-@_coconut_tco  #313 (line in Coconut source)
-def expandedWeekFormat(digits: int, ext: FormatExtension) -> Format[(_coconut.typing.Tuple[int, int])]:  #313 (line in Coconut source)
+@_coconut_tco  #343 (line in Coconut source)
+def expandedWeekFormat(digits: int, ext: FormatExtension) -> Format[(_coconut.typing.Tuple[int, int])]:  #343 (line in Coconut source)
     """
     expandedWeekFormat :: Int -> FormatExtension -> Format (Year, WeekOfYear)
-    """  #316 (line in Coconut source)
-    return _coconut_tail_call_of(_sequence)(expandedYearFormat(digits), _if_extended(ext, "-") + "W", _number("", 2))  #317 (line in Coconut source)
+    """  #346 (line in Coconut source)
+    return _coconut_tail_call_of(_sequence)(expandedYearFormat(digits), _if_extended(ext, "-") + "W", _number("", 2))  #347 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(expandedWeekFormat)  #313 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expandedWeekFormat)  #343 (line in Coconut source)
 
 
-expandedYearWeekFormat = expandedWeekFormat  #320 (line in Coconut source)
+expandedYearWeekFormat = expandedWeekFormat  #350 (line in Coconut source)
 
 
-@_coconut_tco  #323 (line in Coconut source)
-def expandedWeekDateFormat(digits: int, ext: FormatExtension) -> Format[Day]:  #323 (line in Coconut source)
+@_coconut_tco  #353 (line in Coconut source)
+def expandedWeekDateFormat(digits: int, ext: FormatExtension) -> Format[Day]:  #353 (line in Coconut source)
     """
     expandedWeekDateFormat :: Int -> FormatExtension -> Format Day
-    """  #326 (line in Coconut source)
-    return _coconut_tail_call_of(_week_date)(expandedYearFormat(digits), ext)  #327 (line in Coconut source)
+    """  #356 (line in Coconut source)
+    return _coconut_tail_call_of(_week_date)(expandedYearFormat(digits), ext)  #357 (line in Coconut source)
 
 
 # Times:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(expandedWeekDateFormat)  #323 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expandedWeekDateFormat)  #353 (line in Coconut source)
 
 
-@_coconut_tco  #333 (line in Coconut source)
-def isoMakeTimeOfDayValid(hour: int, minute: int, sec: T.Any) -> Maybe[TimeOfDay]:  #333 (line in Coconut source)
+@_coconut_tco  #363 (line in Coconut source)
+def isoMakeTimeOfDayValid(hour: int, minute: int, sec: T.Any) -> Maybe[TimeOfDay]:  #363 (line in Coconut source)
     """
     isoMakeTimeOfDayValid :: Int -> Int -> Pico -> Maybe TimeOfDay
     -- like makeTimeOfDayValid, but allows 24:00:00
-    """  #337 (line in Coconut source)
-    if (hour, minute, sec) == (24, 0, 0):  #338 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(TimeOfDay(24, 0, 0))  #338 (line in Coconut source)
-    return _coconut_tail_call_of(makeTimeOfDayValid)(hour, minute, sec)  #338 (line in Coconut source)
+    """  #367 (line in Coconut source)
+    if (hour, minute, sec) == (24, 0, 0):  #370 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(TimeOfDay(24, 0, 0))  #369 (line in Coconut source)
+    return _coconut_tail_call_of(makeTimeOfDayValid)(hour, minute, sec)  #371 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isoMakeTimeOfDayValid)  #333 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isoMakeTimeOfDayValid)  #363 (line in Coconut source)
 
 
-@_coconut_tco  #341 (line in Coconut source)
-def _time_from_minutes(hour: int, minutes: T.Any) -> Maybe[TimeOfDay]:  #341 (line in Coconut source)
-    return _coconut_tail_call_of(isoMakeTimeOfDayValid)(hour, _math.floor(minutes), _whole(_Fraction(minutes) % 1 * 60))  #342 (line in Coconut source)
+@_coconut_tco  #375 (line in Coconut source)
+def _time_from_minutes(hour: int, minutes: T.Any) -> Maybe[TimeOfDay]:  #375 (line in Coconut source)
+    return _coconut_tail_call_of(isoMakeTimeOfDayValid)(  #376 (line in Coconut source)
+        hour, _math.floor(minutes), _whole(_Fraction(minutes) % 1 * 60))  #377 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_time_from_minutes)  #341 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_time_from_minutes)  #375 (line in Coconut source)
 
 
-@_coconut_tco  #345 (line in Coconut source)
-def timeOfDayFormat(ext: FormatExtension) -> Format[TimeOfDay]:  #345 (line in Coconut source)
+@_coconut_tco  #381 (line in Coconut source)
+def timeOfDayFormat(ext: FormatExtension) -> Format[TimeOfDay]:  #381 (line in Coconut source)
     """
     timeOfDayFormat :: FormatExtension -> Format TimeOfDay
     -- hh:mm:ss[.ss], or hhmmss[.ss]
-    """  #349 (line in Coconut source)
-    _coconut_where_colon_0 = _if_extended(ext, ":")  #355 (line in Coconut source)
+    """  #385 (line in Coconut source)
+    _coconut_where_colon_0 = _if_extended(ext, ":")  #391 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_map)(  #350 (line in Coconut source)
-        lambda hms: isoMakeTimeOfDayValid(*hms),  #351 (line in Coconut source)
-        lambda tod: (tod.todHour, tod.todMin, tod.todSec),  #352 (line in Coconut source)
-        _sequence(_number("", 2), _coconut_where_colon_0, _number("", 2), _coconut_where_colon_0, _number("", 2, True)))  #353 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #386 (line in Coconut source)
+        lambda hms: isoMakeTimeOfDayValid(*hms),  #387 (line in Coconut source)
+        lambda tod: (tod.todHour, tod.todMin, tod.todSec),  #388 (line in Coconut source)
+        _sequence(_number("", 2), _coconut_where_colon_0, _number("", 2), _coconut_where_colon_0, _number("", 2, True)))  #389 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeOfDayFormat)  #345 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeOfDayFormat)  #381 (line in Coconut source)
 
 
-@_coconut_tco  #358 (line in Coconut source)
-def hourMinuteFormat(ext: FormatExtension) -> Format[TimeOfDay]:  #358 (line in Coconut source)
+@_coconut_tco  #394 (line in Coconut source)
+def hourMinuteFormat(ext: FormatExtension) -> Format[TimeOfDay]:  #394 (line in Coconut source)
     """
     hourMinuteFormat :: FormatExtension -> Format TimeOfDay
     -- hh:mm[.mm], or hhmm[.mm]
-    """  #362 (line in Coconut source)
-    return _coconut_tail_call_of(_map)(  #363 (line in Coconut source)
-        lambda hm: _time_from_minutes(*hm),  #364 (line in Coconut source)
-        lambda tod: (tod.todHour, tod.todMin + _Fraction(tod.todSec) / 60),  #365 (line in Coconut source)
-        _sequence(_number("", 2), _if_extended(ext, ":"), _number("", 2, True)))  #366 (line in Coconut source)
+    """  #398 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #399 (line in Coconut source)
+        lambda hm: _time_from_minutes(*hm),  #400 (line in Coconut source)
+        lambda tod: (tod.todHour, tod.todMin + _Fraction(tod.todSec) / 60),  #401 (line in Coconut source)
+        _sequence(_number("", 2), _if_extended(ext, ":"), _number("", 2, True)))  #402 (line in Coconut source)
 
 
 #: hourFormat :: Format TimeOfDay
 #: -- hh[.hh]
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hourMinuteFormat)  #358 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hourMinuteFormat)  #394 (line in Coconut source)
 
 
-hourFormat: Format[TimeOfDay] = _map(  #372 (line in Coconut source)
-    lambda hours: _time_from_minutes(_math.floor(hours), _Fraction(hours) % 1 * 60),  #373 (line in Coconut source)
-    lambda tod: tod.todHour + (tod.todMin + _Fraction(tod.todSec) / 60) / 60,  #374 (line in Coconut source)
-    _number("", 2, True))  #375 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #372 (line in Coconut source)
+hourFormat: Format[TimeOfDay] = _map(  #408 (line in Coconut source)
+    lambda hours: _time_from_minutes(_math.floor(hours), _Fraction(hours) % 1 * 60),  #409 (line in Coconut source)
+    lambda tod: tod.todHour + (tod.todMin + _Fraction(tod.todSec) / 60) / 60,  #410 (line in Coconut source)
+    _number("", 2, True))  #411 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #408 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #379 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #415 (line in Coconut source)
 
-@_coconut_tco  #379 (line in Coconut source)
-def withTimeDesignator(fmt: Format[_coconut_typevar_A_2]) -> Format[_coconut_typevar_A_2]:  #379 (line in Coconut source)
+@_coconut_tco  #415 (line in Coconut source)
+def withTimeDesignator(fmt: Format[_coconut_typevar_A_2]) -> Format[_coconut_typevar_A_2]:  #415 (line in Coconut source)
     """
     withTimeDesignator :: Format t -> Format t
     -- Tx
-    """  #383 (line in Coconut source)
-    return _coconut_tail_call_of(_around)("T", fmt, "")  #384 (line in Coconut source)
+    """  #419 (line in Coconut source)
+    return _coconut_tail_call_of(_around)("T", fmt, "")  #420 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTimeDesignator)  #379 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTimeDesignator)  #415 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #387 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #423 (line in Coconut source)
 
-@_coconut_tco  #387 (line in Coconut source)
-def withUTCDesignator(fmt: Format[_coconut_typevar_A_3]) -> Format[_coconut_typevar_A_3]:  #387 (line in Coconut source)
+@_coconut_tco  #423 (line in Coconut source)
+def withUTCDesignator(fmt: Format[_coconut_typevar_A_3]) -> Format[_coconut_typevar_A_3]:  #423 (line in Coconut source)
     """
     withUTCDesignator :: Format t -> Format t
     -- xZ
-    """  #391 (line in Coconut source)
-    return _coconut_tail_call_of(_around)("", fmt, "Z")  #392 (line in Coconut source)
+    """  #427 (line in Coconut source)
+    return _coconut_tail_call_of(_around)("", fmt, "Z")  #428 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withUTCDesignator)  #387 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withUTCDesignator)  #423 (line in Coconut source)
 
 
-_sign: Format[int] = Format(lambda x: Just("-" if x < 0 else "+"), _read_sign("+-"))  #395 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #395 (line in Coconut source)
+_sign: Format[int] = Format(lambda x: Just("-" if x < 0 else "+"), _read_sign("+-"))  #431 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #431 (line in Coconut source)
 
 
-@_coconut_tco  #398 (line in Coconut source)
-def timeOffsetFormat(ext: FormatExtension) -> Format[TimeZone]:  #398 (line in Coconut source)
+@_coconut_tco  #434 (line in Coconut source)
+def timeOffsetFormat(ext: FormatExtension) -> Format[TimeZone]:  #434 (line in Coconut source)
     """
     timeOffsetFormat :: FormatExtension -> Format TimeZone
     -- +hh:mm, or +hhmm
-    """  #402 (line in Coconut source)
-    return _coconut_tail_call_of(_map)(  #403 (line in Coconut source)
-        lambda parts: Just(minutesToTimeZone(parts[0] * (parts[1] * 60 + parts[2]))),  #404 (line in Coconut source)
-        lambda tz: (tz.timeZoneMinutes, *divmod(abs(tz.timeZoneMinutes), 60)),  #405 (line in Coconut source)
-        _sequence(_sign, _number("", 2), _if_extended(ext, ":"), _number("", 2)))  #406 (line in Coconut source)
+    """  #438 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #439 (line in Coconut source)
+        lambda parts: Just(minutesToTimeZone(parts[0] * (parts[1] * 60 + parts[2]))),  #440 (line in Coconut source)
+        lambda tz: (tz.timeZoneMinutes, *divmod(abs(tz.timeZoneMinutes), 60)),  #441 (line in Coconut source)
+        _sequence(_sign, _number("", 2), _if_extended(ext, ":"), _number("", 2)))  #442 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeOffsetFormat)  #398 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeOffsetFormat)  #434 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #410 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #446 (line in Coconut source)
 
-@_coconut_tco  #410 (line in Coconut source)
-def timeAndOffsetFormat(fmt: Format[_coconut_typevar_A_4], ext: FormatExtension) -> Format[(_coconut.typing.Tuple[_coconut_typevar_A_4, TimeZone])]:  #410 (line in Coconut source)
+@_coconut_tco  #446 (line in Coconut source)
+def timeAndOffsetFormat(fmt: Format[_coconut_typevar_A_4], ext: FormatExtension) -> Format[(_coconut.typing.Tuple[_coconut_typevar_A_4, TimeZone])]:  #446 (line in Coconut source)
     """
     timeAndOffsetFormat :: Format t -> FormatExtension -> Format (t, TimeZone)
-    """  #413 (line in Coconut source)
-    return _coconut_tail_call_of(_sequence)(fmt, timeOffsetFormat(ext))  #414 (line in Coconut source)
+    """  #449 (line in Coconut source)
+    return _coconut_tail_call_of(_sequence)(fmt, timeOffsetFormat(ext))  #450 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeAndOffsetFormat)  #410 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeAndOffsetFormat)  #446 (line in Coconut source)
 
 
-@_coconut_tco  #417 (line in Coconut source)
-def timeOfDayAndOffsetFormat(ext: FormatExtension) -> Format[(_coconut.typing.Tuple[TimeOfDay, TimeZone])]:  #417 (line in Coconut source)
+@_coconut_tco  #453 (line in Coconut source)
+def timeOfDayAndOffsetFormat(ext: FormatExtension) -> Format[(_coconut.typing.Tuple[TimeOfDay, TimeZone])]:  #453 (line in Coconut source)
     """
     timeOfDayAndOffsetFormat :: FormatExtension -> Format (TimeOfDay, TimeZone)
-    """  #420 (line in Coconut source)
-    return _coconut_tail_call_of(timeAndOffsetFormat)(timeOfDayFormat(ext), ext)  #421 (line in Coconut source)
+    """  #456 (line in Coconut source)
+    return _coconut_tail_call_of(timeAndOffsetFormat)(timeOfDayFormat(ext), ext)  #457 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeOfDayAndOffsetFormat)  #417 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeOfDayAndOffsetFormat)  #453 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #424 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #424 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #460 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #460 (line in Coconut source)
 
-@_coconut_tco  #424 (line in Coconut source)
-def dayAndTimeFormat(day: Format[_coconut_typevar_A_5], time: Format[_coconut_typevar_B_0]) -> Format[(_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_B_0])]:  #424 (line in Coconut source)
+@_coconut_tco  #460 (line in Coconut source)
+def dayAndTimeFormat(day: Format[_coconut_typevar_A_5], time: Format[_coconut_typevar_B_0]) -> Format[(_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_B_0])]:  #460 (line in Coconut source)
     """
     dayAndTimeFormat :: Format day -> Format time -> Format (day, time)
     -- xTy
-    """  #428 (line in Coconut source)
-    return _coconut_tail_call_of(_sequence)(day, "T", time)  #429 (line in Coconut source)
+    """  #464 (line in Coconut source)
+    return _coconut_tail_call_of(_sequence)(day, "T", time)  #465 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dayAndTimeFormat)  #424 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dayAndTimeFormat)  #460 (line in Coconut source)
 
 
-@_coconut_tco  #432 (line in Coconut source)
-def localTimeFormat(day: Format[Day], time: Format[TimeOfDay]) -> Format[LocalTime]:  #432 (line in Coconut source)
+@_coconut_tco  #468 (line in Coconut source)
+def localTimeFormat(day: Format[Day], time: Format[TimeOfDay]) -> Format[LocalTime]:  #468 (line in Coconut source)
     """
     localTimeFormat :: Format Day -> Format TimeOfDay -> Format LocalTime
     -- xTy
-    """  #436 (line in Coconut source)
-    return _coconut_tail_call_of(_map)(lambda dt: Just(LocalTime(*dt)), lambda t: (t.localDay, t.localTimeOfDay), _sequence(day, "T", time))  #437 (line in Coconut source)
+    """  #472 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #473 (line in Coconut source)
+        lambda dt: Just(LocalTime(*dt)),  #474 (line in Coconut source)
+        lambda t: (t.localDay, t.localTimeOfDay),  #475 (line in Coconut source)
+        _sequence(day, "T", time))  #476 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(localTimeFormat)  #432 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(localTimeFormat)  #468 (line in Coconut source)
 
 
-@_coconut_tco  #440 (line in Coconut source)
-def zonedTimeFormat(day: Format[Day], time: Format[TimeOfDay], ext: FormatExtension) -> Format[ZonedTime]:  #440 (line in Coconut source)
+@_coconut_tco  #480 (line in Coconut source)
+def zonedTimeFormat(  #480 (line in Coconut source)
+    day: Format[Day],  #481 (line in Coconut source)
+    time: Format[TimeOfDay],  #482 (line in Coconut source)
+    ext: FormatExtension  #483 (line in Coconut source)
+    ) -> Format[ZonedTime]:  #484 (line in Coconut source)
     """
     zonedTimeFormat :: Format Day -> Format TimeOfDay -> FormatExtension -> Format ZonedTime
     -- xTy+hh:mm, or xTy+hhmm
-    """  #444 (line in Coconut source)
-    return _coconut_tail_call_of(_map)(  #445 (line in Coconut source)
-        lambda tz: Just(ZonedTime(*tz)),  #446 (line in Coconut source)
-        lambda t: (t.zonedTimeToLocalTime, t.zonedTimeZone),  #447 (line in Coconut source)
-        timeAndOffsetFormat(localTimeFormat(day, time), ext))  #448 (line in Coconut source)
+    """  #488 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #489 (line in Coconut source)
+        lambda tz: Just(ZonedTime(*tz)),  #490 (line in Coconut source)
+        lambda t: (t.zonedTimeToLocalTime, t.zonedTimeZone),  #491 (line in Coconut source)
+        timeAndOffsetFormat(localTimeFormat(day, time), ext))  #492 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zonedTimeFormat)  #440 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zonedTimeFormat)  #480 (line in Coconut source)
 
 
-@_coconut_tco  #452 (line in Coconut source)
-def utcTimeFormat(day: Format[Day], time: Format[TimeOfDay]) -> Format[UTCTime]:  #452 (line in Coconut source)
+@_coconut_tco  #496 (line in Coconut source)
+def utcTimeFormat(day: Format[Day], time: Format[TimeOfDay]) -> Format[UTCTime]:  #496 (line in Coconut source)
     """
     utcTimeFormat :: Format Day -> Format TimeOfDay -> Format UTCTime
     -- xTyZ
-    """  #456 (line in Coconut source)
-    return _coconut_tail_call_of(_map)(  #457 (line in Coconut source)
-        lambda t: Just(localTimeToUTC(utc, t)), _coconut_partial(utcToLocalTime, utc), withUTCDesignator(localTimeFormat(day, time)))  #458 (line in Coconut source)
+    """  #500 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #501 (line in Coconut source)
+        lambda t: Just(localTimeToUTC(utc, t)),  #502 (line in Coconut source)
+        _coconut_partial(utcToLocalTime, utc),  #503 (line in Coconut source)
+        withUTCDesignator(localTimeFormat(day, time)))  #504 (line in Coconut source)
 
 
 # Lengths of time and intervals:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcTimeFormat)  #452 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcTimeFormat)  #496 (line in Coconut source)
 
 
-@_coconut_tco  #465 (line in Coconut source)
-def _designated(number: Format, letter: str) -> Format:  #465 (line in Coconut source)
-    """A number and the letter that says what it counts, left out if it's 0."""  #466 (line in Coconut source)
-    return _coconut_tail_call_of(_omitting)(0, _around("", number, letter))  #467 (line in Coconut source)
+@_coconut_tco  #511 (line in Coconut source)
+def _designated(number: Format, letter: str) -> Format:  #511 (line in Coconut source)
+    """A number and the letter that says what it counts, left out if it's 0."""  #512 (line in Coconut source)
+    return _coconut_tail_call_of(_omitting)(0, _around("", number, letter))  #513 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_designated)  #465 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_designated)  #511 (line in Coconut source)
 
 
-_integer: Format[int] = _number("-", None)  #470 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #470 (line in Coconut source)
-_days_parts: T.List[Format] = [_designated(_integer, letter) for letter in "YMWD"]  #471 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #471 (line in Coconut source)
-_time_part: Format = _omitting(  #472 (line in Coconut source)
-    (0, 0, 0),  #473 (line in Coconut source)
-    _sequence(  #474 (line in Coconut source)
-        "T", _designated(_integer, "H"), _designated(_integer, "M"), _designated(_number("-", None, True), "S")))  #475 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #472 (line in Coconut source)
+_integer: Format[int] = _number("-", None)  #516 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #516 (line in Coconut source)
+_days_parts: T.List[Format] = [_designated(_integer, letter) for letter in "YMWD"]  #517 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #517 (line in Coconut source)
+_time_part: Format = _omitting(  #518 (line in Coconut source)
+    (0, 0, 0),  #519 (line in Coconut source)
+    _sequence(  #520 (line in Coconut source)
+        "T",  #521 (line in Coconut source)
+        _designated(_integer, "H"),  #522 (line in Coconut source)
+        _designated(_integer, "M"),  #523 (line in Coconut source)
+        _designated(_number("-", None, True), "S")))  #524 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #518 (line in Coconut source)
 
 
-@_coconut_tco  #480 (line in Coconut source)
-def _duration(to: _coconut.typing.Callable[[T.Any], T.Any], from_: _coconut.typing.Callable[[T.Any], T.Any], fmt: Format) -> Format:  #480 (line in Coconut source)
-    """P and then fmt, or 0D if fmt has nothing to show."""  #481 (line in Coconut source)
-    return _coconut_tail_call_of(_around)(  #482 (line in Coconut source)
-        "P",  #483 (line in Coconut source)
-        Format(lambda x: (fmap)(_coconut_complex_partial(_coconut_bool_or, {1: "0D"}, 2, ()), fmt.formatShowM(from_(x))), (fmap)(to, fmt.formatReadP)),  #484 (line in Coconut source)
-        "")  #485 (line in Coconut source)
+@_coconut_tco  #529 (line in Coconut source)
+def _duration(to: _coconut.typing.Callable[[T.Any], T.Any], from_: _coconut.typing.Callable[[T.Any], T.Any], fmt: Format) -> Format:  #529 (line in Coconut source)
+    """P and then fmt, or 0D if fmt has nothing to show."""  #530 (line in Coconut source)
+    return _coconut_tail_call_of(_around)(  #531 (line in Coconut source)
+        "P",  #532 (line in Coconut source)
+        Format(  #533 (line in Coconut source)
+            lambda x: (fmap)(_coconut_complex_partial(_coconut_bool_or, {1: "0D"}, 2, ()), fmt.formatShowM(from_(x))),  #534 (line in Coconut source)
+            (fmap)(to, fmt.formatReadP)),  #535 (line in Coconut source)
+        "")  #537 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_duration)  #480 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_duration)  #529 (line in Coconut source)
 
 
-def _split_time(t: NominalDiffTime) -> (_coconut.typing.Tuple[int, (_coconut.typing.Tuple[int, int, _Fraction])]):  #489 (line in Coconut source)
-    """The days, hours, minutes, and seconds in t."""  #490 (line in Coconut source)
-    _coconut_where_days_0, _coconut_where_in_day_0 = quotRem(t.picoseconds, 86400 * _PICO)  #492 (line in Coconut source)
-    _coconut_where_hours_0, _coconut_where_in_hour_0 = quotRem(_coconut_where_in_day_0, 3600 * _PICO)  #493 (line in Coconut source)
-    _coconut_where_minutes_0, _coconut_where_pico_0 = quotRem(_coconut_where_in_hour_0, 60 * _PICO)  #494 (line in Coconut source)
+def _split_time(t: NominalDiffTime) -> (_coconut.typing.Tuple[int, (_coconut.typing.Tuple[int, int, _Fraction])]):  #541 (line in Coconut source)
+    """The days, hours, minutes, and seconds in t."""  #542 (line in Coconut source)
+    _coconut_where_days_0, _coconut_where_in_day_0 = quotRem(t.picoseconds, 86400 * _PICO)  #544 (line in Coconut source)
+    _coconut_where_hours_0, _coconut_where_in_hour_0 = quotRem(_coconut_where_in_day_0, 3600 * _PICO)  #545 (line in Coconut source)
+    _coconut_where_minutes_0, _coconut_where_pico_0 = quotRem(_coconut_where_in_hour_0, 60 * _PICO)  #546 (line in Coconut source)
 
 
-    return (_coconut_where_days_0, (_coconut_where_hours_0, _coconut_where_minutes_0, _Fraction(_coconut_where_pico_0, _PICO)))  #491 (line in Coconut source)
+    return (_coconut_where_days_0, (_coconut_where_hours_0, _coconut_where_minutes_0, _Fraction(_coconut_where_pico_0, _PICO)))  #543 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_time)  #489 (line in Coconut source)
-
-
-@_coconut_tco  #497 (line in Coconut source)
-def _join_time(days: int, hours: int, minutes: int, seconds: T.Any) -> NominalDiffTime:  #497 (line in Coconut source)
-    return _coconut_tail_call_of(NominalDiffTime)(((days * 24 + hours) * 60 + minutes) * 60 * _PICO + _to_pico(seconds))  #498 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_time)  #541 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_join_time)  #497 (line in Coconut source)
+@_coconut_tco  #549 (line in Coconut source)
+def _join_time(days: int, hours: int, minutes: int, seconds: T.Any) -> NominalDiffTime:  #549 (line in Coconut source)
+    return _coconut_tail_call_of(NominalDiffTime)(  #550 (line in Coconut source)
+        ((days * 24 + hours) * 60 + minutes) * 60 * _PICO + _to_pico(seconds))  #551 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #501 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_join_time)  #549 (line in Coconut source)
 
-def _days_and_time(months: int, days: int, hms: _coconut_typevar_A_6) -> (_coconut.typing.Tuple[CalendarDiffDays, _coconut_typevar_A_6]):  #501 (line in Coconut source)
-    return (CalendarDiffDays(months, days), hms)  #501 (line in Coconut source)
+
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #555 (line in Coconut source)
+
+def _days_and_time(months: int, days: int, hms: _coconut_typevar_A_6) -> (_coconut.typing.Tuple[CalendarDiffDays, _coconut_typevar_A_6]):  #555 (line in Coconut source)
+    return (CalendarDiffDays(months, days), hms)  #555 (line in Coconut source)
 
 
 #: durationDaysFormat :: Format CalendarDiffDays
 #: -- PyYmMdD (leaving out what's 0), and also parses wW for weeks
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_days_and_time)  #501 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_days_and_time)  #555 (line in Coconut source)
 
 
-durationDaysFormat: Format[CalendarDiffDays] = _duration(  #506 (line in Coconut source)
-    lambda ymwd: CalendarDiffDays(ymwd[0] * 12 + ymwd[1], ymwd[2] * 7 + ymwd[3]),  #507 (line in Coconut source)
-    lambda d: (*quotRem(d.cdMonths, 12), 0, d.cdDays),  #508 (line in Coconut source)
-    _sequence(*_days_parts))  #509 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #506 (line in Coconut source)
+durationDaysFormat: Format[CalendarDiffDays] = _duration(  #560 (line in Coconut source)
+    lambda ymwd: CalendarDiffDays(ymwd[0] * 12 + ymwd[1], ymwd[2] * 7 + ymwd[3]),  #561 (line in Coconut source)
+    lambda d: (*quotRem(d.cdMonths, 12), 0, d.cdDays),  #562 (line in Coconut source)
+    _sequence(*_days_parts))  #563 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #560 (line in Coconut source)
 
 #: durationTimeFormat :: Format CalendarDiffTime
 #: -- PyYmMdDThHmMs[.ss]S (leaving out what's 0)
-durationTimeFormat: Format[CalendarDiffTime] = _duration(  #514 (line in Coconut source)
-    lambda parts: CalendarDiffTime(parts[0] * 12 + parts[1], _join_time(parts[2] * 7 + parts[3], *parts[4])),  #515 (line in Coconut source)
-    lambda d: (*quotRem(d.ctMonths, 12), 0, *_split_time(d.ctTime)),  #516 (line in Coconut source)
-    _sequence(*(_days_parts + [_time_part,])))  #517 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #514 (line in Coconut source)
+durationTimeFormat: Format[CalendarDiffTime] = _duration(  #568 (line in Coconut source)
+    lambda parts: CalendarDiffTime(  #569 (line in Coconut source)
+        parts[0] * 12 + parts[1], _join_time(parts[2] * 7 + parts[3], *parts[4])),  #570 (line in Coconut source)
+    lambda d: (*quotRem(d.ctMonths, 12), 0, *_split_time(d.ctTime)),  #572 (line in Coconut source)
+    _sequence(*(_days_parts + [_time_part,])))  #573 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #568 (line in Coconut source)
 
 
-@_coconut_tco  #521 (line in Coconut source)
-def alternativeDurationDaysFormat(ext: FormatExtension) -> Format[CalendarDiffDays]:  #521 (line in Coconut source)
+@_coconut_tco  #577 (line in Coconut source)
+def alternativeDurationDaysFormat(ext: FormatExtension) -> Format[CalendarDiffDays]:  #577 (line in Coconut source)
     """
     alternativeDurationDaysFormat :: FormatExtension -> Format CalendarDiffDays
     -- Pyyyy-mm-dd, or Pyyyymmdd
-    """  #525 (line in Coconut source)
-    _coconut_where_dash_2 = _if_extended(ext, "-")  #531 (line in Coconut source)
+    """  #581 (line in Coconut source)
+    _coconut_where_dash_2 = _if_extended(ext, "-")  #587 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_map)(  #526 (line in Coconut source)
-        lambda ymd: Just(CalendarDiffDays(ymd[0] * 12 + ymd[1], ymd[2])),  #527 (line in Coconut source)
-        lambda d: (*quotRem(d.cdMonths, 12), d.cdDays),  #528 (line in Coconut source)
-        _sequence("P", _number("", 4), _coconut_where_dash_2, _number("", 2), _coconut_where_dash_2, _number("", 2)))  #529 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #582 (line in Coconut source)
+        lambda ymd: Just(CalendarDiffDays(ymd[0] * 12 + ymd[1], ymd[2])),  #583 (line in Coconut source)
+        lambda d: (*quotRem(d.cdMonths, 12), d.cdDays),  #584 (line in Coconut source)
+        _sequence("P", _number("", 4), _coconut_where_dash_2, _number("", 2), _coconut_where_dash_2, _number("", 2)))  #585 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(alternativeDurationDaysFormat)  #521 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(alternativeDurationDaysFormat)  #577 (line in Coconut source)
 
 
-@_coconut_tco  #534 (line in Coconut source)
-def alternativeDurationTimeFormat(ext: FormatExtension) -> Format[CalendarDiffTime]:  #534 (line in Coconut source)
+@_coconut_tco  #590 (line in Coconut source)
+def alternativeDurationTimeFormat(ext: FormatExtension) -> Format[CalendarDiffTime]:  #590 (line in Coconut source)
     """
     alternativeDurationTimeFormat :: FormatExtension -> Format CalendarDiffTime
     -- Pyyyy-mm-ddThh:mm:ss[.ss], or PyyyymmddThhmmss[.ss]
-    """  #538 (line in Coconut source)
-    _coconut_where_colon_1 = _if_extended(ext, ":")  #544 (line in Coconut source)
-    _coconut_where_hms_format_0 = _sequence(_number("", 2), _coconut_where_colon_1, _number("", 2), _coconut_where_colon_1, _number("", 2, True))  #545 (line in Coconut source)
+    """  #594 (line in Coconut source)
+    _coconut_where_colon_1 = _if_extended(ext, ":")  #600 (line in Coconut source)
+    _coconut_where_hms_format_0 = _sequence(  #601 (line in Coconut source)
+        _number("", 2), _coconut_where_colon_1, _number("", 2), _coconut_where_colon_1, _number("", 2, True))  #602 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_map)(  #539 (line in Coconut source)
-        lambda parts: Just(CalendarDiffTime(parts[0].cdMonths, _join_time(parts[0].cdDays, *parts[1]))),  #540 (line in Coconut source)
-        lambda d: _days_and_time(d.ctMonths, *_split_time(d.ctTime)),  #541 (line in Coconut source)
-        _sequence(alternativeDurationDaysFormat(ext), "T", _coconut_where_hms_format_0))  #542 (line in Coconut source)
+    return _coconut_tail_call_of(_map)(  #595 (line in Coconut source)
+        lambda parts: Just(CalendarDiffTime(parts[0].cdMonths, _join_time(parts[0].cdDays, *parts[1]))),  #596 (line in Coconut source)
+        lambda d: _days_and_time(d.ctMonths, *_split_time(d.ctTime)),  #597 (line in Coconut source)
+        _sequence(alternativeDurationDaysFormat(ext), "T", _coconut_where_hms_format_0))  #598 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(alternativeDurationTimeFormat)  #534 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(alternativeDurationTimeFormat)  #590 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #548 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #548 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #606 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #606 (line in Coconut source)
 
-@_coconut_tco  #548 (line in Coconut source)
-def intervalFormat(start: Format[_coconut_typevar_A_7], end: Format[_coconut_typevar_B_1]) -> Format[(_coconut.typing.Tuple[_coconut_typevar_A_7, _coconut_typevar_B_1])]:  #548 (line in Coconut source)
+@_coconut_tco  #606 (line in Coconut source)
+def intervalFormat(start: Format[_coconut_typevar_A_7], end: Format[_coconut_typevar_B_1]) -> Format[(_coconut.typing.Tuple[_coconut_typevar_A_7, _coconut_typevar_B_1])]:  #606 (line in Coconut source)
     """
     intervalFormat :: Format a -> Format b -> Format (a, b)
     -- x/y
-    """  #552 (line in Coconut source)
-    return _coconut_tail_call_of(_sequence)(start, "/", end)  #553 (line in Coconut source)
+    """  #610 (line in Coconut source)
+    return _coconut_tail_call_of(_sequence)(start, "/", end)  #611 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intervalFormat)  #548 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intervalFormat)  #606 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #556 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #556 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #614 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #614 (line in Coconut source)
 
-@_coconut_tco  #556 (line in Coconut source)
-def recurringIntervalFormat(start: Format[_coconut_typevar_A_8], end: Format[_coconut_typevar_B_2]) -> Format[(_coconut.typing.Tuple[int, _coconut_typevar_A_8, _coconut_typevar_B_2])]:  #556 (line in Coconut source)
+@_coconut_tco  #614 (line in Coconut source)
+def recurringIntervalFormat(start: Format[_coconut_typevar_A_8], end: Format[_coconut_typevar_B_2]) -> Format[(_coconut.typing.Tuple[int, _coconut_typevar_A_8, _coconut_typevar_B_2])]:  #614 (line in Coconut source)
     """
     recurringIntervalFormat :: Format a -> Format b -> Format (Int, a, b)
     -- Rn/x/y
-    """  #560 (line in Coconut source)
-    return _coconut_tail_call_of(_sequence)("R", _integer, "/", start, "/", end)  #561 (line in Coconut source)
+    """  #618 (line in Coconut source)
+    return _coconut_tail_call_of(_sequence)("R", _integer, "/", start, "/", end)  #619 (line in Coconut source)
 
 
 # Each type's usual format:
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(recurringIntervalFormat)  #556 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(recurringIntervalFormat)  #614 (line in Coconut source)
 
 
-_extended = ExtendedFormat()  #566 (line in Coconut source)
-_iso_formats: T.Dict[T.Any, Format[T.Any]] = {  #567 (line in Coconut source)
-    Day: calendarFormat(_extended),  #568 (line in Coconut source)
-    TimeOfDay: timeOfDayFormat(_extended),  #569 (line in Coconut source)
-    LocalTime: localTimeFormat(calendarFormat(_extended), timeOfDayFormat(_extended)),  #570 (line in Coconut source)
-    ZonedTime: zonedTimeFormat(calendarFormat(_extended), timeOfDayFormat(_extended), _extended),  #571 (line in Coconut source)
-    UTCTime: utcTimeFormat(calendarFormat(_extended), timeOfDayFormat(_extended)),  #572 (line in Coconut source)
-    TimeZone: timeOffsetFormat(_extended),  #573 (line in Coconut source)
-    CalendarDiffDays: durationDaysFormat,  #574 (line in Coconut source)
-    CalendarDiffTime: durationTimeFormat}  #575 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #567 (line in Coconut source)
+_extended = ExtendedFormat()  #624 (line in Coconut source)
+_iso_formats: T.Dict[T.Any, Format[T.Any]] = {  #625 (line in Coconut source)
+    Day: calendarFormat(_extended),  #626 (line in Coconut source)
+    TimeOfDay: timeOfDayFormat(_extended),  #627 (line in Coconut source)
+    LocalTime: localTimeFormat(calendarFormat(_extended), timeOfDayFormat(_extended)),  #628 (line in Coconut source)
+    ZonedTime: zonedTimeFormat(  #629 (line in Coconut source)
+        calendarFormat(_extended), timeOfDayFormat(_extended), _extended),  #630 (line in Coconut source)
+    UTCTime: utcTimeFormat(calendarFormat(_extended), timeOfDayFormat(_extended)),  #632 (line in Coconut source)
+    TimeZone: timeOffsetFormat(_extended),  #633 (line in Coconut source)
+    CalendarDiffDays: durationDaysFormat,  #634 (line in Coconut source)
+    CalendarDiffTime: durationTimeFormat}  #635 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #625 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #579 (line in Coconut source)
-    def iso8601Format(tp: T.Any) -> Format[T.Any]:  #579 (line in Coconut source)
+if TYPE_CHECKING:  #639 (line in Coconut source)
+    def iso8601Format(tp: T.Any) -> Format[T.Any]:  #639 (line in Coconut source)
         """
     iso8601Format :: ISO8601 t => Format t
     -- the usual format of the type tp: Day, TimeOfDay, LocalTime, ZonedTime,
     --  UTCTime, TimeZone, CalendarDiffDays, or CalendarDiffTime
-    """  #579 (line in Coconut source)
+    """  #639 (line in Coconut source)
 
-        _coconut_case_tp_0 = tp  #586 (line in Coconut source)
-        if unalias(_coconut_case_tp_0) in _iso_formats:  #586 (line in Coconut source)
-            return _iso_formats[unalias(_coconut_case_tp_0)]  #586 (line in Coconut source)
-        _coconut_case_tp_1 = _coconut_sentinel  #587 (line in Coconut source)
-        raise TypeError(f"iso8601Format: no ISO 8601 format for {_coconut_case_tp_1!r}")  #588 (line in Coconut source)
+        _coconut_case_tp_0 = tp  #646 (line in Coconut source)
+        if unalias(_coconut_case_tp_0) in _iso_formats:  #646 (line in Coconut source)
+            return _iso_formats[unalias(_coconut_case_tp_0)]  #646 (line in Coconut source)
+        _coconut_case_tp_1 = _coconut_sentinel  #647 (line in Coconut source)
+        raise TypeError(f"iso8601Format: no ISO 8601 format for {_coconut_case_tp_1!r}")  #648 (line in Coconut source)
 
 
-else:  #579 (line in Coconut source)
-    @_coconut_match_params('0 tp', {"tp": 'T.Any', "return": 'Format[T.Any]'})  #579 (line in Coconut source)
-    def iso8601Format(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #579 (line in Coconut source)
+else:  #639 (line in Coconut source)
+    @_coconut_match_params('0 tp', {"tp": 'T.Any', "return": 'Format[T.Any]'})  #639 (line in Coconut source)
+    def iso8601Format(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #639 (line in Coconut source)
         """
     iso8601Format :: ISO8601 t => Format t
     -- the usual format of the type tp: Day, TimeOfDay, LocalTime, ZonedTime,
     --  UTCTime, TimeZone, CalendarDiffDays, or CalendarDiffTime
-    """  #579 (line in Coconut source)
+    """  #639 (line in Coconut source)
 
-        _coconut_match_check_3 = False  # type: _coconut.bool  #579 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #579 (line in Coconut source)
+        _coconut_match_check_3 = False  # type: _coconut.bool  #639 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #639 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #579 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #579 (line in Coconut source)
-        if not _coconut_match_check_3:  #586 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #586 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #586 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #586 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_20  #586 (line in Coconut source)
-                if not _coconut_match_kwargs:  #586 (line in Coconut source)
-                    _coconut_match_check_3 = True  #586 (line in Coconut source)
-            if _coconut_match_check_3:  #586 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #586 (line in Coconut source)
-                if unalias(tp) in _iso_formats:  #586 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #639 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #639 (line in Coconut source)
+        if not _coconut_match_check_3:  #646 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #646 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #646 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #646 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_20  #646 (line in Coconut source)
+                if not _coconut_match_kwargs:  #646 (line in Coconut source)
+                    _coconut_match_check_3 = True  #646 (line in Coconut source)
+            if _coconut_match_check_3:  #646 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #646 (line in Coconut source)
+                if unalias(tp) in _iso_formats:  #646 (line in Coconut source)
 
-                    return _iso_formats[unalias(tp)]  #586 (line in Coconut source)
-                else:  #586 (line in Coconut source)
-                    _coconut_match_check_3 = False  #586 (line in Coconut source)
+                    return _iso_formats[unalias(tp)]  #646 (line in Coconut source)
+                else:  #646 (line in Coconut source)
+                    _coconut_match_check_3 = False  #646 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #587 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #587 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #587 (line in Coconut source)
-                _coconut_match_temp_21 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #587 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_21  #587 (line in Coconut source)
-                if not _coconut_match_kwargs:  #587 (line in Coconut source)
-                    _coconut_match_check_3 = True  #587 (line in Coconut source)
-            if _coconut_match_check_3:  #587 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #587 (line in Coconut source)
+        if not _coconut_match_check_3:  #647 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #647 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #647 (line in Coconut source)
+                _coconut_match_temp_21 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #647 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_21  #647 (line in Coconut source)
+                if not _coconut_match_kwargs:  #647 (line in Coconut source)
+                    _coconut_match_check_3 = True  #647 (line in Coconut source)
+            if _coconut_match_check_3:  #647 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #647 (line in Coconut source)
 
-                raise TypeError(f"iso8601Format: no ISO 8601 format for {tp!r}")  #588 (line in Coconut source)
-
-
-
-        if _coconut_match_check_3 is False:  #579 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def iso8601Format:', _coconut_match_args, _coconut_match_kwargs)  #579 (line in Coconut source)
+                raise TypeError(f"iso8601Format: no ISO 8601 format for {tp!r}")  #648 (line in Coconut source)
 
 
 
+        if _coconut_match_check_3 is False:  #639 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def iso8601Format:', _coconut_match_args, _coconut_match_kwargs)  #639 (line in Coconut source)
 
-@_coconut_tco  #591 (line in Coconut source)
-def iso8601Show(t: T.Any) -> str:  #591 (line in Coconut source)
+
+
+
+@_coconut_tco  #651 (line in Coconut source)
+def iso8601Show(t: T.Any) -> str:  #651 (line in Coconut source)
     """
     iso8601Show :: ISO8601 t => t -> String
     -- e.g. 2024-01-05, 12:30:00.5, 2024-01-05T12:30:00Z, 2024-01-05T12:30:00+01:00, P1M2D
-    """  #595 (line in Coconut source)
-    return _coconut_tail_call_of(formatShow)(iso8601Format(type(t)), t)  #596 (line in Coconut source)
+    """  #655 (line in Coconut source)
+    return _coconut_tail_call_of(formatShow)(iso8601Format(type(t)), t)  #656 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(iso8601Show)  #591 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(iso8601Show)  #651 (line in Coconut source)
 
 
-@_coconut_tco  #599 (line in Coconut source)
-def iso8601ParseM(tp: T.Any, s: str) -> T.Any:  #599 (line in Coconut source)
+@_coconut_tco  #659 (line in Coconut source)
+def iso8601ParseM(tp: T.Any, s: str) -> T.Any:  #659 (line in Coconut source)
     """
     iso8601ParseM :: (MonadFail m, ISO8601 t) => String -> m t
-    """  #602 (line in Coconut source)
-    return _coconut_tail_call_of(formatParseM)(iso8601Format(tp), s)  #603 (line in Coconut source)
+    """  #662 (line in Coconut source)
+    return _coconut_tail_call_of(formatParseM)(iso8601Format(tp), s)  #663 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(iso8601ParseM)  #599 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(iso8601ParseM)  #659 (line in Coconut source)
 
 
-__all__ = [  #606 (line in Coconut source)
-    "Format",  #607 (line in Coconut source)
-    "MkFormat",  #608 (line in Coconut source)
-    "formatShowM",  #609 (line in Coconut source)
-    "formatShow",  #610 (line in Coconut source)
-    "formatReadP",  #611 (line in Coconut source)
-    "formatParseM",  #612 (line in Coconut source)
-    "iso8601Format",  #613 (line in Coconut source)
-    "iso8601Show",  #614 (line in Coconut source)
-    "iso8601ParseM",  #615 (line in Coconut source)
-    "FormatExtension",  #616 (line in Coconut source)
-    "ExtendedFormat",  #617 (line in Coconut source)
-    "BasicFormat",  #618 (line in Coconut source)
-    "formatReadPExtension",  #619 (line in Coconut source)
-    "parseFormatExtension",  #620 (line in Coconut source)
-    "calendarFormat",  #621 (line in Coconut source)
-    "yearMonthFormat",  #622 (line in Coconut source)
-    "yearFormat",  #623 (line in Coconut source)
-    "centuryFormat",  #624 (line in Coconut source)
-    "expandedCalendarFormat",  #625 (line in Coconut source)
-    "expandedYearMonthFormat",  #626 (line in Coconut source)
-    "expandedYearFormat",  #627 (line in Coconut source)
-    "expandedCenturyFormat",  #628 (line in Coconut source)
-    "ordinalDateFormat",  #629 (line in Coconut source)
-    "expandedOrdinalDateFormat",  #630 (line in Coconut source)
-    "weekDateFormat",  #631 (line in Coconut source)
-    "weekFormat",  #632 (line in Coconut source)
-    "yearWeekFormat",  #633 (line in Coconut source)
-    "expandedWeekDateFormat",  #634 (line in Coconut source)
-    "expandedWeekFormat",  #635 (line in Coconut source)
-    "expandedYearWeekFormat",  #636 (line in Coconut source)
-    "timeOfDayFormat",  #637 (line in Coconut source)
-    "hourMinuteFormat",  #638 (line in Coconut source)
-    "hourFormat",  #639 (line in Coconut source)
-    "withTimeDesignator",  #640 (line in Coconut source)
-    "withUTCDesignator",  #641 (line in Coconut source)
-    "timeOffsetFormat",  #642 (line in Coconut source)
-    "timeOfDayAndOffsetFormat",  #643 (line in Coconut source)
-    "localTimeFormat",  #644 (line in Coconut source)
-    "zonedTimeFormat",  #645 (line in Coconut source)
-    "utcTimeFormat",  #646 (line in Coconut source)
-    "dayAndTimeFormat",  #647 (line in Coconut source)
-    "timeAndOffsetFormat",  #648 (line in Coconut source)
-    "durationDaysFormat",  #649 (line in Coconut source)
-    "durationTimeFormat",  #650 (line in Coconut source)
-    "alternativeDurationDaysFormat",  #651 (line in Coconut source)
-    "alternativeDurationTimeFormat",  #652 (line in Coconut source)
-    "intervalFormat",  #653 (line in Coconut source)
-    "recurringIntervalFormat",  #654 (line in Coconut source)
-    "isoMakeTimeOfDayValid"]  #655 (line in Coconut source)
+__all__ = [  #666 (line in Coconut source)
+    "Format",  #667 (line in Coconut source)
+    "MkFormat",  #668 (line in Coconut source)
+    "formatShowM",  #669 (line in Coconut source)
+    "formatShow",  #670 (line in Coconut source)
+    "formatReadP",  #671 (line in Coconut source)
+    "formatParseM",  #672 (line in Coconut source)
+    "iso8601Format",  #673 (line in Coconut source)
+    "iso8601Show",  #674 (line in Coconut source)
+    "iso8601ParseM",  #675 (line in Coconut source)
+    "FormatExtension",  #676 (line in Coconut source)
+    "ExtendedFormat",  #677 (line in Coconut source)
+    "BasicFormat",  #678 (line in Coconut source)
+    "formatReadPExtension",  #679 (line in Coconut source)
+    "parseFormatExtension",  #680 (line in Coconut source)
+    "calendarFormat",  #681 (line in Coconut source)
+    "yearMonthFormat",  #682 (line in Coconut source)
+    "yearFormat",  #683 (line in Coconut source)
+    "centuryFormat",  #684 (line in Coconut source)
+    "expandedCalendarFormat",  #685 (line in Coconut source)
+    "expandedYearMonthFormat",  #686 (line in Coconut source)
+    "expandedYearFormat",  #687 (line in Coconut source)
+    "expandedCenturyFormat",  #688 (line in Coconut source)
+    "ordinalDateFormat",  #689 (line in Coconut source)
+    "expandedOrdinalDateFormat",  #690 (line in Coconut source)
+    "weekDateFormat",  #691 (line in Coconut source)
+    "weekFormat",  #692 (line in Coconut source)
+    "yearWeekFormat",  #693 (line in Coconut source)
+    "expandedWeekDateFormat",  #694 (line in Coconut source)
+    "expandedWeekFormat",  #695 (line in Coconut source)
+    "expandedYearWeekFormat",  #696 (line in Coconut source)
+    "timeOfDayFormat",  #697 (line in Coconut source)
+    "hourMinuteFormat",  #698 (line in Coconut source)
+    "hourFormat",  #699 (line in Coconut source)
+    "withTimeDesignator",  #700 (line in Coconut source)
+    "withUTCDesignator",  #701 (line in Coconut source)
+    "timeOffsetFormat",  #702 (line in Coconut source)
+    "timeOfDayAndOffsetFormat",  #703 (line in Coconut source)
+    "localTimeFormat",  #704 (line in Coconut source)
+    "zonedTimeFormat",  #705 (line in Coconut source)
+    "utcTimeFormat",  #706 (line in Coconut source)
+    "dayAndTimeFormat",  #707 (line in Coconut source)
+    "timeAndOffsetFormat",  #708 (line in Coconut source)
+    "durationDaysFormat",  #709 (line in Coconut source)
+    "durationTimeFormat",  #710 (line in Coconut source)
+    "alternativeDurationDaysFormat",  #711 (line in Coconut source)
+    "alternativeDurationTimeFormat",  #712 (line in Coconut source)
+    "intervalFormat",  #713 (line in Coconut source)
+    "recurringIntervalFormat",  #714 (line in Coconut source)
+    "isoMakeTimeOfDayValid"]  #715 (line in Coconut source)

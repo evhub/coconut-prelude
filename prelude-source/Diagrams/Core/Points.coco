@@ -36,7 +36,13 @@ def relative2(p: Point, func: (Vector, Vector) -> Vector, x: Point, y: Point) ->
     P(p.unP + func(x.unP - p.unP, y.unP - p.unP))
 
 
-def relative3(p: Point, func: (Vector, Vector, Vector) -> Vector, x: Point, y: Point, z: Point) -> Point =
+def relative3(
+    p: Point,
+    func: (Vector, Vector, Vector) -> Vector,
+    x: Point,
+    y: Point,
+    z: Point,
+) -> Point =
     """
     relative3
         :: Point v n -> (v n -> v n -> v n -> v n) -> Point v n -> Point v n -> Point v n -> Point v n
@@ -44,4 +50,14 @@ def relative3(p: Point, func: (Vector, Vector, Vector) -> Vector, x: Point, y: P
     P(p.unP + func(x.unP - p.unP, y.unP - p.unP, z.unP - p.unP))
 
 
-__all__ = ["Point", "P", "_Point", "origin", "relative", "reflectThrough", "mirror", "relative2", "relative3"]
+__all__ = [
+    "Point",
+    "P",
+    "_Point",
+    "origin",
+    "relative",
+    "reflectThrough",
+    "mirror",
+    "relative2",
+    "relative3",
+]

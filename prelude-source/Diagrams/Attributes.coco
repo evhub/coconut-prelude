@@ -13,7 +13,15 @@ import typing as T
 from prelude.Control.Lens.Iso import iso, mapping, non
 from prelude.Data.Colour import AlphaColour, Colour, black, darken, opaque
 from prelude.Data.Colour.SRGB import toSRGB
-from prelude.Diagrams.Core.Measure import Measure, Measured, atLeast, globalM, local, normalized, output
+from prelude.Diagrams.Core.Measure import (
+    Measure,
+    Measured,
+    atLeast,
+    globalM,
+    local,
+    normalized,
+    output,
+)
 from prelude.Diagrams.Core.Style import applyAttr, applyMAttr, atAttr, atMAttr
 
 
@@ -212,7 +220,9 @@ data Opacity(getOpacity: float):
     newtype Opacity = Opacity (Product Double)
     """
 
-    def __mappend__(self, other: Opacity) -> Opacity = Opacity(self.getOpacity * other.getOpacity)
+    def __mappend__(self, other: Opacity) -> Opacity = Opacity(
+        self.getOpacity * other.getOpacity
+    )
 
 
 data FillOpacity(getFillOpacity: float):
@@ -220,7 +230,9 @@ data FillOpacity(getFillOpacity: float):
     newtype FillOpacity = FillOpacity (Product Double)
     """
 
-    def __mappend__(self, other: FillOpacity) -> FillOpacity = FillOpacity(self.getFillOpacity * other.getFillOpacity)
+    def __mappend__(self, other: FillOpacity) -> FillOpacity = FillOpacity(
+        self.getFillOpacity * other.getFillOpacity
+    )
 
 
 data StrokeOpacity(getStrokeOpacity: float):
@@ -257,8 +269,12 @@ def strokeOpacity[A](x: float, a: A) -> A =
 
 #: _opacity, _fillOpacity, _strokeOpacity :: Lens' (Style v n) Double
 _opacity = atAttr(Opacity) .. mapping(iso(.getOpacity, Opacity)) .. non(1)
-_fillOpacity = atAttr(FillOpacity) .. mapping(iso(.getFillOpacity, FillOpacity)) .. non(1)
-_strokeOpacity = atAttr(StrokeOpacity) .. mapping(iso(.getStrokeOpacity, StrokeOpacity)) .. non(1)
+_fillOpacity = (
+    atAttr(FillOpacity) .. mapping(iso(.getFillOpacity, FillOpacity)) .. non(1)
+)
+_strokeOpacity = (
+    atAttr(StrokeOpacity) .. mapping(iso(.getStrokeOpacity, StrokeOpacity)) .. non(1)
+)
 
 
 # the ends and corners of lines:
@@ -333,7 +349,9 @@ _lineCap = atAttr(_Cap) .. mapping(iso(.cap, _Cap)) .. non(LineCapButt())
 _lineJoin = atAttr(_Join) .. mapping(iso(.join, _Join)) .. non(LineJoinMiter())
 
 #: _lineMiterLimit :: Lens' (Style v n) Double
-_lineMiterLimit = atAttr(LineMiterLimit) .. mapping(iso(.getLineMiterLimit, LineMiterLimit)) .. non(10)
+_lineMiterLimit = (
+    atAttr(LineMiterLimit) .. mapping(iso(.getLineMiterLimit, LineMiterLimit)) .. non(10)
+)
 
 
 __all__ = [

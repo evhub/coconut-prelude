@@ -167,7 +167,9 @@ data Square(side: float):
 
 @instance(int, float)
 class NumberInstances:
-    def __describe__(self: T.Any, loudly: bool = False) -> str = f"the number {self}" + ("!!" if loudly else "")
+    def __describe__(self: T.Any, loudly: bool = False) -> str = f"the number {self}" + (
+        "!!" if loudly else ""
+    )
 
     @staticmethod
     def __example__() -> int = 42
@@ -211,7 +213,10 @@ def test_overloaded_on_types() -> None:
 
 def test_instance_errors() -> None:
     assert raised(() => instance()) `isinstance` TypeError
-    assert str(raised(() => instance("Money"))) == "instance takes the types to declare instances for, not 'Money'"
+    assert (
+        str(raised(() => instance("Money")))
+        == "instance takes the types to declare instances for, not 'Money'"
+    )
 
 
 def test_default_instances_unaffected() -> None:

@@ -12,7 +12,14 @@ from prelude.base.types import Unit
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import async_, concurrently, wait
 from prelude.Control.Exception import bracket
-from prelude.Control.Monad.STM import STM, atomically, check, newTVarIO, readTVar, writeTVar
+from prelude.Control.Monad.STM import (
+    STM,
+    atomically,
+    check,
+    newTVarIO,
+    readTVar,
+    writeTVar,
+)
 from prelude.Network.Socket import (
     AF_INET,
     AF_INET6,
@@ -146,16 +153,30 @@ def with_listener[A](func: (Socket, SockAddr) -> IO[A]) -> A:
         await listen(s, 5)
         return pure(s)
 
-    return unIO(bracket(listener(), close, s => getSocketName(s).__bind__(address => func(s, address))))
+    return unIO(
+        bracket(
+            listener(),
+            close,
+            s => getSocketName(s).__bind__(address => func(s, address)),
+        )
+    )
 
 
 def test_names() -> None:
-    assert show(AF_INET) == "AF_INET" and show(GeneralFamily(12345)) == "GeneralFamily 12345"
-    assert unpackFamily(packFamily(AF_INET6)) == AF_INET6 and not isSupportedFamily(UnsupportedFamily)
+    assert (
+        show(AF_INET) == "AF_INET"
+        and show(GeneralFamily(12345)) == "GeneralFamily 12345"
+    )
+    assert unpackFamily(packFamily(AF_INET6)) == AF_INET6 and not isSupportedFamily(
+        UnsupportedFamily
+    )
     assert show(Stream) == "Stream" and show(SeqPacket) == "SeqPacket"
     assert show(NoDelay) == "NoDelay" and show(SockOpt(77, 88)) == "SockOpt 77 88"
     assert show(CmsgIdIPv4TTL) == "CmsgIdIPv4TTL" and show(CmsgIdFds) == "CmsgIdFds"
-    assert show(AddrInfo([AI_PASSIVE()])) == "AddrInfo [AI_PASSIVE] AF_UNSPEC NoSocketType 0 0.0.0.0:0 Nothing"
+    assert (
+        show(AddrInfo([AI_PASSIVE()]))
+        == "AddrInfo [AI_PASSIVE] AF_UNSPEC NoSocketType 0 0.0.0.0:0 Nothing"
+    )
 
 
 def test_addresses() -> None:
@@ -168,17 +189,26 @@ def test_addresses() -> None:
 
 
 def test_looking_up() -> None:
-    hints = defaultHints._replace(addrFlags=[AI_NUMERICHOST(), AI_NUMERICSERV()], addrSocketType=Stream)
+    hints = defaultHints._replace(
+        addrFlags=[AI_NUMERICHOST(), AI_NUMERICSERV()], addrSocketType=Stream
+    )
     found = unIO(getAddrInfo(Just(hints), Just("127.0.0.1"), Just("80")))
     assert [(a.addrFamily, a.addrSocketType, a.addrAddress) for a in found] == [
         (AF_INET, Stream, SockAddrInet(80, localhost))
     ]
     six = unIO(getAddrInfo(Just(hints), Just("::1"), Just("80")))
     assert show(six[0].addrAddress) == "[::1]:80"
-    assert raised(() => unIO(getAddrInfo(Just(hints), Just("not a number"), nothing))) `isinstance` OSError
+    assert (
+        raised(() => unIO(getAddrInfo(Just(hints), Just("not a number"), nothing)))
+        `isinstance` OSError
+    )
     numeric = [NI_NUMERICHOST(), NI_NUMERICSERV()]
-    assert unIO(getNameInfo(numeric, True, True, found[0].addrAddress)) == (Just("127.0.0.1"), Just("80"))
-    assert unIO(getNameInfo(numeric, False, True, found[0].addrAddress)) == (nothing, Just("80"))
+    assert unIO(getNameInfo(numeric, True, True, found[0].addrAddress)) == (
+        Just("127.0.0.1"), Just("80")
+    )
+    assert unIO(getNameInfo(numeric, False, True, found[0].addrAddress)) == (
+        nothing, Just("80")
+    )
     assert addrInfoFlagImplemented(AI_ADDRCONFIG())
     assert unIO(ifNameToIndex("no such one")) == nothing
     match unIO(ifNameToIndex("lo")):
@@ -257,7 +287,9 @@ def test_unix_sockets(tmp_path) -> None:
         client = await socket(AF_UNIX, Stream, defaultProtocol)
         await connect(client, SockAddrUnix(path))
         s, _ = await accept(server)
-        assert await getPeerCredential(s) == (Just(os.getpid()), Just(os.getuid()), Just(os.getgid()))
+        assert await getPeerCredential(s) == (
+            Just(os.getpid()), Just(os.getuid()), Just(os.getgid())
+        )
         other = await socket(AF_UNIX, Stream, defaultProtocol)
         assert raised(() => unIO(bind(other, SockAddrUnix(path)))) `isinstance` OSError
         await close(other)
@@ -292,7 +324,11 @@ def test_datagrams() -> None:
         match lookupCmsg(CmsgIdIPv4TTL, messages):
             case Just(found):
                 assert decodeCmsg(IPv4TTL, found) == Just(
-                    IPv4TTL(await getSocketOption(a, SockOpt(_socket.IPPROTO_IP, _socket.IP_TTL)))
+                    IPv4TTL(
+                        await getSocketOption(
+                            a, SockOpt(_socket.IPPROTO_IP, _socket.IP_TTL)
+                        )
+                    )
                 )
                 assert decodeCmsg(IPv4PktInfo, found) == nothing
             case Nothing():
@@ -308,11 +344,20 @@ def test_datagrams() -> None:
 
 def test_control_messages() -> None:
     for_all = [
-        IPv4TTL(3), IPv6TClass(7), IPv4PktInfo(1, localhost, localhost), IPv6PktInfo(2, (1, 2, 3, 4)), Fds([1, 2])
+        IPv4TTL(3),
+        IPv6TClass(7),
+        IPv4PktInfo(1, localhost, localhost),
+        IPv6PktInfo(2, (1, 2, 3, 4)),
+        Fds([1, 2]),
     ]
-    assert [decodeCmsg(type(m), encodeCmsg(m)) for m in for_all] == list(map(Just, for_all))
+    assert [decodeCmsg(type(m), encodeCmsg(m)) for m in for_all] == list(
+        map(Just, for_all)
+    )
     assert decodeCmsg(IPv4TTL, Cmsg(CmsgIdIPv4TTL, b"")) == nothing
-    assert show(IPv4PktInfo(1, localhost, localhost)) == "IPv4PktInfo 1 (127,0,0,1) (127,0,0,1)"
+    assert (
+        show(IPv4PktInfo(1, localhost, localhost))
+        == "IPv4PktInfo 1 (127,0,0,1) (127,0,0,1)"
+    )
 
 
 def test_file_descriptors(tmp_path) -> None:
@@ -329,7 +374,10 @@ def test_file_descriptors(tmp_path) -> None:
         return pure((text, await recvFd(b)))
 
     assert with_pair(pass_on) == ("hello", -1)
-    assert with_pair((a, b) => sendManyWithFds(a, [b"x", b"y"], []) `seqM` recv(b, 10)) == b"xy"
+    assert (
+        with_pair((a, b) => sendManyWithFds(a, [b"x", b"y"], []) `seqM` recv(b, 10))
+        == b"xy"
+    )
 
 
 def test_options() -> None:
@@ -337,13 +385,18 @@ def test_options() -> None:
     unIO(setSocketOption(s, NoDelay, 1))
     assert unIO(getSocketOption(s, NoDelay)) != 0
     unIO(setSocketOption(s, Linger, 5))
-    assert unIO(getSocketOption(s, Linger)) == 5 and unIO(getSockOpt(StructLinger, s, Linger)) == StructLinger(1, 5)
+    assert (
+        unIO(getSocketOption(s, Linger)) == 5
+        and unIO(getSockOpt(StructLinger, s, Linger)) == StructLinger(1, 5)
+    )
     unIO(setSockOpt(s, Linger, StructLinger(0, 5)))
     assert unIO(getSocketOption(s, Linger)) == 0
     unIO(setSocketOption(s, RecvTimeOut, 1_500_000))
     assert unIO(getSockOpt(SocketTimeout, s, RecvTimeOut)) == SocketTimeout(1_500_000)
     assert unIO(getSocketType(s)) == Stream and unIO(getSocketOption(s, AcceptConn)) == 0
-    assert isSupportedSocketOption(Broadcast) and not isSupportedSocketOption(UnsupportedSocketOption)
+    assert isSupportedSocketOption(Broadcast) and not isSupportedSocketOption(
+        UnsupportedSocketOption
+    )
     assert unIO(whenSupported(UnsupportedSocketOption, IO(() => 1 / 0))) == ()
     assert unIO(withFdSocket(s, fd => pure(fd >= 0)))
     unIO(close(s))
@@ -355,7 +408,9 @@ def test_interrupting() -> None:
     assert with_pair((a, b) => timeout(50_000, recv(a, 1))) == nothing
     assert with_listener((s, _) => timeout(50_000, accept(s))) == nothing
     # until what's been sent and not received takes up all of the room there is
-    assert with_pair((a, b) => timeout(100_000, sendAll(a, bytes(50_000_000)))) == nothing
+    assert (
+        with_pair((a, b) => timeout(100_000, sendAll(a, bytes(50_000_000)))) == nothing
+    )
 
 
 def test_giving_up() -> None:
@@ -390,7 +445,10 @@ def test_giving_up() -> None:
 def test_handles() -> None:
     @do
     async def lines(a: Socket, b: Socket) -> IO[(str; str)]:
-        h, k = await socketToHandle(a, ReadWriteMode()), await socketToHandle(b, ReadWriteMode())
+        h, k = (
+            await socketToHandle(a, ReadWriteMode()),
+            await socketToHandle(b, ReadWriteMode()),
+        )
         await hPutStrLn(h, "caf\xe9")
         await hFlush(h)
         first = await hGetLine(k)
@@ -406,7 +464,9 @@ def test_handles() -> None:
 def test_opening() -> None:
     @do
     async def opened() -> IO[Socket]:
-        infos = await getAddrInfo(Just(AddrInfo(addrSocketType=Stream)), Just("127.0.0.1"), Just("0"))
+        infos = await getAddrInfo(
+            Just(AddrInfo(addrSocketType=Stream)), Just("127.0.0.1"), Just("0")
+        )
         return openSocket(infos[0])
 
     s = unIO(opened())

@@ -5,7 +5,18 @@ should after other text.
 
 from prelude.base.types import Just, Maybe, Nothing
 from prelude.Graphics.Vty.Attributes import (
-    Attr, Default, FixedAttr, KeepCurrent, MaybeDefault, SetTo, Style, blink, bold, defaultStyleMask, dim, italic,
+    Attr,
+    Default,
+    FixedAttr,
+    KeepCurrent,
+    MaybeDefault,
+    SetTo,
+    Style,
+    blink,
+    bold,
+    defaultStyleMask,
+    dim,
+    italic,
     reverseVideo, standout, strikethrough, underline,
 )
 from prelude.Graphics.Vty.Attributes.Color import Color
@@ -70,7 +81,10 @@ union StyleStateChange:
 
 
 data DisplayAttrDiff(
-    styleDiffs: StyleStateChange[], foreColorDiff: DisplayColorDiff, backColorDiff: DisplayColorDiff, urlDiff: URLDiff
+    styleDiffs: StyleStateChange[],
+    foreColorDiff: DisplayColorDiff,
+    backColorDiff: DisplayColorDiff,
+    urlDiff: URLDiff,
 ):
     """
     data DisplayAttrDiff = DisplayAttrDiff {styleDiffs :: [StyleStateChange],
@@ -79,7 +93,9 @@ data DisplayAttrDiff(
     """
 
     @staticmethod
-    def __mempty__() -> DisplayAttrDiff = DisplayAttrDiff((), NoColorChange(), NoColorChange(), NoLinkChange())
+    def __mempty__() -> DisplayAttrDiff = DisplayAttrDiff(
+        (), NoColorChange(), NoColorChange(), NoLinkChange()
+    )
 
     def __mappend__(self, other: DisplayAttrDiff) -> DisplayAttrDiff = DisplayAttrDiff(
         (*self.styleDiffs, *other.styleDiffs),
@@ -102,7 +118,9 @@ _changes: (Style; StyleStateChange; StyleStateChange)[] = (
 
 
 def _style_changes(before: Style, after: Style) -> StyleStateChange[] = tuple(
-    start if after & flag else end for flag, start, end in _changes if (before ^ after) & flag
+    start if after & flag else end
+    for flag, start, end in _changes
+    if (before ^ after) & flag
 )
 
 

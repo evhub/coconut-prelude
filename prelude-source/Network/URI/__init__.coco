@@ -67,7 +67,9 @@ _subdelims = "!$&'()*+,;="
 _name = f"(?:[A-Za-z0-9._~{_subdelims}-]|{_escape})"
 _segment_chars = f"(?:[A-Za-z0-9._~{_subdelims}:@-]|{_escape})"
 
-_split = re.compile(r"(?:([A-Za-z][A-Za-z0-9+.-]*:))?(//[^/?#]*)?([^?#]*)(\?[^#]*)?(#[\s\S]*)?")
+_split = re.compile(
+    r"(?:([A-Za-z][A-Za-z0-9+.-]*:))?(//[^/?#]*)?([^?#]*)(\?[^#]*)?(#[\s\S]*)?"
+)
 _path = re.compile(f"(?:{_segment_chars}|/)*")
 _query = re.compile(f"(?:{_segment_chars}|[/?])*")
 _authority = re.compile(rf"((?:{_name}|:)*@)?(\[.*\]|{_name}{{0,255}})(:[0-9]*)?")
@@ -86,13 +88,21 @@ def parseURIReference(s: str) -> Maybe[URI]:
     if m is None:
         return nothing
     scheme_, auth, path_, query_, fragment_ = m.groups(default="")
-    if not (_path.fullmatch(path_) and _query.fullmatch(query_[1:]) and _query.fullmatch(fragment_[1:])):
+    if not (
+        _path.fullmatch(path_)
+        and _query.fullmatch(query_[1:])
+        and _query.fullmatch(fragment_[1:])
+    ):
         return nothing
     # (a : in the first segment would be the end of a scheme, and // the start of an authority)
-    if not auth and (path_.startswith("//") or not scheme_ and ":" in path_.split("/")[0]):
+    if not auth and (
+        path_.startswith("//") or not scheme_ and ":" in path_.split("/")[0]
+    ):
         return nothing
     build = auth_ => URI(scheme_, auth_, path_, query_, fragment_)
-    return fmap(build .. Just, _parse_authority(auth[2:])) if auth else Just(build(nothing))
+    return (
+        fmap(build .. Just, _parse_authority(auth[2:])) if auth else Just(build(nothing))
+    )
 
 
 def _parse_authority(s: str) -> Maybe[URIAuth]:
@@ -100,7 +110,11 @@ def _parse_authority(s: str) -> Maybe[URIAuth]:
     if m is None:
         return nothing
     info, name, port_ = m.groups(default="")
-    return Just(URIAuth(info, name, port_)) if not name.startswith("[") or _is_ip_literal(name[1:-1]) else nothing
+    return (
+        Just(URIAuth(info, name, port_))
+        if not name.startswith("[") or _is_ip_literal(name[1:-1])
+        else nothing
+    )
 
 
 def _is_ip_literal(s: str) -> bool =
@@ -219,7 +233,9 @@ def uriToString(show_info: str -> str, uri: URI) -> str -> str =
     """
     rest => (
         uri.uriScheme
-        + uriAuthToString(show_info, uri.uriAuthority)(uri.uriPath + uri.uriQuery + uri.uriFragment + rest)
+        + uriAuthToString(show_info, uri.uriAuthority)(
+            uri.uriPath + uri.uriQuery + uri.uriFragment + rest
+        )
     )
 
 
@@ -238,7 +254,9 @@ def rectifyAuth(auth: URIAuth) -> URIAuth =
     rectifyAuth :: URIAuth -> URIAuth
     -- adds the @ and : that a user name and port should have
     """
-    URIAuth(_with_end("@", auth.uriUserInfo), auth.uriRegName, _with_start(":", auth.uriPort))
+    URIAuth(
+        _with_end("@", auth.uriUserInfo), auth.uriRegName, _with_start(":", auth.uriPort)
+    )
 
 
 def rectify(uri: URI) -> URI =
@@ -265,7 +283,9 @@ def _with_end(c: str, s: str) -> str = s + c if s and not s.endswith(c) else s
 # Escaping:
 
 
-_unreserved_chars = fs{*"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~"}
+_unreserved_chars = fs{
+    *"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~"
+}
 
 
 def isReserved(c: str) -> bool =
@@ -330,7 +350,11 @@ def unEscapeString(s: str) -> str =
     -- decodes escapes as UTF-8, with U+FFFD for what isn't; this is for a
     --  part of a URI, since what an escape stands for can also separate parts
     """
-    re.sub(f"(?:{_escape})+", m => bytes.fromhex(m[0].replace("%", "")).decode("utf-8", "replace"), s)
+    re.sub(
+        f"(?:{_escape})+",
+        m => bytes.fromhex(m[0].replace("%", "")).decode("utf-8", "replace"),
+        s,
+    )
 
 
 # Relative references:
@@ -372,9 +396,17 @@ def relativeTo(ref: URI, base: URI) -> URI:
         return _replaced(absolute, uriScheme=base.uriScheme)
     folder, _ = _split_last(base.uriPath)
     joined = folder or ("/" if base.uriAuthority != nothing and not base.uriPath else "")
-    path_ = ref.uriPath if ref.uriPath.startswith("/") else joined + ref.uriPath if ref.uriPath else base.uriPath
+    path_ = (
+        ref.uriPath
+        if ref.uriPath.startswith("/")
+        else joined + ref.uriPath
+        if ref.uriPath
+        else base.uriPath
+    )
     query_ = ref.uriQuery or ("" if ref.uriPath else base.uriQuery)
-    return URI(base.uriScheme, base.uriAuthority, _without_dots(path_), query_, ref.uriFragment)
+    return URI(
+        base.uriScheme, base.uriAuthority, _without_dots(path_), query_, ref.uriFragment
+    )
 
 
 def nonStrictRelativeTo(ref: URI, base: URI) -> URI =
@@ -382,7 +414,10 @@ def nonStrictRelativeTo(ref: URI, base: URI) -> URI =
     nonStrictRelativeTo :: URI -> URI -> URI
     -- relativeTo, but ref is relative even if it has base's scheme, like http:a
     """
-    (_replaced(ref, uriScheme="") if ref.uriScheme == base.uriScheme else ref) `relativeTo` base
+    (
+        (_replaced(ref, uriScheme="") if ref.uriScheme == base.uriScheme else ref)
+        `relativeTo` base
+    )
 
 
 def relativeFrom(uri: URI, base: URI) -> URI:
@@ -397,8 +432,20 @@ def relativeFrom(uri: URI, base: URI) -> URI:
         return _replaced(uri, uriScheme="")
     tidy = p => _without_dots(_split_last(p)[0]) + _split_last(p)[1]
     if uri.uriPath != base.uriPath:
-        return URI("", nothing, _path_from(tidy(uri.uriPath), tidy(base.uriPath)), uri.uriQuery, uri.uriFragment)
-    return URI("", nothing, "", uri.uriQuery if uri.uriQuery != base.uriQuery else "", uri.uriFragment)
+        return URI(
+            "",
+            nothing,
+            _path_from(tidy(uri.uriPath), tidy(base.uriPath)),
+            uri.uriQuery,
+            uri.uriFragment,
+        )
+    return URI(
+        "",
+        nothing,
+        "",
+        uri.uriQuery if uri.uriQuery != base.uriQuery else "",
+        uri.uriFragment,
+    )
 
 
 case def _path_from:
@@ -407,7 +454,12 @@ case def _path_from:
     case("", _) = "/"
     case(p, "") = p
     # (paths with nothing in common, after the / if they're absolute, are kept)
-    case(p, base if _segments(p)[: 1 + p.startswith("/")] != _segments(base)[: 1 + p.startswith("/")]) = p
+    case(
+        p,
+        base
+        if _segments(p)[: 1 + p.startswith("/")]
+        != _segments(base)[: 1 + p.startswith("/")]
+    ) = p
     case(p, base) = _name_from(_split_last(p), _split_last(base))
 
 
@@ -442,7 +494,11 @@ def normalizeEscape(s: str) -> str =
     normalizeEscape :: String -> String
     -- without escapes for unreserved characters
     """
-    re.sub(_escape, m => unEscapeString(m[0]) if isUnreserved(unEscapeString(m[0])) else m[0], s)
+    re.sub(
+        _escape,
+        m => unEscapeString(m[0]) if isUnreserved(unEscapeString(m[0])) else m[0],
+        s,
+    )
 
 
 def normalizePathSegments(s: str) -> str =

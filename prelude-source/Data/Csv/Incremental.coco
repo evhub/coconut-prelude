@@ -81,7 +81,9 @@ union Parser[A]:
         case def __fmap__[B]:
             type(self, func: A -> B) -> Parser[B]
             case(Fail(rest, msg), _) = Fail(rest, msg)
-            case(Many(recs, feed), func) = Many([rec |> fmap$(func) for rec in recs], feed ..> .__fmap__(func))
+            case(Many(recs, feed), func) = Many(
+                [rec |> fmap$(func) for rec in recs], feed ..> .__fmap__(func)
+            )
             case(Done(recs), func) = Done([rec |> fmap$(func) for rec in recs])
 
 
@@ -121,10 +123,19 @@ def decodeHeaderWith(opts: DecodeOptions) -> HeaderParser[bytes] =
     """
     decodeHeaderWith :: DecodeOptions -> HeaderParser ByteString
     """
-    PartialH(_feed_header$(opts, _matcher(f"[\r\n]*(?![\r\n]|\\Z){_record_pattern(opts)}"), b""))
+    PartialH(
+        _feed_header$(
+            opts, _matcher(f"[\r\n]*(?![\r\n]|\\Z){_record_pattern(opts)}"), b""
+        )
+    )
 
 
-def _feed_header(opts: DecodeOptions, size: bytes -> int, before: bytes, piece: str | bytes) -> HeaderParser[bytes]:
+def _feed_header(
+    opts: DecodeOptions,
+    size: bytes -> int,
+    before: bytes,
+    piece: str | bytes,
+) -> HeaderParser[bytes]:
     bs = before + _bytes(piece)
     end = size(bs) if piece else len(bs)
     if piece and not end:
@@ -145,7 +156,11 @@ def decode[A](tp: TypeForm[A], hasHeader: HeaderOption) -> Parser[A] =
     decodeWith(defaultDecodeOptions, tp, hasHeader)
 
 
-def decodeWith[A](opts: DecodeOptions, tp: TypeForm[A], hasHeader: HeaderOption) -> Parser[A] =
+def decodeWith[A](
+    opts: DecodeOptions,
+    tp: TypeForm[A],
+    hasHeader: HeaderOption,
+) -> Parser[A] =
     """
     decodeWith :: FromRecord a => DecodeOptions -> HasHeader -> Parser a
     """
@@ -156,25 +171,41 @@ case def decodeWithP[A]:
     """
     decodeWithP :: (Record -> Parser a) -> DecodeOptions -> HasHeader -> Parser a
     """
-    type(convert: T.List[str] -> Either[str, A], opts: DecodeOptions, hasHeader: HeaderOption) -> Parser[A]
-    case(convert, opts, HasHeader()) = _after_header(_start$(convert, opts), decodeHeaderWith(opts))
+    type(
+        convert: T.List[str] -> Either[str, A],
+        opts: DecodeOptions,
+        hasHeader: HeaderOption,
+    ) -> Parser[A]
+    case(convert, opts, HasHeader()) = _after_header(
+        _start$(convert, opts), decodeHeaderWith(opts)
+    )
     case(convert, opts, NoHeader()) = Many([], _start(convert, opts))
 
 
 case def _after_header:
     """A Parser that reads a header first."""
-    type(start: () -> ((str | bytes) -> Parser[T.Any]), parser: HeaderParser[bytes]) -> Parser[T.Any]
+    type(
+        start: () -> ((str | bytes) -> Parser[T.Any]),
+        parser: HeaderParser[bytes],
+    ) -> Parser[T.Any]
     case(_, FailH(rest, msg)) = Fail(rest, msg)
     case(start, PartialH(feed)) = Many([], feed ..> _after_header$(start))
     case(start, DoneH(_, rest)) = start()(rest) if rest else Many([], start())
 
 
-def _start(convert: T.Any -> Either, opts: DecodeOptions) -> ((str | bytes) -> Parser[T.Any]) =
+def _start(
+    convert: T.Any -> Either,
+    opts: DecodeOptions,
+) -> ((str | bytes) -> Parser[T.Any]) =
     _feed$(convert, opts, _matcher(f"(?:{_record_pattern(opts)})*"), b"")
 
 
 def _feed(
-    convert: T.Any -> Either, opts: DecodeOptions, size: bytes -> int, before: bytes, piece: str | bytes
+    convert: T.Any -> Either,
+    opts: DecodeOptions,
+    size: bytes -> int,
+    before: bytes,
+    piece: str | bytes,
 ) -> Parser[T.Any]:
     bs = before + _bytes(piece)
     end = size(bs) if piece else len(bs)
@@ -182,7 +213,11 @@ def _feed(
     good = [convert(rec.x) for rec in recs if rec `isinstance` Right]
     malformed = [rec.x for rec in recs if rec `isinstance` Left]
     if malformed:
-        return Many(good, more => Fail(bs + _bytes(more), malformed[0])) if good else Fail(bs, malformed[0])
+        return (
+            Many(good, more => Fail(bs + _bytes(more), malformed[0]))
+            if good
+            else Fail(bs, malformed[0])
+        )
     return Many(good, _feed$(convert, opts, size, bs[end:])) if piece else Done(good)
 
 
@@ -193,14 +228,20 @@ def decodeByName[A](tp: TypeForm[A]) -> HeaderParser[Parser[A]] =
     decodeByNameWith(defaultDecodeOptions, tp)
 
 
-def decodeByNameWith[A](opts: DecodeOptions, tp: TypeForm[A]) -> HeaderParser[Parser[A]] =
+def decodeByNameWith[A](
+    opts: DecodeOptions,
+    tp: TypeForm[A],
+) -> HeaderParser[Parser[A]] =
     """
     decodeByNameWith :: FromNamedRecord a => DecodeOptions -> HeaderParser (Parser a)
     """
     decodeByNameWithP(parseNamedRecord$(tp), opts)
 
 
-def decodeByNameWithP[A](convert: NamedRecord -> Either[str, A], opts: DecodeOptions) -> HeaderParser[Parser[A]] =
+def decodeByNameWithP[A](
+    convert: NamedRecord -> Either[str, A],
+    opts: DecodeOptions,
+) -> HeaderParser[Parser[A]] =
     """
     decodeByNameWithP :: (NamedRecord -> Parser a) -> DecodeOptions -> HeaderParser (Parser a)
     """
@@ -208,9 +249,15 @@ def decodeByNameWithP[A](convert: NamedRecord -> Either[str, A], opts: DecodeOpt
 
 
 case def _then_records:
-    type(convert: T.Any, opts: DecodeOptions, parser: HeaderParser[bytes]) -> HeaderParser[Parser[T.Any]]
+    type(
+        convert: T.Any,
+        opts: DecodeOptions,
+        parser: HeaderParser[bytes],
+    ) -> HeaderParser[Parser[T.Any]]
     case(_, _, FailH(rest, msg)) = FailH(rest, msg)
-    case(convert, opts, PartialH(feed)) = PartialH(feed ..> _then_records$(convert, opts))
+    case(convert, opts, PartialH(feed)) = PartialH(
+        feed ..> _then_records$(convert, opts)
+    )
     case(convert, opts, DoneH(names, rest)) = DoneH(names, start(rest) if rest else Many([], start)) where:
         start = _start(rec => convert(dict(zip(names, rec))), opts)
 
@@ -229,7 +276,9 @@ class _Records(Rope):
         |> list
     )
 
-    def __eq__(self, other: T.Any) -> bool = type(self) is type(other) and self.rows() == other.rows()
+    def __eq__(self, other: T.Any) -> bool = (
+        type(self) is type(other) and self.rows() == other.rows()
+    )
 
     def __hash__(self) -> int = hash(tuple(self.rows()))
 
@@ -287,7 +336,11 @@ def encodeByName(names: Header, builder: NamedBuilder) -> bytes =
     encodeByNameWith(defaultEncodeOptions, names, builder)
 
 
-def encodeByNameWith(opts: EncodeOptions, names: Header, builder: NamedBuilder) -> bytes =
+def encodeByNameWith(
+    opts: EncodeOptions,
+    names: Header,
+    builder: NamedBuilder,
+) -> bytes =
     """
     encodeByNameWith :: ToNamedRecord a => EncodeOptions -> Header -> NamedBuilder a -> ByteString
     """
@@ -302,7 +355,11 @@ def encodeDefaultOrderedByName(builder: NamedBuilder, tp: T.Any = None) -> bytes
     encodeDefaultOrderedByNameWith(defaultEncodeOptions, builder, tp)
 
 
-def encodeDefaultOrderedByNameWith(opts: EncodeOptions, builder: NamedBuilder, tp: T.Any = None) -> bytes =
+def encodeDefaultOrderedByNameWith(
+    opts: EncodeOptions,
+    builder: NamedBuilder,
+    tp: T.Any = None,
+) -> bytes =
     """
     encodeDefaultOrderedByNameWith :: (DefaultOrdered a, ToNamedRecord a) => EncodeOptions -> NamedBuilder a -> ByteString
     """

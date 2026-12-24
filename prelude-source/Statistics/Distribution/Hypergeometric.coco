@@ -10,7 +10,11 @@ from prelude.base.show import ShowS
 from prelude.base.types import Just, Maybe, nothing
 from prelude.util import readable_function
 from prelude.Numeric.SpecFunctions import choose, logChoose
-from prelude.Statistics.Distribution import DiscreteDistr, sumProbabilities, summedEntropy
+from prelude.Statistics.Distribution import (
+    DiscreteDistr,
+    sumProbabilities,
+    summedEntropy,
+)
 from prelude.Statistics.Internal import required, shown
 
 
@@ -59,14 +63,21 @@ def hypergeometric(m: int, l: int, k: int) -> HypergeometricDistribution =
     hypergeometric :: Int -> Int -> Int -> HypergeometricDistribution
     -- m of the l things are of this kind, and k things are taken
     """
-    required(f"hypergeometric: m={m} l={l} k={k} should hold: l>0 & m in [0,l] & k in (0,l]", hypergeometricE(m, l, k))
+    required(
+        f"hypergeometric: m={m} l={l} k={k} should hold: l>0 & m in [0,l] & k in (0,l]",
+        hypergeometricE(m, l, k),
+    )
 
 
 def hypergeometricE(m: int, l: int, k: int) -> Maybe[HypergeometricDistribution] =
     """
     hypergeometricE :: Int -> Int -> Int -> Maybe HypergeometricDistribution
     """
-    Just(HypergeometricDistribution(m, l, k)) if l > 0 and 0 <= m <= l and 0 < k <= l else nothing
+    (
+        Just(HypergeometricDistribution(m, l, k))
+        if l > 0 and 0 <= m <= l and 0 < k <= l
+        else nothing
+    )
 
 
 readable_function(hypergeometric, 3)

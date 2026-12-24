@@ -51,14 +51,24 @@ def test_catching_IOErrors() -> None:
     missing = unIO(E.tryIOError(openFile("/nonexistent/dir/x", ReadMode())))
     assert missing `isinstance` Left and E.isDoesNotExistError(missing.x)
     assert unIO(E.tryIOError(IO(() => 1))) == Right(1)
-    caught = unIO(E.catchIOError(_raising(PermissionError(13, "Permission denied", "/x")), e => IO(() => show(e))))
+    caught = unIO(
+        E.catchIOError(
+            _raising(PermissionError(13, "Permission denied", "/x")),
+            e => IO(() => show(e)),
+        )
+    )
     assert caught == "/x: permission denied (Permission denied)"
     from prelude.Control.Exception import try_
     not_io = unIO(try_(E.catchIOError(_raising(ValueError("v")), _ => IO(() => "no"))))
     assert not_io `isinstance` Left and not_io.x `isinstance` ValueError  # not an IOError, so not caught
     assert unIO(try_(E.tryIOError(_raising(ValueError("w"))))) `isinstance` Left
     modified = unIO(
-        E.tryIOError(E.modifyIOError(E.ioeSetLocation$(?, "here"), _raising(FileExistsError(17, "File exists", "f"))))
+        E.tryIOError(
+            E.modifyIOError(
+                E.ioeSetLocation$(?, "here"),
+                _raising(FileExistsError(17, "File exists", "f")),
+            )
+        )
     )
     assert show(modified.x) == "f: here: already exists (File exists)"
 
@@ -88,16 +98,28 @@ def test_GetOpt() -> None:
     options = [
         Option("v", ["verbose"], NoArg("verbose"), "chatty output"),
         Option("o", ["output"], ReqArg(f => ("output", f), "FILE"), "output FILE"),
-        Option("l", ["level", "lev"], OptArg(n => ("level", n), "N"), "level\nsecond line"),
+        Option(
+            "l", ["level", "lev"], OptArg(n => ("level", n), "N"), "level\nsecond line"
+        ),
         Option("", ["version"], NoArg("version"), "show version"),
     ]
-    args = ["-v", "--output=out.txt", "in.txt", "-lo", "x", "--lev=3", "-ofile", "--", "-v"]
+    args = [
+        "-v", "--output=out.txt", "in.txt", "-lo", "x", "--lev=3", "-ofile", "--", "-v"
+    ]
     assert getOpt(Permute(), options, args) == (
-        ["verbose", ("output", "out.txt"), ("level", Just("o")), ("level", Just("3")), ("output", "file")],
+        [
+            "verbose",
+            ("output", "out.txt"),
+            ("level", Just("o")),
+            ("level", Just("3")),
+            ("output", "file"),
+        ],
         ["in.txt", "x", "-v"],
         [],
     )
-    assert getOpt(RequireOrder(), options, ["-v", "in.txt", "-v"]) == (["verbose"], ["in.txt", "-v"], [])
+    assert getOpt(RequireOrder(), options, ["-v", "in.txt", "-v"]) == (
+        ["verbose"], ["in.txt", "-v"], []
+    )
     assert getOpt(ReturnInOrder(a => ("arg", a)), options, ["a", "-v", "--", "-c"]) == (
         [("arg", "a"), "verbose", ("arg", "-c")],
         [],
@@ -110,8 +132,12 @@ def test_GetOpt() -> None:
         "option `-o' requires an argument FILE\n",
         "unrecognized option `-x'\n",
     ]
-    assert getOpt(Permute(), options, ["--verbose=1"])[2] == ["option `--verbose' doesn't allow an argument\n"]
-    assert getOpt_(Permute(), options, ["-vxv", "--nope"]) == (["verbose", "verbose"], [], ["-x", "--nope"], [])
+    assert getOpt(Permute(), options, ["--verbose=1"])[2] == [
+        "option `--verbose' doesn't allow an argument\n"
+    ]
+    assert getOpt_(Permute(), options, ["-vxv", "--nope"]) == (
+        ["verbose", "verbose"], [], ["-x", "--nope"], []
+    )
     assert usageInfo("Usage: prog [OPTION...] files...", options) == """Usage: prog [OPTION...] files...
   -v       --verbose               chatty output
   -o FILE  --output=FILE           output FILE
@@ -160,7 +186,14 @@ def test_dynamic() -> None:
     import pytest
     from prelude import show, Just, nothing
     from prelude.Control.Exception import ErrorCall
-    from prelude.Data.Dynamic import dynApp, dynApply, dynTypeRep, fromDyn, fromDynamic, toDyn
+    from prelude.Data.Dynamic import (
+        dynApp,
+        dynApply,
+        dynTypeRep,
+        fromDyn,
+        fromDynamic,
+        toDyn,
+    )
     from prelude.Data.Typeable import typeRep
 
     def inc(x: int) -> int:
@@ -263,10 +296,18 @@ def test_functor_classes() -> None:
     assert showsPrec1(11, Just(-3))("") == "(Just (-3))"
     assert showsPrec1(0, "ab")("") == '"ab"'
     assert showsPrec2(11, Left("x"))("") == '(Left "x")'
-    assert liftShowsPrec(times_ten, xs => s => "list" + s, 11, Just(2))("") == "(Just 20)"
-    assert liftShowsPrec((d, x) => showsPrec(d, x), xs => s => "list" + s, 0, [1])("") == "list"
+    assert (
+        liftShowsPrec(times_ten, xs => s => "list" + s, 11, Just(2))("") == "(Just 20)"
+    )
+    assert (
+        liftShowsPrec((d, x) => showsPrec(d, x), xs => s => "list" + s, 0, [1])("")
+        == "list"
+    )
     assert showsUnaryWith(showsPrec, "Just", 11, 3)("") == "(Just 3)"
-    assert showsBinaryWith(showsPrec, showsPrec, "Pair", 0, 1, Just(2))("") == "Pair 1 (Just 2)"
+    assert (
+        showsBinaryWith(showsPrec, showsPrec, "Pair", 0, 1, Just(2))("")
+        == "Pair 1 (Just 2)"
+    )
 
 
 def test_coerce() -> None:

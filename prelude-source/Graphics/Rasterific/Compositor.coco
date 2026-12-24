@@ -84,12 +84,22 @@ _SAME = re.compile(rb"(?s)\x00+|\xff+|[^\x00\xff]+")
 def spans(row: bytes) -> (int; int; int?)$[] =
     """The runs of a row that are all 0, all 255, or (None) something else, and where they start and end."""
     (
-        (found.start(), found.end(), row[found.start()] if row[found.start()] in (0, 255) else None)
+        (
+            found.start(),
+            found.end(),
+            row[found.start()] if row[found.start()] in (0, 255) else None,
+        )
         for found in _SAME.finditer(row)
     )
 
 
-def overSolid(below: bytes, layout: Layout, covered: int, color: bytes, opacity: int) -> bytes:
+def overSolid(
+    below: bytes,
+    layout: Layout,
+    covered: int,
+    color: bytes,
+    opacity: int,
+) -> bytes:
     """One color, on top of a run of pixels, of which some amount (from 0 to 255) is covered."""
     cover = _DIVIDED[covered * opacity]
     amount = len(below) // layout.size
@@ -99,7 +109,10 @@ def overSolid(below: bytes, layout: Layout, covered: int, color: bytes, opacity:
         return _over(below, layout, bytes([cover]) * amount, color * amount)
     elif amount == 1:
         return mixed(cover, below, color + b"\xff" if layout.hasAlpha else color)
-    planes = [below[i :: layout.size].translate(_mixer(cover, above)) for i, above in enumerate(color)]
+    planes = [
+        below[i :: layout.size].translate(_mixer(cover, above))
+        for i, above in enumerate(color)
+    ]
     return interleaved([*planes, b"\xff" * amount] if layout.hasAlpha else planes)
 
 
@@ -108,7 +121,13 @@ def _opaque(row: bytes, layout: Layout) -> bool:
     return alphas.count(b"\xff") == len(alphas)
 
 
-def overRow(below: bytes, layout: Layout, covered: int, above: bytes, its_layout: Layout) -> bytes:
+def overRow(
+    below: bytes,
+    layout: Layout,
+    covered: int,
+    above: bytes,
+    its_layout: Layout,
+) -> bytes:
     """Pixels, on top of a run of others, of which some amount is covered."""
     size = its_layout.size
     if not its_layout.hasAlpha:
@@ -132,14 +151,22 @@ def overRow(below: bytes, layout: Layout, covered: int, above: bytes, its_layout
     )
 
 
-def _onto(below: bytes, layout: Layout, covers: bytes, colors: bytes, is_all: bool) -> bytes:
+def _onto(
+    below: bytes,
+    layout: Layout,
+    covers: bytes,
+    colors: bytes,
+    is_all: bool,
+) -> bytes:
     """Colors without alphas, of which some amount of each is covered."""
     if not is_all:
         return _over(below, layout, covers, colors)
     elif not layout.hasAlpha:
         return colors
     size = layout.size - 1
-    return interleaved([*(colors[i::size] for i in range(size)), b"\xff" * (len(colors) // size)])
+    return interleaved(
+        [*(colors[i::size] for i in range(size)), b"\xff" * (len(colors) // size)]
+    )
 
 
 def _over(below: bytes, layout: Layout, covers: bytes, colors: bytes) -> bytes:
@@ -148,18 +175,27 @@ def _over(below: bytes, layout: Layout, covers: bytes, colors: bytes) -> bytes:
     count_ = size - 1 if has_alpha else size
     if not has_alpha or _opaque(below, layout):
         planes = [
-            bytes(_DIVIDED[c * x + (255 - c) * y] for c, x, y in zip(covers, colors[i::count_], below[i::size]))
+            bytes(
+                _DIVIDED[c * x + (255 - c) * y]
+                for c, x, y in zip(covers, colors[i::count_], below[i::size])
+            )
             for i in range(count_)
         ]
         return interleaved([*planes, b"\xff" * len(covers)] if has_alpha else planes)
-    behind = [_DIVIDED[(255 - c) * alpha] for c, alpha in zip(covers, below[size - 1 :: size])]
+    behind = [
+        _DIVIDED[(255 - c) * alpha] for c, alpha in zip(covers, below[size - 1 :: size])
+    ]
     alphas = bytes(map((+), covers, behind) |> map$(min$(255)))
     # (what's behind is less visible the more of it is covered)
     return interleaved([
         *(
             bytes(
                 min(255, (c * x + b * y + alpha // 2) // alpha) if alpha else 0
-                for c, b, alpha, x, y in zip(covers, behind, alphas, colors[i::count_], below[i::size])
+                for c,
+                b,
+                alpha,
+                x,
+                y in zip(covers, behind, alphas, colors[i::count_], below[i::size])
             )
             for i in range(count_)
         ),

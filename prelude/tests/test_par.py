@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2354bdab
+# __coconut_hash__ = 0x6b6a7b8f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_par.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -111,120 +111,129 @@ from prelude.Control.Monad.Par import put  #8 (line in Coconut source)
 from prelude.Control.Monad.Par import runPar  #8 (line in Coconut source)
 from prelude.Control.Monad.Par import spawn  #8 (line in Coconut source)
 from prelude.Control.Monad.Par import spawnP  #8 (line in Coconut source)
-from prelude.Control.Parallel import par  #11 (line in Coconut source)
-from prelude.Control.Parallel import pseq  #11 (line in Coconut source)
-from prelude.Control.Parallel.Strategies import parBuffer  #12 (line in Coconut source)
-from prelude.Control.Parallel.Strategies import parFmap  #12 (line in Coconut source)
-from prelude.Control.Parallel.Strategies import parListN  #12 (line in Coconut source)
-from prelude.Control.Parallel.Strategies import parListSplitAt  #12 (line in Coconut source)
-from prelude.Control.Parallel.Strategies import parTraversable  #12 (line in Coconut source)
-from prelude.Control.Parallel.Strategies import rpar  #12 (line in Coconut source)
-from prelude.Control.Parallel.Strategies import rseq  #12 (line in Coconut source)
-from prelude.Control.Parallel.Strategies import using  #12 (line in Coconut source)
-from prelude.Data.Tree import Node  #15 (line in Coconut source)
-from prelude.tests.helpers import raised  #16 (line in Coconut source)
+from prelude.Control.Parallel import par  #23 (line in Coconut source)
+from prelude.Control.Parallel import pseq  #23 (line in Coconut source)
+from prelude.Control.Parallel.Strategies import parBuffer  #24 (line in Coconut source)
+from prelude.Control.Parallel.Strategies import parFmap  #24 (line in Coconut source)
+from prelude.Control.Parallel.Strategies import parListN  #24 (line in Coconut source)
+from prelude.Control.Parallel.Strategies import parListSplitAt  #24 (line in Coconut source)
+from prelude.Control.Parallel.Strategies import parTraversable  #24 (line in Coconut source)
+from prelude.Control.Parallel.Strategies import rpar  #24 (line in Coconut source)
+from prelude.Control.Parallel.Strategies import rseq  #24 (line in Coconut source)
+from prelude.Control.Parallel.Strategies import using  #24 (line in Coconut source)
+from prelude.Data.Tree import Node  #27 (line in Coconut source)
+from prelude.tests.helpers import raised  #28 (line in Coconut source)
 
 
-def test_strategies() -> None:  #19 (line in Coconut source)
-    assert (par(1, 2), pseq(1, 2)) == (2, 2)  #20 (line in Coconut source)
-    double = lambda x: x * 2  #21 (line in Coconut source)
-    assert parFmap(rpar, double, Node(1, [Node(2), Node(3)])) == Node(2, [Node(4), Node(6)])  #22 (line in Coconut source)
-    assert (  #23 (line in Coconut source)
-        (parFmap(rpar, double, {"a": 1}), parFmap(rseq, double, Just(1)), parTraversable(rpar)(double, nothing))  #24 (line in Coconut source)
-        == ({"a": 2}, Just(2), nothing))  #25 (line in Coconut source)
-    assert list(parListN(1, rpar)(double, [1, 2, 3])) == [2, 4, 6]  #27 (line in Coconut source)
-    assert using([1, 2, 3], parListSplitAt(2, rpar, rseq)) == [1, 2, 3]  #28 (line in Coconut source)
-    assert list(_coconut_iter_getitem(parBuffer(4, rpar)(double, count()), _coconut.slice(None, 6))) == [0, 2, 4, 6, 8, 10]  #29 (line in Coconut source)
+def test_strategies() -> None:  #31 (line in Coconut source)
+    assert (par(1, 2), pseq(1, 2)) == (2, 2)  #32 (line in Coconut source)
+    double = lambda x: x * 2  #33 (line in Coconut source)
+    assert parFmap(rpar, double, Node(1, [Node(2), Node(3)])) == Node(  #34 (line in Coconut source)
+        2, [Node(4), Node(6)])  #35 (line in Coconut source)
+    assert ((  #37 (line in Coconut source)
+            parFmap(rpar, double, {"a": 1}),  #39 (line in Coconut source)
+            parFmap(rseq, double, Just(1)),  #40 (line in Coconut source)
+            parTraversable(rpar)(double, nothing))  #41 (line in Coconut source)
+        == ({"a": 2}, Just(2), nothing))  #43 (line in Coconut source)
+    assert list(parListN(1, rpar)(double, [1, 2, 3])) == [2, 4, 6]  #45 (line in Coconut source)
+    assert using([1, 2, 3], parListSplitAt(2, rpar, rseq)) == [1, 2, 3]  #46 (line in Coconut source)
+    assert list(_coconut_iter_getitem(parBuffer(4, rpar)(double, count()), _coconut.slice(None, 6))) == [0, 2, 4, 6, 8, 10]  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_strategies)  #19 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_strategies)  #31 (line in Coconut source)
 
 
-@do  #32 (line in Coconut source)
-async def fib(n: int) -> Par[int]:  #33 (line in Coconut source)
-    if n < 2:  #34 (line in Coconut source)
-        return pure(n)  #35 (line in Coconut source)
-    left = await spawn(fib(n - 1))  #36 (line in Coconut source)
-    right = await fib(n - 2)  #37 (line in Coconut source)
-    return pure(await get(left) + right)  #38 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fib)  #32 (line in Coconut source)
-
-
-def test_par() -> None:  #41 (line in Coconut source)
-    assert runPar(fib(8)) == 21  #42 (line in Coconut source)
-    @_coconut_tco  #43 (line in Coconut source)
-    def _coconut_lambda_0(v: IVar):  #43 (line in Coconut source)
-        return _coconut_tail_call_of((seqM))(fork(put(v, 5)), get(v))  #43 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"IVar": lambda: IVar})  #43 (line in Coconut source)
+@do  #50 (line in Coconut source)
+async def fib(n: int) -> Par[int]:  #51 (line in Coconut source)
+    if n < 2:  #52 (line in Coconut source)
+        return pure(n)  #53 (line in Coconut source)
+    left = await spawn(fib(n - 1))  #54 (line in Coconut source)
+    right = await fib(n - 2)  #55 (line in Coconut source)
+    return pure(await get(left) + right)  #56 (line in Coconut source)
 
 
 
-    assert runPar((bind)(new, (_coconut_lambda_0))) == 5  #43 (line in Coconut source)
-    assert runPar((bind)(newFull(1), get)) == 1  #44 (line in Coconut source)
-    assert runPar(parMap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), [1, 2, 3])) == [2, 3, 4]  #45 (line in Coconut source)
-    assert runPar(parMapM(lambda x: pure(x * 2), {"a": 1})) == {"a": 2}  #46 (line in Coconut source)
-    assert runPar(parMapReduceRange(10, (1, 100), lambda i: pure(i), lambda x, y: pure(x + y), 0)) == 5050  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fib)  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_par)  #41 (line in Coconut source)
+def test_par() -> None:  #59 (line in Coconut source)
+    assert runPar(fib(8)) == 21  #60 (line in Coconut source)
+    @_coconut_tco  #61 (line in Coconut source)
+    def _coconut_lambda_0(v: IVar):  #61 (line in Coconut source)
+        return _coconut_tail_call_of((seqM))(fork(put(v, 5)), get(v))  #61 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"IVar": lambda: IVar})  #61 (line in Coconut source)
 
 
-def test_par_runs_in_parallel() -> None:  #50 (line in Coconut source)
-    start = time.monotonic()  #51 (line in Coconut source)
-    slow = lambda x: time.sleep(0.05) or x  #52 (line in Coconut source)
-    assert runPar(parMap(slow, list(range(20)))) == list(range(20))  #53 (line in Coconut source)
-    assert time.monotonic() - start < 0.7  #54 (line in Coconut source)
-    assert runPar((bind)(spawnP(lambda: slow(3)), get)) == 3  #55 (line in Coconut source)
+
+    assert runPar((bind)(new, (_coconut_lambda_0))) == 5  #61 (line in Coconut source)
+    assert runPar((bind)(newFull(1), get)) == 1  #62 (line in Coconut source)
+    assert runPar(parMap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), [1, 2, 3])) == [2, 3, 4]  #63 (line in Coconut source)
+    assert runPar(parMapM(lambda x: pure(x * 2), {"a": 1})) == {"a": 2}  #64 (line in Coconut source)
+    assert (  #65 (line in Coconut source)
+        runPar(parMapReduceRange(10, (1, 100), lambda i: pure(i), lambda x, y: pure(x + y), 0))  #66 (line in Coconut source)
+        == 5050)  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_par_runs_in_parallel)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_par)  #59 (line in Coconut source)
 
 
-def test_par_errors_among_threads() -> None:  #58 (line in Coconut source)
+def test_par_runs_in_parallel() -> None:  #71 (line in Coconut source)
+    start = time.monotonic()  #72 (line in Coconut source)
+    slow = lambda x: time.sleep(0.05) or x  #73 (line in Coconut source)
+    assert runPar(parMap(slow, list(range(20)))) == list(range(20))  #74 (line in Coconut source)
+    assert time.monotonic() - start < 0.7  #75 (line in Coconut source)
+    assert runPar((bind)(spawnP(lambda: slow(3)), get)) == 3  #76 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_par_runs_in_parallel)  #71 (line in Coconut source)
+
+
+def test_par_errors_among_threads() -> None:  #79 (line in Coconut source)
 # (a thread that has nothing to do with it, so that this isn't a deadlock)
-    done = threading.Event()  #60 (line in Coconut source)
-    threading.Thread(target=done.wait, daemon=True).start()  #61 (line in Coconut source)
+    done = threading.Event()  #81 (line in Coconut source)
+    threading.Thread(target=done.wait, daemon=True).start()  #82 (line in Coconut source)
 
-    def boom() -> T.Any:  #63 (line in Coconut source)
-        raise KeyError("boom")  #64 (line in Coconut source)
+    def boom() -> T.Any:  #84 (line in Coconut source)
+        raise KeyError("boom")  #85 (line in Coconut source)
 
 # the main thread waits for the fork that fails, or one of the others does
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(boom, None, lambda: {"T": lambda: T})  #63 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(boom, None, lambda: {"T": lambda: T})  #84 (line in Coconut source)
 
 
-    assert (isinstance)(raised(lambda: runPar((bind)(spawnP(boom), get))), KeyError)  #67 (line in Coconut source)
-    waiting = (bind)(new, (lambda ivar: (seqM)((seqM)(fork((bind)(get(ivar), (lambda _: pure(())))), spawnP(boom)), pure(1))))  #68 (line in Coconut source)
-    assert (isinstance)(raised(lambda: runPar(waiting)), KeyError)  #69 (line in Coconut source)
+    assert (isinstance)(raised(lambda: runPar((bind)(spawnP(boom), get))), KeyError)  #88 (line in Coconut source)
+    waiting = (bind)(new,  #89 (line in Coconut source)
+        (lambda ivar: (seqM)((seqM)(fork((bind)(get(ivar), (lambda _: pure(())))), spawnP(boom)), pure(1))))  #90 (line in Coconut source)
+    assert (isinstance)(raised(lambda: runPar(waiting)), KeyError)  #92 (line in Coconut source)
 # or the main thread does
-    failing = (bind)(new, (lambda ivar: (bind)((seqM)(fork((bind)(get(ivar), (lambda _: pure(())))), newFull(1)), _coconut_complex_partial(put, {1: 2}, 2, ()))))  #71 (line in Coconut source)
-    assert "already full" in str(raised(lambda: runPar(failing)))  #72 (line in Coconut source)
-    done.set()  #73 (line in Coconut source)
+    failing = (bind)(new,  #94 (line in Coconut source)
+        (lambda ivar: (bind)((seqM)(fork((bind)(get(ivar), (lambda _: pure(())))), newFull(1)), _coconut_complex_partial(put, {1: 2}, 2, ()))))  #95 (line in Coconut source)
+    assert "already full" in str(raised(lambda: runPar(failing)))  #99 (line in Coconut source)
+    done.set()  #100 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_par_errors_among_threads)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_par_errors_among_threads)  #79 (line in Coconut source)
 
 
-def test_par_errors() -> None:  #76 (line in Coconut source)
-    def boom() -> T.Any:  #77 (line in Coconut source)
-        raise KeyError("boom")  #78 (line in Coconut source)
+def test_par_errors() -> None:  #103 (line in Coconut source)
+    def boom() -> T.Any:  #104 (line in Coconut source)
+        raise KeyError("boom")  #105 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(boom, None, lambda: {"T": lambda: T})  #77 (line in Coconut source)
-
-
-    assert (isinstance)(raised(lambda: runPar((bind)(spawnP(boom), get))), KeyError)  #80 (line in Coconut source)
-    assert (isinstance)(raised(lambda: runPar((seqM)(spawnP(boom), pure(1)))), KeyError)  #81 (line in Coconut source)
-    def _coconut_lambda_builder_0():  #82 (line in Coconut source)
-        @_coconut_tco  #82 (line in Coconut source)
-        def _coconut_lambda_1(v: IVar):  #82 (line in Coconut source)
-            return _coconut_tail_call_of(put)(v, 2)  #82 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"IVar": lambda: IVar})  #82 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(boom, None, lambda: {"T": lambda: T})  #104 (line in Coconut source)
 
 
+    assert (isinstance)(raised(lambda: runPar((bind)(spawnP(boom), get))), KeyError)  #107 (line in Coconut source)
+    assert (isinstance)(raised(lambda: runPar((seqM)(spawnP(boom), pure(1)))), KeyError)  #108 (line in Coconut source)
+    def _coconut_lambda_builder_0():  #109 (line in Coconut source)
+        @_coconut_tco  #109 (line in Coconut source)
+        def _coconut_lambda_1(v: IVar):  #110 (line in Coconut source)
+            return _coconut_tail_call_of(put)(v, 2)  #110 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None,  #109 (line in Coconut source)
+            lambda: {"IVar": lambda: IVar})  #110 (line in Coconut source)
 
-        return _coconut_lambda_1  #83 (line in Coconut source)
-    assert "already full" in str(raised(lambda: runPar((bind)(newFull(1), (_coconut_lambda_builder_0())))))  #82 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_par_errors)  #76 (line in Coconut source)
+
+        return _coconut_lambda_1  #112 (line in Coconut source)
+    assert "already full" in str(  #109 (line in Coconut source)
+        raised(lambda: runPar((bind)(newFull(1), (_coconut_lambda_builder_0())))))  #110 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_par_errors)  #103 (line in Coconut source)

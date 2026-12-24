@@ -114,7 +114,10 @@ def array(values: Value[]) -> Value =
 # Encoding:
 
 
-data EncodeOptions(encodeOptionsStringStyle: StringStyle, encodeOptionsFormat: FormatOptions):
+data EncodeOptions(
+    encodeOptionsStringStyle: StringStyle,
+    encodeOptionsFormat: FormatOptions,
+):
     """
     data EncodeOptions
     -- how to write a value: make them from defaultEncodeOptions with setStringStyle and setFormat
@@ -122,7 +125,9 @@ data EncodeOptions(encodeOptionsStringStyle: StringStyle, encodeOptionsFormat: F
 
 
 #: defaultEncodeOptions :: EncodeOptions
-defaultEncodeOptions: EncodeOptions = EncodeOptions(defaultStringStyle, defaultFormatOptions)
+defaultEncodeOptions: EncodeOptions = EncodeOptions(
+    defaultStringStyle, defaultFormatOptions
+)
 
 
 def setStringStyle(style: StringStyle, options: EncodeOptions) -> EncodeOptions =
@@ -145,7 +150,9 @@ def encodeWith(options: EncodeOptions, x: T.Any) -> bytes =
     """
     encodeWith :: ToJSON a => EncodeOptions -> a -> ByteString
     """
-    emit(options.encodeOptionsFormat, objToStream(options.encodeOptionsStringStyle, x)).encode()
+    emit(
+        options.encodeOptionsFormat, objToStream(options.encodeOptionsStringStyle, x)
+    ).encode()
 
 
 def encode(x: T.Any) -> bytes =
@@ -173,10 +180,15 @@ def encodeFile(path: str, x: T.Any) -> IO[Unit] =
 # Decoding:
 
 
-def _without_warnings(result: _Result[T.Any]) -> Either[ParseException, T.Any] = result |> fmap$(.[1])
+def _without_warnings(
+    result: _Result[T.Any],
+) -> Either[ParseException, T.Any] = result |> fmap$(.[1])
 
 
-def decodeEither_[A](tp: TypeForm[A], document: bytes | str) -> Either[ParseException, A] =
+def decodeEither_[A](
+    tp: TypeForm[A],
+    document: bytes | str,
+) -> Either[ParseException, A] =
     """
     decodeEither' :: FromJSON a => ByteString -> Either ParseException a
     """
@@ -187,7 +199,10 @@ def decodeEither_[A](tp: TypeForm[A], document: bytes | str) -> Either[ParseExce
     )
 
 
-def decodeAllEither_[A](tp: TypeForm[A], document: bytes | str) -> Either[ParseException, T.List[A]] =
+def decodeAllEither_[A](
+    tp: TypeForm[A],
+    document: bytes | str,
+) -> Either[ParseException, T.List[A]] =
     """
     decodeAllEither' :: FromJSON a => ByteString -> Either ParseException [a]
     -- every document in a stream of them, with --- between them
@@ -245,7 +260,10 @@ def decodeFileEither[A](tp: TypeForm[A], path: str) -> IO[Either[ParseException,
     decodeFileWithWarnings(tp, path) |> fmap$(_without_warnings)
 
 
-def decodeAllFileEither[A](tp: TypeForm[A], path: str) -> IO[Either[ParseException, T.List[A]]] =
+def decodeAllFileEither[A](
+    tp: TypeForm[A],
+    path: str,
+) -> IO[Either[ParseException, T.List[A]]] =
     """
     decodeAllFileEither :: FromJSON a => FilePath -> IO (Either ParseException [a])
     """
@@ -309,7 +327,9 @@ def decodeFile[A](tp: TypeForm[A], path: str) -> IO[Maybe[A]] =
 case def _file_found:
     type(result: _Result[Either]) -> IO[Maybe[T.Any]]
     case(Left(err)) = throwIO(err)
-    case(Right((_, parsed))) = IO.__pure__(Just(parsed.x) if parsed `isinstance` Right else nothing)
+    case(Right((_, parsed))) = IO.__pure__(
+        Just(parsed.x) if parsed `isinstance` Right else nothing
+    )
 
 
 __all__ = [

@@ -38,12 +38,16 @@ def written_codes(sizes: int[], symbols: bytes) -> T.Mapping[int, str]:
     # (each is one more than the last, with zeros after it if it's longer)
     after = def ((code, length), longer) => (code + 1 << longer - length, longer)
     codes = scan(after, lengths, (-1, lengths[0]))$[1:]
-    return {symbol: f"{code:0{length}b}" for symbol, (code, length) in zip(symbols, codes)}
+    return {
+        symbol: f"{code:0{length}b}" for symbol, (code, length) in zip(symbols, codes)
+    }
 
 
 def at_quality(quality: int, table: int[]) -> T.List[int]:
     """What coefficients are divided by, for a quality up to 100. 50 is the table as it is."""
-    percent = 10000 if quality <= 0 else 5000 // quality if quality < 50 else 200 - 2 * quality
+    percent = (
+        10000 if quality <= 0 else 5000 // quality if quality < 50 else 200 - 2 * quality
+    )
     return [max(1, min(255, n * percent // 100)) for n in table]
 
 

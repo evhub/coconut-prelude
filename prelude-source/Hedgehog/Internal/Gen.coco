@@ -6,7 +6,15 @@ Gen.list is _list here).
 
 import typing as T
 
-from prelude.base.classes import Monadic, asActionOf, bind, \fmap, liftA2, liftIO, mappend
+from prelude.base.classes import (
+    Monadic,
+    asActionOf,
+    bind,
+    \fmap,
+    liftA2,
+    liftIO,
+    mappend,
+)
 from prelude.base.enum import fromEnum, maxBound, minBound, toEnum
 from prelude.base.foldable import sequence, toList
 from prelude.base.io import IO, putStr, unIO
@@ -17,7 +25,12 @@ from prelude.Control.Monad import filterM
 from prelude.Data.List.NonEmpty import NonEmpty, fromList as _to_non_empty
 from prelude.Data.Sequence import Seq
 from prelude.Hedgehog import Range as _Range
-from prelude.Hedgehog.Internal import Program as _P, Seed as _Seed, Shrink as _Shrink, Tree as _Tree
+from prelude.Hedgehog.Internal import (
+    Program as _P,
+    Seed as _Seed,
+    Shrink as _Shrink,
+    Tree as _Tree,
+)
 from prelude.Hedgehog.Internal.Seed import Seed
 from prelude.Hedgehog.Internal.Tree import Effect, Node
 from prelude.Hedgehog.Range import Range, Size
@@ -37,9 +50,13 @@ data GenT[M, A](program: _P.Program) from Monadic[A], Liftable:
 
     def __fmap__[B](self, func: A -> B) -> GenT[M, B] = GenT(_mapped(func, self.program))
 
-    def __ap__(self, other: T.Any) -> GenT = GenT(_applied(self.program, asGenT(other).program))
+    def __ap__(self, other: T.Any) -> GenT = GenT(
+        _applied(self.program, asGenT(other).program)
+    )
 
-    def __bind__[B](self, func: A -> GenT[M, B]) -> GenT[M, B] = GenT(_P.Bind(self.program, func, _program_of))
+    def __bind__[B](self, func: A -> GenT[M, B]) -> GenT[M, B] = GenT(
+        _P.Bind(self.program, func, _program_of)
+    )
 
     @staticmethod
     def __fail__(msg: str) -> GenT:
@@ -60,10 +77,14 @@ data GenT[M, A](program: _P.Program) from Monadic[A], Liftable:
     def __liftIO__(io: T.Any) -> GenT = GenT(_P.Lift(liftIO(io)))
 
     @staticmethod
-    def __controlT__(func: T.Any) -> GenT = GenT(_P.Control(run => func(_program_of ..> run)))
+    def __controlT__(func: T.Any) -> GenT = GenT(
+        _P.Control(run => func(_program_of ..> run))
+    )
 
     @staticmethod
-    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state.value) if state `isinstance` Node else nothing
+    def __resultT__(state: T.Any) -> Maybe[T.Any] = (
+        Just(state.value) if state `isinstance` Node else nothing
+    )
 
     def __hoist__(self, nat: T.Any -> T.Any) -> GenT = GenT(_hoisted(nat, self.program))
 
@@ -89,7 +110,9 @@ def _within(m: T.Any, example: T.Any) -> T.Any =
 
 
 def _hoisted(nat: T.Any -> T.Any, program: _P.Program) -> _P.Program =
-    _P.Control(run => nat(run(program)) `bind` (step => _Tree.lower(_Tree.hoistStep(nat, step))))
+    _P.Control(
+        run => nat(run(program)) `bind` (step => _Tree.lower(_Tree.hoistStep(nat, step)))
+    )
 
 
 data _Applied(steps: T.Tuple[T.Any, ...]):
@@ -99,22 +122,32 @@ data _Applied(steps: T.Tuple[T.Any, ...]):
     step is a function to apply to the result so far, or None to apply the
     result to the next value.
     """
-    def __call__(self, nodes: T.List[Node[T.Any]]) -> Node[T.Any] = _Tree.zipNodes(self.of_values, nodes)
+    def __call__(self, nodes: T.List[Node[T.Any]]) -> Node[T.Any] = _Tree.zipNodes(
+        self.of_values, nodes
+    )
 
     def of_values(self, vals: T.Any[]) -> T.Any =
         rest = iter(vals)
-        reduce((acc, func) => acc(next(rest)) if func is None else func(acc), self.steps, next(rest))
+        reduce(
+            (acc, func) => acc(next(rest)) if func is None else func(acc),
+            self.steps,
+            next(rest),
+        )
 
 
 case def _mapped:
     type(func: T.Any -> T.Any, program: _P.Program) -> _P.Program
-    case(func, _P.Collect(ms, _Applied(steps))) = _P.Collect(ms, _Applied(steps + (func,)))
+    case(func, _P.Collect(ms, _Applied(steps))) = _P.Collect(
+        ms, _Applied(steps + (func,))
+    )
     case(func, program) = _P.Map(program, func)
 
 
 case def _applied:
     type(func: _P.Program, arg: _P.Program) -> _P.Program
-    case(_P.Collect(ms, _Applied(steps)), arg) = _P.Collect((*ms, arg), _Applied(steps + (None,)))
+    case(_P.Collect(ms, _Applied(steps)), arg) = _P.Collect(
+        (*ms, arg), _Applied(steps + (None,))
+    )
     case(func, arg) = _P.Collect((func, arg), _Applied((None,)))
 
 
@@ -143,7 +176,9 @@ def runGenT(size: Size, seed: Seed, g: GenT[T.Any, T.Any]) -> T.Any =
 case def _without_effects:
     type(step: _Tree.Step[T.Any]) -> Node[T.Any]?
     case(Effect(_)):
-        raise TypeError("this generator has effects, so it can only be used with forAllT")
+        raise TypeError(
+            "this generator has effects, so it can only be used with forAllT"
+        )
     case(node) = node
 
 
@@ -317,7 +352,9 @@ def enum[A](lo: A, hi: A) -> Gen[A] =
     enum :: (MonadGen m, Enum a) => a -> a -> m a
     -- anything from lo to hi, shrinking towards lo
     """
-    integral(_Range.constant(fromEnum(lo), fromEnum(hi))) |> fmap$(n => toEnum(n, type(lo)))
+    integral(_Range.constant(fromEnum(lo), fromEnum(hi))) |> fmap$(
+        n => toEnum(n, type(lo))
+    )
 
 
 def enumBounded[A](tp: TypeForm[A]) -> Gen[A] =
@@ -428,7 +465,9 @@ def frequency[A](weighted: (int; Gen[A])$[]) -> Gen[A] =
 
 
 def recursive[A](
-    combine: T.List[Gen[A]] -> Gen[A], nonrecursive: Gen[A]$[], recursive_gens: () -> Gen[A]$[]
+    combine: T.List[Gen[A]] -> Gen[A],
+    nonrecursive: Gen[A]$[],
+    recursive_gens: () -> Gen[A]$[],
 ) -> Gen[A] =
     """
     recursive :: MonadGen m => ([m a] -> m a) -> [m a] -> [m a] -> m a
@@ -510,7 +549,9 @@ def maybe[A](g: Gen[A]) -> Gen[Maybe[A]] =
     maybe :: MonadGen m => m a -> m (Maybe a)
     -- mostly Justs, more so as the size grows
     """
-    sized(size => frequency([(2, constant(nothing)), (1 + size, asGenT(g).__fmap__(Just))]))
+    sized(
+        size => frequency([(2, constant(nothing)), (1 + size, asGenT(g).__fmap__(Just))])
+    )
 
 
 def either[A, B](g1: Gen[A], g2: Gen[B]) -> Gen[Either[A, B]] =
@@ -518,7 +559,11 @@ def either[A, B](g1: Gen[A], g2: Gen[B]) -> Gen[Either[A, B]] =
     either :: MonadGen m => m a -> m b -> m (Either a b)
     -- mostly Rights, more so as the size grows
     """
-    sized(size => frequency([(2, asGenT(g1).__fmap__(Left)), (1 + size, asGenT(g2).__fmap__(Right))]))
+    sized(
+        size => frequency(
+            [(2, asGenT(g1).__fmap__(Left)), (1 + size, asGenT(g2).__fmap__(Right))]
+        )
+    )
 
 
 def either_[A, B](g1: Gen[A], g2: Gen[B]) -> Gen[Either[A, B]] =
@@ -565,7 +610,8 @@ def _bytes(r: Range[int]) -> Gen[bytes] =
     -- half of the time, only lowercase letters
     """
     fmap(bytes, choice([
-        _list(r, integral(_Range.constant(ord("a"), ord("z")))), _list(r, integral(_Range.constant(0, 255))),
+        _list(r, integral(_Range.constant(ord("a"), ord("z")))),
+        _list(r, integral(_Range.constant(0, 255))),
     ]))
 
 
@@ -590,12 +636,20 @@ def _map[K, V](r: Range[int], g: Gen[(K; V)]) -> Gen[T.Mapping[K, V]] =
     """
     sized(size => ensure(
         (m => len(m) >= _Range.lowerBound(size, r)),
-        shrink(_Shrink.list_, integral_(r).__bind__(n => _unique_by_key(n, asGenT(g), {}, 0)))
+        shrink(
+            _Shrink.list_,
+            integral_(r).__bind__(n => _unique_by_key(n, asGenT(g), {}, 0)),
+        )
         .__bind__(_sequence).__fmap__(frozendict)
     ))
 
 
-def _unique_by_key(n: int, g: Gen[T.Any], found: T.Any, tries: int) -> Gen[T.List[Gen[T.Any]]] =
+def _unique_by_key(
+    n: int,
+    g: Gen[T.Any],
+    found: T.Any,
+    tries: int,
+) -> Gen[T.List[Gen[T.Any]]] =
     """Generators for n items with different keys, each already run (so all they do is shrink)."""
     constant(list(found.values())[:n]) if len(found) >= n else discard if tries > 100 else (
         _sequence([freeze(g)] * n).__bind__(items => _unique_by_key(
@@ -608,7 +662,9 @@ def _with_item(found: T.Any, item: (T.Any; T.Any), frozen: Gen[T.Any]) -> T.Any 
     found if item[0] in found else {**found, item[0]: frozen}
 
 
-def _sequence(gens: Gen[T.Any]$[]) -> Gen[T.Any] = sequence(list(gens)) `asActionOf` _nullGen
+def _sequence(gens: Gen[T.Any]$[]) -> Gen[T.Any] = (
+    sequence(list(gens)) `asActionOf` _nullGen
+)
 
 
 def _set[A](r: Range[int], g: Gen[A]) -> Gen[frozenset[A]] =
@@ -678,7 +734,12 @@ def subterm2[A](g1: Gen[A], g2: Gen[A], func: (A, A) -> A) -> Gen[A] =
     subtermM2(g1, g2, func ..> constant)
 
 
-def subtermM3[A](g1: Gen[A], g2: Gen[A], g3: Gen[A], func: (A, A, A) -> Gen[A]) -> Gen[A] =
+def subtermM3[A](
+    g1: Gen[A],
+    g2: Gen[A],
+    g3: Gen[A],
+    func: (A, A, A) -> Gen[A],
+) -> Gen[A] =
     """
     subtermM3 :: MonadGen m => m a -> m a -> m a -> (a -> a -> a -> m a) -> m a
     """
@@ -700,7 +761,10 @@ def subsequence[A](xs: A$[]) -> Gen[T.List[A]] =
     subsequence :: MonadGen m => [a] -> m [a]
     -- some of xs, in the same order
     """
-    shrink(_Shrink.list_, T.cast(T.Any, filterM(const(bool_), list(xs)) `asActionOf` _nullGen))
+    shrink(
+        _Shrink.list_,
+        T.cast(T.Any, filterM(const(bool_), list(xs)) `asActionOf` _nullGen),
+    )
 
 
 def subset[A](xs: T.AbstractSet[A]) -> Gen[frozenset[A]] =
@@ -721,7 +785,9 @@ def shuffle[A](xs: A$[]) -> Gen[T.List[A]] =
 
 def _shuffled(xs: T.Tuple[T.Any, ...], done: T.Any) -> Gen[T.List[T.Any]] =
     constant(done |> iterate$(.[1]) |> takewhile$(=> _ != ()) |> map$(.[0]) |> list |> reversed |> list) if not xs else (
-        integral(_Range.constant(0, len(xs) - 1)).__bind__(i => _shuffled(xs[:i] + xs[i + 1 :], (xs[i], done)))
+        integral(_Range.constant(0, len(xs) - 1)).__bind__(
+            i => _shuffled(xs[:i] + xs[i + 1 :], (xs[i], done))
+        )
     )
 
 
@@ -745,7 +811,9 @@ def sample[A](g: Gen[A]) -> IO[A] =
 
 def _sampled(g: Gen[T.Any], tries: int) -> T.Any:
     if tries <= 0:
-        raise ValueError("Hedgehog.Gen.sample: too many discards, could not generate a sample")
+        raise ValueError(
+            "Hedgehog.Gen.sample: too many discards, could not generate a sample"
+        )
     found = evalGen(30, unIO(_Seed.random), g)
     return found.x.value if found `isinstance` Just else _sampled(g, tries - 1)
 
@@ -768,7 +836,11 @@ def printWith(size: Size, seed: Seed, g: Gen[T.Any]) -> IO[Unit] =
 case def _outcome:
     type(found: Maybe[Node[T.Any]]) -> str
     case(Just(node)) = "\n".join([
-        "=== Outcome ===", show(node.value), "=== Shrinks ===", *[show(c.value) for c in _Tree.forced(node)], "",
+        "=== Outcome ===",
+        show(node.value),
+        "=== Shrinks ===",
+        *[show(c.value) for c in _Tree.forced(node)],
+        "",
     ])
     case(_) = "=== Outcome ===\n<discard>\n"
 

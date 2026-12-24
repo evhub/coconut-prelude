@@ -90,7 +90,9 @@ def _quotients(b: _Int, n: _Int) -> _Int$[] = takewhile((!=)$(0), iterate(-> _ /
 def _fixed(places: _Int, x: T.Any) -> str = showFFloat(Just(places), _to_float(x))("")
 
 
-def _shortest(x: T.Any) -> str = str(_int(x)) if x == _int(x) else showFFloat(nothing, _to_float(x))("")
+def _shortest(x: T.Any) -> str = (
+    str(_int(x)) if x == _int(x) else showFFloat(nothing, _to_float(x))("")
+)
 
 
 def fixed(places: _Int) -> Format =

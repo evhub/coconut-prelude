@@ -67,7 +67,16 @@ def arrowheadTriangle(theta: Angle) -> ArrowHT:
 
     def head(length: float, shaftWidth: float) -> (Path; Path):
         r = length / (1 + _math.cos(_math.pi - theta.radians))
-        return (alignL(toPath(polyTrail(PolygonOpts(PolyPolar([theta, theta * -2], [r] * 3), NoOrient())))), _nothing)
+        return (
+            alignL(
+                toPath(
+                    polyTrail(
+                        PolygonOpts(PolyPolar([theta, theta * -2], [r] * 3), NoOrient())
+                    )
+                )
+            ),
+            _nothing,
+        )
 
     return head
 
@@ -86,7 +95,9 @@ def arrowheadDart(theta: Angle) -> ArrowHT:
         dart_path = snugL(toPath(at(glueTrail(
             trailFromOffsets([t1, t2, reflectY(-t2), reflectY(-t1)])
         ), origin)))
-        return (scale(max(1, (length - joint) / 1.5), dart_path), _joint(joint, shaftWidth))
+        return (
+            scale(max(1, (length - joint) / 1.5), dart_path), _joint(joint, shaftWidth)
+        )
 
     return head
 
@@ -108,7 +119,9 @@ def arrowheadHalfDart(theta: Angle) -> ArrowHT:
             |> scale$(max(1, (length - joint) / 1.5))
             |> translateY$(-shaftWidth / 2)
             |> snugL,
-            _closed(trailFromOffsets([V2(-joint, 0), V2(0, shaftWidth)])) |> translateY$(-shaftWidth / 2) |> snugR,
+            _closed(trailFromOffsets([V2(-joint, 0), V2(0, shaftWidth)])) |> translateY$(
+                -shaftWidth / 2
+            ) |> snugR,
         )
 
     return head
@@ -130,7 +143,9 @@ def arrowheadSpike(theta: Angle) -> ArrowHT:
 
     def head(length: float, shaftWidth: float) -> (Path; Path):
         y = shaftWidth / 2
-        r = (a * length + _math.sqrt(max(1, length * length + (1 - a * a) * y * y))) / (a * a - 1)
+        r = (a * length + _math.sqrt(max(1, length * length + (1 - a * a) * y * y))) / (
+            a * a - 1
+        )
         phi = Angle(_math.asin(max(-1, min(1, y / r))))
         joint = (
             _closed(arcT(Direction(angleV(-phi)), phi * 2))
@@ -150,12 +165,16 @@ def arrowheadThorn(theta: Angle) -> ArrowHT:
     v = angleV(theta)
     t = v - V2(-0.5, 0)
     psi = _math.pi - _get_theta(-t).radians
-    top = closeTrail(trailFromSegments([bezier3(unit_X, unit_X + v, unit_X + v), straight(-t)]))
+    top = closeTrail(
+        trailFromSegments([bezier3(unit_X, unit_X + v, unit_X + v), straight(-t)])
+    )
     thorn_path = snugL(_symmetric(top))
 
     def head(length: float, shaftWidth: float) -> (Path; Path):
         joint = shaftWidth / (2 * _math.tan(psi))
-        return (scale(max(1, (length - joint) / 1.5), thorn_path), _joint(joint, shaftWidth))
+        return (
+            scale(max(1, (length - joint) / 1.5), thorn_path), _joint(joint, shaftWidth)
+        )
 
     return head
 
@@ -205,7 +224,9 @@ def arrowtailBlock(theta: Angle) -> ArrowHT:
     -- a rectangle
     """
     height = 2 * abs(_math.sin(theta.radians))
-    return (length, shaftWidth) => (alignR(toPath(rect(length, length * height))), _nothing)
+    return (length, shaftWidth) => (
+        alignR(toPath(rect(length, length * height))), _nothing
+    )
 
 
 def arrowtailQuill(theta: Angle) -> ArrowHT:
@@ -215,7 +236,15 @@ def arrowtailQuill(theta: Angle) -> ArrowHT:
     """
     upper = angleV(theta) * 0.5
     start = V2(0.5, 0)
-    corners = [start, upper + V2(5 / 8, 0), upper, V2(-0.1, 0), reflectY(upper), reflectY(upper) + V2(5 / 8, 0), start]
+    corners = [
+        start,
+        upper + V2(5 / 8, 0),
+        upper,
+        V2(-0.1, 0),
+        reflectY(upper),
+        reflectY(upper) + V2(5 / 8, 0),
+        start,
+    ]
     _, v1, _, _, _, v5, _ = corners
 
     def tail(length: float, shaftWidth: float) -> (Path; Path):
@@ -226,7 +255,15 @@ def arrowtailQuill(theta: Angle) -> ArrowHT:
         )
         s = 1 - shaftWidth / (v1.y - v5.y)
         above, below = start + V2(0, shaftWidth / 2), start - V2(0, shaftWidth / 2)
-        joint = [start, above, v1 - (v1 - start) * s, start, v5 - (v5 - start) * s, below, start]
+        joint = [
+            start,
+            above,
+            v1 - (v1 - start) * s,
+            start,
+            v5 - (v5 - start) * s,
+            below,
+            start,
+        ]
         return (path, _closed(trailFromVertices(map(P, joint))))
 
     return tail

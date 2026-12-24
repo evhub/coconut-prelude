@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2756c228
+# __coconut_hash__ = 0xa4098747
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Effectful/Labeled/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -183,42 +183,43 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(runLabeled)  #34 (line in Cocon
 
 
 def _relabeled(label: T.Any, outside: Env, inside: Env) -> Env:  #42 (line in Coconut source)
-    return _coconut_frozendict({**outside, **{(label, key): x for key, x in inside.items() if outside.get(key) is not x}})  #43 (line in Coconut source)
+    return _coconut_frozendict({**outside,  #43 (line in Coconut source)
+        **{(label, key): x for key, x in inside.items() if outside.get(key) is not x}})  #45 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_relabeled)  #42 (line in Coconut source)
 
 
-@_coconut_tco  #46 (line in Coconut source)
-def labeled(label: T.Any, m: Action[T.Any]) -> Eff[T.Any]:  #46 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def labeled(label: T.Any, m: Action[T.Any]) -> Eff[T.Any]:  #49 (line in Coconut source)
     """
     labeled :: (HasCallStack, Labeled label e :> es) => Eff (e : es) a -> Eff es a
     -- runs an action with the effects that have a label, as if they didn't
-    """  #50 (line in Coconut source)
-    return _coconut_tail_call_of(changingEnv)(lambda env: _coconut_frozendict({**env, **_labeled(label, env)}), m)  #51 (line in Coconut source)
+    """  #53 (line in Coconut source)
+    return _coconut_tail_call_of(changingEnv)(lambda env: _coconut_frozendict({**env, **_labeled(label, env)}), m)  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(labeled)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(labeled)  #49 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def _labeled(label: T.Any, env: Env) -> T.Mapping[T.Any, T.Any]:  #54 (line in Coconut source)
-    if TYPE_CHECKING:  #55 (line in Coconut source)
-        return {key[1]: x for key, x in env.items() if (isinstance)(key, tuple) and key[0] == label} or error(  #55 (line in Coconut source)
-            f"There is no handler labeled {label!r} in the context")  #56 (line in Coconut source)
-    else:  #55 (line in Coconut source)
-        _coconut_tail_operand_0 = {key[1]: x for key, x in env.items() if (isinstance)(key, tuple) and key[0] == label}  #55 (line in Coconut source)
-        if _coconut_tail_operand_0:  #55 (line in Coconut source)
-            return _coconut_tail_operand_0  #55 (line in Coconut source)
-        return _coconut_tail_call_of(error)(  #55 (line in Coconut source)
-            f"There is no handler labeled {label!r} in the context")  #56 (line in Coconut source)
+@_coconut_tco  #57 (line in Coconut source)
+def _labeled(label: T.Any, env: Env) -> T.Mapping[T.Any, T.Any]:  #57 (line in Coconut source)
+    if TYPE_CHECKING:  #58 (line in Coconut source)
+        return {key[1]: x for key, x in env.items() if (isinstance)(key, tuple) and key[0] == label} or error(  #58 (line in Coconut source)
+            f"There is no handler labeled {label!r} in the context")  #59 (line in Coconut source)
+    else:  #58 (line in Coconut source)
+        _coconut_tail_operand_0 = {key[1]: x for key, x in env.items() if (isinstance)(key, tuple) and key[0] == label}  #58 (line in Coconut source)
+        if _coconut_tail_operand_0:  #58 (line in Coconut source)
+            return _coconut_tail_operand_0  #58 (line in Coconut source)
+        return _coconut_tail_call_of(error)(  #58 (line in Coconut source)
+            f"There is no handler labeled {label!r} in the context")  #59 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_labeled)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_labeled)  #57 (line in Coconut source)
 
 
-__all__ = [  #60 (line in Coconut source)
-    "Labeled",  #61 (line in Coconut source)
-    "runLabeled",  #62 (line in Coconut source)
-    "labeled"]  #63 (line in Coconut source)
+__all__ = [  #63 (line in Coconut source)
+    "Labeled",  #64 (line in Coconut source)
+    "runLabeled",  #65 (line in Coconut source)
+    "labeled"]  #66 (line in Coconut source)

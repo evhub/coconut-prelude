@@ -42,4 +42,10 @@ def modifyMaxShrinks(func: int -> int, *specs: Spec) -> Spec =
     modifyArgs(args => args._replace(maxShrinks=func(args.maxShrinks)), *specs)
 
 
-__all__ = ["modifyArgs", "modifyMaxSuccess", "modifyMaxDiscardRatio", "modifyMaxSize", "modifyMaxShrinks"]
+__all__ = [
+    "modifyArgs",
+    "modifyMaxSuccess",
+    "modifyMaxDiscardRatio",
+    "modifyMaxSize",
+    "modifyMaxShrinks",
+]

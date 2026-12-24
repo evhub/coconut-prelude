@@ -48,7 +48,14 @@ def lookupReference[A](tp: type[A], name: str, refs: ReferenceMap) -> Maybe[A] =
     lookupReference :: Typeable a => Text -> ReferenceMap -> Maybe a
     -- the first value of type tp
     """
-    next((Just(x) for x in refs.unReferenceMap.get(_normal(name), ()) if x `isinstance` tp), nothing)
+    next(
+        (
+            Just(x)
+            for x in refs.unReferenceMap.get(_normal(name), ())
+            if x `isinstance` tp
+        ),
+        nothing,
+    )
 
 
 __all__ = [

@@ -49,17 +49,30 @@ union ClockSkew:
 
 
 _digits: T.Dict[T.Any, int] = {OTP4: 4, OTP5: 5, OTP6: 6, OTP7: 7, OTP8: 8, OTP9: 9}
-_steps: T.Dict[T.Any, int] = {NoSkew: 0, OneStep: 1, TwoSteps: 2, ThreeSteps: 3, FourSteps: 4}
+_steps: T.Dict[T.Any, int] = {
+    NoSkew: 0, OneStep: 1, TwoSteps: 2, ThreeSteps: 3, FourSteps: 4
+}
 
 
-data TOTPParams(algorithm: HashAlgorithm, start: OTPTime, step: int, digits: OTPDigits, skew: ClockSkew):
+data TOTPParams(
+    algorithm: HashAlgorithm,
+    start: OTPTime,
+    step: int,
+    digits: OTPDigits,
+    skew: ClockSkew,
+):
     """
     data TOTPParams h
     -- see mkTOTPParams
     """
 
 
-def hotp(alg: HashAlgorithm, digits: OTPDigits, key: ByteArrayAccess, counter: int) -> OTP =
+def hotp(
+    alg: HashAlgorithm,
+    digits: OTPDigits,
+    key: ByteArrayAccess,
+    counter: int,
+) -> OTP =
     """
     hotp :: (HashAlgorithm hash, ByteArrayAccess key) => hash -> OTPDigits -> key -> Word64 -> OTP
     -- the password for a counter, that both sides have to keep
@@ -82,7 +95,11 @@ def resynchronize(
         at = hotp$(alg, digits, key)
         first, others = passwords
         starts = [i for i in range(counter, counter + window + 1) if at(i) == first][:1]
-        ends = [i + 1 + len(others) for i in starts if [at(i + 1 + j) for j in range(len(others))] == list(others)]
+        ends = [
+            i + 1 + len(others)
+            for i in starts
+            if [at(i + 1 + j) for j in range(len(others))] == list(others)
+        ]
         found = Just(ends[0]) if ends else nothing
 
 
@@ -92,11 +109,19 @@ case def mkTOTPParams:
     -- a new password every step seconds (30 is usual), counting from start (0)
     """
     type(
-        alg: HashAlgorithm, start: OTPTime, step: int, digits: OTPDigits, skew: ClockSkew
+        alg: HashAlgorithm,
+        start: OTPTime,
+        step: int,
+        digits: OTPDigits,
+        skew: ClockSkew,
     ) -> Either[str, TOTPParams]
     case(_, _, step, _, _ if step <= 0) = Left("Time step must be greater than zero")
-    case(_, _, step, _, _ if step > 300) = Left("Time step cannot be greater than 300 seconds")
-    case(alg, start, step, digits, skew) = Right(TOTPParams(alg, start, step, digits, skew))
+    case(_, _, step, _, _ if step > 300) = Left(
+        "Time step cannot be greater than 300 seconds"
+    )
+    case(alg, start, step, digits, skew) = Right(
+        TOTPParams(alg, start, step, digits, skew)
+    )
 
 
 #: defaultTOTPParams :: TOTPParams SHA1
@@ -112,7 +137,12 @@ def totp(params: TOTPParams, key: ByteArrayAccess, now: OTPTime) -> OTP =
     hotp(params.algorithm, params.digits, key, (now - params.start) // params.step)
 
 
-def totpVerify(params: TOTPParams, key: ByteArrayAccess, now: OTPTime, otp: OTP) -> bool =
+def totpVerify(
+    params: TOTPParams,
+    key: ByteArrayAccess,
+    now: OTPTime,
+    otp: OTP,
+) -> bool =
     """
     totpVerify :: (HashAlgorithm hash, ByteArrayAccess key) => TOTPParams hash -> key -> OTPTime -> OTP -> Bool
     """

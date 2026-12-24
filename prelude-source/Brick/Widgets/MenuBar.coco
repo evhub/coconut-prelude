@@ -16,7 +16,13 @@ from prelude.Brick.Types.EventM import EventM
 from prelude.Brick.Types.Internal import BrickEvent, MouseDown, VtyEvent, Widget
 from prelude.Brick.Widgets.Core import Max, Pad, hBox, padLeft, padRight, withDefAttr
 from prelude.Brick.Widgets.Menu import (
-    LeftToRight, Menu, MenuOrientation, MenuRegion, MenuTitle, closeMenu, handleMenuEvent,
+    LeftToRight,
+    Menu,
+    MenuOrientation,
+    MenuRegion,
+    MenuTitle,
+    closeMenu,
+    handleMenuEvent,
     menuTitleAttr, openMenu, renderMenu, setMenuOrientation,
 )
 from prelude.Control.Lens.At import ix
@@ -27,7 +33,10 @@ from prelude.Control.Lens.Type import Lens
 from prelude.Graphics.Vty.Input.Events import EvKey, KLeft, KRight
 
 
-data MenuBar[S, N, K](menuBarOrientation: MenuOrientation, menuBarMenus: T.Tuple[Menu[S, N, K], ...]):
+data MenuBar[S, N, K](
+    menuBarOrientation: MenuOrientation,
+    menuBarMenus: T.Tuple[Menu[S, N, K], ...],
+):
     """data MenuBar s n k"""
 
 
@@ -42,7 +51,9 @@ def newMenuBar[S, N, K](menus: Menu[S, N, K]$[]) -> MenuBar[S, N, K]:
     if not entries:
         raise ValueError("newMenuBar requires a non-empty list")
     if len({m.menuTitleName for m in entries}) < len(entries):
-        raise ValueError("newMenuBar: all menus must use unique resource name constructors")
+        raise ValueError(
+            "newMenuBar: all menus must use unique resource name constructors"
+        )
     return MenuBar(LeftToRight(), entries)
 
 
@@ -63,32 +74,55 @@ def closeAllMenus[S, N, K](bar: MenuBar[S, N, K]) -> MenuBar[S, N, K] =
 def openMenuAtIndex[S, N, K](index: int, bar: MenuBar[S, N, K]) -> MenuBar[S, N, K] =
     """openMenuAtIndex :: Int -> MenuBar s n k -> MenuBar s n k -- and closes the others"""
     bar._replace(menuBarMenus=tuple(
-        openMenu(m) if i == index else m for i, m in enumerate(closeAllMenus(bar).menuBarMenus)
+        openMenu(m) if i == index else m
+        for i, m in enumerate(closeAllMenus(bar).menuBarMenus)
     ))
 
 
 def toggleMenuAtIndex[S, N, K](index: int, bar: MenuBar[S, N, K]) -> MenuBar[S, N, K] =
     """toggleMenuAtIndex :: Int -> MenuBar s n k -> MenuBar s n k"""
-    closeAllMenus(bar) if _open_index(bar) == Just(index) else openMenuAtIndex(index, bar)
+    (
+        closeAllMenus(bar)
+        if _open_index(bar) == Just(index)
+        else openMenuAtIndex(index, bar)
+    )
 
 
 def _with_name[S, N, K](
-    func: (int, MenuBar[S, N, K]) -> MenuBar[S, N, K], make_name: MenuRegion -> N, bar: MenuBar[S, N, K]
+    func: (int, MenuBar[S, N, K]) -> MenuBar[S, N, K],
+    make_name: MenuRegion -> N,
+    bar: MenuBar[S, N, K],
 ) -> MenuBar[S, N, K] =
-    next((func(i, bar) for i, m in enumerate(bar.menuBarMenus) if m.menuTitleName == make_name(MenuTitle())), bar)
+    next(
+        (
+            func(i, bar)
+            for i, m in enumerate(bar.menuBarMenus)
+            if m.menuTitleName == make_name(MenuTitle())
+        ),
+        bar,
+    )
 
 
-def openNamedMenu[S, N, K](make_name: MenuRegion -> N, bar: MenuBar[S, N, K]) -> MenuBar[S, N, K] =
+def openNamedMenu[S, N, K](
+    make_name: MenuRegion -> N,
+    bar: MenuBar[S, N, K],
+) -> MenuBar[S, N, K] =
     """openNamedMenu :: Eq n => (MenuRegion -> n) -> MenuBar s n k -> MenuBar s n k -- the one made with this"""
     _with_name(openMenuAtIndex, make_name, bar)
 
 
-def toggleNamedMenu[S, N, K](make_name: MenuRegion -> N, bar: MenuBar[S, N, K]) -> MenuBar[S, N, K] =
+def toggleNamedMenu[S, N, K](
+    make_name: MenuRegion -> N,
+    bar: MenuBar[S, N, K],
+) -> MenuBar[S, N, K] =
     """toggleNamedMenu :: Eq n => (MenuRegion -> n) -> MenuBar s n k -> MenuBar s n k"""
     _with_name(toggleMenuAtIndex, make_name, bar)
 
 
-def setMenuBarOrientation[S, N, K](orientation: MenuOrientation, bar: MenuBar[S, N, K]) -> MenuBar[S, N, K] =
+def setMenuBarOrientation[S, N, K](
+    orientation: MenuOrientation,
+    bar: MenuBar[S, N, K],
+) -> MenuBar[S, N, K] =
     """setMenuBarOrientation :: MenuOrientation -> MenuBar s n k -> MenuBar s n k"""
     MenuBar(orientation, tuple(map(setMenuOrientation$(orientation), bar.menuBarMenus)))
 
@@ -102,7 +136,10 @@ def renderMenuBar[S, N](state: S, bar: MenuBar[S, N, T.Any]) -> Widget[N] =
 
 
 @do
-async def handleMenuBarEvent(which: Lens, event: BrickEvent[T.Any, T.Any]) -> EventM[T.Any, T.Any, bool]:
+async def handleMenuBarEvent(
+    which: Lens,
+    event: BrickEvent[T.Any, T.Any],
+) -> EventM[T.Any, T.Any, bool]:
     """
     handleMenuBarEvent :: Eq n => Lens' s (MenuBar s n k) -> BrickEvent n e -> EventM n s Bool
     -- gives if there was anything to do
@@ -115,7 +152,9 @@ async def handleMenuBarEvent(which: Lens, event: BrickEvent[T.Any, T.Any]) -> Ev
                 await modifying(which, _step$(-1 if key == KLeft() else 1))
             return pure(True)
         case MouseDown(name, _, _, _):
-            clicked = [i for i, m in enumerate(bar.menuBarMenus) if m.menuTitleName == name]
+            clicked = [
+                i for i, m in enumerate(bar.menuBarMenus) if m.menuTitleName == name
+            ]
             if not clicked:
                 return _in_open_menu(which, bar, event)
             if not bar.menuBarMenus[clicked[0]].menuIsOpen:
@@ -126,7 +165,9 @@ async def handleMenuBarEvent(which: Lens, event: BrickEvent[T.Any, T.Any]) -> Ev
 
 
 def _in_open_menu(
-    which: Lens, bar: MenuBar[T.Any, T.Any, T.Any], event: BrickEvent[T.Any, T.Any]
+    which: Lens,
+    bar: MenuBar[T.Any, T.Any, T.Any],
+    event: BrickEvent[T.Any, T.Any],
 ) -> EventM[T.Any, T.Any, bool] =
     match _open_index(bar):
         case Just(i) = handleMenuEvent(which .. field("menuBarMenus") .. ix(i), event)

@@ -51,7 +51,11 @@ from prelude.Network.Socket import (
 # Servers:
 
 
-def runTCPServer(host: Maybe[HostName], port: ServiceName, server: Socket -> IO[T.Any]) -> IO[Unit] =
+def runTCPServer(
+    host: Maybe[HostName],
+    port: ServiceName,
+    server: Socket -> IO[T.Any],
+) -> IO[Unit] =
     """
     runTCPServer :: Maybe HostName -> ServiceName -> (Socket -> IO a) -> IO ()
     -- runs the server on each connection, in a thread of its own, until this
@@ -61,7 +65,10 @@ def runTCPServer(host: Maybe[HostName], port: ServiceName, server: Socket -> IO[
 
 
 def runTCPServerWithSettings(
-    settings: ServerSettings, host: Maybe[HostName], port: ServiceName, server: Socket -> IO[T.Any],
+    settings: ServerSettings,
+    host: Maybe[HostName],
+    port: ServiceName,
+    server: Socket -> IO[T.Any],
 ) -> IO[Unit] =
     """
     runTCPServerWithSettings :: ServerSettings -> Maybe HostName -> ServiceName -> (Socket -> IO a) -> IO ()
@@ -69,7 +76,9 @@ def runTCPServerWithSettings(
     --  given is run, when the connections have ended)
     """
     resolve(Stream, host, port, [AI_PASSIVE()]).__bind__(info => (
-        bracket(openTCPServerSocket(info), close, s => _serve(settings, close(s), s, server))
+        bracket(
+            openTCPServerSocket(info), close, s => _serve(settings, close(s), s, server)
+        )
     ))
 
 
@@ -81,25 +90,40 @@ def runTCPServerWithSocket(s: Socket, server: Socket -> IO[T.Any]) -> IO[Unit] =
     runTCPServerWithSocketAndSettings(defaultServerSettings, s, server)
 
 
-def runTCPServerWithSocketAndSettings(settings: ServerSettings, s: Socket, server: Socket -> IO[T.Any]) -> IO[Unit] =
+def runTCPServerWithSocketAndSettings(
+    settings: ServerSettings,
+    s: Socket,
+    server: Socket -> IO[T.Any],
+) -> IO[Unit] =
     """
     runTCPServerWithSocketAndSettings :: ServerSettings -> Socket -> (Socket -> IO a) -> IO ()
     """
     _serve(settings, IO.__pure__(()), s, server)
 
 
-def _serve(settings: ServerSettings, stopped: IO[Unit], s: Socket, server: Socket -> IO[T.Any]) -> IO[Unit]:
+def _serve(
+    settings: ServerSettings,
+    stopped: IO[Unit],
+    s: Socket,
+    server: Socket -> IO[T.Any],
+) -> IO[Unit]:
     @do
     async def served() -> IO[Unit]:
         stop = await stopper(settings)
         conns = await newConnections
-        return stopConnectionsAfter(settings, conns, _accept_all(settings, conns, stop, s, server) `seqM` stopped)
+        return stopConnectionsAfter(
+            settings, conns, _accept_all(settings, conns, stop, s, server) `seqM` stopped
+        )
 
     return served()
 
 
 def _accept_all(
-    settings: ServerSettings, conns: Connections, stop: STM[Unit], s: Socket, server: Socket -> IO[T.Any],
+    settings: ServerSettings,
+    conns: Connections,
+    stop: STM[Unit],
+    s: Socket,
+    server: Socket -> IO[T.Any],
 ) -> IO[Unit]:
     # (masked, since a socket would never be closed if something were thrown
     # before its thread has it; waiting can still be interrupted)
@@ -114,7 +138,9 @@ def _accept_all(
                 )
 
     return mask(_ => one()).__bind__(
-        more => _accept_all(settings, conns, stop, s, server) if more else IO.__pure__(())
+        more => _accept_all(settings, conns, stop, s, server) if more else IO.__pure__(
+            ()
+        )
     )
 
 
@@ -136,7 +162,11 @@ data Settings(
 defaultSettings: Settings = Settings()
 
 
-def runTCPClient[A](host: HostName, port: ServiceName, client: Socket -> IO[A]) -> IO[A] =
+def runTCPClient[A](
+    host: HostName,
+    port: ServiceName,
+    client: Socket -> IO[A],
+) -> IO[A] =
     """
     runTCPClient :: HostName -> ServiceName -> (Socket -> IO a) -> IO a
     -- the client's result, with a connection that's closed after it
@@ -145,7 +175,10 @@ def runTCPClient[A](host: HostName, port: ServiceName, client: Socket -> IO[A]) 
 
 
 def runTCPClientWithSettings[A](
-    settings: Settings, host: HostName, port: ServiceName, client: Socket -> IO[A],
+    settings: Settings,
+    host: HostName,
+    port: ServiceName,
+    client: Socket -> IO[A],
 ) -> IO[A] =
     """
     runTCPClientWithSettings :: Settings -> HostName -> ServiceName -> (Socket -> IO a) -> IO a

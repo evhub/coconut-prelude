@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa92e6abd
+# __coconut_hash__ = 0xbc45d1f2
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Diagrams/Attributes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -114,21 +114,21 @@ from prelude.Diagrams.Core.Measure import globalM  #16 (line in Coconut source)
 from prelude.Diagrams.Core.Measure import local  #16 (line in Coconut source)
 from prelude.Diagrams.Core.Measure import normalized  #16 (line in Coconut source)
 from prelude.Diagrams.Core.Measure import output  #16 (line in Coconut source)
-from prelude.Diagrams.Core.Style import applyAttr  #17 (line in Coconut source)
-from prelude.Diagrams.Core.Style import applyMAttr  #17 (line in Coconut source)
-from prelude.Diagrams.Core.Style import atAttr  #17 (line in Coconut source)
-from prelude.Diagrams.Core.Style import atMAttr  #17 (line in Coconut source)
+from prelude.Diagrams.Core.Style import applyAttr  #25 (line in Coconut source)
+from prelude.Diagrams.Core.Style import applyMAttr  #25 (line in Coconut source)
+from prelude.Diagrams.Core.Style import atAttr  #25 (line in Coconut source)
+from prelude.Diagrams.Core.Style import atMAttr  #25 (line in Coconut source)
 
 
-class Innermost():  #20 (line in Coconut source)
+class Innermost():  #28 (line in Coconut source)
     """
     An attribute whose <> is the second one, as with Haskell's Last (an
     addition of the prelude).
-    """  #24 (line in Coconut source)
-    __slots__ = ()  #25 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    __slots__ = ()  #33 (line in Coconut source)
 
-    def __mappend__(self, other: T.Any) -> T.Any:  #27 (line in Coconut source)
-        return other  #27 (line in Coconut source)
+    def __mappend__(self, other: T.Any) -> T.Any:  #35 (line in Coconut source)
+        return other  #35 (line in Coconut source)
 
 
 # line widths:
@@ -136,409 +136,376 @@ class Innermost():  #20 (line in Coconut source)
 
 #: none, ultraThin, veryThin, thin, medium, thick, veryThick, ultraThick :: Measure n
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #27 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #35 (line in Coconut source)
 
-none: Measure = output(0)  #34 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #34 (line in Coconut source)
-ultraThin: Measure = (atLeast)(normalized(0.0005), output(0.5))  #35 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #35 (line in Coconut source)
-veryThin: Measure = (atLeast)(normalized(0.001), output(0.5))  #36 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #36 (line in Coconut source)
-thin: Measure = (atLeast)(normalized(0.002), output(0.5))  #37 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #37 (line in Coconut source)
-medium: Measure = (atLeast)(normalized(0.004), output(0.5))  #38 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #38 (line in Coconut source)
-thick: Measure = (atLeast)(normalized(0.0075), output(0.5))  #39 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #39 (line in Coconut source)
-veryThick: Measure = (atLeast)(normalized(0.01), output(0.5))  #40 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #40 (line in Coconut source)
-ultraThick: Measure = (atLeast)(normalized(0.02), output(0.5))  #41 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #41 (line in Coconut source)
+none: Measure = output(0)  #42 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #42 (line in Coconut source)
+ultraThin: Measure = (atLeast)(normalized(0.0005), output(0.5))  #43 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #43 (line in Coconut source)
+veryThin: Measure = (atLeast)(normalized(0.001), output(0.5))  #44 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #44 (line in Coconut source)
+thin: Measure = (atLeast)(normalized(0.002), output(0.5))  #45 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #45 (line in Coconut source)
+medium: Measure = (atLeast)(normalized(0.004), output(0.5))  #46 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #46 (line in Coconut source)
+thick: Measure = (atLeast)(normalized(0.0075), output(0.5))  #47 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #47 (line in Coconut source)
+veryThick: Measure = (atLeast)(normalized(0.01), output(0.5))  #48 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #48 (line in Coconut source)
+ultraThick: Measure = (atLeast)(normalized(0.02), output(0.5))  #49 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #49 (line in Coconut source)
 
 #: tiny, verySmall, small, normal, large, veryLarge, huge :: Measure n
 #: -- for the size of text, or the heads of arrows
-tiny: Measure = normalized(0.01)  #45 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #45 (line in Coconut source)
-verySmall: Measure = normalized(0.015)  #46 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #46 (line in Coconut source)
-small: Measure = normalized(0.023)  #47 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #47 (line in Coconut source)
-normal: Measure = normalized(0.035)  #48 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #48 (line in Coconut source)
-large: Measure = normalized(0.05)  #49 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #49 (line in Coconut source)
-veryLarge: Measure = normalized(0.07)  #50 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #50 (line in Coconut source)
-huge: Measure = normalized(0.1)  #51 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
+tiny: Measure = normalized(0.01)  #53 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #53 (line in Coconut source)
+verySmall: Measure = normalized(0.015)  #54 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #54 (line in Coconut source)
+small: Measure = normalized(0.023)  #55 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #55 (line in Coconut source)
+normal: Measure = normalized(0.035)  #56 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #56 (line in Coconut source)
+large: Measure = normalized(0.05)  #57 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #57 (line in Coconut source)
+veryLarge: Measure = normalized(0.07)  #58 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #58 (line in Coconut source)
+huge: Measure = normalized(0.1)  #59 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #59 (line in Coconut source)
 
 
-class LineWidth(_coconut.typing.NamedTuple("LineWidth", [("getLineWidth", 'float')]), Innermost):  #54 (line in Coconut source)
+class LineWidth(_coconut.typing.NamedTuple("LineWidth", [("getLineWidth", 'float')]), Innermost):  #62 (line in Coconut source)
     """
     newtype LineWidth n = LineWidth (Last n)
-    """  #57 (line in Coconut source)
+    """  #65 (line in Coconut source)
 
 
-    __slots__ = ()  #54 (line in Coconut source)
-    _coconut_is_data = True  #54 (line in Coconut source)
-    __match_args__ = ('getLineWidth',)  #54 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #54 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #54 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #54 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #54 (line in Coconut source)
-    def __eq__(self, other):  #54 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #54 (line in Coconut source)
-    def __hash__(self):  #54 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #54 (line in Coconut source)
-    if not TYPE_CHECKING:  #54 (line in Coconut source)
-        getLineWidth: float  #54 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #54 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #54 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #54 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #54 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #54 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getLineWidth,) = _coconut.data_field_getters(1)  #54 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #54 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getLineWidth',))  #54 (line in Coconut source)
+    __slots__ = ()  #62 (line in Coconut source)
+    _coconut_is_data = True  #62 (line in Coconut source)
+    __match_args__ = ('getLineWidth',)  #62 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #62 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #62 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #62 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #62 (line in Coconut source)
+    def __eq__(self, other):  #62 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #62 (line in Coconut source)
+    def __hash__(self):  #62 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #62 (line in Coconut source)
+    if not TYPE_CHECKING:  #62 (line in Coconut source)
+        getLineWidth: float  #62 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #62 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #62 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #62 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #62 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #62 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getLineWidth,) = _coconut.data_field_getters(1)  #62 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #62 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getLineWidth',))  #62 (line in Coconut source)
 
-def getLineWidth(width: LineWidth) -> float:  #60 (line in Coconut source)
+def getLineWidth(width: LineWidth) -> float:  #68 (line in Coconut source)
     """
     getLineWidth :: LineWidth n -> n
-    """  #63 (line in Coconut source)
-    return width.getLineWidth  #64 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return width.getLineWidth  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getLineWidth)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getLineWidth)  #68 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #67 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #75 (line in Coconut source)
 
-@_coconut_tco  #67 (line in Coconut source)
-def lineWidth(width: Measure, x: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #67 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def lineWidth(width: Measure, x: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #75 (line in Coconut source)
     """
     lineWidth :: HasStyle a => Measure n -> a -> a
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(applyMAttr)(LineWidth, width.__fmap__(LineWidth), x)  #71 (line in Coconut source)
+    """  #78 (line in Coconut source)
+    return _coconut_tail_call_of(applyMAttr)(LineWidth, width.__fmap__(LineWidth), x)  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineWidth)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineWidth)  #75 (line in Coconut source)
 
 
-lw = lineWidth  #74 (line in Coconut source)
+lw = lineWidth  #82 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #85 (line in Coconut source)
 
-@_coconut_tco  #77 (line in Coconut source)
-def lwG(width: float, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #77 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def lwG(width: float, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #85 (line in Coconut source)
     """
     lwG :: HasStyle a => n -> a -> a
     -- in units of the whole diagram
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call_of(lineWidth)(globalM(width), x)  #82 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call_of(lineWidth)(globalM(width), x)  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lwG)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lwG)  #85 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #85 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #93 (line in Coconut source)
 
-@_coconut_tco  #85 (line in Coconut source)
-def lwN(width: float, x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #85 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def lwN(width: float, x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #93 (line in Coconut source)
     """
     lwN :: HasStyle a => n -> a -> a
     -- as a share of the size of the whole diagram
-    """  #89 (line in Coconut source)
-    return _coconut_tail_call_of(lineWidth)(normalized(width), x)  #90 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return _coconut_tail_call_of(lineWidth)(normalized(width), x)  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lwN)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lwN)  #93 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #93 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #101 (line in Coconut source)
 
-@_coconut_tco  #93 (line in Coconut source)
-def lwO(width: float, x: _coconut_typevar_A_3) -> _coconut_typevar_A_3:  #93 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def lwO(width: float, x: _coconut_typevar_A_3) -> _coconut_typevar_A_3:  #101 (line in Coconut source)
     """
     lwO :: HasStyle a => n -> a -> a
     -- in units of the output, such as pixels
-    """  #97 (line in Coconut source)
-    return _coconut_tail_call_of(lineWidth)(output(width), x)  #98 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_tail_call_of(lineWidth)(output(width), x)  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lwO)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lwO)  #101 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #101 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #109 (line in Coconut source)
 
-@_coconut_tco  #101 (line in Coconut source)
-def lwL(width: float, x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #101 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def lwL(width: float, x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #109 (line in Coconut source)
     """
     lwL :: HasStyle a => n -> a -> a
     -- in units that are scaled with what it's applied to
-    """  #105 (line in Coconut source)
-    return _coconut_tail_call_of(lineWidth)(local(width), x)  #106 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    return _coconut_tail_call_of(lineWidth)(local(width), x)  #114 (line in Coconut source)
 
 
 #: _lineWidth, _lw :: Lens' (Style v n) (Measure n)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lwL)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lwL)  #109 (line in Coconut source)
 
 
-_lineWidth = _coconut_forward_compose(iso(  #110 (line in Coconut source)
-    lambda m: m.__fmap__(((lambda _coconut_obj: _coconut_obj.getLineWidth) if TYPE_CHECKING else _coconut.operator.attrgetter("getLineWidth"))), lambda m: m.__fmap__(LineWidth)),  #111 (line in Coconut source)
-    non(medium.__fmap__(LineWidth)), atMAttr  #110 (line in Coconut source)
-    (LineWidth))  #111 (line in Coconut source)
-_lw = _lineWidth  #113 (line in Coconut source)
+_lineWidth = _coconut_forward_compose(iso(  #118 (line in Coconut source)
+    lambda m: m.__fmap__(((lambda _coconut_obj: _coconut_obj.getLineWidth) if TYPE_CHECKING else _coconut.operator.attrgetter("getLineWidth"))), lambda m: m.__fmap__(LineWidth)),  #119 (line in Coconut source)
+    non(medium.__fmap__(LineWidth)), atMAttr  #118 (line in Coconut source)
+    (LineWidth))  #119 (line in Coconut source)
+_lw = _lineWidth  #121 (line in Coconut source)
 
 #: _lineWidthU :: Lens' (Style v n) (Maybe n)
-_lineWidthU = _coconut_forward_compose(mapping(iso(((lambda _coconut_obj: _coconut_obj.getLineWidth) if TYPE_CHECKING else _coconut.operator.attrgetter("getLineWidth")), LineWidth)), atAttr(LineWidth))  #116 (line in Coconut source)
+_lineWidthU = _coconut_forward_compose(mapping(iso(((lambda _coconut_obj: _coconut_obj.getLineWidth) if TYPE_CHECKING else _coconut.operator.attrgetter("getLineWidth")), LineWidth)), atAttr(LineWidth))  #124 (line in Coconut source)
 
 
 # dashes:
 
 
-class Dashing(_coconut.typing.NamedTuple("Dashing", [("lengths", 'T.Tuple[float, ...]'), ("offset", 'float')]), Innermost):  #122 (line in Coconut source)
+class Dashing(_coconut.typing.NamedTuple("Dashing", [("lengths", 'T.Tuple[float, ...]'), ("offset", 'float')]), Innermost):  #130 (line in Coconut source)
     """
     data Dashing n = Dashing [n] n
-    """  #125 (line in Coconut source)
+    """  #133 (line in Coconut source)
 
 
-    __slots__ = ()  #122 (line in Coconut source)
-    _coconut_is_data = True  #122 (line in Coconut source)
-    __match_args__ = ('lengths', 'offset')  #122 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #122 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #122 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #122 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #122 (line in Coconut source)
-    def __eq__(self, other):  #122 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #122 (line in Coconut source)
-    def __hash__(self):  #122 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #122 (line in Coconut source)
-    if not TYPE_CHECKING:  #122 (line in Coconut source)
-        lengths: T.Tuple[float, ...]  #122 (line in Coconut source)
-        offset: float  #122 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #122 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #122 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #122 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #122 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #122 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (lengths, offset,) = _coconut.data_field_getters(2)  #122 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #122 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('lengths', 'offset'))  #122 (line in Coconut source)
+    __slots__ = ()  #130 (line in Coconut source)
+    _coconut_is_data = True  #130 (line in Coconut source)
+    __match_args__ = ('lengths', 'offset')  #130 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #130 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #130 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #130 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #130 (line in Coconut source)
+    def __eq__(self, other):  #130 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #130 (line in Coconut source)
+    def __hash__(self):  #130 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #130 (line in Coconut source)
+    if not TYPE_CHECKING:  #130 (line in Coconut source)
+        lengths: T.Tuple[float, ...]  #130 (line in Coconut source)
+        offset: float  #130 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #130 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #130 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #130 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #130 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #130 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (lengths, offset,) = _coconut.data_field_getters(2)  #130 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #130 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('lengths', 'offset'))  #130 (line in Coconut source)
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #128 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #136 (line in Coconut source)
 
-@_coconut_tco  #128 (line in Coconut source)
-def dashing(lengths: _coconut.typing.Iterable[Measure], offset: Measure, x: _coconut_typevar_A_5) -> _coconut_typevar_A_5:  #128 (line in Coconut source)
+@_coconut_tco  #136 (line in Coconut source)
+def dashing(lengths: _coconut.typing.Iterable[Measure], offset: Measure, x: _coconut_typevar_A_5) -> _coconut_typevar_A_5:  #136 (line in Coconut source)
     """
     dashing :: HasStyle a => [Measure n] -> Measure n -> a -> a
     -- with the lengths of lines and gaps by turns, and how far into them to start
-    """  #132 (line in Coconut source)
-    ms = list(lengths)  #133 (line in Coconut source)
-    return _coconut_tail_call_of(applyMAttr)(Dashing, Measured(lambda l, g, n: Dashing(  #134 (line in Coconut source)
-        tuple((m.unmeasure(l, g, n) for m in ms)), offset.unmeasure(l, g, n)))  #135 (line in Coconut source)
-        , x)  #136 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    ms = list(lengths)  #141 (line in Coconut source)
+    return _coconut_tail_call_of(applyMAttr)(Dashing, Measured(lambda l, g, n: Dashing(  #142 (line in Coconut source)
+        tuple((m.unmeasure(l, g, n) for m in ms)), offset.unmeasure(l, g, n)))  #143 (line in Coconut source)
+        , x)  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashing)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashing)  #136 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #139 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #147 (line in Coconut source)
 
-@_coconut_tco  #139 (line in Coconut source)
-def dashingG(lengths: _coconut.typing.Iterable[float], offset: float, x: _coconut_typevar_A_6) -> _coconut_typevar_A_6:  #139 (line in Coconut source)
+@_coconut_tco  #147 (line in Coconut source)
+def dashingG(lengths: _coconut.typing.Iterable[float], offset: float, x: _coconut_typevar_A_6) -> _coconut_typevar_A_6:  #147 (line in Coconut source)
     """
     dashingG :: HasStyle a => [n] -> n -> a -> a
-    """  #142 (line in Coconut source)
-    return _coconut_tail_call_of(dashing)(map(globalM, lengths), globalM(offset), x)  #143 (line in Coconut source)
+    """  #150 (line in Coconut source)
+    return _coconut_tail_call_of(dashing)(map(globalM, lengths), globalM(offset), x)  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashingG)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashingG)  #147 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #146 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #154 (line in Coconut source)
 
-@_coconut_tco  #146 (line in Coconut source)
-def dashingN(lengths: _coconut.typing.Iterable[float], offset: float, x: _coconut_typevar_A_7) -> _coconut_typevar_A_7:  #146 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def dashingN(lengths: _coconut.typing.Iterable[float], offset: float, x: _coconut_typevar_A_7) -> _coconut_typevar_A_7:  #154 (line in Coconut source)
     """
     dashingN :: HasStyle a => [n] -> n -> a -> a
-    """  #149 (line in Coconut source)
-    return _coconut_tail_call_of(dashing)(map(normalized, lengths), normalized(offset), x)  #150 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return _coconut_tail_call_of(dashing)(map(normalized, lengths), normalized(offset), x)  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashingN)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashingN)  #154 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #153 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #161 (line in Coconut source)
 
-@_coconut_tco  #153 (line in Coconut source)
-def dashingO(lengths: _coconut.typing.Iterable[float], offset: float, x: _coconut_typevar_A_8) -> _coconut_typevar_A_8:  #153 (line in Coconut source)
+@_coconut_tco  #161 (line in Coconut source)
+def dashingO(lengths: _coconut.typing.Iterable[float], offset: float, x: _coconut_typevar_A_8) -> _coconut_typevar_A_8:  #161 (line in Coconut source)
     """
     dashingO :: HasStyle a => [n] -> n -> a -> a
-    """  #156 (line in Coconut source)
-    return _coconut_tail_call_of(dashing)(map(output, lengths), output(offset), x)  #157 (line in Coconut source)
+    """  #164 (line in Coconut source)
+    return _coconut_tail_call_of(dashing)(map(output, lengths), output(offset), x)  #165 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashingO)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashingO)  #161 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #160 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #168 (line in Coconut source)
 
-@_coconut_tco  #160 (line in Coconut source)
-def dashingL(lengths: _coconut.typing.Iterable[float], offset: float, x: _coconut_typevar_A_9) -> _coconut_typevar_A_9:  #160 (line in Coconut source)
+@_coconut_tco  #168 (line in Coconut source)
+def dashingL(lengths: _coconut.typing.Iterable[float], offset: float, x: _coconut_typevar_A_9) -> _coconut_typevar_A_9:  #168 (line in Coconut source)
     """
     dashingL :: HasStyle a => [n] -> n -> a -> a
-    """  #163 (line in Coconut source)
-    return _coconut_tail_call_of(dashing)(map(local, lengths), local(offset), x)  #164 (line in Coconut source)
+    """  #171 (line in Coconut source)
+    return _coconut_tail_call_of(dashing)(map(local, lengths), local(offset), x)  #172 (line in Coconut source)
 
 
 #: _dashing :: Lens' (Style v n) (Maybe (Measured n (Dashing n)))
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashingL)  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashingL)  #168 (line in Coconut source)
 
 
-_dashing = atMAttr(Dashing)  #168 (line in Coconut source)
+_dashing = atMAttr(Dashing)  #176 (line in Coconut source)
 
 #: _dashingU :: Lens' (Style v n) (Maybe (Dashing n))
-_dashingU = atAttr(Dashing)  #171 (line in Coconut source)
+_dashingU = atAttr(Dashing)  #179 (line in Coconut source)
 
 
 # colours:
 
 
-if TYPE_CHECKING:  #177 (line in Coconut source)
-    @_coconut_tco  #177 (line in Coconut source)
-    def toAlphaColour(c: _coconut.typing.Union[Colour, AlphaColour]) -> AlphaColour:  #177 (line in Coconut source)
+if TYPE_CHECKING:  #185 (line in Coconut source)
+    @_coconut_tco  #185 (line in Coconut source)
+    def toAlphaColour(c: _coconut.typing.Union[Colour, AlphaColour]) -> AlphaColour:  #185 (line in Coconut source)
         """
     toAlphaColour :: Color c => c -> AlphaColour Double
-    """  #177 (line in Coconut source)
+    """  #185 (line in Coconut source)
 
-        _coconut_case_instance_0 = _coconut.instance_of(Colour, _coconut.typing.cast(Colour, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #182 (line in Coconut source)
-        if _coconut.is_instance(c, _coconut_case_instance_0):  #182 (line in Coconut source)
-            _coconut_case_c_0 = c  #182 (line in Coconut source)
-            return opaque(_coconut_case_c_0)  #182 (line in Coconut source)
-        return c  #183 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Colour, _coconut.typing.cast(Colour, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #190 (line in Coconut source)
+        if _coconut.is_instance(c, _coconut_case_instance_0):  #190 (line in Coconut source)
+            _coconut_case_c_0 = c  #190 (line in Coconut source)
+            return opaque(_coconut_case_c_0)  #190 (line in Coconut source)
+        return c  #191 (line in Coconut source)
 
 
-else:  #177 (line in Coconut source)
-    @_coconut_tco  #177 (line in Coconut source)
-    @_coconut_match_params('0 c', {"c": '_coconut.typing.Union[Colour, AlphaColour]', "return": 'AlphaColour'})  #180 (line in Coconut source)
-    def toAlphaColour(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #177 (line in Coconut source)
+else:  #185 (line in Coconut source)
+    @_coconut_tco  #185 (line in Coconut source)
+    @_coconut_match_params('0 c', {"c": '_coconut.typing.Union[Colour, AlphaColour]', "return": 'AlphaColour'})  #188 (line in Coconut source)
+    def toAlphaColour(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #185 (line in Coconut source)
         """
     toAlphaColour :: Color c => c -> AlphaColour Double
-    """  #177 (line in Coconut source)
+    """  #185 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #177 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #177 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #185 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #185 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #177 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #177 (line in Coconut source)
-        if not _coconut_match_check_0:  #182 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #182 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("c" in _coconut_match_kwargs)):  #182 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("c")  #182 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_0, Colour):  #182 (line in Coconut source)
-                    _coconut_match_set_name_c = _coconut_match_temp_0  #182 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #182 (line in Coconut source)
-                        _coconut_match_check_0 = True  #182 (line in Coconut source)
-            if _coconut_match_check_0:  #182 (line in Coconut source)
-                c = _coconut_match_set_name_c  #182 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #185 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #185 (line in Coconut source)
+        if not _coconut_match_check_0:  #190 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #190 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("c" in _coconut_match_kwargs)):  #190 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("c")  #190 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_0, Colour):  #190 (line in Coconut source)
+                    _coconut_match_set_name_c = _coconut_match_temp_0  #190 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #190 (line in Coconut source)
+                        _coconut_match_check_0 = True  #190 (line in Coconut source)
+            if _coconut_match_check_0:  #190 (line in Coconut source)
+                c = _coconut_match_set_name_c  #190 (line in Coconut source)
 
-                return _coconut_tail_call_of(opaque)(c)  #182 (line in Coconut source)
+                return _coconut_tail_call_of(opaque)(c)  #190 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #183 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #183 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("c" in _coconut_match_kwargs)):  #183 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("c")  #183 (line in Coconut source)
-                _coconut_match_set_name_c = _coconut_match_temp_1  #183 (line in Coconut source)
-                if not _coconut_match_kwargs:  #183 (line in Coconut source)
-                    _coconut_match_check_0 = True  #183 (line in Coconut source)
-            if _coconut_match_check_0:  #183 (line in Coconut source)
-                c = _coconut_match_set_name_c  #183 (line in Coconut source)
+        if not _coconut_match_check_0:  #191 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #191 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("c" in _coconut_match_kwargs)):  #191 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("c")  #191 (line in Coconut source)
+                _coconut_match_set_name_c = _coconut_match_temp_1  #191 (line in Coconut source)
+                if not _coconut_match_kwargs:  #191 (line in Coconut source)
+                    _coconut_match_check_0 = True  #191 (line in Coconut source)
+            if _coconut_match_check_0:  #191 (line in Coconut source)
+                c = _coconut_match_set_name_c  #191 (line in Coconut source)
 
-                return c  #183 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #177 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def toAlphaColour:', _coconut_match_args, _coconut_match_kwargs)  #177 (line in Coconut source)
+                return c  #191 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #185 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def toAlphaColour:', _coconut_match_args, _coconut_match_kwargs)  #185 (line in Coconut source)
 
-@_coconut_tco  #186 (line in Coconut source)
-def alphaToColour(c: AlphaColour) -> Colour:  #186 (line in Coconut source)
+
+
+
+@_coconut_tco  #194 (line in Coconut source)
+def alphaToColour(c: AlphaColour) -> Colour:  #194 (line in Coconut source)
     """
     alphaToColour :: AlphaColour a -> Colour a
     -- without what makes it transparent
-    """  #190 (line in Coconut source)
-    if c.alpha:  #191 (line in Coconut source)
-        return _coconut_tail_call_of(darken)(1 / c.alpha, c.premultiplied)  #191 (line in Coconut source)
-    return black  #191 (line in Coconut source)
+    """  #198 (line in Coconut source)
+    if c.alpha:  #199 (line in Coconut source)
+        return _coconut_tail_call_of(darken)(1 / c.alpha, c.premultiplied)  #199 (line in Coconut source)
+    return black  #199 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(alphaToColour)  #186 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(alphaToColour)  #194 (line in Coconut source)
 
 
-def colorToSRGBA(c: _coconut.typing.Union[Colour, AlphaColour]) -> (_coconut.typing.Tuple[float, float, float, float]):  #194 (line in Coconut source)
+def colorToSRGBA(c: _coconut.typing.Union[Colour, AlphaColour]) -> (_coconut.typing.Tuple[float, float, float, float]):  #202 (line in Coconut source)
     """
     colorToSRGBA, colorToRGBA :: Color c => c -> (Double, Double, Double, Double)
     -- red, green, blue, and how opaque it is, from 0 to 1
-    """  #198 (line in Coconut source)
-    colour = toAlphaColour(c)  #199 (line in Coconut source)
-    red, green, blue = toSRGB(alphaToColour(colour))  #200 (line in Coconut source)
-    return (red, green, blue, colour.alpha)  #201 (line in Coconut source)
+    """  #206 (line in Coconut source)
+    colour = toAlphaColour(c)  #207 (line in Coconut source)
+    red, green, blue = toSRGB(alphaToColour(colour))  #208 (line in Coconut source)
+    return (red, green, blue, colour.alpha)  #209 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(colorToSRGBA)  #194 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(colorToSRGBA)  #202 (line in Coconut source)
 
 
-colorToRGBA = colorToSRGBA  #204 (line in Coconut source)
+colorToRGBA = colorToSRGBA  #212 (line in Coconut source)
 
 
 # opacity:
 
 
-class Opacity(_coconut.typing.NamedTuple("Opacity", [("getOpacity", 'float')])):  #210 (line in Coconut source)
+class Opacity(_coconut.typing.NamedTuple("Opacity", [("getOpacity", 'float')])):  #218 (line in Coconut source)
     """
     newtype Opacity = Opacity (Product Double)
-    """  #213 (line in Coconut source)
-
-    __slots__ = ()  #210 (line in Coconut source)
-    _coconut_is_data = True  #210 (line in Coconut source)
-    __match_args__ = ('getOpacity',)  #210 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #210 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #210 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #210 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #210 (line in Coconut source)
-    def __eq__(self, other):  #210 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #210 (line in Coconut source)
-    def __hash__(self):  #210 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #210 (line in Coconut source)
-    if not TYPE_CHECKING:  #210 (line in Coconut source)
-        getOpacity: float  #210 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #210 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #210 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #210 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #210 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #210 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getOpacity,) = _coconut.data_field_getters(1)  #210 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #210 (line in Coconut source)
-
-    def __mappend__(self, other: Opacity) -> Opacity:  #215 (line in Coconut source)
-        return Opacity(self.getOpacity * other.getOpacity)  #215 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getOpacity',))  #215 (line in Coconut source)
-
-class FillOpacity(_coconut.typing.NamedTuple("FillOpacity", [("getFillOpacity", 'float')])):  #218 (line in Coconut source)
-    """
-    newtype FillOpacity = FillOpacity (Product Double)
     """  #221 (line in Coconut source)
 
     __slots__ = ()  #218 (line in Coconut source)
     _coconut_is_data = True  #218 (line in Coconut source)
-    __match_args__ = ('getFillOpacity',)  #218 (line in Coconut source)
+    __match_args__ = ('getOpacity',)  #218 (line in Coconut source)
     def __add__(self, other): return _coconut.NotImplemented  #218 (line in Coconut source)
     def __mul__(self, other): return _coconut.NotImplemented  #218 (line in Coconut source)
     def __rmul__(self, other): return _coconut.NotImplemented  #218 (line in Coconut source)
@@ -548,468 +515,506 @@ class FillOpacity(_coconut.typing.NamedTuple("FillOpacity", [("getFillOpacity", 
     def __hash__(self):  #218 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #218 (line in Coconut source)
     if not TYPE_CHECKING:  #218 (line in Coconut source)
-        getFillOpacity: float  #218 (line in Coconut source)
+        getOpacity: float  #218 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #218 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #218 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #218 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #218 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #218 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getFillOpacity,) = _coconut.data_field_getters(1)  #218 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getOpacity,) = _coconut.data_field_getters(1)  #218 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #218 (line in Coconut source)
 
-    def __mappend__(self, other: FillOpacity) -> FillOpacity:  #223 (line in Coconut source)
-        return FillOpacity(self.getFillOpacity * other.getFillOpacity)  #223 (line in Coconut source)
+    def __mappend__(self, other: Opacity) -> Opacity:  #223 (line in Coconut source)
+        return Opacity(  #223 (line in Coconut source)
+            self.getOpacity * other.getOpacity)  #224 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getFillOpacity',))  #223 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getOpacity',))  #223 (line in Coconut source)
 
-class StrokeOpacity(_coconut.typing.NamedTuple("StrokeOpacity", [("getStrokeOpacity", 'float')])):  #226 (line in Coconut source)
+class FillOpacity(_coconut.typing.NamedTuple("FillOpacity", [("getFillOpacity", 'float')])):  #228 (line in Coconut source)
+    """
+    newtype FillOpacity = FillOpacity (Product Double)
+    """  #231 (line in Coconut source)
+
+    __slots__ = ()  #228 (line in Coconut source)
+    _coconut_is_data = True  #228 (line in Coconut source)
+    __match_args__ = ('getFillOpacity',)  #228 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #228 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #228 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #228 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #228 (line in Coconut source)
+    def __eq__(self, other):  #228 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #228 (line in Coconut source)
+    def __hash__(self):  #228 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #228 (line in Coconut source)
+    if not TYPE_CHECKING:  #228 (line in Coconut source)
+        getFillOpacity: float  #228 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #228 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #228 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #228 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #228 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #228 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getFillOpacity,) = _coconut.data_field_getters(1)  #228 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #228 (line in Coconut source)
+
+    def __mappend__(self, other: FillOpacity) -> FillOpacity:  #233 (line in Coconut source)
+        return FillOpacity(  #233 (line in Coconut source)
+            self.getFillOpacity * other.getFillOpacity)  #234 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getFillOpacity',))  #233 (line in Coconut source)
+
+class StrokeOpacity(_coconut.typing.NamedTuple("StrokeOpacity", [("getStrokeOpacity", 'float')])):  #238 (line in Coconut source)
     """
     newtype StrokeOpacity = StrokeOpacity (Product Double)
-    """  #229 (line in Coconut source)
+    """  #241 (line in Coconut source)
 
-    __slots__ = ()  #226 (line in Coconut source)
-    _coconut_is_data = True  #226 (line in Coconut source)
-    __match_args__ = ('getStrokeOpacity',)  #226 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #226 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #226 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #226 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #226 (line in Coconut source)
-    def __eq__(self, other):  #226 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #226 (line in Coconut source)
-    def __hash__(self):  #226 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #226 (line in Coconut source)
-    if not TYPE_CHECKING:  #226 (line in Coconut source)
-        getStrokeOpacity: float  #226 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #226 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #226 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #226 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #226 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #226 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getStrokeOpacity,) = _coconut.data_field_getters(1)  #226 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #226 (line in Coconut source)
+    __slots__ = ()  #238 (line in Coconut source)
+    _coconut_is_data = True  #238 (line in Coconut source)
+    __match_args__ = ('getStrokeOpacity',)  #238 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #238 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #238 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #238 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #238 (line in Coconut source)
+    def __eq__(self, other):  #238 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #238 (line in Coconut source)
+    def __hash__(self):  #238 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #238 (line in Coconut source)
+    if not TYPE_CHECKING:  #238 (line in Coconut source)
+        getStrokeOpacity: float  #238 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #238 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #238 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #238 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #238 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #238 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getStrokeOpacity,) = _coconut.data_field_getters(1)  #238 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #238 (line in Coconut source)
 
-    def __mappend__(self, other: StrokeOpacity) -> StrokeOpacity:  #231 (line in Coconut source)
-        return StrokeOpacity(self.getStrokeOpacity * other.getStrokeOpacity)  #232 (line in Coconut source)
+    def __mappend__(self, other: StrokeOpacity) -> StrokeOpacity:  #243 (line in Coconut source)
+        return StrokeOpacity(self.getStrokeOpacity * other.getStrokeOpacity)  #244 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getStrokeOpacity',))  #232 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getStrokeOpacity',))  #244 (line in Coconut source)
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #235 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #247 (line in Coconut source)
 
-@_coconut_tco  #235 (line in Coconut source)
-def opacity(x: float, a: _coconut_typevar_A_10) -> _coconut_typevar_A_10:  #235 (line in Coconut source)
+@_coconut_tco  #247 (line in Coconut source)
+def opacity(x: float, a: _coconut_typevar_A_10) -> _coconut_typevar_A_10:  #247 (line in Coconut source)
     """
     opacity :: HasStyle a => Double -> a -> a
     -- of each thing on its own, from 0 for one that's invisible to 1; see
     --  opacityGroup for a diagram as a whole
-    """  #240 (line in Coconut source)
-    return _coconut_tail_call_of(applyAttr)(Opacity(x), a)  #241 (line in Coconut source)
+    """  #252 (line in Coconut source)
+    return _coconut_tail_call_of(applyAttr)(Opacity(x), a)  #253 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(opacity)  #235 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(opacity)  #247 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #244 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #256 (line in Coconut source)
 
-@_coconut_tco  #244 (line in Coconut source)
-def fillOpacity(x: float, a: _coconut_typevar_A_11) -> _coconut_typevar_A_11:  #244 (line in Coconut source)
+@_coconut_tco  #256 (line in Coconut source)
+def fillOpacity(x: float, a: _coconut_typevar_A_11) -> _coconut_typevar_A_11:  #256 (line in Coconut source)
     """
     fillOpacity :: HasStyle a => Double -> a -> a
-    """  #247 (line in Coconut source)
-    return _coconut_tail_call_of(applyAttr)(FillOpacity(x), a)  #248 (line in Coconut source)
+    """  #259 (line in Coconut source)
+    return _coconut_tail_call_of(applyAttr)(FillOpacity(x), a)  #260 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fillOpacity)  #244 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fillOpacity)  #256 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #251 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #263 (line in Coconut source)
 
-@_coconut_tco  #251 (line in Coconut source)
-def strokeOpacity(x: float, a: _coconut_typevar_A_12) -> _coconut_typevar_A_12:  #251 (line in Coconut source)
+@_coconut_tco  #263 (line in Coconut source)
+def strokeOpacity(x: float, a: _coconut_typevar_A_12) -> _coconut_typevar_A_12:  #263 (line in Coconut source)
     """
     strokeOpacity :: HasStyle a => Double -> a -> a
-    """  #254 (line in Coconut source)
-    return _coconut_tail_call_of(applyAttr)(StrokeOpacity(x), a)  #255 (line in Coconut source)
+    """  #266 (line in Coconut source)
+    return _coconut_tail_call_of(applyAttr)(StrokeOpacity(x), a)  #267 (line in Coconut source)
 
 
 #: _opacity, _fillOpacity, _strokeOpacity :: Lens' (Style v n) Double
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(strokeOpacity)  #251 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(strokeOpacity)  #263 (line in Coconut source)
 
 
-_opacity = _coconut_forward_compose(non(1), mapping(iso(((lambda _coconut_obj: _coconut_obj.getOpacity) if TYPE_CHECKING else _coconut.operator.attrgetter("getOpacity")), Opacity)), atAttr(Opacity))  #259 (line in Coconut source)
-_fillOpacity = _coconut_forward_compose(non(1), mapping(iso(((lambda _coconut_obj: _coconut_obj.getFillOpacity) if TYPE_CHECKING else _coconut.operator.attrgetter("getFillOpacity")), FillOpacity)), atAttr(FillOpacity))  #260 (line in Coconut source)
-_strokeOpacity = _coconut_forward_compose(non(1), mapping(iso(((lambda _coconut_obj: _coconut_obj.getStrokeOpacity) if TYPE_CHECKING else _coconut.operator.attrgetter("getStrokeOpacity")), StrokeOpacity)), atAttr(StrokeOpacity))  #261 (line in Coconut source)
+_opacity = _coconut_forward_compose(non(1), mapping(iso(((lambda _coconut_obj: _coconut_obj.getOpacity) if TYPE_CHECKING else _coconut.operator.attrgetter("getOpacity")), Opacity)), atAttr(Opacity))  #271 (line in Coconut source)
+_fillOpacity = (  #272 (line in Coconut source)
+    _coconut_forward_compose(non(1), mapping(iso(((lambda _coconut_obj: _coconut_obj.getFillOpacity) if TYPE_CHECKING else _coconut.operator.attrgetter("getFillOpacity")), FillOpacity)), atAttr(FillOpacity)))  #273 (line in Coconut source)
+_strokeOpacity = (  #275 (line in Coconut source)
+    _coconut_forward_compose(non(1), mapping(iso(((lambda _coconut_obj: _coconut_obj.getStrokeOpacity) if TYPE_CHECKING else _coconut.operator.attrgetter("getStrokeOpacity")), StrokeOpacity)), atAttr(StrokeOpacity)))  #276 (line in Coconut source)
 
 
 # the ends and corners of lines:
 
 
-class _coconut_union_LineCap(_coconut.union_base):  #267 (line in Coconut source)
+class _coconut_union_LineCap(_coconut.union_base):  #283 (line in Coconut source)
     """
     data LineCap
     -- lines stop at their ends, or half of their width after them, with
     --  something round or straight
-    """  #272 (line in Coconut source)
-    __slots__ = ()  #267 (line in Coconut source)
-    if TYPE_CHECKING:  #267 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[LineCapButt], _coconut.typing.Type[LineCapRound], _coconut.typing.Type[LineCapSquare]], ...]]'  #267 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_LineCap]]'  #267 (line in Coconut source)
-    else:  #267 (line in Coconut source)
-        _coconut_union_variants = ('LineCapButt', 'LineCapRound', 'LineCapSquare')  #267 (line in Coconut source)
+    """  #288 (line in Coconut source)
+    __slots__ = ()  #283 (line in Coconut source)
+    if TYPE_CHECKING:  #283 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[LineCapButt], _coconut.typing.Type[LineCapRound], _coconut.typing.Type[LineCapSquare]], ...]]'  #283 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_LineCap]]'  #283 (line in Coconut source)
+    else:  #283 (line in Coconut source)
+        _coconut_union_variants = ('LineCapButt', 'LineCapRound', 'LineCapSquare')  #283 (line in Coconut source)
 
-    def __mappend__(self: LineCap, other: LineCap) -> LineCap:  # pyright: ignore[reportGeneralTypeIssues]  #277 (line in Coconut source)
-        return other  #277 (line in Coconut source)
+    def __mappend__(self: LineCap, other: LineCap) -> LineCap:  # pyright: ignore[reportGeneralTypeIssues]  #293 (line in Coconut source)
+        return other  #293 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #267 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('LineCap'))(_coconut_union_LineCap)  #267 (line in Coconut source)
-class LineCapButt(_coconut_union_LineCap, _coconut.collections.namedtuple("LineCapButt", ()), _coconut.union_variant):  #273 (line in Coconut source)
-    __slots__ = ()  #273 (line in Coconut source)
-    _coconut_is_data = True  #273 (line in Coconut source)
-    __match_args__ = ()  #273 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #273 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #273 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #273 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #273 (line in Coconut source)
-    def __eq__(self, other):  #273 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #273 (line in Coconut source)
-    def __hash__(self):  #273 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #273 (line in Coconut source)
-    if not TYPE_CHECKING:  #273 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #273 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #273 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #273 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #273 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #273 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #273 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #283 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('LineCap'))(_coconut_union_LineCap)  #283 (line in Coconut source)
+class LineCapButt(_coconut_union_LineCap, _coconut.collections.namedtuple("LineCapButt", ()), _coconut.union_variant):  #289 (line in Coconut source)
+    __slots__ = ()  #289 (line in Coconut source)
+    _coconut_is_data = True  #289 (line in Coconut source)
+    __match_args__ = ()  #289 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #289 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #289 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #289 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #289 (line in Coconut source)
+    def __eq__(self, other):  #289 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #289 (line in Coconut source)
+    def __hash__(self):  #289 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #289 (line in Coconut source)
+    if not TYPE_CHECKING:  #289 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #289 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #289 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #289 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #289 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #289 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #289 (line in Coconut source)
 
-class LineCapRound(_coconut_union_LineCap, _coconut.collections.namedtuple("LineCapRound", ()), _coconut.union_variant):  #274 (line in Coconut source)
-    __slots__ = ()  #274 (line in Coconut source)
-    _coconut_is_data = True  #274 (line in Coconut source)
-    __match_args__ = ()  #274 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #274 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #274 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #274 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #274 (line in Coconut source)
-    def __eq__(self, other):  #274 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #274 (line in Coconut source)
-    def __hash__(self):  #274 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #274 (line in Coconut source)
-    if not TYPE_CHECKING:  #274 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #274 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #274 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #274 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #274 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #274 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #274 (line in Coconut source)
+class LineCapRound(_coconut_union_LineCap, _coconut.collections.namedtuple("LineCapRound", ()), _coconut.union_variant):  #290 (line in Coconut source)
+    __slots__ = ()  #290 (line in Coconut source)
+    _coconut_is_data = True  #290 (line in Coconut source)
+    __match_args__ = ()  #290 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #290 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #290 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #290 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #290 (line in Coconut source)
+    def __eq__(self, other):  #290 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #290 (line in Coconut source)
+    def __hash__(self):  #290 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #290 (line in Coconut source)
+    if not TYPE_CHECKING:  #290 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #290 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #290 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #290 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #290 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #290 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #290 (line in Coconut source)
 
-class LineCapSquare(_coconut_union_LineCap, _coconut.collections.namedtuple("LineCapSquare", ()), _coconut.union_variant):  #275 (line in Coconut source)
-    __slots__ = ()  #275 (line in Coconut source)
-    _coconut_is_data = True  #275 (line in Coconut source)
-    __match_args__ = ()  #275 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #275 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #275 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #275 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #275 (line in Coconut source)
-    def __eq__(self, other):  #275 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #275 (line in Coconut source)
-    def __hash__(self):  #275 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #275 (line in Coconut source)
-    if not TYPE_CHECKING:  #275 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #275 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #275 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #275 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #275 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #275 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #275 (line in Coconut source)
+class LineCapSquare(_coconut_union_LineCap, _coconut.collections.namedtuple("LineCapSquare", ()), _coconut.union_variant):  #291 (line in Coconut source)
+    __slots__ = ()  #291 (line in Coconut source)
+    _coconut_is_data = True  #291 (line in Coconut source)
+    __match_args__ = ()  #291 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #291 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #291 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #291 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #291 (line in Coconut source)
+    def __eq__(self, other):  #291 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #291 (line in Coconut source)
+    def __hash__(self):  #291 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #291 (line in Coconut source)
+    if not TYPE_CHECKING:  #291 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #291 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #291 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #291 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #291 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #291 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #291 (line in Coconut source)
 
-if TYPE_CHECKING:  #267 (line in Coconut source)
-    LineCap = LineCapButt | LineCapRound | LineCapSquare  #267 (line in Coconut source)
-else:  #267 (line in Coconut source)
-    _coconut_union_LineCap.__union_variants__ = (LineCapButt, LineCapRound, LineCapSquare)  #267 (line in Coconut source)
-    _coconut_union_LineCap.__union__ = _coconut_union_LineCap  #267 (line in Coconut source)
-    LineCap = _coconut_union_LineCap  #267 (line in Coconut source)
+if TYPE_CHECKING:  #283 (line in Coconut source)
+    LineCap = LineCapButt | LineCapRound | LineCapSquare  #283 (line in Coconut source)
+else:  #283 (line in Coconut source)
+    _coconut_union_LineCap.__union_variants__ = (LineCapButt, LineCapRound, LineCapSquare)  #283 (line in Coconut source)
+    _coconut_union_LineCap.__union__ = _coconut_union_LineCap  #283 (line in Coconut source)
+    LineCap = _coconut_union_LineCap  #283 (line in Coconut source)
 
-class _coconut_union_LineJoin(_coconut.union_base):  #280 (line in Coconut source)
+class _coconut_union_LineJoin(_coconut.union_base):  #296 (line in Coconut source)
     """
     data LineJoin
     -- corners are sharp, round, or cut off
-    """  #284 (line in Coconut source)
-    __slots__ = ()  #280 (line in Coconut source)
-    if TYPE_CHECKING:  #280 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[LineJoinMiter], _coconut.typing.Type[LineJoinRound], _coconut.typing.Type[LineJoinBevel]], ...]]'  #280 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_LineJoin]]'  #280 (line in Coconut source)
-    else:  #280 (line in Coconut source)
-        _coconut_union_variants = ('LineJoinMiter', 'LineJoinRound', 'LineJoinBevel')  #280 (line in Coconut source)
+    """  #300 (line in Coconut source)
+    __slots__ = ()  #296 (line in Coconut source)
+    if TYPE_CHECKING:  #296 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[LineJoinMiter], _coconut.typing.Type[LineJoinRound], _coconut.typing.Type[LineJoinBevel]], ...]]'  #296 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_LineJoin]]'  #296 (line in Coconut source)
+    else:  #296 (line in Coconut source)
+        _coconut_union_variants = ('LineJoinMiter', 'LineJoinRound', 'LineJoinBevel')  #296 (line in Coconut source)
 
-    def __mappend__(self: LineJoin, other: LineJoin) -> LineJoin:  # pyright: ignore[reportGeneralTypeIssues]  #289 (line in Coconut source)
-        return other  #289 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #280 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('LineJoin'))(_coconut_union_LineJoin)  #280 (line in Coconut source)
-class LineJoinMiter(_coconut_union_LineJoin, _coconut.collections.namedtuple("LineJoinMiter", ()), _coconut.union_variant):  #285 (line in Coconut source)
-    __slots__ = ()  #285 (line in Coconut source)
-    _coconut_is_data = True  #285 (line in Coconut source)
-    __match_args__ = ()  #285 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #285 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #285 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #285 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #285 (line in Coconut source)
-    def __eq__(self, other):  #285 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #285 (line in Coconut source)
-    def __hash__(self):  #285 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #285 (line in Coconut source)
-    if not TYPE_CHECKING:  #285 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #285 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #285 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #285 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #285 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #285 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #285 (line in Coconut source)
-
-class LineJoinRound(_coconut_union_LineJoin, _coconut.collections.namedtuple("LineJoinRound", ()), _coconut.union_variant):  #286 (line in Coconut source)
-    __slots__ = ()  #286 (line in Coconut source)
-    _coconut_is_data = True  #286 (line in Coconut source)
-    __match_args__ = ()  #286 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #286 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #286 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #286 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #286 (line in Coconut source)
-    def __eq__(self, other):  #286 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #286 (line in Coconut source)
-    def __hash__(self):  #286 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #286 (line in Coconut source)
-    if not TYPE_CHECKING:  #286 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #286 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #286 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #286 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #286 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #286 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #286 (line in Coconut source)
-
-class LineJoinBevel(_coconut_union_LineJoin, _coconut.collections.namedtuple("LineJoinBevel", ()), _coconut.union_variant):  #287 (line in Coconut source)
-    __slots__ = ()  #287 (line in Coconut source)
-    _coconut_is_data = True  #287 (line in Coconut source)
-    __match_args__ = ()  #287 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #287 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #287 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #287 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #287 (line in Coconut source)
-    def __eq__(self, other):  #287 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #287 (line in Coconut source)
-    def __hash__(self):  #287 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #287 (line in Coconut source)
-    if not TYPE_CHECKING:  #287 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #287 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #287 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #287 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #287 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #287 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #287 (line in Coconut source)
-
-if TYPE_CHECKING:  #280 (line in Coconut source)
-    LineJoin = LineJoinMiter | LineJoinRound | LineJoinBevel  #280 (line in Coconut source)
-else:  #280 (line in Coconut source)
-    _coconut_union_LineJoin.__union_variants__ = (LineJoinMiter, LineJoinRound, LineJoinBevel)  #280 (line in Coconut source)
-    _coconut_union_LineJoin.__union__ = _coconut_union_LineJoin  #280 (line in Coconut source)
-    LineJoin = _coconut_union_LineJoin  #280 (line in Coconut source)
-
-class LineMiterLimit(_coconut.typing.NamedTuple("LineMiterLimit", [("getLineMiterLimit", 'float')]), Innermost):  #292 (line in Coconut source)
-    """
-    newtype LineMiterLimit = LineMiterLimit (Last Double)
-    """  #295 (line in Coconut source)
+    def __mappend__(self: LineJoin, other: LineJoin) -> LineJoin:  # pyright: ignore[reportGeneralTypeIssues]  #305 (line in Coconut source)
+        return other  #305 (line in Coconut source)
 
 
-# an attribute's type is where it is in a style, but these are of several
 
-
-    __slots__ = ()  #292 (line in Coconut source)
-    _coconut_is_data = True  #292 (line in Coconut source)
-    __match_args__ = ('getLineMiterLimit',)  #292 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #292 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #292 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #292 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #292 (line in Coconut source)
-    def __eq__(self, other):  #292 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #292 (line in Coconut source)
-    def __hash__(self):  #292 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #292 (line in Coconut source)
-    if not TYPE_CHECKING:  #292 (line in Coconut source)
-        getLineMiterLimit: float  #292 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #292 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #292 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #292 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #292 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #292 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getLineMiterLimit,) = _coconut.data_field_getters(1)  #292 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #292 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getLineMiterLimit',))  #292 (line in Coconut source)
-
-class _Cap(_coconut.typing.NamedTuple("_Cap", [("cap", 'LineCap')]), Innermost):  #301 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #296 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('LineJoin'))(_coconut_union_LineJoin)  #296 (line in Coconut source)
+class LineJoinMiter(_coconut_union_LineJoin, _coconut.collections.namedtuple("LineJoinMiter", ()), _coconut.union_variant):  #301 (line in Coconut source)
     __slots__ = ()  #301 (line in Coconut source)
     _coconut_is_data = True  #301 (line in Coconut source)
-    __match_args__ = ('cap',)  #301 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #301 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #301 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #301 (line in Coconut source)
+    __match_args__ = ()  #301 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #301 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #301 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #301 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #301 (line in Coconut source)
     def __eq__(self, other):  #301 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #301 (line in Coconut source)
     def __hash__(self):  #301 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #301 (line in Coconut source)
     if not TYPE_CHECKING:  #301 (line in Coconut source)
-        cap: LineCap  #301 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #301 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #301 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #301 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #301 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #301 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (cap,) = _coconut.data_field_getters(1)  #301 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #301 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('cap',))  #301 (line in Coconut source)
+
+class LineJoinRound(_coconut_union_LineJoin, _coconut.collections.namedtuple("LineJoinRound", ()), _coconut.union_variant):  #302 (line in Coconut source)
+    __slots__ = ()  #302 (line in Coconut source)
+    _coconut_is_data = True  #302 (line in Coconut source)
+    __match_args__ = ()  #302 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #302 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #302 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #302 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #302 (line in Coconut source)
+    def __eq__(self, other):  #302 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #302 (line in Coconut source)
+    def __hash__(self):  #302 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #302 (line in Coconut source)
+    if not TYPE_CHECKING:  #302 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #302 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #302 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #302 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #302 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #302 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #302 (line in Coconut source)
+
+class LineJoinBevel(_coconut_union_LineJoin, _coconut.collections.namedtuple("LineJoinBevel", ()), _coconut.union_variant):  #303 (line in Coconut source)
+    __slots__ = ()  #303 (line in Coconut source)
+    _coconut_is_data = True  #303 (line in Coconut source)
+    __match_args__ = ()  #303 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #303 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #303 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #303 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #303 (line in Coconut source)
+    def __eq__(self, other):  #303 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #303 (line in Coconut source)
+    def __hash__(self):  #303 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #303 (line in Coconut source)
+    if not TYPE_CHECKING:  #303 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #303 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #303 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #303 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #303 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #303 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #303 (line in Coconut source)
+
+if TYPE_CHECKING:  #296 (line in Coconut source)
+    LineJoin = LineJoinMiter | LineJoinRound | LineJoinBevel  #296 (line in Coconut source)
+else:  #296 (line in Coconut source)
+    _coconut_union_LineJoin.__union_variants__ = (LineJoinMiter, LineJoinRound, LineJoinBevel)  #296 (line in Coconut source)
+    _coconut_union_LineJoin.__union__ = _coconut_union_LineJoin  #296 (line in Coconut source)
+    LineJoin = _coconut_union_LineJoin  #296 (line in Coconut source)
+
+class LineMiterLimit(_coconut.typing.NamedTuple("LineMiterLimit", [("getLineMiterLimit", 'float')]), Innermost):  #308 (line in Coconut source)
+    """
+    newtype LineMiterLimit = LineMiterLimit (Last Double)
+    """  #311 (line in Coconut source)
 
 
-class _Join(_coconut.typing.NamedTuple("_Join", [("join", 'LineJoin')]), Innermost):  #304 (line in Coconut source)
-    __slots__ = ()  #304 (line in Coconut source)
-    _coconut_is_data = True  #304 (line in Coconut source)
-    __match_args__ = ('join',)  #304 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #304 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #304 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #304 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #304 (line in Coconut source)
-    def __eq__(self, other):  #304 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #304 (line in Coconut source)
-    def __hash__(self):  #304 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #304 (line in Coconut source)
-    if not TYPE_CHECKING:  #304 (line in Coconut source)
-        join: LineJoin  #304 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #304 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #304 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #304 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #304 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #304 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (join,) = _coconut.data_field_getters(1)  #304 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #304 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('join',))  #304 (line in Coconut source)
+# an attribute's type is where it is in a style, but these are of several
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #307 (line in Coconut source)
+    __slots__ = ()  #308 (line in Coconut source)
+    _coconut_is_data = True  #308 (line in Coconut source)
+    __match_args__ = ('getLineMiterLimit',)  #308 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #308 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #308 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #308 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #308 (line in Coconut source)
+    def __eq__(self, other):  #308 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #308 (line in Coconut source)
+    def __hash__(self):  #308 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #308 (line in Coconut source)
+    if not TYPE_CHECKING:  #308 (line in Coconut source)
+        getLineMiterLimit: float  #308 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #308 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #308 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #308 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #308 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #308 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getLineMiterLimit,) = _coconut.data_field_getters(1)  #308 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #308 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getLineMiterLimit',))  #308 (line in Coconut source)
 
-@_coconut_tco  #307 (line in Coconut source)
-def lineCap(cap: LineCap, x: _coconut_typevar_A_13) -> _coconut_typevar_A_13:  #307 (line in Coconut source)
+class _Cap(_coconut.typing.NamedTuple("_Cap", [("cap", 'LineCap')]), Innermost):  #317 (line in Coconut source)
+    __slots__ = ()  #317 (line in Coconut source)
+    _coconut_is_data = True  #317 (line in Coconut source)
+    __match_args__ = ('cap',)  #317 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #317 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #317 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #317 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #317 (line in Coconut source)
+    def __eq__(self, other):  #317 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #317 (line in Coconut source)
+    def __hash__(self):  #317 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #317 (line in Coconut source)
+    if not TYPE_CHECKING:  #317 (line in Coconut source)
+        cap: LineCap  #317 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #317 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #317 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #317 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #317 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #317 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (cap,) = _coconut.data_field_getters(1)  #317 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #317 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('cap',))  #317 (line in Coconut source)
+
+
+class _Join(_coconut.typing.NamedTuple("_Join", [("join", 'LineJoin')]), Innermost):  #320 (line in Coconut source)
+    __slots__ = ()  #320 (line in Coconut source)
+    _coconut_is_data = True  #320 (line in Coconut source)
+    __match_args__ = ('join',)  #320 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #320 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #320 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #320 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #320 (line in Coconut source)
+    def __eq__(self, other):  #320 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #320 (line in Coconut source)
+    def __hash__(self):  #320 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #320 (line in Coconut source)
+    if not TYPE_CHECKING:  #320 (line in Coconut source)
+        join: LineJoin  #320 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #320 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #320 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #320 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #320 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #320 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (join,) = _coconut.data_field_getters(1)  #320 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #320 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('join',))  #320 (line in Coconut source)
+
+
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #323 (line in Coconut source)
+
+@_coconut_tco  #323 (line in Coconut source)
+def lineCap(cap: LineCap, x: _coconut_typevar_A_13) -> _coconut_typevar_A_13:  #323 (line in Coconut source)
     """
     lineCap :: HasStyle a => LineCap -> a -> a
-    """  #310 (line in Coconut source)
-    return _coconut_tail_call_of(applyAttr)(_Cap(cap), x)  #311 (line in Coconut source)
+    """  #326 (line in Coconut source)
+    return _coconut_tail_call_of(applyAttr)(_Cap(cap), x)  #327 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineCap)  #307 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineCap)  #323 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #314 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #330 (line in Coconut source)
 
-@_coconut_tco  #314 (line in Coconut source)
-def lineJoin(join: LineJoin, x: _coconut_typevar_A_14) -> _coconut_typevar_A_14:  #314 (line in Coconut source)
+@_coconut_tco  #330 (line in Coconut source)
+def lineJoin(join: LineJoin, x: _coconut_typevar_A_14) -> _coconut_typevar_A_14:  #330 (line in Coconut source)
     """
     lineJoin :: HasStyle a => LineJoin -> a -> a
-    """  #317 (line in Coconut source)
-    return _coconut_tail_call_of(applyAttr)(_Join(join), x)  #318 (line in Coconut source)
+    """  #333 (line in Coconut source)
+    return _coconut_tail_call_of(applyAttr)(_Join(join), x)  #334 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineJoin)  #314 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineJoin)  #330 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #321 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #337 (line in Coconut source)
 
-@_coconut_tco  #321 (line in Coconut source)
-def lineMiterLimit(limit: float, x: _coconut_typevar_A_15) -> _coconut_typevar_A_15:  #321 (line in Coconut source)
+@_coconut_tco  #337 (line in Coconut source)
+def lineMiterLimit(limit: float, x: _coconut_typevar_A_15) -> _coconut_typevar_A_15:  #337 (line in Coconut source)
     """
     lineMiterLimit :: HasStyle a => Double -> a -> a
     -- how many times its width a corner can be long, before it's cut off
-    """  #325 (line in Coconut source)
-    return _coconut_tail_call_of(applyAttr)(LineMiterLimit(limit), x)  #326 (line in Coconut source)
+    """  #341 (line in Coconut source)
+    return _coconut_tail_call_of(applyAttr)(LineMiterLimit(limit), x)  #342 (line in Coconut source)
 
 
 #: _lineCap :: Lens' (Style v n) LineCap
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineMiterLimit)  #321 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineMiterLimit)  #337 (line in Coconut source)
 
 
-_lineCap = _coconut_forward_compose(non(LineCapButt()), mapping(iso(((lambda _coconut_obj: _coconut_obj.cap) if TYPE_CHECKING else _coconut.operator.attrgetter("cap")), _Cap)), atAttr(_Cap))  #330 (line in Coconut source)
+_lineCap = _coconut_forward_compose(non(LineCapButt()), mapping(iso(((lambda _coconut_obj: _coconut_obj.cap) if TYPE_CHECKING else _coconut.operator.attrgetter("cap")), _Cap)), atAttr(_Cap))  #346 (line in Coconut source)
 
 #: _lineJoin :: Lens' (Style v n) LineJoin
-_lineJoin = _coconut_forward_compose(non(LineJoinMiter()), mapping(iso(((lambda _coconut_obj: _coconut_obj.join) if TYPE_CHECKING else _coconut.operator.attrgetter("join")), _Join)), atAttr(_Join))  #333 (line in Coconut source)
+_lineJoin = _coconut_forward_compose(non(LineJoinMiter()), mapping(iso(((lambda _coconut_obj: _coconut_obj.join) if TYPE_CHECKING else _coconut.operator.attrgetter("join")), _Join)), atAttr(_Join))  #349 (line in Coconut source)
 
 #: _lineMiterLimit :: Lens' (Style v n) Double
-_lineMiterLimit = _coconut_forward_compose(non(10), mapping(iso(((lambda _coconut_obj: _coconut_obj.getLineMiterLimit) if TYPE_CHECKING else _coconut.operator.attrgetter("getLineMiterLimit")), LineMiterLimit)), atAttr(LineMiterLimit))  #336 (line in Coconut source)
+_lineMiterLimit = (  #352 (line in Coconut source)
+    _coconut_forward_compose(non(10), mapping(iso(((lambda _coconut_obj: _coconut_obj.getLineMiterLimit) if TYPE_CHECKING else _coconut.operator.attrgetter("getLineMiterLimit")), LineMiterLimit)), atAttr(LineMiterLimit)))  #353 (line in Coconut source)
 
 
-__all__ = [  #339 (line in Coconut source)
-    "Innermost",  #340 (line in Coconut source)
-    "none",  #341 (line in Coconut source)
-    "ultraThin",  #342 (line in Coconut source)
-    "veryThin",  #343 (line in Coconut source)
-    "thin",  #344 (line in Coconut source)
-    "medium",  #345 (line in Coconut source)
-    "thick",  #346 (line in Coconut source)
-    "veryThick",  #347 (line in Coconut source)
-    "ultraThick",  #348 (line in Coconut source)
-    "tiny",  #349 (line in Coconut source)
-    "verySmall",  #350 (line in Coconut source)
-    "small",  #351 (line in Coconut source)
-    "normal",  #352 (line in Coconut source)
-    "large",  #353 (line in Coconut source)
-    "veryLarge",  #354 (line in Coconut source)
-    "huge",  #355 (line in Coconut source)
-    "LineWidth",  #356 (line in Coconut source)
-    "getLineWidth",  #357 (line in Coconut source)
-    "lineWidth",  #358 (line in Coconut source)
-    "lw",  #359 (line in Coconut source)
-    "lwG",  #360 (line in Coconut source)
-    "lwN",  #361 (line in Coconut source)
-    "lwO",  #362 (line in Coconut source)
-    "lwL",  #363 (line in Coconut source)
-    "_lineWidth",  #364 (line in Coconut source)
-    "_lw",  #365 (line in Coconut source)
-    "_lineWidthU",  #366 (line in Coconut source)
-    "Dashing",  #367 (line in Coconut source)
-    "dashing",  #368 (line in Coconut source)
-    "dashingG",  #369 (line in Coconut source)
-    "dashingN",  #370 (line in Coconut source)
-    "dashingO",  #371 (line in Coconut source)
-    "dashingL",  #372 (line in Coconut source)
-    "_dashing",  #373 (line in Coconut source)
-    "_dashingU",  #374 (line in Coconut source)
-    "toAlphaColour",  #375 (line in Coconut source)
-    "alphaToColour",  #376 (line in Coconut source)
-    "colorToSRGBA",  #377 (line in Coconut source)
-    "colorToRGBA",  #378 (line in Coconut source)
-    "Opacity",  #379 (line in Coconut source)
-    "opacity",  #380 (line in Coconut source)
-    "_opacity",  #381 (line in Coconut source)
-    "FillOpacity",  #382 (line in Coconut source)
-    "fillOpacity",  #383 (line in Coconut source)
-    "_fillOpacity",  #384 (line in Coconut source)
-    "StrokeOpacity",  #385 (line in Coconut source)
-    "strokeOpacity",  #386 (line in Coconut source)
-    "_strokeOpacity",  #387 (line in Coconut source)
-    "LineCap",  #388 (line in Coconut source)
-    "LineCapButt",  #389 (line in Coconut source)
-    "LineCapRound",  #390 (line in Coconut source)
-    "LineCapSquare",  #391 (line in Coconut source)
-    "lineCap",  #392 (line in Coconut source)
-    "_lineCap",  #393 (line in Coconut source)
-    "LineJoin",  #394 (line in Coconut source)
-    "LineJoinMiter",  #395 (line in Coconut source)
-    "LineJoinRound",  #396 (line in Coconut source)
-    "LineJoinBevel",  #397 (line in Coconut source)
-    "lineJoin",  #398 (line in Coconut source)
-    "_lineJoin",  #399 (line in Coconut source)
-    "LineMiterLimit",  #400 (line in Coconut source)
-    "lineMiterLimit",  #401 (line in Coconut source)
-    "_lineMiterLimit"]  #402 (line in Coconut source)
+__all__ = [  #357 (line in Coconut source)
+    "Innermost",  #358 (line in Coconut source)
+    "none",  #359 (line in Coconut source)
+    "ultraThin",  #360 (line in Coconut source)
+    "veryThin",  #361 (line in Coconut source)
+    "thin",  #362 (line in Coconut source)
+    "medium",  #363 (line in Coconut source)
+    "thick",  #364 (line in Coconut source)
+    "veryThick",  #365 (line in Coconut source)
+    "ultraThick",  #366 (line in Coconut source)
+    "tiny",  #367 (line in Coconut source)
+    "verySmall",  #368 (line in Coconut source)
+    "small",  #369 (line in Coconut source)
+    "normal",  #370 (line in Coconut source)
+    "large",  #371 (line in Coconut source)
+    "veryLarge",  #372 (line in Coconut source)
+    "huge",  #373 (line in Coconut source)
+    "LineWidth",  #374 (line in Coconut source)
+    "getLineWidth",  #375 (line in Coconut source)
+    "lineWidth",  #376 (line in Coconut source)
+    "lw",  #377 (line in Coconut source)
+    "lwG",  #378 (line in Coconut source)
+    "lwN",  #379 (line in Coconut source)
+    "lwO",  #380 (line in Coconut source)
+    "lwL",  #381 (line in Coconut source)
+    "_lineWidth",  #382 (line in Coconut source)
+    "_lw",  #383 (line in Coconut source)
+    "_lineWidthU",  #384 (line in Coconut source)
+    "Dashing",  #385 (line in Coconut source)
+    "dashing",  #386 (line in Coconut source)
+    "dashingG",  #387 (line in Coconut source)
+    "dashingN",  #388 (line in Coconut source)
+    "dashingO",  #389 (line in Coconut source)
+    "dashingL",  #390 (line in Coconut source)
+    "_dashing",  #391 (line in Coconut source)
+    "_dashingU",  #392 (line in Coconut source)
+    "toAlphaColour",  #393 (line in Coconut source)
+    "alphaToColour",  #394 (line in Coconut source)
+    "colorToSRGBA",  #395 (line in Coconut source)
+    "colorToRGBA",  #396 (line in Coconut source)
+    "Opacity",  #397 (line in Coconut source)
+    "opacity",  #398 (line in Coconut source)
+    "_opacity",  #399 (line in Coconut source)
+    "FillOpacity",  #400 (line in Coconut source)
+    "fillOpacity",  #401 (line in Coconut source)
+    "_fillOpacity",  #402 (line in Coconut source)
+    "StrokeOpacity",  #403 (line in Coconut source)
+    "strokeOpacity",  #404 (line in Coconut source)
+    "_strokeOpacity",  #405 (line in Coconut source)
+    "LineCap",  #406 (line in Coconut source)
+    "LineCapButt",  #407 (line in Coconut source)
+    "LineCapRound",  #408 (line in Coconut source)
+    "LineCapSquare",  #409 (line in Coconut source)
+    "lineCap",  #410 (line in Coconut source)
+    "_lineCap",  #411 (line in Coconut source)
+    "LineJoin",  #412 (line in Coconut source)
+    "LineJoinMiter",  #413 (line in Coconut source)
+    "LineJoinRound",  #414 (line in Coconut source)
+    "LineJoinBevel",  #415 (line in Coconut source)
+    "lineJoin",  #416 (line in Coconut source)
+    "_lineJoin",  #417 (line in Coconut source)
+    "LineMiterLimit",  #418 (line in Coconut source)
+    "lineMiterLimit",  #419 (line in Coconut source)
+    "_lineMiterLimit"]  #420 (line in Coconut source)

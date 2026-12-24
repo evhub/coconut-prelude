@@ -31,7 +31,9 @@ def _call_site() -> Maybe[SrcLoc] =
     _called_from("prelude.Test.")
 
 
-def _failure(msg: str, location: Maybe[SrcLoc]) -> IO[T.Any] = IO(() => _raise(HUnitFailure(Reason(msg), location)))
+def _failure(msg: str, location: Maybe[SrcLoc]) -> IO[T.Any] = IO(
+    () => _raise(HUnitFailure(Reason(msg), location))
+)
 
 
 def expectationFailure(msg: str) -> IO[T.Any] =
@@ -45,7 +47,12 @@ def _expect_true(msg: () -> str, cond: T.Any) -> Expectation =
     IO.__pure__(()) if cond else expectationFailure(msg())
 
 
-def _compare_with(holds: T.Any, problem: str, actual: T.Any, expected: T.Any) -> Expectation =
+def _compare_with(
+    holds: T.Any,
+    problem: str,
+    actual: T.Any,
+    expected: T.Any,
+) -> Expectation =
     _expect_true(() => f"{_shown(actual)} {problem} {_shown(expected)}", holds)
 
 
@@ -53,7 +60,11 @@ def shouldBe(actual: T.Any, expected: T.Any) -> Expectation =
     """
     shouldBe :: (HasCallStack, Show a, Eq a) => a -> a -> Expectation
     """
-    IO.__pure__(()) if actual == expected else _not_equal(_shown(expected), _shown(actual), _call_site())
+    (
+        IO.__pure__(())
+        if actual == expected
+        else _not_equal(_shown(expected), _shown(actual), _call_site())
+    )
 
 
 def _not_equal(expected: str, actual: str, location: Maybe[SrcLoc]) -> Expectation =
@@ -108,7 +119,10 @@ def shouldMatchList(xs: T.Any, ys: T.Any) -> Expectation:
         ("expected elements: ", expected),
         ("actual elements:   ", actual),
     ] + [
-        (name, items) for name, items in [("missing elements:  ", missing), ("extra elements:    ", extra)] if items
+        (name, items)
+        for name,
+        items in [("missing elements:  ", missing), ("extra elements:    ", extra)]
+        if items
     ]
     return _expect_true(
         () => "\n".join(
@@ -159,7 +173,9 @@ def shouldNotReturn[A](action: IO[A], unexpected: A) -> Expectation:
 def _at(location: Maybe[SrcLoc], expectation: Expectation) -> Expectation =
     """expectation, failing at location (since an IO action runs away from where it was written)."""
     try_(expectation, HUnitFailure) `bind` (
-        result => IO(() => _raise(HUnitFailure(result.x.reason, location))) if result `isinstance` Left else pure(())
+        result => IO(
+            () => _raise(HUnitFailure(result.x.reason, location))
+        ) if result `isinstance` Left else pure(())
     )
 
 
@@ -215,9 +231,12 @@ def shouldThrow(action: IO[T.Any] | (() -> T.Any), p: T.Any) -> Expectation:
     name = selector.exceptionType.__name__
     return try_(action if action `isinstance` IO else IO(action), selector.exceptionType) `bind` (
         result => (
-            _failure("did not get expected exception: " + name, location) if not result `isinstance` Left
+            _failure("did not get expected exception: " + name, location)
+            if not result `isinstance` Left
             else pure(()) if selector.matches(result.x)
-            else _failure(f"predicate failed on expected exception: {name}\n{result.x}", location)
+            else _failure(
+                f"predicate failed on expected exception: {name}\n{result.x}", location
+            )
         )
     )
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf85f0ace
+# __coconut_hash__ = 0x58a236a6
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_text_metrics.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -287,33 +287,47 @@ def test_cases(metric, a, b, expected) -> None:  #203 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cases)  #202 (line in Coconut source)
 
 
-WORDS = ["", "a", "ab", "ba", "abcd", "badc", "kitten", "sitting", "saturday", "sunday", "mississippi", "imsspipissi"]  #207 (line in Coconut source)
+WORDS = [  #207 (line in Coconut source)
+    "",  #208 (line in Coconut source)
+    "a",  #209 (line in Coconut source)
+    "ab",  #210 (line in Coconut source)
+    "ba",  #211 (line in Coconut source)
+    "abcd",  #212 (line in Coconut source)
+    "badc",  #213 (line in Coconut source)
+    "kitten",  #214 (line in Coconut source)
+    "sitting",  #215 (line in Coconut source)
+    "saturday",  #216 (line in Coconut source)
+    "sunday",  #217 (line in Coconut source)
+    "mississippi",  #218 (line in Coconut source)
+    "imsspipissi"]  #219 (line in Coconut source)
 
 
-@pytest.mark.parametrize(  #210 (line in Coconut source)
-    "metric,within", [  #211 (line in Coconut source)
-        (levenshtein, levenshteinWithin),  #213 (line in Coconut source)
-        (damerauLevenshtein, damerauLevenshteinWithin),  #214 (line in Coconut source)
-        (unrestrictedDamerauLevenshtein, unrestrictedDamerauLevenshteinWithin),  #215 (line in Coconut source)
-        (indel, indelWithin)])  #216 (line in Coconut source)
-def test_limits(metric, within) -> None:  #219 (line in Coconut source)
-    pairs = [(a, b) for a in WORDS for b in WORDS]  #220 (line in Coconut source)
-    assert [metric(a, b) for a, b in pairs] == [metric(b, a) for a, b in pairs]  #221 (line in Coconut source)
-    assert all(  #222 (line in Coconut source)
-        (within(k, a, b) == (Just(metric(a, b)) if metric(a, b) <= k else nothing)  #223 (line in Coconut source)
-        for a, b in pairs  #224 (line in Coconut source)
-        for k in range(-1, 12)))  #225 (line in Coconut source)
+@pytest.mark.parametrize(  #223 (line in Coconut source)
+    "metric,within", [  #224 (line in Coconut source)
+        (levenshtein, levenshteinWithin),  #226 (line in Coconut source)
+        (damerauLevenshtein, damerauLevenshteinWithin),  #227 (line in Coconut source)
+        (unrestrictedDamerauLevenshtein, unrestrictedDamerauLevenshteinWithin),  #228 (line in Coconut source)
+        (indel, indelWithin)])  #229 (line in Coconut source)
+def test_limits(metric, within) -> None:  #232 (line in Coconut source)
+    pairs = [(a, b) for a in WORDS for b in WORDS]  #233 (line in Coconut source)
+    assert [metric(a, b) for a, b in pairs] == [metric(b, a) for a, b in pairs]  #234 (line in Coconut source)
+    assert all(  #235 (line in Coconut source)
+        (within(k, a, b) == (Just(metric(a, b)) if metric(a, b) <= k else nothing)  #236 (line in Coconut source)
+        for a, b in pairs  #237 (line in Coconut source)
+        for k in range(-1, 12)))  #238 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_limits)  #210 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_limits)  #223 (line in Coconut source)
 
 
-def test_order_of_distances() -> None:  #229 (line in Coconut source)
+def test_order_of_distances() -> None:  #242 (line in Coconut source)
 # each kind of edit that's allowed can only make the distance shorter
-    distances = [  #231 (line in Coconut source)
-        [f(a, b) for f in (unrestrictedDamerauLevenshtein, damerauLevenshtein, levenshtein, indel)]  #232 (line in Coconut source)
-        for a in WORDS  #233 (line in Coconut source)
-        for b in WORDS]  #234 (line in Coconut source)
-    assert all((list(ds) == sorted(ds) for ds in distances))  #236 (line in Coconut source)
+    distances = [[  #244 (line in Coconut source)
+            f(a, b)  #246 (line in Coconut source)
+            for f in (  #247 (line in Coconut source)
+                unrestrictedDamerauLevenshtein, damerauLevenshtein, levenshtein, indel)]  #248 (line in Coconut source)
+        for a in WORDS  #251 (line in Coconut source)
+        for b in WORDS]  #252 (line in Coconut source)
+    assert all((list(ds) == sorted(ds) for ds in distances))  #254 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_order_of_distances)  #229 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_order_of_distances)  #242 (line in Coconut source)

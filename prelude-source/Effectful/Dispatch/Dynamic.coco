@@ -79,21 +79,34 @@ def interpret_(effect: T.Any, handler: EffectHandler_, m: Action[T.Any]) -> Eff[
     interpret(effect, _ignoring_env(handler), m)
 
 
-def interpretWith(effect: T.Any, m: Action[T.Any], handler: EffectHandler) -> Eff[T.Any] =
+def interpretWith(
+    effect: T.Any,
+    m: Action[T.Any],
+    handler: EffectHandler,
+) -> Eff[T.Any] =
     """
     interpretWith :: (HasCallStack, DispatchOf e ~ Dynamic) => Eff (e : es) a -> EffectHandler e es -> Eff es a
     """
     interpret(effect, handler, m)
 
 
-def interpretWith_(effect: T.Any, m: Action[T.Any], handler: EffectHandler_) -> Eff[T.Any] =
+def interpretWith_(
+    effect: T.Any,
+    m: Action[T.Any],
+    handler: EffectHandler_,
+) -> Eff[T.Any] =
     """
     interpretWith_ :: (HasCallStack, DispatchOf e ~ Dynamic) => Eff (e : es) a -> EffectHandler_ e es -> Eff es a
     """
     interpret_(effect, handler, m)
 
 
-def reinterpret(run: _Runner, effect: T.Any, handler: EffectHandler, m: Action[T.Any]) -> Eff[T.Any] =
+def reinterpret(
+    run: _Runner,
+    effect: T.Any,
+    handler: EffectHandler,
+    m: Action[T.Any],
+) -> Eff[T.Any] =
     """
     reinterpret :: (HasCallStack, DispatchOf e ~ Dynamic) => (Eff handlerEs a -> Eff es b) -> EffectHandler e handlerEs -> Eff (e : es) a -> Eff es b
     -- handles an effect with others that only the handler can use, given
@@ -104,28 +117,45 @@ def reinterpret(run: _Runner, effect: T.Any, handler: EffectHandler, m: Action[T
     ))))
 
 
-def reinterpret_(run: _Runner, effect: T.Any, handler: EffectHandler_, m: Action[T.Any]) -> Eff[T.Any] =
+def reinterpret_(
+    run: _Runner,
+    effect: T.Any,
+    handler: EffectHandler_,
+    m: Action[T.Any],
+) -> Eff[T.Any] =
     """
     reinterpret_ :: (HasCallStack, DispatchOf e ~ Dynamic) => (Eff handlerEs a -> Eff es b) -> EffectHandler_ e handlerEs -> Eff (e : es) a -> Eff es b
     """
     reinterpret(run, effect, _ignoring_env(handler), m)
 
 
-def reinterpretWith(run: _Runner, effect: T.Any, m: Action[T.Any], handler: EffectHandler) -> Eff[T.Any] =
+def reinterpretWith(
+    run: _Runner,
+    effect: T.Any,
+    m: Action[T.Any],
+    handler: EffectHandler,
+) -> Eff[T.Any] =
     """
     reinterpretWith :: (HasCallStack, DispatchOf e ~ Dynamic) => (Eff handlerEs a -> Eff es b) -> Eff (e : es) a -> EffectHandler e handlerEs -> Eff es b
     """
     reinterpret(run, effect, handler, m)
 
 
-def reinterpretWith_(run: _Runner, effect: T.Any, m: Action[T.Any], handler: EffectHandler_) -> Eff[T.Any] =
+def reinterpretWith_(
+    run: _Runner,
+    effect: T.Any,
+    m: Action[T.Any],
+    handler: EffectHandler_,
+) -> Eff[T.Any] =
     """
     reinterpretWith_ :: (HasCallStack, DispatchOf e ~ Dynamic) => (Eff handlerEs a -> Eff es b) -> Eff (e : es) a -> EffectHandler_ e handlerEs -> Eff es b
     """
     reinterpret_(run, effect, handler, m)
 
 
-def _checked(effect: T.Any, env: Env) -> Env = lookupEffect(keyOf(effect), env) |> _ => env
+def _checked(effect: T.Any, env: Env) -> Env = (
+    lookupEffect(keyOf(effect), env) |> _ => env
+)
 
 
 def interpose(effect: T.Any, handler: EffectHandler, m: Action[T.Any]) -> Eff[T.Any] =
@@ -143,21 +173,34 @@ def interpose_(effect: T.Any, handler: EffectHandler_, m: Action[T.Any]) -> Eff[
     interpose(effect, _ignoring_env(handler), m)
 
 
-def interposeWith(effect: T.Any, m: Action[T.Any], handler: EffectHandler) -> Eff[T.Any] =
+def interposeWith(
+    effect: T.Any,
+    m: Action[T.Any],
+    handler: EffectHandler,
+) -> Eff[T.Any] =
     """
     interposeWith :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => Eff es a -> EffectHandler e es -> Eff es a
     """
     interpose(effect, handler, m)
 
 
-def interposeWith_(effect: T.Any, m: Action[T.Any], handler: EffectHandler_) -> Eff[T.Any] =
+def interposeWith_(
+    effect: T.Any,
+    m: Action[T.Any],
+    handler: EffectHandler_,
+) -> Eff[T.Any] =
     """
     interposeWith_ :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => Eff es a -> EffectHandler_ e es -> Eff es a
     """
     interpose_(effect, handler, m)
 
 
-def impose(run: _Runner, effect: T.Any, handler: EffectHandler, m: Action[T.Any]) -> Eff[T.Any] =
+def impose(
+    run: _Runner,
+    effect: T.Any,
+    handler: EffectHandler,
+    m: Action[T.Any],
+) -> Eff[T.Any] =
     """
     impose :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => (Eff handlerEs a -> Eff es b) -> EffectHandler e handlerEs -> Eff es a -> Eff es b
     -- interpose, with effects that only the handler can use
@@ -165,21 +208,36 @@ def impose(run: _Runner, effect: T.Any, handler: EffectHandler, m: Action[T.Any]
     Eff(env => runIn(_checked(effect, env), reinterpret(run, effect, handler, m)))
 
 
-def impose_(run: _Runner, effect: T.Any, handler: EffectHandler_, m: Action[T.Any]) -> Eff[T.Any] =
+def impose_(
+    run: _Runner,
+    effect: T.Any,
+    handler: EffectHandler_,
+    m: Action[T.Any],
+) -> Eff[T.Any] =
     """
     impose_ :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => (Eff handlerEs a -> Eff es b) -> EffectHandler_ e handlerEs -> Eff es a -> Eff es b
     """
     impose(run, effect, _ignoring_env(handler), m)
 
 
-def imposeWith(run: _Runner, effect: T.Any, m: Action[T.Any], handler: EffectHandler) -> Eff[T.Any] =
+def imposeWith(
+    run: _Runner,
+    effect: T.Any,
+    m: Action[T.Any],
+    handler: EffectHandler,
+) -> Eff[T.Any] =
     """
     imposeWith :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => (Eff handlerEs a -> Eff es b) -> Eff es a -> EffectHandler e handlerEs -> Eff es b
     """
     impose(run, effect, handler, m)
 
 
-def imposeWith_(run: _Runner, effect: T.Any, m: Action[T.Any], handler: EffectHandler_) -> Eff[T.Any] =
+def imposeWith_(
+    run: _Runner,
+    effect: T.Any,
+    m: Action[T.Any],
+    handler: EffectHandler_,
+) -> Eff[T.Any] =
     """
     imposeWith_ :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => (Eff handlerEs a -> Eff es b) -> Eff es a -> EffectHandler_ e handlerEs -> Eff es b
     """
@@ -198,12 +256,19 @@ def localSeqUnlift(env: LocalEnv, inner: (T.Any -> Eff[T.Any]) -> T.Any) -> Eff[
     Eff(here => runIn(here, inner(m => Eff(_ => runIn(env.localEnv, m)))))
 
 
-def localSeqUnliftIO(env: LocalEnv, inner: (T.Any -> IO[T.Any]) -> IO[T.Any]) -> Eff[T.Any] =
+def localSeqUnliftIO(
+    env: LocalEnv,
+    inner: (T.Any -> IO[T.Any]) -> IO[T.Any],
+) -> Eff[T.Any] =
     """
     localSeqUnliftIO :: (HasCallStack, SharedSuffix es handlerEs, IOE :> es) => LocalEnv localEs handlerEs -> ((forall r. Eff localEs r -> IO r) -> IO a) -> Eff es a
     -- inner is given a function that makes them into IO
     """
-    unsafeEff(here => lookupEffect(IOE, here) |> _ => inner(m => IO(() => runIn(env.localEnv, m))))
+    unsafeEff(
+        here => lookupEffect(IOE, here) |> _ => inner(
+            m => IO(() => runIn(env.localEnv, m))
+        )
+    )
 
 
 def localSeqLift(env: LocalEnv, inner: (T.Any -> Eff[T.Any]) -> T.Any) -> Eff[T.Any] =
@@ -215,7 +280,11 @@ def localSeqLift(env: LocalEnv, inner: (T.Any -> Eff[T.Any]) -> T.Any) -> Eff[T.
     Eff(here => runIn(here, inner(m => Eff(_ => runIn(here, m)))))
 
 
-def localSeqLend(effects: T.Any[], env: LocalEnv, inner: (T.Any -> Eff[T.Any]) -> T.Any) -> Eff[T.Any] =
+def localSeqLend(
+    effects: T.Any[],
+    env: LocalEnv,
+    inner: (T.Any -> Eff[T.Any]) -> T.Any,
+) -> Eff[T.Any] =
     """
     localSeqLend :: (HasCallStack, KnownSubset lentEs es, SharedSuffix es handlerEs) => LocalEnv localEs handlerEs -> ((forall r. Eff (lentEs ++ localEs) r -> Eff localEs r) -> Eff es a) -> Eff es a
     -- inner is given a function that lets actions from inside the operation

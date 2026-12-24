@@ -39,7 +39,13 @@ from prelude.Data.IORef import atomicModifyIORef_, newIORef
 from prelude.Data.Time.Clock import UTCTime, addUTCTime, getCurrentTime
 from prelude.Data.Time.Format import defaultTimeLocale, parseTimeM
 from prelude.Network.HTTP.Client import Response
-from prelude.Network.HTTP.Types.Header import HeaderName, hCacheControl, hDate, hExpires, hVary
+from prelude.Network.HTTP.Types.Header import (
+    HeaderName,
+    hCacheControl,
+    hDate,
+    hExpires,
+    hVary,
+)
 from prelude.Network.Wreq.Types import CacheEntry, Req, Run, reqURL
 
 
@@ -83,12 +89,16 @@ case def _directive:
     case(_, _) = Extension()
 
 
-def _header_names(value: bytes) -> HeaderName[] = [mk(name.strip()) for name in value.split(b",") if name.strip()]
+def _header_names(value: bytes) -> HeaderName[] = [
+    mk(name.strip()) for name in value.split(b",") if name.strip()
+]
 
 
 _token: Parser[bytes] = takeWhile1(inClass("!#$%&'*+.^_`|~0-9a-zA-Z-"))
 
-_quoted: Parser[bytes] = char('"').__bind__(_ => takeWhile(.!='"')).__bind__(s => char('"') |> fmap$(_ => s))
+_quoted: Parser[bytes] = (
+    char('"').__bind__(_ => takeWhile(.!='"')).__bind__(s => char('"') |> fmap$(_ => s))
+)
 
 _value: Parser[bytes] = (
     skipSpace
@@ -106,7 +116,9 @@ async def _one() -> Parser[CacheResponse]:
 
 
 #: parseCacheResponse :: Parser [CacheResponse Seconds]
-parseCacheResponse: Parser[CacheResponse[]] = sepBy1(_one(), char(",").__bind__(_ => skipSpace))
+parseCacheResponse: Parser[CacheResponse[]] = sepBy1(
+    _one(), char(",").__bind__(_ => skipSpace)
+)
 
 
 def _cache_control(header: bytes) -> CacheResponse[] = either(_ => [], ident, parseOnly(whole, header)) where:
@@ -115,7 +127,9 @@ def _cache_control(header: bytes) -> CacheResponse[] = either(_ => [], ident, pa
 
 # What can be kept:
 
-_FORMATS = ("%a, %d %b %Y %H:%M:%S %Z", "%A, %d-%b-%y %H:%M:%S %Z", "%a %b %e %H:%M:%S %Y")
+_FORMATS = (
+    "%a, %d %b %Y %H:%M:%S %Z", "%A, %d-%b-%y %H:%M:%S %Z", "%a %b %e %H:%M:%S %Y"
+)
 
 
 def parseDate(s: bytes) -> Maybe[UTCTime] =
@@ -125,7 +139,10 @@ def parseDate(s: bytes) -> Maybe[UTCTime] =
     """
     next(filter(isJust, map(parsed, _FORMATS)), nothing) where:
         def parsed(fmt: str) -> Maybe[UTCTime] =
-            parseTimeM(UTCTime, True, defaultTimeLocale, fmt, s.decode("latin-1")) |> asTypeOf$(?, nothing)
+            (
+                parseTimeM(UTCTime, True, defaultTimeLocale, fmt, s.decode("latin-1"))
+                |> asTypeOf$(?, nothing)
+            )
 
 
 _CACHEABLE_STATUSES = frozenset({200, 203, 300, 301, 410})
@@ -143,7 +160,11 @@ def _expiration(now: UTCTime, res: Response[T.Any]) -> Maybe[UTCTime] =
         case [] = next((parseDate(value) for value in _values(hExpires, res)), nothing)
         case _ = Just(addUTCTime(min(ages), now))
     where:
-        control = [said for header in _values(hCacheControl, res) for said in _cache_control(header)]
+        control = [
+            said
+            for header in _values(hCacheControl, res)
+            for said in _cache_control(header)
+        ]
         ages = [said.age for said in control if said `isinstance` MaxAge]
 
 
@@ -157,13 +178,17 @@ def shouldCache[B](now: UTCTime, req: Req, res: Response[B]) -> Maybe[CacheEntry
         case _ = nothing
     where:
         # (a response with a Vary header might not be the answer to a request with other headers)
-        varies = any(value.strip().lower() != b"accept-encoding" for value in _values(hVary, res))
+        varies = any(
+            value.strip().lower() != b"accept-encoding" for value in _values(hVary, res)
+        )
         possible = (
             req.reqRequest.method in _CACHEABLE_METHODS
             and res.responseStatus.statusCode in _CACHEABLE_STATUSES
             and not varies
         )
-        created = fromMaybe(now, next((parseDate(value) for value in _values(hDate, res)), nothing))
+        created = fromMaybe(
+            now, next((parseDate(value) for value in _values(hDate, res)), nothing)
+        )
 
 
 def validateEntry[B](now: UTCTime, entry: CacheEntry[B]) -> Maybe[Response[B]] =
@@ -216,7 +241,9 @@ async def _cached(ref: T.Any, run: Run[T.Any], req: Req) -> IO[Response[T.Any]]:
                 case Nothing():
                     return IO.__pure__(res)
                 case Just(entry):
-                    return atomicModifyIORef_(ref, store => (insert(key, entry, store), res))
+                    return atomicModifyIORef_(
+                        ref, store => (insert(key, entry, store), res)
+                    )
 
 
 __all__ = [

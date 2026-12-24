@@ -17,11 +17,28 @@ from prelude.base.io import IO, ioError, putStrLn, unsafePerformIO, userError
 from prelude.base.types import Either, Left, Right, Unit, maybe
 from prelude.Codec.Picture import decodeImage, writePng
 from prelude.Codec.Picture.Bitmap import writeBitmap
-from prelude.Codec.Picture.ColorQuant import PaletteOptions, defaultPaletteOptions, palettize
-from prelude.Codec.Picture.Gif import GifLooping, LoopingForever, LoopingNever, LoopingRepeat, encodeGifImages
+from prelude.Codec.Picture.ColorQuant import (
+    PaletteOptions,
+    defaultPaletteOptions,
+    palettize,
+)
+from prelude.Codec.Picture.Gif import (
+    GifLooping,
+    LoopingForever,
+    LoopingNever,
+    LoopingRepeat,
+    encodeGifImages,
+)
 from prelude.Codec.Picture.Jpg import encodeJpegAtQuality
 from prelude.Codec.Picture.Tiff import writeTiff
-from prelude.Codec.Picture.Types import Image, PixelRGB8, PixelRGBA8, PixelYCbCr8, convertImage, convertRGBA8
+from prelude.Codec.Picture.Types import (
+    Image,
+    PixelRGB8,
+    PixelRGBA8,
+    PixelYCbCr8,
+    convertImage,
+    convertRGBA8,
+)
 from prelude.Control.Lens.Getter import view
 from prelude.Control.Lens.Lens import lens
 from prelude.Data.ByteString import readFile, writeFile
@@ -44,11 +61,24 @@ from prelude.Diagrams.Attributes import (
     _lineJoin,
     colorToSRGBA,
 )
-from prelude.Diagrams.Backend.Rasterific.Text import fontNamed, texterific, texterific_, textWidth
+from prelude.Diagrams.Backend.Rasterific.Text import (
+    fontNamed,
+    texterific,
+    texterific_,
+    textWidth,
+)
 from prelude.Diagrams.Core.Compile import renderDia
 from prelude.Diagrams.Core.Style import Style, getAttr
 from prelude.Diagrams.Core.Transform import Transformation, inv
-from prelude.Diagrams.Core.Types import Backend, OpacityGroup, QDiagram, RAnnot, RPrim, RStyle, RTree
+from prelude.Diagrams.Core.Types import (
+    Backend,
+    OpacityGroup,
+    QDiagram,
+    RAnnot,
+    RPrim,
+    RStyle,
+    RTree,
+)
 from prelude.Diagrams.Located import Located
 from prelude.Diagrams.Path import Path, pathLocSegments
 from prelude.Diagrams.Segment import Cubic, Linear, Segment
@@ -72,7 +102,13 @@ from prelude.Diagrams.TwoD.Attributes import (
     Texture,
     getFillTexture,
 )
-from prelude.Diagrams.TwoD.Image import DImage, ImageData, ImageNative, ImageRaster, ImageRef
+from prelude.Diagrams.TwoD.Image import (
+    DImage,
+    ImageData,
+    ImageNative,
+    ImageRaster,
+    ImageRef,
+)
 from prelude.Diagrams.TwoD.Path import Clip, EvenOdd, _fillRule
 from prelude.Diagrams.TwoD.Text import (
     BaselineText,
@@ -148,12 +184,16 @@ _DPI = 72
 # Styles:
 
 
-def _matrix(t: Transformation) -> RTransformation = RTransformation(t.xx, t.xy, t.dx, t.yx, t.yy, t.dy)
+def _matrix(t: Transformation) -> RTransformation = RTransformation(
+    t.xx, t.xy, t.dx, t.yx, t.yy, t.dy
+)
 
 
 def _color(opacity: float, c: AnyColour) -> PixelRGBA8:
     red, green, blue, alpha = colorToSRGBA(c)
-    return PixelRGBA8(*(min(255, max(0, round(255 * x))) for x in (red, green, blue, alpha * opacity)))
+    return PixelRGBA8(
+        *(min(255, max(0, round(255 * x))) for x in (red, green, blue, alpha * opacity))
+    )
 
 
 case def _sampler:
@@ -173,9 +213,16 @@ case def _texture:
         # (a gradient starts in the middle of the inner circle, which gets the first color)
         circles = [
             *(stop._replace(fraction=0.0) for stop in stops[:1]),
-            *(stop._replace(fraction=(r0 + stop.fraction * (r1 - r0)) / r1) for stop in stops),
+            *(
+                stop._replace(fraction=(r0 + stop.fraction * (r1 - r0)) / r1)
+                for stop in stops
+            ),
         ]
-        return _placed(t, spread, radialGradientWithFocusTexture(_stops(opacity, circles), c1, r1, c0))
+        return _placed(
+            t,
+            spread,
+            radialGradientWithFocusTexture(_stops(opacity, circles), c1, r1, c0),
+        )
 
 
 def _placed(t: Transformation, spread: SpreadMethod, gradient: T.Any) -> T.Any =
@@ -186,7 +233,12 @@ def _stops(opacity: float, stops: GradientStop[]) -> T.List[(float; PixelRGBA8)]
     [(stop.fraction, _color(opacity, stop.color)) for stop in stops]
 
 
-def _part[A](style: Style, kind: type, func: T.Any -> A, default: A) -> A = maybe(default, func, getAttr(kind, style))
+def _part[A](
+    style: Style,
+    kind: type,
+    func: T.Any -> A,
+    default: A,
+) -> A = maybe(default, func, getAttr(kind, style))
 
 
 case def _cap:
@@ -226,10 +278,17 @@ def _stroked(style: Style, opacity: float, path: Path) -> Drawing[Unit]:
     if not width or texture is None:
         return _nothing
     lengths, offset = _part(style, Dashing, x => (x.lengths, x.offset), ((), 0.0))
-    join = _join(style |> view$(_lineJoin), _part(style, LineMiterLimit, .getLineMiterLimit, 10.0))
+    join = _join(
+        style |> view$(_lineJoin), _part(style, LineMiterLimit, .getLineMiterLimit, 10.0)
+    )
     cap = _cap(style |> view$(_lineCap))
-    drawn = dashedStrokeWithOffset(offset, lengths, width, join, (cap, cap), _primitives(path))
-    return withTexture(_texture(opacity * _part(style, StrokeOpacity, .getStrokeOpacity, 1.0), texture), drawn)
+    drawn = dashedStrokeWithOffset(
+        offset, lengths, width, join, (cap, cap), _primitives(path)
+    )
+    return withTexture(
+        _texture(opacity * _part(style, StrokeOpacity, .getStrokeOpacity, 1.0), texture),
+        drawn,
+    )
 
 
 def _filled(style: Style, opacity: float, path: Path) -> Drawing[Unit]:
@@ -237,7 +296,11 @@ def _filled(style: Style, opacity: float, path: Path) -> Drawing[Unit]:
     texture = _part(style, FillTexture, getFillTexture, None)
     if texture is None or not all(map(isLoop, path.trails)):
         return _nothing
-    rule = FillEvenOdd() if style |> view$(_fillRule) |> (. `isinstance` EvenOdd) else FillWinding()
+    rule = (
+        FillEvenOdd()
+        if style |> view$(_fillRule) |> (. `isinstance` EvenOdd)
+        else FillWinding()
+    )
     return withTexture(
         _texture(opacity * _part(style, FillOpacity, .getFillOpacity, 1.0), texture),
         fillWithMethod(rule, _primitives(path)),
@@ -251,23 +314,33 @@ case def _drawn_prim:
         return _filled(style, opacity, path).__mappend__(_stroked(style, opacity, path))
     case(style, Text(t, alignment, s)):
         font_ = fontNamed(
-            _part(style, Font, .getFont, "sans-serif"), style |> view$(_fontSlant), style |> view$(_fontWeight)
+            _part(style, Font, .getFont, "sans-serif"),
+            style |> view$(_fontSlant),
+            style |> view$(_fontWeight),
         )
         size = _part(style, FontSize, getFontSize, 1.0)
         upright = t.__mappend__(reflectionY)
-        fill_ = _part(style, FillTexture, getFillTexture ..> .__transform__(inv(upright)), None)
-        opacity = _part(style, Opacity, .getOpacity, 1.0) * _part(style, FillOpacity, .getFillOpacity, 1.0)
+        fill_ = _part(
+            style, FillTexture, getFillTexture ..> .__transform__(inv(upright)), None
+        )
+        opacity = _part(style, Opacity, .getOpacity, 1.0) * _part(
+            style, FillOpacity, .getFillOpacity, 1.0
+        )
         return _nothing if fill_ is None else withTransformation(_matrix(upright), withTexture(
-            _texture(opacity, fill_), printTextAt(font_, PointSize(size), _start(alignment, font_, size, s), s)
+            _texture(opacity, fill_),
+            printTextAt(font_, PointSize(size), _start(alignment, font_, size, s), s),
         ))
     case(style, DImage(contents, w, h, t)):
         opacity = _part(style, Opacity, .getOpacity, 1.0)
         drawn = withTransformation(
-            _matrix(t.__mappend__(reflectionY)), drawImage(_pixels(contents), 0, V2(-w / 2, -h / 2))
+            _matrix(t.__mappend__(reflectionY)),
+            drawImage(_pixels(contents), 0, V2(-w / 2, -h / 2)),
         )
         return drawn if opacity == 1 else withGroupOpacity(round(255 * opacity), drawn)
     case(_, drawing `isinstance` Drawing) = drawing
-    case(style, x if x `defines` "__render__") = _drawn_prim(style, method(x, "__render__")(Rasterific()))
+    case(style, x if x `defines` "__render__") = _drawn_prim(
+        style, method(x, "__render__")(Rasterific())
+    )
     case(_, x) = noInstance("Renderable", x)
 
 
@@ -325,10 +398,18 @@ class Rasterific(Backend):
         size, t, adjusted = adjustDia2D(options.size, d.__transform__(reflectionY))
         return (RasterificOptions(size), t.__mappend__(reflectionY), adjusted)
 
-    def __renderRTree__(self, options: RasterificOptions, tree: RTree) -> Image[PixelRGBA8]:
+    def __renderRTree__(
+        self,
+        options: RasterificOptions,
+        tree: RTree,
+    ) -> Image[PixelRGBA8]:
         w, h = specToSize(100, options.size)
         return renderDrawingAtDpi(
-            max(1, round(w)), max(1, round(h)), _DPI, PixelRGBA8(0, 0, 0, 0), _drawn(Style(), tree)
+            max(1, round(w)),
+            max(1, round(h)),
+            _DPI,
+            PixelRGBA8(0, 0, 0, 0),
+            _drawn(Style(), tree),
         )
 
 
@@ -365,7 +446,9 @@ def writeJpeg(quality: int, path: str, img: Image[PixelRGBA8]) -> IO[Unit] =
     -- with a quality from 0 to 100. What's transparent is white, since JPEGs
     --  can't be. (In Haskell, it's black.)
     """
-    writeFile(path, encodeJpegAtQuality(quality, convertImage(PixelYCbCr8, _opaque(img))))
+    writeFile(
+        path, encodeJpegAtQuality(quality, convertImage(PixelYCbCr8, _opaque(img)))
+    )
 
 
 def _opaque(img: Image[PixelRGBA8]) -> Image[PixelRGB8]:
@@ -401,7 +484,13 @@ def rasterGif(
     return encodeGifImages(looping, list(starmap(frame, frames)))
 
 
-def animatedGif(path: str, size: SizeSpec, looping: GifLooping, delay: GifDelay, ds: QDiagram$[]) -> IO[Unit]:
+def animatedGif(
+    path: str,
+    size: SizeSpec,
+    looping: GifLooping,
+    delay: GifDelay,
+    ds: QDiagram$[],
+) -> IO[Unit]:
     """
     animatedGif
         :: TypeableFloat n

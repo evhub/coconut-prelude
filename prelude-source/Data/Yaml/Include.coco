@@ -16,7 +16,12 @@ from prelude.Control.Monad import when
 from prelude.Data.Conduit import ConduitT, awaitForever, operator .|, yield_
 from prelude.Data.Conduit.Combinators import \filter
 from prelude.Data.Yaml import ParseException, _file_found, _without_warnings
-from prelude.Data.Yaml.Internal import CyclicIncludes, _Result, decodeHelper, decodeHelper_
+from prelude.Data.Yaml.Internal import (
+    CyclicIncludes,
+    _Result,
+    decodeHelper,
+    decodeHelper_,
+)
 from prelude.System.Directory import canonicalizePath
 from prelude.Text.Libyaml import decodeFile as _file_events
 from prelude.Text.Libyaml.Types import (
@@ -40,18 +45,24 @@ def _events_from(seen: str[], path: str) -> ConduitT[T.Any, Event, T.Any] =
 async def _expanded(seen: str[], path: str) -> ConduitT[T.Any, Event, T.Any]:
     """A file's events, with the ones of the files that it includes in place."""
     await when(path in seen, liftIO(throwIO(CyclicIncludes())))
-    return _file_events(path) .| awaitForever(_include$([*seen, path], _path.dirname(path)))
+    return _file_events(path) .| awaitForever(
+        _include$([*seen, path], _path.dirname(path))
+    )
 
 
 case def _include:
     type(seen: str[], directory: str, event: Event) -> ConduitT[T.Any, Event, T.Any]
     case(seen, directory, EventScalar(name, UriTag("!include"), _, _)) =
-        _events_from(seen, _path.join(directory, name)) .| \filter(event => event not in _around)
+        _events_from(seen, _path.join(directory, name)) .| \filter(
+            event => event not in _around
+        )
     case(_, _, event) = yield_(event)
 
 
 # the events around a document's value
-_around: T.Tuple[Event, ...] = (EventStreamStart(), EventDocumentStart(), EventDocumentEnd(), EventStreamEnd())
+_around: T.Tuple[Event, ...] = (
+    EventStreamStart(), EventDocumentStart(), EventDocumentEnd(), EventStreamEnd()
+)
 
 
 def decodeFileWithWarnings[A](tp: TypeForm[A], path: str) -> IO[_Result[A]] =

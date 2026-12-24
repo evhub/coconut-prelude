@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb0134243
+# __coconut_hash__ = 0x4146a404
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Vector/Algorithms/Insertion.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -106,22 +106,28 @@ from prelude.Data.Vector.Mutable import MVector  #19 (line in Coconut source)
 
 
 @_coconut_tco  #22 (line in Coconut source)
-def sortByBounds_(cmp: Comparison[T.Any], mv: MVector[T.Any], low: int, middle: int, high: int) -> IO[Unit]:  #22 (line in Coconut source)
+def sortByBounds_(  #22 (line in Coconut source)
+    cmp: Comparison[T.Any],  #23 (line in Coconut source)
+    mv: MVector[T.Any],  #24 (line in Coconut source)
+    low: int,  #25 (line in Coconut source)
+    middle: int,  #26 (line in Coconut source)
+    high: int  #27 (line in Coconut source)
+    ) -> IO[Unit]:  #28 (line in Coconut source)
     """
     sortByBounds' :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
     -- sorts the elements from low up to high, those up to middle being sorted
-    """  #26 (line in Coconut source)
-    return _coconut_tail_call_of(sortByBounds)(cmp, mv, low, high)  #27 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    return _coconut_tail_call_of(sortByBounds)(cmp, mv, low, high)  #33 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortByBounds_)  #22 (line in Coconut source)
 
 
-__all__ = [  #30 (line in Coconut source)
-    "Comparison",  #31 (line in Coconut source)
-    "sort",  #32 (line in Coconut source)
-    "sortBy",  #33 (line in Coconut source)
-    "sortByBounds",  #34 (line in Coconut source)
-    "sortByBounds_",  #35 (line in Coconut source)
-    "sortUniq",  #36 (line in Coconut source)
-    "sortUniqBy"]  #37 (line in Coconut source)
+__all__ = [  #36 (line in Coconut source)
+    "Comparison",  #37 (line in Coconut source)
+    "sort",  #38 (line in Coconut source)
+    "sortBy",  #39 (line in Coconut source)
+    "sortByBounds",  #40 (line in Coconut source)
+    "sortByBounds_",  #41 (line in Coconut source)
+    "sortUniq",  #42 (line in Coconut source)
+    "sortUniqBy"]  #43 (line in Coconut source)

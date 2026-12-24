@@ -46,7 +46,9 @@ case def itraverse:
     case(func, t if t `defines` "__itraverse__") = method(t, "__itraverse__")(func)
     case(func, t `isinstance` _Mapping) =
         keys = tuple(t)
-        traverse(key => func(key, t[key]), keys) |> fmap$(vals => rebuild(t, zip(keys, vals)))
+        traverse(key => func(key, t[key]), keys) |> fmap$(
+            vals => rebuild(t, zip(keys, vals))
+        )
     case(func, t if t `defines` "__traverse__") = traverse((def ((i, x)) => func(i, x)), _numbered(t))
     case(func, t) = traverse((def ((i, x)) => func(i, x)), list(enumerate(toList(t)))) |> fmap$(rebuild$(t))
 
@@ -67,7 +69,9 @@ def imapAccumL(func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, t: T.
     imapAccumL :: TraversableWithIndex i t => (i -> s -> a -> (s, b)) -> s -> t a -> (s, t b)
     """
     (acc, new) where:
-        new, acc = runState(itraverse((i, x) => state(s => func(i, s, x)[::-1]), t), init)
+        new, acc = runState(
+            itraverse((i, x) => state(s => func(i, s, x)[::-1]), t), init
+        )
 
 
 def imapAccumR(func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, t: T.Any) -> (T.Any; T.Any) =
@@ -75,12 +79,18 @@ def imapAccumR(func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, t: T.
     imapAccumR :: TraversableWithIndex i t => (i -> s -> a -> (s, b)) -> s -> t a -> (s, t b)
     """
     (acc, new) where:
-        new, acc = runState(forwards(itraverse((i, x) => Backwards(state(s => func(i, s, x)[::-1])), t)), init)
+        new, acc = runState(
+            forwards(itraverse((i, x) => Backwards(state(s => func(i, s, x)[::-1])), t)),
+            init,
+        )
 
 
 @instance(Just)
 class _JustWithIndex:
-    def __itraverse__(self: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any = fmap(Just, func((), self.x))
+    def __itraverse__(
+        self: T.Any,
+        func: (T.Any, T.Any) -> T.Any,
+    ) -> T.Any = fmap(Just, func((), self.x))
 
 
 @instance(Nothing)
@@ -90,7 +100,9 @@ class _NothingWithIndex:
 
 @instance(Identity)
 class _IdentityWithIndex:
-    def __itraverse__(self: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any = fmap(Identity, func((), self.runIdentity))
+    def __itraverse__(self: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any = fmap(
+        Identity, func((), self.runIdentity)
+    )
 
 
 @instance(Array)
@@ -99,13 +111,24 @@ class _ArrayWithIndex:
         traverse((def ((i, x)) => func(i, x) |> fmap$(y => (i, y))), assocs(self)) |> fmap$(array$(self.arrBounds))
 
 
-def _tree_from(path: T.Tuple[int, ...], func: (T.Any, T.Any) -> T.Any, t: T.Any) -> T.Any =
-    liftA2(Node, func(path, t.rootLabel), itraverse((i, st) => _tree_from((*path, i), func, st), t.subForest))
+def _tree_from(
+    path: T.Tuple[int, ...],
+    func: (T.Any, T.Any) -> T.Any,
+    t: T.Any,
+) -> T.Any =
+    liftA2(
+        Node,
+        func(path, t.rootLabel),
+        itraverse((i, st) => _tree_from((*path, i), func, st), t.subForest),
+    )
 
 
 @instance(Node)
 class _TreeWithIndex:
-    def __itraverse__(self, func: (T.Any, T.Any) -> T.Any) -> T.Any = _tree_from((), func, self)
+    def __itraverse__(
+        self,
+        func: (T.Any, T.Any) -> T.Any,
+    ) -> T.Any = _tree_from((), func, self)
 
 
 __all__ = [

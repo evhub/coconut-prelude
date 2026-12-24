@@ -98,7 +98,9 @@ from prelude.Hedgehog.Main import defaultMain  # NOQA (re-exported)
 
 def _group(prefix: str, names: T.Mapping[str, T.Any]) -> Group =
     Group(names.get("__name__", "?"), [
-        (name, prop) for name, prop in names.items() if name.startswith(prefix) and prop `isinstance` Property
+        (name, prop)
+        for name, prop in names.items()
+        if name.startswith(prefix) and prop `isinstance` Property
     ])
 
 

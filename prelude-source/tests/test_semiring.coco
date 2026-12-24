@@ -75,15 +75,40 @@ def test_laws(a: T.Any, b: T.Any, c: T.Any) -> None:
 
 
 def test_values() -> None:
-    zeros: T.Any = [0, 0.0, False, nothing, (0, False), s{}, fd{}, Infinity(), Dual(0), Mod2(False), Directed(LT())]
+    zeros: T.Any = [
+        0,
+        0.0,
+        False,
+        nothing,
+        (0, False),
+        s{},
+        fd{},
+        Infinity(),
+        Dual(0),
+        Mod2(False),
+        Directed(LT()),
+    ]
     assert [S.isZero(x) for x in zeros] == [True] * len(zeros)
-    ones: T.Any = [1, 1.0, True, Just(1), (1, True), s{""}, fd{Sum(0): 1}, Tropical(Sum(0)), Dual(1), Mod2(True)]
+    ones: T.Any = [
+        1,
+        1.0,
+        True,
+        Just(1),
+        (1, True),
+        s{""},
+        fd{Sum(0): 1},
+        Tropical(Sum(0)),
+        Dual(1),
+        Mod2(True),
+    ]
     assert [S.isOne(x) for x in ones] == [True] * len(ones)
     assert S.sum([2, 3]) == 5 and S.product([2, 3, 4]) == 24
     assert S.sum([]) `plus` 3 == 3
     assert s{"a", "b"} `times` s{"", "c"} == s{"a", "ac", "b", "bc"}
     assert poly `times` poly == fd{Sum(2): 1, Sum(3): 2, Sum(4): 1}
-    assert power(poly `plus` one, 2) == fd{Sum(0): 1, Sum(1): 2, Sum(2): 3, Sum(3): 2, Sum(4): 1}
+    assert power(poly `plus` one, 2) == fd{
+        Sum(0): 1, Sum(1): 2, Sum(2): 3, Sum(3): 2, Sum(4): 1
+    }
     assert (Just(2) `times` nothing, nothing `plus` Just(1)) == (nothing, Just(1))
     assert ((.+1) `plus` (.*2))(5) == 16
     assert ((.+1) `times` one)(5) == 6
@@ -113,10 +138,16 @@ def closure(m: T.Any) -> T.Any:
     """The star of a square matrix (the Floyd-Warshall-Kleene algorithm)."""
     n = len(m)
     def step(a, k) = [
-        [a[i][j] `plus` (a[i][k] `times` star(a[k][k]) `times` a[k][j]) for j in range(n)] for i in range(n)
+        [
+            a[i][j] `plus` (a[i][k] `times` star(a[k][k]) `times` a[k][j])
+            for j in range(n)
+        ]
+        for i in range(n)
     ]
     done = reduce(step, range(n), m)
-    return [[done[i][j] `plus` (one if i == j else zero) for j in range(n)] for i in range(n)]
+    return [
+        [done[i][j] `plus` (one if i == j else zero) for j in range(n)] for i in range(n)
+    ]
 
 
 def test_paths() -> None:
@@ -126,10 +157,19 @@ def test_paths() -> None:
     costs = [Tropical(Sum(2)), Tropical(Sum(3))]
     assert dot(costs, [Tropical(Sum(4)), Tropical(Sum(5))]) == Tropical(Sum(6))
     edges = {(0, 1): 5, (1, 2): 1, (0, 2): 9, (2, 3): 2}
-    graph = [[Tropical(Sum(edges[i, j])) if (i, j) in edges else Infinity() for j in range(4)] for i in range(4)]
-    assert [cost.x `asTypeOf` Sum(0) for cost in closure(graph)[0]] == [Sum(0), Sum(5), Sum(6), Sum(8)]
-    assert closure([[(i, j) in edges for j in range(4)] for i in range(4)])[1] == [False, True, True, True]
-    assert Tropical(Sum(9)) < Infinity() and Infinity(Maxima()) < Tropical(Sum(-9), Maxima())
+    graph = [
+        [Tropical(Sum(edges[i, j])) if (i, j) in edges else Infinity() for j in range(4)]
+        for i in range(4)
+    ]
+    assert [cost.x `asTypeOf` Sum(0) for cost in closure(graph)[0]] == [
+        Sum(0), Sum(5), Sum(6), Sum(8)
+    ]
+    assert closure([[(i, j) in edges for j in range(4)] for i in range(4)])[1] == [
+        False, True, True, True
+    ]
+    assert Tropical(Sum(9)) < Infinity() and Infinity(Maxima()) < Tropical(
+        Sum(-9), Maxima()
+    )
     assert star(False) is True and aplus(False) is False
     assert star((True, Mod2(False))) == (True, Mod2(True))
     with pytest.raises(TypeError, match="no Star instance"):
@@ -138,10 +178,15 @@ def test_paths() -> None:
 
 data Gaussian(re: int, im: int):
     """A Gaussian integer, re + im*i."""
-    def __plus__(self, other: Gaussian) -> Gaussian = Gaussian(self.re + other.re, self.im + other.im)
+    def __plus__(self, other: Gaussian) -> Gaussian = Gaussian(
+        self.re + other.re, self.im + other.im
+    )
 
     def __times__(self, other: Gaussian) -> Gaussian =
-        Gaussian(self.re * other.re - self.im * other.im, self.re * other.im + self.im * other.re)
+        Gaussian(
+            self.re * other.re - self.im * other.im,
+            self.re * other.im + self.im * other.re,
+        )
 
     @staticmethod
     def __fromNatural__(n: int) -> Gaussian = Gaussian(n, 0)
@@ -158,8 +203,12 @@ data Gaussian(re: int, im: int):
 
 
 def test_euclidean() -> None:
-    assert (E.gcd(12, 18), E.lcm(4, 6), E.quotRem(-7, 2), E.degree(-7)) == (6, 12, (-3, -1), 7)
-    assert (E.divide(6, 3), E.divide(7, 3), E.coprime(4, 9), E.coprime(4, 6)) == (Just(2), nothing, True, False)
+    assert (E.gcd(12, 18), E.lcm(4, 6), E.quotRem(-7, 2), E.degree(-7)) == (
+        6, 12, (-3, -1), 7
+    )
+    assert (E.divide(6, 3), E.divide(7, 3), E.coprime(4, 9), E.coprime(4, 6)) == (
+        Just(2), nothing, True, False
+    )
     g, s = E.gcdExt(240, 46)
     assert abs(g) == 2 and (g - s * 240) % 46 == 0
     assert (E.gcd(1.5, 2.5), E.quotRem(3.0, 2.0), E.divide(Fraction(1), Fraction(2))) == (
@@ -170,7 +219,8 @@ def test_euclidean() -> None:
     common = E.gcd(a, b)
     assert E.degree(common) == 2 and E.divide(a, common) and E.divide(b, common)
     assert E.lcm(a, b) `times` common in [
-        a `times` b `times` unit for unit in [Gaussian(1, 0), Gaussian(-1, 0), Gaussian(0, 1), Gaussian(0, -1)]
+        a `times` b `times` unit
+        for unit in [Gaussian(1, 0), Gaussian(-1, 0), Gaussian(0, 1), Gaussian(0, -1)]
     ]
     assert E.coprime(Gaussian(2, 1), Gaussian(2, -1)) and not E.coprime(a, b)
     with pytest.raises(ZeroDivisionError):

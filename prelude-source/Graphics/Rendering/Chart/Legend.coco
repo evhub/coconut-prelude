@@ -11,10 +11,25 @@ from prelude.Control.Lens.Lens import field
 from prelude.Control.Lens.Type import Lens
 from prelude.Data.List import intersperse
 from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram
-from prelude.Graphics.Rendering.Chart.Backend.Types import FontStyle, HTA_Left, VTA_Centre
+from prelude.Graphics.Rendering.Chart.Backend.Types import (
+    FontStyle,
+    HTA_Left,
+    VTA_Centre,
+)
 from prelude.Graphics.Rendering.Chart.Geometry import Point, Rect
-from prelude.Graphics.Rendering.Chart.Grid import Grid, aboveN, besideN, gridToRenderable, tval
-from prelude.Graphics.Rendering.Chart.Renderable import Renderable, label, spacer, spacer1
+from prelude.Graphics.Rendering.Chart.Grid import (
+    Grid,
+    aboveN,
+    besideN,
+    gridToRenderable,
+    tval,
+)
+from prelude.Graphics.Rendering.Chart.Renderable import (
+    Renderable,
+    label,
+    spacer,
+    spacer1,
+)
 
 
 union LegendOrientation:
@@ -84,7 +99,10 @@ def legendToRenderable(legend: Legend) -> Renderable[str]:
     def item(title: str, draws: _Draw[]) -> Grid[Renderable[str]] =
         besideN(
             [
-                *intersperse(near, [tval(_picture(style.plot_size, title, draw)) for draw in draws]),
+                *intersperse(
+                    near,
+                    [tval(_picture(style.plot_size, title, draw)) for draw in draws],
+                ),
                 near,
                 tval(text(title)),
             ]
@@ -94,7 +112,9 @@ def legendToRenderable(legend: Legend) -> Renderable[str]:
     n, across, down = match style.orientation:
         case LORows(amount) = (amount, besideN, aboveN)
         case LOCols(amount) = (amount, aboveN, besideN)
-    groups = [across(intersperse(apart, items[i : i + n])) for i in range(0, len(items), n)]
+    groups = [
+        across(intersperse(apart, items[i : i + n])) for i in range(0, len(items), n)
+    ]
     return gridToRenderable(down(intersperse(apart, groups)))
 
 

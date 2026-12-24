@@ -7,7 +7,18 @@ import typing as T
 
 from prelude.base.classes import bind
 from prelude.Data.Machine.Plan import PlanT, awaits, construct
-from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, force, runT, runT_, stopped
+from prelude.Data.Machine.Type import (
+    Acting,
+    Await,
+    Later,
+    MachineT,
+    Yield,
+    acting,
+    force,
+    runT,
+    runT_,
+    stopped,
+)
 
 
 union Exchange:
@@ -66,7 +77,9 @@ def pushTo(m: _M, func: T.Any -> _M) -> _M:
         case Await(use, Respond(x), _):
             return pullFrom(use, func(x))
         case Await(use, asked, otherwise):
-            return Await(x => pushTo(use(x), func), asked, Later(() => pushTo(otherwise, func)))
+            return Await(
+                x => pushTo(use(x), func), asked, Later(() => pushTo(otherwise, func))
+            )
         case Acting(action):
             return acting(action, pushTo$(?, func))
         case _:
@@ -83,7 +96,11 @@ def pullFrom(func: T.Any -> _M, m: _M) -> _M:
         case Await(use, Request(x), _):
             return pushTo(func(x), use)
         case Await(use, asked, otherwise):
-            return Await(x => pullFrom(func, use(x)), asked, Later(() => pullFrom(func, otherwise)))
+            return Await(
+                x => pullFrom(func, use(x)),
+                asked,
+                Later(() => pullFrom(func, otherwise)),
+            )
         case Acting(action):
             return acting(action, pullFrom$(func))
         case _:

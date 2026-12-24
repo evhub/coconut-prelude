@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9c7f8530
+# __coconut_hash__ = 0xc74e9e35
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Dhall/Format.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -110,59 +110,63 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatText)  #15 (line in Cocon
 
 
 @_coconut_tco  #23 (line in Coconut source)
-def overExpression(func: _coconut.typing.Callable[[Expr], Expr], text: str, name: str="(input)") -> Either[ParseError, str]:  #23 (line in Coconut source)
+def overExpression(  #23 (line in Coconut source)
+    func: _coconut.typing.Callable[[Expr], Expr],  #24 (line in Coconut source)
+    text: str,  #25 (line in Coconut source)
+    name: str="(input)"  #26 (line in Coconut source)
+    ) -> Either[ParseError, str]:  #27 (line in Coconut source)
     """
     The text of an expression with a function done to it, such as Dhall.Lint's
     lint: formatText, but with changes.
-    """  #27 (line in Coconut source)
-    if TYPE_CHECKING:  #28 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(f"{header}{pretty(func(e), detectCharacterSet(text))}\n") for [header, e] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #28 (line in Coconut source)
-    else:  #28 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #28 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #28 (line in Coconut source)
-            _coconut_match_check_0 = False  #28 (line in Coconut source)
-            if TYPE_CHECKING:  #28 (line in Coconut source)
-                _coconut_match_set_name_header = _coconut_sentinel  #28 (line in Coconut source)
-                _coconut_match_set_name_e = _coconut_sentinel  #28 (line in Coconut source)
-                header = _coconut_sentinel  #28 (line in Coconut source)
-                e = _coconut_sentinel  #28 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #28 (line in Coconut source)
+    """  #31 (line in Coconut source)
+    if TYPE_CHECKING:  #32 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(f"{header}{pretty(func(e), detectCharacterSet(text))}\n") for [header, e] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #32 (line in Coconut source)
+    else:  #32 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #32 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #32 (line in Coconut source)
+            _coconut_match_check_0 = False  #32 (line in Coconut source)
+            if TYPE_CHECKING:  #32 (line in Coconut source)
+                _coconut_match_set_name_header = _coconut_sentinel  #32 (line in Coconut source)
+                _coconut_match_set_name_e = _coconut_sentinel  #32 (line in Coconut source)
+                header = _coconut_sentinel  #32 (line in Coconut source)
+                e = _coconut_sentinel  #32 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #32 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #28 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #28 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #28 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #28 (line in Coconut source)
-                    _coconut_match_set_name_header = _coconut_match_temp_0[0]  #28 (line in Coconut source)
-                    _coconut_match_set_name_e = _coconut_match_temp_0[1]  #28 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #28 (line in Coconut source)
-                        _coconut_match_check_0 = True  #28 (line in Coconut source)
-            if _coconut_match_check_0:  #28 (line in Coconut source)
-                header = _coconut_match_set_name_header  #28 (line in Coconut source)
-                e = _coconut_match_set_name_e  #28 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #28 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'exprAndHeaderFromText(name, text).__fmap__(def ((header, e)) => f"{header}{\\pretty(func(e), detectCharacterSet(text))}\\n")\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #28 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #28 (line in Coconut source)
-                raise _coconut_FunctionMatchError('exprAndHeaderFromText(name, text).__fmap__(def ((header, e)) => f"{header}{\\pretty(func(e), detectCharacterSet(text))}\\n")', _coconut_match_args, _coconut_match_kwargs)  #28 (line in Coconut source)
-            return f"{header}{pretty(func(e), detectCharacterSet(text))}\n"  #28 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #32 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #32 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #32 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #32 (line in Coconut source)
+                    _coconut_match_set_name_header = _coconut_match_temp_0[0]  #32 (line in Coconut source)
+                    _coconut_match_set_name_e = _coconut_match_temp_0[1]  #32 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #32 (line in Coconut source)
+                        _coconut_match_check_0 = True  #32 (line in Coconut source)
+            if _coconut_match_check_0:  #32 (line in Coconut source)
+                header = _coconut_match_set_name_header  #32 (line in Coconut source)
+                e = _coconut_match_set_name_e  #32 (line in Coconut source)
+            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #32 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'exprAndHeaderFromText(name, text).__fmap__(def ((header, e)) => f"{header}{\\pretty(func(e), detectCharacterSet(text))}\\n")\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #32 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #32 (line in Coconut source)
+                raise _coconut_FunctionMatchError('exprAndHeaderFromText(name, text).__fmap__(def ((header, e)) => f"{header}{\\pretty(func(e), detectCharacterSet(text))}\\n")', _coconut_match_args, _coconut_match_kwargs)  #32 (line in Coconut source)
+            return f"{header}{pretty(func(e), detectCharacterSet(text))}\n"  #32 (line in Coconut source)
 
-    return _coconut_tail_call_of(exprAndHeaderFromText(name, text).__fmap__)(((lambda _coconut_lambda_arg_0: ([(f"{header}{pretty(func(e), detectCharacterSet(text))}\n") for [header, e] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))  #28 (line in Coconut source)
+    return _coconut_tail_call_of(exprAndHeaderFromText(name, text).__fmap__)(((lambda _coconut_lambda_arg_0: ([(f"{header}{pretty(func(e), detectCharacterSet(text))}\n") for [header, e] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))  #32 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(overExpression)  #23 (line in Coconut source)
 
 
-def detectCharacterSet(text: str):  #31 (line in Coconut source)
+def detectCharacterSet(text: str):  #35 (line in Coconut source)
     """
     detectCharacterSet :: Expr Src a -> CharacterSet
     -- Unicode if any of its symbols are used, and otherwise ASCII
-    """  #35 (line in Coconut source)
-    return Unicode if any((symbol in text for symbol in Unicode.values())) else ASCII  #36 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    return Unicode if any((symbol in text for symbol in Unicode.values())) else ASCII  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(detectCharacterSet)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(detectCharacterSet)  #35 (line in Coconut source)
 
 
-__all__ = [  #39 (line in Coconut source)
-    "formatText",  #40 (line in Coconut source)
-    "overExpression",  #41 (line in Coconut source)
-    "detectCharacterSet"]  #42 (line in Coconut source)
+__all__ = [  #43 (line in Coconut source)
+    "formatText",  #44 (line in Coconut source)
+    "overExpression",  #45 (line in Coconut source)
+    "detectCharacterSet"]  #46 (line in Coconut source)

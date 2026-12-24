@@ -44,8 +44,12 @@ case def force:
     # (a container of nothing else, which is common and can be large, is done already)
     case(x if type(x) in _containers and {*map(type, x)} <= _atoms) = x
     case(x if x `hasattr` "_fields") = type(x)._make(map(force, x))
-    case(x `isinstance` _abc.Mapping) = T.cast(T.Any, type(x))({k: force(v) for k, v in x.items()})
-    case(x `isinstance` (tuple, list, frozenset, set)) = T.cast(T.Any, type(x))(map(force, x))
+    case(x `isinstance` _abc.Mapping) = T.cast(T.Any, type(x))(
+        {k: force(v) for k, v in x.items()}
+    )
+    case(
+        x `isinstance` (tuple, list, frozenset, set),
+    ) = T.cast(T.Any, type(x))(map(force, x))
     case(x `_is_lazy`) = [force(y) for y in x]
     case(x) = x
 

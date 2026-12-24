@@ -8,9 +8,23 @@ import typing as T
 from prelude.base.classes import \pure
 from prelude.base.do_notation import do
 from prelude.base.types import Unit, maybe
-from prelude.Commonmark.Inlines import InlineParser, getOutput, getPrecedingTokType, startsWith
+from prelude.Commonmark.Inlines import (
+    InlineParser,
+    getOutput,
+    getPrecedingTokType,
+    startsWith,
+)
 from prelude.Commonmark.Syntax import SyntaxSpec
-from prelude.Commonmark.Tokens import LineEnd, Spaces, Symbol, Tok, TokType, WordChars, posLT, untokenize
+from prelude.Commonmark.Tokens import (
+    LineEnd,
+    Spaces,
+    Symbol,
+    Tok,
+    TokType,
+    WordChars,
+    posLT,
+    untokenize,
+)
 from prelude.Commonmark.TokParsers import (
     anyTok,
     guard_,
@@ -46,10 +60,14 @@ case def _can_be_before:
     case(_) = True
 
 
-_preceded: InlineParser[Unit] = getPrecedingTokType.__bind__(kind => guard_(maybe(True, _can_be_before, kind)))
+_preceded: InlineParser[Unit] = getPrecedingTokType.__bind__(
+    kind => guard_(maybe(True, _can_be_before, kind))
+)
 
 
-def _is_in_domain(tok: Tok) -> bool = tok.tokType `isinstance` WordChars or tok.tokContents in ("-", "_")
+def _is_in_domain(tok: Tok) -> bool = (
+    tok.tokType `isinstance` WordChars or tok.tokContents in ("-", "_")
+)
 
 
 @lazy
@@ -63,7 +81,9 @@ _domain: InlineParser[T.Any] = _domain_part.__bind__(
     _ => skipMany1(try_(symbol(".").__bind__(_ => _domain_part)))
 )
 
-_trailing: InlineParser[Tok] = satisfyTok(tok => tok.tokContents in tuple("!\"')*,.:;?_~<"))
+_trailing: InlineParser[Tok] = satisfyTok(
+    tok => tok.tokContents in tuple("!\"')*,.:;?_~<")
+)
 
 _link_end: InlineParser[T.Any] = try_(option([], many1(_trailing)).__bind__(
     _ => whitespace.__fmap__(const(())).__alt__(eof)
@@ -81,9 +101,15 @@ async def _path(parens: int, brackets: int) -> InlineParser[Unit]:
         return pure(())
     if c == "&":
         # (an entity at the end isn't part of it)
-        entity = satisfyWord(const(True)).__bind__(_ => symbol(";")).__bind__(_ => _link_end)
+        entity = (
+            satisfyWord(const(True)).__bind__(_ => symbol(";")).__bind__(_ => _link_end)
+        )
         return optional(
-            try_(symbol("&").__bind__(_ => notFollowedBy(try_(entity))).__bind__(_ => _path(parens, brackets)))
+            try_(
+                symbol("&")
+                .__bind__(_ => notFollowedBy(try_(entity)))
+                .__bind__(_ => _path(parens, brackets))
+            )
         )
     if c and c in "!\"'*,.:;?_~":
         return optional(try_(_punctuation(parens, brackets)))
@@ -124,7 +150,9 @@ async def _url() -> InlineParser[str]:
     return pure("")
 
 
-def _is_in_name(tok: Tok) -> bool = tok.tokType `isinstance` WordChars or tok.tokContents in (".", "-", "_", "+")
+def _is_in_name(tok: Tok) -> bool = (
+    tok.tokType `isinstance` WordChars or tok.tokContents in (".", "-", "_", "+")
+)
 
 
 @lazy
@@ -155,7 +183,10 @@ async def _parse_autolink() -> InlineParser[T.Any]:
 
 #: autolinkSpec :: (Monad m, IsBlock il bl, IsInline il) => SyntaxSpec m il bl
 autolinkSpec = SyntaxSpec(syntaxInlineParsers=[
-    startsWith([WordChars(), Symbol("."), Symbol("-"), Symbol("_"), Symbol("+")], _parse_autolink)
+    startsWith(
+        [WordChars(), Symbol("."), Symbol("-"), Symbol("_"), Symbol("+")],
+        _parse_autolink,
+    )
 ])
 
 

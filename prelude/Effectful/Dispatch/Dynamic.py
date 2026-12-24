@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf8be6d88
+# __coconut_hash__ = 0xd61b1552
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Effectful/Dispatch/Dynamic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -40,7 +40,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -194,249 +194,315 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpret_)  #74 (line in Cocon
 
 
 @_coconut_tco  #82 (line in Coconut source)
-def interpretWith(effect: T.Any, m: Action[T.Any], handler: EffectHandler) -> Eff[T.Any]:  #82 (line in Coconut source)
+def interpretWith(  #82 (line in Coconut source)
+    effect: T.Any,  #83 (line in Coconut source)
+    m: Action[T.Any],  #84 (line in Coconut source)
+    handler: EffectHandler  #85 (line in Coconut source)
+    ) -> Eff[T.Any]:  #86 (line in Coconut source)
     """
     interpretWith :: (HasCallStack, DispatchOf e ~ Dynamic) => Eff (e : es) a -> EffectHandler e es -> Eff es a
-    """  #85 (line in Coconut source)
-    return _coconut_tail_call_of(interpret)(effect, handler, m)  #86 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call_of(interpret)(effect, handler, m)  #90 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpretWith)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #89 (line in Coconut source)
-def interpretWith_(effect: T.Any, m: Action[T.Any], handler: EffectHandler_) -> Eff[T.Any]:  #89 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def interpretWith_(  #93 (line in Coconut source)
+    effect: T.Any,  #94 (line in Coconut source)
+    m: Action[T.Any],  #95 (line in Coconut source)
+    handler: EffectHandler_  #96 (line in Coconut source)
+    ) -> Eff[T.Any]:  #97 (line in Coconut source)
     """
     interpretWith_ :: (HasCallStack, DispatchOf e ~ Dynamic) => Eff (e : es) a -> EffectHandler_ e es -> Eff es a
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(interpret_)(effect, handler, m)  #93 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of(interpret_)(effect, handler, m)  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpretWith_)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpretWith_)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
-def reinterpret(run: _Runner, effect: T.Any, handler: EffectHandler, m: Action[T.Any]) -> Eff[T.Any]:  #96 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def reinterpret(  #104 (line in Coconut source)
+    run: _Runner,  #105 (line in Coconut source)
+    effect: T.Any,  #106 (line in Coconut source)
+    handler: EffectHandler,  #107 (line in Coconut source)
+    m: Action[T.Any]  #108 (line in Coconut source)
+    ) -> Eff[T.Any]:  #109 (line in Coconut source)
     """
     reinterpret :: (HasCallStack, DispatchOf e ~ Dynamic) => (Eff handlerEs a -> Eff es b) -> EffectHandler e handlerEs -> Eff (e : es) a -> Eff es b
     -- handles an effect with others that only the handler can use, given
     --  what handles those, such as evalState$({})
-    """  #101 (line in Coconut source)
-    return _coconut_tail_call_of(Eff)(lambda env: runIn(env, run(Eff(  #102 (line in Coconut source)
-        lambda private: runIn(_coconut_frozendict({**env, keyOf(effect): Handler(private, handler)}), m)))))  #103 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of(Eff)(lambda env: runIn(env, run(Eff(  #115 (line in Coconut source)
+        lambda private: runIn(_coconut_frozendict({**env, keyOf(effect): Handler(private, handler)}), m)))))  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reinterpret)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reinterpret)  #104 (line in Coconut source)
 
 
-@_coconut_tco  #107 (line in Coconut source)
-def reinterpret_(run: _Runner, effect: T.Any, handler: EffectHandler_, m: Action[T.Any]) -> Eff[T.Any]:  #107 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def reinterpret_(  #120 (line in Coconut source)
+    run: _Runner,  #121 (line in Coconut source)
+    effect: T.Any,  #122 (line in Coconut source)
+    handler: EffectHandler_,  #123 (line in Coconut source)
+    m: Action[T.Any]  #124 (line in Coconut source)
+    ) -> Eff[T.Any]:  #125 (line in Coconut source)
     """
     reinterpret_ :: (HasCallStack, DispatchOf e ~ Dynamic) => (Eff handlerEs a -> Eff es b) -> EffectHandler_ e handlerEs -> Eff (e : es) a -> Eff es b
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(reinterpret)(run, effect, _ignoring_env(handler), m)  #111 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of(reinterpret)(run, effect, _ignoring_env(handler), m)  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reinterpret_)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reinterpret_)  #120 (line in Coconut source)
 
 
-@_coconut_tco  #114 (line in Coconut source)
-def reinterpretWith(run: _Runner, effect: T.Any, m: Action[T.Any], handler: EffectHandler) -> Eff[T.Any]:  #114 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def reinterpretWith(  #132 (line in Coconut source)
+    run: _Runner,  #133 (line in Coconut source)
+    effect: T.Any,  #134 (line in Coconut source)
+    m: Action[T.Any],  #135 (line in Coconut source)
+    handler: EffectHandler  #136 (line in Coconut source)
+    ) -> Eff[T.Any]:  #137 (line in Coconut source)
     """
     reinterpretWith :: (HasCallStack, DispatchOf e ~ Dynamic) => (Eff handlerEs a -> Eff es b) -> Eff (e : es) a -> EffectHandler e handlerEs -> Eff es b
-    """  #117 (line in Coconut source)
-    return _coconut_tail_call_of(reinterpret)(run, effect, handler, m)  #118 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(reinterpret)(run, effect, handler, m)  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reinterpretWith)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reinterpretWith)  #132 (line in Coconut source)
 
 
-@_coconut_tco  #121 (line in Coconut source)
-def reinterpretWith_(run: _Runner, effect: T.Any, m: Action[T.Any], handler: EffectHandler_) -> Eff[T.Any]:  #121 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def reinterpretWith_(  #144 (line in Coconut source)
+    run: _Runner,  #145 (line in Coconut source)
+    effect: T.Any,  #146 (line in Coconut source)
+    m: Action[T.Any],  #147 (line in Coconut source)
+    handler: EffectHandler_  #148 (line in Coconut source)
+    ) -> Eff[T.Any]:  #149 (line in Coconut source)
     """
     reinterpretWith_ :: (HasCallStack, DispatchOf e ~ Dynamic) => (Eff handlerEs a -> Eff es b) -> Eff (e : es) a -> EffectHandler_ e handlerEs -> Eff es b
-    """  #124 (line in Coconut source)
-    return _coconut_tail_call_of(reinterpret_)(run, effect, handler, m)  #125 (line in Coconut source)
+    """  #152 (line in Coconut source)
+    return _coconut_tail_call_of(reinterpret_)(run, effect, handler, m)  #153 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reinterpretWith_)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reinterpretWith_)  #144 (line in Coconut source)
 
 
-def _checked(effect: T.Any, env: Env) -> Env:  #128 (line in Coconut source)
-    return (lambda _: env)(lookupEffect(keyOf(effect), env))  #128 (line in Coconut source)
+def _checked(effect: T.Any, env: Env) -> Env:  #156 (line in Coconut source)
+    return ((lambda _: env)(lookupEffect(keyOf(effect), env)))  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #156 (line in Coconut source)
 
 
-@_coconut_tco  #131 (line in Coconut source)
-def interpose(effect: T.Any, handler: EffectHandler, m: Action[T.Any]) -> Eff[T.Any]:  #131 (line in Coconut source)
+@_coconut_tco  #161 (line in Coconut source)
+def interpose(effect: T.Any, handler: EffectHandler, m: Action[T.Any]) -> Eff[T.Any]:  #161 (line in Coconut source)
     """
     interpose :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => EffectHandler e es -> Eff es a -> Eff es a
     -- replaces an effect's handler, with one that can use it
-    """  #135 (line in Coconut source)
-    return _coconut_tail_call_of(Eff)(lambda env: runIn(_checked(effect, env), interpret(effect, handler, m)))  #136 (line in Coconut source)
+    """  #165 (line in Coconut source)
+    return _coconut_tail_call_of(Eff)(lambda env: runIn(_checked(effect, env), interpret(effect, handler, m)))  #166 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpose)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpose)  #161 (line in Coconut source)
 
 
-@_coconut_tco  #139 (line in Coconut source)
-def interpose_(effect: T.Any, handler: EffectHandler_, m: Action[T.Any]) -> Eff[T.Any]:  #139 (line in Coconut source)
+@_coconut_tco  #169 (line in Coconut source)
+def interpose_(effect: T.Any, handler: EffectHandler_, m: Action[T.Any]) -> Eff[T.Any]:  #169 (line in Coconut source)
     """
     interpose_ :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => EffectHandler_ e es -> Eff es a -> Eff es a
-    """  #142 (line in Coconut source)
-    return _coconut_tail_call_of(interpose)(effect, _ignoring_env(handler), m)  #143 (line in Coconut source)
+    """  #172 (line in Coconut source)
+    return _coconut_tail_call_of(interpose)(effect, _ignoring_env(handler), m)  #173 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpose_)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpose_)  #169 (line in Coconut source)
 
 
-@_coconut_tco  #146 (line in Coconut source)
-def interposeWith(effect: T.Any, m: Action[T.Any], handler: EffectHandler) -> Eff[T.Any]:  #146 (line in Coconut source)
+@_coconut_tco  #176 (line in Coconut source)
+def interposeWith(  #176 (line in Coconut source)
+    effect: T.Any,  #177 (line in Coconut source)
+    m: Action[T.Any],  #178 (line in Coconut source)
+    handler: EffectHandler  #179 (line in Coconut source)
+    ) -> Eff[T.Any]:  #180 (line in Coconut source)
     """
     interposeWith :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => Eff es a -> EffectHandler e es -> Eff es a
-    """  #149 (line in Coconut source)
-    return _coconut_tail_call_of(interpose)(effect, handler, m)  #150 (line in Coconut source)
+    """  #183 (line in Coconut source)
+    return _coconut_tail_call_of(interpose)(effect, handler, m)  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(interposeWith)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(interposeWith)  #176 (line in Coconut source)
 
 
-@_coconut_tco  #153 (line in Coconut source)
-def interposeWith_(effect: T.Any, m: Action[T.Any], handler: EffectHandler_) -> Eff[T.Any]:  #153 (line in Coconut source)
+@_coconut_tco  #187 (line in Coconut source)
+def interposeWith_(  #187 (line in Coconut source)
+    effect: T.Any,  #188 (line in Coconut source)
+    m: Action[T.Any],  #189 (line in Coconut source)
+    handler: EffectHandler_  #190 (line in Coconut source)
+    ) -> Eff[T.Any]:  #191 (line in Coconut source)
     """
     interposeWith_ :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => Eff es a -> EffectHandler_ e es -> Eff es a
-    """  #156 (line in Coconut source)
-    return _coconut_tail_call_of(interpose_)(effect, handler, m)  #157 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of(interpose_)(effect, handler, m)  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(interposeWith_)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(interposeWith_)  #187 (line in Coconut source)
 
 
-@_coconut_tco  #160 (line in Coconut source)
-def impose(run: _Runner, effect: T.Any, handler: EffectHandler, m: Action[T.Any]) -> Eff[T.Any]:  #160 (line in Coconut source)
+@_coconut_tco  #198 (line in Coconut source)
+def impose(  #198 (line in Coconut source)
+    run: _Runner,  #199 (line in Coconut source)
+    effect: T.Any,  #200 (line in Coconut source)
+    handler: EffectHandler,  #201 (line in Coconut source)
+    m: Action[T.Any]  #202 (line in Coconut source)
+    ) -> Eff[T.Any]:  #203 (line in Coconut source)
     """
     impose :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => (Eff handlerEs a -> Eff es b) -> EffectHandler e handlerEs -> Eff es a -> Eff es b
     -- interpose, with effects that only the handler can use
-    """  #164 (line in Coconut source)
-    return _coconut_tail_call_of(Eff)(lambda env: runIn(_checked(effect, env), reinterpret(run, effect, handler, m)))  #165 (line in Coconut source)
+    """  #207 (line in Coconut source)
+    return _coconut_tail_call_of(Eff)(lambda env: runIn(_checked(effect, env), reinterpret(run, effect, handler, m)))  #208 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(impose)  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(impose)  #198 (line in Coconut source)
 
 
-@_coconut_tco  #168 (line in Coconut source)
-def impose_(run: _Runner, effect: T.Any, handler: EffectHandler_, m: Action[T.Any]) -> Eff[T.Any]:  #168 (line in Coconut source)
+@_coconut_tco  #211 (line in Coconut source)
+def impose_(  #211 (line in Coconut source)
+    run: _Runner,  #212 (line in Coconut source)
+    effect: T.Any,  #213 (line in Coconut source)
+    handler: EffectHandler_,  #214 (line in Coconut source)
+    m: Action[T.Any]  #215 (line in Coconut source)
+    ) -> Eff[T.Any]:  #216 (line in Coconut source)
     """
     impose_ :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => (Eff handlerEs a -> Eff es b) -> EffectHandler_ e handlerEs -> Eff es a -> Eff es b
-    """  #171 (line in Coconut source)
-    return _coconut_tail_call_of(impose)(run, effect, _ignoring_env(handler), m)  #172 (line in Coconut source)
+    """  #219 (line in Coconut source)
+    return _coconut_tail_call_of(impose)(run, effect, _ignoring_env(handler), m)  #220 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(impose_)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(impose_)  #211 (line in Coconut source)
 
 
-@_coconut_tco  #175 (line in Coconut source)
-def imposeWith(run: _Runner, effect: T.Any, m: Action[T.Any], handler: EffectHandler) -> Eff[T.Any]:  #175 (line in Coconut source)
+@_coconut_tco  #223 (line in Coconut source)
+def imposeWith(  #223 (line in Coconut source)
+    run: _Runner,  #224 (line in Coconut source)
+    effect: T.Any,  #225 (line in Coconut source)
+    m: Action[T.Any],  #226 (line in Coconut source)
+    handler: EffectHandler  #227 (line in Coconut source)
+    ) -> Eff[T.Any]:  #228 (line in Coconut source)
     """
     imposeWith :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => (Eff handlerEs a -> Eff es b) -> Eff es a -> EffectHandler e handlerEs -> Eff es b
-    """  #178 (line in Coconut source)
-    return _coconut_tail_call_of(impose)(run, effect, handler, m)  #179 (line in Coconut source)
+    """  #231 (line in Coconut source)
+    return _coconut_tail_call_of(impose)(run, effect, handler, m)  #232 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imposeWith)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imposeWith)  #223 (line in Coconut source)
 
 
-@_coconut_tco  #182 (line in Coconut source)
-def imposeWith_(run: _Runner, effect: T.Any, m: Action[T.Any], handler: EffectHandler_) -> Eff[T.Any]:  #182 (line in Coconut source)
+@_coconut_tco  #235 (line in Coconut source)
+def imposeWith_(  #235 (line in Coconut source)
+    run: _Runner,  #236 (line in Coconut source)
+    effect: T.Any,  #237 (line in Coconut source)
+    m: Action[T.Any],  #238 (line in Coconut source)
+    handler: EffectHandler_  #239 (line in Coconut source)
+    ) -> Eff[T.Any]:  #240 (line in Coconut source)
     """
     imposeWith_ :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => (Eff handlerEs a -> Eff es b) -> Eff es a -> EffectHandler_ e handlerEs -> Eff es b
-    """  #185 (line in Coconut source)
-    return _coconut_tail_call_of(impose_)(run, effect, handler, m)  #186 (line in Coconut source)
+    """  #243 (line in Coconut source)
+    return _coconut_tail_call_of(impose_)(run, effect, handler, m)  #244 (line in Coconut source)
 
 
 # Running the actions inside operations:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imposeWith_)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imposeWith_)  #235 (line in Coconut source)
 
 
-@_coconut_tco  #192 (line in Coconut source)
-def localSeqUnlift(env: LocalEnv, inner: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], Eff[T.Any]]], T.Any]) -> Eff[T.Any]:  #192 (line in Coconut source)
+@_coconut_tco  #250 (line in Coconut source)
+def localSeqUnlift(env: LocalEnv, inner: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], Eff[T.Any]]], T.Any]) -> Eff[T.Any]:  #250 (line in Coconut source)
     """
     localSeqUnlift :: (HasCallStack, SharedSuffix es handlerEs) => LocalEnv localEs handlerEs -> ((forall r. Eff localEs r -> Eff es r) -> Eff es a) -> Eff es a
     -- inner is given a function that makes actions from inside the operation
     --  into the handler's
-    """  #197 (line in Coconut source)
-    return _coconut_tail_call_of(Eff)(lambda here: runIn(here, inner(lambda m: Eff(lambda _: runIn(env.localEnv, m)))))  #198 (line in Coconut source)
+    """  #255 (line in Coconut source)
+    return _coconut_tail_call_of(Eff)(lambda here: runIn(here, inner(lambda m: Eff(lambda _: runIn(env.localEnv, m)))))  #256 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqUnlift)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqUnlift)  #250 (line in Coconut source)
 
 
-@_coconut_tco  #201 (line in Coconut source)
-def localSeqUnliftIO(env: LocalEnv, inner: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], IO[T.Any]]], IO[T.Any]]) -> Eff[T.Any]:  #201 (line in Coconut source)
+@_coconut_tco  #259 (line in Coconut source)
+def localSeqUnliftIO(  #259 (line in Coconut source)
+    env: LocalEnv,  #260 (line in Coconut source)
+    inner: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], IO[T.Any]]], IO[T.Any]]  #261 (line in Coconut source)
+    ) -> Eff[T.Any]:  #262 (line in Coconut source)
     """
     localSeqUnliftIO :: (HasCallStack, SharedSuffix es handlerEs, IOE :> es) => LocalEnv localEs handlerEs -> ((forall r. Eff localEs r -> IO r) -> IO a) -> Eff es a
     -- inner is given a function that makes them into IO
-    """  #205 (line in Coconut source)
-    return _coconut_tail_call_of(unsafeEff)(lambda here: (lambda _: inner(lambda m: IO(lambda: runIn(env.localEnv, m))))(lookupEffect(IOE, here)))  #206 (line in Coconut source)
+    """  #266 (line in Coconut source)
+    return _coconut_tail_call_of(unsafeEff)(  #267 (line in Coconut source)
+        lambda here: (lambda _: inner(  #268 (line in Coconut source)
+            lambda m: IO(lambda: runIn(env.localEnv, m))))(  #269 (line in Coconut source)
+        lookupEffect(IOE, here)))  #268 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqUnliftIO)  #201 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqUnliftIO)  #259 (line in Coconut source)
 
 
-@_coconut_tco  #209 (line in Coconut source)
-def localSeqLift(env: LocalEnv, inner: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], Eff[T.Any]]], T.Any]) -> Eff[T.Any]:  #209 (line in Coconut source)
+@_coconut_tco  #274 (line in Coconut source)
+def localSeqLift(env: LocalEnv, inner: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], Eff[T.Any]]], T.Any]) -> Eff[T.Any]:  #274 (line in Coconut source)
     """
     localSeqLift :: (HasCallStack, SharedSuffix es handlerEs) => LocalEnv localEs handlerEs -> ((forall r. Eff es r -> Eff localEs r) -> Eff es a) -> Eff es a
     -- inner is given a function that makes the handler's actions into ones
     --  that can be used inside the operation's
-    """  #214 (line in Coconut source)
-    return _coconut_tail_call_of(Eff)(lambda here: runIn(here, inner(lambda m: Eff(lambda _: runIn(here, m)))))  #215 (line in Coconut source)
+    """  #279 (line in Coconut source)
+    return _coconut_tail_call_of(Eff)(lambda here: runIn(here, inner(lambda m: Eff(lambda _: runIn(here, m)))))  #280 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqLift)  #209 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqLift)  #274 (line in Coconut source)
 
 
-@_coconut_tco  #218 (line in Coconut source)
-def localSeqLend(effects: _coconut.typing.Sequence[T.Any], env: LocalEnv, inner: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], Eff[T.Any]]], T.Any]) -> Eff[T.Any]:  #218 (line in Coconut source)
+@_coconut_tco  #283 (line in Coconut source)
+def localSeqLend(  #283 (line in Coconut source)
+    effects: _coconut.typing.Sequence[T.Any],  #284 (line in Coconut source)
+    env: LocalEnv,  #285 (line in Coconut source)
+    inner: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], Eff[T.Any]]], T.Any]  #286 (line in Coconut source)
+    ) -> Eff[T.Any]:  #287 (line in Coconut source)
     """
     localSeqLend :: (HasCallStack, KnownSubset lentEs es, SharedSuffix es handlerEs) => LocalEnv localEs handlerEs -> ((forall r. Eff (lentEs ++ localEs) r -> Eff localEs r) -> Eff es a) -> Eff es a
     -- inner is given a function that lets actions from inside the operation
     --  use some of the handler's effects
-    """  #223 (line in Coconut source)
-    return _coconut_tail_call_of(Eff)(lambda here: runIn(here, inner(_coconut_lambda_partial(changingEnv,  #224 (line in Coconut source)
-        lambda local: _coconut_frozendict({**local, **{keyOf(e): lookupEffect(keyOf(e), here) for e in effects}})))))  #225 (line in Coconut source)
+    """  #292 (line in Coconut source)
+    return _coconut_tail_call_of(Eff)(lambda here: runIn(here, inner(_coconut_lambda_partial(changingEnv,  #293 (line in Coconut source)
+        lambda local: _coconut_frozendict({**local, **{keyOf(e): lookupEffect(keyOf(e), here) for e in effects}})))))  #294 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqLend)  #218 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqLend)  #283 (line in Coconut source)
 
 
-__all__ = [  #229 (line in Coconut source)
-    "send",  #230 (line in Coconut source)
-    "LocalEnv",  #231 (line in Coconut source)
-    "EffectHandler",  #232 (line in Coconut source)
-    "interpret_",  #233 (line in Coconut source)
-    "passthrough",  #234 (line in Coconut source)
-    "interpret",  #235 (line in Coconut source)
-    "interpretWith",  #236 (line in Coconut source)
-    "interpretWith_",  #237 (line in Coconut source)
-    "reinterpret",  #238 (line in Coconut source)
-    "reinterpret_",  #239 (line in Coconut source)
-    "reinterpretWith",  #240 (line in Coconut source)
-    "reinterpretWith_",  #241 (line in Coconut source)
-    "interpose",  #242 (line in Coconut source)
-    "interpose_",  #243 (line in Coconut source)
-    "interposeWith",  #244 (line in Coconut source)
-    "interposeWith_",  #245 (line in Coconut source)
-    "impose",  #246 (line in Coconut source)
-    "impose_",  #247 (line in Coconut source)
-    "imposeWith",  #248 (line in Coconut source)
-    "imposeWith_",  #249 (line in Coconut source)
-    "localSeqUnlift",  #250 (line in Coconut source)
-    "localSeqUnliftIO",  #251 (line in Coconut source)
-    "localSeqLift",  #252 (line in Coconut source)
-    "localSeqLend",  #253 (line in Coconut source)
-    "EffectHandler_"]  #254 (line in Coconut source)
+__all__ = [  #298 (line in Coconut source)
+    "send",  #299 (line in Coconut source)
+    "LocalEnv",  #300 (line in Coconut source)
+    "EffectHandler",  #301 (line in Coconut source)
+    "interpret_",  #302 (line in Coconut source)
+    "passthrough",  #303 (line in Coconut source)
+    "interpret",  #304 (line in Coconut source)
+    "interpretWith",  #305 (line in Coconut source)
+    "interpretWith_",  #306 (line in Coconut source)
+    "reinterpret",  #307 (line in Coconut source)
+    "reinterpret_",  #308 (line in Coconut source)
+    "reinterpretWith",  #309 (line in Coconut source)
+    "reinterpretWith_",  #310 (line in Coconut source)
+    "interpose",  #311 (line in Coconut source)
+    "interpose_",  #312 (line in Coconut source)
+    "interposeWith",  #313 (line in Coconut source)
+    "interposeWith_",  #314 (line in Coconut source)
+    "impose",  #315 (line in Coconut source)
+    "impose_",  #316 (line in Coconut source)
+    "imposeWith",  #317 (line in Coconut source)
+    "imposeWith_",  #318 (line in Coconut source)
+    "localSeqUnlift",  #319 (line in Coconut source)
+    "localSeqUnliftIO",  #320 (line in Coconut source)
+    "localSeqLift",  #321 (line in Coconut source)
+    "localSeqLend",  #322 (line in Coconut source)
+    "EffectHandler_"]  #323 (line in Coconut source)

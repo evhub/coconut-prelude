@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x565c6e87
+# __coconut_hash__ = 0xb9a6c363
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Binary/Put.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -138,8 +138,8 @@ from prelude.Data.ByteString.Builder.Extra import word64Host  #42 (line in Cocon
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #54 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #63 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #65 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #69 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #67 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #71 (line in Coconut source)
 if TYPE_CHECKING:  #54 (line in Coconut source)
     class _coconut_data_fields_PutM(_coconut.typing.Tuple['_coconut_typevar_A_0', 'Builder'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #54 (line in Coconut source)
         __match_args__ = ('result', 'builder')  #54 (line in Coconut source)
@@ -186,486 +186,488 @@ class PutM(_coconut_data_fields_PutM[_coconut_typevar_A_0], Monadic[_coconut_typ
         return PutM(x, _empty)  #61 (line in Coconut source)
 
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> PutM[_coconut_typevar_B_0]:  #63 (line in Coconut source)
-        return PutM(func(self.result), self.builder)  #63 (line in Coconut source)
+    def __fmap__(  #63 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> PutM[_coconut_typevar_B_0]:  #64 (line in Coconut source)
+        return PutM(  #63 (line in Coconut source)
+            func(self.result), self.builder)  #64 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], PutM[_coconut_typevar_B_1]]) -> PutM[_coconut_typevar_B_1]:  #65 (line in Coconut source)
-        _coconut_where_more_0 = asPutM(func(self.result))  #67 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], PutM[_coconut_typevar_B_1]]) -> PutM[_coconut_typevar_B_1]:  #67 (line in Coconut source)
+        _coconut_where_more_0 = asPutM(func(self.result))  #69 (line in Coconut source)
 
-        return PutM(_coconut_where_more_0.result, self.builder.__mappend__(_coconut_where_more_0.builder))  #66 (line in Coconut source)
-
-
-    def __mappend__(self, other: PutM[_coconut_typevar_B_2]) -> PutM[_coconut_typevar_B_2]:  #69 (line in Coconut source)
-        return PutM(other.result, self.builder.__mappend__(other.builder))  #70 (line in Coconut source)
+        return PutM(_coconut_where_more_0.result, self.builder.__mappend__(_coconut_where_more_0.builder))  #68 (line in Coconut source)
 
 
-    @staticmethod  #72 (line in Coconut source)
-    def __mempty__() -> PutM[Unit]:  #73 (line in Coconut source)
-        return PutM((), _empty)  #73 (line in Coconut source)
+    def __mappend__(self, other: PutM[_coconut_typevar_B_2]) -> PutM[_coconut_typevar_B_2]:  #71 (line in Coconut source)
+        return PutM(other.result, self.builder.__mappend__(other.builder))  #72 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #75 (line in Coconut source)
-        return f"<PutM {self.result!r} {self.builder!r}>"  #75 (line in Coconut source)
+    @staticmethod  #74 (line in Coconut source)
+    def __mempty__() -> PutM[Unit]:  #75 (line in Coconut source)
+        return PutM((), _empty)  #75 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #77 (line in Coconut source)
+        return f"<PutM {self.result!r} {self.builder!r}>"  #77 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('result', 'builder'))  #75 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('result', 'builder'))  #77 (line in Coconut source)
 
-if TYPE_CHECKING:  #78 (line in Coconut source)
-    Put = _coconut.TypeAliasType("Put", 'PutM[Unit]')  # type: _coconut.typing.TypeAlias  #78 (line in Coconut source)
-else:  #78 (line in Coconut source)
-    Put = _coconut_type_alias('Put', 'PutM[Unit]', _coconut.globals())  #78 (line in Coconut source)
-
-
-_empty: Builder = byteString(b"")  #80 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #80 (line in Coconut source)
+if TYPE_CHECKING:  #80 (line in Coconut source)
+    Put = _coconut.TypeAliasType("Put", 'PutM[Unit]')  # type: _coconut.typing.TypeAlias  #80 (line in Coconut source)
+else:  #80 (line in Coconut source)
+    Put = _coconut_type_alias('Put', 'PutM[Unit]', _coconut.globals())  #80 (line in Coconut source)
 
 
-@_coconut_tco  #83 (line in Coconut source)
-def asPutM(m: T.Any) -> PutM[T.Any]:  #83 (line in Coconut source)
+_empty: Builder = byteString(b"")  #82 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #82 (line in Coconut source)
+
+
+@_coconut_tco  #85 (line in Coconut source)
+def asPutM(m: T.Any) -> PutM[T.Any]:  #85 (line in Coconut source)
     """
     asPutM :: PutM a -> PutM a
     -- resolves placeholders like pure(x) to PutM
-    """  #87 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, PutM.__pure__(()))  #88 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(m, PutM.__pure__(()))  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asPutM)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asPutM)  #85 (line in Coconut source)
 
 
-@_coconut_tco  #91 (line in Coconut source)
-def runPut(m: PutM[T.Any]) -> bytes:  #91 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def runPut(m: PutM[T.Any]) -> bytes:  #93 (line in Coconut source)
     """
     runPut :: Put -> ByteString
-    """  #94 (line in Coconut source)
-    return _coconut_tail_call_of(execPut(m).build)()  #95 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    return _coconut_tail_call_of(execPut(m).build)()  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runPut)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runPut)  #93 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #98 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #100 (line in Coconut source)
 
-def runPutM(m: PutM[_coconut_typevar_A_1]) -> (_coconut.typing.Tuple[_coconut_typevar_A_1, bytes]):  #98 (line in Coconut source)
+def runPutM(m: PutM[_coconut_typevar_A_1]) -> (_coconut.typing.Tuple[_coconut_typevar_A_1, bytes]):  #100 (line in Coconut source)
     """
     runPutM :: PutM a -> (a, ByteString)
-    """  #101 (line in Coconut source)
-    return (asPutM(m).result, runPut(m))  #102 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return (asPutM(m).result, runPut(m))  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runPutM)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runPutM)  #100 (line in Coconut source)
 
 
-def execPut(m: PutM[T.Any]) -> Builder:  #105 (line in Coconut source)
+def execPut(m: PutM[T.Any]) -> Builder:  #107 (line in Coconut source)
     """
     execPut :: PutM a -> Builder
-    """  #108 (line in Coconut source)
-    return asPutM(m).builder  #109 (line in Coconut source)
+    """  #110 (line in Coconut source)
+    return asPutM(m).builder  #111 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(execPut)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(execPut)  #107 (line in Coconut source)
 
 
-def putBuilder(builder: Builder) -> Put:  #112 (line in Coconut source)
+def putBuilder(builder: Builder) -> Put:  #114 (line in Coconut source)
     """
     putBuilder :: Builder -> Put
-    """  #115 (line in Coconut source)
-    return PutM((), builder)  #116 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    return PutM((), builder)  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putBuilder)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putBuilder)  #114 (line in Coconut source)
 
 
-@_coconut_tco  #119 (line in Coconut source)
-def putByteString(bs: bytes) -> Put:  #119 (line in Coconut source)
+@_coconut_tco  #121 (line in Coconut source)
+def putByteString(bs: bytes) -> Put:  #121 (line in Coconut source)
     """
     putByteString :: ByteString -> Put
-    """  #122 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(byteString(bs))  #123 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(byteString(bs))  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putByteString)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putByteString)  #121 (line in Coconut source)
 
 
-putLazyByteString = putByteString  #126 (line in Coconut source)
-putShortByteString = putByteString  #127 (line in Coconut source)
+putLazyByteString = putByteString  #128 (line in Coconut source)
+putShortByteString = putByteString  #129 (line in Coconut source)
 
 #: flush :: Put
 #: -- starts a new chunk in Haskell, and does nothing here
-flush: Put = putBuilder(_empty)  #131 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #131 (line in Coconut source)
+flush: Put = putBuilder(_empty)  #133 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #133 (line in Coconut source)
 
 
-@_coconut_tco  #134 (line in Coconut source)
-def putWord8(x: int) -> Put:  #134 (line in Coconut source)
+@_coconut_tco  #136 (line in Coconut source)
+def putWord8(x: int) -> Put:  #136 (line in Coconut source)
     """
     putWord8 :: Word8 -> Put
-    """  #137 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(word8(x))  #138 (line in Coconut source)
+    """  #139 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(word8(x))  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord8)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord8)  #136 (line in Coconut source)
 
 
-@_coconut_tco  #141 (line in Coconut source)
-def putInt8(x: int) -> Put:  #141 (line in Coconut source)
+@_coconut_tco  #143 (line in Coconut source)
+def putInt8(x: int) -> Put:  #143 (line in Coconut source)
     """
     putInt8 :: Int8 -> Put
-    """  #144 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(int8(x))  #145 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(int8(x))  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt8)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt8)  #143 (line in Coconut source)
 
 
-@_coconut_tco  #148 (line in Coconut source)
-def putWord16be(x: int) -> Put:  #148 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
+def putWord16be(x: int) -> Put:  #150 (line in Coconut source)
     """
     putWord16be :: Word16 -> Put
-    """  #151 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(word16BE(x))  #152 (line in Coconut source)
+    """  #153 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(word16BE(x))  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord16be)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord16be)  #150 (line in Coconut source)
 
 
-@_coconut_tco  #155 (line in Coconut source)
-def putWord32be(x: int) -> Put:  #155 (line in Coconut source)
+@_coconut_tco  #157 (line in Coconut source)
+def putWord32be(x: int) -> Put:  #157 (line in Coconut source)
     """
     putWord32be :: Word32 -> Put
-    """  #158 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(word32BE(x))  #159 (line in Coconut source)
+    """  #160 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(word32BE(x))  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord32be)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord32be)  #157 (line in Coconut source)
 
 
-@_coconut_tco  #162 (line in Coconut source)
-def putWord64be(x: int) -> Put:  #162 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
+def putWord64be(x: int) -> Put:  #164 (line in Coconut source)
     """
     putWord64be :: Word64 -> Put
-    """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(word64BE(x))  #166 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(word64BE(x))  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord64be)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord64be)  #164 (line in Coconut source)
 
 
-@_coconut_tco  #169 (line in Coconut source)
-def putInt16be(x: int) -> Put:  #169 (line in Coconut source)
+@_coconut_tco  #171 (line in Coconut source)
+def putInt16be(x: int) -> Put:  #171 (line in Coconut source)
     """
     putInt16be :: Int16 -> Put
-    """  #172 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(int16BE(x))  #173 (line in Coconut source)
+    """  #174 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(int16BE(x))  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt16be)  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt16be)  #171 (line in Coconut source)
 
 
-@_coconut_tco  #176 (line in Coconut source)
-def putInt32be(x: int) -> Put:  #176 (line in Coconut source)
+@_coconut_tco  #178 (line in Coconut source)
+def putInt32be(x: int) -> Put:  #178 (line in Coconut source)
     """
     putInt32be :: Int32 -> Put
-    """  #179 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(int32BE(x))  #180 (line in Coconut source)
+    """  #181 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(int32BE(x))  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt32be)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt32be)  #178 (line in Coconut source)
 
 
-@_coconut_tco  #183 (line in Coconut source)
-def putInt64be(x: int) -> Put:  #183 (line in Coconut source)
+@_coconut_tco  #185 (line in Coconut source)
+def putInt64be(x: int) -> Put:  #185 (line in Coconut source)
     """
     putInt64be :: Int64 -> Put
-    """  #186 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(int64BE(x))  #187 (line in Coconut source)
+    """  #188 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(int64BE(x))  #189 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt64be)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt64be)  #185 (line in Coconut source)
 
 
-@_coconut_tco  #190 (line in Coconut source)
-def putFloatbe(x: float) -> Put:  #190 (line in Coconut source)
+@_coconut_tco  #192 (line in Coconut source)
+def putFloatbe(x: float) -> Put:  #192 (line in Coconut source)
     """
     putFloatbe :: Float -> Put
-    """  #193 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(floatBE(x))  #194 (line in Coconut source)
+    """  #195 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(floatBE(x))  #196 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putFloatbe)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putFloatbe)  #192 (line in Coconut source)
 
 
-@_coconut_tco  #197 (line in Coconut source)
-def putDoublebe(x: float) -> Put:  #197 (line in Coconut source)
+@_coconut_tco  #199 (line in Coconut source)
+def putDoublebe(x: float) -> Put:  #199 (line in Coconut source)
     """
     putDoublebe :: Double -> Put
-    """  #200 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(doubleBE(x))  #201 (line in Coconut source)
+    """  #202 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(doubleBE(x))  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putDoublebe)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putDoublebe)  #199 (line in Coconut source)
 
 
-@_coconut_tco  #204 (line in Coconut source)
-def putWord16le(x: int) -> Put:  #204 (line in Coconut source)
+@_coconut_tco  #206 (line in Coconut source)
+def putWord16le(x: int) -> Put:  #206 (line in Coconut source)
     """
     putWord16le :: Word16 -> Put
-    """  #207 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(word16LE(x))  #208 (line in Coconut source)
+    """  #209 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(word16LE(x))  #210 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord16le)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord16le)  #206 (line in Coconut source)
 
 
-@_coconut_tco  #211 (line in Coconut source)
-def putWord32le(x: int) -> Put:  #211 (line in Coconut source)
+@_coconut_tco  #213 (line in Coconut source)
+def putWord32le(x: int) -> Put:  #213 (line in Coconut source)
     """
     putWord32le :: Word32 -> Put
-    """  #214 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(word32LE(x))  #215 (line in Coconut source)
+    """  #216 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(word32LE(x))  #217 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord32le)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord32le)  #213 (line in Coconut source)
 
 
-@_coconut_tco  #218 (line in Coconut source)
-def putWord64le(x: int) -> Put:  #218 (line in Coconut source)
+@_coconut_tco  #220 (line in Coconut source)
+def putWord64le(x: int) -> Put:  #220 (line in Coconut source)
     """
     putWord64le :: Word64 -> Put
-    """  #221 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(word64LE(x))  #222 (line in Coconut source)
+    """  #223 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(word64LE(x))  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord64le)  #218 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord64le)  #220 (line in Coconut source)
 
 
-@_coconut_tco  #225 (line in Coconut source)
-def putInt16le(x: int) -> Put:  #225 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
+def putInt16le(x: int) -> Put:  #227 (line in Coconut source)
     """
     putInt16le :: Int16 -> Put
-    """  #228 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(int16LE(x))  #229 (line in Coconut source)
+    """  #230 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(int16LE(x))  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt16le)  #225 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt16le)  #227 (line in Coconut source)
 
 
-@_coconut_tco  #232 (line in Coconut source)
-def putInt32le(x: int) -> Put:  #232 (line in Coconut source)
+@_coconut_tco  #234 (line in Coconut source)
+def putInt32le(x: int) -> Put:  #234 (line in Coconut source)
     """
     putInt32le :: Int32 -> Put
-    """  #235 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(int32LE(x))  #236 (line in Coconut source)
+    """  #237 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(int32LE(x))  #238 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt32le)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt32le)  #234 (line in Coconut source)
 
 
-@_coconut_tco  #239 (line in Coconut source)
-def putInt64le(x: int) -> Put:  #239 (line in Coconut source)
+@_coconut_tco  #241 (line in Coconut source)
+def putInt64le(x: int) -> Put:  #241 (line in Coconut source)
     """
     putInt64le :: Int64 -> Put
-    """  #242 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(int64LE(x))  #243 (line in Coconut source)
+    """  #244 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(int64LE(x))  #245 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt64le)  #239 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt64le)  #241 (line in Coconut source)
 
 
-@_coconut_tco  #246 (line in Coconut source)
-def putFloatle(x: float) -> Put:  #246 (line in Coconut source)
+@_coconut_tco  #248 (line in Coconut source)
+def putFloatle(x: float) -> Put:  #248 (line in Coconut source)
     """
     putFloatle :: Float -> Put
-    """  #249 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(floatLE(x))  #250 (line in Coconut source)
+    """  #251 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(floatLE(x))  #252 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putFloatle)  #246 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putFloatle)  #248 (line in Coconut source)
 
 
-@_coconut_tco  #253 (line in Coconut source)
-def putDoublele(x: float) -> Put:  #253 (line in Coconut source)
+@_coconut_tco  #255 (line in Coconut source)
+def putDoublele(x: float) -> Put:  #255 (line in Coconut source)
     """
     putDoublele :: Double -> Put
-    """  #256 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(doubleLE(x))  #257 (line in Coconut source)
+    """  #258 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(doubleLE(x))  #259 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putDoublele)  #253 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putDoublele)  #255 (line in Coconut source)
 
 
-@_coconut_tco  #260 (line in Coconut source)
-def putWord16host(x: int) -> Put:  #260 (line in Coconut source)
+@_coconut_tco  #262 (line in Coconut source)
+def putWord16host(x: int) -> Put:  #262 (line in Coconut source)
     """
     putWord16host :: Word16 -> Put
-    """  #263 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(word16Host(x))  #264 (line in Coconut source)
+    """  #265 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(word16Host(x))  #266 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord16host)  #260 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord16host)  #262 (line in Coconut source)
 
 
-@_coconut_tco  #267 (line in Coconut source)
-def putWord32host(x: int) -> Put:  #267 (line in Coconut source)
+@_coconut_tco  #269 (line in Coconut source)
+def putWord32host(x: int) -> Put:  #269 (line in Coconut source)
     """
     putWord32host :: Word32 -> Put
-    """  #270 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(word32Host(x))  #271 (line in Coconut source)
+    """  #272 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(word32Host(x))  #273 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord32host)  #267 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord32host)  #269 (line in Coconut source)
 
 
-@_coconut_tco  #274 (line in Coconut source)
-def putWord64host(x: int) -> Put:  #274 (line in Coconut source)
+@_coconut_tco  #276 (line in Coconut source)
+def putWord64host(x: int) -> Put:  #276 (line in Coconut source)
     """
     putWord64host :: Word64 -> Put
-    """  #277 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(word64Host(x))  #278 (line in Coconut source)
+    """  #279 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(word64Host(x))  #280 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord64host)  #274 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWord64host)  #276 (line in Coconut source)
 
 
-@_coconut_tco  #281 (line in Coconut source)
-def putInt16host(x: int) -> Put:  #281 (line in Coconut source)
+@_coconut_tco  #283 (line in Coconut source)
+def putInt16host(x: int) -> Put:  #283 (line in Coconut source)
     """
     putInt16host :: Int16 -> Put
-    """  #284 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(int16Host(x))  #285 (line in Coconut source)
+    """  #286 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(int16Host(x))  #287 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt16host)  #281 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt16host)  #283 (line in Coconut source)
 
 
-@_coconut_tco  #288 (line in Coconut source)
-def putInt32host(x: int) -> Put:  #288 (line in Coconut source)
+@_coconut_tco  #290 (line in Coconut source)
+def putInt32host(x: int) -> Put:  #290 (line in Coconut source)
     """
     putInt32host :: Int32 -> Put
-    """  #291 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(int32Host(x))  #292 (line in Coconut source)
+    """  #293 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(int32Host(x))  #294 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt32host)  #288 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt32host)  #290 (line in Coconut source)
 
 
-@_coconut_tco  #295 (line in Coconut source)
-def putInt64host(x: int) -> Put:  #295 (line in Coconut source)
+@_coconut_tco  #297 (line in Coconut source)
+def putInt64host(x: int) -> Put:  #297 (line in Coconut source)
     """
     putInt64host :: Int64 -> Put
-    """  #298 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(int64Host(x))  #299 (line in Coconut source)
+    """  #300 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(int64Host(x))  #301 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt64host)  #295 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInt64host)  #297 (line in Coconut source)
 
 
-@_coconut_tco  #302 (line in Coconut source)
-def putFloathost(x: float) -> Put:  #302 (line in Coconut source)
+@_coconut_tco  #304 (line in Coconut source)
+def putFloathost(x: float) -> Put:  #304 (line in Coconut source)
     """
     putFloathost :: Float -> Put
-    """  #305 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(floatHost(x))  #306 (line in Coconut source)
+    """  #307 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(floatHost(x))  #308 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putFloathost)  #302 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putFloathost)  #304 (line in Coconut source)
 
 
-@_coconut_tco  #309 (line in Coconut source)
-def putDoublehost(x: float) -> Put:  #309 (line in Coconut source)
+@_coconut_tco  #311 (line in Coconut source)
+def putDoublehost(x: float) -> Put:  #311 (line in Coconut source)
     """
     putDoublehost :: Double -> Put
-    """  #312 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(doubleHost(x))  #313 (line in Coconut source)
+    """  #314 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(doubleHost(x))  #315 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putDoublehost)  #309 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putDoublehost)  #311 (line in Coconut source)
 
 
-@_coconut_tco  #316 (line in Coconut source)
-def putWordhost(x: int) -> Put:  #316 (line in Coconut source)
+@_coconut_tco  #318 (line in Coconut source)
+def putWordhost(x: int) -> Put:  #318 (line in Coconut source)
     """
     putWordhost :: Word -> Put
-    """  #319 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(word64Host(x))  #320 (line in Coconut source)
+    """  #321 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(word64Host(x))  #322 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWordhost)  #316 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putWordhost)  #318 (line in Coconut source)
 
 
-@_coconut_tco  #323 (line in Coconut source)
-def putInthost(x: int) -> Put:  #323 (line in Coconut source)
+@_coconut_tco  #325 (line in Coconut source)
+def putInthost(x: int) -> Put:  #325 (line in Coconut source)
     """
     putInthost :: Int -> Put
-    """  #326 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(int64Host(x))  #327 (line in Coconut source)
+    """  #328 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(int64Host(x))  #329 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInthost)  #323 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putInthost)  #325 (line in Coconut source)
 
 
-@_coconut_tco  #330 (line in Coconut source)
-def putCharUtf8(x: str) -> Put:  #330 (line in Coconut source)
+@_coconut_tco  #332 (line in Coconut source)
+def putCharUtf8(x: str) -> Put:  #332 (line in Coconut source)
     """
     putCharUtf8 :: Char -> Put
-    """  #333 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(charUtf8(x))  #334 (line in Coconut source)
+    """  #335 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(charUtf8(x))  #336 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putCharUtf8)  #330 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putCharUtf8)  #332 (line in Coconut source)
 
 
-@_coconut_tco  #337 (line in Coconut source)
-def putStringUtf8(x: str) -> Put:  #337 (line in Coconut source)
+@_coconut_tco  #339 (line in Coconut source)
+def putStringUtf8(x: str) -> Put:  #339 (line in Coconut source)
     """
     putStringUtf8 :: String -> Put
-    """  #340 (line in Coconut source)
-    return _coconut_tail_call_of(putBuilder)(stringUtf8(x))  #341 (line in Coconut source)
+    """  #342 (line in Coconut source)
+    return _coconut_tail_call_of(putBuilder)(stringUtf8(x))  #343 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putStringUtf8)  #337 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putStringUtf8)  #339 (line in Coconut source)
 
 
-__all__ = [  #344 (line in Coconut source)
-    "PutM",  #345 (line in Coconut source)
-    "Put",  #346 (line in Coconut source)
-    "asPutM",  #347 (line in Coconut source)
-    "runPut",  #348 (line in Coconut source)
-    "runPutM",  #349 (line in Coconut source)
-    "execPut",  #350 (line in Coconut source)
-    "putBuilder",  #351 (line in Coconut source)
-    "putByteString",  #352 (line in Coconut source)
-    "putLazyByteString",  #353 (line in Coconut source)
-    "putShortByteString",  #354 (line in Coconut source)
-    "flush",  #355 (line in Coconut source)
-    "putWord8",  #356 (line in Coconut source)
-    "putInt8",  #357 (line in Coconut source)
-    "putWord16be",  #358 (line in Coconut source)
-    "putWord32be",  #359 (line in Coconut source)
-    "putWord64be",  #360 (line in Coconut source)
-    "putInt16be",  #361 (line in Coconut source)
-    "putInt32be",  #362 (line in Coconut source)
-    "putInt64be",  #363 (line in Coconut source)
-    "putFloatbe",  #364 (line in Coconut source)
-    "putDoublebe",  #365 (line in Coconut source)
-    "putWord16le",  #366 (line in Coconut source)
-    "putWord32le",  #367 (line in Coconut source)
-    "putWord64le",  #368 (line in Coconut source)
-    "putInt16le",  #369 (line in Coconut source)
-    "putInt32le",  #370 (line in Coconut source)
-    "putInt64le",  #371 (line in Coconut source)
-    "putFloatle",  #372 (line in Coconut source)
-    "putDoublele",  #373 (line in Coconut source)
-    "putWord16host",  #374 (line in Coconut source)
-    "putWord32host",  #375 (line in Coconut source)
-    "putWord64host",  #376 (line in Coconut source)
-    "putInt16host",  #377 (line in Coconut source)
-    "putInt32host",  #378 (line in Coconut source)
-    "putInt64host",  #379 (line in Coconut source)
-    "putFloathost",  #380 (line in Coconut source)
-    "putDoublehost",  #381 (line in Coconut source)
-    "putWordhost",  #382 (line in Coconut source)
-    "putInthost",  #383 (line in Coconut source)
-    "putCharUtf8",  #384 (line in Coconut source)
-    "putStringUtf8"]  #385 (line in Coconut source)
+__all__ = [  #346 (line in Coconut source)
+    "PutM",  #347 (line in Coconut source)
+    "Put",  #348 (line in Coconut source)
+    "asPutM",  #349 (line in Coconut source)
+    "runPut",  #350 (line in Coconut source)
+    "runPutM",  #351 (line in Coconut source)
+    "execPut",  #352 (line in Coconut source)
+    "putBuilder",  #353 (line in Coconut source)
+    "putByteString",  #354 (line in Coconut source)
+    "putLazyByteString",  #355 (line in Coconut source)
+    "putShortByteString",  #356 (line in Coconut source)
+    "flush",  #357 (line in Coconut source)
+    "putWord8",  #358 (line in Coconut source)
+    "putInt8",  #359 (line in Coconut source)
+    "putWord16be",  #360 (line in Coconut source)
+    "putWord32be",  #361 (line in Coconut source)
+    "putWord64be",  #362 (line in Coconut source)
+    "putInt16be",  #363 (line in Coconut source)
+    "putInt32be",  #364 (line in Coconut source)
+    "putInt64be",  #365 (line in Coconut source)
+    "putFloatbe",  #366 (line in Coconut source)
+    "putDoublebe",  #367 (line in Coconut source)
+    "putWord16le",  #368 (line in Coconut source)
+    "putWord32le",  #369 (line in Coconut source)
+    "putWord64le",  #370 (line in Coconut source)
+    "putInt16le",  #371 (line in Coconut source)
+    "putInt32le",  #372 (line in Coconut source)
+    "putInt64le",  #373 (line in Coconut source)
+    "putFloatle",  #374 (line in Coconut source)
+    "putDoublele",  #375 (line in Coconut source)
+    "putWord16host",  #376 (line in Coconut source)
+    "putWord32host",  #377 (line in Coconut source)
+    "putWord64host",  #378 (line in Coconut source)
+    "putInt16host",  #379 (line in Coconut source)
+    "putInt32host",  #380 (line in Coconut source)
+    "putInt64host",  #381 (line in Coconut source)
+    "putFloathost",  #382 (line in Coconut source)
+    "putDoublehost",  #383 (line in Coconut source)
+    "putWordhost",  #384 (line in Coconut source)
+    "putInthost",  #385 (line in Coconut source)
+    "putCharUtf8",  #386 (line in Coconut source)
+    "putStringUtf8"]  #387 (line in Coconut source)

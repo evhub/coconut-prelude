@@ -102,7 +102,9 @@ def filterAMatched(pred: (T.Any, T.Any) -> T.Any) -> WhenMatched =
     """
     filterAMatched :: Applicative f => (k -> x -> f Bool) -> WhenMatched f k x x
     """
-    WhenMatched((k, x, _) => fmap(keep => Just(x) if keep else nothing, pred(k, x)), True)
+    WhenMatched(
+        (k, x, _) => fmap(keep => Just(x) if keep else nothing, pred(k, x)), True
+    )
 
 
 def traverseMatched(func: (T.Any, T.Any) -> T.Any) -> WhenMatched =
@@ -122,7 +124,13 @@ def traverseMaybeMatched(func: (T.Any, T.Any) -> T.Any) -> WhenMatched =
 # Running merges:
 
 
-def merge(only_map: WhenMissing, only_set: WhenMissing, both: WhenMatched, m: _Map, s: T.AbstractSet[T.Any]) -> _Map =
+def merge(
+    only_map: WhenMissing,
+    only_set: WhenMissing,
+    both: WhenMatched,
+    m: _Map,
+    s: T.AbstractSet[T.Any],
+) -> _Map =
     """
     merge :: Ord k => SimpleWhenMissing k a b -> SimpleWhenMissingSet k b -> SimpleWhenMatched k a b -> Map k a -> Set k -> Map k b
     """
@@ -130,7 +138,11 @@ def merge(only_map: WhenMissing, only_set: WhenMissing, both: WhenMatched, m: _M
 
 
 def mergeA(
-    only_map: WhenMissing, only_set: WhenMissing, both: WhenMatched, m: _Map, s: T.AbstractSet[T.Any]
+    only_map: WhenMissing,
+    only_set: WhenMissing,
+    both: WhenMatched,
+    m: _Map,
+    s: T.AbstractSet[T.Any],
 ) -> T.Any =
     """
     mergeA :: (Applicative f, Ord k) => WhenMissing f k a b -> WhenMissingSet f k b -> WhenMatched f k a b -> Map k a -> Set k -> f (Map k b)

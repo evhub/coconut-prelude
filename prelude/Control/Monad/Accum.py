@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd8d55a03
+# __coconut_hash__ = 0xd31e4be3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Monad/Accum.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -106,210 +106,210 @@ from prelude.base.classes import Polymorphic  #14 (line in Coconut source)
 from prelude.base.classes import Deferred  #14 (line in Coconut source)
 from prelude.base.classes import DeferredBind  #14 (line in Coconut source)
 from prelude.base.classes import noInstance  #14 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import Accum  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import runAccum  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import execAccum  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import evalAccum  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import mapAccum  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import AccumT  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import runAccumT  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import execAccumT  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import evalAccumT  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import mapAccumT  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import readerToAccumT  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import writerToAccumT  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import accumToStateT  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import Accum  # NOQA (re-exported, as mtl does)  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import runAccum  # NOQA (re-exported, as mtl does)  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import execAccum  # NOQA (re-exported, as mtl does)  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import evalAccum  # NOQA (re-exported, as mtl does)  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import mapAccum  # NOQA (re-exported, as mtl does)  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import AccumT  # NOQA (re-exported, as mtl does)  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import runAccumT  # NOQA (re-exported, as mtl does)  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import execAccumT  # NOQA (re-exported, as mtl does)  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import evalAccumT  # NOQA (re-exported, as mtl does)  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import mapAccumT  # NOQA (re-exported, as mtl does)  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import readerToAccumT  # NOQA (re-exported, as mtl does)  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import writerToAccumT  # NOQA (re-exported, as mtl does)  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import accumToStateT  # NOQA (re-exported, as mtl does)  #22 (line in Coconut source)
 
 
-class MonadAccum(T.Protocol):  #32 (line in Coconut source)
+class MonadAccum(T.Protocol):  #39 (line in Coconut source)
     """
     class (Monoid w, Monad m) => MonadAccum w m | m -> w where
         accum :: (w -> (a, w)) -> m a
-    """  #36 (line in Coconut source)
-    @staticmethod  #37 (line in Coconut source)
-    def __accum__(func: T.Any, /) -> T.Any:  #38 (line in Coconut source)
-        ...  #38 (line in Coconut source)
+    """  #43 (line in Coconut source)
+    @staticmethod  #44 (line in Coconut source)
+    def __accum__(func: T.Any, /) -> T.Any:  #45 (line in Coconut source)
+        ...  #45 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #38 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #38 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #45 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #45 (line in Coconut source)
 
-class AccumOp(_coconut.collections.namedtuple("AccumOp", ('func',)), Polymorphic):  #41 (line in Coconut source)
+class AccumOp(_coconut.collections.namedtuple("AccumOp", ('func',)), Polymorphic):  #48 (line in Coconut source)
     """
     accum(func) before it knows what MonadAccum it's in; resolved using the
     __accum__ method, or lifted with __lift__ (see asTypeOf)
-    """  #45 (line in Coconut source)
+    """  #52 (line in Coconut source)
 
-    __slots__ = ()  #41 (line in Coconut source)
-    _coconut_is_data = True  #41 (line in Coconut source)
-    __match_args__ = ('func',)  #41 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #41 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #41 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #41 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #41 (line in Coconut source)
-    def __eq__(self, other):  #41 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
-    def __hash__(self):  #41 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #41 (line in Coconut source)
-    if not TYPE_CHECKING:  #41 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #41 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #41 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #41 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #41 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (func,) = _coconut.data_field_getters(1)  #41 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
+    __slots__ = ()  #48 (line in Coconut source)
+    _coconut_is_data = True  #48 (line in Coconut source)
+    __match_args__ = ('func',)  #48 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #48 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #48 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #48 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #48 (line in Coconut source)
+    def __eq__(self, other):  #48 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #48 (line in Coconut source)
+    def __hash__(self):  #48 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #48 (line in Coconut source)
+    if not TYPE_CHECKING:  #48 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #48 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #48 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #48 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #48 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (func,) = _coconut.data_field_getters(1)  #48 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
 
-    if TYPE_CHECKING:  #47 (line in Coconut source)
-        @_coconut_tco  #47 (line in Coconut source)
-        def resolve_as(self, example: T.Any) -> T.Any:  #47 (line in Coconut source)
+    if TYPE_CHECKING:  #54 (line in Coconut source)
+        @_coconut_tco  #54 (line in Coconut source)
+        def resolve_as(self, example: T.Any) -> T.Any:  #54 (line in Coconut source)
 
-            _coconut_case_example_0 = example  #49 (line in Coconut source)
-            if (defines)(_coconut_case_example_0, "__accum__"):  #49 (line in Coconut source)
-                return method(_coconut_case_example_0, "__accum__")(self.func)  #49 (line in Coconut source)
-            _coconut_case_example_1 = _coconut_sentinel  #50 (line in Coconut source)
-            if (defines)(_coconut_case_example_1, "__lift__"):  #50 (line in Coconut source)
-                return method(_coconut_case_example_1, "__lift__")(self)  #50 (line in Coconut source)
-            _coconut_case_example_2 = _coconut_sentinel  #51 (line in Coconut source)
-            return noInstance("MonadAccum", _coconut_case_example_2)  #51 (line in Coconut source)
+            _coconut_case_example_0 = example  #56 (line in Coconut source)
+            if (defines)(_coconut_case_example_0, "__accum__"):  #58 (line in Coconut source)
+                return method(_coconut_case_example_0, "__accum__")(self.func)  #59 (line in Coconut source)
+            _coconut_case_example_1 = _coconut_sentinel  #60 (line in Coconut source)
+            if (defines)(_coconut_case_example_1, "__lift__"):  #62 (line in Coconut source)
+                return method(_coconut_case_example_1, "__lift__")(self)  #63 (line in Coconut source)
+            _coconut_case_example_2 = _coconut_sentinel  #64 (line in Coconut source)
+            return noInstance("MonadAccum", _coconut_case_example_2)  #64 (line in Coconut source)
 
-    else:  #47 (line in Coconut source)
-        @_coconut_tco  #47 (line in Coconut source)
-        @_coconut_match_params('0 self, example', {"example": 'T.Any', "return": 'T.Any'}, classdict=_coconut.locals())  #48 (line in Coconut source)
-        def resolve_as(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #47 (line in Coconut source)
+    else:  #54 (line in Coconut source)
+        @_coconut_tco  #54 (line in Coconut source)
+        @_coconut_match_params('0 self, example', {"example": 'T.Any', "return": 'T.Any'}, classdict=_coconut.locals())  #55 (line in Coconut source)
+        def resolve_as(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #54 (line in Coconut source)
 
-            _coconut_match_check_0 = False  # type: _coconut.bool  #47 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #47 (line in Coconut source)
-            if _coconut_match_first_arg is not _coconut_sentinel:  #47 (line in Coconut source)
-                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #47 (line in Coconut source)
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #47 (line in Coconut source)
-            _coconut_match_kwargs_store = _coconut_match_kwargs  #47 (line in Coconut source)
-            if not _coconut_match_check_0:  #49 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #49 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("self" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #49 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("self")  #49 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #49 (line in Coconut source)
-                    _coconut_match_set_name_self = _coconut_match_temp_0  #49 (line in Coconut source)
-                    _coconut_match_set_name_example = _coconut_match_temp_1  #49 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #49 (line in Coconut source)
-                        _coconut_match_check_0 = True  #49 (line in Coconut source)
-                if _coconut_match_check_0:  #49 (line in Coconut source)
-                    self = _coconut_match_set_name_self  #49 (line in Coconut source)
-                    example = _coconut_match_set_name_example  #49 (line in Coconut source)
-                    if (defines)(example, "__accum__"):  #49 (line in Coconut source)
+            _coconut_match_check_0 = False  # type: _coconut.bool  #54 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #54 (line in Coconut source)
+            if _coconut_match_first_arg is not _coconut_sentinel:  #54 (line in Coconut source)
+                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #54 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #54 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #54 (line in Coconut source)
+            if not _coconut_match_check_0:  #56 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #56 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("self" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #56 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("self")  #56 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #56 (line in Coconut source)
+                    _coconut_match_set_name_self = _coconut_match_temp_0  #56 (line in Coconut source)
+                    _coconut_match_set_name_example = _coconut_match_temp_1  #56 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #56 (line in Coconut source)
+                        _coconut_match_check_0 = True  #56 (line in Coconut source)
+                if _coconut_match_check_0:  #56 (line in Coconut source)
+                    self = _coconut_match_set_name_self  #56 (line in Coconut source)
+                    example = _coconut_match_set_name_example  #56 (line in Coconut source)
+                    if (defines)(example, "__accum__"):  #58 (line in Coconut source)
 
-                        return _coconut_tail_call_of(method(example, "__accum__"))(self.func)  #49 (line in Coconut source)
-                    else:  #49 (line in Coconut source)
-                        _coconut_match_check_0 = False  #49 (line in Coconut source)
+                        return _coconut_tail_call_of(method(example, "__accum__"))(self.func)  #59 (line in Coconut source)
+                    else:  #58 (line in Coconut source)
+                        _coconut_match_check_0 = False  #56 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #50 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #50 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("self" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #50 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("self")  #50 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #50 (line in Coconut source)
-                    _coconut_match_set_name_self = _coconut_match_temp_2  #50 (line in Coconut source)
-                    _coconut_match_set_name_example = _coconut_match_temp_3  #50 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #50 (line in Coconut source)
-                        _coconut_match_check_0 = True  #50 (line in Coconut source)
-                if _coconut_match_check_0:  #50 (line in Coconut source)
-                    self = _coconut_match_set_name_self  #50 (line in Coconut source)
-                    example = _coconut_match_set_name_example  #50 (line in Coconut source)
-                    if (defines)(example, "__lift__"):  #50 (line in Coconut source)
+            if not _coconut_match_check_0:  #60 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #60 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("self" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #60 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("self")  #60 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #60 (line in Coconut source)
+                    _coconut_match_set_name_self = _coconut_match_temp_2  #60 (line in Coconut source)
+                    _coconut_match_set_name_example = _coconut_match_temp_3  #60 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #60 (line in Coconut source)
+                        _coconut_match_check_0 = True  #60 (line in Coconut source)
+                if _coconut_match_check_0:  #60 (line in Coconut source)
+                    self = _coconut_match_set_name_self  #60 (line in Coconut source)
+                    example = _coconut_match_set_name_example  #60 (line in Coconut source)
+                    if (defines)(example, "__lift__"):  #62 (line in Coconut source)
 
-                        return _coconut_tail_call_of(method(example, "__lift__"))(self)  #50 (line in Coconut source)
-                    else:  #50 (line in Coconut source)
-                        _coconut_match_check_0 = False  #50 (line in Coconut source)
+                        return _coconut_tail_call_of(method(example, "__lift__"))(self)  #63 (line in Coconut source)
+                    else:  #62 (line in Coconut source)
+                        _coconut_match_check_0 = False  #60 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #51 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #51 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #51 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #51 (line in Coconut source)
-                    _coconut_match_set_name_example = _coconut_match_temp_4  #51 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #51 (line in Coconut source)
-                        _coconut_match_check_0 = True  #51 (line in Coconut source)
-                if _coconut_match_check_0:  #51 (line in Coconut source)
-                    example = _coconut_match_set_name_example  #51 (line in Coconut source)
+            if not _coconut_match_check_0:  #64 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #64 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #64 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #64 (line in Coconut source)
+                    _coconut_match_set_name_example = _coconut_match_temp_4  #64 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #64 (line in Coconut source)
+                        _coconut_match_check_0 = True  #64 (line in Coconut source)
+                if _coconut_match_check_0:  #64 (line in Coconut source)
+                    example = _coconut_match_set_name_example  #64 (line in Coconut source)
 
-                    return _coconut_tail_call_of(noInstance)("MonadAccum", example)  #51 (line in Coconut source)
-
-
-            if _coconut_match_check_0 is False:  #47 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def resolve_as:', _coconut_match_args, _coconut_match_kwargs)  #47 (line in Coconut source)
+                    return _coconut_tail_call_of(noInstance)("MonadAccum", example)  #64 (line in Coconut source)
 
 
-
-
-    @_coconut_tco  #53 (line in Coconut source)
-    def __fmap__(self, func: T.Any) -> T.Any:  #53 (line in Coconut source)
-        return _coconut_tail_call_of(Deferred)(self, _coconut_partial(fmap, func))  #53 (line in Coconut source)
-
-
-    @_coconut_tco  #55 (line in Coconut source)
-    def __bind__(self, func: T.Any) -> T.Any:  #55 (line in Coconut source)
-        return _coconut_tail_call_of(DeferredBind)(self, func)  #55 (line in Coconut source)
-
-
-    def __repr__(self) -> str:  #57 (line in Coconut source)
-        return "<accum>"  #57 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #54 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def resolve_as:', _coconut_match_args, _coconut_match_kwargs)  #54 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('func',))  #57 (line in Coconut source)
 
-def accum(func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]) -> AccumOp:  #60 (line in Coconut source)
+    @_coconut_tco  #66 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> T.Any:  #66 (line in Coconut source)
+        return _coconut_tail_call_of(Deferred)(self, _coconut_partial(fmap, func))  #66 (line in Coconut source)
+
+
+    @_coconut_tco  #68 (line in Coconut source)
+    def __bind__(self, func: T.Any) -> T.Any:  #68 (line in Coconut source)
+        return _coconut_tail_call_of(DeferredBind)(self, func)  #68 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #70 (line in Coconut source)
+        return "<accum>"  #70 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('func',))  #70 (line in Coconut source)
+
+def accum(func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]) -> AccumOp:  #73 (line in Coconut source)
     """
     accum :: MonadAccum w m => (w -> (a, w)) -> m a
-    """  #63 (line in Coconut source)
-    return AccumOp(func)  #64 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    return AccumOp(func)  #77 (line in Coconut source)
 
 
 # look :: MonadAccum w m => m w
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(accum)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(accum)  #73 (line in Coconut source)
 
 
-look: AccumOp = accum(lambda w: (w, mempty))  #68 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #68 (line in Coconut source)
+look: AccumOp = accum(lambda w: (w, mempty))  #81 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #81 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def looks(func: _coconut.typing.Callable[[T.Any], T.Any]) -> AccumOp:  #71 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def looks(func: _coconut.typing.Callable[[T.Any], T.Any]) -> AccumOp:  #84 (line in Coconut source)
     """
     looks :: MonadAccum w m => (w -> a) -> m a
-    """  #74 (line in Coconut source)
-    return _coconut_tail_call_of(accum)(lambda w: (func(w), mempty))  #75 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return _coconut_tail_call_of(accum)(lambda w: (func(w), mempty))  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(looks)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(looks)  #84 (line in Coconut source)
 
 
-@_coconut_tco  #78 (line in Coconut source)
-def add(w: T.Any) -> AccumOp:  #78 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def add(w: T.Any) -> AccumOp:  #91 (line in Coconut source)
     """
     add :: MonadAccum w m => w -> m ()
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call_of(accum)(lambda _: ((), w))  #82 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return _coconut_tail_call_of(accum)(lambda _: ((), w))  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(add)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(add)  #91 (line in Coconut source)
 
 
-__all__ = [  #85 (line in Coconut source)
-    "AccumT",  #86 (line in Coconut source)
-    "runAccumT",  #87 (line in Coconut source)
-    "execAccumT",  #88 (line in Coconut source)
-    "evalAccumT",  #89 (line in Coconut source)
-    "runAccum",  #90 (line in Coconut source)
-    "execAccum",  #91 (line in Coconut source)
-    "evalAccum",  #92 (line in Coconut source)
-    "AccumOp",  #93 (line in Coconut source)
-    "accum",  #94 (line in Coconut source)
-    "look",  #95 (line in Coconut source)
-    "looks",  #96 (line in Coconut source)
-    "add",  #97 (line in Coconut source)
-    "MonadAccum",  #98 (line in Coconut source)
-    "Accum",  #99 (line in Coconut source)
-    "mapAccum",  #100 (line in Coconut source)
-    "mapAccumT",  #101 (line in Coconut source)
-    "readerToAccumT",  #102 (line in Coconut source)
-    "writerToAccumT",  #103 (line in Coconut source)
-    "accumToStateT"]  #104 (line in Coconut source)
+__all__ = [  #98 (line in Coconut source)
+    "AccumT",  #99 (line in Coconut source)
+    "runAccumT",  #100 (line in Coconut source)
+    "execAccumT",  #101 (line in Coconut source)
+    "evalAccumT",  #102 (line in Coconut source)
+    "runAccum",  #103 (line in Coconut source)
+    "execAccum",  #104 (line in Coconut source)
+    "evalAccum",  #105 (line in Coconut source)
+    "AccumOp",  #106 (line in Coconut source)
+    "accum",  #107 (line in Coconut source)
+    "look",  #108 (line in Coconut source)
+    "looks",  #109 (line in Coconut source)
+    "add",  #110 (line in Coconut source)
+    "MonadAccum",  #111 (line in Coconut source)
+    "Accum",  #112 (line in Coconut source)
+    "mapAccum",  #113 (line in Coconut source)
+    "mapAccumT",  #114 (line in Coconut source)
+    "readerToAccumT",  #115 (line in Coconut source)
+    "writerToAccumT",  #116 (line in Coconut source)
+    "accumToStateT"]  #117 (line in Coconut source)

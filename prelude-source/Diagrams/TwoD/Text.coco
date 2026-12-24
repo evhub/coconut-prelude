@@ -15,7 +15,14 @@ from prelude.Data.Colour import black
 from prelude.Data.Monoid.Recommend import Commit, Recommend, Recommend_, getRecommend
 from prelude.Diagrams.Attributes import Innermost
 from prelude.Diagrams.Core.Envelope import pointEnvelope
-from prelude.Diagrams.Core.Measure import Measure, Measured, globalM, local, normalized, output
+from prelude.Diagrams.Core.Measure import (
+    Measure,
+    Measured,
+    globalM,
+    local,
+    normalized,
+    output,
+)
 from prelude.Diagrams.Core.Points import origin
 from prelude.Diagrams.Core.Style import applyAttr, applyMAttr, atAttr, atMAttr
 from prelude.Diagrams.Core.Transform import Transformation, avgScale, identity, scaling
@@ -40,7 +47,9 @@ data Text(transformation: Transformation, alignment: TextAlignment, content: str
 
     def __transform__(self, t: Transformation) -> Text = self._replace(
         # its size is only in its style
-        transformation=t.__mappend__(self.transformation).__mappend__(scaling(1 / avgScale(t)))
+        transformation=t.__mappend__(self.transformation).__mappend__(
+            scaling(1 / avgScale(t))
+        )
     )
 
 
@@ -126,7 +135,11 @@ data FontSize(size: Recommend_[float]):
     """
 
     def __mappend__(self, other: FontSize) -> FontSize =
-        self if self.size `isinstance` Commit and other.size `isinstance` Recommend else other
+        (
+            self
+            if self.size `isinstance` Commit and other.size `isinstance` Recommend
+            else other
+        )
 
 
 #: _FontSize :: Iso' (FontSize n) (Recommend n)
@@ -191,7 +204,11 @@ def fontSizeM[A](size: Measured[FontSize], x: A) -> A =
 
 
 #: _fontSizeR :: Lens' (Style v n) (Measured n (Recommend n))
-_fontSizeR = atMAttr(FontSize) .. mapping(mapping(_FontSize)) .. anon(local(1).__fmap__(Recommend), _ => False)
+_fontSizeR = (
+    atMAttr(FontSize)
+    .. mapping(mapping(_FontSize))
+    .. anon(local(1).__fmap__(Recommend), _ => False)
+)
 
 #: _fontSize :: Lens' (Style v n) (Measure n)
 _fontSize = _fontSizeR .. mapping(iso(getRecommend, Commit))
@@ -268,7 +285,9 @@ def fontWeight[A](weight: FontWeight, x: A) -> A =
 
 
 #: _fontWeight :: Lens' (Style v n) FontWeight
-_fontWeight = atAttr(_Weight) .. mapping(iso(.weight, _Weight)) .. non(FontWeightNormal())
+_fontWeight = (
+    atAttr(_Weight) .. mapping(iso(.weight, _Weight)) .. non(FontWeightNormal())
+)
 
 
 def bold[A](x: A) -> A =

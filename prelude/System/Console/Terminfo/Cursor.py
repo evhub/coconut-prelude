@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa21b180f
+# __coconut_hash__ = 0x1a619558
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/System/Console/Terminfo/Cursor.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -94,161 +94,167 @@ from prelude.System.Console.Terminfo.Base import tiGetOutput  #8 (line in Coconu
 from prelude.System.Console.Terminfo.Base import tiGetOutput1  #8 (line in Coconut source)
 
 #: termLines, termColumns :: Capability Int -- the size of the screen, unless it can be changed
-termLines: Capability[int] = tiGetNum("lines")  #11 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #11 (line in Coconut source)
-termColumns: Capability[int] = tiGetNum("cols")  #12 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #12 (line in Coconut source)
-
-#: autoRightMargin :: Capability Bool -- does the cursor go on to the next line at the end of one?
-autoRightMargin: Capability[bool] = tiGetFlag("am")  #15 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #15 (line in Coconut source)
-
-#: autoLeftMargin :: Capability Bool -- does it go back to the one before?
-autoLeftMargin: Capability[bool] = tiGetFlag("bw")  #18 (line in Coconut source)
+termLines: Capability[int] = tiGetNum("lines")  #17 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #17 (line in Coconut source)
+termColumns: Capability[int] = tiGetNum("cols")  #18 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #18 (line in Coconut source)
 
-#: wraparoundGlitch :: Capability Bool -- does it wait for another character to do so?
-wraparoundGlitch: Capability[bool] = tiGetFlag("xenl")  #21 (line in Coconut source)
+#: autoRightMargin :: Capability Bool -- does the cursor go on to the next line at the end of one?
+autoRightMargin: Capability[bool] = tiGetFlag("am")  #21 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #21 (line in Coconut source)
 
-#: carriageReturn :: TermStr s => Capability s -- to the start of the line
-carriageReturn: Capability[str] = tiGetOutput1("cr")  #24 (line in Coconut source)
+#: autoLeftMargin :: Capability Bool -- does it go back to the one before?
+autoLeftMargin: Capability[bool] = tiGetFlag("bw")  #24 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #24 (line in Coconut source)
 
-#: scrollForward, scrollReverse :: TermStr s => Capability s
-scrollForward: Capability[str] = tiGetOutput1("ind")  #27 (line in Coconut source)
+#: wraparoundGlitch :: Capability Bool -- does it wait for another character to do so?
+wraparoundGlitch: Capability[bool] = tiGetFlag("xenl")  #27 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #27 (line in Coconut source)
-scrollReverse: Capability[str] = tiGetOutput1("ri")  #28 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #28 (line in Coconut source)
+
+#: carriageReturn :: TermStr s => Capability s -- to the start of the line
+carriageReturn: Capability[str] = tiGetOutput1("cr")  #30 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #30 (line in Coconut source)
+
+#: scrollForward, scrollReverse :: TermStr s => Capability s
+scrollForward: Capability[str] = tiGetOutput1("ind")  #33 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #33 (line in Coconut source)
+scrollReverse: Capability[str] = tiGetOutput1("ri")  #34 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #34 (line in Coconut source)
 
 #: newline :: TermStr s => Capability s -- to the start of the next line
-newline: Capability[str] = (alt)(tiGetOutput1("nel"), carriageReturn.__bind__(  #31 (line in Coconut source)
-    lambda start: ((alt)(scrollForward, tiGetOutput1("cud1"))).__fmap__((_coconut_left_section(_coconut.operator.add, start)))))  #32 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #31 (line in Coconut source)
+newline: Capability[str] = (alt)(tiGetOutput1("nel"), carriageReturn.__bind__(  #37 (line in Coconut source)
+    lambda start: ((alt)(scrollForward, tiGetOutput1("cud1"))).__fmap__((_coconut_left_section(_coconut.operator.add, start)))))  #38 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #37 (line in Coconut source)
 
 #: cursorDown1, cursorLeft1, cursorRight1, cursorUp1 :: TermStr s => Capability s
-cursorDown1: Capability[str] = tiGetOutput1("cud1")  #36 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #36 (line in Coconut source)
-cursorLeft1: Capability[str] = tiGetOutput1("cub1")  #37 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #37 (line in Coconut source)
-cursorRight1: Capability[str] = tiGetOutput1("cuf1")  #38 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #38 (line in Coconut source)
-cursorUp1: Capability[str] = tiGetOutput1("cuu1")  #39 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #39 (line in Coconut source)
-
-#: cursorDown, cursorLeft, cursorRight, cursorUp :: TermStr s => Capability (Int -> s)
-cursorDown: Capability[_coconut.typing.Callable[[int], str]] = tiGetOutput("cud")  #42 (line in Coconut source)
+cursorDown1: Capability[str] = tiGetOutput1("cud1")  #42 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #42 (line in Coconut source)
-cursorLeft: Capability[_coconut.typing.Callable[[int], str]] = tiGetOutput("cub")  #43 (line in Coconut source)
+cursorLeft1: Capability[str] = tiGetOutput1("cub1")  #43 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #43 (line in Coconut source)
-cursorRight: Capability[_coconut.typing.Callable[[int], str]] = tiGetOutput("cuf")  #44 (line in Coconut source)
+cursorRight1: Capability[str] = tiGetOutput1("cuf1")  #44 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #44 (line in Coconut source)
-cursorUp: Capability[_coconut.typing.Callable[[int], str]] = tiGetOutput("cuu")  #45 (line in Coconut source)
+cursorUp1: Capability[str] = tiGetOutput1("cuu1")  #45 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #45 (line in Coconut source)
 
-#: cursorHome, cursorToLL :: TermStr s => Capability s -- to the upper left, or the lower left
-cursorHome: Capability[str] = tiGetOutput1("home")  #48 (line in Coconut source)
+#: cursorDown, cursorLeft, cursorRight, cursorUp :: TermStr s => Capability (Int -> s)
+cursorDown: Capability[_coconut.typing.Callable[[int], str]] = tiGetOutput("cud")  #48 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #48 (line in Coconut source)
-cursorToLL: Capability[str] = tiGetOutput1("ll")  #49 (line in Coconut source)
+cursorLeft: Capability[_coconut.typing.Callable[[int], str]] = tiGetOutput("cub")  #49 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #49 (line in Coconut source)
+cursorRight: Capability[_coconut.typing.Callable[[int], str]] = tiGetOutput("cuf")  #50 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #50 (line in Coconut source)
+cursorUp: Capability[_coconut.typing.Callable[[int], str]] = tiGetOutput("cuu")  #51 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
+
+#: cursorHome, cursorToLL :: TermStr s => Capability s -- to the upper left, or the lower left
+cursorHome: Capability[str] = tiGetOutput1("home")  #54 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #54 (line in Coconut source)
+cursorToLL: Capability[str] = tiGetOutput1("ll")  #55 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #55 (line in Coconut source)
 
 
-@_coconut_tco  #52 (line in Coconut source)
-def _move(single: Capability[str], several: Capability[_coconut.typing.Callable[[int], str]]) -> Capability[_coconut.typing.Callable[[int], str]]:  #52 (line in Coconut source)
-    @do  #53 (line in Coconut source)
-    async def both() -> Capability[_coconut.typing.Callable[[int], str]]:  #54 (line in Coconut source)
-        one = await single  #55 (line in Coconut source)
-        many = await several  #56 (line in Coconut source)
-        return pure(lambda n: "" if n == 0 else one if n == 1 else many(n))  #57 (line in Coconut source)
+@_coconut_tco  #58 (line in Coconut source)
+def _move(  #58 (line in Coconut source)
+    single: Capability[str],  #59 (line in Coconut source)
+    several: Capability[_coconut.typing.Callable[[int], str]]  #60 (line in Coconut source)
+    ) -> Capability[_coconut.typing.Callable[[int], str]]:  #61 (line in Coconut source)
+    @do  #62 (line in Coconut source)
+    async def both() -> Capability[_coconut.typing.Callable[[int], str]]:  #63 (line in Coconut source)
+        one = await single  #64 (line in Coconut source)
+        many = await several  #65 (line in Coconut source)
+        return pure(lambda n: "" if n == 0 else one if n == 1 else many(n))  #66 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"Capability": lambda: Capability, "_coconut": lambda: _coconut, "int": lambda: int, "str": lambda: str})  #53 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"Capability": lambda: Capability, "_coconut": lambda: _coconut, "int": lambda: int, "str": lambda: str})  #62 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((alt))((alt)(both(), several), single.__fmap__(lambda one: lambda n: one * n))  #59 (line in Coconut source)
+    return _coconut_tail_call_of((alt))((alt)(both(), several), single.__fmap__(lambda one: lambda n: one * n))  #68 (line in Coconut source)
 
 
 # (a newline may also go to the start of the next line)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_move)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_move)  #58 (line in Coconut source)
 
 
-_down1: Capability[str] = cursorDown1.__bind__(lambda s: cursorDown1 if s != "\n" else Capability.__empty__())  #63 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #63 (line in Coconut source)
+_down1: Capability[str] = cursorDown1.__bind__(  #72 (line in Coconut source)
+    lambda s: cursorDown1 if s != "\n" else Capability.__empty__())  #73 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(),  #72 (line in Coconut source)
+    _coconut.globals())  #73 (line in Coconut source)
 
 #: moveDown, moveLeft, moveRight, moveUp :: TermStr s => Capability (Int -> s) -- in as little as it takes
-moveDown: Capability[_coconut.typing.Callable[[int], str]] = _move(_down1, cursorDown)  #66 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #66 (line in Coconut source)
-moveLeft: Capability[_coconut.typing.Callable[[int], str]] = _move(cursorLeft1, cursorLeft)  #67 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #67 (line in Coconut source)
-moveRight: Capability[_coconut.typing.Callable[[int], str]] = _move(cursorRight1, cursorRight)  #68 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #68 (line in Coconut source)
-moveUp: Capability[_coconut.typing.Callable[[int], str]] = _move(cursorUp1, cursorUp)  #69 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #69 (line in Coconut source)
+moveDown: Capability[_coconut.typing.Callable[[int], str]] = _move(_down1, cursorDown)  #77 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #77 (line in Coconut source)
+moveLeft: Capability[_coconut.typing.Callable[[int], str]] = _move(cursorLeft1, cursorLeft)  #78 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #78 (line in Coconut source)
+moveRight: Capability[_coconut.typing.Callable[[int], str]] = _move(cursorRight1, cursorRight)  #79 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #79 (line in Coconut source)
+moveUp: Capability[_coconut.typing.Callable[[int], str]] = _move(cursorUp1, cursorUp)  #80 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #80 (line in Coconut source)
 
 
-class Point(_coconut.typing.NamedTuple("Point", [("row", 'int'), ("col", 'int')])):  #72 (line in Coconut source)
-    """data Point = Point {row, col :: Int}"""  #73 (line in Coconut source)
+class Point(_coconut.typing.NamedTuple("Point", [("row", 'int'), ("col", 'int')])):  #83 (line in Coconut source)
+    """data Point = Point {row, col :: Int}"""  #84 (line in Coconut source)
 
 
 #: cursorAddress :: TermStr s => Capability (Point -> s) -- to anywhere, from (0, 0) at the upper left
-    __slots__ = ()  #72 (line in Coconut source)
-    _coconut_is_data = True  #72 (line in Coconut source)
-    __match_args__ = ('row', 'col')  #72 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #72 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #72 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #72 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #72 (line in Coconut source)
-    def __eq__(self, other):  #72 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #72 (line in Coconut source)
-    def __hash__(self):  #72 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #72 (line in Coconut source)
-    if not TYPE_CHECKING:  #72 (line in Coconut source)
-        row: int  #72 (line in Coconut source)
-        col: int  #72 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #72 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #72 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #72 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #72 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #72 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (row, col,) = _coconut.data_field_getters(2)  #72 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #72 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('row', 'col'))  #72 (line in Coconut source)
+    __slots__ = ()  #83 (line in Coconut source)
+    _coconut_is_data = True  #83 (line in Coconut source)
+    __match_args__ = ('row', 'col')  #83 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #83 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #83 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #83 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #83 (line in Coconut source)
+    def __eq__(self, other):  #83 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #83 (line in Coconut source)
+    def __hash__(self):  #83 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #83 (line in Coconut source)
+    if not TYPE_CHECKING:  #83 (line in Coconut source)
+        row: int  #83 (line in Coconut source)
+        col: int  #83 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #83 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #83 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #83 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #83 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #83 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (row, col,) = _coconut.data_field_getters(2)  #83 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #83 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('row', 'col'))  #83 (line in Coconut source)
 
-cursorAddress: Capability[_coconut.typing.Callable[[Point], str]] = tiGetOutput("cup").__fmap__(lambda go: lambda p: go(p.row, p.col))  #77 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #77 (line in Coconut source)
+cursorAddress: Capability[_coconut.typing.Callable[[Point], str]] = tiGetOutput("cup").__fmap__(  #88 (line in Coconut source)
+    lambda go: lambda p: go(p.row, p.col))  #89 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #88 (line in Coconut source)
 
 #: columnAddress, rowAddress :: TermStr s => Capability (Int -> s)
-columnAddress: Capability[_coconut.typing.Callable[[int], str]] = tiGetOutput("hpa")  #80 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #80 (line in Coconut source)
-rowAddress: Capability[_coconut.typing.Callable[[int], str]] = tiGetOutput("vpa")  #81 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #81 (line in Coconut source)
+columnAddress: Capability[_coconut.typing.Callable[[int], str]] = tiGetOutput("hpa")  #93 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #93 (line in Coconut source)
+rowAddress: Capability[_coconut.typing.Callable[[int], str]] = tiGetOutput("vpa")  #94 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #94 (line in Coconut source)
 
 
-__all__ = [  #84 (line in Coconut source)
-    "termLines",  #85 (line in Coconut source)
-    "termColumns",  #86 (line in Coconut source)
-    "autoRightMargin",  #87 (line in Coconut source)
-    "autoLeftMargin",  #88 (line in Coconut source)
-    "wraparoundGlitch",  #89 (line in Coconut source)
-    "carriageReturn",  #90 (line in Coconut source)
-    "scrollForward",  #91 (line in Coconut source)
-    "scrollReverse",  #92 (line in Coconut source)
-    "newline",  #93 (line in Coconut source)
-    "cursorDown1",  #94 (line in Coconut source)
-    "cursorLeft1",  #95 (line in Coconut source)
-    "cursorRight1",  #96 (line in Coconut source)
-    "cursorUp1",  #97 (line in Coconut source)
-    "cursorDown",  #98 (line in Coconut source)
-    "cursorLeft",  #99 (line in Coconut source)
-    "cursorRight",  #100 (line in Coconut source)
-    "cursorUp",  #101 (line in Coconut source)
-    "cursorHome",  #102 (line in Coconut source)
-    "cursorToLL",  #103 (line in Coconut source)
-    "moveDown",  #104 (line in Coconut source)
-    "moveLeft",  #105 (line in Coconut source)
-    "moveRight",  #106 (line in Coconut source)
-    "moveUp",  #107 (line in Coconut source)
-    "Point",  #108 (line in Coconut source)
-    "cursorAddress",  #109 (line in Coconut source)
-    "columnAddress",  #110 (line in Coconut source)
-    "rowAddress"]  #111 (line in Coconut source)
+__all__ = [  #97 (line in Coconut source)
+    "termLines",  #98 (line in Coconut source)
+    "termColumns",  #99 (line in Coconut source)
+    "autoRightMargin",  #100 (line in Coconut source)
+    "autoLeftMargin",  #101 (line in Coconut source)
+    "wraparoundGlitch",  #102 (line in Coconut source)
+    "carriageReturn",  #103 (line in Coconut source)
+    "scrollForward",  #104 (line in Coconut source)
+    "scrollReverse",  #105 (line in Coconut source)
+    "newline",  #106 (line in Coconut source)
+    "cursorDown1",  #107 (line in Coconut source)
+    "cursorLeft1",  #108 (line in Coconut source)
+    "cursorRight1",  #109 (line in Coconut source)
+    "cursorUp1",  #110 (line in Coconut source)
+    "cursorDown",  #111 (line in Coconut source)
+    "cursorLeft",  #112 (line in Coconut source)
+    "cursorRight",  #113 (line in Coconut source)
+    "cursorUp",  #114 (line in Coconut source)
+    "cursorHome",  #115 (line in Coconut source)
+    "cursorToLL",  #116 (line in Coconut source)
+    "moveDown",  #117 (line in Coconut source)
+    "moveLeft",  #118 (line in Coconut source)
+    "moveRight",  #119 (line in Coconut source)
+    "moveUp",  #120 (line in Coconut source)
+    "Point",  #121 (line in Coconut source)
+    "cursorAddress",  #122 (line in Coconut source)
+    "columnAddress",  #123 (line in Coconut source)
+    "rowAddress"]  #124 (line in Coconut source)

@@ -15,7 +15,10 @@ def _chain(points: Point$[]) -> T.List[Point] =
 
 
 def _pulled(chain: T.List[Point], p: Point) -> T.List[Point]:
-    straight = len(chain) < 2 or cross2(chain[-1].unP - chain[-2].unP, p.unP - chain[-1].unP) < 0
+    straight = (
+        len(chain) < 2
+        or cross2(chain[-1].unP - chain[-2].unP, p.unP - chain[-1].unP) < 0
+    )
     return [*chain, p] if straight else _pulled(chain[:-1], p)
 
 

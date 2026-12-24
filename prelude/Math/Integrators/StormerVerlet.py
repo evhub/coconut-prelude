@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd4e47ccf
+# __coconut_hash__ = 0x60d466fd
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Math/Integrators/StormerVerlet.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -109,39 +109,47 @@ else:  #15 (line in Coconut source)
 
 
 @_coconut_tco  #18 (line in Coconut source)
-def stormerVerlet2H(h: float, nablaQ: _coconut.typing.Callable[[T.Any], T.Any], nablaP: _coconut.typing.Callable[[T.Any], T.Any], prev: V2[T.Any]) -> V2[T.Any]:  #18 (line in Coconut source)
+def stormerVerlet2H(  #18 (line in Coconut source)
+    h: float,  #19 (line in Coconut source)
+    nablaQ: _coconut.typing.Callable[[T.Any], T.Any],  #20 (line in Coconut source)
+    nablaP: _coconut.typing.Callable[[T.Any], T.Any],  #21 (line in Coconut source)
+    prev: V2[T.Any]  #22 (line in Coconut source)
+    ) -> V2[T.Any]:  #23 (line in Coconut source)
     """
     stormerVerlet2H
         :: (Applicative f, Num (f a), Fractional a) => a -> (f a -> f a) -> (f a -> f a) -> V2 (f a) -> V2 (f a)
     -- a step of time h for a system whose energy is a function of q plus one
     --  of p, from the derivatives of these. q and p are any numbers or
     --  vectors, in a V2(q, p)
-    """  #25 (line in Coconut source)
-    q, p = prev  #26 (line in Coconut source)
-    halfway = p - nablaQ(q) * (h / 2)  #27 (line in Coconut source)
-    then = q + nablaP(halfway) * h  #28 (line in Coconut source)
-    return _coconut_tail_call_of(V2)(then, halfway - nablaQ(then) * (h / 2))  #29 (line in Coconut source)
+    """  #30 (line in Coconut source)
+    q, p = prev  #31 (line in Coconut source)
+    halfway = p - nablaQ(q) * (h / 2)  #32 (line in Coconut source)
+    then = q + nablaP(halfway) * h  #33 (line in Coconut source)
+    return _coconut_tail_call_of(V2)(then, halfway - nablaQ(then) * (h / 2))  #34 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(stormerVerlet2H)  #18 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #32 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #37 (line in Coconut source)
 
-def integrateV(step: Integrator[_coconut_typevar_A_1], initial: _coconut_typevar_A_1, times: _coconut.typing.Sequence[float]) -> T.List[_coconut_typevar_A_1]:  #32 (line in Coconut source)
+def integrateV(step: Integrator[_coconut_typevar_A_1], initial: _coconut_typevar_A_1, times: _coconut.typing.Sequence[float]) -> T.List[_coconut_typevar_A_1]:  #37 (line in Coconut source)
     """
     integrateV :: PrimMonad m => Integrator a -> a -> Vector Double -> m (Vector a)
     -- where a system is at each of these times, the first of which is when it starts
-    """  #36 (line in Coconut source)
-    return [  #37 (line in Coconut source)
-        *scan(lambda now, h: step(h)(now), (after - before for before, after in zip(times, times[1:])), initial),  #38 (line in Coconut source)
-        ] if times else []  #39 (line in Coconut source)
+    """  #41 (line in Coconut source)
+    return [  #42 (line in Coconut source)
+        *scan(  #43 (line in Coconut source)
+            lambda now, h: step(h)(now),  #44 (line in Coconut source)
+            (after - before for before, after in zip(times, times[1:])),  #45 (line in Coconut source)
+            initial),  #46 (line in Coconut source)
+        ] if times else []  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(integrateV)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(integrateV)  #37 (line in Coconut source)
 
 
-__all__ = [  #42 (line in Coconut source)
-    "Integrator",  #43 (line in Coconut source)
-    "stormerVerlet2H",  #44 (line in Coconut source)
-    "integrateV"]  #45 (line in Coconut source)
+__all__ = [  #51 (line in Coconut source)
+    "Integrator",  #52 (line in Coconut source)
+    "stormerVerlet2H",  #53 (line in Coconut source)
+    "integrateV"]  #54 (line in Coconut source)

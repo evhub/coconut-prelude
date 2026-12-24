@@ -215,7 +215,9 @@ def exceptC(p: _C) -> _C =
     """
     exceptC :: Monad m => ConduitT i o m (Either e r) -> ConduitT i o (ExceptT e m) r
     """
-    _lifted(p) `bind` (r => _Return(r.x) if r `isinstance` Right else _Action(throwError(r.x)))
+    _lifted(p) `bind` (
+        r => _Return(r.x) if r `isinstance` Right else _Action(throwError(r.x))
+    )
 
 
 def catchExceptC(p: _C, handler: T.Any -> _C) -> _C =
@@ -224,7 +226,9 @@ def catchExceptC(p: _C, handler: T.Any -> _C) -> _C =
     -- handles an error anywhere in p, including after it has yielded
     """
     through(
-        m => catchError(m `bind` (stepped => pure(Right(stepped))), err => pure(Left(err))),
+        m => catchError(
+            m `bind` (stepped => pure(Right(stepped))), err => pure(Left(err))
+        ),
         (
             def (r) => handler(r.x) if r `isinstance` Left
             else proceed(ident, catchExceptC$(?, handler), r.x)
@@ -237,14 +241,22 @@ def runCatchC(p: _C) -> _C =
     """
     runCatchC :: Monad m => ConduitT i o (CatchT m) r -> ConduitT i o m (Either SomeException r)
     """
-    through(runCatchT, tried => _Return(tried) if tried `isinstance` Left else proceed(Right, runCatchC, tried.x), p)
+    through(
+        runCatchT,
+        tried => _Return(tried) if tried `isinstance` Left else proceed(
+            Right, runCatchC, tried.x
+        ),
+        p,
+    )
 
 
 def catchCatchC(p: _C, handler: BaseException -> _C) -> _C =
     """
     catchCatchC :: Monad m => ConduitT i o (CatchT m) r -> (SomeException -> ConduitT i o (CatchT m) r) -> ConduitT i o (CatchT m) r
     """
-    _lifted(runCatchC(p)) `bind` (tried => handler(tried.x) if tried `isinstance` Left else _Return(tried.x))
+    _lifted(runCatchC(p)) `bind` (
+        tried => handler(tried.x) if tried `isinstance` Left else _Return(tried.x)
+    )
 
 
 # The lazy transformers are the same ones:

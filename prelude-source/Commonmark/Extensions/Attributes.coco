@@ -37,7 +37,15 @@ from prelude.Commonmark.Inlines import (
 )
 from prelude.Commonmark.Syntax import SyntaxSpec
 from prelude.Commonmark.Tag import htmlAttributeName, htmlDoubleQuotedAttributeValue
-from prelude.Commonmark.Tokens import LineEnd, SourcePos, Spaces, Symbol, Tok, WordChars, untokenize
+from prelude.Commonmark.Tokens import (
+    LineEnd,
+    SourcePos,
+    Spaces,
+    Symbol,
+    Tok,
+    WordChars,
+    untokenize,
+)
 from prelude.Commonmark.TokParsers import (
     atLineEnd,
     gobbleUpToSpaces,
@@ -50,7 +58,16 @@ from prelude.Commonmark.TokParsers import (
     symbols,
     whitespace,
 )
-from prelude.Commonmark.Types import Attribute, Attributes, Format, addAttributes, code, rawBlock, rawInline, str_
+from prelude.Commonmark.Types import (
+    Attribute,
+    Attributes,
+    Format,
+    addAttributes,
+    code,
+    rawBlock,
+    rawInline,
+    str_,
+)
 from prelude.Text.Parsec import (
     Parsec,
     choice,
@@ -86,25 +103,33 @@ def spanWith(x: T.Any, attributes: Attributes) -> T.Any =
 class _HtmlDiv:
     def __div___(self: T.Any) -> Html = htmlBlock("div", mappend(htmlRaw("\n"), self))
 
-    def __spanWith__(self: T.Any, attributes: Attributes) -> Html = addAttributes(attributes, htmlInline("span", self))
+    def __spanWith__(self: T.Any, attributes: Attributes) -> Html = addAttributes(
+        attributes, htmlInline("span", self)
+    )
 
 
 # Attributes:
 
 
 def _name_with(also: T.Tuple[str, ...]) -> Parsec[str] =
-    many1(satisfyTok(tok => tok.tokType `isinstance` WordChars or tok.tokContents in also)).__fmap__(unEntity)
+    many1(
+        satisfyTok(tok => tok.tokType `isinstance` WordChars or tok.tokContents in also)
+    ).__fmap__(unEntity)
 
 
 _identifier: Parsec[Attribute] = try_(symbol("#").__bind__(_ => _name_with(("-", "_", ":", ".")))).__fmap__(
     name => ("id", name)
 )
 
-_class: Parsec[Attribute] = symbol(".").__bind__(_ => _name_with(("-", "_"))).__fmap__(name => ("class", name))
+_class: Parsec[Attribute] = (
+    symbol(".").__bind__(_ => _name_with(("-", "_"))).__fmap__(name => ("class", name))
+)
 
 
 def _is_in_value(tok: Tok) -> bool =
-    not tok.tokType `isinstance` (Spaces, LineEnd) and tok.tokContents not in ("<", ">", "=", "`", "'", '"', "}")
+    not tok.tokType `isinstance` (Spaces, LineEnd) and tok.tokContents not in (
+        "<", ">", "=", "`", "'", '"', "}"
+    )
 
 
 @lazy
@@ -113,7 +138,9 @@ async def _key_value() -> Parsec[Attribute]:
     name = await htmlAttributeName
     await symbol("=")
     toks = await htmlDoubleQuotedAttributeValue.__alt__(many1(satisfyTok(_is_in_value)))
-    return pure((untokenize(name), unEntity(toks[1:-1] if toks[0].tokContents == '"' else toks)))
+    return pure(
+        (untokenize(name), unEntity(toks[1:-1] if toks[0].tokContents == '"' else toks))
+    )
 
 
 _attribute: Parsec[Attribute] = choice([_identifier, _class, _key_value])
@@ -132,7 +159,9 @@ async def _braces() -> Parsec[Attributes]:
 
 
 #: pAttributes :: Monad m => ParsecT [Tok] u m Attributes
-pAttributes: Parsec[Attributes] = many1(try_(_braces)).__fmap__(found => tuple(flatten(found)))
+pAttributes: Parsec[Attributes] = many1(try_(_braces)).__fmap__(
+    found => tuple(flatten(found))
+)
 
 #: attributesSpec :: (Monad m, IsInline il) => SyntaxSpec m il bl
 attributesSpec = SyntaxSpec(syntaxAttributeParsers=[pAttributes])
@@ -155,7 +184,9 @@ async def _div_start() -> BlockParser[BlockStartResult]:
     await skipSpaces
     # (a word on its own is a class)
     word = many1(satisfyTok(tok => not tok.tokType `isinstance` (Spaces, LineEnd)))
-    attributes = await pAttributes.__alt__(word.__fmap__(toks => (("class", untokenize(toks)),)))
+    attributes = await pAttributes.__alt__(
+        word.__fmap__(toks => (("class", untokenize(toks)),))
+    )
     await skipSpaces
     await atLineEnd
     found = DivData(len(colons), pos.sourceColumn - before.sourceColumn, attributes)
@@ -173,9 +204,18 @@ async def _div_end(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
     await atLineEnd
     st = await getState
     inside = takewhile(
-        n => not (_is_type("FencedDiv", n) and n.rootLabel.blockStartPos == node.rootLabel.blockStartPos), st.nodeStack
+        n => not (
+            _is_type("FencedDiv", n)
+            and n.rootLabel.blockStartPos == node.rootLabel.blockStartPos
+        ),
+        st.nodeStack,
     )
-    await guard_(not any(_is_type("FencedDiv", n) and n.rootLabel.blockData.divFence <= colons for n in inside))
+    await guard_(
+        not any(
+            _is_type("FencedDiv", n) and n.rootLabel.blockData.divFence <= colons
+            for n in inside
+        )
+    )
     await endOfBlock
     return pure((pos, node))
 
@@ -188,7 +228,9 @@ async def _div_line(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
 
 
 def _render_div(node: BlockNode) -> BlockParser[T.Any] =
-    _render_all(node).__fmap__(x => addAttributes(node.rootLabel.blockData.divAttributes, div_(x)))
+    _render_all(node).__fmap__(
+        x => addAttributes(node.rootLabel.blockData.divAttributes, div_(x))
+    )
 
 
 fencedDivBlockSpec = BlockSpec(
@@ -206,7 +248,11 @@ fencedDivSpec = SyntaxSpec(syntaxBlockSpecs=[fencedDivBlockSpec])
 #: bracketedSpanSpec :: (Monad m, IsInline il, HasSpan il) => SyntaxSpec m il bl
 #: -- "[text]{.class}"
 bracketedSpanSpec = SyntaxSpec(syntaxBracketedSpecs=[BracketedSpec(
-    "Span", True, nothing, nothing, (_, _name) => pAttributes.__fmap__(attributes => spanWith$(?, attributes))
+    "Span",
+    True,
+    nothing,
+    nothing,
+    (_, _name) => pAttributes.__fmap__(attributes => spanWith$(?, attributes)),
 )])
 
 
@@ -259,7 +305,9 @@ async def _raw_start() -> BlockParser[BlockStartResult]:
     form = await _raw_format
     await skipSpaces
     await atLineEnd
-    found = RawData(ticks[0].tokContents, len(ticks), pos.sourceColumn - before.sourceColumn, form)
+    found = RawData(
+        ticks[0].tokContents, len(ticks), pos.sourceColumn - before.sourceColumn, form
+    )
     await addNodeToStack(_new_node(rawAttributeBlockSpec, pos, blockData=found))
     return pure(BlockStartMatch())
 
@@ -296,7 +344,8 @@ rawAttributeBlockSpec = BlockSpec(
 
 #: rawAttributeSpec :: (Monad m, IsBlock il bl) => SyntaxSpec m il bl
 rawAttributeSpec = SyntaxSpec(
-    syntaxBlockSpecs=[rawAttributeBlockSpec], syntaxInlineParsers=[startsWith([Symbol("`")], try_(_raw_span))]
+    syntaxBlockSpecs=[rawAttributeBlockSpec],
+    syntaxInlineParsers=[startsWith([Symbol("`")], try_(_raw_span))],
 )
 
 

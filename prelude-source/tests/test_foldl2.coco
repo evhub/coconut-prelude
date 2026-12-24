@@ -5,7 +5,18 @@ import prelude.Control.Foldl.ByteString as LB
 import prelude.Control.Foldl.NonEmpty as L1
 import prelude.Control.Foldl.Text as LT
 import prelude.Control.Scanl as SL
-from prelude import ErrorCall, IO, Just, asTypeOf, compare, do, liftA2, nothing, pure, runIO
+from prelude import (
+    ErrorCall,
+    IO,
+    Just,
+    asTypeOf,
+    compare,
+    do,
+    liftA2,
+    nothing,
+    pure,
+    runIO,
+)
 from prelude.Control.Arrow import first, operator &&&
 from prelude.Control.Category import andThen
 from prelude.Control.Lens import both
@@ -39,24 +50,44 @@ def test_fold1_by():
 
 def test_fold1_conversions():
     assert L1.fold1(L1.fromFold(L.sum), xs) == 14
-    assert L.fold(L1.toFold(L1.maximum), xs) == Just(5) and L.fold(L1.toFold(L1.maximum), []) == nothing
+    assert (
+        L.fold(L1.toFold(L1.maximum), xs) == Just(5)
+        and L.fold(L1.toFold(L1.maximum), []) == nothing
+    )
     assert L1.fold1(L1.premap((.*2), L1.maximum), xs) == 10
-    assert L1.fold1(L1.handles(both, L1.nonEmpty), [(1, 2), (3, 4)]) == NonEmpty(1, [2, 3, 4])
+    assert L1.fold1(L1.handles(both, L1.nonEmpty), [(1, 2), (3, 4)]) == NonEmpty(
+        1, [2, 3, 4]
+    )
     assert L1.foldOver(both, L1.maximum, (7, 2)) == 7
-    assert L1.purely_((begin, step) => reduce(step, [2, 3], begin(1)), L1.fromFold(L.sum)) == 6
+    assert (
+        L1.purely_((begin, step) => reduce(step, [2, 3], begin(1)), L1.fromFold(L.sum))
+        == 6
+    )
 
 
 def test_chunks():
     chunks = ["ab", "", "cab"]
     assert L.fold(LT.length, chunks) == 5 and L.fold(LT.count("a"), chunks) == 2
     assert L.fold(LT.head, chunks) == Just("a") and L.fold(LT.last, chunks) == Just("b")
-    assert L.fold(LT.index(3), chunks) == Just("a") and L.fold(LT.index(9), chunks) == nothing
-    assert L.fold(LT.findIndex((.=="c")), chunks) == L.fold(LT.elemIndex("c"), chunks) == Just(2)
+    assert (
+        L.fold(LT.index(3), chunks) == Just("a")
+        and L.fold(LT.index(9), chunks) == nothing
+    )
+    assert (
+        L.fold(LT.findIndex((.=="c")), chunks)
+        == L.fold(LT.elemIndex("c"), chunks)
+        == Just(2)
+    )
     assert L.fold(LT.lazy, chunks) == "abcab"
     assert LT.fold(LT.null, "") and not L.fold(LT.null, chunks)
     assert L.fold(LT.elem("c"), chunks) and L.fold(LT.notElem("z"), chunks)
-    assert LB.fold(LB.maximum, b"abc") == Just(0x63) and L.fold(LB.length, [b"ab", b"c"]) == 3
-    assert L.fold(LB.all((.<0x64)), [b"ab", b"c"]) and L.fold(LB.any((.==0x63)), [b"ab", b"c"])
+    assert (
+        LB.fold(LB.maximum, b"abc") == Just(0x63)
+        and L.fold(LB.length, [b"ab", b"c"]) == 3
+    )
+    assert L.fold(LB.all((.<0x64)), [b"ab", b"c"]) and L.fold(
+        LB.any((.==0x63)), [b"ab", b"c"]
+    )
 
 
 def test_scan():
@@ -66,7 +97,9 @@ def test_scan():
     assert SL.scan(SL.postscan(L.sum / L.length), [1, 2, 6]) == [1, 1.5, 3]
     assert SL.scan(SL.postscan(L.sum) - 1, xs) == [2, 3, 7, 8, 13]
     assert SL.scan(SL.postscan(L.sum), {"a": 1, "b": 2}) == {"a": 1, "b": 3}
-    assert SL.scan(SL.postscan(L.sum), Node(1, [Node(2, []), Node(3, [])])) == Node(1, [Node(3, []), Node(6, [])])
+    assert SL.scan(SL.postscan(L.sum), Node(1, [Node(2, []), Node(3, [])])) == Node(
+        1, [Node(3, []), Node(6, [])]
+    )
 
 
 def test_scan_arrows():
@@ -90,11 +123,15 @@ async def scan_with_log() -> IO[(list; list)]:
 def test_scanM():
     assert scan_with_log() == ([10, 30, 60], [1, 2, 3])
     total = SL.generalize(SL.postscan(L.sum))
-    assert SL.scanM(SL.premapM(x => Just(x) if x else nothing, total), [1, 2]) == Just([1, 3])
+    assert SL.scanM(SL.premapM(x => Just(x) if x else nothing, total), [1, 2]) == Just(
+        [1, 3]
+    )
     assert SL.scanM(SL.premapM(x => Just(x) if x else nothing, total), [1, 0]) == nothing
     assert SL.scan(SL.simplify(SL.arrM((.+1) ..> Identity)), [1, 2]) == [2, 3]
     assert SL.scanM(SL.hoists(runIdentity ..> Just, SL.arrM(Identity)), [1]) == Just([1])
-    assert SL.scanM(SL.hoists(ident, total + total), [1, 2]) `asTypeOf` Just(()) == Just([2, 6])
+    assert SL.scanM(SL.hoists(ident, total + total), [1, 2]) `asTypeOf` Just(()) == Just(
+        [2, 6]
+    )
 
 
 def test_mapAccum_containers():

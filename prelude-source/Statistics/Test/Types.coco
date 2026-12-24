@@ -18,7 +18,11 @@ union TestResult:
 
 
 @deriving(Read)
-data Test[D](testSignificance: PValue[float], testStatistics: float, testDistribution: D):
+data Test[D](
+    testSignificance: PValue[float],
+    testStatistics: float,
+    testDistribution: D,
+):
     """
     data Test distr = Test {testSignificance :: PValue Double, testStatistics :: Double, testDistribution :: distr}
     -- how likely a result at least this far from the null hypothesis is, the

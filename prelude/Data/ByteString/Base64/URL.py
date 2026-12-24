@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x84f9d844
+# __coconut_hash__ = 0x87b2fe80
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/ByteString/Base64/URL.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -94,84 +94,90 @@ from prelude.Data.ByteString.Base64 import _padded  #9 (line in Coconut source)
 from prelude.Data.ByteString.Base64 import _size_error  #9 (line in Coconut source)
 from prelude.Data.ByteString.Base64 import decodeLenient as _decodeLenient  #9 (line in Coconut source)
 
-_letters = b"A-Za-z0-9_-"  #11 (line in Coconut source)
-_from_url = bytes.maketrans(b"-_", b"+/")  #12 (line in Coconut source)
+_letters = b"A-Za-z0-9_-"  #16 (line in Coconut source)
+_from_url = bytes.maketrans(b"-_", b"+/")  #17 (line in Coconut source)
 
 
-@_coconut_tco  #15 (line in Coconut source)
-def encode(bs: bytes) -> bytes:  #15 (line in Coconut source)
+@_coconut_tco  #20 (line in Coconut source)
+def encode(bs: bytes) -> bytes:  #20 (line in Coconut source)
     """
     encode :: ByteString -> ByteString
-    """  #18 (line in Coconut source)
-    return _coconut_tail_call_of(base64.urlsafe_b64encode)(bs)  #19 (line in Coconut source)
+    """  #23 (line in Coconut source)
+    return _coconut_tail_call_of(base64.urlsafe_b64encode)(bs)  #24 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encode)  #15 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encode)  #20 (line in Coconut source)
 
 
-@_coconut_tco  #22 (line in Coconut source)
-def encodeUnpadded(bs: bytes) -> bytes:  #22 (line in Coconut source)
+@_coconut_tco  #27 (line in Coconut source)
+def encodeUnpadded(bs: bytes) -> bytes:  #27 (line in Coconut source)
     """
     encodeUnpadded :: ByteString -> ByteString
     -- without any = at the end
-    """  #26 (line in Coconut source)
-    return _coconut_tail_call_of(encode(bs).rstrip)(b"=")  #27 (line in Coconut source)
+    """  #31 (line in Coconut source)
+    return _coconut_tail_call_of(encode(bs).rstrip)(b"=")  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeUnpadded)  #22 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeUnpadded)  #27 (line in Coconut source)
 
 
-@_coconut_tco  #30 (line in Coconut source)
-def decode(bs: bytes) -> Either[str, bytes]:  #30 (line in Coconut source)
+@_coconut_tco  #35 (line in Coconut source)
+def decode(bs: bytes) -> Either[str, bytes]:  #35 (line in Coconut source)
     """
     decode :: ByteString -> Either String ByteString
     -- with or without padding
-    """  #34 (line in Coconut source)
-    if len(bs) % 4 == 1:  #35 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(_size_error(bs, ""))  #35 (line in Coconut source)
-    return _coconut_tail_call_of(_decoded)(_padded(bs), _letters)  #35 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    if len(bs) % 4 == 1:  #40 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(_size_error(bs, ""))  #40 (line in Coconut source)
+    return _coconut_tail_call_of(_decoded)(_padded(bs), _letters)  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #35 (line in Coconut source)
 
 
-@_coconut_tco  #38 (line in Coconut source)
-def decodePadded(bs: bytes) -> Either[str, bytes]:  #38 (line in Coconut source)
+@_coconut_tco  #43 (line in Coconut source)
+def decodePadded(bs: bytes) -> Either[str, bytes]:  #43 (line in Coconut source)
     """
     decodePadded :: ByteString -> Either String ByteString
-    """  #41 (line in Coconut source)
-    if len(bs) % 4 == 0:  #42 (line in Coconut source)
-        return _coconut_tail_call_of(_decoded)(bs, _letters)  #42 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(  #42 (line in Coconut source)
-        _size_error(bs, "Base64-encoded bytestring is unpadded or has invalid padding"))  #43 (line in Coconut source)
+    """  #46 (line in Coconut source)
+    if len(bs) % 4 == 0:  #47 (line in Coconut source)
+        return _coconut_tail_call_of(_decoded)(bs, _letters)  #47 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(  #47 (line in Coconut source)
+        _size_error(bs, "Base64-encoded bytestring is unpadded or has invalid padding"))  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodePadded)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodePadded)  #43 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def decodeUnpadded(bs: bytes) -> Either[str, bytes]:  #47 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def decodeUnpadded(bs: bytes) -> Either[str, bytes]:  #52 (line in Coconut source)
     """
     decodeUnpadded :: ByteString -> Either String ByteString
-    """  #50 (line in Coconut source)
-    if bs.endswith(b"="):  #51 (line in Coconut source)
-        return _coconut_tail_call_of(Left)("Base64-encoded bytestring has invalid padding")  #51 (line in Coconut source)
-    return _coconut_tail_call_of(decode)(bs)  #51 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    if bs.endswith(b"="):  #58 (line in Coconut source)
+        return _coconut_tail_call_of(Left)("Base64-encoded bytestring has invalid padding")  #57 (line in Coconut source)
+    return _coconut_tail_call_of(decode)(bs)  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUnpadded)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUnpadded)  #52 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def decodeLenient(bs: bytes) -> bytes:  #54 (line in Coconut source)
+@_coconut_tco  #63 (line in Coconut source)
+def decodeLenient(bs: bytes) -> bytes:  #63 (line in Coconut source)
     """
     decodeLenient :: ByteString -> ByteString
     -- ignores anything that isn't base64, and whether there's padding
-    """  #58 (line in Coconut source)
-    return _coconut_tail_call_of(_decodeLenient)(bs.translate(None, b"+/").translate(_from_url))  #59 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    return _coconut_tail_call_of(_decodeLenient)(bs.translate(None, b"+/").translate(_from_url))  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeLenient)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeLenient)  #63 (line in Coconut source)
 
 
-__all__ = ["encode", "encodeUnpadded", "decode", "decodePadded", "decodeUnpadded", "decodeLenient"]  #62 (line in Coconut source)
+__all__ = [  #71 (line in Coconut source)
+    "encode",  #72 (line in Coconut source)
+    "encodeUnpadded",  #73 (line in Coconut source)
+    "decode",  #74 (line in Coconut source)
+    "decodePadded",  #75 (line in Coconut source)
+    "decodeUnpadded",  #76 (line in Coconut source)
+    "decodeLenient"]  #77 (line in Coconut source)

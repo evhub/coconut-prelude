@@ -16,7 +16,16 @@ Join HTML with (<>) or foldMap, or in a do block.
 import typing as T
 
 from prelude.base.builder import Rope
-from prelude.base.classes import \fmap, Mempty, Monadic, Pure, asActionOf, noInstance, pure, seqM
+from prelude.base.classes import (
+    \fmap,
+    Mempty,
+    Monadic,
+    Pure,
+    asActionOf,
+    noInstance,
+    pure,
+    seqM,
+)
 from prelude.base.instances import defines, method
 from prelude.base.io import IO
 from prelude.base.types import Maybe, Just, Unit, error
@@ -51,10 +60,14 @@ class _Markup(Rope):
 
 
 _no_markup = _Markup(_Raw(""))
-_escapes = str.maketrans({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})
+_escapes = str.maketrans(
+    {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}
+)
 
 
-def _render(markup: _Markup) -> Builder = Builder("".join(flatten(map(_render_piece, markup.chunks()))))
+def _render(markup: _Markup) -> Builder = Builder(
+    "".join(flatten(map(_render_piece, markup.chunks())))
+)
 
 
 case def _render_piece:
@@ -72,7 +85,10 @@ case def _render_attribute:
 
 def _merged(attributes: T.Tuple[Attribute, ...]) -> Attribute[] =
     """Attributes, where the values of any with the same name are joined."""
-    [Attribute(name, "".join(values)) for name, values in collectby(.name, attributes, .value).items()]
+    [
+        Attribute(name, "".join(values))
+        for name, values in collectby(.name, attributes, .value).items()
+    ]
 
 
 # HtmlT:
@@ -89,13 +105,17 @@ data HtmlT[M, A](writer: WriterT, attribute: Attribute? = None) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> HtmlT[T.Any, B] = _html(x, _no_markup)
 
-    def __fmap__[B](self, func: A -> B) -> HtmlT[M, B] = HtmlT(self.writer.__fmap__(func))
+    def __fmap__[B](self, func: A -> B) -> HtmlT[M, B] = HtmlT(
+        self.writer.__fmap__(func)
+    )
 
     def __bind__[B](self, func: A -> HtmlT[M, B]) -> HtmlT[M, B] = HtmlT(
         self.writer.__bind__(x => asHtmlT(func(x)).writer)
     )
 
-    def __mappend__(self, other: T.Any) -> HtmlT[T.Any, T.Any] = _append(self, toHtml(other))
+    def __mappend__(self, other: T.Any) -> HtmlT[T.Any, T.Any] = _append(
+        self, toHtml(other)
+    )
 
     @staticmethod
     def __mempty__() -> HtmlT[T.Any, Unit] = _html((), _no_markup)
@@ -115,7 +135,9 @@ data HtmlT[M, A](writer: WriterT, attribute: Attribute? = None) from Monadic[A]:
     @staticmethod
     def __resultT__(state: (T.Any; _Markup)) -> Maybe[T.Any] = Just(state[0])
 
-    def __hoist__(self, nat: T.Any -> T.Any) -> HtmlT[M, A] = HtmlT(mapWriterT(nat, self.writer))
+    def __hoist__(self, nat: T.Any -> T.Any) -> HtmlT[M, A] = HtmlT(
+        mapWriterT(nat, self.writer)
+    )
 
     def __show__(self) -> str = renderText(T.cast(T.Any, self))
 
@@ -130,13 +152,18 @@ data HtmlT[M, A](writer: WriterT, attribute: Attribute? = None) from Monadic[A]:
 type Html[A] = HtmlT[Identity, A]
 
 
-def _html[A](x: A, markup: _Markup) -> HtmlT[T.Any, A] = HtmlT(WriterT(Pure((x, markup))))
+def _html[A](x: A, markup: _Markup) -> HtmlT[T.Any, A] = HtmlT(
+    WriterT(Pure((x, markup)))
+)
 
 
 case def _append:
     """(>>), in constant time for HTML with no effects."""
     type(m: HtmlT[T.Any, T.Any], n: HtmlT[T.Any, T.Any]) -> HtmlT[T.Any, T.Any]
-    case(HtmlT(WriterT(Pure((_, above))), _), HtmlT(WriterT(Pure((x, below))), _)) = _html(x, above.__mappend__(below))
+    case(
+        HtmlT(WriterT(Pure((_, above))), _),
+        HtmlT(WriterT(Pure((x, below))), _),
+    ) = _html(x, above.__mappend__(below))
     case(m, n) = seqM(m, n)
 
 
@@ -211,14 +238,19 @@ case def _asAttribute:
     type(x: T.Any) -> Attribute
     case(x `isinstance` Attribute) = x
     case(HtmlT(_, Attribute(_, _) as attribute)) = attribute
-    case(x) = error(f"Lucid: {x!r} isn't an attribute (what's inside an element isn't in a list; use *list for that)")
+    case(x) = error(
+        f"Lucid: {x!r} isn't an attribute (what's inside an element isn't in a list; use *list for that)"
+    )
 
 
 def makeElement[A](name: str, children: HtmlT[T.Any, A]) -> HtmlT[T.Any, A] =
     """
     makeElement :: Functor m => Text -> HtmlT m a -> HtmlT m a
     """
-    _over_markup(markup => _Markup(_Tag(name, (), ">", markup.build() `_then` f"</{name}>")), toHtml(children))
+    _over_markup(
+        markup => _Markup(_Tag(name, (), ">", markup.build() `_then` f"</{name}>")),
+        toHtml(children),
+    )
 
 
 def _then(builder: Builder, s: str) -> Builder = builder.__mappend__(fromText(s))
@@ -243,7 +275,9 @@ def makeXmlElementNoEnd(name: str) -> HtmlT[T.Any, Unit] =
 case def _over_markup:
     type(func: _Markup -> _Markup, m: HtmlT[T.Any, T.Any]) -> HtmlT[T.Any, T.Any]
     case(func, HtmlT(WriterT(Pure((x, markup))), _)) = _html(x, func(markup))
-    case(func, HtmlT(writer, _)) = HtmlT(censor(w => func(_no_markup if w `isinstance` Mempty else w), writer))
+    case(func, HtmlT(writer, _)) = HtmlT(
+        censor(w => func(_no_markup if w `isinstance` Mempty else w), writer)
+    )
 
 
 case def with_:
@@ -254,20 +288,31 @@ case def with_:
     --  attribute that's already there is added to the end of it
     """
     type(m: HtmlT[T.Any, T.Any], attributes: T.Any[]) -> HtmlT[T.Any, T.Any]
-    type(func: (...) -> HtmlT[T.Any, T.Any], attributes: T.Any[]) -> (...) -> HtmlT[T.Any, T.Any]
-    case(m `isinstance` HtmlT, attributes) = _over_markup(_add_attributes$(tuple(map(_asAttribute, attributes))), m)
+    type(
+        func: (...) -> HtmlT[T.Any, T.Any],
+        attributes: T.Any[],
+    ) -> (...) -> HtmlT[T.Any, T.Any]
+    case(m `isinstance` HtmlT, attributes) = _over_markup(
+        _add_attributes$(tuple(map(_asAttribute, attributes))), m
+    )
     case(func, attributes) = with_$(?, attributes) .. func
 
 
 def _add_attributes(attributes: T.Tuple[Attribute, ...], markup: _Markup) -> _Markup:
     case def added:
         type(piece: _Raw | _Tag) -> _Markup
-        case(_Tag(name, old, end, rest)) = _Markup(_Tag(name, old + attributes, end, rest))
+        case(_Tag(name, old, end, rest)) = _Markup(
+            _Tag(name, old + attributes, end, rest)
+        )
         case(raw) = _Markup(raw)
 
     match [piece] in [markup._piece] if piece `isinstance` (_Raw, _Tag):
         return added(piece)
-    return reduce((above, below) => above.__mappend__(below), map(added, markup.chunks()), _no_markup)
+    return reduce(
+        (above, below) => above.__mappend__(below),
+        map(added, markup.chunks()),
+        _no_markup,
+    )
 
 
 def term(name: str, *args: T.Any) -> HtmlT[T.Any, T.Any] =
@@ -310,10 +355,14 @@ case def _term:
     ]
     case(asHtml, name, before, (attributes `isinstance` list,) + children) =
         with_(_term(asHtml, name, [], children), [*before, *attributes])
-    case(asHtml, name, before, children if before) = with_(_term(asHtml, name, [], children), before)
+    case(asHtml, name, before, children if before) = with_(
+        _term(asHtml, name, [], children), before
+    )
     case(asHtml, name, _, (text `isinstance` str,)) =
         makeElement(name, asHtml(text)) |> m => HtmlT(m.writer, Attribute(name, text))
-    case(asHtml, name, _, children) = makeElement(name, reduce(_append, map(asHtml, children), _html((), _no_markup)))
+    case(asHtml, name, _, children) = makeElement(
+        name, reduce(_append, map(asHtml, children), _html((), _no_markup))
+    )
 
 
 def voidElement(name: str, attributes: T.Any[] = ()) -> HtmlT[T.Any, Unit] =

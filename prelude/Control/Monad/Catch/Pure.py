@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6c76f83f
+# __coconut_hash__ = 0xa9bd66da
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Monad/Catch/Pure.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -113,8 +113,8 @@ _coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_var
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #17 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #24 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #26 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #28 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #38 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #30 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #40 (line in Coconut source)
 if TYPE_CHECKING:  #17 (line in Coconut source)
     class _coconut_data_fields_CatchT(_coconut.typing.Tuple['ExceptT'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #17 (line in Coconut source)
         __match_args__ = ('exceptT',)  #17 (line in Coconut source)
@@ -158,132 +158,135 @@ class CatchT(_coconut_data_fields_CatchT[_coconut_typevar_M_0, _coconut_typevar_
 
 
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> CatchT[_coconut_typevar_M_0, _coconut_typevar_B_1]:  #26 (line in Coconut source)
-        return CatchT(self.exceptT.__fmap__(func))  #26 (line in Coconut source)
+        return CatchT(  #26 (line in Coconut source)
+            self.exceptT.__fmap__(func))  #27 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], CatchT[_coconut_typevar_M_0, _coconut_typevar_B_2]]) -> CatchT[_coconut_typevar_M_0, _coconut_typevar_B_2]:  #28 (line in Coconut source)
-        return CatchT(  #28 (line in Coconut source)
-            self.exceptT.__bind__(lambda x: asCatchT(func(x)).exceptT))  #29 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], CatchT[_coconut_typevar_M_0, _coconut_typevar_B_2]]) -> CatchT[_coconut_typevar_M_0, _coconut_typevar_B_2]:  #30 (line in Coconut source)
+        return CatchT(  #30 (line in Coconut source)
+            self.exceptT.__bind__(lambda x: asCatchT(func(x)).exceptT))  #31 (line in Coconut source)
 
 
-    @staticmethod  #32 (line in Coconut source)
-    def __fail__(msg: str) -> CatchT:  #33 (line in Coconut source)
-        return CatchT(throwE(ValueError(msg)))  #33 (line in Coconut source)
+    @staticmethod  #34 (line in Coconut source)
+    def __fail__(msg: str) -> CatchT:  #35 (line in Coconut source)
+        return CatchT(throwE(ValueError(msg)))  #35 (line in Coconut source)
 
 
-    @staticmethod  #35 (line in Coconut source)
-    def __empty__() -> CatchT:  #36 (line in Coconut source)
-        return CatchT(throwE(OSError("")))  #36 (line in Coconut source)
+    @staticmethod  #37 (line in Coconut source)
+    def __empty__() -> CatchT:  #38 (line in Coconut source)
+        return CatchT(throwE(OSError("")))  #38 (line in Coconut source)
 
 
-    @_coconut_tco  #38 (line in Coconut source)
-    def __alt__(self, other: CatchT[_coconut_typevar_M_0, _coconut_typevar_B_3]) -> CatchT[_coconut_typevar_M_0, _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #38 (line in Coconut source)
-        return _coconut_tail_call_of(self.__catch__)(const(other))  #39 (line in Coconut source)
+    @_coconut_tco  #40 (line in Coconut source)
+    def __alt__(self, other: CatchT[_coconut_typevar_M_0, _coconut_typevar_B_3]) -> CatchT[_coconut_typevar_M_0, _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #40 (line in Coconut source)
+        return _coconut_tail_call_of(self.__catch__)(const(other))  #41 (line in Coconut source)
 
 
-    @staticmethod  #41 (line in Coconut source)
-    def __lift__(m: T.Any) -> CatchT:  #42 (line in Coconut source)
-        return CatchT(ExceptT.__lift__(m))  #42 (line in Coconut source)
+    @staticmethod  #43 (line in Coconut source)
+    def __lift__(m: T.Any) -> CatchT:  #44 (line in Coconut source)
+        return CatchT(ExceptT.__lift__(m))  #44 (line in Coconut source)
 
 
-    @staticmethod  #44 (line in Coconut source)
-    @_coconut_tco  #45 (line in Coconut source)
-    def __liftIO__(io: T.Any) -> CatchT:  #45 (line in Coconut source)
-        return _coconut_tail_call_of(CatchT.__lift__)(liftIO(io))  #45 (line in Coconut source)
+    @staticmethod  #46 (line in Coconut source)
+    @_coconut_tco  #47 (line in Coconut source)
+    def __liftIO__(io: T.Any) -> CatchT:  #47 (line in Coconut source)
+        return _coconut_tail_call_of(CatchT.__lift__)(liftIO(io))  #47 (line in Coconut source)
 
 
-    @staticmethod  #47 (line in Coconut source)
-    def __controlT__(func: T.Any) -> CatchT:  #48 (line in Coconut source)
-        return CatchT(ExceptT(func(runCatchT)))  #48 (line in Coconut source)
+    @staticmethod  #49 (line in Coconut source)
+    def __controlT__(func: T.Any) -> CatchT:  #50 (line in Coconut source)
+        return CatchT(ExceptT(func(runCatchT)))  #50 (line in Coconut source)
 
 
-    @staticmethod  #50 (line in Coconut source)
-    @_coconut_tco  #51 (line in Coconut source)
-    def __resultT__(state: Either[T.Any, T.Any]) -> Maybe[T.Any]:  #51 (line in Coconut source)
-        return _coconut_tail_call_of(ExceptT.__resultT__)(state)  #51 (line in Coconut source)
+    @staticmethod  #52 (line in Coconut source)
+    @_coconut_tco  #53 (line in Coconut source)
+    def __resultT__(  #53 (line in Coconut source)
+        state: Either[T.Any, T.Any]  #54 (line in Coconut source)
+        ) -> Maybe[T.Any]:  #55 (line in Coconut source)
+        return _coconut_tail_call_of(ExceptT.__resultT__)(state)  #55 (line in Coconut source)
 
 
-    @staticmethod  #53 (line in Coconut source)
-    def __throwM__(exc: BaseException) -> CatchT:  #54 (line in Coconut source)
-        return CatchT(throwE(exc))  #54 (line in Coconut source)
+    @staticmethod  #57 (line in Coconut source)
+    def __throwM__(exc: BaseException) -> CatchT:  #58 (line in Coconut source)
+        return CatchT(throwE(exc))  #58 (line in Coconut source)
 
 
-    def __catch__(self, handler: _coconut.typing.Callable[[BaseException], T.Any]) -> CatchT:  #56 (line in Coconut source)
-        return CatchT(catchE(self.exceptT, lambda exc: asCatchT(handler(exc)).exceptT))  #57 (line in Coconut source)
+    def __catch__(self, handler: _coconut.typing.Callable[[BaseException], T.Any]) -> CatchT:  #60 (line in Coconut source)
+        return CatchT(catchE(self.exceptT, lambda exc: asCatchT(handler(exc)).exceptT))  #61 (line in Coconut source)
 
 
-    @staticmethod  #59 (line in Coconut source)
-    @_coconut_tco  #60 (line in Coconut source)
-    def __mask__(body: T.Any) -> T.Any:  #60 (line in Coconut source)
-        return _coconut_tail_call_of(body)(ident)  #60 (line in Coconut source)
+    @staticmethod  #63 (line in Coconut source)
+    @_coconut_tco  #64 (line in Coconut source)
+    def __mask__(body: T.Any) -> T.Any:  #64 (line in Coconut source)
+        return _coconut_tail_call_of(body)(ident)  #64 (line in Coconut source)
 
 
-    __uninterruptibleMask__ = __mask__  #62 (line in Coconut source)
+    __uninterruptibleMask__ = __mask__  #66 (line in Coconut source)
 
-    def __repr__(self) -> str:  #64 (line in Coconut source)
-        return "<CatchT>"  #64 (line in Coconut source)
+    def __repr__(self) -> str:  #68 (line in Coconut source)
+        return "<CatchT>"  #68 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('exceptT',))  #64 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('exceptT',))  #68 (line in Coconut source)
 
-@_coconut_tco  #67 (line in Coconut source)
-def asCatchT(m: T.Any) -> CatchT:  #67 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def asCatchT(m: T.Any) -> CatchT:  #71 (line in Coconut source)
     """
     asCatchT :: CatchT m a -> CatchT m a
     -- resolves placeholders like pure(x) and lift(m) to CatchT
-    """  #71 (line in Coconut source)
-    return _coconut_tail_call_of((asActionOf))(m, CatchT.__pure__(None))  #72 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, CatchT.__pure__(None))  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asCatchT)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asCatchT)  #71 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def runCatchT(m: T.Any) -> T.Any:  #75 (line in Coconut source)
+@_coconut_tco  #79 (line in Coconut source)
+def runCatchT(m: T.Any) -> T.Any:  #79 (line in Coconut source)
     """
     runCatchT :: CatchT m a -> m (Either SomeException a)
-    """  #78 (line in Coconut source)
-    return _coconut_tail_call_of(runExceptT)(asCatchT(m).exceptT)  #79 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of(runExceptT)(asCatchT(m).exceptT)  #83 (line in Coconut source)
 
 
 #: type Catch = CatchT Identity
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runCatchT)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runCatchT)  #79 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #83 (line in Coconut source)
-if TYPE_CHECKING:  #83 (line in Coconut source)
-    Catch = _coconut.TypeAliasType("Catch", 'CatchT[Identity, _coconut_typevar_A_1]', type_params=(_coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #83 (line in Coconut source)
-else:  #83 (line in Coconut source)
-    Catch = _coconut_type_alias('Catch', 'CatchT[Identity, _coconut_typevar_A_1]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #83 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #87 (line in Coconut source)
+if TYPE_CHECKING:  #87 (line in Coconut source)
+    Catch = _coconut.TypeAliasType("Catch", 'CatchT[Identity, _coconut_typevar_A_1]', type_params=(_coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #87 (line in Coconut source)
+else:  #87 (line in Coconut source)
+    Catch = _coconut_type_alias('Catch', 'CatchT[Identity, _coconut_typevar_A_1]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #87 (line in Coconut source)
 
 
 
-@_coconut_tco  #86 (line in Coconut source)
-def runCatch(m: T.Any) -> Either[BaseException, T.Any]:  #86 (line in Coconut source)
+@_coconut_tco  #90 (line in Coconut source)
+def runCatch(m: T.Any) -> Either[BaseException, T.Any]:  #90 (line in Coconut source)
     """
     runCatch :: Catch a -> Either SomeException a
-    """  #89 (line in Coconut source)
-    return _coconut_tail_call_of(runIdentity)(runCatchT(m))  #90 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(runIdentity)(runCatchT(m))  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runCatch)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runCatch)  #90 (line in Coconut source)
 
 
-def mapCatchT(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> CatchT:  #93 (line in Coconut source)
+def mapCatchT(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> CatchT:  #97 (line in Coconut source)
     """
     mapCatchT :: (m (Either SomeException a) -> n (Either SomeException b)) -> CatchT m a -> CatchT n b
-    """  #96 (line in Coconut source)
-    return CatchT(ExceptT(func(runCatchT(m))))  #97 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return CatchT(ExceptT(func(runCatchT(m))))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapCatchT)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapCatchT)  #97 (line in Coconut source)
 
 
-__all__ = [  #100 (line in Coconut source)
-    "CatchT",  #101 (line in Coconut source)
-    "Catch",  #102 (line in Coconut source)
-    "runCatchT",  #103 (line in Coconut source)
-    "runCatch",  #104 (line in Coconut source)
-    "mapCatchT"]  #105 (line in Coconut source)
-__all__.extend(_Catch.__all__)  # NOQA (re-exported; pyright reads this form)  #107 (line in Coconut source)
+__all__ = [  #104 (line in Coconut source)
+    "CatchT",  #105 (line in Coconut source)
+    "Catch",  #106 (line in Coconut source)
+    "runCatchT",  #107 (line in Coconut source)
+    "runCatch",  #108 (line in Coconut source)
+    "mapCatchT"]  #109 (line in Coconut source)
+__all__.extend(_Catch.__all__)  # NOQA (re-exported; pyright reads this form)  #111 (line in Coconut source)

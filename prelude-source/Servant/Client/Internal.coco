@@ -21,7 +21,12 @@ from prelude.Data.Maybe import fromMaybe
 import prelude.Network.HTTP.Client as _Client
 from prelude.Network.HTTP.Conduit import bodyReaderSource, requestBodySourceChunked
 from prelude.Network.HTTP.Media import MediaType, matches, parseAccept, renderHeader
-from prelude.Network.HTTP.Types.Header import _header_name, hAccept, hAuthorization, hContentType
+from prelude.Network.HTTP.Types.Header import (
+    _header_name,
+    hAccept,
+    hAuthorization,
+    hContentType,
+)
 from prelude.Network.HTTP.Types.Method import renderStdMethod
 from prelude.Network.HTTP.Types.URI import urlEncode
 import prelude.Servant.API.Internal as _A
@@ -59,14 +64,20 @@ def appendToQueryString(name: str, value: Maybe[str], req: Request) -> Request =
     """
     appendToQueryString :: Text -> Maybe ByteString -> Request -> Request
     """
-    req._replace(requestQueryString=(*req.requestQueryString, (name.encode(), \fmap(.encode(), value))))
+    req._replace(
+        requestQueryString=(
+            *req.requestQueryString, (name.encode(), \fmap(.encode(), value))
+        )
+    )
 
 
 def addHeader(name: T.Any, value: T.Any, req: Request) -> Request =
     """
     addHeader :: ToHttpApiData a => HeaderName -> a -> Request -> Request
     """
-    req._replace(requestHeaders=(*req.requestHeaders, (_header_name(name), toHeader(value))))
+    req._replace(
+        requestHeaders=(*req.requestHeaders, (_header_name(name), toHeader(value)))
+    )
 
 
 def setRequestBody(body: T.Any, media: MediaType, req: Request) -> Request =
@@ -81,7 +92,11 @@ def basicAuthReq(user: _A.BasicAuthData, req: Request) -> Request =
     """
     basicAuthReq :: BasicAuthData -> Request -> Request
     """
-    addHeader(hAuthorization, b"Basic " + encodeBase64(user.basicAuthUsername + b":" + user.basicAuthPassword), req)
+    addHeader(
+        hAuthorization,
+        b"Basic " + encodeBase64(user.basicAuthUsername + b":" + user.basicAuthPassword),
+        req,
+    )
 
 
 def _optional(mods: T.Any, x: T.Any) -> T.List[T.Any] =
@@ -95,23 +110,47 @@ case def addToRequest:
     For one of your own, define an __addToRequest__(req, *args) method.
     """
     type(part: T.Any, args: T.Tuple[T.Any, ...], req: Request) -> Request
-    case(part, args, req if part `defines` "__addToRequest__") = method(part, "__addToRequest__")(req, *args)
+    case(
+        part,
+        args,
+        req if part `defines` "__addToRequest__"
+    ) = method(part, "__addToRequest__")(req, *args)
     case(name `isinstance` str, _, req) = appendToPath(name, req)
     case(_ `isinstance` _A.CaptureOf, (x,), req) = appendToPath(toUrlPiece(x), req)
-    case(_ `isinstance` _A.CaptureAll, (xs,), req) = reduce((req, x) => appendToPath(toUrlPiece(x), req), xs, req)
+    case(_ `isinstance` _A.CaptureAll, (xs,), req) = reduce(
+        (req, x) => appendToPath(toUrlPiece(x), req), xs, req
+    )
     case(_A.QueryParamOf(mods, name, _), (x,), req) =
-        reduce((req, x) => appendToQueryString(name, Just(toQueryParam(x)), req), _optional(mods, x), req)
+        reduce(
+            (req, x) => appendToQueryString(name, Just(toQueryParam(x)), req),
+            _optional(mods, x),
+            req,
+        )
     case(_A.QueryParams(name, _), (xs,), req) =
-        reduce((req, x) => appendToQueryString(name, Just(toQueryParam(x)), req), xs, req)
-    case(_A.QueryFlag(name), (x,), req) = appendToQueryString(name, nothing, req) if x else req
-    case(_A.QueryString(), (query,), req) = req._replace(requestQueryString=(*req.requestQueryString, *query))
+        reduce(
+            (req, x) => appendToQueryString(name, Just(toQueryParam(x)), req), xs, req
+        )
+    case(_A.QueryFlag(name), (x,), req) = (
+        appendToQueryString(name, nothing, req) if x else req
+    )
+    case(_A.QueryString(), (query,), req) = req._replace(
+        requestQueryString=(*req.requestQueryString, *query)
+    )
     case(_A.HeaderOf(mods, name, _), (x,), req) =
         reduce((req, x) => addHeader(name, x, req), _optional(mods, x), req)
-    case(_A.ReqBodyOf(_, ctypes, _), (x,), req) = setRequestBody(ctypes[0].mimeRender(x), contentType(ctypes[0]), req)
+    case(_A.ReqBodyOf(_, ctypes, _), (x,), req) = setRequestBody(
+        ctypes[0].mimeRender(x), contentType(ctypes[0]), req
+    )
     case(_A.StreamBody(framing, ctype, _), (xs,), req) =
-        setRequestBody(fuse(toSourceIO(xs), framing.framingRender(ctype.mimeRender)), contentType(ctype), req)
+        setRequestBody(
+            fuse(toSourceIO(xs), framing.framingRender(ctype.mimeRender)),
+            contentType(ctype),
+            req,
+        )
     case(_ `isinstance` _A.BasicAuth, (user,), req) = basicAuthReq(user, req)
-    case(_ `isinstance` _A.AuthProtect, (auth,), req) = auth.authenticate(auth.authClientData, req)
+    case(_ `isinstance` _A.AuthProtect, (auth,), req) = auth.authenticate(
+        auth.authClientData, req
+    )
     case(_, (), req) = req
     case(part, _, _) = noInstance("HasClient", part)
 
@@ -137,10 +176,18 @@ def defaultMakeClientRequest(base: BaseUrl, req: Request) -> IO[_Client.Request]
         requestVersion=req.requestHttpVersion
     )) where:
         items = [_query_item(name, value) for name, value in req.requestQueryString]
-        accept = [(hAccept, renderHeader(req.requestAccept))] if req.requestAccept else []
+        accept = (
+            [(hAccept, renderHeader(req.requestAccept))] if req.requestAccept else []
+        )
         content = maybe([], (def ((_, media)) => [(hContentType, renderHeader(media))]), req.requestBody)
         headers = [
-            *accept, *content, *((name, x) for name, x in req.requestHeaders if name not in (hAccept, hContentType))
+            *accept,
+            *content,
+            *(
+                (name, x)
+                for name, x in req.requestHeaders
+                if name not in (hAccept, hContentType)
+            ),
         ]
 
 
@@ -157,16 +204,25 @@ def performRequest(open_: T.Any, env: ClientEnv, req: Request) -> IO[T.Any] =
     """The response that env's server gives, by a function like responseOpenHistory."""
     (env.makeClientRequest or defaultMakeClientRequest)(env.baseUrl, req) `bind` (
         request => maybe(
-            \fmap(.hrFinalResponse, open_(request, env.manager)), _with_cookies$(open_, env, request), env.cookieJar
+            \fmap(.hrFinalResponse, open_(request, env.manager)),
+            _with_cookies$(open_, env, request),
+            env.cookieJar,
         )
     )
 
 
 @do
-async def _with_cookies(open_: T.Any, env: ClientEnv, req: _Client.Request, jar: T.Any) -> IO[T.Any]:
+async def _with_cookies(
+    open_: T.Any,
+    env: ClientEnv,
+    req: _Client.Request,
+    jar: T.Any,
+) -> IO[T.Any]:
     """Sends the cookies in a TVar's jar, and keeps the ones that come back."""
     before = await readTVarIO(jar)
-    res = (await open_(req._replace(cookieJar=Just(before)), env.manager)).hrFinalResponse
+    res = (
+        await open_(req._replace(cookieJar=Just(before)), env.manager)
+    ).hrFinalResponse
     # (another request might have changed it in the meantime)
     await atomically(modifyTVar(jar, now => (
         res.responseCookieJar if now == before else now `mappend` res.responseCookieJar
@@ -177,13 +233,17 @@ async def _with_cookies(open_: T.Any, env: ClientEnv, req: _Client.Request, jar:
 def _whole(req: _Client.Request, manager: T.Any) -> IO[T.Any] =
     """responseOpenHistory, with all of the body read."""
     _Client.withResponseHistory(req, manager, got => \fmap(
-        pieces => got._replace(hrFinalResponse=got.hrFinalResponse._replace(responseBody=b"".join(pieces))),
+        pieces => got._replace(
+            hrFinalResponse=got.hrFinalResponse._replace(responseBody=b"".join(pieces))
+        ),
         _Client.brConsume(got.hrFinalResponse.responseBody)
     ))
 
 
 def _received(res: T.Any) -> Response[T.Any] =
-    Response(res.responseStatus, res.responseHeaders, res.responseVersion, res.responseBody)
+    Response(
+        res.responseStatus, res.responseHeaders, res.responseVersion, res.responseBody
+    )
 
 
 def _is_accepted(statuses: T.Container[int]?, code: int) -> bool = (
@@ -191,10 +251,15 @@ def _is_accepted(statuses: T.Container[int]?, code: int) -> bool = (
 )
 
 
-def _clientM(run: ClientEnv -> IO[Either[T.Any, T.Any]]) -> ClientM[T.Any] = ReaderT(env => ExceptT(run(env)))
+def _clientM(
+    run: ClientEnv -> IO[Either[T.Any, T.Any]],
+) -> ClientM[T.Any] = ReaderT(env => ExceptT(run(env)))
 
 
-def runRequestAcceptStatus(statuses: T.Container[int]?, req: Request) -> ClientM[Response[bytes]] =
+def runRequestAcceptStatus(
+    statuses: T.Container[int]?,
+    req: Request,
+) -> ClientM[Response[bytes]] =
     """
     runRequestAcceptStatus :: RunClient m => Maybe [Status] -> Request -> m Response
     -- throws a FailureResponse for any other status (or for None, any that
@@ -209,19 +274,33 @@ def _send(statuses: T.Any, req: Request) -> ClientM[Response[bytes]] =
     )))
 
 
-def _check_status(statuses: T.Any, req: Request, res: Response[bytes]) -> Either[T.Any, Response[bytes]] =
-    Right(res) if _is_accepted(statuses, res.responseStatusCode.statusCode) else Left(FailureResponse(req, res))
+def _check_status(
+    statuses: T.Any,
+    req: Request,
+    res: Response[bytes],
+) -> Either[T.Any, Response[bytes]] =
+    (
+        Right(res)
+        if _is_accepted(statuses, res.responseStatusCode.statusCode)
+        else Left(FailureResponse(req, res))
+    )
 
 
 def _opened(req: Request, statuses: T.Any) -> ClientM[Response[T.Any]] =
     """A response whose body is still to be read (by way of a BodyReader, with what closes it)."""
     _clientM(env => \fmap(either$(Left <.. \ConnectionError, ident), try_(
-        performRequest(_Client.responseOpenHistory, env, req) `bind` _check_opened$(statuses, req),
+        performRequest(_Client.responseOpenHistory, env, req) `bind` _check_opened$(
+            statuses, req
+        ),
         _Client.HttpException
     )))
 
 
-def _check_opened(statuses: T.Any, req: Request, res: T.Any) -> IO[Either[T.Any, T.Any]] =
+def _check_opened(
+    statuses: T.Any,
+    req: Request,
+    res: T.Any,
+) -> IO[Either[T.Any, T.Any]] =
     IO.__pure__(Right(res)) if _is_accepted(statuses, res.responseStatus.statusCode) else (
         _Client.brConsume(res.responseBody) `finally_` _Client.responseClose(res)
     ).__fmap__(pieces => Left(FailureResponse(req, _received(res._replace(responseBody=b"".join(pieces))))))
@@ -231,20 +310,42 @@ def _fail(err: T.Any) -> ClientM[T.Any] = _clientM(const(IO.__pure__(Left(err)))
 
 
 def _content_type(res: Response[T.Any]) -> Maybe[MediaType] =
-    parseAccept(MediaType, fromMaybe(b"application/octet-stream", lookup(hContentType, res.responseHeaders)))
+    parseAccept(
+        MediaType,
+        fromMaybe(
+            b"application/octet-stream", lookup(hContentType, res.responseHeaders)
+        ),
+    )
 
 
-def decodedAs(res: Response[bytes], ctype: T.Type[Accept], tp: T.Any) -> Either[T.Any, T.Any] =
+def decodedAs(
+    res: Response[bytes],
+    ctype: T.Type[Accept],
+    tp: T.Any,
+) -> Either[T.Any, T.Any] =
     """
     decodedAs :: (MimeUnrender ct a, RunClient m) => Response -> Proxy ct -> m a
     -- what's in a response, or the ClientError if it isn't that
     """
-    maybe(Left(InvalidContentTypeHeader(res)), _decoded$(res, ctype, tp), _content_type(res))
+    maybe(
+        Left(InvalidContentTypeHeader(res)),
+        _decoded$(res, ctype, tp),
+        _content_type(res),
+    )
 
 
-def _decoded(res: Response[bytes], ctype: T.Type[Accept], tp: T.Any, media: MediaType) -> Either[T.Any, T.Any] =
+def _decoded(
+    res: Response[bytes],
+    ctype: T.Type[Accept],
+    tp: T.Any,
+    media: MediaType,
+) -> Either[T.Any, T.Any] =
     (
-        either(message => Left(DecodeFailure(message, res)), Right, ctype.mimeUnrender(tp, res.responseBody))
+        either(
+            message => Left(DecodeFailure(message, res)),
+            Right,
+            ctype.mimeUnrender(tp, res.responseBody),
+        )
         if any(media `matches` accepted for accepted in ctype.contentTypes()) else Left(
             UnsupportedContentType(media, res)
         )
@@ -258,13 +359,19 @@ case def resultOf:
     """
     type(tp: T.Any, ctypes: T.Any, res: Response[bytes]) -> Either[T.Any, T.Any]
     case(HeadersOf(headers, tp), ctypes, res) =
-        \fmap(Headers$(?, buildHeadersTo(headers, res.responseHeaders)), resultOf(tp, ctypes, res))
+        \fmap(
+            Headers$(?, buildHeadersTo(headers, res.responseHeaders)),
+            resultOf(tp, ctypes, res),
+        )
     case(tp, _, _ if tp is NoContent) = Right(NoContent())
     case(tp, [ctype] + _, res) = decodedAs(res, ctype, tp)
 
 
 def _asking(end: T.Any, req: Request) -> Request =
-    req._replace(requestMethod=renderStdMethod(end.method), requestAccept=(contentType(end.contentTypes[0]),))
+    req._replace(
+        requestMethod=renderStdMethod(end.method),
+        requestAccept=(contentType(end.contentTypes[0]),),
+    )
 
 
 def _then(m: ClientM[T.Any], use: T.Any -> Either[T.Any, T.Any]) -> ClientM[T.Any] =
@@ -277,26 +384,45 @@ case def runEndpoint:
     together along it. For one of your own, define a __runEndpoint__(req) method.
     """
     type(end: T.Any, req: Request) -> T.Any
-    case(end, req if end `defines` "__runEndpoint__") = method(end, "__runEndpoint__")(req)
+    case(
+        end,
+        req if end `defines` "__runEndpoint__"
+    ) = method(end, "__runEndpoint__")(req)
     case(end `isinstance` _A.Verb, req) =
-        _then(runRequestAcceptStatus([end.status], _asking(end, req)), resultOf$(end.result, end.contentTypes))
+        _then(
+            runRequestAcceptStatus([end.status], _asking(end, req)),
+            resultOf$(end.result, end.contentTypes),
+        )
     case(_A.NoContentVerb(verb), req) =
         _then(
-            runRequestAcceptStatus([204], req._replace(requestMethod=renderStdMethod(verb))), const(Right(NoContent()))
+            runRequestAcceptStatus(
+                [204], req._replace(requestMethod=renderStdMethod(verb))
+            ),
+            const(Right(NoContent())),
         )
     case(end `isinstance` _A.UVerb, req) =
         _then(runRequestAcceptStatus(end.results.keys(), _asking(end, req)), res => \fmap(
             _A.WithStatus$(res.responseStatusCode.statusCode),
-            resultOf(end.results[res.responseStatusCode.statusCode], end.contentTypes, res)
+            resultOf(
+                end.results[res.responseStatusCode.statusCode], end.contentTypes, res
+            )
         ))
     case(_A.StreamOf(verb, status, framing, ctype, tp), req) =
-        asking = req._replace(requestMethod=renderStdMethod(verb), requestAccept=(contentType(ctype),))
+        asking = req._replace(
+            requestMethod=renderStdMethod(verb), requestAccept=(contentType(ctype),)
+        )
         read = res => fuse(
-            bracketP(IO.__pure__(res), _Client.responseClose, .responseBody ..> bodyReaderSource),
+            bracketP(
+                IO.__pure__(res),
+                _Client.responseClose,
+                .responseBody ..> bodyReaderSource,
+            ),
             framing.framingUnrender(ctype.mimeUnrender$(tp))
         )
         \fmap(read, _opened(asking, [status]))
-    case(_A.Raw(), req) = verb => runRequestAcceptStatus(None, req._replace(requestMethod=verb))
+    case(_A.Raw(), req) = verb => runRequestAcceptStatus(
+        None, req._replace(requestMethod=verb)
+    )
     case(_A.EmptyAPI(), _) = EmptyClient()
     case(end, _) = noInstance("HasClient", end)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4516165
+# __coconut_hash__ = 0x6cd8bea5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Servant/Client/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -127,204 +127,216 @@ from prelude.Servant.API.Internal import Api  #34 (line in Coconut source)
 from prelude.Servant.API.Internal import AuthenticatedRequest  #34 (line in Coconut source)
 from prelude.Servant.API.Internal import eachRoute  #34 (line in Coconut source)
 from prelude.Servant.API.Internal import hoistRoutes  #34 (line in Coconut source)
-from prelude.Servant.Client.Internal import EmptyClient  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Servant.Client.Internal import addHeader  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Servant.Client.Internal import addToRequest  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Servant.Client.Internal import appendToPath  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Servant.Client.Internal import appendToQueryString  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Servant.Client.Internal import basicAuthReq  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Servant.Client.Internal import decodedAs  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Servant.Client.Internal import defaultMakeClientRequest  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Servant.Client.Internal import runEndpoint  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Servant.Client.Internal import runRequestAcceptStatus  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Servant.Client.Internal import setRequestBody  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Servant.Internal import BaseUrl  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import ClientApplication  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import ClientEnv  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import ClientError  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import ClientM  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import ClientMiddleware  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import ConnectionError  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import DecodeFailure  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import FailureResponse  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import Http  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import Https  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import InvalidContentTypeHeader  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import Request  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import Response  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import Scheme  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Servant.Internal import UnsupportedContentType  # NOQA (re-exported)  #48 (line in Coconut source)
+from prelude.Servant.Client.Internal import EmptyClient  # NOQA (re-exported)  #40 (line in Coconut source)
+from prelude.Servant.Client.Internal import addHeader  # NOQA (re-exported)  #40 (line in Coconut source)
+from prelude.Servant.Client.Internal import addToRequest  # NOQA (re-exported)  #40 (line in Coconut source)
+from prelude.Servant.Client.Internal import appendToPath  # NOQA (re-exported)  #40 (line in Coconut source)
+from prelude.Servant.Client.Internal import appendToQueryString  # NOQA (re-exported)  #40 (line in Coconut source)
+from prelude.Servant.Client.Internal import basicAuthReq  # NOQA (re-exported)  #40 (line in Coconut source)
+from prelude.Servant.Client.Internal import decodedAs  # NOQA (re-exported)  #40 (line in Coconut source)
+from prelude.Servant.Client.Internal import defaultMakeClientRequest  # NOQA (re-exported)  #40 (line in Coconut source)
+from prelude.Servant.Client.Internal import runEndpoint  # NOQA (re-exported)  #40 (line in Coconut source)
+from prelude.Servant.Client.Internal import runRequestAcceptStatus  # NOQA (re-exported)  #40 (line in Coconut source)
+from prelude.Servant.Client.Internal import setRequestBody  # NOQA (re-exported)  #40 (line in Coconut source)
+from prelude.Servant.Internal import BaseUrl  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import ClientApplication  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import ClientEnv  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import ClientError  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import ClientM  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import ClientMiddleware  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import ConnectionError  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import DecodeFailure  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import FailureResponse  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import Http  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import Https  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import InvalidContentTypeHeader  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import Request  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import Response  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import Scheme  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Servant.Internal import UnsupportedContentType  # NOQA (re-exported)  #53 (line in Coconut source)
 
 
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #68 (line in Coconut source)
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #68 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #73 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #73 (line in Coconut source)
 
-@_coconut_tco  #68 (line in Coconut source)
-def client(api: Api[_coconut_typevar_S_0, _coconut_typevar_C_0]) -> _coconut_typevar_C_0:  #68 (line in Coconut source)
+@_coconut_tco  #73 (line in Coconut source)
+def client(api: Api[_coconut_typevar_S_0, _coconut_typevar_C_0]) -> _coconut_typevar_C_0:  #73 (line in Coconut source)
     """
     client :: HasClient ClientM api => Proxy api -> Client ClientM api
-    """  #71 (line in Coconut source)
-    return _coconut_tail_call_of(T.cast)(T.Any, eachRoute(api, Request(), "clientArgs", True, addToRequest, runEndpoint))  #72 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast)(  #77 (line in Coconut source)
+        T.Any, eachRoute(api, Request(), "clientArgs", True, addToRequest, runEndpoint))  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(client)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(client)  #73 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def hoistClient(api: Api[T.Any, T.Any], nat: _coconut.typing.Callable[[ClientM[T.Any]], T.Any], functions: T.Any) -> T.Any:  #75 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
+def hoistClient(  #82 (line in Coconut source)
+    api: Api[T.Any, T.Any],  #83 (line in Coconut source)
+    nat: _coconut.typing.Callable[[ClientM[T.Any]], T.Any],  #84 (line in Coconut source)
+    functions: T.Any  #85 (line in Coconut source)
+    ) -> T.Any:  #86 (line in Coconut source)
     """
     hoistClient :: HasClient ClientM api => Proxy api -> (forall a. m a -> n a) -> Client m api -> Client n api
     -- a client whose functions are in another monad: with
     --  m => runClientM(m, env) `bind` either$(throwIO, IO.__pure__), they're in IO
-    """  #80 (line in Coconut source)
-    return _coconut_tail_call_of(hoistRoutes)(api, "clientArgs", nat, functions)  #81 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    return _coconut_tail_call_of(hoistRoutes)(api, "clientArgs", nat, functions)  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistClient)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistClient)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #84 (line in Coconut source)
-def mkClientEnv(manager: Manager, baseUrl: BaseUrl) -> ClientEnv:  #84 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def mkClientEnv(manager: Manager, baseUrl: BaseUrl) -> ClientEnv:  #95 (line in Coconut source)
     """
     mkClientEnv :: Manager -> BaseUrl -> ClientEnv
     -- to keep cookies, give it a TVar: ._replace(cookieJar=Just(jar))
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of(ClientEnv)(manager, baseUrl)  #89 (line in Coconut source)
+    """  #99 (line in Coconut source)
+    return _coconut_tail_call_of(ClientEnv)(manager, baseUrl)  #100 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkClientEnv)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkClientEnv)  #95 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #92 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #103 (line in Coconut source)
 
-@_coconut_tco  #92 (line in Coconut source)
-def runClientM(m: ClientM[_coconut_typevar_A_0], env: ClientEnv) -> IO[Either[ClientError, _coconut_typevar_A_0]]:  #92 (line in Coconut source)
+@_coconut_tco  #103 (line in Coconut source)
+def runClientM(m: ClientM[_coconut_typevar_A_0], env: ClientEnv) -> IO[Either[ClientError, _coconut_typevar_A_0]]:  #103 (line in Coconut source)
     """
     runClientM :: ClientM a -> ClientEnv -> IO (Either ClientError a)
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of(runExceptT)(runReaderT(m, env))  #96 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    return _coconut_tail_call_of(runExceptT)(runReaderT(m, env))  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runClientM)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runClientM)  #103 (line in Coconut source)
 
 
-@_coconut_tco  #99 (line in Coconut source)
-def runRequest(req: Request) -> ClientM[Response[bytes]]:  #99 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def runRequest(req: Request) -> ClientM[Response[bytes]]:  #110 (line in Coconut source)
     """
     runRequest :: RunClient m => Request -> m Response
     -- throws a FailureResponse if the status isn't a 2xx
-    """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(runRequestAcceptStatus)(None, req)  #104 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of(runRequestAcceptStatus)(None, req)  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runRequest)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runRequest)  #110 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #107 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #118 (line in Coconut source)
 
-@_coconut_tco  #107 (line in Coconut source)
-def mkAuthenticatedRequest(x: _coconut_typevar_A_1, authenticate: _coconut.typing.Callable[[_coconut_typevar_A_1, Request], Request]) -> AuthenticatedRequest[_coconut_typevar_A_1]:  #107 (line in Coconut source)
+@_coconut_tco  #118 (line in Coconut source)
+def mkAuthenticatedRequest(  #118 (line in Coconut source)
+    x: _coconut_typevar_A_1,  #119 (line in Coconut source)
+    authenticate: _coconut.typing.Callable[[_coconut_typevar_A_1, Request], Request]  #120 (line in Coconut source)
+    ) -> AuthenticatedRequest[_coconut_typevar_A_1]:  #121 (line in Coconut source)
     """
     mkAuthenticatedRequest :: AuthClientData a -> (AuthClientData a -> Request -> Request) -> AuthenticatedRequest a
     -- the argument for an AuthProtect: such as
     --  mkAuthenticatedRequest(token, (token, req) => addHeader("Authorization", token, req))
-    """  #112 (line in Coconut source)
-    return _coconut_tail_call_of(AuthenticatedRequest)(x, authenticate)  #113 (line in Coconut source)
+    """  #126 (line in Coconut source)
+    return _coconut_tail_call_of(AuthenticatedRequest)(x, authenticate)  #127 (line in Coconut source)
 
 
 # Where servers are:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkAuthenticatedRequest)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkAuthenticatedRequest)  #118 (line in Coconut source)
 
 
-class InvalidBaseUrlException(Exception):  #119 (line in Coconut source)
+class InvalidBaseUrlException(Exception):  #133 (line in Coconut source)
     """
     data InvalidBaseUrlException = InvalidBaseUrlException String
-    """  #122 (line in Coconut source)
+    """  #136 (line in Coconut source)
 
 
-@_coconut_tco  #125 (line in Coconut source)
-def _base_url(url: str) -> Maybe[BaseUrl]:  #125 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(parseURI(url if url.lower().startswith(("http://", "https://")) else "http://" + url), (lambda uri:  #126 (line in Coconut source)
-        ((bind)(uri.uriAuthority, (lambda auth: _with_port(uri, auth, auth.uriPort[1:]))))))  #127 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def _base_url(url: str) -> Maybe[BaseUrl]:  #139 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(parseURI(url if url.lower().startswith(("http://", "https://")) else "http://" + url), (lambda uri:  #140 (line in Coconut source)
+        ((bind)(uri.uriAuthority, (lambda auth: _with_port(uri, auth, auth.uriPort[1:]))))))  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_base_url)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_base_url)  #139 (line in Coconut source)
 
 
-@_coconut_tco  #131 (line in Coconut source)
-def _with_port(uri: T.Any, auth: T.Any, port: str) -> Maybe[BaseUrl]:  #131 (line in Coconut source)
-    _coconut_where_scheme_0, _coconut_where_default_0 = (Https(), 443) if uri.uriScheme == "https:" else (Http(), 80)  #133 (line in Coconut source)
-    _coconut_where_fits_0 = auth.uriRegName and not (uri.uriQuery or uri.uriFragment or auth.uriUserInfo)  #134 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
+def _with_port(uri: T.Any, auth: T.Any, port: str) -> Maybe[BaseUrl]:  #145 (line in Coconut source)
+    _coconut_where_scheme_0, _coconut_where_default_0 = (Https(), 443) if uri.uriScheme == "https:" else (Http(), 80)  #147 (line in Coconut source)
+    _coconut_where_fits_0 = auth.uriRegName and not (  #148 (line in Coconut source)
+        uri.uriQuery or uri.uriFragment or auth.uriUserInfo)  #149 (line in Coconut source)
 
 
-    if _coconut_where_fits_0:  #132 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(BaseUrl(_coconut_where_scheme_0, auth.uriRegName, int(port or _coconut_where_default_0), uri.uriPath.rstrip("/")))  #132 (line in Coconut source)
-    return nothing  #132 (line in Coconut source)
+    if _coconut_where_fits_0:  #146 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(BaseUrl(_coconut_where_scheme_0, auth.uriRegName, int(port or _coconut_where_default_0), uri.uriPath.rstrip("/")))  #146 (line in Coconut source)
+    return nothing  #146 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_port)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_port)  #145 (line in Coconut source)
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def parseBaseUrl(url: str) -> T.Any:  #137 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def parseBaseUrl(url: str) -> T.Any:  #153 (line in Coconut source)
     """
     parseBaseUrl :: MonadThrow m => String -> m BaseUrl
     -- "https://a.com/v1", or "a.com:8080", which is http
-    """  #141 (line in Coconut source)
-    return _coconut_tail_call_of(maybe)(throwM(InvalidBaseUrlException(f"Invalid base URL: {url}")), pure, _base_url(url))  #142 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(  #158 (line in Coconut source)
+        throwM(InvalidBaseUrlException(f"Invalid base URL: {url}")),  #159 (line in Coconut source)
+        pure,  #160 (line in Coconut source)
+        _base_url(url))  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseBaseUrl)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseBaseUrl)  #153 (line in Coconut source)
 
 
-def showBaseUrl(url: BaseUrl) -> str:  #145 (line in Coconut source)
+def showBaseUrl(url: BaseUrl) -> str:  #165 (line in Coconut source)
     """
     showBaseUrl :: BaseUrl -> String
-    """  #148 (line in Coconut source)
-    name, default = ("https", 443) if url.baseUrlScheme == Https() else ("http", 80)  #149 (line in Coconut source)
-    port = "" if url.baseUrlPort == default else f":{url.baseUrlPort}"  #150 (line in Coconut source)
-    path = f"/{url.baseUrlPath.lstrip('/')}" if url.baseUrlPath else ""  #151 (line in Coconut source)
-    return f"{name}://{url.baseUrlHost}{port}{path}"  #152 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    name, default = ("https", 443) if url.baseUrlScheme == Https() else ("http", 80)  #169 (line in Coconut source)
+    port = "" if url.baseUrlPort == default else f":{url.baseUrlPort}"  #170 (line in Coconut source)
+    path = f"/{url.baseUrlPath.lstrip('/')}" if url.baseUrlPath else ""  #171 (line in Coconut source)
+    return f"{name}://{url.baseUrlHost}{port}{path}"  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showBaseUrl)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showBaseUrl)  #165 (line in Coconut source)
 
 
-__all__ = [  #155 (line in Coconut source)
-    "EmptyClient",  #156 (line in Coconut source)
-    "addHeader",  #157 (line in Coconut source)
-    "addToRequest",  #158 (line in Coconut source)
-    "appendToPath",  #159 (line in Coconut source)
-    "appendToQueryString",  #160 (line in Coconut source)
-    "basicAuthReq",  #161 (line in Coconut source)
-    "decodedAs",  #162 (line in Coconut source)
-    "defaultMakeClientRequest",  #163 (line in Coconut source)
-    "runEndpoint",  #164 (line in Coconut source)
-    "runRequestAcceptStatus",  #165 (line in Coconut source)
-    "setRequestBody",  #166 (line in Coconut source)
-    "BaseUrl",  #167 (line in Coconut source)
-    "ClientApplication",  #168 (line in Coconut source)
-    "ClientEnv",  #169 (line in Coconut source)
-    "ClientError",  #170 (line in Coconut source)
-    "ClientM",  #171 (line in Coconut source)
-    "ClientMiddleware",  #172 (line in Coconut source)
-    "ConnectionError",  #173 (line in Coconut source)
-    "DecodeFailure",  #174 (line in Coconut source)
-    "FailureResponse",  #175 (line in Coconut source)
-    "Http",  #176 (line in Coconut source)
-    "Https",  #177 (line in Coconut source)
-    "InvalidContentTypeHeader",  #178 (line in Coconut source)
-    "Request",  #179 (line in Coconut source)
-    "Response",  #180 (line in Coconut source)
-    "Scheme",  #181 (line in Coconut source)
-    "UnsupportedContentType",  #182 (line in Coconut source)
-    "client",  #183 (line in Coconut source)
-    "hoistClient",  #184 (line in Coconut source)
-    "mkClientEnv",  #185 (line in Coconut source)
-    "runClientM",  #186 (line in Coconut source)
-    "runRequest",  #187 (line in Coconut source)
-    "mkAuthenticatedRequest",  #188 (line in Coconut source)
-    "InvalidBaseUrlException",  #189 (line in Coconut source)
-    "parseBaseUrl",  #190 (line in Coconut source)
-    "showBaseUrl"]  #191 (line in Coconut source)
+__all__ = [  #175 (line in Coconut source)
+    "EmptyClient",  #176 (line in Coconut source)
+    "addHeader",  #177 (line in Coconut source)
+    "addToRequest",  #178 (line in Coconut source)
+    "appendToPath",  #179 (line in Coconut source)
+    "appendToQueryString",  #180 (line in Coconut source)
+    "basicAuthReq",  #181 (line in Coconut source)
+    "decodedAs",  #182 (line in Coconut source)
+    "defaultMakeClientRequest",  #183 (line in Coconut source)
+    "runEndpoint",  #184 (line in Coconut source)
+    "runRequestAcceptStatus",  #185 (line in Coconut source)
+    "setRequestBody",  #186 (line in Coconut source)
+    "BaseUrl",  #187 (line in Coconut source)
+    "ClientApplication",  #188 (line in Coconut source)
+    "ClientEnv",  #189 (line in Coconut source)
+    "ClientError",  #190 (line in Coconut source)
+    "ClientM",  #191 (line in Coconut source)
+    "ClientMiddleware",  #192 (line in Coconut source)
+    "ConnectionError",  #193 (line in Coconut source)
+    "DecodeFailure",  #194 (line in Coconut source)
+    "FailureResponse",  #195 (line in Coconut source)
+    "Http",  #196 (line in Coconut source)
+    "Https",  #197 (line in Coconut source)
+    "InvalidContentTypeHeader",  #198 (line in Coconut source)
+    "Request",  #199 (line in Coconut source)
+    "Response",  #200 (line in Coconut source)
+    "Scheme",  #201 (line in Coconut source)
+    "UnsupportedContentType",  #202 (line in Coconut source)
+    "client",  #203 (line in Coconut source)
+    "hoistClient",  #204 (line in Coconut source)
+    "mkClientEnv",  #205 (line in Coconut source)
+    "runClientM",  #206 (line in Coconut source)
+    "runRequest",  #207 (line in Coconut source)
+    "mkAuthenticatedRequest",  #208 (line in Coconut source)
+    "InvalidBaseUrlException",  #209 (line in Coconut source)
+    "parseBaseUrl",  #210 (line in Coconut source)
+    "showBaseUrl"]  #211 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x55b7d7a5
+# __coconut_hash__ = 0xaaf2a831
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Turtle/Options.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -115,322 +115,366 @@ from prelude.Options.Applicative import readerAbort  #13 (line in Coconut source
 from prelude.Options.Applicative import readerAsk  #13 (line in Coconut source)
 from prelude.Options.Applicative import showHelpOnEmpty  #13 (line in Coconut source)
 from prelude.Options.Applicative import showHelpOnError  #13 (line in Coconut source)
-from prelude.Options.Applicative.Builder import Mod  #17 (line in Coconut source)
-from prelude.Text.Read import readMaybe  #18 (line in Coconut source)
-from prelude.Turtle.Line import Line  #19 (line in Coconut source)
-from prelude.Turtle.Line import textToLine  #19 (line in Coconut source)
-import prelude.Options.Applicative as _O  #20 (line in Coconut source)
+from prelude.Options.Applicative.Builder import Mod  #27 (line in Coconut source)
+from prelude.Text.Read import readMaybe  #28 (line in Coconut source)
+from prelude.Turtle.Line import Line  #29 (line in Coconut source)
+from prelude.Turtle.Line import textToLine  #29 (line in Coconut source)
+import prelude.Options.Applicative as _O  #30 (line in Coconut source)
 
 
 #: newtype ArgName, which is upper case where the help is about its value
-if TYPE_CHECKING:  #24 (line in Coconut source)
-    ArgName = _coconut.TypeAliasType("ArgName", 'str')  # type: _coconut.typing.TypeAlias  #24 (line in Coconut source)
-else:  #24 (line in Coconut source)
-    ArgName = _coconut_type_alias('ArgName', 'str', _coconut.globals())  #24 (line in Coconut source)
+if TYPE_CHECKING:  #34 (line in Coconut source)
+    ArgName = _coconut.TypeAliasType("ArgName", 'str')  # type: _coconut.typing.TypeAlias  #34 (line in Coconut source)
+else:  #34 (line in Coconut source)
+    ArgName = _coconut_type_alias('ArgName', 'str', _coconut.globals())  #34 (line in Coconut source)
 
 #: newtype CommandName
-if TYPE_CHECKING:  #26 (line in Coconut source)
-    CommandName = _coconut.TypeAliasType("CommandName", 'str')  # type: _coconut.typing.TypeAlias  #26 (line in Coconut source)
-else:  #26 (line in Coconut source)
-    CommandName = _coconut_type_alias('CommandName', 'str', _coconut.globals())  #26 (line in Coconut source)
+if TYPE_CHECKING:  #36 (line in Coconut source)
+    CommandName = _coconut.TypeAliasType("CommandName", 'str')  # type: _coconut.typing.TypeAlias  #36 (line in Coconut source)
+else:  #36 (line in Coconut source)
+    CommandName = _coconut_type_alias('CommandName', 'str', _coconut.globals())  #36 (line in Coconut source)
 
 #: type ShortName = Char
-if TYPE_CHECKING:  #28 (line in Coconut source)
-    ShortName = _coconut.TypeAliasType("ShortName", 'str')  # type: _coconut.typing.TypeAlias  #28 (line in Coconut source)
-else:  #28 (line in Coconut source)
-    ShortName = _coconut_type_alias('ShortName', 'str', _coconut.globals())  #28 (line in Coconut source)
+if TYPE_CHECKING:  #38 (line in Coconut source)
+    ShortName = _coconut.TypeAliasType("ShortName", 'str')  # type: _coconut.typing.TypeAlias  #38 (line in Coconut source)
+else:  #38 (line in Coconut source)
+    ShortName = _coconut_type_alias('ShortName', 'str', _coconut.globals())  #38 (line in Coconut source)
 
 #: newtype Description
-if TYPE_CHECKING:  #30 (line in Coconut source)
-    Description = _coconut.TypeAliasType("Description", 'str')  # type: _coconut.typing.TypeAlias  #30 (line in Coconut source)
-else:  #30 (line in Coconut source)
-    Description = _coconut_type_alias('Description', 'str', _coconut.globals())  #30 (line in Coconut source)
+if TYPE_CHECKING:  #40 (line in Coconut source)
+    Description = _coconut.TypeAliasType("Description", 'str')  # type: _coconut.typing.TypeAlias  #40 (line in Coconut source)
+else:  #40 (line in Coconut source)
+    Description = _coconut_type_alias('Description', 'str', _coconut.globals())  #40 (line in Coconut source)
 
 #: newtype Header
-if TYPE_CHECKING:  #32 (line in Coconut source)
-    Header = _coconut.TypeAliasType("Header", 'str')  # type: _coconut.typing.TypeAlias  #32 (line in Coconut source)
-else:  #32 (line in Coconut source)
-    Header = _coconut_type_alias('Header', 'str', _coconut.globals())  #32 (line in Coconut source)
+if TYPE_CHECKING:  #42 (line in Coconut source)
+    Header = _coconut.TypeAliasType("Header", 'str')  # type: _coconut.typing.TypeAlias  #42 (line in Coconut source)
+else:  #42 (line in Coconut source)
+    Header = _coconut_type_alias('Header', 'str', _coconut.globals())  #42 (line in Coconut source)
 
 #: newtype Footer
-if TYPE_CHECKING:  #34 (line in Coconut source)
-    Footer = _coconut.TypeAliasType("Footer", 'str')  # type: _coconut.typing.TypeAlias  #34 (line in Coconut source)
-else:  #34 (line in Coconut source)
-    Footer = _coconut_type_alias('Footer', 'str', _coconut.globals())  #34 (line in Coconut source)
+if TYPE_CHECKING:  #44 (line in Coconut source)
+    Footer = _coconut.TypeAliasType("Footer", 'str')  # type: _coconut.typing.TypeAlias  #44 (line in Coconut source)
+else:  #44 (line in Coconut source)
+    Footer = _coconut_type_alias('Footer', 'str', _coconut.globals())  #44 (line in Coconut source)
 
 #: type Version = Text
-if TYPE_CHECKING:  #36 (line in Coconut source)
-    Version = _coconut.TypeAliasType("Version", 'str')  # type: _coconut.typing.TypeAlias  #36 (line in Coconut source)
-else:  #36 (line in Coconut source)
-    Version = _coconut_type_alias('Version', 'str', _coconut.globals())  #36 (line in Coconut source)
+if TYPE_CHECKING:  #46 (line in Coconut source)
+    Version = _coconut.TypeAliasType("Version", 'str')  # type: _coconut.typing.TypeAlias  #46 (line in Coconut source)
+else:  #46 (line in Coconut source)
+    Version = _coconut_type_alias('Version', 'str', _coconut.globals())  #46 (line in Coconut source)
 
 #: newtype HelpMessage
-if TYPE_CHECKING:  #38 (line in Coconut source)
-    HelpMessage = _coconut.TypeAliasType("HelpMessage", 'str')  # type: _coconut.typing.TypeAlias  #38 (line in Coconut source)
-else:  #38 (line in Coconut source)
-    HelpMessage = _coconut_type_alias('HelpMessage', 'str', _coconut.globals())  #38 (line in Coconut source)
+if TYPE_CHECKING:  #48 (line in Coconut source)
+    HelpMessage = _coconut.TypeAliasType("HelpMessage", 'str')  # type: _coconut.typing.TypeAlias  #48 (line in Coconut source)
+else:  #48 (line in Coconut source)
+    HelpMessage = _coconut_type_alias('HelpMessage', 'str', _coconut.globals())  #48 (line in Coconut source)
 
 
 
-_prefs = prefs((mappend)(showHelpOnError, showHelpOnEmpty))  #41 (line in Coconut source)
+_prefs = prefs((mappend)(showHelpOnError, showHelpOnEmpty))  #51 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #44 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #54 (line in Coconut source)
 
-@_coconut_tco  #44 (line in Coconut source)
-def options(desc: Description, parser: Parser[_coconut_typevar_A_0]) -> IO[_coconut_typevar_A_0]:  #44 (line in Coconut source)
+@_coconut_tco  #54 (line in Coconut source)
+def options(desc: Description, parser: Parser[_coconut_typevar_A_0]) -> IO[_coconut_typevar_A_0]:  #54 (line in Coconut source)
     """
     options :: MonadIO io => Description -> Parser a -> io a
     -- parses the program's arguments, or shows its help and exits
-    """  #48 (line in Coconut source)
-    return _coconut_tail_call_of(liftIO)(customExecParser(_prefs, _O.info(helper.__ap__(parser), header(desc))))  #49 (line in Coconut source)
+    """  #58 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)(customExecParser(_prefs, _O.info(helper.__ap__(parser), header(desc))))  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(options)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(options)  #54 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #52 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #62 (line in Coconut source)
 
-@_coconut_tco  #52 (line in Coconut source)
-def optionsExt(head: Header, foot: Footer, desc: Description, version: Version, parser: Parser[_coconut_typevar_A_1]) -> IO[_coconut_typevar_A_1]:  #52 (line in Coconut source)
+@_coconut_tco  #62 (line in Coconut source)
+def optionsExt(  #62 (line in Coconut source)
+    head: Header,  #63 (line in Coconut source)
+    foot: Footer,  #64 (line in Coconut source)
+    desc: Description,  #65 (line in Coconut source)
+    version: Version,  #66 (line in Coconut source)
+    parser: Parser[_coconut_typevar_A_1]  #67 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_1]:  #68 (line in Coconut source)
     """
     optionsExt :: MonadIO io => Header -> Footer -> Description -> Version -> Parser a -> io a
     -- with a --version too
-    """  #56 (line in Coconut source)
-    _coconut_where_version_option_0 = _O.infoOption(version, (mappend)(_O.long("version"), _O.help("Show version")))  #60 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    _coconut_where_version_option_0 = _O.infoOption(  #76 (line in Coconut source)
+        version, (mappend)(_O.long("version"), _O.help("Show version")))  #77 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(liftIO)(customExecParser(_prefs, _O.info(  #57 (line in Coconut source)
-        helper.__ap__(_coconut_where_version_option_0.__ap__(parser)), mconcat([header(head), _O.footer(foot), progDesc(desc)]))))  #58 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)(customExecParser(_prefs, _O.info(  #73 (line in Coconut source)
+        helper.__ap__(_coconut_where_version_option_0.__ap__(parser)), mconcat([header(head), _O.footer(foot), progDesc(desc)]))))  #74 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(optionsExt)  #52 (line in Coconut source)
-
-
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #63 (line in Coconut source)
-
-@_coconut_tco  #63 (line in Coconut source)
-def _reader(parse: _coconut.typing.Callable[[str], Maybe[_coconut_typevar_A_2]]) -> ReadM[_coconut_typevar_A_2]:  #63 (line in Coconut source)
-    return _coconut_tail_call_of(readerAsk.__bind__)(lambda text: _maybe_read(parse(text)))  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(optionsExt)  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reader)  #63 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #81 (line in Coconut source)
+
+@_coconut_tco  #81 (line in Coconut source)
+def _reader(parse: _coconut.typing.Callable[[str], Maybe[_coconut_typevar_A_2]]) -> ReadM[_coconut_typevar_A_2]:  #81 (line in Coconut source)
+    return _coconut_tail_call_of(readerAsk.__bind__)(lambda text: _maybe_read(parse(text)))  #82 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #67 (line in Coconut source)
-
-@_coconut_tco  #67 (line in Coconut source)
-def _maybe_read(found: Maybe[_coconut_typevar_A_3]) -> ReadM[_coconut_typevar_A_3]:  #67 (line in Coconut source)
-    if (isinstance)(found, Just):  #68 (line in Coconut source)
-        return _coconut_tail_call_of(ReadM.__pure__)(found.x)  #68 (line in Coconut source)
-    return _coconut_tail_call_of(readerAbort)(ShowHelpText(nothing))  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reader)  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_maybe_read)  #67 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #85 (line in Coconut source)
+
+@_coconut_tco  #85 (line in Coconut source)
+def _maybe_read(found: Maybe[_coconut_typevar_A_3]) -> ReadM[_coconut_typevar_A_3]:  #85 (line in Coconut source)
+    if (isinstance)(found, Just):  #88 (line in Coconut source)
+        return _coconut_tail_call_of(ReadM.__pure__)(found.x)  #87 (line in Coconut source)
+    return _coconut_tail_call_of(readerAbort)(ShowHelpText(nothing))  #89 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def _described(message: _coconut.typing.Optional[HelpMessage], *mods: Mod) -> Mod:  #71 (line in Coconut source)
-    return _coconut_tail_call_of(mconcat)([*mods, *(() if message is None else (_O.help(message),))])  #72 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #71 (line in Coconut source)
-
-
-@_coconut_tco  #75 (line in Coconut source)
-def switch(name: ArgName, short: ShortName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[bool]:  #75 (line in Coconut source)
-    """switch :: ArgName -> ShortName -> Optional HelpMessage -> Parser Bool"""  #76 (line in Coconut source)
-    return _coconut_tail_call_of(_O.switch)(_described(message, _O.long(name), _O.short(short)))  #77 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(switch)  #75 (line in Coconut source)
-
-
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #80 (line in Coconut source)
-
-@_coconut_tco  #80 (line in Coconut source)
-def opt(parse: _coconut.typing.Callable[[str], Maybe[_coconut_typevar_A_4]], name: ArgName, short: ShortName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[_coconut_typevar_A_4]:  #80 (line in Coconut source)
-    """opt :: (Text -> Maybe a) -> ArgName -> ShortName -> Optional HelpMessage -> Parser a"""  #81 (line in Coconut source)
-    return _coconut_tail_call_of(_O.option)(_reader(parse), _described(message, _O.metavar(name.upper()), _O.long(name), _O.short(short)))  #82 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(opt)  #80 (line in Coconut source)
-
-
-def _reading(typ: T.Any) -> (_coconut.typing.Callable[[str], Maybe[T.Any]]):  #85 (line in Coconut source)
-    return lambda text: readMaybe(text, typ)  #85 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reading)  #85 (line in Coconut source)
-
-
-@_coconut_tco  #88 (line in Coconut source)
-def optRead(typ: T.Any, name: ArgName, short: ShortName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[T.Any]:  #88 (line in Coconut source)
-    """optRead :: Read a => ArgName -> ShortName -> Optional HelpMessage -> Parser a -- after the type to read"""  #89 (line in Coconut source)
-    return _coconut_tail_call_of(opt)(_reading(typ), name, short, message)  #90 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(optRead)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_maybe_read)  #85 (line in Coconut source)
 
 
 @_coconut_tco  #93 (line in Coconut source)
-def optInt(name: ArgName, short: ShortName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[int]:  #93 (line in Coconut source)
-    """optInt :: ArgName -> ShortName -> Optional HelpMessage -> Parser Int"""  #94 (line in Coconut source)
-    return _coconut_tail_call_of(optRead)(int, name, short, message)  #95 (line in Coconut source)
+def _described(message: _coconut.typing.Optional[HelpMessage], *mods: Mod) -> Mod:  #93 (line in Coconut source)
+    return _coconut_tail_call_of(mconcat)([*mods, *(() if message is None else (_O.help(message),))])  #94 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #93 (line in Coconut source)
+
+
+@_coconut_tco  #97 (line in Coconut source)
+def switch(  #97 (line in Coconut source)
+    name: ArgName,  #98 (line in Coconut source)
+    short: ShortName,  #99 (line in Coconut source)
+    message: _coconut.typing.Optional[HelpMessage]=None  #100 (line in Coconut source)
+    ) -> Parser[bool]:  #101 (line in Coconut source)
+    """switch :: ArgName -> ShortName -> Optional HelpMessage -> Parser Bool"""  #102 (line in Coconut source)
+    return _coconut_tail_call_of(_O.switch)(_described(message, _O.long(name), _O.short(short)))  #103 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(switch)  #97 (line in Coconut source)
+
+
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #106 (line in Coconut source)
+
+@_coconut_tco  #106 (line in Coconut source)
+def opt(  #106 (line in Coconut source)
+    parse: _coconut.typing.Callable[[str], Maybe[_coconut_typevar_A_4]],  #107 (line in Coconut source)
+    name: ArgName,  #108 (line in Coconut source)
+    short: ShortName,  #109 (line in Coconut source)
+    message: _coconut.typing.Optional[HelpMessage]=None  #110 (line in Coconut source)
+    ) -> Parser[_coconut_typevar_A_4]:  #111 (line in Coconut source)
+    """opt :: (Text -> Maybe a) -> ArgName -> ShortName -> Optional HelpMessage -> Parser a"""  #112 (line in Coconut source)
+    return _coconut_tail_call_of(_O.option)(  #113 (line in Coconut source)
+        _reader(parse),  #114 (line in Coconut source)
+        _described(message, _O.metavar(name.upper()), _O.long(name), _O.short(short)))  #115 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(opt)  #106 (line in Coconut source)
+
+
+def _reading(typ: T.Any) -> (_coconut.typing.Callable[[str], Maybe[T.Any]]):  #119 (line in Coconut source)
+    return lambda text: readMaybe(text, typ)  #119 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reading)  #119 (line in Coconut source)
+
+
+@_coconut_tco  #122 (line in Coconut source)
+def optRead(  #122 (line in Coconut source)
+    typ: T.Any,  #123 (line in Coconut source)
+    name: ArgName,  #124 (line in Coconut source)
+    short: ShortName,  #125 (line in Coconut source)
+    message: _coconut.typing.Optional[HelpMessage]=None  #126 (line in Coconut source)
+    ) -> Parser[T.Any]:  #127 (line in Coconut source)
+    """optRead :: Read a => ArgName -> ShortName -> Optional HelpMessage -> Parser a -- after the type to read"""  #128 (line in Coconut source)
+    return _coconut_tail_call_of(opt)(_reading(typ), name, short, message)  #129 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(optRead)  #122 (line in Coconut source)
+
+
+@_coconut_tco  #132 (line in Coconut source)
+def optInt(  #132 (line in Coconut source)
+    name: ArgName,  #133 (line in Coconut source)
+    short: ShortName,  #134 (line in Coconut source)
+    message: _coconut.typing.Optional[HelpMessage]=None  #135 (line in Coconut source)
+    ) -> Parser[int]:  #136 (line in Coconut source)
+    """optInt :: ArgName -> ShortName -> Optional HelpMessage -> Parser Int"""  #137 (line in Coconut source)
+    return _coconut_tail_call_of(optRead)(int, name, short, message)  #138 (line in Coconut source)
 
 
 #: optInteger :: ArgName -> ShortName -> Optional HelpMessage -> Parser Integer
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(optInt)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(optInt)  #132 (line in Coconut source)
 
 
-optInteger = optInt  #99 (line in Coconut source)
-
-
-@_coconut_tco  #102 (line in Coconut source)
-def optDouble(name: ArgName, short: ShortName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[float]:  #102 (line in Coconut source)
-    """optDouble :: ArgName -> ShortName -> Optional HelpMessage -> Parser Double"""  #103 (line in Coconut source)
-    return _coconut_tail_call_of(optRead)(float, name, short, message)  #104 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(optDouble)  #102 (line in Coconut source)
-
-
-@_coconut_tco  #107 (line in Coconut source)
-def optText(name: ArgName, short: ShortName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[str]:  #107 (line in Coconut source)
-    """optText :: ArgName -> ShortName -> Optional HelpMessage -> Parser Text"""  #108 (line in Coconut source)
-    return _coconut_tail_call_of(opt)(Just, name, short, message)  #109 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(optText)  #107 (line in Coconut source)
-
-
-@_coconut_tco  #112 (line in Coconut source)
-def optLine(name: ArgName, short: ShortName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[Line]:  #112 (line in Coconut source)
-    """optLine :: ArgName -> ShortName -> Optional HelpMessage -> Parser Line"""  #113 (line in Coconut source)
-    return _coconut_tail_call_of(opt)(textToLine, name, short, message)  #114 (line in Coconut source)
-
-
-#: optPath :: ArgName -> ShortName -> Optional HelpMessage -> Parser FilePath
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(optLine)  #112 (line in Coconut source)
-
-
-optPath = optText  #118 (line in Coconut source)
-
-
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #121 (line in Coconut source)
-
-@_coconut_tco  #121 (line in Coconut source)
-def arg(parse: _coconut.typing.Callable[[str], Maybe[_coconut_typevar_A_5]], name: ArgName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[_coconut_typevar_A_5]:  #121 (line in Coconut source)
-    """arg :: (Text -> Maybe a) -> ArgName -> Optional HelpMessage -> Parser a"""  #122 (line in Coconut source)
-    return _coconut_tail_call_of(_O.argument)(_reader(parse), _described(message, _O.metavar(name.upper())))  #123 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arg)  #121 (line in Coconut source)
-
-
-@_coconut_tco  #126 (line in Coconut source)
-def argRead(typ: T.Any, name: ArgName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[T.Any]:  #126 (line in Coconut source)
-    """argRead :: Read a => ArgName -> Optional HelpMessage -> Parser a -- after the type to read"""  #127 (line in Coconut source)
-    return _coconut_tail_call_of(arg)(_reading(typ), name, message)  #128 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(argRead)  #126 (line in Coconut source)
-
-
-@_coconut_tco  #131 (line in Coconut source)
-def argInt(name: ArgName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[int]:  #131 (line in Coconut source)
-    """argInt :: ArgName -> Optional HelpMessage -> Parser Int"""  #132 (line in Coconut source)
-    return _coconut_tail_call_of(argRead)(int, name, message)  #133 (line in Coconut source)
-
-
-#: argInteger :: ArgName -> Optional HelpMessage -> Parser Integer
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(argInt)  #131 (line in Coconut source)
-
-
-argInteger = argInt  #137 (line in Coconut source)
-
-
-@_coconut_tco  #140 (line in Coconut source)
-def argDouble(name: ArgName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[float]:  #140 (line in Coconut source)
-    """argDouble :: ArgName -> Optional HelpMessage -> Parser Double"""  #141 (line in Coconut source)
-    return _coconut_tail_call_of(argRead)(float, name, message)  #142 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(argDouble)  #140 (line in Coconut source)
+optInteger = optInt  #142 (line in Coconut source)
 
 
 @_coconut_tco  #145 (line in Coconut source)
-def argText(name: ArgName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[str]:  #145 (line in Coconut source)
-    """argText :: ArgName -> Optional HelpMessage -> Parser Text"""  #146 (line in Coconut source)
-    return _coconut_tail_call_of(arg)(Just, name, message)  #147 (line in Coconut source)
+def optDouble(  #145 (line in Coconut source)
+    name: ArgName,  #146 (line in Coconut source)
+    short: ShortName,  #147 (line in Coconut source)
+    message: _coconut.typing.Optional[HelpMessage]=None  #148 (line in Coconut source)
+    ) -> Parser[float]:  #149 (line in Coconut source)
+    """optDouble :: ArgName -> ShortName -> Optional HelpMessage -> Parser Double"""  #150 (line in Coconut source)
+    return _coconut_tail_call_of(optRead)(float, name, short, message)  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(argText)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(optDouble)  #145 (line in Coconut source)
 
 
-@_coconut_tco  #150 (line in Coconut source)
-def argLine(name: ArgName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[Line]:  #150 (line in Coconut source)
-    """argLine :: ArgName -> Optional HelpMessage -> Parser Line"""  #151 (line in Coconut source)
-    return _coconut_tail_call_of(arg)(textToLine, name, message)  #152 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def optText(  #154 (line in Coconut source)
+    name: ArgName,  #155 (line in Coconut source)
+    short: ShortName,  #156 (line in Coconut source)
+    message: _coconut.typing.Optional[HelpMessage]=None  #157 (line in Coconut source)
+    ) -> Parser[str]:  #158 (line in Coconut source)
+    """optText :: ArgName -> ShortName -> Optional HelpMessage -> Parser Text"""  #159 (line in Coconut source)
+    return _coconut_tail_call_of(opt)(Just, name, short, message)  #160 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(optText)  #154 (line in Coconut source)
+
+
+@_coconut_tco  #163 (line in Coconut source)
+def optLine(  #163 (line in Coconut source)
+    name: ArgName,  #164 (line in Coconut source)
+    short: ShortName,  #165 (line in Coconut source)
+    message: _coconut.typing.Optional[HelpMessage]=None  #166 (line in Coconut source)
+    ) -> Parser[Line]:  #167 (line in Coconut source)
+    """optLine :: ArgName -> ShortName -> Optional HelpMessage -> Parser Line"""  #168 (line in Coconut source)
+    return _coconut_tail_call_of(opt)(textToLine, name, short, message)  #169 (line in Coconut source)
+
+
+#: optPath :: ArgName -> ShortName -> Optional HelpMessage -> Parser FilePath
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(optLine)  #163 (line in Coconut source)
+
+
+optPath = optText  #173 (line in Coconut source)
+
+
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #176 (line in Coconut source)
+
+@_coconut_tco  #176 (line in Coconut source)
+def arg(  #176 (line in Coconut source)
+    parse: _coconut.typing.Callable[[str], Maybe[_coconut_typevar_A_5]],  #177 (line in Coconut source)
+    name: ArgName,  #178 (line in Coconut source)
+    message: _coconut.typing.Optional[HelpMessage]=None  #179 (line in Coconut source)
+    ) -> Parser[_coconut_typevar_A_5]:  #180 (line in Coconut source)
+    """arg :: (Text -> Maybe a) -> ArgName -> Optional HelpMessage -> Parser a"""  #181 (line in Coconut source)
+    return _coconut_tail_call_of(_O.argument)(_reader(parse), _described(message, _O.metavar(name.upper())))  #182 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arg)  #176 (line in Coconut source)
+
+
+@_coconut_tco  #185 (line in Coconut source)
+def argRead(typ: T.Any, name: ArgName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[T.Any]:  #185 (line in Coconut source)
+    """argRead :: Read a => ArgName -> Optional HelpMessage -> Parser a -- after the type to read"""  #186 (line in Coconut source)
+    return _coconut_tail_call_of(arg)(_reading(typ), name, message)  #187 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(argRead)  #185 (line in Coconut source)
+
+
+@_coconut_tco  #190 (line in Coconut source)
+def argInt(name: ArgName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[int]:  #190 (line in Coconut source)
+    """argInt :: ArgName -> Optional HelpMessage -> Parser Int"""  #191 (line in Coconut source)
+    return _coconut_tail_call_of(argRead)(int, name, message)  #192 (line in Coconut source)
+
+
+#: argInteger :: ArgName -> Optional HelpMessage -> Parser Integer
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(argInt)  #190 (line in Coconut source)
+
+
+argInteger = argInt  #196 (line in Coconut source)
+
+
+@_coconut_tco  #199 (line in Coconut source)
+def argDouble(name: ArgName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[float]:  #199 (line in Coconut source)
+    """argDouble :: ArgName -> Optional HelpMessage -> Parser Double"""  #200 (line in Coconut source)
+    return _coconut_tail_call_of(argRead)(float, name, message)  #201 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(argDouble)  #199 (line in Coconut source)
+
+
+@_coconut_tco  #204 (line in Coconut source)
+def argText(name: ArgName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[str]:  #204 (line in Coconut source)
+    """argText :: ArgName -> Optional HelpMessage -> Parser Text"""  #205 (line in Coconut source)
+    return _coconut_tail_call_of(arg)(Just, name, message)  #206 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(argText)  #204 (line in Coconut source)
+
+
+@_coconut_tco  #209 (line in Coconut source)
+def argLine(name: ArgName, message: _coconut.typing.Optional[HelpMessage]=None) -> Parser[Line]:  #209 (line in Coconut source)
+    """argLine :: ArgName -> Optional HelpMessage -> Parser Line"""  #210 (line in Coconut source)
+    return _coconut_tail_call_of(arg)(textToLine, name, message)  #211 (line in Coconut source)
 
 
 #: argPath :: ArgName -> Optional HelpMessage -> Parser FilePath
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(argLine)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(argLine)  #209 (line in Coconut source)
 
 
-argPath = argText  #156 (line in Coconut source)
+argPath = argText  #215 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #159 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #218 (line in Coconut source)
 
-@_coconut_tco  #159 (line in Coconut source)
-def subcommand(name: CommandName, desc: Description, parser: Parser[_coconut_typevar_A_6]) -> Parser[_coconut_typevar_A_6]:  #159 (line in Coconut source)
-    """subcommand :: CommandName -> Description -> Parser a -> Parser a"""  #160 (line in Coconut source)
-    return _coconut_tail_call_of(hsubparser)((mappend)(_O.command(name, _O.info(parser, progDesc(desc))), _O.metavar(name)))  #161 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(subcommand)  #159 (line in Coconut source)
+@_coconut_tco  #218 (line in Coconut source)
+def subcommand(name: CommandName, desc: Description, parser: Parser[_coconut_typevar_A_6]) -> Parser[_coconut_typevar_A_6]:  #218 (line in Coconut source)
+    """subcommand :: CommandName -> Description -> Parser a -> Parser a"""  #219 (line in Coconut source)
+    return _coconut_tail_call_of(hsubparser)(  #220 (line in Coconut source)
+        (mappend)(_O.command(name, _O.info(parser, progDesc(desc))), _O.metavar(name)))  #221 (line in Coconut source)
 
 
-@_coconut_tco  #164 (line in Coconut source)
-def subcommandGroup(  #164 (line in Coconut source)
-    title: Description, commands: _coconut.typing.Iterable[(_coconut.typing.Tuple[CommandName, Description, Parser[T.Any]])]  #165 (line in Coconut source)
-    ) -> Parser[T.Any]:  #166 (line in Coconut source)
-    """subcommandGroup :: Description -> [(CommandName, Description, Parser a)] -> Parser a"""  #167 (line in Coconut source)
-    _coconut_where_cmds_0 = list(commands)  #173 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(subcommand)  #218 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(hsubparser)(mconcat([  #168 (line in Coconut source)
-        _O.commandGroup(title),  #169 (line in Coconut source)
-        *(_O.command(name, _O.info(parser, progDesc(desc))) for name, desc, parser in _coconut_where_cmds_0),  #170 (line in Coconut source)
-        _O.metavar(" | ".join((name for name, _, _ in _coconut_where_cmds_0)))]))  #171 (line in Coconut source)
+@_coconut_tco  #225 (line in Coconut source)
+def subcommandGroup(  #225 (line in Coconut source)
+    title: Description, commands: _coconut.typing.Iterable[(_coconut.typing.Tuple[CommandName, Description, Parser[T.Any]])]  #226 (line in Coconut source)
+    ) -> Parser[T.Any]:  #227 (line in Coconut source)
+    """subcommandGroup :: Description -> [(CommandName, Description, Parser a)] -> Parser a"""  #228 (line in Coconut source)
+    _coconut_where_cmds_0 = list(commands)  #234 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(subcommandGroup)  #164 (line in Coconut source)
+
+    return _coconut_tail_call_of(hsubparser)(mconcat([  #229 (line in Coconut source)
+        _O.commandGroup(title),  #230 (line in Coconut source)
+        *(_O.command(name, _O.info(parser, progDesc(desc))) for name, desc, parser in _coconut_where_cmds_0),  #231 (line in Coconut source)
+        _O.metavar(" | ".join((name for name, _, _ in _coconut_where_cmds_0)))]))  #232 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(subcommandGroup)  #225 (line in Coconut source)
 
 
-__all__ = [  #176 (line in Coconut source)
-    "options",  #177 (line in Coconut source)
-    "optionsExt",  #178 (line in Coconut source)
-    "switch",  #179 (line in Coconut source)
-    "opt",  #180 (line in Coconut source)
-    "optRead",  #181 (line in Coconut source)
-    "optInt",  #182 (line in Coconut source)
-    "optInteger",  #183 (line in Coconut source)
-    "optDouble",  #184 (line in Coconut source)
-    "optText",  #185 (line in Coconut source)
-    "optLine",  #186 (line in Coconut source)
-    "optPath",  #187 (line in Coconut source)
-    "arg",  #188 (line in Coconut source)
-    "argRead",  #189 (line in Coconut source)
-    "argInt",  #190 (line in Coconut source)
-    "argInteger",  #191 (line in Coconut source)
-    "argDouble",  #192 (line in Coconut source)
-    "argText",  #193 (line in Coconut source)
-    "argLine",  #194 (line in Coconut source)
-    "argPath",  #195 (line in Coconut source)
-    "subcommand",  #196 (line in Coconut source)
-    "subcommandGroup",  #197 (line in Coconut source)
-    "ArgName",  #198 (line in Coconut source)
-    "CommandName",  #199 (line in Coconut source)
-    "ShortName",  #200 (line in Coconut source)
-    "Description",  #201 (line in Coconut source)
-    "HelpMessage"]  #202 (line in Coconut source)
+__all__ = [  #237 (line in Coconut source)
+    "options",  #238 (line in Coconut source)
+    "optionsExt",  #239 (line in Coconut source)
+    "switch",  #240 (line in Coconut source)
+    "opt",  #241 (line in Coconut source)
+    "optRead",  #242 (line in Coconut source)
+    "optInt",  #243 (line in Coconut source)
+    "optInteger",  #244 (line in Coconut source)
+    "optDouble",  #245 (line in Coconut source)
+    "optText",  #246 (line in Coconut source)
+    "optLine",  #247 (line in Coconut source)
+    "optPath",  #248 (line in Coconut source)
+    "arg",  #249 (line in Coconut source)
+    "argRead",  #250 (line in Coconut source)
+    "argInt",  #251 (line in Coconut source)
+    "argInteger",  #252 (line in Coconut source)
+    "argDouble",  #253 (line in Coconut source)
+    "argText",  #254 (line in Coconut source)
+    "argLine",  #255 (line in Coconut source)
+    "argPath",  #256 (line in Coconut source)
+    "subcommand",  #257 (line in Coconut source)
+    "subcommandGroup",  #258 (line in Coconut source)
+    "ArgName",  #259 (line in Coconut source)
+    "CommandName",  #260 (line in Coconut source)
+    "ShortName",  #261 (line in Coconut source)
+    "Description",  #262 (line in Coconut source)
+    "HelpMessage"]  #263 (line in Coconut source)

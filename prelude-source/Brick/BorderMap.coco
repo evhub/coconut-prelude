@@ -9,7 +9,15 @@ from prelude.base.types import Just, Maybe
 from prelude.Brick.Types.Common import (
     Edges, Location, eBottomL, eLeftL, eRightL, eTopL, origin, zipEdges
 )  # NOQA (re-exported)
-from prelude.Data.IMap import IMap, Run, addToKeys, fromList, \insert as _insert_run, \lookup as _lookup_key, restrict
+from prelude.Data.IMap import (
+    IMap,
+    Run,
+    addToKeys,
+    fromList,
+    \insert as _insert_run,
+    \lookup as _lookup_key,
+    restrict,
+)
 from prelude.Data.IMap import empty as _no_runs, unsafeUnion as _union_runs
 
 

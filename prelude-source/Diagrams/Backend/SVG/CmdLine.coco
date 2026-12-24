@@ -17,7 +17,12 @@ from prelude.base.operators import operator <>
 from prelude.base.types import Unit
 from prelude.Control.Lens.Tuple import _1
 from prelude.Data.Active import Active
-from prelude.Diagrams.Backend.CmdLine import DiagramOpts, diagramOpts, mainWithRender, output
+from prelude.Diagrams.Backend.CmdLine import (
+    DiagramOpts,
+    diagramOpts,
+    mainWithRender,
+    output,
+)
 from prelude.Diagrams.Backend.SVG import B, SVG, renderPretty, renderSVG
 from prelude.Diagrams.Core.Types import QDiagram
 from prelude.Diagrams.TwoD.Size import mkSizeSpec2D
@@ -43,7 +48,11 @@ def mainWith(d: T.Any) -> IO[Unit] =
     --  that makes one of these, or a function to one
     """
     mainWithRender(
-        liftA2((,), diagramOpts, switch(long("pretty") <> short("p") <> help_("Pretty print the SVG output"))),
+        liftA2(
+            (,),
+            diagramOpts,
+            switch(long("pretty") <> short("p") <> help_("Pretty print the SVG output")),
+        ),
         _1 .. output,
         _render,
         d,

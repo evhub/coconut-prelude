@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4a242b75
+# __coconut_hash__ = 0xb9286a24
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Options/Applicative/Help/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -153,295 +153,312 @@ def _names(o: Option) -> T.List[str]:  #60 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_names)  #60 (line in Coconut source)
 
 
-def _describe(prefs: ParserPrefs, separator: str, show_hidden: bool, only_global: bool, o: Option) -> _Desc:  #65 (line in Coconut source)
-    """An option's names and metavar (if it's to be shown)."""  #66 (line in Coconut source)
-    _coconut_where_props_0 = o.optProps  #72 (line in Coconut source)
-    _coconut_where_names_0 = _names(o)  #73 (line in Coconut source)
-    _coconut_where_meta_0 = stringChunk(_coconut_where_props_0.propMetaVar)  #74 (line in Coconut source)
-    _coconut_where_shown_0 = stringChunk(separator.join(_coconut_where_names_0))  #75 (line in Coconut source)
-    _coconut_where_equals_0 = prefs.prefHelpLongEquals and not isEmpty(_coconut_where_meta_0) and bool(_coconut_where_names_0) and _coconut_where_names_0[-1].startswith("--")  #76 (line in Coconut source)
-    _coconut_where_desc_0 = _coconut_where_shown_0.__mappend__(stringChunk("=")).__mappend__(_coconut_where_meta_0) if _coconut_where_equals_0 else (_coconut_op_U3c_U3c_U2b_U3e_U3e)(_coconut_where_shown_0, _coconut_where_meta_0)  #77 (line in Coconut source)
+def _describe(  #65 (line in Coconut source)
+    prefs: ParserPrefs,  #66 (line in Coconut source)
+    separator: str,  #67 (line in Coconut source)
+    show_hidden: bool,  #68 (line in Coconut source)
+    only_global: bool,  #69 (line in Coconut source)
+    o: Option  #70 (line in Coconut source)
+    ) -> _Desc:  #71 (line in Coconut source)
+    """An option's names and metavar (if it's to be shown)."""  #72 (line in Coconut source)
+    _coconut_where_props_0 = o.optProps  #78 (line in Coconut source)
+    _coconut_where_names_0 = _names(o)  #79 (line in Coconut source)
+    _coconut_where_meta_0 = stringChunk(_coconut_where_props_0.propMetaVar)  #80 (line in Coconut source)
+    _coconut_where_shown_0 = stringChunk(separator.join(_coconut_where_names_0))  #81 (line in Coconut source)
+    _coconut_where_equals_0 = (  #82 (line in Coconut source)
+        prefs.prefHelpLongEquals  #83 (line in Coconut source)
+        and not isEmpty(_coconut_where_meta_0)  #84 (line in Coconut source)
+        and bool(_coconut_where_names_0) and  #85 (line in Coconut source)
+        _coconut_where_names_0[-1].startswith("--"))  #86 (line in Coconut source)
+    _coconut_where_desc_0 = (  #88 (line in Coconut source)
+        _coconut_where_shown_0.__mappend__(stringChunk("=")).__mappend__(_coconut_where_meta_0) if _coconut_where_equals_0 else (_coconut_op_U3c_U3c_U2b_U3e_U3e)(_coconut_where_shown_0, _coconut_where_meta_0))  #89 (line in Coconut source)
 
 
 # The usage line:
 
 
-    return (  #67 (line in Coconut source)
-        noChunk if only_global and not _coconut_where_props_0.propShowGlobal or (isinstance)(_coconut_where_props_0.propVisibility, Hidden) and not show_hidden  #68 (line in Coconut source)
-        else fmap((ident if (__coconut_none_coalesce_0__ := _coconut_where_props_0.propDescMod) is None else __coconut_none_coalesce_0__), _coconut_where_desc_0),  #69 (line in Coconut source)
-        min(len(_coconut_where_names_0), _ALWAYS))  #70 (line in Coconut source)
+    return (  #73 (line in Coconut source)
+        noChunk if only_global and not _coconut_where_props_0.propShowGlobal or (isinstance)(_coconut_where_props_0.propVisibility, Hidden) and not show_hidden  #74 (line in Coconut source)
+        else fmap((ident if (__coconut_none_coalesce_0__ := _coconut_where_props_0.propDescMod) is None else __coconut_none_coalesce_0__), _coconut_where_desc_0),  #75 (line in Coconut source)
+        min(len(_coconut_where_names_0), _ALWAYS))  #76 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_describe)  #65 (line in Coconut source)
 
 
-@_coconut_tco  #83 (line in Coconut source)
-def _wrap(limit: int, desc: _Desc) -> Chunk[Doc]:  #83 (line in Coconut source)
-    """A description, in parentheses if it needs them more than limit."""  #84 (line in Coconut source)
-    _coconut_where_chunk_0, _coconut_where_needs_0 = desc  #86 (line in Coconut source)
+@_coconut_tco  #98 (line in Coconut source)
+def _wrap(limit: int, desc: _Desc) -> Chunk[Doc]:  #98 (line in Coconut source)
+    """A description, in parentheses if it needs them more than limit."""  #99 (line in Coconut source)
+    _coconut_where_chunk_0, _coconut_where_needs_0 = desc  #101 (line in Coconut source)
 
 
-    if _coconut_where_needs_0 > limit:  #85 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(parens, _coconut_where_chunk_0)  #85 (line in Coconut source)
-    return _coconut_where_chunk_0  #85 (line in Coconut source)
+    if _coconut_where_needs_0 > limit:  #100 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(parens, _coconut_where_chunk_0)  #100 (line in Coconut source)
+    return _coconut_where_chunk_0  #100 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wrap)  #83 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #89 (line in Coconut source)
-    def _alternatives(descs: T.List[_Desc]) -> _Desc:  #89 (line in Coconut source)
-
-        if _coconut.isinstance(descs, _coconut.abc.Sequence) and _coconut.len(descs) == 1:  #91 (line in Coconut source)
-            desc = descs[0]  # pyright: ignore[reportGeneralTypeIssues]  #91 (line in Coconut source)
-            return desc  #91 (line in Coconut source)
-        return (reduce(_coconut_partial(chunked, altSep), map(_coconut_partial(_wrap, _MAYBE), descs), noChunk), _ALWAYS)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wrap)  #98 (line in Coconut source)
 
 
-else:  #89 (line in Coconut source)
-    @_coconut_match_params('0 descs', {"descs": 'T.List[_Desc]', "return": '_Desc'})  #89 (line in Coconut source)
-    def _alternatives(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #89 (line in Coconut source)
+if TYPE_CHECKING:  #104 (line in Coconut source)
+    def _alternatives(descs: T.List[_Desc]) -> _Desc:  #104 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #89 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #89 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #89 (line in Coconut source)
-        if not _coconut_match_check_0:  #91 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #91 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #91 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 1):  #91 (line in Coconut source)
-                    _coconut_match_set_name_desc = _coconut_match_temp_0[0]  #91 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #91 (line in Coconut source)
-                        _coconut_match_check_0 = True  #91 (line in Coconut source)
-            if _coconut_match_check_0:  #91 (line in Coconut source)
-                desc = _coconut_match_set_name_desc  #91 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #91 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _alternatives:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #91 (line in Coconut source)
-
-                return desc  #91 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #92 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("descs" in _coconut_match_kwargs)):  #92 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("descs")  #92 (line in Coconut source)
-                _coconut_match_set_name_descs = _coconut_match_temp_1  #92 (line in Coconut source)
-                if not _coconut_match_kwargs:  #92 (line in Coconut source)
-                    _coconut_match_check_0 = True  #92 (line in Coconut source)
-            if _coconut_match_check_0:  #92 (line in Coconut source)
-                descs = _coconut_match_set_name_descs  #92 (line in Coconut source)
-
-                return (reduce(_coconut_partial(chunked, altSep), map(_coconut_partial(_wrap, _MAYBE), descs), noChunk), _ALWAYS)  #92 (line in Coconut source)
+        if _coconut.isinstance(descs, _coconut.abc.Sequence) and _coconut.len(descs) == 1:  #106 (line in Coconut source)
+            desc = descs[0]  # pyright: ignore[reportGeneralTypeIssues]  #106 (line in Coconut source)
+            return desc  #106 (line in Coconut source)
+        return (  #107 (line in Coconut source)
+            reduce(_coconut_partial(chunked, altSep), map(_coconut_partial(_wrap, _MAYBE), descs), noChunk), _ALWAYS)  #108 (line in Coconut source)
 
 
+else:  #104 (line in Coconut source)
+    @_coconut_match_params('0 descs', {"descs": 'T.List[_Desc]', "return": '_Desc'})  #104 (line in Coconut source)
+    def _alternatives(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #104 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #89 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _alternatives:', _coconut_match_args, _coconut_match_kwargs)  #89 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #104 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #104 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #104 (line in Coconut source)
+        if not _coconut_match_check_0:  #106 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #106 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #106 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 1):  #106 (line in Coconut source)
+                    _coconut_match_set_name_desc = _coconut_match_temp_0[0]  #106 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #106 (line in Coconut source)
+                        _coconut_match_check_0 = True  #106 (line in Coconut source)
+            if _coconut_match_check_0:  #106 (line in Coconut source)
+                desc = _coconut_match_set_name_desc  #106 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #106 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _alternatives:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #106 (line in Coconut source)
+
+                return desc  #106 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #107 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("descs" in _coconut_match_kwargs)):  #107 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("descs")  #107 (line in Coconut source)
+                _coconut_match_set_name_descs = _coconut_match_temp_1  #107 (line in Coconut source)
+                if not _coconut_match_kwargs:  #107 (line in Coconut source)
+                    _coconut_match_check_0 = True  #107 (line in Coconut source)
+            if _coconut_match_check_0:  #107 (line in Coconut source)
+                descs = _coconut_match_set_name_descs  #107 (line in Coconut source)
+
+                return (reduce(_coconut_partial(chunked, altSep), map(_coconut_partial(_wrap, _MAYBE), descs), noChunk), _ALWAYS)  #108 (line in Coconut source)
 
 
 
-
-if TYPE_CHECKING:  #95 (line in Coconut source)
-    def _fold(prefs: ParserPrefs, tree: OptTree) -> _Desc:  #95 (line in Coconut source)
-        """The usage of a tree of described options."""  #95 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #95 (line in Coconut source)
-            if _coconut.isinstance(tree, _coconut.unhandled_data_type(Leaf, 1)[0] or Leaf) or _coconut.isinstance(tree, _coconut.unhandled_data_type(MultNode, 1)[0] or MultNode) or _coconut.isinstance(tree, _coconut.unhandled_data_type(AltNode, 2)[0] or AltNode) or _coconut.isinstance(tree, _coconut.unhandled_data_type(BindNode, 1)[0] or BindNode):  #95 (line in Coconut source)
-                pass  #95 (line in Coconut source)
-            else:  #95 (line in Coconut source)
-                _coconut.match_must_be_total(tree)  #95 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Leaf, 'Leaf', 1)  # type: _coconut_matched_fields  #98 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, MultNode, 'MultNode', 1)  # type: _coconut_matched_fields  #99 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, AltNode, 'AltNode', 2)  # type: _coconut_matched_fields  #103 (line in Coconut source)
-        _coconut_case_fields_3 = _coconut_match_fields(None, BindNode, 'BindNode', 1)  # type: _coconut_matched_fields  #106 (line in Coconut source)
-        if _coconut.isinstance(tree, Leaf):  #98 (line in Coconut source)
-            desc = _coconut.fields_of(Leaf)(tree)[0]  #98 (line in Coconut source)
-            return desc  #98 (line in Coconut source)
-        if _coconut.isinstance(tree, MultNode):  #99 (line in Coconut source)
-            _coconut_case_trees_0 = _coconut.fields_of(MultNode)(tree)[0]  #99 (line in Coconut source)
-            return (reduce((_coconut_op_U3c_U3c_U2f_U3e_U3e), map(_coconut_base_compose(_coconut_partial(_fold, prefs), (_coconut_partial(_wrap, _MAYBE), 0, False)), _coconut_case_trees_0), noChunk),  #100 (line in Coconut source)
-                _NEVER if len(_coconut_case_trees_0) == 1 else _MAYBE)  #101 (line in Coconut source)
-        if _coconut.isinstance(tree, AltNode):  #103 (line in Coconut source)
-            optional = _coconut.fields_of(AltNode)(tree)[0]  #103 (line in Coconut source)
-            _coconut_case_trees_1 = _coconut.fields_of(AltNode)(tree)[1]  #103 (line in Coconut source)
-            _coconut_where_desc_1 = _alternatives([d for d in map(_coconut_partial(_fold, prefs), _coconut_case_trees_1) if not isEmpty(d[0])])  #105 (line in Coconut source)
-            return (fmap(groupOrNestLine, fmap(brackets, _coconut_where_desc_1[0]) if optional else _wrap(_MAYBE, _coconut_where_desc_1)), _NEVER)  #104 (line in Coconut source)
-
-        if _coconut.isinstance(tree, BindNode):  #106 (line in Coconut source)
-            _coconut_case_tree_0 = _coconut.fields_of(BindNode)(tree)[0]  #106 (line in Coconut source)
-            _coconut_where_rendered_0 = _wrap(_NEVER, _fold(prefs, _coconut_case_tree_0))  #108 (line in Coconut source)
-
-
-            return ((bind)(_coconut_where_rendered_0, (lambda r: Chunk(Just(r + prefs.prefMultiSuffix)))), _NEVER)  #107 (line in Coconut source)
-
-        raise _coconut.NotImplementedError  #95 (line in Coconut source)
-else:  #95 (line in Coconut source)
-    @_coconut_match_params('2 prefs, tree', {"prefs": 'ParserPrefs', "tree": 'OptTree', "return": '_Desc'})  #95 (line in Coconut source)
-    def _fold(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #95 (line in Coconut source)
-        """The usage of a tree of described options."""  #95 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #95 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #95 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #95 (line in Coconut source)
-        if not _coconut_match_check_1:  #98 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #98 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1]  #98 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Leaf):  #98 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Leaf, 'Leaf', 1)  # type: _coconut_matched_fields  #98 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #98 (line in Coconut source)
-                        _coconut_match_set_name_desc = _coconut_match_temp_3[0]  #98 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #98 (line in Coconut source)
-                            _coconut_match_check_1 = True  #98 (line in Coconut source)
-            if _coconut_match_check_1:  #98 (line in Coconut source)
-                desc = _coconut_match_set_name_desc  #98 (line in Coconut source)
-
-                return desc  #98 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #99 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("prefs" not in _coconut_match_kwargs):  #99 (line in Coconut source)
-                _coconut_match_set_name_prefs = _coconut_match_args[0]  #99 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1]  #99 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, MultNode):  #99 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, MultNode, 'MultNode', 1)  # type: _coconut_matched_fields  #99 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #99 (line in Coconut source)
-                        _coconut_match_set_name_trees = _coconut_match_temp_5[0]  #99 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #99 (line in Coconut source)
-                            _coconut_match_check_1 = True  #99 (line in Coconut source)
-            if _coconut_match_check_1:  #99 (line in Coconut source)
-                prefs = _coconut_match_set_name_prefs  #99 (line in Coconut source)
-                trees = _coconut_match_set_name_trees  #99 (line in Coconut source)
-
-                return (reduce((_coconut_op_U3c_U3c_U2f_U3e_U3e), map(_coconut_base_compose(_coconut_partial(_fold, prefs), (_coconut_partial(_wrap, _MAYBE), 0, False)), trees), noChunk),  #100 (line in Coconut source)
-                    _NEVER if len(trees) == 1 else _MAYBE)  #101 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #103 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("prefs" not in _coconut_match_kwargs):  #103 (line in Coconut source)
-                _coconut_match_set_name_prefs = _coconut_match_args[0]  #103 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[1]  #103 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, AltNode):  #103 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, AltNode, 'AltNode', 2)  # type: _coconut_matched_fields  #103 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #103 (line in Coconut source)
-                        _coconut_match_set_name_optional = _coconut_match_temp_7[0]  #103 (line in Coconut source)
-                        _coconut_match_set_name_trees = _coconut_match_temp_7[1]  #103 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #103 (line in Coconut source)
-                            _coconut_match_check_1 = True  #103 (line in Coconut source)
-            if _coconut_match_check_1:  #103 (line in Coconut source)
-                prefs = _coconut_match_set_name_prefs  #103 (line in Coconut source)
-                optional = _coconut_match_set_name_optional  #103 (line in Coconut source)
-                trees = _coconut_match_set_name_trees  #103 (line in Coconut source)
-
-                _coconut_where_desc_1 = _alternatives([d for d in map(_coconut_partial(_fold, prefs), trees) if not isEmpty(d[0])])  #105 (line in Coconut source)
-                return (fmap(groupOrNestLine, fmap(brackets, _coconut_where_desc_1[0]) if optional else _wrap(_MAYBE, _coconut_where_desc_1)), _NEVER)  #104 (line in Coconut source)
-
-
-        if not _coconut_match_check_1:  #106 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("prefs" not in _coconut_match_kwargs):  #106 (line in Coconut source)
-                _coconut_match_set_name_prefs = _coconut_match_args[0]  #106 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[1]  #106 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, BindNode):  #106 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, BindNode, 'BindNode', 1)  # type: _coconut_matched_fields  #106 (line in Coconut source)
-                    if _coconut_match_temp_9 is not None:  #106 (line in Coconut source)
-                        _coconut_match_set_name_tree = _coconut_match_temp_9[0]  #106 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #106 (line in Coconut source)
-                            _coconut_match_check_1 = True  #106 (line in Coconut source)
-            if _coconut_match_check_1:  #106 (line in Coconut source)
-                prefs = _coconut_match_set_name_prefs  #106 (line in Coconut source)
-                tree = _coconut_match_set_name_tree  #106 (line in Coconut source)
-
-                _coconut_where_rendered_0 = _wrap(_NEVER, _fold(prefs, tree))  #108 (line in Coconut source)
-
-
-                return ((bind)(_coconut_where_rendered_0, (lambda r: Chunk(Just(r + prefs.prefMultiSuffix)))), _NEVER)  #107 (line in Coconut source)
-
-
-        if _coconut_match_check_1 is False:  #95 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _fold:', _coconut_match_args, _coconut_match_kwargs)  #95 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #104 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _alternatives:', _coconut_match_args, _coconut_match_kwargs)  #104 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #107 (line in Coconut source)
-def _usage(prefs: ParserPrefs, p: Parser, among: _coconut.typing.Callable[[OptTree], OptTree]) -> Chunk[Doc]:  #111 (line in Coconut source)
-    return _coconut_tail_call_of((_wrap))(_MAYBE,  #112 (line in Coconut source)
-        (_fold)(prefs,  #115 (line in Coconut source)
-        (among)(  #114 (line in Coconut source)
-        treeMapParser(lambda _, o: _describe(prefs, "|", False, False, o), p))))  #113 (line in Coconut source)
+if TYPE_CHECKING:  #112 (line in Coconut source)
+    def _fold(prefs: ParserPrefs, tree: OptTree) -> _Desc:  #112 (line in Coconut source)
+        """The usage of a tree of described options."""  #112 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #112 (line in Coconut source)
+            if _coconut.isinstance(tree, _coconut.unhandled_data_type(Leaf, 1)[0] or Leaf) or _coconut.isinstance(tree, _coconut.unhandled_data_type(MultNode, 1)[0] or MultNode) or _coconut.isinstance(tree, _coconut.unhandled_data_type(AltNode, 2)[0] or AltNode) or _coconut.isinstance(tree, _coconut.unhandled_data_type(BindNode, 1)[0] or BindNode):  #112 (line in Coconut source)
+                pass  #112 (line in Coconut source)
+            else:  #112 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #112 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Leaf, 'Leaf', 1)  # type: _coconut_matched_fields  #115 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, MultNode, 'MultNode', 1)  # type: _coconut_matched_fields  #116 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, AltNode, 'AltNode', 2)  # type: _coconut_matched_fields  #120 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, BindNode, 'BindNode', 1)  # type: _coconut_matched_fields  #125 (line in Coconut source)
+        if _coconut.isinstance(tree, Leaf):  #115 (line in Coconut source)
+            desc = _coconut.fields_of(Leaf)(tree)[0]  #115 (line in Coconut source)
+            return desc  #115 (line in Coconut source)
+        if _coconut.isinstance(tree, MultNode):  #116 (line in Coconut source)
+            _coconut_case_trees_0 = _coconut.fields_of(MultNode)(tree)[0]  #116 (line in Coconut source)
+            return (reduce((_coconut_op_U3c_U3c_U2f_U3e_U3e), map(_coconut_base_compose(_coconut_partial(_fold, prefs), (_coconut_partial(_wrap, _MAYBE), 0, False)), _coconut_case_trees_0), noChunk),  #117 (line in Coconut source)
+                _NEVER if len(_coconut_case_trees_0) == 1 else _MAYBE)  #118 (line in Coconut source)
+        if _coconut.isinstance(tree, AltNode):  #120 (line in Coconut source)
+            optional = _coconut.fields_of(AltNode)(tree)[0]  #120 (line in Coconut source)
+            _coconut_case_trees_1 = _coconut.fields_of(AltNode)(tree)[1]  #120 (line in Coconut source)
+            _coconut_where_desc_1 = _alternatives(  #122 (line in Coconut source)
+                [d for d in map(_coconut_partial(_fold, prefs), _coconut_case_trees_1) if not isEmpty(d[0])])  #123 (line in Coconut source)
+            return (fmap(groupOrNestLine, fmap(brackets, _coconut_where_desc_1[0]) if optional else _wrap(_MAYBE, _coconut_where_desc_1)), _NEVER)  #121 (line in Coconut source)
+
+        if _coconut.isinstance(tree, BindNode):  #125 (line in Coconut source)
+            _coconut_case_tree_0 = _coconut.fields_of(BindNode)(tree)[0]  #125 (line in Coconut source)
+            _coconut_where_rendered_0 = _wrap(_NEVER, _fold(prefs, _coconut_case_tree_0))  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_usage)  #111 (line in Coconut source)
+            return ((bind)(_coconut_where_rendered_0, (lambda r: Chunk(Just(r + prefs.prefMultiSuffix)))), _NEVER)  #126 (line in Coconut source)
+
+        raise _coconut.NotImplementedError  #112 (line in Coconut source)
+else:  #112 (line in Coconut source)
+    @_coconut_match_params('2 prefs, tree', {"prefs": 'ParserPrefs', "tree": 'OptTree', "return": '_Desc'})  #112 (line in Coconut source)
+    def _fold(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #112 (line in Coconut source)
+        """The usage of a tree of described options."""  #112 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #112 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #112 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #112 (line in Coconut source)
+        if not _coconut_match_check_1:  #115 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #115 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1]  #115 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Leaf):  #115 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Leaf, 'Leaf', 1)  # type: _coconut_matched_fields  #115 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #115 (line in Coconut source)
+                        _coconut_match_set_name_desc = _coconut_match_temp_3[0]  #115 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #115 (line in Coconut source)
+                            _coconut_match_check_1 = True  #115 (line in Coconut source)
+            if _coconut_match_check_1:  #115 (line in Coconut source)
+                desc = _coconut_match_set_name_desc  #115 (line in Coconut source)
+
+                return desc  #115 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #116 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("prefs" not in _coconut_match_kwargs):  #116 (line in Coconut source)
+                _coconut_match_set_name_prefs = _coconut_match_args[0]  #116 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1]  #116 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, MultNode):  #116 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, MultNode, 'MultNode', 1)  # type: _coconut_matched_fields  #116 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #116 (line in Coconut source)
+                        _coconut_match_set_name_trees = _coconut_match_temp_5[0]  #116 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #116 (line in Coconut source)
+                            _coconut_match_check_1 = True  #116 (line in Coconut source)
+            if _coconut_match_check_1:  #116 (line in Coconut source)
+                prefs = _coconut_match_set_name_prefs  #116 (line in Coconut source)
+                trees = _coconut_match_set_name_trees  #116 (line in Coconut source)
+
+                return (reduce((_coconut_op_U3c_U3c_U2f_U3e_U3e), map(_coconut_base_compose(_coconut_partial(_fold, prefs), (_coconut_partial(_wrap, _MAYBE), 0, False)), trees), noChunk),  #117 (line in Coconut source)
+                    _NEVER if len(trees) == 1 else _MAYBE)  #118 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #120 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("prefs" not in _coconut_match_kwargs):  #120 (line in Coconut source)
+                _coconut_match_set_name_prefs = _coconut_match_args[0]  #120 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1]  #120 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, AltNode):  #120 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, AltNode, 'AltNode', 2)  # type: _coconut_matched_fields  #120 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #120 (line in Coconut source)
+                        _coconut_match_set_name_optional = _coconut_match_temp_7[0]  #120 (line in Coconut source)
+                        _coconut_match_set_name_trees = _coconut_match_temp_7[1]  #120 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #120 (line in Coconut source)
+                            _coconut_match_check_1 = True  #120 (line in Coconut source)
+            if _coconut_match_check_1:  #120 (line in Coconut source)
+                prefs = _coconut_match_set_name_prefs  #120 (line in Coconut source)
+                optional = _coconut_match_set_name_optional  #120 (line in Coconut source)
+                trees = _coconut_match_set_name_trees  #120 (line in Coconut source)
+
+                _coconut_where_desc_1 = _alternatives(  #122 (line in Coconut source)
+                    [d for d in map(_coconut_partial(_fold, prefs), trees) if not isEmpty(d[0])])  #123 (line in Coconut source)
+                return (fmap(groupOrNestLine, fmap(brackets, _coconut_where_desc_1[0]) if optional else _wrap(_MAYBE, _coconut_where_desc_1)), _NEVER)  #121 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
-def briefDesc(prefs: ParserPrefs, p: Parser) -> Chunk[Doc]:  #120 (line in Coconut source)
+        if not _coconut_match_check_1:  #125 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("prefs" not in _coconut_match_kwargs):  #125 (line in Coconut source)
+                _coconut_match_set_name_prefs = _coconut_match_args[0]  #125 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[1]  #125 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, BindNode):  #125 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, BindNode, 'BindNode', 1)  # type: _coconut_matched_fields  #125 (line in Coconut source)
+                    if _coconut_match_temp_9 is not None:  #125 (line in Coconut source)
+                        _coconut_match_set_name_tree = _coconut_match_temp_9[0]  #125 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #125 (line in Coconut source)
+                            _coconut_match_check_1 = True  #125 (line in Coconut source)
+            if _coconut_match_check_1:  #125 (line in Coconut source)
+                prefs = _coconut_match_set_name_prefs  #125 (line in Coconut source)
+                tree = _coconut_match_set_name_tree  #125 (line in Coconut source)
+
+                _coconut_where_rendered_0 = _wrap(_NEVER, _fold(prefs, tree))  #127 (line in Coconut source)
+
+
+                return ((bind)(_coconut_where_rendered_0, (lambda r: Chunk(Just(r + prefs.prefMultiSuffix)))), _NEVER)  #126 (line in Coconut source)
+
+
+        if _coconut_match_check_1 is False:  #112 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _fold:', _coconut_match_args, _coconut_match_kwargs)  #112 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #126 (line in Coconut source)
+def _usage(prefs: ParserPrefs, p: Parser, among: _coconut.typing.Callable[[OptTree], OptTree]) -> Chunk[Doc]:  #130 (line in Coconut source)
+    return _coconut_tail_call_of((_wrap))(_MAYBE,  #131 (line in Coconut source)
+        (_fold)(prefs,  #134 (line in Coconut source)
+        (among)(  #133 (line in Coconut source)
+        treeMapParser(lambda _, o: _describe(prefs, "|", False, False, o), p))))  #132 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_usage)  #130 (line in Coconut source)
+
+
+@_coconut_tco  #139 (line in Coconut source)
+def briefDesc(prefs: ParserPrefs, p: Parser) -> Chunk[Doc]:  #139 (line in Coconut source)
     """
     briefDesc :: ParserPrefs -> Parser a -> Chunk Doc
     -- the options in the usage line
-    """  #124 (line in Coconut source)
-    return _coconut_tail_call_of(_usage)(prefs, p, ident)  #125 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    return _coconut_tail_call_of(_usage)(prefs, p, ident)  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(briefDesc)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(briefDesc)  #139 (line in Coconut source)
 
 
-@_coconut_tco  #128 (line in Coconut source)
-def missingDesc(prefs: ParserPrefs, p: Parser) -> Chunk[Doc]:  #128 (line in Coconut source)
+@_coconut_tco  #147 (line in Coconut source)
+def missingDesc(prefs: ParserPrefs, p: Parser) -> Chunk[Doc]:  #147 (line in Coconut source)
     """
     missingDesc :: ParserPrefs -> Parser a -> Chunk Doc
     -- only what's required
-    """  #132 (line in Coconut source)
-    return _coconut_tail_call_of(_usage)(prefs, p, filterOptional)  #133 (line in Coconut source)
+    """  #151 (line in Coconut source)
+    return _coconut_tail_call_of(_usage)(prefs, p, filterOptional)  #152 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(missingDesc)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(missingDesc)  #147 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def parserUsage(prefs: ParserPrefs, p: Parser, progn: str) -> Doc:  #136 (line in Coconut source)
+@_coconut_tco  #155 (line in Coconut source)
+def parserUsage(prefs: ParserPrefs, p: Parser, progn: str) -> Doc:  #155 (line in Coconut source)
     """
     parserUsage :: ParserPrefs -> Parser a -> String -> Doc
-    """  #139 (line in Coconut source)
-    _coconut_where_brief_0 = briefDesc(prefs, p)  #146 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    _coconut_where_brief_0 = briefDesc(prefs, p)  #165 (line in Coconut source)
 
 
 # The list of options:
 
 
-    return _coconut_tail_call_of(group)(  #140 (line in Coconut source)
-        hsep(  #141 (line in Coconut source)
-            ["Usage:", progn]  #142 (line in Coconut source)
-            + ([] if isEmpty(_coconut_where_brief_0) else [hangAtIfOver(9, prefs.prefBriefHangPoint, extractChunk(_coconut_where_brief_0)),])))  #143 (line in Coconut source)
+    return _coconut_tail_call_of(group)(  #159 (line in Coconut source)
+        hsep(  #160 (line in Coconut source)
+            ["Usage:", progn]  #161 (line in Coconut source)
+            + ([] if isEmpty(_coconut_where_brief_0) else [hangAtIfOver(9, prefs.prefBriefHangPoint, extractChunk(_coconut_where_brief_0)),])))  #162 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserUsage)  #136 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #152 (line in Coconut source)
-    _Row = _coconut.TypeAliasType("_Row", '(_coconut.typing.Tuple[T.Tuple[str, ...], (_coconut.typing.Tuple[Doc, Doc])])')  # type: _coconut.typing.TypeAlias  #152 (line in Coconut source)
-else:  #152 (line in Coconut source)
-    _Row = _coconut_type_alias('_Row', '(_coconut.typing.Tuple[T.Tuple[str, ...], (_coconut.typing.Tuple[Doc, Doc])])', _coconut.globals())  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserUsage)  #155 (line in Coconut source)
 
 
-
-def _option_row(prefs: ParserPrefs, only_global: bool, o: Option) -> T.List[_Row]:  #155 (line in Coconut source)
-    """An option's group, and its line in the list, if it has any help."""  #156 (line in Coconut source)
-    _coconut_where_props_1 = o.optProps  #161 (line in Coconut source)
-    _coconut_where_name_0, _coconut_where___0 = _describe(prefs, ",", True, only_global, o)  #162 (line in Coconut source)
-    _coconut_where_default_0 = noChunk if _coconut_where_props_1.propShowDefault is None else stringChunk(f"(default: {_coconut_where_props_1.propShowDefault})")  #163 (line in Coconut source)
+if TYPE_CHECKING:  #171 (line in Coconut source)
+    _Row = _coconut.TypeAliasType("_Row", '(_coconut.typing.Tuple[T.Tuple[str, ...], (_coconut.typing.Tuple[Doc, Doc])])')  # type: _coconut.typing.TypeAlias  #171 (line in Coconut source)
+else:  #171 (line in Coconut source)
+    _Row = _coconut_type_alias('_Row', '(_coconut.typing.Tuple[T.Tuple[str, ...], (_coconut.typing.Tuple[Doc, Doc])])', _coconut.globals())  #171 (line in Coconut source)
 
 
-    return ([] if  #157 (line in Coconut source)
-        isEmpty(_coconut_where_name_0) or isEmpty(_coconut_where_props_1.propHelp)  #158 (line in Coconut source)
-        else [(_coconut_where_props_1.propGroup, (extractChunk(_coconut_where_name_0), align(extractChunk((_coconut_op_U3c_U3c_U2f_U3e_U3e)(_coconut_where_props_1.propHelp, _coconut_where_default_0))))),])  #159 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_option_row)  #155 (line in Coconut source)
-
-
-def _level(groups: T.Tuple[str, ...]) -> int:  #166 (line in Coconut source)
-    return max(0, len(groups) - 1)  #166 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_level)  #166 (line in Coconut source)
+def _option_row(prefs: ParserPrefs, only_global: bool, o: Option) -> T.List[_Row]:  #174 (line in Coconut source)
+    """An option's group, and its line in the list, if it has any help."""  #175 (line in Coconut source)
+    _coconut_where_props_1 = o.optProps  #180 (line in Coconut source)
+    _coconut_where_name_0, _coconut_where___0 = _describe(prefs, ",", True, only_global, o)  #181 (line in Coconut source)
+    _coconut_where_default_0 = (  #182 (line in Coconut source)
+        noChunk  #183 (line in Coconut source)
+        if _coconut_where_props_1.propShowDefault is None  #184 (line in Coconut source)
+        else stringChunk(f"(default: {_coconut_where_props_1.propShowDefault})"))  #185 (line in Coconut source)
 
 
-def _titled(  #169 (line in Coconut source)
-    default: str, printed_and_docs: (_coconut.typing.Tuple[T.FrozenSet[str], T.Tuple[Chunk[Doc], ...]]), entry: (_coconut.typing.Tuple[T.Tuple[str, ...], Chunk[Doc]])) -> (  #170 (line in Coconut source)
-    _coconut.typing.Tuple[T.FrozenSet[str], T.Tuple[Chunk[Doc], ...]]):  #171 (line in Coconut source)
+    return ([] if  #176 (line in Coconut source)
+        isEmpty(_coconut_where_name_0) or isEmpty(_coconut_where_props_1.propHelp)  #177 (line in Coconut source)
+        else [(_coconut_where_props_1.propGroup, (extractChunk(_coconut_where_name_0), align(extractChunk((_coconut_op_U3c_U3c_U2f_U3e_U3e)(_coconut_where_props_1.propHelp, _coconut_where_default_0))))),])  #178 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_option_row)  #174 (line in Coconut source)
+
+
+def _level(groups: T.Tuple[str, ...]) -> int:  #189 (line in Coconut source)
+    return max(0, len(groups) - 1)  #189 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_level)  #189 (line in Coconut source)
+
+
+def _titled(  #192 (line in Coconut source)
+    default: str, printed_and_docs: (_coconut.typing.Tuple[T.FrozenSet[str], T.Tuple[Chunk[Doc], ...]]), entry: (_coconut.typing.Tuple[T.Tuple[str, ...], Chunk[Doc]])) -> (  #193 (line in Coconut source)
+    _coconut.typing.Tuple[T.FrozenSet[str], T.Tuple[Chunk[Doc], ...]]):  #194 (line in Coconut source)
     """
     Adds a group of options, with its title and those of the groups that it's
     in that haven't been printed yet:
@@ -451,291 +468,299 @@ def _titled(  #169 (line in Coconut source)
 
     - Inner
         --two INT    ...
-    """  #181 (line in Coconut source)
-    _coconut_where_printed_0, _coconut_where_docs_0 = printed_and_docs  #183 (line in Coconut source)
-    _coconut_where_groups_0, _coconut_where_table_0 = entry  #184 (line in Coconut source)
-    *_coconut_where_outer_0, _coconut_where_title_0 = _coconut_where_groups_0 or (default,)  #185 (line in Coconut source)
-    _coconut_where_parents_0 = [Chunk(Just(_title(i, name))) for i, name in enumerate(_coconut_where_outer_0) if name not in _coconut_where_printed_0]  #186 (line in Coconut source)
-    _coconut_where_own_0 = fmap(  #187 (line in Coconut source)
-        lambda doc:  #188 (line in Coconut source)
-            ((above)(_title(0, _coconut_where_title_0), doc) if not  #189 (line in Coconut source)
-            _coconut_where_outer_0 else indent(2 * (_level(_coconut_where_groups_0) - 1), (above)(pretty(f"- {_coconut_where_title_0}"), indent(2, doc))))  #190 (line in Coconut source)
-        , _coconut_where_table_0)  #191 (line in Coconut source)
+    """  #204 (line in Coconut source)
+    _coconut_where_printed_0, _coconut_where_docs_0 = printed_and_docs  #206 (line in Coconut source)
+    _coconut_where_groups_0, _coconut_where_table_0 = entry  #207 (line in Coconut source)
+    *_coconut_where_outer_0, _coconut_where_title_0 = _coconut_where_groups_0 or (default,)  #208 (line in Coconut source)
+    _coconut_where_parents_0 = [  #209 (line in Coconut source)
+        Chunk(Just(_title(i, name)))  #210 (line in Coconut source)
+        for i, name in enumerate(_coconut_where_outer_0)  #211 (line in Coconut source)
+        if name not in _coconut_where_printed_0]  #212 (line in Coconut source)
+    _coconut_where_own_0 = fmap(  #214 (line in Coconut source)
+        lambda doc:  #215 (line in Coconut source)
+            ((above)(_title(0, _coconut_where_title_0), doc) if not  #216 (line in Coconut source)
+            _coconut_where_outer_0 else indent(  #217 (line in Coconut source)
+                2 * (_level(_coconut_where_groups_0) - 1), (above)(pretty(f"- {_coconut_where_title_0}"), indent(2, doc))))  #218 (line in Coconut source)
+        , _coconut_where_table_0)  #220 (line in Coconut source)
 
 
-    return (_coconut_where_printed_0 | frozenset(_coconut_where_groups_0), _coconut_where_docs_0 + (vcatChunks([*_coconut_where_parents_0, _coconut_where_own_0]),))  #182 (line in Coconut source)
+    return (_coconut_where_printed_0 | frozenset(_coconut_where_groups_0), _coconut_where_docs_0 + (vcatChunks([*_coconut_where_parents_0, _coconut_where_own_0]),))  #205 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_titled)  #169 (line in Coconut source)
-
-
-@_coconut_tco  #196 (line in Coconut source)
-def _title(level: int, name: str) -> Doc:  #196 (line in Coconut source)
-    if level:  #196 (line in Coconut source)
-        return _coconut_tail_call_of(indent)(2 * (level - 1), f"- {name}")  #196 (line in Coconut source)
-    return _coconut_tail_call_of(pretty)(name)  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_titled)  #192 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_title)  #196 (line in Coconut source)
+@_coconut_tco  #225 (line in Coconut source)
+def _title(level: int, name: str) -> Doc:  #225 (line in Coconut source)
+    if level:  #226 (line in Coconut source)
+        return _coconut_tail_call_of(indent)(2 * (level - 1), f"- {name}")  #226 (line in Coconut source)
+    return _coconut_tail_call_of(pretty)(name)  #226 (line in Coconut source)
 
 
-@_coconut_tco  #199 (line in Coconut source)
-def _options_desc(only_global: bool, prefs: ParserPrefs, p: Parser) -> Chunk[Doc]:  #199 (line in Coconut source)
-    _coconut_where_default_1 = "Global options:" if only_global else "Available options:"  #201 (line in Coconut source)
-    _coconut_where_rows_0 = (  #202 (line in Coconut source)
-        (list)(  #205 (line in Coconut source)
-        (flatten)(  #204 (line in Coconut source)
-        mapParser(lambda _, o: _option_row(prefs, only_global, o), p))))  #203 (line in Coconut source)
-    _coconut_where_deepest_0 = max((_level(groups) for groups, _ in _coconut_where_rows_0), default=0)  #207 (line in Coconut source)
-    _coconut_where_tables_0 = [(  #208 (line in Coconut source)
-            groups,  #211 (line in Coconut source)
-            tabulate(prefs.prefTabulateFill, [(n, indent(2 * (_coconut_where_deepest_0 - _level(groups)), h)) for n, h in table]))  #212 (line in Coconut source)
-        for groups, table in collectby(_coconut.operator.itemgetter((0)), _coconut_where_rows_0, _coconut.operator.itemgetter((1))).items()]  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_title)  #225 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(vsepChunks)(reduce(_coconut_partial(_titled, _coconut_where_default_1), _coconut_where_tables_0, (frozenset(), ()))[1])  #200 (line in Coconut source)
+@_coconut_tco  #230 (line in Coconut source)
+def _options_desc(only_global: bool, prefs: ParserPrefs, p: Parser) -> Chunk[Doc]:  #230 (line in Coconut source)
+    _coconut_where_default_1 = "Global options:" if only_global else "Available options:"  #232 (line in Coconut source)
+    _coconut_where_rows_0 = (  #233 (line in Coconut source)
+        (list)(  #236 (line in Coconut source)
+        (flatten)(  #235 (line in Coconut source)
+        mapParser(lambda _, o: _option_row(prefs, only_global, o), p))))  #234 (line in Coconut source)
+    _coconut_where_deepest_0 = max((_level(groups) for groups, _ in _coconut_where_rows_0), default=0)  #238 (line in Coconut source)
+    _coconut_where_tables_0 = [(  #239 (line in Coconut source)
+            groups,  #242 (line in Coconut source)
+            tabulate(  #243 (line in Coconut source)
+                prefs.prefTabulateFill,  #244 (line in Coconut source)
+                [(n, indent(2 * (_coconut_where_deepest_0 - _level(groups)), h)) for n, h in table]))  #245 (line in Coconut source)
+        for groups, table in collectby(_coconut.operator.itemgetter((0)), _coconut_where_rows_0, _coconut.operator.itemgetter((1))).items()]  #248 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_options_desc)  #199 (line in Coconut source)
+
+    return _coconut_tail_call_of(vsepChunks)(reduce(_coconut_partial(_titled, _coconut_where_default_1), _coconut_where_tables_0, (frozenset(), ()))[1])  #231 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_options_desc)  #230 (line in Coconut source)
 
 
-@_coconut_tco  #218 (line in Coconut source)
-def fullDesc(prefs: ParserPrefs, p: Parser) -> Chunk[Doc]:  #218 (line in Coconut source)
+@_coconut_tco  #252 (line in Coconut source)
+def fullDesc(prefs: ParserPrefs, p: Parser) -> Chunk[Doc]:  #252 (line in Coconut source)
     """
     fullDesc :: ParserPrefs -> Parser a -> Chunk Doc
     -- the list of options
-    """  #222 (line in Coconut source)
-    return _coconut_tail_call_of(_options_desc)(False, prefs, p)  #223 (line in Coconut source)
+    """  #256 (line in Coconut source)
+    return _coconut_tail_call_of(_options_desc)(False, prefs, p)  #257 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fullDesc)  #218 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fullDesc)  #252 (line in Coconut source)
 
 
-@_coconut_tco  #226 (line in Coconut source)
-def globalDesc(prefs: ParserPrefs, p: Parser) -> Chunk[Doc]:  #226 (line in Coconut source)
+@_coconut_tco  #260 (line in Coconut source)
+def globalDesc(prefs: ParserPrefs, p: Parser) -> Chunk[Doc]:  #260 (line in Coconut source)
     """
     globalDesc :: ParserPrefs -> Parser a -> Chunk Doc
     -- the list of options, as those of a command's parent
-    """  #230 (line in Coconut source)
-    return _coconut_tail_call_of(_options_desc)(True, prefs, p)  #231 (line in Coconut source)
+    """  #264 (line in Coconut source)
+    return _coconut_tail_call_of(_options_desc)(True, prefs, p)  #265 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(globalDesc)  #226 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(globalDesc)  #260 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #234 (line in Coconut source)
-    def _commands(prefs: ParserPrefs, o: Option) -> T.List[(_coconut.typing.Tuple[_coconut.typing.Optional[str], Chunk[Doc]])]:  #234 (line in Coconut source)
+if TYPE_CHECKING:  #268 (line in Coconut source)
+    def _commands(prefs: ParserPrefs, o: Option) -> T.List[(_coconut.typing.Tuple[_coconut.typing.Optional[str], Chunk[Doc]])]:  #268 (line in Coconut source)
 
-        _coconut_case_fields_4 = _coconut_match_fields(None, Option, 'Option', 2)  # type: _coconut_matched_fields  #236 (line in Coconut source)
-        _coconut_case_fields_5 = _coconut_match_fields(None, CmdReader, 'CmdReader', 2)  # type: _coconut_matched_fields  #236 (line in Coconut source)
-        if _coconut.isinstance(o, Option) and _coconut.bool():  #236 (line in Coconut source)
-            _coconut_case_item_0 = _coconut.fields_of(Option)(o)[0]  #236 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, CmdReader)  #236 (line in Coconut source)
-            title = _coconut.fields_of(CmdReader)(_coconut_case_item_0)[0]  #236 (line in Coconut source)
-            commands = _coconut.fields_of(CmdReader)(_coconut_case_item_0)[1]  #236 (line in Coconut source)
-            return [(title,  #238 (line in Coconut source)
-                    tabulate(  #239 (line in Coconut source)
-                        prefs.prefTabulateFill,  #240 (line in Coconut source)
-                        [(pretty(name), align(extractChunk(sub.infoProgDesc))) for name, sub in commands])),]  #241 (line in Coconut source)
+        _coconut_case_fields_4 = _coconut_match_fields(None, Option, 'Option', 2)  # type: _coconut_matched_fields  #270 (line in Coconut source)
+        _coconut_case_fields_5 = _coconut_match_fields(None, CmdReader, 'CmdReader', 2)  # type: _coconut_matched_fields  #270 (line in Coconut source)
+        if _coconut.isinstance(o, Option) and _coconut.bool():  #270 (line in Coconut source)
+            _coconut_case_item_0 = _coconut.fields_of(Option)(o)[0]  #270 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, CmdReader)  #270 (line in Coconut source)
+            title = _coconut.fields_of(CmdReader)(_coconut_case_item_0)[0]  #270 (line in Coconut source)
+            commands = _coconut.fields_of(CmdReader)(_coconut_case_item_0)[1]  #270 (line in Coconut source)
+            return [(title,  #272 (line in Coconut source)
+                    tabulate(  #273 (line in Coconut source)
+                        prefs.prefTabulateFill, [  #274 (line in Coconut source)
+                            (pretty(name), align(extractChunk(sub.infoProgDesc)))  #276 (line in Coconut source)
+                            for name, sub in commands])),]  #277 (line in Coconut source)
 # (so that the commands without a title come first when there are other options)
-        return [(None, noChunk),]  #246 (line in Coconut source)
+        return [(None, noChunk),]  #283 (line in Coconut source)
 
 
-else:  #234 (line in Coconut source)
-    @_coconut_match_params('2 prefs, o', {"prefs": 'ParserPrefs', "o": 'Option', "return": 'T.List[(_coconut.typing.Tuple[_coconut.typing.Optional[str], Chunk[Doc]])]'})  #234 (line in Coconut source)
-    def _commands(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #234 (line in Coconut source)
+else:  #268 (line in Coconut source)
+    @_coconut_match_params('2 prefs, o', {"prefs": 'ParserPrefs', "o": 'Option', "return": 'T.List[(_coconut.typing.Tuple[_coconut.typing.Optional[str], Chunk[Doc]])]'})  #268 (line in Coconut source)
+    def _commands(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #268 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #234 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #234 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #268 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #268 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #234 (line in Coconut source)
-        if not _coconut_match_check_2:  #236 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("prefs" not in _coconut_match_kwargs):  #236 (line in Coconut source)
-                _coconut_match_set_name_prefs = _coconut_match_args[0]  #236 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[1]  #236 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_10, Option):  #236 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Option, 'Option', 2)  # type: _coconut_matched_fields  #236 (line in Coconut source)
-                    if _coconut_match_temp_11 is not None:  #236 (line in Coconut source)
-                        _coconut_match_temp_12 = _coconut_match_temp_11[0]  #236 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_12, CmdReader):  #236 (line in Coconut source)
-                            _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, CmdReader, 'CmdReader', 2)  # type: _coconut_matched_fields  #236 (line in Coconut source)
-                            if _coconut_match_temp_13 is not None:  #236 (line in Coconut source)
-                                _coconut_match_set_name_title = _coconut_match_temp_13[0]  #236 (line in Coconut source)
-                                _coconut_match_set_name_commands = _coconut_match_temp_13[1]  #236 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #236 (line in Coconut source)
-                                    _coconut_match_check_2 = True  #236 (line in Coconut source)
-            if _coconut_match_check_2:  #236 (line in Coconut source)
-                prefs = _coconut_match_set_name_prefs  #236 (line in Coconut source)
-                title = _coconut_match_set_name_title  #236 (line in Coconut source)
-                commands = _coconut_match_set_name_commands  #236 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #268 (line in Coconut source)
+        if not _coconut_match_check_2:  #270 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("prefs" not in _coconut_match_kwargs):  #270 (line in Coconut source)
+                _coconut_match_set_name_prefs = _coconut_match_args[0]  #270 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[1]  #270 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_10, Option):  #270 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Option, 'Option', 2)  # type: _coconut_matched_fields  #270 (line in Coconut source)
+                    if _coconut_match_temp_11 is not None:  #270 (line in Coconut source)
+                        _coconut_match_temp_12 = _coconut_match_temp_11[0]  #270 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_12, CmdReader):  #270 (line in Coconut source)
+                            _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, CmdReader, 'CmdReader', 2)  # type: _coconut_matched_fields  #270 (line in Coconut source)
+                            if _coconut_match_temp_13 is not None:  #270 (line in Coconut source)
+                                _coconut_match_set_name_title = _coconut_match_temp_13[0]  #270 (line in Coconut source)
+                                _coconut_match_set_name_commands = _coconut_match_temp_13[1]  #270 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #270 (line in Coconut source)
+                                    _coconut_match_check_2 = True  #270 (line in Coconut source)
+            if _coconut_match_check_2:  #270 (line in Coconut source)
+                prefs = _coconut_match_set_name_prefs  #270 (line in Coconut source)
+                title = _coconut_match_set_name_title  #270 (line in Coconut source)
+                commands = _coconut_match_set_name_commands  #270 (line in Coconut source)
 
-                return [(title,  #238 (line in Coconut source)
-                        tabulate(  #239 (line in Coconut source)
-                            prefs.prefTabulateFill,  #240 (line in Coconut source)
-                            [(pretty(name), align(extractChunk(sub.infoProgDesc))) for name, sub in commands])),]  #241 (line in Coconut source)
-
-
-        if not _coconut_match_check_2:  #246 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #246 (line in Coconut source)
-                if not _coconut_match_kwargs:  #246 (line in Coconut source)
-                    _coconut_match_check_2 = True  #246 (line in Coconut source)
-            if _coconut_match_check_2:  #246 (line in Coconut source)
-
-                return [(None, noChunk),]  #246 (line in Coconut source)
+                return [(title,  #272 (line in Coconut source)
+                        tabulate(  #273 (line in Coconut source)
+                            prefs.prefTabulateFill, [  #274 (line in Coconut source)
+                                (pretty(name), align(extractChunk(sub.infoProgDesc)))  #276 (line in Coconut source)
+                                for name, sub in commands])),]  #277 (line in Coconut source)
 
 
+        if not _coconut_match_check_2:  #283 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #283 (line in Coconut source)
+                if not _coconut_match_kwargs:  #283 (line in Coconut source)
+                    _coconut_match_check_2 = True  #283 (line in Coconut source)
+            if _coconut_match_check_2:  #283 (line in Coconut source)
 
-        if _coconut_match_check_2 is False:  #234 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _commands:', _coconut_match_args, _coconut_match_kwargs)  #234 (line in Coconut source)
+                return [(None, noChunk),]  #283 (line in Coconut source)
 
 
 
+        if _coconut_match_check_2 is False:  #268 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _commands:', _coconut_match_args, _coconut_match_kwargs)  #268 (line in Coconut source)
 
-def cmdDesc(prefs: ParserPrefs, p: Parser) -> T.List[(_coconut.typing.Tuple[_coconut.typing.Optional[str], Chunk[Doc]])]:  #249 (line in Coconut source)
+
+
+
+def cmdDesc(prefs: ParserPrefs, p: Parser) -> T.List[(_coconut.typing.Tuple[_coconut.typing.Optional[str], Chunk[Doc]])]:  #286 (line in Coconut source)
     """
     cmdDesc :: ParserPrefs -> Parser a -> [(Maybe String, Chunk Doc)]
     -- the title and the commands of each group of them
-    """  #253 (line in Coconut source)
-    return (  #254 (line in Coconut source)
-        (list)(  #257 (line in Coconut source)
-        (flatten)(  #256 (line in Coconut source)
-        mapParser(lambda _, o: _commands(prefs, o), p))))  #255 (line in Coconut source)
+    """  #290 (line in Coconut source)
+    return (  #291 (line in Coconut source)
+        (list)(  #294 (line in Coconut source)
+        (flatten)(  #293 (line in Coconut source)
+        mapParser(lambda _, o: _commands(prefs, o), p))))  #292 (line in Coconut source)
 
 
 # Parts of the help:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cmdDesc)  #249 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cmdDesc)  #286 (line in Coconut source)
 
 
-@_coconut_tco  #264 (line in Coconut source)
-def errorHelp(chunk: Chunk[Doc]) -> ParserHelp:  #264 (line in Coconut source)
+@_coconut_tco  #301 (line in Coconut source)
+def errorHelp(chunk: Chunk[Doc]) -> ParserHelp:  #301 (line in Coconut source)
     """
     errorHelp :: Chunk Doc -> ParserHelp
-    """  #267 (line in Coconut source)
-    return _coconut_tail_call_of(ParserHelp)(helpError=chunk)  #268 (line in Coconut source)
+    """  #304 (line in Coconut source)
+    return _coconut_tail_call_of(ParserHelp)(helpError=chunk)  #305 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorHelp)  #264 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorHelp)  #301 (line in Coconut source)
 
 
-@_coconut_tco  #271 (line in Coconut source)
-def suggestionsHelp(chunk: Chunk[Doc]) -> ParserHelp:  #271 (line in Coconut source)
+@_coconut_tco  #308 (line in Coconut source)
+def suggestionsHelp(chunk: Chunk[Doc]) -> ParserHelp:  #308 (line in Coconut source)
     """
     suggestionsHelp :: Chunk Doc -> ParserHelp
-    """  #274 (line in Coconut source)
-    return _coconut_tail_call_of(ParserHelp)(helpSuggestions=chunk)  #275 (line in Coconut source)
+    """  #311 (line in Coconut source)
+    return _coconut_tail_call_of(ParserHelp)(helpSuggestions=chunk)  #312 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(suggestionsHelp)  #271 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(suggestionsHelp)  #308 (line in Coconut source)
 
 
-@_coconut_tco  #278 (line in Coconut source)
-def headerHelp(chunk: Chunk[Doc]) -> ParserHelp:  #278 (line in Coconut source)
+@_coconut_tco  #315 (line in Coconut source)
+def headerHelp(chunk: Chunk[Doc]) -> ParserHelp:  #315 (line in Coconut source)
     """
     headerHelp :: Chunk Doc -> ParserHelp
-    """  #281 (line in Coconut source)
-    return _coconut_tail_call_of(ParserHelp)(helpHeader=chunk)  #282 (line in Coconut source)
+    """  #318 (line in Coconut source)
+    return _coconut_tail_call_of(ParserHelp)(helpHeader=chunk)  #319 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(headerHelp)  #278 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(headerHelp)  #315 (line in Coconut source)
 
 
-@_coconut_tco  #285 (line in Coconut source)
-def usageHelp(chunk: Chunk[Doc]) -> ParserHelp:  #285 (line in Coconut source)
+@_coconut_tco  #322 (line in Coconut source)
+def usageHelp(chunk: Chunk[Doc]) -> ParserHelp:  #322 (line in Coconut source)
     """
     usageHelp :: Chunk Doc -> ParserHelp
-    """  #288 (line in Coconut source)
-    return _coconut_tail_call_of(ParserHelp)(helpUsage=chunk)  #289 (line in Coconut source)
+    """  #325 (line in Coconut source)
+    return _coconut_tail_call_of(ParserHelp)(helpUsage=chunk)  #326 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(usageHelp)  #285 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(usageHelp)  #322 (line in Coconut source)
 
 
-@_coconut_tco  #292 (line in Coconut source)
-def descriptionHelp(chunk: Chunk[Doc]) -> ParserHelp:  #292 (line in Coconut source)
+@_coconut_tco  #329 (line in Coconut source)
+def descriptionHelp(chunk: Chunk[Doc]) -> ParserHelp:  #329 (line in Coconut source)
     """
     descriptionHelp :: Chunk Doc -> ParserHelp
-    """  #295 (line in Coconut source)
-    return _coconut_tail_call_of(ParserHelp)(helpDescription=chunk)  #296 (line in Coconut source)
+    """  #332 (line in Coconut source)
+    return _coconut_tail_call_of(ParserHelp)(helpDescription=chunk)  #333 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(descriptionHelp)  #292 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(descriptionHelp)  #329 (line in Coconut source)
 
 
-@_coconut_tco  #299 (line in Coconut source)
-def bodyHelp(chunk: Chunk[Doc]) -> ParserHelp:  #299 (line in Coconut source)
+@_coconut_tco  #336 (line in Coconut source)
+def bodyHelp(chunk: Chunk[Doc]) -> ParserHelp:  #336 (line in Coconut source)
     """
     bodyHelp :: Chunk Doc -> ParserHelp
-    """  #302 (line in Coconut source)
-    return _coconut_tail_call_of(ParserHelp)(helpBody=chunk)  #303 (line in Coconut source)
+    """  #339 (line in Coconut source)
+    return _coconut_tail_call_of(ParserHelp)(helpBody=chunk)  #340 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bodyHelp)  #299 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bodyHelp)  #336 (line in Coconut source)
 
 
-@_coconut_tco  #306 (line in Coconut source)
-def globalsHelp(chunk: Chunk[Doc]) -> ParserHelp:  #306 (line in Coconut source)
+@_coconut_tco  #343 (line in Coconut source)
+def globalsHelp(chunk: Chunk[Doc]) -> ParserHelp:  #343 (line in Coconut source)
     """
     globalsHelp :: Chunk Doc -> ParserHelp
-    """  #309 (line in Coconut source)
-    return _coconut_tail_call_of(ParserHelp)(helpGlobals=chunk)  #310 (line in Coconut source)
+    """  #346 (line in Coconut source)
+    return _coconut_tail_call_of(ParserHelp)(helpGlobals=chunk)  #347 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(globalsHelp)  #306 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(globalsHelp)  #343 (line in Coconut source)
 
 
-@_coconut_tco  #313 (line in Coconut source)
-def footerHelp(chunk: Chunk[Doc]) -> ParserHelp:  #313 (line in Coconut source)
+@_coconut_tco  #350 (line in Coconut source)
+def footerHelp(chunk: Chunk[Doc]) -> ParserHelp:  #350 (line in Coconut source)
     """
     footerHelp :: Chunk Doc -> ParserHelp
-    """  #316 (line in Coconut source)
-    return _coconut_tail_call_of(ParserHelp)(helpFooter=chunk)  #317 (line in Coconut source)
+    """  #353 (line in Coconut source)
+    return _coconut_tail_call_of(ParserHelp)(helpFooter=chunk)  #354 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(footerHelp)  #313 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(footerHelp)  #350 (line in Coconut source)
 
 
-@_coconut_tco  #320 (line in Coconut source)
-def parserHelp(prefs: ParserPrefs, p: Parser) -> ParserHelp:  #320 (line in Coconut source)
+@_coconut_tco  #357 (line in Coconut source)
+def parserHelp(prefs: ParserPrefs, p: Parser) -> ParserHelp:  #357 (line in Coconut source)
     """
     parserHelp :: ParserPrefs -> Parser a -> ParserHelp
     -- the options and commands
-    """  #324 (line in Coconut source)
-    _coconut_where_commands_0 = [  #326 (line in Coconut source)
-        fmap((_coconut_partial(above, pretty(("Available commands:" if title is None else title)))), vcatChunks(tables))  #327 (line in Coconut source)
-        for title, tables in collectby(_coconut.operator.itemgetter((0)), cmdDesc(prefs, p), _coconut.operator.itemgetter((1))).items()]  #328 (line in Coconut source)
+    """  #361 (line in Coconut source)
+    _coconut_where_commands_0 = [  #363 (line in Coconut source)
+        fmap((_coconut_partial(above, pretty(("Available commands:" if title is None else title)))), vcatChunks(tables))  #364 (line in Coconut source)
+        for title, tables in collectby(_coconut.operator.itemgetter((0)), cmdDesc(prefs, p), _coconut.operator.itemgetter((1))).items()]  #365 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(bodyHelp)(vsepChunks([fullDesc(prefs, p), *_coconut_where_commands_0]))  #325 (line in Coconut source)
+    return _coconut_tail_call_of(bodyHelp)(vsepChunks([fullDesc(prefs, p), *_coconut_where_commands_0]))  #362 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserHelp)  #320 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserHelp)  #357 (line in Coconut source)
 
 
-@_coconut_tco  #332 (line in Coconut source)
-def parserGlobals(prefs: ParserPrefs, p: Parser) -> ParserHelp:  #332 (line in Coconut source)
+@_coconut_tco  #369 (line in Coconut source)
+def parserGlobals(prefs: ParserPrefs, p: Parser) -> ParserHelp:  #369 (line in Coconut source)
     """
     parserGlobals :: ParserPrefs -> Parser a -> ParserHelp
-    """  #335 (line in Coconut source)
-    return _coconut_tail_call_of(globalsHelp)(globalDesc(prefs, p))  #336 (line in Coconut source)
+    """  #372 (line in Coconut source)
+    return _coconut_tail_call_of(globalsHelp)(globalDesc(prefs, p))  #373 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserGlobals)  #332 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserGlobals)  #369 (line in Coconut source)
 
 
-__all__ = [  #339 (line in Coconut source)
-    "cmdDesc",  #340 (line in Coconut source)
-    "briefDesc",  #341 (line in Coconut source)
-    "missingDesc",  #342 (line in Coconut source)
-    "fullDesc",  #343 (line in Coconut source)
-    "globalDesc",  #344 (line in Coconut source)
-    "ParserHelp",  #345 (line in Coconut source)
-    "errorHelp",  #346 (line in Coconut source)
-    "suggestionsHelp",  #347 (line in Coconut source)
-    "headerHelp",  #348 (line in Coconut source)
-    "usageHelp",  #349 (line in Coconut source)
-    "descriptionHelp",  #350 (line in Coconut source)
-    "bodyHelp",  #351 (line in Coconut source)
-    "globalsHelp",  #352 (line in Coconut source)
-    "footerHelp",  #353 (line in Coconut source)
-    "parserHelp",  #354 (line in Coconut source)
-    "parserUsage",  #355 (line in Coconut source)
-    "parserGlobals"]  #356 (line in Coconut source)
+__all__ = [  #376 (line in Coconut source)
+    "cmdDesc",  #377 (line in Coconut source)
+    "briefDesc",  #378 (line in Coconut source)
+    "missingDesc",  #379 (line in Coconut source)
+    "fullDesc",  #380 (line in Coconut source)
+    "globalDesc",  #381 (line in Coconut source)
+    "ParserHelp",  #382 (line in Coconut source)
+    "errorHelp",  #383 (line in Coconut source)
+    "suggestionsHelp",  #384 (line in Coconut source)
+    "headerHelp",  #385 (line in Coconut source)
+    "usageHelp",  #386 (line in Coconut source)
+    "descriptionHelp",  #387 (line in Coconut source)
+    "bodyHelp",  #388 (line in Coconut source)
+    "globalsHelp",  #389 (line in Coconut source)
+    "footerHelp",  #390 (line in Coconut source)
+    "parserHelp",  #391 (line in Coconut source)
+    "parserUsage",  #392 (line in Coconut source)
+    "parserGlobals"]  #393 (line in Coconut source)

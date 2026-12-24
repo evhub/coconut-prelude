@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfe5c863
+# __coconut_hash__ = 0x1491c5f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Laplace.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -154,67 +154,69 @@ class LaplaceDistribution(_coconut.typing.NamedTuple("LaplaceDistribution", [("l
 
 
     def __complQuantile__(self, p: float) -> float:  #42 (line in Coconut source)
-        return 2 * self.ldLocation - self.__quantile__(p)  #42 (line in Coconut source)
+        return (2 * self.ldLocation - self.__quantile__(p))  #43 (line in Coconut source)
 
 
-    def __mean__(self) -> float:  #44 (line in Coconut source)
-        return self.ldLocation  #44 (line in Coconut source)
+    def __mean__(self) -> float:  #46 (line in Coconut source)
+        return self.ldLocation  #46 (line in Coconut source)
 
 
-    def __variance__(self) -> float:  #46 (line in Coconut source)
-        return 2 * self.ldScale**2  #46 (line in Coconut source)
+    def __variance__(self) -> float:  #48 (line in Coconut source)
+        return 2 * self.ldScale**2  #48 (line in Coconut source)
 
 
-    def __entropy__(self) -> float:  #48 (line in Coconut source)
-        return 1 + _math.log(2 * self.ldScale)  #48 (line in Coconut source)
+    def __entropy__(self) -> float:  #50 (line in Coconut source)
+        return 1 + _math.log(2 * self.ldScale)  #50 (line in Coconut source)
 
 
-    @staticmethod  #50 (line in Coconut source)
-    @_coconut_tco  #51 (line in Coconut source)
-    def __fromSample__(xs: _coconut.typing.Sequence[float]) -> Maybe[LaplaceDistribution]:  #51 (line in Coconut source)
-        _coconut_where_m_1 = median(medianUnbiased, xs) if xs else 0.0  #53 (line in Coconut source)
+    @staticmethod  #52 (line in Coconut source)
+    @_coconut_tco  #53 (line in Coconut source)
+    def __fromSample__(xs: _coconut.typing.Sequence[float]) -> Maybe[LaplaceDistribution]:  #53 (line in Coconut source)
+        _coconut_where_m_1 = median(medianUnbiased, xs) if xs else 0.0  #55 (line in Coconut source)
 
-        if xs:  #52 (line in Coconut source)
-            return _coconut_tail_call_of(laplaceE)(_coconut_where_m_1, sampleMean([abs(x - _coconut_where_m_1) for x in xs]))  #52 (line in Coconut source)
-        return nothing  #52 (line in Coconut source)
-
-
-    @_coconut_tco  #55 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #55 (line in Coconut source)
-        return _coconut_tail_call_of(shown("laplace", *self))(d)  #55 (line in Coconut source)
+        if xs:  #54 (line in Coconut source)
+            return _coconut_tail_call_of(laplaceE)(_coconut_where_m_1, sampleMean([abs(x - _coconut_where_m_1) for x in xs]))  #54 (line in Coconut source)
+        return nothing  #54 (line in Coconut source)
 
 
+    @_coconut_tco  #57 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #57 (line in Coconut source)
+        return _coconut_tail_call_of(shown("laplace", *self))(d)  #57 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('ldLocation', 'ldScale'))  #55 (line in Coconut source)
 
-@_coconut_tco  #58 (line in Coconut source)
-def laplace(location: float, scale: float) -> LaplaceDistribution:  #58 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('ldLocation', 'ldScale'))  #57 (line in Coconut source)
+
+@_coconut_tco  #60 (line in Coconut source)
+def laplace(location: float, scale: float) -> LaplaceDistribution:  #60 (line in Coconut source)
     """
     laplace :: Double -> Double -> LaplaceDistribution
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(required)(f"laplace: scale parameter must be positive. Got {scale}", laplaceE(location, scale))  #62 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call_of(required)(  #64 (line in Coconut source)
+        f"laplace: scale parameter must be positive. Got {scale}",  #65 (line in Coconut source)
+        laplaceE(location, scale))  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(laplace)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(laplace)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def laplaceE(location: float, scale: float) -> Maybe[LaplaceDistribution]:  #65 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def laplaceE(location: float, scale: float) -> Maybe[LaplaceDistribution]:  #70 (line in Coconut source)
     """
     laplaceE :: Double -> Double -> Maybe LaplaceDistribution
-    """  #68 (line in Coconut source)
-    if scale > 0:  #69 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(LaplaceDistribution(float(location), float(scale)))  #69 (line in Coconut source)
-    return nothing  #69 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    if scale > 0:  #74 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(LaplaceDistribution(float(location), float(scale)))  #74 (line in Coconut source)
+    return nothing  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(laplaceE)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(laplaceE)  #70 (line in Coconut source)
 
 
-readable_function(laplace, 2)  #72 (line in Coconut source)
+readable_function(laplace, 2)  #77 (line in Coconut source)
 
 
-__all__ = [  #75 (line in Coconut source)
-    "LaplaceDistribution",  #76 (line in Coconut source)
-    "laplace",  #77 (line in Coconut source)
-    "laplaceE"]  #78 (line in Coconut source)
+__all__ = [  #80 (line in Coconut source)
+    "LaplaceDistribution",  #81 (line in Coconut source)
+    "laplace",  #82 (line in Coconut source)
+    "laplaceE"]  #83 (line in Coconut source)

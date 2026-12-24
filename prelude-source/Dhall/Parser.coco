@@ -90,9 +90,13 @@ data Src(start: int, end: int, source: str):
 
     def __str__(self) -> str:
         """The lines of the source that this is in, with their numbers."""
-        lines = self.source.split("\n")[self.line - 1 : self.line + self.text.count("\n")]
+        lines = self.source.split("\n")[
+            self.line - 1 : self.line + self.text.count("\n")
+        ]
         width = len(str(self.line + len(lines) - 1))
-        return "\n".join(f"{self.line + i:>{width}}│ {line}" for i, line in enumerate(lines))
+        return "\n".join(
+            f"{self.line + i:>{width}}│ {line}" for i, line in enumerate(lines)
+        )
 
 
 # Tokens:
@@ -198,7 +202,9 @@ _RESERVED = BUILTINS | {"Type", "Kind", "Sort", "True", "False"}
 
 _label = _label_with("label", (word => word not in KEYWORDS and word not in _RESERVED))
 _any_label = _label_with("any label", (word => word not in KEYWORDS))
-_any_label_or_some = _label_with("any label", (word => word not in KEYWORDS or word == "Some"))
+_any_label_or_some = _label_with(
+    "any label", (word => word not in KEYWORDS or word == "Some")
+)
 
 
 # Expressions:
@@ -213,7 +219,9 @@ _here: Parsec[(str; int)] = scanned(nothing, (text, i) => ((text, i), i))
 
 def _peek(table: T.Dict[str, Parsec[T.Any]], otherwise: Parsec[T.Any]) -> Parsec[T.Any] =
     """The parser for what starts with the next character."""
-    scanned(nothing, (text, i) => (text[i : i + 1], i)).__bind__(c => table.get(c, otherwise))
+    scanned(nothing, (text, i) => (text[i : i + 1], i)).__bind__(
+        c => table.get(c, otherwise)
+    )
 
 
 #: expr :: Parser (Expr Src Import)
@@ -274,7 +282,9 @@ async def _let() -> Parsec[Expr]:
     await _keyword("in")
     await _space
     body = await expression
-    return pure(reduce((inner, binding) => Let(*binding, inner), reversed(bindings), body))
+    return pure(
+        reduce((inner, binding) => Let(*binding, inner), reversed(bindings), body)
+    )
 
 
 @lazy
@@ -291,12 +301,18 @@ async def _binding() -> Parsec[(str; Expr?; Expr)]:
 
 
 _annotation: Parsec[Expr] = _colon.__bind__(_ => _space).__bind__(_ => expression)
-_assert: Parsec[Expr] = _token("assert", "assert").__bind__(_ => _annotation).__fmap__(Assert)
+_assert: Parsec[Expr] = (
+    _token("assert", "assert").__bind__(_ => _annotation).__fmap__(Assert)
+)
 
 
 def _is_word(word: str) -> (str, int) -> bool =
     """Whether there's just this word at an index."""
-    ((text, i) => (found => found is not None and found[0] == word)(_LABEL.match(text, i)))
+    (
+        (text, i) => (found => found is not None and found[0] == word)(
+            _LABEL.match(text, i)
+        )
+    )
 
 
 def _expression_at(text: str, start: int) -> (Parsec[Expr]; int):
@@ -379,7 +395,9 @@ def _spaced_word(word: str) -> Parsec[None]:
     return scanned(Just(f'"{word}"'), found)
 
 
-_component: Parsec[str?] = _any_label_or_some.__alt__(_symbol("'?'", r"\?").__fmap__(const(None)))
+_component: Parsec[str?] = _any_label_or_some.__alt__(
+    _symbol("'?'", r"\?").__fmap__(const(None))
+)
 _dot = _symbol("'.'", r"\.(?!/|\./)")
 
 
@@ -387,7 +405,11 @@ _dot = _symbol("'.'", r"\.(?!/|\./)")
 
 
 _OPERATOR = _re.compile(
-    r"===|≡|\?" + _AFTER_SPACE + r"|\|\||\+\+|\+" + _AFTER_SPACE + r"|#|&&|/\\|∧|//\\\\|⩓|//|⫽|\*|==|!="
+    r"===|≡|\?"
+    + _AFTER_SPACE
+    + r"|\|\||\+\+|\+"
+    + _AFTER_SPACE
+    + r"|#|&&|/\\|∧|//\\\\|⩓|//|⫽|\*|==|!="
 )
 _LEVELS: T.Dict[str, int] = {
     **{op: i for i, op in enumerate(OPERATORS)}, **{also: OPERATORS.index(op) for also, op in _unicode.items()},
@@ -421,13 +443,19 @@ def _operators(least: int, left: Expr) -> Parsec[Expr] =
     ))
 
 
-def _joined(level: int, left: Expr, right: Expr) -> Expr = _spanning(left, right, Op(OPERATORS[level], left, right))
+def _joined(level: int, left: Expr, right: Expr) -> Expr = _spanning(
+    left, right, Op(OPERATORS[level], left, right)
+)
 
 
 case def _spanning:
     """An expression from the start of one Note to the end of another."""
     type(left: Expr, right: Expr, e: Expr) -> Expr
-    case(Note(Src(start, _, text), _), Note(Src(_, end, _), _), e) = Note(Src(start, end, text), e)
+    case(
+        Note(Src(start, _, text), _),
+        Note(Src(_, end, _), _),
+        e,
+    ) = Note(Src(start, end, text), e)
     case(_, _, e) = e
 
 
@@ -451,12 +479,16 @@ def _starts_argument(text: str, start: int) -> (None; int)?:
     )
 
 
-_ARGUMENT = _re.compile(r"""["`(\[{<0-9]|''|[+-](?:[0-9]|Infinity)|\.\.?/|~/|/(?![/\\])""")
+_ARGUMENT = _re.compile(
+    r"""["`(\[{<0-9]|''|[+-](?:[0-9]|Infinity)|\.\.?/|~/|/(?![/\\])"""
+)
 
 _argument: Parsec[Expr] = scanned(nothing, _starts_argument).__bind__(_ => _operand)
 
 
-def _applied(f: Expr, args: Expr$[]) -> Expr = reduce((f, x) => _spanning(f, x, App(f, x)), args, f)
+def _applied(f: Expr, args: Expr$[]) -> Expr = reduce(
+    (f, x) => _spanning(f, x, App(f, x)), args, f
+)
 
 
 _KEYWORD_FUNCTIONS: T.Dict[str, Expr -> Expr] = {
@@ -482,13 +514,16 @@ async def _of_keyword() -> Parsec[(str; Expr)]:
 
 
 def _arguments_of(kind: str, f: Expr) -> Parsec[(str; Expr)] =
-    many(_argument).__fmap__(args => ("application", _applied(f, args)) if args else (kind, f))
+    many(_argument).__fmap__(
+        args => ("application", _applied(f, args)) if args else (kind, f)
+    )
 
 
 def _application_at(text: str, start: int) -> (Parsec[(str; Expr)]; int):
     word = _LABEL.match(text, start)
     return (
-        _of_keyword if word is not None and word[0] in ("merge", "Some", "toMap", "showConstructor")
+        _of_keyword
+        if word is not None and word[0] in ("merge", "Some", "toMap", "showConstructor")
         else _operand.__bind__(_arguments_of$("operand")),
         start,
     )
@@ -502,7 +537,12 @@ _application: Parsec[Expr] = _application_of.__fmap__(.[1])
 
 
 def _operand_at(text: str, start: int) -> (Parsec[Expr]; int) =
-    (_import if text[start : start + 1] in ("/", ".", "~") or _IMPORT_WORD.match(text, start) else _completed, start)
+    (
+        _import if text[start : start + 1] in ("/", ".", "~") or _IMPORT_WORD.match(
+            text, start
+        ) else _completed,
+        start,
+    )
 
 
 _IMPORT_WORD = _re.compile("env:|https?://|missing(?![A-Za-z0-9_/-])")
@@ -512,7 +552,9 @@ _IMPORT_WORD = _re.compile("env:|https?://|missing(?![A-Za-z0-9_/-])")
 @do
 async def _completed() -> Parsec[Expr]:
     first = await _selected
-    default = await option(None, _symbol('"::"', "::").__bind__(_ => _space).__bind__(_ => _selected))
+    default = await option(
+        None, _symbol('"::"', "::").__bind__(_ => _space).__bind__(_ => _selected)
+    )
     return pure(first if default is None else Op("::", first, default))
 
 
@@ -521,13 +563,18 @@ _operand: Parsec[Expr] = _noted(scanned(nothing, _operand_at).__bind__(ident))
 
 def _selections(e: Expr) -> Parsec[Expr] =
     """An expression with the fields after it."""
-    many(_selection).__fmap__(selections => reduce((x, select) => select(x), selections, e))
+    many(_selection).__fmap__(
+        selections => reduce((x, select) => select(x), selections, e)
+    )
 
 
 _selected: Parsec[Expr] = lazy(() => _primitive.__bind__(_selections))
 
 _selection: Parsec[Expr -> Expr] = lazy(() => _symbol("'.'", r"\.(?=(?:[ \t\r\n]|--|\{-)*[A-Za-z_`{(])").__bind__(_ => _space).__bind__(
-    _ => _peek({"{": _labels, "(": _type_selection}, _any_label.__fmap__(name => Field$(?, name)))
+    _ => _peek(
+        {"{": _labels, "(": _type_selection},
+        _any_label.__fmap__(name => Field$(?, name)),
+    )
 ))
 
 
@@ -560,7 +607,8 @@ def _separated[A](separator: Parsec[T.Any], item: Parsec[A]) -> Parsec[T.List[A]
     option(None, item.__fmap__(x => (x,))).__bind__(first => (
         pure([]) if first is None
         else \optional(separator).__bind__(found => (
-            _separated(separator, item).__fmap__(others => [*first, *others]) if found `isinstance` Just
+            _separated(separator, item).__fmap__(others => [*first, *others])
+            if found `isinstance` Just
             else pure([*first])
         ))
     ))
@@ -598,7 +646,9 @@ def _word_at(text: str, start: int) -> (Parsec[Expr]; int)?:
 
 
 _word: Parsec[Expr] = scanned(Just("expression"), _word_at).__bind__(ident)
-_quoted_variable: Parsec[Expr] = _label.__bind__(name => option(0, _index).__fmap__(index => Var(name, index)))
+_quoted_variable: Parsec[Expr] = _label.__bind__(
+    name => option(0, _index).__fmap__(index => Var(name, index))
+)
 
 
 @lazy
@@ -626,7 +676,9 @@ _NUMBER = _re.compile(rf"""
 def _natural_of(digits: str) -> int = int(digits, 0)
 
 
-_natural: Parsec[int] = _token("natural number", _NATURAL).__fmap__(m => _natural_of(m[0]))
+_natural: Parsec[int] = _token("natural number", _NATURAL).__fmap__(
+    m => _natural_of(m[0])
+)
 
 
 @lazy
@@ -652,14 +704,25 @@ def _number_of(parts: T.Dict[str, T.Any]) -> Expr | str:
             return IntegerLit(_natural_of(digits[1:]) * (-1 if digits[0] == "-" else 1))
         case {"double": digits, **_}:
             x = float(digits)
-            return "double out of bounds" if x in (float("inf"), -float("inf")) and "I" not in digits else DoubleLit(x)
+            return (
+                "double out of bounds"
+                if x in (float("inf"), -float("inf")) and "I" not in digits
+                else DoubleLit(x)
+            )
         case others:
             try:
                 found = {
                     kind: value for kind, value in (
                         ("date", _date_of(others.get("date"))),
                         ("time", _time_of(others.get("time") ?? others.get("time2"))),
-                        ("timeZone", _zone_of(others.get("zone") ?? others.get("zone2") ?? others.get("zone3"))),
+                        (
+                            "timeZone",
+                            _zone_of(
+                                others.get("zone")
+                                ?? others.get("zone2")
+                                ?? others.get("zone3")
+                            ),
+                        ),
                     ) if value is not None
                 }
             except ValueError as err:
@@ -692,7 +755,9 @@ case def _zone_of:
     case("Z" or "z") = TimeZoneLiteral(0)
     case(text):
         time = _datetime.time(*map(int, text[1:].split(":")))  # type: ignore
-        return TimeZoneLiteral((time.hour * 60 + time.minute) * (-1 if text[0] == "-" else 1))
+        return TimeZoneLiteral(
+            (time.hour * 60 + time.minute) * (-1 if text[0] == "-" else 1)
+        )
 
 
 # Text:
@@ -714,7 +779,10 @@ _ESCAPED: T.Dict[str, str] = {"b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "
 @lazy
 @do
 async def _escape() -> Parsec[str]:
-    found = await _token("escape sequence", r'\\(?:(["$\\/])|([bfnrt])|u([0-9A-Fa-f]{4})|u\{([0-9A-Fa-f]+)\})')
+    found = await _token(
+        "escape sequence",
+        r'\\(?:(["$\\/])|([bfnrt])|u([0-9A-Fa-f]{4})|u\{([0-9A-Fa-f]+)\})',
+    )
     same, control, four, braced = found.groups()
     if same is not None:
         return pure(same)
@@ -731,7 +799,9 @@ _double_quoted: Parsec[Expr] = lazy(() => (
     .__bind__(_ => many(_peek({"\\": _escape, "$": _dollar}, _plain)))
     .__bind__(parts => _token("'\"'", '"').__fmap__(_ => _text_of(parts)))
 ))
-_plain: Parsec[str] = _token("text", r"[\x20\x21\x23\x25-\x5B\x5D-\U0010FFFF]+").__fmap__(.[0])
+_plain: Parsec[str] = _token(
+    "text", r"[\x20\x21\x23\x25-\x5B\x5D-\U0010FFFF]+"
+).__fmap__(.[0])
 _dollar: Parsec[str | Expr] = _interpolation.__alt__(_token("", r"\$").__fmap__(.[0]))
 
 
@@ -744,7 +814,9 @@ async def _single_quoted() -> Parsec[Expr]:
     return pure(_text_of(_without_indent(parts)))
 
 
-_plain_lines: Parsec[str] = _token("text", r"(?:[\x20-\x23\x25\x26\x28-\U0010FFFF\t\n]|\r\n)+").__fmap__(.[0])
+_plain_lines: Parsec[str] = _token(
+    "text", r"(?:[\x20-\x23\x25\x26\x28-\U0010FFFF\t\n]|\r\n)+"
+).__fmap__(.[0])
 _quotes: Parsec[str] = _token("", r"'''|''(?=\$\{)|'(?!')").__bind__(m => (
     _token("", r"\$\{").__fmap__(.[0]) if m[0] == "''"
     else pure("''" if m[0] == "'''" else "'")
@@ -754,9 +826,15 @@ _quotes: Parsec[str] = _token("", r"'''|''(?=\$\{)|'(?!')").__bind__(m => (
 def _without_indent(parts: (str | Expr)[]) -> (str | Expr)[]:
     """The parts of a text in single quotes, without the indentation that all of its lines have."""
     # (each expression is a \0, which can't be in a text)
-    lines = "".join(part if part `isinstance` str else "\0" for part in parts).replace("\r\n", "\n").split("\n")
+    lines = (
+        "".join(part if part `isinstance` str else "\0" for part in parts)
+        .replace("\r\n", "\n")
+        .split("\n")
+    )
     indents = [
-        line[: len(line) - len(line.lstrip(" \t"))] for i, line in enumerate(lines) if line or i == len(lines) - 1
+        line[: len(line) - len(line.lstrip(" \t"))]
+        for i, line in enumerate(lines)
+        if line or i == len(lines) - 1
     ]
     indent = len(reduce(_common_start, indents))
     texts = "\n".join(line[indent:] for line in lines).split("\0")
@@ -771,7 +849,11 @@ def _common_start(x: str, y: str) -> str =
 def _text_of(parts: (str | Expr)[]) -> Expr:
     def step(done: (T.Tuple[(str; Expr), ...]; str), part: str | Expr) -> (T.Tuple[(str; Expr), ...]; str):
         chunks, before = done
-        return (chunks, before + part) if part `isinstance` str else ((*chunks, (before, part)), "")
+        return (
+            (chunks, before + part)
+            if part `isinstance` str
+            else ((*chunks, (before, part)), "")
+        )
 
     return TextLit(*reduce(step, parts, ((), "")))
 
@@ -807,7 +889,9 @@ def _separated_after[A](item: Parsec[A]) -> Parsec[T.List[A]] =
     """The rest of a record's fields, and its end."""
     (
         \optional(_comma)
-        .__bind__(more => _separated(_comma, item) if more `isinstance` Just else pure([]))
+        .__bind__(
+            more => _separated(_comma, item) if more `isinstance` Just else pure([])
+        )
         .__bind__(items => _close_brace.__fmap__(_ => items))
     )
 
@@ -826,7 +910,9 @@ async def _field_value(first: str) -> Parsec[(str; Expr)]:
         await _equals
     await _space
     value = await expression
-    return pure((first, reduce((x, name) => RecordLit({name: x}), reversed(others), value)))
+    return pure(
+        (first, reduce((x, name) => RecordLit({name: x}), reversed(others), value))
+    )
 
 
 def _with_field(fields: T.Dict[str, Expr], field: (str; Expr)) -> T.Dict[str, Expr] =
@@ -891,7 +977,15 @@ _IMPORT = _re.compile(rf"""
 """, _re.VERBOSE | _re.ASCII)
 _COMPONENT = _re.compile(r'/(?:"([^"]+)"|([^/"]+))')
 _ENV_ESCAPES: T.Dict[str, str] = {
-    '"': '"', "\\": "\\", "a": "\a", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t", "v": "\v",
+    '"': '"',
+    "\\": "\\",
+    "a": "\a",
+    "b": "\b",
+    "f": "\f",
+    "n": "\n",
+    "r": "\r",
+    "t": "\t",
+    "v": "\v",
 }
 
 
@@ -904,13 +998,21 @@ def _import_at(text: str, start: int) -> (ImportType; int)?:
         return None
     return (
         (
-            Local(parts["prefix"] ?? "", tuple(m[1] ?? m[2] for m in _COMPONENT.finditer(parts["file"])))
+            Local(
+                parts["prefix"] ?? "",
+                tuple(m[1] ?? m[2] for m in _COMPONENT.finditer(parts["file"])),
+            )
             if parts["file"]
             else Remote(
-                parts["scheme"], parts["authority"], tuple(parts["path"].split("/")[1:]) or ("",), parts["query"]
+                parts["scheme"],
+                parts["authority"],
+                tuple(parts["path"].split("/")[1:]) or ("",),
+                parts["query"],
             ) if parts["scheme"]
             else Env(parts["name"]) if parts["name"]
-            else Env(_re.sub(r"\\(.)", (m => _ENV_ESCAPES[m[1]]), parts["quoted"])) if parts["quoted"]
+            else Env(
+                _re.sub(r"\\(.)", (m => _ENV_ESCAPES[m[1]]), parts["quoted"])
+            ) if parts["quoted"]
             else Missing()
         ),
         found.end(),
@@ -929,7 +1031,9 @@ def _is_ipv6(text: str) -> bool:
 async def _import() -> Parsec[Expr]:
     tp = await scanned(Just("import"), _import_at)
     whole = (
-        tp._replace(headers=await option(None, _spaced_word("using").__bind__(_ => _operand)))
+        tp._replace(
+            headers=await option(None, _spaced_word("using").__bind__(_ => _operand))
+        )
         if tp `isinstance` Remote
         else tp
     )
@@ -942,7 +1046,9 @@ _hash: Parsec[bytes] = _symbol("hash", r"(?<=[ \t\n}])sha256:[0-9A-Fa-f]{64}(?![
     s => bytes.fromhex(s[7:])
 )
 _mode: Parsec[str] = (
-    _spaced_word("as").__bind__(_ => _token("Text, Location, or Bytes", "Text|Location|Bytes")).__fmap__(.[0])
+    _spaced_word("as")
+    .__bind__(_ => _token("Text, Location, or Bytes", "Text|Location|Bytes"))
+    .__fmap__(.[0])
 )
 
 

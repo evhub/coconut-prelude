@@ -153,7 +153,11 @@ def merge[A](e1: MaybeEvent[A], e2: MaybeEvent[A]) -> MaybeEvent[A]:
     return mergeBy(both, e1, e2)
 
 
-def mergeBy[A](resolve: (A, A) -> A, e1: MaybeEvent[A], e2: MaybeEvent[A]) -> MaybeEvent[A] =
+def mergeBy[A](
+    resolve: (A, A) -> A,
+    e1: MaybeEvent[A],
+    e2: MaybeEvent[A],
+) -> MaybeEvent[A] =
     """
     mergeBy :: (a -> a -> a) -> Event a -> Event a -> Event a
     """
@@ -165,7 +169,13 @@ case def mapMerge[A, B, C]:
     mapMerge :: (a -> c) -> (b -> c) -> (a -> b -> c) -> Event a -> Event b -> Event c
     -- a function for each way that they can happen
     """
-    type(left: A -> C, right: B -> C, both: (A, B) -> C, e1: MaybeEvent[A], e2: MaybeEvent[B]) -> MaybeEvent[C]
+    type(
+        left: A -> C,
+        right: B -> C,
+        both: (A, B) -> C,
+        e1: MaybeEvent[A],
+        e2: MaybeEvent[B],
+    ) -> MaybeEvent[C]
     case(_, _, both, Event(x), Event(y)) = Event(both(x, y))
     case(left, _, _, Event(x), NoEvent()) = Event(left(x))
     case(_, right, _, NoEvent(), Event(y)) = Event(right(y))

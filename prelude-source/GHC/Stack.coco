@@ -94,7 +94,9 @@ def _calling_frame(inside: str, start: _types.FrameType) -> _types.FrameType?:
     frame = next(
         (
             f for f in unfold(_unwind, start)
-            if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith(inside)
+            if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith(
+                inside
+            )
         ),
         None,
     )
@@ -156,12 +158,16 @@ def prettyCallStack(stack: CallStack) -> str =
     prettyCallStack :: CallStack -> String
     """
     "\n".join(
-        ["CallStack (from HasCallStack):"] + [f"  {name}, called at {prettySrcLoc(loc)}" for name, loc in stack.calls]
+        ["CallStack (from HasCallStack):"]
+        + [f"  {name}, called at {prettySrcLoc(loc)}" for name, loc in stack.calls]
     ) if stack.calls else ""
 
 
 def _current() -> T.List[str]:
-    return [f"{name} ({prettySrcLoc(loc)})" for name, loc in reversed(_stack_from(_sys._getframe(1)).calls)]
+    return [
+        f"{name} ({prettySrcLoc(loc)})"
+        for name, loc in reversed(_stack_from(_sys._getframe(1)).calls)
+    ]
 
 
 #: currentCallStack :: IO [String]

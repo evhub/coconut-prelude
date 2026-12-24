@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8cb05c3a
+# __coconut_hash__ = 0xfa8f65be
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -120,83 +120,87 @@ class Within():  #24 (line in Coconut source)
 
 
     @_coconut_tco  #35 (line in Coconut source)
-    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #35 (line in Coconut source)
-        return _coconut_tail_call_of(self.__within__)(_coconut_partial(dimap, f, g))  #35 (line in Coconut source)
-
-
-    @_coconut_tco  #37 (line in Coconut source)
-    def __first__(self) -> T.Any:  #37 (line in Coconut source)
-        return _coconut_tail_call_of(self.__within__)(first_)  #37 (line in Coconut source)
-
-
-    @_coconut_tco  #39 (line in Coconut source)
-    def __second__(self) -> T.Any:  #39 (line in Coconut source)
-        return _coconut_tail_call_of(self.__within__)(second_)  #39 (line in Coconut source)
+    def __dimap__(  #35 (line in Coconut source)
+        self,  #36 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any], T.Any],  #37 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any], T.Any]  #38 (line in Coconut source)
+        ) -> T.Any:  #39 (line in Coconut source)
+        return _coconut_tail_call_of(self.__within__)(_coconut_partial(dimap, f, g))  #39 (line in Coconut source)
 
 
     @_coconut_tco  #41 (line in Coconut source)
-    def __left__(self) -> T.Any:  #41 (line in Coconut source)
-        return _coconut_tail_call_of(self.__within__)(left_)  #41 (line in Coconut source)
+    def __first__(self) -> T.Any:  #41 (line in Coconut source)
+        return _coconut_tail_call_of(self.__within__)(first_)  #41 (line in Coconut source)
 
 
     @_coconut_tco  #43 (line in Coconut source)
-    def __right__(self) -> T.Any:  #43 (line in Coconut source)
-        return _coconut_tail_call_of(self.__within__)(right_)  #43 (line in Coconut source)
+    def __second__(self) -> T.Any:  #43 (line in Coconut source)
+        return _coconut_tail_call_of(self.__within__)(second_)  #43 (line in Coconut source)
 
 
     @_coconut_tco  #45 (line in Coconut source)
-    def __closed__(self) -> T.Any:  #45 (line in Coconut source)
-        return _coconut_tail_call_of(self.__within__)(closed)  #45 (line in Coconut source)
+    def __left__(self) -> T.Any:  #45 (line in Coconut source)
+        return _coconut_tail_call_of(self.__within__)(left_)  #45 (line in Coconut source)
 
 
     @_coconut_tco  #47 (line in Coconut source)
-    def __map__(self) -> T.Any:  #47 (line in Coconut source)
-        return _coconut_tail_call_of(self.__within__)(map_)  #47 (line in Coconut source)
+    def __right__(self) -> T.Any:  #47 (line in Coconut source)
+        return _coconut_tail_call_of(self.__within__)(right_)  #47 (line in Coconut source)
 
 
     @_coconut_tco  #49 (line in Coconut source)
-    def __wander__(self, trav: T.Any) -> T.Any:  #49 (line in Coconut source)
-        return _coconut_tail_call_of(self.__within__)(_coconut_partial(wander, trav))  #49 (line in Coconut source)
+    def __closed__(self) -> T.Any:  #49 (line in Coconut source)
+        return _coconut_tail_call_of(self.__within__)(closed)  #49 (line in Coconut source)
 
 
     @_coconut_tco  #51 (line in Coconut source)
-    def __unfirst__(self) -> T.Any:  #51 (line in Coconut source)
-        return _coconut_tail_call_of(self.__within__)(unfirst)  #51 (line in Coconut source)
+    def __map__(self) -> T.Any:  #51 (line in Coconut source)
+        return _coconut_tail_call_of(self.__within__)(map_)  #51 (line in Coconut source)
 
 
     @_coconut_tco  #53 (line in Coconut source)
-    def __unsecond__(self) -> T.Any:  #53 (line in Coconut source)
-        return _coconut_tail_call_of(self.__within__)(unsecond)  #53 (line in Coconut source)
+    def __wander__(self, trav: T.Any) -> T.Any:  #53 (line in Coconut source)
+        return _coconut_tail_call_of(self.__within__)(_coconut_partial(wander, trav))  #53 (line in Coconut source)
 
 
     @_coconut_tco  #55 (line in Coconut source)
-    def __unleft__(self) -> T.Any:  #55 (line in Coconut source)
-        return _coconut_tail_call_of(self.__within__)(unleft)  #55 (line in Coconut source)
+    def __unfirst__(self) -> T.Any:  #55 (line in Coconut source)
+        return _coconut_tail_call_of(self.__within__)(unfirst)  #55 (line in Coconut source)
 
 
     @_coconut_tco  #57 (line in Coconut source)
-    def __unright__(self) -> T.Any:  #57 (line in Coconut source)
-        return _coconut_tail_call_of(self.__within__)(unright)  #57 (line in Coconut source)
+    def __unsecond__(self) -> T.Any:  #57 (line in Coconut source)
+        return _coconut_tail_call_of(self.__within__)(unsecond)  #57 (line in Coconut source)
 
 
     @_coconut_tco  #59 (line in Coconut source)
-    def __loop__(self) -> T.Any:  #59 (line in Coconut source)
-        return _coconut_tail_call_of(self.__unfirst__)()  #59 (line in Coconut source)
+    def __unleft__(self) -> T.Any:  #59 (line in Coconut source)
+        return _coconut_tail_call_of(self.__within__)(unleft)  #59 (line in Coconut source)
+
+
+    @_coconut_tco  #61 (line in Coconut source)
+    def __unright__(self) -> T.Any:  #61 (line in Coconut source)
+        return _coconut_tail_call_of(self.__within__)(unright)  #61 (line in Coconut source)
+
+
+    @_coconut_tco  #63 (line in Coconut source)
+    def __loop__(self) -> T.Any:  #63 (line in Coconut source)
+        return _coconut_tail_call_of(self.__unfirst__)()  #63 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #59 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #63 (line in Coconut source)
 
-class Rmapped():  #62 (line in Coconut source)
-    """Base class that makes a Profunctor a Functor in its output."""  #63 (line in Coconut source)
-    __slots__ = ()  #64 (line in Coconut source)
+class Rmapped():  #66 (line in Coconut source)
+    """Base class that makes a Profunctor a Functor in its output."""  #67 (line in Coconut source)
+    __slots__ = ()  #68 (line in Coconut source)
 
-    @_coconut_tco  #66 (line in Coconut source)
-    def __fmap__(self, g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #66 (line in Coconut source)
-        return _coconut_tail_call_of(dimap)(ident, g, self)  #66 (line in Coconut source)
+    @_coconut_tco  #70 (line in Coconut source)
+    def __fmap__(self, g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #70 (line in Coconut source)
+        return _coconut_tail_call_of(dimap)(ident, g, self)  #70 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #66 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #70 (line in Coconut source)
 
-__all__ = ["Within", "Rmapped"]  #69 (line in Coconut source)
+__all__ = ["Within", "Rmapped"]  #73 (line in Coconut source)

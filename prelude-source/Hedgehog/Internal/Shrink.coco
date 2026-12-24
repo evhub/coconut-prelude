@@ -34,7 +34,9 @@ case def towards:
     case(destination, x if destination == x) = []
     # (so that a bool or a bit only has one thing to try)
     case(0, 1) = [0]
-    case(destination, x) = consNub(destination, [x - h for h in halves(quot(x, 2) - quot(destination, 2))])
+    case(destination, x) = consNub(
+        destination, [x - h for h in halves(quot(x, 2) - quot(destination, 2))]
+    )
 
 
 def towardsFloat(destination: float, x: float) -> float$[] =
@@ -42,7 +44,9 @@ def towardsFloat(destination: float, x: float) -> float$[] =
     towardsFloat :: RealFloat a => a -> a -> [a]
     """
     [] if destination == x else (
-        iterate((./2), x - destination) |> map$(d => x - d) |> takewhile$(y => y != x and _math.isfinite(y))
+        iterate((./2), x - destination)
+        |> map$(d => x - d)
+        |> takewhile$(y => y != x and _math.isfinite(y))
     )
 
 

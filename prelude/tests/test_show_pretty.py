@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7f3cbdda
+# __coconut_hash__ = 0x69fd2e08
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_show_pretty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -186,55 +186,67 @@ else:  #14 (line in Coconut source)
 
 def test_reify():  #19 (line in Coconut source)
     assert reify([1, -2]) == Just(List([Integer("1"), Neg(Integer("2"))]))  #20 (line in Coconut source)
-    assert reify((1, "a\"b", 2.5)) == Just(Tuple([Integer("1"), String('"a\\"b"'), Float("2.5")]))  #21 (line in Coconut source)
-    assert reify(Just(Just(3))) == Just(Con("Just", [Con("Just", [Integer("3"),]),]))  #22 (line in Coconut source)
-    assert reify(()) == Just(Tuple([]))  #23 (line in Coconut source)
-    assert reify(Fraction(1, 2)) == Just(Ratio(Integer("1"), Integer("2")))  #24 (line in Coconut source)
-    assert reify(date(2020, 1, 2)) == Just(  #25 (line in Coconut source)
-        Con("datetime.date", [Tuple([Integer("2020"), Integer("1"), Integer("2")]),]))  #26 (line in Coconut source)
-    assert parseValue("[2020-01-02, 08:30:21, [t|x|]]") == Just(  #28 (line in Coconut source)
-        List([Date("2020-01-02"), Time("08:30:21"), Quote("[t|x|]")]))  #29 (line in Coconut source)
-    assert reify({1: "a"}) == Just(Con("fromList", [List([Tuple([Integer("1"), String('"a"')]),]),]))  #31 (line in Coconut source)
-    assert parseValue("P {a = 1, b = -2.0e-3}") == Just(Rec("P", [("a", Integer("1")), ("b", Neg(Float("2.0e-3")))]))  #32 (line in Coconut source)
-    assert parseValue("1 :| [2] `on` 3") == Just(  #33 (line in Coconut source)
-        InfixCons(Integer("1"), [(":|", List([Integer("2"),])), ("`on`", Integer("3"))]))  #34 (line in Coconut source)
-    assert parseValue("(:|) 'x' '\\''") == Just(Con("(:|)", [Char("'x'"), Char("'\\''")]))  #36 (line in Coconut source)
-    assert parseValue("<function>") == Just(Con("<function>", []))  #37 (line in Coconut source)
-    assert [parseValue(s) for s in ["", "(1", "a =", "1,2", "]"]] == [nothing,] * 5  #38 (line in Coconut source)
+    assert reify((1, "a\"b", 2.5)) == Just(  #21 (line in Coconut source)
+        Tuple([Integer("1"), String('"a\\"b"'), Float("2.5")]))  #22 (line in Coconut source)
+    assert reify(Just(Just(3))) == Just(Con("Just", [Con("Just", [Integer("3"),]),]))  #24 (line in Coconut source)
+    assert reify(()) == Just(Tuple([]))  #25 (line in Coconut source)
+    assert reify(Fraction(1, 2)) == Just(Ratio(Integer("1"), Integer("2")))  #26 (line in Coconut source)
+    assert reify(date(2020, 1, 2)) == Just(  #27 (line in Coconut source)
+        Con("datetime.date", [Tuple([Integer("2020"), Integer("1"), Integer("2")]),]))  #28 (line in Coconut source)
+    assert parseValue("[2020-01-02, 08:30:21, [t|x|]]") == Just(  #30 (line in Coconut source)
+        List([Date("2020-01-02"), Time("08:30:21"), Quote("[t|x|]")]))  #31 (line in Coconut source)
+    assert reify({1: "a"}) == Just(  #33 (line in Coconut source)
+        Con("fromList", [List([Tuple([Integer("1"), String('"a"')]),]),]))  #34 (line in Coconut source)
+    assert parseValue("P {a = 1, b = -2.0e-3}") == Just(  #36 (line in Coconut source)
+        Rec("P", [("a", Integer("1")), ("b", Neg(Float("2.0e-3")))]))  #37 (line in Coconut source)
+    assert parseValue("1 :| [2] `on` 3") == Just(  #39 (line in Coconut source)
+        InfixCons(Integer("1"), [(":|", List([Integer("2"),])), ("`on`", Integer("3"))]))  #40 (line in Coconut source)
+    assert parseValue("(:|) 'x' '\\''") == Just(  #42 (line in Coconut source)
+        Con("(:|)", [Char("'x'"), Char("'\\''")]))  #43 (line in Coconut source)
+    assert parseValue("<function>") == Just(Con("<function>", []))  #45 (line in Coconut source)
+    assert [parseValue(s) for s in ["", "(1", "a =", "1,2", "]"]] == [nothing,] * 5  #46 (line in Coconut source)
 
 
 
-def test_layout():  #41 (line in Coconut source)
-    assert ppShow([1, 2, 3]) == "[ 1 , 2 , 3 ]"  #42 (line in Coconut source)
-    assert ppShow([]) == "[]"  #43 (line in Coconut source)
-    assert ppShow(Just(-1)) == "Just (-1)"  #44 (line in Coconut source)
-    assert ppShow({"a": 1}) == 'fromList [ ( "a" , 1 ) ]'  #45 (line in Coconut source)
-    long = ["word" * 6,] * 4  #46 (line in Coconut source)
-    assert ppShow(long) == "\n".join(["[ " + show(long[0]),] + [", " + show(s) for s in long[1:]] + ["]",])  #47 (line in Coconut source)
-    assert ppShowList([1, 2]) == "[ 1\n, 2\n]"  #48 (line in Coconut source)
-    assert valToStr(Rec("P", [("a", Integer("1")), ("b", List([]))])) == "P { a = 1 , b = [] }"  #49 (line in Coconut source)
-    assert valToStr(InfixCons(Integer("1"), [(":+", Neg(Integer("2"))),])) == "1 :+ (-2)"  #50 (line in Coconut source)
+def test_layout():  #49 (line in Coconut source)
+    assert ppShow([1, 2, 3]) == "[ 1 , 2 , 3 ]"  #50 (line in Coconut source)
+    assert ppShow([]) == "[]"  #51 (line in Coconut source)
+    assert ppShow(Just(-1)) == "Just (-1)"  #52 (line in Coconut source)
+    assert ppShow({"a": 1}) == 'fromList [ ( "a" , 1 ) ]'  #53 (line in Coconut source)
+    long = ["word" * 6,] * 4  #54 (line in Coconut source)
+    assert ppShow(long) == "\n".join(  #55 (line in Coconut source)
+        ["[ " + show(long[0]),] + [", " + show(s) for s in long[1:]] + ["]",])  #56 (line in Coconut source)
+    assert ppShowList([1, 2]) == "[ 1\n, 2\n]"  #58 (line in Coconut source)
+    assert (  #59 (line in Coconut source)
+        valToStr(Rec("P", [("a", Integer("1")), ("b", List([]))]))  #60 (line in Coconut source)
+        == "P { a = 1 , b = [] }")  #61 (line in Coconut source)
+    assert valToStr(InfixCons(Integer("1"), [(":+", Neg(Integer("2"))),])) == "1 :+ (-2)"  #63 (line in Coconut source)
 # what can't be read is left as it is
-    assert prettyShown("a = ]") == "a = ]"  #52 (line in Coconut source)
+    assert prettyShown("a = ]") == "a = ]"  #65 (line in Coconut source)
 
 
 
-def test_hiding():  #55 (line in Coconut source)
-    val = T.cast(Just[Value], parseValue("P {a = Secret 1, b = [Secret 2, Open 3], c = 4}")).x  #56 (line in Coconut source)
-    assert valToStr(hideCon(False, (_coconut_complex_partial(_coconut.operator.eq, {1: "Secret"}, 2, ())), val)) == "P { b = [ _ , Open 3 ] , c = 4 }"  #57 (line in Coconut source)
-    assert valToStr(hideCon(True, (_coconut_complex_partial(_coconut.operator.eq, {1: "Secret"}, 2, ())), Con("Q", [Con("Secret", []), val]))) == (  #58 (line in Coconut source)
-        "Q _ P { b = [ _ , Open 3 ] , c = 4 }")  #59 (line in Coconut source)
-    assert valToStr(hideCon(True, (_coconut_complex_partial(_coconut.operator.eq, {1: "Secret"}, 2, ())), Con("Q", [Con("Secret", []),]))) == "_"  #61 (line in Coconut source)
-    assert show(ppHide((_coconut_complex_partial(_coconut.operator.eq, {1: "Circle"}, 2, ())), [Circle(1.0), Square(2.0)])) == "[ _ , Square 2.0 ]"  #62 (line in Coconut source)
-    assert show(Just(ppHide((_coconut_complex_partial(_coconut.operator.eq, {1: "Circle"}, 2, ())), Square(2.0)))) == "Just (Square 2.0)"  #63 (line in Coconut source)
+def test_hiding():  #68 (line in Coconut source)
+    val = T.cast(  #69 (line in Coconut source)
+        Just[Value], parseValue("P {a = Secret 1, b = [Secret 2, Open 3], c = 4}")  #70 (line in Coconut source)
+        ).x  #71 (line in Coconut source)
+    assert (  #72 (line in Coconut source)
+        valToStr(hideCon(False, (_coconut_complex_partial(_coconut.operator.eq, {1: "Secret"}, 2, ())), val))  #73 (line in Coconut source)
+        == "P { b = [ _ , Open 3 ] , c = 4 }")  #74 (line in Coconut source)
+    assert valToStr(hideCon(True, (_coconut_complex_partial(_coconut.operator.eq, {1: "Secret"}, 2, ())), Con("Q", [Con("Secret", []), val]))) == (  #76 (line in Coconut source)
+        "Q _ P { b = [ _ , Open 3 ] , c = 4 }")  #77 (line in Coconut source)
+    assert valToStr(hideCon(True, (_coconut_complex_partial(_coconut.operator.eq, {1: "Secret"}, 2, ())), Con("Q", [Con("Secret", []),]))) == "_"  #79 (line in Coconut source)
+    assert (  #80 (line in Coconut source)
+        show(ppHide((_coconut_complex_partial(_coconut.operator.eq, {1: "Circle"}, 2, ())), [Circle(1.0), Square(2.0)])) == "[ _ , Square 2.0 ]")  #81 (line in Coconut source)
+    assert show(Just(ppHide((_coconut_complex_partial(_coconut.operator.eq, {1: "Circle"}, 2, ())), Square(2.0)))) == "Just (Square 2.0)"  #83 (line in Coconut source)
 
 
 
-def test_deep_values():  #66 (line in Coconut source)
-    nested = reduce(lambda acc, _: Just(acc), range(80), T.cast(T.Any, 0))  #67 (line in Coconut source)
-    assert ppShow(nested).count("Just") == 80  #68 (line in Coconut source)
-    assert (  #69 (line in Coconut source)
-        (isinstance)(  #72 (line in Coconut source)
-        (parseValue)(  #71 (line in Coconut source)
-        show(Person("Ada", ["Mary",])))  #70 (line in Coconut source)
-        , Just))  #72 (line in Coconut source)
+def test_deep_values():  #86 (line in Coconut source)
+    nested = reduce(lambda acc, _: Just(acc), range(80), T.cast(T.Any, 0))  #87 (line in Coconut source)
+    assert ppShow(nested).count("Just") == 80  #88 (line in Coconut source)
+    assert (  #89 (line in Coconut source)
+        (isinstance)(  #92 (line in Coconut source)
+        (parseValue)(  #91 (line in Coconut source)
+        show(Person("Ada", ["Mary",])))  #90 (line in Coconut source)
+        , Just))  #92 (line in Coconut source)

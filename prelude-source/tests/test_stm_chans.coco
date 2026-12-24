@@ -29,13 +29,19 @@ BOUNDED = [TBMQueue, TBMChan, TBChan]
 
 
 def new(module: T.Any, capacity: int = 10) -> T.Any =
-    unIO(of(module, "new_IO")(capacity)) if module in BOUNDED else unIO(of(module, "new_IO"))
+    (
+        unIO(of(module, "new_IO")(capacity))
+        if module in BOUNDED
+        else unIO(of(module, "new_IO"))
+    )
 
 
 @pytest.mark.parametrize("module", CLOSABLE)
 def test_closing(module: T.Any) -> None:
     q = new(module)
-    assert run(of(module, "tryRead_")(q)) == Just(nothing) == run(of(module, "tryPeek_")(q))
+    assert (
+        run(of(module, "tryRead_")(q)) == Just(nothing) == run(of(module, "tryPeek_")(q))
+    )
     assert run(of(module, "write_")(q, 1) `seqM` of(module, "write_")(q, 2)) == ()
     assert run(of(module, "read_")(q)) == Just(1)
     assert run(of(module, "unGet_")(q, 0) `seqM` of(module, "peek_")(q)) == Just(0)
@@ -64,9 +70,13 @@ def test_consumers_stop_when_it_closes(module: T.Any) -> None:
     async def go() -> IO[int]:
         q = await IO(() => new(module, 2))
         await forkIO(
-            forM_(range(100), x => atomically(of(module, "write_")(q, x))) `seqM` atomically(of(module, "close_")(q))
+            forM_(range(100), x => atomically(of(module, "write_")(q, x)))
+            `seqM` atomically(of(module, "close_")(q))
         )
-        totals = await withAsync(drained(q, 0), a => drained(q, 0) `bind` (n => wait(a) `bind` (m => pure(n + m))))
+        totals = await withAsync(
+            drained(q, 0),
+            a => drained(q, 0) `bind` (n => wait(a) `bind` (m => pure(n + m))),
+        )
         return pure(totals)
 
     assert unIO(go()) == sum(range(100))
@@ -84,7 +94,9 @@ def test_bounds(module: T.Any) -> None:
     assert run(free(q)) == 1
     run(of(module, "unGet_")(q, "z") `seqM` of(module, "unGet_")(q, "y"))
     assert run(free(q)) == -1 and run(of(module, "isFull_")(q)) is True
-    assert unIO(atomically(replicateM(3, of(module, "read_")(q)))) == [just("y"), just("z"), just("b")]
+    assert unIO(atomically(replicateM(3, of(module, "read_")(q)))) == [
+        just("y"), just("z"), just("b")
+    ]
     assert run(free(q)) == 2 == run(of(module, "estimateFreeSlots_")(q))
     if module in CLOSABLE:
         run(of(module, "close_")(q))

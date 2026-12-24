@@ -51,7 +51,9 @@ union Graph[E, A] from Algebraic:
 
         def __orderKey__(self) -> T.Any = toAdjacencyMap(self).__orderKey__()
 
-        def __fmap__(self, func: T.Any) -> T.Any = foldg(Empty(), func ..> Vertex, Connect, self)
+        def __fmap__(self, func: T.Any) -> T.Any = foldg(
+            Empty(), func ..> Vertex, Connect, self
+        )
 
         def __bimap__(self, func: T.Any, g: T.Any) -> T.Any =
             foldg(empty, g ..> Vertex, (e, x, y) => Connect(func(e), x, y), self)
@@ -81,10 +83,16 @@ def foldg[E, A, R](e: R, v: A -> R, c: (E, R, R) -> R, g: Graph[E, A]) -> R:
         case Vertex(x) = v(x)
         case Connect(label, _, _) = c(label, *results)
 
-    return foldNodes(node => (node.first, node.second) if node `isinstance` Connect else (), combine, g)
+    return foldNodes(
+        node => (node.first, node.second) if node `isinstance` Connect else (),
+        combine,
+        g,
+    )
 
 
-def buildg(func: (T.Any, T.Any -> T.Any, (T.Any, T.Any, T.Any) -> T.Any) -> T.Any) -> Graph[T.Any, T.Any] =
+def buildg(
+    func: (T.Any, T.Any -> T.Any, (T.Any, T.Any, T.Any) -> T.Any) -> T.Any,
+) -> Graph[T.Any, T.Any] =
     """buildg :: (forall r. r -> (a -> r) -> (e -> r -> r -> r) -> r) -> Graph e a"""
     func(Empty(), Vertex, Connect)
 
@@ -97,7 +105,8 @@ def toAdjacencyMap[E, A](g: Graph[E, A]) -> _AM.AdjacencyMap[E, A] =
 def fromAdjacencyMap[E, A](g: _AM.AdjacencyMap[E, A]) -> Graph[E, A] =
     """fromAdjacencyMap :: Monoid e => AM.AdjacencyMap e a -> Graph e a"""
     overlays(
-        overlay(vertex(x), edges((e, x, y) for y, e in ys.items())) for x, ys in g.adjacencyMap.items()
+        overlay(vertex(x), edges((e, x, y) for y, e in ys.items()))
+        for x, ys in g.adjacencyMap.items()
     )
 
 
@@ -176,7 +185,10 @@ def hasEdge(x: T.Any, y: T.Any, g: Graph[T.Any, T.Any]) -> bool =
 def edgeLabel[E, A](x: A, y: A, g: Graph[E, A]) -> E:
     """edgeLabel :: (Eq a, Monoid e) => a -> a -> Graph e a -> e -- mempty if there's no edge"""
     def connected(e: T.Any, first: T.Any, second: T.Any) -> T.Any = (
-        mappend(mappend(first[0], e if first[1] and second[2] else mempty `asTypeOf` e), second[0]),
+        mappend(
+            mappend(first[0], e if first[1] and second[2] else mempty `asTypeOf` e),
+            second[0],
+        ),
         first[1] or second[1],
         first[2] or second[2],
     )
@@ -300,7 +312,9 @@ def context[E, A](pred: A -> bool, g: Graph[E, A]) -> Maybe[Context[E, A]]:
             x[3] + y[3],
         )
 
-    ok, before, after, _ = foldg((False, [], [], []), x => (pred(x), [], [], [x]), connected, g)
+    ok, before, after, _ = foldg(
+        (False, [], [], []), x => (pred(x), [], [], [x]), connected, g
+    )
     return Just(Context(before, after)) if ok else nothing
 
 

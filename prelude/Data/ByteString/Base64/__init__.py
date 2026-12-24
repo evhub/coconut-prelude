@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9b48aabe
+# __coconut_hash__ = 0x6d0da186
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/ByteString/Base64/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -126,9 +126,12 @@ def decodeLenient(bs: bytes) -> bytes:  #30 (line in Coconut source)
     decodeLenient :: ByteString -> ByteString
     -- ignores anything that isn't base64, and whether there's padding
     """  #34 (line in Coconut source)
-    _coconut_where_digits_0 = re.sub(br"[^A-Za-z0-9+/]", b"", bs.split(b"=")[0] if b"=" in bs.rstrip(b"=\r\n") else bs)  #36 (line in Coconut source)
+    _coconut_where_digits_0 = re.sub(  #36 (line in Coconut source)
+        br"[^A-Za-z0-9+/]",  #37 (line in Coconut source)
+        b"",  #38 (line in Coconut source)
+        bs.split(b"=")[0] if b"=" in bs.rstrip(b"=\r\n") else bs)  #39 (line in Coconut source)
 # (one digit isn't enough for a byte)
-    _coconut_where_whole_0 = _coconut_where_digits_0[:-1] if len(_coconut_where_digits_0) % 4 == 1 else _coconut_where_digits_0  #38 (line in Coconut source)
+    _coconut_where_whole_0 = _coconut_where_digits_0[:-1] if len(_coconut_where_digits_0) % 4 == 1 else _coconut_where_digits_0  #42 (line in Coconut source)
 
 
     return _coconut_tail_call_of(base64.b64decode)(_padded(_coconut_where_whole_0))  #35 (line in Coconut source)
@@ -136,40 +139,43 @@ def decodeLenient(bs: bytes) -> bytes:  #30 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeLenient)  #30 (line in Coconut source)
 
 
-def _padded(bs: bytes) -> bytes:  #41 (line in Coconut source)
-    return bs + b"=" * (-len(bs) % 4)  #41 (line in Coconut source)
+def _padded(bs: bytes) -> bytes:  #45 (line in Coconut source)
+    return bs + b"=" * (-len(bs) % 4)  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_padded)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_padded)  #45 (line in Coconut source)
 
 
-def _size_error(bs: bytes, otherwise: str) -> str:  #44 (line in Coconut source)
-    return "Base64-encoded bytestring has invalid size" if len(bs) % 4 == 1 else otherwise  #45 (line in Coconut source)
+def _size_error(bs: bytes, otherwise: str) -> str:  #48 (line in Coconut source)
+    return "Base64-encoded bytestring has invalid size" if len(bs) % 4 == 1 else otherwise  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_size_error)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_size_error)  #48 (line in Coconut source)
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def _decoded(bs: bytes, letters: bytes=b"A-Za-z0-9+/") -> Either[str, bytes]:  #48 (line in Coconut source)
-    """Decodes base64 whose length is right, with letters for its digits."""  #49 (line in Coconut source)
-    digits = re.match(b"[" + letters + b"]*", bs)  #50 (line in Coconut source)
-    size = digits.end() if digits else 0  #51 (line in Coconut source)
-    padding = bs[size:]  #52 (line in Coconut source)
-    if padding not in (b"", b"=", b"==") or size % 4 == 1 or size + len(padding) != len(bs):  #53 (line in Coconut source)
-        kind = "padding" if padding[:1] == b"=" else "character"  #54 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(f"invalid {kind} at offset: {size}")  #55 (line in Coconut source)
-    result = base64.urlsafe_b64decode(bs.translate(_to_url))  #56 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def _decoded(bs: bytes, letters: bytes=b"A-Za-z0-9+/") -> Either[str, bytes]:  #52 (line in Coconut source)
+    """Decodes base64 whose length is right, with letters for its digits."""  #53 (line in Coconut source)
+    digits = re.match(b"[" + letters + b"]*", bs)  #54 (line in Coconut source)
+    size = digits.end() if digits else 0  #55 (line in Coconut source)
+    padding = bs[size:]  #56 (line in Coconut source)
+    if (  #57 (line in Coconut source)
+        padding not in (b"", b"=", b"==")  #58 (line in Coconut source)
+        or size % 4 == 1  #59 (line in Coconut source)
+        or size + len(padding) != len(bs)):  #60 (line in Coconut source)
+        kind = "padding" if padding[:1] == b"=" else "character"  #62 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"invalid {kind} at offset: {size}")  #63 (line in Coconut source)
+    result = base64.urlsafe_b64decode(bs.translate(_to_url))  #64 (line in Coconut source)
 # (each string has just one encoding, whose unused bits are zeros)
-    if base64.urlsafe_b64encode(result) != bs.translate(_to_url):  #58 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(f"non-canonical encoding detected at offset: {size - 1}")  #59 (line in Coconut source)
-    return _coconut_tail_call_of(Right)(result)  #60 (line in Coconut source)
+    if base64.urlsafe_b64encode(result) != bs.translate(_to_url):  #66 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"non-canonical encoding detected at offset: {size - 1}")  #67 (line in Coconut source)
+    return _coconut_tail_call_of(Right)(result)  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decoded)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decoded)  #52 (line in Coconut source)
 
 
-_to_url = bytes.maketrans(b"+/", b"-_")  #63 (line in Coconut source)
+_to_url = bytes.maketrans(b"+/", b"-_")  #71 (line in Coconut source)
 
 
-__all__ = ["encode", "decode", "decodeLenient"]  #66 (line in Coconut source)
+__all__ = ["encode", "decode", "decodeLenient"]  #74 (line in Coconut source)

@@ -102,7 +102,12 @@ case def toEnum:
     case(n, typ=int if _is_subtype(typ, str)) = chr(n)
     case(0, typ=int if _is_unit(typ)) = None
     case(n, typ=int if _is_subtype(typ, bool) or _is_unit(typ)):
-        raise ValueError("toEnum: bad argument " + repr(n) + " for " + ("Bool" if _is_subtype(typ, bool) else "()"))
+        raise ValueError(
+            "toEnum: bad argument "
+            + repr(n)
+            + " for "
+            + ("Bool" if _is_subtype(typ, bool) else "()")
+        )
     case(n, typ=int) = _type_of(typ)(n)
 
 
@@ -117,7 +122,11 @@ def _is_bounded_enum(x: T.Any) -> bool =
 
 def _bounds(x: T.Any) -> (int; int)? =
     """The fromEnum of the bounds of a bounded, non-numeric Enum (one that isn't Bounded, like Data.Time's Day, has none)."""
-    (fromEnum(minBound(x)), fromEnum(maxBound(x))) if _is_bounded_enum(x) or x `isinstance` (bool, str) else None
+    (
+        (fromEnum(minBound(x)), fromEnum(maxBound(x)))
+        if _is_bounded_enum(x) or x `isinstance` (bool, str)
+        else None
+    )
 
 
 def _to_enum_like(x: T.Any) -> int -> T.Any =
@@ -126,7 +135,11 @@ def _to_enum_like(x: T.Any) -> int -> T.Any =
 
 
 def _is_number(x: T.Any) -> bool =
-    x `isinstance` (int, float, _Fraction) and not x `isinstance` bool and not x `defines` "__fromEnum__"
+    (
+        x `isinstance` (int, float, _Fraction)
+        and not x `isinstance` bool
+        and not x `defines` "__fromEnum__"
+    )
 
 
 case def succ[A]:
@@ -189,12 +202,16 @@ case def enumFromThen[A]:
     enumFromThen(x, x2) == [x, x2..]
     """
     type(x: A, x2: A) -> A$[]
-    case(x, x2 if _is_fractional(x) or _is_fractional(x2)) = _fractional_enum_from_then(_like_other(x, x2), x2)
+    case(x, x2 if _is_fractional(x) or _is_fractional(x2)) = _fractional_enum_from_then(
+        _like_other(x, x2), x2
+    )
     case(x `_is_number`, x2) = count(x, x2 - x)  # type: ignore
     case(x, x2 if _bounds(x) is not None) = enumFromThenTo(  # type: ignore
         x, x2, toEnum(_bounds(x)[1] if fromEnum(x2) >= fromEnum(x) else _bounds(x)[0], type(x))  # type: ignore
     )
-    case(x, x2) = count(fromEnum(x), fromEnum(x2) - fromEnum(x)) |> map$(_to_enum_like(x))
+    case(x, x2) = count(fromEnum(x), fromEnum(x2) - fromEnum(x)) |> map$(
+        _to_enum_like(x)
+    )
 
 
 def _like_other(x: T.Any, y: T.Any) -> T.Any =

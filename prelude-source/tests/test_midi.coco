@@ -50,7 +50,14 @@ from prelude.Codec.Midi import (
     toSingleTrack,
 )
 import prelude.Codec.Wav as Wav
-from prelude.Data.Audio import Audio, convert, fromSample, sampleArray, sampleType, toSample
+from prelude.Data.Audio import (
+    Audio,
+    convert,
+    fromSample,
+    sampleArray,
+    sampleType,
+    toSample,
+)
 from prelude.Data.ByteString.Builder import toLazyByteString
 from prelude.Data.Int import Int16, Int32
 from prelude.Data.Word import Word8
@@ -93,7 +100,10 @@ def test_round_trips() -> None:
 
 def test_bytes() -> None:
     assert toLazyByteString(buildMessage(PitchWheel(1, 0x2005))) == b"\xe1\x05\x40"
-    assert toLazyByteString(buildMessage(TempoChange(500_000))) == b"\xff\x51\x03\x07\xa1\x20"
+    assert (
+        toLazyByteString(buildMessage(TempoChange(500_000)))
+        == b"\xff\x51\x03\x07\xa1\x20"
+    )
     # the example in the specification: with running status, where only the
     # first of some messages of one kind says so
     data = (
@@ -106,7 +116,10 @@ def test_bytes() -> None:
         case Right(Midi(kind, division, [track])):
             assert (kind, division) == (SingleTrack(), TicksPerBeat(96))
             assert track[5:9] == [
-                (0, NoteOn(2, 48, 96)), (0, NoteOn(2, 60, 96)), (96, NoteOn(1, 67, 64)), (96, NoteOn(0, 76, 32))
+                (0, NoteOn(2, 48, 96)),
+                (0, NoteOn(2, 60, 96)),
+                (96, NoteOn(1, 67, 64)),
+                (96, NoteOn(0, 76, 32)),
             ]
             assert toAbsTime(track)[-1] == (384, TrackEnd())
         case other:
@@ -118,7 +131,10 @@ def test_bytes() -> None:
     (b"MThd\x00\x00\x00\x06\x00\x00", "too early"),
     (b"MThd\x00\x00\x00\x06\x00\x07\x00\x00\x00\x60", "Invalid"),
     (b"MThd\x00\x00\x00\x06\x00\x01\x00\x01\x00\x60", "Invalid"),
-    (b"MThd\x00\x00\x00\x06\x00\x00\x00\x01\x00\x60MTrk\x00\x00\x00\x02\x00\x40", "no kind of message"),
+    (
+        b"MThd\x00\x00\x00\x06\x00\x00\x00\x01\x00\x60MTrk\x00\x00\x00\x02\x00\x40",
+        "no kind of message",
+    ),
     (b"MThd\x00\x00\x00\x06\x00\x00\x00\x01\x00\x60MTrk\x00\x00\x00\x02\x00\xf4", "244"),
 ])
 def test_invalid(data, reason) -> None:
@@ -130,8 +146,12 @@ def test_invalid(data, reason) -> None:
 
 
 def test_kinds() -> None:
-    assert [isChannelMessage(m) for m in messages] == [i < 7 for i in range(len(messages))]
-    assert [isMetaMessage(m) for m in messages] == [7 <= i < 17 for i in range(len(messages))]
+    assert [isChannelMessage(m) for m in messages] == [
+        i < 7 for i in range(len(messages))
+    ]
+    assert [isMetaMessage(m) for m in messages] == [
+        7 <= i < 17 for i in range(len(messages))
+    ]
     assert isSysexMessage(messages[-1])
     assert show(SingleTrack()) == "SingleTrack"
 
@@ -139,13 +159,21 @@ def test_kinds() -> None:
 def test_tracks() -> None:
     one = [(0, NoteOn(0, 1, 1)), (10, NoteOff(0, 1, 1)), (0, TrackEnd())]
     two = [(5, NoteOn(1, 2, 1)), (5, NoteOff(1, 2, 1)), (0, TrackEnd())]
-    both = [(0, NoteOn(0, 1, 1)), (5, NoteOn(1, 2, 1)), (5, NoteOff(0, 1, 1)), (0, NoteOff(1, 2, 1)), (0, TrackEnd())]
+    both = [
+        (0, NoteOn(0, 1, 1)),
+        (5, NoteOn(1, 2, 1)),
+        (5, NoteOff(0, 1, 1)),
+        (0, NoteOff(1, 2, 1)),
+        (0, TrackEnd()),
+    ]
     assert merge(one, two) == both
     assert fromAbsTime(toAbsTime(both)) == both
     assert toSingleTrack(Midi(MultiTrack(), TicksPerBeat(1), [one, two])) == Midi(
         SingleTrack(), TicksPerBeat(1), [both]
     )
-    assert toSingleTrack(Midi(MultiPattern(), TicksPerBeat(1), [one, two])).tracks == [[*one[:-1], *two]]
+    assert toSingleTrack(Midi(MultiPattern(), TicksPerBeat(1), [one, two])).tracks == [
+        [*one[:-1], *two]
+    ]
 
 
 def test_real_time() -> None:
@@ -155,7 +183,10 @@ def test_real_time() -> None:
     assert [when for when, _ in timed] == pytest.approx([0.5, 1.0, 1.0])
     assert fromRealTime(TicksPerBeat(96), timed) == track
     assert [when for when, _ in toRealTime(TicksPerSecond(25, 40), track)] == [0.096] * 3
-    assert fromRealTime(TicksPerSecond(25, 40), toRealTime(TicksPerSecond(25, 40), track)) == track
+    assert (
+        fromRealTime(TicksPerSecond(25, 40), toRealTime(TicksPerSecond(25, 40), track))
+        == track
+    )
 
 
 def test_files(tmp_path) -> None:
@@ -165,9 +196,15 @@ def test_files(tmp_path) -> None:
 
 
 def test_samples() -> None:
-    assert [fromSample(Int16, x) for x in (-1, 0, 0.5, 1, 7)] == [-32768, 0, 16384, 32767, 32767]
+    assert [fromSample(Int16, x) for x in (-1, 0, 0.5, 1, 7)] == [
+        -32768, 0, 16384, 32767, 32767
+    ]
     assert [fromSample(Word8, x) for x in (-1, 0, 0.5, 1)] == [0, 128, 192, 255]
-    assert toSample(Int16(16384)) == 0.5 and toSample(Word8(0)) == -1 and toSample(0.25) == 0.25
+    assert (
+        toSample(Int16(16384)) == 0.5
+        and toSample(Word8(0)) == -1
+        and toSample(0.25) == 0.25
+    )
     assert list(convert(Int32, sampleArray(Int16, [1, -2]))) == [65536, -131072]
     assert sampleType(sampleArray(Int16, [])) is Int16
     assert show(Audio(8000, 2, sampleArray(Int16, [1, 2]))) == (
@@ -181,7 +218,10 @@ def test_wav(tmp_path) -> None:
     unIO(Wav.exportFile(path, sound))
     # as Python's own module sees it
     with wave.open(path, "rb") as f:
-        assert (f.getnchannels(), f.getsampwidth(), f.getframerate(), f.getnframes()) == (2, 2, 8000, 3)
+        assert (
+            (f.getnchannels(), f.getsampwidth(), f.getframerate(), f.getnframes())
+            == (2, 2, 8000, 3)
+        )
         assert struct.unpack("<6h", f.readframes(3)) == tuple(sound.sampleData)
     assert unIO(Wav.importFile(Int16, path)) == Right(sound)
     match unIO(Wav.importFile(Int32, path)):
@@ -210,7 +250,9 @@ def test_wavs_of_floats() -> None:
     floats = struct.pack("<2f", 0.5, -0.25)
     data = (
         b"RIFF\x00\x00\x00\x00WAVEodd \x03\x00\x00\x00abc\x00fmt \x10\x00\x00\x00"
-        + struct.pack("<HHIIHH", 3, 1, 8000, 32000, 4, 32) + b"data\x08\x00\x00\x00" + floats
+        + struct.pack(
+            "<HHIIHH", 3, 1, 8000, 32000, 4, 32
+        ) + b"data\x08\x00\x00\x00" + floats
     )
     match Wav.parseWav(float, data):
         case Right(audio):

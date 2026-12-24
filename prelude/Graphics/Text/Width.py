@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe6371306
+# __coconut_hash__ = 0x8a67a7d8
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Graphics/Text/Width.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -112,11 +112,13 @@ if TYPE_CHECKING:  #24 (line in Coconut source)
             return -1  #28 (line in Coconut source)
         if c == "\xad":  #29 (line in Coconut source)
             return 1  #29 (line in Coconut source)
-        if (_unicodedata.category(c) in ("Mn", "Me", "Cf") or 0x1160 <= ord(c) <= 0x11FF or c == "\u200b"):  #31 (line in Coconut source)
+        if (_unicodedata.category(c) in ("Mn", "Me", "Cf")  #31 (line in Coconut source)
+            or 0x1160 <= ord(c) <= 0x11FF  #32 (line in Coconut source)
+            or c == "\u200b"):  #33 (line in Coconut source)
             return 0  #31 (line in Coconut source)
-        return 2 if any(  #33 (line in Coconut source)
-            (first <= ord(c) <= last for first, last in _wide)  #34 (line in Coconut source)
-            ) or _unicodedata.east_asian_width(c) in ("W", "F") else 1  #35 (line in Coconut source)
+        return 2 if any(  #35 (line in Coconut source)
+            (first <= ord(c) <= last for first, last in _wide)  #36 (line in Coconut source)
+            ) or _unicodedata.east_asian_width(c) in ("W", "F") else 1  #37 (line in Coconut source)
 
 
 else:  #24 (line in Coconut source)
@@ -172,25 +174,27 @@ else:  #24 (line in Coconut source)
                     _coconut_match_check_0 = True  #30 (line in Coconut source)
             if _coconut_match_check_0:  #30 (line in Coconut source)
                 c = _coconut_match_set_name_c  #30 (line in Coconut source)
-                if (_unicodedata.category(c) in ("Mn", "Me", "Cf") or 0x1160 <= ord(c) <= 0x11FF or c == "\u200b"):  #31 (line in Coconut source)
+                if (_unicodedata.category(c) in ("Mn", "Me", "Cf")  #31 (line in Coconut source)
+                    or 0x1160 <= ord(c) <= 0x11FF  #32 (line in Coconut source)
+                    or c == "\u200b"):  #33 (line in Coconut source)
 
                     return 0  #31 (line in Coconut source)
                 else:  #31 (line in Coconut source)
                     _coconut_match_check_0 = False  #30 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #33 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #33 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("c" in _coconut_match_kwargs)):  #33 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("c")  #33 (line in Coconut source)
-                _coconut_match_set_name_c = _coconut_match_temp_2  #33 (line in Coconut source)
-                if not _coconut_match_kwargs:  #33 (line in Coconut source)
-                    _coconut_match_check_0 = True  #33 (line in Coconut source)
-            if _coconut_match_check_0:  #33 (line in Coconut source)
-                c = _coconut_match_set_name_c  #33 (line in Coconut source)
+        if not _coconut_match_check_0:  #35 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #35 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("c" in _coconut_match_kwargs)):  #35 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("c")  #35 (line in Coconut source)
+                _coconut_match_set_name_c = _coconut_match_temp_2  #35 (line in Coconut source)
+                if not _coconut_match_kwargs:  #35 (line in Coconut source)
+                    _coconut_match_check_0 = True  #35 (line in Coconut source)
+            if _coconut_match_check_0:  #35 (line in Coconut source)
+                c = _coconut_match_set_name_c  #35 (line in Coconut source)
 
-                return 2 if any(  #33 (line in Coconut source)
-                    (first <= ord(c) <= last for first, last in _wide)  #34 (line in Coconut source)
-                    ) or _unicodedata.east_asian_width(c) in ("W", "F") else 1  #35 (line in Coconut source)
+                return 2 if any(  #35 (line in Coconut source)
+                    (first <= ord(c) <= last for first, last in _wide)  #36 (line in Coconut source)
+                    ) or _unicodedata.east_asian_width(c) in ("W", "F") else 1  #37 (line in Coconut source)
 
 
 
@@ -200,59 +204,59 @@ else:  #24 (line in Coconut source)
 
 
 
-@_coconut_tco  #38 (line in Coconut source)
-def wcwidth(c: str) -> int:  #38 (line in Coconut source)
+@_coconut_tco  #40 (line in Coconut source)
+def wcwidth(c: str) -> int:  #40 (line in Coconut source)
     """
     wcwidth :: Char -> Int
     -- 0 for a character that combines with the one before, 2 for a wide one
     --  (such as an emoji), and -1 for a control character
-    """  #43 (line in Coconut source)
-    return _coconut_tail_call_of(_width)(c)  #44 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return _coconut_tail_call_of(_width)(c)  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wcwidth)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wcwidth)  #40 (line in Coconut source)
 
 
-def wcswidth(s: str) -> int:  #47 (line in Coconut source)
-    """wcswidth :: String -> Int"""  #48 (line in Coconut source)
-    return len(s) if s.isascii() and s.isprintable() else sum(map(_width, s))  #49 (line in Coconut source)
+def wcswidth(s: str) -> int:  #49 (line in Coconut source)
+    """wcswidth :: String -> Int"""  #50 (line in Coconut source)
+    return len(s) if s.isascii() and s.isprintable() else sum(map(_width, s))  #51 (line in Coconut source)
 
 
 #: wctwidth, wctlwidth :: Text -> Int
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wcswidth)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wcswidth)  #49 (line in Coconut source)
 
 
-wctwidth = wcswidth  #53 (line in Coconut source)
-wctlwidth = wcswidth  #54 (line in Coconut source)
+wctwidth = wcswidth  #55 (line in Coconut source)
+wctlwidth = wcswidth  #56 (line in Coconut source)
 
 
-def safeWcwidth(c: str) -> int:  #57 (line in Coconut source)
-    """safeWcwidth :: Char -> Int -- control characters are 0"""  #58 (line in Coconut source)
-    return max(0, _width(c))  #59 (line in Coconut source)
+def safeWcwidth(c: str) -> int:  #59 (line in Coconut source)
+    """safeWcwidth :: Char -> Int -- control characters are 0"""  #60 (line in Coconut source)
+    return max(0, _width(c))  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(safeWcwidth)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(safeWcwidth)  #59 (line in Coconut source)
 
 
-def safeWcswidth(s: str) -> int:  #62 (line in Coconut source)
-    """safeWcswidth :: String -> Int"""  #63 (line in Coconut source)
-    return len(s) if s.isascii() and s.isprintable() else sum(map(safeWcwidth, s))  #64 (line in Coconut source)
+def safeWcswidth(s: str) -> int:  #64 (line in Coconut source)
+    """safeWcswidth :: String -> Int"""  #65 (line in Coconut source)
+    return len(s) if s.isascii() and s.isprintable() else sum(map(safeWcwidth, s))  #66 (line in Coconut source)
 
 
 #: safeWctwidth, safeWctlwidth :: Text -> Int
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(safeWcswidth)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(safeWcswidth)  #64 (line in Coconut source)
 
 
-safeWctwidth = safeWcswidth  #68 (line in Coconut source)
-safeWctlwidth = safeWcswidth  #69 (line in Coconut source)
+safeWctwidth = safeWcswidth  #70 (line in Coconut source)
+safeWctlwidth = safeWcswidth  #71 (line in Coconut source)
 
 
-__all__ = [  #72 (line in Coconut source)
-    "wcwidth",  #73 (line in Coconut source)
-    "wcswidth",  #74 (line in Coconut source)
-    "wctwidth",  #75 (line in Coconut source)
-    "wctlwidth",  #76 (line in Coconut source)
-    "safeWcwidth",  #77 (line in Coconut source)
-    "safeWcswidth",  #78 (line in Coconut source)
-    "safeWctwidth",  #79 (line in Coconut source)
-    "safeWctlwidth"]  #80 (line in Coconut source)
+__all__ = [  #74 (line in Coconut source)
+    "wcwidth",  #75 (line in Coconut source)
+    "wcswidth",  #76 (line in Coconut source)
+    "wctwidth",  #77 (line in Coconut source)
+    "wctlwidth",  #78 (line in Coconut source)
+    "safeWcwidth",  #79 (line in Coconut source)
+    "safeWcswidth",  #80 (line in Coconut source)
+    "safeWctwidth",  #81 (line in Coconut source)
+    "safeWctlwidth"]  #82 (line in Coconut source)

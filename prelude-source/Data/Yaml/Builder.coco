@@ -69,8 +69,13 @@ case def toYaml:
     case(x if x is True or x is False) = \bool(x)
     case(x `isinstance` str) = string(x)
     case(x `isinstance` (int, float, Scientific)) = scientific(x)
-    case(x `isinstance` T.Mapping) = mappingComplex([(toYaml(k), toYaml(v)) for k, v in x.items()])
-    case(x `isinstance` (list, tuple) if x and all(_is_plain_tuple(p) and len(p) == 2 for p in x)) =
+    case(x `isinstance` T.Mapping) = mappingComplex(
+        [(toYaml(k), toYaml(v)) for k, v in x.items()]
+    )
+    case(
+        x `isinstance` (list, tuple)
+        if x and all(_is_plain_tuple(p) and len(p) == 2 for p in x)
+    ) =
         mappingComplex([(toYaml(k), toYaml(v)) for k, v in x])
     case(x `isinstance` (list, tuple)) = array([toYaml(y) for y in x])
     case(x):
@@ -261,7 +266,13 @@ def toByteStringWith(options: FormatOptions, x: T.Any) -> bytes =
     """
     emit(
         options,
-        [EventStreamStart(), EventDocumentStart(), *toYaml(x).events, EventDocumentEnd(), EventStreamEnd()],
+        [
+            EventStreamStart(),
+            EventDocumentStart(),
+            *toYaml(x).events,
+            EventDocumentEnd(),
+            EventStreamEnd(),
+        ],
     ).encode()
 
 

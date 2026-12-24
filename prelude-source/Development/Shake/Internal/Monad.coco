@@ -47,7 +47,9 @@ data Action[A](step: T.Any) from Monadic[A]:
 
     def __bind__[B](self, func: A -> Action[B]) -> Action[B] = Action(Bind(self, func))
 
-    def __fmap__[B](self, func: A -> B) -> Action[B] = Action(Bind(self, func ..> Action.__pure__))
+    def __fmap__[B](self, func: A -> B) -> Action[B] = Action(
+        Bind(self, func ..> Action.__pure__)
+    )
 
     @staticmethod
     def __fail__(msg: str) -> Action[T.Any] =
@@ -62,7 +64,9 @@ data Action[A](step: T.Any) from Monadic[A]:
     @staticmethod
     def __mempty__() -> Action[T.Any] = Action(_Pure(mempty))
 
-    def __mappend__[B](self, other: Action[B]) -> Action[A | B] = liftA2(mappend, self, other)
+    def __mappend__[B](self, other: Action[B]) -> Action[A | B] = liftA2(
+        mappend, self, other
+    )
 
     def __repr__(self) -> str = "<Action>"
 
@@ -82,7 +86,9 @@ def _raise(exc: BaseException) -> T.NoReturn:
     raise exc
 
 
-def throwAction(exc: BaseException) -> Action[T.Any] = Action(_Run(_ => IO(() => _raise(exc))))
+def throwAction(exc: BaseException) -> Action[T.Any] = Action(
+    _Run(_ => IO(() => _raise(exc)))
+)
 
 
 def liftAction[A](io: IO[A]) -> Action[A] =
@@ -97,17 +103,25 @@ def withEnv(func: T.Any -> IO[T.Any]) -> Action[T.Any] =
     Action(_Run(func))
 
 
-def within[A](change: T.Any -> T.Any, m: Action[A]) -> Action[A] = Action(_Within(change, m))
+def within[A](
+    change: T.Any -> T.Any,
+    m: Action[A],
+) -> Action[A] = Action(_Within(change, m))
 
 
-def catchAction[A](m: Action[A], handler: BaseException -> Action[A]) -> Action[A] = Action(_Catch(m, handler))
+def catchAction[A](
+    m: Action[A],
+    handler: BaseException -> Action[A],
+) -> Action[A] = Action(_Catch(m, handler))
 
 
 def tryAction[A](m: Action[A]) -> Action[Either[BaseException, A]] =
     catchAction(m |> fmap$(Right), Left ..> Action.__pure__)
 
 
-def capture(register: (T.Any, Either[BaseException, T.Any] -> IO[Unit]) -> IO[T.Any]) -> Action[T.Any] =
+def capture(
+    register: (T.Any, Either[BaseException, T.Any] -> IO[Unit]) -> IO[T.Any],
+) -> Action[T.Any] =
     """
     captureRAW :: Capture (Either SomeException a) -> RAW k v ro rw a
     -- register gets the environment and an action that goes on (from where
@@ -128,7 +142,10 @@ data _Finish(func: Either[BaseException, T.Any] -> IO[T.Any]):
     """The end."""
 
 
-data _Finished(func: Either[BaseException, T.Any] -> IO[T.Any], result: Either[BaseException, T.Any]):
+data _Finished(
+    func: Either[BaseException, T.Any] -> IO[T.Any],
+    result: Either[BaseException, T.Any],
+):
     """What's left when an action has ended."""
 
 
@@ -198,7 +215,11 @@ def _run(m: Action, frames: T.Any, env: T.Any) -> None:
             return _run(next_m, next_frames, next_env)
 
 
-def runAction[A](env: T.Any, m: Action[A], done: Either[BaseException, A] -> IO[T.Any]) -> IO[Unit] =
+def runAction[A](
+    env: T.Any,
+    m: Action[A],
+    done: Either[BaseException, A] -> IO[T.Any],
+) -> IO[Unit] =
     """
     runAction :: Global -> Local -> Action a -> Capture (Either SomeException a)
     -- runs m until it ends, and then done with its result, or until it has

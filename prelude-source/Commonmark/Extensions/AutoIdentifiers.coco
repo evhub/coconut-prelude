@@ -28,8 +28,14 @@ from prelude.Text.Parsec import getState
 
 def _ascii(char: str) -> str:
     """A letter without its accent, or nothing if it doesn't become one of ASCII's."""
-    plain = "i" if char == "ı" else chr(int(("0" + _unicodedata.decomposition(char)).split()[0], 16))
-    return char if char.isascii() else plain if plain.isascii() and plain.isalpha() else ""
+    plain = (
+        "i"
+        if char == "ı"
+        else chr(int(("0" + _unicodedata.decomposition(char)).split()[0], 16))
+    )
+    return (
+        char if char.isascii() else plain if plain.isascii() and plain.isalpha() else ""
+    )
 
 
 def _in_identifier(only_ascii: bool, char: str) -> str =
@@ -55,15 +61,23 @@ def makeIdentifier(only_ascii: bool, text: str) -> str =
 async def _with_id(only_ascii: bool, node: BlockNode) -> BlockParser[BlockNode]:
     """node, if it's a heading, with an identifier that no other has."""
     attributes = node.rootLabel.blockAttributes
-    if bspec(node).blockType not in ("ATXHeading", "SetextHeading") or "id" in dict(attributes):
+    if bspec(node).blockType not in ("ATXHeading", "SetextHeading") or "id" in dict(
+        attributes
+    ):
         return pure(node)
     contents = await runInlineParser(removeIndent(getBlockText(node)))
-    name = makeIdentifier(only_ascii, replaceEmojis((_, aliases) => aliases[0], toPlainText(contents)))
+    name = makeIdentifier(
+        only_ascii, replaceEmojis((_, aliases) => aliases[0], toPlainText(contents))
+    )
     st = await getState
     key = "identifier:" + name
     n = st.counters[key] + 1 if key in st.counters else 0
     await _modify(counters=st.counters | {key: n})
-    return pure(_with_data(node, blockAttributes=(("id", f"{name}-{n}" if n else name), *attributes)))
+    return pure(
+        _with_data(
+            node, blockAttributes=(("id", f"{name}-{n}" if n else name), *attributes)
+        )
+    )
 
 
 @do

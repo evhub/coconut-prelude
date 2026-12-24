@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc0d1831f
+# __coconut_hash__ = 0x97fd361e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/ToRow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -110,135 +110,139 @@ from prelude.Database.SQLite.Simple.Types import SQLNull  #13 (line in Coconut s
 from prelude.Database.SQLite.Simple.Types import SQLText  #13 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #16 (line in Coconut source)
-    @_coconut_tco  #16 (line in Coconut source)
-    def toRow(x: T.Any) -> T.List[SQLData]:  #16 (line in Coconut source)
+if TYPE_CHECKING:  #24 (line in Coconut source)
+    @_coconut_tco  #24 (line in Coconut source)
+    def toRow(x: T.Any) -> T.List[SQLData]:  #24 (line in Coconut source)
         """
     toRow :: ToRow a => a -> [SQLData]
     -- overridden by the __toRow__ method; for a tuple, a list, or a data
     --  type, it's each of its fields, and any that are rows themselves are
     --  spliced in
-    """  #16 (line in Coconut source)
+    """  #24 (line in Coconut source)
 
-        _coconut_case_x_0 = x  #24 (line in Coconut source)
-        if (defines)(_coconut_case_x_0, "__toRow__"):  #24 (line in Coconut source)
-            return list(method(_coconut_case_x_0, "__toRow__")())  #24 (line in Coconut source)
-        _coconut_case_x_1 = _coconut_sentinel  #25 (line in Coconut source)
-        if _is_row(_coconut_case_x_1):  #25 (line in Coconut source)
-            return [column for field in tuple.__iter__(_coconut_case_x_1) for column in _columns(field)]  #25 (line in Coconut source)
-        if _coconut.isinstance(x, list):  #28 (line in Coconut source)
-            _coconut_case_x_2 = _coconut_sentinel  #26 (line in Coconut source)
-            return ((list)((map)(toField, _coconut_case_x_2)))  #28 (line in Coconut source)
-        _coconut_case_x_3 = _coconut_sentinel  #31 (line in Coconut source)
-        return noInstance("ToRow", _coconut_case_x_3)  #31 (line in Coconut source)
+        _coconut_case_x_0 = x  #32 (line in Coconut source)
+        if (defines)(_coconut_case_x_0, "__toRow__"):  #32 (line in Coconut source)
+            return list(method(_coconut_case_x_0, "__toRow__")())  #32 (line in Coconut source)
+        _coconut_case_x_1 = _coconut_sentinel  #33 (line in Coconut source)
+        if _is_row(_coconut_case_x_1):  #33 (line in Coconut source)
+            return [column for field in tuple.__iter__(_coconut_case_x_1) for column in _columns(field)]  #34 (line in Coconut source)
+        if _coconut.isinstance(x, list):  #38 (line in Coconut source)
+            _coconut_case_x_2 = _coconut_sentinel  #36 (line in Coconut source)
+            return ((list)((map)(toField, _coconut_case_x_2)))  #38 (line in Coconut source)
+        _coconut_case_x_3 = _coconut_sentinel  #41 (line in Coconut source)
+        return noInstance("ToRow", _coconut_case_x_3)  #41 (line in Coconut source)
 
 
-else:  #16 (line in Coconut source)
-    @_coconut_tco  #16 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'T.List[SQLData]'})  #22 (line in Coconut source)
-    def toRow(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #16 (line in Coconut source)
+else:  #24 (line in Coconut source)
+    @_coconut_tco  #24 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'T.List[SQLData]'})  #30 (line in Coconut source)
+    def toRow(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #24 (line in Coconut source)
         """
     toRow :: ToRow a => a -> [SQLData]
     -- overridden by the __toRow__ method; for a tuple, a list, or a data
     --  type, it's each of its fields, and any that are rows themselves are
     --  spliced in
-    """  #16 (line in Coconut source)
+    """  #24 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #16 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #16 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #24 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #24 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #16 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #16 (line in Coconut source)
-        if not _coconut_match_check_0:  #24 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #24 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #24 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #24 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_0  #24 (line in Coconut source)
-                if not _coconut_match_kwargs:  #24 (line in Coconut source)
-                    _coconut_match_check_0 = True  #24 (line in Coconut source)
-            if _coconut_match_check_0:  #24 (line in Coconut source)
-                x = _coconut_match_set_name_x  #24 (line in Coconut source)
-                if (defines)(x, "__toRow__"):  #24 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #24 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #24 (line in Coconut source)
+        if not _coconut_match_check_0:  #32 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #32 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #32 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #32 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_0  #32 (line in Coconut source)
+                if not _coconut_match_kwargs:  #32 (line in Coconut source)
+                    _coconut_match_check_0 = True  #32 (line in Coconut source)
+            if _coconut_match_check_0:  #32 (line in Coconut source)
+                x = _coconut_match_set_name_x  #32 (line in Coconut source)
+                if (defines)(x, "__toRow__"):  #32 (line in Coconut source)
 
-                    return list(method(x, "__toRow__")())  #24 (line in Coconut source)
-                else:  #24 (line in Coconut source)
-                    _coconut_match_check_0 = False  #24 (line in Coconut source)
+                    return list(method(x, "__toRow__")())  #32 (line in Coconut source)
+                else:  #32 (line in Coconut source)
+                    _coconut_match_check_0 = False  #32 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #25 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #25 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #25 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #25 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_1  #25 (line in Coconut source)
-                if not _coconut_match_kwargs:  #25 (line in Coconut source)
-                    _coconut_match_check_0 = True  #25 (line in Coconut source)
-            if _coconut_match_check_0:  #25 (line in Coconut source)
-                x = _coconut_match_set_name_x  #25 (line in Coconut source)
-                if _is_row(x):  #25 (line in Coconut source)
+        if not _coconut_match_check_0:  #33 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #33 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #33 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #33 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_1  #33 (line in Coconut source)
+                if not _coconut_match_kwargs:  #33 (line in Coconut source)
+                    _coconut_match_check_0 = True  #33 (line in Coconut source)
+            if _coconut_match_check_0:  #33 (line in Coconut source)
+                x = _coconut_match_set_name_x  #33 (line in Coconut source)
+                if _is_row(x):  #33 (line in Coconut source)
 
-                    return [column for field in tuple.__iter__(x) for column in _columns(field)]  #25 (line in Coconut source)
-                else:  #25 (line in Coconut source)
-                    _coconut_match_check_0 = False  #25 (line in Coconut source)
+                    return [column for field in tuple.__iter__(x) for column in _columns(field)]  #34 (line in Coconut source)
+                else:  #33 (line in Coconut source)
+                    _coconut_match_check_0 = False  #33 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #26 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #26 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #26 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #26 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_2, list):  #26 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_2  #26 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #26 (line in Coconut source)
-                        _coconut_match_check_0 = True  #26 (line in Coconut source)
-            if _coconut_match_check_0:  #26 (line in Coconut source)
-                x = _coconut_match_set_name_x  #26 (line in Coconut source)
+        if not _coconut_match_check_0:  #36 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #36 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #36 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #36 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_2, list):  #36 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_2  #36 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #36 (line in Coconut source)
+                        _coconut_match_check_0 = True  #36 (line in Coconut source)
+            if _coconut_match_check_0:  #36 (line in Coconut source)
+                x = _coconut_match_set_name_x  #36 (line in Coconut source)
 
-                return ((list)((map)(toField, x)))  #28 (line in Coconut source)
+                return ((list)((map)(toField, x)))  #38 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #31 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #31 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #31 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #31 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_3  #31 (line in Coconut source)
-                if not _coconut_match_kwargs:  #31 (line in Coconut source)
-                    _coconut_match_check_0 = True  #31 (line in Coconut source)
-            if _coconut_match_check_0:  #31 (line in Coconut source)
-                x = _coconut_match_set_name_x  #31 (line in Coconut source)
+        if not _coconut_match_check_0:  #41 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #41 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #41 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #41 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_3  #41 (line in Coconut source)
+                if not _coconut_match_kwargs:  #41 (line in Coconut source)
+                    _coconut_match_check_0 = True  #41 (line in Coconut source)
+            if _coconut_match_check_0:  #41 (line in Coconut source)
+                x = _coconut_match_set_name_x  #41 (line in Coconut source)
 
-                return _coconut_tail_call_of(noInstance)("ToRow", x)  #31 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #16 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def toRow:', _coconut_match_args, _coconut_match_kwargs)  #16 (line in Coconut source)
+                return _coconut_tail_call_of(noInstance)("ToRow", x)  #41 (line in Coconut source)
 
 
 
-
-@_coconut_tco  #34 (line in Coconut source)
-def _columns(x: T.Any) -> T.List[SQLData]:  #34 (line in Coconut source)
-    if (defines)(x, "__toRow__") or _is_field_row(x):  #34 (line in Coconut source)
-        return _coconut_tail_call_of(toRow)(x)  #34 (line in Coconut source)
-    return [toField(x),]  #34 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #24 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def toRow:', _coconut_match_args, _coconut_match_kwargs)  #24 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_columns)  #34 (line in Coconut source)
 
 
-def _is_field_row(x: T.Any) -> bool:  #37 (line in Coconut source)
-    return _is_row(x) and not (isinstance)(x, Wrapper) and getattr(x, "_fields", None) != ()  #37 (line in Coconut source)
+@_coconut_tco  #44 (line in Coconut source)
+def _columns(x: T.Any) -> T.List[SQLData]:  #44 (line in Coconut source)
+    if (defines)(x, "__toRow__") or _is_field_row(x):  #45 (line in Coconut source)
+        return _coconut_tail_call_of(toRow)(x)  #45 (line in Coconut source)
+    return [toField(x),]  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_field_row)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_columns)  #44 (line in Coconut source)
 
 
-def _is_row(x: T.Any) -> bool:  #40 (line in Coconut source)
-    """Whether x is a tuple or data type that isn't itself one column."""  #41 (line in Coconut source)
-    return (isinstance)(x, tuple) and not (isinstance)(x, _SCALARS) and not (defines)(x, "__toSQLData__")  #42 (line in Coconut source)
+def _is_field_row(x: T.Any) -> bool:  #49 (line in Coconut source)
+    return (_is_row(x) and not (isinstance)(x, Wrapper) and getattr(x, "_fields", None) != ())  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_row)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_field_row)  #49 (line in Coconut source)
 
 
-_SCALARS = (Just, Nothing, Null, SQLInteger, SQLFloat, SQLText, SQLBlob, SQLNull, UTCTime, Day)  #45 (line in Coconut source)
+def _is_row(x: T.Any) -> bool:  #54 (line in Coconut source)
+    """Whether x is a tuple or data type that isn't itself one column."""  #55 (line in Coconut source)
+    return (  #56 (line in Coconut source)
+        (isinstance)(x, tuple) and  #57 (line in Coconut source)
+        not (isinstance)(x, _SCALARS) and  #58 (line in Coconut source)
+        not (defines)(x, "__toSQLData__"))  #59 (line in Coconut source)
 
 
-__all__ = [  #48 (line in Coconut source)
-    "toRow",]  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_row)  #54 (line in Coconut source)
+
+
+_SCALARS = (  #63 (line in Coconut source)
+    Just, Nothing, Null, SQLInteger, SQLFloat, SQLText, SQLBlob, SQLNull, UTCTime, Day)  #64 (line in Coconut source)
+
+
+__all__ = [  #68 (line in Coconut source)
+    "toRow",]  #69 (line in Coconut source)

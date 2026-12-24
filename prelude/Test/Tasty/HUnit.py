@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x119273d7
+# __coconut_hash__ = 0x5bdc1c40
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Test/Tasty/HUnit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -128,252 +128,196 @@ from prelude.Test.HUnit import assertionPredicate  #22 (line in Coconut source)
 from prelude.Test.HUnit import formatFailureReason  #22 (line in Coconut source)
 from prelude.Test.HUnit import _raise  #22 (line in Coconut source)
 from prelude.Test.HUnit import _shown  #22 (line in Coconut source)
-from prelude.Test.Hspec.Expectations import _call_site  #25 (line in Coconut source)
-from prelude.Test.Hspec.Expectations import _failure  #25 (line in Coconut source)
-from prelude.Test.Tasty.Options import OptionSet  #26 (line in Coconut source)
-from prelude.Test.Tasty.Providers import IsTest  #27 (line in Coconut source)
-from prelude.Test.Tasty.Providers import Progress  #27 (line in Coconut source)
-from prelude.Test.Tasty.Providers import Result  #27 (line in Coconut source)
-from prelude.Test.Tasty.Providers import TestName  #27 (line in Coconut source)
-from prelude.Test.Tasty.Providers import TestTree  #27 (line in Coconut source)
-from prelude.Test.Tasty.Providers import singleTest  #27 (line in Coconut source)
-from prelude.Test.Tasty.Providers import testFailed  #27 (line in Coconut source)
-from prelude.Test.Tasty.Providers import testPassed  #27 (line in Coconut source)
+from prelude.Test.Hspec.Expectations import _call_site  #32 (line in Coconut source)
+from prelude.Test.Hspec.Expectations import _failure  #32 (line in Coconut source)
+from prelude.Test.Tasty.Options import OptionSet  #33 (line in Coconut source)
+from prelude.Test.Tasty.Providers import IsTest  #34 (line in Coconut source)
+from prelude.Test.Tasty.Providers import Progress  #34 (line in Coconut source)
+from prelude.Test.Tasty.Providers import Result  #34 (line in Coconut source)
+from prelude.Test.Tasty.Providers import TestName  #34 (line in Coconut source)
+from prelude.Test.Tasty.Providers import TestTree  #34 (line in Coconut source)
+from prelude.Test.Tasty.Providers import singleTest  #34 (line in Coconut source)
+from prelude.Test.Tasty.Providers import testFailed  #34 (line in Coconut source)
+from prelude.Test.Tasty.Providers import testPassed  #34 (line in Coconut source)
 
 
 # Assertions:
 
 
-@_coconut_tco  #35 (line in Coconut source)
-def assertFailure(msg: str) -> IO[T.Any]:  #35 (line in Coconut source)
+@_coconut_tco  #42 (line in Coconut source)
+def assertFailure(msg: str) -> IO[T.Any]:  #42 (line in Coconut source)
     """
     assertFailure :: HasCallStack => String -> IO a
-    """  #38 (line in Coconut source)
-    return _coconut_tail_call_of(_failure)(msg, _call_site())  #39 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertFailure)  #35 (line in Coconut source)
-
-
-@_coconut_tco  #42 (line in Coconut source)
-def assertBool(msg: str, cond: bool) -> Assertion:  #42 (line in Coconut source)
-    """
-    assertBool :: HasCallStack => String -> Bool -> Assertion
     """  #45 (line in Coconut source)
-    if cond:  #46 (line in Coconut source)
-        return _coconut_tail_call_of(IO.__pure__)(())  #46 (line in Coconut source)
     return _coconut_tail_call_of(_failure)(msg, _call_site())  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertBool)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertFailure)  #42 (line in Coconut source)
 
 
 @_coconut_tco  #49 (line in Coconut source)
-def assertString(msg: str) -> Assertion:  #49 (line in Coconut source)
+def assertBool(msg: str, cond: bool) -> Assertion:  #49 (line in Coconut source)
+    """
+    assertBool :: HasCallStack => String -> Bool -> Assertion
+    """  #52 (line in Coconut source)
+    if cond:  #53 (line in Coconut source)
+        return _coconut_tail_call_of(IO.__pure__)(())  #53 (line in Coconut source)
+    return _coconut_tail_call_of(_failure)(msg, _call_site())  #53 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertBool)  #49 (line in Coconut source)
+
+
+@_coconut_tco  #56 (line in Coconut source)
+def assertString(msg: str) -> Assertion:  #56 (line in Coconut source)
     """
     assertString :: HasCallStack => String -> Assertion
     -- fails with a message, unless it's empty
-    """  #53 (line in Coconut source)
-    if not msg:  #54 (line in Coconut source)
-        return _coconut_tail_call_of(IO.__pure__)(())  #54 (line in Coconut source)
-    return _coconut_tail_call_of(_failure)(msg, _call_site())  #54 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    if not msg:  #61 (line in Coconut source)
+        return _coconut_tail_call_of(IO.__pure__)(())  #61 (line in Coconut source)
+    return _coconut_tail_call_of(_failure)(msg, _call_site())  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertString)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertString)  #56 (line in Coconut source)
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def _not_equal(preface: str, expected: T.Any, actual: T.Any, location: Maybe[SrcLoc]) -> Assertion:  #57 (line in Coconut source)
-    _coconut_where_reason_0 = ExpectedButGot(Just(preface) if preface else nothing, _shown(expected), _shown(actual))  #59 (line in Coconut source)
+@_coconut_tco  #64 (line in Coconut source)
+def _not_equal(  #64 (line in Coconut source)
+    preface: str,  #65 (line in Coconut source)
+    expected: T.Any,  #66 (line in Coconut source)
+    actual: T.Any,  #67 (line in Coconut source)
+    location: Maybe[SrcLoc]  #68 (line in Coconut source)
+    ) -> Assertion:  #69 (line in Coconut source)
+    _coconut_where_reason_0 = ExpectedButGot(  #71 (line in Coconut source)
+        Just(preface) if preface else nothing, _shown(expected), _shown(actual))  #72 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(IO)(lambda: _raise(HUnitFailure(_coconut_where_reason_0, location)))  #58 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _raise(HUnitFailure(_coconut_where_reason_0, location)))  #70 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_not_equal)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_not_equal)  #64 (line in Coconut source)
 
 
-@_coconut_tco  #62 (line in Coconut source)
-def assertEqual(preface: str, expected: T.Any, actual: T.Any) -> Assertion:  #62 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
+def assertEqual(preface: str, expected: T.Any, actual: T.Any) -> Assertion:  #76 (line in Coconut source)
     """
     assertEqual :: (Eq a, Show a, HasCallStack) => String -> a -> a -> Assertion
-    """  #65 (line in Coconut source)
-    if expected == actual:  #66 (line in Coconut source)
-        return _coconut_tail_call_of(IO.__pure__)(())  #66 (line in Coconut source)
-    return _coconut_tail_call_of(_not_equal)(preface, expected, actual, _call_site())  #66 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    if expected == actual:  #82 (line in Coconut source)
+        return _coconut_tail_call_of(IO.__pure__)(())  #81 (line in Coconut source)
+    return _coconut_tail_call_of(_not_equal)(preface, expected, actual, _call_site())  #83 (line in Coconut source)
 
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertEqual)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertEqual)  #76 (line in Coconut source)
 
 
-@_coconut_tco  #74 (line in Coconut source)
-def _coconut_op_U40_U3d_U3f(expected: T.Any, actual: T.Any) -> Assertion:  #74 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
+def _coconut_op_U40_U3d_U3f(expected: T.Any, actual: T.Any) -> Assertion:  #92 (line in Coconut source)
     """
     (@=?) :: (Eq a, Show a, HasCallStack) => a -> a -> Assertion
-    """  #77 (line in Coconut source)
-    if expected == actual:  #78 (line in Coconut source)
-        return _coconut_tail_call_of(IO.__pure__)(())  #78 (line in Coconut source)
-    return _coconut_tail_call_of(_not_equal)("", expected, actual, _call_site())  #78 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    if expected == actual:  #98 (line in Coconut source)
+        return _coconut_tail_call_of(IO.__pure__)(())  #97 (line in Coconut source)
+    return _coconut_tail_call_of(_not_equal)("", expected, actual, _call_site())  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U40_U3d_U3f)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U40_U3d_U3f)  #92 (line in Coconut source)
 
 
-@_coconut_tco  #81 (line in Coconut source)
-def _coconut_op_U40_U3f_U3d(actual: T.Any, expected: T.Any) -> Assertion:  #81 (line in Coconut source)
+@_coconut_tco  #103 (line in Coconut source)
+def _coconut_op_U40_U3f_U3d(actual: T.Any, expected: T.Any) -> Assertion:  #103 (line in Coconut source)
     """
     (@?=) :: (Eq a, Show a, HasCallStack) => a -> a -> Assertion
-    """  #84 (line in Coconut source)
-    if expected == actual:  #85 (line in Coconut source)
-        return _coconut_tail_call_of(IO.__pure__)(())  #85 (line in Coconut source)
-    return _coconut_tail_call_of(_not_equal)("", expected, actual, _call_site())  #85 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    if expected == actual:  #109 (line in Coconut source)
+        return _coconut_tail_call_of(IO.__pure__)(())  #108 (line in Coconut source)
+    return _coconut_tail_call_of(_not_equal)("", expected, actual, _call_site())  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U40_U3f_U3d)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U40_U3f_U3d)  #103 (line in Coconut source)
 
 
-@_coconut_tco  #88 (line in Coconut source)
-def _coconut_op_U40_U3f(cond: T.Any, msg: str) -> Assertion:  #88 (line in Coconut source)
+@_coconut_tco  #114 (line in Coconut source)
+def _coconut_op_U40_U3f(cond: T.Any, msg: str) -> Assertion:  #114 (line in Coconut source)
     """
     (@?) :: (AssertionPredicable t, HasCallStack) => t -> String -> Assertion
-    """  #91 (line in Coconut source)
-    _coconut_where_failure_0 = _failure(msg, _call_site())  #93 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    _coconut_where_failure_0 = _failure(msg, _call_site())  #119 (line in Coconut source)
 
 
 # Test cases:
 
 
-    return _coconut_tail_call_of((bind))(assertionPredicate(cond), (lambda holds: IO.__pure__(()) if holds else _coconut_where_failure_0))  #92 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(assertionPredicate(cond), (lambda holds: IO.__pure__(()) if holds else _coconut_where_failure_0))  #118 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U40_U3f)  #88 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #99 (line in Coconut source)
-    def _problem(exc: AssertionError) -> str:  #99 (line in Coconut source)
-        """What to say about a failed assertion."""  #99 (line in Coconut source)
-
-        _coconut_case_instance_0 = _coconut.instance_of(HUnitFailure, _coconut.typing.cast(HUnitFailure, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #102 (line in Coconut source)
-        if _coconut.is_instance(exc, _coconut_case_instance_0):  #102 (line in Coconut source)
-            _coconut_case_exc_0 = exc  #102 (line in Coconut source)
-            place = "".join((f"{loc.srcLocFile}:{loc.srcLocStartLine}:\n" for loc in _coconut_case_exc_0.location))  #103 (line in Coconut source)
-            return place + formatFailureReason(_coconut_case_exc_0.reason)  #104 (line in Coconut source)
-        return displayException(exc) or "assertion failed"  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U40_U3f)  #114 (line in Coconut source)
 
 
-else:  #99 (line in Coconut source)
-    @_coconut_match_params('0 exc', {"exc": 'AssertionError', "return": 'str'})  #99 (line in Coconut source)
-    def _problem(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #99 (line in Coconut source)
-        """What to say about a failed assertion."""  #99 (line in Coconut source)
+if TYPE_CHECKING:  #125 (line in Coconut source)
+    def _problem(exc: AssertionError) -> str:  #125 (line in Coconut source)
+        """What to say about a failed assertion."""  #125 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #99 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #99 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #99 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #99 (line in Coconut source)
-        if not _coconut_match_check_0:  #102 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #102 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("exc" in _coconut_match_kwargs)):  #102 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("exc")  #102 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_0, HUnitFailure):  #102 (line in Coconut source)
-                    _coconut_match_set_name_exc = _coconut_match_temp_0  #102 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #102 (line in Coconut source)
-                        _coconut_match_check_0 = True  #102 (line in Coconut source)
-            if _coconut_match_check_0:  #102 (line in Coconut source)
-                exc = _coconut_match_set_name_exc  #102 (line in Coconut source)
-
-                place = "".join((f"{loc.srcLocFile}:{loc.srcLocStartLine}:\n" for loc in exc.location))  #103 (line in Coconut source)
-                return place + formatFailureReason(exc.reason)  #104 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #105 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #105 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("exc" in _coconut_match_kwargs)):  #105 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("exc")  #105 (line in Coconut source)
-                _coconut_match_set_name_exc = _coconut_match_temp_1  #105 (line in Coconut source)
-                if not _coconut_match_kwargs:  #105 (line in Coconut source)
-                    _coconut_match_check_0 = True  #105 (line in Coconut source)
-            if _coconut_match_check_0:  #105 (line in Coconut source)
-                exc = _coconut_match_set_name_exc  #105 (line in Coconut source)
-
-                return displayException(exc) or "assertion failed"  #105 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(HUnitFailure, _coconut.typing.cast(HUnitFailure, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #128 (line in Coconut source)
+        if _coconut.is_instance(exc, _coconut_case_instance_0):  #128 (line in Coconut source)
+            _coconut_case_exc_0 = exc  #128 (line in Coconut source)
+            place = "".join(  #129 (line in Coconut source)
+                (f"{loc.srcLocFile}:{loc.srcLocStartLine}:\n" for loc in _coconut_case_exc_0.location))  #130 (line in Coconut source)
+            return place + formatFailureReason(_coconut_case_exc_0.reason)  #132 (line in Coconut source)
+        return displayException(exc) or "assertion failed"  #133 (line in Coconut source)
 
 
+else:  #125 (line in Coconut source)
+    @_coconut_match_params('0 exc', {"exc": 'AssertionError', "return": 'str'})  #125 (line in Coconut source)
+    def _problem(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #125 (line in Coconut source)
+        """What to say about a failed assertion."""  #125 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #99 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _problem:', _coconut_match_args, _coconut_match_kwargs)  #99 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #125 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #125 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #125 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #125 (line in Coconut source)
+        if not _coconut_match_check_0:  #128 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #128 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("exc" in _coconut_match_kwargs)):  #128 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("exc")  #128 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_0, HUnitFailure):  #128 (line in Coconut source)
+                    _coconut_match_set_name_exc = _coconut_match_temp_0  #128 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #128 (line in Coconut source)
+                        _coconut_match_check_0 = True  #128 (line in Coconut source)
+            if _coconut_match_check_0:  #128 (line in Coconut source)
+                exc = _coconut_match_set_name_exc  #128 (line in Coconut source)
+
+                place = "".join(  #129 (line in Coconut source)
+                    (f"{loc.srcLocFile}:{loc.srcLocStartLine}:\n" for loc in exc.location))  #130 (line in Coconut source)
+                return place + formatFailureReason(exc.reason)  #132 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #133 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #133 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("exc" in _coconut_match_kwargs)):  #133 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("exc")  #133 (line in Coconut source)
+                _coconut_match_set_name_exc = _coconut_match_temp_1  #133 (line in Coconut source)
+                if not _coconut_match_kwargs:  #133 (line in Coconut source)
+                    _coconut_match_check_0 = True  #133 (line in Coconut source)
+            if _coconut_match_check_0:  #133 (line in Coconut source)
+                exc = _coconut_match_set_name_exc  #133 (line in Coconut source)
+
+                return displayException(exc) or "assertion failed"  #133 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #125 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _problem:', _coconut_match_args, _coconut_match_kwargs)  #125 (line in Coconut source)
 
-class TestCase(_coconut.typing.NamedTuple("TestCase", [("assertion", 'IO[str]')]), IsTest):  #108 (line in Coconut source)
+
+
+
+class TestCase(_coconut.typing.NamedTuple("TestCase", [("assertion", 'IO[str]')]), IsTest):  #136 (line in Coconut source)
     """
     newtype TestCase = TestCase (IO String)
     -- a test that gives a description if it passes
-    """  #112 (line in Coconut source)
-
-    __slots__ = ()  #108 (line in Coconut source)
-    _coconut_is_data = True  #108 (line in Coconut source)
-    __match_args__ = ('assertion',)  #108 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #108 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #108 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #108 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #108 (line in Coconut source)
-    def __eq__(self, other):  #108 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #108 (line in Coconut source)
-    def __hash__(self):  #108 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #108 (line in Coconut source)
-    if not TYPE_CHECKING:  #108 (line in Coconut source)
-        assertion: IO[str]  #108 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #108 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #108 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #108 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #108 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #108 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (assertion,) = _coconut.data_field_getters(1)  #108 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #108 (line in Coconut source)
-
-    @_coconut_tco  #114 (line in Coconut source)
-    def __run__(self, options: OptionSet, report: _coconut.typing.Callable[[Progress], IO[T.Any]]) -> IO[Result]:  #114 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(_coconut_partial(either, _coconut_base_compose(_problem, (testFailed, 0, False)), testPassed), try_(self.assertion, AssertionError))  #115 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('assertion',))  #115 (line in Coconut source)
-
-@_coconut_tco  #118 (line in Coconut source)
-def testCase(name: TestName, assertion: IO[T.Any]) -> TestTree:  #118 (line in Coconut source)
-    """
-    testCase :: TestName -> Assertion -> TestTree
-    """  #121 (line in Coconut source)
-    return _coconut_tail_call_of(singleTest)(name, TestCase((fmap)(const(""), assertion)))  #122 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(testCase)  #118 (line in Coconut source)
-
-
-@_coconut_tco  #125 (line in Coconut source)
-def testCaseInfo(name: TestName, assertion: IO[str]) -> TestTree:  #125 (line in Coconut source)
-    """
-    testCaseInfo :: TestName -> IO String -> TestTree
-    -- testCase, with a description of what happened
-    """  #129 (line in Coconut source)
-    return _coconut_tail_call_of(singleTest)(name, TestCase(assertion))  #130 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(testCaseInfo)  #125 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #133 (line in Coconut source)
-    _Steps = _coconut.TypeAliasType("_Steps", '_coconut.typing.Sequence[(_coconut.typing.Tuple[float, str])]')  # type: _coconut.typing.TypeAlias  #133 (line in Coconut source)
-else:  #133 (line in Coconut source)
-    _Steps = _coconut_type_alias('_Steps', '_coconut.typing.Sequence[(_coconut.typing.Tuple[float, str])]', _coconut.globals())  #133 (line in Coconut source)
-
-
-
-class TestCaseSteps(_coconut.typing.NamedTuple("TestCaseSteps", [("assertion", '_coconut.typing.Callable[[_coconut.typing.Callable[[str], IO[Unit]]], IO[T.Any]]')]), IsTest):  #136 (line in Coconut source)
-    """
-    newtype TestCaseSteps = TestCaseSteps ((String -> IO ()) -> Assertion)
-    """  #139 (line in Coconut source)
+    """  #140 (line in Coconut source)
 
     __slots__ = ()  #136 (line in Coconut source)
     _coconut_is_data = True  #136 (line in Coconut source)
@@ -387,7 +331,7 @@ class TestCaseSteps(_coconut.typing.NamedTuple("TestCaseSteps", [("assertion", '
     def __hash__(self):  #136 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #136 (line in Coconut source)
     if not TYPE_CHECKING:  #136 (line in Coconut source)
-        assertion: _coconut.typing.Callable[[_coconut.typing.Callable[[str], IO[Unit]]], IO[T.Any]]  #136 (line in Coconut source)
+        assertion: IO[str]  #136 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #136 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #136 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #136 (line in Coconut source)
@@ -396,79 +340,153 @@ class TestCaseSteps(_coconut.typing.NamedTuple("TestCaseSteps", [("assertion", '
         if _coconut.namedtuple_fields_use_overrides: (assertion,) = _coconut.data_field_getters(1)  #136 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #136 (line in Coconut source)
 
-    @do  #141 (line in Coconut source)
-    async def __run__(self, options: OptionSet, report: _coconut.typing.Callable[[Progress], IO[T.Any]]) -> IO[Result]:  #142 (line in Coconut source)
-        steps: IORef[_Steps] = await newIORef([])  #143 (line in Coconut source)
-
-        @do  #145 (line in Coconut source)
-        async def step(msg: str) -> IO[Unit]:  #146 (line in Coconut source)
-            now = _time.monotonic()  #147 (line in Coconut source)
-            await report(Progress(msg, 0.0))  #148 (line in Coconut source)
-            return atomicModifyIORef_(steps, lambda done: ([*done, (now, msg)], ()))  #149 (line in Coconut source)
+    @_coconut_tco  #142 (line in Coconut source)
+    def __run__(self, options: OptionSet, report: _coconut.typing.Callable[[Progress], IO[T.Any]]) -> IO[Result]:  #142 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(  #143 (line in Coconut source)
+            _coconut_partial(either, _coconut_base_compose(_problem, (testFailed, 0, False)), testPassed),  #144 (line in Coconut source)
+            try_(self.assertion, AssertionError))  #143 (line in Coconut source)
 
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"str": lambda: str, "IO": lambda: IO, "Unit": lambda: Unit})  #145 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('assertion',))  #143 (line in Coconut source)
+
+@_coconut_tco  #148 (line in Coconut source)
+def testCase(name: TestName, assertion: IO[T.Any]) -> TestTree:  #148 (line in Coconut source)
+    """
+    testCase :: TestName -> Assertion -> TestTree
+    """  #151 (line in Coconut source)
+    return _coconut_tail_call_of(singleTest)(name, TestCase((fmap)(const(""), assertion)))  #152 (line in Coconut source)
 
 
-        result: Either[AssertionError, T.Any] = await try_(self.assertion(step), AssertionError)  #151 (line in Coconut source)
-        done = await readIORef(steps)  #152 (line in Coconut source)
-        lines = _describe_steps(done, _time.monotonic())  #153 (line in Coconut source)
-        _coconut_case_match_to_0 = result  #154 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #155 (line in Coconut source)
-        if TYPE_CHECKING:  #155 (line in Coconut source)
-            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #155 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Right):  #155 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #155 (line in Coconut source)
-            if _coconut_match_temp_2 is not None:  #155 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #155 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #155 (line in Coconut source)
-            return pure(testPassed("\n".join(lines)))  #156 (line in Coconut source)
-        if _coconut_case_match_check_0 is False:  #157 (line in Coconut source)
-            if TYPE_CHECKING:  #157 (line in Coconut source)
-                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #157 (line in Coconut source)
-                _coconut_match_set_name_exc = _coconut_sentinel  #157 (line in Coconut source)
-                exc = _coconut_sentinel  #157 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Left):  #157 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #157 (line in Coconut source)
-                if _coconut_match_temp_3 is not None:  #157 (line in Coconut source)
-                    _coconut_match_set_name_exc = _coconut_match_temp_3[0]  #157 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #157 (line in Coconut source)
-            if _coconut_case_match_check_0:  #157 (line in Coconut source)
-                exc = _coconut_match_set_name_exc  #157 (line in Coconut source)
-            if _coconut_case_match_check_0 is True:  #157 (line in Coconut source)
-                indentation = "  " if lines else ""  #158 (line in Coconut source)
-                return pure(testFailed("\n".join(  #159 (line in Coconut source)
-                    lines + [indentation + line for line in _problem(exc).splitlines()])))  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(testCase)  #148 (line in Coconut source)
 
 
-        if _coconut_case_match_check_0 is False:  #154 (line in Coconut source)
-            if TYPE_CHECKING:  #154 (line in Coconut source)
-                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #154 (line in Coconut source)
-                if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #154 (line in Coconut source)
-                    _coconut.match_already_handled()  #154 (line in Coconut source)
-                else:  #154 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut_case_match_to_0)  #154 (line in Coconut source)
-                    _coconut.match_unhandled(_coconut_case_match_to_0)  #154 (line in Coconut source)
-                try: assert not _coconut.isinstance(result, (_coconut.unhandled_data_type(Right, 1)[0] or Right, _coconut.unhandled_data_type(Left, 1)[0] or Left))  #154 (line in Coconut source)
-                finally: pass  #154 (line in Coconut source)
+@_coconut_tco  #155 (line in Coconut source)
+def testCaseInfo(name: TestName, assertion: IO[str]) -> TestTree:  #155 (line in Coconut source)
+    """
+    testCaseInfo :: TestName -> IO String -> TestTree
+    -- testCase, with a description of what happened
+    """  #159 (line in Coconut source)
+    return _coconut_tail_call_of(singleTest)(name, TestCase(assertion))  #160 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('assertion',))  #159 (line in Coconut source)
-
-def _describe_steps(steps: _Steps, end: float) -> T.List[str]:  #164 (line in Coconut source)
-    """The steps, with how long each took if that was long enough to matter."""  #165 (line in Coconut source)
-    _coconut_where_width_0 = min(62, max((len(msg) for _, msg in steps), default=0))  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(testCaseInfo)  #155 (line in Coconut source)
 
 
-    return [  #166 (line in Coconut source)
-        f"{msg:<{_coconut_where_width_0}} ({after - before:.2f}s)" if after - before >= 0.01 else msg  #167 (line in Coconut source)
-        for (before, msg), after in zip(steps, [*(start for start, _ in steps[1:]), end])]  #168 (line in Coconut source)
+if TYPE_CHECKING:  #163 (line in Coconut source)
+    _Steps = _coconut.TypeAliasType("_Steps", '_coconut.typing.Sequence[(_coconut.typing.Tuple[float, str])]')  # type: _coconut.typing.TypeAlias  #163 (line in Coconut source)
+else:  #163 (line in Coconut source)
+    _Steps = _coconut_type_alias('_Steps', '_coconut.typing.Sequence[(_coconut.typing.Tuple[float, str])]', _coconut.globals())  #163 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_describe_steps)  #164 (line in Coconut source)
 
 
-@_coconut_tco  #173 (line in Coconut source)
-def testCaseSteps(name: TestName, assertion: _coconut.typing.Callable[[_coconut.typing.Callable[[str], IO[Unit]]], IO[T.Any]]) -> TestTree:  #173 (line in Coconut source)
+class TestCaseSteps(_coconut.typing.NamedTuple("TestCaseSteps", [("assertion", '_coconut.typing.Callable[[_coconut.typing.Callable[[str], IO[Unit]]], IO[T.Any]]')]), IsTest):  #166 (line in Coconut source)
+    """
+    newtype TestCaseSteps = TestCaseSteps ((String -> IO ()) -> Assertion)
+    """  #169 (line in Coconut source)
+
+    __slots__ = ()  #166 (line in Coconut source)
+    _coconut_is_data = True  #166 (line in Coconut source)
+    __match_args__ = ('assertion',)  #166 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #166 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #166 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #166 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #166 (line in Coconut source)
+    def __eq__(self, other):  #166 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #166 (line in Coconut source)
+    def __hash__(self):  #166 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #166 (line in Coconut source)
+    if not TYPE_CHECKING:  #166 (line in Coconut source)
+        assertion: _coconut.typing.Callable[[_coconut.typing.Callable[[str], IO[Unit]]], IO[T.Any]]  #166 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #166 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #166 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #166 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #166 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #166 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (assertion,) = _coconut.data_field_getters(1)  #166 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #166 (line in Coconut source)
+
+    @do  #171 (line in Coconut source)
+    async def __run__(  #172 (line in Coconut source)
+        self,  #173 (line in Coconut source)
+        options: OptionSet,  #174 (line in Coconut source)
+        report: _coconut.typing.Callable[[Progress], IO[T.Any]]  #175 (line in Coconut source)
+        ) -> IO[Result]:  #176 (line in Coconut source)
+        steps: IORef[_Steps] = await newIORef([])  #177 (line in Coconut source)
+
+        @do  #179 (line in Coconut source)
+        async def step(msg: str) -> IO[Unit]:  #180 (line in Coconut source)
+            now = _time.monotonic()  #181 (line in Coconut source)
+            await report(Progress(msg, 0.0))  #182 (line in Coconut source)
+            return atomicModifyIORef_(steps, lambda done: ([*done, (now, msg)], ()))  #183 (line in Coconut source)
+
+
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"str": lambda: str, "IO": lambda: IO, "Unit": lambda: Unit})  #179 (line in Coconut source)
+
+
+        result: Either[AssertionError, T.Any] = await try_(  #185 (line in Coconut source)
+            self.assertion(step), AssertionError)  #186 (line in Coconut source)
+        done = await readIORef(steps)  #188 (line in Coconut source)
+        lines = _describe_steps(done, _time.monotonic())  #189 (line in Coconut source)
+        _coconut_case_match_to_0 = result  #190 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #191 (line in Coconut source)
+        if TYPE_CHECKING:  #191 (line in Coconut source)
+            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #191 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Right):  #191 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #191 (line in Coconut source)
+            if _coconut_match_temp_2 is not None:  #191 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #191 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #191 (line in Coconut source)
+            return pure(testPassed("\n".join(lines)))  #192 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #193 (line in Coconut source)
+            if TYPE_CHECKING:  #193 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #193 (line in Coconut source)
+                _coconut_match_set_name_exc = _coconut_sentinel  #193 (line in Coconut source)
+                exc = _coconut_sentinel  #193 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, Left):  #193 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #193 (line in Coconut source)
+                if _coconut_match_temp_3 is not None:  #193 (line in Coconut source)
+                    _coconut_match_set_name_exc = _coconut_match_temp_3[0]  #193 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #193 (line in Coconut source)
+            if _coconut_case_match_check_0:  #193 (line in Coconut source)
+                exc = _coconut_match_set_name_exc  #193 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #193 (line in Coconut source)
+                indentation = "  " if lines else ""  #194 (line in Coconut source)
+                return pure(testFailed("\n".join(  #195 (line in Coconut source)
+                    lines + [indentation + line for line in _problem(exc).splitlines()])))  #196 (line in Coconut source)
+
+
+        if _coconut_case_match_check_0 is False:  #190 (line in Coconut source)
+            if TYPE_CHECKING:  #190 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #190 (line in Coconut source)
+                if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #190 (line in Coconut source)
+                    _coconut.match_already_handled()  #190 (line in Coconut source)
+                else:  #190 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_case_match_to_0)  #190 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_case_match_to_0)  #190 (line in Coconut source)
+                try: assert not _coconut.isinstance(result, (_coconut.unhandled_data_type(Right, 1)[0] or Right, _coconut.unhandled_data_type(Left, 1)[0] or Left))  #190 (line in Coconut source)
+                finally: pass  #190 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('assertion',))  #195 (line in Coconut source)
+
+def _describe_steps(steps: _Steps, end: float) -> T.List[str]:  #200 (line in Coconut source)
+    """The steps, with how long each took if that was long enough to matter."""  #201 (line in Coconut source)
+    _coconut_where_width_0 = min(62, max((len(msg) for _, msg in steps), default=0))  #206 (line in Coconut source)
+
+
+    return [  #202 (line in Coconut source)
+        f"{msg:<{_coconut_where_width_0}} ({after - before:.2f}s)" if after - before >= 0.01 else msg  #203 (line in Coconut source)
+        for (before, msg), after in zip(steps, [*(start for start, _ in steps[1:]), end])]  #204 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_describe_steps)  #200 (line in Coconut source)
+
+
+@_coconut_tco  #209 (line in Coconut source)
+def testCaseSteps(  #209 (line in Coconut source)
+    name: TestName,  #210 (line in Coconut source)
+    assertion: _coconut.typing.Callable[[_coconut.typing.Callable[[str], IO[Unit]]], IO[T.Any]]  #211 (line in Coconut source)
+    ) -> TestTree:  #212 (line in Coconut source)
     """
     testCaseSteps :: TestName -> ((String -> IO ()) -> Assertion) -> TestTree
     -- a test in several steps, which are shown up to the one that failed:
@@ -481,22 +499,22 @@ def testCaseSteps(name: TestName, assertion: _coconut.typing.Callable[[_coconut.
             return readFile("a") >>>= (@?= "text")
 
         testCaseSteps("copying", copying)
-    """  #186 (line in Coconut source)
-    return _coconut_tail_call_of(singleTest)(name, TestCaseSteps(assertion))  #187 (line in Coconut source)
+    """  #225 (line in Coconut source)
+    return _coconut_tail_call_of(singleTest)(name, TestCaseSteps(assertion))  #226 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(testCaseSteps)  #173 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(testCaseSteps)  #209 (line in Coconut source)
 
 
-__all__ = [  #190 (line in Coconut source)
-    "testCase",  #191 (line in Coconut source)
-    "testCaseInfo",  #192 (line in Coconut source)
-    "testCaseSteps",  #193 (line in Coconut source)
-    "assertFailure",  #194 (line in Coconut source)
-    "assertBool",  #195 (line in Coconut source)
-    "assertEqual",  #196 (line in Coconut source)
-    "assertString", "_coconut_op_U40_U3d_U3f", "_coconut_op_U40_U3f_U3d", "_coconut_op_U40_U3f",  #197 (line in Coconut source)
-    "assertionPredicate",  #201 (line in Coconut source)
-    "Assertion",  #202 (line in Coconut source)
-    "HUnitFailure",  #203 (line in Coconut source)
-    "assert_"]  #204 (line in Coconut source)
+__all__ = [  #229 (line in Coconut source)
+    "testCase",  #230 (line in Coconut source)
+    "testCaseInfo",  #231 (line in Coconut source)
+    "testCaseSteps",  #232 (line in Coconut source)
+    "assertFailure",  #233 (line in Coconut source)
+    "assertBool",  #234 (line in Coconut source)
+    "assertEqual",  #235 (line in Coconut source)
+    "assertString", "_coconut_op_U40_U3d_U3f", "_coconut_op_U40_U3f_U3d", "_coconut_op_U40_U3f",  #236 (line in Coconut source)
+    "assertionPredicate",  #240 (line in Coconut source)
+    "Assertion",  #241 (line in Coconut source)
+    "HUnitFailure",  #242 (line in Coconut source)
+    "assert_"]  #243 (line in Coconut source)

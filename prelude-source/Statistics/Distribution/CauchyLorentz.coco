@@ -12,11 +12,16 @@ from prelude.Statistics.Distribution import ContDistr
 from prelude.Statistics.Internal import required, shown
 
 
-data CauchyDistribution(cauchyDistribMedian: float, cauchyDistribScale: float) from ContDistr:
+data CauchyDistribution(
+    cauchyDistribMedian: float,
+    cauchyDistribScale: float,
+) from ContDistr:
     """
     data CauchyDistribution = CD {cauchyDistribMedian :: Double, cauchyDistribScale :: Double}
     """
-    def _standardized(self, x: float) -> float = (x - self.cauchyDistribMedian) / self.cauchyDistribScale
+    def _standardized(self, x: float) -> float = (
+        (x - self.cauchyDistribMedian) / self.cauchyDistribScale
+    )
 
     def __cumulative__(self, x: float) -> float =
         _math.atan(-1 / y) / _math.pi if y < -1 else 0.5 + _math.atan(y) / _math.pi where:
@@ -57,7 +62,9 @@ def cauchyDistribution(m: float, s: float) -> CauchyDistribution =
     cauchyDistribution :: Double -> Double -> CauchyDistribution
     -- its median and scale
     """
-    required(f"cauchyDistribution: FWHM must be positive. Got {s}", cauchyDistributionE(m, s))
+    required(
+        f"cauchyDistribution: FWHM must be positive. Got {s}", cauchyDistributionE(m, s)
+    )
 
 
 def cauchyDistributionE(m: float, s: float) -> Maybe[CauchyDistribution] =

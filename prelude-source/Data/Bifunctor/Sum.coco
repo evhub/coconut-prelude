@@ -20,16 +20,24 @@ union Sum:
     data R2(x) from Within, Bifunctorial
 
     with:
-        def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Sum = _again(self, bimap(f, g, _inner(self)))
+        def __bimap__(
+            self,
+            f: T.Any -> T.Any,
+            g: T.Any -> T.Any,
+        ) -> Sum = _again(self, bimap(f, g, _inner(self)))
 
         def __bitoList__(self) -> T.Any$[] = _bitoList(_inner(self))
 
         def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any =
             fmap(_again$(self), bitraverse(f, g, _inner(self)))
 
-        def __within__(self, func: T.Any -> T.Any) -> Sum = _again(self, func(_inner(self)))
+        def __within__(self, func: T.Any -> T.Any) -> Sum = _again(
+            self, func(_inner(self))
+        )
 
-        def __bifmap__(self, nat: T.Any -> T.Any) -> Sum = self.__bibind__(nat ..> (x => R2(x)))
+        def __bifmap__(self, nat: T.Any -> T.Any) -> Sum = self.__bibind__(
+            nat ..> (x => R2(x))
+        )
 
         @staticmethod
         def __bireturn__(p: T.Any) -> Sum = R2(p)

@@ -4,7 +4,12 @@ matrix has numbers only on its diagonal and next to it, solved in linear time.
 """
 
 
-def solveTriDiagonal(below: float[], diagonal: float[], above: float[], right: float[]) -> float[]:
+def solveTriDiagonal(
+    below: float[],
+    diagonal: float[],
+    above: float[],
+    right: float[],
+) -> float[]:
     """
     solveTriDiagonal :: (Fractional a, Ord a) => [a] -> [a] -> [a] -> [a] -> [a]
     -- below and above have one number less than the others
@@ -29,7 +34,12 @@ def solveTriDiagonal(below: float[], diagonal: float[], above: float[], right: f
 
 
 def solveCyclicTriDiagonal(
-    below: float[], diagonal: float[], above: float[], right: float[], bottomLeft: float, topRight: float
+    below: float[],
+    diagonal: float[],
+    above: float[],
+    right: float[],
+    bottomLeft: float,
+    topRight: float,
 ) -> float[]:
     """
     solveCyclicTriDiagonal :: (Fractional a, Ord a) => [a] -> [a] -> [a] -> [a] -> a -> a -> [a]
@@ -37,10 +47,18 @@ def solveCyclicTriDiagonal(
     --  be at least three equations.
     """
     gamma = -diagonal[0]
-    changed = [diagonal[0] - gamma, *diagonal[1:-1], diagonal[-1] - bottomLeft * topRight / gamma]
+    changed = [
+        diagonal[0] - gamma,
+        *diagonal[1:-1],
+        diagonal[-1] - bottomLeft * topRight / gamma,
+    ]
     xs = solveTriDiagonal(below, changed, above, right)
-    zs = solveTriDiagonal(below, changed, above, [gamma, *[0.0] * (len(diagonal) - 2), bottomLeft])
-    factor = (xs[0] + topRight * xs[-1] / gamma) / (1 + zs[0] + topRight * zs[-1] / gamma)
+    zs = solveTriDiagonal(
+        below, changed, above, [gamma, *[0.0] * (len(diagonal) - 2), bottomLeft]
+    )
+    factor = (xs[0] + topRight * xs[-1] / gamma) / (
+        1 + zs[0] + topRight * zs[-1] / gamma
+    )
     return [x - factor * z for x, z in zip(xs, zs)]
 
 

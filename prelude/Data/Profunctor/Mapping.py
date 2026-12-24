@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x63db361c
+# __coconut_hash__ = 0x641fa1be
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Mapping.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -273,98 +273,105 @@ class CofreeMapping(_coconut.typing.NamedTuple("CofreeMapping", [("runCofreeMapp
 
 
     def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> CofreeMapping:  #61 (line in Coconut source)
-        return CofreeMapping(nat(self.runCofreeMapping))  #61 (line in Coconut source)
+        return CofreeMapping(  #61 (line in Coconut source)
+            nat(self.runCofreeMapping))  #62 (line in Coconut source)
 
 
-    @_coconut_tco  #63 (line in Coconut source)
-    def __biextract__(self) -> T.Any:  #63 (line in Coconut source)
-        return _coconut_tail_call_of(dimap)(Identity, ((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity")), self.runCofreeMapping)  #63 (line in Coconut source)
+    @_coconut_tco  #65 (line in Coconut source)
+    def __biextract__(self) -> T.Any:  #65 (line in Coconut source)
+        return _coconut_tail_call_of(dimap)(  #65 (line in Coconut source)
+            Identity, ((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity")), self.runCofreeMapping)  #66 (line in Coconut source)
 
 
-    def __biextend__(self, func: _coconut.typing.Callable[[CofreeMapping], T.Any]) -> CofreeMapping:  #65 (line in Coconut source)
-        return CofreeMapping(func(CofreeMapping(dimap(Compose, ((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose")), self.runCofreeMapping))))  #66 (line in Coconut source)
+    def __biextend__(self, func: _coconut.typing.Callable[[CofreeMapping], T.Any]) -> CofreeMapping:  #69 (line in Coconut source)
+        return CofreeMapping(  #70 (line in Coconut source)
+            func(CofreeMapping(dimap(Compose, ((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose")), self.runCofreeMapping))))  #71 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCofreeMapping',))  #66 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCofreeMapping',))  #70 (line in Coconut source)
 
-runCofreeMapping = ((lambda _coconut_obj: _coconut_obj.runCofreeMapping) if TYPE_CHECKING else _coconut.operator.attrgetter("runCofreeMapping"))  #69 (line in Coconut source)
+runCofreeMapping = ((lambda _coconut_obj: _coconut_obj.runCofreeMapping) if TYPE_CHECKING else _coconut.operator.attrgetter("runCofreeMapping"))  #75 (line in Coconut source)
 
 
-class FreeMapping(_coconut.typing.NamedTuple("FreeMapping", [("after", '_coconut.typing.Callable[[T.Any], T.Any]'), ("inner", 'T.Any'), ("before", '_coconut.typing.Callable[[T.Any], T.Any]')]), _ByMapping, Rmapped):  #72 (line in Coconut source)
+class FreeMapping(_coconut.typing.NamedTuple("FreeMapping", [("after", '_coconut.typing.Callable[[T.Any], T.Any]'), ("inner", 'T.Any'), ("before", '_coconut.typing.Callable[[T.Any], T.Any]')]),  #78 (line in Coconut source)
+    _ByMapping, Rmapped):  #82 (line in Coconut source)
     """
     data FreeMapping p a b = forall f x y. Functor f => FreeMapping (f y -> b) (p x y) (a -> f x)
-    """  #75 (line in Coconut source)
+    """  #85 (line in Coconut source)
 
-    __slots__ = ()  #72 (line in Coconut source)
-    _coconut_is_data = True  #72 (line in Coconut source)
-    __match_args__ = ('after', 'inner', 'before')  #72 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #72 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #72 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #72 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #72 (line in Coconut source)
-    def __eq__(self, other):  #72 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #72 (line in Coconut source)
-    def __hash__(self):  #72 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #72 (line in Coconut source)
-    if not TYPE_CHECKING:  #72 (line in Coconut source)
-        after: _coconut.typing.Callable[[T.Any], T.Any]  #72 (line in Coconut source)
-        inner: T.Any  #72 (line in Coconut source)
-        before: _coconut.typing.Callable[[T.Any], T.Any]  #72 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #72 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #72 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #72 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #72 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #72 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (after, inner, before,) = _coconut.data_field_getters(3)  #72 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #72 (line in Coconut source)
+    __slots__ = ()  #78 (line in Coconut source)
+    _coconut_is_data = True  #78 (line in Coconut source)
+    __match_args__ = ('after', 'inner', 'before')  #78 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #78 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #78 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #78 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #78 (line in Coconut source)
+    def __eq__(self, other):  #78 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #78 (line in Coconut source)
+    def __hash__(self):  #78 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #78 (line in Coconut source)
+    if not TYPE_CHECKING:  #78 (line in Coconut source)
+        after: _coconut.typing.Callable[[T.Any], T.Any]  #78 (line in Coconut source)
+        inner: T.Any  #78 (line in Coconut source)
+        before: _coconut.typing.Callable[[T.Any], T.Any]  #78 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #78 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #78 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #78 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #78 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #78 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (after, inner, before,) = _coconut.data_field_getters(3)  #78 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #78 (line in Coconut source)
 
-    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> FreeMapping:  #77 (line in Coconut source)
-        return FreeMapping(_coconut_base_compose(self.after, (g, 0, False)), self.inner, _coconut_base_compose(f, (self.before, 0, False)))  #78 (line in Coconut source)
-
-
-    def __map__(self) -> FreeMapping:  #80 (line in Coconut source)
-        return FreeMapping(_coconut_base_compose(((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose")), (_coconut_partial(fmap, self.after), 0, False)), self.inner, _coconut_base_compose(_coconut_partial(fmap, self.before), (Compose, 0, False)))  #81 (line in Coconut source)
+    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> FreeMapping:  #87 (line in Coconut source)
+        return FreeMapping(_coconut_base_compose(self.after, (g, 0, False)), self.inner, _coconut_base_compose(f, (self.before, 0, False)))  #88 (line in Coconut source)
 
 
-    @_coconut_tco  #83 (line in Coconut source)
-    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> FreeMapping:  #83 (line in Coconut source)
-        return _coconut_tail_call_of((self)._replace)(inner=nat(self.inner))  #83 (line in Coconut source)
+    def __map__(self) -> FreeMapping:  #90 (line in Coconut source)
+        return FreeMapping(  #91 (line in Coconut source)
+            _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose")), (_coconut_partial(fmap, self.after), 0, False)), self.inner, _coconut_base_compose(_coconut_partial(fmap, self.before), (Compose, 0, False)))  #92 (line in Coconut source)
 
 
-    @staticmethod  #85 (line in Coconut source)
-    def __bireturn__(p: T.Any) -> FreeMapping:  #86 (line in Coconut source)
-        return FreeMapping(((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity")), p, Identity)  #86 (line in Coconut source)
+    @_coconut_tco  #95 (line in Coconut source)
+    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> FreeMapping:  #95 (line in Coconut source)
+        return _coconut_tail_call_of((self)._replace)(  #95 (line in Coconut source)
+            inner=nat(self.inner))  #96 (line in Coconut source)
 
 
-    def __bibind__(self, func: _coconut.typing.Callable[[T.Any], FreeMapping]) -> FreeMapping:  #88 (line in Coconut source)
-        _coconut_where_inside_0 = func(self.inner)  #94 (line in Coconut source)
-
-        return FreeMapping(  #89 (line in Coconut source)
-            _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose")), (_coconut_partial(fmap, _coconut_where_inside_0.after), 0, False), (self.after, 0, False)),  #90 (line in Coconut source)
-            _coconut_where_inside_0.inner,  #91 (line in Coconut source)
-            _coconut_base_compose(self.before, (_coconut_partial(fmap, _coconut_where_inside_0.before), 0, False), (Compose, 0, False)))  #92 (line in Coconut source)
+    @staticmethod  #99 (line in Coconut source)
+    def __bireturn__(p: T.Any) -> FreeMapping:  #100 (line in Coconut source)
+        return FreeMapping(((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity")), p, Identity)  #100 (line in Coconut source)
 
 
-    @staticmethod  #96 (line in Coconut source)
-    def __unit__(p: T.Any) -> CofreeMapping:  #97 (line in Coconut source)
-        return CofreeMapping(FreeMapping(ident, p, ident))  #97 (line in Coconut source)
+    def __bibind__(self, func: _coconut.typing.Callable[[T.Any], FreeMapping]) -> FreeMapping:  #102 (line in Coconut source)
+        _coconut_where_inside_0 = func(self.inner)  #108 (line in Coconut source)
+
+        return FreeMapping(  #103 (line in Coconut source)
+            _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose")), (_coconut_partial(fmap, _coconut_where_inside_0.after), 0, False), (self.after, 0, False)),  #104 (line in Coconut source)
+            _coconut_where_inside_0.inner,  #105 (line in Coconut source)
+            _coconut_base_compose(self.before, (_coconut_partial(fmap, _coconut_where_inside_0.before), 0, False), (Compose, 0, False)))  #106 (line in Coconut source)
 
 
-    @_coconut_tco  #99 (line in Coconut source)
-    def __counit__(self) -> T.Any:  #99 (line in Coconut source)
-        return _coconut_tail_call_of(dimap)(self.before, self.after, self.inner.runCofreeMapping)  #99 (line in Coconut source)
+    @staticmethod  #110 (line in Coconut source)
+    def __unit__(p: T.Any) -> CofreeMapping:  #111 (line in Coconut source)
+        return CofreeMapping(FreeMapping(ident, p, ident))  #111 (line in Coconut source)
+
+
+    @_coconut_tco  #113 (line in Coconut source)
+    def __counit__(self) -> T.Any:  #113 (line in Coconut source)
+        return _coconut_tail_call_of(dimap)(  #113 (line in Coconut source)
+            self.before, self.after, self.inner.runCofreeMapping)  #114 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('after', 'inner', 'before'))  #99 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('after', 'inner', 'before'))  #113 (line in Coconut source)
 
-__all__ = [  #102 (line in Coconut source)
-    "map_",  #103 (line in Coconut source)
-    "roam",  #104 (line in Coconut source)
-    "wanderMapping",  #105 (line in Coconut source)
-    "traverseMapping",  #106 (line in Coconut source)
-    "closedMapping",  #107 (line in Coconut source)
-    "CofreeMapping",  #108 (line in Coconut source)
-    "runCofreeMapping",  #109 (line in Coconut source)
-    "FreeMapping"]  #110 (line in Coconut source)
+__all__ = [  #118 (line in Coconut source)
+    "map_",  #119 (line in Coconut source)
+    "roam",  #120 (line in Coconut source)
+    "wanderMapping",  #121 (line in Coconut source)
+    "traverseMapping",  #122 (line in Coconut source)
+    "closedMapping",  #123 (line in Coconut source)
+    "CofreeMapping",  #124 (line in Coconut source)
+    "runCofreeMapping",  #125 (line in Coconut source)
+    "FreeMapping"]  #126 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbb319d7d
+# __coconut_hash__ = 0x2f215935
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/TransClos.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -101,63 +101,63 @@ from prelude.Data.Graph.Inductive.Graph import labNodes  #9 (line in Coconut sou
 from prelude.Data.Graph.Inductive.Graph import mkGraph  #9 (line in Coconut source)
 from prelude.Data.Graph.Inductive.Graph import nodes  #9 (line in Coconut source)
 from prelude.Data.Graph.Inductive.Graph import suc  #9 (line in Coconut source)
-from prelude.Data.Graph.Inductive.Query.BFS import bfsn  #10 (line in Coconut source)
+from prelude.Data.Graph.Inductive.Query.BFS import bfsn  #18 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #13 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #21 (line in Coconut source)
 
-@_coconut_tco  #13 (line in Coconut source)
-def _with_edges(g: Gr[_coconut_typevar_A_0, T.Any], es: T.List[Edge]) -> Gr[_coconut_typevar_A_0, Unit]:  #13 (line in Coconut source)
-    return _coconut_tail_call_of(mkGraph)(  #13 (line in Coconut source)
-        labNodes(g), [(v, w, ()) for v, w in es])  #14 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_edges)  #13 (line in Coconut source)
+@_coconut_tco  #21 (line in Coconut source)
+def _with_edges(g: Gr[_coconut_typevar_A_0, T.Any], es: T.List[Edge]) -> Gr[_coconut_typevar_A_0, Unit]:  #21 (line in Coconut source)
+    return _coconut_tail_call_of(mkGraph)(  #21 (line in Coconut source)
+        labNodes(g), [(v, w, ()) for v, w in es])  #22 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #18 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_edges)  #21 (line in Coconut source)
 
-@_coconut_tco  #18 (line in Coconut source)
-def tc(g: Gr[_coconut_typevar_A_1, T.Any]) -> Gr[_coconut_typevar_A_1, Unit]:  #18 (line in Coconut source)
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #26 (line in Coconut source)
+
+@_coconut_tco  #26 (line in Coconut source)
+def tc(g: Gr[_coconut_typevar_A_1, T.Any]) -> Gr[_coconut_typevar_A_1, Unit]:  #26 (line in Coconut source)
     """
     tc :: DynGraph gr => gr a b -> gr a ()
     -- the transitive closure
-    """  #22 (line in Coconut source)
-    return _coconut_tail_call_of(_with_edges)(g, [(v, w) for v in nodes(g) for w in bfsn(suc(g, v), g)])  #23 (line in Coconut source)
+    """  #30 (line in Coconut source)
+    return _coconut_tail_call_of(_with_edges)(g, [(v, w) for v in nodes(g) for w in bfsn(suc(g, v), g)])  #31 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tc)  #18 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tc)  #26 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #26 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #34 (line in Coconut source)
 
-@_coconut_tco  #26 (line in Coconut source)
-def trc(g: Gr[_coconut_typevar_A_2, T.Any]) -> Gr[_coconut_typevar_A_2, Unit]:  #26 (line in Coconut source)
+@_coconut_tco  #34 (line in Coconut source)
+def trc(g: Gr[_coconut_typevar_A_2, T.Any]) -> Gr[_coconut_typevar_A_2, Unit]:  #34 (line in Coconut source)
     """
     trc :: DynGraph gr => gr a b -> gr a ()
     -- the reflexive and transitive closure
-    """  #30 (line in Coconut source)
-    return _coconut_tail_call_of(_with_edges)(g, [(v, w) for v in nodes(g) for w in bfsn([v,], g)])  #31 (line in Coconut source)
+    """  #38 (line in Coconut source)
+    return _coconut_tail_call_of(_with_edges)(g, [(v, w) for v in nodes(g) for w in bfsn([v,], g)])  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(trc)  #26 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(trc)  #34 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #34 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #42 (line in Coconut source)
 
-@_coconut_tco  #34 (line in Coconut source)
-def rc(g: Gr[_coconut_typevar_A_3, T.Any]) -> Gr[_coconut_typevar_A_3, Unit]:  #34 (line in Coconut source)
+@_coconut_tco  #42 (line in Coconut source)
+def rc(g: Gr[_coconut_typevar_A_3, T.Any]) -> Gr[_coconut_typevar_A_3, Unit]:  #42 (line in Coconut source)
     """
     rc :: DynGraph gr => gr a b -> gr a ()
     -- the reflexive closure: the same edges, and one from each node to itself
-    """  #38 (line in Coconut source)
-    return _coconut_tail_call_of(_with_edges)(g, [(v, v) for v in nodes(g)] + edges(g))  #39 (line in Coconut source)
+    """  #46 (line in Coconut source)
+    return _coconut_tail_call_of(_with_edges)(g, [(v, v) for v in nodes(g)] + edges(g))  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rc)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rc)  #42 (line in Coconut source)
 
 
-__all__ = [  #42 (line in Coconut source)
-    "tc",  #43 (line in Coconut source)
-    "trc",  #44 (line in Coconut source)
-    "rc"]  #45 (line in Coconut source)
+__all__ = [  #50 (line in Coconut source)
+    "tc",  #51 (line in Coconut source)
+    "trc",  #52 (line in Coconut source)
+    "rc"]  #53 (line in Coconut source)

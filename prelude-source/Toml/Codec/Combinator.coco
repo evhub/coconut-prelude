@@ -23,8 +23,29 @@ from prelude.Data.Word import Word64, Word8
 from prelude.Numeric.Natural import Natural
 from prelude.Toml.Codec.BiMap import TomlBiMap, TomlBiMapError
 from prelude.Toml.Codec.BiMap.Conversion import (
-    _Array, _Bool, _ByteString, _ByteStringArray, _Day, _Double, _EnumBounded, _Hardcoded, _Int, _IntSet, _Integer,
-    _LocalTime, _Natural, _NonEmpty, _Read, _Set, _Text, _TextBy, _TimeOfDay, _Validate, _Word, _Word8, _ZonedTime,
+    _Array,
+    _Bool,
+    _ByteString,
+    _ByteStringArray,
+    _Day,
+    _Double,
+    _EnumBounded,
+    _Hardcoded,
+    _Int,
+    _IntSet,
+    _Integer,
+    _LocalTime,
+    _Natural,
+    _NonEmpty,
+    _Read,
+    _Set,
+    _Text,
+    _TextBy,
+    _TimeOfDay,
+    _Validate,
+    _Word,
+    _Word8,
+    _ZonedTime,
 )
 from prelude.Toml.Codec.Code import execTomlCodec
 from prelude.Toml.Codec.Di import dimap, dioptional, diwrap
@@ -66,12 +87,18 @@ def _at(where_: TOML -> T.Mapping[Key, T.Any], k: Key, toml: TOML) -> Maybe[T.An
     gives it, so that [a] and b = 1 are the same as a.b = 1.
     """
     _outer(k.unKey[:-1], toml) `bind` (table => (
-        Just(xs[last]) if (last := Key(k.unKey[-1:])) in (xs := where_(table)) else nothing
+        Just(xs[last])
+        if (last := Key(k.unKey[-1:])) in (xs := where_(table))
+        else nothing
     ))
 
 
 def _outer(pieces: T.Tuple[str, ...], toml: TOML) -> Maybe[TOML] =
-    reduce((table, piece) => table `bind` (t => lookup(Key((piece,)), t.tomlTables)), pieces, Just(toml))
+    reduce(
+        (table, piece) => table `bind` (t => lookup(Key((piece,)), t.tomlTables)),
+        pieces,
+        Just(toml),
+    )
 
 
 case def _writing[A]:
@@ -85,7 +112,9 @@ case def whenLeftBiMapError[A, B]:
     whenLeftBiMapError :: Key -> Either TomlBiMapError a -> (a -> Validation [TomlDecodeError] b) -> Validation [TomlDecodeError] b
     """
     type(
-        name: Key, e: Either[TomlBiMapError, A], func: A -> Validation[T.List[TomlDecodeError], B]
+        name: Key,
+        e: Either[TomlBiMapError, A],
+        func: A -> Validation[T.List[TomlDecodeError], B],
     ) -> Validation[T.List[TomlDecodeError], B]
     case(name, Left(e), _) = Failure([BiMapError(name, e)])
     case(_, Right(x), func) = func(x)
@@ -197,7 +226,11 @@ def timeOfDay(name: _Name) -> TomlCodec[TimeOfDay] =
     match_(_TimeOfDay, name)
 
 
-def textBy[A](to: A -> _builtins.str, parse: _builtins.str -> Either[_builtins.str, A], name: _Name) -> TomlCodec[A] =
+def textBy[A](
+    to: A -> _builtins.str,
+    parse: _builtins.str -> Either[_builtins.str, A],
+    name: _Name,
+) -> TomlCodec[A] =
     """
     textBy :: (a -> Text) -> (Text -> Either Text a) -> Key -> TomlCodec a
     """
@@ -225,14 +258,22 @@ def hardcoded[A](x: A, b: TomlBiMap[A, AnyValue], name: _Name) -> TomlCodec[A] =
     match_(_Hardcoded(x).__andThen__(b), name)
 
 
-def validate[A](check: A -> Either[_builtins.str, A], b: TomlBiMap[A, AnyValue], name: _Name) -> TomlCodec[A] =
+def validate[A](
+    check: A -> Either[_builtins.str, A],
+    b: TomlBiMap[A, AnyValue],
+    name: _Name,
+) -> TomlCodec[A] =
     """
     validate :: (a -> Either Text a) -> TomlBiMap a AnyValue -> Key -> TomlCodec a
     """
     match_(_Validate(check, b), name)
 
 
-def validateIf[A](pred: A -> _builtins.bool, b: TomlBiMap[A, AnyValue], name: _Name) -> TomlCodec[A] =
+def validateIf[A](
+    pred: A -> _builtins.bool,
+    b: TomlBiMap[A, AnyValue],
+    name: _Name,
+) -> TomlCodec[A] =
     """
     validateIf :: (a -> Bool) -> TomlBiMap a AnyValue -> Key -> TomlCodec a
     """
@@ -250,7 +291,10 @@ def arrayOf[A](b: TomlBiMap[A, AnyValue], name: _Name) -> TomlCodec[T.List[A]] =
     match_(_Array(b), name)
 
 
-def arrayNonEmptyOf[A](b: TomlBiMap[A, AnyValue], name: _Name) -> TomlCodec[NonEmpty[A]] =
+def arrayNonEmptyOf[A](
+    b: TomlBiMap[A, AnyValue],
+    name: _Name,
+) -> TomlCodec[NonEmpty[A]] =
     """
     arrayNonEmptyOf :: TomlBiMap a AnyValue -> Key -> TomlCodec (NonEmpty a)
     """
@@ -295,12 +339,18 @@ def _in_table[A](k: Key, contents: TomlState[A]) -> TomlState[A]:
 
     def added(toml: TOML) -> (Maybe[A]; TOML) =
         (x, insertTable(k, new, toml)) where:
-            x, new = contents.unTomlState(maybe(TOML(), ident, lookup(k, toml.tomlTables)))
+            x, new = contents.unTomlState(
+                maybe(TOML(), ident, lookup(k, toml.tomlTables))
+            )
 
     return TomlState(added)
 
 
-def handleTableErrors[A](codec: TomlCodec[A], name: Key, toml: TOML) -> Validation[T.List[TomlDecodeError], A] =
+def handleTableErrors[A](
+    codec: TomlCodec[A],
+    name: Key,
+    toml: TOML,
+) -> Validation[T.List[TomlDecodeError], A] =
     """
     handleTableErrors :: TomlCodec a -> Key -> TOML -> Validation [TomlDecodeError] a
     """
@@ -324,7 +374,11 @@ case def _in:
 
 
 def _add_tables(k: Key, tables: T.Tuple[TOML, ...], toml: TOML) -> TOML =
-    insertTableArrays(k, (*toml.tomlTableArrays.get(k, ()), *tables), toml) if tables else toml
+    (
+        insertTableArrays(k, (*toml.tomlTableArrays.get(k, ()), *tables), toml)
+        if tables
+        else toml
+    )
 
 
 def nonEmpty[A](codec: TomlCodec[A], name: _Name) -> TomlCodec[NonEmpty[A]] =
@@ -342,8 +396,18 @@ def nonEmpty[A](codec: TomlCodec[A], name: _Name) -> TomlCodec[NonEmpty[A]] =
         k = key_(name)
 
 
-def _tables[A](codec: TomlCodec[A], k: Key, toml: TOML) -> Validation[T.List[TomlDecodeError], T.List[A]] =
-    asTypeOf(traverse(handleTableErrors$(codec, k), [*maybe((), ident, _at(.tomlTableArrays, k, toml))]), Success([]))
+def _tables[A](
+    codec: TomlCodec[A],
+    k: Key,
+    toml: TOML,
+) -> Validation[T.List[TomlDecodeError], T.List[A]] =
+    asTypeOf(
+        traverse(
+            handleTableErrors$(codec, k),
+            [*maybe((), ident, _at(.tomlTableArrays, k, toml))],
+        ),
+        Success([]),
+    )
 
 
 def \list[A](codec: TomlCodec[A], name: _Name) -> TomlCodec[T.List[A]] =
@@ -368,7 +432,11 @@ def \set[A](codec: TomlCodec[A], name: _Name) -> TomlCodec[frozenset[A]] =
 hashSet = intSet = \set
 
 
-def \map[K, V](keyCodec: TomlCodec[K], valCodec: TomlCodec[V], name: _Name) -> TomlCodec[T.Mapping[K, V]] =
+def \map[K, V](
+    keyCodec: TomlCodec[K],
+    valCodec: TomlCodec[V],
+    name: _Name,
+) -> TomlCodec[T.Mapping[K, V]] =
     """
     map :: Ord k => TomlCodec k -> TomlCodec v -> Key -> TomlCodec (Map k v)
     -- an array of tables, each with a key and a value in it
@@ -379,7 +447,11 @@ def \map[K, V](keyCodec: TomlCodec[K], valCodec: TomlCodec[V], name: _Name) -> T
 hashMap = intMap = \map
 
 
-def tableMap[K, V](keys: TomlBiMap[Key, K], valCodec: Key -> TomlCodec[V], name: _Name) -> TomlCodec[T.Mapping[K, V]] =
+def tableMap[K, V](
+    keys: TomlBiMap[Key, K],
+    valCodec: Key -> TomlCodec[V],
+    name: _Name,
+) -> TomlCodec[T.Mapping[K, V]] =
     """
     tableMap :: Ord k => TomlBiMap Key k -> (Key -> TomlCodec v) -> Key -> TomlCodec (Map k v)
     -- a table whose names are the keys: tableMap(_KeyText, text, "colors")
@@ -395,12 +467,20 @@ tableHashMap = tableIntMap = tableMap
 
 
 def _table_map[K, V](
-    keys: TomlBiMap[Key, K], valCodec: Key -> TomlCodec[V], toml: TOML
+    keys: TomlBiMap[Key, K],
+    valCodec: Key -> TomlCodec[V],
+    toml: TOML,
 ) -> Validation[T.List[TomlDecodeError], T.Mapping[K, V]] =
     asTypeOf(
         traverse(
-            k => whenLeftBiMapError(k, keys.forward(k), x => _read(valCodec(k), toml).__fmap__(y => (x, y))),
-            [*toml.tomlPairs, *(Key((piece,)) for piece in toml.tomlTables), *toml.tomlTableArrays],
+            k => whenLeftBiMapError(
+                k, keys.forward(k), x => _read(valCodec(k), toml).__fmap__(y => (x, y))
+            ),
+            [
+                *toml.tomlPairs,
+                *(Key((piece,)) for piece in toml.tomlTables),
+                *toml.tomlTableArrays,
+            ],
         ),
         Success([]),
     ).__fmap__(frozendict)
@@ -434,9 +514,16 @@ def triple[A, B, C](codec1: TomlCodec[A], codec2: TomlCodec[B], codec3: TomlCode
 def _each(codecs: T.Any[]) -> TomlCodec[T.Any] =
     """A tuple, each of whose elements has its own codec."""
     Codec(
-        toml => asTypeOf(traverse(c => _read(c, toml), [*codecs]), Success([])).__fmap__(tuple),
+        toml => asTypeOf(traverse(c => _read(c, toml), [*codecs]), Success([])).__fmap__(
+            tuple
+        ),
         xs => TomlState(toml => (
-            Just(xs), reduce((t, item) => _written(item[0], item[1]).unTomlState(t)[1], zip(codecs, xs), toml)
+            Just(xs),
+            reduce(
+                (t, item) => _written(item[0], item[1]).unTomlState(t)[1],
+                zip(codecs, xs),
+                toml,
+            ),
         )),
     )
 

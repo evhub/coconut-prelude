@@ -12,13 +12,22 @@ from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
 from prelude.System.IO import AppendMode, IOMode, ReadMode, ReadWriteMode, WriteMode
 from prelude.tests.helpers import raised
 from prelude.UnliftIO.IO.File import (
-    ensureFileDurable, withBinaryFileAtomic, withBinaryFileDurable, withBinaryFileDurableAtomic, writeBinaryFile,
+    ensureFileDurable,
+    withBinaryFileAtomic,
+    withBinaryFileDurable,
+    withBinaryFileDurableAtomic,
+    writeBinaryFile,
     writeBinaryFileAtomic, writeBinaryFileDurable, writeBinaryFileDurableAtomic,
 )
 
 ATOMIC = [withBinaryFileAtomic, withBinaryFileDurableAtomic]
 ALL = [withBinaryFileDurable, *ATOMIC]
-WRITES = [writeBinaryFile, writeBinaryFileAtomic, writeBinaryFileDurable, writeBinaryFileDurableAtomic]
+WRITES = [
+    writeBinaryFile,
+    writeBinaryFileAtomic,
+    writeBinaryFileDurable,
+    writeBinaryFileDurableAtomic,
+]
 
 
 def contents(path) -> bytes = path.read_bytes()
@@ -29,10 +38,15 @@ def test_modes(tmp_path, with_file):
     path = tmp_path / "file"
     path.write_bytes(b"Hello World\n")
     os.chmod(path, 0o741)
-    def run(mode: IOMode, func) = unIO(asIO(with_file(str(path), mode, h => IO(() => func(h)))))
+    def run(mode: IOMode, func) = unIO(
+        asIO(with_file(str(path), mode, h => IO(() => func(h))))
+    )
     assert run(ReadMode(), .read()) == b"Hello World\n"
     assert run(ReadWriteMode(), .read(5)) == b"Hello"
-    assert run(ReadWriteMode(), h => (h.readline(), h.write(b"Goodbye yall"))[0]) == b"Hello World\n"
+    assert (
+        run(ReadWriteMode(), h => (h.readline(), h.write(b"Goodbye yall"))[0])
+        == b"Hello World\n"
+    )
     assert contents(path) == b"Hello World\nGoodbye yall"
     run(AppendMode(), .write(b"!"))
     assert contents(path) == b"Hello World\nGoodbye yall!"
@@ -49,7 +63,10 @@ def test_exceptions_leave_nothing_behind(tmp_path, with_file, mode: IOMode, befo
     path = tmp_path / "file"
     consume(map(path.write_bytes, before))
     fail = h => IO(() => (h.write(b"Goodbye"), 1 // 0)[1])
-    assert raised(() => unIO(asIO(with_file(str(path), mode, fail)))) `isinstance` ZeroDivisionError
+    assert (
+        raised(() => unIO(asIO(with_file(str(path), mode, fail))))
+        `isinstance` ZeroDivisionError
+    )
     assert [contents(tmp_path / name) for name in os.listdir(tmp_path)] == before
 
 
@@ -65,7 +82,9 @@ def test_nobody_sees_it_half_written(tmp_path, with_file):
         path.unlink()
         return seen
 
-    assert unIO(asIO(with_file(str(path), WriteMode(), h => IO(() => write(h))))) == b"old"
+    assert (
+        unIO(asIO(with_file(str(path), WriteMode(), h => IO(() => write(h))))) == b"old"
+    )
     assert contents(path) == b"new"
 
 

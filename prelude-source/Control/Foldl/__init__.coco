@@ -36,14 +36,20 @@ _list = list
 _dict = frozendict
 
 
-data Fold[A, B](step: (T.Any, A) -> T.Any, begin: T.Any, done: T.Any -> B) from LiftedNum:
+data Fold[A, B](
+    step: (T.Any, A) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> B,
+) from LiftedNum:
     """
     data Fold a b = forall x. Fold (x -> a -> x) x (x -> b)
     -- a left fold: the step, the initial accumulator, and a function that
     --  gets the result from the last one
     """
 
-    def __fmap__[C](self, func: B -> C) -> Fold[A, C] = Fold(self.step, self.begin, self.done ..> func)
+    def __fmap__[C](self, func: B -> C) -> Fold[A, C] = Fold(
+        self.step, self.begin, self.done ..> func
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> Fold[T.Any, T.Any] = Fold((_, _x) => (), (), const(x))
@@ -59,14 +65,24 @@ data Fold[A, B](step: (T.Any, A) -> T.Any, begin: T.Any, done: T.Any -> B) from 
     @staticmethod
     def __mempty__() -> Fold[T.Any, T.Any] = Fold.__pure__(mempty)
 
-    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Fold[T.Any, T.Any] = premap(f, \fmap(g, self))
+    def __dimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Fold[T.Any, T.Any] = premap(f, \fmap(g, self))
 
     def __extract__(self) -> B = self.done(self.begin)
 
-    def __duplicate__(self) -> Fold[A, Fold[A, B]] = Fold(self.step, self.begin, x => Fold(self.step, x, self.done))
+    def __duplicate__(self) -> Fold[A, Fold[A, B]] = Fold(
+        self.step, self.begin, x => Fold(self.step, x, self.done)
+    )
 
 
-data FoldM[A, B](step: (T.Any, A) -> T.Any, begin: T.Any, done: T.Any -> T.Any) from LiftedNum:
+data FoldM[A, B](
+    step: (T.Any, A) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+) from LiftedNum:
     """
     data FoldM m a b = forall x. FoldM (x -> a -> m x) (m x) (x -> m b)
     """
@@ -75,7 +91,9 @@ data FoldM[A, B](step: (T.Any, A) -> T.Any, begin: T.Any, done: T.Any -> T.Any) 
         FoldM(self.step, self.begin, x => self.done(x) |> fmap$(func))
 
     @staticmethod
-    def __pure__(x: T.Any) -> FoldM[T.Any, T.Any] = FoldM((_, _x) => pure(()), pure(()), _ => pure(x))
+    def __pure__(x: T.Any) -> FoldM[T.Any, T.Any] = FoldM(
+        (_, _x) => pure(()), pure(()), _ => pure(x)
+    )
 
     def __ap__(self, other: FoldM[A, T.Any]) -> FoldM[A, T.Any] = FoldM(
         (def ((x, y), a) => liftA2((,), self.step(x, a), other.step(y, a))),
@@ -83,7 +101,9 @@ data FoldM[A, B](step: (T.Any, A) -> T.Any, begin: T.Any, done: T.Any -> T.Any) 
         (def ((x, y)) => liftA2((def (f: T.Any, z) => f(z)), self.done(x), other.done(y))),
     )
 
-    def __mappend__(self, other: FoldM[A, B]) -> FoldM[A, B] = liftA2(mappend, self, other)
+    def __mappend__(self, other: FoldM[A, B]) -> FoldM[A, B] = liftA2(
+        mappend, self, other
+    )
 
     @staticmethod
     def __mempty__() -> FoldM[T.Any, T.Any] = FoldM.__pure__(mempty)
@@ -147,7 +167,9 @@ def _Fold1[A](step: (A, A) -> A) -> Fold[A, Maybe[A]] =
     _Fold1 :: (a -> a -> a) -> Fold a (Maybe a)
     -- a fold with no initial accumulator, which gives Nothing for no elements
     """
-    Fold((m, x) => Just(step(m.x, x)) if m `isinstance` Just else Just(x), nothing, ident)
+    Fold(
+        (m, x) => Just(step(m.x, x)) if m `isinstance` Just else Just(x), nothing, ident
+    )
 
 
 #: mconcat :: Monoid a => Fold a a
@@ -319,7 +341,9 @@ nub: Fold[T.Any, T.List[T.Any]] = \list |> fmap$(dict.fromkeys ..> _list)
 
 #: eqNub :: Eq a => Fold a [a]
 #: -- nub for elements that aren't hashable
-eqNub: Fold[T.Any, T.List[T.Any]] = Fold((acc, x) => acc if x in acc else (*acc, x), (), _list)
+eqNub: Fold[T.Any, T.List[T.Any]] = Fold(
+    (acc, x) => acc if x in acc else (*acc, x), (), _list
+)
 
 #: set :: Ord a => Fold a (Set a)
 \set: Fold[T.Any, T.FrozenSet[T.Any]] = \list |> fmap$(frozenset)
@@ -335,7 +359,10 @@ hashMap = \map
 vector: Fold[T.Any, T.Tuple[T.Any, ...]] = \list |> fmap$(tuple)
 
 
-def groupBy(key: T.Any -> T.Any, f: Fold[T.Any, T.Any]) -> Fold[T.Any, T.Mapping[T.Any, T.Any]] =
+def groupBy(
+    key: T.Any -> T.Any,
+    f: Fold[T.Any, T.Any],
+) -> Fold[T.Any, T.Mapping[T.Any, T.Any]] =
     """
     groupBy :: Ord k => (a -> k) -> Fold a b -> Fold a (Map k b)
     -- runs f on the elements with each key
@@ -348,7 +375,12 @@ def foldByKeyMap(f: Fold[T.Any, T.Any]) -> Fold[T.Any, T.Any] =
     foldByKeyMap :: Ord k => Fold a b -> Fold (k, a) (Map k b)
     -- runs f on the values with each key
     """
-    \list |> fmap$(pairs => fd{key: fold(f, vals) for key, vals in collectby(.[0], pairs, value_func=.[1]).items()})
+    \list |> fmap$(
+        pairs => fd{
+            key: fold(f, vals)
+            for key, vals in collectby(.[0], pairs, value_func=.[1]).items()
+        }
+    )
 
 
 foldByKeyHashMap = foldByKeyMap
@@ -497,7 +529,11 @@ def prefilterM(pred: T.Any -> T.Any, f: FoldM[T.Any, T.Any]) -> FoldM[T.Any, T.A
     """
     prefilterM :: Monad m => (a -> m Bool) -> FoldM m a r -> FoldM m a r
     """
-    FoldM((acc, x) => pred(x) `bind` (ok => f.step(acc, x) if ok else pure(acc)), f.begin, f.done)
+    FoldM(
+        (acc, x) => pred(x) `bind` (ok => f.step(acc, x) if ok else pure(acc)),
+        f.begin,
+        f.done,
+    )
 
 
 def predropWhile[A, R](pred: A -> bool, f: Fold[A, R]) -> Fold[A, R] =
@@ -524,7 +560,11 @@ def dropM(n: int, f: FoldM[T.Any, T.Any]) -> FoldM[T.Any, T.Any] =
     """
     FoldM(step, f.begin |> fmap$(acc => (n, acc)), (def ((_, acc)) => f.done(acc))) where:
         def step((left, acc), x) =
-            pure((left - 1, acc)) if left > 0 else f.step(acc, x) |> fmap$(new => (0, new))
+            (
+                pure((left - 1, acc))
+                if left > 0
+                else f.step(acc, x) |> fmap$(new => (0, new))
+            )
 
 
 def either(f: Fold[T.Any, T.Any], g: Fold[T.Any, T.Any]) -> Fold[Either[T.Any, T.Any], (T.Any; T.Any)] =
@@ -578,7 +618,9 @@ data EndoM(appEndoM: T.Any -> T.Any) from Newtype:
     newtype EndoM m a = EndoM { appEndoM :: a -> m a }
     """
 
-    def __mappend__(self, other: EndoM) -> EndoM = EndoM(x => other.appEndoM(x) `bind` self.appEndoM)
+    def __mappend__(self, other: EndoM) -> EndoM = EndoM(
+        x => other.appEndoM(x) `bind` self.appEndoM
+    )
 
     @staticmethod
     def __mempty__() -> EndoM = EndoM(pure)

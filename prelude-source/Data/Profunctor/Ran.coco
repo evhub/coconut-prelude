@@ -31,7 +31,9 @@ data Ran(runRan: T.Any -> T.Any) from Rmapped, Wrapper:
     # (for a Category)
     def __biextract__(self) -> T.Any = self.runRan(ident)
 
-    def __biextend__(self, func: Ran -> T.Any) -> Ran = Ran(p => func(Ran(q => self.runRan(dot(p, q)))))
+    def __biextend__(self, func: Ran -> T.Any) -> Ran = Ran(
+        p => func(Ran(q => self.runRan(dot(p, q))))
+    )
 
 
 runRan = .runRan

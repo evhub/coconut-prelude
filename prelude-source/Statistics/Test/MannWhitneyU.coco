@@ -51,7 +51,9 @@ def _arrangements(m: int, n: int) -> T.List[int]:
         [columns[k % i][k // i] for k in range(size)] where:
             columns = [list(scan((+), cs[start::i])) for start in range(i)]
 
-    return reduce((cs, i) => over_(times(cs, i), i), range(1, m + 1), [1] + [0] * (size - 1))
+    return reduce(
+        (cs, i) => over_(times(cs, i), i), range(1, m + 1), [1] + [0] * (size - 1)
+    )
 
 
 def mannWhitneyUCriticalValue(sizes: (int; int), p: PValue[float]) -> Maybe[int]:
@@ -90,10 +92,17 @@ def mannWhitneyUSignificant(
         # (nearly normal)
         z = (u - n * m / 2) / _math.sqrt(n * m * (n + m + 1) / 12)
         return Just(significant(z < quantile(standard, tail)))
-    return mannWhitneyUCriticalValue(sizes, PValue(tail)) |> fmap$(critical => significant(u <= critical))
+    return mannWhitneyUCriticalValue(sizes, PValue(tail)) |> fmap$(
+        critical => significant(u <= critical)
+    )
 
 
-def mannWhitneyUtest(test: PositionTest, p: PValue[float], xs: T.Any[], ys: T.Any[]) -> Maybe[TestResult] =
+def mannWhitneyUtest(
+    test: PositionTest,
+    p: PValue[float],
+    xs: T.Any[],
+    ys: T.Any[],
+) -> Maybe[TestResult] =
     """
     mannWhitneyUtest :: (Ord a, Unbox a) => PositionTest -> PValue Double -> Vector a -> Vector a -> Maybe TestResult
     """

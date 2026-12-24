@@ -33,7 +33,11 @@ data LRU[K, V](maxSize: int?, now: int, queue: OrdPSQ[K, int, V]):
     def __toList__(self) -> T.List[V] = [x for _, x in toList(self)]
 
     def __eq__(self, other: T.Any) -> bool =
-        other `isinstance` LRU and self.maxSize == other.maxSize and toList(self) == toList(other)
+        (
+            other `isinstance` LRU
+            and self.maxSize == other.maxSize
+            and toList(self) == toList(other)
+        )
 
     def __hash__(self) -> int = hash((self.maxSize, tuple(toList(self))))
 
@@ -57,7 +61,11 @@ def fromList[K, V](maxSize: int?, items: (K; V)$[]) -> LRU[K, V] =
     fromList :: Ord key => Maybe Integer -> [(key, val)] -> LRU key val
     -- the first are the most recently used
     """
-    reduce((lru, item) => insert(item[0], item[1], lru), reversed(list(items)), newLRU(maxSize))
+    reduce(
+        (lru, item) => insert(item[0], item[1], lru),
+        reversed(list(items)),
+        newLRU(maxSize),
+    )
 
 
 def toList[K, V](lru: LRU[K, V]) -> T.List[(K; V)] =

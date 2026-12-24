@@ -46,7 +46,10 @@ def fromGraph[A](g: Gr[A, T.Any]) -> NodeMap[A] =
     fromGraph :: (Ord a, Graph g) => g a b -> NodeMap a
     -- if several nodes have the same label, it stands for the first
     """
-    NodeMap(frozendict([(l, v) for v, l in labNodes(g)[::-1]]), max((v for v, _ in labNodes(g)), default=-1) + 1)
+    NodeMap(
+        frozendict([(l, v) for v, l in labNodes(g)[::-1]]),
+        max((v for v, _ in labNodes(g)), default=-1) + 1,
+    )
 
 
 def memberNode[A](x: A, m: NodeMap[A]) -> bool =
@@ -71,7 +74,11 @@ def mkLookupNode[A](m: NodeMap[A], x: A) -> (bool; LNode[A]; NodeMap[A]) =
     mkLookupNode :: Ord a => NodeMap a -> a -> (Bool, LNode a, NodeMap a)
     -- like mkNode, with whether the label already had a node
     """
-    (True, (m.map[x], x), m) if x in m.map else (False, (m.key, x), NodeMap(_insert(x, m.key, m.map), m.key + 1))
+    (
+        (True, (m.map[x], x), m)
+        if x in m.map
+        else (False, (m.key, x), NodeMap(_insert(x, m.key, m.map), m.key + 1))
+    )
 
 
 def mkNode[A](m: NodeMap[A], x: A) -> (LNode[A]; NodeMap[A]) =
@@ -96,7 +103,9 @@ def mkNodes[A](m: NodeMap[A], xs: A$[]) -> (T.List[LNode[A]]; NodeMap[A]) =
     ([(known[x], x) for x in labels], NodeMap(known, m.key + len(fresh))) where:
         labels = list(xs)
         fresh = [x for x in dict.fromkeys(labels) if x not in m.map]
-        known = frozendict([*m.map.items(), *((x, m.key + i) for i, x in enumerate(fresh))])
+        known = frozendict(
+            [*m.map.items(), *((x, m.key + i) for i, x in enumerate(fresh))]
+        )
 
 
 def mkNodes_[A](m: NodeMap[A], xs: A$[]) -> T.List[LNode[A]] =
@@ -308,7 +317,10 @@ def insMapNodesM[A](xs: A$[]) -> NodeMapM[T.List[LNode[A]]] =
         labels = list(xs)
 
 
-def _updating[C](update: (NodeMap[T.Any], C, Gr[T.Any, T.Any]) -> Gr[T.Any, T.Any], x: C) -> NodeMapM[Unit] =
+def _updating[C](
+    update: (NodeMap[T.Any], C, Gr[T.Any, T.Any]) -> Gr[T.Any, T.Any],
+    x: C,
+) -> NodeMapM[Unit] =
     _changing((m, g) => (update(m, x, g), m, ()))
 
 

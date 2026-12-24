@@ -38,7 +38,10 @@ def test_text() -> None:
             (mempty, ""),
         ]
     ) == []
-    assert "Show" not in str(raised(() => toHtml(3))) and raised(() => p_(None)) `isinstance` TypeError
+    assert (
+        "Show" not in str(raised(() => toHtml(3)))
+        and raised(() => p_(None)) `isinstance` TypeError
+    )
 
 
 def test_elements() -> None:
@@ -54,14 +57,23 @@ def test_elements() -> None:
             (makeXmlElementNoEnd("p"), "<p/>"),
             (br_([]), "<br>"),
             (input_([type_("text")]), '<input type="text">'),
-            (script_("alert('Hello, World!')"), "<script>alert('Hello, World!')</script>"),
+            (
+                script_("alert('Hello, World!')"),
+                "<script>alert('Hello, World!')</script>",
+            ),
             (script_([src_("a.js")], ""), '<script src="a.js"></script>'),
-            (style_([style_("inception")], "a > b"), '<style style="inception">a > b</style>'),
+            (
+                style_([style_("inception")], "a > b"),
+                '<style style="inception">a > b</style>',
+            ),
             (ul_(*map(li_, "abc")), "<ul><li>a</li><li>b</li><li>c</li></ul>"),
             (ul_(foldMap(li_, ["a", "b"])), "<ul><li>a</li><li>b</li></ul>"),
             (p_("1 < 2, ", em_("always"), "!"), "<p>1 &lt; 2, <em>always</em>!</p>"),
             (doctypehtml_(body_("x")), "<!DOCTYPE HTML><html><body>x</body></html>"),
-            (term("my-element", [term("my-attr", "1")], "x"), '<my-element my-attr="1">x</my-element>'),
+            (
+                term("my-element", [term("my-attr", "1")], "x"),
+                '<my-element my-attr="1">x</my-element>',
+            ),
         ]
     ) == []
 
@@ -72,15 +84,33 @@ def test_attributes() -> None:
             (p_([class_("foo")], "foo"), '<p class="foo">foo</p>'),
             (p_([class_("foo<>")], "'<>"), '<p class="foo&lt;&gt;">&#39;&lt;&gt;</p>'),
             (p_([class_("foo"), id_("zot")], "foo"), '<p class="foo" id="zot">foo</p>'),
-            (p_([class_("foo"), style_("attrib")], style_("")), '<p class="foo" style="attrib"><style></style></p>'),
-            (p_([data_("zot", "foo"), checked_], "Go!"), '<p data-zot="foo" checked>Go!</p>'),
-            (a_([title_("<Home>")], title_("Home")), '<a title="&lt;Home&gt;"><title>Home</title></a>'),
+            (
+                p_([class_("foo"), style_("attrib")], style_("")),
+                '<p class="foo" style="attrib"><style></style></p>',
+            ),
+            (
+                p_([data_("zot", "foo"), checked_], "Go!"),
+                '<p data-zot="foo" checked>Go!</p>',
+            ),
+            (
+                a_([title_("<Home>")], title_("Home")),
+                '<a title="&lt;Home&gt;"><title>Home</title></a>',
+            ),
             (p_([classes_(["a", "b"])]), '<p class="a b"></p>'),
             (with_(p_, [class_("foo")])("foo"), '<p class="foo">foo</p>'),
             (with_(p_("foo"), [class_("foo")]), '<p class="foo">foo</p>'),
-            (with_(with_(p_, [class_("foo")]), [class_("bar")])("foo"), '<p class="foobar">foo</p>'),
-            (with_(input_([type_("text")]), [class_("zot")]), '<input type="text" class="zot">'),
-            (with_(p_("a").__mappend__("b").__mappend__(p_("c")), [id_("x")]), '<p id="x">a</p>b<p id="x">c</p>'),
+            (
+                with_(with_(p_, [class_("foo")]), [class_("bar")])("foo"),
+                '<p class="foobar">foo</p>',
+            ),
+            (
+                with_(input_([type_("text")]), [class_("zot")]),
+                '<input type="text" class="zot">',
+            ),
+            (
+                with_(p_("a").__mappend__("b").__mappend__(p_("c")), [id_("x")]),
+                '<p id="x">a</p>b<p id="x">c</p>',
+            ),
             (with_(p_(em_("a")), [id_("x")]), '<p id="x"><em>a</em></p>'),
             (container_("Foo!"), '<div class=" container ">Foo!</div>'),
             (container_([class_("bar"), id_("zot")], span3_("Foo!")),
@@ -102,10 +132,16 @@ def test_monad() -> None:
         "<table><tr><th>n</th></tr><tr><td>1</td><td>2</td></tr><tr><td>3</td></tr></table>"
     )
     assert evalHtmlT(table_(_table([[1], [2]]))) == pure(2)
-    assert show(p_("x")) == "<p>x</p>" == repr(p_("x")) and renderBS(p_("é")) == "<p>é</p>".encode()
+    assert (
+        show(p_("x")) == "<p>x</p>" == repr(p_("x"))
+        and renderBS(p_("é")) == "<p>é</p>".encode()
+    )
     size = 20_000
     assert len(renderText(forM_(range(size), _ => br_()))) == 4 * size
-    assert len(renderText(reduce((inner, _) => b_(inner), range(size), toHtml("")))) == 7 * size
+    assert (
+        len(renderText(reduce((inner, _) => b_(inner), range(size), toHtml(""))))
+        == 7 * size
+    )
 
 
 @do
@@ -121,7 +157,9 @@ def test_transformer() -> None:
     assert renderText(evalState(commuteHtmlT(page), 1)) == expected
     assert runState(renderTextT(page), 1) == (expected, 4)
     assert runReader(renderTextT(local((+)$(1), asks(show) `bind` p_)), 1) == "<p>2</p>"
-    assert runWriter(renderTextT(b_(lift(tell(["log"])) `bind` (_ => i_("x"))))) == ("<b><i>x</i></b>", ["log"])
+    assert runWriter(renderTextT(b_(lift(tell(["log"])) `bind` (_ => i_("x"))))) == (
+        "<b><i>x</i></b>", ["log"]
+    )
 
     @do
     async def relaxed() -> HtmlT[T.Any, Unit]:

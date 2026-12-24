@@ -47,7 +47,9 @@ data Bimap[A, B](left: T.Any, right: T.Any):
 
     def __contains__(self, x: T.Any) -> bool = x in self.left
 
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` Bimap and self.left == other.left
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` Bimap and self.left == other.left
+    )
 
     def __ne__(self, other: T.Any) -> bool = not self == other
 
@@ -223,7 +225,11 @@ def delete[A, B](x: T.Any, bi: Bimap[A, B]) -> Bimap[A, B] =
     delete :: (Ord a, Ord b) => a -> Bimap a b -> Bimap a b
     -- deletes a left key, and the right key that belongs to it
     """
-    Bimap(_Map.delete(x, bi.left), _Map.delete(bi.left[x], bi.right)) if x in bi.left else bi
+    (
+        Bimap(_Map.delete(x, bi.left), _Map.delete(bi.left[x], bi.right))
+        if x in bi.left
+        else bi
+    )
 
 
 def deleteR[A, B](y: T.Any, bi: Bimap[A, B]) -> Bimap[A, B] =
@@ -282,14 +288,22 @@ def updateR[A, B](func: A -> Maybe[A], y: T.Any, bi: Bimap[A, B]) -> Bimap[A, B]
     bi |> twisted(update$(func, y))
 
 
-def updateWithKey[A, B](func: (A, B) -> Maybe[B], x: T.Any, bi: Bimap[A, B]) -> Bimap[A, B] =
+def updateWithKey[A, B](
+    func: (A, B) -> Maybe[B],
+    x: T.Any,
+    bi: Bimap[A, B],
+) -> Bimap[A, B] =
     """
     updateWithKey :: (Ord a, Ord b) => (a -> b -> Maybe b) -> a -> Bimap a b -> Bimap a b
     """
     update(func$(x), x, bi)
 
 
-def updateWithKeyR[A, B](func: (B, A) -> Maybe[A], y: T.Any, bi: Bimap[A, B]) -> Bimap[A, B] =
+def updateWithKeyR[A, B](
+    func: (B, A) -> Maybe[A],
+    y: T.Any,
+    bi: Bimap[A, B],
+) -> Bimap[A, B] =
     """
     updateWithKeyR :: (Ord a, Ord b) => (b -> a -> Maybe a) -> b -> Bimap a b -> Bimap a b
     """
@@ -482,7 +496,9 @@ def fromAscPairList[A, B](pairs: (A; B)$[]) -> Bimap[A, B] =
         "Data.Bimap.fromAscPairList: list not correctly ascending"
     ) where:
         items: T.List[T.Any] = list(pairs)
-        ascending = all(x1 < x2 and y1 < y2 for (x1, y1), (x2, y2) in zip(items, items[1:]))
+        ascending = all(
+            x1 < x2 and y1 < y2 for (x1, y1), (x2, y2) in zip(items, items[1:])
+        )
 
 
 def fromAscPairListUnchecked[A, B](pairs: (A; B)$[]) -> Bimap[A, B] =
@@ -549,7 +565,11 @@ def valid(bi: Bimap[T.Any, T.Any]) -> bool =
     -- whether the two sides agree, as they always do unless
     --  fromAscPairListUnchecked was given something else
     """
-    _Map.valid(bi.left) and _Map.valid(bi.right) and bi.left == fd{x: y for y, x in bi.right.items()}
+    (
+        _Map.valid(bi.left)
+        and _Map.valid(bi.right)
+        and bi.left == fd{x: y for y, x in bi.right.items()}
+    )
 
 
 __all__ = [

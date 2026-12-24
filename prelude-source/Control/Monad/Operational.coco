@@ -50,9 +50,14 @@ data ProgramT[I, M, A](action: T.Any) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> ProgramT[T.Any, T.Any, B] = ProgramT(Pure(x))
 
-    def __fmap__[B](self, func: A -> B) -> ProgramT[I, M, B] = self.__bind__(a => ProgramT(Pure(func(a))))
+    def __fmap__[B](self, func: A -> B) -> ProgramT[I, M, B] = self.__bind__(
+        a => ProgramT(Pure(func(a)))
+    )
 
-    def __bind__[B](self, func: A -> ProgramT[I, M, B]) -> ProgramT[I, M, B] = ProgramT(Bind(self, func))
+    def __bind__[B](
+        self,
+        func: A -> ProgramT[I, M, B],
+    ) -> ProgramT[I, M, B] = ProgramT(Bind(self, func))
 
     @staticmethod
     def __lift__(m: T.Any) -> ProgramT = ProgramT(m)
@@ -80,12 +85,16 @@ union ProgramViewT[I, M, A] from Monadic[A]:
         @staticmethod
         def __pure__(x: T.Any) -> ProgramViewT = Return(x)
 
-        def __fmap__(self, func: T.Any -> T.Any) -> ProgramViewT = self.__bind__(func ..> Return)
+        def __fmap__(self, func: T.Any -> T.Any) -> ProgramViewT = self.__bind__(
+            func ..> Return
+        )
 
         case def __bind__:
             type(self, func: T.Any -> T.Any) -> ProgramViewT
             case(Return(x), func) = func(x)
-            case(Then(instr, cont), func) = Then(instr, x => cont(x).__bind__(unviewT .. func))
+            case(Then(instr, cont), func) = Then(
+                instr, x => cont(x).__bind__(unviewT .. func)
+            )
 
 
 type ProgramView[I, A] = ProgramViewT[I, Identity, A]
@@ -106,7 +115,9 @@ data _Rest(conts: _Stack):
 _nullProgram: ProgramT = ProgramT(Pure(()))
 
 
-def _asProgram(m: T.Any) -> ProgramT = m if m `isinstance` ProgramT else m `asActionOf` _nullProgram
+def _asProgram(m: T.Any) -> ProgramT = (
+    m if m `isinstance` ProgramT else m `asActionOf` _nullProgram
+)
 
 
 def _advance(m: ProgramT, conts: _Stack) -> ProgramViewT | _Lifted:
@@ -149,7 +160,9 @@ def view(m: T.Any) -> ProgramView[T.Any, T.Any] =
 case def _through:
     """Does a Program's lifted actions, which are Identity's."""
     type(step: ProgramViewT | _Lifted) -> ProgramViewT
-    case(_Lifted(action, conts)) = _through(_apply(runIdentity(action `asActionOf` Identity(None)), conts))
+    case(_Lifted(action, conts)) = _through(
+        _apply(runIdentity(action `asActionOf` Identity(None)), conts)
+    )
     case(step) = step
 
 
@@ -211,7 +224,9 @@ def liftProgram(m: T.Any) -> ProgramT =
 def _purely(m: ProgramT) -> ProgramT:
     match m.action:
         case Bind(inner, cont):
-            return ProgramT(Bind(_purely(_asProgram(inner)), cont ..> _asProgram ..> _purely))
+            return ProgramT(
+                Bind(_purely(_asProgram(inner)), cont ..> _asProgram ..> _purely)
+            )
         case Pure(_) | _Instr(_):
             return m
         case action:
@@ -229,7 +244,12 @@ def mapInstr(func: T.Any -> T.Any, m: T.Any) -> ProgramT =
 def _mapped(func: T.Any -> T.Any, m: ProgramT) -> ProgramT:
     match m.action:
         case Bind(inner, cont):
-            return ProgramT(Bind(_mapped(func, _asProgram(inner)), cont ..> _asProgram ..> _mapped$(func)))
+            return ProgramT(
+                Bind(
+                    _mapped(func, _asProgram(inner)),
+                    cont ..> _asProgram ..> _mapped$(func),
+                )
+            )
         case _Instr(instr):
             return ProgramT(_Instr(func(instr)))
         case _:

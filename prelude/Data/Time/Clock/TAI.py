@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe2601d4
+# __coconut_hash__ = 0x65ffd84a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Time/Clock/TAI.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -198,116 +198,119 @@ def utcDayLength(leap: LeapSecondMap, day: Day) -> Maybe[DiffTime]:  #61 (line i
     utcDayLength :: LeapSecondMap -> Day -> Maybe DiffTime
     -- 86401 seconds for a day that ends with a leap second
     """  #65 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(leap(day), (lambda a: (fmap)(lambda b: DiffTime((86400 + b - a) * _PICO), leap(addDays(1, day)))))  #66 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(leap(day),  #66 (line in Coconut source)
+        (lambda a: (fmap)(lambda b: DiffTime((86400 + b - a) * _PICO), leap(addDays(1, day)))))  #67 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcDayLength)  #61 (line in Coconut source)
 
 
-def _day_start(leap: LeapSecondMap, day: Day) -> Maybe[AbsoluteTime]:  #69 (line in Coconut source)
-    return (fmap)(lambda seconds: addAbsoluteTime(seconds, taiNominalDayStart(day)), leap(day))  #70 (line in Coconut source)
+def _day_start(leap: LeapSecondMap, day: Day) -> Maybe[AbsoluteTime]:  #71 (line in Coconut source)
+    return (fmap)(lambda seconds: addAbsoluteTime(seconds, taiNominalDayStart(day)), leap(day))  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_day_start)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_day_start)  #71 (line in Coconut source)
 
 
-def utcToTAITime(leap: LeapSecondMap, t: UTCTime) -> Maybe[AbsoluteTime]:  #73 (line in Coconut source)
+def utcToTAITime(leap: LeapSecondMap, t: UTCTime) -> Maybe[AbsoluteTime]:  #75 (line in Coconut source)
     """
     utcToTAITime :: LeapSecondMap -> UTCTime -> Maybe AbsoluteTime
-    """  #76 (line in Coconut source)
-    return (fmap)(_coconut_partial(addAbsoluteTime, t.utctDayTime), _day_start(leap, t.utctDay))  #77 (line in Coconut source)
+    """  #78 (line in Coconut source)
+    return (fmap)(_coconut_partial(addAbsoluteTime, t.utctDayTime), _day_start(leap, t.utctDay))  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcToTAITime)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcToTAITime)  #75 (line in Coconut source)
 
 
-@_coconut_tco  #80 (line in Coconut source)
-def _utc_from(leap: LeapSecondMap, t: AbsoluteTime, day: Day) -> Maybe[UTCTime]:  #80 (line in Coconut source)
-    """t in UTC, starting from a guess at its day."""  #81 (line in Coconut source)
-    while True:  #80 (line in Coconut source)
-        _coconut_case_match_to_0 = (_day_start(leap, day), utcDayLength(leap, day))  #81 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #83 (line in Coconut source)
-        if TYPE_CHECKING:  #83 (line in Coconut source)
-            _coconut_match_set_name_start = _coconut_sentinel  #83 (line in Coconut source)
-            _coconut_match_set_name_length = _coconut_sentinel  #83 (line in Coconut source)
-            start = _coconut_sentinel  #83 (line in Coconut source)
-            length = _coconut_sentinel  #83 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #83 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #83 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_case_match_to_0[1]  #83 (line in Coconut source)
-            if (_coconut.isinstance(_coconut_match_temp_0, Just)) and (_coconut.isinstance(_coconut_match_temp_1, Just)):  #83 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #83 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #83 (line in Coconut source)
-                if (_coconut_match_temp_2 is not None) and (_coconut_match_temp_3 is not None):  #83 (line in Coconut source)
-                    _coconut_match_set_name_start = _coconut_match_temp_2[0]  #83 (line in Coconut source)
-                    _coconut_match_set_name_length = _coconut_match_temp_3[0]  #83 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #83 (line in Coconut source)
-        if _coconut_case_match_check_0:  #83 (line in Coconut source)
-            start = _coconut_match_set_name_start  #83 (line in Coconut source)
-            length = _coconut_match_set_name_length  #83 (line in Coconut source)
-        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #83 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Just(start), Just(length)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #83 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #83 (line in Coconut source)
-            since = diffAbsoluteTime(t, start)  #84 (line in Coconut source)
-            days = since.picoseconds // length.picoseconds  #85 (line in Coconut source)
-            if days == 0:  #86 (line in Coconut source)
-                return _coconut_tail_call_of(Just)(UTCTime(day, since))  #86 (line in Coconut source)
-            try:  #86 (line in Coconut source)
-                _coconut_tre_check_0 = _utc_from is _coconut_recursive_func_0  #86 (line in Coconut source)
-            except _coconut.NameError:  #86 (line in Coconut source)
-                _coconut_tre_check_0 = False  #86 (line in Coconut source)
-            if _coconut_tre_check_0:  #86 (line in Coconut source)
-                (leap, t, day,) = (leap, t, addDays(days, day),)  #86 (line in Coconut source)
-                continue  #86 (line in Coconut source)
-            else:  #86 (line in Coconut source)
-                return _coconut_tail_call_of(_utc_from)(leap, t, addDays(days, day))  #86 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
+def _utc_from(leap: LeapSecondMap, t: AbsoluteTime, day: Day) -> Maybe[UTCTime]:  #82 (line in Coconut source)
+    """t in UTC, starting from a guess at its day."""  #83 (line in Coconut source)
+    while True:  #82 (line in Coconut source)
+        _coconut_case_match_to_0 = (_day_start(leap, day), utcDayLength(leap, day))  #83 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #85 (line in Coconut source)
+        if TYPE_CHECKING:  #85 (line in Coconut source)
+            _coconut_match_set_name_start = _coconut_sentinel  #85 (line in Coconut source)
+            _coconut_match_set_name_length = _coconut_sentinel  #85 (line in Coconut source)
+            start = _coconut_sentinel  #85 (line in Coconut source)
+            length = _coconut_sentinel  #85 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #85 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #85 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_case_match_to_0[1]  #85 (line in Coconut source)
+            if (_coconut.isinstance(_coconut_match_temp_0, Just)) and (_coconut.isinstance(_coconut_match_temp_1, Just)):  #85 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #85 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #85 (line in Coconut source)
+                if (_coconut_match_temp_2 is not None) and (_coconut_match_temp_3 is not None):  #85 (line in Coconut source)
+                    _coconut_match_set_name_start = _coconut_match_temp_2[0]  #85 (line in Coconut source)
+                    _coconut_match_set_name_length = _coconut_match_temp_3[0]  #85 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #85 (line in Coconut source)
+        if _coconut_case_match_check_0:  #85 (line in Coconut source)
+            start = _coconut_match_set_name_start  #85 (line in Coconut source)
+            length = _coconut_match_set_name_length  #85 (line in Coconut source)
+        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #85 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Just(start), Just(length)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #85 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #85 (line in Coconut source)
+            since = diffAbsoluteTime(t, start)  #86 (line in Coconut source)
+            days = since.picoseconds // length.picoseconds  #87 (line in Coconut source)
+            if days == 0:  #90 (line in Coconut source)
+                return _coconut_tail_call_of(Just)(UTCTime(day, since))  #89 (line in Coconut source)
+            try:  #91 (line in Coconut source)
+                _coconut_tre_check_0 = _utc_from is _coconut_recursive_func_0  #91 (line in Coconut source)
+            except _coconut.NameError:  #91 (line in Coconut source)
+                _coconut_tre_check_0 = False  #91 (line in Coconut source)
+            if _coconut_tre_check_0:  #91 (line in Coconut source)
+                (leap, t, day,) = (leap, t, addDays(days, day),)  #91 (line in Coconut source)
+                continue  #91 (line in Coconut source)
+            else:  #91 (line in Coconut source)
+                return _coconut_tail_call_of(_utc_from)(leap, t, addDays(days, day))  #91 (line in Coconut source)
 
-        if _coconut_case_match_check_0 is False:  #87 (line in Coconut source)
-            return nothing  #88 (line in Coconut source)
-        return None  #80 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #93 (line in Coconut source)
+            return nothing  #94 (line in Coconut source)
+        return None  #82 (line in Coconut source)
 
-_coconut_recursive_func_0 = _utc_from  #80 (line in Coconut source)
+_coconut_recursive_func_0 = _utc_from  #82 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_utc_from)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_utc_from)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #91 (line in Coconut source)
-def taiToUTCTime(leap: LeapSecondMap, t: AbsoluteTime) -> Maybe[UTCTime]:  #91 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def taiToUTCTime(leap: LeapSecondMap, t: AbsoluteTime) -> Maybe[UTCTime]:  #97 (line in Coconut source)
     """
     taiToUTCTime :: LeapSecondMap -> AbsoluteTime -> Maybe UTCTime
-    """  #94 (line in Coconut source)
-    return _coconut_tail_call_of(_utc_from)(leap, t, Day(t.sinceEpoch.picoseconds // (86400 * _PICO)))  #95 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of(_utc_from)(leap, t, Day(t.sinceEpoch.picoseconds // (86400 * _PICO)))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(taiToUTCTime)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(taiToUTCTime)  #97 (line in Coconut source)
 
 
-@_coconut_tco  #98 (line in Coconut source)
-def _read_tai() -> AbsoluteTime:  #98 (line in Coconut source)
-    """The TAI clock's time, which counts from 1970-01-01 00:00:00 TAI."""  #99 (line in Coconut source)
-    return _coconut_tail_call_of(addAbsoluteTime)(_Fraction(_time.clock_gettime_ns(_time.CLOCK_TAI), 10**9), taiNominalDayStart(Day(40587)))  #100 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def _read_tai() -> AbsoluteTime:  #104 (line in Coconut source)
+    """The TAI clock's time, which counts from 1970-01-01 00:00:00 TAI."""  #105 (line in Coconut source)
+    return _coconut_tail_call_of(addAbsoluteTime)(  #106 (line in Coconut source)
+        _Fraction(_time.clock_gettime_ns(_time.CLOCK_TAI), 10**9),  #107 (line in Coconut source)
+        taiNominalDayStart(Day(40587)))  #108 (line in Coconut source)
 
 
 #: taiClock :: Maybe (DiffTime, IO AbsoluteTime)
 #: -- the system's TAI clock's resolution and how to read it, if it has one
 #: --  (many systems have one that isn't set, and gives UTC)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_tai)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_tai)  #104 (line in Coconut source)
 
 
-taiClock: Maybe[(_coconut.typing.Tuple[DiffTime, IO[AbsoluteTime]])] = Just(  #106 (line in Coconut source)
-    (DiffTime(_to_pico(_time.clock_getres(_time.CLOCK_TAI))), IO(_read_tai))  #107 (line in Coconut source)
-    ) if hasattr(_time, "CLOCK_TAI") else nothing  #108 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #106 (line in Coconut source)
+taiClock: Maybe[(_coconut.typing.Tuple[DiffTime, IO[AbsoluteTime]])] = Just(  #115 (line in Coconut source)
+    (DiffTime(_to_pico(_time.clock_getres(_time.CLOCK_TAI))), IO(_read_tai))  #116 (line in Coconut source)
+    ) if hasattr(_time, "CLOCK_TAI") else nothing  #117 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #115 (line in Coconut source)
 
 
-__all__ = [  #111 (line in Coconut source)
-    "AbsoluteTime",  #112 (line in Coconut source)
-    "taiEpoch",  #113 (line in Coconut source)
-    "addAbsoluteTime",  #114 (line in Coconut source)
-    "diffAbsoluteTime",  #115 (line in Coconut source)
-    "taiNominalDayStart",  #116 (line in Coconut source)
-    "LeapSecondMap",  #117 (line in Coconut source)
-    "utcDayLength",  #118 (line in Coconut source)
-    "utcToTAITime",  #119 (line in Coconut source)
-    "taiToUTCTime",  #120 (line in Coconut source)
-    "taiClock"]  #121 (line in Coconut source)
+__all__ = [  #120 (line in Coconut source)
+    "AbsoluteTime",  #121 (line in Coconut source)
+    "taiEpoch",  #122 (line in Coconut source)
+    "addAbsoluteTime",  #123 (line in Coconut source)
+    "diffAbsoluteTime",  #124 (line in Coconut source)
+    "taiNominalDayStart",  #125 (line in Coconut source)
+    "LeapSecondMap",  #126 (line in Coconut source)
+    "utcDayLength",  #127 (line in Coconut source)
+    "utcToTAITime",  #128 (line in Coconut source)
+    "taiToUTCTime",  #129 (line in Coconut source)
+    "taiClock"]  #130 (line in Coconut source)

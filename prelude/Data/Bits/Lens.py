@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x23bafc1c
+# __coconut_hash__ = 0x495d1505
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Bits/Lens.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -174,12 +174,13 @@ def _chunks(size: int, wrap: _coconut.typing.Callable[[int], T.Any], k: _coconut
     fixed: T.Any = type(x) if (isinstance)(x, FixedInt) else None  #64 (line in Coconut source)
     val = int(x)  #65 (line in Coconut source)
     n = fixed._bits // size if fixed else max(val, ~val).bit_length() // size + 1  #66 (line in Coconut source)
-    results = in_sequence((k(i, wrap(val >> size * i & (1 << size) - 1)) for i in range(n)))  #67 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(  #68 (line in Coconut source)
-        lambda new:  #69 (line in Coconut source)
-        ((fixed or int))(  #71 (line in Coconut source)
-        (_signed)(size * n,  #70 (line in Coconut source)
-        reduce(lambda acc, chunk: acc << size | int(chunk), list(new)[::-1], 0))), results)  #69 (line in Coconut source)
+    results = in_sequence(  #67 (line in Coconut source)
+        (k(i, wrap(val >> size * i & (1 << size) - 1)) for i in range(n)))  #68 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(  #70 (line in Coconut source)
+        lambda new:  #71 (line in Coconut source)
+        ((fixed or int))(  #73 (line in Coconut source)
+        (_signed)(size * n,  #72 (line in Coconut source)
+        reduce(lambda acc, chunk: acc << size | int(chunk), list(new)[::-1], 0))), results)  #71 (line in Coconut source)
 
 
 #: bits :: (Num b, Bits b) => IndexedTraversal' Int b Bool
@@ -187,17 +188,17 @@ def _chunks(size: int, wrap: _coconut.typing.Callable[[int], T.Any], k: _coconut
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_chunks)  #62 (line in Coconut source)
 
 
-bits: IndexedTraversal = _coconut_partial(withIndices, _coconut_partial(_chunks, 1, bool))  #77 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #77 (line in Coconut source)
+bits: IndexedTraversal = _coconut_partial(withIndices, _coconut_partial(_chunks, 1, bool))  #79 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #79 (line in Coconut source)
 
 #: bytewise :: (Integral b, Bits b) => IndexedTraversal' Int b Word8
 #: -- every byte, from the least significant
-bytewise: IndexedTraversal = _coconut_partial(withIndices, _coconut_partial(_chunks, 8, ident))  #81 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #81 (line in Coconut source)
+bytewise: IndexedTraversal = _coconut_partial(withIndices, _coconut_partial(_chunks, 8, ident))  #83 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #83 (line in Coconut source)
 
 
-__all__ = [  #84 (line in Coconut source)
-    "bitAt",  #85 (line in Coconut source)
-    "byteAt",  #86 (line in Coconut source)
-    "bits",  #87 (line in Coconut source)
-    "bytewise", "_coconut_op_U2e_U7c_U2e_U7e", "_coconut_op_U2e_U26_U2e_U7e"]  #88 (line in Coconut source)
+__all__ = [  #86 (line in Coconut source)
+    "bitAt",  #87 (line in Coconut source)
+    "byteAt",  #88 (line in Coconut source)
+    "bits",  #89 (line in Coconut source)
+    "bytewise", "_coconut_op_U2e_U7c_U2e_U7e", "_coconut_op_U2e_U26_U2e_U7e"]  #90 (line in Coconut source)

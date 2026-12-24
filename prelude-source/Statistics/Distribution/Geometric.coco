@@ -12,10 +12,19 @@ from prelude.base.types import Just, Maybe, nothing
 from prelude.util import readable_function
 from prelude.Numeric.SpecFunctions import expm1, log1p
 from prelude.Statistics.Distribution import (
-    DiscreteDistr, complCumulative, cumulative, entropy, logProbability, probability, variance,
+    DiscreteDistr,
+    complCumulative,
+    cumulative,
+    entropy,
+    logProbability,
+    probability,
+    variance,
 )
 from prelude.Statistics.Internal import required, shown
-from prelude.System.Random.MWC.Distributions import geometric0 as _geometric0, geometric1 as _geometric1
+from prelude.System.Random.MWC.Distributions import (
+    geometric0 as _geometric0,
+    geometric1 as _geometric1,
+)
 
 
 data GeometricDistribution(gdSuccess: float) from DiscreteDistr:
@@ -72,7 +81,9 @@ data GeometricDistribution0(gdSuccess0: float) from DiscreteDistr:
 
     def __cumulative__(self, x: float) -> float = cumulative(self._from1(), x + 1)
 
-    def __complCumulative__(self, x: float) -> float = complCumulative(self._from1(), x + 1)
+    def __complCumulative__(self, x: float) -> float = complCumulative(
+        self._from1(), x + 1
+    )
 
     def __mean__(self) -> float = 1 / self.gdSuccess0 - 1
 

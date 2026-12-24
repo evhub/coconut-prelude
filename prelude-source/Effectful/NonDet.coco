@@ -72,7 +72,10 @@ def runNonDet[A](policy: OnEmptyPolicy, m: Action[A]) -> Eff[Either[CallStack, A
 
 
 @do
-async def _run_empty(policy: OnEmptyPolicy, m: Action[T.Any]) -> Eff[Either[CallStack, T.Any]]:
+async def _run_empty(
+    policy: OnEmptyPolicy,
+    m: Action[T.Any],
+) -> Eff[Either[CallStack, T.Any]]:
     undo = await _undoing(policy)
     match await runError(m, _ErrorEmpty):
         case Right(x):

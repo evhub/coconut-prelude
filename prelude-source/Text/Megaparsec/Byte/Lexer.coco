@@ -40,14 +40,22 @@ def skipLineComment(prefix: bytes) -> Parsec[Unit] =
     """
     skipLineComment :: MonadParsec e s m => ByteString -> m ()
     """
-    _made_of((), chunk(prefix).__bind__(_ => takeWhileP(Just("character"), (.!=10)).__fmap__(const(()))))
+    _made_of(
+        (),
+        chunk(prefix).__bind__(
+            _ => takeWhileP(Just("character"), (.!=10)).__fmap__(const(()))
+        ),
+    )
 
 
 def skipBlockComment(start: bytes, end: bytes) -> Parsec[Unit] =
     """
     skipBlockComment :: MonadParsec e s m => ByteString -> ByteString -> m ()
     """
-    _made_of((), chunk(start).__bind__(_ => manyTill(anySingle, chunk(end)).__fmap__(const(()))))
+    _made_of(
+        (),
+        chunk(start).__bind__(_ => manyTill(anySingle, chunk(end)).__fmap__(const(()))),
+    )
 
 
 def skipBlockCommentNested(start: bytes, end: bytes) -> Parsec[Unit] =
@@ -67,7 +75,9 @@ binary: Parsec[int] = _integer(2, "binary integer", => _ in b"01")
 octal: Parsec[int] = _integer(8, "octal integer", chr ..> isOctDigit)
 hexadecimal: Parsec[int] = _integer(16, "hexadecimal integer", chr ..> isHexDigit)
 
-_scientific, _float = _numbers(char(46), char_(101), char(43).__alt__(char(45)).__fmap__(chr), _decimal)
+_scientific, _float = _numbers(
+    char(46), char_(101), char(43).__alt__(char(45)).__fmap__(chr), _decimal
+)
 
 #: scientific :: MonadParsec e s m => m Scientific
 #: -- a number, with or without a decimal point and an exponent

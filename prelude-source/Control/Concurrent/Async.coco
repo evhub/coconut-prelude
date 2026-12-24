@@ -19,7 +19,18 @@ import typing as T
 from collections.abc import Mapping as _Mapping
 
 from prelude.base.instances import defines, method
-from prelude.base.types import Maybe, Either, Ordering, compare, Unit, Left, Right, Just, nothing, either
+from prelude.base.types import (
+    Maybe,
+    Either,
+    Ordering,
+    compare,
+    Unit,
+    Left,
+    Right,
+    Just,
+    nothing,
+    either,
+)
 from prelude.base.classes import rebuild, \fmap, bind, seqM, pure
 from prelude.base.foldable import toList, mapM, mapM_
 from prelude.base.do_notation import do
@@ -35,7 +46,13 @@ from prelude.Control.Exception import (
     bracket,
     onException,
 )
-from prelude.Control.Concurrent import ThreadId, forkIO, forkIOWithUnmask, forkOS, myThreadId
+from prelude.Control.Concurrent import (
+    ThreadId,
+    forkIO,
+    forkIOWithUnmask,
+    forkOS,
+    myThreadId,
+)
 from prelude.Control.Concurrent.Chan import Chan, newChan, readChan, writeChan
 from prelude.Control.Monad import replicateM
 from prelude.Control.Concurrent.STM import (
@@ -64,7 +81,9 @@ data Async[A](asyncThreadId: ThreadId, asyncWait: STM[Either[BaseException, A]])
     -- a Functor, as in the async package (fmap applies to the result)
     """
 
-    def __fmap__[B](self, func: A -> B) -> Async[B] = Async(self.asyncThreadId, fmap(fmap$(func), self.asyncWait))
+    def __fmap__[B](self, func: A -> B) -> Async[B] = Async(
+        self.asyncThreadId, fmap(fmap$(func), self.asyncWait)
+    )
 
     def __eq__(self, other: object) -> bool = other `isinstance` Async and self.asyncThreadId == other.asyncThreadId  # type: ignore
 
@@ -76,7 +95,10 @@ data Async[A](asyncThreadId: ThreadId, asyncWait: STM[Either[BaseException, A]])
 def _async_using(fork: IO -> IO, action: T.Any) -> IO =
     newEmptyTMVarIO `bind` (var =>
         mask(
-            restore => fork(try_(restore(action), BaseException) `bind` (result => atomically(putTMVar(var, result))))
+            restore => fork(
+                try_(restore(action), BaseException)
+                `bind` (result => atomically(putTMVar(var, result)))
+            )
         )
         `bind` (tid => pure(Async(tid, readTMVar(var))))
     )
@@ -96,7 +118,11 @@ def withAsync[A, B](action: IO[A], inner: Async[A] -> IO[B]) -> IO[B] =
     -- runs inner with action running in another thread, and cancels
     --  action when inner finishes (or raises)
     """
-    mask(restore => bracket(async_(restore(action)), uninterruptibleCancel, a => restore(inner(a))))
+    mask(
+        restore => bracket(
+            async_(restore(action)), uninterruptibleCancel, a => restore(inner(a))
+        )
+    )
 
 
 def waitCatchSTM[A](a: Async[A]) -> STM[Either[BaseException, A]] =
@@ -181,7 +207,10 @@ def waitEither[A, B](a: Async[A], b: Async[B]) -> IO[Either[A, B]] =
     atomically(waitEitherSTM(a, b))
 
 
-def waitEitherCatch[A, B](a: Async[A], b: Async[B]) -> IO[Either[Either[BaseException, A], Either[BaseException, B]]] =
+def waitEitherCatch[A, B](
+    a: Async[A],
+    b: Async[B],
+) -> IO[Either[Either[BaseException, A], Either[BaseException, B]]] =
     """
     waitEitherCatch :: Async a -> Async b -> IO (Either (Either SomeException a) (Either SomeException b))
     """
@@ -201,7 +230,9 @@ def waitBothSTM[A, B](a: Async[A], b: Async[B]) -> STM[(A; B)] =
     -- re-raises the first exception from either, without waiting for the
     --  other
     """
-    orElse(waitSTM(a), waitSTM(b) `seqM` retry) `bind` (x => waitSTM(b) `bind` (y => STM.__pure__((x, y))))
+    orElse(waitSTM(a), waitSTM(b) `seqM` retry) `bind` (
+        x => waitSTM(b) `bind` (y => STM.__pure__((x, y)))
+    )
 
 
 def waitBoth[A, B](a: Async[A], b: Async[B]) -> IO[(A; B)] =
@@ -244,7 +275,9 @@ def waitAnyCancel[A](asyncs: Async[A]$[]) -> IO[(Async[A]; A)] =
 
 def _then_cancel[A](waiting: IO[A], asyncs: Async[T.Any]$[]) -> IO[A] =
     """waiting, and then (whether or not it raises) cancelMany(asyncs)."""
-    onException(waiting, cancelMany(asyncs)) `bind` (def (result: A) => cancelMany(asyncs) `seqM` pure(result))
+    onException(waiting, cancelMany(asyncs)) `bind` (
+        def (result: A) => cancelMany(asyncs) `seqM` pure(result)
+    )
 
 
 def cancelMany(asyncs: Async[T.Any]$[]) -> IO[Unit] =
@@ -273,9 +306,14 @@ class ExceptionInLinkedThread(Exception):
     def exc(self) -> BaseException = self.args[1]
 
 
-def _link_to(target: ThreadId, pred: BaseException -> bool, a: Async[T.Any]) -> IO[Unit] =
+def _link_to(
+    target: ThreadId,
+    pred: BaseException -> bool,
+    a: Async[T.Any],
+) -> IO[Unit] =
     forkIO(waitCatch(a) `bind` (result => (
-        throwTo(target, ExceptionInLinkedThread(a, result.x)) if result `isinstance` Left and pred(result.x)
+        throwTo(target, ExceptionInLinkedThread(a, result.x))
+        if result `isinstance` Left and pred(result.x)
         else pure(())
     ))) `seqM` pure(())
 
@@ -300,7 +338,11 @@ def link(a: Async[T.Any]) -> IO[Unit] =
     linkOnly(_not_cancelled, a)
 
 
-def link2Only(pred: BaseException -> bool, a: Async[T.Any], b: Async[T.Any]) -> IO[Unit] =
+def link2Only(
+    pred: BaseException -> bool,
+    a: Async[T.Any],
+    b: Async[T.Any],
+) -> IO[Unit] =
     """
     link2Only :: (SomeException -> Bool) -> Async a -> Async b -> IO ()
     -- an exception that ends one of them and satisfies pred is thrown to
@@ -326,14 +368,23 @@ def _run_all(actions: T.Any$[]) -> IO[T.Tuple[T.Any, ...]] =
 
 
 @do
-async def _run_masked(actions: T.Tuple[T.Any, ...], restore: IO -> IO) -> IO[T.Tuple[T.Any, ...]]:
+async def _run_masked(
+    actions: T.Tuple[T.Any, ...],
+    restore: IO -> IO,
+) -> IO[T.Tuple[T.Any, ...]]:
     # (a Chan, so that nobody has to wait for this thread to look at a result that it no longer wants)
     finished: Chan[(int; Either[BaseException, T.Any])] = await newChan
-    report = (i, action) => try_(restore(action), BaseException) `bind` (result => writeChan(finished, (i, result)))
-    threads: T.List[Async] = await mapM(async_, [report(i, action) for i, action in enumerate(actions)])
+    report = (i, action) => try_(restore(action), BaseException) `bind` (
+        result => writeChan(finished, (i, result))
+    )
+    threads: T.List[Async] = await mapM(
+        async_, [report(i, action) for i, action in enumerate(actions)]
+    )
     next_result = readChan(finished) `bind` (def ((i, result)) => either(throwIO, x => pure((i, x)), result))
     cancel_all = uninterruptibleMask_(cancelMany(threads))
-    results = await (restore(replicateM(len(actions), next_result)) `onException` cancel_all)
+    results = await (
+        restore(replicateM(len(actions), next_result)) `onException` cancel_all
+    )
     return pure(tuple(x for _, x in sorted(results, key=.[0])))
 
 
@@ -428,7 +479,9 @@ data Concurrently(runConcurrently) from Wrapper:
     --  Alternative whose (<|>) races them, so that e.g.
     --  traverse(Concurrently ..> ..., xs) runs everything at once
     """
-    def __fmap__(self, func: T.Any) -> Concurrently = Concurrently(fmap(func, self.runConcurrently))
+    def __fmap__(self, func: T.Any) -> Concurrently = Concurrently(
+        fmap(func, self.runConcurrently)
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> Concurrently = Concurrently(IO(() => x))
@@ -484,7 +537,8 @@ def waitEitherCancel[A, B](a: Async[A], b: Async[B]) -> IO[Either[A, B]] =
 
 
 def waitEitherCatchCancel[A, B](
-    a: Async[A], b: Async[B]
+    a: Async[A],
+    b: Async[B],
 ) -> IO[Either[Either[BaseException, A], Either[BaseException, B]]] =
     """
     waitEitherCatchCancel :: Async a -> Async b -> IO (Either (Either SomeException a) (Either SomeException b))
@@ -493,7 +547,8 @@ def waitEitherCatchCancel[A, B](
 
 
 def waitEitherCatchSTM[A, B](
-    a: Async[A], b: Async[B]
+    a: Async[A],
+    b: Async[B],
 ) -> STM[Either[Either[BaseException, A], Either[BaseException, B]]] =
     """
     waitEitherCatchSTM :: Async a -> Async b -> STM (Either (Either SomeException a) (Either SomeException b))
@@ -532,7 +587,9 @@ def asyncWithUnmask[A](body: (IO -> IO) -> IO[A]) -> IO[Async[A]] =
     """
     newEmptyTMVarIO `bind` (var =>
         mask(_ => forkIOWithUnmask(
-            unmask => try_(body(unmask), BaseException) `bind` (result => atomically(putTMVar(var, result)))
+            unmask => try_(body(unmask), BaseException) `bind` (
+                result => atomically(putTMVar(var, result))
+            )
         ))
         `bind` (tid => pure(Async(tid, readTMVar(var))))
     )
@@ -549,7 +606,11 @@ def withAsyncBound[A, B](action: IO[A], inner: Async[A] -> IO[B]) -> IO[B] =
     """
     withAsyncBound :: IO a -> (Async a -> IO b) -> IO b
     """
-    mask(restore => bracket(asyncBound(restore(action)), uninterruptibleCancel, a => restore(inner(a))))
+    mask(
+        restore => bracket(
+            asyncBound(restore(action)), uninterruptibleCancel, a => restore(inner(a))
+        )
+    )
 
 
 def withAsyncOn[A, B](_: int, action: IO[A], inner: Async[A] -> IO[B]) -> IO[B] =
@@ -559,14 +620,21 @@ def withAsyncOn[A, B](_: int, action: IO[A], inner: Async[A] -> IO[B]) -> IO[B] 
     withAsync(action, inner)
 
 
-def withAsyncWithUnmask[A, B](body: (IO -> IO) -> IO[A], inner: Async[A] -> IO[B]) -> IO[B] =
+def withAsyncWithUnmask[A, B](
+    body: (IO -> IO) -> IO[A],
+    inner: Async[A] -> IO[B],
+) -> IO[B] =
     """
     withAsyncWithUnmask :: ((forall c. IO c -> IO c) -> IO a) -> (Async a -> IO b) -> IO b
     """
     bracket(asyncWithUnmask(body), uninterruptibleCancel, inner)
 
 
-def withAsyncOnWithUnmask[A, B](_: int, body: (IO -> IO) -> IO[A], inner: Async[A] -> IO[B]) -> IO[B] =
+def withAsyncOnWithUnmask[A, B](
+    _: int,
+    body: (IO -> IO) -> IO[A],
+    inner: Async[A] -> IO[B],
+) -> IO[B] =
     """
     withAsyncOnWithUnmask :: Int -> ((forall c. IO c -> IO c) -> IO a) -> (Async a -> IO b) -> IO b
     """
@@ -578,7 +646,11 @@ class _LeftResult(Exception):
 
 
 def _right_or_raise[E, A](result: Either[E, A]) -> IO[A] =
-    either((def (e: E) -> IO[A] => throwIO(_LeftResult(e))), (def (x: A) -> IO[A] => IO(() => x)), result)
+    either(
+        (def (e: E) -> IO[A] => throwIO(_LeftResult(e))),
+        (def (x: A) -> IO[A] => IO(() => x)),
+        result,
+    )
 
 
 def concurrentlyE[E, A, B](a: IO[Either[E, A]], b: IO[Either[E, B]]) -> IO[Either[E, (A; B)]] =
@@ -588,7 +660,9 @@ def concurrentlyE[E, A, B](a: IO[Either[E, A]], b: IO[Either[E, B]]) -> IO[Eithe
     --  returns a Left
     """
     try_(concurrently(a `bind` _right_or_raise, b `bind` _right_or_raise), _LeftResult) `bind` (
-        def (result: T.Any) => pure(Left(result.x.args[0]) if result `isinstance` Left else result)
+        def (result: T.Any) => pure(
+            Left(result.x.args[0]) if result `isinstance` Left else result
+        )
     )
 
 
@@ -598,7 +672,9 @@ data ConcurrentlyE(runConcurrentlyE) from Wrapper:
     -- Concurrently for actions that return an Either, whose (<*>) stops
     --  as soon as either side returns a Left
     """
-    def __fmap__(self, func: T.Any) -> ConcurrentlyE = ConcurrentlyE(fmap(fmap$(func), self.runConcurrentlyE))
+    def __fmap__(self, func: T.Any) -> ConcurrentlyE = ConcurrentlyE(
+        fmap(fmap$(func), self.runConcurrentlyE)
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> ConcurrentlyE = ConcurrentlyE(IO(() => Right(x)))

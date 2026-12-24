@@ -129,7 +129,9 @@ data OrdPSQ[K, P, V](tree: T.Any):
 
     def __contains__(self, key: T.Any) -> bool = _find(key, self.tree) is not None
 
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` OrdPSQ and list(self) == list(other)
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` OrdPSQ and list(self) == list(other)
+    )
 
     def __hash__(self) -> int = hash(tuple(self))
 
@@ -138,7 +140,9 @@ data OrdPSQ[K, P, V](tree: T.Any):
     def __showsPrec__(self, d: int) -> str -> str =
         showParen(d > 10, showsPrec(11, list(self)) ..> showString("fromList "))
 
-    def __fmap__(self, func: V -> T.Any) -> OrdPSQ[K, P, T.Any] = map((_, _p, v) => func(v), self)
+    def __fmap__(self, func: V -> T.Any) -> OrdPSQ[K, P, T.Any] = map(
+        (_, _p, v) => func(v), self
+    )
 
     def __toList__(self) -> V[] = [v for _, _p, v in self]
 
@@ -202,7 +206,10 @@ def singleton[K, P, V](key: K, priority: P, val: V) -> OrdPSQ[K, P, V] =
 
 
 def insert[K, P, V, K2, P2, V2](
-    key: K, priority: P, val: V, queue: OrdPSQ[K2, P2, V2]
+    key: K,
+    priority: P,
+    val: V,
+    queue: OrdPSQ[K2, P2, V2],
 ) -> OrdPSQ[K | K2, P | P2, V | V2] =
     """
     insert :: (Ord k, Ord p) => k -> p -> v -> OrdPSQ k p v -> OrdPSQ k p v
@@ -232,7 +239,9 @@ case def _changed:
     case(Just(item), rest) = _put(rest, item)
 
 
-def _put(queue: OrdPSQ, item: T.Any) -> OrdPSQ = OrdPSQ(_insert(item[0], item[1], item[2], queue.tree))
+def _put(queue: OrdPSQ, item: T.Any) -> OrdPSQ = OrdPSQ(
+    _insert(item[0], item[1], item[2], queue.tree)
+)
 
 
 def alter[K, P, V, B, K2, P2, V2](

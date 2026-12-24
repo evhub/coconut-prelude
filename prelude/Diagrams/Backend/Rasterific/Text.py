@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdb3b3351
+# __coconut_hash__ = 0x49bad051
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Diagrams/Backend/Rasterific/Text.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -151,211 +151,243 @@ _generic = {  #53 (line in Coconut source)
         "Verdana",  #62 (line in Coconut source)
         "Roboto",  #63 (line in Coconut source)
         "Ubuntu", "FreeSans"),  #64 (line in Coconut source)
-    "serif": ("Times", "Times New Roman", "DejaVu Serif", "Liberation Serif", "Noto Serif", "Georgia", "FreeSerif"),  #66 (line in Coconut source)
-    "monospace": (  #67 (line in Coconut source)
-        "Menlo", "Consolas", "Courier New", "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "FreeMono")}  #68 (line in Coconut source)
+    "serif": (  #66 (line in Coconut source)
+        "Times",  #67 (line in Coconut source)
+        "Times New Roman",  #68 (line in Coconut source)
+        "DejaVu Serif",  #69 (line in Coconut source)
+        "Liberation Serif",  #70 (line in Coconut source)
+        "Noto Serif",  #71 (line in Coconut source)
+        "Georgia",  #72 (line in Coconut source)
+        "FreeSerif"),  #73 (line in Coconut source)
+    "monospace": (  #75 (line in Coconut source)
+        "Menlo",  #76 (line in Coconut source)
+        "Consolas",  #77 (line in Coconut source)
+        "Courier New",  #78 (line in Coconut source)
+        "DejaVu Sans Mono",  #79 (line in Coconut source)
+        "Liberation Mono",  #80 (line in Coconut source)
+        "Noto Sans Mono",  #81 (line in Coconut source)
+        "FreeMono")}  #82 (line in Coconut source)
 
 # (one inch has 72 points, so with this, a point is a unit)
-_DPI = 72  #73 (line in Coconut source)
+_DPI = 72  #87 (line in Coconut source)
 
 
-@memoize(None)  #76 (line in Coconut source)
-def _system_fonts() -> T.Mapping[(_coconut.typing.Tuple[str, FontStyle]), str]:  #77 (line in Coconut source)
-    """The fonts that there are, by their names in lower case."""  #78 (line in Coconut source)
-    fonts = unsafePerformIO(buildCache).fonts  #79 (line in Coconut source)
-    return {(kind.descriptorFamilyName.lower(), kind.descriptorStyle): path for kind, path in fonts.items()}  #80 (line in Coconut source)
+@memoize(None)  #90 (line in Coconut source)
+def _system_fonts() -> T.Mapping[(_coconut.typing.Tuple[str, FontStyle]), str]:  #91 (line in Coconut source)
+    """The fonts that there are, by their names in lower case."""  #92 (line in Coconut source)
+    fonts = unsafePerformIO(buildCache).fonts  #93 (line in Coconut source)
+    return {  #94 (line in Coconut source)
+        (kind.descriptorFamilyName.lower(), kind.descriptorStyle): path  #95 (line in Coconut source)
+        for kind, path in fonts.items()}  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_system_fonts)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_system_fonts)  #90 (line in Coconut source)
 
 
-@memoize(None)  #83 (line in Coconut source)
-@_coconut_tco  #84 (line in Coconut source)
-def _from_file(path: str) -> Font:  #84 (line in Coconut source)
-    return _coconut_tail_call_of(_loaded)(path, unsafePerformIO(loadFontFile(path)))  #84 (line in Coconut source)
+@memoize(None)  #100 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def _from_file(path: str) -> Font:  #101 (line in Coconut source)
+    return _coconut_tail_call_of(_loaded)(path, unsafePerformIO(loadFontFile(path)))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_file)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_file)  #100 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #87 (line in Coconut source)
-    def _loaded(path: str, font: Either[str, Font]) -> Font:  #87 (line in Coconut source)
+if TYPE_CHECKING:  #104 (line in Coconut source)
+    def _loaded(path: str, font: Either[str, Font]) -> Font:  #104 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #87 (line in Coconut source)
-            if _coconut.isinstance(font, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(font, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #87 (line in Coconut source)
-                pass  #87 (line in Coconut source)
-            else:  #87 (line in Coconut source)
-                _coconut.match_must_be_total(font)  #87 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #89 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #90 (line in Coconut source)
-        if _coconut.isinstance(font, Right):  #89 (line in Coconut source)
-            _coconut_case_font_0 = _coconut.fields_of(Right)(font)[0]  #89 (line in Coconut source)
-            return _coconut_case_font_0  #89 (line in Coconut source)
-        if _coconut.isinstance(font, Left):  #90 (line in Coconut source)
-            e = _coconut.fields_of(Left)(font)[0]  #90 (line in Coconut source)
-            raise FontError(f"{path}: {e}")  #91 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #87 (line in Coconut source)
-else:  #87 (line in Coconut source)
-    @_coconut_match_params('2 path, font', {"path": 'str', "font": 'Either[str, Font]', "return": 'Font'})  #87 (line in Coconut source)
-    def _loaded(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #87 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #87 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #87 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #87 (line in Coconut source)
-        if not _coconut_match_check_0:  #89 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #89 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1]  #89 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Right):  #89 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #89 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #89 (line in Coconut source)
-                        _coconut_match_set_name_font = _coconut_match_temp_1[0]  #89 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #89 (line in Coconut source)
-                            _coconut_match_check_0 = True  #89 (line in Coconut source)
-            if _coconut_match_check_0:  #89 (line in Coconut source)
-                font = _coconut_match_set_name_font  #89 (line in Coconut source)
-
-                return font  #89 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #90 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("path" not in _coconut_match_kwargs):  #90 (line in Coconut source)
-                _coconut_match_set_name_path = _coconut_match_args[0]  #90 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1]  #90 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Left):  #90 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Left, 'Left', 1)  # type: _coconut_matched_fields  #90 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #90 (line in Coconut source)
-                        _coconut_match_set_name_e = _coconut_match_temp_3[0]  #90 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #90 (line in Coconut source)
-                            _coconut_match_check_0 = True  #90 (line in Coconut source)
-            if _coconut_match_check_0:  #90 (line in Coconut source)
-                path = _coconut_match_set_name_path  #90 (line in Coconut source)
-                e = _coconut_match_set_name_e  #90 (line in Coconut source)
-
-                raise FontError(f"{path}: {e}")  #91 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #104 (line in Coconut source)
+            if _coconut.isinstance(font, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(font, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #104 (line in Coconut source)
+                pass  #104 (line in Coconut source)
+            else:  #104 (line in Coconut source)
+                _coconut.match_must_be_total(font)  #104 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #106 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #107 (line in Coconut source)
+        if _coconut.isinstance(font, Right):  #106 (line in Coconut source)
+            _coconut_case_font_0 = _coconut.fields_of(Right)(font)[0]  #106 (line in Coconut source)
+            return _coconut_case_font_0  #106 (line in Coconut source)
+        if _coconut.isinstance(font, Left):  #107 (line in Coconut source)
+            e = _coconut.fields_of(Left)(font)[0]  #107 (line in Coconut source)
+            raise FontError(f"{path}: {e}")  #108 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #104 (line in Coconut source)
+else:  #104 (line in Coconut source)
+    @_coconut_match_params('2 path, font', {"path": 'str', "font": 'Either[str, Font]', "return": 'Font'})  #104 (line in Coconut source)
+    def _loaded(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #104 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #87 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _loaded:', _coconut_match_args, _coconut_match_kwargs)  #87 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #104 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #104 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #104 (line in Coconut source)
+        if not _coconut_match_check_0:  #106 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #106 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1]  #106 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Right):  #106 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #106 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #106 (line in Coconut source)
+                        _coconut_match_set_name_font = _coconut_match_temp_1[0]  #106 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #106 (line in Coconut source)
+                            _coconut_match_check_0 = True  #106 (line in Coconut source)
+            if _coconut_match_check_0:  #106 (line in Coconut source)
+                font = _coconut_match_set_name_font  #106 (line in Coconut source)
+
+                return font  #106 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #107 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("path" not in _coconut_match_kwargs):  #107 (line in Coconut source)
+                _coconut_match_set_name_path = _coconut_match_args[0]  #107 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1]  #107 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Left):  #107 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Left, 'Left', 1)  # type: _coconut_matched_fields  #107 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #107 (line in Coconut source)
+                        _coconut_match_set_name_e = _coconut_match_temp_3[0]  #107 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #107 (line in Coconut source)
+                            _coconut_match_check_0 = True  #107 (line in Coconut source)
+            if _coconut_match_check_0:  #107 (line in Coconut source)
+                path = _coconut_match_set_name_path  #107 (line in Coconut source)
+                e = _coconut_match_set_name_e  #107 (line in Coconut source)
+
+                raise FontError(f"{path}: {e}")  #108 (line in Coconut source)
 
 
 
-
-@memoize(None)  #94 (line in Coconut source)
-@_coconut_tco  #95 (line in Coconut source)
-def _font_of(family: str, style: FontStyle) -> Font:  #95 (line in Coconut source)
-    wanted = [name.strip(" '\"") for name in family.split(",")]  #96 (line in Coconut source)
-    if wanted[0].lower().endswith((".ttf", ".ttc")):  #97 (line in Coconut source)
-        return _coconut_tail_call_of(_from_file)(wanted[0])  #98 (line in Coconut source)
-    names = [other for name in [*wanted, "sans-serif"] for other in _generic.get(name.lower(), (name,))]  #99 (line in Coconut source)
-    fonts = _system_fonts()  #100 (line in Coconut source)
-    found = (  #101 (line in Coconut source)
-        fonts[key]  #102 (line in Coconut source)
-        for its_style in (style, FontStyle())  #103 (line in Coconut source)
-        for name in names  #104 (line in Coconut source)
-        for key in [(name.lower(), its_style),]  #105 (line in Coconut source)
-        if key in fonts)  #106 (line in Coconut source)
-    _coconut_case_match_to_0 = ((next(iter(fonts.values()), None) if (__coconut_none_coalesce_0__ := next(found, None)) is None else __coconut_none_coalesce_0__))  #108 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #109 (line in Coconut source)
-    if TYPE_CHECKING:  #109 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #109 (line in Coconut source)
-    if _coconut_case_match_to_0 is None:  #109 (line in Coconut source)
-        _coconut_case_match_check_0 = True  #109 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #109 (line in Coconut source)
-        raise FontError("Diagrams.Backend.Rasterific: there are no TrueType fonts on this system")  #110 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #111 (line in Coconut source)
-        if TYPE_CHECKING:  #111 (line in Coconut source)
-            path = _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #111 (line in Coconut source)
-            try: assert _coconut_case_match_to_0 is not None  #111 (line in Coconut source)
-            finally: pass  #111 (line in Coconut source)
-        path = _coconut_case_match_to_0  #111 (line in Coconut source)
-        return _coconut_tail_call_of(_from_file)(path)  #112 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #104 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _loaded:', _coconut_match_args, _coconut_match_kwargs)  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_font_of)  #94 (line in Coconut source)
 
 
-@_coconut_tco  #115 (line in Coconut source)
-def fontNamed(family: str, slant: FontSlant, weight: FontWeight) -> Font:  #115 (line in Coconut source)
+@memoize(None)  #111 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def _font_of(family: str, style: FontStyle) -> Font:  #112 (line in Coconut source)
+    wanted = [name.strip(" '\"") for name in family.split(",")]  #113 (line in Coconut source)
+    if wanted[0].lower().endswith((".ttf", ".ttc")):  #114 (line in Coconut source)
+        return _coconut_tail_call_of(_from_file)(wanted[0])  #115 (line in Coconut source)
+    names = [  #116 (line in Coconut source)
+        other  #117 (line in Coconut source)
+        for name in [*wanted, "sans-serif"]  #118 (line in Coconut source)
+        for other in _generic.get(name.lower(), (name,))]  #119 (line in Coconut source)
+    fonts = _system_fonts()  #121 (line in Coconut source)
+    found = (  #122 (line in Coconut source)
+        fonts[key]  #123 (line in Coconut source)
+        for its_style in (style, FontStyle())  #124 (line in Coconut source)
+        for name in names  #125 (line in Coconut source)
+        for key in [(name.lower(), its_style),]  #126 (line in Coconut source)
+        if key in fonts)  #127 (line in Coconut source)
+    _coconut_case_match_to_0 = ((next(iter(fonts.values()), None) if (__coconut_none_coalesce_0__ := next(found, None)) is None else __coconut_none_coalesce_0__))  #129 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #130 (line in Coconut source)
+    if TYPE_CHECKING:  #130 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #130 (line in Coconut source)
+    if _coconut_case_match_to_0 is None:  #130 (line in Coconut source)
+        _coconut_case_match_check_0 = True  #130 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #130 (line in Coconut source)
+        raise FontError(  #131 (line in Coconut source)
+            "Diagrams.Backend.Rasterific: there are no TrueType fonts on this system")  #132 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #134 (line in Coconut source)
+        if TYPE_CHECKING:  #134 (line in Coconut source)
+            path = _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #134 (line in Coconut source)
+            try: assert _coconut_case_match_to_0 is not None  #134 (line in Coconut source)
+            finally: pass  #134 (line in Coconut source)
+        path = _coconut_case_match_to_0  #134 (line in Coconut source)
+        return _coconut_tail_call_of(_from_file)(path)  #135 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_font_of)  #111 (line in Coconut source)
+
+
+@_coconut_tco  #138 (line in Coconut source)
+def fontNamed(family: str, slant: FontSlant, weight: FontWeight) -> Font:  #138 (line in Coconut source)
     """
     -- the system's font that's most like what was asked for, which raises an
     --  error if it doesn't have any
-    """  #119 (line in Coconut source)
-    return _coconut_tail_call_of(_font_of)(family, FontStyle(  #120 (line in Coconut source)
-        (isinstance)(weight, (  #121 (line in Coconut source)
-            FontWeightBold, FontWeightBolder, FontWeightSemiBold, FontWeightUltraBold, FontWeightHeavy)),  #122 (line in Coconut source)
-        slant != FontSlantNormal()))  #124 (line in Coconut source)
+    """  #142 (line in Coconut source)
+    return _coconut_tail_call_of(_font_of)(family, FontStyle(  #143 (line in Coconut source)
+        (isinstance)(weight, (  #144 (line in Coconut source)
+            FontWeightBold,  #145 (line in Coconut source)
+            FontWeightBolder,  #146 (line in Coconut source)
+            FontWeightSemiBold,  #147 (line in Coconut source)
+            FontWeightUltraBold,  #148 (line in Coconut source)
+            FontWeightHeavy)),  #149 (line in Coconut source)
+        slant != FontSlantNormal()))  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontNamed)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontNamed)  #138 (line in Coconut source)
 
 
-@_coconut_tco  #128 (line in Coconut source)
-def fromFontStyle(slant: FontSlant, weight: FontWeight) -> Font:  #128 (line in Coconut source)
+@_coconut_tco  #155 (line in Coconut source)
+def fromFontStyle(slant: FontSlant, weight: FontWeight) -> Font:  #155 (line in Coconut source)
     """
     fromFontStyle :: FontSlant -> FontWeight -> Font
-    """  #131 (line in Coconut source)
-    return _coconut_tail_call_of(fontNamed)("sans-serif", slant, weight)  #132 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    return _coconut_tail_call_of(fontNamed)("sans-serif", slant, weight)  #159 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromFontStyle)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromFontStyle)  #155 (line in Coconut source)
 
 
-@_coconut_tco  #135 (line in Coconut source)
-def textBoundingBox(font: Font, size: float, s: str) -> BoundingBox:  #135 (line in Coconut source)
+@_coconut_tco  #162 (line in Coconut source)
+def textBoundingBox(font: Font, size: float, s: str) -> BoundingBox:  #162 (line in Coconut source)
     """
     textBoundingBox :: RealFloat n => Font -> PointSize -> String -> BoundingBox V2 n
     -- of text whose baseline starts at the origin. The size is a number here,
     --  in the same units as the box
-    """  #140 (line in Coconut source)
-    box = stringBoundingBox(font, _DPI, PointSize(size), s)  #141 (line in Coconut source)
-    return _coconut_tail_call_of(fromCorners)(p2((box.xMin, box.yMin)), p2((box.xMax, box.yMax)))  #142 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    box = stringBoundingBox(font, _DPI, PointSize(size), s)  #168 (line in Coconut source)
+    return _coconut_tail_call_of(fromCorners)(p2((box.xMin, box.yMin)), p2((box.xMax, box.yMax)))  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(textBoundingBox)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(textBoundingBox)  #162 (line in Coconut source)
 
 
-def textWidth(font: Font, size: float, s: str) -> float:  #145 (line in Coconut source)
+def textWidth(font: Font, size: float, s: str) -> float:  #172 (line in Coconut source)
     """
     -- how far from its start more text would go on
-    """  #148 (line in Coconut source)
-    return stringBoundingBox(font, _DPI, PointSize(size), s).xMax  #149 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    return stringBoundingBox(font, _DPI, PointSize(size), s).xMax  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(textWidth)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(textWidth)  #172 (line in Coconut source)
 
 
-@_coconut_tco  #152 (line in Coconut source)
-def texterific_(slant: FontSlant, weight: FontWeight, s: str) -> QDiagram:  #152 (line in Coconut source)
+@_coconut_tco  #179 (line in Coconut source)
+def texterific_(slant: FontSlant, weight: FontWeight, s: str) -> QDiagram:  #179 (line in Coconut source)
     """
     texterific' :: (TypeableFloat n, Renderable (Text n) b) => FontSlant -> FontWeight -> String -> QDiagram b V2 n Any
-    """  #155 (line in Coconut source)
-    box = textBoundingBox(fromFontStyle(slant, weight), 1, s)  #156 (line in Coconut source)
-    return _coconut_tail_call_of((recommendFillColor))(black,  #157 (line in Coconut source)
-        (fontSizeL)(1,  #163 (line in Coconut source)
-        (fontWeight)(weight,  #162 (line in Coconut source)
-        (fontSlant)(slant,  #161 (line in Coconut source)
-        mkQD(  #158 (line in Coconut source)
-            Text(identity, BaselineText(), s), getEnvelope(box), getTrace(box), q=Query(lambda p: Any(contains(box, p))))))))  #159 (line in Coconut source)
+    """  #182 (line in Coconut source)
+    box = textBoundingBox(fromFontStyle(slant, weight), 1, s)  #183 (line in Coconut source)
+    return _coconut_tail_call_of((recommendFillColor))(black,  #184 (line in Coconut source)
+        (fontSizeL)(1,  #193 (line in Coconut source)
+        (fontWeight)(weight,  #192 (line in Coconut source)
+        (fontSlant)(slant,  #191 (line in Coconut source)
+        mkQD(  #185 (line in Coconut source)
+            Text(identity, BaselineText(), s),  #186 (line in Coconut source)
+            getEnvelope(box),  #187 (line in Coconut source)
+            getTrace(box),  #188 (line in Coconut source)
+            q=Query(lambda p: Any(contains(box, p))))))))  #189 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(texterific_)  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(texterific_)  #179 (line in Coconut source)
 
 
-@_coconut_tco  #168 (line in Coconut source)
-def texterific(s: str) -> QDiagram:  #168 (line in Coconut source)
+@_coconut_tco  #198 (line in Coconut source)
+def texterific(s: str) -> QDiagram:  #198 (line in Coconut source)
     """
     texterific :: (TypeableFloat n, Renderable (Text n) b) => String -> QDiagram b V2 n Any
     -- text of size 1, with an envelope around it, whose origin is at the start
     --  of its baseline. This can be scaled, but its style shouldn't be changed
     --  after, since that's what the envelope is for
-    """  #174 (line in Coconut source)
-    return _coconut_tail_call_of(texterific_)(FontSlantNormal(), FontWeightNormal(), s)  #175 (line in Coconut source)
+    """  #204 (line in Coconut source)
+    return _coconut_tail_call_of(texterific_)(FontSlantNormal(), FontWeightNormal(), s)  #205 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(texterific)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(texterific)  #198 (line in Coconut source)
 
 
-__all__ = ["texterific", "texterific_", "fromFontStyle", "fontNamed", "textBoundingBox", "textWidth"]  #178 (line in Coconut source)
+__all__ = [  #208 (line in Coconut source)
+    "texterific",  #209 (line in Coconut source)
+    "texterific_",  #210 (line in Coconut source)
+    "fromFontStyle",  #211 (line in Coconut source)
+    "fontNamed",  #212 (line in Coconut source)
+    "textBoundingBox",  #213 (line in Coconut source)
+    "textWidth"]  #214 (line in Coconut source)

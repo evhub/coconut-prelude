@@ -19,8 +19,22 @@ from prelude.Control.Monad.Trans.Class import \lift
 from prelude.Data.IORef import IORef, modifyIORef, readIORef
 from prelude.Data.Maybe import fromJust
 from prelude.System.Console.Haskeline import (
-    Completion, InputT, Interrupt, Prefs, Settings, completeFilename, completeWord, defaultPrefs, defaultSettings,
-    fallbackCompletion, getExternalPrint, getHistory, getInputChar, getInputLine, getInputLineWithInitial, getPassword,
+    Completion,
+    InputT,
+    Interrupt,
+    Prefs,
+    Settings,
+    completeFilename,
+    completeWord,
+    defaultPrefs,
+    defaultSettings,
+    fallbackCompletion,
+    getExternalPrint,
+    getHistory,
+    getInputChar,
+    getInputLine,
+    getInputLineWithInitial,
+    getPassword,
     handleInterrupt,
     haveTerminalUI,
     modifyHistory,
@@ -29,15 +43,40 @@ from prelude.System.Console.Haskeline import (
     readPrefs,
     runInputT,
     runInputTBehaviorWithPrefs,
-    runInputTBehavior, simpleCompletion, useFile, useFileHandle, useTermHandlesWith, waitForAnyKey, withInterrupt,
+    runInputTBehavior,
+    simpleCompletion,
+    useFile,
+    useFileHandle,
+    useTermHandlesWith,
+    waitForAnyKey,
+    withInterrupt,
 )
 from prelude.System.Console.Haskeline.History import (
-    addHistory, addHistoryRemovingAllDupes, addHistoryUnlessConsecutiveDupe, emptyHistory, historyLines, readHistory,
+    addHistory,
+    addHistoryRemovingAllDupes,
+    addHistoryUnlessConsecutiveDupe,
+    emptyHistory,
+    historyLines,
+    readHistory,
     stifleHistory, writeHistory,
 )
-from prelude.System.Console.Haskeline.IO import cancelInput, closeInput, initializeInput, queryInput
+from prelude.System.Console.Haskeline.IO import (
+    cancelInput,
+    closeInput,
+    initializeInput,
+    queryInput,
+)
 from prelude.System.Console.Haskeline.Key import (
-    Backspace, FunKey, LeftKey, ctrlChar, ctrlKey, metaChar, metaKey, parseKey, simpleChar, simpleKey,
+    Backspace,
+    FunKey,
+    LeftKey,
+    ctrlChar,
+    ctrlKey,
+    metaChar,
+    metaKey,
+    parseKey,
+    simpleChar,
+    simpleKey,
 )
 from prelude.System.Console.Haskeline.LineState import graphemeWidth, stringToGraphemes
 from prelude.System.Console.Haskeline.Prefs import (
@@ -55,7 +94,13 @@ import struct
 # A screen:
 
 
-data Screen(width: int, height: int, rows: T.Tuple[str, ...] = ("",), row: int = 0, column: int = 0):
+data Screen(
+    width: int,
+    height: int,
+    rows: T.Tuple[str, ...] = ("",),
+    row: int = 0,
+    column: int = 0,
+):
     """What a terminal shows, and where its cursor is (column == width if it's about to wrap)."""
 
 
@@ -69,7 +114,10 @@ def put(screen: Screen, text: str) -> Screen =
 
 
 def down(screen: Screen) -> Screen =
-    screen._replace(rows=(*screen.rows, "") if screen.row + 1 == len(screen.rows) else screen.rows, row=screen.row + 1)
+    screen._replace(
+        rows=(*screen.rows, "") if screen.row + 1 == len(screen.rows) else screen.rows,
+        row=screen.row + 1,
+    )
 
 
 case def show_item:
@@ -83,15 +131,26 @@ case def show_item:
         rows=(*screen.rows[: screen.row], screen.rows[screen.row][: screen.column]),
     )
     case(screen, "\x1b[" + n + "A") = screen._replace(row=screen.row - int(n))
-    case(screen, "\x1b[" + n + "C") = screen._replace(column=min(screen.column + int(n), screen.width - 1))
-    case(screen, "\x1b[" + n + "D") = screen._replace(column=min(screen.column, screen.width - 1) - int(n))
+    case(screen, "\x1b[" + n + "C") = screen._replace(
+        column=min(screen.column + int(n), screen.width - 1)
+    )
+    case(screen, "\x1b[" + n + "D") = screen._replace(
+        column=min(screen.column, screen.width - 1) - int(n)
+    )
     case(screen, "\x1b[?5" + _) = screen
-    case(screen, c if screen.column == screen.width) = put(down(screen)._replace(column=0), c)
+    case(
+        screen,
+        c if screen.column == screen.width
+    ) = put(down(screen)._replace(column=0), c)
     case(screen, c) = put(screen, c)
 
 
 def show_all(text: str, width: int = 80, screen: Screen? = None) -> Screen =
-    reduce(show_item, re.findall(r"\x1b\[[?0-9]*[A-Za-z]|[\s\S]", text), screen ?? Screen(width, 24))
+    reduce(
+        show_item,
+        re.findall(r"\x1b\[[?0-9]*[A-Za-z]|[\s\S]", text),
+        screen ?? Screen(width, 24),
+    )
 
 
 # A session:
@@ -100,7 +159,14 @@ def show_all(text: str, width: int = 80, screen: Screen? = None) -> Screen =
 class Session:
     """Runs an InputT on a new terminal, in another thread, and collects what it shows."""
 
-    def __init__(self, m: T.Any, prefs: Prefs, settings: Settings, width: int, base: T.Any) -> None:
+    def __init__(
+        self,
+        m: T.Any,
+        prefs: Prefs,
+        settings: Settings,
+        width: int,
+        base: T.Any,
+    ) -> None:
         self.main, self.other = pty.openpty()  # NOQA (a session's state)
         self.resize(width)
         self.shown = ""  # NOQA (a session's state)
@@ -175,7 +241,9 @@ def typed(
 
 
 # (control-] is for escape, which, with a key right after it, is meta and that key)
-vi = defaultPrefs._replace(editMode=Vi(), customBindings=frozendict({ctrlChar("]"): (simpleChar("\x1b"),)}))
+vi = defaultPrefs._replace(
+    editMode=Vi(), customBindings=frozendict({ctrlChar("]"): (simpleChar("\x1b"),)})
+)
 
 
 def lines_typed(cases: (str; str)[], history: str$[] = (), prefs: Prefs = defaultPrefs) -> T.List[(str; T.Any)] =
@@ -287,14 +355,18 @@ def test_insert_again() -> None:
 names = ["alpha", "alphabet", "beta"]
 
 
-def complete_name(word: str) -> T.Any = pure([simpleCompletion(name) for name in names if name.startswith(word)])
+def complete_name(word: str) -> T.Any = pure(
+    [simpleCompletion(name) for name in names if name.startswith(word)]
+)
 
 
 def test_completion() -> None:
     complete = completeWord(Nothing(), " ", complete_name)
     line, screen = typed("b\tand al\t\t\x7f!\n", complete=complete)
     assert line == Just("beta and alph!")
-    assert screen.rows == ("> beta and alpha", "alpha     alphabet", "> beta and alph!", "")
+    assert screen.rows == (
+        "> beta and alpha", "alpha     alphabet", "> beta and alph!", ""
+    )
     menu = defaultPrefs._replace(completionType=MenuCompletion())
     assert [typed(f"al{tabs}\n", complete=complete, prefs=menu)[0] for tabs in ("\t", "\t\t", "\t\t\t", "\t\t\t\t")] == [
         Just("alpha "), Just("alphabet "), Just("al"), Just("alpha "),
@@ -308,7 +380,11 @@ def test_completion() -> None:
 
 
 def test_paging() -> None:
-    many = Settings(completeWord(Nothing(), " ", _ => pure([simpleCompletion(f"{c}" * 30) for c in "abcdefg"])))
+    many = Settings(
+        completeWord(
+            Nothing(), " ", _ => pure([simpleCompletion(f"{c}" * 30) for c in "abcdefg"])
+        )
+    )
     prefs = defaultPrefs._replace(completionPromptLimit=Just(5))
     running = session(getInputLine("> "), prefs, many, 40)
     running.type("\t")
@@ -332,22 +408,32 @@ def test_completing_files(tmp_path) -> None:
 
 def test_drawing() -> None:
     # typing, moving, and deleting, in a terminal that's narrower than the line:
-    line, screen = typed("abcdefghijklmnop\x02\x02\x02\x02\x02\x02\x02\x02\x7f\x7f-\n", width=8)
+    line, screen = typed(
+        "abcdefghijklmnop\x02\x02\x02\x02\x02\x02\x02\x02\x7f\x7f-\n", width=8
+    )
     assert line == Just("abcdef-ijklmnop")
     assert screen.rows == ("> abcdef", "-ijklmno", "p", "")
     # for all lines and cursors, one in place of another shows what it would on an empty screen:
     lines = [
         (tuple(text[:i]), tuple(text[i:]))
-        for text in ("", "a", "abc", "abcd", "abcde", "abcdefgh", "abXdefghijkl") for i in range(0, len(text) + 1, 2)
+        for text in (
+            "", "a", "abc", "abcd", "abcde", "abcdefgh", "abXdefghijkl"
+        ) for i in range(0, len(text) + 1, 2)
     ]
-    def drawn(screen: Screen, old: T.Any, new: T.Any) -> Screen = show_all(drawLineDiff(4, old, new), 4, screen)
+    def drawn(screen: Screen, old: T.Any, new: T.Any) -> Screen = show_all(
+        drawLineDiff(4, old, new), 4, screen
+    )
     def seen(screen: Screen) -> T.Any = (
-        "\n".join(row.rstrip() for row in screen.rows).rstrip(), screen.row, screen.column
+        "\n".join(row.rstrip() for row in screen.rows).rstrip(),
+        screen.row,
+        screen.column,
     )
     empty_ = Screen(4, 24)
     assert [
         (old, new) for old in lines for new in lines
-        if seen(drawn(drawn(empty_, ((), ()), old), old, new)) != seen(drawn(empty_, ((), ()), new))
+        if seen(drawn(drawn(empty_, ((), ()), old), old, new)) != seen(
+            drawn(empty_, ((), ()), new)
+        )
     ] == []
 
 
@@ -356,7 +442,10 @@ def test_wide_characters() -> None:
     assert stringToGraphemes("ae\u0301\x1b[1m\x02b") == ("a", "e\u0301", "\x1b[1m", "b")
     # one that doesn't fit at the end of a row goes on the next:
     assert drawLineDiff(4, (("a", "b", "c"), ()), (("a", "b", "c", "日"), ())) == "日"
-    assert drawLineDiff(4, (("a", "b", "c", "日"), ()), (("a", "b", "c"), ("日",))) == "\r\x1b[1A\x1b[3C"
+    assert (
+        drawLineDiff(4, (("a", "b", "c", "日"), ()), (("a", "b", "c"), ("日",)))
+        == "\r\x1b[1A\x1b[3C"
+    )
 
 
 def test_several_lines() -> None:
@@ -377,7 +466,12 @@ def test_several_lines() -> None:
     # (keys that are typed early are kept for later)
     running.type("Ada\n-\ny.secrex\x7ft\n")
     assert running.finish() == (
-        Just("Ada"), Just("left -right"), Just("y"), Just("secret"), True, ["left -right", "Ada"]
+        Just("Ada"),
+        Just("left -right"),
+        Just("y"),
+        Just("secret"),
+        True,
+        ["left -right", "Ada"],
     )
     assert "password? ******" in show_all(running.shown).rows
     assert "secret" not in running.shown
@@ -420,7 +514,9 @@ def test_waiting(monkeypatch: pytest.MonkeyPatch) -> None:
 
     def ready(self: Terminal, timeout: float?) -> T.List[int]:
         unsafePerformIO(modifyIORef(asked, (.+1)))
-        return original(self, timeout) if unsafePerformIO(readIORef(asked)) > 5000 else []
+        return (
+            original(self, timeout) if unsafePerformIO(readIORef(asked)) > 5000 else []
+        )
 
     original = Terminal._ready
     monkeypatch.setattr(Terminal, "_ready", ready)
@@ -433,7 +529,9 @@ def test_unhandled() -> None:
     running = session(getInputLine("> "), settings=Settings(failing))
     before = termios.tcgetattr(running.main)
     running.expect("> ")
-    assert termios.tcgetattr(running.main)[3] != before[3] or not before[3] & termios.ICANON
+    assert (
+        termios.tcgetattr(running.main)[3] != before[3] or not before[3] & termios.ICANON
+    )
     running.type("a\t")
     assert running.finish() `isinstance` OSError
     assert termios.tcgetattr(running.main)[3] & termios.ICANON
@@ -452,11 +550,21 @@ def test_files(tmp_path) -> None:
         return pure((char, first, password, anything, rest, end, terminal))
 
     text = "\tc\nline one\nsecret\nxyz"
-    expected = (Just("c"), Just("line one"), Just("secret"), True, Just("yz"), Nothing(), False)
+    expected = (
+        Just("c"), Just("line one"), Just("secret"), True, Just("yz"), Nothing(), False
+    )
     path = tmp_path / "input"
     path.write_text(text)
-    assert unsafePerformIO(runInputTBehavior(useFile(str(path)), defaultSettings, ask())) == expected
-    assert unsafePerformIO(runInputTBehavior(useFileHandle(io.StringIO(text)), defaultSettings, ask())) == expected
+    assert (
+        unsafePerformIO(runInputTBehavior(useFile(str(path)), defaultSettings, ask()))
+        == expected
+    )
+    assert (
+        unsafePerformIO(
+            runInputTBehavior(useFileHandle(io.StringIO(text)), defaultSettings, ask())
+        )
+        == expected
+    )
 
 
 def test_history_file(tmp_path) -> None:
@@ -503,9 +611,14 @@ def test_preferences(tmp_path) -> None:
     """.replace("\\\\", "\\"))
     prefs = unsafePerformIO(readPrefs(str(path)))
     assert prefs == defaultPrefs._replace(
-        editMode=Vi(), completionType=MenuCompletion(), maxHistorySize=Just(5), historyDuplicates=IgnoreAll(),
+        editMode=Vi(),
+        completionType=MenuCompletion(),
+        maxHistorySize=Just(5),
+        historyDuplicates=IgnoreAll(),
         bellStyle=VisualBell(), completionPaging=False,
-        customBindings=frozendict({ctrlChar("o"): (fromJust(parseKey("up")), simpleChar("\n"))}),
+        customBindings=frozendict(
+            {ctrlChar("o"): (fromJust(parseKey("up")), simpleChar("\n"))}
+        ),
         customKeySequences=(
             (Nothing(), "\x1b[1;9D", metaKey(simpleKey(LeftKey()))),
             (Just("xterm"), "\x1b[9;5D", ctrlKey(simpleKey(LeftKey()))),
@@ -513,7 +626,12 @@ def test_preferences(tmp_path) -> None:
     )
     assert unsafePerformIO(readPrefs(str(path) + "?")) == defaultPrefs
     # a key that stands for others:
-    assert typed("\x0f", ["again"], defaultPrefs._replace(customBindings=prefs.customBindings))[0] == Just("again")
+    assert (
+        typed(
+            "\x0f", ["again"], defaultPrefs._replace(customBindings=prefs.customBindings)
+        )[0]
+        == Just("again")
+    )
 
 
 def test_duplicates() -> None:
@@ -530,15 +648,34 @@ def test_duplicates() -> None:
         return running.finish()
 
     assert kept(defaultPrefs) == ["a", "b", "b", "a"]
-    assert kept(defaultPrefs._replace(historyDuplicates=IgnoreConsecutive())) == ["a", "b", "a"]
+    assert kept(defaultPrefs._replace(historyDuplicates=IgnoreConsecutive())) == [
+        "a", "b", "a"
+    ]
     assert kept(defaultPrefs._replace(historyDuplicates=IgnoreAll())) == ["a", "b"]
 
 
 def test_keys() -> None:
-    names_ = ["a", "ctrl-a", "meta-x", "shift-a", "ctrl-left", "f12", "Backspace", "ctrl-meta-a", "", "nope", "meta-"]
+    names_ = [
+        "a",
+        "ctrl-a",
+        "meta-x",
+        "shift-a",
+        "ctrl-left",
+        "f12",
+        "Backspace",
+        "ctrl-meta-a",
+        "",
+        "nope",
+        "meta-",
+    ]
     assert [parseKey(name) for name in names_] == [
-        Just(simpleChar("a")), Just(ctrlChar("a")), Just(metaChar("x")), Just(simpleChar("A")),
-        Just(ctrlKey(simpleKey(LeftKey()))), Just(simpleKey(FunKey(12))), Just(simpleKey(Backspace())),
+        Just(simpleChar("a")),
+        Just(ctrlChar("a")),
+        Just(metaChar("x")),
+        Just(simpleChar("A")),
+        Just(ctrlKey(simpleKey(LeftKey()))),
+        Just(simpleKey(FunKey(12))),
+        Just(simpleKey(Backspace())),
         Just(metaKey(ctrlChar("a"))), Nothing(), Nothing(), Nothing(),
     ]
     assert [show(key) for key in (ctrlChar("a"), metaChar("b"), simpleKey(LeftKey()), simpleChar("\n"), simpleKey(FunKey(3)))] == [
@@ -554,11 +691,18 @@ def test_interrupt() -> None:
 
     m = handleInterrupt(pure("interrupted"), withInterrupt(ask()))
     before = signal.getsignal(signal.SIGINT)
-    assert unsafePerformIO(runInputTBehavior(useFileHandle(io.StringIO("line")), defaultSettings, m)) == "interrupted"
+    assert (
+        unsafePerformIO(
+            runInputTBehavior(useFileHandle(io.StringIO("line")), defaultSettings, m)
+        )
+        == "interrupted"
+    )
     assert signal.getsignal(signal.SIGINT) is before
     # it's an exception like any other otherwise:
     assert raised(() => unsafePerformIO(
-        runInputTBehavior(useFileHandle(io.StringIO("line")), defaultSettings, withInterrupt(ask()))
+        runInputTBehavior(
+            useFileHandle(io.StringIO("line")), defaultSettings, withInterrupt(ask())
+        )
     )) `isinstance` Interrupt
 
 

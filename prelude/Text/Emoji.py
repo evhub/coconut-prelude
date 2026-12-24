@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x37b6c36b
+# __coconut_hash__ = 0xddd668a6
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Text/Emoji.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -357,56 +357,58 @@ _aliases: frozendict[str, T.Tuple[str, ...]] = frozendict(  #266 (line in Coconu
     ((emoji, tuple(names.split(","))) for emoji, names in map(((lambda _coconut_obj: _coconut_obj.split("=")) if TYPE_CHECKING else _coconut.operator.methodcaller("split", "=")), _table.split())))  #267 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #266 (line in Coconut source)
 
-_by_alias: frozendict[str, str] = frozendict(((name, emoji) for emoji, names in _aliases.items() for name in names))  #270 (line in Coconut source)
+_by_alias: frozendict[str, str] = frozendict(  #270 (line in Coconut source)
+    ((name, emoji) for emoji, names in _aliases.items() for name in names))  #271 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #270 (line in Coconut source)
 
 # (the longest first, since some emojis are the start of others)
-_any_emoji = _re.compile("|".join(map(_re.escape, sorted(_aliases, key=len, reverse=True))))  #273 (line in Coconut source)
+_any_emoji = _re.compile(  #275 (line in Coconut source)
+    "|".join(map(_re.escape, sorted(_aliases, key=len, reverse=True))))  #276 (line in Coconut source)
 
 
 #: emojis :: [(Text, Text)]
 #: -- each alias, and its emoji
-emojis: T.List[(_coconut.typing.Tuple[str, str])] = list(_by_alias.items())  #278 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #278 (line in Coconut source)
+emojis: T.List[(_coconut.typing.Tuple[str, str])] = list(_by_alias.items())  #282 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #282 (line in Coconut source)
 
 
-@_coconut_tco  #281 (line in Coconut source)
-def emojiFromAlias(name: str) -> Maybe[str]:  #281 (line in Coconut source)
+@_coconut_tco  #285 (line in Coconut source)
+def emojiFromAlias(name: str) -> Maybe[str]:  #285 (line in Coconut source)
     """
     emojiFromAlias :: Text -> Maybe Text
     -- emojiFromAlias("100") == Just("💯")
-    """  #285 (line in Coconut source)
-    if name in _by_alias:  #286 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(_by_alias[name])  #286 (line in Coconut source)
-    return nothing  #286 (line in Coconut source)
+    """  #289 (line in Coconut source)
+    if name in _by_alias:  #290 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_by_alias[name])  #290 (line in Coconut source)
+    return nothing  #290 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(emojiFromAlias)  #281 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(emojiFromAlias)  #285 (line in Coconut source)
 
 
-@_coconut_tco  #289 (line in Coconut source)
-def aliasesFromEmoji(emoji: str) -> Maybe[T.List[str]]:  #289 (line in Coconut source)
+@_coconut_tco  #293 (line in Coconut source)
+def aliasesFromEmoji(emoji: str) -> Maybe[T.List[str]]:  #293 (line in Coconut source)
     """
     aliasesFromEmoji :: Text -> Maybe [Text]
-    """  #292 (line in Coconut source)
-    if emoji in _aliases:  #293 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(list(_aliases[emoji]))  #293 (line in Coconut source)
-    return nothing  #293 (line in Coconut source)
+    """  #296 (line in Coconut source)
+    if emoji in _aliases:  #297 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(list(_aliases[emoji]))  #297 (line in Coconut source)
+    return nothing  #297 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(aliasesFromEmoji)  #289 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(aliasesFromEmoji)  #293 (line in Coconut source)
 
 
-@_coconut_tco  #296 (line in Coconut source)
-def replaceEmojis(func: _coconut.typing.Callable[[str, T.List[str]], str], text: str) -> str:  #296 (line in Coconut source)
+@_coconut_tco  #300 (line in Coconut source)
+def replaceEmojis(func: _coconut.typing.Callable[[str, T.List[str]], str], text: str) -> str:  #300 (line in Coconut source)
     """
     replaceEmojis :: (Text -> [Text] -> Text) -> Text -> Text
     -- with func of each one, and its aliases
-    """  #300 (line in Coconut source)
-    return _coconut_tail_call_of(_any_emoji.sub)(lambda found: func(found[0], list(_aliases[found[0]])), text)  #301 (line in Coconut source)
+    """  #304 (line in Coconut source)
+    return _coconut_tail_call_of(_any_emoji.sub)(lambda found: func(found[0], list(_aliases[found[0]])), text)  #305 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replaceEmojis)  #296 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replaceEmojis)  #300 (line in Coconut source)
 
 
-__all__ = ["emojis", "emojiFromAlias", "aliasesFromEmoji", "replaceEmojis"]  #304 (line in Coconut source)
+__all__ = ["emojis", "emojiFromAlias", "aliasesFromEmoji", "replaceEmojis"]  #308 (line in Coconut source)

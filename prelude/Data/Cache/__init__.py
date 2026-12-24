@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7303d199
+# __coconut_hash__ = 0xed7facb3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Cache/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -172,7 +172,9 @@ _coconut_typevar_V_1 = _coconut.typing.TypeVar("_coconut_typevar_V_1", infer_var
 if TYPE_CHECKING:  #34 (line in Coconut source)
     class _coconut_data_fields_Cache(_coconut.typing.Tuple['StmMap.Map[_coconut_typevar_K_0, CacheItem[_coconut_typevar_V_1]]', 'Maybe[TimeSpec]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_K_0, _coconut_typevar_V_1]):  #34 (line in Coconut source)
         __match_args__ = ('container', 'defaultExpiration')  #34 (line in Coconut source)
-        def __new__(cls, container: 'StmMap.Map[_coconut_typevar_K_0, CacheItem[_coconut_typevar_V_1]]', defaultExpiration: 'Maybe[TimeSpec]'):  #34 (line in Coconut source)
+        def __new__(cls,  #34 (line in Coconut source)
+            container: 'StmMap.Map[_coconut_typevar_K_0, CacheItem[_coconut_typevar_V_1]]',  #35 (line in Coconut source)
+            defaultExpiration: 'Maybe[TimeSpec]'):  #36 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #34 (line in Coconut source)
         @_coconut.property  #34 (line in Coconut source)
         def container(self) -> 'StmMap.Map[_coconut_typevar_K_0, CacheItem[_coconut_typevar_V_1]]':  #34 (line in Coconut source)
@@ -187,7 +189,7 @@ class Cache(_coconut_data_fields_Cache[_coconut_typevar_K_0, _coconut_typevar_V_
     """
     data Cache k v
     -- how long an entry lasts after it's inserted is its defaultExpiration
-    """  #38 (line in Coconut source)
+    """  #41 (line in Coconut source)
     __slots__ = ()  #34 (line in Coconut source)
     _coconut_is_data = True  #34 (line in Coconut source)
     __match_args__ = ('container', 'defaultExpiration')  #34 (line in Coconut source)
@@ -209,521 +211,542 @@ class Cache(_coconut_data_fields_Cache[_coconut_typevar_K_0, _coconut_typevar_V_
         if _coconut.namedtuple_fields_use_overrides: (container, defaultExpiration,) = _coconut.data_field_getters(2)  #34 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #34 (line in Coconut source)
 
-    def __repr__(self) -> str:  #39 (line in Coconut source)
-        return f"<Cache: {self.defaultExpiration!r}>"  #39 (line in Coconut source)
+    def __repr__(self) -> str:  #42 (line in Coconut source)
+        return f"<Cache: {self.defaultExpiration!r}>"  #42 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('container', 'defaultExpiration'))  #39 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('container', 'defaultExpiration'))  #42 (line in Coconut source)
 
-@_coconut_tco  #42 (line in Coconut source)
-def newCacheSTM(expiration: Maybe[TimeSpec]) -> STM[Cache[T.Any, T.Any]]:  #42 (line in Coconut source)
+@_coconut_tco  #45 (line in Coconut source)
+def newCacheSTM(expiration: Maybe[TimeSpec]) -> STM[Cache[T.Any, T.Any]]:  #45 (line in Coconut source)
     """
     newCacheSTM :: Maybe TimeSpec -> STM (Cache k v)
-    """  #45 (line in Coconut source)
-    return _coconut_tail_call_of(StmMap.new().__fmap__)(_coconut_complex_partial(Cache, {1: expiration}, 2, ()))  #46 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return _coconut_tail_call_of(StmMap.new().__fmap__)(_coconut_complex_partial(Cache, {1: expiration}, 2, ()))  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newCacheSTM)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newCacheSTM)  #45 (line in Coconut source)
 
 
-@_coconut_tco  #49 (line in Coconut source)
-def newCache(expiration: Maybe[TimeSpec]) -> IO[Cache[T.Any, T.Any]]:  #49 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def newCache(expiration: Maybe[TimeSpec]) -> IO[Cache[T.Any, T.Any]]:  #52 (line in Coconut source)
     """
     newCache :: Maybe TimeSpec -> IO (Cache k v)
     -- the entries never expire if it's Nothing
-    """  #53 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(newCacheSTM(expiration))  #54 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(newCacheSTM(expiration))  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newCache)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newCache)  #52 (line in Coconut source)
 
 
-def defaultExpiration(cache: Cache[T.Any, T.Any]) -> Maybe[TimeSpec]:  #57 (line in Coconut source)
+def defaultExpiration(cache: Cache[T.Any, T.Any]) -> Maybe[TimeSpec]:  #60 (line in Coconut source)
     """
     defaultExpiration :: Cache k v -> Maybe TimeSpec
-    """  #60 (line in Coconut source)
-    return cache.defaultExpiration  #61 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return cache.defaultExpiration  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultExpiration)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultExpiration)  #60 (line in Coconut source)
 
 
-_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #64 (line in Coconut source)
-_coconut_typevar_V_2 = _coconut.typing.TypeVar("_coconut_typevar_V_2", infer_variance=True)  #64 (line in Coconut source)
+_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #67 (line in Coconut source)
+_coconut_typevar_V_2 = _coconut.typing.TypeVar("_coconut_typevar_V_2", infer_variance=True)  #67 (line in Coconut source)
 
-def setDefaultExpiration(cache: Cache[_coconut_typevar_K_1, _coconut_typevar_V_2], expiration: Maybe[TimeSpec]) -> Cache[_coconut_typevar_K_1, _coconut_typevar_V_2]:  #64 (line in Coconut source)
+def setDefaultExpiration(  #67 (line in Coconut source)
+    cache: Cache[_coconut_typevar_K_1, _coconut_typevar_V_2],  #68 (line in Coconut source)
+    expiration: Maybe[TimeSpec]  #69 (line in Coconut source)
+    ) -> Cache[_coconut_typevar_K_1, _coconut_typevar_V_2]:  #70 (line in Coconut source)
     """
     setDefaultExpiration :: Cache k v -> Maybe TimeSpec -> Cache k v
     -- the same entries, and those inserted through this expire then
-    """  #68 (line in Coconut source)
-    return Cache(cache.container, expiration)  #69 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    return Cache(cache.container, expiration)  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setDefaultExpiration)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setDefaultExpiration)  #67 (line in Coconut source)
 
 
-_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #72 (line in Coconut source)
-_coconut_typevar_V_3 = _coconut.typing.TypeVar("_coconut_typevar_V_3", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_V_3 = _coconut.typing.TypeVar("_coconut_typevar_V_3", infer_variance=True)  #78 (line in Coconut source)
 
-@do  #72 (line in Coconut source)
-async def copyCacheSTM(cache: Cache[_coconut_typevar_K_2, _coconut_typevar_V_3]) -> STM[Cache[_coconut_typevar_K_2, _coconut_typevar_V_3]]:  #73 (line in Coconut source)
+@do  #78 (line in Coconut source)
+async def copyCacheSTM(cache: Cache[_coconut_typevar_K_2, _coconut_typevar_V_3]) -> STM[Cache[_coconut_typevar_K_2, _coconut_typevar_V_3]]:  #79 (line in Coconut source)
     """
     copyCacheSTM :: Cache k v -> STM (Cache k v)
-    """  #76 (line in Coconut source)
-    copy = await newCacheSTM(cache.defaultExpiration)  #77 (line in Coconut source)
-    entries = await _entries(cache)  #78 (line in Coconut source)
-    return (seqM)(traverse_(lambda entry: StmMap.insert(entry[1], entry[0], copy.container), entries), pure(copy))  #79 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    copy = await newCacheSTM(cache.defaultExpiration)  #83 (line in Coconut source)
+    entries = await _entries(cache)  #84 (line in Coconut source)
+    return (  #85 (line in Coconut source)
+        (seqM)(  #87 (line in Coconut source)
+        traverse_(lambda entry: StmMap.insert(entry[1], entry[0], copy.container), entries),  #86 (line in Coconut source)
+        pure(copy)))  #87 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyCacheSTM)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyCacheSTM)  #78 (line in Coconut source)
 
 
-_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #82 (line in Coconut source)
-_coconut_typevar_V_4 = _coconut.typing.TypeVar("_coconut_typevar_V_4", infer_variance=True)  #82 (line in Coconut source)
+_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #91 (line in Coconut source)
+_coconut_typevar_V_4 = _coconut.typing.TypeVar("_coconut_typevar_V_4", infer_variance=True)  #91 (line in Coconut source)
 
-@_coconut_tco  #82 (line in Coconut source)
-def _entries(cache: Cache[_coconut_typevar_K_3, _coconut_typevar_V_4]) -> STM[T.List[(_coconut.typing.Tuple[_coconut_typevar_K_3, CacheItem[_coconut_typevar_V_4]])]]:  #82 (line in Coconut source)
-    return _coconut_tail_call_of(ListT_.toList)(StmMap.listT(cache.container))  #82 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entries)  #82 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def _entries(cache: Cache[_coconut_typevar_K_3, _coconut_typevar_V_4]) -> STM[T.List[(_coconut.typing.Tuple[_coconut_typevar_K_3, CacheItem[_coconut_typevar_V_4]])]]:  #91 (line in Coconut source)
+    return _coconut_tail_call_of(ListT_.toList)(StmMap.listT(cache.container))  #91 (line in Coconut source)
 
 
-_coconut_typevar_K_4 = _coconut.typing.TypeVar("_coconut_typevar_K_4", infer_variance=True)  #85 (line in Coconut source)
-_coconut_typevar_V_5 = _coconut.typing.TypeVar("_coconut_typevar_V_5", infer_variance=True)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entries)  #91 (line in Coconut source)
 
-@_coconut_tco  #85 (line in Coconut source)
-def copyCache(cache: Cache[_coconut_typevar_K_4, _coconut_typevar_V_5]) -> IO[Cache[_coconut_typevar_K_4, _coconut_typevar_V_5]]:  #85 (line in Coconut source)
+
+_coconut_typevar_K_4 = _coconut.typing.TypeVar("_coconut_typevar_K_4", infer_variance=True)  #94 (line in Coconut source)
+_coconut_typevar_V_5 = _coconut.typing.TypeVar("_coconut_typevar_V_5", infer_variance=True)  #94 (line in Coconut source)
+
+@_coconut_tco  #94 (line in Coconut source)
+def copyCache(cache: Cache[_coconut_typevar_K_4, _coconut_typevar_V_5]) -> IO[Cache[_coconut_typevar_K_4, _coconut_typevar_V_5]]:  #94 (line in Coconut source)
     """
     copyCache :: Cache k v -> IO (Cache k v)
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(copyCacheSTM(cache))  #89 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(copyCacheSTM(cache))  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyCache)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyCache)  #94 (line in Coconut source)
 
 
-@_coconut_tco  #92 (line in Coconut source)
-def sizeSTM(cache: Cache[T.Any, T.Any]) -> STM[int]:  #92 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def sizeSTM(cache: Cache[T.Any, T.Any]) -> STM[int]:  #101 (line in Coconut source)
     """
     sizeSTM :: Cache k v -> STM Int
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of(StmMap.size)(cache.container)  #96 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    return _coconut_tail_call_of(StmMap.size)(cache.container)  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sizeSTM)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sizeSTM)  #101 (line in Coconut source)
 
 
-@_coconut_tco  #99 (line in Coconut source)
-def size(cache: Cache[T.Any, T.Any]) -> IO[int]:  #99 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def size(cache: Cache[T.Any, T.Any]) -> IO[int]:  #108 (line in Coconut source)
     """
     size :: Cache k v -> IO Int
     -- including those that have expired
-    """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(sizeSTM(cache))  #104 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(sizeSTM(cache))  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(size)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(size)  #108 (line in Coconut source)
 
 
-_coconut_typevar_K_5 = _coconut.typing.TypeVar("_coconut_typevar_K_5", infer_variance=True)  #107 (line in Coconut source)
+_coconut_typevar_K_5 = _coconut.typing.TypeVar("_coconut_typevar_K_5", infer_variance=True)  #116 (line in Coconut source)
 
-@_coconut_tco  #107 (line in Coconut source)
-def deleteSTM(key: _coconut_typevar_K_5, cache: Cache[_coconut_typevar_K_5, T.Any]) -> STM[Unit]:  #107 (line in Coconut source)
+@_coconut_tco  #116 (line in Coconut source)
+def deleteSTM(key: _coconut_typevar_K_5, cache: Cache[_coconut_typevar_K_5, T.Any]) -> STM[Unit]:  #116 (line in Coconut source)
     """
     deleteSTM :: (Eq k, Hashable k) => k -> Cache k v -> STM ()
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(StmMap.delete)(key, cache.container)  #111 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    return _coconut_tail_call_of(StmMap.delete)(key, cache.container)  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteSTM)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteSTM)  #116 (line in Coconut source)
 
 
-_coconut_typevar_K_6 = _coconut.typing.TypeVar("_coconut_typevar_K_6", infer_variance=True)  #114 (line in Coconut source)
+_coconut_typevar_K_6 = _coconut.typing.TypeVar("_coconut_typevar_K_6", infer_variance=True)  #123 (line in Coconut source)
 
-@_coconut_tco  #114 (line in Coconut source)
-def delete(cache: Cache[_coconut_typevar_K_6, T.Any], key: _coconut_typevar_K_6) -> IO[Unit]:  #114 (line in Coconut source)
+@_coconut_tco  #123 (line in Coconut source)
+def delete(cache: Cache[_coconut_typevar_K_6, T.Any], key: _coconut_typevar_K_6) -> IO[Unit]:  #123 (line in Coconut source)
     """
     delete :: (Eq k, Hashable k) => Cache k v -> k -> IO ()
-    """  #117 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(deleteSTM(key, cache))  #118 (line in Coconut source)
+    """  #126 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(deleteSTM(key, cache))  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #123 (line in Coconut source)
 
 
-def _is_expired(now: TimeSpec, expiration: Maybe[TimeSpec]) -> bool:  #121 (line in Coconut source)
-    return (isinstance)(expiration, Just) and expiration.x < now  #122 (line in Coconut source)
+def _is_expired(now: TimeSpec, expiration: Maybe[TimeSpec]) -> bool:  #130 (line in Coconut source)
+    return (isinstance)(expiration, Just) and expiration.x < now  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_expired)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_expired)  #130 (line in Coconut source)
 
 
-_coconut_typevar_K_7 = _coconut.typing.TypeVar("_coconut_typevar_K_7", infer_variance=True)  #125 (line in Coconut source)
-_coconut_typevar_V_6 = _coconut.typing.TypeVar("_coconut_typevar_V_6", infer_variance=True)  #125 (line in Coconut source)
+_coconut_typevar_K_7 = _coconut.typing.TypeVar("_coconut_typevar_K_7", infer_variance=True)  #134 (line in Coconut source)
+_coconut_typevar_V_6 = _coconut.typing.TypeVar("_coconut_typevar_V_6", infer_variance=True)  #134 (line in Coconut source)
 
-@do  #125 (line in Coconut source)
-async def lookupSTM(eager: bool, key: _coconut_typevar_K_7, cache: Cache[_coconut_typevar_K_7, _coconut_typevar_V_6], now: TimeSpec) -> STM[Maybe[_coconut_typevar_V_6]]:  #126 (line in Coconut source)
+@do  #134 (line in Coconut source)
+async def lookupSTM(  #135 (line in Coconut source)
+    eager: bool,  #136 (line in Coconut source)
+    key: _coconut_typevar_K_7,  #137 (line in Coconut source)
+    cache: Cache[_coconut_typevar_K_7, _coconut_typevar_V_6],  #138 (line in Coconut source)
+    now: TimeSpec  #139 (line in Coconut source)
+    ) -> STM[Maybe[_coconut_typevar_V_6]]:  #140 (line in Coconut source)
     """
     lookupSTM :: (Eq k, Hashable k) => Bool -> k -> Cache k v -> TimeSpec -> STM (Maybe v)
     -- given the Monotonic time, and whether to delete it if it's expired
-    """  #130 (line in Coconut source)
-    entry = await StmMap.lookup(key, cache.container)  #131 (line in Coconut source)
-    _coconut_case_match_to_0 = entry  #132 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #133 (line in Coconut source)
-    if TYPE_CHECKING:  #133 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #133 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #133 (line in Coconut source)
-        _coconut_match_set_name_expiration = _coconut_sentinel  #133 (line in Coconut source)
-        x = _coconut_sentinel  #133 (line in Coconut source)
-        expiration = _coconut_sentinel  #133 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #133 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #133 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #133 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_temp_0[0]  #133 (line in Coconut source)
-            if _coconut.isinstance(_coconut_match_temp_1, CacheItem):  #133 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_temp_1 if _coconut_type(_coconut_match_temp_1) is CacheItem and _coconut.len(_coconut_match_temp_1) == 2 else _coconut_match_data_fields(_coconut_match_temp_1, CacheItem, 'CacheItem', 2)  #133 (line in Coconut source)
-                if _coconut_match_temp_2 is not None:  #133 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_2[0]  #133 (line in Coconut source)
-                    _coconut_match_set_name_expiration = _coconut_match_temp_2[1]  #133 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #133 (line in Coconut source)
-    if _coconut_case_match_check_0:  #133 (line in Coconut source)
-        x = _coconut_match_set_name_x  #133 (line in Coconut source)
-        expiration = _coconut_match_set_name_expiration  #133 (line in Coconut source)
-    if _coconut_case_match_check_0 and not (not _is_expired(now, expiration)):  #133 (line in Coconut source)
-        _coconut_case_match_check_0 = False  #133 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #133 (line in Coconut source)
-        if TYPE_CHECKING:  #133 (line in Coconut source)
-            assert not _is_expired(now, expiration)  #133 (line in Coconut source)
-        return pure(Just(x))  #134 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #135 (line in Coconut source)
-        if TYPE_CHECKING:  #135 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #135 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #135 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #135 (line in Coconut source)
-            if _coconut_match_temp_3 is not None:  #135 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #135 (line in Coconut source)
-        if _coconut_case_match_check_0 and not (eager):  #135 (line in Coconut source)
-            _coconut_case_match_check_0 = False  #135 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #135 (line in Coconut source)
-            if TYPE_CHECKING:  #135 (line in Coconut source)
-                assert eager  #135 (line in Coconut source)
-            return (seqM)(deleteSTM(key, cache), pure(nothing))  #136 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #137 (line in Coconut source)
-        return pure(nothing)  #138 (line in Coconut source)
+    """  #144 (line in Coconut source)
+    entry = await StmMap.lookup(key, cache.container)  #145 (line in Coconut source)
+    _coconut_case_match_to_0 = entry  #146 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #147 (line in Coconut source)
+    if TYPE_CHECKING:  #147 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #147 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut_sentinel  #147 (line in Coconut source)
+        _coconut_match_set_name_expiration = _coconut_sentinel  #147 (line in Coconut source)
+        x = _coconut_sentinel  #147 (line in Coconut source)
+        expiration = _coconut_sentinel  #147 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #147 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #147 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #147 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_temp_0[0]  #147 (line in Coconut source)
+            if _coconut.isinstance(_coconut_match_temp_1, CacheItem):  #147 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_temp_1 if _coconut_type(_coconut_match_temp_1) is CacheItem and _coconut.len(_coconut_match_temp_1) == 2 else _coconut_match_data_fields(_coconut_match_temp_1, CacheItem, 'CacheItem', 2)  #147 (line in Coconut source)
+                if _coconut_match_temp_2 is not None:  #147 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_2[0]  #147 (line in Coconut source)
+                    _coconut_match_set_name_expiration = _coconut_match_temp_2[1]  #147 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #147 (line in Coconut source)
+    if _coconut_case_match_check_0:  #147 (line in Coconut source)
+        x = _coconut_match_set_name_x  #147 (line in Coconut source)
+        expiration = _coconut_match_set_name_expiration  #147 (line in Coconut source)
+    if _coconut_case_match_check_0 and not (not _is_expired(now, expiration)):  #147 (line in Coconut source)
+        _coconut_case_match_check_0 = False  #147 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #147 (line in Coconut source)
+        if TYPE_CHECKING:  #147 (line in Coconut source)
+            assert not _is_expired(now, expiration)  #147 (line in Coconut source)
+        return pure(Just(x))  #148 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #149 (line in Coconut source)
+        if TYPE_CHECKING:  #149 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #149 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #149 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #149 (line in Coconut source)
+            if _coconut_match_temp_3 is not None:  #149 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #149 (line in Coconut source)
+        if _coconut_case_match_check_0 and not (eager):  #149 (line in Coconut source)
+            _coconut_case_match_check_0 = False  #149 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #149 (line in Coconut source)
+            if TYPE_CHECKING:  #149 (line in Coconut source)
+                assert eager  #149 (line in Coconut source)
+            return (seqM)(deleteSTM(key, cache), pure(nothing))  #150 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #151 (line in Coconut source)
+        return pure(nothing)  #152 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupSTM)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupSTM)  #134 (line in Coconut source)
 
 
-_coconut_typevar_K_8 = _coconut.typing.TypeVar("_coconut_typevar_K_8", infer_variance=True)  #141 (line in Coconut source)
-_coconut_typevar_V_7 = _coconut.typing.TypeVar("_coconut_typevar_V_7", infer_variance=True)  #141 (line in Coconut source)
+_coconut_typevar_K_8 = _coconut.typing.TypeVar("_coconut_typevar_K_8", infer_variance=True)  #155 (line in Coconut source)
+_coconut_typevar_V_7 = _coconut.typing.TypeVar("_coconut_typevar_V_7", infer_variance=True)  #155 (line in Coconut source)
 
-@_coconut_tco  #141 (line in Coconut source)
-def lookup(cache: Cache[_coconut_typevar_K_8, _coconut_typevar_V_7], key: _coconut_typevar_K_8) -> IO[Maybe[_coconut_typevar_V_7]]:  #141 (line in Coconut source)
+@_coconut_tco  #155 (line in Coconut source)
+def lookup(cache: Cache[_coconut_typevar_K_8, _coconut_typevar_V_7], key: _coconut_typevar_K_8) -> IO[Maybe[_coconut_typevar_V_7]]:  #155 (line in Coconut source)
     """
     lookup :: (Eq k, Hashable k) => Cache k v -> k -> IO (Maybe v)
     -- deletes it if it's expired
-    """  #145 (line in Coconut source)
-    return _coconut_tail_call_of(getTime(Monotonic()).__bind__)(lambda now: atomically(lookupSTM(True, key, cache, now)))  #146 (line in Coconut source)
+    """  #159 (line in Coconut source)
+    return _coconut_tail_call_of(getTime(Monotonic()).__bind__)(lambda now: atomically(lookupSTM(True, key, cache, now)))  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup)  #155 (line in Coconut source)
 
 
-_coconut_typevar_K_9 = _coconut.typing.TypeVar("_coconut_typevar_K_9", infer_variance=True)  #149 (line in Coconut source)
-_coconut_typevar_V_8 = _coconut.typing.TypeVar("_coconut_typevar_V_8", infer_variance=True)  #149 (line in Coconut source)
+_coconut_typevar_K_9 = _coconut.typing.TypeVar("_coconut_typevar_K_9", infer_variance=True)  #163 (line in Coconut source)
+_coconut_typevar_V_8 = _coconut.typing.TypeVar("_coconut_typevar_V_8", infer_variance=True)  #163 (line in Coconut source)
 
-@_coconut_tco  #149 (line in Coconut source)
-def lookup_(cache: Cache[_coconut_typevar_K_9, _coconut_typevar_V_8], key: _coconut_typevar_K_9) -> IO[Maybe[_coconut_typevar_V_8]]:  #149 (line in Coconut source)
+@_coconut_tco  #163 (line in Coconut source)
+def lookup_(cache: Cache[_coconut_typevar_K_9, _coconut_typevar_V_8], key: _coconut_typevar_K_9) -> IO[Maybe[_coconut_typevar_V_8]]:  #163 (line in Coconut source)
     """
     lookup' :: (Eq k, Hashable k) => Cache k v -> k -> IO (Maybe v)
     -- lookup that leaves it there if it's expired
-    """  #153 (line in Coconut source)
-    return _coconut_tail_call_of(getTime(Monotonic()).__bind__)(lambda now: atomically(lookupSTM(False, key, cache, now)))  #154 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return _coconut_tail_call_of(getTime(Monotonic()).__bind__)(lambda now: atomically(lookupSTM(False, key, cache, now)))  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup_)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup_)  #163 (line in Coconut source)
 
 
-_coconut_typevar_K_10 = _coconut.typing.TypeVar("_coconut_typevar_K_10", infer_variance=True)  #157 (line in Coconut source)
-_coconut_typevar_V_9 = _coconut.typing.TypeVar("_coconut_typevar_V_9", infer_variance=True)  #157 (line in Coconut source)
+_coconut_typevar_K_10 = _coconut.typing.TypeVar("_coconut_typevar_K_10", infer_variance=True)  #171 (line in Coconut source)
+_coconut_typevar_V_9 = _coconut.typing.TypeVar("_coconut_typevar_V_9", infer_variance=True)  #171 (line in Coconut source)
 
-@_coconut_tco  #157 (line in Coconut source)
-def insertSTM(key: _coconut_typevar_K_10, x: _coconut_typevar_V_9, cache: Cache[_coconut_typevar_K_10, _coconut_typevar_V_9], expiration: Maybe[TimeSpec]) -> STM[Unit]:  #157 (line in Coconut source)
+@_coconut_tco  #171 (line in Coconut source)
+def insertSTM(  #171 (line in Coconut source)
+    key: _coconut_typevar_K_10,  #172 (line in Coconut source)
+    x: _coconut_typevar_V_9,  #173 (line in Coconut source)
+    cache: Cache[_coconut_typevar_K_10, _coconut_typevar_V_9],  #174 (line in Coconut source)
+    expiration: Maybe[TimeSpec]  #175 (line in Coconut source)
+    ) -> STM[Unit]:  #176 (line in Coconut source)
     """
     insertSTM :: (Eq k, Hashable k) => k -> v -> Cache k v -> Maybe TimeSpec -> STM ()
     -- until a Monotonic time
-    """  #161 (line in Coconut source)
-    return _coconut_tail_call_of(StmMap.insert)(CacheItem(x, expiration), key, cache.container)  #162 (line in Coconut source)
+    """  #180 (line in Coconut source)
+    return _coconut_tail_call_of(StmMap.insert)(CacheItem(x, expiration), key, cache.container)  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertSTM)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertSTM)  #171 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #165 (line in Coconut source)
-    _coconut_typevar_K_11 = _coconut.typing.TypeVar("_coconut_typevar_K_11", infer_variance=True)  #165 (line in Coconut source)
-    _coconut_typevar_V_10 = _coconut.typing.TypeVar("_coconut_typevar_V_10", infer_variance=True)  #165 (line in Coconut source)
-    @_coconut_tco  #165 (line in Coconut source)
-    def insert_(cache: Cache[_coconut_typevar_K_11, _coconut_typevar_V_10], duration: Maybe[TimeSpec], key: _coconut_typevar_K_11, x: _coconut_typevar_V_10) -> IO[Unit]:  #165 (line in Coconut source)
+if TYPE_CHECKING:  #184 (line in Coconut source)
+    _coconut_typevar_K_11 = _coconut.typing.TypeVar("_coconut_typevar_K_11", infer_variance=True)  #184 (line in Coconut source)
+    _coconut_typevar_V_10 = _coconut.typing.TypeVar("_coconut_typevar_V_10", infer_variance=True)  #184 (line in Coconut source)
+    @_coconut_tco  #184 (line in Coconut source)
+    def insert_(cache: Cache[_coconut_typevar_K_11, _coconut_typevar_V_10], duration: Maybe[TimeSpec], key: _coconut_typevar_K_11, x: _coconut_typevar_V_10) -> IO[Unit]:  #184 (line in Coconut source)
         """
     insert' :: (Eq k, Hashable k) => Cache k v -> Maybe TimeSpec -> k -> v -> IO ()
     -- for this long, whatever the default is
-    """  #165 (line in Coconut source)
+    """  #184 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #165 (line in Coconut source)
-            if _coconut.isinstance(duration, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(duration, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #165 (line in Coconut source)
-                pass  #165 (line in Coconut source)
-            else:  #165 (line in Coconut source)
-                _coconut.match_must_be_total(duration)  #165 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #171 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #172 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #171 (line in Coconut source)
-        if _coconut.is_instance(duration, _coconut_case_instance_0):  #171 (line in Coconut source)
-            return atomically(insertSTM(key, x, cache, nothing))  #171 (line in Coconut source)
-        if _coconut.isinstance(duration, Just):  #172 (line in Coconut source)
-            _coconut_case_duration_0 = _coconut.fields_of(Just)(duration)[0]  #172 (line in Coconut source)
-            return getTime(Monotonic()).__bind__(lambda now: atomically(insertSTM(key, x, cache, Just(now + _coconut_case_duration_0))))  #173 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #184 (line in Coconut source)
+            if _coconut.isinstance(duration, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(duration, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #184 (line in Coconut source)
+                pass  #184 (line in Coconut source)
+            else:  #184 (line in Coconut source)
+                _coconut.match_must_be_total(duration)  #184 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #190 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #191 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #190 (line in Coconut source)
+        if _coconut.is_instance(duration, _coconut_case_instance_0):  #190 (line in Coconut source)
+            return atomically(insertSTM(key, x, cache, nothing))  #190 (line in Coconut source)
+        if _coconut.isinstance(duration, Just):  #191 (line in Coconut source)
+            _coconut_case_duration_0 = _coconut.fields_of(Just)(duration)[0]  #191 (line in Coconut source)
+            return getTime(Monotonic()).__bind__(  #192 (line in Coconut source)
+                lambda now: atomically(insertSTM(key, x, cache, Just(now + _coconut_case_duration_0))))  #193 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #165 (line in Coconut source)
-else:  #165 (line in Coconut source)
-    @_coconut_tco  #165 (line in Coconut source)
-    @_coconut_match_params('2 cache, duration, key, x', {"duration": 'Maybe[TimeSpec]', "return": 'IO[Unit]'})  #169 (line in Coconut source)
-    def insert_(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #165 (line in Coconut source)
+        raise _coconut.NotImplementedError  #184 (line in Coconut source)
+else:  #184 (line in Coconut source)
+    @_coconut_tco  #184 (line in Coconut source)
+    @_coconut_match_params('2 cache, duration, key, x', {"duration": 'Maybe[TimeSpec]', "return": 'IO[Unit]'})  #188 (line in Coconut source)
+    def insert_(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #184 (line in Coconut source)
         """
     insert' :: (Eq k, Hashable k) => Cache k v -> Maybe TimeSpec -> k -> v -> IO ()
     -- for this long, whatever the default is
-    """  #165 (line in Coconut source)
+    """  #184 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #165 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #165 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #184 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #184 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #165 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #165 (line in Coconut source)
-        if not _coconut_match_check_0:  #171 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #171 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 4) and ("cache" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("key" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("x" in _coconut_match_kwargs)):  #171 (line in Coconut source)
-                _coconut_match_set_name_cache = _coconut_match_args[0]  #171 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1]  #171 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("key")  #171 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("x")  #171 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, Nothing):  #171 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_4, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #171 (line in Coconut source)
-                    _coconut_match_set_name_key = _coconut_match_temp_5  #171 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_6  #171 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #171 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #171 (line in Coconut source)
-                            _coconut_match_check_0 = True  #171 (line in Coconut source)
-            if _coconut_match_check_0:  #171 (line in Coconut source)
-                cache = _coconut_match_set_name_cache  #171 (line in Coconut source)
-                key = _coconut_match_set_name_key  #171 (line in Coconut source)
-                x = _coconut_match_set_name_x  #171 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #184 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #184 (line in Coconut source)
+        if not _coconut_match_check_0:  #190 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #190 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 4) and ("cache" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("key" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("x" in _coconut_match_kwargs)):  #190 (line in Coconut source)
+                _coconut_match_set_name_cache = _coconut_match_args[0]  #190 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1]  #190 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("key")  #190 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("x")  #190 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, Nothing):  #190 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_4, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #190 (line in Coconut source)
+                    _coconut_match_set_name_key = _coconut_match_temp_5  #190 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_6  #190 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #190 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #190 (line in Coconut source)
+                            _coconut_match_check_0 = True  #190 (line in Coconut source)
+            if _coconut_match_check_0:  #190 (line in Coconut source)
+                cache = _coconut_match_set_name_cache  #190 (line in Coconut source)
+                key = _coconut_match_set_name_key  #190 (line in Coconut source)
+                x = _coconut_match_set_name_x  #190 (line in Coconut source)
 
-                return _coconut_tail_call_of(atomically)(insertSTM(key, x, cache, nothing))  #171 (line in Coconut source)
+                return _coconut_tail_call_of(atomically)(insertSTM(key, x, cache, nothing))  #190 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #172 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #172 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 4) and ("cache" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("key" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("x" in _coconut_match_kwargs)):  #172 (line in Coconut source)
-                _coconut_match_set_name_cache = _coconut_match_args[0]  #172 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[1]  #172 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("key")  #172 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("x")  #172 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, Just):  #172 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_8, Just, 'Just', 1)  # type: _coconut_matched_fields  #172 (line in Coconut source)
-                    _coconut_match_set_name_key = _coconut_match_temp_9  #172 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_10  #172 (line in Coconut source)
-                    if _coconut_match_temp_11 is not None:  #172 (line in Coconut source)
-                        _coconut_match_set_name_duration = _coconut_match_temp_11[0]  #172 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #172 (line in Coconut source)
-                            _coconut_match_check_0 = True  #172 (line in Coconut source)
-            if _coconut_match_check_0:  #172 (line in Coconut source)
-                cache = _coconut_match_set_name_cache  #172 (line in Coconut source)
-                duration = _coconut_match_set_name_duration  #172 (line in Coconut source)
-                key = _coconut_match_set_name_key  #172 (line in Coconut source)
-                x = _coconut_match_set_name_x  #172 (line in Coconut source)
+        if not _coconut_match_check_0:  #191 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #191 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 4) and ("cache" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("key" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("x" in _coconut_match_kwargs)):  #191 (line in Coconut source)
+                _coconut_match_set_name_cache = _coconut_match_args[0]  #191 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[1]  #191 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("key")  #191 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("x")  #191 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, Just):  #191 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_8, Just, 'Just', 1)  # type: _coconut_matched_fields  #191 (line in Coconut source)
+                    _coconut_match_set_name_key = _coconut_match_temp_9  #191 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_10  #191 (line in Coconut source)
+                    if _coconut_match_temp_11 is not None:  #191 (line in Coconut source)
+                        _coconut_match_set_name_duration = _coconut_match_temp_11[0]  #191 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #191 (line in Coconut source)
+                            _coconut_match_check_0 = True  #191 (line in Coconut source)
+            if _coconut_match_check_0:  #191 (line in Coconut source)
+                cache = _coconut_match_set_name_cache  #191 (line in Coconut source)
+                duration = _coconut_match_set_name_duration  #191 (line in Coconut source)
+                key = _coconut_match_set_name_key  #191 (line in Coconut source)
+                x = _coconut_match_set_name_x  #191 (line in Coconut source)
 
-                return _coconut_tail_call_of(getTime(Monotonic()).__bind__)(lambda now: atomically(insertSTM(key, x, cache, Just(now + duration))))  #173 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #165 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def insert_[K, V]:', _coconut_match_args, _coconut_match_kwargs)  #165 (line in Coconut source)
+                return _coconut_tail_call_of(getTime(Monotonic()).__bind__)(  #192 (line in Coconut source)
+                    lambda now: atomically(insertSTM(key, x, cache, Just(now + duration))))  #193 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #184 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def insert_[K, V]:', _coconut_match_args, _coconut_match_kwargs)  #184 (line in Coconut source)
 
-_coconut_typevar_K_12 = _coconut.typing.TypeVar("_coconut_typevar_K_12", infer_variance=True)  #176 (line in Coconut source)
-_coconut_typevar_V_11 = _coconut.typing.TypeVar("_coconut_typevar_V_11", infer_variance=True)  #176 (line in Coconut source)
 
-@_coconut_tco  #176 (line in Coconut source)
-def insert(cache: Cache[_coconut_typevar_K_12, _coconut_typevar_V_11], key: _coconut_typevar_K_12, x: _coconut_typevar_V_11) -> IO[Unit]:  #176 (line in Coconut source)
+
+
+_coconut_typevar_K_12 = _coconut.typing.TypeVar("_coconut_typevar_K_12", infer_variance=True)  #197 (line in Coconut source)
+_coconut_typevar_V_11 = _coconut.typing.TypeVar("_coconut_typevar_V_11", infer_variance=True)  #197 (line in Coconut source)
+
+@_coconut_tco  #197 (line in Coconut source)
+def insert(cache: Cache[_coconut_typevar_K_12, _coconut_typevar_V_11], key: _coconut_typevar_K_12, x: _coconut_typevar_V_11) -> IO[Unit]:  #197 (line in Coconut source)
     """
     insert :: (Eq k, Hashable k) => Cache k v -> k -> v -> IO ()
-    """  #179 (line in Coconut source)
-    return _coconut_tail_call_of(insert_)(cache, cache.defaultExpiration, key, x)  #180 (line in Coconut source)
+    """  #200 (line in Coconut source)
+    return _coconut_tail_call_of(insert_)(cache, cache.defaultExpiration, key, x)  #201 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #197 (line in Coconut source)
 
 
-_coconut_typevar_K_13 = _coconut.typing.TypeVar("_coconut_typevar_K_13", infer_variance=True)  #183 (line in Coconut source)
-_coconut_typevar_V_12 = _coconut.typing.TypeVar("_coconut_typevar_V_12", infer_variance=True)  #183 (line in Coconut source)
+_coconut_typevar_K_13 = _coconut.typing.TypeVar("_coconut_typevar_K_13", infer_variance=True)  #204 (line in Coconut source)
+_coconut_typevar_V_12 = _coconut.typing.TypeVar("_coconut_typevar_V_12", infer_variance=True)  #204 (line in Coconut source)
 
-@do  #183 (line in Coconut source)
-async def fetchWithCache(cache: Cache[_coconut_typevar_K_13, _coconut_typevar_V_12], key: _coconut_typevar_K_13, func: _coconut.typing.Callable[[_coconut_typevar_K_13], T.Any]) -> T.Any:  #184 (line in Coconut source)
+@do  #204 (line in Coconut source)
+async def fetchWithCache(cache: Cache[_coconut_typevar_K_13, _coconut_typevar_V_12], key: _coconut_typevar_K_13, func: _coconut.typing.Callable[[_coconut_typevar_K_13], T.Any]) -> T.Any:  #205 (line in Coconut source)
     """
     fetchWithCache :: (Eq k, Hashable k, MonadIO m) => Cache k v -> k -> (k -> m v) -> m v
     -- what's at key, or else what func gives, which is inserted
-    """  #188 (line in Coconut source)
-    found = await liftIO(lookup(cache, key))  #189 (line in Coconut source)
-    _coconut_case_match_to_1 = found  #190 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #191 (line in Coconut source)
-    if TYPE_CHECKING:  #191 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #191 (line in Coconut source)
-        x = _coconut_sentinel  #191 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Just):  #191 (line in Coconut source)
-        _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #191 (line in Coconut source)
-        if _coconut_match_temp_12 is not None:  #191 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_match_temp_12[0]  #191 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #191 (line in Coconut source)
-    if _coconut_case_match_check_1:  #191 (line in Coconut source)
-        x = _coconut_match_set_name_x  #191 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #191 (line in Coconut source)
-        return pure(x)  #192 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #193 (line in Coconut source)
-        new = await func(key)  #194 (line in Coconut source)
-        return (seqM)(liftIO(insert(cache, key, new)), pure(new))  #195 (line in Coconut source)
+    """  #209 (line in Coconut source)
+    found = await liftIO(lookup(cache, key))  #210 (line in Coconut source)
+    _coconut_case_match_to_1 = found  #211 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #212 (line in Coconut source)
+    if TYPE_CHECKING:  #212 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut_sentinel  #212 (line in Coconut source)
+        x = _coconut_sentinel  #212 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Just):  #212 (line in Coconut source)
+        _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #212 (line in Coconut source)
+        if _coconut_match_temp_12 is not None:  #212 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_match_temp_12[0]  #212 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #212 (line in Coconut source)
+    if _coconut_case_match_check_1:  #212 (line in Coconut source)
+        x = _coconut_match_set_name_x  #212 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #212 (line in Coconut source)
+        return pure(x)  #213 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #214 (line in Coconut source)
+        new = await func(key)  #215 (line in Coconut source)
+        return (seqM)(liftIO(insert(cache, key, new)), pure(new))  #216 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fetchWithCache)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fetchWithCache)  #204 (line in Coconut source)
 
 
-_coconut_typevar_K_14 = _coconut.typing.TypeVar("_coconut_typevar_K_14", infer_variance=True)  #198 (line in Coconut source)
-
-@_coconut_tco  #198 (line in Coconut source)
-def keysSTM(cache: Cache[_coconut_typevar_K_14, T.Any]) -> STM[T.List[_coconut_typevar_K_14]]:  #198 (line in Coconut source)
-    """
-    keysSTM :: Cache k v -> STM [k]
-    """  #201 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda entries: [k for k, _ in entries], _entries(cache))  #202 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(keysSTM)  #198 (line in Coconut source)
-
-
-_coconut_typevar_K_15 = _coconut.typing.TypeVar("_coconut_typevar_K_15", infer_variance=True)  #205 (line in Coconut source)
-
-@_coconut_tco  #205 (line in Coconut source)
-def keys(cache: Cache[_coconut_typevar_K_15, T.Any]) -> IO[T.List[_coconut_typevar_K_15]]:  #205 (line in Coconut source)
-    """
-    keys :: Cache k v -> IO [k]
-    """  #208 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(keysSTM(cache))  #209 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(keys)  #205 (line in Coconut source)
-
-
-_coconut_typevar_K_16 = _coconut.typing.TypeVar("_coconut_typevar_K_16", infer_variance=True)  #212 (line in Coconut source)
-_coconut_typevar_V_13 = _coconut.typing.TypeVar("_coconut_typevar_V_13", infer_variance=True)  #212 (line in Coconut source)
-
-@_coconut_tco  #212 (line in Coconut source)
-def filterWithKey(pred: _coconut.typing.Callable[[_coconut_typevar_K_16, _coconut_typevar_V_13], bool], cache: Cache[_coconut_typevar_K_16, _coconut_typevar_V_13]) -> IO[Unit]:  #212 (line in Coconut source)
-    """
-    filterWithKey :: (Eq k, Hashable k) => (k -> v -> Bool) -> Cache k v -> IO ()
-    """  #215 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(_keeping(lambda k, entry: pred(k, entry.item), cache))  #216 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterWithKey)  #212 (line in Coconut source)
-
-
-_coconut_typevar_K_17 = _coconut.typing.TypeVar("_coconut_typevar_K_17", infer_variance=True)  #219 (line in Coconut source)
-_coconut_typevar_V_14 = _coconut.typing.TypeVar("_coconut_typevar_V_14", infer_variance=True)  #219 (line in Coconut source)
+_coconut_typevar_K_14 = _coconut.typing.TypeVar("_coconut_typevar_K_14", infer_variance=True)  #219 (line in Coconut source)
 
 @_coconut_tco  #219 (line in Coconut source)
-def _keeping(pred: _coconut.typing.Callable[[_coconut_typevar_K_17, CacheItem[_coconut_typevar_V_14]], bool], cache: Cache[_coconut_typevar_K_17, _coconut_typevar_V_14]) -> STM[Unit]:  #219 (line in Coconut source)
-    """Deletes the entries that pred isn't true of."""  #220 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(_entries(cache), _coconut_lambda_partial(traverse_, lambda entry: pure(()) if pred(*entry) else deleteSTM(entry[0], cache)))  #221 (line in Coconut source)
+def keysSTM(cache: Cache[_coconut_typevar_K_14, T.Any]) -> STM[T.List[_coconut_typevar_K_14]]:  #219 (line in Coconut source)
+    """
+    keysSTM :: Cache k v -> STM [k]
+    """  #222 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda entries: [k for k, _ in entries], _entries(cache))  #223 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_keeping)  #219 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(keysSTM)  #219 (line in Coconut source)
 
 
-@_coconut_tco  #224 (line in Coconut source)
-def purge(cache: Cache[T.Any, T.Any]) -> IO[Unit]:  #224 (line in Coconut source)
+_coconut_typevar_K_15 = _coconut.typing.TypeVar("_coconut_typevar_K_15", infer_variance=True)  #226 (line in Coconut source)
+
+@_coconut_tco  #226 (line in Coconut source)
+def keys(cache: Cache[_coconut_typevar_K_15, T.Any]) -> IO[T.List[_coconut_typevar_K_15]]:  #226 (line in Coconut source)
+    """
+    keys :: Cache k v -> IO [k]
+    """  #229 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(keysSTM(cache))  #230 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(keys)  #226 (line in Coconut source)
+
+
+_coconut_typevar_K_16 = _coconut.typing.TypeVar("_coconut_typevar_K_16", infer_variance=True)  #233 (line in Coconut source)
+_coconut_typevar_V_13 = _coconut.typing.TypeVar("_coconut_typevar_V_13", infer_variance=True)  #233 (line in Coconut source)
+
+@_coconut_tco  #233 (line in Coconut source)
+def filterWithKey(pred: _coconut.typing.Callable[[_coconut_typevar_K_16, _coconut_typevar_V_13], bool], cache: Cache[_coconut_typevar_K_16, _coconut_typevar_V_13]) -> IO[Unit]:  #233 (line in Coconut source)
+    """
+    filterWithKey :: (Eq k, Hashable k) => (k -> v -> Bool) -> Cache k v -> IO ()
+    """  #236 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(_keeping(lambda k, entry: pred(k, entry.item), cache))  #237 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterWithKey)  #233 (line in Coconut source)
+
+
+_coconut_typevar_K_17 = _coconut.typing.TypeVar("_coconut_typevar_K_17", infer_variance=True)  #240 (line in Coconut source)
+_coconut_typevar_V_14 = _coconut.typing.TypeVar("_coconut_typevar_V_14", infer_variance=True)  #240 (line in Coconut source)
+
+@_coconut_tco  #240 (line in Coconut source)
+def _keeping(pred: _coconut.typing.Callable[[_coconut_typevar_K_17, CacheItem[_coconut_typevar_V_14]], bool], cache: Cache[_coconut_typevar_K_17, _coconut_typevar_V_14]) -> STM[Unit]:  #240 (line in Coconut source)
+    """Deletes the entries that pred isn't true of."""  #241 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_entries(cache), _coconut_lambda_partial(traverse_,  #242 (line in Coconut source)
+        lambda entry: pure(()) if pred(*entry) else deleteSTM(entry[0], cache)))  #243 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_keeping)  #240 (line in Coconut source)
+
+
+@_coconut_tco  #247 (line in Coconut source)
+def purge(cache: Cache[T.Any, T.Any]) -> IO[Unit]:  #247 (line in Coconut source)
     """
     purge :: (Eq k, Hashable k) => Cache k v -> IO ()
-    """  #227 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(StmMap.reset(cache.container))  #228 (line in Coconut source)
+    """  #250 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(StmMap.reset(cache.container))  #251 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(purge)  #224 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(purge)  #247 (line in Coconut source)
 
 
-@_coconut_tco  #231 (line in Coconut source)
-def purgeExpiredSTM(cache: Cache[T.Any, T.Any], now: TimeSpec) -> STM[Unit]:  #231 (line in Coconut source)
+@_coconut_tco  #254 (line in Coconut source)
+def purgeExpiredSTM(cache: Cache[T.Any, T.Any], now: TimeSpec) -> STM[Unit]:  #254 (line in Coconut source)
     """
     purgeExpiredSTM :: (Eq k, Hashable k) => Cache k v -> TimeSpec -> STM ()
-    """  #234 (line in Coconut source)
-    return _coconut_tail_call_of(_keeping)(lambda _, entry: not _is_expired(now, entry.itemExpiration), cache)  #235 (line in Coconut source)
+    """  #257 (line in Coconut source)
+    return _coconut_tail_call_of(_keeping)(lambda _, entry: not _is_expired(now, entry.itemExpiration), cache)  #258 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(purgeExpiredSTM)  #231 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(purgeExpiredSTM)  #254 (line in Coconut source)
 
 
-@_coconut_tco  #238 (line in Coconut source)
-def purgeExpired(cache: Cache[T.Any, T.Any]) -> IO[Unit]:  #238 (line in Coconut source)
+@_coconut_tco  #261 (line in Coconut source)
+def purgeExpired(cache: Cache[T.Any, T.Any]) -> IO[Unit]:  #261 (line in Coconut source)
     """
     purgeExpired :: (Eq k, Hashable k) => Cache k v -> IO ()
-    """  #241 (line in Coconut source)
-    return _coconut_tail_call_of(getTime(Monotonic()).__bind__)(lambda now: atomically(purgeExpiredSTM(cache, now)))  #242 (line in Coconut source)
+    """  #264 (line in Coconut source)
+    return _coconut_tail_call_of(getTime(Monotonic()).__bind__)(lambda now: atomically(purgeExpiredSTM(cache, now)))  #265 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(purgeExpired)  #238 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(purgeExpired)  #261 (line in Coconut source)
 
 
-_coconut_typevar_K_18 = _coconut.typing.TypeVar("_coconut_typevar_K_18", infer_variance=True)  #245 (line in Coconut source)
-_coconut_typevar_V_15 = _coconut.typing.TypeVar("_coconut_typevar_V_15", infer_variance=True)  #245 (line in Coconut source)
+_coconut_typevar_K_18 = _coconut.typing.TypeVar("_coconut_typevar_K_18", infer_variance=True)  #268 (line in Coconut source)
+_coconut_typevar_V_15 = _coconut.typing.TypeVar("_coconut_typevar_V_15", infer_variance=True)  #268 (line in Coconut source)
 
-@_coconut_tco  #245 (line in Coconut source)
-def toList(cache: Cache[_coconut_typevar_K_18, _coconut_typevar_V_15]) -> IO[T.List[(_coconut.typing.Tuple[_coconut_typevar_K_18, _coconut_typevar_V_15, Maybe[TimeSpec]])]]:  #245 (line in Coconut source)
+@_coconut_tco  #268 (line in Coconut source)
+def toList(cache: Cache[_coconut_typevar_K_18, _coconut_typevar_V_15]) -> IO[T.List[(_coconut.typing.Tuple[_coconut_typevar_K_18, _coconut_typevar_V_15, Maybe[TimeSpec]])]]:  #268 (line in Coconut source)
     """
     toList :: Cache k v -> IO [(k, v, Maybe TimeSpec)]
     -- with the Monotonic time that each expires at
-    """  #249 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda entries: [(k, x, expiration) for k, (x, expiration) in entries], atomically(_entries(cache)))  #250 (line in Coconut source)
+    """  #272 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(  #273 (line in Coconut source)
+        lambda entries: [(k, x, expiration) for k, (x, expiration) in entries],  #274 (line in Coconut source)
+        atomically(_entries(cache)))  #273 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #245 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #268 (line in Coconut source)
 
 
-__all__ = [  #253 (line in Coconut source)
-    "purgeExpired",  #254 (line in Coconut source)
-    "CacheItem",  #255 (line in Coconut source)
-    "Cache",  #256 (line in Coconut source)
-    "newCacheSTM",  #257 (line in Coconut source)
-    "newCache",  #258 (line in Coconut source)
-    "defaultExpiration",  #259 (line in Coconut source)
-    "setDefaultExpiration",  #260 (line in Coconut source)
-    "copyCache",  #261 (line in Coconut source)
-    "sizeSTM",  #262 (line in Coconut source)
-    "size",  #263 (line in Coconut source)
-    "deleteSTM",  #264 (line in Coconut source)
-    "delete",  #265 (line in Coconut source)
-    "lookup",  #266 (line in Coconut source)
-    "lookup_",  #267 (line in Coconut source)
-    "insertSTM",  #268 (line in Coconut source)
-    "insert_",  #269 (line in Coconut source)
-    "insert",  #270 (line in Coconut source)
-    "keysSTM",  #271 (line in Coconut source)
-    "keys",  #272 (line in Coconut source)
-    "filterWithKey",  #273 (line in Coconut source)
-    "purge",  #274 (line in Coconut source)
-    "purgeExpiredSTM",  #275 (line in Coconut source)
-    "toList"]  #276 (line in Coconut source)
+__all__ = [  #278 (line in Coconut source)
+    "purgeExpired",  #279 (line in Coconut source)
+    "CacheItem",  #280 (line in Coconut source)
+    "Cache",  #281 (line in Coconut source)
+    "newCacheSTM",  #282 (line in Coconut source)
+    "newCache",  #283 (line in Coconut source)
+    "defaultExpiration",  #284 (line in Coconut source)
+    "setDefaultExpiration",  #285 (line in Coconut source)
+    "copyCache",  #286 (line in Coconut source)
+    "sizeSTM",  #287 (line in Coconut source)
+    "size",  #288 (line in Coconut source)
+    "deleteSTM",  #289 (line in Coconut source)
+    "delete",  #290 (line in Coconut source)
+    "lookup",  #291 (line in Coconut source)
+    "lookup_",  #292 (line in Coconut source)
+    "insertSTM",  #293 (line in Coconut source)
+    "insert_",  #294 (line in Coconut source)
+    "insert",  #295 (line in Coconut source)
+    "keysSTM",  #296 (line in Coconut source)
+    "keys",  #297 (line in Coconut source)
+    "filterWithKey",  #298 (line in Coconut source)
+    "purge",  #299 (line in Coconut source)
+    "purgeExpiredSTM",  #300 (line in Coconut source)
+    "toList"]  #301 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4e853837
+# __coconut_hash__ = 0x8e5f1
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Network/Wai/Test.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -131,578 +131,598 @@ from prelude.Network.HTTP.Types.Header import _header_name  #30 (line in Coconut
 from prelude.Network.HTTP.Types.Header import _to_bytes  #30 (line in Coconut source)
 from prelude.Network.HTTP.Types.Header import hContentType  #30 (line in Coconut source)
 from prelude.Network.HTTP.Types.Header import hCookie  #30 (line in Coconut source)
-from prelude.Network.HTTP.Types.Status import Status  #31 (line in Coconut source)
-from prelude.Network.HTTP.Types.URI import decodePath  #32 (line in Coconut source)
-from prelude.Network.HTTP.Types.URI import decodePathSegments  #32 (line in Coconut source)
-from prelude.Network.HTTP.Types.URI import encodePathSegments  #32 (line in Coconut source)
-from prelude.Network.HTTP.Types.URI import renderQuery  #32 (line in Coconut source)
-from prelude.Network.Wai import Application  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Network.Wai import KnownLength  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Network.Wai import Request  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Network.Wai import Response  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Network.Wai import ResponseReceived  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Network.Wai import defaultRequest  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Network.Wai import responseToStream  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Network.Wai import setRequestBodyChunks  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Web.Cookie import SetCookie  #43 (line in Coconut source)
-from prelude.Web.Cookie import parseSetCookie  #43 (line in Coconut source)
-from prelude.Web.Cookie import renderCookiesBS  #43 (line in Coconut source)
+from prelude.Network.HTTP.Types.Status import Status  #37 (line in Coconut source)
+from prelude.Network.HTTP.Types.URI import decodePath  #38 (line in Coconut source)
+from prelude.Network.HTTP.Types.URI import decodePathSegments  #38 (line in Coconut source)
+from prelude.Network.HTTP.Types.URI import encodePathSegments  #38 (line in Coconut source)
+from prelude.Network.HTTP.Types.URI import renderQuery  #38 (line in Coconut source)
+from prelude.Network.Wai import Application  # NOQA (re-exported)  #44 (line in Coconut source)
+from prelude.Network.Wai import KnownLength  # NOQA (re-exported)  #44 (line in Coconut source)
+from prelude.Network.Wai import Request  # NOQA (re-exported)  #44 (line in Coconut source)
+from prelude.Network.Wai import Response  # NOQA (re-exported)  #44 (line in Coconut source)
+from prelude.Network.Wai import ResponseReceived  # NOQA (re-exported)  #44 (line in Coconut source)
+from prelude.Network.Wai import defaultRequest  # NOQA (re-exported)  #44 (line in Coconut source)
+from prelude.Network.Wai import responseToStream  # NOQA (re-exported)  #44 (line in Coconut source)
+from prelude.Network.Wai import setRequestBodyChunks  # NOQA (re-exported)  #44 (line in Coconut source)
+from prelude.Web.Cookie import SetCookie  #54 (line in Coconut source)
+from prelude.Web.Cookie import parseSetCookie  #54 (line in Coconut source)
+from prelude.Web.Cookie import renderCookiesBS  #54 (line in Coconut source)
 
 
 #: type ClientCookies = Map ByteString SetCookie
-if TYPE_CHECKING:  #47 (line in Coconut source)
-    ClientCookies = _coconut.TypeAliasType("ClientCookies", 'T.Mapping[bytes, SetCookie]')  # type: _coconut.typing.TypeAlias  #47 (line in Coconut source)
-else:  #47 (line in Coconut source)
-    ClientCookies = _coconut_type_alias('ClientCookies', 'T.Mapping[bytes, SetCookie]', _coconut.globals())  #47 (line in Coconut source)
+if TYPE_CHECKING:  #58 (line in Coconut source)
+    ClientCookies = _coconut.TypeAliasType("ClientCookies", 'T.Mapping[bytes, SetCookie]')  # type: _coconut.typing.TypeAlias  #58 (line in Coconut source)
+else:  #58 (line in Coconut source)
+    ClientCookies = _coconut_type_alias('ClientCookies', 'T.Mapping[bytes, SetCookie]', _coconut.globals())  #58 (line in Coconut source)
 
 
 
-class _Env(_coconut.typing.NamedTuple("_Env", [("app", 'Application'), ("cookies", 'IORef[ClientCookies]')])):  #50 (line in Coconut source)
-    __slots__ = ()  #50 (line in Coconut source)
-    _coconut_is_data = True  #50 (line in Coconut source)
-    __match_args__ = ('app', 'cookies')  #50 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #50 (line in Coconut source)
-    def __eq__(self, other):  #50 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #50 (line in Coconut source)
-    def __hash__(self):  #50 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #50 (line in Coconut source)
-    if not TYPE_CHECKING:  #50 (line in Coconut source)
-        app: Application  #50 (line in Coconut source)
-        cookies: IORef[ClientCookies]  #50 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #50 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #50 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #50 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #50 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #50 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (app, cookies,) = _coconut.data_field_getters(2)  #50 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #50 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('app', 'cookies'))  #50 (line in Coconut source)
+class _Env(_coconut.typing.NamedTuple("_Env", [("app", 'Application'), ("cookies", 'IORef[ClientCookies]')])):  #61 (line in Coconut source)
+    __slots__ = ()  #61 (line in Coconut source)
+    _coconut_is_data = True  #61 (line in Coconut source)
+    __match_args__ = ('app', 'cookies')  #61 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #61 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #61 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #61 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #61 (line in Coconut source)
+    def __eq__(self, other):  #61 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #61 (line in Coconut source)
+    def __hash__(self):  #61 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #61 (line in Coconut source)
+    if not TYPE_CHECKING:  #61 (line in Coconut source)
+        app: Application  #61 (line in Coconut source)
+        cookies: IORef[ClientCookies]  #61 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #61 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #61 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #61 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #61 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #61 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (app, cookies,) = _coconut.data_field_getters(2)  #61 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #61 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('app', 'cookies'))  #61 (line in Coconut source)
 
 
 #: type Session = ReaderT Application (StateT ClientState IO)
 #: -- a ReaderT in Python too, but not over a StateT
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #55 (line in Coconut source)
-if TYPE_CHECKING:  #55 (line in Coconut source)
-    Session = _coconut.TypeAliasType("Session", 'ReaderT[_Env, IO, _coconut_typevar_A_0]', type_params=(_coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  #55 (line in Coconut source)
-else:  #55 (line in Coconut source)
-    Session = _coconut_type_alias('Session', 'ReaderT[_Env, IO, _coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #55 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #66 (line in Coconut source)
+if TYPE_CHECKING:  #66 (line in Coconut source)
+    Session = _coconut.TypeAliasType("Session", 'ReaderT[_Env, IO, _coconut_typevar_A_0]', type_params=(_coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  #66 (line in Coconut source)
+else:  #66 (line in Coconut source)
+    Session = _coconut_type_alias('Session', 'ReaderT[_Env, IO, _coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #66 (line in Coconut source)
 
 
 
-@_coconut_tco  #58 (line in Coconut source)
-def runSession(session: Session[T.Any], app: Application) -> IO[T.Any]:  #58 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def runSession(session: Session[T.Any], app: Application) -> IO[T.Any]:  #69 (line in Coconut source)
     """
     runSession :: Session a -> Application -> IO a
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(newIORef(frozendict()), (lambda cookies: runReaderT(session, _Env(app, cookies))))  #62 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(newIORef(frozendict()), (lambda cookies: runReaderT(session, _Env(app, cookies))))  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSession)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSession)  #69 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def withSession(app: Application, session: Session[T.Any]) -> IO[T.Any]:  #65 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
+def withSession(app: Application, session: Session[T.Any]) -> IO[T.Any]:  #76 (line in Coconut source)
     """
     withSession :: Application -> Session a -> IO a
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(runSession)(session, app)  #69 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return _coconut_tail_call_of(runSession)(session, app)  #80 (line in Coconut source)
 
 
 # Cookies:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSession)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSession)  #76 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #75 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #86 (line in Coconut source)
 
-@_coconut_tco  #75 (line in Coconut source)
-def _with_cookies(func: _coconut.typing.Callable[[IORef[ClientCookies]], IO[_coconut_typevar_A_1]]) -> Session[_coconut_typevar_A_1]:  #75 (line in Coconut source)
-    def _coconut_lambda_0(env: _Env):  #76 (line in Coconut source)
-        return env.cookies  #76 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"_Env": lambda: _Env})  #76 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def _with_cookies(func: _coconut.typing.Callable[[IORef[ClientCookies]], IO[_coconut_typevar_A_1]]) -> Session[_coconut_typevar_A_1]:  #86 (line in Coconut source)
+    def _coconut_lambda_0(env: _Env):  #87 (line in Coconut source)
+        return env.cookies  #87 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"_Env": lambda: _Env})  #87 (line in Coconut source)
 
 
 
-    return _coconut_tail_call_of((bind))(asks(_coconut_lambda_0), (lambda cookies: liftIO(func(cookies))))  #76 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(asks(_coconut_lambda_0), (lambda cookies: liftIO(func(cookies))))  #87 (line in Coconut source)
 
 
 #: getClientCookies :: Session ClientCookies
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_cookies)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_cookies)  #86 (line in Coconut source)
 
 
-getClientCookies: Session[ClientCookies] = _with_cookies(readIORef)  #80 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #80 (line in Coconut source)
+getClientCookies: Session[ClientCookies] = _with_cookies(readIORef)  #91 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #91 (line in Coconut source)
 
 
-@_coconut_tco  #83 (line in Coconut source)
-def modifyClientCookies(func: _coconut.typing.Callable[[ClientCookies], ClientCookies]) -> Session[Unit]:  #83 (line in Coconut source)
+@_coconut_tco  #94 (line in Coconut source)
+def modifyClientCookies(func: _coconut.typing.Callable[[ClientCookies], ClientCookies]) -> Session[Unit]:  #94 (line in Coconut source)
     """
     modifyClientCookies :: (ClientCookies -> ClientCookies) -> Session ()
-    """  #86 (line in Coconut source)
-    return _coconut_tail_call_of(_with_cookies)(_coconut_complex_partial(modifyIORef, {1: func}, 2, ()))  #87 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return _coconut_tail_call_of(_with_cookies)(_coconut_complex_partial(modifyIORef, {1: func}, 2, ()))  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyClientCookies)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyClientCookies)  #94 (line in Coconut source)
 
 
-@_coconut_tco  #90 (line in Coconut source)
-def setClientCookie(cookie: SetCookie) -> Session[Unit]:  #90 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def setClientCookie(cookie: SetCookie) -> Session[Unit]:  #101 (line in Coconut source)
     """
     setClientCookie :: SetCookie -> Session ()
-    """  #93 (line in Coconut source)
-    return _coconut_tail_call_of(modifyClientCookies)(lambda cookies: frozendict({**cookies, cookie.setCookieName: cookie}))  #94 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    return _coconut_tail_call_of(modifyClientCookies)(lambda cookies: frozendict({**cookies, cookie.setCookieName: cookie}))  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setClientCookie)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setClientCookie)  #101 (line in Coconut source)
 
 
-@_coconut_tco  #97 (line in Coconut source)
-def deleteClientCookie(name: bytes) -> Session[Unit]:  #97 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def deleteClientCookie(name: bytes) -> Session[Unit]:  #108 (line in Coconut source)
     """
     deleteClientCookie :: ByteString -> Session ()
-    """  #100 (line in Coconut source)
-    return _coconut_tail_call_of(modifyClientCookies)(lambda cookies: frozendict({other: cookie for other, cookie in cookies.items() if other != name}))  #101 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return _coconut_tail_call_of(modifyClientCookies)(  #112 (line in Coconut source)
+        lambda cookies: frozendict(  #113 (line in Coconut source)
+            {other: cookie for other, cookie in cookies.items() if other != name}))  #114 (line in Coconut source)
 
 
 # Requests:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteClientCookie)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteClientCookie)  #108 (line in Coconut source)
 
 
-class SRequest(_coconut.typing.NamedTuple("SRequest", [("simpleRequest", 'Request'), ("simpleRequestBody", 'bytes')])):  #107 (line in Coconut source)
+class SRequest(_coconut.typing.NamedTuple("SRequest", [("simpleRequest", 'Request'), ("simpleRequestBody", 'bytes')])):  #122 (line in Coconut source)
     """
     data SRequest = SRequest {simpleRequest :: Request, simpleRequestBody :: ByteString}
-    """  #110 (line in Coconut source)
+    """  #125 (line in Coconut source)
 
 
-    __slots__ = ()  #107 (line in Coconut source)
-    _coconut_is_data = True  #107 (line in Coconut source)
-    __match_args__ = ('simpleRequest', 'simpleRequestBody')  #107 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #107 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #107 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #107 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #107 (line in Coconut source)
-    def __eq__(self, other):  #107 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #107 (line in Coconut source)
-    def __hash__(self):  #107 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #107 (line in Coconut source)
-    if not TYPE_CHECKING:  #107 (line in Coconut source)
-        simpleRequest: Request  #107 (line in Coconut source)
-        simpleRequestBody: bytes  #107 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #107 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #107 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #107 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #107 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #107 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (simpleRequest, simpleRequestBody,) = _coconut.data_field_getters(2)  #107 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #107 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('simpleRequest', 'simpleRequestBody'))  #107 (line in Coconut source)
+    __slots__ = ()  #122 (line in Coconut source)
+    _coconut_is_data = True  #122 (line in Coconut source)
+    __match_args__ = ('simpleRequest', 'simpleRequestBody')  #122 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #122 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #122 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #122 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #122 (line in Coconut source)
+    def __eq__(self, other):  #122 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #122 (line in Coconut source)
+    def __hash__(self):  #122 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #122 (line in Coconut source)
+    if not TYPE_CHECKING:  #122 (line in Coconut source)
+        simpleRequest: Request  #122 (line in Coconut source)
+        simpleRequestBody: bytes  #122 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #122 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #122 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #122 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #122 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #122 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (simpleRequest, simpleRequestBody,) = _coconut.data_field_getters(2)  #122 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #122 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('simpleRequest', 'simpleRequestBody'))  #122 (line in Coconut source)
 
-class SResponse(_coconut.typing.NamedTuple("SResponse", [("simpleStatus", 'Status'), ("simpleHeaders", 'ResponseHeaders'), ("simpleBody", 'bytes')])):  #113 (line in Coconut source)
+class SResponse(_coconut.typing.NamedTuple("SResponse", [("simpleStatus", 'Status'), ("simpleHeaders", 'ResponseHeaders'), ("simpleBody", 'bytes')])):  #128 (line in Coconut source)
     """
     data SResponse = SResponse {simpleStatus :: Status, simpleHeaders :: ResponseHeaders, simpleBody :: ByteString}
-    """  #116 (line in Coconut source)
-    __slots__ = ()  #113 (line in Coconut source)
-    _coconut_is_data = True  #113 (line in Coconut source)
-    __match_args__ = ('simpleStatus', 'simpleHeaders', 'simpleBody')  #113 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #113 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #113 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #113 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #113 (line in Coconut source)
-    def __eq__(self, other):  #113 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #113 (line in Coconut source)
-    def __hash__(self):  #113 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #113 (line in Coconut source)
-    if not TYPE_CHECKING:  #113 (line in Coconut source)
-        simpleStatus: Status  #113 (line in Coconut source)
-        simpleHeaders: ResponseHeaders  #113 (line in Coconut source)
-        simpleBody: bytes  #113 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #113 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #113 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #113 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #113 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #113 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (simpleStatus, simpleHeaders, simpleBody,) = _coconut.data_field_getters(3)  #113 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #113 (line in Coconut source)
-    __record_syntax__ = True  #117 (line in Coconut source)
+    """  #131 (line in Coconut source)
+    __slots__ = ()  #128 (line in Coconut source)
+    _coconut_is_data = True  #128 (line in Coconut source)
+    __match_args__ = ('simpleStatus', 'simpleHeaders', 'simpleBody')  #128 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #128 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #128 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #128 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #128 (line in Coconut source)
+    def __eq__(self, other):  #128 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #128 (line in Coconut source)
+    def __hash__(self):  #128 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #128 (line in Coconut source)
+    if not TYPE_CHECKING:  #128 (line in Coconut source)
+        simpleStatus: Status  #128 (line in Coconut source)
+        simpleHeaders: ResponseHeaders  #128 (line in Coconut source)
+        simpleBody: bytes  #128 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #128 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #128 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #128 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #128 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #128 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (simpleStatus, simpleHeaders, simpleBody,) = _coconut.data_field_getters(3)  #128 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #128 (line in Coconut source)
+    __record_syntax__ = True  #132 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('simpleStatus', 'simpleHeaders', 'simpleBody'))  #117 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('simpleStatus', 'simpleHeaders', 'simpleBody'))  #132 (line in Coconut source)
 
-@_coconut_tco  #120 (line in Coconut source)
-def _record_response(ref: IORef[T.Any], res: Response) -> IO[ResponseReceived]:  #120 (line in Coconut source)
-    status, headers, with_body = responseToStream(res)  #121 (line in Coconut source)
-    pieces: T.List[bytes] = []  #122 (line in Coconut source)
-    write = lambda piece: IO(lambda: ident((), side_effect=lambda _: pieces.append(_built(piece))))  #123 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(with_body(lambda body: body(write, IO.__pure__(()))), (lambda _:  #124 (line in Coconut source)
-        ((bind)(writeIORef(ref, SResponse(status, headers, b"".join(pieces))), (lambda _: IO.__pure__(ResponseReceived()))))))  #125 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_record_response)  #120 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def _record_response(ref: IORef[T.Any], res: Response) -> IO[ResponseReceived]:  #135 (line in Coconut source)
+    status, headers, with_body = responseToStream(res)  #136 (line in Coconut source)
+    pieces: T.List[bytes] = []  #137 (line in Coconut source)
+    write = lambda piece: IO(lambda: ident((), side_effect=lambda _: pieces.append(_built(piece))))  #138 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(with_body(lambda body: body(write, IO.__pure__(()))), (lambda _: ((bind)(  #139 (line in Coconut source)
+        writeIORef(ref, SResponse(status, headers, b"".join(pieces))),  #140 (line in Coconut source)
+        (lambda _: IO.__pure__(ResponseReceived()))))))  #141 (line in Coconut source)
 
 
-@_coconut_tco  #129 (line in Coconut source)
-def _built(piece: T.Any) -> bytes:  #129 (line in Coconut source)
-    if (isinstance)(piece, bytes):  #129 (line in Coconut source)
-        return piece  #129 (line in Coconut source)
-    return _coconut_tail_call_of(toLazyByteString)(piece)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_record_response)  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_built)  #129 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
+def _built(piece: T.Any) -> bytes:  #145 (line in Coconut source)
+    if (isinstance)(piece, bytes):  #146 (line in Coconut source)
+        return piece  #146 (line in Coconut source)
+    return _coconut_tail_call_of(toLazyByteString)(piece)  #146 (line in Coconut source)
 
 
-@_coconut_tco  #132 (line in Coconut source)
-def _answer_of(app: Application, req: Request) -> IO[SResponse]:  #132 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(newIORef(None), (lambda ref: (bind)(app(req, _coconut_partial(_record_response, ref)), (lambda _: readIORef(ref)))))  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_built)  #145 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_answer_of)  #132 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
+def _answer_of(app: Application, req: Request) -> IO[SResponse]:  #150 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(newIORef(None),  #151 (line in Coconut source)
+        (lambda ref: (bind)(app(req, _coconut_partial(_record_response, ref)), (lambda _: readIORef(ref)))))  #152 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def _cookies_for(req: Request, now: T.Any, cookies: ClientCookies) -> Request:  #136 (line in Coconut source)
-    path = b"/" + "/".join(req.pathInfo).encode()  #137 (line in Coconut source)
-    is_sent = lambda cookie: (  #138 (line in Coconut source)
-        maybe(True, (_coconut_left_section(_coconut.operator.lt, now)), cookie.setCookieExpires) and maybe(True, path.startswith, cookie.setCookiePath))  #139 (line in Coconut source)
-    pairs = [(cookie.setCookieName, cookie.setCookieValue) for cookie in cookies.values() if is_sent(cookie)]  #141 (line in Coconut source)
-    if pairs:  #142 (line in Coconut source)
-        return _coconut_tail_call_of(req._replace)(requestHeaders=[(hCookie, renderCookiesBS(pairs)), *req.requestHeaders])  #142 (line in Coconut source)
-    return req  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_answer_of)  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cookies_for)  #136 (line in Coconut source)
+@_coconut_tco  #156 (line in Coconut source)
+def _cookies_for(req: Request, now: T.Any, cookies: ClientCookies) -> Request:  #156 (line in Coconut source)
+    path = b"/" + "/".join(req.pathInfo).encode()  #157 (line in Coconut source)
+    is_sent = lambda cookie: (  #158 (line in Coconut source)
+        maybe(True, (_coconut_left_section(_coconut.operator.lt, now)), cookie.setCookieExpires)  #159 (line in Coconut source)
+        and maybe(True, path.startswith, cookie.setCookiePath))  #160 (line in Coconut source)
+    pairs = [  #162 (line in Coconut source)
+        (cookie.setCookieName, cookie.setCookieValue)  #163 (line in Coconut source)
+        for cookie in cookies.values()  #164 (line in Coconut source)
+        if is_sent(cookie)]  #165 (line in Coconut source)
+    if pairs:  #171 (line in Coconut source)
+        return _coconut_tail_call_of(req._replace)(  #168 (line in Coconut source)
+                requestHeaders=[(hCookie, renderCookiesBS(pairs)), *req.requestHeaders])  #169 (line in Coconut source)
+    return req  #171 (line in Coconut source)
 
 
-@do  #145 (line in Coconut source)
-async def request(req: Request) -> Session[SResponse]:  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cookies_for)  #156 (line in Coconut source)
+
+
+@do  #176 (line in Coconut source)
+async def request(req: Request) -> Session[SResponse]:  #177 (line in Coconut source)
     """
     request :: Request -> Session SResponse
-    """  #149 (line in Coconut source)
-    def _coconut_lambda_1(env: _Env):  #150 (line in Coconut source)
-        return env.app  #150 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"_Env": lambda: _Env})  #150 (line in Coconut source)
+    """  #180 (line in Coconut source)
+    def _coconut_lambda_1(env: _Env):  #181 (line in Coconut source)
+        return env.app  #181 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"_Env": lambda: _Env})  #181 (line in Coconut source)
 
 
 
-    app = await asks(_coconut_lambda_1)  #150 (line in Coconut source)
-    cookies = await getClientCookies  #151 (line in Coconut source)
-    now = await liftIO(getCurrentTime)  #152 (line in Coconut source)
-    response = await liftIO(_answer_of(app, _cookies_for(req, now, cookies)))  #153 (line in Coconut source)
-    new = [parseSetCookie(value) for name, value in response.simpleHeaders if name == _SET_COOKIE]  #154 (line in Coconut source)
-    await modifyClientCookies(lambda old: frozendict({**old, **{cookie.setCookieName: cookie for cookie in new}}))  #155 (line in Coconut source)
-    return ReaderT.__pure__(response)  #156 (line in Coconut source)
+    app = await asks(_coconut_lambda_1)  #181 (line in Coconut source)
+    cookies = await getClientCookies  #182 (line in Coconut source)
+    now = await liftIO(getCurrentTime)  #183 (line in Coconut source)
+    response = await liftIO(_answer_of(app, _cookies_for(req, now, cookies)))  #184 (line in Coconut source)
+    new = [  #185 (line in Coconut source)
+        parseSetCookie(value)  #186 (line in Coconut source)
+        for name, value in response.simpleHeaders  #187 (line in Coconut source)
+        if name == _SET_COOKIE]  #188 (line in Coconut source)
+    await modifyClientCookies(  #190 (line in Coconut source)
+        lambda old: frozendict({**old, **{cookie.setCookieName: cookie for cookie in new}}))  #191 (line in Coconut source)
+    return ReaderT.__pure__(response)  #193 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(request)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(request)  #176 (line in Coconut source)
 
 
-_SET_COOKIE = mk(b"Set-Cookie")  #159 (line in Coconut source)
+_SET_COOKIE = mk(b"Set-Cookie")  #196 (line in Coconut source)
 
 
-@_coconut_tco  #162 (line in Coconut source)
-def srequest(req: SRequest) -> Session[SResponse]:  #162 (line in Coconut source)
+@_coconut_tco  #199 (line in Coconut source)
+def srequest(req: SRequest) -> Session[SResponse]:  #199 (line in Coconut source)
     """
     srequest :: SRequest -> Session SResponse
     -- request, with a body
-    """  #166 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(liftIO(newIORef(req.simpleRequestBody)), (lambda ref: (  #167 (line in Coconut source)
-        request(_with_length(req, setRequestBodyChunks(IO(lambda: _take_all(ref)), req.simpleRequest))))))  #168 (line in Coconut source)
+    """  #203 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(liftIO(newIORef(req.simpleRequestBody)), (lambda ref: (  #204 (line in Coconut source)
+        request(  #205 (line in Coconut source)
+            _with_length(  #206 (line in Coconut source)
+                req, setRequestBodyChunks(IO(lambda: _take_all(ref)), req.simpleRequest))))))  #207 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(srequest)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(srequest)  #199 (line in Coconut source)
 
 
-@_coconut_tco  #172 (line in Coconut source)
-def _with_length(req: SRequest, sent: Request) -> Request:  #172 (line in Coconut source)
-    """Saying how long the body is, as a server would, unless the request says already."""  #173 (line in Coconut source)
-    if (sent.requestBodyLength == KnownLength(0)):  #175 (line in Coconut source)
-        return _coconut_tail_call_of(sent._replace)(requestBodyLength=KnownLength(len(req.simpleRequestBody)))  #174 (line in Coconut source)
-    return sent  #176 (line in Coconut source)
+@_coconut_tco  #213 (line in Coconut source)
+def _with_length(req: SRequest, sent: Request) -> Request:  #213 (line in Coconut source)
+    """Saying how long the body is, as a server would, unless the request says already."""  #214 (line in Coconut source)
+    if (sent.requestBodyLength == KnownLength(0)):  #216 (line in Coconut source)
+        return _coconut_tail_call_of(sent._replace)(requestBodyLength=KnownLength(len(req.simpleRequestBody)))  #215 (line in Coconut source)
+    return sent  #217 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_length)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_length)  #213 (line in Coconut source)
 
 
-def _take_all(ref: IORef[bytes]) -> bytes:  #179 (line in Coconut source)
-    return ident(unIO(readIORef(ref)), side_effect=lambda _: unIO(writeIORef(ref, b"")))  #180 (line in Coconut source)
+def _take_all(ref: IORef[bytes]) -> bytes:  #220 (line in Coconut source)
+    return ident(unIO(readIORef(ref)), side_effect=lambda _: unIO(writeIORef(ref, b"")))  #221 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_take_all)  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_take_all)  #220 (line in Coconut source)
 
 
-@_coconut_tco  #183 (line in Coconut source)
-def setPath(req: Request, path: _coconut.typing.Union[bytes, str]) -> Request:  #183 (line in Coconut source)
+@_coconut_tco  #224 (line in Coconut source)
+def setPath(req: Request, path: _coconut.typing.Union[bytes, str]) -> Request:  #224 (line in Coconut source)
     """
     setPath :: Request -> ByteString -> Request
     -- the path, and the query that's after a question mark in it
-    """  #187 (line in Coconut source)
-    segments, query = decodePath(_to_bytes(path))  #188 (line in Coconut source)
-    return _coconut_tail_call_of(req._replace)(  #189 (line in Coconut source)
-        pathInfo=segments,  #190 (line in Coconut source)
-        rawPathInfo=toLazyByteString(encodePathSegments(segments)) or b"/",  #191 (line in Coconut source)
-        queryString=query,  #192 (line in Coconut source)
-        rawQueryString=renderQuery(True, query))  #193 (line in Coconut source)
+    """  #228 (line in Coconut source)
+    segments, query = decodePath(_to_bytes(path))  #229 (line in Coconut source)
+    return _coconut_tail_call_of(req._replace)(  #230 (line in Coconut source)
+        pathInfo=segments,  #231 (line in Coconut source)
+        rawPathInfo=toLazyByteString(encodePathSegments(segments)) or b"/",  #232 (line in Coconut source)
+        queryString=query,  #233 (line in Coconut source)
+        rawQueryString=renderQuery(True, query))  #234 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setPath)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setPath)  #224 (line in Coconut source)
 
 
-@_coconut_tco  #197 (line in Coconut source)
-def setRawPathInfo(req: Request, path: _coconut.typing.Union[bytes, str]) -> Request:  #197 (line in Coconut source)
+@_coconut_tco  #238 (line in Coconut source)
+def setRawPathInfo(req: Request, path: _coconut.typing.Union[bytes, str]) -> Request:  #238 (line in Coconut source)
     """
     setRawPathInfo :: Request -> ByteString -> Request
-    """  #200 (line in Coconut source)
-    return _coconut_tail_call_of(req._replace)(rawPathInfo=_to_bytes(path), pathInfo=decodePathSegments(_to_bytes(path)))  #201 (line in Coconut source)
+    """  #241 (line in Coconut source)
+    return _coconut_tail_call_of(req._replace)(  #242 (line in Coconut source)
+        rawPathInfo=_to_bytes(path), pathInfo=decodePathSegments(_to_bytes(path)))  #243 (line in Coconut source)
 
 
 # Assertions:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRawPathInfo)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRawPathInfo)  #238 (line in Coconut source)
 
 
-@_coconut_tco  #207 (line in Coconut source)
-def _assert(ok: bool, message: _coconut.typing.Callable[[], str]) -> Session[Unit]:  #207 (line in Coconut source)
-    return _coconut_tail_call_of(liftIO)(IO.__pure__(()) if ok else _HUnit.assertFailure(message()))  #208 (line in Coconut source)
+@_coconut_tco  #250 (line in Coconut source)
+def _assert(ok: bool, message: _coconut.typing.Callable[[], str]) -> Session[Unit]:  #250 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)(IO.__pure__(()) if ok else _HUnit.assertFailure(message()))  #251 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_assert)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_assert)  #250 (line in Coconut source)
 
 
-@_coconut_tco  #211 (line in Coconut source)
-def assertStatus(code: int, res: SResponse) -> Session[Unit]:  #211 (line in Coconut source)
+@_coconut_tco  #254 (line in Coconut source)
+def assertStatus(code: int, res: SResponse) -> Session[Unit]:  #254 (line in Coconut source)
     """
     assertStatus :: HasCallStack => Int -> SResponse -> Session ()
-    """  #214 (line in Coconut source)
-    _coconut_where_actual_0 = res.simpleStatus.statusCode  #216 (line in Coconut source)
+    """  #257 (line in Coconut source)
+    _coconut_where_actual_0 = res.simpleStatus.statusCode  #259 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_assert)(code == _coconut_where_actual_0, lambda: f"Expected status code {code}, but received {_coconut_where_actual_0}")  #215 (line in Coconut source)
+    return _coconut_tail_call_of(_assert)(code == _coconut_where_actual_0, lambda: f"Expected status code {code}, but received {_coconut_where_actual_0}")  #258 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertStatus)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertStatus)  #254 (line in Coconut source)
 
 
-@_coconut_tco  #219 (line in Coconut source)
-def assertContentType(content_type: _coconut.typing.Union[bytes, str], res: SResponse) -> Session[Unit]:  #219 (line in Coconut source)
+@_coconut_tco  #262 (line in Coconut source)
+def assertContentType(content_type: _coconut.typing.Union[bytes, str], res: SResponse) -> Session[Unit]:  #262 (line in Coconut source)
     """
     assertContentType :: HasCallStack => ByteString -> SResponse -> Session ()
     -- (whatever's after a semicolon in either of them doesn't count)
-    """  #223 (line in Coconut source)
-    _coconut_case_match_to_0 = lookup(hContentType, res.simpleHeaders)  #224 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #225 (line in Coconut source)
-    if TYPE_CHECKING:  #225 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #225 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #225 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #225 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #225 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #225 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #225 (line in Coconut source)
-        return _coconut_tail_call_of(_assert)(False, lambda: f"Expected content type {_to_bytes(content_type)}, but no content type provided")  #225 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #226 (line in Coconut source)
-        if TYPE_CHECKING:  #226 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #226 (line in Coconut source)
-            _coconut_match_set_name_actual = _coconut_sentinel  #226 (line in Coconut source)
-            actual = _coconut_sentinel  #226 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #226 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #226 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #226 (line in Coconut source)
-                _coconut_match_set_name_actual = _coconut_match_temp_1[0]  #226 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #226 (line in Coconut source)
-        if _coconut_case_match_check_0:  #226 (line in Coconut source)
-            actual = _coconut_match_set_name_actual  #226 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #226 (line in Coconut source)
-            return _coconut_tail_call_of(_assert)(  #226 (line in Coconut source)
-                _to_bytes(content_type).split(b";")[0] == actual.split(b";")[0],  #227 (line in Coconut source)
-                lambda: f"Expected content type {_to_bytes(content_type)}, but received {actual}")  #228 (line in Coconut source)
+    """  #266 (line in Coconut source)
+    _coconut_case_match_to_0 = lookup(hContentType, res.simpleHeaders)  #267 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #268 (line in Coconut source)
+    if TYPE_CHECKING:  #268 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #268 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #268 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #268 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #268 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #268 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #268 (line in Coconut source)
+        return _coconut_tail_call_of(_assert)(False, lambda: f"Expected content type {_to_bytes(content_type)}, but no content type provided")  #268 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #269 (line in Coconut source)
+        if TYPE_CHECKING:  #269 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #269 (line in Coconut source)
+            _coconut_match_set_name_actual = _coconut_sentinel  #269 (line in Coconut source)
+            actual = _coconut_sentinel  #269 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #269 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #269 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #269 (line in Coconut source)
+                _coconut_match_set_name_actual = _coconut_match_temp_1[0]  #269 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #269 (line in Coconut source)
+        if _coconut_case_match_check_0:  #269 (line in Coconut source)
+            actual = _coconut_match_set_name_actual  #269 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #269 (line in Coconut source)
+            return _coconut_tail_call_of(_assert)(  #269 (line in Coconut source)
+                _to_bytes(content_type).split(b";")[0] == actual.split(b";")[0],  #270 (line in Coconut source)
+                lambda: f"Expected content type {_to_bytes(content_type)}, but received {actual}")  #271 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #224 (line in Coconut source)
-        if TYPE_CHECKING:  #224 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #224 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #224 (line in Coconut source)
-                _coconut.match_already_handled()  #224 (line in Coconut source)
-            else:  #224 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #224 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #224 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #267 (line in Coconut source)
+        if TYPE_CHECKING:  #267 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #267 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #267 (line in Coconut source)
+                _coconut.match_already_handled()  #267 (line in Coconut source)
+            else:  #267 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #267 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #267 (line in Coconut source)
 
-    raise _coconut_MatchError('match lookup(hContentType, res.simpleHeaders):', _coconut_case_match_to_0)  #224 (line in Coconut source)
+    raise _coconut_MatchError('match lookup(hContentType, res.simpleHeaders):', _coconut_case_match_to_0)  #267 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertContentType)  #219 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertContentType)  #262 (line in Coconut source)
 
 
-@_coconut_tco  #232 (line in Coconut source)
-def assertBody(body: bytes, res: SResponse) -> Session[Unit]:  #232 (line in Coconut source)
+@_coconut_tco  #275 (line in Coconut source)
+def assertBody(body: bytes, res: SResponse) -> Session[Unit]:  #275 (line in Coconut source)
     """
     assertBody :: HasCallStack => ByteString -> SResponse -> Session ()
-    """  #235 (line in Coconut source)
-    return _coconut_tail_call_of(_assert)(body == res.simpleBody, lambda: f"Expected response body {body}, but received {res.simpleBody}")  #236 (line in Coconut source)
+    """  #278 (line in Coconut source)
+    return _coconut_tail_call_of(_assert)(  #279 (line in Coconut source)
+        body == res.simpleBody,  #280 (line in Coconut source)
+        lambda: f"Expected response body {body}, but received {res.simpleBody}")  #281 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertBody)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertBody)  #275 (line in Coconut source)
 
 
-@_coconut_tco  #239 (line in Coconut source)
-def assertBodyContains(piece: bytes, res: SResponse) -> Session[Unit]:  #239 (line in Coconut source)
+@_coconut_tco  #285 (line in Coconut source)
+def assertBodyContains(piece: bytes, res: SResponse) -> Session[Unit]:  #285 (line in Coconut source)
     """
     assertBodyContains :: HasCallStack => ByteString -> SResponse -> Session ()
-    """  #242 (line in Coconut source)
-    return _coconut_tail_call_of(_assert)(piece in res.simpleBody, lambda: f"Expected response body to contain {piece}, but received {res.simpleBody}")  #243 (line in Coconut source)
+    """  #288 (line in Coconut source)
+    return _coconut_tail_call_of(_assert)(  #289 (line in Coconut source)
+        piece in res.simpleBody,  #290 (line in Coconut source)
+        lambda: f"Expected response body to contain {piece}, but received {res.simpleBody}")  #291 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertBodyContains)  #239 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertBodyContains)  #285 (line in Coconut source)
 
 
-@_coconut_tco  #246 (line in Coconut source)
-def assertHeader(name: T.Any, value: bytes, res: SResponse) -> Session[Unit]:  #246 (line in Coconut source)
+@_coconut_tco  #295 (line in Coconut source)
+def assertHeader(name: T.Any, value: bytes, res: SResponse) -> Session[Unit]:  #295 (line in Coconut source)
     """
     assertHeader :: HasCallStack => CI ByteString -> ByteString -> SResponse -> Session ()
-    """  #249 (line in Coconut source)
-    _coconut_case_match_to_1 = lookup(_header_name(name), res.simpleHeaders)  #250 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #251 (line in Coconut source)
-    if TYPE_CHECKING:  #251 (line in Coconut source)
-        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #251 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Nothing):  #251 (line in Coconut source)
-        _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #251 (line in Coconut source)
-        if _coconut_match_temp_2 is not None:  #251 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #251 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #251 (line in Coconut source)
-        return _coconut_tail_call_of(_assert)(False, lambda: f"Expected header {name} to be {value}, but it was not present")  #251 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #252 (line in Coconut source)
-        if TYPE_CHECKING:  #252 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #252 (line in Coconut source)
-            _coconut_match_set_name_actual = _coconut_sentinel  #252 (line in Coconut source)
-            actual = _coconut_sentinel  #252 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, Just):  #252 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #252 (line in Coconut source)
-            if _coconut_match_temp_3 is not None:  #252 (line in Coconut source)
-                _coconut_match_set_name_actual = _coconut_match_temp_3[0]  #252 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #252 (line in Coconut source)
-        if _coconut_case_match_check_1:  #252 (line in Coconut source)
-            actual = _coconut_match_set_name_actual  #252 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #252 (line in Coconut source)
-            return _coconut_tail_call_of(_assert)(actual == value, lambda: f"Expected header {name} to be {value}, but received {actual}")  #252 (line in Coconut source)
+    """  #298 (line in Coconut source)
+    _coconut_case_match_to_1 = lookup(_header_name(name), res.simpleHeaders)  #299 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #300 (line in Coconut source)
+    if TYPE_CHECKING:  #300 (line in Coconut source)
+        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #300 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Nothing):  #300 (line in Coconut source)
+        _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #300 (line in Coconut source)
+        if _coconut_match_temp_2 is not None:  #300 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #300 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #300 (line in Coconut source)
+        return _coconut_tail_call_of(_assert)(False, lambda: f"Expected header {name} to be {value}, but it was not present")  #300 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #301 (line in Coconut source)
+        if TYPE_CHECKING:  #301 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #301 (line in Coconut source)
+            _coconut_match_set_name_actual = _coconut_sentinel  #301 (line in Coconut source)
+            actual = _coconut_sentinel  #301 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, Just):  #301 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #301 (line in Coconut source)
+            if _coconut_match_temp_3 is not None:  #301 (line in Coconut source)
+                _coconut_match_set_name_actual = _coconut_match_temp_3[0]  #301 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #301 (line in Coconut source)
+        if _coconut_case_match_check_1:  #301 (line in Coconut source)
+            actual = _coconut_match_set_name_actual  #301 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #301 (line in Coconut source)
+            return _coconut_tail_call_of(_assert)(actual == value, lambda: f"Expected header {name} to be {value}, but received {actual}")  #301 (line in Coconut source)
 
 
-    if _coconut_case_match_check_1 is False:  #250 (line in Coconut source)
-        if TYPE_CHECKING:  #250 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #250 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #250 (line in Coconut source)
-                _coconut.match_already_handled()  #250 (line in Coconut source)
-            else:  #250 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_1)  #250 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_1)  #250 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #299 (line in Coconut source)
+        if TYPE_CHECKING:  #299 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #299 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #299 (line in Coconut source)
+                _coconut.match_already_handled()  #299 (line in Coconut source)
+            else:  #299 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_1)  #299 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_1)  #299 (line in Coconut source)
 
-    raise _coconut_MatchError('match lookup(_header_name(name), res.simpleHeaders):', _coconut_case_match_to_1)  #250 (line in Coconut source)
+    raise _coconut_MatchError('match lookup(_header_name(name), res.simpleHeaders):', _coconut_case_match_to_1)  #299 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertHeader)  #246 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertHeader)  #295 (line in Coconut source)
 
 
-@_coconut_tco  #255 (line in Coconut source)
-def assertNoHeader(name: T.Any, res: SResponse) -> Session[Unit]:  #255 (line in Coconut source)
+@_coconut_tco  #304 (line in Coconut source)
+def assertNoHeader(name: T.Any, res: SResponse) -> Session[Unit]:  #304 (line in Coconut source)
     """
     assertNoHeader :: HasCallStack => CI ByteString -> SResponse -> Session ()
-    """  #258 (line in Coconut source)
-    _coconut_case_match_to_2 = lookup(_header_name(name), res.simpleHeaders)  #259 (line in Coconut source)
-    _coconut_case_match_check_2 = False  # type: _coconut.bool  #260 (line in Coconut source)
-    if TYPE_CHECKING:  #260 (line in Coconut source)
-        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #260 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_2, Nothing):  #260 (line in Coconut source)
-        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #260 (line in Coconut source)
-        if _coconut_match_temp_4 is not None:  #260 (line in Coconut source)
-            _coconut_case_match_check_2 = True  #260 (line in Coconut source)
-    if _coconut_case_match_check_2 is True:  #260 (line in Coconut source)
-        return _coconut_tail_call_of(_assert)(True, lambda: "")  #260 (line in Coconut source)
-    if _coconut_case_match_check_2 is False:  #261 (line in Coconut source)
-        if TYPE_CHECKING:  #261 (line in Coconut source)
-            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #261 (line in Coconut source)
-            _coconut_match_set_name_actual = _coconut_sentinel  #261 (line in Coconut source)
-            actual = _coconut_sentinel  #261 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_2, Just):  #261 (line in Coconut source)
-            _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #261 (line in Coconut source)
-            if _coconut_match_temp_5 is not None:  #261 (line in Coconut source)
-                _coconut_match_set_name_actual = _coconut_match_temp_5[0]  #261 (line in Coconut source)
-                _coconut_case_match_check_2 = True  #261 (line in Coconut source)
-        if _coconut_case_match_check_2:  #261 (line in Coconut source)
-            actual = _coconut_match_set_name_actual  #261 (line in Coconut source)
-        if _coconut_case_match_check_2 is True:  #261 (line in Coconut source)
-            return _coconut_tail_call_of(_assert)(False, lambda: f"Unexpected header {name} containing {actual}")  #261 (line in Coconut source)
+    """  #307 (line in Coconut source)
+    _coconut_case_match_to_2 = lookup(_header_name(name), res.simpleHeaders)  #308 (line in Coconut source)
+    _coconut_case_match_check_2 = False  # type: _coconut.bool  #309 (line in Coconut source)
+    if TYPE_CHECKING:  #309 (line in Coconut source)
+        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #309 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_2, Nothing):  #309 (line in Coconut source)
+        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #309 (line in Coconut source)
+        if _coconut_match_temp_4 is not None:  #309 (line in Coconut source)
+            _coconut_case_match_check_2 = True  #309 (line in Coconut source)
+    if _coconut_case_match_check_2 is True:  #309 (line in Coconut source)
+        return _coconut_tail_call_of(_assert)(True, lambda: "")  #309 (line in Coconut source)
+    if _coconut_case_match_check_2 is False:  #310 (line in Coconut source)
+        if TYPE_CHECKING:  #310 (line in Coconut source)
+            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #310 (line in Coconut source)
+            _coconut_match_set_name_actual = _coconut_sentinel  #310 (line in Coconut source)
+            actual = _coconut_sentinel  #310 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_2, Just):  #310 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #310 (line in Coconut source)
+            if _coconut_match_temp_5 is not None:  #310 (line in Coconut source)
+                _coconut_match_set_name_actual = _coconut_match_temp_5[0]  #310 (line in Coconut source)
+                _coconut_case_match_check_2 = True  #310 (line in Coconut source)
+        if _coconut_case_match_check_2:  #310 (line in Coconut source)
+            actual = _coconut_match_set_name_actual  #310 (line in Coconut source)
+        if _coconut_case_match_check_2 is True:  #310 (line in Coconut source)
+            return _coconut_tail_call_of(_assert)(False, lambda: f"Unexpected header {name} containing {actual}")  #310 (line in Coconut source)
 
 
-    if _coconut_case_match_check_2 is False:  #259 (line in Coconut source)
-        if TYPE_CHECKING:  #259 (line in Coconut source)
-            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #259 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #259 (line in Coconut source)
-                _coconut.match_already_handled()  #259 (line in Coconut source)
-            else:  #259 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_2)  #259 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_2)  #259 (line in Coconut source)
+    if _coconut_case_match_check_2 is False:  #308 (line in Coconut source)
+        if TYPE_CHECKING:  #308 (line in Coconut source)
+            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #308 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #308 (line in Coconut source)
+                _coconut.match_already_handled()  #308 (line in Coconut source)
+            else:  #308 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_2)  #308 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_2)  #308 (line in Coconut source)
 
-    raise _coconut_MatchError('match lookup(_header_name(name), res.simpleHeaders):', _coconut_case_match_to_2)  #259 (line in Coconut source)
+    raise _coconut_MatchError('match lookup(_header_name(name), res.simpleHeaders):', _coconut_case_match_to_2)  #308 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertNoHeader)  #255 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertNoHeader)  #304 (line in Coconut source)
 
 
-@_coconut_tco  #264 (line in Coconut source)
-def assertClientCookieExists(message: str, name: bytes) -> Session[Unit]:  #264 (line in Coconut source)
+@_coconut_tco  #313 (line in Coconut source)
+def assertClientCookieExists(message: str, name: bytes) -> Session[Unit]:  #313 (line in Coconut source)
     """
     assertClientCookieExists :: HasCallStack => String -> ByteString -> Session ()
-    """  #267 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(getClientCookies, (lambda cookies: _assert(name in cookies, lambda: message)))  #268 (line in Coconut source)
+    """  #316 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(getClientCookies, (lambda cookies: _assert(name in cookies, lambda: message)))  #317 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertClientCookieExists)  #264 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertClientCookieExists)  #313 (line in Coconut source)
 
 
-@_coconut_tco  #271 (line in Coconut source)
-def assertNoClientCookieExists(message: str, name: bytes) -> Session[Unit]:  #271 (line in Coconut source)
+@_coconut_tco  #320 (line in Coconut source)
+def assertNoClientCookieExists(message: str, name: bytes) -> Session[Unit]:  #320 (line in Coconut source)
     """
     assertNoClientCookieExists :: HasCallStack => String -> ByteString -> Session ()
-    """  #274 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(getClientCookies, (lambda cookies: _assert(name not in cookies, lambda: message)))  #275 (line in Coconut source)
+    """  #323 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(getClientCookies, (lambda cookies: _assert(name not in cookies, lambda: message)))  #324 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertNoClientCookieExists)  #271 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertNoClientCookieExists)  #320 (line in Coconut source)
 
 
-@_coconut_tco  #278 (line in Coconut source)
-def assertClientCookieValue(message: str, name: bytes, value: bytes) -> Session[Unit]:  #278 (line in Coconut source)
+@_coconut_tco  #327 (line in Coconut source)
+def assertClientCookieValue(message: str, name: bytes, value: bytes) -> Session[Unit]:  #327 (line in Coconut source)
     """
     assertClientCookieValue :: HasCallStack => String -> ByteString -> ByteString -> Session ()
-    """  #281 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(getClientCookies, (lambda cookies: _assert(  #282 (line in Coconut source)
-        name in cookies and cookies[name].setCookieValue == value, lambda: message)))  #283 (line in Coconut source)
+    """  #330 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(getClientCookies, (lambda cookies: _assert(  #331 (line in Coconut source)
+        name in cookies and cookies[name].setCookieValue == value, lambda: message)))  #332 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertClientCookieValue)  #278 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertClientCookieValue)  #327 (line in Coconut source)
 
 
-__all__ = [  #287 (line in Coconut source)
-    "runSession",  #288 (line in Coconut source)
-    "withSession",  #289 (line in Coconut source)
-    "getClientCookies",  #290 (line in Coconut source)
-    "modifyClientCookies",  #291 (line in Coconut source)
-    "setClientCookie",  #292 (line in Coconut source)
-    "deleteClientCookie",  #293 (line in Coconut source)
-    "SRequest",  #294 (line in Coconut source)
-    "SResponse",  #295 (line in Coconut source)
-    "srequest",  #296 (line in Coconut source)
-    "setPath",  #297 (line in Coconut source)
-    "setRawPathInfo",  #298 (line in Coconut source)
-    "assertStatus",  #299 (line in Coconut source)
-    "assertContentType",  #300 (line in Coconut source)
-    "assertBody",  #301 (line in Coconut source)
-    "assertBodyContains",  #302 (line in Coconut source)
-    "assertHeader",  #303 (line in Coconut source)
-    "assertNoHeader",  #304 (line in Coconut source)
-    "assertClientCookieExists",  #305 (line in Coconut source)
-    "assertNoClientCookieExists",  #306 (line in Coconut source)
-    "assertClientCookieValue",  #307 (line in Coconut source)
-    "ClientCookies",  #308 (line in Coconut source)
-    "Session",  #309 (line in Coconut source)
-    "defaultRequest"]  #310 (line in Coconut source)
+__all__ = [  #336 (line in Coconut source)
+    "runSession",  #337 (line in Coconut source)
+    "withSession",  #338 (line in Coconut source)
+    "getClientCookies",  #339 (line in Coconut source)
+    "modifyClientCookies",  #340 (line in Coconut source)
+    "setClientCookie",  #341 (line in Coconut source)
+    "deleteClientCookie",  #342 (line in Coconut source)
+    "SRequest",  #343 (line in Coconut source)
+    "SResponse",  #344 (line in Coconut source)
+    "srequest",  #345 (line in Coconut source)
+    "setPath",  #346 (line in Coconut source)
+    "setRawPathInfo",  #347 (line in Coconut source)
+    "assertStatus",  #348 (line in Coconut source)
+    "assertContentType",  #349 (line in Coconut source)
+    "assertBody",  #350 (line in Coconut source)
+    "assertBodyContains",  #351 (line in Coconut source)
+    "assertHeader",  #352 (line in Coconut source)
+    "assertNoHeader",  #353 (line in Coconut source)
+    "assertClientCookieExists",  #354 (line in Coconut source)
+    "assertNoClientCookieExists",  #355 (line in Coconut source)
+    "assertClientCookieValue",  #356 (line in Coconut source)
+    "ClientCookies",  #357 (line in Coconut source)
+    "Session",  #358 (line in Coconut source)
+    "defaultRequest"]  #359 (line in Coconut source)

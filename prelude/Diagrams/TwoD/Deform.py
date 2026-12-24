@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x804402e5
+# __coconut_hash__ = 0x177d464
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Deform.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -106,4 +106,5 @@ facingX = Deformation(lambda p: P(V2(p.unP.x, p.unP.y / p.unP.x)))  #23 (line in
 facingY = Deformation(lambda p: P(V2(p.unP.x / p.unP.y, p.unP.y)))  #24 (line in Coconut source)
 
 
-__all__ = ["parallelX0", "perspectiveX1", "parallelY0", "perspectiveY1", "facingX", "facingY"]  #27 (line in Coconut source)
+__all__ = [  #27 (line in Coconut source)
+    "parallelX0", "perspectiveX1", "parallelY0", "perspectiveY1", "facingX", "facingY"]  #28 (line in Coconut source)

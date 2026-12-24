@@ -58,7 +58,9 @@ data PQueue[K, A](entries: T.Any):
 
     def __contains__(self, x: T.Any) -> bool = x in [*self]
 
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` PQueue and self.assocs() == other.assocs()
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` PQueue and self.assocs() == other.assocs()
+    )
 
     def __lt__(self, other: T.Any) -> bool = self.assocs() < other.assocs()
 
@@ -73,10 +75,18 @@ data PQueue[K, A](entries: T.Any):
     @staticmethod
     def __mempty__() -> PQueue[T.Any, T.Any] = empty
 
-    def __mappend__[K2, B](self, other: PQueue[K2, B]) -> PQueue[K | K2, A | B] = union_(self, other)
+    def __mappend__[K2, B](
+        self,
+        other: PQueue[K2, B],
+    ) -> PQueue[K | K2, A | B] = union_(self, other)
 
     def __fmap__[B](self, func: A -> B) -> PQueue[K, B] =
-        PQueue(F.fmap_((def (entry: T.Any) => _Entry(entry.key, func(entry.value))), self.entries))
+        PQueue(
+            F.fmap_(
+                (def (entry: T.Any) => _Entry(entry.key, func(entry.value))),
+                self.entries,
+            )
+        )
 
 
 case def _next:
@@ -86,7 +96,9 @@ case def _next:
     case(q) = (least, PQueue(F.append(before, after))) where:
         prio = F.measure(q.entries)
         least = (prio.key, prio.value)
-        before, first_and_after = F.split(p => p `isinstance` _Prio_ and p.key <= prio.key, q.entries)
+        before, first_and_after = F.split(
+            p => p `isinstance` _Prio_ and p.key <= prio.key, q.entries
+        )
         after = (
             first_and_after
             |> F.viewl

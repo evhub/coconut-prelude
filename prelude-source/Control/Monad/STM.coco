@@ -24,8 +24,18 @@ from prelude.base.types import Unit
 from prelude.base.classes import Monadic, asActionOf, seqM, bind
 from prelude.base.trampoline import Bind, drive
 from prelude.base.io import IO
-from prelude.Control.Exception import NestedAtomically, BlockedIndefinitelyOnSTM, _handled_type
-from prelude.base.masking import MaskingState, _masked, _masking_state, _wait_on, _with_mask
+from prelude.Control.Exception import (
+    NestedAtomically,
+    BlockedIndefinitelyOnSTM,
+    _handled_type,
+)
+from prelude.base.masking import (
+    MaskingState,
+    _masked,
+    _masking_state,
+    _wait_on,
+    _with_mask,
+)
 
 
 class _Retry(Exception):
@@ -160,7 +170,10 @@ def _wait_for_change(reads: T.Dict[TVar, int]) -> None:
             BlockedIndefinitelyOnSTM,
         )
     finally:
-        consume(setattr(tvar, "_waiters", tuple(w for w in tvar._waiters if w is not waiter)) for tvar in reads)
+        consume(
+            setattr(tvar, "_waiters", tuple(w for w in tvar._waiters if w is not waiter))
+            for tvar in reads
+        )
 
 
 def _attempt(stm: T.Any, state: MaskingState) -> T.Any:

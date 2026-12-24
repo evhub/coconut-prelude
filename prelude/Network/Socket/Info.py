@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf930c4cb
+# __coconut_hash__ = 0x48a4019e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Network/Socket/Info.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -485,226 +485,236 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #94 (l
 
 
 @_coconut_tco  #97 (line in Coconut source)
-def getAddrInfo(hints: Maybe[AddrInfo], host: Maybe[HostName], service: Maybe[ServiceName]) -> IO[_coconut.typing.Sequence[AddrInfo]]:  #97 (line in Coconut source)
+def getAddrInfo(  #97 (line in Coconut source)
+    hints: Maybe[AddrInfo],  #98 (line in Coconut source)
+    host: Maybe[HostName],  #99 (line in Coconut source)
+    service: Maybe[ServiceName]  #100 (line in Coconut source)
+    ) -> IO[_coconut.typing.Sequence[AddrInfo]]:  #101 (line in Coconut source)
     """
     getAddrInfo :: Maybe AddrInfo -> Maybe HostName -> Maybe ServiceName -> IO [AddrInfo]
     -- the addresses of a service ("http" or "80") at a host, the best first.
     --  There's always one, or an exception. Without a host, it's this one, or
     --  any address of it with AI_PASSIVE
-    """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _addresses(hints, _or_none(host), _or_none(service)))  #104 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _addresses(hints, _or_none(host), _or_none(service)))  #108 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAddrInfo)  #97 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #107 (line in Coconut source)
-    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #107 (line in Coconut source)
-    def _or_none(x: Maybe[_coconut_typevar_A_0]) -> _coconut.typing.Optional[_coconut_typevar_A_0]:  #107 (line in Coconut source)
+if TYPE_CHECKING:  #111 (line in Coconut source)
+    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #111 (line in Coconut source)
+    def _or_none(x: Maybe[_coconut_typevar_A_0]) -> _coconut.typing.Optional[_coconut_typevar_A_0]:  #111 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #107 (line in Coconut source)
-            if _coconut.isinstance(x, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(x, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #107 (line in Coconut source)
-                pass  #107 (line in Coconut source)
-            else:  #107 (line in Coconut source)
-                _coconut.match_must_be_total(x)  #107 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #109 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #110 (line in Coconut source)
-        if _coconut.isinstance(x, Just):  #109 (line in Coconut source)
-            _coconut_case_x_0 = _coconut.fields_of(Just)(x)[0]  #109 (line in Coconut source)
-            return _coconut_case_x_0  #109 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #110 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_0):  #110 (line in Coconut source)
-            return None  #110 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #107 (line in Coconut source)
-else:  #107 (line in Coconut source)
-    @_coconut_match_params('1 x')  #107 (line in Coconut source)
-    def _or_none(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #107 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #107 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #107 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #107 (line in Coconut source)
-        if not _coconut_match_check_0:  #109 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #109 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #109 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Just):  #109 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #109 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #109 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #109 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #109 (line in Coconut source)
-                            _coconut_match_check_0 = True  #109 (line in Coconut source)
-            if _coconut_match_check_0:  #109 (line in Coconut source)
-                x = _coconut_match_set_name_x  #109 (line in Coconut source)
-
-                return x  #109 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #110 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #110 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #110 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #110 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #110 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #110 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #110 (line in Coconut source)
-                            _coconut_match_check_0 = True  #110 (line in Coconut source)
-            if _coconut_match_check_0:  #110 (line in Coconut source)
-
-                return None  #110 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #111 (line in Coconut source)
+            if _coconut.isinstance(x, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(x, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #111 (line in Coconut source)
+                pass  #111 (line in Coconut source)
+            else:  #111 (line in Coconut source)
+                _coconut.match_must_be_total(x)  #111 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #113 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #114 (line in Coconut source)
+        if _coconut.isinstance(x, Just):  #113 (line in Coconut source)
+            _coconut_case_x_0 = _coconut.fields_of(Just)(x)[0]  #113 (line in Coconut source)
+            return _coconut_case_x_0  #113 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #114 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_0):  #114 (line in Coconut source)
+            return None  #114 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #111 (line in Coconut source)
+else:  #111 (line in Coconut source)
+    @_coconut_match_params('1 x')  #111 (line in Coconut source)
+    def _or_none(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #111 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #107 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _or_none[A]:', _coconut_match_args, _coconut_match_kwargs)  #107 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #111 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #111 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #111 (line in Coconut source)
+        if not _coconut_match_check_0:  #113 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #113 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #113 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Just):  #113 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #113 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #113 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #113 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #113 (line in Coconut source)
+                            _coconut_match_check_0 = True  #113 (line in Coconut source)
+            if _coconut_match_check_0:  #113 (line in Coconut source)
+                x = _coconut_match_set_name_x  #113 (line in Coconut source)
+
+                return x  #113 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #114 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #114 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #114 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #114 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #114 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #114 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #114 (line in Coconut source)
+                            _coconut_match_check_0 = True  #114 (line in Coconut source)
+            if _coconut_match_check_0:  #114 (line in Coconut source)
+
+                return None  #114 (line in Coconut source)
 
 
 
-
-@_coconut_tco  #113 (line in Coconut source)
-def _addresses(hints: Maybe[AddrInfo], host: _coconut.typing.Optional[str], service: _coconut.typing.Optional[str]) -> _coconut.typing.Sequence[AddrInfo]:  #113 (line in Coconut source)
-    _coconut_case_match_to_0 = hints  #114 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #115 (line in Coconut source)
-    if TYPE_CHECKING:  #115 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #115 (line in Coconut source)
-        _coconut_match_set_name_h = _coconut_sentinel  #115 (line in Coconut source)
-        h = _coconut_sentinel  #115 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #115 (line in Coconut source)
-        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #115 (line in Coconut source)
-        if _coconut_match_temp_4 is not None:  #115 (line in Coconut source)
-            _coconut_match_set_name_h = _coconut_match_temp_4[0]  #115 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #115 (line in Coconut source)
-    if _coconut_case_match_check_0:  #115 (line in Coconut source)
-        h = _coconut_match_set_name_h  #115 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #115 (line in Coconut source)
-        return _coconut_tail_call_of(_looked_up)(h, host, service)  #116 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #117 (line in Coconut source)
-        if TYPE_CHECKING:  #117 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #117 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #117 (line in Coconut source)
-            _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #117 (line in Coconut source)
-            if _coconut_match_temp_5 is not None:  #117 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #117 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #117 (line in Coconut source)
-            return _coconut_tail_call_of(_looked_up)(defaultHints, host, service)  #118 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #111 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _or_none[A]:', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #114 (line in Coconut source)
-        if TYPE_CHECKING:  #114 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #114 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #114 (line in Coconut source)
-                _coconut.match_already_handled()  #114 (line in Coconut source)
-            else:  #114 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #114 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #114 (line in Coconut source)
-            try: assert not _coconut.isinstance(hints, (_coconut.unhandled_data_type(Just, 1)[0] or Just, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing))  #114 (line in Coconut source)
-            finally: pass  #114 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_addresses)  #113 (line in Coconut source)
 
 
-def _looked_up(hints: AddrInfo, host: _coconut.typing.Optional[str], service: _coconut.typing.Optional[str]) -> _coconut.typing.Sequence[AddrInfo]:  #121 (line in Coconut source)
-    found = _socket.getaddrinfo(  #122 (line in Coconut source)
-        host,  #123 (line in Coconut source)
-        service,  #124 (line in Coconut source)
-        hints.addrFamily.number,  #125 (line in Coconut source)
-        hints.addrSocketType.number,  #126 (line in Coconut source)
-        hints.addrProtocol,  #127 (line in Coconut source)
-        _bits(hints.addrFlags))  #128 (line in Coconut source)
-    return [  #130 (line in Coconut source)
-        AddrInfo(  #131 (line in Coconut source)
-            hints.addrFlags, Family(int(family)), SocketType(int(kind)), protocol, _from_python(address),  #132 (line in Coconut source)
-            Just(name) if name else nothing)  #133 (line in Coconut source)
-        for family, kind, protocol, name, address in found]  #135 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def _addresses(hints: Maybe[AddrInfo], host: _coconut.typing.Optional[str], service: _coconut.typing.Optional[str]) -> _coconut.typing.Sequence[AddrInfo]:  #117 (line in Coconut source)
+    _coconut_case_match_to_0 = hints  #118 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #119 (line in Coconut source)
+    if TYPE_CHECKING:  #119 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #119 (line in Coconut source)
+        _coconut_match_set_name_h = _coconut_sentinel  #119 (line in Coconut source)
+        h = _coconut_sentinel  #119 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #119 (line in Coconut source)
+        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #119 (line in Coconut source)
+        if _coconut_match_temp_4 is not None:  #119 (line in Coconut source)
+            _coconut_match_set_name_h = _coconut_match_temp_4[0]  #119 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #119 (line in Coconut source)
+    if _coconut_case_match_check_0:  #119 (line in Coconut source)
+        h = _coconut_match_set_name_h  #119 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #119 (line in Coconut source)
+        return _coconut_tail_call_of(_looked_up)(h, host, service)  #120 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #121 (line in Coconut source)
+        if TYPE_CHECKING:  #121 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #121 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #121 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #121 (line in Coconut source)
+            if _coconut_match_temp_5 is not None:  #121 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #121 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #121 (line in Coconut source)
+            return _coconut_tail_call_of(_looked_up)(defaultHints, host, service)  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_looked_up)  #121 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #118 (line in Coconut source)
+        if TYPE_CHECKING:  #118 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #118 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #118 (line in Coconut source)
+                _coconut.match_already_handled()  #118 (line in Coconut source)
+            else:  #118 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #118 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #118 (line in Coconut source)
+            try: assert not _coconut.isinstance(hints, (_coconut.unhandled_data_type(Just, 1)[0] or Just, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing))  #118 (line in Coconut source)
+            finally: pass  #118 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_addresses)  #117 (line in Coconut source)
 
 
-@_coconut_tco  #139 (line in Coconut source)
-def getNameInfo(  #139 (line in Coconut source)
-    flags: _coconut.typing.Sequence[NameInfoFlag], want_host: bool, want_service: bool, address: SockAddr,  #140 (line in Coconut source)
-    ) -> IO[(_coconut.typing.Tuple[Maybe[HostName], Maybe[ServiceName]])]:  #141 (line in Coconut source)
+def _looked_up(hints: AddrInfo, host: _coconut.typing.Optional[str], service: _coconut.typing.Optional[str]) -> _coconut.typing.Sequence[AddrInfo]:  #125 (line in Coconut source)
+    found = _socket.getaddrinfo(  #126 (line in Coconut source)
+        host,  #127 (line in Coconut source)
+        service,  #128 (line in Coconut source)
+        hints.addrFamily.number,  #129 (line in Coconut source)
+        hints.addrSocketType.number,  #130 (line in Coconut source)
+        hints.addrProtocol,  #131 (line in Coconut source)
+        _bits(hints.addrFlags))  #132 (line in Coconut source)
+    return [  #134 (line in Coconut source)
+        AddrInfo(  #135 (line in Coconut source)
+            hints.addrFlags,  #136 (line in Coconut source)
+            Family(int(family)),  #137 (line in Coconut source)
+            SocketType(int(kind)),  #138 (line in Coconut source)
+            protocol,  #139 (line in Coconut source)
+            _from_python(address),  #140 (line in Coconut source)
+            Just(name) if name else nothing)  #141 (line in Coconut source)
+        for family, kind, protocol, name, address in found]  #143 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_looked_up)  #125 (line in Coconut source)
+
+
+@_coconut_tco  #147 (line in Coconut source)
+def getNameInfo(  #147 (line in Coconut source)
+    flags: _coconut.typing.Sequence[NameInfoFlag], want_host: bool, want_service: bool, address: SockAddr  #148 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[Maybe[HostName], Maybe[ServiceName]])]:  #149 (line in Coconut source)
     """
     getNameInfo :: [NameInfoFlag] -> Bool -> Bool -> SockAddr -> IO (Maybe HostName, Maybe ServiceName)
     -- the names of an address's host and service, or their numbers if they
     --  have none; whether each is wanted is said first
-    """  #146 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _names(_bits(flags), want_host, want_service, address))  #147 (line in Coconut source)
+    """  #154 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _names(_bits(flags), want_host, want_service, address))  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getNameInfo)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getNameInfo)  #147 (line in Coconut source)
 
 
-def _names(flags: int, want_host: bool, want_service: bool, address: SockAddr) -> (_coconut.typing.Tuple[Maybe[str], Maybe[str]]):  #150 (line in Coconut source)
+def _names(flags: int, want_host: bool, want_service: bool, address: SockAddr) -> (_coconut.typing.Tuple[Maybe[str], Maybe[str]]):  #158 (line in Coconut source)
 # (without looking up what isn't wanted)
-    skipped = (0 if want_host else _socket.NI_NUMERICHOST) | (0 if want_service else _socket.NI_NUMERICSERV)  #152 (line in Coconut source)
-    host, service = _socket.getnameinfo(_to_python(address), flags | skipped)  #153 (line in Coconut source)
-    return (Just(host) if want_host else nothing, Just(service) if want_service else nothing)  #154 (line in Coconut source)
+    skipped = (0 if want_host else _socket.NI_NUMERICHOST) | (  #160 (line in Coconut source)
+        0 if want_service else _socket.NI_NUMERICSERV)  #161 (line in Coconut source)
+    host, service = _socket.getnameinfo(_to_python(address), flags | skipped)  #163 (line in Coconut source)
+    return (  #164 (line in Coconut source)
+        Just(host) if want_host else nothing, Just(service) if want_service else nothing)  #165 (line in Coconut source)
 
 
 #: getHostName :: IO HostName
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_names)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_names)  #158 (line in Coconut source)
 
 
-getHostName: IO[HostName] = IO(_socket.gethostname)  #158 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #158 (line in Coconut source)
+getHostName: IO[HostName] = IO(_socket.gethostname)  #170 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #170 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #161 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #173 (line in Coconut source)
 
-def _found(look: _coconut.typing.Callable[[], _coconut_typevar_A_1]) -> Maybe[_coconut_typevar_A_1]:  #161 (line in Coconut source)
-    try:  #162 (line in Coconut source)
-        return Just(look())  #163 (line in Coconut source)
-    except (OSError, OverflowError):  #164 (line in Coconut source)
-        return nothing  #165 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_found)  #161 (line in Coconut source)
+def _found(look: _coconut.typing.Callable[[], _coconut_typevar_A_1]) -> Maybe[_coconut_typevar_A_1]:  #173 (line in Coconut source)
+    try:  #174 (line in Coconut source)
+        return Just(look())  #175 (line in Coconut source)
+    except (OSError, OverflowError):  #176 (line in Coconut source)
+        return nothing  #177 (line in Coconut source)
 
 
-@_coconut_tco  #168 (line in Coconut source)
-def ifNameToIndex(name: str) -> IO[Maybe[int]]:  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_found)  #173 (line in Coconut source)
+
+
+@_coconut_tco  #180 (line in Coconut source)
+def ifNameToIndex(name: str) -> IO[Maybe[int]]:  #180 (line in Coconut source)
     """
     ifNameToIndex :: String -> IO (Maybe Int)
     -- the number of a network interface, for an address's scope
-    """  #172 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _found(lambda: _socket.if_nametoindex(name)))  #173 (line in Coconut source)
+    """  #184 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _found(lambda: _socket.if_nametoindex(name)))  #185 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifNameToIndex)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifNameToIndex)  #180 (line in Coconut source)
 
 
-@_coconut_tco  #176 (line in Coconut source)
-def ifIndexToName(index: int) -> IO[Maybe[str]]:  #176 (line in Coconut source)
+@_coconut_tco  #188 (line in Coconut source)
+def ifIndexToName(index: int) -> IO[Maybe[str]]:  #188 (line in Coconut source)
     """
     ifIndexToName :: Int -> IO (Maybe String)
-    """  #179 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _found(lambda: _socket.if_indextoname(index)))  #180 (line in Coconut source)
+    """  #191 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _found(lambda: _socket.if_indextoname(index)))  #192 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifIndexToName)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifIndexToName)  #188 (line in Coconut source)
 
 
-__all__ = [  #183 (line in Coconut source)
-    "AddrInfoFlag",  #184 (line in Coconut source)
-    "AI_ADDRCONFIG",  #185 (line in Coconut source)
-    "AI_ALL",  #186 (line in Coconut source)
-    "AI_CANONNAME",  #187 (line in Coconut source)
-    "AI_NUMERICHOST",  #188 (line in Coconut source)
-    "AI_NUMERICSERV",  #189 (line in Coconut source)
-    "AI_PASSIVE",  #190 (line in Coconut source)
-    "AI_V4MAPPED",  #191 (line in Coconut source)
-    "NameInfoFlag",  #192 (line in Coconut source)
-    "NI_DGRAM",  #193 (line in Coconut source)
-    "NI_NAMEREQD",  #194 (line in Coconut source)
-    "NI_NOFQDN",  #195 (line in Coconut source)
-    "NI_NUMERICHOST",  #196 (line in Coconut source)
-    "NI_NUMERICSERV",  #197 (line in Coconut source)
-    "addrInfoFlagImplemented",  #198 (line in Coconut source)
-    "AddrInfo",  #199 (line in Coconut source)
-    "defaultHints",  #200 (line in Coconut source)
-    "getAddrInfo",  #201 (line in Coconut source)
-    "getNameInfo",  #202 (line in Coconut source)
-    "getHostName",  #203 (line in Coconut source)
-    "ifNameToIndex",  #204 (line in Coconut source)
-    "ifIndexToName"]  #205 (line in Coconut source)
+__all__ = [  #195 (line in Coconut source)
+    "AddrInfoFlag",  #196 (line in Coconut source)
+    "AI_ADDRCONFIG",  #197 (line in Coconut source)
+    "AI_ALL",  #198 (line in Coconut source)
+    "AI_CANONNAME",  #199 (line in Coconut source)
+    "AI_NUMERICHOST",  #200 (line in Coconut source)
+    "AI_NUMERICSERV",  #201 (line in Coconut source)
+    "AI_PASSIVE",  #202 (line in Coconut source)
+    "AI_V4MAPPED",  #203 (line in Coconut source)
+    "NameInfoFlag",  #204 (line in Coconut source)
+    "NI_DGRAM",  #205 (line in Coconut source)
+    "NI_NAMEREQD",  #206 (line in Coconut source)
+    "NI_NOFQDN",  #207 (line in Coconut source)
+    "NI_NUMERICHOST",  #208 (line in Coconut source)
+    "NI_NUMERICSERV",  #209 (line in Coconut source)
+    "addrInfoFlagImplemented",  #210 (line in Coconut source)
+    "AddrInfo",  #211 (line in Coconut source)
+    "defaultHints",  #212 (line in Coconut source)
+    "getAddrInfo",  #213 (line in Coconut source)
+    "getNameInfo",  #214 (line in Coconut source)
+    "getHostName",  #215 (line in Coconut source)
+    "ifNameToIndex",  #216 (line in Coconut source)
+    "ifIndexToName"]  #217 (line in Coconut source)

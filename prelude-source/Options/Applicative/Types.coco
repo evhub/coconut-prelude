@@ -49,7 +49,9 @@ union ParseError:
         @staticmethod
         def __mempty__() -> ParseError = UnknownError()
 
-        def __mappend__(self, other: ParseError) -> ParseError = self if other `isinstance` UnknownError else other
+        def __mappend__(self, other: ParseError) -> ParseError = (
+            self if other `isinstance` UnknownError else other
+        )
 
 
 # Readers:
@@ -79,7 +81,9 @@ data ReadM[A](run: str -> Either[ParseError, A]) from Monadic[A]:
     def __alt__[B](self, other: ReadM[B]) -> ReadM[A | B]:
         second = T.cast(T.Any, other `asTypeOf` self)
         return ReadM(
-            s => self.run(s) |> either$(err => second.run(s) |> either$(err.__mappend__ ..> Left, Right), Right)
+            s => self.run(s) |> either$(
+                err => second.run(s) |> either$(err.__mappend__ ..> Left, Right), Right
+            )
         )
 
 
@@ -112,7 +116,9 @@ data Completer(runCompleter: str -> IO[T.List[str]]):
     def __mempty__() -> Completer = noCompleter
 
     def __mappend__(self, other: Completer) -> Completer = Completer(
-        word => self.runCompleter(word) `bind` (xs => other.runCompleter(word) |> fmap$((xs+.)))
+        word => self.runCompleter(word) `bind` (
+            xs => other.runCompleter(word) |> fmap$((xs+.))
+        )
     )
 
 
@@ -135,7 +141,12 @@ union OptReader:
     -- what an option does: reads an argument, is a flag, or is a positional
     --  argument or a set of commands (with the title of its group, if any)
     """
-    data OptionReader(names: T.Tuple[str, ...], reader: ReadM, completer: Completer, no_arg_error: str -> ParseError)
+    data OptionReader(
+        names: T.Tuple[str, ...],
+        reader: ReadM,
+        completer: Completer,
+        no_arg_error: str -> ParseError,
+    )
     data FlagReader(names: T.Tuple[str, ...], active: T.Any)
     data ArgReader(reader: ReadM, completer: Completer)
     data CmdReader(group: str?, commands: T.Tuple[(str; ParserInfo), ...])
@@ -208,7 +219,9 @@ union Parser[A]:
 
         def __ap__(self, other: T.Any) -> Parser = Mult(self, other `asTypeOf` self)
 
-        def __alt__[B](self, other: Parser[B]) -> Parser[A | B] = Alt(self, other `asTypeOf` self)
+        def __alt__[B](self, other: Parser[B]) -> Parser[A | B] = Alt(
+            self, other `asTypeOf` self
+        )
 
         def __many__(self) -> Parser[T.List[A]] = Many(self, (), False, None)
 
@@ -246,7 +259,9 @@ data ParserInfo[A](
     """
 
     def __fmap__[B](self, func: A -> B) -> ParserInfo[B] =
-        T.cast(T.Any, self._replace(infoParser=T.cast(T.Any, Mapped(func, self.infoParser))))
+        T.cast(
+            T.Any, self._replace(infoParser=T.cast(T.Any, Mapped(func, self.infoParser)))
+        )
 
 
 union Backtracking:
@@ -327,7 +342,10 @@ union ParserResult[A]:
             func(self.value) if self `isinstance` Success else self
 
 
-def overFailure(func: ParserHelp -> ParserHelp, result: ParserResult[T.Any]) -> ParserResult[T.Any] =
+def overFailure(
+    func: ParserHelp -> ParserHelp,
+    result: ParserResult[T.Any],
+) -> ParserResult[T.Any] =
     """
     overFailure :: (ParserHelp -> ParserHelp) -> ParserResult a -> ParserResult a
     """

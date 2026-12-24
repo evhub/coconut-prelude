@@ -75,7 +75,8 @@ type Database = MVar[Connection]
 
 def createTable(conn: Connection) -> IO[Unit] =
     execute_(
-        conn, "CREATE TABLE IF NOT EXISTS links (id INTEGER PRIMARY KEY, url TEXT NOT NULL, visits INTEGER NOT NULL)"
+        conn,
+        "CREATE TABLE IF NOT EXISTS links (id INTEGER PRIMARY KEY, url TEXT NOT NULL, visits INTEGER NOT NULL)",
     )
 
 
@@ -89,11 +90,15 @@ async def addLink(url: str, conn: Connection) -> IO[Link]:
 @do
 async def visitLink(key: int, conn: Connection) -> IO[Maybe[Link]]:
     await execute(conn, "UPDATE links SET visits = visits + 1 WHERE id = ?", (key,))
-    found = await query(Link, conn, "SELECT id, url, visits FROM links WHERE id = ?", (key,))
+    found = await query(
+        Link, conn, "SELECT id, url, visits FROM links WHERE id = ?", (key,)
+    )
     return pure(listToMaybe(found))
 
 
-def allLinks(conn: Connection) -> IO[Link[]] = query_(Link, conn, "SELECT id, url, visits FROM links ORDER BY id")
+def allLinks(conn: Connection) -> IO[Link[]] = query_(
+    Link, conn, "SELECT id, url, visits FROM links ORDER BY id"
+)
 
 
 # The page:
@@ -105,7 +110,8 @@ def page(links: Link[]) -> Html[Unit] =
         body_(
             h1_("Links"),
             ul_(*(
-                li_(a_([href_(f"/{link.id}")], link.url), f" ({link.visits} visits)") for link in links
+                li_(a_([href_(f"/{link.id}")], link.url), f" ({link.visits} visits)")
+                for link in links
             )),
             form_(
                 [method_("post"), action_("/")],
@@ -144,7 +150,11 @@ async def create(db: Database) -> ActionM[Unit]:
 async def visit(db: Database) -> ActionM[Unit]:
     key = await pathParam("id", int)
     found = await liftIO(withMVar(db, visitLink$(key)))
-    return maybe(raiseStatus(status404, "There's no such link."), link => redirect(link.url), found)
+    return maybe(
+        raiseStatus(status404, "There's no such link."),
+        link => redirect(link.url),
+        found,
+    )
 
 
 @do

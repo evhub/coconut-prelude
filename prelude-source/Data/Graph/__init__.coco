@@ -10,7 +10,15 @@ import typing as T
 from prelude.base.classes import \fmap
 from prelude.base.foldable import traverse
 from prelude.base.types import Maybe, Unit, Just, nothing
-from prelude.Data.Array import Array, accumArray, bounds, indices, assocs, index, listArray
+from prelude.Data.Array import (
+    Array,
+    accumArray,
+    bounds,
+    indices,
+    assocs,
+    index,
+    listArray,
+)
 from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.Data.Tree import Node, Tree, Forest, rootLabel, subForest, foldTree, \flatten, preorder, postorder  # NOQA (re-exported)
 
@@ -141,8 +149,14 @@ def graphFromEdges[N, K](
     table = sorted(entries, key=(entry => entry[1])) |> tuple  # type: ignore
     vertex_of = {key: v for v, (_, key, _) in enumerate(table)}
     bnds = (0, len(table) - 1)
-    graph = listArray(bnds, [[vertex_of[k] for k in ks if k in vertex_of] for _, _, ks in table])
-    return graph, table.__getitem__, (k => Just(vertex_of[k]) if k in vertex_of else nothing)
+    graph = listArray(
+        bnds, [[vertex_of[k] for k in ks if k in vertex_of] for _, _, ks in table]
+    )
+    return (
+        graph,
+        table.__getitem__,
+        (k => Just(vertex_of[k]) if k in vertex_of else nothing),
+    )
 
 
 def graphFromEdges_[N, K](entries: (N; K; T.List[K])$[]) -> (Array[T.List[int]]; int -> (N; K; T.List[K])) =
@@ -195,12 +209,21 @@ case def _dfs:
         root = next((r for r in roots if r not in visited), None)
         (
             _unpairs(forest) if root is None
-            else _dfs(g, _visit(visited, root), roots, ((root, iter(index(g, root)), ()), ()), forest)
+            else _dfs(
+                g,
+                _visit(visited, root),
+                roots,
+                ((root, iter(index(g, root)), ()), ()),
+                forest,
+            )
         )
     case(g, visited, roots, ((v, todo, children), rest) as path, forest) =
         w = next((u for u in todo if u not in visited), None)
         (
-            _dfs(g, _visit(visited, w), roots, ((w, iter(index(g, w)), ()), path), forest) if w is not None
+            _dfs(
+                g, _visit(visited, w), roots, ((w, iter(index(g, w)), ()), path), forest
+            )
+            if w is not None
             else _finished(g, visited, roots, Node(v, _unpairs(children)), rest, forest)
         )
 
@@ -212,7 +235,9 @@ case def _finished:
     ]
     case(g, visited, roots, tree, ((u, todo, siblings), outer), forest) =
         _dfs(g, visited, roots, ((u, todo, (tree, siblings)), outer), forest)
-    case(g, visited, roots, tree, (), forest) = _dfs(g, visited, roots, (), (tree, forest))
+    case(g, visited, roots, tree, (), forest) = _dfs(
+        g, visited, roots, (), (tree, forest)
+    )
 
 
 def dfs(g: Array[T.List[int]], roots: int$[]) -> T.List[Node[int]] =
@@ -274,7 +299,10 @@ def bcc(g: Array[T.List[int]]) -> T.List[Node[T.List[int]]] =
         for _, vs, comps in map(foldTree$(_bicomponents$(g, number)), root.subForest)
     ] where:
         forest = dff(g)
-        number = {t.rootLabel: n for n, t in enumerate(t for root in forest for t in preorder(root))}
+        number = {
+            t.rootLabel: n
+            for n, t in enumerate(t for root in forest for t in preorder(root))
+        }
 
 
 #: how far up the search tree a subtree's edges reach, the vertices of it
@@ -282,10 +310,19 @@ def bcc(g: Array[T.List[int]]) -> T.List[Node[T.List[int]]] =
 type _Bicomp = (int; T.List[int]; T.List[Node[T.List[int]]])
 
 
-def _bicomponents(g: Array[T.List[int]], number: T.Dict[int, int], v: int, children: T.List[_Bicomp]) -> _Bicomp =
+def _bicomponents(
+    g: Array[T.List[int]],
+    number: T.Dict[int, int],
+    v: int,
+    children: T.List[_Bicomp],
+) -> _Bicomp =
     (low, [v] + above, below) where:
         here = number[v]
-        low = min([here] + [number[w] for w in index(g, v)] + [child_low for child_low, _, _ in children])
+        low = min(
+            [here]
+            + [number[w] for w in index(g, v)]
+            + [child_low for child_low, _, _ in children]
+        )
         above = [w for child_low, ws, _ in children if child_low < here for w in ws]
         below = [
             comp

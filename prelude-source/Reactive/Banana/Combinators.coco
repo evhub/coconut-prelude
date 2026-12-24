@@ -58,7 +58,11 @@ def unionWith[A](func: (A, A) -> A, one: Event[A], other: Event[A]) -> Event[A] 
 
 
 def mergeWith[A, B, C](
-    this: A -> C, that: B -> C, these: (A, B) -> C, one: Event[A], other: Event[B],
+    this: A -> C,
+    that: B -> C,
+    these: (A, B) -> C,
+    one: Event[A],
+    other: Event[B],
 ) -> Event[C] =
     """
     mergeWith :: (a -> c) -> (b -> c) -> (a -> b -> c) -> Event a -> Event b -> Event c
@@ -68,7 +72,13 @@ def mergeWith[A, B, C](
 
 
 case def _merging[A, B, C]:
-    type(this: A -> C, that: B -> C, these: (A, B) -> C, x: Maybe[A], y: Maybe[B]) -> Maybe[C]
+    type(
+        this: A -> C,
+        that: B -> C,
+        these: (A, B) -> C,
+        x: Maybe[A],
+        y: Maybe[B],
+    ) -> Maybe[C]
     case(_, _, these, Just(x), Just(y)) = Just(these(x, y))
     case(this, _, _, Just(x), _) = Just(this(x))
     case(_, that, _, _, Just(y)) = Just(that(y))
@@ -169,7 +179,9 @@ def accumE[A](initial: A, event: Event[A -> A]) -> Moment[Event[A]]:
     """
 
     def accumulating(step: Step) -> Event[A]:
-        accumulated: Event[A] = Event(now => event.at(now).__fmap__(func => func(latch.value)))
+        accumulated: Event[A] = Event(
+            now => event.at(now).__fmap__(func => func(latch.value))
+        )
         latch = Latch(initial, accumulated.at)
         step.network.remember(latch)
         return accumulated
@@ -192,7 +204,9 @@ async def mapAccum[S, A](initial: S, event: Event[S -> (A; S)]) -> Moment[(Event
     """
     mapAccum :: MonadMoment m => acc -> Event (acc -> (x, acc)) -> m (Event x, Behavior acc)
     """
-    pairs = await accumE((T.cast(T.Any, None), initial), event.__fmap__(func => pair => func(pair[1])))
+    pairs = await accumE(
+        (T.cast(T.Any, None), initial), event.__fmap__(func => pair => func(pair[1]))
+    )
     state = await stepper(initial, pairs.__fmap__(pair => pair[1]))
     return Moment.__pure__((pairs.__fmap__(pair => pair[0]), state))
 
@@ -247,7 +261,8 @@ def switchB[A](behavior: Behavior[A], event: Event[Behavior[A]]) -> Moment[Behav
     -- behavior until event first occurs, and from then on the last of its values
     """
     newLatch(behavior, event.at) |> fmap$(latch => Behavior(
-        step => latch.value.at(step), unionWith((new, _) => new, event, Event(step => latch.value.changed.at(step))),
+        step => latch.value.at(step),
+        unionWith((new, _) => new, event, Event(step => latch.value.changed.at(step))),
     ))
 
 
@@ -264,7 +279,10 @@ async def once[A](event: Event[A]) -> Moment[Event[A]]:
 # Running:
 
 
-def interpret[A, B](func: Event[A] -> Moment[Event[B]], inputs: Maybe[A][]) -> IO[T.List[Maybe[B]]]:
+def interpret[A, B](
+    func: Event[A] -> Moment[Event[B]],
+    inputs: Maybe[A][],
+) -> IO[T.List[Maybe[B]]]:
     """
     interpret :: (Event a -> Moment (Event b)) -> [Maybe a] -> IO [Maybe b]
     -- what comes out of an event for each thing that comes in (or doesn't), for testing
@@ -273,10 +291,17 @@ def interpret[A, B](func: Event[A] -> Moment[Event[B]], inputs: Maybe[A][]) -> I
     def interpreting() -> T.List[Maybe[B]]:
         network = Network()
         source = object()
-        incoming: Event[A] = Event(step => Just(step.inputs[source]) if source in step.inputs else nothing)
-        result, _ = network.advance({}, step => unIO(runMoment(asMoment(func(incoming)), step)))
+        incoming: Event[A] = Event(
+            step => Just(step.inputs[source]) if source in step.inputs else nothing
+        )
+        result, _ = network.advance(
+            {}, step => unIO(runMoment(asMoment(func(incoming)), step))
+        )
         return [
-            network.advance({source: x.x}, result.at)[0] if x `isinstance` Just else nothing for x in inputs
+            network.advance({source: x.x}, result.at)[0]
+            if x `isinstance` Just
+            else nothing
+            for x in inputs
         ]
 
     return IO(interpreting)

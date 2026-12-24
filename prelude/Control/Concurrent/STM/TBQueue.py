@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x27b91fb8
+# __coconut_hash__ = 0xddfd1e59
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TBQueue.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -107,253 +107,255 @@ from prelude.Control.Monad.STM import readTVar  #11 (line in Coconut source)
 from prelude.Control.Monad.STM import writeTVar  #11 (line in Coconut source)
 from prelude.Control.Monad.STM import modifyTVar  #11 (line in Coconut source)
 from prelude.Control.Monad.STM import check  #11 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TQueue import TQueue  #12 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TQueue import newTQueue  #12 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TQueue import writeTQueue  #12 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TQueue import readTQueue  #12 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TQueue import tryReadTQueue  #12 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TQueue import flushTQueue  #12 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TQueue import peekTQueue  #12 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TQueue import tryPeekTQueue  #12 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TQueue import unGetTQueue  #12 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TQueue import isEmptyTQueue  #12 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TQueue import TQueue  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TQueue import newTQueue  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TQueue import writeTQueue  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TQueue import readTQueue  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TQueue import tryReadTQueue  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TQueue import flushTQueue  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TQueue import peekTQueue  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TQueue import tryPeekTQueue  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TQueue import unGetTQueue  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TQueue import isEmptyTQueue  #20 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #26 (line in Coconut source)
-if TYPE_CHECKING:  #26 (line in Coconut source)
-    class _coconut_data_fields_TBQueue(_coconut.typing.Tuple['TQueue', 'TVar', 'int'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #26 (line in Coconut source)
-        __match_args__ = ('queue', 'size', 'capacity')  #26 (line in Coconut source)
-        def __new__(cls, queue: 'TQueue', size: 'TVar', capacity: 'int') -> 'TBQueue[_coconut.typing.Any]':  #26 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #26 (line in Coconut source)
-        @_coconut.property  #26 (line in Coconut source)
-        def queue(self) -> 'TQueue':  #26 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #26 (line in Coconut source)
-        @_coconut.property  #26 (line in Coconut source)
-        def size(self) -> 'TVar':  #26 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #26 (line in Coconut source)
-        @_coconut.property  #26 (line in Coconut source)
-        def capacity(self) -> 'int':  #26 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #26 (line in Coconut source)
-else:  #26 (line in Coconut source)
-    class _coconut_data_fields_TBQueue(_coconut.typing.NamedTuple("TBQueue", [("queue", 'TQueue'), ("size", 'TVar'), ("capacity", 'int')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #26 (line in Coconut source)
-        __slots__ = ()  #26 (line in Coconut source)
-class TBQueue(_coconut_data_fields_TBQueue[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #26 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #34 (line in Coconut source)
+if TYPE_CHECKING:  #34 (line in Coconut source)
+    class _coconut_data_fields_TBQueue(_coconut.typing.Tuple['TQueue', 'TVar', 'int'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #34 (line in Coconut source)
+        __match_args__ = ('queue', 'size', 'capacity')  #34 (line in Coconut source)
+        def __new__(cls, queue: 'TQueue', size: 'TVar', capacity: 'int') -> 'TBQueue[_coconut.typing.Any]':  #34 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #34 (line in Coconut source)
+        @_coconut.property  #34 (line in Coconut source)
+        def queue(self) -> 'TQueue':  #34 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #34 (line in Coconut source)
+        @_coconut.property  #34 (line in Coconut source)
+        def size(self) -> 'TVar':  #34 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #34 (line in Coconut source)
+        @_coconut.property  #34 (line in Coconut source)
+        def capacity(self) -> 'int':  #34 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #34 (line in Coconut source)
+else:  #34 (line in Coconut source)
+    class _coconut_data_fields_TBQueue(_coconut.typing.NamedTuple("TBQueue", [("queue", 'TQueue'), ("size", 'TVar'), ("capacity", 'int')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #34 (line in Coconut source)
+        __slots__ = ()  #34 (line in Coconut source)
+class TBQueue(_coconut_data_fields_TBQueue[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #34 (line in Coconut source)
     """
     data TBQueue a
     -- a TQueue that holds at most capacity items, with a TVar counting them
-    """  #30 (line in Coconut source)
-    __slots__ = ()  #26 (line in Coconut source)
-    _coconut_is_data = True  #26 (line in Coconut source)
-    __match_args__ = ('queue', 'size', 'capacity')  #26 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #26 (line in Coconut source)
-    def __eq__(self, other):  #26 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
-    def __hash__(self):  #26 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #26 (line in Coconut source)
-    if not TYPE_CHECKING:  #26 (line in Coconut source)
-        queue: TQueue  #26 (line in Coconut source)
-        size: TVar  #26 (line in Coconut source)
-        capacity: int  #26 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #26 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (queue, size, capacity,) = _coconut.data_field_getters(3)  #26 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
+    """  #38 (line in Coconut source)
+    __slots__ = ()  #34 (line in Coconut source)
+    _coconut_is_data = True  #34 (line in Coconut source)
+    __match_args__ = ('queue', 'size', 'capacity')  #34 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #34 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #34 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #34 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #34 (line in Coconut source)
+    def __eq__(self, other):  #34 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #34 (line in Coconut source)
+    def __hash__(self):  #34 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #34 (line in Coconut source)
+    if not TYPE_CHECKING:  #34 (line in Coconut source)
+        queue: TQueue  #34 (line in Coconut source)
+        size: TVar  #34 (line in Coconut source)
+        capacity: int  #34 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #34 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #34 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #34 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #34 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (queue, size, capacity,) = _coconut.data_field_getters(3)  #34 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #34 (line in Coconut source)
 
-    def __repr__(self) -> str:  #31 (line in Coconut source)
-        return "<TBQueue>"  #31 (line in Coconut source)
+    def __repr__(self) -> str:  #39 (line in Coconut source)
+        return "<TBQueue>"  #39 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('queue', 'size', 'capacity'))  #31 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('queue', 'size', 'capacity'))  #39 (line in Coconut source)
 
-@_coconut_tco  #34 (line in Coconut source)
-def newTBQueue(capacity: int) -> STM[TBQueue[T.Any]]:  #34 (line in Coconut source)
+@_coconut_tco  #42 (line in Coconut source)
+def newTBQueue(capacity: int) -> STM[TBQueue[T.Any]]:  #42 (line in Coconut source)
     """
     newTBQueue :: Natural -> STM (TBQueue a)
-    """  #37 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(newTQueue, (lambda q: (fmap)(_coconut_complex_partial(TBQueue, {0: q, 2: capacity}, 3, ()), newTVar(0))))  #38 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(newTQueue, (lambda q: (fmap)(_coconut_complex_partial(TBQueue, {0: q, 2: capacity}, 3, ()), newTVar(0))))  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTBQueue)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTBQueue)  #42 (line in Coconut source)
 
 
-@_coconut_tco  #41 (line in Coconut source)
-def newTBQueueIO(capacity: int) -> IO[TBQueue[T.Any]]:  #41 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def newTBQueueIO(capacity: int) -> IO[TBQueue[T.Any]]:  #49 (line in Coconut source)
     """
     newTBQueueIO :: Natural -> IO (TBQueue a)
-    """  #44 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: TBQueue(TQueue(TVar(()), TVar(())), TVar(0), capacity))  #45 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: TBQueue(TQueue(TVar(()), TVar(())), TVar(0), capacity))  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTBQueueIO)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTBQueueIO)  #49 (line in Coconut source)
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def _make_room(q: TBQueue) -> STM:  #48 (line in Coconut source)
-    """Counts one more item in q, retrying while it's full."""  #49 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(q.size), (lambda n: (seqM)(check(n < q.capacity), writeTVar(q.size, n + 1))))  #50 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def _make_room(q: TBQueue) -> STM:  #56 (line in Coconut source)
+    """Counts one more item in q, retrying while it's full."""  #57 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(q.size), (lambda n: (seqM)(check(n < q.capacity), writeTVar(q.size, n + 1))))  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_make_room)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_make_room)  #56 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #53 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #61 (line in Coconut source)
 
-@_coconut_tco  #53 (line in Coconut source)
-def writeTBQueue(q: TBQueue[_coconut_typevar_A_1], value: _coconut_typevar_A_1) -> STM[Unit]:  #53 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def writeTBQueue(q: TBQueue[_coconut_typevar_A_1], value: _coconut_typevar_A_1) -> STM[Unit]:  #61 (line in Coconut source)
     """
     writeTBQueue :: TBQueue a -> a -> STM ()
     -- retries while q is full
-    """  #57 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(_make_room(q), writeTQueue(q.queue, value))  #58 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(_make_room(q), writeTQueue(q.queue, value))  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTBQueue)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTBQueue)  #61 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #61 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #69 (line in Coconut source)
 
-@_coconut_tco  #61 (line in Coconut source)
-def readTBQueue(q: TBQueue[_coconut_typevar_A_2]) -> STM[_coconut_typevar_A_2]:  #61 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def readTBQueue(q: TBQueue[_coconut_typevar_A_2]) -> STM[_coconut_typevar_A_2]:  #69 (line in Coconut source)
     """
     readTBQueue :: TBQueue a -> STM a
     -- retries while q is empty
-    """  #65 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTQueue(q.queue), (lambda x: (seqM)(modifyTVar(q.size, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ()))), STM.__pure__(x))))  #66 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTQueue(q.queue), (lambda x: (seqM)(modifyTVar(q.size, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ()))), STM.__pure__(x))))  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readTBQueue)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readTBQueue)  #69 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #69 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #77 (line in Coconut source)
 
-@_coconut_tco  #69 (line in Coconut source)
-def tryReadTBQueue(q: TBQueue[_coconut_typevar_A_3]) -> STM[Maybe[_coconut_typevar_A_3]]:  #69 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def tryReadTBQueue(q: TBQueue[_coconut_typevar_A_3]) -> STM[Maybe[_coconut_typevar_A_3]]:  #77 (line in Coconut source)
     """
     tryReadTBQueue :: TBQueue a -> STM (Maybe a)
-    """  #72 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(tryReadTQueue(q.queue),  #73 (line in Coconut source)
-        (lambda x: (seqM)(modifyTVar(q.size, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ()))), STM.__pure__(x)) if (isinstance)(x, Just) else STM.__pure__(x)))  #74 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(tryReadTQueue(q.queue),  #81 (line in Coconut source)
+        (lambda x: (seqM)(modifyTVar(q.size, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ()))), STM.__pure__(  #82 (line in Coconut source)
+            x))  #83 (line in Coconut source)
+        if (isinstance)(x, Just) else STM.__pure__(x)))  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadTBQueue)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadTBQueue)  #77 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #88 (line in Coconut source)
 
-@_coconut_tco  #78 (line in Coconut source)
-def flushTBQueue(q: TBQueue[_coconut_typevar_A_4]) -> STM[T.List[_coconut_typevar_A_4]]:  #78 (line in Coconut source)
+@_coconut_tco  #88 (line in Coconut source)
+def flushTBQueue(q: TBQueue[_coconut_typevar_A_4]) -> STM[T.List[_coconut_typevar_A_4]]:  #88 (line in Coconut source)
     """
     flushTBQueue :: TBQueue a -> STM [a]
     -- removes and returns everything in q
-    """  #82 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(flushTQueue(q.queue), (lambda xs: (seqM)(writeTVar(q.size, 0), STM.__pure__(xs))))  #83 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(flushTQueue(q.queue), (lambda xs: (seqM)(writeTVar(q.size, 0), STM.__pure__(xs))))  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(flushTBQueue)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(flushTBQueue)  #88 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #86 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #96 (line in Coconut source)
 
-@_coconut_tco  #86 (line in Coconut source)
-def peekTBQueue(q: TBQueue[_coconut_typevar_A_5]) -> STM[_coconut_typevar_A_5]:  #86 (line in Coconut source)
+@_coconut_tco  #96 (line in Coconut source)
+def peekTBQueue(q: TBQueue[_coconut_typevar_A_5]) -> STM[_coconut_typevar_A_5]:  #96 (line in Coconut source)
     """
     peekTBQueue :: TBQueue a -> STM a
     -- retries while q is empty
-    """  #90 (line in Coconut source)
-    return _coconut_tail_call_of(peekTQueue)(q.queue)  #91 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of(peekTQueue)(q.queue)  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(peekTBQueue)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(peekTBQueue)  #96 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #94 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #104 (line in Coconut source)
 
-@_coconut_tco  #94 (line in Coconut source)
-def tryPeekTBQueue(q: TBQueue[_coconut_typevar_A_6]) -> STM[Maybe[_coconut_typevar_A_6]]:  #94 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def tryPeekTBQueue(q: TBQueue[_coconut_typevar_A_6]) -> STM[Maybe[_coconut_typevar_A_6]]:  #104 (line in Coconut source)
     """
     tryPeekTBQueue :: TBQueue a -> STM (Maybe a)
-    """  #97 (line in Coconut source)
-    return _coconut_tail_call_of(tryPeekTQueue)(q.queue)  #98 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call_of(tryPeekTQueue)(q.queue)  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPeekTBQueue)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPeekTBQueue)  #104 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #101 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #111 (line in Coconut source)
 
-@_coconut_tco  #101 (line in Coconut source)
-def unGetTBQueue(q: TBQueue[_coconut_typevar_A_7], value: _coconut_typevar_A_7) -> STM[Unit]:  #101 (line in Coconut source)
+@_coconut_tco  #111 (line in Coconut source)
+def unGetTBQueue(q: TBQueue[_coconut_typevar_A_7], value: _coconut_typevar_A_7) -> STM[Unit]:  #111 (line in Coconut source)
     """
     unGetTBQueue :: TBQueue a -> a -> STM ()
     -- puts value back at the front of q, retrying while q is full
-    """  #105 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(_make_room(q), unGetTQueue(q.queue, value))  #106 (line in Coconut source)
+    """  #115 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(_make_room(q), unGetTQueue(q.queue, value))  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unGetTBQueue)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unGetTBQueue)  #111 (line in Coconut source)
 
 
-@_coconut_tco  #109 (line in Coconut source)
-def lengthTBQueue(q: TBQueue[T.Any]) -> STM[int]:  #109 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
+def lengthTBQueue(q: TBQueue[T.Any]) -> STM[int]:  #119 (line in Coconut source)
     """
     lengthTBQueue :: TBQueue a -> STM Natural
-    """  #112 (line in Coconut source)
-    return _coconut_tail_call_of(readTVar)(q.size)  #113 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return _coconut_tail_call_of(readTVar)(q.size)  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lengthTBQueue)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lengthTBQueue)  #119 (line in Coconut source)
 
 
-@_coconut_tco  #116 (line in Coconut source)
-def isEmptyTBQueue(q: TBQueue[T.Any]) -> STM[bool]:  #116 (line in Coconut source)
+@_coconut_tco  #126 (line in Coconut source)
+def isEmptyTBQueue(q: TBQueue[T.Any]) -> STM[bool]:  #126 (line in Coconut source)
     """
     isEmptyTBQueue :: TBQueue a -> STM Bool
-    """  #119 (line in Coconut source)
-    return _coconut_tail_call_of(isEmptyTQueue)(q.queue)  #120 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return _coconut_tail_call_of(isEmptyTQueue)(q.queue)  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTBQueue)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTBQueue)  #126 (line in Coconut source)
 
 
-@_coconut_tco  #123 (line in Coconut source)
-def isFullTBQueue(q: TBQueue[T.Any]) -> STM[bool]:  #123 (line in Coconut source)
+@_coconut_tco  #133 (line in Coconut source)
+def isFullTBQueue(q: TBQueue[T.Any]) -> STM[bool]:  #133 (line in Coconut source)
     """
     isFullTBQueue :: TBQueue a -> STM Bool
-    """  #126 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(_coconut_complex_partial(_coconut.operator.ge, {1: q.capacity}, 2, ()), readTVar(q.size))  #127 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut_complex_partial(_coconut.operator.ge, {1: q.capacity}, 2, ()), readTVar(q.size))  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isFullTBQueue)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isFullTBQueue)  #133 (line in Coconut source)
 
 
-def capacityTBQueue(q: TBQueue[T.Any]) -> int:  #130 (line in Coconut source)
+def capacityTBQueue(q: TBQueue[T.Any]) -> int:  #140 (line in Coconut source)
     """
     capacityTBQueue :: TBQueue a -> Natural
-    """  #133 (line in Coconut source)
-    return q.capacity  #134 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    return q.capacity  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(capacityTBQueue)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(capacityTBQueue)  #140 (line in Coconut source)
 
 
-__all__ = [  #137 (line in Coconut source)
-    "TBQueue",  #138 (line in Coconut source)
-    "newTBQueue",  #139 (line in Coconut source)
-    "newTBQueueIO",  #140 (line in Coconut source)
-    "writeTBQueue",  #141 (line in Coconut source)
-    "readTBQueue",  #142 (line in Coconut source)
-    "tryReadTBQueue",  #143 (line in Coconut source)
-    "flushTBQueue",  #144 (line in Coconut source)
-    "peekTBQueue",  #145 (line in Coconut source)
-    "tryPeekTBQueue",  #146 (line in Coconut source)
-    "unGetTBQueue",  #147 (line in Coconut source)
-    "lengthTBQueue",  #148 (line in Coconut source)
-    "isEmptyTBQueue",  #149 (line in Coconut source)
-    "isFullTBQueue",  #150 (line in Coconut source)
-    "capacityTBQueue"]  #151 (line in Coconut source)
+__all__ = [  #147 (line in Coconut source)
+    "TBQueue",  #148 (line in Coconut source)
+    "newTBQueue",  #149 (line in Coconut source)
+    "newTBQueueIO",  #150 (line in Coconut source)
+    "writeTBQueue",  #151 (line in Coconut source)
+    "readTBQueue",  #152 (line in Coconut source)
+    "tryReadTBQueue",  #153 (line in Coconut source)
+    "flushTBQueue",  #154 (line in Coconut source)
+    "peekTBQueue",  #155 (line in Coconut source)
+    "tryPeekTBQueue",  #156 (line in Coconut source)
+    "unGetTBQueue",  #157 (line in Coconut source)
+    "lengthTBQueue",  #158 (line in Coconut source)
+    "isEmptyTBQueue",  #159 (line in Coconut source)
+    "isFullTBQueue",  #160 (line in Coconut source)
+    "capacityTBQueue"]  #161 (line in Coconut source)

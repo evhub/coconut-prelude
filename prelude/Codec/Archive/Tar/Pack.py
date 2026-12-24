@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4d2d0562
+# __coconut_hash__ = 0xccc6b22
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Codec/Archive/Tar/Pack.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -163,158 +163,163 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_prepared)  #52 (line in Coconu
 def _file_entry(read: _coconut.typing.Callable[[str, int], T.Any], filepath: str, tarpath: T.Any) -> T.Any:  #59 (line in Coconut source)
     size = _os.path.getsize(filepath)  #60 (line in Coconut source)
     content = read(filepath, size)  #61 (line in Coconut source)
-    entry = simpleEntry(tarpath, NormalFile(content, len(content) if (isinstance)(content, bytes) else size))  #62 (line in Coconut source)
-    return _coconut_tail_call_of(entry._replace)(  #63 (line in Coconut source)
-        entryPermissions=(  #64 (line in Coconut source)
-            executableFilePermissions if _os.access(filepath, _os.X_OK) else ordinaryFilePermissions),  #65 (line in Coconut source)
-        entryTime=int(_os.path.getmtime(filepath)))  #67 (line in Coconut source)
+    entry = simpleEntry(  #62 (line in Coconut source)
+        tarpath,  #63 (line in Coconut source)
+        NormalFile(content, len(content) if (isinstance)(content, bytes) else size))  #64 (line in Coconut source)
+    return _coconut_tail_call_of(entry._replace)(  #66 (line in Coconut source)
+        entryPermissions=(  #67 (line in Coconut source)
+            executableFilePermissions  #68 (line in Coconut source)
+            if _os.access(filepath, _os.X_OK)  #69 (line in Coconut source)
+            else ordinaryFilePermissions),  #70 (line in Coconut source)
+        entryTime=int(_os.path.getmtime(filepath)))  #72 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_file_entry)  #59 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def _directory_entry(filepath: str, tarpath: T.Any) -> T.Any:  #71 (line in Coconut source)
-    return _coconut_tail_call_of(directoryEntry(tarpath)._replace)(entryTime=int(_os.path.getmtime(filepath)))  #72 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
+def _directory_entry(filepath: str, tarpath: T.Any) -> T.Any:  #76 (line in Coconut source)
+    return _coconut_tail_call_of(directoryEntry(tarpath)._replace)(entryTime=int(_os.path.getmtime(filepath)))  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_directory_entry)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_directory_entry)  #76 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def _symlink_entry(filepath: str, tarpath: T.Any) -> T.Any:  #75 (line in Coconut source)
-    return _coconut_tail_call_of(symlinkEntry)(tarpath, _os.readlink(filepath))  #75 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
+def _symlink_entry(filepath: str, tarpath: T.Any) -> T.Any:  #80 (line in Coconut source)
+    return _coconut_tail_call_of(symlinkEntry)(  #80 (line in Coconut source)
+        tarpath, _os.readlink(filepath))  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_symlink_entry)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_symlink_entry)  #80 (line in Coconut source)
 
 
-def readFile(path: str, _: int) -> bytes:  #78 (line in Coconut source)
-    """What packEach reads files with, if it's to have what's in them."""  #79 (line in Coconut source)
-    with open(path, "rb") as file:  #80 (line in Coconut source)
-        return file.read()  #81 (line in Coconut source)
+def readFile(path: str, _: int) -> bytes:  #85 (line in Coconut source)
+    """What packEach reads files with, if it's to have what's in them."""  #86 (line in Coconut source)
+    with open(path, "rb") as file:  #87 (line in Coconut source)
+        return file.read()  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFile)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFile)  #85 (line in Coconut source)
 
 
-_coconut_typevar_P_0 = _coconut.typing.TypeVar("_coconut_typevar_P_0", infer_variance=True)  #84 (line in Coconut source)
+_coconut_typevar_P_0 = _coconut.typing.TypeVar("_coconut_typevar_P_0", infer_variance=True)  #91 (line in Coconut source)
 
-@_coconut_tco  #84 (line in Coconut source)
-def packFileEntry(filepath: str, tarpath: _coconut_typevar_P_0) -> IO[GenEntry[bytes, _coconut_typevar_P_0, T.Any]]:  #84 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def packFileEntry(filepath: str, tarpath: _coconut_typevar_P_0) -> IO[GenEntry[bytes, _coconut_typevar_P_0, T.Any]]:  #91 (line in Coconut source)
     """
     packFileEntry :: FilePath -> tarPath -> IO (GenEntry ByteString tarPath linkTarget)
     -- the file at a path, with another one in the archive
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _file_entry(readFile, filepath, tarpath))  #89 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _file_entry(readFile, filepath, tarpath))  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(packFileEntry)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(packFileEntry)  #91 (line in Coconut source)
 
 
-_coconut_typevar_P_1 = _coconut.typing.TypeVar("_coconut_typevar_P_1", infer_variance=True)  #92 (line in Coconut source)
+_coconut_typevar_P_1 = _coconut.typing.TypeVar("_coconut_typevar_P_1", infer_variance=True)  #99 (line in Coconut source)
 
-@_coconut_tco  #92 (line in Coconut source)
-def packDirectoryEntry(filepath: str, tarpath: _coconut_typevar_P_1) -> IO[GenEntry[T.Any, _coconut_typevar_P_1, T.Any]]:  #92 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
+def packDirectoryEntry(filepath: str, tarpath: _coconut_typevar_P_1) -> IO[GenEntry[T.Any, _coconut_typevar_P_1, T.Any]]:  #99 (line in Coconut source)
     """
     packDirectoryEntry :: FilePath -> tarPath -> IO (GenEntry content tarPath linkTarget)
     -- a directory, without what's in it
-    """  #96 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _directory_entry(filepath, tarpath))  #97 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(packDirectoryEntry)  #92 (line in Coconut source)
-
-
-_coconut_typevar_P_2 = _coconut.typing.TypeVar("_coconut_typevar_P_2", infer_variance=True)  #100 (line in Coconut source)
-
-@_coconut_tco  #100 (line in Coconut source)
-def packSymlinkEntry(filepath: str, tarpath: _coconut_typevar_P_2) -> IO[GenEntry[T.Any, _coconut_typevar_P_2, str]]:  #100 (line in Coconut source)
-    """
-    packSymlinkEntry :: FilePath -> tarPath -> IO (GenEntry content tarPath FilePath)
     """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _symlink_entry(filepath, tarpath))  #104 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _directory_entry(filepath, tarpath))  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(packSymlinkEntry)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(packDirectoryEntry)  #99 (line in Coconut source)
 
+
+_coconut_typevar_P_2 = _coconut.typing.TypeVar("_coconut_typevar_P_2", infer_variance=True)  #107 (line in Coconut source)
 
 @_coconut_tco  #107 (line in Coconut source)
-def _entry(read: _coconut.typing.Callable[[str, int], T.Any], base: str, path: str) -> T.Any:  #107 (line in Coconut source)
-    filepath = _os.path.join(base, path)  #108 (line in Coconut source)
-    if _os.path.islink(filepath):  #109 (line in Coconut source)
-        return _coconut_tail_call_of(_symlink_entry)(filepath, path)  #110 (line in Coconut source)
-    if path.endswith(_os.sep):  #111 (line in Coconut source)
-        return _coconut_tail_call_of(_directory_entry)(filepath, path)  #112 (line in Coconut source)
-    return _coconut_tail_call_of(_file_entry)(read, filepath, path)  #113 (line in Coconut source)
+def packSymlinkEntry(filepath: str, tarpath: _coconut_typevar_P_2) -> IO[GenEntry[T.Any, _coconut_typevar_P_2, str]]:  #107 (line in Coconut source)
+    """
+    packSymlinkEntry :: FilePath -> tarPath -> IO (GenEntry content tarPath FilePath)
+    """  #110 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _symlink_entry(filepath, tarpath))  #111 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entry)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(packSymlinkEntry)  #107 (line in Coconut source)
 
 
-def packEach(  #116 (line in Coconut source)
-    read: _coconut.typing.Callable[[str, int], T.Any],  #117 (line in Coconut source)
-    check: _coconut.typing.Callable[[T.Any], Maybe[BaseException]],  #118 (line in Coconut source)
-    base: str,  #119 (line in Coconut source)
-    paths: _coconut.typing.Iterable[str],) -> _coconut.typing.Iterable[T.Any]:  #120 (line in Coconut source)
-    """The entries for paths and what's in them, each made when it's needed."""  #122 (line in Coconut source)
-    return (flatten)((map)(  #123 (line in Coconut source)
-        encodeLongNames,  #124 (line in Coconut source)
-        (map)(_coconut_partial(raiseProblem, check), (map)(_coconut_partial(_entry, read, base), (flatten)((map)(_coconut_partial(_prepared, base), paths))))))  #123 (line in Coconut source)
+@_coconut_tco  #114 (line in Coconut source)
+def _entry(read: _coconut.typing.Callable[[str, int], T.Any], base: str, path: str) -> T.Any:  #114 (line in Coconut source)
+    filepath = _os.path.join(base, path)  #115 (line in Coconut source)
+    if _os.path.islink(filepath):  #116 (line in Coconut source)
+        return _coconut_tail_call_of(_symlink_entry)(filepath, path)  #117 (line in Coconut source)
+    if path.endswith(_os.sep):  #118 (line in Coconut source)
+        return _coconut_tail_call_of(_directory_entry)(filepath, path)  #119 (line in Coconut source)
+    return _coconut_tail_call_of(_file_entry)(read, filepath, path)  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(packEach)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entry)  #114 (line in Coconut source)
 
 
-@_coconut_tco  #128 (line in Coconut source)
-def pack(base: str, paths: _coconut.typing.Iterable[str]) -> IO[T.List[Entry]]:  #128 (line in Coconut source)
+def packEach(  #123 (line in Coconut source)
+    read: _coconut.typing.Callable[[str, int], T.Any],  #124 (line in Coconut source)
+    check: _coconut.typing.Callable[[T.Any], Maybe[BaseException]],  #125 (line in Coconut source)
+    base: str,  #126 (line in Coconut source)
+    paths: _coconut.typing.Iterable[str]) -> _coconut.typing.Iterable[T.Any]:  #127 (line in Coconut source)
+    """The entries for paths and what's in them, each made when it's needed."""  #129 (line in Coconut source)
+    return (flatten)((map)(  #130 (line in Coconut source)
+        encodeLongNames,  #131 (line in Coconut source)
+        (map)(_coconut_partial(raiseProblem, check), (map)(_coconut_partial(_entry, read, base), (flatten)((map)(_coconut_partial(_prepared, base), paths))))))  #130 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(packEach)  #123 (line in Coconut source)
+
+
+@_coconut_tco  #135 (line in Coconut source)
+def pack(base: str, paths: _coconut.typing.Iterable[str]) -> IO[T.List[Entry]]:  #135 (line in Coconut source)
     """
     pack :: FilePath -> [FilePath] -> IO [Entry]
     -- entries for files and directories (and all that's in them), whose paths
     --  are relative to base
-    """  #133 (line in Coconut source)
-    return _coconut_tail_call_of(packAndCheck)(const(nothing), base, paths)  #134 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(packAndCheck)(const(nothing), base, paths)  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pack)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pack)  #135 (line in Coconut source)
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def packAndCheck(  #137 (line in Coconut source)
-    check: _coconut.typing.Callable[[GenEntry[bytes, str, str]], Maybe[BaseException]],  #138 (line in Coconut source)
-    base: str,  #139 (line in Coconut source)
-    paths: _coconut.typing.Iterable[str],  #140 (line in Coconut source)
-    ) -> IO[T.List[Entry]]:  #141 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def packAndCheck(  #144 (line in Coconut source)
+    check: _coconut.typing.Callable[[GenEntry[bytes, str, str]], Maybe[BaseException]],  #145 (line in Coconut source)
+    base: str,  #146 (line in Coconut source)
+    paths: _coconut.typing.Iterable[str]  #147 (line in Coconut source)
+    ) -> IO[T.List[Entry]]:  #148 (line in Coconut source)
     """
     packAndCheck :: (GenEntry ByteString FilePath FilePath -> Maybe SomeException) -> FilePath -> [FilePath] -> IO [Entry]
     -- pack, but an entry that check gives an exception for raises it
-    """  #145 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: list(packEach(readFile, check, base, paths)))  #146 (line in Coconut source)
+    """  #152 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: list(packEach(readFile, check, base, paths)))  #153 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(packAndCheck)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(packAndCheck)  #144 (line in Coconut source)
 
 
-@_coconut_tco  #149 (line in Coconut source)
-def pack_(base: str, paths: _coconut.typing.Iterable[str]) -> IO[T.List[GenEntry[str, TarPath, LinkTarget]]]:  #149 (line in Coconut source)
+@_coconut_tco  #156 (line in Coconut source)
+def pack_(base: str, paths: _coconut.typing.Iterable[str]) -> IO[T.List[GenEntry[str, TarPath, LinkTarget]]]:  #156 (line in Coconut source)
     """
     pack' :: FilePath -> [FilePath] -> IO [GenEntry OsPath TarPath LinkTarget]
     -- pack, but with files' paths instead of what's in them, which write'
     --  reads
-    """  #154 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: list(packEach(lambda path, _: path, const(nothing), base, paths)))  #155 (line in Coconut source)
+    """  #161 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: list(packEach(lambda path, _: path, const(nothing), base, paths)))  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pack_)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pack_)  #156 (line in Coconut source)
 
 
-__all__ = [  #158 (line in Coconut source)
-    "getDirectoryContentsRecursive",  #159 (line in Coconut source)
-    "readFile",  #160 (line in Coconut source)
-    "packFileEntry",  #161 (line in Coconut source)
-    "packDirectoryEntry",  #162 (line in Coconut source)
-    "packSymlinkEntry",  #163 (line in Coconut source)
-    "packEach",  #164 (line in Coconut source)
-    "pack",  #165 (line in Coconut source)
-    "packAndCheck",  #166 (line in Coconut source)
-    "pack_"]  #167 (line in Coconut source)
+__all__ = [  #165 (line in Coconut source)
+    "getDirectoryContentsRecursive",  #166 (line in Coconut source)
+    "readFile",  #167 (line in Coconut source)
+    "packFileEntry",  #168 (line in Coconut source)
+    "packDirectoryEntry",  #169 (line in Coconut source)
+    "packSymlinkEntry",  #170 (line in Coconut source)
+    "packEach",  #171 (line in Coconut source)
+    "pack",  #172 (line in Coconut source)
+    "packAndCheck",  #173 (line in Coconut source)
+    "pack_"]  #174 (line in Coconut source)

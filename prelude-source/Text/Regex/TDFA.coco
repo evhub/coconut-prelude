@@ -28,7 +28,11 @@ operator =~
 operator =~~
 
 
-data CompOption(caseSensitive: bool = True, multiline: bool = True, extended: bool = True):
+data CompOption(
+    caseSensitive: bool = True,
+    multiline: bool = True,
+    extended: bool = True,
+):
     """
     data CompOption = CompOption {caseSensitive :: Bool, multiline :: Bool, ...}
     -- with multiline, ^ and $ match at each line, and . and [^...] don't match
@@ -65,7 +69,9 @@ data Regex(program: Program, comp: CompOption, exec_: ExecOption, source: str | 
         return map(.[:some], matchesOf(self.program, _chars(source)))
 
     def __eq__(self, other: T.Any) -> bool =
-        other `isinstance` Regex and (self.source, self.comp, self.exec_) == (other.source, other.comp, other.exec_)
+        other `isinstance` Regex and (self.source, self.comp, self.exec_) == (
+            other.source, other.comp, other.exec_
+        )
 
     def __hash__(self) -> int = hash((self.source, self.comp, self.exec_))
 
@@ -77,7 +83,11 @@ def _chars(source: str | bytes) -> str =
     source.decode("latin-1") if source `isinstance` bytes else source
 
 
-def compile_(comp: CompOption, exec_: ExecOption, source: str | bytes) -> Either[str, Regex] =
+def compile_(
+    comp: CompOption,
+    exec_: ExecOption,
+    source: str | bytes,
+) -> Either[str, Regex] =
     """
     compile :: CompOption -> ExecOption -> String -> Either String Regex
     -- (from Text.Regex.TDFA.String) or what's wrong with the regular expression

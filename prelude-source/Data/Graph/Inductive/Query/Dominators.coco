@@ -22,7 +22,11 @@ def _immediate(g: Gr[T.Any, T.Any], root: int) -> (T.List[int]; T.List[int]):
     [tree] = dff([root], g)
     vs = flatten(tree)
     number = {v: n for n, v in enumerate(vs)}
-    parents = {number[t.rootLabel]: number[v.rootLabel] for v in preorder(tree) for t in v.subForest}
+    parents = {
+        number[t.rootLabel]: number[v.rootLabel]
+        for v in preorder(tree)
+        for t in v.subForest
+    }
     preds = [[number[w] for w in pre(g, v) if w in number] for v in vs]
     # a dominator has a lower number than what it dominates
     refine = doms => [0] + [reduce(_common$(doms), ps) for ps in preds[1:]]

@@ -25,12 +25,22 @@ data Moore[A, B](value: B, step: A -> T.Any) from Monadic[B]:
 
     def __fmap__[C](self, func: B -> C) -> Moore[A, C] = self.__dimap__(ident, func)
 
-    def __ap__(self, other: Moore[A, T.Any]) -> Moore[A, T.Any] = self._with(((f, x) => f(x)), other)
+    def __ap__(self, other: Moore[A, T.Any]) -> Moore[A, T.Any] = self._with(
+        ((f, x) => f(x)), other
+    )
 
-    def _with(self, func: (T.Any, T.Any) -> T.Any, other: Moore[A, T.Any]) -> Moore[A, T.Any] =
-        Moore(func(self.value, other.value), x => self.step(x)._with(func, other.step(x)))
+    def _with(
+        self,
+        func: (T.Any, T.Any) -> T.Any,
+        other: Moore[A, T.Any],
+    ) -> Moore[A, T.Any] =
+        Moore(
+            func(self.value, other.value), x => self.step(x)._with(func, other.step(x))
+        )
 
-    def __bind__[C](self, func: B -> Moore[A, C]) -> Moore[A, C] = _joined(self.__fmap__(func))
+    def __bind__[C](self, func: B -> Moore[A, C]) -> Moore[A, C] = _joined(
+        self.__fmap__(func)
+    )
 
     def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Moore[T.Any, T.Any] =
         Moore(g(self.value), x => self.step(f(x)).__dimap__(f, g))
@@ -44,7 +54,9 @@ data Moore[A, B](value: B, step: A -> T.Any) from Monadic[B]:
     def __cosieve__(self, xs: A[]) -> B = reduce((m, x) => m.step(x), xs, self).value
 
     @staticmethod
-    def __cotabulate__(func: T.Any -> T.Any) -> Moore[T.Any, T.Any] = _tabulated(func, [])
+    def __cotabulate__(func: T.Any -> T.Any) -> Moore[T.Any, T.Any] = _tabulated(
+        func, []
+    )
 
     def __closed__(self) -> Moore[T.Any, T.Any] =
         Moore.__cotabulate__(funcs => x => self.__cosieve__([func(x) for func in funcs]))

@@ -32,7 +32,14 @@ from prelude.Text.Read import (
     EOF,
 )
 from prelude.Text.Read import operator +++, operator <++
-from prelude.Text.Read.Lex import hsLex, expect, numberToInteger, numberToRational, readHexP, isSymbolChar
+from prelude.Text.Read.Lex import (
+    hsLex,
+    expect,
+    numberToInteger,
+    numberToRational,
+    readHexP,
+    isSymbolChar,
+)
 
 
 data V(x)
@@ -119,5 +126,9 @@ def test_lexemes() -> None:
 
 def test_lazy_readp():
     import prelude.Text.ParserCombinators.ReadP as R
-    nested: T.Any = R.lazy(() => R.munch1(str.isdigit) `R.choice2` R.between(R.char("["), R.char("]"), nested))
+    nested: T.Any = R.lazy(
+        () => R.munch1(str.isdigit) `R.choice2` R.between(
+            R.char("["), R.char("]"), nested
+        )
+    )
     assert readP_to_S(nested <* R.eof, "[[12]]") == [("12", "")]

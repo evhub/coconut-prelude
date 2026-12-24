@@ -38,7 +38,12 @@ from prelude.base.types import Just, Maybe, Unit, maybe, nothing
 from prelude.Control.Exception import bracket, finally_, mask, onException
 from prelude.Control.Monad import mapM_
 from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef, writeIORef
-from prelude.Database.SQLite.Simple.FromField import ConversionFailed, Incompatible, ResultError, UnexpectedNull
+from prelude.Database.SQLite.Simple.FromField import (
+    ConversionFailed,
+    Incompatible,
+    ResultError,
+    UnexpectedNull,
+)
 from prelude.Database.SQLite.Simple.FromRow import RowParser, _convert, field, fromRow
 from prelude.Database.SQLite.Simple.Internal import Connection, SQLError
 from prelude.Database.SQLite.Simple.ToField import toField
@@ -75,7 +80,9 @@ class FormatError(Exception):
         self.fmtQuery = fmtQuery  # NOQA (an exception's fields)
         self.fmtParams = fmtParams  # NOQA (an exception's fields)
 
-    def __str__(self) -> str = f"{self.fmtMessage} (in {self.fmtQuery!r}, with [{', '.join(self.fmtParams)}])"
+    def __str__(self) -> str = (
+        f"{self.fmtMessage} (in {self.fmtQuery!r}, with [{', '.join(self.fmtParams)}])"
+    )
 
 
 # Connections:
@@ -88,7 +95,9 @@ def \open(path: str) -> IO[Connection] =
     --  committed at once, unless it's in one of the transactions below
     """
     newIORef(0) `bind` (counter => newIORef(frozendict()) `bind` (functions => IO(() => Connection(
-        _sqlite3.connect(path, isolation_level=None, check_same_thread=False), counter, functions,
+        _sqlite3.connect(path, isolation_level=None, check_same_thread=False),
+        counter,
+        functions,
     ))))
 
 
@@ -120,7 +129,10 @@ def setTrace(conn: Connection, logger: Maybe[str -> IO[T.Any]]) -> IO[Unit] =
 
 
 data Statement(
-    statementConnection: Connection, statementQuery: str, statementParams: IORef[T.Any], statementCursor: IORef[T.Any]
+    statementConnection: Connection,
+    statementQuery: str,
+    statementParams: IORef[T.Any],
+    statementCursor: IORef[T.Any],
 ):
     """
     data Statement
@@ -146,7 +158,11 @@ def _params_of(sql: str) -> T.List[str] =
 
 
 def _wrong_number(sql: str, wanted: T.List[str], shown: T.List[str]) -> FormatError =
-    FormatError(f"SQL query contains {len(wanted)} params, but {len(shown)} arguments given", sql, shown)
+    FormatError(
+        f"SQL query contains {len(wanted)} params, but {len(shown)} arguments given",
+        sql,
+        shown,
+    )
 
 
 def _positional(sql: str, params: T.Any) -> T.List[T.Any]:
@@ -158,14 +174,17 @@ def _positional(sql: str, params: T.Any) -> T.List[T.Any]:
     named = [name for name in wanted if name != "?"]
     if named:
         raise FormatError(
-            f"Only unnamed '?' query parameters are accepted, {named[0]!r} given", sql, list(map(repr, row)),
+            f"Only unnamed '?' query parameters are accepted, {named[0]!r} given",
+            sql,
+            list(map(repr, row)),
         )
     return [fromSQLData(x) for x in row]
 
 
 def _named(sql: str, params: T.Any) -> T.Dict[str, T.Any]:
     pairs = [
-        (name, toField(x)) for name, x in (params.items() if params `isinstance` _abc.Mapping else params)
+        (name, toField(x))
+        for name, x in (params.items() if params `isinstance` _abc.Mapping else params)
     ]
     shown = [f"({name!r},{x!r})" for name, x in pairs]
     wanted = _params_of(sql)
@@ -182,7 +201,9 @@ def openStatement(conn: Connection, sql: Query) -> IO[Statement] =
     openStatement :: Connection -> Query -> IO Statement
     -- (what's wrong with a query is only found once it's run, here)
     """
-    newIORef(None) `bind` (params => newIORef(None) |> fmap$(Statement$(conn, sql, params)))
+    newIORef(None) `bind` (
+        params => newIORef(None) |> fmap$(Statement$(conn, sql, params))
+    )
 
 
 def closeStatement(stmt: Statement) -> IO[Unit] =
@@ -254,7 +275,8 @@ def _started(stmt: Statement) -> IO[_sqlite3.Cursor] =
 
 def _run(stmt: Statement, params: T.Any) -> IO[_sqlite3.Cursor] =
     IO(() => stmt.statementConnection.connectionHandle.execute(
-        stmt.statementQuery, _positional(stmt.statementQuery, ()) if params is None else params,
+        stmt.statementQuery,
+        _positional(stmt.statementQuery, ()) if params is None else params,
     ))
 
 
@@ -304,13 +326,20 @@ def _next_from(cursor: _sqlite3.Cursor, parser: RowParser[T.Any]) -> Maybe[T.Any
 
 
 def _with_params[A](
-    conn: Connection, sql: str, set_params: Statement -> IO[Unit], action: Statement -> IO[A]
+    conn: Connection,
+    sql: str,
+    set_params: Statement -> IO[Unit],
+    action: Statement -> IO[A],
 ) -> IO[A] =
     withStatement(conn, sql, stmt => set_params(stmt) `seqM` action(stmt))
 
 
 def _all_rows[A](parser: RowParser[A], stmt: Statement) -> IO[T.List[A]] =
-    _started(stmt) `bind` (cursor => IO(() => [_convert(parser, tuple(map(_sql_data, row))) for row in cursor]))
+    _started(stmt) `bind` (
+        cursor => IO(
+            () => [_convert(parser, tuple(map(_sql_data, row))) for row in cursor]
+        )
+    )
 
 
 case def query[A]:
@@ -335,11 +364,23 @@ case def queryNamed[A]:
     """
     queryNamed :: FromRow r => Connection -> Query -> [NamedParam] -> IO [r]
     """
-    type(tp: TypeForm[A], conn: Connection, sql: Query, params: NamedParams) -> IO[T.List[A]]
-    case(tp, conn, sql, params) = _with_params(conn, sql, bindNamed$(?, params), _all_rows$(fromRow(tp)))
+    type(
+        tp: TypeForm[A],
+        conn: Connection,
+        sql: Query,
+        params: NamedParams,
+    ) -> IO[T.List[A]]
+    case(tp, conn, sql, params) = _with_params(
+        conn, sql, bindNamed$(?, params), _all_rows$(fromRow(tp))
+    )
 
 
-def queryWith[A](parser: RowParser[A], conn: Connection, sql: Query, params: T.Any) -> IO[T.List[A]] =
+def queryWith[A](
+    parser: RowParser[A],
+    conn: Connection,
+    sql: Query,
+    params: T.Any,
+) -> IO[T.List[A]] =
     """
     queryWith :: ToRow q => RowParser r -> Connection -> Query -> q -> IO [r]
     """
@@ -354,7 +395,12 @@ def queryWith_[A](parser: RowParser[A], conn: Connection, sql: Query) -> IO[T.Li
 
 
 def fold[A, B](
-    tp: TypeForm[A], conn: Connection, sql: Query, params: T.Any, initial: B, func: (B, A) -> IO[B],
+    tp: TypeForm[A],
+    conn: Connection,
+    sql: Query,
+    params: T.Any,
+    initial: B,
+    func: (B, A) -> IO[B],
 ) -> IO[B] =
     """
     fold :: (FromRow row, ToRow params) => Connection -> Query -> params -> a -> (a -> row -> IO a) -> IO a
@@ -363,7 +409,13 @@ def fold[A, B](
     _with_params(conn, sql, bindParams$(?, params), _folded$(fromRow(tp), func, initial))
 
 
-def fold_[A, B](tp: TypeForm[A], conn: Connection, sql: Query, initial: B, func: (B, A) -> IO[B]) -> IO[B] =
+def fold_[A, B](
+    tp: TypeForm[A],
+    conn: Connection,
+    sql: Query,
+    initial: B,
+    func: (B, A) -> IO[B],
+) -> IO[B] =
     """
     fold_ :: FromRow row => Connection -> Query -> a -> (a -> row -> IO a) -> IO a
     """
@@ -371,7 +423,12 @@ def fold_[A, B](tp: TypeForm[A], conn: Connection, sql: Query, initial: B, func:
 
 
 def foldNamed[B](
-    tp: T.Any, conn: Connection, sql: Query, params: NamedParams, initial: B, func: (B, T.Any) -> IO[B],
+    tp: T.Any,
+    conn: Connection,
+    sql: Query,
+    params: NamedParams,
+    initial: B,
+    func: (B, T.Any) -> IO[B],
 ) -> IO[B] =
     """
     foldNamed :: FromRow row => Connection -> Query -> [NamedParam] -> a -> (a -> row -> IO a) -> IO a
@@ -379,9 +436,15 @@ def foldNamed[B](
     _with_params(conn, sql, bindNamed$(?, params), _folded$(fromRow(tp), func, initial))
 
 
-def _folded(parser: RowParser[T.Any], func: (T.Any, T.Any) -> IO[T.Any], acc: T.Any, stmt: Statement) -> IO[T.Any] =
+def _folded(
+    parser: RowParser[T.Any],
+    func: (T.Any, T.Any) -> IO[T.Any],
+    acc: T.Any,
+    stmt: Statement,
+) -> IO[T.Any] =
     nextRowWith(parser, stmt) `bind` maybe$(
-        IO.__pure__(acc), row => func(acc, row) `bind` (new => _folded(parser, func, new, stmt))
+        IO.__pure__(acc),
+        row => func(acc, row) `bind` (new => _folded(parser, func, new, stmt)),
     )
 
 
@@ -408,7 +471,14 @@ def executeMany(conn: Connection, sql: Query, rows: T.Any$[]) -> IO[Unit] =
     executeMany :: ToRow q => Connection -> Query -> [q] -> IO ()
     -- runs sql with each of rows (which is much faster in a transaction)
     """
-    IO(() => conn.connectionHandle.executemany(sql, map(_positional$(sql), rows)).close()) |> fmap$(const(()))
+    (
+        IO(
+            () => conn.connectionHandle.executemany(
+                sql, map(_positional$(sql), rows)
+            ).close()
+        )
+        |> fmap$(const(()))
+    )
 
 
 def executeNamed(conn: Connection, sql: Query, params: NamedParams) -> IO[Unit] =
@@ -441,13 +511,21 @@ def totalChanges(conn: Connection) -> IO[int] =
     _number(conn, "SELECT total_changes()")
 
 
-def _number(conn: Connection, sql: str) -> IO[int] = query_(int, conn, sql) |> fmap$(.[0])
+def _number(conn: Connection, sql: str) -> IO[int] = query_(int, conn, sql) |> fmap$(
+    .[0]
+)
 
 
 # Transactions:
 
 
-def _transaction[A](conn: Connection, begin: str, commit: str, rollback: str[], action: IO[A]) -> IO[A] =
+def _transaction[A](
+    conn: Connection,
+    begin: str,
+    commit: str,
+    rollback: str[],
+    action: IO[A],
+) -> IO[A] =
     mask(restore => execute_(conn, begin) `seqM` (
         (restore(action) `bind` (x => execute_(conn, commit) |> fmap$(const(x)))) `onException` undo
     )) where:
@@ -463,7 +541,9 @@ def withTransaction[A](conn: Connection, action: IO[A]) -> IO[A] =
     -- does all of action or, if it raises an exception, none of it; for one
     --  inside of another, use withSavepoint
     """
-    _transaction(conn, "BEGIN TRANSACTION", "COMMIT TRANSACTION", ["ROLLBACK TRANSACTION"], action)
+    _transaction(
+        conn, "BEGIN TRANSACTION", "COMMIT TRANSACTION", ["ROLLBACK TRANSACTION"], action
+    )
 
 
 def withImmediateTransaction[A](conn: Connection, action: IO[A]) -> IO[A] =
@@ -471,7 +551,13 @@ def withImmediateTransaction[A](conn: Connection, action: IO[A]) -> IO[A] =
     withImmediateTransaction :: Connection -> IO a -> IO a
     -- nothing else can write to the database from the start
     """
-    _transaction(conn, "BEGIN IMMEDIATE TRANSACTION", "COMMIT TRANSACTION", ["ROLLBACK TRANSACTION"], action)
+    _transaction(
+        conn,
+        "BEGIN IMMEDIATE TRANSACTION",
+        "COMMIT TRANSACTION",
+        ["ROLLBACK TRANSACTION"],
+        action,
+    )
 
 
 def withExclusiveTransaction[A](conn: Connection, action: IO[A]) -> IO[A] =
@@ -479,7 +565,13 @@ def withExclusiveTransaction[A](conn: Connection, action: IO[A]) -> IO[A] =
     withExclusiveTransaction :: Connection -> IO a -> IO a
     -- nor read from it
     """
-    _transaction(conn, "BEGIN EXCLUSIVE TRANSACTION", "COMMIT TRANSACTION", ["ROLLBACK TRANSACTION"], action)
+    _transaction(
+        conn,
+        "BEGIN EXCLUSIVE TRANSACTION",
+        "COMMIT TRANSACTION",
+        ["ROLLBACK TRANSACTION"],
+        action,
+    )
 
 
 def withSavepoint[A](conn: Connection, action: IO[A]) -> IO[A] =
@@ -487,7 +579,9 @@ def withSavepoint[A](conn: Connection, action: IO[A]) -> IO[A] =
     withSavepoint :: Connection -> IO a -> IO a
     -- like withTransaction, but can be nested
     """
-    atomicModifyIORef(conn.connectionTempNameCounter, n => (n + 1, n)).__bind__(_savepoint$(conn, action))
+    atomicModifyIORef(conn.connectionTempNameCounter, n => (n + 1, n)).__bind__(
+        _savepoint$(conn, action)
+    )
 
 
 def _savepoint[A](conn: Connection, action: IO[A], n: int) -> IO[A] =

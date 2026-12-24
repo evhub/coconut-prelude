@@ -36,12 +36,18 @@ data Zipper[S, A](levels: T.Tuple[_Level[T.Any, A], ...]):
     def __show__(self) -> str = "Zipper"
 
     def __eq__(self, other: object) -> bool =
-        other `isinstance` Zipper and _path(self) == _path(other) and fromZipper(self) == fromZipper(other)
+        (
+            other `isinstance` Zipper
+            and _path(self) == _path(other)
+            and fromZipper(self) == fromZipper(other)
+        )
 
     def __hash__(self) -> int = hash(_path(self))
 
 
-def _path(z: Zipper[T.Any, T.Any]) -> T.List[int] = [len(level.before) for level in z.levels]
+def _path(z: Zipper[T.Any, T.Any]) -> T.List[int] = [
+    len(level.before) for level in z.levels
+]
 
 
 case def _enter[S, A]:
@@ -68,7 +74,10 @@ def zipperBi[S](tp: T.Any, x: S) -> Maybe[Zipper[S, T.Any]] =
     _enter(*biplate(tp, x)).__fmap__(level => Zipper((level,)))
 
 
-def _on_level[S, A](func: _Level[T.Any, A] -> Maybe[_Level[T.Any, A]], z: Zipper[S, A]) -> Maybe[Zipper[S, A]] =
+def _on_level[S, A](
+    func: _Level[T.Any, A] -> Maybe[_Level[T.Any, A]],
+    z: Zipper[S, A],
+) -> Maybe[Zipper[S, A]] =
     """Changes the innermost level."""
     func(z.levels[-1]).__fmap__(level => Zipper((*z.levels[:-1], level)))
 

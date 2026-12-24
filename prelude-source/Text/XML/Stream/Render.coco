@@ -87,7 +87,9 @@ data Attributes(attributes: _Attributes):
     data Attributes
     -- some attributes, made by attr, that go together with (<>)
     """
-    def __mappend__(self, other: Attributes) -> Attributes = Attributes((*self.attributes, *other.attributes))
+    def __mappend__(self, other: Attributes) -> Attributes = Attributes(
+        (*self.attributes, *other.attributes)
+    )
 
     @staticmethod
     def __mempty__() -> Attributes = noAttributes
@@ -98,13 +100,19 @@ noAttributes: Attributes = Attributes(())
 
 
 def tag(
-    name: Name | str, attributes: Attributes, inside: ConduitT[T.Any, Event, T.Any]
+    name: Name | str,
+    attributes: Attributes,
+    inside: ConduitT[T.Any, Event, T.Any],
 ) -> ConduitT[T.Any, Event, Unit] =
     """
     tag :: Monad m => Name -> Attributes -> ConduitT i Event m () -> ConduitT i Event m ()
     """
     (
-        yield_(EventBeginElement(toName(name), (attributes `asTypeOf` noAttributes).attributes))
+        yield_(
+            EventBeginElement(
+                toName(name), (attributes `asTypeOf` noAttributes).attributes
+            )
+        )
         `seqM` inside
         `seqM` yield_(EventEndElement(toName(name)))
     )

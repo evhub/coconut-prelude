@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75ffaead
+# __coconut_hash__ = 0x3b76a796
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Network/WebSockets/Server.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -116,225 +116,257 @@ from prelude.Data.IORef import writeIORef  #17 (line in Coconut source)
 from prelude.Network.WebSockets.Connection import PendingConnection  #18 (line in Coconut source)
 from prelude.Network.WebSockets.Connection.Options import ConnectionOptions  #19 (line in Coconut source)
 from prelude.Network.WebSockets.Connection.Options import defaultConnectionOptions  #19 (line in Coconut source)
-from prelude.Network.WebSockets.Connection.PingPong import PongTimeout  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Network.WebSockets.Http import _read_request_head  #21 (line in Coconut source)
-from prelude.Network.WebSockets.Stream import Stream  #22 (line in Coconut source)
-from prelude.Network.WebSockets.Stream import close  #22 (line in Coconut source)
-from prelude.Network.WebSockets.Stream import makeSocketStream  #22 (line in Coconut source)
+from prelude.Network.WebSockets.Connection.PingPong import PongTimeout  # NOQA (re-exported)  #23 (line in Coconut source)
+from prelude.Network.WebSockets.Http import _read_request_head  #24 (line in Coconut source)
+from prelude.Network.WebSockets.Stream import Stream  #25 (line in Coconut source)
+from prelude.Network.WebSockets.Stream import close  #25 (line in Coconut source)
+from prelude.Network.WebSockets.Stream import makeSocketStream  #25 (line in Coconut source)
 
 
 #: type ServerApp = PendingConnection -> IO ()
-if TYPE_CHECKING:  #26 (line in Coconut source)
-    ServerApp = _coconut.TypeAliasType("ServerApp", '_coconut.typing.Callable[[PendingConnection], IO[T.Any]]')  # type: _coconut.typing.TypeAlias  #26 (line in Coconut source)
-else:  #26 (line in Coconut source)
-    ServerApp = _coconut_type_alias('ServerApp', '_coconut.typing.Callable[[PendingConnection], IO[T.Any]]', _coconut.globals())  #26 (line in Coconut source)
+if TYPE_CHECKING:  #29 (line in Coconut source)
+    ServerApp = _coconut.TypeAliasType("ServerApp", '_coconut.typing.Callable[[PendingConnection], IO[T.Any]]')  # type: _coconut.typing.TypeAlias  #29 (line in Coconut source)
+else:  #29 (line in Coconut source)
+    ServerApp = _coconut_type_alias('ServerApp', '_coconut.typing.Callable[[PendingConnection], IO[T.Any]]', _coconut.globals())  #29 (line in Coconut source)
 
 
 
-class ServerOptions(_coconut.typing.NamedTuple("ServerOptions", [("serverHost", 'str'), ("serverPort", 'int'), ("serverConnectionOptions", 'ConnectionOptions')])):  #29 (line in Coconut source)
+class ServerOptions(_coconut.typing.NamedTuple("ServerOptions", [("serverHost", 'str'), ("serverPort", 'int'), ("serverConnectionOptions", 'ConnectionOptions')])):  #32 (line in Coconut source)
     """
     data ServerOptions = ServerOptions {serverHost :: String, serverPort :: Int, serverConnectionOptions :: ConnectionOptions}
-    """  #36 (line in Coconut source)
+    """  #39 (line in Coconut source)
 
 
 #: defaultServerOptions :: ServerOptions
-    __slots__ = ()  #29 (line in Coconut source)
-    _coconut_is_data = True  #29 (line in Coconut source)
-    __match_args__ = ('serverHost', 'serverPort', 'serverConnectionOptions')  #29 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #29 (line in Coconut source)
-    def __eq__(self, other):  #29 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #29 (line in Coconut source)
-    def __hash__(self):  #29 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #29 (line in Coconut source)
-    if not TYPE_CHECKING:  #29 (line in Coconut source)
-        serverHost: str  #29 (line in Coconut source)
-        serverPort: int  #29 (line in Coconut source)
-        serverConnectionOptions: ConnectionOptions  #29 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #29 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #29 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #29 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #29 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #29 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (serverHost, serverPort, serverConnectionOptions,) = _coconut.data_field_getters(3)  #29 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #29 (line in Coconut source)
-    def __new__(cls,  #29 (line in Coconut source)
-        serverHost: str="127.0.0.1",  #30 (line in Coconut source)
-        serverPort: int=8080,  #31 (line in Coconut source)
-        serverConnectionOptions: ConnectionOptions=defaultConnectionOptions):  #32 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (serverHost, serverPort, serverConnectionOptions))  #29 (line in Coconut source)
-    if not TYPE_CHECKING:  #29 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #29 (line in Coconut source)
-        _field_defaults = {"serverHost": __new__.__defaults__[0], "serverPort": __new__.__defaults__[1], "serverConnectionOptions": __new__.__defaults__[2]}  #29 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('serverHost', 'serverPort', 'serverConnectionOptions'))  #29 (line in Coconut source)
+    __slots__ = ()  #32 (line in Coconut source)
+    _coconut_is_data = True  #32 (line in Coconut source)
+    __match_args__ = ('serverHost', 'serverPort', 'serverConnectionOptions')  #32 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #32 (line in Coconut source)
+    def __eq__(self, other):  #32 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #32 (line in Coconut source)
+    def __hash__(self):  #32 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #32 (line in Coconut source)
+    if not TYPE_CHECKING:  #32 (line in Coconut source)
+        serverHost: str  #32 (line in Coconut source)
+        serverPort: int  #32 (line in Coconut source)
+        serverConnectionOptions: ConnectionOptions  #32 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #32 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #32 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #32 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #32 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #32 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (serverHost, serverPort, serverConnectionOptions,) = _coconut.data_field_getters(3)  #32 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
+    def __new__(cls,  #32 (line in Coconut source)
+        serverHost: str="127.0.0.1",  #33 (line in Coconut source)
+        serverPort: int=8080,  #34 (line in Coconut source)
+        serverConnectionOptions: ConnectionOptions=defaultConnectionOptions):  #35 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (serverHost, serverPort, serverConnectionOptions))  #32 (line in Coconut source)
+    if not TYPE_CHECKING:  #32 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #32 (line in Coconut source)
+        _field_defaults = {"serverHost": __new__.__defaults__[0], "serverPort": __new__.__defaults__[1], "serverConnectionOptions": __new__.__defaults__[2]}  #32 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('serverHost', 'serverPort', 'serverConnectionOptions'))  #32 (line in Coconut source)
 
-defaultServerOptions: ServerOptions = ServerOptions()  #40 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #40 (line in Coconut source)
+defaultServerOptions: ServerOptions = ServerOptions()  #43 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #43 (line in Coconut source)
 
 
-@_coconut_tco  #43 (line in Coconut source)
-def runServer(host: str, port: int, app: ServerApp) -> IO[T.Any]:  #43 (line in Coconut source)
+@_coconut_tco  #46 (line in Coconut source)
+def runServer(host: str, port: int, app: ServerApp) -> IO[T.Any]:  #46 (line in Coconut source)
     """
     runServer :: String -> Int -> ServerApp -> IO ()
     -- runs the application on each connection, in a thread of its own, until
     --  this thread is interrupted. For any address, the host is "0.0.0.0".
-    """  #48 (line in Coconut source)
-    return _coconut_tail_call_of(runServerWith)(host, port, defaultConnectionOptions, app)  #49 (line in Coconut source)
+    """  #51 (line in Coconut source)
+    return _coconut_tail_call_of(runServerWith)(host, port, defaultConnectionOptions, app)  #52 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runServer)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runServer)  #46 (line in Coconut source)
 
 
-@_coconut_tco  #52 (line in Coconut source)
-def runServerWith(host: str, port: int, options: ConnectionOptions, app: ServerApp) -> IO[T.Any]:  #52 (line in Coconut source)
+@_coconut_tco  #55 (line in Coconut source)
+def runServerWith(  #55 (line in Coconut source)
+    host: str,  #56 (line in Coconut source)
+    port: int,  #57 (line in Coconut source)
+    options: ConnectionOptions,  #58 (line in Coconut source)
+    app: ServerApp  #59 (line in Coconut source)
+    ) -> IO[T.Any]:  #60 (line in Coconut source)
     """
     runServerWith :: String -> Int -> ConnectionOptions -> ServerApp -> IO ()
-    """  #55 (line in Coconut source)
-    return _coconut_tail_call_of(runServerWithOptions)(ServerOptions(host, port, options), app)  #56 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call_of(runServerWithOptions)(ServerOptions(host, port, options), app)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runServerWith)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runServerWith)  #55 (line in Coconut source)
 
 
-@_coconut_tco  #59 (line in Coconut source)
-def runServerWithOptions(options: ServerOptions, app: ServerApp) -> IO[T.Any]:  #59 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def runServerWithOptions(options: ServerOptions, app: ServerApp) -> IO[T.Any]:  #67 (line in Coconut source)
     """
     runServerWithOptions :: ServerOptions -> ServerApp -> IO a
-    """  #62 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(  #63 (line in Coconut source)
-        makeListenSocket(options.serverHost, options.serverPort),  #64 (line in Coconut source)
-        lambda sock: IO(sock.close),  #65 (line in Coconut source)
-        lambda sock: _run_on(sock, options.serverConnectionOptions, app))  #66 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(  #71 (line in Coconut source)
+        makeListenSocket(options.serverHost, options.serverPort),  #72 (line in Coconut source)
+        lambda sock: IO(sock.close),  #73 (line in Coconut source)
+        lambda sock: _run_on(sock, options.serverConnectionOptions, app))  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runServerWithOptions)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runServerWithOptions)  #67 (line in Coconut source)
 
 
-@do  #70 (line in Coconut source)
-async def _run_on(sock: T.Any, options: ConnectionOptions, app: ServerApp) -> IO[T.Any]:  #71 (line in Coconut source)
-    """Accept connections forever. When this is interrupted, they are too."""  #72 (line in Coconut source)
-    running: IORef[T.List[Async[T.Any]]] = await newIORef([])  #73 (line in Coconut source)
-    return (finally_)(_accept_all(sock, options, app, running), ((bind)(readIORef(running), cancelMany)))  #74 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_on)  #70 (line in Coconut source)
-
-
-@do  #77 (line in Coconut source)
-async def _accept_all(  #78 (line in Coconut source)
-    sock: T.Any, options: ConnectionOptions, app: ServerApp, running: IORef[T.List[Async[T.Any]]]  #79 (line in Coconut source)
-    ) -> IO[T.Any]:  #80 (line in Coconut source)
-    accepted = await IO(lambda: _H.accept(sock, "Network.WebSockets"))  #81 (line in Coconut source)
-    if accepted is not None:  #82 (line in Coconut source)
-        await mask_(  #83 (line in Coconut source)
-            (bind)(_start(accepted[0], options, app), (lambda thread: modifyIORef(running, lambda threads: [*threads, thread]))))  #84 (line in Coconut source)
-        await _forget_finished(running)  #86 (line in Coconut source)
-    return _accept_all(sock, options, app, running)  #87 (line in Coconut source)
+@do  #78 (line in Coconut source)
+async def _run_on(sock: T.Any, options: ConnectionOptions, app: ServerApp) -> IO[T.Any]:  #79 (line in Coconut source)
+    """Accept connections forever. When this is interrupted, they are too."""  #80 (line in Coconut source)
+    running: IORef[T.List[Async[T.Any]]] = await newIORef([])  #81 (line in Coconut source)
+    return (finally_)(_accept_all(sock, options, app, running),  #82 (line in Coconut source)
+        ((bind)(readIORef(running), cancelMany)))  #83 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_accept_all)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_on)  #78 (line in Coconut source)
 
 
-@_coconut_tco  #90 (line in Coconut source)
-def _start(client: T.Any, options: ConnectionOptions, app: ServerApp) -> IO[Async[T.Any]]:  #90 (line in Coconut source)
-    return _coconut_tail_call_of(asyncWithUnmask)(lambda unmask: (finally_)(unmask(_run_app(client, options, app)), IO(client.close)))  #91 (line in Coconut source)
+@do  #87 (line in Coconut source)
+async def _accept_all(  #88 (line in Coconut source)
+    sock: T.Any,  #89 (line in Coconut source)
+    options: ConnectionOptions,  #90 (line in Coconut source)
+    app: ServerApp,  #91 (line in Coconut source)
+    running: IORef[T.List[Async[T.Any]]]  #92 (line in Coconut source)
+    ) -> IO[T.Any]:  #93 (line in Coconut source)
+    accepted = await IO(lambda: _H.accept(sock, "Network.WebSockets"))  #94 (line in Coconut source)
+    if accepted is not None:  #95 (line in Coconut source)
+        await mask_(  #96 (line in Coconut source)
+            (bind)(  #98 (line in Coconut source)
+            _start(accepted[0], options, app),  #97 (line in Coconut source)
+            (lambda thread: modifyIORef(running, lambda threads: [*threads, thread]))))  #98 (line in Coconut source)
+        await _forget_finished(running)  #100 (line in Coconut source)
+    return _accept_all(sock, options, app, running)  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_start)  #90 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_accept_all)  #87 (line in Coconut source)
 
 
-@do  #94 (line in Coconut source)
-async def _forget_finished(running: IORef[T.List[Async[T.Any]]]) -> IO[Unit]:  #95 (line in Coconut source)
-    threads = await readIORef(running)  #96 (line in Coconut source)
-    finished = await mapM(poll, threads)  #97 (line in Coconut source)
-    return writeIORef(running, [thread for thread, result in zip(threads, finished) if result == nothing])  #98 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def _start(  #104 (line in Coconut source)
+    client: T.Any,  #105 (line in Coconut source)
+    options: ConnectionOptions,  #106 (line in Coconut source)
+    app: ServerApp  #107 (line in Coconut source)
+    ) -> IO[Async[T.Any]]:  #108 (line in Coconut source)
+    return _coconut_tail_call_of(asyncWithUnmask)(  #109 (line in Coconut source)
+        lambda unmask: (finally_)(unmask(_run_app(client, options, app)), IO(client.close)))  #110 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_start)  #104 (line in Coconut source)
+
+
+@do  #114 (line in Coconut source)
+async def _forget_finished(running: IORef[T.List[Async[T.Any]]]) -> IO[Unit]:  #115 (line in Coconut source)
+    threads = await readIORef(running)  #116 (line in Coconut source)
+    finished = await mapM(poll, threads)  #117 (line in Coconut source)
+    return writeIORef(  #118 (line in Coconut source)
+        running,  #119 (line in Coconut source)
+        [thread for thread, result in zip(threads, finished) if result == nothing])  #120 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_forget_finished)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_forget_finished)  #114 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
-def makeListenSocket(host: str, port: int) -> IO[T.Any]:  #101 (line in Coconut source)
+@_coconut_tco  #124 (line in Coconut source)
+def makeListenSocket(host: str, port: int) -> IO[T.Any]:  #124 (line in Coconut source)
     """
     makeListenSocket :: String -> Int -> IO Socket
     -- port 0 is any that's free
-    """  #105 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _listen_on(host, port))  #106 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _listen_on(host, port))  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeListenSocket)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeListenSocket)  #124 (line in Coconut source)
 
 
-def _listen_on(host: str, port: int) -> T.Any:  #109 (line in Coconut source)
-    family, kind, protocol, _, address = _socket.getaddrinfo(host, port, type=_socket.SOCK_STREAM)[0]  #110 (line in Coconut source)
-    sock = _socket.socket(family, kind, protocol)  #111 (line in Coconut source)
-    try:  #112 (line in Coconut source)
-        sock.setsockopt(_socket.SOL_SOCKET, _socket.SO_REUSEADDR, 1)  #113 (line in Coconut source)
-        sock.bind(address)  #114 (line in Coconut source)
-        sock.listen(128)  #115 (line in Coconut source)
-        sock.setblocking(False)  #116 (line in Coconut source)
-    except BaseException:  #117 (line in Coconut source)
-        sock.close()  #118 (line in Coconut source)
-        raise  #119 (line in Coconut source)
-    return sock  #120 (line in Coconut source)
+def _listen_on(host: str, port: int) -> T.Any:  #132 (line in Coconut source)
+    family, kind, protocol, _, address = _socket.getaddrinfo(  #133 (line in Coconut source)
+        host, port, type=_socket.SOCK_STREAM  #134 (line in Coconut source)
+        )[0]  #135 (line in Coconut source)
+    sock = _socket.socket(family, kind, protocol)  #136 (line in Coconut source)
+    try:  #137 (line in Coconut source)
+        sock.setsockopt(_socket.SOL_SOCKET, _socket.SO_REUSEADDR, 1)  #138 (line in Coconut source)
+        sock.bind(address)  #139 (line in Coconut source)
+        sock.listen(128)  #140 (line in Coconut source)
+        sock.setblocking(False)  #141 (line in Coconut source)
+    except BaseException:  #142 (line in Coconut source)
+        sock.close()  #143 (line in Coconut source)
+        raise  #144 (line in Coconut source)
+    return sock  #145 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_listen_on)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_listen_on)  #132 (line in Coconut source)
 
 
-@_coconut_tco  #123 (line in Coconut source)
-def _run_app(client: T.Any, options: ConnectionOptions, app: ServerApp) -> IO[T.Any]:  #123 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(makePendingConnection(client, options), lambda pending: close(pending.pendingStream), app)  #124 (line in Coconut source)
+@_coconut_tco  #148 (line in Coconut source)
+def _run_app(client: T.Any, options: ConnectionOptions, app: ServerApp) -> IO[T.Any]:  #148 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(  #149 (line in Coconut source)
+        makePendingConnection(client, options),  #150 (line in Coconut source)
+        lambda pending: close(pending.pendingStream),  #151 (line in Coconut source)
+        app)  #152 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_app)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_app)  #148 (line in Coconut source)
 
 
-@_coconut_tco  #127 (line in Coconut source)
-def makePendingConnection(sock: T.Any, options: ConnectionOptions) -> IO[PendingConnection]:  #127 (line in Coconut source)
+@_coconut_tco  #156 (line in Coconut source)
+def makePendingConnection(  #156 (line in Coconut source)
+    sock: T.Any,  #157 (line in Coconut source)
+    options: ConnectionOptions  #158 (line in Coconut source)
+    ) -> IO[PendingConnection]:  #159 (line in Coconut source)
     """
     makePendingConnection :: Socket -> ConnectionOptions -> IO PendingConnection
     -- from a socket that a client has connected to
-    """  #131 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(IO(lambda: _without_delay(sock)), (lambda sock: makePendingConnectionFromStream(makeSocketStream(sock), options)))  #132 (line in Coconut source)
+    """  #163 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(IO(lambda: _without_delay(sock)),  #164 (line in Coconut source)
+        (lambda sock: makePendingConnectionFromStream(makeSocketStream(sock), options)))  #165 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makePendingConnection)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makePendingConnection)  #156 (line in Coconut source)
 
 
-def _without_delay(sock: T.Any) -> T.Any:  #135 (line in Coconut source)
-    if sock.family in (_socket.AF_INET, _socket.AF_INET6):  #136 (line in Coconut source)
-        sock.setsockopt(_socket.IPPROTO_TCP, _socket.TCP_NODELAY, 1)  #137 (line in Coconut source)
-    return sock  #138 (line in Coconut source)
+def _without_delay(sock: T.Any) -> T.Any:  #169 (line in Coconut source)
+    if sock.family in (_socket.AF_INET, _socket.AF_INET6):  #170 (line in Coconut source)
+        sock.setsockopt(_socket.IPPROTO_TCP, _socket.TCP_NODELAY, 1)  #171 (line in Coconut source)
+    return sock  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without_delay)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without_delay)  #169 (line in Coconut source)
 
 
-@_coconut_tco  #141 (line in Coconut source)
-def makePendingConnectionFromStream(stream: Stream, options: ConnectionOptions) -> IO[PendingConnection]:  #141 (line in Coconut source)
+@_coconut_tco  #175 (line in Coconut source)
+def makePendingConnectionFromStream(  #175 (line in Coconut source)
+    stream: Stream,  #176 (line in Coconut source)
+    options: ConnectionOptions  #177 (line in Coconut source)
+    ) -> IO[PendingConnection]:  #178 (line in Coconut source)
     """
     makePendingConnectionFromStream :: Stream -> ConnectionOptions -> IO PendingConnection
-    """  #144 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: PendingConnection(options, _read_request_head(stream, False), const(IO.__pure__(())), stream))  #145 (line in Coconut source)
+    """  #181 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #182 (line in Coconut source)
+        lambda: PendingConnection(  #183 (line in Coconut source)
+            options, _read_request_head(stream, False), const(IO.__pure__(())), stream))  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makePendingConnectionFromStream)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makePendingConnectionFromStream)  #175 (line in Coconut source)
 
 
-__all__ = [  #148 (line in Coconut source)
-    "PongTimeout",  #149 (line in Coconut source)
-    "ServerOptions",  #150 (line in Coconut source)
-    "defaultServerOptions",  #151 (line in Coconut source)
-    "runServer",  #152 (line in Coconut source)
-    "runServerWith",  #153 (line in Coconut source)
-    "runServerWithOptions",  #154 (line in Coconut source)
-    "makeListenSocket",  #155 (line in Coconut source)
-    "makePendingConnection",  #156 (line in Coconut source)
-    "makePendingConnectionFromStream",  #157 (line in Coconut source)
-    "ServerApp"]  #158 (line in Coconut source)
+__all__ = [  #189 (line in Coconut source)
+    "PongTimeout",  #190 (line in Coconut source)
+    "ServerOptions",  #191 (line in Coconut source)
+    "defaultServerOptions",  #192 (line in Coconut source)
+    "runServer",  #193 (line in Coconut source)
+    "runServerWith",  #194 (line in Coconut source)
+    "runServerWithOptions",  #195 (line in Coconut source)
+    "makeListenSocket",  #196 (line in Coconut source)
+    "makePendingConnection",  #197 (line in Coconut source)
+    "makePendingConnectionFromStream",  #198 (line in Coconut source)
+    "ServerApp"]  #199 (line in Coconut source)

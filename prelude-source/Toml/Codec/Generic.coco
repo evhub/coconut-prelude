@@ -28,7 +28,17 @@ from prelude.Data.Word import Word64, Word8
 from prelude.Numeric.Natural import Natural
 from prelude.Toml.Codec.BiMap import iso
 from prelude.Toml.Codec.BiMap.Conversion import (
-    _Array, _Bool, _ByteString, _ByteStringArray, _Day, _Double, _EnumBounded, _Integer, _LocalTime, _Natural, _Text,
+    _Array,
+    _Bool,
+    _ByteString,
+    _ByteStringArray,
+    _Day,
+    _Double,
+    _EnumBounded,
+    _Integer,
+    _LocalTime,
+    _Natural,
+    _Text,
     _TimeOfDay, _Word, _Word8, _ZonedTime,
 )
 import prelude.Toml.Codec.Combinator as Codecs
@@ -62,7 +72,10 @@ def genericCodecWithOptions[A](options: TomlOptions, tp: T.Type[A]) -> Codec[A, 
     if not origin `hasattr` "_fields":
         return noInstance("a data type with one constructor", origin)
     codecs = [
-        (name, hasCodec(field_type, Key((options.tomlOptionsFieldModifier(origin, name),))))
+        (
+            name,
+            hasCodec(field_type, Key((options.tomlOptionsFieldModifier(origin, name),))),
+        )
         for name, field_type in field_types(origin, args).items()
     ]
     return Codec(
@@ -70,7 +83,12 @@ def genericCodecWithOptions[A](options: TomlOptions, tp: T.Type[A]) -> Codec[A, 
             xs => origin(*xs)
         ),
         x => TomlState(toml => (
-            Just(x), reduce((t, item) => _written(item[1], getattr(x, item[0])).unTomlState(t)[1], codecs, toml)
+            Just(x),
+            reduce(
+                (t, item) => _written(item[1], getattr(x, item[0])).unTomlState(t)[1],
+                codecs,
+                toml,
+            ),
         )),
     )
 
@@ -82,7 +100,11 @@ def stripTypeNamePrefix(tp: T.Any, name: str) -> str:
     --  name of the type, it's what's from the first capital on
     """
     start = _lower(getattr(tp, "__name__", ""))
-    rest = name[len(start) :] if start and name.startswith(start) else name.lstrip("abcdefghijklmnopqrstuvwxyz")
+    rest = (
+        name[len(start) :]
+        if start and name.startswith(start)
+        else name.lstrip("abcdefghijklmnopqrstuvwxyz")
+    )
     return _lower(rest.lstrip("_")) or name
 
 
@@ -131,8 +153,12 @@ _value_types = {
     LocalTime: _LocalTime,
     Day: _Day,
     TimeOfDay: _TimeOfDay,
-    ByteStringAsText: iso(.unByteStringAsText, ByteStringAsText).__andThen__(_ByteString),
-    ByteStringAsBytes: iso(.unByteStringAsBytes, ByteStringAsBytes).__andThen__(_ByteStringArray),
+    ByteStringAsText: iso(.unByteStringAsText, ByteStringAsText).__andThen__(
+        _ByteString
+    ),
+    ByteStringAsBytes: iso(.unByteStringAsBytes, ByteStringAsBytes).__andThen__(
+        _ByteStringArray
+    ),
 }
 
 
@@ -146,13 +172,23 @@ def hasItemCodec(tp: T.Any) -> Either[T.Any, Codec[T.Any, T.Any]] =
 
 
 case def _item:
-    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> Either[T.Any, Codec[T.Any, T.Any]]
-    case(origin, _, _ if origin `defines` "__hasItemCodec__") = method(origin, "__hasItemCodec__")()
+    type(
+        origin: T.Any,
+        args: T.Tuple[T.Any, ...],
+        tp: T.Any,
+    ) -> Either[T.Any, Codec[T.Any, T.Any]]
+    case(
+        origin,
+        _,
+        _ if origin `defines` "__hasItemCodec__"
+    ) = method(origin, "__hasItemCodec__")()
     case(origin, _, _ if origin in _value_types) = Left(_value_types[origin])
     case(==list, args, _) =
         either(
             b => Left(_Array(b)),
-            _ => noInstance("HasItemCodec (since TOML doesn't have arrays of arrays of tables)", list),
+            _ => noInstance(
+                "HasItemCodec (since TOML doesn't have arrays of arrays of tables)", list
+            ),
             hasItemCodec(args[0] if args else T.Any),
         )
     case(origin, _, _ if _is_enumeration(origin)) = Left(_EnumBounded(origin))
@@ -162,7 +198,9 @@ case def _item:
             case Right(codec) = Right(dimap(.unwrap(), origin, codec))
     case(origin, _, tp if origin `hasattr` "_fields") = Right(genericCodec(tp))
     case(==bytes, _, _):
-        raise TypeError("use ByteStringAsText or ByteStringAsBytes to say how to write bytes in TOML")
+        raise TypeError(
+            "use ByteStringAsText or ByteStringAsBytes to say how to write bytes in TOML"
+        )
     case(_, _, tp) = noInstance("HasItemCodec", tp)
 
 
@@ -188,9 +226,21 @@ _collections = {
 
 
 case def _codec:
-    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any, name: str | Key) -> Codec[T.Any, T.Any]
-    case(origin, _, _, name if origin `defines` "__hasCodec__") = method(origin, "__hasCodec__")(name)
-    case(origin, args, _, name if origin in (Maybe, Just)) = dioptional(hasCodec(args[0] if args else T.Any, name))
+    type(
+        origin: T.Any,
+        args: T.Tuple[T.Any, ...],
+        tp: T.Any,
+        name: str | Key,
+    ) -> Codec[T.Any, T.Any]
+    case(
+        origin,
+        _,
+        _,
+        name if origin `defines` "__hasCodec__"
+    ) = method(origin, "__hasCodec__")(name)
+    case(origin, args, _, name if origin in (Maybe, Just)) = dioptional(
+        hasCodec(args[0] if args else T.Any, name)
+    )
     case(==T.Union, args, _, name if type(None) in args) =
         dimap(
             x => nothing if x is None else Just(x), maybe$(None, ident), dioptional(hasCodec(inner, name))  # type: ignore
@@ -203,7 +253,12 @@ case def _codec:
                 return of_values(b, name)
             case Right(codec):
                 return of_tables(codec, name)
-    case(origin, args, _, name if origin `isinstance` type and origin `issubclass` T.Mapping) =
+    case(
+        origin,
+        args,
+        _,
+        name if origin `isinstance` type and origin `issubclass` T.Mapping
+    ) =
         Codecs.map(hasCodec(key_type, "key"), hasCodec(val_type, "val"), name) where:
             key_type, val_type = args or (str, T.Any)
     case(==All, _, _, name) = Codecs.all(name)

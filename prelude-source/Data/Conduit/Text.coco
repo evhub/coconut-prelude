@@ -81,36 +81,60 @@ class EncodeException(TextException):
     """
     EncodeException :: Codec -> Char -> TextException
     """
-    def __str__(self) -> str = f"Error encoding {self.args[0].name} when parsing char: {self.args[1]!r}"
+    def __str__(self) -> str = (
+        f"Error encoding {self.args[0].name} when parsing char: {self.args[1]!r}"
+    )
 
 
 class LengthExceeded(TextException):
     """
     LengthExceeded :: Int -> TextException
     """
-    def __str__(self) -> str = f"Data.Conduit.Text.linesBounded: line too long: {self.args[0]}"
+    def __str__(self) -> str = (
+        f"Data.Conduit.Text.linesBounded: line too long: {self.args[0]}"
+    )
 
 
 #: utf8 :: Codec
-utf8 = Codec("UTF-8", .encode("utf-8"), (bs, end) => _codecs.utf_8_decode(bs, "strict", end))
+utf8 = Codec(
+    "UTF-8", .encode("utf-8"), (bs, end) => _codecs.utf_8_decode(bs, "strict", end)
+)
 
 #: utf16_le :: Codec
-utf16_le = Codec("UTF-16-LE", .encode("utf-16-le"), (bs, end) => _codecs.utf_16_le_decode(bs, "strict", end))
+utf16_le = Codec(
+    "UTF-16-LE",
+    .encode("utf-16-le"),
+    (bs, end) => _codecs.utf_16_le_decode(bs, "strict", end),
+)
 
 #: utf16_be :: Codec
-utf16_be = Codec("UTF-16-BE", .encode("utf-16-be"), (bs, end) => _codecs.utf_16_be_decode(bs, "strict", end))
+utf16_be = Codec(
+    "UTF-16-BE",
+    .encode("utf-16-be"),
+    (bs, end) => _codecs.utf_16_be_decode(bs, "strict", end),
+)
 
 #: utf32_le :: Codec
-utf32_le = Codec("UTF-32-LE", .encode("utf-32-le"), (bs, end) => _codecs.utf_32_le_decode(bs, "strict", end))
+utf32_le = Codec(
+    "UTF-32-LE",
+    .encode("utf-32-le"),
+    (bs, end) => _codecs.utf_32_le_decode(bs, "strict", end),
+)
 
 #: utf32_be :: Codec
-utf32_be = Codec("UTF-32-BE", .encode("utf-32-be"), (bs, end) => _codecs.utf_32_be_decode(bs, "strict", end))
+utf32_be = Codec(
+    "UTF-32-BE",
+    .encode("utf-32-be"),
+    (bs, end) => _codecs.utf_32_be_decode(bs, "strict", end),
+)
 
 #: ascii :: Codec
 \ascii = Codec("ASCII", .encode("ascii"), (bs, _) => _codecs.ascii_decode(bs))
 
 #: iso8859_1 :: Codec
-iso8859_1 = Codec("ISO-8859-1", .encode("latin-1"), (bs, _) => _codecs.latin_1_decode(bs))
+iso8859_1 = Codec(
+    "ISO-8859-1", .encode("latin-1"), (bs, _) => _codecs.latin_1_decode(bs)
+)
 
 
 def _throw(e: Exception) -> _Conduit = _Action(throwM(e))
@@ -154,10 +178,14 @@ def _decoded(codec: Codec, bs: bytes, consumed: int, at_end: bool) -> _Conduit:
         n = result.error.start
         invalid = NewDecodeException(codec.name, consumed + n, bs[n : n + 4])
         return _then(
-            _yield_chunk(codec.decoder(bs[:n], True)[0]), () => _then(leftover(bs[n:]), () => _throw(invalid))
+            _yield_chunk(codec.decoder(bs[:n], True)[0]),
+            () => _then(leftover(bs[n:]), () => _throw(invalid)),
         )
     text, size = result.result
-    return _then(_yield_chunk(text), () => _done if at_end else _decoding(codec, bs[size:], consumed + size))
+    return _then(
+        _yield_chunk(text),
+        () => _done if at_end else _decoding(codec, bs[size:], consumed + size),
+    )
 
 
 def _detected(start: bytes) -> _Conduit:
@@ -215,7 +243,9 @@ def foldLines[A](func: A -> Sink[str, A], state: A) -> Sink[str, A] =
     -- runs func(state) on each line, which gives the next state
     """
     _Under(_C.peek, _Then(x => (
-        _Under(_on_line(func(state)), _Then(foldLines$(func))) if x `isinstance` Just else _Return(state)
+        _Under(_on_line(func(state)), _Then(foldLines$(func)))
+        if x `isinstance` Just
+        else _Return(state)
     )))
 
 
@@ -224,7 +254,14 @@ def withLine[A](consumer: Sink[str, A]) -> Sink[str, Maybe[A]] =
     withLine :: Monad m => ConduitT Text Void m a -> ConduitT Text o m (Maybe a)
     -- runs consumer on the next line, if there is one
     """
-    _Under(_C.peek, _Then(x => _on_line(consumer).__fmap__(Just) if x `isinstance` Just else _Return(nothing)))
+    _Under(
+        _C.peek,
+        _Then(
+            x => _on_line(consumer).__fmap__(Just) if x `isinstance` Just else _Return(
+                nothing
+            )
+        ),
+    )
 
 
 __all__ = [

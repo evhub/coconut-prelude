@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2f1a982d
+# __coconut_hash__ = 0xa197a963
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Bifunctor/Joker.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -129,42 +129,54 @@ class Joker(_coconut.collections.namedtuple("Joker", ('runJoker',)), Bifunctoria
         if _coconut.namedtuple_fields_use_overrides: (runJoker,) = _coconut.data_field_getters(1)  #15 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
 
-    def __bimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Joker:  #20 (line in Coconut source)
-        return Joker(fmap(g, self.runJoker))  #20 (line in Coconut source)
+    def __bimap__(  #20 (line in Coconut source)
+        self,  #21 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any], T.Any],  #22 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any], T.Any]) -> Joker:  #23 (line in Coconut source)
+        return Joker(fmap(g, self.runJoker))  #24 (line in Coconut source)
 
 
-    @staticmethod  #22 (line in Coconut source)
-    def __bipure__(a: T.Any, b: T.Any) -> Joker:  #23 (line in Coconut source)
-        return Joker(pure(b))  #23 (line in Coconut source)
+    @staticmethod  #26 (line in Coconut source)
+    def __bipure__(a: T.Any, b: T.Any) -> Joker:  #27 (line in Coconut source)
+        return Joker(pure(b))  #27 (line in Coconut source)
 
 
-    def __biliftA2__(self, f: _coconut.typing.Callable[[T.Any, T.Any], T.Any], g: _coconut.typing.Callable[[T.Any, T.Any], T.Any], other: Joker) -> Joker:  #25 (line in Coconut source)
-        return Joker(liftA2(g, self.runJoker, other.runJoker))  #26 (line in Coconut source)
+    def __biliftA2__(  #29 (line in Coconut source)
+        self,  #30 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #31 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #32 (line in Coconut source)
+        other: Joker  #33 (line in Coconut source)
+        ) -> Joker:  #34 (line in Coconut source)
+        return Joker(liftA2(g, self.runJoker, other.runJoker))  #35 (line in Coconut source)
 
 
-    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #28 (line in Coconut source)
-        return map(Right, toList(self.runJoker))  #28 (line in Coconut source)
+    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #37 (line in Coconut source)
+        return map(Right, toList(self.runJoker))  #37 (line in Coconut source)
 
 
-    @_coconut_tco  #30 (line in Coconut source)
-    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #30 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(Joker, traverse(g, self.runJoker))  #30 (line in Coconut source)
+    @_coconut_tco  #39 (line in Coconut source)
+    def __bitraverse__(  #39 (line in Coconut source)
+        self,  #40 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any], T.Any],  #41 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any], T.Any]  #42 (line in Coconut source)
+        ) -> T.Any:  #43 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(Joker, traverse(g, self.runJoker))  #43 (line in Coconut source)
 
 
-    __dimap__ = __bimap__  #32 (line in Coconut source)
+    __dimap__ = __bimap__  #45 (line in Coconut source)
 
-    def __left__(self) -> Joker:  #34 (line in Coconut source)
-        return Joker(fmap(Left, self.runJoker))  #34 (line in Coconut source)
-
-
-    def __right__(self) -> Joker:  #36 (line in Coconut source)
-        return Joker(fmap(Right, self.runJoker))  #36 (line in Coconut source)
+    def __left__(self) -> Joker:  #47 (line in Coconut source)
+        return Joker(fmap(Left, self.runJoker))  #47 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runJoker',))  #36 (line in Coconut source)
-
-runJoker = ((lambda _coconut_obj: _coconut_obj.runJoker) if TYPE_CHECKING else _coconut.operator.attrgetter("runJoker"))  #39 (line in Coconut source)
+    def __right__(self) -> Joker:  #49 (line in Coconut source)
+        return Joker(fmap(Right, self.runJoker))  #49 (line in Coconut source)
 
 
-__all__ = ["Joker", "runJoker"]  #42 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runJoker',))  #49 (line in Coconut source)
+
+runJoker = ((lambda _coconut_obj: _coconut_obj.runJoker) if TYPE_CHECKING else _coconut.operator.attrgetter("runJoker"))  #52 (line in Coconut source)
+
+
+__all__ = ["Joker", "runJoker"]  #55 (line in Coconut source)

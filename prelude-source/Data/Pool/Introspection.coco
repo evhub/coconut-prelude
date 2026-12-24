@@ -45,7 +45,10 @@ def tryTakeResource[A](pool: Pool[A]) -> IO[Maybe[(Resource[A]; LocalPool[A])]] 
 
 
 def _using[A, B](
-    pool: Pool[A], wait: bool, action: Resource[A] -> IO[B], restore: IO[T.Any] -> IO[T.Any]
+    pool: Pool[A],
+    wait: bool,
+    action: Resource[A] -> IO[B],
+    restore: IO[T.Any] -> IO[T.Any],
 ) -> IO[Maybe[B]] =
     takeFrom(pool, wait) `bind` _use_taken$(pool, action, restore)
 
@@ -59,7 +62,10 @@ async def _use_taken[A, B](
 ) -> IO[Maybe[B]]:
     match taken:
         case Just((res, local)):
-            result = await (restore(action(res)) `onException` destroyResource(pool, local, res.resource))
+            result = await (
+                restore(action(res))
+                `onException` destroyResource(pool, local, res.resource)
+            )
             await putResource(local, res.resource)
             return pure(Just(result))
         case Nothing():

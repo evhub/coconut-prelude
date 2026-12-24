@@ -17,7 +17,9 @@ htmlEntities: T.Mapping[str, str] = _entities.html5
 #: xmlEntities :: [(String, String)] (as a mapping here)
 xmlEntities: T.Mapping[str, str] = {"quot": '"', "amp": "&", "lt": "<", "gt": ">"}
 
-_escapes = str.maketrans({char: f"&{name};" for name, char in {**xmlEntities, "#39": "'"}.items()})
+_escapes = str.maketrans(
+    {char: f"&{name};" for name, char in {**xmlEntities, "#39": "'"}.items()}
+)
 
 
 def escapeXML(text: str) -> str =

@@ -25,7 +25,8 @@ type _Sets = T.Mapping[T.Any, T.FrozenSet[T.Any]]
 
 @ordered
 data AdjacencyMap[A, B](
-    leftAdjacencyMap: frozendict[A, T.FrozenSet[B]], rightAdjacencyMap: frozendict[B, T.FrozenSet[A]]
+    leftAdjacencyMap: frozendict[A, T.FrozenSet[B]],
+    rightAdjacencyMap: frozendict[B, T.FrozenSet[A]],
 ) from Algebraic:
     """
     data AdjacencyMap a b = BAM {leftAdjacencyMap :: Map a (Set b), rightAdjacencyMap :: Map b (Set a)}
@@ -47,22 +48,31 @@ data AdjacencyMap[A, B](
 
     def __toAdjacencyMap__(self) -> T.Any = fromBipartite(self)
 
-    def __orderKey__(self) -> T.Any = (vertexCount(self), vertexList(self), edgeCount(self), edgeList(self))
+    def __orderKey__(self) -> T.Any = (
+        vertexCount(self), vertexList(self), edgeCount(self), edgeList(self)
+    )
 
     def __showsPrec__(self, d: int) -> (str -> str):
         xs, ys, es = leftVertexList(self), rightVertexList(self), edgeList(self)
         if not xs and not ys:
             return s => "empty" + s
         shown_edges = _shown("edge", es[0]) if len(es) == 1 else _shown("edges", (es,))
-        alone = ([x for x in xs if not self.leftAdjacencyMap[x]], [y for y in ys if not self.rightAdjacencyMap[y]])
+        alone = (
+            [x for x in xs if not self.leftAdjacencyMap[x]],
+            [y for y in ys if not self.rightAdjacencyMap[y]],
+        )
         if not es:
             return showParen(d > 10, s => _shown_vertices(xs, ys) + s)
         if not any(alone):
             return showParen(d > 10, s => shown_edges + s)
-        return showParen(d > 10, s => f"overlay ({_shown_vertices(*alone)}) ({shown_edges})" + s)
+        return showParen(
+            d > 10, s => f"overlay ({_shown_vertices(*alone)}) ({shown_edges})" + s
+        )
 
 
-def _shown(name: str, args: T.Any[]) -> str = name + "".join(" " + showsPrec(11, x)("") for x in args)
+def _shown(name: str, args: T.Any[]) -> str = name + "".join(
+    " " + showsPrec(11, x)("") for x in args
+)
 
 
 case def _shown_vertices:
@@ -110,7 +120,10 @@ def connect[A, B](x: AdjacencyMap[A, B], y: AdjacencyMap[A, B]) -> AdjacencyMap[
     --  different kinds, where one is in x and the other in y
     """
     overlays([
-        x, y, biclique(x.leftAdjacencyMap, y.rightAdjacencyMap), biclique(y.leftAdjacencyMap, x.rightAdjacencyMap),
+        x,
+        y,
+        biclique(x.leftAdjacencyMap, y.rightAdjacencyMap),
+        biclique(y.leftAdjacencyMap, x.rightAdjacencyMap),
     ])
 
 
@@ -123,7 +136,8 @@ def edges[A, B](pairs: (A; B)$[]) -> AdjacencyMap[A, B]:
     """edges :: (Ord a, Ord b) => [(a, b)] -> AdjacencyMap a b"""
     items = list(pairs)
     return AdjacencyMap(
-        frozendict(_AM._grouped((x, f{y}) for x, y in items)), frozendict(_AM._grouped((y, f{x}) for x, y in items))
+        frozendict(_AM._grouped((x, f{y}) for x, y in items)),
+        frozendict(_AM._grouped((y, f{x}) for x, y in items)),
     )
 
 
@@ -154,13 +168,18 @@ def toBipartite[A, B](g: _AM.AdjacencyMap[Either[A, B]]) -> AdjacencyMap[A, B]:
     sets = _AM.symmetricClosure(g).adjacencyMap
 
     def side(this: T.Any, other: T.Any) -> frozendict[T.Any, T.FrozenSet[T.Any]] = frozendict({
-        x.x: f{*(y.x for y in ys if y `isinstance` other)} for x, ys in sets.items() if x `isinstance` this
+        x.x: f{*(y.x for y in ys if y `isinstance` other)}
+        for x, ys in sets.items()
+        if x `isinstance` this
     })
 
     return AdjacencyMap(side(Left, Right), side(Right, Left))
 
 
-def toBipartiteWith[A, B, C](func: A -> Either[B, C], g: _AM.AdjacencyMap[A]) -> AdjacencyMap[B, C] =
+def toBipartiteWith[A, B, C](
+    func: A -> Either[B, C],
+    g: _AM.AdjacencyMap[A],
+) -> AdjacencyMap[B, C] =
     """toBipartiteWith :: (Ord a, Ord b, Ord c) => (a -> Either b c) -> AM.AdjacencyMap a -> AdjacencyMap b c"""
     toBipartite(_AM.gmap(func, g))
 
@@ -170,7 +189,11 @@ def fromBipartite[A, B](g: AdjacencyMap[A, B]) -> _AM.AdjacencyMap[Either[A, B]]
     fromBipartiteWith(Left, Right, g)
 
 
-def fromBipartiteWith[A, B, C](f: A -> C, g: B -> C, graph: AdjacencyMap[A, B]) -> _AM.AdjacencyMap[C] =
+def fromBipartiteWith[A, B, C](
+    f: A -> C,
+    g: B -> C,
+    graph: AdjacencyMap[A, B],
+) -> _AM.AdjacencyMap[C] =
     """fromBipartiteWith :: Ord c => (a -> c) -> (b -> c) -> AdjacencyMap a b -> AM.AdjacencyMap c"""
     _AM.fromAdjacencySets(
         ((f(x), f{*map(g, ys)}) for x, ys in graph.leftAdjacencyMap.items())
@@ -305,7 +328,9 @@ def circuit[A, B](pairs: (A; B)$[]) -> AdjacencyMap[A, B]:
 def biclique[A, B](xs: A$[], ys: B$[]) -> AdjacencyMap[A, B]:
     """biclique :: (Ord a, Ord b) => [a] -> [b] -> AdjacencyMap a b -- with an edge between each two"""
     left, right = frozenset(xs), frozenset(ys)
-    return AdjacencyMap(frozendict.fromkeys(left, right), frozendict.fromkeys(right, left))
+    return AdjacencyMap(
+        frozendict.fromkeys(left, right), frozendict.fromkeys(right, left)
+    )
 
 
 def star[A, B](x: A, ys: B$[]) -> AdjacencyMap[A, B] =
@@ -344,11 +369,23 @@ def removeEdge[A, B](x: A, y: B, g: AdjacencyMap[A, B]) -> AdjacencyMap[A, B] =
     ) if hasEdge(x, y, g) else g
 
 
-def bimap[A, B, C, D](f: A -> C, g: B -> D, graph: AdjacencyMap[A, B]) -> AdjacencyMap[C, D] =
+def bimap[A, B, C, D](
+    f: A -> C,
+    g: B -> D,
+    graph: AdjacencyMap[A, B],
+) -> AdjacencyMap[C, D] =
     """bimap :: (Ord a, Ord b, Ord c, Ord d) => (a -> c) -> (b -> d) -> AdjacencyMap a b -> AdjacencyMap c d"""
     AdjacencyMap(
-        frozendict(_AM._grouped((f(x), f{*map(g, ys)}) for x, ys in graph.leftAdjacencyMap.items())),
-        frozendict(_AM._grouped((g(y), f{*map(f, xs)}) for y, xs in graph.rightAdjacencyMap.items())),
+        frozendict(
+            _AM._grouped(
+                (f(x), f{*map(g, ys)}) for x, ys in graph.leftAdjacencyMap.items()
+            )
+        ),
+        frozendict(
+            _AM._grouped(
+                (g(y), f{*map(f, xs)}) for y, xs in graph.rightAdjacencyMap.items()
+            )
+        ),
     )
 
 
@@ -361,7 +398,12 @@ def box[A, B](x: AdjacencyMap[A, A], y: AdjacencyMap[B, B]) -> AdjacencyMap[(A; 
 
 
 def boxWith[A, B, C, D, E, F](
-    ac: (A, C) -> E, bd: (B, D) -> E, ad: (A, D) -> F, bc: (B, C) -> F, x: AdjacencyMap[A, B], y: AdjacencyMap[C, D]
+    ac: (A, C) -> E,
+    bd: (B, D) -> E,
+    ad: (A, D) -> F,
+    bc: (B, C) -> F,
+    x: AdjacencyMap[A, B],
+    y: AdjacencyMap[C, D],
 ) -> AdjacencyMap[E, F]:
     """
     boxWith :: (a -> c -> e) -> (b -> d -> e) -> (a -> d -> f) -> (b -> c -> f)

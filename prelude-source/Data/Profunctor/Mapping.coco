@@ -58,18 +58,28 @@ data CofreeMapping(runCofreeMapping: T.Any) from _ByMapping, Rmapped, Wrapper:
 
     def __map__(self) -> T.Any = self.__biextend__(ident).runCofreeMapping
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> CofreeMapping = CofreeMapping(nat(self.runCofreeMapping))
+    def __bifmap__(self, nat: T.Any -> T.Any) -> CofreeMapping = CofreeMapping(
+        nat(self.runCofreeMapping)
+    )
 
-    def __biextract__(self) -> T.Any = dimap(Identity, .runIdentity, self.runCofreeMapping)
+    def __biextract__(self) -> T.Any = dimap(
+        Identity, .runIdentity, self.runCofreeMapping
+    )
 
     def __biextend__(self, func: CofreeMapping -> T.Any) -> CofreeMapping =
-        CofreeMapping(func(CofreeMapping(dimap(Compose, .getCompose, self.runCofreeMapping))))
+        CofreeMapping(
+            func(CofreeMapping(dimap(Compose, .getCompose, self.runCofreeMapping)))
+        )
 
 
 runCofreeMapping = .runCofreeMapping
 
 
-data FreeMapping(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any) from _ByMapping, Rmapped:
+data FreeMapping(
+    after: T.Any -> T.Any,
+    inner: T.Any,
+    before: T.Any -> T.Any,
+) from _ByMapping, Rmapped:
     """
     data FreeMapping p a b = forall f x y. Functor f => FreeMapping (f y -> b) (p x y) (a -> f x)
     """
@@ -78,9 +88,13 @@ data FreeMapping(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any) fr
         FreeMapping(self.after ..> g, self.inner, f ..> self.before)
 
     def __map__(self) -> FreeMapping =
-        FreeMapping(.getCompose ..> fmap$(self.after), self.inner, fmap$(self.before) ..> Compose)
+        FreeMapping(
+            .getCompose ..> fmap$(self.after), self.inner, fmap$(self.before) ..> Compose
+        )
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> FreeMapping = self |> ._replace(inner=nat(self.inner))
+    def __bifmap__(self, nat: T.Any -> T.Any) -> FreeMapping = self |> ._replace(
+        inner=nat(self.inner)
+    )
 
     @staticmethod
     def __bireturn__(p: T.Any) -> FreeMapping = FreeMapping(.runIdentity, p, Identity)
@@ -96,7 +110,9 @@ data FreeMapping(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any) fr
     @staticmethod
     def __unit__(p: T.Any) -> CofreeMapping = CofreeMapping(FreeMapping(ident, p, ident))
 
-    def __counit__(self) -> T.Any = dimap(self.before, self.after, self.inner.runCofreeMapping)
+    def __counit__(self) -> T.Any = dimap(
+        self.before, self.after, self.inner.runCofreeMapping
+    )
 
 
 __all__ = [

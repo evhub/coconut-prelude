@@ -8,13 +8,20 @@ from prelude.Control.Monad.Bayes.Class import Bayesian
 from prelude.Control.Monad.Bayes.Inference.MCMC import MCMCConfig, mcmc
 from prelude.Control.Monad.Bayes.Inference.SMC import SMCConfig, smc
 from prelude.Control.Monad.Bayes.Internal import Measure
-from prelude.Control.Monad.Bayes.Population import Particles, pushEvidence, runPopulationT
+from prelude.Control.Monad.Bayes.Population import (
+    Particles,
+    pushEvidence,
+    runPopulationT,
+)
 from prelude.Control.Monad.Bayes.Weighted import untraced
 import typing as T
 
 
 def pmmh[A, B](
-    mcmcConfig: MCMCConfig, smcConfig: SMCConfig, param: Measure[A], model: A -> Measure[B],
+    mcmcConfig: MCMCConfig,
+    smcConfig: SMCConfig,
+    param: Measure[A],
+    model: A -> Measure[B],
 ) -> Measure[T.List[Particles[B]]] =
     """
     pmmh
@@ -23,11 +30,18 @@ def pmmh[A, B](
         -> m [[(a2, Log Double)]]
     -- the results for each step's parameters, with their weights
     """
-    mcmc(mcmcConfig, param.__bind__(x => untraced(runPopulationT(pushEvidence(smc(smcConfig, model(x)))))))
+    mcmc(
+        mcmcConfig,
+        param.__bind__(
+            x => untraced(runPopulationT(pushEvidence(smc(smcConfig, model(x)))))
+        ),
+    )
 
 
 def pmmhBayesianModel[A, B](
-    mcmcConfig: MCMCConfig, smcConfig: SMCConfig, model: Bayesian[A, B],
+    mcmcConfig: MCMCConfig,
+    smcConfig: SMCConfig,
+    model: Bayesian[A, B],
 ) -> Measure[T.List[Particles[B]]] =
     """
     pmmhBayesianModel

@@ -57,11 +57,15 @@ data BinomialDistribution(bdTrials: int, bdProbability: float) from DiscreteDist
 
     def __mean__(self) -> float = self.bdTrials * self.bdProbability
 
-    def __variance__(self) -> float = self.bdTrials * self.bdProbability * (1 - self.bdProbability)
+    def __variance__(self) -> float = (
+        self.bdTrials * self.bdProbability * (1 - self.bdProbability)
+    )
 
     def __entropy__(self) -> float = summedEntropy(self, 0, self.bdTrials)
 
-    def __genDiscreteVar__(self, gen: T.Any) -> T.Any = _binomial(self.bdTrials, self.bdProbability, gen)
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any = _binomial(
+        self.bdTrials, self.bdProbability, gen
+    )
 
     def __showsPrec__(self, d: int) -> ShowS = shown("binomial", *self)(d)
 

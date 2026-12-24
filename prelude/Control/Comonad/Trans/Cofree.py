@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x95a676c3
+# __coconut_hash__ = 0xf6955667
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Comonad/Trans/Cofree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -120,203 +120,218 @@ class CofreeF(LazyTail[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_t
 
     @_coconut_tco  #23 (line in Coconut source)
     def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> CofreeF[_coconut_typevar_A_0]:  #23 (line in Coconut source)
-        return _coconut_tail_call_of(CofreeF.lazy)(self.head, lambda: fmap(func, self.tail))  #23 (line in Coconut source)
+        return _coconut_tail_call_of(CofreeF.lazy)(  #23 (line in Coconut source)
+            self.head, lambda: fmap(func, self.tail))  #24 (line in Coconut source)
 
 
-    @_coconut_tco  #25 (line in Coconut source)
-    def __bimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> CofreeF[T.Any]:  #25 (line in Coconut source)
-        return _coconut_tail_call_of(CofreeF.lazy)(f(self.head), lambda: fmap(g, self.tail))  #26 (line in Coconut source)
+    @_coconut_tco  #27 (line in Coconut source)
+    def __bimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> CofreeF[T.Any]:  #27 (line in Coconut source)
+        return _coconut_tail_call_of(CofreeF.lazy)(f(self.head), lambda: fmap(g, self.tail))  #28 (line in Coconut source)
 
 
-    def __toList__(self) -> T.Iterator[T.Any]:  #28 (line in Coconut source)
-        return iter(toList(self.tail))  #28 (line in Coconut source)
+    def __toList__(self) -> T.Iterator[T.Any]:  #30 (line in Coconut source)
+        return iter(toList(self.tail))  #30 (line in Coconut source)
 
 
-    @_coconut_tco  #30 (line in Coconut source)
-    def __traverse__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #30 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(_coconut_partial(CofreeF, self.head), traverse(func, self.tail))  #30 (line in Coconut source)
+    @_coconut_tco  #32 (line in Coconut source)
+    def __traverse__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #32 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(_coconut_partial(  #32 (line in Coconut source)
+            CofreeF, self.head), traverse(func, self.tail))  #33 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #30 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #30 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #32 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #32 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #33 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #37 (line in Coconut source)
 
-def headF(w: CofreeF[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #33 (line in Coconut source)
+def headF(w: CofreeF[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #37 (line in Coconut source)
     """
     headF :: CofreeF f a b -> a
-    """  #36 (line in Coconut source)
-    return w.head  #37 (line in Coconut source)
+    """  #40 (line in Coconut source)
+    return w.head  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(headF)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(headF)  #37 (line in Coconut source)
 
 
-def tailF(w: CofreeF[T.Any]) -> T.Any:  #40 (line in Coconut source)
+def tailF(w: CofreeF[T.Any]) -> T.Any:  #44 (line in Coconut source)
     """
     tailF :: CofreeF f a b -> f b
-    """  #43 (line in Coconut source)
-    return w.tail  #44 (line in Coconut source)
+    """  #47 (line in Coconut source)
+    return w.tail  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tailF)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tailF)  #44 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #47 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #53 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #58 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #61 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #69 (line in Coconut source)
-if TYPE_CHECKING:  #47 (line in Coconut source)
-    class _coconut_data_fields_CofreeT(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #47 (line in Coconut source)
-        __match_args__ = ('runCofreeT',)  #47 (line in Coconut source)
-        def __new__(cls, runCofreeT: 'T.Any') -> 'CofreeT[_coconut.typing.Any]':  #47 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #47 (line in Coconut source)
-        @_coconut.property  #47 (line in Coconut source)
-        def runCofreeT(self) -> 'T.Any':  #47 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #47 (line in Coconut source)
-else:  #47 (line in Coconut source)
-    class _coconut_data_fields_CofreeT(_coconut.typing.NamedTuple("CofreeT", [("runCofreeT", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #47 (line in Coconut source)
-        __slots__ = ()  #47 (line in Coconut source)
-class CofreeT(_coconut_data_fields_CofreeT[_coconut_typevar_A_2], Monadic[_coconut_typevar_A_2], _coconut.typing.Generic[_coconut_typevar_A_2]):  #47 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #51 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #57 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #62 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #65 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #77 (line in Coconut source)
+if TYPE_CHECKING:  #51 (line in Coconut source)
+    class _coconut_data_fields_CofreeT(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #51 (line in Coconut source)
+        __match_args__ = ('runCofreeT',)  #51 (line in Coconut source)
+        def __new__(cls, runCofreeT: 'T.Any') -> 'CofreeT[_coconut.typing.Any]':  #51 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #51 (line in Coconut source)
+        @_coconut.property  #51 (line in Coconut source)
+        def runCofreeT(self) -> 'T.Any':  #51 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #51 (line in Coconut source)
+else:  #51 (line in Coconut source)
+    class _coconut_data_fields_CofreeT(_coconut.typing.NamedTuple("CofreeT", [("runCofreeT", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #51 (line in Coconut source)
+        __slots__ = ()  #51 (line in Coconut source)
+class CofreeT(_coconut_data_fields_CofreeT[_coconut_typevar_A_2], Monadic[_coconut_typevar_A_2], _coconut.typing.Generic[_coconut_typevar_A_2]):  #51 (line in Coconut source)
     """
     newtype CofreeT f w a = CofreeT {runCofreeT :: w (CofreeF f a (CofreeT f w a))}
     -- a Comonad, a ComonadTrans, and a Monad if f is an Alternative
-    """  #51 (line in Coconut source)
-    __slots__ = ()  #47 (line in Coconut source)
-    _coconut_is_data = True  #47 (line in Coconut source)
-    __match_args__ = ('runCofreeT',)  #47 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #47 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #47 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #47 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #47 (line in Coconut source)
-    def __eq__(self, other):  #47 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
-    def __hash__(self):  #47 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #47 (line in Coconut source)
-    if not TYPE_CHECKING:  #47 (line in Coconut source)
-        runCofreeT: T.Any  #47 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #47 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #47 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #47 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #47 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #47 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (runCofreeT,) = _coconut.data_field_getters(1)  #47 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    __slots__ = ()  #51 (line in Coconut source)
+    _coconut_is_data = True  #51 (line in Coconut source)
+    __match_args__ = ('runCofreeT',)  #51 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #51 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #51 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #51 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #51 (line in Coconut source)
+    def __eq__(self, other):  #51 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #51 (line in Coconut source)
+    def __hash__(self):  #51 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #51 (line in Coconut source)
+    if not TYPE_CHECKING:  #51 (line in Coconut source)
+        runCofreeT: T.Any  #51 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #51 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #51 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #51 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #51 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #51 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (runCofreeT,) = _coconut.data_field_getters(1)  #51 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #51 (line in Coconut source)
 
-    @staticmethod  #52 (line in Coconut source)
-    def __pure__(x: _coconut_typevar_B_0) -> CofreeT[_coconut_typevar_B_0]:  #53 (line in Coconut source)
-        return CofreeT(pure(CofreeF(x, empty)))  #53 (line in Coconut source)
-
-
-    @staticmethod  #55 (line in Coconut source)
-    def __lift__(m: T.Any) -> CofreeT[T.Any]:  #56 (line in Coconut source)
-        return CofreeT(fmap(lambda x: CofreeF(x, empty), m))  #56 (line in Coconut source)
+    @staticmethod  #56 (line in Coconut source)
+    def __pure__(x: _coconut_typevar_B_0) -> CofreeT[_coconut_typevar_B_0]:  #57 (line in Coconut source)
+        return CofreeT(pure(CofreeF(x, empty)))  #57 (line in Coconut source)
 
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_2], _coconut_typevar_B_1]) -> CofreeT[_coconut_typevar_B_1]:  #58 (line in Coconut source)
-        return CofreeT(fmap(lambda w: w.__bimap__(func, _coconut_partial(fmap, func)), self.runCofreeT))  #59 (line in Coconut source)
+    @staticmethod  #59 (line in Coconut source)
+    def __lift__(m: T.Any) -> CofreeT[T.Any]:  #60 (line in Coconut source)
+        return CofreeT(fmap(lambda x: CofreeF(x, empty), m))  #60 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_2], CofreeT[_coconut_typevar_B_2]]) -> CofreeT[_coconut_typevar_B_2]:  #61 (line in Coconut source)
-        return CofreeT((bind)(self.runCofreeT,  #61 (line in Coconut source)
-            (lambda w: (bind)(func(w.head).runCofreeT,  #62 (line in Coconut source)
-                (lambda v: pure(CofreeF.lazy(v.head, lambda: alt(v.tail, fmap(lambda rest: rest.__bind__(func), w.tail)))))))))  #63 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_2], _coconut_typevar_B_1]) -> CofreeT[_coconut_typevar_B_1]:  #62 (line in Coconut source)
+        return CofreeT(fmap(lambda w: w.__bimap__(func, _coconut_partial(fmap, func)), self.runCofreeT))  #63 (line in Coconut source)
 
 
-    def __extract__(self) -> _coconut_typevar_A_2:  #67 (line in Coconut source)
-        return extract(self.runCofreeT).head  #67 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_2], CofreeT[_coconut_typevar_B_2]]) -> CofreeT[_coconut_typevar_B_2]:  #65 (line in Coconut source)
+        return CofreeT((bind)(self.runCofreeT,  #65 (line in Coconut source)
+            (lambda w: (bind)(func(w.head).runCofreeT,  #66 (line in Coconut source)
+                (lambda v: pure(  #67 (line in Coconut source)
+                    CofreeF.lazy(  #68 (line in Coconut source)
+                        v.head, lambda: alt(v.tail, fmap(lambda rest: rest.__bind__(func), w.tail)))))))))  #69 (line in Coconut source)
 
 
-    def __extend__(  #69 (line in Coconut source)
-        self, func:  #70 (line in Coconut source)
-        _coconut.typing.Callable[[CofreeT[_coconut_typevar_A_2]], _coconut_typevar_B_3]) -> CofreeT[_coconut_typevar_B_3]:  #69 (line in Coconut source)
-        return CofreeT(extend(  #69 (line in Coconut source)
-            (lambda w: CofreeF.lazy(func(CofreeT(w)), lambda: fmap(_coconut_partial(extend, func), extract(w).tail))), self.runCofreeT))  #70 (line in Coconut source)
+    def __extract__(self) -> _coconut_typevar_A_2:  #75 (line in Coconut source)
+        return extract(self.runCofreeT).head  #75 (line in Coconut source)
 
 
-    def __unwrap__(self) -> T.Any:  #73 (line in Coconut source)
-        return extract(self.runCofreeT).tail  #73 (line in Coconut source)
+    def __extend__(  #77 (line in Coconut source)
+        self, func:  #83 (line in Coconut source)
+        _coconut.typing.Callable[[CofreeT[_coconut_typevar_A_2]], _coconut_typevar_B_3]) -> CofreeT[_coconut_typevar_B_3]:  #77 (line in Coconut source)
+        return CofreeT(extend((  #77 (line in Coconut source)
+                lambda w: CofreeF.lazy(  #79 (line in Coconut source)
+                    func(CofreeT(w)), lambda: fmap(_coconut_partial(extend, func), extract(w).tail))),  #80 (line in Coconut source)
+            self.runCofreeT))  #83 (line in Coconut source)
 
 
-    @_coconut_tco  #75 (line in Coconut source)
-    def __lower__(self) -> T.Any:  #75 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(headF, self.runCofreeT)  #75 (line in Coconut source)
+    def __unwrap__(self) -> T.Any:  #86 (line in Coconut source)
+        return extract(self.runCofreeT).tail  #86 (line in Coconut source)
 
 
-    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> CofreeT[_coconut_typevar_A_2]:  #77 (line in Coconut source)
-        return CofreeT(fmap(lambda w: w.__fmap__(_coconut_partial(cohoist, nat)), nat(self.runCofreeT)))  #78 (line in Coconut source)
+    @_coconut_tco  #88 (line in Coconut source)
+    def __lower__(self) -> T.Any:  #88 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(headF, self.runCofreeT)  #88 (line in Coconut source)
 
 
-    def __toList__(self) -> T.Iterator[_coconut_typevar_A_2]:  #80 (line in Coconut source)
-        return iter(flatten((_coconut_flatten(_coconut.next(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (w.head,), lambda: flatten(map(toList, w.__toList__())))) for w in (w,))) for w in toList(self.runCofreeT))))  #81 (line in Coconut source)
+    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> CofreeT[_coconut_typevar_A_2]:  #90 (line in Coconut source)
+        return CofreeT(fmap(lambda w: w.__fmap__(_coconut_partial(cohoist, nat)), nat(self.runCofreeT)))  #91 (line in Coconut source)
 
 
-    @_coconut_tco  #83 (line in Coconut source)
-    def __traverse__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_2], T.Any]) -> T.Any:  #83 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(CofreeT, traverse(  #83 (line in Coconut source)
-            (lambda w: liftA2(CofreeF, func(w.head), traverse(_coconut_partial(traverse, func), w.tail))), self.runCofreeT))  #84 (line in Coconut source)
+    def __toList__(self) -> T.Iterator[_coconut_typevar_A_2]:  #93 (line in Coconut source)
+        return iter(  #94 (line in Coconut source)
+            flatten(  #95 (line in Coconut source)
+                (_coconut_flatten(_coconut.next(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (w.head,), lambda: flatten(map(toList, w.__toList__())))) for w in (w,)))  #96 (line in Coconut source)
+                for w in toList(self.runCofreeT))))  #97 (line in Coconut source)
+
+
+    @_coconut_tco  #101 (line in Coconut source)
+    def __traverse__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_2], T.Any]) -> T.Any:  #101 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(CofreeT, traverse(  #101 (line in Coconut source)
+            (lambda w: liftA2(CofreeF, func(w.head), traverse(_coconut_partial(traverse, func), w.tail))),  #102 (line in Coconut source)
+            self.runCofreeT))  #103 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCofreeT',))  #83 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=  #101 (line in Coconut source)
+        ('runCofreeT',))  #103 (line in Coconut source)
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #88 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #107 (line in Coconut source)
 
-def cofree(step: CofreeF[_coconut_typevar_A_3]) -> CofreeT[_coconut_typevar_A_3]:  #88 (line in Coconut source)
+def cofree(step: CofreeF[_coconut_typevar_A_3]) -> CofreeT[_coconut_typevar_A_3]:  #107 (line in Coconut source)
     """
     cofree :: CofreeF f a (Cofree f a) -> Cofree f a
     -- a CofreeT over Identity (which is Haskell's Cofree, from this module)
-    """  #92 (line in Coconut source)
-    return CofreeT(Identity(step))  #93 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return CofreeT(Identity(step))  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cofree)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cofree)  #107 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #96 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #115 (line in Coconut source)
 
-def runCofree(w: CofreeT[_coconut_typevar_A_4]) -> CofreeF[_coconut_typevar_A_4]:  #96 (line in Coconut source)
+def runCofree(w: CofreeT[_coconut_typevar_A_4]) -> CofreeF[_coconut_typevar_A_4]:  #115 (line in Coconut source)
     """
     runCofree :: Cofree f a -> CofreeF f a (Cofree f a)
-    """  #99 (line in Coconut source)
-    return w.runCofreeT.runIdentity  #100 (line in Coconut source)
+    """  #118 (line in Coconut source)
+    return w.runCofreeT.runIdentity  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runCofree)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runCofree)  #115 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #103 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #122 (line in Coconut source)
 
-def transCofreeT(nat: _coconut.typing.Callable[[T.Any], T.Any], w: CofreeT[_coconut_typevar_A_5]) -> CofreeT[_coconut_typevar_A_5]:  #103 (line in Coconut source)
+def transCofreeT(nat: _coconut.typing.Callable[[T.Any], T.Any], w: CofreeT[_coconut_typevar_A_5]) -> CofreeT[_coconut_typevar_A_5]:  #122 (line in Coconut source)
     """
     transCofreeT :: (Functor g, Comonad w) => (forall x. f x -> g x) -> CofreeT f w a -> CofreeT g w a
     -- applies nat to every tail
-    """  #107 (line in Coconut source)
-    return CofreeT(fmap(lambda v: CofreeF.lazy(v.head, lambda: fmap(_coconut_partial(transCofreeT, nat), nat(v.tail))), w.runCofreeT))  #108 (line in Coconut source)
+    """  #126 (line in Coconut source)
+    return CofreeT(  #127 (line in Coconut source)
+        fmap(  #128 (line in Coconut source)
+            lambda v: CofreeF.lazy(v.head, lambda: fmap(_coconut_partial(transCofreeT, nat), nat(v.tail))),  #129 (line in Coconut source)
+            w.runCofreeT))  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transCofreeT)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transCofreeT)  #122 (line in Coconut source)
 
 
-def coiterT(func: _coconut.typing.Callable[[T.Any], T.Any], w: T.Any) -> CofreeT[T.Any]:  #111 (line in Coconut source)
+def coiterT(func: _coconut.typing.Callable[[T.Any], T.Any], w: T.Any) -> CofreeT[T.Any]:  #135 (line in Coconut source)
     """
     coiterT :: (Functor f, Comonad w) => (w a -> f (w a)) -> w a -> CofreeT f w a
-    """  #114 (line in Coconut source)
-    return CofreeT(extend((lambda v: CofreeF.lazy(extract(v), lambda: fmap(_coconut_partial(coiterT, func), func(v)))), w))  #115 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return CofreeT(  #139 (line in Coconut source)
+        extend((lambda v: CofreeF.lazy(extract(v), lambda: fmap(_coconut_partial(coiterT, func), func(v)))), w))  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(coiterT)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(coiterT)  #135 (line in Coconut source)
 
 
-__all__ = [  #118 (line in Coconut source)
-    "unwrap",  #119 (line in Coconut source)
-    "CofreeF",  #120 (line in Coconut source)
-    "headF",  #121 (line in Coconut source)
-    "tailF",  #122 (line in Coconut source)
-    "CofreeT",  #123 (line in Coconut source)
-    "cofree",  #124 (line in Coconut source)
-    "runCofree",  #125 (line in Coconut source)
-    "transCofreeT",  #126 (line in Coconut source)
-    "coiterT"]  #127 (line in Coconut source)
+__all__ = [  #144 (line in Coconut source)
+    "unwrap",  #145 (line in Coconut source)
+    "CofreeF",  #146 (line in Coconut source)
+    "headF",  #147 (line in Coconut source)
+    "tailF",  #148 (line in Coconut source)
+    "CofreeT",  #149 (line in Coconut source)
+    "cofree",  #150 (line in Coconut source)
+    "runCofree",  #151 (line in Coconut source)
+    "transCofreeT",  #152 (line in Coconut source)
+    "coiterT"]  #153 (line in Coconut source)

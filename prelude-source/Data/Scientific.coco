@@ -31,7 +31,18 @@ from prelude.base.enum import maxBound, minBound
 from prelude.base.num import ExactNumber
 from prelude.base.read import readParen
 from prelude.base.show import showParen, showString, ShowS
-from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right, either, error, maybe
+from prelude.base.types import (
+    Maybe,
+    Just,
+    Nothing,
+    nothing,
+    Either,
+    Left,
+    Right,
+    either,
+    error,
+    maybe,
+)
 from prelude.Data.Int import FixedInt
 from prelude.Data.Text.Lazy.Builder.RealFloat import FPFormat, Exponent, Fixed, Generic
 from prelude.Numeric import floatToDigits, _fmt_exponent, _fmt_fixed
@@ -81,7 +92,9 @@ data Scientific(coefficient: int, base10Exponent: int = 0) from ExactNumber:  # 
 
     def __bool__(self) -> bool = self.coefficient != 0
 
-    def __trunc__(self) -> int = -_math.floor(-self) if self.coefficient < 0 else _math.floor(self)
+    def __trunc__(self) -> int = (
+        -_math.floor(-self) if self.coefficient < 0 else _math.floor(self)
+    )
 
     def __int__(self) -> int = _math.trunc(self)
 
@@ -127,13 +140,21 @@ data Scientific(coefficient: int, base10Exponent: int = 0) from ExactNumber:  # 
 
     def __rmul__(self, other: T.Any) -> T.Any = _arithmetic(_times, (*), other, self)
 
-    def __truediv__(self, other: T.Any) -> T.Any = _arithmetic(_divided, (/), self, other)
+    def __truediv__(self, other: T.Any) -> T.Any = _arithmetic(
+        _divided, (/), self, other
+    )
 
-    def __rtruediv__(self, other: T.Any) -> T.Any = _arithmetic(_divided, (/), other, self)
+    def __rtruediv__(self, other: T.Any) -> T.Any = _arithmetic(
+        _divided, (/), other, self
+    )
 
-    def __floordiv__(self, other: T.Any) -> T.Any = _arithmetic(_quotient, (//), self, other)
+    def __floordiv__(self, other: T.Any) -> T.Any = _arithmetic(
+        _quotient, (//), self, other
+    )
 
-    def __rfloordiv__(self, other: T.Any) -> T.Any = _arithmetic(_quotient, (//), other, self)
+    def __rfloordiv__(self, other: T.Any) -> T.Any = _arithmetic(
+        _quotient, (//), other, self
+    )
 
     def __mod__(self, other: T.Any) -> T.Any = _arithmetic(_modulo, (%), self, other)
 
@@ -195,7 +216,9 @@ case def _difference:
     """A number with the same sign as x - y."""
     type(x: Scientific, y: Scientific) -> int
     case(x, y if _sign(x) != _sign(y) or not x) = _sign(x) - _sign(y)
-    case(x, y if _magnitude(x) != _magnitude(y)) = _sign(x) * (_magnitude(x) - _magnitude(y))
+    case(x, y if _magnitude(x) != _magnitude(y)) = _sign(x) * (
+        _magnitude(x) - _magnitude(y)
+    )
     case(x, y) = _minus(x, y).coefficient
 
 
@@ -205,7 +228,9 @@ case def _compared:
     case(op, x, y `isinstance` Scientific) = op(_difference(x, y), 0)
     case(op, x, y `isinstance` int) = op(_difference(x, Scientific(y)), 0)
     case(op, _, y `isinstance` float if not _math.isfinite(y)) = op(0.0, y)
-    case(op, x, y `isinstance` float) = op(_difference(x, _from_rational(_Fraction(y))), 0)
+    case(op, x, y `isinstance` float) = op(
+        _difference(x, _from_rational(_Fraction(y))), 0
+    )
     case(op, x, y `isinstance` _Fraction) = op(_Fraction(x), y)
     case(_, _, _) = NotImplemented
 
@@ -215,10 +240,20 @@ case def _compared:
 
 case def _arithmetic:
     """exact(x, y) if both can be Scientific, or op(x, y) if one of them is a Rational."""
-    type(exact: (Scientific, Scientific) -> T.Any, op: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> T.Any
+    type(
+        exact: (Scientific, Scientific) -> T.Any,
+        op: (T.Any, T.Any) -> T.Any,
+        x: T.Any,
+        y: T.Any,
+    ) -> T.Any
     case(_, op, x `isinstance` _Fraction, y) = op(x, _Fraction(y))
     case(_, op, x, y `isinstance` _Fraction) = op(_Fraction(x), y)
-    case(exact, _, x `isinstance` (Scientific, int, float), y `isinstance` (Scientific, int, float)) =
+    case(
+        exact,
+        _,
+        x `isinstance` (Scientific, int, float),
+        y `isinstance` (Scientific, int, float),
+    ) =
         exact(_as_scientific(x), _as_scientific(y))
     case(_, _, _, _) = NotImplemented
 
@@ -287,7 +322,9 @@ case def _round_to:
     case(x, None) = int(_round_to(x, 0))
     case(x, ndigits if x.base10Exponent >= -ndigits) = x
     case(x, ndigits if not x or _magnitude(x) < -ndigits - 1) = Scientific(0, -ndigits)
-    case(Scientific(c, e), ndigits) = Scientific(_pyround(_Fraction(c, 10 ** (-ndigits - e))), -ndigits)
+    case(Scientific(c, e), ndigits) = Scientific(
+        _pyround(_Fraction(c, 10 ** (-ndigits - e))), -ndigits
+    )
 
 
 # Conversions:
@@ -444,7 +481,9 @@ case def toBoundedRealFloat:
     type(x: Scientific) -> Either[float, float]
     case(x if not x) = Right(0.0)
     case(x if _magnitude(x) > _float_info.max_10_exp) = Left(_sign(x) * _math.inf)
-    case(x if _magnitude(x) < _float_info.min_10_exp - _float_info.dig - 2) = Left(_sign(x) * 0.0)
+    case(
+        x if _magnitude(x) < _float_info.min_10_exp - _float_info.dig - 2
+    ) = Left(_sign(x) * 0.0)
     # (a number just above the largest float is too large to divide)
     case(x) = Right(safe_call((/), *_ratio(x)).result_or(_sign(x) * _math.inf))
 

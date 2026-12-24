@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4439c126
+# __coconut_hash__ = 0x4d4b591f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/ByteString/Base16/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -113,26 +113,26 @@ def decode(bs: bytes) -> Either[str, bytes]:  #19 (line in Coconut source)
     if len(bs) % 2:  #24 (line in Coconut source)
         return _coconut_tail_call_of(Left)("invalid bytestring size")  #25 (line in Coconut source)
     wrong = re.search(br"[^0-9a-fA-F]", bs)  #26 (line in Coconut source)
-    if wrong:  #27 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(f"invalid character at offset: {wrong.start()}")  #27 (line in Coconut source)
-    return _coconut_tail_call_of(Right)(bytes.fromhex(bs.decode()))  #27 (line in Coconut source)
+    if wrong:  #29 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"invalid character at offset: {wrong.start()}")  #28 (line in Coconut source)
+    return _coconut_tail_call_of(Right)(bytes.fromhex(bs.decode()))  #30 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #19 (line in Coconut source)
 
 
-@_coconut_tco  #30 (line in Coconut source)
-def decodeLenient(bs: bytes) -> bytes:  #30 (line in Coconut source)
+@_coconut_tco  #34 (line in Coconut source)
+def decodeLenient(bs: bytes) -> bytes:  #34 (line in Coconut source)
     """
     decodeLenient :: ByteString -> ByteString
     -- ignores anything that isn't a digit
-    """  #34 (line in Coconut source)
-    _coconut_where_digits_0 = re.sub(br"[^0-9a-fA-F]", b"", bs)  #36 (line in Coconut source)
+    """  #38 (line in Coconut source)
+    _coconut_where_digits_0 = re.sub(br"[^0-9a-fA-F]", b"", bs)  #40 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(bytes.fromhex)(_coconut_where_digits_0[:len(_coconut_where_digits_0) // 2 * 2].decode())  #35 (line in Coconut source)
+    return _coconut_tail_call_of(bytes.fromhex)(_coconut_where_digits_0[:len(_coconut_where_digits_0) // 2 * 2].decode())  #39 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeLenient)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeLenient)  #34 (line in Coconut source)
 
 
-__all__ = ["encode", "decode", "decodeLenient"]  #39 (line in Coconut source)
+__all__ = ["encode", "decode", "decodeLenient"]  #43 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9b562d52
+# __coconut_hash__ = 0x599d173
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Text/Regex/Applicative/Common.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -119,24 +119,25 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(signed)  #15 (line in Coconut s
 
 
 def _in_base(base: int, digits: list[int]) -> int:  #28 (line in Coconut source)
-    return reduce(lambda n, d: n * base + d, digits)  #28 (line in Coconut source)
+    return reduce(  #28 (line in Coconut source)
+        lambda n, d: n * base + d, digits)  #29 (line in Coconut source)
 
 
 #: decimal :: Num a => RE Char a
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_base)  #28 (line in Coconut source)
 
 
-decimal: RE[int] = some(digit).__fmap__(_coconut_partial(_in_base, 10))  #32 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #32 (line in Coconut source)
+decimal: RE[int] = some(digit).__fmap__(_coconut_partial(_in_base, 10))  #34 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #34 (line in Coconut source)
 
 #: hexadecimal :: Num a => RE Char a
-hexadecimal: RE[int] = some(hexDigit).__fmap__(_coconut_partial(_in_base, 16))  #35 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #35 (line in Coconut source)
+hexadecimal: RE[int] = some(hexDigit).__fmap__(_coconut_partial(_in_base, 16))  #37 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #37 (line in Coconut source)
 
 
-__all__ = [  #38 (line in Coconut source)
-    "digit",  #39 (line in Coconut source)
-    "hexDigit",  #40 (line in Coconut source)
-    "signed",  #41 (line in Coconut source)
-    "decimal",  #42 (line in Coconut source)
-    "hexadecimal"]  #43 (line in Coconut source)
+__all__ = [  #40 (line in Coconut source)
+    "digit",  #41 (line in Coconut source)
+    "hexDigit",  #42 (line in Coconut source)
+    "signed",  #43 (line in Coconut source)
+    "decimal",  #44 (line in Coconut source)
+    "hexadecimal"]  #45 (line in Coconut source)

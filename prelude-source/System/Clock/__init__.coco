@@ -46,7 +46,9 @@ data TimeSpec(sec: int, nsec: int):
 
     def __radd__(self, other: int) -> TimeSpec = self + other
 
-    def __sub__(self, other: TimeSpec | int) -> TimeSpec = fromNanoSecs(int(self) - int(other))
+    def __sub__(self, other: TimeSpec | int) -> TimeSpec = fromNanoSecs(
+        int(self) - int(other)
+    )
 
     def __rsub__(self, other: int) -> TimeSpec = fromNanoSecs(other - int(self))
 
@@ -54,9 +56,13 @@ data TimeSpec(sec: int, nsec: int):
 
     def __rmul__(self, other: int) -> TimeSpec = self * other  # type: ignore[override]
 
-    def __floordiv__(self, other: TimeSpec | int) -> TimeSpec = fromNanoSecs(int(self) // int(other))
+    def __floordiv__(self, other: TimeSpec | int) -> TimeSpec = fromNanoSecs(
+        int(self) // int(other)
+    )
 
-    def __mod__(self, other: TimeSpec | int) -> TimeSpec = fromNanoSecs(int(self) % int(other))
+    def __mod__(self, other: TimeSpec | int) -> TimeSpec = fromNanoSecs(
+        int(self) % int(other)
+    )
 
     def __neg__(self) -> TimeSpec = fromNanoSecs(-int(self))
 
@@ -69,7 +75,9 @@ data TimeSpec(sec: int, nsec: int):
     @staticmethod
     def __toEnum__(n: int) -> TimeSpec = fromNanoSecs(n)
 
-    def __eq__(self, other: object) -> bool = other `isinstance` TimeSpec and int(self) == int(other)
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` TimeSpec and int(self) == int(other)
+    )
 
     def __hash__(self) -> int = hash(toNanoSecs(self))
 

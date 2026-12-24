@@ -14,10 +14,18 @@ from prelude.Data.Colour.SRGB.Linear import toRGB
 
 
 def _transfer(light: float) -> float =
-    1.0 if light == 1 else 12.92 * light if light <= 0.0031308 else 1.055 * light ** (1 / 2.4) - 0.055
+    (
+        1.0
+        if light == 1
+        else 12.92 * light
+        if light <= 0.0031308
+        else 1.055 * light ** (1 / 2.4) - 0.055
+    )
 
 
-def _from_transfer(x: float) -> float = 1.0 if x == 1 else x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+def _from_transfer(x: float) -> float = (
+    1.0 if x == 1 else x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+)
 
 
 def sRGB(r: float, g: float, b: float) -> Colour =

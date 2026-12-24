@@ -6,7 +6,12 @@ import typing as T
 from prelude import bind, seqM, unIO
 from prelude.Control.Concurrent import forkIO
 from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
-from prelude.Control.Concurrent.STM.TVar import modifyTVar, newTVarIO, readTVar, writeTVar
+from prelude.Control.Concurrent.STM.TVar import (
+    modifyTVar,
+    newTVarIO,
+    readTVar,
+    writeTVar,
+)
 from prelude.Control.Monad import replicateM_
 from prelude.Control.Monad.STM import STM, atomically, check, orElse
 from prelude.Data.IORef import modifyIORef, newIORef, readIORef
@@ -19,7 +24,9 @@ def test_retry_waits_only_for_what_was_read() -> None:
     read, unread, in_first = [unIO(newTVarIO(0)) for _ in range(3)]
     runs = unIO(newIORef(0))
 
-    def counted(stm: T.Any) -> T.Any = STM(log => (unIO(modifyIORef(runs, (.+1))), log)) `seqM` stm
+    def counted(stm: T.Any) -> T.Any = (
+        STM(log => (unIO(modifyIORef(runs, (.+1))), log)) `seqM` stm
+    )
 
     # it's waiting for everything that it read, even in a branch that retried
     first = readTVar(in_first) `bind` (x => check(x > 0))
@@ -44,7 +51,12 @@ def test_changing_a_value_in_place() -> None:
     # Python's lists can be changed without being replaced
     xs = unIO(newTVarIO([]))
     done = unIO(newEmptyMVar)
-    unIO(forkIO(atomically(readTVar(xs) `bind` (ys => check(len(ys) > 0))) `seqM` putMVar(done, "seen")))
+    unIO(
+        forkIO(
+            atomically(readTVar(xs) `bind` (ys => check(len(ys) > 0)))
+            `seqM` putMVar(done, "seen")
+        )
+    )
     while not waiting(xs):
         time.sleep(0.001)
     unIO(atomically(modifyTVar(xs, ys => ident(ys, side_effect=.append(1)))))

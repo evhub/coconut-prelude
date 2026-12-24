@@ -28,19 +28,27 @@ data Point(unP: T.Any) from Wrapper:
 
     def __toList__(self) -> T.Any$[] = toList(self.unP)
 
-    def __traverse__(self, func: T.Any -> T.Any) -> T.Any = \fmap(Point, traverse(func, self.unP))
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any = \fmap(
+        Point, traverse(func, self.unP)
+    )
 
     def __liftU2__(
-        self, func: (T.Any, T.Any) -> T.Any, other: Point
+        self,
+        func: (T.Any, T.Any) -> T.Any,
+        other: Point,
     ) -> Point = Point(liftU2(func, self.unP, other.unP))
 
     def __indexRep__(self, position: T.Any) -> T.Any = self.unP.__indexRep__(position)
 
-    def __tabulate__(self, func: T.Any -> T.Any) -> Point = Point(self.unP.__tabulate__(func))
+    def __tabulate__(self, func: T.Any -> T.Any) -> Point = Point(
+        self.unP.__tabulate__(func)
+    )
 
     def _component(self, name: str) -> T.Any = self.unP._component(name)
 
-    def _with_component(self, name: str, x: T.Any) -> Point = Point(self.unP._with_component(name, x))
+    def _with_component(self, name: str, x: T.Any) -> Point = Point(
+        self.unP._with_component(name, x)
+    )
 
     def __repr__(self) -> str = f"P({self.unP!r})"
 

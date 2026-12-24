@@ -33,7 +33,9 @@ data Scan[A, B](step: A -> State[T.Any, B], begin: T.Any) from LiftedNum:
     -- what to do with each element, and the initial state
     """
 
-    def __fmap__[C](self, func: B -> C) -> Scan[A, C] = Scan(self.step ..> fmap$(func), self.begin)
+    def __fmap__[C](self, func: B -> C) -> Scan[A, C] = Scan(
+        self.step ..> fmap$(func), self.begin
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> Scan[T.Any, T.Any] = Scan(_ => State.__pure__(x), ())
@@ -48,10 +50,16 @@ data Scan[A, B](step: A -> State[T.Any, B], begin: T.Any) from LiftedNum:
     @staticmethod
     def __mempty__() -> Scan[T.Any, T.Any] = Scan.__pure__(mempty)
 
-    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Scan[T.Any, T.Any] = premap(f, \fmap(g, self))
+    def __dimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Scan[T.Any, T.Any] = premap(f, \fmap(g, self))
 
     @staticmethod
-    def __arr__(func: T.Any -> T.Any) -> Scan[T.Any, T.Any] = Scan(func ..> State.__pure__, ())
+    def __arr__(func: T.Any -> T.Any) -> Scan[T.Any, T.Any] = Scan(
+        func ..> State.__pure__, ()
+    )
 
     def __andThen__(self, other: Scan[B, T.Any]) -> Scan[A, T.Any]:
         def step(a: A, xy: (T.Any; T.Any)) -> (T.Any; T.Any):
@@ -71,17 +79,23 @@ data ScanM[A, B](step: A -> StateT[T.Any, T.Any, B], begin: T.Any) from LiftedNu
     data ScanM m a b = forall x. ScanM (a -> StateT x m b) (m x)
     """
 
-    def __fmap__[C](self, func: B -> C) -> ScanM[A, C] = ScanM(self.step ..> fmap$(func), self.begin)
+    def __fmap__[C](self, func: B -> C) -> ScanM[A, C] = ScanM(
+        self.step ..> fmap$(func), self.begin
+    )
 
     @staticmethod
-    def __pure__(x: T.Any) -> ScanM[T.Any, T.Any] = ScanM(_ => StateT.__pure__(x), pure(()))
+    def __pure__(x: T.Any) -> ScanM[T.Any, T.Any] = ScanM(
+        _ => StateT.__pure__(x), pure(())
+    )
 
     def __ap__(self, other: ScanM[A, T.Any]) -> ScanM[A, T.Any] = ScanM(
         a => StateT(def ((x, y)) => liftA2(_combined, runStateT(self.step(a), x), runStateT(other.step(a), y))),
         liftA2((,), self.begin, other.begin),
     )
 
-    def __mappend__(self, other: ScanM[A, B]) -> ScanM[A, B] = liftA2(mappend, self, other)
+    def __mappend__(self, other: ScanM[A, B]) -> ScanM[A, B] = liftA2(
+        mappend, self, other
+    )
 
     @staticmethod
     def __mempty__() -> ScanM[T.Any, T.Any] = ScanM.__pure__(mempty)
@@ -90,7 +104,9 @@ data ScanM[A, B](step: A -> StateT[T.Any, T.Any, B], begin: T.Any) from LiftedNu
         ScanM(f ..> self.step ..> fmap$(g), self.begin)
 
     @staticmethod
-    def __arr__(func: T.Any -> T.Any) -> ScanM[T.Any, T.Any] = ScanM(func ..> StateT.__pure__, pure(()))
+    def __arr__(func: T.Any -> T.Any) -> ScanM[T.Any, T.Any] = ScanM(
+        func ..> StateT.__pure__, pure(())
+    )
 
     def __andThen__(self, other: ScanM[B, T.Any]) -> ScanM[A, T.Any]:
         def step(a: A, xy: (T.Any; T.Any)) -> T.Any =

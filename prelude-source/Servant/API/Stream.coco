@@ -57,17 +57,25 @@ class NoFraming(Framing):
     def framingRender(render: T.Any -> bytes) -> Conduit[T.Any, bytes] = \map(render)
 
     @staticmethod
-    def framingUnrender(parse: bytes -> Either[str, T.Any]) -> Conduit[bytes, T.Any] = \map(_or_fail$(parse))
+    def framingUnrender(
+        parse: bytes -> Either[str, T.Any],
+    ) -> Conduit[bytes, T.Any] = \map(_or_fail$(parse))
 
 
-def _or_fail(parse: bytes -> Either[str, T.Any], piece: bytes) -> T.Any = either(_fail, ident, parse(piece))
+def _or_fail(
+    parse: bytes -> Either[str, T.Any],
+    piece: bytes,
+) -> T.Any = either(_fail, ident, parse(piece))
 
 
 def _fail(message: str) -> T.Any:
     raise ValueError(message)
 
 
-def _pieces(piece: Parser[bytes], parse: bytes -> Either[str, T.Any]) -> Conduit[bytes, T.Any] =
+def _pieces(
+    piece: Parser[bytes],
+    parse: bytes -> Either[str, T.Any],
+) -> Conduit[bytes, T.Any] =
     fuse(conduitParser(piece), \map(def ((_, x)) => _or_fail(parse, x)))
 
 
@@ -78,10 +86,14 @@ class NewlineFraming(Framing):
     """
 
     @staticmethod
-    def framingRender(render: T.Any -> bytes) -> Conduit[T.Any, bytes] = \map(x => render(x) + b"\n")
+    def framingRender(render: T.Any -> bytes) -> Conduit[T.Any, bytes] = \map(
+        x => render(x) + b"\n"
+    )
 
     @staticmethod
-    def framingUnrender(parse: bytes -> Either[str, T.Any]) -> Conduit[bytes, T.Any] = _pieces(_line, parse)
+    def framingUnrender(
+        parse: bytes -> Either[str, T.Any],
+    ) -> Conduit[bytes, T.Any] = _pieces(_line, parse)
 
 
 _line: Parser[bytes] = takeWhile(c => c != 10) `bind` (
@@ -100,7 +112,9 @@ class NetstringFraming(Framing):
         \map(x => (piece => b"%d:%s," % (len(piece), piece))(render(x)))
 
     @staticmethod
-    def framingUnrender(parse: bytes -> Either[str, T.Any]) -> Conduit[bytes, T.Any] = _pieces(_netstring(), parse)
+    def framingUnrender(
+        parse: bytes -> Either[str, T.Any],
+    ) -> Conduit[bytes, T.Any] = _pieces(_netstring(), parse)
 
 
 @do

@@ -56,8 +56,13 @@ data Key[R](entity: type[R], unKey: T.Any):
             values = keyToValues(self)
 
     @staticmethod
-    def __fromPersistValue__(value: PersistValue, entity: T.Any) -> Either[str, Key[T.Any]] =
-        keyFromValues(entity, list(value.values) if value `isinstance` PersistList else [value])
+    def __fromPersistValue__(
+        value: PersistValue,
+        entity: T.Any,
+    ) -> Either[str, Key[T.Any]] =
+        keyFromValues(
+            entity, list(value.values) if value `isinstance` PersistList else [value]
+        )
 
     @staticmethod
     def __sqlType__(entity: T.Any) -> SqlType =
@@ -109,7 +114,12 @@ def keyToValues(key: Key[T.Any]) -> T.List[PersistValue] =
     """
     keyToValues :: PersistEntity record => Key record -> [PersistValue]
     """
-    list(map(toPersistValue, key.unKey if len(_key_types(key.entity)) > 1 else (key.unKey,)))
+    list(
+        map(
+            toPersistValue,
+            key.unKey if len(_key_types(key.entity)) > 1 else (key.unKey,),
+        )
+    )
 
 
 def keyFromValues[R](entity: type[R], values: PersistValue[]) -> Either[str, Key[R]] =
@@ -122,8 +132,11 @@ def keyFromValues[R](entity: type[R], values: PersistValue[]) -> Either[str, Key
     ) where:
         key_types = _key_types(entity)
         made = (
-            fromPersistValue(key_types[0], values[0]) if len(key_types) == 1 == len(values)
-            else fromPersistValue(T.cast(T.Any, T.Tuple[tuple(key_types)]), PersistList(tuple(values)))
+            fromPersistValue(key_types[0], values[0])
+            if len(key_types) == 1 == len(values)
+            else fromPersistValue(
+                T.cast(T.Any, T.Tuple[tuple(key_types)]), PersistList(tuple(values))
+            )
         )
 
 
@@ -135,7 +148,10 @@ data Entity[R](entityKey: Key[R], entityVal: R):
 
     def __toJSON__(self) -> T.Any =
         from prelude.Data.Aeson import Object, toJSON
-        Object(frozendict({"id": toJSON(self.entityKey)}) | T.cast(T.Any, toJSON(self.entityVal)).items)
+        Object(
+            frozendict({"id": toJSON(self.entityKey)})
+            | T.cast(T.Any, toJSON(self.entityVal)).items
+        )
 
     @staticmethod
     def __parseJSON__(value: T.Any, record: T.Any) -> Either[str, Entity[T.Any]] =
@@ -152,7 +168,8 @@ data Entity[R](entityKey: Key[R], entityVal: R):
 
 
 def _and_then(
-    result: Either[T.Any, T.Any], func: T.Any -> Either[T.Any, T.Any]
+    result: Either[T.Any, T.Any],
+    func: T.Any -> Either[T.Any, T.Any],
 ) -> Either[T.Any, T.Any] = either(Left, func, result)
 
 
@@ -164,9 +181,13 @@ data EntityField[R, A](entity: type[R], name: str):
     data EntityField record typ -- PersonAge is entityFields(Person).age
     -- a field of an entity, for filters and updates
     """
-    def __showsPrec__(self, d: int) -> str -> str = (def (rest: str) -> str => repr(self) + rest)
+    def __showsPrec__(self, d: int) -> str -> str = (
+        def (rest: str) -> str => repr(self) + rest
+    )
 
-    def __repr__(self) -> str = self.entity.__name__ + self.name[:1].upper() + self.name[1:]
+    def __repr__(self) -> str = (
+        self.entity.__name__ + self.name[:1].upper() + self.name[1:]
+    )
 
 
 class EntityFields[R]:
@@ -338,7 +359,9 @@ def entity[A](
             |> flatten
             |> list
         )
-        unknown = sorted({name for name in used if name not in cls._fields and name != "Id"})
+        unknown = sorted(
+            {name for name in used if name not in cls._fields and name != "Id"}
+        )
         if unknown:
             raise TypeError(f"{cls.__name__} has no field {unknown[0]!r}")
         cls.__persistSettings__ = given  # NOQA (setting the class's attribute)
@@ -349,7 +372,13 @@ def entity[A](
 
 def _unique_fields(unique: T.Any) -> T.List[(str; T.Tuple[str, ...])] =
     [(name, tuple(names)) for name, names in unique.items()] if unique `isinstance` T.Mapping else (
-        [("Unique" + "".join(name[:1].upper() + name[1:] for name in names), tuple(names)) for names in unique]
+        [
+            (
+                "Unique" + "".join(name[:1].upper() + name[1:] for name in names),
+                tuple(names),
+            )
+            for names in unique
+        ]
     )
 
 
@@ -384,7 +413,9 @@ def entityDef(entity: T.Any) -> EntityDef =
         tuple(given.safeToRemove),
     ) where:
         given = getattr(entity, "__persistSettings__", _DEFAULT_SETTINGS)
-        fields = tuple(_field_def(given, name, tp) for name, tp in field_types(entity).items())
+        fields = tuple(
+            _field_def(given, name, tp) for name, tp in field_types(entity).items()
+        )
         column = (def (name: str) => given.columns.get(name) ?? toDatabaseName(name))
 
 
@@ -407,7 +438,9 @@ def _field_def(given: _Settings, name: str, tp: T.Any) -> FieldDef =
 def _maybe(x: T.Any?) -> Maybe[T.Any] = nothing if x is None else Just(x)
 
 
-def _is_composite(entity: T.Any) -> bool = len(getattr(entity, "__persistSettings__", _DEFAULT_SETTINGS).primary) > 1
+def _is_composite(entity: T.Any) -> bool = (
+    len(getattr(entity, "__persistSettings__", _DEFAULT_SETTINGS).primary) > 1
+)
 
 
 def _not_null(tp: T.Any) -> T.Any =
@@ -477,7 +510,10 @@ def fromPersistValues[R](entity: type[R], values: PersistValue[]) -> Either[str,
             return Right(tp(*[x.x for x in parsed]))
 
 
-def fromEntityValues[R](entity: type[R], values: PersistValue[]) -> Either[str, Entity[R]] =
+def fromEntityValues[R](
+    entity: type[R],
+    values: PersistValue[],
+) -> Either[str, Entity[R]] =
     """
     parseEntityValues :: PersistEntity record => EntityDef -> [PersistValue] -> Either Text (Entity record)
     -- from the columns of keyAndEntityFields
@@ -488,7 +524,11 @@ def fromEntityValues[R](entity: type[R], values: PersistValue[]) -> Either[str, 
         record = fromPersistValues(entity, in_record)
         names = [field.fieldHaskell for field in definition.entityFields]
         key_values = (
-            [in_record[names.index(field.fieldHaskell)] for field in definition.entityPrimary] or list(values[:1])
+            [
+                in_record[names.index(field.fieldHaskell)]
+                for field in definition.entityPrimary
+            ]
+            or list(values[:1])
         )
         parsed_key = keyFromValues(entity, key_values)
 
@@ -503,7 +543,10 @@ data Unique[R](entity: type[R], constraint: str, values: T.Tuple[T.Any, ...]):
     """
 
     def __repr__(self) -> str = f"unique({self.entity.__name__}, {fields})" where:
-        fields = ", ".join(f"{name}={x!r}" for (name, _), x in zip(_unique_def(self).uniqueFields, self.values))
+        fields = ", ".join(
+            f"{name}={x!r}"
+            for (name, _), x in zip(_unique_def(self).uniqueFields, self.values)
+        )
 
     def __showsPrec__(self, d: int) -> str -> str =
         text = " ".join([self.constraint, *(showsPrec(11, x)("") for x in self.values)])
@@ -517,13 +560,23 @@ def unique[R](entity: type[R], **values: T.Any) -> Unique[R]:
     """
     match [found for found in entityDef(entity).entityUniques if {name for name, _ in found.uniqueFields} == set(values)]:
         case [found] + _:
-            return Unique(entity, found.uniqueHaskell, tuple(values[name] for name, _ in found.uniqueFields))
+            return Unique(
+                entity,
+                found.uniqueHaskell,
+                tuple(values[name] for name, _ in found.uniqueFields),
+            )
         case _:
-            raise TypeError(f"{entity.__name__} has no unique key of {', '.join(values) or 'nothing'}")
+            raise TypeError(
+                f"{entity.__name__} has no unique key of {', '.join(values) or 'nothing'}"
+            )
 
 
 def _unique_def(key: Unique[T.Any]) -> UniqueDef =
-    next(found for found in entityDef(key.entity).entityUniques if found.uniqueHaskell == key.constraint)
+    next(
+        found
+        for found in entityDef(key.entity).entityUniques
+        if found.uniqueHaskell == key.constraint
+    )
 
 
 def persistUniqueKeys[R](record: R) -> T.List[Unique[R]] =
@@ -531,7 +584,11 @@ def persistUniqueKeys[R](record: R) -> T.List[Unique[R]] =
     persistUniqueKeys :: PersistEntity record => record -> [Unique record]
     """
     [
-        Unique(type(record), found.uniqueHaskell, tuple(getattr(record, name) for name, _ in found.uniqueFields))
+        Unique(
+            type(record),
+            found.uniqueHaskell,
+            tuple(getattr(record, name) for name, _ in found.uniqueFields),
+        )
         for found in entityDef(type(record)).entityUniques
     ]
 
@@ -576,7 +633,11 @@ union Filter[R]:
       | FilterOr [Filter record]
     -- which rows a query is about. In and NotIn have a list of values
     """
-    data FieldFilter(filterField: EntityField[R, T.Any], filterValue: T.Any, filterFilter: PersistFilter)
+    data FieldFilter(
+        filterField: EntityField[R, T.Any],
+        filterValue: T.Any,
+        filterFilter: PersistFilter,
+    )
     data FilterAnd(filters: T.Any)
     data FilterOr(filters: T.Any)
 
@@ -592,7 +653,11 @@ union PersistUpdate:
     data Divide()
 
 
-data Update[R](updateField: EntityField[R, T.Any], updateValue: T.Any, updateUpdate: PersistUpdate):
+data Update[R](
+    updateField: EntityField[R, T.Any],
+    updateValue: T.Any,
+    updateUpdate: PersistUpdate,
+):
     """
     data Update record = Update
       { updateField :: EntityField record typ, updateValue :: typ, updateUpdate :: PersistUpdate }

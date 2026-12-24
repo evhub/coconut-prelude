@@ -7,7 +7,13 @@ import typing as T
 from prelude.base.types import Just, nothing
 from prelude.base.classes import \fmap, bind, seqM
 from prelude.base.io import IO
-from prelude.Control.Exception import SomeAsyncException, handleJust, bracket, uninterruptibleMask_, throwTo
+from prelude.Control.Exception import (
+    SomeAsyncException,
+    handleJust,
+    bracket,
+    uninterruptibleMask_,
+    throwTo,
+)
 from prelude.base.masking import _withdraw
 
 
@@ -31,14 +37,23 @@ case def timeout:
     case(n, io if n < 0) = fmap(Just, io)
     case(0, _) = IO(() => nothing)
     case(n, io) =
-        from prelude.Control.Concurrent import myThreadId, forkIOWithUnmask, killThread, threadDelay
+        from prelude.Control.Concurrent import (
+            myThreadId,
+            forkIOWithUnmask,
+            killThread,
+            threadDelay,
+        )
         myThreadId `bind` (me => IO(Timeout) `bind` (ex =>
             handleJust(
                 e => Just(()) if e is ex else nothing,
                 _ => IO(() => nothing),
                 bracket(
-                    forkIOWithUnmask(unmask => unmask(threadDelay(n) `seqM` throwTo(me, ex))),
-                    tid => uninterruptibleMask_(IO(() => _withdraw(ex)) `seqM` killThread(tid)),
+                    forkIOWithUnmask(
+                        unmask => unmask(threadDelay(n) `seqM` throwTo(me, ex))
+                    ),
+                    tid => uninterruptibleMask_(
+                        IO(() => _withdraw(ex)) `seqM` killThread(tid)
+                    ),
                     _ => fmap(Just, io),
                 ),
             )

@@ -50,7 +50,9 @@ from prelude.Statistics.Types import cl95, confidenceInterval, confidenceLevel
 async def _measure(bm: Benchmarkable) -> Criterion[Measured[]]:
     config = await getConfig
     measured, taken = await liftIO(runBenchmark(bm, config.timeLimit))
-    await when(taken > config.timeLimit * 1.25, prolix("measurement took %s\n", secs(taken)))
+    await when(
+        taken > config.timeLimit * 1.25, prolix("measurement took %s\n", secs(taken))
+    )
     return pure(measured)
 
 
@@ -63,7 +65,11 @@ def runOne(number: int, name: str, bm: Benchmarkable) -> Criterion[DataRecord] =
 
 
 @do
-async def _analyse(number: int, name: str, measured: Measured[]) -> Criterion[Maybe[Report]]:
+async def _analyse(
+    number: int,
+    name: str,
+    measured: Measured[],
+) -> Criterion[Maybe[Report]]:
     """Says what was found, or what's wrong."""
     config = await getConfig
     await prolix("analysing with %d resamples\n", config.resamples)
@@ -81,8 +87,16 @@ async def _analyse(number: int, name: str, measured: Measured[]) -> Criterion[Ma
 async def _describe(config: Config, found: Report) -> Criterion[Unit]:
     analysis = found.reportAnalysis
     first, *others = analysis.anRegress
-    await note("%s%s", _estimate(secs, "time", first.regCoeffs["iters"]), _estimate(_r2, "", first.regRSquare))
-    await note("%s%s", _estimate(secs, "mean", analysis.anMean), _estimate(secs, "std dev", analysis.anStdDev))
+    await note(
+        "%s%s",
+        _estimate(secs, "time", first.regCoeffs["iters"]),
+        _estimate(_r2, "", first.regRSquare),
+    )
+    await note(
+        "%s%s",
+        _estimate(secs, "mean", analysis.anMean),
+        _estimate(secs, "std dev", analysis.anStdDev),
+    )
     await forM_(others, regression => note("%s%s", (
         _estimate(_r2, regression.regResponder + ":", regression.regRSquare)
     ), "".join(_estimate((format$(?, ".3g")), "  " + name, x) for name, x in sorted(regression.regCoeffs.items()))))
@@ -94,7 +108,9 @@ async def _describe(config: Config, found: Report) -> Criterion[Unit]:
     await when(is_verbose, noteOutliers(found.reportOutliers))
     variance = analysis.anOutlierVar
     await when(is_verbose or (variance.ovEffect > Slight() and config.verbosity > Quiet()), note(
-        "variance introduced by outliers: %d%% (%s)\n", round(variance.ovFraction * 100), _inflated(variance.ovEffect)
+        "variance introduced by outliers: %d%% (%s)\n",
+        round(variance.ovFraction * 100),
+        _inflated(variance.ovEffect),
     ))
     return note("\n")
 
@@ -119,7 +135,11 @@ case def _inflated:
 
 
 @do
-async def runAndAnalyseOne(number: int, name: str, bm: Benchmarkable) -> Criterion[Maybe[Report]]:
+async def runAndAnalyseOne(
+    number: int,
+    name: str,
+    bm: Benchmarkable,
+) -> Criterion[Maybe[Report]]:
     """
     runAndAnalyseOne :: Int -> String -> Benchmarkable -> Criterion DataRecord
     -- Nothing if there was something wrong, which has been printed
@@ -137,7 +157,11 @@ async def runAndAnalyse(select: str -> bool, benchmark: Benchmark) -> Criterion[
     """
 
     @do
-    async def run(reports: Report[], name: str, bm: Benchmarkable) -> Criterion[Report[]]:
+    async def run(
+        reports: Report[],
+        name: str,
+        bm: Benchmarkable,
+    ) -> Criterion[Report[]]:
         await note("benchmarking %s\n", name)
         found = await runAndAnalyseOne(len(reports), name, bm)
         return pure((*reports, *found))
@@ -154,7 +178,11 @@ async def runAndAnalyse(select: str -> bool, benchmark: Benchmark) -> Criterion[
     return report(reports)
 
 
-def runFixedIters(iters: int, select: str -> bool, benchmark: Benchmark) -> Criterion[Unit]:
+def runFixedIters(
+    iters: int,
+    select: str -> bool,
+    benchmark: Benchmark,
+) -> Criterion[Unit]:
     """
     runFixedIters :: Int64 -> (String -> Bool) -> Benchmark -> Criterion ()
     -- does each a number of times, without measuring it
@@ -173,11 +201,25 @@ type _Step = (T.Any, str, Benchmarkable) -> Criterion[T.Any]
 
 case def _for_each:
     """Folds over the benchmarks that are selected, making the environments of those that need one."""
-    type(select: str -> bool, step: _Step, so_far: T.Any, prefix: str, benchmark: Benchmark) -> Criterion[T.Any]
+    type(
+        select: str -> bool,
+        step: _Step,
+        so_far: T.Any,
+        prefix: str,
+        benchmark: Benchmark,
+    ) -> Criterion[T.Any]
     case(select, step, so_far, prefix, Bench(name, run)) =
-        step(so_far, addPrefix(prefix, name), run) if select(addPrefix(prefix, name)) else pure(so_far)
+        (
+            step(so_far, addPrefix(prefix, name), run)
+            if select(addPrefix(prefix, name))
+            else pure(so_far)
+        )
     case(select, step, so_far, prefix, BenchGroup(name, benchmarks)) =
-        foldM((done, b) => _for_each(select, step, done, addPrefix(prefix, name), b), so_far, benchmarks)
+        foldM(
+            (done, b) => _for_each(select, step, done, addPrefix(prefix, name), b),
+            so_far,
+            benchmarks,
+        )
     case(select, step, so_far, prefix, Environment(setup, cleanup, func)) =
         _in_environment(setup, cleanup, x => _for_each(select, step, so_far, prefix, func(x))) if any(
             select(addPrefix(prefix, name)) for name in benchNames(func(fakeEnvironment))
@@ -186,7 +228,9 @@ case def _for_each:
 
 @do
 async def _in_environment(
-    setup: IO[T.Any], cleanup: T.Any -> IO[T.Any], use: T.Any -> Criterion[T.Any]
+    setup: IO[T.Any],
+    cleanup: T.Any -> IO[T.Any],
+    use: T.Any -> Criterion[T.Any],
 ) -> Criterion[T.Any]:
     environment = await liftIO(setup)
     await liftIO(evaluate(rnf(environment)))

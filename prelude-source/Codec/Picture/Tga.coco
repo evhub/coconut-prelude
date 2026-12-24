@@ -9,7 +9,13 @@ from struct import pack, unpack_from
 
 from prelude.base.io import IO
 from prelude.base.types import Either, Unit
-from prelude.Codec.Picture.Internal import decoding, ImageError, interleaved, reordered, take_bytes
+from prelude.Codec.Picture.Internal import (
+    decoding,
+    ImageError,
+    interleaved,
+    reordered,
+    take_bytes,
+)
 from prelude.Codec.Picture.Metadata import basicMetadata, Metadatas, SourceTGA
 from prelude.Codec.Picture.Types import (
     Image,
@@ -38,14 +44,26 @@ def _decode(contents: bytes) -> (PalettedImage; Metadatas):
     each = _bytes_per_pixel(bits)
     table_size = colors * ((color_bits + 7) // 8)
     start = 18 + id_size + table_size
-    plain = _expanded(contents[start:], each, width * height) if kind & 8 else contents[start:]
+    plain = (
+        _expanded(contents[start:], each, width * height)
+        if kind & 8
+        else contents[start:]
+    )
     img = _flipped(description, _pixels(plain, bits, width, height))
     metas = basicMetadata(SourceTGA(), width, height)
     if kind & 7 != _INDEXED:
         return (TrueColorImage(img), metas)
     if img.pixelType is not Pixel8:
         raise ImageError("Bad colorspace for image")
-    return (IndexedImage(img, _pixels(take_bytes(contents, 18 + id_size, table_size), color_bits, colors, 1)), metas)
+    return (
+        IndexedImage(
+            img,
+            _pixels(
+                take_bytes(contents, 18 + id_size, table_size), color_bits, colors, 1
+            ),
+        ),
+        metas,
+    )
 
 
 def _bytes_per_pixel(bits: int) -> int:
@@ -57,17 +75,30 @@ def _bytes_per_pixel(bits: int) -> int:
 case def _pixels:
     """An image from uncompressed pixels. What's missing from the end is black."""
     type(contents: bytes, bits: int, width: int, height: int) -> Image[T.Any]
-    case(contents, bits, width, height if len(contents) != width * height * _bytes_per_pixel(bits)) =
+    case(
+        contents,
+        bits,
+        width,
+        height if len(contents) != width * height * _bytes_per_pixel(bits)
+    ) =
         _pixels(contents[:size].ljust(size, b"\0"), bits, width, height) where:
             size = width * height * _bytes_per_pixel(bits)
     case(contents, 8, width, height) = Image(width, height, contents, Pixel8)
-    case(contents, 24, width, height) = Image(width, height, reordered(contents, 3, [2, 1, 0]), PixelRGB8)
-    case(contents, 32, width, height) = Image(width, height, reordered(contents, 4, [2, 1, 0, 3]), PixelRGBA8)
+    case(contents, 24, width, height) = Image(
+        width, height, reordered(contents, 3, [2, 1, 0]), PixelRGB8
+    )
+    case(contents, 32, width, height) = Image(
+        width, height, reordered(contents, 4, [2, 1, 0, 3]), PixelRGBA8
+    )
     case(contents, _, width, height):
         # five bits for each component, of which the largest is 255
         numbers = [high << 8 | low for low, high in zip(contents[::2], contents[1::2])]
-        planes = [[(n >> shift & 31) * 255 // 31 for n in numbers] for shift in (10, 5, 0)]
-        return Image(width, height, interleaved([*planes, [255] * len(numbers)]), PixelRGBA8)
+        planes = [
+            [(n >> shift & 31) * 255 // 31 for n in numbers] for shift in (10, 5, 0)
+        ]
+        return Image(
+            width, height, interleaved([*planes, [255] * len(numbers)]), PixelRGBA8
+        )
 
 
 def _expanded(contents: bytes, each: int, size: int) -> bytes:
@@ -78,8 +109,13 @@ def _expanded(contents: bytes, each: int, size: int) -> bytes:
             return None
         length = (contents[at] & 127) + 1
         if contents[at] & 128:
-            return (contents[at + 1 : at + 1 + each] * length, (at + 1 + each, left - length))
-        return (contents[at + 1 : at + 1 + each * length], (at + 1 + each * length, left - length))
+            return (
+                contents[at + 1 : at + 1 + each] * length, (at + 1 + each, left - length)
+            )
+        return (
+            contents[at + 1 : at + 1 + each * length],
+            (at + 1 + each * length, left - length),
+        )
 
     return b"".join(unfold(next_run, (0, size)))
 
@@ -89,9 +125,16 @@ def _flipped(description: int, img: Image[T.Any]) -> Image[T.Any]:
     each = len(img.imageData) // (img.imageWidth * img.imageHeight)
     line = img.imageWidth * each
     lines = [img.imageData[i : i + line] for i in range(0, len(img.imageData), line)]
-    turned = [reordered(x[::-1], each, range(each)[::-1]) for x in lines] if description & 16 else lines
+    turned = (
+        [reordered(x[::-1], each, range(each)[::-1]) for x in lines]
+        if description & 16
+        else lines
+    )
     return Image(
-        img.imageWidth, img.imageHeight, b"".join(turned if description & 32 else turned[::-1]), img.pixelType
+        img.imageWidth,
+        img.imageHeight,
+        b"".join(turned if description & 32 else turned[::-1]),
+        img.pixelType,
     )
 
 
@@ -109,7 +152,9 @@ def decodeTgaWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Metadat
     """
     decodeTgaWithMetadata :: ByteString -> Either String (DynamicImage, Metadatas)
     """
-    decodeTgaWithPaletteAndMetadata(contents).__fmap__(found => (palettedToTrueColor(found[0]), found[1]))
+    decodeTgaWithPaletteAndMetadata(contents).__fmap__(
+        found => (palettedToTrueColor(found[0]), found[1])
+    )
 
 
 def decodeTgaWithPaletteAndMetadata(contents: bytes) -> Either[str, (PalettedImage; Metadatas)] =
@@ -132,12 +177,35 @@ def encodeTga(img: Image[T.Any]) -> bytes:
     -- of Pixel8s, PixelRGB8s, or PixelRGBA8s
     """
     if img.pixelType not in _KIND_OF:
-        raise TypeError(f"TGA files can't have {img.pixelType.__name__}s (convertImage changes their type)")
+        raise TypeError(
+            f"TGA files can't have {img.pixelType.__name__}s (convertImage changes their type)"
+        )
     kind, bits = _KIND_OF[img.pixelType]
     each = bits // 8
-    contents = img.imageData if each == 1 else reordered(img.imageData, each, [2, 1, 0, 3][:each])
+    contents = (
+        img.imageData
+        if each == 1
+        else reordered(img.imageData, each, [2, 1, 0, 3][:each])
+    )
     # (bit 5 of the last byte says that it's from the top down)
-    return pack("<BBBHHBHHHHBB", 0, 0, kind, 0, 0, 0, 0, 0, img.imageWidth, img.imageHeight, bits, 32) + contents
+    return (
+        pack(
+            "<BBBHHBHHHHBB",
+            0,
+            0,
+            kind,
+            0,
+            0,
+            0,
+            0,
+            0,
+            img.imageWidth,
+            img.imageHeight,
+            bits,
+            32,
+        )
+        + contents
+    )
 
 
 def writeTga(path: str, img: Image[T.Any]) -> IO[Unit] =

@@ -4,7 +4,20 @@ import typing as T
 from collections import Counter
 
 
-from prelude import Just, compare, mappend, mconcat, mempty, nothing, show, traverse, \fmap, bind, foldr, toList
+from prelude import (
+    Just,
+    compare,
+    mappend,
+    mconcat,
+    mempty,
+    nothing,
+    show,
+    traverse,
+    \fmap,
+    bind,
+    foldr,
+    toList,
+)
 from prelude.Control.Monad.Writer import execWriter, tell
 from prelude.Control.Monad import mapM_
 import prelude.Data.DList as D
@@ -18,7 +31,11 @@ def holds(prop: T.Any) -> bool = isSuccess(unIO(quickCheckResult(prop)))
 
 def test_dlist() -> None:
     xs = D.fromList([1, 2, 3])
-    assert D.toList(D.cons(0, D.snoc(xs, 4))) == [0, 1, 2, 3, 4] == toList(D.cons(0, D.snoc(xs, 4)))
+    assert (
+        D.toList(D.cons(0, D.snoc(xs, 4)))
+        == [0, 1, 2, 3, 4]
+        == toList(D.cons(0, D.snoc(xs, 4)))
+    )
     assert D.toList(xs `mappend` D.empty `mappend` xs) == [1, 2, 3] * 2
     assert D.toList(mconcat([D.singleton(i) for i in range(5)])) == list(range(5))
     assert D.toList(D.concat([])) == [] and D.toList(mempty `mappend` xs) == [1, 2, 3]
@@ -26,7 +43,9 @@ def test_dlist() -> None:
     assert D.toList(D.replicate(3, "a")) == ["a"] * 3
     assert D.unfoldr(n => Just((n, n - 1)) if n else nothing, 3) == D.fromList([3, 2, 1])
     assert D.foldr((-), 0, xs) == 2 == foldr((-), 0, xs)
-    assert D.intercalate(D.fromList([0, 0]), [xs, D.singleton(7), xs]) == D.fromList([1, 2, 3, 0, 0, 7, 0, 0, 1, 2, 3])
+    assert D.intercalate(D.fromList([0, 0]), [xs, D.singleton(7), xs]) == D.fromList(
+        [1, 2, 3, 0, 0, 7, 0, 0, 1, 2, 3]
+    )
 
 
 def test_dlist_instances() -> None:
@@ -34,12 +53,17 @@ def test_dlist_instances() -> None:
     assert show(xs) == "fromList [1,2,3]" and show(Just(xs)) == "Just (fromList [1,2,3])"
     assert fmap((.+1), xs) == D.fromList([2, 3, 4]) == D.map((.+1), xs)
     assert D.toList(xs `bind` (x => D.replicate(x, x))) == [1, 2, 2, 3, 3, 3]
-    assert traverse(x => Just(x * 2) if x else nothing, xs) == Just(D.fromList([2, 4, 6]))
+    assert traverse(x => Just(x * 2) if x else nothing, xs) == Just(
+        D.fromList([2, 4, 6])
+    )
     assert xs < D.fromList([1, 3]) and not D.empty and xs
     assert len({xs, D.cons(1, D.fromList([2, 3]))}) == 1
     # however long it is, and whichever way it's nested
     assert D.toList(reduce(D.snoc, range(50000), D.empty)) == list(range(50000))
-    assert D.toList(reduce((acc, x) => D.cons(x, acc), range(50000), D.empty)) == list(range(50000))[::-1]
+    assert (
+        D.toList(reduce((acc, x) => D.cons(x, acc), range(50000), D.empty))
+        == list(range(50000))[::-1]
+    )
     out: T.Any = execWriter(mapM_(x => tell(D.singleton(x)), range(1000)))
     assert D.toList(out) == list(range(1000))
 
@@ -110,12 +134,26 @@ def hammings(again: () -> T.Any) -> T.Any:
 
 def test_ordered_the_rest() -> None:
     by_first = (a, b) => compare(a[0], b[0])
-    assert O.insertBag(2, [1, 2, 3]) == [1, 2, 2, 3] and O.insertSet(2, [1, 2, 3]) == [1, 2, 3]
-    assert O.insertSetBy(by_first, (2, "new"), [(1, "a"), (2, "b")]) == [(1, "a"), (2, "new")]
-    assert O.insertBagBy(by_first, (2, "new"), [(1, "a"), (2, "b")]) == [(1, "a"), (2, "new"), (2, "b")]
-    assert O.isSorted([1, 1, 2]) and not O.isSorted([2, 1]) and O.isSorted([]) and not O.isSortedBy((<), [1, 1])
+    assert O.insertBag(2, [1, 2, 3]) == [1, 2, 2, 3] and O.insertSet(2, [1, 2, 3]) == [
+        1, 2, 3
+    ]
+    assert O.insertSetBy(by_first, (2, "new"), [(1, "a"), (2, "b")]) == [
+        (1, "a"), (2, "new")
+    ]
+    assert O.insertBagBy(by_first, (2, "new"), [(1, "a"), (2, "b")]) == [
+        (1, "a"), (2, "new"), (2, "b")
+    ]
+    assert (
+        O.isSorted([1, 1, 2])
+        and not O.isSorted([2, 1])
+        and O.isSorted([])
+        and not O.isSortedBy((<), [1, 1])
+    )
     assert list(O.nub([2, 0, 1, 3, 3])) == [2, 3]
-    assert O.nubSortOn(x => x % 3, [5, 1, 4, 3, 2]) == [3, 1, 5] and O.sortOn_((-), [1, 3, 2]) == [3, 2, 1]
+    assert (
+        O.nubSortOn(x => x % 3, [5, 1, 4, 3, 2]) == [3, 1, 5]
+        and O.sortOn_((-), [1, 3, 2]) == [3, 2, 1]
+    )
     assert O.nubSortBy((a, b) => compare(b, a), [1, 2, 2]) == [2, 1]
     assert O.foldt((a, b) => f"({a}{b})", "", "abcde") == "(((ab)(cd))e)"
     assert O.foldt_((+), 0, []) == 0

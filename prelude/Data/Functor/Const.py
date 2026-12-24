@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8e011049
+# __coconut_hash__ = 0xae386de4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Functor/Const.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -155,53 +155,62 @@ class Const(_coconut_data_fields_Const[_coconut_typevar_A_0, _coconut_typevar_B_
 
     @_coconut_tco  #27 (line in Coconut source)
     def __ap__(self, other: Const) -> Const:  #27 (line in Coconut source)
-        return _coconut_tail_call_of(Const)(mappend(self.getConst, other.getConst))  #27 (line in Coconut source)
+        return _coconut_tail_call_of(Const)(  #27 (line in Coconut source)
+            mappend(self.getConst, other.getConst))  #28 (line in Coconut source)
 
 
-    @_coconut_tco  #29 (line in Coconut source)
-    def __mappend__(self, other: Const) -> Const:  #29 (line in Coconut source)
-        return _coconut_tail_call_of(Const)(mappend(self.getConst, other.getConst))  #29 (line in Coconut source)
+    @_coconut_tco  #31 (line in Coconut source)
+    def __mappend__(self, other: Const) -> Const:  #31 (line in Coconut source)
+        return _coconut_tail_call_of(Const)(  #31 (line in Coconut source)
+            mappend(self.getConst, other.getConst))  #32 (line in Coconut source)
 
 
-    @staticmethod  #31 (line in Coconut source)
-    @_coconut_tco  #32 (line in Coconut source)
-    def __mempty__() -> Const:  #32 (line in Coconut source)
-        return _coconut_tail_call_of(Const)(mempty)  #32 (line in Coconut source)
-
-
-    def __toList__(self) -> _coconut.typing.Sequence[T.Any]:  #34 (line in Coconut source)
-        return []  #34 (line in Coconut source)
-
-
+    @staticmethod  #35 (line in Coconut source)
     @_coconut_tco  #36 (line in Coconut source)
-    def __traverse__(self, func: T.Any) -> T.Any:  #36 (line in Coconut source)
-        from prelude.base.classes import pure  #37 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(self)  #38 (line in Coconut source)
+    def __mempty__() -> Const:  #36 (line in Coconut source)
+        return _coconut_tail_call_of(Const)(mempty)  #36 (line in Coconut source)
+
+
+    def __toList__(self) -> _coconut.typing.Sequence[T.Any]:  #38 (line in Coconut source)
+        return []  #38 (line in Coconut source)
+
+
+    @_coconut_tco  #40 (line in Coconut source)
+    def __traverse__(self, func: T.Any) -> T.Any:  #40 (line in Coconut source)
+        from prelude.base.classes import pure  #41 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(self)  #42 (line in Coconut source)
 
 # Const is a Bifunctor, Bifoldable, and Bitraversable over its one value
 
-    @_coconut_tco  #41 (line in Coconut source)
-    def __bimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Const:  #41 (line in Coconut source)
-        return _coconut_tail_call_of(Const)(f(self.getConst))  #41 (line in Coconut source)
-
-
-    def __bitoList__(self) -> T.List[T.Any]:  #43 (line in Coconut source)
-        return [Left(self.getConst),]  #43 (line in Coconut source)
-
-
     @_coconut_tco  #45 (line in Coconut source)
-    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #45 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(Const, f(self.getConst))  #45 (line in Coconut source)
+    def __bimap__(  #45 (line in Coconut source)
+        self,  #46 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any], T.Any],  #47 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any], T.Any]) -> Const:  #48 (line in Coconut source)
+        return _coconut_tail_call_of(Const)(f(self.getConst))  #49 (line in Coconut source)
+
+
+    def __bitoList__(self) -> T.List[T.Any]:  #51 (line in Coconut source)
+        return [Left(self.getConst),]  #51 (line in Coconut source)
+
+
+    @_coconut_tco  #53 (line in Coconut source)
+    def __bitraverse__(  #53 (line in Coconut source)
+        self,  #54 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any], T.Any],  #55 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any], T.Any]  #56 (line in Coconut source)
+        ) -> T.Any:  #57 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(Const, f(self.getConst))  #57 (line in Coconut source)
 
 
 # Const isn't a Monad
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getConst',))  #45 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getConst',))  #53 (line in Coconut source)
 
-getConst = ((lambda _coconut_obj: _coconut_obj.getConst) if TYPE_CHECKING else _coconut.operator.attrgetter("getConst"))  #50 (line in Coconut source)
+getConst = ((lambda _coconut_obj: _coconut_obj.getConst) if TYPE_CHECKING else _coconut.operator.attrgetter("getConst"))  #62 (line in Coconut source)
 
 
-__all__ = [  #53 (line in Coconut source)
-    "Const",  #54 (line in Coconut source)
-    "getConst"]  #55 (line in Coconut source)
+__all__ = [  #65 (line in Coconut source)
+    "Const",  #66 (line in Coconut source)
+    "getConst"]  #67 (line in Coconut source)

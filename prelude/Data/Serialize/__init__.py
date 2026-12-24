@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x964a160
+# __coconut_hash__ = 0xa130e8b7
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Serialize/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -209,21 +209,22 @@ def expect(x: T.Any, tp: T.Any=None) -> Get[T.Any]:  #87 (line in Coconut source
     expect :: (Eq a, Serialize a) => a -> Get a
     -- decodes a tp (by default, x's type), and fails if it isn't x
     """  #91 (line in Coconut source)
-    return _coconut_tail_call_of(get(type(x) if tp is None else tp).__bind__)(lambda y: Get.__pure__(x) if x == y else Get.__fail__("mzero"))  #92 (line in Coconut source)
+    return _coconut_tail_call_of(get(type(x) if tp is None else tp).__bind__)(  #92 (line in Coconut source)
+        lambda y: Get.__pure__(x) if x == y else Get.__fail__("mzero"))  #93 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(expect)  #87 (line in Coconut source)
 
 
-__all__ = [  #95 (line in Coconut source)
-    "Serialize",  #96 (line in Coconut source)
-    "put",  #97 (line in Coconut source)
-    "get",  #98 (line in Coconut source)
-    "encode",  #99 (line in Coconut source)
-    "encodeLazy",  #100 (line in Coconut source)
-    "decode",  #101 (line in Coconut source)
-    "decodeLazy",  #102 (line in Coconut source)
-    "expect"]  #103 (line in Coconut source)
-__all__.extend(_Get.__all__)  # NOQA (re-exported; pyright reads this form)  #105 (line in Coconut source)
-__all__.extend(_Put.__all__)  # NOQA (re-exported; pyright reads this form)  #106 (line in Coconut source)
-__all__.extend(_IEEE754.__all__)  # NOQA (re-exported; pyright reads this form)  #107 (line in Coconut source)
+__all__ = [  #97 (line in Coconut source)
+    "Serialize",  #98 (line in Coconut source)
+    "put",  #99 (line in Coconut source)
+    "get",  #100 (line in Coconut source)
+    "encode",  #101 (line in Coconut source)
+    "encodeLazy",  #102 (line in Coconut source)
+    "decode",  #103 (line in Coconut source)
+    "decodeLazy",  #104 (line in Coconut source)
+    "expect"]  #105 (line in Coconut source)
+__all__.extend(_Get.__all__)  # NOQA (re-exported; pyright reads this form)  #107 (line in Coconut source)
+__all__.extend(_Put.__all__)  # NOQA (re-exported; pyright reads this form)  #108 (line in Coconut source)
+__all__.extend(_IEEE754.__all__)  # NOQA (re-exported; pyright reads this form)  #109 (line in Coconut source)

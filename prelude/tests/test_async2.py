@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x28e0a888
+# __coconut_hash__ = 0xc5d4f46b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_async2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -187,29 +187,36 @@ def test_linking() -> None:  #74 (line in Coconut source)
     unIO(link2(a, b))  #77 (line in Coconut source)
     assert _outcome(a) is ExceptionInLinkedThread  #78 (line in Coconut source)
 
-    ignored = (bind)(async_(_failing("ignored")), (lambda c: linkOnly(lambda exc: not ((isinstance)(exc, ValueError)), c)))  #80 (line in Coconut source)
-    assert unIO((seqM)((seqM)(ignored, threadDelay(20000)), pure("ok"))) == "ok"  #81 (line in Coconut source)
-    noticed = withAsync(_failing("noticed"), lambda c: (seqM)(linkOnly(const(True), c), forever_))  #82 (line in Coconut source)
-    assert isLeft(unIO(try_(noticed, ExceptionInLinkedThread)))  #83 (line in Coconut source)
+    ignored = (bind)(async_(_failing("ignored")),  #80 (line in Coconut source)
+        (lambda c: linkOnly(lambda exc: not ((isinstance)(exc, ValueError)), c)))  #81 (line in Coconut source)
+    assert unIO((seqM)((seqM)(ignored, threadDelay(20000)), pure("ok"))) == "ok"  #83 (line in Coconut source)
+    noticed = withAsync(  #84 (line in Coconut source)
+        _failing("noticed"), lambda c: (seqM)(linkOnly(const(True), c), forever_))  #85 (line in Coconut source)
+    assert isLeft(unIO(try_(noticed, ExceptionInLinkedThread)))  #87 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_linking)  #74 (line in Coconut source)
 
 
-def test_comparing() -> None:  #86 (line in Coconut source)
-    a, b = unIO(async_(pure(1))), unIO(async_(pure(2)))  #87 (line in Coconut source)
-    assert compareAsyncs(a, a) == eq  #88 (line in Coconut source)
-    assert (compareAsyncs(a, b) == lt) != (compareAsyncs(b, a) == lt)  #89 (line in Coconut source)
+def test_comparing() -> None:  #90 (line in Coconut source)
+    a, b = unIO(async_(pure(1))), unIO(async_(pure(2)))  #91 (line in Coconut source)
+    assert compareAsyncs(a, a) == eq  #92 (line in Coconut source)
+    assert (compareAsyncs(a, b) == lt) != (compareAsyncs(b, a) == lt)  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_comparing)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_comparing)  #90 (line in Coconut source)
 
 
-def test_concurrentlyE() -> None:  #92 (line in Coconut source)
-    assert unIO(concurrentlyE(IO(lambda: Right(1)), IO(lambda: Right("a")))) == Right((1, "a"))  #93 (line in Coconut source)
-    assert unIO(concurrentlyE((seqM)(forever_, pure(Right(1))), IO(lambda: Left("stop")))) == Left("stop")  #94 (line in Coconut source)
-    both = ConcurrentlyE(IO(lambda: Right((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))))  #95 (line in Coconut source)
-    assert unIO(((ap)(both, ConcurrentlyE(IO(lambda: Right(1))))).runConcurrentlyE) == Right(2)  #96 (line in Coconut source)
-    assert unIO(((ap)(both, ConcurrentlyE(IO(lambda: Left("e"))))).runConcurrentlyE) == Left("e")  #97 (line in Coconut source)
+def test_concurrentlyE() -> None:  #96 (line in Coconut source)
+    assert unIO(concurrentlyE(IO(lambda: Right(1)), IO(lambda: Right("a")))) == Right(  #97 (line in Coconut source)
+        (1, "a"))  #98 (line in Coconut source)
+    assert (  #100 (line in Coconut source)
+        unIO(concurrentlyE((seqM)(forever_, pure(Right(1))), IO(lambda: Left("stop"))))  #101 (line in Coconut source)
+        == Left("stop"))  #102 (line in Coconut source)
+    both = ConcurrentlyE(IO(lambda: Right((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))))  #104 (line in Coconut source)
+    assert unIO(((ap)(both, ConcurrentlyE(IO(lambda: Right(1))))).runConcurrentlyE) == Right(  #105 (line in Coconut source)
+        2)  #106 (line in Coconut source)
+    assert unIO(((ap)(both, ConcurrentlyE(IO(lambda: Left("e"))))).runConcurrentlyE) == Left(  #108 (line in Coconut source)
+        "e")  #109 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_concurrentlyE)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_concurrentlyE)  #96 (line in Coconut source)

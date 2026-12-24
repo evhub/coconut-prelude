@@ -77,8 +77,14 @@ _white = _re.compile(r"[ \t\n\f\r]*")
 _script = _re.compile(r"script(?=[ \t\n\f\r/>?]|\Z)", _re.IGNORECASE)
 _script_end = _re.compile(r"</script(?=[ \t\n\f\r/>?]|\Z)", _re.IGNORECASE)
 _names = [_re.compile(pattern) for pattern in (r"[^ \t\n\f\r/>]*", r"[^ \t\n\f\r/>?]*")]
-_attribute_names = [_re.compile(pattern) for pattern in (r"[^ \t\n\f\r/=>\"'<]*", r"[^ \t\n\f\r/=>\"'<?]*")]
-_unquoted = [_re.compile(pattern) for pattern in (r"[^ \t\n\f\r&>\"'<=]*", r"[^ \t\n\f\r&>\"'<=?]*")]
+_attribute_names = [
+    _re.compile(pattern)
+    for pattern in (r"[^ \t\n\f\r/=>\"'<]*", r"[^ \t\n\f\r/=>\"'<?]*")
+]
+_unquoted = [
+    _re.compile(pattern)
+    for pattern in (r"[^ \t\n\f\r&>\"'<=]*", r"[^ \t\n\f\r&>\"'<=?]*")
+]
 _quoted = {'"': _re.compile(r'[^"&]*'), "'": _re.compile(r"[^'&]*")}
 _number = _re.compile(r"#(?:[xX]([0-9a-fA-F]+)|([0-9]+))(;?)")
 _entity = _re.compile(r"([^\W\d_][\w:-]*)(;?)")
@@ -97,7 +103,11 @@ def _text(text: str, i: int) -> (_Symbols; _Next):
         return (_chars(i, found[0]), (_text$(text), found.end()))
     if i >= len(text):
         return ([], (None, i))
-    return _reference(text, _text$(text), False, "", i + 1) if text[i] == "&" else _tag_open(text, i)
+    return (
+        _reference(text, _text$(text), False, "", i + 1)
+        if text[i] == "&"
+        else _tag_open(text, i)
+    )
 
 
 def _tag_open(text: str, i: int) -> (_Symbols; _Next):
@@ -203,12 +213,17 @@ def _after(before: _Symbols, step: (_Symbols; _Next)) -> (_Symbols; _Next) = ([*
 def _tag_name(text: str, kind: int, i: int) -> (_Symbols; _Next):
     name = _run(_names[kind == _XML], text, i)
     end = i + len(name)
-    return _after(_chars(i, name), _ending(text, kind, end) ?? ([], (_before_name$(text, kind), end + 1)))
+    return _after(
+        _chars(i, name),
+        _ending(text, kind, end) ?? ([], (_before_name$(text, kind), end + 1)),
+    )
 
 
 def _new_name(text: str, kind: int, i: int) -> (_Symbols; _Next):
     """At the first character of an attribute's name, whatever it is."""
-    return ([(i, _AttName()), (i, _Chars(text[i]))], (_attribute_name$(text, kind), i + 1))
+    return (
+        [(i, _AttName()), (i, _Chars(text[i]))], (_attribute_name$(text, kind), i + 1)
+    )
 
 
 def _before_name(text: str, kind: int, start: int) -> (_Symbols; _Next):
@@ -228,7 +243,8 @@ def _attribute_name(text: str, kind: int, i: int) -> (_Symbols; _Next):
     return _after(_chars(i, name), (
         ([], (_before_value$(text, kind), end + 1)) if char == "="
         else (
-            [_seen(end, char), (end, _Chars(char))], (_attribute_name$(text, kind), end + 1)
+            [_seen(end, char), (end, _Chars(char))],
+            (_attribute_name$(text, kind), end + 1),
         ) if char and char in "\"'<"
         else _ending(text, kind, end) ?? ([], (_after_name$(text, kind), end + 1))
     ))
@@ -260,7 +276,10 @@ def _before_value(text: str, kind: int, start: int) -> (_Symbols; _Next):
     if char == "&":
         return ([(i, _AttVal())], (_unquoted_value$(text, kind), i))
     warnings = [_seen(i, char)] if char in "<=" else []
-    return ([*warnings, (i, _AttVal()), (i, _Chars(char))], (_unquoted_value$(text, kind), i + 1))
+    return (
+        [*warnings, (i, _AttVal()), (i, _Chars(char))],
+        (_unquoted_value$(text, kind), i + 1),
+    )
 
 
 def _quoted_value(text: str, kind: int, quote: str, i: int) -> (_Symbols; _Next):
@@ -280,7 +299,8 @@ def _unquoted_value(text: str, kind: int, i: int) -> (_Symbols; _Next):
     return _after(_chars(i, value), (
         _reference(text, _unquoted_value$(text, kind), True, "", end + 1) if char == "&"
         else (
-            [_seen(end, char), (end, _Chars(char))], (_unquoted_value$(text, kind), end + 1)
+            [_seen(end, char), (end, _Chars(char))],
+            (_unquoted_value$(text, kind), end + 1),
         ) if char and char in "\"'<="
         else _ending(text, kind, end) ?? ([], (_before_name$(text, kind), end + 1))
     ))
@@ -303,7 +323,10 @@ def _bogus_comment(text: str, i: int) -> (_Symbols; _Next):
     """What's after a </ or a <!, if it can't be there."""
     found = text.find(">", i)
     end = found if found >= 0 else len(text)
-    return ([(i - 2, _Comment()), *_chars(i, text[i:end]), (end, _CommentEnd())], (_text$(text), end + 1))
+    return (
+        [(i - 2, _Comment()), *_chars(i, text[i:end]), (end, _CommentEnd())],
+        (_text$(text), end + 1),
+    )
 
 
 def _comment_ends(text: str, i: int, char: str) -> (_Symbols; _Next)?:
@@ -318,7 +341,11 @@ def _comment_start(text: str, i: int) -> (_Symbols; _Next):
     if char == "-":
         return ([], (_comment_start_dash$(text), i + 1))
     ends = _comment_ends(text, i, char)
-    return _after([_seen(i, "<!-->")] if char else [], ends) if ends is not None else ([], (_comment$(text), i))
+    return (
+        _after([_seen(i, "<!-->")] if char else [], ends)
+        if ends is not None
+        else ([], (_comment$(text), i))
+    )
 
 
 def _comment_start_dash(text: str, i: int) -> (_Symbols; _Next):
@@ -334,7 +361,9 @@ def _comment_start_dash(text: str, i: int) -> (_Symbols; _Next):
 def _comment(text: str, i: int) -> (_Symbols; _Next):
     found = text.find("-", i)
     if found < 0:
-        return _after(_chars(i, text[i:]), T.cast(T.Any, _comment_ends(text, len(text), "")))
+        return _after(
+            _chars(i, text[i:]), T.cast(T.Any, _comment_ends(text, len(text), ""))
+        )
     return (_chars(i, text[i:found]), (_comment_end_dash$(text), found + 1))
 
 
@@ -365,7 +394,9 @@ def _comment_end_bang(text: str, i: int) -> (_Symbols; _Next):
     char = text[i : i + 1]
     if char == "-":
         return ([(i, _Chars("--!"))], (_comment_end_dash$(text), i + 1))
-    return _comment_ends(text, i, char) ?? ([(i, _Chars("--!" + char))], (_comment$(text), i + 1))
+    return _comment_ends(text, i, char) ?? (
+        [(i, _Chars("--!" + char))], (_comment$(text), i + 1)
+    )
 
 
 def _comment_end_space(text: str, i: int) -> (_Symbols; _Next):
@@ -390,11 +421,16 @@ def _reference(text: str, resume: T.Any, in_attribute: bool, quote: str, i: int)
     if number:
         code = int(number[1], 16) if number[1] else int(number[2])
         found = (at, _Character(chr(code) if code < 0x110000 else "?"))
-        return ([found] if number[3] else [found, _want(at, ";")], (resume, number.end()))
+        return (
+            [found] if number[3] else [found, _want(at, ";")], (resume, number.end())
+        )
     name = _entity.match(text, i)
     if name:
         return (
-            [(at, _Entity(name[1], bool(name[2]))), *([] if name[2] or in_attribute else [_want(at, ";")])],
+            [
+                (at, _Entity(name[1], bool(name[2]))),
+                *([] if name[2] or in_attribute else [_want(at, ";")]),
+            ],
             (resume, name.end()),
         )
     return ([_seen(at, "&"), (at, _Chars("&"))], (resume, i))
@@ -415,7 +451,9 @@ data _Reader(options: ParseOptions, symbols: _Symbols, position: int -> Tag[str]
 type _Linked = T.Any
 
 
-def _in_order(linked: _Linked) -> T.List[T.Any] = [*unfold(cell => cell or None, linked)][::-1]
+def _in_order(linked: _Linked) -> T.List[T.Any] = [
+    *unfold(cell => cell or None, linked)
+][::-1]
 
 
 def _characters(
@@ -427,7 +465,13 @@ def _characters(
         case _Chars(text):
             return _characters(reader, i + 1, in_attribute, (text, found), warnings)
         case _Warn(message):
-            return _characters(reader, i + 1, in_attribute, found, (reader.warning(at, message), warnings))
+            return _characters(
+                reader,
+                i + 1,
+                in_attribute,
+                found,
+                (reader.warning(at, message), warnings),
+            )
         case _Character(char) if in_attribute:
             return _characters(reader, i + 1, in_attribute, (char, found), warnings)
         case _Entity(name, ended) if in_attribute:
@@ -436,7 +480,9 @@ def _characters(
                 tag for warning in wrong if reader.options.optTagWarning
                 for tag in [*reader.position(at), warning]
             ]
-            return _characters(reader, i + 1, in_attribute, (meant, found), (placed, warnings))
+            return _characters(
+                reader, i + 1, in_attribute, (meant, found), (placed, warnings)
+            )
         case _:
             return ("".join(_in_order(found)), list(flatten(_in_order(warnings))), i)
 
@@ -448,8 +494,14 @@ def _attributes(
     if symbol `isinstance` _AttName:
         name, wrong, after_name = _characters(reader, i + 1, False)
         has_value = reader.at(after_name)[1] `isinstance` _AttVal
-        value, wrong_value, after = _characters(reader, after_name + 1, True) if has_value else ("", [], after_name)
-        return _attributes(reader, after, ((name, value), found), (wrong_value, (wrong, warnings)))
+        value, wrong_value, after = (
+            _characters(reader, after_name + 1, True)
+            if has_value
+            else ("", [], after_name)
+        )
+        return _attributes(
+            reader, after, ((name, value), found), (wrong_value, (wrong, warnings))
+        )
     if symbol `isinstance` _AttVal:
         lone, odd, after_lone = _characters(reader, i + 1, True)
         return _attributes(reader, after_lone, (("", lone), found), (odd, warnings))
@@ -465,40 +517,76 @@ case def _tag_at:
     case(reader, i, at, _Tag()):
         name, wrong, after_name = _characters(reader, i + 1, False)
         attributes, warnings, after = _attributes(reader, after_name)
-        closed = [*reader.position(at), TagClose(name)] if reader.at(after)[1] `isinstance` _TagEndClose else []
-        return ([*reader.position(at), TagOpen(name, attributes), *closed, *wrong, *warnings], after + 1)
+        closed = (
+            [*reader.position(at), TagClose(name)]
+            if reader.at(after)[1] `isinstance` _TagEndClose
+            else []
+        )
+        return (
+            [
+                *reader.position(at),
+                TagOpen(name, attributes),
+                *closed,
+                *wrong,
+                *warnings,
+            ],
+            after + 1,
+        )
     case(reader, i, at, _TagShut()):
         name, wrong, after_name = _characters(reader, i + 1, False)
         attributes, warnings, after = _attributes(reader, after_name)
-        odd = reader.warning(at, "Unexpected attributes in close tag") if attributes else []
+        odd = (
+            reader.warning(at, "Unexpected attributes in close tag")
+            if attributes
+            else []
+        )
         closed = reader.at(after)[1] `isinstance` _TagEndClose
-        odder = reader.warning(at, "Unexpected self-closing in close tag") if closed else []
-        return ([*reader.position(at), TagClose(name), *odd, *odder, *wrong, *warnings], after + 1)
+        odder = (
+            reader.warning(at, "Unexpected self-closing in close tag") if closed else []
+        )
+        return (
+            [*reader.position(at), TagClose(name), *odd, *odder, *wrong, *warnings],
+            after + 1,
+        )
     case(reader, i, at, _Comment()):
         text, warnings, after = _characters(reader, i + 1, False)
         return ([*reader.position(at), TagComment(text), *warnings], after + 1)
     case(reader, i, at, _Entity(name, ended)):
         tags = reader.options.optEntityData(name, ended)
-        wanted = [tag for tag in tags if reader.options.optTagWarning or not isTagWarning(tag)]
-        return ([placed for tag in wanted for placed in [*reader.position(at), tag]], i + 1)
-    case(reader, i, at, _Character(char)) = ([*reader.position(at), TagText(char)], i + 1)
+        wanted = [
+            tag for tag in tags if reader.options.optTagWarning or not isTagWarning(tag)
+        ]
+        return (
+            [placed for tag in wanted for placed in [*reader.position(at), tag]], i + 1
+        )
+    case(reader, i, at, _Character(char)) = (
+        [*reader.position(at), TagText(char)], i + 1
+    )
     case(reader, i, at, _Warn(text)) = (reader.warning(at, text), i + 1)
     case(_, i, _, _) = ([], i + 1)
 
 
 data _Merging(
-    texts: T.Tuple[str, ...] = (), position: T.Tuple[Tag[str], ...] = (), waiting: T.Tuple[Tag[str], ...] = ()
+    texts: T.Tuple[str, ...] = (),
+    position: T.Tuple[Tag[str], ...] = (),
+    waiting: T.Tuple[Tag[str], ...] = (),
 ):
     """Some text that might go on, the position after it, and the warnings since it began."""
 
     def tags(self) -> T.List[Tag[str]] =
-        [*([TagText("".join(self.texts))] if self.texts else []), *self.waiting, *self.position]
+        [
+            *([TagText("".join(self.texts))] if self.texts else []),
+            *self.waiting,
+            *self.position,
+        ]
 
 
 case def _merge:
     """Puts text together with the text before it, and warnings that are between them after both."""
     type(state: _Merging, tag: Tag[str]?) -> (_Merging; T.List[Tag[str]])
-    case(state, TagText(text) if state.texts) = (state._replace(texts=(*state.texts, text), position=()), [])
+    case(state, TagText(text) if state.texts) = (
+        state._replace(texts=(*state.texts, text), position=()), []
+    )
     case(state, TagText(text)) = (_Merging((text,)), state.tags())
     case(state, TagWarning(_) as tag if state.texts) =
         (state._replace(position=(), waiting=(*state.waiting, *state.position, tag)), [])
@@ -513,7 +601,11 @@ def _positions(text: str) -> int -> T.List[Tag[str]]:
 
     def place(at: int) -> T.List[Tag[str]]:
         last, position = known[0]
-        there = positionString(position, text[last:at]) if at >= last else positionString(nullPosition, text[:at])
+        there = (
+            positionString(position, text[last:at])
+            if at >= last
+            else positionString(nullPosition, text[:at])
+        )
         known[0] = (at, there)  # NOQA (so that the next place only has to count from here)
         return [TagPosition(there.row, there.column)]
 
@@ -522,7 +614,9 @@ def _positions(text: str) -> int -> T.List[Tag[str]]:
 
 def _parse(options: ParseOptions, text: str) -> T.List[Tag[str]]:
     symbols = _symbols(text)
-    reader = _Reader(options, symbols, _positions(text) if options.optTagPosition else const([]))
+    reader = _Reader(
+        options, symbols, _positions(text) if options.optTagPosition else const([])
+    )
     tags = list(flatten(unfold(
         i => _tag_at(reader, i, *symbols[i]) if i < len(symbols) else None, 0
     )))

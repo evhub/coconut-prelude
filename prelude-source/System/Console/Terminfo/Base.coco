@@ -66,11 +66,18 @@ _string_names = """
 """.split()
 
 
-def _numbers_at(form: str, content: bytes, start: int, amount: int) -> T.Tuple[int, ...] =
+def _numbers_at(
+    form: str,
+    content: bytes,
+    start: int,
+    amount: int,
+) -> T.Tuple[int, ...] =
     _struct.unpack_from(f"<{amount}{form}", content, start)
 
 
-def _string_at(table: bytes, offset: int) -> str = table[offset:].partition(b"\0")[0].decode("latin-1")
+def _string_at(table: bytes, offset: int) -> str = (
+    table[offset:].partition(b"\0")[0].decode("latin-1")
+)
 
 
 def _even(n: int) -> int = n + n % 2
@@ -87,18 +94,33 @@ def _entry(name: str, content: bytes) -> Terminal:
     table = content[table_at : table_at + length]
     first = Terminal(
         name,
-        frozenset(n for n, on in zip(_flag_names, content[flags_at : flags_at + flags]) if on == 1),
-        frozendict((n, x) for n, x in zip(_number_names, _numbers_at(form, content, numbers_at, numbers)) if x >= 0),
+        frozenset(
+            n
+            for n, on in zip(_flag_names, content[flags_at : flags_at + flags])
+            if on == 1
+        ),
+        frozendict(
+            (n, x)
+            for n,
+            x in zip(_number_names, _numbers_at(form, content, numbers_at, numbers))
+            if x >= 0
+        ),
         frozendict(
             (n, _string_at(table, at))
-            for n, at in zip(_string_names, _numbers_at("h", content, strings_at, strings))
+            for n,
+            at in zip(_string_names, _numbers_at("h", content, strings_at, strings))
             if at >= 0
         ),
     )
     return _with_extensions(first, form, size, content[_even(table_at + length) :])
 
 
-def _with_extensions(terminal: Terminal, form: str, size: int, content: bytes) -> Terminal:
+def _with_extensions(
+    terminal: Terminal,
+    form: str,
+    size: int,
+    content: bytes,
+) -> Terminal:
     """The capabilities that have their names in the entry, such as smxx."""
     if len(content) < 10:
         return terminal
@@ -109,14 +131,30 @@ def _with_extensions(terminal: Terminal, form: str, size: int, content: bytes) -
     table = content[names_at + 2 * (flags + numbers + strings) :]
     offsets = _numbers_at("h", content, strings_at, strings)
     # the names come after the last of the strings
-    after = max((at + len(_string_at(table, at)) + 1 for at in offsets if at >= 0), default=0)
-    names = [_string_at(table, after + at) for at in _numbers_at("h", content, names_at, flags + numbers + strings)]
+    after = max(
+        (at + len(_string_at(table, at)) + 1 for at in offsets if at >= 0), default=0
+    )
+    names = [
+        _string_at(table, after + at)
+        for at in _numbers_at("h", content, names_at, flags + numbers + strings)
+    ]
     return terminal._replace(
-        flags=terminal.flags | frozenset(n for n, on in zip(names, content[10 : 10 + flags]) if on == 1),
+        flags=terminal.flags | frozenset(
+            n for n, on in zip(names, content[10 : 10 + flags]) if on == 1
+        ),
         numbers=terminal.numbers
-        | {n: x for n, x in zip(names[flags:], _numbers_at(form, content, numbers_at, numbers)) if x >= 0},
+        | {
+            n: x
+            for n,
+            x in zip(names[flags:], _numbers_at(form, content, numbers_at, numbers))
+            if x >= 0
+        },
         strings=terminal.strings
-        | {n: _string_at(table, at) for n, at in zip(names[flags + numbers :], offsets) if at >= 0},
+        | {
+            n: _string_at(table, at)
+            for n, at in zip(names[flags + numbers :], offsets)
+            if at >= 0
+        },
     )
 
 
@@ -209,7 +247,13 @@ _xterm = Terminal(
 def _directories() -> T.List[str]:
     """Where the database can be, in the order to look."""
     listed = _os.environ.get("TERMINFO_DIRS", "").split(":")
-    usual = ["/etc/terminfo", "/lib/terminfo", "/usr/share/terminfo", "/usr/lib/terminfo", "/usr/local/share/terminfo"]
+    usual = [
+        "/etc/terminfo",
+        "/lib/terminfo",
+        "/usr/share/terminfo",
+        "/usr/lib/terminfo",
+        "/usr/local/share/terminfo",
+    ]
     return [
         path
         for path in (
@@ -234,7 +278,9 @@ def _find(term: str) -> Terminal:
     if found is not None:
         with open(found, "rb") as file:
             return _entry(term, file.read())
-    if term.startswith(("xterm", "screen", "tmux", "rxvt", "vte", "alacritty", "foot", "linux")):
+    if term.startswith(
+        ("xterm", "screen", "tmux", "rxvt", "vte", "alacritty", "foot", "linux")
+    ):
         return _xterm._replace(name=term)
     raise SetupTermError(f"Couldn't look up terminfo entry {term!r}")
 
@@ -264,7 +310,16 @@ data _Increment()
 data _Test(condition: T.Any, then: T.Any, otherwise: T.Any)
 
 type _Item = (
-    str | _Param | _Constant | _Print | _Binary | _Unary | _SetVariable | _GetVariable | _Increment | _Test
+    str
+    | _Param
+    | _Constant
+    | _Print
+    | _Binary
+    | _Unary
+    | _SetVariable
+    | _GetVariable
+    | _Increment
+    | _Test
 )
 
 _padding = _re.compile(r"\$<[0-9.]+[*/]*>")
@@ -292,7 +347,10 @@ _constructors: T.Dict[str, str -> _Item] = {
 
 
 def _program(source: str) -> T.List[_Item]:
-    tokens = [(m.lastgroup or "text", m.group(m.lastgroup or 0)) for m in _token.finditer(_padding.sub("", source))]
+    tokens = [
+        (m.lastgroup or "text", m.group(m.lastgroup or 0))
+        for m in _token.finditer(_padding.sub("", source))
+    ]
     return _items(tokens, 0, [])[0]
 
 
@@ -325,7 +383,12 @@ def _test(tokens: T.List[(str; str)], start: int) -> (_Item; int):
 def _control(tokens: T.List[(str; str)], at: int) -> str = tokens[at][1] if at < len(tokens) else ";"
 
 
-data _Machine(output: str, stack: T.Tuple[int, ...], params: T.Tuple[int, ...], variables: T.Any):
+data _Machine(
+    output: str,
+    stack: T.Tuple[int, ...],
+    params: T.Tuple[int, ...],
+    variables: T.Any,
+):
     def push(self, x: int) -> _Machine = self._replace(stack=self.stack + (int(x),))
 
     def pop(self) -> (int; _Machine) = (
@@ -381,7 +444,11 @@ case def _step:
 
 @memoize(4096)
 def _run_program(source: str, params: T.Tuple[int, ...]) -> str =
-    reduce(_step, _program(source), _Machine("", (), params + (0,) * (9 - len(params)), frozendict())).output
+    reduce(
+        _step,
+        _program(source),
+        _Machine("", (), params + (0,) * (9 - len(params)), frozendict()),
+    ).output
 
 
 def tParm(source: str, *params: int) -> str =
@@ -401,7 +468,9 @@ data Capability[A](look: Terminal -> Maybe[A]) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> Capability[B] = Capability(_ => Just(x))
 
-    def __fmap__[B](self, func: A -> B) -> Capability[B] = Capability(t => self.look(t).__fmap__(func))
+    def __fmap__[B](self, func: A -> B) -> Capability[B] = Capability(
+        t => self.look(t).__fmap__(func)
+    )
 
     def __bind__[B](self, func: A -> Capability[B]) -> Capability[B] = Capability(
         t => self.look(t).__bind__(x => func(x).look(t))

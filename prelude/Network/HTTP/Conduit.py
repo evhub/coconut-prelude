@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x14b15e10
+# __coconut_hash__ = 0x7b2dc0b1
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Network/HTTP/Conduit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -194,129 +194,134 @@ def simpleHttp(url: str) -> IO[bytes]:  #62 (line in Coconut source)
     -- throws an HttpExceptionRequest unless the status is one of success
     """  #66 (line in Coconut source)
     return _coconut_tail_call_of(withManager)(tlsManagerSettings, lambda manager:  #67 (line in Coconut source)
-        ((bind)(asTypeOf(parseUrlThrow(url), _an_io), (lambda req: fmap(((lambda _coconut_obj: _coconut_obj.responseBody) if TYPE_CHECKING else _coconut.operator.attrgetter("responseBody")), httpLbs(req, manager))))))  #68 (line in Coconut source)
+        ((bind)(  #69 (line in Coconut source)
+        asTypeOf(parseUrlThrow(url), _an_io),  #68 (line in Coconut source)
+        (lambda req: fmap(((lambda _coconut_obj: _coconut_obj.responseBody) if TYPE_CHECKING else _coconut.operator.attrgetter("responseBody")), httpLbs(req, manager))))))  #69 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(simpleHttp)  #62 (line in Coconut source)
 
 
-_an_io: IO[T.Any] = IO.__pure__(())  #72 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #72 (line in Coconut source)
+_an_io: IO[T.Any] = IO.__pure__(())  #73 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #73 (line in Coconut source)
 
 
 # Conduits as the bodies of requests:
 
 
-def _gives_source(source: Source[bytes]) -> GivesPopper:  #78 (line in Coconut source)
-    """Runs the source a piece at a time, as the request asks for more."""  #79 (line in Coconut source)
-    return lambda needs: runResourceT(withInternalState(lambda state:  #80 (line in Coconut source)
-        ((bind)(newIORef(sealConduitT(source)), (lambda ref: needs(_pop_source(state, ref)))))))  #81 (line in Coconut source)
+def _gives_source(source: Source[bytes]) -> GivesPopper:  #79 (line in Coconut source)
+    """Runs the source a piece at a time, as the request asks for more."""  #80 (line in Coconut source)
+    return lambda needs: runResourceT(withInternalState(lambda state:  #81 (line in Coconut source)
+        ((bind)(newIORef(sealConduitT(source)), (lambda ref: needs(_pop_source(state, ref)))))))  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gives_source)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gives_source)  #79 (line in Coconut source)
 
 
-@_coconut_tco  #85 (line in Coconut source)
-def _pop_source(state: InternalState, ref: T.Any) -> Popper:  #85 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readIORef(ref), (lambda sealed:  #86 (line in Coconut source)
-        ((bind)(runInternalState(unconsM(sealed), state), _coconut_partial(maybe, IO.__pure__(b""), _coconut_partial(_popped, state, ref))))))  #87 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def _pop_source(state: InternalState, ref: T.Any) -> Popper:  #86 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readIORef(ref), (lambda sealed: ((bind)(  #87 (line in Coconut source)
+        runInternalState(unconsM(sealed), state),  #88 (line in Coconut source)
+        _coconut_partial(maybe, IO.__pure__(b""), _coconut_partial(_popped, state, ref))))))  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pop_source)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pop_source)  #86 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #91 (line in Coconut source)
-    @_coconut_tco  #91 (line in Coconut source)
-    def _popped(state: InternalState, ref: T.Any, found: (_coconut.typing.Tuple[bytes, T.Any])) -> Popper:  #91 (line in Coconut source)
-        """The piece that came next, once what's after it is put back."""  #91 (line in Coconut source)
+if TYPE_CHECKING:  #93 (line in Coconut source)
+    @_coconut_tco  #93 (line in Coconut source)
+    def _popped(state: InternalState, ref: T.Any, found: (_coconut.typing.Tuple[bytes, T.Any])) -> Popper:  #93 (line in Coconut source)
+        """The piece that came next, once what's after it is put back."""  #93 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #91 (line in Coconut source)
-            if _coconut.isinstance(found, _coconut.tuple) and _coconut.len(found) == 2:  #91 (line in Coconut source)
-                pass  #91 (line in Coconut source)
-            else:  #91 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(found, found if not _coconut.isinstance(found, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #91 (line in Coconut source)
-        if _coconut.isinstance(found, _coconut.abc.Sequence) and _coconut.len(found) == 2:  #95 (line in Coconut source)
-            piece = found[0]  # pyright: ignore[reportGeneralTypeIssues]  #95 (line in Coconut source)
-            rest = found[1]  # pyright: ignore[reportGeneralTypeIssues]  #95 (line in Coconut source)
-            return (bind)(writeIORef(ref, rest), (lambda _: IO.__pure__(piece) if piece else _pop_source(state, ref)))  #96 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #91 (line in Coconut source)
-else:  #91 (line in Coconut source)
-    @_coconut_tco  #91 (line in Coconut source)
-    @_coconut_match_params('3 state, ref, found', {"state": 'InternalState', "ref": 'T.Any', "found": '(_coconut.typing.Tuple[bytes, T.Any])', "return": 'Popper'})  #92 (line in Coconut source)
-    def _popped(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #91 (line in Coconut source)
-        """The piece that came next, once what's after it is put back."""  #91 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #91 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #91 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #91 (line in Coconut source)
-        if not _coconut_match_check_1:  #95 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("state" not in _coconut_match_kwargs) and ("ref" not in _coconut_match_kwargs):  #95 (line in Coconut source)
-                _coconut_match_set_name_state = _coconut_match_args[0]  #95 (line in Coconut source)
-                _coconut_match_set_name_ref = _coconut_match_args[1]  #95 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[2]  #95 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #95 (line in Coconut source)
-                    _coconut_match_set_name_piece = _coconut_match_temp_1[0]  #95 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_match_temp_1[1]  #95 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #95 (line in Coconut source)
-                        _coconut_match_check_1 = True  #95 (line in Coconut source)
-            if _coconut_match_check_1:  #95 (line in Coconut source)
-                state = _coconut_match_set_name_state  #95 (line in Coconut source)
-                ref = _coconut_match_set_name_ref  #95 (line in Coconut source)
-                piece = _coconut_match_set_name_piece  #95 (line in Coconut source)
-                rest = _coconut_match_set_name_rest  #95 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #95 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _popped:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #95 (line in Coconut source)
-
-                return _coconut_tail_call_of((bind))(writeIORef(ref, rest), (lambda _: IO.__pure__(piece) if piece else _pop_source(state, ref)))  #96 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #93 (line in Coconut source)
+            if _coconut.isinstance(found, _coconut.tuple) and _coconut.len(found) == 2:  #93 (line in Coconut source)
+                pass  #93 (line in Coconut source)
+            else:  #93 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(found, found if not _coconut.isinstance(found, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #93 (line in Coconut source)
+        if _coconut.isinstance(found, _coconut.abc.Sequence) and _coconut.len(found) == 2:  #97 (line in Coconut source)
+            piece = found[0]  # pyright: ignore[reportGeneralTypeIssues]  #97 (line in Coconut source)
+            rest = found[1]  # pyright: ignore[reportGeneralTypeIssues]  #97 (line in Coconut source)
+            return (bind)(writeIORef(ref, rest),  #98 (line in Coconut source)
+                (lambda _: IO.__pure__(piece) if piece else _pop_source(state, ref)))  #99 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #93 (line in Coconut source)
+else:  #93 (line in Coconut source)
+    @_coconut_tco  #93 (line in Coconut source)
+    @_coconut_match_params('3 state, ref, found', {"state": 'InternalState', "ref": 'T.Any', "found": '(_coconut.typing.Tuple[bytes, T.Any])', "return": 'Popper'})  #94 (line in Coconut source)
+    def _popped(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #93 (line in Coconut source)
+        """The piece that came next, once what's after it is put back."""  #93 (line in Coconut source)
 
-        if _coconut_match_check_1 is False:  #91 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _popped:', _coconut_match_args, _coconut_match_kwargs)  #91 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #93 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #93 (line in Coconut source)
 
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #93 (line in Coconut source)
+        if not _coconut_match_check_1:  #97 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("state" not in _coconut_match_kwargs) and ("ref" not in _coconut_match_kwargs):  #97 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_match_args[0]  #97 (line in Coconut source)
+                _coconut_match_set_name_ref = _coconut_match_args[1]  #97 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[2]  #97 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #97 (line in Coconut source)
+                    _coconut_match_set_name_piece = _coconut_match_temp_1[0]  #97 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_match_temp_1[1]  #97 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #97 (line in Coconut source)
+                        _coconut_match_check_1 = True  #97 (line in Coconut source)
+            if _coconut_match_check_1:  #97 (line in Coconut source)
+                state = _coconut_match_set_name_state  #97 (line in Coconut source)
+                ref = _coconut_match_set_name_ref  #97 (line in Coconut source)
+                piece = _coconut_match_set_name_piece  #97 (line in Coconut source)
+                rest = _coconut_match_set_name_rest  #97 (line in Coconut source)
+                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #97 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _popped:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #97 (line in Coconut source)
+
+                return _coconut_tail_call_of((bind))(writeIORef(ref, rest),  #98 (line in Coconut source)
+                    (lambda _: IO.__pure__(piece) if piece else _pop_source(state, ref)))  #99 (line in Coconut source)
 
 
 
-@_coconut_tco  #99 (line in Coconut source)
-def requestBodySource(size: int, source: Source[bytes]) -> _RequestBody:  #99 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #93 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _popped:', _coconut_match_args, _coconut_match_kwargs)  #93 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #103 (line in Coconut source)
+def requestBodySource(size: int, source: Source[bytes]) -> _RequestBody:  #103 (line in Coconut source)
     """
     requestBodySource :: Int64 -> ConduitT () ByteString (ResourceT IO) () -> RequestBody
     -- given how long it is
-    """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(RequestBodyStream)(size, _gives_source(source))  #104 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call_of(RequestBodyStream)(size, _gives_source(source))  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(requestBodySource)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(requestBodySource)  #103 (line in Coconut source)
 
 
-@_coconut_tco  #107 (line in Coconut source)
-def requestBodySourceChunked(source: Source[bytes]) -> _RequestBody:  #107 (line in Coconut source)
+@_coconut_tco  #111 (line in Coconut source)
+def requestBodySourceChunked(source: Source[bytes]) -> _RequestBody:  #111 (line in Coconut source)
     """
     requestBodySourceChunked :: ConduitT () ByteString (ResourceT IO) () -> RequestBody
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(RequestBodyStreamChunked)(_gives_source(source))  #111 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of(RequestBodyStreamChunked)(_gives_source(source))  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(requestBodySourceChunked)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(requestBodySourceChunked)  #111 (line in Coconut source)
 
 
-requestBodySourceIO = requestBodySource  #114 (line in Coconut source)
-requestBodySourceChunkedIO = requestBodySourceChunked  #115 (line in Coconut source)
+requestBodySourceIO = requestBodySource  #118 (line in Coconut source)
+requestBodySourceChunkedIO = requestBodySourceChunked  #119 (line in Coconut source)
 
 
-__all__ = [  #118 (line in Coconut source)
-    "bodyReaderSource",  #119 (line in Coconut source)
-    "http",  #120 (line in Coconut source)
-    "simpleHttp",  #121 (line in Coconut source)
-    "requestBodySource",  #122 (line in Coconut source)
-    "requestBodySourceChunked",  #123 (line in Coconut source)
-    "requestBodySourceIO",  #124 (line in Coconut source)
-    "requestBodySourceChunkedIO",  #125 (line in Coconut source)
-    "createCookieJar",  #126 (line in Coconut source)
-    "destroyCookieJar",  #127 (line in Coconut source)
-    "mkManagerSettings",  #128 (line in Coconut source)
-    "tlsManagerSettings",  #129 (line in Coconut source)
-    *_Client.__all__]  #130 (line in Coconut source)
+__all__ = [  #122 (line in Coconut source)
+    "bodyReaderSource",  #123 (line in Coconut source)
+    "http",  #124 (line in Coconut source)
+    "simpleHttp",  #125 (line in Coconut source)
+    "requestBodySource",  #126 (line in Coconut source)
+    "requestBodySourceChunked",  #127 (line in Coconut source)
+    "requestBodySourceIO",  #128 (line in Coconut source)
+    "requestBodySourceChunkedIO",  #129 (line in Coconut source)
+    "createCookieJar",  #130 (line in Coconut source)
+    "destroyCookieJar",  #131 (line in Coconut source)
+    "mkManagerSettings",  #132 (line in Coconut source)
+    "tlsManagerSettings",  #133 (line in Coconut source)
+    *_Client.__all__]  #134 (line in Coconut source)

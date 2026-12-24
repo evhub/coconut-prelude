@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x85a1b619
+# __coconut_hash__ = 0x8da79d9b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_boxes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -112,55 +112,55 @@ from prelude.Text.PrettyPrint.Boxes import text  #8 (line in Coconut source)
 from prelude.Text.PrettyPrint.Boxes import top  #8 (line in Coconut source)
 from prelude.Text.PrettyPrint.Boxes import vcat  #8 (line in Coconut source)
 from prelude.Text.PrettyPrint.Boxes import vsep  #8 (line in Coconut source)
-from prelude.Text.PrettyPrint.Boxes import _coconut_op_U3c_U2b_U3e  #12 (line in Coconut source)
-from prelude.Text.PrettyPrint.Boxes import _coconut_op_U2f_U2b_U2f  #12 (line in Coconut source)
-from prelude.base.io import unsafePerformIO  #13 (line in Coconut source)
+from prelude.Text.PrettyPrint.Boxes import _coconut_op_U3c_U2b_U3e  #35 (line in Coconut source)
+from prelude.Text.PrettyPrint.Boxes import _coconut_op_U2f_U2b_U2f  #35 (line in Coconut source)
+from prelude.base.io import unsafePerformIO  #36 (line in Coconut source)
 
 
-_tall = vcat(left, map(text, ["a", "bb", "c"]))  #16 (line in Coconut source)
+_tall = vcat(left, map(text, ["a", "bb", "c"]))  #39 (line in Coconut source)
 
 
-@pytest.mark.parametrize("box, lines", [  #19 (line in Coconut source)
-    (text("hi"), ["hi",]),  #20 (line in Coconut source)
-    (char("x"), ["x",]),  #21 (line in Coconut source)
-    (nullBox, []),  #22 (line in Coconut source)
-    (emptyBox(2, 3), ["   ", "   "]),  #23 (line in Coconut source)
-    ((_coconut_op_U3c_U3e)(text("ab"), text("c")), ["abc",]), ((_coconut_op_U3c_U2b_U3e)(  #24 (line in Coconut source)
-    text("ab"), text("c")), ["ab c",]),  #25 (line in Coconut source)
-    (text("ab") // text("c"), ["ab", "c "]),  #26 (line in Coconut source)
-    ((_coconut_op_U2f_U2b_U2f)(text("ab"), text("c")), ["ab", "  ", "c "]),  #27 (line in Coconut source)
-    (_tall, ["a ", "bb", "c "]),  #28 (line in Coconut source)
-    ((_coconut_op_U3c_U3e)(_tall, text("|")), ["a |", "bb ", "c  "]),  #29 (line in Coconut source)
-    (hcat(bottom, [_tall, text("|")]), ["a  ", "bb ", "c |"]),  #30 (line in Coconut source)
-    (hcat(center1, [_tall, text("|")]), ["a  ", "bb|", "c  "]),  #31 (line in Coconut source)
-    (hsep(2, top, [text("a"), text("b"), text("c")]), ["a  b  c",]),  #32 (line in Coconut source)
-    (vsep(1, left, [text("a"), text("b")]), ["a", " ", "b"]),  #33 (line in Coconut source)
-    (vcat(right, map(text, ["a", "bbb"])), ["  a", "bbb"]),  #34 (line in Coconut source)
-    (vcat(center1, map(text, ["a", "bbbb"])), [" a  ", "bbbb"]),  #35 (line in Coconut source)
-    (vcat(center2, map(text, ["a", "bbbb"])), ["  a ", "bbbb"]),  #36 (line in Coconut source)
-    (punctuateH(top, text(", "), map(text, "abc")), ["a, b, c",]),  #37 (line in Coconut source)
-    (punctuateV(left, text("--"), map(text, "ab")), ["a ", "--", "b "]),  #38 (line in Coconut source)
-    (para(left, 10, "the quick brown fox"), ["the quick", "brown fox"]),  #39 (line in Coconut source)
-    (para(right, 9, "a quick brown fox"), ["  a quick", "brown fox"]),  #40 (line in Coconut source)
-    (para(left, 3, "abcdef g"), ["abc", "g  "]),  #41 (line in Coconut source)
-    (align(right, bottom, 2, 4, text("ab")), ["    ", "  ab"]),  #42 (line in Coconut source)
-    (align(left, top, 1, 1, text("ab")), ["a",]),  #43 (line in Coconut source)
-    (align(right, top, 1, 1, text("ab")), ["b",]),  #44 (line in Coconut source)
-    (moveDown(1, text("a")), [" ", "a"]),  #45 (line in Coconut source)
-    (moveUp(1, text("a")), ["a", " "]),  #46 (line in Coconut source)
-    (moveLeft(1, text("a")), ["a ",]),  #47 (line in Coconut source)
-    (moveRight(1, text("a")), [" a",])])  #48 (line in Coconut source)
-def test_render(box, lines):  #50 (line in Coconut source)
-    assert render(box) == "".join((line + "\n" for line in lines))  #51 (line in Coconut source)
-
-
-
-def test_columns():  #54 (line in Coconut source)
-    assert [render(box) for box in columns(left, 5, 2, "one two three four five")] == [  #55 (line in Coconut source)
-        "one\ntwo\n", "three\nfour \n", "five\n    \n"]  #56 (line in Coconut source)
+@pytest.mark.parametrize("box, lines", [  #42 (line in Coconut source)
+    (text("hi"), ["hi",]),  #43 (line in Coconut source)
+    (char("x"), ["x",]),  #44 (line in Coconut source)
+    (nullBox, []),  #45 (line in Coconut source)
+    (emptyBox(2, 3), ["   ", "   "]),  #46 (line in Coconut source)
+    ((_coconut_op_U3c_U3e)(text("ab"), text("c")), ["abc",]), ((_coconut_op_U3c_U2b_U3e)(  #47 (line in Coconut source)
+    text("ab"), text("c")), ["ab c",]),  #48 (line in Coconut source)
+    (text("ab") // text("c"), ["ab", "c "]),  #49 (line in Coconut source)
+    ((_coconut_op_U2f_U2b_U2f)(text("ab"), text("c")), ["ab", "  ", "c "]),  #50 (line in Coconut source)
+    (_tall, ["a ", "bb", "c "]),  #51 (line in Coconut source)
+    ((_coconut_op_U3c_U3e)(_tall, text("|")), ["a |", "bb ", "c  "]),  #52 (line in Coconut source)
+    (hcat(bottom, [_tall, text("|")]), ["a  ", "bb ", "c |"]),  #53 (line in Coconut source)
+    (hcat(center1, [_tall, text("|")]), ["a  ", "bb|", "c  "]),  #54 (line in Coconut source)
+    (hsep(2, top, [text("a"), text("b"), text("c")]), ["a  b  c",]),  #55 (line in Coconut source)
+    (vsep(1, left, [text("a"), text("b")]), ["a", " ", "b"]),  #56 (line in Coconut source)
+    (vcat(right, map(text, ["a", "bbb"])), ["  a", "bbb"]),  #57 (line in Coconut source)
+    (vcat(center1, map(text, ["a", "bbbb"])), [" a  ", "bbbb"]),  #58 (line in Coconut source)
+    (vcat(center2, map(text, ["a", "bbbb"])), ["  a ", "bbbb"]),  #59 (line in Coconut source)
+    (punctuateH(top, text(", "), map(text, "abc")), ["a, b, c",]),  #60 (line in Coconut source)
+    (punctuateV(left, text("--"), map(text, "ab")), ["a ", "--", "b "]),  #61 (line in Coconut source)
+    (para(left, 10, "the quick brown fox"), ["the quick", "brown fox"]),  #62 (line in Coconut source)
+    (para(right, 9, "a quick brown fox"), ["  a quick", "brown fox"]),  #63 (line in Coconut source)
+    (para(left, 3, "abcdef g"), ["abc", "g  "]),  #64 (line in Coconut source)
+    (align(right, bottom, 2, 4, text("ab")), ["    ", "  ab"]),  #65 (line in Coconut source)
+    (align(left, top, 1, 1, text("ab")), ["a",]),  #66 (line in Coconut source)
+    (align(right, top, 1, 1, text("ab")), ["b",]),  #67 (line in Coconut source)
+    (moveDown(1, text("a")), [" ", "a"]),  #68 (line in Coconut source)
+    (moveUp(1, text("a")), ["a", " "]),  #69 (line in Coconut source)
+    (moveLeft(1, text("a")), ["a ",]),  #70 (line in Coconut source)
+    (moveRight(1, text("a")), [" a",])])  #71 (line in Coconut source)
+def test_render(box, lines):  #73 (line in Coconut source)
+    assert render(box) == "".join((line + "\n" for line in lines))  #74 (line in Coconut source)
 
 
 
-def test_print(capsys):  #60 (line in Coconut source)
-    unsafePerformIO(printBox(text("a") // text("b")))  #61 (line in Coconut source)
-    assert capsys.readouterr().out == "a\nb\n"  #62 (line in Coconut source)
+def test_columns():  #77 (line in Coconut source)
+    assert [render(box) for box in columns(left, 5, 2, "one two three four five")] == [  #78 (line in Coconut source)
+        "one\ntwo\n", "three\nfour \n", "five\n    \n"]  #79 (line in Coconut source)
+
+
+
+def test_print(capsys):  #83 (line in Coconut source)
+    unsafePerformIO(printBox(text("a") // text("b")))  #84 (line in Coconut source)
+    assert capsys.readouterr().out == "a\nb\n"  #85 (line in Coconut source)

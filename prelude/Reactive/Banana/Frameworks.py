@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf7c55bcf
+# __coconut_hash__ = 0x599f80b3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Reactive/Banana/Frameworks.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -350,275 +350,296 @@ def execute(event: Event[MomentIO[_coconut_typevar_A_6]]) -> MomentIO[Event[_coc
     execute :: Event (MomentIO a) -> MomentIO (Event a)
     -- the results of doing the event's values when they occur, which can add to the network
     """  #131 (line in Coconut source)
-    done: Event[_coconut_typevar_A_6] = Event(lambda step: event.at(step).__fmap__(lambda m: unIO(runMoment(m, step))))  #132 (line in Coconut source)
-    return _coconut_tail_call_of(atStep)(lambda step: (step.network.effects.add(done), done)[1])  # NOQA (a network is mutable)  #133 (line in Coconut source)
+    done: Event[_coconut_typevar_A_6] = Event(  #132 (line in Coconut source)
+        lambda step: event.at(step).__fmap__(lambda m: unIO(runMoment(m, step))))  #133 (line in Coconut source)
+    return _coconut_tail_call_of(atStep)(lambda step: (step.network.effects.add(done), done)[1])  # NOQA (a network is mutable)  #135 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(execute)  #127 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def liftIOLater(io: IO[T.Any]) -> MomentIO[Unit]:  #136 (line in Coconut source)
+@_coconut_tco  #138 (line in Coconut source)
+def liftIOLater(io: IO[T.Any]) -> MomentIO[Unit]:  #138 (line in Coconut source)
     """
     liftIOLater :: IO () -> MomentIO ()
     -- an action for when everything is there, at the end of compile or of the step
-    """  #140 (line in Coconut source)
-    return _coconut_tail_call_of(atStep)(lambda step: (step.network.later.append(io), ())[1])  # NOQA (a network is mutable)  #141 (line in Coconut source)
+    """  #142 (line in Coconut source)
+    return _coconut_tail_call_of(atStep)(lambda step: (step.network.later.append(io), ())[1])  # NOQA (a network is mutable)  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftIOLater)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftIOLater)  #138 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #144 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #144 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #146 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #146 (line in Coconut source)
 
-@_coconut_tco  #144 (line in Coconut source)
-def mapEventIO(func: _coconut.typing.Callable[[_coconut_typevar_A_7], IO[_coconut_typevar_B_0]], event: Event[_coconut_typevar_A_7]) -> MomentIO[Event[_coconut_typevar_B_0]]:  #144 (line in Coconut source)
+@_coconut_tco  #146 (line in Coconut source)
+def mapEventIO(func: _coconut.typing.Callable[[_coconut_typevar_A_7], IO[_coconut_typevar_B_0]], event: Event[_coconut_typevar_A_7]) -> MomentIO[Event[_coconut_typevar_B_0]]:  #146 (line in Coconut source)
     """
     mapEventIO :: (a -> IO b) -> Event a -> MomentIO (Event b)
     -- an event of func's results, which occurs a little later
-    """  #148 (line in Coconut source)
-    @_coconut_tco  #149 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #149 (line in Coconut source)
-    def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #149 (line in Coconut source)
-        _coconut_match_check_2 = False  #149 (line in Coconut source)
-        if TYPE_CHECKING:  #149 (line in Coconut source)
-            _coconut_match_set_name_results = _coconut_sentinel  #149 (line in Coconut source)
-            _coconut_match_set_name_fire = _coconut_sentinel  #149 (line in Coconut source)
-            results = _coconut_sentinel  #149 (line in Coconut source)
-            fire = _coconut_sentinel  #149 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #150 (line in Coconut source)
+    """  #150 (line in Coconut source)
+    @_coconut_tco  #151 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #151 (line in Coconut source)
+    def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #151 (line in Coconut source)
+        _coconut_match_check_2 = False  #151 (line in Coconut source)
+        if TYPE_CHECKING:  #151 (line in Coconut source)
+            _coconut_match_set_name_results = _coconut_sentinel  #151 (line in Coconut source)
+            _coconut_match_set_name_fire = _coconut_sentinel  #151 (line in Coconut source)
+            results = _coconut_sentinel  #151 (line in Coconut source)
+            fire = _coconut_sentinel  #151 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #152 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #149 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #149 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_args[0]  #149 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #149 (line in Coconut source)
-                _coconut_match_set_name_results = _coconut_match_temp_2[0]  #149 (line in Coconut source)
-                _coconut_match_set_name_fire = _coconut_match_temp_2[1]  #149 (line in Coconut source)
-                if not _coconut_match_kwargs:  #149 (line in Coconut source)
-                    _coconut_match_check_2 = True  #149 (line in Coconut source)
-        if _coconut_match_check_2:  #149 (line in Coconut source)
-            results = _coconut_match_set_name_results  #149 (line in Coconut source)
-            fire = _coconut_match_set_name_fire  #149 (line in Coconut source)
-        if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #149 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'newEvent() `bind` (def ((results, fire)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #149 (line in Coconut source)
-        if _coconut_match_check_2 is False:  #149 (line in Coconut source)
-            raise _coconut_FunctionMatchError('newEvent() `bind` (def ((results, fire)) => (', _coconut_match_args, _coconut_match_kwargs)  #149 (line in Coconut source)
-        return _coconut_tail_call_of((seqM))(reactimate(event.__fmap__(lambda x: (bind)(func(x), fire))), Moment.__pure__(results))  #150 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #151 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #151 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_args[0]  #151 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #151 (line in Coconut source)
+                _coconut_match_set_name_results = _coconut_match_temp_2[0]  #151 (line in Coconut source)
+                _coconut_match_set_name_fire = _coconut_match_temp_2[1]  #151 (line in Coconut source)
+                if not _coconut_match_kwargs:  #151 (line in Coconut source)
+                    _coconut_match_check_2 = True  #151 (line in Coconut source)
+        if _coconut_match_check_2:  #151 (line in Coconut source)
+            results = _coconut_match_set_name_results  #151 (line in Coconut source)
+            fire = _coconut_match_set_name_fire  #151 (line in Coconut source)
+        if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #151 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'newEvent() `bind` (def ((results, fire)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #151 (line in Coconut source)
+        if _coconut_match_check_2 is False:  #151 (line in Coconut source)
+            raise _coconut_FunctionMatchError('newEvent() `bind` (def ((results, fire)) => (', _coconut_match_args, _coconut_match_kwargs)  #151 (line in Coconut source)
+        return _coconut_tail_call_of((seqM))(reactimate(event.__fmap__(lambda x: (bind)(func(x), fire))), Moment.__pure__(results))  #152 (line in Coconut source)
 
-    return _coconut_tail_call_of((bind))(newEvent(), (_coconut_lambda_2))  #149 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(newEvent(), (_coconut_lambda_2))  #151 (line in Coconut source)
 
 
 # Networks:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapEventIO)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapEventIO)  #146 (line in Coconut source)
 
 
-class EventNetwork(_coconut.typing.NamedTuple("EventNetwork", [("network", 'Network')])):  #157 (line in Coconut source)
+class EventNetwork(_coconut.typing.NamedTuple("EventNetwork", [("network", 'Network')])):  #159 (line in Coconut source)
     """
     data EventNetwork
-    """  #160 (line in Coconut source)
-    __slots__ = ()  #157 (line in Coconut source)
-    _coconut_is_data = True  #157 (line in Coconut source)
-    __match_args__ = ('network',)  #157 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #157 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #157 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #157 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #157 (line in Coconut source)
-    def __eq__(self, other):  #157 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #157 (line in Coconut source)
-    def __hash__(self):  #157 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #157 (line in Coconut source)
-    if not TYPE_CHECKING:  #157 (line in Coconut source)
-        network: Network  #157 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #157 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #157 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #157 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #157 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (network,) = _coconut.data_field_getters(1)  #157 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #157 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    __slots__ = ()  #159 (line in Coconut source)
+    _coconut_is_data = True  #159 (line in Coconut source)
+    __match_args__ = ('network',)  #159 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #159 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #159 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #159 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #159 (line in Coconut source)
+    def __eq__(self, other):  #159 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #159 (line in Coconut source)
+    def __hash__(self):  #159 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #159 (line in Coconut source)
+    if not TYPE_CHECKING:  #159 (line in Coconut source)
+        network: Network  #159 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #159 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #159 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #159 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #159 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (network,) = _coconut.data_field_getters(1)  #159 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #159 (line in Coconut source)
 
-    def __repr__(self) -> str:  #161 (line in Coconut source)
-        return "<EventNetwork>"  #161 (line in Coconut source)
+    def __repr__(self) -> str:  #163 (line in Coconut source)
+        return "<EventNetwork>"  #163 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('network',))  #161 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('network',))  #163 (line in Coconut source)
 
-@_coconut_tco  #164 (line in Coconut source)
-def compile(description: MomentIO[T.Any]) -> IO[EventNetwork]:  #164 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
+def compile(description: MomentIO[T.Any]) -> IO[EventNetwork]:  #166 (line in Coconut source)
     """
     compile :: MomentIO () -> IO EventNetwork
     -- a network from its description, which does nothing until it's actuated
-    """  #168 (line in Coconut source)
+    """  #170 (line in Coconut source)
 
-    def compiling() -> EventNetwork:  #170 (line in Coconut source)
-        network = Network()  #171 (line in Coconut source)
-        _, actions = network.advance({}, lambda step: unIO(runMoment(asMoment(description), step)))  #172 (line in Coconut source)
-        consume(map(unIO, actions))  #173 (line in Coconut source)
-        return EventNetwork(network)  #174 (line in Coconut source)
+    def compiling() -> EventNetwork:  #172 (line in Coconut source)
+        network = Network()  #173 (line in Coconut source)
+        _, actions = network.advance(  #174 (line in Coconut source)
+            {}, lambda step: unIO(runMoment(asMoment(description), step)))  #175 (line in Coconut source)
+        consume(map(unIO, actions))  #177 (line in Coconut source)
+        return EventNetwork(network)  #178 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(compiling, None, lambda: {"EventNetwork": lambda: EventNetwork})  #170 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(IO)(compiling)  #176 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(compiling, None, lambda: {"EventNetwork": lambda: EventNetwork})  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(compile)  #164 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(compiling)  #180 (line in Coconut source)
 
 
-@_coconut_tco  #179 (line in Coconut source)
-def _running(on: bool, network: EventNetwork) -> IO[Unit]:  #179 (line in Coconut source)
-    def switching() -> Unit:  #180 (line in Coconut source)
-        network.network.running = on  # NOQA (a network is mutable)  #181 (line in Coconut source)
-        return ()  #182 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(switching, None, lambda: {"Unit": lambda: Unit})  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(compile)  #166 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(IO)(switching)  #184 (line in Coconut source)
+@_coconut_tco  #183 (line in Coconut source)
+def _running(on: bool, network: EventNetwork) -> IO[Unit]:  #183 (line in Coconut source)
+    def switching() -> Unit:  #184 (line in Coconut source)
+        network.network.running = on  # NOQA (a network is mutable)  #185 (line in Coconut source)
+        return ()  #186 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(switching, None, lambda: {"Unit": lambda: Unit})  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_running)  #179 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(switching)  #188 (line in Coconut source)
 
 
-@_coconut_tco  #187 (line in Coconut source)
-def actuate(network: EventNetwork) -> IO[Unit]:  #187 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_running)  #183 (line in Coconut source)
+
+
+@_coconut_tco  #191 (line in Coconut source)
+def actuate(network: EventNetwork) -> IO[Unit]:  #191 (line in Coconut source)
     """
     actuate :: EventNetwork -> IO ()
     -- from now on, the network reacts to its inputs
-    """  #191 (line in Coconut source)
-    return _coconut_tail_call_of(_running)(True, network)  #192 (line in Coconut source)
+    """  #195 (line in Coconut source)
+    return _coconut_tail_call_of(_running)(True, network)  #196 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(actuate)  #187 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(actuate)  #191 (line in Coconut source)
 
 
-@_coconut_tco  #195 (line in Coconut source)
-def pause(network: EventNetwork) -> IO[Unit]:  #195 (line in Coconut source)
+@_coconut_tco  #199 (line in Coconut source)
+def pause(network: EventNetwork) -> IO[Unit]:  #199 (line in Coconut source)
     """
     pause :: EventNetwork -> IO ()
     -- until it's actuated again, nothing that comes in changes anything
-    """  #199 (line in Coconut source)
-    return _coconut_tail_call_of(_running)(False, network)  #200 (line in Coconut source)
+    """  #203 (line in Coconut source)
+    return _coconut_tail_call_of(_running)(False, network)  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pause)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pause)  #199 (line in Coconut source)
 
 
-@_coconut_tco  #203 (line in Coconut source)
-def getSize(network: EventNetwork) -> IO[int]:  #203 (line in Coconut source)
+@_coconut_tco  #207 (line in Coconut source)
+def getSize(network: EventNetwork) -> IO[int]:  #207 (line in Coconut source)
     """
     getSize :: EventNetwork -> IO Int
     -- how much the network remembers and does
-    """  #207 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: sum(map(len, (network.network.latches, network.network.effects, network.network.outputs))))  #208 (line in Coconut source)
+    """  #211 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #212 (line in Coconut source)
+        lambda: sum(  #213 (line in Coconut source)
+            map(  #214 (line in Coconut source)
+                len, (  #215 (line in Coconut source)
+                    network.network.latches,  #217 (line in Coconut source)
+                    network.network.effects,  #218 (line in Coconut source)
+                    network.network.outputs))))  #219 (line in Coconut source)
 
 
 # Simple use:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSize)  #203 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSize)  #207 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #214 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #214 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #229 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #229 (line in Coconut source)
 
-@do  #214 (line in Coconut source)
-async def interpretFrameworks(  #215 (line in Coconut source)
-    func: _coconut.typing.Callable[[Event[_coconut_typevar_A_8]], MomentIO[Event[_coconut_typevar_B_1]]], inputs: _coconut.typing.Sequence[Maybe[_coconut_typevar_A_8]],  #216 (line in Coconut source)
-    ) -> IO[T.List[Maybe[_coconut_typevar_B_1]]]:  #217 (line in Coconut source)
+@do  #229 (line in Coconut source)
+async def interpretFrameworks(  #230 (line in Coconut source)
+    func: _coconut.typing.Callable[[Event[_coconut_typevar_A_8]], MomentIO[Event[_coconut_typevar_B_1]]],  #231 (line in Coconut source)
+    inputs: _coconut.typing.Sequence[Maybe[_coconut_typevar_A_8]]  #232 (line in Coconut source)
+    ) -> IO[T.List[Maybe[_coconut_typevar_B_1]]]:  #233 (line in Coconut source)
     """
     interpretFrameworks :: (Event a -> MomentIO (Event b)) -> [Maybe a] -> IO [Maybe b]
     -- interpret, for what needs a MomentIO
-    """  #221 (line in Coconut source)
-    output = await newIORef(nothing)  #222 (line in Coconut source)
-    source, fire = await newAddHandler()  #223 (line in Coconut source)
+    """  #237 (line in Coconut source)
+    output = await newIORef(nothing)  #238 (line in Coconut source)
+    source, fire = await newAddHandler()  #239 (line in Coconut source)
 
-    @do  #225 (line in Coconut source)
-    async def describing() -> MomentIO[Unit]:  #226 (line in Coconut source)
-        incoming = await fromAddHandler(source)  #227 (line in Coconut source)
-        result = await func(incoming)  #228 (line in Coconut source)
-        return reactimate(result.__fmap__(lambda x: writeIORef(output, Just(x))))  #229 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(describing, None, lambda: {"MomentIO": lambda: MomentIO, "Unit": lambda: Unit})  #225 (line in Coconut source)
+    @do  #241 (line in Coconut source)
+    async def describing() -> MomentIO[Unit]:  #242 (line in Coconut source)
+        incoming = await fromAddHandler(source)  #243 (line in Coconut source)
+        result = await func(incoming)  #244 (line in Coconut source)
+        return reactimate(result.__fmap__(lambda x: writeIORef(output, Just(x))))  #245 (line in Coconut source)
 
 
-    network = await compile(describing())  #231 (line in Coconut source)
-    await actuate(network)  #232 (line in Coconut source)
-    return IO(lambda: [unIO(_answer(output, fire, x)) for x in inputs])  #233 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(describing, None, lambda: {"MomentIO": lambda: MomentIO, "Unit": lambda: Unit})  #241 (line in Coconut source)
 
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpretFrameworks)  #214 (line in Coconut source)
-
-
-@do  #236 (line in Coconut source)
-async def _answer(output: T.Any, fire: Handler[T.Any], x: Maybe[T.Any]) -> IO[Maybe[T.Any]]:  #237 (line in Coconut source)
-    await writeIORef(output, nothing)  #238 (line in Coconut source)
-    await (fire(x.x) if (isinstance)(x, Just) else IO.__pure__(()))  #239 (line in Coconut source)
-    return readIORef(output)  #240 (line in Coconut source)
+    network = await compile(describing())  #247 (line in Coconut source)
+    await actuate(network)  #248 (line in Coconut source)
+    return IO(lambda: [unIO(_answer(output, fire, x)) for x in inputs])  #249 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_answer)  #236 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpretFrameworks)  #229 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #243 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #243 (line in Coconut source)
+@do  #252 (line in Coconut source)
+async def _answer(  #253 (line in Coconut source)
+    output: T.Any,  #254 (line in Coconut source)
+    fire: Handler[T.Any],  #255 (line in Coconut source)
+    x: Maybe[T.Any]  #256 (line in Coconut source)
+    ) -> IO[Maybe[T.Any]]:  #257 (line in Coconut source)
+    await writeIORef(output, nothing)  #258 (line in Coconut source)
+    await (fire(x.x) if (isinstance)(x, Just) else IO.__pure__(()))  #259 (line in Coconut source)
+    return readIORef(output)  #260 (line in Coconut source)
 
-@_coconut_tco  #243 (line in Coconut source)
-def interpretAsHandler(func: _coconut.typing.Callable[[Event[_coconut_typevar_A_9]], Moment[Event[_coconut_typevar_B_2]]], source: AddHandler[_coconut_typevar_A_9]) -> AddHandler[_coconut_typevar_B_2]:  #243 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_answer)  #252 (line in Coconut source)
+
+
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #263 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #263 (line in Coconut source)
+
+@_coconut_tco  #263 (line in Coconut source)
+def interpretAsHandler(  #263 (line in Coconut source)
+    func: _coconut.typing.Callable[[Event[_coconut_typevar_A_9]], Moment[Event[_coconut_typevar_B_2]]],  #264 (line in Coconut source)
+    source: AddHandler[_coconut_typevar_A_9]  #265 (line in Coconut source)
+    ) -> AddHandler[_coconut_typevar_B_2]:  #266 (line in Coconut source)
     """
     interpretAsHandler :: (Event a -> Moment (Event b)) -> AddHandler a -> AddHandler b
     -- a source of what comes out of the event, from a source of what comes in
-    """  #247 (line in Coconut source)
+    """  #270 (line in Coconut source)
 
-    @do  #249 (line in Coconut source)
-    async def registering(handler: Handler[_coconut_typevar_B_2]) -> IO[IO[Unit]]:  #250 (line in Coconut source)
-        describing = (bind)((bind)(fromAddHandler(source), func), (lambda result: reactimate(result.__fmap__(handler))))  #251 (line in Coconut source)
-        network = await compile(describing)  #252 (line in Coconut source)
-        await actuate(network)  #253 (line in Coconut source)
-        return pure(pause(network))  #254 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(registering, None, lambda: {"Handler": lambda: Handler, "_coconut_typevar_B_2": lambda: _coconut_typevar_B_2, "IO": lambda: IO, "Unit": lambda: Unit})  #249 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(AddHandler)(registering)  #256 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpretAsHandler)  #243 (line in Coconut source)
+    @do  #272 (line in Coconut source)
+    async def registering(handler: Handler[_coconut_typevar_B_2]) -> IO[IO[Unit]]:  #273 (line in Coconut source)
+        describing = (  #274 (line in Coconut source)
+            (bind)(  #277 (line in Coconut source)
+            (bind)(  #276 (line in Coconut source)
+            fromAddHandler(source),  #275 (line in Coconut source)
+            func),  #276 (line in Coconut source)
+            (lambda result: reactimate(result.__fmap__(handler)))))  #277 (line in Coconut source)
+        network = await compile(describing)  #279 (line in Coconut source)
+        await actuate(network)  #280 (line in Coconut source)
+        return pure(pause(network))  #281 (line in Coconut source)
 
 
-__all__ = [  #259 (line in Coconut source)
-    "MomentIO",  #260 (line in Coconut source)
-    "Future",  #261 (line in Coconut source)
-    "AddHandler",  #262 (line in Coconut source)
-    "Handler",  #263 (line in Coconut source)
-    "register",  #264 (line in Coconut source)
-    "mapIO",  #265 (line in Coconut source)
-    "filterIO",  #266 (line in Coconut source)
-    "newAddHandler",  #267 (line in Coconut source)
-    "MonadIO",  #268 (line in Coconut source)
-    "fromAddHandler",  #269 (line in Coconut source)
-    "fromChanges",  #270 (line in Coconut source)
-    "fromPoll",  #271 (line in Coconut source)
-    "newEvent",  #272 (line in Coconut source)
-    "newBehavior",  #273 (line in Coconut source)
-    "reactimate",  #274 (line in Coconut source)
-    "reactimate_",  #275 (line in Coconut source)
-    "changes",  #276 (line in Coconut source)
-    "imposeChanges",  #277 (line in Coconut source)
-    "execute",  #278 (line in Coconut source)
-    "liftIOLater",  #279 (line in Coconut source)
-    "mapEventIO",  #280 (line in Coconut source)
-    "EventNetwork",  #281 (line in Coconut source)
-    "compile",  #282 (line in Coconut source)
-    "actuate",  #283 (line in Coconut source)
-    "pause",  #284 (line in Coconut source)
-    "getSize",  #285 (line in Coconut source)
-    "interpretFrameworks",  #286 (line in Coconut source)
-    "interpretAsHandler"]  #287 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(registering, None, lambda: {"Handler": lambda: Handler, "_coconut_typevar_B_2": lambda: _coconut_typevar_B_2, "IO": lambda: IO, "Unit": lambda: Unit})  #272 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(AddHandler)(registering)  #283 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpretAsHandler)  #263 (line in Coconut source)
+
+
+__all__ = [  #286 (line in Coconut source)
+    "MomentIO",  #287 (line in Coconut source)
+    "Future",  #288 (line in Coconut source)
+    "AddHandler",  #289 (line in Coconut source)
+    "Handler",  #290 (line in Coconut source)
+    "register",  #291 (line in Coconut source)
+    "mapIO",  #292 (line in Coconut source)
+    "filterIO",  #293 (line in Coconut source)
+    "newAddHandler",  #294 (line in Coconut source)
+    "MonadIO",  #295 (line in Coconut source)
+    "fromAddHandler",  #296 (line in Coconut source)
+    "fromChanges",  #297 (line in Coconut source)
+    "fromPoll",  #298 (line in Coconut source)
+    "newEvent",  #299 (line in Coconut source)
+    "newBehavior",  #300 (line in Coconut source)
+    "reactimate",  #301 (line in Coconut source)
+    "reactimate_",  #302 (line in Coconut source)
+    "changes",  #303 (line in Coconut source)
+    "imposeChanges",  #304 (line in Coconut source)
+    "execute",  #305 (line in Coconut source)
+    "liftIOLater",  #306 (line in Coconut source)
+    "mapEventIO",  #307 (line in Coconut source)
+    "EventNetwork",  #308 (line in Coconut source)
+    "compile",  #309 (line in Coconut source)
+    "actuate",  #310 (line in Coconut source)
+    "pause",  #311 (line in Coconut source)
+    "getSize",  #312 (line in Coconut source)
+    "interpretFrameworks",  #313 (line in Coconut source)
+    "interpretAsHandler"]  #314 (line in Coconut source)

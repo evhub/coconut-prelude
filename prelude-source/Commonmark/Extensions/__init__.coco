@@ -68,7 +68,9 @@ from prelude.Commonmark.Extensions.Wikilinks import (
 from prelude.Commonmark.Syntax import SyntaxSpec
 
 
-def _all_of(specs: SyntaxSpec$[]) -> SyntaxSpec = reduce((a, b) => a.__mappend__(b), specs)
+def _all_of(specs: SyntaxSpec$[]) -> SyntaxSpec = reduce(
+    (a, b) => a.__mappend__(b), specs
+)
 
 
 #: gfmExtensions :: (Monad m, IsBlock il bl, …) => SyntaxSpec m il bl

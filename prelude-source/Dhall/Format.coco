@@ -20,7 +20,11 @@ def formatText(text: str, name: str = "(input)") -> Either[ParseError, str] =
     overExpression(ident, text, name)
 
 
-def overExpression(func: Expr -> Expr, text: str, name: str = "(input)") -> Either[ParseError, str] =
+def overExpression(
+    func: Expr -> Expr,
+    text: str,
+    name: str = "(input)",
+) -> Either[ParseError, str] =
     """
     The text of an expression with a function done to it, such as Dhall.Lint's
     lint: formatText, but with changes.

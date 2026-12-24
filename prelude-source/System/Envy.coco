@@ -31,7 +31,18 @@ from prelude.base.instances import defines, method
 from prelude.base.io import IO
 from prelude.base.newtype import Wrapper
 from prelude.base.show import show
-from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, either, maybe, nothing
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    Unit,
+    either,
+    maybe,
+    nothing,
+)
 from prelude.Control.Exception import throwIO, try_
 from prelude.Control.Monad.Except import ExceptT, runExceptT
 from prelude.System.Environment import getEnvironment, lookupEnv, setEnv, unsetEnv
@@ -103,7 +114,11 @@ def fromVar[A](tp: TypeForm[A], s: str) -> Maybe[A] =
 
 case def _from_var:
     type(origin: T.Any, args: T.Tuple[T.Any, ...], s: str) -> Maybe[T.Any]
-    case(origin, _, s if origin `defines` "__fromVar__") = method(origin, "__fromVar__")(s)
+    case(
+        origin,
+        _,
+        s if origin `defines` "__fromVar__"
+    ) = method(origin, "__fromVar__")(s)
     case(origin, _, s if origin in (str, T.Any, object)) = Just(s)
     case(==bytes, _, s) = Just(s.encode())
     case(==tuple, (), _) = Just(())
@@ -127,12 +142,19 @@ case def env[A]:
     type(name: str) -> ExceptT[str, IO, str]
     type(name: str, tp: TypeForm[A]) -> ExceptT[str, IO, A]
     case(name, tp=str) =
-        ExceptT(lookupEnv(name) |> fmap$(maybe$(Left(f"Variable not found for: {name}"), _parsed$(name, tp))))
+        ExceptT(
+            lookupEnv(name)
+            |> fmap$(maybe$(Left(f"Variable not found for: {name}"), _parsed$(name, tp)))
+        )
 
 
 def _parsed(name: str, tp: T.Any, s: str) -> Either[str, T.Any] =
     maybe(
-        Left(f"Parse failure: could not parse variable {show(name)} into type {_type_name(tp)}"), Right, fromVar(tp, s)
+        Left(
+            f"Parse failure: could not parse variable {show(name)} into type {_type_name(tp)}"
+        ),
+        Right,
+        fromVar(tp, s),
     )
 
 
@@ -176,7 +198,11 @@ def _variable(option: Option, field: str) -> str:
     return f"{option.customPrefix.upper()}_{snake}" if option.customPrefix else snake
 
 
-def gFromEnvCustom[A](option: Option, tp: T.Type[A], default: Maybe[A] = nothing) -> ExceptT[str, IO, A]:
+def gFromEnvCustom[A](
+    option: Option,
+    tp: T.Type[A],
+    default: Maybe[A] = nothing,
+) -> ExceptT[str, IO, A]:
     """
     gFromEnvCustom :: (Generic a, GFromEnv (Rep a)) => Option -> Maybe a -> Parser a
     -- a data type from the variables for its fields, or the default's ones
@@ -244,7 +270,9 @@ def decodeWithDefaults[A](default: A) -> IO[A] =
     decodeWithDefaults :: FromEnv a => a -> IO a
     -- with the default's fields for the variables that aren't there
     """
-    runEnv(fromEnv(type(default), Just(default))) `bind` either$(ValueError ..> throwIO, pure)
+    runEnv(fromEnv(type(default), Just(default))) `bind` either$(
+        ValueError ..> throwIO, pure
+    )
 
 
 # Setting them:
@@ -259,12 +287,16 @@ case def toEnv:
     type(x: T.Any) -> EnvList
     case(x if x `defines` "__toEnv__") = method(x, "__toEnv__")()
     case(x if x `hasattr` "_fields") =
-        EnvList([envVar(_variable(defOption, name), getattr(x, name)) for name in x._fields])
+        EnvList(
+            [envVar(_variable(defOption, name), getattr(x, name)) for name in x._fields]
+        )
     case(x) = noInstance("ToEnv", x)
 
 
 def _setting(func: EnvVar -> IO[Unit], variables: EnvList) -> IO[Either[str, Unit]] =
-    try_(mapM_(func, variables.variables), OSError) |> fmap$(either$(str ..> Left, Right))
+    try_(mapM_(func, variables.variables), OSError) |> fmap$(
+        either$(str ..> Left, Right)
+    )
 
 
 def setEnvironment(variables: EnvList) -> IO[Either[str, Unit]] =

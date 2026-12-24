@@ -86,7 +86,9 @@ def serveWithContext[S, C](api: Api[S, C], context: Context, server: S) -> Appli
     serveWithContext :: HasServer api context => Proxy api -> Context context -> Server api -> Application
     -- with what the API needs: serveWithContext(api, [BasicAuthCheck(check)], server)
     """
-    toApplication(routerApplication(makeRouter(api, context, checkServer(api, server)), context))
+    toApplication(
+        routerApplication(makeRouter(api, context, checkServer(api, server)), context)
+    )
 
 
 case def checkServer:
@@ -97,12 +99,18 @@ case def checkServer:
     type(api: Api[T.Any, T.Any], server: T.Any) -> T.Any
     case(Several(apis), server) =
         if not server `isinstance` tuple or len(server) != len(apis):
-            raise TypeError(f"this API needs a tuple of {len(apis)} servers, not {server!r}")
+            raise TypeError(
+                f"this API needs a tuple of {len(apis)} servers, not {server!r}"
+            )
         tuple(checkServer(api, one) for api, one in zip(apis, server))
     case(api, server) = server
 
 
-def hoistServer(api: Api[T.Any, T.Any], nat: T.Any -> Handler[T.Any], server: T.Any) -> T.Any =
+def hoistServer(
+    api: Api[T.Any, T.Any],
+    nat: T.Any -> Handler[T.Any],
+    server: T.Any,
+) -> T.Any =
     """
     hoistServer :: HasServer api '[] => Proxy api -> (forall x. m x -> n x) -> ServerT api m -> ServerT api n
     -- a server whose handlers are in another monad, given how to run that in
@@ -112,7 +120,10 @@ def hoistServer(api: Api[T.Any, T.Any], nat: T.Any -> Handler[T.Any], server: T.
 
 
 def serveWithContextT(
-    api: Api[T.Any, T.Any], context: Context, nat: T.Any -> Handler[T.Any], server: T.Any
+    api: Api[T.Any, T.Any],
+    context: Context,
+    nat: T.Any -> Handler[T.Any],
+    server: T.Any,
 ) -> Application =
     """
     serveWithContextT :: HasServer api context => Proxy api -> Context context -> (forall x. m x -> Handler x) -> ServerT api m -> Application

@@ -18,14 +18,19 @@ data Env[E, A](environment: E, value: A):
     """
     data Env e a = Env e a
     """
-    def __fmap__[B](self, func: A -> B) -> Env[E, B] = Env(self.environment, func(self.value))
+    def __fmap__[B](self, func: A -> B) -> Env[E, B] = Env(
+        self.environment, func(self.value)
+    )
 
     def __extract__(self) -> A = self.value
 
     def __duplicate__(self) -> Env[E, Env[E, A]] = Env(self.environment, self)
 
     def __capply__(self, other: Env[E, T.Any]) -> Env[E, T.Any] =
-        Env(mappend(self.environment, other.environment), T.cast(T.Any, self.value)(other.value))
+        Env(
+            mappend(self.environment, other.environment),
+            T.cast(T.Any, self.value)(other.value),
+        )
 
 
 data EnvT(environment, lower):
@@ -34,7 +39,9 @@ data EnvT(environment, lower):
     -- the environment comonad transformer: another comonad (lower)
     --  together with an environment (ask, asks, and local work on it too)
     """
-    def __fmap__(self, func: T.Any) -> EnvT = EnvT(self.environment, fmap(func, self.lower))
+    def __fmap__(self, func: T.Any) -> EnvT = EnvT(
+        self.environment, fmap(func, self.lower)
+    )
 
     def __extract__(self) -> T.Any = extract(self.lower)
 
@@ -42,11 +49,15 @@ data EnvT(environment, lower):
         EnvT(self.environment, extend(w => func(EnvT(self.environment, w)), self.lower))
 
     def __capply__(self, other: EnvT) -> EnvT =
-        EnvT(mappend(self.environment, other.environment), capply(self.lower, other.lower))
+        EnvT(
+            mappend(self.environment, other.environment), capply(self.lower, other.lower)
+        )
 
     def __lower__(self) -> T.Any = self.lower
 
-    def __cohoist__(self, nat: T.Any -> T.Any) -> EnvT = EnvT(self.environment, nat(self.lower))
+    def __cohoist__(self, nat: T.Any -> T.Any) -> EnvT = EnvT(
+        self.environment, nat(self.lower)
+    )
 
 
 def \env[E, A](e: E, value: A) -> Env[E, A] =

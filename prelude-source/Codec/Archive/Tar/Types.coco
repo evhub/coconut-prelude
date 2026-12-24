@@ -31,7 +31,12 @@ TypeCode = str
 # Entries:
 
 
-data Ownership(ownerName: str = "", groupName: str = "", ownerId: int = 0, groupId: int = 0):
+data Ownership(
+    ownerName: str = "",
+    groupName: str = "",
+    ownerId: int = 0,
+    groupId: int = 0,
+):
     """
     data Ownership = Ownership {ownerName, groupName :: String, ownerId, groupId :: Int}
     """
@@ -186,7 +191,9 @@ def _divided(path: bytes) -> TarPath?:
     """path in two, at the first / that leaves a short enough name."""
     ends = (i for i, c in enumerate(path) if c == 0x2F and 0 < i < len(path) - 1)
     end = next((i for i in ends if len(path) - i - 1 <= 100), None)
-    return TarPath(path[end + 1 :], path[:end]) if end is not None and end <= 155 else None
+    return (
+        TarPath(path[end + 1 :], path[:end]) if end is not None and end <= 155 else None
+    )
 
 
 def toTarPath_(path: str) -> ToTarPathResult:
@@ -200,7 +207,9 @@ def toTarPath_(path: str) -> ToTarPathResult:
     if len(whole) <= 100:
         return FileNameOK(TarPath(whole))
     divided = _divided(whole)
-    return FileNameTooLong(TarPath(whole[:100])) if divided is None else FileNameOK(divided)
+    return (
+        FileNameTooLong(TarPath(whole[:100])) if divided is None else FileNameOK(divided)
+    )
 
 
 def toTarPath(isDir: bool, path: str) -> Either[str, TarPath]:
@@ -471,7 +480,12 @@ def unfoldEntries[S, X, E](func: S -> Either[E, Maybe[(X; S)]], x: S) -> GenEntr
         case _ = Done()
 
 
-def foldEntries[X, E, R](next_: (X, R) -> R, done: R, fail: E -> R, entries: GenEntries[X, E]) -> R =
+def foldEntries[X, E, R](
+    next_: (X, R) -> R,
+    done: R,
+    fail: E -> R,
+    entries: GenEntries[X, E],
+) -> R =
     """
     foldEntries :: (GenEntry content tarPath linkTarget -> a -> a) -> a -> (e -> a) -> GenEntries content tarPath linkTarget e -> a
     -- from the last entry to the first
@@ -502,7 +516,10 @@ def foldlEntries[A, X, E](func: (A, X) -> A, x: A, entries: GenEntries[X, E]) ->
             return Left((error, x))
 
 
-def mapEntries[X, Y, E, F](func: X -> Either[F, Y], entries: GenEntries[X, E]) -> GenEntries[Y, Either[E, F]] =
+def mapEntries[X, Y, E, F](
+    func: X -> Either[F, Y],
+    entries: GenEntries[X, E],
+) -> GenEntries[Y, Either[E, F]] =
     """
     mapEntries :: (GenEntry content tarPath linkTarget -> Either e' (GenEntry content tarPath linkTarget)) -> GenEntries content tarPath linkTarget e -> GenEntries content tarPath linkTarget (Either e e')
     -- which stops at the first entry that func gives an error for
@@ -513,7 +530,10 @@ def mapEntries[X, Y, E, F](func: X -> Either[F, Y], entries: GenEntries[X, E]) -
         case Next(entry, rest) = either(Fail .. Right, _next$(?, () => mapEntries(func, rest())), func(entry))
 
 
-def mapEntriesNoFail[X, Y, E](func: X -> Y, entries: GenEntries[X, E]) -> GenEntries[Y, E] =
+def mapEntriesNoFail[X, Y, E](
+    func: X -> Y,
+    entries: GenEntries[X, E],
+) -> GenEntries[Y, E] =
     """
     mapEntriesNoFail :: (GenEntry content tarPath linkTarget -> GenEntry content tarPath linkTarget) -> GenEntries content tarPath linkTarget e -> GenEntries content tarPath linkTarget e
     """

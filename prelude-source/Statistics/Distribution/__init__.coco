@@ -68,9 +68,13 @@ class DiscreteDistr(Distribution):
 
     def __logProbability__(self, n: int) -> float = _log(self.__probability__(n))
 
-    def __genDiscreteVar__(self, gen: T.Any) -> T.Any = noInstance("genDiscreteVar", self)
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any = noInstance(
+        "genDiscreteVar", self
+    )
 
-    def __genContVar__(self, gen: T.Any) -> T.Any = self.__genDiscreteVar__(gen) |> fmap$(float)
+    def __genContVar__(self, gen: T.Any) -> T.Any = (
+        self.__genDiscreteVar__(gen) |> fmap$(float)
+    )
 
 
 class ContDistr(Distribution):
@@ -261,7 +265,15 @@ def findRoot(d: T.Any, p: float, guess: float, low: float, high: float) -> float
     _find_root(d, p, 150, 1.0, guess, low, high)
 
 
-def _find_root(d: T.Any, p: float, steps: int, dx: float, x: float, low: float, high: float) -> float:
+def _find_root(
+    d: T.Any,
+    p: float,
+    steps: int,
+    dx: float,
+    x: float,
+    low: float,
+    high: float,
+) -> float:
     if abs(dx) <= 1e-15 or steps == 0:
         return x
     err = cumulative(d, x) - p
@@ -287,7 +299,11 @@ def summedEntropy(d: DiscreteDistr, low: int, high: float) -> float =
     _total(map(term, range(max(low, start), int(min(high, end)) + 1))) where:
         spread = 40 * stdDev(d)
         start, end = _math.floor(mean(d) - spread), mean(d) + spread + 60
-        term = (def (n: int) -> float => (p => -p * _math.log(p) if p > 0 else 0.0)(probability(d, n)))
+        term = (
+            def (n: int) -> float => (p => -p * _math.log(p) if p > 0 else 0.0)(
+                probability(d, n)
+            )
+        )
 
 
 __all__ = [

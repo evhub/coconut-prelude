@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x880dc692
+# __coconut_hash__ = 0x8d68d2fd
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Linear/Trace.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -110,18 +110,20 @@ if TYPE_CHECKING:  #16 (line in Coconut source)
     """  #16 (line in Coconut source)
 
         _coconut_case_fields_0 = _coconut_match_fields(None, Pair, 'Pair', 2)  # type: _coconut_matched_fields  #23 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Compose, 'Compose', 1)  # type: _coconut_matched_fields  #24 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Compose, 'Compose', 1)  # type: _coconut_matched_fields  #26 (line in Coconut source)
         if _coconut.isinstance(m, list):  #22 (line in Coconut source)
             rows = m  #22 (line in Coconut source)
             return [row[i] for i, row in enumerate(rows)]  #22 (line in Coconut source)
         if _coconut.isinstance(m, Pair):  #23 (line in Coconut source)
             xss = _coconut.fields_of(Pair)(m)[0]  #23 (line in Coconut source)
             yss = _coconut.fields_of(Pair)(m)[1]  #23 (line in Coconut source)
-            return Pair(diagonal(fmap(((lambda _coconut_obj: _coconut_obj.left) if TYPE_CHECKING else _coconut.operator.attrgetter("left")), xss)), diagonal(fmap(((lambda _coconut_obj: _coconut_obj.right) if TYPE_CHECKING else _coconut.operator.attrgetter("right")), yss)))  #23 (line in Coconut source)
-        if _coconut.isinstance(m, Compose):  #24 (line in Coconut source)
-            _coconut_case_m_0 = _coconut.fields_of(Compose)(m)[0]  #24 (line in Coconut source)
-            return Compose(fmap(diagonal, diagonal(fmap(distribute, fmap(_coconut_lambda_partial(fmap, ((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose"))), _coconut_case_m_0)))))  #25 (line in Coconut source)
-        return join1(m)  #26 (line in Coconut source)
+            return Pair(  #23 (line in Coconut source)
+                diagonal(fmap(((lambda _coconut_obj: _coconut_obj.left) if TYPE_CHECKING else _coconut.operator.attrgetter("left")), xss)), diagonal(fmap(((lambda _coconut_obj: _coconut_obj.right) if TYPE_CHECKING else _coconut.operator.attrgetter("right")), yss)))  #24 (line in Coconut source)
+        if _coconut.isinstance(m, Compose):  #26 (line in Coconut source)
+            _coconut_case_m_0 = _coconut.fields_of(Compose)(m)[0]  #26 (line in Coconut source)
+            return Compose(  #27 (line in Coconut source)
+                fmap(diagonal, diagonal(fmap(distribute, fmap(_coconut_lambda_partial(fmap, ((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose"))), _coconut_case_m_0)))))  #28 (line in Coconut source)
+        return join1(m)  #30 (line in Coconut source)
 
 
 else:  #16 (line in Coconut source)
@@ -166,34 +168,36 @@ else:  #16 (line in Coconut source)
                 xss = _coconut_match_set_name_xss  #23 (line in Coconut source)
                 yss = _coconut_match_set_name_yss  #23 (line in Coconut source)
 
-                return _coconut_tail_call_of(Pair)(diagonal(fmap(((lambda _coconut_obj: _coconut_obj.left) if TYPE_CHECKING else _coconut.operator.attrgetter("left")), xss)), diagonal(fmap(((lambda _coconut_obj: _coconut_obj.right) if TYPE_CHECKING else _coconut.operator.attrgetter("right")), yss)))  #23 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #24 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #24 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #24 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0]  #24 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_3, Compose):  #24 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Compose, 'Compose', 1)  # type: _coconut_matched_fields  #24 (line in Coconut source)
-                    if _coconut_match_temp_4 is not None:  #24 (line in Coconut source)
-                        _coconut_match_set_name_m = _coconut_match_temp_4[0]  #24 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #24 (line in Coconut source)
-                            _coconut_match_check_0 = True  #24 (line in Coconut source)
-            if _coconut_match_check_0:  #24 (line in Coconut source)
-                m = _coconut_match_set_name_m  #24 (line in Coconut source)
-
-                return _coconut_tail_call_of(Compose)(fmap(diagonal, diagonal(fmap(distribute, fmap(_coconut_lambda_partial(fmap, ((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose"))), m)))))  #25 (line in Coconut source)
+                return _coconut_tail_call_of(Pair)(  #23 (line in Coconut source)
+                    diagonal(fmap(((lambda _coconut_obj: _coconut_obj.left) if TYPE_CHECKING else _coconut.operator.attrgetter("left")), xss)), diagonal(fmap(((lambda _coconut_obj: _coconut_obj.right) if TYPE_CHECKING else _coconut.operator.attrgetter("right")), yss)))  #24 (line in Coconut source)
 
         if not _coconut_match_check_0:  #26 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #26 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)):  #26 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #26 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_match_temp_5  #26 (line in Coconut source)
-                if not _coconut_match_kwargs:  #26 (line in Coconut source)
-                    _coconut_match_check_0 = True  #26 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #26 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0]  #26 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_3, Compose):  #26 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Compose, 'Compose', 1)  # type: _coconut_matched_fields  #26 (line in Coconut source)
+                    if _coconut_match_temp_4 is not None:  #26 (line in Coconut source)
+                        _coconut_match_set_name_m = _coconut_match_temp_4[0]  #26 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #26 (line in Coconut source)
+                            _coconut_match_check_0 = True  #26 (line in Coconut source)
             if _coconut_match_check_0:  #26 (line in Coconut source)
                 m = _coconut_match_set_name_m  #26 (line in Coconut source)
 
-                return _coconut_tail_call_of(join1)(m)  #26 (line in Coconut source)
+                return _coconut_tail_call_of(Compose)(  #27 (line in Coconut source)
+                    fmap(diagonal, diagonal(fmap(distribute, fmap(_coconut_lambda_partial(fmap, ((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose"))), m)))))  #28 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #30 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #30 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)):  #30 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #30 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_temp_5  #30 (line in Coconut source)
+                if not _coconut_match_kwargs:  #30 (line in Coconut source)
+                    _coconut_match_check_0 = True  #30 (line in Coconut source)
+            if _coconut_match_check_0:  #30 (line in Coconut source)
+                m = _coconut_match_set_name_m  #30 (line in Coconut source)
+
+                return _coconut_tail_call_of(join1)(m)  #30 (line in Coconut source)
 
 
 
@@ -203,26 +207,26 @@ else:  #16 (line in Coconut source)
 
 
 
-def trace(m: T.Any) -> T.Any:  #29 (line in Coconut source)
+def trace(m: T.Any) -> T.Any:  #33 (line in Coconut source)
     """
     trace :: (Trace m, Num a) => m (m a) -> a
     -- the sum of the diagonal
-    """  #33 (line in Coconut source)
-    return sum(toList(diagonal(m)))  #34 (line in Coconut source)
+    """  #37 (line in Coconut source)
+    return sum(toList(diagonal(m)))  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(trace)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(trace)  #33 (line in Coconut source)
 
 
-def frobenius(m: T.Any) -> T.Any:  #37 (line in Coconut source)
+def frobenius(m: T.Any) -> T.Any:  #41 (line in Coconut source)
     """
     frobenius :: (Num a, Foldable f, Additive f, Additive g, Distributive g, Trace g) => f (g a) -> a
     -- the sum of the squares of a matrix's elements
-    """  #41 (line in Coconut source)
-    return sum((quadrance(row) for row in toList(m)))  #42 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return sum((quadrance(row) for row in toList(m)))  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(frobenius)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(frobenius)  #41 (line in Coconut source)
 
 
-__all__ = ["diagonal", "trace", "frobenius"]  #45 (line in Coconut source)
+__all__ = ["diagonal", "trace", "frobenius"]  #49 (line in Coconut source)

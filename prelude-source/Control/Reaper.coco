@@ -51,7 +51,9 @@ data ReaperSettings[W, I](
 
 #: defaultReaperSettings :: ReaperSettings [item] item
 #: -- leaves everything there
-defaultReaperSettings: ReaperSettings[T.Any, T.Any] = ReaperSettings(kept => IO.__pure__(added => [*kept, *added]))
+defaultReaperSettings: ReaperSettings[T.Any, T.Any] = ReaperSettings(
+    kept => IO.__pure__(added => [*kept, *added])
+)
 
 
 data Reaper[W, I](
@@ -77,7 +79,9 @@ def mkReaper[W, I](settings: ReaperSettings[W, I]) -> IO[Reaper[W, I]] =
     mkReaper :: ReaperSettings workload item -> IO (Reaper workload item)
     """
     # (the workload is nothing if there's no thread)
-    newIORef(nothing) `bind` (state => \fmap(_reaper$(settings, state), newIORef(nothing)))
+    newIORef(nothing) `bind` (
+        state => \fmap(_reaper$(settings, state), newIORef(nothing))
+    )
 
 
 def _reaper(
@@ -98,14 +102,19 @@ def _reaper(
             before => IO.__pure__(workload_of(\fmap(func, before)))
         )
 
-    stop = atomicModifyIORef(state, before => (\fmap(const(settings.reaperEmpty), before), workload_of(before)))
+    stop = atomicModifyIORef(
+        state,
+        before => (\fmap(const(settings.reaperEmpty), before), workload_of(before)),
+    )
     kill = readIORef(thread) `bind` mapM_$(killThread)
 
     @do
     async def reap() -> IO[Unit]:
         await threadDelay(settings.reaperDelay)
         merge = await (await \fmap(settings.reaperAction, stop))
-        ended = await atomicModifyIORef(state, before => _merged(settings, merge(workload_of(before))))
+        ended = await atomicModifyIORef(
+            state, before => _merged(settings, merge(workload_of(before)))
+        )
         return writeIORef(thread, nothing) if ended else reap()
 
     reaping = reap()

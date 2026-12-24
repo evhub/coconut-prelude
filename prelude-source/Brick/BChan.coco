@@ -9,7 +9,13 @@ from prelude.base.classes import pure
 from prelude.base.do_notation import do
 from prelude.base.io import IO
 from prelude.base.types import Either, Left, Right, Unit
-from prelude.Control.Concurrent.STM.TBQueue import TBQueue, isFullTBQueue, newTBQueue, readTBQueue, writeTBQueue
+from prelude.Control.Concurrent.STM.TBQueue import (
+    TBQueue,
+    isFullTBQueue,
+    newTBQueue,
+    readTBQueue,
+    writeTBQueue,
+)
 from prelude.Control.Monad.STM import STM, atomically, orElse
 
 
@@ -49,7 +55,12 @@ def readBChan[A](chan: BChan[A]) -> IO[A] =
 
 def readBChan2[A, B](first: BChan[A], second: BChan[B]) -> IO[Either[A, B]] =
     """readBChan2 :: BChan a -> BChan b -> IO (Either a b) -- from whichever has something, the first if both do"""
-    atomically(orElse(readTBQueue(first.queue).__fmap__(Left), readTBQueue(second.queue).__fmap__(Right)))
+    atomically(
+        orElse(
+            readTBQueue(first.queue).__fmap__(Left),
+            readTBQueue(second.queue).__fmap__(Right),
+        )
+    )
 
 
 __all__ = [

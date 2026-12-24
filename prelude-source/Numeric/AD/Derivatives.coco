@@ -255,7 +255,11 @@ def grad_(func: T.Any -> T.Any, xs: T.Any) -> (T.Any; T.Any) =
         y, dys = derive(result)
 
 
-def gradWith(combine: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+def gradWith(
+    combine: (T.Any, T.Any) -> T.Any,
+    func: T.Any -> T.Any,
+    xs: T.Any,
+) -> T.Any =
     """
     gradWith :: (Traversable f, Num a) => (a -> a -> b) -> (forall s. f (AD s (Sparse a)) -> AD s (Sparse a)) -> f a -> f b
     -- each variable combined with the derivative by it:
@@ -299,14 +303,22 @@ def jacobian_(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
     jacobianWith_(((_, dx) => dx), func, xs)
 
 
-def jacobianWith(combine: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+def jacobianWith(
+    combine: (T.Any, T.Any) -> T.Any,
+    func: T.Any -> T.Any,
+    xs: T.Any,
+) -> T.Any =
     """
     jacobianWith :: (Traversable f, Functor g, Num a) => (a -> a -> b) -> (forall s. f (AD s (Sparse a)) -> g (AD s (Sparse a))) -> f a -> g (f b)
     """
     \fmap(.[1], jacobianWith_(combine, func, xs))
 
 
-def jacobianWith_(combine: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+def jacobianWith_(
+    combine: (T.Any, T.Any) -> T.Any,
+    func: T.Any -> T.Any,
+    xs: T.Any,
+) -> T.Any =
     """
     jacobianWith' :: (Traversable f, Functor g, Num a) => (a -> a -> b) -> (forall s. f (AD s (Sparse a)) -> g (AD s (Sparse a))) -> f a -> g (a, f b)
     """
@@ -338,7 +350,11 @@ def jacobianT(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
     jacobianWithT(((_, dx) => dx), func, xs)
 
 
-def jacobianWithT(combine: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+def jacobianWithT(
+    combine: (T.Any, T.Any) -> T.Any,
+    func: T.Any -> T.Any,
+    xs: T.Any,
+) -> T.Any =
     """
     jacobianWithT :: (Traversable f, Functor g, Num a) => (a -> a -> b) -> (forall s. f (AD s (Forward a)) -> g (AD s (Forward a))) -> f a -> f (g b)
     """
@@ -463,7 +479,10 @@ def jet(w: Cofree[T.Any]) -> Jet[T.Any] =
 
 def _jet_below(over_layers: (T.Any -> T.Any) -> T.Any -> T.Any, w: T.Any) -> Jet[T.Any] =
     """The jet of the cofrees below a number of layers, which over_layers maps a function over."""
-    Jet.lazy(over_layers(.head)(w), () => _jet_below((func => over_layers(\fmap$(func))), over_layers(.tail)(w)))
+    Jet.lazy(
+        over_layers(.head)(w),
+        () => _jet_below((func => over_layers(\fmap$(func))), over_layers(.tail)(w)),
+    )
 
 
 def unjet(j: Jet[T.Any]) -> Cofree[T.Any] =
@@ -477,7 +496,9 @@ def unjet(j: Jet[T.Any]) -> Cofree[T.Any] =
 def _unjet(j: Jet[T.Any], path: T.List[int]) -> Cofree[T.Any]:
     def tail() -> T.Any:
         below = _followed(j.tail, path)
-        return _filled(below, [_unjet(j, path + [i]) for i, _ in enumerate(toList(below))])
+        return _filled(
+            below, [_unjet(j, path + [i]) for i, _ in enumerate(toList(below))]
+        )
 
     return Cofree.lazy(_followed(j, path), tail)
 

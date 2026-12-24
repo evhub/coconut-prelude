@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf1c9e646
+# __coconut_hash__ = 0x83c88102
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_generics.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -325,209 +325,219 @@ ralf = Employee(Person("Ralf", "Amsterdam"), Salary(8000.0))  #67 (line in Cocon
 joost = Employee(Person("Joost", "Amsterdam"), Salary(1000.0))  #68 (line in Coconut source)
 marlow = Employee(Person("Marlow", "Cambridge"), Salary(2000.0))  #69 (line in Coconut source)
 blair = Employee(Person("Blair", "London"), Salary(100000.0))  #70 (line in Coconut source)
-company = Company([Dept("Research", ralf, [PersonUnit(joost), PersonUnit(marlow)]), Dept("Strategy", blair, [])])  #71 (line in Coconut source)
+company = Company([  #71 (line in Coconut source)
+        Dept("Research", ralf, [PersonUnit(joost), PersonUnit(marlow)]),  #73 (line in Coconut source)
+        Dept("Strategy", blair, [])])  #74 (line in Coconut source)
 
 
-def double_salary(s: Salary) -> Salary:  #74 (line in Coconut source)
-    return Salary(s.amount * 2)  #74 (line in Coconut source)
+def double_salary(s: Salary) -> Salary:  #79 (line in Coconut source)
+    return Salary(s.amount * 2)  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(double_salary)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(double_salary)  #79 (line in Coconut source)
 
 
-def salary_amount(s: Salary) -> float:  #77 (line in Coconut source)
-    return s.amount  #77 (line in Coconut source)
+def salary_amount(s: Salary) -> float:  #82 (line in Coconut source)
+    return s.amount  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(salary_amount)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(salary_amount)  #82 (line in Coconut source)
 
 
-def bill(s: Salary) -> float:  #80 (line in Coconut source)
-    return s.amount  #80 (line in Coconut source)
+def bill(s: Salary) -> float:  #85 (line in Coconut source)
+    return s.amount  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bill)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bill)  #85 (line in Coconut source)
 
 
-def test_company() -> None:  #83 (line in Coconut source)
-    doubled = everywhere(mkT(double_salary), company)  #84 (line in Coconut source)
-    assert everything((_coconut.operator.add), mkQ(0.0, bill), company) == 111000  #85 (line in Coconut source)
-    assert everything((_coconut.operator.add), mkQ(0.0, bill), doubled) == 222000  #86 (line in Coconut source)
-    assert doubled.depts[0].units[1].employee == Employee(Person("Marlow", "Cambridge"), Salary(4000.0))  #87 (line in Coconut source)
+def test_company() -> None:  #88 (line in Coconut source)
+    doubled = everywhere(mkT(double_salary), company)  #89 (line in Coconut source)
+    assert everything((_coconut.operator.add), mkQ(0.0, bill), company) == 111000  #90 (line in Coconut source)
+    assert everything((_coconut.operator.add), mkQ(0.0, bill), doubled) == 222000  #91 (line in Coconut source)
+    assert doubled.depts[0].units[1].employee == Employee(  #92 (line in Coconut source)
+        Person("Marlow", "Cambridge"), Salary(4000.0))  #93 (line in Coconut source)
 # what didn't change is shared, and types are kept
-    assert doubled.depts[0].manager.person is ralf.person, _coconut_assert_msg('doubled.depts[0].manager.person is ralf.person', 'doubled.depts[0].manager.person', doubled.depts[0].manager.person, 'ralf.person', ralf.person)  #89 (line in Coconut source)
-    assert everywhere(mkT(ident), company) is company  #90 (line in Coconut source)
+    assert doubled.depts[0].manager.person is ralf.person, _coconut_assert_msg('doubled.depts[0].manager.person is ralf.person', 'doubled.depts[0].manager.person', doubled.depts[0].manager.person, 'ralf.person', ralf.person)  #96 (line in Coconut source)
+    assert everywhere(mkT(ident), company) is company  #97 (line in Coconut source)
 # raising everyone's salary except the strategists'
-    def _coconut_lambda_0(d: Dept):  #92 (line in Coconut source)
-        return d.name == "Strategy"  #92 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"Dept": lambda: Dept})  #92 (line in Coconut source)
+    def _coconut_lambda_0(d: Dept):  #99 (line in Coconut source)
+        return d.name == "Strategy"  #99 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"Dept": lambda: Dept})  #99 (line in Coconut source)
 
 
 
-    in_strategy = mkQ(False, _coconut_lambda_0)  #92 (line in Coconut source)
-    some = everywhereBut(in_strategy, mkT(double_salary), company)  #93 (line in Coconut source)
-    assert everything((_coconut.operator.add), mkQ(0.0, bill), some) == 122000  #94 (line in Coconut source)
-    def _coconut_lambda_1(p: Person) -> bool:  #95 (line in Coconut source)
-        return p.address == "Amsterdam"  #95 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"Person": lambda: Person, "bool": lambda: bool})  #95 (line in Coconut source)
+    in_strategy = mkQ(False, _coconut_lambda_0)  #99 (line in Coconut source)
+    some = everywhereBut(in_strategy, mkT(double_salary), company)  #100 (line in Coconut source)
+    assert everything((_coconut.operator.add), mkQ(0.0, bill), some) == 122000  #101 (line in Coconut source)
+    def _coconut_lambda_1(p: Person) -> bool:  #102 (line in Coconut source)
+        return p.address == "Amsterdam"  #102 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"Person": lambda: Person, "bool": lambda: bool})  #102 (line in Coconut source)
 
 
 
-    names = listify((_coconut_lambda_1), company)  #95 (line in Coconut source)
-    assert [p.name for p in names] == ["Ralf", "Joost"]  #96 (line in Coconut source)
+    names = listify((_coconut_lambda_1), company)  #102 (line in Coconut source)
+    assert [p.name for p in names] == ["Ralf", "Joost"]  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_company)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_company)  #88 (line in Coconut source)
 
 
-def test_constructors() -> None:  #99 (line in Coconut source)
-    assert show(toConstr(Just(1))) == "Just"  #100 (line in Coconut source)
-    assert toConstr(Just(1)) == toConstr(Just("a")) != toConstr(nothing)  #101 (line in Coconut source)
-    assert constrFields(toConstr(ralf)) == ["person", "salary"]  #102 (line in Coconut source)
-    maybe = dataTypeOf(Just(1))  #103 (line in Coconut source)
-    assert maybe.dataTypeName == "Maybe" and maybe == dataTypeOf(nothing)  #104 (line in Coconut source)
-    assert sorted(map(show, dataTypeConstrs(maybe))) == ["Just", "Nothing"]  #105 (line in Coconut source)
-    assert [constrIndex(indexConstr(maybe, n)) for n in (1, 2)] == [1, 2]  #106 (line in Coconut source)
-    assert (fromConstr)(readConstr(maybe, "Nothing").x) == nothing  # type: ignore  #107 (line in Coconut source)
-    assert readConstr(maybe, "Other") == nothing  #108 (line in Coconut source)
-    assert fromConstrB(lambda: 3, toConstr(Just(1))) == Just(3)  #109 (line in Coconut source)
-    assert [fromConstr(toConstr(x)) for x in (True, 5, "hi", None, [])] == [True, 5, "hi", None, []]  #110 (line in Coconut source)
-    assert constrFixity(toConstr([1,])) == Infix() and constrFixity(toConstr([])) == Prefix()  #111 (line in Coconut source)
-    assert show(toConstr((1, 2, 3))) == "(,,)"  #112 (line in Coconut source)
-    assert isAlgType(maybe) and not isAlgType(dataTypeOf(5))  #113 (line in Coconut source)
+def test_constructors() -> None:  #106 (line in Coconut source)
+    assert show(toConstr(Just(1))) == "Just"  #107 (line in Coconut source)
+    assert toConstr(Just(1)) == toConstr(Just("a")) != toConstr(nothing)  #108 (line in Coconut source)
+    assert constrFields(toConstr(ralf)) == ["person", "salary"]  #109 (line in Coconut source)
+    maybe = dataTypeOf(Just(1))  #110 (line in Coconut source)
+    assert maybe.dataTypeName == "Maybe" and maybe == dataTypeOf(nothing)  #111 (line in Coconut source)
+    assert sorted(map(show, dataTypeConstrs(maybe))) == ["Just", "Nothing"]  #112 (line in Coconut source)
+    assert [constrIndex(indexConstr(maybe, n)) for n in (1, 2)] == [1, 2]  #113 (line in Coconut source)
+    assert (fromConstr)(readConstr(maybe, "Nothing").x) == nothing  # type: ignore  #114 (line in Coconut source)
+    assert readConstr(maybe, "Other") == nothing  #115 (line in Coconut source)
+    assert fromConstrB(lambda: 3, toConstr(Just(1))) == Just(3)  #116 (line in Coconut source)
+    assert [fromConstr(toConstr(x)) for x in (True, 5, "hi", None, [])] == [  #117 (line in Coconut source)
+        True, 5, "hi", None, []]  #118 (line in Coconut source)
+    assert (  #120 (line in Coconut source)
+        constrFixity(toConstr([1,])) == Infix() and constrFixity(toConstr([])) == Prefix())  #121 (line in Coconut source)
+    assert show(toConstr((1, 2, 3))) == "(,,)"  #123 (line in Coconut source)
+    assert isAlgType(maybe) and not isAlgType(dataTypeOf(5))  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_constructors)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_constructors)  #106 (line in Coconut source)
 
 
-def test_children() -> None:  #116 (line in Coconut source)
-    assert gmapQ(show, Just([1, 2])) == ["[1,2]",]  #117 (line in Coconut source)
-    assert gmapQ(ident, (1, "a")) == [1, "a"]  #118 (line in Coconut source)
-    assert gmapT(lambda x: x + 1, [1, 2]) == [2, 3]  #119 (line in Coconut source)
-    assert gmapT(lambda x: x + 1, frozendict({"a": 1})) == frozendict({"a": 2})  #120 (line in Coconut source)
-    assert gmapT(lambda x: x + 1, 5) == 5 and gmapQ(ident, "abc") == []  #121 (line in Coconut source)
-    assert gmapQi(1, show, (1, 2)) == "2"  #122 (line in Coconut source)
-    assert gmapQr(lambda x, acc: [x,] + acc, [], show, (1, 2)) == ["1", "2"]  #123 (line in Coconut source)
-    assert glength(ralf) == 2  #124 (line in Coconut source)
-    assert gmapM(lambda x: Just(x + 1), (1, 2)) == Just((2, 3))  #125 (line in Coconut source)
-    assert gmapM(lambda _: nothing, (1, 2)) == nothing  #126 (line in Coconut source)
+def test_children() -> None:  #127 (line in Coconut source)
+    assert gmapQ(show, Just([1, 2])) == ["[1,2]",]  #128 (line in Coconut source)
+    assert gmapQ(ident, (1, "a")) == [1, "a"]  #129 (line in Coconut source)
+    assert gmapT(lambda x: x + 1, [1, 2]) == [2, 3]  #130 (line in Coconut source)
+    assert gmapT(lambda x: x + 1, frozendict({"a": 1})) == frozendict({"a": 2})  #131 (line in Coconut source)
+    assert gmapT(lambda x: x + 1, 5) == 5 and gmapQ(ident, "abc") == []  #132 (line in Coconut source)
+    assert gmapQi(1, show, (1, 2)) == "2"  #133 (line in Coconut source)
+    assert gmapQr(lambda x, acc: [x,] + acc, [], show, (1, 2)) == ["1", "2"]  #134 (line in Coconut source)
+    assert glength(ralf) == 2  #135 (line in Coconut source)
+    assert gmapM(lambda x: Just(x + 1), (1, 2)) == Just((2, 3))  #136 (line in Coconut source)
+    assert gmapM(lambda _: nothing, (1, 2)) == nothing  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_children)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_children)  #127 (line in Coconut source)
 
 
-def test_transformations() -> None:  #129 (line in Coconut source)
-    def _coconut_lambda_2(n: int) -> int:  #130 (line in Coconut source)
-        return n + 1  #130 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"int": lambda: int})  #130 (line in Coconut source)
+def test_transformations() -> None:  #140 (line in Coconut source)
+    def _coconut_lambda_2(n: int) -> int:  #141 (line in Coconut source)
+        return n + 1  #141 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"int": lambda: int})  #141 (line in Coconut source)
 
 
 
-    inc = mkT(_coconut_lambda_2)  #130 (line in Coconut source)
-    assert everywhere(inc, [Just(1), nothing, (2, "a", 3.0)]) == [Just(2), nothing, (3, "a", 3.0)]  #131 (line in Coconut source)
+    inc = mkT(_coconut_lambda_2)  #141 (line in Coconut source)
+    assert everywhere(inc, [Just(1), nothing, (2, "a", 3.0)]) == [  #142 (line in Coconut source)
+        Just(2), nothing, (3, "a", 3.0)]  #143 (line in Coconut source)
 # Bools aren't Ints
-    assert everywhere(inc, (True, 1)) == (True, 2)  #133 (line in Coconut source)
+    assert everywhere(inc, (True, 1)) == (True, 2)  #146 (line in Coconut source)
 # bottom up, a function sees what's already been transformed; top down, it's applied inside its result
-    def _coconut_lambda_3(m: Maybe):  #135 (line in Coconut source)
-        return m.x if (isinstance)(m, Just) and (isinstance)(m.x, (Just, Nothing)) else m  #135 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"Maybe": lambda: Maybe})  #135 (line in Coconut source)
+    def _coconut_lambda_3(m: Maybe):  #149 (line in Coconut source)
+        return m.x if (isinstance)(m, Just) and (isinstance)(m.x, (  #149 (line in Coconut source)
+                Just, Nothing)) else m  #150 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None,  #148 (line in Coconut source)
+        lambda: {"Maybe": lambda: Maybe})  #149 (line in Coconut source)
 
 
 
-    unwrap = mkT(_coconut_lambda_3)  #135 (line in Coconut source)
-    assert everywhere(unwrap, Just(Just(Just(1)))) == Just(1)  #136 (line in Coconut source)
-    def _coconut_lambda_4(xs: list):  #137 (line in Coconut source)
-        return xs[:1]  #137 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, lambda: {"list": lambda: list})  #137 (line in Coconut source)
+    unwrap = mkT(_coconut_lambda_3)  #148 (line in Coconut source)
+    assert everywhere(unwrap, Just(Just(Just(1)))) == Just(1)  #153 (line in Coconut source)
+    def _coconut_lambda_4(xs: list):  #154 (line in Coconut source)
+        return xs[:1]  #154 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, lambda: {"list": lambda: list})  #154 (line in Coconut source)
 
 
 
-    assert everywhere_(mkT(_coconut_lambda_4), [[1, 2], [3,]]) == [[1,],]  #137 (line in Coconut source)
-    @_coconut_tco  #138 (line in Coconut source)
-    def _coconut_lambda_5(s: str):  #138 (line in Coconut source)
-        return _coconut_tail_call_of(s.upper)()  #138 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, lambda: {"str": lambda: str})  #138 (line in Coconut source)
-
-
-
-    both = extT(inc, _coconut_lambda_5)  #138 (line in Coconut source)
-    assert everywhere(both, {"k": (1, "a")}) == {"k": (2, "A")}  #139 (line in Coconut source)
-    seen: T.List[int] = []  #140 (line in Coconut source)
-    @_coconut_tco  # NOQA (recording the order of effects)  #141 (line in Coconut source)
-    def _coconut_lambda_6(n: int):  # NOQA (recording the order of effects)  #141 (line in Coconut source)
-        return _coconut_tail_call_of(IO)(lambda: (n * 10 if (__coconut_none_coalesce_0__ := seen.append(n)) is None else __coconut_none_coalesce_0__))  # NOQA (recording the order of effects)  #141 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, lambda: {"int": lambda: int})  # NOQA (recording the order of effects)  #141 (line in Coconut source)
-
-
-
-    visit = _coconut_lambda_6  # NOQA (recording the order of effects)  #141 (line in Coconut source)
-    assert unIO(everywhereM(mkM(visit), (1, [2, 3]))) == (10, [20, 30])  #142 (line in Coconut source)
-    assert seen == [1, 2, 3]  #143 (line in Coconut source)
-    @_coconut_tco  #144 (line in Coconut source)
-    def _coconut_lambda_7(n: int):  #144 (line in Coconut source)
-        if n % 2 == 0:  #144 (line in Coconut source)
-            return _coconut_tail_call_of(Just)(n // 2)  #144 (line in Coconut source)
-        return nothing  #144 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7, None, lambda: {"int": lambda: int})  #144 (line in Coconut source)
-
-
-
-    halve = _coconut_lambda_7  #144 (line in Coconut source)
-    assert somewhere(mkQ(nothing, halve), [1, 2, (4, 5)]) == Just([1, 1, (2, 5)])  #145 (line in Coconut source)
-    assert somewhere(mkQ(nothing, halve), [1, 3]) == nothing  #146 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_transformations)  #129 (line in Coconut source)
-
-
-def test_queries() -> None:  #149 (line in Coconut source)
-    tree = Node(1, [Node(2, []), Node(3, [Node(4, []),])])  #150 (line in Coconut source)
-    def _coconut_lambda_8(n: int) -> bool:  #151 (line in Coconut source)
-        return n > 1  #151 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8, None, lambda: {"int": lambda: int, "bool": lambda: bool})  #151 (line in Coconut source)
-
-
-
-    assert listify((_coconut_lambda_8), tree) == [2, 3, 4]  #151 (line in Coconut source)
-    assert gsize(tree) == 12 and gsize("abc") == 1  #152 (line in Coconut source)
-    assert gdepth([[1,], 2]) == 3  #153 (line in Coconut source)
-    def _coconut_lambda_9(n: int) -> bool:  #154 (line in Coconut source)
-        return n % 2 == 0  #154 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_9, None, lambda: {"int": lambda: int, "bool": lambda: bool})  #154 (line in Coconut source)
-
-
-
-    assert gcount(mkQ(False, _coconut_lambda_9), tree) == 2  #154 (line in Coconut source)
+    assert everywhere_(mkT(_coconut_lambda_4), [[1, 2], [3,]]) == [[1,],]  #154 (line in Coconut source)
     @_coconut_tco  #155 (line in Coconut source)
-    def _coconut_lambda_10(n: int):  #155 (line in Coconut source)
-        if n % 2 == 0:  #155 (line in Coconut source)
-            return _coconut_tail_call_of(Just)(n)  #155 (line in Coconut source)
-        return nothing  #155 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_10, None, lambda: {"int": lambda: int})  #155 (line in Coconut source)
+    def _coconut_lambda_5(s: str):  #155 (line in Coconut source)
+        return _coconut_tail_call_of(s.upper)()  #155 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, lambda: {"str": lambda: str})  #155 (line in Coconut source)
 
 
 
-    first_even = mkQ(nothing, _coconut_lambda_10)  #155 (line in Coconut source)
-    assert something(first_even, tree) == Just(2)  #156 (line in Coconut source)
-    assert something(first_even, [1, 3]) == nothing  #157 (line in Coconut source)
+    both = extT(inc, _coconut_lambda_5)  #155 (line in Coconut source)
+    assert everywhere(both, {"k": (1, "a")}) == {"k": (2, "A")}  #156 (line in Coconut source)
+    seen: T.List[int] = []  #157 (line in Coconut source)
+    @_coconut_tco  # NOQA (recording the order of effects)  #158 (line in Coconut source)
+    def _coconut_lambda_6(n: int):  # NOQA (recording the order of effects)  #158 (line in Coconut source)
+        return _coconut_tail_call_of(IO)(lambda: (n * 10 if (__coconut_none_coalesce_0__ := seen.append(n)) is None else __coconut_none_coalesce_0__))  # NOQA (recording the order of effects)  #158 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, lambda: {"int": lambda: int})  # NOQA (recording the order of effects)  #158 (line in Coconut source)
+
+
+
+    visit = _coconut_lambda_6  # NOQA (recording the order of effects)  #158 (line in Coconut source)
+    assert unIO(everywhereM(mkM(visit), (1, [2, 3]))) == (10, [20, 30])  #159 (line in Coconut source)
+    assert seen == [1, 2, 3]  #160 (line in Coconut source)
+    @_coconut_tco  #161 (line in Coconut source)
+    def _coconut_lambda_7(n: int):  #161 (line in Coconut source)
+        if n % 2 == 0:  #161 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(n // 2)  #161 (line in Coconut source)
+        return nothing  #161 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7, None, lambda: {"int": lambda: int})  #161 (line in Coconut source)
+
+
+
+    halve = _coconut_lambda_7  #161 (line in Coconut source)
+    assert somewhere(mkQ(nothing, halve), [1, 2, (4, 5)]) == Just([1, 1, (2, 5)])  #162 (line in Coconut source)
+    assert somewhere(mkQ(nothing, halve), [1, 3]) == nothing  #163 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_transformations)  #140 (line in Coconut source)
+
+
+def test_queries() -> None:  #166 (line in Coconut source)
+    tree = Node(1, [Node(2, []), Node(3, [Node(4, []),])])  #167 (line in Coconut source)
+    def _coconut_lambda_8(n: int) -> bool:  #168 (line in Coconut source)
+        return n > 1  #168 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8, None, lambda: {"int": lambda: int, "bool": lambda: bool})  #168 (line in Coconut source)
+
+
+
+    assert listify((_coconut_lambda_8), tree) == [2, 3, 4]  #168 (line in Coconut source)
+    assert gsize(tree) == 12 and gsize("abc") == 1  #169 (line in Coconut source)
+    assert gdepth([[1,], 2]) == 3  #170 (line in Coconut source)
+    def _coconut_lambda_9(n: int) -> bool:  #171 (line in Coconut source)
+        return n % 2 == 0  #171 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_9, None, lambda: {"int": lambda: int, "bool": lambda: bool})  #171 (line in Coconut source)
+
+
+
+    assert gcount(mkQ(False, _coconut_lambda_9), tree) == 2  #171 (line in Coconut source)
+    @_coconut_tco  #172 (line in Coconut source)
+    def _coconut_lambda_10(n: int):  #172 (line in Coconut source)
+        if n % 2 == 0:  #172 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(n)  #172 (line in Coconut source)
+        return nothing  #172 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_10, None, lambda: {"int": lambda: int})  #172 (line in Coconut source)
+
+
+
+    first_even = mkQ(nothing, _coconut_lambda_10)  #172 (line in Coconut source)
+    assert something(first_even, tree) == Just(2)  #173 (line in Coconut source)
+    assert something(first_even, [1, 3]) == nothing  #174 (line in Coconut source)
 # stopping at tuples
-    def _coconut_lambda_11(n: int):  #159 (line in Coconut source)
-        return (n, False)  #159 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_11, None, lambda: {"int": lambda: int})  #159 (line in Coconut source)
+    def _coconut_lambda_11(n: int):  #176 (line in Coconut source)
+        return (n, False)  #176 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_11, None, lambda: {"int": lambda: int})  #176 (line in Coconut source)
 
 
 
-    def _coconut_lambda_12(_: tuple):  #160 (line in Coconut source)
-        return (0, True)  #160 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_12, None, lambda: {"tuple": lambda: tuple})  #159 (line in Coconut source)
+    def _coconut_lambda_12(_: tuple):  #179 (line in Coconut source)
+        return (0, True)  #179 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_12, None,  #176 (line in Coconut source)
+        lambda: {"tuple": lambda: tuple})  #177 (line in Coconut source)
 
 
 
-    outside = (extQ)(extQ(lambda x: (0, False), _coconut_lambda_11), (_coconut_lambda_12))  #159 (line in Coconut source)
-    assert everythingBut((_coconut.operator.add), outside, [1, (2, 3), [4,]]) == 5  #160 (line in Coconut source)
-    size = _coconut_lambda_partial(synthesize, 0, (_coconut.operator.add), lambda _, below: below + 1)  #161 (line in Coconut source)
-    assert size([1, [2,]]) == 4  #162 (line in Coconut source)
-    assert gshow(Just((1, nothing))) == "(Just ((,) (1) (Nothing)))"  #163 (line in Coconut source)
-    assert geq(Left([1,]), Left([1,])) and not geq(Left(1), Right(1)) and not geq([1,], [1, 2])  #164 (line in Coconut source)
+    outside = (extQ)(extQ(lambda x: (0, False), _coconut_lambda_11), (_coconut_lambda_12))  #176 (line in Coconut source)
+    assert everythingBut((_coconut.operator.add), outside, [1, (2, 3), [4,]]) == 5  #179 (line in Coconut source)
+    size = _coconut_lambda_partial(synthesize, 0, (_coconut.operator.add), lambda _, below: below + 1)  #180 (line in Coconut source)
+    assert size([1, [2,]]) == 4  #181 (line in Coconut source)
+    assert gshow(Just((1, nothing))) == "(Just ((,) (1) (Nothing)))"  #182 (line in Coconut source)
+    assert (  #183 (line in Coconut source)
+        geq(Left([1,]), Left([1,])) and not geq(Left(1), Right(1)) and not geq([1,], [1, 2]))  #184 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_queries)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_queries)  #166 (line in Coconut source)

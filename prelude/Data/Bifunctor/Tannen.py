@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb6e87ecc
+# __coconut_hash__ = 0x6bb9f5a5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Bifunctor/Tannen.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -141,66 +141,78 @@ class Tannen(_coconut.collections.namedtuple("Tannen", ('runTannen',)), Within, 
         __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
 
     def __bimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Tannen:  #29 (line in Coconut source)
-        return Tannen(fmap(_coconut_partial(bimap, f, g), self.runTannen))  #29 (line in Coconut source)
+        return Tannen(  #29 (line in Coconut source)
+            fmap(_coconut_partial(bimap, f, g), self.runTannen))  #30 (line in Coconut source)
 
 
-    @staticmethod  #31 (line in Coconut source)
-    def __bipure__(a: T.Any, b: T.Any) -> Tannen:  #32 (line in Coconut source)
-        return Tannen(pure(bipure(a, b)))  #32 (line in Coconut source)
+    @staticmethod  #33 (line in Coconut source)
+    def __bipure__(a: T.Any, b: T.Any) -> Tannen:  #34 (line in Coconut source)
+        return Tannen(pure(bipure(a, b)))  #34 (line in Coconut source)
 
 
-    def __biliftA2__(self, f: _coconut.typing.Callable[[T.Any, T.Any], T.Any], g: _coconut.typing.Callable[[T.Any, T.Any], T.Any], other: Tannen) -> Tannen:  #34 (line in Coconut source)
-        return Tannen(liftA2(_coconut_partial(biliftA2, f, g), self.runTannen, other.runTannen))  #35 (line in Coconut source)
+    def __biliftA2__(  #36 (line in Coconut source)
+        self,  #37 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #38 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #39 (line in Coconut source)
+        other: Tannen  #40 (line in Coconut source)
+        ) -> Tannen:  #41 (line in Coconut source)
+        return Tannen(liftA2(_coconut_partial(biliftA2, f, g), self.runTannen, other.runTannen))  #42 (line in Coconut source)
 
 
-    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #37 (line in Coconut source)
-        return flatten((map)(_bitoList, toList(self.runTannen)))  #37 (line in Coconut source)
+    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #44 (line in Coconut source)
+        return flatten(  #44 (line in Coconut source)
+            (map)(_bitoList, toList(self.runTannen)))  #45 (line in Coconut source)
 
 
-    @_coconut_tco  #39 (line in Coconut source)
-    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #39 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(Tannen, traverse(_coconut_partial(bitraverse, f, g), self.runTannen))  #40 (line in Coconut source)
+    @_coconut_tco  #48 (line in Coconut source)
+    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #48 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(Tannen, traverse(_coconut_partial(bitraverse, f, g), self.runTannen))  #49 (line in Coconut source)
 
 
-    def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Tannen:  #42 (line in Coconut source)
-        return Tannen(fmap(func, self.runTannen))  #42 (line in Coconut source)
+    def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Tannen:  #51 (line in Coconut source)
+        return Tannen(  #51 (line in Coconut source)
+            fmap(func, self.runTannen))  #52 (line in Coconut source)
 
 
-    @staticmethod  #44 (line in Coconut source)
-    def __arr__(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Tannen:  #45 (line in Coconut source)
-        return Tannen(pure(func))  #45 (line in Coconut source)
+    @staticmethod  #55 (line in Coconut source)
+    def __arr__(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Tannen:  #56 (line in Coconut source)
+        return Tannen(pure(func))  #56 (line in Coconut source)
 
 
-    def __andThen__(self, other: Tannen) -> Tannen:  #47 (line in Coconut source)
-        return Tannen(liftA2(andThen, self.runTannen, other.runTannen))  #47 (line in Coconut source)
+    def __andThen__(self, other: Tannen) -> Tannen:  #58 (line in Coconut source)
+        return Tannen(  #58 (line in Coconut source)
+            liftA2(andThen, self.runTannen, other.runTannen))  #59 (line in Coconut source)
 
 
-    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> Tannen:  #49 (line in Coconut source)
-        return Tannen(fmap(nat, self.runTannen))  #49 (line in Coconut source)
+    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> Tannen:  #62 (line in Coconut source)
+        return Tannen(  #62 (line in Coconut source)
+            fmap(nat, self.runTannen))  #63 (line in Coconut source)
 
 
-    @staticmethod  #51 (line in Coconut source)
-    def __bireturn__(p: T.Any) -> Tannen:  #52 (line in Coconut source)
-        return Tannen(pure(p))  #52 (line in Coconut source)
+    @staticmethod  #66 (line in Coconut source)
+    def __bireturn__(p: T.Any) -> Tannen:  #67 (line in Coconut source)
+        return Tannen(pure(p))  #67 (line in Coconut source)
 
 
-    def __bibind__(self, func: _coconut.typing.Callable[[T.Any], Tannen]) -> Tannen:  #54 (line in Coconut source)
-        return Tannen(bind(self.runTannen, _coconut_base_compose(func, (((lambda _coconut_obj: _coconut_obj.runTannen) if TYPE_CHECKING else _coconut.operator.attrgetter("runTannen")), 0, False))))  #54 (line in Coconut source)
+    def __bibind__(self, func: _coconut.typing.Callable[[T.Any], Tannen]) -> Tannen:  #69 (line in Coconut source)
+        return Tannen(  #69 (line in Coconut source)
+            bind(self.runTannen, _coconut_base_compose(func, (((lambda _coconut_obj: _coconut_obj.runTannen) if TYPE_CHECKING else _coconut.operator.attrgetter("runTannen")), 0, False))))  #70 (line in Coconut source)
 
 
-    @_coconut_tco  #56 (line in Coconut source)
-    def __biextract__(self) -> T.Any:  #56 (line in Coconut source)
-        return _coconut_tail_call_of(extract)(self.runTannen)  #56 (line in Coconut source)
+    @_coconut_tco  #73 (line in Coconut source)
+    def __biextract__(self) -> T.Any:  #73 (line in Coconut source)
+        return _coconut_tail_call_of(extract)(self.runTannen)  #73 (line in Coconut source)
 
 
-    def __biextend__(self, func: _coconut.typing.Callable[[Tannen], T.Any]) -> Tannen:  #58 (line in Coconut source)
-        return Tannen(extend(_coconut_base_compose(Tannen, (func, 0, False)), self.runTannen))  #58 (line in Coconut source)
+    def __biextend__(self, func: _coconut.typing.Callable[[Tannen], T.Any]) -> Tannen:  #75 (line in Coconut source)
+        return Tannen(  #75 (line in Coconut source)
+            extend(_coconut_base_compose(Tannen, (func, 0, False)), self.runTannen))  #76 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runTannen',))  #58 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runTannen',))  #75 (line in Coconut source)
 
-runTannen = ((lambda _coconut_obj: _coconut_obj.runTannen) if TYPE_CHECKING else _coconut.operator.attrgetter("runTannen"))  #61 (line in Coconut source)
+runTannen = ((lambda _coconut_obj: _coconut_obj.runTannen) if TYPE_CHECKING else _coconut.operator.attrgetter("runTannen"))  #80 (line in Coconut source)
 
 
-__all__ = ["Tannen", "runTannen"]  #64 (line in Coconut source)
+__all__ = ["Tannen", "runTannen"]  #83 (line in Coconut source)

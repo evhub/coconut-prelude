@@ -56,16 +56,22 @@ def _integral(func: T.Any -> float, step: Step, weight: float) -> float:
         case At(Score(w), conts):
             return _integral(func, resume((), conts), weight * float(w))
         case At(instruction, conts):
-            return weight * _over(instruction, x => _integral(func, resume(x, conts), 1.0))
+            return weight * _over(
+                instruction, x => _integral(func, resume(x, conts), 1.0)
+            )
 
 
 case def _over:
     """The integral of a function of what's drawn."""
     type(instruction: T.Any, func: T.Any -> float) -> float
     case(Random(), func) = relative(_precision, trap(func, 0, 1)).result
-    case(Choice(values, ps), func) = _math.fsum(p * func(x) for x, p in zip(values, ps) if p)
+    case(Choice(values, ps), func) = _math.fsum(
+        p * func(x) for x, p in zip(values, ps) if p
+    )
     case(Count(dist), func) = _math.fsum(p * func(x) for x, p in outcomes(dist))
-    case(Draw(dist), func) = relative(_precision, trap(u => func(quantile(dist, u)), 0, 1)).result
+    case(Draw(dist), func) = relative(
+        _precision, trap(u => func(quantile(dist, u)), 0, 1)
+    ).result
     case(Lift(m), func if m `isinstance` Measure) = runIntegrator(func, m)
     case(Lift(_), _):
         raise ValueError("a model that does IO can't be integrated")
@@ -139,7 +145,10 @@ def enumeratorWith[A](values: A$[], m: Measure[A]) -> T.List[(A; float)] =
     enumeratorWith :: Ord a => Set a -> Integrator a -> [(a, Double)]
     -- the probability of each of these
     """
-    [(value, runIntegrator(x => float(x == value), m)) for value in sorted(T.cast(T.Set[T.Any], set(values)))]
+    [
+        (value, runIntegrator(x => float(x == value), m))
+        for value in sorted(T.cast(T.Set[T.Any], set(values)))
+    ]
 
 
 def empirical[A](xs: A$[]) -> Measure[A] =
@@ -156,7 +165,11 @@ def histogram(n: int, size: float, m: Measure[float]) -> T.List[(float; float)]:
     -- the probability of each of n ranges around 0 of some size, by their starts
     """
     fair = normalize(m)
-    return [(low, probability((low, low + size), fair)) for i in range(1, n + 1) for low in ((i - n / 2) * size,)]
+    return [
+        (low, probability((low, low + size), fair))
+        for i in range(1, n + 1)
+        for low in ((i - n / 2) * size,)
+    ]
 
 
 def plotCdf(n: int, size: float, middle: float, m: Measure[float]) -> T.List[(float; float)] =

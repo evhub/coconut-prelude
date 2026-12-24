@@ -48,12 +48,25 @@ data ShakeDatabase(use: MVar[_Use], state: RunState):
 case def _start_using:
     type(name: str, use: _Use) -> IO[(_Use; _Open)]
     case(name, _Using(what)) =
-        throwIO(errorStructured(f"Error when calling {name}, currently running", [("Existing call", Just(what))], ""))
-    case(name, _Closed()) = throwIO(errorStructured(f"Error when calling {name}, already closed", [], ""))
+        throwIO(
+            errorStructured(
+                f"Error when calling {name}, currently running",
+                [("Existing call", Just(what))],
+                "",
+            )
+        )
+    case(name, _Closed()) = throwIO(
+        errorStructured(f"Error when calling {name}, already closed", [], "")
+    )
     case(name, use) = \pure((_Using(name), use))
 
 
-def _with_open[A](use: MVar[_Use], name: str, after: _Open -> _Open, act: _Open -> IO[A]) -> IO[A] =
+def _with_open[A](
+    use: MVar[_Use],
+    name: str,
+    after: _Open -> _Open,
+    act: _Open -> IO[A],
+) -> IO[A] =
     mask(restore => modifyMVar(use, _start_using$(name)) `bind` (
         opened => restore(act(opened)) `finally_` swapMVar(use, after(opened))
     ))
@@ -66,7 +79,9 @@ def shakeOpenDatabase(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[(IO[ShakeDa
     """
     newMVar(_Open(False, False)) `bind` (use => newIORef(nothing) |> fmap$(state => (
         _with_open(use, "shakeOpenDatabase", ident, _ => openState(opts, rules) `bind` (
-            opened => writeIORef(state, Just(opened)) |> fmap$(_ => ShakeDatabase(use, opened))
+            opened => writeIORef(state, Just(opened)) |> fmap$(
+                _ => ShakeDatabase(use, opened)
+            )
         )),
         modifyMVar(use, _close$(state)),
     )))
@@ -75,14 +90,20 @@ def shakeOpenDatabase(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[(IO[ShakeDa
 case def _close:
     type(state: IORef[Maybe[RunState]], use: _Use) -> IO[(_Use; Unit)]
     case(_, _Using(what)) = throwIO(errorStructured(
-        "Error when calling shakeOpenDatabase close function, currently running", [("Existing call", Just(what))], ""
+        "Error when calling shakeOpenDatabase close function, currently running",
+        [("Existing call", Just(what))],
+        "",
     ))
     case(state, _) = readIORef(state) `bind` mapM_$(closeState) `seqM` writeIORef(state, nothing) |> fmap$(
         done => (_Closed(), done)
     )
 
 
-def shakeWithDatabase[A](opts: ShakeOptions, rules: Rules[T.Any], act: ShakeDatabase -> IO[A]) -> IO[A] =
+def shakeWithDatabase[A](
+    opts: ShakeOptions,
+    rules: Rules[T.Any],
+    act: ShakeDatabase -> IO[A],
+) -> IO[A] =
     """
     shakeWithDatabase :: ShakeOptions -> Rules () -> (ShakeDatabase -> IO a) -> IO a
     """
@@ -119,7 +140,9 @@ case def _reset_used:
     type(state: RunState, use: _Open) -> IO[Unit]
     case(_, _Open(_, False)) = \pure(())
     case(_, _Open(True, _)) = throwIO(errorStructured(
-        "Error when calling shakeRunDatabase twice, after calling shakeOneShotDatabase", [], ""
+        "Error when calling shakeRunDatabase twice, after calling shakeOneShotDatabase",
+        [],
+        "",
     ))
     case(state, _) = resetState(state)
 
@@ -129,7 +152,9 @@ def shakeLiveFilesDatabase(db: ShakeDatabase) -> IO[T.List[str]] =
     shakeLiveFilesDatabase :: ShakeDatabase -> IO [FilePath]
     -- every file that the last run needed
     """
-    _with_open(db.use, "shakeLiveFilesDatabase", ident, _ => IO(() => liveFiles(db.state)))
+    _with_open(
+        db.use, "shakeLiveFilesDatabase", ident, _ => IO(() => liveFiles(db.state))
+    )
 
 
 def shakeProfileDatabase(db: ShakeDatabase, path: str) -> IO[Unit] =

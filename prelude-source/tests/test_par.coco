@@ -6,7 +6,19 @@ import typing as T
 
 from prelude import Just, nothing, bind, seqM, pure, do
 from prelude.Control.Monad.Par import (
-    Par, IVar, fork, get, new, newFull, parMap, parMapM, parMapReduceRange, put, runPar, spawn, spawnP
+    Par,
+    IVar,
+    fork,
+    get,
+    new,
+    newFull,
+    parMap,
+    parMapM,
+    parMapReduceRange,
+    put,
+    runPar,
+    spawn,
+    spawnP,
 )
 from prelude.Control.Parallel import par, pseq
 from prelude.Control.Parallel.Strategies import (
@@ -19,9 +31,15 @@ from prelude.tests.helpers import raised
 def test_strategies() -> None:
     assert (par(1, 2), pseq(1, 2)) == (2, 2)
     double = x => x * 2
-    assert parFmap(rpar, double, Node(1, [Node(2), Node(3)])) == Node(2, [Node(4), Node(6)])
+    assert parFmap(rpar, double, Node(1, [Node(2), Node(3)])) == Node(
+        2, [Node(4), Node(6)]
+    )
     assert (
-        (parFmap(rpar, double, {"a": 1}), parFmap(rseq, double, Just(1)), parTraversable(rpar)(double, nothing))
+        (
+            parFmap(rpar, double, {"a": 1}),
+            parFmap(rseq, double, Just(1)),
+            parTraversable(rpar)(double, nothing),
+        )
         == ({"a": 2}, Just(2), nothing)
     )
     assert list(parListN(1, rpar)(double, [1, 2, 3])) == [2, 4, 6]
@@ -44,7 +62,10 @@ def test_par() -> None:
     assert runPar(newFull(1) `bind` get) == 1
     assert runPar(parMap((.+1), [1, 2, 3])) == [2, 3, 4]
     assert runPar(parMapM(x => pure(x * 2), {"a": 1})) == {"a": 2}
-    assert runPar(parMapReduceRange(10, (1, 100), i => pure(i), (x, y) => pure(x + y), 0)) == 5050
+    assert (
+        runPar(parMapReduceRange(10, (1, 100), i => pure(i), (x, y) => pure(x + y), 0))
+        == 5050
+    )
 
 
 def test_par_runs_in_parallel() -> None:
@@ -65,10 +86,16 @@ def test_par_errors_among_threads() -> None:
 
     # the main thread waits for the fork that fails, or one of the others does
     assert raised(() => runPar(spawnP(boom) `bind` get)) `isinstance` KeyError
-    waiting = new `bind` (ivar => fork(get(ivar) `bind` (_ => pure(()))) `seqM` spawnP(boom) `seqM` pure(1))
+    waiting = new `bind` (
+        ivar => fork(get(ivar) `bind` (_ => pure(()))) `seqM` spawnP(boom) `seqM` pure(1)
+    )
     assert raised(() => runPar(waiting)) `isinstance` KeyError
     # or the main thread does
-    failing = new `bind` (ivar => fork(get(ivar) `bind` (_ => pure(()))) `seqM` newFull(1) `bind` put$(?, 2))
+    failing = new `bind` (
+        ivar => fork(get(ivar) `bind` (_ => pure(()))) `seqM` newFull(1) `bind` put$(
+            ?, 2
+        )
+    )
     assert "already full" in str(raised(() => runPar(failing)))
     done.set()
 
@@ -79,4 +106,6 @@ def test_par_errors() -> None:
 
     assert raised(() => runPar(spawnP(boom) `bind` get)) `isinstance` KeyError
     assert raised(() => runPar(spawnP(boom) `seqM` pure(1))) `isinstance` KeyError
-    assert "already full" in str(raised(() => runPar(newFull(1) `bind` (def (v: IVar) => put(v, 2)))))
+    assert "already full" in str(
+        raised(() => runPar(newFull(1) `bind` (def (v: IVar) => put(v, 2))))
+    )

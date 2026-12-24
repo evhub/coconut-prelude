@@ -23,7 +23,13 @@ from prelude import (
 )
 from prelude.Conduit import *  # NOQA (every name)
 from prelude.Conduit import (
-    operator .|, operator =$=, operator $$, operator $$+, operator $$++, operator $$+-, operator $=+,
+    operator .|,
+    operator =$=,
+    operator $$,
+    operator $$+,
+    operator $$++,
+    operator $$+-,
+    operator $=+,
     operator =$$+, operator =$$++, operator =$$+-, \lift,
 )
 from prelude.Control.Exception import throwIO
@@ -32,10 +38,23 @@ from prelude.Control.Monad.Reader import ask
 from prelude.Control.Monad.State import get, put, modify, runStateT, evalStateT
 from prelude.Control.Monad.Trans.Except import runExceptT
 from prelude.Control.Monad.Writer import tell
-from prelude.Data.Attoparsec.Text import decimal, char, sepBy, endOfLine, string, operator <?>
+from prelude.Data.Attoparsec.Text import (
+    decimal,
+    char,
+    sepBy,
+    endOfLine,
+    string,
+    operator <?>,
+)
 from prelude.Data.ByteString.Builder import byteString, string7
 from prelude.Data.Conduit.Attoparsec import (
-    ParseError, Position, PositionRange, conduitParser, conduitParserEither, sinkParser, sinkParserEither,
+    ParseError,
+    Position,
+    PositionRange,
+    conduitParser,
+    conduitParserEither,
+    sinkParser,
+    sinkParserEither,
 )
 from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.Test.QuickCheck import isSuccess, quickCheckResult
@@ -52,7 +71,9 @@ def out(p: T.Any, xs: T.Any = ()) -> list =
 
 def res(p: T.Any, xs: T.Any = ()) -> T.Any =
     """The result of a sink, given xs, and what it leaves."""
-    runConduitPure(yieldMany(xs) .| p.__bind__(x => sinkList.__fmap__(rest => (x, rest))))
+    runConduitPure(
+        yieldMany(xs) .| p.__bind__(x => sinkList.__fmap__(rest => (x, rest)))
+    )
 
 
 def logging() -> T.Any:
@@ -73,10 +94,15 @@ async def pairs() -> Conduit[T.Any, (T.Any; T.Any)]:
 
 
 def test_fusing() -> None:
-    assert out(pairs() .| takeC(2), count()) == [(0, 1), (2, 3)] and out(pairs(), "abc") == [("a", "b")]
+    assert (
+        out(pairs() .| takeC(2), count()) == [(0, 1), (2, 3)]
+        and out(pairs(), "abc") == [("a", "b")]
+    )
     assert runConduitPure(yieldMany([1, 2, 3]) .| mapC((.*2)) .| sumC) == 12
     assert (
-        runConduitPure(yieldMany([1, 2]) =$= sinkList) == [1, 2] == runConduitPure(fuse(yieldMany([1, 2]), sinkList))
+        runConduitPure(yieldMany([1, 2]) =$= sinkList)
+        == [1, 2]
+        == runConduitPure(fuse(yieldMany([1, 2]), sinkList))
     )
     assert (
         connect(yieldMany([1, 2]), sinkList) == pure([1, 2])
@@ -86,19 +112,33 @@ def test_fusing() -> None:
     assert out((mapC((.+1)) .| mapC((.*2))) .| filterC((.>4)), [1, 2, 3]) == [6, 8] == out(
         mapC((.+1)) .| (mapC((.*2)) .| filterC((.>4))), [1, 2, 3]
     )
-    assert runConduitPure(await_ *> await_) == nothing == runConduitPure(yieldMany([]) .| (await_ *> await_))
+    assert (
+        runConduitPure(await_ *> await_)
+        == nothing
+        == runConduitPure(yieldMany([]) .| (await_ *> await_))
+    )
     assert raised(() => runConduitPure(yield_(1))) `isinstance` TypeError
     # (an iterator is kept for the next run)
     letters = yieldMany(iter("ab"))
     assert [runConduitPure(letters .| sinkList) for _ in range(2)] == [["a", "b"]] * 2
     assert raised(() => runConduitPure(T.cast(T.Any, 1))) `isinstance` TypeError
-    assert out(yield_(1) *> yield_(2)) == [1, 2] and out(mconcat([yield_(1), yield_(2)])) == [1, 2]
+    assert (
+        out(yield_(1) *> yield_(2)) == [1, 2]
+        and out(mconcat([yield_(1), yield_(2)])) == [1, 2]
+    )
 
 
 def test_stack_safety() -> None:
-    assert runConduitPure(yieldMany(range(20000)) .| mapC((.+1)) .| filterC(even) .| lengthC) == 10000
+    assert (
+        runConduitPure(
+            yieldMany(range(20000)) .| mapC((.+1)) .| filterC(even) .| lengthC
+        )
+        == 10000
+    )
     assert unIO(runConduit(replicateMC(20000, IO(() => 1)) .| sumC)) == 20000
-    assert runConduitPure(yieldMany(range(20000)) .| peekForever(dropC(1)) *> nullC) is True
+    assert (
+        runConduitPure(yieldMany(range(20000)) .| peekForever(dropC(1)) *> nullC) is True
+    )
 
 
 def test_effects_are_in_order() -> None:
@@ -106,7 +146,14 @@ def test_effects_are_in_order() -> None:
     source = mconcat([liftIO(say(f"made {n}")) *> yield_(n) for n in range(3)]) `T.cast(T.Any, seqM)` liftIO(
         say("end")
     )
-    unIO(runConduit(source .| iterMC(x => say(f"passed {x}")) .| takeC(2) .| mapM_C(x => say(f"got {x}"))))
+    unIO(
+        runConduit(
+            source
+            .| iterMC(x => say(f"passed {x}"))
+            .| takeC(2)
+            .| mapM_C(x => say(f"got {x}"))
+        )
+    )
     # (the third one isn't needed)
     assert log == ["made 0", "passed 0", "got 0", "made 1", "passed 1", "got 1"]
 
@@ -115,8 +162,19 @@ def test_leftovers() -> None:
     assert res(leftover(0) *> await_, [1]) == (Just(0), [1])
     assert res(await_ *> leftover(5) *> leftover(4), [1, 2]) == ((), [4, 5, 2])
     # they're only for the next conduit in line
-    assert runConduitPure(yieldMany([1, 2]) .| ((yieldMany([3, 4]) .| (await_ *> leftover(9))) *> sinkList)) == [1, 2]
-    assert runConduitPure(fuseReturnLeftovers(yieldMany([1, 2]), leftover("b") *> leftover("a"))) == ((), ["a", "b"])
+    assert (
+        runConduitPure(
+            yieldMany([1, 2])
+            .| ((yieldMany([3, 4]) .| (await_ *> leftover(9))) *> sinkList)
+        )
+        == [1, 2]
+    )
+    assert (
+        runConduitPure(
+            fuseReturnLeftovers(yieldMany([1, 2]), leftover("b") *> leftover("a"))
+        )
+        == ((), ["a", "b"])
+    )
     back = fuseLeftovers(fmap$((.-1)), mapC((.+1)), leftover(8) *> leftover(7))
     assert res(back, [1]) == ((), [6, 7, 1])
 
@@ -124,8 +182,13 @@ def test_leftovers() -> None:
 def test_fusing_both() -> None:
     log, say = logging()
     counted = yieldMany([1, 2, 3]) *> liftIO(say("end")) *> pure("done")
-    assert unIO(runConduit(fuseBoth(counted, headC))) == ("done", Just(1)) and log == ["end"]
-    assert unIO(runConduit(fuseBothMaybe(counted, headC))) == (nothing, Just(1)) and log == ["end"]
+    assert unIO(runConduit(fuseBoth(counted, headC))) == ("done", Just(1)) and log == [
+        "end"
+    ]
+    assert (
+        unIO(runConduit(fuseBothMaybe(counted, headC))) == (nothing, Just(1))
+        and log == ["end"]
+    )
     assert unIO(runConduit(fuseBothMaybe(counted, sumC))) == (Just("done"), 6)
     assert unIO(runConduit(fuseUpstream(counted, sinkNull))) == "done"
 
@@ -135,14 +198,18 @@ def test_resuming() -> None:
     async def body() -> IO[T.Any]:
         rest, x = await (yieldMany([1, 2, 3, 4, 5, 6]) $$+ CL.take(2))
         # what a sink puts back is still there
-        rest2, y = await (rest $$++ (await_ `bind` (x => leftover(x.x) *> leftover(0) *> pure(x))))
+        rest2, y = await (
+            rest $$++ (await_ `bind` (x => leftover(x.x) *> leftover(0) *> pure(x)))
+        )
         z = await (rest2 $$+- CL.take(3))
         return pure((x, y, z))
 
     assert unIO(body()) == ([1, 2], Just(3), [0, 3, 4])
     rest: T.Any = sealConduitT(yieldMany([1, 2, 3])) $=+ mapC((.*2))
     first: T.Any = CL.uncons(rest)
-    assert first.x[0] == 2 and runConduitPure(unsealConduitT(rest) .| sinkList) == [2, 4, 6]
+    assert first.x[0] == 2 and runConduitPure(unsealConduitT(rest) .| sinkList) == [
+        2, 4, 6
+    ]
     assert (
         CL.unconsEither(sealConduitT(yield_(1) *> pure("x"))).x[0] == 1
         and CL.unconsEither(sealConduitT(pure("x"))) == Left("x")
@@ -155,20 +222,39 @@ def test_resuming() -> None:
         rest2, y = await (rest =$$++ headC)
         return pure((x, y)) if False else (rest2 =$$+- sinkList).__fmap__(z => (x, y, z))
 
-    assert runConduitPure(yieldMany([1, 2, 3, 4]) .| within()) == (Just(2), Just(4), [6, 8])
+    assert runConduitPure(yieldMany([1, 2, 3, 4]) .| within()) == (
+        Just(2), Just(4), [6, 8]
+    )
 
 
 def test_zipping() -> None:
-    assert out(zipSources(yieldMany("abc"), yieldMany(count()))) == [("a", 0), ("b", 1), ("c", 2)]
-    assert out(sequenceSources([yieldMany("ab"), yieldMany("cde")])) == [["a", "c"], ["b", "d"]]
+    assert out(zipSources(yieldMany("abc"), yieldMany(count()))) == [
+        ("a", 0), ("b", 1), ("c", 2)
+    ]
+    assert out(sequenceSources([yieldMany("ab"), yieldMany("cde")])) == [
+        ["a", "c"], ["b", "d"]
+    ]
     assert res(zipSinks(sumC, lengthC), [1, 2, 3]) == ((6, 3), [])
     # each keeps what it puts back for itself
-    assert res(sequenceSinks([takeC(1) .| sinkList, (peekC *> headC).__fmap__(.x), sumC]), [4, 5]) == ([[4], 4, 9], [])
-    average = ZipSink(sumC).__fmap__(def (total) => (n) => total / n) <*> ZipSink(lengthC)
+    assert (
+        res(
+            sequenceSinks([takeC(1) .| sinkList, (peekC *> headC).__fmap__(.x), sumC]),
+            [4, 5],
+        )
+        == ([[4], 4, 9], [])
+    )
+    average = ZipSink(sumC).__fmap__(def (total) => (n) => total / n) <*> ZipSink(
+        lengthC
+    )
     assert res(average.getZipSink, [1, 2, 3, 6])[0] == 3
-    both = ZipConduit(mapC((.+1)).__fmap__(const)) <*> ZipConduit(concatMapC(x => [x, x]))
+    both = ZipConduit(mapC((.+1)).__fmap__(const)) <*> ZipConduit(
+        concatMapC(x => [x, x])
+    )
     assert out(both.getZipConduit, [1, 2, 3]) == [2, 1, 1, 3, 2, 2, 4, 3, 3]
-    assert out(sequenceConduits({"a": mapC((.+1)), "b": pure(5)}).__fmap__(const(())), [1]) == [2]
+    assert (
+        out(sequenceConduits({"a": mapC((.+1)), "b": pure(5)}).__fmap__(const(())), [1])
+        == [2]
+    )
     assert out(mergeSource(yieldMany(count())), "ab") == [(0, "a"), (1, "b")]
     assert out(mergeSource(yieldMany([1])) *> mapC(x => x), "ab") == [(1, "a"), "b"]
 
@@ -176,46 +262,88 @@ def test_zipping() -> None:
 def test_passthrough() -> None:
     log, say = logging()
     p = passthroughSink(CL.take(2), say)
-    assert unIO(runConduit(yieldMany([1, 2, 3]) .| p .| sinkList)) == [1, 2, 3] and log == [[1, 2]]
     assert (
-        unIO(runConduit(yieldMany([1, 2, 3]) .| passthroughSink(sumC, say) .| sinkList)) == [1, 2, 3] and log[-1] == 6
+        unIO(runConduit(yieldMany([1, 2, 3]) .| p .| sinkList)) == [1, 2, 3]
+        and log == [[1, 2]]
+    )
+    assert (
+        unIO(runConduit(yieldMany([1, 2, 3]) .| passthroughSink(sumC, say) .| sinkList))
+        == [1, 2, 3]
+        and log[-1] == 6
     )
     # the sink gets as much as whatever is downstream
-    assert unIO(runConduit(yieldMany([1, 2, 3]) .| passthroughSink(CL.take(1), say) .| CL.take(1))) == [1]
-    assert unIO(sourceToList(yieldMany([1, 2]) *> liftIO(say("x")))) == [1, 2] and log[-1] == "x"
+    assert (
+        unIO(
+            runConduit(
+                yieldMany([1, 2, 3]) .| passthroughSink(CL.take(1), say) .| CL.take(1)
+            )
+        )
+        == [1]
+    )
+    assert (
+        unIO(sourceToList(yieldMany([1, 2]) *> liftIO(say("x")))) == [1, 2]
+        and log[-1] == "x"
+    )
 
 
 def test_mapping() -> None:
     assert out(mapOutput((.+1), yieldMany([1, 2]))) == [2, 3]
-    assert out(mapOutputMaybe(x => Just(x + 1) if x > 1 else nothing, yieldMany([1, 2]))) == [3]
+    assert (
+        out(mapOutputMaybe(x => Just(x + 1) if x > 1 else nothing, yieldMany([1, 2])))
+        == [3]
+    )
     peeking = peekC `bind` (x => headC.__fmap__(y => (x, y)))
-    assert res(mapInput(str, int ..> Just, peeking), [1, 2]) == ((Just("1"), Just("1")), [2])
-    assert res(mapInputM(str ..> pure, int ..> Just ..> pure, headC <* leftover("7")), [1, 2]) == (Just("1"), [7, 2])
+    assert res(mapInput(str, int ..> Just, peeking), [1, 2]) == (
+        (Just("1"), Just("1")), [2]
+    )
+    assert (
+        res(
+            mapInputM(str ..> pure, int ..> Just ..> pure, headC <* leftover("7")),
+            [1, 2],
+        )
+        == (Just("1"), [7, 2])
+    )
     # (transPipe starts the state again for each part of the conduit)
     counting = awaitForever(x => lift(modify((.+1)) *> get) `bind` (n => yield_((n, x))))
     assert runConduitPure(yieldMany("ab") .| transPipe(evalStateT$(?, 0), counting) .| sinkList) == [
         (1, "a"), (1, "b")
     ]
-    assert runConduitPure(yieldMany("ab") .| evalStateC(0, counting) .| sinkList) == [(1, "a"), (2, "b")]
+    assert runConduitPure(yieldMany("ab") .| evalStateC(0, counting) .| sinkList) == [
+        (1, "a"), (2, "b")
+    ]
 
 
 def test_exceptions() -> None:
     failing = yield_(1) *> liftIO(throwIO(ValueError("oh no"))) *> yield_(2)
-    assert unIO(runConduit(catchC(failing, e => yield_(str(e))) .| sinkList)) == [1, "oh no"]
+    assert unIO(runConduit(catchC(failing, e => yield_(str(e))) .| sinkList)) == [
+        1, "oh no"
+    ]
     handler = def (e: KeyError) => yield_("no")
-    assert raised(() => unIO(runConduit(handleC(handler, failing) .| sinkList))) `isinstance` ValueError
+    assert (
+        raised(() => unIO(runConduit(handleC(handler, failing) .| sinkList)))
+        `isinstance` ValueError
+    )
     result: T.Any = unIO(runConduit(fuseUpstream(tryC(failing), sinkNull)))
     assert result `isinstance` Left and str(result.x) == "oh no"
     assert unIO(runConduit(tryC(pure(3)))) == Right(3)
     # an exception from downstream isn't its business
-    downstream = catchC(yield_(1), _ => yield_(2)) .| mapM_C(_ => throwIO(ValueError("later")))
+    downstream = catchC(yield_(1), _ => yield_(2)) .| mapM_C(
+        _ => throwIO(ValueError("later"))
+    )
     assert raised(() => unIO(runConduit(downstream))) `isinstance` ValueError
 
 
 def test_brackets() -> None:
     log, say = logging()
-    source = bracketP(say("open") *> pure(3), n => say(f"close {n}"), n => yieldMany(range(n))) *> liftIO(say("after"))
-    assert unIO(runConduitRes(source .| sinkList)) == [0, 1, 2] and log == ["open", "close 3", "after"]
+    source = (
+        bracketP(
+            say("open") *> pure(3), n => say(f"close {n}"), n => yieldMany(range(n))
+        )
+        *> liftIO(say("after"))
+    )
+    assert unIO(runConduitRes(source .| sinkList)) == [0, 1, 2] and log == [
+        "open", "close 3", "after"
+    ]
     # it's closed at the end if it's not needed anymore
     assert unIO(runConduitRes((source .| headC) <* liftIO(say("done")))) == Just(0)
     assert log[3:] == ["open", "done", "close 3"]
@@ -228,17 +356,29 @@ def test_transformers() -> None:
         await put(s + 1)
         return yield_(s)
 
-    assert runConduitPure(fuseBoth(runStateC(5, body() *> body()), sinkList)) == (((), 7), [5, 6])
+    assert runConduitPure(fuseBoth(runStateC(5, body() *> body()), sinkList)) == (
+        ((), 7), [5, 6]
+    )
     assert runConduitPure(fuseBoth(execStateC(5, body()), sinkNull))[0] == 6
     into = stateC(s => yield_(s) *> pure(("r", s + 1)))
     assert unIO(runStateT(runConduit(fuseUpstream(into, sinkNull)), 1)) == ("r", 2)
-    assert out(runReaderC(3, lift(ask) `bind` yield_)) == [3] and out(runReaderC(3, readerC(yield_))) == [3]
+    assert (
+        out(runReaderC(3, lift(ask) `bind` yield_)) == [3]
+        and out(runReaderC(3, readerC(yield_))) == [3]
+    )
     told = tell(["a"]) *> yield_(1) *> tell(["b"])
-    assert runConduitPure(fuseBoth(runWriterC(told), sinkList)) == (((), ["a", "b"]), [1])
-    assert runConduitPure(fuseUpstream(execWriterC(writerC(pure((1, "w")))), sinkNull)) == "w"
+    assert runConduitPure(fuseBoth(runWriterC(told), sinkList)) == (
+        ((), ["a", "b"]), [1]
+    )
+    assert (
+        runConduitPure(fuseUpstream(execWriterC(writerC(pure((1, "w")))), sinkNull))
+        == "w"
+    )
     bad = yield_(1) *> lift(throwError("no")) *> yield_(2)
     assert runConduitPure(fuseBoth(runExceptC(bad), sinkList)) == (Left("no"), [1])
-    assert runConduitPure(fuseBoth(runExceptC(catchExceptC(bad, yield_)), sinkList)) == (Right(()), [1, "no"])
+    assert runConduitPure(fuseBoth(runExceptC(catchExceptC(bad, yield_)), sinkList)) == (
+        Right(()), [1, "no"]
+    )
     assert runExceptT(runConduit(exceptC(pure(Left("e"))))) == pure(Left("e"))
     assert runConduitPure(runMaybeC(maybeC(pure(nothing)))) == nothing and runConduitPure(runMaybeC(pure(1))) == Just(
         1
@@ -257,14 +397,22 @@ def test_sources() -> None:
     assert out(repeatC(1) .| takeC(2)) == [1, 1] and out(yieldM(pure(1))) == [1]
     numbers = iter(range(9))
     assert (
-        unIO(runConduit(repeatWhileMC(IO(() => next(numbers)), (.<3)) .| sinkList)) == [0, 1, 2] and next(numbers) == 4
+        unIO(runConduit(repeatWhileMC(IO(() => next(numbers)), (.<3)) .| sinkList))
+        == [0, 1, 2]
+        and next(numbers) == 4
     )
-    assert unIO(runConduit(repeatMC(IO(() => next(numbers))) .| takeC(2) .| sinkList)) == [5, 6]
+    assert (
+        unIO(runConduit(repeatMC(IO(() => next(numbers))) .| takeC(2) .| sinkList))
+        == [5, 6]
+    )
 
 
 def test_folds() -> None:
     small = def (x: int, s: int) => Right(s + x) if x < 3 else Left(s)
-    assert res(foldlC((-), 10), [1, 2]) == (7, []) and res(foldlCE((-), 10), [[1], [2, 3]]) == (4, [])
+    assert (
+        res(foldlC((-), 10), [1, 2]) == (7, [])
+        and res(foldlCE((-), 10), [[1], [2, 3]]) == (4, [])
+    )
     assert (
         res(foldC, ["a", "b"])[0] == "ab"
         and res(foldCE, [["a", "b"], ["c"]])[0] == "abc"
@@ -292,25 +440,49 @@ def test_folds() -> None:
     assert [res(p)[0] for p in (sumC, productC, lengthC, maximumC, minimumC, lastC)] == [
         0, 1, 0, nothing, nothing, nothing
     ]
-    assert res(lengthIfC((.>1)), [1, 2, 3])[0] == 2 == res(lengthIfCE((.>1)), chunks)[0] and res(lastDefC(0))[0] == 0
+    assert (
+        res(lengthIfC((.>1)), [1, 2, 3])[0] == 2 == res(lengthIfCE((.>1)), chunks)[0]
+        and res(lastDefC(0))[0] == 0
+    )
     assert res(asumC, [nothing, Just(1), Just(2)])[0] == Just(1)
 
 
 def test_searches() -> None:
-    assert res(findC((.>1)), [1, 2, 3]) == (Just(2), [3]) and res(findC((.>5)), [1]) == (nothing, [])
-    assert res(anyC((.>1)), [1, 2, 3]) == (True, [3]) and res(allC((.<2)), [1, 2, 3]) == (False, [3])
-    assert res(allCE((.<4)), [[1], [2, 3]])[0] and not res(anyCE((.>4)), [[1], [2, 3]])[0]
+    assert res(findC((.>1)), [1, 2, 3]) == (Just(2), [3]) and res(findC((.>5)), [1]) == (
+        nothing, []
+    )
     assert (
-        (res(andC, [True, False])[0], res(orC, [True, False])[0], res(andCE, [[True]])[0], res(orCE, [[False]])[0])
+        res(anyC((.>1)), [1, 2, 3]) == (True, [3])
+        and res(allC((.<2)), [1, 2, 3]) == (False, [3])
+    )
+    assert res(allCE((.<4)), [[1], [2, 3]])[0] and not res(anyCE((.>4)), [[1], [2, 3]])[
+        0
+    ]
+    assert (
+        (
+            res(andC, [True, False])[0],
+            res(orC, [True, False])[0],
+            res(andCE, [[True]])[0],
+            res(orCE, [[False]])[0],
+        )
         == (False, True, True, False)
     )
     assert (res(elemC(1), [1, 2])[0], res(notElemC(1), [1, 2])[0]) == (True, False)
-    assert (res(elemCE("a"), ["ba", "c"]), res(notElemCE("a"), ["c"])[0]) == ((True, ["c"]), True)
+    assert (res(elemCE("a"), ["ba", "c"]), res(notElemCE("a"), ["c"])[0]) == (
+        (True, ["c"]), True
+    )
 
 
 def test_heads() -> None:
-    assert res(headC, [1, 2]) == (Just(1), [2]) and res(headC) == (nothing, []) and res(headDefC(5)) == (5, [])
-    assert res(headCE, ["", "ab", "c"]) == (Just("a"), ["b", "c"]) and res(headCE, ["a"]) == (Just("a"), [])
+    assert (
+        res(headC, [1, 2]) == (Just(1), [2])
+        and res(headC) == (nothing, [])
+        and res(headDefC(5)) == (5, [])
+    )
+    assert (
+        res(headCE, ["", "ab", "c"]) == (Just("a"), ["b", "c"])
+        and res(headCE, ["a"]) == (Just("a"), [])
+    )
     assert (
         res(peekC, [1, 2]) == (Just(1), [1, 2])
         and res(peekC) == (nothing, [])
@@ -323,7 +495,10 @@ def test_heads() -> None:
         and res(nullCE, [""])[0]
     )
     assert res(awaitNonNull, ["", "a"]) == (Just("a"), [])
-    assert res(dropC(2), [1, 2, 3]) == ((), [3]) and res(dropCE(3), ["ab", "cd", "e"]) == ((), ["d", "e"])
+    assert (
+        res(dropC(2), [1, 2, 3]) == ((), [3])
+        and res(dropCE(3), ["ab", "cd", "e"]) == ((), ["d", "e"])
+    )
     assert res(dropWhileC((.<2)), [1, 2, 1]) == ((), [2, 1]) and res(dropWhileCE((.=="a")), ["aa", "ab", "c"]) == (
         (), ["b", "c"]
     )
@@ -338,50 +513,86 @@ def test_taking() -> None:
     )
     assert res(takeExactlyCE(3, headCE), ["ab", "cd"]) == (Just("a"), ["d"])
     assert res(takeWhileC((.<3)) .| sinkList, [1, 2, 3, 1]) == ([1, 2], [3, 1])
-    assert res(takeWhileCE((.!="b")) .| sinkList, ["aa", "ab", "c"]) == (["aa", "a"], ["b", "c"])
-    assert res(mapWhileC(x => Just(x + 1) if x < 3 else nothing) .| sinkList, [1, 2, 3]) == ([2, 3], [3])
+    assert res(takeWhileCE((.!="b")) .| sinkList, ["aa", "ab", "c"]) == (
+        ["aa", "a"], ["b", "c"]
+    )
+    assert (
+        res(mapWhileC(x => Just(x + 1) if x < 3 else nothing) .| sinkList, [1, 2, 3])
+        == ([2, 3], [3])
+    )
     assert res(lineC(sinkLazy), ["ab", "c\nd", "e"]) == ("abc", ["d", "e"]) and res(lineC(headCE), ["ab", "c\n"]) == (
         Just("a"), []
     )
     assert res(lineAsciiC(sinkLazy), [b"ab\ncd"]) == (b"ab", [b"cd"])
     assert out(peekForever(CL.take(2) `bind` yield_), [1, 2, 3]) == [[1, 2], [3]]
-    assert out(peekForeverE(lineC(sinkLazy) `bind` yield_), ["a\nb", "", "c\n", ""]) == ["a", "bc"]
+    assert out(peekForeverE(lineC(sinkLazy) `bind` yield_), ["a\nb", "", "c\n", ""]) == [
+        "a", "bc"
+    ]
 
 
 def test_elements() -> None:
-    assert out(mapCE((.+1)), [[1, 2], [3]]) == [[2, 3], [4]] and out(omapCE(str.upper), ["ab"]) == ["AB"]
-    assert out(concatC, ["ab", "c"]) == ["a", "b", "c"] and out(concatMapC(range), [2, 3]) == [0, 1, 0, 1, 2]
+    assert (
+        out(mapCE((.+1)), [[1, 2], [3]]) == [[2, 3], [4]]
+        and out(omapCE(str.upper), ["ab"]) == ["AB"]
+    )
+    assert (
+        out(concatC, ["ab", "c"]) == ["a", "b", "c"]
+        and out(concatMapC(range), [2, 3]) == [0, 1, 0, 1, 2]
+    )
     assert out(concatMapCE((.*2)), ["ab"]) == ["aabb"]
-    assert out(filterC((.>1)), [1, 2, 3]) == [2, 3] and out(filterCE((.!="a")), ["abc", "a"]) == ["bc", ""]
-    assert out(filterCE((.>97)), [b"abc"]) == [b"bc"] and out(filterCE((.>1)), [[1, 2]]) == [[2]]
+    assert (
+        out(filterC((.>1)), [1, 2, 3]) == [2, 3]
+        and out(filterCE((.!="a")), ["abc", "a"]) == ["bc", ""]
+    )
+    assert (
+        out(filterCE((.>97)), [b"abc"]) == [b"bc"]
+        and out(filterCE((.>1)), [[1, 2]]) == [[2]]
+    )
     keep = (.>1) ..> pure
     assert (
         out(filterMC(keep), [1, 2]) == [2]
         and out(filterMCE(keep), [[1, 2, 3]]) == [[2, 3]]
         and out(filterMCE((.>97) ..> pure), [b"ab"]) == [b"b"]
     )
-    assert out(mapMC((.+1) ..> pure), [1]) == [2] and out(mapMCE((.+1) ..> pure), [[1, 2]]) == [[2, 3]]
+    assert (
+        out(mapMC((.+1) ..> pure), [1]) == [2]
+        and out(mapMCE((.+1) ..> pure), [[1, 2]]) == [[2, 3]]
+    )
     assert out(concatMapMC(range ..> pure), [2]) == [0, 1]
 
 
 def test_states() -> None:
     assert (
-        out(scanlC((+), 0), [1, 2, 3]) == [0, 1, 3, 6] == out(scanlMC((x, y) => pure(x + y), 0), [1, 2, 3])
+        out(scanlC((+), 0), [1, 2, 3]) == [0, 1, 3, 6] == out(
+            scanlMC((x, y) => pure(x + y), 0), [1, 2, 3]
+        )
         and out(scanlC((+), 0)) == [0]
     )
     step = (x, s) => Right((s + x, x * 2)) if x < 3 else Left(100)
-    assert runConduitPure(fuseBoth(yieldMany([1, 2, 3, 4]) .| mapAccumWhileC(step, 0), sinkList)) == (100, [2, 4])
+    assert (
+        runConduitPure(
+            fuseBoth(yieldMany([1, 2, 3, 4]) .| mapAccumWhileC(step, 0), sinkList)
+        )
+        == (100, [2, 4])
+    )
     assert runConduitPure(fuseBoth(yieldMany([1, 2]) .| mapAccumWhileMC((x, s) => pure(step(x, s)), 0), sinkList)) == (
         3, [2, 4]
     )
     assert out(concatMapAccumC((x, s) => (s + x, [s, x]), 0), [1, 2]) == [0, 1, 1, 2]
-    assert out(intersperseC(0), [1, 2, 3]) == [1, 0, 2, 0, 3] and out(intersperseC(0)) == []
+    assert (
+        out(intersperseC(0), [1, 2, 3]) == [1, 0, 2, 0, 3] and out(intersperseC(0)) == []
+    )
     assert out(slidingWindowC(2), [1, 2, 3, 4]) == [[1, 2], [2, 3], [3, 4]] and out(slidingWindowC(5), [1, 2]) == [
         [1, 2]
     ]
     assert (
         res(
-            mapAccumS((a, s) => (mapC((.*a)) .| CL.take(a)).__fmap__(xs => s + xs), [], yieldMany(count(1))), range(4)
+            mapAccumS(
+                (a, s) => (mapC((.*a)) .| CL.take(a)).__fmap__(xs => s + xs),
+                [],
+                yieldMany(count(1)),
+            ),
+            range(4),
         )[0]
         == [1, 4, 6, 12, 15, 18]
     )
@@ -399,20 +610,34 @@ def test_chunks() -> None:
         "a"
     ]
     assert out(linesUnboundedAsciiC, [b"a\nb"]) == [b"a", b"b"]
-    assert out(unlinesC, ["a", "b"]) == ["a\n", "b\n"] and out(unlinesAsciiC, [b"a"]) == [b"a\n"]
-    assert res(sinkLazy, ["a", "b"])[0] == "ab" and res(sinkLazyBuilder, [string7("a"), string7("b")])[0] == b"ab"
+    assert (
+        out(unlinesC, ["a", "b"]) == ["a\n", "b\n"]
+        and out(unlinesAsciiC, [b"a"]) == [b"a\n"]
+    )
+    assert (
+        res(sinkLazy, ["a", "b"])[0] == "ab"
+        and res(sinkLazyBuilder, [string7("a"), string7("b")])[0] == b"ab"
+    )
 
 
 def test_text() -> None:
-    assert out(encodeUtf8C, ["é"]) == [b"\xc3\xa9"] and out(decodeUtf8C, [b"a\xc3", b"\xa9b"]) == ["a", "éb"]
+    assert (
+        out(encodeUtf8C, ["é"]) == [b"\xc3\xa9"]
+        and out(decodeUtf8C, [b"a\xc3", b"\xa9b"]) == ["a", "éb"]
+    )
     assert (
         out(decodeUtf8C, [b"a\xc3"]) == ["a", "\ufffd"]
         and raised(() => out(decodeUtf8C, [b"\xff"])) `isinstance` UnicodeError
     )
     assert out(decodeUtf8LenientC, [b"a\xff", b"b"]) == ["a\ufffd", "b"]
     assert out(builderToByteString, [byteString(b"a"), byteString(b"")]) == [b"a"]
-    assert out(builderToByteStringFlush, [Chunk(byteString(b"a")), Flush_()]) == [Chunk(b"a"), Flush_()]
-    assert show([Chunk(1), Flush_()]) == "[Chunk 1,Flush]" and Chunk(1).__fmap__((.+1)) == Chunk(2)
+    assert out(builderToByteStringFlush, [Chunk(byteString(b"a")), Flush_()]) == [
+        Chunk(b"a"), Flush_()
+    ]
+    assert (
+        show([Chunk(1), Flush_()]) == "[Chunk 1,Flush]"
+        and Chunk(1).__fmap__((.+1)) == Chunk(2)
+    )
 
 
 def test_files(tmp_path: T.Any, capsys: T.Any) -> None:
@@ -421,16 +646,38 @@ def test_files(tmp_path: T.Any, capsys: T.Any) -> None:
     data = b"line\n" * 20000
     unIO(runConduitRes(yieldMany([data, b"end"]) .| sinkFile(path)))
     unIO(runConduitRes(sourceFile(path) .| sinkFileCautious(copy)))
-    assert (tmp_path / "b.txt").read_bytes() == data + b"end" and len(list(tmp_path.iterdir())) == 2
-    assert unIO(runConduitRes(sourceFile(path) .| decodeUtf8C .| linesUnboundedC .| lengthC)) == 20001
+    assert (
+        (tmp_path / "b.txt").read_bytes() == data + b"end"
+        and len(list(tmp_path.iterdir())) == 2
+    )
+    assert (
+        unIO(
+            runConduitRes(sourceFile(path) .| decodeUtf8C .| linesUnboundedC .| lengthC)
+        )
+        == 20001
+    )
     # a cautious one leaves the file alone if something fails
-    failing = (yield_(b"x") *> liftIO(throwIO(ValueError("no")))) .| sinkFileCautious(copy)
+    failing = (yield_(b"x") *> liftIO(throwIO(ValueError("no")))) .| sinkFileCautious(
+        copy
+    )
     assert raised(() => unIO(runConduitRes(failing))) `isinstance` ValueError
-    assert (tmp_path / "b.txt").read_bytes() == data + b"end" and len(list(tmp_path.iterdir())) == 2
-    assert unIO(withSourceFile(path, source => runConduit(source .| lengthCE))) == len(data) + 3
+    assert (
+        (tmp_path / "b.txt").read_bytes() == data + b"end"
+        and len(list(tmp_path.iterdir())) == 2
+    )
+    assert (
+        unIO(withSourceFile(path, source => runConduit(source .| lengthCE)))
+        == len(data) + 3
+    )
     unIO(withSinkFile(path, sink => runConduit(yield_(b"new") .| sink)))
-    unIO(withSinkFileBuilder(copy, sink => runConduit(yield_(byteString(b"built")) .| sink)))
-    assert ((tmp_path / "a.txt").read_bytes(), (tmp_path / "b.txt").read_bytes()) == (b"new", b"built")
+    unIO(
+        withSinkFileBuilder(
+            copy, sink => runConduit(yield_(byteString(b"built")) .| sink)
+        )
+    )
+    assert ((tmp_path / "a.txt").read_bytes(), (tmp_path / "b.txt").read_bytes()) == (
+        b"new", b"built"
+    )
     unIO(withSinkFileCautious(copy, sink => runConduit(yield_(b"again") .| sink)))
     assert (tmp_path / "b.txt").read_bytes() == b"again"
 
@@ -440,7 +687,11 @@ def test_files(tmp_path: T.Any, capsys: T.Any) -> None:
         return runConduit(sourceFile(name) .| sinkList).__fmap__(x => (name, x))
 
     name, contents = unIO(runResourceT(temporary()))
-    assert contents == [b"tmp"] and name.startswith(str(tmp_path)) and len(list(tmp_path.iterdir())) == 2
+    assert (
+        contents == [b"tmp"]
+        and name.startswith(str(tmp_path))
+        and len(list(tmp_path.iterdir())) == 2
+    )
     (tmp_path / "d").mkdir()
     (tmp_path / "d" / "c.txt").write_text("c")
     assert sorted(unIO(runConduitRes(sourceDirectory(str(tmp_path)) .| sinkList))) == sorted(
@@ -453,26 +704,57 @@ def test_files(tmp_path: T.Any, capsys: T.Any) -> None:
 
 
 def test_list_module() -> None:
-    assert res(CL.take(2), [1, 2, 3]) == ([1, 2], [3]) and res(CL.isolate(2) .| CL.consume, [1, 2, 3]) == ([1, 2], [3])
-    assert res(CL.fold((+), 0), [1, 2])[0] == 3 and out(CL.sourceNull) == [] and out(CL.sourceList([1])) == [1]
+    assert (
+        res(CL.take(2), [1, 2, 3]) == ([1, 2], [3])
+        and res(CL.isolate(2) .| CL.consume, [1, 2, 3]) == ([1, 2], [3])
+    )
+    assert (
+        res(CL.fold((+), 0), [1, 2])[0] == 3
+        and out(CL.sourceNull) == []
+        and out(CL.sourceList([1])) == [1]
+    )
     until = n => Right((n, n + 1)) if n < 3 else Left("end")
-    assert runConduitPure(fuseBoth(CL.unfoldEither(until, 1), sinkList)) == ("end", [1, 2])
-    assert runConduitPure(fuseBoth(CL.unfoldEitherM(until ..> pure, 1), sinkList)) == ("end", [1, 2])
+    assert runConduitPure(fuseBoth(CL.unfoldEither(until, 1), sinkList)) == (
+        "end", [1, 2]
+    )
+    assert runConduitPure(fuseBoth(CL.unfoldEitherM(until ..> pure, 1), sinkList)) == (
+        "end", [1, 2]
+    )
     assert out(CL.unfoldM(n => pure(Just((n, n - 1)) if n else nothing), 2)) == [2, 1]
     half = n => Just(n // 2) if n % 2 == 0 else nothing
     assert (
-        out(CL.mapMaybe(half), [1, 2, 4]) == [1, 2] == out(CL.mapMaybeM(half ..> pure), [1, 2, 4])
+        out(CL.mapMaybe(half), [1, 2, 4]) == [1, 2] == out(
+            CL.mapMaybeM(half ..> pure), [1, 2, 4]
+        )
         and out(CL.catMaybes, [Just(1), nothing]) == [1]
     )
     total = (x, s) => (s + x, (s, x))
-    assert runConduitPure(fuseBoth(yieldMany([1, 2]) .| CL.mapAccum(total, 0), sinkList)) == (3, [(0, 1), (1, 2)])
     assert (
-        out(CL.scanl(total, 0), [1, 2]) == [(0, 1), (1, 2)] == out(CL.scanlM((x, s) => pure(total(x, s)), 0), [1, 2])
+        runConduitPure(fuseBoth(yieldMany([1, 2]) .| CL.mapAccum(total, 0), sinkList))
+        == (3, [(0, 1), (1, 2)])
     )
-    assert runConduitPure(fuseBoth(yieldMany([1, 2]) .| CL.scan((+), 0), sinkList)) == (3, [1, 3])
-    assert runConduitPure(fuseBoth(yieldMany([1, 2]) .| CL.scanM((x, y) => pure(x + y), 0), sinkList)) == (3, [1, 3])
-    assert out(CL.chunksOf(2), [1, 2, 3]) == [[1, 2], [3]] and raised(() => CL.chunksOf(0)) `isinstance` ValueError
-    assert out(CL.groupBy((==)), "aabcc") == [["a", "a"], ["b"], ["c", "c"]] and out(CL.groupBy((==))) == []
+    assert (
+        out(CL.scanl(total, 0), [1, 2])
+        == [(0, 1), (1, 2)]
+        == out(CL.scanlM((x, s) => pure(total(x, s)), 0), [1, 2])
+    )
+    assert runConduitPure(fuseBoth(yieldMany([1, 2]) .| CL.scan((+), 0), sinkList)) == (
+        3, [1, 3]
+    )
+    assert (
+        runConduitPure(
+            fuseBoth(yieldMany([1, 2]) .| CL.scanM((x, y) => pure(x + y), 0), sinkList)
+        )
+        == (3, [1, 3])
+    )
+    assert (
+        out(CL.chunksOf(2), [1, 2, 3]) == [[1, 2], [3]]
+        and raised(() => CL.chunksOf(0)) `isinstance` ValueError
+    )
+    assert (
+        out(CL.groupBy((==)), "aabcc") == [["a", "a"], ["b"], ["c", "c"]]
+        and out(CL.groupBy((==))) == []
+    )
     assert out(CL.groupOn1((.%2)), [1, 3, 2]) == [(1, [3]), (2, [])] and out(CL.groupOn((.%2)), [1, 3, 2]) == [
         NonEmpty(1, [3]), NonEmpty(2, [])
     ]
@@ -482,7 +764,10 @@ def test_list_module() -> None:
 def test_attoparsec() -> None:
     numbers = decimal `sepBy` char(",")
     assert res(sinkParser(numbers), ["1,2", "3,4;x", "y"]) == ([1, 23, 4], [";x", "y"])
-    assert res(sinkParser(numbers))[0] == [] and res(sinkParser(A8.takeByteString, empty=b""))[0] == b""
+    assert (
+        res(sinkParser(numbers))[0] == []
+        and res(sinkParser(A8.takeByteString, empty=b""))[0] == b""
+    )
     lines = decimal <* endOfLine
     assert out(conduitParser(lines), ["12\n3", "4\n"]) == [
         (PositionRange(Position(1, 1, 0), Position(2, 1, 3)), 12),
@@ -490,14 +775,29 @@ def test_attoparsec() -> None:
     ]
     assert (
         show(Position(1, 2, 3)) == "1:2 (3)"
-        and show(PositionRange(Position(1, 1, 0), Position(2, 1, 3))) == "1:1 (0)-2:1 (3)"
+        and show(
+            PositionRange(Position(1, 1, 0), Position(2, 1, 3))
+        ) == "1:1 (0)-2:1 (3)"
     )
-    assert [r `isinstance` Right for r in out(conduitParserEither(lines), ["1\n2\nx\n3\n"])] == [True, True, False]
-    error: T.Any = res(sinkParserEither(string("a\nbc") *> (char("d") <?> "dee")), ["a\n", "bce"])[0].x
-    assert (error.errorContexts, error.errorPosition) == (["dee", "'d'"], Position(2, 3, 4))
+    assert (
+        [r `isinstance` Right for r in out(conduitParserEither(lines), ["1\n2\nx\n3\n"])]
+        == [True, True, False]
+    )
+    error: T.Any = res(
+        sinkParserEither(string("a\nbc") *> (char("d") <?> "dee")), ["a\n", "bce"]
+    )[0].x
+    assert (error.errorContexts, error.errorPosition) == (
+        ["dee", "'d'"], Position(2, 3, 4)
+    )
     assert str(error) == "2:3 (4): dee > 'd' > Failed reading: satisfy"
-    assert raised(() => unIO(runConduit(yield_("x") .| sinkParser(decimal)))) `isinstance` ParseError
-    assert raised(() => runConduitPure(yield_("x") .| sinkParser(decimal))) `isinstance` ParseError
+    assert (
+        raised(() => unIO(runConduit(yield_("x") .| sinkParser(decimal))))
+        `isinstance` ParseError
+    )
+    assert (
+        raised(() => runConduitPure(yield_("x") .| sinkParser(decimal)))
+        `isinstance` ParseError
+    )
 
 
 def test_chunking_laws() -> None:
@@ -505,7 +805,9 @@ def test_chunking_laws() -> None:
         text = ["".join("a\n"[x] for x in chunk) for chunk in chunks]
         whole = "".join(text)
         (
-            out(linesUnboundedC, text) == whole.split("\n")[: -1 if whole.endswith("\n") or not whole else None]
+            out(linesUnboundedC, text) == whole.split("\n")[
+                : -1 if whole.endswith("\n") or not whole else None
+            ]
             and "".join(out(takeCE(n), text)) == whole[: max(n, 0)]
             and out(chunksOfCE(abs(n) + 1), text) == [
                 whole[i : i + abs(n) + 1] for i in range(0, len(whole), abs(n) + 1)

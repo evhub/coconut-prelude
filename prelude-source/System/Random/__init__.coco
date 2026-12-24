@@ -29,7 +29,14 @@ import typing as T
 from prelude.base.instances import defines, method
 from prelude.typevars import TypeForm
 from prelude.util import unalias, type_parts
-from prelude.base.enum import minBound, maxBound, fromEnum, toEnum, _is_enum, _is_bounded_enum
+from prelude.base.enum import (
+    minBound,
+    maxBound,
+    fromEnum,
+    toEnum,
+    _is_enum,
+    _is_bounded_enum,
+)
 from prelude.base.classes import pure, \fail, bind, asTypeOf
 from prelude.base.io import IO
 from prelude.Data.IORef import IORef, readIORef, writeIORef, atomicModifyIORef
@@ -83,7 +90,9 @@ data StdGen(seed: int, gamma: int):
             seed2 = (self.seed + self.gamma) & _MASK64
             seed3 = (seed2 + self.gamma) & _MASK64
 
-    def __toSeed__(self) -> bytes = self.seed.to_bytes(8, "little") + self.gamma.to_bytes(8, "little")
+    def __toSeed__(self) -> bytes = (
+        self.seed.to_bytes(8, "little") + self.gamma.to_bytes(8, "little")
+    )
 
     @staticmethod
     def __fromSeed__(raw: bytes) -> StdGen =
@@ -155,7 +164,10 @@ case def randomR:
     --  can come in either order
     """
     type(bounds: (T.Any; T.Any), g: T.Any) -> (T.Any; T.Any)
-    case((lo, hi), g if type(lo) `defines` "__randomR__") = method(type(lo), "__randomR__")((lo, hi), g)
+    case(
+        (lo, hi),
+        g if type(lo) `defines` "__randomR__"
+    ) = method(type(lo), "__randomR__")((lo, hi), g)
     case((lo `isinstance` bool, hi), g) =
         _random_int_r(int(lo), int(hi), g) |> def ((n, g2)) => (bool(n), g2)
     case((lo `isinstance` int, hi), g) = _random_int_r(lo, hi, g)
@@ -202,7 +214,10 @@ case def random[A]:
     """
     type(tp: TypeForm[A], g: T.Any) -> (A; T.Any)
     case(tp, g if unalias(tp) is not tp) = random(unalias(tp), g)
-    case(tp, g if _origin(tp) `defines` "__random__") = method(_origin(tp), "__random__")(g)
+    case(
+        tp,
+        g if _origin(tp) `defines` "__random__"
+    ) = method(_origin(tp), "__random__")(g)
     case(tp, g if _origin(tp) is tuple) = _random_each(random, T.get_args(tp), g)  # type: ignore
     case(tp, g if _origin(tp) is bool) = randomR((False, True), g)
     case(tp, g if _origin(tp) is int) = genWord64(g) |> def ((w, g2)) => (w - 2**64 if w >= 2**63 else w, g2)

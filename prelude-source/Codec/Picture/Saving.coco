@@ -47,7 +47,10 @@ _WITH_ALPHA = (PixelRGBA8, PixelRGBA16)
 def _simple(img: Image[T.Any]) -> Image[T.Any]:
     """An image of Pixel8s, PixelRGB8s, or PixelRGBA8s."""
     has_alpha = img.pixelType in _WITH_ALPHA or img.pixelType in _GREYS_WITH_ALPHA
-    return convertImage(Pixel8 if img.pixelType in _GREYS else PixelRGBA8 if has_alpha else PixelRGB8, img)
+    return convertImage(
+        Pixel8 if img.pixelType in _GREYS else PixelRGBA8 if has_alpha else PixelRGB8,
+        img,
+    )
 
 
 def imageToPng(img: Image[T.Any]) -> bytes:
@@ -57,8 +60,12 @@ def imageToPng(img: Image[T.Any]) -> bytes:
     if img.pixelType is PixelF or img.pixelType is PixelRGBF:
         return encodePng(_simple(img))
     if img.pixelType is Pixel32 or img.pixelType is PixelCMYK16:
-        return encodePng(convertImage(Pixel16 if img.pixelType is Pixel32 else PixelRGB16, img))
-    is_kept = img.pixelType in (Pixel8, Pixel16, PixelRGB8, PixelRGB16, *_WITH_ALPHA, *_GREYS_WITH_ALPHA)
+        return encodePng(
+            convertImage(Pixel16 if img.pixelType is Pixel32 else PixelRGB16, img)
+        )
+    is_kept = img.pixelType in (
+        Pixel8, Pixel16, PixelRGB8, PixelRGB16, *_WITH_ALPHA, *_GREYS_WITH_ALPHA
+    )
     return encodePng(img if is_kept else convertImage(PixelRGB8, img))
 
 
@@ -110,7 +117,9 @@ def imageToGif(img: Image[T.Any]) -> Either[str, bytes]:
     """
     if img.pixelType in _GREYS or img.pixelType in _GREYS_WITH_ALPHA:
         return Right(encodeGifImage(convertImage(Pixel8, img)))
-    return encodeGifImageWithPalette(*palettize(defaultPaletteOptions, convertImage(PixelRGB8, img)))
+    return encodeGifImageWithPalette(
+        *palettize(defaultPaletteOptions, convertImage(PixelRGB8, img))
+    )
 
 
 __all__ = [

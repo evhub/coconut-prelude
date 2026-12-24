@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3d6be848
+# __coconut_hash__ = 0xd8750f9b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_hughespj.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -132,124 +132,164 @@ a, b, c = map(text, "abc")  #36 (line in Coconut source)
 
 @_coconut_tco  #39 (line in Coconut source)
 def narrow(width: int, d: Doc) -> str:  #39 (line in Coconut source)
-    return _coconut_tail_call_of(renderStyle)(Style(lineLength=width, ribbonsPerLine=1), d)  #39 (line in Coconut source)
+    return _coconut_tail_call_of(renderStyle)(  #39 (line in Coconut source)
+        Style(lineLength=width, ribbonsPerLine=1), d)  #40 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(narrow)  #39 (line in Coconut source)
 
 
-def test_the_documentations_examples() -> None:  #42 (line in Coconut source)
-    assert render((_coconut_op_U24_U24)(text("hi"), nest(5, text("there")))) == "hi   there"  #43 (line in Coconut source)
-    assert render((_coconut_op_U24_U2b_U24)(text("hi"), nest(5, text("there")))) == "hi\n     there"  #44 (line in Coconut source)
-    assert render((_coconut_op_U24_U24)(text("hi"), nest(2, text("there")))) == "hi\n  there"  #45 (line in Coconut source)
+def test_the_documentations_examples() -> None:  #44 (line in Coconut source)
+    assert render((_coconut_op_U24_U24)(text("hi"), nest(5, text("there")))) == "hi   there"  #45 (line in Coconut source)
+    assert render((_coconut_op_U24_U2b_U24)(text("hi"), nest(5, text("there")))) == "hi\n     there"  #46 (line in Coconut source)
+    assert render((_coconut_op_U24_U24)(text("hi"), nest(2, text("there")))) == "hi\n  there"  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_the_documentations_examples)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_the_documentations_examples)  #44 (line in Coconut source)
 
 
-def test_the_laws() -> None:  #48 (line in Coconut source)
-    d = (_coconut_op_U24_U24)(a, nest(3, (_coconut_op_U3c_U3e)(b, c)))  #49 (line in Coconut source)
-    assert (_coconut_op_U3c_U3e)(((_coconut_op_U3c_U3e)(a, b)), c) == (_coconut_op_U3c_U3e)(a, ((_coconut_op_U3c_U3e)(b, c))) and (_coconut_op_U3c_U2b_U3e)(((_coconut_op_U3c_U2b_U3e)(a, b)), c) == (_coconut_op_U3c_U2b_U3e)(a, ((_coconut_op_U3c_U2b_U3e)(b, c))) and (_coconut_op_U24_U24)(((_coconut_op_U24_U24)(a, b)), c) == (_coconut_op_U24_U24)(a, ((_coconut_op_U24_U24)(b, c)))  #50 (line in Coconut source)
-    assert (_coconut_op_U3c_U3e)(P.empty, d) == d == (_coconut_op_U3c_U3e)(d, P.empty) and (_coconut_op_U3c_U2b_U3e)(P.empty, d) == d == (_coconut_op_U3c_U2b_U3e)(d, P.empty)  #51 (line in Coconut source)
-    assert (_coconut_op_U24_U24)(P.empty, d) == d == (_coconut_op_U24_U24)(d, P.empty) and (_coconut_op_U24_U2b_U24)(P.empty, d) == d == (_coconut_op_U24_U2b_U24)(d, P.empty)  #52 (line in Coconut source)
-    assert (_coconut_op_U24_U24)(nest(2, nest(3, a)), b) == (_coconut_op_U24_U24)(nest(5, a), b) and nest(2, (_coconut_op_U24_U24)(a, b)) == (_coconut_op_U24_U24)(nest(2, a), nest(2, b))  #53 (line in Coconut source)
-    assert (_coconut_op_U3c_U3e)(a, nest(5, b)) == (_coconut_op_U3c_U3e)(a, b) and (_coconut_op_U3c_U3e)(((_coconut_op_U24_U24)(a, b)), c) == (_coconut_op_U24_U24)(a, ((_coconut_op_U3c_U3e)(b, c)))  #54 (line in Coconut source)
+def test_the_laws() -> None:  #50 (line in Coconut source)
+    d = (_coconut_op_U24_U24)(a, nest(3, (_coconut_op_U3c_U3e)(b, c)))  #51 (line in Coconut source)
+    assert (  #52 (line in Coconut source)
+        (_coconut_op_U3c_U3e)(((_coconut_op_U3c_U3e)(a, b)), c) == (_coconut_op_U3c_U3e)(a, ((_coconut_op_U3c_U3e)(b, c))) and (_coconut_op_U3c_U2b_U3e)(((_coconut_op_U3c_U2b_U3e)(  #53 (line in Coconut source)
+        a, b)), c) == (_coconut_op_U3c_U2b_U3e)(a, ((_coconut_op_U3c_U2b_U3e)(b, c))) and (_coconut_op_U24_U24)(((_coconut_op_U24_U24)(  #54 (line in Coconut source)
+        a, b)), c) == (_coconut_op_U24_U24)(a, ((_coconut_op_U24_U24)(b, c))))  #55 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(P.empty, d) == d == (_coconut_op_U3c_U3e)(d, P.empty) and (_coconut_op_U3c_U2b_U3e)(P.empty, d) == d == (_coconut_op_U3c_U2b_U3e)(d, P.empty)  #57 (line in Coconut source)
+    assert (_coconut_op_U24_U24)(P.empty, d) == d == (_coconut_op_U24_U24)(d, P.empty) and (_coconut_op_U24_U2b_U24)(P.empty, d) == d == (_coconut_op_U24_U2b_U24)(d, P.empty)  #58 (line in Coconut source)
+    assert ((_coconut_op_U24_U24)(  #59 (line in Coconut source)
+        nest(2, nest(3, a)), b) == (_coconut_op_U24_U24)(nest(5, a), b) and  #60 (line in Coconut source)
+        nest(2, (_coconut_op_U24_U24)(a, b)) == (_coconut_op_U24_U24)(nest(2, a), nest(2, b)))  #61 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(a, nest(5, b)) == (_coconut_op_U3c_U3e)(a, b) and (_coconut_op_U3c_U3e)(((_coconut_op_U24_U24)(a, b)), c) == (_coconut_op_U24_U24)(a, ((_coconut_op_U3c_U3e)(b, c)))  #63 (line in Coconut source)
 # text after a block lines up with the start of the text
-    assert render((_coconut_op_U3c_U3e)(a, ((_coconut_op_U24_U24)(b, c)))) == "ab\n c"  #56 (line in Coconut source)
-    assert (_coconut_op_U3c_U3e)(a, mempty) == a and mconcat([a, b]) == (_coconut_op_U3c_U3e)(a, b) and a != b and hash((_coconut_op_U3c_U3e)(a, b)) == hash(text("ab"))  #57 (line in Coconut source)
-    assert str(a) == show(a) == "a" and P.isEmpty((_coconut_op_U3c_U3e)(P.empty, P.empty)) and not P.isEmpty(text(""))  #58 (line in Coconut source)
+    assert render((_coconut_op_U3c_U3e)(a, ((_coconut_op_U24_U24)(b, c)))) == "ab\n c"  #65 (line in Coconut source)
+    assert ((_coconut_op_U3c_U3e)(  #66 (line in Coconut source)
+        a, mempty) == a  #67 (line in Coconut source)
+        and mconcat([a, b]) == (_coconut_op_U3c_U3e)(a, b)  #68 (line in Coconut source)
+        and a != b  #69 (line in Coconut source)
+        and hash((_coconut_op_U3c_U3e)(a, b)) == hash(text("ab")))  #70 (line in Coconut source)
+    assert (  #72 (line in Coconut source)
+        str(a) == show(a) == "a"  #73 (line in Coconut source)
+        and P.isEmpty((_coconut_op_U3c_U3e)(P.empty, P.empty))  #74 (line in Coconut source)
+        and not P.isEmpty(text("")))  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_the_laws)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_the_laws)  #50 (line in Coconut source)
 
 
-def test_choosing_a_layout() -> None:  #61 (line in Coconut source)
-    words = [text("w" * 4),] * 4  #62 (line in Coconut source)
-    assert [narrow(n, sep(words)) for n in (19, 18)] == ["wwww wwww wwww wwww", "wwww\nwwww\nwwww\nwwww"]  #63 (line in Coconut source)
-    assert [narrow(n, cat(words)) for n in (16, 15)] == ["w" * 16, "wwww\nwwww\nwwww\nwwww"]  #64 (line in Coconut source)
-    assert [narrow(n, fsep(words)) for n in (19, 18, 9, 8)] == [  #65 (line in Coconut source)
-        "wwww wwww wwww wwww", "wwww wwww wwww\nwwww", "wwww wwww\nwwww wwww", "wwww\nwwww\nwwww\nwwww"]  #66 (line in Coconut source)
-    assert narrow(12, fcat(words)) == "wwwwwwwwwwww\nwwww"  #68 (line in Coconut source)
-    applied = hang(text("function"), 4, parens(fsep(punctuate(comma, words))))  #69 (line in Coconut source)
-    assert [narrow(n, applied) for n in (40, 20)] == [  #70 (line in Coconut source)
-        "function (wwww, wwww, wwww, wwww)", "function\n    (wwww, wwww,\n     wwww, wwww)"]  #71 (line in Coconut source)
+def test_choosing_a_layout() -> None:  #79 (line in Coconut source)
+    words = [text("w" * 4),] * 4  #80 (line in Coconut source)
+    assert [narrow(n, sep(words)) for n in (19, 18)] == [  #81 (line in Coconut source)
+        "wwww wwww wwww wwww", "wwww\nwwww\nwwww\nwwww"]  #82 (line in Coconut source)
+    assert [narrow(n, cat(words)) for n in (16, 15)] == [  #84 (line in Coconut source)
+        "w" * 16, "wwww\nwwww\nwwww\nwwww"]  #85 (line in Coconut source)
+    assert [narrow(n, fsep(words)) for n in (19, 18, 9, 8)] == [  #87 (line in Coconut source)
+        "wwww wwww wwww wwww",  #88 (line in Coconut source)
+        "wwww wwww wwww\nwwww",  #89 (line in Coconut source)
+        "wwww wwww\nwwww wwww",  #90 (line in Coconut source)
+        "wwww\nwwww\nwwww\nwwww"]  #91 (line in Coconut source)
+    assert narrow(12, fcat(words)) == "wwwwwwwwwwww\nwwww"  #93 (line in Coconut source)
+    applied = hang(text("function"), 4, parens(fsep(punctuate(comma, words))))  #94 (line in Coconut source)
+    assert [narrow(n, applied) for n in (40, 20)] == [  #95 (line in Coconut source)
+        "function (wwww, wwww, wwww, wwww)",  #96 (line in Coconut source)
+        "function\n    (wwww, wwww,\n     wwww, wwww)"]  #97 (line in Coconut source)
 # the ribbon limits how much text is on a line, not counting its indentation
-    assert renderStyle(Style(lineLength=20, ribbonsPerLine=2), nest(8, sep(words[:2]))) == "        wwww wwww"  #74 (line in Coconut source)
-    assert renderStyle(Style(lineLength=20, ribbonsPerLine=2), nest(8, sep(words[:3]))) == "\n".join(  #75 (line in Coconut source)
-        ["        wwww",] * 3)  #76 (line in Coconut source)
+    assert (  #100 (line in Coconut source)
+        renderStyle(Style(lineLength=20, ribbonsPerLine=2), nest(8, sep(words[:2])))  #101 (line in Coconut source)
+        == "        wwww wwww")  #102 (line in Coconut source)
+    assert renderStyle(Style(lineLength=20, ribbonsPerLine=2), nest(8, sep(words[:3]))) == "\n".join(  #104 (line in Coconut source)
+        ["        wwww",] * 3)  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_choosing_a_layout)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_choosing_a_layout)  #79 (line in Coconut source)
 
 
-def test_modes() -> None:  #80 (line in Coconut source)
-    d = (_coconut_op_U3c_U2b_U3e)(text("if"), ((_coconut_op_U24_U2b_U24)(a, nest(2, sep([b, c])))))  #81 (line in Coconut source)
-    assert render(d) == "if a\n     b c"  #82 (line in Coconut source)
-    assert renderStyle(Style(LeftMode()), d) == "if a\nb c" and renderStyle(Style(OneLineMode()), d) == "if a b c"  #83 (line in Coconut source)
-    deep = nest(12, (_coconut_op_U24_U24)(text("abc"), text("def")))  #84 (line in Coconut source)
-    assert renderStyle(Style(ZigZagMode(), 20, 2), deep) == "\n/////\n       abc\n       def"  #85 (line in Coconut source)
-    pieces = P.fullRender(P.PageMode(), 80, 1.5, lambda piece, rest: [piece,] + rest, [], (_coconut_op_U3c_U2b_U3e)(a, P.integer(-1)))  #86 (line in Coconut source)
-    assert pieces == [Str(""), Str("a"), P.Chr(" "), Str("-1")]  #87 (line in Coconut source)
+def test_modes() -> None:  #109 (line in Coconut source)
+    d = (_coconut_op_U3c_U2b_U3e)(text("if"), ((_coconut_op_U24_U2b_U24)(a, nest(2, sep([b, c])))))  #110 (line in Coconut source)
+    assert render(d) == "if a\n     b c"  #111 (line in Coconut source)
+    assert (  #112 (line in Coconut source)
+        renderStyle(Style(LeftMode()), d) == "if a\nb c"  #113 (line in Coconut source)
+        and renderStyle(Style(OneLineMode()), d) == "if a b c")  #114 (line in Coconut source)
+    deep = nest(12, (_coconut_op_U24_U24)(text("abc"), text("def")))  #116 (line in Coconut source)
+    assert (  #117 (line in Coconut source)
+        renderStyle(Style(ZigZagMode(), 20, 2), deep)  #118 (line in Coconut source)
+        == "\n/////\n       abc\n       def")  #119 (line in Coconut source)
+    pieces = P.fullRender(  #121 (line in Coconut source)
+        P.PageMode(), 80, 1.5, lambda piece, rest: [piece,] + rest, [], (_coconut_op_U3c_U2b_U3e)(a, P.integer(-1)))  #122 (line in Coconut source)
+    assert pieces == [Str(""), Str("a"), P.Chr(" "), Str("-1")]  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_modes)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_modes)  #109 (line in Coconut source)
 
 
-def test_basic_documents() -> None:  #90 (line in Coconut source)
-    assert render((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(P.maybeParens(True, a), P.maybeBrackets(False, b)), P.braces(P.quotes(c)))) == "(a)b{'c'}"  #91 (line in Coconut source)
-    assert render((_coconut_op_U3c_U2b_U3e)((_coconut_op_U3c_U2b_U3e)(P.doubleQuotes(P.double(1.0)), P.int_(-1)), P.brackets((_coconut_op_U3c_U3e)(P.semi, P.colon)))) == '"1.0" -1 [;:]'  #92 (line in Coconut source)
+def test_basic_documents() -> None:  #127 (line in Coconut source)
+    assert (  #128 (line in Coconut source)
+        render((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #129 (line in Coconut source)
+            P.maybeParens(True, a), P.maybeBrackets(False, b)), P.braces(P.quotes(c))))  #130 (line in Coconut source)
+        == "(a)b{'c'}")  #132 (line in Coconut source)
+    assert (  #134 (line in Coconut source)
+        render((_coconut_op_U3c_U2b_U3e)((_coconut_op_U3c_U2b_U3e)(  #135 (line in Coconut source)
+            P.doubleQuotes(P.double(1.0)),  #136 (line in Coconut source)
+            P.int_(-1)),  #137 (line in Coconut source)
+            P.brackets((_coconut_op_U3c_U3e)(P.semi, P.colon))))  #138 (line in Coconut source)
+        == '"1.0" -1 [;:]')  #140 (line in Coconut source)
 # an HTML tag shouldn't count towards the width
-    assert narrow(3, sep([(_coconut_op_U3c_U3e)(P.zeroWidthText("<b>"), a), b])) == "<b>a b"  #94 (line in Coconut source)
-    assert render(hcat([])) == "" == render(vcat([P.empty,])) and punctuate(comma, []) == []  #95 (line in Coconut source)
+    assert narrow(3, sep([(_coconut_op_U3c_U3e)(P.zeroWidthText("<b>"), a), b])) == "<b>a b"  #143 (line in Coconut source)
+    assert (  #144 (line in Coconut source)
+        render(hcat([])) == "" == render(vcat([P.empty,])) and punctuate(comma, []) == [])  #145 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_basic_documents)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_basic_documents)  #127 (line in Coconut source)
 
 
-def test_long_documents() -> None:  #98 (line in Coconut source)
-    words = [text("word"),] * 3000  #99 (line in Coconut source)
-    assert render(vcat(words)) == "\n".join(["word",] * 3000) == render(sep(words))  #100 (line in Coconut source)
-    assert render(hsep(words)) == " ".join(["word",] * 3000) == render(fsep(words)).replace("\n", " ")  #101 (line in Coconut source)
-    assert render(reduce((_coconut_op_U3c_U2b_U3e), words)) == " ".join(["word",] * 3000)  #102 (line in Coconut source)
+def test_long_documents() -> None:  #149 (line in Coconut source)
+    words = [text("word"),] * 3000  #150 (line in Coconut source)
+    assert render(vcat(words)) == "\n".join(["word",] * 3000) == render(sep(words))  #151 (line in Coconut source)
+    assert (  #152 (line in Coconut source)
+        render(hsep(words))  #153 (line in Coconut source)
+        == " ".join(["word",] * 3000)  #154 (line in Coconut source)
+        == render(fsep(words)).replace("\n", " "))  #155 (line in Coconut source)
+    assert render(reduce((_coconut_op_U3c_U2b_U3e), words)) == " ".join(["word",] * 3000)  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_long_documents)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_long_documents)  #149 (line in Coconut source)
 
 
-class Account(_coconut.typing.NamedTuple("Account", [("name", 'str'), ("balance", 'int')])):  #105 (line in Coconut source)
-    __slots__ = ()  #105 (line in Coconut source)
-    _coconut_is_data = True  #105 (line in Coconut source)
-    __match_args__ = ('name', 'balance')  #105 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #105 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #105 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #105 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #105 (line in Coconut source)
-    def __eq__(self, other):  #105 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #105 (line in Coconut source)
-    def __hash__(self):  #105 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #105 (line in Coconut source)
-    if not TYPE_CHECKING:  #105 (line in Coconut source)
-        name: str  #105 (line in Coconut source)
-        balance: int  #105 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #105 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #105 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #105 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #105 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #105 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (name, balance,) = _coconut.data_field_getters(2)  #105 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #105 (line in Coconut source)
+class Account(_coconut.typing.NamedTuple("Account", [("name", 'str'), ("balance", 'int')])):  #160 (line in Coconut source)
+    __slots__ = ()  #160 (line in Coconut source)
+    _coconut_is_data = True  #160 (line in Coconut source)
+    __match_args__ = ('name', 'balance')  #160 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #160 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #160 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #160 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #160 (line in Coconut source)
+    def __eq__(self, other):  #160 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #160 (line in Coconut source)
+    def __hash__(self):  #160 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #160 (line in Coconut source)
+    if not TYPE_CHECKING:  #160 (line in Coconut source)
+        name: str  #160 (line in Coconut source)
+        balance: int  #160 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #160 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #160 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #160 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #160 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #160 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (name, balance,) = _coconut.data_field_getters(2)  #160 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #160 (line in Coconut source)
 
-    @_coconut_tco  #106 (line in Coconut source)
-    def __pPrintPrec__(self, level: PrettyLevel, prec: T.Any) -> Doc:  #106 (line in Coconut source)
-        return _coconut_tail_call_of(P.maybeParens)(prec > 10, (_coconut_op_U3c_U2b_U3e)(text("Account"), pPrintPrec(level, 11, self.balance)))  #107 (line in Coconut source)
+    @_coconut_tco  #161 (line in Coconut source)
+    def __pPrintPrec__(self, level: PrettyLevel, prec: T.Any) -> Doc:  #161 (line in Coconut source)
+        return _coconut_tail_call_of(P.maybeParens)(prec > 10, (_coconut_op_U3c_U2b_U3e)(text("Account"), pPrintPrec(level, 11, self.balance)))  #162 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'balance'))  #107 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'balance'))  #162 (line in Coconut source)
 
-def test_pretty_class() -> None:  #110 (line in Coconut source)
-    assert prettyShow([Just(-1), nothing]) == "[Just (-1), Nothing]"  #111 (line in Coconut source)
-    assert prettyShow((1, "a", True, Left(Right(2.5)), ())) == '(1, "a", True, Left (Right 2.5), ())'  #112 (line in Coconut source)
-    assert prettyShow(Just(Account("me", -5))) == "Just (Account (-5))"  #113 (line in Coconut source)
+def test_pretty_class() -> None:  #165 (line in Coconut source)
+    assert prettyShow([Just(-1), nothing]) == "[Just (-1), Nothing]"  #166 (line in Coconut source)
+    assert (  #167 (line in Coconut source)
+        prettyShow((1, "a", True, Left(Right(2.5)), ()))  #168 (line in Coconut source)
+        == '(1, "a", True, Left (Right 2.5), ())')  #169 (line in Coconut source)
+    assert prettyShow(Just(Account("me", -5))) == "Just (Account (-5))"  #171 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pretty_class)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pretty_class)  #165 (line in Coconut source)

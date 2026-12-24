@@ -19,19 +19,65 @@ from prelude.base.do_notation import do
 from prelude.base.classes import pure
 from prelude.base.foldable import mapM, traverse
 from prelude.base.io import IO
-from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, error, maybe, nothing
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    Unit,
+    error,
+    maybe,
+    nothing,
+)
 from prelude.Brick.AttrMap import AttrMap, AttrName, attrMap, attrNameComponents
 from prelude.Control.Lens.Lens import field
-from prelude.Data.Ini.Config import IniParser, SectionParser, fieldMbOf, parseIniFile, sectionMb
+from prelude.Data.Ini.Config import (
+    IniParser,
+    SectionParser,
+    fieldMbOf,
+    parseIniFile,
+    sectionMb,
+)
 from prelude.Data.Maybe import fromMaybe
 from prelude.Data.Text.IO import readFile, writeFile
 from prelude.Graphics.Vty.Attributes import (
-    Attr, Default, KeepCurrent, MaybeDefault, SetTo, Style, blink, bold, dim, italic, reverseVideo, standout,
+    Attr,
+    Default,
+    KeepCurrent,
+    MaybeDefault,
+    SetTo,
+    Style,
+    blink,
+    bold,
+    dim,
+    italic,
+    reverseVideo,
+    standout,
     strikethrough, underline,
 )
 from prelude.Graphics.Vty.Attributes.Color import (
-    Color, Color240, ISOColor, RGBColor, black, blue, brightBlack, brightBlue, brightCyan, brightGreen, brightMagenta,
-    brightRed, brightWhite, brightYellow, cyan, green, magenta, red, rgbColor, white, yellow,
+    Color,
+    Color240,
+    ISOColor,
+    RGBColor,
+    black,
+    blue,
+    brightBlack,
+    brightBlue,
+    brightCyan,
+    brightGreen,
+    brightMagenta,
+    brightRed,
+    brightWhite,
+    brightYellow,
+    cyan,
+    green,
+    magenta,
+    red,
+    rgbColor,
+    white,
+    yellow,
 )
 from prelude.Graphics.Vty.Attributes.Color240 import color240CodeToRGB
 
@@ -113,7 +159,11 @@ def _customized(attr: Attr, custom: CustomAttr) -> Attr = attr._replace(
 )
 
 
-def applyCustomizations(default: Maybe[CustomAttr], custom: AttrName -> Maybe[CustomAttr], theme: Theme) -> Theme =
+def applyCustomizations(
+    default: Maybe[CustomAttr],
+    custom: AttrName -> Maybe[CustomAttr],
+    theme: Theme,
+) -> Theme =
     """applyCustomizations :: Maybe CustomAttr -> (AttrName -> Maybe CustomAttr) -> Theme -> Theme"""
     theme._replace(themeCustomDefaultAttr=default, themeCustomMapping=frozendict(
         (name, found.x)
@@ -162,7 +212,8 @@ def _parse_style(text: str) -> Either[str, Style]:
 
 
 def _one_style(name: str) -> Either[str, Style] = next(
-    (Right(style) for other, style in _STYLES if other.lower() == name), Left(f'Invalid style: "{name}"')
+    (Right(style) for other, style in _STYLES if other.lower() == name),
+    Left(f'Invalid style: "{name}"'),
 )
 
 
@@ -182,9 +233,15 @@ def _field_name(name: AttrName) -> str = ".".join(attrNameComponents(name))
 async def _theme(theme: Theme) -> IniParser[Theme]:
     names = list(theme.themeDefaultMapping)
     default = await sectionMb("default", _custom_attr("default"))
-    others = await sectionMb("other", mapM(name => _custom_attr(_field_name(name)), names))
+    others = await sectionMb(
+        "other", mapM(name => _custom_attr(_field_name(name)), names)
+    )
     found = dict(zip(names, fromMaybe([], others)))
-    return pure(applyCustomizations(fromMaybe(nothing, default), name => found.get(name, nothing), theme))
+    return pure(
+        applyCustomizations(
+            fromMaybe(nothing, default), name => found.get(name, nothing), theme
+        )
+    )
 
 
 def loadCustomizations(path: str, theme: Theme) -> IO[Either[str, Theme]] =
@@ -240,11 +297,17 @@ def saveCustomizations(path: str, theme: Theme) -> IO[Unit] =
 def saveTheme(path: str, theme: Theme) -> IO[Unit] =
     """saveTheme :: FilePath -> Theme -> IO () -- all of it"""
     writeFile(path, _show_section(
-        "default", _show_attr("default", fromMaybe(_as_custom(theme.themeDefaultAttr), theme.themeCustomDefaultAttr))
+        "default",
+        _show_attr(
+            "default",
+            fromMaybe(_as_custom(theme.themeDefaultAttr), theme.themeCustomDefaultAttr),
+        ),
     ) + _show_section("other", [
         line
         for name, attr in theme.themeDefaultMapping.items()
-        for line in _show_attr(_field_name(name), theme.themeCustomMapping.get(name, _as_custom(attr)))
+        for line in _show_attr(
+            _field_name(name), theme.themeCustomMapping.get(name, _as_custom(attr))
+        )
     ]))
 
 

@@ -143,7 +143,12 @@ def ringLaws(tp: Values) -> Laws =
     ringLaws :: (Ring a, Eq a, Arbitrary a, Show a) => Proxy a -> Laws
     """
     Laws("Ring", [
-        _law("Additive Inverse", "plus(negate(a), a) == zero", [tp], a => plus(_S.negate(a), a) === asTypeOf(zero, a)),
+        _law(
+            "Additive Inverse",
+            "plus(negate(a), a) == zero",
+            [tp],
+            a => plus(_S.negate(a), a) === asTypeOf(zero, a),
+        ),
     ])
 
 
@@ -195,7 +200,12 @@ def euclideanLaws(tp: Values) -> Laws =
         divided("rem", "rem(x, y) == quotRem(x, y)[1]", (x, y) => _E.rem(x, y) === _E.quotRem(x, y)[1]),
     ]) where:
         divided = (name, text, func) => (
-            _law(name + ", unless y == zero", text, [tp] * 2, (x, y) => (not _S.isZero(y)) ==> (() => func(x, y)))
+            _law(
+                name + ", unless y == zero",
+                text,
+                [tp] * 2,
+                (x, y) => (not _S.isZero(y)) ==> (() => func(x, y)),
+            )
         )
 
 
@@ -267,7 +277,12 @@ def commutativeSemigroupoidLaws(tp: Values, observe: T.Any -> T.Any = ident) -> 
     """
     Laws("Commutative Semigroupoid", [
         *semigroupoidLaws(tp, observe).lawsProperties,
-        _law("Commutative", "o(f, g) == o(g, f)", [tp] * 2, (f, g) => _comparing(observe)(o(f, g), o(g, f), f)),
+        _law(
+            "Commutative",
+            "o(f, g) == o(g, f)",
+            [tp] * 2,
+            (f, g) => _comparing(observe)(o(f, g), o(g, f), f),
+        ),
     ])
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x17d7552
+# __coconut_hash__ = 0x441418e5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Bifunctor/Clown.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -129,45 +129,60 @@ class Clown(_coconut.collections.namedtuple("Clown", ('runClown',)), Bifunctoria
         if _coconut.namedtuple_fields_use_overrides: (runClown,) = _coconut.data_field_getters(1)  #16 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
 
-    def __bimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Clown:  #21 (line in Coconut source)
-        return Clown(fmap(f, self.runClown))  #21 (line in Coconut source)
+    def __bimap__(  #21 (line in Coconut source)
+        self,  #22 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any], T.Any],  #23 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any], T.Any]) -> Clown:  #24 (line in Coconut source)
+        return Clown(fmap(f, self.runClown))  #25 (line in Coconut source)
 
 
-    @staticmethod  #23 (line in Coconut source)
-    def __bipure__(a: T.Any, b: T.Any) -> Clown:  #24 (line in Coconut source)
-        return Clown(pure(a))  #24 (line in Coconut source)
+    @staticmethod  #27 (line in Coconut source)
+    def __bipure__(a: T.Any, b: T.Any) -> Clown:  #28 (line in Coconut source)
+        return Clown(pure(a))  #28 (line in Coconut source)
 
 
-    def __biliftA2__(self, f: _coconut.typing.Callable[[T.Any, T.Any], T.Any], g: _coconut.typing.Callable[[T.Any, T.Any], T.Any], other: Clown) -> Clown:  #26 (line in Coconut source)
-        return Clown(liftA2(f, self.runClown, other.runClown))  #27 (line in Coconut source)
+    def __biliftA2__(  #30 (line in Coconut source)
+        self,  #31 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #32 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #33 (line in Coconut source)
+        other: Clown  #34 (line in Coconut source)
+        ) -> Clown:  #35 (line in Coconut source)
+        return Clown(liftA2(f, self.runClown, other.runClown))  #36 (line in Coconut source)
 
 
-    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #29 (line in Coconut source)
-        return map(Left, toList(self.runClown))  #29 (line in Coconut source)
+    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #38 (line in Coconut source)
+        return map(Left, toList(self.runClown))  #38 (line in Coconut source)
 
 
-    @_coconut_tco  #31 (line in Coconut source)
-    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #31 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(Clown, traverse(f, self.runClown))  #31 (line in Coconut source)
+    @_coconut_tco  #40 (line in Coconut source)
+    def __bitraverse__(  #40 (line in Coconut source)
+        self,  #41 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any], T.Any],  #42 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any], T.Any]  #43 (line in Coconut source)
+        ) -> T.Any:  #44 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(Clown, traverse(f, self.runClown))  #44 (line in Coconut source)
 
 # (for a Contravariant functor)
 
-    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Clown:  #34 (line in Coconut source)
-        return Clown(contramap(f, self.runClown))  #34 (line in Coconut source)
+    def __dimap__(  #47 (line in Coconut source)
+        self,  #48 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any], T.Any],  #49 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any], T.Any]) -> Clown:  #50 (line in Coconut source)
+        return Clown(contramap(f, self.runClown))  #51 (line in Coconut source)
 
 
-    def __first__(self) -> Clown:  #36 (line in Coconut source)
-        return Clown(contramap(_coconut.operator.itemgetter((0)), self.runClown))  #36 (line in Coconut source)
+    def __first__(self) -> Clown:  #53 (line in Coconut source)
+        return Clown(contramap(_coconut.operator.itemgetter((0)), self.runClown))  #53 (line in Coconut source)
 
 
-    def __second__(self) -> Clown:  #38 (line in Coconut source)
-        return Clown(contramap(_coconut.operator.itemgetter((1)), self.runClown))  #38 (line in Coconut source)
+    def __second__(self) -> Clown:  #55 (line in Coconut source)
+        return Clown(contramap(_coconut.operator.itemgetter((1)), self.runClown))  #55 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runClown',))  #38 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runClown',))  #55 (line in Coconut source)
 
-runClown = ((lambda _coconut_obj: _coconut_obj.runClown) if TYPE_CHECKING else _coconut.operator.attrgetter("runClown"))  #41 (line in Coconut source)
+runClown = ((lambda _coconut_obj: _coconut_obj.runClown) if TYPE_CHECKING else _coconut.operator.attrgetter("runClown"))  #58 (line in Coconut source)
 
 
-__all__ = ["Clown", "runClown"]  #44 (line in Coconut source)
+__all__ = ["Clown", "runClown"]  #61 (line in Coconut source)

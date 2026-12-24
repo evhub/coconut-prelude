@@ -123,7 +123,9 @@ case def ioeGetErrorType:
     case(FileExistsError()) = AlreadyExists()
     case(FileNotFoundError()) = NoSuchThing()
     case(PermissionError()) = PermissionDenied()
-    case(BrokenPipeError() or ConnectionResetError() or ConnectionAbortedError()) = ResourceVanished()
+    case(
+        BrokenPipeError() or ConnectionResetError() or ConnectionAbortedError(),
+    ) = ResourceVanished()
     case(InterruptedError()) = Interrupted()
     case(TimeoutError()) = TimeExpired()
     case(IsADirectoryError() or NotADirectoryError()) = InappropriateType()
@@ -145,7 +147,11 @@ def ioeGetErrorString(e: BaseException) -> str =
     ioeGetErrorString :: IOError -> String
     -- the description of a user error, or else the error type
     """
-    _description(e) if ioeGetErrorType(e) `isinstance` UserError else str(ioeGetErrorType(e))
+    (
+        _description(e)
+        if ioeGetErrorType(e) `isinstance` UserError
+        else str(ioeGetErrorType(e))
+    )
 
 
 def ioeGetLocation(e: BaseException) -> str =
@@ -180,9 +186,19 @@ def _make(
     filename: str?,
 ) -> OSError:
     """A new IOError, of the OSError class that matches t."""
-    cls = _UserIOError if t `isinstance` UserError else _EOFIOError if t `isinstance` EOF else OSError
+    cls = (
+        _UserIOError
+        if t `isinstance` UserError
+        else _EOFIOError
+        if t `isinstance` EOF
+        else OSError
+    )
     code = _errnos.get(type(t).__name__) if cls is OSError else None
-    err = cls(code, description, filename) if code is not None or filename is not None else cls(description)
+    err = (
+        cls(code, description, filename)
+        if code is not None or filename is not None
+        else cls(description)
+    )
     vars(err).update(ioe_type=t, ioe_location=location, ioe_handle=handle)  # NOQA (initializing a new exception)
     return err
 
@@ -197,7 +213,12 @@ def _closed_error(location: str, handle: T.Any) -> OSError =
     _make(IllegalOperation(), location, "handle is closed", handle, None)
 
 
-def mkIOError(t: IOErrorType, location: str, handle: Maybe[T.Any], filename: Maybe[str]) -> OSError =
+def mkIOError(
+    t: IOErrorType,
+    location: str,
+    handle: Maybe[T.Any],
+    filename: Maybe[str],
+) -> OSError =
     """
     mkIOError :: IOErrorType -> String -> Maybe Handle -> Maybe FilePath -> IOError
     -- e.g. mkIOError(doesNotExistErrorType, "loadConfig", nothing, Just("app.cfg"))
@@ -252,7 +273,12 @@ def ioeSetFileName(e: BaseException, filename: str) -> OSError =
     _rebuilt(e, filename=filename)
 
 
-def annotateIOError(e: BaseException, location: str, handle: Maybe[T.Any], filename: Maybe[str]) -> OSError =
+def annotateIOError(
+    e: BaseException,
+    location: str,
+    handle: Maybe[T.Any],
+    filename: Maybe[str],
+) -> OSError =
     """
     annotateIOError :: IOError -> String -> Maybe Handle -> Maybe FilePath -> IOError
     -- sets the location, and the handle and file name if e has none
@@ -269,7 +295,9 @@ def _show_ioerror(e: BaseException) -> str =
     """IOErrors are shown as in GHC: "file: location: error type (description)"."""
     "".join([
         f"{name}: " if (name := _from_maybe(ioeGetFileName(e))) is not None
-        else f"{getattr(handle, 'name', handle)}: " if (handle := _from_maybe(ioeGetHandle(e))) is not None
+        else f"{getattr(handle, 'name', handle)}: " if (
+            handle := _from_maybe(ioeGetHandle(e))
+        ) is not None
         else "",
         f"{loc}: " if (loc := ioeGetLocation(e)) else "",
         str(ioeGetErrorType(e)),

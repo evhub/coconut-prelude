@@ -4,7 +4,20 @@ import typing as T
 
 import pytest
 
-from prelude import IO, Just, Left, Right, do, mappend, mempty, nothing, pure, seqM, unIO, bind
+from prelude import (
+    IO,
+    Just,
+    Left,
+    Right,
+    do,
+    mappend,
+    mempty,
+    nothing,
+    pure,
+    seqM,
+    unIO,
+    bind,
+)
 from prelude.base.classes import asTypeOf
 from prelude.Control.Concurrent import killThread, forkIO, threadDelay
 from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
@@ -28,14 +41,24 @@ def test_policies() -> None:
     assert delays(R.exponentialBackoff(10)) == [10, 20, 40, 80, 160]
     assert delays(R.fibonacciBackoff(10), 6) == [10, 10, 20, 30, 50, 80, 130]
     assert delays(limitRetries(2)) == [0, 0, None, None, None]
-    assert delays(R.exponentialBackoff(10) `mappend` limitRetries(3)) == [10, 20, 40, None, None]
+    assert delays(R.exponentialBackoff(10) `mappend` limitRetries(3)) == [
+        10, 20, 40, None, None
+    ]
     assert delays(mempty `mappend` constantDelay(3)) == [3] * 5
     assert delays(R.capDelay(50, R.exponentialBackoff(10))) == [10, 20, 40, 50, 50]
-    assert delays(R.limitRetriesByDelay(40, R.exponentialBackoff(10))) == [10, 20, None, None, None]
-    assert delays(R.limitRetriesByCumulativeDelay(35, constantDelay(10))) == [10, 10, 10, None, None]
-    assert all(b <= d <= 2 * b for b, d in zip([5, 10, 20], delays(R.fullJitterBackoff(10))))
+    assert delays(R.limitRetriesByDelay(40, R.exponentialBackoff(10))) == [
+        10, 20, None, None, None
+    ]
+    assert delays(R.limitRetriesByCumulativeDelay(35, constantDelay(10))) == [
+        10, 10, 10, None, None
+    ]
+    assert all(
+        b <= d <= 2 * b for b, d in zip([5, 10, 20], delays(R.fullJitterBackoff(10)))
+    )
     assert delays(R.exponentialBackoff(10), 200)[-1] == 2**63 - 1
-    assert R.applyPolicy(constantDelay(7), RetryStatus(1, 7, Just(7))) == pure(Just(RetryStatus(2, 14, Just(7))))
+    assert R.applyPolicy(constantDelay(7), RetryStatus(1, 7, Just(7))) == pure(
+        Just(RetryStatus(2, 14, Just(7)))
+    )
     assert R.simulatePolicy(1, R.natTransformRetryPolicy(m => asTypeOf(m, Identity(None)), limitRetries(1))) == Identity(
         [(0, Just(0)), (1, nothing)]
     )
@@ -43,14 +66,20 @@ def test_policies() -> None:
 
 def test_lenses() -> None:
     assert view(R.rsIterNumberL, R.defaultRetryStatus) == 0
-    assert over(R.rsCumulativeDelayL, (.+3), R.defaultRetryStatus) == RetryStatus(0, 3, nothing)
+    assert over(R.rsCumulativeDelayL, (.+3), R.defaultRetryStatus) == RetryStatus(
+        0, 3, nothing
+    )
 
 
 @do
 async def counted(run: (() -> IO[int]) -> IO[T.Any]) -> IO[(int; T.Any)]:
     """How many times run called the action it was given, and its result, or its exception."""
     ref: IORef[int] = await newIORef(0)
-    result = await IO(() => raised_or(() => unIO(run(() => atomicModifyIORef_(ref, n => (n + 1, n + 1))))))
+    result = await IO(
+        () => raised_or(
+            () => unIO(run(() => atomicModifyIORef_(ref, n => (n + 1, n + 1))))
+        )
+    )
     times: int = await readIORef(ref)
     return pure((times, result))
 
@@ -68,27 +97,53 @@ def failing(tries: int, exc: BaseException, action: () -> IO[int]) -> IO[int] =
 
 def test_retrying() -> None:
     until = k => (_, n) => pure(n < k)
-    assert unIO(counted(act => R.retrying(limitRetries(5), until(3), _ => act()))) == (3, 3)
-    assert unIO(counted(act => R.retrying(limitRetries(5), until(100), _ => act()))) == (6, 6)
+    assert unIO(counted(act => R.retrying(limitRetries(5), until(3), _ => act()))) == (
+        3, 3
+    )
+    assert unIO(counted(act => R.retrying(limitRetries(5), until(100), _ => act()))) == (
+        6, 6
+    )
     dynamic = (_, n) => pure(R.ConsultPolicyOverrideDelay(1) if n < 3 else R.DontRetry())
     # (the policy's own delay would be far too long)
-    assert unIO(counted(act => R.retryingDynamic(constantDelay(10**10), dynamic, _ => act()))) == (3, 3)
-    statuses = R.retrying(constantDelay(1) `mappend` limitRetries(2), (_, _s) => pure(True), pure)
+    assert (
+        unIO(
+            counted(act => R.retryingDynamic(constantDelay(10**10), dynamic, _ => act()))
+        )
+        == (3, 3)
+    )
+    statuses = R.retrying(
+        constantDelay(1) `mappend` limitRetries(2), (_, _s) => pure(True), pure
+    )
     assert unIO(statuses) == RetryStatus(2, 2, Just(1))
 
 
 def test_recovering() -> None:
     on_value_errors = [_ => Handler(def (_: ValueError) => pure(True))]
     five = limitRetries(5)
-    assert unIO(counted(act => R.recovering(five, on_value_errors, _ => failing(3, ValueError(), act)))) == (3, 3)
+    assert (
+        unIO(
+            counted(
+                act => R.recovering(
+                    five, on_value_errors, _ => failing(3, ValueError(), act)
+                )
+            )
+        )
+        == (3, 3)
+    )
     assert unIO(counted(act => R.recovering(five, on_value_errors, _ => failing(9, ValueError(), act)))) == (
         6, "ValueError"
     )
     assert unIO(counted(act => R.recovering(five, on_value_errors, _ => failing(3, KeyError(), act)))) == (
         1, "KeyError"
     )
-    assert unIO(counted(act => R.recoverAll(five, _ => failing(3, KeyError(), act)))) == (3, 3)
-    assert unIO(counted(act => R.recoverAll(five, _ => failing(9, KeyError(), act)))) == (6, "KeyError")
+    assert (
+        unIO(counted(act => R.recoverAll(five, _ => failing(3, KeyError(), act))))
+        == (3, 3)
+    )
+    assert (
+        unIO(counted(act => R.recoverAll(five, _ => failing(9, KeyError(), act))))
+        == (6, "KeyError")
+    )
 
 
 def test_a_thread_that_retries_forever_can_be_killed() -> None:
@@ -97,7 +152,9 @@ def test_a_thread_that_retries_forever_can_be_killed() -> None:
         done = await newEmptyMVar
         ready = await newEmptyMVar
         tid = await forkIO(
-            R.recoverAll(constantDelay(100), _ => putMVar(ready, ()) `seqM` throwIO(ValueError()))
+            R.recoverAll(
+                constantDelay(100), _ => putMVar(ready, ()) `seqM` throwIO(ValueError())
+            )
         )
         await takeMVar(ready)
         await takeMVar(ready)
@@ -111,7 +168,9 @@ def test_a_thread_that_retries_forever_can_be_killed() -> None:
 
 def test_other_monads() -> None:
     # (its state survives the retries that a result asked for)
-    counting = R.retrying(limitRetries(9), (_, n) => pure(n < 4), _ => modify((.+1)) `seqM` get)
+    counting = R.retrying(
+        limitRetries(9), (_, n) => pure(n < 4), _ => modify((.+1)) `seqM` get
+    )
     assert unIO(evalStateT(counting, 0)) == 4
     fails = R.retryOnError(limitRetries(3), (_, err) => pure(err == "again"), s => throwError(
         "again" if s.rsIterNumber < 2 else "enough"
@@ -130,11 +189,26 @@ def test_stepping() -> None:
     async def go() -> IO[T.Any]:
         scheduled: IORef[T.Any] = await newIORef(None)
         schedule = status => atomicModifyIORef_(scheduled, _ => (status, ()))
-        fine = await R.stepping(limitRetries(1), on_any, schedule, _ => pure(5), R.defaultRetryStatus)
-        failed = await R.stepping(limitRetries(1), on_any, schedule, _ => throwIO(KeyError()), R.defaultRetryStatus)
+        fine = await R.stepping(
+            limitRetries(1), on_any, schedule, _ => pure(5), R.defaultRetryStatus
+        )
+        failed = await R.stepping(
+            limitRetries(1),
+            on_any,
+            schedule,
+            _ => throwIO(KeyError()),
+            R.defaultRetryStatus,
+        )
         later: RetryStatus = await readIORef(scheduled)
         return pure(
-            (fine, failed, later, R.stepping(limitRetries(1), on_any, schedule, _ => throwIO(KeyError()), later))
+            (
+                fine,
+                failed,
+                later,
+                R.stepping(
+                    limitRetries(1), on_any, schedule, _ => throwIO(KeyError()), later
+                ),
+            )
         )
 
     fine, failed, later, last = unIO(go())
@@ -155,13 +229,26 @@ def test_reports(capsys: T.Any) -> None:
             log, old => ([*old, R.defaultLogMsg(retry, e, status)], ())
         ))
         failing_twice = s => throwIO(ValueError("oops" if s.rsIterNumber < 1 else "bad"))
-        await IO(() => raised(() => unIO(R.recovering(limitRetries(5), [handler], failing_twice))))
+        await IO(
+            () => raised(
+                () => unIO(R.recovering(limitRetries(5), [handler], failing_twice))
+            )
+        )
         return readIORef(log)
 
-    assert unIO(go()) == ["[retry:0] Encountered oops. Retrying.", "[retry:1] Encountered bad. Crashing."]
+    assert unIO(go()) == [
+        "[retry:0] Encountered oops. Retrying.", "[retry:1] Encountered bad. Crashing."
+    ]
 
 
 def test_long_retries_dont_overflow_the_stack() -> None:
-    assert unIO(R.retrying(limitRetries(5000), (_, _s) => pure(True), s => pure(s.rsIterNumber))) == 5000
+    assert (
+        unIO(
+            R.retrying(
+                limitRetries(5000), (_, _s) => pure(True), s => pure(s.rsIterNumber)
+            )
+        )
+        == 5000
+    )
     with pytest.raises(ValueError):
         unIO(R.recoverAll(limitRetries(3000), _ => throwIO(ValueError())))

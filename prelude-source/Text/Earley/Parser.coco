@@ -7,7 +7,15 @@ import typing as T
 
 from prelude.base.types import Just
 from prelude.Text.Earley.Grammar import Grammar, Prod, runGrammar
-from prelude.Text.Earley.Internal import State, Table, madeOf, position as _position, resultsOf, startOf, tableOf
+from prelude.Text.Earley.Internal import (
+    State,
+    Table,
+    madeOf,
+    position as _position,
+    resultsOf,
+    startOf,
+    tableOf,
+)
 
 
 data Report[E, I](position: int, expected: T.List[E], unconsumed: I):
@@ -27,7 +35,12 @@ union Result[A]:
     --  after these, since finding them can take long
     """
     data Ended(ending: Report)
-    data Parsed(results: () -> T.List[A], position: int, rest: () -> T.Any, next: () -> Result[A])
+    data Parsed(
+        results: () -> T.List[A],
+        position: int,
+        rest: () -> T.Any,
+        next: () -> Result[A],
+    )
 
 
 type Parser[A] = T.Any -> Result[A]
@@ -60,14 +73,22 @@ def parser[A](grammar: Grammar[Prod[A]] | Prod[A]) -> Parser[A]:
     return parse
 
 
-def _parsed(table: Table, inp: T.Any, tokens: T.Iterator[T.Any], states: T.List[State], at: int) -> Result:
+def _parsed(
+    table: Table,
+    inp: T.Any,
+    tokens: T.Iterator[T.Any],
+    states: T.List[State],
+    at: int,
+) -> Result:
     """The results from a position on, given the states and tokens that are left there."""
     here = _position(table, _look$(list(tokens$[:1])), ident, states)
     rest = () => inp[at:] if inp `isinstance` T.Sequence else inp$[at:]
 
     def after() -> Result:
         if not here.later:
-            return Ended(Report(at, reduce(_with_name, reversed(here.names), []), rest()))
+            return Ended(
+                Report(at, reduce(_with_name, reversed(here.names), []), rest())
+            )
         return _parsed(table, inp, tokens, here.later, at + 1)
 
     if here.done:
@@ -110,7 +131,9 @@ def fullParses[A](parse: Parser[A], inp: T.Any) -> (T.List[A]; Report):
     """
     found, ending = _all_results(parse(inp), None)
     # (only the last ones can be for all of it)
-    return (found[-1].results() if found and not list(found[-1].rest()$[:1]) else [], ending)
+    return (
+        found[-1].results() if found and not list(found[-1].rest()$[:1]) else [], ending
+    )
 
 
 def report(parse: Parser[T.Any], inp: T.Any) -> Report =

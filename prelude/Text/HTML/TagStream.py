@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x48dbe045
+# __coconut_hash__ = 0xf1fdcbb4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/HTML/TagStream.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -268,194 +268,209 @@ else:  #19 (line in Coconut source)
     _coconut_union_Token.__union__ = _coconut_union_Token  #19 (line in Coconut source)
     Token = _coconut_union_Token  #19 (line in Coconut source)
 
-_entity = _re.compile("&(#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*)(;|(?![=A-Za-z0-9]))")  #40 (line in Coconut source)
+_entity = _re.compile(  #40 (line in Coconut source)
+    "&(#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*)(;|(?![=A-Za-z0-9]))")  #41 (line in Coconut source)
 
 
-@_coconut_tco  #43 (line in Coconut source)
-def _decode_entity(found: _re.Match[str]) -> str:  #43 (line in Coconut source)
+@_coconut_tco  #45 (line in Coconut source)
+def _decode_entity(found: _re.Match[str]) -> str:  #45 (line in Coconut source)
 # (the entities that can go without a ; are in html5 without it as well)
-    if found[1].startswith("#"):  #45 (line in Coconut source)
-        return _coconut_tail_call_of(_html.unescape)(found[0])  #45 (line in Coconut source)
-    return _coconut_tail_call_of(_entities.html5.get)(found[1] + found[2], found[0])  #45 (line in Coconut source)
+    if found[1].startswith("#"):  #49 (line in Coconut source)
+        return _coconut_tail_call_of(_html.unescape)(found[0])  #48 (line in Coconut source)
+    return _coconut_tail_call_of(_entities.html5.get)(found[1] + found[2], found[0])  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decode_entity)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decode_entity)  #45 (line in Coconut source)
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def _decode(text: str) -> str:  #48 (line in Coconut source)
-    if "&" in text:  #48 (line in Coconut source)
-        return _coconut_tail_call_of(_entity.sub)(_decode_entity, text)  #48 (line in Coconut source)
-    return text  #48 (line in Coconut source)
+@_coconut_tco  #54 (line in Coconut source)
+def _decode(text: str) -> str:  #54 (line in Coconut source)
+    if "&" in text:  #55 (line in Coconut source)
+        return _coconut_tail_call_of(_entity.sub)(_decode_entity, text)  #55 (line in Coconut source)
+    return text  #55 (line in Coconut source)
 
 
 # Tokens:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decode)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decode)  #54 (line in Coconut source)
 
 
-_quoted = r"""(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')"""  #54 (line in Coconut source)
-_attribute = _re.compile(  #55 (line in Coconut source)
-    fr"""\s*(?!/?>)(?:{_quoted}|([^\s>"'][^/>=\s]*))(?:\s*=\s*(?:{_quoted}|(?!["'])([^>\s]*))|(?!\s*=))""", _re.DOTALL)  #56 (line in Coconut source)
-_name = _re.compile(r"<([^<>/\s]*)")  #58 (line in Coconut source)
-_tag_end = _re.compile(r"\s*(/?)>")  #59 (line in Coconut source)
-_close = _re.compile("</([^>]*)>")  #60 (line in Coconut source)
-_comment = _re.compile("<!--(.*?)-->", _re.DOTALL)  #61 (line in Coconut source)
-_special = _re.compile(r"<!([^\s>-][^>\s]*)\s*([^>]*)>")  #62 (line in Coconut source)
+_quoted = r"""(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')"""  #62 (line in Coconut source)
+_attribute = _re.compile(  #63 (line in Coconut source)
+    fr"""\s*(?!/?>)(?:{_quoted}|([^\s>"'][^/>=\s]*))(?:\s*=\s*(?:{_quoted}|(?!["'])([^>\s]*))|(?!\s*=))""",  #64 (line in Coconut source)
+    _re.DOTALL)  #65 (line in Coconut source)
+_name = _re.compile(r"<([^<>/\s]*)")  #67 (line in Coconut source)
+_tag_end = _re.compile(r"\s*(/?)>")  #68 (line in Coconut source)
+_close = _re.compile("</([^>]*)>")  #69 (line in Coconut source)
+_comment = _re.compile("<!--(.*?)-->", _re.DOTALL)  #70 (line in Coconut source)
+_special = _re.compile(r"<!([^\s>-][^>\s]*)\s*([^>]*)>")  #71 (line in Coconut source)
 
 # (everything in these up to their end tag is text, without entities)
-_raw_ends = {name: _re.compile(fr"</{name}\s*>", _re.IGNORECASE) for name in ("script", "style")}  #65 (line in Coconut source)
+_raw_ends = {  #74 (line in Coconut source)
+    name: _re.compile(fr"</{name}\s*>", _re.IGNORECASE) for name in ("script", "style")}  #75 (line in Coconut source)
 
 
-def _tokenize(unread: str, chunk: _coconut.typing.Optional[str]) -> (_coconut.typing.Tuple[str, _coconut.typing.Iterable[Token]]):  #68 (line in Coconut source)
-    """The tokens that are complete, or everything if there isn't any more."""  #69 (line in Coconut source)
-    text = unread + (chunk or "")  #70 (line in Coconut source)
-    at, found = _tokens_from(text, chunk is None, 0, ())  #71 (line in Coconut source)
-    return (text[at:], reversed(list(unfold(lambda cell: cell or None, found))))  #72 (line in Coconut source)
+def _tokenize(unread: str, chunk: _coconut.typing.Optional[str]) -> (_coconut.typing.Tuple[str, _coconut.typing.Iterable[Token]]):  #79 (line in Coconut source)
+    """The tokens that are complete, or everything if there isn't any more."""  #80 (line in Coconut source)
+    text = unread + (chunk or "")  #81 (line in Coconut source)
+    at, found = _tokens_from(text, chunk is None, 0, ())  #82 (line in Coconut source)
+    return (text[at:], reversed(list(unfold(lambda cell: cell or None, found))))  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tokenize)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tokenize)  #79 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def _tokens_from(text: str, ended: bool, at: int, found: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #75 (line in Coconut source)
-    """Where the first token that isn't complete begins, and those before that, last first."""  #76 (line in Coconut source)
-    while True:  #75 (line in Coconut source)
-        if at == len(text):  #77 (line in Coconut source)
-            return (at, found)  #78 (line in Coconut source)
-        token, after = _token_at(text, ended, at)  #79 (line in Coconut source)
-        if token is None:  #80 (line in Coconut source)
-            return (at, found)  #81 (line in Coconut source)
-        if (isinstance)(token, TagOpen) and not token.closed and token.name.lower() in _raw_ends:  #82 (line in Coconut source)
-            end = _raw_ends[token.name.lower()].search(text, after)  #83 (line in Coconut source)
-            if end is None and not ended:  #84 (line in Coconut source)
-                return (at, found)  #85 (line in Coconut source)
-            inside, next_at = (text[after:], len(text)) if end is None else (text[after:end.start()], end.end())  #86 (line in Coconut source)
-            with_text = (Text(inside), (token, found)) if inside else (token, found)  #87 (line in Coconut source)
-            try:  #88 (line in Coconut source)
-                _coconut_tre_check_0 = _tokens_from is _coconut_recursive_func_0  #88 (line in Coconut source)
-            except _coconut.NameError:  #88 (line in Coconut source)
-                _coconut_tre_check_0 = False  #88 (line in Coconut source)
-            if _coconut_tre_check_0:  #88 (line in Coconut source)
-                (text, ended, at, found,) = (text, ended, next_at, (TagClose(token.name), with_text),)  #88 (line in Coconut source)
-                continue  #88 (line in Coconut source)
-            else:  #88 (line in Coconut source)
-                return _coconut_tail_call_of(_tokens_from)(text, ended, next_at, (TagClose(token.name), with_text))  #88 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def _tokens_from(text: str, ended: bool, at: int, found: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #86 (line in Coconut source)
+    """Where the first token that isn't complete begins, and those before that, last first."""  #87 (line in Coconut source)
+    while True:  #86 (line in Coconut source)
+        if at == len(text):  #88 (line in Coconut source)
+            return (at, found)  #89 (line in Coconut source)
+        token, after = _token_at(text, ended, at)  #90 (line in Coconut source)
+        if token is None:  #91 (line in Coconut source)
+            return (at, found)  #92 (line in Coconut source)
+        if (  #93 (line in Coconut source)
+            (isinstance)(token, TagOpen)  #94 (line in Coconut source)
+            and not token.closed  #95 (line in Coconut source)
+            and token.name.lower() in _raw_ends):  #96 (line in Coconut source)
+            end = _raw_ends[token.name.lower()].search(text, after)  #98 (line in Coconut source)
+            if end is None and not ended:  #99 (line in Coconut source)
+                return (at, found)  #100 (line in Coconut source)
+            inside, next_at = (  #101 (line in Coconut source)
+                (text[after:], len(text))  #102 (line in Coconut source)
+                if end is None  #103 (line in Coconut source)
+                else (text[after:end.start()], end.end()))  #104 (line in Coconut source)
+            with_text = (Text(inside), (token, found)) if inside else (token, found)  #106 (line in Coconut source)
+            try:  #107 (line in Coconut source)
+                _coconut_tre_check_0 = _tokens_from is _coconut_recursive_func_0  #107 (line in Coconut source)
+            except _coconut.NameError:  #107 (line in Coconut source)
+                _coconut_tre_check_0 = False  #107 (line in Coconut source)
+            if _coconut_tre_check_0:  #107 (line in Coconut source)
+                (text, ended, at, found,) = (text, ended, next_at, (TagClose(token.name), with_text),)  #107 (line in Coconut source)
+                continue  #107 (line in Coconut source)
+            else:  #107 (line in Coconut source)
+                return _coconut_tail_call_of(_tokens_from)(text, ended, next_at, (TagClose(token.name), with_text))  #107 (line in Coconut source)
 
-        try:  #89 (line in Coconut source)
-            _coconut_tre_check_0 = _tokens_from is _coconut_recursive_func_0  #89 (line in Coconut source)
-        except _coconut.NameError:  #89 (line in Coconut source)
-            _coconut_tre_check_0 = False  #89 (line in Coconut source)
-        if _coconut_tre_check_0:  #89 (line in Coconut source)
-            (text, ended, at, found,) = (text, ended, after, (token, found),)  #89 (line in Coconut source)
-            continue  #89 (line in Coconut source)
-        else:  #89 (line in Coconut source)
-            return _coconut_tail_call_of(_tokens_from)(text, ended, after, (token, found))  #89 (line in Coconut source)
-        return None  #75 (line in Coconut source)
-
-
-_coconut_recursive_func_0 = _tokens_from  #75 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tokens_from)  #75 (line in Coconut source)
-
-
-def _token_at(text: str, ended: bool, at: int) -> (_coconut.typing.Tuple[_coconut.typing.Optional[Token], int]):  #92 (line in Coconut source)
-    if text[at] != "<":  #93 (line in Coconut source)
-        end = text.find("<", at)  #94 (line in Coconut source)
-        return (  #95 (line in Coconut source)
-            (Text(_decode(text[at:end])), end) if end != -1  #96 (line in Coconut source)
-            else (Text(_decode(text[at:])), len(text)) if ended  #97 (line in Coconut source)
-            else (None, at))  #98 (line in Coconut source)
-    token, after = (  #100 (line in Coconut source)
-        _simple(_close, lambda name: TagClose(name.strip()), text, at) if text.startswith("</", at)  #101 (line in Coconut source)
-        else _simple(_comment, Comment, text, at) if text.startswith("<!--", at)  #102 (line in Coconut source)
-        else _simple(_special, Special, text, at) if text.startswith("<!", at)  #103 (line in Coconut source)
-        else _tag(text, at))  #104 (line in Coconut source)
-    return (Incomplete(text[at:]), len(text)) if token is None and ended else (token, after)  #106 (line in Coconut source)
+        try:  #108 (line in Coconut source)
+            _coconut_tre_check_0 = _tokens_from is _coconut_recursive_func_0  #108 (line in Coconut source)
+        except _coconut.NameError:  #108 (line in Coconut source)
+            _coconut_tre_check_0 = False  #108 (line in Coconut source)
+        if _coconut_tre_check_0:  #108 (line in Coconut source)
+            (text, ended, at, found,) = (text, ended, after, (token, found),)  #108 (line in Coconut source)
+            continue  #108 (line in Coconut source)
+        else:  #108 (line in Coconut source)
+            return _coconut_tail_call_of(_tokens_from)(text, ended, after, (token, found))  #108 (line in Coconut source)
+        return None  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_token_at)  #92 (line in Coconut source)
+_coconut_recursive_func_0 = _tokens_from  #86 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tokens_from)  #86 (line in Coconut source)
 
 
-def _simple(pattern: _re.Pattern[str], make: _coconut.typing.Callable[..., Token], text: str, at: int) -> (_coconut.typing.Tuple[_coconut.typing.Optional[Token], int]):  #109 (line in Coconut source)
-    found = pattern.match(text, at)  #110 (line in Coconut source)
-    return (None, at) if found is None else (make(*found.groups()), found.end())  #111 (line in Coconut source)
+def _token_at(text: str, ended: bool, at: int) -> (_coconut.typing.Tuple[_coconut.typing.Optional[Token], int]):  #111 (line in Coconut source)
+    if text[at] != "<":  #112 (line in Coconut source)
+        end = text.find("<", at)  #113 (line in Coconut source)
+        return (  #114 (line in Coconut source)
+            (Text(_decode(text[at:end])), end) if end != -1  #115 (line in Coconut source)
+            else (Text(_decode(text[at:])), len(text)) if ended  #116 (line in Coconut source)
+            else (None, at))  #117 (line in Coconut source)
+    token, after = (  #119 (line in Coconut source)
+        _simple(_close, lambda name: TagClose(name.strip()), text, at)  #120 (line in Coconut source)
+        if text.startswith("</", at)  #121 (line in Coconut source)
+        else _simple(_comment, Comment, text, at) if text.startswith("<!--", at)  #122 (line in Coconut source)
+        else _simple(_special, Special, text, at) if text.startswith("<!", at)  #123 (line in Coconut source)
+        else _tag(text, at))  #124 (line in Coconut source)
+    return (  #126 (line in Coconut source)
+        (Incomplete(text[at:]), len(text)) if token is None and ended else (token, after))  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_simple)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_token_at)  #111 (line in Coconut source)
 
 
-def _tag(text: str, at: int) -> (_coconut.typing.Tuple[_coconut.typing.Optional[Token], int]):  #114 (line in Coconut source)
-    name = _name.match(text, at)  #115 (line in Coconut source)
-    assert name is not None, _coconut_assert_msg('name is not None', 'name', name)  #116 (line in Coconut source)
-    attributes, end = _attributes(text, name.end(), {})  #117 (line in Coconut source)
-    return (None, at) if end is None else (TagOpen(name[1], attributes, end[1] == "/"), end.end())  #118 (line in Coconut source)
+def _simple(pattern: _re.Pattern[str], make: _coconut.typing.Callable[..., Token], text: str, at: int) -> (_coconut.typing.Tuple[_coconut.typing.Optional[Token], int]):  #131 (line in Coconut source)
+    found = pattern.match(text, at)  #132 (line in Coconut source)
+    return (None, at) if found is None else (make(*found.groups()), found.end())  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tag)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_simple)  #131 (line in Coconut source)
 
 
-@_coconut_tco  #121 (line in Coconut source)
-def _attributes(text: str, at: int, found: T.Dict[str, str]) -> (_coconut.typing.Tuple[T.Dict[str, str], _coconut.typing.Optional[_re.Match[str]]]):  #121 (line in Coconut source)
-    """A tag's attributes, and its end, if it has one."""  #122 (line in Coconut source)
-    while True:  #121 (line in Coconut source)
-        attribute = _attribute.match(text, at)  #123 (line in Coconut source)
-        if attribute is None:  #124 (line in Coconut source)
-            return (found, _tag_end.match(text, at))  #125 (line in Coconut source)
-        double, single, plain, double_value, single_value, value = attribute.groups()  #126 (line in Coconut source)
-        key = _unescaped(double, single) if plain is None else plain  #127 (line in Coconut source)
-        value_text = _unescaped(double_value, single_value) if value is None else value  #128 (line in Coconut source)
+def _tag(text: str, at: int) -> (_coconut.typing.Tuple[_coconut.typing.Optional[Token], int]):  #136 (line in Coconut source)
+    name = _name.match(text, at)  #137 (line in Coconut source)
+    assert name is not None, _coconut_assert_msg('name is not None', 'name', name)  #138 (line in Coconut source)
+    attributes, end = _attributes(text, name.end(), {})  #139 (line in Coconut source)
+    return (  #140 (line in Coconut source)
+        (None, at)  #141 (line in Coconut source)
+        if end is None  #142 (line in Coconut source)
+        else (TagOpen(name[1], attributes, end[1] == "/"), end.end()))  #143 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tag)  #136 (line in Coconut source)
+
+
+@_coconut_tco  #147 (line in Coconut source)
+def _attributes(text: str, at: int, found: T.Dict[str, str]) -> (_coconut.typing.Tuple[T.Dict[str, str], _coconut.typing.Optional[_re.Match[str]]]):  #147 (line in Coconut source)
+    """A tag's attributes, and its end, if it has one."""  #148 (line in Coconut source)
+    while True:  #147 (line in Coconut source)
+        attribute = _attribute.match(text, at)  #149 (line in Coconut source)
+        if attribute is None:  #150 (line in Coconut source)
+            return (found, _tag_end.match(text, at))  #151 (line in Coconut source)
+        double, single, plain, double_value, single_value, value = attribute.groups()  #152 (line in Coconut source)
+        key = _unescaped(double, single) if plain is None else plain  #153 (line in Coconut source)
+        value_text = _unescaped(double_value, single_value) if value is None else value  #154 (line in Coconut source)
 # (of attributes with the same name, the first one counts)
-        try:  #130 (line in Coconut source)
-            _coconut_tre_check_0 = _attributes is _coconut_recursive_func_1  #130 (line in Coconut source)
-        except _coconut.NameError:  #130 (line in Coconut source)
-            _coconut_tre_check_0 = False  #130 (line in Coconut source)
-        if _coconut_tre_check_0:  #130 (line in Coconut source)
-            (text, at, found,) = (text, attribute.end(), {key: _decode(value_text)} | found,)  #130 (line in Coconut source)
-            continue  #130 (line in Coconut source)
-        else:  #130 (line in Coconut source)
-            return _coconut_tail_call_of(_attributes)(text, attribute.end(), {key: _decode(value_text)} | found)  #130 (line in Coconut source)
-        return None  #121 (line in Coconut source)
+        try:  #156 (line in Coconut source)
+            _coconut_tre_check_0 = _attributes is _coconut_recursive_func_1  #156 (line in Coconut source)
+        except _coconut.NameError:  #156 (line in Coconut source)
+            _coconut_tre_check_0 = False  #156 (line in Coconut source)
+        if _coconut_tre_check_0:  #156 (line in Coconut source)
+            (text, at, found,) = (text, attribute.end(), {key: _decode(value_text)} | found,)  #156 (line in Coconut source)
+            continue  #156 (line in Coconut source)
+        else:  #156 (line in Coconut source)
+            return _coconut_tail_call_of(_attributes)(text, attribute.end(), {key: _decode(value_text)} | found)  #156 (line in Coconut source)
+        return None  #147 (line in Coconut source)
 
 
-_coconut_recursive_func_1 = _attributes  #121 (line in Coconut source)
+_coconut_recursive_func_1 = _attributes  #147 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attributes)  #121 (line in Coconut source)
-
-
-@_coconut_tco  #133 (line in Coconut source)
-def _unescaped(double: _coconut.typing.Optional[str], single: _coconut.typing.Optional[str]) -> str:  #133 (line in Coconut source)
-    return _coconut_tail_call_of(_re.sub)(r"\\(.)", r"\1", double or single or "", flags=_re.DOTALL)  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attributes)  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unescaped)  #133 (line in Coconut source)
+@_coconut_tco  #159 (line in Coconut source)
+def _unescaped(double: _coconut.typing.Optional[str], single: _coconut.typing.Optional[str]) -> str:  #159 (line in Coconut source)
+    return _coconut_tail_call_of(_re.sub)(  #159 (line in Coconut source)
+        r"\\(.)", r"\1", double or single or "", flags=_re.DOTALL)  #160 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def tokens(text: str) -> _coconut.typing.Iterable[Token]:  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unescaped)  #159 (line in Coconut source)
+
+
+@_coconut_tco  #164 (line in Coconut source)
+def tokens(text: str) -> _coconut.typing.Iterable[Token]:  #164 (line in Coconut source)
     """
     tokens :: Text -> [Token]
     -- (not in Haskell's) of HTML that's all there
-    """  #140 (line in Coconut source)
-    return _coconut_tail_call_of(_transduce)(_tokenize, "", [text,])  #141 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    return _coconut_tail_call_of(_transduce)(_tokenize, "", [text,])  #169 (line in Coconut source)
 
 
 #: tokenStream :: Monad m => ConduitT Text Token m ()
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tokens)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tokens)  #164 (line in Coconut source)
 
 
-tokenStream: Conduit[str, Token] = _stepping(_tokenize, "")  #145 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #145 (line in Coconut source)
+tokenStream: Conduit[str, Token] = _stepping(_tokenize, "")  #173 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #173 (line in Coconut source)
 
 
-__all__ = [  #148 (line in Coconut source)
-    "Token",  #149 (line in Coconut source)
-    "tokens",  #150 (line in Coconut source)
-    "tokenStream",  #151 (line in Coconut source)
-    "TagOpen",  #152 (line in Coconut source)
-    "TagClose",  #153 (line in Coconut source)
-    "Text",  #154 (line in Coconut source)
-    "Comment",  #155 (line in Coconut source)
-    "Special",  #156 (line in Coconut source)
-    "Incomplete"]  #157 (line in Coconut source)
+__all__ = [  #176 (line in Coconut source)
+    "Token",  #177 (line in Coconut source)
+    "tokens",  #178 (line in Coconut source)
+    "tokenStream",  #179 (line in Coconut source)
+    "TagOpen",  #180 (line in Coconut source)
+    "TagClose",  #181 (line in Coconut source)
+    "Text",  #182 (line in Coconut source)
+    "Comment",  #183 (line in Coconut source)
+    "Special",  #184 (line in Coconut source)
+    "Incomplete"]  #185 (line in Coconut source)

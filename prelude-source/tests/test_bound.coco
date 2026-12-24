@@ -93,8 +93,18 @@ COOKED = {
 
 def test_language() -> None:
     true, false = COOKED["True"], COOKED["False"]
-    assert nf(let(COOKED, app("eqnat", app("fac", "three"), app("sumto", "three")))) == true
-    assert nf(let(COOKED, app("eqnat", app("mul", "three", "two"), app("add", "two", "three")))) == false
+    assert (
+        nf(let(COOKED, app("eqnat", app("fac", "three"), app("sumto", "three")))) == true
+    )
+    assert (
+        nf(
+            let(
+                COOKED,
+                app("eqnat", app("mul", "three", "two"), app("add", "two", "three")),
+            )
+        )
+        == false
+    )
     assert isClosed(let(COOKED, app("add", "two", "three"))) and [*toList(let(COOKED, app("add", "four", "two")))] == [
         "four"
     ]
@@ -103,11 +113,17 @@ def test_language() -> None:
 def test_scopes() -> None:
     term = app("x", "y", lam("z", app("x", "z")))
     scope = abstract1("x", term)
-    assert show(lam("y x", app("x", "y"))) == "Lam (Scope (Lam (Scope (App (V (B ())) (V (F (V (B ()))))))))"
+    assert (
+        show(lam("y x", app("x", "y")))
+        == "Lam (Scope (Lam (Scope (App (V (B ())) (V (F (V (B ()))))))))"
+    )
     assert lam("x", V("x")) == lam("y", V("y")) != lam("x", V("y")) and hash(lam("x", V("x"))) == hash(
         lam("y", V("y"))
     )
-    assert instantiate1(V("w"), scope) == app("w", "y", lam("z", app("w", "z"))) and bindings(scope) == [(), ()]
+    assert (
+        instantiate1(V("w"), scope) == app("w", "y", lam("z", app("w", "z")))
+        and bindings(scope) == [(), ()]
+    )
     assert nf(App(lam("x y", V("x")), V("y"))) == lam("z", V("y"))  # (without capturing it)
     assert toScope(fromScope(scope)) == scope and substitute("y", lam("y", V("y")), term) == app(
         "x", lam("y", V("y")), lam("z", app("x", "z"))
@@ -120,12 +136,21 @@ def test_scopes() -> None:
 
 
 def test_scope_functions() -> None:
-    both = \abstract(x => Just("xy".index(x)) if x in "xy" else nothing, app("x", "y", "z", "x"))
-    assert instantiateVars(["a", "b"], both) == app("a", "b", "z", "a") and bindings(both) == [0, 1, 0]
+    both = \abstract(
+        x => Just("xy".index(x)) if x in "xy" else nothing, app("x", "y", "z", "x")
+    )
+    assert (
+        instantiateVars(["a", "b"], both) == app("a", "b", "z", "a")
+        and bindings(both) == [0, 1, 0]
+    )
     assert abstractEither(x => Left("xy".index(x)) if x in "xy" else Right(ord(x)), app("x", "y", "z", "x")) == \fmap(
         ord, both
     )
-    assert instantiateEither(e => V(str(e.x)), both) == app("0", "1", "z", "0") == splat(V, i => V(str(i)), both)
+    assert (
+        instantiateEither(e => V(str(e.x)), both)
+        == app("0", "1", "z", "0")
+        == splat(V, i => V(str(i)), both)
+    )
     assert bindings(mapBound((.+1), both)) == [1, 2, 1] and mapScope((.+1), str.upper, both) == mapBound(
         (.+1), \fmap(str.upper, both)
     )
@@ -146,30 +171,59 @@ def test_scope_functions() -> None:
     )
     # it's a monad too, whose variables are the free ones
     assert both.__bind__(x => lift(app(x, "q"))) == \abstract(
-        x => Just("xy".index(x)) if x in "xy" else nothing, app("x", "y", app("z", "q"), "x")
+        x => Just("xy".index(x)) if x in "xy" else nothing,
+        app("x", "y", app("z", "q"), "x"),
     )
     assert (
         boundBind(both, x => V(x * 2)) == \fmap((.*2), both)
-        and runMaybeT(boundBind(MaybeT([Just(1), nothing]), x => [x, x])) == [Just(1), Just(1), nothing]
+        and runMaybeT(boundBind(MaybeT([Just(1), nothing]), x => [x, x])) == [
+            Just(1), Just(1), nothing
+        ]
     )
     # and works for any other monad
-    assert instantiate(b => [b, b], \abstract(x => Just(-x) if x > 1 else nothing, [1, 2, 3])) == [1, -2, -2, -3, -3]
+    assert (
+        instantiate(
+            b => [b, b], \abstract(x => Just(-x) if x > 1 else nothing, [1, 2, 3])
+        )
+        == [1, -2, -2, -3, -3]
+    )
 
 
 def test_vars_and_names() -> None:
-    assert unvar(str, (.+1), B(1)) == "1" and unvar(str, (.+1), F(1)) == 2 and \fmap((.+1), B(1)) == B(1) < F(0)
-    assert preview(_B, B(1)) == Just(1) and preview(_F, B(1)) == nothing and over(_F, (.+1), F(1)) == F(2)
-    assert F(3).__bind__(x => B(x)) == B(3) and bifoldMap(b => [b], a => [a, a], F(1)) == [1, 1]
+    assert (
+        unvar(str, (.+1), B(1)) == "1"
+        and unvar(str, (.+1), F(1)) == 2
+        and \fmap((.+1), B(1)) == B(1) < F(0)
+    )
+    assert (
+        preview(_B, B(1)) == Just(1)
+        and preview(_F, B(1)) == nothing
+        and over(_F, (.+1), F(1)) == F(2)
+    )
+    assert (
+        F(3).__bind__(x => B(x)) == B(3)
+        and bifoldMap(b => [b], a => [a, a], F(1)) == [1, 1]
+    )
     named = abstract1Name("x", app("x", "y"))
-    assert [name(b) for b in bindings(named)] == ["x"] and named == mapBound(b => Name("other", ()), named)
-    assert instantiateName(b => V("b"), named) == app("b", "y") == instantiate1Name(V("b"), named)
+    assert [name(b) for b in bindings(named)] == ["x"] and named == mapBound(
+        b => Name("other", ()), named
+    )
+    assert (
+        instantiateName(b => V("b"), named)
+        == app("b", "y")
+        == instantiate1Name(V("b"), named)
+    )
     assert (
         instantiateEitherName(
-            e => V(str(e.x)), abstractEitherName(x => Left(1) if x == "x" else Right(x), app("x", "y"))
+            e => V(str(e.x)),
+            abstractEitherName(x => Left(1) if x == "x" else Right(x), app("x", "y")),
         )
         == app("1", "y")
     )
-    assert Name("a", 1) < Name("a", 2) and over(_Name, pair => (pair[0].upper(), 2), Name("a", 1)).name == "A"
+    assert (
+        Name("a", 1) < Name("a", 2)
+        and over(_Name, pair => (pair[0].upper(), 2), Name("a", 1)).name == "A"
+    )
 
 
 union Two[A]:

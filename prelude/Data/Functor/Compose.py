@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x48308645
+# __coconut_hash__ = 0x302ee187
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Functor/Compose.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -129,46 +129,49 @@ class Compose(_coconut.collections.namedtuple("Compose", ('getCompose',)), Wrapp
     __record_syntax__ = False  #17 (line in Coconut source)
 
     def __fmap__(self, func: T.Any) -> Compose:  #19 (line in Coconut source)
-        return Compose(fmap(_coconut_partial(fmap, func), self.getCompose))  #19 (line in Coconut source)
+        return Compose(  #19 (line in Coconut source)
+            fmap(_coconut_partial(fmap, func), self.getCompose))  #20 (line in Coconut source)
 
 
-    @classmethod  #21 (line in Coconut source)
-    def __pure__(cls, x: T.Any) -> Compose:  #22 (line in Coconut source)
-        return Compose(pure(pure(x)))  #22 (line in Coconut source)
+    @classmethod  #23 (line in Coconut source)
+    def __pure__(cls, x: T.Any) -> Compose:  #24 (line in Coconut source)
+        return Compose(pure(pure(x)))  #24 (line in Coconut source)
 
 
-    def __ap__(self, other: Compose) -> Compose:  #24 (line in Coconut source)
-        return Compose(liftA2(ap, self.getCompose, other.getCompose))  #24 (line in Coconut source)
+    def __ap__(self, other: Compose) -> Compose:  #26 (line in Coconut source)
+        return Compose(  #26 (line in Coconut source)
+            liftA2(ap, self.getCompose, other.getCompose))  #27 (line in Coconut source)
 
 
-    def __mappend__(self, other: Compose) -> Compose:  #26 (line in Coconut source)
-        return Compose(mappend(self.getCompose, other.getCompose))  #26 (line in Coconut source)
+    def __mappend__(self, other: Compose) -> Compose:  #30 (line in Coconut source)
+        return Compose(  #30 (line in Coconut source)
+            mappend(self.getCompose, other.getCompose))  #31 (line in Coconut source)
 
 
-    @staticmethod  #28 (line in Coconut source)
-    def __mempty__() -> Compose:  #29 (line in Coconut source)
-        return Compose(mempty)  #29 (line in Coconut source)
+    @staticmethod  #34 (line in Coconut source)
+    def __mempty__() -> Compose:  #35 (line in Coconut source)
+        return Compose(mempty)  #35 (line in Coconut source)
 
 
-    @_coconut_tco  #31 (line in Coconut source)
-    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #31 (line in Coconut source)
-        from prelude.base.foldable import concatMap  #32 (line in Coconut source)
-        from prelude.base.foldable import toList  #32 (line in Coconut source)
-        return _coconut_tail_call_of(concatMap)(toList, toList(self.getCompose))  #33 (line in Coconut source)
+    @_coconut_tco  #37 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #37 (line in Coconut source)
+        from prelude.base.foldable import concatMap  #38 (line in Coconut source)
+        from prelude.base.foldable import toList  #38 (line in Coconut source)
+        return _coconut_tail_call_of(concatMap)(toList, toList(self.getCompose))  #39 (line in Coconut source)
 
 
-    @_coconut_tco  #35 (line in Coconut source)
-    def __traverse__(self, func: T.Any) -> T.Any:  #35 (line in Coconut source)
-        from prelude.base.foldable import traverse  #36 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(Compose, traverse(_coconut_partial(traverse, func), self.getCompose))  #37 (line in Coconut source)
+    @_coconut_tco  #41 (line in Coconut source)
+    def __traverse__(self, func: T.Any) -> T.Any:  #41 (line in Coconut source)
+        from prelude.base.foldable import traverse  #42 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(Compose, traverse(_coconut_partial(traverse, func), self.getCompose))  #43 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getCompose',))  #37 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getCompose',))  #43 (line in Coconut source)
 
-getCompose = ((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose"))  #40 (line in Coconut source)
+getCompose = ((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose"))  #46 (line in Coconut source)
 
 
-__all__ = [  #43 (line in Coconut source)
-    "Compose",  #44 (line in Coconut source)
-    "getCompose"]  #45 (line in Coconut source)
+__all__ = [  #49 (line in Coconut source)
+    "Compose",  #50 (line in Coconut source)
+    "getCompose"]  #51 (line in Coconut source)

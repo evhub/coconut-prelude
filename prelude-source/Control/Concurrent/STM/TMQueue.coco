@@ -22,7 +22,15 @@ from prelude.Control.Concurrent.STM.TQueue import (
     unGetTQueue,
     isEmptyTQueue,
 )
-from prelude.Control.Monad.STM import STM, TVar, retry, newTVar, readTVar, readTVarIO, writeTVar
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    retry,
+    newTVar,
+    readTVar,
+    readTVarIO,
+    writeTVar,
+)
 
 
 data TMQueue[A](queue: TQueue, closed: TVar):
@@ -50,11 +58,15 @@ def _nothing_if_closed[A](closed: TVar, attempt: STM[Maybe[A]]) -> STM[Maybe[May
 
 
 def _unless_closed(closed: TVar, otherwise: T.Any, action: STM[T.Any]) -> STM[T.Any] =
-    readTVar(closed) `bind` (is_closed => STM.__pure__(otherwise) if is_closed else action)
+    readTVar(closed) `bind` (
+        is_closed => STM.__pure__(otherwise) if is_closed else action
+    )
 
 
 #: newTMQueue :: STM (TMQueue a)
-newTMQueue: STM[TMQueue[T.Any]] = newTQueue `bind` (q => newTVar(False) |> fmap$(TMQueue$(q)))
+newTMQueue: STM[TMQueue[T.Any]] = newTQueue `bind` (
+    q => newTVar(False) |> fmap$(TMQueue$(q))
+)
 
 #: newTMQueueIO :: IO (TMQueue a)
 newTMQueueIO: IO[TMQueue[T.Any]] = newTQueueIO |> fmap$(q => TMQueue(q, TVar(False)))

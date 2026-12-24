@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x74c14c68
+# __coconut_hash__ = 0x1126292a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Correlation/Kendall.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -106,45 +106,46 @@ def kendall(xys: _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, T.Any])]
     if len(xys) <= 1:  #18 (line in Coconut source)
         return _math.nan  #19 (line in Coconut source)
     total = _pairs(len(xys))  #20 (line in Coconut source)
-    ties_x, ties_y, ties = (_ties(zs) for zs in ([x for x, _ in xys], [y for _, y in xys], xys))  #21 (line in Coconut source)
-    discordant = _inversions([y for _, y in sorted(xys)])[1]  #22 (line in Coconut source)
-    concordant = total - discordant - ties_x - ties_y + ties  #23 (line in Coconut source)
-    spread = _math.sqrt((total - ties_x) * (total - ties_y))  #24 (line in Coconut source)
-    return (concordant - discordant) / spread if spread else _math.nan  #25 (line in Coconut source)
+    ties_x, ties_y, ties = (  #21 (line in Coconut source)
+        _ties(zs) for zs in ([x for x, _ in xys], [y for _, y in xys], xys))  #22 (line in Coconut source)
+    discordant = _inversions([y for _, y in sorted(xys)])[1]  #24 (line in Coconut source)
+    concordant = total - discordant - ties_x - ties_y + ties  #25 (line in Coconut source)
+    spread = _math.sqrt((total - ties_x) * (total - ties_y))  #26 (line in Coconut source)
+    return (concordant - discordant) / spread if spread else _math.nan  #27 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(kendall)  #13 (line in Coconut source)
 
 
-def _pairs(n: int) -> int:  #28 (line in Coconut source)
-    return n * (n - 1) // 2  #28 (line in Coconut source)
+def _pairs(n: int) -> int:  #30 (line in Coconut source)
+    return n * (n - 1) // 2  #30 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pairs)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pairs)  #30 (line in Coconut source)
 
 
-def _ties(xs: _coconut.typing.Iterable[T.Any]) -> int:  #31 (line in Coconut source)
-    return ((sum)(  #36 (line in Coconut source)
-        (map)(_pairs,  #35 (line in Coconut source)
-        ((_Counter)(xs))  #33 (line in Coconut source)
-        .values())))  #34 (line in Coconut source)
+def _ties(xs: _coconut.typing.Iterable[T.Any]) -> int:  #33 (line in Coconut source)
+    return ((sum)(  #38 (line in Coconut source)
+        (map)(_pairs,  #37 (line in Coconut source)
+        ((_Counter)(xs))  #35 (line in Coconut source)
+        .values())))  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ties)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ties)  #33 (line in Coconut source)
 
 
-def _inversions(xs: _coconut.typing.Sequence[T.Any]) -> (_coconut.typing.Tuple[_coconut.typing.Sequence[T.Any], int]):  #40 (line in Coconut source)
-    """xs in order, and how many pairs of them weren't."""  #41 (line in Coconut source)
-    _coconut_where_half_0 = len(xs) // 2  #43 (line in Coconut source)
-    _coconut_where_low_0, _coconut_where_n_0 = _inversions(xs[:_coconut_where_half_0]) if xs[1:] else (xs, 0)  #44 (line in Coconut source)
-    _coconut_where_high_0, _coconut_where_m_0 = _inversions(xs[_coconut_where_half_0:]) if xs[1:] else (xs, 0)  #45 (line in Coconut source)
-    _coconut_where_crossed_0 = sum((len(_coconut_where_low_0) - _bisect_right(_coconut_where_low_0, y) for y in _coconut_where_high_0))  #46 (line in Coconut source)
+def _inversions(xs: _coconut.typing.Sequence[T.Any]) -> (_coconut.typing.Tuple[_coconut.typing.Sequence[T.Any], int]):  #42 (line in Coconut source)
+    """xs in order, and how many pairs of them weren't."""  #43 (line in Coconut source)
+    _coconut_where_half_0 = len(xs) // 2  #45 (line in Coconut source)
+    _coconut_where_low_0, _coconut_where_n_0 = _inversions(xs[:_coconut_where_half_0]) if xs[1:] else (xs, 0)  #46 (line in Coconut source)
+    _coconut_where_high_0, _coconut_where_m_0 = _inversions(xs[_coconut_where_half_0:]) if xs[1:] else (xs, 0)  #47 (line in Coconut source)
+    _coconut_where_crossed_0 = sum((len(_coconut_where_low_0) - _bisect_right(_coconut_where_low_0, y) for y in _coconut_where_high_0))  #48 (line in Coconut source)
 
 
-    return (xs, 0) if len(xs) < 2 else (sorted(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_where_low_0), _coconut_eager_thunk(lambda: _coconut_where_high_0))))), _coconut_where_n_0 + _coconut_where_m_0 + _coconut_where_crossed_0)  #42 (line in Coconut source)
+    return (xs, 0) if len(xs) < 2 else (sorted(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_where_low_0), _coconut_eager_thunk(lambda: _coconut_where_high_0))))), _coconut_where_n_0 + _coconut_where_m_0 + _coconut_where_crossed_0)  #44 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inversions)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inversions)  #42 (line in Coconut source)
 
 
-__all__ = [  #49 (line in Coconut source)
-    "kendall",]  #50 (line in Coconut source)
+__all__ = [  #51 (line in Coconut source)
+    "kendall",]  #52 (line in Coconut source)

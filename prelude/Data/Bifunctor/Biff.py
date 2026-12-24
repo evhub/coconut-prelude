@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x354f63f3
+# __coconut_hash__ = 0xac457838
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Bifunctor/Biff.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -146,92 +146,98 @@ class Biff(_coconut.collections.namedtuple("Biff", ('runBiff',)), Bifunctorial, 
         return Biff(bipure(pure(a), pure(b)))  #30 (line in Coconut source)
 
 
-    def __biliftA2__(self, f: _coconut.typing.Callable[[T.Any, T.Any], T.Any], g: _coconut.typing.Callable[[T.Any, T.Any], T.Any], other: Biff) -> Biff:  #32 (line in Coconut source)
-        return Biff(biliftA2(_coconut_partial(liftA2, f), _coconut_partial(liftA2, g), self.runBiff, other.runBiff))  #33 (line in Coconut source)
+    def __biliftA2__(  #32 (line in Coconut source)
+        self,  #33 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #34 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #35 (line in Coconut source)
+        other: Biff  #36 (line in Coconut source)
+        ) -> Biff:  #37 (line in Coconut source)
+        return Biff(biliftA2(_coconut_partial(liftA2, f), _coconut_partial(liftA2, g), self.runBiff, other.runBiff))  #38 (line in Coconut source)
 
 
-    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #35 (line in Coconut source)
-        return flatten((map)(_each, _bitoList(self.runBiff)))  #35 (line in Coconut source)
+    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #40 (line in Coconut source)
+        return flatten((map)(_each, _bitoList(self.runBiff)))  #40 (line in Coconut source)
 
 
-    @_coconut_tco  #37 (line in Coconut source)
-    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #37 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(Biff, bitraverse(_coconut_partial(traverse, f), _coconut_partial(traverse, g), self.runBiff))  #38 (line in Coconut source)
+    @_coconut_tco  #42 (line in Coconut source)
+    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #42 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(Biff, bitraverse(_coconut_partial(traverse, f), _coconut_partial(traverse, g), self.runBiff))  #43 (line in Coconut source)
 
 
-    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Biff:  #40 (line in Coconut source)
-        return Biff(dimap(_coconut_partial(fmap, f), _coconut_partial(fmap, g), self.runBiff))  #40 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runBiff',))  #40 (line in Coconut source)
-
-if TYPE_CHECKING:  #43 (line in Coconut source)
-    def _each(e: Either) -> _coconut.typing.Iterable[T.Any]:  #43 (line in Coconut source)
-        """Everything in a Functor on one side, on that side."""  #43 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #43 (line in Coconut source)
-            if _coconut.isinstance(e, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(e, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #43 (line in Coconut source)
-                pass  #43 (line in Coconut source)
-            else:  #43 (line in Coconut source)
-                _coconut.match_must_be_total(e)  #43 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #46 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #47 (line in Coconut source)
-        if _coconut.isinstance(e, Left):  #46 (line in Coconut source)
-            _coconut_case_xs_0 = _coconut.fields_of(Left)(e)[0]  #46 (line in Coconut source)
-            return map(Left, toList(_coconut_case_xs_0))  #46 (line in Coconut source)
-        if _coconut.isinstance(e, Right):  #47 (line in Coconut source)
-            _coconut_case_xs_1 = _coconut.fields_of(Right)(e)[0]  #47 (line in Coconut source)
-            return map(Right, toList(_coconut_case_xs_1))  #47 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #43 (line in Coconut source)
-else:  #43 (line in Coconut source)
-    @_coconut_match_params('1 e', {"e": 'Either', "return": '_coconut.typing.Iterable[T.Any]'})  #43 (line in Coconut source)
-    def _each(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #43 (line in Coconut source)
-        """Everything in a Functor on one side, on that side."""  #43 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #43 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #43 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #43 (line in Coconut source)
-        if not _coconut_match_check_0:  #46 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #46 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #46 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Left):  #46 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #46 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #46 (line in Coconut source)
-                        _coconut_match_set_name_xs = _coconut_match_temp_1[0]  #46 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #46 (line in Coconut source)
-                            _coconut_match_check_0 = True  #46 (line in Coconut source)
-            if _coconut_match_check_0:  #46 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #46 (line in Coconut source)
-
-                return map(Left, toList(xs))  #46 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #47 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #47 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #47 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Right):  #47 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #47 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #47 (line in Coconut source)
-                        _coconut_match_set_name_xs = _coconut_match_temp_3[0]  #47 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #47 (line in Coconut source)
-                            _coconut_match_check_0 = True  #47 (line in Coconut source)
-            if _coconut_match_check_0:  #47 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #47 (line in Coconut source)
-
-                return map(Right, toList(xs))  #47 (line in Coconut source)
+    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Biff:  #45 (line in Coconut source)
+        return Biff(  #45 (line in Coconut source)
+            dimap(_coconut_partial(fmap, f), _coconut_partial(fmap, g), self.runBiff))  #46 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #43 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _each:', _coconut_match_args, _coconut_match_kwargs)  #43 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runBiff',))  #45 (line in Coconut source)
+
+if TYPE_CHECKING:  #50 (line in Coconut source)
+    def _each(e: Either) -> _coconut.typing.Iterable[T.Any]:  #50 (line in Coconut source)
+        """Everything in a Functor on one side, on that side."""  #50 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #50 (line in Coconut source)
+            if _coconut.isinstance(e, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(e, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #50 (line in Coconut source)
+                pass  #50 (line in Coconut source)
+            else:  #50 (line in Coconut source)
+                _coconut.match_must_be_total(e)  #50 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #53 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #54 (line in Coconut source)
+        if _coconut.isinstance(e, Left):  #53 (line in Coconut source)
+            _coconut_case_xs_0 = _coconut.fields_of(Left)(e)[0]  #53 (line in Coconut source)
+            return map(Left, toList(_coconut_case_xs_0))  #53 (line in Coconut source)
+        if _coconut.isinstance(e, Right):  #54 (line in Coconut source)
+            _coconut_case_xs_1 = _coconut.fields_of(Right)(e)[0]  #54 (line in Coconut source)
+            return map(Right, toList(_coconut_case_xs_1))  #54 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #50 (line in Coconut source)
+else:  #50 (line in Coconut source)
+    @_coconut_match_params('1 e', {"e": 'Either', "return": '_coconut.typing.Iterable[T.Any]'})  #50 (line in Coconut source)
+    def _each(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #50 (line in Coconut source)
+        """Everything in a Functor on one side, on that side."""  #50 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #50 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #50 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #50 (line in Coconut source)
+        if not _coconut_match_check_0:  #53 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #53 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #53 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Left):  #53 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #53 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #53 (line in Coconut source)
+                        _coconut_match_set_name_xs = _coconut_match_temp_1[0]  #53 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #53 (line in Coconut source)
+                            _coconut_match_check_0 = True  #53 (line in Coconut source)
+            if _coconut_match_check_0:  #53 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #53 (line in Coconut source)
+
+                return map(Left, toList(xs))  #53 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #54 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #54 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #54 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Right):  #54 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #54 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #54 (line in Coconut source)
+                        _coconut_match_set_name_xs = _coconut_match_temp_3[0]  #54 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #54 (line in Coconut source)
+                            _coconut_match_check_0 = True  #54 (line in Coconut source)
+            if _coconut_match_check_0:  #54 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #54 (line in Coconut source)
+
+                return map(Right, toList(xs))  #54 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #50 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _each:', _coconut_match_args, _coconut_match_kwargs)  #50 (line in Coconut source)
 
 
 
 
-runBiff = ((lambda _coconut_obj: _coconut_obj.runBiff) if TYPE_CHECKING else _coconut.operator.attrgetter("runBiff"))  #50 (line in Coconut source)
+runBiff = ((lambda _coconut_obj: _coconut_obj.runBiff) if TYPE_CHECKING else _coconut.operator.attrgetter("runBiff"))  #57 (line in Coconut source)
 
 
-__all__ = ["Biff", "runBiff"]  #53 (line in Coconut source)
+__all__ = ["Biff", "runBiff"]  #60 (line in Coconut source)

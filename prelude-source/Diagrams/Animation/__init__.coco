@@ -52,4 +52,6 @@ def animRect_(rate: float, a: Animation) -> QDiagram:
     return boxFit(boundingBox(frames), rect(1, 1)) if frames else rect(1, 1)
 
 
-__all__ = ["QAnimation", "Animation", "animEnvelope", "animEnvelope_", "animRect", "animRect_"]
+__all__ = [
+    "QAnimation", "Animation", "animEnvelope", "animEnvelope_", "animRect", "animRect_"
+]

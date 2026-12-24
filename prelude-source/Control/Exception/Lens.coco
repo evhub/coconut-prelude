@@ -132,7 +132,12 @@ def throwingTo(thread: T.Any, p: Prism, x: T.Any) -> IO[Unit] =
 
 def _message(cls: type) -> Prism =
     """The prism for an exception that only holds a message."""
-    prism_(cls, exc => Just(str(exc.args[0]) if exc.args else "") if exc `isinstance` cls else nothing)
+    prism_(
+        cls,
+        exc => Just(
+            str(exc.args[0]) if exc.args else ""
+        ) if exc `isinstance` cls else nothing,
+    )
 
 
 def _blank(cls: type) -> Prism =

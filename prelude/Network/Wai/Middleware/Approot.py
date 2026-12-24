@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6cd460ea
+# __coconut_hash__ = 0xf42a9dd6
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/Approot.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -146,76 +146,79 @@ def envFallbackNamed(name: str) -> IO[Middleware]:  #46 (line in Coconut source)
     envFallbackNamed :: String -> IO Middleware
     -- from the environment variable, or if it isn't set, from each request
     """  #50 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: hardcoded(_os.environ[name].encode()) if name in _os.environ else fromRequest)  #51 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #51 (line in Coconut source)
+        lambda: hardcoded(  #52 (line in Coconut source)
+            _os.environ[name].encode()  #53 (line in Coconut source)
+        ) if name in _os.environ else fromRequest)  #54 (line in Coconut source)
 
 
 #: envFallback :: IO Middleware
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(envFallbackNamed)  #46 (line in Coconut source)
 
 
-envFallback: IO[Middleware] = envFallbackNamed("APPROOT")  #55 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #55 (line in Coconut source)
+envFallback: IO[Middleware] = envFallbackNamed("APPROOT")  #59 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #59 (line in Coconut source)
 
 
-@_coconut_tco  #58 (line in Coconut source)
-def getApprootMay(req: Request) -> Maybe[bytes]:  #58 (line in Coconut source)
+@_coconut_tco  #62 (line in Coconut source)
+def getApprootMay(req: Request) -> Maybe[bytes]:  #62 (line in Coconut source)
     """
     getApprootMay :: Request -> Maybe ByteString
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(lookup)(_KEY, req.vault)  #62 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return _coconut_tail_call_of(lookup)(_KEY, req.vault)  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getApprootMay)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getApprootMay)  #62 (line in Coconut source)
 
 
-def getApproot(req: Request) -> bytes:  #65 (line in Coconut source)
+def getApproot(req: Request) -> bytes:  #69 (line in Coconut source)
     """
     getApproot :: Request -> ByteString
-    """  #68 (line in Coconut source)
-    _coconut_case_match_to_0 = getApprootMay(req)  #69 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #70 (line in Coconut source)
-    if TYPE_CHECKING:  #70 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #70 (line in Coconut source)
-        _coconut_match_set_name_root = _coconut_sentinel  #70 (line in Coconut source)
-        root = _coconut_sentinel  #70 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #70 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #70 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #70 (line in Coconut source)
-            _coconut_match_set_name_root = _coconut_match_temp_0[0]  #70 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #70 (line in Coconut source)
-    if _coconut_case_match_check_0:  #70 (line in Coconut source)
-        root = _coconut_match_set_name_root  #70 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #70 (line in Coconut source)
-        return root  #71 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #72 (line in Coconut source)
-        if TYPE_CHECKING:  #72 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #72 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #72 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #72 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #72 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #72 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #72 (line in Coconut source)
-            raise ApprootMiddlewareNotSetup()  #73 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    _coconut_case_match_to_0 = getApprootMay(req)  #73 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #74 (line in Coconut source)
+    if TYPE_CHECKING:  #74 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #74 (line in Coconut source)
+        _coconut_match_set_name_root = _coconut_sentinel  #74 (line in Coconut source)
+        root = _coconut_sentinel  #74 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #74 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #74 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #74 (line in Coconut source)
+            _coconut_match_set_name_root = _coconut_match_temp_0[0]  #74 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #74 (line in Coconut source)
+    if _coconut_case_match_check_0:  #74 (line in Coconut source)
+        root = _coconut_match_set_name_root  #74 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #74 (line in Coconut source)
+        return root  #75 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #76 (line in Coconut source)
+        if TYPE_CHECKING:  #76 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #76 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #76 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #76 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #76 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #76 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #76 (line in Coconut source)
+            raise ApprootMiddlewareNotSetup()  #77 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #69 (line in Coconut source)
-        if TYPE_CHECKING:  #69 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #69 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #69 (line in Coconut source)
-                _coconut.match_already_handled()  #69 (line in Coconut source)
-            else:  #69 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #69 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #69 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #73 (line in Coconut source)
+        if TYPE_CHECKING:  #73 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #73 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #73 (line in Coconut source)
+                _coconut.match_already_handled()  #73 (line in Coconut source)
+            else:  #73 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #73 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #73 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getApproot)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getApproot)  #69 (line in Coconut source)
 
 
-__all__ = [  #76 (line in Coconut source)
-    "ApprootMiddlewareNotSetup",  #77 (line in Coconut source)
-    "approotMiddleware",  #78 (line in Coconut source)
-    "hardcoded",  #79 (line in Coconut source)
-    "fromRequest",  #80 (line in Coconut source)
-    "envFallbackNamed",  #81 (line in Coconut source)
-    "envFallback",  #82 (line in Coconut source)
-    "getApprootMay",  #83 (line in Coconut source)
-    "getApproot"]  #84 (line in Coconut source)
+__all__ = [  #80 (line in Coconut source)
+    "ApprootMiddlewareNotSetup",  #81 (line in Coconut source)
+    "approotMiddleware",  #82 (line in Coconut source)
+    "hardcoded",  #83 (line in Coconut source)
+    "fromRequest",  #84 (line in Coconut source)
+    "envFallbackNamed",  #85 (line in Coconut source)
+    "envFallback",  #86 (line in Coconut source)
+    "getApprootMay",  #87 (line in Coconut source)
+    "getApproot"]  #88 (line in Coconut source)

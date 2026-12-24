@@ -13,7 +13,9 @@ getCPUTime: IO[int] = IO(() => _time.process_time_ns() * 1000)
 
 #: cpuTimePrecision :: Integer
 #: -- the smallest measurable difference in CPU time, in picoseconds
-cpuTimePrecision: int = max(1, round(_time.get_clock_info("process_time").resolution * 10**12))
+cpuTimePrecision: int = max(
+    1, round(_time.get_clock_info("process_time").resolution * 10**12)
+)
 
 
 __all__ = [

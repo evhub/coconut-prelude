@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4b62e1ca
+# __coconut_hash__ = 0x8850df14
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/Animation/Active.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -112,26 +112,36 @@ class _ActiveDiagram():  #19 (line in Coconut source)
 
     @_coconut_tco  #22 (line in Coconut source)
     def __moveOriginTo__(self, p: Point) -> Active[T.Any]:  #22 (line in Coconut source)
-        return _coconut_tail_call_of(T.cast(Active[T.Any], self).__fmap__)(_coconut_partial(moveOriginTo, p))  #22 (line in Coconut source)
-
-
-    @_coconut_tco  #24 (line in Coconut source)
-    def __transform__(self, t: Transformation) -> Active[T.Any]:  #24 (line in Coconut source)
-        return _coconut_tail_call_of(T.cast(Active[T.Any], self).__fmap__)(_coconut_partial(transform, t))  #24 (line in Coconut source)
+        return _coconut_tail_call_of(T.cast(  #22 (line in Coconut source)
+            Active[T.Any], self  #23 (line in Coconut source)
+            ).__fmap__)(_coconut_partial(moveOriginTo, p))  #24 (line in Coconut source)
 
 
     @_coconut_tco  #26 (line in Coconut source)
-    def __applyStyle__(self, style: Style) -> Active[T.Any]:  #26 (line in Coconut source)
-        return _coconut_tail_call_of(T.cast(Active[T.Any], self).__fmap__)(_coconut_partial(applyStyle, style))  #26 (line in Coconut source)
+    def __transform__(self, t: Transformation) -> Active[T.Any]:  #26 (line in Coconut source)
+        return _coconut_tail_call_of(T.cast(  #26 (line in Coconut source)
+            Active[T.Any], self  #27 (line in Coconut source)
+            ).__fmap__)(_coconut_partial(transform, t))  #28 (line in Coconut source)
 
 
-    @_coconut_tco  #28 (line in Coconut source)
-    def __juxtapose__(self, v: Vector, other: Active[T.Any]) -> Active[T.Any]:  #28 (line in Coconut source)
-        return _coconut_tail_call_of(liftA2)(_coconut_partial(juxtapose, v), self, other)  #28 (line in Coconut source)
+    @_coconut_tco  #30 (line in Coconut source)
+    def __applyStyle__(self, style: Style) -> Active[T.Any]:  #30 (line in Coconut source)
+        return _coconut_tail_call_of(T.cast(  #30 (line in Coconut source)
+            Active[T.Any], self  #31 (line in Coconut source)
+            ).__fmap__)(_coconut_partial(applyStyle, style))  #32 (line in Coconut source)
+
+
+    @_coconut_tco  #34 (line in Coconut source)
+    def __juxtapose__(  #34 (line in Coconut source)
+        self,  #35 (line in Coconut source)
+        v: Vector,  #36 (line in Coconut source)
+        other: Active[T.Any]  #37 (line in Coconut source)
+        ) -> Active[T.Any]:  #38 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(_coconut_partial(juxtapose, v), self, other)  #38 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #28 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #34 (line in Coconut source)
 
-__all__: T.List[str] = []  #31 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #31 (line in Coconut source)
+__all__: T.List[str] = []  #41 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #41 (line in Coconut source)

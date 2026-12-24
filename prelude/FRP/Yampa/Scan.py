@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x62766228
+# __coconut_hash__ = 0xbe32ec0f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/FRP/Yampa/Scan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -121,33 +121,35 @@ def sscanPrim(func: _coconut.typing.Callable[[_coconut_typevar_C_0, _coconut_typ
     -- from a function to the next state and output, or to Nothing if they
     --  stay the same
     """  #22 (line in Coconut source)
-    return _coconut_tail_call_of(stateful)(lambda last, x: (after := maybe(last, ident, func(last[0], x)), after[1]), (state, output))  #23 (line in Coconut source)
+    return _coconut_tail_call_of(stateful)(  #23 (line in Coconut source)
+        lambda last, x: (after := maybe(last, ident, func(last[0], x)), after[1]),  #24 (line in Coconut source)
+        (state, output))  #25 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sscanPrim)  #17 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #26 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #26 (line in Coconut source)
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #26 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #29 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #29 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #29 (line in Coconut source)
 
-@_coconut_tco  #26 (line in Coconut source)
-def stateful(func: _coconut.typing.Callable[[_coconut_typevar_S_0, _coconut_typevar_A_2], (_coconut.typing.Tuple[_coconut_typevar_S_0, _coconut_typevar_B_2])], initial: _coconut_typevar_S_0) -> SF[_coconut_typevar_A_2, _coconut_typevar_B_2]:  #26 (line in Coconut source)
+@_coconut_tco  #29 (line in Coconut source)
+def stateful(func: _coconut.typing.Callable[[_coconut_typevar_S_0, _coconut_typevar_A_2], (_coconut.typing.Tuple[_coconut_typevar_S_0, _coconut_typevar_B_2])], initial: _coconut_typevar_S_0) -> SF[_coconut_typevar_A_2, _coconut_typevar_B_2]:  #29 (line in Coconut source)
     """
     -- from a function to the next state and the output
-    """  #29 (line in Coconut source)
-    return _coconut_tail_call_of(SF)(_coconut_partial(_stateful, func, initial, 0))  #30 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    return _coconut_tail_call_of(SF)(_coconut_partial(_stateful, func, initial, 0))  #33 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stateful)  #26 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stateful)  #29 (line in Coconut source)
 
 
-def _stateful(func: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], state: T.Any, _: float, x: T.Any) -> T.Any:  #33 (line in Coconut source)
-    after, y = func(state, x)  #34 (line in Coconut source)
-    return (y, _coconut_partial(_stateful, func, after))  #35 (line in Coconut source)
+def _stateful(func: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], state: T.Any, _: float, x: T.Any) -> T.Any:  #36 (line in Coconut source)
+    after, y = func(state, x)  #37 (line in Coconut source)
+    return (y, _coconut_partial(_stateful, func, after))  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_stateful)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_stateful)  #36 (line in Coconut source)
 
 
-__all__ = ["sscan", "sscanPrim", "stateful"]  #38 (line in Coconut source)
+__all__ = ["sscan", "sscanPrim", "stateful"]  #41 (line in Coconut source)

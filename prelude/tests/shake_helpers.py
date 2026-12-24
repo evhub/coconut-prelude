@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf3474201
+# __coconut_hash__ = 0xf9aca15d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/shake_helpers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -182,33 +182,39 @@ def attempt(rules: Rules[T.Any], *args: str, opts: ShakeOptions=shakeOptions) ->
     """What a build program with these arguments raises, and its messages."""  #67 (line in Coconut source)
     messages: T.List[str] = []  #68 (line in Coconut source)
     quiet = opts._replace(shakeOutput=(lambda _, msg: IO(lambda: (() if (__coconut_none_coalesce_0__ := messages.append(msg)) is None else __coconut_none_coalesce_0__))))  #69 (line in Coconut source)
-    return (raised(lambda: unIO(withArgs(["--exception", *args], shakeArgs(quiet, rules)))), messages)  #70 (line in Coconut source)
+    return (  #70 (line in Coconut source)
+        raised(lambda: unIO(withArgs(["--exception", *args], shakeArgs(quiet, rules)))),  #71 (line in Coconut source)
+        messages)  #72 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(attempt)  #66 (line in Coconut source)
 
 
-def build(rules: Rules[T.Any], *args: str, opts: ShakeOptions=shakeOptions) -> T.List[str]:  #73 (line in Coconut source)
-    """Runs a build program, and gives its messages."""  #74 (line in Coconut source)
-    error, messages = attempt(rules, *args, opts=opts)  #75 (line in Coconut source)
-    if error is not None:  #76 (line in Coconut source)
-        raise error  #77 (line in Coconut source)
-    return messages  #78 (line in Coconut source)
+def build(  #76 (line in Coconut source)
+    rules: Rules[T.Any],  #77 (line in Coconut source)
+    *args: str,  #78 (line in Coconut source)
+    opts: ShakeOptions=shakeOptions  #79 (line in Coconut source)
+    ) -> T.List[str]:  #80 (line in Coconut source)
+    """Runs a build program, and gives its messages."""  #81 (line in Coconut source)
+    error, messages = attempt(rules, *args, opts=opts)  #82 (line in Coconut source)
+    if error is not None:  #83 (line in Coconut source)
+        raise error  #84 (line in Coconut source)
+    return messages  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(build)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(build)  #76 (line in Coconut source)
 
 
-def crash(rules: Rules[T.Any], *args: str, opts: ShakeOptions=shakeOptions) -> str:  #81 (line in Coconut source)
-    """What a build that fails says."""  #82 (line in Coconut source)
-    return str(attempt(rules, *args, opts=opts)[0])  #83 (line in Coconut source)
+def crash(rules: Rules[T.Any], *args: str, opts: ShakeOptions=shakeOptions) -> str:  #88 (line in Coconut source)
+    """What a build that fails says."""  #89 (line in Coconut source)
+    return str(attempt(rules, *args, opts=opts)[0])  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(crash)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(crash)  #88 (line in Coconut source)
 
 
-@_coconut_tco  #86 (line in Coconut source)
-def all_of(*rules: Rules[T.Any]) -> Rules[Unit]:  #86 (line in Coconut source)
-    return _coconut_tail_call_of(sequence_)(rules)  #86 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def all_of(*rules: Rules[T.Any]) -> Rules[Unit]:  #93 (line in Coconut source)
+    return _coconut_tail_call_of(sequence_)(rules)  #93 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(all_of)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(all_of)  #93 (line in Coconut source)

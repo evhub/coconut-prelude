@@ -9,16 +9,60 @@ from prelude.Brick.AttrMap import attrName
 from prelude.Brick.Types.Common import Location
 from prelude.Brick.Types.EventM import EventM, modify
 from prelude.Brick.Types.Internal import Both, BrickEvent, MouseDown, VtyEvent, Widget
-from prelude.Brick.Widgets.Core import char, hBox, showCursor, textWidth, vLimit, viewport, visibleRegion, withAttr
+from prelude.Brick.Widgets.Core import (
+    char,
+    hBox,
+    showCursor,
+    textWidth,
+    vLimit,
+    viewport,
+    visibleRegion,
+    withAttr,
+)
 from prelude.Control.Lens.Lens import field
 from prelude.Data.Text.Zipper import (
-    TextZipper, breakLine, currentLine, cursorPosition, deleteChar, deletePrevChar, getLineLimit, getText, gotoBOF,
-    gotoBOL, gotoEOF, gotoEOL, insertChar, insertMany, killToBOL, killToEOL, moveCursorClosest, moveDown, moveLeft,
+    TextZipper,
+    breakLine,
+    currentLine,
+    cursorPosition,
+    deleteChar,
+    deletePrevChar,
+    getLineLimit,
+    getText,
+    gotoBOF,
+    gotoBOL,
+    gotoEOF,
+    gotoEOL,
+    insertChar,
+    insertMany,
+    killToBOL,
+    killToEOL,
+    moveCursorClosest,
+    moveDown,
+    moveLeft,
     moveRight, moveUp, textZipper, transposeChars,
 )
-from prelude.Data.Text.Zipper.Generic.Words import deleteWord, moveWordLeft, moveWordRight
+from prelude.Data.Text.Zipper.Generic.Words import (
+    deleteWord,
+    moveWordLeft,
+    moveWordRight,
+)
 from prelude.Graphics.Vty.Input.Events import (
-    EvKey, EvPaste, Event, KBS, KChar, KDel, KDown, KEnd, KEnter, KHome, KLeft, KRight, KUp, MCtrl, MMeta
+    EvKey,
+    EvPaste,
+    Event,
+    KBS,
+    KChar,
+    KDel,
+    KDown,
+    KEnd,
+    KEnter,
+    KHome,
+    KLeft,
+    KRight,
+    KUp,
+    MCtrl,
+    MMeta,
 )
 
 
@@ -38,7 +82,12 @@ editFocusedAttr = editAttr + attrName("focused")
 
 def editor[N](name: N, limit: Maybe[int], text: str) -> Editor[N] =
     """editor :: GenericTextZipper a => n -> Maybe Int -> a -> Editor a n -- and how many lines there can be"""
-    Editor(textZipper(text.split("\n")[: None if text and not text.endswith("\n") else -1], limit), name)
+    Editor(
+        textZipper(
+            text.split("\n")[: None if text and not text.endswith("\n") else -1], limit
+        ),
+        name,
+    )
 
 
 #: editorText :: n -> Maybe Int -> Text -> Editor Text n
@@ -104,7 +153,11 @@ def handleEditorEvent[N](event: BrickEvent[N, T.Any]) -> EventM[N, Editor[N], Un
     modify(_edited$(event))
 
 
-def renderEditor[N](draw: T.List[str] -> Widget[N], focused: bool, e: Editor[N]) -> Widget[N]:
+def renderEditor[N](
+    draw: T.List[str] -> Widget[N],
+    focused: bool,
+    e: Editor[N],
+) -> Widget[N]:
     """
     renderEditor :: (Ord n, Show n, Monoid t, TextWidth t, GenericTextZipper t) =>
         ([t] -> Widget n) -> Bool -> Editor t n -> Widget n
@@ -116,8 +169,14 @@ def renderEditor[N](draw: T.List[str] -> Widget[N], focused: bool, e: Editor[N])
     line = currentLine(zipper)
     at = Location(textWidth(line[:column]), row)
     under = line[column : column + 1]
-    text = visibleRegion(at, (textWidth(under) if under else 1, 1), hBox([draw(getText(zipper)), char(" ")]))
-    shown = viewport(e.editorName, Both(), showCursor(e.editorName, at, text) if focused else text)
+    text = visibleRegion(
+        at,
+        (textWidth(under) if under else 1, 1),
+        hBox([draw(getText(zipper)), char(" ")]),
+    )
+    shown = viewport(
+        e.editorName, Both(), showCursor(e.editorName, at, text) if focused else text
+    )
     limited = match getLineLimit(zipper):
         case Just(limit) = vLimit(limit, shown)
         case Nothing() = shown

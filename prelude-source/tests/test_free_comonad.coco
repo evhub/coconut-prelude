@@ -8,14 +8,43 @@ import prelude.Control.Monad.Free.Ap as FreeAp
 import prelude.Control.Monad.Free.Church as Church
 import prelude.Control.Monad.Trans.Free as FreeT
 from prelude import (
-    alt, ap, asTypeOf, bind, deriving, empty, \fmap, Foldable, Functor, Just, Left, liftA2, nothing, pure, Right,
+    alt,
+    ap,
+    asTypeOf,
+    bind,
+    deriving,
+    empty,
+    \fmap,
+    Foldable,
+    Functor,
+    Just,
+    Left,
+    liftA2,
+    nothing,
+    pure,
+    Right,
     sequenceA, show, toList, Traversable, traverse,
 )
 from prelude.Control.Applicative.Free import runAp_
 from prelude.Control.Comonad import cfix, extend, extract, kfix
-from prelude.Control.Comonad.Cofree import Cofree, \coiter, telescoped, telescoped_, unwrap
+from prelude.Control.Comonad.Cofree import (
+    Cofree,
+    \coiter,
+    telescoped,
+    telescoped_,
+    unwrap,
+)
 from prelude.Control.Comonad.Env import Env, EnvT, ask, asks, lowerEnvT
-from prelude.Control.Comonad.Store import Store, StoreT, experiment, lowerPeek, lowerPos, peek, peeks, pos
+from prelude.Control.Comonad.Store import (
+    Store,
+    StoreT,
+    experiment,
+    lowerPeek,
+    lowerPos,
+    peek,
+    peeks,
+    pos,
+)
 from prelude.Control.Comonad.Traced import Traced, trace, traces
 from prelude.Control.Comonad.Trans.Class import cohoist, lower
 from prelude.Control.Comonad.Trans.Cofree import (
@@ -85,7 +114,9 @@ def test_deriving_functor() -> None:
     assert \fmap(str, tree) == Branch(Branch(Leaf(), "1", Leaf()), "2", Leaf())
     assert toList(tree) |> list == [1, 2]
     assert sum(toList(tree)) == 3
-    assert traverse((x => Just(x + 1) if x < 5 else nothing), tree) == Just(\fmap((+)$(1), tree))
+    assert traverse((x => Just(x + 1) if x < 5 else nothing), tree) == Just(
+        \fmap((+)$(1), tree)
+    )
     assert traverse((x => Just(x) if x < 2 else nothing), tree) == nothing
     assert traverse(Just, Leaf()) `asTypeOf` nothing == Just(Leaf())
 
@@ -142,7 +173,10 @@ def test_makeFree() -> None:
     assert "takes line" in str(raised(() => putLine("a", "b")))
 
     question = makeFree(Ask)
-    assert foldFree((fx => Identity(fx.both(fx.question, 1))), question("?")) == Identity(("?", 1))
+    assert (
+        foldFree((fx => Identity(fx.both(fx.question, 1))), question("?"))
+        == Identity(("?", 1))
+    )
 
     assert "more than one field" in str(raised(() => makeFreeCon(Twice)))
 
@@ -169,7 +203,9 @@ def _logged(keys: T.Any, others: T.Any, x: T.Any) -> T.Any = ([keys, *others], x
 def test_free_ap() -> None:
     fetch: T.Any = key => FreeAp.liftF(Fetch([key], found => found[key]))
     db = {"a": "b", "b": "c", "c": "d"}
-    rounds: T.Any = m => FreeAp.iter((fx => _logged(fx.keys, *fx.cont(db))), \fmap((x => ([], x)), m))
+    rounds: T.Any = m => FreeAp.iter(
+        (fx => _logged(fx.keys, *fx.cont(db))), \fmap((x => ([], x)), m)
+    )
     assert rounds(liftA2((+), fetch("a"), fetch("b"))) == ([["a", "b"]], "bc")
     assert rounds(sequenceA([fetch("a"), fetch("b"), pure("x"), fetch("c")])) == (
         [["a", "b", "c"]], ["b", "c", "x", "d"]
@@ -182,7 +218,9 @@ def test_free_ap() -> None:
 
     assert rounds(later()) == ([["a", "a"], ["b", "b"]], "cc")
     assert FreeAp.foldFree((fx => Identity(fx.cont(db))), later()) == Identity("cc")
-    assert FreeAp.retract(FreeAp.wrap([FreeAp.liftF([1, 2]), FreeAp.liftF([3])])) == [1, 2, 3]
+    assert FreeAp.retract(FreeAp.wrap([FreeAp.liftF([1, 2]), FreeAp.liftF([3])])) == [
+        1, 2, 3
+    ]
 
 
 def test_church() -> None:
@@ -191,12 +229,18 @@ def test_church() -> None:
     assert Church.runF(program, (x => [x]), shown) == ["hi", 5]
     both = program `bind` (x => Church.liftF(PutLine("bye", x + 1)))
     assert Church.iter(shown, \fmap((x => [x]), both)) == ["hi", "bye", 6]
-    assert Church.runF(Church.toF(Church.fromF(both)), (x => [x]), shown) == ["hi", "bye", 6]
+    assert Church.runF(Church.toF(Church.fromF(both)), (x => [x]), shown) == [
+        "hi", "bye", 6
+    ]
     assert Church.foldF((fx => Just(fx.next)), both) == Just(6)
-    assert Church.retract(Church.liftF([1, 2]) `bind` (x => Church.liftF([x, x]))) == [1, 1, 2, 2]
+    assert Church.retract(Church.liftF([1, 2]) `bind` (x => Church.liftF([x, x]))) == [
+        1, 1, 2, 2
+    ]
     assert Church.runF(Church.cutoff(1, both), (x => [x]), shown) == ["hi", nothing]
     louder: T.Any = fx => PutLine(fx.line + "!", fx.next)
-    assert Church.runF(Church.hoistF(louder, both), (x => [x]), shown) == ["hi!", "bye!", 6]
+    assert Church.runF(Church.hoistF(louder, both), (x => [x]), shown) == [
+        "hi!", "bye!", 6
+    ]
 
 
 def test_alternative() -> None:
@@ -210,14 +254,21 @@ def test_alternative() -> None:
     assert Alt.runAlt(Alt.liftAlt ..> const([1, 2]), pair) == [
         (1, 1), (1, 2), (1, 1), (1, 2), (1, 0), (2, 1), (2, 2), (2, 1), (2, 2), (2, 0)
     ]
-    assert Alt.runAlt(find, Alt.hoistAlt((s => "name" if s == "a" else s), Alt.liftAlt("a"))) == Just("x")
+    assert (
+        Alt.runAlt(
+            find, Alt.hoistAlt((s => "name" if s == "a" else s), Alt.liftAlt("a"))
+        )
+        == Just("x")
+    )
     assert Alt.runAlt(find, empty `asTypeOf` verbose) `asTypeOf` nothing == nothing
 
 
 def test_applicative_transformer() -> None:
     step: T.Any = \fmap((x => y => x + y), ApT.liftApT([1, 2])) `ap` ApT.liftApT([10])
     assert ApT.runApT(ident, (.runIdentity), step) == [11, 12]
-    around: T.Any = \fmap((x => y => x + y), ApT.liftApO(Just(1))) `ap` ApT.liftApT([10, 20])
+    around: T.Any = \fmap((x => y => x + y), ApT.liftApO(Just(1))) `ap` ApT.liftApT(
+        [10, 20]
+    )
     assert ApT.runApT(ident, (m => m.x), around) == [11, 21]
     assert ApT.runApT_((xs => [len(xs)]), (m => m.x), around) == [2]
     assert ApT.runApT(ident, (m => m.x), ApT.hoistApT((xs => xs[:1]), around)) == [11]
@@ -226,12 +277,20 @@ def test_applicative_transformer() -> None:
 
 
 def test_trans_free() -> None:
-    program: T.Any = FreeT.liftF(PutLine("a", 1)) `bind` (x => FreeT.liftF(PutLine("b", x + 1)))
-    assert FreeT.iter((fx => [fx.line, *fx.next]), \fmap((x => [x]), program)) == ["a", "b", 2]
-    assert FreeT.retract(FreeT.liftF([1, 2]) `bind` (x => FreeT.liftF([x, x]))) == [1, 1, 2, 2]
+    program: T.Any = FreeT.liftF(PutLine("a", 1)) `bind` (
+        x => FreeT.liftF(PutLine("b", x + 1))
+    )
+    assert FreeT.iter((fx => [fx.line, *fx.next]), \fmap((x => [x]), program)) == [
+        "a", "b", 2
+    ]
+    assert FreeT.retract(FreeT.liftF([1, 2]) `bind` (x => FreeT.liftF([x, x]))) == [
+        1, 1, 2, 2
+    ]
     assert FreeT.iterM((fx => fx.next), program) `asTypeOf` Just(0) == Just(2)
     again = FreeT.free(FreeT.runFree(program))
-    assert FreeT.iter((fx => [fx.line, *fx.next]), \fmap((x => [x]), again)) == ["a", "b", 2]
+    assert FreeT.iter((fx => [fx.line, *fx.next]), \fmap((x => [x]), again)) == [
+        "a", "b", 2
+    ]
     assert runIter(iterOnce(Left(5))) == Left(5)
     assert runIter(iterOnce(Right(iterOnce(Left(5))))) |> either_later == Left(5)
 
@@ -269,8 +328,12 @@ def test_cofree() -> None:
     tree: T.Any = Cofree("a", [Cofree("b", []), Cofree("c", [Cofree("d", [])])])
     assert view(telescoped([ix(1), ix(0)]), tree) == "d"
     assert view(telescoped([]), tree) == "a"
-    assert toList(over(telescoped([ix(1)]), str.upper, tree)) |> list == ["a", "b", "C", "d"]
-    assert toList(over(telescoped_([ix(1)]), \fmap$(str.upper), tree)) |> list == ["a", "b", "C", "D"]
+    assert toList(over(telescoped([ix(1)]), str.upper, tree)) |> list == [
+        "a", "b", "C", "d"
+    ]
+    assert toList(over(telescoped_([ix(1)]), \fmap$(str.upper), tree)) |> list == [
+        "a", "b", "C", "D"
+    ]
 
 
 def test_cofreeT() -> None:
@@ -287,7 +350,9 @@ def test_cofreeT() -> None:
     assert toList(cohoist(ident, w)) |> list == [1, 2]
     branching: T.Any = w `bind` (x => cofree(CofreeF(x, [cofree(CofreeF(-x, []))])))
     assert toList(branching) |> list == [1, -1, 2, -2]
-    counting: T.Any = coiterT((v => [\fmap((-)$(?, 1), v)] if extract(v) > 0 else []), Env("e", 2))
+    counting: T.Any = coiterT(
+        (v => [\fmap((-)$(?, 1), v)] if extract(v) > 0 else []), Env("e", 2)
+    )
     assert isinstance(counting, CofreeT)
     assert ask(counting) == "e"
     assert extract(unwrap(unwrap(counting)[0])[0]) == 0

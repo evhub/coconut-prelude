@@ -37,7 +37,9 @@ case def showIntAtBase:
     """
     type(base: int, to_chr: int -> str, n: int) -> ShowS
     case(base, _, _ if base <= 1):
-        raise ValueError("Numeric.showIntAtBase: applied to unsupported base " + str(base))
+        raise ValueError(
+            "Numeric.showIntAtBase: applied to unsupported base " + str(base)
+        )
     case(_, _, n if n < 0):
         raise ValueError("Numeric.showIntAtBase: applied to negative number " + str(n))
     case(base, to_chr, n) = s => "".join(map(to_chr, _int_digits(base, n))) + s
@@ -111,7 +113,11 @@ def _base_exponent(base: int, x: _Fraction, e: int) -> int =
 
 
 def _frac_digits(base: int, x: _Fraction, limit: int) -> list[int] =
-    [] if x == 0 or limit == 0 else [int(x * base)] + _frac_digits(base, x * base - int(x * base), limit - 1)
+    (
+        []
+        if x == 0 or limit == 0
+        else [int(x * base)] + _frac_digits(base, x * base - int(x * base), limit - 1)
+    )
 
 
 case def _round_digits:
@@ -119,7 +125,12 @@ case def _round_digits:
     type(base: int, n: int, even_prev: bool, ds: list[int]) -> (int; list[int])
     case(_, n, _, []) = (0, [0] * n)
     # round half to even
-    case(base, 0, even_prev, [x] + rest if x == base // 2 and even_prev and all(r == 0 for r in rest)) = (0, [])
+    case(
+        base,
+        0,
+        even_prev,
+        [x] + rest if x == base // 2 and even_prev and all(r == 0 for r in rest)
+    ) = (0, [])
     case(base, 0, _, [x] + _) = (1 if x >= base // 2 else 0, [])
     case(base, n, _, [i] + rest) =
         c, rest_digits = _round_digits(base, n - 1, i % 2 == 0, rest)
@@ -191,7 +202,9 @@ case def _format_real_float:
     type(fmt: str, decs: Maybe[int], alt: bool, x: float) -> str
     case(_, _, _, x if not _math.isfinite(x)) = _show_special(x)
     case(fmt, decs, alt, x `_is_negative`) = "-" + _format_real_float(fmt, decs, alt, -x)
-    case("generic", decs, alt, x) = _format_real_float("exponent" if x < 0.1 or x >= 10**7 else "fixed", decs, alt, x)
+    case("generic", decs, alt, x) = _format_real_float(
+        "exponent" if x < 0.1 or x >= 10**7 else "fixed", decs, alt, x
+    )
     case("exponent", decs, _, x) = _fmt_exponent(*floatToDigits(10, x), decs)
     case(_, decs, alt, x) =
         fixed = _fmt_fixed(*floatToDigits(10, x), decs)
@@ -266,7 +279,13 @@ case def _hfloat:
         mant, exp = x.hex()[2:].split("p")  # e.g. "1.8000000000000p+1"
         lead, _, frac = mant.partition(".")
         frac_stripped = frac.rstrip("0")
-        "0x" + lead + ("." + frac_stripped if frac_stripped else "") + "p" + str(int(exp))
+        (
+            "0x"
+            + lead
+            + ("." + frac_stripped if frac_stripped else "")
+            + "p"
+            + str(int(exp))
+        )
 
 
 def fromRat(x: _Fraction) -> float =
@@ -337,7 +356,11 @@ def readFloat(s: str) -> (float; str)[] =
     readFloat :: RealFrac a => ReadS a
     -- reads an unsigned decimal number (or NaN/Infinity) as a float
     """
-    [(float(x), t) for x, t in readsPrec(11, s) if x `isinstance` (int, float) and not x `isinstance` bool and x >= 0]
+    [
+        (float(x), t)
+        for x, t in readsPrec(11, s)
+        if x `isinstance` (int, float) and not x `isinstance` bool and x >= 0
+    ]
 
 
 def log1p(x: float) -> float =

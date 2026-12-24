@@ -71,7 +71,9 @@ _ACCEPT = mk(b"Sec-WebSocket-Accept")
 
 def _hash_key(key: bytes) -> bytes =
     """What the server answers a key with, to show that it knows what a WebSocket is."""
-    _base64.b64encode(_hashlib.sha1(key + b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest())
+    _base64.b64encode(
+        _hashlib.sha1(key + b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest()
+    )
 
 
 def finishRequest(request: RequestHead, headers: Headers) -> Response =
@@ -93,12 +95,19 @@ def finishResponse(request: RequestHead, response: ResponseHead) -> Response:
         raise RequestRejected(request, response)
     if response.responseCode != 101:
         raise MalformedResponse(response, "Wrong response status or message.")
-    if getResponseHeader(response, _ACCEPT) != _hash_key(getRequestHeader(request, _KEY)):
+    if getResponseHeader(response, _ACCEPT) != _hash_key(
+        getRequestHeader(request, _KEY)
+    ):
         raise MalformedResponse(response, "Challenge and response hashes do not match.")
     return Response(response, b"")
 
 
-def createRequest(host: bytes, path: bytes, secure: bool, headers: Headers) -> IO[RequestHead] =
+def createRequest(
+    host: bytes,
+    path: bytes,
+    secure: bool,
+    headers: Headers,
+) -> IO[RequestHead] =
     """
     createRequest :: ByteString -> ByteString -> Bool -> Headers -> IO RequestHead
     """
@@ -161,12 +170,16 @@ case def _frame_of:
     type(message: Message) -> Frame
     case(Data(Text(payload, _), a, b, c)) = Frame(True, a, b, c, TextFrame(), payload)
     case(Data(Binary(payload), a, b, c)) = Frame(True, a, b, c, BinaryFrame(), payload)
-    case(Control(Close(code, reason))) = _control_frame(CloseFrame(), _struct.pack("!H", code) + reason)
+    case(Control(Close(code, reason))) = _control_frame(
+        CloseFrame(), _struct.pack("!H", code) + reason
+    )
     case(Control(Ping(payload))) = _control_frame(PingFrame(), payload)
     case(Control(Pong(payload))) = _control_frame(PongFrame(), payload)
 
 
-def _control_frame(tp: FrameType, payload: bytes) -> Frame = Frame(True, False, False, False, tp, payload)
+def _control_frame(tp: FrameType, payload: bytes) -> Frame = Frame(
+    True, False, False, False, tp, payload
+)
 
 
 def encodeMessage(side: ConnectionType, message: Message) -> bytes =
@@ -174,7 +187,9 @@ def encodeMessage(side: ConnectionType, message: Message) -> bytes =
     encodeMessage :: RandomGen g => ConnectionType -> g -> Message -> (g, Builder)
     -- what a client sends is masked, with random numbers from the system
     """
-    encodeFrame(Just(randomMask()) if side == ClientConnection() else nothing, _frame_of(message))
+    encodeFrame(
+        Just(randomMask()) if side == ClientConnection() else nothing, _frame_of(message)
+    )
 
 
 def encodeMessages(side: ConnectionType, stream: Stream) -> Message[] -> IO[Unit] =
@@ -239,7 +254,11 @@ case def _payload_size:
     case(_, short) = short
 
 
-def decodeMessages(frame_limit: SizeLimit, message_limit: SizeLimit, stream: Stream) -> IO[IO[Maybe[Message]]] =
+def decodeMessages(
+    frame_limit: SizeLimit,
+    message_limit: SizeLimit,
+    stream: Stream,
+) -> IO[IO[Maybe[Message]]] =
     """
     decodeMessages :: SizeLimit -> SizeLimit -> Stream -> IO (IO (Maybe Message))
     -- an action that reads the next message, or gives Nothing at the end
@@ -250,7 +269,10 @@ def decodeMessages(frame_limit: SizeLimit, message_limit: SizeLimit, stream: Str
 
 
 def _next_message(
-    frame_limit: SizeLimit, message_limit: SizeLimit, stream: Stream, state: IORef[T.Any]
+    frame_limit: SizeLimit,
+    message_limit: SizeLimit,
+    stream: Stream,
+    state: IORef[T.Any],
 ) -> Maybe[Message]:
     match parseFrame(frame_limit, stream):
         case Just(frame):

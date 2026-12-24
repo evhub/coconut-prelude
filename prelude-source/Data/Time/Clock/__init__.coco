@@ -47,13 +47,21 @@ class _PicoSeconds:
         """This length of time in seconds, exactly."""
         _Fraction(self._pico(), _PICO)
 
-    def __add__(self, other: T.Any) -> T.Any = self._with_pico(self._pico() + _to_pico(other))
+    def __add__(self, other: T.Any) -> T.Any = self._with_pico(
+        self._pico() + _to_pico(other)
+    )
 
-    def __radd__(self, other: T.Any) -> T.Any = self._with_pico(_to_pico(other) + self._pico())
+    def __radd__(self, other: T.Any) -> T.Any = self._with_pico(
+        _to_pico(other) + self._pico()
+    )
 
-    def __sub__(self, other: T.Any) -> T.Any = self._with_pico(self._pico() - _to_pico(other))
+    def __sub__(self, other: T.Any) -> T.Any = self._with_pico(
+        self._pico() - _to_pico(other)
+    )
 
-    def __rsub__(self, other: T.Any) -> T.Any = self._with_pico(_to_pico(other) - self._pico())
+    def __rsub__(self, other: T.Any) -> T.Any = self._with_pico(
+        _to_pico(other) - self._pico()
+    )
 
     def __mul__(self, other: T.Any) -> T.Any = self._with_pico(
         _math.floor(self._pico() * _Fraction(_to_pico(other), _PICO))
@@ -73,7 +81,9 @@ class _PicoSeconds:
 
     def __float__(self) -> float = self._pico() / _PICO
 
-    def __eq__(self, other: object) -> bool = _comparable(other) and self._pico() == _to_pico(other)
+    def __eq__(self, other: object) -> bool = (
+        _comparable(other) and self._pico() == _to_pico(other)
+    )
 
     def __ne__(self, other: object) -> bool = not self.__eq__(other)
 
@@ -211,7 +221,8 @@ def utcTimeToPOSIXSeconds(t: UTCTime) -> NominalDiffTime =
     -- a leap second counts as the second before it
     """
     NominalDiffTime(
-        (t.utctDay.toModifiedJulianDay - _EPOCH_MJD) * 86400 * _PICO + min(t.utctDayTime._pico(), 86400 * _PICO - 1)
+        (t.utctDay.toModifiedJulianDay - _EPOCH_MJD) * 86400 * _PICO
+        + min(t.utctDayTime._pico(), 86400 * _PICO - 1)
     )
 
 
@@ -219,7 +230,9 @@ def utcTimeToPOSIXSeconds(t: UTCTime) -> NominalDiffTime =
 getPOSIXTime: IO[NominalDiffTime] = IO(() => NominalDiffTime(_time.time_ns() * 1000))
 
 #: getCurrentTime :: IO UTCTime
-getCurrentTime: IO[UTCTime] = IO(() => posixSecondsToUTCTime(NominalDiffTime(_time.time_ns() * 1000)))
+getCurrentTime: IO[UTCTime] = IO(
+    () => posixSecondsToUTCTime(NominalDiffTime(_time.time_ns() * 1000))
+)
 
 
 def addUTCTime(t: T.Any, utc: UTCTime) -> UTCTime =
@@ -249,7 +262,9 @@ ModJulianDate = UniversalTime
 
 #: getTime_resolution :: DiffTime
 #: -- the resolution of getCurrentTime
-getTime_resolution: DiffTime = DiffTime(max(1, _to_pico(_time.get_clock_info("time").resolution)))
+getTime_resolution: DiffTime = DiffTime(
+    max(1, _to_pico(_time.get_clock_info("time").resolution))
+)
 
 
 __all__ = [

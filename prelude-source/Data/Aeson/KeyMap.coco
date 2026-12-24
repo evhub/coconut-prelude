@@ -50,7 +50,11 @@ from prelude.Data.Semialign import alignWith  # NOQA (re-exported)
 type KeyMap[V] = T.Mapping[str, V]
 
 
-def mapKeyVal[K, V, W](func_key: K -> W, func: V -> T.Any, m: T.Mapping[K, V]) -> T.Mapping[W, T.Any] =
+def mapKeyVal[K, V, W](
+    func_key: K -> W,
+    func: V -> T.Any,
+    m: T.Mapping[K, V],
+) -> T.Mapping[W, T.Any] =
     """
     mapKeyVal :: (Text -> Key) -> (v1 -> v2) -> Map Text v1 -> KeyMap v2
     """

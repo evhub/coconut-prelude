@@ -35,7 +35,11 @@ def def_[A](tp: TypeForm[A]) -> A =
 
 case def _default:
     type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> T.Any
-    case(origin, args, _ if origin `defines` "__def__") = method(origin, "__def__")(*args)
+    case(
+        origin,
+        args,
+        _ if origin `defines` "__def__"
+    ) = method(origin, "__def__")(*args)
     # (as Haskell's monoids do)
     case(origin, _, _ if origin `defines` "__mempty__") = method(origin, "__mempty__")()
     case(None, _, _) = None
@@ -51,10 +55,22 @@ case def _default:
     case(==_abc.Set, _, _) = frozenset()
     # (int, str, list, dict, Word8, Fixed, ... are all zero or empty when made from nothing)
     case(origin, _, _ if origin `isinstance` type and origin `issubclass` (
-        int, float, complex, str, bytes, list, dict, set, frozenset, _Fraction, type(None)
+        int,
+        float,
+        complex,
+        str,
+        bytes,
+        list,
+        dict,
+        set,
+        frozenset,
+        _Fraction,
+        type(None),
     )) = origin()
     case(origin, args, _ if origin `hasattr` "_fields") = origin(*(
-        origin._field_defaults[name] if name in origin._field_defaults else def_(field_type)
+        origin._field_defaults[name] if name in origin._field_defaults else def_(
+            field_type
+        )
         for name, field_type in field_types(origin, args).items()
     ))
     case(origin, _, _):

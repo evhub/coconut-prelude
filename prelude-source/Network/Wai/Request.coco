@@ -19,7 +19,10 @@ def appearsSecure(req: Request) -> bool =
     -- by https, to this server or to the proxy that it says it's behind
     --  (which a client could be making up, if there isn't one)
     """
-    req.isSecure or any(lookup(mk(name), req.requestHeaders) == Just(value) for name, value in _SAID_BY_PROXIES)
+    req.isSecure or any(
+        lookup(mk(name), req.requestHeaders) == Just(value)
+        for name, value in _SAID_BY_PROXIES
+    )
 
 
 _SAID_BY_PROXIES = (
@@ -37,7 +40,9 @@ def guessApproot(req: Request) -> bytes =
     guessApproot :: Request -> ByteString
     -- such as b"https://example.com"
     """
-    (b"https://" if appearsSecure(req) else b"http://") + maybe(b"localhost", ident, lookup(hHost, req.requestHeaders))
+    (b"https://" if appearsSecure(req) else b"http://") + maybe(
+        b"localhost", ident, lookup(hHost, req.requestHeaders)
+    )
 
 
 class RequestSizeException(Exception):

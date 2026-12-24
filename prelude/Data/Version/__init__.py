@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x16f04197
+# __coconut_hash__ = 0xae6dbb8a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Version/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -143,61 +143,62 @@ class Version(_coconut.typing.NamedTuple("Version", [("versionBranch", 'T.List[i
 
 
     def __hash__(self) -> int:  #31 (line in Coconut source)
-        return hash((tuple(self.versionBranch), tuple(sorted(self.versionTags))))  #31 (line in Coconut source)
+        return hash(  #31 (line in Coconut source)
+            (tuple(self.versionBranch), tuple(sorted(self.versionTags))))  #32 (line in Coconut source)
 
 
-    def __lt__(self, other: Version) -> bool:  # type: ignore  #33 (line in Coconut source)
-        return self.versionBranch < other.versionBranch  # type: ignore  #33 (line in Coconut source)
+    def __lt__(self, other: Version) -> bool:  # type: ignore  #35 (line in Coconut source)
+        return self.versionBranch < other.versionBranch  # type: ignore  #35 (line in Coconut source)
 
-    def __le__(self, other: Version) -> bool:  # type: ignore  #34 (line in Coconut source)
-        return self.versionBranch <= other.versionBranch  # type: ignore  #34 (line in Coconut source)
+    def __le__(self, other: Version) -> bool:  # type: ignore  #36 (line in Coconut source)
+        return self.versionBranch <= other.versionBranch  # type: ignore  #36 (line in Coconut source)
 
-    def __gt__(self, other: Version) -> bool:  # type: ignore  #35 (line in Coconut source)
-        return self.versionBranch > other.versionBranch  # type: ignore  #35 (line in Coconut source)
+    def __gt__(self, other: Version) -> bool:  # type: ignore  #37 (line in Coconut source)
+        return self.versionBranch > other.versionBranch  # type: ignore  #37 (line in Coconut source)
 
-    def __ge__(self, other: Version) -> bool:  # type: ignore  #36 (line in Coconut source)
-        return self.versionBranch >= other.versionBranch  # type: ignore  #36 (line in Coconut source)
+    def __ge__(self, other: Version) -> bool:  # type: ignore  #38 (line in Coconut source)
+        return self.versionBranch >= other.versionBranch  # type: ignore  #38 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('versionBranch', 'versionTags'))  # type: ignore  #36 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('versionBranch', 'versionTags'))  # type: ignore  #38 (line in Coconut source)
 
-@_coconut_tco  #39 (line in Coconut source)
-def makeVersion(branch: _coconut.typing.Iterable[int]) -> Version:  #39 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def makeVersion(branch: _coconut.typing.Iterable[int]) -> Version:  #41 (line in Coconut source)
     """
     makeVersion :: [Int] -> Version
-    """  #42 (line in Coconut source)
-    return _coconut_tail_call_of(Version)(branch)  #43 (line in Coconut source)
+    """  #44 (line in Coconut source)
+    return _coconut_tail_call_of(Version)(branch)  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeVersion)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeVersion)  #41 (line in Coconut source)
 
 
-def showVersion(v: Version) -> str:  #46 (line in Coconut source)
+def showVersion(v: Version) -> str:  #48 (line in Coconut source)
     """
     showVersion :: Version -> String
     -- e.g. showVersion(Version([1, 2, 3], ["beta"])) == "1.2.3-beta"
-    """  #50 (line in Coconut source)
-    return ".".join(map(str, v.versionBranch)) + "".join(("-" + tag for tag in v.versionTags))  #51 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return ".".join(map(str, v.versionBranch)) + "".join(("-" + tag for tag in v.versionTags))  #53 (line in Coconut source)
 
 
 # parseVersion :: ReadP Version
 # -- like Haskell's, it returns every parse (readP_to_S(parseVersion, "1.2")
 # --  includes Version [1] with ".2" left over); follow it with eof for a
 # --  full parse
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showVersion)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showVersion)  #48 (line in Coconut source)
 
 
-parseVersion: ReadP = (  #58 (line in Coconut source)
-    (bind)(  #61 (line in Coconut source)
-    sepBy1(fmap(int, munch1(str.isdigit)), char(".")),  #59 (line in Coconut source)
-    (lambda branch: (bind)(many((seqAr)(char("-"), munch1(str.isalnum))),  #60 (line in Coconut source)
-    (lambda tags: pure(Version(branch, tags)))))))  #61 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #58 (line in Coconut source)
+parseVersion: ReadP = (  #60 (line in Coconut source)
+    (bind)(  #63 (line in Coconut source)
+    sepBy1(fmap(int, munch1(str.isdigit)), char(".")),  #61 (line in Coconut source)
+    (lambda branch: (bind)(many((seqAr)(char("-"), munch1(str.isalnum))),  #62 (line in Coconut source)
+    (lambda tags: pure(Version(branch, tags)))))))  #63 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #60 (line in Coconut source)
 
 
-__all__ = [  #65 (line in Coconut source)
-    "Version",  #66 (line in Coconut source)
-    "makeVersion",  #67 (line in Coconut source)
-    "showVersion",  #68 (line in Coconut source)
-    "parseVersion"]  #69 (line in Coconut source)
+__all__ = [  #67 (line in Coconut source)
+    "Version",  #68 (line in Coconut source)
+    "makeVersion",  #69 (line in Coconut source)
+    "showVersion",  #70 (line in Coconut source)
+    "parseVersion"]  #71 (line in Coconut source)

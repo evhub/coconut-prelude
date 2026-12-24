@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x95e33be1
+# __coconut_hash__ = 0x21850103
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Measure.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -109,8 +109,8 @@ from prelude.base.classes import mempty  #16 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #19 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #25 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #28 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #30 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #30 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #32 (line in Coconut source)
 if TYPE_CHECKING:  #19 (line in Coconut source)
     class _coconut_data_fields_Measured(_coconut.typing.Tuple['_coconut.typing.Callable[[float, float, float], _coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #19 (line in Coconut source)
         __match_args__ = ('unmeasure',)  #19 (line in Coconut source)
@@ -149,136 +149,139 @@ class Measured(_coconut_data_fields_Measured[_coconut_typevar_A_0], Monadic[_coc
         if _coconut.namedtuple_fields_use_overrides: (unmeasure,) = _coconut.data_field_getters(1)  #19 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Measured[_coconut_typevar_B_0]:  #25 (line in Coconut source)
-        return Measured(_coconut_base_compose(self.unmeasure, (func, 0, False)))  #25 (line in Coconut source)
+    def __fmap__(  #25 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Measured[_coconut_typevar_B_0]:  #26 (line in Coconut source)
+        return Measured(  #25 (line in Coconut source)
+            _coconut_base_compose(self.unmeasure, (func, 0, False)))  #26 (line in Coconut source)
 
 
-    @staticmethod  #27 (line in Coconut source)
-    def __pure__(x: _coconut_typevar_B_1) -> Measured[_coconut_typevar_B_1]:  #28 (line in Coconut source)
-        return Measured(lambda _l, _g, _n: x)  #28 (line in Coconut source)
+    @staticmethod  #29 (line in Coconut source)
+    def __pure__(x: _coconut_typevar_B_1) -> Measured[_coconut_typevar_B_1]:  #30 (line in Coconut source)
+        return Measured(lambda _l, _g, _n: x)  #30 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Measured[_coconut_typevar_B_2]]) -> Measured[_coconut_typevar_B_2]:  #30 (line in Coconut source)
-        return Measured(lambda l, g, n: func(self.unmeasure(l, g, n)).unmeasure(l, g, n))  #31 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Measured[_coconut_typevar_B_2]]) -> Measured[_coconut_typevar_B_2]:  #32 (line in Coconut source)
+        return Measured(lambda l, g, n: func(self.unmeasure(l, g, n)).unmeasure(l, g, n))  #33 (line in Coconut source)
 
 
-    @_coconut_tco  #33 (line in Coconut source)
-    def __mappend__(self, other: Measured[_coconut_typevar_A_0]) -> Measured[_coconut_typevar_A_0]:  #33 (line in Coconut source)
-        return _coconut_tail_call_of(liftA2)(mappend, self, other)  #33 (line in Coconut source)
+    @_coconut_tco  #35 (line in Coconut source)
+    def __mappend__(self, other: Measured[_coconut_typevar_A_0]) -> Measured[_coconut_typevar_A_0]:  #35 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(  #35 (line in Coconut source)
+            mappend, self, other)  #36 (line in Coconut source)
 
 
-    @staticmethod  #35 (line in Coconut source)
-    @_coconut_tco  #36 (line in Coconut source)
-    def __mempty__() -> Measured[T.Any]:  #36 (line in Coconut source)
-        return _coconut_tail_call_of(Measured.__pure__)(mempty)  #36 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unmeasure',))  #36 (line in Coconut source)
-
-if TYPE_CHECKING:  #39 (line in Coconut source)
-    Measure = _coconut.TypeAliasType("Measure", 'Measured[float]')  # type: _coconut.typing.TypeAlias  #39 (line in Coconut source)
-else:  #39 (line in Coconut source)
-    Measure = _coconut_type_alias('Measure', 'Measured[float]', _coconut.globals())  #39 (line in Coconut source)
+    @staticmethod  #39 (line in Coconut source)
+    @_coconut_tco  #40 (line in Coconut source)
+    def __mempty__() -> Measured[T.Any]:  #40 (line in Coconut source)
+        return _coconut_tail_call_of(Measured.__pure__)(mempty)  #40 (line in Coconut source)
 
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #42 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unmeasure',))  #40 (line in Coconut source)
 
-@_coconut_tco  #42 (line in Coconut source)
-def fromMeasured(globalUnit: float, normalUnit: float, m: Measured[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #42 (line in Coconut source)
+if TYPE_CHECKING:  #43 (line in Coconut source)
+    Measure = _coconut.TypeAliasType("Measure", 'Measured[float]')  # type: _coconut.typing.TypeAlias  #43 (line in Coconut source)
+else:  #43 (line in Coconut source)
+    Measure = _coconut_type_alias('Measure', 'Measured[float]', _coconut.globals())  #43 (line in Coconut source)
+
+
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #46 (line in Coconut source)
+
+@_coconut_tco  #46 (line in Coconut source)
+def fromMeasured(globalUnit: float, normalUnit: float, m: Measured[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #46 (line in Coconut source)
     """
     fromMeasured :: Num n => n -> n -> Measured n a -> a
-    """  #45 (line in Coconut source)
-    return _coconut_tail_call_of(m.unmeasure)(1, globalUnit, normalUnit)  #46 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return _coconut_tail_call_of(m.unmeasure)(1, globalUnit, normalUnit)  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromMeasured)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromMeasured)  #46 (line in Coconut source)
 
 
-def output(x: float) -> Measure:  #49 (line in Coconut source)
+def output(x: float) -> Measure:  #53 (line in Coconut source)
     """
     output :: n -> Measure n
-    """  #52 (line in Coconut source)
-    return Measured(lambda _l, _g, _n: x)  #53 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return Measured(lambda _l, _g, _n: x)  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(output)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(output)  #53 (line in Coconut source)
 
 
-def local(x: float) -> Measure:  #56 (line in Coconut source)
+def local(x: float) -> Measure:  #60 (line in Coconut source)
     """
     local :: Num n => n -> Measure n
-    """  #59 (line in Coconut source)
-    return Measured(lambda l, _g, _n: x * l)  #60 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return Measured(lambda l, _g, _n: x * l)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #60 (line in Coconut source)
 
 
-def globalM(x: float) -> Measure:  #63 (line in Coconut source)
+def globalM(x: float) -> Measure:  #67 (line in Coconut source)
     """
     global :: Num n => n -> Measure n
     -- (global is a keyword)
-    """  #67 (line in Coconut source)
-    return Measured(lambda _l, g, _n: x * g)  #68 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return Measured(lambda _l, g, _n: x * g)  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(globalM)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(globalM)  #67 (line in Coconut source)
 
 
-def normalized(x: float) -> Measure:  #71 (line in Coconut source)
+def normalized(x: float) -> Measure:  #75 (line in Coconut source)
     """
     normalized :: Num n => n -> Measure n
-    """  #74 (line in Coconut source)
-    return Measured(lambda _l, _g, n: x * n)  #75 (line in Coconut source)
+    """  #78 (line in Coconut source)
+    return Measured(lambda _l, _g, n: x * n)  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalized)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalized)  #75 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #82 (line in Coconut source)
 
-def scaleLocal(s: float, m: Measured[_coconut_typevar_A_2]) -> Measured[_coconut_typevar_A_2]:  #78 (line in Coconut source)
+def scaleLocal(s: float, m: Measured[_coconut_typevar_A_2]) -> Measured[_coconut_typevar_A_2]:  #82 (line in Coconut source)
     """
     scaleLocal :: Num n => n -> Measured n a -> Measured n a
-    """  #81 (line in Coconut source)
-    return Measured(lambda l, g, n: m.unmeasure(s * l, g, n))  #82 (line in Coconut source)
+    """  #85 (line in Coconut source)
+    return Measured(lambda l, g, n: m.unmeasure(s * l, g, n))  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleLocal)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleLocal)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #85 (line in Coconut source)
-def atLeast(x: Measure, y: Measure) -> Measure:  #85 (line in Coconut source)
+@_coconut_tco  #89 (line in Coconut source)
+def atLeast(x: Measure, y: Measure) -> Measure:  #89 (line in Coconut source)
     """
     atLeast :: Ord n => Measure n -> Measure n -> Measure n
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of(liftA2)(max, x, y)  #89 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    return _coconut_tail_call_of(liftA2)(max, x, y)  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(atLeast)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(atLeast)  #89 (line in Coconut source)
 
 
-@_coconut_tco  #92 (line in Coconut source)
-def atMost(x: Measure, y: Measure) -> Measure:  #92 (line in Coconut source)
+@_coconut_tco  #96 (line in Coconut source)
+def atMost(x: Measure, y: Measure) -> Measure:  #96 (line in Coconut source)
     """
     atMost :: Ord n => Measure n -> Measure n -> Measure n
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of(liftA2)(min, x, y)  #96 (line in Coconut source)
+    """  #99 (line in Coconut source)
+    return _coconut_tail_call_of(liftA2)(min, x, y)  #100 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(atMost)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(atMost)  #96 (line in Coconut source)
 
 
-__all__ = [  #99 (line in Coconut source)
-    "Measured",  #100 (line in Coconut source)
-    "Measure",  #101 (line in Coconut source)
-    "fromMeasured",  #102 (line in Coconut source)
-    "output",  #103 (line in Coconut source)
-    "local",  #104 (line in Coconut source)
-    "globalM",  #105 (line in Coconut source)
-    "normalized",  #106 (line in Coconut source)
-    "scaleLocal",  #107 (line in Coconut source)
-    "atLeast",  #108 (line in Coconut source)
-    "atMost"]  #109 (line in Coconut source)
+__all__ = [  #103 (line in Coconut source)
+    "Measured",  #104 (line in Coconut source)
+    "Measure",  #105 (line in Coconut source)
+    "fromMeasured",  #106 (line in Coconut source)
+    "output",  #107 (line in Coconut source)
+    "local",  #108 (line in Coconut source)
+    "globalM",  #109 (line in Coconut source)
+    "normalized",  #110 (line in Coconut source)
+    "scaleLocal",  #111 (line in Coconut source)
+    "atLeast",  #112 (line in Coconut source)
+    "atMost"]  #113 (line in Coconut source)

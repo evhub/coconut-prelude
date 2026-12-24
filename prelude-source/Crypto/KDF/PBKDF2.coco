@@ -45,16 +45,31 @@ case def generate:
     """
     generate :: (ByteArrayAccess password, ByteArrayAccess salt, ByteArray ba) => PRF password -> Parameters -> password -> salt -> ba
     """
-    type(prf: PRF, params: Parameters, password: ByteArrayAccess, salt: ByteArrayAccess) -> bytes
+    type(
+        prf: PRF,
+        params: Parameters,
+        password: ByteArrayAccess,
+        salt: ByteArrayAccess,
+    ) -> bytes
     # (hashlib's is much faster)
-    case(_HMAC(alg), Parameters(iterations, size), password, salt if type(alg) in _names and size > 0) =
-        hashlib.pbkdf2_hmac(_names[type(alg)], convert(password), convert(salt), iterations, size)
+    case(
+        _HMAC(alg),
+        Parameters(iterations, size),
+        password,
+        salt if type(alg) in _names and size > 0
+    ) =
+        hashlib.pbkdf2_hmac(
+            _names[type(alg)], convert(password), convert(salt), iterations, size
+        )
     case(prf, Parameters(iterations, size), password, salt) =
         b"".join(_blocks(prf(password), iterations, size, convert(salt)))[:size]
 
 
 def _blocks(prf: bytes -> bytes, iterations: int, size: int, salt: bytes) -> bytes$[] =
-    (_block(prf, iterations, salt + i.to_bytes(4, "big")) for i in range(1, -(-size // len(prf(b""))) + 1))
+    (
+        _block(prf, iterations, salt + i.to_bytes(4, "big"))
+        for i in range(1, -(-size // len(prf(b""))) + 1)
+    )
 
 
 def _block(prf: bytes -> bytes, iterations: int, start: bytes) -> bytes =
@@ -64,21 +79,33 @@ def _block(prf: bytes -> bytes, iterations: int, start: bytes) -> bytes =
         total = reduce((^), map(int.from_bytes$(?, "big"), hashes), 0)
 
 
-def fastPBKDF2_SHA1(params: Parameters, password: ByteArrayAccess, salt: ByteArrayAccess) -> bytes =
+def fastPBKDF2_SHA1(
+    params: Parameters,
+    password: ByteArrayAccess,
+    salt: ByteArrayAccess,
+) -> bytes =
     """
     fastPBKDF2_SHA1 :: (ByteArrayAccess password, ByteArrayAccess salt, ByteArray out) => Parameters -> password -> salt -> out
     """
     generate(prfHMAC(SHA1()), params, password, salt)
 
 
-def fastPBKDF2_SHA256(params: Parameters, password: ByteArrayAccess, salt: ByteArrayAccess) -> bytes =
+def fastPBKDF2_SHA256(
+    params: Parameters,
+    password: ByteArrayAccess,
+    salt: ByteArrayAccess,
+) -> bytes =
     """
     fastPBKDF2_SHA256 :: (ByteArrayAccess password, ByteArrayAccess salt, ByteArray out) => Parameters -> password -> salt -> out
     """
     generate(prfHMAC(SHA256()), params, password, salt)
 
 
-def fastPBKDF2_SHA512(params: Parameters, password: ByteArrayAccess, salt: ByteArrayAccess) -> bytes =
+def fastPBKDF2_SHA512(
+    params: Parameters,
+    password: ByteArrayAccess,
+    salt: ByteArrayAccess,
+) -> bytes =
     """
     fastPBKDF2_SHA512 :: (ByteArrayAccess password, ByteArrayAccess salt, ByteArray out) => Parameters -> password -> salt -> out
     """

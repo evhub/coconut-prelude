@@ -11,7 +11,12 @@ from prelude.Development.Shake.Internal.Rules.Files import defaultRuleFiles
 from prelude.Development.Shake.Internal.Rules.Rerun import defaultRuleRerun
 
 #: defaultRules :: Rules ()
-defaultRules: Rules[Unit] = defaultRuleFile `seqM` defaultRuleFiles `seqM` defaultRuleDirectory `seqM` defaultRuleRerun
+defaultRules: Rules[Unit] = (
+    defaultRuleFile
+    `seqM` defaultRuleFiles
+    `seqM` defaultRuleDirectory
+    `seqM` defaultRuleRerun
+)
 
 
 __all__ = [

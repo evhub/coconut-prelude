@@ -113,7 +113,9 @@ def pooledMapConcurrentlyN(size: int, func: T.Any -> T.Any, xs: T.Any) -> T.Any 
     pooledMapConcurrentlyN :: (MonadUnliftIO m, Traversable t) => Int -> (a -> m b) -> t a -> m (t b)
     -- mapConcurrently, with at most size threads
     """
-    withRunInIO(run => _pooled(size, map(func ..> run, toList(xs))) |> fmap$(_refill$(xs)))
+    withRunInIO(
+        run => _pooled(size, map(func ..> run, toList(xs))) |> fmap$(_refill$(xs))
+    )
 
 
 def _refill(xs: T.Any, ys: T.Any) -> T.Any =
@@ -211,7 +213,9 @@ data Concurrently(runConcurrently: T.Any) from Wrapper:
     -- an Applicative that runs both sides at once, and an Alternative that
     --  races them (Conc does the same with fewer threads)
     """
-    def __fmap__(self, func: T.Any -> T.Any) -> Concurrently = Concurrently(fmap(func, self.runConcurrently))
+    def __fmap__(self, func: T.Any -> T.Any) -> Concurrently = Concurrently(
+        fmap(func, self.runConcurrently)
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> Concurrently = Concurrently(pure(x))
@@ -222,7 +226,9 @@ data Concurrently(runConcurrently: T.Any) from Wrapper:
     def __alt__(self, other: Concurrently) -> Concurrently =
         Concurrently(race(self.runConcurrently, other.runConcurrently) |> fmap$(.x))
 
-    def __mappend__(self, other: Concurrently) -> Concurrently = liftA2(mappend, self, other)
+    def __mappend__(self, other: Concurrently) -> Concurrently = liftA2(
+        mappend, self, other
+    )
 
 
 runConcurrently = .runConcurrently
@@ -261,7 +267,9 @@ union Conc[A]:
         @staticmethod
         def __empty__() -> Conc[T.Any] = _Empty()
 
-        def __mappend__(self, other: Conc[T.Any]) -> Conc[T.Any] = liftA2(mappend, self, other)
+        def __mappend__(self, other: Conc[T.Any]) -> Conc[T.Any] = liftA2(
+            mappend, self, other
+        )
 
 
 def conc(m: T.Any) -> Conc[T.Any] =
@@ -284,7 +292,10 @@ def _unmasked(io: IO[T.Any]) -> IO[T.Any] =
 
 
 def _run_flat(ios: T.Tuple[IO[T.Any], ...], result: T.Any[] -> T.Any) -> IO[T.Any] =
-    fmap(result, _Async.mapConcurrently(_unmasked, ios) if len(ios) > 1 else mapM(ident, ios))
+    fmap(
+        result,
+        _Async.mapConcurrently(_unmasked, ios) if len(ios) > 1 else mapM(ident, ios),
+    )
 
 
 case def _flat:

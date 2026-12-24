@@ -26,7 +26,10 @@ type Function = (...) -> T.Any
 
 
 def createFunction(
-    conn: Connection, name: str, func: Function, deterministic: bool = False
+    conn: Connection,
+    name: str,
+    func: Function,
+    deterministic: bool = False,
 ) -> IO[Either[T.Any, Unit]] =
     """
     createFunction :: Function f => Connection -> Text -> f -> IO (Either Error ())
@@ -46,7 +49,10 @@ def createFunction(
 
         def register() -> Unit =
             conn.connectionHandle.create_function(
-                name, arity, _evaluated$(func, parsers, rest), deterministic=deterministic,
+                name,
+                arity,
+                _evaluated$(func, parsers, rest),
+                deterministic=deterministic,
             )
             ()
 
@@ -70,23 +76,31 @@ def _parameters(func: Function) -> (T.List[FieldParser[T.Any]]; FieldParser[T.An
     params = _inspect.signature(func).parameters.values() |> tuple
     hints = T.get_type_hints(func) if func `isinstance` _types.FunctionType else {}
 
-    def parser(param: _inspect.Parameter) -> FieldParser[T.Any] = fromField(hints.get(param.name, T.Any))
+    def parser(param: _inspect.Parameter) -> FieldParser[T.Any] = fromField(
+        hints.get(param.name, T.Any)
+    )
 
     several = [parser(param) for param in params if param.kind == param.VAR_POSITIONAL]
     one_each = [
         parser(param) for param in params
-        if param.kind in (param.POSITIONAL_ONLY, param.POSITIONAL_OR_KEYWORD) and param.default is param.empty
+        if param.kind in (
+            param.POSITIONAL_ONLY, param.POSITIONAL_OR_KEYWORD
+        ) and param.default is param.empty
     ]
     return one_each, several[0] if several else None
 
 
 def _evaluated(
-    func: Function, parsers: T.List[FieldParser[T.Any]], rest: FieldParser[T.Any]?, *args: T.Any,
+    func: Function,
+    parsers: T.List[FieldParser[T.Any]],
+    rest: FieldParser[T.Any]?,
+    *args: T.Any,
 ) -> T.Any:
     """What SQLite gets from calling func."""
     try:
         result = func(*[
-            _converted(parser, x, i) for i, (parser, x) in enumerate(zip([*parsers, *[rest] * len(args)], args))
+            _converted(parser, x, i)
+            for i, (parser, x) in enumerate(zip([*parsers, *[rest] * len(args)], args))
         ])
         return fromSQLData(toField(unIO(result) if result `isinstance` IO else result))
     except Exception:

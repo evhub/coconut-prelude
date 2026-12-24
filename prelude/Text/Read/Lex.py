@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7a32a725
+# __coconut_hash__ = 0xcb096447
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/Read/Lex.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -517,7 +517,12 @@ def numberToRangedRational(exponents: (_coconut.typing.Tuple[int, int]), n: Numb
     """  #115 (line in Coconut source)
     _coconut_where_low_0, _coconut_where_high_0 = exponents  #117 (line in Coconut source)
     _coconut_where_value_0 = numberToRational(n)  #118 (line in Coconut source)
-    _coconut_where_exponent_0 = len(str(abs(int(_coconut_where_value_0)))) if abs(_coconut_where_value_0) >= 1 else -len(str(int(1 / abs(_coconut_where_value_0)))) + 1 if _coconut_where_value_0 else 0  #119 (line in Coconut source)
+    _coconut_where_exponent_0 = (  #119 (line in Coconut source)
+        len(str(abs(int(_coconut_where_value_0))))  #120 (line in Coconut source)
+        if abs(_coconut_where_value_0) >= 1  #121 (line in Coconut source)
+        else -len(str(int(1 / abs(_coconut_where_value_0)))) + 1  #122 (line in Coconut source)
+        if  #123 (line in Coconut source)
+        _coconut_where_value_0 else 0)  #124 (line in Coconut source)
 
 
 #: lexChar :: ReadP Lexeme
@@ -529,30 +534,31 @@ def numberToRangedRational(exponents: (_coconut.typing.Tuple[int, int]), n: Numb
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(numberToRangedRational)  #111 (line in Coconut source)
 
 
-lexChar: ReadP[Lexeme] = readS_to_P(lambda s: [(Char(c), rest) for c, rest in _R.readLitChar(s)])  #124 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #124 (line in Coconut source)
+lexChar: ReadP[Lexeme] = readS_to_P(  #130 (line in Coconut source)
+    lambda s: [(Char(c), rest) for c, rest in _R.readLitChar(s)])  #131 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #130 (line in Coconut source)
 
 
-__all__ = [  #127 (line in Coconut source)
-    "Lexeme",  #128 (line in Coconut source)
-    "Char",  #129 (line in Coconut source)
-    "String",  #130 (line in Coconut source)
-    "Punc",  #131 (line in Coconut source)
-    "Ident",  #132 (line in Coconut source)
-    "Symbol",  #133 (line in Coconut source)
-    "Number",  #134 (line in Coconut source)
-    "EOF",  #135 (line in Coconut source)
-    "isSymbolChar",  #136 (line in Coconut source)
-    "lex",  #137 (line in Coconut source)
-    "hsLex",  #138 (line in Coconut source)
-    "expect",  #139 (line in Coconut source)
-    "numberToInteger",  #140 (line in Coconut source)
-    "numberToRational",  #141 (line in Coconut source)
-    "readIntP",  #142 (line in Coconut source)
-    "readOctP",  #143 (line in Coconut source)
-    "readDecP",  #144 (line in Coconut source)
-    "readHexP",  #145 (line in Coconut source)
-    "readBinP",  #146 (line in Coconut source)
-    "numberToFixed",  #147 (line in Coconut source)
-    "numberToRangedRational",  #148 (line in Coconut source)
-    "lexChar"]  #149 (line in Coconut source)
+__all__ = [  #135 (line in Coconut source)
+    "Lexeme",  #136 (line in Coconut source)
+    "Char",  #137 (line in Coconut source)
+    "String",  #138 (line in Coconut source)
+    "Punc",  #139 (line in Coconut source)
+    "Ident",  #140 (line in Coconut source)
+    "Symbol",  #141 (line in Coconut source)
+    "Number",  #142 (line in Coconut source)
+    "EOF",  #143 (line in Coconut source)
+    "isSymbolChar",  #144 (line in Coconut source)
+    "lex",  #145 (line in Coconut source)
+    "hsLex",  #146 (line in Coconut source)
+    "expect",  #147 (line in Coconut source)
+    "numberToInteger",  #148 (line in Coconut source)
+    "numberToRational",  #149 (line in Coconut source)
+    "readIntP",  #150 (line in Coconut source)
+    "readOctP",  #151 (line in Coconut source)
+    "readDecP",  #152 (line in Coconut source)
+    "readHexP",  #153 (line in Coconut source)
+    "readBinP",  #154 (line in Coconut source)
+    "numberToFixed",  #155 (line in Coconut source)
+    "numberToRangedRational",  #156 (line in Coconut source)
+    "lexChar"]  #157 (line in Coconut source)

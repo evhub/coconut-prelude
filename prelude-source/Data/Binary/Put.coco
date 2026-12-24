@@ -60,7 +60,9 @@ data PutM[A](result: A, builder: Builder) from Monadic[A]:
     @staticmethod
     def __pure__(x: T.Any) -> PutM[T.Any] = PutM(x, _empty)
 
-    def __fmap__[B](self, func: A -> B) -> PutM[B] = PutM(func(self.result), self.builder)
+    def __fmap__[B](self, func: A -> B) -> PutM[B] = PutM(
+        func(self.result), self.builder
+    )
 
     def __bind__[B](self, func: A -> PutM[B]) -> PutM[B] =
         PutM(more.result, self.builder.__mappend__(more.builder)) where:

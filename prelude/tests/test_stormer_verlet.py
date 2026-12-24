@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xacfbad07
+# __coconut_hash__ = 0xb8bdcd1b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_stormer_verlet.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -96,18 +96,20 @@ def test_spring() -> None:  #12 (line in Coconut source)
     times_ = [0.01 * i for i in range(2000)]  #13 (line in Coconut source)
     path = integrateV(lambda h: _coconut_partial(stormerVerlet2H, h, ident, ident), V2(1.0, 0.0), times_)  #14 (line in Coconut source)
     assert len(path) == len(times_) and integrateV(lambda h: ident, 1, []) == []  #15 (line in Coconut source)
-    assert all((q == pytest.approx(math.cos(t), abs=1e-3) for t, (q, _) in zip(times_, path)))  #16 (line in Coconut source)
+    assert all(  #16 (line in Coconut source)
+        (q == pytest.approx(math.cos(t), abs=1e-3) for t, (q, _) in zip(times_, path)))  #17 (line in Coconut source)
 # the energy stays about the same
-    assert all((q * q + p * p == pytest.approx(1, abs=1e-4) for q, p in path))  #18 (line in Coconut source)
+    assert all((q * q + p * p == pytest.approx(1, abs=1e-4) for q, p in path))  #20 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_spring)  #12 (line in Coconut source)
 
 
-def test_orbit() -> None:  #21 (line in Coconut source)
-    step = lambda h: _coconut_lambda_partial(stormerVerlet2H, h, lambda q: q / norm(q)**3, ident)  #22 (line in Coconut source)
-    path = integrateV(step, V2(V2(1.0, 0.0), V2(0.0, 1.0)), [math.tau * i / 1000 for i in range(1001)])  #23 (line in Coconut source)
-    (x, y), _ = path[-1]  #24 (line in Coconut source)
-    assert (x, y) == (pytest.approx(1, abs=1e-3), pytest.approx(0, abs=1e-3))  #25 (line in Coconut source)
+def test_orbit() -> None:  #23 (line in Coconut source)
+    step = lambda h: _coconut_lambda_partial(stormerVerlet2H, h, lambda q: q / norm(q)**3, ident)  #24 (line in Coconut source)
+    path = integrateV(  #25 (line in Coconut source)
+        step, V2(V2(1.0, 0.0), V2(0.0, 1.0)), [math.tau * i / 1000 for i in range(1001)])  #26 (line in Coconut source)
+    (x, y), _ = path[-1]  #28 (line in Coconut source)
+    assert (x, y) == (pytest.approx(1, abs=1e-3), pytest.approx(0, abs=1e-3))  #29 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_orbit)  #21 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_orbit)  #23 (line in Coconut source)

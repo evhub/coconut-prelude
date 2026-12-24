@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9324a3c6
+# __coconut_hash__ = 0x664e44ab
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_accum_select.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -114,208 +114,215 @@ from prelude.Control.Monad.Accum import runAccumT  #10 (line in Coconut source)
 from prelude.Control.Monad.Accum import evalAccumT  #10 (line in Coconut source)
 from prelude.Control.Monad.Accum import execAccum  #10 (line in Coconut source)
 from prelude.Control.Monad.Accum import execAccumT  #10 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import AccumT  #11 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import accumToStateT  #11 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import readerToAccumT  #11 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import writerToAccumT  #11 (line in Coconut source)
-from prelude.Control.Monad.Trans.Accum import mapAccumT  #11 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import evalContT  #12 (line in Coconut source)
-from prelude.Control.Monad.Trans.Maybe import runMaybeT  #13 (line in Coconut source)
-from prelude.Control.Monad.Trans.Maybe import MaybeT  #13 (line in Coconut source)
-from prelude.Control.Monad.Trans.Reader import asks  #14 (line in Coconut source)
-from prelude.Control.Monad.Trans.Select import SelectT  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Select import select  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Select import runSelect  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Select import runSelectT  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Select import selectToContT  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Select import mapSelectT  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.State import runStateT  #16 (line in Coconut source)
-from prelude.Control.Monad.Trans.Writer import tell  #17 (line in Coconut source)
-from prelude.Data.Monoid import Sum  #18 (line in Coconut source)
-from prelude.tests.helpers import raised  #19 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import AccumT  #21 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import accumToStateT  #21 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import readerToAccumT  #21 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import writerToAccumT  #21 (line in Coconut source)
+from prelude.Control.Monad.Trans.Accum import mapAccumT  #21 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import evalContT  #28 (line in Coconut source)
+from prelude.Control.Monad.Trans.Maybe import runMaybeT  #29 (line in Coconut source)
+from prelude.Control.Monad.Trans.Maybe import MaybeT  #29 (line in Coconut source)
+from prelude.Control.Monad.Trans.Reader import asks  #30 (line in Coconut source)
+from prelude.Control.Monad.Trans.Select import SelectT  #31 (line in Coconut source)
+from prelude.Control.Monad.Trans.Select import select  #31 (line in Coconut source)
+from prelude.Control.Monad.Trans.Select import runSelect  #31 (line in Coconut source)
+from prelude.Control.Monad.Trans.Select import runSelectT  #31 (line in Coconut source)
+from prelude.Control.Monad.Trans.Select import selectToContT  #31 (line in Coconut source)
+from prelude.Control.Monad.Trans.Select import mapSelectT  #31 (line in Coconut source)
+from prelude.Control.Monad.Trans.State import runStateT  #39 (line in Coconut source)
+from prelude.Control.Monad.Trans.Writer import tell  #40 (line in Coconut source)
+from prelude.Data.Monoid import Sum  #41 (line in Coconut source)
+from prelude.tests.helpers import raised  #42 (line in Coconut source)
 
 
-@do  #22 (line in Coconut source)
-async def fresh(name: str) -> AccumT:  #23 (line in Coconut source)
-    """Add a name, with primes if it's already taken."""  #24 (line in Coconut source)
-    taken = await look  #25 (line in Coconut source)
-    unused = next(dropwhile((_coconut_complex_partial(_coconut_in, {1: taken}, 2, ())), (name + "'" * i for i in count())))  #26 (line in Coconut source)
-    await add([unused,])  #27 (line in Coconut source)
-    return pure(unused)  #28 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fresh)  #22 (line in Coconut source)
-
-
-@do  #31 (line in Coconut source)
-async def three() -> AccumT:  #32 (line in Coconut source)
-    return pure((await fresh("x"), await fresh("y"), await fresh("x")))  #33 (line in Coconut source)
+@do  #45 (line in Coconut source)
+async def fresh(name: str) -> AccumT:  #46 (line in Coconut source)
+    """Add a name, with primes if it's already taken."""  #47 (line in Coconut source)
+    taken = await look  #48 (line in Coconut source)
+    unused = next(dropwhile((_coconut_complex_partial(_coconut_in, {1: taken}, 2, ())), (name + "'" * i for i in count())))  #49 (line in Coconut source)
+    await add([unused,])  #50 (line in Coconut source)
+    return pure(unused)  #51 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(three)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fresh)  #45 (line in Coconut source)
 
 
-def test_accum() -> None:  #36 (line in Coconut source)
-    assert runAccum(three(), ["y",]) == (("x", "y'", "x'"), ["x", "y'", "x'"])  #37 (line in Coconut source)
-    assert runAccum(looks(len), "abc") == (3, mempty)  #38 (line in Coconut source)
-    assert execAccum((seqM)(accum(lambda w: (w, w + "!")), add("?")), "a") == "a!?"  #39 (line in Coconut source)
-    assert unIO(execAccumT((bind)(liftIO(IO(lambda: 1)), (lambda x: add([x,]))), [])) == [1,]  #40 (line in Coconut source)
-    assert runAccumT((seqM)(add("a"), lift(nothing)), "") == nothing  #41 (line in Coconut source)
-    assert runAccumT((alt)(empty, add("a")), "").val[1] == "a"  #42 (line in Coconut source)
+@do  #54 (line in Coconut source)
+async def three() -> AccumT:  #55 (line in Coconut source)
+    return pure((await fresh("x"), await fresh("y"), await fresh("x")))  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_accum)  #36 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(three)  #54 (line in Coconut source)
 
 
-def test_accum_conversions() -> None:  #45 (line in Coconut source)
-    assert runStateT(accumToStateT((seqM)(add([2,]), look)), [1,]).val == ([1, 2], [1, 2])  #46 (line in Coconut source)
-    assert runAccum((bind)(readerToAccumT(asks(len)), (lambda n: writerToAccumT(tell([n,])))), [0, 0]) == ((), [2,])  #47 (line in Coconut source)
-    assert evalAccumT(mapAccumT(ident, (seqM)(add([1,]), look)), [0,]) == pure([0, 1])  #48 (line in Coconut source)
+def test_accum() -> None:  #59 (line in Coconut source)
+    assert runAccum(three(), ["y",]) == (("x", "y'", "x'"), ["x", "y'", "x'"])  #60 (line in Coconut source)
+    assert runAccum(looks(len), "abc") == (3, mempty)  #61 (line in Coconut source)
+    assert execAccum((seqM)(accum(lambda w: (w, w + "!")), add("?")), "a") == "a!?"  #62 (line in Coconut source)
+    assert unIO(execAccumT((bind)(liftIO(IO(lambda: 1)), (lambda x: add([x,]))), [])) == [1,]  #63 (line in Coconut source)
+    assert runAccumT((seqM)(add("a"), lift(nothing)), "") == nothing  #64 (line in Coconut source)
+    assert runAccumT((alt)(empty, add("a")), "").val[1] == "a"  #65 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_accum)  #59 (line in Coconut source)
+
+
+def test_accum_conversions() -> None:  #68 (line in Coconut source)
+    assert runStateT(accumToStateT((seqM)(add([2,]), look)), [1,]).val == ([1, 2], [1, 2])  #69 (line in Coconut source)
+    assert (  #70 (line in Coconut source)
+        runAccum(  #71 (line in Coconut source)
+            (bind)(readerToAccumT(asks(len)), (lambda n: writerToAccumT(tell([n,])))), [0, 0])  #72 (line in Coconut source)
+        == ((), [2,]))  #74 (line in Coconut source)
+    assert evalAccumT(mapAccumT(ident, (seqM)(add([1,]), look)), [0,]) == pure([0, 1])  #76 (line in Coconut source)
 # lifted through another transformer
-    assert runAccum(runMaybeT((seqM)((seqM)(add([1,]), MaybeT(pure(nothing))), add([2,]))), []) == (nothing, [1,])  #50 (line in Coconut source)
+    assert (  #78 (line in Coconut source)
+        runAccum(runMaybeT((seqM)((seqM)(add([1,]), MaybeT(pure(nothing))), add([2,]))), [])  #79 (line in Coconut source)
+        == (nothing, [1,]))  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_accum_conversions)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_accum_conversions)  #68 (line in Coconut source)
 
 
-def test_accum_stack_safety() -> None:  #53 (line in Coconut source)
-    n = 5000  #54 (line in Coconut source)
-    assert execAccum(mapM_(lambda _: add(Sum(1)), range(n)), Sum(0)) == Sum(n)  #55 (line in Coconut source)
+def test_accum_stack_safety() -> None:  #84 (line in Coconut source)
+    n = 5000  #85 (line in Coconut source)
+    assert execAccum(mapM_(lambda _: add(Sum(1)), range(n)), Sum(0)) == Sum(n)  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_accum_stack_safety)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_accum_stack_safety)  #84 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #58 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #89 (line in Coconut source)
 
-@_coconut_tco  #58 (line in Coconut source)
-def minimize(options: _coconut.typing.Sequence[_coconut_typevar_A_0]) -> SelectT[T.Any, T.Any, _coconut_typevar_A_0]:  #58 (line in Coconut source)
-    return _coconut_tail_call_of(select)(lambda score: min(options, key=score))  #58 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimize)  #58 (line in Coconut source)
+@_coconut_tco  #89 (line in Coconut source)
+def minimize(options: _coconut.typing.Sequence[_coconut_typevar_A_0]) -> SelectT[T.Any, T.Any, _coconut_typevar_A_0]:  #89 (line in Coconut source)
+    return _coconut_tail_call_of(select)(  #89 (line in Coconut source)
+        lambda score: min(options, key=score))  #90 (line in Coconut source)
 
 
-@do  #61 (line in Coconut source)
-async def closest() -> SelectT[T.Any, T.Any, (_coconut.typing.Tuple[int, int])]:  #62 (line in Coconut source)
-    x = await minimize(range(10))  #63 (line in Coconut source)
-    y = await minimize(range(10))  #64 (line in Coconut source)
-    return pure((x, y))  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimize)  #89 (line in Coconut source)
 
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(closest)  #61 (line in Coconut source)
-
-
-def test_select() -> None:  #68 (line in Coconut source)
-    if TYPE_CHECKING:  #69 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(abs(x * y - 42)) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #69 (line in Coconut source)
-    else:  #69 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #69 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #69 (line in Coconut source)
-            _coconut_match_check_0 = False  #69 (line in Coconut source)
-            if TYPE_CHECKING:  #69 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #69 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_sentinel  #69 (line in Coconut source)
-                x = _coconut_sentinel  #69 (line in Coconut source)
-                y = _coconut_sentinel  #69 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #69 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #69 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #69 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #69 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #69 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_0[0]  #69 (line in Coconut source)
-                    _coconut_match_set_name_y = _coconut_match_temp_0[1]  #69 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #69 (line in Coconut source)
-                        _coconut_match_check_0 = True  #69 (line in Coconut source)
-            if _coconut_match_check_0:  #69 (line in Coconut source)
-                x = _coconut_match_set_name_x  #69 (line in Coconut source)
-                y = _coconut_match_set_name_y  #69 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #69 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'assert runSelect(closest(), def ((x, y)) => abs(x * y - 42)) == (6, 7)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #69 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #69 (line in Coconut source)
-                raise _coconut_FunctionMatchError('assert runSelect(closest(), def ((x, y)) => abs(x * y - 42)) == (6, 7)', _coconut_match_args, _coconut_match_kwargs)  #69 (line in Coconut source)
-            return abs(x * y - 42)  #69 (line in Coconut source)
-
-    assert runSelect(closest(), ((lambda _coconut_lambda_arg_0: ([(abs(x * y - 42)) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)) == (6, 7)  #69 (line in Coconut source)
-    assert runSelect((bind)(minimize([1, 2, 3]), (lambda x: pure(-x))), ident) == -3  #70 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_select)  #68 (line in Coconut source)
-
-
-@do  #73 (line in Coconut source)
-async def satisfy(n: int) -> SelectT[T.Any, T.Any, T.Tuple[bool, ...]]:  #74 (line in Coconut source)
-    """An assignment of n variables that satisfies the score, if there is one."""  #75 (line in Coconut source)
-    if n == 0:  #76 (line in Coconut source)
-        return pure(())  #77 (line in Coconut source)
-    x = await select(lambda score: score(True))  #78 (line in Coconut source)
-    return (bind)(satisfy(n - 1), (lambda xs: pure((x, *xs))))  #79 (line in Coconut source)
+@do  #94 (line in Coconut source)
+async def closest() -> SelectT[T.Any, T.Any, (_coconut.typing.Tuple[int, int])]:  #95 (line in Coconut source)
+    x = await minimize(range(10))  #96 (line in Coconut source)
+    y = await minimize(range(10))  #97 (line in Coconut source)
+    return pure((x, y))  #98 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(satisfy)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(closest)  #94 (line in Coconut source)
 
 
-def test_select_sat() -> None:  #82 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #83 (line in Coconut source)
-    def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #83 (line in Coconut source)
-        _coconut_match_check_1 = False  #83 (line in Coconut source)
-        if TYPE_CHECKING:  #83 (line in Coconut source)
-            _coconut_match_set_name_a = _coconut_sentinel  #83 (line in Coconut source)
-            _coconut_match_set_name_b = _coconut_sentinel  #83 (line in Coconut source)
-            _coconut_match_set_name_c = _coconut_sentinel  #83 (line in Coconut source)
-            a = _coconut_sentinel  #83 (line in Coconut source)
-            b = _coconut_sentinel  #83 (line in Coconut source)
-            c = _coconut_sentinel  #83 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #83 (line in Coconut source)
+def test_select() -> None:  #101 (line in Coconut source)
+    if TYPE_CHECKING:  #102 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(abs(x * y - 42)) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #102 (line in Coconut source)
+    else:  #102 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #102 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #102 (line in Coconut source)
+            _coconut_match_check_0 = False  #102 (line in Coconut source)
+            if TYPE_CHECKING:  #102 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #102 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_sentinel  #102 (line in Coconut source)
+                x = _coconut_sentinel  #102 (line in Coconut source)
+                y = _coconut_sentinel  #102 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #102 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #83 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #83 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_args[0]  #83 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 3):  #83 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut_match_temp_1[0]  #83 (line in Coconut source)
-                _coconut_match_set_name_b = _coconut_match_temp_1[1]  #83 (line in Coconut source)
-                _coconut_match_set_name_c = _coconut_match_temp_1[2]  #83 (line in Coconut source)
-                if not _coconut_match_kwargs:  #83 (line in Coconut source)
-                    _coconut_match_check_1 = True  #83 (line in Coconut source)
-        if _coconut_match_check_1:  #83 (line in Coconut source)
-            a = _coconut_match_set_name_a  #83 (line in Coconut source)
-            b = _coconut_match_set_name_b  #83 (line in Coconut source)
-            c = _coconut_match_set_name_c  #83 (line in Coconut source)
-        if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #83 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'formula = def ((a, b, c)) => (a or b) and not (a and c) and (c or not b) and (b or c)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #83 (line in Coconut source)
-        if _coconut_match_check_1 is False:  #83 (line in Coconut source)
-            raise _coconut_FunctionMatchError('formula = def ((a, b, c)) => (a or b) and not (a and c) and (c or not b) and (b or c)', _coconut_match_args, _coconut_match_kwargs)  #83 (line in Coconut source)
-        return (a or b) and not (a and c) and (c or not b) and (b or c)  #83 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #102 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #102 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #102 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #102 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_0[0]  #102 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_match_temp_0[1]  #102 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #102 (line in Coconut source)
+                        _coconut_match_check_0 = True  #102 (line in Coconut source)
+            if _coconut_match_check_0:  #102 (line in Coconut source)
+                x = _coconut_match_set_name_x  #102 (line in Coconut source)
+                y = _coconut_match_set_name_y  #102 (line in Coconut source)
+            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #102 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'assert runSelect(closest(), def ((x, y)) => abs(x * y - 42)) == (6, 7)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #102 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #102 (line in Coconut source)
+                raise _coconut_FunctionMatchError('assert runSelect(closest(), def ((x, y)) => abs(x * y - 42)) == (6, 7)', _coconut_match_args, _coconut_match_kwargs)  #102 (line in Coconut source)
+            return abs(x * y - 42)  #102 (line in Coconut source)
 
-    formula = _coconut_lambda_1  #83 (line in Coconut source)
-    solution = runSelect(satisfy(3), formula)  #84 (line in Coconut source)
-    assert solution == (False, True, True)  #85 (line in Coconut source)
-    assert formula(solution)  #86 (line in Coconut source)
+    assert runSelect(closest(), ((lambda _coconut_lambda_arg_0: ([(abs(x * y - 42)) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)) == (6, 7)  #102 (line in Coconut source)
+    assert runSelect((bind)(minimize([1, 2, 3]), (lambda x: pure(-x))), ident) == -3  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_select_sat)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_select)  #101 (line in Coconut source)
 
 
-def test_selectT_effects(capsys: T.Any) -> None:  #89 (line in Coconut source)
-    @_coconut_tco  #90 (line in Coconut source)
-    def verbose(score: T.Any) -> IO[bool]:  #90 (line in Coconut source)
-        return _coconut_tail_call_of((seqM))(putStrLn("trying"), score(True))  #91 (line in Coconut source)
+@do  #106 (line in Coconut source)
+async def satisfy(n: int) -> SelectT[T.Any, T.Any, T.Tuple[bool, ...]]:  #107 (line in Coconut source)
+    """An assignment of n variables that satisfies the score, if there is one."""  #108 (line in Coconut source)
+    if n == 0:  #109 (line in Coconut source)
+        return pure(())  #110 (line in Coconut source)
+    x = await select(lambda score: score(True))  #111 (line in Coconut source)
+    return (bind)(satisfy(n - 1), (lambda xs: pure((x, *xs))))  #112 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(verbose, None, lambda: {"T": lambda: T, "IO": lambda: IO, "bool": lambda: bool})  #90 (line in Coconut source)
 
 
-    prog = (bind)(SelectT(verbose), (lambda x: pure(not x)))  #93 (line in Coconut source)
-    assert unIO(runSelectT(prog, pure)) is True  #94 (line in Coconut source)
-    assert capsys.readouterr().out == "trying\n"  #95 (line in Coconut source)
-    assert unIO(runSelectT(liftIO(IO(lambda: 3)), pure)) == 3  #96 (line in Coconut source)
-    assert runSelectT(lift(Just(1)), pure) == Just(1)  #97 (line in Coconut source)
-    assert unIO(evalContT(selectToContT(minimize([3, 1, 2])))) == 1  #98 (line in Coconut source)
-    assert unIO(runSelectT(mapSelectT(ident, minimize([3, 1])), pure)) == 1  #99 (line in Coconut source)
-    assert "expected no effects" in str(raised(lambda: runSelect(liftIO(IO(lambda: 3)), ident)))  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(satisfy)  #106 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_selectT_effects)  #89 (line in Coconut source)
+
+def test_select_sat() -> None:  #115 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #116 (line in Coconut source)
+    def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #116 (line in Coconut source)
+        _coconut_match_check_1 = False  #116 (line in Coconut source)
+        if TYPE_CHECKING:  #116 (line in Coconut source)
+            _coconut_match_set_name_a = _coconut_sentinel  #116 (line in Coconut source)
+            _coconut_match_set_name_b = _coconut_sentinel  #116 (line in Coconut source)
+            _coconut_match_set_name_c = _coconut_sentinel  #116 (line in Coconut source)
+            a = _coconut_sentinel  #116 (line in Coconut source)
+            b = _coconut_sentinel  #116 (line in Coconut source)
+            c = _coconut_sentinel  #116 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #116 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #116 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #116 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_args[0]  #116 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 3):  #116 (line in Coconut source)
+                _coconut_match_set_name_a = _coconut_match_temp_1[0]  #116 (line in Coconut source)
+                _coconut_match_set_name_b = _coconut_match_temp_1[1]  #116 (line in Coconut source)
+                _coconut_match_set_name_c = _coconut_match_temp_1[2]  #116 (line in Coconut source)
+                if not _coconut_match_kwargs:  #116 (line in Coconut source)
+                    _coconut_match_check_1 = True  #116 (line in Coconut source)
+        if _coconut_match_check_1:  #116 (line in Coconut source)
+            a = _coconut_match_set_name_a  #116 (line in Coconut source)
+            b = _coconut_match_set_name_b  #116 (line in Coconut source)
+            c = _coconut_match_set_name_c  #116 (line in Coconut source)
+        if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #116 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'formula = def ((a, b, c)) => (a or b) and not (a and c) and (c or not b) and (b or c)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #116 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #116 (line in Coconut source)
+            raise _coconut_FunctionMatchError('formula = def ((a, b, c)) => (a or b) and not (a and c) and (c or not b) and (b or c)', _coconut_match_args, _coconut_match_kwargs)  #116 (line in Coconut source)
+        return (a or b) and not (a and c) and (c or not b) and (b or c)  #116 (line in Coconut source)
+
+    formula = _coconut_lambda_1  #116 (line in Coconut source)
+    solution = runSelect(satisfy(3), formula)  #117 (line in Coconut source)
+    assert solution == (False, True, True)  #118 (line in Coconut source)
+    assert formula(solution)  #119 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_select_sat)  #115 (line in Coconut source)
+
+
+def test_selectT_effects(capsys: T.Any) -> None:  #122 (line in Coconut source)
+    @_coconut_tco  #123 (line in Coconut source)
+    def verbose(score: T.Any) -> IO[bool]:  #123 (line in Coconut source)
+        return _coconut_tail_call_of((seqM))(putStrLn("trying"), score(True))  #124 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(verbose, None, lambda: {"T": lambda: T, "IO": lambda: IO, "bool": lambda: bool})  #123 (line in Coconut source)
+
+
+    prog = (bind)(SelectT(verbose), (lambda x: pure(not x)))  #126 (line in Coconut source)
+    assert unIO(runSelectT(prog, pure)) is True  #127 (line in Coconut source)
+    assert capsys.readouterr().out == "trying\n"  #128 (line in Coconut source)
+    assert unIO(runSelectT(liftIO(IO(lambda: 3)), pure)) == 3  #129 (line in Coconut source)
+    assert runSelectT(lift(Just(1)), pure) == Just(1)  #130 (line in Coconut source)
+    assert unIO(evalContT(selectToContT(minimize([3, 1, 2])))) == 1  #131 (line in Coconut source)
+    assert unIO(runSelectT(mapSelectT(ident, minimize([3, 1])), pure)) == 1  #132 (line in Coconut source)
+    assert "expected no effects" in str(  #133 (line in Coconut source)
+        raised(lambda: runSelect(liftIO(IO(lambda: 3)), ident)))  #134 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_selectT_effects)  #122 (line in Coconut source)

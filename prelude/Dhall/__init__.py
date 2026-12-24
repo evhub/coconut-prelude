@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdcc5c906
+# __coconut_hash__ = 0xb6a662c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Dhall/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -259,9 +259,11 @@ def resolveWithSettings(settings: InputSettings, e: Expr) -> IO[Expr]:  #135 (li
     -- loads its imports, and gives it the variables that the settings have
     """  #139 (line in Coconut source)
     _coconut_where_loaded_0 = (  #143 (line in Coconut source)
-        loadWith(statusAt(settings.rootDirectory, settings.useCache, settings.readRemote), e)  #144 (line in Coconut source)
-        if settings.imports  #145 (line in Coconut source)
-        else assertNoImports(e))  #146 (line in Coconut source)
+        loadWith(  #144 (line in Coconut source)
+            statusAt(settings.rootDirectory, settings.useCache, settings.readRemote),  #145 (line in Coconut source)
+            e)  #146 (line in Coconut source)
+        if settings.imports  #148 (line in Coconut source)
+        else assertNoImports(e))  #149 (line in Coconut source)
 
 
     return _coconut_tail_call_of(_coconut_where_loaded_0.__fmap__)(lambda e: reduce(  #140 (line in Coconut source)
@@ -270,311 +272,326 @@ def resolveWithSettings(settings: InputSettings, e: Expr) -> IO[Expr]:  #135 (li
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolveWithSettings)  #135 (line in Coconut source)
 
 
-@_coconut_tco  #150 (line in Coconut source)
-def typecheckWithSettings(settings: InputSettings, e: Expr) -> IO[Expr]:  #150 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def typecheckWithSettings(settings: InputSettings, e: Expr) -> IO[Expr]:  #153 (line in Coconut source)
     """
     typecheckWithSettings :: MonadThrow m => InputSettings -> Expr Src Void -> m ()
     -- gives its type
-    """  #154 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: throws(typeOf(e)))  #155 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: throws(typeOf(e)))  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(typecheckWithSettings)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(typecheckWithSettings)  #153 (line in Coconut source)
 
 
-@_coconut_tco  #158 (line in Coconut source)
-def normalizeWithSettings(settings: InputSettings, e: Expr) -> Expr:  #158 (line in Coconut source)
+@_coconut_tco  #161 (line in Coconut source)
+def normalizeWithSettings(settings: InputSettings, e: Expr) -> Expr:  #161 (line in Coconut source)
     """
     normalizeWithSettings :: InputSettings -> Expr Src Void -> Expr Src Void
-    """  #161 (line in Coconut source)
-    return _coconut_tail_call_of(normalize)(e)  #162 (line in Coconut source)
+    """  #164 (line in Coconut source)
+    return _coconut_tail_call_of(normalize)(e)  #165 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalizeWithSettings)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalizeWithSettings)  #161 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #165 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #168 (line in Coconut source)
 
-@_coconut_tco  #165 (line in Coconut source)
-def input_(tp: _coconut.typing.Union[TypeForm[_coconut_typevar_A_0], Decoder[_coconut_typevar_A_0]], text: str) -> IO[_coconut_typevar_A_0]:  #165 (line in Coconut source)
+@_coconut_tco  #168 (line in Coconut source)
+def input_(tp: _coconut.typing.Union[TypeForm[_coconut_typevar_A_0], Decoder[_coconut_typevar_A_0]], text: str) -> IO[_coconut_typevar_A_0]:  #168 (line in Coconut source)
     """
     input :: Decoder a -> Text -> IO a
     -- a value from an expression, which can import things
 
         >>> unIO(input_(int, "2 + 2"))
         4
-    """  #172 (line in Coconut source)
-    return _coconut_tail_call_of(inputWithSettings)(defaultInputSettings, tp, text)  #173 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    return _coconut_tail_call_of(inputWithSettings)(defaultInputSettings, tp, text)  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(input_)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(input_)  #168 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #176 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #179 (line in Coconut source)
 
-@_coconut_tco  #176 (line in Coconut source)
-def inputWithSettings(settings: InputSettings, tp: _coconut.typing.Union[TypeForm[_coconut_typevar_A_1], Decoder[_coconut_typevar_A_1]], text: str) -> IO[_coconut_typevar_A_1]:  #176 (line in Coconut source)
+@_coconut_tco  #179 (line in Coconut source)
+def inputWithSettings(  #179 (line in Coconut source)
+    settings: InputSettings,  #180 (line in Coconut source)
+    tp: _coconut.typing.Union[TypeForm[_coconut_typevar_A_1], Decoder[_coconut_typevar_A_1]],  #181 (line in Coconut source)
+    text: str  #182 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_1]:  #183 (line in Coconut source)
     """
     inputWithSettings :: InputSettings -> Decoder a -> Text -> IO a
-    """  #179 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _interpreted(settings, tp, throws(exprFromText(settings.sourceName, text))))  #180 (line in Coconut source)
+    """  #186 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _interpreted(settings, tp, throws(exprFromText(settings.sourceName, text))))  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inputWithSettings)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inputWithSettings)  #179 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #183 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #190 (line in Coconut source)
 
-@_coconut_tco  #183 (line in Coconut source)
-def inputFile(tp: _coconut.typing.Union[TypeForm[_coconut_typevar_A_2], Decoder[_coconut_typevar_A_2]], path: str) -> IO[_coconut_typevar_A_2]:  #183 (line in Coconut source)
+@_coconut_tco  #190 (line in Coconut source)
+def inputFile(tp: _coconut.typing.Union[TypeForm[_coconut_typevar_A_2], Decoder[_coconut_typevar_A_2]], path: str) -> IO[_coconut_typevar_A_2]:  #190 (line in Coconut source)
     """
     inputFile :: Decoder a -> FilePath -> IO a
     -- whose imports are relative to where it is
-    """  #187 (line in Coconut source)
-    return _coconut_tail_call_of(inputFileWithSettings)(defaultInputSettings, tp, path)  #188 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of(inputFileWithSettings)(defaultInputSettings, tp, path)  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inputFile)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inputFile)  #190 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #191 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #198 (line in Coconut source)
 
-@_coconut_tco  #191 (line in Coconut source)
-def inputFileWithSettings(settings: InputSettings, tp: _coconut.typing.Union[TypeForm[_coconut_typevar_A_3], Decoder[_coconut_typevar_A_3]], path: str) -> IO[_coconut_typevar_A_3]:  #191 (line in Coconut source)
+@_coconut_tco  #198 (line in Coconut source)
+def inputFileWithSettings(  #198 (line in Coconut source)
+    settings: InputSettings,  #199 (line in Coconut source)
+    tp: _coconut.typing.Union[TypeForm[_coconut_typevar_A_3], Decoder[_coconut_typevar_A_3]],  #200 (line in Coconut source)
+    path: str  #201 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_3]:  #202 (line in Coconut source)
     """
     inputFileWithSettings :: EvaluateSettings -> Decoder a -> FilePath -> IO a
-    """  #194 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _interpreted(  #195 (line in Coconut source)
-        settings._replace(rootDirectory=_os.path.dirname(path) or ".", sourceName=path),  #196 (line in Coconut source)
-        tp,  #197 (line in Coconut source)
-        throws(exprFromText(path, _read(path)))))  #198 (line in Coconut source)
+    """  #205 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _interpreted(  #206 (line in Coconut source)
+        settings._replace(rootDirectory=_os.path.dirname(path) or ".", sourceName=path),  #207 (line in Coconut source)
+        tp,  #208 (line in Coconut source)
+        throws(exprFromText(path, _read(path)))))  #209 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inputFileWithSettings)  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inputFileWithSettings)  #198 (line in Coconut source)
 
 
-def _read(path: str) -> str:  #202 (line in Coconut source)
-    with open(path, encoding="utf-8", newline="") as file:  #203 (line in Coconut source)
-        return file.read()  #204 (line in Coconut source)
+def _read(path: str) -> str:  #213 (line in Coconut source)
+    with open(path, encoding="utf-8", newline="") as file:  #214 (line in Coconut source)
+        return file.read()  #215 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #202 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #213 (line in Coconut source)
 
 
-@_coconut_tco  #207 (line in Coconut source)
-def inputExpr(text: str) -> IO[Expr]:  #207 (line in Coconut source)
+@_coconut_tco  #218 (line in Coconut source)
+def inputExpr(text: str) -> IO[Expr]:  #218 (line in Coconut source)
     """
     inputExpr :: Text -> IO (Expr Src Void)
     -- the normal form of an expression, whatever its type is
-    """  #211 (line in Coconut source)
-    return _coconut_tail_call_of(inputExprWithSettings)(defaultInputSettings, text)  #212 (line in Coconut source)
+    """  #222 (line in Coconut source)
+    return _coconut_tail_call_of(inputExprWithSettings)(defaultInputSettings, text)  #223 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inputExpr)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inputExpr)  #218 (line in Coconut source)
 
 
-@_coconut_tco  #215 (line in Coconut source)
-def inputExprWithSettings(settings: InputSettings, text: str) -> IO[Expr]:  #215 (line in Coconut source)
+@_coconut_tco  #226 (line in Coconut source)
+def inputExprWithSettings(settings: InputSettings, text: str) -> IO[Expr]:  #226 (line in Coconut source)
     """
     inputExprWithSettings :: InputSettings -> Text -> IO (Expr Src Void)
-    """  #218 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: normalize(_checked(settings, throws(exprFromText(settings.sourceName, text)))[0]))  #219 (line in Coconut source)
+    """  #229 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #230 (line in Coconut source)
+        lambda: normalize(  #231 (line in Coconut source)
+            _checked(settings, throws(exprFromText(settings.sourceName, text)))[0]))  #232 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inputExprWithSettings)  #215 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inputExprWithSettings)  #226 (line in Coconut source)
 
 
-@_coconut_tco  #222 (line in Coconut source)
-def interpretExpr(e: Expr) -> IO[Expr]:  #222 (line in Coconut source)
+@_coconut_tco  #237 (line in Coconut source)
+def interpretExpr(e: Expr) -> IO[Expr]:  #237 (line in Coconut source)
     """
     interpretExpr :: Expr Src Import -> IO (Expr Src Void)
     -- inputExpr, for an expression that's been parsed
-    """  #226 (line in Coconut source)
-    return _coconut_tail_call_of(interpretExprWithSettings)(defaultInputSettings, e)  #227 (line in Coconut source)
+    """  #241 (line in Coconut source)
+    return _coconut_tail_call_of(interpretExprWithSettings)(defaultInputSettings, e)  #242 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpretExpr)  #222 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpretExpr)  #237 (line in Coconut source)
 
 
-@_coconut_tco  #230 (line in Coconut source)
-def interpretExprWithSettings(settings: InputSettings, e: Expr) -> IO[Expr]:  #230 (line in Coconut source)
+@_coconut_tco  #245 (line in Coconut source)
+def interpretExprWithSettings(settings: InputSettings, e: Expr) -> IO[Expr]:  #245 (line in Coconut source)
     """
     interpretExprWithSettings :: InputSettings -> Expr Src Import -> IO (Expr Src Void)
-    """  #233 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: normalize(_checked(settings, e)[0]))  #234 (line in Coconut source)
+    """  #248 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: normalize(_checked(settings, e)[0]))  #249 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpretExprWithSettings)  #230 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpretExprWithSettings)  #245 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #237 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #252 (line in Coconut source)
 
-@_coconut_tco  #237 (line in Coconut source)
-def fromExpr(tp: _coconut.typing.Union[TypeForm[_coconut_typevar_A_4], Decoder[_coconut_typevar_A_4]], e: Expr) -> IO[_coconut_typevar_A_4]:  #237 (line in Coconut source)
+@_coconut_tco  #252 (line in Coconut source)
+def fromExpr(tp: _coconut.typing.Union[TypeForm[_coconut_typevar_A_4], Decoder[_coconut_typevar_A_4]], e: Expr) -> IO[_coconut_typevar_A_4]:  #252 (line in Coconut source)
     """
     fromExpr :: Decoder a -> Expr Src Import -> IO a
     -- input, for an expression that's been parsed
-    """  #241 (line in Coconut source)
-    return _coconut_tail_call_of(fromExprWithSettings)(defaultInputSettings, tp, e)  #242 (line in Coconut source)
+    """  #256 (line in Coconut source)
+    return _coconut_tail_call_of(fromExprWithSettings)(defaultInputSettings, tp, e)  #257 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromExpr)  #237 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromExpr)  #252 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #245 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #260 (line in Coconut source)
 
-@_coconut_tco  #245 (line in Coconut source)
-def fromExprWithSettings(settings: InputSettings, tp: _coconut.typing.Union[TypeForm[_coconut_typevar_A_5], Decoder[_coconut_typevar_A_5]], e: Expr) -> IO[_coconut_typevar_A_5]:  #245 (line in Coconut source)
+@_coconut_tco  #260 (line in Coconut source)
+def fromExprWithSettings(  #260 (line in Coconut source)
+    settings: InputSettings,  #261 (line in Coconut source)
+    tp: _coconut.typing.Union[TypeForm[_coconut_typevar_A_5], Decoder[_coconut_typevar_A_5]],  #262 (line in Coconut source)
+    e: Expr  #263 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_5]:  #264 (line in Coconut source)
     """
     fromExprWithSettings :: InputSettings -> Decoder a -> Expr Src Import -> IO a
-    """  #248 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _interpreted(settings, tp, e))  #249 (line in Coconut source)
+    """  #267 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _interpreted(settings, tp, e))  #268 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromExprWithSettings)  #245 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromExprWithSettings)  #260 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #252 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #271 (line in Coconut source)
 
-@_coconut_tco  #252 (line in Coconut source)
-def rawInput(tp: _coconut.typing.Union[TypeForm[_coconut_typevar_A_6], Decoder[_coconut_typevar_A_6]], e: Expr) -> _coconut_typevar_A_6:  #252 (line in Coconut source)
+@_coconut_tco  #271 (line in Coconut source)
+def rawInput(tp: _coconut.typing.Union[TypeForm[_coconut_typevar_A_6], Decoder[_coconut_typevar_A_6]], e: Expr) -> _coconut_typevar_A_6:  #271 (line in Coconut source)
     """
     rawInput :: (Alternative f, FromDhall a) => Expr s Void -> f a
     -- a value from an expression without imports that's known to have the right
     --  type (or an ExtractErrors)
-    """  #257 (line in Coconut source)
-    return _coconut_tail_call_of(extracted)(_decoder(tp), normalize(e))  #258 (line in Coconut source)
+    """  #276 (line in Coconut source)
+    return _coconut_tail_call_of(extracted)(_decoder(tp), normalize(e))  #277 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rawInput)  #252 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rawInput)  #271 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #261 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #280 (line in Coconut source)
 
-@_coconut_tco  #261 (line in Coconut source)
-def toDhall(tp: TypeForm[_coconut_typevar_A_7], x: _coconut_typevar_A_7) -> Expr:  #261 (line in Coconut source)
+@_coconut_tco  #280 (line in Coconut source)
+def toDhall(tp: TypeForm[_coconut_typevar_A_7], x: _coconut_typevar_A_7) -> Expr:  #280 (line in Coconut source)
     """
     an expression for a value, given its type (embed inject, in Haskell), which
     Dhall.Pretty's pretty writes
-    """  #265 (line in Coconut source)
-    return _coconut_tail_call_of(inject(tp).embed)(x)  #266 (line in Coconut source)
+    """  #284 (line in Coconut source)
+    return _coconut_tail_call_of(inject(tp).embed)(x)  #285 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDhall)  #261 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDhall)  #280 (line in Coconut source)
 
 
-@_coconut_tco  #269 (line in Coconut source)
-def _decoder(tp: T.Any) -> Decoder[T.Any]:  #269 (line in Coconut source)
-    if (isinstance)(tp, Decoder):  #269 (line in Coconut source)
-        return tp  #269 (line in Coconut source)
-    return _coconut_tail_call_of(auto)(tp)  #269 (line in Coconut source)
+@_coconut_tco  #288 (line in Coconut source)
+def _decoder(tp: T.Any) -> Decoder[T.Any]:  #288 (line in Coconut source)
+    if (isinstance)(tp, Decoder):  #288 (line in Coconut source)
+        return tp  #288 (line in Coconut source)
+    return _coconut_tail_call_of(auto)(tp)  #288 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decoder)  #269 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decoder)  #288 (line in Coconut source)
 
 
-def _checked(settings: InputSettings, e: Expr) -> (_coconut.typing.Tuple[Expr, Expr]):  #272 (line in Coconut source)
-    """An expression without its imports, and its type."""  #273 (line in Coconut source)
-    resolved = unIO(resolveWithSettings(settings, e))  #274 (line in Coconut source)
-    return (resolved, throws(typeOf(resolved)))  #275 (line in Coconut source)
+def _checked(settings: InputSettings, e: Expr) -> (_coconut.typing.Tuple[Expr, Expr]):  #291 (line in Coconut source)
+    """An expression without its imports, and its type."""  #292 (line in Coconut source)
+    resolved = unIO(resolveWithSettings(settings, e))  #293 (line in Coconut source)
+    return (resolved, throws(typeOf(resolved)))  #294 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #272 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #291 (line in Coconut source)
 
 
-@_coconut_tco  #278 (line in Coconut source)
-def _interpreted(settings: InputSettings, tp: T.Any, e: Expr) -> T.Any:  #278 (line in Coconut source)
-    decoder = _decoder(tp)  #279 (line in Coconut source)
-    resolved, actual = _checked(settings, e)  #280 (line in Coconut source)
-    if not accepts(decoder.expected, actual):  #281 (line in Coconut source)
-        raise TypeError_(  #282 (line in Coconut source)
-            resolved, f"Expression doesn't match annotation\n\n{diff(decoder.expected, normalize(actual))}")  #283 (line in Coconut source)
-    return _coconut_tail_call_of(extracted)(decoder, normalize(resolved))  #285 (line in Coconut source)
+@_coconut_tco  #297 (line in Coconut source)
+def _interpreted(settings: InputSettings, tp: T.Any, e: Expr) -> T.Any:  #297 (line in Coconut source)
+    decoder = _decoder(tp)  #298 (line in Coconut source)
+    resolved, actual = _checked(settings, e)  #299 (line in Coconut source)
+    if not accepts(decoder.expected, actual):  #300 (line in Coconut source)
+        raise TypeError_(  #301 (line in Coconut source)
+            resolved,  #302 (line in Coconut source)
+            f"Expression doesn't match annotation\n\n{diff(decoder.expected, normalize(actual))}")  #303 (line in Coconut source)
+    return _coconut_tail_call_of(extracted)(decoder, normalize(resolved))  #305 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_interpreted)  #278 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_interpreted)  #297 (line in Coconut source)
 
 
-__all__ = [  #288 (line in Coconut source)
-    "InputSettings",  #289 (line in Coconut source)
-    "defaultInputSettings",  #290 (line in Coconut source)
-    "parseWithSettings",  #291 (line in Coconut source)
-    "resolveWithSettings",  #292 (line in Coconut source)
-    "typecheckWithSettings",  #293 (line in Coconut source)
-    "normalizeWithSettings",  #294 (line in Coconut source)
-    "input_",  #295 (line in Coconut source)
-    "inputWithSettings",  #296 (line in Coconut source)
-    "inputFile",  #297 (line in Coconut source)
-    "inputFileWithSettings",  #298 (line in Coconut source)
-    "inputExpr",  #299 (line in Coconut source)
-    "inputExprWithSettings",  #300 (line in Coconut source)
-    "interpretExpr",  #301 (line in Coconut source)
-    "interpretExprWithSettings",  #302 (line in Coconut source)
-    "fromExpr",  #303 (line in Coconut source)
-    "fromExprWithSettings",  #304 (line in Coconut source)
-    "rawInput",  #305 (line in Coconut source)
-    "toDhall",  #306 (line in Coconut source)
-    "accepts",  #307 (line in Coconut source)
-    "auto",  #308 (line in Coconut source)
-    "bool_",  #309 (line in Coconut source)
-    "bounded",  #310 (line in Coconut source)
-    "constructor",  #311 (line in Coconut source)
-    "day",  #312 (line in Coconut source)
-    "Decoder",  #313 (line in Coconut source)
-    "defaultInterpretOptions",  #314 (line in Coconut source)
-    "double",  #315 (line in Coconut source)
-    "dynamic",  #316 (line in Coconut source)
-    "extracted",  #317 (line in Coconut source)
-    "extractError",  #318 (line in Coconut source)
-    "ExtractError",  #319 (line in Coconut source)
-    "ExtractErrors",  #320 (line in Coconut source)
-    "ExtractionError",  #321 (line in Coconut source)
-    "Extractor",  #322 (line in Coconut source)
-    "field",  #323 (line in Coconut source)
-    "function",  #324 (line in Coconut source)
-    "genericAuto",  #325 (line in Coconut source)
-    "genericAutoWith",  #326 (line in Coconut source)
-    "int_",  #327 (line in Coconut source)
-    "integer",  #328 (line in Coconut source)
-    "InterpretOptions",  #329 (line in Coconut source)
-    "InvalidDecoder",  #330 (line in Coconut source)
-    "list_",  #331 (line in Coconut source)
-    "localTime",  #332 (line in Coconut source)
-    "map_",  #333 (line in Coconut source)
-    "maybe_",  #334 (line in Coconut source)
-    "natural",  #335 (line in Coconut source)
-    "nonEmpty",  #336 (line in Coconut source)
-    "pair",  #337 (line in Coconut source)
-    "pairFromMapEntry",  #338 (line in Coconut source)
-    "record",  #339 (line in Coconut source)
-    "RecordDecoder",  #340 (line in Coconut source)
-    "scientific",  #341 (line in Coconut source)
-    "sequence",  #342 (line in Coconut source)
-    "setFromDistinctList",  #343 (line in Coconut source)
-    "setIgnoringDuplicates",  #344 (line in Coconut source)
-    "SingletonConstructors",  #345 (line in Coconut source)
-    "Bare",  #346 (line in Coconut source)
-    "Wrapped",  #347 (line in Coconut source)
-    "strictBytes",  #348 (line in Coconut source)
-    "strictText",  #349 (line in Coconut source)
-    "timeOfDay",  #350 (line in Coconut source)
-    "timeZone",  #351 (line in Coconut source)
-    "typeError",  #352 (line in Coconut source)
-    "TypeMismatch",  #353 (line in Coconut source)
-    "union_",  #354 (line in Coconut source)
-    "UnionDecoder",  #355 (line in Coconut source)
-    "unit",  #356 (line in Coconut source)
-    "utcTime",  #357 (line in Coconut source)
-    "zonedTime",  #358 (line in Coconut source)
-    "encodeConstructor",  #359 (line in Coconut source)
-    "encodeConstructorWith",  #360 (line in Coconut source)
-    "encodeField",  #361 (line in Coconut source)
-    "encodeFieldWith",  #362 (line in Coconut source)
-    "Encoder",  #363 (line in Coconut source)
-    "genericToDhall",  #364 (line in Coconut source)
-    "genericToDhallWith",  #365 (line in Coconut source)
-    "inject",  #366 (line in Coconut source)
-    "recordEncoder",  #367 (line in Coconut source)
-    "RecordEncoder",  #368 (line in Coconut source)
-    "unionEncoder",  #369 (line in Coconut source)
-    "UnionEncoder", "_coconut_op_U3e_U2a_U3c", "_coconut_op_U3e_U7c_U3c"]  #370 (line in Coconut source)
+__all__ = [  #308 (line in Coconut source)
+    "InputSettings",  #309 (line in Coconut source)
+    "defaultInputSettings",  #310 (line in Coconut source)
+    "parseWithSettings",  #311 (line in Coconut source)
+    "resolveWithSettings",  #312 (line in Coconut source)
+    "typecheckWithSettings",  #313 (line in Coconut source)
+    "normalizeWithSettings",  #314 (line in Coconut source)
+    "input_",  #315 (line in Coconut source)
+    "inputWithSettings",  #316 (line in Coconut source)
+    "inputFile",  #317 (line in Coconut source)
+    "inputFileWithSettings",  #318 (line in Coconut source)
+    "inputExpr",  #319 (line in Coconut source)
+    "inputExprWithSettings",  #320 (line in Coconut source)
+    "interpretExpr",  #321 (line in Coconut source)
+    "interpretExprWithSettings",  #322 (line in Coconut source)
+    "fromExpr",  #323 (line in Coconut source)
+    "fromExprWithSettings",  #324 (line in Coconut source)
+    "rawInput",  #325 (line in Coconut source)
+    "toDhall",  #326 (line in Coconut source)
+    "accepts",  #327 (line in Coconut source)
+    "auto",  #328 (line in Coconut source)
+    "bool_",  #329 (line in Coconut source)
+    "bounded",  #330 (line in Coconut source)
+    "constructor",  #331 (line in Coconut source)
+    "day",  #332 (line in Coconut source)
+    "Decoder",  #333 (line in Coconut source)
+    "defaultInterpretOptions",  #334 (line in Coconut source)
+    "double",  #335 (line in Coconut source)
+    "dynamic",  #336 (line in Coconut source)
+    "extracted",  #337 (line in Coconut source)
+    "extractError",  #338 (line in Coconut source)
+    "ExtractError",  #339 (line in Coconut source)
+    "ExtractErrors",  #340 (line in Coconut source)
+    "ExtractionError",  #341 (line in Coconut source)
+    "Extractor",  #342 (line in Coconut source)
+    "field",  #343 (line in Coconut source)
+    "function",  #344 (line in Coconut source)
+    "genericAuto",  #345 (line in Coconut source)
+    "genericAutoWith",  #346 (line in Coconut source)
+    "int_",  #347 (line in Coconut source)
+    "integer",  #348 (line in Coconut source)
+    "InterpretOptions",  #349 (line in Coconut source)
+    "InvalidDecoder",  #350 (line in Coconut source)
+    "list_",  #351 (line in Coconut source)
+    "localTime",  #352 (line in Coconut source)
+    "map_",  #353 (line in Coconut source)
+    "maybe_",  #354 (line in Coconut source)
+    "natural",  #355 (line in Coconut source)
+    "nonEmpty",  #356 (line in Coconut source)
+    "pair",  #357 (line in Coconut source)
+    "pairFromMapEntry",  #358 (line in Coconut source)
+    "record",  #359 (line in Coconut source)
+    "RecordDecoder",  #360 (line in Coconut source)
+    "scientific",  #361 (line in Coconut source)
+    "sequence",  #362 (line in Coconut source)
+    "setFromDistinctList",  #363 (line in Coconut source)
+    "setIgnoringDuplicates",  #364 (line in Coconut source)
+    "SingletonConstructors",  #365 (line in Coconut source)
+    "Bare",  #366 (line in Coconut source)
+    "Wrapped",  #367 (line in Coconut source)
+    "strictBytes",  #368 (line in Coconut source)
+    "strictText",  #369 (line in Coconut source)
+    "timeOfDay",  #370 (line in Coconut source)
+    "timeZone",  #371 (line in Coconut source)
+    "typeError",  #372 (line in Coconut source)
+    "TypeMismatch",  #373 (line in Coconut source)
+    "union_",  #374 (line in Coconut source)
+    "UnionDecoder",  #375 (line in Coconut source)
+    "unit",  #376 (line in Coconut source)
+    "utcTime",  #377 (line in Coconut source)
+    "zonedTime",  #378 (line in Coconut source)
+    "encodeConstructor",  #379 (line in Coconut source)
+    "encodeConstructorWith",  #380 (line in Coconut source)
+    "encodeField",  #381 (line in Coconut source)
+    "encodeFieldWith",  #382 (line in Coconut source)
+    "Encoder",  #383 (line in Coconut source)
+    "genericToDhall",  #384 (line in Coconut source)
+    "genericToDhallWith",  #385 (line in Coconut source)
+    "inject",  #386 (line in Coconut source)
+    "recordEncoder",  #387 (line in Coconut source)
+    "RecordEncoder",  #388 (line in Coconut source)
+    "unionEncoder",  #389 (line in Coconut source)
+    "UnionEncoder", "_coconut_op_U3e_U2a_U3c", "_coconut_op_U3e_U7c_U3c"]  #390 (line in Coconut source)

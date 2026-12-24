@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xba1e5988
+# __coconut_hash__ = 0x91d5022c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_sequence_nonempty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -147,93 +147,99 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_instances)  #33 (line in C
 
 def test_making() -> None:  #40 (line in Coconut source)
     assert (  #41 (line in Coconut source)
-        NE.singleton(1) == NE.cons(1, Seq.empty) == NE.snoc(Seq.empty, 1) == NE.append(Seq.empty, NESeq(1)) == NESeq(1))  #42 (line in Coconut source)
-    assert NE.fromFunction(3, (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))) == NESeq(0, 2, 4)  #44 (line in Coconut source)
-    assert NE.replicate(2, "a") == unIO(NE.replicateA(2, IO(lambda: "a"))) == NESeq("a", "a")  #45 (line in Coconut source)
-    assert NE.cycleTaking(5, s) == NESeq(3, 1, 2, 3, 1)  #46 (line in Coconut source)
-    assert NE.iterateN(3, (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), 1) == NESeq(1, 2, 4)  #47 (line in Coconut source)
-    down = lambda n: (n, Just(n - 1) if n > 1 else nothing)  #48 (line in Coconut source)
-    assert NE.unfoldr(down, 3) == NESeq(3, 2, 1)  #49 (line in Coconut source)
-    assert NE.unfoldl(lambda n: (down(n)[1], n), 3) == NESeq(1, 2, 3)  #50 (line in Coconut source)
+        NE.singleton(1)  #42 (line in Coconut source)
+        == NE.cons(1, Seq.empty)  #43 (line in Coconut source)
+        == NE.snoc(Seq.empty, 1)  #44 (line in Coconut source)
+        == NE.append(Seq.empty, NESeq(1))  #45 (line in Coconut source)
+        == NESeq(1))  #46 (line in Coconut source)
+    assert NE.fromFunction(3, (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))) == NESeq(0, 2, 4)  #48 (line in Coconut source)
+    assert (  #49 (line in Coconut source)
+        NE.replicate(2, "a") == unIO(NE.replicateA(2, IO(lambda: "a"))) == NESeq("a", "a"))  #50 (line in Coconut source)
+    assert NE.cycleTaking(5, s) == NESeq(3, 1, 2, 3, 1)  #52 (line in Coconut source)
+    assert NE.iterateN(3, (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), 1) == NESeq(1, 2, 4)  #53 (line in Coconut source)
+    down = lambda n: (n, Just(n - 1) if n > 1 else nothing)  #54 (line in Coconut source)
+    assert NE.unfoldr(down, 3) == NESeq(3, 2, 1)  #55 (line in Coconut source)
+    assert NE.unfoldl(lambda n: (down(n)[1], n), 3) == NESeq(1, 2, 3)  #56 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_making)  #40 (line in Coconut source)
 
 
-def test_parts() -> None:  #53 (line in Coconut source)
-    assert (NE.head(s), NE.tail(s), NE.last(s), NE.init(s)) == (3, Seq.Seq(1, 2), 2, Seq.Seq(3, 1))  #54 (line in Coconut source)
-    assert NE.tails(s) == NESeq(s, NESeq(1, 2), NESeq(2))  #55 (line in Coconut source)
-    assert NE.inits(s) == NESeq(NESeq(3), NESeq(3, 1), s)  #56 (line in Coconut source)
-    assert NE.chunksOf(2, s) == NESeq(NESeq(3, 1), NESeq(2))  #57 (line in Coconut source)
-    assert NE.spanl((_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ())), s) == NE.splitAt(1, s) == These(NESeq(3), NESeq(1, 2))  #58 (line in Coconut source)
-    assert [NE.spanl((_coconut_complex_partial(_coconut.operator.gt, {1: n}, 2, ())), s) for n in (0, 5)] == [This(s), That(s)]  #59 (line in Coconut source)
-    assert NE.breakl((_coconut_complex_partial(_coconut.operator.eq, {1: 2}, 2, ())), s) == These(NESeq(3, 1), NESeq(2))  #60 (line in Coconut source)
-    @_coconut_tco  #61 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #61 (line in Coconut source)
-    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #61 (line in Coconut source)
-        _coconut_match_check_0 = False  #61 (line in Coconut source)
-        if TYPE_CHECKING:  #61 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #61 (line in Coconut source)
-            _coconut_match_set_name_y = _coconut_sentinel  #61 (line in Coconut source)
-            x = _coconut_sentinel  #61 (line in Coconut source)
-            y = _coconut_sentinel  #61 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #61 (line in Coconut source)
+def test_parts() -> None:  #59 (line in Coconut source)
+    assert (NE.head(s), NE.tail(s), NE.last(s), NE.init(s)) == (  #60 (line in Coconut source)
+        3, Seq.Seq(1, 2), 2, Seq.Seq(3, 1))  #61 (line in Coconut source)
+    assert NE.tails(s) == NESeq(s, NESeq(1, 2), NESeq(2))  #63 (line in Coconut source)
+    assert NE.inits(s) == NESeq(NESeq(3), NESeq(3, 1), s)  #64 (line in Coconut source)
+    assert NE.chunksOf(2, s) == NESeq(NESeq(3, 1), NESeq(2))  #65 (line in Coconut source)
+    assert NE.spanl((_coconut_complex_partial(_coconut.operator.gt, {1: 2}, 2, ())), s) == NE.splitAt(1, s) == These(NESeq(3), NESeq(1, 2))  #66 (line in Coconut source)
+    assert [NE.spanl((_coconut_complex_partial(_coconut.operator.gt, {1: n}, 2, ())), s) for n in (0, 5)] == [This(s), That(s)]  #67 (line in Coconut source)
+    assert NE.breakl((_coconut_complex_partial(_coconut.operator.eq, {1: 2}, 2, ())), s) == These(NESeq(3, 1), NESeq(2))  #68 (line in Coconut source)
+    @_coconut_tco  #69 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #69 (line in Coconut source)
+    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #69 (line in Coconut source)
+        _coconut_match_check_0 = False  #69 (line in Coconut source)
+        if TYPE_CHECKING:  #69 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #69 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut_sentinel  #69 (line in Coconut source)
+            x = _coconut_sentinel  #69 (line in Coconut source)
+            y = _coconut_sentinel  #69 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #69 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #61 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #61 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_args[0]  #61 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #61 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_0[0]  #61 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_0[1]  #61 (line in Coconut source)
-                if not _coconut_match_kwargs:  #61 (line in Coconut source)
-                    _coconut_match_check_0 = True  #61 (line in Coconut source)
-        if _coconut_match_check_0:  #61 (line in Coconut source)
-            x = _coconut_match_set_name_x  #61 (line in Coconut source)
-            y = _coconut_match_set_name_y  #61 (line in Coconut source)
-        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #61 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'assert NE.spanr((.<3), s) == Seq.spanr((.<3), s) |> (def ((x, y)) => These(NESeq(*x), NESeq(*y)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #61 (line in Coconut source)
-        if _coconut_match_check_0 is False:  #61 (line in Coconut source)
-            raise _coconut_FunctionMatchError('assert NE.spanr((.<3), s) == Seq.spanr((.<3), s) |> (def ((x, y)) => These(NESeq(*x), NESeq(*y)))', _coconut_match_args, _coconut_match_kwargs)  #61 (line in Coconut source)
-        return _coconut_tail_call_of(These)(NESeq(*x), NESeq(*y))  #61 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #69 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #69 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #69 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #69 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_0[0]  #69 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_0[1]  #69 (line in Coconut source)
+                if not _coconut_match_kwargs:  #69 (line in Coconut source)
+                    _coconut_match_check_0 = True  #69 (line in Coconut source)
+        if _coconut_match_check_0:  #69 (line in Coconut source)
+            x = _coconut_match_set_name_x  #69 (line in Coconut source)
+            y = _coconut_match_set_name_y  #69 (line in Coconut source)
+        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #69 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'assert NE.spanr((.<3), s) == Seq.spanr((.<3), s) |> (def ((x, y)) => These(NESeq(*x), NESeq(*y)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #69 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #69 (line in Coconut source)
+            raise _coconut_FunctionMatchError('assert NE.spanr((.<3), s) == Seq.spanr((.<3), s) |> (def ((x, y)) => These(NESeq(*x), NESeq(*y)))', _coconut_match_args, _coconut_match_kwargs)  #69 (line in Coconut source)
+        return _coconut_tail_call_of(These)(NESeq(*x), NESeq(*y))  #69 (line in Coconut source)
 
-    assert NE.spanr((_coconut_complex_partial(_coconut.operator.lt, {1: 3}, 2, ())), s) == ((_coconut_lambda_0))(Seq.spanr((_coconut_complex_partial(_coconut.operator.lt, {1: 3}, 2, ())), s))  #61 (line in Coconut source)
-    assert NE.partition((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), s) == These(NESeq(3, 2), NESeq(1))  #62 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_parts)  #53 (line in Coconut source)
+    assert NE.spanr((_coconut_complex_partial(_coconut.operator.lt, {1: 3}, 2, ())), s) == ((_coconut_lambda_0))(Seq.spanr((_coconut_complex_partial(_coconut.operator.lt, {1: 3}, 2, ())), s))  #69 (line in Coconut source)
+    assert NE.partition((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), s) == These(NESeq(3, 2), NESeq(1))  #70 (line in Coconut source)
 
 
-def test_changing() -> None:  #65 (line in Coconut source)
-    assert NE.adjust((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), 0, s) == NE.update(0, 4, s) == NESeq(4, 1, 2)  #66 (line in Coconut source)
-    assert NE.insertAt(1, 9, s) == NESeq(3, 9, 1, 2)  #67 (line in Coconut source)
-    assert NE.mapWithIndex((_coconut_comma_op), s) == NESeq((0, 3), (1, 1), (2, 2))  #68 (line in Coconut source)
-    assert same(unIO(NE.traverseWithIndex(lambda i, x: IO(lambda: i * x), s)), NESeq(0, 1, 4))  #69 (line in Coconut source)
-    assert NE.reverse(s) == NESeq(2, 1, 3)  #70 (line in Coconut source)
-    assert NE.intersperse(0, s) == NESeq(3, 0, 1, 0, 2)  #71 (line in Coconut source)
-    assert NE.scanl((_coconut.operator.add), 0, s) == NESeq(0, 3, 4, 6)  #72 (line in Coconut source)
-    assert NE.scanl1((_coconut.operator.add), s) == NESeq(3, 4, 6)  #73 (line in Coconut source)
-    assert NE.scanr((_coconut.operator.add), 0, s) == NESeq(6, 3, 2, 0)  #74 (line in Coconut source)
-    assert NE.scanr1((_coconut.operator.add), s) == NESeq(6, 3, 2)  #75 (line in Coconut source)
-    assert NE.sort(s) == NE.sortBy(compare, s) == NE.sortOn(ident, s) == NESeq(1, 2, 3)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_parts)  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_changing)  #65 (line in Coconut source)
+def test_changing() -> None:  #73 (line in Coconut source)
+    assert NE.adjust((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), 0, s) == NE.update(0, 4, s) == NESeq(4, 1, 2)  #74 (line in Coconut source)
+    assert NE.insertAt(1, 9, s) == NESeq(3, 9, 1, 2)  #75 (line in Coconut source)
+    assert NE.mapWithIndex((_coconut_comma_op), s) == NESeq((0, 3), (1, 1), (2, 2))  #76 (line in Coconut source)
+    assert same(unIO(NE.traverseWithIndex(lambda i, x: IO(lambda: i * x), s)), NESeq(0, 1, 4))  #77 (line in Coconut source)
+    assert NE.reverse(s) == NESeq(2, 1, 3)  #78 (line in Coconut source)
+    assert NE.intersperse(0, s) == NESeq(3, 0, 1, 0, 2)  #79 (line in Coconut source)
+    assert NE.scanl((_coconut.operator.add), 0, s) == NESeq(0, 3, 4, 6)  #80 (line in Coconut source)
+    assert NE.scanl1((_coconut.operator.add), s) == NESeq(3, 4, 6)  #81 (line in Coconut source)
+    assert NE.scanr((_coconut.operator.add), 0, s) == NESeq(6, 3, 2, 0)  #82 (line in Coconut source)
+    assert NE.scanr1((_coconut.operator.add), s) == NESeq(6, 3, 2)  #83 (line in Coconut source)
+    assert NE.sort(s) == NE.sortBy(compare, s) == NE.sortOn(ident, s) == NESeq(1, 2, 3)  #84 (line in Coconut source)
 
 
-def test_zips() -> None:  #79 (line in Coconut source)
-    t = NESeq("a", "b")  #80 (line in Coconut source)
-    assert NE.zip(s, t) == NESeq((3, "a"), (1, "b"))  #81 (line in Coconut source)
-    assert NE.unzip(NE.zip(s, t)) == (NESeq(3, 1), t)  #82 (line in Coconut source)
-    assert NE.zipWith3(lambda x, y, z: y * x + z, s, t, t) == NESeq("aaaa", "bb")  #83 (line in Coconut source)
-    assert NE.zip3(s, t, t) == NESeq((3, "a", "a"), (1, "b", "b"))  #84 (line in Coconut source)
-    assert NE.zip4(s, t, t, s) == NESeq((3, "a", "a", 3), (1, "b", "b", 1))  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_changing)  #73 (line in Coconut source)
+
+
+def test_zips() -> None:  #87 (line in Coconut source)
+    t = NESeq("a", "b")  #88 (line in Coconut source)
+    assert NE.zip(s, t) == NESeq((3, "a"), (1, "b"))  #89 (line in Coconut source)
+    assert NE.unzip(NE.zip(s, t)) == (NESeq(3, 1), t)  #90 (line in Coconut source)
+    assert NE.zipWith3(lambda x, y, z: y * x + z, s, t, t) == NESeq("aaaa", "bb")  #91 (line in Coconut source)
+    assert NE.zip3(s, t, t) == NESeq((3, "a", "a"), (1, "b", "b"))  #92 (line in Coconut source)
+    assert NE.zip4(s, t, t, s) == NESeq((3, "a", "a", 3), (1, "b", "b", 1))  #93 (line in Coconut source)
 
 
 # (pure's type is only known from the elements' actions, of which there's always one)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zips)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zips)  #87 (line in Coconut source)
 
 
-def test_traverse_pure() -> None:  #89 (line in Coconut source)
-    assert unIO((_coconut_op_U3e_U3e_U3e_U3d)(traverse(pure, s), (lambda x: IO(lambda: x)))) == s  #90 (line in Coconut source)
+def test_traverse_pure() -> None:  #97 (line in Coconut source)
+    assert unIO((_coconut_op_U3e_U3e_U3e_U3d)(traverse(pure, s), (lambda x: IO(lambda: x)))) == s  #98 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_traverse_pure)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_traverse_pure)  #97 (line in Coconut source)

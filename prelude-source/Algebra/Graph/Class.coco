@@ -16,7 +16,14 @@ are Haskell classes without methods, so there's nothing here for them.
 
 import typing as T
 
-from prelude.base.classes import ByType, Polymorphic, _is_function, _is_plain_tuple, asTypeOf, liftA2
+from prelude.base.classes import (
+    ByType,
+    Polymorphic,
+    _is_function,
+    _is_plain_tuple,
+    asTypeOf,
+    liftA2,
+)
 from prelude.base.types import Just, Maybe
 from prelude.Algebra.Graph.Internal import methodOf
 from prelude.Data.Tree import Node
@@ -25,7 +32,9 @@ import prelude.Algebra.Graph as _G
 
 case def _vertex_at:
     type(x: T.Any, example: T.Any) -> T.Any
-    case(x, examples `_is_plain_tuple`) = tuple(map(_vertex_at, x, examples)) if examples else ()
+    case(x, examples `_is_plain_tuple`) = (
+        tuple(map(_vertex_at, x, examples)) if examples else ()
+    )
     case(x, Just(example)) = Just(_vertex_at(x, example))
     case(x, f `_is_function`) = const(vertex(x))
     case(x, example) = methodOf(example, "__vertex__")(x)
@@ -75,7 +84,12 @@ def connect(x: T.Any, y: T.Any) -> T.Any =
 
 def fromGraph(g: _G.Graph[T.Any]) -> T.Any =
     """An expression as a graph of any type, which is how all of the functions here are defined."""
-    ByType("graph", example => _G.foldg(_empty_at(example), _vertex_at$(?, example), overlay, connect, g))
+    ByType(
+        "graph",
+        example => _G.foldg(
+            _empty_at(example), _vertex_at$(?, example), overlay, connect, g
+        ),
+    )
 
 
 def edge(x: T.Any, y: T.Any) -> T.Any =

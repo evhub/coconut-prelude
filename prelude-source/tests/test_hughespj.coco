@@ -36,7 +36,9 @@ from prelude.Text.PrettyPrint.HughesPJClass import pPrintPrec, prettyShow, Prett
 a, b, c = map(text, "abc")
 
 
-def narrow(width: int, d: Doc) -> str = renderStyle(Style(lineLength=width, ribbonsPerLine=1), d)
+def narrow(width: int, d: Doc) -> str = renderStyle(
+    Style(lineLength=width, ribbonsPerLine=1), d
+)
 
 
 def test_the_documentations_examples() -> None:
@@ -47,31 +49,58 @@ def test_the_documentations_examples() -> None:
 
 def test_the_laws() -> None:
     d = a $$ nest(3, b <> c)
-    assert (a <> b) <> c == a <> (b <> c) and (a <+> b) <+> c == a <+> (b <+> c) and (a $$ b) $$ c == a $$ (b $$ c)
+    assert (
+        (a <> b) <> c == a <> (b <> c)
+        and (a <+> b) <+> c == a <+> (b <+> c)
+        and (a $$ b) $$ c == a $$ (b $$ c)
+    )
     assert P.empty <> d == d == d <> P.empty and P.empty <+> d == d == d <+> P.empty
     assert P.empty $$ d == d == d $$ P.empty and P.empty $+$ d == d == d $+$ P.empty
-    assert nest(2, nest(3, a)) $$ b == nest(5, a) $$ b and nest(2, a $$ b) == nest(2, a) $$ nest(2, b)
+    assert (
+        nest(2, nest(3, a)) $$ b == nest(5, a) $$ b
+        and nest(2, a $$ b) == nest(2, a) $$ nest(2, b)
+    )
     assert a <> nest(5, b) == a <> b and (a $$ b) <> c == a $$ (b <> c)
     # text after a block lines up with the start of the text
     assert render(a <> (b $$ c)) == "ab\n c"
-    assert a <> mempty == a and mconcat([a, b]) == a <> b and a != b and hash(a <> b) == hash(text("ab"))
-    assert str(a) == show(a) == "a" and P.isEmpty(P.empty <> P.empty) and not P.isEmpty(text(""))
+    assert (
+        a <> mempty == a
+        and mconcat([a, b]) == a <> b
+        and a != b
+        and hash(a <> b) == hash(text("ab"))
+    )
+    assert (
+        str(a) == show(a) == "a"
+        and P.isEmpty(P.empty <> P.empty)
+        and not P.isEmpty(text(""))
+    )
 
 
 def test_choosing_a_layout() -> None:
     words = [text("w" * 4)] * 4
-    assert [narrow(n, sep(words)) for n in (19, 18)] == ["wwww wwww wwww wwww", "wwww\nwwww\nwwww\nwwww"]
-    assert [narrow(n, cat(words)) for n in (16, 15)] == ["w" * 16, "wwww\nwwww\nwwww\nwwww"]
+    assert [narrow(n, sep(words)) for n in (19, 18)] == [
+        "wwww wwww wwww wwww", "wwww\nwwww\nwwww\nwwww"
+    ]
+    assert [narrow(n, cat(words)) for n in (16, 15)] == [
+        "w" * 16, "wwww\nwwww\nwwww\nwwww"
+    ]
     assert [narrow(n, fsep(words)) for n in (19, 18, 9, 8)] == [
-        "wwww wwww wwww wwww", "wwww wwww wwww\nwwww", "wwww wwww\nwwww wwww", "wwww\nwwww\nwwww\nwwww"
+        "wwww wwww wwww wwww",
+        "wwww wwww wwww\nwwww",
+        "wwww wwww\nwwww wwww",
+        "wwww\nwwww\nwwww\nwwww",
     ]
     assert narrow(12, fcat(words)) == "wwwwwwwwwwww\nwwww"
     applied = hang(text("function"), 4, parens(fsep(punctuate(comma, words))))
     assert [narrow(n, applied) for n in (40, 20)] == [
-        "function (wwww, wwww, wwww, wwww)", "function\n    (wwww, wwww,\n     wwww, wwww)"
+        "function (wwww, wwww, wwww, wwww)",
+        "function\n    (wwww, wwww,\n     wwww, wwww)",
     ]
     # the ribbon limits how much text is on a line, not counting its indentation
-    assert renderStyle(Style(lineLength=20, ribbonsPerLine=2), nest(8, sep(words[:2]))) == "        wwww wwww"
+    assert (
+        renderStyle(Style(lineLength=20, ribbonsPerLine=2), nest(8, sep(words[:2])))
+        == "        wwww wwww"
+    )
     assert renderStyle(Style(lineLength=20, ribbonsPerLine=2), nest(8, sep(words[:3]))) == "\n".join(
         ["        wwww"] * 3
     )
@@ -80,25 +109,51 @@ def test_choosing_a_layout() -> None:
 def test_modes() -> None:
     d = text("if") <+> (a $+$ nest(2, sep([b, c])))
     assert render(d) == "if a\n     b c"
-    assert renderStyle(Style(LeftMode()), d) == "if a\nb c" and renderStyle(Style(OneLineMode()), d) == "if a b c"
+    assert (
+        renderStyle(Style(LeftMode()), d) == "if a\nb c"
+        and renderStyle(Style(OneLineMode()), d) == "if a b c"
+    )
     deep = nest(12, text("abc") $$ text("def"))
-    assert renderStyle(Style(ZigZagMode(), 20, 2), deep) == "\n/////\n       abc\n       def"
-    pieces = P.fullRender(P.PageMode(), 80, 1.5, (piece, rest) => [piece] + rest, [], a <+> P.integer(-1))
+    assert (
+        renderStyle(Style(ZigZagMode(), 20, 2), deep)
+        == "\n/////\n       abc\n       def"
+    )
+    pieces = P.fullRender(
+        P.PageMode(), 80, 1.5, (piece, rest) => [piece] + rest, [], a <+> P.integer(-1)
+    )
     assert pieces == [Str(""), Str("a"), P.Chr(" "), Str("-1")]
 
 
 def test_basic_documents() -> None:
-    assert render(P.maybeParens(True, a) <> P.maybeBrackets(False, b) <> P.braces(P.quotes(c))) == "(a)b{'c'}"
-    assert render(P.doubleQuotes(P.double(1.0)) <+> P.int_(-1) <+> P.brackets(P.semi <> P.colon)) == '"1.0" -1 [;:]'
+    assert (
+        render(
+            P.maybeParens(True, a) <> P.maybeBrackets(False, b) <> P.braces(P.quotes(c))
+        )
+        == "(a)b{'c'}"
+    )
+    assert (
+        render(
+            P.doubleQuotes(P.double(1.0))
+            <+> P.int_(-1)
+            <+> P.brackets(P.semi <> P.colon)
+        )
+        == '"1.0" -1 [;:]'
+    )
     # an HTML tag shouldn't count towards the width
     assert narrow(3, sep([P.zeroWidthText("<b>") <> a, b])) == "<b>a b"
-    assert render(hcat([])) == "" == render(vcat([P.empty])) and punctuate(comma, []) == []
+    assert (
+        render(hcat([])) == "" == render(vcat([P.empty])) and punctuate(comma, []) == []
+    )
 
 
 def test_long_documents() -> None:
     words = [text("word")] * 3000
     assert render(vcat(words)) == "\n".join(["word"] * 3000) == render(sep(words))
-    assert render(hsep(words)) == " ".join(["word"] * 3000) == render(fsep(words)).replace("\n", " ")
+    assert (
+        render(hsep(words))
+        == " ".join(["word"] * 3000)
+        == render(fsep(words)).replace("\n", " ")
+    )
     assert render(reduce((<+>), words)) == " ".join(["word"] * 3000)
 
 
@@ -109,5 +164,8 @@ data Account(name: str, balance: int):
 
 def test_pretty_class() -> None:
     assert prettyShow([Just(-1), nothing]) == "[Just (-1), Nothing]"
-    assert prettyShow((1, "a", True, Left(Right(2.5)), ())) == '(1, "a", True, Left (Right 2.5), ())'
+    assert (
+        prettyShow((1, "a", True, Left(Right(2.5)), ()))
+        == '(1, "a", True, Left (Right 2.5), ())'
+    )
     assert prettyShow(Just(Account("me", -5))) == "Just (Account (-5))"

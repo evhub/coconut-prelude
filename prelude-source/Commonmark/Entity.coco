@@ -22,7 +22,9 @@ def _numeric(base: int, text: str) -> Maybe[str] =
 
 
 def _all_digits(base: int, text: str) -> bool =
-    bool(text) and set(text) <= set("0123456789" if base == 10 else "0123456789abcdefABCDEF")
+    bool(text) and set(text) <= set(
+        "0123456789" if base == 10 else "0123456789abcdefABCDEF"
+    )
 
 
 case def lookupEntity:

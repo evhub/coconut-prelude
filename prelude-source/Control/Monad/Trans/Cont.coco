@@ -24,9 +24,14 @@ data ContT[R, M, A](action: T.Any) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> ContT[T.Any, T.Any, B] = ContT(Pure(x))
 
-    def __fmap__[B](self, func: A -> B) -> ContT[R, M, B] = self.__bind__(a => ContT(Pure(func(a))))
+    def __fmap__[B](self, func: A -> B) -> ContT[R, M, B] = self.__bind__(
+        a => ContT(Pure(func(a)))
+    )
 
-    def __bind__[B](self, func: A -> ContT[R, M, B]) -> ContT[R, M, B] = ContT(Bind(self, func))
+    def __bind__[B](
+        self,
+        func: A -> ContT[R, M, B],
+    ) -> ContT[R, M, B] = ContT(Bind(self, func))
 
     @staticmethod
     def __lift__(m: T.Any) -> ContT = ContT(_Lifted(m))
@@ -211,14 +216,21 @@ def shift(func: (T.Any -> T.Any) -> T.Any) -> ContT =
 
 
 def liftLocal(
-    asking: T.Any, locally: (T.Any -> T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, m: T.Any
+    asking: T.Any,
+    locally: (T.Any -> T.Any, T.Any) -> T.Any,
+    func: T.Any -> T.Any,
+    m: T.Any,
 ) -> ContT =
     """
     liftLocal :: Monad m => m r' -> ((r' -> r') -> m r -> m r) -> (r' -> r') -> ContT r m a -> ContT r m a
     -- runs m in the changed environment, but its continuation in the
     --  original one
     """
-    ContT(k => asking `bind` (r => locally(func, runContT(m, a => locally(const(r), k(a))))))
+    ContT(
+        k => asking `bind` (
+            r => locally(func, runContT(m, a => locally(const(r), k(a))))
+        )
+    )
 
 
 __all__ = [

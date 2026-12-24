@@ -77,7 +77,9 @@ def _encoded_link(link: str) -> (Maybe[GenEntry[T.Any, TarPath, T.Any]]; LinkTar
         case FileNameTooLong(TarPath(name, _)) = (Just(longSymLinkEntry(link)), LinkTarget(name))
 
 
-def encodeLongNames[C](entry: GenEntry[C, str, str]) -> T.List[GenEntry[C, TarPath, LinkTarget]]:
+def encodeLongNames[C](
+    entry: GenEntry[C, str, str],
+) -> T.List[GenEntry[C, TarPath, LinkTarget]]:
     """
     encodeLongNames :: GenEntry content FilePath FilePath -> [GenEntry content TarPath LinkTarget]
     -- the entry, after ones for its path and link if they're too long for it
@@ -110,7 +112,9 @@ def _pax_fields(header: bytes) -> T.Any:
     return [(key, value)] :: _pax_fields(rest[end:])
 
 
-def _path_in(content: bytes) -> str = content.partition(b"\0")[0].decode("utf-8", "surrogateescape")
+def _path_in(content: bytes) -> str = content.partition(b"\0")[0].decode(
+    "utf-8", "surrogateescape"
+)
 
 
 case def _names_in:
@@ -120,7 +124,9 @@ case def _names_in:
     case(OtherEntryType("L", path, _)) = (nothing, Just(_path_in(path)))
     case(OtherEntryType("x", header, _)) = (found(b"linkpath"), found(b"path")) where:
         fields = dict(_pax_fields(header))
-        def found(key: bytes) -> Maybe[str] = Just(_path_in(fields[key])) if key in fields else nothing
+        def found(key: bytes) -> Maybe[str] = (
+            Just(_path_in(fields[key])) if key in fields else nothing
+        )
     case(_) = (nothing, nothing)
 
 
@@ -156,21 +162,30 @@ def _decoded(link: Maybe[str], path: Maybe[str], entries: T.Any) -> T.Any:
             return Done()
 
 
-def _decoded_next(link: Maybe[str], path: Maybe[str], entry: Entry, rest: () -> T.Any) -> T.Any:
+def _decoded_next(
+    link: Maybe[str],
+    path: Maybe[str],
+    entry: Entry,
+    rest: () -> T.Any,
+) -> T.Any:
     match (_names_in(entry.entryContent), link, path):
         case ((Nothing(), Nothing()), _, _):
             match _with_names(entry, link, path):
                 case Left(error):
                     return Fail(Right(error))
                 case Right(named):
-                    return Next(named, memoize(1)(() => _decoded(nothing, nothing, rest())))
+                    return Next(
+                        named, memoize(1)(() => _decoded(nothing, nothing, rest()))
+                    )
         case ((Just(_), _), Just(_), _):
             return Fail(Right(TwoTypeKEntries()))
         case ((_, Just(_)), _, Just(_)):
             return Fail(Right(TwoTypeLEntries()))
         case ((new_link, new_path), _, _):
             return _decoded(
-                link if new_link == nothing else new_link, path if new_path == nothing else new_path, rest()
+                link if new_link == nothing else new_link,
+                path if new_path == nothing else new_path,
+                rest(),
             )
 
 

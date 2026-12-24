@@ -50,7 +50,12 @@ from prelude.Graphics.Rasterific.Outline import (
 )
 from prelude.Graphics.Rasterific.Rasterize import coverage, Run
 from prelude.Graphics.Rasterific.Shading import Flat, Rows, Shade, shaded
-from prelude.Graphics.Rasterific.Transformations import identity, inverseTransformation, Transformation, translate
+from prelude.Graphics.Rasterific.Transformations import (
+    identity,
+    inverseTransformation,
+    Transformation,
+    translate,
+)
 from prelude.Graphics.Rasterific.Types import (
     FillMethod,
     FillWinding,
@@ -68,7 +73,10 @@ type Mask = T.List[bytes]
 
 
 data DrawOrder(
-    orderCurves: T.List[Curve], orderTexture: Texture[T.Any], orderFillMethod: FillMethod, orderMask: Mask | None
+    orderCurves: T.List[Curve],
+    orderTexture: Texture[T.Any],
+    orderFillMethod: FillMethod,
+    orderMask: Mask | None,
 ):
     """
     data DrawOrder px = DrawOrder
@@ -88,18 +96,32 @@ data DrawOrder(
 # Drawing on an image:
 
 
-def _drawn(layout: Layout, width: int, height: int, rows: T.List[bytes], order: DrawOrder) -> T.List[bytes]:
+def _drawn(
+    layout: Layout,
+    width: int,
+    height: int,
+    rows: T.List[bytes],
+    order: DrawOrder,
+) -> T.List[bytes]:
     """The rows of an image after a shape is filled."""
     curves, texture, method, mask = order
     shade = shaded(texture)
     changed = {
-        y: _painted(layout, shade, y, rows[y], runs if mask is None else _masked(mask[y], runs))
+        y: _painted(
+            layout, shade, y, rows[y], runs if mask is None else _masked(mask[y], runs)
+        )
         for y, runs in coverage(method, curves, width, height)
     }
     return [changed.get(y, row) for y, row in enumerate(rows)] if changed else rows
 
 
-def _painted(layout: Layout, shade: Shade, y: int, row: bytes, runs: T.List[Run]) -> bytes:
+def _painted(
+    layout: Layout,
+    shade: Shade,
+    y: int,
+    row: bytes,
+    runs: T.List[Run],
+) -> bytes:
     size = layout.size
     starts = [0, *((x + amount) * size for x, amount, _ in runs)]
     return b"".join([
@@ -108,7 +130,15 @@ def _painted(layout: Layout, shade: Shade, y: int, row: bytes, runs: T.List[Run]
             for start, (x, amount, covered) in zip(starts, runs)
             for piece in (
                 row[start : x * size],
-                _on(layout, shade, x, y, amount, covered, row[x * size : (x + amount) * size]),
+                _on(
+                    layout,
+                    shade,
+                    x,
+                    y,
+                    amount,
+                    covered,
+                    row[x * size : (x + amount) * size],
+                ),
             )
         ),
         row[starts[-1] :],
@@ -117,8 +147,24 @@ def _painted(layout: Layout, shade: Shade, y: int, row: bytes, runs: T.List[Run]
 
 case def _on:
     """A run of pixels, with a texture on top of it."""
-    type(layout: Layout, shade: Shade, x: int, y: int, amount: int, covered: int, below: bytes) -> bytes
-    case(layout, Flat(color, opacity), _, _, _, covered, below) = overSolid(below, layout, covered, color, opacity)
+    type(
+        layout: Layout,
+        shade: Shade,
+        x: int,
+        y: int,
+        amount: int,
+        covered: int,
+        below: bytes,
+    ) -> bytes
+    case(
+        layout,
+        Flat(color, opacity),
+        _,
+        _,
+        _,
+        covered,
+        below,
+    ) = overSolid(below, layout, covered, color, opacity)
     case(layout, Rows(above, its_layout), x, y, amount, covered, below) =
         overRow(below, layout, covered, above(x, y, amount), its_layout)
 
@@ -138,14 +184,22 @@ def _masked(mask: bytes, runs: T.List[Run]) -> T.List[Run] =
     ]
 
 
-def renderOrders(width: int, height: int, background: T.Any, orders: DrawOrder$[]) -> Image[T.Any]:
+def renderOrders(
+    width: int,
+    height: int,
+    background: T.Any,
+    orders: DrawOrder$[],
+) -> Image[T.Any]:
     """
     -- fills shapes, on top of a background
     """
     pixel_type = typeOfPixel(background)
     empty = [bytesOf(background) * width] * height
     return Image(
-        width, height, b"".join(reduce(_drawn$(layoutOf(pixel_type), width, height), orders, empty)), pixel_type
+        width,
+        height,
+        b"".join(reduce(_drawn$(layoutOf(pixel_type), width, height), orders, empty)),
+        pixel_type,
     )
 
 
@@ -157,7 +211,11 @@ data _Context(size: (int; int), dpi: Dpi, pixelType: T.Any, texture: Texture[T.A
 
 
 def drawOrdersOfDrawing(
-    width: int, height: int, dpi: Dpi, background: T.Any, drawing: Drawing[T.Any]
+    width: int,
+    height: int,
+    dpi: Dpi,
+    background: T.Any,
+    drawing: Drawing[T.Any],
 ) -> T.List[DrawOrder]:
     """
     drawOrdersOfDrawing :: RenderablePixel px => Int -> Int -> Dpi -> px -> Drawing px () -> [DrawOrder px]
@@ -167,8 +225,16 @@ def drawOrdersOfDrawing(
     # (black, or whatever 0 is)
     first = bytesOf(background)
     is_alpha = layoutOf(pixel_type).hasAlpha
-    texture = SolidTexture(pixel_type(*([0] * (len(first) - 1)), 255) if is_alpha else pixel_type(*[0] * len(first)))
-    return list(_orders(_Context((width, height), dpi, pixel_type, texture, identity, None), drawing))
+    texture = SolidTexture(
+        pixel_type(*([0] * (len(first) - 1)), 255)
+        if is_alpha
+        else pixel_type(*[0] * len(first))
+    )
+    return list(
+        _orders(
+            _Context((width, height), dpi, pixel_type, texture, identity, None), drawing
+        )
+    )
 
 
 def _orders(context: _Context, drawing: Drawing[T.Any]) -> DrawOrder$[] = (
@@ -182,8 +248,13 @@ def _moved(trans: Transformation, curves: Curve$[]) -> T.List[Curve]:
         return list(curves)
     a, c, e, b, d, f = tuple(trans)
     # (which is this, for complex numbers)
-    turn, mirror, shift = complex(a + d, b - c) / 2, complex(a - d, b + c) / 2, complex(e, f)
-    return [tuple(turn * point + mirror * point.conjugate() + shift for point in curve) for curve in curves]
+    turn, mirror, shift = (
+        complex(a + d, b - c) / 2, complex(a - d, b + c) / 2, complex(e, f)
+    )
+    return [
+        tuple(turn * point + mirror * point.conjugate() + shift for point in curve)
+        for curve in curves
+    ]
 
 
 def _tolerance(trans: Transformation) -> float:
@@ -195,7 +266,12 @@ def _tolerance(trans: Transformation) -> float:
 
 
 def _filled(context: _Context, method: FillMethod, curves: Curve$[]) -> DrawOrder =
-    DrawOrder(_moved(context.trans, curves), _placed(context.trans, context.texture), method, context.mask)
+    DrawOrder(
+        _moved(context.trans, curves),
+        _placed(context.trans, context.texture),
+        method,
+        context.mask,
+    )
 
 
 case def _placed:
@@ -216,25 +292,55 @@ case def _shapes:
     type(context: _Context, command: DrawCommand) -> DrawOrder$[]
     case(context, Fill(method, prims)) = [_filled(context, method, curvesOf(prims))]
     case(context, Stroke(width, join, caps, prims)) =
-        [_filled(context, FillWinding(), strokeCurves(width, join, caps, curvesOf(prims), _tolerance(context.trans)))]
+        [
+            _filled(
+                context,
+                FillWinding(),
+                strokeCurves(
+                    width, join, caps, curvesOf(prims), _tolerance(context.trans)
+                ),
+            )
+        ]
     case(context, DashedStroke(offset, pattern, width, join, caps, prims)) = (
         _filled(context, FillWinding(), dash)
-        for dash in dashCurves(offset, pattern, width, join, caps, curvesOf(prims), _tolerance(context.trans))
+        for dash in dashCurves(
+            offset,
+            pattern,
+            width,
+            join,
+            caps,
+            curvesOf(prims),
+            _tolerance(context.trans),
+        )
     )
     case(context, TextFill(point, texts)) = _letters(context, point, texts)
-    case(context, SetTexture(texture, drawing)) = _orders(context._replace(texture=texture), drawing)
+    case(context, SetTexture(texture, drawing)) = _orders(
+        context._replace(texture=texture), drawing
+    )
     case(context, WithTransform(trans, drawing)) = _orders(
         context._replace(trans=context.trans.__mappend__(trans)), drawing
     )
-    case(context, WithClipping(path, drawing)) = _orders(context._replace(mask=_mask(context, path)), drawing)
-    case(context, WithGlobalOpacity(opacity, drawing)) = _together(context, opacity, drawing)
+    case(context, WithClipping(path, drawing)) = _orders(
+        context._replace(mask=_mask(context, path)), drawing
+    )
+    case(
+        context,
+        WithGlobalOpacity(opacity, drawing),
+    ) = _together(context, opacity, drawing)
     case(context, WithPathOrientation(path, baseline, drawing)) =
-        _along(context.trans, baseline, path, _orders(context._replace(trans=identity), drawing))
+        _along(
+            context.trans,
+            baseline,
+            path,
+            _orders(context._replace(trans=identity), drawing),
+        )
 
 
 def _letters(context: _Context, point: Point, texts: TextRange[]) -> DrawOrder$[]:
     letters = getStringCurveAtPoint(
-        context.dpi, (point.x, point.y), [(font, size, text) for font, size, text, _ in texts]
+        context.dpi,
+        (point.x, point.y),
+        [(font, size, text) for font, size, text, _ in texts],
     )
     contexts = (
         context if texture is None else context._replace(texture=texture)
@@ -260,10 +366,17 @@ def _letters(context: _Context, point: Point, texts: TextRange[]) -> DrawOrder$[
 def _mask(context: _Context, path: Drawing[T.Any]) -> Mask:
     """Where a drawing is, that's also in the mask that there was before."""
     width, height = context.size
-    inside = _Context(context.size, context.dpi, Pixel8, SolidTexture(255), context.trans, None)
-    rows = reduce(_drawn$(layoutOf(Pixel8), width, height), _orders(inside, path), [bytes(width)] * height)
+    inside = _Context(
+        context.size, context.dpi, Pixel8, SolidTexture(255), context.trans, None
+    )
+    rows = reduce(
+        _drawn$(layoutOf(Pixel8), width, height),
+        _orders(inside, path),
+        [bytes(width)] * height,
+    )
     return rows if context.mask is None else [
-        modulated(one, other, 1) if one is not other else one for one, other in zip(rows, context.mask)
+        modulated(one, other, 1) if one is not other else one
+        for one, other in zip(rows, context.mask)
     ]
 
 
@@ -272,8 +385,12 @@ def _together(context: _Context, opacity: int, drawing: Drawing[T.Any]) -> DrawO
     orders = list(_orders(context._replace(mask=None), drawing))
     if not any(order.orderCurves for order in orders):
         return []
-    points = [point for order in orders for curve in order.orderCurves for point in curve]
-    (width, height), xs, ys = context.size, [point.real for point in points], [point.imag for point in points]
+    points = [
+        point for order in orders for curve in order.orderCurves for point in curve
+    ]
+    (width, height), xs, ys = (
+        context.size, [point.real for point in points], [point.imag for point in points]
+    )
     left, top = max(0, floor(min(xs))), max(0, floor(min(ys)))
     right, bottom = min(width, ceil(max(xs))), min(height, ceil(max(ys)))
     if left >= right or top >= bottom:
@@ -283,18 +400,33 @@ def _together(context: _Context, opacity: int, drawing: Drawing[T.Any]) -> DrawO
     corner = V2(left, top)
     moved = [
         order._replace(
-            orderCurves=[tuple(point - complex(left, top) for point in curve) for curve in order.orderCurves],
+            orderCurves=[
+                tuple(point - complex(left, top) for point in curve)
+                for curve in order.orderCurves
+            ],
             orderTexture=_placed(translate(-corner), order.orderTexture),
         )
         for order in orders
     ]
-    img = renderOrders(right - left, bottom - top, pixel_type(*[0] * (2 if pixel_type is PixelYA8 else 4)), moved)
+    img = renderOrders(
+        right - left,
+        bottom - top,
+        pixel_type(*[0] * (2 if pixel_type is PixelYA8 else 4)),
+        moved,
+    )
     fainter = bytes(modulate(opacity, x) for x in range(256))
     size = layoutOf(pixel_type).size
     faint = img._replace(
-        imageData=_with_alphas(img.imageData, size, img.imageData[size - 1 :: size].translate(fainter))
+        imageData=_with_alphas(
+            img.imageData, size, img.imageData[size - 1 :: size].translate(fainter)
+        )
     )
-    corners = [complex(left, top), complex(right, top), complex(right, bottom), complex(left, bottom)]
+    corners = [
+        complex(left, top),
+        complex(right, top),
+        complex(right, bottom),
+        complex(left, bottom),
+    ]
     return [
         DrawOrder(
             list(zip(corners, [*corners[1:], corners[0]])),
@@ -311,14 +443,24 @@ def _with_alphas(raw: bytes, size: int, alphas: bytes) -> bytes:
     return bytes(whole)
 
 
-def _along(trans: Transformation, baseline: float, path: Path, orders: DrawOrder$[]) -> DrawOrder$[]:
+def _along(
+    trans: Transformation,
+    baseline: float,
+    path: Path,
+    orders: DrawOrder$[],
+) -> DrawOrder$[]:
     """Shapes that follow a path: each is as far along it as it was to the right, and turned as the path is."""
     points = [
         point
         for i, curve in enumerate(curvesOf(path.__toPrimitives__()))
         for point in flattened(curve)[1 if i else 0 :]
     ]
-    lengths = scan((+), (abs(after - before) for before, after in zip(points, points[1:])), 0.0) |> list
+    lengths = (
+        scan(
+            (+), (abs(after - before) for before, after in zip(points, points[1:])), 0.0
+        )
+        |> list
+    )
 
     def placed(order: DrawOrder) -> DrawOrder | None:
         xs = [point.real for curve in order.orderCurves for point in curve]
@@ -340,18 +482,32 @@ def _along(trans: Transformation, baseline: float, path: Path, orders: DrawOrder
             .__mappend__(translate(V2(-middle, -baseline)))
         )
         return order._replace(
-            orderCurves=_moved(moved, order.orderCurves), orderTexture=_placed(moved, order.orderTexture)
+            orderCurves=_moved(moved, order.orderCurves),
+            orderTexture=_placed(moved, order.orderTexture),
         )
 
     return (order for order in map(placed, orders) if order is not None)
 
 
-def renderDrawingAtDpi(width: int, height: int, dpi: Dpi, background: T.Any, drawing: Drawing[T.Any]) -> Image[T.Any] =
+def renderDrawingAtDpi(
+    width: int,
+    height: int,
+    dpi: Dpi,
+    background: T.Any,
+    drawing: Drawing[T.Any],
+) -> Image[T.Any] =
     """
     renderDrawingAtDpi :: RenderablePixel px => Int -> Int -> Dpi -> px -> Drawing px () -> Image px
     -- what a drawing looks like, with a size for its text in dots per inch
     """
-    renderOrders(width, height, background, drawOrdersOfDrawing(width, height, dpi, background, drawing))
+    renderOrders(
+        width,
+        height,
+        background,
+        drawOrdersOfDrawing(width, height, dpi, background, drawing),
+    )
 
 
-__all__ = ["DrawOrder", "Mask", "renderOrders", "drawOrdersOfDrawing", "renderDrawingAtDpi"]
+__all__ = [
+    "DrawOrder", "Mask", "renderOrders", "drawOrdersOfDrawing", "renderDrawingAtDpi"
+]

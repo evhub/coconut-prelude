@@ -89,7 +89,9 @@ def sendAllTo(s: Socket, data: bytes, address: SockAddr) -> IO[Unit] =
     sendAllTo :: Socket -> ByteString -> SockAddr -> IO ()
     """
     sendTo(s, data, address).__bind__(
-        sent => sendAllTo(s, data[sent:], address) if sent < len(data) else IO.__pure__(())
+        sent => sendAllTo(s, data[sent:], address) if sent < len(data) else IO.__pure__(
+            ()
+        )
     )
 
 
@@ -116,7 +118,9 @@ def sendManyWithFds(s: Socket, pieces: bytes$[], fds: int[]) -> IO[Unit] =
 
 
 def _send_with_fds(s: Socket, data: bytes, fds: int[]) -> Unit:
-    sent = _once_ready(s, True, () => s.sock.sendmsg([data], [_as_python(encodeCmsg(Fds(fds)))]))
+    sent = _once_ready(
+        s, True, () => s.sock.sendmsg([data], [_as_python(encodeCmsg(Fds(fds)))])
+    )
     return _send_all(s, memoryview(data)[sent:])
 
 
@@ -153,11 +157,20 @@ def sendManyWith[A](s: Socket, pieces: bytes$[], giveUp: STM[A]) -> IO[Either[A,
     sendAllWith(s, b"".join(pieces), giveUp)
 
 
-def sendToWith[A](s: Socket, data: bytes, address: SockAddr, giveUp: STM[A]) -> IO[Either[A, int]] =
+def sendToWith[A](
+    s: Socket,
+    data: bytes,
+    address: SockAddr,
+    giveUp: STM[A],
+) -> IO[Either[A, int]] =
     """
     sendToWith :: Socket -> ByteString -> SockAddr -> STM a -> IO (Either a Int)
     """
-    IO(() => _once_ready_with(s, True, giveUp, () => s.sock.sendto(data, _to_python(address))))
+    IO(
+        () => _once_ready_with(
+            s, True, giveUp, () => s.sock.sendto(data, _to_python(address))
+        )
+    )
 
 
 # Receiving:
@@ -215,8 +228,16 @@ def recvFromWith[A](s: Socket, most: int, giveUp: STM[A]) -> IO[Either[A, (bytes
 def _as_python(message: Cmsg) -> (int; int; bytes) = (message.cmsgId.level, message.cmsgId.kind, message.cmsgData)
 
 
-def _send_message(s: Socket, address: SockAddr, pieces: bytes[], messages: Cmsg[], flags: MsgFlag) -> int =
-    s.sock.sendmsg(pieces, list(map(_as_python, messages)), flags.bits, _to_python(address))
+def _send_message(
+    s: Socket,
+    address: SockAddr,
+    pieces: bytes[],
+    messages: Cmsg[],
+    flags: MsgFlag,
+) -> int =
+    s.sock.sendmsg(
+        pieces, list(map(_as_python, messages)), flags.bits, _to_python(address)
+    )
 
 
 def _receive_message(s: Socket, most: int, most_control: int, flags: MsgFlag) -> (SockAddr; bytes; Cmsg[]; MsgFlag):
@@ -229,21 +250,40 @@ def _receive_message(s: Socket, most: int, most_control: int, flags: MsgFlag) ->
     )
 
 
-def sendMsg(s: Socket, address: SockAddr, pieces: bytes[], messages: Cmsg[], flags: MsgFlag = _NO_FLAGS) -> IO[int] =
+def sendMsg(
+    s: Socket,
+    address: SockAddr,
+    pieces: bytes[],
+    messages: Cmsg[],
+    flags: MsgFlag = _NO_FLAGS,
+) -> IO[int] =
     """
     sendMsg :: Socket -> SockAddr -> [ByteString] -> [Cmsg] -> MsgFlag -> IO Int
     -- sends a datagram with control messages
     """
-    IO(() => _once_ready(s, True, () => _send_message(s, address, pieces, messages, flags)))
+    IO(
+        () => _once_ready(
+            s, True, () => _send_message(s, address, pieces, messages, flags)
+        )
+    )
 
 
 def sendMsgWith[A](
-    s: Socket, address: SockAddr, pieces: bytes[], messages: Cmsg[], flags: MsgFlag, giveUp: STM[A],
+    s: Socket,
+    address: SockAddr,
+    pieces: bytes[],
+    messages: Cmsg[],
+    flags: MsgFlag,
+    giveUp: STM[A],
 ) -> IO[Either[A, int]] =
     """
     sendMsgWith :: Socket -> SockAddr -> [ByteString] -> [Cmsg] -> MsgFlag -> STM a -> IO (Either a Int)
     """
-    IO(() => _once_ready_with(s, True, giveUp, () => _send_message(s, address, pieces, messages, flags)))
+    IO(
+        () => _once_ready_with(
+            s, True, giveUp, () => _send_message(s, address, pieces, messages, flags)
+        )
+    )
 
 
 def recvMsg(
@@ -262,7 +302,11 @@ def recvMsgWith[A](
     """
     recvMsgWith :: Socket -> Int -> Int -> MsgFlag -> STM a -> IO (Either a (SockAddr, ByteString, [Cmsg], MsgFlag))
     """
-    IO(() => _once_ready_with(s, False, giveUp, () => _receive_message(s, most, most_control, flags)))
+    IO(
+        () => _once_ready_with(
+            s, False, giveUp, () => _receive_message(s, most, most_control, flags)
+        )
+    )
 
 
 # File descriptors:

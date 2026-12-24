@@ -79,7 +79,12 @@ def inv(t: Transformation) -> Transformation:
     if d == 0:
         raise ValueError(f"inv: {t!r} can't be undone, since it flattens the plane")
     return Transformation(
-        t.yy / d, -t.xy / d, -t.yx / d, t.xx / d, (t.xy * t.dy - t.yy * t.dx) / d, (t.yx * t.dx - t.xx * t.dy) / d
+        t.yy / d,
+        -t.xy / d,
+        -t.yx / d,
+        t.xx / d,
+        (t.xy * t.dy - t.yy * t.dx) / d,
+        (t.yx * t.dx - t.xx * t.dy) / d,
     )
 
 
@@ -118,7 +123,12 @@ def papply(t: Transformation, p: Point) -> Point =
     """
     papply :: Transformation v n -> Point v n -> Point v n
     """
-    Point(V2(t.xx * p.unP.x + t.xy * p.unP.y + t.dx, t.yx * p.unP.x + t.yy * p.unP.y + t.dy))
+    Point(
+        V2(
+            t.xx * p.unP.x + t.xy * p.unP.y + t.dx,
+            t.yx * p.unP.x + t.yy * p.unP.y + t.dy,
+        )
+    )
 
 
 def onBasis(t: Transformation) -> (T.List[Vector]; Vector) =
@@ -161,10 +171,16 @@ case def transform[A]:
     case(t, class V2() as v) = T.cast(T.Any, apply(t, v))
     case(t, class Point() as p) = T.cast(T.Any, papply(t, p))
     case(t, x `defines` "__transform__") = method(x, "__transform__")(t)
-    case(t, xs `isinstance` (list, set, frozenset)) = rebuild(xs, (transform(t, x) for x in xs))
+    case(t, xs `isinstance` (list, set, frozenset)) = rebuild(
+        xs, (transform(t, x) for x in xs)
+    )
     case(t, xs `_is_plain_tuple`) = T.cast(T.Any, tuple(transform(t, x) for x in xs))
-    case(t, xs `isinstance` T.Mapping) = T.cast(T.Any, rebuild(xs, ((k, transform(t, x)) for k, x in xs.items())))
-    case(t, func if callable(func)) = T.cast(T.Any, x => transform(t, func(transform(inv(t), x))))
+    case(t, xs `isinstance` T.Mapping) = T.cast(
+        T.Any, rebuild(xs, ((k, transform(t, x)) for k, x in xs.items()))
+    )
+    case(t, func if callable(func)) = T.cast(
+        T.Any, x => transform(t, func(transform(inv(t), x)))
+    )
     case(_, x) = noInstance("Transformable", x)
 
 
@@ -174,7 +190,9 @@ data TransInv[A](unTransInv: A):
     -- something that isn't changed by being moved
     """
 
-    def __transform__(self, t: Transformation) -> TransInv[A] = TransInv(transform(dropTransl(t), self.unTransInv))
+    def __transform__(self, t: Transformation) -> TransInv[A] = TransInv(
+        transform(dropTransl(t), self.unTransInv)
+    )
 
     def __moveOriginTo__(self, _: Point) -> TransInv[A] = self
 

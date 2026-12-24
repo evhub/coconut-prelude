@@ -46,7 +46,11 @@ from prelude.Graphics.Rasterific.Command import (
     WithPathOrientation,
     WithTransform,
 )
-from prelude.Graphics.Rasterific.Immediate import drawOrdersOfDrawing, renderDrawingAtDpi, renderOrders
+from prelude.Graphics.Rasterific.Immediate import (
+    drawOrdersOfDrawing,
+    renderDrawingAtDpi,
+    renderOrders,
+)
 from prelude.Graphics.Rasterific.Transformations import scale, Transformation, translate
 from prelude.Graphics.Rasterific.Types import (
     Bezier,
@@ -142,7 +146,10 @@ def dashedStrokeWithOffset(
     -- which starts somewhere in the pattern
     """
     (
-        drawCommand(DashedStroke(offset, pattern, width, join, caps, toPrimitives(shape))) if pattern
+        drawCommand(
+            DashedStroke(offset, pattern, width, join, caps, toPrimitives(shape))
+        )
+        if pattern
         else stroke(width, join, caps, shape)
     )
 
@@ -188,7 +195,10 @@ def withGroupOpacity(opacity: int, drawing: Drawing[T.Any]) -> Drawing[Unit] =
     drawCommand(WithGlobalOpacity(opacity, drawing))
 
 
-def withTransformation(transformation: Transformation, drawing: Drawing[T.Any]) -> Drawing[Unit] =
+def withTransformation(
+    transformation: Transformation,
+    drawing: Drawing[T.Any],
+) -> Drawing[Unit] =
     """
     withTransformation :: Transformation -> Drawing px () -> Drawing px ()
     -- moves, turns, or scales a drawing, with its textures
@@ -196,7 +206,11 @@ def withTransformation(transformation: Transformation, drawing: Drawing[T.Any]) 
     drawCommand(WithTransform(transformation, drawing))
 
 
-def withPathOrientation(path: Path, baseline: float, drawing: Drawing[T.Any]) -> Drawing[Unit] =
+def withPathOrientation(
+    path: Path,
+    baseline: float,
+    drawing: Drawing[T.Any],
+) -> Drawing[Unit] =
     """
     withPathOrientation :: Path -> Float -> Drawing px () -> Drawing px ()
     -- puts each shape, or letter, of a drawing along a path: as far along it
@@ -214,7 +228,13 @@ def drawImage(img: Image[T.Any], border: float, corner: Point) -> Drawing[Unit] 
     drawImageAtSize(img, border, corner, img.imageWidth, img.imageHeight)
 
 
-def drawImageAtSize(img: Image[T.Any], border: float, corner: Point, width: float, height: float) -> Drawing[Unit]:
+def drawImageAtSize(
+    img: Image[T.Any],
+    border: float,
+    corner: Point,
+    width: float,
+    height: float,
+) -> Drawing[Unit]:
     """
     drawImageAtSize :: Image px -> StrokeWidth -> Point -> Float -> Float -> Drawing px ()
     """
@@ -222,17 +242,26 @@ def drawImageAtSize(img: Image[T.Any], border: float, corner: Point, width: floa
     # (a size of 0 is the image's own)
     larger = scale(width / wide if width else 1, height / tall if height else 1)
     drawn = withTransformation(
-        translate(corner).__mappend__(larger), withTexture(SampledTexture(img), fill(rectangle(V2(0, 0), wide, tall)))
+        translate(corner).__mappend__(larger),
+        withTexture(SampledTexture(img), fill(rectangle(V2(0, 0), wide, tall))),
     )
     if border <= 0:
         return drawn
     edge = stroke(
-        border / 2, JoinMiter(0), (CapStraight(0), CapStraight(0)), rectangle(corner, width or wide, height or tall)
+        border / 2,
+        JoinMiter(0),
+        (CapStraight(0), CapStraight(0)),
+        rectangle(corner, width or wide, height or tall),
     )
     return drawn.__mappend__(edge)
 
 
-def cacheDrawing(width: int, height: int, dpi: Dpi, drawing: Drawing[T.Any]) -> Drawing[Unit] =
+def cacheDrawing(
+    width: int,
+    height: int,
+    dpi: Dpi,
+    drawing: Drawing[T.Any],
+) -> Drawing[Unit] =
     """
     cacheDrawing :: RenderablePixel px => Int -> Int -> Dpi -> Drawing px () -> Drawing px ()
     -- the same drawing: Haskell's draws it once, on an image that's then used
@@ -241,7 +270,12 @@ def cacheDrawing(width: int, height: int, dpi: Dpi, drawing: Drawing[T.Any]) -> 
     drawing
 
 
-def renderDrawing(width: int, height: int, background: T.Any, drawing: Drawing[T.Any]) -> Image[T.Any] =
+def renderDrawing(
+    width: int,
+    height: int,
+    background: T.Any,
+    drawing: Drawing[T.Any],
+) -> Image[T.Any] =
     """
     renderDrawing :: RenderablePixel px => Int -> Int -> px -> Drawing px () -> Image px
     -- what a drawing looks like, on a background with some color
@@ -279,7 +313,14 @@ def rectangle(corner: Point, width: float, height: float) -> T.List[Primitive] =
     rectangle :: Point -> Float -> Float -> [Primitive]
     -- from its upper left corner
     """
-    polygon([corner, corner + V2(width, 0), corner + V2(width, height), corner + V2(0, height)])
+    polygon(
+        [
+            corner,
+            corner + V2(width, 0),
+            corner + V2(width, height),
+            corner + V2(0, height),
+        ]
+    )
 
 
 # (how far from the ends of a quarter of a circle its curve bends towards)
@@ -288,7 +329,12 @@ _BEND = 0.551915024494
 
 def _quarter(center: Point, start: Vector, end: Vector) -> Primitive =
     """A quarter of an ellipse, between the ends of two of its radii."""
-    CubicBezier(center + start, center + start + end * _BEND, center + end + start * _BEND, center + end)
+    CubicBezier(
+        center + start,
+        center + start + end * _BEND,
+        center + end + start * _BEND,
+        center + end,
+    )
 
 
 def circle(center: Point, radius: float) -> T.List[Primitive] =
@@ -303,11 +349,17 @@ def ellipse(center: Point, x_radius: float, y_radius: float) -> T.List[Primitive
     ellipse :: Point -> Float -> Float -> [Primitive]
     """
     ends = [V2(0, y_radius), V2(x_radius, 0), V2(0, -y_radius), V2(-x_radius, 0)]
-    return [_quarter(center, start, end) for start, end in zip(ends, [*ends[1:], ends[0]])]
+    return [
+        _quarter(center, start, end) for start, end in zip(ends, [*ends[1:], ends[0]])
+    ]
 
 
 def roundedRectangle(
-    corner: Point, width: float, height: float, x_radius: float, y_radius: float
+    corner: Point,
+    width: float,
+    height: float,
+    x_radius: float,
+    y_radius: float,
 ) -> T.List[Primitive]:
     """
     roundedRectangle :: Point -> Float -> Float -> Float -> Float -> [Primitive]

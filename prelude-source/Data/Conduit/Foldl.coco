@@ -18,7 +18,11 @@ def sinkFold[X, A, B](step: (X, A) -> X, begin: X, done: X -> B) -> Sink[A, B] =
     foldl(step, begin).__fmap__(done)
 
 
-def sinkFoldM(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any) -> Sink[T.Any, T.Any] =
+def sinkFoldM(
+    step: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+) -> Sink[T.Any, T.Any] =
     """
     sinkFoldM :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> ConduitT a o m b
     """

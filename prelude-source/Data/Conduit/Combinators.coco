@@ -18,7 +18,18 @@ import typing as T
 
 import prelude.Data.ByteString as _B
 import prelude.System.IO as _IO
-from prelude.base.classes import bind, pure, mempty, mappend, mconcat, seqM, liftIO, \fmap, empty, alt
+from prelude.base.classes import (
+    bind,
+    pure,
+    mempty,
+    mappend,
+    mconcat,
+    seqM,
+    liftIO,
+    \fmap,
+    empty,
+    alt,
+)
 from prelude.base.enum import \enumFromTo as _enumFromTo
 from prelude.base.foldable import traverse, toList
 from prelude.base.io import IO, unIO, \print as _print
@@ -213,7 +224,9 @@ def withSourceFile(path: str, use: Source[bytes] -> T.Any) -> T.Any =
     withSourceFile :: (MonadUnliftIO m, MonadIO n) => FilePath -> (ConduitM i ByteString n () -> m a) -> m a
     -- sourceFile, without a ResourceT
     """
-    control(run => _IO.withBinaryFile(path, _IO.ReadMode(), sourceHandle ..> use ..> run))
+    control(
+        run => _IO.withBinaryFile(path, _IO.ReadMode(), sourceHandle ..> use ..> run)
+    )
 
 
 def sourceDirectory(path: str) -> Source[str] =
@@ -221,7 +234,10 @@ def sourceDirectory(path: str) -> Source[str] =
     sourceDirectory :: MonadResource m => FilePath -> ConduitT i FilePath m ()
     -- the paths of what's in a directory, files and directories alike
     """
-    _run(liftIO(listDirectory(path)), names => yieldMany([path </> name for name in names]))
+    _run(
+        liftIO(listDirectory(path)),
+        names => yieldMany([path </> name for name in names]),
+    )
 
 
 def sourceDirectoryDeep(followSymlinks: bool, path: str) -> Source[str] =
@@ -237,13 +253,23 @@ def _deeper(followSymlinks: bool, path: str) -> _C =
         case def found:
             type(kind: (bool; bool; bool)) -> _C
             case((True, _, _)) = _Yield(path)
-            case((_, True, link)) = _done if link and not followSymlinks else sourceDirectoryDeep(followSymlinks, path)
+            case((_, True, link)) = (
+                _done
+                if link and not followSymlinks
+                else sourceDirectoryDeep(followSymlinks, path)
+            )
             case(_) = _done
 
 
 def _kind(path: str) -> IO[(bool; bool; bool)] =
     """Whether path is a file, a directory, and a symbolic link."""
-    IO(() => (unIO(doesFileExist(path)), unIO(doesDirectoryExist(path)), unIO(pathIsSymbolicLink(path))))
+    IO(
+        () => (
+            unIO(doesFileExist(path)),
+            unIO(doesDirectoryExist(path)),
+            unIO(pathIsSymbolicLink(path)),
+        )
+    )
 
 
 # Sinks that gather all of the input:
@@ -286,7 +312,9 @@ sinkLazy: Sink[_Chunk, _Chunk] = _gather(mconcat, float("inf"), ())
 
 #: sinkLazyBuilder :: Monad m => ConduitT Builder o m LazyByteString
 sinkLazyBuilder: Sink[Builder, bytes] = _gather(
-    builders => toLazyByteString(reduce(mappend, builders, Builder.__mempty__())), float("inf"), ()
+    builders => toLazyByteString(reduce(mappend, builders, Builder.__mempty__())),
+    float("inf"),
+    (),
 )
 
 
@@ -393,13 +421,19 @@ def filterME(func: T.Any -> T.Any) -> Conduit[_Chunk, _Chunk] =
     """
     filterME :: (Monad m, IsSequence seq) => (Element seq -> m Bool) -> ConduitT seq seq m ()
     """
-    awaitForever(chunk => _run(traverse(func, list(chunk)), keeps => _Yield(_kept(chunk, keeps))))
+    awaitForever(
+        chunk => _run(traverse(func, list(chunk)), keeps => _Yield(_kept(chunk, keeps)))
+    )
 
 
 def _kept(chunk: _Chunk, keeps: T.Any) -> _Chunk =
     kept = [chunk[i : i + 1] for i, keep in enumerate(keeps) if keep]
     # (the empty slice gives an empty chunk of the same type)
-    reduce((+), kept, chunk[:0]) if chunk `isinstance` (list, tuple) else chunk[:0].join(kept)
+    (
+        reduce((+), kept, chunk[:0])
+        if chunk `isinstance` (list, tuple)
+        else chunk[:0].join(kept)
+    )
 
 
 # Conduits that take some of the inputs:
@@ -438,7 +472,10 @@ def takeWhileE(pred: T.Any -> bool) -> Conduit[_Chunk, _Chunk] =
     _on_input(go_on) where:
         def go_on(x) =
             n = _run_length(pred, x)
-            _then(_yield_chunk(x[:n]), () => leftover(x[n:]) if n < len(x) else takeWhileE(pred))
+            _then(
+                _yield_chunk(x[:n]),
+                () => leftover(x[n:]) if n < len(x) else takeWhileE(pred),
+            )
 
 
 def _exactly(taken: _C, inner: _C) -> _C =
@@ -462,7 +499,10 @@ def takeExactlyE[B, R](n: int, inner: ConduitT[_Chunk, B, R]) -> ConduitT[_Chunk
     _exactly(takeE(n), inner)
 
 
-def takeExactlyUntilE[B, R](pred: T.Any -> bool, inner: ConduitT[_Chunk, B, R]) -> ConduitT[_Chunk, B, R] =
+def takeExactlyUntilE[B, R](
+    pred: T.Any -> bool,
+    inner: ConduitT[_Chunk, B, R],
+) -> ConduitT[_Chunk, B, R] =
     """
     takeExactlyUntilE :: (Monad m, IsSequence seq) => (Element seq -> Bool) -> ConduitT seq o m r -> ConduitT seq o m r
     -- runs inner on everything before the first element that pred holds for,
@@ -475,7 +515,10 @@ def _until(pred: T.Any -> bool) -> Conduit[_Chunk, _Chunk] =
     _on_input(go_on) where:
         def go_on(x) =
             n = _run_length(pred ..> (not), x)
-            _then(_yield_chunk(x[:n]), () => _leave(x[n + 1 :]) if n < len(x) else _until(pred))
+            _then(
+                _yield_chunk(x[:n]),
+                () => _leave(x[n + 1 :]) if n < len(x) else _until(pred),
+            )
 
 
 def line[B, R](inner: ConduitT[str, B, R]) -> ConduitT[str, B, R] =
@@ -521,7 +564,9 @@ def peekForeverE[O](inner: ConduitT[_Chunk, O, Unit]) -> Conduit[_Chunk, O] =
     -- peekForever, but ignores empty chunks
     """
     _on_input(x => (
-        _then(leftover(x), () => _then(inner, () => peekForeverE(inner))) if x else peekForeverE(inner)
+        _then(leftover(x), () => _then(inner, () => peekForeverE(inner)))
+        if x
+        else peekForeverE(inner)
     ))
 
 
@@ -542,7 +587,10 @@ def scanlM(func: (T.Any, T.Any) -> T.Any, acc: T.Any) -> Conduit[T.Any, T.Any] =
     _then(_Yield(acc), () => _on_input(x => _run(func(acc, x), scanlM$(func))))
 
 
-def mapAccumWhile(func: (T.Any, T.Any) -> T.Any, state: T.Any) -> ConduitT[T.Any, T.Any, T.Any] =
+def mapAccumWhile(
+    func: (T.Any, T.Any) -> T.Any,
+    state: T.Any,
+) -> ConduitT[T.Any, T.Any, T.Any] =
     """
     mapAccumWhile :: Monad m => (a -> s -> Either s (s, b)) -> s -> ConduitT a b m s
     -- func(x, state) gives Right((new state, output)), or Left(the last state)
@@ -550,7 +598,10 @@ def mapAccumWhile(func: (T.Any, T.Any) -> T.Any, state: T.Any) -> ConduitT[T.Any
     mapAccumWhileM((x, s) => pure(func(x, s)), state)
 
 
-def mapAccumWhileM(func: (T.Any, T.Any) -> T.Any, state: T.Any) -> ConduitT[T.Any, T.Any, T.Any] =
+def mapAccumWhileM(
+    func: (T.Any, T.Any) -> T.Any,
+    state: T.Any,
+) -> ConduitT[T.Any, T.Any, T.Any] =
     """
     mapAccumWhileM :: Monad m => (a -> s -> m (Either s (s, b))) -> s -> ConduitT a b m s
     """
@@ -562,18 +613,26 @@ def mapAccumWhileM(func: (T.Any, T.Any) -> T.Any, state: T.Any) -> ConduitT[T.An
 
         case def go_on:
             type(result: Either[T.Any, T.Any]) -> _C
-            case(Right((new_state, y))) = _then(_Yield(y), () => mapAccumWhileM(func, new_state))
+            case(Right((new_state, y))) = _then(
+                _Yield(y), () => mapAccumWhileM(func, new_state)
+            )
             case(Left(last_state)) = _Return(last_state)
 
 
-def concatMapAccum(func: (T.Any, T.Any) -> T.Any, state: T.Any) -> Conduit[T.Any, T.Any] =
+def concatMapAccum(
+    func: (T.Any, T.Any) -> T.Any,
+    state: T.Any,
+) -> Conduit[T.Any, T.Any] =
     """
     concatMapAccum :: Monad m => (a -> accum -> (accum, [b])) -> accum -> ConduitT a b m ()
     """
     concatMapAccumM((x, s) => pure(func(x, s)), state)
 
 
-def concatMapAccumM(func: (T.Any, T.Any) -> T.Any, state: T.Any) -> Conduit[T.Any, T.Any] =
+def concatMapAccumM(
+    func: (T.Any, T.Any) -> T.Any,
+    state: T.Any,
+) -> Conduit[T.Any, T.Any] =
     """
     concatMapAccumM :: Monad m => (a -> accum -> m (accum, [b])) -> accum -> ConduitT a b m ()
     """
@@ -600,7 +659,9 @@ def slidingWindow(size: int) -> Conduit[T.Any, T.List[T.Any]] =
 
 def _filling_window(missing: int, window: T.List[T.Any]) -> _C:
     if missing == 0:
-        return _then(_Yield(window), () => _on_input(x => _filling_window(0, window[1:] + [x])))
+        return _then(
+            _Yield(window), () => _on_input(x => _filling_window(0, window[1:] + [x]))
+        )
     return _await_with(on_input) where:
         case def on_input:
             type(x: Maybe[T.Any]) -> _C
@@ -616,7 +677,10 @@ def conduitVector(size: int) -> Conduit[T.Any, (...)] =
     conduitVector :: (Vector v a, PrimMonad m) => Int -> ConduitT a (v a) m ()
     -- vectors (which are tuples) of size inputs, and then one of what's left
     """
-    _Under(sinkVectorN(size), _Then(v => _then(_Yield(v), () => conduitVector(size)) if v else _done))
+    _Under(
+        sinkVectorN(size),
+        _Then(v => _then(_Yield(v), () => conduitVector(size)) if v else _done),
+    )
 
 
 def chunksOfE(size: int) -> Conduit[_Chunk, _Chunk] =
@@ -648,7 +712,9 @@ def _collecting(size: int, found: int, pieces: T.Any) -> _C =
     _await_with(on_input) where:
         case def on_input:
             type(x: Maybe[T.Any]) -> _C
-            case(Just(x) if found + len(x) < size) = _collecting(size, found + len(x), (x, pieces))
+            case(Just(x) if found + len(x) < size) = _collecting(
+                size, found + len(x), (x, pieces)
+            )
             case(Just(x)) = _chunking(size, _joined((x, pieces)))
             case(_) = leftover(_joined(pieces))
 
@@ -670,7 +736,9 @@ def splitOnUnboundedE(pred: T.Any -> bool) -> Conduit[_Chunk, _Chunk] =
 def _splitting(pred: T.Any -> bool, pieces: T.Any, x: _Chunk) -> _C:
     n = _run_length(pred ..> (not), x)
     if n < len(x):
-        return _then(_Yield(_joined((x[:n], pieces))), () => _splitting(pred, (), x[n + 1 :]))
+        return _then(
+            _Yield(_joined((x[:n], pieces))), () => _splitting(pred, (), x[n + 1 :])
+        )
     return _await_with(on_input) where:
         case def on_input:
             type(more: Maybe[T.Any]) -> _C
@@ -719,13 +787,17 @@ decodeUtf8Lenient: Conduit[bytes, str] = _decoding(streamDecodeUtf8With$(lenient
 
 #: builderToByteString :: PrimMonad m => ConduitT Builder ByteString m ()
 #: -- (the empty ones are left out)
-builderToByteString: Conduit[Builder, bytes] = awaitForever(toLazyByteString ..> _yield_chunk)
+builderToByteString: Conduit[Builder, bytes] = awaitForever(
+    toLazyByteString ..> _yield_chunk
+)
 unsafeBuilderToByteString = builderToByteString
 
 
 case def _flushed:
     type(x: Flush[Builder]) -> _C
-    case(Chunk(builder)) = \map(Chunk) |> (chunks => fuse(_yield_chunk(toLazyByteString(builder)), chunks))
+    case(Chunk(builder)) = \map(Chunk) |> (
+        chunks => fuse(_yield_chunk(toLazyByteString(builder)), chunks)
+    )
     case(flush) = _Yield(flush)
 
 
@@ -763,7 +835,11 @@ def dropWhileE(pred: T.Any -> bool) -> Sink[_Chunk, Unit] =
     """
     dropWhileE :: (Monad m, IsSequence seq) => (Element seq -> Bool) -> ConduitT seq o m ()
     """
-    _on_input(x => leftover(x[_run_length(pred, x) :]) if _run_length(pred, x) < len(x) else dropWhileE(pred))
+    _on_input(
+        x => leftover(x[_run_length(pred, x) :]) if _run_length(pred, x) < len(
+            x
+        ) else dropWhileE(pred)
+    )
 
 
 # Sinks that fold:
@@ -791,7 +867,14 @@ def foldl1[A](func: (A, A) -> A) -> Sink[A, Maybe[A]] =
     """
     foldl1 :: Monad m => (a -> a -> a) -> ConduitT a o m (Maybe a)
     """
-    foldl((def (acc: Maybe[A], x: A) => Just(func(acc.x, x)) if acc `isinstance` Just else Just(x)), _none)
+    foldl(
+        (
+            def (acc: Maybe[A], x: A) => Just(
+                func(acc.x, x)
+            ) if acc `isinstance` Just else Just(x)
+        ),
+        _none,
+    )
 
 
 def _foldl1E(func: (T.Any, T.Any) -> T.Any) -> Sink[_Chunk, Maybe[T.Any]] =
@@ -821,7 +904,10 @@ def foldMapE(func: T.Any -> T.Any) -> Sink[_Chunk, T.Any] =
     foldlE((acc, x) => acc `mappend` func(x), mempty)
 
 
-def foldWhile[A, S](func: (A, S) -> Either[T.Any, S], state: S) -> Sink[A, Either[T.Any, S]] =
+def foldWhile[A, S](
+    func: (A, S) -> Either[T.Any, S],
+    state: S,
+) -> Sink[A, Either[T.Any, S]] =
     """
     foldWhile :: Monad m => (a -> s -> Either e s) -> s -> ConduitT a o m (Either e s)
     -- a fold that stops when func gives Left
@@ -829,7 +915,9 @@ def foldWhile[A, S](func: (A, S) -> Either[T.Any, S], state: S) -> Sink[A, Eithe
     _await_with(go_on) where:
         case def go_on:
             type(x: Maybe[T.Any]) -> _C
-            case(Just(x)) = func(x, state) |> (r => foldWhile(func, r.x) if r `isinstance` Right else _Return(r))
+            case(Just(x)) = func(x, state) |> (
+                r => foldWhile(func, r.x) if r `isinstance` Right else _Return(r)
+            )
             case(_) = _Return(Right(state))
 
 
@@ -954,7 +1042,9 @@ def lastDef[A](default: A) -> Sink[A, A] =
 
 
 #: lastE :: (Monad m, IsSequence seq) => ConduitT seq o m (Maybe (Element seq))
-lastE: Sink[_Chunk, Maybe[T.Any]] = foldl((def (acc: Maybe[T.Any], x) => Just(x[-1]) if x else acc), _none)
+lastE: Sink[_Chunk, Maybe[T.Any]] = foldl(
+    (def (acc: Maybe[T.Any], x) => Just(x[-1]) if x else acc), _none
+)
 
 
 #: asum :: (Monad m, Alternative f) => ConduitT (f a) o m (f a)
@@ -971,7 +1061,9 @@ def \find[A](pred: A -> bool) -> Sink[A, Maybe[A]] =
     _await_with(go_on) where:
         case def go_on:
             type(x: Maybe[T.Any]) -> _C
-            case(found `isinstance` Just) = _Return(found) if pred(found.x) else \find(pred)
+            case(found `isinstance` Just) = (
+                _Return(found) if pred(found.x) else \find(pred)
+            )
             case(_) = _Return(nothing)
 
 
@@ -1093,7 +1185,9 @@ peekE: Sink[_Chunk, Maybe[T.Any]] = _Under(awaitNonNull, _Then(_back$(fmap$(.[0]
 null: Sink[T.Any, bool] = _Under(await_, _Then(_back$(x => not x `isinstance` Just)))
 
 #: nullE :: (Monad m, MonoFoldable mono) => ConduitT mono o m Bool
-nullE: Sink[_Chunk, bool] = _Under(awaitNonNull, _Then(_back$(x => not x `isinstance` Just)))
+nullE: Sink[_Chunk, bool] = _Under(
+    awaitNonNull, _Then(_back$(x => not x `isinstance` Just))
+)
 
 
 # Sinks that write:
@@ -1131,7 +1225,10 @@ def _beside(path: str) -> IO[(str; T.Any)] =
 
 def _discard(file: (str; T.Any)) -> IO[Unit] =
     """Closes and removes a temporary file, if it's still there."""
-    finally_(_IO.hClose(file[1]), catch(removeFile(file[0]), def (e: FileNotFoundError) => IO.__pure__(())))
+    finally_(
+        _IO.hClose(file[1]),
+        catch(removeFile(file[0]), def (e: FileNotFoundError) => IO.__pure__(())),
+    )
 
 
 def _keep(path: str, file: (str; T.Any)) -> IO[Unit] = _IO.hClose(file[1]) `seqM` renameFile(file[0], path)
@@ -1143,7 +1240,11 @@ def sinkFileCautious(path: str) -> Sink[bytes, Unit] =
     -- writes to a temporary file, which replaces the one at path at the end;
     --  if something fails before that, the one at path stays as it was
     """
-    bracketP(_beside(path), _discard, file => _then(sinkHandle(file[1]), () => _Action(liftIO(_keep(path, file)))))
+    bracketP(
+        _beside(path),
+        _discard,
+        file => _then(sinkHandle(file[1]), () => _Action(liftIO(_keep(path, file)))),
+    )
 
 
 def sinkTempFile(directory: str, template: str) -> Sink[bytes, str] =
@@ -1176,7 +1277,11 @@ def withSinkFileBuilder(path: str, use: Sink[Builder, Unit] -> T.Any) -> T.Any =
     """
     withSinkFileBuilder :: (MonadUnliftIO m, MonadIO n) => FilePath -> (ConduitM Builder o n () -> m a) -> m a
     """
-    control(run => _IO.withBinaryFile(path, _IO.WriteMode(), sinkHandleBuilder ..> use ..> run))
+    control(
+        run => _IO.withBinaryFile(
+            path, _IO.WriteMode(), sinkHandleBuilder ..> use ..> run
+        )
+    )
 
 
 def withSinkFileCautious(path: str, use: Sink[bytes, Unit] -> T.Any) -> T.Any =
@@ -1185,7 +1290,8 @@ def withSinkFileCautious(path: str, use: Sink[bytes, Unit] -> T.Any) -> T.Any =
     -- sinkFileCautious, without a ResourceT
     """
     control(run => bracket(_beside(path), _discard, file => (
-        run(use(sinkHandle(file[1]))) `bind` (result => _keep(path, file) `seqM` pure(result))
+        run(use(sinkHandle(file[1])))
+        `bind` (result => _keep(path, file) `seqM` pure(result))
     )))
 
 
@@ -1200,7 +1306,9 @@ def sinkHandleFlush(handle: T.Any) -> Sink[Flush[bytes], Unit] =
     """
     sinkHandleFlush :: MonadIO m => Handle -> ConduitM (Flush ByteString) o m ()
     """
-    mapM_(x => liftIO(_B.hPut(handle, x.x) if x `isinstance` Chunk else _IO.hFlush(handle)))
+    mapM_(
+        x => liftIO(_B.hPut(handle, x.x) if x `isinstance` Chunk else _IO.hFlush(handle))
+    )
 
 
 #: print :: (Show a, MonadIO m) => ConduitT a o m ()
@@ -1217,7 +1325,9 @@ stderr: Sink[bytes, Unit] = sinkHandle(_IO.stderr)
 
 
 def mapAccumS(
-    func: (T.Any, T.Any) -> Sink[T.Any, T.Any], state: T.Any, source: Source[T.Any]
+    func: (T.Any, T.Any) -> Sink[T.Any, T.Any],
+    state: T.Any,
+    source: Source[T.Any],
 ) -> Sink[T.Any, T.Any] =
     """
     mapAccumS :: Monad m => (a -> s -> ConduitT b Void m s) -> s -> ConduitT () b m () -> ConduitT a Void m s

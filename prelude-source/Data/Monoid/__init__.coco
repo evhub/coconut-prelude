@@ -133,7 +133,9 @@ data First[A](getFirst: Maybe[A]) from Newtype:
 
     def __toList__(self) -> T.Any$[] = list(self.getFirst)
 
-    def __traverse__(self, func: T.Any) -> T.Any = \fmap(First, traverse(func, self.getFirst))
+    def __traverse__(self, func: T.Any) -> T.Any = \fmap(
+        First, traverse(func, self.getFirst)
+    )
 
 
 @deriving(Read)
@@ -160,7 +162,9 @@ data Last[A](getLast: Maybe[A]) from Newtype:
 
     def __toList__(self) -> T.Any$[] = list(self.getLast)
 
-    def __traverse__(self, func: T.Any) -> T.Any = \fmap(Last, traverse(func, self.getLast))
+    def __traverse__(self, func: T.Any) -> T.Any = \fmap(
+        Last, traverse(func, self.getLast)
+    )
 
 
 # Function and wrapper monoids:
@@ -171,7 +175,9 @@ data Endo[A](appEndo: A -> A) from Newtype:
     newtype Endo a = Endo {appEndo :: a -> a}
     -- the Monoid of endomorphisms under composition
     """
-    def __mappend__(self, other: Endo[A]) -> Endo[A] = Endo(self.appEndo .. other.appEndo)
+    def __mappend__(self, other: Endo[A]) -> Endo[A] = Endo(
+        self.appEndo .. other.appEndo
+    )
 
     @staticmethod
     def __mempty__() -> Endo[T.Any] = Endo(x => x)
@@ -185,7 +191,9 @@ data Dual[A](getDual: A) from Newtype:
     newtype Dual a = Dual {getDual :: a}
     -- the dual Monoid, with mappend's arguments flipped
     """
-    def __mappend__(self, other: Dual[A]) -> Dual[A] = Dual(mappend(other.getDual, self.getDual))
+    def __mappend__(self, other: Dual[A]) -> Dual[A] = Dual(
+        mappend(other.getDual, self.getDual)
+    )
 
     @staticmethod
     def __mempty__() -> Dual[T.Any] = Dual(mempty)
@@ -210,7 +218,9 @@ class _InFunctor(Wrapper):
     def __bind__(self, func: T.Any) -> T.Any =
         self._of(self.unwrap() `bind` (x => (func(x) `asTypeOf` self).unwrap()))
 
-    def __alt__(self, other: T.Any) -> T.Any = self._of(alt(self.unwrap(), other.unwrap()))
+    def __alt__(self, other: T.Any) -> T.Any = self._of(
+        alt(self.unwrap(), other.unwrap())
+    )
 
     @classmethod
     def __empty__(cls) -> T.Any = cls(empty)  # type: ignore

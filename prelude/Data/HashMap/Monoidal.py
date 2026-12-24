@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8ab95931
+# __coconut_hash__ = 0x794bca07
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/HashMap/Monoidal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -155,36 +155,41 @@ _coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_var
 _coconut_typevar_V_2 = _coconut.typing.TypeVar("_coconut_typevar_V_2", infer_variance=True)  #51 (line in Coconut source)
 
 @_coconut_tco  #51 (line in Coconut source)
-def modifyDef(default: _coconut_typevar_V_2, func: _coconut.typing.Callable[[_coconut_typevar_V_2], _coconut_typevar_V_2], k: _coconut_typevar_K_2, m: T.Mapping[_coconut_typevar_K_2, _coconut_typevar_V_2]) -> MonoidalMap[_coconut_typevar_K_2, _coconut_typevar_V_2]:  #51 (line in Coconut source)
+def modifyDef(  #51 (line in Coconut source)
+    default: _coconut_typevar_V_2,  #52 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_V_2], _coconut_typevar_V_2],  #53 (line in Coconut source)
+    k: _coconut_typevar_K_2,  #54 (line in Coconut source)
+    m: T.Mapping[_coconut_typevar_K_2, _coconut_typevar_V_2]  #55 (line in Coconut source)
+    ) -> MonoidalMap[_coconut_typevar_K_2, _coconut_typevar_V_2]:  #56 (line in Coconut source)
     """
     modifyDef :: (Hashable k, Eq k) => a -> (a -> a) -> k -> MonoidalHashMap k a -> MonoidalHashMap k a
     -- default is what's put there if there's nothing yet
-    """  #55 (line in Coconut source)
-    return _coconut_tail_call_of(insert)(k, func(m[k]) if k in m else default, m)  #56 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    return _coconut_tail_call_of(insert)(k, func(m[k]) if k in m else default, m)  #61 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyDef)  #51 (line in Coconut source)
 
 
-__all__ = [  #59 (line in Coconut source)
-    "delete",  #60 (line in Coconut source)
-    "elems",  #61 (line in Coconut source)
-    "filterWithKey",  #62 (line in Coconut source)
-    "fromList",  #63 (line in Coconut source)
-    "fromListWith",  #64 (line in Coconut source)
-    "insert",  #65 (line in Coconut source)
-    "insertWith",  #66 (line in Coconut source)
-    "keys",  #67 (line in Coconut source)
-    "lookup",  #68 (line in Coconut source)
-    "map",  #69 (line in Coconut source)
-    "mapKeys",  #70 (line in Coconut source)
-    "member",  #71 (line in Coconut source)
-    "notMember",  #72 (line in Coconut source)
-    "singleton",  #73 (line in Coconut source)
-    "size",  #74 (line in Coconut source)
-    "toList",  #75 (line in Coconut source)
-    "MonoidalHashMap",  #76 (line in Coconut source)
-    "getMonoidalHashMap",  #77 (line in Coconut source)
-    "lookupM",  #78 (line in Coconut source)
-    "modify",  #79 (line in Coconut source)
-    "modifyDef"]  #80 (line in Coconut source)
+__all__ = [  #64 (line in Coconut source)
+    "delete",  #65 (line in Coconut source)
+    "elems",  #66 (line in Coconut source)
+    "filterWithKey",  #67 (line in Coconut source)
+    "fromList",  #68 (line in Coconut source)
+    "fromListWith",  #69 (line in Coconut source)
+    "insert",  #70 (line in Coconut source)
+    "insertWith",  #71 (line in Coconut source)
+    "keys",  #72 (line in Coconut source)
+    "lookup",  #73 (line in Coconut source)
+    "map",  #74 (line in Coconut source)
+    "mapKeys",  #75 (line in Coconut source)
+    "member",  #76 (line in Coconut source)
+    "notMember",  #77 (line in Coconut source)
+    "singleton",  #78 (line in Coconut source)
+    "size",  #79 (line in Coconut source)
+    "toList",  #80 (line in Coconut source)
+    "MonoidalHashMap",  #81 (line in Coconut source)
+    "getMonoidalHashMap",  #82 (line in Coconut source)
+    "lookupM",  #83 (line in Coconut source)
+    "modify",  #84 (line in Coconut source)
+    "modifyDef"]  #85 (line in Coconut source)

@@ -40,7 +40,11 @@ def measure(x: T.Any) -> T.Any =
     -- the __measure__ method of an element's type, and the measures of all of
     --  the elements of a FingerTree together, in constant time
     """
-    method(x, "__measure__")() if x `defines` "__measure__" else noInstance("Measured", x)
+    (
+        method(x, "__measure__")()
+        if x `defines` "__measure__"
+        else noInstance("Measured", x)
+    )
 
 
 data _Node(total: T.Any, items: T.Tuple[T.Any, ...]):
@@ -75,7 +79,12 @@ case def _measure_tree:
 
 
 def _deep(front: _Digit, middle: _Tree, back: _Digit) -> _Tree =
-    _Deep(_total(front) `mappend` _measure_tree(middle) `mappend` _total(back), front, middle, back)
+    _Deep(
+        _total(front) `mappend` _measure_tree(middle) `mappend` _total(back),
+        front,
+        middle,
+        back,
+    )
 
 
 case def _build:
@@ -93,7 +102,9 @@ case def _items:
     type(tree: _Tree) -> T.Any$[]
     case(_Empty()) = ()
     case(_Single(x)) = (x,)
-    case(_Deep(_, front, middle, back)) = front :: flatten(map(.items, _items(middle))) :: back
+    case(_Deep(_, front, middle, back)) = (
+        front :: flatten(map(.items, _items(middle))) :: back
+    )
 
 
 case def _cons:
@@ -102,7 +113,9 @@ case def _cons:
     case(x, _Single(y)) = _deep((x,), _empty, (y,))
     case(x, _Deep(total, (a, b, c, d), middle, back)) =
         _Deep(measure(x) `mappend` total, (x, a), _cons(_node(b, c, d), middle), back)
-    case(x, _Deep(total, front, middle, back)) = _Deep(measure(x) `mappend` total, (x, *front), middle, back)
+    case(x, _Deep(total, front, middle, back)) = _Deep(
+        measure(x) `mappend` total, (x, *front), middle, back
+    )
 
 
 case def _snoc:
@@ -111,7 +124,9 @@ case def _snoc:
     case(_Single(y), x) = _deep((y,), _empty, (x,))
     case(_Deep(total, front, middle, (a, b, c, d)), x) =
         _Deep(total `mappend` measure(x), front, _snoc(middle, _node(a, b, c)), (d, x))
-    case(_Deep(total, front, middle, back), x) = _Deep(total `mappend` measure(x), front, middle, (*back, x))
+    case(_Deep(total, front, middle, back), x) = _Deep(
+        total `mappend` measure(x), front, middle, (*back, x)
+    )
 
 
 case def _deep_front:
@@ -137,7 +152,9 @@ case def _uncons:
     type(tree: _Tree) -> (T.Any; _Tree)
     case(_Empty()) = error("empty tree")
     case(_Single(x)) = (x, _empty)
-    case(_Deep(_, front, middle, back)) = (front[0], _deep_front(front[1:], middle, back))
+    case(_Deep(_, front, middle, back)) = (
+        front[0], _deep_front(front[1:], middle, back)
+    )
 
 
 case def _unsnoc:
@@ -145,7 +162,9 @@ case def _unsnoc:
     type(tree: _Tree) -> (_Tree; T.Any)
     case(_Empty()) = error("empty tree")
     case(_Single(x)) = (_empty, x)
-    case(_Deep(_, front, middle, back)) = (_deep_back(front, middle, back[:-1]), back[-1])
+    case(_Deep(_, front, middle, back)) = (
+        _deep_back(front, middle, back[:-1]), back[-1]
+    )
 
 
 case def _join:
@@ -156,7 +175,9 @@ case def _join:
     case(_Single(x), between, right) = _cons(x, _join(_empty, between, right))
     case(left, between, _Single(x)) = _snoc(_join(left, between, _empty), x)
     case(_Deep(total1, front, middle1, back1), between, _Deep(total2, front2, middle2, back)) = _Deep(
-        total1 `mappend` _total(between) `mappend` total2 if between else total1 `mappend` total2,
+        total1 `mappend` _total(
+            between
+        ) `mappend` total2 if between else total1 `mappend` total2,
         front,
         _join(middle1, _nodes(back1 + between + front2), middle2),
         back,
@@ -180,7 +201,9 @@ case def _map_tree:
         # (in order, for unsafeTraverse)
         _Deep(total, new_front, new_middle, tuple(map(func, back))) where:
             new_front = tuple(map(func, front))
-            new_middle = _map_tree(node => _Node(node.total, tuple(map(func, node.items))), middle)
+            new_middle = _map_tree(
+                node => _Node(node.total, tuple(map(func, node.items))), middle
+            )
 
 
 # Searching. found(before, after) is whether what's being looked for is in what
@@ -194,7 +217,10 @@ def _search_digit(found: _Found, before: T.Any, xs: _Digit, after: () -> T.Any) 
     xs[:i], xs[i], xs[i + 1 :] where:
         totals = tuple(scan(mappend, map(measure, xs), before))[1:]
         rest = j => _total(xs[j + 1 :]) `mappend` after()
-        i = next((j for j in range(len(xs) - 1) if found(totals[j], () => rest(j))), len(xs) - 1)
+        i = next(
+            (j for j in range(len(xs) - 1) if found(totals[j], () => rest(j))),
+            len(xs) - 1,
+        )
 
 
 case def _search_tree:
@@ -206,7 +232,12 @@ case def _search_tree:
         after_middle = () => _total(back) `mappend` after()
         before_middle = before `mappend` _total(front)
         if found(before_middle, () => _measure_tree(middle) `mappend` after_middle()):
-            l1, x1, r1 = _search_digit(found, before, front, () => _measure_tree(middle) `mappend` after_middle())
+            l1, x1, r1 = _search_digit(
+                found,
+                before,
+                front,
+                () => _measure_tree(middle) `mappend` after_middle(),
+            )
             return (_build(l1), x1, _deep_front(r1, middle, back))
         before_back = before_middle `mappend` _measure_tree(middle)
         if middle `isinstance` _Empty or not found(before_back, after_middle):
@@ -262,7 +293,10 @@ data FingerTree[V, A](tree: T.Any):
     @staticmethod
     def __mempty__() -> FingerTree[T.Any, T.Any] = empty
 
-    def __mappend__[B](self, other: FingerTree[V, B]) -> FingerTree[V, A | B] = append(self, other)
+    def __mappend__[B](
+        self,
+        other: FingerTree[V, B],
+    ) -> FingerTree[V, A | B] = append(self, other)
 
 
 union ViewL[S, A]:
@@ -401,7 +435,9 @@ def search[V, A](p: (V, V) -> bool, t: FingerTree[V, A]) -> SearchResult[V, A]:
         case (True, False):
             return Nowhere()
         case _:
-            left, x, right = _search_tree((before, after) => p(before, after()), none, t.tree, () => none)
+            left, x, right = _search_tree(
+                (before, after) => p(before, after()), none, t.tree, () => none
+            )
             return Position(FingerTree(left), x, FingerTree(right))
 
 
@@ -464,7 +500,10 @@ def _with_context[V, A](t: FingerTree[V, A]) -> (V; A; V)$[] =
         afters = [*scan(flip(mappend), reversed(measures), _nothing_measured(t))][::-1]
 
 
-def fmapWithPos[V, A, B](func: (V, A) -> B, t: FingerTree[V, A]) -> FingerTree[T.Any, B] =
+def fmapWithPos[V, A, B](
+    func: (V, A) -> B,
+    t: FingerTree[V, A],
+) -> FingerTree[T.Any, B] =
     """
     fmapWithPos :: (Measured v1 a1, Measured v2 a2) => (v1 -> a1 -> a2) -> FingerTree v1 a1 -> FingerTree v2 a2
     -- func also gets the measure of everything before the element
@@ -472,7 +511,10 @@ def fmapWithPos[V, A, B](func: (V, A) -> B, t: FingerTree[V, A]) -> FingerTree[T
     fromList(starmap(func, _with_pos(t)))
 
 
-def fmapWithContext[V, A, B](func: (V, A, V) -> B, t: FingerTree[V, A]) -> FingerTree[T.Any, B] =
+def fmapWithContext[V, A, B](
+    func: (V, A, V) -> B,
+    t: FingerTree[V, A],
+) -> FingerTree[T.Any, B] =
     """
     fmapWithContext :: (Measured v1 a1, Measured v2 a2) => (v1 -> a1 -> v1 -> a2) -> FingerTree v1 a1 -> FingerTree v2 a2
     -- func also gets the measures of everything before and after the element
@@ -523,14 +565,20 @@ def traverse_(func: T.Any -> T.Any, t: FingerTree[T.Any, T.Any]) -> T.Any =
     fmap(fromList, traverse(func, toList(t)))
 
 
-def traverseWithPos(func: (T.Any, T.Any) -> T.Any, t: FingerTree[T.Any, T.Any]) -> T.Any =
+def traverseWithPos(
+    func: (T.Any, T.Any) -> T.Any,
+    t: FingerTree[T.Any, T.Any],
+) -> T.Any =
     """
     traverseWithPos :: (Measured v1 a1, Measured v2 a2, Applicative f) => (v1 -> a1 -> f a2) -> FingerTree v1 a1 -> f (FingerTree v2 a2)
     """
     fmap(fromList, traverse(item => func(*item), [*_with_pos(t)]))
 
 
-def traverseWithContext(func: (T.Any, T.Any, T.Any) -> T.Any, t: FingerTree[T.Any, T.Any]) -> T.Any =
+def traverseWithContext(
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    t: FingerTree[T.Any, T.Any],
+) -> T.Any =
     """
     traverseWithContext :: (Measured v1 a1, Measured v2 a2, Applicative f) => (v1 -> a1 -> v1 -> f a2) -> FingerTree v1 a1 -> f (FingerTree v2 a2)
     """
@@ -542,7 +590,10 @@ def unsafeTraverse(func: T.Any -> T.Any, t: FingerTree[T.Any, T.Any]) -> T.Any =
     unsafeTraverse :: Applicative f => (a -> f b) -> FingerTree v a -> f (FingerTree v b)
     -- like traverse_, for a function that doesn't change the measures
     """
-    fmap(ys => iter(ys) |> (new => unsafeFmap(_ => next(new), t)), traverse(func, toList(t)))
+    fmap(
+        ys => iter(ys) |> (new => unsafeFmap(_ => next(new), t)),
+        traverse(func, toList(t)),
+    )
 
 
 __all__ = [

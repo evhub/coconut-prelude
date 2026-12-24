@@ -6,7 +6,14 @@ that SQLite's own functions for dates understand: "2020-01-02 03:04:05.678"
 
 from prelude.base.classes import asTypeOf
 from prelude.base.types import Either, Just, Left, Right, maybe, nothing
-from prelude.Data.Time import Day, UTCTime, defaultTimeLocale, formatTime, parseTimeM, showGregorian
+from prelude.Data.Time import (
+    Day,
+    UTCTime,
+    defaultTimeLocale,
+    formatTime,
+    parseTimeM,
+    showGregorian,
+)
 
 
 _TIME_FORMATS = tuple(
@@ -35,7 +42,8 @@ def parseUTCTime(text: str) -> Either[str, UTCTime] =
     """
     next((Right(time.x) for time in times if time `isinstance` Just), Left(f"not a time: {text!r}")) where:
         times = (
-            (parseTimeM(UTCTime, False, defaultTimeLocale, fmt, text) `asTypeOf` nothing) for fmt in _TIME_FORMATS
+            (parseTimeM(UTCTime, False, defaultTimeLocale, fmt, text) `asTypeOf` nothing)
+            for fmt in _TIME_FORMATS
         )
 
 
@@ -44,7 +52,10 @@ def parseDay(text: str) -> Either[str, Day] =
     parseDay :: Text -> Either String Day
     """
     maybe(Left(f"not a day: {text!r}"), Right, day) where:
-        day = parseTimeM(Day, False, defaultTimeLocale, "%Y-%m-%d", text) `asTypeOf` nothing
+        day = (
+            parseTimeM(Day, False, defaultTimeLocale, "%Y-%m-%d", text)
+            `asTypeOf` nothing
+        )
 
 
 __all__ = [

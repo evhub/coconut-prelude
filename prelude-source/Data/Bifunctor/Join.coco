@@ -20,16 +20,22 @@ data Join(runJoin) from Wrapper:
     newtype Join p a = Join {runJoin :: p a a}
     """
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Join = Join(bimap(func, func, self.runJoin))
+    def __fmap__(self, func: T.Any -> T.Any) -> Join = Join(
+        bimap(func, func, self.runJoin)
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> Join = Join(bipure(x, x))
 
-    def __ap__(self, other: Join) -> Join = Join(biliftA2((<|), (<|), self.runJoin, other.runJoin))
+    def __ap__(self, other: Join) -> Join = Join(
+        biliftA2((<|), (<|), self.runJoin, other.runJoin)
+    )
 
     def __toList__(self) -> T.Any$[] = [e.x for e in _bitoList(self.runJoin)]
 
-    def __traverse__(self, func: T.Any -> T.Any) -> T.Any = fmap(Join, bitraverse(func, func, self.runJoin))
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any = fmap(
+        Join, bitraverse(func, func, self.runJoin)
+    )
 
 
 runJoin = .runJoin

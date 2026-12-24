@@ -26,20 +26,31 @@ data CoiterT[A](runCoiterT: T.Any):
     """
 
     def __fmap__[B](self, func: A -> B) -> CoiterT[B] =
-        CoiterT(\fmap(w => Later.lazy(func(w.head), () => \fmap(func, w.tail)), self.runCoiterT))
+        CoiterT(
+            \fmap(
+                w => Later.lazy(func(w.head), () => \fmap(func, w.tail)), self.runCoiterT
+            )
+        )
 
     def __extract__(self) -> A = extract(self.runCoiterT).head
 
     def __extend__[B](self, func: CoiterT[A] -> B) -> CoiterT[B] = CoiterT(extend(
-        (w => Later.lazy(func(CoiterT(w)), () => extend(func, extract(w).tail))), self.runCoiterT
+        (w => Later.lazy(func(CoiterT(w)), () => extend(func, extract(w).tail))),
+        self.runCoiterT,
     ))
 
-    def __unwrap__(self) -> Identity[CoiterT[A]] = Identity(extract(self.runCoiterT).tail)
+    def __unwrap__(self) -> Identity[CoiterT[A]] = Identity(
+        extract(self.runCoiterT).tail
+    )
 
     def __lower__(self) -> T.Any = \fmap(.head, self.runCoiterT)
 
     def __cohoist__(self, nat: T.Any -> T.Any) -> CoiterT[A] =
-        CoiterT(\fmap(w => Later.lazy(w.head, () => cohoist(nat, w.tail)), nat(self.runCoiterT)))
+        CoiterT(
+            \fmap(
+                w => Later.lazy(w.head, () => cohoist(nat, w.tail)), nat(self.runCoiterT)
+            )
+        )
 
     def __repr__(self) -> str = "<CoiterT>"
 
@@ -64,7 +75,9 @@ def \unfold(func: T.Any -> T.Any, w: T.Any) -> CoiterT[T.Any] =
     unfold :: Comonad w => (w a -> a) -> w a -> CoiterT w a
     -- w, then what extending it with func gives, and so on
     """
-    CoiterT(extend((v => Later.lazy(extract(v), () => \unfold(func, extend(func, v)))), w))
+    CoiterT(
+        extend((v => Later.lazy(extract(v), () => \unfold(func, extend(func, v)))), w)
+    )
 
 
 __all__ = [

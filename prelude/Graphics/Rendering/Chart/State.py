@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd9b6cae1
+# __coconut_hash__ = 0xcede8d46
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Graphics/Rendering/Chart/State.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -133,7 +133,7 @@ class CState(_coconut.typing.NamedTuple("CState", [("colors", '_coconut.typing.S
     data CState = CState {_colors :: [AlphaColour Double], _shapes :: [PointShape]}
     -- the ones that are used next, which start again after the last (Haskell's
     --  are infinite lists)
-    """  #45 (line in Coconut source)
+    """  #47 (line in Coconut source)
 
 
 #: colors :: Lens' CState [AlphaColour Double]
@@ -160,149 +160,150 @@ class CState(_coconut.typing.NamedTuple("CState", [("colors", '_coconut.typing.S
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
     def __new__(cls,  #37 (line in Coconut source)
         colors: _coconut.typing.Sequence[AnyColour]=tuple(_coconut_iter_getitem(defaultColorSeq, _coconut.slice(None, 8))),  #38 (line in Coconut source)
-        shapes: _coconut.typing.Sequence[PointShape]=(PointShapeCircle(), PointShapePlus(), PointShapeCross(), PointShapeStar())):  #39 (line in Coconut source)
+        shapes: _coconut.typing.Sequence[PointShape]=(  #39 (line in Coconut source)
+            PointShapeCircle(), PointShapePlus(), PointShapeCross(), PointShapeStar())):  #40 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (colors, shapes))  #37 (line in Coconut source)
     if not TYPE_CHECKING:  #37 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1]}  #37 (line in Coconut source)
         _field_defaults = {"colors": __new__.__defaults__[0], "shapes": __new__.__defaults__[1]}  #37 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('colors', 'shapes'))  #37 (line in Coconut source)
 
-colors: Lens = field("colors")  #49 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #49 (line in Coconut source)
-#: shapes :: Lens' CState [PointShape]
-shapes: Lens = field("shapes")  #51 (line in Coconut source)
+colors: Lens = field("colors")  #51 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
+#: shapes :: Lens' CState [PointShape]
+shapes: Lens = field("shapes")  #53 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #53 (line in Coconut source)
 
 
-_coconut_typevar_L_0 = _coconut.typing.TypeVar("_coconut_typevar_L_0", infer_variance=True)  #54 (line in Coconut source)
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #54 (line in Coconut source)
-if TYPE_CHECKING:  #54 (line in Coconut source)
-    EC = _coconut.TypeAliasType("EC", 'StateT[_coconut_typevar_L_0, State[CState, T.Any], _coconut_typevar_A_0]', type_params=(_coconut_typevar_L_0, _coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  #54 (line in Coconut source)
-else:  #54 (line in Coconut source)
-    EC = _coconut_type_alias('EC', 'StateT[_coconut_typevar_L_0, State[CState, T.Any], _coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_L_0, _coconut_typevar_A_0,))  #54 (line in Coconut source)
+_coconut_typevar_L_0 = _coconut.typing.TypeVar("_coconut_typevar_L_0", infer_variance=True)  #56 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #56 (line in Coconut source)
+if TYPE_CHECKING:  #56 (line in Coconut source)
+    EC = _coconut.TypeAliasType("EC", 'StateT[_coconut_typevar_L_0, State[CState, T.Any], _coconut_typevar_A_0]', type_params=(_coconut_typevar_L_0, _coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  #56 (line in Coconut source)
+else:  #56 (line in Coconut source)
+    EC = _coconut_type_alias('EC', 'StateT[_coconut_typevar_L_0, State[CState, T.Any], _coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_L_0, _coconut_typevar_A_0,))  #56 (line in Coconut source)
 
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def execEC(ec: T.Any, start: T.Any=Layout()) -> T.Any:  #57 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def execEC(ec: T.Any, start: T.Any=Layout()) -> T.Any:  #59 (line in Coconut source)
     """
     execEC :: Default l => EC l a -> l
     -- what a block makes from an empty Layout, or from what it's given
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(evalState)(execStateT(ec, start), CState())  #62 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call_of(evalState)(execStateT(ec, start), CState())  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(execEC)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(execEC)  #59 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def liftEC(ec: T.Any, start: T.Any) -> EC[T.Any, T.Any]:  #65 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def liftEC(ec: T.Any, start: T.Any) -> EC[T.Any, T.Any]:  #67 (line in Coconut source)
     """
     liftEC :: Default l1 => EC l1 a -> EC l2 l1
     -- does a block that changes some other record, such as a PlotLines, and
     --  gives what it makes. The record that it starts with has to be passed too
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(liftCState)(state(lambda cs: runState(execStateT(ec, start), cs)))  #71 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of(liftCState)(state(lambda cs: runState(execStateT(ec, start), cs)))  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftEC)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftEC)  #67 (line in Coconut source)
 
 
-@_coconut_tco  #74 (line in Coconut source)
-def liftCState(m: T.Any) -> EC[T.Any, T.Any]:  #74 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
+def liftCState(m: T.Any) -> EC[T.Any, T.Any]:  #76 (line in Coconut source)
     """
     liftCState :: State CState a -> EC l a
-    """  #77 (line in Coconut source)
-    return _coconut_tail_call_of(T.cast)(T.Any, lift(m))  #78 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast)(T.Any, lift(m))  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftCState)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftCState)  #76 (line in Coconut source)
 
 
-def _next(name: str, cs: CState) -> (_coconut.typing.Tuple[T.Any, CState]):  #81 (line in Coconut source)
-    """The first, and all of them with it at the end."""  #82 (line in Coconut source)
-    first, *others = getattr(cs, name)  #83 (line in Coconut source)
-    return (first, cs._replace(**{name: (*others, first)}))  #84 (line in Coconut source)
+def _next(name: str, cs: CState) -> (_coconut.typing.Tuple[T.Any, CState]):  #83 (line in Coconut source)
+    """The first, and all of them with it at the end."""  #84 (line in Coconut source)
+    first, *others = getattr(cs, name)  #85 (line in Coconut source)
+    return (first, cs._replace(**{name: (*others, first)}))  #86 (line in Coconut source)
 
 
 #: takeColor :: EC l (AlphaColour Double)
 #: -- a color that hasn't been used by another plot
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next)  #83 (line in Coconut source)
 
 
-takeColor: EC[T.Any, AnyColour] = liftCState(state(_coconut_partial(_next, "colors")))  #89 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #89 (line in Coconut source)
+takeColor: EC[T.Any, AnyColour] = liftCState(state(_coconut_partial(_next, "colors")))  #91 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #91 (line in Coconut source)
 
 #: takeShape :: EC l PointShape
-takeShape: EC[T.Any, PointShape] = liftCState(state(_coconut_partial(_next, "shapes")))  #92 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #92 (line in Coconut source)
+takeShape: EC[T.Any, PointShape] = liftCState(state(_coconut_partial(_next, "shapes")))  #94 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #94 (line in Coconut source)
 
 
-@_coconut_tco  #95 (line in Coconut source)
-def _plotted(p: T.Any) -> T.Any:  #95 (line in Coconut source)
-    """An action that gives a plot, or a plot itself."""  #96 (line in Coconut source)
-    if (defines)(p, "__toPlot__"):  #97 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(p)  #97 (line in Coconut source)
-    return p  #97 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def _plotted(p: T.Any) -> T.Any:  #97 (line in Coconut source)
+    """An action that gives a plot, or a plot itself."""  #98 (line in Coconut source)
+    if (defines)(p, "__toPlot__"):  #99 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(p)  #99 (line in Coconut source)
+    return p  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plotted)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plotted)  #97 (line in Coconut source)
 
 
-@_coconut_tco  #100 (line in Coconut source)
-def _added(p: T.Any, wrap: _coconut.typing.Callable[[T.Any], T.Any]) -> StateT[T.Any, T.Any, Unit]:  #100 (line in Coconut source)
-    return _coconut_tail_call_of(StateT.__pure__(()).__bind__(lambda _: _plotted(p)).__bind__)(  #101 (line in Coconut source)
-        lambda x: modify(lambda l: l._replace(plots=[*l.plots, wrap(toPlot(x))])))  #102 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
+def _added(p: T.Any, wrap: _coconut.typing.Callable[[T.Any], T.Any]) -> StateT[T.Any, T.Any, Unit]:  #102 (line in Coconut source)
+    return _coconut_tail_call_of(StateT.__pure__(()).__bind__(lambda _: _plotted(p)).__bind__)(  #103 (line in Coconut source)
+        lambda x: modify(lambda l: l._replace(plots=[*l.plots, wrap(toPlot(x))])))  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_added)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_added)  #102 (line in Coconut source)
 
 
-@_coconut_tco  #106 (line in Coconut source)
-def plot(p: T.Any) -> EC[Layout, Unit]:  #106 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def plot(p: T.Any) -> EC[Layout, Unit]:  #108 (line in Coconut source)
     """
     plot :: ToPlot p => EC (Layout x y) (p x y) -> EC (Layout x y) ()
     -- adds a plot. It can also be given one that wasn't made in EC
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(_added)(p, ident)  #111 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return _coconut_tail_call_of(_added)(p, ident)  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(plot)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(plot)  #108 (line in Coconut source)
 
 
-@_coconut_tco  #114 (line in Coconut source)
-def plotLeft(p: T.Any) -> EC[LayoutLR, Unit]:  #114 (line in Coconut source)
+@_coconut_tco  #116 (line in Coconut source)
+def plotLeft(p: T.Any) -> EC[LayoutLR, Unit]:  #116 (line in Coconut source)
     """
     plotLeft :: ToPlot p => EC (LayoutLR x y1 y2) (p x y1) -> EC (LayoutLR x y1 y2) ()
     -- adds a plot for the axis on the left
-    """  #118 (line in Coconut source)
-    return _coconut_tail_call_of(_added)(p, Left)  #119 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    return _coconut_tail_call_of(_added)(p, Left)  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(plotLeft)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(plotLeft)  #116 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
-def plotRight(p: T.Any) -> EC[LayoutLR, Unit]:  #122 (line in Coconut source)
+@_coconut_tco  #124 (line in Coconut source)
+def plotRight(p: T.Any) -> EC[LayoutLR, Unit]:  #124 (line in Coconut source)
     """
     plotRight :: ToPlot p => EC (LayoutLR x y1 y2) (p x y2) -> EC (LayoutLR x y1 y2) ()
-    """  #125 (line in Coconut source)
-    return _coconut_tail_call_of(_added)(p, Right)  #126 (line in Coconut source)
+    """  #127 (line in Coconut source)
+    return _coconut_tail_call_of(_added)(p, Right)  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(plotRight)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(plotRight)  #124 (line in Coconut source)
 
 
-__all__ = [  #129 (line in Coconut source)
-    "CState",  #130 (line in Coconut source)
-    "colors",  #131 (line in Coconut source)
-    "shapes",  #132 (line in Coconut source)
-    "EC",  #133 (line in Coconut source)
-    "execEC",  #134 (line in Coconut source)
-    "liftEC",  #135 (line in Coconut source)
-    "liftCState",  #136 (line in Coconut source)
-    "takeColor",  #137 (line in Coconut source)
-    "takeShape",  #138 (line in Coconut source)
-    "plot",  #139 (line in Coconut source)
-    "plotLeft",  #140 (line in Coconut source)
-    "plotRight"]  #141 (line in Coconut source)
+__all__ = [  #131 (line in Coconut source)
+    "CState",  #132 (line in Coconut source)
+    "colors",  #133 (line in Coconut source)
+    "shapes",  #134 (line in Coconut source)
+    "EC",  #135 (line in Coconut source)
+    "execEC",  #136 (line in Coconut source)
+    "liftEC",  #137 (line in Coconut source)
+    "liftCState",  #138 (line in Coconut source)
+    "takeColor",  #139 (line in Coconut source)
+    "takeShape",  #140 (line in Coconut source)
+    "plot",  #141 (line in Coconut source)
+    "plotLeft",  #142 (line in Coconut source)
+    "plotRight"]  #143 (line in Coconut source)

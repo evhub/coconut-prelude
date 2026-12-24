@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x208763b5
+# __coconut_hash__ = 0x9d3d13ee
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Test/StudentT.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -208,79 +208,84 @@ else:  #19 (line in Coconut source)
 
 
 @_coconut_tco  #26 (line in Coconut source)
-def _tested(test: PositionTest, difference: float, variance: float, ndf: float) -> Maybe[Test[StudentT]]:  #26 (line in Coconut source)
-    _coconut_where_d_0 = studentT(ndf)  #28 (line in Coconut source)
-    _coconut_where_t_0 = difference / _math.sqrt(variance)  #29 (line in Coconut source)
+def _tested(  #26 (line in Coconut source)
+    test: PositionTest,  #27 (line in Coconut source)
+    difference: float,  #28 (line in Coconut source)
+    variance: float,  #29 (line in Coconut source)
+    ndf: float  #30 (line in Coconut source)
+    ) -> Maybe[Test[StudentT]]:  #31 (line in Coconut source)
+    _coconut_where_d_0 = studentT(ndf)  #33 (line in Coconut source)
+    _coconut_where_t_0 = difference / _math.sqrt(variance)  #34 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(Just)(Test(_significance(test, _coconut_where_d_0, _coconut_where_t_0), _coconut_where_t_0, _coconut_where_d_0))  #27 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(Test(_significance(test, _coconut_where_d_0, _coconut_where_t_0), _coconut_where_t_0, _coconut_where_d_0))  #32 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tested)  #26 (line in Coconut source)
 
 
-@_coconut_tco  #32 (line in Coconut source)
-def studentTTest(test: PositionTest, xs: _coconut.typing.Sequence[float], ys: _coconut.typing.Sequence[float]) -> Maybe[Test[StudentT]]:  #32 (line in Coconut source)
+@_coconut_tco  #37 (line in Coconut source)
+def studentTTest(test: PositionTest, xs: _coconut.typing.Sequence[float], ys: _coconut.typing.Sequence[float]) -> Maybe[Test[StudentT]]:  #37 (line in Coconut source)
     """
     studentTTest :: Vector v Double => PositionTest -> v Double -> v Double -> Maybe (Test StudentT)
     -- of samples from distributions with the same variance. Nothing if either
     --  has fewer than two numbers.
-    """  #37 (line in Coconut source)
-    n, m = len(xs), len(ys)  #38 (line in Coconut source)
-    if min(n, m) < 2:  #39 (line in Coconut source)
-        return nothing  #40 (line in Coconut source)
-    mx, vx = meanVarianceUnb(xs)  #41 (line in Coconut source)
-    my, vy = meanVarianceUnb(ys)  #42 (line in Coconut source)
-    pooled = ((n - 1) * vx + (m - 1) * vy) / (n + m - 2)  #43 (line in Coconut source)
-    return _coconut_tail_call_of(_tested)(test, mx - my, pooled * (1 / n + 1 / m), n + m - 2)  #44 (line in Coconut source)
+    """  #42 (line in Coconut source)
+    n, m = len(xs), len(ys)  #43 (line in Coconut source)
+    if min(n, m) < 2:  #44 (line in Coconut source)
+        return nothing  #45 (line in Coconut source)
+    mx, vx = meanVarianceUnb(xs)  #46 (line in Coconut source)
+    my, vy = meanVarianceUnb(ys)  #47 (line in Coconut source)
+    pooled = ((n - 1) * vx + (m - 1) * vy) / (n + m - 2)  #48 (line in Coconut source)
+    return _coconut_tail_call_of(_tested)(test, mx - my, pooled * (1 / n + 1 / m), n + m - 2)  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(studentTTest)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(studentTTest)  #37 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def welchTTest(test: PositionTest, xs: _coconut.typing.Sequence[float], ys: _coconut.typing.Sequence[float]) -> Maybe[Test[StudentT]]:  #47 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def welchTTest(test: PositionTest, xs: _coconut.typing.Sequence[float], ys: _coconut.typing.Sequence[float]) -> Maybe[Test[StudentT]]:  #52 (line in Coconut source)
     """
     welchTTest :: Vector v Double => PositionTest -> v Double -> v Double -> Maybe (Test StudentT)
     -- which doesn't need the variances to be the same
-    """  #51 (line in Coconut source)
-    if min(len(xs), len(ys)) < 2:  #52 (line in Coconut source)
-        return nothing  #53 (line in Coconut source)
-    mx, vx = meanVarianceUnb(xs)  #54 (line in Coconut source)
-    my, vy = meanVarianceUnb(ys)  #55 (line in Coconut source)
-    ex, ey = vx / len(xs), vy / len(ys)  #56 (line in Coconut source)
-    ndf = (ex + ey)**2 / (ex**2 / (len(xs) - 1) + ey**2 / (len(ys) - 1))  #57 (line in Coconut source)
-    return _coconut_tail_call_of(_tested)(test, mx - my, ex + ey, ndf)  #58 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    if min(len(xs), len(ys)) < 2:  #57 (line in Coconut source)
+        return nothing  #58 (line in Coconut source)
+    mx, vx = meanVarianceUnb(xs)  #59 (line in Coconut source)
+    my, vy = meanVarianceUnb(ys)  #60 (line in Coconut source)
+    ex, ey = vx / len(xs), vy / len(ys)  #61 (line in Coconut source)
+    ndf = (ex + ey)**2 / (ex**2 / (len(xs) - 1) + ey**2 / (len(ys) - 1))  #62 (line in Coconut source)
+    return _coconut_tail_call_of(_tested)(test, mx - my, ex + ey, ndf)  #63 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(welchTTest)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(welchTTest)  #52 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def pairedTTest(test: PositionTest, xys: _coconut.typing.Sequence[(_coconut.typing.Tuple[float, float])]) -> Maybe[Test[StudentT]]:  #61 (line in Coconut source)
+@_coconut_tco  #66 (line in Coconut source)
+def pairedTTest(test: PositionTest, xys: _coconut.typing.Sequence[(_coconut.typing.Tuple[float, float])]) -> Maybe[Test[StudentT]]:  #66 (line in Coconut source)
     """
     pairedTTest :: (Vector v (Double, Double), Vector v Double) => PositionTest -> v (Double, Double) -> Maybe (Test StudentT)
     -- of two measurements of each thing
-    """  #65 (line in Coconut source)
-    if len(xys) < 2:  #66 (line in Coconut source)
-        return nothing  #67 (line in Coconut source)
-    m, v = meanVarianceUnb([x - y for x, y in xys])  #68 (line in Coconut source)
-    return _coconut_tail_call_of(_tested)(test, m, v / len(xys), len(xys) - 1)  #69 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    if len(xys) < 2:  #71 (line in Coconut source)
+        return nothing  #72 (line in Coconut source)
+    m, v = meanVarianceUnb([x - y for x, y in xys])  #73 (line in Coconut source)
+    return _coconut_tail_call_of(_tested)(test, m, v / len(xys), len(xys) - 1)  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pairedTTest)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pairedTTest)  #66 (line in Coconut source)
 
 
-__all__ = [  #72 (line in Coconut source)
-    "studentTTest",  #73 (line in Coconut source)
-    "welchTTest",  #74 (line in Coconut source)
-    "pairedTTest",  #75 (line in Coconut source)
-    "AGreater",  #76 (line in Coconut source)
-    "BGreater",  #77 (line in Coconut source)
-    "NotSignificant",  #78 (line in Coconut source)
-    "PositionTest",  #79 (line in Coconut source)
-    "SamplesDiffer",  #80 (line in Coconut source)
-    "Significant",  #81 (line in Coconut source)
-    "Test",  #82 (line in Coconut source)
-    "TestResult",  #83 (line in Coconut source)
-    "isSignificant",  #84 (line in Coconut source)
-    "significant"]  #85 (line in Coconut source)
+__all__ = [  #77 (line in Coconut source)
+    "studentTTest",  #78 (line in Coconut source)
+    "welchTTest",  #79 (line in Coconut source)
+    "pairedTTest",  #80 (line in Coconut source)
+    "AGreater",  #81 (line in Coconut source)
+    "BGreater",  #82 (line in Coconut source)
+    "NotSignificant",  #83 (line in Coconut source)
+    "PositionTest",  #84 (line in Coconut source)
+    "SamplesDiffer",  #85 (line in Coconut source)
+    "Significant",  #86 (line in Coconut source)
+    "Test",  #87 (line in Coconut source)
+    "TestResult",  #88 (line in Coconut source)
+    "isSignificant",  #89 (line in Coconut source)
+    "significant"]  #90 (line in Coconut source)

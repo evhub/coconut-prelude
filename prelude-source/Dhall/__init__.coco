@@ -141,7 +141,10 @@ def resolveWithSettings(settings: InputSettings, e: Expr) -> IO[Expr] =
         (body, variable) => Let(variable[0], None, variable[1], body), reversed([*settings.substitutions.items()]), e
     )) where:
         loaded = (
-            loadWith(statusAt(settings.rootDirectory, settings.useCache, settings.readRemote), e)
+            loadWith(
+                statusAt(settings.rootDirectory, settings.useCache, settings.readRemote),
+                e,
+            )
             if settings.imports
             else assertNoImports(e)
         )
@@ -173,7 +176,11 @@ def input_[A](tp: TypeForm[A] | Decoder[A], text: str) -> IO[A] =
     inputWithSettings(defaultInputSettings, tp, text)
 
 
-def inputWithSettings[A](settings: InputSettings, tp: TypeForm[A] | Decoder[A], text: str) -> IO[A] =
+def inputWithSettings[A](
+    settings: InputSettings,
+    tp: TypeForm[A] | Decoder[A],
+    text: str,
+) -> IO[A] =
     """
     inputWithSettings :: InputSettings -> Decoder a -> Text -> IO a
     """
@@ -188,7 +195,11 @@ def inputFile[A](tp: TypeForm[A] | Decoder[A], path: str) -> IO[A] =
     inputFileWithSettings(defaultInputSettings, tp, path)
 
 
-def inputFileWithSettings[A](settings: InputSettings, tp: TypeForm[A] | Decoder[A], path: str) -> IO[A] =
+def inputFileWithSettings[A](
+    settings: InputSettings,
+    tp: TypeForm[A] | Decoder[A],
+    path: str,
+) -> IO[A] =
     """
     inputFileWithSettings :: EvaluateSettings -> Decoder a -> FilePath -> IO a
     """
@@ -216,7 +227,11 @@ def inputExprWithSettings(settings: InputSettings, text: str) -> IO[Expr] =
     """
     inputExprWithSettings :: InputSettings -> Text -> IO (Expr Src Void)
     """
-    IO(() => normalize(_checked(settings, throws(exprFromText(settings.sourceName, text)))[0]))
+    IO(
+        () => normalize(
+            _checked(settings, throws(exprFromText(settings.sourceName, text)))[0]
+        )
+    )
 
 
 def interpretExpr(e: Expr) -> IO[Expr] =
@@ -242,7 +257,11 @@ def fromExpr[A](tp: TypeForm[A] | Decoder[A], e: Expr) -> IO[A] =
     fromExprWithSettings(defaultInputSettings, tp, e)
 
 
-def fromExprWithSettings[A](settings: InputSettings, tp: TypeForm[A] | Decoder[A], e: Expr) -> IO[A] =
+def fromExprWithSettings[A](
+    settings: InputSettings,
+    tp: TypeForm[A] | Decoder[A],
+    e: Expr,
+) -> IO[A] =
     """
     fromExprWithSettings :: InputSettings -> Decoder a -> Expr Src Import -> IO a
     """
@@ -280,7 +299,8 @@ def _interpreted(settings: InputSettings, tp: T.Any, e: Expr) -> T.Any:
     resolved, actual = _checked(settings, e)
     if not accepts(decoder.expected, actual):
         raise TypeError_(
-            resolved, f"Expression doesn't match annotation\n\n{diff(decoder.expected, normalize(actual))}"
+            resolved,
+            f"Expression doesn't match annotation\n\n{diff(decoder.expected, normalize(actual))}",
         )
     return extracted(decoder, normalize(resolved))
 

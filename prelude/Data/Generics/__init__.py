@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbc6a9bf8
+# __coconut_hash__ = 0xc8138ee9
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Generics/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -391,112 +391,114 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(something)  #183 (line in Cocon
 
 
 def _first(query: _coconut.typing.Callable[[T.Any], Maybe], xs: _coconut.typing.Iterable[T.Any]) -> Maybe:  #191 (line in Coconut source)
-    return next((r for r in (something(query, child) for child in xs) if (isinstance)(r, Just)), nothing)  #192 (line in Coconut source)
+    return next(  #192 (line in Coconut source)
+        (r for r in (something(query, child) for child in xs) if (isinstance)(r, Just)),  #193 (line in Coconut source)
+        nothing)  #194 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first)  #191 (line in Coconut source)
 
 
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #195 (line in Coconut source)
-_coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #195 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #198 (line in Coconut source)
+_coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #198 (line in Coconut source)
 
-@_coconut_tco  #195 (line in Coconut source)
-def synthesize(init: _coconut_typevar_S_0, op: _coconut.typing.Callable[[_coconut_typevar_R_3, _coconut_typevar_S_0], _coconut_typevar_S_0], func: _coconut.typing.Callable[[T.Any, _coconut_typevar_S_0], _coconut_typevar_R_3], x: T.Any) -> _coconut_typevar_R_3:  #195 (line in Coconut source)
+@_coconut_tco  #198 (line in Coconut source)
+def synthesize(init: _coconut_typevar_S_0, op: _coconut.typing.Callable[[_coconut_typevar_R_3, _coconut_typevar_S_0], _coconut_typevar_S_0], func: _coconut.typing.Callable[[T.Any, _coconut_typevar_S_0], _coconut_typevar_R_3], x: T.Any) -> _coconut_typevar_R_3:  #198 (line in Coconut source)
     """
     synthesize :: s -> (t -> s -> s) -> GenericQ (s -> t) -> GenericQ t
     -- computes a value for each node from those of its children, combined
     --  with op
-    """  #200 (line in Coconut source)
-    return _coconut_tail_call_of(func)(x, gmapQr(op, init, _coconut_partial(synthesize, init, op, func), x))  #201 (line in Coconut source)
+    """  #203 (line in Coconut source)
+    return _coconut_tail_call_of(func)(x, gmapQr(op, init, _coconut_partial(synthesize, init, op, func), x))  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(synthesize)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(synthesize)  #198 (line in Coconut source)
 
 
-def gsize(x: T.Any) -> int:  #204 (line in Coconut source)
+def gsize(x: T.Any) -> int:  #207 (line in Coconut source)
     """
     gsize :: Data a => a -> Int
     -- the number of nodes in x
-    """  #208 (line in Coconut source)
-    return 1 + sum(gmapQ(gsize, x))  #209 (line in Coconut source)
+    """  #211 (line in Coconut source)
+    return 1 + sum(gmapQ(gsize, x))  #212 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gsize)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gsize)  #207 (line in Coconut source)
 
 
-def gdepth(x: T.Any) -> int:  #212 (line in Coconut source)
+def gdepth(x: T.Any) -> int:  #215 (line in Coconut source)
     """
     gdepth :: GenericQ Int
-    """  #215 (line in Coconut source)
-    return 1 + max(gmapQ(gdepth, x), default=0)  #216 (line in Coconut source)
+    """  #218 (line in Coconut source)
+    return 1 + max(gmapQ(gdepth, x), default=0)  #219 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gdepth)  #212 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gdepth)  #215 (line in Coconut source)
 
 
-@_coconut_tco  #219 (line in Coconut source)
-def gcount(pred: _coconut.typing.Callable[[T.Any], bool], x: T.Any) -> int:  #219 (line in Coconut source)
+@_coconut_tco  #222 (line in Coconut source)
+def gcount(pred: _coconut.typing.Callable[[T.Any], bool], x: T.Any) -> int:  #222 (line in Coconut source)
     """
     gcount :: GenericQ Bool -> GenericQ Int
     -- how many nodes in x satisfy pred
-    """  #223 (line in Coconut source)
-    return _coconut_tail_call_of(everything)((_coconut.operator.add), _coconut_base_compose(pred, (int, 0, False)), x)  #224 (line in Coconut source)
+    """  #226 (line in Coconut source)
+    return _coconut_tail_call_of(everything)((_coconut.operator.add), _coconut_base_compose(pred, (int, 0, False)), x)  #227 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gcount)  #219 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gcount)  #222 (line in Coconut source)
 
 
-def gshow(x: T.Any) -> str:  #227 (line in Coconut source)
+def gshow(x: T.Any) -> str:  #230 (line in Coconut source)
     """
     gshow :: Data a => a -> String
     -- x's constructors in prefix form, all parenthesized
-    """  #231 (line in Coconut source)
-    return "(" + " ".join([showConstr(toConstr(x)),] + gmapQ(gshow, x)) + ")"  #232 (line in Coconut source)
+    """  #234 (line in Coconut source)
+    return "(" + " ".join([showConstr(toConstr(x)),] + gmapQ(gshow, x)) + ")"  #235 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gshow)  #227 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gshow)  #230 (line in Coconut source)
 
 
-def geq(x: T.Any, y: T.Any) -> bool:  #235 (line in Coconut source)
+def geq(x: T.Any, y: T.Any) -> bool:  #238 (line in Coconut source)
     """
     geq :: Data a => a -> a -> Bool
     -- generic equality: the same constructors all the way down
-    """  #239 (line in Coconut source)
-    return toConstr(x) == toConstr(y) and glength(x) == glength(y) and all(  #240 (line in Coconut source)
-        (geq(a, b) for a, b in zip(gmapQ(ident, x), gmapQ(ident, y))))  #241 (line in Coconut source)
+    """  #242 (line in Coconut source)
+    return toConstr(x) == toConstr(y) and glength(x) == glength(y) and all(  #243 (line in Coconut source)
+        (geq(a, b) for a, b in zip(gmapQ(ident, x), gmapQ(ident, y))))  #244 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(geq)  #235 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(geq)  #238 (line in Coconut source)
 
 
-__all__ = [  #245 (line in Coconut source)
-    "extT",  #246 (line in Coconut source)
-    "extQ",  #247 (line in Coconut source)
-    "extM",  #248 (line in Coconut source)
-    "mkT",  #249 (line in Coconut source)
-    "mkQ",  #250 (line in Coconut source)
-    "mkM",  #251 (line in Coconut source)
-    "everywhere",  #252 (line in Coconut source)
-    "everywhere_",  #253 (line in Coconut source)
-    "everywhereBut",  #254 (line in Coconut source)
-    "everywhereM",  #255 (line in Coconut source)
-    "somewhere",  #256 (line in Coconut source)
-    "everything",  #257 (line in Coconut source)
-    "everythingBut",  #258 (line in Coconut source)
-    "listify",  #259 (line in Coconut source)
-    "something",  #260 (line in Coconut source)
-    "synthesize",  #261 (line in Coconut source)
-    "gsize",  #262 (line in Coconut source)
-    "gdepth",  #263 (line in Coconut source)
-    "gcount",  #264 (line in Coconut source)
-    "gshow",  #265 (line in Coconut source)
-    "geq",  #266 (line in Coconut source)
-    "gmapT",  #267 (line in Coconut source)
-    "gmapQ",  #268 (line in Coconut source)
-    "gmapM",  #269 (line in Coconut source)
-    "gmapQl",  #270 (line in Coconut source)
-    "gmapQr",  #271 (line in Coconut source)
-    "gmapQi",  #272 (line in Coconut source)
-    "glength",  #273 (line in Coconut source)
-    "toConstr",  #274 (line in Coconut source)
-    "showConstr"]  #275 (line in Coconut source)
+__all__ = [  #248 (line in Coconut source)
+    "extT",  #249 (line in Coconut source)
+    "extQ",  #250 (line in Coconut source)
+    "extM",  #251 (line in Coconut source)
+    "mkT",  #252 (line in Coconut source)
+    "mkQ",  #253 (line in Coconut source)
+    "mkM",  #254 (line in Coconut source)
+    "everywhere",  #255 (line in Coconut source)
+    "everywhere_",  #256 (line in Coconut source)
+    "everywhereBut",  #257 (line in Coconut source)
+    "everywhereM",  #258 (line in Coconut source)
+    "somewhere",  #259 (line in Coconut source)
+    "everything",  #260 (line in Coconut source)
+    "everythingBut",  #261 (line in Coconut source)
+    "listify",  #262 (line in Coconut source)
+    "something",  #263 (line in Coconut source)
+    "synthesize",  #264 (line in Coconut source)
+    "gsize",  #265 (line in Coconut source)
+    "gdepth",  #266 (line in Coconut source)
+    "gcount",  #267 (line in Coconut source)
+    "gshow",  #268 (line in Coconut source)
+    "geq",  #269 (line in Coconut source)
+    "gmapT",  #270 (line in Coconut source)
+    "gmapQ",  #271 (line in Coconut source)
+    "gmapM",  #272 (line in Coconut source)
+    "gmapQl",  #273 (line in Coconut source)
+    "gmapQr",  #274 (line in Coconut source)
+    "gmapQi",  #275 (line in Coconut source)
+    "glength",  #276 (line in Coconut source)
+    "toConstr",  #277 (line in Coconut source)
+    "showConstr"]  #278 (line in Coconut source)

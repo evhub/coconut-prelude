@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x77001a51
+# __coconut_hash__ = 0xcc8533fa
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/ImplicitHeadingReferences.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -130,9 +130,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_heading)  #26 (line in Co
 @do  #33 (line in Coconut source)
 async def _add_references() -> BlockParser[T.Any]:  #34 (line in Coconut source)
     st = await getState  #35 (line in Coconut source)
-    found = [node for node in _blocks_of(st.nodeStack) if bspec(node).blockType in ("ATXHeading", "SetextHeading")]  #36 (line in Coconut source)
-    await updateState(lambda st: st._replace(referenceMap=reduce(_with_heading, found, st.referenceMap)))  #37 (line in Coconut source)
-    return getBlockOutput.__fmap__(noContent)  #38 (line in Coconut source)
+    found = [  #36 (line in Coconut source)
+        node  #37 (line in Coconut source)
+        for node in _blocks_of(st.nodeStack)  #38 (line in Coconut source)
+        if bspec(node).blockType in ("ATXHeading", "SetextHeading")]  #39 (line in Coconut source)
+    await updateState(  #41 (line in Coconut source)
+        lambda st: st._replace(referenceMap=reduce(_with_heading, found, st.referenceMap)))  #42 (line in Coconut source)
+    return getBlockOutput.__fmap__(noContent)  #44 (line in Coconut source)
 
 
 #: implicitHeadingReferencesSpec :: (Monad m, IsBlock il bl, IsInline il) => SyntaxSpec m il bl
@@ -140,8 +144,8 @@ async def _add_references() -> BlockParser[T.Any]:  #34 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_references)  #32 (line in Coconut source)
 
 
-implicitHeadingReferencesSpec = SyntaxSpec(syntaxFinalParsers=[_add_references,])  #42 (line in Coconut source)
+implicitHeadingReferencesSpec = SyntaxSpec(syntaxFinalParsers=[_add_references,])  #48 (line in Coconut source)
 
 
-__all__ = [  #45 (line in Coconut source)
-    "implicitHeadingReferencesSpec",]  #46 (line in Coconut source)
+__all__ = [  #51 (line in Coconut source)
+    "implicitHeadingReferencesSpec",]  #52 (line in Coconut source)

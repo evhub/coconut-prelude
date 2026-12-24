@@ -91,8 +91,12 @@ def _chunks(contents: bytes) -> T.List[_Chunk]:
         if at is None or at >= len(contents):
             return None
         size = big_endian(take_bytes(contents, at, 4))
-        name, inside = take_bytes(contents, at + 4, 4), take_bytes(contents, at + 8, size)
-        if name != b"IDAT" and crc32(name + inside) != big_endian(take_bytes(contents, at + 8 + size, 4)):
+        name, inside = (
+            take_bytes(contents, at + 4, 4), take_bytes(contents, at + 8, size)
+        )
+        if name != b"IDAT" and crc32(name + inside) != big_endian(
+            take_bytes(contents, at + 8 + size, 4)
+        ):
             raise ImageError(f"Invalid CRC in the chunk {name.decode('latin-1')}")
         return ((name, inside), None if name == b"IEND" else at + 12 + size)
 
@@ -100,7 +104,15 @@ def _chunks(contents: bytes) -> T.List[_Chunk]:
 
 
 # each pass of an interlaced image: the first column and row, and how far apart they are
-_ADAM7 = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)]
+_ADAM7 = [
+    (0, 0, 8, 8),
+    (4, 0, 8, 8),
+    (0, 4, 4, 8),
+    (2, 0, 4, 4),
+    (0, 2, 2, 4),
+    (1, 0, 2, 2),
+    (0, 1, 1, 2),
+]
 
 
 def _decode(contents: bytes) -> (PalettedImage; Metadatas):
@@ -120,18 +132,30 @@ def _decode(contents: bytes) -> (PalettedImage; Metadatas):
         raise ImageError("Invalid data size")
     data_ = _Zlib.decompress(squeezed)
     components, types = _KINDS[kind]
-    plain = (_interlaced if interlaced else _unfiltered)(data_, width, height, components, depth)
+    plain = (_interlaced if interlaced else _unfiltered)(
+        data_, width, height, components, depth
+    )
     img = Image(width, height, _shorts(plain) if depth == 16 else plain, types[depth])
     metas = mappend(basicMetadata(SourcePng(), width, height), _metadata_of(named))
     if kind == 0 and depth < 8:
         levels = (1 << depth) - 1
         greys = [n * (255 // levels) for n in range(levels + 1)]
-        return (IndexedImage(img, Image(len(greys), 1, bytes(g for g in greys for _ in range(3)), PixelRGB8)), metas)
+        return (
+            IndexedImage(
+                img,
+                Image(
+                    len(greys), 1, bytes(g for g in greys for _ in range(3)), PixelRGB8
+                ),
+            ),
+            metas,
+        )
     if kind != 3:
         return (TrueColorImage(img), metas)
     if b"PLTE" not in named:
         raise ImageError("no valid palette found")
-    return (IndexedImage(img, _palette(named[b"PLTE"][0], named.get(b"tRNS", []))), metas)
+    return (
+        IndexedImage(img, _palette(named[b"PLTE"][0], named.get(b"tRNS", []))), metas
+    )
 
 
 case def _palette:
@@ -142,7 +166,14 @@ case def _palette:
     case(colors, [alpha]) = Image(
         len(colors) // 3,
         1,
-        interleaved([colors[::3], colors[1::3], colors[2::3], alpha.ljust(len(colors) // 3, b"\xff")]),
+        interleaved(
+            [
+                colors[::3],
+                colors[1::3],
+                colors[2::3],
+                alpha.ljust(len(colors) // 3, b"\xff"),
+            ]
+        ),
         PixelRGBA8,
     )
     case(colors, _) = Image(len(colors) // 3, 1, colors, PixelRGB8)
@@ -153,7 +184,13 @@ def _shorts(contents: bytes) -> array[int]:
     return array("H", map((high, low) => high << 8 | low, contents[::2], contents[1::2]))
 
 
-def _unfiltered(contents: bytes, width: int, height: int, components: int, depth: int) -> bytes =
+def _unfiltered(
+    contents: bytes,
+    width: int,
+    height: int,
+    components: int,
+    depth: int,
+) -> bytes =
     """The components of an image (with one per byte, or two bytes each if depth is 16)."""
     (
         _rows(contents, width, height, components, depth)
@@ -162,25 +199,38 @@ def _unfiltered(contents: bytes, width: int, height: int, components: int, depth
     )
 
 
-def _rows(contents: bytes, width: int, height: int, components: int, depth: int) -> bytes$[]:
+def _rows(
+    contents: bytes,
+    width: int,
+    height: int,
+    components: int,
+    depth: int,
+) -> bytes$[]:
     """The rows of an image, without the filters that they were changed with to be easier to compress."""
     size = row_size(width, components * depth)
     step = max(1, components * depth // 8)
     lines = [contents[i : i + size + 1] for i in range(0, (size + 1) * height, size + 1)]
     if len(lines[-1]) != size + 1:
         raise ImageError("Not enough data for the image")
-    return scan((above, line) => _row(line[0], line[1:], above, step), lines, bytes(size))$[1:]
+    return scan(
+        (above, line) => _row(line[0], line[1:], above, step), lines, bytes(size)
+    )$[1:]
 
 
 case def _row:
     """A row, from what's left after its filter, and the row above it."""
     type(filter_: int, line: bytes, above: bytes, step: int) -> bytes
-    case(1, line, _, step) = _by_component(step, i => _scanned((left, x) => (left + x) & 255, line[i::step]))
+    case(1, line, _, step) = _by_component(
+        step, i => _scanned((left, x) => (left + x) & 255, line[i::step])
+    )
     case(2, line, above, _) = bytes([(x + up) & 255 for x, up in zip(line, above)])
     case(3, line, above, step) =
         _by_component(step, i => _scanned(_average, zip(line[i::step], above[i::step])))
     case(4, line, above, step) = _by_component(
-        step, i => _scanned(_paeth, zip(line[i::step], above[i::step], b"\0" + above[i::step]))
+        step,
+        i => _scanned(
+            _paeth, zip(line[i::step], above[i::step], b"\0" + above[i::step])
+        ),
     )
     case(_, line, _, _) = line
 
@@ -190,7 +240,10 @@ def _by_component(step: int, plane: int -> bytes) -> bytes =
     plane(0) if step == 1 else interleaved(map(plane, range(step)))
 
 
-def _scanned(func: (int, T.Any) -> int, xs: T.Any$[]) -> bytes = bytes(scan(func, xs, 0)$[1:])
+def _scanned(
+    func: (int, T.Any) -> int,
+    xs: T.Any$[],
+) -> bytes = bytes(scan(func, xs, 0)$[1:])
 
 
 def _average(left, (x, up)) = (x + (left + up) // 2) & 255
@@ -208,10 +261,18 @@ def _paeth(left, (x, up, corner)):
     return (x + nearest) & 255
 
 
-def _split(line: bytes, size: int, depth: int) -> bytes = line if depth == 16 else unpacked(line, size, depth)
+def _split(line: bytes, size: int, depth: int) -> bytes = (
+    line if depth == 16 else unpacked(line, size, depth)
+)
 
 
-def _interlaced(contents: bytes, width: int, height: int, components: int, depth: int) -> bytes:
+def _interlaced(
+    contents: bytes,
+    width: int,
+    height: int,
+    components: int,
+    depth: int,
+) -> bytes:
     """_unfiltered, for an image that's in seven passes, which are each an image of some of the pixels."""
     size = components * max(1, depth // 8)
     whole = bytearray(width * height * size)
@@ -220,15 +281,21 @@ def _interlaced(contents: bytes, width: int, height: int, components: int, depth
         columns, rows = -((left - width) // across), -((top - height) // down)
         if columns <= 0 or rows <= 0:
             return at
-        lines = _rows(contents[at:], columns, rows, components, depth) |> map$(_split$(?, columns * components, depth))
+        lines = _rows(contents[at:], columns, rows, components, depth) |> map$(
+            _split$(?, columns * components, depth)
+        )
         consume(
-            fill(((top + i * down) * width + left) * size, across, line) for i, line in enumerate(lines)
+            fill(((top + i * down) * width + left) * size, across, line)
+            for i, line in enumerate(lines)
         )
         return at + (row_size(columns, components * depth) + 1) * rows
 
     def fill(start: int, across: int, line: bytes) -> None:
         end = start + (len(line) // size - 1) * across * size + size
-        consume(whole.__setitem__(slice(start + i, end, across * size), line[i::size]) for i in range(size))
+        consume(
+            whole.__setitem__(slice(start + i, end, across * size), line[i::size])
+            for i in range(size)
+        )
 
     reduce(passed, _ADAM7, 0)
     return bytes(whole)
@@ -254,7 +321,10 @@ def _metadata_of(named: T.Mapping[bytes, T.List[bytes]]) -> Metadatas =
     reduce(
         mappend,
         ([_physical(x) for x in named.get(b"pHYs", [])[:1]])
-        :: (Metadatas({Gamma(): big_endian(x[:4]) / 100000}) for x in named.get(b"gAMA", [])[:1])
+        :: (
+            Metadatas({Gamma(): big_endian(x[:4]) / 100000})
+            for x in named.get(b"gAMA", [])[:1]
+        )
         :: (_text(x, False) for x in named.get(b"tEXt", []))
         :: (_text(x, True) for x in named.get(b"zTXt", [])),
         Metadatas(),
@@ -265,7 +335,9 @@ def _physical(contents: bytes) -> Metadatas:
     if len(contents) != 9:
         return Metadatas()
     in_meters = contents[8] == 1
-    dpi = start => dotsPerMeterToDotPerInch(big_endian(contents[start : start + 4])) if in_meters else 72
+    dpi = start => dotsPerMeterToDotPerInch(
+        big_endian(contents[start : start + 4])
+    ) if in_meters else 72
     return Metadatas({DpiX(): dpi(0), DpiY(): dpi(4)})
 
 
@@ -278,11 +350,18 @@ def _text(contents: bytes, squeezed: bool) -> Metadatas:
 
 def _metadata_chunks(metas: Metadatas) -> T.List[bytes]:
     dpis = [metas[key] for key in (DpiX(), DpiY()) if key in metas]
-    physical = b"".join(dotPerInchToDotsPerMeter(dpi).to_bytes(4, "big") for dpi in dpis) + b"\x01"
+    physical = (
+        b"".join(dotPerInchToDotsPerMeter(dpi).to_bytes(4, "big") for dpi in dpis)
+        + b"\x01"
+    )
     names = {key: name for name, key in _TEXTS.items()}
     return [
         *([_chunk(b"pHYs", physical)] if len(dpis) == 2 else []),
-        *([_chunk(b"gAMA", round(metas[Gamma()] * 100000).to_bytes(4, "big"))] if Gamma() in metas else []),
+        *(
+            [_chunk(b"gAMA", round(metas[Gamma()] * 100000).to_bytes(4, "big"))]
+            if Gamma() in metas
+            else []
+        ),
         *(
             _chunk(
                 b"tEXt",
@@ -310,7 +389,9 @@ def decodePngWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Metadat
     """
     decodePngWithMetadata :: ByteString -> Either String (DynamicImage, Metadatas)
     """
-    decodePngWithPaletteAndMetadata(contents).__fmap__(found => (palettedToTrueColor(found[0]), found[1]))
+    decodePngWithPaletteAndMetadata(contents).__fmap__(
+        found => (palettedToTrueColor(found[0]), found[1])
+    )
 
 
 def decodePngWithPaletteAndMetadata(contents: bytes) -> Either[str, (PalettedImage; Metadatas)] =
@@ -321,14 +402,25 @@ def decodePngWithPaletteAndMetadata(contents: bytes) -> Either[str, (PalettedIma
 
 
 def _chunk(name: bytes, inside: bytes) -> bytes =
-    len(inside).to_bytes(4, "big") + name + inside + crc32(name + inside).to_bytes(4, "big")
+    (
+        len(inside).to_bytes(4, "big")
+        + name
+        + inside
+        + crc32(name + inside).to_bytes(4, "big")
+    )
 
 
 def _encode(img: Image[T.Any], kind: int, depth: int, chunks: T.List[bytes]) -> bytes:
     contents = img.imageData if depth == 8 else encoded_bytes(img.imageData, "big")
     size = len(contents) // img.imageHeight if img.imageHeight else 0
-    lines = (b"\0" + contents[i : i + size] for i in range(0, len(contents), max(size, 1)))
-    header = img.imageWidth.to_bytes(4, "big") + img.imageHeight.to_bytes(4, "big") + bytes([depth, kind, 0, 0, 0])
+    lines = (
+        b"\0" + contents[i : i + size] for i in range(0, len(contents), max(size, 1))
+    )
+    header = (
+        img.imageWidth.to_bytes(4, "big")
+        + img.imageHeight.to_bytes(4, "big")
+        + bytes([depth, kind, 0, 0, 0])
+    )
     return b"".join([
         _SIGNATURE,
         _chunk(b"IHDR", header),
@@ -352,7 +444,9 @@ def encodePngWithMetadata(metas: Metadatas, img: Image[T.Any]) -> bytes:
     encodePngWithMetadata :: PngSavable a => Metadatas -> Image a -> ByteString
     """
     if img.pixelType not in _KIND_OF:
-        raise TypeError(f"PNG files can't have {img.pixelType.__name__}s (convertImage changes their type)")
+        raise TypeError(
+            f"PNG files can't have {img.pixelType.__name__}s (convertImage changes their type)"
+        )
     kind, depth = _KIND_OF[img.pixelType]
     return _encode(img, kind, depth, _metadata_chunks(metas))
 
@@ -370,14 +464,26 @@ case def encodePalettedPngWithMetadata:
     encodePalettedPngWithMetadata
         :: PngPaletteSaveable a => Metadatas -> Image a -> Image Pixel8 -> Either String ByteString
     """
-    type(metas: Metadatas, palette: Image[T.Any], img: Image[T.Any]) -> Either[str, bytes]
-    case(_, palette, _ if not 0 < palette.imageWidth <= 256 or palette.imageHeight != 1) = Left("Invalid palette")
+    type(
+        metas: Metadatas,
+        palette: Image[T.Any],
+        img: Image[T.Any],
+    ) -> Either[str, bytes]
+    case(
+        _,
+        palette,
+        _ if not 0 < palette.imageWidth <= 256 or palette.imageHeight != 1
+    ) = Left("Invalid palette")
     case(_, palette, img if max(img.imageData, default=0) >= palette.imageWidth) =
         Left("Image contains indexes absent from the palette")
     case(metas, palette, img) = Right(_encode(img, 3, 8, [
         *_metadata_chunks(metas),
         _chunk(b"PLTE", dropAlphaLayer(palette).imageData),
-        *([_chunk(b"tRNS", palette.imageData[3::4])] if palette.pixelType is PixelRGBA8 else []),
+        *(
+            [_chunk(b"tRNS", palette.imageData[3::4])]
+            if palette.pixelType is PixelRGBA8
+            else []
+        ),
     ]))
 
 
@@ -385,7 +491,11 @@ def encodeDynamicPng(img: Image[T.Any]) -> Either[str, bytes] =
     """
     encodeDynamicPng :: DynamicImage -> Either String ByteString
     """
-    Right(encodePng(img)) if img.pixelType in _KIND_OF else Left("Unsupported image format for PNG export")
+    (
+        Right(encodePng(img))
+        if img.pixelType in _KIND_OF
+        else Left("Unsupported image format for PNG export")
+    )
 
 
 def writePng(path: str, img: Image[T.Any]) -> IO[Unit] =
@@ -399,7 +509,11 @@ def writeDynamicPng(path: str, img: Image[T.Any]) -> IO[Either[str, bool]] =
     """
     writeDynamicPng :: FilePath -> DynamicImage -> IO (Either String Bool)
     """
-    either(e => pure(Left(e)), contents => writeFile(path, contents).__fmap__(_ => Right(True)), encodeDynamicPng(img))
+    either(
+        e => pure(Left(e)),
+        contents => writeFile(path, contents).__fmap__(_ => Right(True)),
+        encodeDynamicPng(img),
+    )
 
 
 __all__ = [

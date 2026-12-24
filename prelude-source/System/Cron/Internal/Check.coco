@@ -11,15 +11,33 @@ from datetime import datetime, timedelta
 from prelude.base.types import Just, Maybe, nothing
 from prelude.Data.List.NonEmpty import toList
 from prelude.Data.Maybe import catMaybes
-from prelude.Data.Time.Calendar import Day, fromGregorian, fromGregorianValid, toGregorian
+from prelude.Data.Time.Calendar import (
+    Day,
+    fromGregorian,
+    fromGregorianValid,
+    toGregorian,
+)
 from prelude.Data.Time.Clock import DiffTime, UTCTime, addUTCTime, secondsToDiffTime
 from prelude.System.Cron.Types import (
-    CronField, CronSchedule, DaysOfMonth, DaysOfWeek, Field, ListField, RangeField, SpecificField, Star, StepField,
+    CronField,
+    CronSchedule,
+    DaysOfMonth,
+    DaysOfWeek,
+    Field,
+    ListField,
+    RangeField,
+    SpecificField,
+    Star,
+    StepField,
 )
 
 
 data _Expanded(
-    minutes: T.List[int], hours: T.List[int], days: T.List[int], months: T.List[int], weekdays: T.List[int]
+    minutes: T.List[int],
+    hours: T.List[int],
+    days: T.List[int],
+    months: T.List[int],
+    weekdays: T.List[int],
 ):
     """The numbers that each part of a schedule matches, in order."""
 
@@ -38,7 +56,11 @@ case def _expandField:
     )
     case(least, most, StepField(Star(), step)) = range(least, most + 1, step)
     case(_, most, StepField(SpecificField(n), step)) = range(n, most + 1, step)
-    case(_, most, StepField(RangeField(begin, end), step)) = range(begin, min(end, most) + 1, step)
+    case(
+        _,
+        most,
+        StepField(RangeField(begin, end), step),
+    ) = range(begin, min(end, most) + 1, step)
 
 
 def _expand(cs: CronSchedule) -> _Expanded = _Expanded(
@@ -76,7 +98,9 @@ def _clock(t: datetime) -> UTCTime =
     """What a clock shows, as if it were in UTC."""
     UTCTime(
         fromGregorian(t.year, t.month, t.day),
-        secondsToDiffTime(t.hour * 3600 + t.minute * 60 + t.second) + DiffTime(t.microsecond * 10**6),
+        secondsToDiffTime(t.hour * 3600 + t.minute * 60 + t.second) + DiffTime(
+            t.microsecond * 10**6
+        ),
     )
 
 
@@ -103,7 +127,9 @@ def _dates(months: T.List[int], days: T.List[int], start: Day) -> Day$[]:
     year, month, _ = toGregorian(start)
     first = ((year, m) for m in months if m >= month)
     later = ((y, m) for y in count(year + 1) for m in months)
-    return catMaybes(fromGregorianValid(y, m, d) for y, m in first :: later for d in days)
+    return catMaybes(
+        fromGregorianValid(y, m, d) for y, m in first :: later for d in days
+    )
 
 
 case def nextMatch:
@@ -115,7 +141,8 @@ case def nextMatch:
     type(cs: CronSchedule, now: UTCTime) -> Maybe[UTCTime]
     type(cs: CronSchedule, now: datetime) -> Maybe[datetime]
     case(cs, now `isinstance` datetime) = nextMatch(cs, _clock(now)).__fmap__(t => (
-        datetime(*toGregorian(t.utctDay), tzinfo=now.tzinfo) + timedelta(seconds=int(t.utctDayTime.seconds()))
+        datetime(*toGregorian(t.utctDay), tzinfo=now.tzinfo)
+        + timedelta(seconds=int(t.utctDayTime.seconds()))
     ))
     case(cs, now if _eitherDay(cs)):
         found = catMaybes([
@@ -127,7 +154,9 @@ case def nextMatch:
         minutes, hours, days, months, weekdays = _expand(cs)
         # (there's a leap year sooner or later)
         if not (minutes and hours and weekdays and any(
-            fromGregorianValid(2000, m, d) `isinstance` Just for m in months for d in days[:1]
+            fromGregorianValid(2000, m, d) `isinstance` Just
+            for m in months
+            for d in days[:1]
         )):
             return nothing
         times = [secondsToDiffTime(h * 3600 + m * 60) for h in hours for m in minutes]

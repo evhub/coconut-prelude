@@ -72,7 +72,9 @@ ts: These_[int, str][] = [This(1), That("a"), These(2, "b")]
 
 
 def test_these_eliminators() -> None:
-    assert [these(str, str.upper, (x, y) => f"{x}{y}", t) for t in ts] == ["1", "A", "2b"]
+    assert [these(str, str.upper, (x, y) => f"{x}{y}", t) for t in ts] == [
+        "1", "A", "2b"
+    ]
     assert [fromThese(0, "", t) for t in ts] == [(1, ""), (0, "a"), (2, "b")]
     assert mergeThese((+), These(1, 2)) == 3
     assert mergeThese((+), That(5)) == 5
@@ -81,7 +83,9 @@ def test_these_eliminators() -> None:
 
 def test_these_instances() -> None:
     assert [fmap((.upper()), t) for t in ts] == [This(1), That("A"), These(2, "B")]
-    assert [bimap((.+1), (.upper()), t) for t in ts] == [This(2), That("A"), These(3, "B")]
+    assert [bimap((.+1), (.upper()), t) for t in ts] == [
+        This(2), That("A"), These(3, "B")
+    ]
     assert [toList(t) for t in ts] == [[], ["a"], ["b"]]
     assert sum(These(1, 2)) == 2
     assert [biList(t) for t in ts] == [[1], ["a"], [2, "b"]]
@@ -116,7 +120,9 @@ def test_these_semigroup_and_monad() -> None:
 def test_these_partitions_and_distribution() -> None:
     assert partitionThese(ts) == ([1], ["a"], [(2, "b")])
     assert partitionHereThere(iter(ts)) == ([1, 2], ["a", "b"])
-    assert partitionEithersNE([Left(1), Right("a"), Left(2)]) == These(NonEmpty(1, [2]), NonEmpty("a", []))
+    assert partitionEithersNE([Left(1), Right("a"), Left(2)]) == These(
+        NonEmpty(1, [2]), NonEmpty("a", [])
+    )
     assert partitionEithersNE([Right("a")]) == That(NonEmpty("a", []))
     pair_heres = [This((1, 2)), That(3), These((1, 2), 3)]
     assert [undistrThesePair(distrThesePair(t)) for t in pair_heres] == pair_heres
@@ -132,7 +138,9 @@ def test_these_combinators() -> None:
     assert [justThese(t) for t in ts] == [nothing, nothing, Just((2, "b"))]
     assert [justHere(t) for t in ts] == [Just(1), nothing, Just(2)]
     assert [justThere(t) for t in ts] == [nothing, Just("a"), Just("b")]
-    assert (list(catThis(ts)), list(catThat(ts)), list(catThese(ts))) == ([1], ["a"], [(2, "b")])
+    assert (list(catThis(ts)), list(catThat(ts)), list(catThese(ts))) == (
+        [1], ["a"], [(2, "b")]
+    )
     assert (list(catHere(ts)), list(catThere(ts))) == ([1, 2], ["a", "b"])
     assert [(isThis(t), isThese(t), hasHere(t), hasThere(t)) for t in ts] == [
         (True, False, True, False),
@@ -166,20 +174,29 @@ def test_align_lists() -> None:
     assert list(lpadZip([1], [3, 4])) == [(Just(1), 3), (nothing, 4)]
     assert list(rpadZip([1, 2], [3])) == [(1, Just(3)), (2, nothing)]
     # iterators are aligned lazily, even infinite ones
-    assert align(itertools.count(), [10, 11])$[:3] |> list == [These(0, 10), These(1, 11), This(2)]
+    assert align(itertools.count(), [10, 11])$[:3] |> list == [
+        These(0, 10), These(1, 11), This(2)
+    ]
     # laws on small lists: aligning with itself is pairing, and the here and
     #  there values come back out
-    lists = [(list(range(n)), list(range(10, 10 + m))) for n, m in itertools.product(range(4), repeat=2)]
+    lists = [
+        (list(range(n)), list(range(10, 10 + m)))
+        for n, m in itertools.product(range(4), repeat=2)
+    ]
     assert all(align(xs, xs) == [These(x, x) for x in xs] for xs, _ in lists)
     assert all(partitionHereThere(align(xs, ys)) == (xs, ys) for xs, ys in lists)
-    assert all(align(ys, xs) == [swapThese(t) for t in align(xs, ys)] for xs, ys in lists)
+    assert all(
+        align(ys, xs) == [swapThese(t) for t in align(xs, ys)] for xs, ys in lists
+    )
 
 
 def test_align_other_instances() -> None:
     assert align(Just(1), nothing) == Just(This(1))
     assert align(nothing, nothing) == nothing
     assert align(Just(1), Just(2)) == Just(These(1, 2))
-    assert align({1: "a", 2: "b"}, {2: "c", 3: "d"}) == {1: This("a"), 2: These("b", "c"), 3: That("d")}
+    assert align({1: "a", 2: "b"}, {2: "c", 3: "d"}) == {
+        1: This("a"), 2: These("b", "c"), 3: That("d")
+    }
     assert salign({1: [1]}, {1: [2], 2: [3]}) == {1: [1, 2], 2: [3]}
     assert align(NonEmpty(1, [2]), NonEmpty(3, [])) == NonEmpty(These(1, 3), [This(2)])
     assert align(Seq(1), Seq(2, 3)) == Seq(These(1, 2), That(3))
@@ -188,7 +205,13 @@ def test_align_other_instances() -> None:
         These(1, 5),
         [Node(These(2, 6), [Node(That(7), [])]), Node(This(3), [Node(This(4), [])])],
     )
-    assert align(Node(1, [Node(2, []), Node(3, [Node(4, [])])]), Node(5, [Node(6, [Node(7, [])])])) == aligned
+    assert (
+        align(
+            Node(1, [Node(2, []), Node(3, [Node(4, [])])]),
+            Node(5, [Node(6, [Node(7, [])])]),
+        )
+        == aligned
+    )
     assert align((.+1), (.*2))(5) == These(6, 10)
     assert alignWith(mergeThese$((+)), [1, 2], [10]) == [11, 2]
 

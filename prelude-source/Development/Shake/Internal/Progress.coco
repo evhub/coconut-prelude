@@ -26,7 +26,11 @@ type _Input = (float; Progress)
 def _of[A](func: _Input -> A) -> Mealy[_Input, A] = Mealy.__arr__(func)
 
 
-def _scanned(func: (T.Any, T.Any) -> T.Any, start: T.Any, m: Mealy[_Input, T.Any]) -> Mealy[_Input, T.Any] =
+def _scanned(
+    func: (T.Any, T.Any) -> T.Any,
+    start: T.Any,
+    m: Mealy[_Input, T.Any],
+) -> Mealy[_Input, T.Any] =
     m.__andThen__(unfoldMealy((state, x) => _twice(func(state, x)), start))
 
 
@@ -38,12 +42,22 @@ def _with_last(start: T.Any, m: Mealy[_Input, T.Any]) -> Mealy[_Input, T.Any] =
     _scanned((def ((_, last), new) => (last, new)), (start, start), m)
 
 
-def _ratio(a: float, b: float) -> float = a / b if b else _math.nan if not a else _math.inf
+def _ratio(a: float, b: float) -> float = (
+    a / b if b else _math.nan if not a else _math.inf
+)
 
 
-def _decay(factor: float, a: Mealy[_Input, float], b: Mealy[_Input, float]) -> Mealy[_Input, float] =
+def _decay(
+    factor: float,
+    a: Mealy[_Input, float],
+    b: Mealy[_Input, float],
+) -> Mealy[_Input, float] =
     """a / b, with what's recent counting for more."""
-    _scanned(_decay_step$(factor), 0.0, liftA2((x, y) => (x, y), _with_last(0.0, a), _with_last(0.0, b)))
+    _scanned(
+        _decay_step$(factor),
+        0.0,
+        liftA2((x, y) => (x, y), _with_last(0.0, a), _with_last(0.0, b)),
+    )
 
 
 case def _decay_step:
@@ -94,7 +108,9 @@ def _prediction(done: float, todo: float, rate: float) -> (float; float) =
 predicted: Mealy[_Input, (float; float)] = liftA3(_prediction, _built, _todo, _rate)
 
 
-def _minutes(seconds: int) -> str = f"{seconds // 60}m{seconds % 60:02}s" if seconds >= 60 else f"{seconds}s"
+def _minutes(seconds: int) -> str = (
+    f"{seconds // 60}m{seconds % 60:02}s" if seconds >= 60 else f"{seconds}s"
+)
 
 
 def formatMessage(seconds: float, percent: float) -> str =
@@ -102,11 +118,19 @@ def formatMessage(seconds: float, percent: float) -> str =
     formatMessage :: Double -> Double -> String
     """
     f"{left} ({done}%)" where:
-        left = _minutes(_math.ceil(seconds)) if _math.isfinite(seconds) and seconds >= 0 else "??s"
+        left = (
+            _minutes(_math.ceil(seconds))
+            if _math.isfinite(seconds) and seconds >= 0
+            else "??s"
+        )
         done = _math.floor(percent) if 0 <= percent <= 100 else "??"
 
 
-def progressDisplay(period: float, display: str -> IO[Unit], progress: IO[Progress]) -> IO[Unit] =
+def progressDisplay(
+    period: float,
+    display: str -> IO[Unit],
+    progress: IO[Progress],
+) -> IO[Unit] =
     """
     progressDisplay :: Double -> (String -> IO ()) -> IO Progress -> IO ()
     -- for shakeProgress: displays a message every period seconds, such as
@@ -146,7 +170,10 @@ def progressTitlebar(title: str) -> IO[Unit] =
     progressTitlebar :: String -> IO ()
     -- sets the terminal's title, if there is one
     """
-    IO(() => _sys.stdout.write(f"\x1b]0;{title}\x07") if _sys.stdout.isatty() else 0) |> fmap$(_ => ())
+    (
+        IO(() => _sys.stdout.write(f"\x1b]0;{title}\x07") if _sys.stdout.isatty() else 0)
+        |> fmap$(_ => ())
+    )
 
 
 def progressSimple(progress: IO[Progress]) -> IO[Unit] =

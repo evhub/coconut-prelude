@@ -15,7 +15,13 @@ from prelude.base.types import Maybe, Just, nothing
 from prelude.System.Directory import canonicalizePath
 from prelude.System.FilePath import *  # NOQA (re-exported)
 import prelude.System.FilePath as _FilePath
-from prelude.System.FilePath import isPathSeparator, isRelative, makeRelative, takeDrive, operator </>
+from prelude.System.FilePath import (
+    isPathSeparator,
+    isRelative,
+    makeRelative,
+    takeDrive,
+    operator </>,
+)
 
 
 # On Windows, Shake's functions take and give paths with either separator:

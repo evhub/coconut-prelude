@@ -23,7 +23,19 @@ import typing as T
 from prelude.base.classes import mappend
 from prelude.base.types import Maybe, Just, nothing, maybe
 from prelude.Text.Read import readMaybe
-from prelude.Options.Applicative import Mod, Parser, ReadM, flag_, \help, idm, long, option, readerError, short, str_
+from prelude.Options.Applicative import (
+    Mod,
+    Parser,
+    ReadM,
+    flag_,
+    \help,
+    idm,
+    long,
+    option,
+    readerError,
+    short,
+    str_,
+)
 from prelude.typevars import TypeForm
 
 
@@ -72,7 +84,9 @@ data OptionSet(options: T.Mapping[OptionType, IsOption] = {}):
     -- a value for each of some options; a Monoid, in which the second value
     --  of an option wins
     """
-    def __mappend__(self, other: OptionSet) -> OptionSet = OptionSet({**self.options, **other.options})
+    def __mappend__(self, other: OptionSet) -> OptionSet = OptionSet(
+        {**self.options, **other.options}
+    )
 
     @staticmethod
     def __mempty__() -> OptionSet = OptionSet()
@@ -102,7 +116,11 @@ case def lookupOption[A]:
     case(tp, _) = tp.__defaultValue__()  # type: ignore
 
 
-def changeOption[A](tp: TypeForm[A], func: A -> IsOption, options: OptionSet) -> OptionSet =
+def changeOption[A](
+    tp: TypeForm[A],
+    func: A -> IsOption,
+    options: OptionSet,
+) -> OptionSet =
     """
     changeOption :: forall v . IsOption v => (v -> v) -> OptionSet -> OptionSet
     """
@@ -129,7 +147,9 @@ def uniqueOptionDescriptions(descriptions: Option$[]) -> T.List[Option] =
 # Parsers for the command line:
 
 
-def _names(tp: OptionType) -> Mod = long(tp.__optionName__) `mappend` help(tp.__optionHelp__)
+def _names(tp: OptionType) -> Mod = long(tp.__optionName__) `mappend` help(
+    tp.__optionHelp__
+)
 
 
 def flagCLParser(letter: Maybe[str], x: IsOption) -> Parser[T.Any] =

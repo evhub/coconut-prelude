@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4b1e81ac
+# __coconut_hash__ = 0xf3d525fe
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/UnionFind/IntMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -270,131 +270,133 @@ def fresh(supply: PointSupply[_coconut_typevar_A_2], x: _coconut_typevar_A_2) ->
     -- with another point, which has a descriptor
     """  #47 (line in Coconut source)
     return (  #48 (line in Coconut source)
-        PointSupply(supply.next + 1, _inttree.insert(supply.next, _Info(0, x), supply.links)),  #49 (line in Coconut source)
-        Point(supply.next))  #50 (line in Coconut source)
+        PointSupply(  #49 (line in Coconut source)
+            supply.next + 1, _inttree.insert(supply.next, _Info(0, x), supply.links)),  #50 (line in Coconut source)
+        Point(supply.next))  #52 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fresh)  #43 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #54 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #56 (line in Coconut source)
 
-def freshes(supply: PointSupply[_coconut_typevar_A_3], xs: _coconut.typing.Iterable[_coconut_typevar_A_3]) -> (_coconut.typing.Tuple[PointSupply[_coconut_typevar_A_3], T.List[Point[_coconut_typevar_A_3]]]):  #54 (line in Coconut source)
+def freshes(supply: PointSupply[_coconut_typevar_A_3], xs: _coconut.typing.Iterable[_coconut_typevar_A_3]) -> (_coconut.typing.Tuple[PointSupply[_coconut_typevar_A_3], T.List[Point[_coconut_typevar_A_3]]]):  #56 (line in Coconut source)
     """
     -- with a point for each of these (an addition of the prelude)
-    """  #57 (line in Coconut source)
-    supplies = (list)(scan(lambda so_far, x: fresh(so_far, x)[0], xs, supply))  #58 (line in Coconut source)
-    return (supplies[-1], [Point(before.next) for before in supplies[:-1]])  #59 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    supplies = (list)(scan(lambda so_far, x: fresh(so_far, x)[0], xs, supply))  #60 (line in Coconut source)
+    return (supplies[-1], [Point(before.next) for before in supplies[:-1]])  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(freshes)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(freshes)  #56 (line in Coconut source)
 
 
-@_coconut_tco  #62 (line in Coconut source)
-def _find(supply: PointSupply[T.Any], number: int) -> (_coconut.typing.Tuple[int, _Info]):  #62 (line in Coconut source)
-    while True:  #62 (line in Coconut source)
-        _coconut_case_match_to_0 = _inttree.lookup(number, supply.links)  #63 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #64 (line in Coconut source)
-        if TYPE_CHECKING:  #64 (line in Coconut source)
-            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #64 (line in Coconut source)
-            _coconut_match_set_name_to = _coconut_sentinel  #64 (line in Coconut source)
-            to = _coconut_sentinel  #64 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, _Joined):  #64 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is _Joined and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, _Joined, '_Joined', 1)  #64 (line in Coconut source)
-            if _coconut_match_temp_0 is not None:  #64 (line in Coconut source)
-                _coconut_match_set_name_to = _coconut_match_temp_0[0]  #64 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #64 (line in Coconut source)
-        if _coconut_case_match_check_0:  #64 (line in Coconut source)
-            to = _coconut_match_set_name_to  #64 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #64 (line in Coconut source)
-            try:  #64 (line in Coconut source)
-                _coconut_tre_check_0 = _find is _coconut_recursive_func_0  #64 (line in Coconut source)
-            except _coconut.NameError:  #64 (line in Coconut source)
-                _coconut_tre_check_0 = False  #64 (line in Coconut source)
-            if _coconut_tre_check_0:  #64 (line in Coconut source)
-                (supply, number,) = (supply, to,)  #64 (line in Coconut source)
-                continue  #64 (line in Coconut source)
-            else:  #64 (line in Coconut source)
-                return _coconut_tail_call_of(_find)(supply, to)  #64 (line in Coconut source)
+@_coconut_tco  #64 (line in Coconut source)
+def _find(supply: PointSupply[T.Any], number: int) -> (_coconut.typing.Tuple[int, _Info]):  #64 (line in Coconut source)
+    while True:  #64 (line in Coconut source)
+        _coconut_case_match_to_0 = _inttree.lookup(number, supply.links)  #65 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #66 (line in Coconut source)
+        if TYPE_CHECKING:  #66 (line in Coconut source)
+            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #66 (line in Coconut source)
+            _coconut_match_set_name_to = _coconut_sentinel  #66 (line in Coconut source)
+            to = _coconut_sentinel  #66 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, _Joined):  #66 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is _Joined and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, _Joined, '_Joined', 1)  #66 (line in Coconut source)
+            if _coconut_match_temp_0 is not None:  #66 (line in Coconut source)
+                _coconut_match_set_name_to = _coconut_match_temp_0[0]  #66 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #66 (line in Coconut source)
+        if _coconut_case_match_check_0:  #66 (line in Coconut source)
+            to = _coconut_match_set_name_to  #66 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #66 (line in Coconut source)
+            try:  #66 (line in Coconut source)
+                _coconut_tre_check_0 = _find is _coconut_recursive_func_0  #66 (line in Coconut source)
+            except _coconut.NameError:  #66 (line in Coconut source)
+                _coconut_tre_check_0 = False  #66 (line in Coconut source)
+            if _coconut_tre_check_0:  #66 (line in Coconut source)
+                (supply, number,) = (supply, to,)  #66 (line in Coconut source)
+                continue  #66 (line in Coconut source)
+            else:  #66 (line in Coconut source)
+                return _coconut_tail_call_of(_find)(supply, to)  #66 (line in Coconut source)
 
-        if TYPE_CHECKING:  #65 (line in Coconut source)
-            info = _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #65 (line in Coconut source)
-            try: assert not _coconut.isinstance(_coconut_case_match_to_0, _Joined)  #65 (line in Coconut source)
-            finally: pass  #65 (line in Coconut source)
-        info = _coconut_case_match_to_0  #65 (line in Coconut source)
-        return (number, info)  #65 (line in Coconut source)
-        return None  #62 (line in Coconut source)
-
-
-_coconut_recursive_func_0 = _find  #62 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_find)  #62 (line in Coconut source)
+        if TYPE_CHECKING:  #67 (line in Coconut source)
+            info = _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #67 (line in Coconut source)
+            try: assert not _coconut.isinstance(_coconut_case_match_to_0, _Joined)  #67 (line in Coconut source)
+            finally: pass  #67 (line in Coconut source)
+        info = _coconut_case_match_to_0  #67 (line in Coconut source)
+        return (number, info)  #67 (line in Coconut source)
+        return None  #64 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #68 (line in Coconut source)
+_coconut_recursive_func_0 = _find  #64 (line in Coconut source)
 
-def repr(supply: PointSupply[_coconut_typevar_A_4], point: Point[_coconut_typevar_A_4]) -> Point[_coconut_typevar_A_4]:  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_find)  #64 (line in Coconut source)
+
+
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #70 (line in Coconut source)
+
+def repr(supply: PointSupply[_coconut_typevar_A_4], point: Point[_coconut_typevar_A_4]) -> Point[_coconut_typevar_A_4]:  #70 (line in Coconut source)
     """
     repr :: PointSupply a -> Point a -> Point a
     -- the same point for everything that's in the set
-    """  #72 (line in Coconut source)
-    return Point(_find(supply, point.number)[0])  #73 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    return Point(_find(supply, point.number)[0])  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(repr)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(repr)  #70 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #76 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #78 (line in Coconut source)
 
-def descriptor(supply: PointSupply[_coconut_typevar_A_5], point: Point[_coconut_typevar_A_5]) -> _coconut_typevar_A_5:  #76 (line in Coconut source)
+def descriptor(supply: PointSupply[_coconut_typevar_A_5], point: Point[_coconut_typevar_A_5]) -> _coconut_typevar_A_5:  #78 (line in Coconut source)
     """
     descriptor :: PointSupply a -> Point a -> a
-    """  #79 (line in Coconut source)
-    return _find(supply, point.number)[1].descriptor  #80 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return _find(supply, point.number)[1].descriptor  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(descriptor)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(descriptor)  #78 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #83 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #85 (line in Coconut source)
 
-def equivalent(supply: PointSupply[_coconut_typevar_A_6], p1: Point[_coconut_typevar_A_6], p2: Point[_coconut_typevar_A_6]) -> bool:  #83 (line in Coconut source)
+def equivalent(supply: PointSupply[_coconut_typevar_A_6], p1: Point[_coconut_typevar_A_6], p2: Point[_coconut_typevar_A_6]) -> bool:  #85 (line in Coconut source)
     """
     equivalent :: PointSupply a -> Point a -> Point a -> Bool
-    """  #86 (line in Coconut source)
-    return repr(supply, p1) == repr(supply, p2)  #87 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    return repr(supply, p1) == repr(supply, p2)  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(equivalent)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(equivalent)  #85 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #90 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #92 (line in Coconut source)
 
-def union(supply: PointSupply[_coconut_typevar_A_7], p1: Point[_coconut_typevar_A_7], p2: Point[_coconut_typevar_A_7]) -> PointSupply[_coconut_typevar_A_7]:  #90 (line in Coconut source)
+def union(supply: PointSupply[_coconut_typevar_A_7], p1: Point[_coconut_typevar_A_7], p2: Point[_coconut_typevar_A_7]) -> PointSupply[_coconut_typevar_A_7]:  #92 (line in Coconut source)
     """
     union :: PointSupply a -> Point a -> Point a -> PointSupply a
     -- with their sets joined, and the second one's descriptor
-    """  #94 (line in Coconut source)
-    a, x = _find(supply, p1.number)  #95 (line in Coconut source)
-    b, y = _find(supply, p2.number)  #96 (line in Coconut source)
-    if a == b:  #97 (line in Coconut source)
-        return supply  #98 (line in Coconut source)
-    smaller, larger = (b, a) if x.rank > y.rank else (a, b)  #99 (line in Coconut source)
-    info = _Info(max(x.rank, y.rank) + (x.rank == y.rank), y.descriptor)  #100 (line in Coconut source)
-    links = _inttree.insert(larger, info, _inttree.insert(smaller, _Joined(larger), supply.links))  #101 (line in Coconut source)
-    return PointSupply(supply.next, links)  #102 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    a, x = _find(supply, p1.number)  #97 (line in Coconut source)
+    b, y = _find(supply, p2.number)  #98 (line in Coconut source)
+    if a == b:  #99 (line in Coconut source)
+        return supply  #100 (line in Coconut source)
+    smaller, larger = (b, a) if x.rank > y.rank else (a, b)  #101 (line in Coconut source)
+    info = _Info(max(x.rank, y.rank) + (x.rank == y.rank), y.descriptor)  #102 (line in Coconut source)
+    links = _inttree.insert(  #103 (line in Coconut source)
+        larger, info, _inttree.insert(smaller, _Joined(larger), supply.links))  #104 (line in Coconut source)
+    return PointSupply(supply.next, links)  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #92 (line in Coconut source)
 
 
-__all__ = [  #105 (line in Coconut source)
-    "PointSupply",  #106 (line in Coconut source)
-    "Point",  #107 (line in Coconut source)
-    "newPointSupply",  #108 (line in Coconut source)
-    "fresh",  #109 (line in Coconut source)
-    "freshes",  #110 (line in Coconut source)
-    "repr",  #111 (line in Coconut source)
-    "descriptor",  #112 (line in Coconut source)
-    "union",  #113 (line in Coconut source)
-    "equivalent"]  #114 (line in Coconut source)
+__all__ = [  #109 (line in Coconut source)
+    "PointSupply",  #110 (line in Coconut source)
+    "Point",  #111 (line in Coconut source)
+    "newPointSupply",  #112 (line in Coconut source)
+    "fresh",  #113 (line in Coconut source)
+    "freshes",  #114 (line in Coconut source)
+    "repr",  #115 (line in Coconut source)
+    "descriptor",  #116 (line in Coconut source)
+    "union",  #117 (line in Coconut source)
+    "equivalent"]  #118 (line in Coconut source)

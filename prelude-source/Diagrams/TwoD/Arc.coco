@@ -34,7 +34,9 @@ def _curve(start: float, sweep: float) -> Segment:
     k = 4 / 3 * _math.tan(sweep / 4)
     c0, s0 = _math.cos(start), _math.sin(start)
     c1, s1 = _math.cos(start + sweep), _math.sin(start + sweep)
-    return bezier3(V2(-k * s0, k * c0), V2(c1 - c0 + k * s1, s1 - s0 - k * c1), V2(c1 - c0, s1 - s0))
+    return bezier3(
+        V2(-k * s0, k * c0), V2(c1 - c0 + k * s1, s1 - s0 - k * c1), V2(c1 - c0, s1 - s0)
+    )
 
 
 def _curves(start: float, sweep: float) -> T.List[Segment]:
@@ -81,7 +83,9 @@ def arc_(r: float, start: Direction, sweep: Angle) -> QDiagram =
     trailLike(scale(abs(r), arcT(start, sweep)) `at` P(fromDirection(start) * abs(r)))
 
 
-def _between(start: Direction, end: Direction) -> Angle = normalizeAngle(_get_theta(end) - _get_theta(start))
+def _between(start: Direction, end: Direction) -> Angle = normalizeAngle(
+    _get_theta(end) - _get_theta(start)
+)
 
 
 def arcCCW(start: Direction, end: Direction) -> QDiagram =
@@ -107,7 +111,9 @@ def wedge(r: float, start: Direction, sweep: Angle) -> QDiagram:
     """
     out = fromDirection(start) * r
     return trailLike(glueTrail(
-        trailFromOffsets([out]) <> scale(r, arcT(start, sweep)) <> trailFromOffsets([-rotate(sweep, out)])
+        trailFromOffsets([out])
+        <> scale(r, arcT(start, sweep))
+        <> trailFromOffsets([-rotate(sweep, out)])
     ) `at` origin)
 
 
@@ -119,7 +125,9 @@ def arcBetween(p: Point, q: Point, height: float) -> QDiagram:
     """
     v = q.unP - p.unP
     h, d = abs(height), _math.hypot(v.x, v.y)
-    to_place = translation(p.unP).__mappend__(Transformation(v.x / d, -v.y / d, v.y / d, v.x / d, 0, 0))
+    to_place = translation(p.unP).__mappend__(
+        Transformation(v.x / d, -v.y / d, v.y / d, v.x / d, 0, 0)
+    )
     if h < 0.00001:
         return transform(to_place, fromOffsets([V2(d, 0)]))
     half = _math.acos((d * d - 4 * h * h) / (d * d + 4 * h * h))
@@ -148,4 +156,14 @@ def annularWedge(outer: float, inner: float, start: Direction, sweep: Angle) -> 
     ) `at` P(out * inner))
 
 
-__all__ = ["arc", "arc_", "arcT", "arcCCW", "arcCW", "bezierFromSweep", "wedge", "arcBetween", "annularWedge"]
+__all__ = [
+    "arc",
+    "arc_",
+    "arcT",
+    "arcCCW",
+    "arcCW",
+    "bezierFromSweep",
+    "wedge",
+    "arcBetween",
+    "annularWedge",
+]

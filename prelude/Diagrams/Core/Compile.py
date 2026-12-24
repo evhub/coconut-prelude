@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x61a0b46d
+# __coconut_hash__ = 0xa859de23
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Compile.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -131,9 +131,10 @@ def _drawn(globalUnit: float, normalUnit: float, d: QDiagram) -> RTree:  #33 (li
             if _coconut.isinstance(x, DelayedLeaf):  #38 (line in Coconut source)
                 make = _coconut.fields_of(DelayedLeaf)(x)[0]  #38 (line in Coconut source)
                 return Node(  #38 (line in Coconut source)
-                    REmpty(), [_drawn(globalUnit, normalUnit, make(_down(done), globalUnit, normalUnit)),])  #39 (line in Coconut source)
-            prim = x  #41 (line in Coconut source)
-            return Node(RPrim(transform(_down(done).transformation, prim)), [])  #41 (line in Coconut source)
+                    REmpty(),  #39 (line in Coconut source)
+                    [_drawn(globalUnit, normalUnit, make(_down(done), globalUnit, normalUnit)),])  #40 (line in Coconut source)
+            prim = x  #42 (line in Coconut source)
+            return Node(RPrim(transform(_down(done).transformation, prim)), [])  #42 (line in Coconut source)
 
     else:  #36 (line in Coconut source)
         @_coconut_tco  #36 (line in Coconut source)
@@ -159,21 +160,22 @@ def _drawn(globalUnit: float, normalUnit: float, d: QDiagram) -> RTree:  #33 (li
                     make = _coconut_match_set_name_make  #38 (line in Coconut source)
 
                     return _coconut_tail_call_of(Node)(  #38 (line in Coconut source)
-                        REmpty(), [_drawn(globalUnit, normalUnit, make(_down(done), globalUnit, normalUnit)),])  #39 (line in Coconut source)
+                        REmpty(),  #39 (line in Coconut source)
+                        [_drawn(globalUnit, normalUnit, make(_down(done), globalUnit, normalUnit)),])  #40 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #41 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("done" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("prim" in _coconut_match_kwargs)):  #41 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("done")  #41 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("prim")  #41 (line in Coconut source)
-                    _coconut_match_set_name_done = _coconut_match_temp_2  #41 (line in Coconut source)
-                    _coconut_match_set_name_prim = _coconut_match_temp_3  #41 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #41 (line in Coconut source)
-                        _coconut_match_check_0 = True  #41 (line in Coconut source)
-                if _coconut_match_check_0:  #41 (line in Coconut source)
-                    done = _coconut_match_set_name_done  #41 (line in Coconut source)
-                    prim = _coconut_match_set_name_prim  #41 (line in Coconut source)
+            if not _coconut_match_check_0:  #42 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("done" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("prim" in _coconut_match_kwargs)):  #42 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("done")  #42 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("prim")  #42 (line in Coconut source)
+                    _coconut_match_set_name_done = _coconut_match_temp_2  #42 (line in Coconut source)
+                    _coconut_match_set_name_prim = _coconut_match_temp_3  #42 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #42 (line in Coconut source)
+                        _coconut_match_check_0 = True  #42 (line in Coconut source)
+                if _coconut_match_check_0:  #42 (line in Coconut source)
+                    done = _coconut_match_set_name_done  #42 (line in Coconut source)
+                    prim = _coconut_match_set_name_prim  #42 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Node)(RPrim(transform(_down(done).transformation, prim)), [])  #41 (line in Coconut source)
+                    return _coconut_tail_call_of(Node)(RPrim(transform(_down(done).transformation, prim)), [])  #42 (line in Coconut source)
 
 
             if _coconut_match_check_0 is False:  #36 (line in Coconut source)
@@ -182,62 +184,62 @@ def _drawn(globalUnit: float, normalUnit: float, d: QDiagram) -> RTree:  #33 (li
 
 
 
-    @_coconut_tco  #43 (line in Coconut source)
-    def styled(above: DownAnnots, own: DownAnnots, tree: RTree) -> RTree:  #43 (line in Coconut source)
-        if not own.style.attributes:  #44 (line in Coconut source)
-            return tree  #45 (line in Coconut source)
-        style = own.style.__transform__(_down(above).transformation)  #46 (line in Coconut source)
-        return _coconut_tail_call_of(Node)(RStyle(unmeasureAttrs(globalUnit, normalUnit, style)), [tree,])  #47 (line in Coconut source)
+    @_coconut_tco  #44 (line in Coconut source)
+    def styled(above: DownAnnots, own: DownAnnots, tree: RTree) -> RTree:  #44 (line in Coconut source)
+        if not own.style.attributes:  #45 (line in Coconut source)
+            return tree  #46 (line in Coconut source)
+        style = own.style.__transform__(_down(above).transformation)  #47 (line in Coconut source)
+        return _coconut_tail_call_of(Node)(RStyle(unmeasureAttrs(globalUnit, normalUnit, style)), [tree,])  #48 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(styled, None, lambda: {"DownAnnots": lambda: DownAnnots, "RTree": lambda: RTree})  #43 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(styled, None, lambda: {"DownAnnots": lambda: DownAnnots, "RTree": lambda: RTree})  #44 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(fromMaybe)(_nothing_there, _folded(  #49 (line in Coconut source)
-        drawn_leaf,  #50 (line in Coconut source)
-        _nothing_there,  #51 (line in Coconut source)
-        lambda trees: Node(REmpty(), list(trees)),  #52 (line in Coconut source)
-        styled,  #53 (line in Coconut source)
-        lambda _, annotation, tree: Node(RAnnot(annotation), [tree,]),  #54 (line in Coconut source)
-        d.tree))  #55 (line in Coconut source)
+    return _coconut_tail_call_of(fromMaybe)(_nothing_there, _folded(  #50 (line in Coconut source)
+        drawn_leaf,  #51 (line in Coconut source)
+        _nothing_there,  #52 (line in Coconut source)
+        lambda trees: Node(REmpty(), list(trees)),  #53 (line in Coconut source)
+        styled,  #54 (line in Coconut source)
+        lambda _, annotation, tree: Node(RAnnot(annotation), [tree,]),  #55 (line in Coconut source)
+        d.tree))  #56 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_drawn)  #33 (line in Coconut source)
 
 
-@_coconut_tco  #59 (line in Coconut source)
-def toRTree(globalToOutput: Transformation, d: QDiagram) -> RTree:  #59 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def toRTree(globalToOutput: Transformation, d: QDiagram) -> RTree:  #60 (line in Coconut source)
     """
     toRTree :: Transformation v n -> QDiagram b v n m -> RTree b v n Annotation
     -- where d has already been transformed from its own units to the output's
-    """  #63 (line in Coconut source)
-    _coconut_where_dims_0 = size(d)  #65 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    _coconut_where_dims_0 = size(d)  #66 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_drawn)(avgScale(globalToOutput), _math.sqrt(_coconut_where_dims_0.x * _coconut_where_dims_0.y), d)  #64 (line in Coconut source)
+    return _coconut_tail_call_of(_drawn)(avgScale(globalToOutput), _math.sqrt(_coconut_where_dims_0.x * _coconut_where_dims_0.y), d)  #65 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toRTree)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toRTree)  #60 (line in Coconut source)
 
 
-def renderDiaT(backend: Backend, options: T.Any, d: QDiagram) -> (_coconut.typing.Tuple[Transformation, T.Any]):  #68 (line in Coconut source)
+def renderDiaT(backend: Backend, options: T.Any, d: QDiagram) -> (_coconut.typing.Tuple[Transformation, T.Any]):  #69 (line in Coconut source)
     """
     renderDiaT :: Backend b v n => b -> Options b v n -> QDiagram b v n m -> (Transformation v n, Result b v n)
     -- along with how it was transformed, to find what's at some place in the output
-    """  #72 (line in Coconut source)
-    adjusted, t, d2 = backend.__adjustDia__(options, d)  #73 (line in Coconut source)
-    return (t, backend.__renderRTree__(adjusted, toRTree(t, d2)))  #74 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    adjusted, t, d2 = backend.__adjustDia__(options, d)  #74 (line in Coconut source)
+    return (t, backend.__renderRTree__(adjusted, toRTree(t, d2)))  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderDiaT)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderDiaT)  #69 (line in Coconut source)
 
 
-def renderDia(backend: Backend, options: T.Any, d: QDiagram) -> T.Any:  #77 (line in Coconut source)
+def renderDia(backend: Backend, options: T.Any, d: QDiagram) -> T.Any:  #78 (line in Coconut source)
     """
     renderDia :: Backend b v n => b -> Options b v n -> QDiagram b v n m -> Result b v n
-    """  #80 (line in Coconut source)
-    return renderDiaT(backend, options, d)[1]  #81 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return renderDiaT(backend, options, d)[1]  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderDia)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderDia)  #78 (line in Coconut source)
 
 
-__all__ = ["toRTree", "renderDiaT", "renderDia"]  #84 (line in Coconut source)
+__all__ = ["toRTree", "renderDiaT", "renderDia"]  #85 (line in Coconut source)

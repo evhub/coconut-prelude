@@ -54,7 +54,9 @@ data Regular[M](getRegular: M) from Wrapper:
 
     def __actedOnBy__(self, m: M) -> Regular[M] = Regular(mappend(m, self.getRegular))
 
-    def __difference__(self, other: Regular[M]) -> M = mappend(self.getRegular, T.cast(T.Any, inv(other.getRegular)))
+    def __difference__(self, other: Regular[M]) -> M = mappend(
+        self.getRegular, T.cast(T.Any, inv(other.getRegular))
+    )
 
 
 data Conjugate[M](getConjugate: M) from Wrapper:

@@ -72,9 +72,22 @@ from prelude.Options.Applicative import (
     some,
     optional,
 )
-from prelude.Options.Applicative.BashCompletion import bashCompletionScript, fishCompletionScript, zshCompletionScript
+from prelude.Options.Applicative.BashCompletion import (
+    bashCompletionScript,
+    fishCompletionScript,
+    zshCompletionScript,
+)
 from prelude.Options.Applicative.Builder.Completer import requote
-from prelude.Options.Applicative.Help import annotate, bold, pretty, stringChunk, vsep, chunked, isEmpty, noChunk
+from prelude.Options.Applicative.Help import (
+    annotate,
+    bold,
+    pretty,
+    stringChunk,
+    vsep,
+    chunked,
+    isEmpty,
+    noChunk,
+)
 from prelude.Options.Applicative.Help.Core import briefDesc, footerHelp
 from prelude.Options.Applicative.Help.Chunk import extractChunk
 from prelude.Options.Applicative.Help.Levenshtein import editDistance
@@ -82,7 +95,11 @@ from prelude.Options.Applicative.NonEmpty import some1
 from prelude.System.Exit import ExitSuccess
 
 
-def run(parser_info: T.Any, args: str$[], parser_prefs: ParserPrefs = defaultPrefs) -> T.Any:
+def run(
+    parser_info: T.Any,
+    args: str$[],
+    parser_prefs: ParserPrefs = defaultPrefs,
+) -> T.Any:
     """The result, or the text of the failure."""
     match execParserPure(parser_prefs, parser_info, args):
         case Success(x):
@@ -93,22 +110,31 @@ def run(parser_info: T.Any, args: str$[], parser_prefs: ParserPrefs = defaultPre
             return unIO(completion.execCompletion("prog")).splitlines()
 
 
-def number(name: str, text: str) -> T.Any = option(auto, long(name) <> metavar("INT") <> \help(text))
+def number(name: str, text: str) -> T.Any = option(
+    auto, long(name) <> metavar("INT") <> \help(text)
+)
 
 
-def commands(*names: str) -> T.Any = subparser(mconcat([command(name, info(pure(name))) for name in names]))
+def commands(*names: str) -> T.Any = subparser(
+    mconcat([command(name, info(pure(name))) for name in names])
+)
 
 
 add = info(
     liftA2(
-        (name, force) => (name, force), strArgument(metavar("NAME")), switch(long("force") <> \help("Overwrite it"))
+        (name, force) => (name, force),
+        strArgument(metavar("NAME")),
+        switch(long("force") <> \help("Overwrite it")),
     ),
     progDesc("Add a thing"),
 )
 cli = info(
     liftA2(
         (cmd, verbose) => (cmd, verbose),
-        hsubparser(command("add", add) <> command("remove", info(strArgument(), progDesc("Remove a thing")))),
+        hsubparser(
+            command("add", add)
+            <> command("remove", info(strArgument(), progDesc("Remove a thing")))
+        ),
         switch(long("verbose") <> short("v") <> \help("Say more")),
     )
     <**> helper
@@ -119,7 +145,11 @@ def test_help_is_wrapped() -> None:
     described = option(auto, long("size") <> short("s") <> metavar("A_LONG_METAVARIABLE") <> value(0) <> \help(
         "This is a long description of an option, which   goes on for a few lines"
     ))
-    text = run(info(described <**> helper, progDesc("Also wrapped, " * 5)), ["-h"], prefs(columns(50)))
+    text = run(
+        info(described <**> helper, progDesc("Also wrapped, " * 5)),
+        ["-h"],
+        prefs(columns(50)),
+    )
     assert text == """\
 Usage: prog [-s|--size A_LONG_METAVARIABLE]
 
@@ -136,7 +166,10 @@ Available options:
 
 
 def test_long_usage_hangs() -> None:
-    flags = reduce(liftA2$((x, y) => (x, y)), [switch(long(name)) for name in ("first", "second", "third", "fourth")])
+    flags = reduce(
+        liftA2$((x, y) => (x, y)),
+        [switch(long(name)) for name in ("first", "second", "third", "fourth")],
+    )
     long_name = info(hsubparser(command("a-command-with-a-long-name", info(flags))))
     assert run(long_name, ["a-command-with-a-long-name", "-h"], prefs(columns(40))).splitlines()[:4] == [
         "Usage: prog a-command-with-a-long-name",
@@ -145,17 +178,25 @@ def test_long_usage_hangs() -> None:
         "",
     ]
     aligned = run(info(flags <**> helper), ["-h"], prefs(columns(40))).splitlines()[:2]
-    assert aligned == ["Usage: prog [--first] [--second]", "            [--third] [--fourth]"]
-    hung = run(info(flags <**> helper), ["-h"], prefs(columns(40) <> briefHangPoint(5))).splitlines()[:2]
+    assert aligned == [
+        "Usage: prog [--first] [--second]", "            [--third] [--fourth]"
+    ]
+    hung = run(
+        info(flags <**> helper), ["-h"], prefs(columns(40) <> briefHangPoint(5))
+    ).splitlines()[:2]
     assert hung == ["Usage: prog", "         [--first] [--second] [--third]"]
 
 
 def test_groups() -> None:
     inner = parserOptionGroup("Inner", number("inside", "Inside"))
-    outer = parserOptionGroup("Outer", liftA2((x, y) => (x, y), number("outside", "Outside"), inner))
+    outer = parserOptionGroup(
+        "Outer", liftA2((x, y) => (x, y), number("outside", "Outside"), inner)
+    )
     more = parserOptionGroup("Outer", number("more", "More"))
     p = liftA3((x, y, z) => (x, y, z), number("main", "Main"), outer, more)
-    assert run(info(p), ["--main=1", "--outside=2", "--inside=3", "--more=4"]) == (1, (2, 3), 4)
+    assert run(info(p), ["--main=1", "--outside=2", "--inside=3", "--more=4"]) == (
+        1, (2, 3), 4
+    )
     assert run(info(p <**> helper), ["-h"]).split("\n\n", 1)[1] == """\
 Available options:
   --main INT                 Main
@@ -168,12 +209,16 @@ Outer
 - Inner
     --inside INT             Inside"""
     nested = parserOptionGroup("A", parserOptionGroup("B", number("x", "X")))
-    assert "\n\nA\n- B\n    --x INT                  X\n\nAvailable options:" in run(info(nested <**> helper), ["-h"])
+    assert "\n\nA\n- B\n    --x INT                  X\n\nAvailable options:" in run(
+        info(nested <**> helper), ["-h"]
+    )
 
 
 def test_command_groups() -> None:
     p = subparser(command("one", info(pure(1), progDesc("First")))) <|> subparser(
-        command("two", info(pure(2), progDesc("Second"))) <> commandGroup("Other commands:") <> hidden
+        command("two", info(pure(2), progDesc("Second")))
+        <> commandGroup("Other commands:")
+        <> hidden
     )
     assert run(info(p), ["two"]) == 2
     assert run(info(p <**> helper), ["-h"]) == """\
@@ -195,18 +240,42 @@ Other commands:
         (some(strOption(short("x") <> metavar("X"))), "(-x X)..."),
         (many(strOption(short("x") <> metavar("X"))), "[-x X]..."),
         (some(strArgument(metavar("X"))), "X..."),
-        (many(liftA2((x, y) => (x, y), strArgument(metavar("X")), strArgument(metavar("Y")))), "[X Y]..."),
+        (
+            many(
+                liftA2(
+                    (x, y) => (x, y),
+                    strArgument(metavar("X")),
+                    strArgument(metavar("Y")),
+                )
+            ),
+            "[X Y]...",
+        ),
         (some(flag_(1, short("a") <> short("b"))), "(-a|-b)..."),
         (some1(flag_(1, short("a"))), "(-a)..."),
-        (optional(flag_(1, short("a") <> long("aa")) <|> flag_(2, short("b"))), "[(-a|--aa) | -b]"),
-        (optional(liftA2((x, y) => (x, y), flag_(1, short("a")), optional(flag_(2, short("b"))))), "[-a [-b]]"),
+        (
+            optional(flag_(1, short("a") <> long("aa")) <|> flag_(2, short("b"))),
+            "[(-a|--aa) | -b]",
+        ),
+        (
+            optional(
+                liftA2(
+                    (x, y) => (x, y),
+                    flag_(1, short("a")),
+                    optional(flag_(2, short("b"))),
+                )
+            ),
+            "[-a [-b]]",
+        ),
         (switch(long("shown") <> style(annotate$(bold))), "[\x1b[0;1m--shown\x1b[0m]"),
         (switch(long("shown") <> style(const(pretty("anything")))), "[anything]"),
     ],
 )
 def test_usage(p: T.Any, usage: str) -> None:
     from prelude.Options.Applicative.Help import prettyString
-    assert prettyString(1.0, 80, extractChunk(briefDesc(prefs(multiSuffix("...")), p))) == usage
+    assert (
+        prettyString(1.0, 80, extractChunk(briefDesc(prefs(multiSuffix("...")), p)))
+        == usage
+    )
 
 
 def test_help_preferences() -> None:
@@ -215,7 +284,9 @@ def test_help_preferences() -> None:
         "Usage: prog (-s|--size=ARG)\n\nAvailable options:\n" +
         "  -s,--size=ARG    Size\n  -h,--help        Show this help text"
     )
-    assert "Global options:\n  -v,--verbose             Say more" in run(cli, ["add", "-h"], prefs(helpShowGlobals))
+    assert "Global options:\n  -v,--verbose             Say more" in run(
+        cli, ["add", "-h"], prefs(helpShowGlobals)
+    )
     assert "Global options:" not in run(cli, ["add", "-h"])
 
 
@@ -238,22 +309,36 @@ def test_help_for_a_command() -> None:
 
 
 def test_options_after_a_command() -> None:
-    assert run(cli, ["add", "x", "-v", "--force"]).startswith("Invalid option `--force'\n\nDid you mean this?")
+    assert run(cli, ["add", "x", "-v", "--force"]).startswith(
+        "Invalid option `--force'\n\nDid you mean this?"
+    )
     assert run(cli, ["add", "x", "--force", "-v"]) == (("x", True), True)
-    assert run(cli, ["add", "x", "-v"], prefs(noBacktrack)).startswith("Invalid option `-v'")
-    assert run(cli, ["add", "-v", "--force", "x"], prefs(subparserInline)) == (("x", True), True)
+    assert run(cli, ["add", "x", "-v"], prefs(noBacktrack)).startswith(
+        "Invalid option `-v'"
+    )
+    assert run(cli, ["add", "-v", "--force", "x"], prefs(subparserInline)) == (
+        ("x", True), True
+    )
 
 
 def test_disambiguate() -> None:
     p = info(
-        flag_(1, long("foo")) <|> flag_(2, long("bar")) <|> flag_(3, long("barn")) <|> commands("apple", "orange")
+        flag_(1, long("foo"))
+        <|> flag_(2, long("bar"))
+        <|> flag_(3, long("barn"))
+        <|> commands("apple", "orange")
     )
-    assert [run(p, [arg], prefs(disambiguate)) for arg in ["--f", "--bar", "--barn", "or"]] == [1, 2, 3, "orange"]
+    assert (
+        [run(p, [arg], prefs(disambiguate)) for arg in ["--f", "--bar", "--barn", "or"]]
+        == [1, 2, 3, "orange"]
+    )
     assert run(p, ["--ba"], prefs(disambiguate)).startswith("Invalid option `--ba'")
     assert run(p, ["--f"]).startswith("Invalid option `--f'")
     # an abbreviation has to be of only one of the commands of every subparser
     fruit = info(commands("orangutan") <|> commands("orange", "apple"))
-    assert run(fruit, ["orang"], prefs(disambiguate)).startswith("Invalid argument `orang'")
+    assert run(fruit, ["orang"], prefs(disambiguate)).startswith(
+        "Invalid argument `orang'"
+    )
     assert run(fruit, ["a"], prefs(disambiguate)) == "apple"
 
 
@@ -262,12 +347,16 @@ def test_policies() -> None:
     args = ["--foo", "x", "--fo", "y"]
     assert run(info(p), args).startswith("Invalid option `--fo'")
     assert run(info(p, noIntersperse), args) == (True, ["x", "--fo", "y"])
-    assert run(info(p, forwardOptions), ["x", "--fo", "--foo", "y"]) == (True, ["x", "--fo", "y"])
+    assert run(info(p, forwardOptions), ["x", "--fo", "--foo", "y"]) == (
+        True, ["x", "--fo", "y"]
+    )
     assert run(info(p, allPositional), args) == (False, args)
 
 
 def test_many_fills_in_whole_copies() -> None:
-    p = info(many(liftA2((a, x) => (a, x), optional(strOption(short("a"))), strArgument())))
+    p = info(
+        many(liftA2((a, x) => (a, x), optional(strOption(short("a"))), strArgument()))
+    )
     assert run(p, ["foo", "-abar", "baz"]) == [(Just("bar"), "foo"), (nothing, "baz")]
     assert len(run(p, ["foo"] * 4000)) == 4000
     assert run(info(some1(strArgument())), ["x", "y"]) == NonEmpty("x", ["y"])
@@ -281,7 +370,14 @@ def test_suggestions() -> None:
 
 
 @pytest.mark.parametrize(
-    "a, b, distance", [("", "", 0), ("", "abc", 3), ("abc", "abc", 0), ("abcd", "acbd", 1), ("kitten", "sitting", 3)]
+    "a, b, distance",
+    [
+        ("", "", 0),
+        ("", "abc", 3),
+        ("abc", "abc", 0),
+        ("abcd", "acbd", 1),
+        ("kitten", "sitting", 3),
+    ],
 )
 def test_edit_distance(a: str, b: str, distance: int) -> None:
     assert editDistance(a, b) == editDistance(b, a) == distance
@@ -290,8 +386,14 @@ def test_edit_distance(a: str, b: str, distance: int) -> None:
 def test_errors() -> None:
     aborting = info(abortOption(ErrorMsg("no!"), long("abort")) `ap_flipped` pure(1))
     assert run(aborting, ["--abort"]).startswith("no!\n\nUsage: prog [--abort]")
-    assert run(info(strOption(long("x") <> noArgError(InfoMsg("needs one")))), ["--x"]) == "needs one"
-    checked = argument((auto `bind` (x => pure(x) if x == 42 else mempty_reader)) <|> readerError("not 42"))
+    assert (
+        run(info(strOption(long("x") <> noArgError(InfoMsg("needs one")))), ["--x"])
+        == "needs one"
+    )
+    checked = argument(
+        (auto `bind` (x => pure(x) if x == 42 else mempty_reader))
+        <|> readerError("not 42")
+    )
     assert run(info(checked), ["3"]).startswith("not 42")
     assert run(info(checked), ["42"]) == 42
 
@@ -306,11 +408,17 @@ def test_results() -> None:
     result = execParserPure(defaultPrefs, cli, ["nope"])
     noted = overFailure(h => h <> footerHelp(stringChunk("See the manual.")), result)
     assert noted `isinstance` Failure
-    assert renderFailure(noted.failure, "prog")[0].endswith("COMMAND [-v|--verbose]\n\nSee the manual.")
+    assert renderFailure(noted.failure, "prog")[0].endswith(
+        "COMMAND [-v|--verbose]\n\nSee the manual."
+    )
     asked = parserFailure(defaultPrefs, cli, ShowHelpText(nothing), [])
     assert renderFailure(asked, "prog") == (run(cli, ["-h"]), ExitSuccess())
     assert renderFailure(fmap(ident, asked), "prog") == renderFailure(asked, "prog")
-    assert fmap((.+1), Success(1)) == Success(2) == (Success(1) `bind` (x => Success(x + 1)))
+    assert (
+        fmap((.+1), Success(1))
+        == Success(2)
+        == (Success(1) `bind` (x => Success(x + 1)))
+    )
     assert (result `bind` Success) == result
     assert run(fmap(.[0], add), ["x"]) == "x"
 
@@ -331,14 +439,23 @@ def test_completion() -> None:
     assert complete(cli, ["--v"]) == ["--verbose"]
     assert complete(cli, ["add", "x", "--"]) == ["--force", "--help"]
     p = info(liftA2((x, y) => (x, y), strOption(long("color") <> completeWith(["red", "green"])), many(
-        strArgument(completer(mkCompleter(word => pure_io([word + "!"]))) <> completeWith(["file"]))
+        strArgument(
+            completer(mkCompleter(word => pure_io([word + "!"])))
+            <> completeWith(["file"])
+        )
     )))
     assert complete(p, ["--color", ""]) == ["red", "green"]
     assert complete(p, ["--color", "g"]) == ["green"]
     assert complete(p, ["x", "f"]) == ["f!", "file"]
     assert complete(p, ["--", ""]) == ["!", "file"]
     # only the next positional argument is completed
-    two = info(liftA2((x, y) => (x, y), strArgument(completeWith(["one"])), strArgument(completeWith(["two"]))))
+    two = info(
+        liftA2(
+            (x, y) => (x, y),
+            strArgument(completeWith(["one"])),
+            strArgument(completeWith(["two"])),
+        )
+    )
     assert (complete(two, [""]), complete(two, ["one", ""])) == (["one"], ["two"])
     assert complete(two, ["one", "two", "three", ""]) == []
 
@@ -375,7 +492,9 @@ def test_bash_script(tmp_path: Path) -> None:
     script = bashCompletionScript(str(prog), "prog") + (
         'COMP_WORDS=(prog "a b" c); COMP_CWORD=2; _prog; printf "%s;" "${COMPREPLY[@]}"'
     )
-    done = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=True)
+    done = subprocess.run(
+        ["bash", "-c", script], capture_output=True, text=True, check=True
+    )
     assert done.stdout == (
         "--bash-completion-index 2 --bash-completion-word prog --bash-completion-word a b --bash-completion-word c;two words;"
     )
@@ -383,7 +502,13 @@ def test_bash_script(tmp_path: Path) -> None:
 
 def test_scripts() -> None:
     assert (
-        run(cli, ["--bash-completion-script", "/bin/prog"]) == bashCompletionScript("/bin/prog", "prog").splitlines()
+        run(cli, ["--bash-completion-script", "/bin/prog"])
+        == bashCompletionScript("/bin/prog", "prog").splitlines()
     )
-    assert run(cli, ["--zsh-completion-script", "/bin/prog"]) == zshCompletionScript("/bin/prog", "prog").splitlines()
-    assert "for completion in (/bin/prog $request)" in fishCompletionScript("/bin/prog", "prog")
+    assert (
+        run(cli, ["--zsh-completion-script", "/bin/prog"])
+        == zshCompletionScript("/bin/prog", "prog").splitlines()
+    )
+    assert "for completion in (/bin/prog $request)" in fishCompletionScript(
+        "/bin/prog", "prog"
+    )

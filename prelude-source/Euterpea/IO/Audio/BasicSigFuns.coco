@@ -14,7 +14,13 @@ from collections import deque as _deque
 from functools import lru_cache as _lru_cache
 
 from prelude.base.types import Just, Maybe, Unit, nothing
-from prelude.Euterpea.IO.Audio.Types import SigFun, delayed, samplesUntil, source, stateful
+from prelude.Euterpea.IO.Audio.Types import (
+    SigFun,
+    delayed,
+    samplesUntil,
+    source,
+    stateful,
+)
 
 
 def constA[A](x: A) -> SigFun[T.Any, A] = source(_ => _itertools.repeat(x))
@@ -28,7 +34,9 @@ data Table(size: int, samples: float[], normalized: bool = False):
     data Table
     -- samples of a function from 0 to 1, with one more for its end
     """
-    def __showsPrec__(self, _: int) -> str -> str = (f"Table with {self.size} entries: {list(self.samples)}"+.)
+    def __showsPrec__(self, _: int) -> str -> str = (
+        f"Table with {self.size} entries: {list(self.samples)}"+.
+    )
 
 
 def funToTable(func: float -> float, normalize: bool, size: int) -> Table:
@@ -118,7 +126,10 @@ def tableExponN(size: int, start: float, segments: (float; float)[]) -> Table =
 
 
 def _sines(partials: (float; float; float)[]) -> float -> float =
-    x => sum(strength * _math.sin(2 * _math.pi * (x * n + degrees / 360)) for n, strength, degrees in partials)
+    x => sum(
+        strength * _math.sin(2 * _math.pi * (x * n + degrees / 360))
+        for n, strength, degrees in partials
+    )
 
 
 def tableSines3(size: int, partials: (float; float; float)[]) -> Table =
@@ -158,7 +169,10 @@ def tableSinesN(size: int, strengths: float[]) -> Table =
 def _bessel(end: float) -> float -> float =
     x => _math.log(1 + sum(
         c * (x * end / 3.75) ** (2 * (i + 1))
-        for i, c in enumerate([3.5156229, 3.0899424, 1.2067492, 0.2659732, 0.0360768, 0.0045813])
+        for i,
+        c in enumerate(
+            [3.5156229, 3.0899424, 1.2067492, 0.2659732, 0.0360768, 0.0045813]
+        )
     ))
 
 
@@ -180,7 +194,9 @@ def tableBesselN(size: int, end: float) -> Table =
 # Oscillators:
 
 
-def _phases(start: float) -> SigFun[float, float] = delayed(start, rate => (phase, freq) => (phase + freq / rate) % 1)
+def _phases(start: float) -> SigFun[float, float] = delayed(
+    start, rate => (phase, freq) => (phase + freq / rate) % 1
+)
 
 
 def osc(table: Table, phase: float) -> SigFun[float, float] =
@@ -208,12 +224,20 @@ def oscFixed(freq: float) -> SigFun[T.Any, float] =
     source(rate => map(i => _math.sin(2 * _math.pi * freq * i / rate), count(2)))
 
 
-def _once(read: float -> float, table: Table, wait: float, d: float) -> SigFun[T.Any, float]:
+def _once(
+    read: float -> float,
+    table: Table,
+    wait: float,
+    d: float,
+) -> SigFun[T.Any, float]:
     def samples_at(rate: float) -> float$[]:
         first, size = samplesUntil(wait, rate), d * rate
         return _itertools.chain(
             _itertools.repeat(table.samples[0], first),
-            map(i => read((first + i - wait * rate) / size), range(samplesUntil(wait + d, rate) - first)),
+            map(
+                i => read((first + i - wait * rate) / size),
+                range(samplesUntil(wait + d, rate) - first),
+            ),
             _itertools.repeat(table.samples[table.size - 1]),
         )
 
@@ -265,7 +289,10 @@ def pluck(table: Table, freq: float, method: PluckDecayMethod) -> SigFun[T.Any, 
 
     def smoothed(state: (float[]; float)) -> (float[]; float):
         string, last = state
-        return ([this * z + before * z1 for z, z1 in zip(string, [last, *string])], string[-1])
+        return (
+            [this * z + before * z1 for z, z1 in zip(string, [last, *string])],
+            string[-1],
+        )
 
     def sounds(rate: float) -> float$[]:
         size = max(64, int(rate / freq))
@@ -339,7 +366,10 @@ def noiseWhite(seed: int) -> SigFun[T.Any, float] =
     source(_ => (x * 2 - 1 for x in _randoms(seed)))
 
 
-def _noise_at(between: (float, float, float) -> float, seed: int) -> SigFun[float, float]:
+def _noise_at(
+    between: (float, float, float) -> float,
+    seed: int,
+) -> SigFun[float, float]:
     """Noise that has as many random numbers in a second as its input is."""
 
     def run(rate: float, xs: T.Iterator[float]) -> T.Iterator[float]:
@@ -347,10 +377,16 @@ def _noise_at(between: (float, float, float) -> float, seed: int) -> SigFun[floa
 
         def step(state: (float; float; float), freq: float) -> (float; float; float):
             since, x1, x2 = state
-            return (since + 1, x1, x2) if since + 1 < rate / freq else (0, x2, next(numbers))
+            return (
+                (since + 1, x1, x2)
+                if since + 1 < rate / freq
+                else (0, x2, next(numbers))
+            )
 
         now, before = _itertools.tee(xs)
-        states = _itertools.accumulate(before, step, initial=(0, next(numbers), next(numbers)))
+        states = _itertools.accumulate(
+            before, step, initial=(0, next(numbers), next(numbers))
+        )
         return iter(map((def (freq, (since, x1, x2)) => between(x1, x2, since * freq / rate) * 2 - 1), now, states))
 
     return SigFun(run)
@@ -555,14 +591,21 @@ def envExpon(start: float, d: float, end: float) -> SigFun[T.Any, float] =
     source(rate => map(i => start * (end / start) ** (i / (rate * d)), count()))
 
 
-def _segments(between: (float, float, float) -> float, points: float[], durations: float[]) -> SigFun[T.Any, float]:
+def _segments(
+    between: (float, float, float) -> float,
+    points: float[],
+    durations: float[],
+) -> SigFun[T.Any, float]:
     """Through some points, with some seconds between them, and then staying at the last."""
 
     def samples_at(rate: float) -> float$[]:
         sizes = [d * rate for d in durations]
         starts = [*scan((+), sizes, 0.0)]
         within = flatten(
-            (between(y1, y2, (i - start) / size) for i in range(samplesUntil(start, 1), samplesUntil(start + size, 1)))
+            (
+                between(y1, y2, (i - start) / size)
+                for i in range(samplesUntil(start, 1), samplesUntil(start + size, 1))
+            )
             for y1, y2, start, size in zip(points, points[1:], starts, sizes) if size > 0
         )
         return _itertools.chain(within, _itertools.repeat(points[-1]))
@@ -583,7 +626,11 @@ def envExponSeg(points: float[], durations: float[]) -> SigFun[T.Any, float] =
     """
     envExponSeg :: Clock p => [Double] -> [Double] -> Signal p () Double
     """
-    _segments((y1, y2, x) => y1 * (y2 / y1) ** x, [max(0.001, points[0]), *points[1:]], durations)
+    _segments(
+        (y1, y2, x) => y1 * (y2 / y1) ** x,
+        [max(0.001, points[0]), *points[1:]],
+        durations,
+    )
 
 
 def envASR(rise: float, d: float, decay: float) -> SigFun[T.Any, float] =
@@ -594,7 +641,14 @@ def envASR(rise: float, d: float, decay: float) -> SigFun[T.Any, float] =
     envLineSeg([0, 1, 1, 0], [rise, d - rise - decay, decay])
 
 
-def envCSEnvlpx(rise: float, d: float, decay: float, table: Table, steady: float, end: float) -> SigFun[T.Any, float]:
+def envCSEnvlpx(
+    rise: float,
+    d: float,
+    decay: float,
+    table: Table,
+    steady: float,
+    end: float,
+) -> SigFun[T.Any, float]:
     """
     envCSEnvlpx :: Clock p => Double -> Double -> Double -> Table -> Double -> Double -> Signal p () Double
     -- goes up as the table does, changes by a factor until it's time to
@@ -605,7 +659,11 @@ def envCSEnvlpx(rise: float, d: float, decay: float, table: Table, steady: float
     def samples_at(rate: float) -> float$[]:
         rising = samplesUntil(rise, rate)
         staying = max(samplesUntil(d - decay, rate) - rising, 0)
-        top = read(min((rising - 1) / (rise * rate + 0.5), 1)) if rising else table.samples[0]
+        top = (
+            read(min((rising - 1) / (rise * rate + 0.5), 1))
+            if rising
+            else table.samples[0]
+        )
         step1 = steady ** (1 / ((d - rise - decay) * rate + 0.5))
         step2 = end ** (1 / (rate * decay))
         after = top * step1**staying
@@ -642,7 +700,9 @@ def countTime(n: int, ticks: SigFun[T.Any, Maybe[Unit]]) -> SigFun[T.Any, Maybe[
     -- one event for each n of them (a sample after it)
     """
     ticks.__andThen__(
-        delayed(0, _ => (i, event) => i % n + (event `isinstance` Just)).__fmap__(i => Just(()) if i == n else nothing)
+        delayed(0, _ => (i, event) => i % n + (event `isinstance` Just)).__fmap__(
+            i => Just(()) if i == n else nothing
+        )
     )
 
 

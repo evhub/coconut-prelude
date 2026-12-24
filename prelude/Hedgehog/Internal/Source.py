@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xef40ddb9
+# __coconut_hash__ = 0x21ae79e5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Source.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -107,7 +107,7 @@ class Span(_coconut.typing.NamedTuple("Span", [("spanFile", 'str'), ("spanStartL
     """
     data Span
     -- lines and columns count from 1, and the end column is after the end
-    """  #20 (line in Coconut source)
+    """  #26 (line in Coconut source)
 
 
     __slots__ = ()  #16 (line in Coconut source)
@@ -136,213 +136,220 @@ class Span(_coconut.typing.NamedTuple("Span", [("spanFile", 'str'), ("spanStartL
         __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('spanFile', 'spanStartLine', 'spanStartColumn', 'spanEndLine', 'spanEndColumn'))  #16 (line in Coconut source)
 
-class Declaration(_coconut.typing.NamedTuple("Declaration", [("file", 'str'), ("line", 'int'), ("source", 'T.Tuple[str, ...]')])):  #23 (line in Coconut source)
-    """A top-level declaration: which file and line it starts at, and its lines."""  #24 (line in Coconut source)
+class Declaration(_coconut.typing.NamedTuple("Declaration", [("file", 'str'), ("line", 'int'), ("source", 'T.Tuple[str, ...]')])):  #29 (line in Coconut source)
+    """A top-level declaration: which file and line it starts at, and its lines."""  #30 (line in Coconut source)
 
 
 # In compiled Coconut, each line ends with a comment that says where it's from.
-    __slots__ = ()  #23 (line in Coconut source)
-    _coconut_is_data = True  #23 (line in Coconut source)
-    __match_args__ = ('file', 'line', 'source')  #23 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #23 (line in Coconut source)
-    def __eq__(self, other):  #23 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #23 (line in Coconut source)
-    def __hash__(self):  #23 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #23 (line in Coconut source)
-    if not TYPE_CHECKING:  #23 (line in Coconut source)
-        file: str  #23 (line in Coconut source)
-        line: int  #23 (line in Coconut source)
-        source: T.Tuple[str, ...]  #23 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #23 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #23 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #23 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #23 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (file, line, source,) = _coconut.data_field_getters(3)  #23 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('file', 'line', 'source'))  #23 (line in Coconut source)
+    __slots__ = ()  #29 (line in Coconut source)
+    _coconut_is_data = True  #29 (line in Coconut source)
+    __match_args__ = ('file', 'line', 'source')  #29 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #29 (line in Coconut source)
+    def __eq__(self, other):  #29 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #29 (line in Coconut source)
+    def __hash__(self):  #29 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #29 (line in Coconut source)
+    if not TYPE_CHECKING:  #29 (line in Coconut source)
+        file: str  #29 (line in Coconut source)
+        line: int  #29 (line in Coconut source)
+        source: T.Tuple[str, ...]  #29 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #29 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #29 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #29 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #29 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #29 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (file, line, source,) = _coconut.data_field_getters(3)  #29 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #29 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('file', 'line', 'source'))  #29 (line in Coconut source)
 
-_from_coconut = _re.compile(r"\s*#\s?\d+ \(line in Coconut source\)$")  #28 (line in Coconut source)
-
-
-@memoize()  #31 (line in Coconut source)
-def _lines_of(path: str) -> T.List[str]:  #32 (line in Coconut source)
-    """A file's lines, or [] if it can't be read."""  #33 (line in Coconut source)
-    return [_from_coconut.sub("", line.rstrip("\n")) for line in _linecache.getlines(path)]  #34 (line in Coconut source)
+_from_coconut = _re.compile(r"\s*#\s?\d+ \(line in Coconut source\)$")  #34 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lines_of)  #31 (line in Coconut source)
+@memoize()  #37 (line in Coconut source)
+def _lines_of(path: str) -> T.List[str]:  #38 (line in Coconut source)
+    """A file's lines, or [] if it can't be read."""  #39 (line in Coconut source)
+    return [_from_coconut.sub("", line.rstrip("\n")) for line in _linecache.getlines(path)]  #40 (line in Coconut source)
 
 
-def _span_at(frame: _types.FrameType, line: int) -> Span:  #37 (line in Coconut source)
-    """The span of the statement at a line of frame's code, in its Coconut source if that's there."""  #38 (line in Coconut source)
-    found = _location(frame, line)  #39 (line in Coconut source)
-    file, start = (  #40 (line in Coconut source)
-        (found.srcLocFile, found.srcLocStartLine) if _os.path.exists(found.srcLocFile)  #41 (line in Coconut source)
-        else (frame.f_code.co_filename, line))  #42 (line in Coconut source)
-    lines = _lines_of(file)  #44 (line in Coconut source)
-    text = lines[start - 1] if start <= len(lines) else ""  #45 (line in Coconut source)
-    end = _statement_end(lines, start, start, 0)  #46 (line in Coconut source)
-    end_text = lines[end - 1] if end <= len(lines) else ""  #47 (line in Coconut source)
-    return Span(file, start, len(text) - len(text.lstrip()) + 1, end, len(end_text.rstrip()) + 1)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lines_of)  #37 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_span_at)  #37 (line in Coconut source)
+def _span_at(frame: _types.FrameType, line: int) -> Span:  #43 (line in Coconut source)
+    """The span of the statement at a line of frame's code, in its Coconut source if that's there."""  #44 (line in Coconut source)
+    found = _location(frame, line)  #45 (line in Coconut source)
+    file, start = (  #46 (line in Coconut source)
+        (found.srcLocFile, found.srcLocStartLine) if _os.path.exists(found.srcLocFile)  #47 (line in Coconut source)
+        else (frame.f_code.co_filename, line))  #48 (line in Coconut source)
+    lines = _lines_of(file)  #50 (line in Coconut source)
+    text = lines[start - 1] if start <= len(lines) else ""  #51 (line in Coconut source)
+    end = _statement_end(lines, start, start, 0)  #52 (line in Coconut source)
+    end_text = lines[end - 1] if end <= len(lines) else ""  #53 (line in Coconut source)
+    return Span(  #54 (line in Coconut source)
+        file, start, len(text) - len(text.lstrip()) + 1, end, len(end_text.rstrip()) + 1)  #55 (line in Coconut source)
 
 
-_strings = _re.compile(r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|#.*""")  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_span_at)  #43 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def _statement_end(lines: T.List[str], start: int, line: int, depth: int) -> int:  #54 (line in Coconut source)
-    """The line that the statement at start ends on, going by its brackets."""  #55 (line in Coconut source)
-    while True:  #54 (line in Coconut source)
-        if line > min(len(lines), start + 50):  #56 (line in Coconut source)
-            return start  #57 (line in Coconut source)
-        code = _strings.sub("", lines[line - 1])  #58 (line in Coconut source)
-        now = depth + sum(map(code.count, "([{")) - sum(map(code.count, ")]}"))  #59 (line in Coconut source)
-        if now <= 0:  #60 (line in Coconut source)
-            return line  #60 (line in Coconut source)
-        try:  #60 (line in Coconut source)
-            _coconut_tre_check_0 = _statement_end is _coconut_recursive_func_0  #60 (line in Coconut source)
-        except _coconut.NameError:  #60 (line in Coconut source)
-            _coconut_tre_check_0 = False  #60 (line in Coconut source)
-        if _coconut_tre_check_0:  #60 (line in Coconut source)
-            (lines, start, line, depth,) = (lines, start, line + 1, now,)  #60 (line in Coconut source)
-            continue  #60 (line in Coconut source)
-        else:  #60 (line in Coconut source)
-            return _coconut_tail_call_of(_statement_end)(lines, start, line + 1, now)  #60 (line in Coconut source)
-        return None  #54 (line in Coconut source)
+_strings = _re.compile(r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|#.*""")  #59 (line in Coconut source)
 
 
-_coconut_recursive_func_0 = _statement_end  #54 (line in Coconut source)
+@_coconut_tco  #62 (line in Coconut source)
+def _statement_end(lines: T.List[str], start: int, line: int, depth: int) -> int:  #62 (line in Coconut source)
+    """The line that the statement at start ends on, going by its brackets."""  #63 (line in Coconut source)
+    while True:  #62 (line in Coconut source)
+        if line > min(len(lines), start + 50):  #64 (line in Coconut source)
+            return start  #65 (line in Coconut source)
+        code = _strings.sub("", lines[line - 1])  #66 (line in Coconut source)
+        now = depth + sum(map(code.count, "([{")) - sum(map(code.count, ")]}"))  #67 (line in Coconut source)
+        if now <= 0:  #68 (line in Coconut source)
+            return line  #68 (line in Coconut source)
+        try:  #68 (line in Coconut source)
+            _coconut_tre_check_0 = _statement_end is _coconut_recursive_func_0  #68 (line in Coconut source)
+        except _coconut.NameError:  #68 (line in Coconut source)
+            _coconut_tre_check_0 = False  #68 (line in Coconut source)
+        if _coconut_tre_check_0:  #68 (line in Coconut source)
+            (lines, start, line, depth,) = (lines, start, line + 1, now,)  #68 (line in Coconut source)
+            continue  #68 (line in Coconut source)
+        else:  #68 (line in Coconut source)
+            return _coconut_tail_call_of(_statement_end)(lines, start, line + 1, now)  #68 (line in Coconut source)
+        return None  #62 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_statement_end)  #54 (line in Coconut source)
+
+_coconut_recursive_func_0 = _statement_end  #62 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_statement_end)  #62 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
-def getCaller() -> _coconut.typing.Optional[Span]:  #63 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def getCaller() -> _coconut.typing.Optional[Span]:  #71 (line in Coconut source)
     """
     getCaller :: CallStack -> Maybe Span
     -- where Hedgehog was called from
-    """  #67 (line in Coconut source)
-    frame = _calling_frame("prelude.Hedgehog", _sys._getframe(1))  #68 (line in Coconut source)
-    if frame is None:  #69 (line in Coconut source)
-        return None  #69 (line in Coconut source)
-    return _coconut_tail_call_of(_span_at)(frame, frame.f_lineno)  #69 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    frame = _calling_frame("prelude.Hedgehog", _sys._getframe(1))  #76 (line in Coconut source)
+    if frame is None:  #77 (line in Coconut source)
+        return None  #77 (line in Coconut source)
+    return _coconut_tail_call_of(_span_at)(frame, frame.f_lineno)  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getCaller)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getCaller)  #71 (line in Coconut source)
 
 
-def raisedAt(err: BaseException) -> _coconut.typing.Optional[Span]:  #72 (line in Coconut source)
-    """The line of the program, rather than of the prelude, that an exception came through first."""  #73 (line in Coconut source)
-    return next(  #74 (line in Coconut source)
-        (_span_at(tb.tb_frame, tb.tb_lineno) for tb in _traceback(err.__traceback__) if _is_program(tb.tb_frame)),  #75 (line in Coconut source)
-        None)  #76 (line in Coconut source)
+def raisedAt(err: BaseException) -> _coconut.typing.Optional[Span]:  #80 (line in Coconut source)
+    """The line of the program, rather than of the prelude, that an exception came through first."""  #81 (line in Coconut source)
+    return next((  #82 (line in Coconut source)
+            _span_at(tb.tb_frame, tb.tb_lineno)  #84 (line in Coconut source)
+            for tb in _traceback(err.__traceback__)  #85 (line in Coconut source)
+            if _is_program(tb.tb_frame)),  #86 (line in Coconut source)
+        None)  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(raisedAt)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(raisedAt)  #80 (line in Coconut source)
 
 
-def _traceback(tb: _coconut.typing.Optional[_types.TracebackType]) -> _coconut.typing.Iterable[_types.TracebackType]:  #80 (line in Coconut source)
-    return () if tb is None else _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (tb,), lambda: _traceback(tb.tb_next))))  #81 (line in Coconut source)
+def _traceback(tb: _coconut.typing.Optional[_types.TracebackType]) -> _coconut.typing.Iterable[_types.TracebackType]:  #92 (line in Coconut source)
+    return () if tb is None else _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (tb,), lambda: _traceback(tb.tb_next))))  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_traceback)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_traceback)  #92 (line in Coconut source)
 
 
-_starts = _re.compile(r"[^\W\d]|@|\\")  #84 (line in Coconut source)
+_starts = _re.compile(r"[^\W\d]|@|\\")  #96 (line in Coconut source)
 
 
-def _is_start(line: str) -> bool:  #87 (line in Coconut source)
-    return _starts.match(line) is not None  #87 (line in Coconut source)
+def _is_start(line: str) -> bool:  #99 (line in Coconut source)
+    return _starts.match(line) is not None  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_start)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_start)  #99 (line in Coconut source)
 
 
-def readDeclaration(span: Span) -> _coconut.typing.Optional[Declaration]:  #90 (line in Coconut source)
+def readDeclaration(span: Span) -> _coconut.typing.Optional[Declaration]:  #102 (line in Coconut source)
     """
     readDeclaration :: MonadIO m => FilePath -> LineNo -> m (Maybe (String, Pos String))
     -- the top-level declaration that a span is in
-    """  #94 (line in Coconut source)
-    lines = _lines_of(span.spanFile)  #95 (line in Coconut source)
-    if not span.spanEndLine <= len(lines):  #96 (line in Coconut source)
-        return None  #97 (line in Coconut source)
-    before = [i for i in range(span.spanStartLine) if _is_start(lines[i])]  #98 (line in Coconut source)
-    first = _decorated(lines, before[-1]) if before else 0  #99 (line in Coconut source)
-    after = next(  #100 (line in Coconut source)
-        (i for i in range(span.spanEndLine, len(lines)) if lines[i] and not lines[i][0].isspace()), len(lines))  #101 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    lines = _lines_of(span.spanFile)  #107 (line in Coconut source)
+    if not span.spanEndLine <= len(lines):  #108 (line in Coconut source)
+        return None  #109 (line in Coconut source)
+    before = [i for i in range(span.spanStartLine) if _is_start(lines[i])]  #110 (line in Coconut source)
+    first = _decorated(lines, before[-1]) if before else 0  #111 (line in Coconut source)
+    after = next((  #112 (line in Coconut source)
+            i  #114 (line in Coconut source)
+            for i in range(span.spanEndLine, len(lines))  #115 (line in Coconut source)
+            if lines[i] and not lines[i][0].isspace()),  #116 (line in Coconut source)
+        len(lines))  #118 (line in Coconut source)
 # (a closing bracket at the start of a line is still part of the declaration)
-    end = after + 1 if after < len(lines) and lines[after][0] in ")]}" else after  #104 (line in Coconut source)
-    return Declaration(_relative(span.spanFile), first + 1, tuple(_without_blanks(lines[first:end])))  #105 (line in Coconut source)
+    end = after + 1 if after < len(lines) and lines[after][0] in ")]}" else after  #121 (line in Coconut source)
+    return Declaration(  #122 (line in Coconut source)
+        _relative(span.spanFile), first + 1, tuple(_without_blanks(lines[first:end])))  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readDeclaration)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readDeclaration)  #102 (line in Coconut source)
 
 
-@_coconut_tco  #108 (line in Coconut source)
-def _decorated(lines: T.List[str], i: int) -> int:  #108 (line in Coconut source)
-    """The line where the decorators of what starts at line i do."""  #109 (line in Coconut source)
-    while True:  #108 (line in Coconut source)
-        if i > 0 and lines[i - 1].startswith("@"):  #110 (line in Coconut source)
-            try:  #110 (line in Coconut source)
-                _coconut_tre_check_0 = _decorated is _coconut_recursive_func_1  #110 (line in Coconut source)
-            except _coconut.NameError:  #110 (line in Coconut source)
-                _coconut_tre_check_0 = False  #110 (line in Coconut source)
-            if _coconut_tre_check_0:  #110 (line in Coconut source)
-                (lines, i,) = (lines, i - 1,)  #110 (line in Coconut source)
-                continue  #110 (line in Coconut source)
-            else:  #110 (line in Coconut source)
-                return _coconut_tail_call_of(_decorated)(lines, i - 1)  #110 (line in Coconut source)
-        return i  #110 (line in Coconut source)
-        return None  #108 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
+def _decorated(lines: T.List[str], i: int) -> int:  #127 (line in Coconut source)
+    """The line where the decorators of what starts at line i do."""  #128 (line in Coconut source)
+    while True:  #127 (line in Coconut source)
+        if i > 0 and lines[i - 1].startswith("@"):  #129 (line in Coconut source)
+            try:  #129 (line in Coconut source)
+                _coconut_tre_check_0 = _decorated is _coconut_recursive_func_1  #129 (line in Coconut source)
+            except _coconut.NameError:  #129 (line in Coconut source)
+                _coconut_tre_check_0 = False  #129 (line in Coconut source)
+            if _coconut_tre_check_0:  #129 (line in Coconut source)
+                (lines, i,) = (lines, i - 1,)  #129 (line in Coconut source)
+                continue  #129 (line in Coconut source)
+            else:  #129 (line in Coconut source)
+                return _coconut_tail_call_of(_decorated)(lines, i - 1)  #129 (line in Coconut source)
+        return i  #129 (line in Coconut source)
+        return None  #127 (line in Coconut source)
 
 
-_coconut_recursive_func_1 = _decorated  #108 (line in Coconut source)
+_coconut_recursive_func_1 = _decorated  #127 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decorated)  #108 (line in Coconut source)
-
-
-@_coconut_tco  #113 (line in Coconut source)
-def _without_blanks(lines: T.List[str]) -> T.List[str]:  #113 (line in Coconut source)
-    while True:  #113 (line in Coconut source)
-        if lines and not lines[-1].strip():  #114 (line in Coconut source)
-            try:  #114 (line in Coconut source)
-                _coconut_tre_check_0 = _without_blanks is _coconut_recursive_func_2  #114 (line in Coconut source)
-            except _coconut.NameError:  #114 (line in Coconut source)
-                _coconut_tre_check_0 = False  #114 (line in Coconut source)
-            if _coconut_tre_check_0:  #114 (line in Coconut source)
-                (lines,) = (lines[:-1],)  #114 (line in Coconut source)
-                continue  #114 (line in Coconut source)
-            else:  #114 (line in Coconut source)
-                return _coconut_tail_call_of(_without_blanks)(lines[:-1])  #114 (line in Coconut source)
-        return lines  #114 (line in Coconut source)
-        return None  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decorated)  #127 (line in Coconut source)
 
 
-_coconut_recursive_func_2 = _without_blanks  #113 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def _without_blanks(lines: T.List[str]) -> T.List[str]:  #132 (line in Coconut source)
+    while True:  #132 (line in Coconut source)
+        if lines and not lines[-1].strip():  #133 (line in Coconut source)
+            try:  #133 (line in Coconut source)
+                _coconut_tre_check_0 = _without_blanks is _coconut_recursive_func_2  #133 (line in Coconut source)
+            except _coconut.NameError:  #133 (line in Coconut source)
+                _coconut_tre_check_0 = False  #133 (line in Coconut source)
+            if _coconut_tre_check_0:  #133 (line in Coconut source)
+                (lines,) = (lines[:-1],)  #133 (line in Coconut source)
+                continue  #133 (line in Coconut source)
+            else:  #133 (line in Coconut source)
+                return _coconut_tail_call_of(_without_blanks)(lines[:-1])  #133 (line in Coconut source)
+        return lines  #133 (line in Coconut source)
+        return None  #132 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without_blanks)  #113 (line in Coconut source)
+
+_coconut_recursive_func_2 = _without_blanks  #132 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without_blanks)  #132 (line in Coconut source)
 
 
-def _relative(path: str) -> str:  #117 (line in Coconut source)
-    """The path from the current directory, if it's in there."""  #118 (line in Coconut source)
-    _coconut_where_rel_0 = _os.path.relpath(path)  #120 (line in Coconut source)
+def _relative(path: str) -> str:  #136 (line in Coconut source)
+    """The path from the current directory, if it's in there."""  #137 (line in Coconut source)
+    _coconut_where_rel_0 = _os.path.relpath(path)  #139 (line in Coconut source)
 
 
-    return _coconut_where_rel_0 if not _coconut_where_rel_0.startswith("..") else path  #119 (line in Coconut source)
+    return _coconut_where_rel_0 if not _coconut_where_rel_0.startswith("..") else path  #138 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_relative)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_relative)  #136 (line in Coconut source)
 
 
-__all__ = [  #123 (line in Coconut source)
-    "Span",  #124 (line in Coconut source)
-    "Declaration",  #125 (line in Coconut source)
-    "getCaller",  #126 (line in Coconut source)
-    "raisedAt",  #127 (line in Coconut source)
-    "readDeclaration"]  #128 (line in Coconut source)
+__all__ = [  #142 (line in Coconut source)
+    "Span",  #143 (line in Coconut source)
+    "Declaration",  #144 (line in Coconut source)
+    "getCaller",  #145 (line in Coconut source)
+    "raisedAt",  #146 (line in Coconut source)
+    "readDeclaration"]  #147 (line in Coconut source)

@@ -44,7 +44,9 @@ class PathException(Exception):
         | HasNoExtension FilePath | InvalidExtension String
     """
 
-    def __eq__(self, other: T.Any) -> bool = type(self) is type(other) and self.args == other.args
+    def __eq__(self, other: T.Any) -> bool = (
+        type(self) is type(other) and self.args == other.args
+    )
 
     def __hash__(self) -> int = hash((type(self), self.args))
 
@@ -88,7 +90,9 @@ data Path[B, T_](path: str):
 
     def __show__(self) -> str = show(str(self))
 
-    def __lt__(self, other: T.Any) -> bool = self.path < other.path if other `isinstance` Path else NotImplemented
+    def __lt__(self, other: T.Any) -> bool = (
+        self.path < other.path if other `isinstance` Path else NotImplemented
+    )
 
     def __toJSONKey__(self) -> str = str(self)
 
@@ -105,15 +109,24 @@ data Path[B, T_](path: str):
         return withText("Path", _fromJSON$(base, kind), value)
 
     @staticmethod
-    def __fromJSONKey__(key: str, base: T.Any = T.Any, kind: T.Any = T.Any) -> T.Any = _fromJSON(base, kind, key)
+    def __fromJSONKey__(
+        key: str,
+        base: T.Any = T.Any,
+        kind: T.Any = T.Any,
+    ) -> T.Any = _fromJSON(base, kind, key)
 
 
 def _fromJSON(base: T.Any, kind: T.Any, text: str) -> T.Any:
     parsers = {
-        (Abs, Dir): _abs_dir, (Rel, Dir): _rel_dir, (Abs, File): _abs_file, (Rel, File): _rel_file
+        (Abs, Dir): _abs_dir,
+        (Rel, Dir): _rel_dir,
+        (Abs, File): _abs_file,
+        (Rel, File): _rel_file,
     }
     if (base, kind) not in parsers:
-        return Left("Path: the type has to say what kind of path it is, such as Path[Abs, File]")
+        return Left(
+            "Path: the type has to say what kind of path it is, such as Path[Abs, File]"
+        )
     return either(err => Left(str(err)), Right, parsers[base, kind](text))
 
 
@@ -124,7 +137,11 @@ def _has_parent(path: str) -> bool = ".." in path.split(F.pathSeparator)
 
 
 def _single_lead(path: str) -> str =
-    F.pathSeparator + path.lstrip(F.pathSeparator) if path.startswith(F.pathSeparator) else path
+    (
+        F.pathSeparator + path.lstrip(F.pathSeparator)
+        if path.startswith(F.pathSeparator)
+        else path
+    )
 
 
 def _file(path: str) -> str = _single_lead(F.normalise(path))
@@ -253,7 +270,10 @@ def fromRelFile(path: Path[Rel, File]) -> str =
     str(path)
 
 
-def _strip_prefix[T_](directory: Path[T.Any, Dir], path: Path[T.Any, T_]) -> _Result[Path[Rel, T_]] =
+def _strip_prefix[T_](
+    directory: Path[T.Any, Dir],
+    path: Path[T.Any, T_],
+) -> _Result[Path[Rel, T_]] =
     Right(Path(path.path[len(directory.path) :])) if (
         path.path.startswith(directory.path) and path.path != directory.path
     ) else Left(NotAProperPrefix(directory.path, path.path))
@@ -269,7 +289,11 @@ def isProperPrefixOf(directory: Path[T.Any, Dir], path: Path[T.Any, T.Any]) -> b
     _strip_prefix(directory, path) `isinstance` Right
 
 
-def replaceProperPrefix(source: Path[T.Any, Dir], target: Path[T.Any, Dir], path: Path[T.Any, T.Any]) -> T.Any =
+def replaceProperPrefix(
+    source: Path[T.Any, Dir],
+    target: Path[T.Any, Dir],
+    path: Path[T.Any, T.Any],
+) -> T.Any =
     """replaceProperPrefix :: MonadThrow m => Path b Dir -> Path b' Dir -> Path b t -> m (Path b' t)"""
     _throwing(_strip_prefix(source, path).__fmap__(rest => target </> rest))
 
@@ -322,7 +346,12 @@ def _split_extension[B](path: Path[B, File]) -> _Result[(Path[B, File]; str)]:
     stem, dot, extension = core.rpartition(".")
     if not dot or not extension or stem in ("", ".", ".."):
         return Left(HasNoExtension(path.path))
-    return Right((Path((directory if directory != _REL_ROOT else "") + stem), "." + extension + name[len(core) :]))
+    return Right(
+        (
+            Path((directory if directory != _REL_ROOT else "") + stem),
+            "." + extension + name[len(core) :],
+        )
+    )
 
 
 def splitExtension(path: Path[T.Any, File]) -> T.Any =
@@ -347,7 +376,11 @@ def _with_extension[B](extension: str, path: Path[B, File]) -> _Result[Path[B, F
         and not any(map(F.isPathSeparator, extension))
         and _rel_file(extension) `isinstance` Right
     )
-    return Right(Path(path.path + extension)) if valid else Left(InvalidExtension(extension))
+    return (
+        Right(Path(path.path + extension))
+        if valid
+        else Left(InvalidExtension(extension))
+    )
 
 
 def addExtension(extension: str, path: Path[T.Any, File]) -> T.Any =
@@ -384,14 +417,21 @@ def prjSomeBase[A](func: Path[T.Any, T.Any] -> A, path: SomeBase[T.Any]) -> A =
     func(path.path)
 
 
-def mapSomeBase(func: Path[T.Any, T.Any] -> Path[T.Any, T.Any], path: SomeBase[T.Any]) -> SomeBase[T.Any] =
+def mapSomeBase(
+    func: Path[T.Any, T.Any] -> Path[T.Any, T.Any],
+    path: SomeBase[T.Any],
+) -> SomeBase[T.Any] =
     """mapSomeBase :: (forall b. Path b t -> Path b t') -> SomeBase t -> SomeBase t'"""
     match path:
         case SomeAbs(p) = SomeAbs(func(p))
         case SomeRel(p) = SomeRel(func(p))
 
 
-def _either_base(absolute: _Result[T.Any], relative: _Result[T.Any], problem: PathException) -> T.Any =
+def _either_base(
+    absolute: _Result[T.Any],
+    relative: _Result[T.Any],
+    problem: PathException,
+) -> T.Any =
     match (absolute, relative):
         case (Right(path), _) = pure(SomeAbs(path))
         case (_, Right(path)) = pure(SomeRel(path))

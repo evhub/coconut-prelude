@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x50360a92
+# __coconut_hash__ = 0xbeb58f22
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Monad/Bayes/Integrator.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -222,7 +222,8 @@ def _integral(func: _coconut.typing.Callable[[T.Any], float], step: Step, weight
                 instruction = _coconut_match_set_name_instruction  #58 (line in Coconut source)
                 conts = _coconut_match_set_name_conts  #58 (line in Coconut source)
             if _coconut_case_match_check_0 is True:  #58 (line in Coconut source)
-                return weight * _over(instruction, lambda x: _integral(func, resume(x, conts), 1.0))  #59 (line in Coconut source)
+                return weight * _over(  #59 (line in Coconut source)
+                    instruction, lambda x: _integral(func, resume(x, conts), 1.0))  #60 (line in Coconut source)
 
 
         if _coconut_case_match_check_0 is False:  #51 (line in Coconut source)
@@ -241,329 +242,340 @@ _coconut_recursive_func_0 = _integral  #50 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_integral)  #50 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #62 (line in Coconut source)
-    @_coconut_tco  #62 (line in Coconut source)
-    def _over(instruction: T.Any, func: _coconut.typing.Callable[[T.Any], float]) -> float:  #62 (line in Coconut source)
-        """The integral of a function of what's drawn."""  #62 (line in Coconut source)
+if TYPE_CHECKING:  #64 (line in Coconut source)
+    @_coconut_tco  #64 (line in Coconut source)
+    def _over(instruction: T.Any, func: _coconut.typing.Callable[[T.Any], float]) -> float:  #64 (line in Coconut source)
+        """The integral of a function of what's drawn."""  #64 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #62 (line in Coconut source)
-            if _coconut.isinstance(instruction, _coconut.unhandled_data_type(Random, 0)[0] or Random) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Choice, 2)[0] or Choice) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Count, 1)[0] or Count) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Draw, 1)[0] or Draw) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Lift, 1)[0] or Lift):  #62 (line in Coconut source)
-                pass  #62 (line in Coconut source)
-            else:  #62 (line in Coconut source)
-                _coconut.match_must_be_total(instruction)  #62 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Random, 'Random', 0)  # type: _coconut_matched_fields  #65 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Choice, 'Choice', 2)  # type: _coconut_matched_fields  #66 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, Count, 'Count', 1)  # type: _coconut_matched_fields  #67 (line in Coconut source)
-        _coconut_case_fields_3 = _coconut_match_fields(None, Draw, 'Draw', 1)  # type: _coconut_matched_fields  #68 (line in Coconut source)
-        _coconut_case_fields_4 = _coconut_match_fields(None, Lift, 'Lift', 1)  # type: _coconut_matched_fields  #69 (line in Coconut source)
-        _coconut_case_fields_5 = _coconut_match_fields(None, Lift, 'Lift', 1)  # type: _coconut_matched_fields  #70 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Random, _coconut.typing.cast(Random, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #65 (line in Coconut source)
-        if _coconut.is_instance(instruction, _coconut_case_instance_0):  #65 (line in Coconut source)
-            return relative(_precision, trap(func, 0, 1)).result  #65 (line in Coconut source)
-        if _coconut.isinstance(instruction, Choice):  #66 (line in Coconut source)
-            values = _coconut.fields_of(Choice)(instruction)[0]  #66 (line in Coconut source)
-            ps = _coconut.fields_of(Choice)(instruction)[1]  #66 (line in Coconut source)
-            return _math.fsum((p * func(x) for x, p in zip(values, ps) if p))  #66 (line in Coconut source)
-        if _coconut.isinstance(instruction, Count):  #67 (line in Coconut source)
-            _coconut_case_dist_0 = _coconut.fields_of(Count)(instruction)[0]  #67 (line in Coconut source)
-            return _math.fsum((p * func(x) for x, p in outcomes(_coconut_case_dist_0)))  #67 (line in Coconut source)
-        if _coconut.isinstance(instruction, Draw):  #68 (line in Coconut source)
-            _coconut_case_dist_1 = _coconut.fields_of(Draw)(instruction)[0]  #68 (line in Coconut source)
-            return relative(_precision, trap(lambda u: func(quantile(_coconut_case_dist_1, u)), 0, 1)).result  #68 (line in Coconut source)
-        _coconut_case_item_0 = instruction  #69 (line in Coconut source)
-        if _coconut.bool():  #69 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, Lift)  #69 (line in Coconut source)
-            m = _coconut.fields_of(Lift)(_coconut_case_item_0)[0]  #69 (line in Coconut source)
-            if (isinstance)(m, Measure):  #69 (line in Coconut source)
-                return runIntegrator(func, m)  #69 (line in Coconut source)
-        if _coconut.isinstance(instruction, Lift):  #70 (line in Coconut source)
-            raise ValueError("a model that does IO can't be integrated")  #71 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #64 (line in Coconut source)
+            if _coconut.isinstance(instruction, _coconut.unhandled_data_type(Random, 0)[0] or Random) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Choice, 2)[0] or Choice) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Count, 1)[0] or Count) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Draw, 1)[0] or Draw) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Lift, 1)[0] or Lift):  #64 (line in Coconut source)
+                pass  #64 (line in Coconut source)
+            else:  #64 (line in Coconut source)
+                _coconut.match_must_be_total(instruction)  #64 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Random, 'Random', 0)  # type: _coconut_matched_fields  #67 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Choice, 'Choice', 2)  # type: _coconut_matched_fields  #68 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, Count, 'Count', 1)  # type: _coconut_matched_fields  #71 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, Draw, 'Draw', 1)  # type: _coconut_matched_fields  #72 (line in Coconut source)
+        _coconut_case_fields_4 = _coconut_match_fields(None, Lift, 'Lift', 1)  # type: _coconut_matched_fields  #75 (line in Coconut source)
+        _coconut_case_fields_5 = _coconut_match_fields(None, Lift, 'Lift', 1)  # type: _coconut_matched_fields  #76 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Random, _coconut.typing.cast(Random, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #67 (line in Coconut source)
+        if _coconut.is_instance(instruction, _coconut_case_instance_0):  #67 (line in Coconut source)
+            return relative(_precision, trap(func, 0, 1)).result  #67 (line in Coconut source)
+        if _coconut.isinstance(instruction, Choice):  #68 (line in Coconut source)
+            values = _coconut.fields_of(Choice)(instruction)[0]  #68 (line in Coconut source)
+            ps = _coconut.fields_of(Choice)(instruction)[1]  #68 (line in Coconut source)
+            return _math.fsum(  #68 (line in Coconut source)
+                (p * func(x) for x, p in zip(values, ps) if p))  #69 (line in Coconut source)
+        if _coconut.isinstance(instruction, Count):  #71 (line in Coconut source)
+            _coconut_case_dist_0 = _coconut.fields_of(Count)(instruction)[0]  #71 (line in Coconut source)
+            return _math.fsum((p * func(x) for x, p in outcomes(_coconut_case_dist_0)))  #71 (line in Coconut source)
+        if _coconut.isinstance(instruction, Draw):  #72 (line in Coconut source)
+            _coconut_case_dist_1 = _coconut.fields_of(Draw)(instruction)[0]  #72 (line in Coconut source)
+            return relative(  #72 (line in Coconut source)
+                _precision, trap(lambda u: func(quantile(_coconut_case_dist_1, u)), 0, 1)  #73 (line in Coconut source)
+                ).result  #74 (line in Coconut source)
+        _coconut_case_item_0 = instruction  #75 (line in Coconut source)
+        if _coconut.bool():  #75 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, Lift)  #75 (line in Coconut source)
+            m = _coconut.fields_of(Lift)(_coconut_case_item_0)[0]  #75 (line in Coconut source)
+            if (isinstance)(m, Measure):  #75 (line in Coconut source)
+                return runIntegrator(func, m)  #75 (line in Coconut source)
+        if _coconut.isinstance(instruction, Lift):  #76 (line in Coconut source)
+            raise ValueError("a model that does IO can't be integrated")  #77 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #62 (line in Coconut source)
-else:  #62 (line in Coconut source)
-    @_coconut_tco  #62 (line in Coconut source)
-    @_coconut_match_params('1 instruction, func', {"instruction": 'T.Any', "func": '_coconut.typing.Callable[[T.Any], float]', "return": 'float'})  #63 (line in Coconut source)
-    def _over(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #62 (line in Coconut source)
-        """The integral of a function of what's drawn."""  #62 (line in Coconut source)
+        raise _coconut.NotImplementedError  #64 (line in Coconut source)
+else:  #64 (line in Coconut source)
+    @_coconut_tco  #64 (line in Coconut source)
+    @_coconut_match_params('1 instruction, func', {"instruction": 'T.Any', "func": '_coconut.typing.Callable[[T.Any], float]', "return": 'float'})  #65 (line in Coconut source)
+    def _over(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #64 (line in Coconut source)
+        """The integral of a function of what's drawn."""  #64 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #62 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #62 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #64 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #64 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #62 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #62 (line in Coconut source)
-        if not _coconut_match_check_0:  #65 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #65 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #65 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0]  #65 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #65 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_5, Random):  #65 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_5, Random, 'Random', 0)  # type: _coconut_matched_fields  #65 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_6  #65 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #65 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #65 (line in Coconut source)
-                            _coconut_match_check_0 = True  #65 (line in Coconut source)
-            if _coconut_match_check_0:  #65 (line in Coconut source)
-                func = _coconut_match_set_name_func  #65 (line in Coconut source)
-
-                return relative(_precision, trap(func, 0, 1)).result  #65 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #66 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #66 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #66 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0]  #66 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #66 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, Choice):  #66 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, Choice, 'Choice', 2)  # type: _coconut_matched_fields  #66 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_9  #66 (line in Coconut source)
-                    if _coconut_match_temp_10 is not None:  #66 (line in Coconut source)
-                        _coconut_match_set_name_values = _coconut_match_temp_10[0]  #66 (line in Coconut source)
-                        _coconut_match_set_name_ps = _coconut_match_temp_10[1]  #66 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #66 (line in Coconut source)
-                            _coconut_match_check_0 = True  #66 (line in Coconut source)
-            if _coconut_match_check_0:  #66 (line in Coconut source)
-                values = _coconut_match_set_name_values  #66 (line in Coconut source)
-                ps = _coconut_match_set_name_ps  #66 (line in Coconut source)
-                func = _coconut_match_set_name_func  #66 (line in Coconut source)
-
-                return _coconut_tail_call_of(_math.fsum)((p * func(x) for x, p in zip(values, ps) if p))  #66 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #64 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #64 (line in Coconut source)
         if not _coconut_match_check_0:  #67 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #67 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #67 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[0]  #67 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #67 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_11, Count):  #67 (line in Coconut source)
-                    _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_11, Count, 'Count', 1)  # type: _coconut_matched_fields  #67 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_12  #67 (line in Coconut source)
-                    if _coconut_match_temp_13 is not None:  #67 (line in Coconut source)
-                        _coconut_match_set_name_dist = _coconut_match_temp_13[0]  #67 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0]  #67 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #67 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_5, Random):  #67 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_5, Random, 'Random', 0)  # type: _coconut_matched_fields  #67 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_6  #67 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #67 (line in Coconut source)
                         if not _coconut_match_kwargs:  #67 (line in Coconut source)
                             _coconut_match_check_0 = True  #67 (line in Coconut source)
             if _coconut_match_check_0:  #67 (line in Coconut source)
-                dist = _coconut_match_set_name_dist  #67 (line in Coconut source)
                 func = _coconut_match_set_name_func  #67 (line in Coconut source)
 
-                return _coconut_tail_call_of(_math.fsum)((p * func(x) for x, p in outcomes(dist)))  #67 (line in Coconut source)
+                return relative(_precision, trap(func, 0, 1)).result  #67 (line in Coconut source)
 
         if not _coconut_match_check_0:  #68 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #68 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #68 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[0]  #68 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #68 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_14, Draw):  #68 (line in Coconut source)
-                    _coconut_match_temp_16 = _coconut_match_fields(_coconut_match_temp_14, Draw, 'Draw', 1)  # type: _coconut_matched_fields  #68 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_15  #68 (line in Coconut source)
-                    if _coconut_match_temp_16 is not None:  #68 (line in Coconut source)
-                        _coconut_match_set_name_dist = _coconut_match_temp_16[0]  #68 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0]  #68 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #68 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, Choice):  #68 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, Choice, 'Choice', 2)  # type: _coconut_matched_fields  #68 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_9  #68 (line in Coconut source)
+                    if _coconut_match_temp_10 is not None:  #68 (line in Coconut source)
+                        _coconut_match_set_name_values = _coconut_match_temp_10[0]  #68 (line in Coconut source)
+                        _coconut_match_set_name_ps = _coconut_match_temp_10[1]  #68 (line in Coconut source)
                         if not _coconut_match_kwargs:  #68 (line in Coconut source)
                             _coconut_match_check_0 = True  #68 (line in Coconut source)
             if _coconut_match_check_0:  #68 (line in Coconut source)
-                dist = _coconut_match_set_name_dist  #68 (line in Coconut source)
+                values = _coconut_match_set_name_values  #68 (line in Coconut source)
+                ps = _coconut_match_set_name_ps  #68 (line in Coconut source)
                 func = _coconut_match_set_name_func  #68 (line in Coconut source)
 
-                return relative(_precision, trap(lambda u: func(quantile(dist, u)), 0, 1)).result  #68 (line in Coconut source)
+                return _coconut_tail_call_of(_math.fsum)(  #68 (line in Coconut source)
+                    (p * func(x) for x, p in zip(values, ps) if p))  #69 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #69 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #69 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #69 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[0]  #69 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #69 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_17, Lift):  #69 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_temp_17, Lift, 'Lift', 1)  # type: _coconut_matched_fields  #69 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_18  #69 (line in Coconut source)
-                    if _coconut_match_temp_19 is not None:  #69 (line in Coconut source)
-                        _coconut_match_set_name_m = _coconut_match_temp_19[0]  #69 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #69 (line in Coconut source)
-                            _coconut_match_check_0 = True  #69 (line in Coconut source)
-            if _coconut_match_check_0:  #69 (line in Coconut source)
-                m = _coconut_match_set_name_m  #69 (line in Coconut source)
-                func = _coconut_match_set_name_func  #69 (line in Coconut source)
-                if (isinstance)(m, Measure):  #69 (line in Coconut source)
+        if not _coconut_match_check_0:  #71 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #71 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #71 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[0]  #71 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #71 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_11, Count):  #71 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_11, Count, 'Count', 1)  # type: _coconut_matched_fields  #71 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_12  #71 (line in Coconut source)
+                    if _coconut_match_temp_13 is not None:  #71 (line in Coconut source)
+                        _coconut_match_set_name_dist = _coconut_match_temp_13[0]  #71 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #71 (line in Coconut source)
+                            _coconut_match_check_0 = True  #71 (line in Coconut source)
+            if _coconut_match_check_0:  #71 (line in Coconut source)
+                dist = _coconut_match_set_name_dist  #71 (line in Coconut source)
+                func = _coconut_match_set_name_func  #71 (line in Coconut source)
 
-                    return _coconut_tail_call_of(runIntegrator)(func, m)  #69 (line in Coconut source)
-                else:  #69 (line in Coconut source)
-                    _coconut_match_check_0 = False  #69 (line in Coconut source)
+                return _coconut_tail_call_of(_math.fsum)((p * func(x) for x, p in outcomes(dist)))  #71 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #70 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #70 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #70 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[0]  #70 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_20, Lift):  #70 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_20, Lift, 'Lift', 1)  # type: _coconut_matched_fields  #70 (line in Coconut source)
-                    if _coconut_match_temp_21 is not None:  #70 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #70 (line in Coconut source)
-                            _coconut_match_check_0 = True  #70 (line in Coconut source)
-            if _coconut_match_check_0:  #70 (line in Coconut source)
+        if not _coconut_match_check_0:  #72 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #72 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #72 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[0]  #72 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #72 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_14, Draw):  #72 (line in Coconut source)
+                    _coconut_match_temp_16 = _coconut_match_fields(_coconut_match_temp_14, Draw, 'Draw', 1)  # type: _coconut_matched_fields  #72 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_15  #72 (line in Coconut source)
+                    if _coconut_match_temp_16 is not None:  #72 (line in Coconut source)
+                        _coconut_match_set_name_dist = _coconut_match_temp_16[0]  #72 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #72 (line in Coconut source)
+                            _coconut_match_check_0 = True  #72 (line in Coconut source)
+            if _coconut_match_check_0:  #72 (line in Coconut source)
+                dist = _coconut_match_set_name_dist  #72 (line in Coconut source)
+                func = _coconut_match_set_name_func  #72 (line in Coconut source)
 
-                raise ValueError("a model that does IO can't be integrated")  #71 (line in Coconut source)
+                return relative(  #72 (line in Coconut source)
+                    _precision, trap(lambda u: func(quantile(dist, u)), 0, 1)  #73 (line in Coconut source)
+                    ).result  #74 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #75 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #75 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #75 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[0]  #75 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #75 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_17, Lift):  #75 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_temp_17, Lift, 'Lift', 1)  # type: _coconut_matched_fields  #75 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_18  #75 (line in Coconut source)
+                    if _coconut_match_temp_19 is not None:  #75 (line in Coconut source)
+                        _coconut_match_set_name_m = _coconut_match_temp_19[0]  #75 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #75 (line in Coconut source)
+                            _coconut_match_check_0 = True  #75 (line in Coconut source)
+            if _coconut_match_check_0:  #75 (line in Coconut source)
+                m = _coconut_match_set_name_m  #75 (line in Coconut source)
+                func = _coconut_match_set_name_func  #75 (line in Coconut source)
+                if (isinstance)(m, Measure):  #75 (line in Coconut source)
+
+                    return _coconut_tail_call_of(runIntegrator)(func, m)  #75 (line in Coconut source)
+                else:  #75 (line in Coconut source)
+                    _coconut_match_check_0 = False  #75 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #76 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #76 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #76 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[0]  #76 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_20, Lift):  #76 (line in Coconut source)
+                    _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_20, Lift, 'Lift', 1)  # type: _coconut_matched_fields  #76 (line in Coconut source)
+                    if _coconut_match_temp_21 is not None:  #76 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #76 (line in Coconut source)
+                            _coconut_match_check_0 = True  #76 (line in Coconut source)
+            if _coconut_match_check_0:  #76 (line in Coconut source)
+
+                raise ValueError("a model that does IO can't be integrated")  #77 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #62 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _over:', _coconut_match_args, _coconut_match_kwargs)  #62 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #64 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _over:', _coconut_match_args, _coconut_match_kwargs)  #64 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #74 (line in Coconut source)
-def expectation(m: Measure[float]) -> float:  #74 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
+def expectation(m: Measure[float]) -> float:  #80 (line in Coconut source)
     """
     expectation :: Integrator Double -> Double
     -- the mean
-    """  #78 (line in Coconut source)
-    return _coconut_tail_call_of(runIntegrator)(ident, m)  #79 (line in Coconut source)
+    """  #84 (line in Coconut source)
+    return _coconut_tail_call_of(runIntegrator)(ident, m)  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(expectation)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expectation)  #80 (line in Coconut source)
 
 
-def variance(m: Measure[float]) -> float:  #82 (line in Coconut source)
+def variance(m: Measure[float]) -> float:  #88 (line in Coconut source)
     """
     variance :: Integrator Double -> Double
-    """  #85 (line in Coconut source)
-    return runIntegrator((_coconut_complex_partial(_coconut.operator.pow, {1: 2}, 2, ())), m) - expectation(m)**2  #86 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    return runIntegrator((_coconut_complex_partial(_coconut.operator.pow, {1: 2}, 2, ())), m) - expectation(m)**2  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(variance)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(variance)  #88 (line in Coconut source)
 
 
-@_coconut_tco  #89 (line in Coconut source)
-def momentGeneratingFunction(m: Measure[float], t: float) -> float:  #89 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def momentGeneratingFunction(m: Measure[float], t: float) -> float:  #95 (line in Coconut source)
     """
     momentGeneratingFunction :: Integrator Double -> Double -> Double
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(runIntegrator)(lambda x: _math.exp(t * x), m)  #93 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    return _coconut_tail_call_of(runIntegrator)(lambda x: _math.exp(t * x), m)  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(momentGeneratingFunction)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(momentGeneratingFunction)  #95 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
-def cumulantGeneratingFunction(m: Measure[float], t: float) -> float:  #96 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
+def cumulantGeneratingFunction(m: Measure[float], t: float) -> float:  #102 (line in Coconut source)
     """
     cumulantGeneratingFunction :: Integrator Double -> Double -> Double
-    """  #99 (line in Coconut source)
-    return _coconut_tail_call_of(_math.log)(momentGeneratingFunction(m, t))  #100 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_tail_call_of(_math.log)(momentGeneratingFunction(m, t))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cumulantGeneratingFunction)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cumulantGeneratingFunction)  #102 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def volume(m: Measure[T.Any]) -> float:  #103 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def volume(m: Measure[T.Any]) -> float:  #109 (line in Coconut source)
     """
     volume :: Integrator Double -> Double
     -- what all of the weight is, which is 1 for a model without factors
-    """  #107 (line in Coconut source)
-    return _coconut_tail_call_of(runIntegrator)(const(1.0), m)  #108 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    return _coconut_tail_call_of(runIntegrator)(const(1.0), m)  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(volume)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(volume)  #109 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #111 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #117 (line in Coconut source)
 
-@_coconut_tco  #111 (line in Coconut source)
-def normalize(m: Measure[_coconut_typevar_A_2]) -> Measure[_coconut_typevar_A_2]:  #111 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def normalize(m: Measure[_coconut_typevar_A_2]) -> Measure[_coconut_typevar_A_2]:  #117 (line in Coconut source)
     """
     normalize :: WeightedT Integrator a -> Integrator a
     -- a model with factors, whose weight is 1 altogether
-    """  #115 (line in Coconut source)
-    total = volume(m)  #116 (line in Coconut source)
-    return _coconut_tail_call_of(score(1 / total).__bind__)(lambda _: m)  #117 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    total = volume(m)  #122 (line in Coconut source)
+    return _coconut_tail_call_of(score(1 / total).__bind__)(lambda _: m)  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalize)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalize)  #117 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
-def cdf(m: Measure[float], x: float) -> float:  #120 (line in Coconut source)
+@_coconut_tco  #126 (line in Coconut source)
+def cdf(m: Measure[float], x: float) -> float:  #126 (line in Coconut source)
     """
     cdf :: Integrator Double -> Double -> Double
     -- the probability of being no more than this
-    """  #124 (line in Coconut source)
-    return _coconut_tail_call_of(runIntegrator)(lambda y: float(y <= x), m)  #125 (line in Coconut source)
+    """  #130 (line in Coconut source)
+    return _coconut_tail_call_of(runIntegrator)(lambda y: float(y <= x), m)  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cdf)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cdf)  #126 (line in Coconut source)
 
 
-@_coconut_tco  #128 (line in Coconut source)
-def probability(ends: (_coconut.typing.Tuple[T.Any, T.Any]), m: Measure[T.Any]) -> float:  #128 (line in Coconut source)
+@_coconut_tco  #134 (line in Coconut source)
+def probability(ends: (_coconut.typing.Tuple[T.Any, T.Any]), m: Measure[T.Any]) -> float:  #134 (line in Coconut source)
     """
     probability :: Ord a => (a, a) -> Integrator a -> Double
     -- the probability of being from one value up to, but not at, another
-    """  #132 (line in Coconut source)
-    low, high = ends  #133 (line in Coconut source)
-    return _coconut_tail_call_of(runIntegrator)(lambda x: float(low <= x < high), m)  #134 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    low, high = ends  #139 (line in Coconut source)
+    return _coconut_tail_call_of(runIntegrator)(lambda x: float(low <= x < high), m)  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(probability)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(probability)  #134 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #137 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #143 (line in Coconut source)
 
-def enumeratorWith(values: _coconut.typing.Iterable[_coconut_typevar_A_3], m: Measure[_coconut_typevar_A_3]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_3, float])]:  #137 (line in Coconut source)
+def enumeratorWith(values: _coconut.typing.Iterable[_coconut_typevar_A_3], m: Measure[_coconut_typevar_A_3]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_3, float])]:  #143 (line in Coconut source)
     """
     enumeratorWith :: Ord a => Set a -> Integrator a -> [(a, Double)]
     -- the probability of each of these
-    """  #141 (line in Coconut source)
-    return [(value, runIntegrator(lambda x: float(x == value), m)) for value in sorted(T.cast(T.Set[T.Any], set(values)))]  #142 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return [  #148 (line in Coconut source)
+        (value, runIntegrator(lambda x: float(x == value), m))  #149 (line in Coconut source)
+        for value in sorted(T.cast(T.Set[T.Any], set(values)))]  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumeratorWith)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumeratorWith)  #143 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #145 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #154 (line in Coconut source)
 
-@_coconut_tco  #145 (line in Coconut source)
-def empirical(xs: _coconut.typing.Iterable[_coconut_typevar_A_4]) -> Measure[_coconut_typevar_A_4]:  #145 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def empirical(xs: _coconut.typing.Iterable[_coconut_typevar_A_4]) -> Measure[_coconut_typevar_A_4]:  #154 (line in Coconut source)
     """
     empirical :: Foldable f => f a -> Integrator a
     -- a model of what's in a sample
-    """  #149 (line in Coconut source)
-    return _coconut_tail_call_of(uniformD)(xs)  #150 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    return _coconut_tail_call_of(uniformD)(xs)  #159 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(empirical)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(empirical)  #154 (line in Coconut source)
 
 
-def histogram(n: int, size: float, m: Measure[float]) -> T.List[(_coconut.typing.Tuple[float, float])]:  #153 (line in Coconut source)
+def histogram(n: int, size: float, m: Measure[float]) -> T.List[(_coconut.typing.Tuple[float, float])]:  #162 (line in Coconut source)
     """
     histogram :: Int -> a -> WeightedT Integrator a -> [(a, Double)]
     -- the probability of each of n ranges around 0 of some size, by their starts
-    """  #157 (line in Coconut source)
-    fair = normalize(m)  #158 (line in Coconut source)
-    return [(low, probability((low, low + size), fair)) for i in range(1, n + 1) for low in ((i - n / 2) * size,)]  #159 (line in Coconut source)
+    """  #166 (line in Coconut source)
+    fair = normalize(m)  #167 (line in Coconut source)
+    return [  #168 (line in Coconut source)
+        (low, probability((low, low + size), fair))  #169 (line in Coconut source)
+        for i in range(1, n + 1)  #170 (line in Coconut source)
+        for low in ((i - n / 2) * size,)]  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(histogram)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(histogram)  #162 (line in Coconut source)
 
 
-def plotCdf(n: int, size: float, middle: float, m: Measure[float]) -> T.List[(_coconut.typing.Tuple[float, float])]:  #162 (line in Coconut source)
+def plotCdf(n: int, size: float, middle: float, m: Measure[float]) -> T.List[(_coconut.typing.Tuple[float, float])]:  #175 (line in Coconut source)
     """
     plotCdf :: Int -> Double -> Double -> Integrator Double -> [(Double, Double)]
     -- the cdf at n places around a number
-    """  #166 (line in Coconut source)
-    return [(x, cdf(m, x)) for i in range(1, n + 1) for x in ((i - n / 2) * size + middle,)]  #167 (line in Coconut source)
+    """  #179 (line in Coconut source)
+    return [(x, cdf(m, x)) for i in range(1, n + 1) for x in ((i - n / 2) * size + middle,)]  #180 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(plotCdf)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(plotCdf)  #175 (line in Coconut source)
 
 
-__all__ = [  #170 (line in Coconut source)
-    "Integrator",  #171 (line in Coconut source)
-    "runIntegrator",  #172 (line in Coconut source)
-    "expectation",  #173 (line in Coconut source)
-    "variance",  #174 (line in Coconut source)
-    "momentGeneratingFunction",  #175 (line in Coconut source)
-    "cumulantGeneratingFunction",  #176 (line in Coconut source)
-    "volume",  #177 (line in Coconut source)
-    "normalize",  #178 (line in Coconut source)
-    "cdf",  #179 (line in Coconut source)
-    "probability",  #180 (line in Coconut source)
-    "enumeratorWith",  #181 (line in Coconut source)
-    "empirical",  #182 (line in Coconut source)
-    "histogram",  #183 (line in Coconut source)
-    "plotCdf"]  #184 (line in Coconut source)
+__all__ = [  #183 (line in Coconut source)
+    "Integrator",  #184 (line in Coconut source)
+    "runIntegrator",  #185 (line in Coconut source)
+    "expectation",  #186 (line in Coconut source)
+    "variance",  #187 (line in Coconut source)
+    "momentGeneratingFunction",  #188 (line in Coconut source)
+    "cumulantGeneratingFunction",  #189 (line in Coconut source)
+    "volume",  #190 (line in Coconut source)
+    "normalize",  #191 (line in Coconut source)
+    "cdf",  #192 (line in Coconut source)
+    "probability",  #193 (line in Coconut source)
+    "enumeratorWith",  #194 (line in Coconut source)
+    "empirical",  #195 (line in Coconut source)
+    "histogram",  #196 (line in Coconut source)
+    "plotCdf"]  #197 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xac7909ad
+# __coconut_hash__ = 0xe16cc16a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../prelude-source/Witherable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
     _coconut_pop_path = False
@@ -149,7 +149,8 @@ if TYPE_CHECKING:  #28 (line in Coconut source)
             found = (starmap)(lambda key, x: (key, func(x)), _coconut_case_xs_2.items())  #38 (line in Coconut source)
             return rebuild(_coconut_case_xs_2, {key: m.x for key, m in found if (isinstance)(m, Just)})  #39 (line in Coconut source)
         _coconut_case_xs_3 = _coconut_sentinel  #40 (line in Coconut source)
-        return rebuild(_coconut_case_xs_3, (m.x for m in map(func, toList(_coconut_case_xs_3)) if (isinstance)(m, Just)))  #40 (line in Coconut source)
+        return rebuild(  #40 (line in Coconut source)
+            _coconut_case_xs_3, (m.x for m in map(func, toList(_coconut_case_xs_3)) if (isinstance)(m, Just)))  #41 (line in Coconut source)
 
 
 else:  #28 (line in Coconut source)
@@ -244,7 +245,8 @@ else:  #28 (line in Coconut source)
                 func = _coconut_match_set_name_func  #40 (line in Coconut source)
                 xs = _coconut_match_set_name_xs  #40 (line in Coconut source)
 
-                return _coconut_tail_call_of(rebuild)(xs, (m.x for m in map(func, toList(xs)) if (isinstance)(m, Just)))  #40 (line in Coconut source)
+                return _coconut_tail_call_of(rebuild)(  #40 (line in Coconut source)
+                    xs, (m.x for m in map(func, toList(xs)) if (isinstance)(m, Just)))  #41 (line in Coconut source)
 
 
 
@@ -254,209 +256,209 @@ else:  #28 (line in Coconut source)
 
 
 
-@_coconut_tco  #43 (line in Coconut source)
-def catMaybes(xs: T.Any) -> T.Any:  #43 (line in Coconut source)
+@_coconut_tco  #45 (line in Coconut source)
+def catMaybes(xs: T.Any) -> T.Any:  #45 (line in Coconut source)
     """
     catMaybes :: Filterable f => f (Maybe a) -> f a
-    """  #46 (line in Coconut source)
-    return _coconut_tail_call_of(mapMaybe)(ident, xs)  #47 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return _coconut_tail_call_of(mapMaybe)(ident, xs)  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(catMaybes)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(catMaybes)  #45 (line in Coconut source)
 
 
-@_coconut_tco  #50 (line in Coconut source)
-def filter(pred: _coconut.typing.Callable[[T.Any], bool], xs: T.Any) -> T.Any:  #50 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def filter(pred: _coconut.typing.Callable[[T.Any], bool], xs: T.Any) -> T.Any:  #52 (line in Coconut source)
     """
     filter :: Filterable f => (a -> Bool) -> f a -> f a
-    """  #53 (line in Coconut source)
-    return _coconut_tail_call_of(mapMaybe)(lambda x: Just(x) if pred(x) else nothing, xs)  #54 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    return _coconut_tail_call_of(mapMaybe)(lambda x: Just(x) if pred(x) else nothing, xs)  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter)  #52 (line in Coconut source)
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def drain(xs: T.Any) -> T.Any:  #57 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def drain(xs: T.Any) -> T.Any:  #59 (line in Coconut source)
     """
     drain :: Filterable f => f a -> f b
     -- xs without any elements
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(mapMaybe)(const(nothing), xs)  #62 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call_of(mapMaybe)(const(nothing), xs)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(drain)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(drain)  #59 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def _withered(traversing: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #65 (line in Coconut source)
-    if (isinstance)(xs, (str, bytes)):  #67 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(_coconut_base_compose(catMaybes, (_coconut_partial(rebuild, xs), 0, False)), traversing(list(xs)))  #67 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(catMaybes, traversing(xs))  #68 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def _withered(traversing: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #67 (line in Coconut source)
+    if (isinstance)(xs, (str, bytes)):  #70 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(_coconut_base_compose(catMaybes, (_coconut_partial(rebuild, xs), 0, False)), traversing(list(xs)))  #69 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(catMaybes, traversing(xs))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_withered)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_withered)  #67 (line in Coconut source)
 
 
-@_coconut_tco  #72 (line in Coconut source)
-def wither(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #72 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def wither(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #75 (line in Coconut source)
     """
     wither :: (Witherable t, Applicative f) => (a -> f (Maybe b)) -> t a -> f (t b)
     -- traverse, but leaving out the elements that func gives Nothing for
-    """  #76 (line in Coconut source)
-    return _coconut_tail_call_of(_withered)(_coconut_partial(traverse, func), xs)  #77 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return _coconut_tail_call_of(_withered)(_coconut_partial(traverse, func), xs)  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wither)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wither)  #75 (line in Coconut source)
 
 
-witherM = wither  #80 (line in Coconut source)
+witherM = wither  #83 (line in Coconut source)
 
 
-@_coconut_tco  #83 (line in Coconut source)
-def forMaybe(xs: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #83 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def forMaybe(xs: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #86 (line in Coconut source)
     """
     forMaybe :: (Witherable t, Applicative f) => t a -> (a -> f (Maybe b)) -> f (t b)
-    """  #86 (line in Coconut source)
-    return _coconut_tail_call_of(wither)(func, xs)  #87 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call_of(wither)(func, xs)  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forMaybe)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forMaybe)  #86 (line in Coconut source)
 
 
-@_coconut_tco  #90 (line in Coconut source)
-def filterA(pred: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #90 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def filterA(pred: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #93 (line in Coconut source)
     """
     filterA :: (Witherable t, Applicative f) => (a -> f Bool) -> t a -> f (t a)
-    """  #93 (line in Coconut source)
-    return _coconut_tail_call_of(wither)(lambda x: (fmap)(lambda ok: Just(x) if ok else nothing, pred(x)), xs)  #94 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    return _coconut_tail_call_of(wither)(lambda x: (fmap)(lambda ok: Just(x) if ok else nothing, pred(x)), xs)  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterA)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterA)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #97 (line in Coconut source)
-def witherMap(done: _coconut.typing.Callable[[T.Any], T.Any], func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #97 (line in Coconut source)
+@_coconut_tco  #100 (line in Coconut source)
+def witherMap(done: _coconut.typing.Callable[[T.Any], T.Any], func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #100 (line in Coconut source)
     """
     witherMap :: (Witherable t, Applicative m) => (t b -> r) -> (a -> m (Maybe b)) -> t a -> m r
-    """  #100 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(done, wither(func, xs))  #101 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(done, wither(func, xs))  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(witherMap)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(witherMap)  #100 (line in Coconut source)
 
 
-@_coconut_tco  #104 (line in Coconut source)
-def ordNubOn(key: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #104 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def ordNubOn(key: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #107 (line in Coconut source)
     """
     ordNubOn :: (Witherable t, Ord b) => (a -> b) -> t a -> t a
     -- keeps the first element with each key
-    """  #108 (line in Coconut source)
-    return _coconut_tail_call_of(rebuild)(xs, (map)(_coconut.operator.itemgetter((0)), collectby(key, toList(xs)).values()))  #109 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return _coconut_tail_call_of(rebuild)(xs, (map)(_coconut.operator.itemgetter((0)), collectby(key, toList(xs)).values()))  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ordNubOn)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ordNubOn)  #107 (line in Coconut source)
 
 
-@_coconut_tco  #112 (line in Coconut source)
-def ordNub(xs: T.Any) -> T.Any:  #112 (line in Coconut source)
+@_coconut_tco  #115 (line in Coconut source)
+def ordNub(xs: T.Any) -> T.Any:  #115 (line in Coconut source)
     """
     ordNub :: (Witherable t, Ord a) => t a -> t a
-    """  #115 (line in Coconut source)
-    return _coconut_tail_call_of(ordNubOn)(ident, xs)  #116 (line in Coconut source)
+    """  #118 (line in Coconut source)
+    return _coconut_tail_call_of(ordNubOn)(ident, xs)  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ordNub)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ordNub)  #115 (line in Coconut source)
 
 
-hashNub = ordNub  #119 (line in Coconut source)
-hashNubOn = ordNubOn  #120 (line in Coconut source)
+hashNub = ordNub  #122 (line in Coconut source)
+hashNubOn = ordNubOn  #123 (line in Coconut source)
 
 
-@_coconut_tco  #123 (line in Coconut source)
-def iwither(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> T.Any:  #123 (line in Coconut source)
+@_coconut_tco  #126 (line in Coconut source)
+def iwither(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> T.Any:  #126 (line in Coconut source)
     """
     iwither :: (WitherableWithIndex i t, Applicative f) => (i -> a -> f (Maybe b)) -> t a -> f (t b)
-    """  #126 (line in Coconut source)
-    return _coconut_tail_call_of(_withered)(_coconut_partial(itraverse, func), xs)  #127 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return _coconut_tail_call_of(_withered)(_coconut_partial(itraverse, func), xs)  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(iwither)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(iwither)  #126 (line in Coconut source)
 
 
-@_coconut_tco  #130 (line in Coconut source)
-def ifilterA(pred: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> T.Any:  #130 (line in Coconut source)
+@_coconut_tco  #133 (line in Coconut source)
+def ifilterA(pred: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> T.Any:  #133 (line in Coconut source)
     """
     ifilterA :: (WitherableWithIndex i t, Applicative f) => (i -> a -> f Bool) -> t a -> f (t a)
-    """  #133 (line in Coconut source)
-    return _coconut_tail_call_of(iwither)(lambda i, x: (fmap)(lambda ok: Just(x) if ok else nothing, pred(i, x)), xs)  #134 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return _coconut_tail_call_of(iwither)(lambda i, x: (fmap)(lambda ok: Just(x) if ok else nothing, pred(i, x)), xs)  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifilterA)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifilterA)  #133 (line in Coconut source)
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def imapMaybe(func: _coconut.typing.Callable[[T.Any, T.Any], Maybe[T.Any]], xs: T.Any) -> T.Any:  #137 (line in Coconut source)
+@_coconut_tco  #140 (line in Coconut source)
+def imapMaybe(func: _coconut.typing.Callable[[T.Any, T.Any], Maybe[T.Any]], xs: T.Any) -> T.Any:  #140 (line in Coconut source)
     """
     imapMaybe :: FilterableWithIndex i t => (i -> a -> Maybe b) -> t a -> t b
-    """  #140 (line in Coconut source)
-    return _coconut_tail_call_of((runIdentity))(iwither(_coconut_base_compose(func, (Identity, 0, False)), xs))  #141 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    return _coconut_tail_call_of((runIdentity))(iwither(_coconut_base_compose(func, (Identity, 0, False)), xs))  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imapMaybe)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imapMaybe)  #140 (line in Coconut source)
 
 
-@_coconut_tco  #144 (line in Coconut source)
-def ifilter(pred: _coconut.typing.Callable[[T.Any, T.Any], bool], xs: T.Any) -> T.Any:  #144 (line in Coconut source)
+@_coconut_tco  #147 (line in Coconut source)
+def ifilter(pred: _coconut.typing.Callable[[T.Any, T.Any], bool], xs: T.Any) -> T.Any:  #147 (line in Coconut source)
     """
     ifilter :: FilterableWithIndex i t => (i -> a -> Bool) -> t a -> t a
-    """  #147 (line in Coconut source)
-    return _coconut_tail_call_of(imapMaybe)(lambda i, x: Just(x) if pred(i, x) else nothing, xs)  #148 (line in Coconut source)
+    """  #150 (line in Coconut source)
+    return _coconut_tail_call_of(imapMaybe)(lambda i, x: Just(x) if pred(i, x) else nothing, xs)  #151 (line in Coconut source)
 
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifilter)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifilter)  #147 (line in Coconut source)
 
 
-@_coconut_tco  #155 (line in Coconut source)
-def _coconut_op_U3c_U24_U3f_U3e(func: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], xs: T.Any) -> T.Any:  #155 (line in Coconut source)
+@_coconut_tco  #158 (line in Coconut source)
+def _coconut_op_U3c_U24_U3f_U3e(func: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], xs: T.Any) -> T.Any:  #158 (line in Coconut source)
     """
     (<$?>) = mapMaybe
-    """  #158 (line in Coconut source)
-    return _coconut_tail_call_of(mapMaybe)(func, xs)  #159 (line in Coconut source)
+    """  #161 (line in Coconut source)
+    return _coconut_tail_call_of(mapMaybe)(func, xs)  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U24_U3f_U3e)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U24_U3f_U3e)  #158 (line in Coconut source)
 
 
-@_coconut_tco  #162 (line in Coconut source)
-def _coconut_op_U3c_U26_U3f_U3e(xs: T.Any, func: _coconut.typing.Callable[[T.Any], Maybe[T.Any]]) -> T.Any:  #162 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def _coconut_op_U3c_U26_U3f_U3e(xs: T.Any, func: _coconut.typing.Callable[[T.Any], Maybe[T.Any]]) -> T.Any:  #165 (line in Coconut source)
     """
     (<&?>) = flip mapMaybe
-    """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(mapMaybe)(func, xs)  #166 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    return _coconut_tail_call_of(mapMaybe)(func, xs)  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U26_U3f_U3e)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U26_U3f_U3e)  #165 (line in Coconut source)
 
 
-__all__ = [  #169 (line in Coconut source)
-    "Filterable",  #170 (line in Coconut source)
-    "mapMaybe",  #171 (line in Coconut source)
-    "catMaybes",  #172 (line in Coconut source)
-    "filter",  #173 (line in Coconut source)
-    "drain",  #174 (line in Coconut source)
-    "wither",  #175 (line in Coconut source)
-    "witherM",  #176 (line in Coconut source)
-    "forMaybe",  #177 (line in Coconut source)
-    "filterA",  #178 (line in Coconut source)
-    "witherMap",  #179 (line in Coconut source)
-    "ordNubOn",  #180 (line in Coconut source)
-    "ordNub",  #181 (line in Coconut source)
-    "hashNub",  #182 (line in Coconut source)
-    "hashNubOn",  #183 (line in Coconut source)
-    "iwither",  #184 (line in Coconut source)
-    "ifilterA",  #185 (line in Coconut source)
-    "imapMaybe",  #186 (line in Coconut source)
-    "ifilter", "_coconut_op_U3c_U24_U3f_U3e", "_coconut_op_U3c_U26_U3f_U3e"]  #187 (line in Coconut source)
+__all__ = [  #172 (line in Coconut source)
+    "Filterable",  #173 (line in Coconut source)
+    "mapMaybe",  #174 (line in Coconut source)
+    "catMaybes",  #175 (line in Coconut source)
+    "filter",  #176 (line in Coconut source)
+    "drain",  #177 (line in Coconut source)
+    "wither",  #178 (line in Coconut source)
+    "witherM",  #179 (line in Coconut source)
+    "forMaybe",  #180 (line in Coconut source)
+    "filterA",  #181 (line in Coconut source)
+    "witherMap",  #182 (line in Coconut source)
+    "ordNubOn",  #183 (line in Coconut source)
+    "ordNub",  #184 (line in Coconut source)
+    "hashNub",  #185 (line in Coconut source)
+    "hashNubOn",  #186 (line in Coconut source)
+    "iwither",  #187 (line in Coconut source)
+    "ifilterA",  #188 (line in Coconut source)
+    "imapMaybe",  #189 (line in Coconut source)
+    "ifilter", "_coconut_op_U3c_U24_U3f_U3e", "_coconut_op_U3c_U26_U3f_U3e"]  #190 (line in Coconut source)

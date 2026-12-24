@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x93544ce
+# __coconut_hash__ = 0xd6c2df83
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Diagrams/Direction.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -127,75 +127,85 @@ class Direction(_coconut.typing.NamedTuple("Direction", [("vector", 'Vector')]))
         __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
 
     def __transform__(self, t: Transformation) -> Direction:  #21 (line in Coconut source)
-        return Direction(apply(t, self.vector))  #21 (line in Coconut source)
+        return Direction(  #21 (line in Coconut source)
+            apply(t, self.vector))  #22 (line in Coconut source)
 
 
-    @_coconut_tco  #23 (line in Coconut source)
-    def __theta__(self) -> Angle:  #23 (line in Coconut source)
-        return _coconut_tail_call_of(_get_theta)(self.vector)  #23 (line in Coconut source)
+    @_coconut_tco  #25 (line in Coconut source)
+    def __theta__(self) -> Angle:  #25 (line in Coconut source)
+        return _coconut_tail_call_of(_get_theta)(self.vector)  #25 (line in Coconut source)
 
 
-    def __withTheta__(self, a: Angle) -> Direction:  #25 (line in Coconut source)
-        return Direction(_set_theta(self.vector, a))  #25 (line in Coconut source)
+    def __withTheta__(self, a: Angle) -> Direction:  #27 (line in Coconut source)
+        return Direction(  #27 (line in Coconut source)
+            _set_theta(self.vector, a))  #28 (line in Coconut source)
 
 
 #: _Dir :: Iso' (Direction v n) (v n)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('vector',))  #25 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('vector',))  #27 (line in Coconut source)
 
-_Dir = iso(((lambda _coconut_obj: _coconut_obj.vector) if TYPE_CHECKING else _coconut.operator.attrgetter("vector")), Direction)  #29 (line in Coconut source)
+_Dir = iso(((lambda _coconut_obj: _coconut_obj.vector) if TYPE_CHECKING else _coconut.operator.attrgetter("vector")), Direction)  #33 (line in Coconut source)
 
 
-def direction(v: Vector) -> Direction:  #32 (line in Coconut source)
+def direction(v: Vector) -> Direction:  #36 (line in Coconut source)
     """
     direction :: v n -> Direction v n
-    """  #35 (line in Coconut source)
-    return Direction(v)  #36 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    return Direction(v)  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(direction)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(direction)  #36 (line in Coconut source)
 
 
-dir = direction  #39 (line in Coconut source)
+dir = direction  #43 (line in Coconut source)
 
 
-@_coconut_tco  #42 (line in Coconut source)
-def fromDirection(d: Direction) -> Vector:  #42 (line in Coconut source)
+@_coconut_tco  #46 (line in Coconut source)
+def fromDirection(d: Direction) -> Vector:  #46 (line in Coconut source)
     """
     fromDirection :: Direction v n -> v n
     -- with a length of 1
-    """  #46 (line in Coconut source)
-    x, y = d.vector  #47 (line in Coconut source)
-    length = _math.hypot(x, y)  #48 (line in Coconut source)
-    return _coconut_tail_call_of(V2)(x / length, y / length)  #49 (line in Coconut source)
+    """  #50 (line in Coconut source)
+    x, y = d.vector  #51 (line in Coconut source)
+    length = _math.hypot(x, y)  #52 (line in Coconut source)
+    return _coconut_tail_call_of(V2)(x / length, y / length)  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromDirection)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromDirection)  #46 (line in Coconut source)
 
 
-fromDir = fromDirection  #52 (line in Coconut source)
+fromDir = fromDirection  #56 (line in Coconut source)
 
 
-@_coconut_tco  #55 (line in Coconut source)
-def angleBetweenDirs(d1: Direction, d2: Direction) -> Angle:  #55 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def angleBetweenDirs(d1: Direction, d2: Direction) -> Angle:  #59 (line in Coconut source)
     """
     angleBetweenDirs :: Direction v n -> Direction v n -> Angle n
-    """  #58 (line in Coconut source)
-    return _coconut_tail_call_of(angleBetween)(d1.vector, d2.vector)  #59 (line in Coconut source)
+    """  #62 (line in Coconut source)
+    return _coconut_tail_call_of(angleBetween)(d1.vector, d2.vector)  #63 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(angleBetweenDirs)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(angleBetweenDirs)  #59 (line in Coconut source)
 
 
-def dirBetween(p: Point, q: Point) -> Direction:  #62 (line in Coconut source)
+def dirBetween(p: Point, q: Point) -> Direction:  #66 (line in Coconut source)
     """
     dirBetween :: Point v n -> Point v n -> Direction v n
     -- from p to q
-    """  #66 (line in Coconut source)
-    return Direction(q.unP - p.unP)  #67 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return Direction(q.unP - p.unP)  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dirBetween)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dirBetween)  #66 (line in Coconut source)
 
 
-__all__ = ["Direction", "_Dir", "direction", "dir", "fromDirection", "fromDir", "angleBetweenDirs", "dirBetween"]  #70 (line in Coconut source)
+__all__ = [  #74 (line in Coconut source)
+    "Direction",  #75 (line in Coconut source)
+    "_Dir",  #76 (line in Coconut source)
+    "direction",  #77 (line in Coconut source)
+    "dir",  #78 (line in Coconut source)
+    "fromDirection",  #79 (line in Coconut source)
+    "fromDir",  #80 (line in Coconut source)
+    "angleBetweenDirs",  #81 (line in Coconut source)
+    "dirBetween"]  #82 (line in Coconut source)

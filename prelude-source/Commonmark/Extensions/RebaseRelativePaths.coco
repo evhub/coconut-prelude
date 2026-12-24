@@ -69,7 +69,9 @@ def rebasePath(pos: SourcePos, path: str) -> str:
 
 @do
 async def _suffix(
-    make: (str, str, T.Any) -> T.Any, refs: ReferenceMap, name: str
+    make: (str, str, T.Any) -> T.Any,
+    refs: ReferenceMap,
+    name: str,
 ) -> Parsec[T.Any -> T.Any]:
     pos = await getPosition
     info = await pLink(refs, name)
@@ -79,7 +81,8 @@ async def _suffix(
 
 #: rebaseRelativePathsSpec :: (Monad m, IsInline il, IsBlock il bl) => SyntaxSpec m il bl
 rebaseRelativePathsSpec = SyntaxSpec(syntaxBracketedSpecs=[
-    imageSpec._replace(bracketedSuffix=_suffix$(image)), linkSpec._replace(bracketedSuffix=_suffix$(link))
+    imageSpec._replace(bracketedSuffix=_suffix$(image)),
+    linkSpec._replace(bracketedSuffix=_suffix$(link)),
 ])
 
 

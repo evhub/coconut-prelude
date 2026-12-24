@@ -10,7 +10,13 @@ from prelude.base.classes import seqM
 from prelude.base.foldable import mapM_
 from prelude.base.io import IO
 from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, nothing
-from prelude.Control.Concurrent import ThreadId, forkIOWithUnmask, killThread, myThreadId, threadDelay
+from prelude.Control.Concurrent import (
+    ThreadId,
+    forkIOWithUnmask,
+    killThread,
+    myThreadId,
+    threadDelay,
+)
 from prelude.Control.Exception import bracketOnError, finally_, mask, throwIO, try_
 from prelude.Control.Monad.STM import (
     STM,
@@ -63,7 +69,9 @@ def resolve(
     """
     resolve :: SocketType -> Maybe HostName -> ServiceName -> [AddrInfoFlag] -> (NonEmpty AddrInfo -> AddrInfo) -> IO AddrInfo
     """
-    getAddrInfo(Just(AddrInfo(flags, addrSocketType=kind)), host, Just(service)).__fmap__(select)
+    getAddrInfo(
+        Just(AddrInfo(flags, addrSocketType=kind)), host, Just(service)
+    ).__fmap__(select)
 
 
 # Opening sockets:
@@ -97,7 +105,11 @@ def openClientSocketWithOptions(options: Options, info: AddrInfo) -> IO[Socket] 
 openClientSocketWithOpts = openClientSocketWithOptions
 
 
-def openClientSocketWith[G](options: Options, info: AddrInfo, giveUp: STM[G]) -> IO[Either[G, Socket]]:
+def openClientSocketWith[G](
+    options: Options,
+    info: AddrInfo,
+    giveUp: STM[G],
+) -> IO[Either[G, Socket]]:
     """
     openClientSocketWith :: [(SocketOption, SockOptValue)] -> AddrInfo -> STM g -> IO (Either g Socket)
     -- unless giveUp stops retrying before it's connected
@@ -157,7 +169,9 @@ def openTCPServerSocketWithOptions(options: Options, info: AddrInfo) -> IO[Socke
     """
     openTCPServerSocketWithOptions :: [(SocketOption, Int)] -> AddrInfo -> IO Socket
     """
-    openServerSocketWithOptions(options, info).__bind__(s => listen(s, 1024) `seqM` IO.__pure__(s))
+    openServerSocketWithOptions(options, info).__bind__(
+        s => listen(s, 1024) `seqM` IO.__pure__(s)
+    )
 
 
 #: openTCPServerSocketWithOpts :: [(SocketOption, SockOptValue)] -> AddrInfo -> IO Socket
@@ -168,7 +182,9 @@ openTCPServerSocketWithOpts = openTCPServerSocketWithOptions
 
 
 data ServerSettings(
-    settingsOnException: (Maybe[SockAddr], BaseException) -> IO[T.Any] = (peer, err) => IO.__pure__(()),
+    settingsOnException: (Maybe[SockAddr], BaseException) -> IO[
+        T.Any
+    ] = (peer, err) => IO.__pure__(()),
     settingsClose: Socket -> IO[T.Any] = close,
     settingsAcceptRetryDelay: int = 100_000,
     settingsInstallShutdownHandler: IO[Unit] -> IO[T.Any] = stop => IO.__pure__(()),
@@ -207,13 +223,19 @@ def stopper(settings: ServerSettings) -> IO[STM[Unit]]:
     @do
     async def made() -> IO[STM[Unit]]:
         stopping = await newTVarIO(False)
-        await settings.settingsInstallShutdownHandler(atomically(writeTVar(stopping, True)))
+        await settings.settingsInstallShutdownHandler(
+            atomically(writeTVar(stopping, True))
+        )
         return IO.__pure__(_told(stopping))
 
     return made()
 
 
-def stopConnectionsAfter[A](settings: ServerSettings, conns: Connections, action: IO[A]) -> IO[A]:
+def stopConnectionsAfter[A](
+    settings: ServerSettings,
+    conns: Connections,
+    action: IO[A],
+) -> IO[A]:
     """
     The action, after which the connections have a while to end, unless it
     was interrupted, and then are stopped.
@@ -224,17 +246,33 @@ def stopConnectionsAfter[A](settings: ServerSettings, conns: Connections, action
         case Nothing() = ended
 
     def restored(restore: IO -> IO) -> IO[A] =
-        try_(restore(action), BaseException).__bind__(result => _after(restore, conns, waiting, result))
+        try_(restore(action), BaseException).__bind__(
+            result => _after(restore, conns, waiting, result)
+        )
 
     return mask(restored)
 
 
 case def _after[A]:
     """Wait for connections if nothing interrupted the server, and stop those that are left."""
-    type(restore: IO -> IO, conns: Connections, waiting: IO[T.Any], result: Either[BaseException, A]) -> IO[A]
-    case(_, conns, _, Left(err) if not err `isinstance` Exception) = _stop_all(conns) `seqM` throwIO(err)
-    case(restore, conns, waiting, Left(err)) = finally_(restore(waiting), _stop_all(conns)) `seqM` throwIO(err)
-    case(restore, conns, waiting, Right(x)) = finally_(restore(waiting), _stop_all(conns)) `seqM` IO.__pure__(x)
+    type(
+        restore: IO -> IO,
+        conns: Connections,
+        waiting: IO[T.Any],
+        result: Either[BaseException, A],
+    ) -> IO[A]
+    case(
+        _,
+        conns,
+        _,
+        Left(err) if not err `isinstance` Exception
+    ) = _stop_all(conns) `seqM` throwIO(err)
+    case(restore, conns, waiting, Left(err)) = (
+        finally_(restore(waiting), _stop_all(conns)) `seqM` throwIO(err)
+    )
+    case(restore, conns, waiting, Right(x)) = (
+        finally_(restore(waiting), _stop_all(conns)) `seqM` IO.__pure__(x)
+    )
 
 
 def _stop_all(conns: Connections) -> IO[Unit] = readTVarIO(conns.threads).__bind__(
@@ -242,7 +280,11 @@ def _stop_all(conns: Connections) -> IO[Unit] = readTVarIO(conns.threads).__bind
 )
 
 
-def _report(settings: ServerSettings, peer: Maybe[SockAddr], err: BaseException) -> IO[Unit] =
+def _report(
+    settings: ServerSettings,
+    peer: Maybe[SockAddr],
+    err: BaseException,
+) -> IO[Unit] =
     """Tell the settings' handler of an exception, without those of its own."""
     try_(settings.settingsOnException(peer, err)).__fmap__(_ => ())
 
@@ -274,8 +316,13 @@ def forkConnection(
     @do
     async def forked() -> IO[Unit]:
         counted = await newTVarIO(False)
-        thread = await forkIOWithUnmask(unmask => atomically(_told(counted)) `seqM` ran(unmask))
-        return atomically(modifyTVar(conns.threads, threads => threads | {thread}) `seqM` writeTVar(counted, True))
+        thread = await forkIOWithUnmask(
+            unmask => atomically(_told(counted)) `seqM` ran(unmask)
+        )
+        return atomically(
+            modifyTVar(conns.threads, threads => threads | {thread})
+            `seqM` writeTVar(counted, True)
+        )
 
     return forked()
 

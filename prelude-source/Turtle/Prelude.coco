@@ -42,10 +42,26 @@ from prelude.base.io import IO, asIO, unIO
 from prelude.base.show import show
 from prelude.base.types import Either, Just, Left, Maybe, Ordering, Right, Unit, nothing
 from prelude.Control.Concurrent import threadDelay as _threadDelay
-from prelude.Control.Concurrent.Async import Async, async_, cancelMany, poll, waitSTM, withAsync
+from prelude.Control.Concurrent.Async import (
+    Async,
+    async_,
+    cancelMany,
+    poll,
+    waitSTM,
+    withAsync,
+)
 from prelude.Control.Concurrent.Async import wait as _wait
 from prelude.Control.Concurrent.STM import (
-    TMVar, TVar, atomically, newEmptyTMVarIO, newTVarIO, orElse, putTMVar, readTVar, takeTMVar, writeTVar,
+    TMVar,
+    TVar,
+    atomically,
+    newEmptyTMVarIO,
+    newTVarIO,
+    orElse,
+    putTMVar,
+    readTVar,
+    takeTMVar,
+    writeTVar,
 )
 from prelude.Control.Concurrent.STM import retry as _retry
 from prelude.Control.Exception import bracket, finally_
@@ -206,7 +222,13 @@ home: IO[str] = _any_monad(_D.getHomeDirectory)
 
 def pushd(path: str) -> Managed[Unit] =
     """pushd :: MonadManaged managed => FilePath -> managed () -- cd, for the rest of the block"""
-    using(managed_(rest => asIO(pwd).__bind__(here => bracket(asIO(cd(path)), _ => asIO(cd(here)), _ => rest))))
+    using(
+        managed_(
+            rest => asIO(pwd).__bind__(
+                here => bracket(asIO(cd(path)), _ => asIO(cd(here)), _ => rest)
+            )
+        )
+    )
 
 
 def readlink(path: str) -> IO[str] =
@@ -238,7 +260,9 @@ def _descending(path: str, enter: (int, str) -> bool, depth: int = 1) -> (int; s
         found
         for child in _children(path)
         for found in ((depth, child),) :: (
-            _descending(child, enter, depth + 1) if _os.path.isdir(child) and enter(depth, child) else ()
+            _descending(child, enter, depth + 1)
+            if _os.path.isdir(child) and enter(depth, child)
+            else ()
         )
     )
 
@@ -250,13 +274,22 @@ def lstree(path: str) -> Shell[str] =
 
 def lsif(pred: str -> IO[bool], path: str) -> Shell[str] =
     """lsif :: (FilePath -> IO Bool) -> FilePath -> Shell FilePath -- entering only some directories"""
-    Shell(step => all(map(step, (child for _, child in _descending(path, (_, dir_) => unIO(pred(dir_)))))))
+    Shell(
+        step => all(
+            map(
+                step,
+                (child for _, child in _descending(path, (_, dir_) => unIO(pred(dir_)))),
+            )
+        )
+    )
 
 
 def lsdepth(least: int, most: int, path: str) -> Shell[str] =
     """lsdepth :: Int -> Int -> FilePath -> Shell FilePath -- what's this deep (1 is in the directory itself)"""
     Shell(step => all(map(step, (
-        child for depth, child in _descending(path, (depth, _) => depth < most) if least <= depth <= most
+        child
+        for depth, child in _descending(path, (depth, _) => depth < most)
+        if least <= depth <= most
     ))))
 
 
@@ -315,14 +348,21 @@ def isNotSymbolicLink(path: str) -> IO[bool] =
     _io(() => not isSymbolicLink(_os.lstat(path)))
 
 
-def _copy_all(found: Shell[str], source: str, target: str, copy: (str, str) -> object) -> IO[Unit]:
+def _copy_all(
+    found: Shell[str],
+    source: str,
+    target: str,
+    copy: (str, str) -> object,
+) -> IO[Unit]:
     """Copies what's found under one directory to the same places in another."""
 
     def each(old: str) -> (;):
         rest = _strip_prefix(dropTrailingPathSeparator(source) + "/", old)
         if rest `isinstance` Just:
             new = combine(target, rest.x)
-            is_dir = _os.path.isdir(old) and not (copy is _copy_or_link and _os.path.islink(old))
+            is_dir = _os.path.isdir(old) and not (
+                copy is _copy_or_link and _os.path.islink(old)
+            )
             _os.makedirs(new if is_dir else takeDirectory(new), exist_ok=True)
             if not is_dir:
                 copy(old, new)
@@ -332,7 +372,11 @@ def _copy_all(found: Shell[str], source: str, target: str, copy: (str, str) -> o
 
 
 def _copy_or_link(old: str, new: str) -> object =
-    _os.symlink(_os.readlink(old), new) if _os.path.islink(old) else _shutil.copy(old, new)
+    (
+        _os.symlink(_os.readlink(old), new)
+        if _os.path.islink(old)
+        else _shutil.copy(old, new)
+    )
 
 
 def cptree(source: str, target: str) -> IO[Unit] =
@@ -357,7 +401,9 @@ def rmdir(path: str) -> IO[Unit] =
 
 def rmtree(path: str) -> IO[Unit] =
     """rmtree :: MonadIO io => FilePath -> io () -- and everything in it (but not what's linked to)"""
-    _unit(() => _shutil.rmtree(path) if isDirectory(_os.lstat(path)) else _os.remove(path))
+    _unit(
+        () => _shutil.rmtree(path) if isDirectory(_os.lstat(path)) else _os.remove(path)
+    )
 
 
 def testfile(path: str) -> IO[bool] =
@@ -380,7 +426,9 @@ def touch(path: str) -> IO[Unit] =
     _unit(() => _os.utime(path) if _os.path.isfile(path) else open(path, "w").close())
 
 
-def _opened(mode: IOMode, path: str) -> Managed[_IO.Handle] = using(managed(use => withFile(path, mode, use)))
+def _opened(mode: IOMode, path: str) -> Managed[_IO.Handle] = using(
+    managed(use => withFile(path, mode, use))
+)
 
 
 def readonly(path: str) -> Managed[_IO.Handle] =
@@ -405,7 +453,13 @@ def mktempdir(directory: str, prefix: str) -> Managed[str] =
 
 def mktemp(directory: str, prefix: str) -> Managed[(str; _IO.Handle)] =
     """mktemp :: MonadManaged managed => FilePath -> Text -> managed (FilePath, Handle)"""
-    using(managed(use => _Temp.withTempFile(directory, prefix, (path, handle) => use((path, handle)))))
+    using(
+        managed(
+            use => _Temp.withTempFile(
+                directory, prefix, (path, handle) => use((path, handle))
+            )
+        )
+    )
 
 
 def mktempfile(directory: str, prefix: str) -> Managed[str] =
@@ -413,7 +467,9 @@ def mktempfile(directory: str, prefix: str) -> Managed[str] =
     using(
         managed(
             use => _Temp.withTempFile(
-                directory, prefix, (path, handle) => hClose(handle) `IO.__bind__` (_ => use(path))
+                directory,
+                prefix,
+                (path, handle) => hClose(handle) `IO.__bind__` (_ => use(path)),
             )
         )
     )
@@ -423,7 +479,11 @@ def mktempfile(directory: str, prefix: str) -> Managed[str] =
 
 
 @deriving(Ord, Read)
-data Permissions(can_read: bool = False, can_write: bool = False, can_execute: bool = False):
+data Permissions(
+    can_read: bool = False,
+    can_write: bool = False,
+    can_execute: bool = False,
+):
     """
     data Permissions = Permissions {_readable, _writable, _executable :: Bool}
     -- the owner's permissions, where a directory that's executable can be entered
@@ -532,7 +592,10 @@ def time[A](action: IO[A]) -> IO[(A; NominalDiffTime)]:
     def timed() -> (A; NominalDiffTime):
         start = _time.monotonic_ns()
         result = unIO(action)
-        return (result, secondsToNominalDiffTime(_Fraction(_time.monotonic_ns() - start, 10**9)))
+        return (
+            result,
+            secondsToNominalDiffTime(_Fraction(_time.monotonic_ns() - start, 10**9)),
+        )
 
     return _io(timed)
 
@@ -567,7 +630,9 @@ def fileSize(status: FileStatus) -> Size =
     Size(status.st_size)
 
 
-def _posix_time(ns: int) -> NominalDiffTime = secondsToNominalDiffTime(_Fraction(ns, 10**9))
+def _posix_time(ns: int) -> NominalDiffTime = secondsToNominalDiffTime(
+    _Fraction(ns, 10**9)
+)
 
 
 def accessTime(status: FileStatus) -> NominalDiffTime =
@@ -706,7 +771,9 @@ sz: Format = makeFormat(_show_size)
 
 def _disk_usage(path: str) -> int =
     sum(
-        _os.path.getsize(child) for _, child in _descending(path, (_, _dir) => True) if _os.path.isfile(child)
+        _os.path.getsize(child)
+        for _, child in _descending(path, (_, _dir) => True)
+        if _os.path.isfile(child)
     ) if _os.path.isdir(path) else _os.path.getsize(path)
 
 
@@ -718,7 +785,9 @@ def du(path: str) -> IO[Size] =
 # Programs:
 
 
-def _is_executable(path: str) -> bool = _os.path.isfile(path) and _os.access(path, _os.X_OK)
+def _is_executable(path: str) -> bool = _os.path.isfile(path) and _os.access(
+    path, _os.X_OK
+)
 
 
 def whichAll(command: str) -> Shell[str] =
@@ -767,7 +836,12 @@ def (.||.)[M](first: M, second: M) -> M =
 class ProcFailed(Exception):
     """data ProcFailed = ProcFailed {procCommand :: Text, procArguments :: [Text], procExitCode :: ExitCode}"""
 
-    def __init__(self, procCommand: str, procArguments: T.List[str], procExitCode: ExitCode) -> None:
+    def __init__(
+        self,
+        procCommand: str,
+        procArguments: T.List[str],
+        procExitCode: ExitCode,
+    ) -> None:
         super().__init__(procCommand, procArguments, procExitCode)
         self.procCommand = procCommand
         self.procArguments = procArguments
@@ -803,11 +877,15 @@ def _closed(handle: T.Any) -> (;):
 
 def _feeding(handle: T.Any, s: Shell[Line]) -> IO[Unit] =
     """Gives the lines of a Shell to a command, as long as it wants them."""
-    IO(() => (asShell(s).feed(_gives$(handle)), ())[1]) `finally_` IO(() => _closed(handle))
+    IO(() => (asShell(s).feed(_gives$(handle)), ())[1]) `finally_` IO(
+        () => _closed(handle)
+    )
 
 
 def _with_command[R](
-    cp: _P.CreateProcess, s: Shell[Line], use: (T.Any, T.Any, Async[Unit], _P.ProcessHandle) -> R
+    cp: _P.CreateProcess,
+    s: Shell[Line],
+    use: (T.Any, T.Any, Async[Unit], _P.ProcessHandle) -> R,
 ) -> R:
     """
     Runs a command whose input is the lines of a Shell, and gives what it
@@ -815,7 +893,12 @@ def _with_command[R](
     after which it's stopped, if it's still running.
     """
 
-    def running(stdin_: Maybe[T.Any], out: Maybe[T.Any], errors: Maybe[T.Any], ph: _P.ProcessHandle) -> IO[R] =
+    def running(
+        stdin_: Maybe[T.Any],
+        out: Maybe[T.Any],
+        errors: Maybe[T.Any],
+        ph: _P.ProcessHandle,
+    ) -> IO[R] =
         withAsync(_feeding(stdin_.x, s) if stdin_ `isinstance` Just else IO.__pure__(()), feeder => (
             # (it's terminated before the feeder is, which could be waiting for it to read something)
             IO(() => use(out, errors, feeder, ph)) `finally_` _P.terminateProcess(ph)
@@ -835,7 +918,9 @@ def _finished(feeder: Async[Unit], ph: _P.ProcessHandle) -> ExitCode:
 
 
 def _piped(cp: _P.CreateProcess, errors: bool = False) -> _P.CreateProcess = cp._replace(
-    std_in=_P.CreatePipe(), std_out=_P.CreatePipe(), std_err=_P.CreatePipe() if errors else _P.Inherit()
+    std_in=_P.CreatePipe(),
+    std_out=_P.CreatePipe(),
+    std_err=_P.CreatePipe() if errors else _P.Inherit(),
 )
 
 
@@ -894,16 +979,22 @@ def streamWithErr(cp: _P.CreateProcess, s: Shell[Line]) -> Shell[Either[Line, Li
     """
     Shell(step => _with_command(_piped(cp, errors=True), s, (out, errors, feeder, ph) => (
         _merged(
-            inhandle(out.x).__fmap__(Right), inhandle(errors.x).__fmap__(Left), _P.terminateProcess(ph)
+            inhandle(out.x).__fmap__(Right),
+            inhandle(errors.x).__fmap__(Left),
+            _P.terminateProcess(ph),
         ).feed(step)
         and _succeeded(feeder, ph)
     )))
 
 
-def _procs(command: str, args: str$[]) -> _P.CreateProcess = _P.proc(command, args)._replace(std_in=_P.CreatePipe())
+def _procs(command: str, args: str$[]) -> _P.CreateProcess = _P.proc(
+    command, args
+)._replace(std_in=_P.CreatePipe())
 
 
-def _shells(line: str) -> _P.CreateProcess = _P.shell(line)._replace(std_in=_P.CreatePipe())
+def _shells(line: str) -> _P.CreateProcess = _P.shell(line)._replace(
+    std_in=_P.CreatePipe()
+)
 
 
 def proc(command: str, args: str$[], s: Shell[Line]) -> IO[ExitCode] =
@@ -926,7 +1017,9 @@ def procs(command: str, args: str$[], s: Shell[Line]) -> IO[Unit]:
     """procs :: MonadIO io => Text -> [Text] -> Shell Line -> io () -- raises ProcFailed if it fails"""
     arguments_ = list(args)
     return _any_monad(asIO(proc(command, arguments_, s)).__fmap__(
-        code => () if code == ExitSuccess() else _raise(ProcFailed(command, arguments_, code))
+        code => () if code == ExitSuccess() else _raise(
+            ProcFailed(command, arguments_, code)
+        )
     ))
 
 
@@ -947,7 +1040,11 @@ def inshell(line: str, s: Shell[Line]) -> Shell[Line] =
     stream(_shells(line), s)
 
 
-def inprocWithErr(command: str, args: str$[], s: Shell[Line]) -> Shell[Either[Line, Line]] =
+def inprocWithErr(
+    command: str,
+    args: str$[],
+    s: Shell[Line],
+) -> Shell[Either[Line, Line]] =
     """inprocWithErr :: Text -> [Text] -> Shell Line -> Shell (Either Line Line)"""
     streamWithErr(_procs(command, args), s)
 
@@ -1011,7 +1108,12 @@ def _alongside[A, R](s: Shell[A], use: (() -> Maybe[A]) -> R) -> R:
     """Runs a Shell in another thread, for a function that asks for its values one by one."""
     slot: TMVar[Maybe[A]] = unIO(newEmptyTMVarIO)
     done: TVar[bool] = unIO(newTVarIO(False))
-    giving = IO(() => (asShell(s).feed(x => _handing(slot, done, Just(x))), _handing(slot, done, nothing))[0])
+    giving = IO(
+        () => (
+            asShell(s).feed(x => _handing(slot, done, Just(x))),
+            _handing(slot, done, nothing),
+        )[0]
+    )
     ask = running => () => unIO(atomically(orElse(
         takeTMVar(slot), waitSTM(running).__fmap__(const(nothing))
     )))
@@ -1051,7 +1153,9 @@ def _merged[A, B](first: Shell[A], second: Shell[B], stop: IO[Unit]) -> Shell[A 
         done: TVar[bool] = unIO(newTVarIO(False))
 
         def giving(s: Shell[A | B]) -> IO[object] =
-            IO(() => s.feed(x => _handing(slot, done, Just(x)))) `finally_` IO(() => _handing(slot, done, nothing))
+            IO(() => s.feed(x => _handing(slot, done, Just(x)))) `finally_` IO(
+                () => _handing(slot, done, nothing)
+            )
 
         def taking(ended: int) -> bool:
             if ended == 2:
@@ -1112,7 +1216,9 @@ def sed(p: AsPattern[str], s: Shell[Line]) -> Shell[Line]:
     pattern = asPattern(p)
     if _matches(pattern, ""):
         return asShell(die("sed: the given pattern matches the empty string"))  # type: ignore
-    return asShell(s).__bind__(line => select(textToLines("".join(_replaced(pattern, line)))))
+    return asShell(s).__bind__(
+        line => select(textToLines("".join(_replaced(pattern, line))))
+    )
 
 
 def _replacing(p: Pattern[str], s: Shell[Line]) -> Shell[Line] =
@@ -1246,7 +1352,8 @@ def cache[A](file: str, s: Shell[A]) -> Shell[A]:
 def _single[A](found: T.List[A]) -> A:
     if len(found) != 1:
         raise OSError(_format(
-            "single: expected 1 line of input but there were " + d % " lines of input", len(found)
+            "single: expected 1 line of input but there were " + d % " lines of input",
+            len(found),
         ))
     return found[0]
 
@@ -1270,7 +1377,9 @@ def uniqBy[A](same: (A, A) -> bool, s: Shell[A]) -> Shell[A] =
     """uniqBy :: (a -> a -> Bool) -> Shell a -> Shell a -- same gets a value and the one before it"""
     scanning(
         nothing,
-        (last, x) => (Just(x), [] if last `isinstance` Just and same(x, last.x) else [x], True),
+        (last, x) => (
+            Just(x), [] if last `isinstance` Just and same(x, last.x) else [x], True
+        ),
         s,
     )
 
@@ -1282,7 +1391,11 @@ def nub[A](s: Shell[A]) -> Shell[A] =
 
 def nubOn[A](key: A -> T.Any, s: Shell[A]) -> Shell[A] =
     """nubOn :: Ord b => (a -> b) -> Shell a -> Shell a"""
-    Shell(step => (seen => asShell(s).feed(x => step(x) if _is_new(seen, key(x)) else True))(set()))
+    Shell(
+        step => (
+            seen => asShell(s).feed(x => step(x) if _is_new(seen, key(x)) else True)
+        )(set())
+    )
 
 
 def _is_new(seen: T.Set[T.Any], x: T.Any) -> bool:
@@ -1344,7 +1457,9 @@ def cut(p: AsPattern[T.Any], text: str) -> T.List[str]:
         if start is None:
             return None
         separators = (
-            (at, after) for at in range(start, len(text) + 1) for _, after in pattern.run(text, at, len(text))$[:1]
+            (at, after)
+            for at in range(start, len(text) + 1)
+            for _, after in pattern.run(text, at, len(text))$[:1]
         )
         at, after = next(((i, j) for i, j in separators if j > i), (len(text), None))
         return (text[start:at], after)

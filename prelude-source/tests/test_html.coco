@@ -11,9 +11,32 @@ from prelude.Test.QuickCheck import quickCheck
 from prelude.Text.HTML.DOM import (
     parseBSChunks, parseLBS, parseLT, parseSTChunks, readFile, sinkDoc, sinkDocText,
 )
-from prelude.Text.HTML.TagStream import Comment, Incomplete, Special, TagClose, TagOpen, Text, tokens
-from prelude.Text.XML import Document, Element, ParseSettings, Prologue, RenderSettings, parseText_, renderText
-from prelude.Text.XML.Cursor import attribute, content, descendant, element, fromDocument, laxElement
+from prelude.Text.HTML.TagStream import (
+    Comment,
+    Incomplete,
+    Special,
+    TagClose,
+    TagOpen,
+    Text,
+    tokens,
+)
+from prelude.Text.XML import (
+    Document,
+    Element,
+    ParseSettings,
+    Prologue,
+    RenderSettings,
+    parseText_,
+    renderText,
+)
+from prelude.Text.XML.Cursor import (
+    attribute,
+    content,
+    descendant,
+    element,
+    fromDocument,
+    laxElement,
+)
 
 
 def _xml(text: str) -> Document = parseText_(ParseSettings(), text)
@@ -52,7 +75,11 @@ def test_parses() -> None:
     page = "<html><head><title>foo</title></head><body><p>Hello World</p></body></html>"
     doctype = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "x">\n'
     assert parseLBS((doctype + page).encode()) == parseLT(page) == _xml(page)
-    assert parseLT("\ufeff<p>") == parseLT("<p>") == Document(Prologue(), Element("p", {}, []))
+    assert (
+        parseLT("\ufeff<p>")
+        == parseLT("<p>")
+        == Document(Prologue(), Element("p", {}, []))
+    )
 
 
 def test_chunks(tmp_path: Path) -> None:
@@ -62,11 +89,14 @@ def test_chunks(tmp_path: Path) -> None:
     whole = parseLT(html)
     encoded = html.encode()
     assert [
-        parseSTChunks(html[i : i + n] for i in range(0, len(html), n)) == whole for n in (1, 2, 7)
+        parseSTChunks(html[i : i + n] for i in range(0, len(html), n)) == whole
+        for n in (1, 2, 7)
     ] == [True] * 3
     assert parseBSChunks(encoded[i : i + 1] for i in range(len(encoded))) == whole
     assert parseBSChunks([b"<foo>\xc2", b"\xa0</foo>"]) == _xml("<foo>&#xa0;</foo>")
-    assert runConduitPure(fuse(yieldMany([encoded[:50], encoded[50:]]), sinkDoc)) == whole
+    assert (
+        runConduitPure(fuse(yieldMany([encoded[:50], encoded[50:]]), sinkDoc)) == whole
+    )
     assert runConduitPure(fuse(yieldMany([html[:20], html[20:]]), sinkDocText)) == whole
     (tmp_path / "page.html").write_bytes(encoded)
     assert unIO(readFile(str(tmp_path / "page.html"))) == whole
@@ -74,11 +104,20 @@ def test_chunks(tmp_path: Path) -> None:
 
 def test_tokens() -> None:
     assert list(tokens("<!DOCTYPE html><p class=x a='\\'' b>1 &lt; 2<br/></p >< a<!--c--><b c='")) == [
-        Special("DOCTYPE", "html"), TagOpen("p", {"class": "x", "a": "'", "b": ""}, False), Text("1 < 2"),
-        TagOpen("br", {}, True), TagClose("p"), TagOpen("", {"a<!--c--": ""}, False), Incomplete("<b c='"),
+        Special("DOCTYPE", "html"),
+        TagOpen("p", {"class": "x", "a": "'", "b": ""}, False),
+        Text("1 < 2"),
+        TagOpen("br", {}, True),
+        TagClose("p"),
+        TagOpen("", {"a<!--c--": ""}, False),
+        Incomplete("<b c='"),
     ]
     assert list(tokens("a<!-- b > --><script></script>c")) == [
-        Text("a"), Comment(" b > "), TagOpen("script", {}, False), TagClose("script"), Text("c"),
+        Text("a"),
+        Comment(" b > "),
+        TagOpen("script", {}, False),
+        TagClose("script"),
+        Text("c"),
     ]
 
 
@@ -87,18 +126,32 @@ def test_anything() -> None:
         parseSTChunks(parts) `isinstance` Document
 
     unIO(quickCheck(terminates))
-    pieces = ["<", ">", "a", " ", "'", '"', "=", "/", "!", "-", "&", ";", "script", "\\", "?"]
-    strange = ["".join(pieces[(i * k + k * k) % len(pieces)] for i in range(12)) for k in range(300)]
+    pieces = [
+        "<", ">", "a", " ", "'", '"', "=", "/", "!", "-", "&", ";", "script", "\\", "?"
+    ]
+    strange = [
+        "".join(pieces[(i * k + k * k) % len(pieces)] for i in range(12))
+        for k in range(300)
+    ]
     # (what's read is the same however it's divided)
     assert [parseLT(s) == parseSTChunks(s) for s in strange] == [True] * len(strange)
     # nor does it take long to give up on what doesn't end
-    assert parseLT("<a " + "b" * 20000 + " c='" + "\\d" * 20000) == Document(Prologue(), Element("html", {}, []))
+    assert parseLT("<a " + "b" * 20000 + " c='" + "\\d" * 20000) == Document(
+        Prologue(), Element("html", {}, [])
+    )
     assert parseLT("<b>" * 20000) `isinstance` Document
 
 
 def test_cursor() -> None:
-    page = fromDocument(parseLT("<body><A HREF='x'>one</A><p><a href='y'>two</a><a>three</a>"))
+    page = fromDocument(
+        parseLT("<body><A HREF='x'>one</A><p><a href='y'>two</a><a>three</a>")
+    )
     assert (page |> descendant >=> element("a") >=> attribute("href")) == ["y"]
-    assert (page |> descendant >=> laxElement("a") >=> descendant >=> content) == ["one", "two", "three"]
+    assert (page |> descendant >=> laxElement("a") >=> descendant >=> content) == [
+        "one", "two", "three"
+    ]
     rendered = renderText(RenderSettings(), parseLT("<p>Cats &amp; dogs<br>Mice"))
-    assert rendered == '<?xml version="1.0" encoding="UTF-8"?><p>Cats &amp; dogs<br/>Mice</p>'
+    assert (
+        rendered
+        == '<?xml version="1.0" encoding="UTF-8"?><p>Cats &amp; dogs<br/>Mice</p>'
+    )

@@ -25,9 +25,15 @@ def scaledIntAxis(params: LinearAxisParams, ends: (int; int), xs: int[]) -> Axis
     scaledIntAxis :: (Integral i, PlotValue i) => LinearAxisParams i -> (i, i) -> AxisFn i
     """
     lo, hi = ends
-    labels = stepsInt(params.nLabels, (0, 1) if not xs else (lo - 1, hi + 1) if lo == hi else (lo, hi))
+    labels = stepsInt(
+        params.nLabels, (0, 1) if not xs else (lo - 1, hi + 1) if lo == hi else (lo, hi)
+    )
     # (there can be some beyond the last label, which Haskell draws too)
-    ticks = [x for x in stepsInt(params.nTicks, (labels[0], labels[-1])) if labels[0] <= x <= labels[-1]]
+    ticks = [
+        x
+        for x in stepsInt(params.nTicks, (labels[0], labels[-1]))
+        if labels[0] <= x <= labels[-1]
+    ]
     return makeAxis(params.labelf, (labels, ticks, labels))
 
 
@@ -47,7 +53,9 @@ def stepsInt(n: int, ends: Range) -> int[]:
     """
     biggest = max(1, math.ceil(ends[1] - ends[0]))
     choices = [
-        range(math.floor(ends[0] / size) * size, math.ceil(ends[1] / size) * size + 1, size)
+        range(
+            math.floor(ends[0] / size) * size, math.ceil(ends[1] / size) * size + 1, size
+        )
         for size in _sizes(10 * biggest)
     ] or [range(math.floor(ends[0]), math.ceil(ends[1]) + 1)]
     return min(choices, key=xs => abs(len(xs) - n))

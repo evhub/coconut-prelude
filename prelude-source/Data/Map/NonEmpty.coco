@@ -155,28 +155,48 @@ def insert(k: T.Any, v: V, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
     insertMap(k, v, m)
 
 
-def insertMapWith(func: (V, V) -> V, k: T.Any, v: V, m: T.Mapping[T.Any, V]) -> NEMap[T.Any, V] =
+def insertMapWith(
+    func: (V, V) -> V,
+    k: T.Any,
+    v: V,
+    m: T.Mapping[T.Any, V],
+) -> NEMap[T.Any, V] =
     """
     insertMapWith :: Ord k => (a -> a -> a) -> k -> a -> Map k a -> NEMap k a
     """
     NEMap(_Map.insertWith(func, k, v, m))
 
 
-def insertWith(func: (V, V) -> V, k: T.Any, v: V, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+def insertWith(
+    func: (V, V) -> V,
+    k: T.Any,
+    v: V,
+    m: NEMap[T.Any, V],
+) -> NEMap[T.Any, V] =
     """
     insertWith :: Ord k => (a -> a -> a) -> k -> a -> NEMap k a -> NEMap k a
     """
     insertMapWith(func, k, v, m)
 
 
-def insertMapWithKey(func: (T.Any, V, V) -> V, k: T.Any, v: V, m: T.Mapping[T.Any, V]) -> NEMap[T.Any, V] =
+def insertMapWithKey(
+    func: (T.Any, V, V) -> V,
+    k: T.Any,
+    v: V,
+    m: T.Mapping[T.Any, V],
+) -> NEMap[T.Any, V] =
     """
     insertMapWithKey :: Ord k => (k -> a -> a -> a) -> k -> a -> Map k a -> NEMap k a
     """
     NEMap(_Map.insertWithKey(func, k, v, m))
 
 
-def insertWithKey(func: (T.Any, V, V) -> V, k: T.Any, v: V, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+def insertWithKey(
+    func: (T.Any, V, V) -> V,
+    k: T.Any,
+    v: V,
+    m: NEMap[T.Any, V],
+) -> NEMap[T.Any, V] =
     """
     insertWithKey :: Ord k => (k -> a -> a -> a) -> k -> a -> NEMap k a -> NEMap k a
     """
@@ -259,7 +279,11 @@ def adjust(func: V -> V, k: T.Any, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
     NEMap(_Map.adjust(func, k, m))
 
 
-def adjustWithKey(func: (T.Any, V) -> V, k: T.Any, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+def adjustWithKey(
+    func: (T.Any, V) -> V,
+    k: T.Any,
+    m: NEMap[T.Any, V],
+) -> NEMap[T.Any, V] =
     """
     adjustWithKey :: Ord k => (k -> a -> a) -> k -> NEMap k a -> NEMap k a
     """
@@ -328,14 +352,22 @@ def union(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> NEMap[T.Any, V] =
     NEMap(_Map.union(m1, m2))
 
 
-def unionWith(func: (V, V) -> V, m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> NEMap[T.Any, V] =
+def unionWith(
+    func: (V, V) -> V,
+    m1: T.Mapping[T.Any, V],
+    m2: T.Mapping[T.Any, V],
+) -> NEMap[T.Any, V] =
     """
     unionWith :: Ord k => (a -> a -> a) -> NEMap k a -> NEMap k a -> NEMap k a
     """
     NEMap(_Map.unionWith(func, m1, m2))
 
 
-def unionWithKey(func: (T.Any, V, V) -> V, m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> NEMap[T.Any, V] =
+def unionWithKey(
+    func: (T.Any, V, V) -> V,
+    m1: T.Mapping[T.Any, V],
+    m2: T.Mapping[T.Any, V],
+) -> NEMap[T.Any, V] =
     """
     unionWithKey :: Ord k => (k -> a -> a -> a) -> NEMap k a -> NEMap k a -> NEMap k a
     """
@@ -349,7 +381,10 @@ def unions(ms: NonEmpty[NEMap[T.Any, V]] | NEMap[T.Any, V]$[]) -> NEMap[T.Any, V
     NEMap(_Map.unions(_elements(ms)))
 
 
-def unionsWith(func: (V, V) -> V, ms: NonEmpty[NEMap[T.Any, V]] | NEMap[T.Any, V]$[]) -> NEMap[T.Any, V] =
+def unionsWith(
+    func: (V, V) -> V,
+    ms: NonEmpty[NEMap[T.Any, V]] | NEMap[T.Any, V]$[],
+) -> NEMap[T.Any, V] =
     """
     unionsWith :: (Foldable1 f, Ord k) => (a -> a -> a) -> f (NEMap k a) -> NEMap k a
     """
@@ -415,7 +450,11 @@ def mapKeys(func: T.Any -> T.Any, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
     NEMap(_Map.mapKeys(func, m))
 
 
-def mapKeysWith(combine: (V, V) -> V, func: T.Any -> T.Any, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+def mapKeysWith(
+    combine: (V, V) -> V,
+    func: T.Any -> T.Any,
+    m: NEMap[T.Any, V],
+) -> NEMap[T.Any, V] =
     """
     mapKeysWith :: Ord k2 => (a -> a -> a) -> (k1 -> k2) -> NEMap k1 a -> NEMap k2 a
     """
@@ -496,21 +535,30 @@ case def _these:
     case((left, right)) = These(NEMap(left), NEMap(right))
 
 
-def partition(pred: V -> bool, m: NEMap[T.Any, V]) -> These_[NEMap[T.Any, V], NEMap[T.Any, V]] =
+def partition(
+    pred: V -> bool,
+    m: NEMap[T.Any, V],
+) -> These_[NEMap[T.Any, V], NEMap[T.Any, V]] =
     """
     partition :: (a -> Bool) -> NEMap k a -> These (NEMap k a) (NEMap k a)
     """
     _these(_Map.partition(pred, m))
 
 
-def partitionWithKey(pred: (T.Any, V) -> bool, m: NEMap[T.Any, V]) -> These_[NEMap[T.Any, V], NEMap[T.Any, V]] =
+def partitionWithKey(
+    pred: (T.Any, V) -> bool,
+    m: NEMap[T.Any, V],
+) -> These_[NEMap[T.Any, V], NEMap[T.Any, V]] =
     """
     partitionWithKey :: (k -> a -> Bool) -> NEMap k a -> These (NEMap k a) (NEMap k a)
     """
     _these(_Map.partitionWithKey(pred, m))
 
 
-def spanAntitone(pred: T.Any -> bool, m: NEMap[T.Any, V]) -> These_[NEMap[T.Any, V], NEMap[T.Any, V]] =
+def spanAntitone(
+    pred: T.Any -> bool,
+    m: NEMap[T.Any, V],
+) -> These_[NEMap[T.Any, V], NEMap[T.Any, V]] =
     """
     spanAntitone :: (k -> Bool) -> NEMap k a -> These (NEMap k a) (NEMap k a)
     """
@@ -525,7 +573,8 @@ def splitAt(n: int, m: NEMap[T.Any, V]) -> These_[NEMap[T.Any, V], NEMap[T.Any, 
 
 
 def mapEither(
-    func: V -> Either[T.Any, T.Any], m: NEMap[T.Any, V]
+    func: V -> Either[T.Any, T.Any],
+    m: NEMap[T.Any, V],
 ) -> These_[NEMap[T.Any, T.Any], NEMap[T.Any, T.Any]] =
     """
     mapEither :: (a -> Either b c) -> NEMap k a -> These (NEMap k b) (NEMap k c)
@@ -534,7 +583,8 @@ def mapEither(
 
 
 def mapEitherWithKey(
-    func: (T.Any, V) -> Either[T.Any, T.Any], m: NEMap[T.Any, V]
+    func: (T.Any, V) -> Either[T.Any, T.Any],
+    m: NEMap[T.Any, V],
 ) -> These_[NEMap[T.Any, T.Any], NEMap[T.Any, T.Any]] =
     """
     mapEitherWithKey :: (k -> a -> Either b c) -> NEMap k a -> These (NEMap k b) (NEMap k c)
@@ -542,7 +592,10 @@ def mapEitherWithKey(
     _these(_Map.mapEitherWithKey(func, m))
 
 
-def split(k: T.Any, m: NEMap[T.Any, V]) -> Maybe[These_[NEMap[T.Any, V], NEMap[T.Any, V]]] =
+def split(
+    k: T.Any,
+    m: NEMap[T.Any, V],
+) -> Maybe[These_[NEMap[T.Any, V], NEMap[T.Any, V]]] =
     """
     split :: Ord k => k -> NEMap k a -> Maybe (These (NEMap k a) (NEMap k a))
     -- what's before k, and what's after it
@@ -551,7 +604,10 @@ def split(k: T.Any, m: NEMap[T.Any, V]) -> Maybe[These_[NEMap[T.Any, V], NEMap[T
         parts = _Map.split(k, m)
 
 
-def splitLookup(k: T.Any, m: NEMap[T.Any, V]) -> These_[V, These_[NEMap[T.Any, V], NEMap[T.Any, V]]]:
+def splitLookup(
+    k: T.Any,
+    m: NEMap[T.Any, V],
+) -> These_[V, These_[NEMap[T.Any, V], NEMap[T.Any, V]]]:
     """
     splitLookup :: Ord k => k -> NEMap k a -> These a (These (NEMap k a) (NEMap k a))
     -- what k has, and what split gives

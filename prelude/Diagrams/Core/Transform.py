@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x57a3e94f
+# __coconut_hash__ = 0xd8737213
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Transform.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -218,443 +218,458 @@ def inv(t: Transformation) -> Transformation:  #73 (line in Coconut source)
     if d == 0:  #79 (line in Coconut source)
         raise ValueError(f"inv: {t!r} can't be undone, since it flattens the plane")  #80 (line in Coconut source)
     return Transformation(  #81 (line in Coconut source)
-        t.yy / d, -t.xy / d, -t.yx / d, t.xx / d, (t.xy * t.dy - t.yy * t.dx) / d, (t.yx * t.dx - t.xx * t.dy) / d)  #82 (line in Coconut source)
+        t.yy / d,  #82 (line in Coconut source)
+        -t.xy / d,  #83 (line in Coconut source)
+        -t.yx / d,  #84 (line in Coconut source)
+        t.xx / d,  #85 (line in Coconut source)
+        (t.xy * t.dy - t.yy * t.dx) / d,  #86 (line in Coconut source)
+        (t.yx * t.dx - t.xx * t.dy) / d)  #87 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(inv)  #73 (line in Coconut source)
 
 
-def transp(t: Transformation) -> Transformation:  #86 (line in Coconut source)
+def transp(t: Transformation) -> Transformation:  #91 (line in Coconut source)
     """
     transp :: Transformation v n -> v n :-: v n
     -- the transpose of its linear part
-    """  #90 (line in Coconut source)
-    return Transformation(t.xx, t.yx, t.xy, t.yy, 0, 0)  #91 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return Transformation(t.xx, t.yx, t.xy, t.yy, 0, 0)  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transp)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transp)  #91 (line in Coconut source)
 
 
-@_coconut_tco  #94 (line in Coconut source)
-def transl(t: Transformation) -> Vector:  #94 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
+def transl(t: Transformation) -> Vector:  #99 (line in Coconut source)
     """
     transl :: Transformation v n -> v n
     -- how it moves the origin
-    """  #98 (line in Coconut source)
-    return _coconut_tail_call_of(V2)(t.dx, t.dy)  #99 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return _coconut_tail_call_of(V2)(t.dx, t.dy)  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transl)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transl)  #99 (line in Coconut source)
 
 
-@_coconut_tco  #102 (line in Coconut source)
-def dropTransl(t: Transformation) -> Transformation:  #102 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def dropTransl(t: Transformation) -> Transformation:  #107 (line in Coconut source)
     """
     dropTransl :: Transformation v n -> Transformation v n
-    """  #105 (line in Coconut source)
-    return _coconut_tail_call_of(t._replace)(dx=0, dy=0)  #106 (line in Coconut source)
+    """  #110 (line in Coconut source)
+    return _coconut_tail_call_of(t._replace)(dx=0, dy=0)  #111 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropTransl)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropTransl)  #107 (line in Coconut source)
 
 
-@_coconut_tco  #109 (line in Coconut source)
-def apply(t: Transformation, v: Vector) -> Vector:  #109 (line in Coconut source)
+@_coconut_tco  #114 (line in Coconut source)
+def apply(t: Transformation, v: Vector) -> Vector:  #114 (line in Coconut source)
     """
     apply :: Transformation v n -> v n -> v n
     -- to a vector, which isn't anywhere, so that moving it does nothing
-    """  #113 (line in Coconut source)
-    return _coconut_tail_call_of(V2)(t.xx * v.x + t.xy * v.y, t.yx * v.x + t.yy * v.y)  #114 (line in Coconut source)
+    """  #118 (line in Coconut source)
+    return _coconut_tail_call_of(V2)(t.xx * v.x + t.xy * v.y, t.yx * v.x + t.yy * v.y)  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(apply)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(apply)  #114 (line in Coconut source)
 
 
-@_coconut_tco  #117 (line in Coconut source)
-def papply(t: Transformation, p: Point) -> Point:  #117 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
+def papply(t: Transformation, p: Point) -> Point:  #122 (line in Coconut source)
     """
     papply :: Transformation v n -> Point v n -> Point v n
-    """  #120 (line in Coconut source)
-    return _coconut_tail_call_of(Point)(V2(t.xx * p.unP.x + t.xy * p.unP.y + t.dx, t.yx * p.unP.x + t.yy * p.unP.y + t.dy))  #121 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return _coconut_tail_call_of(Point)(  #126 (line in Coconut source)
+        V2(  #127 (line in Coconut source)
+            t.xx * p.unP.x + t.xy * p.unP.y + t.dx,  #128 (line in Coconut source)
+            t.yx * p.unP.x + t.yy * p.unP.y + t.dy))  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(papply)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(papply)  #122 (line in Coconut source)
 
 
-def onBasis(t: Transformation) -> (_coconut.typing.Tuple[T.List[Vector], Vector]):  #124 (line in Coconut source)
+def onBasis(t: Transformation) -> (_coconut.typing.Tuple[T.List[Vector], Vector]):  #134 (line in Coconut source)
     """
     onBasis :: Transformation v n -> ([v n], v n)
     -- where it takes V2(1, 0) and V2(0, 1), and how it moves the origin
-    """  #128 (line in Coconut source)
-    return ([V2(t.xx, t.yx), V2(t.xy, t.yy)], transl(t))  #129 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return ([V2(t.xx, t.yx), V2(t.xy, t.yy)], transl(t))  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(onBasis)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(onBasis)  #134 (line in Coconut source)
 
 
-def matrixHomRep(t: Transformation) -> T.List[T.List[float]]:  #132 (line in Coconut source)
+def matrixHomRep(t: Transformation) -> T.List[T.List[float]]:  #142 (line in Coconut source)
     """
     matrixHomRep :: Transformation v n -> [[n]]
-    """  #135 (line in Coconut source)
-    return [[t.xx, t.yx], [t.xy, t.yy], [t.dx, t.dy]]  #136 (line in Coconut source)
+    """  #145 (line in Coconut source)
+    return [[t.xx, t.yx], [t.xy, t.yy], [t.dx, t.dy]]  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(matrixHomRep)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(matrixHomRep)  #142 (line in Coconut source)
 
 
-def isReflection(t: Transformation) -> bool:  #139 (line in Coconut source)
+def isReflection(t: Transformation) -> bool:  #149 (line in Coconut source)
     """
     isReflection :: Transformation v n -> Bool
     -- if it turns things over
-    """  #143 (line in Coconut source)
-    return determinant(t) < 0  #144 (line in Coconut source)
+    """  #153 (line in Coconut source)
+    return determinant(t) < 0  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isReflection)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isReflection)  #149 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def avgScale(t: Transformation) -> float:  #147 (line in Coconut source)
+@_coconut_tco  #157 (line in Coconut source)
+def avgScale(t: Transformation) -> float:  #157 (line in Coconut source)
     """
     avgScale :: Transformation v n -> n
     -- how much larger it makes things on average: the square root of how much
     --  it does their areas
-    """  #152 (line in Coconut source)
-    return _coconut_tail_call_of(_math.sqrt)(abs(determinant(t)))  #153 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    return _coconut_tail_call_of(_math.sqrt)(abs(determinant(t)))  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(avgScale)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(avgScale)  #157 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #156 (line in Coconut source)
-    _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #156 (line in Coconut source)
-    @_coconut_tco  #156 (line in Coconut source)
-    def transform(t: Transformation, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #156 (line in Coconut source)
+if TYPE_CHECKING:  #166 (line in Coconut source)
+    _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #166 (line in Coconut source)
+    @_coconut_tco  #166 (line in Coconut source)
+    def transform(t: Transformation, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #166 (line in Coconut source)
         """
     transform :: Transformable t => Transformation v n -> t -> t
-    """  #156 (line in Coconut source)
+    """  #166 (line in Coconut source)
 
-        _coconut_case_instance_0 = _coconut.instance_of(V2, _coconut.typing.cast(V2, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #161 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_0):  #161 (line in Coconut source)
-            v = x  #161 (line in Coconut source)
-            return T.cast(T.Any, apply(t, v))  #161 (line in Coconut source)
-        _coconut_case_instance_1 = _coconut.instance_of(Point, _coconut.typing.cast(Point, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #162 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_1):  #162 (line in Coconut source)
-            p = x  #162 (line in Coconut source)
-            return T.cast(T.Any, papply(t, p))  #162 (line in Coconut source)
-        if _coconut.bool():  #163 (line in Coconut source)
-            _coconut_case_x_0 = _coconut_sentinel  #163 (line in Coconut source)
-            return method(_coconut_case_x_0, "__transform__")(t)  #163 (line in Coconut source)
-        if _coconut.bool():  #164 (line in Coconut source)
-            _coconut_case_xs_0 = _coconut_sentinel  #164 (line in Coconut source)
-            return rebuild(_coconut_case_xs_0, (transform(t, x) for x in _coconut_case_xs_0))  #164 (line in Coconut source)
-        if _coconut.bool():  #165 (line in Coconut source)
-            _coconut_case_xs_1 = _coconut_sentinel  #165 (line in Coconut source)
-            return T.cast(T.Any, tuple((transform(t, x) for x in _coconut_case_xs_1)))  #165 (line in Coconut source)
-        _coconut_case_instance_2 = _coconut.instance_of(T.Mapping, _coconut.typing.cast(T.Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #166 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_2):  #166 (line in Coconut source)
-            _coconut_case_xs_2 = _coconut_sentinel  #166 (line in Coconut source)
-            return T.cast(T.Any, rebuild(_coconut_case_xs_2, ((k, transform(t, x)) for k, x in _coconut_case_xs_2.items())))  #166 (line in Coconut source)
-        func = _coconut_sentinel  #167 (line in Coconut source)
-        if callable(func):  #167 (line in Coconut source)
-            return T.cast(T.Any, lambda x: transform(t, func(transform(inv(t), x))))  #167 (line in Coconut source)
-        _coconut_case_x_1 = _coconut_sentinel  #168 (line in Coconut source)
-        return noInstance("Transformable", _coconut_case_x_1)  #168 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(V2, _coconut.typing.cast(V2, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #171 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_0):  #171 (line in Coconut source)
+            v = x  #171 (line in Coconut source)
+            return T.cast(T.Any, apply(t, v))  #171 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(Point, _coconut.typing.cast(Point, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #172 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_1):  #172 (line in Coconut source)
+            p = x  #172 (line in Coconut source)
+            return T.cast(T.Any, papply(t, p))  #172 (line in Coconut source)
+        if _coconut.bool():  #173 (line in Coconut source)
+            _coconut_case_x_0 = _coconut_sentinel  #173 (line in Coconut source)
+            return method(_coconut_case_x_0, "__transform__")(t)  #173 (line in Coconut source)
+        if _coconut.bool():  #174 (line in Coconut source)
+            _coconut_case_xs_0 = _coconut_sentinel  #174 (line in Coconut source)
+            return rebuild(  #174 (line in Coconut source)
+                _coconut_case_xs_0, (transform(t, x) for x in _coconut_case_xs_0))  #175 (line in Coconut source)
+        if _coconut.bool():  #177 (line in Coconut source)
+            _coconut_case_xs_1 = _coconut_sentinel  #177 (line in Coconut source)
+            return T.cast(T.Any, tuple((transform(t, x) for x in _coconut_case_xs_1)))  #177 (line in Coconut source)
+        _coconut_case_instance_2 = _coconut.instance_of(T.Mapping, _coconut.typing.cast(T.Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #178 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_2):  #179 (line in Coconut source)
+            _coconut_case_xs_2 = _coconut_sentinel  #178 (line in Coconut source)
+            return T.cast(  #178 (line in Coconut source)
+                T.Any, rebuild(_coconut_case_xs_2, ((k, transform(t, x)) for k, x in _coconut_case_xs_2.items())))  #179 (line in Coconut source)
+        func = _coconut_sentinel  #181 (line in Coconut source)
+        if callable(func):  #181 (line in Coconut source)
+            return T.cast(  #181 (line in Coconut source)
+                T.Any, lambda x: transform(t, func(transform(inv(t), x))))  #182 (line in Coconut source)
+        _coconut_case_x_1 = _coconut_sentinel  #184 (line in Coconut source)
+        return noInstance("Transformable", _coconut_case_x_1)  #184 (line in Coconut source)
 
 
-else:  #156 (line in Coconut source)
-    @_coconut_tco  #156 (line in Coconut source)
-    @_coconut_match_params('0 t, x', {"t": 'Transformation'})  #159 (line in Coconut source)
-    def transform(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #156 (line in Coconut source)
+else:  #166 (line in Coconut source)
+    @_coconut_tco  #166 (line in Coconut source)
+    @_coconut_match_params('0 t, x', {"t": 'Transformation'})  #169 (line in Coconut source)
+    def transform(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #166 (line in Coconut source)
         """
     transform :: Transformable t => Transformation v n -> t -> t
-    """  #156 (line in Coconut source)
+    """  #166 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #156 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #156 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #166 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #166 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #156 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #156 (line in Coconut source)
-        if not _coconut_match_check_0:  #161 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #161 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("t" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("v" in _coconut_match_kwargs)):  #161 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("t")  #161 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("v")  #161 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_1, V2):  #161 (line in Coconut source)
-                    _coconut_match_set_name_t = _coconut_match_temp_0  #161 (line in Coconut source)
-                    _coconut_match_set_name_v = _coconut_match_temp_1  #161 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #161 (line in Coconut source)
-                        _coconut_match_check_0 = True  #161 (line in Coconut source)
-            if _coconut_match_check_0:  #161 (line in Coconut source)
-                t = _coconut_match_set_name_t  #161 (line in Coconut source)
-                v = _coconut_match_set_name_v  #161 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #166 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #166 (line in Coconut source)
+        if not _coconut_match_check_0:  #171 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #171 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("t" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("v" in _coconut_match_kwargs)):  #171 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("t")  #171 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("v")  #171 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_1, V2):  #171 (line in Coconut source)
+                    _coconut_match_set_name_t = _coconut_match_temp_0  #171 (line in Coconut source)
+                    _coconut_match_set_name_v = _coconut_match_temp_1  #171 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #171 (line in Coconut source)
+                        _coconut_match_check_0 = True  #171 (line in Coconut source)
+            if _coconut_match_check_0:  #171 (line in Coconut source)
+                t = _coconut_match_set_name_t  #171 (line in Coconut source)
+                v = _coconut_match_set_name_v  #171 (line in Coconut source)
 
-                return _coconut_tail_call_of(T.cast)(T.Any, apply(t, v))  #161 (line in Coconut source)
+                return _coconut_tail_call_of(T.cast)(T.Any, apply(t, v))  #171 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #162 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #162 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("t" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("p" in _coconut_match_kwargs)):  #162 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("t")  #162 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("p")  #162 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_3, Point):  #162 (line in Coconut source)
-                    _coconut_match_set_name_t = _coconut_match_temp_2  #162 (line in Coconut source)
-                    _coconut_match_set_name_p = _coconut_match_temp_3  #162 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #162 (line in Coconut source)
-                        _coconut_match_check_0 = True  #162 (line in Coconut source)
-            if _coconut_match_check_0:  #162 (line in Coconut source)
-                t = _coconut_match_set_name_t  #162 (line in Coconut source)
-                p = _coconut_match_set_name_p  #162 (line in Coconut source)
+        if not _coconut_match_check_0:  #172 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #172 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("t" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("p" in _coconut_match_kwargs)):  #172 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("t")  #172 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("p")  #172 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_3, Point):  #172 (line in Coconut source)
+                    _coconut_match_set_name_t = _coconut_match_temp_2  #172 (line in Coconut source)
+                    _coconut_match_set_name_p = _coconut_match_temp_3  #172 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #172 (line in Coconut source)
+                        _coconut_match_check_0 = True  #172 (line in Coconut source)
+            if _coconut_match_check_0:  #172 (line in Coconut source)
+                t = _coconut_match_set_name_t  #172 (line in Coconut source)
+                p = _coconut_match_set_name_p  #172 (line in Coconut source)
 
-                return _coconut_tail_call_of(T.cast)(T.Any, papply(t, p))  #162 (line in Coconut source)
+                return _coconut_tail_call_of(T.cast)(T.Any, papply(t, p))  #172 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #163 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #163 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("t" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #163 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("t")  #163 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #163 (line in Coconut source)
-                _coconut_match_set_name_t = _coconut_match_temp_4  #163 (line in Coconut source)
-                if (defines)(_coconut_match_temp_5, "__transform__"):  #163 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_5  #163 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #163 (line in Coconut source)
-                        _coconut_match_check_0 = True  #163 (line in Coconut source)
-            if _coconut_match_check_0:  #163 (line in Coconut source)
-                t = _coconut_match_set_name_t  #163 (line in Coconut source)
-                x = _coconut_match_set_name_x  #163 (line in Coconut source)
+        if not _coconut_match_check_0:  #173 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #173 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("t" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #173 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("t")  #173 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #173 (line in Coconut source)
+                _coconut_match_set_name_t = _coconut_match_temp_4  #173 (line in Coconut source)
+                if (defines)(_coconut_match_temp_5, "__transform__"):  #173 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_5  #173 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #173 (line in Coconut source)
+                        _coconut_match_check_0 = True  #173 (line in Coconut source)
+            if _coconut_match_check_0:  #173 (line in Coconut source)
+                t = _coconut_match_set_name_t  #173 (line in Coconut source)
+                x = _coconut_match_set_name_x  #173 (line in Coconut source)
 
-                return _coconut_tail_call_of(method(x, "__transform__"))(t)  #163 (line in Coconut source)
+                return _coconut_tail_call_of(method(x, "__transform__"))(t)  #173 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #164 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #164 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("t" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #164 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("t")  #164 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #164 (line in Coconut source)
-                _coconut_match_set_name_t = _coconut_match_temp_6  #164 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_7, (list, set, frozenset)):  #164 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_7  #164 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #164 (line in Coconut source)
-                        _coconut_match_check_0 = True  #164 (line in Coconut source)
-            if _coconut_match_check_0:  #164 (line in Coconut source)
-                t = _coconut_match_set_name_t  #164 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #164 (line in Coconut source)
+        if not _coconut_match_check_0:  #174 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #174 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("t" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #174 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("t")  #174 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #174 (line in Coconut source)
+                _coconut_match_set_name_t = _coconut_match_temp_6  #174 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_7, (list, set, frozenset)):  #174 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_7  #174 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #174 (line in Coconut source)
+                        _coconut_match_check_0 = True  #174 (line in Coconut source)
+            if _coconut_match_check_0:  #174 (line in Coconut source)
+                t = _coconut_match_set_name_t  #174 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #174 (line in Coconut source)
 
-                return _coconut_tail_call_of(rebuild)(xs, (transform(t, x) for x in xs))  #164 (line in Coconut source)
+                return _coconut_tail_call_of(rebuild)(  #174 (line in Coconut source)
+                    xs, (transform(t, x) for x in xs))  #175 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #165 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #165 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("t" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #165 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("t")  #165 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #165 (line in Coconut source)
-                _coconut_match_set_name_t = _coconut_match_temp_8  #165 (line in Coconut source)
-                if (_is_plain_tuple)(_coconut_match_temp_9):  #165 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_9  #165 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #165 (line in Coconut source)
-                        _coconut_match_check_0 = True  #165 (line in Coconut source)
-            if _coconut_match_check_0:  #165 (line in Coconut source)
-                t = _coconut_match_set_name_t  #165 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #165 (line in Coconut source)
+        if not _coconut_match_check_0:  #177 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #177 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("t" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #177 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("t")  #177 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #177 (line in Coconut source)
+                _coconut_match_set_name_t = _coconut_match_temp_8  #177 (line in Coconut source)
+                if (_is_plain_tuple)(_coconut_match_temp_9):  #177 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_9  #177 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #177 (line in Coconut source)
+                        _coconut_match_check_0 = True  #177 (line in Coconut source)
+            if _coconut_match_check_0:  #177 (line in Coconut source)
+                t = _coconut_match_set_name_t  #177 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #177 (line in Coconut source)
 
-                return _coconut_tail_call_of(T.cast)(T.Any, tuple((transform(t, x) for x in xs)))  #165 (line in Coconut source)
+                return _coconut_tail_call_of(T.cast)(T.Any, tuple((transform(t, x) for x in xs)))  #177 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #166 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #166 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("t" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #166 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("t")  #166 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #166 (line in Coconut source)
-                _coconut_match_set_name_t = _coconut_match_temp_10  #166 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_11, T.Mapping):  #166 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_11  #166 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #166 (line in Coconut source)
-                        _coconut_match_check_0 = True  #166 (line in Coconut source)
-            if _coconut_match_check_0:  #166 (line in Coconut source)
-                t = _coconut_match_set_name_t  #166 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #166 (line in Coconut source)
+        if not _coconut_match_check_0:  #178 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #178 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("t" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #178 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("t")  #178 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #178 (line in Coconut source)
+                _coconut_match_set_name_t = _coconut_match_temp_10  #178 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_11, T.Mapping):  #178 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_11  #178 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #178 (line in Coconut source)
+                        _coconut_match_check_0 = True  #178 (line in Coconut source)
+            if _coconut_match_check_0:  #178 (line in Coconut source)
+                t = _coconut_match_set_name_t  #178 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #178 (line in Coconut source)
 
-                return _coconut_tail_call_of(T.cast)(T.Any, rebuild(xs, ((k, transform(t, x)) for k, x in xs.items())))  #166 (line in Coconut source)
+                return _coconut_tail_call_of(T.cast)(  #178 (line in Coconut source)
+                    T.Any, rebuild(xs, ((k, transform(t, x)) for k, x in xs.items())))  #179 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #167 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #167 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("t" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #167 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("t")  #167 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #167 (line in Coconut source)
-                _coconut_match_set_name_t = _coconut_match_temp_12  #167 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_temp_13  #167 (line in Coconut source)
-                if not _coconut_match_kwargs:  #167 (line in Coconut source)
-                    _coconut_match_check_0 = True  #167 (line in Coconut source)
-            if _coconut_match_check_0:  #167 (line in Coconut source)
-                t = _coconut_match_set_name_t  #167 (line in Coconut source)
-                func = _coconut_match_set_name_func  #167 (line in Coconut source)
-                if callable(func):  #167 (line in Coconut source)
+        if not _coconut_match_check_0:  #181 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #181 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("t" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #181 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("t")  #181 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #181 (line in Coconut source)
+                _coconut_match_set_name_t = _coconut_match_temp_12  #181 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_13  #181 (line in Coconut source)
+                if not _coconut_match_kwargs:  #181 (line in Coconut source)
+                    _coconut_match_check_0 = True  #181 (line in Coconut source)
+            if _coconut_match_check_0:  #181 (line in Coconut source)
+                t = _coconut_match_set_name_t  #181 (line in Coconut source)
+                func = _coconut_match_set_name_func  #181 (line in Coconut source)
+                if callable(func):  #181 (line in Coconut source)
 
-                    return _coconut_tail_call_of(T.cast)(T.Any, lambda x: transform(t, func(transform(inv(t), x))))  #167 (line in Coconut source)
-                else:  #167 (line in Coconut source)
-                    _coconut_match_check_0 = False  #167 (line in Coconut source)
+                    return _coconut_tail_call_of(T.cast)(  #181 (line in Coconut source)
+                        T.Any, lambda x: transform(t, func(transform(inv(t), x))))  #182 (line in Coconut source)
+                else:  #181 (line in Coconut source)
+                    _coconut_match_check_0 = False  #181 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #168 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #168 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #168 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #168 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_14  #168 (line in Coconut source)
-                if not _coconut_match_kwargs:  #168 (line in Coconut source)
-                    _coconut_match_check_0 = True  #168 (line in Coconut source)
-            if _coconut_match_check_0:  #168 (line in Coconut source)
-                x = _coconut_match_set_name_x  #168 (line in Coconut source)
+        if not _coconut_match_check_0:  #184 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #184 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #184 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #184 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_14  #184 (line in Coconut source)
+                if not _coconut_match_kwargs:  #184 (line in Coconut source)
+                    _coconut_match_check_0 = True  #184 (line in Coconut source)
+            if _coconut_match_check_0:  #184 (line in Coconut source)
+                x = _coconut_match_set_name_x  #184 (line in Coconut source)
 
-                return _coconut_tail_call_of(noInstance)("Transformable", x)  #168 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #156 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def transform[A]:', _coconut_match_args, _coconut_match_kwargs)  #156 (line in Coconut source)
+                return _coconut_tail_call_of(noInstance)("Transformable", x)  #184 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #166 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def transform[A]:', _coconut_match_args, _coconut_match_kwargs)  #166 (line in Coconut source)
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #171 (line in Coconut source)
-if TYPE_CHECKING:  #171 (line in Coconut source)
-    class _coconut_data_fields_TransInv(_coconut.typing.Tuple['_coconut_typevar_A_2'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #171 (line in Coconut source)
-        __match_args__ = ('unTransInv',)  #171 (line in Coconut source)
-        def __new__(cls, unTransInv: '_coconut_typevar_A_2'):  #171 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #171 (line in Coconut source)
-        @_coconut.property  #171 (line in Coconut source)
-        def unTransInv(self) -> '_coconut_typevar_A_2':  #171 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #171 (line in Coconut source)
-else:  #171 (line in Coconut source)
-    class _coconut_data_fields_TransInv(_coconut.typing.NamedTuple("TransInv", [("unTransInv", '_coconut_typevar_A_2')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #171 (line in Coconut source)
-        __slots__ = ()  #171 (line in Coconut source)
-class TransInv(_coconut_data_fields_TransInv[_coconut_typevar_A_2], _coconut.typing.Generic[_coconut_typevar_A_2]):  #171 (line in Coconut source)
+
+
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #187 (line in Coconut source)
+if TYPE_CHECKING:  #187 (line in Coconut source)
+    class _coconut_data_fields_TransInv(_coconut.typing.Tuple['_coconut_typevar_A_2'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #187 (line in Coconut source)
+        __match_args__ = ('unTransInv',)  #187 (line in Coconut source)
+        def __new__(cls, unTransInv: '_coconut_typevar_A_2'):  #187 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #187 (line in Coconut source)
+        @_coconut.property  #187 (line in Coconut source)
+        def unTransInv(self) -> '_coconut_typevar_A_2':  #187 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #187 (line in Coconut source)
+else:  #187 (line in Coconut source)
+    class _coconut_data_fields_TransInv(_coconut.typing.NamedTuple("TransInv", [("unTransInv", '_coconut_typevar_A_2')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #187 (line in Coconut source)
+        __slots__ = ()  #187 (line in Coconut source)
+class TransInv(_coconut_data_fields_TransInv[_coconut_typevar_A_2], _coconut.typing.Generic[_coconut_typevar_A_2]):  #187 (line in Coconut source)
     """
     newtype TransInv t = TransInv t
     -- something that isn't changed by being moved
-    """  #175 (line in Coconut source)
+    """  #191 (line in Coconut source)
 
-    __slots__ = ()  #171 (line in Coconut source)
-    _coconut_is_data = True  #171 (line in Coconut source)
-    __match_args__ = ('unTransInv',)  #171 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #171 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #171 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #171 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #171 (line in Coconut source)
-    def __eq__(self, other):  #171 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #171 (line in Coconut source)
-    def __hash__(self):  #171 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #171 (line in Coconut source)
-    if not TYPE_CHECKING:  #171 (line in Coconut source)
-        unTransInv: _coconut_typevar_A_2  #171 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #171 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #171 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #171 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #171 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #171 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (unTransInv,) = _coconut.data_field_getters(1)  #171 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #171 (line in Coconut source)
+    __slots__ = ()  #187 (line in Coconut source)
+    _coconut_is_data = True  #187 (line in Coconut source)
+    __match_args__ = ('unTransInv',)  #187 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #187 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #187 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #187 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #187 (line in Coconut source)
+    def __eq__(self, other):  #187 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #187 (line in Coconut source)
+    def __hash__(self):  #187 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #187 (line in Coconut source)
+    if not TYPE_CHECKING:  #187 (line in Coconut source)
+        unTransInv: _coconut_typevar_A_2  #187 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #187 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #187 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #187 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #187 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #187 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (unTransInv,) = _coconut.data_field_getters(1)  #187 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #187 (line in Coconut source)
 
-    def __transform__(self, t: Transformation) -> TransInv[_coconut_typevar_A_2]:  #177 (line in Coconut source)
-        return TransInv(transform(dropTransl(t), self.unTransInv))  #177 (line in Coconut source)
-
-
-    def __moveOriginTo__(self, _: Point) -> TransInv[_coconut_typevar_A_2]:  #179 (line in Coconut source)
-        return self  #179 (line in Coconut source)
+    def __transform__(self, t: Transformation) -> TransInv[_coconut_typevar_A_2]:  #193 (line in Coconut source)
+        return TransInv(  #193 (line in Coconut source)
+            transform(dropTransl(t), self.unTransInv))  #194 (line in Coconut source)
 
 
+    def __moveOriginTo__(self, _: Point) -> TransInv[_coconut_typevar_A_2]:  #197 (line in Coconut source)
+        return self  #197 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unTransInv',))  #179 (line in Coconut source)
 
-def translation(v: Vector) -> Transformation:  #182 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unTransInv',))  #197 (line in Coconut source)
+
+def translation(v: Vector) -> Transformation:  #200 (line in Coconut source)
     """
     translation :: v n -> Transformation v n
-    """  #185 (line in Coconut source)
-    return Transformation(1, 0, 0, 1, v.x, v.y)  #186 (line in Coconut source)
+    """  #203 (line in Coconut source)
+    return Transformation(1, 0, 0, 1, v.x, v.y)  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(translation)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(translation)  #200 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #189 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #207 (line in Coconut source)
 
-@_coconut_tco  #189 (line in Coconut source)
-def translate(v: Vector, x: _coconut_typevar_A_3) -> _coconut_typevar_A_3:  #189 (line in Coconut source)
+@_coconut_tco  #207 (line in Coconut source)
+def translate(v: Vector, x: _coconut_typevar_A_3) -> _coconut_typevar_A_3:  #207 (line in Coconut source)
     """
     translate :: Transformable t => v n -> t -> t
-    """  #192 (line in Coconut source)
-    return _coconut_tail_call_of(transform)(translation(v), x)  #193 (line in Coconut source)
+    """  #210 (line in Coconut source)
+    return _coconut_tail_call_of(transform)(translation(v), x)  #211 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(translate)  #189 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(translate)  #207 (line in Coconut source)
 
 
-def scaling(s: float) -> Transformation:  #196 (line in Coconut source)
+def scaling(s: float) -> Transformation:  #214 (line in Coconut source)
     """
     scaling :: n -> Transformation v n
-    """  #199 (line in Coconut source)
-    return Transformation(s, 0, 0, s, 0, 0)  #200 (line in Coconut source)
+    """  #217 (line in Coconut source)
+    return Transformation(s, 0, 0, s, 0, 0)  #218 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaling)  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaling)  #214 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #203 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #221 (line in Coconut source)
 
-@_coconut_tco  #203 (line in Coconut source)
-def scale(s: float, x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #203 (line in Coconut source)
+@_coconut_tco  #221 (line in Coconut source)
+def scale(s: float, x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #221 (line in Coconut source)
     """
     scale :: Transformable a => n -> a -> a
     -- by the same amount in every direction
-    """  #207 (line in Coconut source)
-    if s == 0:  #208 (line in Coconut source)
-        raise ValueError("scale: can't scale by zero")  #209 (line in Coconut source)
-    return _coconut_tail_call_of(transform)(scaling(s), x)  #210 (line in Coconut source)
+    """  #225 (line in Coconut source)
+    if s == 0:  #226 (line in Coconut source)
+        raise ValueError("scale: can't scale by zero")  #227 (line in Coconut source)
+    return _coconut_tail_call_of(transform)(scaling(s), x)  #228 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scale)  #203 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scale)  #221 (line in Coconut source)
 
 
-@_coconut_tco  #213 (line in Coconut source)
-def conjugate(t: Transformation, u: Transformation) -> Transformation:  #213 (line in Coconut source)
+@_coconut_tco  #231 (line in Coconut source)
+def conjugate(t: Transformation, u: Transformation) -> Transformation:  #231 (line in Coconut source)
     """
     conjugate :: Transformation v n -> Transformation v n -> Transformation v n
     -- does t, then u, and then undoes t
-    """  #217 (line in Coconut source)
-    return _coconut_tail_call_of(inv(t).__mappend__(u).__mappend__)(t)  #218 (line in Coconut source)
+    """  #235 (line in Coconut source)
+    return _coconut_tail_call_of(inv(t).__mappend__(u).__mappend__)(t)  #236 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(conjugate)  #213 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(conjugate)  #231 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #221 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #221 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #239 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #239 (line in Coconut source)
 
-def underT(func: _coconut.typing.Callable[[_coconut_typevar_A_5], _coconut_typevar_B_0], t: Transformation) -> _coconut.typing.Callable[[_coconut_typevar_A_5], _coconut_typevar_B_0]:  #221 (line in Coconut source)
+def underT(func: _coconut.typing.Callable[[_coconut_typevar_A_5], _coconut_typevar_B_0], t: Transformation) -> _coconut.typing.Callable[[_coconut_typevar_A_5], _coconut_typevar_B_0]:  #239 (line in Coconut source)
     """
     underT :: (a -> b) -> Transformation v n -> a -> b
     -- what func does if everything has been transformed first, undone after it
-    """  #225 (line in Coconut source)
-    return lambda x: transform(inv(t), func(transform(t, x)))  #226 (line in Coconut source)
+    """  #243 (line in Coconut source)
+    return lambda x: transform(inv(t), func(transform(t, x)))  #244 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(underT)  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(underT)  #239 (line in Coconut source)
 
 
-__all__ = [  #229 (line in Coconut source)
-    "Vector",  #230 (line in Coconut source)
-    "Transformation",  #231 (line in Coconut source)
-    "identity",  #232 (line in Coconut source)
-    "fromLinear",  #233 (line in Coconut source)
-    "determinant",  #234 (line in Coconut source)
-    "inv",  #235 (line in Coconut source)
-    "transp",  #236 (line in Coconut source)
-    "transl",  #237 (line in Coconut source)
-    "dropTransl",  #238 (line in Coconut source)
-    "apply",  #239 (line in Coconut source)
-    "papply",  #240 (line in Coconut source)
-    "onBasis",  #241 (line in Coconut source)
-    "matrixHomRep",  #242 (line in Coconut source)
-    "isReflection",  #243 (line in Coconut source)
-    "avgScale",  #244 (line in Coconut source)
-    "transform",  #245 (line in Coconut source)
-    "TransInv",  #246 (line in Coconut source)
-    "translation",  #247 (line in Coconut source)
-    "translate",  #248 (line in Coconut source)
-    "scaling",  #249 (line in Coconut source)
-    "scale",  #250 (line in Coconut source)
-    "conjugate",  #251 (line in Coconut source)
-    "underT"]  #252 (line in Coconut source)
+__all__ = [  #247 (line in Coconut source)
+    "Vector",  #248 (line in Coconut source)
+    "Transformation",  #249 (line in Coconut source)
+    "identity",  #250 (line in Coconut source)
+    "fromLinear",  #251 (line in Coconut source)
+    "determinant",  #252 (line in Coconut source)
+    "inv",  #253 (line in Coconut source)
+    "transp",  #254 (line in Coconut source)
+    "transl",  #255 (line in Coconut source)
+    "dropTransl",  #256 (line in Coconut source)
+    "apply",  #257 (line in Coconut source)
+    "papply",  #258 (line in Coconut source)
+    "onBasis",  #259 (line in Coconut source)
+    "matrixHomRep",  #260 (line in Coconut source)
+    "isReflection",  #261 (line in Coconut source)
+    "avgScale",  #262 (line in Coconut source)
+    "transform",  #263 (line in Coconut source)
+    "TransInv",  #264 (line in Coconut source)
+    "translation",  #265 (line in Coconut source)
+    "translate",  #266 (line in Coconut source)
+    "scaling",  #267 (line in Coconut source)
+    "scale",  #268 (line in Coconut source)
+    "conjugate",  #269 (line in Coconut source)
+    "underT"]  #270 (line in Coconut source)

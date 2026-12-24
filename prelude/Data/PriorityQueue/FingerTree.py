@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf10be742
+# __coconut_hash__ = 0x971416a1
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/PriorityQueue/FingerTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -307,9 +307,9 @@ class _Entry(_coconut.typing.NamedTuple("_Entry", [("key", 'T.Any'), ("value", '
 
 _coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #41 (line in Coconut source)
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #41 (line in Coconut source)
-_coconut_typevar_K2_0 = _coconut.typing.TypeVar("_coconut_typevar_K2_0", infer_variance=True)  #76 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #76 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_K2_0 = _coconut.typing.TypeVar("_coconut_typevar_K2_0", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #83 (line in Coconut source)
 if TYPE_CHECKING:  #41 (line in Coconut source)
     class _coconut_data_fields_PQueue(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_K_0, _coconut_typevar_A_0]):  #41 (line in Coconut source)
         __match_args__ = ('entries',)  #41 (line in Coconut source)
@@ -373,284 +373,291 @@ class PQueue(_coconut_data_fields_PQueue[_coconut_typevar_K_0, _coconut_typevar_
 
 
     def __eq__(self, other: T.Any) -> bool:  #61 (line in Coconut source)
-        return (isinstance)(other, PQueue) and self.assocs() == other.assocs()  #61 (line in Coconut source)
+        return ((isinstance)(other, PQueue) and self.assocs() == other.assocs())  #62 (line in Coconut source)
 
 
-    def __lt__(self, other: T.Any) -> bool:  #63 (line in Coconut source)
-        return self.assocs() < other.assocs()  #63 (line in Coconut source)
+    def __lt__(self, other: T.Any) -> bool:  #65 (line in Coconut source)
+        return self.assocs() < other.assocs()  #65 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #65 (line in Coconut source)
-        return hash(tuple(self.assocs()))  #65 (line in Coconut source)
+    def __hash__(self) -> int:  #67 (line in Coconut source)
+        return hash(tuple(self.assocs()))  #67 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #67 (line in Coconut source)
-        return f"fromList({self.assocs()!r})"  #67 (line in Coconut source)
+    def __repr__(self) -> str:  #69 (line in Coconut source)
+        return f"fromList({self.assocs()!r})"  #69 (line in Coconut source)
 
 
-    @_coconut_tco  #69 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #69 (line in Coconut source)
-        return _coconut_tail_call_of(showParen)(  #69 (line in Coconut source)
-            d > 10, _coconut_base_compose(showsPrec(11, self.assocs()), (showString("fromList "), 0, False)))  #70 (line in Coconut source)
+    @_coconut_tco  #71 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #71 (line in Coconut source)
+        return _coconut_tail_call_of(showParen)(  #71 (line in Coconut source)
+            d > 10, _coconut_base_compose(showsPrec(11, self.assocs()), (showString("fromList "), 0, False)))  #72 (line in Coconut source)
 
 
-    @staticmethod  #73 (line in Coconut source)
-    def __mempty__() -> PQueue[T.Any, T.Any]:  #74 (line in Coconut source)
-        return empty  #74 (line in Coconut source)
-
-
-    @_coconut_tco  #76 (line in Coconut source)
-    def __mappend__(self, other: PQueue[_coconut_typevar_K2_0, _coconut_typevar_B_0]) -> PQueue[_coconut.typing.Union[_coconut_typevar_K_0, _coconut_typevar_K2_0], _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  #76 (line in Coconut source)
-        return _coconut_tail_call_of(union_)(self, other)  #76 (line in Coconut source)
+    @staticmethod  #75 (line in Coconut source)
+    def __mempty__() -> PQueue[T.Any, T.Any]:  #76 (line in Coconut source)
+        return empty  #76 (line in Coconut source)
 
 
     @_coconut_tco  #78 (line in Coconut source)
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> PQueue[_coconut_typevar_K_0, _coconut_typevar_B_1]:  #78 (line in Coconut source)
-        def _coconut_lambda_0(entry: T.Any):  #79 (line in Coconut source)
-            return _Entry(entry.key, func(entry.value))  #79 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"T": lambda: T})  #79 (line in Coconut source)
+    def __mappend__(self, other: PQueue[_coconut_typevar_K2_0, _coconut_typevar_B_0]) -> PQueue[_coconut.typing.Union[_coconut_typevar_K_0, _coconut_typevar_K2_0], _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  #78 (line in Coconut source)
+        return _coconut_tail_call_of(union_)(self, other)  #81 (line in Coconut source)
+
+
+    @_coconut_tco  #83 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> PQueue[_coconut_typevar_K_0, _coconut_typevar_B_1]:  #83 (line in Coconut source)
+        def _coconut_lambda_0(entry: T.Any):  #86 (line in Coconut source)
+            return _Entry(entry.key, func(entry.value))  #86 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #84 (line in Coconut source)
+                lambda: {"T": lambda: T})  #86 (line in Coconut source)
 
 
 
-        return _coconut_tail_call_of(PQueue)(F.fmap_((_coconut_lambda_0), self.entries))  #79 (line in Coconut source)
+        return _coconut_tail_call_of(PQueue)(  #84 (line in Coconut source)
+            F.fmap_(  #85 (line in Coconut source)
+                (_coconut_lambda_0),  #86 (line in Coconut source)
+                self.entries))  #87 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('entries',))  #79 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=  #84 (line in Coconut source)
+            ('entries',))  #87 (line in Coconut source)
 
-if TYPE_CHECKING:  #82 (line in Coconut source)
-    def _next(q: PQueue) -> _coconut.typing.Optional[(_coconut.typing.Tuple[(_coconut.typing.Tuple[T.Any, T.Any]), PQueue])]:  #82 (line in Coconut source)
-        """minViewWithKey, for unfold."""  #82 (line in Coconut source)
+if TYPE_CHECKING:  #92 (line in Coconut source)
+    def _next(q: PQueue) -> _coconut.typing.Optional[(_coconut.typing.Tuple[(_coconut.typing.Tuple[T.Any, T.Any]), PQueue])]:  #92 (line in Coconut source)
+        """minViewWithKey, for unfold."""  #92 (line in Coconut source)
 
-        if _coconut.bool():  #85 (line in Coconut source)
-            _coconut_case_q_0 = _coconut_sentinel  #85 (line in Coconut source)
-            return None  #85 (line in Coconut source)
-        _coconut_case_q_1 = _coconut_sentinel  #86 (line in Coconut source)
-        _coconut_where_prio_0 = F.measure(_coconut_case_q_1.entries)  #87 (line in Coconut source)
-        _coconut_where_least_0 = (_coconut_where_prio_0.key, _coconut_where_prio_0.value)  #88 (line in Coconut source)
-        _coconut_where_before_0, _coconut_where_first_and_after_0 = F.split(lambda p: (isinstance)(p, _Prio_) and p.key <= _coconut_where_prio_0.key, _coconut_case_q_1.entries)  #89 (line in Coconut source)
-        _coconut_where_after_0 = (((F.viewl)(_coconut_where_first_and_after_0)).tail)  # type: ignore  #90 (line in Coconut source)
+        if _coconut.bool():  #95 (line in Coconut source)
+            _coconut_case_q_0 = _coconut_sentinel  #95 (line in Coconut source)
+            return None  #95 (line in Coconut source)
+        _coconut_case_q_1 = _coconut_sentinel  #96 (line in Coconut source)
+        _coconut_where_prio_0 = F.measure(_coconut_case_q_1.entries)  #97 (line in Coconut source)
+        _coconut_where_least_0 = (_coconut_where_prio_0.key, _coconut_where_prio_0.value)  #98 (line in Coconut source)
+        _coconut_where_before_0, _coconut_where_first_and_after_0 = F.split(  #99 (line in Coconut source)
+            lambda p: (isinstance)(p, _Prio_) and p.key <= _coconut_where_prio_0.key, _coconut_case_q_1.entries)  #100 (line in Coconut source)
+        _coconut_where_after_0 = (((F.viewl)(_coconut_where_first_and_after_0)).tail)  # type: ignore  #102 (line in Coconut source)
 
 
 #: empty :: Ord k => PQueue k v
-        return (_coconut_where_least_0, PQueue(F.append(_coconut_where_before_0, _coconut_where_after_0)))  #86 (line in Coconut source)
+        return (_coconut_where_least_0, PQueue(F.append(_coconut_where_before_0, _coconut_where_after_0)))  #96 (line in Coconut source)
 
-else:  #82 (line in Coconut source)
-    @_coconut_match_params('0 q', {"q": 'PQueue', "return": '_coconut.typing.Optional[(_coconut.typing.Tuple[(_coconut.typing.Tuple[T.Any, T.Any]), PQueue])]'})  #82 (line in Coconut source)
-    def _next(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #82 (line in Coconut source)
-        """minViewWithKey, for unfold."""  #82 (line in Coconut source)
+else:  #92 (line in Coconut source)
+    @_coconut_match_params('0 q', {"q": 'PQueue', "return": '_coconut.typing.Optional[(_coconut.typing.Tuple[(_coconut.typing.Tuple[T.Any, T.Any]), PQueue])]'})  #92 (line in Coconut source)
+    def _next(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #92 (line in Coconut source)
+        """minViewWithKey, for unfold."""  #92 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #82 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #82 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #92 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #92 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #82 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #82 (line in Coconut source)
-        if not _coconut_match_check_1:  #85 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #85 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("q" in _coconut_match_kwargs)):  #85 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("q")  #85 (line in Coconut source)
-                if (null)(_coconut_match_temp_10):  #85 (line in Coconut source)
-                    _coconut_match_set_name_q = _coconut_match_temp_10  #85 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #85 (line in Coconut source)
-                        _coconut_match_check_1 = True  #85 (line in Coconut source)
-            if _coconut_match_check_1:  #85 (line in Coconut source)
-                q = _coconut_match_set_name_q  #85 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #92 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #92 (line in Coconut source)
+        if not _coconut_match_check_1:  #95 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #95 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("q" in _coconut_match_kwargs)):  #95 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("q")  #95 (line in Coconut source)
+                if (null)(_coconut_match_temp_10):  #95 (line in Coconut source)
+                    _coconut_match_set_name_q = _coconut_match_temp_10  #95 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #95 (line in Coconut source)
+                        _coconut_match_check_1 = True  #95 (line in Coconut source)
+            if _coconut_match_check_1:  #95 (line in Coconut source)
+                q = _coconut_match_set_name_q  #95 (line in Coconut source)
 
-                return None  #85 (line in Coconut source)
+                return None  #95 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #86 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #86 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("q" in _coconut_match_kwargs)):  #86 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("q")  #86 (line in Coconut source)
-                _coconut_match_set_name_q = _coconut_match_temp_11  #86 (line in Coconut source)
-                if not _coconut_match_kwargs:  #86 (line in Coconut source)
-                    _coconut_match_check_1 = True  #86 (line in Coconut source)
-            if _coconut_match_check_1:  #86 (line in Coconut source)
-                q = _coconut_match_set_name_q  #86 (line in Coconut source)
+        if not _coconut_match_check_1:  #96 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #96 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("q" in _coconut_match_kwargs)):  #96 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("q")  #96 (line in Coconut source)
+                _coconut_match_set_name_q = _coconut_match_temp_11  #96 (line in Coconut source)
+                if not _coconut_match_kwargs:  #96 (line in Coconut source)
+                    _coconut_match_check_1 = True  #96 (line in Coconut source)
+            if _coconut_match_check_1:  #96 (line in Coconut source)
+                q = _coconut_match_set_name_q  #96 (line in Coconut source)
 
-                _coconut_where_prio_0 = F.measure(q.entries)  #87 (line in Coconut source)
-                _coconut_where_least_0 = (_coconut_where_prio_0.key, _coconut_where_prio_0.value)  #88 (line in Coconut source)
-                _coconut_where_before_0, _coconut_where_first_and_after_0 = F.split(lambda p: (isinstance)(p, _Prio_) and p.key <= _coconut_where_prio_0.key, q.entries)  #89 (line in Coconut source)
-                _coconut_where_after_0 = (((F.viewl)(_coconut_where_first_and_after_0)).tail)  # type: ignore  #90 (line in Coconut source)
-
-
-
-                return (_coconut_where_least_0, PQueue(F.append(_coconut_where_before_0, _coconut_where_after_0)))  #86 (line in Coconut source)
-
-
-        if _coconut_match_check_1 is False:  #82 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _next:', _coconut_match_args, _coconut_match_kwargs)  #82 (line in Coconut source)
+                _coconut_where_prio_0 = F.measure(q.entries)  #97 (line in Coconut source)
+                _coconut_where_least_0 = (_coconut_where_prio_0.key, _coconut_where_prio_0.value)  #98 (line in Coconut source)
+                _coconut_where_before_0, _coconut_where_first_and_after_0 = F.split(  #99 (line in Coconut source)
+                    lambda p: (isinstance)(p, _Prio_) and p.key <= _coconut_where_prio_0.key, q.entries)  #100 (line in Coconut source)
+                _coconut_where_after_0 = (((F.viewl)(_coconut_where_first_and_after_0)).tail)  # type: ignore  #102 (line in Coconut source)
 
 
 
-
-empty: PQueue[T.Any, T.Any] = PQueue(F.empty)  #87 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #98 (line in Coconut source)
+                return (_coconut_where_least_0, PQueue(F.append(_coconut_where_before_0, _coconut_where_after_0)))  #96 (line in Coconut source)
 
 
-_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #101 (line in Coconut source)
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #101 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #92 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _next:', _coconut_match_args, _coconut_match_kwargs)  #92 (line in Coconut source)
 
-@_coconut_tco  #101 (line in Coconut source)
-def singleton(key: _coconut_typevar_K_1, x: _coconut_typevar_A_1) -> PQueue[_coconut_typevar_K_1, _coconut_typevar_A_1]:  #101 (line in Coconut source)
+
+
+
+empty: PQueue[T.Any, T.Any] = PQueue(F.empty)  #97 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #110 (line in Coconut source)
+
+
+_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #113 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #113 (line in Coconut source)
+
+@_coconut_tco  #113 (line in Coconut source)
+def singleton(key: _coconut_typevar_K_1, x: _coconut_typevar_A_1) -> PQueue[_coconut_typevar_K_1, _coconut_typevar_A_1]:  #113 (line in Coconut source)
     """
     singleton :: Ord k => k -> v -> PQueue k v
-    """  #104 (line in Coconut source)
-    return _coconut_tail_call_of(PQueue)(F.singleton(_Entry(key, x)))  #105 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    return _coconut_tail_call_of(PQueue)(F.singleton(_Entry(key, x)))  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #113 (line in Coconut source)
 
 
-_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #108 (line in Coconut source)
-_coconut_typevar_K2_1 = _coconut.typing.TypeVar("_coconut_typevar_K2_1", infer_variance=True)  #108 (line in Coconut source)
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #108 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #108 (line in Coconut source)
+_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #120 (line in Coconut source)
+_coconut_typevar_K2_1 = _coconut.typing.TypeVar("_coconut_typevar_K2_1", infer_variance=True)  #120 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #120 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #120 (line in Coconut source)
 
-@_coconut_tco  #108 (line in Coconut source)
-def insert(key: _coconut_typevar_K2_1, x: _coconut_typevar_B_2, q: PQueue[_coconut_typevar_K_2, _coconut_typevar_A_2]) -> PQueue[_coconut.typing.Union[_coconut_typevar_K_2, _coconut_typevar_K2_1], _coconut.typing.Union[_coconut_typevar_A_2, _coconut_typevar_B_2]]:  #108 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def insert(key: _coconut_typevar_K2_1, x: _coconut_typevar_B_2, q: PQueue[_coconut_typevar_K_2, _coconut_typevar_A_2]) -> PQueue[_coconut.typing.Union[_coconut_typevar_K_2, _coconut_typevar_K2_1], _coconut.typing.Union[_coconut_typevar_A_2, _coconut_typevar_B_2]]:  #120 (line in Coconut source)
     """
     insert :: Ord k => k -> v -> PQueue k v -> PQueue k v
     -- x comes out before any values that have the same priority
-    """  #112 (line in Coconut source)
-    return _coconut_tail_call_of(PQueue)(F.cons(_Entry(key, x), q.entries))  #113 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    return _coconut_tail_call_of(PQueue)(F.cons(_Entry(key, x), q.entries))  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #120 (line in Coconut source)
 
 
-_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #116 (line in Coconut source)
-_coconut_typevar_K2_2 = _coconut.typing.TypeVar("_coconut_typevar_K2_2", infer_variance=True)  #116 (line in Coconut source)
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #116 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #116 (line in Coconut source)
+_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #128 (line in Coconut source)
+_coconut_typevar_K2_2 = _coconut.typing.TypeVar("_coconut_typevar_K2_2", infer_variance=True)  #128 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #128 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #128 (line in Coconut source)
 
-@_coconut_tco  #116 (line in Coconut source)
-def add(key: _coconut_typevar_K2_2, x: _coconut_typevar_B_3, q: PQueue[_coconut_typevar_K_3, _coconut_typevar_A_3]) -> PQueue[_coconut.typing.Union[_coconut_typevar_K_3, _coconut_typevar_K2_2], _coconut.typing.Union[_coconut_typevar_A_3, _coconut_typevar_B_3]]:  #116 (line in Coconut source)
+@_coconut_tco  #128 (line in Coconut source)
+def add(key: _coconut_typevar_K2_2, x: _coconut_typevar_B_3, q: PQueue[_coconut_typevar_K_3, _coconut_typevar_A_3]) -> PQueue[_coconut.typing.Union[_coconut_typevar_K_3, _coconut_typevar_K2_2], _coconut.typing.Union[_coconut_typevar_A_3, _coconut_typevar_B_3]]:  #128 (line in Coconut source)
     """
     add :: Ord k => k -> v -> PQueue k v -> PQueue k v
     -- x comes out after any values that have the same priority
-    """  #120 (line in Coconut source)
-    return _coconut_tail_call_of(PQueue)(F.snoc(q.entries, _Entry(key, x)))  #121 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return _coconut_tail_call_of(PQueue)(F.snoc(q.entries, _Entry(key, x)))  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(add)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(add)  #128 (line in Coconut source)
 
 
-_coconut_typevar_K_4 = _coconut.typing.TypeVar("_coconut_typevar_K_4", infer_variance=True)  #124 (line in Coconut source)
-_coconut_typevar_K2_3 = _coconut.typing.TypeVar("_coconut_typevar_K2_3", infer_variance=True)  #124 (line in Coconut source)
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #124 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #124 (line in Coconut source)
+_coconut_typevar_K_4 = _coconut.typing.TypeVar("_coconut_typevar_K_4", infer_variance=True)  #136 (line in Coconut source)
+_coconut_typevar_K2_3 = _coconut.typing.TypeVar("_coconut_typevar_K2_3", infer_variance=True)  #136 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #136 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #136 (line in Coconut source)
 
-@_coconut_tco  #124 (line in Coconut source)
-def union_(a: PQueue[_coconut_typevar_K_4, _coconut_typevar_A_4], b: PQueue[_coconut_typevar_K2_3, _coconut_typevar_B_4]) -> PQueue[_coconut.typing.Union[_coconut_typevar_K_4, _coconut_typevar_K2_3], _coconut.typing.Union[_coconut_typevar_A_4, _coconut_typevar_B_4]]:  #124 (line in Coconut source)
+@_coconut_tco  #136 (line in Coconut source)
+def union_(a: PQueue[_coconut_typevar_K_4, _coconut_typevar_A_4], b: PQueue[_coconut_typevar_K2_3, _coconut_typevar_B_4]) -> PQueue[_coconut.typing.Union[_coconut_typevar_K_4, _coconut_typevar_K2_3], _coconut.typing.Union[_coconut_typevar_A_4, _coconut_typevar_B_4]]:  #136 (line in Coconut source)
     """
     union :: Ord k => PQueue k v -> PQueue k v -> PQueue k v
     -- (union is a keyword in Coconut)
-    """  #128 (line in Coconut source)
-    return _coconut_tail_call_of(PQueue)(F.append(a.entries, b.entries))  #129 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(PQueue)(F.append(a.entries, b.entries))  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(union_)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(union_)  #136 (line in Coconut source)
 
 
-_coconut_typevar_K_5 = _coconut.typing.TypeVar("_coconut_typevar_K_5", infer_variance=True)  #132 (line in Coconut source)
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #132 (line in Coconut source)
+_coconut_typevar_K_5 = _coconut.typing.TypeVar("_coconut_typevar_K_5", infer_variance=True)  #144 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #144 (line in Coconut source)
 
-@_coconut_tco  #132 (line in Coconut source)
-def fromList(items: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_K_5, _coconut_typevar_A_5])]) -> PQueue[_coconut_typevar_K_5, _coconut_typevar_A_5]:  #132 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def fromList(items: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_K_5, _coconut_typevar_A_5])]) -> PQueue[_coconut_typevar_K_5, _coconut_typevar_A_5]:  #144 (line in Coconut source)
     """
     fromList :: Ord k => [(k, v)] -> PQueue k v
-    """  #135 (line in Coconut source)
-    return _coconut_tail_call_of(PQueue)(F.fromList(starmap(_Entry, items)))  #136 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return _coconut_tail_call_of(PQueue)(F.fromList(starmap(_Entry, items)))  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #144 (line in Coconut source)
 
 
-@_coconut_tco  #139 (line in Coconut source)
-def null(q: PQueue[T.Any, T.Any]) -> bool:  #139 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
+def null(q: PQueue[T.Any, T.Any]) -> bool:  #151 (line in Coconut source)
     """
     null :: Ord k => PQueue k v -> Bool
-    """  #142 (line in Coconut source)
-    return _coconut_tail_call_of(F.null)(q.entries)  #143 (line in Coconut source)
+    """  #154 (line in Coconut source)
+    return _coconut_tail_call_of(F.null)(q.entries)  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #151 (line in Coconut source)
 
 
-_coconut_typevar_K_6 = _coconut.typing.TypeVar("_coconut_typevar_K_6", infer_variance=True)  #146 (line in Coconut source)
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #146 (line in Coconut source)
+_coconut_typevar_K_6 = _coconut.typing.TypeVar("_coconut_typevar_K_6", infer_variance=True)  #158 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #158 (line in Coconut source)
 
-@_coconut_tco  #146 (line in Coconut source)
-def minViewWithKey(q: PQueue[_coconut_typevar_K_6, _coconut_typevar_A_6]) -> Maybe[(_coconut.typing.Tuple[(_coconut.typing.Tuple[_coconut_typevar_K_6, _coconut_typevar_A_6]), PQueue[_coconut_typevar_K_6, _coconut_typevar_A_6]])]:  #146 (line in Coconut source)
+@_coconut_tco  #158 (line in Coconut source)
+def minViewWithKey(q: PQueue[_coconut_typevar_K_6, _coconut_typevar_A_6]) -> Maybe[(_coconut.typing.Tuple[(_coconut.typing.Tuple[_coconut_typevar_K_6, _coconut_typevar_A_6]), PQueue[_coconut_typevar_K_6, _coconut_typevar_A_6]])]:  #158 (line in Coconut source)
     """
     minViewWithKey :: Ord k => PQueue k v -> Maybe ((k, v), PQueue k v)
     -- the least priority and its value, and the rest of the queue
-    """  #150 (line in Coconut source)
-    _coconut_where_view_0 = _next(q)  #152 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    _coconut_where_view_0 = _next(q)  #164 (line in Coconut source)
 
 
-    if _coconut_where_view_0 is None:  #151 (line in Coconut source)
-        return nothing  #151 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(_coconut_where_view_0)  #151 (line in Coconut source)
+    if _coconut_where_view_0 is None:  #163 (line in Coconut source)
+        return nothing  #163 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(_coconut_where_view_0)  #163 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minViewWithKey)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minViewWithKey)  #158 (line in Coconut source)
 
 
-_coconut_typevar_K_7 = _coconut.typing.TypeVar("_coconut_typevar_K_7", infer_variance=True)  #155 (line in Coconut source)
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #155 (line in Coconut source)
+_coconut_typevar_K_7 = _coconut.typing.TypeVar("_coconut_typevar_K_7", infer_variance=True)  #167 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #167 (line in Coconut source)
 
-@_coconut_tco  #155 (line in Coconut source)
-def minView(q: PQueue[_coconut_typevar_K_7, _coconut_typevar_A_7]) -> Maybe[(_coconut.typing.Tuple[_coconut_typevar_A_7, PQueue[_coconut_typevar_K_7, _coconut_typevar_A_7]])]:  #155 (line in Coconut source)
+@_coconut_tco  #167 (line in Coconut source)
+def minView(q: PQueue[_coconut_typevar_K_7, _coconut_typevar_A_7]) -> Maybe[(_coconut.typing.Tuple[_coconut_typevar_A_7, PQueue[_coconut_typevar_K_7, _coconut_typevar_A_7]])]:  #167 (line in Coconut source)
     """
     minView :: Ord k => PQueue k v -> Maybe (v, PQueue k v)
-    """  #158 (line in Coconut source)
-    if TYPE_CHECKING:  #159 (line in Coconut source)
-        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((x, rest)) for [_coconut_lambda_arg_0_0, rest] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [_coconut_wildcard, x] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0]))  #159 (line in Coconut source)
-    else:  #159 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #159 (line in Coconut source)
-        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #159 (line in Coconut source)
-            _coconut_match_check_2 = False  #159 (line in Coconut source)
-            if TYPE_CHECKING:  #159 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #159 (line in Coconut source)
-                _coconut_match_set_name_rest = _coconut_sentinel  #159 (line in Coconut source)
-                x = _coconut_sentinel  #159 (line in Coconut source)
-                rest = _coconut_sentinel  #159 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #159 (line in Coconut source)
+    """  #170 (line in Coconut source)
+    if TYPE_CHECKING:  #171 (line in Coconut source)
+        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((x, rest)) for [_coconut_lambda_arg_0_0, rest] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [_coconut_wildcard, x] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0]))  #171 (line in Coconut source)
+    else:  #171 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #171 (line in Coconut source)
+        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #171 (line in Coconut source)
+            _coconut_match_check_2 = False  #171 (line in Coconut source)
+            if TYPE_CHECKING:  #171 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #171 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut_sentinel  #171 (line in Coconut source)
+                x = _coconut_sentinel  #171 (line in Coconut source)
+                rest = _coconut_sentinel  #171 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #171 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #159 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #159 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[0]  #159 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list) or _coconut.isinstance(_coconut_match_temp_12, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_12) == 2):  #159 (line in Coconut source)
-                    _coconut_match_temp_13 = _coconut_match_temp_12[0]  #159 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_match_temp_12[1]  #159 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list) or _coconut.isinstance(_coconut_match_temp_13, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_13) == 2):  #159 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_13[1]  #159 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #159 (line in Coconut source)
-                            _coconut_match_check_2 = True  #159 (line in Coconut source)
-            if _coconut_match_check_2:  #159 (line in Coconut source)
-                x = _coconut_match_set_name_x  #159 (line in Coconut source)
-                rest = _coconut_match_set_name_rest  #159 (line in Coconut source)
-            if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_12, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_13, _coconut.str_like_types)):  #159 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'fmap((def (((_, x), rest)) => (x, rest)), minViewWithKey(q))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #159 (line in Coconut source)
-            if _coconut_match_check_2 is False:  #159 (line in Coconut source)
-                raise _coconut_FunctionMatchError('fmap((def (((_, x), rest)) => (x, rest)), minViewWithKey(q))', _coconut_match_args, _coconut_match_kwargs)  #159 (line in Coconut source)
-            return (x, rest)  #159 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #171 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #171 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[0]  #171 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list) or _coconut.isinstance(_coconut_match_temp_12, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_12) == 2):  #171 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_temp_12[0]  #171 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_match_temp_12[1]  #171 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list) or _coconut.isinstance(_coconut_match_temp_13, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_13) == 2):  #171 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_13[1]  #171 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #171 (line in Coconut source)
+                            _coconut_match_check_2 = True  #171 (line in Coconut source)
+            if _coconut_match_check_2:  #171 (line in Coconut source)
+                x = _coconut_match_set_name_x  #171 (line in Coconut source)
+                rest = _coconut_match_set_name_rest  #171 (line in Coconut source)
+            if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_12, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_13, _coconut.str_like_types)):  #171 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'fmap((def (((_, x), rest)) => (x, rest)), minViewWithKey(q))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #171 (line in Coconut source)
+            if _coconut_match_check_2 is False:  #171 (line in Coconut source)
+                raise _coconut_FunctionMatchError('fmap((def (((_, x), rest)) => (x, rest)), minViewWithKey(q))', _coconut_match_args, _coconut_match_kwargs)  #171 (line in Coconut source)
+            return (x, rest)  #171 (line in Coconut source)
 
-    return _coconut_tail_call_of(fmap)((((lambda _coconut_lambda_arg_0: ([((x, rest)) for [_coconut_lambda_arg_0_0, rest] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [_coconut_wildcard, x] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)), minViewWithKey(q))  #159 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minView)  #155 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)((((lambda _coconut_lambda_arg_0: ([((x, rest)) for [_coconut_lambda_arg_0_0, rest] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [_coconut_wildcard, x] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)), minViewWithKey(q))  #171 (line in Coconut source)
 
 
-__all__ = [  #162 (line in Coconut source)
-    "insert",  #163 (line in Coconut source)
-    "PQueue",  #164 (line in Coconut source)
-    "empty",  #165 (line in Coconut source)
-    "singleton",  #166 (line in Coconut source)
-    "add",  #167 (line in Coconut source)
-    "union_",  #168 (line in Coconut source)
-    "fromList",  #169 (line in Coconut source)
-    "null",  #170 (line in Coconut source)
-    "minViewWithKey",  #171 (line in Coconut source)
-    "minView"]  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minView)  #167 (line in Coconut source)
+
+
+__all__ = [  #174 (line in Coconut source)
+    "insert",  #175 (line in Coconut source)
+    "PQueue",  #176 (line in Coconut source)
+    "empty",  #177 (line in Coconut source)
+    "singleton",  #178 (line in Coconut source)
+    "add",  #179 (line in Coconut source)
+    "union_",  #180 (line in Coconut source)
+    "fromList",  #181 (line in Coconut source)
+    "null",  #182 (line in Coconut source)
+    "minViewWithKey",  #183 (line in Coconut source)
+    "minView"]  #184 (line in Coconut source)

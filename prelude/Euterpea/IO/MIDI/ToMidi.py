@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x95c34f26
+# __coconut_hash__ = 0xcc66e38a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Euterpea/IO/MIDI/ToMidi.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -222,111 +222,119 @@ def _messages(channel: Channel, index: int, event: MEvent) -> _coconut.typing.Se
     """  #114 (line in Coconut source)
     volume = max(0, min(127, event.eVol))  #115 (line in Coconut source)
     return [  #116 (line in Coconut source)
-        ((_ticks(event.eTime), index, 0), NoteOn(channel, event.ePitch, volume)),  #117 (line in Coconut source)
-        ((_ticks(event.eTime + event.eDur), index, 1), NoteOff(channel, event.ePitch, volume))]  #118 (line in Coconut source)
+        ((_ticks(event.eTime), index, 0), NoteOn(channel, event.ePitch, volume)), (  #117 (line in Coconut source)
+            (_ticks(event.eTime + event.eDur), index, 1),  #119 (line in Coconut source)
+            NoteOff(channel, event.ePitch, volume))]  #120 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_messages)  #110 (line in Coconut source)
 
 
-def mevsToMessages(patches: UserPatchMap, name: InstrumentName, events: Performance) -> Track[Ticks]:  #122 (line in Coconut source)
+def mevsToMessages(  #125 (line in Coconut source)
+    patches: UserPatchMap,  #126 (line in Coconut source)
+    name: InstrumentName,  #127 (line in Coconut source)
+    events: Performance  #128 (line in Coconut source)
+    ) -> Track[Ticks]:  #129 (line in Coconut source)
     """
     mevsToMessages :: UserPatchMap -> (InstrumentName, [MEvent]) -> [MidiEvent]
     -- with times from the start
-    """  #126 (line in Coconut source)
-    channel, program = upmLookup(patches, name)  #127 (line in Coconut source)
-    notes = [message for i, event in enumerate(events) for message in _messages(channel, i, event)]  #128 (line in Coconut source)
-    return [  #129 (line in Coconut source)
-        (0, ProgramChange(channel, program)),  #130 (line in Coconut source)
-        (0, TempoChange(500000)),  #131 (line in Coconut source)
-        *((when, message) for (when, _, _), message in sorted(notes, key=_coconut.operator.itemgetter((0))))]  #132 (line in Coconut source)
+    """  #133 (line in Coconut source)
+    channel, program = upmLookup(patches, name)  #134 (line in Coconut source)
+    notes = [  #135 (line in Coconut source)
+        message  #136 (line in Coconut source)
+        for i, event in enumerate(events)  #137 (line in Coconut source)
+        for message in _messages(channel, i, event)]  #138 (line in Coconut source)
+    return [  #140 (line in Coconut source)
+        (0, ProgramChange(channel, program)),  #141 (line in Coconut source)
+        (0, TempoChange(500000)),  #142 (line in Coconut source)
+        *((when, message) for (when, _, _), message in sorted(notes, key=_coconut.operator.itemgetter((0))))]  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mevsToMessages)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mevsToMessages)  #125 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def toMidi(events: Performance) -> Midi:  #136 (line in Coconut source)
+@_coconut_tco  #147 (line in Coconut source)
+def toMidi(events: Performance) -> Midi:  #147 (line in Coconut source)
     """
     toMidi :: [MEvent] -> Midi
-    """  #139 (line in Coconut source)
-    return _coconut_tail_call_of(toMidiUPM)(defUpm, events)  #140 (line in Coconut source)
+    """  #150 (line in Coconut source)
+    return _coconut_tail_call_of(toMidiUPM)(defUpm, events)  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMidi)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMidi)  #147 (line in Coconut source)
 
 
-@_coconut_tco  #143 (line in Coconut source)
-def toMidiUPM(patches: UserPatchMap, events: Performance) -> Midi:  #143 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def toMidiUPM(patches: UserPatchMap, events: Performance) -> Midi:  #154 (line in Coconut source)
     """
     toMidiUPM :: UserPatchMap -> [MEvent] -> Midi
     -- with those channels, if they have all of the instruments
-    """  #147 (line in Coconut source)
-    split = [(resolveInstrumentName(name), found) for name, found in splitByInst(events)]  #148 (line in Coconut source)
-    names = [name for name, _ in split]  #149 (line in Coconut source)
-    known = {name for name, _ in patches}  #150 (line in Coconut source)
-    channels = patches if known.issuperset(names) else makeGMMap(names)  #151 (line in Coconut source)
-    return _coconut_tail_call_of(Midi)(  #152 (line in Coconut source)
-        SingleTrack() if len(split) == 1 else MultiTrack(),  #153 (line in Coconut source)
-        TicksPerBeat(division),  #154 (line in Coconut source)
-        [fromAbsTime(mevsToMessages(channels, name, found)) for name, found in split])  #155 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    split = [(resolveInstrumentName(name), found) for name, found in splitByInst(events)]  #159 (line in Coconut source)
+    names = [name for name, _ in split]  #160 (line in Coconut source)
+    known = {name for name, _ in patches}  #161 (line in Coconut source)
+    channels = patches if known.issuperset(names) else makeGMMap(names)  #162 (line in Coconut source)
+    return _coconut_tail_call_of(Midi)(  #163 (line in Coconut source)
+        SingleTrack() if len(split) == 1 else MultiTrack(),  #164 (line in Coconut source)
+        TicksPerBeat(division),  #165 (line in Coconut source)
+        [fromAbsTime(mevsToMessages(channels, name, found)) for name, found in split])  #166 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMidiUPM)  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMidiUPM)  #154 (line in Coconut source)
 
 
-def resolveInstrumentName(name: InstrumentName) -> InstrumentName:  #159 (line in Coconut source)
+def resolveInstrumentName(name: InstrumentName) -> InstrumentName:  #170 (line in Coconut source)
     """
     resolveInstrumentName :: InstrumentName -> InstrumentName
     -- a custom instrument whose name starts with one of General MIDI's is
     --  that one (toMidi does this itself, so there's no writeMidi2)
-    """  #164 (line in Coconut source)
-    if name.number >= 0:  #165 (line in Coconut source)
-        return name  #166 (line in Coconut source)
-    first = name.name.split(" ")[0]  #167 (line in Coconut source)
-    return next(iter((known for known in _instruments if known.name == first)), name)  #168 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    if name.number >= 0:  #176 (line in Coconut source)
+        return name  #177 (line in Coconut source)
+    first = name.name.split(" ")[0]  #178 (line in Coconut source)
+    return next(iter((known for known in _instruments if known.name == first)), name)  #179 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolveInstrumentName)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolveInstrumentName)  #170 (line in Coconut source)
 
 
-@_coconut_tco  #171 (line in Coconut source)
-def exportMidiFile(path: str, midi: Midi) -> IO[Unit]:  #171 (line in Coconut source)
+@_coconut_tco  #182 (line in Coconut source)
+def exportMidiFile(path: str, midi: Midi) -> IO[Unit]:  #182 (line in Coconut source)
     """
     exportMidiFile :: FilePath -> Midi -> IO ()
     -- (tracks that don't say where they end do so a beat after)
-    """  #175 (line in Coconut source)
-    ended = [  #176 (line in Coconut source)
-        track if track and isTrackEnd(track[-1][1]) else [*track, (96, TrackEnd())]  #177 (line in Coconut source)
-        for track in midi.tracks]  #178 (line in Coconut source)
-    return _coconut_tail_call_of(exportFile)(path, midi._replace(tracks=ended))  #180 (line in Coconut source)
+    """  #186 (line in Coconut source)
+    ended = [  #187 (line in Coconut source)
+        track if track and isTrackEnd(track[-1][1]) else [*track, (96, TrackEnd())]  #188 (line in Coconut source)
+        for track in midi.tracks]  #189 (line in Coconut source)
+    return _coconut_tail_call_of(exportFile)(path, midi._replace(tracks=ended))  #191 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exportMidiFile)  #171 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exportMidiFile)  #182 (line in Coconut source)
 
 
-@_coconut_tco  #183 (line in Coconut source)
-def writeMidi(path: str, music: Music[T.Any]) -> IO[Unit]:  #183 (line in Coconut source)
+@_coconut_tco  #194 (line in Coconut source)
+def writeMidi(path: str, music: Music[T.Any]) -> IO[Unit]:  #194 (line in Coconut source)
     """
     writeMidi :: ToMusic1 a => FilePath -> Music a -> IO ()
-    """  #186 (line in Coconut source)
-    return _coconut_tail_call_of(IO(lambda: toMidi(perform(music))).__bind__)(_coconut_partial(exportMidiFile, path))  #187 (line in Coconut source)
+    """  #197 (line in Coconut source)
+    return _coconut_tail_call_of(IO(lambda: toMidi(perform(music))).__bind__)(_coconut_partial(exportMidiFile, path))  #198 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeMidi)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeMidi)  #194 (line in Coconut source)
 
 
-__all__ = [  #190 (line in Coconut source)
-    "ProgNum",  #191 (line in Coconut source)
-    "UserPatchMap",  #192 (line in Coconut source)
-    "division",  #193 (line in Coconut source)
-    "makeGMMap",  #194 (line in Coconut source)
-    "upmLookup",  #195 (line in Coconut source)
-    "defUpm",  #196 (line in Coconut source)
-    "splitByInst",  #197 (line in Coconut source)
-    "mevsToMessages",  #198 (line in Coconut source)
-    "toMidi",  #199 (line in Coconut source)
-    "toMidiUPM",  #200 (line in Coconut source)
-    "resolveInstrumentName",  #201 (line in Coconut source)
-    "exportMidiFile",  #202 (line in Coconut source)
-    "writeMidi"]  #203 (line in Coconut source)
+__all__ = [  #201 (line in Coconut source)
+    "ProgNum",  #202 (line in Coconut source)
+    "UserPatchMap",  #203 (line in Coconut source)
+    "division",  #204 (line in Coconut source)
+    "makeGMMap",  #205 (line in Coconut source)
+    "upmLookup",  #206 (line in Coconut source)
+    "defUpm",  #207 (line in Coconut source)
+    "splitByInst",  #208 (line in Coconut source)
+    "mevsToMessages",  #209 (line in Coconut source)
+    "toMidi",  #210 (line in Coconut source)
+    "toMidiUPM",  #211 (line in Coconut source)
+    "resolveInstrumentName",  #212 (line in Coconut source)
+    "exportMidiFile",  #213 (line in Coconut source)
+    "writeMidi"]  #214 (line in Coconut source)

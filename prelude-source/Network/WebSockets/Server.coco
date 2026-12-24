@@ -16,7 +16,10 @@ from prelude.Control.Concurrent.Async import Async, asyncWithUnmask, cancelMany,
 from prelude.Control.Exception import bracket, finally_, mask_
 from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef, writeIORef
 from prelude.Network.WebSockets.Connection import PendingConnection
-from prelude.Network.WebSockets.Connection.Options import ConnectionOptions, defaultConnectionOptions
+from prelude.Network.WebSockets.Connection.Options import (
+    ConnectionOptions,
+    defaultConnectionOptions,
+)
 from prelude.Network.WebSockets.Connection.PingPong import PongTimeout  # NOQA (re-exported)
 from prelude.Network.WebSockets.Http import _read_request_head
 from prelude.Network.WebSockets.Stream import Stream, close, makeSocketStream
@@ -49,7 +52,12 @@ def runServer(host: str, port: int, app: ServerApp) -> IO[T.Any] =
     runServerWith(host, port, defaultConnectionOptions, app)
 
 
-def runServerWith(host: str, port: int, options: ConnectionOptions, app: ServerApp) -> IO[T.Any] =
+def runServerWith(
+    host: str,
+    port: int,
+    options: ConnectionOptions,
+    app: ServerApp,
+) -> IO[T.Any] =
     """
     runServerWith :: String -> Int -> ConnectionOptions -> ServerApp -> IO ()
     """
@@ -71,31 +79,46 @@ def runServerWithOptions(options: ServerOptions, app: ServerApp) -> IO[T.Any] =
 async def _run_on(sock: T.Any, options: ConnectionOptions, app: ServerApp) -> IO[T.Any]:
     """Accept connections forever. When this is interrupted, they are too."""
     running: IORef[T.List[Async[T.Any]]] = await newIORef([])
-    return _accept_all(sock, options, app, running) `finally_` (readIORef(running) `bind` cancelMany)
+    return _accept_all(sock, options, app, running) `finally_` (
+        readIORef(running) `bind` cancelMany
+    )
 
 
 @do
 async def _accept_all(
-    sock: T.Any, options: ConnectionOptions, app: ServerApp, running: IORef[T.List[Async[T.Any]]]
+    sock: T.Any,
+    options: ConnectionOptions,
+    app: ServerApp,
+    running: IORef[T.List[Async[T.Any]]],
 ) -> IO[T.Any]:
     accepted = await IO(() => _H.accept(sock, "Network.WebSockets"))
     if accepted is not None:
         await mask_(
-            _start(accepted[0], options, app) `bind` (thread => modifyIORef(running, threads => [*threads, thread]))
+            _start(accepted[0], options, app)
+            `bind` (thread => modifyIORef(running, threads => [*threads, thread]))
         )
         await _forget_finished(running)
     return _accept_all(sock, options, app, running)
 
 
-def _start(client: T.Any, options: ConnectionOptions, app: ServerApp) -> IO[Async[T.Any]] =
-    asyncWithUnmask(unmask => unmask(_run_app(client, options, app)) `finally_` IO(client.close))
+def _start(
+    client: T.Any,
+    options: ConnectionOptions,
+    app: ServerApp,
+) -> IO[Async[T.Any]] =
+    asyncWithUnmask(
+        unmask => unmask(_run_app(client, options, app)) `finally_` IO(client.close)
+    )
 
 
 @do
 async def _forget_finished(running: IORef[T.List[Async[T.Any]]]) -> IO[Unit]:
     threads = await readIORef(running)
     finished = await mapM(poll, threads)
-    return writeIORef(running, [thread for thread, result in zip(threads, finished) if result == nothing])
+    return writeIORef(
+        running,
+        [thread for thread, result in zip(threads, finished) if result == nothing],
+    )
 
 
 def makeListenSocket(host: str, port: int) -> IO[T.Any] =
@@ -107,7 +130,9 @@ def makeListenSocket(host: str, port: int) -> IO[T.Any] =
 
 
 def _listen_on(host: str, port: int) -> T.Any:
-    family, kind, protocol, _, address = _socket.getaddrinfo(host, port, type=_socket.SOCK_STREAM)[0]
+    family, kind, protocol, _, address = _socket.getaddrinfo(
+        host, port, type=_socket.SOCK_STREAM
+    )[0]
     sock = _socket.socket(family, kind, protocol)
     try:
         sock.setsockopt(_socket.SOL_SOCKET, _socket.SO_REUSEADDR, 1)
@@ -121,15 +146,24 @@ def _listen_on(host: str, port: int) -> T.Any:
 
 
 def _run_app(client: T.Any, options: ConnectionOptions, app: ServerApp) -> IO[T.Any] =
-    bracket(makePendingConnection(client, options), pending => close(pending.pendingStream), app)
+    bracket(
+        makePendingConnection(client, options),
+        pending => close(pending.pendingStream),
+        app,
+    )
 
 
-def makePendingConnection(sock: T.Any, options: ConnectionOptions) -> IO[PendingConnection] =
+def makePendingConnection(
+    sock: T.Any,
+    options: ConnectionOptions,
+) -> IO[PendingConnection] =
     """
     makePendingConnection :: Socket -> ConnectionOptions -> IO PendingConnection
     -- from a socket that a client has connected to
     """
-    IO(() => _without_delay(sock)) `bind` (sock => makePendingConnectionFromStream(makeSocketStream(sock), options))
+    IO(() => _without_delay(sock)) `bind` (
+        sock => makePendingConnectionFromStream(makeSocketStream(sock), options)
+    )
 
 
 def _without_delay(sock: T.Any) -> T.Any:
@@ -138,11 +172,18 @@ def _without_delay(sock: T.Any) -> T.Any:
     return sock
 
 
-def makePendingConnectionFromStream(stream: Stream, options: ConnectionOptions) -> IO[PendingConnection] =
+def makePendingConnectionFromStream(
+    stream: Stream,
+    options: ConnectionOptions,
+) -> IO[PendingConnection] =
     """
     makePendingConnectionFromStream :: Stream -> ConnectionOptions -> IO PendingConnection
     """
-    IO(() => PendingConnection(options, _read_request_head(stream, False), const(IO.__pure__(())), stream))
+    IO(
+        () => PendingConnection(
+            options, _read_request_head(stream, False), const(IO.__pure__(())), stream
+        )
+    )
 
 
 __all__ = [

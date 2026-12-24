@@ -30,7 +30,15 @@ from prelude.Data.Hashable import (
     unhashed,
 )
 from prelude.Data.UUID import UUID
-from prelude.Data.UUID.Util import MAC, extractMac, extractTime, pack, setTime, unpack, version
+from prelude.Data.UUID.Util import (
+    MAC,
+    extractMac,
+    extractTime,
+    pack,
+    setTime,
+    unpack,
+    version,
+)
 from prelude.Data.UUID.V1 import nextUUID
 from prelude.Data.UUID.V3 import generateNamed as generateV3
 from prelude.Data.UUID.V4 import nextRandom
@@ -44,38 +52,91 @@ _sample = U.fromWords(0xA5CA8566, 0xD9C54835, 0x99C8E1F1, 0x3E73B5E2)
 
 
 def test_uuid_forms() -> None:
-    assert U.toString(U.nil) == "00000000-0000-0000-0000-000000000000" and U.null(U.nil) and not U.null(_sample)
-    assert U.fromString(_text) == Just(_sample) == U.fromString(_text.upper()) == U.fromByteString(_bytes)
-    assert (show(_sample), U.toByteString(_sample), U.toASCIIBytes(_sample)) == (_text, _bytes, _text.encode())
+    assert (
+        U.toString(U.nil) == "00000000-0000-0000-0000-000000000000"
+        and U.null(U.nil)
+        and not U.null(_sample)
+    )
+    assert (
+        U.fromString(_text)
+        == Just(_sample)
+        == U.fromString(_text.upper())
+        == U.fromByteString(_bytes)
+    )
+    assert (show(_sample), U.toByteString(_sample), U.toASCIIBytes(_sample)) == (
+        _text, _bytes, _text.encode()
+    )
     assert (
         U.toWords(_sample) == (0xA5CA8566, 0xD9C54835, 0x99C8E1F1, 0x3E73B5E2)
         and U.fromWords64(*U.toWords64(_sample)) == _sample
     )
-    bad = ["", _text[1:], _text + "0", _text.replace("-", ""), _text.replace("a", "g"), "{" + _text + "}"]
-    assert [U.fromString(s) for s in bad] == [nothing] * len(bad) and U.fromByteString(_bytes[1:]) == nothing
-    assert U.fromASCIIBytes(_text.encode()) == Just(_sample) and sorted([_sample, U.nil]) == [U.nil, _sample]
+    bad = [
+        "",
+        _text[1:],
+        _text + "0",
+        _text.replace("-", ""),
+        _text.replace("a", "g"),
+        "{" + _text + "}",
+    ]
+    assert (
+        [U.fromString(s) for s in bad] == [nothing] * len(bad)
+        and U.fromByteString(_bytes[1:]) == nothing
+    )
+    assert (
+        U.fromASCIIBytes(_text.encode()) == Just(_sample)
+        and sorted([_sample, U.nil]) == [U.nil, _sample]
+    )
 
 
 def test_uuid_instances() -> None:
-    assert read(show(_sample), UUID) == _sample and readMaybe("a5ca8566", UUID) == nothing
+    assert (
+        read(show(_sample), UUID) == _sample and readMaybe("a5ca8566", UUID) == nothing
+    )
     assert encode(_sample) == _bytes and decode(UUID, _bytes) == _sample
-    assert A.encode([_sample]) == f'["{_text}"]'.encode() and A.decode(T.List[UUID], f'["{_text}"]') == Just([_sample])
-    assert A.decode(T.Dict[UUID, int], f'{{"{_text}": 1}}') == Just({_sample: 1}) and A.decode(UUID, '"x"') == nothing
+    assert (
+        A.encode([_sample]) == f'["{_text}"]'.encode()
+        and A.decode(T.List[UUID], f'["{_text}"]') == Just([_sample])
+    )
+    assert (
+        A.decode(T.Dict[UUID, int], f'{{"{_text}": 1}}') == Just({_sample: 1})
+        and A.decode(UUID, '"x"') == nothing
+    )
     first, gen = random(UUID, mkStdGen(1))
-    assert version(first) == 4 and first != random(UUID, gen)[0] and first == random(UUID, mkStdGen(1))[0]
+    assert (
+        version(first) == 4
+        and first != random(UUID, gen)[0]
+        and first == random(UUID, mkStdGen(1))[0]
+    )
 
 
 def test_uuid_versions() -> None:
     v4 = unsafePerformIO(nextRandom())
-    assert version(v4) == 4 and _uuid.UUID(show(v4)).variant == _uuid.RFC_4122 and v4 != unsafePerformIO(nextRandom())
+    assert (
+        version(v4) == 4
+        and _uuid.UUID(show(v4)).variant == _uuid.RFC_4122
+        and v4 != unsafePerformIO(nextRandom())
+    )
     Just(v1) = unsafePerformIO(nextUUID())
     assert version(v1) == 1 and extractTime(v1) == Just(_uuid.UUID(show(v1)).time)
-    assert extractMac(v1) == Just(MAC(*U.toByteString(v1)[10:])) and extractMac(v4) == nothing == extractTime(v4)
+    assert (
+        extractMac(v1) == Just(MAC(*U.toByteString(v1)[10:]))
+        and extractMac(v4) == nothing == extractTime(v4)
+    )
     Just(old) = setTime(v1, 12345678901234567)
-    assert extractTime(old) == Just(12345678901234567) and version(old) == 1 and setTime(v4, 1) == nothing
-    assert pack(unpack(v4)) == v4 and show(MAC(0, 1, 2, 3, 4, 255)) == "00:01:02:03:04:ff"
-    assert show(generateV5(namespaceDNS, b"python.org")) == str(_uuid.uuid5(_uuid.NAMESPACE_DNS, "python.org"))
-    assert show(generateV3(namespaceURL, [97, 98])) == str(_uuid.uuid3(_uuid.NAMESPACE_URL, "ab"))
+    assert (
+        extractTime(old) == Just(12345678901234567)
+        and version(old) == 1
+        and setTime(v4, 1) == nothing
+    )
+    assert (
+        pack(unpack(v4)) == v4 and show(MAC(0, 1, 2, 3, 4, 255)) == "00:01:02:03:04:ff"
+    )
+    assert show(generateV5(namespaceDNS, b"python.org")) == str(
+        _uuid.uuid5(_uuid.NAMESPACE_DNS, "python.org")
+    )
+    assert show(generateV3(namespaceURL, [97, 98])) == str(
+        _uuid.uuid3(_uuid.NAMESPACE_URL, "ab")
+    )
 
 
 def test_base16() -> None:
@@ -87,25 +148,58 @@ def test_base16() -> None:
     assert B16.decode(b"66quux") == Left("invalid character at offset: 2") and B16.decode(b"666") == Left(
         "invalid bytestring size"
     )
-    assert B16.decode(b"66 6f1") == Left("invalid character at offset: 2") and B16.decodeLenient(b"66 6fz6") == b"fo"
+    assert (
+        B16.decode(b"66 6f1") == Left("invalid character at offset: 2")
+        and B16.decodeLenient(b"66 6fz6") == b"fo"
+    )
 
 
 def test_base64() -> None:
     gen = _random.Random(1)
     samples = [gen.randbytes(n) for n in range(40)]
     assert [B64.encode(bs) for bs in samples] == [base64.b64encode(bs) for bs in samples]
-    assert [B64.decode(B64.encode(bs)) for bs in samples] == [Right(bs) for bs in samples]
-    assert [B64U.decode(B64U.encodeUnpadded(bs)) for bs in samples] == [Right(bs) for bs in samples]
-    assert [B64U.decodePadded(B64U.encode(bs)) for bs in samples] == [Right(bs) for bs in samples]
-    assert [B64.decodeLenient(b"\n".join(bytes([b]) for b in B64.encode(bs))) for bs in samples] == samples
-    assert [B64U.decodeLenient(B64U.encodeUnpadded(bs) + b"!") for bs in samples] == samples
+    assert [B64.decode(B64.encode(bs)) for bs in samples] == [
+        Right(bs) for bs in samples
+    ]
+    assert [B64U.decode(B64U.encodeUnpadded(bs)) for bs in samples] == [
+        Right(bs) for bs in samples
+    ]
+    assert [B64U.decodePadded(B64U.encode(bs)) for bs in samples] == [
+        Right(bs) for bs in samples
+    ]
+    assert (
+        [
+            B64.decodeLenient(b"\n".join(bytes([b]) for b in B64.encode(bs)))
+            for bs in samples
+        ]
+        == samples
+    )
+    assert (
+        [B64U.decodeLenient(B64U.encodeUnpadded(bs) + b"!") for bs in samples] == samples
+    )
     assert B64U.encode(b"\xfb\xff") == b"-_8=" and B64.encode(b"\xfb\xff") == b"+/8="
-    assert B64.decode(b"-_8=") == Left("invalid character at offset: 0") == B64U.decode(b"+/8=")
-    assert B64.decode(b"Zg") == Left("Base64-encoded bytestring is unpadded or has invalid padding")
-    assert B64.decode(b"Zgaaa") == Left("Base64-encoded bytestring has invalid size") == B64U.decode(b"Z")
+    assert (
+        B64.decode(b"-_8=")
+        == Left("invalid character at offset: 0")
+        == B64U.decode(b"+/8=")
+    )
+    assert B64.decode(b"Zg") == Left(
+        "Base64-encoded bytestring is unpadded or has invalid padding"
+    )
+    assert (
+        B64.decode(b"Zgaaa")
+        == Left("Base64-encoded bytestring has invalid size")
+        == B64U.decode(b"Z")
+    )
     assert B64.decode(b"Zh==") == Left("non-canonical encoding detected at offset: 1")
-    assert B64.decode(b"Z===") == Left("invalid padding at offset: 1") == B64.decode(b"Z=ab")
-    assert B64U.decodeUnpadded(b"Zg") == Right(b"f") and isLeft(B64U.decodeUnpadded(b"Zg=="))
+    assert (
+        B64.decode(b"Z===")
+        == Left("invalid padding at offset: 1")
+        == B64.decode(b"Z=ab")
+    )
+    assert B64U.decodeUnpadded(b"Zg") == Right(b"f") and isLeft(
+        B64U.decodeUnpadded(b"Zg==")
+    )
 
 
 data Point(x: int, y: int)
@@ -113,12 +207,44 @@ data Point(x: int, y: int)
 
 def test_hashable() -> None:
     values = [
-        0, 1, -1, 2**70, 1.5, "", "a", "b", b"\x00", [], [1], [[1]], [1, 2], [2, 1], (1, 2, 3), {}, {"a": 1}, {"a": 2},
-        fs{1, 2}, Just(1), nothing, Just("a"), Left(1), Right(1), Point(1, 2), Point(2, 1), _sample,
+        0,
+        1,
+        -1,
+        2**70,
+        1.5,
+        "",
+        "a",
+        "b",
+        b"\x00",
+        [],
+        [1],
+        [[1]],
+        [1, 2],
+        [2, 1],
+        (1, 2, 3),
+        {},
+        {"a": 1},
+        {"a": 2},
+        fs{1, 2},
+        Just(1),
+        nothing,
+        Just("a"),
+        Left(1),
+        Right(1),
+        Point(1, 2),
+        Point(2, 1),
+        _sample,
     ]
-    assert len(fs{*map(hash, values)}) == len(values) and all(-2**63 <= hash(x) < 2**63 for x in values)
-    assert hash(1) == hash(1.0) == hash(True) and hash({"a": 1, "b": 2}) == hash({"b": 2, "a": 1})
-    assert hashWithSalt(1, "a") != hashWithSalt(2, "a") and hashUsing(len, 3, "abc") == hashWithSalt(3, 3)
+    assert len(fs{*map(hash, values)}) == len(values) and all(
+        -2**63 <= hash(x) < 2**63 for x in values
+    )
+    assert hash(1) == hash(1.0) == hash(True) and hash({"a": 1, "b": 2}) == hash(
+        {"b": 2, "a": 1}
+    )
+    assert (
+        hashWithSalt(1, "a") != hashWithSalt(2, "a")
+        and hashUsing(len, 3, "abc") == hashWithSalt(3, 3)
+    )
     code = "from prelude.Data.Hashable import *; print(hash(['a', ('b', 1.5)]))"
     assert int(subprocess.run([sys.executable, "-c", code], capture_output=True, check=True).stdout) == hash(
         ["a", ("b", 1.5)]
@@ -127,8 +253,15 @@ def test_hashable() -> None:
 
 def test_hashed() -> None:
     h = hashed(("a", 1))
-    assert unhashed(h) == ("a", 1) and hashedHash(h) == hash(("a", 1)) and h == hashed(("a", 1)) != hashed(("a", 2))
-    assert mapHashed(.[1], h) == hashed(1) and traverseHashed(x => Just(x[0]), h) == Just(hashed("a"))
+    assert (
+        unhashed(h) == ("a", 1)
+        and hashedHash(h) == hash(("a", 1))
+        and h == hashed(("a", 1)) != hashed(("a", 2))
+    )
+    assert (
+        mapHashed(.[1], h) == hashed(1)
+        and traverseHashed(x => Just(x[0]), h) == Just(hashed("a"))
+    )
     assert (
         show(h) == show(("a", 1))
         and {h: 1}[hashed(("a", 1))] == 1

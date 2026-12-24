@@ -61,7 +61,9 @@ def test_store_life() -> None:
     cells = (False, False, False, True, False, False, False)
     rule = w => St.peeks(i => (i - 1) % 7, w) != St.peeks(i => (i + 1) % 7, w)
     after = extend(rule, St.store(i => cells[i], 3))
-    assert [St.peek(i, after) for i in range(7)] == [False, False, True, False, True, False, False]
+    assert [St.peek(i, after) for i in range(7)] == [
+        False, False, True, False, True, False, False
+    ]
     assert extract(St.seek(2, after)) and St.pos(after) == 3
     assert St.experiment(i => [i - 1, i, i + 1], St.store((.*10), 5)) == [40, 50, 60]
     w = St.store(str, 1)
@@ -104,8 +106,16 @@ def test_tqueue_and_tbqueue() -> None:
 
     b = unIO(S.newTBQueueIO(2))
     unIO(S.atomically(S.writeTBQueue(b, "x") `seqM` S.writeTBQueue(b, "y")))
-    assert unIO(S.atomically(S.isFullTBQueue(b))) and unIO(S.atomically(S.lengthTBQueue(b))) == 2
-    assert unIO(S.atomically(S.orElse(S.writeTBQueue(b, "z") `seqM` pure(True), pure(False)))) is False
+    assert (
+        unIO(S.atomically(S.isFullTBQueue(b)))
+        and unIO(S.atomically(S.lengthTBQueue(b))) == 2
+    )
+    assert (
+        unIO(
+            S.atomically(S.orElse(S.writeTBQueue(b, "z") `seqM` pure(True), pure(False)))
+        )
+        is False
+    )
     assert unIO(S.atomically(S.readTBQueue(b))) == "x"
     assert unIO(S.atomically(S.tryReadTBQueue(b))) == Just("y")
     assert unIO(S.atomically(S.tryReadTBQueue(b))) == nothing
@@ -156,7 +166,9 @@ def test_tchan_between_threads() -> None:
     chan = unIO(S.newTChanIO)
     received: T.List[T.Any] = []
     reader = threading.Thread(
-        target=() => [received.append(unIO(S.atomically(S.readTChan(chan)))) for _ in range(100)]
+        target=() => [
+            received.append(unIO(S.atomically(S.readTChan(chan)))) for _ in range(100)
+        ]
     )
     reader.start()
     unIO(mapM_(x => S.atomically(S.writeTChan(chan, x)), range(100)))
@@ -167,7 +179,10 @@ def test_tchan_between_threads() -> None:
 def test_tsem_tmvar_and_registerDelay() -> None:
     sem = unIO(S.newTSemIO(1))
     unIO(S.atomically(S.waitTSem(sem)))
-    assert unIO(S.atomically(S.orElse(S.waitTSem(sem) `seqM` pure(True), pure(False)))) is False
+    assert (
+        unIO(S.atomically(S.orElse(S.waitTSem(sem) `seqM` pure(True), pure(False))))
+        is False
+    )
     unIO(S.atomically(S.signalTSemN(2, sem)))
     unIO(S.atomically(S.waitTSem(sem) `seqM` S.waitTSem(sem)))
     m = unIO(S.newTMVarIO("a"))

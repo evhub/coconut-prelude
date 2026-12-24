@@ -13,11 +13,18 @@ from prelude.Data.Monoid import Sum
 
 
 def test_mappend() -> None:
-    m = MonoidalMap({"a": Sum(1), "b": Sum(2)}) <> MonoidalMap({"a": Sum(10), "c": Sum(3)})
-    assert m == MonoidalMap({"a": Sum(11), "b": Sum(2), "c": Sum(3)}) and type(m) is MonoidalMap
+    m = MonoidalMap({"a": Sum(1), "b": Sum(2)}) <> MonoidalMap(
+        {"a": Sum(10), "c": Sum(3)}
+    )
+    assert (
+        m == MonoidalMap({"a": Sum(11), "b": Sum(2), "c": Sum(3)})
+        and type(m) is MonoidalMap
+    )
     assert m <> mempty == m == mconcat([m, MonoidalMap()])
     counts = foldMap(c => M.singleton(c, Sum(1)), "banana")
-    assert counts == {"b": Sum(1), "a": Sum(3), "n": Sum(2)} and type(counts) is MonoidalMap
+    assert (
+        counts == {"b": Sum(1), "a": Sum(3), "n": Sum(2)} and type(counts) is MonoidalMap
+    )
     grouped = foldMap(w => M.singleton(len(w), [w]), ["a", "bc", "d"])
     assert grouped == {1: ["a", "d"], 2: ["bc"]}
 
@@ -49,8 +56,13 @@ def test_functions_keep_the_type() -> None:
         M.empty,
     ]
     assert [type(k) for k in kept] == [MonoidalMap] * len(kept)
-    assert M.minView(m) == Just(("a", {2: "b", 3: "c"})) and M.minView(M.empty) == nothing
-    assert M.splitLookup(2, m) == ({1: "a"}, Just("b"), {3: "c"}) and M.lookup(1, m) == Just("a")
+    assert (
+        M.minView(m) == Just(("a", {2: "b", 3: "c"})) and M.minView(M.empty) == nothing
+    )
+    assert (
+        M.splitLookup(2, m) == ({1: "a"}, Just("b"), {3: "c"})
+        and M.lookup(1, m) == Just("a")
+    )
     assert type(M.getMonoidalMap(m)) is frozendict and M.getMonoidalMap(m) == m
     # Data.Map's functions still return ordinary maps
     assert type(Map.insert(4, "d", m)) is frozendict
@@ -64,7 +76,10 @@ def test_other_maps() -> None:
     assert I.MonoidalIntMap({1: [2]}) <> I.singleton(1, [3]) == {1: [2, 3]}
     m = H.MonoidalHashMap({"a": [1]})
     assert H.lookupM("a", m) == [1] and H.lookupM("b", m) == []
-    assert H.modify((. + [2]), "a", m) == {"a": [1, 2]} and H.modify((. + [2]), "b", m) == {"a": [1], "b": [2]}
+    assert (
+        H.modify((. + [2]), "a", m) == {"a": [1, 2]}
+        and H.modify((. + [2]), "b", m) == {"a": [1], "b": [2]}
+    )
     assert H.modifyDef([0], (. + [2]), "b", m) == {"a": [1], "b": [0]} and H.modifyDef([0], (. + [2]), "a", m) == {
         "a": [1, 2]
     }
@@ -90,4 +105,6 @@ def test_memo() -> None:
         return y => slow(x + y)
 
     add = mup(memo, adder)
-    assert [add(1)(10), add(1)(10), add(1)(20)] == [22, 22, 42] and calls[2:] == [1, 11, 21]
+    assert [add(1)(10), add(1)(10), add(1)(20)] == [22, 22, 42] and calls[2:] == [
+        1, 11, 21
+    ]

@@ -4,7 +4,17 @@ import typing as T
 
 import prelude.Pipes.Prelude as P
 from prelude.base.types import Just, nothing, Left, Right
-from prelude.base.classes import pure, bind, seqM, mempty, empty, alt, guard, liftIO, \lift
+from prelude.base.classes import (
+    pure,
+    bind,
+    seqM,
+    mempty,
+    empty,
+    alt,
+    guard,
+    liftIO,
+    \lift,
+)
 from prelude.base.do_notation import do
 from prelude.base.io import IO, unIO, putStrLn
 from prelude.Data.IORef import newIORef, readIORef, modifyIORef
@@ -87,7 +97,11 @@ def test_effects_are_interleaved() -> None:
 def test_io(tmp_path: T.Any, capsys: T.Any) -> None:
     path = tmp_path / "in.txt"
     path.write_text("1\nx\n3")
-    prog = withFile(str(path), ReadMode(), h => runEffect(P.fromHandle(h) >-> P.read >-> P.map((.*2)) >-> P.print))
+    prog = withFile(
+        str(path),
+        ReadMode(),
+        h => runEffect(P.fromHandle(h) >-> P.read >-> P.map((.*2)) >-> P.print),
+    )
     unIO(prog)
     assert capsys.readouterr().out == "2\n6\n"
     unIO(runEffect(each(["a", "b"]) >-> P.stdoutLn))
@@ -105,7 +119,14 @@ def test_for_and_feed() -> None:
     # each await_ runs the action on the left
     log = unIO(newIORef(0))
     tick = modifyIORef(log, (.+1)) `seqM` readIORef(log)
-    assert unIO(runEffect(lift(tick) >~ (await_ `bind` (x => await_ `bind` (y => pure((x, y))))))) == (1, 2)
+    assert (
+        unIO(
+            runEffect(
+                lift(tick) >~ (await_ `bind` (x => await_ `bind` (y => pure((x, y)))))
+            )
+        )
+        == (1, 2)
+    )
 
 
 def test_bidirectional() -> None:
@@ -138,7 +159,9 @@ def test_errors() -> None:
     assert "still awaits" in str(raised(() => runEffect(cat)))
     unconnected: T.Any = each([1])  # (without the T.Any, a type error)
     assert "still yields" in str(raised(() => runEffect(unconnected)))
-    assert "not a proxy" in str(raised(() => runEffect(yield_(1) `bind` (_ => 3) >-> P.drain)))
+    assert "not a proxy" in str(
+        raised(() => runEffect(yield_(1) `bind` (_ => 3) >-> P.drain))
+    )
     assert "toListM" in str(raised(() => items(P.replicateM(1, IO(() => 1)))))
 
 
@@ -213,7 +236,12 @@ def test_folds() -> None:
 
 
 def test_foldM_effects(capsys: T.Any) -> None:
-    summed = P.foldM((acc, x) => putStrLn(f"{acc}+{x}") `seqM` pure(acc + x), pure(0), pure, each([1, 2, 3]))
+    summed = P.foldM(
+        (acc, x) => putStrLn(f"{acc}+{x}") `seqM` pure(acc + x),
+        pure(0),
+        pure,
+        each([1, 2, 3]),
+    )
     assert unIO(summed) == 6
     assert capsys.readouterr().out == "0+1\n1+2\n3+3\n"
 
@@ -228,7 +256,9 @@ async def numbered() -> Pipe[str, str, T.Never]:
 
 
 def test_over_state() -> None:
-    assert runStateT(P.toListM(each("ab") >-> numbered()), 1).val == (["1: a", "2: b"], 3)
+    assert runStateT(P.toListM(each("ab") >-> numbered()), 1).val == (
+        ["1: a", "2: b"], 3
+    )
     # over IO as well
     prog = runEffect(each("ab") >-> numbered() >-> P.stdoutLn)
     assert unIO(evalStateT(prog, 1)) == ()

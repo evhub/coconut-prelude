@@ -48,7 +48,11 @@ def envFallbackNamed(name: str) -> IO[Middleware] =
     envFallbackNamed :: String -> IO Middleware
     -- from the environment variable, or if it isn't set, from each request
     """
-    IO(() => hardcoded(_os.environ[name].encode()) if name in _os.environ else fromRequest)
+    IO(
+        () => hardcoded(
+            _os.environ[name].encode()
+        ) if name in _os.environ else fromRequest
+    )
 
 
 #: envFallback :: IO Middleware

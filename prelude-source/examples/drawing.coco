@@ -42,7 +42,10 @@ def with_children(parent: QDiagram, children: QDiagram[]) -> QDiagram:
 def halves(numbers: int[]) -> (str; int[][]):
     """What a merge sort does with some numbers: a node for them, and one for each half."""
     middle = len(numbers) // 2
-    return (" ".join(map(str, numbers)), [numbers[:middle], numbers[middle:]] if middle else [])
+    return (
+        " ".join(map(str, numbers)),
+        [numbers[:middle], numbers[middle:]] if middle else [],
+    )
 
 
 def merge_sort(numbers: int[]) -> QDiagram =

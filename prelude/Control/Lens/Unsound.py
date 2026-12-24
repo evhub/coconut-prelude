@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x95cde62c
+# __coconut_hash__ = 0xe54d4887
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Lens/Unsound.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -159,24 +159,26 @@ def prismSum(p1: Prism, p2: Prism) -> Prism:  #27 (line in Coconut source)
     """  #31 (line in Coconut source)
     return _coconut_tail_call_of(prism)(_coconut_partial(  #32 (line in Coconut source)
         either, _coconut_partial(review, p1), _coconut_partial(review, p2)),  #33 (line in Coconut source)
-        lambda s: (maybe)((maybe)(Left(s), _coconut_base_compose(Right, (Right, 0, False)), preview(p2, s)), _coconut_base_compose(Left, (Right, 0, False)), preview(p1, s)))  #34 (line in Coconut source)
+        lambda s: (maybe)(  #34 (line in Coconut source)
+            (maybe)(Left(s), _coconut_base_compose(Right, (Right, 0, False)), preview(p2, s)), _coconut_base_compose(Left, (Right, 0, False)),  #35 (line in Coconut source)
+        preview(p1, s)))  #34 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(prismSum)  #27 (line in Coconut source)
 
 
-def adjoin(l1: Traversal, l2: Traversal) -> Traversal:  #38 (line in Coconut source)
+def adjoin(l1: Traversal, l2: Traversal) -> Traversal:  #40 (line in Coconut source)
     """
     adjoin :: Traversal' s a -> Traversal' s a -> Traversal' s a
     -- the foci of l1, and then the foci of l2
-    """  #42 (line in Coconut source)
-    return _coconut_forward_compose(traversed, both, lensProduct(partsOf(l1), partsOf(l2)))  #43 (line in Coconut source)
+    """  #44 (line in Coconut source)
+    return _coconut_forward_compose(traversed, both, lensProduct(partsOf(l1), partsOf(l2)))  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjoin)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjoin)  #40 (line in Coconut source)
 
 
-__all__ = [  #46 (line in Coconut source)
-    "lensProduct",  #47 (line in Coconut source)
-    "prismSum",  #48 (line in Coconut source)
-    "adjoin"]  #49 (line in Coconut source)
+__all__ = [  #48 (line in Coconut source)
+    "lensProduct",  #49 (line in Coconut source)
+    "prismSum",  #50 (line in Coconut source)
+    "adjoin"]  #51 (line in Coconut source)

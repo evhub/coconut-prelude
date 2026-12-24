@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5e85f61a
+# __coconut_hash__ = 0x9eb49943
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Brick/Keybindings/Normalize.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -92,13 +92,13 @@ from prelude.Graphics.Vty.Input.Events import Modifier  #5 (line in Coconut sour
 @_coconut_tco  #8 (line in Coconut source)
 def normalizeKey(modifiers: _coconut.typing.Iterable[Modifier], key: Key) -> Key:  #8 (line in Coconut source)
     """normalizeKey :: [Modifier] -> Key -> Key -- with a modifier, case doesn't matter"""  #9 (line in Coconut source)
-    if (isinstance)(key, KChar) and any((True for _ in modifiers)):  #10 (line in Coconut source)
-        return _coconut_tail_call_of(KChar)(key.char.lower())  #10 (line in Coconut source)
-    return key  #10 (line in Coconut source)
+    if (isinstance)(key, KChar) and any((True for _ in modifiers)):  #12 (line in Coconut source)
+        return _coconut_tail_call_of(KChar)(key.char.lower())  #11 (line in Coconut source)
+    return key  #12 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalizeKey)  #8 (line in Coconut source)
 
 
-__all__ = [  #13 (line in Coconut source)
-    "normalizeKey",]  #14 (line in Coconut source)
+__all__ = [  #17 (line in Coconut source)
+    "normalizeKey",]  #18 (line in Coconut source)

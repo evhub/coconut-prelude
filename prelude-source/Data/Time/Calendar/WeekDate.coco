@@ -58,8 +58,12 @@ union FirstWeekType:
 case def _first_day:
     """The first day of a week calendar's year."""
     type(first_week: FirstWeekType, start: DayOfWeek, year: int) -> Day
-    case(FirstWholeWeek(), start, year) = firstDayOfWeekOnAfter(start, fromOrdinalDate(year, 1))
-    case(FirstMostWeek(), start, year) = firstDayOfWeekOnAfter(start, addDays(-3, fromOrdinalDate(year, 1)))
+    case(FirstWholeWeek(), start, year) = firstDayOfWeekOnAfter(
+        start, fromOrdinalDate(year, 1)
+    )
+    case(FirstMostWeek(), start, year) = firstDayOfWeekOnAfter(
+        start, addDays(-3, fromOrdinalDate(year, 1))
+    )
 
 
 def toWeekCalendar(first_week: FirstWeekType, start: DayOfWeek, day: Day) -> (int; int; DayOfWeek) =
@@ -69,14 +73,30 @@ def toWeekCalendar(first_week: FirstWeekType, start: DayOfWeek, day: Day) -> (in
     """
     (year, diffDays(day, _first_day(first_week, start, year)) // 7 + 1, dayOfWeek(day)) where:
         y = toOrdinalDate(day)[0]
-        year = next(n for n in (y + 1, y, y - 1) if day >= _first_day(first_week, start, n))
+        year = next(
+            n for n in (y + 1, y, y - 1) if day >= _first_day(first_week, start, n)
+        )
 
 
-def _week_calendar_day(first_week: FirstWeekType, start: DayOfWeek, year: int, week: int, day: DayOfWeek) -> Day =
-    addDays((week - 1) * 7 + dayOfWeekDiff(day, start), _first_day(first_week, start, year))
+def _week_calendar_day(
+    first_week: FirstWeekType,
+    start: DayOfWeek,
+    year: int,
+    week: int,
+    day: DayOfWeek,
+) -> Day =
+    addDays(
+        (week - 1) * 7 + dayOfWeekDiff(day, start), _first_day(first_week, start, year)
+    )
 
 
-def fromWeekCalendar(first_week: FirstWeekType, start: DayOfWeek, year: int, week: int, day: DayOfWeek) -> Day =
+def fromWeekCalendar(
+    first_week: FirstWeekType,
+    start: DayOfWeek,
+    year: int,
+    week: int,
+    day: DayOfWeek,
+) -> Day =
     """
     fromWeekCalendar :: FirstWeekType -> DayOfWeek -> Year -> WeekOfYear -> DayOfWeek -> Day
     -- the inverse of toWeekCalendar; clips the week
@@ -86,7 +106,11 @@ def fromWeekCalendar(first_week: FirstWeekType, start: DayOfWeek, year: int, wee
 
 
 def fromWeekCalendarValid(
-    first_week: FirstWeekType, start: DayOfWeek, year: int, week: int, day: DayOfWeek
+    first_week: FirstWeekType,
+    start: DayOfWeek,
+    year: int,
+    week: int,
+    day: DayOfWeek,
 ) -> Maybe[Day] =
     """
     fromWeekCalendarValid :: FirstWeekType -> DayOfWeek -> Year -> WeekOfYear -> DayOfWeek -> Maybe Day

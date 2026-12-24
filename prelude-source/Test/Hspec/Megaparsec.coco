@@ -16,7 +16,10 @@ from prelude.Test.HUnit import _shown
 from prelude.Test.Hspec.Expectations import Expectation, expectationFailure, shouldBe
 from prelude.Text.Megaparsec.Error import ParseError, ParseErrorBundle, errorBundlePretty
 from prelude.Text.Megaparsec.State import State, PosState
-from prelude.Text.Megaparsec.State import initialState as _named_state, initialPosState as _named_pos_state
+from prelude.Text.Megaparsec.State import (
+    initialState as _named_state,
+    initialPosState as _named_pos_state,
+)
 from prelude.Text.Megaparsec.Error.Builder import *  # NOQA (re-exported)
 import prelude.Text.Megaparsec.Error.Builder as _Builder
 
@@ -28,7 +31,10 @@ _ok: Expectation = IO.__pure__(())
 
 
 def _show_bundle(bundle: ParseErrorBundle) -> str =
-    "".join(("  " + line if line else line) + "\n" for line in errorBundlePretty(bundle).splitlines())
+    "".join(
+        ("  " + line if line else line) + "\n"
+        for line in errorBundlePretty(bundle).splitlines()
+    )
 
 
 case def shouldParse:
@@ -37,7 +43,9 @@ case def shouldParse:
     """
     type(result: _Parsed, expected: T.Any) -> Expectation
     case(Left(bundle), expected) =
-        expectationFailure(f"expected: {_shown(expected)}\nbut parsing failed with error:\n{_show_bundle(bundle)}")
+        expectationFailure(
+            f"expected: {_shown(expected)}\nbut parsing failed with error:\n{_show_bundle(bundle)}"
+        )
     case(Right(x), expected) = shouldBe(x, expected)
 
 
@@ -58,7 +66,9 @@ case def parseSatisfies:
 case def _should_fail:
     type(result: _Parsed) -> Expectation
     case(Left(_)) = _ok
-    case(Right(x)) = expectationFailure("the parser is expected to fail, but it parsed: " + _shown(x))
+    case(Right(x)) = expectationFailure(
+        "the parser is expected to fail, but it parsed: " + _shown(x)
+    )
 
 
 case def _should_succeed:
@@ -99,7 +109,9 @@ case def shouldFailWithM:
     """
     type(result: _Parsed, errors: ParseError$[]) -> Expectation
     case(Left(bundle), errors) = _same_errors(bundle, fromList(list(errors)))
-    case(Right(x), _) = expectationFailure("the parser is expected to fail, but it parsed: " + _shown(x))
+    case(Right(x), _) = expectationFailure(
+        "the parser is expected to fail, but it parsed: " + _shown(x)
+    )
 
 
 def _same_errors(bundle: ParseErrorBundle, errors: NonEmpty[ParseError]) -> Expectation =

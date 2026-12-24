@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd241630e
+# __coconut_hash__ = 0xc3ec8659
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/System/FSNotify/Polling.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -116,94 +116,109 @@ from prelude.System.FSNotify.Types import Removed  #18 (line in Coconut source)
 from prelude.System.FSNotify.Types import StopListening  #18 (line in Coconut source)
 
 #: when each path was last modified, and which kind of thing it is
-if TYPE_CHECKING:  #23 (line in Coconut source)
-    _Snapshot = _coconut.TypeAliasType("_Snapshot", 'T.Mapping[str, (_coconut.typing.Tuple[int, EventIsDirectory])]')  # type: _coconut.typing.TypeAlias  #23 (line in Coconut source)
-else:  #23 (line in Coconut source)
-    _Snapshot = _coconut_type_alias('_Snapshot', 'T.Mapping[str, (_coconut.typing.Tuple[int, EventIsDirectory])]', _coconut.globals())  #23 (line in Coconut source)
+if TYPE_CHECKING:  #31 (line in Coconut source)
+    _Snapshot = _coconut.TypeAliasType("_Snapshot", 'T.Mapping[str, (_coconut.typing.Tuple[int, EventIsDirectory])]')  # type: _coconut.typing.TypeAlias  #31 (line in Coconut source)
+else:  #31 (line in Coconut source)
+    _Snapshot = _coconut_type_alias('_Snapshot', 'T.Mapping[str, (_coconut.typing.Tuple[int, EventIsDirectory])]', _coconut.globals())  #31 (line in Coconut source)
 
 
 
-def _info(entry: os.DirEntry[str]) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[str, (_coconut.typing.Tuple[int, EventIsDirectory])])]:  #26 (line in Coconut source)
-    """What a snapshot has for a path, if it's still there and isn't a broken link."""  #27 (line in Coconut source)
-    try:  #28 (line in Coconut source)
-        kind = IsDirectory() if entry.is_dir() else IsFile()  #29 (line in Coconut source)
-        return [(entry.path, (entry.stat().st_mtime_ns, kind)),]  #30 (line in Coconut source)
-    except OSError:  #31 (line in Coconut source)
-        return []  #32 (line in Coconut source)
+def _info(entry: os.DirEntry[str]) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[str, (_coconut.typing.Tuple[int, EventIsDirectory])])]:  #34 (line in Coconut source)
+    """What a snapshot has for a path, if it's still there and isn't a broken link."""  #35 (line in Coconut source)
+    try:  #36 (line in Coconut source)
+        kind = IsDirectory() if entry.is_dir() else IsFile()  #37 (line in Coconut source)
+        return [(entry.path, (entry.stat().st_mtime_ns, kind)),]  #38 (line in Coconut source)
+    except OSError:  #39 (line in Coconut source)
+        return []  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_info)  #26 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_info)  #34 (line in Coconut source)
 
 
-def _inside(recursive: bool, entry: os.DirEntry[str]) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[str, (_coconut.typing.Tuple[int, EventIsDirectory])])]:  #35 (line in Coconut source)
-    if not (recursive and entry.is_dir(follow_symlinks=False)):  #36 (line in Coconut source)
-        return []  #37 (line in Coconut source)
-    try:  #38 (line in Coconut source)
-        return _snapshot(True, entry.path).items()  #39 (line in Coconut source)
-    except OSError:  #40 (line in Coconut source)
-        return []  #41 (line in Coconut source)
+def _inside(recursive: bool, entry: os.DirEntry[str]) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[str, (_coconut.typing.Tuple[int, EventIsDirectory])])]:  #43 (line in Coconut source)
+    if not (recursive and entry.is_dir(follow_symlinks=False)):  #44 (line in Coconut source)
+        return []  #45 (line in Coconut source)
+    try:  #46 (line in Coconut source)
+        return _snapshot(True, entry.path).items()  #47 (line in Coconut source)
+    except OSError:  #48 (line in Coconut source)
+        return []  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inside)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inside)  #43 (line in Coconut source)
 
 
-def _snapshot(recursive: bool, path: str) -> _Snapshot:  #44 (line in Coconut source)
-    with os.scandir(path) as found:  #45 (line in Coconut source)
-        entries = list(found)  #46 (line in Coconut source)
-    return dict(flatten(flatten(([_info(e), _inside(recursive, e)] for e in entries))))  #47 (line in Coconut source)
+def _snapshot(recursive: bool, path: str) -> _Snapshot:  #52 (line in Coconut source)
+    with os.scandir(path) as found:  #53 (line in Coconut source)
+        entries = list(found)  #54 (line in Coconut source)
+    return dict(flatten(flatten(([_info(e), _inside(recursive, e)] for e in entries))))  #55 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_snapshot)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_snapshot)  #52 (line in Coconut source)
 
 
-def _changes(before: _Snapshot, after: _Snapshot, now: UTCTime) -> T.List[Event]:  #50 (line in Coconut source)
-    """What happened between two snapshots. (That something in a directory changed isn't news about it.)"""  #51 (line in Coconut source)
-    return [  #52 (line in Coconut source)
-        *(Added(path, now, kind) for path, (_, kind) in after.items() if path not in before), *(  #53 (line in Coconut source)
-            Modified(path, now, kind) for path, (time, kind) in after.items()  #55 (line in Coconut source)
-            if kind == IsFile() and path in before and before[path] != (time, kind)),  #56 (line in Coconut source)
-        *(Removed(path, now, kind) for path, (_, kind) in before.items() if path not in after)]  #58 (line in Coconut source)
+def _changes(before: _Snapshot, after: _Snapshot, now: UTCTime) -> T.List[Event]:  #58 (line in Coconut source)
+    """What happened between two snapshots. (That something in a directory changed isn't news about it.)"""  #59 (line in Coconut source)
+    return [*(  #60 (line in Coconut source)
+            Added(path, now, kind)  #62 (line in Coconut source)
+            for path, (_, kind) in after.items()  #63 (line in Coconut source)
+            if path not in before), *(  #64 (line in Coconut source)
+            Modified(path, now, kind) for path, (time, kind) in after.items()  #67 (line in Coconut source)
+            if kind == IsFile() and path in before and before[path] != (time, kind)), *(  #68 (line in Coconut source)
+            Removed(path, now, kind)  #71 (line in Coconut source)
+            for path, (_, kind) in before.items()  #72 (line in Coconut source)
+            if path not in after)]  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_changes)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_changes)  #58 (line in Coconut source)
 
 
-def _look(recursive: bool, path: str, before: _Snapshot) -> _Snapshot:  #62 (line in Coconut source)
-    """What's in the directory now, or what was if it can't be read."""  #63 (line in Coconut source)
-    try:  #64 (line in Coconut source)
-        return _snapshot(recursive, path)  #65 (line in Coconut source)
-    except OSError:  #66 (line in Coconut source)
-        return before  #67 (line in Coconut source)
+def _look(recursive: bool, path: str, before: _Snapshot) -> _Snapshot:  #78 (line in Coconut source)
+    """What's in the directory now, or what was if it can't be read."""  #79 (line in Coconut source)
+    try:  #80 (line in Coconut source)
+        return _snapshot(recursive, path)  #81 (line in Coconut source)
+    except OSError:  #82 (line in Coconut source)
+        return before  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_look)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_look)  #78 (line in Coconut source)
 
 
-@do  #70 (line in Coconut source)
-async def _poll(interval: int, recursive: bool, path: str, callback: Action, before: _Snapshot) -> IO[Unit]:  #71 (line in Coconut source)
-    await threadDelay(interval)  #72 (line in Coconut source)
-    after = await IO(lambda: _look(recursive, path, before))  #73 (line in Coconut source)
-    now = await getCurrentTime  #74 (line in Coconut source)
-    await mapM_(callback, _changes(before, after, now))  #75 (line in Coconut source)
-    return _poll(interval, recursive, path, callback, after)  #76 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_poll)  #70 (line in Coconut source)
-
-
-@do  #79 (line in Coconut source)
-async def listen(interval: int, recursive: bool, path: str, callback: Action) -> IO[StopListening]:  #80 (line in Coconut source)
-    """Watches a directory by looking at it every interval microseconds."""  #81 (line in Coconut source)
-    real = os.path.realpath(path)  #82 (line in Coconut source)
-    before = await IO(lambda: _snapshot(recursive, real))  #83 (line in Coconut source)
-    polling = await async_(_poll(interval, recursive, real, callback, before))  #84 (line in Coconut source)
-    return IO.__pure__(cancel(polling))  #85 (line in Coconut source)
+@do  #86 (line in Coconut source)
+async def _poll(  #87 (line in Coconut source)
+    interval: int,  #88 (line in Coconut source)
+    recursive: bool,  #89 (line in Coconut source)
+    path: str,  #90 (line in Coconut source)
+    callback: Action,  #91 (line in Coconut source)
+    before: _Snapshot  #92 (line in Coconut source)
+    ) -> IO[Unit]:  #93 (line in Coconut source)
+    await threadDelay(interval)  #94 (line in Coconut source)
+    after = await IO(lambda: _look(recursive, path, before))  #95 (line in Coconut source)
+    now = await getCurrentTime  #96 (line in Coconut source)
+    await mapM_(callback, _changes(before, after, now))  #97 (line in Coconut source)
+    return _poll(interval, recursive, path, callback, after)  #98 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listen)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_poll)  #86 (line in Coconut source)
 
 
-__all__ = [  #88 (line in Coconut source)
-    "listen",]  #89 (line in Coconut source)
+@do  #101 (line in Coconut source)
+async def listen(  #102 (line in Coconut source)
+    interval: int,  #103 (line in Coconut source)
+    recursive: bool,  #104 (line in Coconut source)
+    path: str,  #105 (line in Coconut source)
+    callback: Action  #106 (line in Coconut source)
+    ) -> IO[StopListening]:  #107 (line in Coconut source)
+    """Watches a directory by looking at it every interval microseconds."""  #108 (line in Coconut source)
+    real = os.path.realpath(path)  #109 (line in Coconut source)
+    before = await IO(lambda: _snapshot(recursive, real))  #110 (line in Coconut source)
+    polling = await async_(_poll(interval, recursive, real, callback, before))  #111 (line in Coconut source)
+    return IO.__pure__(cancel(polling))  #112 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listen)  #101 (line in Coconut source)
+
+
+__all__ = [  #115 (line in Coconut source)
+    "listen",]  #116 (line in Coconut source)

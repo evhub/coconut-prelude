@@ -60,12 +60,16 @@ def check(path: str) -> IO[Unit] =
 def _rotate(path: str, kept: int) -> Unit:
     backup = i => f"{path}.{i}"
     missing = next((i for i in range(kept - 1) if not _path.exists(backup(i))), kept - 1)
-    moves = [(backup(i - 1), backup(i)) for i in range(missing, 0, -1)] + [(path, backup(0))]
+    moves = [(backup(i - 1), backup(i)) for i in range(missing, 0, -1)] + [
+        (path, backup(0))
+    ]
     consume(starmap(_move, moves))
     return ()
 
 
-def _move(old: str, new: str) -> None = _os.replace(old, new) if _path.exists(old) else None
+def _move(old: str, new: str) -> None = (
+    _os.replace(old, new) if _path.exists(old) else None
+)
 
 
 def rotate(spec: FileLogSpec) -> IO[Unit] =
@@ -73,7 +77,11 @@ def rotate(spec: FileLogSpec) -> IO[Unit] =
     rotate :: FileLogSpec -> IO ()
     -- renames a log file to its first backup, after renaming that to the second, and so on
     """
-    IO(() => _rotate(spec.log_file, spec.log_backup_number) if spec.log_backup_number > 0 else ())
+    IO(
+        () => _rotate(
+            spec.log_file, spec.log_backup_number
+        ) if spec.log_backup_number > 0 else ()
+    )
 
 
 def prefixTime(time: FormattedTime, path: str) -> str =

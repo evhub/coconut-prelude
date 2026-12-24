@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9d2dc45d
+# __coconut_hash__ = 0xa82f6342
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Graphics/Vty/Picture.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -275,7 +275,7 @@ else:  #25 (line in Coconut source)
     Background = _coconut_union_Background  #25 (line in Coconut source)
 
 class Picture(_coconut.typing.NamedTuple("Picture", [("picCursor", 'Cursor'), ("picLayers", 'T.Tuple[Image, ...]'), ("picBackground", 'Background')])):  #34 (line in Coconut source)
-    """data Picture = Picture {picCursor :: Cursor, picLayers :: [Image], picBackground :: Background}"""  #35 (line in Coconut source)
+    """data Picture = Picture {picCursor :: Cursor, picLayers :: [Image], picBackground :: Background}"""  #39 (line in Coconut source)
 
 
 #: emptyPicture :: Picture
@@ -303,65 +303,65 @@ class Picture(_coconut.typing.NamedTuple("Picture", [("picCursor", 'Cursor'), ("
         __reduce__ = _coconut_data_reduce  #34 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('picCursor', 'picLayers', 'picBackground'))  #34 (line in Coconut source)
 
-emptyPicture = Picture(NoCursor(), (), ClearBackground())  #39 (line in Coconut source)
+emptyPicture = Picture(NoCursor(), (), ClearBackground())  #43 (line in Coconut source)
 
 
-def picForLayers(images: _coconut.typing.Iterable[Image]) -> Picture:  #42 (line in Coconut source)
-    """picForLayers :: [Image] -> Picture -- the first is in front"""  #43 (line in Coconut source)
-    return Picture(NoCursor(), tuple(images), ClearBackground())  #44 (line in Coconut source)
+def picForLayers(images: _coconut.typing.Iterable[Image]) -> Picture:  #46 (line in Coconut source)
+    """picForLayers :: [Image] -> Picture -- the first is in front"""  #47 (line in Coconut source)
+    return Picture(NoCursor(), tuple(images), ClearBackground())  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(picForLayers)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(picForLayers)  #46 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def picForImage(image: Image) -> Picture:  #47 (line in Coconut source)
-    """picForImage :: Image -> Picture"""  #48 (line in Coconut source)
-    return _coconut_tail_call_of(picForLayers)([image,])  #49 (line in Coconut source)
+@_coconut_tco  #51 (line in Coconut source)
+def picForImage(image: Image) -> Picture:  #51 (line in Coconut source)
+    """picForImage :: Image -> Picture"""  #52 (line in Coconut source)
+    return _coconut_tail_call_of(picForLayers)([image,])  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(picForImage)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(picForImage)  #51 (line in Coconut source)
 
 
-@_coconut_tco  #52 (line in Coconut source)
-def addToTop(pic: Picture, image: Image) -> Picture:  #52 (line in Coconut source)
-    """addToTop :: Picture -> Image -> Picture"""  #53 (line in Coconut source)
-    return _coconut_tail_call_of(pic._replace)(picLayers=(image, *pic.picLayers))  #54 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def addToTop(pic: Picture, image: Image) -> Picture:  #56 (line in Coconut source)
+    """addToTop :: Picture -> Image -> Picture"""  #57 (line in Coconut source)
+    return _coconut_tail_call_of(pic._replace)(picLayers=(image, *pic.picLayers))  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addToTop)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addToTop)  #56 (line in Coconut source)
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def addToBottom(pic: Picture, image: Image) -> Picture:  #57 (line in Coconut source)
-    """addToBottom :: Picture -> Image -> Picture"""  #58 (line in Coconut source)
-    return _coconut_tail_call_of(pic._replace)(picLayers=(*pic.picLayers, image))  #59 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def addToBottom(pic: Picture, image: Image) -> Picture:  #61 (line in Coconut source)
+    """addToBottom :: Picture -> Image -> Picture"""  #62 (line in Coconut source)
+    return _coconut_tail_call_of(pic._replace)(picLayers=(*pic.picLayers, image))  #63 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addToBottom)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addToBottom)  #61 (line in Coconut source)
 
 
-def picImage(pic: Picture) -> Image:  #62 (line in Coconut source)
-    """picImage :: Picture -> Image -- the one in front"""  #63 (line in Coconut source)
-    return pic.picLayers[0]  #64 (line in Coconut source)
+def picImage(pic: Picture) -> Image:  #66 (line in Coconut source)
+    """picImage :: Picture -> Image -- the one in front"""  #67 (line in Coconut source)
+    return pic.picLayers[0]  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(picImage)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(picImage)  #66 (line in Coconut source)
 
 
-__all__ = [  #67 (line in Coconut source)
-    "Cursor",  #68 (line in Coconut source)
-    "Background",  #69 (line in Coconut source)
-    "Picture",  #70 (line in Coconut source)
-    "emptyPicture",  #71 (line in Coconut source)
-    "picForLayers",  #72 (line in Coconut source)
-    "picForImage",  #73 (line in Coconut source)
-    "addToTop",  #74 (line in Coconut source)
-    "addToBottom",  #75 (line in Coconut source)
-    "picImage",  #76 (line in Coconut source)
-    "NoCursor",  #77 (line in Coconut source)
-    "PositionOnly",  #78 (line in Coconut source)
-    "CursorAt",  #79 (line in Coconut source)
-    "AbsoluteCursor",  #80 (line in Coconut source)
-    "FilledBackground",  #81 (line in Coconut source)
-    "ClearBackground"]  #82 (line in Coconut source)
+__all__ = [  #71 (line in Coconut source)
+    "Cursor",  #72 (line in Coconut source)
+    "Background",  #73 (line in Coconut source)
+    "Picture",  #74 (line in Coconut source)
+    "emptyPicture",  #75 (line in Coconut source)
+    "picForLayers",  #76 (line in Coconut source)
+    "picForImage",  #77 (line in Coconut source)
+    "addToTop",  #78 (line in Coconut source)
+    "addToBottom",  #79 (line in Coconut source)
+    "picImage",  #80 (line in Coconut source)
+    "NoCursor",  #81 (line in Coconut source)
+    "PositionOnly",  #82 (line in Coconut source)
+    "CursorAt",  #83 (line in Coconut source)
+    "AbsoluteCursor",  #84 (line in Coconut source)
+    "FilledBackground",  #85 (line in Coconut source)
+    "ClearBackground"]  #86 (line in Coconut source)

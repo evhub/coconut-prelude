@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x128682b
+# __coconut_hash__ = 0xc70ab992
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Effectful/Error/Static.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -138,257 +138,289 @@ class _Id():  #27 (line in Coconut source)
 class _Thrown(Exception):  #34 (line in Coconut source)
     """What unwinds the stack to a runError."""  #35 (line in Coconut source)
 
-    def __init__(self, handler: _Id, stack: CallStack, problem: T.Any, shown: str) -> None:  #37 (line in Coconut source)
-        super().__init__(shown + "\n" + prettyCallStack(stack))  #38 (line in Coconut source)
-        self.handler, self.stack, self.problem = handler, stack, problem  # NOQA (initialization)  #39 (line in Coconut source)
+    def __init__(  #37 (line in Coconut source)
+        self,  #38 (line in Coconut source)
+        handler: _Id,  #39 (line in Coconut source)
+        stack: CallStack,  #40 (line in Coconut source)
+        problem: T.Any,  #41 (line in Coconut source)
+        shown: str  #42 (line in Coconut source)
+        ) -> None:  #43 (line in Coconut source)
+        super().__init__(shown + "\n" + prettyCallStack(stack))  #44 (line in Coconut source)
+        self.handler, self.stack, self.problem = handler, stack, problem  # NOQA (initialization)  #45 (line in Coconut source)
 
 
-    def __str__(self) -> str:  #41 (line in Coconut source)
-        return f"Effectful.Error.Static.ErrorWrapper: {self.args[0]}"  #41 (line in Coconut source)
+    def __str__(self) -> str:  #47 (line in Coconut source)
+        return f"Effectful.Error.Static.ErrorWrapper: {self.args[0]}"  #47 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #41 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #41 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #47 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #47 (line in Coconut source)
 
-@_coconut_tco  #44 (line in Coconut source)
-def _handler_for(accepts: _coconut.typing.Callable[[_Id], bool], env: Env) -> _Id:  #44 (line in Coconut source)
-    if (__coconut_none_coalesce_0__ := next(filter(accepts, env.get(Error, ())), None)) is None:  #45 (line in Coconut source)
-        return _coconut_tail_call_of(error)("There is no handler for this Error in the context")  #45 (line in Coconut source)
-    return __coconut_none_coalesce_0__  #45 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_handler_for)  #44 (line in Coconut source)
+@_coconut_tco  #50 (line in Coconut source)
+def _handler_for(accepts: _coconut.typing.Callable[[_Id], bool], env: Env) -> _Id:  #50 (line in Coconut source)
+    if (__coconut_none_coalesce_0__ := next(filter(accepts, env.get(Error, ())), None)) is None:  #51 (line in Coconut source)
+        return _coconut_tail_call_of(error)(  #51 (line in Coconut source)
+            "There is no handler for this Error in the context")  #52 (line in Coconut source)
+    return __coconut_none_coalesce_0__  #51 (line in Coconut source)
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def _attempt(find: _coconut.typing.Callable[[Env], (_coconut.typing.Tuple[Env, _Id])], m: Action[T.Any]) -> Eff[Either[(_coconut.typing.Tuple[CallStack, T.Any]), T.Any]]:  #48 (line in Coconut source)
-    """The error that goes to a handler, or the result."""  #49 (line in Coconut source)
-
-    @_coconut_tco  #51 (line in Coconut source)
-    def attempting(env: Env) -> T.Any:  #51 (line in Coconut source)
-        inside, handler = find(env)  #52 (line in Coconut source)
-        try:  #53 (line in Coconut source)
-            return Right(runIn(inside, m))  #54 (line in Coconut source)
-        except _Thrown as thrown:  # NOQA (binding a name)  #55 (line in Coconut source)
-            if thrown.handler is not handler:  #56 (line in Coconut source)
-                raise  #57 (line in Coconut source)
-            return _coconut_tail_call_of(Left)((thrown.stack, thrown.problem))  #58 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(attempting, None, lambda: {"Env": lambda: Env, "T": lambda: T})  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_handler_for)  #50 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(Eff)(attempting)  #60 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def _attempt(find: _coconut.typing.Callable[[Env], (_coconut.typing.Tuple[Env, _Id])], m: Action[T.Any]) -> Eff[Either[(_coconut.typing.Tuple[CallStack, T.Any]), T.Any]]:  #56 (line in Coconut source)
+    """The error that goes to a handler, or the result."""  #57 (line in Coconut source)
+
+    @_coconut_tco  #59 (line in Coconut source)
+    def attempting(env: Env) -> T.Any:  #59 (line in Coconut source)
+        inside, handler = find(env)  #60 (line in Coconut source)
+        try:  #61 (line in Coconut source)
+            return Right(runIn(inside, m))  #62 (line in Coconut source)
+        except _Thrown as thrown:  # NOQA (binding a name)  #63 (line in Coconut source)
+            if thrown.handler is not handler:  #64 (line in Coconut source)
+                raise  #65 (line in Coconut source)
+            return _coconut_tail_call_of(Left)((thrown.stack, thrown.problem))  #66 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(attempting, None, lambda: {"Env": lambda: Env, "T": lambda: T})  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attempt)  #48 (line in Coconut source)
+    return _coconut_tail_call_of(Eff)(attempting)  #68 (line in Coconut source)
 
 
-def _with_handler(handler: _Id, env: Env) -> (_coconut.typing.Tuple[Env, _Id]):  #63 (line in Coconut source)
-    return (_coconut_frozendict({**env, Error: (handler, *env.get(Error, ()))}), handler)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attempt)  #56 (line in Coconut source)
+
+
+def _with_handler(handler: _Id, env: Env) -> (_coconut.typing.Tuple[Env, _Id]):  #71 (line in Coconut source)
+    return (_coconut_frozendict({**env, Error: (handler, *env.get(Error, ()))}), handler)  #72 (line in Coconut source)
 
 
 # Handlers:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_handler)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_handler)  #71 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #70 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #78 (line in Coconut source)
 
-@_coconut_tco  #70 (line in Coconut source)
-def runError(m: Action[_coconut_typevar_A_0], tp: type=object) -> Eff[Either[(_coconut.typing.Tuple[CallStack, T.Any]), _coconut_typevar_A_0]]:  #70 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def runError(m: Action[_coconut_typevar_A_0], tp: type=object) -> Eff[Either[(_coconut.typing.Tuple[CallStack, T.Any]), _coconut_typevar_A_0]]:  #78 (line in Coconut source)
     """
     runError :: HasCallStack => Eff (Error e : es) a -> Eff es (Either (CallStack, e) a)
     -- handles errors of the type tp, giving where they were thrown from too
-    """  #74 (line in Coconut source)
-    return _coconut_tail_call_of(_attempt)(lambda env: _with_handler(_Id(tp), env), m)  #75 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of(_attempt)(lambda env: _with_handler(_Id(tp), env), m)  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runError)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runError)  #78 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #86 (line in Coconut source)
 
-@_coconut_tco  #78 (line in Coconut source)
-def runErrorWith(handler: _coconut.typing.Callable[[CallStack, T.Any], Action[_coconut_typevar_A_1]], m: Action[_coconut_typevar_A_1], tp: type=object) -> Eff[_coconut_typevar_A_1]:  #78 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def runErrorWith(  #86 (line in Coconut source)
+    handler: _coconut.typing.Callable[[CallStack, T.Any], Action[_coconut_typevar_A_1]],  #87 (line in Coconut source)
+    m: Action[_coconut_typevar_A_1],  #88 (line in Coconut source)
+    tp: type=object  #89 (line in Coconut source)
+    ) -> Eff[_coconut_typevar_A_1]:  #90 (line in Coconut source)
     """
     runErrorWith :: HasCallStack => (CallStack -> e -> Eff es a) -> Eff (Error e : es) a -> Eff es a
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(runError(m, tp), _coconut_lambda_partial(either, lambda thrown: handler(*thrown), pure))  #82 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(runError(m, tp), _coconut_lambda_partial(either, lambda thrown: handler(*thrown), pure))  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runErrorWith)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runErrorWith)  #86 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #85 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #97 (line in Coconut source)
 
-@_coconut_tco  #85 (line in Coconut source)
-def runErrorNoCallStack(m: Action[_coconut_typevar_A_2], tp: type=object) -> Eff[Either[T.Any, _coconut_typevar_A_2]]:  #85 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def runErrorNoCallStack(m: Action[_coconut_typevar_A_2], tp: type=object) -> Eff[Either[T.Any, _coconut_typevar_A_2]]:  #97 (line in Coconut source)
     """
     runErrorNoCallStack :: HasCallStack => Eff (Error e : es) a -> Eff es (Either e a)
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(_coconut_partial(either, _coconut_base_compose(_coconut.operator.itemgetter((1)), (Left, 0, False)), Right), runError(m, tp))  #89 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(_coconut_partial(either, _coconut_base_compose(_coconut.operator.itemgetter((1)), (Left, 0, False)), Right), runError(m, tp))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runErrorNoCallStack)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runErrorNoCallStack)  #97 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #92 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #104 (line in Coconut source)
 
-@_coconut_tco  #92 (line in Coconut source)
-def runErrorNoCallStackWith(handler: _coconut.typing.Callable[[T.Any], Eff[_coconut_typevar_A_3]], m: Action[_coconut_typevar_A_3], tp: type=object) -> Eff[_coconut_typevar_A_3]:  #92 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def runErrorNoCallStackWith(  #104 (line in Coconut source)
+    handler: _coconut.typing.Callable[[T.Any], Eff[_coconut_typevar_A_3]],  #105 (line in Coconut source)
+    m: Action[_coconut_typevar_A_3],  #106 (line in Coconut source)
+    tp: type=object  #107 (line in Coconut source)
+    ) -> Eff[_coconut_typevar_A_3]:  #108 (line in Coconut source)
     """
     runErrorNoCallStackWith :: HasCallStack => (e -> Eff es a) -> Eff (Error e : es) a -> Eff es a
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of(runErrorWith)(lambda _stack, problem: handler(problem), m, tp)  #96 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return _coconut_tail_call_of(runErrorWith)(lambda _stack, problem: handler(problem), m, tp)  #112 (line in Coconut source)
 
 
 # Operations:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runErrorNoCallStackWith)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runErrorNoCallStackWith)  #104 (line in Coconut source)
 
 
-@_coconut_tco  #102 (line in Coconut source)
-def _throwing(display: _coconut.typing.Callable[[T.Any], str], stack: CallStack, problem: T.Any) -> Eff[T.Any]:  #102 (line in Coconut source)
-    def throwing(env: Env) -> T.NoReturn:  #103 (line in Coconut source)
-        raise _Thrown(_handler_for(lambda handler: (isinstance)(problem, handler.tp), env), stack, problem, display(problem))  #104 (line in Coconut source)
+@_coconut_tco  #118 (line in Coconut source)
+def _throwing(display: _coconut.typing.Callable[[T.Any], str], stack: CallStack, problem: T.Any) -> Eff[T.Any]:  #118 (line in Coconut source)
+    def throwing(env: Env) -> T.NoReturn:  #119 (line in Coconut source)
+        raise _Thrown(  #120 (line in Coconut source)
+            _handler_for(lambda handler: (isinstance)(problem, handler.tp), env),  #121 (line in Coconut source)
+            stack,  #122 (line in Coconut source)
+            problem,  #123 (line in Coconut source)
+            display(problem))  #124 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(throwing, None, lambda: {"Env": lambda: Env, "T": lambda: T})  #103 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(Eff)(throwing)  #106 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throwing)  #102 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(throwing, None, lambda: {"Env": lambda: Env, "T": lambda: T})  #119 (line in Coconut source)
 
 
-@_coconut_tco  #109 (line in Coconut source)
-def throwErrorWith(display: _coconut.typing.Callable[[T.Any], str], problem: T.Any) -> Eff[T.Any]:  #109 (line in Coconut source)
+    return _coconut_tail_call_of(Eff)(throwing)  #127 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throwing)  #118 (line in Coconut source)
+
+
+@_coconut_tco  #130 (line in Coconut source)
+def throwErrorWith(display: _coconut.typing.Callable[[T.Any], str], problem: T.Any) -> Eff[T.Any]:  #130 (line in Coconut source)
     """
     throwErrorWith :: (HasCallStack, Error e :> es) => (e -> String) -> e -> Eff es a
     -- with a function that shows the error, in case nothing handles it
-    """  #113 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(display, callStack(), problem)  #114 (line in Coconut source)
+    """  #134 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(display, callStack(), problem)  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(throwErrorWith)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(throwErrorWith)  #130 (line in Coconut source)
 
 
-@_coconut_tco  #117 (line in Coconut source)
-def throwError(problem: T.Any) -> Eff[T.Any]:  #117 (line in Coconut source)
+@_coconut_tco  #138 (line in Coconut source)
+def throwError(problem: T.Any) -> Eff[T.Any]:  #138 (line in Coconut source)
     """
     throwError :: (HasCallStack, Error e :> es, Show e) => e -> Eff es a
-    """  #120 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(show, callStack(), problem)  #121 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(show, callStack(), problem)  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(throwError)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(throwError)  #138 (line in Coconut source)
 
 
-@_coconut_tco  #124 (line in Coconut source)
-def throwError_(problem: T.Any) -> Eff[T.Any]:  #124 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
+def throwError_(problem: T.Any) -> Eff[T.Any]:  #145 (line in Coconut source)
     """
     throwError_ :: (HasCallStack, Error e :> es) => e -> Eff es a
     -- for an error that can't be shown
-    """  #128 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(const("<opaque>"), callStack(), problem)  #129 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(const("<opaque>"), callStack(), problem)  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(throwError_)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(throwError_)  #145 (line in Coconut source)
 
 
-@_coconut_tco  #132 (line in Coconut source)
-def rethrowErrorWith(display: _coconut.typing.Callable[[T.Any], str], stack: CallStack, problem: T.Any) -> Eff[T.Any]:  #132 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def rethrowErrorWith(  #153 (line in Coconut source)
+    display: _coconut.typing.Callable[[T.Any], str],  #154 (line in Coconut source)
+    stack: CallStack,  #155 (line in Coconut source)
+    problem: T.Any  #156 (line in Coconut source)
+    ) -> Eff[T.Any]:  #157 (line in Coconut source)
     """
     rethrowErrorWith :: Error e :> es => (e -> String) -> CallStack -> e -> Eff es a
-    """  #135 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(display, stack, problem)  #136 (line in Coconut source)
+    """  #160 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(display, stack, problem)  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rethrowErrorWith)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rethrowErrorWith)  #153 (line in Coconut source)
 
 
-@_coconut_tco  #139 (line in Coconut source)
-def rethrowError(stack: CallStack, problem: T.Any) -> Eff[T.Any]:  #139 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
+def rethrowError(stack: CallStack, problem: T.Any) -> Eff[T.Any]:  #164 (line in Coconut source)
     """
     rethrowError :: (Error e :> es, Show e) => CallStack -> e -> Eff es a
     -- throws an error that was caught, saying where it first came from
-    """  #143 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(show, stack, problem)  #144 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(show, stack, problem)  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rethrowError)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rethrowError)  #164 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def rethrowError_(stack: CallStack, problem: T.Any) -> Eff[T.Any]:  #147 (line in Coconut source)
+@_coconut_tco  #172 (line in Coconut source)
+def rethrowError_(stack: CallStack, problem: T.Any) -> Eff[T.Any]:  #172 (line in Coconut source)
     """
     rethrowError_ :: Error e :> es => CallStack -> e -> Eff es a
-    """  #150 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(const("<opaque>"), stack, problem)  #151 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(const("<opaque>"), stack, problem)  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rethrowError_)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rethrowError_)  #172 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #154 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #179 (line in Coconut source)
 
-@_coconut_tco  #154 (line in Coconut source)
-def tryError(m: Action[_coconut_typevar_A_4], tp: type=object) -> Eff[Either[(_coconut.typing.Tuple[CallStack, T.Any]), _coconut_typevar_A_4]]:  #154 (line in Coconut source)
+@_coconut_tco  #179 (line in Coconut source)
+def tryError(m: Action[_coconut_typevar_A_4], tp: type=object) -> Eff[Either[(_coconut.typing.Tuple[CallStack, T.Any]), _coconut_typevar_A_4]]:  #179 (line in Coconut source)
     """
     tryError :: (HasCallStack, Error e :> es) => Eff es a -> Eff es (Either (CallStack, e) a)
     -- an error of m, if it would go to the innermost handler (for tp, if one
     --  is given)
-    """  #159 (line in Coconut source)
-    return _coconut_tail_call_of(_attempt)(lambda env: (env, _handler_for(lambda handler: tp is object or handler.tp is tp, env)), m)  #160 (line in Coconut source)
+    """  #184 (line in Coconut source)
+    return _coconut_tail_call_of(_attempt)(  #185 (line in Coconut source)
+        lambda env: (env, _handler_for(lambda handler: tp is object or handler.tp is tp, env)), m)  #186 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryError)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryError)  #179 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #163 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #190 (line in Coconut source)
 
-@_coconut_tco  #163 (line in Coconut source)
-def catchError(m: Action[_coconut_typevar_A_5], handler: _coconut.typing.Callable[[CallStack, T.Any], Action[_coconut_typevar_A_5]], tp: type=object) -> Eff[_coconut_typevar_A_5]:  #163 (line in Coconut source)
+@_coconut_tco  #190 (line in Coconut source)
+def catchError(  #190 (line in Coconut source)
+    m: Action[_coconut_typevar_A_5],  #191 (line in Coconut source)
+    handler: _coconut.typing.Callable[[CallStack, T.Any], Action[_coconut_typevar_A_5]],  #192 (line in Coconut source)
+    tp: type=object  #193 (line in Coconut source)
+    ) -> Eff[_coconut_typevar_A_5]:  #194 (line in Coconut source)
     """
     catchError :: (HasCallStack, Error e :> es) => Eff es a -> (CallStack -> e -> Eff es a) -> Eff es a
-    """  #166 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(tryError(m, tp), _coconut_lambda_partial(either, lambda thrown: handler(*thrown), pure))  #167 (line in Coconut source)
+    """  #197 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(tryError(m, tp), _coconut_lambda_partial(either, lambda thrown: handler(*thrown), pure))  #198 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchError)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchError)  #190 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #170 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #201 (line in Coconut source)
 
-@_coconut_tco  #170 (line in Coconut source)
-def handleError(handler: _coconut.typing.Callable[[CallStack, T.Any], Action[_coconut_typevar_A_6]], m: Action[_coconut_typevar_A_6], tp: type=object) -> Eff[_coconut_typevar_A_6]:  #170 (line in Coconut source)
+@_coconut_tco  #201 (line in Coconut source)
+def handleError(  #201 (line in Coconut source)
+    handler: _coconut.typing.Callable[[CallStack, T.Any], Action[_coconut_typevar_A_6]],  #202 (line in Coconut source)
+    m: Action[_coconut_typevar_A_6],  #203 (line in Coconut source)
+    tp: type=object  #204 (line in Coconut source)
+    ) -> Eff[_coconut_typevar_A_6]:  #205 (line in Coconut source)
     """
     handleError :: (HasCallStack, Error e :> es) => (CallStack -> e -> Eff es a) -> Eff es a -> Eff es a
-    """  #173 (line in Coconut source)
-    return _coconut_tail_call_of(catchError)(m, handler, tp)  #174 (line in Coconut source)
+    """  #208 (line in Coconut source)
+    return _coconut_tail_call_of(catchError)(m, handler, tp)  #209 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleError)  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleError)  #201 (line in Coconut source)
 
 
-__all__ = [  #177 (line in Coconut source)
-    "CallStack",  #178 (line in Coconut source)
-    "getCallStack",  #179 (line in Coconut source)
-    "prettyCallStack",  #180 (line in Coconut source)
-    "Error",  #181 (line in Coconut source)
-    "runError",  #182 (line in Coconut source)
-    "runErrorWith",  #183 (line in Coconut source)
-    "runErrorNoCallStack",  #184 (line in Coconut source)
-    "runErrorNoCallStackWith",  #185 (line in Coconut source)
-    "throwErrorWith",  #186 (line in Coconut source)
-    "throwError",  #187 (line in Coconut source)
-    "throwError_",  #188 (line in Coconut source)
-    "rethrowErrorWith",  #189 (line in Coconut source)
-    "rethrowError",  #190 (line in Coconut source)
-    "rethrowError_",  #191 (line in Coconut source)
-    "tryError",  #192 (line in Coconut source)
-    "catchError",  #193 (line in Coconut source)
-    "handleError"]  #194 (line in Coconut source)
+__all__ = [  #212 (line in Coconut source)
+    "CallStack",  #213 (line in Coconut source)
+    "getCallStack",  #214 (line in Coconut source)
+    "prettyCallStack",  #215 (line in Coconut source)
+    "Error",  #216 (line in Coconut source)
+    "runError",  #217 (line in Coconut source)
+    "runErrorWith",  #218 (line in Coconut source)
+    "runErrorNoCallStack",  #219 (line in Coconut source)
+    "runErrorNoCallStackWith",  #220 (line in Coconut source)
+    "throwErrorWith",  #221 (line in Coconut source)
+    "throwError",  #222 (line in Coconut source)
+    "throwError_",  #223 (line in Coconut source)
+    "rethrowErrorWith",  #224 (line in Coconut source)
+    "rethrowError",  #225 (line in Coconut source)
+    "rethrowError_",  #226 (line in Coconut source)
+    "tryError",  #227 (line in Coconut source)
+    "catchError",  #228 (line in Coconut source)
+    "handleError"]  #229 (line in Coconut source)

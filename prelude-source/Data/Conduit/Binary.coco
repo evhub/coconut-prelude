@@ -80,24 +80,38 @@ def sourceFileRange(path: str, offset: Maybe[int], most: Maybe[int]) -> Source[b
     sourceFileRange :: MonadResource m => FilePath -> Maybe Integer -> Maybe Integer -> ConduitT i ByteString m ()
     -- the part of a file that starts at offset, of count bytes at most
     """
-    bracketP(_IO.openBinaryFile(path, _IO.ReadMode()), _IO.hClose, sourceHandleRange$(?, offset, most))
+    bracketP(
+        _IO.openBinaryFile(path, _IO.ReadMode()),
+        _IO.hClose,
+        sourceHandleRange$(?, offset, most),
+    )
 
 
-def sourceHandleRange(handle: T.Any, offset: Maybe[int], most: Maybe[int]) -> Source[bytes] =
+def sourceHandleRange(
+    handle: T.Any,
+    offset: Maybe[int],
+    most: Maybe[int],
+) -> Source[bytes] =
     """
     sourceHandleRange :: MonadIO m => Handle -> Maybe Integer -> Maybe Integer -> ConduitT i ByteString m ()
     """
     sourceHandleRangeWithBuffer(handle, offset, most, _chunkSize)
 
 
-def sourceHandleRangeWithBuffer(handle: T.Any, offset: Maybe[int], most: Maybe[int], size: int) -> Source[bytes] =
+def sourceHandleRangeWithBuffer(
+    handle: T.Any,
+    offset: Maybe[int],
+    most: Maybe[int],
+    size: int,
+) -> Source[bytes] =
     """
     sourceHandleRangeWithBuffer :: MonadIO m => Handle -> Maybe Integer -> Maybe Integer -> Int -> ConduitT i ByteString m ()
     -- in chunks of size bytes at most
     """
     _then(seek, () => reading(most.x if most `isinstance` Just else float("inf"))) where:
         seek = (
-            _Action(liftIO(_IO.hSeek(handle, _IO.AbsoluteSeek(), offset.x))) if offset `isinstance` Just
+            _Action(liftIO(_IO.hSeek(handle, _IO.AbsoluteSeek(), offset.x)))
+            if offset `isinstance` Just
             else _done
         )
 
@@ -127,7 +141,10 @@ def _caching(handle: T.Any, length: int) -> Sink[bytes, int] =
     _await_with(go_on) where:
         case def go_on:
             type(chunk: Maybe[bytes]) -> ConduitT[T.Any, T.Any, T.Any]
-            case(Just(bs)) = _then(_Action(liftIO(_B.hPut(handle, bs))), () => _caching(handle, length + len(bs)))
+            case(Just(bs)) = _then(
+                _Action(liftIO(_B.hPut(handle, bs))),
+                () => _caching(handle, length + len(bs)),
+            )
             case(_) = _Return(length)
 
 

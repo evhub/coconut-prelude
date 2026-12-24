@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x369a1e43
+# __coconut_hash__ = 0x8b268b89
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_svg.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -91,35 +91,44 @@ from prelude.System.IO.Unsafe import unsafePerformIO  #7 (line in Coconut source
 
 
 def test_elements() -> None:  #10 (line in Coconut source)
-    assert renderText(circle_([(_coconut_op_U3c_U3c_U2d)(R_, 10), (_coconut_op_U2d_U3e_U3e)("red", Fill_)])) == '<circle r="10" fill="red"/>'  #11 (line in Coconut source)
-    assert renderText(g_([], "1 < 2", rect_([(_coconut_op_U3c_U3c_U2d)(Width_, 1.5),]))) == '<g>1 &lt; 2<rect width="1.5000"/></g>'  #12 (line in Coconut source)
-    assert str(g_([(_coconut_op_U3c_U3c_U2d)(Class_, 'a"b'),], "")) == '<g class="a&quot;b"></g>'  #13 (line in Coconut source)
-    assert renderText((_coconut_op_U3c_U3e)(a_([(_coconut_op_U3c_U3c_U2d)(XlinkHref_, "#x"),], "x"), toElement("y"))) == '<a xlink:href="#x">x</a>y'  #14 (line in Coconut source)
-    assert renderText(makeElement("g", "x")) == "<g>x</g>" and renderText(makeElementNoEnd("g")) == "<g/>"  #15 (line in Coconut source)
-    assert renderBS(toElement("é")) == "é".encode()  #16 (line in Coconut source)
+    assert (  #11 (line in Coconut source)
+        renderText(circle_([(_coconut_op_U3c_U3c_U2d)(R_, 10), (_coconut_op_U2d_U3e_U3e)("red", Fill_)]))  #12 (line in Coconut source)
+        == '<circle r="10" fill="red"/>')  #13 (line in Coconut source)
+    assert (  #15 (line in Coconut source)
+        renderText(g_([], "1 < 2", rect_([(_coconut_op_U3c_U3c_U2d)(Width_, 1.5),])))  #16 (line in Coconut source)
+        == '<g>1 &lt; 2<rect width="1.5000"/></g>')  #17 (line in Coconut source)
+    assert str(g_([(_coconut_op_U3c_U3c_U2d)(Class_, 'a"b'),], "")) == '<g class="a&quot;b"></g>'  #19 (line in Coconut source)
+    assert (  #20 (line in Coconut source)
+        renderText((_coconut_op_U3c_U3e)(a_([(_coconut_op_U3c_U3c_U2d)(XlinkHref_, "#x"),], "x"), toElement("y")))  #21 (line in Coconut source)
+        == '<a xlink:href="#x">x</a>y')  #22 (line in Coconut source)
+    assert (  #24 (line in Coconut source)
+        renderText(makeElement("g", "x")) == "<g>x</g>"  #25 (line in Coconut source)
+        and renderText(makeElementNoEnd("g")) == "<g/>")  #26 (line in Coconut source)
+    assert renderBS(toElement("é")) == "é".encode()  #28 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_elements)  #10 (line in Coconut source)
 
 
-def test_with() -> None:  #19 (line in Coconut source)
-    two = (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(circle_([(_coconut_op_U3c_U3c_U2d)(Id_, "a"),]), circle_()), toElement("x"))  #20 (line in Coconut source)
-    assert renderText(with_(two, [(_coconut_op_U3c_U3c_U2d)(Class_, "c"), (_coconut_op_U3c_U3c_U2d)(Id_, "b")])) == (  #21 (line in Coconut source)
-        '<circle class="c" id="ba"/><circle class="c" id="b"/>x')  #22 (line in Coconut source)
-    assert renderText(circle_([Hidden, Hidden])) == "<circle hidden/>"  #24 (line in Coconut source)
+def test_with() -> None:  #31 (line in Coconut source)
+    two = (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(circle_([(_coconut_op_U3c_U3c_U2d)(Id_, "a"),]), circle_()), toElement("x"))  #32 (line in Coconut source)
+    assert renderText(with_(two, [(_coconut_op_U3c_U3c_U2d)(Class_, "c"), (_coconut_op_U3c_U3c_U2d)(Id_, "b")])) == (  #33 (line in Coconut source)
+        '<circle class="c" id="ba"/><circle class="c" id="b"/>x')  #34 (line in Coconut source)
+    assert renderText(circle_([Hidden, Hidden])) == "<circle hidden/>"  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_with)  #19 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_with)  #31 (line in Coconut source)
 
 
-Hidden = makeAttribute("hidden", "")  #27 (line in Coconut source)
+Hidden = makeAttribute("hidden", "")  #39 (line in Coconut source)
 
 
-def test_documents(tmp_path) -> None:  #30 (line in Coconut source)
-    document = (_coconut_op_U3c_U3e)(doctype, svg11_(defs_([], ""), g_([], text_([], "hi"))))  #31 (line in Coconut source)
-    text = renderText(document)  #32 (line in Coconut source)
-    assert text.startswith("<?xml version") and 'xmlns="http://www.w3.org/2000/svg"' in text  #33 (line in Coconut source)
-    pretty = prettyText(document)  #34 (line in Coconut source)
+def test_documents(tmp_path) -> None:  #42 (line in Coconut source)
+    document = (_coconut_op_U3c_U3e)(doctype, svg11_(defs_([], ""), g_([], text_([], "hi"))))  #43 (line in Coconut source)
+    text = renderText(document)  #44 (line in Coconut source)
+    assert (  #45 (line in Coconut source)
+        text.startswith("<?xml version") and 'xmlns="http://www.w3.org/2000/svg"' in text)  #46 (line in Coconut source)
+    pretty = prettyText(document)  #48 (line in Coconut source)
     assert pretty.endswith("""
   <defs>
   </defs>
@@ -127,22 +136,23 @@ def test_documents(tmp_path) -> None:  #30 (line in Coconut source)
     <text>hi
     </text>
   </g>
-</svg>""")  #42 (line in Coconut source)
-    unsafePerformIO(renderToFile(str(tmp_path / "x.svg"), document))  #43 (line in Coconut source)
-    assert (tmp_path / "x.svg").read_text() == text  #44 (line in Coconut source)
-    deep = reduce(lambda x, _: g_([], x), range(5000), toElement(""))  #45 (line in Coconut source)
-    assert renderText(deep) == "<g>" * 5000 + "</g>" * 5000  #46 (line in Coconut source)
-    wide = reduce(lambda x, _: (_coconut_op_U3c_U3e)(x, circle_()), range(5000), Element.__mempty__())  #47 (line in Coconut source)
-    assert renderText(wide) == "<circle/>" * 5000  #48 (line in Coconut source)
+</svg>""")  #56 (line in Coconut source)
+    unsafePerformIO(renderToFile(str(tmp_path / "x.svg"), document))  #57 (line in Coconut source)
+    assert (tmp_path / "x.svg").read_text() == text  #58 (line in Coconut source)
+    deep = reduce(lambda x, _: g_([], x), range(5000), toElement(""))  #59 (line in Coconut source)
+    assert renderText(deep) == "<g>" * 5000 + "</g>" * 5000  #60 (line in Coconut source)
+    wide = reduce(lambda x, _: (_coconut_op_U3c_U3e)(x, circle_()), range(5000), Element.__mempty__())  #61 (line in Coconut source)
+    assert renderText(wide) == "<circle/>" * 5000  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_documents)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_documents)  #42 (line in Coconut source)
 
 
-def test_paths() -> None:  #51 (line in Coconut source)
-    assert mA(0, 1) + lR(2, 3.5) + z == "M 0.0000,1.0000 l 2.0000,3.5000 Z"  #52 (line in Coconut source)
-    assert cR(1, 2, 3, 4, 5, 6) == "c 1.0000,2.0000 3.0000,4.0000 5.0000 6.0000"  #53 (line in Coconut source)
-    assert rotateAround(90, 1, 2) == "rotate(90.0000,1.0000,2.0000)"  #54 (line in Coconut source)
-    assert matrix(1, 0, 0, 1, 2, 3) == "matrix(1.0000,0.0000,0.0000,1.0000,2.0000,3.0000)"  #55 (line in Coconut source)
+def test_paths() -> None:  #65 (line in Coconut source)
+    assert mA(0, 1) + lR(2, 3.5) + z == "M 0.0000,1.0000 l 2.0000,3.5000 Z"  #66 (line in Coconut source)
+    assert cR(1, 2, 3, 4, 5, 6) == "c 1.0000,2.0000 3.0000,4.0000 5.0000 6.0000"  #67 (line in Coconut source)
+    assert rotateAround(90, 1, 2) == "rotate(90.0000,1.0000,2.0000)"  #68 (line in Coconut source)
+    assert (  #69 (line in Coconut source)
+        matrix(1, 0, 0, 1, 2, 3) == "matrix(1.0000,0.0000,0.0000,1.0000,2.0000,3.0000)")  #70 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_paths)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_paths)  #65 (line in Coconut source)

@@ -72,7 +72,9 @@ def intercalateEffect(effect: T.Any, perm: Permutation[T.Any]) -> T.Any =
 
 
 def _after(effect: T.Any, perm: Permutation[T.Any]) -> T.Any =
-    optional(effect `seqAr` perm.parser) `bind` maybe$(_finish(perm.value), _after$(effect))
+    optional(effect `seqAr` perm.parser) `bind` maybe$(
+        _finish(perm.value), _after$(effect)
+    )
 
 
 case def _finish:

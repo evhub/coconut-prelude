@@ -11,15 +11,48 @@ import typing as T
 from prelude.base.foldable import mapM, traverse
 from prelude.base.io import IO
 from prelude.base.types import Either, Left, Maybe, Right
-from prelude.Brick.Keybindings.KeyConfig import Binding, BindingList, BindingState, Unbound, binding
+from prelude.Brick.Keybindings.KeyConfig import (
+    Binding,
+    BindingList,
+    BindingState,
+    Unbound,
+    binding,
+)
 from prelude.Brick.Keybindings.KeyEvents import KeyEvents, keyEventsList
 from prelude.Brick.Keybindings.Normalize import normalizeKey  # NOQA (re-exported)
 from prelude.Data.Ini.Config import IniParser, fieldMbOf, parseIniFile, sectionMb
 from prelude.Data.Maybe import catMaybes
 from prelude.Data.Text.IO import readFile
 from prelude.Graphics.Vty.Input.Events import (
-    KBackTab, KBegin, KBS, KCenter, KChar, KDel, KDown, KDownLeft, KDownRight, KEnd, KEnter, KEsc, KFun, KHome, KIns,
-    KLeft, KMenu, KPageDown, KPageUp, KPause, KPrtScr, KRight, KUp, KUpLeft, KUpRight, Key, MAlt, MCtrl, MMeta,
+    KBackTab,
+    KBegin,
+    KBS,
+    KCenter,
+    KChar,
+    KDel,
+    KDown,
+    KDownLeft,
+    KDownRight,
+    KEnd,
+    KEnter,
+    KEsc,
+    KFun,
+    KHome,
+    KIns,
+    KLeft,
+    KMenu,
+    KPageDown,
+    KPageUp,
+    KPause,
+    KPrtScr,
+    KRight,
+    KUp,
+    KUpLeft,
+    KUpRight,
+    Key,
+    MAlt,
+    MCtrl,
+    MMeta,
     Modifier, MShift,
 )
 
@@ -31,17 +64,39 @@ _MODIFIERS: T.Any = frozendict({
 })
 
 _KEYS: T.Any = frozendict({
-    "esc": KEsc(), "backspace": KBS(), "enter": KEnter(), "left": KLeft(), "right": KRight(), "up": KUp(),
-    "down": KDown(), "upleft": KUpLeft(), "upright": KUpRight(), "downleft": KDownLeft(), "downright": KDownRight(),
-    "center": KCenter(), "backtab": KBackTab(), "printscreen": KPrtScr(), "pause": KPause(), "insert": KIns(),
-    "home": KHome(), "pgup": KPageUp(), "del": KDel(), "end": KEnd(), "pgdown": KPageDown(), "begin": KBegin(),
+    "esc": KEsc(),
+    "backspace": KBS(),
+    "enter": KEnter(),
+    "left": KLeft(),
+    "right": KRight(),
+    "up": KUp(),
+    "down": KDown(),
+    "upleft": KUpLeft(),
+    "upright": KUpRight(),
+    "downleft": KDownLeft(),
+    "downright": KDownRight(),
+    "center": KCenter(),
+    "backtab": KBackTab(),
+    "printscreen": KPrtScr(),
+    "pause": KPause(),
+    "insert": KIns(),
+    "home": KHome(),
+    "pgup": KPageUp(),
+    "del": KDel(),
+    "end": KEnd(),
+    "pgdown": KPageDown(),
+    "begin": KBegin(),
     "menu": KMenu(), "space": KChar(" "), "tab": KChar("\t"),
 })
 
 
 def parseBindingList(text: str) -> Either[str, BindingState] =
     """parseBindingList :: Text -> Either String BindingState -- with commas between them, or unbound"""
-    Right(Unbound()) if text.strip().lower() == "unbound" else _all_bindings(text).__fmap__(BindingList)
+    (
+        Right(Unbound())
+        if text.strip().lower() == "unbound"
+        else _all_bindings(text).__fmap__(BindingList)
+    )
 
 
 def _all_bindings(text: str) -> Either[str, T.List[Binding]] =
@@ -51,13 +106,23 @@ def _all_bindings(text: str) -> Either[str, T.List[Binding]] =
 def parseBinding(text: str) -> Either[str, Binding]:
     """parseBinding :: Text -> Either String Binding -- "C-x", "meta-pgup", "f5", …"""
     # (the last one can be the key itself, which Haskell's doesn't read)
-    parts = [*text[:-1].lower().split("-")[:-1], "-"] if text.endswith("-") else text.lower().split("-")
+    parts = (
+        [*text[:-1].lower().split("-")[:-1], "-"]
+        if text.endswith("-")
+        else text.lower().split("-")
+    )
     modifiers: Either[str, T.List[Modifier]] = traverse(_parse_modifier, parts[:-1])
-    return modifiers.__bind__(mods => _parse_key(text, parts[-1]).__fmap__(key => binding(key, mods)))
+    return modifiers.__bind__(
+        mods => _parse_key(text, parts[-1]).__fmap__(key => binding(key, mods))
+    )
 
 
 def _parse_modifier(name: str) -> Either[str, Modifier] =
-    Right(_MODIFIERS[name]) if name in _MODIFIERS else Left(f'Unknown modifier prefix: "{name}"')
+    (
+        Right(_MODIFIERS[name])
+        if name in _MODIFIERS
+        else Left(f'Unknown modifier prefix: "{name}"')
+    )
 
 
 def _parse_key(whole: str, name: str) -> Either[str, Key] =

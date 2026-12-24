@@ -80,7 +80,12 @@ voices: (InstrumentName; AbsPitch)[] = [(Flute, 12), (Vibraphone, 0), (TenorSax,
 def canon(rounds: int) -> Music[Pitch] =
     """The round, where every voice starts over until it's time to end."""
     tempo(Rational(5, 4), chord(
-        offset(2 * i, instrument(name, transpose(steps, cut(rounds * dur(melody), forever(melody)))))
+        offset(
+            2 * i,
+            instrument(
+                name, transpose(steps, cut(rounds * dur(melody), forever(melody)))
+            ),
+        )
         for i, (name, steps) in enumerate(voices)
     ))
 
@@ -88,7 +93,10 @@ def canon(rounds: int) -> Music[Pitch] =
 sine: Table = tableSinesN(4096, [1])
 
 
-def player(strengths: float[], attack: float) -> (Dur, AbsPitch, Volume, float[]) -> Mono:
+def player(
+    strengths: float[],
+    attack: float,
+) -> (Dur, AbsPitch, Volume, float[]) -> Mono:
     """An instrument, from how loud each of its partials is, and how many seconds its notes take to start."""
     table = tableSinesN(4096, strengths)
 

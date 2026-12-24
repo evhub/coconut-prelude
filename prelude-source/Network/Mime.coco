@@ -24,7 +24,10 @@ _TYPES = _mimetypes.MimeTypes(filenames=()).types_map[True]
 
 #: defaultMimeMap :: MimeMap
 defaultMimeMap: MimeMap = frozendict({
-    **{extension.lstrip("."): mime_type.encode() for extension, mime_type in _TYPES.items()},
+    **{
+        extension.lstrip("."): mime_type.encode()
+        for extension, mime_type in _TYPES.items()
+    },
     # (what's compressed is what the last extension says, as a whole)
     "gz": b"application/x-gzip",
     "tgz": b"application/x-tgz",
@@ -61,7 +64,14 @@ def mimeByExt(types: MimeMap, default: MimeType, name: FileName) -> MimeType =
     mimeByExt :: MimeMap -> MimeType -> FileName -> MimeType
     -- by the longest of its extensions that has a type
     """
-    next((types[extension] for extension in map(.lower(), fileNameExtensions(name)) if extension in types), default)
+    next(
+        (
+            types[extension]
+            for extension in map(.lower(), fileNameExtensions(name))
+            if extension in types
+        ),
+        default,
+    )
 
 
 #: defaultMimeLookup :: FileName -> MimeType

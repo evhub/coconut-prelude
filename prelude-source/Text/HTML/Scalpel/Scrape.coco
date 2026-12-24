@@ -30,7 +30,9 @@ data ScraperT[S, M, A](inner: StateT[S, T.Any, A]) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> ScraperT[T.Any, T.Any, B] = ScraperT(StateT.__pure__(x))
 
-    def __fmap__[B](self, func: A -> B) -> ScraperT[S, M, B] = ScraperT(self.inner.__fmap__(func))
+    def __fmap__[B](self, func: A -> B) -> ScraperT[S, M, B] = ScraperT(
+        self.inner.__fmap__(func)
+    )
 
     def __bind__[B](self, func: A -> ScraperT[S, M, B]) -> ScraperT[S, M, B] =
         ScraperT(self.inner.__bind__(func ..> asScraperT ..> .inner))
@@ -42,7 +44,9 @@ data ScraperT[S, M, A](inner: StateT[S, T.Any, A]) from Monadic[A]:
     def __empty__() -> ScraperT = _scraper(_ => pure(nothing))
 
     def __alt__[B](self, other: ScraperT[S, M, B]) -> ScraperT[S, M, A | B] = _scraper(
-        s => _run(self, s) `bind` (found => pure(found) if found `isinstance` Just else _run(other, s))
+        s => _run(self, s) `bind` (
+            found => pure(found) if found `isinstance` Just else _run(other, s)
+        )
     )
 
     @staticmethod
@@ -79,7 +83,9 @@ def asScraperT(m: T.Any) -> ScraperT =
     m `asActionOf` _null
 
 
-def _run(scraper: T.Any, s: T.Any) -> T.Any = runMaybeT(runStateT(asScraperT(scraper).inner, s))
+def _run(scraper: T.Any, s: T.Any) -> T.Any = runMaybeT(
+    runStateT(asScraperT(scraper).inner, s)
+)
 
 
 def _scraped(scraper: T.Any, s: T.Any) -> T.Any =
@@ -105,14 +111,20 @@ def scrape[A](scraper: ScraperT[TagSpec, T.Any, A], tags: Tag[str]$[]) -> Maybe[
     runIdentity(scrapeT(scraper, tags))
 
 
-def scrapeStringLikeT[M, A](html: str | bytes, scraper: ScraperT[TagSpec, M, A]) -> T.Any =
+def scrapeStringLikeT[M, A](
+    html: str | bytes,
+    scraper: ScraperT[TagSpec, M, A],
+) -> T.Any =
     """
     scrapeStringLikeT :: (StringLike str, Monad m) => str -> ScraperT str m a -> m (Maybe a)
     """
     scrapeT(scraper, parseTags(toString(html)))
 
 
-def scrapeStringLike[A](html: str | bytes, scraper: ScraperT[TagSpec, T.Any, A]) -> Maybe[A] =
+def scrapeStringLike[A](
+    html: str | bytes,
+    scraper: ScraperT[TagSpec, T.Any, A],
+) -> Maybe[A] =
     """
     scrapeStringLike :: StringLike str => str -> Scraper str a -> Maybe a
     -- of a page, which is UTF-8 if it's bytes
@@ -123,22 +135,35 @@ def scrapeStringLike[A](html: str | bytes, scraper: ScraperT[TagSpec, T.Any, A])
 # Primitives:
 
 
-def _selected[A](func: T.List[TagSpec] -> Maybe[A], selector: Selector | str) -> ScraperT[TagSpec, T.Any, A] =
+def _selected[A](
+    func: T.List[TagSpec] -> Maybe[A],
+    selector: Selector | str,
+) -> ScraperT[TagSpec, T.Any, A] =
     _scraper(spec => pure(fmap(a => (a, spec), func(select(selector, spec)))))
 
 
-def _first[A](func: TagSpec -> A, selector: Selector | str) -> ScraperT[TagSpec, T.Any, A] =
+def _first[A](
+    func: TagSpec -> A,
+    selector: Selector | str,
+) -> ScraperT[TagSpec, T.Any, A] =
     _selected(specs => Just(func(specs[0])) if specs else Nothing(), selector)
 
 
-def _every[A](func: TagSpec -> A, selector: Selector | str) -> ScraperT[TagSpec, T.Any, T.List[A]] =
+def _every[A](
+    func: TagSpec -> A,
+    selector: Selector | str,
+) -> ScraperT[TagSpec, T.Any, T.List[A]] =
     _selected(specs => Just(list(map(func, specs))), selector)
 
 
-def _tags_of(spec: TagSpec) -> Tag[str][] = spec.tags[spec.forest[0].start : spec.forest[0].end + 1]
+def _tags_of(spec: TagSpec) -> Tag[str][] = spec.tags[
+    spec.forest[0].start : spec.forest[0].end + 1
+]
 
 
-def _text_of(spec: TagSpec) -> str = "".join(tag.text for tag in _tags_of(spec) if tag `isinstance` TagText)
+def _text_of(spec: TagSpec) -> str = "".join(
+    tag.text for tag in _tags_of(spec) if tag `isinstance` TagText
+)
 
 
 # (each on its own, so that <br></br> isn't shortened, as in Haskell)
@@ -221,27 +246,41 @@ def matches(selector: Selector | str) -> ScraperT[TagSpec, T.Any, (;)] =
 
 #: position :: (StringLike str, Monad m) => ScraperT str m Int
 #: -- inside of chroots, which of the matches this is, from 0
-position: ScraperT[TagSpec, T.Any, int] = _scraper(spec => pure(Just((spec.place, spec))))
+position: ScraperT[TagSpec, T.Any, int] = _scraper(
+    spec => pure(Just((spec.place, spec)))
+)
 
 
-def chroots[M, A](selector: Selector | str, inner: ScraperT[TagSpec, M, A]) -> ScraperT[TagSpec, M, T.List[A]] =
+def chroots[M, A](
+    selector: Selector | str,
+    inner: ScraperT[TagSpec, M, A],
+) -> ScraperT[TagSpec, M, T.List[A]] =
     """
     chroots :: (StringLike str, Monad m) => Selector -> ScraperT str m a -> ScraperT str m [a]
     -- what a scraper gets out of each match on its own, except for those
     --  that it fails for
     """
     _scraper(
-        spec => forM(select(selector, spec), _scraped$(inner)) |> fmap$(found => Just((list(catMaybes(found)), spec)))
+        spec => forM(select(selector, spec), _scraped$(inner)) |> fmap$(
+            found => Just((list(catMaybes(found)), spec))
+        )
     )
 
 
-def chroot[M, A](selector: Selector | str, inner: ScraperT[TagSpec, M, A]) -> ScraperT[TagSpec, M, A] =
+def chroot[M, A](
+    selector: Selector | str,
+    inner: ScraperT[TagSpec, M, A],
+) -> ScraperT[TagSpec, M, A] =
     """
     chroot :: (StringLike str, Monad m) => Selector -> ScraperT str m a -> ScraperT str m a
     -- of the first match that it doesn't fail for (after which it doesn't
     --  go on, where Haskell's would for effects)
     """
-    _scraper(spec => firstJustM(_scraped$(inner), select(selector, spec)) |> fmap$(fmap$(a => (a, spec))))
+    _scraper(
+        spec => firstJustM(_scraped$(inner), select(selector, spec)) |> fmap$(
+            fmap$(a => (a, spec))
+        )
+    )
 
 
 __all__ = [

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x95d2dc45
+# __coconut_hash__ = 0x834fa23d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Comonad/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -504,18 +504,23 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftW2)  #131 (line in Coconut 
 
 
 @_coconut_tco  #138 (line in Coconut source)
-def liftW3(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], w1: T.Any, w2: T.Any, w3: T.Any) -> T.Any:  #138 (line in Coconut source)
+def liftW3(  #138 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any],  #139 (line in Coconut source)
+    w1: T.Any,  #140 (line in Coconut source)
+    w2: T.Any,  #141 (line in Coconut source)
+    w3: T.Any  #142 (line in Coconut source)
+    ) -> T.Any:  #143 (line in Coconut source)
     """
     liftW3 :: ComonadApply w => (a -> b -> c -> d) -> w a -> w b -> w c -> w d
-    """  #141 (line in Coconut source)
-    return _coconut_tail_call_of(capply)(liftW2(lambda x, y: _coconut_partial(func, x, y), w1, w2), w3)  #142 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of(capply)(liftW2(lambda x, y: _coconut_partial(func, x, y), w1, w2), w3)  #147 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftW3)  #138 (line in Coconut source)
 
 
-@_coconut_tco  #145 (line in Coconut source)
-def wfix(w: T.Any) -> T.Any:  #145 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
+def wfix(w: T.Any) -> T.Any:  #150 (line in Coconut source)
     """
     wfix :: Comonad w => w (w a -> a) -> a
     -- the value in focus, when each position holds a function that
@@ -523,129 +528,130 @@ def wfix(w: T.Any) -> T.Any:  #145 (line in Coconut source)
     --  Python is strict, so this only works for the comonads whose values
     --  are computed when they're looked at (Store, Traced, and lazy
     --  Cofrees): wfix(store(cell, "A1"))
-    """  #153 (line in Coconut source)
-    return _coconut_tail_call_of(extract(w))(extend(wfix, w))  #154 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    return _coconut_tail_call_of(extract(w))(extend(wfix, w))  #159 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wfix)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wfix)  #150 (line in Coconut source)
 
 
-@_coconut_tco  #157 (line in Coconut source)
-def kfix(w: T.Any) -> T.Any:  #157 (line in Coconut source)
+@_coconut_tco  #162 (line in Coconut source)
+def kfix(w: T.Any) -> T.Any:  #162 (line in Coconut source)
     """
     kfix :: ComonadApply w => w (w a -> a) -> w a
     -- wfix at every position: the whole spreadsheet
-    """  #161 (line in Coconut source)
-    return _coconut_tail_call_of(extend)(wfix, w)  #162 (line in Coconut source)
+    """  #166 (line in Coconut source)
+    return _coconut_tail_call_of(extend)(wfix, w)  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kfix)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kfix)  #162 (line in Coconut source)
 
 
-@_coconut_tco  #165 (line in Coconut source)
-def cfix(func: _coconut.typing.Callable[[T.Any], T.Any], like: T.Any) -> T.Any:  #165 (line in Coconut source)
+@_coconut_tco  #170 (line in Coconut source)
+def cfix(func: _coconut.typing.Callable[[T.Any], T.Any], like: T.Any) -> T.Any:  #170 (line in Coconut source)
     """
     cfix :: Comonad w => (w a -> a) -> w a
     -- kfix, with the same function at every position of a w that's like
     --  another one
-    """  #170 (line in Coconut source)
-    return _coconut_tail_call_of(kfix)(fmap(const(func), like))  #171 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    return _coconut_tail_call_of(kfix)(fmap(const(func), like))  #176 (line in Coconut source)
 
 
 # Cokleisli arrows:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cfix)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cfix)  #170 (line in Coconut source)
 
 
-class Cokleisli(_coconut.typing.NamedTuple("Cokleisli", [("runCokleisli", '_coconut.typing.Callable[[T.Any], T.Any]')]), Monadic[T.Any], Wrapper):  #177 (line in Coconut source)
+class Cokleisli(_coconut.typing.NamedTuple("Cokleisli", [("runCokleisli", '_coconut.typing.Callable[[T.Any], T.Any]')]), Monadic[T.Any], Wrapper):  #182 (line in Coconut source)
     """
     newtype Cokleisli w a b = Cokleisli {runCokleisli :: w a -> b}
     -- the arrows of a comonad (for Control.Arrow's functions), and a
     --  Monad in b
-    """  #182 (line in Coconut source)
+    """  #187 (line in Coconut source)
 
-    __slots__ = ()  #177 (line in Coconut source)
-    _coconut_is_data = True  #177 (line in Coconut source)
-    __match_args__ = ('runCokleisli',)  #177 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #177 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #177 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #177 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #177 (line in Coconut source)
-    def __eq__(self, other):  #177 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #177 (line in Coconut source)
-    def __hash__(self):  #177 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #177 (line in Coconut source)
-    if not TYPE_CHECKING:  #177 (line in Coconut source)
-        runCokleisli: _coconut.typing.Callable[[T.Any], T.Any]  #177 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #177 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #177 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #177 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #177 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #177 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (runCokleisli,) = _coconut.data_field_getters(1)  #177 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #177 (line in Coconut source)
+    __slots__ = ()  #182 (line in Coconut source)
+    _coconut_is_data = True  #182 (line in Coconut source)
+    __match_args__ = ('runCokleisli',)  #182 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #182 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #182 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #182 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #182 (line in Coconut source)
+    def __eq__(self, other):  #182 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #182 (line in Coconut source)
+    def __hash__(self):  #182 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #182 (line in Coconut source)
+    if not TYPE_CHECKING:  #182 (line in Coconut source)
+        runCokleisli: _coconut.typing.Callable[[T.Any], T.Any]  #182 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #182 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #182 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #182 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #182 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #182 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (runCokleisli,) = _coconut.data_field_getters(1)  #182 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #182 (line in Coconut source)
 
-    @staticmethod  #184 (line in Coconut source)
-    def __arr__(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Cokleisli:  #185 (line in Coconut source)
-        return Cokleisli(_coconut_base_compose(extract, (func, 0, False)))  #185 (line in Coconut source)
-
-
-    def __andThen__(self, other: Cokleisli) -> Cokleisli:  #187 (line in Coconut source)
-        return Cokleisli(cokleisli(self.runCokleisli, other.runCokleisli))  #187 (line in Coconut source)
+    @staticmethod  #189 (line in Coconut source)
+    def __arr__(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Cokleisli:  #190 (line in Coconut source)
+        return Cokleisli(_coconut_base_compose(extract, (func, 0, False)))  #190 (line in Coconut source)
 
 
-    def __first__(self) -> Cokleisli:  #189 (line in Coconut source)
-        return Cokleisli(lambda w: (self.runCokleisli(fmap(_coconut.operator.itemgetter((0)), w)), extract(w)[1]))  #190 (line in Coconut source)
+    def __andThen__(self, other: Cokleisli) -> Cokleisli:  #192 (line in Coconut source)
+        return Cokleisli(  #192 (line in Coconut source)
+            cokleisli(self.runCokleisli, other.runCokleisli))  #193 (line in Coconut source)
 
 
-    def __fmap__(self, func: T.Any) -> Cokleisli:  #192 (line in Coconut source)
-        return Cokleisli(_coconut_base_compose(self.runCokleisli, (func, 0, False)))  #192 (line in Coconut source)
+    def __first__(self) -> Cokleisli:  #196 (line in Coconut source)
+        return Cokleisli(lambda w: (self.runCokleisli(fmap(_coconut.operator.itemgetter((0)), w)), extract(w)[1]))  #197 (line in Coconut source)
 
 
-    @staticmethod  #194 (line in Coconut source)
-    def __pure__(x: T.Any) -> Cokleisli:  #195 (line in Coconut source)
-        return Cokleisli(const(x))  #195 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> Cokleisli:  #199 (line in Coconut source)
+        return Cokleisli(_coconut_base_compose(self.runCokleisli, (func, 0, False)))  #199 (line in Coconut source)
 
 
-    def __bind__(self, func: T.Any) -> Cokleisli:  #197 (line in Coconut source)
-        return Cokleisli(lambda w: ((asTypeOf)(func(self.runCokleisli(w)), self)).runCokleisli(w))  #198 (line in Coconut source)
+    @staticmethod  #201 (line in Coconut source)
+    def __pure__(x: T.Any) -> Cokleisli:  #202 (line in Coconut source)
+        return Cokleisli(const(x))  #202 (line in Coconut source)
+
+
+    def __bind__(self, func: T.Any) -> Cokleisli:  #204 (line in Coconut source)
+        return Cokleisli(lambda w: ((asTypeOf)(func(self.runCokleisli(w)), self)).runCokleisli(w))  #205 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCokleisli',))  #198 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCokleisli',))  #205 (line in Coconut source)
 
-runCokleisli = ((lambda _coconut_obj: _coconut_obj.runCokleisli) if TYPE_CHECKING else _coconut.operator.attrgetter("runCokleisli"))  #201 (line in Coconut source)
-
-
-_coconut_op_U3c_U40_U3e = capply  #208 (line in Coconut source)
-_coconut_op_U3c_U40_U40_U3e = capplyFlipped  #209 (line in Coconut source)
-_coconut_op_U40_U3e = capplyRight  #210 (line in Coconut source)
-_coconut_op_U3c_U40 = capplyLeft  #211 (line in Coconut source)
+runCokleisli = ((lambda _coconut_obj: _coconut_obj.runCokleisli) if TYPE_CHECKING else _coconut.operator.attrgetter("runCokleisli"))  #208 (line in Coconut source)
 
 
-_coconut_op_U3d_U3e_U3e = extendFlipped  #218 (line in Coconut source)
-_coconut_op_U3d_U3e_U3d = cokleisli  #219 (line in Coconut source)
-_coconut_op_U3d_U3c_U3d = cokleisliFrom  #220 (line in Coconut source)
-_coconut_op_U3c_U3c_U3c_U3d = extend  #221 (line in Coconut source)
+_coconut_op_U3c_U40_U3e = capply  #215 (line in Coconut source)
+_coconut_op_U3c_U40_U40_U3e = capplyFlipped  #216 (line in Coconut source)
+_coconut_op_U40_U3e = capplyRight  #217 (line in Coconut source)
+_coconut_op_U3c_U40 = capplyLeft  #218 (line in Coconut source)
 
 
-__all__ = [  #224 (line in Coconut source)
-    "extract",  #225 (line in Coconut source)
-    "duplicate",  #226 (line in Coconut source)
-    "extend",  #227 (line in Coconut source)
-    "extendFlipped",  #228 (line in Coconut source)
-    "cokleisli",  #229 (line in Coconut source)
-    "cokleisliFrom",  #230 (line in Coconut source)
-    "liftW", "_coconut_op_U3d_U3e_U3e", "_coconut_op_U3d_U3e_U3d", "_coconut_op_U3d_U3c_U3d", "_coconut_op_U3c_U3c_U3c_U3d",  #231 (line in Coconut source)
-    "capply",  #236 (line in Coconut source)
-    "capplyFlipped",  #237 (line in Coconut source)
-    "capplyRight",  #238 (line in Coconut source)
-    "capplyLeft",  #239 (line in Coconut source)
-    "liftW2",  #240 (line in Coconut source)
-    "liftW3",  #241 (line in Coconut source)
-    "wfix",  #242 (line in Coconut source)
-    "kfix",  #243 (line in Coconut source)
-    "cfix",  #244 (line in Coconut source)
-    "Cokleisli",  #245 (line in Coconut source)
-    "runCokleisli", "_coconut_op_U3c_U40_U3e", "_coconut_op_U3c_U40_U40_U3e", "_coconut_op_U40_U3e", "_coconut_op_U3c_U40"]  #246 (line in Coconut source)
+_coconut_op_U3d_U3e_U3e = extendFlipped  #225 (line in Coconut source)
+_coconut_op_U3d_U3e_U3d = cokleisli  #226 (line in Coconut source)
+_coconut_op_U3d_U3c_U3d = cokleisliFrom  #227 (line in Coconut source)
+_coconut_op_U3c_U3c_U3c_U3d = extend  #228 (line in Coconut source)
+
+
+__all__ = [  #231 (line in Coconut source)
+    "extract",  #232 (line in Coconut source)
+    "duplicate",  #233 (line in Coconut source)
+    "extend",  #234 (line in Coconut source)
+    "extendFlipped",  #235 (line in Coconut source)
+    "cokleisli",  #236 (line in Coconut source)
+    "cokleisliFrom",  #237 (line in Coconut source)
+    "liftW", "_coconut_op_U3d_U3e_U3e", "_coconut_op_U3d_U3e_U3d", "_coconut_op_U3d_U3c_U3d", "_coconut_op_U3c_U3c_U3c_U3d",  #238 (line in Coconut source)
+    "capply",  #243 (line in Coconut source)
+    "capplyFlipped",  #244 (line in Coconut source)
+    "capplyRight",  #245 (line in Coconut source)
+    "capplyLeft",  #246 (line in Coconut source)
+    "liftW2",  #247 (line in Coconut source)
+    "liftW3",  #248 (line in Coconut source)
+    "wfix",  #249 (line in Coconut source)
+    "kfix",  #250 (line in Coconut source)
+    "cfix",  #251 (line in Coconut source)
+    "Cokleisli",  #252 (line in Coconut source)
+    "runCokleisli", "_coconut_op_U3c_U40_U3e", "_coconut_op_U3c_U40_U40_U3e", "_coconut_op_U40_U3e", "_coconut_op_U3c_U40"]  #253 (line in Coconut source)

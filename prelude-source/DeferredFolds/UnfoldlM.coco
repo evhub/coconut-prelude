@@ -40,10 +40,15 @@ data UnfoldlM[M, A](run: ((T.Any, A) -> T.Any, T.Any) -> T.Any) from Monadic[A]:
     @staticmethod
     def __mempty__() -> UnfoldlM[T.Any, T.Any] = UnfoldlM.__empty__()
 
-    def __mappend__(self, other: UnfoldlM[M, T.Any]) -> UnfoldlM[M, T.Any] = self.__alt__(other)
+    def __mappend__(
+        self,
+        other: UnfoldlM[M, T.Any],
+    ) -> UnfoldlM[M, T.Any] = self.__alt__(other)
 
     @staticmethod
-    def __lift__(m: T.Any) -> UnfoldlM[T.Any, T.Any] = UnfoldlM((step, acc) => m `bind` step$(acc))
+    def __lift__(m: T.Any) -> UnfoldlM[T.Any, T.Any] = UnfoldlM(
+        (step, acc) => m `bind` step$(acc)
+    )
 
     # (an UnfoldlM Identity is Foldable, but which monad it's in can't be told from the type)
     def __toList__(self) -> T.List[A] = runIdentity(
@@ -67,7 +72,11 @@ def null(xs: UnfoldlM[T.Any, T.Any]) -> T.Any =
     _run(xs, (_, _x) => pure(False), True)
 
 
-def foldlM_(step: (T.Any, T.Any) -> T.Any, acc: T.Any, xs: UnfoldlM[T.Any, T.Any]) -> T.Any =
+def foldlM_(
+    step: (T.Any, T.Any) -> T.Any,
+    acc: T.Any,
+    xs: UnfoldlM[T.Any, T.Any],
+) -> T.Any =
     """
     foldlM' :: Monad m => (output -> input -> m output) -> output -> UnfoldlM m input -> m output
     """
@@ -92,7 +101,12 @@ def fold(f: Fold[T.Any, T.Any], xs: UnfoldlM[T.Any, T.Any]) -> T.Any =
     """
     fold :: Fold input output -> UnfoldlM Identity input -> output
     """
-    f.done(runIdentity(_run(xs, (acc, x) => Identity(f.step(acc, x)), f.begin) `asTypeOf` Identity(())))
+    f.done(
+        runIdentity(
+            _run(xs, (acc, x) => Identity(f.step(acc, x)), f.begin)
+            `asTypeOf` Identity(())
+        )
+    )
 
 
 def foldM(f: FoldM[T.Any, T.Any], xs: UnfoldlM[T.Any, T.Any]) -> T.Any =
@@ -102,7 +116,10 @@ def foldM(f: FoldM[T.Any, T.Any], xs: UnfoldlM[T.Any, T.Any]) -> T.Any =
     f.begin `bind` _run$(xs, f.step) `bind` f.done
 
 
-def mapFoldMInput(func: T.Any -> T.Any, xs: UnfoldlM[T.Any, T.Any]) -> UnfoldlM[T.Any, T.Any] =
+def mapFoldMInput(
+    func: T.Any -> T.Any,
+    xs: UnfoldlM[T.Any, T.Any],
+) -> UnfoldlM[T.Any, T.Any] =
     """
     mapFoldMInput :: Monad m => (forall x. FoldM m b x -> FoldM m a x) -> UnfoldlM m a -> UnfoldlM m b
     """
@@ -127,7 +144,9 @@ def foldrRunner(run: T.Any) -> UnfoldlM[T.Any, T.Any] =
     """
     foldrRunner :: Monad m => (forall x. (a -> x -> x) -> x -> x) -> UnfoldlM m a
     """
-    UnfoldlM((step, acc) => run((x, cont) => (acc_ => step(acc_, x) `bind` cont), pure)(acc))
+    UnfoldlM(
+        (step, acc) => run((x, cont) => (acc_ => step(acc_, x) `bind` cont), pure)(acc)
+    )
 
 
 def \filter(pred: T.Any -> T.Any, xs: UnfoldlM[T.Any, T.Any]) -> UnfoldlM[T.Any, T.Any] =
@@ -135,7 +154,11 @@ def \filter(pred: T.Any -> T.Any, xs: UnfoldlM[T.Any, T.Any]) -> UnfoldlM[T.Any,
     filter :: Monad m => (a -> m Bool) -> UnfoldlM m a -> UnfoldlM m a
     """
     UnfoldlM((step, acc) => (
-        _run(xs, (acc_, x) => pred(x) `bind` (b => step(acc_, x) if b else pure(acc_)), acc)
+        _run(
+            xs,
+            (acc_, x) => pred(x) `bind` (b => step(acc_, x) if b else pure(acc_)),
+            acc,
+        )
     ))
 
 
@@ -154,7 +177,11 @@ def tVarValue[A](tvar: TVar[A]) -> UnfoldlM[T.Any, A] =
     UnfoldlM((step, acc) => readTVar(tvar) `bind` step$(acc))
 
 
-def hoist(there: T.Any -> T.Any, back: T.Any -> T.Any, xs: UnfoldlM[T.Any, T.Any]) -> UnfoldlM[T.Any, T.Any] =
+def hoist(
+    there: T.Any -> T.Any,
+    back: T.Any -> T.Any,
+    xs: UnfoldlM[T.Any, T.Any],
+) -> UnfoldlM[T.Any, T.Any] =
     """
     hoist :: (forall a. m a -> n a) -> (forall a. n a -> m a) -> UnfoldlM m a -> UnfoldlM n a
     """

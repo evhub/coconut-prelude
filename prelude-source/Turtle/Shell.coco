@@ -42,7 +42,9 @@ data Shell[A](feed: (A -> bool) -> bool) from Monadic[A]:
     @staticmethod
     def __pure__(x: T.Any) -> Shell[T.Any] = Shell(step => step(x))
 
-    def __fmap__[B](self, func: A -> B) -> Shell[B] = Shell(step => self.feed(func ..> step))
+    def __fmap__[B](self, func: A -> B) -> Shell[B] = Shell(
+        step => self.feed(func ..> step)
+    )
 
     def __bind__[B](self, func: A -> Shell[B]) -> Shell[B] = Shell(
         step => self.feed(x => asShell(func(x)).feed(step))
@@ -61,7 +63,9 @@ data Shell[A](feed: (A -> bool) -> bool) from Monadic[A]:
     @staticmethod
     def __mempty__() -> Shell[T.Any] = Shell.__pure__(mempty)
 
-    def __mappend__(self, other: Shell[T.Any]) -> Shell[T.Any] = liftA2(mappend, self, asShell(other))
+    def __mappend__(self, other: Shell[T.Any]) -> Shell[T.Any] = liftA2(
+        mappend, self, asShell(other)
+    )
 
     @staticmethod
     def __liftIO__(io: IO[T.Any]) -> Shell[T.Any] = Shell(step => step(unIO(asIO(io))))
@@ -119,7 +123,9 @@ def fold[A, B](s: Shell[A], f: Fold[A, B]) -> IO[B] =
 
 def foldIO[A](s: Shell[A], f: FoldM[A, T.Any]) -> IO[T.Any] =
     """foldIO :: MonadIO io => Shell a -> FoldM IO a r -> io r"""
-    liftIO(IO(() => unIO(f.done(_folded((x, a) => unIO(f.step(x, a)), unIO(f.begin), s)))))
+    liftIO(
+        IO(() => unIO(f.done(_folded((x, a) => unIO(f.step(x, a)), unIO(f.begin), s))))
+    )
 
 
 def reduce_[A, B](f: Fold[A, B], s: Shell[A]) -> IO[B] =
@@ -138,7 +144,9 @@ def select[A](xs: T.Any) -> Shell[T.Any] =
     -- lazily, so xs can be infinite
     """
     Shell(step => all(map(step, values))) where:
-        values = xs if xs `isinstance` (list, tuple, range, str) else reiterable(toList(xs))
+        values = (
+            xs if xs `isinstance` (list, tuple, range, str) else reiterable(toList(xs))
+        )
 
 
 def fromIO[A](io: IO[Maybe[A]]) -> Shell[A] =

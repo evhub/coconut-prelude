@@ -35,7 +35,10 @@ case def liftArrow:
     type(f: T.Any, example: T.Any) -> T.Any
     case(f, example if _is_arrow(f) or not _is_arrow(example)) = f
     case(f `isinstance` Polymorphic, example) = f `asTypeOf` example
-    case(f, example if f is ident and example `defines` "__id__") = method(example, "__id__")()
+    case(
+        f,
+        example if f is ident and example `defines` "__id__"
+    ) = method(example, "__id__")()
     case(f, example if example `defines` "__arr__") = method(example, "__arr__")(f)
     case(_, example) = noInstance("Arrow", example)
 

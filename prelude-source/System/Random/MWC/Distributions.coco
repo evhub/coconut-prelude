@@ -123,7 +123,11 @@ def _gamma(a: float, g: T.Any) -> (float; T.Any):
     x, g2 = _standard(g)
     u, g3 = _positive(g2)
     v = (1 + x / _math.sqrt(9 * a1)) ** 3
-    if v <= 0 or u > 1 - 0.0331 * x**4 and _math.log(u) > 0.5 * x * x + a1 * (1 - v + _math.log(v)):
+    if (
+        v <= 0
+        or u > 1 - 0.0331 * x**4
+        and _math.log(u) > 0.5 * x * x + a1 * (1 - v + _math.log(v))
+    ):
         return _gamma(a, g3)
     elif a >= 1:
         return (a1 * v, g3)
@@ -147,7 +151,11 @@ def chiSquare(n: int, gen: T.Any) -> T.Any =
     chiSquare :: StatefulGen g m => Int -> g -> m Double
     -- with n degrees of freedom
     """
-    gamma(0.5 * n, 2, gen) if n > 0 else error("chiSquare: number of degrees of freedom must be positive")
+    (
+        gamma(0.5 * n, 2, gen)
+        if n > 0
+        else error("chiSquare: number of degrees of freedom must be positive")
+    )
 
 
 def _dirichlet(weights: float$[], g: T.Any) -> (T.List[float]; T.Any) =
@@ -243,7 +251,9 @@ def binomial(n: int, p: float, gen: T.Any) -> T.Any =
         else modifyGen(gen, draw$(p)) if p <= 0.5
         else modifyGen(gen, draw$(1 - p) ..> def ((k, g)) => (n - k, g))
     ) where:
-        draw = (q, g) => (_binomial_by_inversion if n * q < 10 else _binomial_by_rejection)(n, q, g)
+        draw = (q, g) => (
+            _binomial_by_inversion if n * q < 10 else _binomial_by_rejection
+        )(n, q, g)
 
 
 def _binomial_by_inversion(n: int, p: float, g: T.Any) -> (int; T.Any) =
@@ -293,7 +303,9 @@ def _binomial_by_rejection(n: int, p: float, g: T.Any) -> (int; T.Any):
         k = _math.floor(x)
         if (
             0 <= k <= n and 0 < w and (w <= 1 or u > p2)
-            and _math.log(w) <= peak - logFactorial(k) - logFactorial(n - k) + (k - mode) * _math.log(p / q)
+            and _math.log(w) <= peak - logFactorial(k) - logFactorial(n - k) + (
+                k - mode
+            ) * _math.log(p / q)
         ):
             return (k, g3)
         return attempt(g3)
@@ -308,7 +320,9 @@ def poisson(rate: float, gen: T.Any) -> T.Any =
     """
     (
         error("poisson: negative lambda") if not rate >= 0
-        else modifyGen(gen, (_poisson_by_inversion if rate < 10 else _poisson_by_rejection)$(rate))
+        else modifyGen(
+            gen, (_poisson_by_inversion if rate < 10 else _poisson_by_rejection)$(rate)
+        )
     )
 
 
@@ -334,7 +348,12 @@ def _poisson_by_rejection(rate: float, g: T.Any) -> (int; T.Any):
     k = _math.floor((2 * a / edge + b) * x + rate + 0.43)
     surely = edge >= 0.07 and v <= 0.9277 - 3.6224 / (b - 2)
     height = _math.log(v * (1.1239 + 1.1328 / (b - 3.4)) / (a / (edge * edge) + b))
-    if surely or k >= 0 and (edge >= 0.013 or v <= edge) and height <= k * _math.log(rate) - rate - logFactorial(k):
+    if (
+        surely
+        or k >= 0
+        and (edge >= 0.013 or v <= edge)
+        and height <= k * _math.log(rate) - rate - logFactorial(k)
+    ):
         return (k, g3)
     return _poisson_by_rejection(rate, g3)
 
@@ -354,7 +373,11 @@ def uniformPermutation(n: int, gen: T.Any) -> T.Any =
     uniformPermutation :: (StatefulGen g m, PrimMonad m, Vector v Int) => Int -> g -> m (v Int)
     -- the numbers from 0 to n - 1, in a random order
     """
-    uniformShuffle(range(n), gen) if n >= 0 else error("uniformPermutation: size must be >=0")
+    (
+        uniformShuffle(range(n), gen)
+        if n >= 0
+        else error("uniformPermutation: size must be >=0")
+    )
 
 
 def uniformShuffleM(vec: MVector[T.Any], gen: T.Any) -> T.Any =

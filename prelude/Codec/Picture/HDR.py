@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb10e09ea
+# __coconut_hash__ = 0x1b412b3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Codec/Picture/HDR.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -113,318 +113,346 @@ from prelude.Codec.Picture.Types import PixelRGBF  #16 (line in Coconut source)
 from prelude.Data.ByteString import writeFile  #17 (line in Coconut source)
 
 # (each pixel has a byte for each color, and one that says what to multiply them by)
-_HEADER = re.compile(br"#\?(?:RADIANCE|RGBE)\n((?:.*\n)*?)\n[-+][XY] (\d+) [-+][XY] (\d+)\n")  #20 (line in Coconut source)
-_SCALES = [0.0, *(ldexp(1.0, exponent - 136) for exponent in range(1, 256))]  #21 (line in Coconut source)
+_HEADER = re.compile(  #20 (line in Coconut source)
+    br"#\?(?:RADIANCE|RGBE)\n((?:.*\n)*?)\n[-+][XY] (\d+) [-+][XY] (\d+)\n")  #21 (line in Coconut source)
+_SCALES = [0.0, *(ldexp(1.0, exponent - 136) for exponent in range(1, 256))]  #23 (line in Coconut source)
 
 
-def _decode(contents: bytes) -> (_coconut.typing.Tuple[Image[PixelRGBF], Metadatas]):  #24 (line in Coconut source)
-    found = _HEADER.match(contents)  #25 (line in Coconut source)
-    if found is None:  #26 (line in Coconut source)
-        raise ImageError("Invalid radiance file signature")  #27 (line in Coconut source)
-    formats = re.findall(br"^FORMAT=(.*)$", found[1], re.MULTILINE)  #28 (line in Coconut source)
-    if len(formats) != 1:  #29 (line in Coconut source)
-        raise ImageError("Multiple radiance format specified" if formats else "No radiance format specified")  #30 (line in Coconut source)
-    if formats[0].strip() not in (b"32-bit_rle_rgbe", b"32-bit_rle_xyze"):  #31 (line in Coconut source)
-        raise ImageError("Unrecognized Radiance format")  #32 (line in Coconut source)
-    height, width = int(found[2]), int(found[3])  #33 (line in Coconut source)
+def _decode(contents: bytes) -> (_coconut.typing.Tuple[Image[PixelRGBF], Metadatas]):  #26 (line in Coconut source)
+    found = _HEADER.match(contents)  #27 (line in Coconut source)
+    if found is None:  #28 (line in Coconut source)
+        raise ImageError("Invalid radiance file signature")  #29 (line in Coconut source)
+    formats = re.findall(br"^FORMAT=(.*)$", found[1], re.MULTILINE)  #30 (line in Coconut source)
+    if len(formats) != 1:  #31 (line in Coconut source)
+        raise ImageError(  #32 (line in Coconut source)
+            "Multiple radiance format specified"  #33 (line in Coconut source)
+            if formats  #34 (line in Coconut source)
+            else "No radiance format specified")  #35 (line in Coconut source)
+    if formats[0].strip() not in (b"32-bit_rle_rgbe", b"32-bit_rle_xyze"):  #37 (line in Coconut source)
+        raise ImageError("Unrecognized Radiance format")  #38 (line in Coconut source)
+    height, width = int(found[2]), int(found[3])  #39 (line in Coconut source)
 
-    @_coconut_match_params('1 _coconut_match_arg_0')  #35 (line in Coconut source)
-    def next_line(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #35 (line in Coconut source)
-        _coconut_match_check_0 = False  #35 (line in Coconut source)
-        if TYPE_CHECKING:  #35 (line in Coconut source)
-            _coconut_match_set_name_at = _coconut_sentinel  #35 (line in Coconut source)
-            _coconut_match_set_name_left = _coconut_sentinel  #35 (line in Coconut source)
-            at = _coconut_sentinel  #35 (line in Coconut source)
-            left = _coconut_sentinel  #35 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #35 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #41 (line in Coconut source)
+    def next_line(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #41 (line in Coconut source)
+        _coconut_match_check_0 = False  #41 (line in Coconut source)
+        if TYPE_CHECKING:  #41 (line in Coconut source)
+            _coconut_match_set_name_at = _coconut_sentinel  #41 (line in Coconut source)
+            _coconut_match_set_name_left = _coconut_sentinel  #41 (line in Coconut source)
+            at = _coconut_sentinel  #41 (line in Coconut source)
+            left = _coconut_sentinel  #41 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #41 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #35 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #35 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_args[0]  #35 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #35 (line in Coconut source)
-                _coconut_match_set_name_at = _coconut_match_temp_0[0]  #35 (line in Coconut source)
-                _coconut_match_set_name_left = _coconut_match_temp_0[1]  #35 (line in Coconut source)
-                if not _coconut_match_kwargs:  #35 (line in Coconut source)
-                    _coconut_match_check_0 = True  #35 (line in Coconut source)
-        if _coconut_match_check_0:  #35 (line in Coconut source)
-            at = _coconut_match_set_name_at  #35 (line in Coconut source)
-            left = _coconut_match_set_name_left  #35 (line in Coconut source)
-        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #35 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def next_line((at, left)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #35 (line in Coconut source)
-        if _coconut_match_check_0 is False:  #35 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def next_line((at, left)):', _coconut_match_args, _coconut_match_kwargs)  #35 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #41 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #41 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #41 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #41 (line in Coconut source)
+                _coconut_match_set_name_at = _coconut_match_temp_0[0]  #41 (line in Coconut source)
+                _coconut_match_set_name_left = _coconut_match_temp_0[1]  #41 (line in Coconut source)
+                if not _coconut_match_kwargs:  #41 (line in Coconut source)
+                    _coconut_match_check_0 = True  #41 (line in Coconut source)
+        if _coconut_match_check_0:  #41 (line in Coconut source)
+            at = _coconut_match_set_name_at  #41 (line in Coconut source)
+            left = _coconut_match_set_name_left  #41 (line in Coconut source)
+        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #41 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def next_line((at, left)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #41 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #41 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def next_line((at, left)):', _coconut_match_args, _coconut_match_kwargs)  #41 (line in Coconut source)
 
-        if not left:  #36 (line in Coconut source)
-            return None  #37 (line in Coconut source)
-        line, after = _line(contents, at, width)  #38 (line in Coconut source)
-        return (line, (after, left - 1))  #39 (line in Coconut source)
+        if not left:  #42 (line in Coconut source)
+            return None  #43 (line in Coconut source)
+        line, after = _line(contents, at, width)  #44 (line in Coconut source)
+        return (line, (after, left - 1))  #45 (line in Coconut source)
 
-    if TYPE_CHECKING:  #35 (line in Coconut source)
-        @_coconut_match_signature(next_line)  # type: ignore  #35 (line in Coconut source)
-        def next_line(_coconut_match_arg_0: _coconut.typing.Any, /): ...  #35 (line in Coconut source)
-
-
-    pixels = b"".join(unfold(next_line, (found.end(), height)))  #41 (line in Coconut source)
-    scales = [_SCALES[exponent] for exponent in pixels[3::4]]  #42 (line in Coconut source)
-    colors = array("f", bytes(12 * width * height))  #43 (line in Coconut source)
-    consume(  #44 (line in Coconut source)
-        (colors.__setitem__(slice(i, None, 3), array("f", map((_coconut.operator.mul), pixels[i::4], scales))) for i in range(3)))  #45 (line in Coconut source)
-    return (Image(width, height, colors, PixelRGBF), basicMetadata(SourceHDR(), width, height))  #47 (line in Coconut source)
+    if TYPE_CHECKING:  #41 (line in Coconut source)
+        @_coconut_match_signature(next_line)  # type: ignore  #41 (line in Coconut source)
+        def next_line(_coconut_match_arg_0: _coconut.typing.Any, /): ...  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decode)  #24 (line in Coconut source)
+    pixels = b"".join(unfold(next_line, (found.end(), height)))  #47 (line in Coconut source)
+    scales = [_SCALES[exponent] for exponent in pixels[3::4]]  #48 (line in Coconut source)
+    colors = array("f", bytes(12 * width * height))  #49 (line in Coconut source)
+    consume(  #50 (line in Coconut source)
+        (colors.__setitem__(slice(i, None, 3), array("f", map((_coconut.operator.mul), pixels[i::4], scales)))  #51 (line in Coconut source)
+        for i in range(3)))  #52 (line in Coconut source)
+    return (  #54 (line in Coconut source)
+        Image(width, height, colors, PixelRGBF),  #55 (line in Coconut source)
+        basicMetadata(SourceHDR(), width, height))  #56 (line in Coconut source)
 
 
-@_coconut_tco  #50 (line in Coconut source)
-def _line(contents: bytes, at: int, width: int) -> (_coconut.typing.Tuple[bytes, int]):  #50 (line in Coconut source)
-    """A row of pixels, and where the next one starts."""  #51 (line in Coconut source)
-    start = take_bytes(contents, at, 4)  #52 (line in Coconut source)
-    if start[:2] != b"\x02\x02":  #53 (line in Coconut source)
-        return _coconut_tail_call_of(_old_line)(contents, at, width)  #54 (line in Coconut source)
-    if start[2] << 8 | start[3] != width:  #55 (line in Coconut source)
-        raise ImageError("Invalid sanline size")  #56 (line in Coconut source)
-
-    @_coconut_match_params('1 _coconut_match_arg_0')  #58 (line in Coconut source)
-    def next_run(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #58 (line in Coconut source)
-        """Some of the row, all of whose first bytes come before all of its second ones, and so on."""  #59 (line in Coconut source)
-        _coconut_match_check_1 = False  #58 (line in Coconut source)
-        if TYPE_CHECKING:  #58 (line in Coconut source)
-            _coconut_match_set_name_place = _coconut_sentinel  #58 (line in Coconut source)
-            _coconut_match_set_name_left = _coconut_sentinel  #58 (line in Coconut source)
-            place = _coconut_sentinel  #58 (line in Coconut source)
-            left = _coconut_sentinel  #58 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #58 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #58 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #58 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_args[0]  #58 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #58 (line in Coconut source)
-                _coconut_match_set_name_place = _coconut_match_temp_1[0]  #58 (line in Coconut source)
-                _coconut_match_set_name_left = _coconut_match_temp_1[1]  #58 (line in Coconut source)
-                if not _coconut_match_kwargs:  #58 (line in Coconut source)
-                    _coconut_match_check_1 = True  #58 (line in Coconut source)
-        if _coconut_match_check_1:  #58 (line in Coconut source)
-            place = _coconut_match_set_name_place  #58 (line in Coconut source)
-            left = _coconut_match_set_name_left  #58 (line in Coconut source)
-        if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #58 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def next_run((place, left)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #58 (line in Coconut source)
-        if _coconut_match_check_1 is False:  #58 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def next_run((place, left)):', _coconut_match_args, _coconut_match_kwargs)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decode)  #26 (line in Coconut source)
 
 
-        if left <= 0:  #60 (line in Coconut source)
-            return None  #61 (line in Coconut source)
-        code = take_bytes(contents, place, 1)[0]  #62 (line in Coconut source)
-        if code > 128:  #63 (line in Coconut source)
-            return ((take_bytes(contents, place + 1, 1) * (code & 127), place + 2), (place + 2, left - (code & 127)))  #64 (line in Coconut source)
-        after = place + 1 + code  #65 (line in Coconut source)
-        return ((take_bytes(contents, place + 1, code), after), (after, left - code if code else 0))  #66 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def _line(contents: bytes, at: int, width: int) -> (_coconut.typing.Tuple[bytes, int]):  #60 (line in Coconut source)
+    """A row of pixels, and where the next one starts."""  #61 (line in Coconut source)
+    start = take_bytes(contents, at, 4)  #62 (line in Coconut source)
+    if start[:2] != b"\x02\x02":  #63 (line in Coconut source)
+        return _coconut_tail_call_of(_old_line)(contents, at, width)  #64 (line in Coconut source)
+    if start[2] << 8 | start[3] != width:  #65 (line in Coconut source)
+        raise ImageError("Invalid sanline size")  #66 (line in Coconut source)
 
-    if TYPE_CHECKING:  #58 (line in Coconut source)
-        @_coconut_match_signature(next_run)  # type: ignore  #58 (line in Coconut source)
-        def next_run(_coconut_match_arg_0: _coconut.typing.Any, /): ...  #58 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #68 (line in Coconut source)
+    def next_run(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #68 (line in Coconut source)
+        """Some of the row, all of whose first bytes come before all of its second ones, and so on."""  #69 (line in Coconut source)
+        _coconut_match_check_1 = False  #68 (line in Coconut source)
+        if TYPE_CHECKING:  #68 (line in Coconut source)
+            _coconut_match_set_name_place = _coconut_sentinel  #68 (line in Coconut source)
+            _coconut_match_set_name_left = _coconut_sentinel  #68 (line in Coconut source)
+            place = _coconut_sentinel  #68 (line in Coconut source)
+            left = _coconut_sentinel  #68 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #68 (line in Coconut source)
 
-
-    runs = list(unfold(next_run, (at + 4, 4 * width)))  #68 (line in Coconut source)
-    whole = b"".join((run for run, _ in runs))  #69 (line in Coconut source)
-    if len(whole) != 4 * width:  #70 (line in Coconut source)
-        raise ImageError("Out of bound HDR scanline")  #71 (line in Coconut source)
-    return (interleaved((whole[i * width:(i + 1) * width] for i in range(4))), runs[-1][1])  #72 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line)  #50 (line in Coconut source)
-
-
-def _old_line(contents: bytes, at: int, width: int) -> (_coconut.typing.Tuple[bytes, int]):  #75 (line in Coconut source)
-    """A row whose pixels are together, where (1, 1, 1, n) means n more of the pixel before it."""  #76 (line in Coconut source)
-
-    @_coconut_match_params('1 _coconut_match_arg_0')  #78 (line in Coconut source)
-    def next_run(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #78 (line in Coconut source)
-        _coconut_match_check_2 = False  #78 (line in Coconut source)
-        if TYPE_CHECKING:  #78 (line in Coconut source)
-            _coconut_match_set_name_place = _coconut_sentinel  #78 (line in Coconut source)
-            _coconut_match_set_name_before = _coconut_sentinel  #78 (line in Coconut source)
-            _coconut_match_set_name_shift = _coconut_sentinel  #78 (line in Coconut source)
-            _coconut_match_set_name_left = _coconut_sentinel  #78 (line in Coconut source)
-            place = _coconut_sentinel  #78 (line in Coconut source)
-            before = _coconut_sentinel  #78 (line in Coconut source)
-            shift = _coconut_sentinel  #78 (line in Coconut source)
-            left = _coconut_sentinel  #78 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #78 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #78 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #78 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_args[0]  #78 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 4):  #78 (line in Coconut source)
-                _coconut_match_set_name_place = _coconut_match_temp_2[0]  #78 (line in Coconut source)
-                _coconut_match_set_name_before = _coconut_match_temp_2[1]  #78 (line in Coconut source)
-                _coconut_match_set_name_shift = _coconut_match_temp_2[2]  #78 (line in Coconut source)
-                _coconut_match_set_name_left = _coconut_match_temp_2[3]  #78 (line in Coconut source)
-                if not _coconut_match_kwargs:  #78 (line in Coconut source)
-                    _coconut_match_check_2 = True  #78 (line in Coconut source)
-        if _coconut_match_check_2:  #78 (line in Coconut source)
-            place = _coconut_match_set_name_place  #78 (line in Coconut source)
-            before = _coconut_match_set_name_before  #78 (line in Coconut source)
-            shift = _coconut_match_set_name_shift  #78 (line in Coconut source)
-            left = _coconut_match_set_name_left  #78 (line in Coconut source)
-        if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #78 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def next_run((place, before, shift, left)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #78 (line in Coconut source)
-        if _coconut_match_check_2 is False:  #78 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def next_run((place, before, shift, left)):', _coconut_match_args, _coconut_match_kwargs)  #78 (line in Coconut source)
-
-        if left <= 0:  #79 (line in Coconut source)
-            return None  #80 (line in Coconut source)
-        pixel = take_bytes(contents, place, 4)  #81 (line in Coconut source)
-        if pixel[:3] != b"\x01\x01\x01":  #82 (line in Coconut source)
-            return ((pixel, place + 4), (place + 4, pixel, 0, left - 1))  #83 (line in Coconut source)
-        times = pixel[3] << shift  #84 (line in Coconut source)
-        return ((before * min(times, left), place + 4), (place + 4, before, shift + 8, left - times))  #85 (line in Coconut source)
-
-    if TYPE_CHECKING:  #78 (line in Coconut source)
-        @_coconut_match_signature(next_run)  # type: ignore  #78 (line in Coconut source)
-        def next_run(_coconut_match_arg_0: _coconut.typing.Any, /): ...  #78 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #68 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #68 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_args[0]  #68 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #68 (line in Coconut source)
+                _coconut_match_set_name_place = _coconut_match_temp_1[0]  #68 (line in Coconut source)
+                _coconut_match_set_name_left = _coconut_match_temp_1[1]  #68 (line in Coconut source)
+                if not _coconut_match_kwargs:  #68 (line in Coconut source)
+                    _coconut_match_check_1 = True  #68 (line in Coconut source)
+        if _coconut_match_check_1:  #68 (line in Coconut source)
+            place = _coconut_match_set_name_place  #68 (line in Coconut source)
+            left = _coconut_match_set_name_left  #68 (line in Coconut source)
+        if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #68 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def next_run((place, left)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #68 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #68 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def next_run((place, left)):', _coconut_match_args, _coconut_match_kwargs)  #68 (line in Coconut source)
 
 
-    runs = list(unfold(next_run, (at, bytes(4), 0, width)))  #87 (line in Coconut source)
-    return (b"".join((run for run, _ in runs)), runs[-1][1])  #88 (line in Coconut source)
+        if left <= 0:  #70 (line in Coconut source)
+            return None  #71 (line in Coconut source)
+        code = take_bytes(contents, place, 1)[0]  #72 (line in Coconut source)
+        if code > 128:  #73 (line in Coconut source)
+            return (  #74 (line in Coconut source)
+                (take_bytes(contents, place + 1, 1) * (code & 127), place + 2),  #75 (line in Coconut source)
+                (place + 2, left - (code & 127)))  #76 (line in Coconut source)
+        after = place + 1 + code  #78 (line in Coconut source)
+        return (  #79 (line in Coconut source)
+            (take_bytes(contents, place + 1, code), after),  #80 (line in Coconut source)
+            (after, left - code if code else 0))  #81 (line in Coconut source)
+
+    if TYPE_CHECKING:  #68 (line in Coconut source)
+        @_coconut_match_signature(next_run)  # type: ignore  #68 (line in Coconut source)
+        def next_run(_coconut_match_arg_0: _coconut.typing.Any, /): ...  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_old_line)  #75 (line in Coconut source)
+    runs = list(unfold(next_run, (at + 4, 4 * width)))  #84 (line in Coconut source)
+    whole = b"".join((run for run, _ in runs))  #85 (line in Coconut source)
+    if len(whole) != 4 * width:  #86 (line in Coconut source)
+        raise ImageError("Out of bound HDR scanline")  #87 (line in Coconut source)
+    return (  #88 (line in Coconut source)
+        interleaved((whole[i * width:(i + 1) * width] for i in range(4))), runs[-1][1])  #89 (line in Coconut source)
 
 
-@_coconut_tco  #91 (line in Coconut source)
-def decodeHDR(contents: bytes) -> Either[str, Image[PixelRGBF]]:  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line)  #60 (line in Coconut source)
+
+
+def _old_line(contents: bytes, at: int, width: int) -> (_coconut.typing.Tuple[bytes, int]):  #93 (line in Coconut source)
+    """A row whose pixels are together, where (1, 1, 1, n) means n more of the pixel before it."""  #94 (line in Coconut source)
+
+    @_coconut_match_params('1 _coconut_match_arg_0')  #96 (line in Coconut source)
+    def next_run(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #96 (line in Coconut source)
+        _coconut_match_check_2 = False  #96 (line in Coconut source)
+        if TYPE_CHECKING:  #96 (line in Coconut source)
+            _coconut_match_set_name_place = _coconut_sentinel  #96 (line in Coconut source)
+            _coconut_match_set_name_before = _coconut_sentinel  #96 (line in Coconut source)
+            _coconut_match_set_name_shift = _coconut_sentinel  #96 (line in Coconut source)
+            _coconut_match_set_name_left = _coconut_sentinel  #96 (line in Coconut source)
+            place = _coconut_sentinel  #96 (line in Coconut source)
+            before = _coconut_sentinel  #96 (line in Coconut source)
+            shift = _coconut_sentinel  #96 (line in Coconut source)
+            left = _coconut_sentinel  #96 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #96 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #96 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #96 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_args[0]  #96 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 4):  #96 (line in Coconut source)
+                _coconut_match_set_name_place = _coconut_match_temp_2[0]  #96 (line in Coconut source)
+                _coconut_match_set_name_before = _coconut_match_temp_2[1]  #96 (line in Coconut source)
+                _coconut_match_set_name_shift = _coconut_match_temp_2[2]  #96 (line in Coconut source)
+                _coconut_match_set_name_left = _coconut_match_temp_2[3]  #96 (line in Coconut source)
+                if not _coconut_match_kwargs:  #96 (line in Coconut source)
+                    _coconut_match_check_2 = True  #96 (line in Coconut source)
+        if _coconut_match_check_2:  #96 (line in Coconut source)
+            place = _coconut_match_set_name_place  #96 (line in Coconut source)
+            before = _coconut_match_set_name_before  #96 (line in Coconut source)
+            shift = _coconut_match_set_name_shift  #96 (line in Coconut source)
+            left = _coconut_match_set_name_left  #96 (line in Coconut source)
+        if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #96 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def next_run((place, before, shift, left)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #96 (line in Coconut source)
+        if _coconut_match_check_2 is False:  #96 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def next_run((place, before, shift, left)):', _coconut_match_args, _coconut_match_kwargs)  #96 (line in Coconut source)
+
+        if left <= 0:  #97 (line in Coconut source)
+            return None  #98 (line in Coconut source)
+        pixel = take_bytes(contents, place, 4)  #99 (line in Coconut source)
+        if pixel[:3] != b"\x01\x01\x01":  #100 (line in Coconut source)
+            return ((pixel, place + 4), (place + 4, pixel, 0, left - 1))  #101 (line in Coconut source)
+        times = pixel[3] << shift  #102 (line in Coconut source)
+        return (  #103 (line in Coconut source)
+            (before * min(times, left), place + 4),  #104 (line in Coconut source)
+            (place + 4, before, shift + 8, left - times))  #105 (line in Coconut source)
+
+    if TYPE_CHECKING:  #96 (line in Coconut source)
+        @_coconut_match_signature(next_run)  # type: ignore  #96 (line in Coconut source)
+        def next_run(_coconut_match_arg_0: _coconut.typing.Any, /): ...  #96 (line in Coconut source)
+
+
+    runs = list(unfold(next_run, (at, bytes(4), 0, width)))  #108 (line in Coconut source)
+    return (b"".join((run for run, _ in runs)), runs[-1][1])  #109 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_old_line)  #93 (line in Coconut source)
+
+
+@_coconut_tco  #112 (line in Coconut source)
+def decodeHDR(contents: bytes) -> Either[str, Image[PixelRGBF]]:  #112 (line in Coconut source)
     """
     decodeHDR :: ByteString -> Either String DynamicImage
-    """  #94 (line in Coconut source)
-    return _coconut_tail_call_of(decodeHDRWithMetadata(contents).__fmap__)(_coconut.operator.itemgetter((0)))  #95 (line in Coconut source)
+    """  #115 (line in Coconut source)
+    return _coconut_tail_call_of(decodeHDRWithMetadata(contents).__fmap__)(_coconut.operator.itemgetter((0)))  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeHDR)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeHDR)  #112 (line in Coconut source)
 
 
-@_coconut_tco  #98 (line in Coconut source)
-def decodeHDRWithMetadata(contents: bytes) -> Either[str, (_coconut.typing.Tuple[Image[PixelRGBF], Metadatas])]:  #98 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
+def decodeHDRWithMetadata(contents: bytes) -> Either[str, (_coconut.typing.Tuple[Image[PixelRGBF], Metadatas])]:  #119 (line in Coconut source)
     """
     decodeHDRWithMetadata :: ByteString -> Either String (DynamicImage, Metadatas)
-    """  #101 (line in Coconut source)
-    return _coconut_tail_call_of(decoding)(_decode, contents)  #102 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return _coconut_tail_call_of(decoding)(_decode, contents)  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeHDRWithMetadata)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeHDRWithMetadata)  #119 (line in Coconut source)
 
 
-def _header(img: Image[PixelRGBF]) -> bytes:  #105 (line in Coconut source)
-    if img.pixelType is not PixelRGBF:  #106 (line in Coconut source)
-        raise TypeError(f"HDR files can't have {img.pixelType.__name__}s (convertImage changes their type)")  #107 (line in Coconut source)
-    return b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y %d +X %d\n" % (img.imageHeight, img.imageWidth)  #108 (line in Coconut source)
+def _header(img: Image[PixelRGBF]) -> bytes:  #126 (line in Coconut source)
+    if img.pixelType is not PixelRGBF:  #127 (line in Coconut source)
+        raise TypeError(  #128 (line in Coconut source)
+            f"HDR files can't have {img.pixelType.__name__}s (convertImage changes their type)")  #129 (line in Coconut source)
+    return b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y %d +X %d\n" % (  #131 (line in Coconut source)
+        img.imageHeight, img.imageWidth)  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_header)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_header)  #126 (line in Coconut source)
 
 
-def _packed(img: Image[PixelRGBF]) -> bytes:  #111 (line in Coconut source)
-    """The four bytes of each pixel."""  #112 (line in Coconut source)
+def _packed(img: Image[PixelRGBF]) -> bytes:  #136 (line in Coconut source)
+    """The four bytes of each pixel."""  #137 (line in Coconut source)
 
-    def packed(r: float, g: float, b: float) -> (_coconut.typing.Tuple[int, int, int, int]):  #114 (line in Coconut source)
-        most = max(r, g, b)  #115 (line in Coconut source)
-        if most <= 1e-32:  #116 (line in Coconut source)
-            return (0, 0, 0, 0)  #117 (line in Coconut source)
-        part, exponent = frexp(most)  #118 (line in Coconut source)
-        scale = part * 256 / most  #119 (line in Coconut source)
-        return (int(max(0, r) * scale), int(max(0, g) * scale), int(max(0, b) * scale), exponent + 128)  #120 (line in Coconut source)
+    def packed(r: float, g: float, b: float) -> (_coconut.typing.Tuple[int, int, int, int]):  #139 (line in Coconut source)
+        most = max(r, g, b)  #140 (line in Coconut source)
+        if most <= 1e-32:  #141 (line in Coconut source)
+            return (0, 0, 0, 0)  #142 (line in Coconut source)
+        part, exponent = frexp(most)  #143 (line in Coconut source)
+        scale = part * 256 / most  #144 (line in Coconut source)
+        return (  #145 (line in Coconut source)
+            int(max(0, r) * scale),  #146 (line in Coconut source)
+            int(max(0, g) * scale),  #147 (line in Coconut source)
+            int(max(0, b) * scale),  #148 (line in Coconut source)
+            exponent + 128)  #149 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(packed, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "int": lambda: int})  #114 (line in Coconut source)
-
-
-    return bytes(flatten(map(packed, img.imageData[0::3], img.imageData[1::3], img.imageData[2::3])))  #122 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_packed)  #111 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(packed, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "int": lambda: int})  #139 (line in Coconut source)
 
 
-@_coconut_tco  #125 (line in Coconut source)
-def encodeHDR(img: Image[PixelRGBF]) -> bytes:  #125 (line in Coconut source)
+    return bytes(  #152 (line in Coconut source)
+        flatten(  #153 (line in Coconut source)
+            map(packed, img.imageData[0::3], img.imageData[1::3], img.imageData[2::3])))  #154 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_packed)  #136 (line in Coconut source)
+
+
+@_coconut_tco  #159 (line in Coconut source)
+def encodeHDR(img: Image[PixelRGBF]) -> bytes:  #159 (line in Coconut source)
     """
     encodeHDR :: Image PixelRGBF -> ByteString
-    """  #128 (line in Coconut source)
-    return _coconut_tail_call_of(encodeRawHDR)(img)  #129 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    return _coconut_tail_call_of(encodeRawHDR)(img)  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeHDR)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeHDR)  #159 (line in Coconut source)
 
 
-def encodeRawHDR(img: Image[PixelRGBF]) -> bytes:  #132 (line in Coconut source)
+def encodeRawHDR(img: Image[PixelRGBF]) -> bytes:  #166 (line in Coconut source)
     """
     encodeRawHDR :: Image PixelRGBF -> ByteString
-    """  #135 (line in Coconut source)
-    return _header(img) + _packed(img)  #136 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    return _header(img) + _packed(img)  #170 (line in Coconut source)
 
 
 # at least four of the same byte, or bytes that aren't the start of that many
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeRawHDR)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeRawHDR)  #166 (line in Coconut source)
 
 
-_RUNS = re.compile(br"(.)\1{3,126}|(?:(?!(.)\2{3}).){1,127}", re.DOTALL)  #140 (line in Coconut source)
+_RUNS = re.compile(br"(.)\1{3,126}|(?:(?!(.)\2{3}).){1,127}", re.DOTALL)  #174 (line in Coconut source)
 
 
-@_coconut_tco  #143 (line in Coconut source)
-def encodeRLENewStyleHDR(img: Image[PixelRGBF]) -> bytes:  #143 (line in Coconut source)
+@_coconut_tco  #177 (line in Coconut source)
+def encodeRLENewStyleHDR(img: Image[PixelRGBF]) -> bytes:  #177 (line in Coconut source)
     """
     encodeRLENewStyleHDR :: Image PixelRGBF -> ByteString
     -- compressed
-    """  #147 (line in Coconut source)
-    width = img.imageWidth  #148 (line in Coconut source)
-    if not 8 <= width < 32768:  #149 (line in Coconut source)
-        return _coconut_tail_call_of(encodeRawHDR)(img)  #150 (line in Coconut source)
-    pixels = _packed(img)  #151 (line in Coconut source)
+    """  #181 (line in Coconut source)
+    width = img.imageWidth  #182 (line in Coconut source)
+    if not 8 <= width < 32768:  #183 (line in Coconut source)
+        return _coconut_tail_call_of(encodeRawHDR)(img)  #184 (line in Coconut source)
+    pixels = _packed(img)  #185 (line in Coconut source)
 
-    def squeezed(run: T.Match[bytes]) -> bytes:  #153 (line in Coconut source)
-        return bytes([128 | len(run[0]), run[0][0]]) if run[1] is not None else bytes([len(run[0]),]) + run[0]  #154 (line in Coconut source)
+    def squeezed(run: T.Match[bytes]) -> bytes:  #187 (line in Coconut source)
+        return (  #188 (line in Coconut source)
+            bytes([128 | len(run[0]), run[0][0]])  #189 (line in Coconut source)
+            if run[1] is not None  #190 (line in Coconut source)
+            else bytes([len(run[0]),]) + run[0])  #191 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(squeezed, None, lambda: {"T": lambda: T, "bytes": lambda: bytes})  #153 (line in Coconut source)
-
-
-    def line(y: int) -> bytes:  #156 (line in Coconut source)
-        inside = pixels[y * width * 4:(y + 1) * width * 4]  #157 (line in Coconut source)
-        return b"\x02\x02" + width.to_bytes(2, "big") + b"".join((_RUNS.sub(squeezed, inside[i::4]) for i in range(4)))  #158 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(line, None, lambda: {"int": lambda: int, "bytes": lambda: bytes})  #156 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(squeezed, None, lambda: {"T": lambda: T, "bytes": lambda: bytes})  #187 (line in Coconut source)
 
 
-    return _header(img) + b"".join(map(line, range(img.imageHeight)))  #160 (line in Coconut source)
+    def line(y: int) -> bytes:  #194 (line in Coconut source)
+        inside = pixels[y * width * 4:(y + 1) * width * 4]  #195 (line in Coconut source)
+        return (  #196 (line in Coconut source)
+            b"\x02\x02"  #197 (line in Coconut source)
+            + width.to_bytes(2, "big")  #198 (line in Coconut source)
+            + b"".join((_RUNS.sub(squeezed, inside[i::4]) for i in range(4))))  #199 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(line, None, lambda: {"int": lambda: int, "bytes": lambda: bytes})  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeRLENewStyleHDR)  #143 (line in Coconut source)
+    return _header(img) + b"".join(map(line, range(img.imageHeight)))  #202 (line in Coconut source)
 
 
-@_coconut_tco  #163 (line in Coconut source)
-def writeHDR(path: str, img: Image[PixelRGBF]) -> IO[Unit]:  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeRLENewStyleHDR)  #177 (line in Coconut source)
+
+
+@_coconut_tco  #205 (line in Coconut source)
+def writeHDR(path: str, img: Image[PixelRGBF]) -> IO[Unit]:  #205 (line in Coconut source)
     """
     writeHDR :: FilePath -> Image PixelRGBF -> IO ()
-    """  #166 (line in Coconut source)
-    return _coconut_tail_call_of(writeFile)(path, encodeHDR(img))  #167 (line in Coconut source)
+    """  #208 (line in Coconut source)
+    return _coconut_tail_call_of(writeFile)(path, encodeHDR(img))  #209 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeHDR)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeHDR)  #205 (line in Coconut source)
 
 
-@_coconut_tco  #170 (line in Coconut source)
-def writeRLENewStyleHDR(path: str, img: Image[PixelRGBF]) -> IO[Unit]:  #170 (line in Coconut source)
+@_coconut_tco  #212 (line in Coconut source)
+def writeRLENewStyleHDR(path: str, img: Image[PixelRGBF]) -> IO[Unit]:  #212 (line in Coconut source)
     """
     writeRLENewStyleHDR :: FilePath -> Image PixelRGBF -> IO ()
-    """  #173 (line in Coconut source)
-    return _coconut_tail_call_of(writeFile)(path, encodeRLENewStyleHDR(img))  #174 (line in Coconut source)
+    """  #215 (line in Coconut source)
+    return _coconut_tail_call_of(writeFile)(path, encodeRLENewStyleHDR(img))  #216 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeRLENewStyleHDR)  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeRLENewStyleHDR)  #212 (line in Coconut source)
 
 
-__all__ = [  #177 (line in Coconut source)
-    "decodeHDR",  #178 (line in Coconut source)
-    "decodeHDRWithMetadata",  #179 (line in Coconut source)
-    "encodeHDR",  #180 (line in Coconut source)
-    "encodeRawHDR",  #181 (line in Coconut source)
-    "encodeRLENewStyleHDR",  #182 (line in Coconut source)
-    "writeHDR",  #183 (line in Coconut source)
-    "writeRLENewStyleHDR"]  #184 (line in Coconut source)
+__all__ = [  #219 (line in Coconut source)
+    "decodeHDR",  #220 (line in Coconut source)
+    "decodeHDRWithMetadata",  #221 (line in Coconut source)
+    "encodeHDR",  #222 (line in Coconut source)
+    "encodeRawHDR",  #223 (line in Coconut source)
+    "encodeRLENewStyleHDR",  #224 (line in Coconut source)
+    "writeHDR",  #225 (line in Coconut source)
+    "writeRLENewStyleHDR"]  #226 (line in Coconut source)

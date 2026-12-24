@@ -36,7 +36,8 @@ def _drawn(globalUnit: float, normalUnit: float, d: QDiagram) -> RTree:
     case def drawn_leaf:
         type(done: DownAnnots, x: T.Any) -> RTree
         case(done, DelayedLeaf(make)) = Node(
-            REmpty(), [_drawn(globalUnit, normalUnit, make(_down(done), globalUnit, normalUnit))]
+            REmpty(),
+            [_drawn(globalUnit, normalUnit, make(_down(done), globalUnit, normalUnit))],
         )
         case(done, prim) = Node(RPrim(transform(_down(done).transformation, prim)), [])
 

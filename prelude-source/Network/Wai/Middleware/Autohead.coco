@@ -14,10 +14,16 @@ from prelude.Network.Wai import (
 from prelude.Data.ByteString.Builder import byteString
 
 
-def _autohead(app: Application, req: Request, respond: Response -> IO[ResponseReceived]) -> IO[ResponseReceived] =
+def _autohead(
+    app: Application,
+    req: Request,
+    respond: Response -> IO[ResponseReceived],
+) -> IO[ResponseReceived] =
     app(req, respond) if req.requestMethod != b"HEAD" else app(
         req._replace(requestMethod=b"GET"),
-        res => respond(responseBuilder(responseStatus(res), responseHeaders(res), byteString(b""))),
+        res => respond(
+            responseBuilder(responseStatus(res), responseHeaders(res), byteString(b""))
+        ),
     )
 
 

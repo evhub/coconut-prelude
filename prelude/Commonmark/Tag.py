@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfd3cc335
+# __coconut_hash__ = 0x2e76ba7d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Commonmark/Tag.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -104,344 +104,352 @@ from prelude.Commonmark.TokParsers import symbol  #10 (line in Coconut source)
 from prelude.Commonmark.TokParsers import takeWhileTok  #10 (line in Coconut source)
 from prelude.Commonmark.TokParsers import whitespace  #10 (line in Coconut source)
 from prelude.Commonmark.TokParsers import withRaw  #10 (line in Coconut source)
-from prelude.Text.Parsec import Parsec  #11 (line in Coconut source)
-from prelude.Text.Parsec import lazy  #11 (line in Coconut source)
-from prelude.Text.Parsec import SourcePos  #11 (line in Coconut source)
-from prelude.Text.Parsec import choice  #11 (line in Coconut source)
-from prelude.Text.Parsec import getPosition  #11 (line in Coconut source)
-from prelude.Text.Parsec import many  #11 (line in Coconut source)
-from prelude.Text.Parsec import optional  #11 (line in Coconut source)
-from prelude.Text.Parsec import try_  #11 (line in Coconut source)
+from prelude.Text.Parsec import Parsec  #18 (line in Coconut source)
+from prelude.Text.Parsec import lazy  #18 (line in Coconut source)
+from prelude.Text.Parsec import SourcePos  #18 (line in Coconut source)
+from prelude.Text.Parsec import choice  #18 (line in Coconut source)
+from prelude.Text.Parsec import getPosition  #18 (line in Coconut source)
+from prelude.Text.Parsec import many  #18 (line in Coconut source)
+from prelude.Text.Parsec import optional  #18 (line in Coconut source)
+from prelude.Text.Parsec import try_  #18 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #14 (line in Coconut source)
-    _Toks = _coconut.TypeAliasType("_Toks", 'T.List[Tok]')  # type: _coconut.typing.TypeAlias  #14 (line in Coconut source)
-else:  #14 (line in Coconut source)
-    _Toks = _coconut_type_alias('_Toks', 'T.List[Tok]', _coconut.globals())  #14 (line in Coconut source)
+if TYPE_CHECKING:  #30 (line in Coconut source)
+    _Toks = _coconut.TypeAliasType("_Toks", 'T.List[Tok]')  # type: _coconut.typing.TypeAlias  #30 (line in Coconut source)
+else:  #30 (line in Coconut source)
+    _Toks = _coconut_type_alias('_Toks', 'T.List[Tok]', _coconut.globals())  #30 (line in Coconut source)
 
 
 
-class Enders(_coconut.typing.NamedTuple("Enders", [("comment", '_coconut.typing.Optional[SourcePos]'), ("processing", '_coconut.typing.Optional[SourcePos]'), ("declaration", '_coconut.typing.Optional[SourcePos]'), ("cdata", '_coconut.typing.Optional[SourcePos]')])):  #17 (line in Coconut source)
+class Enders(_coconut.typing.NamedTuple("Enders", [("comment", '_coconut.typing.Optional[SourcePos]'), ("processing", '_coconut.typing.Optional[SourcePos]'), ("declaration", '_coconut.typing.Optional[SourcePos]'), ("cdata", '_coconut.typing.Optional[SourcePos]')])):  #33 (line in Coconut source)
     """
     data Enders
     -- where the last "-->", "?>", ">", and "]]>" of some tokens are, so that
     --  something which can't end isn't looked through to find that out, again
     --  and again. (Haskell's remembers how far it looked instead)
-    """  #23 (line in Coconut source)
+    """  #44 (line in Coconut source)
 
 
-    __slots__ = ()  #17 (line in Coconut source)
-    _coconut_is_data = True  #17 (line in Coconut source)
-    __match_args__ = ('comment', 'processing', 'declaration', 'cdata')  #17 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #17 (line in Coconut source)
-    def __eq__(self, other):  #17 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
-    def __hash__(self):  #17 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #17 (line in Coconut source)
-    if not TYPE_CHECKING:  #17 (line in Coconut source)
-        comment: _coconut.typing.Optional[SourcePos]  #17 (line in Coconut source)
-        processing: _coconut.typing.Optional[SourcePos]  #17 (line in Coconut source)
-        declaration: _coconut.typing.Optional[SourcePos]  #17 (line in Coconut source)
-        cdata: _coconut.typing.Optional[SourcePos]  #17 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #17 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (comment, processing, declaration, cdata,) = _coconut.data_field_getters(4)  #17 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('comment', 'processing', 'declaration', 'cdata'))  #17 (line in Coconut source)
+    __slots__ = ()  #33 (line in Coconut source)
+    _coconut_is_data = True  #33 (line in Coconut source)
+    __match_args__ = ('comment', 'processing', 'declaration', 'cdata')  #33 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #33 (line in Coconut source)
+    def __eq__(self, other):  #33 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #33 (line in Coconut source)
+    def __hash__(self):  #33 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #33 (line in Coconut source)
+    if not TYPE_CHECKING:  #33 (line in Coconut source)
+        comment: _coconut.typing.Optional[SourcePos]  #33 (line in Coconut source)
+        processing: _coconut.typing.Optional[SourcePos]  #33 (line in Coconut source)
+        declaration: _coconut.typing.Optional[SourcePos]  #33 (line in Coconut source)
+        cdata: _coconut.typing.Optional[SourcePos]  #33 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #33 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #33 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #33 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #33 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #33 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (comment, processing, declaration, cdata,) = _coconut.data_field_getters(4)  #33 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('comment', 'processing', 'declaration', 'cdata'))  #33 (line in Coconut source)
 
-def endersOf(toks: _coconut.typing.Sequence[Tok]) -> Enders:  #26 (line in Coconut source)
-    """Where the last of each thing that ends a tag is."""  #27 (line in Coconut source)
-    texts = list(map(((lambda _coconut_obj: _coconut_obj.tokContents) if TYPE_CHECKING else _coconut.operator.attrgetter("tokContents")), toks))  #28 (line in Coconut source)
+def endersOf(toks: _coconut.typing.Sequence[Tok]) -> Enders:  #47 (line in Coconut source)
+    """Where the last of each thing that ends a tag is."""  #48 (line in Coconut source)
+    texts = list(map(((lambda _coconut_obj: _coconut_obj.tokContents) if TYPE_CHECKING else _coconut.operator.attrgetter("tokContents")), toks))  #49 (line in Coconut source)
 
-    def last(*ending: str) -> _coconut.typing.Optional[SourcePos]:  #30 (line in Coconut source)
-        return next((  #31 (line in Coconut source)
-                toks[i].tokPos  #33 (line in Coconut source)
-                for i in range(len(toks) - len(ending), -1, -1)  #34 (line in Coconut source)
-                if texts[i] == ending[0] and texts[i:i + len(ending)] == list(ending)),  #35 (line in Coconut source)
-            None)  #37 (line in Coconut source)
+    def last(*ending: str) -> _coconut.typing.Optional[SourcePos]:  #51 (line in Coconut source)
+        return next((  #52 (line in Coconut source)
+                toks[i].tokPos  #54 (line in Coconut source)
+                for i in range(len(toks) - len(ending), -1, -1)  #55 (line in Coconut source)
+                if texts[i] == ending[0] and texts[i:i + len(ending)] == list(ending)),  #56 (line in Coconut source)
+            None)  #58 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(last, None, lambda: {"str": lambda: str, "_coconut": lambda: _coconut, "SourcePos": lambda: SourcePos})  #30 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(last, None, lambda: {"str": lambda: str, "_coconut": lambda: _coconut, "SourcePos": lambda: SourcePos})  #51 (line in Coconut source)
 
 
-    return Enders(last("-", "-", ">"), last("?", ">"), last(">"), last("]", "]", ">"))  #40 (line in Coconut source)
+    return Enders(last("-", "-", ">"), last("?", ">"), last(">"), last("]", "]", ">"))  #61 (line in Coconut source)
 
 
 #: defaultEnders :: Enders
 #: -- for no tokens
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(endersOf)  #26 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(endersOf)  #47 (line in Coconut source)
 
 
-defaultEnders = Enders(None, None, None, None)  #45 (line in Coconut source)
+defaultEnders = Enders(None, None, None, None)  #66 (line in Coconut source)
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def _ends(found: _coconut.typing.Optional[SourcePos]) -> Parsec[T.Any]:  #48 (line in Coconut source)
-    """Whether what ends a tag is still to come."""  #49 (line in Coconut source)
-    return _coconut_tail_call_of(getPosition.__bind__)(lambda pos: guard_(found is not None and not posLT(found, pos)))  #50 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def _ends(found: _coconut.typing.Optional[SourcePos]) -> Parsec[T.Any]:  #69 (line in Coconut source)
+    """Whether what ends a tag is still to come."""  #70 (line in Coconut source)
+    return _coconut_tail_call_of(getPosition.__bind__)(lambda pos: guard_(found is not None and not posLT(found, pos)))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ends)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ends)  #69 (line in Coconut source)
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def _raw(p: Parsec[T.Any]) -> Parsec[_Toks]:  #53 (line in Coconut source)
-    return _coconut_tail_call_of(try_)(withRaw(p).__fmap__(_coconut.operator.itemgetter((1))))  #53 (line in Coconut source)
+@_coconut_tco  #74 (line in Coconut source)
+def _raw(p: Parsec[T.Any]) -> Parsec[_Toks]:  #74 (line in Coconut source)
+    return _coconut_tail_call_of(try_)(withRaw(p).__fmap__(_coconut.operator.itemgetter((1))))  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raw)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raw)  #74 (line in Coconut source)
 
 
-@_coconut_tco  #56 (line in Coconut source)
-def _is_name(word: str) -> bool:  #56 (line in Coconut source)
-    if TYPE_CHECKING:  #56 (line in Coconut source)
-        return word.isascii() and word[:1].isalpha()  #56 (line in Coconut source)
-    else:  #56 (line in Coconut source)
-        _coconut_tail_operand_0 = word.isascii()  #56 (line in Coconut source)
-        if not _coconut_tail_operand_0:  #56 (line in Coconut source)
-            return _coconut_tail_operand_0  #56 (line in Coconut source)
-        return _coconut_tail_call_of(word[:1].isalpha)()  #56 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_name)  #56 (line in Coconut source)
-
-
-@lazy  #59 (line in Coconut source)
-@do  #60 (line in Coconut source)
-async def _tag_name() -> Parsec[T.Any]:  #61 (line in Coconut source)
-    await satisfyWord(_is_name)  #62 (line in Coconut source)
-    return many(symbol("-").__alt__(satisfyWord(str.isascii)))  #63 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def _is_name(word: str) -> bool:  #77 (line in Coconut source)
+    if TYPE_CHECKING:  #77 (line in Coconut source)
+        return word.isascii() and word[:1].isalpha()  #77 (line in Coconut source)
+    else:  #77 (line in Coconut source)
+        _coconut_tail_operand_0 = word.isascii()  #77 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #77 (line in Coconut source)
+            return _coconut_tail_operand_0  #77 (line in Coconut source)
+        return _coconut_tail_call_of(word[:1].isalpha)()  #77 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tag_name)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_name)  #77 (line in Coconut source)
 
 
-@lazy  #66 (line in Coconut source)
-@do  #67 (line in Coconut source)
-async def _attribute_name() -> Parsec[T.Any]:  #68 (line in Coconut source)
-    await choice([satisfyWord(_is_name), symbol("_"), symbol(":")])  #69 (line in Coconut source)
-    return many(choice([satisfyWord(str.isascii), symbol("_"), symbol("-"), symbol("."), symbol(":")]))  #70 (line in Coconut source)
+@lazy  #80 (line in Coconut source)
+@do  #81 (line in Coconut source)
+async def _tag_name() -> Parsec[T.Any]:  #82 (line in Coconut source)
+    await satisfyWord(_is_name)  #83 (line in Coconut source)
+    return many(symbol("-").__alt__(satisfyWord(str.isascii)))  #84 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tag_name)  #80 (line in Coconut source)
+
+
+@lazy  #87 (line in Coconut source)
+@do  #88 (line in Coconut source)
+async def _attribute_name() -> Parsec[T.Any]:  #89 (line in Coconut source)
+    await choice([satisfyWord(_is_name), symbol("_"), symbol(":")])  #90 (line in Coconut source)
+    return many(  #91 (line in Coconut source)
+        choice([  #92 (line in Coconut source)
+                satisfyWord(str.isascii),  #94 (line in Coconut source)
+                symbol("_"),  #95 (line in Coconut source)
+                symbol("-"),  #96 (line in Coconut source)
+                symbol("."),  #97 (line in Coconut source)
+                symbol(":")]))  #98 (line in Coconut source)
 
 
 #: htmlAttributeName :: ParsecT [Tok] s m [Tok]
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attribute_name)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attribute_name)  #87 (line in Coconut source)
 
 
-htmlAttributeName: Parsec[_Toks] = _raw(_attribute_name)  #74 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #74 (line in Coconut source)
+htmlAttributeName: Parsec[_Toks] = _raw(_attribute_name)  #105 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #105 (line in Coconut source)
 
 
-@_coconut_tco  #77 (line in Coconut source)
-def _quoted(quote: str) -> Parsec[_Toks]:  #77 (line in Coconut source)
-    @do  #78 (line in Coconut source)
-    async def value() -> Parsec[T.Any]:  #79 (line in Coconut source)
-        await symbol(quote)  #80 (line in Coconut source)
-        await takeWhileTok(lambda tok: tok.tokContents != quote)  #81 (line in Coconut source)
-        return symbol(quote)  #82 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def _quoted(quote: str) -> Parsec[_Toks]:  #108 (line in Coconut source)
+    @do  #109 (line in Coconut source)
+    async def value() -> Parsec[T.Any]:  #110 (line in Coconut source)
+        await symbol(quote)  #111 (line in Coconut source)
+        await takeWhileTok(lambda tok: tok.tokContents != quote)  #112 (line in Coconut source)
+        return symbol(quote)  #113 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(value, None, lambda: {"Parsec": lambda: Parsec, "T": lambda: T})  #78 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(value, None, lambda: {"Parsec": lambda: Parsec, "T": lambda: T})  #109 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_raw)(value())  #84 (line in Coconut source)
+    return _coconut_tail_call_of(_raw)(value())  #115 (line in Coconut source)
 
 
 #: htmlDoubleQuotedAttributeValue :: ParsecT [Tok] s m [Tok]
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quoted)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quoted)  #108 (line in Coconut source)
 
 
-htmlDoubleQuotedAttributeValue: Parsec[_Toks] = _quoted('"')  #88 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #88 (line in Coconut source)
+htmlDoubleQuotedAttributeValue: Parsec[_Toks] = _quoted('"')  #119 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #119 (line in Coconut source)
 
 
-def _unquoted(tok: Tok) -> bool:  #91 (line in Coconut source)
-    return not (isinstance)(tok.tokType, (Spaces, LineEnd)) and tok.tokContents not in ("<", ">", "=", "`", "'", '"')  #92 (line in Coconut source)
+def _unquoted(tok: Tok) -> bool:  #122 (line in Coconut source)
+    return not (isinstance)(tok.tokType, (Spaces, LineEnd)) and tok.tokContents not in (  #123 (line in Coconut source)
+        "<", ">", "=", "`", "'", '"')  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unquoted)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unquoted)  #122 (line in Coconut source)
 
 
-@lazy  #95 (line in Coconut source)
-@do  #96 (line in Coconut source)
-async def _some_unquoted() -> Parsec[_Toks]:  #97 (line in Coconut source)
-    toks = await takeWhileTok(_unquoted)  #98 (line in Coconut source)
-    await guard_(toks)  #99 (line in Coconut source)
-    return pure(toks)  #100 (line in Coconut source)
+@lazy  #128 (line in Coconut source)
+@do  #129 (line in Coconut source)
+async def _some_unquoted() -> Parsec[_Toks]:  #130 (line in Coconut source)
+    toks = await takeWhileTok(_unquoted)  #131 (line in Coconut source)
+    await guard_(toks)  #132 (line in Coconut source)
+    return pure(toks)  #133 (line in Coconut source)
 
 
 #: htmlAttributeValue :: ParsecT [Tok] s m [Tok]
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_some_unquoted)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_some_unquoted)  #128 (line in Coconut source)
 
 
-htmlAttributeValue: Parsec[_Toks] = choice([_some_unquoted, _quoted("'"), htmlDoubleQuotedAttributeValue])  #104 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #104 (line in Coconut source)
+htmlAttributeValue: Parsec[_Toks] = choice(  #137 (line in Coconut source)
+    [_some_unquoted, _quoted("'"), htmlDoubleQuotedAttributeValue])  #138 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #137 (line in Coconut source)
 
 
-@lazy  #107 (line in Coconut source)
-@do  #108 (line in Coconut source)
-async def _value_after_equals() -> Parsec[T.Any]:  #109 (line in Coconut source)
-    await optional(whitespace)  #110 (line in Coconut source)
-    await symbol("=")  #111 (line in Coconut source)
-    await optional(whitespace)  #112 (line in Coconut source)
-    return htmlAttributeValue  #113 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_value_after_equals)  #107 (line in Coconut source)
-
-
-@lazy  #116 (line in Coconut source)
-@do  #117 (line in Coconut source)
-async def _attribute() -> Parsec[T.Any]:  #118 (line in Coconut source)
-    await whitespace  #119 (line in Coconut source)
-    await htmlAttributeName  #120 (line in Coconut source)
-    return optional(try_(_value_after_equals))  #121 (line in Coconut source)
+@lazy  #142 (line in Coconut source)
+@do  #143 (line in Coconut source)
+async def _value_after_equals() -> Parsec[T.Any]:  #144 (line in Coconut source)
+    await optional(whitespace)  #145 (line in Coconut source)
+    await symbol("=")  #146 (line in Coconut source)
+    await optional(whitespace)  #147 (line in Coconut source)
+    return htmlAttributeValue  #148 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attribute)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_value_after_equals)  #142 (line in Coconut source)
 
 
-@lazy  #124 (line in Coconut source)
-@do  #125 (line in Coconut source)
-async def _open_tag() -> Parsec[T.Any]:  #126 (line in Coconut source)
-    await _tag_name  #127 (line in Coconut source)
-    await many(try_(_attribute))  #128 (line in Coconut source)
-    await optional(whitespace)  #129 (line in Coconut source)
-    await optional(symbol("/"))  #130 (line in Coconut source)
-    return symbol(">")  #131 (line in Coconut source)
+@lazy  #151 (line in Coconut source)
+@do  #152 (line in Coconut source)
+async def _attribute() -> Parsec[T.Any]:  #153 (line in Coconut source)
+    await whitespace  #154 (line in Coconut source)
+    await htmlAttributeName  #155 (line in Coconut source)
+    return optional(try_(_value_after_equals))  #156 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attribute)  #151 (line in Coconut source)
+
+
+@lazy  #159 (line in Coconut source)
+@do  #160 (line in Coconut source)
+async def _open_tag() -> Parsec[T.Any]:  #161 (line in Coconut source)
+    await _tag_name  #162 (line in Coconut source)
+    await many(try_(_attribute))  #163 (line in Coconut source)
+    await optional(whitespace)  #164 (line in Coconut source)
+    await optional(symbol("/"))  #165 (line in Coconut source)
+    return symbol(">")  #166 (line in Coconut source)
 
 
 #: htmlOpenTag :: ParsecT [Tok] s m [Tok]
 #: -- without its "<"
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_open_tag)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_open_tag)  #159 (line in Coconut source)
 
 
-htmlOpenTag: Parsec[_Toks] = _raw(_open_tag)  #136 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #136 (line in Coconut source)
+htmlOpenTag: Parsec[_Toks] = _raw(_open_tag)  #171 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #171 (line in Coconut source)
 
 
-@lazy  #139 (line in Coconut source)
-@do  #140 (line in Coconut source)
-async def _closing_tag() -> Parsec[T.Any]:  #141 (line in Coconut source)
-    await symbol("/")  #142 (line in Coconut source)
-    await _tag_name  #143 (line in Coconut source)
-    await optional(whitespace)  #144 (line in Coconut source)
-    return symbol(">")  #145 (line in Coconut source)
+@lazy  #174 (line in Coconut source)
+@do  #175 (line in Coconut source)
+async def _closing_tag() -> Parsec[T.Any]:  #176 (line in Coconut source)
+    await symbol("/")  #177 (line in Coconut source)
+    await _tag_name  #178 (line in Coconut source)
+    await optional(whitespace)  #179 (line in Coconut source)
+    return symbol(">")  #180 (line in Coconut source)
 
 
 #: htmlClosingTag :: ParsecT [Tok] s m [Tok]
 #: -- without its "<"
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_closing_tag)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_closing_tag)  #174 (line in Coconut source)
 
 
-htmlClosingTag: Parsec[_Toks] = _raw(_closing_tag)  #150 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #150 (line in Coconut source)
+htmlClosingTag: Parsec[_Toks] = _raw(_closing_tag)  #185 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #185 (line in Coconut source)
 
 
-def _word(text: str) -> Parsec[T.Any]:  #153 (line in Coconut source)
-    """Exactly these symbols."""  #154 (line in Coconut source)
-    return reduce(lambda p, q: p.__bind__(lambda _: q), map(symbol, text))  #155 (line in Coconut source)
+def _word(text: str) -> Parsec[T.Any]:  #188 (line in Coconut source)
+    """Exactly these symbols."""  #189 (line in Coconut source)
+    return reduce(lambda p, q: p.__bind__(lambda _: q), map(symbol, text))  #190 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_word)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_word)  #188 (line in Coconut source)
 
 
-@_coconut_tco  #158 (line in Coconut source)
-def _until(ending: str) -> Parsec[T.Any]:  #158 (line in Coconut source)
-    """Everything up to the first of these symbols, and that."""  #159 (line in Coconut source)
-    return _coconut_tail_call_of(try_(_word(ending)).__alt__)(  #160 (line in Coconut source)
-        takeWhileTok(lambda tok: tok.tokContents != ending[0]).__bind__(lambda toks: (  #161 (line in Coconut source)
-            _until(ending) if toks else symbol(ending[0]).__bind__(lambda _: _until(ending)))))  #162 (line in Coconut source)
+@_coconut_tco  #193 (line in Coconut source)
+def _until(ending: str) -> Parsec[T.Any]:  #193 (line in Coconut source)
+    """Everything up to the first of these symbols, and that."""  #194 (line in Coconut source)
+    return _coconut_tail_call_of(try_(_word(ending)).__alt__)(  #195 (line in Coconut source)
+        takeWhileTok(lambda tok: tok.tokContents != ending[0]).__bind__(lambda toks: (  #196 (line in Coconut source)
+            _until(ending) if toks else symbol(ending[0]).__bind__(lambda _: _until(ending)))))  #197 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_until)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_until)  #193 (line in Coconut source)
 
 
-@do  #167 (line in Coconut source)
-async def _comment(enders: Enders) -> Parsec[T.Any]:  #168 (line in Coconut source)
-    await _word("!--")  #169 (line in Coconut source)
-    return choice([  #170 (line in Coconut source)
-        symbol(">"),  #171 (line in Coconut source)
-        try_(_word("->")),  #172 (line in Coconut source)
-        _ends(enders.comment).__bind__(lambda _: _until("-->"))])  #173 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_comment)  #167 (line in Coconut source)
-
-
-@do  #177 (line in Coconut source)
-async def _processing(enders: Enders) -> Parsec[T.Any]:  #178 (line in Coconut source)
-    await symbol("?")  #179 (line in Coconut source)
-    await _ends(enders.processing)  #180 (line in Coconut source)
-    return _until("?>")  #181 (line in Coconut source)
+@do  #202 (line in Coconut source)
+async def _comment(enders: Enders) -> Parsec[T.Any]:  #203 (line in Coconut source)
+    await _word("!--")  #204 (line in Coconut source)
+    return choice([  #205 (line in Coconut source)
+        symbol(">"),  #206 (line in Coconut source)
+        try_(_word("->")),  #207 (line in Coconut source)
+        _ends(enders.comment).__bind__(lambda _: _until("-->"))])  #208 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_processing)  #177 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_comment)  #202 (line in Coconut source)
 
 
-@do  #184 (line in Coconut source)
-async def _declaration(enders: Enders) -> Parsec[T.Any]:  #185 (line in Coconut source)
-    await symbol("!")  #186 (line in Coconut source)
-    await _ends(enders.declaration)  #187 (line in Coconut source)
-    await satisfyWord(lambda name: name.isascii() and name.isalpha())  #188 (line in Coconut source)
-    await whitespace  #189 (line in Coconut source)
-    return _until(">")  #190 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_declaration)  #184 (line in Coconut source)
-
-
-@do  #193 (line in Coconut source)
-async def _cdata(enders: Enders) -> Parsec[T.Any]:  #194 (line in Coconut source)
-    await _word("![")  #195 (line in Coconut source)
-    await satisfyWord((_coconut_complex_partial(_coconut.operator.eq, {1: "CDATA"}, 2, ())))  #196 (line in Coconut source)
-    await symbol("[")  #197 (line in Coconut source)
-    await _ends(enders.cdata)  #198 (line in Coconut source)
-    return _until("]]>")  #199 (line in Coconut source)
+@do  #212 (line in Coconut source)
+async def _processing(enders: Enders) -> Parsec[T.Any]:  #213 (line in Coconut source)
+    await symbol("?")  #214 (line in Coconut source)
+    await _ends(enders.processing)  #215 (line in Coconut source)
+    return _until("?>")  #216 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cdata)  #193 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_processing)  #212 (line in Coconut source)
 
 
-@_coconut_tco  #202 (line in Coconut source)
-def htmlTag(enders: Enders) -> Parsec[_Toks]:  #202 (line in Coconut source)
+@do  #219 (line in Coconut source)
+async def _declaration(enders: Enders) -> Parsec[T.Any]:  #220 (line in Coconut source)
+    await symbol("!")  #221 (line in Coconut source)
+    await _ends(enders.declaration)  #222 (line in Coconut source)
+    await satisfyWord(lambda name: name.isascii() and name.isalpha())  #223 (line in Coconut source)
+    await whitespace  #224 (line in Coconut source)
+    return _until(">")  #225 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_declaration)  #219 (line in Coconut source)
+
+
+@do  #228 (line in Coconut source)
+async def _cdata(enders: Enders) -> Parsec[T.Any]:  #229 (line in Coconut source)
+    await _word("![")  #230 (line in Coconut source)
+    await satisfyWord((_coconut_complex_partial(_coconut.operator.eq, {1: "CDATA"}, 2, ())))  #231 (line in Coconut source)
+    await symbol("[")  #232 (line in Coconut source)
+    await _ends(enders.cdata)  #233 (line in Coconut source)
+    return _until("]]>")  #234 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cdata)  #228 (line in Coconut source)
+
+
+@_coconut_tco  #237 (line in Coconut source)
+def htmlTag(enders: Enders) -> Parsec[_Toks]:  #237 (line in Coconut source)
     """
     htmlTag :: ParsecT [Tok] s (StateT Enders m) [Tok]
     -- any tag, comment, processing instruction, declaration, or CDATA
     --  section, without its "<". It's given the endersOf the tokens
-    """  #207 (line in Coconut source)
-    return _coconut_tail_call_of(choice)([  #208 (line in Coconut source)
-        htmlOpenTag,  #209 (line in Coconut source)
-        htmlClosingTag,  #210 (line in Coconut source)
-        *map(lambda p: _raw(p(enders)), [_comment, _processing, _declaration, _cdata])])  #211 (line in Coconut source)
+    """  #242 (line in Coconut source)
+    return _coconut_tail_call_of(choice)([  #243 (line in Coconut source)
+        htmlOpenTag,  #244 (line in Coconut source)
+        htmlClosingTag,  #245 (line in Coconut source)
+        *map(lambda p: _raw(p(enders)), [_comment, _processing, _declaration, _cdata])])  #246 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(htmlTag)  #202 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(htmlTag)  #237 (line in Coconut source)
 
 
-__all__ = [  #215 (line in Coconut source)
-    "Enders",  #216 (line in Coconut source)
-    "endersOf",  #217 (line in Coconut source)
-    "defaultEnders",  #218 (line in Coconut source)
-    "htmlAttributeName",  #219 (line in Coconut source)
-    "htmlDoubleQuotedAttributeValue",  #220 (line in Coconut source)
-    "htmlAttributeValue",  #221 (line in Coconut source)
-    "htmlOpenTag",  #222 (line in Coconut source)
-    "htmlClosingTag",  #223 (line in Coconut source)
-    "htmlTag"]  #224 (line in Coconut source)
+__all__ = [  #250 (line in Coconut source)
+    "Enders",  #251 (line in Coconut source)
+    "endersOf",  #252 (line in Coconut source)
+    "defaultEnders",  #253 (line in Coconut source)
+    "htmlAttributeName",  #254 (line in Coconut source)
+    "htmlDoubleQuotedAttributeValue",  #255 (line in Coconut source)
+    "htmlAttributeValue",  #256 (line in Coconut source)
+    "htmlOpenTag",  #257 (line in Coconut source)
+    "htmlClosingTag",  #258 (line in Coconut source)
+    "htmlTag"]  #259 (line in Coconut source)

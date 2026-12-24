@@ -87,7 +87,9 @@ def descendM[A](func: A -> T.Any, x: A) -> T.Any =
     traverseOf(plate, func, x)
 
 
-def _pairs(stores: Store[T.Any, T.Any][]) -> T.List[T.Any] = [(s.position, s.accessor) for s in stores]
+def _pairs(stores: Store[T.Any, T.Any][]) -> T.List[T.Any] = [
+    (s.position, s.accessor) for s in stores
+]
 
 
 def contexts[A](x: A) -> T.List[(A; A -> A)] =
@@ -113,7 +115,9 @@ def holes[A](x: A) -> T.List[(A; A -> A)] =
 def _outermost(tp: T.Any) -> Traversal =
     """The outermost values of a type in a value, which might be the value itself."""
     plain$(_go) where:
-        def _go(k: T.Any -> T.Any, x: T.Any) -> T.Any = k(x) if _is_a(tp, x) else _inside(tp, k, x)
+        def _go(k: T.Any -> T.Any, x: T.Any) -> T.Any = (
+            k(x) if _is_a(tp, x) else _inside(tp, k, x)
+        )
 
 
 case def _plate_in:

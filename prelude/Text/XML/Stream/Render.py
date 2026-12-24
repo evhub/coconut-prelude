@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2986f28e
+# __coconut_hash__ = 0x919d5dc2
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Text/XML/Stream/Render.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -227,81 +227,86 @@ class Attributes(_coconut.typing.NamedTuple("Attributes", [("attributes", '_Attr
         __reduce__ = _coconut_data_reduce  #85 (line in Coconut source)
 
     def __mappend__(self, other: Attributes) -> Attributes:  #90 (line in Coconut source)
-        return Attributes((*self.attributes, *other.attributes))  #90 (line in Coconut source)
+        return Attributes(  #90 (line in Coconut source)
+            (*self.attributes, *other.attributes))  #91 (line in Coconut source)
 
 
-    @staticmethod  #92 (line in Coconut source)
-    def __mempty__() -> Attributes:  #93 (line in Coconut source)
-        return noAttributes  #93 (line in Coconut source)
+    @staticmethod  #94 (line in Coconut source)
+    def __mempty__() -> Attributes:  #95 (line in Coconut source)
+        return noAttributes  #95 (line in Coconut source)
 
 
 #: mempty :: Attributes
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('attributes',))  #93 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('attributes',))  #95 (line in Coconut source)
 
-noAttributes: Attributes = Attributes(())  #97 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #97 (line in Coconut source)
+noAttributes: Attributes = Attributes(())  #99 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #99 (line in Coconut source)
 
 
-@_coconut_tco  #100 (line in Coconut source)
-def tag(  #100 (line in Coconut source)
-    name: _coconut.typing.Union[Name, str], attributes: Attributes, inside: ConduitT[T.Any, Event, T.Any]  #101 (line in Coconut source)
-    ) -> ConduitT[T.Any, Event, Unit]:  #102 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
+def tag(  #102 (line in Coconut source)
+    name: _coconut.typing.Union[Name, str],  #103 (line in Coconut source)
+    attributes: Attributes,  #104 (line in Coconut source)
+    inside: ConduitT[T.Any, Event, T.Any]  #105 (line in Coconut source)
+    ) -> ConduitT[T.Any, Event, Unit]:  #106 (line in Coconut source)
     """
     tag :: Monad m => Name -> Attributes -> ConduitT i Event m () -> ConduitT i Event m ()
-    """  #105 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(  #106 (line in Coconut source)
-        (seqM)(  #108 (line in Coconut source)
-        yield_(EventBeginElement(toName(name), ((asTypeOf)(attributes, noAttributes)).attributes)),  #107 (line in Coconut source)
-        inside),  #108 (line in Coconut source)
-        yield_(EventEndElement(toName(name))))  #109 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(  #110 (line in Coconut source)
+        (seqM)(  #116 (line in Coconut source)
+        yield_(  #111 (line in Coconut source)
+            EventBeginElement(  #112 (line in Coconut source)
+                toName(name), ((asTypeOf)(attributes, noAttributes)).attributes)),  #113 (line in Coconut source)
+        inside),  #116 (line in Coconut source)
+        yield_(EventEndElement(toName(name))))  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tag)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tag)  #102 (line in Coconut source)
 
 
-@_coconut_tco  #113 (line in Coconut source)
-def content(text: str) -> ConduitT[T.Any, Event, Unit]:  #113 (line in Coconut source)
+@_coconut_tco  #121 (line in Coconut source)
+def content(text: str) -> ConduitT[T.Any, Event, Unit]:  #121 (line in Coconut source)
     """
     content :: Monad m => Text -> ConduitT i Event m ()
-    """  #116 (line in Coconut source)
-    return _coconut_tail_call_of(yield_)(EventContent(ContentText(text)))  #117 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    return _coconut_tail_call_of(yield_)(EventContent(ContentText(text)))  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(content)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(content)  #121 (line in Coconut source)
 
 
-def attr(name: _coconut.typing.Union[Name, str], value: str) -> Attributes:  #120 (line in Coconut source)
+def attr(name: _coconut.typing.Union[Name, str], value: str) -> Attributes:  #128 (line in Coconut source)
     """
     attr :: Name -> Text -> Attributes
-    """  #123 (line in Coconut source)
-    return Attributes([(toName(name), [ContentText(value),]),])  #124 (line in Coconut source)
+    """  #131 (line in Coconut source)
+    return Attributes([(toName(name), [ContentText(value),]),])  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(attr)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(attr)  #128 (line in Coconut source)
 
 
-@_coconut_tco  #127 (line in Coconut source)
-def optionalAttr(name: _coconut.typing.Union[Name, str], value: Maybe[str]) -> Attributes:  #127 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def optionalAttr(name: _coconut.typing.Union[Name, str], value: Maybe[str]) -> Attributes:  #135 (line in Coconut source)
     """
     optionalAttr :: Name -> Maybe Text -> Attributes
-    """  #130 (line in Coconut source)
-    return _coconut_tail_call_of(maybe)(noAttributes, _coconut_partial(attr, name), value)  #131 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(noAttributes, _coconut_partial(attr, name), value)  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(optionalAttr)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(optionalAttr)  #135 (line in Coconut source)
 
 
-__all__ = [  #134 (line in Coconut source)
-    "RenderSettings",  #135 (line in Coconut source)
-    "orderAttrs",  #136 (line in Coconut source)
-    "renderText",  #137 (line in Coconut source)
-    "renderBytes",  #138 (line in Coconut source)
-    "renderBuilder",  #139 (line in Coconut source)
-    "document",  #140 (line in Coconut source)
-    "Attributes",  #141 (line in Coconut source)
-    "noAttributes",  #142 (line in Coconut source)
-    "tag",  #143 (line in Coconut source)
-    "content",  #144 (line in Coconut source)
-    "attr",  #145 (line in Coconut source)
-    "optionalAttr"]  #146 (line in Coconut source)
+__all__ = [  #142 (line in Coconut source)
+    "RenderSettings",  #143 (line in Coconut source)
+    "orderAttrs",  #144 (line in Coconut source)
+    "renderText",  #145 (line in Coconut source)
+    "renderBytes",  #146 (line in Coconut source)
+    "renderBuilder",  #147 (line in Coconut source)
+    "document",  #148 (line in Coconut source)
+    "Attributes",  #149 (line in Coconut source)
+    "noAttributes",  #150 (line in Coconut source)
+    "tag",  #151 (line in Coconut source)
+    "content",  #152 (line in Coconut source)
+    "attr",  #153 (line in Coconut source)
+    "optionalAttr"]  #154 (line in Coconut source)

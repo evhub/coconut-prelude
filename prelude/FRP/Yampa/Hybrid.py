@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc87bd4b1
+# __coconut_hash__ = 0x55827630
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/FRP/Yampa/Hybrid.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -201,75 +201,79 @@ def accumBy(func: _coconut.typing.Callable[[_coconut_typevar_B_0, _coconut_typev
     accumBy :: (b -> a -> b) -> b -> SF (Event a) (Event b)
     -- accum, with a function from the value and what's in the event
     """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(stateful)(lambda value, e: (new := func(value, e.x), Event(new)) if (isinstance)(e, Event) else (value, noEvent), x)  #71 (line in Coconut source)
+    return _coconut_tail_call_of(stateful)(  #71 (line in Coconut source)
+        lambda value, e: (  #72 (line in Coconut source)
+            new := func(value, e.x), Event(new)  #73 (line in Coconut source)
+        ) if (isinstance)(e, Event) else (value, noEvent),  #74 (line in Coconut source)
+        x)  #75 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(accumBy)  #66 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #74 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #74 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #79 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #79 (line in Coconut source)
 
-@_coconut_tco  #74 (line in Coconut source)
-def accumHoldBy(func: _coconut.typing.Callable[[_coconut_typevar_B_1, _coconut_typevar_A_8], _coconut_typevar_B_1], x: _coconut_typevar_B_1) -> SF[MaybeEvent[_coconut_typevar_A_8], _coconut_typevar_B_1]:  #74 (line in Coconut source)
+@_coconut_tco  #79 (line in Coconut source)
+def accumHoldBy(func: _coconut.typing.Callable[[_coconut_typevar_B_1, _coconut_typevar_A_8], _coconut_typevar_B_1], x: _coconut_typevar_B_1) -> SF[MaybeEvent[_coconut_typevar_A_8], _coconut_typevar_B_1]:  #79 (line in Coconut source)
     """
     accumHoldBy :: (b -> a -> b) -> b -> SF (Event a) b
-    """  #77 (line in Coconut source)
-    return _coconut_tail_call_of(sscan)(lambda value, e: event(value, lambda new: func(value, new), e), x)  #78 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of(sscan)(lambda value, e: event(value, lambda new: func(value, new), e), x)  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(accumHoldBy)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(accumHoldBy)  #79 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #81 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #81 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #86 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #86 (line in Coconut source)
 
-@_coconut_tco  #81 (line in Coconut source)
-def dAccumHoldBy(func: _coconut.typing.Callable[[_coconut_typevar_B_2, _coconut_typevar_A_9], _coconut_typevar_B_2], x: _coconut_typevar_B_2) -> SF[MaybeEvent[_coconut_typevar_A_9], _coconut_typevar_B_2]:  #81 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def dAccumHoldBy(func: _coconut.typing.Callable[[_coconut_typevar_B_2, _coconut_typevar_A_9], _coconut_typevar_B_2], x: _coconut_typevar_B_2) -> SF[MaybeEvent[_coconut_typevar_A_9], _coconut_typevar_B_2]:  #86 (line in Coconut source)
     """
     dAccumHoldBy :: (b -> a -> b) -> b -> SF (Event a) b
-    """  #84 (line in Coconut source)
-    return _coconut_tail_call_of((andThen))(accumHoldBy(func, x), iPre(x))  #85 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call_of((andThen))(accumHoldBy(func, x), iPre(x))  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dAccumHoldBy)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dAccumHoldBy)  #86 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #88 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #88 (line in Coconut source)
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #88 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #93 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #93 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #93 (line in Coconut source)
 
-@_coconut_tco  #88 (line in Coconut source)
-def accumFilter(func: _coconut.typing.Callable[[_coconut_typevar_C_0, _coconut_typevar_A_10], (_coconut.typing.Tuple[_coconut_typevar_C_0, Maybe[_coconut_typevar_B_3]])], x: _coconut_typevar_C_0) -> SF[MaybeEvent[_coconut_typevar_A_10], MaybeEvent[_coconut_typevar_B_3]]:  #88 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def accumFilter(func: _coconut.typing.Callable[[_coconut_typevar_C_0, _coconut_typevar_A_10], (_coconut.typing.Tuple[_coconut_typevar_C_0, Maybe[_coconut_typevar_B_3]])], x: _coconut_typevar_C_0) -> SF[MaybeEvent[_coconut_typevar_A_10], MaybeEvent[_coconut_typevar_B_3]]:  #93 (line in Coconut source)
     """
     accumFilter :: (c -> a -> (c, Maybe b)) -> c -> SF (Event a) (Event b)
     -- accumBy, that can also give no event
-    """  #92 (line in Coconut source)
+    """  #97 (line in Coconut source)
 
-    def next_state(value: _coconut_typevar_C_0, e: MaybeEvent[_coconut_typevar_A_10]) -> (_coconut.typing.Tuple[_coconut_typevar_C_0, MaybeEvent[_coconut_typevar_B_3]]):  #94 (line in Coconut source)
-        if not (isinstance)(e, Event):  #95 (line in Coconut source)
-            return (value, noEvent)  #96 (line in Coconut source)
-        new, result = func(value, e.x)  #97 (line in Coconut source)
-        return (new, maybeToEvent(result))  #98 (line in Coconut source)
+    def next_state(value: _coconut_typevar_C_0, e: MaybeEvent[_coconut_typevar_A_10]) -> (_coconut.typing.Tuple[_coconut_typevar_C_0, MaybeEvent[_coconut_typevar_B_3]]):  #99 (line in Coconut source)
+        if not (isinstance)(e, Event):  #100 (line in Coconut source)
+            return (value, noEvent)  #101 (line in Coconut source)
+        new, result = func(value, e.x)  #102 (line in Coconut source)
+        return (new, maybeToEvent(result))  #103 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(next_state, None, lambda: {"_coconut_typevar_C_0": lambda: _coconut_typevar_C_0, "MaybeEvent": lambda: MaybeEvent, "_coconut_typevar_A_10": lambda: _coconut_typevar_A_10, "_coconut": lambda: _coconut, "_coconut_typevar_B_3": lambda: _coconut_typevar_B_3})  #94 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(stateful)(next_state, x)  #100 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(next_state, None, lambda: {"_coconut_typevar_C_0": lambda: _coconut_typevar_C_0, "MaybeEvent": lambda: MaybeEvent, "_coconut_typevar_A_10": lambda: _coconut_typevar_A_10, "_coconut": lambda: _coconut, "_coconut_typevar_B_3": lambda: _coconut_typevar_B_3})  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(accumFilter)  #88 (line in Coconut source)
+    return _coconut_tail_call_of(stateful)(next_state, x)  #105 (line in Coconut source)
 
 
-__all__ = [  #103 (line in Coconut source)
-    "hold",  #104 (line in Coconut source)
-    "dHold",  #105 (line in Coconut source)
-    "trackAndHold",  #106 (line in Coconut source)
-    "dTrackAndHold",  #107 (line in Coconut source)
-    "accum",  #108 (line in Coconut source)
-    "accumHold",  #109 (line in Coconut source)
-    "dAccumHold",  #110 (line in Coconut source)
-    "accumBy",  #111 (line in Coconut source)
-    "accumHoldBy",  #112 (line in Coconut source)
-    "dAccumHoldBy",  #113 (line in Coconut source)
-    "accumFilter"]  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(accumFilter)  #93 (line in Coconut source)
+
+
+__all__ = [  #108 (line in Coconut source)
+    "hold",  #109 (line in Coconut source)
+    "dHold",  #110 (line in Coconut source)
+    "trackAndHold",  #111 (line in Coconut source)
+    "dTrackAndHold",  #112 (line in Coconut source)
+    "accum",  #113 (line in Coconut source)
+    "accumHold",  #114 (line in Coconut source)
+    "dAccumHold",  #115 (line in Coconut source)
+    "accumBy",  #116 (line in Coconut source)
+    "accumHoldBy",  #117 (line in Coconut source)
+    "dAccumHoldBy",  #118 (line in Coconut source)
+    "accumFilter"]  #119 (line in Coconut source)

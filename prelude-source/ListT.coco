@@ -20,7 +20,18 @@ listed as ListTs.
 
 import typing as T
 
-from prelude.base.classes import Monadic, Pure, \fmap, alt, asActionOf, bind, empty, liftIO, onwards, pure
+from prelude.base.classes import (
+    Monadic,
+    Pure,
+    \fmap,
+    alt,
+    asActionOf,
+    bind,
+    empty,
+    liftIO,
+    onwards,
+    pure,
+)
 from prelude.base.foldable import toList as _toList
 from prelude.base.types import Just, Maybe, maybe, nothing
 from prelude.Control.Concurrent.MVar import MVar, takeMVar
@@ -61,10 +72,15 @@ data ListT[M, A](action: T.Any) from Monadic[A]:
     @staticmethod
     def __mempty__() -> ListT[T.Any, T.Any] = _end
 
-    def __mappend__(self, other: ListT[M, T.Any]) -> ListT[M, T.Any] = self.__alt__(other)
+    def __mappend__(
+        self,
+        other: ListT[M, T.Any],
+    ) -> ListT[M, T.Any] = self.__alt__(other)
 
     @staticmethod
-    def __lift__(m: T.Any) -> ListT[T.Any, T.Any] = ListT(m |> fmap$(x => Just((x, _end))))
+    def __lift__(m: T.Any) -> ListT[T.Any, T.Any] = ListT(
+        m |> fmap$(x => Just((x, _end)))
+    )
 
     @staticmethod
     def __liftIO__(io: T.Any) -> ListT[T.Any, T.Any] = ListT.__lift__(liftIO(io))
@@ -74,7 +90,9 @@ data ListT[M, A](action: T.Any) from Monadic[A]:
     ))
 
     def __embed__(self, func: T.Any -> T.Any) -> ListT[T.Any, A] =
-        func(uncons(self)) `bind` maybe$(_end, found => cons(found[0], found[1].__embed__(func)))
+        func(uncons(self)) `bind` maybe$(
+            _end, found => cons(found[0], found[1].__embed__(func))
+        )
 
     def __msplit__(self) -> ListT[M, T.Any] = ListT.__lift__(uncons(self))
 
@@ -90,9 +108,17 @@ def _delay(thunk: () -> T.Any) -> ListT[T.Any, T.Any] = ListT(_Later(thunk))
 def _as_list(m: T.Any) -> ListT[T.Any, T.Any] = m `asActionOf` _end
 
 
-def _along(on_element: (T.Any, T.Any) -> T.Any, rec: T.Any -> T.Any, xs: ListT[T.Any, T.Any]) -> ListT[T.Any, T.Any] =
+def _along(
+    on_element: (T.Any, T.Any) -> T.Any,
+    rec: T.Any -> T.Any,
+    xs: ListT[T.Any, T.Any],
+) -> ListT[T.Any, T.Any] =
     """The list whose steps are on_element of an element and rec of the ones after it."""
-    _delay(() => uncons(xs) `onwards` maybe$(pure(nothing), found => on_element(found[0], rec(found[1]))))
+    _delay(
+        () => uncons(xs) `onwards` maybe$(
+            pure(nothing), found => on_element(found[0], rec(found[1]))
+        )
+    )
 
 
 def _append(found: Maybe[T.Any], other: T.Any) -> T.Any =
@@ -108,7 +134,9 @@ def _bind(xs: T.Any, func: T.Any -> T.Any, step: T.Any) -> T.Any:
         case Pure(_):
             return pure(nothing)
         case _:
-            return step `bind` maybe$(pure(nothing), found => _bound(found[1], func, uncons(func(found[0]))))
+            return step `bind` maybe$(
+                pure(nothing), found => _bound(found[1], func, uncons(func(found[0])))
+            )
 
 
 def _bound(rest: T.Any, func: T.Any -> T.Any, step: T.Any) -> T.Any:
@@ -165,7 +193,9 @@ def alternateHoisting(nat: T.Any -> T.Any, xs: T.Any) -> T.Any =
     """
     alternateHoisting :: (Monad n, Alternative n) => (forall a. m a -> n a) -> ListT m a -> n a
     """
-    nat(uncons(xs)) `bind` maybe$(empty, found => pure(found[0]) `alt` alternateHoisting(nat, found[1]))
+    nat(uncons(xs)) `bind` maybe$(
+        empty, found => pure(found[0]) `alt` alternateHoisting(nat, found[1])
+    )
 
 
 def fold(step: (T.Any, T.Any) -> T.Any, acc: T.Any, xs: T.Any) -> T.Any =
@@ -200,7 +230,12 @@ def _fold_step(step: (T.Any, T.Any) -> T.Any, acc: T.Any, found: T.Any) -> T.Any
             return found `bind` (x => _fold_step(step, acc, Pure(x)))
 
 
-def _fold_rest(step: (T.Any, T.Any) -> T.Any, acc: T.Any, done: T.Any, rest: T.Any) -> T.Any:
+def _fold_rest(
+    step: (T.Any, T.Any) -> T.Any,
+    acc: T.Any,
+    done: T.Any,
+    rest: T.Any,
+) -> T.Any:
     match done:
         case Pure(Just(new_acc)):
             return _fold_step(step, new_acc, uncons(rest))
@@ -263,7 +298,9 @@ def _split_at(n: int, taken: T.Any, xs: T.Any) -> T.Any:
         case Pure(_):
             return _split_at(0, taken, _end)
         case _:
-            return found `bind` maybe$(_split_at(0, taken, _end), x => _split_at(n - 1, (x[0], taken), x[1]))
+            return found `bind` maybe$(
+                _split_at(0, taken, _end), x => _split_at(n - 1, (x[0], taken), x[1])
+            )
 
 
 # Making lists:
@@ -314,7 +351,9 @@ def unfoldM(func: T.Any -> T.Any, seed: T.Any) -> ListT[T.Any, T.Any] =
     """
     unfoldM :: Monad m => (b -> m (Maybe (a, b))) -> b -> ListT m a
     """
-    _delay(() => func(seed) |> fmap$(fmap$(found => (found[0], unfoldM(func, found[1])))))
+    _delay(
+        () => func(seed) |> fmap$(fmap$(found => (found[0], unfoldM(func, found[1]))))
+    )
 
 
 def repeat(x: T.Any) -> ListT[T.Any, T.Any] =
@@ -366,7 +405,11 @@ def \slice(n: int, xs: T.Any) -> ListT[T.Any, T.Any] =
     slice :: Monad m => Int -> ListT m a -> ListT m [a]
     -- in lists of n elements, the last of which can be shorter
     """
-    _delay(() => splitAt(n, xs) |> fmap$(found => Just((found[0], \slice(n, found[1]))) if found[0] else nothing))
+    _delay(
+        () => splitAt(n, xs) |> fmap$(
+            found => Just((found[0], \slice(n, found[1]))) if found[0] else nothing
+        )
+    )
 
 
 __all__ = [

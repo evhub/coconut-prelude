@@ -28,7 +28,9 @@ def wikilink(x: T.Any, url: str) -> T.Any =
 
 @instance(Html)
 class _HtmlWikilinks:
-    def __wikilink__(self: T.Any, url: str) -> Html = addAttribute(("class", "wikilink"), link(url, "", self))
+    def __wikilink__(self: T.Any, url: str) -> Html = addAttribute(
+        ("class", "wikilink"), link(url, "", self)
+    )
 
 
 union TitlePosition:
@@ -58,7 +60,9 @@ def wikilinksSpec(position: TitlePosition) -> SyntaxSpec =
     """
     wikilinksSpec :: (Monad m, IsInline il, HasWikilinks il) => TitlePosition -> SyntaxSpec m il bl
     """
-    SyntaxSpec(syntaxInlineParsers=[startsWith([Symbol("[")], try_(_parse_wikilink(position)))])
+    SyntaxSpec(
+        syntaxInlineParsers=[startsWith([Symbol("[")], try_(_parse_wikilink(position)))]
+    )
 
 
 __all__ = [

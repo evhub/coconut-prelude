@@ -29,7 +29,17 @@ from prelude.base.classes import (
     rebuild,
 )
 from prelude.base.types import Maybe, Just, Nothing
-from prelude.Data.These import These_, This, That, These, these, mergeThese, justHere, justThere, _from_parts
+from prelude.Data.These import (
+    These_,
+    This,
+    That,
+    These,
+    these,
+    mergeThese,
+    justHere,
+    justThere,
+    _from_parts,
+)
 from prelude.Data.Map import _sorted_dict, lookup as _lookup
 from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.Data.Sequence import Seq
@@ -45,14 +55,24 @@ def _present(x: T.Any) -> Maybe[T.Any] =
     Nothing() if x is _missing else Just(x)
 
 
-def _align_items(func: These_[T.Any, T.Any] -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> T.Any$[] =
+def _align_items(
+    func: These_[T.Any, T.Any] -> T.Any,
+    xs: T.Any$[],
+    ys: T.Any$[],
+) -> T.Any$[] =
     """alignWith on iterables, lazily (and iterable again when xs and ys are)."""
-    zip_longest(xs, ys, fillvalue=_missing) |> starmap$((x, y) => func(_from_parts(_present(x), _present(y))))
+    zip_longest(xs, ys, fillvalue=_missing) |> starmap$(
+        (x, y) => func(_from_parts(_present(x), _present(y)))
+    )
 
 
 def _is_list_like(x: T.Any) -> bool =
     """Whether x is a Haskell list: an iterable that isn't a data type or a Mapping."""
-    x `_iterable_like` and not x `isinstance` _Mapping and (_is_plain_tuple(x) or not x `isinstance` tuple)
+    (
+        x `_iterable_like`
+        and not x `isinstance` _Mapping
+        and (_is_plain_tuple(x) or not x `isinstance` tuple)
+    )
 
 
 case def alignWith:
@@ -66,24 +86,45 @@ case def alignWith:
     case(func, xs, ys `isinstance` Polymorphic) = alignWith(func, xs, ys `asTypeOf` xs)
     case(func, xs, ys if xs `defines` "__align__") = method(xs, "__align__")(func, ys)
     case(_, Nothing(), Nothing()) = Nothing()
-    case(func, (Just(_) | Nothing()) as m, (Just(_) | Nothing()) as n) = Just(func(_from_parts(m, n)))
-    case(func, NonEmpty(x, xs), NonEmpty(y, ys)) = NonEmpty(func(These(x, y)), list(_align_items(func, xs, ys)))
-    case(func, xs `isinstance` Seq, ys `isinstance` Seq) = Seq(*_align_items(func, xs, ys))
+    case(
+        func,
+        (Just(_) | Nothing()) as m,
+        (Just(_) | Nothing()) as n,
+    ) = Just(func(_from_parts(m, n)))
+    case(func, NonEmpty(x, xs), NonEmpty(y, ys)) = NonEmpty(
+        func(These(x, y)), list(_align_items(func, xs, ys))
+    )
+    case(
+        func,
+        xs `isinstance` Seq,
+        ys `isinstance` Seq,
+    ) = Seq(*_align_items(func, xs, ys))
     case(func, Identity(x), Identity(y)) = Identity(func(These(x, y)))
     # the subtrees on only one side are mapped whole
     case(func, Node(x, xs), Node(y, ys)) = Node(
         func(These(x, y)),
-        alignWith(these$(fmap$(func .. This), fmap$(func .. That), alignWith$(func)), xs, ys),
+        alignWith(
+            these$(fmap$(func .. This), fmap$(func .. That), alignWith$(func)), xs, ys
+        ),
     )
     case(func, xs `isinstance` _Mapping, ys `isinstance` _Mapping) =
-        _sorted_dict((k, func(_from_parts(_lookup(k, xs), _lookup(k, ys)))) for k in set(xs) | set(ys))
+        _sorted_dict(
+            (k, func(_from_parts(_lookup(k, xs), _lookup(k, ys))))
+            for k in set(xs) | set(ys)
+        )
     case(func, xs `_is_list_like`, ys `_is_list_like` if xs `isinstance` _Sequence) = rebuild(
         xs, _align_items(func, xs, ys)
     )
     case(func, xs `_is_list_like`, ys `_is_list_like`) = _align_items(func, xs, ys)
-    case(func, xs `_is_function`, ys `_is_function`) = arg => func(These(xs(arg), ys(arg)))
+    case(
+        func,
+        xs `_is_function`,
+        ys `_is_function`,
+    ) = arg => func(These(xs(arg), ys(arg)))
     case(_, xs, ys):
-        raise TypeError(f"can't align a {type(xs).__name__} with a {type(ys).__name__} (no Semialign instance)")
+        raise TypeError(
+            f"can't align a {type(xs).__name__} with a {type(ys).__name__} (no Semialign instance)"
+        )
 
 
 def align(xs: T.Any, ys: T.Any) -> T.Any =
@@ -103,7 +144,11 @@ def salign(xs: T.Any, ys: T.Any) -> T.Any =
     alignWith(mergeThese$(mappend), xs, ys)
 
 
-def padZipWith(func: (Maybe[T.Any], Maybe[T.Any]) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any =
+def padZipWith(
+    func: (Maybe[T.Any], Maybe[T.Any]) -> T.Any,
+    xs: T.Any,
+    ys: T.Any,
+) -> T.Any =
     """
     padZipWith :: Semialign f => (Maybe a -> Maybe b -> c) -> f a -> f b -> f c
     -- zipWith, with Nothing for a missing value (func takes two arguments)
@@ -118,7 +163,11 @@ def padZip(xs: T.Any, ys: T.Any) -> T.Any =
     padZipWith((x, y) => (x, y), xs, ys)
 
 
-def lpadZipWith(func: (Maybe[T.Any], T.Any) -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> T.Any$[] =
+def lpadZipWith(
+    func: (Maybe[T.Any], T.Any) -> T.Any,
+    xs: T.Any$[],
+    ys: T.Any$[],
+) -> T.Any$[] =
     """
     lpadZipWith :: (Maybe a -> b -> c) -> [a] -> [b] -> [c]
     -- one result per element of ys, with Nothing once xs runs out (lazy)
@@ -137,7 +186,11 @@ def lpadZip(xs: T.Any$[], ys: T.Any$[]) -> (Maybe[T.Any]; T.Any)$[] =
     lpadZipWith((x, y) => (x, y), xs, ys)
 
 
-def rpadZipWith(func: (T.Any, Maybe[T.Any]) -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> T.Any$[] =
+def rpadZipWith(
+    func: (T.Any, Maybe[T.Any]) -> T.Any,
+    xs: T.Any$[],
+    ys: T.Any$[],
+) -> T.Any$[] =
     """
     rpadZipWith :: (a -> Maybe b -> c) -> [a] -> [b] -> [c]
     -- one result per element of xs, with Nothing once ys runs out (lazy)

@@ -53,7 +53,9 @@ def test_concurrently_and_race() -> None:
     assert unIO(concurrently(_slow(2), _slow(1))) == (2, 1)
     assert unIO(race(_slow(4), _slow(1))) == Right(1)
     assert unIO(race(_slow(1), _slow(4))) == Left(1)
-    assert unIO(runConcurrently(traverse(_together(3) ..> Concurrently, [3, 3, 3]))) == [3, 3, 3]
+    assert unIO(runConcurrently(traverse(_together(3) ..> Concurrently, [3, 3, 3]))) == [
+        3, 3, 3
+    ]
     assert unIO(runConcurrently(Concurrently(_slow(4)) <|> Concurrently(_slow(1)))) == 1
 
 
@@ -97,7 +99,10 @@ def test_exceptions_via_safe_call() -> None:
         pass
     else:
         assert False
-    assert unIO(tryJust(e => Just("key") if e `isinstance` KeyError else nothing, IO(boom))) == Left("key")
+    assert (
+        unIO(tryJust(e => Just("key") if e `isinstance` KeyError else nothing, IO(boom)))
+        == Left("key")
+    )
 
 
 def test_maps_are_frozendicts() -> None:
@@ -113,14 +118,25 @@ def test_maps_are_frozendicts() -> None:
         and fmap(str.upper, _OrderedDict(k="v")) `isinstance` _OrderedDict
     )
     # a str is a list of Chars, so fmap only gives a str back for Char results
-    assert fmap(c => c * 2, "ab") == ["aa", "bb"] and fmap(ord, "ab") == [97, 98] and fmap(str.upper, "ab") == "AB"
+    assert (
+        fmap(c => c * 2, "ab") == ["aa", "bb"]
+        and fmap(ord, "ab") == [97, 98]
+        and fmap(str.upper, "ab") == "AB"
+    )
     assert M.insert(0, "z", m) `isinstance` frozendict
-    assert M.fromListWith((new, old) => new + old, [("x", "a"), ("x", "c")]) == {"x": "ca"}
-    assert M.fromListWithKey((k, new, old) => k + new + old, [("x", "a"), ("x", "c")]) == {"x": "xca"}
+    assert M.fromListWith((new, old) => new + old, [("x", "a"), ("x", "c")]) == {
+        "x": "ca"
+    }
+    assert (
+        M.fromListWithKey((k, new, old) => k + new + old, [("x", "a"), ("x", "c")])
+        == {"x": "xca"}
+    )
     assert S.size(S.fromList([m, M.fromList([(1, "a"), (2, "b")])])) == 1
 
 
 def test_arrow_and_grouping() -> None:
     assert split((.+1), str)((1, 2)) == (2, "2")
     assert fanout((.+1), str)(1) == (2, "1")
-    assert groupAllWith(len, ["ab", "c", "de", "f"]) == [NonEmpty("c", ["f"]), NonEmpty("ab", ["de"])]
+    assert groupAllWith(len, ["ab", "c", "de", "f"]) == [
+        NonEmpty("c", ["f"]), NonEmpty("ab", ["de"])
+    ]

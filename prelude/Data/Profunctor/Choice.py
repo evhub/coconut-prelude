@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6c24ec20
+# __coconut_hash__ = 0xd2e294ed
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Choice.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -381,258 +381,269 @@ class TambaraSum(_coconut.typing.NamedTuple("TambaraSum", [("runTambaraSum", 'T.
 
 
     def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> TambaraSum:  #60 (line in Coconut source)
-        return TambaraSum(nat(self.runTambaraSum))  #60 (line in Coconut source)
+        return TambaraSum(  #60 (line in Coconut source)
+            nat(self.runTambaraSum))  #61 (line in Coconut source)
 
 
-    @_coconut_tco  #62 (line in Coconut source)
-    def __biextract__(self) -> T.Any:  #62 (line in Coconut source)
-        return _coconut_tail_call_of(dimap)(Left, _from_either, self.runTambaraSum)  #62 (line in Coconut source)
+    @_coconut_tco  #64 (line in Coconut source)
+    def __biextract__(self) -> T.Any:  #64 (line in Coconut source)
+        return _coconut_tail_call_of(dimap)(Left, _from_either, self.runTambaraSum)  #64 (line in Coconut source)
 
 
-    def __biextend__(self, func: _coconut.typing.Callable[[TambaraSum], T.Any]) -> TambaraSum:  #64 (line in Coconut source)
-        return TambaraSum(func(TambaraSum(dimap(_to_right, _to_left, self.runTambaraSum))))  #65 (line in Coconut source)
+    def __biextend__(self, func: _coconut.typing.Callable[[TambaraSum], T.Any]) -> TambaraSum:  #66 (line in Coconut source)
+        return TambaraSum(func(TambaraSum(dimap(_to_right, _to_left, self.runTambaraSum))))  #67 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runTambaraSum',))  #65 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runTambaraSum',))  #67 (line in Coconut source)
 
-runTambaraSum = ((lambda _coconut_obj: _coconut_obj.runTambaraSum) if TYPE_CHECKING else _coconut.operator.attrgetter("runTambaraSum"))  #68 (line in Coconut source)
+runTambaraSum = ((lambda _coconut_obj: _coconut_obj.runTambaraSum) if TYPE_CHECKING else _coconut.operator.attrgetter("runTambaraSum"))  #70 (line in Coconut source)
 
 
-def tambaraSum(nat: _coconut.typing.Callable[[T.Any], T.Any], p: T.Any) -> TambaraSum:  #71 (line in Coconut source)
+def tambaraSum(nat: _coconut.typing.Callable[[T.Any], T.Any], p: T.Any) -> TambaraSum:  #73 (line in Coconut source)
     """
     tambaraSum :: Choice p => (p :-> q) -> p :-> TambaraSum q
-    """  #74 (line in Coconut source)
-    return TambaraSum(nat(left_(p)))  #75 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    return TambaraSum(nat(left_(p)))  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tambaraSum)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tambaraSum)  #73 (line in Coconut source)
 
 
-@_coconut_tco  #78 (line in Coconut source)
-def untambaraSum(nat: _coconut.typing.Callable[[T.Any], TambaraSum], p: T.Any) -> T.Any:  #78 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
+def untambaraSum(nat: _coconut.typing.Callable[[T.Any], TambaraSum], p: T.Any) -> T.Any:  #80 (line in Coconut source)
     """
     untambaraSum :: Profunctor q => (p :-> TambaraSum q) -> p :-> q
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call_of(nat(p).__biextract__)()  #82 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return _coconut_tail_call_of(nat(p).__biextract__)()  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(untambaraSum)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(untambaraSum)  #80 (line in Coconut source)
 
 
-class PastroSum(_coconut.typing.NamedTuple("PastroSum", [("after", '_coconut.typing.Callable[[T.Any], T.Any]'), ("inner", 'T.Any'), ("before", '_coconut.typing.Callable[[T.Any], T.Any]')]), Rmapped):  #85 (line in Coconut source)
+class PastroSum(_coconut.typing.NamedTuple("PastroSum", [("after", '_coconut.typing.Callable[[T.Any], T.Any]'), ("inner", 'T.Any'), ("before", '_coconut.typing.Callable[[T.Any], T.Any]')]), Rmapped):  #87 (line in Coconut source)
     """
     data PastroSum p a b = forall x y z. PastroSum (Either y z -> b) (p x y) (a -> Either x z)
     -- the free Choice profunctor
-    """  #89 (line in Coconut source)
+    """  #91 (line in Coconut source)
 
-    __slots__ = ()  #85 (line in Coconut source)
-    _coconut_is_data = True  #85 (line in Coconut source)
-    __match_args__ = ('after', 'inner', 'before')  #85 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #85 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #85 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #85 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #85 (line in Coconut source)
-    def __eq__(self, other):  #85 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #85 (line in Coconut source)
-    def __hash__(self):  #85 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #85 (line in Coconut source)
-    if not TYPE_CHECKING:  #85 (line in Coconut source)
-        after: _coconut.typing.Callable[[T.Any], T.Any]  #85 (line in Coconut source)
-        inner: T.Any  #85 (line in Coconut source)
-        before: _coconut.typing.Callable[[T.Any], T.Any]  #85 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #85 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #85 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #85 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #85 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #85 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (after, inner, before,) = _coconut.data_field_getters(3)  #85 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #85 (line in Coconut source)
+    __slots__ = ()  #87 (line in Coconut source)
+    _coconut_is_data = True  #87 (line in Coconut source)
+    __match_args__ = ('after', 'inner', 'before')  #87 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #87 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #87 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #87 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #87 (line in Coconut source)
+    def __eq__(self, other):  #87 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #87 (line in Coconut source)
+    def __hash__(self):  #87 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #87 (line in Coconut source)
+    if not TYPE_CHECKING:  #87 (line in Coconut source)
+        after: _coconut.typing.Callable[[T.Any], T.Any]  #87 (line in Coconut source)
+        inner: T.Any  #87 (line in Coconut source)
+        before: _coconut.typing.Callable[[T.Any], T.Any]  #87 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #87 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #87 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #87 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #87 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #87 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (after, inner, before,) = _coconut.data_field_getters(3)  #87 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #87 (line in Coconut source)
 
-    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> PastroSum:  #91 (line in Coconut source)
-        return PastroSum(_coconut_base_compose(self.after, (g, 0, False)), self.inner, _coconut_base_compose(f, (self.before, 0, False)))  #92 (line in Coconut source)
-
-
-    def __left__(self) -> PastroSum:  #94 (line in Coconut source)
-        return PastroSum(  #95 (line in Coconut source)
-            _coconut_base_compose(_to_left, (_on_left(self.after), 0, False)),  #96 (line in Coconut source)
-            self.inner,  #97 (line in Coconut source)
-            _coconut_base_compose(_on_left(self.before), (_to_right, 0, False)))  #98 (line in Coconut source)
+    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> PastroSum:  #93 (line in Coconut source)
+        return PastroSum(_coconut_base_compose(self.after, (g, 0, False)), self.inner, _coconut_base_compose(f, (self.before, 0, False)))  #94 (line in Coconut source)
 
 
-    @_coconut_tco  #101 (line in Coconut source)
-    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> PastroSum:  #101 (line in Coconut source)
-        return _coconut_tail_call_of((self)._replace)(inner=nat(self.inner))  #101 (line in Coconut source)
+    def __left__(self) -> PastroSum:  #96 (line in Coconut source)
+        return PastroSum(  #97 (line in Coconut source)
+            _coconut_base_compose(_to_left, (_on_left(self.after), 0, False)),  #98 (line in Coconut source)
+            self.inner,  #99 (line in Coconut source)
+            _coconut_base_compose(_on_left(self.before), (_to_right, 0, False)))  #100 (line in Coconut source)
 
 
-    @staticmethod  #103 (line in Coconut source)
-    def __bireturn__(p: T.Any) -> PastroSum:  #104 (line in Coconut source)
-        return PastroSum(_from_either, p, Left)  #104 (line in Coconut source)
+    @_coconut_tco  #103 (line in Coconut source)
+    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> PastroSum:  #103 (line in Coconut source)
+        return _coconut_tail_call_of((self)._replace)(  #103 (line in Coconut source)
+            inner=nat(self.inner))  #104 (line in Coconut source)
 
 
-    def __bibind__(self, func: _coconut.typing.Callable[[T.Any], PastroSum]) -> PastroSum:  #106 (line in Coconut source)
-        _coconut_where_inside_0 = func(self.inner)  #112 (line in Coconut source)
-
-        return PastroSum(  #107 (line in Coconut source)
-            _coconut_base_compose(_to_left, (_on_left(_coconut_where_inside_0.after), 0, False), (self.after, 0, False)),  #108 (line in Coconut source)
-            _coconut_where_inside_0.inner,  #109 (line in Coconut source)
-            _coconut_base_compose(self.before, (_on_left(_coconut_where_inside_0.before), 0, False), (_to_right, 0, False)))  #110 (line in Coconut source)
+    @staticmethod  #107 (line in Coconut source)
+    def __bireturn__(p: T.Any) -> PastroSum:  #108 (line in Coconut source)
+        return PastroSum(_from_either, p, Left)  #108 (line in Coconut source)
 
 
-    @staticmethod  #114 (line in Coconut source)
-    def __unit__(p: T.Any) -> TambaraSum:  #115 (line in Coconut source)
-        return TambaraSum(PastroSum(ident, p, ident))  #115 (line in Coconut source)
+    def __bibind__(self, func: _coconut.typing.Callable[[T.Any], PastroSum]) -> PastroSum:  #110 (line in Coconut source)
+        _coconut_where_inside_0 = func(self.inner)  #116 (line in Coconut source)
+
+        return PastroSum(  #111 (line in Coconut source)
+            _coconut_base_compose(_to_left, (_on_left(_coconut_where_inside_0.after), 0, False), (self.after, 0, False)),  #112 (line in Coconut source)
+            _coconut_where_inside_0.inner,  #113 (line in Coconut source)
+            _coconut_base_compose(self.before, (_on_left(_coconut_where_inside_0.before), 0, False), (_to_right, 0, False)))  #114 (line in Coconut source)
 
 
-    @_coconut_tco  #117 (line in Coconut source)
-    def __counit__(self) -> T.Any:  #117 (line in Coconut source)
-        return _coconut_tail_call_of(dimap)(self.before, self.after, self.inner.runTambaraSum)  #117 (line in Coconut source)
+    @staticmethod  #118 (line in Coconut source)
+    def __unit__(p: T.Any) -> TambaraSum:  #119 (line in Coconut source)
+        return TambaraSum(PastroSum(ident, p, ident))  #119 (line in Coconut source)
+
+
+    @_coconut_tco  #121 (line in Coconut source)
+    def __counit__(self) -> T.Any:  #121 (line in Coconut source)
+        return _coconut_tail_call_of(dimap)(  #121 (line in Coconut source)
+            self.before, self.after, self.inner.runTambaraSum)  #122 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('after', 'inner', 'before'))  #117 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('after', 'inner', 'before'))  #121 (line in Coconut source)
 
-class CotambaraSum(_coconut.typing.NamedTuple("CotambaraSum", [("nat", '_coconut.typing.Callable[[T.Any], T.Any]'), ("inner", 'T.Any')]), Within, Rmapped):  #120 (line in Coconut source)
+class CotambaraSum(_coconut.typing.NamedTuple("CotambaraSum", [("nat", '_coconut.typing.Callable[[T.Any], T.Any]'), ("inner", 'T.Any')]), Within, Rmapped):  #126 (line in Coconut source)
     """
     data CotambaraSum q a b = forall r. Cochoice r => CotambaraSum (r :-> q) (r a b)
     -- the cofree Cochoice profunctor
-    """  #124 (line in Coconut source)
+    """  #130 (line in Coconut source)
 
-    __slots__ = ()  #120 (line in Coconut source)
-    _coconut_is_data = True  #120 (line in Coconut source)
-    __match_args__ = ('nat', 'inner')  #120 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #120 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #120 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #120 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #120 (line in Coconut source)
-    def __eq__(self, other):  #120 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #120 (line in Coconut source)
-    def __hash__(self):  #120 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #120 (line in Coconut source)
-    if not TYPE_CHECKING:  #120 (line in Coconut source)
-        nat: _coconut.typing.Callable[[T.Any], T.Any]  #120 (line in Coconut source)
-        inner: T.Any  #120 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #120 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #120 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #120 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #120 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #120 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (nat, inner,) = _coconut.data_field_getters(2)  #120 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #120 (line in Coconut source)
+    __slots__ = ()  #126 (line in Coconut source)
+    _coconut_is_data = True  #126 (line in Coconut source)
+    __match_args__ = ('nat', 'inner')  #126 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #126 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #126 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #126 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #126 (line in Coconut source)
+    def __eq__(self, other):  #126 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #126 (line in Coconut source)
+    def __hash__(self):  #126 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #126 (line in Coconut source)
+    if not TYPE_CHECKING:  #126 (line in Coconut source)
+        nat: _coconut.typing.Callable[[T.Any], T.Any]  #126 (line in Coconut source)
+        inner: T.Any  #126 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #126 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #126 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #126 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #126 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #126 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (nat, inner,) = _coconut.data_field_getters(2)  #126 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #126 (line in Coconut source)
 
-    def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> CotambaraSum:  #126 (line in Coconut source)
-        return CotambaraSum(self.nat, func(self.inner))  #126 (line in Coconut source)
-
-
-    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> CotambaraSum:  #128 (line in Coconut source)
-        return CotambaraSum(_coconut_base_compose(self.nat, (nat, 0, False)), self.inner)  #128 (line in Coconut source)
+    def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> CotambaraSum:  #132 (line in Coconut source)
+        return CotambaraSum(  #132 (line in Coconut source)
+            self.nat, func(self.inner))  #133 (line in Coconut source)
 
 
-    @_coconut_tco  #130 (line in Coconut source)
-    def __biextract__(self) -> T.Any:  #130 (line in Coconut source)
-        return _coconut_tail_call_of(self.nat)(self.inner)  #130 (line in Coconut source)
+    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> CotambaraSum:  #136 (line in Coconut source)
+        return CotambaraSum(  #136 (line in Coconut source)
+            _coconut_base_compose(self.nat, (nat, 0, False)), self.inner)  #137 (line in Coconut source)
 
 
-    def __biextend__(self, func: _coconut.typing.Callable[[CotambaraSum], T.Any]) -> CotambaraSum:  #132 (line in Coconut source)
-        return CotambaraSum(func, self)  #132 (line in Coconut source)
+    @_coconut_tco  #140 (line in Coconut source)
+    def __biextract__(self) -> T.Any:  #140 (line in Coconut source)
+        return _coconut_tail_call_of(self.nat)(self.inner)  #140 (line in Coconut source)
+
+
+    def __biextend__(  #142 (line in Coconut source)
+        self,  #143 (line in Coconut source)
+        func: _coconut.typing.Callable[[CotambaraSum], T.Any]) -> CotambaraSum:  #144 (line in Coconut source)
+        return CotambaraSum(func, self)  #145 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('nat', 'inner'))  #132 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('nat', 'inner'))  #142 (line in Coconut source)
 
-def cotambaraSum(nat: _coconut.typing.Callable[[T.Any], T.Any], p: T.Any) -> CotambaraSum:  #135 (line in Coconut source)
+def cotambaraSum(nat: _coconut.typing.Callable[[T.Any], T.Any], p: T.Any) -> CotambaraSum:  #148 (line in Coconut source)
     """
     cotambaraSum :: Cochoice p => (p :-> q) -> p :-> CotambaraSum q
-    """  #138 (line in Coconut source)
-    return CotambaraSum(nat, p)  #139 (line in Coconut source)
+    """  #151 (line in Coconut source)
+    return CotambaraSum(nat, p)  #152 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cotambaraSum)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cotambaraSum)  #148 (line in Coconut source)
 
 
-@_coconut_tco  #142 (line in Coconut source)
-def uncotambaraSum(nat: _coconut.typing.Callable[[T.Any], CotambaraSum], p: T.Any) -> T.Any:  #142 (line in Coconut source)
+@_coconut_tco  #155 (line in Coconut source)
+def uncotambaraSum(nat: _coconut.typing.Callable[[T.Any], CotambaraSum], p: T.Any) -> T.Any:  #155 (line in Coconut source)
     """
     uncotambaraSum :: Profunctor q => (p :-> CotambaraSum q) -> p :-> q
-    """  #145 (line in Coconut source)
-    return _coconut_tail_call_of(nat(p).__biextract__)()  #146 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    return _coconut_tail_call_of(nat(p).__biextract__)()  #159 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(uncotambaraSum)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(uncotambaraSum)  #155 (line in Coconut source)
 
 
-class CopastroSum(_coconut.typing.NamedTuple("CopastroSum", [("runCopastroSum", '_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any]], T.Any]')]), Within, Rmapped, Wrapper):  #149 (line in Coconut source)
+class CopastroSum(_coconut.typing.NamedTuple("CopastroSum", [("runCopastroSum", '_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any]], T.Any]')]),  #162 (line in Coconut source)
+    Within, Rmapped, Wrapper):  #164 (line in Coconut source)
     """
     newtype CopastroSum p a b = CopastroSum {runCopastroSum :: forall r. Cochoice r => (forall x y. p x y -> r x y) -> r a b}
     -- the free Cochoice profunctor
-    """  #153 (line in Coconut source)
+    """  #168 (line in Coconut source)
 
-    __slots__ = ()  #149 (line in Coconut source)
-    _coconut_is_data = True  #149 (line in Coconut source)
-    __match_args__ = ('runCopastroSum',)  #149 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #149 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #149 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #149 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #149 (line in Coconut source)
-    def __eq__(self, other):  #149 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #149 (line in Coconut source)
-    def __hash__(self):  #149 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #149 (line in Coconut source)
-    if not TYPE_CHECKING:  #149 (line in Coconut source)
-        runCopastroSum: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any]], T.Any]  #149 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #149 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #149 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #149 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #149 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #149 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (runCopastroSum,) = _coconut.data_field_getters(1)  #149 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #149 (line in Coconut source)
+    __slots__ = ()  #162 (line in Coconut source)
+    _coconut_is_data = True  #162 (line in Coconut source)
+    __match_args__ = ('runCopastroSum',)  #162 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #162 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #162 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #162 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #162 (line in Coconut source)
+    def __eq__(self, other):  #162 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #162 (line in Coconut source)
+    def __hash__(self):  #162 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #162 (line in Coconut source)
+    if not TYPE_CHECKING:  #162 (line in Coconut source)
+        runCopastroSum: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any]], T.Any]  #162 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #162 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #162 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #162 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #162 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #162 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (runCopastroSum,) = _coconut.data_field_getters(1)  #162 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #162 (line in Coconut source)
 
-    def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> CopastroSum:  #155 (line in Coconut source)
-        return CopastroSum(_coconut_base_compose(self.runCopastroSum, (func, 0, False)))  #155 (line in Coconut source)
-
-
-    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> CopastroSum:  #157 (line in Coconut source)
-        return CopastroSum(lambda n: self.runCopastroSum(_coconut_base_compose(nat, (n, 0, False))))  #157 (line in Coconut source)
+    def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> CopastroSum:  #170 (line in Coconut source)
+        return CopastroSum(  #170 (line in Coconut source)
+            _coconut_base_compose(self.runCopastroSum, (func, 0, False)))  #171 (line in Coconut source)
 
 
-    @staticmethod  #159 (line in Coconut source)
-    def __bireturn__(p: T.Any) -> CopastroSum:  #160 (line in Coconut source)
-        return CopastroSum(lambda n: n(p))  #160 (line in Coconut source)
+    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> CopastroSum:  #174 (line in Coconut source)
+        return CopastroSum(  #174 (line in Coconut source)
+            lambda n: self.runCopastroSum(_coconut_base_compose(nat, (n, 0, False))))  #175 (line in Coconut source)
 
 
-    def __bibind__(self, func: _coconut.typing.Callable[[T.Any], CopastroSum]) -> CopastroSum:  #162 (line in Coconut source)
-        return CopastroSum(lambda n: self.runCopastroSum(lambda x: func(x).runCopastroSum(n)))  #163 (line in Coconut source)
+    @staticmethod  #178 (line in Coconut source)
+    def __bireturn__(p: T.Any) -> CopastroSum:  #179 (line in Coconut source)
+        return CopastroSum(lambda n: n(p))  #179 (line in Coconut source)
 
 
-    @staticmethod  #165 (line in Coconut source)
-    def __unit__(p: T.Any) -> CotambaraSum:  #166 (line in Coconut source)
-        return CotambaraSum(ident, CopastroSum.__bireturn__(p))  #166 (line in Coconut source)
+    def __bibind__(self, func: _coconut.typing.Callable[[T.Any], CopastroSum]) -> CopastroSum:  #181 (line in Coconut source)
+        return CopastroSum(lambda n: self.runCopastroSum(lambda x: func(x).runCopastroSum(n)))  #182 (line in Coconut source)
 
 
-    @_coconut_tco  #168 (line in Coconut source)
-    def __counit__(self) -> T.Any:  #168 (line in Coconut source)
-        return _coconut_tail_call_of(self.runCopastroSum(ident).__biextract__)()  #168 (line in Coconut source)
+    @staticmethod  #184 (line in Coconut source)
+    def __unit__(p: T.Any) -> CotambaraSum:  #185 (line in Coconut source)
+        return CotambaraSum(  #185 (line in Coconut source)
+            ident, CopastroSum.__bireturn__(p))  #186 (line in Coconut source)
+
+
+    @_coconut_tco  #189 (line in Coconut source)
+    def __counit__(self) -> T.Any:  #189 (line in Coconut source)
+        return _coconut_tail_call_of(self.runCopastroSum(ident).__biextract__)()  #189 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCopastroSum',))  #168 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCopastroSum',))  #189 (line in Coconut source)
 
-runCopastroSum = ((lambda _coconut_obj: _coconut_obj.runCopastroSum) if TYPE_CHECKING else _coconut.operator.attrgetter("runCopastroSum"))  #171 (line in Coconut source)
+runCopastroSum = ((lambda _coconut_obj: _coconut_obj.runCopastroSum) if TYPE_CHECKING else _coconut.operator.attrgetter("runCopastroSum"))  #192 (line in Coconut source)
 
 
-__all__ = [  #174 (line in Coconut source)
-    "left_",  #175 (line in Coconut source)
-    "right_",  #176 (line in Coconut source)
-    "TambaraSum",  #177 (line in Coconut source)
-    "runTambaraSum",  #178 (line in Coconut source)
-    "tambaraSum",  #179 (line in Coconut source)
-    "untambaraSum",  #180 (line in Coconut source)
-    "PastroSum",  #181 (line in Coconut source)
-    "unleft",  #182 (line in Coconut source)
-    "unright",  #183 (line in Coconut source)
-    "CotambaraSum",  #184 (line in Coconut source)
-    "cotambaraSum",  #185 (line in Coconut source)
-    "uncotambaraSum",  #186 (line in Coconut source)
-    "CopastroSum",  #187 (line in Coconut source)
-    "runCopastroSum"]  #188 (line in Coconut source)
+__all__ = [  #195 (line in Coconut source)
+    "left_",  #196 (line in Coconut source)
+    "right_",  #197 (line in Coconut source)
+    "TambaraSum",  #198 (line in Coconut source)
+    "runTambaraSum",  #199 (line in Coconut source)
+    "tambaraSum",  #200 (line in Coconut source)
+    "untambaraSum",  #201 (line in Coconut source)
+    "PastroSum",  #202 (line in Coconut source)
+    "unleft",  #203 (line in Coconut source)
+    "unright",  #204 (line in Coconut source)
+    "CotambaraSum",  #205 (line in Coconut source)
+    "cotambaraSum",  #206 (line in Coconut source)
+    "uncotambaraSum",  #207 (line in Coconut source)
+    "CopastroSum",  #208 (line in Coconut source)
+    "runCopastroSum"]  #209 (line in Coconut source)

@@ -14,7 +14,15 @@ from prelude.Control.Monad import foldM
 from prelude.Control.Monad.Trans.Except import ExceptT, except_, runExceptT
 from prelude.System.Directory import findFile
 from prelude.Text.Mustache.Parser import parse
-from prelude.Text.Mustache.Types import InvertedSection, Node, Partial, STree, Section, Template, TemplateCache
+from prelude.Text.Mustache.Types import (
+    InvertedSection,
+    Node,
+    Partial,
+    STree,
+    Section,
+    Template,
+    TemplateCache,
+)
 from prelude.Text.Parsec import Msg, ParseError, initialPos, newErrorMessage
 
 
@@ -45,7 +53,9 @@ def localAutomaticCompile(name: str) -> IO[Either[ParseError, Template]] =
 
 
 def compileTemplateWithCache(
-    directories: str[], cache: TemplateCache, name: str
+    directories: str[],
+    cache: TemplateCache,
+    name: str,
 ) -> IO[Either[ParseError, Template]] =
     """
     compileTemplateWithCache :: [FilePath] -> TemplateCache -> FilePath -> IO (Either ParseError Template)
@@ -58,13 +68,19 @@ def compileTemplateWithCache(
 
 
 @do
-async def _load(directories: str[], cache: TemplateCache, name: str) -> ExceptT[ParseError, IO, TemplateCache]:
+async def _load(
+    directories: str[],
+    cache: TemplateCache,
+    name: str,
+) -> ExceptT[ParseError, IO, TemplateCache]:
     """The cache with a template and everything that it includes in it."""
     if name in cache:
         return pure(cache)
     text = await ExceptT(_find(directories, name))
     template = await except_(compileTemplate(name, text))
-    return foldM(_load$(directories), {**cache, name: template}, getPartials(template.ast))
+    return foldM(
+        _load$(directories), {**cache, name: template}, getPartials(template.ast)
+    )
 
 
 @do
@@ -73,7 +89,13 @@ async def _find(directories: str[], name: str) -> IO[Either[ParseError, str]]:
         case Just(path):
             return Right <$> readFile(path)
         case Nothing():
-            return pure(Left(newErrorMessage(Msg(f"Template file '{name}' not found"), initialPos(name))))
+            return pure(
+                Left(
+                    newErrorMessage(
+                        Msg(f"Template file '{name}' not found"), initialPos(name)
+                    )
+                )
+            )
 
 
 def cacheFromList(templates: Template$[]) -> TemplateCache =

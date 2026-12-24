@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xea43af81
+# __coconut_hash__ = 0xa0096550
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Algebra/Lattice/Lexicographic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -108,12 +108,12 @@ from prelude.base.deriving import Read  #11 (line in Coconut source)
 _coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #15 (line in Coconut source)
 _coconut_typevar_V_0 = _coconut.typing.TypeVar("_coconut_typevar_V_0", infer_variance=True)  #15 (line in Coconut source)
 _coconut_typevar_W_0 = _coconut.typing.TypeVar("_coconut_typevar_W_0", infer_variance=True)  #23 (line in Coconut source)
-_coconut_typevar_J_0 = _coconut.typing.TypeVar("_coconut_typevar_J_0", infer_variance=True)  #25 (line in Coconut source)
-_coconut_typevar_W_1 = _coconut.typing.TypeVar("_coconut_typevar_W_1", infer_variance=True)  #25 (line in Coconut source)
-_coconut_typevar_J_1 = _coconut.typing.TypeVar("_coconut_typevar_J_1", infer_variance=True)  #31 (line in Coconut source)
-_coconut_typevar_W_2 = _coconut.typing.TypeVar("_coconut_typevar_W_2", infer_variance=True)  #31 (line in Coconut source)
-_coconut_typevar_J_2 = _coconut.typing.TypeVar("_coconut_typevar_J_2", infer_variance=True)  #34 (line in Coconut source)
-_coconut_typevar_W_3 = _coconut.typing.TypeVar("_coconut_typevar_W_3", infer_variance=True)  #34 (line in Coconut source)
+_coconut_typevar_J_0 = _coconut.typing.TypeVar("_coconut_typevar_J_0", infer_variance=True)  #27 (line in Coconut source)
+_coconut_typevar_W_1 = _coconut.typing.TypeVar("_coconut_typevar_W_1", infer_variance=True)  #27 (line in Coconut source)
+_coconut_typevar_J_1 = _coconut.typing.TypeVar("_coconut_typevar_J_1", infer_variance=True)  #33 (line in Coconut source)
+_coconut_typevar_W_2 = _coconut.typing.TypeVar("_coconut_typevar_W_2", infer_variance=True)  #33 (line in Coconut source)
+_coconut_typevar_J_2 = _coconut.typing.TypeVar("_coconut_typevar_J_2", infer_variance=True)  #36 (line in Coconut source)
+_coconut_typevar_W_3 = _coconut.typing.TypeVar("_coconut_typevar_W_3", infer_variance=True)  #36 (line in Coconut source)
 if TYPE_CHECKING:  #15 (line in Coconut source)
     class _coconut_data_fields_Lexicographic(_coconut.typing.Tuple['_coconut_typevar_K_0', '_coconut_typevar_V_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_K_0, _coconut_typevar_V_0]):  #15 (line in Coconut source)
         __match_args__ = ('key', 'value')  #15 (line in Coconut source)
@@ -163,72 +163,75 @@ class Lexicographic(_coconut_data_fields_Lexicographic[_coconut_typevar_K_0, _co
 
 
     @_coconut_tco  #23 (line in Coconut source)
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_V_0], _coconut_typevar_W_0]) -> Lexicographic[_coconut_typevar_K_0, _coconut_typevar_W_0]:  #23 (line in Coconut source)
-        return _coconut_tail_call_of(Lexicographic)(self.key, func(self.value))  #23 (line in Coconut source)
+    def __fmap__(  #23 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_V_0], _coconut_typevar_W_0]) -> Lexicographic[_coconut_typevar_K_0, _coconut_typevar_W_0]:  #24 (line in Coconut source)
+        return _coconut_tail_call_of(Lexicographic)(  #23 (line in Coconut source)
+            self.key, func(self.value))  #24 (line in Coconut source)
 
 
-    @_coconut_tco  #25 (line in Coconut source)
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_V_0], Lexicographic[_coconut_typevar_J_0, _coconut_typevar_W_1]]) -> Lexicographic[_coconut.typing.Union[_coconut_typevar_K_0, _coconut_typevar_J_0], _coconut_typevar_W_1]:  #25 (line in Coconut source)
-        _coconut_where_following_0 = func(self.value)  #27 (line in Coconut source)
+    @_coconut_tco  #27 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_V_0], Lexicographic[_coconut_typevar_J_0, _coconut_typevar_W_1]]) -> Lexicographic[_coconut.typing.Union[_coconut_typevar_K_0, _coconut_typevar_J_0], _coconut_typevar_W_1]:  #27 (line in Coconut source)
+        _coconut_where_following_0 = func(self.value)  #29 (line in Coconut source)
 
-        return _coconut_tail_call_of(Lexicographic)(join(self.key, _coconut_where_following_0.key), _coconut_where_following_0.value)  #26 (line in Coconut source)
-
-
-    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_V_0]:  #29 (line in Coconut source)
-        return [self.value,]  #29 (line in Coconut source)
+        return _coconut_tail_call_of(Lexicographic)(join(self.key, _coconut_where_following_0.key), _coconut_where_following_0.value)  #28 (line in Coconut source)
 
 
-    @_coconut_tco  #31 (line in Coconut source)
-    def __or__(self, other: Lexicographic[_coconut_typevar_J_1, _coconut_typevar_W_2]) -> Lexicographic[_coconut.typing.Union[_coconut_typevar_K_0, _coconut_typevar_J_1], _coconut.typing.Union[_coconut_typevar_V_0, _coconut_typevar_W_2]]:  #31 (line in Coconut source)
-        return _coconut_tail_call_of(_along)(join, bottom, other, self, self, other)  #32 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_V_0]:  #31 (line in Coconut source)
+        return [self.value,]  #31 (line in Coconut source)
 
 
-    @_coconut_tco  #34 (line in Coconut source)
-    def __and__(self, other: Lexicographic[_coconut_typevar_J_2, _coconut_typevar_W_3]) -> Lexicographic[_coconut.typing.Union[_coconut_typevar_K_0, _coconut_typevar_J_2], _coconut.typing.Union[_coconut_typevar_V_0, _coconut_typevar_W_3]]:  #34 (line in Coconut source)
-        return _coconut_tail_call_of(_along)(meet, top, self, other, self, other)  #35 (line in Coconut source)
+    @_coconut_tco  #33 (line in Coconut source)
+    def __or__(self, other: Lexicographic[_coconut_typevar_J_1, _coconut_typevar_W_2]) -> Lexicographic[_coconut.typing.Union[_coconut_typevar_K_0, _coconut_typevar_J_1], _coconut.typing.Union[_coconut_typevar_V_0, _coconut_typevar_W_2]]:  #33 (line in Coconut source)
+        return _coconut_tail_call_of(_along)(join, bottom, other, self, self, other)  #34 (line in Coconut source)
 
 
-    @_coconut_tco  #37 (line in Coconut source)
-    def __bottom__(self) -> Lexicographic[_coconut_typevar_K_0, _coconut_typevar_V_0]:  #37 (line in Coconut source)
-        return _coconut_tail_call_of(Lexicographic)((asTypeOf)(bottom, self.key), (asTypeOf)(bottom, self.value))  #38 (line in Coconut source)
+    @_coconut_tco  #36 (line in Coconut source)
+    def __and__(self, other: Lexicographic[_coconut_typevar_J_2, _coconut_typevar_W_3]) -> Lexicographic[_coconut.typing.Union[_coconut_typevar_K_0, _coconut_typevar_J_2], _coconut.typing.Union[_coconut_typevar_V_0, _coconut_typevar_W_3]]:  #36 (line in Coconut source)
+        return _coconut_tail_call_of(_along)(meet, top, self, other, self, other)  #37 (line in Coconut source)
 
 
-    @_coconut_tco  #40 (line in Coconut source)
-    def __top__(self) -> Lexicographic[_coconut_typevar_K_0, _coconut_typevar_V_0]:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(Lexicographic)((asTypeOf)(top, self.key), (asTypeOf)(top, self.value))  #40 (line in Coconut source)
+    @_coconut_tco  #39 (line in Coconut source)
+    def __bottom__(self) -> Lexicographic[_coconut_typevar_K_0, _coconut_typevar_V_0]:  #39 (line in Coconut source)
+        return _coconut_tail_call_of(Lexicographic)((asTypeOf)(bottom, self.key), (asTypeOf)(bottom, self.value))  #40 (line in Coconut source)
 
 
     @_coconut_tco  #42 (line in Coconut source)
-    def __leq__(self, other: Lexicographic[_coconut_typevar_K_0, _coconut_typevar_V_0]) -> bool:  #42 (line in Coconut source)
-        if self.key == other.key:  #43 (line in Coconut source)
-            return _coconut_tail_call_of(leq)(self.value, other.value)  #43 (line in Coconut source)
-        return _coconut_tail_call_of(leq)(self.key, other.key)  #43 (line in Coconut source)
+    def __top__(self) -> Lexicographic[_coconut_typevar_K_0, _coconut_typevar_V_0]:  #42 (line in Coconut source)
+        return _coconut_tail_call_of(Lexicographic)(  #42 (line in Coconut source)
+            (asTypeOf)(top, self.key), (asTypeOf)(top, self.value))  #43 (line in Coconut source)
+
+
+    @_coconut_tco  #46 (line in Coconut source)
+    def __leq__(self, other: Lexicographic[_coconut_typevar_K_0, _coconut_typevar_V_0]) -> bool:  #46 (line in Coconut source)
+        if self.key == other.key:  #49 (line in Coconut source)
+            return _coconut_tail_call_of(leq)(self.value, other.value)  #48 (line in Coconut source)
+        return _coconut_tail_call_of(leq)(self.key, other.key)  #50 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('key', 'value'))  #43 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('key', 'value'))  #47 (line in Coconut source)
 
-@_coconut_tco  #46 (line in Coconut source)
-def _along(  #46 (line in Coconut source)
-    op: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #47 (line in Coconut source)
-    beyond: T.Any,  #48 (line in Coconut source)
-    if_less: Lexicographic,  #49 (line in Coconut source)
-    if_greater: Lexicographic,  #50 (line in Coconut source)
-    x: Lexicographic,  #51 (line in Coconut source)
-    y: Lexicographic,  #52 (line in Coconut source)
-    ) -> Lexicographic:  #53 (line in Coconut source)
-    """The join or meet of x and y, one of which it is if their keys are different but comparable."""  #54 (line in Coconut source)
-    if x.key == y.key:  #56 (line in Coconut source)
-        return _coconut_tail_call_of(Lexicographic)(x.key, op(x.value, y.value))  #56 (line in Coconut source)
-    if leq(x.key, y.key):  #57 (line in Coconut source)
-        return if_less  #57 (line in Coconut source)
-    if leq(y.key, x.key):  #58 (line in Coconut source)
-        return if_greater  #58 (line in Coconut source)
-    return _coconut_tail_call_of(Lexicographic)(op(x.key, y.key), (asTypeOf)(beyond, x.value))  #59 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_along)  #46 (line in Coconut source)
+@_coconut_tco  #54 (line in Coconut source)
+def _along(  #54 (line in Coconut source)
+    op: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #55 (line in Coconut source)
+    beyond: T.Any,  #56 (line in Coconut source)
+    if_less: Lexicographic,  #57 (line in Coconut source)
+    if_greater: Lexicographic,  #58 (line in Coconut source)
+    x: Lexicographic,  #59 (line in Coconut source)
+    y: Lexicographic  #60 (line in Coconut source)
+    ) -> Lexicographic:  #61 (line in Coconut source)
+    """The join or meet of x and y, one of which it is if their keys are different but comparable."""  #62 (line in Coconut source)
+    if x.key == y.key:  #64 (line in Coconut source)
+        return _coconut_tail_call_of(Lexicographic)(x.key, op(x.value, y.value))  #64 (line in Coconut source)
+    if leq(x.key, y.key):  #65 (line in Coconut source)
+        return if_less  #65 (line in Coconut source)
+    if leq(y.key, x.key):  #66 (line in Coconut source)
+        return if_greater  #66 (line in Coconut source)
+    return _coconut_tail_call_of(Lexicographic)(op(x.key, y.key), (asTypeOf)(beyond, x.value))  #67 (line in Coconut source)
 
 
-__all__ = [  #63 (line in Coconut source)
-    "Lexicographic",]  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_along)  #54 (line in Coconut source)
+
+
+__all__ = [  #71 (line in Coconut source)
+    "Lexicographic",]  #72 (line in Coconut source)

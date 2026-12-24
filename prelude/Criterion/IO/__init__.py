@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf60349ca
+# __coconut_hash__ = 0xf5dad712
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Criterion/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -359,20 +359,21 @@ async def readJSONReports(path: str) -> IO[Either[str, ReportFileContents]]:  #7
     contents = await eitherDecodeFileStrict(ReportFileContents, path)  #83 (line in Coconut source)
     found = either(const((headerRoot, critVersion)), (_coconut.operator.itemgetter((_coconut.slice(None, 2)))), contents)  #84 (line in Coconut source)
     await when(found != (headerRoot, critVersion), hPutStrLn(  #85 (line in Coconut source)
-        stderr, f"Warning, readJSONReports: mismatched header, expected {(headerRoot, critVersion)} received {found}"))  #86 (line in Coconut source)
-    return pure(contents)  #88 (line in Coconut source)
+        stderr,  #86 (line in Coconut source)
+        f"Warning, readJSONReports: mismatched header, expected {(headerRoot, critVersion)} received {found}"))  #87 (line in Coconut source)
+    return pure(contents)  #89 (line in Coconut source)
 
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readJSONReports)  #77 (line in Coconut source)
 
 
-__all__ = [  #91 (line in Coconut source)
-    "headerRoot",  #92 (line in Coconut source)
-    "critVersion",  #93 (line in Coconut source)
-    "header",  #94 (line in Coconut source)
-    "writeRecords",  #95 (line in Coconut source)
-    "readRecords",  #96 (line in Coconut source)
-    "writeJSONReports",  #97 (line in Coconut source)
-    "readJSONReports",  #98 (line in Coconut source)
-    "ReportFileContents"]  #99 (line in Coconut source)
+__all__ = [  #92 (line in Coconut source)
+    "headerRoot",  #93 (line in Coconut source)
+    "critVersion",  #94 (line in Coconut source)
+    "header",  #95 (line in Coconut source)
+    "writeRecords",  #96 (line in Coconut source)
+    "readRecords",  #97 (line in Coconut source)
+    "writeJSONReports",  #98 (line in Coconut source)
+    "readJSONReports",  #99 (line in Coconut source)
+    "ReportFileContents"]  #100 (line in Coconut source)

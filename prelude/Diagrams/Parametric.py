@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc5a254b8
+# __coconut_hash__ = 0x7e4e928d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Diagrams/Parametric.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -112,348 +112,348 @@ def atParam(x: T.Any, t: float) -> T.Any:  #20 (line in Coconut source)
     """
     atParam :: Parametric p => p -> N p -> Codomain p (N p)
     """  #23 (line in Coconut source)
-    if (defines)(x, "__atParam__"):  #24 (line in Coconut source)
-        return _coconut_tail_call_of(method(x, "__atParam__"))(t)  #24 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("Parametric", x)  #24 (line in Coconut source)
+    if (defines)(x, "__atParam__"):  #26 (line in Coconut source)
+        return _coconut_tail_call_of(method(x, "__atParam__"))(t)  #25 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("Parametric", x)  #27 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(atParam)  #20 (line in Coconut source)
 
 
-@_coconut_tco  #27 (line in Coconut source)
-def domainLower(x: T.Any) -> float:  #27 (line in Coconut source)
+@_coconut_tco  #31 (line in Coconut source)
+def domainLower(x: T.Any) -> float:  #31 (line in Coconut source)
     """
     domainLower :: DomainBounds p => p -> N p
-    """  #30 (line in Coconut source)
-    if (defines)(x, "__domainLower__"):  #31 (line in Coconut source)
-        return _coconut_tail_call_of(method(x, "__domainLower__"))()  #31 (line in Coconut source)
-    return 0  #31 (line in Coconut source)
+    """  #34 (line in Coconut source)
+    if (defines)(x, "__domainLower__"):  #35 (line in Coconut source)
+        return _coconut_tail_call_of(method(x, "__domainLower__"))()  #35 (line in Coconut source)
+    return 0  #35 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(domainLower)  #27 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(domainLower)  #31 (line in Coconut source)
 
 
-@_coconut_tco  #34 (line in Coconut source)
-def domainUpper(x: T.Any) -> float:  #34 (line in Coconut source)
+@_coconut_tco  #38 (line in Coconut source)
+def domainUpper(x: T.Any) -> float:  #38 (line in Coconut source)
     """
     domainUpper :: DomainBounds p => p -> N p
-    """  #37 (line in Coconut source)
-    if (defines)(x, "__domainUpper__"):  #38 (line in Coconut source)
-        return _coconut_tail_call_of(method(x, "__domainUpper__"))()  #38 (line in Coconut source)
-    return 1  #38 (line in Coconut source)
+    """  #41 (line in Coconut source)
+    if (defines)(x, "__domainUpper__"):  #42 (line in Coconut source)
+        return _coconut_tail_call_of(method(x, "__domainUpper__"))()  #42 (line in Coconut source)
+    return 1  #42 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(domainUpper)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(domainUpper)  #38 (line in Coconut source)
 
 
-def domainBounds(x: T.Any) -> (_coconut.typing.Tuple[float, float]):  #41 (line in Coconut source)
+def domainBounds(x: T.Any) -> (_coconut.typing.Tuple[float, float]):  #45 (line in Coconut source)
     """
     domainBounds :: DomainBounds p => p -> (N p, N p)
-    """  #44 (line in Coconut source)
-    return (domainLower(x), domainUpper(x))  #45 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return (domainLower(x), domainUpper(x))  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(domainBounds)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(domainBounds)  #45 (line in Coconut source)
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def atStart(x: T.Any) -> T.Any:  #48 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def atStart(x: T.Any) -> T.Any:  #52 (line in Coconut source)
     """
     atStart :: EndValues p => p -> Codomain p (N p)
-    """  #51 (line in Coconut source)
-    if (defines)(x, "__atStart__"):  #52 (line in Coconut source)
-        return _coconut_tail_call_of(method(x, "__atStart__"))()  #52 (line in Coconut source)
-    return _coconut_tail_call_of(atParam)(x, domainLower(x))  #52 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    if (defines)(x, "__atStart__"):  #58 (line in Coconut source)
+        return _coconut_tail_call_of(method(x, "__atStart__"))()  #57 (line in Coconut source)
+    return _coconut_tail_call_of(atParam)(x, domainLower(x))  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(atStart)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(atStart)  #52 (line in Coconut source)
 
 
-@_coconut_tco  #55 (line in Coconut source)
-def atEnd(x: T.Any) -> T.Any:  #55 (line in Coconut source)
+@_coconut_tco  #63 (line in Coconut source)
+def atEnd(x: T.Any) -> T.Any:  #63 (line in Coconut source)
     """
     atEnd :: EndValues p => p -> Codomain p (N p)
-    """  #58 (line in Coconut source)
-    if (defines)(x, "__atEnd__"):  #59 (line in Coconut source)
-        return _coconut_tail_call_of(method(x, "__atEnd__"))()  #59 (line in Coconut source)
-    return _coconut_tail_call_of(atParam)(x, domainUpper(x))  #59 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    if (defines)(x, "__atEnd__"):  #67 (line in Coconut source)
+        return _coconut_tail_call_of(method(x, "__atEnd__"))()  #67 (line in Coconut source)
+    return _coconut_tail_call_of(atParam)(x, domainUpper(x))  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(atEnd)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(atEnd)  #63 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #62 (line in Coconut source)
-    _coconut_typevar_P_0 = _coconut.typing.TypeVar("_coconut_typevar_P_0", infer_variance=True)  #62 (line in Coconut source)
-    @_coconut_tco  #62 (line in Coconut source)
-    def splitAtParam(x: _coconut_typevar_P_0, t: float) -> (_coconut.typing.Tuple[_coconut_typevar_P_0, _coconut_typevar_P_0]):  #62 (line in Coconut source)
+if TYPE_CHECKING:  #70 (line in Coconut source)
+    _coconut_typevar_P_0 = _coconut.typing.TypeVar("_coconut_typevar_P_0", infer_variance=True)  #70 (line in Coconut source)
+    @_coconut_tco  #70 (line in Coconut source)
+    def splitAtParam(x: _coconut_typevar_P_0, t: float) -> (_coconut.typing.Tuple[_coconut_typevar_P_0, _coconut_typevar_P_0]):  #70 (line in Coconut source)
         """
     splitAtParam :: Sectionable p => p -> N p -> (p, p)
     -- what's before some place, and what's after it
-    """  #62 (line in Coconut source)
+    """  #70 (line in Coconut source)
 
-        if _coconut.bool():  #68 (line in Coconut source)
-            _coconut_case_x_0 = _coconut_sentinel  #68 (line in Coconut source)
-            return method(_coconut_case_x_0, "__splitAtParam__")(t)  #68 (line in Coconut source)
-        if _coconut.bool():  #69 (line in Coconut source)
-            _coconut_case_x_1 = _coconut_sentinel  #69 (line in Coconut source)
-            return (section(_coconut_case_x_1, domainLower(_coconut_case_x_1), t), section(_coconut_case_x_1, t, domainUpper(_coconut_case_x_1)))  #69 (line in Coconut source)
-        _coconut_case_x_2 = _coconut_sentinel  #70 (line in Coconut source)
-        return noInstance("Sectionable", _coconut_case_x_2)  #70 (line in Coconut source)
+        if _coconut.bool():  #76 (line in Coconut source)
+            _coconut_case_x_0 = _coconut_sentinel  #76 (line in Coconut source)
+            return method(_coconut_case_x_0, "__splitAtParam__")(t)  #76 (line in Coconut source)
+        if _coconut.bool():  #78 (line in Coconut source)
+            _coconut_case_x_1 = _coconut_sentinel  #77 (line in Coconut source)
+            return (section(_coconut_case_x_1, domainLower(_coconut_case_x_1), t), section(_coconut_case_x_1, t, domainUpper(_coconut_case_x_1)))  #78 (line in Coconut source)
+        _coconut_case_x_2 = _coconut_sentinel  #80 (line in Coconut source)
+        return noInstance("Sectionable", _coconut_case_x_2)  #80 (line in Coconut source)
 
 
-else:  #62 (line in Coconut source)
-    @_coconut_tco  #62 (line in Coconut source)
-    @_coconut_match_params('0 x, t', {"t": 'float'})  #66 (line in Coconut source)
-    def splitAtParam(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #62 (line in Coconut source)
+else:  #70 (line in Coconut source)
+    @_coconut_tco  #70 (line in Coconut source)
+    @_coconut_match_params('0 x, t', {"t": 'float'})  #74 (line in Coconut source)
+    def splitAtParam(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #70 (line in Coconut source)
         """
     splitAtParam :: Sectionable p => p -> N p -> (p, p)
     -- what's before some place, and what's after it
-    """  #62 (line in Coconut source)
+    """  #70 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #62 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #62 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #70 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #70 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #62 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #62 (line in Coconut source)
-        if not _coconut_match_check_0:  #68 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #68 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("t" in _coconut_match_kwargs)):  #68 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #68 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t")  #68 (line in Coconut source)
-                if (defines)(_coconut_match_temp_0, "__splitAtParam__"):  #68 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_0  #68 (line in Coconut source)
-                    _coconut_match_set_name_t = _coconut_match_temp_1  #68 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #68 (line in Coconut source)
-                        _coconut_match_check_0 = True  #68 (line in Coconut source)
-            if _coconut_match_check_0:  #68 (line in Coconut source)
-                x = _coconut_match_set_name_x  #68 (line in Coconut source)
-                t = _coconut_match_set_name_t  #68 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #70 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #70 (line in Coconut source)
+        if not _coconut_match_check_0:  #76 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #76 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("t" in _coconut_match_kwargs)):  #76 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #76 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t")  #76 (line in Coconut source)
+                if (defines)(_coconut_match_temp_0, "__splitAtParam__"):  #76 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_0  #76 (line in Coconut source)
+                    _coconut_match_set_name_t = _coconut_match_temp_1  #76 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #76 (line in Coconut source)
+                        _coconut_match_check_0 = True  #76 (line in Coconut source)
+            if _coconut_match_check_0:  #76 (line in Coconut source)
+                x = _coconut_match_set_name_x  #76 (line in Coconut source)
+                t = _coconut_match_set_name_t  #76 (line in Coconut source)
 
-                return _coconut_tail_call_of(method(x, "__splitAtParam__"))(t)  #68 (line in Coconut source)
+                return _coconut_tail_call_of(method(x, "__splitAtParam__"))(t)  #76 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #69 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #69 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("t" in _coconut_match_kwargs)):  #69 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #69 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t")  #69 (line in Coconut source)
-                if (defines)(_coconut_match_temp_2, "__section__"):  #69 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_2  #69 (line in Coconut source)
-                    _coconut_match_set_name_t = _coconut_match_temp_3  #69 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #69 (line in Coconut source)
-                        _coconut_match_check_0 = True  #69 (line in Coconut source)
-            if _coconut_match_check_0:  #69 (line in Coconut source)
-                x = _coconut_match_set_name_x  #69 (line in Coconut source)
-                t = _coconut_match_set_name_t  #69 (line in Coconut source)
+        if not _coconut_match_check_0:  #77 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #77 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("t" in _coconut_match_kwargs)):  #77 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #77 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t")  #77 (line in Coconut source)
+                if (defines)(_coconut_match_temp_2, "__section__"):  #77 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_2  #77 (line in Coconut source)
+                    _coconut_match_set_name_t = _coconut_match_temp_3  #77 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #77 (line in Coconut source)
+                        _coconut_match_check_0 = True  #77 (line in Coconut source)
+            if _coconut_match_check_0:  #77 (line in Coconut source)
+                x = _coconut_match_set_name_x  #77 (line in Coconut source)
+                t = _coconut_match_set_name_t  #77 (line in Coconut source)
 
-                return (section(x, domainLower(x), t), section(x, t, domainUpper(x)))  #69 (line in Coconut source)
+                return (section(x, domainLower(x), t), section(x, t, domainUpper(x)))  #78 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #70 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #70 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("x" not in _coconut_match_kwargs):  #70 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_args[0]  #70 (line in Coconut source)
-                if not _coconut_match_kwargs:  #70 (line in Coconut source)
-                    _coconut_match_check_0 = True  #70 (line in Coconut source)
-            if _coconut_match_check_0:  #70 (line in Coconut source)
-                x = _coconut_match_set_name_x  #70 (line in Coconut source)
-
-                return _coconut_tail_call_of(noInstance)("Sectionable", x)  #70 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #62 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def splitAtParam[P]:', _coconut_match_args, _coconut_match_kwargs)  #62 (line in Coconut source)
-
-
-
-
-if TYPE_CHECKING:  #73 (line in Coconut source)
-    _coconut_typevar_P_1 = _coconut.typing.TypeVar("_coconut_typevar_P_1", infer_variance=True)  #73 (line in Coconut source)
-    @_coconut_tco  #73 (line in Coconut source)
-    def section(x: _coconut_typevar_P_1, t1: float, t2: float) -> _coconut_typevar_P_1:  #73 (line in Coconut source)
-        """
-    section :: Sectionable p => p -> N p -> N p -> p
-    -- what's between two places
-    """  #73 (line in Coconut source)
-
-        if _coconut.bool():  #79 (line in Coconut source)
-            _coconut_case_x_3 = _coconut_sentinel  #79 (line in Coconut source)
-            return method(_coconut_case_x_3, "__section__")(t1, t2)  #79 (line in Coconut source)
-        _coconut_case_x_4 = _coconut_sentinel  #80 (line in Coconut source)
-        if t2 == 0:  #80 (line in Coconut source)
-            return reverseDomain(splitAtParam(_coconut_case_x_4, t1)[0])  #80 (line in Coconut source)
-        _coconut_case_x_5 = _coconut_sentinel  #81 (line in Coconut source)
-        return splitAtParam(splitAtParam(_coconut_case_x_5, t2)[0], t1 / t2)[1]  #81 (line in Coconut source)
-
-
-else:  #73 (line in Coconut source)
-    @_coconut_tco  #73 (line in Coconut source)
-    @_coconut_match_params('0 x, t1, t2', {"t1": 'float', "t2": 'float'})  #77 (line in Coconut source)
-    def section(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #73 (line in Coconut source)
-        """
-    section :: Sectionable p => p -> N p -> N p -> p
-    -- what's between two places
-    """  #73 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #73 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #73 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #73 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #73 (line in Coconut source)
-        if not _coconut_match_check_1:  #79 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #79 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("t1" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("t2" in _coconut_match_kwargs)):  #79 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #79 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t1")  #79 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("t2")  #79 (line in Coconut source)
-                if (defines)(_coconut_match_temp_4, "__section__"):  #79 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_4  #79 (line in Coconut source)
-                    _coconut_match_set_name_t1 = _coconut_match_temp_5  #79 (line in Coconut source)
-                    _coconut_match_set_name_t2 = _coconut_match_temp_6  #79 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #79 (line in Coconut source)
-                        _coconut_match_check_1 = True  #79 (line in Coconut source)
-            if _coconut_match_check_1:  #79 (line in Coconut source)
-                x = _coconut_match_set_name_x  #79 (line in Coconut source)
-                t1 = _coconut_match_set_name_t1  #79 (line in Coconut source)
-                t2 = _coconut_match_set_name_t2  #79 (line in Coconut source)
-
-                return _coconut_tail_call_of(method(x, "__section__"))(t1, t2)  #79 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #80 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #80 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("t1" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("t2" in _coconut_match_kwargs)):  #80 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #80 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t1")  #80 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("t2")  #80 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_7  #80 (line in Coconut source)
-                _coconut_match_set_name_t1 = _coconut_match_temp_8  #80 (line in Coconut source)
-                _coconut_match_set_name_t2 = _coconut_match_temp_9  #80 (line in Coconut source)
+        if not _coconut_match_check_0:  #80 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #80 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("x" not in _coconut_match_kwargs):  #80 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_args[0]  #80 (line in Coconut source)
                 if not _coconut_match_kwargs:  #80 (line in Coconut source)
-                    _coconut_match_check_1 = True  #80 (line in Coconut source)
-            if _coconut_match_check_1:  #80 (line in Coconut source)
+                    _coconut_match_check_0 = True  #80 (line in Coconut source)
+            if _coconut_match_check_0:  #80 (line in Coconut source)
                 x = _coconut_match_set_name_x  #80 (line in Coconut source)
-                t1 = _coconut_match_set_name_t1  #80 (line in Coconut source)
-                t2 = _coconut_match_set_name_t2  #80 (line in Coconut source)
-                if t2 == 0:  #80 (line in Coconut source)
 
-                    return _coconut_tail_call_of(reverseDomain)(splitAtParam(x, t1)[0])  #80 (line in Coconut source)
-                else:  #80 (line in Coconut source)
-                    _coconut_match_check_1 = False  #80 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #81 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #81 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("t1" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("t2" in _coconut_match_kwargs)):  #81 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #81 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t1")  #81 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("t2")  #81 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_10  #81 (line in Coconut source)
-                _coconut_match_set_name_t1 = _coconut_match_temp_11  #81 (line in Coconut source)
-                _coconut_match_set_name_t2 = _coconut_match_temp_12  #81 (line in Coconut source)
-                if not _coconut_match_kwargs:  #81 (line in Coconut source)
-                    _coconut_match_check_1 = True  #81 (line in Coconut source)
-            if _coconut_match_check_1:  #81 (line in Coconut source)
-                x = _coconut_match_set_name_x  #81 (line in Coconut source)
-                t1 = _coconut_match_set_name_t1  #81 (line in Coconut source)
-                t2 = _coconut_match_set_name_t2  #81 (line in Coconut source)
-
-                return splitAtParam(splitAtParam(x, t2)[0], t1 / t2)[1]  #81 (line in Coconut source)
+                return _coconut_tail_call_of(noInstance)("Sectionable", x)  #80 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #73 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def section[P]:', _coconut_match_args, _coconut_match_kwargs)  #73 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #70 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def splitAtParam[P]:', _coconut_match_args, _coconut_match_kwargs)  #70 (line in Coconut source)
 
 
 
 
-_coconut_typevar_P_2 = _coconut.typing.TypeVar("_coconut_typevar_P_2", infer_variance=True)  #84 (line in Coconut source)
+if TYPE_CHECKING:  #83 (line in Coconut source)
+    _coconut_typevar_P_1 = _coconut.typing.TypeVar("_coconut_typevar_P_1", infer_variance=True)  #83 (line in Coconut source)
+    @_coconut_tco  #83 (line in Coconut source)
+    def section(x: _coconut_typevar_P_1, t1: float, t2: float) -> _coconut_typevar_P_1:  #83 (line in Coconut source)
+        """
+    section :: Sectionable p => p -> N p -> N p -> p
+    -- what's between two places
+    """  #83 (line in Coconut source)
 
-@_coconut_tco  #84 (line in Coconut source)
-def reverseDomain(x: _coconut_typevar_P_2) -> _coconut_typevar_P_2:  #84 (line in Coconut source)
+        if _coconut.bool():  #89 (line in Coconut source)
+            _coconut_case_x_3 = _coconut_sentinel  #89 (line in Coconut source)
+            return method(_coconut_case_x_3, "__section__")(t1, t2)  #89 (line in Coconut source)
+        _coconut_case_x_4 = _coconut_sentinel  #90 (line in Coconut source)
+        if t2 == 0:  #90 (line in Coconut source)
+            return reverseDomain(splitAtParam(_coconut_case_x_4, t1)[0])  #90 (line in Coconut source)
+        _coconut_case_x_5 = _coconut_sentinel  #91 (line in Coconut source)
+        return splitAtParam(splitAtParam(_coconut_case_x_5, t2)[0], t1 / t2)[1]  #91 (line in Coconut source)
+
+
+else:  #83 (line in Coconut source)
+    @_coconut_tco  #83 (line in Coconut source)
+    @_coconut_match_params('0 x, t1, t2', {"t1": 'float', "t2": 'float'})  #87 (line in Coconut source)
+    def section(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #83 (line in Coconut source)
+        """
+    section :: Sectionable p => p -> N p -> N p -> p
+    -- what's between two places
+    """  #83 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #83 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #83 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #83 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #83 (line in Coconut source)
+        if not _coconut_match_check_1:  #89 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #89 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("t1" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("t2" in _coconut_match_kwargs)):  #89 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #89 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t1")  #89 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("t2")  #89 (line in Coconut source)
+                if (defines)(_coconut_match_temp_4, "__section__"):  #89 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_4  #89 (line in Coconut source)
+                    _coconut_match_set_name_t1 = _coconut_match_temp_5  #89 (line in Coconut source)
+                    _coconut_match_set_name_t2 = _coconut_match_temp_6  #89 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #89 (line in Coconut source)
+                        _coconut_match_check_1 = True  #89 (line in Coconut source)
+            if _coconut_match_check_1:  #89 (line in Coconut source)
+                x = _coconut_match_set_name_x  #89 (line in Coconut source)
+                t1 = _coconut_match_set_name_t1  #89 (line in Coconut source)
+                t2 = _coconut_match_set_name_t2  #89 (line in Coconut source)
+
+                return _coconut_tail_call_of(method(x, "__section__"))(t1, t2)  #89 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #90 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #90 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("t1" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("t2" in _coconut_match_kwargs)):  #90 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #90 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t1")  #90 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("t2")  #90 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_7  #90 (line in Coconut source)
+                _coconut_match_set_name_t1 = _coconut_match_temp_8  #90 (line in Coconut source)
+                _coconut_match_set_name_t2 = _coconut_match_temp_9  #90 (line in Coconut source)
+                if not _coconut_match_kwargs:  #90 (line in Coconut source)
+                    _coconut_match_check_1 = True  #90 (line in Coconut source)
+            if _coconut_match_check_1:  #90 (line in Coconut source)
+                x = _coconut_match_set_name_x  #90 (line in Coconut source)
+                t1 = _coconut_match_set_name_t1  #90 (line in Coconut source)
+                t2 = _coconut_match_set_name_t2  #90 (line in Coconut source)
+                if t2 == 0:  #90 (line in Coconut source)
+
+                    return _coconut_tail_call_of(reverseDomain)(splitAtParam(x, t1)[0])  #90 (line in Coconut source)
+                else:  #90 (line in Coconut source)
+                    _coconut_match_check_1 = False  #90 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #91 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #91 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("t1" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("t2" in _coconut_match_kwargs)):  #91 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #91 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t1")  #91 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("t2")  #91 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_10  #91 (line in Coconut source)
+                _coconut_match_set_name_t1 = _coconut_match_temp_11  #91 (line in Coconut source)
+                _coconut_match_set_name_t2 = _coconut_match_temp_12  #91 (line in Coconut source)
+                if not _coconut_match_kwargs:  #91 (line in Coconut source)
+                    _coconut_match_check_1 = True  #91 (line in Coconut source)
+            if _coconut_match_check_1:  #91 (line in Coconut source)
+                x = _coconut_match_set_name_x  #91 (line in Coconut source)
+                t1 = _coconut_match_set_name_t1  #91 (line in Coconut source)
+                t2 = _coconut_match_set_name_t2  #91 (line in Coconut source)
+
+                return splitAtParam(splitAtParam(x, t2)[0], t1 / t2)[1]  #91 (line in Coconut source)
+
+
+
+        if _coconut_match_check_1 is False:  #83 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def section[P]:', _coconut_match_args, _coconut_match_kwargs)  #83 (line in Coconut source)
+
+
+
+
+_coconut_typevar_P_2 = _coconut.typing.TypeVar("_coconut_typevar_P_2", infer_variance=True)  #94 (line in Coconut source)
+
+@_coconut_tco  #94 (line in Coconut source)
+def reverseDomain(x: _coconut_typevar_P_2) -> _coconut_typevar_P_2:  #94 (line in Coconut source)
     """
     reverseDomain :: Sectionable p => p -> p
-    """  #87 (line in Coconut source)
-    if (defines)(x, "__reverseDomain__"):  #88 (line in Coconut source)
-        return _coconut_tail_call_of(method(x, "__reverseDomain__"))()  #88 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("Sectionable", x)  #88 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    if (defines)(x, "__reverseDomain__"):  #100 (line in Coconut source)
+        return _coconut_tail_call_of(method(x, "__reverseDomain__"))()  #99 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("Sectionable", x)  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverseDomain)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverseDomain)  #94 (line in Coconut source)
 
 
-@_coconut_tco  #91 (line in Coconut source)
-def arcLengthBounded(eps: float, x: T.Any) -> (_coconut.typing.Tuple[float, float]):  #91 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def arcLengthBounded(eps: float, x: T.Any) -> (_coconut.typing.Tuple[float, float]):  #105 (line in Coconut source)
     """
     arcLengthBounded :: HasArcLength p => N p -> p -> Interval (N p)
     -- two lengths, less than eps apart, that the length of x is between
-    """  #95 (line in Coconut source)
-    if (defines)(x, "__arcLengthBounded__"):  #96 (line in Coconut source)
-        return _coconut_tail_call_of(method(x, "__arcLengthBounded__"))(eps)  #96 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("HasArcLength", x)  #96 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    if (defines)(x, "__arcLengthBounded__"):  #112 (line in Coconut source)
+        return _coconut_tail_call_of(method(x, "__arcLengthBounded__"))(eps)  #111 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("HasArcLength", x)  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcLengthBounded)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcLengthBounded)  #105 (line in Coconut source)
 
 
-def arcLength(eps: float, x: T.Any) -> float:  #99 (line in Coconut source)
+def arcLength(eps: float, x: T.Any) -> float:  #117 (line in Coconut source)
     """
     arcLength :: HasArcLength p => N p -> p -> N p
-    """  #102 (line in Coconut source)
-    lo, hi = arcLengthBounded(eps, x)  #103 (line in Coconut source)
-    return (lo + hi) / 2  #104 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    lo, hi = arcLengthBounded(eps, x)  #121 (line in Coconut source)
+    return (lo + hi) / 2  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcLength)  #99 (line in Coconut source)
-
-
-@_coconut_tco  #107 (line in Coconut source)
-def stdArcLength(x: T.Any) -> float:  #107 (line in Coconut source)
-    """
-    stdArcLength :: HasArcLength p => p -> N p
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(arcLength)(stdTolerance, x)  #111 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stdArcLength)  #107 (line in Coconut source)
-
-
-@_coconut_tco  #114 (line in Coconut source)
-def arcLengthToParam(eps: float, x: T.Any, length: float) -> float:  #114 (line in Coconut source)
-    """
-    arcLengthToParam :: HasArcLength p => N p -> p -> N p -> N p
-    -- the place that's as far along x as length
-    """  #118 (line in Coconut source)
-    if (defines)(x, "__arcLengthToParam__"):  #120 (line in Coconut source)
-        return _coconut_tail_call_of(method(x, "__arcLengthToParam__"))(eps, length)  #120 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("HasArcLength", x)  #121 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcLengthToParam)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcLength)  #117 (line in Coconut source)
 
 
 @_coconut_tco  #125 (line in Coconut source)
-def stdArcLengthToParam(x: T.Any, length: float) -> float:  #125 (line in Coconut source)
+def stdArcLength(x: T.Any) -> float:  #125 (line in Coconut source)
+    """
+    stdArcLength :: HasArcLength p => p -> N p
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of(arcLength)(stdTolerance, x)  #129 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stdArcLength)  #125 (line in Coconut source)
+
+
+@_coconut_tco  #132 (line in Coconut source)
+def arcLengthToParam(eps: float, x: T.Any, length: float) -> float:  #132 (line in Coconut source)
+    """
+    arcLengthToParam :: HasArcLength p => N p -> p -> N p -> N p
+    -- the place that's as far along x as length
+    """  #136 (line in Coconut source)
+    if (defines)(x, "__arcLengthToParam__"):  #139 (line in Coconut source)
+        return _coconut_tail_call_of(method(x, "__arcLengthToParam__"))(eps, length)  #138 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("HasArcLength", x)  #140 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcLengthToParam)  #132 (line in Coconut source)
+
+
+@_coconut_tco  #144 (line in Coconut source)
+def stdArcLengthToParam(x: T.Any, length: float) -> float:  #144 (line in Coconut source)
     """
     stdArcLengthToParam :: HasArcLength p => p -> N p -> N p
-    """  #128 (line in Coconut source)
-    return _coconut_tail_call_of(arcLengthToParam)(stdTolerance, x, length)  #129 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return _coconut_tail_call_of(arcLengthToParam)(stdTolerance, x, length)  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stdArcLengthToParam)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stdArcLengthToParam)  #144 (line in Coconut source)
 
 
-__all__ = [  #132 (line in Coconut source)
-    "stdTolerance",  #133 (line in Coconut source)
-    "atParam",  #134 (line in Coconut source)
-    "domainLower",  #135 (line in Coconut source)
-    "domainUpper",  #136 (line in Coconut source)
-    "domainBounds",  #137 (line in Coconut source)
-    "atStart",  #138 (line in Coconut source)
-    "atEnd",  #139 (line in Coconut source)
-    "splitAtParam",  #140 (line in Coconut source)
-    "section",  #141 (line in Coconut source)
-    "reverseDomain",  #142 (line in Coconut source)
-    "arcLengthBounded",  #143 (line in Coconut source)
-    "arcLength",  #144 (line in Coconut source)
-    "stdArcLength",  #145 (line in Coconut source)
-    "arcLengthToParam",  #146 (line in Coconut source)
-    "stdArcLengthToParam"]  #147 (line in Coconut source)
+__all__ = [  #151 (line in Coconut source)
+    "stdTolerance",  #152 (line in Coconut source)
+    "atParam",  #153 (line in Coconut source)
+    "domainLower",  #154 (line in Coconut source)
+    "domainUpper",  #155 (line in Coconut source)
+    "domainBounds",  #156 (line in Coconut source)
+    "atStart",  #157 (line in Coconut source)
+    "atEnd",  #158 (line in Coconut source)
+    "splitAtParam",  #159 (line in Coconut source)
+    "section",  #160 (line in Coconut source)
+    "reverseDomain",  #161 (line in Coconut source)
+    "arcLengthBounded",  #162 (line in Coconut source)
+    "arcLength",  #163 (line in Coconut source)
+    "stdArcLength",  #164 (line in Coconut source)
+    "arcLengthToParam",  #165 (line in Coconut source)
+    "stdArcLengthToParam"]  #166 (line in Coconut source)

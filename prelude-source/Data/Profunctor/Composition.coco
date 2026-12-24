@@ -25,28 +25,42 @@ data Procompose(outer: T.Any, inner: T.Any) from Within, Rmapped:
     -- inner, and then outer; whatever kind of profunctor both of them are
     """
 
-    def __within__(self, func: T.Any -> T.Any) -> Procompose = Procompose(func(self.outer), func(self.inner))
+    def __within__(self, func: T.Any -> T.Any) -> Procompose = Procompose(
+        func(self.outer), func(self.inner)
+    )
 
     def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Procompose =
         Procompose(rmap(g, self.outer), lmap(f, self.inner))
 
-    def __wander__(self, trav: T.Any) -> T.Any = wandering(trav, .__within__(traverseP), self)
+    def __wander__(self, trav: T.Any) -> T.Any = wandering(
+        trav, .__within__(traverseP), self
+    )
 
     def __unfirst__(self) -> T.Any = unfirstCorep(self)
 
     def __unsecond__(self) -> T.Any = unsecondCorep(self)
 
-    def __sieve__(self, x: T.Any) -> Compose = Compose(fmap(sieve$(self.outer), sieve(self.inner, x)))
+    def __sieve__(self, x: T.Any) -> Compose = Compose(
+        fmap(sieve$(self.outer), sieve(self.inner, x))
+    )
 
-    def __cosieve__(self, xs: Compose) -> T.Any = cosieve(self.outer, fmap(cosieve$(self.inner), xs.getCompose))
+    def __cosieve__(self, xs: Compose) -> T.Any = cosieve(
+        self.outer, fmap(cosieve$(self.inner), xs.getCompose)
+    )
 
     def __tabulateP__(self, func: T.Any -> Compose) -> Procompose =
-        Procompose(tabulate(self.outer, ident), tabulate(self.inner, func ..> .getCompose))
+        Procompose(
+            tabulate(self.outer, ident), tabulate(self.inner, func ..> .getCompose)
+        )
 
     def __cotabulate__(self, func: Compose -> T.Any) -> Procompose =
-        Procompose(cotabulate(self.outer, Compose ..> func), cotabulate(self.inner, ident))
+        Procompose(
+            cotabulate(self.outer, Compose ..> func), cotabulate(self.inner, ident)
+        )
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> Procompose = Procompose(self.outer, nat(self.inner))
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Procompose = Procompose(
+        self.outer, nat(self.inner)
+    )
 
     # (for a Category)
     @staticmethod
@@ -122,7 +136,9 @@ data Rift(runRift: T.Any -> T.Any) from Rmapped, Wrapper:
     # (for a Category)
     def __biextract__(self) -> T.Any = self.runRift(ident)
 
-    def __biextend__(self, func: Rift -> T.Any) -> Rift = Rift(p => func(Rift(q => self.runRift(dot(q, p)))))
+    def __biextend__(self, func: Rift -> T.Any) -> Rift = Rift(
+        p => func(Rift(q => self.runRift(dot(q, p))))
+    )
 
 
 runRift = .runRift

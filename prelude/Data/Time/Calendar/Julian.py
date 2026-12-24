@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c19e1d7
+# __coconut_hash__ = 0xca14eee
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/Julian.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -103,262 +103,263 @@ from prelude.Data.Time.Calendar.MonthDay import monthAndDayToDayOfYear  #19 (lin
 from prelude.Data.Time.Calendar.MonthDay import monthLength  #19 (line in Coconut source)
 
 
-def isJulianLeapYear(year: int) -> bool:  #22 (line in Coconut source)
+def isJulianLeapYear(year: int) -> bool:  #26 (line in Coconut source)
     """
     isJulianLeapYear :: Year -> Bool
-    """  #25 (line in Coconut source)
-    return year % 4 == 0  #26 (line in Coconut source)
+    """  #29 (line in Coconut source)
+    return year % 4 == 0  #30 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isJulianLeapYear)  #22 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isJulianLeapYear)  #26 (line in Coconut source)
 
 
-def _julian_year_length(year: int) -> int:  #29 (line in Coconut source)
-    return 366 if isJulianLeapYear(year) else 365  #29 (line in Coconut source)
+def _julian_year_length(year: int) -> int:  #33 (line in Coconut source)
+    return 366 if isJulianLeapYear(year) else 365  #33 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_julian_year_length)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_julian_year_length)  #33 (line in Coconut source)
 
 
-def toJulianYearAndDay(day: Day) -> (_coconut.typing.Tuple[int, int]):  #32 (line in Coconut source)
+def toJulianYearAndDay(day: Day) -> (_coconut.typing.Tuple[int, int]):  #36 (line in Coconut source)
     """
     toJulianYearAndDay :: Day -> (Year, DayOfYear)
-    """  #35 (line in Coconut source)
-    _coconut_where_quad_0, _coconut_where_d_0 = divmod(day.toModifiedJulianDay + 678577, 1461)  #37 (line in Coconut source)
-    _coconut_where_y_0 = min(_coconut_where_d_0 // 365, 3)  #38 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    _coconut_where_quad_0, _coconut_where_d_0 = divmod(day.toModifiedJulianDay + 678577, 1461)  #41 (line in Coconut source)
+    _coconut_where_y_0 = min(_coconut_where_d_0 // 365, 3)  #42 (line in Coconut source)
 
 
-    return (_coconut_where_quad_0 * 4 + _coconut_where_y_0 + 1, _coconut_where_d_0 - _coconut_where_y_0 * 365 + 1)  #36 (line in Coconut source)
+    return (_coconut_where_quad_0 * 4 + _coconut_where_y_0 + 1, _coconut_where_d_0 - _coconut_where_y_0 * 365 + 1)  #40 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toJulianYearAndDay)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toJulianYearAndDay)  #36 (line in Coconut source)
 
 
-@_coconut_tco  #41 (line in Coconut source)
-def fromJulianYearAndDay(year: int, day_of_year: int) -> Day:  #41 (line in Coconut source)
+@_coconut_tco  #45 (line in Coconut source)
+def fromJulianYearAndDay(year: int, day_of_year: int) -> Day:  #45 (line in Coconut source)
     """
     fromJulianYearAndDay :: Year -> DayOfYear -> Day
     -- the day is clipped to the year's length
-    """  #45 (line in Coconut source)
-    _coconut_where_y_1 = year - 1  #47 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    _coconut_where_y_1 = year - 1  #51 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(Day)(_clip(1, _julian_year_length(year), day_of_year) + 365 * _coconut_where_y_1 + _coconut_where_y_1 // 4 - 678578)  #46 (line in Coconut source)
+    return _coconut_tail_call_of(Day)(_clip(1, _julian_year_length(year), day_of_year) + 365 * _coconut_where_y_1 + _coconut_where_y_1 // 4 - 678578)  #50 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromJulianYearAndDay)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromJulianYearAndDay)  #45 (line in Coconut source)
 
 
-@_coconut_tco  #50 (line in Coconut source)
-def fromJulianYearAndDayValid(year: int, day_of_year: int) -> Maybe[Day]:  #50 (line in Coconut source)
+@_coconut_tco  #54 (line in Coconut source)
+def fromJulianYearAndDayValid(year: int, day_of_year: int) -> Maybe[Day]:  #54 (line in Coconut source)
     """
     fromJulianYearAndDayValid :: Year -> DayOfYear -> Maybe Day
-    """  #53 (line in Coconut source)
-    if 1 <= day_of_year <= _julian_year_length(year):  #54 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(fromJulianYearAndDay(year, day_of_year))  #54 (line in Coconut source)
-    return nothing  #54 (line in Coconut source)
+    """  #57 (line in Coconut source)
+    if 1 <= day_of_year <= _julian_year_length(year):  #60 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(fromJulianYearAndDay(year, day_of_year))  #59 (line in Coconut source)
+    return nothing  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromJulianYearAndDayValid)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromJulianYearAndDayValid)  #54 (line in Coconut source)
 
 
-def showJulianYearAndDay(day: Day) -> str:  #57 (line in Coconut source)
+def showJulianYearAndDay(day: Day) -> str:  #65 (line in Coconut source)
     """
     showJulianYearAndDay :: Day -> String
-    """  #60 (line in Coconut source)
-    _coconut_where_year_0, _coconut_where_n_0 = toJulianYearAndDay(day)  #62 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    _coconut_where_year_0, _coconut_where_n_0 = toJulianYearAndDay(day)  #70 (line in Coconut source)
 
 
-    return f"{_show_year(_coconut_where_year_0)}-{_coconut_where_n_0:03d}"  #61 (line in Coconut source)
+    return f"{_show_year(_coconut_where_year_0)}-{_coconut_where_n_0:03d}"  #69 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showJulianYearAndDay)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showJulianYearAndDay)  #65 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def julianMonthLength(year: int, month: int) -> int:  #65 (line in Coconut source)
+@_coconut_tco  #73 (line in Coconut source)
+def julianMonthLength(year: int, month: int) -> int:  #73 (line in Coconut source)
     """
     julianMonthLength :: Year -> MonthOfYear -> DayOfMonth
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(monthLength)(isJulianLeapYear(year), month)  #69 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    return _coconut_tail_call_of(monthLength)(isJulianLeapYear(year), month)  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(julianMonthLength)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(julianMonthLength)  #73 (line in Coconut source)
 
 
-def toJulian(day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #72 (line in Coconut source)
+def toJulian(day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #80 (line in Coconut source)
     """
     toJulian :: Day -> (Year, MonthOfYear, DayOfMonth)
-    """  #75 (line in Coconut source)
-    _coconut_where_year_1, _coconut_where_n_1 = toJulianYearAndDay(day)  #77 (line in Coconut source)
-    _coconut_where_month_0, _coconut_where_d_1 = dayOfYearToMonthAndDay(isJulianLeapYear(_coconut_where_year_1), _coconut_where_n_1)  #78 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    _coconut_where_year_1, _coconut_where_n_1 = toJulianYearAndDay(day)  #85 (line in Coconut source)
+    _coconut_where_month_0, _coconut_where_d_1 = dayOfYearToMonthAndDay(isJulianLeapYear(_coconut_where_year_1), _coconut_where_n_1)  #86 (line in Coconut source)
 
 
-    return (_coconut_where_year_1, _coconut_where_month_0, _coconut_where_d_1)  #76 (line in Coconut source)
+    return (_coconut_where_year_1, _coconut_where_month_0, _coconut_where_d_1)  #84 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toJulian)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toJulian)  #80 (line in Coconut source)
 
 
-@_coconut_tco  #81 (line in Coconut source)
-def fromJulian(year: int, month: int, day: int) -> Day:  #81 (line in Coconut source)
+@_coconut_tco  #89 (line in Coconut source)
+def fromJulian(year: int, month: int, day: int) -> Day:  #89 (line in Coconut source)
     """
     fromJulian :: Year -> MonthOfYear -> DayOfMonth -> Day
     -- clips the month and the day
-    """  #85 (line in Coconut source)
-    return _coconut_tail_call_of(fromJulianYearAndDay)(year, monthAndDayToDayOfYear(isJulianLeapYear(year), month, day))  #86 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(fromJulianYearAndDay)(  #94 (line in Coconut source)
+        year, monthAndDayToDayOfYear(isJulianLeapYear(year), month, day))  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromJulian)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromJulian)  #89 (line in Coconut source)
 
 
-JulianYearDay = fromJulianYearAndDay  #89 (line in Coconut source)
-JulianYearMonthDay = fromJulian  #90 (line in Coconut source)
+JulianYearDay = fromJulianYearAndDay  #99 (line in Coconut source)
+JulianYearMonthDay = fromJulian  #100 (line in Coconut source)
 
 
-@_coconut_tco  #93 (line in Coconut source)
-def fromJulianValid(year: int, month: int, day: int) -> Maybe[Day]:  #93 (line in Coconut source)
+@_coconut_tco  #103 (line in Coconut source)
+def fromJulianValid(year: int, month: int, day: int) -> Maybe[Day]:  #103 (line in Coconut source)
     """
     fromJulianValid :: Year -> MonthOfYear -> DayOfMonth -> Maybe Day
-    """  #96 (line in Coconut source)
-    if 1 <= month <= 12 and 1 <= day <= julianMonthLength(year, month):  #97 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(fromJulian(year, month, day))  #97 (line in Coconut source)
-    return nothing  #97 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    if 1 <= month <= 12 and 1 <= day <= julianMonthLength(year, month):  #109 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(fromJulian(year, month, day))  #108 (line in Coconut source)
+    return nothing  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromJulianValid)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromJulianValid)  #103 (line in Coconut source)
 
 
-def showJulian(day: Day) -> str:  #100 (line in Coconut source)
+def showJulian(day: Day) -> str:  #114 (line in Coconut source)
     """
     showJulian :: Day -> String
-    """  #103 (line in Coconut source)
-    _coconut_where_year_2, _coconut_where_month_1, _coconut_where_d_2 = toJulian(day)  #105 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    _coconut_where_year_2, _coconut_where_month_1, _coconut_where_d_2 = toJulian(day)  #119 (line in Coconut source)
 
 
-    return f"{_show_year(_coconut_where_year_2)}-{_coconut_where_month_1:02d}-{_coconut_where_d_2:02d}"  #104 (line in Coconut source)
+    return f"{_show_year(_coconut_where_year_2)}-{_coconut_where_month_1:02d}-{_coconut_where_d_2:02d}"  #118 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showJulian)  #100 (line in Coconut source)
-
-
-def _add_months(n: int, day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #108 (line in Coconut source)
-    _coconut_where_y_2, _coconut_where_m_0, _coconut_where_d_3 = toJulian(day)  #110 (line in Coconut source)
-    _coconut_where_year_3, _coconut_where_month_2 = divmod(_coconut_where_y_2 * 12 + _coconut_where_m_0 - 1 + n, 12)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showJulian)  #114 (line in Coconut source)
 
 
-    return (_coconut_where_year_3, _coconut_where_month_2 + 1, _coconut_where_d_3)  #109 (line in Coconut source)
+def _add_months(n: int, day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #122 (line in Coconut source)
+    _coconut_where_y_2, _coconut_where_m_0, _coconut_where_d_3 = toJulian(day)  #124 (line in Coconut source)
+    _coconut_where_year_3, _coconut_where_month_2 = divmod(_coconut_where_y_2 * 12 + _coconut_where_m_0 - 1 + n, 12)  #125 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_months)  #108 (line in Coconut source)
+
+    return (_coconut_where_year_3, _coconut_where_month_2 + 1, _coconut_where_d_3)  #123 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_months)  #122 (line in Coconut source)
 
 
-@_coconut_tco  #114 (line in Coconut source)
-def addJulianMonthsClip(n: int, day: Day) -> Day:  #114 (line in Coconut source)
+@_coconut_tco  #128 (line in Coconut source)
+def addJulianMonthsClip(n: int, day: Day) -> Day:  #128 (line in Coconut source)
     """
     addJulianMonthsClip :: Integer -> Day -> Day
-    """  #117 (line in Coconut source)
-    return _coconut_tail_call_of(fromJulian)(*_add_months(n, day))  #118 (line in Coconut source)
+    """  #131 (line in Coconut source)
+    return _coconut_tail_call_of(fromJulian)(*_add_months(n, day))  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addJulianMonthsClip)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addJulianMonthsClip)  #128 (line in Coconut source)
 
 
-@_coconut_tco  #121 (line in Coconut source)
-def addJulianMonthsRollOver(n: int, day: Day) -> Day:  #121 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def addJulianMonthsRollOver(n: int, day: Day) -> Day:  #135 (line in Coconut source)
     """
     addJulianMonthsRollOver :: Integer -> Day -> Day
-    """  #124 (line in Coconut source)
-    _coconut_where_y_3, _coconut_where_m_1, _coconut_where_d_4 = _add_months(n, day)  #126 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    _coconut_where_y_3, _coconut_where_m_1, _coconut_where_d_4 = _add_months(n, day)  #140 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(addDays)(_coconut_where_d_4 - 1, fromJulian(_coconut_where_y_3, _coconut_where_m_1, 1))  #125 (line in Coconut source)
+    return _coconut_tail_call_of(addDays)(_coconut_where_d_4 - 1, fromJulian(_coconut_where_y_3, _coconut_where_m_1, 1))  #139 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addJulianMonthsRollOver)  #121 (line in Coconut source)
-
-
-@_coconut_tco  #129 (line in Coconut source)
-def addJulianYearsClip(n: int, day: Day) -> Day:  #129 (line in Coconut source)
-    """
-    addJulianYearsClip :: Integer -> Day -> Day
-    """  #132 (line in Coconut source)
-    return _coconut_tail_call_of(addJulianMonthsClip)(n * 12, day)  #133 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addJulianYearsClip)  #129 (line in Coconut source)
-
-
-@_coconut_tco  #136 (line in Coconut source)
-def addJulianYearsRollOver(n: int, day: Day) -> Day:  #136 (line in Coconut source)
-    """
-    addJulianYearsRollOver :: Integer -> Day -> Day
-    """  #139 (line in Coconut source)
-    return _coconut_tail_call_of(addJulianMonthsRollOver)(n * 12, day)  #140 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addJulianYearsRollOver)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addJulianMonthsRollOver)  #135 (line in Coconut source)
 
 
 @_coconut_tco  #143 (line in Coconut source)
-def addJulianDurationClip(d: CalendarDiffDays, day: Day) -> Day:  #143 (line in Coconut source)
+def addJulianYearsClip(n: int, day: Day) -> Day:  #143 (line in Coconut source)
     """
-    addJulianDurationClip :: CalendarDiffDays -> Day -> Day
+    addJulianYearsClip :: Integer -> Day -> Day
     """  #146 (line in Coconut source)
-    return _coconut_tail_call_of(addDays)(d.cdDays, addJulianMonthsClip(d.cdMonths, day))  #147 (line in Coconut source)
+    return _coconut_tail_call_of(addJulianMonthsClip)(n * 12, day)  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addJulianDurationClip)  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addJulianYearsClip)  #143 (line in Coconut source)
 
 
 @_coconut_tco  #150 (line in Coconut source)
-def addJulianDurationRollOver(d: CalendarDiffDays, day: Day) -> Day:  #150 (line in Coconut source)
+def addJulianYearsRollOver(n: int, day: Day) -> Day:  #150 (line in Coconut source)
     """
-    addJulianDurationRollOver :: CalendarDiffDays -> Day -> Day
+    addJulianYearsRollOver :: Integer -> Day -> Day
     """  #153 (line in Coconut source)
-    return _coconut_tail_call_of(addDays)(d.cdDays, addJulianMonthsRollOver(d.cdMonths, day))  #154 (line in Coconut source)
+    return _coconut_tail_call_of(addJulianMonthsRollOver)(n * 12, day)  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addJulianDurationRollOver)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addJulianYearsRollOver)  #150 (line in Coconut source)
 
 
 @_coconut_tco  #157 (line in Coconut source)
-def diffJulianDurationClip(day2: Day, day1: Day) -> CalendarDiffDays:  #157 (line in Coconut source)
+def addJulianDurationClip(d: CalendarDiffDays, day: Day) -> Day:  #157 (line in Coconut source)
     """
-    diffJulianDurationClip :: Day -> Day -> CalendarDiffDays
+    addJulianDurationClip :: CalendarDiffDays -> Day -> Day
     """  #160 (line in Coconut source)
-    return _coconut_tail_call_of(_diff_months)(toJulian, addJulianMonthsClip, day2, day1)  #161 (line in Coconut source)
+    return _coconut_tail_call_of(addDays)(d.cdDays, addJulianMonthsClip(d.cdMonths, day))  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffJulianDurationClip)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addJulianDurationClip)  #157 (line in Coconut source)
 
 
 @_coconut_tco  #164 (line in Coconut source)
-def diffJulianDurationRollOver(day2: Day, day1: Day) -> CalendarDiffDays:  #164 (line in Coconut source)
+def addJulianDurationRollOver(d: CalendarDiffDays, day: Day) -> Day:  #164 (line in Coconut source)
+    """
+    addJulianDurationRollOver :: CalendarDiffDays -> Day -> Day
+    """  #167 (line in Coconut source)
+    return _coconut_tail_call_of(addDays)(d.cdDays, addJulianMonthsRollOver(d.cdMonths, day))  #168 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addJulianDurationRollOver)  #164 (line in Coconut source)
+
+
+@_coconut_tco  #171 (line in Coconut source)
+def diffJulianDurationClip(day2: Day, day1: Day) -> CalendarDiffDays:  #171 (line in Coconut source)
+    """
+    diffJulianDurationClip :: Day -> Day -> CalendarDiffDays
+    """  #174 (line in Coconut source)
+    return _coconut_tail_call_of(_diff_months)(toJulian, addJulianMonthsClip, day2, day1)  #175 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffJulianDurationClip)  #171 (line in Coconut source)
+
+
+@_coconut_tco  #178 (line in Coconut source)
+def diffJulianDurationRollOver(day2: Day, day1: Day) -> CalendarDiffDays:  #178 (line in Coconut source)
     """
     diffJulianDurationRollOver :: Day -> Day -> CalendarDiffDays
-    """  #167 (line in Coconut source)
-    return _coconut_tail_call_of(_diff_months)(toJulian, addJulianMonthsRollOver, day2, day1)  #168 (line in Coconut source)
+    """  #181 (line in Coconut source)
+    return _coconut_tail_call_of(_diff_months)(toJulian, addJulianMonthsRollOver, day2, day1)  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffJulianDurationRollOver)  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffJulianDurationRollOver)  #178 (line in Coconut source)
 
 
-__all__ = [  #171 (line in Coconut source)
-    "Year",  #172 (line in Coconut source)
-    "MonthOfYear",  #173 (line in Coconut source)
-    "DayOfMonth",  #174 (line in Coconut source)
-    "DayOfYear",  #175 (line in Coconut source)
-    "isJulianLeapYear",  #176 (line in Coconut source)
-    "JulianYearDay",  #177 (line in Coconut source)
-    "toJulianYearAndDay",  #178 (line in Coconut source)
-    "fromJulianYearAndDay",  #179 (line in Coconut source)
-    "fromJulianYearAndDayValid",  #180 (line in Coconut source)
-    "showJulianYearAndDay",  #181 (line in Coconut source)
-    "JulianYearMonthDay",  #182 (line in Coconut source)
-    "toJulian",  #183 (line in Coconut source)
-    "fromJulian",  #184 (line in Coconut source)
-    "fromJulianValid",  #185 (line in Coconut source)
-    "showJulian",  #186 (line in Coconut source)
-    "julianMonthLength",  #187 (line in Coconut source)
-    "addJulianMonthsClip",  #188 (line in Coconut source)
-    "addJulianMonthsRollOver",  #189 (line in Coconut source)
-    "addJulianYearsClip",  #190 (line in Coconut source)
-    "addJulianYearsRollOver",  #191 (line in Coconut source)
-    "addJulianDurationClip",  #192 (line in Coconut source)
-    "addJulianDurationRollOver",  #193 (line in Coconut source)
-    "diffJulianDurationClip",  #194 (line in Coconut source)
-    "diffJulianDurationRollOver"]  #195 (line in Coconut source)
+__all__ = [  #185 (line in Coconut source)
+    "Year",  #186 (line in Coconut source)
+    "MonthOfYear",  #187 (line in Coconut source)
+    "DayOfMonth",  #188 (line in Coconut source)
+    "DayOfYear",  #189 (line in Coconut source)
+    "isJulianLeapYear",  #190 (line in Coconut source)
+    "JulianYearDay",  #191 (line in Coconut source)
+    "toJulianYearAndDay",  #192 (line in Coconut source)
+    "fromJulianYearAndDay",  #193 (line in Coconut source)
+    "fromJulianYearAndDayValid",  #194 (line in Coconut source)
+    "showJulianYearAndDay",  #195 (line in Coconut source)
+    "JulianYearMonthDay",  #196 (line in Coconut source)
+    "toJulian",  #197 (line in Coconut source)
+    "fromJulian",  #198 (line in Coconut source)
+    "fromJulianValid",  #199 (line in Coconut source)
+    "showJulian",  #200 (line in Coconut source)
+    "julianMonthLength",  #201 (line in Coconut source)
+    "addJulianMonthsClip",  #202 (line in Coconut source)
+    "addJulianMonthsRollOver",  #203 (line in Coconut source)
+    "addJulianYearsClip",  #204 (line in Coconut source)
+    "addJulianYearsRollOver",  #205 (line in Coconut source)
+    "addJulianDurationClip",  #206 (line in Coconut source)
+    "addJulianDurationRollOver",  #207 (line in Coconut source)
+    "diffJulianDurationClip",  #208 (line in Coconut source)
+    "diffJulianDurationRollOver"]  #209 (line in Coconut source)

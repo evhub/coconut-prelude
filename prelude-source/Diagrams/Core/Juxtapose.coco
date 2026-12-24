@@ -24,7 +24,9 @@ case def juxtapose[A]:
     type(v: Vector, x: T.Any, y: A) -> A
     case(v, x `defines` "__juxtapose__", y) = method(x, "__juxtapose__")(v, y)
     case(v, x `isinstance` Measured, y) = T.cast(T.Any, liftA2(juxtapose$(v), x, y))
-    case(v, f, g if callable(f) and callable(g)) = T.cast(T.Any, x => juxtapose(v, f(x), g(x)))
+    case(v, f, g if callable(f) and callable(g)) = T.cast(
+        T.Any, x => juxtapose(v, f(x), g(x))
+    )
     case(v, x, y) = juxtaposeDefault(v, x, y)
 
 

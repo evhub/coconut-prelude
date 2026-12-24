@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x33ada039
+# __coconut_hash__ = 0xe0d6eb8e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Bayes/Inference/PMMH.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -95,54 +95,62 @@ from prelude.Control.Monad.Bayes.Internal import Measure  #10 (line in Coconut s
 from prelude.Control.Monad.Bayes.Population import Particles  #11 (line in Coconut source)
 from prelude.Control.Monad.Bayes.Population import pushEvidence  #11 (line in Coconut source)
 from prelude.Control.Monad.Bayes.Population import runPopulationT  #11 (line in Coconut source)
-from prelude.Control.Monad.Bayes.Weighted import untraced  #12 (line in Coconut source)
-if TYPE_CHECKING:  #13 (line in Coconut source)
-    import typing as T  #13 (line in Coconut source)
-else:  #13 (line in Coconut source)
-    try:  #13 (line in Coconut source)
-        T = _coconut.typing  #13 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #13 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #13 (line in Coconut source)
+from prelude.Control.Monad.Bayes.Weighted import untraced  #16 (line in Coconut source)
+if TYPE_CHECKING:  #17 (line in Coconut source)
+    import typing as T  #17 (line in Coconut source)
+else:  #17 (line in Coconut source)
+    try:  #17 (line in Coconut source)
+        T = _coconut.typing  #17 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #17 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #17 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #16 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #16 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #20 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #20 (line in Coconut source)
 
-@_coconut_tco  #16 (line in Coconut source)
-def pmmh(  #16 (line in Coconut source)
-    mcmcConfig: MCMCConfig, smcConfig: SMCConfig, param: Measure[_coconut_typevar_A_0], model: _coconut.typing.Callable[[_coconut_typevar_A_0], Measure[_coconut_typevar_B_0]],  #17 (line in Coconut source)
-    ) -> Measure[T.List[Particles[_coconut_typevar_B_0]]]:  #18 (line in Coconut source)
+@_coconut_tco  #20 (line in Coconut source)
+def pmmh(  #20 (line in Coconut source)
+    mcmcConfig: MCMCConfig,  #21 (line in Coconut source)
+    smcConfig: SMCConfig,  #22 (line in Coconut source)
+    param: Measure[_coconut_typevar_A_0],  #23 (line in Coconut source)
+    model: _coconut.typing.Callable[[_coconut_typevar_A_0], Measure[_coconut_typevar_B_0]]  #24 (line in Coconut source)
+    ) -> Measure[T.List[Particles[_coconut_typevar_B_0]]]:  #25 (line in Coconut source)
     """
     pmmh
         :: MonadDistribution m
         => MCMCConfig -> SMCConfig (WeightedT m) -> TracedT (WeightedT m) a1 -> (a1 -> SequentialT (PopulationT (WeightedT m)) a2)
         -> m [[(a2, Log Double)]]
     -- the results for each step's parameters, with their weights
-    """  #25 (line in Coconut source)
-    return _coconut_tail_call_of(mcmc)(mcmcConfig, param.__bind__(lambda x: untraced(runPopulationT(pushEvidence(smc(smcConfig, model(x)))))))  #26 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    return _coconut_tail_call_of(mcmc)(  #33 (line in Coconut source)
+        mcmcConfig,  #34 (line in Coconut source)
+        param.__bind__(  #35 (line in Coconut source)
+            lambda x: untraced(runPopulationT(pushEvidence(smc(smcConfig, model(x)))))))  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pmmh)  #16 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pmmh)  #20 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #29 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #29 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #41 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #41 (line in Coconut source)
 
-@_coconut_tco  #29 (line in Coconut source)
-def pmmhBayesianModel(  #29 (line in Coconut source)
-    mcmcConfig: MCMCConfig, smcConfig: SMCConfig, model: Bayesian[_coconut_typevar_A_1, _coconut_typevar_B_1],  #30 (line in Coconut source)
-    ) -> Measure[T.List[Particles[_coconut_typevar_B_1]]]:  #31 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def pmmhBayesianModel(  #41 (line in Coconut source)
+    mcmcConfig: MCMCConfig,  #42 (line in Coconut source)
+    smcConfig: SMCConfig,  #43 (line in Coconut source)
+    model: Bayesian[_coconut_typevar_A_1, _coconut_typevar_B_1]  #44 (line in Coconut source)
+    ) -> Measure[T.List[Particles[_coconut_typevar_B_1]]]:  #45 (line in Coconut source)
     """
     pmmhBayesianModel
         :: MonadMeasure m
         => MCMCConfig -> SMCConfig (WeightedT m) -> (forall m'. MonadMeasure m' => Bayesian m' a1 a2) -> m [[(a2, Log Double)]]
-    """  #36 (line in Coconut source)
-    return _coconut_tail_call_of(pmmh)(mcmcConfig, smcConfig, model.prior, model.generative)  #37 (line in Coconut source)
+    """  #50 (line in Coconut source)
+    return _coconut_tail_call_of(pmmh)(mcmcConfig, smcConfig, model.prior, model.generative)  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pmmhBayesianModel)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pmmhBayesianModel)  #41 (line in Coconut source)
 
 
-__all__ = [  #40 (line in Coconut source)
-    "pmmh",  #41 (line in Coconut source)
-    "pmmhBayesianModel"]  #42 (line in Coconut source)
+__all__ = [  #54 (line in Coconut source)
+    "pmmh",  #55 (line in Coconut source)
+    "pmmhBayesianModel"]  #56 (line in Coconut source)

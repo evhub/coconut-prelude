@@ -110,14 +110,22 @@ _shown = [
         "Bruce replied that Bruce's name was, in fact, '<redacted>'.",
         "<redacted> replied that <redacted>'s name was, in fact, '<redacted>'.",
     ),
-    (F.uppercased(F.text), "I'm not shouting, you're shouting.", "I'M NOT SHOUTING, YOU'RE SHOUTING."),
+    (
+        F.uppercased(F.text),
+        "I'm not shouting, you're shouting.",
+        "I'M NOT SHOUTING, YOU'RE SHOUTING.",
+    ),
     (F.lowercased(F.text), "Cd SrC/; Rm -Rf *", "cd src/; rm -rf *"),
     (F.titlecased(F.string), "the life of brian", "The Life Of Brian"),
     (F.ltruncated(5, F.text), "hellos", "he..."),
     (F.ltruncated(5, F.text), "hello", "hello"),
     (F.rtruncated(5, F.text), "hellos", "...os"),
     (F.rtruncated(5, F.text), "hello", "hello"),
-    (F.ctruncated(15, 4, F.text), "The quick brown fox jumps over the lazy dog.", "The quick brown...dog."),
+    (
+        F.ctruncated(15, 4, F.text),
+        "The quick brown fox jumps over the lazy dog.",
+        "The quick brown...dog.",
+    ),
     (F.ctruncated(15, 4, F.text), "The quick brown fox", "The quick brown fox"),
     (F.lpadded(7, " ", F.int), 1, "      1"),
     (F.lpadded(7, " ", F.int), 123456789, "123456789"),
@@ -132,13 +140,29 @@ _shown = [
     (F.cfixed(4, 3, " ", F.int), 123, "    123   "),
     (F.cfixed(4, 3, " ", F.int), 1234567890, "1234567890"),
     (F.cfixed(4, 3, " ", F.int), 123456789012345, "1234...345"),
-    ("The answer is: " + F.prefixed("wait for it... ", F.int), 42, "The answer is: wait for it... 42"),
-    (F.unlined(F.indented(4, F.prefixed("- ", F.int))), [1, 2, 3], "    - 1\n    - 2\n    - 3\n"),
+    (
+        "The answer is: " + F.prefixed("wait for it... ", F.int),
+        42,
+        "The answer is: wait for it... 42",
+    ),
+    (
+        F.unlined(F.indented(4, F.prefixed("- ", F.int))),
+        [1, 2, 3],
+        "    - 1\n    - 2\n    - 3\n",
+    ),
     (F.suffixed("!!!", F.int), 7, "7!!!"),
     (F.surrounded("***", F.string), "glue", "***glue***"),
     (F.enclosed("<!--", "-->", F.text), "an html comment", "<!--an html comment-->"),
-    ("The object is: " + F.squoted(F.shown) % ".", Just(nothing), "The object is: 'Just Nothing'."),
-    ("He said it was based on " + F.dquoted(F.stext) % ".", "science", 'He said it was based on "science".'),
+    (
+        "The object is: " + F.squoted(F.shown) % ".",
+        Just(nothing),
+        "The object is: 'Just Nothing'.",
+    ),
+    (
+        "He said it was based on " + F.dquoted(F.stext) % ".",
+        "science",
+        'He said it was based on "science".',
+    ),
     (F.took(5, F.list(F.parenthesised(F.int))), count(1), "[(1), (2), (3), (4), (5)]"),
     (F.squared(F.int), 7, "[7]"),
     ("\\begin" + F.braced(F.text), "section", "\\begin{section}"),
@@ -183,7 +207,9 @@ def test_ords():
 
 
 def test_plural():
-    assert F.format(F.int % " " + F.plural("person", "people") % ".", 1, 1) == "1 person."
+    assert (
+        F.format(F.int % " " + F.plural("person", "people") % ".", 1, 1) == "1 person."
+    )
     same = F.int % " " <> F.plural("person", "people") % "."
     assert [F.format(same, n) for n in (1, 3)] == ["1 person.", "3 people."]
 
@@ -191,12 +217,21 @@ def test_plural():
 def test_put_together():
     greeting = "Hello, " + F.text + "! You have " + F.int + " new messages."
     assert F.format(greeting, "Ann", 3) == "Hello, Ann! You have 3 new messages."
-    assert F.format(F.text % ", " % F.text, "a", "b") == F.format(F.text %+ F.text, "a,", "b") == "a, b"
+    assert (
+        F.format(F.text % ", " % F.text, "a", "b")
+        == F.format(F.text %+ F.text, "a,", "b")
+        == "a, b"
+    )
     assert F.format("just text") == F.format(F.now("just text")) == "just text"
     assert (F.format$(greeting, "Bo"))(1) == "Hello, Bo! You have 1 new messages."
-    assert F.format(F.uppercased(greeting), "Ann", 3) == "HELLO, ANN! YOU HAVE 3 NEW MESSAGES."
+    assert (
+        F.format(F.uppercased(greeting), "Ann", 3)
+        == "HELLO, ANN! YOU HAVE 3 NEW MESSAGES."
+    )
     assert F.format(mempty <> F.int, 3) == "3"
-    assert "given 1 of the format's 2 arguments" in str(raised(=> F.format(greeting, "Ann")))
+    assert "given 1 of the format's 2 arguments" in str(
+        raised(=> F.format(greeting, "Ann"))
+    )
     assert repr(greeting) == "<Format of 2 arguments>"
     assert F.formatted(len, greeting, "Ann", 3) == 36
 
@@ -209,8 +244,14 @@ def test_printing(capsys):
 
 def test_times():
     t = datetime(2024, 2, 9, 14, 5, 3, 250000, tzinfo=timezone.utc)
-    assert F.format("It's " + Time.hm + " on " + Time.dayName, t, t) == "It's 14:05 on Friday"
-    assert F.format(Time.dayOfMonthOrd %+ Time.monthName %+ Time.year, t, t, t) == "9th February 2024"
+    assert (
+        F.format("It's " + Time.hm + " on " + Time.dayName, t, t)
+        == "It's 14:05 on Friday"
+    )
+    assert (
+        F.format(Time.dayOfMonthOrd %+ Time.monthName %+ Time.year, t, t, t)
+        == "9th February 2024"
+    )
     assert F.format(Time.hms, TimeOfDay(9, 8, 7)) == "09:08:07"
     assert F.format(Time.hour12S % Time.dayHalf, t, t) == " 2pm"
     assert F.format(Time.customTimeFmt("%Y-W%V"), t) == "2024-W06"
@@ -229,7 +270,9 @@ def test_times():
     (-86400 * 365 * 3, "3 years", "3 years ago"),
 ])
 def test_diff(seconds, plain, fixed):
-    assert (F.format(Time.diff(False), seconds), F.format(Time.diff(True), seconds)) == (plain, fixed)
+    assert (F.format(Time.diff(False), seconds), F.format(Time.diff(True), seconds)) == (
+        plain, fixed
+    )
 
 
 def test_diff_of_timedelta():

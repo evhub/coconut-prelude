@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x669bd80b
+# __coconut_hash__ = 0x21498f9d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/Libyaml/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -202,257 +202,258 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeMarked)  #99 (line in Coc
 
 @_coconut_tco  #107 (line in Coconut source)
 def _events(document: _coconut.typing.Union[bytes, str]) -> _coconut.typing.Iterable[Event]:  #107 (line in Coconut source)
-    if document:  #107 (line in Coconut source)
-        return _coconut_tail_call_of(parse)(_text(document))  #107 (line in Coconut source)
-    return []  #107 (line in Coconut source)
+    if document:  #108 (line in Coconut source)
+        return _coconut_tail_call_of(parse)(_text(document))  #108 (line in Coconut source)
+    return []  #108 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_events)  #107 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #110 (line in Coconut source)
-    @_coconut_tco  #110 (line in Coconut source)
-    def _text(document: _coconut.typing.Union[bytes, str]) -> str:  #110 (line in Coconut source)
-        """The text of a document, which can be in UTF-16 if it starts with a byte order mark."""  #110 (line in Coconut source)
+if TYPE_CHECKING:  #112 (line in Coconut source)
+    @_coconut_tco  #112 (line in Coconut source)
+    def _text(document: _coconut.typing.Union[bytes, str]) -> str:  #112 (line in Coconut source)
+        """The text of a document, which can be in UTF-16 if it starts with a byte order mark."""  #112 (line in Coconut source)
 
-        if _coconut.isinstance(document, str):  #113 (line in Coconut source)
-            _coconut_case_document_0 = document  #113 (line in Coconut source)
-            return _coconut_case_document_0  #113 (line in Coconut source)
-        if document.startswith((b"\xff\xfe", b"\xfe\xff")):  #114 (line in Coconut source)
-            return _decoded(document, "utf-16")  #114 (line in Coconut source)
-        return _decoded(document, "utf-8")  #115 (line in Coconut source)
+        if _coconut.isinstance(document, str):  #115 (line in Coconut source)
+            _coconut_case_document_0 = document  #115 (line in Coconut source)
+            return _coconut_case_document_0  #115 (line in Coconut source)
+        if document.startswith((b"\xff\xfe", b"\xfe\xff")):  #117 (line in Coconut source)
+            return _decoded(document, "utf-16")  #118 (line in Coconut source)
+        return _decoded(document, "utf-8")  #119 (line in Coconut source)
 
 
-else:  #110 (line in Coconut source)
-    @_coconut_tco  #110 (line in Coconut source)
-    @_coconut_match_params('0 document', {"document": '_coconut.typing.Union[bytes, str]', "return": 'str'})  #111 (line in Coconut source)
-    def _text(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #110 (line in Coconut source)
-        """The text of a document, which can be in UTF-16 if it starts with a byte order mark."""  #110 (line in Coconut source)
+else:  #112 (line in Coconut source)
+    @_coconut_tco  #112 (line in Coconut source)
+    @_coconut_match_params('0 document', {"document": '_coconut.typing.Union[bytes, str]', "return": 'str'})  #113 (line in Coconut source)
+    def _text(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #112 (line in Coconut source)
+        """The text of a document, which can be in UTF-16 if it starts with a byte order mark."""  #112 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #110 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #110 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #112 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #112 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #110 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #110 (line in Coconut source)
-        if not _coconut_match_check_0:  #113 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #113 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("document" in _coconut_match_kwargs)):  #113 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("document")  #113 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_0, str):  #113 (line in Coconut source)
-                    _coconut_match_set_name_document = _coconut_match_temp_0  #113 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #113 (line in Coconut source)
-                        _coconut_match_check_0 = True  #113 (line in Coconut source)
-            if _coconut_match_check_0:  #113 (line in Coconut source)
-                document = _coconut_match_set_name_document  #113 (line in Coconut source)
-
-                return document  #113 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #114 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #114 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("document" in _coconut_match_kwargs)):  #114 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("document")  #114 (line in Coconut source)
-                _coconut_match_set_name_document = _coconut_match_temp_1  #114 (line in Coconut source)
-                if not _coconut_match_kwargs:  #114 (line in Coconut source)
-                    _coconut_match_check_0 = True  #114 (line in Coconut source)
-            if _coconut_match_check_0:  #114 (line in Coconut source)
-                document = _coconut_match_set_name_document  #114 (line in Coconut source)
-                if document.startswith((b"\xff\xfe", b"\xfe\xff")):  #114 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_decoded)(document, "utf-16")  #114 (line in Coconut source)
-                else:  #114 (line in Coconut source)
-                    _coconut_match_check_0 = False  #114 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #112 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #112 (line in Coconut source)
         if not _coconut_match_check_0:  #115 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #115 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #115 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("document" in _coconut_match_kwargs)):  #115 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("document")  #115 (line in Coconut source)
-                _coconut_match_set_name_document = _coconut_match_temp_2  #115 (line in Coconut source)
-                if not _coconut_match_kwargs:  #115 (line in Coconut source)
-                    _coconut_match_check_0 = True  #115 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("document")  #115 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_0, str):  #115 (line in Coconut source)
+                    _coconut_match_set_name_document = _coconut_match_temp_0  #115 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #115 (line in Coconut source)
+                        _coconut_match_check_0 = True  #115 (line in Coconut source)
             if _coconut_match_check_0:  #115 (line in Coconut source)
                 document = _coconut_match_set_name_document  #115 (line in Coconut source)
 
-                return _coconut_tail_call_of(_decoded)(document, "utf-8")  #115 (line in Coconut source)
+                return document  #115 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #116 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #116 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("document" in _coconut_match_kwargs)):  #116 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("document")  #116 (line in Coconut source)
+                _coconut_match_set_name_document = _coconut_match_temp_1  #116 (line in Coconut source)
+                if not _coconut_match_kwargs:  #116 (line in Coconut source)
+                    _coconut_match_check_0 = True  #116 (line in Coconut source)
+            if _coconut_match_check_0:  #116 (line in Coconut source)
+                document = _coconut_match_set_name_document  #116 (line in Coconut source)
+                if document.startswith((b"\xff\xfe", b"\xfe\xff")):  #117 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_decoded)(document, "utf-16")  #118 (line in Coconut source)
+                else:  #117 (line in Coconut source)
+                    _coconut_match_check_0 = False  #116 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #119 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #119 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("document" in _coconut_match_kwargs)):  #119 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("document")  #119 (line in Coconut source)
+                _coconut_match_set_name_document = _coconut_match_temp_2  #119 (line in Coconut source)
+                if not _coconut_match_kwargs:  #119 (line in Coconut source)
+                    _coconut_match_check_0 = True  #119 (line in Coconut source)
+            if _coconut_match_check_0:  #119 (line in Coconut source)
+                document = _coconut_match_set_name_document  #119 (line in Coconut source)
+
+                return _coconut_tail_call_of(_decoded)(document, "utf-8")  #119 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #110 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _text:', _coconut_match_args, _coconut_match_kwargs)  #110 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #112 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _text:', _coconut_match_args, _coconut_match_kwargs)  #112 (line in Coconut source)
 
 
 
 
-def _decoded(document: bytes, encoding: str) -> str:  #118 (line in Coconut source)
-    try:  #119 (line in Coconut source)
-        return document.decode(encoding)  #120 (line in Coconut source)
-    except UnicodeDecodeError as err:  #121 (line in Coconut source)
+def _decoded(document: bytes, encoding: str) -> str:  #122 (line in Coconut source)
+    try:  #123 (line in Coconut source)
+        return document.decode(encoding)  #124 (line in Coconut source)
+    except UnicodeDecodeError as err:  #125 (line in Coconut source)
 # a mark counts characters, and these are the ones before the problem
-        before = document[:err.start].decode(encoding, "replace")  #123 (line in Coconut source)
-        line_start = before.rfind("\n") + 1  #124 (line in Coconut source)
-        raise YamlParseException(  #125 (line in Coconut source)
-            f"invalid {encoding.upper()} in the document",  #126 (line in Coconut source)
-            "",  #127 (line in Coconut source)
-            YamlMark(len(before), before.count("\n"), len(before) - line_start)  #128 (line in Coconut source)
-            ) from None  #129 (line in Coconut source)
+        before = document[:err.start].decode(encoding, "replace")  #127 (line in Coconut source)
+        line_start = before.rfind("\n") + 1  #128 (line in Coconut source)
+        raise YamlParseException(  #129 (line in Coconut source)
+            f"invalid {encoding.upper()} in the document",  #130 (line in Coconut source)
+            "",  #131 (line in Coconut source)
+            YamlMark(len(before), before.count("\n"), len(before) - line_start)  #132 (line in Coconut source)
+            ) from None  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decoded)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decoded)  #122 (line in Coconut source)
 
 
-@_coconut_tco  #132 (line in Coconut source)
-def decodeFile(path: str) -> ConduitT[T.Any, Event, Unit]:  #132 (line in Coconut source)
+@_coconut_tco  #136 (line in Coconut source)
+def decodeFile(path: str) -> ConduitT[T.Any, Event, Unit]:  #136 (line in Coconut source)
     """
     decodeFile :: MonadResource m => FilePath -> ConduitM i Event m ()
-    """  #135 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(liftIO(_read(path)), decode)  #136 (line in Coconut source)
+    """  #139 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(liftIO(_read(path)), decode)  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFile)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFile)  #136 (line in Coconut source)
 
 
-@_coconut_tco  #139 (line in Coconut source)
-def decodeFileMarked(path: str) -> ConduitT[T.Any, MarkedEvent, Unit]:  #139 (line in Coconut source)
+@_coconut_tco  #143 (line in Coconut source)
+def decodeFileMarked(path: str) -> ConduitT[T.Any, MarkedEvent, Unit]:  #143 (line in Coconut source)
     """
     decodeFileMarked :: MonadResource m => FilePath -> ConduitM i MarkedEvent m ()
-    """  #142 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(liftIO(_read(path)), decodeMarked)  #143 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(liftIO(_read(path)), decodeMarked)  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileMarked)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileMarked)  #143 (line in Coconut source)
 
 
-@_coconut_tco  #146 (line in Coconut source)
-def _read(path: str) -> IO[bytes]:  #146 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _contents(path))  #146 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
+def _read(path: str) -> IO[bytes]:  #150 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _contents(path))  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #150 (line in Coconut source)
 
 
-def _contents(path: str) -> bytes:  #149 (line in Coconut source)
-    try:  #150 (line in Coconut source)
-        with open(path, "rb") as handle:  #151 (line in Coconut source)
-            return handle.read()  #152 (line in Coconut source)
-    except FileNotFoundError:  #153 (line in Coconut source)
-        raise YamlException("Yaml file not found: " + path) from None  #154 (line in Coconut source)
+def _contents(path: str) -> bytes:  #153 (line in Coconut source)
+    try:  #154 (line in Coconut source)
+        with open(path, "rb") as handle:  #155 (line in Coconut source)
+            return handle.read()  #156 (line in Coconut source)
+    except FileNotFoundError:  #157 (line in Coconut source)
+        raise YamlException("Yaml file not found: " + path) from None  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_contents)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_contents)  #153 (line in Coconut source)
 
 
-@_coconut_tco  #157 (line in Coconut source)
-def encodeWith(options: FormatOptions) -> ConduitT[Event, T.Any, bytes]:  #157 (line in Coconut source)
+@_coconut_tco  #161 (line in Coconut source)
+def encodeWith(options: FormatOptions) -> ConduitT[Event, T.Any, bytes]:  #161 (line in Coconut source)
     """
     encodeWith :: MonadResource m => FormatOptions -> ConduitM Event o m ByteString
-    """  #160 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)((lambda events: emit(options, events).encode()), sinkList)  #161 (line in Coconut source)
+    """  #164 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)((lambda events: emit(options, events).encode()), sinkList)  #165 (line in Coconut source)
 
 
 #: encode :: MonadResource m => ConduitM Event o m ByteString
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeWith)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeWith)  #161 (line in Coconut source)
 
 
-encode: ConduitT[Event, T.Any, bytes] = encodeWith(defaultFormatOptions)  #165 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #165 (line in Coconut source)
+encode: ConduitT[Event, T.Any, bytes] = encodeWith(defaultFormatOptions)  #169 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #169 (line in Coconut source)
 
 
-@_coconut_tco  #168 (line in Coconut source)
-def encodeFileWith(options: FormatOptions, path: str) -> ConduitT[Event, T.Any, Unit]:  #168 (line in Coconut source)
+@_coconut_tco  #172 (line in Coconut source)
+def encodeFileWith(options: FormatOptions, path: str) -> ConduitT[Event, T.Any, Unit]:  #172 (line in Coconut source)
     """
     encodeFileWith :: MonadResource m => FormatOptions -> FilePath -> ConduitM Event o m ()
-    """  #171 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(encodeWith(options), (lambda document: liftIO(_write_file(path, document))))  #172 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(encodeWith(options), (lambda document: liftIO(_write_file(path, document))))  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeFileWith)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeFileWith)  #172 (line in Coconut source)
 
 
-@_coconut_tco  #175 (line in Coconut source)
-def encodeFile(path: str) -> ConduitT[Event, T.Any, Unit]:  #175 (line in Coconut source)
+@_coconut_tco  #179 (line in Coconut source)
+def encodeFile(path: str) -> ConduitT[Event, T.Any, Unit]:  #179 (line in Coconut source)
     """
     encodeFile :: MonadResource m => FilePath -> ConduitM Event o m ()
-    """  #178 (line in Coconut source)
-    return _coconut_tail_call_of(encodeFileWith)(defaultFormatOptions, path)  #179 (line in Coconut source)
+    """  #182 (line in Coconut source)
+    return _coconut_tail_call_of(encodeFileWith)(defaultFormatOptions, path)  #183 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeFile)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeFile)  #179 (line in Coconut source)
 
 
-@_coconut_tco  #182 (line in Coconut source)
-def _write_file(path: str, document: bytes) -> IO[Unit]:  #182 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _write_bytes(path, document))  #182 (line in Coconut source)
+@_coconut_tco  #186 (line in Coconut source)
+def _write_file(path: str, document: bytes) -> IO[Unit]:  #186 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #186 (line in Coconut source)
+        lambda: _write_bytes(path, document))  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write_file)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write_file)  #186 (line in Coconut source)
 
 
-def _write_bytes(path: str, document: bytes) -> Unit:  #185 (line in Coconut source)
-    with open(path, "wb") as handle:  #186 (line in Coconut source)
-        handle.write(document)  #187 (line in Coconut source)
-    return ()  #188 (line in Coconut source)
+def _write_bytes(path: str, document: bytes) -> Unit:  #191 (line in Coconut source)
+    with open(path, "wb") as handle:  #192 (line in Coconut source)
+        handle.write(document)  #193 (line in Coconut source)
+    return ()  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write_bytes)  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write_bytes)  #191 (line in Coconut source)
 
 
-__all__ = [  #191 (line in Coconut source)
-    "decode",  #192 (line in Coconut source)
-    "decodeMarked",  #193 (line in Coconut source)
-    "decodeFile",  #194 (line in Coconut source)
-    "decodeFileMarked",  #195 (line in Coconut source)
-    "encode",  #196 (line in Coconut source)
-    "encodeWith",  #197 (line in Coconut source)
-    "encodeFile",  #198 (line in Coconut source)
-    "encodeFileWith",  #199 (line in Coconut source)
-    "FormatOptions",  #200 (line in Coconut source)
-    "defaultFormatOptions",  #201 (line in Coconut source)
-    "setWidth",  #202 (line in Coconut source)
-    "setTagRendering",  #203 (line in Coconut source)
-    "renderScalarTags",  #204 (line in Coconut source)
-    "renderAllTags",  #205 (line in Coconut source)
-    "renderNoTags",  #206 (line in Coconut source)
-    "renderUriTags",  #207 (line in Coconut source)
-    "MarkedEvent",  #208 (line in Coconut source)
-    "YamlMark",  #209 (line in Coconut source)
-    "YamlException",  #210 (line in Coconut source)
-    "YamlParseException",  #211 (line in Coconut source)
-    "AnchorName",  #212 (line in Coconut source)
-    "Anchor",  #213 (line in Coconut source)
-    "Event",  #214 (line in Coconut source)
-    "EventStreamStart",  #215 (line in Coconut source)
-    "EventStreamEnd",  #216 (line in Coconut source)
-    "EventDocumentStart",  #217 (line in Coconut source)
-    "EventDocumentEnd",  #218 (line in Coconut source)
-    "EventAlias",  #219 (line in Coconut source)
-    "EventScalar",  #220 (line in Coconut source)
-    "EventSequenceStart",  #221 (line in Coconut source)
-    "EventSequenceEnd",  #222 (line in Coconut source)
-    "EventMappingStart",  #223 (line in Coconut source)
-    "EventMappingEnd",  #224 (line in Coconut source)
-    "Style",  #225 (line in Coconut source)
-    "Any",  #226 (line in Coconut source)
-    "Plain",  #227 (line in Coconut source)
-    "SingleQuoted",  #228 (line in Coconut source)
-    "DoubleQuoted",  #229 (line in Coconut source)
-    "Literal",  #230 (line in Coconut source)
-    "Folded",  #231 (line in Coconut source)
-    "PlainNoTag",  #232 (line in Coconut source)
-    "SequenceStyle",  #233 (line in Coconut source)
-    "AnySequence",  #234 (line in Coconut source)
-    "BlockSequence",  #235 (line in Coconut source)
-    "FlowSequence",  #236 (line in Coconut source)
-    "MappingStyle",  #237 (line in Coconut source)
-    "AnyMapping",  #238 (line in Coconut source)
-    "BlockMapping",  #239 (line in Coconut source)
-    "FlowMapping",  #240 (line in Coconut source)
-    "Tag",  #241 (line in Coconut source)
-    "StrTag",  #242 (line in Coconut source)
-    "FloatTag",  #243 (line in Coconut source)
-    "NullTag",  #244 (line in Coconut source)
-    "BoolTag",  #245 (line in Coconut source)
-    "SetTag",  #246 (line in Coconut source)
-    "IntTag",  #247 (line in Coconut source)
-    "SeqTag",  #248 (line in Coconut source)
-    "MapTag",  #249 (line in Coconut source)
-    "UriTag",  #250 (line in Coconut source)
-    "NoTag"]  #251 (line in Coconut source)
+__all__ = [  #197 (line in Coconut source)
+    "decode",  #198 (line in Coconut source)
+    "decodeMarked",  #199 (line in Coconut source)
+    "decodeFile",  #200 (line in Coconut source)
+    "decodeFileMarked",  #201 (line in Coconut source)
+    "encode",  #202 (line in Coconut source)
+    "encodeWith",  #203 (line in Coconut source)
+    "encodeFile",  #204 (line in Coconut source)
+    "encodeFileWith",  #205 (line in Coconut source)
+    "FormatOptions",  #206 (line in Coconut source)
+    "defaultFormatOptions",  #207 (line in Coconut source)
+    "setWidth",  #208 (line in Coconut source)
+    "setTagRendering",  #209 (line in Coconut source)
+    "renderScalarTags",  #210 (line in Coconut source)
+    "renderAllTags",  #211 (line in Coconut source)
+    "renderNoTags",  #212 (line in Coconut source)
+    "renderUriTags",  #213 (line in Coconut source)
+    "MarkedEvent",  #214 (line in Coconut source)
+    "YamlMark",  #215 (line in Coconut source)
+    "YamlException",  #216 (line in Coconut source)
+    "YamlParseException",  #217 (line in Coconut source)
+    "AnchorName",  #218 (line in Coconut source)
+    "Anchor",  #219 (line in Coconut source)
+    "Event",  #220 (line in Coconut source)
+    "EventStreamStart",  #221 (line in Coconut source)
+    "EventStreamEnd",  #222 (line in Coconut source)
+    "EventDocumentStart",  #223 (line in Coconut source)
+    "EventDocumentEnd",  #224 (line in Coconut source)
+    "EventAlias",  #225 (line in Coconut source)
+    "EventScalar",  #226 (line in Coconut source)
+    "EventSequenceStart",  #227 (line in Coconut source)
+    "EventSequenceEnd",  #228 (line in Coconut source)
+    "EventMappingStart",  #229 (line in Coconut source)
+    "EventMappingEnd",  #230 (line in Coconut source)
+    "Style",  #231 (line in Coconut source)
+    "Any",  #232 (line in Coconut source)
+    "Plain",  #233 (line in Coconut source)
+    "SingleQuoted",  #234 (line in Coconut source)
+    "DoubleQuoted",  #235 (line in Coconut source)
+    "Literal",  #236 (line in Coconut source)
+    "Folded",  #237 (line in Coconut source)
+    "PlainNoTag",  #238 (line in Coconut source)
+    "SequenceStyle",  #239 (line in Coconut source)
+    "AnySequence",  #240 (line in Coconut source)
+    "BlockSequence",  #241 (line in Coconut source)
+    "FlowSequence",  #242 (line in Coconut source)
+    "MappingStyle",  #243 (line in Coconut source)
+    "AnyMapping",  #244 (line in Coconut source)
+    "BlockMapping",  #245 (line in Coconut source)
+    "FlowMapping",  #246 (line in Coconut source)
+    "Tag",  #247 (line in Coconut source)
+    "StrTag",  #248 (line in Coconut source)
+    "FloatTag",  #249 (line in Coconut source)
+    "NullTag",  #250 (line in Coconut source)
+    "BoolTag",  #251 (line in Coconut source)
+    "SetTag",  #252 (line in Coconut source)
+    "IntTag",  #253 (line in Coconut source)
+    "SeqTag",  #254 (line in Coconut source)
+    "MapTag",  #255 (line in Coconut source)
+    "UriTag",  #256 (line in Coconut source)
+    "NoTag"]  #257 (line in Coconut source)

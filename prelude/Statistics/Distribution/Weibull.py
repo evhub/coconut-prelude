@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3ffcedaa
+# __coconut_hash__ = 0xf0e9ee6
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Weibull.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -132,122 +132,130 @@ class WeibullDistribution(_coconut.typing.NamedTuple("WeibullDistribution", [("w
         __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
 
     def __cumulative__(self, x: float) -> float:  #24 (line in Coconut source)
-        return 0.0 if x < 0 else -expm1(-(x / self.wdLambda)**self.wdShape)  #24 (line in Coconut source)
+        return (0.0 if x < 0 else -expm1(-(x / self.wdLambda)**self.wdShape))  #25 (line in Coconut source)
 
 
-    @_coconut_tco  #26 (line in Coconut source)
-    def __complCumulative__(self, x: float) -> float:  #26 (line in Coconut source)
-        if x < 0:  #27 (line in Coconut source)
-            return 1.0  #27 (line in Coconut source)
-        return _coconut_tail_call_of(_math.exp)(-(x / self.wdLambda)**self.wdShape)  #27 (line in Coconut source)
+    @_coconut_tco  #28 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #28 (line in Coconut source)
+        if x < 0:  #29 (line in Coconut source)
+            return 1.0  #29 (line in Coconut source)
+        return _coconut_tail_call_of(_math.exp)(-(x / self.wdLambda)**self.wdShape)  #29 (line in Coconut source)
 
 
-    def __logDensity__(self, x: float) -> float:  #29 (line in Coconut source)
-        _coconut_where_k_0, _coconut_where_scale_0 = self.wdShape, self.wdLambda  #35 (line in Coconut source)
+    def __logDensity__(self, x: float) -> float:  #31 (line in Coconut source)
+        _coconut_where_k_0, _coconut_where_scale_0 = self.wdShape, self.wdLambda  #37 (line in Coconut source)
 
-        return (  #30 (line in Coconut source)
-            -_math.inf if x < 0 or x == 0 and _coconut_where_k_0 > 1  #31 (line in Coconut source)
-            else _math.inf if x == 0 and _coconut_where_k_0 < 1  #32 (line in Coconut source)
-            else _math.log(_coconut_where_k_0 / _coconut_where_scale_0) + (0.0 if _coconut_where_k_0 == 1 else (_coconut_where_k_0 - 1) * _math.log(x / _coconut_where_scale_0)) - (x / _coconut_where_scale_0)**_coconut_where_k_0)  #33 (line in Coconut source)
-
-
-    def __quantile__(self, p: float) -> float:  #37 (line in Coconut source)
-        return _math.inf if p == 1 else self.wdLambda * (-log1p(-p))**(1 / self.wdShape)  #38 (line in Coconut source)
+        return (  #32 (line in Coconut source)
+            -_math.inf if x < 0 or x == 0 and _coconut_where_k_0 > 1  #33 (line in Coconut source)
+            else _math.inf if x == 0 and _coconut_where_k_0 < 1  #34 (line in Coconut source)
+            else _math.log(_coconut_where_k_0 / _coconut_where_scale_0) + (0.0 if _coconut_where_k_0 == 1 else (_coconut_where_k_0 - 1) * _math.log(x / _coconut_where_scale_0)) - (x / _coconut_where_scale_0)**_coconut_where_k_0)  #35 (line in Coconut source)
 
 
-    def __complQuantile__(self, p: float) -> float:  #40 (line in Coconut source)
-        return _math.inf if p == 0 else self.wdLambda * (-_math.log(p))**(1 / self.wdShape)  #41 (line in Coconut source)
+    def __quantile__(self, p: float) -> float:  #39 (line in Coconut source)
+        return _math.inf if p == 1 else self.wdLambda * (-log1p(-p))**(1 / self.wdShape)  #40 (line in Coconut source)
 
 
-    def __mean__(self) -> float:  #43 (line in Coconut source)
-        return self.wdLambda * _math.gamma(1 + 1 / self.wdShape)  #43 (line in Coconut source)
+    def __complQuantile__(self, p: float) -> float:  #42 (line in Coconut source)
+        return _math.inf if p == 0 else self.wdLambda * (-_math.log(p))**(1 / self.wdShape)  #43 (line in Coconut source)
 
 
-    def __variance__(self) -> float:  #45 (line in Coconut source)
-        return self.wdLambda**2 * (_math.gamma(1 + 2 / self.wdShape) - _math.gamma(1 + 1 / self.wdShape)**2)  #46 (line in Coconut source)
+    def __mean__(self) -> float:  #45 (line in Coconut source)
+        return self.wdLambda * _math.gamma(1 + 1 / self.wdShape)  #45 (line in Coconut source)
 
 
-    def __entropy__(self) -> float:  #48 (line in Coconut source)
-        return m_eulerMascheroni * (1 - 1 / self.wdShape) + _math.log(self.wdLambda / self.wdShape) + 1  #49 (line in Coconut source)
+    def __variance__(self) -> float:  #47 (line in Coconut source)
+        return self.wdLambda**2 * (  #48 (line in Coconut source)
+            _math.gamma(1 + 2 / self.wdShape) - _math.gamma(1 + 1 / self.wdShape)**2)  #49 (line in Coconut source)
 
 
-    @staticmethod  #51 (line in Coconut source)
-    @_coconut_tco  #52 (line in Coconut source)
-    def __fromSample__(xs: _coconut.typing.Sequence[float]) -> Maybe[WeibullDistribution]:  #52 (line in Coconut source)
-        _coconut_where_m_0, _coconut_where_v_0 = meanVarianceUnb(xs) if xs else (0.0, 0.0)  #54 (line in Coconut source)
-
-        if len(xs) > 1 and _coconut_where_m_0 != 0 != _coconut_where_v_0:  #53 (line in Coconut source)
-            return _coconut_tail_call_of(eitherToMaybe)(weibullDistrApproxMeanStddevErr(_coconut_where_m_0, _math.sqrt(_coconut_where_v_0)))  #53 (line in Coconut source)
-        return nothing  #53 (line in Coconut source)
+    def __entropy__(self) -> float:  #52 (line in Coconut source)
+        return (  #53 (line in Coconut source)
+            m_eulerMascheroni * (1 - 1 / self.wdShape)  #54 (line in Coconut source)
+            + _math.log(self.wdLambda / self.wdShape)  #55 (line in Coconut source)
+            + 1)  #56 (line in Coconut source)
 
 
-    @_coconut_tco  #56 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #56 (line in Coconut source)
-        return _coconut_tail_call_of(shown("weibullDistr", *self))(d)  #56 (line in Coconut source)
+    @staticmethod  #59 (line in Coconut source)
+    @_coconut_tco  #60 (line in Coconut source)
+    def __fromSample__(xs: _coconut.typing.Sequence[float]) -> Maybe[WeibullDistribution]:  #60 (line in Coconut source)
+        _coconut_where_m_0, _coconut_where_v_0 = meanVarianceUnb(xs) if xs else (0.0, 0.0)  #62 (line in Coconut source)
+
+        if len(xs) > 1 and _coconut_where_m_0 != 0 != _coconut_where_v_0:  #61 (line in Coconut source)
+            return _coconut_tail_call_of(eitherToMaybe)(weibullDistrApproxMeanStddevErr(_coconut_where_m_0, _math.sqrt(_coconut_where_v_0)))  #61 (line in Coconut source)
+        return nothing  #61 (line in Coconut source)
+
+
+    @_coconut_tco  #64 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #64 (line in Coconut source)
+        return _coconut_tail_call_of(shown("weibullDistr", *self))(d)  #64 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('wdShape', 'wdLambda'))  #56 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('wdShape', 'wdLambda'))  #64 (line in Coconut source)
 
-@_coconut_tco  #59 (line in Coconut source)
-def weibullDistr(shape: float, scale: float) -> WeibullDistribution:  #59 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def weibullDistr(shape: float, scale: float) -> WeibullDistribution:  #67 (line in Coconut source)
     """
     weibullDistr :: Double -> Double -> WeibullDistribution
-    """  #62 (line in Coconut source)
-    return _coconut_tail_call_of(either)(error, ident, weibullDistrErr(shape, scale))  #63 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return _coconut_tail_call_of(either)(error, ident, weibullDistrErr(shape, scale))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(weibullDistr)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(weibullDistr)  #67 (line in Coconut source)
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def weibullDistrErr(shape: float, scale: float) -> Either[str, WeibullDistribution]:  #66 (line in Coconut source)
+@_coconut_tco  #74 (line in Coconut source)
+def weibullDistrErr(shape: float, scale: float) -> Either[str, WeibullDistribution]:  #74 (line in Coconut source)
     """
     weibullDistrErr :: Double -> Double -> Either String WeibullDistribution
-    """  #69 (line in Coconut source)
-    if shape > 0 and scale > 0:  #71 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(WeibullDistribution(float(shape), float(scale)))  #71 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(f"weibullDistr: both shape and lambda must be positive. Got shape {shape} and lambda {scale}")  #72 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    if shape > 0 and scale > 0:  #79 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(WeibullDistribution(float(shape), float(scale)))  #79 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(  #80 (line in Coconut source)
+            f"weibullDistr: both shape and lambda must be positive. Got shape {shape} and lambda {scale}")  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(weibullDistrErr)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(weibullDistrErr)  #74 (line in Coconut source)
 
 
-@_coconut_tco  #76 (line in Coconut source)
-def weibullStandard(shape: float) -> WeibullDistribution:  #76 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def weibullStandard(shape: float) -> WeibullDistribution:  #86 (line in Coconut source)
     """
     weibullStandard :: Double -> WeibullDistribution
     -- with a scale of 1
-    """  #80 (line in Coconut source)
-    return _coconut_tail_call_of(weibullDistr)(shape, 1.0)  #81 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return _coconut_tail_call_of(weibullDistr)(shape, 1.0)  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(weibullStandard)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(weibullStandard)  #86 (line in Coconut source)
 
 
-@_coconut_tco  #84 (line in Coconut source)
-def weibullDistrApproxMeanStddevErr(m: float, s: float) -> Either[str, WeibullDistribution]:  #84 (line in Coconut source)
+@_coconut_tco  #94 (line in Coconut source)
+def weibullDistrApproxMeanStddevErr(  #94 (line in Coconut source)
+    m: float,  #95 (line in Coconut source)
+    s: float  #96 (line in Coconut source)
+    ) -> Either[str, WeibullDistribution]:  #97 (line in Coconut source)
     """
     weibullDistrApproxMeanStddevErr :: Double -> Double -> Either String WeibullDistribution
     -- about what has this mean and standard deviation, if they aren't too far
     --  apart
-    """  #89 (line in Coconut source)
-    _coconut_where_shape_0 = (s / m)**(-1.086)  #94 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    _coconut_where_shape_0 = (s / m)**(-1.086)  #107 (line in Coconut source)
 
 
-    if 0.033 <= s / m <= 1.45:  #91 (line in Coconut source)
-        return _coconut_tail_call_of(weibullDistrErr)(_coconut_where_shape_0, m / _math.gamma(1 + 1 / _coconut_where_shape_0))  #91 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(f"weibullDistr: stddev-mean ratio outside approximation accuracy range [0.033, 1.45]. Got stddev {s} and mean {m}")  #92 (line in Coconut source)
+    if 0.033 <= s / m <= 1.45:  #104 (line in Coconut source)
+        return _coconut_tail_call_of(weibullDistrErr)(_coconut_where_shape_0, m / _math.gamma(1 + 1 / _coconut_where_shape_0))  #104 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f"weibullDistr: stddev-mean ratio outside approximation accuracy range [0.033, 1.45]. Got stddev {s} and mean {m}")  #105 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(weibullDistrApproxMeanStddevErr)  #84 (line in Coconut source)
-
-
-readable_function(weibullDistr, 2)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(weibullDistrApproxMeanStddevErr)  #94 (line in Coconut source)
 
 
-__all__ = [  #100 (line in Coconut source)
-    "WeibullDistribution",  #101 (line in Coconut source)
-    "weibullDistr",  #102 (line in Coconut source)
-    "weibullDistrErr",  #103 (line in Coconut source)
-    "weibullStandard",  #104 (line in Coconut source)
-    "weibullDistrApproxMeanStddevErr"]  #105 (line in Coconut source)
+readable_function(weibullDistr, 2)  #110 (line in Coconut source)
+
+
+__all__ = [  #113 (line in Coconut source)
+    "WeibullDistribution",  #114 (line in Coconut source)
+    "weibullDistr",  #115 (line in Coconut source)
+    "weibullDistrErr",  #116 (line in Coconut source)
+    "weibullStandard",  #117 (line in Coconut source)
+    "weibullDistrApproxMeanStddevErr"]  #118 (line in Coconut source)

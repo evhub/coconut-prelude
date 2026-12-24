@@ -66,7 +66,9 @@ def _is_ready(sock: T.Any, writing: bool, seconds: float) -> bool:
         poll = _select.poll()
         poll.register(sock, _select.POLLOUT if writing else _select.POLLIN)
         return bool(poll.poll(seconds * 1000))
-    return any(_select.select([] if writing else [sock], [sock] if writing else [], [], seconds))
+    return any(
+        _select.select([] if writing else [sock], [sock] if writing else [], [], seconds)
+    )
 
 
 def wait_for(sock: T.Any, writing: bool, deadline: float?) -> None:
@@ -124,13 +126,19 @@ class Connection:
             except _ssl.SSLWantWriteError:
                 wait_for(self.sock, True, self.deadline)
 
-    def receive_into(self, buffer: T.Any) -> int = self._once_ready(False, () => self.sock.recv_into(buffer))
+    def receive_into(self, buffer: T.Any) -> int = self._once_ready(
+        False, () => self.sock.recv_into(buffer)
+    )
 
-    def _send_some(self, data: memoryview) -> int = self._once_ready(True, () => self.sock.send(data[:_CHUNK]))
+    def _send_some(self, data: memoryview) -> int = self._once_ready(
+        True, () => self.sock.send(data[:_CHUNK])
+    )
 
     def handshake(self) -> None = self._once_ready(False, self.sock.do_handshake)
 
-    def _send_from(self, data: memoryview) -> None = self._send_from(data[self._send_some(data) :]) if data else None
+    def _send_from(self, data: memoryview) -> None = (
+        self._send_from(data[self._send_some(data) :]) if data else None
+    )
 
     def send(self, data: bytes) -> None = self._send_from(memoryview(data))
 
@@ -231,7 +239,10 @@ def read_headers(connection: Connection) -> Headers:
 
 def render_headers(headers: Headers) -> bytes:
     """The headers as they're sent, with the empty line after them."""
-    return b"".join(_render_header(name.original, value) for name, value in headers) + b"\r\n"
+    return (
+        b"".join(_render_header(name.original, value) for name, value in headers)
+        + b"\r\n"
+    )
 
 
 def _render_header(name: bytes, value: bytes) -> bytes:
@@ -249,7 +260,12 @@ def header_values(name: bytes, headers: Headers) -> bytes[] =
 
 def header_tokens(name: bytes, headers: Headers) -> bytes[] =
     """The parts, in lower case, of a header that's a list, such as Connection."""
-    [token.strip().lower() for value in header_values(name, headers) for token in value.split(b",") if token.strip()]
+    [
+        token.strip().lower()
+        for value in header_values(name, headers)
+        for token in value.split(b",")
+        if token.strip()
+    ]
 
 
 def content_length(headers: Headers) -> int?:
@@ -262,7 +278,9 @@ def content_length(headers: Headers) -> int?:
     return int(max(lengths))
 
 
-def is_chunked(headers: Headers) -> bool = header_tokens(b"transfer-encoding", headers)[-1:] == [b"chunked"]
+def is_chunked(headers: Headers) -> bool = (
+    header_tokens(b"transfer-encoding", headers)[-1:] == [b"chunked"]
+)
 
 
 # Bodies, each an iterator over its pieces:
@@ -306,10 +324,14 @@ def _next_chunk(connection: Connection, left: int) -> (bytes; int)?:
 def in_chunks(connection: Connection) -> bytes$[] = unfold(_next_chunk$(connection), 0)
 
 
-def until_closed(connection: Connection) -> bytes$[] = iter(() => connection.reader.read1(_CHUNK), b"")
+def until_closed(connection: Connection) -> bytes$[] = iter(
+    () => connection.reader.read1(_CHUNK), b""
+)
 
 
-def as_chunk(piece: bytes) -> bytes = b"%x\r\n%b\r\n" % (len(piece), piece) if piece else b""
+def as_chunk(piece: bytes) -> bytes = (
+    b"%x\r\n%b\r\n" % (len(piece), piece) if piece else b""
+)
 
 
 LAST_CHUNK: bytes = b"0\r\n\r\n"

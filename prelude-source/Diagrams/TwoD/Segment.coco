@@ -44,18 +44,36 @@ case def segmentSegment:
     """
     type(eps: float, s1: FixedSegment, s2: FixedSegment) -> T.List[(float; float; Point)]
     case(eps, FLinear(p0, p1), s2) =
-        [(t, u, p) for t, u, p in lineSegment(eps, at(p1.unP - p0.unP, p0), s2) if _in_range(t)]
+        [
+            (t, u, p)
+            for t, u, p in lineSegment(eps, at(p1.unP - p0.unP, p0), s2)
+            if _in_range(t)
+        ]
     case(eps, s1, FLinear(p0, p1)) =
-        [(t, u, p) for u, t, p in lineSegment(eps, at(p1.unP - p0.unP, p0), s1) if _in_range(u)]
+        [
+            (t, u, p)
+            for u, t, p in lineSegment(eps, at(p1.unP - p0.unP, p0), s1)
+            if _in_range(u)
+        ]
     case(eps, s1, s2):
         # those found from more than one pair of pieces are only wanted once
-        found = [hit for hit in map(_refined$(eps, s1, s2), _guesses(s1, s2, (0, 1), (0, 1))) if hit is not None]
+        found = [
+            hit
+            for hit in map(_refined$(eps, s1, s2), _guesses(s1, s2, (0, 1), (0, 1)))
+            if hit is not None
+        ]
         return reduce(
-            (hits, hit) => hits if any(_apart(hit[2], p) < 10 * eps for _, _, p in hits) else [*hits, hit], found, []
+            (hits, hit) => hits if any(
+                _apart(hit[2], p) < 10 * eps for _, _, p in hits
+            ) else [*hits, hit],
+            found,
+            [],
         )
 
 
-def _apart(p: Point, q: Point) -> float = _math.hypot(p.unP.x - q.unP.x, p.unP.y - q.unP.y)
+def _apart(p: Point, q: Point) -> float = _math.hypot(
+    p.unP.x - q.unP.x, p.unP.y - q.unP.y
+)
 
 
 def _box(segment: FixedSegment) -> (float; float; float; float):
@@ -68,7 +86,10 @@ case def _flat:
     type(segment: FixedSegment) -> bool
     case(FCubic(P(a), P(b), P(c), P(d))) = (
         max(
-            abs(a.x - 2 * b.x + c.x), abs(a.y - 2 * b.y + c.y), abs(b.x - 2 * c.x + d.x), abs(b.y - 2 * c.y + d.y)
+            abs(a.x - 2 * b.x + c.x),
+            abs(a.y - 2 * b.y + c.y),
+            abs(b.x - 2 * c.x + d.x),
+            abs(b.y - 2 * c.y + d.y),
         ) <= 0.01 * _math.hypot(d.x - a.x, d.y - a.y) + 1e-12
     )
     case(_) = True
@@ -85,10 +106,14 @@ def _guesses(
     mid1, mid2 = sum(range1) / 2, sum(range2) / 2
     if not _flat(s1):
         before, after = s1.__splitAtParam__(0.5)
-        return _guesses(before, s2, (range1[0], mid1), range2) + _guesses(after, s2, (mid1, range1[1]), range2)
+        return _guesses(before, s2, (range1[0], mid1), range2) + _guesses(
+            after, s2, (mid1, range1[1]), range2
+        )
     if not _flat(s2):
         before2, after2 = s2.__splitAtParam__(0.5)
-        return _guesses(s1, before2, range1, (range2[0], mid2)) + _guesses(s1, after2, range1, (mid2, range2[1]))
+        return _guesses(s1, before2, range1, (range2[0], mid2)) + _guesses(
+            s1, after2, range1, (mid2, range2[1])
+        )
     return [(mid1, mid2)]
 
 
@@ -113,7 +138,11 @@ case def _newton:
         if det == 0 or max(abs(off.x), abs(off.y)) <= eps / 100:
             return (t, u)
         closer = (t + cross2(off, along2) / det, u + cross2(off, along1) / det)
-        return _newton(eps, s1, s2, closer, tries - 1) if all(-1 < x < 2 for x in closer) else (t, u)
+        return (
+            _newton(eps, s1, s2, closer, tries - 1)
+            if all(-1 < x < 2 for x in closer)
+            else (t, u)
+        )
 
 
 case def lineSegment:
@@ -134,7 +163,13 @@ case def lineSegment:
         across = [cross2(v, q.unP - p) for q in segment]
         a, b, c, d = across
         square = v.x * v.x + v.y * v.y
-        places = [u for u in cubForm(d - 3 * c + 3 * b - a, 3 * a - 6 * b + 3 * c, 3 * (b - a), a) if _in_range(u)]
+        places = [
+            u
+            for u in cubForm(
+                d - 3 * c + 3 * b - a, 3 * a - 6 * b + 3 * c, 3 * (b - a), a
+            )
+            if _in_range(u)
+        ]
         return [
             (((q.unP.x - p.x) * v.x + (q.unP.y - p.y) * v.y) / square, u, q)
             for u, q in ((u, segment.__atParam__(u)) for u in places)
@@ -175,11 +210,14 @@ def _derivative(poly: float[]) -> T.List[float] = [i * a for i, a in enumerate(p
 
 
 def _times(xs: float[], ys: float[]) -> T.List[float] = [
-    sum(xs[i] * ys[k - i] for i in range(len(xs)) if 0 <= k - i < len(ys)) for k in range(len(xs) + len(ys) - 1)
+    sum(xs[i] * ys[k - i] for i in range(len(xs)) if 0 <= k - i < len(ys))
+    for k in range(len(xs) + len(ys) - 1)
 ]
 
 
-def _value(poly: float[], x: float) -> float = reduce((total, a) => total * x + a, reversed(poly), 0)
+def _value(poly: float[], x: float) -> float = reduce(
+    (total, a) => total * x + a, reversed(poly), 0
+)
 
 
 def _roots(eps: float, poly: float[], lo: float, hi: float) -> T.List[float]:

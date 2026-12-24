@@ -35,7 +35,9 @@ data TestPattern(expr: Maybe[Expr]) from IsOption:
 
     @classmethod
     def __optionCLParser__(cls) -> Parser =
-        some(mkOptionCLParser(cls, short("p") `mappend` metavar("PATTERN"))) |> fmap$(_all_of)
+        some(mkOptionCLParser(cls, short("p") `mappend` metavar("PATTERN"))) |> fmap$(
+            _all_of
+        )
 
 
 def _all_of(patterns: TestPattern[]) -> TestPattern =

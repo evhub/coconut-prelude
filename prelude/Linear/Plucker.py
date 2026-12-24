@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb7bd06cf
+# __coconut_hash__ = 0x620755ee
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Linear/Plucker.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -248,261 +248,267 @@ def _coconut_op_U3e_U3c(u: Plucker[T.Any], v: Plucker[T.Any]) -> T.Any:  #81 (li
     (><) :: Num a => Plucker a -> Plucker a -> a
     -- the bilinear form that's 0 for plucker's coordinates of two lines that meet
     """  #85 (line in Coconut source)
-    return u.x01 * v.x12 - u.x02 * v.x31 + u.x03 * v.x23 + u.x23 * v.x03 - u.x31 * v.x02 + u.x12 * v.x01  #86 (line in Coconut source)
+    return (  #86 (line in Coconut source)
+        u.x01 * v.x12  #87 (line in Coconut source)
+        - u.x02 * v.x31  #88 (line in Coconut source)
+        + u.x03 * v.x23  #89 (line in Coconut source)
+        + u.x23 * v.x03  #90 (line in Coconut source)
+        - u.x31 * v.x02  #91 (line in Coconut source)
+        + u.x12 * v.x01)  #92 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3e_U3c)  #81 (line in Coconut source)
 
 
-@_coconut_tco  #89 (line in Coconut source)
-def squaredError(v: Plucker[T.Any]) -> T.Any:  #89 (line in Coconut source)
+@_coconut_tco  #96 (line in Coconut source)
+def squaredError(v: Plucker[T.Any]) -> T.Any:  #96 (line in Coconut source)
     """
     squaredError :: Num a => Plucker a -> a
     -- how far v is from being a line, which is 0 for one
-    """  #93 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3e_U3c))(v, v)  #94 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3e_U3c))(v, v)  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(squaredError)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(squaredError)  #96 (line in Coconut source)
 
 
-@_coconut_tco  #97 (line in Coconut source)
-def isotropic(v: Plucker[T.Any]) -> bool:  #97 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def isotropic(v: Plucker[T.Any]) -> bool:  #104 (line in Coconut source)
     """
     isotropic :: Epsilon a => Plucker a -> Bool
     -- whether v is close to being a line, for plucker's coordinates
-    """  #101 (line in Coconut source)
-    return _coconut_tail_call_of(nearZero)(squaredError(v))  #102 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_tail_call_of(nearZero)(squaredError(v))  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isotropic)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isotropic)  #104 (line in Coconut source)
 
 
-def _parts(v: Plucker[T.Any]) -> (_coconut.typing.Tuple[V3[T.Any], V3[T.Any]]):  #105 (line in Coconut source)
-    """The way that a line goes, and its moment."""  #106 (line in Coconut source)
-    return (V3(v.x01, v.x02, v.x03), V3(v.x23, v.x31, v.x12))  #107 (line in Coconut source)
+def _parts(v: Plucker[T.Any]) -> (_coconut.typing.Tuple[V3[T.Any], V3[T.Any]]):  #112 (line in Coconut source)
+    """The way that a line goes, and its moment."""  #113 (line in Coconut source)
+    return (V3(v.x01, v.x02, v.x03), V3(v.x23, v.x31, v.x12))  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parts)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parts)  #112 (line in Coconut source)
 
 
-class _coconut_union_LinePass(_coconut.union_base):  #110 (line in Coconut source)
+class _coconut_union_LinePass(_coconut.union_base):  #117 (line in Coconut source)
     """
     data LinePass = Coplanar | Clockwise | Counterclockwise
     -- how one line goes past another
-    """  #114 (line in Coconut source)
-    __slots__ = ()  #110 (line in Coconut source)
-    if TYPE_CHECKING:  #110 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Coplanar], _coconut.typing.Type[Clockwise], _coconut.typing.Type[Counterclockwise]], ...]]'  #110 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_LinePass]]'  #110 (line in Coconut source)
-    else:  #110 (line in Coconut source)
-        _coconut_union_variants = ('Coplanar', 'Clockwise', 'Counterclockwise')  #110 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('LinePass'))(_coconut_union_LinePass)  #110 (line in Coconut source)
-class Coplanar(_coconut_union_LinePass, _coconut.collections.namedtuple("Coplanar", ()), _coconut.union_variant):  #115 (line in Coconut source)
-    __slots__ = ()  #115 (line in Coconut source)
-    _coconut_is_data = True  #115 (line in Coconut source)
-    __match_args__ = ()  #115 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #115 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #115 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #115 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #115 (line in Coconut source)
-    def __eq__(self, other):  #115 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #115 (line in Coconut source)
-    def __hash__(self):  #115 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #115 (line in Coconut source)
-    if not TYPE_CHECKING:  #115 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #115 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #115 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #115 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #115 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #115 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #115 (line in Coconut source)
-
-class Clockwise(_coconut_union_LinePass, _coconut.collections.namedtuple("Clockwise", ()), _coconut.union_variant):  #116 (line in Coconut source)
-    __slots__ = ()  #116 (line in Coconut source)
-    _coconut_is_data = True  #116 (line in Coconut source)
-    __match_args__ = ()  #116 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #116 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #116 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #116 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #116 (line in Coconut source)
-    def __eq__(self, other):  #116 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #116 (line in Coconut source)
-    def __hash__(self):  #116 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #116 (line in Coconut source)
-    if not TYPE_CHECKING:  #116 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #116 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #116 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #116 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #116 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #116 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #116 (line in Coconut source)
-
-class Counterclockwise(_coconut_union_LinePass, _coconut.collections.namedtuple("Counterclockwise", ()), _coconut.union_variant):  #117 (line in Coconut source)
+    """  #121 (line in Coconut source)
     __slots__ = ()  #117 (line in Coconut source)
-    _coconut_is_data = True  #117 (line in Coconut source)
-    __match_args__ = ()  #117 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #117 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #117 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #117 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #117 (line in Coconut source)
-    def __eq__(self, other):  #117 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #117 (line in Coconut source)
-    def __hash__(self):  #117 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #117 (line in Coconut source)
-    if not TYPE_CHECKING:  #117 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #117 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #117 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #117 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #117 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #117 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #117 (line in Coconut source)
+    if TYPE_CHECKING:  #117 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Coplanar], _coconut.typing.Type[Clockwise], _coconut.typing.Type[Counterclockwise]], ...]]'  #117 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_LinePass]]'  #117 (line in Coconut source)
+    else:  #117 (line in Coconut source)
+        _coconut_union_variants = ('Coplanar', 'Clockwise', 'Counterclockwise')  #117 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('LinePass'))(_coconut_union_LinePass)  #117 (line in Coconut source)
+class Coplanar(_coconut_union_LinePass, _coconut.collections.namedtuple("Coplanar", ()), _coconut.union_variant):  #122 (line in Coconut source)
+    __slots__ = ()  #122 (line in Coconut source)
+    _coconut_is_data = True  #122 (line in Coconut source)
+    __match_args__ = ()  #122 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #122 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #122 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #122 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #122 (line in Coconut source)
+    def __eq__(self, other):  #122 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #122 (line in Coconut source)
+    def __hash__(self):  #122 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #122 (line in Coconut source)
+    if not TYPE_CHECKING:  #122 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #122 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #122 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #122 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #122 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #122 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #122 (line in Coconut source)
+
+class Clockwise(_coconut_union_LinePass, _coconut.collections.namedtuple("Clockwise", ()), _coconut.union_variant):  #123 (line in Coconut source)
+    __slots__ = ()  #123 (line in Coconut source)
+    _coconut_is_data = True  #123 (line in Coconut source)
+    __match_args__ = ()  #123 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #123 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #123 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #123 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #123 (line in Coconut source)
+    def __eq__(self, other):  #123 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #123 (line in Coconut source)
+    def __hash__(self):  #123 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #123 (line in Coconut source)
+    if not TYPE_CHECKING:  #123 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #123 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #123 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #123 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #123 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #123 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #123 (line in Coconut source)
+
+class Counterclockwise(_coconut_union_LinePass, _coconut.collections.namedtuple("Counterclockwise", ()), _coconut.union_variant):  #124 (line in Coconut source)
+    __slots__ = ()  #124 (line in Coconut source)
+    _coconut_is_data = True  #124 (line in Coconut source)
+    __match_args__ = ()  #124 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #124 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #124 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #124 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #124 (line in Coconut source)
+    def __eq__(self, other):  #124 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #124 (line in Coconut source)
+    def __hash__(self):  #124 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #124 (line in Coconut source)
+    if not TYPE_CHECKING:  #124 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #124 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #124 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #124 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #124 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #124 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #124 (line in Coconut source)
 
 
 
-if TYPE_CHECKING:  #110 (line in Coconut source)
-    LinePass = Coplanar | Clockwise | Counterclockwise  #110 (line in Coconut source)
-else:  #110 (line in Coconut source)
-    _coconut_union_LinePass.__union_variants__ = (Coplanar, Clockwise, Counterclockwise)  #110 (line in Coconut source)
-    _coconut_union_LinePass.__union__ = _coconut_union_LinePass  #110 (line in Coconut source)
-    LinePass = _coconut_union_LinePass  #110 (line in Coconut source)
+if TYPE_CHECKING:  #117 (line in Coconut source)
+    LinePass = Coplanar | Clockwise | Counterclockwise  #117 (line in Coconut source)
+else:  #117 (line in Coconut source)
+    _coconut_union_LinePass.__union_variants__ = (Coplanar, Clockwise, Counterclockwise)  #117 (line in Coconut source)
+    _coconut_union_LinePass.__union__ = _coconut_union_LinePass  #117 (line in Coconut source)
+    LinePass = _coconut_union_LinePass  #117 (line in Coconut source)
 
-def passes(a: Plucker[T.Any], b: Plucker[T.Any]) -> LinePass:  #120 (line in Coconut source)
+def passes(a: Plucker[T.Any], b: Plucker[T.Any]) -> LinePass:  #127 (line in Coconut source)
     """
     passes :: (Epsilon a, Ord a) => Plucker a -> Plucker a -> LinePass
     -- which way around a the line b goes, or whether they're in one plane
-    """  #124 (line in Coconut source)
-    _coconut_where_u1_0, _coconut_where_v1_0 = _parts(a)  #126 (line in Coconut source)
-    _coconut_where_u2_0, _coconut_where_v2_0 = _parts(b)  #127 (line in Coconut source)
-    _coconut_where_side_0 = dot(_coconut_where_u1_0, _coconut_where_v2_0) + dot(_coconut_where_u2_0, _coconut_where_v1_0)  #128 (line in Coconut source)
+    """  #131 (line in Coconut source)
+    _coconut_where_u1_0, _coconut_where_v1_0 = _parts(a)  #133 (line in Coconut source)
+    _coconut_where_u2_0, _coconut_where_v2_0 = _parts(b)  #134 (line in Coconut source)
+    _coconut_where_side_0 = dot(_coconut_where_u1_0, _coconut_where_v2_0) + dot(_coconut_where_u2_0, _coconut_where_v1_0)  #135 (line in Coconut source)
 
 
-    return (Coplanar() if nearZero(_coconut_where_side_0) else Counterclockwise() if _coconut_where_side_0 > 0 else Clockwise())  #125 (line in Coconut source)
+    return (Coplanar() if nearZero(_coconut_where_side_0) else Counterclockwise() if _coconut_where_side_0 > 0 else Clockwise())  #132 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(passes)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(passes)  #127 (line in Coconut source)
 
 
-@_coconut_tco  #131 (line in Coconut source)
-def parallel(a: Plucker[T.Any], b: Plucker[T.Any]) -> bool:  #131 (line in Coconut source)
+@_coconut_tco  #138 (line in Coconut source)
+def parallel(a: Plucker[T.Any], b: Plucker[T.Any]) -> bool:  #138 (line in Coconut source)
     """
     parallel :: Epsilon a => Plucker a -> Plucker a -> Bool
-    """  #134 (line in Coconut source)
-    return _coconut_tail_call_of(nearZero)(cross(_parts(a)[0], _parts(b)[0]))  #135 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return _coconut_tail_call_of(nearZero)(cross(_parts(a)[0], _parts(b)[0]))  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parallel)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parallel)  #138 (line in Coconut source)
 
 
-def intersects(a: Plucker[T.Any], b: Plucker[T.Any]) -> bool:  #138 (line in Coconut source)
+def intersects(a: Plucker[T.Any], b: Plucker[T.Any]) -> bool:  #145 (line in Coconut source)
     """
     intersects :: (Epsilon a, Ord a) => Plucker a -> Plucker a -> Bool
     -- whether two lines meet at a point
-    """  #142 (line in Coconut source)
-    return not parallel(a, b) and passes(a, b) == Coplanar()  #143 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return not parallel(a, b) and passes(a, b) == Coplanar()  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersects)  #138 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersects)  #145 (line in Coconut source)
 
 
-def _ratio(a: Plucker[T.Any], b: Plucker[T.Any]) -> T.Any:  #146 (line in Coconut source)
-    """How many times as long as b a is, going by the first element of b that isn't 0."""  #147 (line in Coconut source)
-    return next((x / y for x, y in zip(a._elements(), b._elements()) if not nearZero(y)), 1)  #148 (line in Coconut source)
+def _ratio(a: Plucker[T.Any], b: Plucker[T.Any]) -> T.Any:  #153 (line in Coconut source)
+    """How many times as long as b a is, going by the first element of b that isn't 0."""  #154 (line in Coconut source)
+    return next((x / y for x, y in zip(a._elements(), b._elements()) if not nearZero(y)), 1)  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ratio)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ratio)  #153 (line in Coconut source)
 
 
-def coincides(a: Plucker[T.Any], b: Plucker[T.Any]) -> bool:  #151 (line in Coconut source)
+def coincides(a: Plucker[T.Any], b: Plucker[T.Any]) -> bool:  #158 (line in Coconut source)
     """
     coincides :: (Epsilon a, Fractional a) => Plucker a -> Plucker a -> Bool
     -- whether two are the same line, going either way
-    """  #155 (line in Coconut source)
-    return all(map(nearZero, (b * _ratio(a, b) - a)._elements()))  #156 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    return all(map(nearZero, (b * _ratio(a, b) - a)._elements()))  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(coincides)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(coincides)  #158 (line in Coconut source)
 
 
-def coincides_(a: Plucker[T.Any], b: Plucker[T.Any]) -> bool:  #159 (line in Coconut source)
+def coincides_(a: Plucker[T.Any], b: Plucker[T.Any]) -> bool:  #166 (line in Coconut source)
     """
     coincides' :: (Epsilon a, Fractional a, Ord a) => Plucker a -> Plucker a -> Bool
     -- whether two are the same line, going the same way
-    """  #163 (line in Coconut source)
-    return coincides(a, b) and _ratio(a, b) > 0  #164 (line in Coconut source)
+    """  #170 (line in Coconut source)
+    return coincides(a, b) and _ratio(a, b) > 0  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(coincides_)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(coincides_)  #166 (line in Coconut source)
 
 
-def quadranceToOrigin(v: Plucker[T.Any]) -> T.Any:  #167 (line in Coconut source)
+def quadranceToOrigin(v: Plucker[T.Any]) -> T.Any:  #174 (line in Coconut source)
     """
     quadranceToOrigin :: Fractional a => Plucker a -> a
     -- the square of how far a line is from the origin
-    """  #171 (line in Coconut source)
-    _coconut_where_way_0, _coconut_where_moment_0 = _parts(v)  #173 (line in Coconut source)
+    """  #178 (line in Coconut source)
+    _coconut_where_way_0, _coconut_where_moment_0 = _parts(v)  #180 (line in Coconut source)
 
 
-    return dot(_coconut_where_moment_0, _coconut_where_moment_0) / dot(_coconut_where_way_0, _coconut_where_way_0)  #172 (line in Coconut source)
+    return dot(_coconut_where_moment_0, _coconut_where_moment_0) / dot(_coconut_where_way_0, _coconut_where_way_0)  #179 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(quadranceToOrigin)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(quadranceToOrigin)  #174 (line in Coconut source)
 
 
-@_coconut_tco  #176 (line in Coconut source)
-def closestToOrigin(v: Plucker[T.Any]) -> V3[T.Any]:  #176 (line in Coconut source)
+@_coconut_tco  #183 (line in Coconut source)
+def closestToOrigin(v: Plucker[T.Any]) -> V3[T.Any]:  #183 (line in Coconut source)
     """
     closestToOrigin :: Fractional a => Plucker a -> V3 a
     -- the point on a line that's closest to the origin
-    """  #180 (line in Coconut source)
-    _coconut_where_way_1, _coconut_where_moment_1 = _parts(v)  #182 (line in Coconut source)
+    """  #187 (line in Coconut source)
+    _coconut_where_way_1, _coconut_where_moment_1 = _parts(v)  #189 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(normalizePoint)(_extended(cross(_coconut_where_moment_1, _coconut_where_way_1), dot(_coconut_where_way_1, _coconut_where_way_1)))  #181 (line in Coconut source)
+    return _coconut_tail_call_of(normalizePoint)(_extended(cross(_coconut_where_moment_1, _coconut_where_way_1), dot(_coconut_where_way_1, _coconut_where_way_1)))  #188 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(closestToOrigin)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(closestToOrigin)  #183 (line in Coconut source)
 
 
-@_coconut_tco  #185 (line in Coconut source)
-def isLine(v: Plucker[T.Any]) -> bool:  #185 (line in Coconut source)
+@_coconut_tco  #192 (line in Coconut source)
+def isLine(v: Plucker[T.Any]) -> bool:  #192 (line in Coconut source)
     """
     isLine :: Epsilon a => Plucker a -> Bool
     -- whether v is close to being a line, for plucker3D's coordinates
-    """  #189 (line in Coconut source)
-    return _coconut_tail_call_of(nearZero)(dot(*_parts(v)))  #190 (line in Coconut source)
+    """  #196 (line in Coconut source)
+    return _coconut_tail_call_of(nearZero)(dot(*_parts(v)))  #197 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isLine)  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isLine)  #192 (line in Coconut source)
 
 
-__all__ = [  #193 (line in Coconut source)
-    "Plucker",  #194 (line in Coconut source)
-    "plucker",  #195 (line in Coconut source)
-    "plucker3D",  #196 (line in Coconut source)
-    "p01",  #197 (line in Coconut source)
-    "p02",  #198 (line in Coconut source)
-    "p03",  #199 (line in Coconut source)
-    "p23",  #200 (line in Coconut source)
-    "p31",  #201 (line in Coconut source)
-    "p12",  #202 (line in Coconut source)
-    "p10",  #203 (line in Coconut source)
-    "p20",  #204 (line in Coconut source)
-    "p30",  #205 (line in Coconut source)
-    "p32",  #206 (line in Coconut source)
-    "p13",  #207 (line in Coconut source)
-    "p21",  #208 (line in Coconut source)
-    "e01",  #209 (line in Coconut source)
-    "e02",  #210 (line in Coconut source)
-    "e03",  #211 (line in Coconut source)
-    "e23",  #212 (line in Coconut source)
-    "e31",  #213 (line in Coconut source)
-    "e12",  #214 (line in Coconut source)
-    "squaredError",  #215 (line in Coconut source)
-    "isotropic",  #216 (line in Coconut source)
-    "LinePass",  #217 (line in Coconut source)
-    "passes",  #218 (line in Coconut source)
-    "parallel",  #219 (line in Coconut source)
-    "intersects",  #220 (line in Coconut source)
-    "coincides",  #221 (line in Coconut source)
-    "coincides_",  #222 (line in Coconut source)
-    "quadranceToOrigin",  #223 (line in Coconut source)
-    "closestToOrigin",  #224 (line in Coconut source)
-    "isLine", "_coconut_op_U3e_U3c"]  #225 (line in Coconut source)
+__all__ = [  #200 (line in Coconut source)
+    "Plucker",  #201 (line in Coconut source)
+    "plucker",  #202 (line in Coconut source)
+    "plucker3D",  #203 (line in Coconut source)
+    "p01",  #204 (line in Coconut source)
+    "p02",  #205 (line in Coconut source)
+    "p03",  #206 (line in Coconut source)
+    "p23",  #207 (line in Coconut source)
+    "p31",  #208 (line in Coconut source)
+    "p12",  #209 (line in Coconut source)
+    "p10",  #210 (line in Coconut source)
+    "p20",  #211 (line in Coconut source)
+    "p30",  #212 (line in Coconut source)
+    "p32",  #213 (line in Coconut source)
+    "p13",  #214 (line in Coconut source)
+    "p21",  #215 (line in Coconut source)
+    "e01",  #216 (line in Coconut source)
+    "e02",  #217 (line in Coconut source)
+    "e03",  #218 (line in Coconut source)
+    "e23",  #219 (line in Coconut source)
+    "e31",  #220 (line in Coconut source)
+    "e12",  #221 (line in Coconut source)
+    "squaredError",  #222 (line in Coconut source)
+    "isotropic",  #223 (line in Coconut source)
+    "LinePass",  #224 (line in Coconut source)
+    "passes",  #225 (line in Coconut source)
+    "parallel",  #226 (line in Coconut source)
+    "intersects",  #227 (line in Coconut source)
+    "coincides",  #228 (line in Coconut source)
+    "coincides_",  #229 (line in Coconut source)
+    "quadranceToOrigin",  #230 (line in Coconut source)
+    "closestToOrigin",  #231 (line in Coconut source)
+    "isLine", "_coconut_op_U3e_U3c"]  #232 (line in Coconut source)

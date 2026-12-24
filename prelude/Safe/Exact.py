@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe8218dbe
+# __coconut_hash__ = 0x6e2ce150
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Safe/Exact.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -219,94 +219,103 @@ zipExact = _coconut_partial(zipExactNote, "the lists have different lengths")  #
 
 
 @_coconut_tco  #100 (line in Coconut source)
-def zipWithExactMay(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #100 (line in Coconut source)
+def zipWithExactMay(  #100 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #101 (line in Coconut source)
+    xs: _coconut.typing.Iterable[T.Any],  #102 (line in Coconut source)
+    ys: _coconut.typing.Iterable[T.Any]  #103 (line in Coconut source)
+    ) -> Maybe[T.Any]:  #104 (line in Coconut source)
     """
     zipWithExactMay :: (a -> b -> c) -> [a] -> [b] -> Maybe [c]
-    """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(_zipped)(func, xs, ys)  #104 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call_of(_zipped)(func, xs, ys)  #108 (line in Coconut source)
 
 
 #: zipWithExactDef :: [c] -> (a -> b -> c) -> [a] -> [b] -> [c]
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithExactMay)  #100 (line in Coconut source)
 
 
-zipWithExactDef = _def(zipWithExactMay)  #108 (line in Coconut source)
+zipWithExactDef = _def(zipWithExactMay)  #112 (line in Coconut source)
 
 #: zipWithExactNote :: String -> (a -> b -> c) -> [a] -> [b] -> [c]
-zipWithExactNote = _note("Safe.Exact.zipWithExactNote", zipWithExactMay)  #111 (line in Coconut source)
+zipWithExactNote = _note("Safe.Exact.zipWithExactNote", zipWithExactMay)  #115 (line in Coconut source)
 
 #: zipWithExact :: (a -> b -> c) -> [a] -> [b] -> [c]
-zipWithExact = _coconut_partial(zipWithExactNote, "the lists have different lengths")  #114 (line in Coconut source)
+zipWithExact = _coconut_partial(zipWithExactNote, "the lists have different lengths")  #118 (line in Coconut source)
 
 
-@_coconut_tco  #117 (line in Coconut source)
-def zip3ExactMay(xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any], zs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #117 (line in Coconut source)
+@_coconut_tco  #121 (line in Coconut source)
+def zip3ExactMay(xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any], zs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #121 (line in Coconut source)
     """
     zip3ExactMay :: [a] -> [b] -> [c] -> Maybe [(a, b, c)]
-    """  #120 (line in Coconut source)
-    return _coconut_tail_call_of(_zipped)((_coconut_comma_op), xs, ys, zs)  #121 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    return _coconut_tail_call_of(_zipped)((_coconut_comma_op), xs, ys, zs)  #125 (line in Coconut source)
 
 
 #: zip3ExactDef :: [(a, b, c)] -> [a] -> [b] -> [c] -> [(a, b, c)]
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip3ExactMay)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip3ExactMay)  #121 (line in Coconut source)
 
 
-zip3ExactDef = _def(zip3ExactMay)  #125 (line in Coconut source)
+zip3ExactDef = _def(zip3ExactMay)  #129 (line in Coconut source)
 
 #: zip3ExactNote :: String -> [a] -> [b] -> [c] -> [(a, b, c)]
-zip3ExactNote = _note("Safe.Exact.zip3ExactNote", zip3ExactMay)  #128 (line in Coconut source)
+zip3ExactNote = _note("Safe.Exact.zip3ExactNote", zip3ExactMay)  #132 (line in Coconut source)
 
 #: zip3Exact :: [a] -> [b] -> [c] -> [(a, b, c)]
-zip3Exact = _coconut_partial(zip3ExactNote, "the lists have different lengths")  #131 (line in Coconut source)
+zip3Exact = _coconut_partial(zip3ExactNote, "the lists have different lengths")  #135 (line in Coconut source)
 
 
-@_coconut_tco  #134 (line in Coconut source)
-def zipWith3ExactMay(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any], zs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #134 (line in Coconut source)
+@_coconut_tco  #138 (line in Coconut source)
+def zipWith3ExactMay(  #138 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any],  #139 (line in Coconut source)
+    xs: _coconut.typing.Iterable[T.Any],  #140 (line in Coconut source)
+    ys: _coconut.typing.Iterable[T.Any],  #141 (line in Coconut source)
+    zs: _coconut.typing.Iterable[T.Any]  #142 (line in Coconut source)
+    ) -> Maybe[T.Any]:  #143 (line in Coconut source)
     """
     zipWith3ExactMay :: (a -> b -> c -> d) -> [a] -> [b] -> [c] -> Maybe [d]
-    """  #137 (line in Coconut source)
-    return _coconut_tail_call_of(_zipped)(func, xs, ys, zs)  #138 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of(_zipped)(func, xs, ys, zs)  #147 (line in Coconut source)
 
 
 #: zipWith3ExactDef :: [d] -> (a -> b -> c -> d) -> [a] -> [b] -> [c] -> [d]
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith3ExactMay)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith3ExactMay)  #138 (line in Coconut source)
 
 
-zipWith3ExactDef = _def(zipWith3ExactMay)  #142 (line in Coconut source)
+zipWith3ExactDef = _def(zipWith3ExactMay)  #151 (line in Coconut source)
 
 #: zipWith3ExactNote :: String -> (a -> b -> c -> d) -> [a] -> [b] -> [c] -> [d]
-zipWith3ExactNote = _note("Safe.Exact.zipWith3ExactNote", zipWith3ExactMay)  #145 (line in Coconut source)
+zipWith3ExactNote = _note("Safe.Exact.zipWith3ExactNote", zipWith3ExactMay)  #154 (line in Coconut source)
 
 #: zipWith3Exact :: (a -> b -> c -> d) -> [a] -> [b] -> [c] -> [d]
-zipWith3Exact = _coconut_partial(zipWith3ExactNote, "the lists have different lengths")  #148 (line in Coconut source)
+zipWith3Exact = _coconut_partial(zipWith3ExactNote, "the lists have different lengths")  #157 (line in Coconut source)
 
 
-__all__ = [  #151 (line in Coconut source)
-    "takeExactMay",  #152 (line in Coconut source)
-    "takeExactDef",  #153 (line in Coconut source)
-    "takeExactNote",  #154 (line in Coconut source)
-    "takeExact",  #155 (line in Coconut source)
-    "dropExactMay",  #156 (line in Coconut source)
-    "dropExactDef",  #157 (line in Coconut source)
-    "dropExactNote",  #158 (line in Coconut source)
-    "dropExact",  #159 (line in Coconut source)
-    "splitAtExactMay",  #160 (line in Coconut source)
-    "splitAtExactDef",  #161 (line in Coconut source)
-    "splitAtExactNote",  #162 (line in Coconut source)
-    "splitAtExact",  #163 (line in Coconut source)
-    "zipExactMay",  #164 (line in Coconut source)
-    "zipExactDef",  #165 (line in Coconut source)
-    "zipExactNote",  #166 (line in Coconut source)
-    "zipExact",  #167 (line in Coconut source)
-    "zipWithExactMay",  #168 (line in Coconut source)
-    "zipWithExactDef",  #169 (line in Coconut source)
-    "zipWithExactNote",  #170 (line in Coconut source)
-    "zipWithExact",  #171 (line in Coconut source)
-    "zip3ExactMay",  #172 (line in Coconut source)
-    "zip3ExactDef",  #173 (line in Coconut source)
-    "zip3ExactNote",  #174 (line in Coconut source)
-    "zip3Exact",  #175 (line in Coconut source)
-    "zipWith3ExactMay",  #176 (line in Coconut source)
-    "zipWith3ExactDef",  #177 (line in Coconut source)
-    "zipWith3ExactNote",  #178 (line in Coconut source)
-    "zipWith3Exact"]  #179 (line in Coconut source)
+__all__ = [  #160 (line in Coconut source)
+    "takeExactMay",  #161 (line in Coconut source)
+    "takeExactDef",  #162 (line in Coconut source)
+    "takeExactNote",  #163 (line in Coconut source)
+    "takeExact",  #164 (line in Coconut source)
+    "dropExactMay",  #165 (line in Coconut source)
+    "dropExactDef",  #166 (line in Coconut source)
+    "dropExactNote",  #167 (line in Coconut source)
+    "dropExact",  #168 (line in Coconut source)
+    "splitAtExactMay",  #169 (line in Coconut source)
+    "splitAtExactDef",  #170 (line in Coconut source)
+    "splitAtExactNote",  #171 (line in Coconut source)
+    "splitAtExact",  #172 (line in Coconut source)
+    "zipExactMay",  #173 (line in Coconut source)
+    "zipExactDef",  #174 (line in Coconut source)
+    "zipExactNote",  #175 (line in Coconut source)
+    "zipExact",  #176 (line in Coconut source)
+    "zipWithExactMay",  #177 (line in Coconut source)
+    "zipWithExactDef",  #178 (line in Coconut source)
+    "zipWithExactNote",  #179 (line in Coconut source)
+    "zipWithExact",  #180 (line in Coconut source)
+    "zip3ExactMay",  #181 (line in Coconut source)
+    "zip3ExactDef",  #182 (line in Coconut source)
+    "zip3ExactNote",  #183 (line in Coconut source)
+    "zip3Exact",  #184 (line in Coconut source)
+    "zipWith3ExactMay",  #185 (line in Coconut source)
+    "zipWith3ExactDef",  #186 (line in Coconut source)
+    "zipWith3ExactNote",  #187 (line in Coconut source)
+    "zipWith3Exact"]  #188 (line in Coconut source)

@@ -13,9 +13,32 @@ from prelude.Control.Monad import mapM_
 from prelude.Control.Monad.Catch import bracket_, catch
 from prelude.Control.Monad.Except import runExceptT, throwError
 from prelude.Control.Monad.Logger import (
-    LevelDebug, LevelError, LevelInfo, LevelOther, LevelWarn, LoggingT, askLoggerIO, defaultLoc, execWriterLoggingT,
-    filterLogger, logDebugN, logDebugSH, logError, logErrorNS, logInfo, logInfoN, logInfoCS, logOther, logOtherN,
-    logOtherS, logWarnS, runChanLoggingT, runFileLoggingT, runLoggingT, runNoLoggingT, runStderrLoggingT,
+    LevelDebug,
+    LevelError,
+    LevelInfo,
+    LevelOther,
+    LevelWarn,
+    LoggingT,
+    askLoggerIO,
+    defaultLoc,
+    execWriterLoggingT,
+    filterLogger,
+    logDebugN,
+    logDebugSH,
+    logError,
+    logErrorNS,
+    logInfo,
+    logInfoN,
+    logInfoCS,
+    logOther,
+    logOtherN,
+    logOtherS,
+    logWarnS,
+    runChanLoggingT,
+    runFileLoggingT,
+    runLoggingT,
+    runNoLoggingT,
+    runStderrLoggingT,
     runStdoutLoggingT, runWriterLoggingT, toLogStr, unChanLoggingT, withChannelLogger,
 )
 from prelude.Control.Monad.Reader import ask, runReaderT
@@ -40,11 +63,18 @@ def without_places(text: str) -> T.List[str] = re.sub(r" @\(.*\)", "", text).spl
 
 
 def test_output(capsys: T.Any, tmp_path: T.Any) -> None:
-    expected = ["[Info] working on 5", '[Debug] fromList [("n",5)]', "[Trace] traced", "[Warn#db] slow"]
+    expected = [
+        "[Info] working on 5",
+        '[Debug] fromList [("n",5)]',
+        "[Trace] traced",
+        "[Warn#db] slow",
+    ]
     assert unIO(runStdoutLoggingT(work(5))) == 10
     out = capsys.readouterr().out
     assert without_places(out) == expected
-    assert re.search(r"working on 5 @\(prelude\.tests\.test_logger \S*test_logger\.\w+:\d+\)\n", out)
+    assert re.search(
+        r"working on 5 @\(prelude\.tests\.test_logger \S*test_logger\.\w+:\d+\)\n", out
+    )
     unIO(runStderrLoggingT(work(5)))
     assert without_places(capsys.readouterr().err) == expected
     path = str(tmp_path / "log")
@@ -71,15 +101,27 @@ def test_filtering() -> None:
     assert logged(filterLogger((_, level) => level >= LevelWarn(), work(1))) == [
         (LevelOther("Trace"), "", "traced"), (LevelWarn(), "db", "slow")
     ]
-    assert logged(filterLogger((source, _) => source == "db", work(1))) == [(LevelWarn(), "db", "slow")]
+    assert logged(filterLogger((source, _) => source == "db", work(1))) == [
+        (LevelWarn(), "db", "slow")
+    ]
     assert unIO(runNoLoggingT(work(4))) == 8
-    assert LevelDebug() < LevelInfo() < LevelWarn() < LevelError() < LevelOther("a") < LevelOther("b")
+    assert (
+        LevelDebug()
+        < LevelInfo()
+        < LevelWarn()
+        < LevelError()
+        < LevelOther("a")
+        < LevelOther("b")
+    )
 
 
 def test_places() -> None:
     lines = runIdentity(execWriterLoggingT(logInfo("here") `seqM` logInfoN("nowhere")))
     assert [msg for *_, msg in lines] == ["here", "nowhere"]
-    assert lines[0][0].srcLocModule == "prelude.tests.test_logger" and lines[1][0] == defaultLoc
+    assert (
+        lines[0][0].srcLocModule == "prelude.tests.test_logger"
+        and lines[1][0] == defaultLoc
+    )
     place = SrcLoc("Main", "main.coco", 3)
     assert runIdentity(execWriterLoggingT(logInfoCS(CallStack((("f", place),)), "x"))) == [
         (place, "", LevelInfo(), "x")
@@ -95,11 +137,15 @@ def test_in_other_transformers() -> None:
         await logOtherN(LevelError(), f"n is {n}")
         return pure("done")
 
-    assert logged(runStateT(counting(), 0)) == [(LevelDebug(), "", "start"), (LevelError(), "", "n is 1")]
+    assert logged(runStateT(counting(), 0)) == [
+        (LevelDebug(), "", "start"), (LevelError(), "", "n is 1")
+    ]
     result, lines = runIdentity(runWriterLoggingT(runStateT(counting(), 5)))
     assert result == ("done", 6) and len(lines) == 2
     # and other transformers' actions inside of it
-    asking = runLoggingT(ask `bind` (n => logInfoN(str(n)) `seqM` pure(n)), (*_) => pure(()))
+    asking = runLoggingT(
+        ask `bind` (n => logInfoN(str(n)) `seqM` pure(n)), (*_) => pure(())
+    )
     assert unIO(runReaderT(asking, 7)) == 7
     failing = runLoggingT(logInfoN("x") `seqM` throwError("no"), (*_) => pure(()))
     assert unIO(runExceptT(failing)).x == "no"
@@ -111,10 +157,17 @@ def test_exceptions_and_threads() -> None:
         logInfoN("trying") `seqM` liftIO(throwIO(KeyError("k"))), def (exc: KeyError) => logErrorNS("err", str(exc))
     )
     assert logged(caught) == [(LevelInfo(), "", "trying"), (LevelError(), "err", "'k'")]
-    assert logged(bracket_(logInfoN("a"), logInfoN("c"), logInfoN("b"))) == [(LevelInfo(), "", x) for x in "abc"]
-    assert sorted(msg for *_, msg in logged(concurrently(logInfoN("a"), logInfoN("b")))) == ["a", "b"]
+    assert logged(bracket_(logInfoN("a"), logInfoN("c"), logInfoN("b"))) == [
+        (LevelInfo(), "", x) for x in "abc"
+    ]
+    assert (
+        sorted(msg for *_, msg in logged(concurrently(logInfoN("a"), logInfoN("b"))))
+        == ["a", "b"]
+    )
     assert logged(timeout(10**6, logInfoN("in time"))) == [(LevelInfo(), "", "in time")]
-    from_io = askLoggerIO `bind` (logger => liftIO(logger(defaultLoc, "s", LevelInfo(), "io")))
+    from_io = askLoggerIO `bind` (
+        logger => liftIO(logger(defaultLoc, "s", LevelInfo(), "io"))
+    )
     assert logged(from_io) == [(LevelInfo(), "s", "io")]
 
 

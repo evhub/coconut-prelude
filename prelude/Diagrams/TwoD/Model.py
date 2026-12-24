@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x292aa08b
+# __coconut_hash__ = 0x68c966a3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Model.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -127,258 +127,268 @@ from prelude.Linear.Affine import P  #31 (line in Coconut source)
 
 @_coconut_tco  #34 (line in Coconut source)
 def _field(name: str) -> T.Any:  #34 (line in Coconut source)
-    return _coconut_tail_call_of(lens)(lambda opts: getattr(opts, name), lambda opts, x: opts._replace(**{name: x}))  #34 (line in Coconut source)
+    return _coconut_tail_call_of(lens)(  #34 (line in Coconut source)
+        lambda opts: getattr(opts, name), lambda opts, x: opts._replace(**{name: x}))  #35 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_field)  #34 (line in Coconut source)
 
 
-class OriginOpts(_coconut.typing.NamedTuple("OriginOpts", [("oColor", 'Colour'), ("oScale", 'float'), ("oMinSize", 'float')])):  #37 (line in Coconut source)
+class OriginOpts(_coconut.typing.NamedTuple("OriginOpts", [("oColor", 'Colour'), ("oScale", 'float'), ("oMinSize", 'float')])):  #39 (line in Coconut source)
     """
     data OriginOpts n = OriginOpts { _oColor :: Colour Double, _oScale, _oMinSize :: n }
     -- how large its dot is, in terms of the diagram, and at least
-    """  #41 (line in Coconut source)
+    """  #43 (line in Coconut source)
 
 
-    __slots__ = ()  #37 (line in Coconut source)
-    _coconut_is_data = True  #37 (line in Coconut source)
-    __match_args__ = ('oColor', 'oScale', 'oMinSize')  #37 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #37 (line in Coconut source)
-    def __eq__(self, other):  #37 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
-    def __hash__(self):  #37 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #37 (line in Coconut source)
-    if not TYPE_CHECKING:  #37 (line in Coconut source)
-        oColor: Colour  #37 (line in Coconut source)
-        oScale: float  #37 (line in Coconut source)
-        oMinSize: float  #37 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #37 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #37 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #37 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #37 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #37 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (oColor, oScale, oMinSize,) = _coconut.data_field_getters(3)  #37 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
-    def __new__(cls, oColor: Colour=red, oScale: float=1 / 50, oMinSize: float=0.001):  #37 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (oColor, oScale, oMinSize))  #37 (line in Coconut source)
-    if not TYPE_CHECKING:  #37 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #37 (line in Coconut source)
-        _field_defaults = {"oColor": __new__.__defaults__[0], "oScale": __new__.__defaults__[1], "oMinSize": __new__.__defaults__[2]}  #37 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('oColor', 'oScale', 'oMinSize'))  #37 (line in Coconut source)
+    __slots__ = ()  #39 (line in Coconut source)
+    _coconut_is_data = True  #39 (line in Coconut source)
+    __match_args__ = ('oColor', 'oScale', 'oMinSize')  #39 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #39 (line in Coconut source)
+    def __eq__(self, other):  #39 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
+    def __hash__(self):  #39 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #39 (line in Coconut source)
+    if not TYPE_CHECKING:  #39 (line in Coconut source)
+        oColor: Colour  #39 (line in Coconut source)
+        oScale: float  #39 (line in Coconut source)
+        oMinSize: float  #39 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #39 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #39 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #39 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #39 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (oColor, oScale, oMinSize,) = _coconut.data_field_getters(3)  #39 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
+    def __new__(cls, oColor: Colour=red, oScale: float=1 / 50, oMinSize: float=0.001):  #39 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (oColor, oScale, oMinSize))  #39 (line in Coconut source)
+    if not TYPE_CHECKING:  #39 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #39 (line in Coconut source)
+        _field_defaults = {"oColor": __new__.__defaults__[0], "oScale": __new__.__defaults__[1], "oMinSize": __new__.__defaults__[2]}  #39 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('oColor', 'oScale', 'oMinSize'))  #39 (line in Coconut source)
 
-class EnvelopeOpts(_coconut.typing.NamedTuple("EnvelopeOpts", [("eColor", 'Colour'), ("eLineWidth", 'Measure'), ("ePoints", 'int')])):  #44 (line in Coconut source)
+class EnvelopeOpts(_coconut.typing.NamedTuple("EnvelopeOpts", [("eColor", 'Colour'), ("eLineWidth", 'Measure'), ("ePoints", 'int')])):  #46 (line in Coconut source)
     """
     data EnvelopeOpts n = EnvelopeOpts { _eColor :: Colour Double, _eLineWidth :: Measure n, _ePoints :: Int }
-    """  #47 (line in Coconut source)
+    """  #49 (line in Coconut source)
 
 
-    __slots__ = ()  #44 (line in Coconut source)
-    _coconut_is_data = True  #44 (line in Coconut source)
-    __match_args__ = ('eColor', 'eLineWidth', 'ePoints')  #44 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #44 (line in Coconut source)
-    def __eq__(self, other):  #44 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #44 (line in Coconut source)
-    def __hash__(self):  #44 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #44 (line in Coconut source)
-    if not TYPE_CHECKING:  #44 (line in Coconut source)
-        eColor: Colour  #44 (line in Coconut source)
-        eLineWidth: Measure  #44 (line in Coconut source)
-        ePoints: int  #44 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #44 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #44 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #44 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #44 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #44 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (eColor, eLineWidth, ePoints,) = _coconut.data_field_getters(3)  #44 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #44 (line in Coconut source)
-    def __new__(cls, eColor: Colour=red, eLineWidth: Measure=medium, ePoints: int=32):  #44 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (eColor, eLineWidth, ePoints))  #44 (line in Coconut source)
-    if not TYPE_CHECKING:  #44 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #44 (line in Coconut source)
-        _field_defaults = {"eColor": __new__.__defaults__[0], "eLineWidth": __new__.__defaults__[1], "ePoints": __new__.__defaults__[2]}  #44 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('eColor', 'eLineWidth', 'ePoints'))  #44 (line in Coconut source)
+    __slots__ = ()  #46 (line in Coconut source)
+    _coconut_is_data = True  #46 (line in Coconut source)
+    __match_args__ = ('eColor', 'eLineWidth', 'ePoints')  #46 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #46 (line in Coconut source)
+    def __eq__(self, other):  #46 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #46 (line in Coconut source)
+    def __hash__(self):  #46 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #46 (line in Coconut source)
+    if not TYPE_CHECKING:  #46 (line in Coconut source)
+        eColor: Colour  #46 (line in Coconut source)
+        eLineWidth: Measure  #46 (line in Coconut source)
+        ePoints: int  #46 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #46 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #46 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #46 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #46 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #46 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (eColor, eLineWidth, ePoints,) = _coconut.data_field_getters(3)  #46 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #46 (line in Coconut source)
+    def __new__(cls, eColor: Colour=red, eLineWidth: Measure=medium, ePoints: int=32):  #46 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (eColor, eLineWidth, ePoints))  #46 (line in Coconut source)
+    if not TYPE_CHECKING:  #46 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #46 (line in Coconut source)
+        _field_defaults = {"eColor": __new__.__defaults__[0], "eLineWidth": __new__.__defaults__[1], "ePoints": __new__.__defaults__[2]}  #46 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('eColor', 'eLineWidth', 'ePoints'))  #46 (line in Coconut source)
 
-class TraceOpts(_coconut.typing.NamedTuple("TraceOpts", [("tColor", 'Colour'), ("tScale", 'float'), ("tMinSize", 'float'), ("tPoints", 'int')])):  #50 (line in Coconut source)
+class TraceOpts(_coconut.typing.NamedTuple("TraceOpts", [("tColor", 'Colour'), ("tScale", 'float'), ("tMinSize", 'float'), ("tPoints", 'int')])):  #52 (line in Coconut source)
     """
     data TraceOpts n = TraceOpts { _tColor :: Colour Double, _tScale, _tMinSize :: n, _tPoints :: Int }
-    """  #53 (line in Coconut source)
+    """  #60 (line in Coconut source)
 
 
-    __slots__ = ()  #50 (line in Coconut source)
-    _coconut_is_data = True  #50 (line in Coconut source)
-    __match_args__ = ('tColor', 'tScale', 'tMinSize', 'tPoints')  #50 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #50 (line in Coconut source)
-    def __eq__(self, other):  #50 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #50 (line in Coconut source)
-    def __hash__(self):  #50 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #50 (line in Coconut source)
-    if not TYPE_CHECKING:  #50 (line in Coconut source)
-        tColor: Colour  #50 (line in Coconut source)
-        tScale: float  #50 (line in Coconut source)
-        tMinSize: float  #50 (line in Coconut source)
-        tPoints: int  #50 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #50 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #50 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #50 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #50 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #50 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (tColor, tScale, tMinSize, tPoints,) = _coconut.data_field_getters(4)  #50 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #50 (line in Coconut source)
-    def __new__(cls, tColor: Colour=red, tScale: float=1 / 100, tMinSize: float=0.001, tPoints: int=64):  #50 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (tColor, tScale, tMinSize, tPoints))  #50 (line in Coconut source)
-    if not TYPE_CHECKING:  #50 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3]}  #50 (line in Coconut source)
-        _field_defaults = {"tColor": __new__.__defaults__[0], "tScale": __new__.__defaults__[1], "tMinSize": __new__.__defaults__[2], "tPoints": __new__.__defaults__[3]}  #50 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tColor', 'tScale', 'tMinSize', 'tPoints'))  #50 (line in Coconut source)
+    __slots__ = ()  #52 (line in Coconut source)
+    _coconut_is_data = True  #52 (line in Coconut source)
+    __match_args__ = ('tColor', 'tScale', 'tMinSize', 'tPoints')  #52 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #52 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #52 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #52 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #52 (line in Coconut source)
+    def __eq__(self, other):  #52 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #52 (line in Coconut source)
+    def __hash__(self):  #52 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #52 (line in Coconut source)
+    if not TYPE_CHECKING:  #52 (line in Coconut source)
+        tColor: Colour  #52 (line in Coconut source)
+        tScale: float  #52 (line in Coconut source)
+        tMinSize: float  #52 (line in Coconut source)
+        tPoints: int  #52 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #52 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #52 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #52 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #52 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #52 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (tColor, tScale, tMinSize, tPoints,) = _coconut.data_field_getters(4)  #52 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #52 (line in Coconut source)
+    def __new__(cls,  #52 (line in Coconut source)
+        tColor: Colour=red,  #53 (line in Coconut source)
+        tScale: float=1 / 100,  #54 (line in Coconut source)
+        tMinSize: float=0.001,  #55 (line in Coconut source)
+        tPoints: int=64):  #56 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (tColor, tScale, tMinSize, tPoints))  #52 (line in Coconut source)
+    if not TYPE_CHECKING:  #52 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3]}  #52 (line in Coconut source)
+        _field_defaults = {"tColor": __new__.__defaults__[0], "tScale": __new__.__defaults__[1], "tMinSize": __new__.__defaults__[2], "tPoints": __new__.__defaults__[3]}  #52 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tColor', 'tScale', 'tMinSize', 'tPoints'))  #52 (line in Coconut source)
 
-oColor = _field("oColor")  #56 (line in Coconut source)
-oScale = _field("oScale")  #57 (line in Coconut source)
-oMinSize = _field("oMinSize")  #58 (line in Coconut source)
-eColor = _field("eColor")  #59 (line in Coconut source)
-eLineWidth = _field("eLineWidth")  #60 (line in Coconut source)
-ePoints = _field("ePoints")  #61 (line in Coconut source)
-tColor = _field("tColor")  #62 (line in Coconut source)
-tScale = _field("tScale")  #63 (line in Coconut source)
-tMinSize = _field("tMinSize")  #64 (line in Coconut source)
-tPoints = _field("tPoints")  #65 (line in Coconut source)
-
-
-def _around(n: int) -> T.List[Vector]:  #68 (line in Coconut source)
-    return [rotateBy(i / n, unitX) for i in range(n)]  #68 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_around)  #68 (line in Coconut source)
+oColor = _field("oColor")  #63 (line in Coconut source)
+oScale = _field("oScale")  #64 (line in Coconut source)
+oMinSize = _field("oMinSize")  #65 (line in Coconut source)
+eColor = _field("eColor")  #66 (line in Coconut source)
+eLineWidth = _field("eLineWidth")  #67 (line in Coconut source)
+ePoints = _field("ePoints")  #68 (line in Coconut source)
+tColor = _field("tColor")  #69 (line in Coconut source)
+tScale = _field("tScale")  #70 (line in Coconut source)
+tMinSize = _field("tMinSize")  #71 (line in Coconut source)
+tPoints = _field("tPoints")  #72 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def _dot(colour: Colour, scale: float, least: float, d: QDiagram) -> QDiagram:  #71 (line in Coconut source)
-    whole = size(d)  #72 (line in Coconut source)
-    return _coconut_tail_call_of((lwO))(0,  #73 (line in Coconut source)
-        (fc)(colour,  #75 (line in Coconut source)
-        circle(max(whole.x * scale, whole.y * scale, least))))  #74 (line in Coconut source)
+def _around(n: int) -> T.List[Vector]:  #75 (line in Coconut source)
+    return [rotateBy(i / n, unitX) for i in range(n)]  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dot)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_around)  #75 (line in Coconut source)
 
 
-@_coconut_tco  #80 (line in Coconut source)
-def showOrigin(d: QDiagram) -> QDiagram:  #80 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def _dot(colour: Colour, scale: float, least: float, d: QDiagram) -> QDiagram:  #78 (line in Coconut source)
+    whole = size(d)  #79 (line in Coconut source)
+    return _coconut_tail_call_of((lwO))(0,  #80 (line in Coconut source)
+        (fc)(colour,  #82 (line in Coconut source)
+        circle(max(whole.x * scale, whole.y * scale, least))))  #81 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dot)  #78 (line in Coconut source)
+
+
+@_coconut_tco  #87 (line in Coconut source)
+def showOrigin(d: QDiagram) -> QDiagram:  #87 (line in Coconut source)
     """
     showOrigin :: QDiagram b V2 n m -> QDiagram b V2 n m
     -- with a red dot
-    """  #84 (line in Coconut source)
-    return _coconut_tail_call_of(showOrigin_)(OriginOpts(), d)  #85 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showOrigin)  #80 (line in Coconut source)
-
-
-@_coconut_tco  #88 (line in Coconut source)
-def showOrigin_(opts: OriginOpts, d: QDiagram) -> QDiagram:  #88 (line in Coconut source)
-    """
-    showOrigin' :: OriginOpts n -> QDiagram b V2 n m -> QDiagram b V2 n m
     """  #91 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3c_U3e))(_dot(*opts, d), d)  #92 (line in Coconut source)
+    return _coconut_tail_call_of(showOrigin_)(OriginOpts(), d)  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showOrigin_)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showOrigin)  #87 (line in Coconut source)
 
 
 @_coconut_tco  #95 (line in Coconut source)
-def showEnvelope(d: QDiagram) -> QDiagram:  #95 (line in Coconut source)
+def showOrigin_(opts: OriginOpts, d: QDiagram) -> QDiagram:  #95 (line in Coconut source)
+    """
+    showOrigin' :: OriginOpts n -> QDiagram b V2 n m -> QDiagram b V2 n m
+    """  #98 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3c_U3e))(_dot(*opts, d), d)  #99 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showOrigin_)  #95 (line in Coconut source)
+
+
+@_coconut_tco  #102 (line in Coconut source)
+def showEnvelope(d: QDiagram) -> QDiagram:  #102 (line in Coconut source)
     """
     showEnvelope :: QDiagram b V2 n Any -> QDiagram b V2 n Any
     -- how far it goes in every direction (which, unless it's a circle, is
     --  outside of it)
-    """  #100 (line in Coconut source)
-    return _coconut_tail_call_of(showEnvelope_)(EnvelopeOpts(), d)  #101 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call_of(showEnvelope_)(EnvelopeOpts(), d)  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showEnvelope)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showEnvelope)  #102 (line in Coconut source)
 
 
-@_coconut_tco  #104 (line in Coconut source)
-def showEnvelope_(opts: EnvelopeOpts, d: QDiagram) -> QDiagram:  #104 (line in Coconut source)
+@_coconut_tco  #111 (line in Coconut source)
+def showEnvelope_(opts: EnvelopeOpts, d: QDiagram) -> QDiagram:  #111 (line in Coconut source)
     """
     showEnvelope' :: EnvelopeOpts n -> QDiagram b V2 n Any -> QDiagram b V2 n Any
-    """  #107 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3c_U3e))(  #108 (line in Coconut source)
-        ((lw)(opts.eLineWidth,  #111 (line in Coconut source)
-        (lc)(opts.eColor,  #110 (line in Coconut source)
-        cubicSpline(True, catMaybes((envelopePMay(v, d) for v in _around(opts.ePoints))))))),  #109 (line in Coconut source)
-        d)  #112 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3c_U3e))(  #115 (line in Coconut source)
+        ((lw)(opts.eLineWidth,  #118 (line in Coconut source)
+        (lc)(opts.eColor,  #117 (line in Coconut source)
+        cubicSpline(True, catMaybes((envelopePMay(v, d) for v in _around(opts.ePoints))))))),  #116 (line in Coconut source)
+        d)  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showEnvelope_)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showEnvelope_)  #111 (line in Coconut source)
 
 
-@_coconut_tco  #115 (line in Coconut source)
-def showTrace(d: QDiagram) -> QDiagram:  #115 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
+def showTrace(d: QDiagram) -> QDiagram:  #122 (line in Coconut source)
     """
     showTrace :: QDiagram b V2 n Any -> QDiagram b V2 n Any
     -- where rays from the origin hit something
-    """  #119 (line in Coconut source)
-    return _coconut_tail_call_of(showTrace_)(TraceOpts(), d)  #120 (line in Coconut source)
+    """  #126 (line in Coconut source)
+    return _coconut_tail_call_of(showTrace_)(TraceOpts(), d)  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showTrace)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showTrace)  #122 (line in Coconut source)
 
 
-@_coconut_tco  #123 (line in Coconut source)
-def showTrace_(opts: TraceOpts, d: QDiagram) -> QDiagram:  #123 (line in Coconut source)
+@_coconut_tco  #130 (line in Coconut source)
+def showTrace_(opts: TraceOpts, d: QDiagram) -> QDiagram:  #130 (line in Coconut source)
     """
     showTrace' :: TraceOpts n -> QDiagram b V2 n Any -> QDiagram b V2 n Any
-    """  #126 (line in Coconut source)
-    hits = [P(v * s) for v in _around(opts.tPoints) for s in appTrace(getTrace(d), origin, v)]  #127 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3c_U3e))(atPoints(hits, [_dot(opts.tColor, opts.tScale, opts.tMinSize, d),] * len(hits)), d)  #128 (line in Coconut source)
+    """  #133 (line in Coconut source)
+    hits = [  #134 (line in Coconut source)
+        P(v * s) for v in _around(opts.tPoints) for s in appTrace(getTrace(d), origin, v)]  #135 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3c_U3e))(  #137 (line in Coconut source)
+        atPoints(hits, [_dot(opts.tColor, opts.tScale, opts.tMinSize, d),] * len(hits)),  #138 (line in Coconut source)
+        d)  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showTrace_)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showTrace_)  #130 (line in Coconut source)
 
 
-@_coconut_tco  #131 (line in Coconut source)
-def showLabels(d: QDiagram) -> QDiagram:  #131 (line in Coconut source)
+@_coconut_tco  #143 (line in Coconut source)
+def showLabels(d: QDiagram) -> QDiagram:  #143 (line in Coconut source)
     """
     showLabels :: QDiagram b V2 n m -> QDiagram b V2 n Any
     -- the names of its parts, where their origins are
-    """  #135 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3c_U3e))(reduce(  #136 (line in Coconut source)
-        (_coconut_op_U3c_U3e),  #137 (line in Coconut source)
-        [moveTo(p, text(" .> ".join(map(repr, name.parts)))) for name, places in names(d) for p in places],  #138 (line in Coconut source)
-        QDiagram.__mempty__()),  #139 (line in Coconut source)
-        d)  #140 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3c_U3e))(reduce(  #148 (line in Coconut source)
+        (_coconut_op_U3c_U3e), [  #149 (line in Coconut source)
+            moveTo(p, text(" .> ".join(map(repr, name.parts))))  #151 (line in Coconut source)
+            for name, places in names(d)  #152 (line in Coconut source)
+            for p in places],  #153 (line in Coconut source)
+        QDiagram.__mempty__()),  #155 (line in Coconut source)
+        d)  #156 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showLabels)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showLabels)  #143 (line in Coconut source)
 
 
-__all__ = [  #143 (line in Coconut source)
-    "showOrigin",  #144 (line in Coconut source)
-    "showOrigin_",  #145 (line in Coconut source)
-    "OriginOpts",  #146 (line in Coconut source)
-    "oColor",  #147 (line in Coconut source)
-    "oScale",  #148 (line in Coconut source)
-    "oMinSize",  #149 (line in Coconut source)
-    "showEnvelope",  #150 (line in Coconut source)
-    "showEnvelope_",  #151 (line in Coconut source)
-    "EnvelopeOpts",  #152 (line in Coconut source)
-    "eColor",  #153 (line in Coconut source)
-    "eLineWidth",  #154 (line in Coconut source)
-    "ePoints",  #155 (line in Coconut source)
-    "showTrace",  #156 (line in Coconut source)
-    "showTrace_",  #157 (line in Coconut source)
-    "TraceOpts",  #158 (line in Coconut source)
-    "tColor",  #159 (line in Coconut source)
-    "tScale",  #160 (line in Coconut source)
-    "tMinSize",  #161 (line in Coconut source)
-    "tPoints",  #162 (line in Coconut source)
-    "showLabels"]  #163 (line in Coconut source)
+__all__ = [  #159 (line in Coconut source)
+    "showOrigin",  #160 (line in Coconut source)
+    "showOrigin_",  #161 (line in Coconut source)
+    "OriginOpts",  #162 (line in Coconut source)
+    "oColor",  #163 (line in Coconut source)
+    "oScale",  #164 (line in Coconut source)
+    "oMinSize",  #165 (line in Coconut source)
+    "showEnvelope",  #166 (line in Coconut source)
+    "showEnvelope_",  #167 (line in Coconut source)
+    "EnvelopeOpts",  #168 (line in Coconut source)
+    "eColor",  #169 (line in Coconut source)
+    "eLineWidth",  #170 (line in Coconut source)
+    "ePoints",  #171 (line in Coconut source)
+    "showTrace",  #172 (line in Coconut source)
+    "showTrace_",  #173 (line in Coconut source)
+    "TraceOpts",  #174 (line in Coconut source)
+    "tColor",  #175 (line in Coconut source)
+    "tScale",  #176 (line in Coconut source)
+    "tMinSize",  #177 (line in Coconut source)
+    "tPoints",  #178 (line in Coconut source)
+    "showLabels"]  #179 (line in Coconut source)

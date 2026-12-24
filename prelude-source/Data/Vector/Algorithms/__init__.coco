@@ -33,18 +33,31 @@ def nubBy[A](cmp: Comparison[A], v: A$[]) -> T.Tuple[A, ...] =
 
 
 def nubByMut[A](
-    alg: (Comparison[A], MVector[A]) -> IO[MVector[A]], cmp: Comparison[A], mv: MVector[A]
+    alg: (Comparison[A], MVector[A]) -> IO[MVector[A]],
+    cmp: Comparison[A],
+    mv: MVector[A],
 ) -> IO[MVector[A]] =
     """
     nubByMut :: (PrimMonad m, MVector v e) => (Comparison e -> v (PrimState m) e -> m (v (PrimState m) e)) -> Comparison e -> v (PrimState m) e -> m (v (PrimState m) e)
     -- with alg to sort and remove duplicates from a copy
     """
-    clone(mv).__bind__(alg$(cmp)).__bind__(uniques => IO(() => _firsts(cmp, uniques, _elems(mv))))
+    (
+        clone(mv)
+        .__bind__(alg$(cmp))
+        .__bind__(uniques => IO(() => _firsts(cmp, uniques, _elems(mv))))
+    )
 
 
-def _firsts(cmp: Comparison[T.Any], uniques: MVector[T.Any], xs: T.List[T.Any]) -> MVector[T.Any]:
+def _firsts(
+    cmp: Comparison[T.Any],
+    uniques: MVector[T.Any],
+    xs: T.List[T.Any],
+) -> MVector[T.Any]:
     """A vector of the first of xs at each index of uniques."""
-    firsts = {unIO(binarySearchLBy(cmp, uniques, x)): i for i, x in reversed(list(enumerate(xs)))}
+    firsts = {
+        unIO(binarySearchLBy(cmp, uniques, x)): i
+        for i, x in reversed(list(enumerate(xs)))
+    }
     return MVector([xs[i] for i in sorted(firsts.values())])
 
 

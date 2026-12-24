@@ -94,7 +94,12 @@ from prelude.Graphics.Rendering.Chart.Legend import (
     legendToRenderable,
     legend_label_style,
 )
-from prelude.Graphics.Rendering.Chart.Plot.Types import LegendItem, Plot, SupportsToPlot, toPlot
+from prelude.Graphics.Rendering.Chart.Plot.Types import (
+    LegendItem,
+    Plot,
+    SupportsToPlot,
+    toPlot,
+)
 from prelude.Graphics.Rendering.Chart.Renderable import (
     PickFn,
     Renderable,
@@ -300,7 +305,8 @@ case def _sides:
     type(l: AnyLayout) -> (Plot[]; Plot[])
     case(class Layout() as l) = (list(map(toPlot, l.plots)), [])
     case(class LayoutLR() as l) = (
-        [toPlot(p.x) for p in l.plots if p `isinstance` Left], [toPlot(p.x) for p in l.plots if p `isinstance` Right]
+        [toPlot(p.x) for p in l.plots if p `isinstance` Left],
+        [toPlot(p.x) for p in l.plots if p `isinstance` Right],
     )
 
 
@@ -319,13 +325,24 @@ def _axes(l: AnyLayout) -> _Axes:
     left_axis, right_axis = _y_axes(l)
     xs = _x_values(l)
     left_ys = [y for p in lefts for y in p.all_points[1]]
-    right_ys = left_ys if l `isinstance` Layout else [y for p in rights for y in p.all_points[1]]
+    right_ys = (
+        left_ys
+        if l `isinstance` Layout
+        else [y for p in rights for y in p.all_points[1]]
+    )
 
-    def axis(edge: RectEdge, settings: LayoutAxis, visibility: AxisVisibility, values: T.Any[]) -> AxisT:
+    def axis(
+        edge: RectEdge,
+        settings: LayoutAxis,
+        visibility: AxisVisibility,
+        values: T.Any[],
+    ) -> AxisT:
         made = settings.override(settings.generate(values))
         # (some axes hide parts of themselves)
         both = AxisVisibility(*(a and b for a, b in zip(made.visibility, visibility)))
-        return AxisT(edge, settings.style, settings.reverse, made._replace(visibility=both))
+        return AxisT(
+            edge, settings.style, settings.reverse, made._replace(visibility=both)
+        )
 
     return _Axes(
         axis(E_Bottom(), l.x_axis, l.bottom_axis_visibility, xs),
@@ -335,7 +352,9 @@ def _axes(l: AnyLayout) -> _Axes:
     )
 
 
-def _x_values(l: AnyLayout) -> T.Any[] = [x for ps in _sides(l) for p in ps for x in p.all_points[0]]
+def _x_values(l: AnyLayout) -> T.Any[] = [
+    x for ps in _sides(l) for p in ps for x in p.all_points[0]
+]
 
 
 def layoutToRenderable(l: Layout) -> Renderable[LayoutPick] =
@@ -383,9 +402,18 @@ def _title(l: AnyLayout) -> Renderable[LayoutPick] =
     )) if l.title else emptyRenderable
 
 
-def _margins(size: float, grid: Grid[Renderable[LayoutPick]]) -> Grid[Renderable[LayoutPick]]:
+def _margins(
+    size: float,
+    grid: Grid[Renderable[LayoutPick]],
+) -> Grid[Renderable[LayoutPick]]:
     space = tval(spacer((size, size)))
-    return aboveN([besideN([empty, space, empty]), besideN([space, grid, space]), besideN([empty, space, empty])])
+    return aboveN(
+        [
+            besideN([empty, space, empty]),
+            besideN([space, grid, space]),
+            besideN([empty, space, empty]),
+        ]
+    )
 
 
 def _legend_items(l: AnyLayout) -> (LegendItem[]; LegendItem[]):
@@ -399,7 +427,9 @@ def _legends(l: AnyLayout, items: (LegendItem[]; LegendItem[])) -> Renderable[La
     lefts, rights = items
     room = weights((1, 1), tval(emptyRenderable))
     return gridToRenderable(besideN([
-        tval(_legend(l, lefts)), room, *([tval(_legend(l, rights))] if l `isinstance` LayoutLR else []),
+        tval(_legend(l, lefts)),
+        room,
+        *([tval(_legend(l, rights))] if l `isinstance` LayoutLR else []),
     ]))
 
 
@@ -422,13 +452,24 @@ def _plot_area(l: AnyLayout) -> Grid[Renderable[LayoutPick]]:
         case _ = plots
 
     def shown(pick: T.Any -> LayoutPick, axis: AxisT) -> Grid[Renderable[LayoutPick]] =
-        tval(mapPickFn(pick, axisToRenderable(axis)) if _visible(axis) else emptyRenderable)
+        tval(
+            mapPickFn(pick, axisToRenderable(axis))
+            if _visible(axis)
+            else emptyRenderable
+        )
 
-    def corner(across: AxisT, end: int, down: AxisT, side: int) -> Grid[Renderable[LayoutPick]]:
+    def corner(
+        across: AxisT,
+        end: int,
+        down: AxisT,
+        side: int,
+    ) -> Grid[Renderable[LayoutPick]]:
         """Room for the labels that go on beyond the ends of the axes."""
         overhang = axis => axisOverhang(axis) if _visible(axis) else pure((0, 0))
         return tval(embedRenderable(
-            overhang(across).__bind__(x => overhang(down).__fmap__(y => spacer((x[end], y[side]))))
+            overhang(across).__bind__(
+                x => overhang(down).__fmap__(y => spacer((x[end], y[side])))
+            )
         ))
 
     def titled(
@@ -440,13 +481,21 @@ def _plot_area(l: AnyLayout) -> Grid[Renderable[LayoutPick]]:
             tval(spacer((l.margin, 0))),
         ) if axis.title else (nothing_there, nothing_there)
 
-    left_title, left_gap = titled(LayoutPick_YLeftAxisTitle, HTA_Right(), VTA_Centre(), 270, left_axis)
-    right_title, right_gap = titled(LayoutPick_YRightAxisTitle, HTA_Left(), VTA_Centre(), 270, right_axis)
-    bottom_title, _ = titled(LayoutPick_XBottomAxisTitle, HTA_Centre(), VTA_Top(), 0, l.x_axis)
+    left_title, left_gap = titled(
+        LayoutPick_YLeftAxisTitle, HTA_Right(), VTA_Centre(), 270, left_axis
+    )
+    right_title, right_gap = titled(
+        LayoutPick_YRightAxisTitle, HTA_Left(), VTA_Centre(), 270, right_axis
+    )
+    bottom_title, _ = titled(
+        LayoutPick_XBottomAxisTitle, HTA_Centre(), VTA_Top(), 0, l.x_axis
+    )
     # (what's empty has to be there, for the columns of both to be the same)
     under = aboveN([
         besideN([nothing_there] * 4),
-        besideN([nothing_there, nothing_there, nothing_there, weights((1, 1), tval(filled))]),
+        besideN(
+            [nothing_there, nothing_there, nothing_there, weights((1, 1), tval(filled))]
+        ),
     ])
     around = aboveN([
         besideN([
@@ -465,18 +514,33 @@ def _plot_area(l: AnyLayout) -> Grid[Renderable[LayoutPick]]:
             corner(axes.bottom, 1, axes.right, 0), nothing_there, nothing_there,
         ]),
         besideN([
-            nothing_there, nothing_there, nothing_there, bottom_title, nothing_there, nothing_there, nothing_there,
+            nothing_there,
+            nothing_there,
+            nothing_there,
+            bottom_title,
+            nothing_there,
+            nothing_there,
+            nothing_there,
         ]),
     ])
     return overlay(around, under)
 
 
 @do
-async def _render_plots(l: AnyLayout, axes: _Axes, size: RectSize) -> BackendProgram[PickFn[LayoutPick]]:
+async def _render_plots(
+    l: AnyLayout,
+    axes: _Axes,
+    size: RectSize,
+) -> BackendProgram[PickFn[LayoutPick]]:
     w, h = size
     lefts, rights = _sides(l)
     lines = mapM_(
-        renderAxisGrid$(size), [axis for axis in (axes.top, axes.bottom, axes.left, axes.right) if _visible(axis)]
+        renderAxisGrid$(size),
+        [
+            axis
+            for axis in (axes.top, axes.bottom, axes.left, axes.right)
+            if _visible(axis)
+        ],
     )
     await unless(l.grid_last, lines)
     await withClipRegion(Rect(Point(0, 0), Point(w, h)), mapM_(_render_plot$(size, axes.bottom, axes.left), lefts) `seqM` mapM_(
@@ -494,9 +558,16 @@ async def _render_plots(l: AnyLayout, axes: _Axes, size: RectSize) -> BackendPro
 def _reversed(axis: AxisT, r: Range) -> Range = (r[1], r[0]) if axis.reverse else r
 
 
-def _render_plot(size: RectSize, x_axis: AxisT, y_axis: AxisT, plot: Plot) -> BackendProgram[Unit]:
+def _render_plot(
+    size: RectSize,
+    x_axis: AxisT,
+    y_axis: AxisT,
+    plot: Plot,
+) -> BackendProgram[Unit]:
     across, up = _reversed(x_axis, (0, size[0])), _reversed(y_axis, (size[1], 0))
-    return plot.render((x, y) => Point(_place(x_axis.axis, across, x), _place(y_axis.axis, up, y)))
+    return plot.render(
+        (x, y) => Point(_place(x_axis.axis, across, x), _place(y_axis.axis, up, y))
+    )
 
 
 case def _place:
@@ -533,17 +604,30 @@ def renderStackedLayouts(stacked: StackedLayouts) -> Renderable[LayoutPick]:
         return emptyRenderable
     xs = [x for l in layouts for x in _x_values(l)]
     every = [_legend_items(l) for l in layouts]
-    together = ([x for lefts, _ in every for x in lefts], [x for _, rights in every for x in rights])
+    together = (
+        [x for lefts, _ in every for x in lefts],
+        [x for _, rights in every for x in rights],
+    )
 
     def one(i: int, l: AnyLayout) -> Grid[Renderable[LayoutPick]]:
-        items = every[i] if not stacked.compress_legend else together if i == len(layouts) - 1 else ([], [])
+        items = (
+            every[i]
+            if not stacked.compress_legend
+            else together
+            if i == len(layouts) - 1
+            else ([], [])
+        )
         # (all of the values, for every x axis to be the same)
         same = l.x_axis._replace(generate=_ => l.x_axis.generate(xs))
         area = _margins(l.margin, _plot_area(l._replace(x_axis=same)))
-        return aboveWide(wideAbove(_title(l), area), _legends(l, items) if any(items) else emptyRenderable)
+        return aboveWide(
+            wideAbove(_title(l), area),
+            _legends(l, items) if any(items) else emptyRenderable,
+        )
 
     return gridToRenderable(fullOverlayUnder(
-        fillBackground(layouts[0].background, emptyRenderable), aboveN(starmap(one, enumerate(layouts)))
+        fillBackground(layouts[0].background, emptyRenderable),
+        aboveN(starmap(one, enumerate(layouts))),
     ))
 
 
@@ -558,10 +642,14 @@ def _all_of(*setters: Setter) -> Setter =
 
 
 #: layout_axes_styles :: Setter' (Layout x y) AxisStyle
-layout_axes_styles: Setter = _all_of(layout_x_axis .. laxis_style, layout_y_axis .. laxis_style)
+layout_axes_styles: Setter = _all_of(
+    layout_x_axis .. laxis_style, layout_y_axis .. laxis_style
+)
 
 #: layout_axes_title_styles :: Setter' (Layout x y) FontStyle
-layout_axes_title_styles: Setter = _all_of(layout_x_axis .. laxis_title_style, layout_y_axis .. laxis_title_style)
+layout_axes_title_styles: Setter = _all_of(
+    layout_x_axis .. laxis_title_style, layout_y_axis .. laxis_title_style
+)
 
 #: layout_all_font_styles :: Setter' (Layout x y) FontStyle
 layout_all_font_styles: Setter = _all_of(
@@ -573,12 +661,15 @@ layout_all_font_styles: Setter = _all_of(
 
 #: layout_foreground :: Setter' (Layout x y) (AlphaColour Double)
 layout_foreground: Setter = _all_of(
-    layout_all_font_styles .. font_color, layout_axes_styles .. axis_line_style .. line_color
+    layout_all_font_styles .. font_color,
+    layout_axes_styles .. axis_line_style .. line_color,
 )
 
 #: layoutlr_axes_styles :: Setter' (LayoutLR x y1 y2) AxisStyle
 layoutlr_axes_styles: Setter = _all_of(
-    layoutlr_x_axis .. laxis_style, layoutlr_left_axis .. laxis_style, layoutlr_right_axis .. laxis_style
+    layoutlr_x_axis .. laxis_style,
+    layoutlr_left_axis .. laxis_style,
+    layoutlr_right_axis .. laxis_style,
 )
 
 #: layoutlr_axes_title_styles :: Setter' (LayoutLR x y1 y2) FontStyle
@@ -598,7 +689,8 @@ layoutlr_all_font_styles: Setter = _all_of(
 
 #: layoutlr_foreground :: Setter' (LayoutLR x y1 y2) (AlphaColour Double)
 layoutlr_foreground: Setter = _all_of(
-    layoutlr_all_font_styles .. font_color, layoutlr_axes_styles .. axis_line_style .. line_color
+    layoutlr_all_font_styles .. font_color,
+    layoutlr_axes_styles .. axis_line_style .. line_color,
 )
 
 

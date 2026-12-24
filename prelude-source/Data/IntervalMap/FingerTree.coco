@@ -52,7 +52,9 @@ union _Span:
             type(self, other: _Span) -> _Span
             case(self, _NoSpan()) = self
             case(_NoSpan(), other) = other
-            case(_Span_(_, high1), _Span_(last, high2)) = _Span_(last, high2 if high1 <= high2 else high1)
+            case(_Span_(_, high1), _Span_(last, high2)) = _Span_(
+                last, high2 if high1 <= high2 else high1
+            )
 
 
 data _Entry(key: Interval, value: T.Any):
@@ -78,7 +80,9 @@ data IntervalMap[V, A](entries: T.Any):
 
     def __contains__(self, x: T.Any) -> bool = x in [*self]
 
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` IntervalMap and self.entries == other.entries
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` IntervalMap and self.entries == other.entries
+    )
 
     def __lt__(self, other: T.Any) -> bool = toList(self) < toList(other)
 
@@ -93,13 +97,23 @@ data IntervalMap[V, A](entries: T.Any):
     @staticmethod
     def __mempty__() -> IntervalMap[T.Any, T.Any] = empty
 
-    def __mappend__[B](self, other: IntervalMap[V, B]) -> IntervalMap[V, A | B] = union_(self, other)
+    def __mappend__[B](
+        self,
+        other: IntervalMap[V, B],
+    ) -> IntervalMap[V, A | B] = union_(self, other)
 
     def __fmap__[B](self, func: A -> B) -> IntervalMap[V, B] =
-        IntervalMap(F.unsafeFmap(entry => _Entry(entry.key, func(entry.value)), self.entries))
+        IntervalMap(
+            F.unsafeFmap(entry => _Entry(entry.key, func(entry.value)), self.entries)
+        )
 
     def __traverse__(self, func: T.Any -> T.Any) -> T.Any =
-        F.unsafeTraverse(entry => fmap(_Entry$(entry.key), func(entry.value)), self.entries) |> fmap$(IntervalMap)
+        (
+            F.unsafeTraverse(
+                entry => fmap(_Entry$(entry.key), func(entry.value)), self.entries
+            )
+            |> fmap$(IntervalMap)
+        )
 
 
 def toList[V, A](m: IntervalMap[V, A]) -> T.List[(Interval[V]; A)] =
@@ -121,7 +135,11 @@ def singleton[V, A](i: Interval[V], x: A) -> IntervalMap[V, A] =
     IntervalMap(F.singleton(_Entry(i, x)))
 
 
-def insert[V <: Ord, A, B](i: Interval[V], x: B, m: IntervalMap[V, A]) -> IntervalMap[V, A | B]:
+def insert[V <: Ord, A, B](
+    i: Interval[V],
+    x: B,
+    m: IntervalMap[V, A],
+) -> IntervalMap[V, A | B]:
     """
     insert :: Ord v => Interval v -> a -> IntervalMap v a -> IntervalMap v a
     -- x comes before any values that are there for the same interval; an
@@ -141,7 +159,10 @@ def fromList[V <: Ord, A](items: (Interval[V]; A)$[]) -> IntervalMap[V, A] =
     items |> filter$(def ((i, _)) => i.low <= i.high) |> sorted$(key=.[0]) |> starmap$(_Entry) |> F.fromList |> IntervalMap
 
 
-def union_[V, A, B](a: IntervalMap[V, A], b: IntervalMap[V, B]) -> IntervalMap[V, A | B] =
+def union_[V, A, B](
+    a: IntervalMap[V, A],
+    b: IntervalMap[V, B],
+) -> IntervalMap[V, A | B] =
     """
     union :: Ord v => IntervalMap v a -> IntervalMap v a -> IntervalMap v a
     -- (union is a keyword in Coconut); a's values come first when they have
@@ -152,14 +173,20 @@ def union_[V, A, B](a: IntervalMap[V, A], b: IntervalMap[V, B]) -> IntervalMap[V
 
 case def _merge:
     """Adds two sorted trees to done, a run from one of them at a time; whether first's entries go first if they're equal."""
-    type(done: F.FingerTree, first: F.FingerTree, second: F.FingerTree, favor_first: bool) -> F.FingerTree
+    type(
+        done: F.FingerTree,
+        first: F.FingerTree,
+        second: F.FingerTree,
+        favor_first: bool,
+    ) -> F.FingerTree
     case(done, first, second, favor_first):
         match F.viewl(first):
             case F.EmptyL():
                 return F.append(done, second)
             case F.ConsL(entry, _):
                 before, after = F.split(
-                    span => span.last >= entry.key if favor_first else span.last > entry.key, second
+                    span => span.last >= entry.key if favor_first else span.last > entry.key,
+                    second,
                 )
                 return _merge(F.append(done, before), after, first, not favor_first)
 

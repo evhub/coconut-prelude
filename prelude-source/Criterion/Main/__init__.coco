@@ -39,7 +39,18 @@ from prelude.Control.Monad import mapM, when
 from prelude.Criterion.Internal import runAndAnalyse, runFixedIters
 from prelude.Criterion.IO.Printf import printError, writeCsv
 from prelude.Criterion.Main.Options import (
-    Glob, IPattern, List, MatchType, Mode, Pattern, Prefix, Run, RunIters, Version, defaultConfig, describe,
+    Glob,
+    IPattern,
+    List,
+    MatchType,
+    Mode,
+    Pattern,
+    Prefix,
+    Run,
+    RunIters,
+    Version,
+    defaultConfig,
+    describe,
     versionInfo,
 )
 from prelude.Criterion.Monad import withConfig
@@ -63,7 +74,9 @@ case def makeMatcher:
     case(_, []) = Right(const(True))
     case(Prefix(), names) = Right(name => name.startswith(tuple(names)))
     case(Pattern(), names) = Right(name => any(part in name for part in names))
-    case(IPattern(), names) = Right(name => any(part.lower() in name.lower() for part in names))
+    case(IPattern(), names) = Right(
+        name => any(part.lower() in name.lower() for part in names)
+    )
     case(Glob(), names) = \fmap(
         patterns => name => any(\match(p, name) for p in patterns),
         mapM(tryCompileWith$(compDefault._replace(errorRecovery=False)), names),
@@ -71,7 +84,11 @@ case def makeMatcher:
 
 
 @do
-async def _select(matchType: MatchType, names: str[], benchmark: Benchmark) -> IO[str -> bool]:
+async def _select(
+    matchType: MatchType,
+    names: str[],
+    benchmark: Benchmark,
+) -> IO[str -> bool]:
     match makeMatcher(matchType, names):
         case Left(err):
             return _parse_error(err)
@@ -96,7 +113,9 @@ case def runMode:
     runMode :: Mode -> [Benchmark] -> IO ()
     """
     type(mode: Mode, benchmarks: Benchmark$[]) -> IO[Unit]
-    case(List(), benchmarks) = mapM_(putStrLn, sorted(name for b in benchmarks for name in benchNames(b)))
+    case(List(), benchmarks) = mapM_(
+        putStrLn, sorted(name for b in benchmarks for name in benchNames(b))
+    )
     case(Version(), _) = putStrLn(versionInfo)
     case(RunIters(config, iters, matchType, names), benchmarks) =
         _select(matchType, names, group) `bind` (

@@ -10,7 +10,12 @@ from prelude.base.classes import \fmap
 from prelude.base.types import Just, Maybe, Nothing, nothing
 from prelude.Data.Maybe import fromMaybe
 from prelude.Data.Monoid import Any
-from prelude.Diagrams.Core.Envelope import Envelope, appEnvelope, getEnvelope, pointsEnvelope
+from prelude.Diagrams.Core.Envelope import (
+    Envelope,
+    appEnvelope,
+    getEnvelope,
+    pointsEnvelope,
+)
 from prelude.Diagrams.Core.HasOrigin import moveOriginTo
 from prelude.Diagrams.Core.Points import origin
 from prelude.Diagrams.Core.Query import Query
@@ -32,7 +37,8 @@ data BoundingBox(corners: ((Point; Point))?):
         case(BoundingBox(None), other) = other
         case(self, BoundingBox(None)) = self
         case(BoundingBox((P(l1), P(u1))), BoundingBox((P(l2), P(u2)))) = BoundingBox((
-            P(V2(min(l1.x, l2.x), min(l1.y, l2.y))), P(V2(max(u1.x, u2.x), max(u1.y, u2.y))),
+            P(V2(min(l1.x, l2.x), min(l1.y, l2.y))),
+            P(V2(max(u1.x, u2.x), max(u1.y, u2.y))),
         ))
 
     @staticmethod
@@ -48,11 +54,17 @@ data BoundingBox(corners: ((Point; Point))?):
             return emptyTrace
         a, b, c, d = getAllCorners(self)
         return Trace(tuple(
-            hits for p, q in ((a, b), (b, d), (d, c), (c, a)) for hits in FLinear(p, q).__getTrace__().hits
+            hits
+            for p, q in ((a, b), (b, d), (d, c), (c, a))
+            for hits in FLinear(p, q).__getTrace__().hits
         ))
 
     def __repr__(self) -> str =
-        "emptyBox" if self.corners is None else f"fromCorners({self.corners[0]!r}, {self.corners[1]!r})"
+        (
+            "emptyBox"
+            if self.corners is None
+            else f"fromCorners({self.corners[0]!r}, {self.corners[1]!r})"
+        )
 
 
 #: emptyBox :: BoundingBox v n
@@ -64,7 +76,11 @@ def fromCorners(lower: Point, upper: Point) -> BoundingBox =
     fromCorners :: Point v n -> Point v n -> BoundingBox v n
     -- which is empty unless they are the lower left one and the upper right one
     """
-    BoundingBox((lower, upper)) if lower.unP.x <= upper.unP.x and lower.unP.y <= upper.unP.y else emptyBox
+    (
+        BoundingBox((lower, upper))
+        if lower.unP.x <= upper.unP.x and lower.unP.y <= upper.unP.y
+        else emptyBox
+    )
 
 
 def fromPoint(p: Point) -> BoundingBox =
@@ -91,7 +107,8 @@ def boundingBox(x: T.Any) -> BoundingBox:
             return emptyBox
         case Just(func):
             return BoundingBox((
-                P(V2(-func(V2(-1, 0)), -func(V2(0, -1)))), P(V2(func(V2(1, 0)), func(V2(0, 1)))),
+                P(V2(-func(V2(-1, 0)), -func(V2(0, -1)))),
+                P(V2(func(V2(1, 0)), func(V2(0, 1)))),
             ))
 
 
@@ -159,7 +176,16 @@ def boxTransform(u: BoundingBox, v: BoundingBox) -> Maybe[Transformation]:
     from_size, to_size = boxExtents(u), boxExtents(v)
     sx, sy = to_size.x / from_size.x, to_size.y / from_size.y
     from_corner, to_corner = u.corners[0].unP, v.corners[0].unP
-    return Just(Transformation(sx, 0, 0, sy, to_corner.x - sx * from_corner.x, to_corner.y - sy * from_corner.y))
+    return Just(
+        Transformation(
+            sx,
+            0,
+            0,
+            sy,
+            to_corner.x - sx * from_corner.x,
+            to_corner.y - sy * from_corner.y,
+        )
+    )
 
 
 def boxFit[A](box: BoundingBox, x: A) -> A:
@@ -203,7 +229,10 @@ case def inside:
     -- if the first one is inside of the second one
     """
     type(x: BoundingBox, y: BoundingBox) -> bool
-    case(BoundingBox((l1, u1)), BoundingBox((l2, u2))) = _each((<=), l2, l1) and _each((<=), u1, u2)
+    case(
+        BoundingBox((l1, u1)),
+        BoundingBox((l2, u2)),
+    ) = _each((<=), l2, l1) and _each((<=), u1, u2)
     case(_, _) = False
 
 
@@ -213,7 +242,10 @@ case def inside_:
     -- without touching its edges
     """
     type(x: BoundingBox, y: BoundingBox) -> bool
-    case(BoundingBox((l1, u1)), BoundingBox((l2, u2))) = _each((<), l2, l1) and _each((<), u1, u2)
+    case(
+        BoundingBox((l1, u1)),
+        BoundingBox((l2, u2)),
+    ) = _each((<), l2, l1) and _each((<), u1, u2)
     case(_, _) = False
 
 
@@ -223,7 +255,9 @@ case def outside:
     -- if they have nothing in common, except perhaps their edges
     """
     type(x: BoundingBox, y: BoundingBox) -> bool
-    case(BoundingBox((l1, u1)), BoundingBox((l2, u2))) = not (_each((>), u1, l2) and _each((<), l1, u2))
+    case(BoundingBox((l1, u1)), BoundingBox((l2, u2))) = not (
+        _each((>), u1, l2) and _each((<), l1, u2)
+    )
     case(_, _) = True
 
 
@@ -233,7 +267,9 @@ case def outside_:
     -- without touching, either
     """
     type(x: BoundingBox, y: BoundingBox) -> bool
-    case(BoundingBox((l1, u1)), BoundingBox((l2, u2))) = not (_each((>=), u1, l2) and _each((<=), l1, u2))
+    case(BoundingBox((l1, u1)), BoundingBox((l2, u2))) = not (
+        _each((>=), u1, l2) and _each((<=), l1, u2)
+    )
     case(_, _) = True
 
 

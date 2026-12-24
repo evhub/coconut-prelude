@@ -59,10 +59,15 @@ def _prepared(base: str, path: str) -> str$[] =
 def _file_entry(read: (str, int) -> T.Any, filepath: str, tarpath: T.Any) -> T.Any:
     size = _os.path.getsize(filepath)
     content = read(filepath, size)
-    entry = simpleEntry(tarpath, NormalFile(content, len(content) if content `isinstance` bytes else size))
+    entry = simpleEntry(
+        tarpath,
+        NormalFile(content, len(content) if content `isinstance` bytes else size),
+    )
     return entry._replace(
         entryPermissions=(
-            executableFilePermissions if _os.access(filepath, _os.X_OK) else ordinaryFilePermissions
+            executableFilePermissions
+            if _os.access(filepath, _os.X_OK)
+            else ordinaryFilePermissions
         ),
         entryTime=int(_os.path.getmtime(filepath)),
     )
@@ -72,7 +77,9 @@ def _directory_entry(filepath: str, tarpath: T.Any) -> T.Any =
     directoryEntry(tarpath)._replace(entryTime=int(_os.path.getmtime(filepath)))
 
 
-def _symlink_entry(filepath: str, tarpath: T.Any) -> T.Any = symlinkEntry(tarpath, _os.readlink(filepath))
+def _symlink_entry(filepath: str, tarpath: T.Any) -> T.Any = symlinkEntry(
+    tarpath, _os.readlink(filepath)
+)
 
 
 def readFile(path: str, _: int) -> bytes:

@@ -15,8 +15,17 @@ from prelude.base.foldable import mapM_
 from prelude.Data.Colour import AnyColour
 from prelude.Data.Colour.Names import grey, white
 from prelude.Data.Colour.SRGB import sRGB24read
-from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram, fillPath, withFillStyle, withLineStyle
-from prelude.Graphics.Rendering.Chart.Drawing import solidFillStyle, solidLine, strokePointPath
+from prelude.Graphics.Rendering.Chart.Backend.Impl import (
+    BackendProgram,
+    fillPath,
+    withFillStyle,
+    withLineStyle,
+)
+from prelude.Graphics.Rendering.Chart.Drawing import (
+    solidFillStyle,
+    solidLine,
+    strokePointPath,
+)
 from prelude.Graphics.Rendering.Chart.Geometry import Point, Rect, rectPath
 from prelude.Graphics.Rendering.Chart.Renderable import PickFn, Renderable, nullPickFn
 
@@ -59,7 +68,11 @@ def sparkWidth(s: SparkLine) -> int =
     """
     sparkWidth :: SparkLine -> Int
     """
-    4 + s.sl_options.so_step * (len(s.sl_data) - 1) + (0 if s.sl_options.so_smooth else 2 * len(s.sl_data))
+    (
+        4
+        + s.sl_options.so_step * (len(s.sl_data) - 1)
+        + (0 if s.sl_options.so_smooth else 2 * len(s.sl_data))
+    )
 
 
 def sparkSize(s: SparkLine) -> (int; int) =
@@ -86,14 +99,17 @@ async def renderSparkLine(s: SparkLine) -> BackendProgram[PickFn[T.Any]]:
     low, high = options.so_limits
     step = options.so_step + (0 if options.so_smooth else 2)
     points = [
-        Point(1 + i * step, height - (y - low) * (height - 4) / (high - low + 1)) for i, y in enumerate(s.sl_data)
+        Point(1 + i * step, height - (y - low) * (height - 4) / (high - low + 1))
+        for i, y in enumerate(s.sl_data)
     ]
     box = (x0, y0, x1, y1) => fillPath(rectPath(Rect(Point(x0, y0), Point(x1, y1))))
     await withFillStyle(solidFillStyle(options.so_bgColor), box(0, 0, width, height))
     if options.so_smooth:
         await withLineStyle(solidLine(1, grey), strokePointPath(points))
     else:
-        await withFillStyle(solidFillStyle(grey), mapM_(p => box(p.x - 1, p.y, p.x + 1, height), points))
+        await withFillStyle(
+            solidFillStyle(grey), mapM_(p => box(p.x - 1, p.y, p.x + 1, height), points)
+        )
     markers = [
         (options.so_minMarker, options.so_minColor, max(points, key=.y)),
         (options.so_maxMarker, options.so_maxColor, min(points, key=.y)),

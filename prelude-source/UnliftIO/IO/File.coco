@@ -21,7 +21,14 @@ from prelude.Control.Monad import unless
 from prelude.Control.Monad.IO.Unlift import lifted, unlifted
 from prelude.System.FilePath import splitFileName
 from prelude.System.IO import (
-    AppendMode, Handle, IOMode, ReadMode, WriteMode, hClose, openBinaryFile, openBinaryTempFileWithDefaultPermissions,
+    AppendMode,
+    Handle,
+    IOMode,
+    ReadMode,
+    WriteMode,
+    hClose,
+    openBinaryFile,
+    openBinaryTempFileWithDefaultPermissions,
     withBinaryFile,
 )
 
@@ -107,7 +114,9 @@ def _atomically(durable: bool, path: str, mode: IOMode, action: _Action) -> IO[T
         directory, name = splitFileName(path)
 
         def inner(h: Handle) -> IO[T.Any] =
-            action(h).__bind__(result => IO(() => (_sync_handle(h) if durable else (), result)[1]))
+            action(h).__bind__(
+                result => IO(() => (_sync_handle(h) if durable else (), result)[1])
+            )
 
 
 def withBinaryFileAtomic(path: str, mode: IOMode, action: Handle -> T.Any) -> T.Any =
@@ -117,7 +126,11 @@ def withBinaryFileAtomic(path: str, mode: IOMode, action: Handle -> T.Any) -> T.
     unlifted(_atomically$(False), 2)(path, mode, action)
 
 
-def withBinaryFileDurableAtomic(path: str, mode: IOMode, action: Handle -> T.Any) -> T.Any =
+def withBinaryFileDurableAtomic(
+    path: str,
+    mode: IOMode,
+    action: Handle -> T.Any,
+) -> T.Any =
     """
     withBinaryFileDurableAtomic :: MonadUnliftIO m => FilePath -> IOMode -> (Handle -> m r) -> m r
     """
@@ -125,7 +138,9 @@ def withBinaryFileDurableAtomic(path: str, mode: IOMode, action: Handle -> T.Any
 
 
 def _writing(with_file: (str, IOMode, _Action) -> IO[T.Any]) -> (str, bytes) -> T.Any =
-    lifted((path, bs) => with_file(path, WriteMode(), h => IO(() => (h.write(bs), ())[1])))
+    lifted(
+        (path, bs) => with_file(path, WriteMode(), h => IO(() => (h.write(bs), ())[1]))
+    )
 
 
 #: writeBinaryFile :: MonadIO m => FilePath -> ByteString -> m ()

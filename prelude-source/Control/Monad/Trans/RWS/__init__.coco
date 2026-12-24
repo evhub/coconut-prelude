@@ -5,11 +5,25 @@ ReaderT, WriterT, and StateT over an inner monad.
 
 import typing as T
 
-from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asActionOf, mappend, mempty, Pure
+from prelude.base.classes import (
+    \fmap,
+    Monadic,
+    pure,
+    bind,
+    liftIO,
+    asActionOf,
+    mappend,
+    mempty,
+    Pure,
+)
 from prelude.base.trampoline import Bind
 from prelude.base.types import Maybe, Just, Unit
 from prelude.Data.Functor.Identity import Identity, runIdentity
-from prelude.Control.Monad.Trans.Control import _lift_callCC_reset, _lift_callCC, _lift_catch
+from prelude.Control.Monad.Trans.Control import (
+    _lift_callCC_reset,
+    _lift_callCC,
+    _lift_catch,
+)
 
 
 data RWST[R, W, S, M, A](action: T.Any) from Monadic[A]:
@@ -21,12 +35,17 @@ data RWST[R, W, S, M, A](action: T.Any) from Monadic[A]:
     --  the inner monad is pure or stack-safe itself
     """
     @staticmethod
-    def __pure__[B](x: B) -> RWST[T.Any, T.Any, T.Any, T.Any, B] = RWST((r, s) => pure((x, s, mempty)))
+    def __pure__[B](x: B) -> RWST[T.Any, T.Any, T.Any, T.Any, B] = RWST(
+        (r, s) => pure((x, s, mempty))
+    )
 
     def __fmap__[B](self, func: A -> B) -> RWST[R, W, S, M, B] =
         self.__bind__(a => RWST((r, s) => pure((func(a), s, mempty))))
 
-    def __bind__[B](self, func: A -> RWST[R, W, S, M, B]) -> RWST[R, W, S, M, B] = RWST(Bind(self, func))
+    def __bind__[B](
+        self,
+        func: A -> RWST[R, W, S, M, B],
+    ) -> RWST[R, W, S, M, B] = RWST(Bind(self, func))
 
     @staticmethod
     def __fail__(msg: str) -> RWST =

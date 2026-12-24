@@ -10,7 +10,13 @@ from prelude.Statistics.Distribution import complQuantile, quantile
 from prelude.Statistics.Distribution.Beta import betaDistr
 from prelude.Statistics.Distribution.ChiSquared import chiSquared
 from prelude.Statistics.Types import (
-    CL, ConfInt, Estimate, NormalErr, estimateFromInterval, estimateNormErr, significanceLevel,
+    CL,
+    ConfInt,
+    Estimate,
+    NormalErr,
+    estimateFromInterval,
+    estimateNormErr,
+    significanceLevel,
 )
 
 
@@ -20,7 +26,11 @@ def poissonNormalCI(n: int) -> Estimate[NormalErr[float], float] =
     -- of how many times something happens on average, if it happened n times,
     --  as a normal distribution
     """
-    estimateNormErr(float(n), _math.sqrt(n)) if n >= 0 else error("poissonNormalCI: negative number of trials")
+    (
+        estimateNormErr(float(n), _math.sqrt(n))
+        if n >= 0
+        else error("poissonNormalCI: negative number of trials")
+    )
 
 
 def poissonCI(cl: CL[float], n: int) -> Estimate[ConfInt[float], float]:
@@ -31,7 +41,9 @@ def poissonCI(cl: CL[float], n: int) -> Estimate[ConfInt[float], float]:
         return error("poissonCI: negative number of trials")
     p = significanceLevel(cl) / 2
     low = 0.5 * quantile(chiSquared(2 * n), p) if n > 0 else 0.0
-    return estimateFromInterval(float(n), (low, 0.5 * complQuantile(chiSquared(2 * n + 2), p)), cl)
+    return estimateFromInterval(
+        float(n), (low, 0.5 * complQuantile(chiSquared(2 * n + 2), p)), cl
+    )
 
 
 def _checked(name: str, n: int, k: int) -> None:

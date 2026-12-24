@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8fbb9441
+# __coconut_hash__ = 0xd73c3afc
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Plot/Points.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -155,36 +155,39 @@ class PlotPoints(_coconut_data_fields_PlotPoints[_coconut_typevar_X_0, _coconut_
     @_coconut_tco  #23 (line in Coconut source)
     def __toPlot__(self) -> Plot[_coconut_typevar_X_0, _coconut_typevar_Y_0]:  #23 (line in Coconut source)
         return _coconut_tail_call_of(Plot)(  #24 (line in Coconut source)
-            lambda place: mapM_(_coconut_partial(drawPoint, self.style), [mapXY(place, x, y) for x, y in self.values]),  #25 (line in Coconut source)
-            [(self.title, _coconut_partial(_in_legend, self.style)),],  #26 (line in Coconut source)
-            ([x for x, _ in self.values], [y for _, y in self.values]))  #27 (line in Coconut source)
+            lambda place: mapM_(  #25 (line in Coconut source)
+                _coconut_partial(drawPoint, self.style), [mapXY(place, x, y) for x, y in self.values]),  #26 (line in Coconut source)
+            [(self.title, _coconut_partial(_in_legend, self.style)),],  #28 (line in Coconut source)
+            ([x for x, _ in self.values], [y for _, y in self.values]))  #29 (line in Coconut source)
 
 
 #: plot_points_title :: Lens' (PlotPoints x y) String
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('title', 'values', 'style'))  #24 (line in Coconut source)
 
-plot_points_title: Lens = field("title")  #32 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #32 (line in Coconut source)
-#: plot_points_style :: Lens' (PlotPoints x y) PointStyle
-plot_points_style: Lens = field("style")  #34 (line in Coconut source)
+plot_points_title: Lens = field("title")  #34 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #34 (line in Coconut source)
-#: plot_points_values :: Lens' (PlotPoints x y) [(x, y)]
-plot_points_values: Lens = field("values")  #36 (line in Coconut source)
+#: plot_points_style :: Lens' (PlotPoints x y) PointStyle
+plot_points_style: Lens = field("style")  #36 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #36 (line in Coconut source)
+#: plot_points_values :: Lens' (PlotPoints x y) [(x, y)]
+plot_points_values: Lens = field("values")  #38 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #38 (line in Coconut source)
 
 
-@_coconut_tco  #39 (line in Coconut source)
-def _in_legend(style: PointStyle, r: Rect) -> BackendProgram[Unit]:  #39 (line in Coconut source)
-    middle = (r.start.y + r.end.y) / 2  #40 (line in Coconut source)
-    return _coconut_tail_call_of(mapM_)(lambda x: drawPoint(style, Point(x, middle)), [r.start.x, (r.start.x + r.end.x) / 2, r.end.x])  #41 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def _in_legend(style: PointStyle, r: Rect) -> BackendProgram[Unit]:  #41 (line in Coconut source)
+    middle = (r.start.y + r.end.y) / 2  #42 (line in Coconut source)
+    return _coconut_tail_call_of(mapM_)(  #43 (line in Coconut source)
+        lambda x: drawPoint(style, Point(x, middle)),  #44 (line in Coconut source)
+        [r.start.x, (r.start.x + r.end.x) / 2, r.end.x])  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_legend)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_legend)  #41 (line in Coconut source)
 
 
-__all__ = [  #44 (line in Coconut source)
-    "PlotPoints",  #45 (line in Coconut source)
-    "plot_points_title",  #46 (line in Coconut source)
-    "plot_points_style",  #47 (line in Coconut source)
-    "plot_points_values"]  #48 (line in Coconut source)
+__all__ = [  #49 (line in Coconut source)
+    "PlotPoints",  #50 (line in Coconut source)
+    "plot_points_title",  #51 (line in Coconut source)
+    "plot_points_style",  #52 (line in Coconut source)
+    "plot_points_values"]  #53 (line in Coconut source)

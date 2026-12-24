@@ -45,7 +45,10 @@ _strict: T.Any = (Just, Right, Identity, Pure)
 
 case def _looped:
     type(func: T.Any -> T.Any, m: T.Any) -> T.Any
-    case(func, m if m `isinstance` _strict and m[0] `isinstance` Left) = _looped(func, func(m[0].x) `asTypeOf` m)
+    case(
+        func,
+        m if m `isinstance` _strict and m[0] `isinstance` Left
+    ) = _looped(func, func(m[0].x) `asTypeOf` m)
     case(func, m `isinstance` _strict) = m |> fmap$(.x)
     case(func, m) = m `bind` either$(x => loopM(func, x), pure)
 
@@ -59,7 +62,12 @@ def loopM(func: T.Any -> T.Any, x: T.Any) -> T.Any =
     _looped(func, func(x))
 
 
-def _fold_until(step: (T.Any, T.Any) -> T.Any, done: T.Any -> T.Any, start: T.Any, xs: T.Any$[]) -> T.Any =
+def _fold_until(
+    step: (T.Any, T.Any) -> T.Any,
+    done: T.Any -> T.Any,
+    start: T.Any,
+    xs: T.Any$[],
+) -> T.Any =
     """Folds xs with step, which gives Left of a new accumulator, or Right of a result to stop at."""
     loopM(go, (0, start)) where:
         items = tuple(toList(xs))
@@ -228,7 +236,12 @@ def anyM(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     anyM :: Monad m => (a -> m Bool) -> [a] -> m Bool
     -- stops at the first True
     """
-    _fold_until((_, x) => pred(x) |> fmap$(ok => Right(True) if ok else Left(())), _ => pure(False), (), xs)
+    _fold_until(
+        (_, x) => pred(x) |> fmap$(ok => Right(True) if ok else Left(())),
+        _ => pure(False),
+        (),
+        xs,
+    )
 
 
 def allM(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
@@ -236,7 +249,12 @@ def allM(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     allM :: Monad m => (a -> m Bool) -> [a] -> m Bool
     -- stops at the first False
     """
-    _fold_until((_, x) => pred(x) |> fmap$(ok => Left(()) if ok else Right(False)), _ => pure(True), (), xs)
+    _fold_until(
+        (_, x) => pred(x) |> fmap$(ok => Left(()) if ok else Right(False)),
+        _ => pure(True),
+        (),
+        xs,
+    )
 
 
 def orM(ms: T.Any$[]) -> T.Any =
@@ -266,7 +284,10 @@ def firstJustM(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     -- stops at the first Just
     """
     _fold_until(
-        (_, x) => func(x) |> fmap$(m => Right(m) if m `isinstance` Just else Left(())), _ => pure(nothing), (), xs
+        (_, x) => func(x) |> fmap$(m => Right(m) if m `isinstance` Just else Left(())),
+        _ => pure(nothing),
+        (),
+        xs,
     )
 
 

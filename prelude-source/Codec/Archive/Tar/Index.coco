@@ -71,7 +71,9 @@ def _decoded(name: bytes) -> str = name.decode("utf-8", "surrogateescape")
 case def _index_entry:
     type(found: T.Any) -> TarIndexEntry
     case(offset `isinstance` int) = TarFileEntry(offset)
-    case(names) = TarDir([(_decoded(name), _index_entry(found)) for name, found in names.items()])
+    case(names) = TarDir(
+        [(_decoded(name), _index_entry(found)) for name, found in names.items()]
+    )
 
 
 def lookup(index: TarIndex, path: str) -> Maybe[TarIndexEntry] =
@@ -79,7 +81,11 @@ def lookup(index: TarIndex, path: str) -> Maybe[TarIndexEntry] =
     lookup :: TarIndex -> FilePath -> Maybe TarIndexEntry
     """
     nothing if found is None else Just(_index_entry(found)) where:
-        parts = [part for part in _parts(path.encode("utf-8", "surrogateescape")) if part != b"."]
+        parts = [
+            part
+            for part in _parts(path.encode("utf-8", "surrogateescape"))
+            if part != b"."
+        ]
         found = reduce(_inside, parts, index.names)
 
 
@@ -111,7 +117,9 @@ data IndexBuilder(added: T.Any, end: int):
     """
 
     def __eq__(self, other: object) -> bool =
-        other `isinstance` IndexBuilder and finalise(self) == finalise(T.cast(T.Any, other))
+        other `isinstance` IndexBuilder and finalise(self) == finalise(
+            T.cast(T.Any, other)
+        )
 
     def __ne__(self, other: object) -> bool = not self == other
 
@@ -186,7 +194,10 @@ def unfinalise(index: TarIndex) -> IndexBuilder =
     -- to add the entries of an archive that has been appended to
     """
     IndexBuilder(reduce((rest, item) => (item, rest), items, T.cast(T.Any, None)), index.end) where:
-        items = ((_parts(path.encode("utf-8", "surrogateescape")), offset) for path, offset in toList(index))
+        items = (
+            (_parts(path.encode("utf-8", "surrogateescape")), offset)
+            for path, offset in toList(index)
+        )
 
 
 def build[E](entries: Entries[E]) -> Either[E, TarIndex] =
@@ -255,7 +266,11 @@ def _layers(ids: T.Dict[bytes, int], directories: T.Any$[], offset: int) -> int$
     places = list(scan((+), (2 * len(names) + 1 for names in inner), offset))
     where_is = iter(places)
     return flatten(
-        [len(row), *(key for key, _ in row), *(x if x `isinstance` int else next(where_is) for _, x in row)]
+        [
+            len(row),
+            *(key for key, _ in row),
+            *(x if x `isinstance` int else next(where_is) for _, x in row),
+        ]
         for row in rows
     ) :: _layers(ids, inner, places[-1])
 
@@ -284,7 +299,9 @@ def _directory_at(names: bytes[], trie: int[], place: int) -> T.Any:
     keys = trie[place + 1 : place + 1 + size]
     values = trie[place + 1 + size : place + 1 + 2 * size]
     return frozendict({
-        names[key & ~_DIRECTORY]: _directory_at(names, trie, x) if key & _DIRECTORY else x
+        names[key & ~_DIRECTORY]: _directory_at(
+            names, trie, x
+        ) if key & _DIRECTORY else x
         for key, x in zip(keys, values)
     })
 
@@ -302,12 +319,21 @@ def _deserialised(contents: bytes) -> Maybe[(TarIndex; bytes)]:
     ids_at = 16 + length + 4 * count_
     # (the first version had no ids: they were the places in order)
     tables = 0 if version == 1 else 8 * (count_ - 1)
-    places = range(count_ - 1) if version == 1 else _read_words(contents, ids_at + tables // 2, count_ - 1)
+    places = (
+        range(count_ - 1)
+        if version == 1
+        else _read_words(contents, ids_at + tables // 2, count_ - 1)
+    )
     names = [joined[ends[place] : ends[place + 1]] for place in places]
     trie_at = ids_at + tables
     size, = _read_words(contents, trie_at, 1)
     trie = _read_words(contents, trie_at + 4, size)
-    return Just((TarIndex(_directory_at(names, trie, 0), end), contents[trie_at + 4 + 4 * size :]))
+    return Just(
+        (
+            TarIndex(_directory_at(names, trie, 0), end),
+            contents[trie_at + 4 + 4 * size :],
+        )
+    )
 
 
 def deserialise(contents: bytes) -> Maybe[(TarIndex; bytes)]:
@@ -380,9 +406,13 @@ async def hReadEntry(handle: T.Any, offset: int) -> IO[Entry]:
     entry = await hReadEntryHeader(handle, offset)
     match entry.entryContent:
         case NormalFile(_, size):
-            return hGet(handle, size) <&> (body => entry._replace(entryContent=NormalFile(body, size)))
+            return hGet(handle, size) <&> (
+                body => entry._replace(entryContent=NormalFile(body, size))
+            )
         case OtherEntryType(code, _, size):
-            return hGet(handle, size) <&> (body => entry._replace(entryContent=OtherEntryType(code, body, size)))
+            return hGet(handle, size) <&> (
+                body => entry._replace(entryContent=OtherEntryType(code, body, size))
+            )
         case _:
             return pure(entry)
 

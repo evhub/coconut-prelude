@@ -6,7 +6,16 @@ exceptions (Left) to an inner monad.
 import typing as T
 
 from prelude.base.types import Maybe, Just, nothing, Either, Left, Right
-from prelude.base.classes import \fmap, Monadic, mempty, pure, bind, liftIO, asActionOf, Pure
+from prelude.base.classes import (
+    \fmap,
+    Monadic,
+    mempty,
+    pure,
+    bind,
+    liftIO,
+    asActionOf,
+    Pure,
+)
 from prelude.base.trampoline import Bind
 from prelude.Data.Functor.Identity import Identity, runIdentity
 from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_listen, _lift_pass
@@ -22,9 +31,14 @@ data ExceptT[E, M, A](action: T.Any) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> ExceptT[T.Any, T.Any, B] = ExceptT(pure(Right(x)))
 
-    def __fmap__[B](self, func: A -> B) -> ExceptT[E, M, B] = self.__bind__(a => ExceptT(pure(Right(func(a)))))
+    def __fmap__[B](self, func: A -> B) -> ExceptT[E, M, B] = self.__bind__(
+        a => ExceptT(pure(Right(func(a))))
+    )
 
-    def __bind__[B](self, func: A -> ExceptT[E, M, B]) -> ExceptT[E, M, B] = ExceptT(Bind(self, func))
+    def __bind__[B](
+        self,
+        func: A -> ExceptT[E, M, B],
+    ) -> ExceptT[E, M, B] = ExceptT(Bind(self, func))
 
     @staticmethod
     def __fail__(msg: str) -> ExceptT = ExceptT(pure(Left(msg)))
@@ -33,7 +47,10 @@ data ExceptT[E, M, A](action: T.Any) from Monadic[A]:
     def __empty__() -> ExceptT = ExceptT(pure(Left(mempty)))
 
     def __alt__[B](self, other: ExceptT[E, M, B]) -> ExceptT[E, M, A | B] =
-        ExceptT(runExceptT(self) `bind` (ea => pure(ea) if ea `isinstance` Right else runExceptT(other)))
+        ExceptT(
+            runExceptT(self)
+            `bind` (ea => pure(ea) if ea `isinstance` Right else runExceptT(other))
+        )
 
     @staticmethod
     def __lift__(m: T.Any) -> ExceptT = ExceptT(fmap(Right, m))
@@ -68,7 +85,11 @@ def asExceptT(m: T.Any) -> ExceptT =
     m `asActionOf` _nullExceptT
 
 
-def _continue(ea: Either[T.Any, T.Any], next_cont: T.Any, rest: T.Tuple[T.Any, ...]) -> T.Any =
+def _continue(
+    ea: Either[T.Any, T.Any],
+    next_cont: T.Any,
+    rest: T.Tuple[T.Any, ...],
+) -> T.Any =
     _run(asExceptT(next_cont(ea.x)), rest) if ea `isinstance` Right else pure(ea)
 
 
@@ -109,7 +130,10 @@ def catchE(m: T.Any, handler: T.Any -> T.Any) -> ExceptT =
     """
     catchE :: Monad m => ExceptT e m a -> (e -> ExceptT e' m a) -> ExceptT e' m a
     """
-    ExceptT(runExceptT(m) `bind` (ea => runExceptT(handler(ea.x)) if ea `isinstance` Left else pure(ea)))
+    ExceptT(
+        runExceptT(m)
+        `bind` (ea => runExceptT(handler(ea.x)) if ea `isinstance` Left else pure(ea))
+    )
 
 
 def handleE(handler: T.Any -> T.Any, m: T.Any) -> ExceptT =
@@ -130,7 +154,14 @@ def finallyE(m: T.Any, closer: T.Any) -> ExceptT =
     """
     finallyE :: Monad m => ExceptT e m a -> ExceptT e m () -> ExceptT e m a
     """
-    ExceptT(runExceptT(m) `bind` (ea => runExceptT(closer) `bind` (eb => pure(ea if eb `isinstance` Right else eb))))
+    ExceptT(
+        runExceptT(m)
+        `bind` (
+            ea => runExceptT(closer) `bind` (
+                eb => pure(ea if eb `isinstance` Right else eb)
+            )
+        )
+    )
 
 
 def withExceptT(func: T.Any -> T.Any, m: T.Any) -> ExceptT =

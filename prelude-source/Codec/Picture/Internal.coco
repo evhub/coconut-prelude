@@ -59,7 +59,10 @@ def interleaved(planes: T.Any$[]) -> bytes:
     """The first byte of each plane, then the second of each, and so on, as they are in an image."""
     given = [plane if plane `isinstance` bytes else bytes(plane) for plane in planes]
     whole = bytearray(sum(map(len, given)))
-    consume(whole.__setitem__(slice(i, None, len(given)), plane) for i, plane in enumerate(given))
+    consume(
+        whole.__setitem__(slice(i, None, len(given)), plane)
+        for i, plane in enumerate(given)
+    )
     return bytes(whole)
 
 
@@ -81,7 +84,11 @@ def unpacked(line: bytes, width: int, depth: int) -> bytes =
 # for each depth less than 8, the numbers in each byte
 _SPLIT: T.Mapping[int, T.List[bytes]] = frozendict({
     depth: [
-        bytes((byte >> shift) & ((1 << depth) - 1) for shift in range(8 - depth, -1, -depth)) for byte in range(256)
+        bytes(
+            (byte >> shift) & ((1 << depth) - 1)
+            for shift in range(8 - depth, -1, -depth)
+        )
+        for byte in range(256)
     ]
     for depth in (1, 2, 4)
 })

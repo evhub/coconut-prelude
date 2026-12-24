@@ -26,7 +26,11 @@ class _HtmlSuperscript:
 
 
 #: superscriptSpec :: (Monad m, IsBlock il bl, IsInline il, HasSuperscript il) => SyntaxSpec m il bl
-superscriptSpec = SyntaxSpec(syntaxFormattingSpecs=[FormattingSpec("^", True, True, Just(superscript), nothing, "^")])
+superscriptSpec = SyntaxSpec(
+    syntaxFormattingSpecs=[
+        FormattingSpec("^", True, True, Just(superscript), nothing, "^")
+    ]
+)
 
 
 __all__ = [

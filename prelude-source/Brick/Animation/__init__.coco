@@ -34,7 +34,9 @@ from prelude.Control.Monad.STM import atomically
 data Clip[S, N](frames: T.Tuple[S -> Widget[N], ...]):
     """newtype Clip s n; instance Semigroup Clip -- frames, that are drawn from the application's state"""
 
-    def __mappend__(self, other: Clip[S, N]) -> Clip[S, N] = Clip(self.frames + other.frames)
+    def __mappend__(self, other: Clip[S, N]) -> Clip[S, N] = Clip(
+        self.frames + other.frames
+    )
 
     def __add__(self, other: Clip[S, N]) -> Clip[S, N] = self.__mappend__(other)
 
@@ -77,7 +79,11 @@ data Animation[S, N](animationFrameIndex: int, id: int, clip: Clip[S, N]):
     """data Animation s n -- one that's running"""
 
 
-def renderAnimation[S, N](fallback: S -> Widget[N], state: S, animation: Maybe[Animation[S, N]]) -> Widget[N] =
+def renderAnimation[S, N](
+    fallback: S -> Widget[N],
+    state: S,
+    animation: Maybe[Animation[S, N]],
+) -> Widget[N] =
     """
     renderAnimation :: (s -> Widget n) -> s -> Maybe (Animation s n) -> Widget n
     -- the frame that it's at, or something else if it isn't running
@@ -90,13 +96,26 @@ def renderAnimation[S, N](fallback: S -> Widget[N], state: S, animation: Maybe[A
 # The manager:
 
 
-data _Running(id: int, frames: int, frame: int, milliseconds: int, mode: RunMode, where_: Traversal, next_time: Time):
+data _Running(
+    id: int,
+    frames: int,
+    frame: int,
+    milliseconds: int,
+    mode: RunMode,
+    where_: Traversal,
+    next_time: Time,
+):
     """An animation, and when it goes on."""
 
 
 union _Request:
     data _Tick(now: Time)
-    data _Start(clip: Clip[T.Any, T.Any], milliseconds: int, mode: RunMode, where_: Traversal)
+    data _Start(
+        clip: Clip[T.Any, T.Any],
+        milliseconds: int,
+        mode: RunMode,
+        where_: Traversal,
+    )
     data _Stop(id: int)
     data _Shutdown()
 
@@ -113,16 +132,22 @@ minTickTime = 25
 
 @do
 async def startAnimationManager[S, E, N](
-    tick: int, events: BChan[E], make_event: EventM[N, S, Unit] -> E
+    tick: int,
+    events: BChan[E],
+    make_event: EventM[N, S, Unit] -> E,
 ) -> IO[AnimationManager[S, E, N]]:
     """
     startAnimationManager :: MonadIO m => Int -> BChan e -> (EventM n s () -> e) -> m (AnimationManager s e n)
     -- how often to look for frames that are due, in milliseconds
     """
     if tick < minTickTime:
-        raise ValueError(f"startAnimationManager: tick duration too small (minimum is {minTickTime})")
+        raise ValueError(
+            f"startAnimationManager: tick duration too small (minimum is {minTickTime})"
+        )
     requests: TChan[_Request] = await newTChanIO
-    await forkIO(_manage(requests, action => writeBChan(events, make_event(action)), 1, ()))
+    await forkIO(
+        _manage(requests, action => writeBChan(events, make_event(action)), 1, ())
+    )
     ticker = await forkIO(getTime.__bind__(_tick$(requests, Offset(tick))))
     return pure(AnimationManager(requests, ticker))
 
@@ -140,25 +165,44 @@ type _Send = EventM[T.Any, T.Any, Unit] -> IO[Unit]
 
 
 @do
-async def _manage(requests: TChan[_Request], send: _Send, next_id: int, running: T.Tuple[_Running, ...]) -> IO[Unit]:
+async def _manage(
+    requests: TChan[_Request],
+    send: _Send,
+    next_id: int,
+    running: T.Tuple[_Running, ...],
+) -> IO[Unit]:
     match await atomically(readTChan(requests)):
         case _Start(clip, milliseconds, mode, part):
             started = await getTime
             await send(assign(part, Just(Animation(0, next_id, clip))))
             return _manage(requests, send, next_id + 1, running + (_Running(
-                next_id, clipLength(clip), 0, milliseconds, mode, part, addOffset(Offset(milliseconds), started)
+                next_id,
+                clipLength(clip),
+                0,
+                milliseconds,
+                mode,
+                part,
+                addOffset(Offset(milliseconds), started),
             ),))
         case _Stop(number):
             await sequence_([send(_cleared(a)) for a in running if a.id == number])
-            return _manage(requests, send, next_id, tuple(a for a in running if a.id != number))
+            return _manage(
+                requests, send, next_id, tuple(a for a in running if a.id != number)
+            )
         case _Shutdown():
             return send(sequence_(map(_cleared, running))) if running else pure(())
         case _Tick(now):
-            finished = [a for a in running if a.mode == Once() and a.frame == a.frames - 1 and a.next_time <= now]
+            finished = [
+                a
+                for a in running
+                if a.mode == Once() and a.frame == a.frames - 1 and a.next_time <= now
+            ]
             going_on = [a for a in running if a not in finished]
             due = [a for a in going_on if a.next_time <= now]
             after = tuple(_advanced(now, a) if a in due else a for a in going_on)
-            changes = list(map(_cleared, finished)) + [_shown(a) for a in after if a.id in [x.id for x in due]]
+            changes = list(map(_cleared, finished)) + [
+                _shown(a) for a in after if a.id in [x.id for x in due]
+            ]
             if changes:
                 await send(sequence_(changes))
             return _manage(requests, send, next_id, after)
@@ -174,8 +218,14 @@ def _shown(a: _Running) -> EventM[T.Any, T.Any, Unit] =
 def _advanced(now: Time, a: _Running) -> _Running:
     """By as many frames as it has been long enough for."""
     steps = 1 + subtractTime(now, a.next_time).milliseconds // a.milliseconds
-    frame = (a.frame + steps) % a.frames if a.mode == Loop() else min(a.frame + steps, a.frames - 1)
-    return a._replace(frame=frame, next_time=addOffset(Offset(steps * a.milliseconds), a.next_time))
+    frame = (
+        (a.frame + steps) % a.frames
+        if a.mode == Loop()
+        else min(a.frame + steps, a.frames - 1)
+    )
+    return a._replace(
+        frame=frame, next_time=addOffset(Offset(steps * a.milliseconds), a.next_time)
+    )
 
 
 def _ask(manager: AnimationManager[T.Any, T.Any, T.Any], request: _Request) -> T.Any =
@@ -183,7 +233,11 @@ def _ask(manager: AnimationManager[T.Any, T.Any, T.Any], request: _Request) -> T
 
 
 def startAnimation[S, N](
-    manager: AnimationManager[S, T.Any, N], clip: Clip[S, N], milliseconds: int, mode: RunMode, where_: Traversal
+    manager: AnimationManager[S, T.Any, N],
+    clip: Clip[S, N],
+    milliseconds: int,
+    mode: RunMode,
+    where_: Traversal,
 ) -> EventM[N, S, Unit] =
     """
     startAnimation :: MonadIO m => AnimationManager s e n -> Clip s n -> Integer -> RunMode ->
@@ -193,13 +247,18 @@ def startAnimation[S, N](
     _ask(manager, _Start(clip, milliseconds, mode, where_))
 
 
-def stopAnimation[S, N](manager: AnimationManager[S, T.Any, N], animation: Animation[S, N]) -> EventM[N, S, Unit] =
+def stopAnimation[S, N](
+    manager: AnimationManager[S, T.Any, N],
+    animation: Animation[S, N],
+) -> EventM[N, S, Unit] =
     """stopAnimation :: MonadIO m => AnimationManager s e n -> Animation s n -> m ()"""
     _ask(manager, _Stop(animation.id))
 
 
 @do
-async def stopAnimationManager(manager: AnimationManager[T.Any, T.Any, T.Any]) -> IO[Unit]:
+async def stopAnimationManager(
+    manager: AnimationManager[T.Any, T.Any, T.Any],
+) -> IO[Unit]:
     """stopAnimationManager :: MonadIO m => AnimationManager s e n -> m () -- and every animation"""
     await killThread(manager.ticker)
     return _ask(manager, _Shutdown())

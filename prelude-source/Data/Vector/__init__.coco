@@ -18,8 +18,24 @@ create here run ST code on them.
 import builtins as _builtins
 import typing as T
 
-from prelude.base.types import Maybe, Either, Ordering, Unit, Just, nothing, gt, eq, compare
-from prelude.base.foldable import traverse, mapM_ as _mapM_, foldMap as _foldMap, sequenceA, sequence_ as _sequence_
+from prelude.base.types import (
+    Maybe,
+    Either,
+    Ordering,
+    Unit,
+    Just,
+    nothing,
+    gt,
+    eq,
+    compare,
+)
+from prelude.base.foldable import (
+    traverse,
+    mapM_ as _mapM_,
+    foldMap as _foldMap,
+    sequenceA,
+    sequence_ as _sequence_,
+)
 from prelude.Control.Monad import foldM as _foldM
 from prelude.base.classes import \fmap, pure, bind
 from prelude.Control.Monad.ST import runST
@@ -200,10 +216,14 @@ def \slice(i: int, n: int, v: Vector[A]) -> Vector[A]:
     return tuple(v[i : i + n])
 
 
-def init(v: Vector[A]) -> Vector[A] = \slice(0, len(v) - 1, v) if v else _empty_error("init")
+def init(v: Vector[A]) -> Vector[A] = (
+    \slice(0, len(v) - 1, v) if v else _empty_error("init")
+)
 
 
-def tail(v: Vector[A]) -> Vector[A] = \slice(1, len(v) - 1, v) if v else _empty_error("tail")
+def tail(v: Vector[A]) -> Vector[A] = (
+    \slice(1, len(v) - 1, v) if v else _empty_error("tail")
+)
 
 
 def _empty_error(name: str) -> T.NoReturn:
@@ -349,12 +369,17 @@ def forM_(v: Vector[A], func: A -> T.Any) -> T.Any = _mapM_(func, v)
 
 
 def zipWith(
-    func: (A, B) -> T.Any, v1: Vector[A], v2: Vector[B]
+    func: (A, B) -> T.Any,
+    v1: Vector[A],
+    v2: Vector[B],
 ) -> Vector[T.Any] = _builtins.map(func, v1, v2) |> tuple
 
 
 def zipWith3(
-    func: (T.Any, T.Any, T.Any) -> T.Any, v1: Vector[T.Any], v2: Vector[T.Any], v3: Vector[T.Any]
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    v1: Vector[T.Any],
+    v2: Vector[T.Any],
+    v3: Vector[T.Any],
 ) -> Vector[T.Any] =
     _builtins.map(func, v1, v2, v3) |> tuple
 
@@ -366,7 +391,11 @@ def izipWith(func: (int, A, B) -> T.Any, v1: Vector[A], v2: Vector[B]) -> Vector
 def \zip(v1: Vector[A], v2: Vector[B]) -> Vector[(A; B)] = _builtins.zip(v1, v2) |> tuple
 
 
-def zip3(v1: Vector[T.Any], v2: Vector[T.Any], v3: Vector[T.Any]) -> Vector[T.Any] = _builtins.zip(v1, v2, v3) |> tuple
+def zip3(
+    v1: Vector[T.Any],
+    v2: Vector[T.Any],
+    v3: Vector[T.Any],
+) -> Vector[T.Any] = _builtins.zip(v1, v2, v3) |> tuple
 
 
 def unzip(v: Vector[(A; B)]) -> (Vector[A]; Vector[B]) =
@@ -387,7 +416,9 @@ def \filter(pred: A -> bool, v: Vector[A]) -> Vector[A] = (
 )
 
 
-def ifilter(pred: (int, A) -> bool, v: Vector[A]) -> Vector[A] = tuple(x for i, x in enumerate(v) if pred(i, x))
+def ifilter(pred: (int, A) -> bool, v: Vector[A]) -> Vector[A] = tuple(
+    x for i, x in enumerate(v) if pred(i, x)
+)
 
 
 def mapMaybe(func: A -> Maybe[B], v: Vector[A]) -> Vector[B] =
@@ -398,7 +429,9 @@ def imapMaybe(func: (int, A) -> Maybe[B], v: Vector[A]) -> Vector[B] =
     tuple(m.x for m in starmap(func, enumerate(v)) if m `isinstance` Just)
 
 
-def catMaybes(v: Vector[Maybe[A]]) -> Vector[A] = tuple(m.x for m in v if m `isinstance` Just)
+def catMaybes(v: Vector[Maybe[A]]) -> Vector[A] = tuple(
+    m.x for m in v if m `isinstance` Just
+)
 
 
 def takeWhile(pred: A -> bool, v: Vector[A]) -> Vector[A] = (
@@ -439,7 +472,9 @@ def elem(x: A, v: Vector[A]) -> bool = x in v
 def notElem(x: A, v: Vector[A]) -> bool = x not in v
 
 
-def find(pred: A -> bool, v: Vector[A]) -> Maybe[A] = next((Just(x) for x in v if pred(x)), nothing)
+def find(pred: A -> bool, v: Vector[A]) -> Maybe[A] = next(
+    (Just(x) for x in v if pred(x)), nothing
+)
 
 
 def findIndex(pred: A -> bool, v: Vector[A]) -> Maybe[int] = next(
@@ -447,7 +482,9 @@ def findIndex(pred: A -> bool, v: Vector[A]) -> Maybe[int] = next(
 )
 
 
-def findIndices(pred: A -> bool, v: Vector[A]) -> Vector[int] = tuple(i for i, x in enumerate(v) if pred(x))
+def findIndices(pred: A -> bool, v: Vector[A]) -> Vector[int] = tuple(
+    i for i, x in enumerate(v) if pred(x)
+)
 
 
 def elemIndex(x: A, v: Vector[A]) -> Maybe[int] = findIndex((==)$(x), v)
@@ -465,13 +502,17 @@ def foldl(func: (B, A) -> B, init: B, v: Vector[A]) -> B = reduce(func, v, init)
 foldl_ = foldl
 
 
-def foldl1(func: (A, A) -> A, v: Vector[A]) -> A = reduce(func, v) if v else _empty_error("foldl1")
+def foldl1(func: (A, A) -> A, v: Vector[A]) -> A = (
+    reduce(func, v) if v else _empty_error("foldl1")
+)
 
 
 foldl1_ = foldl1
 
 
-def foldr(func: (A, B) -> B, init: B, v: Vector[A]) -> B = reduce((acc, x) => func(x, acc), v[::-1], init)
+def foldr(func: (A, B) -> B, init: B, v: Vector[A]) -> B = reduce(
+    (acc, x) => func(x, acc), v[::-1], init
+)
 
 
 foldr_ = foldr
@@ -528,17 +569,29 @@ def maximumBy(cmp: T.Any, v: Vector[A]) -> A =
     maximumBy :: (a -> a -> Ordering) -> Vector a -> a
     -- the first of the maximal elements
     """
-    reduce((best, x) => x if cmp(x, best) == gt else best, v) if v else _empty_error("maximumBy")
+    (
+        reduce((best, x) => x if cmp(x, best) == gt else best, v)
+        if v
+        else _empty_error("maximumBy")
+    )
 
 
 def minimumBy(cmp: T.Any, v: Vector[A]) -> A =
-    reduce((best, x) => x if cmp(best, x) == gt else best, v) if v else _empty_error("minimumBy")
+    (
+        reduce((best, x) => x if cmp(best, x) == gt else best, v)
+        if v
+        else _empty_error("minimumBy")
+    )
 
 
-def maxIndex(v: Vector[T.Any]) -> int = max(range(len(v)), key=v.__getitem__) if v else _empty_error("maxIndex")
+def maxIndex(v: Vector[T.Any]) -> int = (
+    max(range(len(v)), key=v.__getitem__) if v else _empty_error("maxIndex")
+)
 
 
-def minIndex(v: Vector[T.Any]) -> int = min(range(len(v)), key=v.__getitem__) if v else _empty_error("minIndex")
+def minIndex(v: Vector[T.Any]) -> int = (
+    min(range(len(v)), key=v.__getitem__) if v else _empty_error("minIndex")
+)
 
 
 def foldM(func: (B, A) -> T.Any, init: B, v: Vector[A]) -> T.Any = _foldM(func, init, v)
@@ -669,7 +722,10 @@ def _unfold_m(n: int?, func: T.Any -> T.Any, cells: _Cells, seed: T.Any) -> T.An
     """The elements that func gives, at most n (if there's a limit), after cells."""
     pure(_from_cells(cells)) if n is not None and n <= 0 else func(seed) `bind` (
         step => (
-            _unfold_m(n - 1 if n is not None else None, func, (cells, step.x[0]), step.x[1]) if step `isinstance` Just
+            _unfold_m(
+                n - 1 if n is not None else None, func, (cells, step.x[0]), step.x[1]
+            )
+            if step `isinstance` Just
             else pure(_from_cells(cells))
         )
     )
@@ -727,7 +783,12 @@ def update_(v: Vector[A], indices: int$[], xs: A$[]) -> Vector[A] =
     update(v, _builtins.zip(indices, xs))
 
 
-def accumulate_(func: (A, B) -> A, v: Vector[A], indices: int$[], xs: B$[]) -> Vector[A] =
+def accumulate_(
+    func: (A, B) -> A,
+    v: Vector[A],
+    indices: int$[],
+    xs: B$[],
+) -> Vector[A] =
     """
     accumulate_ :: (a -> b -> a) -> Vector a -> Vector Int -> Vector b -> Vector a
     """
@@ -783,7 +844,9 @@ def zip4(*vs: Vector[T.Any]) -> Vector[T.Any] =
 zip5 = zip6 = zip4
 
 
-def _unzip_n(n: int, v: Vector[T.Any]) -> T.Any = tuple(tuple(xs[i] for xs in v) for i in range(n))
+def _unzip_n(n: int, v: Vector[T.Any]) -> T.Any = tuple(
+    tuple(xs[i] for xs in v) for i in range(n)
+)
 
 
 unzip4 = _unzip_n$(4)
@@ -798,13 +861,25 @@ def zipWithM(func: (A, B) -> T.Any, v1: Vector[A], v2: Vector[B]) -> T.Any =
     sequenceA(zipWith(func, v1, v2))
 
 
-def izipWithM(func: (int, A, B) -> T.Any, v1: Vector[A], v2: Vector[B]) -> T.Any = sequenceA(izipWith(func, v1, v2))
+def izipWithM(
+    func: (int, A, B) -> T.Any,
+    v1: Vector[A],
+    v2: Vector[B],
+) -> T.Any = sequenceA(izipWith(func, v1, v2))
 
 
-def zipWithM_(func: (A, B) -> T.Any, v1: Vector[A], v2: Vector[B]) -> T.Any = _sequence_(zipWith(func, v1, v2))
+def zipWithM_(
+    func: (A, B) -> T.Any,
+    v1: Vector[A],
+    v2: Vector[B],
+) -> T.Any = _sequence_(zipWith(func, v1, v2))
 
 
-def izipWithM_(func: (int, A, B) -> T.Any, v1: Vector[A], v2: Vector[B]) -> T.Any = _sequence_(izipWith(func, v1, v2))
+def izipWithM_(
+    func: (int, A, B) -> T.Any,
+    v1: Vector[A],
+    v2: Vector[B],
+) -> T.Any = _sequence_(izipWith(func, v1, v2))
 
 
 sequence = sequenceA
@@ -821,10 +896,15 @@ def filterM(pred: A -> T.Any, v: Vector[A]) -> T.Any =
     mapM(pred, v) |> fmap$(keep => tuple(x for x, ok in _builtins.zip(v, keep) if ok))
 
 
-def mapMaybeM(func: A -> T.Any, v: Vector[A]) -> T.Any = mapM(func, v) |> fmap$(catMaybes)
+def mapMaybeM(func: A -> T.Any, v: Vector[A]) -> T.Any = mapM(func, v) |> fmap$(
+    catMaybes
+)
 
 
-def imapMaybeM(func: (int, A) -> T.Any, v: Vector[A]) -> T.Any = imapM(func, v) |> fmap$(catMaybes)
+def imapMaybeM(
+    func: (int, A) -> T.Any,
+    v: Vector[A],
+) -> T.Any = imapM(func, v) |> fmap$(catMaybes)
 
 
 unstablePartition = partition
@@ -913,7 +993,11 @@ def maxIndexBy(cmp: (A, A) -> Ordering, v: Vector[A]) -> int =
     maxIndexBy :: (a -> a -> Ordering) -> Vector a -> Int
     -- the first index of a greatest element
     """
-    reduce((best, i) => i if cmp(v[i], v[best]) == gt else best, range(len(v))) if v else _empty_error("maxIndexBy")
+    (
+        reduce((best, i) => i if cmp(v[i], v[best]) == gt else best, range(len(v)))
+        if v
+        else _empty_error("maxIndexBy")
+    )
 
 
 def minIndexBy(cmp: (A, A) -> Ordering, v: Vector[A]) -> int =
@@ -940,10 +1024,18 @@ def fold1M(func: (A, A) -> T.Any, v: Vector[A]) -> T.Any =
 def _void(m: T.Any) -> T.Any = m |> fmap$(def (_) -> Unit => ())
 
 
-def foldM_(func: (B, A) -> T.Any, init: B, v: Vector[A]) -> T.Any = foldM(func, init, v) |> _void
+def foldM_(
+    func: (B, A) -> T.Any,
+    init: B,
+    v: Vector[A],
+) -> T.Any = foldM(func, init, v) |> _void
 
 
-def ifoldM_(func: (B, int, A) -> T.Any, init: B, v: Vector[A]) -> T.Any = ifoldM(func, init, v) |> _void
+def ifoldM_(
+    func: (B, int, A) -> T.Any,
+    init: B,
+    v: Vector[A],
+) -> T.Any = ifoldM(func, init, v) |> _void
 
 
 def fold1M_(func: (A, A) -> T.Any, v: Vector[A]) -> T.Any = fold1M(func, v) |> _void
@@ -1002,7 +1094,10 @@ def cmpBy(cmp: (A, B) -> Ordering, v1: Vector[A], v2: Vector[B]) -> Ordering =
     """
     cmpBy :: (a -> b -> Ordering) -> Vector a -> Vector b -> Ordering
     """
-    next((o for o in starmap(cmp, _builtins.zip(v1, v2)) if o != eq), compare(len(v1), len(v2)))
+    next(
+        (o for o in starmap(cmp, _builtins.zip(v1, v2)) if o != eq),
+        compare(len(v1), len(v2)),
+    )
 
 
 __all__ = [

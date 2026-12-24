@@ -27,23 +27,37 @@ import prelude.Data.Conduit.Text as CT
 import prelude.Data.Conduit.Zlib as CZ
 
 
-def out(p: T.Any, xs: T.Any = ()) -> list = runConduitPure(yieldMany(xs) .| p .| sinkList)
+def out(p: T.Any, xs: T.Any = ()) -> list = runConduitPure(
+    yieldMany(xs) .| p .| sinkList
+)
 
 
 def res(p: T.Any, xs: T.Any = ()) -> T.Any =
-    runConduitPure(yieldMany(xs) .| p.__bind__(x => sinkList.__fmap__(rest => (x, rest))))
+    runConduitPure(
+        yieldMany(xs) .| p.__bind__(x => sinkList.__fmap__(rest => (x, rest)))
+    )
 
 
 def test_foldl() -> None:
     assert res(purely(sinkFold, L.mean), [1, 2, 3])[0] == 2
-    assert unIO(runConduit(yieldMany([1, 2]) .| impurely(sinkFoldM, L.generalize(L.sum)))) == 3
+    assert (
+        unIO(runConduit(yieldMany([1, 2]) .| impurely(sinkFoldM, L.generalize(L.sum))))
+        == 3
+    )
 
 
 def test_zlib() -> None:
     data = [b"hello " * 1000, b"", b"world"]
     assert _gzip.decompress(b"".join(out(CZ.gzip, data))) == b"".join(data)
     assert (
-        b"".join(out(CZ.compress(9, CZ.defaultWindowBits) .| CZ.decompress(CZ.defaultWindowBits), data))
+        b"".join(
+            out(
+                CZ.compress(9, CZ.defaultWindowBits) .| CZ.decompress(
+                    CZ.defaultWindowBits
+                ),
+                data,
+            )
+        )
         == b"".join(data)
     )
     # it can be run again
@@ -51,27 +65,41 @@ def test_zlib() -> None:
     assert [res(twice, data)[0] for _ in range(2)] == [b"".join(data)] * 2
     # what comes after the compressed data is left
     packed = _gzip.compress(b"abc")
-    assert res(CZ.ungzip .| sinkLazy, [packed[:5], packed[5:] + b"more"]) == (b"abc", [b"more"])
+    assert res(CZ.ungzip .| sinkLazy, [packed[:5], packed[5:] + b"more"]) == (
+        b"abc", [b"more"]
+    )
     assert res(CZ.ungzip .| sinkLazy, [packed, b"more"]) == (b"abc", [b"more"])
-    assert b"".join(out(CZ.multiple(CZ.ungzip), [packed + packed[:3], packed[3:]])) == b"abcabc"
+    assert (
+        b"".join(out(CZ.multiple(CZ.ungzip), [packed + packed[:3], packed[3:]]))
+        == b"abcabc"
+    )
     # something small can decompress to something big, but it comes in pieces
     assert max(len(x) for x in out(CZ.ungzip, [_gzip.compress(bytes(10**6))])) == 32752
-    assert raised(() => out(CZ.ungzip, [b"not gzip"])) `isinstance` _zlib.error and out(CZ.gzip) == []
+    assert (
+        raised(() => out(CZ.ungzip, [b"not gzip"])) `isinstance` _zlib.error
+        and out(CZ.gzip) == []
+    )
 
 
 def test_zlib_flushing() -> None:
-    packed = out(CZ.compressFlush(5, CZ.WindowBits(-15)), [Chunk(b"ab"), Flush_(), Chunk(b"c")])
+    packed = out(
+        CZ.compressFlush(5, CZ.WindowBits(-15)), [Chunk(b"ab"), Flush_(), Chunk(b"c")]
+    )
     assert packed[1] == Flush_() and out(CZ.decompressFlush(CZ.WindowBits(-15)), packed[:2]) == [
         Chunk(b"ab"), Flush_()
     ]
-    assert out(CZ.decompressFlush(CZ.WindowBits(-15)), packed) == [Chunk(b"ab"), Flush_(), Chunk(b"c")]
+    assert out(CZ.decompressFlush(CZ.WindowBits(-15)), packed) == [
+        Chunk(b"ab"), Flush_(), Chunk(b"c")
+    ]
 
 
 def test_encodings() -> None:
     text = "aé漢😀"
     codecs = [CT.utf8, CT.utf16_le, CT.utf16_be, CT.utf32_le, CT.utf32_be]
 
-    def one_by_one(codec: T.Any) -> str = "".join(out(CT.encode(codec) .| chunksOfCE(1) .| CT.decode(codec), [text]))
+    def one_by_one(codec: T.Any) -> str = "".join(
+        out(CT.encode(codec) .| chunksOfCE(1) .| CT.decode(codec), [text])
+    )
 
     assert [one_by_one(codec) for codec in codecs] == [text] * 5
     assert (
@@ -79,9 +107,15 @@ def test_encodings() -> None:
         and out(CT.encode(CT.ascii), ["a"]) == [b"a"]
     )
     failure: T.Any = raised(() => out(CT.encode(CT.ascii), ["ab", "cé"]))
-    assert failure `isinstance` CT.EncodeException and failure.args[1] == "é" and show(CT.utf8) == 'Codec "UTF-8"'
+    assert (
+        failure `isinstance` CT.EncodeException
+        and failure.args[1] == "é"
+        and show(CT.utf8) == 'Codec "UTF-8"'
+    )
     invalid: T.Any = raised(() => out(CT.decode(CT.utf8), [b"ab", b"c\xffdefgh"]))
-    assert invalid `isinstance` CT.NewDecodeException and invalid.args == ("UTF-8", 3, b"\xffdef")
+    assert invalid `isinstance` CT.NewDecodeException and invalid.args == (
+        "UTF-8", 3, b"\xffdef"
+    )
     unfinished: T.Any = raised(() => out(CT.decode(CT.utf16_le), [b"a\0b"]))
     assert unfinished `isinstance` CT.TextException and unfinished.args[1] == 2
     marks = [b"\xef\xbb\xbf", b"\xff\xfe", b"\xfe\xff", b"\xff\xfe\0\0", b"\0\0\xfe\xff"]
@@ -92,8 +126,15 @@ def test_encodings() -> None:
 
 
 def test_text_lines() -> None:
-    assert out(CT.lines, ["ab\nc", "d\n\n"]) == ["ab", "cd", ""] == out(CT.linesBounded(2), ["ab\nc", "d\n\n"])
-    assert raised(() => out(CT.linesBounded(2), ["ab\nc", "de"])) `isinstance` CT.LengthExceeded
+    assert (
+        out(CT.lines, ["ab\nc", "d\n\n"])
+        == ["ab", "cd", ""]
+        == out(CT.linesBounded(2), ["ab\nc", "d\n\n"])
+    )
+    assert (
+        raised(() => out(CT.linesBounded(2), ["ab\nc", "de"]))
+        `isinstance` CT.LengthExceeded
+    )
     assert res(CT.withLine(sinkLazy), ["ab\r\nc"]) == (Just("ab"), ["c"]) and res(CT.withLine(sinkLazy)) == (
         nothing, []
     )
@@ -108,11 +149,23 @@ def test_binary(tmp_path: T.Any) -> None:
         res(CB.take(3), [b"ab", b"cd"]) == (b"abc", [b"d"])
         and res(CB.isolate(3) .| CB.sinkLbs, [b"ab", b"cd"]) == (b"abc", [b"d"])
     )
-    assert res(CB.head, [b"ab"]) == (Just(97), [b"b"]) and out(CB.lines, [b"a\nb"]) == [b"a", b"b"]
+    assert res(CB.head, [b"ab"]) == (Just(97), [b"b"]) and out(CB.lines, [b"a\nb"]) == [
+        b"a", b"b"
+    ]
     path = str(tmp_path / "a")
-    unIO(runConduitRes(yieldMany([b"0123", b"456789"]) .| CB.conduitFile(path) .| CB.sinkFile(path + "b")))
-    assert (tmp_path / "a").read_bytes() == b"0123456789" == (tmp_path / "ab").read_bytes()
-    ranges = [(Just(2), Just(3)), (nothing, Just(20)), (Just(8), nothing), (nothing, Just(0))]
+    unIO(
+        runConduitRes(
+            yieldMany([b"0123", b"456789"])
+            .| CB.conduitFile(path)
+            .| CB.sinkFile(path + "b")
+        )
+    )
+    assert (
+        (tmp_path / "a").read_bytes() == b"0123456789" == (tmp_path / "ab").read_bytes()
+    )
+    ranges = [
+        (Just(2), Just(3)), (nothing, Just(20)), (Just(8), nothing), (nothing, Just(0))
+    ]
     assert [unIO(runConduitRes(CB.sourceFileRange(path, start, most) .| CB.sinkLbs)) for start, most in ranges] == [
         b"234", b"0123456789", b"89", b"",
     ]
@@ -127,24 +180,46 @@ def test_processes() -> None:
         ExitFailure(3), [b"a", b"b"]
     )
     assert unIO(sourceCmdWithConsumer("yes", CB.take(3))) |> .[1] == b"y\ny"
-    copied = sourceCmdWithStreams("cat; echo err >&2", yieldMany([b"x" * 100000] * 5), lengthCE, sinkLazy)
+    copied = sourceCmdWithStreams(
+        "cat; echo err >&2", yieldMany([b"x" * 100000] * 5), lengthCE, sinkLazy
+    )
     assert unIO(copied) == (ExitSuccess(), 500000, b"err\n")
     # one that doesn't read its input, and a consumer that fails while the process waits
-    assert unIO(sourceCmdWithStreams("true", yieldMany([b"x" * 100000] * 5), sinkNull, sinkNull))[0] == ExitSuccess()
-    failing = sourceProcessWithStreams(proc("cat", []), pure(()), liftIO(throwIO(ValueError("no"))), sinkNull)
+    assert (
+        unIO(
+            sourceCmdWithStreams(
+                "true", yieldMany([b"x" * 100000] * 5), sinkNull, sinkNull
+            )
+        )[0]
+        == ExitSuccess()
+    )
+    failing = sourceProcessWithStreams(
+        proc("cat", []), pure(()), liftIO(throwIO(ValueError("no"))), sinkNull
+    )
     assert raised(() => unIO(failing)) `isinstance` ValueError
-    waiting = sourceProcessWithStreams(proc("sleep", ["30"]), pure(()), liftIO(throwIO(ValueError("no"))), sinkNull)
+    waiting = sourceProcessWithStreams(
+        proc("sleep", ["30"]), pure(()), liftIO(throwIO(ValueError("no"))), sinkNull
+    )
     assert raised(() => unIO(waiting)) `isinstance` ValueError
 
 
 def test_checked_processes() -> None:
     def talk(stdin: T.Any, stdout: T.Any, _stderr: T.Any) -> T.Any =
         sink, close = stdin
-        runConduit(yield_(b"hi\n") .| sink) `seqM` runConduit(stdout .| headC) `bind` (x => close.__fmap__(const(x)))
+        (
+            runConduit(yield_(b"hi\n") .| sink)
+            `seqM` runConduit(stdout .| headC)
+            `bind` (x => close.__fmap__(const(x)))
+        )
 
     assert unIO(withCheckedProcessCleanup(proc("cat", []), talk)) == Just(b"hi\n")
-    error: T.Any = raised(() => unIO(withCheckedProcessCleanup(shell("cat; exit 2"), talk)))
-    assert error `isinstance` ProcessExitedUnsuccessfully and error.exitCode == ExitFailure(2)
+    error: T.Any = raised(
+        () => unIO(withCheckedProcessCleanup(shell("cat; exit 2"), talk))
+    )
+    assert (
+        error `isinstance` ProcessExitedUnsuccessfully
+        and error.exitCode == ExitFailure(2)
+    )
 
 
 def test_laws() -> None:

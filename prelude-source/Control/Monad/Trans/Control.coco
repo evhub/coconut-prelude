@@ -48,7 +48,10 @@ class MonadTransControl(T.Protocol):
 
 case def _controlT_at:
     type(func: Run -> T.Any, example: T.Any) -> T.Any
-    case(func, example if example `defines` "__controlT__") = method(example, "__controlT__")(func)
+    case(
+        func,
+        example if example `defines` "__controlT__"
+    ) = method(example, "__controlT__")(func)
     case(_, example) = noInstance("MonadTransControl", example)
 
 
@@ -83,7 +86,9 @@ def restoreT(m: T.Any) -> T.Any =
 case def _control_at:
     type(func: Run -> T.Any, example: T.Any) -> T.Any
     case(func, example if example `defines` "__controlT__") =
-        method(example, "__controlT__")(run => control(run_base => func(run ..> run_base)))
+        method(example, "__controlT__")(
+            run => control(run_base => func(run ..> run_base))
+        )
     case(func, base) = func(m => m `asTypeOf` base) `asTypeOf` base
 
 
@@ -173,7 +178,12 @@ case def _pass_func:
 
 def _lift_callCC(t: T.Any, callCC: T.Any, func: T.Any -> T.Any) -> T.Any =
     """Escaping keeps the state of this layer, as mtl's callCC does (transformers' liftCallCC')."""
-    _layer(t, run => callCC(k => run(func(a => _layer(t, run_there => run_there(pure(a)) `bind` k)))))
+    _layer(
+        t,
+        run => callCC(
+            k => run(func(a => _layer(t, run_there => run_there(pure(a)) `bind` k)))
+        ),
+    )
 
 
 def _lift_callCC_reset(t: T.Any, callCC: T.Any, func: T.Any -> T.Any) -> T.Any =

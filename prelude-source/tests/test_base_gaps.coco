@@ -11,18 +11,37 @@ from prelude.Data.Traversable import mapAccumM, forAccumM, fmapDefault, foldMapD
 def test_list_monad_foldable_gaps() -> None:
     assert unzip4([(1, 2, 3, 4), (5, 6, 7, 8)]) == ([1, 5], [2, 6], [3, 7], [4, 8])
     assert unzip7([]) == ([],) * 7
-    assert liftM5((a, b, c, d, e) => a + b + c + d + e, Just(1), Just(2), Just(3), Just(4), Just(5)) == Just(15)
-    assert liftM5((a, b, c, d, e) => a, Just(1), nothing, Just(3), Just(4), Just(5)) == nothing
+    assert (
+        liftM5(
+            (a, b, c, d, e) => a + b + c + d + e,
+            Just(1),
+            Just(2),
+            Just(3),
+            Just(4),
+            Just(5),
+        )
+        == Just(15)
+    )
+    assert (
+        liftM5((a, b, c, d, e) => a, Just(1), nothing, Just(3), Just(4), Just(5))
+        == nothing
+    )
     assert foldMap_(x => [x, x], [1, 2]) == [1, 1, 2, 2]
 
 
 def test_traversable_gaps() -> None:
-    assert mapAccumM((s, x) => Just((s + x, s * x)), 0, [1, 2, 3]) == Just((6, [0, 2, 9]))
-    assert mapAccumM((s, x) => nothing if x > 2 else Just((s, x)), 0, [1, 2, 3]) == nothing
+    assert mapAccumM((s, x) => Just((s + x, s * x)), 0, [1, 2, 3]) == Just(
+        (6, [0, 2, 9])
+    )
+    assert (
+        mapAccumM((s, x) => nothing if x > 2 else Just((s, x)), 0, [1, 2, 3]) == nothing
+    )
     assert mapAccumM((s, x) => [(s + x, x), (s, -x)], 0, [1, 2]) == [
         (3, [1, 2]), (1, [1, -2]), (2, [-1, 2]), (0, [-1, -2])
     ]
-    assert forAccumM(10, (1, 2), (s, x) => Just((s - x, str(x)))) == Just((7, ("1", "2")))
+    assert forAccumM(10, (1, 2), (s, x) => Just((s - x, str(x)))) == Just(
+        (7, ("1", "2"))
+    )
     assert fmapDefault((.+1), [1, 2]) == [2, 3]
     assert fmapDefault((.+1), Just(1)) == Just(2)
     assert foldMapDefault(x => [x, x], (1, 2)) == [1, 1, 2, 2]
@@ -30,23 +49,45 @@ def test_traversable_gaps() -> None:
 
 def test_map_gaps() -> None:
     m = M.fromList([(1, "a"), (2, "b"), (3, "c")])
-    assert M.alterF(mv => [nothing, Just("z")], 2, m) == [M.fromList([(1, "a"), (3, "c")]), M.insert(2, "z", m)]
+    assert M.alterF(mv => [nothing, Just("z")], 2, m) == [
+        M.fromList([(1, "a"), (3, "c")]), M.insert(2, "z", m)
+    ]
     assert M.alterF(mv => Just(mv), 9, m) == Just(m)
-    assert M.insertLookupWithKey((k, new, old) => old + new, 2, "x", m) == (Just("b"), M.insert(2, "bx", m))
-    assert M.insertLookupWithKey((k, new, old) => old + new, 4, "d", m) == (nothing, M.insert(4, "d", m))
-    assert M.updateLookupWithKey((k, v) => Just(v * 2), 2, m) == (Just("bb"), M.insert(2, "bb", m))
+    assert M.insertLookupWithKey((k, new, old) => old + new, 2, "x", m) == (
+        Just("b"), M.insert(2, "bx", m)
+    )
+    assert M.insertLookupWithKey((k, new, old) => old + new, 4, "d", m) == (
+        nothing, M.insert(4, "d", m)
+    )
+    assert M.updateLookupWithKey((k, v) => Just(v * 2), 2, m) == (
+        Just("bb"), M.insert(2, "bb", m)
+    )
     assert M.updateLookupWithKey((k, v) => nothing, 2, m) == (Just("b"), M.delete(2, m))
     assert M.updateLookupWithKey((k, v) => nothing, 9, m) == (nothing, m)
     assert M.mapEither(v => Left(v) if v < "b" else Right(v.upper()), m) == (
         M.fromList([(1, "a")]), M.fromList([(2, "B"), (3, "C")])
     )
     assert (
-        M.mergeWithKey((k, a, b) => Just(a + b), x => x, _ => M.empty, m, M.fromList([(3, "!"), (4, "?")]))
+        M.mergeWithKey(
+            (k, a, b) => Just(a + b),
+            x => x,
+            _ => M.empty,
+            m,
+            M.fromList([(3, "!"), (4, "?")]),
+        )
         == M.insert(3, "c!", m)
     )
     assert (
-        M.mergeWithKey((k, a, b) => nothing, _ => M.empty, x => x, m, M.fromList([(3, "!"), (4, "?")]))
+        M.mergeWithKey(
+            (k, a, b) => nothing,
+            _ => M.empty,
+            x => x,
+            m,
+            M.fromList([(3, "!"), (4, "?")]),
+        )
         == M.fromList([(4, "?")])
     )
-    assert M.compose(M.fromList([("a", 10), ("c", 30)]), m) == M.fromList([(1, 10), (3, 30)])
+    assert M.compose(M.fromList([("a", 10), ("c", 30)]), m) == M.fromList(
+        [(1, 10), (3, 30)]
+    )
     assert M.splitAt(1, m) == (M.fromList([(1, "a")]), M.fromList([(2, "b"), (3, "c")]))

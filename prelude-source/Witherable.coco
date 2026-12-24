@@ -37,7 +37,9 @@ case def mapMaybe:
     case(func, xs `isinstance` _Mapping) =
         found = xs.items() |> starmap$((key, x) => (key, func(x)))
         rebuild(xs, {key: m.x for key, m in found if m `isinstance` Just})
-    case(func, xs) = rebuild(xs, (m.x for m in map(func, toList(xs)) if m `isinstance` Just))
+    case(func, xs) = rebuild(
+        xs, (m.x for m in map(func, toList(xs)) if m `isinstance` Just)
+    )
 
 
 def catMaybes(xs: T.Any) -> T.Any =
@@ -64,7 +66,8 @@ def drain(xs: T.Any) -> T.Any =
 
 def _withered(traversing: T.Any -> T.Any, xs: T.Any) -> T.Any = (
     # (a str can't hold the Maybes that the results are made of)
-    traversing(list(xs)) |> fmap$(catMaybes ..> rebuild$(xs)) if xs `isinstance` (str, bytes)
+    traversing(list(xs)) |> fmap$(catMaybes ..> rebuild$(xs))
+    if xs `isinstance` (str, bytes)
     else traversing(xs) |> fmap$(catMaybes)
 )
 

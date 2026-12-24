@@ -18,7 +18,20 @@ import typing as T
 
 from prelude.base.instances import defines
 from prelude.base.classes import (
-    alt, \ap, asTypeOf, bind, empty, fail as fail_, \fmap, liftA2, mappend, mconcat, mempty, pure, seqM, stimes,
+    alt,
+    \ap,
+    asTypeOf,
+    bind,
+    empty,
+    fail as fail_,
+    \fmap,
+    liftA2,
+    mappend,
+    mconcat,
+    mempty,
+    pure,
+    seqM,
+    stimes,
 )
 from prelude.base.enum import maxBound, minBound, \pred, \succ
 from prelude.base.foldable import (
@@ -35,7 +48,15 @@ from prelude.Data.Bifoldable import bifold, bifoldMap, bifoldr
 from prelude.Data.Bifunctor import bimap, first, second
 from prelude.Data.Bitraversable import bitraverse
 from prelude.Data.Bits import (
-    bit, clearBit, complement, complementBit, countLeadingZeros, countTrailingZeros, finiteBitSize, popCount, rotateL,
+    bit,
+    clearBit,
+    complement,
+    complementBit,
+    countLeadingZeros,
+    countTrailingZeros,
+    finiteBitSize,
+    popCount,
+    rotateL,
     rotateR, setBit, shiftL, shiftR, testBit, \xor,
 )
 from prelude.Data.Foldable import fold, foldl_, foldr_
@@ -49,7 +70,16 @@ from prelude.Data.Traversable import fmapDefault, foldMapDefault
 from prelude.GHC.Exts import fromList, fromListN
 from prelude.System.Exit import exitFailure
 from prelude.Test.QuickCheck import (
-    arbitrary, Args, assertProperty, choose, counterexample, forAllShrink, Gen, isSuccess, Property, quickCheck,
+    arbitrary,
+    Args,
+    assertProperty,
+    choose,
+    counterexample,
+    forAllShrink,
+    Gen,
+    isSuccess,
+    Property,
+    quickCheck,
     quickCheckResult, \shrink, stdArgs, vectorOf,
 )
 from prelude.Test.QuickCheck import operator ===, operator ==>
@@ -82,7 +112,9 @@ case def _for_all:
     """A property of a function of values of each of these types."""
     type(types: Values[], func: (...) -> T.Any) -> T.Any
     case([], func) = func()
-    case([tp, *types], func) = forAllShrink(*_generated(tp), x => _for_all(types, func$(x)))
+    case([tp, *types], func) = forAllShrink(
+        *_generated(tp), x => _for_all(types, func$(x))
+    )
 
 
 def _small(tp: Values) -> Gen[T.Any] =
@@ -139,7 +171,9 @@ data _Effect(odd: T.Any, even: T.Any):
     """A function from an int to one of two actions, whose result has the int added to it."""
     def __call__(self, x: int) -> T.Any = \fmap((.+x), self.odd if x % 2 else self.even)
 
-    def __show__(self) -> str = f"(x => fmap(.+x, {show(self.odd)} if x % 2 else {show(self.even)}))"
+    def __show__(self) -> str = (
+        f"(x => fmap(.+x, {show(self.odd)} if x % 2 else {show(self.even)}))"
+    )
 
 
 _int: Gen[int] = arbitrary(int)
@@ -147,7 +181,9 @@ _int: Gen[int] = arbitrary(int)
 _coefficient = choose((0, 9))
 
 
-def _functions(con: (...) -> T.Any, size: int) -> Gen[T.Any] = fmap(ks => con(*ks), vectorOf(size, _coefficient))
+def _functions(con: (...) -> T.Any, size: int) -> Gen[T.Any] = fmap(
+    ks => con(*ks), vectorOf(size, _coefficient)
+)
 
 
 _linear = _functions(Linear, 2)
@@ -155,7 +191,9 @@ _quadratic = _functions(Quadratic, 3)
 _linear_two = _functions(LinearTwo, 2)
 
 
-def _effects(actions: Values) -> Gen[T.Any] = fmap(ms => _Effect(*ms), vectorOf(2, _generated(actions)[0]))
+def _effects(actions: Values) -> Gen[T.Any] = fmap(
+    ms => _Effect(*ms), vectorOf(2, _generated(actions)[0])
+)
 
 
 def _squaring(n: int) -> int -> int =
@@ -174,9 +212,19 @@ def eqLaws(tp: Values) -> Laws =
         _law("Transitive", "a == b implies (a == c) == (b == c)", [tp] * 3, (a, b, c) => (
             (a == c) is (a == b and b == c) if a == b or b == c else True
         )),
-        _law("Symmetric", "a == b implies b == a", [tp] * 2, (a, b) => (a == b) is (b == a)),
+        _law(
+            "Symmetric",
+            "a == b implies b == a",
+            [tp] * 2,
+            (a, b) => (a == b) is (b == a),
+        ),
         _law("Reflexive", "a == a", [tp], a => a == a),
-        _law("Negation", "(a != b) == (not a == b)", [tp] * 2, (a, b) => (a != b) is not (a == b)),
+        _law(
+            "Negation",
+            "(a != b) == (not a == b)",
+            [tp] * 2,
+            (a, b) => (a != b) is not (a == b),
+        ),
     ])
 
 
@@ -240,21 +288,29 @@ def semigroupLaws(tp: Values) -> Laws =
     ])
 
 
-def _some(tp: Values) -> Gen[T.List[T.Any]] = choose((1, 5)).__bind__(n => vectorOf(n, _generated(tp)[0]))
+def _some(tp: Values) -> Gen[T.List[T.Any]] = choose((1, 5)).__bind__(
+    n => vectorOf(n, _generated(tp)[0])
+)
 
 
 def commutativeSemigroupLaws(tp: Values) -> Laws =
     """
     commutativeSemigroupLaws :: (Semigroup a, Eq a, Arbitrary a, Show a) => Proxy a -> Laws
     """
-    Laws("Commutative Semigroup", [_law(*_commutative, [tp] * 2, (a, b) => mappend(a, b) === mappend(b, a))])
+    Laws(
+        "Commutative Semigroup",
+        [_law(*_commutative, [tp] * 2, (a, b) => mappend(a, b) === mappend(b, a))],
+    )
 
 
 def idempotentSemigroupLaws(tp: Values) -> Laws =
     """
     idempotentSemigroupLaws :: (Semigroup a, Eq a, Arbitrary a, Show a) => Proxy a -> Laws
     """
-    Laws("Idempotent Semigroup", [_law("Idempotent", "mappend(a, a) == a", [tp], a => mappend(a, a) === a)])
+    Laws(
+        "Idempotent Semigroup",
+        [_law("Idempotent", "mappend(a, a) == a", [tp], a => mappend(a, a) === a)],
+    )
 
 
 def rectangularBandSemigroupLaws(tp: Values) -> Laws =
@@ -263,7 +319,10 @@ def rectangularBandSemigroupLaws(tp: Values) -> Laws =
     """
     Laws("Rectangular Band Semigroup", [
         _law(
-            "Rectangular Band", "mappend(a, mappend(b, a)) == a", [tp] * 2, (a, b) => mappend(a, mappend(b, a)) === a
+            "Rectangular Band",
+            "mappend(a, mappend(b, a)) == a",
+            [tp] * 2,
+            (a, b) => mappend(a, mappend(b, a)) === a,
         ),
     ])
 
@@ -274,8 +333,12 @@ def exponentialSemigroupLaws(tp: Values) -> Laws =
     """
     Laws("Exponential Semigroup", [
         _law(
-            "Exponential", "stimes(n, mappend(a, b)) == mappend(stimes(n, a), stimes(n, b))", [choose((1, 5)), tp, tp],
-            (n, a, b) => stimes(n, mappend(a, b)) === mappend(stimes(n, a), stimes(n, b)),
+            "Exponential",
+            "stimes(n, mappend(a, b)) == mappend(stimes(n, a), stimes(n, b))",
+            [choose((1, 5)), tp, tp],
+            (n, a, b) => stimes(n, mappend(a, b)) === mappend(
+                stimes(n, a), stimes(n, b)
+            ),
         ),
     ])
 
@@ -286,8 +349,18 @@ def monoidLaws(tp: Values) -> Laws =
     """
     Laws("Monoid", [
         _law(*_associative, [tp] * 3, _is_associative),
-        _law("Left Identity", "mappend(mempty, a) == a", [tp], a => mappend(asTypeOf(mempty, a), a) === a),
-        _law("Right Identity", "mappend(a, mempty) == a", [tp], a => mappend(a, asTypeOf(mempty, a)) === a),
+        _law(
+            "Left Identity",
+            "mappend(mempty, a) == a",
+            [tp],
+            a => mappend(asTypeOf(mempty, a), a) === a,
+        ),
+        _law(
+            "Right Identity",
+            "mappend(a, mempty) == a",
+            [tp],
+            a => mappend(a, asTypeOf(mempty, a)) === a,
+        ),
         _law("Concatenation", "mconcat(xs) == foldr(mappend, mempty, xs)", [_some(tp)], xs => (
             mconcat(xs) === foldr(mappend, mempty, xs)
         )),
@@ -320,7 +393,12 @@ def showLaws(tp: Values) -> Laws =
     showLaws :: (Show a, Arbitrary a) => Proxy a -> Laws
     """
     Laws("Show", [
-        _law("Show", "show(a) == showsPrec(0, a)(\"\")", [tp], a => show(a) === showsPrec(0, a)("")),
+        _law(
+            "Show",
+            "show(a) == showsPrec(0, a)(\"\")",
+            [tp],
+            a => show(a) === showsPrec(0, a)(""),
+        ),
         _law("Equivariance: showsPrec", "showsPrec(d, a)(r) + s == showsPrec(d, a)(r + s)", [choose((0, 11)), tp, str, str], (
             (d, a, r, s) => showsPrec(d, a)(r) + s === showsPrec(d, a)(r + s)
         )),
@@ -390,8 +468,12 @@ def enumLaws(tp: Values) -> Laws =
     enumLaws :: (Enum a, Eq a, Arbitrary a, Show a) => Proxy a -> Laws
     """
     Laws("Enum", [
-        _law("Succ Pred Identity", "succ(pred(a)) == a", [tp], a => \succ(\pred(a)) === a),
-        _law("Pred Succ Identity", "pred(succ(a)) == a", [tp], a => \pred(\succ(a)) === a),
+        _law(
+            "Succ Pred Identity", "succ(pred(a)) == a", [tp], a => \succ(\pred(a)) === a
+        ),
+        _law(
+            "Pred Succ Identity", "pred(succ(a)) == a", [tp], a => \pred(\succ(a)) === a
+        ),
     ])
 
 
@@ -417,7 +499,12 @@ def numLaws(tp: Values) -> Laws =
     numLaws :: (Num a, Eq a, Arbitrary a, Show a) => Proxy a -> Laws
     """
     Laws("Num", [
-        _law("Additive Commutativity", "a + b == b + a", [tp] * 2, (a, b) => a + b === b + a),
+        _law(
+            "Additive Commutativity",
+            "a + b == b + a",
+            [tp] * 2,
+            (a, b) => a + b === b + a,
+        ),
         _law("Additive Left Identity", "0 + a == a", [tp], a => 0 + a === a),
         _law("Additive Right Identity", "a + 0 == a", [tp], a => a + 0 === a),
         _law("Multiplicative Associativity", "a * (b * c) == (a * b) * c", [tp] * 3, (a, b, c) => (
@@ -431,13 +518,39 @@ def numLaws(tp: Values) -> Laws =
         _law("Multiplication Right Distributes Over Addition", "(a + b) * c == a * c + b * c", [tp] * 3, (a, b, c) => (
             (a + b) * c === a * c + b * c
         )),
-        _law("Multiplicative Left Annihilation", "0 * a == 0", [tp], a => 0 * a === a - a),
-        _law("Multiplicative Right Annihilation", "a * 0 == 0", [tp], a => a * 0 === a - a),
-        _law("Additive Inverse", "negate(a) + a == 0", [tp], a => negate(a) + a === 0 * a),
-        _law("Subtraction", "a + negate(b) == a - b", [tp] * 2, (a, b) => a + negate(b) === a - b),
-        _law("Abs Is Idempotent", "abs(abs(a)) == abs(a)", [tp], a => \abs(\abs(a)) === \abs(a)),
-        _law("Signum Is Idempotent", "signum(signum(a)) == signum(a)", [tp], a => signum(signum(a)) === signum(a)),
-        _law("Product Of Abs And Signum Is Id", "abs(a) * signum(a) == a", [tp], a => \abs(a) * signum(a) === a),
+        _law(
+            "Multiplicative Left Annihilation", "0 * a == 0", [tp], a => 0 * a === a - a
+        ),
+        _law(
+            "Multiplicative Right Annihilation", "a * 0 == 0", [tp], a => a * 0 === a - a
+        ),
+        _law(
+            "Additive Inverse", "negate(a) + a == 0", [tp], a => negate(a) + a === 0 * a
+        ),
+        _law(
+            "Subtraction",
+            "a + negate(b) == a - b",
+            [tp] * 2,
+            (a, b) => a + negate(b) === a - b,
+        ),
+        _law(
+            "Abs Is Idempotent",
+            "abs(abs(a)) == abs(a)",
+            [tp],
+            a => \abs(\abs(a)) === \abs(a),
+        ),
+        _law(
+            "Signum Is Idempotent",
+            "signum(signum(a)) == signum(a)",
+            [tp],
+            a => signum(signum(a)) === signum(a),
+        ),
+        _law(
+            "Product Of Abs And Signum Is Id",
+            "abs(a) * signum(a) == a",
+            [tp],
+            a => \abs(a) * signum(a) === a,
+        ),
     ])
 
 
@@ -496,11 +609,15 @@ def bitsLaws(tp: Values) -> Laws =
             countTrailingZeros(zero(n)) === finiteBitSize(n)
         )),
     ]) where:
-        in_size = n => n if n `defines` "__bitSize__" else n & (bit(finiteBitSize(n)) - 1)
+        in_size = n => n if n `defines` "__bitSize__" else n & (
+            bit(finiteBitSize(n)) - 1
+        )
         zero = n => n ^ n
         one = (n, i) => shiftL(type(n)(1), i)
         at_bit = (name, text, func) => _law(name, text, [tp], n => (
-            forAllShrink(choose((0, finiteBitSize(n) - 1)), shrink$(int), i => func(n, i))
+            forAllShrink(
+                choose((0, finiteBitSize(n) - 1)), shrink$(int), i => func(n, i)
+            )
         ))
 
 
@@ -725,7 +842,9 @@ def traversableLaws(tp: Values) -> Laws =
     ]) where:
         of_ints = _holding(tp, int)
         logging = f => x => writer((f(x), [x]))  # an order that shows
-        seen = (m, t) => runWriter(m) |*> (x, xs) => (asTypeOf(x, Just(t)), asTypeOf(xs, []))
+        seen = (m, t) => runWriter(m) |*> (x, xs) => (
+            asTypeOf(x, Just(t)), asTypeOf(xs, [])
+        )
         maybe = x => nothing if x % 7 == 6 else Just(x)
 
 
@@ -798,14 +917,21 @@ def categoryLaws(tp: Values, observe: T.Any -> T.Any, identity: T.Any = ident) -
         same = _comparing(observe)
 
 
-def commutativeCategoryLaws(tp: Values, observe: T.Any -> T.Any, identity: T.Any = ident) -> Laws =
+def commutativeCategoryLaws(
+    tp: Values,
+    observe: T.Any -> T.Any,
+    identity: T.Any = ident,
+) -> Laws =
     """
     commutativeCategoryLaws :: (Category c, forall a b. (Eq, Show, Arbitrary) a b => (Eq, Show, Arbitrary) (c a b)) => proxy c -> Laws
     """
     Laws("Commutative Category", [
         *categoryLaws(tp, observe, identity).lawsProperties,
         _law(
-            "Commutative", "dot(f, g) == dot(g, f)", [tp] * 2, (f, g) => _comparing(observe)(dot(f, g), dot(g, f), f)
+            "Commutative",
+            "dot(f, g) == dot(g, f)",
+            [tp] * 2,
+            (f, g) => _comparing(observe)(dot(f, g), dot(g, f), f),
         ),
     ])
 
@@ -820,7 +946,10 @@ def lawsCheck(laws: Laws) -> IO[Unit]:
     """
 
     def check() -> Unit:
-        consume(_check_law(laws, name, prop, quickCheck) for name, prop in laws.lawsProperties)
+        consume(
+            _check_law(laws, name, prop, quickCheck)
+            for name, prop in laws.lawsProperties
+        )
         return ()
 
     return IO(check)
@@ -857,7 +986,9 @@ def lawsCheckMany(types: (str; Laws[])$[]) -> IO[Unit]:
     def check() -> Unit:
         print("Testing properties for common typeclasses")
         succeeded = [ok for name, all_laws in types for ok in check_type(name, all_laws)]
-        print("\nAll tests succeeded" if all(succeeded) else "\nOne or more tests failed")
+        print(
+            "\nAll tests succeeded" if all(succeeded) else "\nOne or more tests failed"
+        )
         return () if all(succeeded) else unIO(exitFailure)
 
     return IO(check)

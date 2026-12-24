@@ -67,7 +67,11 @@ def makeTimeOfDayValid(hour: int, minute: int, sec: T.Any) -> Maybe =
     """
     makeTimeOfDayValid :: Int -> Int -> Pico -> Maybe TimeOfDay
     """
-    Just(TimeOfDay(hour, minute, sec)) if 0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= sec < 61 else nothing
+    (
+        Just(TimeOfDay(hour, minute, sec))
+        if 0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= sec < 61
+        else nothing
+    )
 
 
 def timeToTimeOfDay(t: DiffTime) -> TimeOfDay =
@@ -104,7 +108,11 @@ def timeOfDayToDayFraction(tod: TimeOfDay) -> _Fraction =
 # Time zones:
 
 
-data TimeZone(timeZoneMinutes: int, timeZoneSummerOnly: bool = False, timeZoneName: str = ""):
+data TimeZone(
+    timeZoneMinutes: int,
+    timeZoneSummerOnly: bool = False,
+    timeZoneName: str = "",
+):
     """
     data TimeZone = TimeZone {timeZoneMinutes :: Int, timeZoneSummerOnly :: Bool, timeZoneName :: String}
     -- an offset from UTC in minutes; shown as its name, or as +HHMM if it
@@ -178,7 +186,9 @@ data LocalTime(localDay: Day, localTimeOfDay: TimeOfDay):
     """
     __record_syntax__ = True
 
-    def __show__(self) -> str = showGregorian(self.localDay) + " " + self.localTimeOfDay.__show__()
+    def __show__(self) -> str = (
+        showGregorian(self.localDay) + " " + self.localTimeOfDay.__show__()
+    )
 
 
 def _shift(minutes: int, day: Day, t: DiffTime) -> (Day; DiffTime) =
@@ -210,7 +220,9 @@ def addLocalTime(x: T.Any, t: LocalTime) -> LocalTime =
     """
     addLocalTime :: NominalDiffTime -> LocalTime -> LocalTime
     """
-    utcToLocalTime(utc, posixSecondsToUTCTime(utcTimeToPOSIXSeconds(localTimeToUTC(utc, t)) + x))
+    utcToLocalTime(
+        utc, posixSecondsToUTCTime(utcTimeToPOSIXSeconds(localTimeToUTC(utc, t)) + x)
+    )
 
 
 def diffLocalTime(a: LocalTime, b: LocalTime) -> NominalDiffTime =
@@ -218,7 +230,9 @@ def diffLocalTime(a: LocalTime, b: LocalTime) -> NominalDiffTime =
     diffLocalTime :: LocalTime -> LocalTime -> NominalDiffTime
     -- a - b
     """
-    utcTimeToPOSIXSeconds(localTimeToUTC(utc, a)) - utcTimeToPOSIXSeconds(localTimeToUTC(utc, b))
+    utcTimeToPOSIXSeconds(localTimeToUTC(utc, a)) - utcTimeToPOSIXSeconds(
+        localTimeToUTC(utc, b)
+    )
 
 
 # Zoned times:
@@ -231,7 +245,9 @@ data ZonedTime(zonedTimeToLocalTime: LocalTime, zonedTimeZone: TimeZone):
     """
     __record_syntax__ = True
 
-    def __show__(self) -> str = self.zonedTimeToLocalTime.__show__() + " " + self.zonedTimeZone.__show__()
+    def __show__(self) -> str = (
+        self.zonedTimeToLocalTime.__show__() + " " + self.zonedTimeZone.__show__()
+    )
 
 
 def utcToZonedTime(tz: TimeZone, t: UTCTime) -> ZonedTime =
@@ -291,7 +307,9 @@ def utcToLocalTimeOfDay(tz: TimeZone, tod: TimeOfDay) -> (int; TimeOfDay) =
     -- the time of day in tz, and the number of days that it's off by
     """
     (days, TimeOfDay(hour, minute, tod.todSec)) where:
-        days, minutes = divmod(tod.todHour * 60 + tod.todMin + tz.timeZoneMinutes, 24 * 60)
+        days, minutes = divmod(
+            tod.todHour * 60 + tod.todMin + tz.timeZoneMinutes, 24 * 60
+        )
         hour, minute = divmod(minutes, 60)
 
 
@@ -324,7 +342,9 @@ def localTimeToUT1(meridian: T.Any, t: LocalTime) -> UniversalTime =
     localTimeToUT1 :: Rational -> LocalTime -> UniversalTime
     """
     UniversalTime(
-        t.localDay.toModifiedJulianDay + timeOfDayToDayFraction(t.localTimeOfDay) - _Fraction(meridian) / 360
+        t.localDay.toModifiedJulianDay
+        + timeOfDayToDayFraction(t.localTimeOfDay)
+        - _Fraction(meridian) / 360
     )
 
 
@@ -344,7 +364,9 @@ data CalendarDiffTime(ctMonths: int, ctTime: NominalDiffTime):
     @staticmethod
     def __mempty__() -> CalendarDiffTime = CalendarDiffTime(0, NominalDiffTime(0))
 
-    def __show__(self) -> str = f"P{self.ctMonths}MT{showFixed(True, self.ctTime.seconds())}S"
+    def __show__(self) -> str = (
+        f"P{self.ctMonths}MT{showFixed(True, self.ctTime.seconds())}S"
+    )
 
 
 def calendarTimeDays(d: CalendarDiffDays) -> CalendarDiffTime =
@@ -372,10 +394,16 @@ def _add_local_months(add_months: (int, Day) -> Day, n: int, t: LocalTime) -> Lo
     LocalTime(add_months(n, t.localDay), t.localTimeOfDay)
 
 
-def _diff_local(add_months: (int, Day) -> Day, later: LocalTime, earlier: LocalTime) -> CalendarDiffTime =
+def _diff_local(
+    add_months: (int, Day) -> Day,
+    later: LocalTime,
+    earlier: LocalTime,
+) -> CalendarDiffTime =
     CalendarDiffTime(months, diffLocalTime(later, add(months, earlier))) where:
         add = _add_local_months$(add_months)
-        (y1, m1), (y2, m2) = toGregorian(earlier.localDay)[:2], toGregorian(later.localDay)[:2]
+        (y1, m1), (y2, m2) = (
+            toGregorian(earlier.localDay)[:2], toGregorian(later.localDay)[:2]
+        )
         months = _whole_months(add, (y2 - y1) * 12 + m2 - m1, later, earlier)
 
 

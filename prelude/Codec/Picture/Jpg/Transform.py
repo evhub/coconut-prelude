@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x718dfc06
+# __coconut_hash__ = 0xb52725e4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Codec/Picture/Jpg/Transform.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -125,44 +125,49 @@ def _inverse_line(  #29 (line in Coconut source)
     z1, z2 = (h + b) * -7373, (f + d) * -20995  #35 (line in Coconut source)
     z5 = (h + d + f + b) * 9633  #36 (line in Coconut source)
     z3, z4 = (h + d) * -16069 + z5, (f + b) * -3196 + z5  #37 (line in Coconut source)
-    o0, o1, o2, o3 = h * 2446 + z1 + z3, f * 16819 + z2 + z4, d * 25172 + z2 + z3, b * 12299 + z1 + z4  #38 (line in Coconut source)
-    s0, s1, s2, s3 = e0 + e3, e1 + e2, e1 - e2, e0 - e3  #39 (line in Coconut source)
-    return (s0 + o3, s1 + o2, s2 + o1, s3 + o0, s3 - o0, s2 - o1, s1 - o2, s0 - o3)  #40 (line in Coconut source)
+    o0, o1, o2, o3 = (  #38 (line in Coconut source)
+        h * 2446 + z1 + z3, f * 16819 + z2 + z4, d * 25172 + z2 + z3, b * 12299 + z1 + z4)  #39 (line in Coconut source)
+    s0, s1, s2, s3 = e0 + e3, e1 + e2, e1 - e2, e0 - e3  #41 (line in Coconut source)
+    return (s0 + o3, s1 + o2, s2 + o1, s3 + o0, s3 - o0, s2 - o1, s1 - o2, s0 - o3)  #42 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inverse_line)  #29 (line in Coconut source)
 
 
-def forward(block: _coconut.typing.Sequence[int]) -> T.List[int]:  #43 (line in Coconut source)
-    """The coefficients of 64 samples (from -128 to 127), row by row, multiplied by 8."""  #44 (line in Coconut source)
-    rows = [_forward_line(*block[i:i + 8]) for i in range(0, 64, 8)]  #45 (line in Coconut source)
-    columns = [_forward_line(*[x + 1024 >> 11 for x in column]) for column in zip(*rows)]  #46 (line in Coconut source)
-    return [x + 16384 >> 15 for row in zip(*columns) for x in row]  #47 (line in Coconut source)
+def forward(block: _coconut.typing.Sequence[int]) -> T.List[int]:  #45 (line in Coconut source)
+    """The coefficients of 64 samples (from -128 to 127), row by row, multiplied by 8."""  #46 (line in Coconut source)
+    rows = [_forward_line(*block[i:i + 8]) for i in range(0, 64, 8)]  #47 (line in Coconut source)
+    columns = [_forward_line(*[x + 1024 >> 11 for x in column]) for column in zip(*rows)]  #48 (line in Coconut source)
+    return [x + 16384 >> 15 for row in zip(*columns) for x in row]  #49 (line in Coconut source)
 
 
 # a sample for each number (from -512 to 511, but what's negative is at the end), with those that are out of range moved in
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forward)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forward)  #45 (line in Coconut source)
 
 
-_SAMPLES = bytes(range(128, 256)) + b"\xff" * 384 + bytes(384) + bytes(range(128))  #51 (line in Coconut source)
+_SAMPLES = bytes(range(128, 256)) + b"\xff" * 384 + bytes(384) + bytes(range(128))  #53 (line in Coconut source)
 
 
-def inverse(block: _coconut.typing.Sequence[int], scale: _coconut.typing.Sequence[int]) -> _coconut.typing.Sequence[bytes]:  #54 (line in Coconut source)
-    """The rows of samples that coefficients stand for, once they're multiplied by scale."""  #55 (line in Coconut source)
-    if not any(block[1:]):  #56 (line in Coconut source)
-        return [_SAMPLES[(block[0] * scale[0] + 4 >> 3) & 1023:][:1] * 8,] * 8  #57 (line in Coconut source)
-    coefficients = [x * by for x, by in zip(block, scale)]  #58 (line in Coconut source)
-    columns = [  #59 (line in Coconut source)
-        _inverse_line(*coefficients[i::8]) if any(coefficients[i + 8::8]) else (coefficients[i] << 13,) * 8  #60 (line in Coconut source)
-        for i in range(8)]  #61 (line in Coconut source)
-    return [  #63 (line in Coconut source)
-        bytes([_SAMPLES[(x + 131072 >> 18) & 1023] for x in _inverse_line(*[x + 1024 >> 11 for x in row])])  #64 (line in Coconut source)
-        for row in zip(*columns)]  #65 (line in Coconut source)
+def inverse(block: _coconut.typing.Sequence[int], scale: _coconut.typing.Sequence[int]) -> _coconut.typing.Sequence[bytes]:  #56 (line in Coconut source)
+    """The rows of samples that coefficients stand for, once they're multiplied by scale."""  #57 (line in Coconut source)
+    if not any(block[1:]):  #58 (line in Coconut source)
+        return [_SAMPLES[(block[0] * scale[0] + 4 >> 3) & 1023:][:1] * 8,] * 8  #59 (line in Coconut source)
+    coefficients = [x * by for x, by in zip(block, scale)]  #60 (line in Coconut source)
+    columns = [  #61 (line in Coconut source)
+        _inverse_line(*coefficients[i::8]) if any(coefficients[i + 8::8]) else (  #62 (line in Coconut source)
+            coefficients[i] << 13,  #63 (line in Coconut source)
+        ) * 8  #64 (line in Coconut source)
+        for i in range(8)]  #65 (line in Coconut source)
+    return [  #67 (line in Coconut source)
+        bytes([  #68 (line in Coconut source)
+                _SAMPLES[(x + 131072 >> 18) & 1023]  #70 (line in Coconut source)
+                for x in _inverse_line(*[x + 1024 >> 11 for x in row])])  #71 (line in Coconut source)
+        for row in zip(*columns)]  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inverse)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inverse)  #56 (line in Coconut source)
 
 
-__all__ = [  #69 (line in Coconut source)
-    "forward",  #70 (line in Coconut source)
-    "inverse"]  #71 (line in Coconut source)
+__all__ = [  #78 (line in Coconut source)
+    "forward",  #79 (line in Coconut source)
+    "inverse"]  #80 (line in Coconut source)

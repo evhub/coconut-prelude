@@ -16,7 +16,12 @@ from prelude.base.foldable import traverse
 from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram
 from prelude.Graphics.Rendering.Chart.Drawing import alignFillPoint, withTranslation
 from prelude.Graphics.Rendering.Chart.Geometry import Point, RectSize
-from prelude.Graphics.Rendering.Chart.Renderable import PickFn, Renderable, nullPickFn, toRenderable
+from prelude.Graphics.Rendering.Chart.Renderable import (
+    PickFn,
+    Renderable,
+    nullPickFn,
+    toRenderable,
+)
 
 operator .|.
 operator ./.
@@ -46,9 +51,15 @@ union Grid[A]:
         case def __fmap__[B]:
             type(self, func: A -> B) -> Grid[B]
             case(Value(x, span, weight), func) = Value(func(x), span, weight)
-            case(Above(a, b, size), func) = Above(a.__fmap__(func), b.__fmap__(func), size)
-            case(Beside(a, b, size), func) = Beside(a.__fmap__(func), b.__fmap__(func), size)
-            case(Overlay(a, b, size), func) = Overlay(a.__fmap__(func), b.__fmap__(func), size)
+            case(Above(a, b, size), func) = Above(
+                a.__fmap__(func), b.__fmap__(func), size
+            )
+            case(Beside(a, b, size), func) = Beside(
+                a.__fmap__(func), b.__fmap__(func), size
+            )
+            case(Overlay(a, b, size), func) = Overlay(
+                a.__fmap__(func), b.__fmap__(func), size
+            )
             case(Empty(), _) = Empty()
             case(Null(), _) = Null()
 
@@ -210,8 +221,12 @@ case def weights[A]:
     type(weight: SpaceWeight, grid: Grid[A]) -> Grid[A]
     case(weight, Value(x, span, _)) = Value(x, span, weight)
     case(weight, Above(a, b, size)) = Above(weights(weight, a), weights(weight, b), size)
-    case(weight, Beside(a, b, size)) = Beside(weights(weight, a), weights(weight, b), size)
-    case(weight, Overlay(a, b, size)) = Overlay(weights(weight, a), weights(weight, b), size)
+    case(weight, Beside(a, b, size)) = Beside(
+        weights(weight, a), weights(weight, b), size
+    )
+    case(weight, Overlay(a, b, size)) = Overlay(
+        weights(weight, a), weights(weight, b), size
+    )
     case(_, grid) = grid
 
 
@@ -235,15 +250,23 @@ data _Tracks(sizes: float[], weights: float[]):
         """Where each of them starts, and where the last one ends."""
         total = sum(self.weights)
         extra = (room - sum(self.sizes)) / total if total else 0
-        return tuple(scan((+), (size + extra * w for size, w in zip(self.sizes, self.weights)), 0))
+        return tuple(
+            scan((+), (size + extra * w for size, w in zip(self.sizes, self.weights)), 0)
+        )
 
 
 def _tracks(amount: int, sized: (int; int; float; float)[]) -> _Tracks:
     """From each cell's place, span, size, and weight; what spans several isn't counted."""
     alone = [(at, size, weight) for at, span, size, weight in sized if span == 1]
     return _Tracks(
-        [max((size for at, size, _ in alone if at == i), default=0) for i in range(amount)],
-        [max((weight for at, _, weight in alone if at == i), default=0) for i in range(amount)],
+        [
+            max((size for at, size, _ in alone if at == i), default=0)
+            for i in range(amount)
+        ],
+        [
+            max((weight for at, _, weight in alone if at == i), default=0)
+            for i in range(amount)
+        ],
     )
 
 
@@ -251,10 +274,18 @@ def _tracks(amount: int, sized: (int; int; float; float)[]) -> _Tracks:
 async def _sizes(grid: Grid[Renderable]) -> BackendProgram[(_Tracks; _Tracks)]:
     cells = tuple(_cells(0, 0, grid))
     sizes: RectSize[] = await traverse((def ((_, _, cell)) => cell.value.minsize), cells)
-    sized = [(x, y, cell.span, size, cell.weight) for (x, y, cell), size in zip(cells, sizes)]
+    sized = [
+        (x, y, cell.span, size, cell.weight) for (x, y, cell), size in zip(cells, sizes)
+    ]
     return pure((
-        _tracks(width(grid), [(x, span[0], size[0], weight[0]) for x, _, span, size, weight in sized]),
-        _tracks(height(grid), [(y, span[1], size[1], weight[1]) for _, y, span, size, weight in sized]),
+        _tracks(
+            width(grid),
+            [(x, span[0], size[0], weight[0]) for x, _, span, size, weight in sized],
+        ),
+        _tracks(
+            height(grid),
+            [(y, span[1], size[1], weight[1]) for _, y, span, size, weight in sized],
+        ),
     ))
 
 
@@ -271,15 +302,27 @@ def gridToRenderable[A](grid: Grid[Renderable[A]]) -> Renderable[A] =
 
 
 case def _draw:
-    type(xs: float[], ys: float[], i: int, j: int, grid: Grid[Renderable]) -> BackendProgram[PickFn[T.Any]]
+    type(
+        xs: float[],
+        ys: float[],
+        i: int,
+        j: int,
+        grid: Grid[Renderable],
+    ) -> BackendProgram[PickFn[T.Any]]
     case(xs, ys, i, j, Value(r, (across, down), _)) = _draw_cell(
-        r, Point(xs[i], ys[j]), Point(xs[min(i + across, len(xs) - 1)], ys[min(j + down, len(ys) - 1)])
+        r,
+        Point(xs[i], ys[j]),
+        Point(xs[min(i + across, len(xs) - 1)], ys[min(j + down, len(ys) - 1)]),
     )
     case(xs, ys, i, j, Above(a, b, _)) = _both(
-        (_, y) => y < ys[j + height(a)], _draw(xs, ys, i, j, a), _draw(xs, ys, i, j + height(a), b)
+        (_, y) => y < ys[j + height(a)],
+        _draw(xs, ys, i, j, a),
+        _draw(xs, ys, i, j + height(a), b),
     )
     case(xs, ys, i, j, Beside(a, b, _)) = _both(
-        (x, _) => x < xs[i + width(a)], _draw(xs, ys, i, j, a), _draw(xs, ys, i + width(a), j, b)
+        (x, _) => x < xs[i + width(a)],
+        _draw(xs, ys, i, j, a),
+        _draw(xs, ys, i + width(a), j, b),
     )
     case(xs, ys, i, j, Overlay(a, b, _)) = _draw(xs, ys, i, j, b).__bind__(
         under => _draw(xs, ys, i, j, a).__fmap__(over => p => over(p).__alt__(under(p)))
@@ -287,12 +330,22 @@ case def _draw:
     case(_, _, _, _, _) = pure(nullPickFn)
 
 
-def _both(first: (float, float) -> bool, a: BackendProgram, b: BackendProgram) -> BackendProgram[PickFn[T.Any]] =
-    a.__bind__(pick_a => b.__fmap__(pick_b => p => (pick_a if first(p.x, p.y) else pick_b)(p)))
+def _both(
+    first: (float, float) -> bool,
+    a: BackendProgram,
+    b: BackendProgram,
+) -> BackendProgram[PickFn[T.Any]] =
+    a.__bind__(
+        pick_a => b.__fmap__(pick_b => p => (pick_a if first(p.x, p.y) else pick_b)(p))
+    )
 
 
 @do
-async def _draw_cell(r: Renderable, start: Point, end: Point) -> BackendProgram[PickFn[T.Any]]:
+async def _draw_cell(
+    r: Renderable,
+    start: Point,
+    end: Point,
+) -> BackendProgram[PickFn[T.Any]]:
     p = await alignFillPoint(start)
     q = await alignFillPoint(end)
     pick = await withTranslation(p, r.render((q.x - p.x, q.y - p.y)))

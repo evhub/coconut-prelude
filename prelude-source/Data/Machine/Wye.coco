@@ -8,7 +8,16 @@ from prelude.base.types import Either, Left, Right
 from prelude.Data.Machine.Is import Is
 from prelude.Data.Machine.Process import echo, process
 from prelude.Data.Machine.Source import plug
-from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, force, stopped
+from prelude.Data.Machine.Type import (
+    Acting,
+    Await,
+    Later,
+    MachineT,
+    Yield,
+    acting,
+    force,
+    stopped,
+)
 
 
 union Y_[A, B]:
@@ -49,7 +58,11 @@ def wye(ma: _M, mb: _M, m: _M) -> _M:
         case Acting(action):
             return acting(action, wye$(ma, mb))
         case Await(_, side, _) as waiting:
-            return _either(force(ma), mb, waiting) if side == Z else _one(ma, mb, waiting, side == X)
+            return (
+                _either(force(ma), mb, waiting)
+                if side == Z
+                else _one(ma, mb, waiting, side == X)
+            )
         case _:
             return stopped
 
@@ -61,11 +74,15 @@ def _one(ma: _M, mb: _M, waiting: T.Any, on_left: bool) -> _M:
         case Yield(x, rest):
             return wye(rest if on_left else ma, mb if on_left else rest, waiting.func(x))
         case Await(use, _, or_else):
-            return Await(x => again(use(x)), X if on_left else Y, Later(() => again(or_else)))
+            return Await(
+                x => again(use(x)), X if on_left else Y, Later(() => again(or_else))
+            )
         case Acting(action):
             return acting(action, again)
         case _:
-            return wye(stopped if on_left else ma, mb if on_left else stopped, waiting.otherwise)
+            return wye(
+                stopped if on_left else ma, mb if on_left else stopped, waiting.otherwise
+            )
 
 
 case def _either:
@@ -82,13 +99,26 @@ case def _neither:
     case(ma, Yield(x, rest), waiting) = wye(ma, rest, waiting.func(Right(x)))
     case(ma, Acting(action), waiting) = acting(action, wye$(ma, ?, waiting))
     case(Await(use, _, or_else) as ma, Await(use2, _, or_else2) as mb, waiting) = Await(
-        (x => wye(use(x.x), mb, waiting) if x `isinstance` Left else wye(ma, use2(x.x), waiting)), Z,
+        (
+            x => wye(use(x.x), mb, waiting) if x `isinstance` Left else wye(
+                ma, use2(x.x), waiting
+            )
+        ),
+        Z,
         Later(() => wye(or_else, or_else2, waiting))
     )
     case(Await(use, _, or_else), _, waiting) =
-        Await(x => wye(use(x), stopped, waiting), X, Later(() => wye(or_else, stopped, waiting)))
+        Await(
+            x => wye(use(x), stopped, waiting),
+            X,
+            Later(() => wye(or_else, stopped, waiting)),
+        )
     case(_, Await(use, _, or_else), waiting) =
-        Await(x => wye(stopped, use(x), waiting), Y, Later(() => wye(stopped, or_else, waiting)))
+        Await(
+            x => wye(stopped, use(x), waiting),
+            Y,
+            Later(() => wye(stopped, or_else, waiting)),
+        )
     case(_, _, waiting) = wye(stopped, stopped, waiting.otherwise)
 
 
@@ -106,7 +136,10 @@ def addY(p: _M, m: _M) -> _M =
     wye(echo, p, m)
 
 
-def capX[A, B, C](s: MachineT[T.Any, A], m: MachineT[Y_[A, B], C]) -> MachineT[Is[B], C] =
+def capX[A, B, C](
+    s: MachineT[T.Any, A],
+    m: MachineT[Y_[A, B], C],
+) -> MachineT[Is[B], C] =
     """
     capX :: Monad m => SourceT m a -> WyeT m a b c -> ProcessT m b c
     -- a process, from a Wye whose left inputs come from a source
@@ -114,18 +147,27 @@ def capX[A, B, C](s: MachineT[T.Any, A], m: MachineT[Y_[A, B], C]) -> MachineT[I
     process(_capped$(Right), addX(s, m))
 
 
-def capY[A, B, C](s: MachineT[T.Any, B], m: MachineT[Y_[A, B], C]) -> MachineT[Is[A], C] =
+def capY[A, B, C](
+    s: MachineT[T.Any, B],
+    m: MachineT[Y_[A, B], C],
+) -> MachineT[Is[A], C] =
     """
     capY :: Monad m => SourceT m b -> WyeT m a b c -> ProcessT m a c
     """
     process(_capped$(Left), addY(s, m))
 
 
-def _capped(side: T.Any -> Either[T.Any, T.Any], request: T.Any, x: T.Any) -> T.Any = side(x) if request == Z else x
+def _capped(
+    side: T.Any -> Either[T.Any, T.Any],
+    request: T.Any,
+    x: T.Any,
+) -> T.Any = side(x) if request == Z else x
 
 
 def capWye[A, B, C](
-    left: MachineT[T.Any, A], right: MachineT[T.Any, B], m: MachineT[Y_[A, B], C]
+    left: MachineT[T.Any, A],
+    right: MachineT[T.Any, B],
+    m: MachineT[Y_[A, B], C],
 ) -> MachineT[T.Any, C] =
     """
     capWye :: Monad m => SourceT m a -> SourceT m b -> WyeT m a b c -> SourceT m c

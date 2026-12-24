@@ -26,7 +26,8 @@ data BiMap[E, A, B](forward: A -> Either[E, B], backward: B -> Either[E, A]):
 
     def __andThen__[C](self, other: BiMap[E, B, C]) -> BiMap[E, A, C] =
         BiMap(
-            x => bind(self.forward(x), other.forward), y => T.cast(T.Any, bind(other.backward(y), self.backward))
+            x => bind(self.forward(x), other.forward),
+            y => T.cast(T.Any, bind(other.backward(y), self.backward)),
         )
 
 
@@ -84,7 +85,10 @@ def wrongConstructor(name: str, x: T.Any) -> Either[TomlBiMapError, T.Any] =
     Left(WrongConstructor(name, show(x)))
 
 
-def mkAnyValueBiMap[A](matchValue: Value -> Either[TomlMatchError, A], make: A -> Value) -> TomlBiMap[A, AnyValue] =
+def mkAnyValueBiMap[A](
+    matchValue: Value -> Either[TomlMatchError, A],
+    make: A -> Value,
+) -> TomlBiMap[A, AnyValue] =
     """
     mkAnyValueBiMap :: (forall t. Value t -> Either MatchError a) -> (a -> Value tag) -> TomlBiMap a AnyValue
     """

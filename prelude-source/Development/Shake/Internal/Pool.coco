@@ -63,14 +63,22 @@ data Pool(state: TVar[_State], threads: TVar[T.Tuple[Async[T.Any], ...]]):
     """A number of threads, and jobs for them."""
 
 
-def _modify(pool: Pool, func: _State -> _State) -> IO[Unit] = atomically(modifyTVar(pool.state, func))
+def _modify(pool: Pool, func: _State -> _State) -> IO[Unit] = atomically(
+    modifyTVar(pool.state, func)
+)
 
 
 def addPool(priority: PoolPriority, pool: Pool, job: IO[T.Any]) -> IO[Unit] =
     """
     addPool :: PoolPriority -> Pool -> IO a -> IO ()
     """
-    _modify(pool, s => s._replace(jobs=_Heap.insert(Entry((*priority, s.added), job), s.jobs), added=s.added + 1))
+    _modify(
+        pool,
+        s => s._replace(
+            jobs=_Heap.insert(Entry((*priority, s.added), job), s.jobs),
+            added=s.added + 1,
+        ),
+    )
 
 
 def keepAlivePool(pool: Pool) -> IO[IO[Unit]] =
@@ -89,9 +97,15 @@ def _next_job(pool: Pool) -> STM[Maybe[IO[T.Any]]] =
 
 case def _take:
     type(pool: Pool, s: _State, jobs: Maybe[(Entry; _Jobs)]) -> STM[Maybe[IO[T.Any]]]
-    case(pool, s, _ if s.failure `isinstance` Just or s.workers > s.limit) = _leave(pool, s)
+    case(
+        pool,
+        s,
+        _ if s.failure `isinstance` Just or s.workers > s.limit
+    ) = _leave(pool, s)
     case(pool, s, Just((job, jobs))) =
-        writeTVar(pool.state, s._replace(jobs=jobs, busy=s.busy + 1)) `seqM` pure(Just(job.payload))
+        writeTVar(pool.state, s._replace(jobs=jobs, busy=s.busy + 1)) `seqM` pure(
+            Just(job.payload)
+        )
     case(pool, s, Nothing() if not s.busy and not s.awaited) = _leave(pool, s)
     case(_, _, _) = retry
 
@@ -104,13 +118,17 @@ def _work(pool: Pool) -> IO[Unit] =
     """Runs jobs until there are none, and nothing that could add one."""
     atomically(_next_job(pool)) `bind` maybe$(
         pure(()),
-        job => try_(job, BaseException) `bind` (result => _modify(pool, _finished$(result))) `bind` (_ => _work(pool)),
+        job => try_(job, BaseException) `bind` (
+            result => _modify(pool, _finished$(result))
+        ) `bind` (_ => _work(pool)),
     )
 
 
 case def _finished:
     type(result: Either[BaseException, T.Any], s: _State) -> _State
-    case(Left(exc), s if s.failure == nothing) = s._replace(busy=s.busy - 1, failure=Just(exc))
+    case(Left(exc), s if s.failure == nothing) = s._replace(
+        busy=s.busy - 1, failure=Just(exc)
+    )
     case(_, s) = s._replace(busy=s.busy - 1)
 
 
@@ -126,7 +144,11 @@ def increasePool(pool: Pool) -> IO[IO[Unit]] =
     increasePool :: Pool -> IO (IO ())
     -- one more thread, until the resulting action has run
     """
-    _resize(pool, 1) `seqM` _fork(pool) `seqM` pure(_modify(pool, s => s._replace(limit=s.limit - 1)))
+    (
+        _resize(pool, 1)
+        `seqM` _fork(pool)
+        `seqM` pure(_modify(pool, s => s._replace(limit=s.limit - 1)))
+    )
 
 
 def _resize(pool: Pool, n: int) -> IO[Unit] =
@@ -134,7 +156,8 @@ def _resize(pool: Pool, n: int) -> IO[Unit] =
 
 
 def _wait_for_pool(pool: Pool) -> IO[Unit] = atomically(
-    readTVar(pool.state) `bind` (s => pure(()) if s.failure `isinstance` Just or not s.workers else retry)
+    readTVar(pool.state)
+    `bind` (s => pure(()) if s.failure `isinstance` Just or not s.workers else retry)
 )
 
 
@@ -155,7 +178,9 @@ def runPool(threads: int, start: Pool -> IO[T.Any]) -> IO[Unit] =
 def _run_pool(threads: int, pool: Pool, start: Pool -> IO[T.Any]) -> IO[Unit] = (
     start(pool)
     `seqM` _resize(pool, threads)
-    `seqM` (_work(pool) if threads == 1 else mapM_(_ => _fork(pool), range(threads))) `seqM` _wait_for_pool(pool)
+    `seqM` (
+        _work(pool) if threads == 1 else mapM_(_ => _fork(pool), range(threads))
+    ) `seqM` _wait_for_pool(pool)
 ) `finally_` (
     readTVarIO(pool.threads) `bind` cancelMany
 ) `seqM` readTVarIO(pool.state) `bind` (s => maybe(pure(()), throwIO, s.failure))

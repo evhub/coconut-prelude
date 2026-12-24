@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1926e3c9
+# __coconut_hash__ = 0xa470d06b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/DeferredFolds/UnfoldlM.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -182,218 +182,241 @@ class UnfoldlM(_coconut_data_fields_UnfoldlM[_coconut_typevar_M_0, _coconut_type
 
 
     @_coconut_tco  #43 (line in Coconut source)
-    def __mappend__(self, other: UnfoldlM[_coconut_typevar_M_0, T.Any]) -> UnfoldlM[_coconut_typevar_M_0, T.Any]:  #43 (line in Coconut source)
-        return _coconut_tail_call_of(self.__alt__)(other)  #43 (line in Coconut source)
+    def __mappend__(  #43 (line in Coconut source)
+        self,  #44 (line in Coconut source)
+        other: UnfoldlM[_coconut_typevar_M_0, T.Any]  #45 (line in Coconut source)
+        ) -> UnfoldlM[_coconut_typevar_M_0, T.Any]:  #46 (line in Coconut source)
+        return _coconut_tail_call_of(self.__alt__)(other)  #46 (line in Coconut source)
 
 
-    @staticmethod  #45 (line in Coconut source)
-    def __lift__(m: T.Any) -> UnfoldlM[T.Any, T.Any]:  #46 (line in Coconut source)
-        return UnfoldlM(lambda step, acc: (bind)(m, _coconut_partial(step, acc)))  #46 (line in Coconut source)
+    @staticmethod  #48 (line in Coconut source)
+    def __lift__(m: T.Any) -> UnfoldlM[T.Any, T.Any]:  #49 (line in Coconut source)
+        return UnfoldlM(  #49 (line in Coconut source)
+            lambda step, acc: (bind)(m, _coconut_partial(step, acc)))  #50 (line in Coconut source)
 
 # (an UnfoldlM Identity is Foldable, but which monad it's in can't be told from the type)
 
-    def __toList__(self) -> T.List[_coconut_typevar_A_0]:  #49 (line in Coconut source)
-        return ((list)((unfold)(lambda rest: (rest[0], rest[1]) if rest else None,  #51 (line in Coconut source)
-            runIdentity(  #49 (line in Coconut source)
-            (asTypeOf)(_run(self, lambda acc, x: Identity((x, acc)), ()), Identity(()))))))[_coconut.slice(None, None,  #50 (line in Coconut source)
-            -1)]  #51 (line in Coconut source)
+    def __toList__(self) -> T.List[_coconut_typevar_A_0]:  #54 (line in Coconut source)
+        return ((list)((unfold)(lambda rest: (rest[0], rest[1]) if rest else None,  #56 (line in Coconut source)
+            runIdentity(  #54 (line in Coconut source)
+            (asTypeOf)(_run(self, lambda acc, x: Identity((x, acc)), ()), Identity(()))))))[_coconut.slice(None, None,  #55 (line in Coconut source)
+            -1)]  #56 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #53 (line in Coconut source)
-        return "<UnfoldlM>"  #53 (line in Coconut source)
+    def __repr__(self) -> str:  #58 (line in Coconut source)
+        return "<UnfoldlM>"  #58 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #53 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #58 (line in Coconut source)
 
-@_coconut_tco  #56 (line in Coconut source)
-def _run(xs: T.Any, step: _coconut.typing.Callable[[T.Any, T.Any], T.Any], acc: T.Any) -> T.Any:  #56 (line in Coconut source)
-    return _coconut_tail_call_of(((asTypeOf)(xs, _nothing)).run)(step, acc)  #57 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #56 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def _run(xs: T.Any, step: _coconut.typing.Callable[[T.Any, T.Any], T.Any], acc: T.Any) -> T.Any:  #61 (line in Coconut source)
+    return _coconut_tail_call_of(((asTypeOf)(xs, _nothing)).run)(step, acc)  #62 (line in Coconut source)
 
 
-_nothing: UnfoldlM[T.Any, T.Any] = UnfoldlM.__empty__()  #60 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #61 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
-def null(xs: UnfoldlM[T.Any, T.Any]) -> T.Any:  #63 (line in Coconut source)
+_nothing: UnfoldlM[T.Any, T.Any] = UnfoldlM.__empty__()  #65 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #65 (line in Coconut source)
+
+
+@_coconut_tco  #68 (line in Coconut source)
+def null(xs: UnfoldlM[T.Any, T.Any]) -> T.Any:  #68 (line in Coconut source)
     """
     null :: Monad m => UnfoldlM m input -> m Bool
-    """  #66 (line in Coconut source)
-    return _coconut_tail_call_of(_run)(xs, lambda _, _x: pure(False), True)  #67 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return _coconut_tail_call_of(_run)(xs, lambda _, _x: pure(False), True)  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #68 (line in Coconut source)
 
 
-@_coconut_tco  #70 (line in Coconut source)
-def foldlM_(step: _coconut.typing.Callable[[T.Any, T.Any], T.Any], acc: T.Any, xs: UnfoldlM[T.Any, T.Any]) -> T.Any:  #70 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def foldlM_(  #75 (line in Coconut source)
+    step: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #76 (line in Coconut source)
+    acc: T.Any,  #77 (line in Coconut source)
+    xs: UnfoldlM[T.Any, T.Any]  #78 (line in Coconut source)
+    ) -> T.Any:  #79 (line in Coconut source)
     """
     foldlM' :: Monad m => (output -> input -> m output) -> output -> UnfoldlM m input -> m output
-    """  #73 (line in Coconut source)
-    return _coconut_tail_call_of(_run)(xs, step, acc)  #74 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of(_run)(xs, step, acc)  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlM_)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlM_)  #75 (line in Coconut source)
 
 
-@_coconut_tco  #77 (line in Coconut source)
-def mapM_(func: _coconut.typing.Callable[[T.Any], T.Any], xs: UnfoldlM[T.Any, T.Any]) -> T.Any:  #77 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def mapM_(func: _coconut.typing.Callable[[T.Any], T.Any], xs: UnfoldlM[T.Any, T.Any]) -> T.Any:  #86 (line in Coconut source)
     """
     mapM_ :: Monad m => (input -> m ()) -> UnfoldlM m input -> m ()
-    """  #80 (line in Coconut source)
-    return _coconut_tail_call_of(_run)(xs, lambda _, x: func(x), ())  #81 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call_of(_run)(xs, lambda _, x: func(x), ())  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapM_)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapM_)  #86 (line in Coconut source)
 
 
-@_coconut_tco  #84 (line in Coconut source)
-def forM_(xs: UnfoldlM[T.Any, T.Any], func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #84 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def forM_(xs: UnfoldlM[T.Any, T.Any], func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #93 (line in Coconut source)
     """
     forM_ :: Monad m => UnfoldlM m input -> (input -> m ()) -> m ()
-    """  #87 (line in Coconut source)
-    return _coconut_tail_call_of(mapM_)(func, xs)  #88 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    return _coconut_tail_call_of(mapM_)(func, xs)  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forM_)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forM_)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #91 (line in Coconut source)
-def fold(f: Fold[T.Any, T.Any], xs: UnfoldlM[T.Any, T.Any]) -> T.Any:  #91 (line in Coconut source)
+@_coconut_tco  #100 (line in Coconut source)
+def fold(f: Fold[T.Any, T.Any], xs: UnfoldlM[T.Any, T.Any]) -> T.Any:  #100 (line in Coconut source)
     """
     fold :: Fold input output -> UnfoldlM Identity input -> output
-    """  #94 (line in Coconut source)
-    return _coconut_tail_call_of(f.done)(runIdentity((asTypeOf)(_run(xs, lambda acc, x: Identity(f.step(acc, x)), f.begin), Identity(()))))  #95 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return _coconut_tail_call_of(f.done)(  #104 (line in Coconut source)
+        runIdentity(  #105 (line in Coconut source)
+            (asTypeOf)(  #107 (line in Coconut source)
+            _run(xs, lambda acc, x: Identity(f.step(acc, x)), f.begin),  #106 (line in Coconut source)
+            Identity(()))))  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #100 (line in Coconut source)
 
 
-@_coconut_tco  #98 (line in Coconut source)
-def foldM(f: FoldM[T.Any, T.Any], xs: UnfoldlM[T.Any, T.Any]) -> T.Any:  #98 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def foldM(f: FoldM[T.Any, T.Any], xs: UnfoldlM[T.Any, T.Any]) -> T.Any:  #112 (line in Coconut source)
     """
     foldM :: Monad m => FoldM m input output -> UnfoldlM m input -> m output
-    """  #101 (line in Coconut source)
-    return _coconut_tail_call_of((bind))((bind)(f.begin, _coconut_partial(_run, xs, f.step)), f.done)  #102 (line in Coconut source)
+    """  #115 (line in Coconut source)
+    return _coconut_tail_call_of((bind))((bind)(f.begin, _coconut_partial(_run, xs, f.step)), f.done)  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM)  #112 (line in Coconut source)
 
 
-def mapFoldMInput(func: _coconut.typing.Callable[[T.Any], T.Any], xs: UnfoldlM[T.Any, T.Any]) -> UnfoldlM[T.Any, T.Any]:  #105 (line in Coconut source)
+def mapFoldMInput(  #119 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any], T.Any],  #120 (line in Coconut source)
+    xs: UnfoldlM[T.Any, T.Any]  #121 (line in Coconut source)
+    ) -> UnfoldlM[T.Any, T.Any]:  #122 (line in Coconut source)
     """
     mapFoldMInput :: Monad m => (forall x. FoldM m b x -> FoldM m a x) -> UnfoldlM m a -> UnfoldlM m b
-    """  #108 (line in Coconut source)
-    return UnfoldlM(lambda step, acc: foldM(func(FoldM(step, pure(acc), pure)), xs))  #109 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return UnfoldlM(lambda step, acc: foldM(func(FoldM(step, pure(acc), pure)), xs))  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapFoldMInput)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapFoldMInput)  #119 (line in Coconut source)
 
 
-def foldable(xs: T.Any) -> UnfoldlM[T.Any, T.Any]:  #112 (line in Coconut source)
+def foldable(xs: T.Any) -> UnfoldlM[T.Any, T.Any]:  #129 (line in Coconut source)
     """
     foldable :: (Monad m, Foldable foldable) => foldable a -> UnfoldlM m a
-    """  #115 (line in Coconut source)
-    return UnfoldlM(lambda step, acc: _foldlM(step, acc, xs))  #116 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return UnfoldlM(lambda step, acc: _foldlM(step, acc, xs))  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldable)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldable)  #129 (line in Coconut source)
 
 
-def foldlRunner(run: T.Any) -> UnfoldlM[T.Any, T.Any]:  #119 (line in Coconut source)
+def foldlRunner(run: T.Any) -> UnfoldlM[T.Any, T.Any]:  #136 (line in Coconut source)
     """
     foldlRunner :: Monad m => (forall x. (x -> a -> x) -> x -> x) -> UnfoldlM m a
-    """  #122 (line in Coconut source)
-    return UnfoldlM(lambda step, acc: run(lambda m, x: (bind)(m, _coconut_complex_partial(step, {1: x}, 2, ())), pure(acc)))  #123 (line in Coconut source)
+    """  #139 (line in Coconut source)
+    return UnfoldlM(lambda step, acc: run(lambda m, x: (bind)(m, _coconut_complex_partial(step, {1: x}, 2, ())), pure(acc)))  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlRunner)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlRunner)  #136 (line in Coconut source)
 
 
-def foldrRunner(run: T.Any) -> UnfoldlM[T.Any, T.Any]:  #126 (line in Coconut source)
+def foldrRunner(run: T.Any) -> UnfoldlM[T.Any, T.Any]:  #143 (line in Coconut source)
     """
     foldrRunner :: Monad m => (forall x. (a -> x -> x) -> x -> x) -> UnfoldlM m a
-    """  #129 (line in Coconut source)
-    return UnfoldlM(lambda step, acc: run(lambda x, cont: (lambda acc_: (bind)(step(acc_, x), cont)), pure)(acc))  #130 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return UnfoldlM(  #147 (line in Coconut source)
+        lambda step, acc: run(lambda x, cont: (lambda acc_: (bind)(step(acc_, x), cont)), pure)(acc))  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrRunner)  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrRunner)  #143 (line in Coconut source)
 
 
-def filter(pred: _coconut.typing.Callable[[T.Any], T.Any], xs: UnfoldlM[T.Any, T.Any]) -> UnfoldlM[T.Any, T.Any]:  #133 (line in Coconut source)
+def filter(pred: _coconut.typing.Callable[[T.Any], T.Any], xs: UnfoldlM[T.Any, T.Any]) -> UnfoldlM[T.Any, T.Any]:  #152 (line in Coconut source)
     """
     filter :: Monad m => (a -> m Bool) -> UnfoldlM m a -> UnfoldlM m a
-    """  #136 (line in Coconut source)
-    return UnfoldlM(lambda step, acc: (  #137 (line in Coconut source)
-        _run(xs, lambda acc_, x: (bind)(pred(x), (lambda b: step(acc_, x) if b else pure(acc_))), acc)))  #138 (line in Coconut source)
+    """  #155 (line in Coconut source)
+    return UnfoldlM(lambda step, acc: (  #156 (line in Coconut source)
+        _run(  #157 (line in Coconut source)
+            xs,  #158 (line in Coconut source)
+            lambda acc_, x: (bind)(pred(x), (lambda b: step(acc_, x) if b else pure(acc_))),  #159 (line in Coconut source)
+            acc)))  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter)  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter)  #152 (line in Coconut source)
 
 
-@_coconut_tco  #142 (line in Coconut source)
-def intsInRange(start: int, end: int) -> UnfoldlM[T.Any, int]:  #142 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def intsInRange(start: int, end: int) -> UnfoldlM[T.Any, int]:  #165 (line in Coconut source)
     """
     intsInRange :: Monad m => Int -> Int -> UnfoldlM m Int
     -- from start to end, which is included
-    """  #146 (line in Coconut source)
-    return _coconut_tail_call_of(foldable)(range(start, end + 1))  #147 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    return _coconut_tail_call_of(foldable)(range(start, end + 1))  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intsInRange)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intsInRange)  #165 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #150 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #173 (line in Coconut source)
 
-def tVarValue(tvar: TVar[_coconut_typevar_A_1]) -> UnfoldlM[T.Any, _coconut_typevar_A_1]:  #150 (line in Coconut source)
+def tVarValue(tvar: TVar[_coconut_typevar_A_1]) -> UnfoldlM[T.Any, _coconut_typevar_A_1]:  #173 (line in Coconut source)
     """
     tVarValue :: TVar a -> UnfoldlM STM a
-    """  #153 (line in Coconut source)
-    return UnfoldlM(lambda step, acc: (bind)(readTVar(tvar), _coconut_partial(step, acc)))  #154 (line in Coconut source)
+    """  #176 (line in Coconut source)
+    return UnfoldlM(lambda step, acc: (bind)(readTVar(tvar), _coconut_partial(step, acc)))  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tVarValue)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tVarValue)  #173 (line in Coconut source)
 
 
-def hoist(there: _coconut.typing.Callable[[T.Any], T.Any], back: _coconut.typing.Callable[[T.Any], T.Any], xs: UnfoldlM[T.Any, T.Any]) -> UnfoldlM[T.Any, T.Any]:  #157 (line in Coconut source)
+def hoist(  #180 (line in Coconut source)
+    there: _coconut.typing.Callable[[T.Any], T.Any],  #181 (line in Coconut source)
+    back: _coconut.typing.Callable[[T.Any], T.Any],  #182 (line in Coconut source)
+    xs: UnfoldlM[T.Any, T.Any]  #183 (line in Coconut source)
+    ) -> UnfoldlM[T.Any, T.Any]:  #184 (line in Coconut source)
     """
     hoist :: (forall a. m a -> n a) -> (forall a. n a -> m a) -> UnfoldlM m a -> UnfoldlM n a
-    """  #160 (line in Coconut source)
-    return UnfoldlM(lambda step, acc: there(_run(xs, lambda acc_, x: back(step(acc_, x)), acc)))  #161 (line in Coconut source)
+    """  #187 (line in Coconut source)
+    return UnfoldlM(lambda step, acc: there(_run(xs, lambda acc_, x: back(step(acc_, x)), acc)))  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoist)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoist)  #180 (line in Coconut source)
 
 
-@_coconut_tco  #164 (line in Coconut source)
-def byteStringBytes(b: bytes) -> UnfoldlM[T.Any, int]:  #164 (line in Coconut source)
+@_coconut_tco  #191 (line in Coconut source)
+def byteStringBytes(b: bytes) -> UnfoldlM[T.Any, int]:  #191 (line in Coconut source)
     """
     byteStringBytes :: ByteString -> UnfoldlM IO Word8
-    """  #167 (line in Coconut source)
-    return _coconut_tail_call_of(foldable)(list(b))  #168 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of(foldable)(list(b))  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(byteStringBytes)  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(byteStringBytes)  #191 (line in Coconut source)
 
 
-__all__ = [  #171 (line in Coconut source)
-    "foldlM_",  #172 (line in Coconut source)
-    "UnfoldlM",  #173 (line in Coconut source)
-    "null",  #174 (line in Coconut source)
-    "mapM_",  #175 (line in Coconut source)
-    "forM_",  #176 (line in Coconut source)
-    "fold",  #177 (line in Coconut source)
-    "foldM",  #178 (line in Coconut source)
-    "mapFoldMInput",  #179 (line in Coconut source)
-    "foldable",  #180 (line in Coconut source)
-    "foldlRunner",  #181 (line in Coconut source)
-    "foldrRunner",  #182 (line in Coconut source)
-    "filter",  #183 (line in Coconut source)
-    "intsInRange",  #184 (line in Coconut source)
-    "tVarValue",  #185 (line in Coconut source)
-    "hoist",  #186 (line in Coconut source)
-    "byteStringBytes"]  #187 (line in Coconut source)
+__all__ = [  #198 (line in Coconut source)
+    "foldlM_",  #199 (line in Coconut source)
+    "UnfoldlM",  #200 (line in Coconut source)
+    "null",  #201 (line in Coconut source)
+    "mapM_",  #202 (line in Coconut source)
+    "forM_",  #203 (line in Coconut source)
+    "fold",  #204 (line in Coconut source)
+    "foldM",  #205 (line in Coconut source)
+    "mapFoldMInput",  #206 (line in Coconut source)
+    "foldable",  #207 (line in Coconut source)
+    "foldlRunner",  #208 (line in Coconut source)
+    "foldrRunner",  #209 (line in Coconut source)
+    "filter",  #210 (line in Coconut source)
+    "intsInRange",  #211 (line in Coconut source)
+    "tVarValue",  #212 (line in Coconut source)
+    "hoist",  #213 (line in Coconut source)
+    "byteStringBytes"]  #214 (line in Coconut source)

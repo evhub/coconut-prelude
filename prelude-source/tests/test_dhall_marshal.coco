@@ -96,9 +96,17 @@ def expr(text: str) -> Expr = denote(throws(exprFromText("(input)", text)))
     (NonEmpty[int], "[ 1, 2 ]", NonEmpty(1, [2])),
     (Color, "< RED | BLUE >.BLUE", Color.BLUE),
     (Server, '{ host = "a", port = 80, tags = [ "x" ] }', Server("a", 80, ["x"])),
-    (Shape, "< Circle : { radius : Double } | Dot | Square : { side : Double } >.Dot", Dot()),
+    (
+        Shape,
+        "< Circle : { radius : Double } | Dot | Square : { side : Double } >.Dot",
+        Dot(),
+    ),
     (datetime.date, "2020-01-02", datetime.date(2020, 1, 2)),
-    (datetime.datetime, "2020-01-02T03:04:05.25", datetime.datetime(2020, 1, 2, 3, 4, 5, 250000)),
+    (
+        datetime.datetime,
+        "2020-01-02T03:04:05.25",
+        datetime.datetime(2020, 1, 2, 3, 4, 5, 250000),
+    ),
 ])
 def test_input(tp: T.Any, text: str, expected: T.Any) -> None:
     assert read(tp, text) == expected
@@ -137,23 +145,35 @@ def test_input_errors(tp: T.Any, text: str, error: T.Any) -> None:
 
 def test_input_file_and_settings(tmp_path) -> None:
     (tmp_path / "port.dhall").write_text("80")
-    (tmp_path / "server.dhall").write_text('{ host = "a", port = ./port.dhall, tags = [] : List Text }')
+    (tmp_path / "server.dhall").write_text(
+        '{ host = "a", port = ./port.dhall, tags = [] : List Text }'
+    )
     assert unIO(inputFile(Server, str(tmp_path / "server.dhall"))) == Server("a", 80, [])
-    settings = defaultInputSettings._replace(rootDirectory=str(tmp_path), substitutions={"Port": expr("Natural")})
+    settings = defaultInputSettings._replace(
+        rootDirectory=str(tmp_path), substitutions={"Port": expr("Natural")}
+    )
     assert unIO(inputWithSettings(settings, int, "./port.dhall : Port")) == 80
     assert (
-        raised(() => unIO(inputWithSettings(settings._replace(imports=False), int, "./port.dhall")))
+        raised(
+            () => unIO(
+                inputWithSettings(settings._replace(imports=False), int, "./port.dhall")
+            )
+        )
         `isinstance` MissingImports
     )
     assert unIO(inputExpr("1 + 1")) == expr("2")
 
 
 def test_decoders() -> None:
-    server = record(liftA2((h, p) => (h, p), field("host", strictText), field("port", natural)))
+    server = record(
+        liftA2((h, p) => (h, p), field("host", strictText), field("port", natural))
+    )
     assert read(server, '{ host = "x", port = 1 }') == ("x", 1)
     named = union_(constructor("Name", strictText) `mappend` constructor("Nobody", unit))  # type: ignore
     assert read(named, '< Name : Text | Nobody >.Name "x"') == "x"
-    assert read(D.list_(D.maybe_(D.bool_)), "[ Some True, None Bool ]") == [Just(True), nothing]
+    assert read(D.list_(D.maybe_(D.bool_)), "[ Some True, None Bool ]") == [
+        Just(True), nothing
+    ]
     assert rawInput(auto(int), expr("1 + 1")) == 2
 
 
@@ -168,7 +188,10 @@ def test_decoders() -> None:
     (Rose, Rose(1, [Rose(2, [])])),
     (T.Mapping[str, Maybe[Natural]], {"a": Just(Natural(1)), "b": nothing}),
     (Color, Color.RED),
-    (datetime.datetime, datetime.datetime(2020, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc)),
+    (
+        datetime.datetime,
+        datetime.datetime(2020, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc),
+    ),
     (Either[int, str], Right("a")),
     (T.Tuple[int, ...], (1, 2)),
     (T.FrozenSet[str], frozenset(["a"])),
@@ -181,7 +204,10 @@ def test_round_trip(tp: T.Any, x: T.Any) -> None:
 
 
 def test_to_dhall() -> None:
-    assert \pretty(toDhall(Server, Server("h", 1, ["a"]))) == '{ host = "h", port = +1, tags = [ "a" ] }'
+    assert (
+        \pretty(toDhall(Server, Server("h", 1, ["a"])))
+        == '{ host = "h", port = +1, tags = [ "a" ] }'
+    )
     assert \pretty(toDhall(Color, Color.RED)) == "< RED | BLUE >.RED"
 
 
@@ -189,17 +215,26 @@ def test_encoders() -> None:
     server = recordEncoder(encodeField(str, "host") >*< encodeField(Natural, "port"))
     assert \pretty(server.embed(("a", 1))) == '{ host = "a", port = 1 }'
     assert \pretty(server.declared) == "{ host : Text, port : Natural }"
-    named = unionEncoder(encodeConstructor(str, "Name") >|< encodeConstructor(T.Tuple[()], "Nobody"))
+    named = unionEncoder(
+        encodeConstructor(str, "Name") >|< encodeConstructor(T.Tuple[()], "Nobody")
+    )
     assert \pretty(named.embed(Left("a"))) == '< Name : Text | Nobody >.Name "a"'
     assert \pretty(named.embed(Right(()))) == "< Name : Text | Nobody >.Nobody"
 
 
 def test_options() -> None:
-    options = D.defaultInterpretOptions._replace(fieldModifier=(name => "server_" + name))
-    assert \pretty(genericToDhallWith(options, Server).embed(Server("h", 1, ["a"]))).startswith("{ server_host =")
+    options = D.defaultInterpretOptions._replace(
+        fieldModifier=(name => "server_" + name)
+    )
+    assert \pretty(
+        genericToDhallWith(options, Server).embed(Server("h", 1, ["a"]))
+    ).startswith("{ server_host =")
     assert (
         unIO(
-            input_(D.genericAutoWith(options, Server), '{ server_host = "h", server_port = 1, server_tags = [ "a" ] }')
+            input_(
+                D.genericAutoWith(options, Server),
+                '{ server_host = "h", server_port = 1, server_tags = [ "a" ] }',
+            )
         )
         == Server("h", 1, ["a"])
     )
@@ -233,41 +268,75 @@ def test_to_json(text: str, expected: str) -> None:
 
 def test_to_json_options() -> None:
     assert raised(() => unIO(J.codeToValue("Natural"))) `isinstance` J.CompileError
-    assert "λ(x : Bool) → x" in str(raised(() => unIO(J.codeToValue(r"\(x : Bool) -> x"))))
+    assert "λ(x : Bool) → x" in str(
+        raised(() => unIO(J.codeToValue(r"\(x : Bool) -> x")))
+    )
     assert raised(() => unIO(J.codeToValue("Infinity"))) `isinstance` J.CompileError
     assert unIO(J.codeToValue("[ NaN, -Infinity ]", mode=J.ApproximateWithinJSON())) == value(
         "[null, -1.7976931348623157e308]"
     )
-    assert unIO(J.codeToValue("toMap { a = 1 }", J.NoConversion())) == value('[{"mapKey": "a", "mapValue": 1}]')
+    assert unIO(J.codeToValue("toMap { a = 1 }", J.NoConversion())) == value(
+        '[{"mapKey": "a", "mapValue": 1}]'
+    )
     assert J.omitNull(value('{"a": null, "b": {}}')) == value('{"b": {}}')
     assert J.omitEmpty(value('{"a": null, "b": {"c": [[]]}}')) == Null()
 
 
 @pytest.mark.parametrize("schema, text, expected", [
-    ("{ a : Natural, b : Optional Bool }", '{"a": 1, "c": 2}', "{ a = 1, b = None Bool }"),
-    ("{ a : Double, b : List Integer }", '{"a": 1, "b": [-1]}', "{ a = 1.0, b = [ -1 ] }"),
+    (
+        "{ a : Natural, b : Optional Bool }",
+        '{"a": 1, "c": 2}',
+        "{ a = 1, b = None Bool }",
+    ),
+    (
+        "{ a : Double, b : List Integer }",
+        '{"a": 1, "b": [-1]}',
+        "{ a = 1.0, b = [ -1 ] }",
+    ),
     ("List { mapKey : Text, mapValue : Natural }", '{"x": 1}', "toMap { x = 1 }"),
     ("{ x : Natural }", '[{"key": "x", "value": 1}]', "{ x = 1 }"),
     ("< A : Natural | B : Text >", '"x"', '< A : Natural | B : Text >.B "x"'),
     ("< Off | On >", '"Off"', "< Off | On >.Off"),
 ])
 def test_from_json(schema: str, text: str, expected: str) -> None:
-    assert \pretty(throws(F.dhallFromJSON(expr(schema), value(text)))) == \pretty(expr(expected))
+    assert \pretty(throws(F.dhallFromJSON(expr(schema), value(text)))) == \pretty(
+        expr(expected)
+    )
 
 
 def test_from_json_options() -> None:
-    def failure(schema: str, text: str, conversion: F.Conversion = F.defaultConversion) -> str =
+    def failure(
+        schema: str,
+        text: str,
+        conversion: F.Conversion = F.defaultConversion,
+    ) -> str =
         str(F.dhallFromJSON(expr(schema), value(text), conversion).x)
 
     assert "$.a[1]" in failure("{ a : List Natural }", '{"a": [1, "x"]}')
     assert "Key b" in failure("{ b : Natural }", "{}")
     assert "Key(s) c" in failure("{}", '{"c": 1}', F.Conversion(strictRecs=True))
-    assert "More than one" in failure("< A : Natural | B : Integer >", "1", F.Conversion(unions=F.UStrict()))
+    assert "More than one" in failure(
+        "< A : Natural | B : Integer >", "1", F.Conversion(unions=F.UStrict())
+    )
     assert "UNone" in failure("< A : Natural >", "1", F.Conversion(unions=F.UNone()))
-    assert "noKeyValArr" in failure("{ x : Natural }", "[]", F.Conversion(noKeyValArr=True))
-    assert "noKeyValMap" in failure("List { mapKey : Text, mapValue : Natural }", "{}", F.Conversion(noKeyValMap=True))
+    assert "noKeyValArr" in failure(
+        "{ x : Natural }", "[]", F.Conversion(noKeyValArr=True)
+    )
+    assert "noKeyValMap" in failure(
+        "List { mapKey : Text, mapValue : Natural }",
+        "{}",
+        F.Conversion(noKeyValMap=True),
+    )
     assert (
-        \pretty(throws(F.dhallFromJSON(expr("{ a : List Bool }"), value("{}"), F.Conversion(omissibleLists=True))))
+        \pretty(
+            throws(
+                F.dhallFromJSON(
+                    expr("{ a : List Bool }"),
+                    value("{}"),
+                    F.Conversion(omissibleLists=True),
+                )
+            )
+        )
         == "{ a = [] : List Bool }"
     )
 
@@ -293,7 +362,13 @@ def test_infer_arbitrary() -> None:
 
 
 def test_yaml() -> None:
-    assert unIO(dhallToYaml('{ name = "x", ports = [ 80, 443 ] }')) == b"name: x\nports:\n- 80\n- 443\n"
-    assert unIO(dhallToYaml('[ "a", "b" ]', Options(documents=True, quoted=True))) == b'---\n"a"\n---\n"b"\n'
+    assert (
+        unIO(dhallToYaml('{ name = "x", ports = [ 80, 443 ] }'))
+        == b"name: x\nports:\n- 80\n- 443\n"
+    )
+    assert (
+        unIO(dhallToYaml('[ "a", "b" ]', Options(documents=True, quoted=True)))
+        == b'---\n"a"\n---\n"b"\n'
+    )
     assert \pretty(throws(dhallFromYaml(expr("{ a : Natural }"), "a: 1"))) == "{ a = 1 }"
     assert dhallFromYaml(expr("{ a : Natural }"), "a: [") `isinstance` Left

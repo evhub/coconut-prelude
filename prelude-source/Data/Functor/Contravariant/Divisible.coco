@@ -92,7 +92,10 @@ case def _conquer_like:
 
 case def _lose_like:
     type(example: T.Any, func: T.Any -> T.Any) -> T.Any
-    case(example, func if example `defines` "__lose__") = method(example, "__lose__")(func)
+    case(
+        example,
+        func if example `defines` "__lose__"
+    ) = method(example, "__lose__")(func)
     case(Predicate(_), func) = Predicate(func ..> absurd)
     case(Comparison(_), func) = Comparison((x, y) => absurd(func(x)))
     case(Equivalence(_), func) = Equivalence((x, y) => absurd(func(x)))
@@ -172,8 +175,12 @@ case def _choose:
     type(func: T.Any -> Either, x: T.Any, y: T.Any) -> T.Any
     case(func, x, y if x `defines` "__choose__") = method(x, "__choose__")(func, y)
     case(func, Predicate(p), Predicate(q)) = Predicate(func ..> either$(p, q))
-    case(func, Comparison(p), Comparison(q)) = Comparison((x, y) => _compare_choices(p, q, func(x), func(y)))
-    case(func, Equivalence(p), Equivalence(q)) = Equivalence((x, y) => _same_choices(p, q, func(x), func(y)))
+    case(func, Comparison(p), Comparison(q)) = Comparison(
+        (x, y) => _compare_choices(p, q, func(x), func(y))
+    )
+    case(func, Equivalence(p), Equivalence(q)) = Equivalence(
+        (x, y) => _same_choices(p, q, func(x), func(y))
+    )
     case(func, Op(p), Op(q)) = Op(func ..> either$(p, q))
     case(_, Proxy(_) as proxy, _) = proxy
     case(func, x, y) = _within(choose$(func), "Decidable", x, y)
@@ -181,7 +188,12 @@ case def _choose:
 
 case def _compare_choices:
     """Every Left is less than every Right."""
-    type(p: (T.Any, T.Any) -> T.Any, q: (T.Any, T.Any) -> T.Any, x: Either, y: Either) -> T.Any
+    type(
+        p: (T.Any, T.Any) -> T.Any,
+        q: (T.Any, T.Any) -> T.Any,
+        x: Either,
+        y: Either,
+    ) -> T.Any
     case(p, _, Left(a), Left(b)) = p(a, b)
     case(_, q, Right(a), Right(b)) = q(a, b)
     case(_, _, Left(_), _) = LT()
@@ -189,7 +201,12 @@ case def _compare_choices:
 
 
 case def _same_choices:
-    type(p: (T.Any, T.Any) -> bool, q: (T.Any, T.Any) -> bool, x: Either, y: Either) -> bool
+    type(
+        p: (T.Any, T.Any) -> bool,
+        q: (T.Any, T.Any) -> bool,
+        x: Either,
+        y: Either,
+    ) -> bool
     case(p, _, Left(a), Left(b)) = p(a, b)
     case(_, q, Right(a), Right(b)) = q(a, b)
     case(_, _, _, _) = False

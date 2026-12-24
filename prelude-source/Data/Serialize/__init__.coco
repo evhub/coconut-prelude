@@ -89,7 +89,9 @@ def expect(x: T.Any, tp: T.Any = None) -> Get[T.Any] =
     expect :: (Eq a, Serialize a) => a -> Get a
     -- decodes a tp (by default, x's type), and fails if it isn't x
     """
-    get(type(x) if tp is None else tp).__bind__(y => Get.__pure__(x) if x == y else Get.__fail__("mzero"))
+    get(type(x) if tp is None else tp).__bind__(
+        y => Get.__pure__(x) if x == y else Get.__fail__("mzero")
+    )
 
 
 __all__ = [

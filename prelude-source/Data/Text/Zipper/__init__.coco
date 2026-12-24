@@ -34,7 +34,9 @@ def textZipper(lines: str$[], limit: Maybe[int]) -> TextZipper:
     everything = list(lines)
     first, rest = (everything[0], everything[1:]) if everything else ("", [])
     return reduce(
-        (tz, line) => _insert(line, breakLine(tz)), rest, _insert(first, TextZipper("", "", (), (), limit))
+        (tz, line) => _insert(line, breakLine(tz)),
+        rest,
+        _insert(first, TextZipper("", "", (), (), limit)),
     )
 
 
@@ -81,7 +83,11 @@ def getLineLimit(tz: TextZipper) -> Maybe[int] =
 
 def _at(row: int, column: int, lines: T.List[str], tz: TextZipper) -> TextZipper =
     TextZipper(
-        lines[row][:column], lines[row][column:], tuple(lines[:row]), tuple(lines[row + 1 :]), tz.lineLimit
+        lines[row][:column],
+        lines[row][column:],
+        tuple(lines[:row]),
+        tuple(lines[row + 1 :]),
+        tz.lineLimit,
     )
 
 
@@ -108,7 +114,12 @@ def moveRight(tz: TextZipper) -> TextZipper:
 def moveLeft(tz: TextZipper) -> TextZipper:
     """moveLeft :: Monoid a => TextZipper a -> TextZipper a"""
     row, column = cursorPosition(tz)
-    return moveCursor((row, column - 1) if tz.toLeft else (row - 1, len(tz.above[-1]) if tz.above else 0), tz)
+    return moveCursor(
+        (row, column - 1) if tz.toLeft else (
+            row - 1, len(tz.above[-1]) if tz.above else 0
+        ),
+        tz,
+    )
 
 
 def moveUp(tz: TextZipper) -> TextZipper =
@@ -177,7 +188,9 @@ def insertChar(c: str, tz: TextZipper) -> TextZipper =
 def insertMany(text: str, tz: TextZipper) -> TextZipper:
     """insertMany :: Monoid a => a -> TextZipper a -> TextZipper a"""
     first, *rest = text.split("\n")
-    return reduce((so_far, line) => _insert(line, breakLine(so_far)), rest, _insert(first, tz))
+    return reduce(
+        (so_far, line) => _insert(line, breakLine(so_far)), rest, _insert(first, tz)
+    )
 
 
 def breakLine(tz: TextZipper) -> TextZipper =

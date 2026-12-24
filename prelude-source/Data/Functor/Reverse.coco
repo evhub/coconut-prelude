@@ -24,7 +24,9 @@ data Reverse(getReverse) from Wrapper, Monadic[T.Any]:
     @classmethod
     def __pure__(cls, x: T.Any) -> Reverse = Reverse(pure(x))
 
-    def __ap__(self, other: Reverse) -> Reverse = Reverse(ap(self.getReverse, other.getReverse))
+    def __ap__(self, other: Reverse) -> Reverse = Reverse(
+        ap(self.getReverse, other.getReverse)
+    )
 
     def __bind__(self, func: T.Any) -> Reverse =
         Reverse(self.getReverse `bind` (x => (func(x) `asTypeOf` self).getReverse))
@@ -32,13 +34,21 @@ data Reverse(getReverse) from Wrapper, Monadic[T.Any]:
     @staticmethod
     def __empty__() -> Reverse = Reverse(empty)
 
-    def __alt__(self, other: Reverse) -> Reverse = Reverse(alt(self.getReverse, other.getReverse))
+    def __alt__(self, other: Reverse) -> Reverse = Reverse(
+        alt(self.getReverse, other.getReverse)
+    )
 
     def __toList__(self) -> T.Any$[] = list(toList(self.getReverse))[::-1]
 
     def __traverse__(self, func: T.Any) -> T.Any =
         # (traversing nothing is a pure that isn't known to be a Backwards yet)
-        fmap(Reverse, forwards(traverse(Backwards .. func, self.getReverse) `asTypeOf` Backwards(pure(()))))
+        fmap(
+            Reverse,
+            forwards(
+                traverse(Backwards .. func, self.getReverse)
+                `asTypeOf` Backwards(pure(()))
+            ),
+        )
 
 
 getReverse = .getReverse

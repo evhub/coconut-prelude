@@ -10,7 +10,14 @@ This module is meant to be imported qualified, apart from hmac and HMAC.
 
 import typing as T
 
-from prelude.Crypto.Hash import Digest, hashFinalize, hashInitWith, hashUpdate, hashUpdates, hashWith
+from prelude.Crypto.Hash import (
+    Digest,
+    hashFinalize,
+    hashInitWith,
+    hashUpdate,
+    hashUpdates,
+    hashWith,
+)
 from prelude.Crypto.Hash.Algorithms import HashAlgorithm, hashBlockSize
 from prelude.Data.ByteArray import ByteArrayAccess, constEq, convert, xor
 import prelude.Crypto.Hash as _Hash
@@ -22,7 +29,9 @@ data HMAC(hmacGetDigest: Digest):
     """
 
     def __eq__(self, other: object) -> bool =
-        other `isinstance` HMAC and constEq(self.hmacGetDigest, T.cast(HMAC, other).hmacGetDigest)
+        other `isinstance` HMAC and constEq(
+            self.hmacGetDigest, T.cast(HMAC, other).hmacGetDigest
+        )
 
     def __ne__(self, other: object) -> bool = not self == other
 
@@ -55,7 +64,11 @@ def hmac(alg: HashAlgorithm, key: ByteArrayAccess, message: ByteArrayAccess) -> 
     finalize(update(initialize(alg, key), message))
 
 
-def hmacLazy(alg: HashAlgorithm, key: ByteArrayAccess, chunks: ByteArrayAccess$[]) -> HMAC =
+def hmacLazy(
+    alg: HashAlgorithm,
+    key: ByteArrayAccess,
+    chunks: ByteArrayAccess$[],
+) -> HMAC =
     """
     hmacLazy :: (ByteArrayAccess key, HashAlgorithm a) => key -> Lazy.ByteString -> HMAC a
     -- of a message in chunks, one at a time
@@ -69,7 +82,9 @@ def initialize(alg: HashAlgorithm, key: ByteArrayAccess) -> Context =
     """
     Context(start(0x5c), start(0x36)) where:
         fitted = _fit_key(alg, convert(key))
-        start = def (pad: int) => hashUpdate(hashInitWith(alg), xor(fitted, bytes([pad]) * len(fitted)))
+        start = def (pad: int) => hashUpdate(
+            hashInitWith(alg), xor(fitted, bytes([pad]) * len(fitted))
+        )
 
 
 def update(ctx: Context, b: ByteArrayAccess) -> Context =

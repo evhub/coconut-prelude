@@ -9,7 +9,13 @@ from prelude.base.types import Just, Maybe, Unit, nothing
 from prelude.Control.Exception import bracket, mask, onException
 from prelude.Control.Monad.Trans.Reader import runReaderT
 from prelude.Control.Monad.Trans.Resource import runResourceT
-from prelude.Data.Pool import Pool, defaultPoolConfig, destroyAllResources, newPool, withResource
+from prelude.Data.Pool import (
+    Pool,
+    defaultPoolConfig,
+    destroyAllResources,
+    newPool,
+    withResource,
+)
 from prelude.Database.Persist.Sql.Raw import withBackend
 from prelude.Database.Persist.SqlBackend import IsolationLevel, SqlBackend, SqlPersistT
 
@@ -17,9 +23,14 @@ from prelude.Database.Persist.SqlBackend import IsolationLevel, SqlBackend, SqlP
 type ConnectionPool = Pool[SqlBackend]
 
 
-def _run_in[A](level: Maybe[IsolationLevel], action: SqlPersistT[A], conn: SqlBackend) -> IO[A] =
+def _run_in[A](
+    level: Maybe[IsolationLevel],
+    action: SqlPersistT[A],
+    conn: SqlBackend,
+) -> IO[A] =
     mask(restore => (
-        conn.connBegin(level) `seqM` onException(restore(_unwrapped(action, conn)), conn.connRollback)
+        conn.connBegin(level)
+        `seqM` onException(restore(_unwrapped(action, conn)), conn.connRollback)
     ).__bind__(result => onException(conn.connCommit, conn.connRollback).__fmap__(const(result))))
 
 
@@ -34,7 +45,11 @@ def runSqlConn[A](action: SqlPersistT[A], conn: SqlBackend) -> IO[A] =
     _run_in(nothing, action, conn)
 
 
-def runSqlConnWithIsolation[A](action: SqlPersistT[A], conn: SqlBackend, level: IsolationLevel) -> IO[A] =
+def runSqlConnWithIsolation[A](
+    action: SqlPersistT[A],
+    conn: SqlBackend,
+    level: IsolationLevel,
+) -> IO[A] =
     """
     runSqlConnWithIsolation :: MonadUnliftIO m => ReaderT SqlBackend m a -> SqlBackend -> IsolationLevel -> m a
     """
@@ -49,7 +64,11 @@ def runSqlPool[A](action: SqlPersistT[A], pool: ConnectionPool) -> IO[A] =
     withResource(pool, runSqlConn$(action))
 
 
-def runSqlPoolWithIsolation[A](action: SqlPersistT[A], pool: ConnectionPool, level: IsolationLevel) -> IO[A] =
+def runSqlPoolWithIsolation[A](
+    action: SqlPersistT[A],
+    pool: ConnectionPool,
+    level: IsolationLevel,
+) -> IO[A] =
     """
     runSqlPoolWithIsolation :: MonadUnliftIO m => ReaderT SqlBackend m a -> Pool SqlBackend -> IsolationLevel -> m a
     """
@@ -87,7 +106,11 @@ def createSqlPool(open_: IO[SqlBackend], size: int) -> IO[ConnectionPool] =
     newPool(defaultPoolConfig(open_, .connClose, 600, size))
 
 
-def withSqlPool[A](open_: IO[SqlBackend], size: int, use: ConnectionPool -> IO[A]) -> IO[A] =
+def withSqlPool[A](
+    open_: IO[SqlBackend],
+    size: int,
+    use: ConnectionPool -> IO[A],
+) -> IO[A] =
     """
     withSqlPool :: MonadUnliftIO m => (LogFunc -> IO SqlBackend) -> Int -> (Pool SqlBackend -> m a) -> m a
     """

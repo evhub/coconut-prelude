@@ -6,11 +6,28 @@ the history, and add appends to it.
 
 import typing as T
 
-from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asActionOf, mappend, mempty, empty, alt, Pure
+from prelude.base.classes import (
+    \fmap,
+    Monadic,
+    pure,
+    bind,
+    liftIO,
+    asActionOf,
+    mappend,
+    mempty,
+    empty,
+    alt,
+    Pure,
+)
 from prelude.base.trampoline import Bind
 from prelude.base.types import Maybe, Just, Unit
 from prelude.Data.Functor.Identity import Identity, runIdentity
-from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_catch, _lift_listen, _lift_pass
+from prelude.Control.Monad.Trans.Control import (
+    _lift_callCC,
+    _lift_catch,
+    _lift_listen,
+    _lift_pass,
+)
 
 
 data AccumT[W, M, A](action: T.Any) from Monadic[A]:
@@ -24,9 +41,14 @@ data AccumT[W, M, A](action: T.Any) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> AccumT[T.Any, T.Any, B] = AccumT(_ => pure((x, mempty)))
 
-    def __fmap__[B](self, func: A -> B) -> AccumT[W, M, B] = self.__bind__(a => AccumT.__pure__(func(a)))
+    def __fmap__[B](self, func: A -> B) -> AccumT[W, M, B] = self.__bind__(
+        a => AccumT.__pure__(func(a))
+    )
 
-    def __bind__[B](self, func: A -> AccumT[W, M, B]) -> AccumT[W, M, B] = AccumT(Bind(self, func))
+    def __bind__[B](
+        self,
+        func: A -> AccumT[W, M, B],
+    ) -> AccumT[W, M, B] = AccumT(Bind(self, func))
 
     @staticmethod
     def __fail__(msg: str) -> AccumT =

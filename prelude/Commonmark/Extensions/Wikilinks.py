@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaf523bac
+# __coconut_hash__ = 0x929a5f5e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/Wikilinks.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -130,105 +130,107 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(wikilink)  #20 (line in Coconut
 class _HtmlWikilinks():  #30 (line in Coconut source)
     @_coconut_tco  #31 (line in Coconut source)
     def __wikilink__(self: T.Any, url: str) -> Html:  #31 (line in Coconut source)
-        return _coconut_tail_call_of(addAttribute)(("class", "wikilink"), link(url, "", self))  #31 (line in Coconut source)
+        return _coconut_tail_call_of(addAttribute)(  #31 (line in Coconut source)
+            ("class", "wikilink"), link(url, "", self))  #32 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #31 (line in Coconut source)
 
-class _coconut_union_TitlePosition(_coconut.union_base):  #34 (line in Coconut source)
+class _coconut_union_TitlePosition(_coconut.union_base):  #36 (line in Coconut source)
     """
     data TitlePosition = TitleBeforePipe | TitleAfterPipe
-    """  #37 (line in Coconut source)
-    __slots__ = ()  #34 (line in Coconut source)
-    if TYPE_CHECKING:  #34 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[TitleBeforePipe], _coconut.typing.Type[TitleAfterPipe]], ...]]'  #34 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_TitlePosition]]'  #34 (line in Coconut source)
-    else:  #34 (line in Coconut source)
-        _coconut_union_variants = ('TitleBeforePipe', 'TitleAfterPipe')  #34 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('TitlePosition'))(_coconut_union_TitlePosition)  #34 (line in Coconut source)
-class TitleBeforePipe(_coconut_union_TitlePosition, _coconut.collections.namedtuple("TitleBeforePipe", ()), _coconut.union_variant):  #38 (line in Coconut source)
-    __slots__ = ()  #38 (line in Coconut source)
-    _coconut_is_data = True  #38 (line in Coconut source)
-    __match_args__ = ()  #38 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #38 (line in Coconut source)
-    def __eq__(self, other):  #38 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)
-    def __hash__(self):  #38 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #38 (line in Coconut source)
-    if not TYPE_CHECKING:  #38 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #38 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #38 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #38 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #38 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #38 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #38 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    __slots__ = ()  #36 (line in Coconut source)
+    if TYPE_CHECKING:  #36 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[TitleBeforePipe], _coconut.typing.Type[TitleAfterPipe]], ...]]'  #36 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_TitlePosition]]'  #36 (line in Coconut source)
+    else:  #36 (line in Coconut source)
+        _coconut_union_variants = ('TitleBeforePipe', 'TitleAfterPipe')  #36 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('TitlePosition'))(_coconut_union_TitlePosition)  #36 (line in Coconut source)
+class TitleBeforePipe(_coconut_union_TitlePosition, _coconut.collections.namedtuple("TitleBeforePipe", ()), _coconut.union_variant):  #40 (line in Coconut source)
+    __slots__ = ()  #40 (line in Coconut source)
+    _coconut_is_data = True  #40 (line in Coconut source)
+    __match_args__ = ()  #40 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #40 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #40 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #40 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #40 (line in Coconut source)
+    def __eq__(self, other):  #40 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #40 (line in Coconut source)
+    def __hash__(self):  #40 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #40 (line in Coconut source)
+    if not TYPE_CHECKING:  #40 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #40 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #40 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #40 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #40 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #40 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
 
-class TitleAfterPipe(_coconut_union_TitlePosition, _coconut.collections.namedtuple("TitleAfterPipe", ()), _coconut.union_variant):  #39 (line in Coconut source)
-    __slots__ = ()  #39 (line in Coconut source)
-    _coconut_is_data = True  #39 (line in Coconut source)
-    __match_args__ = ()  #39 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #39 (line in Coconut source)
-    def __eq__(self, other):  #39 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
-    def __hash__(self):  #39 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #39 (line in Coconut source)
-    if not TYPE_CHECKING:  #39 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #39 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #39 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #39 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #39 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
-
-
-
-if TYPE_CHECKING:  #34 (line in Coconut source)
-    TitlePosition = TitleBeforePipe | TitleAfterPipe  #34 (line in Coconut source)
-else:  #34 (line in Coconut source)
-    _coconut_union_TitlePosition.__union_variants__ = (TitleBeforePipe, TitleAfterPipe)  #34 (line in Coconut source)
-    _coconut_union_TitlePosition.__union__ = _coconut_union_TitlePosition  #34 (line in Coconut source)
-    TitlePosition = _coconut_union_TitlePosition  #34 (line in Coconut source)
-
-@do  #42 (line in Coconut source)
-async def _parse_wikilink(position: TitlePosition) -> InlineParser[T.Any]:  #43 (line in Coconut source)
-    await symbol("[")  #44 (line in Coconut source)
-    await symbol("[")  #45 (line in Coconut source)
-    await notFollowedBy(symbol("["))  #46 (line in Coconut source)
-    before = await takeWhileTok(lambda tok: tok.tokContents not in ("]", "|"))  #47 (line in Coconut source)
-    rest = await takeWhileTok(lambda tok: tok.tokContents != "]")  #48 (line in Coconut source)
-    await symbol("]")  #49 (line in Coconut source)
-    await symbol("]")  #50 (line in Coconut source)
-    parts = [unEntity(before), unEntity(rest[1:] if rest else before)]  #51 (line in Coconut source)
-    title, url = parts if position == TitleBeforePipe() else reversed(parts)  #52 (line in Coconut source)
-    output = await getOutput  #53 (line in Coconut source)
-    return pure(wikilink(str_(output, title.strip()), url.strip()))  #54 (line in Coconut source)
+class TitleAfterPipe(_coconut_union_TitlePosition, _coconut.collections.namedtuple("TitleAfterPipe", ()), _coconut.union_variant):  #41 (line in Coconut source)
+    __slots__ = ()  #41 (line in Coconut source)
+    _coconut_is_data = True  #41 (line in Coconut source)
+    __match_args__ = ()  #41 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #41 (line in Coconut source)
+    def __eq__(self, other):  #41 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
+    def __hash__(self):  #41 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #41 (line in Coconut source)
+    if not TYPE_CHECKING:  #41 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #41 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #41 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #41 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #41 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #41 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_wikilink)  #42 (line in Coconut source)
+if TYPE_CHECKING:  #36 (line in Coconut source)
+    TitlePosition = TitleBeforePipe | TitleAfterPipe  #36 (line in Coconut source)
+else:  #36 (line in Coconut source)
+    _coconut_union_TitlePosition.__union_variants__ = (TitleBeforePipe, TitleAfterPipe)  #36 (line in Coconut source)
+    _coconut_union_TitlePosition.__union__ = _coconut_union_TitlePosition  #36 (line in Coconut source)
+    TitlePosition = _coconut_union_TitlePosition  #36 (line in Coconut source)
+
+@do  #44 (line in Coconut source)
+async def _parse_wikilink(position: TitlePosition) -> InlineParser[T.Any]:  #45 (line in Coconut source)
+    await symbol("[")  #46 (line in Coconut source)
+    await symbol("[")  #47 (line in Coconut source)
+    await notFollowedBy(symbol("["))  #48 (line in Coconut source)
+    before = await takeWhileTok(lambda tok: tok.tokContents not in ("]", "|"))  #49 (line in Coconut source)
+    rest = await takeWhileTok(lambda tok: tok.tokContents != "]")  #50 (line in Coconut source)
+    await symbol("]")  #51 (line in Coconut source)
+    await symbol("]")  #52 (line in Coconut source)
+    parts = [unEntity(before), unEntity(rest[1:] if rest else before)]  #53 (line in Coconut source)
+    title, url = parts if position == TitleBeforePipe() else reversed(parts)  #54 (line in Coconut source)
+    output = await getOutput  #55 (line in Coconut source)
+    return pure(wikilink(str_(output, title.strip()), url.strip()))  #56 (line in Coconut source)
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def wikilinksSpec(position: TitlePosition) -> SyntaxSpec:  #57 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_wikilink)  #44 (line in Coconut source)
+
+
+@_coconut_tco  #59 (line in Coconut source)
+def wikilinksSpec(position: TitlePosition) -> SyntaxSpec:  #59 (line in Coconut source)
     """
     wikilinksSpec :: (Monad m, IsInline il, HasWikilinks il) => TitlePosition -> SyntaxSpec m il bl
-    """  #60 (line in Coconut source)
-    return _coconut_tail_call_of(SyntaxSpec)(syntaxInlineParsers=[startsWith([Symbol("["),], try_(_parse_wikilink(position))),])  #61 (line in Coconut source)
+    """  #62 (line in Coconut source)
+    return _coconut_tail_call_of(SyntaxSpec)(  #63 (line in Coconut source)
+        syntaxInlineParsers=[startsWith([Symbol("["),], try_(_parse_wikilink(position))),])  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wikilinksSpec)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wikilinksSpec)  #59 (line in Coconut source)
 
 
-__all__ = [  #64 (line in Coconut source)
-    "wikilink",  #65 (line in Coconut source)
-    "TitlePosition",  #66 (line in Coconut source)
-    "wikilinksSpec",  #67 (line in Coconut source)
-    "TitleBeforePipe",  #68 (line in Coconut source)
-    "TitleAfterPipe"]  #69 (line in Coconut source)
+__all__ = [  #68 (line in Coconut source)
+    "wikilink",  #69 (line in Coconut source)
+    "TitlePosition",  #70 (line in Coconut source)
+    "wikilinksSpec",  #71 (line in Coconut source)
+    "TitleBeforePipe",  #72 (line in Coconut source)
+    "TitleAfterPipe"]  #73 (line in Coconut source)

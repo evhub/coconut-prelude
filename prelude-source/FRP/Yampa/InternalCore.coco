@@ -46,7 +46,9 @@ data SF[A, B](sfTF: A -> T.Any, sfFun: T.Any = None) from Monadic[B]:
         def step(_: float, x: T.Any) -> T.Any = (func(x), step)
         return SF(x => (func(x), step), func)
 
-    def __andThen__[C](self, other: AnySF[B, C]) -> SF[A, C] = _composed(self, asSF(other))
+    def __andThen__[C](self, other: AnySF[B, C]) -> SF[A, C] = _composed(
+        self, asSF(other)
+    )
 
     def __first__(self) -> SF[(A; T.Any), (B; T.Any)] = SF(def ((x, z)) => _with_other(self.sfTF(x), z))
 
@@ -120,8 +122,13 @@ def frozen(step: Step, dt: float) -> SF[T.Any, T.Any] =
 
 case def _composed:
     type(before: SF[T.Any, T.Any], after: SF[T.Any, T.Any]) -> SF[T.Any, T.Any]
-    case(SF(_, f), SF(_, g) if f is not None and g is not None) = SF.__arr__(x => g(f(x)))
-    case(SF(before, _), SF(after, _)) = SF(_in_turn$((_, x) => before(x), (_, y) => after(y), 0))
+    case(
+        SF(_, f),
+        SF(_, g) if f is not None and g is not None
+    ) = SF.__arr__(x => g(f(x)))
+    case(SF(before, _), SF(after, _)) = SF(
+        _in_turn$((_, x) => before(x), (_, y) => after(y), 0)
+    )
 
 
 def _in_turn(before: Step, after: Step, dt: float, x: T.Any) -> T.Any:
@@ -165,7 +172,10 @@ type _Steps = T.Dict[T.Any, T.Any]
 def _sampled(func: T.Any -> T.Any, steps: _Steps, dt: float, x: T.Any) -> T.Any:
     result, reached = _run_proc(func(x), None, steps, dt, {})
     # (what wasn't reached stays as it was)
-    kept = {place: (*reached.get(place, ()), *old$[len(reached.get(place, ())) :]) for place, old in steps.items()}
+    kept = {
+        place: (*reached.get(place, ()), *old$[len(reached.get(place, ())) :])
+        for place, old in steps.items()
+    }
     return (result, _sampled$(func, {**reached, **kept}))
 
 
@@ -174,11 +184,17 @@ def _run_proc(body: T.Any, value: T.Any, steps: _Steps, dt: float, reached: _Ste
     if not running:
         return (found, reached)
     if not found `isinstance` _Applied:
-        raise TypeError(f"only signal functions that are given their input can be awaited in a proc, not {found!r}")
+        raise TypeError(
+            f"only signal functions that are given their input can be awaited in a proc, not {found!r}"
+        )
     place = tuple(_awaiting(body))
     before = reached.get(place, ())
     olds = steps.get(place, ())
-    y, after = olds[len(before)](dt, found.x) if len(before) < len(olds) else asSF(found.sf).sfTF(found.x)
+    y, after = (
+        olds[len(before)](dt, found.x)
+        if len(before) < len(olds)
+        else asSF(found.sf).sfTF(found.x)
+    )
     return _run_proc(body, y, steps, dt, {**reached, place: (*before, after)})
 
 
@@ -191,7 +207,9 @@ def _send(body: T.Any, value: T.Any) -> (bool; T.Any):
 
 def _awaiting(body: T.Any) -> int$[] =
     """Where a coroutine is, and then where the one that it's awaiting is, and so on."""
-    unfold(c => (c.cr_frame.f_lasti, c.cr_await) if c `hasattr` "cr_await" else None, body)
+    unfold(
+        c => (c.cr_frame.f_lasti, c.cr_await) if c `hasattr` "cr_await" else None, body
+    )
 
 
 # inputs and events that there can be infinitely many of:

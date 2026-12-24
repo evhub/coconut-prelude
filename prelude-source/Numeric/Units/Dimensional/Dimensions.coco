@@ -115,7 +115,9 @@ case def dynamicDimension:
     case(x `isinstance` (NoDimension, SomeDimension, AnyDimension)) = x
     case(class Dim() as x) = SomeDimension(x)
     case(x `isinstance` type if x `issubclass` Dimension) = SomeDimension(x.dim)
-    case(x if x `hasattr` "__dynamicDimension__" and not x `isinstance` type) = x.__dynamicDimension__()
+    case(
+        x if x `hasattr` "__dynamicDimension__" and not x `isinstance` type
+    ) = x.__dynamicDimension__()
     case(x) = _of_type(unalias(x))
 
 
@@ -196,7 +198,11 @@ def fractionalPower(dim: Dim, n: T.Any) -> Maybe[Dim]:
     """dim ** n, for any number n, if its powers are whole numbers."""
     powers = [power * n for power in dim]
     whole = [round(power) for power in powers]
-    return Just(Dim(*whole)) if all(abs(power - near) < 1e-9 for power, near in zip(powers, whole)) else nothing
+    return (
+        Just(Dim(*whole))
+        if all(abs(power - near) < 1e-9 for power, near in zip(powers, whole))
+        else nothing
+    )
 
 
 def asList(dim: Dim) -> int[] =

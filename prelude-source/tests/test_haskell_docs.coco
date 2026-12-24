@@ -91,7 +91,9 @@ def test_lazy_lists_without_a_length():
         |> filter$(.>6)
         |> map$(.+1)
     )
-    assert ZipList(small |> map$(.+1)).__fmap__(str).getZipList |> list == ["8", "9", "10"]
+    assert ZipList(small |> map$(.+1)).__fmap__(str).getZipList |> list == [
+        "8", "9", "10"
+    ]
     assert L.tails(small) |> map$(list) |> list == [[7, 8, 9], [8, 9], [9], []]
 
 
@@ -101,7 +103,10 @@ def test_strings_from_strings():
     assert L.tails("ab") == ["ab", "b", ""] and L.inits("ab") == ["", "a", "ab"]
     assert L.union("abc", "bdd") == "abcd" and L.intersect("abca", "ca") == "aca"
     assert L.unionBy((>), [3, 4, 5], [1, 2, 3, 4, 5, 6]) == [3, 4, 5, 4, 5, 6]
-    assert L.stripPrefix("foo", "foobar") == Just("bar") and L.stripPrefix("foo", "barfoo") == nothing
+    assert (
+        L.stripPrefix("foo", "foobar") == Just("bar")
+        and L.stripPrefix("foo", "barfoo") == nothing
+    )
 
 
 def test_ranges_of_fractions():
@@ -129,7 +134,9 @@ def test_show_newtypes(x, want):
 
 
 def test_read_newtypes():
-    assert read("Identity 1") == Identity(1) and read("Just (Down (-1))") == Just(Down(-1))
+    assert read("Identity 1") == Identity(1) and read("Just (Down (-1))") == Just(
+        Down(-1)
+    )
 
 
 def test_when_unless():
@@ -141,21 +148,37 @@ def test_IntMap_updateLookupWithKey():
     m = {5: "a", 3: "b"}
     func = (k, x) => Just(f"{k}:new a") if x == "a" else nothing
     assert IntMap.updateLookupWithKey(func, 5, m) == (Just("a"), {3: "b", 5: "5:new a"})
-    assert Map.updateLookupWithKey(func, 5, m) == (Just("5:new a"), {3: "b", 5: "5:new a"})
+    assert Map.updateLookupWithKey(func, 5, m) == (
+        Just("5:new a"), {3: "b", 5: "5:new a"}
+    )
     assert IntMap.updateLookupWithKey(func, 7, m) == (nothing, m)
-    assert IntMap.updateLookupWithKey(func, 3, m) == Map.updateLookupWithKey(func, 3, m) == (Just("b"), {5: "a"})
+    assert (
+        IntMap.updateLookupWithKey(func, 3, m)
+        == Map.updateLookupWithKey(func, 3, m)
+        == (Just("b"), {5: "a"})
+    )
 
 
 def test_split():
     assert split(onSublist(""), "abc") == ["", "", "a", "", "b", "", "c"]
     assert split(dropDelims(dropBlanks(onSublist(""))), "abc") == ["a", "b", "c"]
-    assert splitOn("", "abc") == ["", "a", "b", "c"] and splitOn("", "") == splitOn("x", "") == [""]
+    assert (
+        splitOn("", "abc") == ["", "a", "b", "c"]
+        and splitOn("", "") == splitOn("x", "") == [""]
+    )
     assert split(dropBlanks <| oneOf(":"), "::b:::a") == ["::", "b", ":::", "a"]
-    assert split(dropInnerBlanks <| oneOf(":"), "::b:::a") == ["", ":", ":", "b", ":", ":", ":", "a"]
-    assert split(condense <| oneOf(":"), "::b:::a:") == ["", "::", "b", ":::", "a", ":", ""]
+    assert split(dropInnerBlanks <| oneOf(":"), "::b:::a") == [
+        "", ":", ":", "b", ":", ":", ":", "a"
+    ]
+    assert split(condense <| oneOf(":"), "::b:::a:") == [
+        "", "::", "b", ":::", "a", ":", ""
+    ]
     assert split(dropInnerBlanks(keepDelimsL(oneOf(","))), "a,,b") == ["a", ",", ",b"]
     assert split(defaultSplitter, "abc") == ["abc"]
-    assert endBy(";", "") == linesBy((.=="\n"), "") == [] and wordsBy((.==" "), "  a  b ") == ["a", "b"]
+    assert (
+        endBy(";", "") == linesBy((.=="\n"), "") == []
+        and wordsBy((.==" "), "  a  b ") == ["a", "b"]
+    )
 
 
 def test_long_subsequences():
@@ -168,12 +191,16 @@ def test_fixed_bits():
     assert Word8(5) ^.. bits == [True, False, True, False, False, False, False, False]
     assert Word32(1312301580) ^.. bytewise == [12, 34, 56, 78]
     flipped = over(bits, not_, Word8(5))
-    assert flipped == 250 and flipped `isinstance` Word8 and over(bits, not_, Int8(5)) == -6
+    assert (
+        flipped == 250 and flipped `isinstance` Word8 and over(bits, not_, Int8(5)) == -6
+    )
     assert over(bytewise, (255-.), 5) == -6
 
 
 def test_toList():
-    assert [toList(x) for x in (nothing, Just(42), Left("foo"), Identity(1))] == [[], [42], [], [1]]
+    assert [toList(x) for x in (nothing, Just(42), Left("foo"), Identity(1))] == [
+        [], [42], [], [1]
+    ]
 
 
 partial = [
@@ -194,17 +221,29 @@ def test_empty_lists(func, name):
     err = raised(=> func([]))
     assert str(err) == f"Prelude.{name}: empty list"
     # (Python's own functions raise one of the last two)
-    assert err `isinstance` ErrorCall and err `isinstance` IndexError and err `isinstance` ValueError
+    assert (
+        err `isinstance` ErrorCall
+        and err `isinstance` IndexError
+        and err `isinstance` ValueError
+    )
 
 
 def test_NonEmpty_of_Foldables():
     ne = NonEmpty(1, [1, 2])
     assert NE.group(ne) == [NonEmpty(1, [1]), NonEmpty(2)] == NE.groupAllWith(ident, ne)
-    assert NE.inits(ne) == NonEmpty([], [[1], [1, 1], [1, 1, 2]]) and NE.tails(ne).head == [1, 1, 2]
-    assert NE.scanl((+), 0, ne) == NonEmpty(0, [1, 2, 4]) and NE.insert(0, ne) == NonEmpty(0, [1, 1, 2])
+    assert (
+        NE.inits(ne) == NonEmpty([], [[1], [1, 1], [1, 1, 2]])
+        and NE.tails(ne).head == [1, 1, 2]
+    )
+    assert (
+        NE.scanl((+), 0, ne) == NonEmpty(0, [1, 2, 4])
+        and NE.insert(0, ne) == NonEmpty(0, [1, 1, 2])
+    )
     assert NE.fromList(ne) == ne and NE.nonEmpty(Just(1)) == Just(NonEmpty(1))
 
 
 def test_dropping_too_many():
     assert Text.takeEnd(4, "abc") == "abc" and Text.dropEnd(4, "abc") == ""
-    assert ByteString.takeEnd(4, b"abc") == b"abc" and ByteString.dropEnd(4, b"abc") == b""
+    assert (
+        ByteString.takeEnd(4, b"abc") == b"abc" and ByteString.dropEnd(4, b"abc") == b""
+    )

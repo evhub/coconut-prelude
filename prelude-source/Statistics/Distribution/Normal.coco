@@ -24,9 +24,13 @@ data NormalDistribution(mu: float, sigma: float) from ContDistr:
     data NormalDistribution
     -- its mean and standard deviation
     """
-    def __cumulative__(self, x: float) -> float = erfc((self.mu - x) / (m_sqrt_2 * self.sigma)) / 2
+    def __cumulative__(self, x: float) -> float = (
+        erfc((self.mu - x) / (m_sqrt_2 * self.sigma)) / 2
+    )
 
-    def __complCumulative__(self, x: float) -> float = erfc((x - self.mu) / (m_sqrt_2 * self.sigma)) / 2
+    def __complCumulative__(self, x: float) -> float = (
+        erfc((x - self.mu) / (m_sqrt_2 * self.sigma)) / 2
+    )
 
     def __logDensity__(self, x: float) -> float =
         -y * y / 2 - _math.log(self.sigma) - m_ln_sqrt_2_pi where:
@@ -42,7 +46,9 @@ data NormalDistribution(mu: float, sigma: float) from ContDistr:
 
     def __variance__(self) -> float = self.sigma**2
 
-    def __entropy__(self) -> float = 0.5 * _math.log(2 * _math.pi * _math.e * self.sigma**2)
+    def __entropy__(self) -> float = 0.5 * _math.log(
+        2 * _math.pi * _math.e * self.sigma**2
+    )
 
     def __genContVar__(self, gen: T.Any) -> T.Any = _normal(self.mu, self.sigma, gen)
 

@@ -73,8 +73,12 @@ def canonicalizeTags[S: (str, bytes)](tags: Tag[S]$[]) -> T.List[Tag[S]] =
 
 case def _canonical[S: (str, bytes)]:
     type(tag: Tag[S]) -> Tag[S]
-    case(TagOpen(name, attributes) if toString(name).startswith("!")) = TagOpen(name.upper(), attributes)
-    case(TagOpen(name, attributes)) = TagOpen(name.lower(), [(key.lower(), value) for key, value in attributes])
+    case(
+        TagOpen(name, attributes) if toString(name).startswith("!")
+    ) = TagOpen(name.upper(), attributes)
+    case(TagOpen(name, attributes)) = TagOpen(
+        name.lower(), [(key.lower(), value) for key, value in attributes]
+    )
     case(TagClose(name)) = TagClose(name.lower())
     case(tag) = tag
 
@@ -97,7 +101,8 @@ case def _matches:
     type(tag: Tag[str], wanted: Tag[str]) -> bool
     case(TagOpen(name, attributes), TagOpen(wanted, wanted_attributes)) =
         wanted in ("", name) and all(
-            any(key in ("", k) and value in ("", v) for k, v in attributes) for key, value in wanted_attributes
+            any(key in ("", k) and value in ("", v) for k, v in attributes)
+            for key, value in wanted_attributes
         )
     case(TagPosition(_, _) as tag, wanted) = tag == wanted
     case(tag, wanted) = type(tag) is type(wanted) and wanted[0] in ("", tag[0])

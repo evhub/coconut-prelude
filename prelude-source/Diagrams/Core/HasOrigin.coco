@@ -22,9 +22,13 @@ case def moveOriginTo[A]:
     """
     type(p: Point, x: A) -> A
     case(p, x `defines` "__moveOriginTo__") = method(x, "__moveOriginTo__")(p)
-    case(p, xs `isinstance` (list, set, frozenset)) = rebuild(xs, (moveOriginTo(p, x) for x in xs))
+    case(p, xs `isinstance` (list, set, frozenset)) = rebuild(
+        xs, (moveOriginTo(p, x) for x in xs)
+    )
     case(p, xs `_is_plain_tuple`) = T.cast(T.Any, tuple(moveOriginTo(p, x) for x in xs))
-    case(p, xs `isinstance` T.Mapping) = T.cast(T.Any, rebuild(xs, ((k, moveOriginTo(p, x)) for k, x in xs.items())))
+    case(p, xs `isinstance` T.Mapping) = T.cast(
+        T.Any, rebuild(xs, ((k, moveOriginTo(p, x)) for k, x in xs.items()))
+    )
     case(Point(V2(x, y)), a) = translate(V2(-x, -y), a)
 
 

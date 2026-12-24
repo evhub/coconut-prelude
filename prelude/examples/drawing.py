@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5c72c43a
+# __coconut_hash__ = 0x340ed06d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/examples/drawing.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -137,46 +137,48 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_children)  #29 (line in Co
 def halves(numbers: _coconut.typing.Sequence[int]) -> (_coconut.typing.Tuple[str, _coconut.typing.Sequence[_coconut.typing.Sequence[int]]]):  #42 (line in Coconut source)
     """What a merge sort does with some numbers: a node for them, and one for each half."""  #43 (line in Coconut source)
     middle = len(numbers) // 2  #44 (line in Coconut source)
-    return (" ".join(map(str, numbers)), [numbers[:middle], numbers[middle:]] if middle else [])  #45 (line in Coconut source)
+    return (  #45 (line in Coconut source)
+        " ".join(map(str, numbers)),  #46 (line in Coconut source)
+        [numbers[:middle], numbers[middle:]] if middle else [])  #47 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(halves)  #42 (line in Coconut source)
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def merge_sort(numbers: _coconut.typing.Sequence[int]) -> QDiagram:  #48 (line in Coconut source)
-    """How a merge sort divides some numbers."""  #49 (line in Coconut source)
-    return _coconut_tail_call_of((frame))(0.2,  #50 (line in Coconut source)
-        (drawn_tree)(  #52 (line in Coconut source)
-        unfoldTree(halves, numbers)))  #51 (line in Coconut source)
+@_coconut_tco  #51 (line in Coconut source)
+def merge_sort(numbers: _coconut.typing.Sequence[int]) -> QDiagram:  #51 (line in Coconut source)
+    """How a merge sort divides some numbers."""  #52 (line in Coconut source)
+    return _coconut_tail_call_of((frame))(0.2,  #53 (line in Coconut source)
+        (drawn_tree)(  #55 (line in Coconut source)
+        unfoldTree(halves, numbers)))  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(merge_sort)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(merge_sort)  #51 (line in Coconut source)
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def bumped(line: Trail) -> Trail:  #57 (line in Coconut source)
-    """A line, in place of whose middle there's a smaller triangle's other two sides."""  #58 (line in Coconut source)
-    third = (scale)(1 / 3, line)  #59 (line in Coconut source)
-    return _coconut_tail_call_of(mconcat)([third, (rotateBy)(1 / 6, third), (rotateBy)(-1 / 6, third), third])  #60 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def bumped(line: Trail) -> Trail:  #60 (line in Coconut source)
+    """A line, in place of whose middle there's a smaller triangle's other two sides."""  #61 (line in Coconut source)
+    third = (scale)(1 / 3, line)  #62 (line in Coconut source)
+    return _coconut_tail_call_of(mconcat)([third, (rotateBy)(1 / 6, third), (rotateBy)(-1 / 6, third), third])  #63 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bumped)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bumped)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
-def snowflake(depth: int) -> QDiagram:  #63 (line in Coconut source)
-    """Koch's snowflake: a triangle whose sides are bumped again and again."""  #64 (line in Coconut source)
-    side = iterateN(depth + 1, bumped, toTrail(fromOffsets([unitX,])))[-1]  #65 (line in Coconut source)
-    return _coconut_tail_call_of((frame))(0.05, (centerXY)((lw)(none, (fc)(steelblue,  #66 (line in Coconut source)
-        (strokeTrail)((glueTrail)((mconcat)(  #68 (line in Coconut source)
-        [(rotateBy)(-i / 3, side) for i in range(3)])))))))  #67 (line in Coconut source)
+@_coconut_tco  #66 (line in Coconut source)
+def snowflake(depth: int) -> QDiagram:  #66 (line in Coconut source)
+    """Koch's snowflake: a triangle whose sides are bumped again and again."""  #67 (line in Coconut source)
+    side = iterateN(depth + 1, bumped, toTrail(fromOffsets([unitX,])))[-1]  #68 (line in Coconut source)
+    return _coconut_tail_call_of((frame))(0.05, (centerXY)((lw)(none, (fc)(steelblue,  #69 (line in Coconut source)
+        (strokeTrail)((glueTrail)((mconcat)(  #71 (line in Coconut source)
+        [(rotateBy)(-i / 3, side) for i in range(3)])))))))  #70 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(snowflake)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(snowflake)  #66 (line in Coconut source)
 
 
-main = mainWith({"tree": merge_sort([5, 2, 8, 1, 9, 3]), "snowflake": snowflake(4)})  #73 (line in Coconut source)
+main = mainWith({"tree": merge_sort([5, 2, 8, 1, 9, 3]), "snowflake": snowflake(4)})  #76 (line in Coconut source)
 
-if __name__ == "__main__":  #75 (line in Coconut source)
-    unIO(main)  #76 (line in Coconut source)
+if __name__ == "__main__":  #78 (line in Coconut source)
+    unIO(main)  #79 (line in Coconut source)

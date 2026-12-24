@@ -33,7 +33,8 @@ def displayExceptionAnnotation(ann: T.Any) -> str =
     --  values with show)
     """
     (
-        method(ann, "__displayExceptionAnnotation__")() if ann `defines` "__displayExceptionAnnotation__"
+        method(ann, "__displayExceptionAnnotation__")()
+        if ann `defines` "__displayExceptionAnnotation__"
         else ann if ann `isinstance` str
         else show(ann)
     )
@@ -104,7 +105,9 @@ def someExceptionContext(exc: BaseException) -> ExceptionContext =
     """
     vars(exc) |> attrs => ExceptionContext(
         attrs.get("_annotations", ()) + tuple(
-            note for note in reversed(attrs.get("__notes__", ())) if note not in attrs.get("_annotation_notes", ())
+            note
+            for note in reversed(attrs.get("__notes__", ()))
+            if note not in attrs.get("_annotation_notes", ())
         )
     )
 
@@ -129,7 +132,11 @@ def annotateIO[A](ann: T.Any, io: IO[A]) -> IO[A] =
     annotateIO :: ExceptionAnnotation e => e -> IO a -> IO a
     -- adds ann to any exception that io raises
     """
-    IO(() => _attempt(io) |> (r => r if r else Expected(error=addExceptionContext(ann, r.error))) |> .unwrap())
+    IO(
+        () => _attempt(io) |> (
+            r => r if r else Expected(error=addExceptionContext(ann, r.error))
+        ) |> .unwrap()
+    )
 
 
 data ExceptionWithContext[E](context: ExceptionContext, exception: E):
@@ -139,7 +146,8 @@ data ExceptionWithContext[E](context: ExceptionContext, exception: E):
 
 
 def tryWithContext[A](
-    action: IO[A], exc_type: T.Any = SomeException
+    action: IO[A],
+    exc_type: T.Any = SomeException,
 ) -> IO[Either[ExceptionWithContext[T.Any], A]] =
     """
     tryWithContext :: Exception e => IO a -> IO (Either (ExceptionWithContext e) a)
@@ -223,7 +231,8 @@ def displayExceptionWithInfo(exc: BaseException) -> str =
     """
     "\n".join([f"{type(exc).__module__}.{type(exc).__qualname__}:", "", displayException(exc), *context]) where:
         shown = displayExceptionContext(
-            ExceptionContext(tuple(whileHandling(exc))) `mappend` someExceptionContext(exc)
+            ExceptionContext(tuple(whileHandling(exc)))
+            `mappend` someExceptionContext(exc)
         )
         context = ["", shown] if shown else []
 

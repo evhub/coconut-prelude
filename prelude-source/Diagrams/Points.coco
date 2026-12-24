@@ -14,7 +14,11 @@ def centroid(ps: Point$[]) -> Point:
     -- their average, or the origin if there are none
     """
     at = [p.unP for p in ps]
-    return P(V2(sum(v.x for v in at) / len(at), sum(v.y for v in at) / len(at))) if at else origin
+    return (
+        P(V2(sum(v.x for v in at) / len(at), sum(v.y for v in at) / len(at)))
+        if at
+        else origin
+    )
 
 
 __all__ = ["Point", "P", "_Point", "origin", "pointDiagram", "centroid"]

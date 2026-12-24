@@ -49,7 +49,11 @@ class LazyTail[A]:
     def tail(self) -> T.Any = self._tail()
 
     def __eq__(self, other: object) -> bool =
-        other `isinstance` type(self) and self.head == other.head and self.tail == other.tail
+        (
+            other `isinstance` type(self)
+            and self.head == other.head
+            and self.tail == other.tail
+        )
 
     def __hash__(self) -> int = hash((type(self), self.head, self.tail))
 
@@ -79,7 +83,9 @@ class Cofree[A](LazyTail[A]):
 
     def __lower__(self) -> T.Any = fmap(extract, self.tail)
 
-    def __toList__(self) -> T.Iterator[A] = iter((self.head,) :: flatten(toList(w) for w in toList(self.tail)))
+    def __toList__(self) -> T.Iterator[A] = iter(
+        (self.head,) :: flatten(toList(w) for w in toList(self.tail))
+    )
 
     def __traverse__(self, func: A -> T.Any) -> T.Any =
         liftA2(Cofree, func(self.head), traverse(traverse$(func), self.tail))
@@ -185,7 +191,11 @@ def telescoped_(path: T.Any$[]) -> T.Any =
         tail_lens = lens(.tail, (w, below) => Cofree(w.head, below))
 
 
-def _traverse_where(func: T.Any -> T.Any, pred: T.List[T.Any] -> bool, w: Cofree[T.Any]) -> T.Any =
+def _traverse_where(
+    func: T.Any -> T.Any,
+    pred: T.List[T.Any] -> bool,
+    w: Cofree[T.Any],
+) -> T.Any =
     (
         liftA2(Cofree, func(w.head), below) if pred(list(toList(w.tail)))
         else fmap(tail => Cofree(w.head, tail), below)

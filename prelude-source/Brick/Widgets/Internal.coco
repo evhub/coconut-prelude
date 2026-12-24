@@ -9,12 +9,29 @@ from prelude.Brick.AttrMap import AttrMap, AttrName, attrMap
 from prelude.Brick.BorderMap import \crop as _crop_borders
 from prelude.Brick.Types.Common import BorderStyle, Edges, Location, defaultBorderStyle
 from prelude.Brick.Types.Internal import (
-    Context, CursorLocation, DynBorder, Extent, LayerExtents, RenderM, RenderState, Reposition, Result, Widget,
+    Context,
+    CursorLocation,
+    DynBorder,
+    Extent,
+    LayerExtents,
+    RenderM,
+    RenderState,
+    Reposition,
+    Result,
+    Widget,
     addResultOffset, getContext,
 )
 from prelude.Data.Maybe import fromMaybe
 from prelude.Graphics.Vty.Attributes import defAttr
-from prelude.Graphics.Vty.Image import DisplayRegion, Image, char, imageHeight, imageWidth, resize, translate
+from prelude.Graphics.Vty.Image import (
+    DisplayRegion,
+    Image,
+    char,
+    imageHeight,
+    imageWidth,
+    resize,
+    translate,
+)
 from prelude.Graphics.Vty.Image import \crop as _crop_image
 from prelude.Graphics.Vty.Picture import FilledBackground, Picture, picForLayers
 
@@ -33,8 +50,16 @@ def _translated(region: DisplayRegion, result: Result[T.Any]) -> Result[T.Any] =
         w, h = resultSize(result)
         by = result.translationOffset
         offset = Location(
-            by.column + (_correction(by.column, w, region[0]) if result.horizontalClampPolicy == Reposition() else 0),
-            by.row + (_correction(by.row, h, region[1]) if result.verticalClampPolicy == Reposition() else 0),
+            by.column + (
+                _correction(by.column, w, region[0])
+                if result.horizontalClampPolicy == Reposition()
+                else 0
+            ),
+            by.row + (
+                _correction(by.row, h, region[1])
+                if result.verticalClampPolicy == Reposition()
+                else 0
+            ),
         )
 
 
@@ -75,25 +100,36 @@ def renderFinal[N](
         main = _translated(region, drawn)
         found = [*_extra_layers(region, main), (resultSize(drawn), main)]
         # (so that layers above can be put relative to what's in this one)
-        reported = after.reportedExtents | {e.extentName: e for _, r in found for e in r.extents}
+        reported = after.reportedExtents | {
+            e.extentName: e for _, r in found for e in r.extents
+        }
         return after._replace(reportedExtents=reported), found + above
 
     # (what's below is drawn first, for layerRelativeTo)
     after, drawn = reduce(draw, reversed(list(layers)), (state._replace(
-        reportedExtents=frozendict(), observedNames=frozenset(), clickableNames=frozenset()
+        reportedExtents=frozendict(),
+        observedNames=frozenset(),
+        clickableNames=frozenset(),
     ), T.cast(T.List[_Layer], [])))
     picture = picForLayers([resize(width, height, result.image) for _, result in drawn])
     return (
         after,
         picture._replace(picBackground=FilledBackground(" ", defAttr)),
         choose_cursor([cursor for _, result in drawn for cursor in result.cursors]),
-        tuple(LayerExtents(result.translationOffset, size, result.extents) for size, result in drawn),
+        tuple(
+            LayerExtents(result.translationOffset, size, result.extents)
+            for size, result in drawn
+        ),
     )
 
 
 def cropToContext[N](p: Widget[N]) -> Widget[N] =
     """cropToContext :: Widget n -> Widget n -- to as much room as there is"""
-    Widget(p.hSize, p.vSize, RenderM((context, state) => _cropped(context, *p.render.run(context, state))))
+    Widget(
+        p.hSize,
+        p.vSize,
+        RenderM((context, state) => _cropped(context, *p.render.run(context, state))),
+    )
 
 
 def _cropped(context: Context[T.Any], result: Result[T.Any], state: T.Any) -> (Result[T.Any]; T.Any) =
@@ -113,12 +149,18 @@ def _crop_result(context: Context[T.Any], result: Result[T.Any]) -> Result[T.Any
             c for c in result.cursors
             if 0 <= c.cursorLocation.row < height and 0 <= c.cursorLocation.column < width
         ),
-        extents=tuple(e for extent in result.extents for e in _crop_extent(width, height, extent)),
+        extents=tuple(
+            e for extent in result.extents for e in _crop_extent(width, height, extent)
+        ),
         borders=_crop_borders(Edges(0, height - 1, 0, width - 1), result.borders),
     )
 
 
-def _crop_extent(width: int, height: int, extent: Extent[T.Any]) -> T.List[Extent[T.Any]]:
+def _crop_extent(
+    width: int,
+    height: int,
+    extent: Extent[T.Any],
+) -> T.List[Extent[T.Any]]:
     """None, if it's all outside."""
     (column, row), (w, h) = extent.extentUpperLeft.loc, extent.extentSize
     left, right = (min(width, max(0, x)) for x in (column, column + w))
@@ -150,12 +192,22 @@ def renderDynBorder(border: DynBorder) -> Image:
     return char(border.dbAttr, _border_chars.get(sides, default)(border.dbStyle))
 
 
-def renderWidget[N](attrs: Maybe[AttrMap], layers: Widget[N]$[], region: DisplayRegion) -> Picture =
+def renderWidget[N](
+    attrs: Maybe[AttrMap],
+    layers: Widget[N]$[],
+    region: DisplayRegion,
+) -> Picture =
     """
     renderWidget :: Ord n => Maybe AttrMap -> [Widget n] -> DisplayRegion -> Picture
     -- without a terminal, for tests
     """
-    renderFinal(fromMaybe(attrMap(defAttr, []), attrs), layers, region, const(nothing), RenderState())[1]
+    renderFinal(
+        fromMaybe(attrMap(defAttr, []), attrs),
+        layers,
+        region,
+        const(nothing),
+        RenderState(),
+    )[1]
 
 
 __all__ = [

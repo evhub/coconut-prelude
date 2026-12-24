@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4e7560d5
+# __coconut_hash__ = 0xe35d6640
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_generic_types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -268,196 +268,200 @@ else:  #23 (line in Coconut source)
 
 
 def samples(tp: T.Any) -> T.List[T.Any]:  #26 (line in Coconut source)
-    return [Q.arbitrary(tp).run(n, random.Random(n)) for n in range(40)]  #26 (line in Coconut source)
+    return [Q.arbitrary(tp).run(n, random.Random(n)) for n in range(40)]  #27 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(samples)  #26 (line in Coconut source)
 
 
-def test_field_types() -> None:  #29 (line in Coconut source)
-    assert field_types(Box, (int,)) == {"x": int, "ys": list[int]}  #30 (line in Coconut source)
-    assert field_types(Box) == {"x": T.Any, "ys": list[T.Any]}  #31 (line in Coconut source)
-    assert field_types(Leaf, (int, str), Tree) == {"value": int}  #32 (line in Coconut source)
+def test_field_types() -> None:  #31 (line in Coconut source)
+    assert field_types(Box, (int,)) == {"x": int, "ys": list[int]}  #32 (line in Coconut source)
+    assert field_types(Box) == {"x": T.Any, "ys": list[T.Any]}  #33 (line in Coconut source)
+    assert field_types(Leaf, (int, str), Tree) == {"value": int}  #34 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_field_types)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_field_types)  #31 (line in Coconut source)
 
 
-def test_arbitrary_generic() -> None:  #35 (line in Coconut source)
-    assert all(((isinstance)(b.x, str) and all(((isinstance)(y, str) for y in b.ys)) for b in samples(Box[str])))  #36 (line in Coconut source)
-    trees = samples(IntTree)  #37 (line in Coconut source)
-    assert set(map(type, trees)) == {Leaf, Fork, Tip}  #38 (line in Coconut source)
-    assert all(((isinstance)(t.value, int) for t in trees if (isinstance)(t, Leaf)))  #39 (line in Coconut source)
-    assert all(((isinstance)(t.label, str) for t in trees if (isinstance)(t, Fork)))  #40 (line in Coconut source)
+def test_arbitrary_generic() -> None:  #37 (line in Coconut source)
+    assert all(  #38 (line in Coconut source)
+        ((isinstance)(b.x, str) and all(((isinstance)(y, str) for y in b.ys))  #39 (line in Coconut source)
+        for b in samples(Box[str])))  #40 (line in Coconut source)
+    trees = samples(IntTree)  #42 (line in Coconut source)
+    assert set(map(type, trees)) == {Leaf, Fork, Tip}  #43 (line in Coconut source)
+    assert all(((isinstance)(t.value, int) for t in trees if (isinstance)(t, Leaf)))  #44 (line in Coconut source)
+    assert all(((isinstance)(t.label, str) for t in trees if (isinstance)(t, Fork)))  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_arbitrary_generic)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_arbitrary_generic)  #37 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #43 (line in Coconut source)
-    def forks(t: IntTree) -> int:  #43 (line in Coconut source)
+if TYPE_CHECKING:  #48 (line in Coconut source)
+    def forks(t: IntTree) -> int:  #48 (line in Coconut source)
 
-        if _coconut.isinstance(t, Fork):  #45 (line in Coconut source)
-            l = t.left  #45 (line in Coconut source)
-            r = t.right  #45 (line in Coconut source)
-            return 1 + forks(l) + forks(r)  #45 (line in Coconut source)
-        return 0  #46 (line in Coconut source)
-
-
-else:  #43 (line in Coconut source)
-    @_coconut_match_params('1 t', {"t": 'IntTree', "return": 'int'})  #43 (line in Coconut source)
-    def forks(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #43 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #43 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #43 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #43 (line in Coconut source)
-        if not _coconut_match_check_0:  #45 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #45 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #45 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Fork):  #45 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is Fork and _coconut.len(_coconut_match_temp_0) == 3 else _coconut_match_data_fields(_coconut_match_temp_0, Fork, 'Fork', 3)  #45 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #45 (line in Coconut source)
-                        _coconut_match_set_name_l = _coconut_match_temp_1[0]  #45 (line in Coconut source)
-                        _coconut_match_set_name_r = _coconut_match_temp_1[2]  #45 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #45 (line in Coconut source)
-                            _coconut_match_check_0 = True  #45 (line in Coconut source)
-            if _coconut_match_check_0:  #45 (line in Coconut source)
-                l = _coconut_match_set_name_l  #45 (line in Coconut source)
-                r = _coconut_match_set_name_r  #45 (line in Coconut source)
-
-                return 1 + forks(l) + forks(r)  #45 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #46 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #46 (line in Coconut source)
-                if not _coconut_match_kwargs:  #46 (line in Coconut source)
-                    _coconut_match_check_0 = True  #46 (line in Coconut source)
-            if _coconut_match_check_0:  #46 (line in Coconut source)
-
-                return 0  #46 (line in Coconut source)
+        if _coconut.isinstance(t, Fork):  #50 (line in Coconut source)
+            l = t.left  #50 (line in Coconut source)
+            r = t.right  #50 (line in Coconut source)
+            return 1 + forks(l) + forks(r)  #50 (line in Coconut source)
+        return 0  #51 (line in Coconut source)
 
 
+else:  #48 (line in Coconut source)
+    @_coconut_match_params('1 t', {"t": 'IntTree', "return": 'int'})  #48 (line in Coconut source)
+    def forks(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #48 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #43 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def forks:', _coconut_match_args, _coconut_match_kwargs)  #43 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #48 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #48 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #48 (line in Coconut source)
+        if not _coconut_match_check_0:  #50 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #50 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #50 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Fork):  #50 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is Fork and _coconut.len(_coconut_match_temp_0) == 3 else _coconut_match_data_fields(_coconut_match_temp_0, Fork, 'Fork', 3)  #50 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #50 (line in Coconut source)
+                        _coconut_match_set_name_l = _coconut_match_temp_1[0]  #50 (line in Coconut source)
+                        _coconut_match_set_name_r = _coconut_match_temp_1[2]  #50 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #50 (line in Coconut source)
+                            _coconut_match_check_0 = True  #50 (line in Coconut source)
+            if _coconut_match_check_0:  #50 (line in Coconut source)
+                l = _coconut_match_set_name_l  #50 (line in Coconut source)
+                r = _coconut_match_set_name_r  #50 (line in Coconut source)
+
+                return 1 + forks(l) + forks(r)  #50 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #51 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #51 (line in Coconut source)
+                if not _coconut_match_kwargs:  #51 (line in Coconut source)
+                    _coconut_match_check_0 = True  #51 (line in Coconut source)
+            if _coconut_match_check_0:  #51 (line in Coconut source)
+
+                return 0  #51 (line in Coconut source)
 
 
 
-
-def test_shrink_union() -> None:  #49 (line in Coconut source)
-    result = unIO(Q.quickCheckWithResult(  #50 (line in Coconut source)
-        Q.stdArgs._replace(chatty=False, seed=1),  #51 (line in Coconut source)
-        Q.forAllShrink(Q.arbitrary(IntTree), _coconut_partial(Q.shrink, IntTree), lambda t: forks(t) < 2)))  #52 (line in Coconut source)
-    assert (isinstance)(result, Q.Failure)  #54 (line in Coconut source)
-    assert result.failingTestCase[0].count("Fork") == 2  #55 (line in Coconut source)
-    assert result.failingTestCase[0].count('""') == 2  #56 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #48 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def forks:', _coconut_match_args, _coconut_match_kwargs)  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_shrink_union)  #49 (line in Coconut source)
 
 
-def test_binary_generic() -> None:  #59 (line in Coconut source)
-    boxes = samples(Box[Maybe[int]])  #60 (line in Coconut source)
-    assert [B.decode(Box[Maybe[int]], B.encode(b, Box[Maybe[int]])) for b in boxes] == boxes  #61 (line in Coconut source)
-    assert B.decode(Box[Maybe[int]], B.encode(Box(Just(1), [nothing,]))) == Box(Just(1), [nothing,])  #62 (line in Coconut source)
-    trees = samples(IntTree)  #63 (line in Coconut source)
-    assert [B.decode(IntTree, B.encode(t, IntTree)) for t in trees] == trees  #64 (line in Coconut source)
+def test_shrink_union() -> None:  #54 (line in Coconut source)
+    result = unIO(Q.quickCheckWithResult(  #55 (line in Coconut source)
+        Q.stdArgs._replace(chatty=False, seed=1),  #56 (line in Coconut source)
+        Q.forAllShrink(Q.arbitrary(IntTree), _coconut_partial(Q.shrink, IntTree), lambda t: forks(t) < 2)))  #57 (line in Coconut source)
+    assert (isinstance)(result, Q.Failure)  #59 (line in Coconut source)
+    assert result.failingTestCase[0].count("Fork") == 2  #60 (line in Coconut source)
+    assert result.failingTestCase[0].count('""') == 2  #61 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_shrink_union)  #54 (line in Coconut source)
+
+
+def test_binary_generic() -> None:  #64 (line in Coconut source)
+    boxes = samples(Box[Maybe[int]])  #65 (line in Coconut source)
+    assert (  #66 (line in Coconut source)
+        [B.decode(Box[Maybe[int]], B.encode(b, Box[Maybe[int]])) for b in boxes] == boxes)  #67 (line in Coconut source)
+    assert B.decode(Box[Maybe[int]], B.encode(Box(Just(1), [nothing,]))) == Box(  #69 (line in Coconut source)
+        Just(1), [nothing,])  #70 (line in Coconut source)
+    trees = samples(IntTree)  #72 (line in Coconut source)
+    assert [B.decode(IntTree, B.encode(t, IntTree)) for t in trees] == trees  #73 (line in Coconut source)
 
 
 # Code that's compiled for Python 3.12 or later has type parameters of its own
 # for each of a union's constructors, which are only the same by name:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_binary_generic)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_binary_generic)  #64 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #72 (line in Coconut source)
-@deriving(Functor, Foldable)  #71 (line in Coconut source)
-@_coconut.class_named(_coconut_py_str('Grove'))  #72 (line in Coconut source)
-class _coconut_union_Grove(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_2]):  #72 (line in Coconut source)
-    __slots__ = ()  #72 (line in Coconut source)
-    if TYPE_CHECKING:  #72 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Type[_coconut_union_Grove[_coconut.typing.Any]], ...]]'  #72 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Grove[_coconut.typing.Any]]]'  #72 (line in Coconut source)
-    else:  #72 (line in Coconut source)
-        _coconut_union_variants = ('Bare', 'Branch')  #72 (line in Coconut source)
-class Bare(_coconut_union_Grove[_coconut_typevar_A_2], _coconut.collections.namedtuple("Bare", ()), _coconut.union_variant):  #73 (line in Coconut source)
-    __slots__ = ()  #73 (line in Coconut source)
-    _coconut_is_data = True  #73 (line in Coconut source)
-    __match_args__ = ()  #73 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #73 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #73 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #73 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #73 (line in Coconut source)
-    def __eq__(self, other):  #73 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #73 (line in Coconut source)
-    def __hash__(self):  #73 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #73 (line in Coconut source)
-    if not TYPE_CHECKING:  #73 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #73 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #73 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #73 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #73 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #73 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #73 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #81 (line in Coconut source)
+@deriving(Functor, Foldable)  #80 (line in Coconut source)
+@_coconut.class_named(_coconut_py_str('Grove'))  #81 (line in Coconut source)
+class _coconut_union_Grove(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_2]):  #81 (line in Coconut source)
+    __slots__ = ()  #81 (line in Coconut source)
+    if TYPE_CHECKING:  #81 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Type[_coconut_union_Grove[_coconut.typing.Any]], ...]]'  #81 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Grove[_coconut.typing.Any]]]'  #81 (line in Coconut source)
+    else:  #81 (line in Coconut source)
+        _coconut_union_variants = ('Bare', 'Branch')  #81 (line in Coconut source)
+class Bare(_coconut_union_Grove[_coconut_typevar_A_2], _coconut.collections.namedtuple("Bare", ()), _coconut.union_variant):  #82 (line in Coconut source)
+    __slots__ = ()  #82 (line in Coconut source)
+    _coconut_is_data = True  #82 (line in Coconut source)
+    __match_args__ = ()  #82 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #82 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #82 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #82 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #82 (line in Coconut source)
+    def __eq__(self, other):  #82 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #82 (line in Coconut source)
+    def __hash__(self):  #82 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #82 (line in Coconut source)
+    if not TYPE_CHECKING:  #82 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #82 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #82 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #82 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #82 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #82 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #82 (line in Coconut source)
 
-if TYPE_CHECKING:  #74 (line in Coconut source)
-    class _coconut_data_fields_Branch(_coconut.typing.Tuple['Grove[_coconut_typevar_A_2]', '_coconut_typevar_A_2', 'Grove[_coconut_typevar_A_2]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #74 (line in Coconut source)
-        __match_args__ = ('left', 'value', 'right')  #74 (line in Coconut source)
-        def __new__(cls, left: 'Grove[_coconut_typevar_A_2]', value: '_coconut_typevar_A_2', right: 'Grove[_coconut_typevar_A_2]'):  #74 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #74 (line in Coconut source)
-        @_coconut.property  #74 (line in Coconut source)
-        def left(self) -> 'Grove[_coconut_typevar_A_2]':  #74 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #74 (line in Coconut source)
-        @_coconut.property  #74 (line in Coconut source)
-        def value(self) -> '_coconut_typevar_A_2':  #74 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #74 (line in Coconut source)
-        @_coconut.property  #74 (line in Coconut source)
-        def right(self) -> 'Grove[_coconut_typevar_A_2]':  #74 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #74 (line in Coconut source)
-else:  #74 (line in Coconut source)
-    class _coconut_data_fields_Branch(_coconut.typing.NamedTuple("Branch", [("left", 'Grove[_coconut_typevar_A_2]'), ("value", '_coconut_typevar_A_2'), ("right", 'Grove[_coconut_typevar_A_2]')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #74 (line in Coconut source)
-        __slots__ = ()  #74 (line in Coconut source)
-class Branch(_coconut_union_Grove[_coconut_typevar_A_2], _coconut_data_fields_Branch[_coconut_typevar_A_2], _coconut.union_variant):  #74 (line in Coconut source)
-    __slots__ = ()  #74 (line in Coconut source)
-    _coconut_is_data = True  #74 (line in Coconut source)
-    __match_args__ = ('left', 'value', 'right')  #74 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #74 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #74 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #74 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #74 (line in Coconut source)
-    def __eq__(self, other):  #74 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #74 (line in Coconut source)
-    def __hash__(self):  #74 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #74 (line in Coconut source)
-    if not TYPE_CHECKING:  #74 (line in Coconut source)
-        left: Grove[_coconut_typevar_A_2]  #74 (line in Coconut source)
-        value: _coconut_typevar_A_2  #74 (line in Coconut source)
-        right: Grove[_coconut_typevar_A_2]  #74 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #74 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #74 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #74 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #74 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #74 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (left, value, right,) = _coconut.data_field_getters(3)  #74 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #74 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('left', 'value', 'right'))  #74 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #72 (line in Coconut source)
-    Grove = _coconut.typing.Union[Bare[_coconut_typevar_A_2], Branch[_coconut_typevar_A_2]]  #72 (line in Coconut source)
-else:  #72 (line in Coconut source)
-    _coconut_union_Grove.__union_variants__ = (Bare, Branch)  #72 (line in Coconut source)
-    _coconut_union_Grove.__union__ = _coconut_union_Grove  #72 (line in Coconut source)
-    Grove = _coconut_union_Grove  #72 (line in Coconut source)
-
-Branch.__annotations__["value"] = T.TypeVar(Grove.__parameters__[0].__name__)  # type: ignore  # NOQA (as it would be)  #77 (line in Coconut source)
+if TYPE_CHECKING:  #83 (line in Coconut source)
+    class _coconut_data_fields_Branch(_coconut.typing.Tuple['Grove[_coconut_typevar_A_2]', '_coconut_typevar_A_2', 'Grove[_coconut_typevar_A_2]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #83 (line in Coconut source)
+        __match_args__ = ('left', 'value', 'right')  #83 (line in Coconut source)
+        def __new__(cls, left: 'Grove[_coconut_typevar_A_2]', value: '_coconut_typevar_A_2', right: 'Grove[_coconut_typevar_A_2]'):  #83 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #83 (line in Coconut source)
+        @_coconut.property  #83 (line in Coconut source)
+        def left(self) -> 'Grove[_coconut_typevar_A_2]':  #83 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #83 (line in Coconut source)
+        @_coconut.property  #83 (line in Coconut source)
+        def value(self) -> '_coconut_typevar_A_2':  #83 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #83 (line in Coconut source)
+        @_coconut.property  #83 (line in Coconut source)
+        def right(self) -> 'Grove[_coconut_typevar_A_2]':  #83 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #83 (line in Coconut source)
+else:  #83 (line in Coconut source)
+    class _coconut_data_fields_Branch(_coconut.typing.NamedTuple("Branch", [("left", 'Grove[_coconut_typevar_A_2]'), ("value", '_coconut_typevar_A_2'), ("right", 'Grove[_coconut_typevar_A_2]')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #83 (line in Coconut source)
+        __slots__ = ()  #83 (line in Coconut source)
+class Branch(_coconut_union_Grove[_coconut_typevar_A_2], _coconut_data_fields_Branch[_coconut_typevar_A_2], _coconut.union_variant):  #83 (line in Coconut source)
+    __slots__ = ()  #83 (line in Coconut source)
+    _coconut_is_data = True  #83 (line in Coconut source)
+    __match_args__ = ('left', 'value', 'right')  #83 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #83 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #83 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #83 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #83 (line in Coconut source)
+    def __eq__(self, other):  #83 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #83 (line in Coconut source)
+    def __hash__(self):  #83 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #83 (line in Coconut source)
+    if not TYPE_CHECKING:  #83 (line in Coconut source)
+        left: Grove[_coconut_typevar_A_2]  #83 (line in Coconut source)
+        value: _coconut_typevar_A_2  #83 (line in Coconut source)
+        right: Grove[_coconut_typevar_A_2]  #83 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #83 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #83 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #83 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #83 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #83 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (left, value, right,) = _coconut.data_field_getters(3)  #83 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #83 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('left', 'value', 'right'))  #83 (line in Coconut source)
 
 
-def test_type_parameters_are_the_same_by_name() -> None:  #80 (line in Coconut source)
-    assert field_types(Branch, (int,), Grove)["value"] is int  #81 (line in Coconut source)
-    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Branch(Bare(), 1, Bare())) == Branch(Bare(), 2, Bare())  #82 (line in Coconut source)
-    assert list(toList(Branch(Branch(Bare(), 1, Bare()), 2, Bare()))) == [1, 2]  #83 (line in Coconut source)
-    assert show(typeOf(Branch(Bare(), 1, Bare()))) == "Grove Integer"  #84 (line in Coconut source)
+if TYPE_CHECKING:  #81 (line in Coconut source)
+    Grove = _coconut.typing.Union[Bare[_coconut_typevar_A_2], Branch[_coconut_typevar_A_2]]  #81 (line in Coconut source)
+else:  #81 (line in Coconut source)
+    _coconut_union_Grove.__union_variants__ = (Bare, Branch)  #81 (line in Coconut source)
+    _coconut_union_Grove.__union__ = _coconut_union_Grove  #81 (line in Coconut source)
+    Grove = _coconut_union_Grove  #81 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_type_parameters_are_the_same_by_name)  #80 (line in Coconut source)
+Branch.__annotations__["value"] = T.TypeVar(Grove.__parameters__[0].__name__)  # type: ignore  # NOQA (as it would be)  #86 (line in Coconut source)
+
+
+def test_type_parameters_are_the_same_by_name() -> None:  #89 (line in Coconut source)
+    assert field_types(Branch, (int,), Grove)["value"] is int  #90 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Branch(Bare(), 1, Bare())) == Branch(Bare(), 2, Bare())  #91 (line in Coconut source)
+    assert list(toList(Branch(Branch(Bare(), 1, Bare()), 2, Bare()))) == [1, 2]  #92 (line in Coconut source)
+    assert show(typeOf(Branch(Bare(), 1, Bare()))) == "Grove Integer"  #93 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_type_parameters_are_the_same_by_name)  #89 (line in Coconut source)

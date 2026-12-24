@@ -78,10 +78,20 @@ def shakeArgsAccumulate[A](
     -- shakeArgsWith, whose flags are changes to something, such as a record of
     --  settings
     """
-    shakeArgsWith(opts, flags, (changes, targets) => act(reduce((x, change) => change(x), changes, default), targets))
+    shakeArgsWith(
+        opts,
+        flags,
+        (changes, targets) => act(
+            reduce((x, change) => change(x), changes, default), targets
+        ),
+    )
 
 
-def shakeArgsPrune(opts: ShakeOptions, prune: T.List[str] -> IO[T.Any], rules: Rules[T.Any]) -> IO[Unit] =
+def shakeArgsPrune(
+    opts: ShakeOptions,
+    prune: T.List[str] -> IO[T.Any],
+    rules: Rules[T.Any],
+) -> IO[Unit] =
     """
     shakeArgsPrune :: ShakeOptions -> ([FilePath] -> IO ()) -> Rules () -> IO ()
     -- shakeArgs, with a --prune flag, which runs prune after the build with
@@ -109,7 +119,10 @@ async def shakeArgsPruneWith[A](
     -- shakeArgsPrune, with more flags, as in shakeArgsWith
     """
     pruning = await newIORef(False)
-    more = [Option("P", ["prune"], NoArg(Right(nothing)), "Remove stale files"), *map(_wrapped, flags)]
+    more = [
+        Option("P", ["prune"], NoArg(Right(nothing)), "Remove stale files"),
+        *map(_wrapped, flags),
+    ]
     await shakeArgsWith(opts, more, (given, targets) => (
         writeIORef(pruning, True) |> fmap$(_ => nothing) if nothing in given
         else act([flag.x for flag in given], targets)

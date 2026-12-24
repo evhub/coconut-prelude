@@ -19,8 +19,20 @@ from prelude.Graphics.Rendering.Chart.Backend.Impl import (
     withLineStyle,
 )
 from prelude.Graphics.Rendering.Chart.Backend.Types import FillStyle, LineStyle
-from prelude.Graphics.Rendering.Chart.Drawing import defaultColorSeq, solidFillStyle, solidLine
-from prelude.Graphics.Rendering.Chart.Geometry import LineTo, MoveTo, Path, Point, PointMapFn, Rect, rectPath
+from prelude.Graphics.Rendering.Chart.Drawing import (
+    defaultColorSeq,
+    solidFillStyle,
+    solidLine,
+)
+from prelude.Graphics.Rendering.Chart.Geometry import (
+    LineTo,
+    MoveTo,
+    Path,
+    Point,
+    PointMapFn,
+    Rect,
+    rectPath,
+)
 from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
 
 
@@ -51,7 +63,10 @@ data PlotCandle[X, Y](
         Plot(
             place => mapM_(_mapped$(place) ..> _draw$(self), self.values),
             [(self.title, _in_legend$(self))],
-            ([c.x for c in self.values], [y for c in self.values for y in (c.low, c.high)]),
+            (
+                [c.x for c in self.values],
+                [y for c in self.values for y in (c.low, c.high)],
+            ),
         )
 
 
@@ -91,11 +106,17 @@ async def _draw(p: PlotCandle, c: Candle[float, float]) -> BackendProgram[Unit]:
     lines = [
         ((c.x, min(c.low, c.high)), (c.x, top)),
         ((c.x, bottom), (c.x, max(c.low, c.high))),
-        *(((c.x - p.tick_length, y), (c.x + p.tick_length, y)) for y in (c.low, c.high) if p.tick_length > 0),
+        *(
+            ((c.x - p.tick_length, y), (c.x + p.tick_length, y))
+            for y in (c.low, c.high)
+            if p.tick_length > 0
+        ),
         *(((c.x - p.centre, y), (c.x + p.centre, y)) for y in (c.mid,) if p.centre > 0),
     ]
     whiskers = Path(tuple(
-        step for start, end in lines for step in (MoveTo(Point(*start)), LineTo(Point(*end)))
+        step
+        for start, end in lines
+        for step in (MoveTo(Point(*start)), LineTo(Point(*end)))
     ))
     return withLineStyle(p.line_style, strokePath(box.__mappend__(whiskers)))
 

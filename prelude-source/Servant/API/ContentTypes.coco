@@ -22,7 +22,14 @@ import typing as T
 from prelude.base.classes import \fmap
 from prelude.base.types import Either, Just, Left, Maybe, Right
 from prelude.Data.Aeson import eitherDecode, encode
-from prelude.Network.HTTP.Media import MediaType, mapAcceptMedia, mapContentMedia, matchAccept, mediaType, renderHeader
+from prelude.Network.HTTP.Media import (
+    MediaType,
+    mapAcceptMedia,
+    mapContentMedia,
+    matchAccept,
+    mediaType,
+    renderHeader,
+)
 from prelude.Web.FormUrlEncoded import urlDecodeAsForm, urlEncodeAsForm
 
 
@@ -57,13 +64,17 @@ class JSON(Accept):
     """
 
     @staticmethod
-    def contentTypes() -> MediaType[] = [mediaType("application/json;charset=utf-8"), mediaType("application/json")]
+    def contentTypes() -> MediaType[] = [
+        mediaType("application/json;charset=utf-8"), mediaType("application/json")
+    ]
 
     @staticmethod
     def mimeRender(x: T.Any) -> bytes = encode(x)
 
     @staticmethod
-    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any] = eitherDecode(tp, body)
+    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any] = eitherDecode(
+        tp, body
+    )
 
 
 class PlainText(Accept):
@@ -103,7 +114,9 @@ class FormUrlEncoded(Accept):
     def mimeRender(x: T.Any) -> bytes = urlEncodeAsForm(x)
 
     @staticmethod
-    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any] = urlDecodeAsForm(tp, body)
+    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any] = urlDecodeAsForm(
+        tp, body
+    )
 
 
 class OctetStream(Accept):
@@ -163,17 +176,31 @@ def handleAcceptH(ctypes: ContentTypes, accept: bytes, x: T.Any) -> Maybe[(bytes
     )
 
 
-def canHandleCTypeH(ctypes: ContentTypes, tp: T.Any, content_type: bytes) -> Maybe[bytes -> Either[str, T.Any]] =
+def canHandleCTypeH(
+    ctypes: ContentTypes,
+    tp: T.Any,
+    content_type: bytes,
+) -> Maybe[bytes -> Either[str, T.Any]] =
     """
     canHandleCTypeH :: AllCTUnrender list a => Proxy list -> ByteString -> Maybe (ByteString -> Either String a)
     -- what reads a body that has this Content-Type
     """
     mapContentMedia(
-        [(media, ctype.mimeUnrender$(tp)) for ctype in ctypes for media in ctype.contentTypes()], content_type
+        [
+            (media, ctype.mimeUnrender$(tp))
+            for ctype in ctypes
+            for media in ctype.contentTypes()
+        ],
+        content_type,
     )
 
 
-def handleCTypeH(ctypes: ContentTypes, tp: T.Any, content_type: bytes, body: bytes) -> Maybe[Either[str, T.Any]] =
+def handleCTypeH(
+    ctypes: ContentTypes,
+    tp: T.Any,
+    content_type: bytes,
+    body: bytes,
+) -> Maybe[Either[str, T.Any]] =
     """
     handleCTypeH :: AllCTUnrender list a => Proxy list -> ByteString -> ByteString -> Maybe (Either String a)
     """

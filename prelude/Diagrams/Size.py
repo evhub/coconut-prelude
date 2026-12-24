@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x60d09ae6
+# __coconut_hash__ = 0xd6f5700
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Diagrams/Size.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -110,161 +110,166 @@ from prelude.Diagrams.Core.Transform import Vector  #16 (line in Coconut source)
 from prelude.Diagrams.Core.Transform import scaling  #16 (line in Coconut source)
 from prelude.Diagrams.Core.Transform import transform  #16 (line in Coconut source)
 from prelude.Diagrams.Core.Transform import translation  #16 (line in Coconut source)
-from prelude.Linear.V2 import V2  #17 (line in Coconut source)
+from prelude.Linear.V2 import V2  #23 (line in Coconut source)
 
 
-class SizeSpec(_coconut.typing.NamedTuple("SizeSpec", [("vector", 'Vector')])):  #20 (line in Coconut source)
+class SizeSpec(_coconut.typing.NamedTuple("SizeSpec", [("vector", 'Vector')])):  #26 (line in Coconut source)
     """
     newtype SizeSpec v n = SizeSpec (v n)
     -- in which 0 means that any size will do
-    """  #24 (line in Coconut source)
+    """  #30 (line in Coconut source)
 
 
-    __slots__ = ()  #20 (line in Coconut source)
-    _coconut_is_data = True  #20 (line in Coconut source)
-    __match_args__ = ('vector',)  #20 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #20 (line in Coconut source)
-    def __eq__(self, other):  #20 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #20 (line in Coconut source)
-    def __hash__(self):  #20 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #20 (line in Coconut source)
-    if not TYPE_CHECKING:  #20 (line in Coconut source)
-        vector: Vector  #20 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #20 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #20 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #20 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #20 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #20 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (vector,) = _coconut.data_field_getters(1)  #20 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('vector',))  #20 (line in Coconut source)
+    __slots__ = ()  #26 (line in Coconut source)
+    _coconut_is_data = True  #26 (line in Coconut source)
+    __match_args__ = ('vector',)  #26 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #26 (line in Coconut source)
+    def __eq__(self, other):  #26 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
+    def __hash__(self):  #26 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #26 (line in Coconut source)
+    if not TYPE_CHECKING:  #26 (line in Coconut source)
+        vector: Vector  #26 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #26 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (vector,) = _coconut.data_field_getters(1)  #26 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('vector',))  #26 (line in Coconut source)
 
-def dims(v: Vector) -> SizeSpec:  #27 (line in Coconut source)
+def dims(v: Vector) -> SizeSpec:  #33 (line in Coconut source)
     """
     dims :: v n -> SizeSpec v n
-    """  #30 (line in Coconut source)
-    return SizeSpec(v)  #31 (line in Coconut source)
+    """  #36 (line in Coconut source)
+    return SizeSpec(v)  #37 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dims)  #27 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dims)  #33 (line in Coconut source)
 
 
-def mkSizeSpec(v: V2[Maybe[float]]) -> SizeSpec:  #34 (line in Coconut source)
+def mkSizeSpec(v: V2[Maybe[float]]) -> SizeSpec:  #40 (line in Coconut source)
     """
     mkSizeSpec :: v (Maybe n) -> SizeSpec v n
-    """  #37 (line in Coconut source)
-    return SizeSpec(V2(fromMaybe(0, v.x), fromMaybe(0, v.y)))  #38 (line in Coconut source)
+    """  #43 (line in Coconut source)
+    return SizeSpec(V2(fromMaybe(0, v.x), fromMaybe(0, v.y)))  #44 (line in Coconut source)
 
 
 #: absolute :: SizeSpec v n
 #: -- the size that something already is
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkSizeSpec)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkSizeSpec)  #40 (line in Coconut source)
 
 
-absolute = SizeSpec(V2(0, 0))  #43 (line in Coconut source)
+absolute = SizeSpec(V2(0, 0))  #49 (line in Coconut source)
 
 
-@_coconut_tco  #46 (line in Coconut source)
-def getSpec(spec: SizeSpec) -> V2[Maybe[float]]:  #46 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def getSpec(spec: SizeSpec) -> V2[Maybe[float]]:  #52 (line in Coconut source)
     """
     getSpec :: SizeSpec v n -> v (Maybe n)
-    """  #49 (line in Coconut source)
-    return _coconut_tail_call_of(V2)(*(Just(x) if x > 0 else nothing for x in spec.vector))  #50 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    return _coconut_tail_call_of(V2)(*(Just(x) if x > 0 else nothing for x in spec.vector))  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSpec)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSpec)  #52 (line in Coconut source)
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def specToSize(default: float, spec: SizeSpec) -> Vector:  #53 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def specToSize(default: float, spec: SizeSpec) -> Vector:  #59 (line in Coconut source)
     """
     specToSize :: n -> SizeSpec v n -> v n
     -- the least of the sizes that there are where there isn't one, or default
-    """  #57 (line in Coconut source)
-    smallest = min((x for x in spec.vector if x > 0), default=default)  #58 (line in Coconut source)
-    return _coconut_tail_call_of(V2)(*(x if x > 0 else smallest for x in spec.vector))  #59 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    smallest = min((x for x in spec.vector if x > 0), default=default)  #64 (line in Coconut source)
+    return _coconut_tail_call_of(V2)(*(x if x > 0 else smallest for x in spec.vector))  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(specToSize)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(specToSize)  #59 (line in Coconut source)
 
 
-def requiredScale(spec: SizeSpec, v: Vector) -> float:  #62 (line in Coconut source)
+def requiredScale(spec: SizeSpec, v: Vector) -> float:  #68 (line in Coconut source)
     """
     requiredScale :: SizeSpec v n -> v n -> n
     -- how much to scale something of size v by, so that it fits
-    """  #66 (line in Coconut source)
-    return min((wanted / there for wanted, there in zip(spec.vector, v) if wanted > 0 and there > 0), default=1)  #67 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return min((  #73 (line in Coconut source)
+            wanted / there  #75 (line in Coconut source)
+            for wanted, there in zip(spec.vector, v)  #76 (line in Coconut source)
+            if wanted > 0 and there > 0),  #77 (line in Coconut source)
+        default=1)  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(requiredScale)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(requiredScale)  #68 (line in Coconut source)
 
 
-@_coconut_tco  #70 (line in Coconut source)
-def requiredScaling(spec: SizeSpec, v: Vector) -> Transformation:  #70 (line in Coconut source)
+@_coconut_tco  #83 (line in Coconut source)
+def requiredScaling(spec: SizeSpec, v: Vector) -> Transformation:  #83 (line in Coconut source)
     """
     requiredScaling :: SizeSpec v n -> v n -> Transformation v n
-    """  #73 (line in Coconut source)
-    return _coconut_tail_call_of(scaling)(requiredScale(spec, v))  #74 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return _coconut_tail_call_of(scaling)(requiredScale(spec, v))  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(requiredScaling)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(requiredScaling)  #83 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #90 (line in Coconut source)
 
-@_coconut_tco  #77 (line in Coconut source)
-def sized(spec: SizeSpec, x: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #77 (line in Coconut source)
+@_coconut_tco  #90 (line in Coconut source)
+def sized(spec: SizeSpec, x: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #90 (line in Coconut source)
     """
     sized :: (Transformable a, Enveloped a) => SizeSpec v n -> a -> a
-    """  #80 (line in Coconut source)
-    return _coconut_tail_call_of(transform)(requiredScaling(spec, size(x)), x)  #81 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(transform)(requiredScaling(spec, size(x)), x)  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sized)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sized)  #90 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #84 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #97 (line in Coconut source)
 
-@_coconut_tco  #84 (line in Coconut source)
-def sizedAs(other: T.Any, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #84 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def sizedAs(other: T.Any, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #97 (line in Coconut source)
     """
     sizedAs :: (Transformable a, Enveloped a, Enveloped b) => b -> a -> a
-    """  #87 (line in Coconut source)
-    return _coconut_tail_call_of(sized)(dims(size(other)), x)  #88 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of(sized)(dims(size(other)), x)  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sizedAs)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sizedAs)  #97 (line in Coconut source)
 
 
-def sizeAdjustment(spec: SizeSpec, box: BoundingBox) -> (_coconut.typing.Tuple[Vector, Transformation]):  #91 (line in Coconut source)
+def sizeAdjustment(spec: SizeSpec, box: BoundingBox) -> (_coconut.typing.Tuple[Vector, Transformation]):  #104 (line in Coconut source)
     """
     sizeAdjustment :: SizeSpec v n -> BoundingBox v n -> (v n, Transformation v n)
     -- the size of a page, and what puts something in the middle of it, with
     --  a corner of the page at the origin
-    """  #96 (line in Coconut source)
-    there = boxExtents(box)  #97 (line in Coconut source)
-    s = requiredScale(spec, there)  #98 (line in Coconut source)
-    page = spec.vector if all((x > 0 for x in spec.vector)) else V2(s * there.x, s * there.y)  #99 (line in Coconut source)
-    middle = fromMaybe(origin, boxCenter(box)).unP  #100 (line in Coconut source)
-    return (page, translation(page * 0.5 - middle * s).__mappend__(scaling(s)))  #101 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    there = boxExtents(box)  #110 (line in Coconut source)
+    s = requiredScale(spec, there)  #111 (line in Coconut source)
+    page = (  #112 (line in Coconut source)
+        spec.vector if all((x > 0 for x in spec.vector)) else V2(s * there.x, s * there.y))  #113 (line in Coconut source)
+    middle = fromMaybe(origin, boxCenter(box)).unP  #115 (line in Coconut source)
+    return (page, translation(page * 0.5 - middle * s).__mappend__(scaling(s)))  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sizeAdjustment)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sizeAdjustment)  #104 (line in Coconut source)
 
 
-__all__ = [  #104 (line in Coconut source)
-    "SizeSpec",  #105 (line in Coconut source)
-    "size",  #106 (line in Coconut source)
-    "dims",  #107 (line in Coconut source)
-    "mkSizeSpec",  #108 (line in Coconut source)
-    "absolute",  #109 (line in Coconut source)
-    "getSpec",  #110 (line in Coconut source)
-    "specToSize",  #111 (line in Coconut source)
-    "requiredScale",  #112 (line in Coconut source)
-    "requiredScaling",  #113 (line in Coconut source)
-    "sized",  #114 (line in Coconut source)
-    "sizedAs",  #115 (line in Coconut source)
-    "sizeAdjustment"]  #116 (line in Coconut source)
+__all__ = [  #119 (line in Coconut source)
+    "SizeSpec",  #120 (line in Coconut source)
+    "size",  #121 (line in Coconut source)
+    "dims",  #122 (line in Coconut source)
+    "mkSizeSpec",  #123 (line in Coconut source)
+    "absolute",  #124 (line in Coconut source)
+    "getSpec",  #125 (line in Coconut source)
+    "specToSize",  #126 (line in Coconut source)
+    "requiredScale",  #127 (line in Coconut source)
+    "requiredScaling",  #128 (line in Coconut source)
+    "sized",  #129 (line in Coconut source)
+    "sizedAs",  #130 (line in Coconut source)
+    "sizeAdjustment"]  #131 (line in Coconut source)

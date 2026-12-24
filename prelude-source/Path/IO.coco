@@ -21,7 +21,19 @@ from prelude.Control.Exception import bracket, catchJust, throw, try_
 from prelude.Control.Monad.Catch import throwM
 from prelude.Control.Monad.Extra import filterM
 from prelude.Data.Maybe import listToMaybe
-from prelude.Path import Abs, Dir, File, Path, Rel, SomeBase, _abs_dir, _abs_file, _rel_dir, _rel_file, reldir
+from prelude.Path import (
+    Abs,
+    Dir,
+    File,
+    Path,
+    Rel,
+    SomeBase,
+    _abs_dir,
+    _abs_file,
+    _rel_dir,
+    _rel_file,
+    reldir,
+)
 from prelude.Path import operator </>
 import prelude.System.Directory as D
 import prelude.System.FilePath as F
@@ -35,7 +47,9 @@ def _sure(result: T.Any) -> T.Any = either(throw, ident, result)
 def _plain(path: Path[T.Any, T.Any]) -> str = F.dropTrailingPathSeparator(str(path))
 
 
-def _is_dir(path: Path[T.Any, T.Any]) -> bool = not path.path or F.hasTrailingPathSeparator(path.path)
+def _is_dir(path: Path[T.Any, T.Any]) -> bool = (
+    not path.path or F.hasTrailingPathSeparator(path.path)
+)
 
 
 def _absolute_like(path: Path[T.Any, T.Any], found: str) -> T.Any =
@@ -129,7 +143,9 @@ union WalkAction[B]:
 
 
 #: a directory, what's in it, and what a walk does next
-type _Handler = (Path[T.Any, Dir], T.List[Path[T.Any, Dir]], T.List[Path[T.Any, File]]) -> T.Any
+type _Handler = (
+    (Path[T.Any, Dir], T.List[Path[T.Any, Dir]], T.List[Path[T.Any, File]]) -> T.Any
+)
 
 
 def _identity(directory: Path[T.Any, T.Any]) -> (int; int) =
@@ -160,8 +176,14 @@ async def _walk(
                 case WalkFinish():
                     return pure((*outputs, output))
                 case WalkExclude(excluded):
-                    next_ = [(inner(directory, d), above | {this}) for d in dirs if d not in excluded]
-                    return _walk(look, full, inner, visit, next_ + rest, (*outputs, output))
+                    next_ = [
+                        (inner(directory, d), above | {this})
+                        for d in dirs
+                        if d not in excluded
+                    ]
+                    return _walk(
+                        look, full, inner, visit, next_ + rest, (*outputs, output)
+                    )
 
 
 @do
@@ -173,14 +195,23 @@ async def _walk_abs(visit: _Handler, path: Path[T.Any, Dir]) -> T.Any:
 @do
 async def _walk_rel(visit: _Handler, path: Path[T.Any, Dir]) -> T.Any:
     top = await liftIO(makeAbsolute(path))
-    return _walk(d => listDirRel(top </> d), (top </> .), (</>), visit, [(reldir("."), frozenset())])
+    return _walk(
+        d => listDirRel(top </> d),
+        (top </> .),
+        (</>),
+        visit,
+        [(reldir("."), frozenset())],
+    )
 
 
-def _silent(handler: _Handler) -> _Handler = (*found) => handler(*found) |> fmap$(action => ((), action))
+def _silent(handler: _Handler) -> _Handler = (*found) => handler(*found) |> fmap$(
+    action => ((), action)
+)
 
 
 def walkDir(
-    handler: (Path[Abs, Dir], T.List[Path[Abs, Dir]], T.List[Path[Abs, File]]) -> T.Any, path: Path[T.Any, Dir]
+    handler: (Path[Abs, Dir], T.List[Path[Abs, Dir]], T.List[Path[Abs, File]]) -> T.Any,
+    path: Path[T.Any, Dir],
 ) -> T.Any =
     """
     walkDir :: MonadIO m => (Path Abs Dir -> [Path Abs Dir] -> [Path Abs File] -> m (WalkAction Abs)) ->
@@ -192,7 +223,8 @@ def walkDir(
 
 
 def walkDirRel(
-    handler: (Path[Rel, Dir], T.List[Path[Rel, Dir]], T.List[Path[Rel, File]]) -> T.Any, path: Path[T.Any, Dir]
+    handler: (Path[Rel, Dir], T.List[Path[Rel, Dir]], T.List[Path[Rel, File]]) -> T.Any,
+    path: Path[T.Any, Dir],
 ) -> T.Any =
     """
     walkDirRel :: MonadIO m => (Path Rel Dir -> [Path Rel Dir] -> [Path Rel File] -> m (WalkAction Rel)) ->
@@ -215,7 +247,11 @@ def _writing(handler: Maybe[_Handler], writer: _Handler) -> _Handler:
     return visit
 
 
-def walkDirAccum(handler: Maybe[_Handler], writer: _Handler, path: Path[T.Any, Dir]) -> T.Any =
+def walkDirAccum(
+    handler: Maybe[_Handler],
+    writer: _Handler,
+    path: Path[T.Any, Dir],
+) -> T.Any =
     """
     walkDirAccum :: (MonadIO m, Monoid o) =>
         Maybe (Path Abs Dir -> [Path Abs Dir] -> [Path Abs File] -> m (WalkAction Abs)) ->
@@ -225,7 +261,11 @@ def walkDirAccum(handler: Maybe[_Handler], writer: _Handler, path: Path[T.Any, D
     _walk_abs(_writing(handler, writer), path) |> fmap$(mconcat)
 
 
-def walkDirAccumRel(handler: Maybe[_Handler], writer: _Handler, path: Path[T.Any, Dir]) -> T.Any =
+def walkDirAccumRel(
+    handler: Maybe[_Handler],
+    writer: _Handler,
+    path: Path[T.Any, Dir],
+) -> T.Any =
     """
     walkDirAccumRel :: (MonadIO m, Monoid o) =>
         Maybe (Path Rel Dir -> [Path Rel Dir] -> [Path Rel File] -> m (WalkAction Rel)) ->
@@ -238,7 +278,10 @@ def _joined[B](found: _Found[B][]) -> _Found[B] =
     [d for dirs, _ in found for d in dirs], [f for _, files in found for f in files]
 
 
-def _except_links(directory: Path[T.Any, Dir], dirs: T.List[Path[T.Any, Dir]]) -> IO[WalkAction[T.Any]] =
+def _except_links(
+    directory: Path[T.Any, Dir],
+    dirs: T.List[Path[T.Any, Dir]],
+) -> IO[WalkAction[T.Any]] =
     IO(() => WalkExclude([d for d in dirs if _os.path.islink(_plain(directory </> d))]))
 
 
@@ -248,14 +291,19 @@ def listDirRecur(path: Path[T.Any, Dir]) -> IO[_Found[Abs]] =
     -- what's in it, and in the directories in it, but not in links to directories
     """
     IO(() => ()).__bind__(_ => _walk_abs(
-        (_, dirs, files) => _except_links(Path(""), dirs).__fmap__(action => ((dirs, files), action)), path
+        (_, dirs, files) => _except_links(Path(""), dirs).__fmap__(
+            action => ((dirs, files), action)
+        ),
+        path,
     )).__fmap__(_joined)
 
 
 def listDirRecurRel(path: Path[T.Any, Dir]) -> IO[_Found[Rel]] =
     """listDirRecurRel :: MonadIO m => Path b Dir -> m ([Path Rel Dir], [Path Rel File])"""
     IO(() => ()).__bind__(_ => _walk_rel(
-        (at, dirs, files) => _except_links(path </> at, dirs).__fmap__(action => (_within(at, (dirs, files)), action)),
+        (at, dirs, files) => _except_links(path </> at, dirs).__fmap__(
+            action => (_within(at, (dirs, files)), action)
+        ),
         path
     )).__fmap__(_joined)
 
@@ -268,7 +316,9 @@ def _copy_link(source: str, target: str) -> (;) = _os.symlink(_os.readlink(sourc
 
 @do
 async def _copy_recursively(
-    keep_permissions: bool, source: Path[T.Any, Dir], target: Path[T.Any, Dir]
+    keep_permissions: bool,
+    source: Path[T.Any, Dir],
+    target: Path[T.Any, Dir],
 ) -> IO[Unit]:
     dirs, files = await listDirRecurRel(source)
     await ensureDir(target)
@@ -284,13 +334,17 @@ def _ignoring(action: IO[Unit]) -> IO[Unit] = try_(action, OSError) |> fmap$(con
 
 def _copy_dir(source: Path[T.Any, Dir], target: Path[T.Any, Dir]) -> IO[Unit] =
     isSymlink(source).__bind__(
-        is_link => IO(() => _copy_link(_plain(source), _plain(target))) if is_link else ensureDir(target)
+        is_link => IO(
+            () => _copy_link(_plain(source), _plain(target))
+        ) if is_link else ensureDir(target)
     )
 
 
 def _copy_file(source: Path[T.Any, File], target: Path[T.Any, File]) -> IO[Unit] =
     isSymlink(source).__bind__(
-        is_link => IO(() => _copy_link(str(source), str(target))) if is_link else copyFile(source, target)
+        is_link => IO(
+            () => _copy_link(str(source), str(target))
+        ) if is_link else copyFile(source, target)
     )
 
 
@@ -310,7 +364,9 @@ def copyDirRecur_(source: Path[T.Any, Dir], target: Path[T.Any, Dir]) -> IO[Unit
 # Places:
 
 
-def _abs_dir_of(found: IO[str]) -> IO[Path[Abs, Dir]] = found.__fmap__(_abs_dir ..> _sure)
+def _abs_dir_of(found: IO[str]) -> IO[Path[Abs, Dir]] = found.__fmap__(
+    _abs_dir ..> _sure
+)
 
 
 #: getCurrentDir :: MonadIO m => m (Path Abs Dir)
@@ -325,7 +381,9 @@ def setCurrentDir(path: Path[T.Any, Dir]) -> IO[Unit] =
 def withCurrentDir(path: Path[T.Any, Dir], action: T.Any) -> T.Any =
     """withCurrentDir :: (MonadIO m, MonadMask m) => Path b Dir -> m a -> m a"""
     bracket(
-        liftIO(getCurrentDir), before => liftIO(setCurrentDir(before)), _ => liftIO(setCurrentDir(path)) `seqM` action
+        liftIO(getCurrentDir),
+        before => liftIO(setCurrentDir(before)),
+        _ => liftIO(setCurrentDir(path)) `seqM` action,
     )
 
 
@@ -336,7 +394,9 @@ getHomeDir: IO[Path[Abs, Dir]] = _abs_dir_of(D.getHomeDirectory)
 getUserDocsDir: IO[Path[Abs, Dir]] = _abs_dir_of(D.getUserDocumentsDirectory)
 
 #: getTempDir :: MonadIO m => m (Path Abs Dir)
-getTempDir: IO[Path[Abs, Dir]] = _abs_dir_of(D.getTemporaryDirectory `bind` D.canonicalizePath)
+getTempDir: IO[Path[Abs, Dir]] = _abs_dir_of(
+    D.getTemporaryDirectory `bind` D.canonicalizePath
+)
 
 
 def getAppUserDataDir(app: str) -> IO[Path[Abs, Dir]] =
@@ -344,14 +404,19 @@ def getAppUserDataDir(app: str) -> IO[Path[Abs, Dir]] =
     _abs_dir_of(D.getAppUserDataDirectory(app))
 
 
-def getXdgDir(kind: D.XdgDirectory, suffix: Maybe[Path[Rel, Dir]] = nothing) -> IO[Path[Abs, Dir]] =
+def getXdgDir(
+    kind: D.XdgDirectory,
+    suffix: Maybe[Path[Rel, Dir]] = nothing,
+) -> IO[Path[Abs, Dir]] =
     """getXdgDir :: MonadIO m => XdgDirectory -> Maybe (Path Rel Dir) -> m (Path Abs Dir)"""
     _abs_dir_of(D.getXdgDirectory(kind, maybe("", str, suffix)))
 
 
 def getXdgDirList(kind: D.XdgDirectoryList) -> IO[T.List[Path[Abs, Dir]]] =
     """getXdgDirList :: MonadIO m => XdgDirectoryList -> m [Path Abs Dir]"""
-    D.getXdgDirectoryList(kind).__fmap__(found => [_sure(_abs_dir(path)) for path in found])
+    D.getXdgDirectoryList(kind).__fmap__(
+        found => [_sure(_abs_dir(path)) for path in found]
+    )
 
 
 # Any path:
@@ -371,7 +436,10 @@ def makeAbsolute[K](path: Path[T.Any, K] | SomeBase[K]) -> IO[Path[Abs, K]] =
     D.makeAbsolute(str(path)).__fmap__(_absolute_like$(_some(path)))
 
 
-def makeRelative(directory: Path[Abs, Dir], path: Path[T.Any, T.Any] | SomeBase[T.Any]) -> T.Any =
+def makeRelative(
+    directory: Path[Abs, Dir],
+    path: Path[T.Any, T.Any] | SomeBase[T.Any],
+) -> T.Any =
     """makeRelative :: (AnyPath path, MonadThrow m) => Path Abs Dir -> path -> m (RelPath path)"""
     either(throwM, pure, _rel_dir(relative)) if _is_dir(_some(path)) else either(throwM, pure, _rel_file(relative)) where:
         relative = F.makeRelative(str(directory), str(path))
@@ -382,7 +450,9 @@ def makeRelativeToCurrentDir[K](path: Path[T.Any, K] | SomeBase[K]) -> IO[Path[R
     getCurrentDir.__bind__(here => makeRelative(here, path))
 
 
-def _resolved(directory: Path[Abs, Dir], path: str) -> IO[str] = D.canonicalizePath(F.combine(str(directory), path))
+def _resolved(directory: Path[Abs, Dir], path: str) -> IO[str] = D.canonicalizePath(
+    F.combine(str(directory), path)
+)
 
 
 def resolveFile(directory: Path[Abs, Dir], path: str) -> IO[Path[Abs, File]] =
@@ -434,22 +504,33 @@ def findExecutable(name: Path[Rel, File]) -> IO[Maybe[Path[Abs, File]]] =
 
 
 def findFilesWith(
-    p: Path[Abs, File] -> IO[bool], directories: Path[T.Any, Dir]$[], file: Path[Rel, File]
+    p: Path[Abs, File] -> IO[bool],
+    directories: Path[T.Any, Dir]$[],
+    file: Path[Rel, File],
 ) -> IO[T.List[Path[Abs, File]]] =
     """
     findFilesWith :: MonadIO m => (Path Abs File -> m Bool) -> [Path b Dir] -> Path Rel File -> m [Path Abs File]
     """
     mapM(makeAbsolute, list(directories)).__bind__(found => filterM(
-        path => doesFileExist(path).__bind__(exists => p(path) if exists else pure(False)), [d </> file for d in found]
+        path => doesFileExist(path).__bind__(
+            exists => p(path) if exists else pure(False)
+        ),
+        [d </> file for d in found],
     ))
 
 
-def findFiles(directories: Path[T.Any, Dir]$[], file: Path[Rel, File]) -> IO[T.List[Path[Abs, File]]] =
+def findFiles(
+    directories: Path[T.Any, Dir]$[],
+    file: Path[Rel, File],
+) -> IO[T.List[Path[Abs, File]]] =
     """findFiles :: MonadIO m => [Path b Dir] -> Path Rel File -> m [Path Abs File]"""
     findFilesWith(_ => pure(True), directories, file)
 
 
-def findFile(directories: Path[T.Any, Dir]$[], file: Path[Rel, File]) -> IO[Maybe[Path[Abs, File]]] =
+def findFile(
+    directories: Path[T.Any, Dir]$[],
+    file: Path[Rel, File],
+) -> IO[Maybe[Path[Abs, File]]] =
     """findFile :: MonadIO m => [Path b Dir] -> Path Rel File -> m (Maybe (Path Abs File)) -- in the first that has it"""
     IO(() => directories
         |> map$(directory => unIO(makeAbsolute(directory)) </> file)
@@ -490,7 +571,11 @@ def isSymlink(path: Path[T.Any, T.Any]) -> IO[bool] =
 # Temporary files:
 
 
-def withTempFile(directory: Path[T.Any, Dir], template: str, use: (Path[Abs, File], _IO.Handle) -> T.Any) -> T.Any =
+def withTempFile(
+    directory: Path[T.Any, Dir],
+    template: str,
+    use: (Path[Abs, File], _IO.Handle) -> T.Any,
+) -> T.Any =
     """
     withTempFile :: (MonadIO m, MonadMask m) => Path b Dir -> String -> (Path Abs File -> Handle -> m a) -> m a
     -- a file that's gone after it's used
@@ -500,14 +585,21 @@ def withTempFile(directory: Path[T.Any, Dir], template: str, use: (Path[Abs, Fil
     ))
 
 
-def withTempDir(directory: Path[T.Any, Dir], template: str, use: Path[Abs, Dir] -> T.Any) -> T.Any =
+def withTempDir(
+    directory: Path[T.Any, Dir],
+    template: str,
+    use: Path[Abs, Dir] -> T.Any,
+) -> T.Any =
     """withTempDir :: (MonadIO m, MonadMask m) => Path b Dir -> String -> (Path Abs Dir -> m a) -> m a"""
     liftIO(makeAbsolute(directory)) `bind` (here => Temp.withTempDirectory(
         str(here), template, _abs_dir ..> _sure ..> use
     ))
 
 
-def withSystemTempFile(template: str, use: (Path[Abs, File], _IO.Handle) -> T.Any) -> T.Any =
+def withSystemTempFile(
+    template: str,
+    use: (Path[Abs, File], _IO.Handle) -> T.Any,
+) -> T.Any =
     """withSystemTempFile :: (MonadIO m, MonadMask m) => String -> (Path Abs File -> Handle -> m a) -> m a"""
     liftIO(getTempDir) `bind` (directory => withTempFile(directory, template, use))
 
@@ -524,17 +616,27 @@ def _opened(found: (str; _IO.Handle)) -> (Path[Abs, File]; _IO.Handle) =
 
 def openTempFile(directory: Path[T.Any, Dir], template: str) -> IO[(Path[Abs, File]; _IO.Handle)] =
     """openTempFile :: MonadIO m => Path b Dir -> String -> m (Path Abs File, Handle) -- which nothing removes"""
-    makeAbsolute(directory).__bind__(here => _IO.openTempFile(str(here), template)).__fmap__(_opened)
+    (
+        makeAbsolute(directory)
+        .__bind__(here => _IO.openTempFile(str(here), template))
+        .__fmap__(_opened)
+    )
 
 
 def openBinaryTempFile(directory: Path[T.Any, Dir], template: str) -> IO[(Path[Abs, File]; _IO.Handle)] =
     """openBinaryTempFile :: MonadIO m => Path b Dir -> String -> m (Path Abs File, Handle)"""
-    makeAbsolute(directory).__bind__(here => _IO.openBinaryTempFile(str(here), template)).__fmap__(_opened)
+    (
+        makeAbsolute(directory)
+        .__bind__(here => _IO.openBinaryTempFile(str(here), template))
+        .__fmap__(_opened)
+    )
 
 
 def createTempDir(directory: Path[T.Any, Dir], template: str) -> IO[Path[Abs, Dir]] =
     """createTempDir :: MonadIO m => Path b Dir -> String -> m (Path Abs Dir)"""
-    makeAbsolute(directory).__bind__(here => _abs_dir_of(Temp.createTempDirectory(str(here), template)))
+    makeAbsolute(directory).__bind__(
+        here => _abs_dir_of(Temp.createTempDirectory(str(here), template))
+    )
 
 
 # Questions:
@@ -563,7 +665,9 @@ def isLocationOccupied(path: Path[T.Any, T.Any]) -> IO[bool] =
 def forgivingAbsence(action: T.Any) -> T.Any =
     """forgivingAbsence :: (MonadIO m, MonadCatch m) => m a -> m (Maybe a) -- Nothing if something doesn't exist"""
     catchJust(
-        err => Just(()) if err `isinstance` FileNotFoundError else nothing, action |> fmap$(Just), _ => pure(nothing)
+        err => Just(()) if err `isinstance` FileNotFoundError else nothing,
+        action |> fmap$(Just),
+        _ => pure(nothing),
     )
 
 

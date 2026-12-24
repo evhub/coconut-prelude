@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf4a57685
+# __coconut_hash__ = 0x41c4939f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Ran.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -152,73 +152,74 @@ class Ran(_coconut.typing.NamedTuple("Ran", [("runRan", '_coconut.typing.Callabl
 
 
     def __biextend__(self, func: _coconut.typing.Callable[[Ran], T.Any]) -> Ran:  #34 (line in Coconut source)
-        return Ran(lambda p: func(Ran(lambda q: self.runRan(dot(p, q)))))  #34 (line in Coconut source)
+        return Ran(  #34 (line in Coconut source)
+            lambda p: func(Ran(lambda q: self.runRan(dot(p, q)))))  #35 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runRan',))  #34 (line in Coconut source)
 
-runRan = ((lambda _coconut_obj: _coconut_obj.runRan) if TYPE_CHECKING else _coconut.operator.attrgetter("runRan"))  #37 (line in Coconut source)
+runRan = ((lambda _coconut_obj: _coconut_obj.runRan) if TYPE_CHECKING else _coconut.operator.attrgetter("runRan"))  #39 (line in Coconut source)
 
 
-@_coconut_tco  #40 (line in Coconut source)
-def decomposeRan(m: Procompose) -> T.Any:  #40 (line in Coconut source)
+@_coconut_tco  #42 (line in Coconut source)
+def decomposeRan(m: Procompose) -> T.Any:  #42 (line in Coconut source)
     """
     decomposeRan :: Procompose (Ran q p) q :-> p
-    """  #43 (line in Coconut source)
-    return _coconut_tail_call_of(m.outer.runRan)(m.inner)  #44 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return _coconut_tail_call_of(m.outer.runRan)(m.inner)  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decomposeRan)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decomposeRan)  #42 (line in Coconut source)
 
 
-def precomposeRan(m: Procompose) -> Ran:  #47 (line in Coconut source)
+def precomposeRan(m: Procompose) -> Ran:  #49 (line in Coconut source)
     """
     precomposeRan :: Profunctor q => Procompose q (Ran p (->)) :-> Ran p q
-    """  #50 (line in Coconut source)
-    return Ran(lambda p: lmap(m.inner.runRan(p), m.outer))  #51 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return Ran(lambda p: lmap(m.inner.runRan(p), m.outer))  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(precomposeRan)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(precomposeRan)  #49 (line in Coconut source)
 
 
-def curryRan(nat: _coconut.typing.Callable[[Procompose], T.Any], p: T.Any) -> Ran:  #54 (line in Coconut source)
+def curryRan(nat: _coconut.typing.Callable[[Procompose], T.Any], p: T.Any) -> Ran:  #56 (line in Coconut source)
     """
     curryRan :: (Procompose p q :-> r) -> p :-> Ran q r
-    """  #57 (line in Coconut source)
-    return Ran(lambda q: nat(Procompose(p, q)))  #58 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    return Ran(lambda q: nat(Procompose(p, q)))  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(curryRan)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(curryRan)  #56 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def uncurryRan(nat: _coconut.typing.Callable[[T.Any], Ran], m: Procompose) -> T.Any:  #61 (line in Coconut source)
+@_coconut_tco  #63 (line in Coconut source)
+def uncurryRan(nat: _coconut.typing.Callable[[T.Any], Ran], m: Procompose) -> T.Any:  #63 (line in Coconut source)
     """
     uncurryRan :: (p :-> Ran q r) -> Procompose p q :-> r
-    """  #64 (line in Coconut source)
-    return _coconut_tail_call_of(nat(m.outer).runRan)(m.inner)  #65 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of(nat(m.outer).runRan)(m.inner)  #67 (line in Coconut source)
 
 
 #: newtype Codensity p a b = Codensity {runCodensity :: forall x. p x a -> p x b}
 #: -- the same as Ran p p
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(uncurryRan)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(uncurryRan)  #63 (line in Coconut source)
 
 
-Codensity = Ran  #70 (line in Coconut source)
-runCodensity = runRan  #71 (line in Coconut source)
+Codensity = Ran  #72 (line in Coconut source)
+runCodensity = runRan  #73 (line in Coconut source)
 
 #: decomposeCodensity :: Procompose (Codensity p) p a b -> p a b
-decomposeCodensity = decomposeRan  #74 (line in Coconut source)
+decomposeCodensity = decomposeRan  #76 (line in Coconut source)
 
 
-__all__ = [  #77 (line in Coconut source)
-    "Ran",  #78 (line in Coconut source)
-    "runRan",  #79 (line in Coconut source)
-    "decomposeRan",  #80 (line in Coconut source)
-    "precomposeRan",  #81 (line in Coconut source)
-    "curryRan",  #82 (line in Coconut source)
-    "uncurryRan",  #83 (line in Coconut source)
-    "Codensity",  #84 (line in Coconut source)
-    "runCodensity",  #85 (line in Coconut source)
-    "decomposeCodensity"]  #86 (line in Coconut source)
+__all__ = [  #79 (line in Coconut source)
+    "Ran",  #80 (line in Coconut source)
+    "runRan",  #81 (line in Coconut source)
+    "decomposeRan",  #82 (line in Coconut source)
+    "precomposeRan",  #83 (line in Coconut source)
+    "curryRan",  #84 (line in Coconut source)
+    "uncurryRan",  #85 (line in Coconut source)
+    "Codensity",  #86 (line in Coconut source)
+    "runCodensity",  #87 (line in Coconut source)
+    "decomposeCodensity"]  #88 (line in Coconut source)

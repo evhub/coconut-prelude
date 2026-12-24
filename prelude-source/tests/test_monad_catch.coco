@@ -9,12 +9,31 @@ import prelude.Control.Monad.Trans.State.Lazy as St
 import prelude.Control.Monad.Trans.Writer.CPS as W
 import prelude.Control.Monad.Trans.Reader as R
 from prelude import IO, unIO, pure, bind, seqM, \fmap, Just, nothing, Left, Right, mapM_
-from prelude.Control.Concurrent.STM import atomically, newTVarIO, writeTVar, readTVarIO, catchSTM, throwSTM, STM
-from prelude.Control.Exception import getMaskingState, MaskedInterruptible, Unmasked, bracket as bracketIO
+from prelude.Control.Concurrent.STM import (
+    atomically,
+    newTVarIO,
+    writeTVar,
+    readTVarIO,
+    catchSTM,
+    throwSTM,
+    STM,
+)
+from prelude.Control.Exception import (
+    getMaskingState,
+    MaskedInterruptible,
+    Unmasked,
+    bracket as bracketIO,
+)
 from prelude.Control.Monad.Catch import ExitCaseSuccess, ExitCaseException, ExitCaseAbort
 from prelude.Control.Monad.Cont import evalCont, evalContT, callCC, label, label_
 from prelude.Control.Monad.Cont.Class import liftCallCC
-from prelude.Control.Monad.Except import catchError, modifyError, onError, runExcept, mapExcept
+from prelude.Control.Monad.Except import (
+    catchError,
+    modifyError,
+    onError,
+    runExcept,
+    mapExcept,
+)
 from prelude.Control.Monad.Identity import Identity, runIdentity, IdentityT, runIdentityT
 from prelude.Control.Monad.Reader.Class import ask, local
 from prelude.Control.Monad.Select import select, runSelectT
@@ -48,7 +67,9 @@ def logged(body: (str -> T.Any) -> T.Any) -> (T.Any; T.List[str]):
     """What body(log) returns when run in IO (or the exception it raises), and what it logged."""
     ref: IORef[T.List[str]] = unIO(newIORef([]))
     result = safe_call(=> unIO(body(msg => liftIO(modifyIORef(ref, (. + [msg]))))))
-    return (result.error if result.error is not None else result.result, unIO(readIORef(ref)))
+    return (
+        result.error if result.error is not None else result.result, unIO(readIORef(ref))
+    )
 
 
 def test_throwM() -> None:
@@ -61,12 +82,22 @@ def test_throwM() -> None:
 
 
 def test_catch_in_base_monads() -> None:
-    assert unIO(C.catch(IO(() => 1 // 0), def (e: ZeroDivisionError) => pure("zero"))) == "zero"
-    assert raised(=> unIO(C.catch(IO(() => 1 // 0), def (e: KeyError) => pure("key")))) `isinstance` ZeroDivisionError
+    assert (
+        unIO(C.catch(IO(() => 1 // 0), def (e: ZeroDivisionError) => pure("zero")))
+        == "zero"
+    )
+    assert (
+        raised(=> unIO(C.catch(IO(() => 1 // 0), def (e: KeyError) => pure("key"))))
+        `isinstance` ZeroDivisionError
+    )
     assert C.catch(Left(boom), e => Right(str(e))) == Right("boom")
     assert C.catch(Left(boom), def (e: KeyError) => Right(0)) == Left(boom)
     tvar = unIO(newTVarIO(0))
-    unIO(atomically(C.catch(writeTVar(tvar, 1) `seqM` throwSTM(boom), e => writeTVar(tvar, 2))))
+    unIO(
+        atomically(
+            C.catch(writeTVar(tvar, 1) `seqM` throwSTM(boom), e => writeTVar(tvar, 2))
+        )
+    )
     assert unIO(readTVarIO(tvar)) == 2
     # catchSTM looks at the annotation too
     typed = catchSTM(throwSTM(boom), def (e: KeyError) => STM.__pure__(1))
@@ -75,15 +106,41 @@ def test_catch_in_base_monads() -> None:
 
 def test_catching_functions() -> None:
     missing = IO(() => open("/nonexistent/file"))
-    assert unIO(C.catchIOError(missing, e => pure("io"))) == "io" == unIO(C.handleIOError(e => pure("io"), missing))
-    assert unIO(C.catchIf(e => e `isinstance` FileNotFoundError, missing, e => pure("if"))) == "if"
-    assert raised(=> unIO(C.catchIf(const(False), missing, e => pure("if")))) `isinstance` OSError
+    assert (
+        unIO(C.catchIOError(missing, e => pure("io")))
+        == "io"
+        == unIO(C.handleIOError(e => pure("io"), missing))
+    )
+    assert (
+        unIO(C.catchIf(e => e `isinstance` FileNotFoundError, missing, e => pure("if")))
+        == "if"
+    )
+    assert (
+        raised(=> unIO(C.catchIf(const(False), missing, e => pure("if"))))
+        `isinstance` OSError
+    )
     just = e => Just("just") if e `isinstance` OSError else nothing
-    assert unIO(C.catchJust(just, missing, pure)) == "just" == unIO(C.handleJust(just, pure, missing))
-    assert unIO(C.tryJust(just, missing)) == Left("just") and unIO(C.tryJust(just, IO.__pure__(1))) == Right(1)
-    assert unIO(C.try_(C.throwM(boom))) == Left(boom) and unIO(C.try_(IO.__pure__(1))) == Right(1)
-    assert raised(=> unIO(C.try_(IO(() => 1 // 0), KeyError))) `isinstance` ZeroDivisionError
-    handlers = [C.Handler(def (e: KeyError) => pure("key")), C.Handler(def (e: OSError) => pure("os"))]
+    assert (
+        unIO(C.catchJust(just, missing, pure))
+        == "just"
+        == unIO(C.handleJust(just, pure, missing))
+    )
+    assert (
+        unIO(C.tryJust(just, missing)) == Left("just")
+        and unIO(C.tryJust(just, IO.__pure__(1))) == Right(1)
+    )
+    assert (
+        unIO(C.try_(C.throwM(boom))) == Left(boom)
+        and unIO(C.try_(IO.__pure__(1))) == Right(1)
+    )
+    assert (
+        raised(=> unIO(C.try_(IO(() => 1 // 0), KeyError)))
+        `isinstance` ZeroDivisionError
+    )
+    handlers = [
+        C.Handler(def (e: KeyError) => pure("key")),
+        C.Handler(def (e: OSError) => pure("os")),
+    ]
     assert unIO(C.catches(missing, handlers)) == "os"
     assert raised(=> unIO(C.catches(C.throwM(boom), handlers))) is boom
 
@@ -91,7 +148,9 @@ def test_catching_functions() -> None:
 def test_catch_in_transformers() -> None:
     # exceptions roll back the state to where catch was called, as in Haskell
     action = (
-        put(1) `seqM` C.catch(put(2) `seqM` C.throwM(boom), e => pure("caught")) `bind` (x => fmap(s => (x, s), get))
+        put(1)
+        `seqM` C.catch(put(2) `seqM` C.throwM(boom), e => pure("caught"))
+        `bind` (x => fmap(s => (x, s), get))
     )
     assert unIO(St.runStateT(action, 0)) == (("caught", 1), 1)
     written = tell("a") `seqM` C.catch(tell("b") `seqM` C.throwM(boom), e => tell("c"))
@@ -101,7 +160,9 @@ def test_catch_in_transformers() -> None:
     assert unIO(runExceptT(both)) == Left("left")
     assert unIO(runExceptT(C.catch(C.throwM(boom), e => throwE("left")))) == Left("left")
     assert unIO(runMaybeT(C.catch(hoistMaybe(nothing), e => pure(1)))) == nothing
-    rws = C.catch(put(9) `seqM` tell("x") `seqM` C.throwM(boom), e => ask) `bind` (r => tell(r) `seqM` get)
+    rws = C.catch(put(9) `seqM` tell("x") `seqM` C.throwM(boom), e => ask) `bind` (
+        r => tell(r) `seqM` get
+    )
     assert unIO(RWS.runRWST(rws, "r", 5)) == (5, 5, "r")
 
 
@@ -112,17 +173,34 @@ def test_brackets_in_transformers() -> None:
         r => log(f"use {r}") `seqM` end,
     )
     order = ["acquire", "use r", "release r"]
-    assert logged(log => St.runStateT(use(log, put(1) `seqM` pure("done")), 0)) == (("done", 1), order)
+    assert logged(log => St.runStateT(use(log, put(1) `seqM` pure("done")), 0)) == (
+        ("done", 1), order
+    )
     assert logged(log => St.runStateT(use(log, C.throwM(boom)), 0)) == (boom, order)
     assert logged(log => runExceptT(use(log, throwE("left")))) == (Left("left"), order)
     assert logged(log => runMaybeT(use(log, hoistMaybe(nothing)))) == (nothing, order)
     # onException only runs for exceptions, but onError for every kind of failure
-    assert logged(log => runExceptT(C.onException(throwE("left"), log("cleanup")))) == (Left("left"), [])
-    assert logged(log => runExceptT(C.onError(throwE("left"), log("cleanup")))) == (Left("left"), ["cleanup"])
-    assert logged(log => runExceptT(C.onError(pure(1), log("cleanup")))) == (Right(1), [])
-    assert logged(log => runMaybeT(C.finally_(pure(1), log("cleanup")))) == (Just(1), ["cleanup"])
+    assert logged(log => runExceptT(C.onException(throwE("left"), log("cleanup")))) == (
+        Left("left"), []
+    )
+    assert logged(log => runExceptT(C.onError(throwE("left"), log("cleanup")))) == (
+        Left("left"), ["cleanup"]
+    )
+    assert logged(log => runExceptT(C.onError(pure(1), log("cleanup")))) == (
+        Right(1), []
+    )
+    assert logged(log => runMaybeT(C.finally_(pure(1), log("cleanup")))) == (
+        Just(1), ["cleanup"]
+    )
     # nothing is released if acquiring fails
-    assert logged(log => runExceptT(C.bracket(throwE("no"), _ => log("release"), _ => log("use")))) == (Left("no"), [])
+    assert (
+        logged(
+            log => runExceptT(
+                C.bracket(throwE("no"), _ => log("release"), _ => log("use"))
+            )
+        )
+        == (Left("no"), [])
+    )
     # an error in the release wins over one in the use
     assert logged(log => runExceptT(C.bracket(pure(1), _ => throwE("release"), _ => throwE("use"))))[0] == Left(
         "release"
@@ -132,20 +210,41 @@ def test_brackets_in_transformers() -> None:
 def test_general_bracket() -> None:
     # the release gets how the use ended, and its state carries on from the use's
     stateful = end => C.generalBracket(
-        put(1), ((_, exited) => modify((.*10)) `seqM` pure(exited)), _ => modify((.+1)) `seqM` end
+        put(1),
+        ((_, exited) => modify((.*10)) `seqM` pure(exited)),
+        _ => modify((.+1)) `seqM` end,
     )
-    assert unIO(St.runStateT(stateful(pure("x")), 0)) == (("x", ExitCaseSuccess("x")), 20)
+    assert unIO(St.runStateT(stateful(pure("x")), 0)) == (
+        ("x", ExitCaseSuccess("x")), 20
+    )
     seen: T.List[T.Any] = []
     note = (_, exited) => liftIO(IO(() => seen.append(exited)))
-    assert raised(() => unIO(St.runStateT(C.generalBracket(put(1), note, _ => C.throwM(boom)), 0))) is boom
-    assert unIO(runExceptT(C.generalBracket(pure(1), note, _ => throwE("e")))) == Left("e")
-    assert unIO(runMaybeT(C.generalBracket(pure(1), note, x => pure(x + 1)))) == Just((2, None))
+    assert (
+        raised(
+            () => unIO(
+                St.runStateT(C.generalBracket(put(1), note, _ => C.throwM(boom)), 0)
+            )
+        )
+        is boom
+    )
+    assert unIO(runExceptT(C.generalBracket(pure(1), note, _ => throwE("e")))) == Left(
+        "e"
+    )
+    assert unIO(runMaybeT(C.generalBracket(pure(1), note, x => pure(x + 1)))) == Just(
+        (2, None)
+    )
     assert seen == [ExitCaseException(boom), ExitCaseAbort(), ExitCaseSuccess(2)]
     # the output of every part, each once
     written = C.generalBracket(tell("a"), ((*_) => tell("c")), _ => tell("b"))
     assert unIO(W.execWriterT(written)) == "abc"
-    assert C.generalBracket(Right(1), ((*_) => Right("released")), x => Right(x + 1)) == Right((2, "released"))
-    assert C.generalBracket(Right(1), ((*_) => Right("released")), x => Left(boom)) == Left(boom)
+    assert (
+        C.generalBracket(Right(1), ((*_) => Right("released")), x => Right(x + 1))
+        == Right((2, "released"))
+    )
+    assert (
+        C.generalBracket(Right(1), ((*_) => Right("released")), x => Left(boom))
+        == Left(boom)
+    )
     tvar = unIO(newTVarIO([]))
     log = x => C.catch(writeTVar(tvar, [x]), e => pure(()))
     assert unIO(atomically(C.bracket(log(1), _ => log(3), _ => log(2)))) == ()
@@ -154,7 +253,11 @@ def test_general_bracket() -> None:
 
 def test_masking_in_transformers() -> None:
     state = liftIO(getMaskingState)
-    masked = C.mask(restore => state `bind` (a => restore(put(1) `seqM` state) `bind` (b => pure((a, b)))))
+    masked = C.mask(
+        restore => state `bind` (
+            a => restore(put(1) `seqM` state) `bind` (b => pure((a, b)))
+        )
+    )
     assert unIO(St.runStateT(masked, 0)) == ((MaskedInterruptible(), Unmasked()), 1)
     assert unIO(runExceptT(C.mask_(state))) == Right(MaskedInterruptible())
 
@@ -163,7 +266,11 @@ def test_catchT() -> None:
     assert P.runCatch(P.catch(P.throwM(boom), e => pure("caught"))) == Right("caught")
     assert P.runCatch(P.throwM(boom)) == Left(boom)
     # an exception doesn't undo the State under a CatchT
-    counted = P.bracket(lift(put(1)), _ => lift(modify((.*10))), _ => lift(modify((.+1))) `seqM` P.throwM(boom))
+    counted = P.bracket(
+        lift(put(1)),
+        _ => lift(modify((.*10))),
+        _ => lift(modify((.+1))) `seqM` P.throwM(boom),
+    )
     assert St.runState(P.runCatchT(P.try_(counted)), 0) == (Right(Left(boom)), 20)
     assert runIdentity(P.runCatchT(runExceptT(throwE("e")))) == Right(Left("e"))
     assert P.runCatch(mapM_(pure, range(5000)) `seqM` pure(1)) == Right(1)
@@ -173,7 +280,9 @@ def test_control() -> None:
     # bracketIO only knows about IO, but its body can change the state
     ref = unIO(newIORef(0))
     acquire, release = modifyIORef(ref, (.+1)), modifyIORef(ref, (.*10))
-    changed = liftBaseOp(bracketIO$(acquire, _ => release), _ => modify((.+5)) `seqM` pure("ok"))
+    changed = liftBaseOp(
+        bracketIO$(acquire, _ => release), _ => modify((.+5)) `seqM` pure("ok")
+    )
     assert unIO(St.runStateT(changed, 1)) == ("ok", 6) and unIO(readIORef(ref)) == 10
     stack = control(run => run(put(2) `seqM` lift(throwE("e"))))
     assert unIO(runExceptT(St.runStateT(stack, 0))) == Left("e")
@@ -192,13 +301,23 @@ def test_lifted_mtl_operations() -> None:
     # listen and pass_ reach a WriterT under other transformers
     under = runExceptT(tell("a") `seqM` listen(tell("b") `seqM` pure(1)))
     assert W.runWriter(under) == (Right((1, "b")), "ab")
-    assert W.runWriter(runExceptT(pass_(tell("ab") `seqM` pure((1, .upper()))))) == (Right(1), "AB")
-    assert W.runWriter(runMaybeT(pass_(tell("ab") `seqM` hoistMaybe(nothing)))) == (nothing, "ab")
-    assert W.runWriter(St.runStateT(censor(.upper(), put(3) `seqM` tell("x")), 0)) == (((), 3), "X")
-    assert W.runWriter(runAccumT(listen(add([2]) `seqM` tell("w")), [1])) == ((((), "w"), [2]), "w")
+    assert W.runWriter(runExceptT(pass_(tell("ab") `seqM` pure((1, .upper()))))) == (
+        Right(1), "AB"
+    )
+    assert W.runWriter(runMaybeT(pass_(tell("ab") `seqM` hoistMaybe(nothing)))) == (
+        nothing, "ab"
+    )
+    assert W.runWriter(St.runStateT(censor(.upper(), put(3) `seqM` tell("x")), 0)) == (
+        ((), 3), "X"
+    )
+    assert W.runWriter(runAccumT(listen(add([2]) `seqM` tell("w")), [1])) == (
+        (((), "w"), [2]), "w"
+    )
     assert R.runReader(St.runStateT(local((.+1), ask `bind` put), 0), 1) == ((), 2)
     # catchError through a MaybeT
-    assert runExcept(runMaybeT(catchError(lift(throwE("e")), e => pure(e)))) == Right(Just("e"))
+    assert runExcept(runMaybeT(catchError(lift(throwE("e")), e => pure(e)))) == Right(
+        Just("e")
+    )
 
 
 def test_callCC_in_transformers() -> None:
@@ -213,7 +332,9 @@ def test_callCC_in_transformers() -> None:
     # transformers' liftCallCC goes back to the state callCC was called in
     reset = St.liftCallCC(callCC, k => put(5) `seqM` k("out"))
     keep = St.liftCallCC_(callCC, k => put(5) `seqM` k("out"))
-    assert (evalCont(St.runStateT(reset, 0)), evalCont(St.runStateT(keep, 0))) == (("out", 0), ("out", 5))
+    assert (evalCont(St.runStateT(reset, 0)), evalCont(St.runStateT(keep, 0))) == (
+        ("out", 0), ("out", 5)
+    )
     by_lift = liftCallCC(callCC, k => put(5) `seqM` k("out"))
     assert evalCont(St.runStateT(by_lift, 0)) == ("out", 0)
     # label and label_ make loops
@@ -221,7 +342,9 @@ def test_callCC_in_transformers() -> None:
     assert evalCont(count_to(5000)) == 5000
     ref = unIO(newIORef(0))
     loop = label_ `bind` (
-        again => lift(modifyIORef(ref, (.+1)) `seqM` readIORef(ref)) `bind` (n => again if n < 5 else pure(n))
+        again => lift(modifyIORef(ref, (.+1)) `seqM` readIORef(ref)) `bind` (
+            n => again if n < 5 else pure(n)
+        )
     )
     assert unIO(evalContT(loop)) == 5
     # local in a ContT doesn't leak into the continuation
@@ -234,7 +357,10 @@ def test_errors() -> None:
         runExcept(onError(throwE("a"), throwE("b"))) == Left("b")
         and runExcept(onError(throwE("a"), pure(1))) == Left("a")
     )
-    assert runExcept(onE(throwE("a"), pure(1))) == Left("a") and runExcept(onE(pure(1), throwE("b"))) == Right(1)
+    assert (
+        runExcept(onE(throwE("a"), pure(1))) == Left("a")
+        and runExcept(onE(pure(1), throwE("b"))) == Right(1)
+    )
     assert runExcept(modifyError(len, throwE("abc"))) == Left(3)
     assert runExcept(mapExcept(e => Right(e.x), throwE("abc"))) == Right("abc")
 
@@ -259,5 +385,7 @@ def test_unwrapped_transformers() -> None:
 
 def test_select_class() -> None:
     best = select(score => max([1, 2, 3], key=score))
-    picked = runSelectT(St.evalStateT(best `bind` (x => get `bind` (s => pure(x * s))), -1), x => pure(x))
+    picked = runSelectT(
+        St.evalStateT(best `bind` (x => get `bind` (s => pure(x * s))), -1), x => pure(x)
+    )
     assert picked == pure(-1)

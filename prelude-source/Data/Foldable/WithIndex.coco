@@ -21,7 +21,9 @@ case def itoList:
     """
     type(t: T.Any) -> T.List[(T.Any; T.Any)]
     case(t `isinstance` _Mapping if not t `defines` "__itraverse__") = list(t.items())
-    case(t if t `defines` "__itraverse__") = list(getattr(itraverse((i, x) => Const([(i, x)]), t), "getConst", ()))
+    case(t if t `defines` "__itraverse__") = list(
+        getattr(itraverse((i, x) => Const([(i, x)]), t), "getConst", ())
+    )
     case(t) = list(enumerate(toList(t)))
 
 

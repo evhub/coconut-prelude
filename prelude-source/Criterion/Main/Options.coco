@@ -83,7 +83,9 @@ def config(defaults: Config) -> Parser[Config] =
         options,
         pure(defaults) `asTypeOf` options[0],
     ) where:
-        options = [\fmap((def (x) => {name: x}), parser) for name, parser in _options(defaults)]
+        options = [
+            \fmap((def (x) => {name: x}), parser) for name, parser in _options(defaults)
+        ]
 
 
 def _options(defaults: Config) -> (str; Parser[T.Any])[] = [
@@ -139,8 +141,12 @@ def _regression(s: str) -> Either[str, (T.List[str]; str)]:
     responder, _, rest = s.partition(":")
     predictors = rest.replace(",", " ").split()
     return (
-        Left("no responder specified") if not responder else Left("no predictors specified") if not rest
-        else validateAccessors(predictors, responder.strip()) |> fmap$(const((predictors, responder.strip())))
+        Left("no responder specified") if not responder else Left(
+            "no predictors specified"
+        ) if not rest
+        else validateAccessors(predictors, responder.strip()) |> fmap$(
+            const((predictors, responder.strip()))
+        )
     )
 
 
@@ -149,7 +155,9 @@ def _match_type(s: str) -> Either[str, MatchType]:
         case [found] :: _:
             return Right(found)
         case _:
-            return Left(f'{s!r} is not a known match type. Try "prefix", "pattern", "ipattern" or "glob".')
+            return Left(
+                f'{s!r} is not a known match type. Try "prefix", "pattern", "ipattern" or "glob".'
+            )
 
 
 _match_types: (str; MatchType)[] = [
@@ -176,8 +184,15 @@ def parseWith(defaults: Config) -> Parser[Mode] =
         <|> \fmap(const(List()), flag_true("list", "List benchmarks", short("l")))
         <|> \fmap(const(Version()), flag_true("version", "Show version info", mempty))
     ) where:
-        def mode(c: Config, iters: Maybe[int], match_type: MatchType, names: T.List[str]) -> Mode =
-            maybe(Run(c, match_type, names), n => RunIters(c, n, match_type, names), iters)
+        def mode(
+            c: Config,
+            iters: Maybe[int],
+            match_type: MatchType,
+            names: T.List[str],
+        ) -> Mode =
+            maybe(
+                Run(c, match_type, names), n => RunIters(c, n, match_type, names), iters
+            )
 
         def flag_true(name: str, description: str, mod: T.Any) -> Parser[T.Any] =
             flag_((), long(name) <> mod <> help(description))
@@ -188,7 +203,9 @@ def describeWith[A](parser: Parser[A]) -> ParserInfo[A] =
     describeWith :: Parser a -> ParserInfo a
     """
     info(parser <**> helper, (
-        header(f"Microbenchmark suite - {versionInfo}") <> fullDesc <> footerDoc(Just(_regression_help))
+        header(f"Microbenchmark suite - {versionInfo}")
+        <> fullDesc
+        <> footerDoc(Just(_regression_help))
     ))
 
 
@@ -201,7 +218,9 @@ def describe(defaults: Config) -> ParserInfo[Mode] =
 
 _regression_help: Doc = vsep([
     pretty("Regression metrics (for use with --regress):"),
-    *tabulate(24, [(pretty(name), pretty(measureAccessors[name][1])) for name in measureKeys]).unChunk,
+    *tabulate(
+        24, [(pretty(name), pretty(measureAccessors[name][1])) for name in measureKeys]
+    ).unChunk,
 ])
 
 

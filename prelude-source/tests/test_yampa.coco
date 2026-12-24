@@ -33,32 +33,63 @@ def happened(sf: T.Any, xs: T.Any$[], dt: float = 1) -> T.List[T.Any] =
 def test_events() -> None:
     e: MaybeEvent[int] = Event(1)
     assert \fmap((.+1), e) == Event(2) and show(e) == "Event 1"
-    assert event(0, (.+1), e) == 2 and event(0, (.+1), noEvent) == 0 and NoEvent() < Event(0) < Event(1)
-    assert (e `tag` "a", e `attach` "a") == (Event("a"), Event((1, "a"))) and noEvent `tag` 1 == noEvent
-    assert (lMerge(e, Event(2)), rMerge(e, Event(2)), lMerge(noEvent, e)) == (Event(1), Event(2), e)
+    assert (
+        event(0, (.+1), e) == 2
+        and event(0, (.+1), noEvent) == 0
+        and NoEvent() < Event(0) < Event(1)
+    )
+    assert (
+        (e `tag` "a", e `attach` "a") == (Event("a"), Event((1, "a")))
+        and noEvent `tag` 1 == noEvent
+    )
+    assert (lMerge(e, Event(2)), rMerge(e, Event(2)), lMerge(noEvent, e)) == (
+        Event(1), Event(2), e
+    )
     assert merge(e, noEvent) == e and mergeBy((+), e, Event(5)) == Event(6)
-    assert "Simultaneous" in str(raised(() => merge(e, e))) and "Not an event" in str(raised(() => fromEvent(noEvent)))
+    assert "Simultaneous" in str(raised(() => merge(e, e))) and "Not an event" in str(
+        raised(() => fromEvent(noEvent))
+    )
     assert mergeEvents([noEvent, Event(3), e]) == Event(3) and mergeEvents([]) == noEvent
-    assert catEvents([noEvent, Event(3), e]) == Event([3, 1]) and catEvents([noEvent]) == noEvent
+    assert (
+        catEvents([noEvent, Event(3), e]) == Event([3, 1])
+        and catEvents([noEvent]) == noEvent
+    )
     assert (
         joinE(e, Event(2)) == Event((1, 2))
         and joinE(e, noEvent) == noEvent
         and splitE(Event((1, 2))) == (Event(1), Event(2))
     )
-    assert filterE((.>1), e) == noEvent == gate(e, False) and gate(e, True) == e == filterE((.>0), e)
-    assert mapFilterE(x => Just(x * 2) if x else nothing, e) == Event(2) and maybeToEvent(nothing) == noEvent
+    assert (
+        filterE((.>1), e) == noEvent == gate(e, False)
+        and gate(e, True) == e == filterE((.>0), e)
+    )
+    assert (
+        mapFilterE(x => Just(x * 2) if x else nothing, e) == Event(2)
+        and maybeToEvent(nothing) == noEvent
+    )
 
 
 def test_basic() -> None:
     assert outputs((.+1), [1, 2]) == [2, 3] and outputs(constant(5), "ab") == [5, 5]
     assert outputs(identity `andThen` (.*2) `andThen` integral, [1, 1, 1]) == [0, 2, 4]
-    assert outputs(0 --> identity, [1, 2, 3]) == [0, 2, 3] == outputs(startingBefore(0, identity), [1, 2, 3])
+    assert (
+        outputs(0 --> identity, [1, 2, 3])
+        == [0, 2, 3]
+        == outputs(startingBefore(0, identity), [1, 2, 3])
+    )
     assert outputs(5 >-- integral, [1, 1, 1]) == [0, 5, 6]
-    assert outputs((.*10) -=> identity, [1, 2]) == [10, 2] == outputs((.*10) >=- identity, [1, 2])
+    assert (
+        outputs((.*10) -=> identity, [1, 2])
+        == [10, 2]
+        == outputs((.*10) >=- identity, [1, 2])
+    )
     assert outputs(integral &&& identity, [1, 2]) == [(0, 1), (1, 2)]
     assert outputs(integral *** (.+1), [(1, 1), (2, 2)]) == [(0, 2), (1, 3)]
     assert outputs(first(integral), [(1, "a"), (2, "b")]) == [(0, "a"), (1, "b")]
-    assert outputs(pure(3) `asTypeOf` integral, [1, 2]) == [3, 3] and outputs(\fmap((.+1), integral), [1, 2]) == [1, 2]
+    assert (
+        outputs(pure(3) `asTypeOf` integral, [1, 2]) == [3, 3]
+        and outputs(\fmap((.+1), integral), [1, 2]) == [1, 2]
+    )
 
 
 def test_choice() -> None:
@@ -70,10 +101,19 @@ def test_choice() -> None:
 
 def test_time_and_delays() -> None:
     assert outputs(time, "abc", 0.5) == [0, 0.5, 1]
-    assert outputs(iPre(0), [1, 2, 3]) == [0, 1, 2] and outputs(fby(9, (.*2)), [1, 2, 3]) == [9, 2, 4]
+    assert (
+        outputs(iPre(0), [1, 2, 3]) == [0, 1, 2]
+        and outputs(fby(9, (.*2)), [1, 2, 3]) == [9, 2, 4]
+    )
     assert outputs(pre, [1, 2])[1] == 1
-    assert outputs(delay(2, 0), [1, 2, 3, 4, 5]) == [0, 0, 1, 2, 3] == outputs(delay(1.5, 0), [1, 2, 3, 4, 5])
-    assert outputs(delay(0, 9), [1, 2]) == [1, 2] and "Negative" in str(raised(() => delay(-1, 0)))
+    assert (
+        outputs(delay(2, 0), [1, 2, 3, 4, 5])
+        == [0, 0, 1, 2, 3]
+        == outputs(delay(1.5, 0), [1, 2, 3, 4, 5])
+    )
+    assert outputs(delay(0, 9), [1, 2]) == [1, 2] and "Negative" in str(
+        raised(() => delay(-1, 0))
+    )
 
 
 def adding(_: int, x: int, dt: float, y: float) -> float = y + x * dt
@@ -83,20 +123,34 @@ def test_integration() -> None:
     assert outputs(integral, [1, 2, 3], 0.5) == [0, 0.5, 1.5] and outputs(imIntegral(10), [1, 2, 3], 0.5) == [
         10, 11, 12.5
     ]
-    assert outputs(trapezoidIntegral, [0, 1, 2]) == [0, 0.5, 2] and outputs(derivative, [0, 1, 4], 0.5) == [0, 2, 6]
-    assert outputs(integral, [V2(1, 2), V2(3, 4), V2(0, 0)]) == [V2(0, 0), V2(1, 2), V2(4, 6)]
+    assert (
+        outputs(trapezoidIntegral, [0, 1, 2]) == [0, 0.5, 2]
+        and outputs(derivative, [0, 1, 4], 0.5) == [0, 2, 6]
+    )
+    assert outputs(integral, [V2(1, 2), V2(3, 4), V2(0, 0)]) == [
+        V2(0, 0), V2(1, 2), V2(4, 6)
+    ]
     assert outputs(integral, [(1, V2(1, 2))] * 2) == [(0, V2(0, 0)), (1, V2(1, 2))]
-    assert outputs(impulseIntegral, [(1, noEvent), (1, Event(10)), (1, noEvent)]) == [0, 11, 12]
+    assert outputs(impulseIntegral, [(1, noEvent), (1, Event(10)), (1, noEvent)]) == [
+        0, 11, 12
+    ]
     assert happened(\count, [noEvent, Event("a"), Event("b")]) == [(1, 1), (2, 2)]
     assert outputs(iterFrom(adding, 0), [1, 2, 3]) == [0, 2, 5]
 
 
 def test_event_sources() -> None:
     assert happened(now("a"), range(3)) == [(0, "a")] and happened(never, range(3)) == []
-    assert happened(after(1.2, "a"), range(5)) == [(2, "a")] and happened(after(0, "a"), range(2)) == [(0, "a")]
+    assert (
+        happened(after(1.2, "a"), range(5)) == [(2, "a")]
+        and happened(after(0, "a"), range(2)) == [(0, "a")]
+    )
     assert happened(repeatedly(2, "a"), range(7)) == [(2, "a"), (4, "a"), (6, "a")]
-    assert happened(afterEach([(1, "a"), (0.2, "b"), (1, "c")]), range(5)) == [(1, "a"), (2, "b"), (3, "c")]
-    assert happened(afterEachCat([(1.1, "a"), (0.2, "b"), (1, "c")]), range(5)) == [(2, ["a", "b"]), (3, ["c"])]
+    assert happened(afterEach([(1, "a"), (0.2, "b"), (1, "c")]), range(5)) == [
+        (1, "a"), (2, "b"), (3, "c")
+    ]
+    assert happened(afterEachCat([(1.1, "a"), (0.2, "b"), (1, "c")]), range(5)) == [
+        (2, ["a", "b"]), (3, ["c"])
+    ]
     assert "Non-positive" in str(raised(() => repeatedly(0, "a")))
     assert "Negative" in str(raised(() => outputs(after(-1, "a"), [1, 2])))
 
@@ -110,23 +164,42 @@ def test_event_functions() -> None:
     ]
     assert happened(edgeTag("up"), [False, True]) == [(1, "up")]
     assert happened(edgeJust, [Just(1), nothing, Just(2), Just(3)]) == [(2, 2)]
-    assert happened(edgeBy((x, y) => Just(y - x) if y > x else nothing, 0), [1, 1, 3]) == [(0, 1), (2, 2)]
-    assert happened(notYet, events) == [(1, 2), (3, 3)] and happened(once, events) == [(0, 1)]
-    assert happened(takeEvents(2), events) == [(0, 1), (1, 2)] and happened(dropEvents(2), events) == [(3, 3)]
-    assert happened(snap, "abc") == [(0, "a")] and happened(snapAfter(1), "abc") == [(1, "b")]
+    assert (
+        happened(edgeBy((x, y) => Just(y - x) if y > x else nothing, 0), [1, 1, 3])
+        == [(0, 1), (2, 2)]
+    )
+    assert happened(notYet, events) == [(1, 2), (3, 3)] and happened(once, events) == [
+        (0, 1)
+    ]
+    assert (
+        happened(takeEvents(2), events) == [(0, 1), (1, 2)]
+        and happened(dropEvents(2), events) == [(3, 3)]
+    )
+    assert happened(snap, "abc") == [(0, "a")] and happened(snapAfter(1), "abc") == [
+        (1, "b")
+    ]
     assert happened(sample(2), "abcde") == [(2, "c"), (4, "e")]
-    assert happened(sampleWindow(2, 1), "abcd") == [(1, ["b"]), (2, ["b", "c"]), (3, ["c", "d"])]
+    assert happened(sampleWindow(2, 1), "abcd") == [
+        (1, ["b"]), (2, ["b", "c"]), (3, ["c", "d"])
+    ]
     assert happened(recur(after(2, "a")), range(7)) == [(2, "a"), (4, "a"), (6, "a")]
-    assert happened(after(1, "a") `andThenE` after(2, "b"), range(6)) == [(1, "a"), (3, "b")]
+    assert happened(after(1, "a") `andThenE` after(2, "b"), range(6)) == [
+        (1, "a"), (3, "b")
+    ]
 
 
 def test_holding() -> None:
     events = [noEvent, Event(1), noEvent, Event(5)]
     changes = [e.__fmap__(x => (.+x)) for e in events]
-    assert outputs(hold(0), events) == [0, 1, 1, 5] and outputs(dHold(0), events) == [0, 0, 1, 1]
+    assert outputs(hold(0), events) == [0, 1, 1, 5] and outputs(dHold(0), events) == [
+        0, 0, 1, 1
+    ]
     assert outputs(trackAndHold(0), [nothing, Just(2), nothing]) == [0, 2, 2]
     assert outputs(dTrackAndHold(0), [nothing, Just(2), nothing]) == [0, 0, 2]
-    assert happened(accum(10), changes) == [(1, 11), (3, 16)] and outputs(accumHold(10), changes) == [10, 11, 11, 16]
+    assert (
+        happened(accum(10), changes) == [(1, 11), (3, 16)]
+        and outputs(accumHold(10), changes) == [10, 11, 11, 16]
+    )
     assert outputs(dAccumHold(10), changes) == [10, 10, 11, 11] and outputs(accumHoldBy((-), 0), events) == [
         0, -1, -1, -6
     ]
@@ -138,7 +211,12 @@ def test_holding() -> None:
     ]
     assert outputs(sscan((+), 1), [1, 2]) == [2, 4]
     assert (
-        outputs(sscanPrim((def (n: int, x: int) => Just((n + 1, x)) if x > n else nothing), 0, -1), [0, 1, 1, 2])
+        outputs(
+            sscanPrim(
+                (def (n: int, x: int) => Just((n + 1, x)) if x > n else nothing), 0, -1
+            ),
+            [0, 1, 1, 2],
+        )
         == [-1, 1, 1, 2]
     )
 
@@ -149,7 +227,9 @@ def test_switches() -> None:
     assert outputs(switch(until_two, constant), [1] * 5) == [0, 1, 100, 100, 100]
     assert outputs(dSwitch(until_two, constant), [1] * 5) == [0, 1, 2, 100, 100]
     # what it's switched to starts with the input of that moment
-    assert outputs(switch(until_two, const(integral)), [1, 2, 3, 4, 5]) == [0, 1, 0, 3, 7]
+    assert outputs(switch(until_two, const(integral)), [1, 2, 3, 4, 5]) == [
+        0, 1, 0, 3, 7
+    ]
     assert outputs(from_there(1), [2]) == [(1, 2)]
     replaced = [(1, noEvent), (1, noEvent), (1, Event((.*10))), (2, noEvent)]
     assert outputs(rSwitch(integral), replaced) == [0, 1, 10, 20] and outputs(drSwitch(integral), replaced) == [
@@ -164,7 +244,9 @@ def test_switches() -> None:
 
 def test_collections() -> None:
     assert outputs(parB([integral, identity]), [1, 2]) == [[0, 1], [1, 2]]
-    assert outputs(parB({"a": integral, "b": (.+1)}), [1, 2]) == [{"a": 0, "b": 2}, {"a": 1, "b": 3}]
+    assert outputs(parB({"a": integral, "b": (.+1)}), [1, 2]) == [
+        {"a": 0, "b": 2}, {"a": 1, "b": 3}
+    ]
     assert outputs(parZ([integral, identity]), [[1, 2], [3, 4]]) == [[0, 2], [1, 4]]
     assert outputs(parC(integral), [[1, 2], [1, 2]]) == [[0, 0], [1, 2]]
     assert "too short" in str(raised(() => outputs(parZ([identity, identity]), [[1]])))
@@ -173,7 +255,9 @@ def test_collections() -> None:
     remaining = (sfs, keep) => parB([sf for sf, kept in zip(sfs, keep) if kept])
     speeds = [integral, integral `andThen` (.*2)]
     assert outputs(pSwitchB(speeds, any_big, remaining), [1] * 3) == [[0, 0], [1], [2]]
-    assert outputs(dpSwitchB(speeds, any_big, remaining), [1] * 3) == [[0, 0], [1, 2], [2]]
+    assert outputs(dpSwitchB(speeds, any_big, remaining), [1] * 3) == [
+        [0, 0], [1, 2], [2]
+    ]
     added = [(1, noEvent), (1, Event(sfs => [*sfs, integral])), (1, noEvent)]
     assert outputs(rpSwitchB([integral]), added) == [[0], [1, 0], [2, 1]]
     assert outputs(drpSwitchB([integral]), added) == [[0], [1], [2, 1]]
@@ -182,7 +266,9 @@ def test_collections() -> None:
 def test_conditional() -> None:
     xs = [1, 1, -1, 1, 1]
     assert outputs(provided((.>0), integral, constant("no")), xs) == [0, 1, "no", 0, 1]
-    assert outputs(pause("not yet", (.<0), integral), [-1, 1, 1, -1, 1]) == ["not yet", 0, 1, 1, 2]
+    assert outputs(pause("not yet", (.<0), integral), [-1, 1, 1, -1, 1]) == [
+        "not yet", 0, 1, 1, 2
+    ]
 
 
 def test_loops() -> None:
@@ -197,7 +283,9 @@ def test_random() -> None:
     values = outputs(noise(float, mkStdGen(1)), range(100))
     assert len(set(values)) == 100 and all(0 <= x < 1 for x in values)
     # it can be run again, for the same values
-    assert outputs(noiseR((1, 6), mkStdGen(1)), range(20)) == outputs(noiseR((1, 6), mkStdGen(1)), range(20))
+    assert outputs(noiseR((1, 6), mkStdGen(1)), range(20)) == outputs(
+        noiseR((1, 6), mkStdGen(1)), range(20)
+    )
     assert 150 < len(happened(occasionally(mkStdGen(1), 5, ()), range(1000))) < 210
 
 
@@ -286,7 +374,9 @@ def test_react() -> None:
     @do
     async def go() -> IO[T.Any]:
         seen = await newIORef([])
-        actuate = (_, _changed, y) => modifyIORef(seen, xs => [*xs, y]).__bind__(const(pure(y > 1)))
+        actuate = (_, _changed, y) => modifyIORef(seen, xs => [*xs, y]).__bind__(
+            const(pure(y > 1))
+        )
         handle = await reactInit(pure(1), actuate, integral)
         first_done = await react(handle, (1, nothing))
         second_done = await react(handle, (1, Just(5)))
@@ -316,10 +406,14 @@ def test_tasks() -> None:
         await sleepT(1, "green")
         return pure(now_)
 
-    assert outputs(runTask(lights()), range(5)) == [Left("red"), Left("red"), Left("green"), Right(2), Right(2)]
+    assert outputs(runTask(lights()), range(5)) == [
+        Left("red"), Left("red"), Left("green"), Right(2), Right(2)
+    ]
     ys, events = outputs(taskToSF(lights()), range(5)) |*> zip
     assert (
-        ys == ("red", "red", "green", "green", "green") and events[3] == Event(2) and not any(map(isEvent, events[:3]))
+        ys == ("red", "red", "green", "green", "green")
+        and events[3] == Event(2)
+        and not any(map(isEvent, events[:3]))
     )
 
     @do
@@ -329,7 +423,9 @@ def test_tasks() -> None:
         return blinking()
 
     assert outputs(runTask_(blinking()), range(5)) == ["on", "off", "on", "off", "on"]
-    assert outputs(runTask(timeOut(blinking(), 2)), range(4))[-2:] == [Right(nothing)] * 2
+    assert (
+        outputs(runTask(timeOut(blinking(), 2)), range(4))[-2:] == [Right(nothing)] * 2
+    )
     assert outputs(runTask(timeOut(lights(), 9)), range(4))[-1] == Right(Just(2))
     assert outputs(runTask(abortWhen(constT("x"), after(1, "stop"))), range(3)) == [
         Left("x"), Right(Right("stop")), Right(Right("stop"))

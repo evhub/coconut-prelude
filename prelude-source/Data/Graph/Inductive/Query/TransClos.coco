@@ -6,7 +6,15 @@ edges to all those that they lead to.
 import typing as T
 
 from prelude.base.types import Unit
-from prelude.Data.Graph.Inductive.Graph import Edge, Gr, edges, labNodes, mkGraph, nodes, suc
+from prelude.Data.Graph.Inductive.Graph import (
+    Edge,
+    Gr,
+    edges,
+    labNodes,
+    mkGraph,
+    nodes,
+    suc,
+)
 from prelude.Data.Graph.Inductive.Query.BFS import bfsn
 
 

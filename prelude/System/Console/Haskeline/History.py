@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2d18ad95
+# __coconut_hash__ = 0x9c9a5a84
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/History.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -265,101 +265,106 @@ def addHistory(line: str, history: History) -> History:  #54 (line in Coconut so
     """
     addHistory :: String -> History -> History
     """  #57 (line in Coconut source)
-    return _coconut_tail_call_of(stifleHistory)(history.stifleAmount, history._replace(histLines=(line, *history.histLines)))  #58 (line in Coconut source)
+    return _coconut_tail_call_of(stifleHistory)(  #58 (line in Coconut source)
+        history.stifleAmount, history._replace(histLines=(line, *history.histLines)))  #59 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(addHistory)  #54 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def addHistoryUnlessConsecutiveDupe(line: str, history: History) -> History:  #61 (line in Coconut source)
+@_coconut_tco  #63 (line in Coconut source)
+def addHistoryUnlessConsecutiveDupe(line: str, history: History) -> History:  #63 (line in Coconut source)
     """
     addHistoryUnlessConsecutiveDupe :: String -> History -> History
     -- unless it's the same as the latest one
-    """  #65 (line in Coconut source)
-    if history.histLines[:1] == (line,):  #66 (line in Coconut source)
-        return history  #66 (line in Coconut source)
-    return _coconut_tail_call_of(addHistory)(line, history)  #66 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    if history.histLines[:1] == (line,):  #68 (line in Coconut source)
+        return history  #68 (line in Coconut source)
+    return _coconut_tail_call_of(addHistory)(line, history)  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addHistoryUnlessConsecutiveDupe)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addHistoryUnlessConsecutiveDupe)  #63 (line in Coconut source)
 
 
-@_coconut_tco  #69 (line in Coconut source)
-def addHistoryRemovingAllDupes(line: str, history: History) -> History:  #69 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def addHistoryRemovingAllDupes(line: str, history: History) -> History:  #71 (line in Coconut source)
     """
     addHistoryRemovingAllDupes :: String -> History -> History
     -- in place of any earlier lines that are the same
-    """  #73 (line in Coconut source)
-    return _coconut_tail_call_of(addHistory)(line, history._replace(histLines=tuple((x for x in history.histLines if x != line))))  #74 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return _coconut_tail_call_of(addHistory)(  #76 (line in Coconut source)
+        line,  #77 (line in Coconut source)
+        history._replace(histLines=tuple((x for x in history.histLines if x != line))))  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addHistoryRemovingAllDupes)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addHistoryRemovingAllDupes)  #71 (line in Coconut source)
 
 
-def _read(path: str) -> History:  #77 (line in Coconut source)
-    with open(path, encoding="utf-8", errors="replace", newline="\n") as file:  #78 (line in Coconut source)
-        return History((lambda lines: () if lines == ("",) else lines)(tuple(file.read().removesuffix("\n").split("\n"))))  #79 (line in Coconut source)
+def _read(path: str) -> History:  #82 (line in Coconut source)
+    with open(path, encoding="utf-8", errors="replace", newline="\n") as file:  #83 (line in Coconut source)
+        return History(  #84 (line in Coconut source)
+            (lambda lines: () if lines == ("",) else lines)(  #86 (line in Coconut source)
+            tuple(file.read().removesuffix("\n").split("\n"))))  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def readHistory(path: str) -> IO[History]:  #82 (line in Coconut source)
+@_coconut_tco  #90 (line in Coconut source)
+def readHistory(path: str) -> IO[History]:  #90 (line in Coconut source)
     """
     readHistory :: FilePath -> IO History
     -- empty if the file can't be read
-    """  #86 (line in Coconut source)
-    @_coconut_tco  #87 (line in Coconut source)
-    def _coconut_lambda_0(_: OSError):  #87 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(emptyHistory)  #87 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"OSError": lambda: OSError})  #87 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    @_coconut_tco  #95 (line in Coconut source)
+    def _coconut_lambda_0(_: OSError):  #95 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(emptyHistory)  #95 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"OSError": lambda: OSError})  #95 (line in Coconut source)
 
 
 
-    return _coconut_tail_call_of(handle)((_coconut_lambda_0), IO(lambda: _read(path)))  #87 (line in Coconut source)
+    return _coconut_tail_call_of(handle)((_coconut_lambda_0), IO(lambda: _read(path)))  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readHistory)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readHistory)  #90 (line in Coconut source)
 
 
-def _write(path: str, history: History) -> Unit:  #90 (line in Coconut source)
-    with open(path, "w", encoding="utf-8", errors="replace", newline="\n") as file:  #91 (line in Coconut source)
-        file.write("".join((line + "\n" for line in history.histLines)))  #92 (line in Coconut source)
-    return ()  #93 (line in Coconut source)
+def _write(path: str, history: History) -> Unit:  #98 (line in Coconut source)
+    with open(path, "w", encoding="utf-8", errors="replace", newline="\n") as file:  #99 (line in Coconut source)
+        file.write("".join((line + "\n" for line in history.histLines)))  #100 (line in Coconut source)
+    return ()  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write)  #98 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
-def writeHistory(path: str, history: History) -> IO[Unit]:  #96 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def writeHistory(path: str, history: History) -> IO[Unit]:  #104 (line in Coconut source)
     """
     writeHistory :: FilePath -> History -> IO ()
     -- (which does nothing if the file can't be written)
-    """  #100 (line in Coconut source)
-    @_coconut_tco  #101 (line in Coconut source)
-    def _coconut_lambda_1(_: OSError):  #101 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(())  #101 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"OSError": lambda: OSError})  #101 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    @_coconut_tco  #109 (line in Coconut source)
+    def _coconut_lambda_1(_: OSError):  #109 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(())  #109 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"OSError": lambda: OSError})  #109 (line in Coconut source)
 
 
 
-    return _coconut_tail_call_of(handle)((_coconut_lambda_1), IO(lambda: _write(path, history)))  #101 (line in Coconut source)
+    return _coconut_tail_call_of(handle)((_coconut_lambda_1), IO(lambda: _write(path, history)))  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeHistory)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeHistory)  #104 (line in Coconut source)
 
 
-__all__ = [  #104 (line in Coconut source)
-    "History",  #105 (line in Coconut source)
-    "emptyHistory",  #106 (line in Coconut source)
-    "historyLines",  #107 (line in Coconut source)
-    "stifleAmount",  #108 (line in Coconut source)
-    "stifleHistory",  #109 (line in Coconut source)
-    "addHistory",  #110 (line in Coconut source)
-    "addHistoryUnlessConsecutiveDupe",  #111 (line in Coconut source)
-    "addHistoryRemovingAllDupes",  #112 (line in Coconut source)
-    "readHistory",  #113 (line in Coconut source)
-    "writeHistory"]  #114 (line in Coconut source)
+__all__ = [  #112 (line in Coconut source)
+    "History",  #113 (line in Coconut source)
+    "emptyHistory",  #114 (line in Coconut source)
+    "historyLines",  #115 (line in Coconut source)
+    "stifleAmount",  #116 (line in Coconut source)
+    "stifleHistory",  #117 (line in Coconut source)
+    "addHistory",  #118 (line in Coconut source)
+    "addHistoryUnlessConsecutiveDupe",  #119 (line in Coconut source)
+    "addHistoryRemovingAllDupes",  #120 (line in Coconut source)
+    "readHistory",  #121 (line in Coconut source)
+    "writeHistory"]  #122 (line in Coconut source)

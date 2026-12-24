@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x48628e08
+# __coconut_hash__ = 0x1ba79120
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Comonad/Env/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -148,217 +148,224 @@ class Env(_coconut_data_fields_Env[_coconut_typevar_E_0, _coconut_typevar_A_0], 
         if _coconut.namedtuple_fields_use_overrides: (environment, value,) = _coconut.data_field_getters(2)  #17 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Env[_coconut_typevar_E_0, _coconut_typevar_B_0]:  #21 (line in Coconut source)
-        return Env(self.environment, func(self.value))  #21 (line in Coconut source)
+    def __fmap__(  #21 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Env[_coconut_typevar_E_0, _coconut_typevar_B_0]:  #22 (line in Coconut source)
+        return Env(  #21 (line in Coconut source)
+            self.environment, func(self.value))  #22 (line in Coconut source)
 
 
-    def __extract__(self) -> _coconut_typevar_A_0:  #23 (line in Coconut source)
-        return self.value  #23 (line in Coconut source)
+    def __extract__(self) -> _coconut_typevar_A_0:  #25 (line in Coconut source)
+        return self.value  #25 (line in Coconut source)
 
 
-    def __duplicate__(self) -> Env[_coconut_typevar_E_0, Env[_coconut_typevar_E_0, _coconut_typevar_A_0]]:  #25 (line in Coconut source)
-        return Env(self.environment, self)  #25 (line in Coconut source)
+    def __duplicate__(self) -> Env[_coconut_typevar_E_0, Env[_coconut_typevar_E_0, _coconut_typevar_A_0]]:  #27 (line in Coconut source)
+        return Env(self.environment, self)  #27 (line in Coconut source)
 
 
-    def __capply__(self, other: Env[_coconut_typevar_E_0, T.Any]) -> Env[_coconut_typevar_E_0, T.Any]:  #27 (line in Coconut source)
-        return Env(mappend(self.environment, other.environment), T.cast(T.Any, self.value)(other.value))  #28 (line in Coconut source)
+    def __capply__(self, other: Env[_coconut_typevar_E_0, T.Any]) -> Env[_coconut_typevar_E_0, T.Any]:  #29 (line in Coconut source)
+        return Env(  #30 (line in Coconut source)
+            mappend(self.environment, other.environment),  #31 (line in Coconut source)
+            T.cast(T.Any, self.value)(other.value))  #32 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('environment', 'value'))  #28 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('environment', 'value'))  #30 (line in Coconut source)
 
-class EnvT(_coconut.collections.namedtuple("EnvT", ('environment', 'lower'))):  #31 (line in Coconut source)
+class EnvT(_coconut.collections.namedtuple("EnvT", ('environment', 'lower'))):  #36 (line in Coconut source)
     """
     data EnvT e w a = EnvT e (w a)
     -- the environment comonad transformer: another comonad (lower)
     --  together with an environment (ask, asks, and local work on it too)
-    """  #36 (line in Coconut source)
-    __slots__ = ()  #31 (line in Coconut source)
-    _coconut_is_data = True  #31 (line in Coconut source)
-    __match_args__ = ('environment', 'lower')  #31 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #31 (line in Coconut source)
-    def __eq__(self, other):  #31 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
-    def __hash__(self):  #31 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #31 (line in Coconut source)
-    if not TYPE_CHECKING:  #31 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #31 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #31 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #31 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #31 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (environment, lower,) = _coconut.data_field_getters(2)  #31 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
+    """  #41 (line in Coconut source)
+    __slots__ = ()  #36 (line in Coconut source)
+    _coconut_is_data = True  #36 (line in Coconut source)
+    __match_args__ = ('environment', 'lower')  #36 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #36 (line in Coconut source)
+    def __eq__(self, other):  #36 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
+    def __hash__(self):  #36 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #36 (line in Coconut source)
+    if not TYPE_CHECKING:  #36 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #36 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #36 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #36 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #36 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (environment, lower,) = _coconut.data_field_getters(2)  #36 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
 
-    def __fmap__(self, func: T.Any) -> EnvT:  #37 (line in Coconut source)
-        return EnvT(self.environment, fmap(func, self.lower))  #37 (line in Coconut source)
-
-
-    @_coconut_tco  #39 (line in Coconut source)
-    def __extract__(self) -> T.Any:  #39 (line in Coconut source)
-        return _coconut_tail_call_of(extract)(self.lower)  #39 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> EnvT:  #42 (line in Coconut source)
+        return EnvT(  #42 (line in Coconut source)
+            self.environment, fmap(func, self.lower))  #43 (line in Coconut source)
 
 
-    def __extend__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> EnvT:  #41 (line in Coconut source)
-        return EnvT(self.environment, extend(lambda w: func(EnvT(self.environment, w)), self.lower))  #42 (line in Coconut source)
+    @_coconut_tco  #46 (line in Coconut source)
+    def __extract__(self) -> T.Any:  #46 (line in Coconut source)
+        return _coconut_tail_call_of(extract)(self.lower)  #46 (line in Coconut source)
 
 
-    def __capply__(self, other: EnvT) -> EnvT:  #44 (line in Coconut source)
-        return EnvT(mappend(self.environment, other.environment), capply(self.lower, other.lower))  #45 (line in Coconut source)
+    def __extend__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> EnvT:  #48 (line in Coconut source)
+        return EnvT(self.environment, extend(lambda w: func(EnvT(self.environment, w)), self.lower))  #49 (line in Coconut source)
 
 
-    def __lower__(self) -> T.Any:  #47 (line in Coconut source)
-        return self.lower  #47 (line in Coconut source)
+    def __capply__(self, other: EnvT) -> EnvT:  #51 (line in Coconut source)
+        return EnvT(  #52 (line in Coconut source)
+            mappend(self.environment, other.environment), capply(self.lower, other.lower))  #53 (line in Coconut source)
 
 
-    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> EnvT:  #49 (line in Coconut source)
-        return EnvT(self.environment, nat(self.lower))  #49 (line in Coconut source)
+    def __lower__(self) -> T.Any:  #56 (line in Coconut source)
+        return self.lower  #56 (line in Coconut source)
+
+
+    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> EnvT:  #58 (line in Coconut source)
+        return EnvT(  #58 (line in Coconut source)
+            self.environment, nat(self.lower))  #59 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('environment', 'lower'))  #49 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('environment', 'lower'))  #58 (line in Coconut source)
 
-_coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #52 (line in Coconut source)
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #52 (line in Coconut source)
+_coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #63 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #63 (line in Coconut source)
 
-def env(e: _coconut_typevar_E_1, value: _coconut_typevar_A_1) -> Env[_coconut_typevar_E_1, _coconut_typevar_A_1]:  #52 (line in Coconut source)
+def env(e: _coconut_typevar_E_1, value: _coconut_typevar_A_1) -> Env[_coconut_typevar_E_1, _coconut_typevar_A_1]:  #63 (line in Coconut source)
     """
     env :: e -> a -> Env e a
-    """  #55 (line in Coconut source)
-    return Env(e, value)  #56 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return Env(e, value)  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(env)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(env)  #63 (line in Coconut source)
 
 
-_coconut_typevar_E_2 = _coconut.typing.TypeVar("_coconut_typevar_E_2", infer_variance=True)  #59 (line in Coconut source)
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #59 (line in Coconut source)
+_coconut_typevar_E_2 = _coconut.typing.TypeVar("_coconut_typevar_E_2", infer_variance=True)  #70 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #70 (line in Coconut source)
 
-def runEnv(w: Env[_coconut_typevar_E_2, _coconut_typevar_A_2]) -> (_coconut.typing.Tuple[_coconut_typevar_E_2, _coconut_typevar_A_2]):  #59 (line in Coconut source)
+def runEnv(w: Env[_coconut_typevar_E_2, _coconut_typevar_A_2]) -> (_coconut.typing.Tuple[_coconut_typevar_E_2, _coconut_typevar_A_2]):  #70 (line in Coconut source)
     """
     runEnv :: Env e a -> (e, a)
-    """  #62 (line in Coconut source)
-    return (w.environment, w.value)  #63 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return (w.environment, w.value)  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runEnv)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runEnv)  #70 (line in Coconut source)
 
 
-def runEnvT(w: EnvT) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #66 (line in Coconut source)
+def runEnvT(w: EnvT) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #77 (line in Coconut source)
     """
     runEnvT :: EnvT e w a -> (e, w a)
-    """  #69 (line in Coconut source)
-    return (w.environment, w.lower)  #70 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return (w.environment, w.lower)  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runEnvT)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runEnvT)  #77 (line in Coconut source)
 
 
-def lowerEnvT(w: EnvT) -> T.Any:  #73 (line in Coconut source)
+def lowerEnvT(w: EnvT) -> T.Any:  #84 (line in Coconut source)
     """
     lowerEnvT :: EnvT e w a -> w a
-    """  #76 (line in Coconut source)
-    return w.lower  #77 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return w.lower  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerEnvT)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerEnvT)  #84 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #80 (line in Coconut source)
-    _coconut_typevar_E_3 = _coconut.typing.TypeVar("_coconut_typevar_E_3", infer_variance=True)  #80 (line in Coconut source)
-    @_coconut.typing.overload  #80 (line in Coconut source)
-    def ask(w: Env[_coconut_typevar_E_3, T.Any]) -> _coconut_typevar_E_3:  #80 (line in Coconut source)
+if TYPE_CHECKING:  #91 (line in Coconut source)
+    _coconut_typevar_E_3 = _coconut.typing.TypeVar("_coconut_typevar_E_3", infer_variance=True)  #91 (line in Coconut source)
+    @_coconut.typing.overload  #91 (line in Coconut source)
+    def ask(w: Env[_coconut_typevar_E_3, T.Any]) -> _coconut_typevar_E_3:  #91 (line in Coconut source)
         """
     ask :: ComonadEnv e w => w a -> e
     -- the environment of an Env, or of one inside other comonad transformers
-    """  #80 (line in Coconut source)
+    """  #91 (line in Coconut source)
 
-        return _inside("environment", w).environment  #87 (line in Coconut source)
+        return _inside("environment", w).environment  #98 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #80 (line in Coconut source)
-    def ask(w: T.Any) -> T.Any:  #80 (line in Coconut source)
+    @_coconut.typing.overload  #91 (line in Coconut source)
+    def ask(w: T.Any) -> T.Any:  #91 (line in Coconut source)
         """
     ask :: ComonadEnv e w => w a -> e
     -- the environment of an Env, or of one inside other comonad transformers
-    """  #80 (line in Coconut source)
+    """  #91 (line in Coconut source)
 
-        return _inside("environment", w).environment  #87 (line in Coconut source)
+        return _inside("environment", w).environment  #98 (line in Coconut source)
 
 
-    def ask(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #80 (line in Coconut source)
+    def ask(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #91 (line in Coconut source)
         """
     ask :: ComonadEnv e w => w a -> e
     -- the environment of an Env, or of one inside other comonad transformers
-    """  #80 (line in Coconut source)
+    """  #91 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #80 (line in Coconut source)
-else:  #80 (line in Coconut source)
-    @_coconut_match_params('0 w')  #80 (line in Coconut source)
-    def ask(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #80 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #91 (line in Coconut source)
+else:  #91 (line in Coconut source)
+    @_coconut_match_params('0 w')  #91 (line in Coconut source)
+    def ask(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #91 (line in Coconut source)
         """
     ask :: ComonadEnv e w => w a -> e
     -- the environment of an Env, or of one inside other comonad transformers
-    """  #80 (line in Coconut source)
+    """  #91 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #80 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #80 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #91 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #91 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #80 (line in Coconut source)
-        if not _coconut_match_check_0:  #87 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("w" in _coconut_match_kwargs)):  #87 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("w")  #87 (line in Coconut source)
-                _coconut_match_set_name_w = _coconut_match_temp_0  #87 (line in Coconut source)
-                if not _coconut_match_kwargs:  #87 (line in Coconut source)
-                    _coconut_match_check_0 = True  #87 (line in Coconut source)
-            if _coconut_match_check_0:  #87 (line in Coconut source)
-                w = _coconut_match_set_name_w  #87 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #91 (line in Coconut source)
+        if not _coconut_match_check_0:  #98 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("w" in _coconut_match_kwargs)):  #98 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("w")  #98 (line in Coconut source)
+                _coconut_match_set_name_w = _coconut_match_temp_0  #98 (line in Coconut source)
+                if not _coconut_match_kwargs:  #98 (line in Coconut source)
+                    _coconut_match_check_0 = True  #98 (line in Coconut source)
+            if _coconut_match_check_0:  #98 (line in Coconut source)
+                w = _coconut_match_set_name_w  #98 (line in Coconut source)
 
-                return _inside("environment", w).environment  #87 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #80 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def ask[E]:', _coconut_match_args, _coconut_match_kwargs)  #80 (line in Coconut source)
+                return _inside("environment", w).environment  #98 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #91 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def ask[E]:', _coconut_match_args, _coconut_match_kwargs)  #91 (line in Coconut source)
 
-@_coconut_tco  #90 (line in Coconut source)
-def asks(func: _coconut.typing.Callable[[T.Any], T.Any], w: T.Any) -> T.Any:  #90 (line in Coconut source)
+
+
+
+@_coconut_tco  #101 (line in Coconut source)
+def asks(func: _coconut.typing.Callable[[T.Any], T.Any], w: T.Any) -> T.Any:  #101 (line in Coconut source)
     """
     asks :: ComonadEnv e w => (e -> f) -> w a -> f
-    """  #93 (line in Coconut source)
-    return _coconut_tail_call_of(func)(ask(w))  #94 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    return _coconut_tail_call_of(func)(ask(w))  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asks)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asks)  #101 (line in Coconut source)
 
 
-_coconut_typevar_W_0 = _coconut.typing.TypeVar("_coconut_typevar_W_0", bound='_coconut.typing.Union[Env[T.Any, T.Any], EnvT]', infer_variance=True)  #97 (line in Coconut source)
+_coconut_typevar_W_0 = _coconut.typing.TypeVar("_coconut_typevar_W_0", bound='_coconut.typing.Union[Env[T.Any, T.Any], EnvT]', infer_variance=True)  #108 (line in Coconut source)
 
-@_coconut_tco  #97 (line in Coconut source)
-def local(func: _coconut.typing.Callable[[T.Any], T.Any], w: _coconut_typevar_W_0) -> _coconut_typevar_W_0:  #97 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def local(func: _coconut.typing.Callable[[T.Any], T.Any], w: _coconut_typevar_W_0) -> _coconut_typevar_W_0:  #108 (line in Coconut source)
     """
     local :: (e -> e') -> Env e a -> Env e' a
     -- changes the environment
-    """  #101 (line in Coconut source)
-    return _coconut_tail_call_of(w._replace)(environment=func(w.environment))  #102 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return _coconut_tail_call_of(w._replace)(environment=func(w.environment))  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #108 (line in Coconut source)
 
 
-__all__ = [  #105 (line in Coconut source)
-    "Env",  #106 (line in Coconut source)
-    "env",  #107 (line in Coconut source)
-    "runEnv",  #108 (line in Coconut source)
-    "ask",  #109 (line in Coconut source)
-    "asks",  #110 (line in Coconut source)
-    "local",  #111 (line in Coconut source)
-    "EnvT",  #112 (line in Coconut source)
-    "runEnvT",  #113 (line in Coconut source)
-    "lowerEnvT"]  #114 (line in Coconut source)
+__all__ = [  #116 (line in Coconut source)
+    "Env",  #117 (line in Coconut source)
+    "env",  #118 (line in Coconut source)
+    "runEnv",  #119 (line in Coconut source)
+    "ask",  #120 (line in Coconut source)
+    "asks",  #121 (line in Coconut source)
+    "local",  #122 (line in Coconut source)
+    "EnvT",  #123 (line in Coconut source)
+    "runEnvT",  #124 (line in Coconut source)
+    "lowerEnvT"]  #125 (line in Coconut source)

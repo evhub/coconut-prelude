@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf8408e3e
+# __coconut_hash__ = 0xe843a51f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/Debug.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -137,107 +137,112 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(dbg_)  #23 (line in Coconut sou
 
 
 @_coconut_tco  #31 (line in Coconut source)
-def _report(name: str, show_value: _coconut.typing.Callable[[T.Any], str], st: _St, start: int, reply: _Reply) -> None:  #31 (line in Coconut source)
-    _coconut_where_length_0 = reply.index + reply.state.shift - (start + st.shift)  #33 (line in Coconut source)
-    _coconut_where_given_0 = _show_stream(_chunk(st.inp, start, start + 40))  #34 (line in Coconut source)
-    _coconut_where_matched_0 = _show_stream(_chunk(st.inp, start, start + _coconut_where_length_0))  #35 (line in Coconut source)
-    _coconut_where_lines_0 = f"IN: {_coconut_where_given_0}\n{_describe(show_value, _coconut_where_matched_0, reply)}".split("\n")  #36 (line in Coconut source)
+def _report(  #31 (line in Coconut source)
+    name: str,  #32 (line in Coconut source)
+    show_value: _coconut.typing.Callable[[T.Any], str],  #33 (line in Coconut source)
+    st: _St,  #34 (line in Coconut source)
+    start: int,  #35 (line in Coconut source)
+    reply: _Reply) -> None:  #36 (line in Coconut source)
+    _coconut_where_length_0 = reply.index + reply.state.shift - (start + st.shift)  #39 (line in Coconut source)
+    _coconut_where_given_0 = _show_stream(_chunk(st.inp, start, start + 40))  #40 (line in Coconut source)
+    _coconut_where_matched_0 = _show_stream(_chunk(st.inp, start, start + _coconut_where_length_0))  #41 (line in Coconut source)
+    _coconut_where_lines_0 = f"IN: {_coconut_where_given_0}\n{_describe(show_value, _coconut_where_matched_0, reply)}".split("\n")  #42 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(trace)("".join((f"{name}> {line}\n" for line in _coconut_where_lines_0)), None)  #32 (line in Coconut source)
+    return _coconut_tail_call_of(trace)("".join((f"{name}> {line}\n" for line in _coconut_where_lines_0)), None)  #38 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_report)  #31 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #39 (line in Coconut source)
-    def _describe(show_value: _coconut.typing.Callable[[T.Any], str], matched: str, reply: _Reply) -> str:  #39 (line in Coconut source)
+if TYPE_CHECKING:  #45 (line in Coconut source)
+    def _describe(show_value: _coconut.typing.Callable[[T.Any], str], matched: str, reply: _Reply) -> str:  #45 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #39 (line in Coconut source)
-            if _coconut.isinstance(reply, _coconut.unhandled_data_type(_Ok, 5)[0] or _Ok) or _coconut.isinstance(reply, _coconut.unhandled_data_type(_Failed, 4)[0] or _Failed):  #39 (line in Coconut source)
-                pass  #39 (line in Coconut source)
-            else:  #39 (line in Coconut source)
-                _coconut.match_must_be_total(reply)  #39 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, _Ok, '_Ok', 5)  # type: _coconut_matched_fields  #41 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, _Failed, '_Failed', 4)  # type: _coconut_matched_fields  #45 (line in Coconut source)
-        if _coconut.isinstance(reply, _Ok):  #41 (line in Coconut source)
-            x = _coconut.fields_of(_Ok)(reply)[0]  #41 (line in Coconut source)
-            hints = _coconut.fields_of(_Ok)(reply)[3]  #41 (line in Coconut source)
-            _coconut_case_consumed_0 = _coconut.fields_of(_Ok)(reply)[4]  #41 (line in Coconut source)
-            return (f"MATCH ({'COK' if _coconut_case_consumed_0 else 'EOK'}): {matched}\nVALUE: {show_value(x)}\n"  #42 (line in Coconut source)
-                + f"HINTS: [{','.join(sorted(map(showErrorItem, hints)))}]")  #43 (line in Coconut source)
-        if _coconut.isinstance(reply, _Failed):  #45 (line in Coconut source)
-            err = _coconut.fields_of(_Failed)(reply)[0]  #45 (line in Coconut source)
-            _coconut_case_consumed_1 = _coconut.fields_of(_Failed)(reply)[3]  #45 (line in Coconut source)
-            return f"MATCH ({'CERR' if _coconut_case_consumed_1 else 'EERR'}): {matched}\nERROR:\n{parseErrorPretty(err)[:-1]}"  #46 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #39 (line in Coconut source)
-else:  #39 (line in Coconut source)
-    @_coconut_match_params('3 show_value, matched, reply', {"show_value": '_coconut.typing.Callable[[T.Any], str]', "matched": 'str', "reply": '_Reply', "return": 'str'})  #39 (line in Coconut source)
-    def _describe(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #39 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #39 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #39 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #39 (line in Coconut source)
-        if not _coconut_match_check_0:  #41 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("show_value" not in _coconut_match_kwargs) and ("matched" not in _coconut_match_kwargs):  #41 (line in Coconut source)
-                _coconut_match_set_name_show_value = _coconut_match_args[0]  #41 (line in Coconut source)
-                _coconut_match_set_name_matched = _coconut_match_args[1]  #41 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[2]  #41 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, _Ok):  #41 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, _Ok, '_Ok', 5)  # type: _coconut_matched_fields  #41 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #41 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #41 (line in Coconut source)
-                        _coconut_match_set_name_hints = _coconut_match_temp_1[3]  #41 (line in Coconut source)
-                        _coconut_match_set_name_consumed = _coconut_match_temp_1[4]  #41 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #41 (line in Coconut source)
-                            _coconut_match_check_0 = True  #41 (line in Coconut source)
-            if _coconut_match_check_0:  #41 (line in Coconut source)
-                show_value = _coconut_match_set_name_show_value  #41 (line in Coconut source)
-                matched = _coconut_match_set_name_matched  #41 (line in Coconut source)
-                x = _coconut_match_set_name_x  #41 (line in Coconut source)
-                hints = _coconut_match_set_name_hints  #41 (line in Coconut source)
-                consumed = _coconut_match_set_name_consumed  #41 (line in Coconut source)
-
-                return (f"MATCH ({'COK' if consumed else 'EOK'}): {matched}\nVALUE: {show_value(x)}\n"  #42 (line in Coconut source)
-                    + f"HINTS: [{','.join(sorted(map(showErrorItem, hints)))}]")  #43 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #45 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("matched" not in _coconut_match_kwargs):  #45 (line in Coconut source)
-                _coconut_match_set_name_matched = _coconut_match_args[1]  #45 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[2]  #45 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, _Failed):  #45 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, _Failed, '_Failed', 4)  # type: _coconut_matched_fields  #45 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #45 (line in Coconut source)
-                        _coconut_match_set_name_err = _coconut_match_temp_3[0]  #45 (line in Coconut source)
-                        _coconut_match_set_name_consumed = _coconut_match_temp_3[3]  #45 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #45 (line in Coconut source)
-                            _coconut_match_check_0 = True  #45 (line in Coconut source)
-            if _coconut_match_check_0:  #45 (line in Coconut source)
-                matched = _coconut_match_set_name_matched  #45 (line in Coconut source)
-                err = _coconut_match_set_name_err  #45 (line in Coconut source)
-                consumed = _coconut_match_set_name_consumed  #45 (line in Coconut source)
-
-                return f"MATCH ({'CERR' if consumed else 'EERR'}): {matched}\nERROR:\n{parseErrorPretty(err)[:-1]}"  #46 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #45 (line in Coconut source)
+            if _coconut.isinstance(reply, _coconut.unhandled_data_type(_Ok, 5)[0] or _Ok) or _coconut.isinstance(reply, _coconut.unhandled_data_type(_Failed, 4)[0] or _Failed):  #45 (line in Coconut source)
+                pass  #45 (line in Coconut source)
+            else:  #45 (line in Coconut source)
+                _coconut.match_must_be_total(reply)  #45 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, _Ok, '_Ok', 5)  # type: _coconut_matched_fields  #47 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, _Failed, '_Failed', 4)  # type: _coconut_matched_fields  #51 (line in Coconut source)
+        if _coconut.isinstance(reply, _Ok):  #47 (line in Coconut source)
+            x = _coconut.fields_of(_Ok)(reply)[0]  #47 (line in Coconut source)
+            hints = _coconut.fields_of(_Ok)(reply)[3]  #47 (line in Coconut source)
+            _coconut_case_consumed_0 = _coconut.fields_of(_Ok)(reply)[4]  #47 (line in Coconut source)
+            return (f"MATCH ({'COK' if _coconut_case_consumed_0 else 'EOK'}): {matched}\nVALUE: {show_value(x)}\n"  #48 (line in Coconut source)
+                + f"HINTS: [{','.join(sorted(map(showErrorItem, hints)))}]")  #49 (line in Coconut source)
+        if _coconut.isinstance(reply, _Failed):  #51 (line in Coconut source)
+            err = _coconut.fields_of(_Failed)(reply)[0]  #51 (line in Coconut source)
+            _coconut_case_consumed_1 = _coconut.fields_of(_Failed)(reply)[3]  #51 (line in Coconut source)
+            return f"MATCH ({'CERR' if _coconut_case_consumed_1 else 'EERR'}): {matched}\nERROR:\n{parseErrorPretty(err)[:-1]}"  #52 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #45 (line in Coconut source)
+else:  #45 (line in Coconut source)
+    @_coconut_match_params('3 show_value, matched, reply', {"show_value": '_coconut.typing.Callable[[T.Any], str]', "matched": 'str', "reply": '_Reply', "return": 'str'})  #45 (line in Coconut source)
+    def _describe(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #45 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #39 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _describe:', _coconut_match_args, _coconut_match_kwargs)  #39 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #45 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #45 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #45 (line in Coconut source)
+        if not _coconut_match_check_0:  #47 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("show_value" not in _coconut_match_kwargs) and ("matched" not in _coconut_match_kwargs):  #47 (line in Coconut source)
+                _coconut_match_set_name_show_value = _coconut_match_args[0]  #47 (line in Coconut source)
+                _coconut_match_set_name_matched = _coconut_match_args[1]  #47 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[2]  #47 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, _Ok):  #47 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, _Ok, '_Ok', 5)  # type: _coconut_matched_fields  #47 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #47 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #47 (line in Coconut source)
+                        _coconut_match_set_name_hints = _coconut_match_temp_1[3]  #47 (line in Coconut source)
+                        _coconut_match_set_name_consumed = _coconut_match_temp_1[4]  #47 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #47 (line in Coconut source)
+                            _coconut_match_check_0 = True  #47 (line in Coconut source)
+            if _coconut_match_check_0:  #47 (line in Coconut source)
+                show_value = _coconut_match_set_name_show_value  #47 (line in Coconut source)
+                matched = _coconut_match_set_name_matched  #47 (line in Coconut source)
+                x = _coconut_match_set_name_x  #47 (line in Coconut source)
+                hints = _coconut_match_set_name_hints  #47 (line in Coconut source)
+                consumed = _coconut_match_set_name_consumed  #47 (line in Coconut source)
+
+                return (f"MATCH ({'COK' if consumed else 'EOK'}): {matched}\nVALUE: {show_value(x)}\n"  #48 (line in Coconut source)
+                    + f"HINTS: [{','.join(sorted(map(showErrorItem, hints)))}]")  #49 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #51 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("matched" not in _coconut_match_kwargs):  #51 (line in Coconut source)
+                _coconut_match_set_name_matched = _coconut_match_args[1]  #51 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[2]  #51 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, _Failed):  #51 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, _Failed, '_Failed', 4)  # type: _coconut_matched_fields  #51 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #51 (line in Coconut source)
+                        _coconut_match_set_name_err = _coconut_match_temp_3[0]  #51 (line in Coconut source)
+                        _coconut_match_set_name_consumed = _coconut_match_temp_3[3]  #51 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #51 (line in Coconut source)
+                            _coconut_match_check_0 = True  #51 (line in Coconut source)
+            if _coconut_match_check_0:  #51 (line in Coconut source)
+                matched = _coconut_match_set_name_matched  #51 (line in Coconut source)
+                err = _coconut_match_set_name_err  #51 (line in Coconut source)
+                consumed = _coconut_match_set_name_consumed  #51 (line in Coconut source)
+
+                return f"MATCH ({'CERR' if consumed else 'EERR'}): {matched}\nERROR:\n{parseErrorPretty(err)[:-1]}"  #52 (line in Coconut source)
 
 
 
-
-def _show_stream(toks: T.Any) -> str:  #49 (line in Coconut source)
-    _coconut_where_shown_0 = showTokens(toks)  #51 (line in Coconut source)
-
-
-    return "<EMPTY>" if not len(toks) else _coconut_where_shown_0 if len(_coconut_where_shown_0) <= 40 else _coconut_where_shown_0[:40] + " <…>"  #50 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_stream)  #49 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #45 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _describe:', _coconut_match_args, _coconut_match_kwargs)  #45 (line in Coconut source)
 
 
-__all__ = [  #54 (line in Coconut source)
-    "dbg",  #55 (line in Coconut source)
-    "dbg_"]  #56 (line in Coconut source)
+
+
+def _show_stream(toks: T.Any) -> str:  #55 (line in Coconut source)
+    _coconut_where_shown_0 = showTokens(toks)  #57 (line in Coconut source)
+
+
+    return "<EMPTY>" if not len(toks) else _coconut_where_shown_0 if len(_coconut_where_shown_0) <= 40 else _coconut_where_shown_0[:40] + " <…>"  #56 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_stream)  #55 (line in Coconut source)
+
+
+__all__ = [  #60 (line in Coconut source)
+    "dbg",  #61 (line in Coconut source)
+    "dbg_"]  #62 (line in Coconut source)

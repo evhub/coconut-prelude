@@ -134,8 +134,21 @@ def pieToRenderable(p: PieLayout) -> Renderable[T.Any] =
     pieToRenderable :: PieLayout -> Renderable (PickFn a)
     """
     fillBackground(p.background, gridToRenderable(aboveN([
-        tval(addMargins((p.margin / 2, 0, 0, 0), label(p.title_style, HTA_Centre(), VTA_Top(), p.title))),
-        weights((1, 1), tval(addMargins((p.margin, p.margin, p.margin, p.margin), pieChartToRenderable(p.plot)))),
+        tval(
+            addMargins(
+                (p.margin / 2, 0, 0, 0),
+                label(p.title_style, HTA_Centre(), VTA_Top(), p.title),
+            )
+        ),
+        weights(
+            (1, 1),
+            tval(
+                addMargins(
+                    (p.margin, p.margin, p.margin, p.margin),
+                    pieChartToRenderable(p.plot),
+                )
+            ),
+        ),
     ])))
 
 
@@ -153,10 +166,13 @@ _length = 15.0
 @do
 async def _extra(p: PieChart) -> BackendProgram[RectSize]:
     """How much room there is on each side of the pie."""
-    sizes: RectSize[] = await mapM(item => withFontStyle(p.label_style, textDimension(item.label)), p.data_)
+    sizes: RectSize[] = await mapM(
+        item => withFontStyle(p.label_style, textDimension(item.label)), p.data_
+    )
     more = _gap + _length + max((item.offset for item in p.data_), default=0)
     return pure((
-        more + max((w for w, _ in sizes), default=0), more + max((h for _, h in sizes), default=0)
+        more + max((w for w, _ in sizes), default=0),
+        more + max((h for _, h in sizes), default=0),
     ))
 
 
@@ -167,7 +183,8 @@ async def _render(p: PieChart, size: RectSize) -> BackendProgram[PickFn[T.Any]]:
     radius = max(0.0, min(size[0] - 2 * extra[0], size[1] - 2 * extra[1]) / 2)
     total = sum(item.value for item in p.data_)
     angles = [
-        p.start_angle + 360 * part / total for part in scan((+), (item.value for item in p.data_), 0.0)
+        p.start_angle + 360 * part / total
+        for part in scan((+), (item.value for item in p.data_), 0.0)
     ] if total else []
     await mapM_(
         (def ((start, end, color, item)) => _slice(p, middle, radius, start, end, color, item)),
@@ -177,29 +194,49 @@ async def _render(p: PieChart, size: RectSize) -> BackendProgram[PickFn[T.Any]]:
 
 
 def _ray(middle: Point, angle: float, length: float) -> Point =
-    pvadd(middle, Vector(length * math.cos(math.radians(angle)), length * math.sin(math.radians(angle))))
+    pvadd(
+        middle,
+        Vector(
+            length * math.cos(math.radians(angle)),
+            length * math.sin(math.radians(angle)),
+        ),
+    )
 
 
 @do
 async def _slice(
-    p: PieChart, middle: Point, radius: float, start: float, end: float, color: AnyColour, item: PieItem
+    p: PieChart,
+    middle: Point,
+    radius: float,
+    start: float,
+    end: float,
+    color: AnyColour,
+    item: PieItem,
 ) -> BackendProgram[Unit]:
     angle = (start + end) / 2
     centre = _ray(middle, angle, item.offset)
-    path = arc(centre, radius, math.radians(start), math.radians(end)).__mconcat__([lineTo(centre), close])
+    path = arc(centre, radius, math.radians(start), math.radians(end)).__mconcat__(
+        [lineTo(centre), close]
+    )
     await withFillStyle(solidFillStyle(color), fillPath(path))
     await withLineStyle(LineStyle(color=white), strokePath(path))
     if not item.label:
         return pure(())
     near = await alignStrokePoint(_ray(middle, angle, radius + _gap + item.offset))
-    far = await alignStrokePoint(_ray(middle, angle, radius + _gap + _length + item.offset))
+    far = await alignStrokePoint(
+        _ray(middle, angle, radius + _gap + _length + item.offset)
+    )
     width, _ = await withFontStyle(p.label_style, textDimension(item.label))
     way = 1 if math.cos(math.radians(angle)) > 0 else -1
     await withLineStyle(
-        p.label_line_style, strokePath(polyline([near, far, Point(far.x + way * (width + _gap), far.y)]))
+        p.label_line_style,
+        strokePath(polyline([near, far, Point(far.x + way * (width + _gap), far.y)])),
     )
     return withFontStyle(p.label_style, drawTextA(
-        HTA_Left() if way > 0 else HTA_Right(), VTA_Bottom(), Point(far.x + way * _gap, far.y), item.label
+        HTA_Left() if way > 0 else HTA_Right(),
+        VTA_Bottom(),
+        Point(far.x + way * _gap, far.y),
+        item.label,
     ))
 
 

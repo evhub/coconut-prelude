@@ -62,7 +62,13 @@ def _names(o: Option) -> T.List[str] =
     sorted(optionNames(o), key=name => (name.startswith("--"), name))
 
 
-def _describe(prefs: ParserPrefs, separator: str, show_hidden: bool, only_global: bool, o: Option) -> _Desc =
+def _describe(
+    prefs: ParserPrefs,
+    separator: str,
+    show_hidden: bool,
+    only_global: bool,
+    o: Option,
+) -> _Desc =
     """An option's names and metavar (if it's to be shown)."""
     (
         noChunk if only_global and not props.propShowGlobal or props.propVisibility `isinstance` Hidden and not show_hidden
@@ -73,8 +79,17 @@ def _describe(prefs: ParserPrefs, separator: str, show_hidden: bool, only_global
         names = _names(o)
         meta = stringChunk(props.propMetaVar)
         shown = stringChunk(separator.join(names))
-        equals = prefs.prefHelpLongEquals and not isEmpty(meta) and bool(names) and names[-1].startswith("--")
-        desc = shown.__mappend__(stringChunk("=")).__mappend__(meta) if equals else shown <<+>> meta
+        equals = (
+            prefs.prefHelpLongEquals
+            and not isEmpty(meta)
+            and bool(names)
+            and names[-1].startswith("--")
+        )
+        desc = (
+            shown.__mappend__(stringChunk("=")).__mappend__(meta)
+            if equals
+            else shown <<+>> meta
+        )
 
 
 # The usage line:
@@ -89,7 +104,9 @@ def _wrap(limit: int, desc: _Desc) -> Chunk[Doc] =
 case def _alternatives:
     type(descs: T.List[_Desc]) -> _Desc
     case([desc]) = desc
-    case(descs) = (reduce(chunked$(altSep), map(_wrap$(_MAYBE), descs), noChunk), _ALWAYS)
+    case(descs) = (
+        reduce(chunked$(altSep), map(_wrap$(_MAYBE), descs), noChunk), _ALWAYS
+    )
 
 
 case def _fold:
@@ -102,7 +119,9 @@ case def _fold:
     )
     case(prefs, AltNode(optional, trees)) =
         (fmap(groupOrNestLine, fmap(brackets, desc[0]) if optional else _wrap(_MAYBE, desc)), _NEVER) where:
-            desc = _alternatives([d for d in map(_fold$(prefs), trees) if not isEmpty(d[0])])
+            desc = _alternatives(
+                [d for d in map(_fold$(prefs), trees) if not isEmpty(d[0])]
+            )
     case(prefs, BindNode(tree)) =
         (rendered `bind` (r => Chunk(Just(r + prefs.prefMultiSuffix))), _NEVER) where:
             rendered = _wrap(_NEVER, _fold(prefs, tree))
@@ -160,7 +179,11 @@ def _option_row(prefs: ParserPrefs, only_global: bool, o: Option) -> T.List[_Row
     ) where:
         props = o.optProps
         name, _ = _describe(prefs, ",", True, only_global, o)
-        default = noChunk if props.propShowDefault is None else stringChunk(f"(default: {props.propShowDefault})")
+        default = (
+            noChunk
+            if props.propShowDefault is None
+            else stringChunk(f"(default: {props.propShowDefault})")
+        )
 
 
 def _level(groups: T.Tuple[str, ...]) -> int = max(0, len(groups) - 1)
@@ -183,17 +206,25 @@ def _titled(
         printed, docs = printed_and_docs
         groups, table = entry
         *outer, title = groups or (default,)
-        parents = [Chunk(Just(_title(i, name))) for i, name in enumerate(outer) if name not in printed]
+        parents = [
+            Chunk(Just(_title(i, name)))
+            for i, name in enumerate(outer)
+            if name not in printed
+        ]
         own = fmap(
             doc => (
                 _title(0, title) `above` doc if not outer
-                else indent(2 * (_level(groups) - 1), pretty(f"- {title}") `above` indent(2, doc))
+                else indent(
+                    2 * (_level(groups) - 1), pretty(f"- {title}") `above` indent(2, doc)
+                )
             ),
             table,
         )
 
 
-def _title(level: int, name: str) -> Doc = indent(2 * (level - 1), f"- {name}") if level else pretty(name)
+def _title(level: int, name: str) -> Doc = (
+    indent(2 * (level - 1), f"- {name}") if level else pretty(name)
+)
 
 
 def _options_desc(only_global: bool, prefs: ParserPrefs, p: Parser) -> Chunk[Doc] =
@@ -209,7 +240,10 @@ def _options_desc(only_global: bool, prefs: ParserPrefs, p: Parser) -> Chunk[Doc
             # (the help of every group starts in the same column)
             (
                 groups,
-                tabulate(prefs.prefTabulateFill, [(n, indent(2 * (deepest - _level(groups)), h)) for n, h in table]),
+                tabulate(
+                    prefs.prefTabulateFill,
+                    [(n, indent(2 * (deepest - _level(groups)), h)) for n, h in table],
+                ),
             )
             for groups, table in collectby(.[0], rows, .[1]).items()
         ]
@@ -238,7 +272,10 @@ case def _commands:
             title,
             tabulate(
                 prefs.prefTabulateFill,
-                [(pretty(name), align(extractChunk(sub.infoProgDesc))) for name, sub in commands],
+                [
+                    (pretty(name), align(extractChunk(sub.infoProgDesc)))
+                    for name, sub in commands
+                ],
             ),
         )
     ]

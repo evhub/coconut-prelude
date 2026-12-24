@@ -17,7 +17,16 @@ from prelude.base.show import show
 from prelude.base.types import Maybe, maybe
 from prelude.Control.Arrow import Kleisli
 from prelude.Data.Machine.Is import Is, Refl
-from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, force, stopped
+from prelude.Data.Machine.Type import (
+    Acting,
+    Await,
+    Later,
+    MachineT,
+    Yield,
+    acting,
+    force,
+    stopped,
+)
 from prelude.Text.Read import readMaybe
 
 #: type Process a b = Machine (Is a) b
@@ -27,7 +36,10 @@ type ProcessT[A, B] = MachineT[Is[A], B]
 type _P = MachineT[T.Any, T.Any]
 
 
-def _asking(func: T.Any -> _P, otherwise: _P = stopped) -> _P = Await(func, Refl, otherwise)
+def _asking(
+    func: T.Any -> _P,
+    otherwise: _P = stopped,
+) -> _P = Await(func, Refl, otherwise)
 
 
 # Putting them together:
@@ -66,7 +78,11 @@ def _feed(mp: _P, ma: _P) -> _P:
                 case Yield(y, more):
                     return _feed(func(y), more)
                 case Await(use, request, or_else):
-                    return Await(x => _feed(waiting, use(x)), request, Later(() => _feed(waiting, or_else)))
+                    return Await(
+                        x => _feed(waiting, use(x)),
+                        request,
+                        Later(() => _feed(waiting, or_else)),
+                    )
                 case Acting(source_action):
                     return acting(source_action, _feed$(waiting))
                 case _:
@@ -106,7 +122,10 @@ def process(func: (T.Any, T.Any) -> T.Any, m: _P) -> _P:
         case Yield(x, rest):
             return Yield(x, Later(() => process(func, rest)))
         case Await(use, request, otherwise):
-            return _asking((x => process(func, use(func(request, x)))), Later(() => process(func, otherwise)))
+            return _asking(
+                (x => process(func, use(func(request, x)))),
+                Later(() => process(func, otherwise)),
+            )
         case Later(get):
             return Later(() => process(func, get()))
         case Acting(action):
@@ -183,7 +202,9 @@ def droppingWhile[A](pred: A -> T.Any) -> MachineT[Is[A], A] =
 
 #: takingJusts :: Process (Maybe a) a
 #: -- until there's a Nothing
-takingJusts: MachineT[Is[Maybe[T.Any]], T.Any] = _asking(maybe$(stopped, x => Yield(x, Later(() => takingJusts))))
+takingJusts: MachineT[Is[Maybe[T.Any]], T.Any] = _asking(
+    maybe$(stopped, x => Yield(x, Later(() => takingJusts)))
+)
 
 
 def buffered(n: int) -> MachineT[Is[T.Any], T.List[T.Any]] =
@@ -197,7 +218,9 @@ def buffered(n: int) -> MachineT[Is[T.Any], T.List[T.Any]] =
 def _buffering(n: int, got: T.Tuple[T.Any, ...]) -> _P =
     (
         Yield([*got], Later(() => buffered(n))) if len(got) >= n
-        else _asking((x => _buffering(n, (*got, x))), Later(() => Yield([*got], stopped)))
+        else _asking(
+            (x => _buffering(n, (*got, x))), Later(() => Yield([*got], stopped))
+        )
     )
 
 
@@ -213,8 +236,12 @@ def _giving(xs: T.Any, after: _P) -> _P =
     """Gives everything in xs (which is only looked at as far as it's needed), and then goes on with another machine."""
     _next_of(iter(xs)) where:
         end = object()
-        def _next_of(it: T.Iterator[T.Any]) -> _P = Later(memoize(1)(() => _given(next(it, end), it)))
-        def _given(x: T.Any, it: T.Iterator[T.Any]) -> _P = after if x is end else Yield(x, _next_of(it))
+        def _next_of(it: T.Iterator[T.Any]) -> _P = Later(
+            memoize(1)(() => _given(next(it, end), it))
+        )
+        def _given(x: T.Any, it: T.Iterator[T.Any]) -> _P = (
+            after if x is end else Yield(x, _next_of(it))
+        )
 
 
 #: asParts :: Foldable f => Process (f a) a
@@ -239,7 +266,9 @@ def sinkPart_(split: T.Any -> (T.Any; T.Any), m: _P) -> _P:
         case Acting(action):
             return acting(action, sinkPart_$(split))
         case Yield(x, _):
-            raise TypeError(f"sinkPart_'s process gave {x!r}, but it can't give anything")
+            raise TypeError(
+                f"sinkPart_'s process gave {x!r}, but it can't give anything"
+            )
         case _:
             return stopped
 
@@ -307,7 +336,9 @@ def intersperse[A](sep: A) -> MachineT[Is[A], A] =
     _asking(x => Yield(x, _separated(sep)))
 
 
-def _separated(sep: T.Any) -> _P = _asking(x => Yield(sep, Yield(x, Later(() => _separated(sep)))))
+def _separated(sep: T.Any) -> _P = _asking(
+    x => Yield(sep, Yield(x, Later(() => _separated(sep))))
+)
 
 
 def reading[A](tp: T.Type[A]) -> MachineT[Is[str], A] =
@@ -315,7 +346,9 @@ def reading[A](tp: T.Type[A]) -> MachineT[Is[str], A] =
     reading :: (Category k, Read a) => Machine (k String) a
     -- reads each input as a tp, and stops at one that isn't
     """
-    _asking(s => maybe(stopped, x => Yield(x, Later(() => reading(tp))), readMaybe(s, tp)))
+    _asking(
+        s => maybe(stopped, x => Yield(x, Later(() => reading(tp))), readMaybe(s, tp))
+    )
 
 
 #: showing :: (Category k, Show a) => Machine (k a) String
@@ -332,7 +365,11 @@ def strippingPrefix(prefix: _P, m: _P) -> _P:
         case Yield(x, rest):
             return _verify(x, rest, m)
         case Await(func, request, otherwise):
-            return Await(x => strippingPrefix(func(x), m), request, Later(() => strippingPrefix(otherwise, m)))
+            return Await(
+                x => strippingPrefix(func(x), m),
+                request,
+                Later(() => strippingPrefix(otherwise, m)),
+            )
         case Acting(action):
             return acting(action, strippingPrefix$(?, m))
         case _:
@@ -344,7 +381,11 @@ def _verify(x: T.Any, rest: _P, m: _P) -> _P:
         case Yield(y, m_rest):
             return strippingPrefix(rest, m_rest) if x == y else stopped
         case Await(func, request, otherwise):
-            return Await(y => _verify(x, rest, func(y)), request, Later(() => _verify(x, rest, otherwise)))
+            return Await(
+                y => _verify(x, rest, func(y)),
+                request,
+                Later(() => _verify(x, rest, otherwise)),
+            )
         case Acting(action):
             return acting(action, _verify$(x, rest))
         case _:

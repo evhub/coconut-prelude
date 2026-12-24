@@ -41,7 +41,10 @@ def _swapped[A](drawn: (A; T.Any)) -> (T.Any; A) = (drawn[1], drawn[0])
 
 def _chancing(g: T.Any, average: float, x: T.Any, dt: float, _: T.Any) -> T.Any:
     number, after = random(float, g)
-    return (Event(x) if number < 1 - exp(-dt / average) else noEvent, _chancing$(after, average, x))
+    return (
+        Event(x) if number < 1 - exp(-dt / average) else noEvent,
+        _chancing$(after, average, x),
+    )
 
 
 __all__ = ["noise", "noiseR", "occasionally"]

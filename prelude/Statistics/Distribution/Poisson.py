@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x256eef55
+# __coconut_hash__ = 0xd9125053
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Poisson.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -103,134 +103,134 @@ from prelude.Numeric.SpecFunctions import complIncompleteGamma  #12 (line in Coc
 from prelude.Numeric.SpecFunctions import incompleteGamma  #12 (line in Coconut source)
 from prelude.Numeric.SpecFunctions import logFactorial  #12 (line in Coconut source)
 from prelude.Numeric.SpecFunctions import stirlingError  #12 (line in Coconut source)
-from prelude.Numeric.SpecFunctions.Extra import bd0  #13 (line in Coconut source)
-from prelude.Statistics.Distribution import DiscreteDistr  #14 (line in Coconut source)
-from prelude.Statistics.Distribution import summedEntropy  #14 (line in Coconut source)
-from prelude.Statistics.Internal import required  #15 (line in Coconut source)
-from prelude.Statistics.Internal import shown  #15 (line in Coconut source)
-from prelude.System.Random.MWC.Distributions import poisson as _poisson  #16 (line in Coconut source)
+from prelude.Numeric.SpecFunctions.Extra import bd0  #18 (line in Coconut source)
+from prelude.Statistics.Distribution import DiscreteDistr  #19 (line in Coconut source)
+from prelude.Statistics.Distribution import summedEntropy  #19 (line in Coconut source)
+from prelude.Statistics.Internal import required  #20 (line in Coconut source)
+from prelude.Statistics.Internal import shown  #20 (line in Coconut source)
+from prelude.System.Random.MWC.Distributions import poisson as _poisson  #21 (line in Coconut source)
 
 
-class PoissonDistribution(_coconut.typing.NamedTuple("PoissonDistribution", [("poissonLambda", 'float')]), DiscreteDistr):  #19 (line in Coconut source)
+class PoissonDistribution(_coconut.typing.NamedTuple("PoissonDistribution", [("poissonLambda", 'float')]), DiscreteDistr):  #24 (line in Coconut source)
     """
     newtype PoissonDistribution = PD {poissonLambda :: Double}
-    """  #22 (line in Coconut source)
+    """  #27 (line in Coconut source)
 
-    __slots__ = ()  #19 (line in Coconut source)
-    _coconut_is_data = True  #19 (line in Coconut source)
-    __match_args__ = ('poissonLambda',)  #19 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #19 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #19 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #19 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #19 (line in Coconut source)
-    def __eq__(self, other):  #19 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #19 (line in Coconut source)
-    def __hash__(self):  #19 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #19 (line in Coconut source)
-    if not TYPE_CHECKING:  #19 (line in Coconut source)
-        poissonLambda: float  #19 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #19 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #19 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #19 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #19 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #19 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (poissonLambda,) = _coconut.data_field_getters(1)  #19 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
+    __slots__ = ()  #24 (line in Coconut source)
+    _coconut_is_data = True  #24 (line in Coconut source)
+    __match_args__ = ('poissonLambda',)  #24 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #24 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #24 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #24 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #24 (line in Coconut source)
+    def __eq__(self, other):  #24 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #24 (line in Coconut source)
+    def __hash__(self):  #24 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #24 (line in Coconut source)
+    if not TYPE_CHECKING:  #24 (line in Coconut source)
+        poissonLambda: float  #24 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #24 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #24 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #24 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #24 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #24 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (poissonLambda,) = _coconut.data_field_getters(1)  #24 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
 
-    @_coconut_tco  #24 (line in Coconut source)
-    def __probability__(self, n: int) -> float:  #24 (line in Coconut source)
+    @_coconut_tco  #29 (line in Coconut source)
+    def __probability__(self, n: int) -> float:  #29 (line in Coconut source)
 # (Loader's algorithm)
-        _coconut_where_rate_0 = self.poissonLambda  #32 (line in Coconut source)
+        _coconut_where_rate_0 = self.poissonLambda  #37 (line in Coconut source)
 
-        if n < 0:  #27 (line in Coconut source)
-            return 0.0  #27 (line in Coconut source)
-        if n == 0:  #28 (line in Coconut source)
-            return _coconut_tail_call_of(_math.exp)(-_coconut_where_rate_0)  #28 (line in Coconut source)
-        return 0.0 if _coconut_where_rate_0 == 0 else _math.exp(-stirlingError(n) - bd0(n, _coconut_where_rate_0)) / _math.sqrt(2 * _math.pi * n)  #30 (line in Coconut source)
-
-
-    def __logProbability__(self, n: int) -> float:  #34 (line in Coconut source)
-        _coconut_where_rate_1 = self.poissonLambda  #40 (line in Coconut source)
-
-        return (  #35 (line in Coconut source)
-            -_math.inf if n < 0 or _coconut_where_rate_1 == 0 and n > 0  #36 (line in Coconut source)
-            else -_coconut_where_rate_1 if n == 0  #37 (line in Coconut source)
-            else _math.log(_coconut_where_rate_1) * n - logFactorial(n) - _coconut_where_rate_1)  #38 (line in Coconut source)
+        if n < 0:  #32 (line in Coconut source)
+            return 0.0  #32 (line in Coconut source)
+        if n == 0:  #33 (line in Coconut source)
+            return _coconut_tail_call_of(_math.exp)(-_coconut_where_rate_0)  #33 (line in Coconut source)
+        return 0.0 if _coconut_where_rate_0 == 0 else _math.exp(-stirlingError(n) - bd0(n, _coconut_where_rate_0)) / _math.sqrt(2 * _math.pi * n)  #35 (line in Coconut source)
 
 
-    @_coconut_tco  #42 (line in Coconut source)
-    def __cumulative__(self, x: float) -> float:  #42 (line in Coconut source)
-        if x < 0:  #43 (line in Coconut source)
-            return 0.0  #43 (line in Coconut source)
-        if x == _math.inf:  #43 (line in Coconut source)
-            return 1.0  #43 (line in Coconut source)
-        return _coconut_tail_call_of(complIncompleteGamma)(_math.floor(x) + 1, self.poissonLambda)  #43 (line in Coconut source)
+    def __logProbability__(self, n: int) -> float:  #39 (line in Coconut source)
+        _coconut_where_rate_1 = self.poissonLambda  #45 (line in Coconut source)
+
+        return (  #40 (line in Coconut source)
+            -_math.inf if n < 0 or _coconut_where_rate_1 == 0 and n > 0  #41 (line in Coconut source)
+            else -_coconut_where_rate_1 if n == 0  #42 (line in Coconut source)
+            else _math.log(_coconut_where_rate_1) * n - logFactorial(n) - _coconut_where_rate_1)  #43 (line in Coconut source)
 
 
-    @_coconut_tco  #45 (line in Coconut source)
-    def __complCumulative__(self, x: float) -> float:  #45 (line in Coconut source)
-        if x < 0:  #46 (line in Coconut source)
-            return 1.0  #46 (line in Coconut source)
-        if x == _math.inf:  #46 (line in Coconut source)
-            return 0.0  #46 (line in Coconut source)
-        return _coconut_tail_call_of(incompleteGamma)(_math.floor(x) + 1, self.poissonLambda)  #46 (line in Coconut source)
-
-
-    @_coconut_tco  #48 (line in Coconut source)
-    def __genDiscreteVar__(self, gen: T.Any) -> T.Any:  #48 (line in Coconut source)
-        return _coconut_tail_call_of(_poisson)(self.poissonLambda, gen)  #48 (line in Coconut source)
-
-
-    def __mean__(self) -> float:  #50 (line in Coconut source)
-        return self.poissonLambda  #50 (line in Coconut source)
-
-
-    def __variance__(self) -> float:  #52 (line in Coconut source)
-        return self.poissonLambda  #52 (line in Coconut source)
-
-
-    @_coconut_tco  #54 (line in Coconut source)
-    def __entropy__(self) -> float:  #54 (line in Coconut source)
-        return _coconut_tail_call_of(summedEntropy)(self, 0, _math.inf)  #54 (line in Coconut source)
+    @_coconut_tco  #47 (line in Coconut source)
+    def __cumulative__(self, x: float) -> float:  #47 (line in Coconut source)
+        if x < 0:  #50 (line in Coconut source)
+            return 0.0  #50 (line in Coconut source)
+        if x == _math.inf:  #52 (line in Coconut source)
+            return 1.0  #52 (line in Coconut source)
+        return _coconut_tail_call_of(complIncompleteGamma)(_math.floor(x) + 1, self.poissonLambda)  #53 (line in Coconut source)
 
 
     @_coconut_tco  #56 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #56 (line in Coconut source)
-        return _coconut_tail_call_of(shown("poisson", *self))(d)  #56 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #56 (line in Coconut source)
+        if x < 0:  #59 (line in Coconut source)
+            return 1.0  #59 (line in Coconut source)
+        if x == _math.inf:  #61 (line in Coconut source)
+            return 0.0  #61 (line in Coconut source)
+        return _coconut_tail_call_of(incompleteGamma)(_math.floor(x) + 1, self.poissonLambda)  #62 (line in Coconut source)
+
+
+    @_coconut_tco  #65 (line in Coconut source)
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any:  #65 (line in Coconut source)
+        return _coconut_tail_call_of(_poisson)(self.poissonLambda, gen)  #65 (line in Coconut source)
+
+
+    def __mean__(self) -> float:  #67 (line in Coconut source)
+        return self.poissonLambda  #67 (line in Coconut source)
+
+
+    def __variance__(self) -> float:  #69 (line in Coconut source)
+        return self.poissonLambda  #69 (line in Coconut source)
+
+
+    @_coconut_tco  #71 (line in Coconut source)
+    def __entropy__(self) -> float:  #71 (line in Coconut source)
+        return _coconut_tail_call_of(summedEntropy)(self, 0, _math.inf)  #71 (line in Coconut source)
+
+
+    @_coconut_tco  #73 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #73 (line in Coconut source)
+        return _coconut_tail_call_of(shown("poisson", *self))(d)  #73 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('poissonLambda',))  #56 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('poissonLambda',))  #73 (line in Coconut source)
 
-@_coconut_tco  #59 (line in Coconut source)
-def poisson(rate: float) -> PoissonDistribution:  #59 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
+def poisson(rate: float) -> PoissonDistribution:  #76 (line in Coconut source)
     """
     poisson :: Double -> PoissonDistribution
     -- how many times it happens on average
-    """  #63 (line in Coconut source)
-    return _coconut_tail_call_of(required)(f"poisson: lambda must be non-negative. Got {rate}", poissonE(rate))  #64 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(required)(f"poisson: lambda must be non-negative. Got {rate}", poissonE(rate))  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(poisson)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(poisson)  #76 (line in Coconut source)
 
 
-@_coconut_tco  #67 (line in Coconut source)
-def poissonE(rate: float) -> Maybe[PoissonDistribution]:  #67 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def poissonE(rate: float) -> Maybe[PoissonDistribution]:  #84 (line in Coconut source)
     """
     poissonE :: Double -> Maybe PoissonDistribution
-    """  #70 (line in Coconut source)
-    if rate >= 0:  #71 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(PoissonDistribution(float(rate)))  #71 (line in Coconut source)
-    return nothing  #71 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    if rate >= 0:  #88 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(PoissonDistribution(float(rate)))  #88 (line in Coconut source)
+    return nothing  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(poissonE)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(poissonE)  #84 (line in Coconut source)
 
 
-readable_function(poisson, 1)  #74 (line in Coconut source)
+readable_function(poisson, 1)  #91 (line in Coconut source)
 
 
-__all__ = [  #77 (line in Coconut source)
-    "PoissonDistribution",  #78 (line in Coconut source)
-    "poisson",  #79 (line in Coconut source)
-    "poissonE"]  #80 (line in Coconut source)
+__all__ = [  #94 (line in Coconut source)
+    "PoissonDistribution",  #95 (line in Coconut source)
+    "poisson",  #96 (line in Coconut source)
+    "poissonE"]  #97 (line in Coconut source)

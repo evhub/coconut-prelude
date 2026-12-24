@@ -38,7 +38,9 @@ def mapIO[A, B](func: A -> IO[B], source: AddHandler[A]) -> AddHandler[B] =
     """
     mapIO :: (a -> IO b) -> AddHandler a -> AddHandler b
     """
-    AddHandler(handler => source.register(x => IO.__pure__(x) `bind` func `bind` handler))
+    AddHandler(
+        handler => source.register(x => IO.__pure__(x) `bind` func `bind` handler)
+    )
 
 
 def filterIO[A](func: A -> IO[bool], source: AddHandler[A]) -> AddHandler[A] =
@@ -59,12 +61,20 @@ def newAddHandler() -> IO[(AddHandler[T.Any]; Handler[T.Any])]:
     def handling(handlers: IORef[T.Dict[T.Any, Handler[T.Any]]]) -> (AddHandler[T.Any]; Handler[T.Any]):
         def add(handler: Handler[T.Any]) -> IO[IO[Unit]]:
             key = object()
-            removing = atomicModifyIORef(handlers, (known => ({k: h for k, h in known.items() if k is not key}, ())))
-            return atomicModifyIORef(handlers, (known => ({**known, key: handler}, ()))) |> \fmap$(const(removing))
+            removing = atomicModifyIORef(
+                handlers,
+                (known => ({k: h for k, h in known.items() if k is not key}, ())),
+            )
+            return (
+                atomicModifyIORef(handlers, (known => ({**known, key: handler}, ())))
+                |> \fmap$(const(removing))
+            )
 
         return (
             AddHandler(add),
-            x => readIORef(handlers) `bind` (known => mapM_(handler => handler(x), list(known.values()))),
+            x => readIORef(handlers) `bind` (
+                known => mapM_(handler => handler(x), list(known.values()))
+            ),
         )
 
     return newIORef({}) |> \fmap$(handling)

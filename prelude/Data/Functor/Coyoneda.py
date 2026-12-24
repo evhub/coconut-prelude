@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2dc9dc9f
+# __coconut_hash__ = 0x450d4053
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Functor/Coyoneda.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -141,178 +141,186 @@ class Coyoneda(_coconut.typing.NamedTuple("Coyoneda", [("func", '_coconut.typing
         __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
 
     def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Coyoneda:  #28 (line in Coconut source)
-        return Coyoneda(_coconut_base_compose(self.func, (func, 0, False)), self.value)  #28 (line in Coconut source)
+        return Coyoneda(  #28 (line in Coconut source)
+            _coconut_base_compose(self.func, (func, 0, False)), self.value)  #29 (line in Coconut source)
 
 
-    @staticmethod  #30 (line in Coconut source)
-    @_coconut_tco  #31 (line in Coconut source)
-    def __pure__(x: T.Any) -> Coyoneda:  #31 (line in Coconut source)
-        return _coconut_tail_call_of(liftCoyoneda)(pure(x))  #31 (line in Coconut source)
-
-
+    @staticmethod  #32 (line in Coconut source)
     @_coconut_tco  #33 (line in Coconut source)
-    def __ap__(self, other: Coyoneda) -> Coyoneda:  #33 (line in Coconut source)
-        return _coconut_tail_call_of(liftCoyoneda)(liftA2(lambda f, x: self.func(f)(other.func(x)), self.value, other.value))  #34 (line in Coconut source)
+    def __pure__(x: T.Any) -> Coyoneda:  #33 (line in Coconut source)
+        return _coconut_tail_call_of(liftCoyoneda)(pure(x))  #33 (line in Coconut source)
 
 
-    @_coconut_tco  #36 (line in Coconut source)
-    def __bind__(self, func: _coconut.typing.Callable[[T.Any], Coyoneda]) -> Coyoneda:  #36 (line in Coconut source)
-        return _coconut_tail_call_of(liftCoyoneda)(bind(self.value, lambda x: lowerCoyoneda((asTypeOf)(func(self.func(x)), self))))  #37 (line in Coconut source)
+    @_coconut_tco  #35 (line in Coconut source)
+    def __ap__(self, other: Coyoneda) -> Coyoneda:  #35 (line in Coconut source)
+        return _coconut_tail_call_of(liftCoyoneda)(  #36 (line in Coconut source)
+            liftA2(lambda f, x: self.func(f)(other.func(x)), self.value, other.value))  #37 (line in Coconut source)
 
 
-    @staticmethod  #39 (line in Coconut source)
     @_coconut_tco  #40 (line in Coconut source)
-    def __empty__() -> Coyoneda:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(liftCoyoneda)(empty)  #40 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[T.Any], Coyoneda]) -> Coyoneda:  #40 (line in Coconut source)
+        return _coconut_tail_call_of(liftCoyoneda)(  #41 (line in Coconut source)
+            bind(self.value, lambda x: lowerCoyoneda((asTypeOf)(func(self.func(x)), self))))  #42 (line in Coconut source)
 
 
-    @_coconut_tco  #42 (line in Coconut source)
-    def __alt__(self, other: Coyoneda) -> Coyoneda:  #42 (line in Coconut source)
-        return _coconut_tail_call_of(liftCoyoneda)(alt(lowerCoyoneda(self), lowerCoyoneda(other)))  #42 (line in Coconut source)
+    @staticmethod  #45 (line in Coconut source)
+    @_coconut_tco  #46 (line in Coconut source)
+    def __empty__() -> Coyoneda:  #46 (line in Coconut source)
+        return _coconut_tail_call_of(liftCoyoneda)(empty)  #46 (line in Coconut source)
 
 
-    @staticmethod  #44 (line in Coconut source)
-    @_coconut_tco  #45 (line in Coconut source)
-    def __lift__(m: T.Any) -> Coyoneda:  #45 (line in Coconut source)
-        return _coconut_tail_call_of(liftCoyoneda)(m)  #45 (line in Coconut source)
+    @_coconut_tco  #48 (line in Coconut source)
+    def __alt__(self, other: Coyoneda) -> Coyoneda:  #48 (line in Coconut source)
+        return _coconut_tail_call_of(liftCoyoneda)(  #48 (line in Coconut source)
+            alt(lowerCoyoneda(self), lowerCoyoneda(other)))  #49 (line in Coconut source)
 
 
-    @_coconut_tco  #47 (line in Coconut source)
-    def __extract__(self) -> T.Any:  #47 (line in Coconut source)
-        return _coconut_tail_call_of(self.func)(extract(self.value))  #47 (line in Coconut source)
+    @staticmethod  #52 (line in Coconut source)
+    @_coconut_tco  #53 (line in Coconut source)
+    def __lift__(m: T.Any) -> Coyoneda:  #53 (line in Coconut source)
+        return _coconut_tail_call_of(liftCoyoneda)(m)  #53 (line in Coconut source)
 
 
-    @_coconut_tco  #49 (line in Coconut source)
-    def __extend__(self, func: _coconut.typing.Callable[[Coyoneda], T.Any]) -> Coyoneda:  #49 (line in Coconut source)
-        return _coconut_tail_call_of(liftCoyoneda)(extend(lambda w: func(Coyoneda(self.func, w)), self.value))  #50 (line in Coconut source)
+    @_coconut_tco  #55 (line in Coconut source)
+    def __extract__(self) -> T.Any:  #55 (line in Coconut source)
+        return _coconut_tail_call_of(self.func)(extract(self.value))  #55 (line in Coconut source)
 
 
-    @_coconut_tco  #52 (line in Coconut source)
-    def __lower__(self) -> T.Any:  #52 (line in Coconut source)
-        return _coconut_tail_call_of(lowerCoyoneda)(self)  #52 (line in Coconut source)
+    @_coconut_tco  #57 (line in Coconut source)
+    def __extend__(self, func: _coconut.typing.Callable[[Coyoneda], T.Any]) -> Coyoneda:  #57 (line in Coconut source)
+        return _coconut_tail_call_of(liftCoyoneda)(extend(lambda w: func(Coyoneda(self.func, w)), self.value))  #58 (line in Coconut source)
 
 
-    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #54 (line in Coconut source)
-        return map(self.func, toList(self.value))  #54 (line in Coconut source)
+    @_coconut_tco  #60 (line in Coconut source)
+    def __lower__(self) -> T.Any:  #60 (line in Coconut source)
+        return _coconut_tail_call_of(lowerCoyoneda)(self)  #60 (line in Coconut source)
 
 
-    @_coconut_tco  #56 (line in Coconut source)
-    def __traverse__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #56 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(liftCoyoneda, traverse(_coconut_base_compose(self.func, (func, 0, False)), self.value))  #57 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #62 (line in Coconut source)
+        return map(self.func, toList(self.value))  #62 (line in Coconut source)
 
 
-    @_coconut_tco  #59 (line in Coconut source)
-    def __indexRep__(self, position: T.Any) -> T.Any:  #59 (line in Coconut source)
-        return _coconut_tail_call_of(self.func)(index(self.value, position))  #59 (line in Coconut source)
+    @_coconut_tco  #64 (line in Coconut source)
+    def __traverse__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #64 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(liftCoyoneda, traverse(_coconut_base_compose(self.func, (func, 0, False)), self.value))  #65 (line in Coconut source)
 
 
-    @_coconut_tco  #61 (line in Coconut source)
-    def __tabulate__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Coyoneda:  #61 (line in Coconut source)
-        return _coconut_tail_call_of(liftCoyoneda)(tabulate(self.value, func))  #61 (line in Coconut source)
+    @_coconut_tco  #67 (line in Coconut source)
+    def __indexRep__(self, position: T.Any) -> T.Any:  #67 (line in Coconut source)
+        return _coconut_tail_call_of(self.func)(  #67 (line in Coconut source)
+            index(self.value, position))  #68 (line in Coconut source)
+
+
+    @_coconut_tco  #71 (line in Coconut source)
+    def __tabulate__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Coyoneda:  #71 (line in Coconut source)
+        return _coconut_tail_call_of(liftCoyoneda)(  #71 (line in Coconut source)
+            tabulate(self.value, func))  #72 (line in Coconut source)
 
 # (without a Functor instance, only the same instruction with the same function is equal)
 
-    def __eq__(self, other: object) -> bool:  #64 (line in Coconut source)
-        return (isinstance)(other, Coyoneda) and (  #65 (line in Coconut source)
-            self.value == other.value if self.func is other.func else lowerCoyoneda(self) == lowerCoyoneda(other))  #66 (line in Coconut source)
+    def __eq__(self, other: object) -> bool:  #76 (line in Coconut source)
+        return (isinstance)(other, Coyoneda) and (  #77 (line in Coconut source)
+            self.value == other.value  #78 (line in Coconut source)
+            if self.func is other.func  #79 (line in Coconut source)
+            else lowerCoyoneda(self) == lowerCoyoneda(other))  #80 (line in Coconut source)
 
 
-    def __lt__(self, other: T.Any) -> bool:  #69 (line in Coconut source)
-        return lowerCoyoneda(self) < lowerCoyoneda(other)  #69 (line in Coconut source)
+    def __lt__(self, other: T.Any) -> bool:  #83 (line in Coconut source)
+        return lowerCoyoneda(self) < lowerCoyoneda(other)  #83 (line in Coconut source)
 
 
-    def __le__(self, other: T.Any) -> bool:  #71 (line in Coconut source)
-        return lowerCoyoneda(self) <= lowerCoyoneda(other)  #71 (line in Coconut source)
+    def __le__(self, other: T.Any) -> bool:  #85 (line in Coconut source)
+        return lowerCoyoneda(self) <= lowerCoyoneda(other)  #85 (line in Coconut source)
 
 
-    def __gt__(self, other: T.Any) -> bool:  #73 (line in Coconut source)
-        return lowerCoyoneda(self) > lowerCoyoneda(other)  #73 (line in Coconut source)
+    def __gt__(self, other: T.Any) -> bool:  #87 (line in Coconut source)
+        return lowerCoyoneda(self) > lowerCoyoneda(other)  #87 (line in Coconut source)
 
 
-    def __ge__(self, other: T.Any) -> bool:  #75 (line in Coconut source)
-        return lowerCoyoneda(self) >= lowerCoyoneda(other)  #75 (line in Coconut source)
+    def __ge__(self, other: T.Any) -> bool:  #89 (line in Coconut source)
+        return lowerCoyoneda(self) >= lowerCoyoneda(other)  #89 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #77 (line in Coconut source)
-        return hash(Coyoneda)  #77 (line in Coconut source)
+    def __hash__(self) -> int:  #91 (line in Coconut source)
+        return hash(Coyoneda)  #91 (line in Coconut source)
 
 
-    def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #79 (line in Coconut source)
-        _coconut_where_shown_0 = "liftCoyoneda " + showsPrec(11, lowerCoyoneda(self))("")  #81 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #93 (line in Coconut source)
+        _coconut_where_shown_0 = "liftCoyoneda " + showsPrec(11, lowerCoyoneda(self))("")  #95 (line in Coconut source)
 
-        return lambda s: (f"({_coconut_where_shown_0})" if d > 10 else _coconut_where_shown_0) + s  #80 (line in Coconut source)
-
-
-    def __repr__(self) -> str:  #83 (line in Coconut source)
-        return f"Coyoneda(..., {self.value!r})"  #83 (line in Coconut source)
+        return lambda s: (f"({_coconut_where_shown_0})" if d > 10 else _coconut_where_shown_0) + s  #94 (line in Coconut source)
 
 
+    def __repr__(self) -> str:  #97 (line in Coconut source)
+        return f"Coyoneda(..., {self.value!r})"  #97 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('func', 'value'))  #83 (line in Coconut source)
 
-def liftCoyoneda(xs: T.Any) -> Coyoneda:  #86 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('func', 'value'))  #97 (line in Coconut source)
+
+def liftCoyoneda(xs: T.Any) -> Coyoneda:  #100 (line in Coconut source)
     """
     liftCoyoneda :: f a -> Coyoneda f a
-    """  #89 (line in Coconut source)
-    return Coyoneda(ident, xs)  #90 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return Coyoneda(ident, xs)  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftCoyoneda)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftCoyoneda)  #100 (line in Coconut source)
 
 
-@_coconut_tco  #93 (line in Coconut source)
-def lowerCoyoneda(m: Coyoneda) -> T.Any:  #93 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def lowerCoyoneda(m: Coyoneda) -> T.Any:  #107 (line in Coconut source)
     """
     lowerCoyoneda :: Functor f => Coyoneda f a -> f a
-    """  #96 (line in Coconut source)
-    if m.func is ident:  #97 (line in Coconut source)
-        return m.value  #97 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(m.func, m.value)  #97 (line in Coconut source)
+    """  #110 (line in Coconut source)
+    if m.func is ident:  #111 (line in Coconut source)
+        return m.value  #111 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(m.func, m.value)  #111 (line in Coconut source)
 
 
 #: lowerM :: Monad f => Coyoneda f a -> f a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerCoyoneda)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerCoyoneda)  #107 (line in Coconut source)
 
 
-lowerM = lowerCoyoneda  #101 (line in Coconut source)
+lowerM = lowerCoyoneda  #115 (line in Coconut source)
 
 
-def hoistCoyoneda(nat: _coconut.typing.Callable[[T.Any], T.Any], m: Coyoneda) -> Coyoneda:  #104 (line in Coconut source)
+def hoistCoyoneda(nat: _coconut.typing.Callable[[T.Any], T.Any], m: Coyoneda) -> Coyoneda:  #118 (line in Coconut source)
     """
     hoistCoyoneda :: (forall a. f a -> g a) -> Coyoneda f b -> Coyoneda g b
-    """  #107 (line in Coconut source)
-    return Coyoneda(m.func, nat(m.value))  #108 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    return Coyoneda(m.func, nat(m.value))  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistCoyoneda)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistCoyoneda)  #118 (line in Coconut source)
 
 
-@_coconut_tco  #111 (line in Coconut source)
-def coyonedaToLan(m: Coyoneda) -> Lan:  #111 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def coyonedaToLan(m: Coyoneda) -> Lan:  #125 (line in Coconut source)
     """
     coyonedaToLan :: Coyoneda f a -> Lan Identity f a
-    """  #114 (line in Coconut source)
-    return _coconut_tail_call_of(Lan)(_coconut_base_compose(((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity")), (m.func, 0, False)), m.value)  #115 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of(Lan)(_coconut_base_compose(((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity")), (m.func, 0, False)), m.value)  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(coyonedaToLan)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(coyonedaToLan)  #125 (line in Coconut source)
 
 
-def lanToCoyoneda(m: Lan) -> Coyoneda:  #118 (line in Coconut source)
+def lanToCoyoneda(m: Lan) -> Coyoneda:  #132 (line in Coconut source)
     """
     lanToCoyoneda :: Lan Identity f a -> Coyoneda f a
-    """  #121 (line in Coconut source)
-    return Coyoneda(_coconut_base_compose(Identity, (m.func, 0, False)), m.value)  #122 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    return Coyoneda(_coconut_base_compose(Identity, (m.func, 0, False)), m.value)  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lanToCoyoneda)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lanToCoyoneda)  #132 (line in Coconut source)
 
 
-__all__ = [  #125 (line in Coconut source)
-    "Coyoneda",  #126 (line in Coconut source)
-    "liftCoyoneda",  #127 (line in Coconut source)
-    "lowerCoyoneda",  #128 (line in Coconut source)
-    "lowerM",  #129 (line in Coconut source)
-    "hoistCoyoneda",  #130 (line in Coconut source)
-    "coyonedaToLan",  #131 (line in Coconut source)
-    "lanToCoyoneda"]  #132 (line in Coconut source)
+__all__ = [  #139 (line in Coconut source)
+    "Coyoneda",  #140 (line in Coconut source)
+    "liftCoyoneda",  #141 (line in Coconut source)
+    "lowerCoyoneda",  #142 (line in Coconut source)
+    "lowerM",  #143 (line in Coconut source)
+    "hoistCoyoneda",  #144 (line in Coconut source)
+    "coyonedaToLan",  #145 (line in Coconut source)
+    "lanToCoyoneda"]  #146 (line in Coconut source)

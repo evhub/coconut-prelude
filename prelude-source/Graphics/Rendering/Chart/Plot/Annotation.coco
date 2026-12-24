@@ -14,7 +14,13 @@ from prelude.base.types import Unit
 from prelude.Control.Lens.Lens import field
 from prelude.Control.Lens.Type import Lens
 from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram, withFontStyle
-from prelude.Graphics.Rendering.Chart.Backend.Types import FontStyle, HTA_Centre, HTextAnchor, VTA_Centre, VTextAnchor
+from prelude.Graphics.Rendering.Chart.Backend.Types import (
+    FontStyle,
+    HTA_Centre,
+    HTextAnchor,
+    VTA_Centre,
+    VTextAnchor,
+)
 from prelude.Graphics.Rendering.Chart.Drawing import drawTextsR, textDrawRect
 from prelude.Graphics.Rendering.Chart.Geometry import Point, Vector, pvadd
 from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
@@ -37,7 +43,10 @@ data PlotAnnotation[X, Y](
 
     def __toPlot__(self) -> Plot[X, Y] =
         Plot(
-            place => _render(self, [(pvadd(mapXY(place, x, y), self.offset), s) for x, y, s in self.values]),
+            place => _render(
+                self,
+                [(pvadd(mapXY(place, x, y), self.offset), s) for x, y, s in self.values],
+            ),
             [],
             ([x for x, _, _ in self.values], [y for _, y, _ in self.values]),
         )
@@ -66,13 +75,18 @@ def _render(a: PlotAnnotation, texts: (Point; str)[]) -> BackendProgram[Unit] =
 
 
 @do
-async def _background(a: PlotAnnotation, p: Point, s: str) -> BackendProgram[PickFn[T.Any]]:
+async def _background(
+    a: PlotAnnotation,
+    p: Point,
+    s: str,
+) -> BackendProgram[PickFn[T.Any]]:
     around = await textDrawRect(a.hanchor, a.vanchor, p, s)
     more_x, more_y = a.background.minsize
     return drawRectangle(
         Point(around.start.x - more_x / 2, around.start.y - more_y / 2),
         a.background._replace(minsize=(
-            around.end.x - around.start.x + more_x, around.end.y - around.start.y + more_y
+            around.end.x - around.start.x + more_x,
+            around.end.y - around.start.y + more_y,
         )),
     )
 

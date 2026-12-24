@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x35de5d1e
+# __coconut_hash__ = 0x3ee74bd8
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Conduit/Lift.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -771,104 +771,111 @@ def exceptC(p: _C) -> _C:  #214 (line in Coconut source)
     """
     exceptC :: Monad m => ConduitT i o m (Either e r) -> ConduitT i o (ExceptT e m) r
     """  #217 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(_lifted(p), (lambda r: _Return(r.x) if (isinstance)(r, Right) else _Action(throwError(r.x))))  #218 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_lifted(p),  #218 (line in Coconut source)
+        (lambda r: _Return(r.x) if (isinstance)(r, Right) else _Action(throwError(r.x))))  #219 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(exceptC)  #214 (line in Coconut source)
 
 
-@_coconut_tco  #221 (line in Coconut source)
-def catchExceptC(p: _C, handler: _coconut.typing.Callable[[T.Any], _C]) -> _C:  #221 (line in Coconut source)
+@_coconut_tco  #223 (line in Coconut source)
+def catchExceptC(p: _C, handler: _coconut.typing.Callable[[T.Any], _C]) -> _C:  #223 (line in Coconut source)
     """
     catchExceptC :: Monad m => ConduitT i o (ExceptT e m) r -> (e -> ConduitT i o (ExceptT e m) r) -> ConduitT i o (ExceptT e m) r
     -- handles an error anywhere in p, including after it has yielded
-    """  #225 (line in Coconut source)
-    if TYPE_CHECKING:  #226 (line in Coconut source)
-        _coconut_lambda_8 = (lambda r: (handler(r.x) if (isinstance)(r, Left)  #229 (line in Coconut source)
-                else proceed(ident, _coconut_complex_partial(catchExceptC, {1: handler}, 2, ()), r.x)))  #230 (line in Coconut source)
-    else:  #226 (line in Coconut source)
-        @_coconut_tco  #226 (line in Coconut source)
-        def _coconut_lambda_8(r):  #229 (line in Coconut source)
-            if (isinstance)(r, Left):  #229 (line in Coconut source)
-                return _coconut_tail_call_of(handler)(r.x)  #229 (line in Coconut source)
-            return _coconut_tail_call_of(proceed)(ident, _coconut_complex_partial(catchExceptC, {1: handler}, 2, ()), r.x)  #230 (line in Coconut source)
+    """  #227 (line in Coconut source)
+    if TYPE_CHECKING:  #228 (line in Coconut source)
+        _coconut_lambda_8 = (lambda r: (handler(r.x) if (isinstance)(r, Left)  #233 (line in Coconut source)
+                else proceed(ident, _coconut_complex_partial(catchExceptC, {1: handler}, 2, ()), r.x)))  #234 (line in Coconut source)
+    else:  #228 (line in Coconut source)
+        @_coconut_tco  #228 (line in Coconut source)
+        def _coconut_lambda_8(r):  #233 (line in Coconut source)
+            if (isinstance)(r, Left):  #233 (line in Coconut source)
+                return _coconut_tail_call_of(handler)(r.x)  #233 (line in Coconut source)
+            return _coconut_tail_call_of(proceed)(ident, _coconut_complex_partial(catchExceptC, {1: handler}, 2, ()), r.x)  #234 (line in Coconut source)
 
-    return _coconut_tail_call_of(through)(  #226 (line in Coconut source)
-        lambda m: catchError((bind)(m, (lambda stepped: pure(Right(stepped)))), lambda err: pure(Left(err))), (  #227 (line in Coconut source)
-            ((lambda r: (handler(r.x) if (isinstance)(r, Left)  #229 (line in Coconut source)
-            else proceed(ident, _coconut_complex_partial(catchExceptC, {1: handler}, 2, ()), r.x))) if TYPE_CHECKING else _coconut_lambda_8)),  #230 (line in Coconut source)
-        p)  #232 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchExceptC)  #221 (line in Coconut source)
+    return _coconut_tail_call_of(through)(  #228 (line in Coconut source)
+        lambda m: catchError(  #229 (line in Coconut source)
+            (bind)(m, (lambda stepped: pure(Right(stepped)))), lambda err: pure(Left(err))), (  #230 (line in Coconut source)
+            ((lambda r: (handler(r.x) if (isinstance)(r, Left)  #233 (line in Coconut source)
+            else proceed(ident, _coconut_complex_partial(catchExceptC, {1: handler}, 2, ()), r.x))) if TYPE_CHECKING else _coconut_lambda_8)),  #234 (line in Coconut source)
+        p)  #236 (line in Coconut source)
 
 
-@_coconut_tco  #236 (line in Coconut source)
-def runCatchC(p: _C) -> _C:  #236 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchExceptC)  #223 (line in Coconut source)
+
+
+@_coconut_tco  #240 (line in Coconut source)
+def runCatchC(p: _C) -> _C:  #240 (line in Coconut source)
     """
     runCatchC :: Monad m => ConduitT i o (CatchT m) r -> ConduitT i o m (Either SomeException r)
-    """  #239 (line in Coconut source)
-    return _coconut_tail_call_of(through)(runCatchT, lambda tried: _Return(tried) if (isinstance)(tried, Left) else proceed(Right, runCatchC, tried.x), p)  #240 (line in Coconut source)
+    """  #243 (line in Coconut source)
+    return _coconut_tail_call_of(through)(  #244 (line in Coconut source)
+        runCatchT,  #245 (line in Coconut source)
+        lambda tried: _Return(tried) if (isinstance)(tried, Left) else proceed(  #246 (line in Coconut source)
+            Right, runCatchC, tried.x),  #247 (line in Coconut source)
+        p)  #249 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runCatchC)  #236 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runCatchC)  #240 (line in Coconut source)
 
 
-@_coconut_tco  #243 (line in Coconut source)
-def catchCatchC(p: _C, handler: _coconut.typing.Callable[[BaseException], _C]) -> _C:  #243 (line in Coconut source)
+@_coconut_tco  #253 (line in Coconut source)
+def catchCatchC(p: _C, handler: _coconut.typing.Callable[[BaseException], _C]) -> _C:  #253 (line in Coconut source)
     """
     catchCatchC :: Monad m => ConduitT i o (CatchT m) r -> (SomeException -> ConduitT i o (CatchT m) r) -> ConduitT i o (CatchT m) r
-    """  #246 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(_lifted(runCatchC(p)), (lambda tried: handler(tried.x) if (isinstance)(tried, Left) else _Return(tried.x)))  #247 (line in Coconut source)
+    """  #256 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_lifted(runCatchC(p)),  #257 (line in Coconut source)
+        (lambda tried: handler(tried.x) if (isinstance)(tried, Left) else _Return(tried.x)))  #258 (line in Coconut source)
 
 
 # The lazy transformers are the same ones:
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchCatchC)  #243 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchCatchC)  #253 (line in Coconut source)
 
 
-stateLC = stateC  #252 (line in Coconut source)
-runStateLC = runStateC  #253 (line in Coconut source)
-evalStateLC = evalStateC  #254 (line in Coconut source)
-execStateLC = execStateC  #255 (line in Coconut source)
-writerLC = writerC  #256 (line in Coconut source)
-runWriterLC = runWriterC  #257 (line in Coconut source)
-execWriterLC = execWriterC  #258 (line in Coconut source)
-rwsLC = rwsC  #259 (line in Coconut source)
-runRWSLC = runRWSC  #260 (line in Coconut source)
-evalRWSLC = evalRWSC  #261 (line in Coconut source)
-execRWSLC = execRWSC  #262 (line in Coconut source)
+stateLC = stateC  #264 (line in Coconut source)
+runStateLC = runStateC  #265 (line in Coconut source)
+evalStateLC = evalStateC  #266 (line in Coconut source)
+execStateLC = execStateC  #267 (line in Coconut source)
+writerLC = writerC  #268 (line in Coconut source)
+runWriterLC = runWriterC  #269 (line in Coconut source)
+execWriterLC = execWriterC  #270 (line in Coconut source)
+rwsLC = rwsC  #271 (line in Coconut source)
+runRWSLC = runRWSC  #272 (line in Coconut source)
+evalRWSLC = evalRWSC  #273 (line in Coconut source)
+execRWSLC = execRWSC  #274 (line in Coconut source)
 
 
-__all__ = [  #265 (line in Coconut source)
-    "runStateC",  #266 (line in Coconut source)
-    "evalStateC",  #267 (line in Coconut source)
-    "execStateC",  #268 (line in Coconut source)
-    "stateC",  #269 (line in Coconut source)
-    "runReaderC",  #270 (line in Coconut source)
-    "readerC",  #271 (line in Coconut source)
-    "runWriterC",  #272 (line in Coconut source)
-    "execWriterC",  #273 (line in Coconut source)
-    "writerC",  #274 (line in Coconut source)
-    "runRWSC",  #275 (line in Coconut source)
-    "evalRWSC",  #276 (line in Coconut source)
-    "execRWSC",  #277 (line in Coconut source)
-    "rwsC",  #278 (line in Coconut source)
-    "runMaybeC",  #279 (line in Coconut source)
-    "maybeC",  #280 (line in Coconut source)
-    "runExceptC",  #281 (line in Coconut source)
-    "exceptC",  #282 (line in Coconut source)
-    "catchExceptC",  #283 (line in Coconut source)
-    "runCatchC",  #284 (line in Coconut source)
-    "catchCatchC",  #285 (line in Coconut source)
-    "stateLC",  #286 (line in Coconut source)
-    "runStateLC",  #287 (line in Coconut source)
-    "evalStateLC",  #288 (line in Coconut source)
-    "execStateLC",  #289 (line in Coconut source)
-    "writerLC",  #290 (line in Coconut source)
-    "runWriterLC",  #291 (line in Coconut source)
-    "execWriterLC",  #292 (line in Coconut source)
-    "rwsLC",  #293 (line in Coconut source)
-    "runRWSLC",  #294 (line in Coconut source)
-    "evalRWSLC",  #295 (line in Coconut source)
-    "execRWSLC"]  #296 (line in Coconut source)
+__all__ = [  #277 (line in Coconut source)
+    "runStateC",  #278 (line in Coconut source)
+    "evalStateC",  #279 (line in Coconut source)
+    "execStateC",  #280 (line in Coconut source)
+    "stateC",  #281 (line in Coconut source)
+    "runReaderC",  #282 (line in Coconut source)
+    "readerC",  #283 (line in Coconut source)
+    "runWriterC",  #284 (line in Coconut source)
+    "execWriterC",  #285 (line in Coconut source)
+    "writerC",  #286 (line in Coconut source)
+    "runRWSC",  #287 (line in Coconut source)
+    "evalRWSC",  #288 (line in Coconut source)
+    "execRWSC",  #289 (line in Coconut source)
+    "rwsC",  #290 (line in Coconut source)
+    "runMaybeC",  #291 (line in Coconut source)
+    "maybeC",  #292 (line in Coconut source)
+    "runExceptC",  #293 (line in Coconut source)
+    "exceptC",  #294 (line in Coconut source)
+    "catchExceptC",  #295 (line in Coconut source)
+    "runCatchC",  #296 (line in Coconut source)
+    "catchCatchC",  #297 (line in Coconut source)
+    "stateLC",  #298 (line in Coconut source)
+    "runStateLC",  #299 (line in Coconut source)
+    "evalStateLC",  #300 (line in Coconut source)
+    "execStateLC",  #301 (line in Coconut source)
+    "writerLC",  #302 (line in Coconut source)
+    "runWriterLC",  #303 (line in Coconut source)
+    "execWriterLC",  #304 (line in Coconut source)
+    "rwsLC",  #305 (line in Coconut source)
+    "runRWSLC",  #306 (line in Coconut source)
+    "evalRWSLC",  #307 (line in Coconut source)
+    "execRWSLC"]  #308 (line in Coconut source)

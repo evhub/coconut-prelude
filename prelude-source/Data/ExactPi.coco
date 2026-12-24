@@ -29,14 +29,19 @@ union ExactPi from FloatingNumber:
     data Approximate(value: float)
 
     with:
-        def __repr__(self) -> str = "Exactly " + _shown(self) if isExact(self) else f"Approximately {float(self)}"
+        def __repr__(self) -> str = (
+            "Exactly " + _shown(self)
+            if isExact(self)
+            else f"Approximately {float(self)}"
+        )
 
         def __float__(self) -> float = approximateValue(self)
 
         def __eq__(self, other: T.Any) -> bool:
             that = _coerced(other)
             return that is not None and (areExactlyEqual(self, that) or (
-                not (isExact(self) and isExact(that) and self.power == that.power) and float(self) == float(that)
+                not (isExact(self) and isExact(that) and self.power == that.power)
+                and float(self) == float(that)
             ))
 
         def __ne__(self, other: T.Any) -> bool = not self == other
@@ -94,9 +99,13 @@ union ExactPi from FloatingNumber:
         @staticmethod
         def __mempty__() -> ExactPi = Exact(0, over(1, 1))
 
-        def __exp__(self) -> ExactPi = _one if isExactZero(self) else _approximately(_num.exp, self)
+        def __exp__(self) -> ExactPi = (
+            _one if isExactZero(self) else _approximately(_num.exp, self)
+        )
 
-        def __log__(self) -> ExactPi = Exact(0, over(0, 1)) if isExactOne(self) else _approximately(_num.log, self)
+        def __log__(self) -> ExactPi = (
+            Exact(0, over(0, 1)) if isExactOne(self) else _approximately(_num.log, self)
+        )
 
         def __sqrt__(self) -> ExactPi = _approximately(_num.sqrt, self)
 
@@ -128,7 +137,9 @@ union ExactPi from FloatingNumber:
 _one: ExactPi = Exact(0, over(1, 1))
 
 
-def _approximately(func: T.Any, x: ExactPi) -> ExactPi = Approximate(func(approximateValue(x)))
+def _approximately(func: T.Any, x: ExactPi) -> ExactPi = Approximate(
+    func(approximateValue(x))
+)
 
 
 case def _shown:
@@ -244,7 +255,11 @@ def toExactInteger(x: ExactPi) -> Maybe[int] =
     """
     toExactInteger :: ExactPi -> Maybe Integer
     """
-    Just(x.coefficient.numerator) if isExactRational(x) and x.coefficient.denominator == 1 else nothing
+    (
+        Just(x.coefficient.numerator)
+        if isExactRational(x) and x.coefficient.denominator == 1
+        else nothing
+    )
 
 
 def isExactRational(x: ExactPi) -> T.TypeGuard[Exact] =
@@ -271,8 +286,13 @@ case def rationalApproximations:
     case(Approximate(x)) = [_Fraction(x)]
     case(Exact(_, q) if not q) = [q]
     case(Exact(0, q)) = [q]
-    case(Exact(z, q) if z % 2 == 0) = (q * _Fraction(10005) ** (z // 2) * c**z for c in _chudnovsky())
-    case(Exact(z, q)) = (q * _Fraction(10005) ** (z // 2) * c**z * r for c, r in zip(_chudnovsky(), _roots()))
+    case(Exact(z, q) if z % 2 == 0) = (
+        q * _Fraction(10005) ** (z // 2) * c**z for c in _chudnovsky()
+    )
+    case(Exact(z, q)) = (
+        q * _Fraction(10005) ** (z // 2) * c**z * r
+        for c, r in zip(_chudnovsky(), _roots())
+    )
 
 
 def _chudnovsky() -> Rational$[]:
@@ -280,9 +300,18 @@ def _chudnovsky() -> Rational$[]:
 
     def step(state):
         n, k, m, ell, x = state
-        return (n + 1, k + 12, m * over(k**3 - 16 * k, (n + 1) ** 3), ell + 545140134, x * -262537412640768000)
+        return (
+            n + 1,
+            k + 12,
+            m * over(k**3 - 16 * k, (n + 1) ** 3),
+            ell + 545140134,
+            x * -262537412640768000,
+        )
 
-    terms = (m * over(ell, x) for _, _, m, ell, x in step `iterate` (0, 6, over(1, 1), 13591409, 1))
+    terms = (
+        m * over(ell, x)
+        for _, _, m, ell, x in step `iterate` (0, 6, over(1, 1), 13591409, 1)
+    )
     return (426880 / s for s in scan((+), terms))
 
 

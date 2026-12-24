@@ -35,7 +35,9 @@ data Era(start: Time, end: Time):
     -- <> is from the start of the first one to the end of the last
     """
 
-    def __mappend__(self, other: Era) -> Era = Era(min(self.start, other.start), max(self.end, other.end))
+    def __mappend__(self, other: Era) -> Era = Era(
+        min(self.start, other.start), max(self.end, other.end)
+    )
 
 
 #: mkEra :: Time n -> Time n -> Era n
@@ -69,7 +71,9 @@ data Dynamic[A](era: Era, runDynamic: Time -> A):
     -- also a value before and after its era, whatever that may be
     """
 
-    def __fmap__[B](self, func: A -> B) -> Dynamic[B] = Dynamic(self.era, func .. self.runDynamic)
+    def __fmap__[B](self, func: A -> B) -> Dynamic[B] = Dynamic(
+        self.era, func .. self.runDynamic
+    )
 
     def __mappend__(self, other: Dynamic[T.Any]) -> Dynamic[T.Any] =
         Dynamic(self.era <> other.era, t => self.runDynamic(t) <> other.runDynamic(t))
@@ -113,13 +117,21 @@ union Active[A]:
         @staticmethod
         def __pure__[B](x: B) -> Active[B] = _Constant(x)
 
-        def __ap__(self, other: Active[T.Any]) -> Active[T.Any] = _together((f, x) => f(x), self, other)
+        def __ap__(self, other: Active[T.Any]) -> Active[T.Any] = _together(
+            (f, x) => f(x), self, other
+        )
 
-        def __mappend__(self, other: Active[T.Any]) -> Active[T.Any] = _together((<>), self, other)
+        def __mappend__(self, other: Active[T.Any]) -> Active[T.Any] = _together(
+            (<>), self, other
+        )
 
 
 case def _together:
-    type(func: (T.Any, T.Any) -> T.Any, x: Active[T.Any], y: Active[T.Any]) -> Active[T.Any]
+    type(
+        func: (T.Any, T.Any) -> T.Any,
+        x: Active[T.Any],
+        y: Active[T.Any],
+    ) -> Active[T.Any]
     case(func, _Constant(x), y) = y.__fmap__(func$(x))
     case(func, x, _Constant(y)) = x.__fmap__(func$(?, y))
     case(func, _Changing(x), _Changing(y)) =
@@ -243,7 +255,10 @@ case def stretchTo[A]:
     stretchTo :: Duration Rational -> Active a -> Active a
     """
     type(length: Duration, a: Active[A]) -> Active[A]
-    case(length, _Changing(d) as a if length > 0 and duration(d.era)) = stretch(length / duration(d.era), a)
+    case(
+        length,
+        _Changing(d) as a if length > 0 and duration(d.era)
+    ) = stretch(length / duration(d.era), a)
     case(_, a) = a
 
 
@@ -268,7 +283,9 @@ def backwards[A](a: Active[A]) -> Active[A] =
     """
     backwards :: Active a -> Active a
     """
-    modActive(ident, d => Dynamic(d.era, t => d.runDynamic(d.era.start + (d.era.end - t))), a)
+    modActive(
+        ident, d => Dynamic(d.era, t => d.runDynamic(d.era.start + (d.era.end - t))), a
+    )
 
 
 def snapshot[A](t: Time, a: Active[A]) -> Active[A] =
@@ -313,14 +330,22 @@ def trimBefore(a: Active[T.Any]) -> Active[T.Any] =
     """
     trimBefore :: Monoid a => Active a -> Active a
     """
-    modActive(ident, d => Dynamic(d.era, t => Mempty() if t < d.era.start else d.runDynamic(t)), a)
+    modActive(
+        ident,
+        d => Dynamic(d.era, t => Mempty() if t < d.era.start else d.runDynamic(t)),
+        a,
+    )
 
 
 def trimAfter(a: Active[T.Any]) -> Active[T.Any] =
     """
     trimAfter :: Monoid a => Active a -> Active a
     """
-    modActive(ident, d => Dynamic(d.era, t => Mempty() if t > d.era.end else d.runDynamic(t)), a)
+    modActive(
+        ident,
+        d => Dynamic(d.era, t => Mempty() if t > d.era.end else d.runDynamic(t)),
+        a,
+    )
 
 
 def atTime[A](t: Time, a: Active[A]) -> Active[A] =

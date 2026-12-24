@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x87ac775f
+# __coconut_hash__ = 0x68791d84
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Data/Text/Zipper/Generic/Words.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -94,110 +94,113 @@ from prelude.Data.Text.Zipper import moveLeft  #6 (line in Coconut source)
 from prelude.Data.Text.Zipper import moveRight  #6 (line in Coconut source)
 
 
-@_coconut_tco  #9 (line in Coconut source)
-def _char_to_the_left(tz: TextZipper) -> Maybe[str]:  #9 (line in Coconut source)
-    if tz.toLeft:  #10 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(tz.toLeft[-1])  #10 (line in Coconut source)
-    if tz.above:  #10 (line in Coconut source)
-        return _coconut_tail_call_of(Just)("\n")  #10 (line in Coconut source)
-    return nothing  #10 (line in Coconut source)
+@_coconut_tco  #15 (line in Coconut source)
+def _char_to_the_left(tz: TextZipper) -> Maybe[str]:  #15 (line in Coconut source)
+    if tz.toLeft:  #16 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(tz.toLeft[-1])  #16 (line in Coconut source)
+    if tz.above:  #16 (line in Coconut source)
+        return _coconut_tail_call_of(Just)("\n")  #16 (line in Coconut source)
+    return nothing  #16 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_char_to_the_left)  #9 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_char_to_the_left)  #15 (line in Coconut source)
 
 
-@_coconut_tco  #13 (line in Coconut source)
-def _char_to_the_right(tz: TextZipper) -> Maybe[str]:  #13 (line in Coconut source)
-    if tz.toRight:  #14 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(tz.toRight[0])  #14 (line in Coconut source)
-    if tz.below:  #14 (line in Coconut source)
-        return _coconut_tail_call_of(Just)("\n")  #14 (line in Coconut source)
-    return nothing  #14 (line in Coconut source)
+@_coconut_tco  #19 (line in Coconut source)
+def _char_to_the_right(tz: TextZipper) -> Maybe[str]:  #19 (line in Coconut source)
+    if tz.toRight:  #20 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(tz.toRight[0])  #20 (line in Coconut source)
+    if tz.below:  #20 (line in Coconut source)
+        return _coconut_tail_call_of(Just)("\n")  #20 (line in Coconut source)
+    return nothing  #20 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_char_to_the_right)  #13 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_char_to_the_right)  #19 (line in Coconut source)
 
 
-@_coconut_tco  #17 (line in Coconut source)
-def _over_word(  #17 (line in Coconut source)
-    look: _coconut.typing.Callable[[TextZipper], Maybe[str]], step: _coconut.typing.Callable[[TextZipper], TextZipper], in_word: bool, tz: TextZipper  #18 (line in Coconut source)
-    ) -> TextZipper:  #19 (line in Coconut source)
-    """Over spaces, and then everything up to the next space."""  #20 (line in Coconut source)
-    while True:  #17 (line in Coconut source)
-        _coconut_case_match_to_0 = look(tz)  #20 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #22 (line in Coconut source)
-        if TYPE_CHECKING:  #22 (line in Coconut source)
-            _coconut_match_set_name_c = _coconut_sentinel  #22 (line in Coconut source)
-            c = _coconut_sentinel  #22 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #22 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #22 (line in Coconut source)
-            if _coconut_match_temp_0 is not None:  #22 (line in Coconut source)
-                _coconut_match_set_name_c = _coconut_match_temp_0[0]  #22 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #22 (line in Coconut source)
-        if _coconut_case_match_check_0:  #22 (line in Coconut source)
-            c = _coconut_match_set_name_c  #22 (line in Coconut source)
-        if _coconut_case_match_check_0 and not (not (in_word and c.isspace())):  #22 (line in Coconut source)
-            _coconut_case_match_check_0 = False  #22 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #22 (line in Coconut source)
-            if TYPE_CHECKING:  #22 (line in Coconut source)
-                assert not (in_word and c.isspace())  #22 (line in Coconut source)
-            try:  #23 (line in Coconut source)
-                _coconut_tre_check_0 = _over_word is _coconut_recursive_func_0  #23 (line in Coconut source)
-            except _coconut.NameError:  #23 (line in Coconut source)
-                _coconut_tre_check_0 = False  #23 (line in Coconut source)
-            if _coconut_tre_check_0:  #23 (line in Coconut source)
-                (look, step, in_word, tz,) = (look, step, in_word or not c.isspace(), step(tz),)  #23 (line in Coconut source)
-                continue  #23 (line in Coconut source)
-            else:  #23 (line in Coconut source)
-                return _coconut_tail_call_of(_over_word)(look, step, in_word or not c.isspace(), step(tz))  #23 (line in Coconut source)
+@_coconut_tco  #23 (line in Coconut source)
+def _over_word(  #23 (line in Coconut source)
+    look: _coconut.typing.Callable[[TextZipper], Maybe[str]],  #24 (line in Coconut source)
+    step: _coconut.typing.Callable[[TextZipper], TextZipper],  #25 (line in Coconut source)
+    in_word: bool,  #26 (line in Coconut source)
+    tz: TextZipper  #27 (line in Coconut source)
+    ) -> TextZipper:  #28 (line in Coconut source)
+    """Over spaces, and then everything up to the next space."""  #29 (line in Coconut source)
+    while True:  #23 (line in Coconut source)
+        _coconut_case_match_to_0 = look(tz)  #29 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #31 (line in Coconut source)
+        if TYPE_CHECKING:  #31 (line in Coconut source)
+            _coconut_match_set_name_c = _coconut_sentinel  #31 (line in Coconut source)
+            c = _coconut_sentinel  #31 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #31 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #31 (line in Coconut source)
+            if _coconut_match_temp_0 is not None:  #31 (line in Coconut source)
+                _coconut_match_set_name_c = _coconut_match_temp_0[0]  #31 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #31 (line in Coconut source)
+        if _coconut_case_match_check_0:  #31 (line in Coconut source)
+            c = _coconut_match_set_name_c  #31 (line in Coconut source)
+        if _coconut_case_match_check_0 and not (not (in_word and c.isspace())):  #31 (line in Coconut source)
+            _coconut_case_match_check_0 = False  #31 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #31 (line in Coconut source)
+            if TYPE_CHECKING:  #31 (line in Coconut source)
+                assert not (in_word and c.isspace())  #31 (line in Coconut source)
+            try:  #32 (line in Coconut source)
+                _coconut_tre_check_0 = _over_word is _coconut_recursive_func_0  #32 (line in Coconut source)
+            except _coconut.NameError:  #32 (line in Coconut source)
+                _coconut_tre_check_0 = False  #32 (line in Coconut source)
+            if _coconut_tre_check_0:  #32 (line in Coconut source)
+                (look, step, in_word, tz,) = (look, step, in_word or not c.isspace(), step(tz),)  #32 (line in Coconut source)
+                continue  #32 (line in Coconut source)
+            else:  #32 (line in Coconut source)
+                return _coconut_tail_call_of(_over_word)(look, step, in_word or not c.isspace(), step(tz))  #32 (line in Coconut source)
 
-        if _coconut_case_match_check_0 is False:  #24 (line in Coconut source)
-            return tz  #25 (line in Coconut source)
-        return None  #17 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #33 (line in Coconut source)
+            return tz  #34 (line in Coconut source)
+        return None  #23 (line in Coconut source)
 
-_coconut_recursive_func_0 = _over_word  #17 (line in Coconut source)
+_coconut_recursive_func_0 = _over_word  #23 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_over_word)  #17 (line in Coconut source)
-
-
-@_coconut_tco  #28 (line in Coconut source)
-def moveWordLeft(tz: TextZipper) -> TextZipper:  #28 (line in Coconut source)
-    """moveWordLeft :: GenericTextZipper a => TextZipper a -> TextZipper a -- to the start of a word"""  #29 (line in Coconut source)
-    return _coconut_tail_call_of(_over_word)(_char_to_the_left, moveLeft, False, tz)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_over_word)  #23 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveWordLeft)  #28 (line in Coconut source)
+@_coconut_tco  #37 (line in Coconut source)
+def moveWordLeft(tz: TextZipper) -> TextZipper:  #37 (line in Coconut source)
+    """moveWordLeft :: GenericTextZipper a => TextZipper a -> TextZipper a -- to the start of a word"""  #38 (line in Coconut source)
+    return _coconut_tail_call_of(_over_word)(_char_to_the_left, moveLeft, False, tz)  #39 (line in Coconut source)
 
 
-@_coconut_tco  #33 (line in Coconut source)
-def moveWordRight(tz: TextZipper) -> TextZipper:  #33 (line in Coconut source)
-    """moveWordRight :: GenericTextZipper a => TextZipper a -> TextZipper a -- to the end of a word"""  #34 (line in Coconut source)
-    return _coconut_tail_call_of(_over_word)(_char_to_the_right, moveRight, False, tz)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveWordLeft)  #37 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveWordRight)  #33 (line in Coconut source)
+@_coconut_tco  #42 (line in Coconut source)
+def moveWordRight(tz: TextZipper) -> TextZipper:  #42 (line in Coconut source)
+    """moveWordRight :: GenericTextZipper a => TextZipper a -> TextZipper a -- to the end of a word"""  #43 (line in Coconut source)
+    return _coconut_tail_call_of(_over_word)(_char_to_the_right, moveRight, False, tz)  #44 (line in Coconut source)
 
 
-@_coconut_tco  #38 (line in Coconut source)
-def deletePrevWord(tz: TextZipper) -> TextZipper:  #38 (line in Coconut source)
-    """deletePrevWord :: (Eq a, GenericTextZipper a) => TextZipper a -> TextZipper a"""  #39 (line in Coconut source)
-    return _coconut_tail_call_of(_over_word)(_char_to_the_left, deletePrevChar, False, tz)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveWordRight)  #42 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deletePrevWord)  #38 (line in Coconut source)
+@_coconut_tco  #47 (line in Coconut source)
+def deletePrevWord(tz: TextZipper) -> TextZipper:  #47 (line in Coconut source)
+    """deletePrevWord :: (Eq a, GenericTextZipper a) => TextZipper a -> TextZipper a"""  #48 (line in Coconut source)
+    return _coconut_tail_call_of(_over_word)(_char_to_the_left, deletePrevChar, False, tz)  #49 (line in Coconut source)
 
 
-@_coconut_tco  #43 (line in Coconut source)
-def deleteWord(tz: TextZipper) -> TextZipper:  #43 (line in Coconut source)
-    """deleteWord :: GenericTextZipper a => TextZipper a -> TextZipper a"""  #44 (line in Coconut source)
-    return _coconut_tail_call_of(_over_word)(_char_to_the_right, deleteChar, False, tz)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deletePrevWord)  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteWord)  #43 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def deleteWord(tz: TextZipper) -> TextZipper:  #52 (line in Coconut source)
+    """deleteWord :: GenericTextZipper a => TextZipper a -> TextZipper a"""  #53 (line in Coconut source)
+    return _coconut_tail_call_of(_over_word)(_char_to_the_right, deleteChar, False, tz)  #54 (line in Coconut source)
 
 
-__all__ = [  #48 (line in Coconut source)
-    "moveWordLeft",  #49 (line in Coconut source)
-    "moveWordRight",  #50 (line in Coconut source)
-    "deletePrevWord",  #51 (line in Coconut source)
-    "deleteWord"]  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteWord)  #52 (line in Coconut source)
+
+
+__all__ = [  #57 (line in Coconut source)
+    "moveWordLeft",  #58 (line in Coconut source)
+    "moveWordRight",  #59 (line in Coconut source)
+    "deletePrevWord",  #60 (line in Coconut source)
+    "deleteWord"]  #61 (line in Coconut source)

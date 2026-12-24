@@ -27,9 +27,20 @@ from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef, writeIOR
 from prelude.Data.List import lookup
 from prelude.Data.Time.Clock import getCurrentTime
 import prelude.Test.HUnit as _HUnit
-from prelude.Network.HTTP.Types.Header import ResponseHeaders, _header_name, _to_bytes, hContentType, hCookie
+from prelude.Network.HTTP.Types.Header import (
+    ResponseHeaders,
+    _header_name,
+    _to_bytes,
+    hContentType,
+    hCookie,
+)
 from prelude.Network.HTTP.Types.Status import Status
-from prelude.Network.HTTP.Types.URI import decodePath, decodePathSegments, encodePathSegments, renderQuery
+from prelude.Network.HTTP.Types.URI import (
+    decodePath,
+    decodePathSegments,
+    encodePathSegments,
+    renderQuery,
+)
 from prelude.Network.Wai import (
     Application,
     KnownLength,
@@ -98,7 +109,11 @@ def deleteClientCookie(name: bytes) -> Session[Unit] =
     """
     deleteClientCookie :: ByteString -> Session ()
     """
-    modifyClientCookies(cookies => frozendict({other: cookie for other, cookie in cookies.items() if other != name}))
+    modifyClientCookies(
+        cookies => frozendict(
+            {other: cookie for other, cookie in cookies.items() if other != name}
+        )
+    )
 
 
 # Requests:
@@ -122,24 +137,40 @@ def _record_response(ref: IORef[T.Any], res: Response) -> IO[ResponseReceived]:
     pieces: T.List[bytes] = []
     write = piece => IO(() => ident((), side_effect=(_) => pieces.append(_built(piece))))
     return with_body(body => body(write, IO.__pure__(()))) `bind` ((_) => (
-        writeIORef(ref, SResponse(status, headers, b"".join(pieces))) `bind` ((_) => IO.__pure__(ResponseReceived()))
+        writeIORef(ref, SResponse(status, headers, b"".join(pieces)))
+        `bind` ((_) => IO.__pure__(ResponseReceived()))
     ))
 
 
-def _built(piece: T.Any) -> bytes = piece if piece `isinstance` bytes else toLazyByteString(piece)
+def _built(piece: T.Any) -> bytes = (
+    piece if piece `isinstance` bytes else toLazyByteString(piece)
+)
 
 
 def _answer_of(app: Application, req: Request) -> IO[SResponse] =
-    newIORef(None) `bind` (ref => app(req, _record_response$(ref)) `bind` ((_) => readIORef(ref)))
+    newIORef(None) `bind` (
+        ref => app(req, _record_response$(ref)) `bind` ((_) => readIORef(ref))
+    )
 
 
 def _cookies_for(req: Request, now: T.Any, cookies: ClientCookies) -> Request:
     path = b"/" + "/".join(req.pathInfo).encode()
     is_sent = cookie => (
-        maybe(True, (now<.), cookie.setCookieExpires) and maybe(True, path.startswith, cookie.setCookiePath)
+        maybe(True, (now<.), cookie.setCookieExpires)
+        and maybe(True, path.startswith, cookie.setCookiePath)
     )
-    pairs = [(cookie.setCookieName, cookie.setCookieValue) for cookie in cookies.values() if is_sent(cookie)]
-    return req._replace(requestHeaders=[(hCookie, renderCookiesBS(pairs)), *req.requestHeaders]) if pairs else req
+    pairs = [
+        (cookie.setCookieName, cookie.setCookieValue)
+        for cookie in cookies.values()
+        if is_sent(cookie)
+    ]
+    return (
+        req._replace(
+            requestHeaders=[(hCookie, renderCookiesBS(pairs)), *req.requestHeaders]
+        )
+        if pairs
+        else req
+    )
 
 
 @do
@@ -151,8 +182,14 @@ async def request(req: Request) -> Session[SResponse]:
     cookies = await getClientCookies
     now = await liftIO(getCurrentTime)
     response = await liftIO(_answer_of(app, _cookies_for(req, now, cookies)))
-    new = [parseSetCookie(value) for name, value in response.simpleHeaders if name == _SET_COOKIE]
-    await modifyClientCookies(old => frozendict({**old, **{cookie.setCookieName: cookie for cookie in new}}))
+    new = [
+        parseSetCookie(value)
+        for name, value in response.simpleHeaders
+        if name == _SET_COOKIE
+    ]
+    await modifyClientCookies(
+        old => frozendict({**old, **{cookie.setCookieName: cookie for cookie in new}})
+    )
     return ReaderT.__pure__(response)
 
 
@@ -165,7 +202,11 @@ def srequest(req: SRequest) -> Session[SResponse] =
     -- request, with a body
     """
     liftIO(newIORef(req.simpleRequestBody)) `bind` (ref => (
-        request(_with_length(req, setRequestBodyChunks(IO(() => _take_all(ref)), req.simpleRequest)))
+        request(
+            _with_length(
+                req, setRequestBodyChunks(IO(() => _take_all(ref)), req.simpleRequest)
+            )
+        )
     ))
 
 
@@ -198,7 +239,9 @@ def setRawPathInfo(req: Request, path: bytes | str) -> Request =
     """
     setRawPathInfo :: Request -> ByteString -> Request
     """
-    req._replace(rawPathInfo=_to_bytes(path), pathInfo=decodePathSegments(_to_bytes(path)))
+    req._replace(
+        rawPathInfo=_to_bytes(path), pathInfo=decodePathSegments(_to_bytes(path))
+    )
 
 
 # Assertions:
@@ -233,14 +276,20 @@ def assertBody(body: bytes, res: SResponse) -> Session[Unit] =
     """
     assertBody :: HasCallStack => ByteString -> SResponse -> Session ()
     """
-    _assert(body == res.simpleBody, () => f"Expected response body {body}, but received {res.simpleBody}")
+    _assert(
+        body == res.simpleBody,
+        () => f"Expected response body {body}, but received {res.simpleBody}",
+    )
 
 
 def assertBodyContains(piece: bytes, res: SResponse) -> Session[Unit] =
     """
     assertBodyContains :: HasCallStack => ByteString -> SResponse -> Session ()
     """
-    _assert(piece in res.simpleBody, () => f"Expected response body to contain {piece}, but received {res.simpleBody}")
+    _assert(
+        piece in res.simpleBody,
+        () => f"Expected response body to contain {piece}, but received {res.simpleBody}",
+    )
 
 
 def assertHeader(name: T.Any, value: bytes, res: SResponse) -> Session[Unit] =

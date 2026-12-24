@@ -26,7 +26,14 @@ from prelude.base.instances import defines, method, noInstance
 from prelude.base.io import IO
 from prelude.base.types import Unit
 from prelude.base.do_notation import do
-from prelude.Control.Monad.STM import STM, TVar, atomically, modifyTVar, readTVar, writeTVar
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    atomically,
+    modifyTVar,
+    readTVar,
+    writeTVar,
+)
 from prelude.Data.IORef import IORef, atomicModifyIORef, readIORef, writeIORef
 
 
@@ -39,7 +46,9 @@ data SettableStateVar[A](setter: A -> IO[Unit]):
     -- something that can only be written to
     """
 
-    def __contramap__[B](self, func: B -> A) -> SettableStateVar[B] = SettableStateVar(func ..> self.setter)
+    def __contramap__[B](self, func: B -> A) -> SettableStateVar[B] = SettableStateVar(
+        func ..> self.setter
+    )
 
     def __setVar__(self, x: A) -> IO[Unit] = self.setter(x)
 

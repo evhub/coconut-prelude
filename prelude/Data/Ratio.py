@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeccc3f43
+# __coconut_hash__ = 0x385b574
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Data/Ratio.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -228,10 +228,12 @@ if TYPE_CHECKING:  #39 (line in Coconut source)
         if x == y:  #42 (line in Coconut source)
             return x  #42 (line in Coconut source)
         if x > 0:  #43 (line in Coconut source)
-            return _simplest_between(x.numerator, x.denominator, y.numerator, y.denominator)  #43 (line in Coconut source)
-        if y < 0:  #44 (line in Coconut source)
-            return -_simplest_between(-y.numerator, y.denominator, -x.numerator, x.denominator)  #44 (line in Coconut source)
-        return Fraction(0)  #45 (line in Coconut source)
+            return _simplest_between(  #43 (line in Coconut source)
+                x.numerator, x.denominator, y.numerator, y.denominator)  #44 (line in Coconut source)
+        if y < 0:  #46 (line in Coconut source)
+            return -_simplest_between(  #46 (line in Coconut source)
+                -y.numerator, y.denominator, -x.numerator, x.denominator)  #47 (line in Coconut source)
+        return Fraction(0)  #49 (line in Coconut source)
 
 
 else:  #39 (line in Coconut source)
@@ -306,36 +308,38 @@ else:  #39 (line in Coconut source)
                     y = _coconut_match_set_name_y  #43 (line in Coconut source)
                     if x > 0:  #43 (line in Coconut source)
 
-                        return _coconut_tail_call_of(_simplest_between)(x.numerator, x.denominator, y.numerator, y.denominator)  #43 (line in Coconut source)
+                        return _coconut_tail_call_of(_simplest_between)(  #43 (line in Coconut source)
+                            x.numerator, x.denominator, y.numerator, y.denominator)  #44 (line in Coconut source)
                     else:  #43 (line in Coconut source)
                         _coconut_match_check_1 = False  #43 (line in Coconut source)
 
-            if not _coconut_match_check_1:  #44 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #44 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #44 (line in Coconut source)
-                    _coconut_match_temp_18 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #44 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #44 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_18  #44 (line in Coconut source)
-                    _coconut_match_set_name_y = _coconut_match_temp_19  #44 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #44 (line in Coconut source)
-                        _coconut_match_check_1 = True  #44 (line in Coconut source)
-                if _coconut_match_check_1:  #44 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #44 (line in Coconut source)
-                    y = _coconut_match_set_name_y  #44 (line in Coconut source)
-                    if y < 0:  #44 (line in Coconut source)
+            if not _coconut_match_check_1:  #46 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #46 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #46 (line in Coconut source)
+                    _coconut_match_temp_18 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #46 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #46 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_18  #46 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_match_temp_19  #46 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #46 (line in Coconut source)
+                        _coconut_match_check_1 = True  #46 (line in Coconut source)
+                if _coconut_match_check_1:  #46 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #46 (line in Coconut source)
+                    y = _coconut_match_set_name_y  #46 (line in Coconut source)
+                    if y < 0:  #46 (line in Coconut source)
 
-                        return -_simplest_between(-y.numerator, y.denominator, -x.numerator, x.denominator)  #44 (line in Coconut source)
-                    else:  #44 (line in Coconut source)
-                        _coconut_match_check_1 = False  #44 (line in Coconut source)
+                        return -_simplest_between(  #46 (line in Coconut source)
+                            -y.numerator, y.denominator, -x.numerator, x.denominator)  #47 (line in Coconut source)
+                    else:  #46 (line in Coconut source)
+                        _coconut_match_check_1 = False  #46 (line in Coconut source)
 
-            if not _coconut_match_check_1:  #45 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #45 (line in Coconut source)
-                if _coconut_match_args_len == 2:  #45 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #45 (line in Coconut source)
-                        _coconut_match_check_1 = True  #45 (line in Coconut source)
-                if _coconut_match_check_1:  #45 (line in Coconut source)
+            if not _coconut_match_check_1:  #49 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #49 (line in Coconut source)
+                if _coconut_match_args_len == 2:  #49 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #49 (line in Coconut source)
+                        _coconut_match_check_1 = True  #49 (line in Coconut source)
+                if _coconut_match_check_1:  #49 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Fraction)(0)  #45 (line in Coconut source)
+                    return _coconut_tail_call_of(Fraction)(0)  #49 (line in Coconut source)
 
 
 
@@ -347,22 +351,22 @@ else:  #39 (line in Coconut source)
 
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def approxRational(x: _coconut.typing.Union[float, Fraction, int], eps: _coconut.typing.Union[float, Fraction, int]) -> Fraction:  #48 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def approxRational(x: _coconut.typing.Union[float, Fraction, int], eps: _coconut.typing.Union[float, Fraction, int]) -> Fraction:  #52 (line in Coconut source)
     """
     approxRational :: RealFrac a => a -> a -> Rational
     -- the simplest rational within eps of x
-    """  #52 (line in Coconut source)
-    return _coconut_tail_call_of(_simplest)(toRational(x) - toRational(eps), toRational(x) + toRational(eps))  #53 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return _coconut_tail_call_of(_simplest)(toRational(x) - toRational(eps), toRational(x) + toRational(eps))  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(approxRational)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(approxRational)  #52 (line in Coconut source)
 
 
-__all__ = [  #56 (line in Coconut source)
-    "Ratio",  #57 (line in Coconut source)
-    "Rational",  #58 (line in Coconut source)
-    "over", "_coconut_op_U25_U25",  #59 (line in Coconut source)
-    "numerator",  #61 (line in Coconut source)
-    "denominator",  #62 (line in Coconut source)
-    "approxRational"]  #63 (line in Coconut source)
+__all__ = [  #60 (line in Coconut source)
+    "Ratio",  #61 (line in Coconut source)
+    "Rational",  #62 (line in Coconut source)
+    "over", "_coconut_op_U25_U25",  #63 (line in Coconut source)
+    "numerator",  #65 (line in Coconut source)
+    "denominator",  #66 (line in Coconut source)
+    "approxRational"]  #67 (line in Coconut source)

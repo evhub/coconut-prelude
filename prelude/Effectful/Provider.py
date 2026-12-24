@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x673837ea
+# __coconut_hash__ = 0x2e5e43eb
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Effectful/Provider.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -126,10 +126,11 @@ class Provider(Effect[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_ty
     """  #27 (line in Coconut source)
 
 
-class ProvideWith(_coconut.typing.NamedTuple("ProvideWith", [("effect", 'T.Any'), ("input", 'T.Any'), ("action", 'Action[T.Any]')]), Provider[T.Any]):  #30 (line in Coconut source)
+class ProvideWith(_coconut.typing.NamedTuple("ProvideWith", [("effect", 'T.Any'), ("input", 'T.Any'), ("action", 'Action[T.Any]')]),  #30 (line in Coconut source)
+    Provider[T.Any]):  #34 (line in Coconut source)
     """
     ProvideWith :: input -> Eff (e : es) a -> Provider e input f (Eff es) (f a)
-    """  #33 (line in Coconut source)
+    """  #37 (line in Coconut source)
 
     __slots__ = ()  #30 (line in Coconut source)
     _coconut_is_data = True  #30 (line in Coconut source)
@@ -154,74 +155,81 @@ class ProvideWith(_coconut.typing.NamedTuple("ProvideWith", [("effect", 'T.Any')
         if _coconut.namedtuple_fields_use_overrides: (effect, input, action,) = _coconut.data_field_getters(3)  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
 
-    def __operation__(self) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #35 (line in Coconut source)
-        return ((keyOf(self.effect), Provider), self)  #35 (line in Coconut source)
+    def __operation__(self) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #39 (line in Coconut source)
+        return ((keyOf(self.effect), Provider), self)  #39 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('effect', 'input', 'action'))  #35 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('effect', 'input', 'action'))  #39 (line in Coconut source)
 
-@_coconut_tco  #38 (line in Coconut source)
-def runProvider(effect: T.Any, provider: _coconut.typing.Callable[[T.Any], _Runner], m: Action[T.Any]) -> Eff[T.Any]:  #38 (line in Coconut source)
+@_coconut_tco  #42 (line in Coconut source)
+def runProvider(  #42 (line in Coconut source)
+    effect: T.Any,  #43 (line in Coconut source)
+    provider: _coconut.typing.Callable[[T.Any], _Runner],  #44 (line in Coconut source)
+    m: Action[T.Any]  #45 (line in Coconut source)
+    ) -> Eff[T.Any]:  #46 (line in Coconut source)
     """
     runProvider :: HasCallStack => (forall r. input -> Eff (e : es) r -> Eff es (f r)) -> Eff (Provider e input f : es) a -> Eff es a
     -- provider makes the effect's handler (something that runs actions, like
     --  interpret_$(effect, ...)) out of an input
-    """  #43 (line in Coconut source)
-    return _coconut_tail_call_of(interpret)((keyOf(effect), Provider), lambda env, op: _provide(keyOf(effect), provider(op.input), env, op.action), m)  #44 (line in Coconut source)
+    """  #51 (line in Coconut source)
+    return _coconut_tail_call_of(interpret)(  #52 (line in Coconut source)
+        (keyOf(effect), Provider),  #53 (line in Coconut source)
+        lambda env, op: _provide(keyOf(effect), provider(op.input), env, op.action),  #54 (line in Coconut source)
+        m)  #55 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runProvider)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runProvider)  #42 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def _provide(key: T.Any, run: _Runner, env: LocalEnv, action: T.Any) -> Eff[T.Any]:  #47 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def _provide(key: T.Any, run: _Runner, env: LocalEnv, action: T.Any) -> Eff[T.Any]:  #59 (line in Coconut source)
 # (the action has the effects from where it was sent, and the one that it's provided with)
-    return _coconut_tail_call_of(run)(Eff(lambda here: runIn(_coconut_frozendict({**env.localEnv, key: here[key]}), action)))  #49 (line in Coconut source)
+    return _coconut_tail_call_of(run)(Eff(lambda here: runIn(_coconut_frozendict({**env.localEnv, key: here[key]}), action)))  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_provide)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_provide)  #59 (line in Coconut source)
 
 
-runProvider_ = runProvider  #52 (line in Coconut source)
+runProvider_ = runProvider  #64 (line in Coconut source)
 
 
-@_coconut_tco  #55 (line in Coconut source)
-def provideWith(effect: T.Any, input_: T.Any, m: Action[T.Any]) -> Eff[T.Any]:  #55 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def provideWith(effect: T.Any, input_: T.Any, m: Action[T.Any]) -> Eff[T.Any]:  #67 (line in Coconut source)
     """
     provideWith :: (HasCallStack, Provider e input f :> es) => input -> Eff (e : es) a -> Eff es (f a)
     -- runs an action, with the handler for an input
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call_of(send)(ProvideWith(effect, input_, m))  #60 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return _coconut_tail_call_of(send)(ProvideWith(effect, input_, m))  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(provideWith)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(provideWith)  #67 (line in Coconut source)
 
 
-provideWith_ = provideWith  #63 (line in Coconut source)
+provideWith_ = provideWith  #75 (line in Coconut source)
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def provide(effect: T.Any, m: Action[T.Any]) -> Eff[T.Any]:  #66 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def provide(effect: T.Any, m: Action[T.Any]) -> Eff[T.Any]:  #78 (line in Coconut source)
     """
     provide :: (HasCallStack, Provider e () f :> es) => Eff (e : es) a -> Eff es (f a)
     -- provideWith, for a handler that doesn't need an input
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(provideWith)(effect, (), m)  #71 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of(provideWith)(effect, (), m)  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(provide)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(provide)  #78 (line in Coconut source)
 
 
-provide_ = provide  #74 (line in Coconut source)
+provide_ = provide  #86 (line in Coconut source)
 
 
-__all__ = [  #77 (line in Coconut source)
-    "Provider",  #78 (line in Coconut source)
-    "ProvideWith",  #79 (line in Coconut source)
-    "runProvider",  #80 (line in Coconut source)
-    "runProvider_",  #81 (line in Coconut source)
-    "provideWith",  #82 (line in Coconut source)
-    "provideWith_",  #83 (line in Coconut source)
-    "provide",  #84 (line in Coconut source)
-    "provide_"]  #85 (line in Coconut source)
+__all__ = [  #89 (line in Coconut source)
+    "Provider",  #90 (line in Coconut source)
+    "ProvideWith",  #91 (line in Coconut source)
+    "runProvider",  #92 (line in Coconut source)
+    "runProvider_",  #93 (line in Coconut source)
+    "provideWith",  #94 (line in Coconut source)
+    "provideWith_",  #95 (line in Coconut source)
+    "provide",  #96 (line in Coconut source)
+    "provide_"]  #97 (line in Coconut source)

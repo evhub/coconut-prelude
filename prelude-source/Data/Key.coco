@@ -16,7 +16,15 @@ import typing as T
 from collections.abc import Mapping as _Mapping
 from collections.abc import Sequence as _Sequence
 
-from prelude.base.classes import \fmap, _is_function, _is_plain_tuple, asTypeOf, liftA2, mappend, rebuild
+from prelude.base.classes import (
+    \fmap,
+    _is_function,
+    _is_plain_tuple,
+    asTypeOf,
+    liftA2,
+    mappend,
+    rebuild,
+)
 from prelude.base.instances import defines, method
 from prelude.base.types import Just, Left, Maybe, Right, error, nothing
 from prelude.Data.Foldable.WithIndex import (
@@ -67,10 +75,20 @@ case def \zipWith:
     -- for a type of your own, define a __zipWith__(self, func, other) method
     """
     type(func: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any
-    case(func, xs, ys if xs `defines` "__zipWith__") = method(xs, "__zipWith__")(func, ys)
-    case(func, xs `isinstance` _Mapping, ys) = rebuild(xs, ((k, func(x, ys[k])) for k, x in xs.items() if k in ys))
-    case(func, Node(x, xs), Node(y, ys)) = Node(func(x, y), \zipWith(\zipWith$(func), xs, ys))
-    case(func, NonEmpty(x, xs), NonEmpty(y, ys)) = NonEmpty(func(x, y), \zipWith(func, xs, ys))
+    case(
+        func,
+        xs,
+        ys if xs `defines` "__zipWith__"
+    ) = method(xs, "__zipWith__")(func, ys)
+    case(func, xs `isinstance` _Mapping, ys) = rebuild(
+        xs, ((k, func(x, ys[k])) for k, x in xs.items() if k in ys)
+    )
+    case(func, Node(x, xs), Node(y, ys)) = Node(
+        func(x, y), \zipWith(\zipWith$(func), xs, ys)
+    )
+    case(func, NonEmpty(x, xs), NonEmpty(y, ys)) = NonEmpty(
+        func(x, y), \zipWith(func, xs, ys)
+    )
     case(func, xs `_is_listlike`, ys) = rebuild(xs, map(func, xs, ys))
     case(func, xs, ys) = liftA2(func, xs, ys)
 
@@ -249,7 +267,10 @@ def traverseWithKey1(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
     traverseWithKey1 :: (TraversableWithKey1 t, Apply f) => (Key t -> a -> f b) -> t a -> f (t b)
     """
     _effect(
-        "traverseWithKey1", itraverse(((k, x) => MaybeApply(Left(func(k, x)))), xs) `asTypeOf` MaybeApply(Right(None))
+        "traverseWithKey1",
+        itraverse(((k, x) => MaybeApply(Left(func(k, x)))), xs) `asTypeOf` MaybeApply(
+            Right(None)
+        ),
     )
 
 

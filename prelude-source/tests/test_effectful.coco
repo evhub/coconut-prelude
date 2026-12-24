@@ -43,8 +43,20 @@ from prelude.Effectful.Error.Static import (
 )
 from prelude.Effectful.Fail import runFail, runFailIO
 from prelude.Effectful.Labeled import Labeled, labeled, runLabeled
-from prelude.Effectful.NonDet import OnEmptyKeep, OnEmptyRollback, emptyEff, runNonDet, sumEff
-from prelude.Effectful.Provider import ProvideWith, Provider, provide_, provideWith_, runProvider_
+from prelude.Effectful.NonDet import (
+    OnEmptyKeep,
+    OnEmptyRollback,
+    emptyEff,
+    runNonDet,
+    sumEff,
+)
+from prelude.Effectful.Provider import (
+    ProvideWith,
+    Provider,
+    provide_,
+    provideWith_,
+    runProvider_,
+)
 from prelude.Effectful.Reader.Static import Reader, ask, asks, local, runReader
 from prelude.Effectful.State.Static.Local import (
     evalState,
@@ -58,7 +70,13 @@ from prelude.Effectful.State.Static.Local import (
     state,
     stateM,
 )
-from prelude.Effectful.Writer.Static.Local import execWriter, listen, listens, runWriter, tell
+from prelude.Effectful.Writer.Static.Local import (
+    execWriter,
+    listen,
+    listens,
+    runWriter,
+    tell,
+)
 import prelude.Effectful.Labeled.Reader as LR
 import prelude.Effectful.Labeled.State as LS
 import prelude.Effectful.Labeled.Writer as LW
@@ -98,14 +116,28 @@ async def shout(path: str) -> Eff[int]:
 
 
 def test_dynamic() -> None:
-    assert (shout("a") |> runFileSystemPure$({"a": "hello"}) |> runErrorNoCallStack |> runPureEff) == Right(5)
+    assert (
+        (
+            shout("a")
+            |> runFileSystemPure$({"a": "hello"})
+            |> runErrorNoCallStack
+            |> runPureEff
+        )
+        == Right(5)
+    )
     assert (shout("b") |> runFileSystemPure$({"a": "hello"}) |> runErrorNoCallStack |> runPureEff) == Left(
         "File not found: b"
     )
     # the handler's own State isn't the program's
     mixed = shout("a") >>> put("mine") >>> ReadFile("a")
     assert (
-        (mixed |> runFileSystemPure$({"a": "hello"}) |> runState$("yours") |> runErrorNoCallStack |> runPureEff)
+        (
+            mixed
+            |> runFileSystemPure$({"a": "hello"})
+            |> runState$("yours")
+            |> runErrorNoCallStack
+            |> runPureEff
+        )
         == Right(("HELLO", "mine"))
     )
 
@@ -126,7 +158,15 @@ def test_operations_are_actions() -> None:
         FileSystem, op => throwM(KeyError(op.path))
     )
     assert unIO(runEff(caught)) == "caught"
-    assert unIO(runEff((ReadFile("a") >>> liftIO(IO(() => 1))) |> interpret_$(FileSystem, _ => pure("")))) == 1
+    assert (
+        unIO(
+            runEff(
+                (ReadFile("a") >>> liftIO(IO(() => 1)))
+                |> interpret_$(FileSystem, _ => pure(""))
+            )
+        )
+        == 1
+    )
 
 
 def test_no_handler() -> None:
@@ -179,7 +219,9 @@ data Profile[A](label: str, action: Action[A]) from Profiling[A]
 def runProfiling(m: Action[T.Any]) -> Eff[T.Any] = interpret(
     Profiling,
     (env, op) => localSeqUnlift(env, unlift => (
-        modify(. + [f"start {op.label}"]) >>> unlift(op.action) >>>= (x => modify(. + [f"end {op.label}"]) >>> pure(x))
+        modify(. + [f"start {op.label}"])
+        >>> unlift(op.action)
+        >>>= (x => modify(. + [f"end {op.label}"]) >>> pure(x))
     )),
     m,
 )
@@ -194,7 +236,10 @@ def test_higher_order() -> None:
     ignored = Profile("a", ReadFile("x")) |> interpret$(
         Profiling, (env, op) => localSeqUnlift(env, unlift => unlift(op.action))
     )
-    assert (ignored |> runFileSystemPure$({"x": "y"}) |> runErrorNoCallStack |> runPureEff) == Right("y")
+    assert (
+        (ignored |> runFileSystemPure$({"x": "y"}) |> runErrorNoCallStack |> runPureEff)
+        == Right("y")
+    )
 
     in_io = Profile("a", modify(.+1) >>> get) |> interpret$(
         Profiling, (env, op) => localSeqUnliftIO(env, run => run(op.action))
@@ -204,7 +249,10 @@ def test_higher_order() -> None:
     renamed = (
         program
         |> evalState$(1)
-        |> interpose$(Profiling, (env, op) => passthrough(env, Profile(op.label.upper(), op.action)))
+        |> interpose$(
+            Profiling,
+            (env, op) => passthrough(env, Profile(op.label.upper(), op.action)),
+        )
     )
     assert (renamed |> runProfiling |> execState$([]) |> runPureEff) == [
         "start OUTER", "start INNER", "end INNER", "end OUTER"
@@ -215,7 +263,12 @@ def test_lend() -> None:
     lending = Profile("a", ask) |> interpret$(
         Profiling,
         (env, op) => runReader(
-            5, localSeqLend([Reader], env, lend => localSeqUnlift(env, unlift => unlift(lend(op.action))))
+            5,
+            localSeqLend(
+                [Reader],
+                env,
+                lend => localSeqUnlift(env, unlift => unlift(lend(op.action))),
+            ),
         )
     )
     assert runPureEff(lending) == 5
@@ -233,25 +286,38 @@ def test_state() -> None:
 
     assert runPureEff(runState(1, program())) == ((4, -7), 7)
     assert runPureEff(execState(0, replicateM_(20000, modify(.+1)))) == 20000
-    assert runPureEff(evalState(0, forM_(range(5000), i => modify(.+i)) >>> gets(str))) == str(sum(range(5000)))
+    assert (
+        runPureEff(evalState(0, forM_(range(5000), i => modify(.+i)) >>> gets(str)))
+        == str(sum(range(5000)))
+    )
 
 
 def test_reader_writer() -> None:
     assert runPureEff(runReader(1, liftA2_(ask, local((.+1), asks((.*10)))))) == (1, 20)
-    assert runPureEff(runWriter(tell("a") >>> listen(tell("b") >>> pure(1)))) == ((1, "b"), "ab")
+    assert runPureEff(runWriter(tell("a") >>> listen(tell("b") >>> pure(1)))) == (
+        (1, "b"), "ab"
+    )
     assert runPureEff(runWriter(listens(len, tell("abc")))) == (((), 3), "abc")
     assert runPureEff(execWriter(mapM_(tell, ["x", "y"]))) == "xy"
 
 
-def liftA2_(a: Eff[T.Any], b: Eff[T.Any]) -> Eff[T.Any] = a >>>= (x => fmap(y => (x, y), b))
+def liftA2_(a: Eff[T.Any], b: Eff[T.Any]) -> Eff[T.Any] = a >>>= (
+    x => fmap(y => (x, y), b)
+)
 
 
 def test_error() -> None:
     # the state is kept when an error is caught
-    caught = (modify(.+" there!") >>> throwError("oops")) |> catchError$(?, (_stack, _e) => pure(()))
+    caught = (modify(.+" there!") >>> throwError("oops")) |> catchError$(
+        ?, (_stack, _e) => pure(())
+    )
     expected = ((), "Hi there!")
-    assert (caught |> runErrorNoCallStack |> runState$("Hi") |> runPureEff) == (Right(()), expected[1])
-    assert (caught |> runState$("Hi") |> runErrorNoCallStack |> runPureEff) == Right(expected)
+    assert (caught |> runErrorNoCallStack |> runState$("Hi") |> runPureEff) == (
+        Right(()), expected[1]
+    )
+    assert (caught |> runState$("Hi") |> runErrorNoCallStack |> runPureEff) == Right(
+        expected
+    )
 
     match (throwError("oops") |> runError |> runPureEff):
         case Left((stack, problem)):
@@ -260,8 +326,18 @@ def test_error() -> None:
             assert place.srcLocFile.endswith("test_effectful.coco")
         case _:
             assert False
-    assert runPureEff(runErrorWith((_, e) => pure(e), throwError("oops") |> catchError$(?, rethrowError))) == "oops"
-    assert runPureEff(runErrorNoCallStack(throwError(1) |> tryError |> fmap$(isLeft))) == Right(True)
+    assert (
+        runPureEff(
+            runErrorWith(
+                (_, e) => pure(e), throwError("oops") |> catchError$(?, rethrowError)
+            )
+        )
+        == "oops"
+    )
+    assert (
+        runPureEff(runErrorNoCallStack(throwError(1) |> tryError |> fmap$(isLeft)))
+        == Right(True)
+    )
 
 
 def test_error_types() -> None:
@@ -296,7 +372,10 @@ def test_exceptions() -> None:
         |> runState$(0)
     )
     assert unIO(runEff(finalized)) == (Left("oops"), 1)
-    order = bracket_(modify(. + ["in"]), modify(. + ["out"]), modify(. + ["use"])) |> execState$([])
+    order = (
+        bracket_(modify(. + ["in"]), modify(. + ["out"]), modify(. + ["use"]))
+        |> execState$([])
+    )
     assert unIO(runEff(order)) == ["in", "use", "out"]
     kept = modify(.+1) >>> boom |> catch$(?, def (exc: ValueError) => get)
     assert unIO(runEff(evalState(1, kept))) == 2
@@ -325,7 +404,9 @@ def test_nondet() -> None:
     program = (modify(.+1) >>> emptyEff) `alt` get
     keep = OnEmptyKeep()
     rollback = OnEmptyRollback()
-    assert (program |> runNonDet$(rollback) |> runState$(0) |> runPureEff) == (Right(0), 0)
+    assert (program |> runNonDet$(rollback) |> runState$(0) |> runPureEff) == (
+        Right(0), 0
+    )
     assert (program |> runNonDet$(keep) |> runState$(0) |> runPureEff) == (Right(1), 1)
     nothing_there, left_over = (
         (modify(.+1) >>> empty)
@@ -334,7 +415,10 @@ def test_nondet() -> None:
         |> runPureEff
     )
     assert nothing_there `isinstance` Left and left_over == 0
-    assert (sumEff([emptyEff, pure(2), pure(3)]) |> runNonDet$(keep) |> runPureEff) == Right(2)
+    assert (
+        (sumEff([emptyEff, pure(2), pure(3)]) |> runNonDet$(keep) |> runPureEff)
+        == Right(2)
+    )
 
 
 def test_labeled() -> None:
@@ -345,7 +429,10 @@ def test_labeled() -> None:
         a = await LS.get("a")
         return labeled("b", modify(.+a))
 
-    assert (program() |> LS.execState$("a", 1) |> LS.runState$("b", 0) |> runPureEff) == (2, 12)
+    assert (
+        (program() |> LS.execState$("a", 1) |> LS.runState$("b", 0) |> runPureEff)
+        == (2, 12)
+    )
     assert (
         (
             Labeled("x", ReadFile("f"))
@@ -354,8 +441,18 @@ def test_labeled() -> None:
         )
         == "ff"
     )
-    assert (LR.local("r", (.+1), LR.asks("r", (.*10))) |> LR.runReader$("r", 1) |> runPureEff) == 20
-    assert (LW.tell("w", "a") >>> LW.tell("w", "b") |> LW.runWriter$("w") |> runPureEff) == ((), "ab")
+    assert (
+        (
+            LR.local("r", (.+1), LR.asks("r", (.*10)))
+            |> LR.runReader$("r", 1)
+            |> runPureEff
+        )
+        == 20
+    )
+    assert (
+        (LW.tell("w", "a") >>> LW.tell("w", "b") |> LW.runWriter$("w") |> runPureEff)
+        == ((), "ab")
+    )
     # without a label, it's another effect
     with pytest.raises(Exception, match="no handler for State"):
         runPureEff(LS.evalState("a", 1, get))
@@ -377,10 +474,13 @@ def test_provider() -> None:
         return provideWith_(Write, "out.txt", Line("good") >>> Line("bye"))
 
     def runWrite(path: str) -> Eff[T.Any] -> Eff[T.Any] =
-        interpret_$(Write, op => modify(insertWith$((new, old) => old + new, path, [op.text])))
+        interpret_$(
+            Write, op => modify(insertWith$((new, old) => old + new, path, [op.text]))
+        )
 
     adjusted = program() |> interpose$(
-        (Write, Provider), (env, op) => passthrough(env, ProvideWith(Write, "logs/" + op.input, op.action))
+        (Write, Provider),
+        (env, op) => passthrough(env, ProvideWith(Write, "logs/" + op.input, op.action)),
     )
     assert (program() |> runProvider_$(Write, runWrite) |> execState$({}) |> runPureEff) == {
         "in.txt": ["hi", "there"], "out.txt": ["good", "bye"]
@@ -389,7 +489,12 @@ def test_provider() -> None:
         "logs/in.txt", "logs/out.txt"
     ]
     assert (
-        (provide_(Write, Line("x")) |> runProvider_$(Write, _ => runWrite("p")) |> execState$({}) |> runPureEff)
+        (
+            provide_(Write, Line("x"))
+            |> runProvider_$(Write, _ => runWrite("p"))
+            |> execState$({})
+            |> runPureEff
+        )
         == {"p": ["x"]}
     )
 
@@ -406,4 +511,6 @@ def test_static() -> None:
 
 
 def test_monoid() -> None:
-    assert (mappend(tell("a") >>> pure("x"), pure("y")) |> runWriter |> runPureEff) == ("xy", "a")
+    assert (mappend(tell("a") >>> pure("x"), pure("y")) |> runWriter |> runPureEff) == (
+        "xy", "a"
+    )

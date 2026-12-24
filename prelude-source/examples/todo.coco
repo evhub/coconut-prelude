@@ -10,7 +10,15 @@ description of its API (Servant), with a command line for both ends of it.
 
 from prelude import *  # NOQA (everything in the Prelude)
 from prelude.base.classes import liftIO
-from prelude.Control.Concurrent.STM import STM, TVar, atomically, newTVarIO, readTVar, readTVarIO, writeTVar
+from prelude.Control.Concurrent.STM import (
+    STM,
+    TVar,
+    atomically,
+    newTVarIO,
+    readTVar,
+    readTVarIO,
+    writeTVar,
+)
 from prelude.Network.HTTP.Client import defaultManagerSettings, newManager
 from prelude.Network.Wai import Application
 from prelude.Network.Wai.Handler.Warp import run
@@ -33,7 +41,14 @@ from prelude.Servant import (
     serve,
     throwError,
 )
-from prelude.Servant.Client import BaseUrl, ClientM, Http, client, mkClientEnv, runClientM
+from prelude.Servant.Client import (
+    BaseUrl,
+    ClientM,
+    Http,
+    client,
+    mkClientEnv,
+    runClientM,
+)
 from prelude.System.Environment import getArgs
 from prelude.Web.HttpApiData import toUrlPiece
 
@@ -46,7 +61,11 @@ type Items = Item[]
 #: GET /items lists what's left to do, and with ?all, what's done as well
 listItems = "items" / QueryFlag("all") / Get([JSON], Items)
 #: POST /items adds something, and says where it is
-addItem = "items" / ReqBody([JSON], str) / PostCreated([JSON], WithHeaders([Header("Location", str)], Item))
+addItem = (
+    "items"
+    / ReqBody([JSON], str)
+    / PostCreated([JSON], WithHeaders([Header("Location", str)], Item))
+)
 getItem = "items" / Capture("id", int) / Get([JSON], Item)
 #: DELETE /items/3 marks it as done
 finishItem = "items" / Capture("id", int) / DeleteNoContent
@@ -69,7 +88,9 @@ def change[A](store: Store, func: frozendict[int, Item] -> (A; frozendict[int, I
 def app(store: Store) -> Application =
     serve(api, (every, add, one, finish)) where:
         def every(finished: bool) -> Handler[Items] =
-            liftIO(readTVarIO(store)).__fmap__(items => [item for item in items.values() if finished or not item.done])
+            liftIO(readTVarIO(store)).__fmap__(
+                items => [item for item in items.values() if finished or not item.done]
+            )
 
         def _with(items: frozendict[int, Item], what: str) -> (Item; frozendict[int, Item]) =
             (new, items | {new.id: new}) where:
@@ -78,7 +99,9 @@ def app(store: Store) -> Application =
         @do
         async def add(what: str) -> Handler[Headers[Item]]:
             new = await liftIO(atomically(change(store, _with$(?, what))))
-            return return_(addHeader("/" + toUrlPiece(safeLink(api, getItem)(new.id)), new))
+            return return_(
+                addHeader("/" + toUrlPiece(safeLink(api, getItem)(new.id)), new)
+            )
 
         @do
         async def one(uid: int) -> Handler[Item]:
@@ -88,7 +111,11 @@ def app(store: Store) -> Application =
         @do
         async def finish(uid: int) -> Handler[NoContent]:
             item = await one(uid)
-            await liftIO(atomically(change(store, items => ((), items | {uid: item._replace(done=True)}))))
+            await liftIO(
+                atomically(
+                    change(store, items => ((), items | {uid: item._replace(done=True)}))
+                )
+            )
             return return_(NoContent())
 
 
@@ -120,7 +147,9 @@ case def command:
 @do
 async def ask(args: str[], port: int) -> IO[str]:
     manager = await newManager(defaultManagerSettings)
-    result = await runClientM(command(args), mkClientEnv(manager, BaseUrl(Http(), "localhost", port)))
+    result = await runClientM(
+        command(args), mkClientEnv(manager, BaseUrl(Http(), "localhost", port))
+    )
     return return_(either(err => f"That didn't work: {err}", ident, result))
 
 

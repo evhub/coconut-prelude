@@ -12,7 +12,11 @@ import typing as T
 from prelude.base.classes import bind, \fmap, \pure, seqM
 from prelude.base.io import IO
 from prelude.base.types import Unit, Maybe, Just, nothing
-from prelude.Development.Shake.Internal.Action import actionBracket, getShakeOptions, putVerbose
+from prelude.Development.Shake.Internal.Action import (
+    actionBracket,
+    getShakeOptions,
+    putVerbose,
+)
 from prelude.Development.Shake.Internal.Core import Rules, getShakeOptionsRules
 from prelude.Development.Shake.Internal.Monad import Action, liftAction
 from prelude.Development.Shake.Internal.Options import ShakeOptions
@@ -116,10 +120,16 @@ def _temporary_file(directory: str?) -> str = _tempfile.mkstemp(prefix="extra-fi
 )[1])
 
 
-def _temporary_directory(directory: str?) -> str = _tempfile.mkdtemp(prefix="extra-dir-", dir=directory)
+def _temporary_directory(directory: str?) -> str = _tempfile.mkdtemp(
+    prefix="extra-dir-", dir=directory
+)
 
 
-def _with_temporary[A](make: () -> str, remove: str -> None, act: str -> Action[A]) -> Action[A] =
+def _with_temporary[A](
+    make: () -> str,
+    remove: str -> None,
+    act: str -> Action[A],
+) -> Action[A] =
     actionBracket(IO(make), path => IO(() => remove(path)), act)
 
 

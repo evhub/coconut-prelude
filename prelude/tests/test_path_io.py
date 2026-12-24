@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x500311b6
+# __coconut_hash__ = 0xda14685b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_path_io.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -110,281 +110,297 @@ from prelude.Path import filename  #11 (line in Coconut source)
 from prelude.Path import parent  #11 (line in Coconut source)
 from prelude.Path import reldir  #11 (line in Coconut source)
 from prelude.Path import relfile  #11 (line in Coconut source)
-from prelude.Path import _coconut_op_U3c_U2f_U3e  #12 (line in Coconut source)
-from prelude.Path.IO import WalkExclude  #13 (line in Coconut source)
-from prelude.Path.IO import WalkFinish  #13 (line in Coconut source)
-from prelude.Path.IO import copyDirRecur  #13 (line in Coconut source)
-from prelude.Path.IO import copyDirRecur_  #13 (line in Coconut source)
-from prelude.Path.IO import copyFile  #13 (line in Coconut source)
-from prelude.Path.IO import createDirLink  #13 (line in Coconut source)
-from prelude.Path.IO import createTempDir  #13 (line in Coconut source)
-from prelude.Path.IO import doesDirExist  #13 (line in Coconut source)
-from prelude.Path.IO import doesFileExist  #13 (line in Coconut source)
-from prelude.Path.IO import ensureDir  #13 (line in Coconut source)
-from prelude.Path.IO import findFile  #13 (line in Coconut source)
-from prelude.Path.IO import findFiles  #13 (line in Coconut source)
-from prelude.Path.IO import forgivingAbsence  #13 (line in Coconut source)
-from prelude.Path.IO import getCurrentDir  #13 (line in Coconut source)
-from prelude.Path.IO import getFileSize  #13 (line in Coconut source)
-from prelude.Path.IO import getHomeDir  #13 (line in Coconut source)
-from prelude.Path.IO import getPermissions  #13 (line in Coconut source)
-from prelude.Path.IO import getSymlinkTarget  #13 (line in Coconut source)
-from prelude.Path.IO import getTempDir  #13 (line in Coconut source)
-from prelude.Path.IO import getXdgDir  #13 (line in Coconut source)
-from prelude.Path.IO import ignoringAbsence  #13 (line in Coconut source)
-from prelude.Path.IO import isSymlink  #13 (line in Coconut source)
-from prelude.Path.IO import listDir  #13 (line in Coconut source)
-from prelude.Path.IO import listDirRecur  #13 (line in Coconut source)
-from prelude.Path.IO import listDirRecurRel  #13 (line in Coconut source)
-from prelude.Path.IO import listDirRel  #13 (line in Coconut source)
-from prelude.Path.IO import makeAbsolute  #13 (line in Coconut source)
-from prelude.Path.IO import makeRelative  #13 (line in Coconut source)
-from prelude.Path.IO import openTempFile  #13 (line in Coconut source)
-from prelude.Path.IO import removeDirLink  #13 (line in Coconut source)
-from prelude.Path.IO import removeDirRecur  #13 (line in Coconut source)
-from prelude.Path.IO import removeFile  #13 (line in Coconut source)
-from prelude.Path.IO import renameDir  #13 (line in Coconut source)
-from prelude.Path.IO import resolveDir  #13 (line in Coconut source)
-from prelude.Path.IO import resolveFile  #13 (line in Coconut source)
-from prelude.Path.IO import setCurrentDir  #13 (line in Coconut source)
-from prelude.Path.IO import setPermissions  #13 (line in Coconut source)
-from prelude.Path.IO import walkDir  #13 (line in Coconut source)
-from prelude.Path.IO import walkDirAccum  #13 (line in Coconut source)
-from prelude.Path.IO import walkDirRel  #13 (line in Coconut source)
-from prelude.Path.IO import withCurrentDir  #13 (line in Coconut source)
-from prelude.Path.IO import withSystemTempDir  #13 (line in Coconut source)
-from prelude.Path.IO import withTempFile  #13 (line in Coconut source)
-from prelude.System.Directory import XdgCache  #21 (line in Coconut source)
-from prelude.System.Directory import XdgConfig  #21 (line in Coconut source)
-from prelude.System.Directory import XdgData  #21 (line in Coconut source)
-from prelude.System.Directory import setOwnerWritable  #21 (line in Coconut source)
-from prelude.System.Directory import writable  #21 (line in Coconut source)
-from prelude.System.IO import hClose  #22 (line in Coconut source)
-from prelude.System.IO import hPutStr  #22 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #23 (line in Coconut source)
-from prelude.base.classes import pure  #23 (line in Coconut source)
-from prelude.base.do_notation import do  #24 (line in Coconut source)
-from prelude.base.io import unsafePerformIO  #25 (line in Coconut source)
+from prelude.Path import _coconut_op_U3c_U2f_U3e  #24 (line in Coconut source)
+from prelude.Path.IO import WalkExclude  #25 (line in Coconut source)
+from prelude.Path.IO import WalkFinish  #25 (line in Coconut source)
+from prelude.Path.IO import copyDirRecur  #25 (line in Coconut source)
+from prelude.Path.IO import copyDirRecur_  #25 (line in Coconut source)
+from prelude.Path.IO import copyFile  #25 (line in Coconut source)
+from prelude.Path.IO import createDirLink  #25 (line in Coconut source)
+from prelude.Path.IO import createTempDir  #25 (line in Coconut source)
+from prelude.Path.IO import doesDirExist  #25 (line in Coconut source)
+from prelude.Path.IO import doesFileExist  #25 (line in Coconut source)
+from prelude.Path.IO import ensureDir  #25 (line in Coconut source)
+from prelude.Path.IO import findFile  #25 (line in Coconut source)
+from prelude.Path.IO import findFiles  #25 (line in Coconut source)
+from prelude.Path.IO import forgivingAbsence  #25 (line in Coconut source)
+from prelude.Path.IO import getCurrentDir  #25 (line in Coconut source)
+from prelude.Path.IO import getFileSize  #25 (line in Coconut source)
+from prelude.Path.IO import getHomeDir  #25 (line in Coconut source)
+from prelude.Path.IO import getPermissions  #25 (line in Coconut source)
+from prelude.Path.IO import getSymlinkTarget  #25 (line in Coconut source)
+from prelude.Path.IO import getTempDir  #25 (line in Coconut source)
+from prelude.Path.IO import getXdgDir  #25 (line in Coconut source)
+from prelude.Path.IO import ignoringAbsence  #25 (line in Coconut source)
+from prelude.Path.IO import isSymlink  #25 (line in Coconut source)
+from prelude.Path.IO import listDir  #25 (line in Coconut source)
+from prelude.Path.IO import listDirRecur  #25 (line in Coconut source)
+from prelude.Path.IO import listDirRecurRel  #25 (line in Coconut source)
+from prelude.Path.IO import listDirRel  #25 (line in Coconut source)
+from prelude.Path.IO import makeAbsolute  #25 (line in Coconut source)
+from prelude.Path.IO import makeRelative  #25 (line in Coconut source)
+from prelude.Path.IO import openTempFile  #25 (line in Coconut source)
+from prelude.Path.IO import removeDirLink  #25 (line in Coconut source)
+from prelude.Path.IO import removeDirRecur  #25 (line in Coconut source)
+from prelude.Path.IO import removeFile  #25 (line in Coconut source)
+from prelude.Path.IO import renameDir  #25 (line in Coconut source)
+from prelude.Path.IO import resolveDir  #25 (line in Coconut source)
+from prelude.Path.IO import resolveFile  #25 (line in Coconut source)
+from prelude.Path.IO import setCurrentDir  #25 (line in Coconut source)
+from prelude.Path.IO import setPermissions  #25 (line in Coconut source)
+from prelude.Path.IO import walkDir  #25 (line in Coconut source)
+from prelude.Path.IO import walkDirAccum  #25 (line in Coconut source)
+from prelude.Path.IO import walkDirRel  #25 (line in Coconut source)
+from prelude.Path.IO import withCurrentDir  #25 (line in Coconut source)
+from prelude.Path.IO import withSystemTempDir  #25 (line in Coconut source)
+from prelude.Path.IO import withTempFile  #25 (line in Coconut source)
+from prelude.System.Directory import XdgCache  #68 (line in Coconut source)
+from prelude.System.Directory import XdgConfig  #68 (line in Coconut source)
+from prelude.System.Directory import XdgData  #68 (line in Coconut source)
+from prelude.System.Directory import setOwnerWritable  #68 (line in Coconut source)
+from prelude.System.Directory import writable  #68 (line in Coconut source)
+from prelude.System.IO import hClose  #75 (line in Coconut source)
+from prelude.System.IO import hPutStr  #75 (line in Coconut source)
+from prelude.base.classes import asTypeOf  #76 (line in Coconut source)
+from prelude.base.classes import pure  #76 (line in Coconut source)
+from prelude.base.do_notation import do  #77 (line in Coconut source)
+from prelude.base.io import unsafePerformIO  #78 (line in Coconut source)
 
 
-run = unsafePerformIO  #28 (line in Coconut source)
+run = unsafePerformIO  #81 (line in Coconut source)
 
-if TYPE_CHECKING:  #30 (line in Coconut source)
-    _Found = _coconut.TypeAliasType("_Found", '(_coconut.typing.Tuple[T.List[Path[T.Any, T.Any]], T.List[Path[T.Any, T.Any]]])')  # type: _coconut.typing.TypeAlias  #30 (line in Coconut source)
-else:  #30 (line in Coconut source)
-    _Found = _coconut_type_alias('_Found', '(_coconut.typing.Tuple[T.List[Path[T.Any, T.Any]], T.List[Path[T.Any, T.Any]]])', _coconut.globals())  #30 (line in Coconut source)
-
-
-
-def _dirs(*names):  #33 (line in Coconut source)
-    return [reldir(name) for name in names]  #33 (line in Coconut source)
+if TYPE_CHECKING:  #83 (line in Coconut source)
+    _Found = _coconut.TypeAliasType("_Found", '(_coconut.typing.Tuple[T.List[Path[T.Any, T.Any]], T.List[Path[T.Any, T.Any]]])')  # type: _coconut.typing.TypeAlias  #83 (line in Coconut source)
+else:  #83 (line in Coconut source)
+    _Found = _coconut_type_alias('_Found', '(_coconut.typing.Tuple[T.List[Path[T.Any, T.Any]], T.List[Path[T.Any, T.Any]]])', _coconut.globals())  #83 (line in Coconut source)
 
 
 
-def _files(*names):  #36 (line in Coconut source)
-    return [relfile(name) for name in names]  #36 (line in Coconut source)
+def _dirs(*names):  #86 (line in Coconut source)
+    return [reldir(name) for name in names]  #86 (line in Coconut source)
 
 
 
-def _relative(root: Path[Abs, Dir], found: _Found) -> _Found:  #39 (line in Coconut source)
-    return tuple((sorted((run(makeRelative(root, path)) for path in paths)) for paths in found))  # type: ignore  #40 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_relative)  #39 (line in Coconut source)
-
-
-def _sorted(found: _Found) -> _Found:  # type: ignore  #43 (line in Coconut source)
-    return tuple(map(sorted, found))  # type: ignore  #43 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sorted)  # type: ignore  #43 (line in Coconut source)
-
-
-@pytest.fixture  #46 (line in Coconut source)
-@_coconut_tco  #47 (line in Coconut source)
-def root(tmp_path):  #47 (line in Coconut source)
-    return _coconut_tail_call_of(absdir)(os.path.realpath(tmp_path))  #47 (line in Coconut source)
+def _files(*names):  #89 (line in Coconut source)
+    return [relfile(name) for name in names]  #89 (line in Coconut source)
 
 
 
-@pytest.fixture  #50 (line in Coconut source)
-def populated(root):  #51 (line in Coconut source)
-    pdir = (_coconut_op_U3c_U2f_U3e)(root, reldir("pdir"))  #52 (line in Coconut source)
-    run(ensureDir((_coconut_op_U3c_U2f_U3e)(pdir, reldir("b/c"))))  #53 (line in Coconut source)
-    run(ensureDir((_coconut_op_U3c_U2f_U3e)(pdir, reldir("readonly-dir"))))  #54 (line in Coconut source)
-    os.symlink("b", (_coconut_op_U3c_U2f_U3e)(pdir, relfile("a")))  #55 (line in Coconut source)
-    consume(map(lambda name: open((_coconut_op_U3c_U2f_U3e)(pdir, relfile(name)), "w").close(), _all_files))  #56 (line in Coconut source)
-    return pdir  #57 (line in Coconut source)
+def _relative(root: Path[Abs, Dir], found: _Found) -> _Found:  #92 (line in Coconut source)
+    return tuple((sorted((run(makeRelative(root, path)) for path in paths)) for paths in found))  # type: ignore  #93 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_relative)  #92 (line in Coconut source)
+
+
+def _sorted(found: _Found) -> _Found:  # type: ignore  #96 (line in Coconut source)
+    return tuple(map(sorted, found))  # type: ignore  #96 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sorted)  # type: ignore  #96 (line in Coconut source)
+
+
+@pytest.fixture  #99 (line in Coconut source)
+@_coconut_tco  #100 (line in Coconut source)
+def root(tmp_path):  #100 (line in Coconut source)
+    return _coconut_tail_call_of(absdir)(os.path.realpath(tmp_path))  #100 (line in Coconut source)
 
 
 
-@pytest.fixture  #60 (line in Coconut source)
-def cyclic(root):  #61 (line in Coconut source)
-    pdir = (_coconut_op_U3c_U2f_U3e)(root, reldir("pdir"))  #62 (line in Coconut source)
-    consume(map(lambda name: run(ensureDir((_coconut_op_U3c_U2f_U3e)(pdir, reldir(name)))), ["a", "c", "e/f"]))  #63 (line in Coconut source)
-    os.symlink("../c", (_coconut_op_U3c_U2f_U3e)(pdir, relfile("a/b")))  #64 (line in Coconut source)
-    os.symlink("../a", (_coconut_op_U3c_U2f_U3e)(pdir, relfile("c/d")))  #65 (line in Coconut source)
-    os.symlink("../../e", (_coconut_op_U3c_U2f_U3e)(pdir, relfile("e/f/g")))  #66 (line in Coconut source)
-    return pdir  #67 (line in Coconut source)
+@pytest.fixture  #103 (line in Coconut source)
+def populated(root):  #104 (line in Coconut source)
+    pdir = (_coconut_op_U3c_U2f_U3e)(root, reldir("pdir"))  #105 (line in Coconut source)
+    run(ensureDir((_coconut_op_U3c_U2f_U3e)(pdir, reldir("b/c"))))  #106 (line in Coconut source)
+    run(ensureDir((_coconut_op_U3c_U2f_U3e)(pdir, reldir("readonly-dir"))))  #107 (line in Coconut source)
+    os.symlink("b", (_coconut_op_U3c_U2f_U3e)(pdir, relfile("a")))  #108 (line in Coconut source)
+    consume(map(lambda name: open((_coconut_op_U3c_U2f_U3e)(pdir, relfile(name)), "w").close(), _all_files))  #109 (line in Coconut source)
+    return pdir  #110 (line in Coconut source)
 
 
 
-_all_files = ["b/c/three.txt", "b/two.txt", "one.txt", "readonly-dir/two.txt"]  #70 (line in Coconut source)
-_structure = (_dirs("a", "b", "b/c", "readonly-dir"), _files(*_all_files))  #71 (line in Coconut source)
-_top = (_dirs("a", "b", "readonly-dir"), _files("one.txt"))  #72 (line in Coconut source)
-
-
-def test_listing(populated):  #75 (line in Coconut source)
-    assert _relative(populated, run(listDir(populated))) == _top == _sorted(run(listDirRel(populated)))  #76 (line in Coconut source)
-    assert _relative(populated, run(listDirRecur(populated))) == _structure  #77 (line in Coconut source)
-    assert _sorted(run(listDirRecurRel(populated))) == _structure  #78 (line in Coconut source)
-
-
-
-def test_walking_with_predicates(populated):  #81 (line in Coconut source)
-    writer = lambda _, dirs, files: pure((  #82 (line in Coconut source)
-        [d for d in dirs if dirname(d) != reldir("c")], [f for f in files if filename(f) != relfile("two.txt")]))  #83 (line in Coconut source)
-    assert _relative(populated, run(walkDirAccum(nothing, writer, populated))) == (  #85 (line in Coconut source)
-        _top[0], _files("a/c/three.txt", "b/c/three.txt", "one.txt"))  #86 (line in Coconut source)
+@pytest.fixture  #113 (line in Coconut source)
+def cyclic(root):  #114 (line in Coconut source)
+    pdir = (_coconut_op_U3c_U2f_U3e)(root, reldir("pdir"))  #115 (line in Coconut source)
+    consume(map(lambda name: run(ensureDir((_coconut_op_U3c_U2f_U3e)(pdir, reldir(name)))), ["a", "c", "e/f"]))  #116 (line in Coconut source)
+    os.symlink("../c", (_coconut_op_U3c_U2f_U3e)(pdir, relfile("a/b")))  #117 (line in Coconut source)
+    os.symlink("../a", (_coconut_op_U3c_U2f_U3e)(pdir, relfile("c/d")))  #118 (line in Coconut source)
+    os.symlink("../../e", (_coconut_op_U3c_U2f_U3e)(pdir, relfile("e/f/g")))  #119 (line in Coconut source)
+    return pdir  #120 (line in Coconut source)
 
 
 
-def test_walk_finishes(populated):  #90 (line in Coconut source)
-    handler = lambda path, _, _files: IO(lambda: WalkFinish() if dirname(path) == reldir("c") else WalkExclude([]))  #91 (line in Coconut source)
-    dirs, _ = run(walkDirAccum(Just(handler), lambda _, dirs, files: pure((dirs, files)), populated))  #92 (line in Coconut source)
-    assert reldir("c") in map(dirname, dirs)  #93 (line in Coconut source)
+_all_files = ["b/c/three.txt", "b/two.txt", "one.txt", "readonly-dir/two.txt"]  #123 (line in Coconut source)
+_structure = (_dirs("a", "b", "b/c", "readonly-dir"), _files(*_all_files))  #124 (line in Coconut source)
+_top = (_dirs("a", "b", "readonly-dir"), _files("one.txt"))  #125 (line in Coconut source)
+
+
+def test_listing(populated):  #128 (line in Coconut source)
+    assert (  #129 (line in Coconut source)
+        _relative(populated, run(listDir(populated)))  #130 (line in Coconut source)
+        == _top  #131 (line in Coconut source)
+        == _sorted(run(listDirRel(populated))))  #132 (line in Coconut source)
+    assert _relative(populated, run(listDirRecur(populated))) == _structure  #134 (line in Coconut source)
+    assert _sorted(run(listDirRecurRel(populated))) == _structure  #135 (line in Coconut source)
 
 
 
-def test_walk_excludes(populated):  #96 (line in Coconut source)
-    visited: T.List[T.Any] = []  #97 (line in Coconut source)
-    handler = lambda path, dirs, _: IO(lambda: visited.append(path) or WalkExclude(  #98 (line in Coconut source)
-        [d for d in dirs if dirname(d) != reldir("readonly-dir")]))  #99 (line in Coconut source)
-    run(walkDir(handler, populated))  #101 (line in Coconut source)
-    assert visited == [populated, (_coconut_op_U3c_U2f_U3e)(populated, reldir("readonly-dir"))]  #102 (line in Coconut source)
+def test_walking_with_predicates(populated):  #138 (line in Coconut source)
+    writer = lambda _, dirs, files: pure((  #139 (line in Coconut source)
+        [d for d in dirs if dirname(d) != reldir("c")],  #140 (line in Coconut source)
+        [f for f in files if filename(f) != relfile("two.txt")]))  #141 (line in Coconut source)
+    assert _relative(populated, run(walkDirAccum(nothing, writer, populated))) == (  #143 (line in Coconut source)
+        _top[0], _files("a/c/three.txt", "b/c/three.txt", "one.txt"))  #144 (line in Coconut source)
 
 
 
-def test_walk_relative(root):  #105 (line in Coconut source)
-    seen: T.List[T.Any] = []  #106 (line in Coconut source)
-    run(walkDirRel(lambda path, dirs, files: IO(lambda: seen.append((path, dirs, files)) or WalkFinish()), root))  #107 (line in Coconut source)
-    assert seen == [(reldir("."), [], []),]  #108 (line in Coconut source)
+def test_walk_finishes(populated):  #148 (line in Coconut source)
+    handler = lambda path, _, _files: IO(  #149 (line in Coconut source)
+        lambda: WalkFinish() if dirname(path) == reldir("c") else WalkExclude([]))  #150 (line in Coconut source)
+    dirs, _ = run(  #152 (line in Coconut source)
+        walkDirAccum(Just(handler), lambda _, dirs, files: pure((dirs, files)), populated))  #153 (line in Coconut source)
+    assert reldir("c") in map(dirname, dirs)  #155 (line in Coconut source)
 
 
 
-def test_cycles(cyclic):  #111 (line in Coconut source)
-    found = run(walkDirAccum(nothing, lambda _, dirs, files: pure((dirs, files)), cyclic))  #112 (line in Coconut source)
-    assert _relative(cyclic, found) == (  #113 (line in Coconut source)
-        _dirs("a", "a/b", "a/b/d", "c", "c/d", "c/d/b", "e", "e/f", "e/f/g"), [])  #114 (line in Coconut source)
+def test_walk_excludes(populated):  #158 (line in Coconut source)
+    visited: T.List[T.Any] = []  #159 (line in Coconut source)
+    handler = lambda path, dirs, _: IO(lambda: visited.append(path) or WalkExclude(  #160 (line in Coconut source)
+        [d for d in dirs if dirname(d) != reldir("readonly-dir")]))  #161 (line in Coconut source)
+    run(walkDir(handler, populated))  #163 (line in Coconut source)
+    assert visited == [populated, (_coconut_op_U3c_U2f_U3e)(populated, reldir("readonly-dir"))]  #164 (line in Coconut source)
 
 
 
-@pytest.mark.parametrize("copy, stays_writable", [(copyDirRecur, False), (copyDirRecur_, True)])  #118 (line in Coconut source)
-def test_copying(populated, copy, stays_writable):  #119 (line in Coconut source)
-    dest = (_coconut_op_U3c_U2f_U3e)(parent(populated), reldir("copied-dir"))  #120 (line in Coconut source)
-    permissions = (setOwnerWritable)(False, run(getPermissions(populated)))  #121 (line in Coconut source)
-    run(setPermissions(populated, permissions))  #122 (line in Coconut source)
-    run(copy(populated, dest))  #123 (line in Coconut source)
-    assert _relative(dest, run(listDirRecur(dest))) == _structure  #124 (line in Coconut source)
-    assert os.readlink((_coconut_op_U3c_U2f_U3e)(dest, relfile("a"))) == "b"  #125 (line in Coconut source)
-    copied = os.stat(dest).st_mode & 0o200  #126 (line in Coconut source)
-    assert bool(copied) is stays_writable  #127 (line in Coconut source)
-    run(setPermissions(populated, setOwnerWritable(True, permissions)))  #128 (line in Coconut source)
-    run(setPermissions(dest, setOwnerWritable(True, permissions)))  #129 (line in Coconut source)
+def test_walk_relative(root):  #167 (line in Coconut source)
+    seen: T.List[T.Any] = []  #168 (line in Coconut source)
+    run(  #169 (line in Coconut source)
+        walkDirRel(  #170 (line in Coconut source)
+            lambda path, dirs, files: IO(  #171 (line in Coconut source)
+                lambda: seen.append((path, dirs, files)) or WalkFinish()),  #172 (line in Coconut source)
+            root))  #174 (line in Coconut source)
+    assert seen == [(reldir("."), [], []),]  #177 (line in Coconut source)
+
+
+
+def test_cycles(cyclic):  #180 (line in Coconut source)
+    found = run(walkDirAccum(nothing, lambda _, dirs, files: pure((dirs, files)), cyclic))  #181 (line in Coconut source)
+    assert _relative(cyclic, found) == (  #182 (line in Coconut source)
+        _dirs("a", "a/b", "a/b/d", "c", "c/d", "c/d/b", "e", "e/f", "e/f/g"), [])  #183 (line in Coconut source)
+
+
+
+@pytest.mark.parametrize(  #187 (line in Coconut source)
+    "copy, stays_writable", [(copyDirRecur, False), (copyDirRecur_, True)])  #188 (line in Coconut source)
+def test_copying(populated, copy, stays_writable):  #190 (line in Coconut source)
+    dest = (_coconut_op_U3c_U2f_U3e)(parent(populated), reldir("copied-dir"))  #191 (line in Coconut source)
+    permissions = (setOwnerWritable)(False, run(getPermissions(populated)))  #192 (line in Coconut source)
+    run(setPermissions(populated, permissions))  #193 (line in Coconut source)
+    run(copy(populated, dest))  #194 (line in Coconut source)
+    assert _relative(dest, run(listDirRecur(dest))) == _structure  #195 (line in Coconut source)
+    assert os.readlink((_coconut_op_U3c_U2f_U3e)(dest, relfile("a"))) == "b"  #196 (line in Coconut source)
+    copied = os.stat(dest).st_mode & 0o200  #197 (line in Coconut source)
+    assert bool(copied) is stays_writable  #198 (line in Coconut source)
+    run(setPermissions(populated, setOwnerWritable(True, permissions)))  #199 (line in Coconut source)
+    run(setPermissions(dest, setOwnerWritable(True, permissions)))  #200 (line in Coconut source)
 # (a root user can write to it either way, so this is only whether the two agree)
-    assert writable(run(getPermissions(dest)))  #131 (line in Coconut source)
+    assert writable(run(getPermissions(dest)))  #202 (line in Coconut source)
 
 
 
-def test_find_file(populated):  #134 (line in Coconut source)
-    file = relfile("one.txt")  #135 (line in Coconut source)
+def test_find_file(populated):  #205 (line in Coconut source)
+    file = relfile("one.txt")  #206 (line in Coconut source)
 # (it's lazy)
-    dirs = _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [populated,], lambda: (raise_(ValueError()) for _ in range(1)))))  #137 (line in Coconut source)
-    assert run(findFile(dirs, file)) == Just((_coconut_op_U3c_U2f_U3e)(populated, file))  #138 (line in Coconut source)
-    two = relfile("two.txt")  #139 (line in Coconut source)
-    assert run(findFiles([populated, (_coconut_op_U3c_U2f_U3e)(populated, reldir("b")), (_coconut_op_U3c_U2f_U3e)(populated, reldir("readonly-dir"))], two)) == [(_coconut_op_U3c_U2f_U3e)((_coconut_op_U3c_U2f_U3e)(  #140 (line in Coconut source)
-        populated, reldir("b")), two), (_coconut_op_U3c_U2f_U3e)((_coconut_op_U3c_U2f_U3e)(populated, reldir("readonly-dir")), two)]  #141 (line in Coconut source)
-    assert (asTypeOf)(run(findFile([populated,], two)), nothing) == nothing  #143 (line in Coconut source)
+    dirs = _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [populated,], lambda: (raise_(ValueError()) for _ in range(1)))))  #208 (line in Coconut source)
+    assert run(findFile(dirs, file)) == Just((_coconut_op_U3c_U2f_U3e)(populated, file))  #209 (line in Coconut source)
+    two = relfile("two.txt")  #210 (line in Coconut source)
+    assert run(findFiles([populated, (_coconut_op_U3c_U2f_U3e)(populated, reldir("b")), (_coconut_op_U3c_U2f_U3e)(populated, reldir("readonly-dir"))], two)) == [(_coconut_op_U3c_U2f_U3e)((_coconut_op_U3c_U2f_U3e)(  #211 (line in Coconut source)
+        populated, reldir("b")), two), (_coconut_op_U3c_U2f_U3e)((_coconut_op_U3c_U2f_U3e)(populated, reldir("readonly-dir")), two)]  #212 (line in Coconut source)
+    assert (asTypeOf)(run(findFile([populated,], two)), nothing) == nothing  #214 (line in Coconut source)
 
 
 
-def raise_(err):  #146 (line in Coconut source)
-    raise err  #147 (line in Coconut source)
+def raise_(err):  #217 (line in Coconut source)
+    raise err  #218 (line in Coconut source)
 
 
 
-def test_links(populated):  #150 (line in Coconut source)
-    target, link = (_coconut_op_U3c_U2f_U3e)(populated, reldir("b")), (_coconut_op_U3c_U2f_U3e)(populated, reldir("link-b"))  #151 (line in Coconut source)
-    run(createDirLink(target, link))  #152 (line in Coconut source)
-    assert run(isSymlink(link)) and not run(isSymlink(target))  #153 (line in Coconut source)
-    assert absdir(run(getSymlinkTarget(link))) == target  #154 (line in Coconut source)
-    run(removeDirLink(link))  #155 (line in Coconut source)
-    assert not run(doesDirExist(link)) and run(doesDirExist(target))  #156 (line in Coconut source)
+def test_links(populated):  #221 (line in Coconut source)
+    target, link = (_coconut_op_U3c_U2f_U3e)(populated, reldir("b")), (_coconut_op_U3c_U2f_U3e)(populated, reldir("link-b"))  #222 (line in Coconut source)
+    run(createDirLink(target, link))  #223 (line in Coconut source)
+    assert run(isSymlink(link)) and not run(isSymlink(target))  #224 (line in Coconut source)
+    assert absdir(run(getSymlinkTarget(link))) == target  #225 (line in Coconut source)
+    run(removeDirLink(link))  #226 (line in Coconut source)
+    assert not run(doesDirExist(link)) and run(doesDirExist(target))  #227 (line in Coconut source)
 
 
 
-def test_current_dir(root):  #159 (line in Coconut source)
-    before = run(getCurrentDir)  #160 (line in Coconut source)
-    assert before != root, _coconut_assert_msg('before != root', 'before', before, 'root', root)  #161 (line in Coconut source)
-    run(setCurrentDir(root))  #162 (line in Coconut source)
-    now = run(getCurrentDir)  #163 (line in Coconut source)
-    run(setCurrentDir(before))  #164 (line in Coconut source)
-    assert now == root, _coconut_assert_msg('now == root', 'now', now, 'root', root)  #165 (line in Coconut source)
-    assert run(withCurrentDir(root, getCurrentDir)) == root  #166 (line in Coconut source)
-    assert run(getCurrentDir) == before  #167 (line in Coconut source)
+def test_current_dir(root):  #230 (line in Coconut source)
+    before = run(getCurrentDir)  #231 (line in Coconut source)
+    assert before != root, _coconut_assert_msg('before != root', 'before', before, 'root', root)  #232 (line in Coconut source)
+    run(setCurrentDir(root))  #233 (line in Coconut source)
+    now = run(getCurrentDir)  #234 (line in Coconut source)
+    run(setCurrentDir(before))  #235 (line in Coconut source)
+    assert now == root, _coconut_assert_msg('now == root', 'now', now, 'root', root)  #236 (line in Coconut source)
+    assert run(withCurrentDir(root, getCurrentDir)) == root  #237 (line in Coconut source)
+    assert run(getCurrentDir) == before  #238 (line in Coconut source)
 
 
 
-def test_places(root, monkeypatch):  #170 (line in Coconut source)
-    consume(map(lambda name: monkeypatch.setenv(name, str(root)), [  #171 (line in Coconut source)
-        "HOME", "TMPDIR", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"]))  #172 (line in Coconut source)
-    assert run(getHomeDir) == run(getTempDir) == root  #174 (line in Coconut source)
-    kinds = [XdgData(), XdgConfig(), XdgCache()]  #175 (line in Coconut source)
-    assert [run(getXdgDir(kind)) for kind in kinds] == [root,] * 3  #176 (line in Coconut source)
-    assert [run(getXdgDir(kind, Just(reldir("test")))) for kind in kinds] == [(_coconut_op_U3c_U2f_U3e)(root, reldir("test")),] * 3  #177 (line in Coconut source)
+def test_places(root, monkeypatch):  #241 (line in Coconut source)
+    consume(map(lambda name: monkeypatch.setenv(name, str(root)), [  #242 (line in Coconut source)
+        "HOME", "TMPDIR", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"]))  #243 (line in Coconut source)
+    assert run(getHomeDir) == run(getTempDir) == root  #245 (line in Coconut source)
+    kinds = [XdgData(), XdgConfig(), XdgCache()]  #246 (line in Coconut source)
+    assert [run(getXdgDir(kind)) for kind in kinds] == [root,] * 3  #247 (line in Coconut source)
+    assert (  #248 (line in Coconut source)
+        [run(getXdgDir(kind, Just(reldir("test")))) for kind in kinds]  #249 (line in Coconut source)
+        == [(_coconut_op_U3c_U2f_U3e)(root, reldir("test")),] * 3)  #250 (line in Coconut source)
 
 
 
-def test_resolving(root, populated):  #180 (line in Coconut source)
-    assert run(resolveFile(root, "pdir/../x.txt")) == (_coconut_op_U3c_U2f_U3e)(root, relfile("x.txt"))  #181 (line in Coconut source)
-    assert run(resolveDir(root, "./pdir/b/..")) == populated  #182 (line in Coconut source)
-    here = run(getCurrentDir)  #183 (line in Coconut source)
-    assert run(makeAbsolute(relfile("a/b"))) == (_coconut_op_U3c_U2f_U3e)(here, relfile("a/b")) == run(makeAbsolute(SomeRel(relfile("a/b"))))  #184 (line in Coconut source)
-    assert run(makeAbsolute(SomeAbs(root))) == root  #185 (line in Coconut source)
+def test_resolving(root, populated):  #254 (line in Coconut source)
+    assert run(resolveFile(root, "pdir/../x.txt")) == (_coconut_op_U3c_U2f_U3e)(root, relfile("x.txt"))  #255 (line in Coconut source)
+    assert run(resolveDir(root, "./pdir/b/..")) == populated  #256 (line in Coconut source)
+    here = run(getCurrentDir)  #257 (line in Coconut source)
+    assert (  #258 (line in Coconut source)
+        run(makeAbsolute(relfile("a/b")))  #259 (line in Coconut source)
+        == (_coconut_op_U3c_U2f_U3e)(here, relfile("a/b"))  #260 (line in Coconut source)
+        == run(makeAbsolute(SomeRel(relfile("a/b")))))  #261 (line in Coconut source)
+    assert run(makeAbsolute(SomeAbs(root))) == root  #263 (line in Coconut source)
 
 
 
-def test_absence(root):  #188 (line in Coconut source)
-    missing = (_coconut_op_U3c_U2f_U3e)(root, relfile("missing"))  #189 (line in Coconut source)
-    assert (asTypeOf)(run(forgivingAbsence(getFileSize(missing))), nothing) == nothing  #190 (line in Coconut source)
-    assert run(ignoringAbsence(removeFile(missing))) == ()  #191 (line in Coconut source)
-    open(missing, "w").close()  #192 (line in Coconut source)
-    assert run(forgivingAbsence(getFileSize(missing))) == Just(0)  #193 (line in Coconut source)
+def test_absence(root):  #266 (line in Coconut source)
+    missing = (_coconut_op_U3c_U2f_U3e)(root, relfile("missing"))  #267 (line in Coconut source)
+    assert (asTypeOf)(run(forgivingAbsence(getFileSize(missing))), nothing) == nothing  #268 (line in Coconut source)
+    assert run(ignoringAbsence(removeFile(missing))) == ()  #269 (line in Coconut source)
+    open(missing, "w").close()  #270 (line in Coconut source)
+    assert run(forgivingAbsence(getFileSize(missing))) == Just(0)  #271 (line in Coconut source)
 
 
 
-def test_temporary(root):  #196 (line in Coconut source)
-    @do  #197 (line in Coconut source)
-    async def writing(path: Path[Abs, T.Any], handle: T.Any) -> IO[(_coconut.typing.Tuple[Path[Abs, T.Any], int])]:  #198 (line in Coconut source)
-        await hPutStr(handle, "hello")  #199 (line in Coconut source)
-        await hClose(handle)  #200 (line in Coconut source)
-        return (_coconut_op_U3e_U3e_U3e_U3d)(getFileSize(path), (lambda size: pure((path, size))))  #201 (line in Coconut source)
+def test_temporary(root):  #274 (line in Coconut source)
+    @do  #275 (line in Coconut source)
+    async def writing(path: Path[Abs, T.Any], handle: T.Any) -> IO[(_coconut.typing.Tuple[Path[Abs, T.Any], int])]:  #276 (line in Coconut source)
+        await hPutStr(handle, "hello")  #277 (line in Coconut source)
+        await hClose(handle)  #278 (line in Coconut source)
+        return (_coconut_op_U3e_U3e_U3e_U3d)(getFileSize(path), (lambda size: pure((path, size))))  #279 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(writing, None, lambda: {"Path": lambda: Path, "Abs": lambda: Abs, "T": lambda: T, "IO": lambda: IO, "_coconut": lambda: _coconut, "int": lambda: int})  #197 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(writing, None, lambda: {"Path": lambda: Path, "Abs": lambda: Abs, "T": lambda: T, "IO": lambda: IO, "_coconut": lambda: _coconut, "int": lambda: int})  #275 (line in Coconut source)
 
 
-    path, size = run(withTempFile(root, "x.txt", writing))  #203 (line in Coconut source)
-    assert size == 5 and parent(path) == root and not run(doesFileExist(path))  #204 (line in Coconut source)
-    assert filename(path).path.startswith("x") and filename(path).path.endswith(".txt")  #205 (line in Coconut source)
-    assert _coconut_star_pipe(run(withSystemTempDir("dir", lambda d: (_coconut_op_U3e_U3e_U3e_U3d)(doesDirExist(d), (lambda e: pure((e, d)))))),  #206 (line in Coconut source)
-        (lambda existed, d: existed and not run(doesDirExist(d))))  #207 (line in Coconut source)
-    opened, handle = run(openTempFile(root, "y"))  #209 (line in Coconut source)
-    run(hClose(handle))  #210 (line in Coconut source)
-    made = run(createTempDir(root, "z"))  #211 (line in Coconut source)
-    assert run(doesFileExist(opened)) and run(doesDirExist(made))  #212 (line in Coconut source)
-    run(copyFile(opened, (_coconut_op_U3c_U2f_U3e)(made, relfile("copy"))))  #213 (line in Coconut source)
-    run(renameDir(made, (_coconut_op_U3c_U2f_U3e)(root, reldir("renamed"))))  #214 (line in Coconut source)
-    assert run(doesFileExist((_coconut_op_U3c_U2f_U3e)(root, relfile("renamed/copy"))))  #215 (line in Coconut source)
-    run(removeDirRecur((_coconut_op_U3c_U2f_U3e)(root, reldir("renamed"))))  #216 (line in Coconut source)
-    assert not run(doesDirExist((_coconut_op_U3c_U2f_U3e)(root, reldir("renamed"))))  #217 (line in Coconut source)
+    path, size = run(withTempFile(root, "x.txt", writing))  #281 (line in Coconut source)
+    assert size == 5 and parent(path) == root and not run(doesFileExist(path))  #282 (line in Coconut source)
+    assert filename(path).path.startswith("x") and filename(path).path.endswith(".txt")  #283 (line in Coconut source)
+    assert _coconut_star_pipe(run(withSystemTempDir("dir", lambda d: (_coconut_op_U3e_U3e_U3e_U3d)(doesDirExist(d), (lambda e: pure((e, d)))))),  #284 (line in Coconut source)
+        (lambda existed, d: existed and not run(doesDirExist(d))))  #285 (line in Coconut source)
+    opened, handle = run(openTempFile(root, "y"))  #287 (line in Coconut source)
+    run(hClose(handle))  #288 (line in Coconut source)
+    made = run(createTempDir(root, "z"))  #289 (line in Coconut source)
+    assert run(doesFileExist(opened)) and run(doesDirExist(made))  #290 (line in Coconut source)
+    run(copyFile(opened, (_coconut_op_U3c_U2f_U3e)(made, relfile("copy"))))  #291 (line in Coconut source)
+    run(renameDir(made, (_coconut_op_U3c_U2f_U3e)(root, reldir("renamed"))))  #292 (line in Coconut source)
+    assert run(doesFileExist((_coconut_op_U3c_U2f_U3e)(root, relfile("renamed/copy"))))  #293 (line in Coconut source)
+    run(removeDirRecur((_coconut_op_U3c_U2f_U3e)(root, reldir("renamed"))))  #294 (line in Coconut source)
+    assert not run(doesDirExist((_coconut_op_U3c_U2f_U3e)(root, reldir("renamed"))))  #295 (line in Coconut source)

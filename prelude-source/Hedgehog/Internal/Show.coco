@@ -8,7 +8,15 @@ import typing as T
 from prelude.base.classes import liftA2
 from prelude.base.types import Maybe
 from prelude.Text.Show.Pretty import (
-    Con, List as ListOf, Rec, Tuple as TupleOf, Value, ppShow as showPretty, prettyShown, reify as mkValue, valToStr,
+    Con,
+    List as ListOf,
+    Rec,
+    Tuple as TupleOf,
+    Value,
+    ppShow as showPretty,
+    prettyShown,
+    reify as mkValue,
+    valToStr,
 )
 
 
@@ -49,7 +57,9 @@ union _DocDiff:
     data _Close(indent: int, line: str)
 
 
-def _all_diffs(xs: Value[], ys: Value[]) -> T.List[ValueDiff] = [valueDiff(x, y) for x, y in zip(xs, ys)]
+def _all_diffs(xs: Value[], ys: Value[]) -> T.List[ValueDiff] = [
+    valueDiff(x, y) for x, y in zip(xs, ys)
+]
 
 
 case def valueDiff:
@@ -58,8 +68,14 @@ case def valueDiff:
     """
     type(x: Value, y: Value) -> ValueDiff
     case(x, y if x == y) = ValueSame(x)
-    case(Con(c, xs), Con(d, ys) if c == d and len(xs) == len(ys)) = ValueCon(c, _all_diffs(xs, ys))
-    case(Rec(c, xs), Rec(d, ys) if c == d and [name for name, _ in xs] == [name for name, _ in ys]) =
+    case(
+        Con(c, xs),
+        Con(d, ys) if c == d and len(xs) == len(ys)
+    ) = ValueCon(c, _all_diffs(xs, ys))
+    case(
+        Rec(c, xs),
+        Rec(d, ys) if c == d and [name for name, _ in xs] == [name for name, _ in ys]
+    ) =
         ValueRec(c, [(name, valueDiff(x, y)) for (name, x), (_, y) in zip(xs, ys)])
     case(TupleOf(xs), TupleOf(ys) if len(xs) == len(ys)) = ValueTuple(_all_diffs(xs, ys))
     case(ListOf(xs), ListOf(ys) if len(xs) == len(ys)) = ValueList(_all_diffs(xs, ys))
@@ -93,10 +109,18 @@ def toLineDiff(diff: ValueDiff) -> T.List[LineDiff] =
     """
     toLineDiff :: ValueDiff -> [LineDiff]
     """
-    [line for part in _with_open(_without_first(_parts(0, diff))) for line in _part_lines(0, "", part)]
+    [
+        line
+        for part in _with_open(_without_first(_parts(0, diff)))
+        for line in _part_lines(0, "", part)
+    ]
 
 
-def _each_line(make: (int, str) -> _DocDiff, indent: int, val: Value) -> T.List[_DocDiff] =
+def _each_line(
+    make: (int, str) -> _DocDiff,
+    indent: int,
+    val: Value,
+) -> T.List[_DocDiff] =
     [make(indent, line) for line in valToStr(val).split("\n")]
 
 
@@ -104,24 +128,41 @@ def _changed(indent: int, x: Value, y: Value) -> T.List[_DocDiff] =
     _each_line(_Removed, indent, x) + _each_line(_Added, indent, y)
 
 
-def _is_short(diff: ValueDiff) -> bool = all("\n" not in valToStr(_side(left, diff)) for left in (True, False))
+def _is_short(diff: ValueDiff) -> bool = all(
+    "\n" not in valToStr(_side(left, diff)) for left in (True, False)
+)
 
 
 case def _parts:
     type(indent: int, diff: ValueDiff) -> T.List[_DocDiff]
     case(indent, ValueSame(x)) = _each_line(_Same, indent, x)
-    case(indent, diff if _is_short(diff)) = _changed(indent, _side(True, diff), _side(False, diff))
-    case(indent, ValueCon(c, xs)) = [_Same(indent, c)] + [part for x in xs for part in _parts(indent + 2, x)]
+    case(indent, diff if _is_short(diff)) = _changed(
+        indent, _side(True, diff), _side(False, diff)
+    )
+    case(indent, ValueCon(c, xs)) = [_Same(indent, c)] + [
+        part for x in xs for part in _parts(indent + 2, x)
+    ]
     case(indent, ValueRec(c, xs)) = [
         _Same(indent, c),
         _Open(indent, "{"),
-        *[_Item(indent + 2, ", ", [_Same(0, name + " ="), *_parts(2, x)]) for name, x in xs],
+        *[
+            _Item(indent + 2, ", ", [_Same(0, name + " ="), *_parts(2, x)])
+            for name, x in xs
+        ],
         _Close(indent + 2, "}"),
     ]
     case(indent, ValueTuple(xs)) =
-        [_Open(indent, "("), *[_Item(indent, ", ", _parts(0, x)) for x in xs], _Close(indent, ")")]
+        [
+            _Open(indent, "("),
+            *[_Item(indent, ", ", _parts(0, x)) for x in xs],
+            _Close(indent, ")"),
+        ]
     case(indent, ValueList(xs)) =
-        [_Open(indent, "["), *[_Item(indent, ", ", _parts(0, x)) for x in xs], _Close(indent, "]")]
+        [
+            _Open(indent, "["),
+            *[_Item(indent, ", ", _parts(0, x)) for x in xs],
+            _Close(indent, "]"),
+        ]
     case(indent, ValueChanged(x, y)) = _changed(indent, x, y)
 
 
@@ -129,8 +170,12 @@ case def _without_first:
     """Replaces the comma of the first item after each opening bracket."""
     type(parts: T.List[_DocDiff]) -> T.List[_DocDiff]
     case([_Open(_, _) as start, _Item(indent, prefix, inner)] + rest) =
-        [start, _Item(indent + len(prefix), "", _without_first(inner))] + _without_first(rest)
-    case([_Item(indent, prefix, inner)] + rest) = [_Item(indent, prefix, _without_first(inner))] + _without_first(rest)
+        [start, _Item(indent + len(prefix), "", _without_first(inner))] + _without_first(
+            rest
+        )
+    case([_Item(indent, prefix, inner)] + rest) = (
+        [_Item(indent, prefix, _without_first(inner))] + _without_first(rest)
+    )
     case([part] + rest) = [part] + _without_first(rest)
     case(_) = []
 
@@ -138,8 +183,12 @@ case def _without_first:
 case def _with_open:
     """Puts each opening bracket on the line before it."""
     type(parts: T.List[_DocDiff]) -> T.List[_DocDiff]
-    case([_Same(indent, line), _Open(_, bracket)] + rest) = [_Same(indent, f"{line} {bracket}")] + _with_open(rest)
-    case([_Item(indent, prefix, inner)] + rest) = [_Item(indent, prefix, _with_open(inner))] + _with_open(rest)
+    case([_Same(indent, line), _Open(_, bracket)] + rest) = (
+        [_Same(indent, f"{line} {bracket}")] + _with_open(rest)
+    )
+    case([_Item(indent, prefix, inner)] + rest) = (
+        [_Item(indent, prefix, _with_open(inner))] + _with_open(rest)
+    )
     case([part] + rest) = [part] + _with_open(rest)
     case(_) = []
 
@@ -150,11 +199,21 @@ def _all_lines(indent: int, parts: _DocDiff[]) -> T.List[LineDiff] =
 
 case def _part_lines:
     type(outer: int, prefix: str, part: _DocDiff) -> T.List[LineDiff]
-    case(outer, prefix, _Same(indent, line)) = [LineSame(" " * outer + prefix + " " * indent + line)]
-    case(outer, prefix, _Removed(indent, line)) = [LineRemoved(" " * outer + prefix + " " * indent + line)]
-    case(outer, prefix, _Added(indent, line)) = [LineAdded(" " * outer + prefix + " " * indent + line)]
-    case(outer, prefix, _Open(indent, line)) = [LineSame(" " * outer + prefix + " " * indent + line)]
-    case(outer, prefix, _Close(indent, line)) = [LineSame(" " * (outer + len(prefix) + indent) + line)]
+    case(outer, prefix, _Same(indent, line)) = [
+        LineSame(" " * outer + prefix + " " * indent + line)
+    ]
+    case(outer, prefix, _Removed(indent, line)) = [
+        LineRemoved(" " * outer + prefix + " " * indent + line)
+    ]
+    case(outer, prefix, _Added(indent, line)) = [
+        LineAdded(" " * outer + prefix + " " * indent + line)
+    ]
+    case(outer, prefix, _Open(indent, line)) = [
+        LineSame(" " * outer + prefix + " " * indent + line)
+    ]
+    case(outer, prefix, _Close(indent, line)) = [
+        LineSame(" " * (outer + len(prefix) + indent) + line)
+    ]
     case(outer, prefix, _Item(indent, comma, parts)) =
         # (both versions of a changed item get the comma)
         [line for part in parts[:first] for line in _part_lines(start, comma, part)] + _all_lines(

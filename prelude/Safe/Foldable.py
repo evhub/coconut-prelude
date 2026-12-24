@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x303679f2
+# __coconut_hash__ = 0xa2747d18
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Safe/Foldable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -107,379 +107,380 @@ from prelude.base.foldable import find  #13 (line in Coconut source)
 from prelude.base.foldable import maximumBy  #13 (line in Coconut source)
 from prelude.base.foldable import minimumBy  #13 (line in Coconut source)
 from prelude.base.foldable import toList  #13 (line in Coconut source)
-from prelude.base.types import Maybe  #14 (line in Coconut source)
-from prelude.base.types import Just  #14 (line in Coconut source)
-from prelude.base.types import Nothing  #14 (line in Coconut source)
-from prelude.base.types import nothing  #14 (line in Coconut source)
-from prelude.base.types import compare  #14 (line in Coconut source)
-from prelude.base.types import error  #14 (line in Coconut source)
-from prelude.Data.Maybe import fromJust  #15 (line in Coconut source)
-from prelude.Data.Maybe import fromMaybe  #15 (line in Coconut source)
+from prelude.base.types import Maybe  #23 (line in Coconut source)
+from prelude.base.types import Just  #23 (line in Coconut source)
+from prelude.base.types import Nothing  #23 (line in Coconut source)
+from prelude.base.types import nothing  #23 (line in Coconut source)
+from prelude.base.types import compare  #23 (line in Coconut source)
+from prelude.base.types import error  #23 (line in Coconut source)
+from prelude.Data.Maybe import fromJust  #24 (line in Coconut source)
+from prelude.Data.Maybe import fromMaybe  #24 (line in Coconut source)
 
 
-def _def(may: _coconut.typing.Callable[..., Maybe[T.Any]]) -> _coconut.typing.Callable[..., T.Any]:  #18 (line in Coconut source)
-    return lambda default, *args: fromMaybe(default, may(*args))  #18 (line in Coconut source)
+def _def(may: _coconut.typing.Callable[..., Maybe[T.Any]]) -> _coconut.typing.Callable[..., T.Any]:  #27 (line in Coconut source)
+    return lambda default, *args: fromMaybe(  #27 (line in Coconut source)
+        default, may(*args))  #28 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_def)  #18 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_def)  #27 (line in Coconut source)
 
 
-def _note(name: str, may: _coconut.typing.Callable[..., Maybe[T.Any]]) -> _coconut.typing.Callable[..., T.Any]:  #21 (line in Coconut source)
-    return lambda note, *args: _noted(name, note, may(*args))  #21 (line in Coconut source)
+def _note(name: str, may: _coconut.typing.Callable[..., Maybe[T.Any]]) -> _coconut.typing.Callable[..., T.Any]:  #32 (line in Coconut source)
+    return (lambda note, *args: _noted(name, note, may(*args)))  #33 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_note)  #21 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_note)  #32 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #24 (line in Coconut source)
-    @_coconut_tco  #24 (line in Coconut source)
-    def _noted(name: str, note: str, m: Maybe[T.Any]) -> T.Any:  #24 (line in Coconut source)
+if TYPE_CHECKING:  #37 (line in Coconut source)
+    @_coconut_tco  #37 (line in Coconut source)
+    def _noted(name: str, note: str, m: Maybe[T.Any]) -> T.Any:  #37 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #24 (line in Coconut source)
-            if _coconut.isinstance(m, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(m, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #24 (line in Coconut source)
-                pass  #24 (line in Coconut source)
-            else:  #24 (line in Coconut source)
-                _coconut.match_must_be_total(m)  #24 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #26 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #27 (line in Coconut source)
-        if _coconut.isinstance(m, Just):  #26 (line in Coconut source)
-            x = _coconut.fields_of(Just)(m)[0]  #26 (line in Coconut source)
-            return x  #26 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #27 (line in Coconut source)
-        if _coconut.is_instance(m, _coconut_case_instance_0):  #27 (line in Coconut source)
-            return error(f"{name}, {note}")  #27 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #24 (line in Coconut source)
-else:  #24 (line in Coconut source)
-    @_coconut_tco  #24 (line in Coconut source)
-    @_coconut_match_params('3 name, note, m', {"name": 'str', "note": 'str', "m": 'Maybe[T.Any]', "return": 'T.Any'})  #25 (line in Coconut source)
-    def _noted(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #24 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #24 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #24 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #24 (line in Coconut source)
-        if not _coconut_match_check_0:  #26 (line in Coconut source)
-            if _coconut_match_args_len == 3:  #26 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[2]  #26 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Just):  #26 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #26 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #26 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #26 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #26 (line in Coconut source)
-                            _coconut_match_check_0 = True  #26 (line in Coconut source)
-            if _coconut_match_check_0:  #26 (line in Coconut source)
-                x = _coconut_match_set_name_x  #26 (line in Coconut source)
-
-                return x  #26 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #27 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("name" not in _coconut_match_kwargs) and ("note" not in _coconut_match_kwargs):  #27 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_args[0]  #27 (line in Coconut source)
-                _coconut_match_set_name_note = _coconut_match_args[1]  #27 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[2]  #27 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #27 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #27 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #27 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #27 (line in Coconut source)
-                            _coconut_match_check_0 = True  #27 (line in Coconut source)
-            if _coconut_match_check_0:  #27 (line in Coconut source)
-                name = _coconut_match_set_name_name  #27 (line in Coconut source)
-                note = _coconut_match_set_name_note  #27 (line in Coconut source)
-
-                return _coconut_tail_call_of(error)(f"{name}, {note}")  #27 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #37 (line in Coconut source)
+            if _coconut.isinstance(m, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(m, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #37 (line in Coconut source)
+                pass  #37 (line in Coconut source)
+            else:  #37 (line in Coconut source)
+                _coconut.match_must_be_total(m)  #37 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #39 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #40 (line in Coconut source)
+        if _coconut.isinstance(m, Just):  #39 (line in Coconut source)
+            x = _coconut.fields_of(Just)(m)[0]  #39 (line in Coconut source)
+            return x  #39 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #40 (line in Coconut source)
+        if _coconut.is_instance(m, _coconut_case_instance_0):  #40 (line in Coconut source)
+            return error(f"{name}, {note}")  #40 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #37 (line in Coconut source)
+else:  #37 (line in Coconut source)
+    @_coconut_tco  #37 (line in Coconut source)
+    @_coconut_match_params('3 name, note, m', {"name": 'str', "note": 'str', "m": 'Maybe[T.Any]', "return": 'T.Any'})  #38 (line in Coconut source)
+    def _noted(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #37 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #24 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _noted:', _coconut_match_args, _coconut_match_kwargs)  #24 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #37 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #37 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #37 (line in Coconut source)
+        if not _coconut_match_check_0:  #39 (line in Coconut source)
+            if _coconut_match_args_len == 3:  #39 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[2]  #39 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Just):  #39 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #39 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #39 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #39 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #39 (line in Coconut source)
+                            _coconut_match_check_0 = True  #39 (line in Coconut source)
+            if _coconut_match_check_0:  #39 (line in Coconut source)
+                x = _coconut_match_set_name_x  #39 (line in Coconut source)
+
+                return x  #39 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #40 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("name" not in _coconut_match_kwargs) and ("note" not in _coconut_match_kwargs):  #40 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_args[0]  #40 (line in Coconut source)
+                _coconut_match_set_name_note = _coconut_match_args[1]  #40 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[2]  #40 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #40 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #40 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #40 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #40 (line in Coconut source)
+                            _coconut_match_check_0 = True  #40 (line in Coconut source)
+            if _coconut_match_check_0:  #40 (line in Coconut source)
+                name = _coconut_match_set_name_name  #40 (line in Coconut source)
+                note = _coconut_match_set_name_note  #40 (line in Coconut source)
+
+                return _coconut_tail_call_of(error)(f"{name}, {note}")  #40 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #37 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _noted:', _coconut_match_args, _coconut_match_kwargs)  #37 (line in Coconut source)
 
-@_coconut_tco  #30 (line in Coconut source)
-def _nonempty(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> Maybe[T.Any]:  #30 (line in Coconut source)
+
+
+
+@_coconut_tco  #43 (line in Coconut source)
+def _nonempty(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> Maybe[T.Any]:  #43 (line in Coconut source)
 # func on the elements, if there are any
-    _coconut_where_items_0 = toList(xs)  #33 (line in Coconut source)
+    _coconut_where_items_0 = toList(xs)  #46 (line in Coconut source)
 
 
-    if _coconut_where_items_0:  #32 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(func(_coconut_where_items_0))  #32 (line in Coconut source)
-    return nothing  #32 (line in Coconut source)
+    if _coconut_where_items_0:  #45 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(func(_coconut_where_items_0))  #45 (line in Coconut source)
+    return nothing  #45 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nonempty)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nonempty)  #43 (line in Coconut source)
 
 
-@_coconut_tco  #36 (line in Coconut source)
-def foldl1May(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> Maybe[T.Any]:  #36 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def foldl1May(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> Maybe[T.Any]:  #49 (line in Coconut source)
     """
     foldl1May :: Foldable t => (a -> a -> a) -> t a -> Maybe a
-    """  #39 (line in Coconut source)
-    return _coconut_tail_call_of(_nonempty)(_coconut_partial(foldl1, func), xs)  #40 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return _coconut_tail_call_of(_nonempty)(_coconut_partial(foldl1, func), xs)  #53 (line in Coconut source)
 
 
 #: foldl1Def :: Foldable t => a -> (a -> a -> a) -> t a -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl1May)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl1May)  #49 (line in Coconut source)
 
 
-foldl1Def = _def(foldl1May)  #44 (line in Coconut source)
+foldl1Def = _def(foldl1May)  #57 (line in Coconut source)
 
 #: foldl1Note :: Foldable t => String -> (a -> a -> a) -> t a -> a
-foldl1Note = _note("Safe.foldl1Note", foldl1May)  #47 (line in Coconut source)
+foldl1Note = _note("Safe.foldl1Note", foldl1May)  #60 (line in Coconut source)
 
 
 # (Python is strict anyway)
-foldl1May_ = foldl1May  #51 (line in Coconut source)
-foldl1Def_ = foldl1Def  #52 (line in Coconut source)
-foldl1Note_ = foldl1Note  #53 (line in Coconut source)
+foldl1May_ = foldl1May  #64 (line in Coconut source)
+foldl1Def_ = foldl1Def  #65 (line in Coconut source)
+foldl1Note_ = foldl1Note  #66 (line in Coconut source)
 
 
-@_coconut_tco  #56 (line in Coconut source)
-def foldr1May(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> Maybe[T.Any]:  #56 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def foldr1May(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> Maybe[T.Any]:  #69 (line in Coconut source)
     """
     foldr1May :: Foldable t => (a -> a -> a) -> t a -> Maybe a
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call_of(_nonempty)(_coconut_partial(foldr1, func), xs)  #60 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of(_nonempty)(_coconut_partial(foldr1, func), xs)  #73 (line in Coconut source)
 
 
 #: foldr1Def :: Foldable t => a -> (a -> a -> a) -> t a -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr1May)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr1May)  #69 (line in Coconut source)
 
 
-foldr1Def = _def(foldr1May)  #64 (line in Coconut source)
+foldr1Def = _def(foldr1May)  #77 (line in Coconut source)
 
 #: foldr1Note :: Foldable t => String -> (a -> a -> a) -> t a -> a
-foldr1Note = _note("Safe.foldr1Note", foldr1May)  #67 (line in Coconut source)
+foldr1Note = _note("Safe.foldr1Note", foldr1May)  #80 (line in Coconut source)
 
 
-@_coconut_tco  #70 (line in Coconut source)
-def minimumMay(xs: T.Any) -> Maybe[T.Any]:  #70 (line in Coconut source)
+@_coconut_tco  #83 (line in Coconut source)
+def minimumMay(xs: T.Any) -> Maybe[T.Any]:  #83 (line in Coconut source)
     """
     minimumMay :: (Foldable t, Ord a) => t a -> Maybe a
-    """  #73 (line in Coconut source)
-    return _coconut_tail_call_of(minimumByMay)(compare, xs)  #74 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return _coconut_tail_call_of(minimumByMay)(compare, xs)  #87 (line in Coconut source)
 
 
 #: minimumDef :: (Foldable t, Ord a) => a -> t a -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumMay)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumMay)  #83 (line in Coconut source)
 
 
-minimumDef = _def(minimumMay)  #78 (line in Coconut source)
+minimumDef = _def(minimumMay)  #91 (line in Coconut source)
 
 #: minimumNote :: (Foldable t, Ord a) => String -> t a -> a
-minimumNote = _note("Safe.minimumNote", minimumMay)  #81 (line in Coconut source)
+minimumNote = _note("Safe.minimumNote", minimumMay)  #94 (line in Coconut source)
 
 
-@_coconut_tco  #84 (line in Coconut source)
-def minimumByMay(cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> Maybe[T.Any]:  #84 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def minimumByMay(cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> Maybe[T.Any]:  #97 (line in Coconut source)
     """
     minimumByMay :: Foldable t => (a -> a -> Ordering) -> t a -> Maybe a
-    """  #87 (line in Coconut source)
-    return _coconut_tail_call_of(_nonempty)(_coconut_partial(minimumBy, cmp), xs)  #88 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of(_nonempty)(_coconut_partial(minimumBy, cmp), xs)  #101 (line in Coconut source)
 
 
 #: minimumByDef :: Foldable t => a -> (a -> a -> Ordering) -> t a -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumByMay)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumByMay)  #97 (line in Coconut source)
 
 
-minimumByDef = _def(minimumByMay)  #92 (line in Coconut source)
+minimumByDef = _def(minimumByMay)  #105 (line in Coconut source)
 
 #: minimumByNote :: Foldable t => String -> (a -> a -> Ordering) -> t a -> a
-minimumByNote = _note("Safe.minimumByNote", minimumByMay)  #95 (line in Coconut source)
+minimumByNote = _note("Safe.minimumByNote", minimumByMay)  #108 (line in Coconut source)
 
 
-@_coconut_tco  #98 (line in Coconut source)
-def maximumMay(xs: T.Any) -> Maybe[T.Any]:  #98 (line in Coconut source)
+@_coconut_tco  #111 (line in Coconut source)
+def maximumMay(xs: T.Any) -> Maybe[T.Any]:  #111 (line in Coconut source)
     """
     maximumMay :: (Foldable t, Ord a) => t a -> Maybe a
-    """  #101 (line in Coconut source)
-    return _coconut_tail_call_of(maximumByMay)(compare, xs)  #102 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of(maximumByMay)(compare, xs)  #115 (line in Coconut source)
 
 
 #: maximumDef :: (Foldable t, Ord a) => a -> t a -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumMay)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumMay)  #111 (line in Coconut source)
 
 
-maximumDef = _def(maximumMay)  #106 (line in Coconut source)
+maximumDef = _def(maximumMay)  #119 (line in Coconut source)
 
 #: maximumNote :: (Foldable t, Ord a) => String -> t a -> a
-maximumNote = _note("Safe.maximumNote", maximumMay)  #109 (line in Coconut source)
+maximumNote = _note("Safe.maximumNote", maximumMay)  #122 (line in Coconut source)
 
 
-@_coconut_tco  #112 (line in Coconut source)
-def maximumByMay(cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> Maybe[T.Any]:  #112 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def maximumByMay(cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> Maybe[T.Any]:  #125 (line in Coconut source)
     """
     maximumByMay :: Foldable t => (a -> a -> Ordering) -> t a -> Maybe a
-    """  #115 (line in Coconut source)
-    return _coconut_tail_call_of(_nonempty)(_coconut_partial(maximumBy, cmp), xs)  #116 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of(_nonempty)(_coconut_partial(maximumBy, cmp), xs)  #129 (line in Coconut source)
 
 
 #: maximumByDef :: Foldable t => a -> (a -> a -> Ordering) -> t a -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumByMay)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumByMay)  #125 (line in Coconut source)
 
 
-maximumByDef = _def(maximumByMay)  #120 (line in Coconut source)
+maximumByDef = _def(maximumByMay)  #133 (line in Coconut source)
 
 #: maximumByNote :: Foldable t => String -> (a -> a -> Ordering) -> t a -> a
-maximumByNote = _note("Safe.maximumByNote", maximumByMay)  #123 (line in Coconut source)
+maximumByNote = _note("Safe.maximumByNote", maximumByMay)  #136 (line in Coconut source)
 
 
-@_coconut_tco  #126 (line in Coconut source)
-def minimumBound(bound: T.Any, xs: T.Any) -> T.Any:  #126 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def minimumBound(bound: T.Any, xs: T.Any) -> T.Any:  #139 (line in Coconut source)
     """
     minimumBound :: (Foldable t, Ord a) => a -> t a -> a
     -- the smallest of bound and the elements
-    """  #130 (line in Coconut source)
-    return _coconut_tail_call_of(minimumBoundBy)(bound, compare, xs)  #131 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    return _coconut_tail_call_of(minimumBoundBy)(bound, compare, xs)  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumBound)  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumBound)  #139 (line in Coconut source)
 
 
-@_coconut_tco  #134 (line in Coconut source)
-def minimumBoundBy(bound: T.Any, cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> T.Any:  #134 (line in Coconut source)
+@_coconut_tco  #147 (line in Coconut source)
+def minimumBoundBy(bound: T.Any, cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> T.Any:  #147 (line in Coconut source)
     """
     minimumBoundBy :: Foldable t => a -> (a -> a -> Ordering) -> t a -> a
-    """  #137 (line in Coconut source)
-    return _coconut_tail_call_of(minimumBy)(cmp, [bound, *toList(xs)])  #138 (line in Coconut source)
+    """  #150 (line in Coconut source)
+    return _coconut_tail_call_of(minimumBy)(cmp, [bound, *toList(xs)])  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumBoundBy)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumBoundBy)  #147 (line in Coconut source)
 
 
-@_coconut_tco  #141 (line in Coconut source)
-def minimumBounded(xs: T.Any, tp: T.Any) -> T.Any:  #141 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def minimumBounded(xs: T.Any, tp: T.Any) -> T.Any:  #154 (line in Coconut source)
     """
     minimumBounded :: (Foldable t, Ord a, Bounded a) => t a -> a
     -- the smallest element, or maxBound if there aren't any (tp is the type
     --  of the elements, which Haskell infers)
-    """  #146 (line in Coconut source)
-    return _coconut_tail_call_of(minimumBound)(maxBound(tp), xs)  #147 (line in Coconut source)
+    """  #159 (line in Coconut source)
+    return _coconut_tail_call_of(minimumBound)(maxBound(tp), xs)  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumBounded)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumBounded)  #154 (line in Coconut source)
 
 
-@_coconut_tco  #150 (line in Coconut source)
-def maximumBound(bound: T.Any, xs: T.Any) -> T.Any:  #150 (line in Coconut source)
+@_coconut_tco  #163 (line in Coconut source)
+def maximumBound(bound: T.Any, xs: T.Any) -> T.Any:  #163 (line in Coconut source)
     """
     maximumBound :: (Foldable t, Ord a) => a -> t a -> a
     -- the largest of bound and the elements
-    """  #154 (line in Coconut source)
-    return _coconut_tail_call_of(maximumBoundBy)(bound, compare, xs)  #155 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return _coconut_tail_call_of(maximumBoundBy)(bound, compare, xs)  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumBound)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumBound)  #163 (line in Coconut source)
 
 
-@_coconut_tco  #158 (line in Coconut source)
-def maximumBoundBy(bound: T.Any, cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> T.Any:  #158 (line in Coconut source)
+@_coconut_tco  #171 (line in Coconut source)
+def maximumBoundBy(bound: T.Any, cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> T.Any:  #171 (line in Coconut source)
     """
     maximumBoundBy :: Foldable t => a -> (a -> a -> Ordering) -> t a -> a
-    """  #161 (line in Coconut source)
-    return _coconut_tail_call_of(maximumBy)(cmp, [bound, *toList(xs)])  #162 (line in Coconut source)
+    """  #174 (line in Coconut source)
+    return _coconut_tail_call_of(maximumBy)(cmp, [bound, *toList(xs)])  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumBoundBy)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumBoundBy)  #171 (line in Coconut source)
 
 
-@_coconut_tco  #165 (line in Coconut source)
-def maximumBounded(xs: T.Any, tp: T.Any) -> T.Any:  #165 (line in Coconut source)
+@_coconut_tco  #178 (line in Coconut source)
+def maximumBounded(xs: T.Any, tp: T.Any) -> T.Any:  #178 (line in Coconut source)
     """
     maximumBounded :: (Foldable t, Ord a, Bounded a) => t a -> a
     -- the largest element, or minBound if there aren't any (tp is the type
     --  of the elements, which Haskell infers)
-    """  #170 (line in Coconut source)
-    return _coconut_tail_call_of(maximumBound)(minBound(tp), xs)  #171 (line in Coconut source)
+    """  #183 (line in Coconut source)
+    return _coconut_tail_call_of(maximumBound)(minBound(tp), xs)  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumBounded)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumBounded)  #178 (line in Coconut source)
 
 
-@_coconut_tco  #174 (line in Coconut source)
-def findJust(pred: _coconut.typing.Callable[[T.Any], bool], xs: T.Any) -> T.Any:  #174 (line in Coconut source)
+@_coconut_tco  #187 (line in Coconut source)
+def findJust(pred: _coconut.typing.Callable[[T.Any], bool], xs: T.Any) -> T.Any:  #187 (line in Coconut source)
     """
     findJust :: Foldable t => (a -> Bool) -> t a -> a
     -- find, but an error if there's no such element
-    """  #178 (line in Coconut source)
-    return _coconut_tail_call_of(fromJust)(find(pred, xs))  #179 (line in Coconut source)
+    """  #191 (line in Coconut source)
+    return _coconut_tail_call_of(fromJust)(find(pred, xs))  #192 (line in Coconut source)
 
 
 #: findJustDef :: Foldable t => a -> (a -> Bool) -> t a -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findJust)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findJust)  #187 (line in Coconut source)
 
 
-findJustDef = _def(find)  #183 (line in Coconut source)
+findJustDef = _def(find)  #196 (line in Coconut source)
 
 #: findJustNote :: Foldable t => String -> (a -> Bool) -> t a -> a
-findJustNote = _note("Safe.findJustNote", find)  #186 (line in Coconut source)
+findJustNote = _note("Safe.findJustNote", find)  #199 (line in Coconut source)
 
 
-@_coconut_tco  #189 (line in Coconut source)
-def foldl1Safe(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> T.Any:  #189 (line in Coconut source)
+@_coconut_tco  #202 (line in Coconut source)
+def foldl1Safe(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> T.Any:  #202 (line in Coconut source)
     """
     foldl1Safe :: (Monoid m, Foldable t) => (m -> m -> m) -> t m -> m
-    """  #192 (line in Coconut source)
-    return _coconut_tail_call_of(foldl)(func, mempty, xs)  #193 (line in Coconut source)
+    """  #205 (line in Coconut source)
+    return _coconut_tail_call_of(foldl)(func, mempty, xs)  #206 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl1Safe)  #189 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl1Safe)  #202 (line in Coconut source)
 
 
-@_coconut_tco  #196 (line in Coconut source)
-def foldr1Safe(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> T.Any:  #196 (line in Coconut source)
+@_coconut_tco  #209 (line in Coconut source)
+def foldr1Safe(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any) -> T.Any:  #209 (line in Coconut source)
     """
     foldr1Safe :: (Monoid m, Foldable t) => (m -> m -> m) -> t m -> m
-    """  #199 (line in Coconut source)
-    return _coconut_tail_call_of(foldr)(func, mempty, xs)  #200 (line in Coconut source)
+    """  #212 (line in Coconut source)
+    return _coconut_tail_call_of(foldr)(func, mempty, xs)  #213 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr1Safe)  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr1Safe)  #209 (line in Coconut source)
 
 
-@_coconut_tco  #203 (line in Coconut source)
-def findJustSafe(pred: _coconut.typing.Callable[[T.Any], bool], xs: T.Any) -> T.Any:  #203 (line in Coconut source)
+@_coconut_tco  #216 (line in Coconut source)
+def findJustSafe(pred: _coconut.typing.Callable[[T.Any], bool], xs: T.Any) -> T.Any:  #216 (line in Coconut source)
     """
     findJustSafe :: (Monoid m, Foldable t) => (m -> Bool) -> t m -> m
-    """  #206 (line in Coconut source)
-    return _coconut_tail_call_of(findJustDef)(mempty, pred, xs)  #207 (line in Coconut source)
+    """  #219 (line in Coconut source)
+    return _coconut_tail_call_of(findJustDef)(mempty, pred, xs)  #220 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findJustSafe)  #203 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findJustSafe)  #216 (line in Coconut source)
 
 
-__all__ = [  #210 (line in Coconut source)
-    "foldl1May",  #211 (line in Coconut source)
-    "foldl1Def",  #212 (line in Coconut source)
-    "foldl1Note",  #213 (line in Coconut source)
-    "foldl1May_",  #214 (line in Coconut source)
-    "foldl1Def_",  #215 (line in Coconut source)
-    "foldl1Note_",  #216 (line in Coconut source)
-    "foldr1May",  #217 (line in Coconut source)
-    "foldr1Def",  #218 (line in Coconut source)
-    "foldr1Note",  #219 (line in Coconut source)
-    "minimumMay",  #220 (line in Coconut source)
-    "minimumDef",  #221 (line in Coconut source)
-    "minimumNote",  #222 (line in Coconut source)
-    "minimumByMay",  #223 (line in Coconut source)
-    "minimumByDef",  #224 (line in Coconut source)
-    "minimumByNote",  #225 (line in Coconut source)
-    "maximumMay",  #226 (line in Coconut source)
-    "maximumDef",  #227 (line in Coconut source)
-    "maximumNote",  #228 (line in Coconut source)
-    "maximumByMay",  #229 (line in Coconut source)
-    "maximumByDef",  #230 (line in Coconut source)
-    "maximumByNote",  #231 (line in Coconut source)
-    "minimumBound",  #232 (line in Coconut source)
-    "minimumBoundBy",  #233 (line in Coconut source)
-    "minimumBounded",  #234 (line in Coconut source)
-    "maximumBound",  #235 (line in Coconut source)
-    "maximumBoundBy",  #236 (line in Coconut source)
-    "maximumBounded",  #237 (line in Coconut source)
-    "findJust",  #238 (line in Coconut source)
-    "findJustDef",  #239 (line in Coconut source)
-    "findJustNote",  #240 (line in Coconut source)
-    "foldl1Safe",  #241 (line in Coconut source)
-    "foldr1Safe",  #242 (line in Coconut source)
-    "findJustSafe"]  #243 (line in Coconut source)
+__all__ = [  #223 (line in Coconut source)
+    "foldl1May",  #224 (line in Coconut source)
+    "foldl1Def",  #225 (line in Coconut source)
+    "foldl1Note",  #226 (line in Coconut source)
+    "foldl1May_",  #227 (line in Coconut source)
+    "foldl1Def_",  #228 (line in Coconut source)
+    "foldl1Note_",  #229 (line in Coconut source)
+    "foldr1May",  #230 (line in Coconut source)
+    "foldr1Def",  #231 (line in Coconut source)
+    "foldr1Note",  #232 (line in Coconut source)
+    "minimumMay",  #233 (line in Coconut source)
+    "minimumDef",  #234 (line in Coconut source)
+    "minimumNote",  #235 (line in Coconut source)
+    "minimumByMay",  #236 (line in Coconut source)
+    "minimumByDef",  #237 (line in Coconut source)
+    "minimumByNote",  #238 (line in Coconut source)
+    "maximumMay",  #239 (line in Coconut source)
+    "maximumDef",  #240 (line in Coconut source)
+    "maximumNote",  #241 (line in Coconut source)
+    "maximumByMay",  #242 (line in Coconut source)
+    "maximumByDef",  #243 (line in Coconut source)
+    "maximumByNote",  #244 (line in Coconut source)
+    "minimumBound",  #245 (line in Coconut source)
+    "minimumBoundBy",  #246 (line in Coconut source)
+    "minimumBounded",  #247 (line in Coconut source)
+    "maximumBound",  #248 (line in Coconut source)
+    "maximumBoundBy",  #249 (line in Coconut source)
+    "maximumBounded",  #250 (line in Coconut source)
+    "findJust",  #251 (line in Coconut source)
+    "findJustDef",  #252 (line in Coconut source)
+    "findJustNote",  #253 (line in Coconut source)
+    "foldl1Safe",  #254 (line in Coconut source)
+    "foldr1Safe",  #255 (line in Coconut source)
+    "findJustSafe"]  #256 (line in Coconut source)

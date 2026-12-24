@@ -42,7 +42,9 @@ case def crosswalk:
     #  strs stay strs, and other iterables become lists)
     case(func, xs) =
         example = xs if xs `isinstance` _Sequence else []
-        fmap(rebuild$(example), foldr((x, acc) => alignWith(_cons, func(x), acc), nil, xs))
+        fmap(
+            rebuild$(example), foldr((x, acc) => alignWith(_cons, func(x), acc), nil, xs)
+        )
 
 
 def sequenceL(xs: T.Any) -> T.Any =

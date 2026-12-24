@@ -40,7 +40,9 @@ case def alignBy_[A]:
     """
     type(boundary: (Vector, A) -> Point, v: Vector, d: float, x: A) -> A
     case(boundary, v, d, func if callable(func)) = T.cast(T.Any, y => alignBy_(boundary, v, d, func(y)))  # type: ignore
-    case(boundary, v, d, x) = moveOriginTo(lerp((d + 1) / 2, boundary(-v, x), boundary(v, x)), x)
+    case(boundary, v, d, x) = moveOriginTo(
+        lerp((d + 1) / 2, boundary(-v, x), boundary(v, x)), x
+    )
 
 
 def alignBy[A](v: Vector, d: float, x: A) -> A =

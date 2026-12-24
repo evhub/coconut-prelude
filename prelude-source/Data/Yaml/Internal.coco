@@ -73,7 +73,9 @@ class ParseException(Exception):
     -- each of these is a subclass. str gives what prettyPrintParseException does.
     """
 
-    def __eq__(self, other: T.Any) -> bool = type(self) is type(other) and self.args == other.args
+    def __eq__(self, other: T.Any) -> bool = (
+        type(self) is type(other) and self.args == other.args
+    )
 
     def __hash__(self) -> int = hash((type(self), show(self.args)))
 
@@ -149,7 +151,9 @@ class OtherParseException(ParseException):
         super().__init__(reason)
         self.reason = reason  # NOQA (an exception's fields)
 
-    def __str__(self) -> str = f"Generic parse exception:\n{type(self.reason).__name__}: {self.reason}"
+    def __str__(self) -> str = (
+        f"Generic parse exception:\n{type(self.reason).__name__}: {self.reason}"
+    )
 
 
 class NonStringKey(ParseException):
@@ -160,7 +164,9 @@ class NonStringKey(ParseException):
         super().__init__(path)
         self.path = path  # NOQA (an exception's fields)
 
-    def __str__(self) -> str = formatError(self.path, "Non-string keys are not supported")
+    def __str__(self) -> str = formatError(
+        self.path, "Non-string keys are not supported"
+    )
 
 
 class NonStringKeyAlias(ParseException):
@@ -171,7 +177,9 @@ class NonStringKeyAlias(ParseException):
         self.name = name  # NOQA (an exception's fields)
         self.value = value  # NOQA (an exception's fields)
 
-    def __str__(self) -> str = f"Non-string key alias:\n  Anchor name: {self.name}\n  Value: {show(self.value)}\n"
+    def __str__(
+        self,
+    ) -> str = f"Non-string key alias:\n  Anchor name: {self.name}\n  Value: {show(self.value)}\n"
 
 
 class CyclicIncludes(ParseException):
@@ -186,7 +194,9 @@ class LoadSettingsException(ParseException):
         self.path = path  # NOQA (an exception's fields)
         self.reason = reason  # NOQA (an exception's fields)
 
-    def __str__(self) -> str = f"Could not parse file as YAML: {self.path}\n{self.reason}"
+    def __str__(self) -> str = (
+        f"Could not parse file as YAML: {self.path}\n{self.reason}"
+    )
 
 
 def prettyPrintParseException(exc: ParseException) -> str =
@@ -249,23 +259,39 @@ case def _decoded:
     type(d: _Decoding, event: Event, frames: _Reversed[_Items | _Pairs]) -> _Decoding
     # where a key comes next
     case(d, EventScalar(text, tag, style, anchor), (rest, _Pairs(outer, pairs, None))) =
-        _named(d, anchor, textToValue(style, tag, text))._replace(frames=(rest, _Pairs(outer, pairs, text)))
+        _named(d, anchor, textToValue(style, tag, text))._replace(
+            frames=(rest, _Pairs(outer, pairs, text))
+        )
     case(d, EventAlias(name), (rest, _Pairs(outer, pairs, None))) =
-        d._replace(frames=(rest, _Pairs(outer, pairs, _alias_key(name, _aliased(d, name)))))
+        d._replace(
+            frames=(rest, _Pairs(outer, pairs, _alias_key(name, _aliased(d, name))))
+        )
     case(d, EventMappingEnd(), (rest, _Pairs(anchor, pairs, None))) =
         fields, repeated = _object(_in_order(pairs))
         again = tuple(DuplicateKey([*_path(rest), Key(key)]) for key in repeated)
-        _with_value(d._replace(frames=rest, warnings=d.warnings + again), anchor, Object(fields))
+        _with_value(
+            d._replace(frames=rest, warnings=d.warnings + again), anchor, Object(fields)
+        )
     case(_, _, (rest, _Pairs(_, _, None))):
         raise NonStringKey(_path(rest))
     # where a value does
-    case(d, EventScalar(text, tag, style, anchor), _) = _with_value(d, anchor, textToValue(style, tag, text))
+    case(d, EventScalar(text, tag, style, anchor), _) = _with_value(
+        d, anchor, textToValue(style, tag, text)
+    )
     case(d, EventAlias(name), _) = _with_value(d, nothing, _aliased(d, name))
-    case(d, EventSequenceStart(_, _, anchor), frames) = d._replace(frames=(frames, _Items(anchor, None, 0)))
-    case(d, EventMappingStart(_, _, anchor), frames) = d._replace(frames=(frames, _Pairs(anchor, None, None)))
+    case(d, EventSequenceStart(_, _, anchor), frames) = d._replace(
+        frames=(frames, _Items(anchor, None, 0))
+    )
+    case(d, EventMappingStart(_, _, anchor), frames) = d._replace(
+        frames=(frames, _Pairs(anchor, None, None))
+    )
     case(d, EventSequenceEnd(), (rest, _Items(anchor, items, _))) =
         _with_value(d._replace(frames=rest), anchor, Array(tuple(_in_order(items))))
-    case(d, EventStreamStart() or EventDocumentStart() or EventDocumentEnd() or EventStreamEnd(), None) = d
+    case(
+        d,
+        EventStreamStart() or EventDocumentStart() or EventDocumentEnd() or EventStreamEnd(),
+        None,
+    ) = d
     case(_, event, _):
         raise UnexpectedEvent(Just(event), nothing)
 
@@ -338,8 +364,16 @@ def _merge(
 
 
 _NULLS = frozenset(["null", "Null", "NULL", "~", ""])
-_TRUE = frozenset(cased for word in ["y", "yes", "on", "true"] for cased in (word, word.upper(), word.title()))
-_FALSE = frozenset(cased for word in ["n", "no", "off", "false"] for cased in (word, word.upper(), word.title()))
+_TRUE = frozenset(
+    cased
+    for word in ["y", "yes", "on", "true"]
+    for cased in (word, word.upper(), word.title())
+)
+_FALSE = frozenset(
+    cased
+    for word in ["n", "no", "off", "false"]
+    for cased in (word, word.upper(), word.title())
+)
 _decimal = _re.compile(r"([+-]?[0-9]+)(\.[0-9]*)?([eE][+-]?[0-9]+)?")
 _whole = _re.compile(r"0x[0-9A-Fa-f]+|0o[0-7]+")
 
@@ -368,14 +402,20 @@ def textToScientific(text: str) -> Maybe[T.Any] =
     -- the number that a scalar is, if it's one, as an int or a float if
     --  that has all of its digits
     """
-    Just(int(text, 0)) if _whole.fullmatch(text) else _decimal_number(_decimal.fullmatch(text))
+    (
+        Just(int(text, 0))
+        if _whole.fullmatch(text)
+        else _decimal_number(_decimal.fullmatch(text))
+    )
 
 
 case def _decimal_number:
     type(m: T.Any) -> Maybe[T.Any]
     case(None) = nothing
     case(m if m.group(2) is None and m.group(3) is None) = Just(int(m.group(1)))
-    case(m) = Just(_float_or_exact(m.group(1) + (m.group(2) or "").rstrip(".") + (m.group(3) or "")))
+    case(m) = Just(
+        _float_or_exact(m.group(1) + (m.group(2) or "").rstrip(".") + (m.group(3) or ""))
+    )
 
 
 def _values(events: Event$[]) -> (T.List[Warning]; T.List[Value]):
@@ -421,11 +461,15 @@ def _parsed_all(tp: T.Any, values: T.List[Value]) -> Either[str, T.List[T.Any]] 
 
 
 def _decode_one(tp: T.Any, events: Event$[]) -> _Result[Either] =
-    _attempt(() => _one_value(events)) |> fmap$(def (found) => (found[0], _parsed(tp, found[1])))
+    _attempt(() => _one_value(events)) |> fmap$(
+        def (found) => (found[0], _parsed(tp, found[1]))
+    )
 
 
 def _decode_all(tp: T.Any, events: Event$[]) -> _Result[Either] =
-    _attempt(() => _values(events)) |> fmap$(def (found) => (found[0], _parsed_all(tp, found[1])))
+    _attempt(() => _values(events)) |> fmap$(
+        def (found) => (found[0], _parsed_all(tp, found[1]))
+    )
 
 
 case def _flattened:
@@ -436,13 +480,19 @@ case def _flattened:
     case(failed) = failed
 
 
-def _from_source(decode: Event$[] -> _Result[T.Any], source: ConduitT) -> IO[_Result[T.Any]] =
+def _from_source(
+    decode: Event$[] -> _Result[T.Any],
+    source: ConduitT,
+) -> IO[_Result[T.Any]] =
     """Decodes what a conduit gives."""
     run = runConduitRes(source .| sinkList)
     IO(() => _collected(decode, run))
 
 
-def _collected(decode: Event$[] -> _Result[T.Any], run: IO[T.List[Event]]) -> _Result[T.Any]:
+def _collected(
+    decode: Event$[] -> _Result[T.Any],
+    run: IO[T.List[Event]],
+) -> _Result[T.Any]:
     match _attempt(() => ([], unIO(run))):
         case Right((_, events)):
             return decode(events)
@@ -480,7 +530,9 @@ def decodeAllHelper_(tp: T.Any, source: ConduitT) -> IO[_Result[T.Any]] =
     _catching(_from_source(_decode_all$(tp) ..> _flattened, source))
 
 
-def _catching(decoded: IO[_Result[T.Any]]) -> IO[_Result[T.Any]] = IO(() => _caught(decoded))
+def _catching(
+    decoded: IO[_Result[T.Any]],
+) -> IO[_Result[T.Any]] = IO(() => _caught(decoded))
 
 
 def _caught(decoded: IO[_Result[T.Any]]) -> _Result[T.Any]:
@@ -569,18 +621,32 @@ case def _next_event:
     case(_, None) = None
     case(style, (String(text), rest)) = (stringScalar(style, nothing, text), rest)
     case(_, (Array(elems), rest)) =
-        (EventSequenceStart(NoTag(), AnySequence(), nothing), _before(elems, (EventSequenceEnd(), rest)))
+        (
+            EventSequenceStart(NoTag(), AnySequence(), nothing),
+            _before(elems, (EventSequenceEnd(), rest)),
+        )
     case(_, (Object(items), rest)) =
         fields = [part for key, value in items.items() for part in (String(key), value)]
-        (EventMappingStart(NoTag(), AnyMapping(), nothing), _before(fields, (EventMappingEnd(), rest)))
-    case(_, (Null(), rest)) = (EventScalar("null", NullTag(), PlainNoTag(), nothing), rest)
-    case(_, (Bool(b), rest)) = (EventScalar("true" if b else "false", BoolTag(), PlainNoTag(), nothing), rest)
-    case(_, (Number(_) as n, rest)) = (EventScalar(_written(None, "", n), IntTag(), PlainNoTag(), nothing), rest)
+        (
+            EventMappingStart(NoTag(), AnyMapping(), nothing),
+            _before(fields, (EventMappingEnd(), rest)),
+        )
+    case(_, (Null(), rest)) = (
+        EventScalar("null", NullTag(), PlainNoTag(), nothing), rest
+    )
+    case(_, (Bool(b), rest)) = (
+        EventScalar("true" if b else "false", BoolTag(), PlainNoTag(), nothing), rest
+    )
+    case(_, (Number(_) as n, rest)) = (
+        EventScalar(_written(None, "", n), IntTag(), PlainNoTag(), nothing), rest
+    )
     # an event that ends a collection
     case(_, (event, rest)) = (T.cast(Event, event), rest)
 
 
-def _before(values: Value[], rest: _Todo) -> _Todo = reduce(((after, value) => (value, after)), reversed(values), rest)
+def _before(values: Value[], rest: _Todo) -> _Todo = reduce(
+    ((after, value) => (value, after)), reversed(values), rest
+)
 
 
 __all__ = [

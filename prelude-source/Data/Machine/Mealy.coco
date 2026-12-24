@@ -33,7 +33,9 @@ data Mealy[A, B](runMealy: A -> T.Any) from Monadic[B]:
         (func(y), rest.__ap__(other_rest))
     )
 
-    def __bind__[C](self, func: B -> Mealy[A, C]) -> Mealy[A, C] = _diagonal(self.__fmap__(func), ())
+    def __bind__[C](self, func: B -> Mealy[A, C]) -> Mealy[A, C] = _diagonal(
+        self.__fmap__(func), ()
+    )
 
     def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Mealy[T.Any, T.Any] = Mealy(def (x) =>
         y, rest=self.runMealy(f(x));
@@ -41,7 +43,9 @@ data Mealy[A, B](runMealy: A -> T.Any) from Monadic[B]:
     )
 
     @staticmethod
-    def __arr__(func: T.Any -> T.Any) -> Mealy[T.Any, T.Any] = Mealy(x => (func(x), Mealy.__arr__(func)))
+    def __arr__(func: T.Any -> T.Any) -> Mealy[T.Any, T.Any] = Mealy(
+        x => (func(x), Mealy.__arr__(func))
+    )
 
     def __andThen__[C](self, other: Mealy[B, C]) -> Mealy[A, C] = Mealy(def (x) =>
         y, rest=self.runMealy(x);
@@ -62,13 +66,19 @@ data Mealy[A, B](runMealy: A -> T.Any) from Monadic[B]:
     @staticmethod
     def __app__() -> Mealy[T.Any, T.Any] = _apply(())
 
-    def __cosieve__(self, xs: NonEmpty[A]) -> B = driveMealy(self, toList(xs)[:-1], toList(xs)[-1])[0]
+    def __cosieve__(self, xs: NonEmpty[A]) -> B = driveMealy(
+        self, toList(xs)[:-1], toList(xs)[-1]
+    )[0]
 
     @staticmethod
-    def __cotabulate__(func: T.Any -> T.Any) -> Mealy[T.Any, T.Any] = _tabulated(func, ())
+    def __cotabulate__(func: T.Any -> T.Any) -> Mealy[T.Any, T.Any] = _tabulated(
+        func, ()
+    )
 
     def __closed__(self) -> Mealy[T.Any, T.Any] =
-        Mealy.__cotabulate__(funcs => x => self.__cosieve__(\fmap(func => func(x), funcs)))
+        Mealy.__cotabulate__(
+            funcs => x => self.__cosieve__(\fmap(func => func(x), funcs))
+        )
 
     def __mappend__(self, other: Mealy[A, B]) -> Mealy[A, B] = Mealy(def (x) =>
         y, rest=self.runMealy(x);
@@ -96,7 +106,10 @@ def driveMealy[A, B](m: Mealy[A, B], xs: A[], x: A) -> (B; Mealy[A, B]) =
     reduce((m, x) => m.runMealy(x)[1], xs, m).runMealy(x)
 
 
-def _diagonal(m: Mealy[T.Any, T.Any], before: T.Tuple[T.Any, ...]) -> Mealy[T.Any, T.Any] =
+def _diagonal(
+    m: Mealy[T.Any, T.Any],
+    before: T.Tuple[T.Any, ...],
+) -> Mealy[T.Any, T.Any] =
     """The result of each machine that m gives, for all of the inputs so far."""
     Mealy(def (x) =>
         inner, rest=m.runMealy(x);
@@ -108,7 +121,10 @@ def _apply(before: T.Tuple[T.Any, ...]) -> Mealy[T.Any, T.Any] =
     Mealy(def ((m, x)) => (driveMealy(m, before, x)[0], _apply((*before, x))))
 
 
-def _tabulated(func: T.Any -> T.Any, before: T.Tuple[T.Any, ...]) -> Mealy[T.Any, T.Any] =
+def _tabulated(
+    func: T.Any -> T.Any,
+    before: T.Tuple[T.Any, ...],
+) -> Mealy[T.Any, T.Any] =
     Mealy(x => (func(fromList((*before, x))), _tabulated(func, (*before, x))))
 
 
@@ -124,7 +140,9 @@ def unfoldMealy[S, B](func: (S, T.Any) -> (B; S), state: S) -> Mealy[T.Any, B] =
 
 #: logMealy :: Semigroup a => Mealy a a
 #: -- everything it has been given, put together
-logMealy: Mealy[T.Any, T.Any] = Mealy(x => (x, unfoldMealy(((so_far, y) => (both := so_far `mappend` y, both)), x)))
+logMealy: Mealy[T.Any, T.Any] = Mealy(
+    x => (x, unfoldMealy(((so_far, y) => (both := so_far `mappend` y, both)), x))
+)
 
 
 __all__ = [

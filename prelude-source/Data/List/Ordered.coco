@@ -87,7 +87,11 @@ type _Head = T.Tuple[T.Any, ...]
 def _head(it: T.Iterator[T.Any]) -> _Head = tuple(it$[:1])
 
 
-def _past(is_past: bool, head: _Head, rest: T.Iterator[T.Any]) -> _Head = _head(rest) if is_past else head
+def _past(
+    is_past: bool,
+    head: _Head,
+    rest: T.Iterator[T.Any],
+) -> _Head = _head(rest) if is_past else head
 
 
 def _combine(moves: _Moves, keeps: (bool; bool), cmp: _Cmp, xs: T.Any$[], ys: T.Any$[]) -> T.Any$[]:
@@ -126,7 +130,9 @@ def unionBy[A](cmp: (A, A) -> Ordering, xs: A$[], ys: A$[]) -> A$[] =
     """
     unionBy :: (a -> a -> Ordering) -> [a] -> [a] -> [a]
     """
-    _combine({lt: _Move(0, _X), eq: _Move(0, _BOTH), gt: _Move(1, _Y)}, _BOTH, cmp, xs, ys)
+    _combine(
+        {lt: _Move(0, _X), eq: _Move(0, _BOTH), gt: _Move(1, _Y)}, _BOTH, cmp, xs, ys
+    )
 
 
 def union[A](xs: A$[], ys: A$[]) -> A$[] =
@@ -156,7 +162,13 @@ def isectBy[A, B](cmp: (A, B) -> Ordering, xs: A$[], ys: B$[]) -> A$[] =
     """
     isectBy :: (a -> b -> Ordering) -> [a] -> [b] -> [a]
     """
-    _combine({lt: _Move(-1, _X), eq: _Move(0, _BOTH), gt: _Move(-1, _Y)}, (False, False), cmp, xs, ys)
+    _combine(
+        {lt: _Move(-1, _X), eq: _Move(0, _BOTH), gt: _Move(-1, _Y)},
+        (False, False),
+        cmp,
+        xs,
+        ys,
+    )
 
 
 def isect[A](xs: A$[], ys: A$[]) -> A$[] =
@@ -172,7 +184,9 @@ def minusBy[A, B](cmp: (A, B) -> Ordering, xs: A$[], ys: B$[]) -> A$[] =
     """
     minusBy :: (a -> b -> Ordering) -> [a] -> [b] -> [a]
     """
-    _combine({lt: _Move(0, _X), eq: _Move(-1, _BOTH), gt: _Move(-1, _Y)}, _X, cmp, xs, ys)
+    _combine(
+        {lt: _Move(0, _X), eq: _Move(-1, _BOTH), gt: _Move(-1, _Y)}, _X, cmp, xs, ys
+    )
 
 
 def minus[A](xs: A$[], ys: A$[]) -> A$[] =
@@ -202,7 +216,9 @@ def xunionBy[A](cmp: (A, A) -> Ordering, xs: A$[], ys: A$[]) -> A$[] =
     """
     xunionBy :: (a -> a -> Ordering) -> [a] -> [a] -> [a]
     """
-    _combine({lt: _Move(0, _X), eq: _Move(-1, _BOTH), gt: _Move(1, _Y)}, _BOTH, cmp, xs, ys)
+    _combine(
+        {lt: _Move(0, _X), eq: _Move(-1, _BOTH), gt: _Move(1, _Y)}, _BOTH, cmp, xs, ys
+    )
 
 
 def xunion[A](xs: A$[], ys: A$[]) -> A$[] =
@@ -289,7 +305,10 @@ def _started(heap: H.Heap[_Entry], waiting: _Head, others: T.Iterator[_Entry], w
 def _popped(heap: H.Heap[_Entry], done: T.Tuple[_Entry, ...], with_equals: bool) -> (T.Tuple[_Entry, ...]; H.Heap[_Entry]) =
     """Takes out the entry with the first item, and any whose items are equal to it."""
     (
-        (done, heap) if H.null(heap) or done and not (with_equals and H.minimum(heap)[0] == done[0][0])
+        (done, heap)
+        if H.null(heap)
+        or done
+        and not (with_equals and H.minimum(heap)[0] == done[0][0])
         else _popped(H.deleteMin(heap), (*done, H.minimum(heap)), with_equals)
     )
 
@@ -308,7 +327,12 @@ def _all_by(cmp: _Cmp, with_equals: bool, xss: T.Any$[]$[]) -> T.Any$[]:
             (entry for (_, i, _, it) in last for entry in _entry(key, i, it)),
             old,
         )
-        heap, waiting = _started(resumed, _head(others) if was_waiting is None else was_waiting, others, with_equals)
+        heap, waiting = _started(
+            resumed,
+            _head(others) if was_waiting is None else was_waiting,
+            others,
+            with_equals,
+        )
         taken, rest = _popped(heap, (), with_equals)
         return (taken[0][2], (rest, taken, waiting)) if taken else None
 

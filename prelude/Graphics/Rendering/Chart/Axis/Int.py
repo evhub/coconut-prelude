@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf83bf2e2
+# __coconut_hash__ = 0x4dcccbea
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Axis/Int.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -114,44 +114,49 @@ def scaledIntAxis(params: LinearAxisParams, ends: (_coconut.typing.Tuple[int, in
     scaledIntAxis :: (Integral i, PlotValue i) => LinearAxisParams i -> (i, i) -> AxisFn i
     """  #26 (line in Coconut source)
     lo, hi = ends  #27 (line in Coconut source)
-    labels = stepsInt(params.nLabels, (0, 1) if not xs else (lo - 1, hi + 1) if lo == hi else (lo, hi))  #28 (line in Coconut source)
+    labels = stepsInt(  #28 (line in Coconut source)
+        params.nLabels, (0, 1) if not xs else (lo - 1, hi + 1) if lo == hi else (lo, hi))  #29 (line in Coconut source)
 # (there can be some beyond the last label, which Haskell draws too)
-    ticks = [x for x in stepsInt(params.nTicks, (labels[0], labels[-1])) if labels[0] <= x <= labels[-1]]  #30 (line in Coconut source)
-    return _coconut_tail_call_of(makeAxis)(params.labelf, (labels, ticks, labels))  #31 (line in Coconut source)
+    ticks = [  #32 (line in Coconut source)
+        x  #33 (line in Coconut source)
+        for x in stepsInt(params.nTicks, (labels[0], labels[-1]))  #34 (line in Coconut source)
+        if labels[0] <= x <= labels[-1]]  #35 (line in Coconut source)
+    return _coconut_tail_call_of(makeAxis)(params.labelf, (labels, ticks, labels))  #37 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaledIntAxis)  #23 (line in Coconut source)
 
 
-def _sizes(most: int) -> _coconut.typing.Iterable[int]:  #34 (line in Coconut source)
-    """How far apart things can be: 1, 2, 5, 10, 20, 25, 50, 100, …"""  #35 (line in Coconut source)
-    return (  #36 (line in Coconut source)
-        (takewhile)(lambda size: size < most,  #39 (line in Coconut source)
-        (map)(int, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in  #38 (line in Coconut source)
-        (lambda: (1, 2, 5), lambda: (d * 10**p for p in count(1) for d in (1, 2, 2.5, 5))))))))  #37 (line in Coconut source)
+def _sizes(most: int) -> _coconut.typing.Iterable[int]:  #40 (line in Coconut source)
+    """How far apart things can be: 1, 2, 5, 10, 20, 25, 50, 100, …"""  #41 (line in Coconut source)
+    return (  #42 (line in Coconut source)
+        (takewhile)(lambda size: size < most,  #45 (line in Coconut source)
+        (map)(int, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in  #44 (line in Coconut source)
+        (lambda: (1, 2, 5), lambda: (d * 10**p for p in count(1) for d in (1, 2, 2.5, 5))))))))  #43 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sizes)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sizes)  #40 (line in Coconut source)
 
 
-def stepsInt(n: int, ends: Range) -> _coconut.typing.Sequence[int]:  #43 (line in Coconut source)
+def stepsInt(n: int, ends: Range) -> _coconut.typing.Sequence[int]:  #49 (line in Coconut source)
     """
     stepsInt :: Integral a => a -> Range -> [a]
     -- about n round whole numbers, from below one number to above another
-    """  #47 (line in Coconut source)
-    biggest = max(1, math.ceil(ends[1] - ends[0]))  #48 (line in Coconut source)
-    choices = [  #49 (line in Coconut source)
-        range(math.floor(ends[0] / size) * size, math.ceil(ends[1] / size) * size + 1, size)  #50 (line in Coconut source)
-        for size in _sizes(10 * biggest)  #51 (line in Coconut source)
-        ] or [range(math.floor(ends[0]), math.ceil(ends[1]) + 1),]  #52 (line in Coconut source)
-    return min(choices, key=lambda xs: abs(len(xs) - n))  #53 (line in Coconut source)
+    """  #53 (line in Coconut source)
+    biggest = max(1, math.ceil(ends[1] - ends[0]))  #54 (line in Coconut source)
+    choices = [  #55 (line in Coconut source)
+        range(  #56 (line in Coconut source)
+            math.floor(ends[0] / size) * size, math.ceil(ends[1] / size) * size + 1, size)  #57 (line in Coconut source)
+        for size in _sizes(10 * biggest)  #59 (line in Coconut source)
+        ] or [range(math.floor(ends[0]), math.ceil(ends[1]) + 1),]  #60 (line in Coconut source)
+    return min(choices, key=lambda xs: abs(len(xs) - n))  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stepsInt)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stepsInt)  #49 (line in Coconut source)
 
 
-__all__ = [  #56 (line in Coconut source)
-    "defaultIntAxis",  #57 (line in Coconut source)
-    "autoScaledIntAxis",  #58 (line in Coconut source)
-    "scaledIntAxis",  #59 (line in Coconut source)
-    "stepsInt"]  #60 (line in Coconut source)
+__all__ = [  #64 (line in Coconut source)
+    "defaultIntAxis",  #65 (line in Coconut source)
+    "autoScaledIntAxis",  #66 (line in Coconut source)
+    "scaledIntAxis",  #67 (line in Coconut source)
+    "stepsInt"]  #68 (line in Coconut source)

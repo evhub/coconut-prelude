@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6d8863bd
+# __coconut_hash__ = 0xe6daaa7d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Monad/Select.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -131,14 +131,14 @@ if TYPE_CHECKING:  #35 (line in Coconut source)
 
         _coconut_case_func_0 = func  #37 (line in Coconut source)
         _coconut_case_example_0 = example  #37 (line in Coconut source)
-        if (defines)(_coconut_case_example_0, "__select__"):  #37 (line in Coconut source)
-            return method(_coconut_case_example_0, "__select__")(_coconut_case_func_0)  #37 (line in Coconut source)
-        _coconut_case_example_1 = _coconut_sentinel  #38 (line in Coconut source)
-        _coconut_case_func_1 = func  #38 (line in Coconut source)
-        if (defines)(_coconut_case_example_1, "__lift__"):  #38 (line in Coconut source)
-            return method(_coconut_case_example_1, "__lift__")(select(_coconut_case_func_1))  #38 (line in Coconut source)
-        _coconut_case_example_2 = _coconut_sentinel  #39 (line in Coconut source)
-        return noInstance("MonadSelect", _coconut_case_example_2)  #39 (line in Coconut source)
+        if (defines)(_coconut_case_example_0, "__select__"):  #39 (line in Coconut source)
+            return method(_coconut_case_example_0, "__select__")(_coconut_case_func_0)  #40 (line in Coconut source)
+        _coconut_case_example_1 = _coconut_sentinel  #41 (line in Coconut source)
+        _coconut_case_func_1 = func  #41 (line in Coconut source)
+        if (defines)(_coconut_case_example_1, "__lift__"):  #43 (line in Coconut source)
+            return method(_coconut_case_example_1, "__lift__")(select(_coconut_case_func_1))  #44 (line in Coconut source)
+        _coconut_case_example_2 = _coconut_sentinel  #45 (line in Coconut source)
+        return noInstance("MonadSelect", _coconut_case_example_2)  #45 (line in Coconut source)
 
 
 else:  #35 (line in Coconut source)
@@ -163,41 +163,41 @@ else:  #35 (line in Coconut source)
             if _coconut_match_check_0:  #37 (line in Coconut source)
                 func = _coconut_match_set_name_func  #37 (line in Coconut source)
                 example = _coconut_match_set_name_example  #37 (line in Coconut source)
-                if (defines)(example, "__select__"):  #37 (line in Coconut source)
+                if (defines)(example, "__select__"):  #39 (line in Coconut source)
 
-                    return _coconut_tail_call_of(method(example, "__select__"))(func)  #37 (line in Coconut source)
-                else:  #37 (line in Coconut source)
+                    return _coconut_tail_call_of(method(example, "__select__"))(func)  #40 (line in Coconut source)
+                else:  #39 (line in Coconut source)
                     _coconut_match_check_0 = False  #37 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #38 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #38 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #38 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #38 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #38 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_temp_2  #38 (line in Coconut source)
-                _coconut_match_set_name_example = _coconut_match_temp_3  #38 (line in Coconut source)
-                if not _coconut_match_kwargs:  #38 (line in Coconut source)
-                    _coconut_match_check_0 = True  #38 (line in Coconut source)
-            if _coconut_match_check_0:  #38 (line in Coconut source)
-                func = _coconut_match_set_name_func  #38 (line in Coconut source)
-                example = _coconut_match_set_name_example  #38 (line in Coconut source)
-                if (defines)(example, "__lift__"):  #38 (line in Coconut source)
+        if not _coconut_match_check_0:  #41 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #41 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #41 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #41 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #41 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_2  #41 (line in Coconut source)
+                _coconut_match_set_name_example = _coconut_match_temp_3  #41 (line in Coconut source)
+                if not _coconut_match_kwargs:  #41 (line in Coconut source)
+                    _coconut_match_check_0 = True  #41 (line in Coconut source)
+            if _coconut_match_check_0:  #41 (line in Coconut source)
+                func = _coconut_match_set_name_func  #41 (line in Coconut source)
+                example = _coconut_match_set_name_example  #41 (line in Coconut source)
+                if (defines)(example, "__lift__"):  #43 (line in Coconut source)
 
-                    return _coconut_tail_call_of(method(example, "__lift__"))(select(func))  #38 (line in Coconut source)
-                else:  #38 (line in Coconut source)
-                    _coconut_match_check_0 = False  #38 (line in Coconut source)
+                    return _coconut_tail_call_of(method(example, "__lift__"))(select(func))  #44 (line in Coconut source)
+                else:  #43 (line in Coconut source)
+                    _coconut_match_check_0 = False  #41 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #39 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #39 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #39 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #39 (line in Coconut source)
-                _coconut_match_set_name_example = _coconut_match_temp_4  #39 (line in Coconut source)
-                if not _coconut_match_kwargs:  #39 (line in Coconut source)
-                    _coconut_match_check_0 = True  #39 (line in Coconut source)
-            if _coconut_match_check_0:  #39 (line in Coconut source)
-                example = _coconut_match_set_name_example  #39 (line in Coconut source)
+        if not _coconut_match_check_0:  #45 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #45 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #45 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #45 (line in Coconut source)
+                _coconut_match_set_name_example = _coconut_match_temp_4  #45 (line in Coconut source)
+                if not _coconut_match_kwargs:  #45 (line in Coconut source)
+                    _coconut_match_check_0 = True  #45 (line in Coconut source)
+            if _coconut_match_check_0:  #45 (line in Coconut source)
+                example = _coconut_match_set_name_example  #45 (line in Coconut source)
 
-                return _coconut_tail_call_of(noInstance)("MonadSelect", example)  #39 (line in Coconut source)
+                return _coconut_tail_call_of(noInstance)("MonadSelect", example)  #45 (line in Coconut source)
 
 
 
@@ -207,25 +207,25 @@ else:  #35 (line in Coconut source)
 
 
 
-@_coconut_tco  #42 (line in Coconut source)
-def select(func: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any]], T.Any]) -> T.Any:  #42 (line in Coconut source)
+@_coconut_tco  #48 (line in Coconut source)
+def select(func: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any]], T.Any]) -> T.Any:  #48 (line in Coconut source)
     """
     select :: MonadSelect r m => ((a -> r) -> a) -> m a
     -- func picks a result, given how good each one would turn out to be
-    """  #46 (line in Coconut source)
-    return _coconut_tail_call_of(ByType)("select", _coconut_partial(_select_at, func))  #47 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return _coconut_tail_call_of(ByType)("select", _coconut_partial(_select_at, func))  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(select)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(select)  #48 (line in Coconut source)
 
 
-__all__ = [  #50 (line in Coconut source)
-    "MonadSelect",  #51 (line in Coconut source)
-    "select",  #52 (line in Coconut source)
-    "Select",  #53 (line in Coconut source)
-    "runSelect",  #54 (line in Coconut source)
-    "mapSelect",  #55 (line in Coconut source)
-    "SelectT",  #56 (line in Coconut source)
-    "runSelectT",  #57 (line in Coconut source)
-    "mapSelectT",  #58 (line in Coconut source)
-    "selectToContT"]  #59 (line in Coconut source)
+__all__ = [  #56 (line in Coconut source)
+    "MonadSelect",  #57 (line in Coconut source)
+    "select",  #58 (line in Coconut source)
+    "Select",  #59 (line in Coconut source)
+    "runSelect",  #60 (line in Coconut source)
+    "mapSelect",  #61 (line in Coconut source)
+    "SelectT",  #62 (line in Coconut source)
+    "runSelectT",  #63 (line in Coconut source)
+    "mapSelectT",  #64 (line in Coconut source)
+    "selectToContT"]  #65 (line in Coconut source)

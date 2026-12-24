@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x89646f1
+# __coconut_hash__ = 0x44d2a0bd
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/Solve/Tridiagonal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -86,52 +86,65 @@ if not TYPE_CHECKING:
 
 
 
-def solveTriDiagonal(below: _coconut.typing.Sequence[float], diagonal: _coconut.typing.Sequence[float], above: _coconut.typing.Sequence[float], right: _coconut.typing.Sequence[float]) -> _coconut.typing.Sequence[float]:  #7 (line in Coconut source)
+def solveTriDiagonal(  #7 (line in Coconut source)
+    below: _coconut.typing.Sequence[float],  #8 (line in Coconut source)
+    diagonal: _coconut.typing.Sequence[float],  #9 (line in Coconut source)
+    above: _coconut.typing.Sequence[float],  #10 (line in Coconut source)
+    right: _coconut.typing.Sequence[float]) -> _coconut.typing.Sequence[float]:  #11 (line in Coconut source)
     """
     solveTriDiagonal :: (Fractional a, Ord a) => [a] -> [a] -> [a] -> [a] -> [a]
     -- below and above have one number less than the others
-    """  #11 (line in Coconut source)
-    if not diagonal:  #12 (line in Coconut source)
-        return []  #13 (line in Coconut source)
+    """  #16 (line in Coconut source)
+    if not diagonal:  #17 (line in Coconut source)
+        return []  #18 (line in Coconut source)
 
-    def eliminated(row: (_coconut.typing.Tuple[float, float]), rest: (_coconut.typing.Tuple[float, float, float, float])) -> (_coconut.typing.Tuple[float, float]):  #15 (line in Coconut source)
-        c, d = row  #16 (line in Coconut source)
-        lower, middle, upper, target = rest  #17 (line in Coconut source)
-        pivot = middle - lower * c  #18 (line in Coconut source)
-        return (upper / pivot, (target - lower * d) / pivot)  #19 (line in Coconut source)
+    def eliminated(row: (_coconut.typing.Tuple[float, float]), rest: (_coconut.typing.Tuple[float, float, float, float])) -> (_coconut.typing.Tuple[float, float]):  #20 (line in Coconut source)
+        c, d = row  #21 (line in Coconut source)
+        lower, middle, upper, target = rest  #22 (line in Coconut source)
+        pivot = middle - lower * c  #23 (line in Coconut source)
+        return (upper / pivot, (target - lower * d) / pivot)  #24 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(eliminated, None, lambda: {"_coconut": lambda: _coconut, "float": lambda: float})  #15 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(eliminated, None, lambda: {"_coconut": lambda: _coconut, "float": lambda: float})  #20 (line in Coconut source)
 
 
-    first = (above[0] / diagonal[0] if above else 0.0, right[0] / diagonal[0])  #21 (line in Coconut source)
-    rows = zip(below, diagonal[1:], [*above[1:], 0.0], right[1:])  #22 (line in Coconut source)
-    (*before, (_, last)) = scan(eliminated, rows, first)  #23 (line in Coconut source)
-    return (  #24 (line in Coconut source)
-        ((list)(  #26 (line in Coconut source)
-        scan(lambda x, row: row[1] - row[0] * x, reversed(before), last)))[_coconut.slice(None, None,  #25 (line in Coconut source)
-        -1)])  #27 (line in Coconut source)
+    first = (above[0] / diagonal[0] if above else 0.0, right[0] / diagonal[0])  #26 (line in Coconut source)
+    rows = zip(below, diagonal[1:], [*above[1:], 0.0], right[1:])  #27 (line in Coconut source)
+    (*before, (_, last)) = scan(eliminated, rows, first)  #28 (line in Coconut source)
+    return (  #29 (line in Coconut source)
+        ((list)(  #31 (line in Coconut source)
+        scan(lambda x, row: row[1] - row[0] * x, reversed(before), last)))[_coconut.slice(None, None,  #30 (line in Coconut source)
+        -1)])  #32 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(solveTriDiagonal)  #7 (line in Coconut source)
 
 
-def solveCyclicTriDiagonal(  #31 (line in Coconut source)
-    below: _coconut.typing.Sequence[float], diagonal: _coconut.typing.Sequence[float], above: _coconut.typing.Sequence[float], right: _coconut.typing.Sequence[float], bottomLeft: float, topRight: float  #32 (line in Coconut source)
-    ) -> _coconut.typing.Sequence[float]:  #33 (line in Coconut source)
+def solveCyclicTriDiagonal(  #36 (line in Coconut source)
+    below: _coconut.typing.Sequence[float],  #37 (line in Coconut source)
+    diagonal: _coconut.typing.Sequence[float],  #38 (line in Coconut source)
+    above: _coconut.typing.Sequence[float],  #39 (line in Coconut source)
+    right: _coconut.typing.Sequence[float],  #40 (line in Coconut source)
+    bottomLeft: float,  #41 (line in Coconut source)
+    topRight: float) -> _coconut.typing.Sequence[float]:  #42 (line in Coconut source)
     """
     solveCyclicTriDiagonal :: (Fractional a, Ord a) => [a] -> [a] -> [a] -> [a] -> a -> a -> [a]
     -- which also has numbers in the matrix's other two corners. There have to
     --  be at least three equations.
-    """  #38 (line in Coconut source)
-    gamma = -diagonal[0]  #39 (line in Coconut source)
-    changed = [diagonal[0] - gamma, *diagonal[1:-1], diagonal[-1] - bottomLeft * topRight / gamma]  #40 (line in Coconut source)
-    xs = solveTriDiagonal(below, changed, above, right)  #41 (line in Coconut source)
-    zs = solveTriDiagonal(below, changed, above, [gamma, *[0.0,] * (len(diagonal) - 2), bottomLeft])  #42 (line in Coconut source)
-    factor = (xs[0] + topRight * xs[-1] / gamma) / (1 + zs[0] + topRight * zs[-1] / gamma)  #43 (line in Coconut source)
-    return [x - factor * z for x, z in zip(xs, zs)]  #44 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    gamma = -diagonal[0]  #49 (line in Coconut source)
+    changed = [  #50 (line in Coconut source)
+        diagonal[0] - gamma,  #51 (line in Coconut source)
+        *diagonal[1:-1],  #52 (line in Coconut source)
+        diagonal[-1] - bottomLeft * topRight / gamma]  #53 (line in Coconut source)
+    xs = solveTriDiagonal(below, changed, above, right)  #55 (line in Coconut source)
+    zs = solveTriDiagonal(  #56 (line in Coconut source)
+        below, changed, above, [gamma, *[0.0,] * (len(diagonal) - 2), bottomLeft])  #57 (line in Coconut source)
+    factor = (xs[0] + topRight * xs[-1] / gamma) / (  #59 (line in Coconut source)
+        1 + zs[0] + topRight * zs[-1] / gamma)  #60 (line in Coconut source)
+    return [x - factor * z for x, z in zip(xs, zs)]  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(solveCyclicTriDiagonal)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(solveCyclicTriDiagonal)  #36 (line in Coconut source)
 
 
-__all__ = ["solveTriDiagonal", "solveCyclicTriDiagonal"]  #47 (line in Coconut source)
+__all__ = ["solveTriDiagonal", "solveCyclicTriDiagonal"]  #65 (line in Coconut source)

@@ -27,12 +27,36 @@ from prelude.Data.Colour.RGBSpace import RGB
 from prelude.System.IO import hPutStr, stdout
 from prelude.System.Console.ANSI.Types import *  # type: ignore  # NOQA (re-exported)
 from prelude.System.Console.ANSI.Codes import (
-    cursorUpCode, cursorDownCode, cursorForwardCode, cursorBackwardCode, cursorUpLineCode, cursorDownLineCode,
-    setCursorColumnCode, setCursorPositionCode, saveCursorCode, restoreCursorCode, reportCursorPositionCode,
-    clearFromCursorToScreenEndCode, clearFromCursorToLineEndCode, clearFromCursorToScreenBeginningCode,
-    clearFromCursorToLineBeginningCode, clearScreenCode, clearLineCode, enableLineWrapCode, disableLineWrapCode,
-    scrollPageUpCode, scrollPageDownCode, useAlternateScreenBufferCode, useNormalScreenBufferCode, hideCursorCode,
-    showCursorCode, reportLayerColorCode, setSGRCode, hyperlinkWithParamsCode, hyperlinkWithIdCode, hyperlinkCode,
+    cursorUpCode,
+    cursorDownCode,
+    cursorForwardCode,
+    cursorBackwardCode,
+    cursorUpLineCode,
+    cursorDownLineCode,
+    setCursorColumnCode,
+    setCursorPositionCode,
+    saveCursorCode,
+    restoreCursorCode,
+    reportCursorPositionCode,
+    clearFromCursorToScreenEndCode,
+    clearFromCursorToLineEndCode,
+    clearFromCursorToScreenBeginningCode,
+    clearFromCursorToLineBeginningCode,
+    clearScreenCode,
+    clearLineCode,
+    enableLineWrapCode,
+    disableLineWrapCode,
+    scrollPageUpCode,
+    scrollPageDownCode,
+    useAlternateScreenBufferCode,
+    useNormalScreenBufferCode,
+    hideCursorCode,
+    showCursorCode,
+    reportLayerColorCode,
+    setSGRCode,
+    hyperlinkWithParamsCode,
+    hyperlinkWithIdCode,
+    hyperlinkCode,
     setTitleCode,
 )
 import prelude.System.Console.ANSI.Types as _Types
@@ -212,7 +236,9 @@ def hClearFromCursorToLineEnd(h: Handle) -> IO[Unit] =
 
 
 #: clearFromCursorToScreenBeginning :: IO ()
-clearFromCursorToScreenBeginning: IO[Unit] = hPutStr(stdout, clearFromCursorToScreenBeginningCode)
+clearFromCursorToScreenBeginning: IO[Unit] = hPutStr(
+    stdout, clearFromCursorToScreenBeginningCode
+)
 
 
 def hClearFromCursorToScreenBeginning(h: Handle) -> IO[Unit] =
@@ -223,7 +249,9 @@ def hClearFromCursorToScreenBeginning(h: Handle) -> IO[Unit] =
 
 
 #: clearFromCursorToLineBeginning :: IO ()
-clearFromCursorToLineBeginning: IO[Unit] = hPutStr(stdout, clearFromCursorToLineBeginningCode)
+clearFromCursorToLineBeginning: IO[Unit] = hPutStr(
+    stdout, clearFromCursorToLineBeginningCode
+)
 
 
 def hClearFromCursorToLineBeginning(h: Handle) -> IO[Unit] =
@@ -487,7 +515,10 @@ def layerColor(text: str) -> Maybe[RGB[int]] =
     --  part from 0 to 65535
     """
     nothing if m is None else Just(RGB(*[int(x, 16) * 0xFFFF // (16 ** len(x) - 1) for x in m.groups()])) where:
-        m = _re.search(r"\x1b\]1[01];rgb:([0-9a-fA-F]{1,4})/([0-9a-fA-F]{1,4})/([0-9a-fA-F]{1,4})", text)
+        m = _re.search(
+            r"\x1b\]1[01];rgb:([0-9a-fA-F]{1,4})/([0-9a-fA-F]{1,4})/([0-9a-fA-F]{1,4})",
+            text,
+        )
 
 
 def _asked(h: Handle, code: str, end: str | T.Tuple[str, ...]) -> str:
@@ -520,7 +551,11 @@ def hGetCursorPosition(h: Handle) -> IO[Maybe[(int; int)]] =
     -- the row and column of the cursor, or Nothing if it's not a terminal
     --  that says; anything typed just before could be lost
     """
-    IO(() => cursorPosition(_asked(h, reportCursorPositionCode, "R")) if h.isatty() else nothing)
+    IO(
+        () => cursorPosition(
+            _asked(h, reportCursorPositionCode, "R")
+        ) if h.isatty() else nothing
+    )
 
 
 #: getCursorPosition :: IO (Maybe (Int, Int))

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa1a82728
+# __coconut_hash__ = 0x16e9d02
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Colour/RGBSpace/HSV.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -94,44 +94,46 @@ def hsv(h: float, s: float, v: float) -> RGB[float]:  #10 (line in Coconut sourc
     """
     hsv :: a -> a -> a -> RGB a
     """  #13 (line in Coconut source)
-    return _coconut_tail_call_of(RGB)(*[v - v * s * max(0, min(k, 4 - k, 1)) for k in ((n + h / 60) % 6 for n in (5, 3, 1))])  #14 (line in Coconut source)
+    return _coconut_tail_call_of(RGB)(*[  #14 (line in Coconut source)
+            v - v * s * max(0, min(k, 4 - k, 1))  #16 (line in Coconut source)
+            for k in ((n + h / 60) % 6 for n in (5, 3, 1))])  #17 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hsv)  #10 (line in Coconut source)
 
 
-def hsvView(x: RGB[float]) -> (_coconut.typing.Tuple[float, float, float]):  #17 (line in Coconut source)
+def hsvView(x: RGB[float]) -> (_coconut.typing.Tuple[float, float, float]):  #22 (line in Coconut source)
     """
     hsvView :: RGB a -> (a, a, a)
-    """  #20 (line in Coconut source)
-    return (hue(x), saturation(x), value(x))  #21 (line in Coconut source)
+    """  #25 (line in Coconut source)
+    return (hue(x), saturation(x), value(x))  #26 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hsvView)  #17 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hsvView)  #22 (line in Coconut source)
 
 
-def saturation(x: RGB[float]) -> float:  #24 (line in Coconut source)
+def saturation(x: RGB[float]) -> float:  #29 (line in Coconut source)
     """
     saturation :: RGB a -> a
-    """  #27 (line in Coconut source)
-    return 0.0 if value(x) == 0 else (value(x) - min(tuple.__iter__(x))) / value(x)  #28 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    return 0.0 if value(x) == 0 else (value(x) - min(tuple.__iter__(x))) / value(x)  #33 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(saturation)  #24 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(saturation)  #29 (line in Coconut source)
 
 
-def value(x: RGB[float]) -> float:  #31 (line in Coconut source)
+def value(x: RGB[float]) -> float:  #36 (line in Coconut source)
     """
     value :: RGB a -> a
-    """  #34 (line in Coconut source)
-    return max(tuple.__iter__(x))  #35 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    return max(tuple.__iter__(x))  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(value)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(value)  #36 (line in Coconut source)
 
 
-__all__ = [  #38 (line in Coconut source)
-    "hsv",  #39 (line in Coconut source)
-    "hsvView",  #40 (line in Coconut source)
-    "saturation",  #41 (line in Coconut source)
-    "value"]  #42 (line in Coconut source)
+__all__ = [  #43 (line in Coconut source)
+    "hsv",  #44 (line in Coconut source)
+    "hsvView",  #45 (line in Coconut source)
+    "saturation",  #46 (line in Coconut source)
+    "value"]  #47 (line in Coconut source)

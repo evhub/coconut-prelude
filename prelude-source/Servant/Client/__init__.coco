@@ -31,7 +31,12 @@ from prelude.Control.Monad.Trans.Except import runExceptT
 from prelude.Control.Monad.Trans.Reader import runReaderT
 from prelude.Network.HTTP.Client import Manager
 from prelude.Network.URI import parseURI
-from prelude.Servant.API.Internal import Api, AuthenticatedRequest, eachRoute, hoistRoutes
+from prelude.Servant.API.Internal import (
+    Api,
+    AuthenticatedRequest,
+    eachRoute,
+    hoistRoutes,
+)
 from prelude.Servant.Client.Internal import (
     EmptyClient,
     addHeader,
@@ -69,10 +74,16 @@ def client[S, C](api: Api[S, C]) -> C =
     """
     client :: HasClient ClientM api => Proxy api -> Client ClientM api
     """
-    T.cast(T.Any, eachRoute(api, Request(), "clientArgs", True, addToRequest, runEndpoint))
+    T.cast(
+        T.Any, eachRoute(api, Request(), "clientArgs", True, addToRequest, runEndpoint)
+    )
 
 
-def hoistClient(api: Api[T.Any, T.Any], nat: ClientM[T.Any] -> T.Any, functions: T.Any) -> T.Any =
+def hoistClient(
+    api: Api[T.Any, T.Any],
+    nat: ClientM[T.Any] -> T.Any,
+    functions: T.Any,
+) -> T.Any =
     """
     hoistClient :: HasClient ClientM api => Proxy api -> (forall a. m a -> n a) -> Client m api -> Client n api
     -- a client whose functions are in another monad: with
@@ -104,7 +115,10 @@ def runRequest(req: Request) -> ClientM[Response[bytes]] =
     runRequestAcceptStatus(None, req)
 
 
-def mkAuthenticatedRequest[A](x: A, authenticate: (A, Request) -> Request) -> AuthenticatedRequest[A] =
+def mkAuthenticatedRequest[A](
+    x: A,
+    authenticate: (A, Request) -> Request,
+) -> AuthenticatedRequest[A] =
     """
     mkAuthenticatedRequest :: AuthClientData a -> (AuthClientData a -> Request -> Request) -> AuthenticatedRequest a
     -- the argument for an AuthProtect: such as
@@ -131,7 +145,9 @@ def _base_url(url: str) -> Maybe[BaseUrl] =
 def _with_port(uri: T.Any, auth: T.Any, port: str) -> Maybe[BaseUrl] =
     Just(BaseUrl(scheme, auth.uriRegName, int(port or default), uri.uriPath.rstrip("/"))) if fits else nothing where:
         scheme, default = (Https(), 443) if uri.uriScheme == "https:" else (Http(), 80)
-        fits = auth.uriRegName and not (uri.uriQuery or uri.uriFragment or auth.uriUserInfo)
+        fits = auth.uriRegName and not (
+            uri.uriQuery or uri.uriFragment or auth.uriUserInfo
+        )
 
 
 def parseBaseUrl(url: str) -> T.Any =
@@ -139,7 +155,11 @@ def parseBaseUrl(url: str) -> T.Any =
     parseBaseUrl :: MonadThrow m => String -> m BaseUrl
     -- "https://a.com/v1", or "a.com:8080", which is http
     """
-    maybe(throwM(InvalidBaseUrlException(f"Invalid base URL: {url}")), \pure, _base_url(url))
+    maybe(
+        throwM(InvalidBaseUrlException(f"Invalid base URL: {url}")),
+        \pure,
+        _base_url(url),
+    )
 
 
 def showBaseUrl(url: BaseUrl) -> str:

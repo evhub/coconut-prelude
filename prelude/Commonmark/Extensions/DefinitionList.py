@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc810deec
+# __coconut_hash__ = 0x73637d3c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/DefinitionList.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -148,185 +148,200 @@ from prelude.Text.Parsec import parserZero  #48 (line in Coconut source)
 from prelude.Text.Parsec import try_  #48 (line in Coconut source)
 
 
-@overloaded  #51 (line in Coconut source)
-@_coconut_tco  #52 (line in Coconut source)
-def definitionList(tp: T.Any, spacing: ListSpacing, items: T.List[(_coconut.typing.Tuple[T.Any, T.List[T.Any]])]) -> T.Any:  #52 (line in Coconut source)
+@overloaded  #60 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def definitionList(tp: T.Any, spacing: ListSpacing, items: T.List[(_coconut.typing.Tuple[T.Any, T.List[T.Any]])]) -> T.Any:  #61 (line in Coconut source)
     """
     definitionList :: HasDefinitionList il bl => ListSpacing -> [(il, [bl])] -> bl
     -- first, it's given the type of the result, which implements this with a
     --  static method __definitionList__
-    """  #57 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("HasDefinitionList", tp)  #58 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("HasDefinitionList", tp)  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(definitionList)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(definitionList)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def _item(spacing: ListSpacing, term: Html, definitions: T.List[Html]) -> Html:  #61 (line in Coconut source)
-    return _coconut_tail_call_of(mconcat)([htmlBlock("dt", term), *(  #62 (line in Coconut source)
-        htmlBlock("dd", mappend(htmlRaw("\n"), definition) if spacing == LooseList() else definition)  #63 (line in Coconut source)
-        for definition in definitions)])  #64 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def _item(spacing: ListSpacing, term: Html, definitions: T.List[Html]) -> Html:  #70 (line in Coconut source)
+    return _coconut_tail_call_of(mconcat)([htmlBlock("dt", term), *(  #71 (line in Coconut source)
+        htmlBlock(  #72 (line in Coconut source)
+            "dd",  #73 (line in Coconut source)
+            mappend(htmlRaw("\n"), definition) if spacing == LooseList() else definition)  #74 (line in Coconut source)
+        for definition in definitions)])  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_item)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_item)  #70 (line in Coconut source)
 
 
-@instance(Html)  #68 (line in Coconut source)
-class _HtmlDefinitionList():  #69 (line in Coconut source)
-    @staticmethod  #70 (line in Coconut source)
-    @_coconut_tco  #71 (line in Coconut source)
-    def __definitionList__(spacing: ListSpacing, items: T.List[(_coconut.typing.Tuple[Html, T.List[Html]])]) -> Html:  #71 (line in Coconut source)
-        return _coconut_tail_call_of(htmlBlock)("dl", mconcat([htmlRaw("\n"), *(_item(spacing, *item) for item in items)]))  #72 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #72 (line in Coconut source)
-
-@do  #75 (line in Coconut source)
-async def _render_item(item: BlockNode) -> BlockParser[(_coconut.typing.Tuple[T.Any, T.List[T.Any]])]:  #76 (line in Coconut source)
-    term = await runInlineParser(getBlockText(item))  #77 (line in Coconut source)
-    definitions = await renderChildren(item)  #78 (line in Coconut source)
-    return pure((term, definitions))  #79 (line in Coconut source)
+@instance(Html)  #80 (line in Coconut source)
+class _HtmlDefinitionList():  #81 (line in Coconut source)
+    @staticmethod  #82 (line in Coconut source)
+    @_coconut_tco  #83 (line in Coconut source)
+    def __definitionList__(spacing: ListSpacing, items: T.List[(_coconut.typing.Tuple[Html, T.List[Html]])]) -> Html:  #83 (line in Coconut source)
+        return _coconut_tail_call_of(htmlBlock)(  #84 (line in Coconut source)
+            "dl", mconcat([htmlRaw("\n"), *(_item(spacing, *item) for item in items)]))  #85 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render_item)  #75 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #84 (line in Coconut source)
 
-
-@do  #82 (line in Coconut source)
-async def _render_list(node: BlockNode) -> BlockParser[T.Any]:  #83 (line in Coconut source)
-    output = await getBlockOutput  #84 (line in Coconut source)
-    items = [await _render_item(item) for item in node.subForest]  #85 (line in Coconut source)
-    return pure(definitionList(output, node.rootLabel.blockData, items))  #86 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render_list)  #82 (line in Coconut source)
-
-
-@_coconut_tco  #89 (line in Coconut source)
-def _list_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode]:  #89 (line in Coconut source)
-    _coconut_where_loose_0 = any((item.rootLabel.blockData == LooseList() for item in node.subForest))  #91 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(defaultFinalizer)(_with_data(node, blockData=LooseList() if _coconut_where_loose_0 else TightList()), parent)  #90 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_list_end)  #89 (line in Coconut source)
-
-
-definitionListBlockSpec = BlockSpec(  #94 (line in Coconut source)
-    "DefinitionList",  #95 (line in Coconut source)
-    parserZero,  #96 (line in Coconut source)
-    _render_list,  #97 (line in Coconut source)
-    blockCanContain=lambda spec: spec.blockType == "DefinitionListItem",  #98 (line in Coconut source)
-    blockContinue=_always_continue,  #99 (line in Coconut source)
-    blockFinalize=_list_end)  #100 (line in Coconut source)
-
-
-@_coconut_tco  #104 (line in Coconut source)
-def _item_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode]:  #104 (line in Coconut source)
-    return _coconut_tail_call_of(defaultFinalizer)(  #105 (line in Coconut source)
-        _with_children(  #106 (line in Coconut source)
-            node, list(map(tightened, node.subForest))  #107 (line in Coconut source)
-        ) if node.rootLabel.blockData == TightList() else node,  #108 (line in Coconut source)
-        parent)  #109 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_item_end)  #104 (line in Coconut source)
-
-
-definitionListItemBlockSpec = BlockSpec(  #113 (line in Coconut source)
-    "DefinitionListItem",  #114 (line in Coconut source)
-    parserZero,  #115 (line in Coconut source)
-    lambda _: parserZero,  #116 (line in Coconut source)
-    blockCanContain=lambda spec: spec.blockType == "DefinitionListDefinition",  #117 (line in Coconut source)
-    blockContinue=_always_continue,  #118 (line in Coconut source)
-    blockFinalize=_item_end)  #119 (line in Coconut source)
-
-
-@lazy  #123 (line in Coconut source)
-@do  #124 (line in Coconut source)
-async def _definition_start() -> BlockParser[BlockStartResult]:  #125 (line in Coconut source)
-    start = await getPosition  #126 (line in Coconut source)
-    await gobbleUpToSpaces(3)  #127 (line in Coconut source)
-    pos = await getPosition  #128 (line in Coconut source)
-    await symbol(":").__alt__(symbol("~"))  #129 (line in Coconut source)
-    await lookAhead(whitespace)  #130 (line in Coconut source)
-    await choice([  #131 (line in Coconut source)
-        try_(gobbleUpToSpaces(4).__bind__(lambda n: notFollowedBy(whitespace).__fmap__(const(n)))),  #132 (line in Coconut source)
-        gobbleSpaces(1),  #133 (line in Coconut source)
-        lookAhead(lineEnd).__fmap__(const(1))])  #134 (line in Coconut source)
-    end = await getPosition  #136 (line in Coconut source)
-    st = await getState  #137 (line in Coconut source)
-    if not _is_type("DefinitionListItem", st.nodeStack[0]):  #138 (line in Coconut source)
-        await _take_term  #139 (line in Coconut source)
-    await addNodeToStack(_new_node(  #140 (line in Coconut source)
-        definitionListDefinitionBlockSpec, pos, blockData=end.sourceColumn - start.sourceColumn))  #141 (line in Coconut source)
-    return pure(BlockStartMatch())  #143 (line in Coconut source)
+@do  #89 (line in Coconut source)
+async def _render_item(item: BlockNode) -> BlockParser[(_coconut.typing.Tuple[T.Any, T.List[T.Any]])]:  #90 (line in Coconut source)
+    term = await runInlineParser(getBlockText(item))  #91 (line in Coconut source)
+    definitions = await renderChildren(item)  #92 (line in Coconut source)
+    return pure((term, definitions))  #93 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_definition_start)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render_item)  #89 (line in Coconut source)
 
 
-@lazy  #146 (line in Coconut source)
-@do  #147 (line in Coconut source)
-async def _take_term() -> BlockParser[T.Any]:  #148 (line in Coconut source)
-    """Makes the paragraph before a definition its term, in a list."""  #149 (line in Coconut source)
-    st = await getState  #150 (line in Coconut source)
-    tip, *rest = st.nodeStack  #151 (line in Coconut source)
-    right_before = bspec(tip).blockParagraph  #152 (line in Coconut source)
-    before = tip if right_before else next(iter(tip.subForest), None)  #153 (line in Coconut source)
-    await guard_(before is not None and bspec(before).blockParagraph)  #154 (line in Coconut source)
-    label = T.cast(BlockNode, before).rootLabel  #155 (line in Coconut source)
-    outer, *others = rest if right_before else [_with_children(tip, tip.subForest[1:]), *rest]  #156 (line in Coconut source)
+@do  #96 (line in Coconut source)
+async def _render_list(node: BlockNode) -> BlockParser[T.Any]:  #97 (line in Coconut source)
+    output = await getBlockOutput  #98 (line in Coconut source)
+    items = [await _render_item(item) for item in node.subForest]  #99 (line in Coconut source)
+    return pure(definitionList(output, node.rootLabel.blockData, items))  #100 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render_list)  #96 (line in Coconut source)
+
+
+@_coconut_tco  #103 (line in Coconut source)
+def _list_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode]:  #103 (line in Coconut source)
+    _coconut_where_loose_0 = any((item.rootLabel.blockData == LooseList() for item in node.subForest))  #105 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(defaultFinalizer)(_with_data(node, blockData=LooseList() if _coconut_where_loose_0 else TightList()), parent)  #104 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_list_end)  #103 (line in Coconut source)
+
+
+definitionListBlockSpec = BlockSpec(  #108 (line in Coconut source)
+    "DefinitionList",  #109 (line in Coconut source)
+    parserZero,  #110 (line in Coconut source)
+    _render_list,  #111 (line in Coconut source)
+    blockCanContain=lambda spec: spec.blockType == "DefinitionListItem",  #112 (line in Coconut source)
+    blockContinue=_always_continue,  #113 (line in Coconut source)
+    blockFinalize=_list_end)  #114 (line in Coconut source)
+
+
+@_coconut_tco  #118 (line in Coconut source)
+def _item_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode]:  #118 (line in Coconut source)
+    return _coconut_tail_call_of(defaultFinalizer)(  #119 (line in Coconut source)
+        _with_children(  #120 (line in Coconut source)
+            node, list(map(tightened, node.subForest))  #121 (line in Coconut source)
+        ) if node.rootLabel.blockData == TightList() else node,  #122 (line in Coconut source)
+        parent)  #123 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_item_end)  #118 (line in Coconut source)
+
+
+definitionListItemBlockSpec = BlockSpec(  #127 (line in Coconut source)
+    "DefinitionListItem",  #128 (line in Coconut source)
+    parserZero,  #129 (line in Coconut source)
+    lambda _: parserZero,  #130 (line in Coconut source)
+    blockCanContain=lambda spec: spec.blockType == "DefinitionListDefinition",  #131 (line in Coconut source)
+    blockContinue=_always_continue,  #132 (line in Coconut source)
+    blockFinalize=_item_end)  #133 (line in Coconut source)
+
+
+@lazy  #137 (line in Coconut source)
+@do  #138 (line in Coconut source)
+async def _definition_start() -> BlockParser[BlockStartResult]:  #139 (line in Coconut source)
+    start = await getPosition  #140 (line in Coconut source)
+    await gobbleUpToSpaces(3)  #141 (line in Coconut source)
+    pos = await getPosition  #142 (line in Coconut source)
+    await symbol(":").__alt__(symbol("~"))  #143 (line in Coconut source)
+    await lookAhead(whitespace)  #144 (line in Coconut source)
+    await choice([  #145 (line in Coconut source)
+        try_(  #146 (line in Coconut source)
+            gobbleUpToSpaces(4).__bind__(  #147 (line in Coconut source)
+                lambda n: notFollowedBy(whitespace).__fmap__(const(n)))),  #148 (line in Coconut source)
+        gobbleSpaces(1),  #151 (line in Coconut source)
+        lookAhead(lineEnd).__fmap__(const(1))])  #152 (line in Coconut source)
+    end = await getPosition  #154 (line in Coconut source)
+    st = await getState  #155 (line in Coconut source)
+    if not _is_type("DefinitionListItem", st.nodeStack[0]):  #156 (line in Coconut source)
+        await _take_term  #157 (line in Coconut source)
+    await addNodeToStack(_new_node(  #158 (line in Coconut source)
+        definitionListDefinitionBlockSpec,  #159 (line in Coconut source)
+        pos,  #160 (line in Coconut source)
+        blockData=end.sourceColumn - start.sourceColumn))  #161 (line in Coconut source)
+    return pure(BlockStartMatch())  #163 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_definition_start)  #137 (line in Coconut source)
+
+
+@lazy  #166 (line in Coconut source)
+@do  #167 (line in Coconut source)
+async def _take_term() -> BlockParser[T.Any]:  #168 (line in Coconut source)
+    """Makes the paragraph before a definition its term, in a list."""  #169 (line in Coconut source)
+    st = await getState  #170 (line in Coconut source)
+    tip, *rest = st.nodeStack  #171 (line in Coconut source)
+    right_before = bspec(tip).blockParagraph  #172 (line in Coconut source)
+    before = tip if right_before else next(iter(tip.subForest), None)  #173 (line in Coconut source)
+    await guard_(before is not None and bspec(before).blockParagraph)  #174 (line in Coconut source)
+    label = T.cast(BlockNode, before).rootLabel  #175 (line in Coconut source)
+    outer, *others = (  #176 (line in Coconut source)
+        rest if right_before else [_with_children(tip, tip.subForest[1:]), *rest])  #177 (line in Coconut source)
 # (a list right before this goes on, so its items have the last one first again)
-    same_list = bool(outer.subForest) and _is_type("DefinitionList", outer.subForest[0])  #158 (line in Coconut source)
-    await _modify(nodeStack=(  #159 (line in Coconut source)
-        [_closed(outer.subForest[0]), _with_children(outer, outer.subForest[1:]), *others]  #160 (line in Coconut source)
-        if same_list  #161 (line in Coconut source)
-        else [outer, *others]))  #162 (line in Coconut source)
-    starts: T.List[SourcePos] = label.blockStartPos  #164 (line in Coconut source)
-    if not same_list:  #165 (line in Coconut source)
-        await addNodeToStack(_with_data(_new_node(definitionListBlockSpec, starts[0]), blockStartPos=starts))  #166 (line in Coconut source)
-    return addNodeToStack(_with_data(  #167 (line in Coconut source)
-        _new_node(definitionListItemBlockSpec, starts[0]),  #168 (line in Coconut source)
-        blockData=TightList() if right_before else LooseList(),  #169 (line in Coconut source)
-        blockLines=label.blockLines,  #170 (line in Coconut source)
-        blockStartPos=starts))  #171 (line in Coconut source)
+    same_list = bool(outer.subForest) and _is_type("DefinitionList", outer.subForest[0])  #180 (line in Coconut source)
+    await _modify(nodeStack=([  #181 (line in Coconut source)
+            _closed(outer.subForest[0]),  #183 (line in Coconut source)
+            _with_children(outer, outer.subForest[1:]),  #184 (line in Coconut source)
+            *others]  #185 (line in Coconut source)
+        if same_list  #187 (line in Coconut source)
+        else [outer, *others]))  #188 (line in Coconut source)
+    starts: T.List[SourcePos] = label.blockStartPos  #190 (line in Coconut source)
+    if not same_list:  #191 (line in Coconut source)
+        await addNodeToStack(  #192 (line in Coconut source)
+            _with_data(  #193 (line in Coconut source)
+                _new_node(definitionListBlockSpec, starts[0]), blockStartPos=starts))  #194 (line in Coconut source)
+    return addNodeToStack(_with_data(  #197 (line in Coconut source)
+        _new_node(definitionListItemBlockSpec, starts[0]),  #198 (line in Coconut source)
+        blockData=TightList() if right_before else LooseList(),  #199 (line in Coconut source)
+        blockLines=label.blockLines,  #200 (line in Coconut source)
+        blockStartPos=starts))  #201 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_take_term)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_take_term)  #166 (line in Coconut source)
 
 
-@do  #175 (line in Coconut source)
-async def _definition_continue(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[SourcePos, BlockNode])]:  #176 (line in Coconut source)
-    pos = await getPosition  #177 (line in Coconut source)
-    await gobbleSpaces(node.rootLabel.blockData).__fmap__(const(())).__alt__(lookAhead(blankLine))  #178 (line in Coconut source)
-    return pure((pos, node))  #179 (line in Coconut source)
+@do  #205 (line in Coconut source)
+async def _definition_continue(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[SourcePos, BlockNode])]:  #206 (line in Coconut source)
+    pos = await getPosition  #207 (line in Coconut source)
+    (  #208 (line in Coconut source)
+        await gobbleSpaces(node.rootLabel.blockData)  #209 (line in Coconut source)
+        .__fmap__(const(()))  #210 (line in Coconut source)
+        .__alt__(lookAhead(blankLine)))  #211 (line in Coconut source)
+    return pure((pos, node))  #213 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_definition_continue)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_definition_continue)  #205 (line in Coconut source)
 
 
-definitionListDefinitionBlockSpec = BlockSpec(  #182 (line in Coconut source)
-    "DefinitionListDefinition",  #183 (line in Coconut source)
-    try_(_definition_start),  #184 (line in Coconut source)
-    _render_all,  #185 (line in Coconut source)
-    _coconut_partial(nonindentedStart, [Symbol(":"), Symbol("~")]),  #186 (line in Coconut source)
-    const(True),  #187 (line in Coconut source)
-    blockContinue=_definition_continue)  #188 (line in Coconut source)
+definitionListDefinitionBlockSpec = BlockSpec(  #216 (line in Coconut source)
+    "DefinitionListDefinition",  #217 (line in Coconut source)
+    try_(_definition_start),  #218 (line in Coconut source)
+    _render_all,  #219 (line in Coconut source)
+    _coconut_partial(nonindentedStart, [Symbol(":"), Symbol("~")]),  #220 (line in Coconut source)
+    const(True),  #221 (line in Coconut source)
+    blockContinue=_definition_continue)  #222 (line in Coconut source)
 
 #: definitionListSpec :: (Monad m, IsBlock il bl, IsInline il, HasDefinitionList il bl) => SyntaxSpec m il bl
-definitionListSpec = SyntaxSpec(syntaxBlockSpecs=[definitionListDefinitionBlockSpec,])  #192 (line in Coconut source)
+definitionListSpec = SyntaxSpec(syntaxBlockSpecs=[definitionListDefinitionBlockSpec,])  #226 (line in Coconut source)
 
 
-__all__ = [  #195 (line in Coconut source)
-    "definitionList",  #196 (line in Coconut source)
-    "definitionListBlockSpec",  #197 (line in Coconut source)
-    "definitionListItemBlockSpec",  #198 (line in Coconut source)
-    "definitionListDefinitionBlockSpec",  #199 (line in Coconut source)
-    "definitionListSpec"]  #200 (line in Coconut source)
+__all__ = [  #229 (line in Coconut source)
+    "definitionList",  #230 (line in Coconut source)
+    "definitionListBlockSpec",  #231 (line in Coconut source)
+    "definitionListItemBlockSpec",  #232 (line in Coconut source)
+    "definitionListDefinitionBlockSpec",  #233 (line in Coconut source)
+    "definitionListSpec"]  #234 (line in Coconut source)

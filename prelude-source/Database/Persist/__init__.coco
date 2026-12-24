@@ -278,7 +278,11 @@ def (a: T.Any) ||. (b: T.Any) -> T.Any =
     _either(a, b)
 
 
-def _updated(op: PersistUpdate, field: EntityField[T.Any, T.Any], x: T.Any) -> Update[T.Any] = Update(field, x, op)
+def _updated(
+    op: PersistUpdate,
+    field: EntityField[T.Any, T.Any],
+    x: T.Any,
+) -> Update[T.Any] = Update(field, x, op)
 
 
 def (field: EntityField[T.Any, T.Any]) =. (x: T.Any) -> Update[T.Any] =

@@ -8,7 +8,13 @@ import math as _math
 from prelude.base.show import ShowS
 from prelude.base.types import Just, Maybe, error, nothing
 from prelude.util import readable_function
-from prelude.Numeric.SpecFunctions import digamma, incompleteBeta, invIncompleteBeta, log1p, logBeta
+from prelude.Numeric.SpecFunctions import (
+    digamma,
+    incompleteBeta,
+    invIncompleteBeta,
+    log1p,
+    logBeta,
+)
 from prelude.Statistics.Distribution.Transform import LinearTransform
 from prelude.Statistics.Distribution import ContDistr
 from prelude.Statistics.Internal import required, shown
@@ -21,9 +27,13 @@ data StudentT(studentTndf: float) from ContDistr:
 
     def _tail(self, x: float) -> float =
         """The probability of being at least this far from 0, on one side."""
-        0.5 * incompleteBeta(0.5 * self.studentTndf, 0.5, self.studentTndf / (self.studentTndf + x * x))
+        0.5 * incompleteBeta(
+            0.5 * self.studentTndf, 0.5, self.studentTndf / (self.studentTndf + x * x)
+        )
 
-    def __cumulative__(self, x: float) -> float = 1 - self._tail(x) if x > 0 else self._tail(x)
+    def __cumulative__(self, x: float) -> float = (
+        1 - self._tail(x) if x > 0 else self._tail(x)
+    )
 
     def __complCumulative__(self, x: float) -> float = self.__cumulative__(-x)
 
@@ -38,14 +48,24 @@ data StudentT(studentTndf: float) from ContDistr:
 
     def __complQuantile__(self, p: float) -> float = -self.__quantile__(p)
 
-    def __mean__(self) -> float = required("mean: StudentT doesn't have one", self.__maybeMean__())
+    def __mean__(self) -> float = required(
+        "mean: StudentT doesn't have one", self.__maybeMean__()
+    )
 
-    def __maybeMean__(self) -> Maybe[float] = Just(0.0) if self.studentTndf > 1 else nothing
+    def __maybeMean__(self) -> Maybe[float] = (
+        Just(0.0) if self.studentTndf > 1 else nothing
+    )
 
-    def __variance__(self) -> float = required("variance: StudentT doesn't have one", self.__maybeVariance__())
+    def __variance__(self) -> float = required(
+        "variance: StudentT doesn't have one", self.__maybeVariance__()
+    )
 
     def __maybeVariance__(self) -> Maybe[float] =
-        Just(self.studentTndf / (self.studentTndf - 2)) if self.studentTndf > 2 else nothing
+        (
+            Just(self.studentTndf / (self.studentTndf - 2))
+            if self.studentTndf > 2
+            else nothing
+        )
 
     def __entropy__(self) -> float =
         0.5 * (n + 1) * (digamma((1 + n) / 2) - digamma(n / 2)) + 0.5 * _math.log(n) + logBeta(n / 2, 0.5) where:
@@ -69,7 +89,11 @@ def studentTE(ndf: float) -> Maybe[StudentT] =
     Just(StudentT(float(ndf))) if ndf > 0 else nothing
 
 
-def studentTUnstandardized(ndf: float, mu: float, sigma: float) -> LinearTransform[StudentT] =
+def studentTUnstandardized(
+    ndf: float,
+    mu: float,
+    sigma: float,
+) -> LinearTransform[StudentT] =
     """
     studentTUnstandardized :: Double -> Double -> Double -> LinearTransform StudentT
     -- the number of degrees of freedom, the middle, and the scale

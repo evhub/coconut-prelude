@@ -69,7 +69,9 @@ def encodeDefaultOrderedNamedRecordWith(opts: EncodeOptions, x: T.Any) -> Builde
     """
     encodeDefaultOrderedNamedRecordWith :: (DefaultOrdered a, ToNamedRecord a) => EncodeOptions -> a -> Builder
     """
-    byteString(encodeDefaultOrderedByNameWith(opts._replace(encIncludeHeader=False), [x]))
+    byteString(
+        encodeDefaultOrderedByNameWith(opts._replace(encIncludeHeader=False), [x])
+    )
 
 
 __all__ = [

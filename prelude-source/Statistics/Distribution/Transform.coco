@@ -27,47 +27,75 @@ from prelude.Statistics.Distribution import (
 
 
 @deriving(Read)
-data LinearTransform[D](linTransLocation: float, linTransScale: float, linTransDistr: D) from ContDistr:
+data LinearTransform[D](
+    linTransLocation: float,
+    linTransScale: float,
+    linTransDistr: D,
+) from ContDistr:
     """
     data LinearTransform d = LinearTransform {linTransLocation :: Double, linTransScale :: Double, linTransDistr :: d}
     -- of location + scale * a number from another distribution, for a positive
     --  scale
     """
-    def _original(self, x: float) -> float = (x - self.linTransLocation) / self.linTransScale
+    def _original(self, x: float) -> float = (
+        (x - self.linTransLocation) / self.linTransScale
+    )
 
-    def _transformed(self, x: float) -> float = self.linTransLocation + self.linTransScale * x
+    def _transformed(self, x: float) -> float = (
+        self.linTransLocation + self.linTransScale * x
+    )
 
     def __fmap__[E](self, func: D -> E) -> LinearTransform[E] =
-        LinearTransform(self.linTransLocation, self.linTransScale, func(self.linTransDistr))
+        LinearTransform(
+            self.linTransLocation, self.linTransScale, func(self.linTransDistr)
+        )
 
-    def __cumulative__(self, x: float) -> float = cumulative(self.linTransDistr, self._original(x))
+    def __cumulative__(self, x: float) -> float = cumulative(
+        self.linTransDistr, self._original(x)
+    )
 
-    def __complCumulative__(self, x: float) -> float = complCumulative(self.linTransDistr, self._original(x))
+    def __complCumulative__(self, x: float) -> float = complCumulative(
+        self.linTransDistr, self._original(x)
+    )
 
-    def __density__(self, x: float) -> float = density(self.linTransDistr, self._original(x)) / self.linTransScale
+    def __density__(self, x: float) -> float = (
+        density(self.linTransDistr, self._original(x)) / self.linTransScale
+    )
 
     def __logDensity__(self, x: float) -> float =
         logDensity(self.linTransDistr, self._original(x)) - _math.log(self.linTransScale)
 
-    def __quantile__(self, p: float) -> float = self._transformed(quantile(self.linTransDistr, p))
+    def __quantile__(self, p: float) -> float = self._transformed(
+        quantile(self.linTransDistr, p)
+    )
 
-    def __complQuantile__(self, p: float) -> float = self._transformed(complQuantile(self.linTransDistr, p))
+    def __complQuantile__(self, p: float) -> float = self._transformed(
+        complQuantile(self.linTransDistr, p)
+    )
 
     def __mean__(self) -> float = self._transformed(mean(self.linTransDistr))
 
-    def __maybeMean__(self) -> Maybe[float] = maybeMean(self.linTransDistr) |> fmap$(self._transformed)
+    def __maybeMean__(self) -> Maybe[float] = maybeMean(self.linTransDistr) |> fmap$(
+        self._transformed
+    )
 
-    def __variance__(self) -> float = self.linTransScale**2 * variance(self.linTransDistr)
+    def __variance__(self) -> float = self.linTransScale**2 * variance(
+        self.linTransDistr
+    )
 
     def __maybeVariance__(self) -> Maybe[float] =
         maybeVariance(self.linTransDistr) |> fmap$((. * self.linTransScale**2))
 
-    def __entropy__(self) -> float = entropy(self.linTransDistr) + _math.log(self.linTransScale)
+    def __entropy__(self) -> float = entropy(self.linTransDistr) + _math.log(
+        self.linTransScale
+    )
 
     def __maybeEntropy__(self) -> Maybe[float] =
         maybeEntropy(self.linTransDistr) |> fmap$((. + _math.log(self.linTransScale)))
 
-    def __genContVar__(self, gen: T.Any) -> T.Any = genContVar(self.linTransDistr, gen) |> fmap$(self._transformed)
+    def __genContVar__(self, gen: T.Any) -> T.Any = (
+        genContVar(self.linTransDistr, gen) |> fmap$(self._transformed)
+    )
 
 
 def linTransFixedPoint(d: LinearTransform[T.Any]) -> float =

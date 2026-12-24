@@ -25,7 +25,11 @@ import prelude.Algebra.Graph.AdjacencyMap.Algorithm as _A
 
 def toAdjacencyMap(g: T.Any) -> AdjacencyMap[T.Any] =
     """toAdjacencyMap :: (ToGraph t, Ord (ToVertex t)) => t -> AdjacencyMap (ToVertex t)"""
-    method(g, "__toAdjacencyMap__")() if g `defines` "__toAdjacencyMap__" else noInstance("ToGraph", g)
+    (
+        method(g, "__toAdjacencyMap__")()
+        if g `defines` "__toAdjacencyMap__"
+        else noInstance("ToGraph", g)
+    )
 
 
 def toAdjacencyMapTranspose(g: T.Any) -> AdjacencyMap[T.Any] =

@@ -8,7 +8,15 @@ import typing as T
 from prelude.base.classes import Monadic, mappend
 from prelude.base.types import Maybe, Just, Nothing, nothing
 from prelude.Data.Maybe import fromMaybe
-from prelude.Prettyprinter import Doc, pretty, emptyDoc, vcat, indent, fillBreak, operator <+>
+from prelude.Prettyprinter import (
+    Doc,
+    pretty,
+    emptyDoc,
+    vcat,
+    indent,
+    fillBreak,
+    operator <+>,
+)
 from prelude.Options.Applicative.Help.Pretty import above, softly
 
 
@@ -34,9 +42,13 @@ data Chunk[A](unChunk: Maybe[A]) from Monadic[A]:
     @staticmethod
     def __empty__() -> Chunk = Chunk(nothing)
 
-    def __alt__[B](self, other: Chunk[B]) -> Chunk[A | B] = other if isEmpty(self) else self
+    def __alt__[B](self, other: Chunk[B]) -> Chunk[A | B] = (
+        other if isEmpty(self) else self
+    )
 
-    def __mappend__(self, other: Chunk[T.Any]) -> Chunk[T.Any] = chunked(mappend, self, other)
+    def __mappend__(self, other: Chunk[T.Any]) -> Chunk[T.Any] = chunked(
+        mappend, self, other
+    )
 
     @staticmethod
     def __mempty__() -> Chunk = Chunk(nothing)

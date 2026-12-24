@@ -120,7 +120,9 @@ data Mu(unMu: (T.Any -> T.Any) -> T.Any):
     -- a structure, as what folds it
     """
 
-    def __eq__(self, other: object) -> bool = other `isinstance` Mu and foldMu(Fix, self) == foldMu(Fix, other)
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` Mu and foldMu(Fix, self) == foldMu(Fix, other)
+    )
 
     def __hash__(self) -> int = hash((Mu, foldMu(Fix, self)))
 
@@ -171,7 +173,9 @@ data Nu(step: T.Any -> T.Any, seed: T.Any):
     -- a structure, as what unfolds it
     """
 
-    def __eq__(self, other: object) -> bool = other `isinstance` Nu and foldNu(Fix, self) == foldNu(Fix, other)
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` Nu and foldNu(Fix, self) == foldNu(Fix, other)
+    )
 
     def __hash__(self) -> int = hash((Nu, foldNu(Fix, self)))
 

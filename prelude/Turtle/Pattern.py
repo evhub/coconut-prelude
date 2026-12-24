@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x542dbbe9
+# __coconut_hash__ = 0xefb2bb5d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Turtle/Pattern.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -38,7 +38,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -133,15 +133,17 @@ else:  #33 (line in Coconut source)
 
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #36 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #48 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #52 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #62 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #71 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #73 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #51 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #55 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #67 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #80 (line in Coconut source)
 if TYPE_CHECKING:  #36 (line in Coconut source)
     class _coconut_data_fields_Pattern(_coconut.data_ops, _coconut.typing.Tuple['_coconut.typing.Callable[[str, int, int], _coconut.typing.Iterable[_Found[_coconut_typevar_A_1]]]', '_coconut.typing.Optional[(_coconut.typing.Callable[[str], bool])]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_1]):  #36 (line in Coconut source)
         __match_args__ = ('run', 'single')  #36 (line in Coconut source)
-        def __new__(cls, run: '_coconut.typing.Callable[[str, int, int], _coconut.typing.Iterable[_Found[_coconut_typevar_A_1]]]', single: '_coconut.typing.Optional[(_coconut.typing.Callable[[str], bool])]'):  #36 (line in Coconut source)
+        def __new__(cls,  #36 (line in Coconut source)
+            run: '_coconut.typing.Callable[[str, int, int], _coconut.typing.Iterable[_Found[_coconut_typevar_A_1]]]',  #37 (line in Coconut source)
+            single: '_coconut.typing.Optional[(_coconut.typing.Callable[[str], bool])]'):  #38 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #36 (line in Coconut source)
         @_coconut.property  #36 (line in Coconut source)
         def run(self) -> '_coconut.typing.Callable[[str, int, int], _coconut.typing.Iterable[_Found[_coconut_typevar_A_1]]]':  #36 (line in Coconut source)
@@ -152,14 +154,15 @@ if TYPE_CHECKING:  #36 (line in Coconut source)
 else:  #36 (line in Coconut source)
     class _coconut_data_fields_Pattern(_coconut.typing.NamedTuple("Pattern", [("run", '_coconut.typing.Callable[[str, int, int], _coconut.typing.Iterable[_Found[_coconut_typevar_A_1]]]'), ("single", '_coconut.typing.Optional[(_coconut.typing.Callable[[str], bool])]')]), _coconut.typing.Generic[_coconut_typevar_A_1]):  #36 (line in Coconut source)
         __slots__ = ()  #36 (line in Coconut source)
-class Pattern(_coconut_data_fields_Pattern[_coconut_typevar_A_1], Monadic[_coconut_typevar_A_1], _coconut.typing.Generic[_coconut_typevar_A_1]):  #36 (line in Coconut source)
+class Pattern(_coconut_data_fields_Pattern[_coconut_typevar_A_1],  #36 (line in Coconut source)
+    Monadic[_coconut_typevar_A_1], _coconut.typing.Generic[_coconut_typevar_A_1]):  #39 (line in Coconut source)
     """
     newtype Pattern a = Pattern {runPattern :: StateT Text [] a}
     -- run takes a text, and the positions where to start and where the text
     --  ends; single is what a pattern of a single character tests, so that
     --  repeating it is fast
     -- a Monad, MonadPlus, and Monoid
-    """  #43 (line in Coconut source)
+    """  #46 (line in Coconut source)
 
     __slots__ = ()  #36 (line in Coconut source)
     _coconut_is_data = True  #36 (line in Coconut source)
@@ -178,254 +181,276 @@ class Pattern(_coconut_data_fields_Pattern[_coconut_typevar_A_1], Monadic[_cocon
         __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (run, single,) = _coconut.data_field_getters(2)  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
-    def __new__(cls, run: _coconut.typing.Callable[[str, int, int], _coconut.typing.Iterable[_Found[_coconut_typevar_A_1]]], single: _coconut.typing.Optional[(_coconut.typing.Callable[[str], bool])]=None):  #36 (line in Coconut source)
+    def __new__(cls,  #36 (line in Coconut source)
+        run: _coconut.typing.Callable[[str, int, int], _coconut.typing.Iterable[_Found[_coconut_typevar_A_1]]],  #37 (line in Coconut source)
+        single: _coconut.typing.Optional[(_coconut.typing.Callable[[str], bool])]=None):  #38 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (run, single))  #36 (line in Coconut source)
     if not TYPE_CHECKING:  #36 (line in Coconut source)
         _coconut_data_defaults = {1: __new__.__defaults__[0]}  #36 (line in Coconut source)
         _field_defaults = {"single": __new__.__defaults__[0]}  #36 (line in Coconut source)
 
-    @staticmethod  #45 (line in Coconut source)
-    def __pure__(x: T.Any) -> Pattern[T.Any]:  #46 (line in Coconut source)
-        return Pattern(lambda _, start, _end: ((x, start),))  #46 (line in Coconut source)
+    @staticmethod  #48 (line in Coconut source)
+    def __pure__(x: T.Any) -> Pattern[T.Any]:  #49 (line in Coconut source)
+        return Pattern(lambda _, start, _end: ((x, start),))  #49 (line in Coconut source)
 
 
-    def __fmap__(  #48 (line in Coconut source)
-        self, func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_0]) -> Pattern[_coconut_typevar_B_0]:  #49 (line in Coconut source)
-        return Pattern(  #48 (line in Coconut source)
-            lambda text, start, end: ((func(x), at) for x, at in self.run(text, start, end)))  #49 (line in Coconut source)
+    def __fmap__(  #51 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_0]) -> Pattern[_coconut_typevar_B_0]:  #52 (line in Coconut source)
+        return Pattern(  #51 (line in Coconut source)
+            lambda text, start, end: ((func(x), at) for x, at in self.run(text, start, end)))  #52 (line in Coconut source)
 
 
-    def __bind__(  #52 (line in Coconut source)
-        self, func: _coconut.typing.Callable[[_coconut_typevar_A_1],  #53 (line in Coconut source)
-        Pattern[_coconut_typevar_B_1]]) -> Pattern[_coconut_typevar_B_1]:  #52 (line in Coconut source)
-        return Pattern(lambda text, start, end: (  #52 (line in Coconut source)
-            found for x, at in self.run(text, start, end) for found in asPattern(func(x)).run(text, at, end)))  #53 (line in Coconut source)
+    def __bind__(  #55 (line in Coconut source)
+        self,  #57 (line in Coconut source)
+        func: _coconut.typing.Callable[[_coconut_typevar_A_1],  #58 (line in Coconut source)
+        Pattern[_coconut_typevar_B_1]]) -> Pattern[_coconut_typevar_B_1]:  #55 (line in Coconut source)
+        return Pattern(lambda text, start, end: (  #55 (line in Coconut source)
+            found  #56 (line in Coconut source)
+            for x, at in self.run(text, start, end)  #57 (line in Coconut source)
+            for found in asPattern(func(x)).run(text, at, end)))  #58 (line in Coconut source)
 
 
-    @staticmethod  #56 (line in Coconut source)
-    def __empty__() -> Pattern[T.Any]:  #57 (line in Coconut source)
-        return Pattern(lambda _, _start, _end: ())  #57 (line in Coconut source)
+    @staticmethod  #61 (line in Coconut source)
+    def __empty__() -> Pattern[T.Any]:  #62 (line in Coconut source)
+        return Pattern(lambda _, _start, _end: ())  #62 (line in Coconut source)
 
 
-    @staticmethod  #59 (line in Coconut source)
-    @_coconut_tco  #60 (line in Coconut source)
-    def __fail__(_: str) -> Pattern[T.Any]:  #60 (line in Coconut source)
-        return _coconut_tail_call_of(Pattern.__empty__)()  #60 (line in Coconut source)
+    @staticmethod  #64 (line in Coconut source)
+    @_coconut_tco  #65 (line in Coconut source)
+    def __fail__(_: str) -> Pattern[T.Any]:  #65 (line in Coconut source)
+        return _coconut_tail_call_of(Pattern.__empty__)()  #65 (line in Coconut source)
 
 
-    def __alt__(  #62 (line in Coconut source)
-        self, other:  #63 (line in Coconut source)
-        _coconut.typing.Union[Pattern[_coconut_typevar_B_2], str]) -> Pattern[_coconut.typing.Union[_coconut_typevar_A_1, _coconut_typevar_B_2]]:  #62 (line in Coconut source)
-        return Pattern(lambda text, start, end: (  #62 (line in Coconut source)
-            found for p in (self, other) for found in asPattern(p).run(text, start, end)))  #63 (line in Coconut source)
+    def __alt__(  #67 (line in Coconut source)
+        self, other:  #68 (line in Coconut source)
+        _coconut.typing.Union[Pattern[_coconut_typevar_B_2], str]) -> Pattern[_coconut.typing.Union[_coconut_typevar_A_1, _coconut_typevar_B_2]]:  #67 (line in Coconut source)
+        return Pattern(lambda text, start, end: (  #67 (line in Coconut source)
+            found for p in (self, other) for found in asPattern(p).run(text, start, end)))  #68 (line in Coconut source)
 
 
-    @staticmethod  #66 (line in Coconut source)
-    @_coconut_tco  #67 (line in Coconut source)
-    def __mempty__() -> Pattern[T.Any]:  #67 (line in Coconut source)
-        return _coconut_tail_call_of(Pattern.__pure__)(mempty)  #67 (line in Coconut source)
+    @staticmethod  #71 (line in Coconut source)
+    @_coconut_tco  #72 (line in Coconut source)
+    def __mempty__() -> Pattern[T.Any]:  #72 (line in Coconut source)
+        return _coconut_tail_call_of(Pattern.__pure__)(mempty)  #72 (line in Coconut source)
 
 
-    @_coconut_tco  #69 (line in Coconut source)
-    def __mappend__(self, other: _coconut.typing.Union[Pattern[T.Any], str]) -> Pattern[T.Any]:  #69 (line in Coconut source)
-        return _coconut_tail_call_of(liftA2)(mappend, self, asPattern(other))  #69 (line in Coconut source)
+    @_coconut_tco  #74 (line in Coconut source)
+    def __mappend__(self, other: _coconut.typing.Union[Pattern[T.Any], str]) -> Pattern[T.Any]:  #74 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(  #74 (line in Coconut source)
+            mappend, self, asPattern(other))  #75 (line in Coconut source)
 
 
-    @_coconut_tco  #71 (line in Coconut source)
-    def __add__(self, other: _coconut.typing.Union[Pattern[_coconut_typevar_B_3], str]) -> Pattern[_coconut.typing.Union[_coconut_typevar_A_1, _coconut_typevar_B_3]]:  #71 (line in Coconut source)
-        return _coconut_tail_call_of(self.__alt__)(other)  #71 (line in Coconut source)
+    @_coconut_tco  #78 (line in Coconut source)
+    def __add__(self, other: _coconut.typing.Union[Pattern[_coconut_typevar_B_3], str]) -> Pattern[_coconut.typing.Union[_coconut_typevar_A_1, _coconut_typevar_B_3]]:  #78 (line in Coconut source)
+        return _coconut_tail_call_of(self.__alt__)(other)  #78 (line in Coconut source)
 
 
-    @_coconut_tco  #73 (line in Coconut source)
-    def __radd__(self, other: _coconut.typing.Union[Pattern[_coconut_typevar_B_4], str]) -> Pattern[_coconut.typing.Union[_coconut_typevar_A_1, _coconut_typevar_B_4]]:  #73 (line in Coconut source)
-        return _coconut_tail_call_of(asPattern(other).__alt__)(self)  #73 (line in Coconut source)
+    @_coconut_tco  #80 (line in Coconut source)
+    def __radd__(self,  #80 (line in Coconut source)
+        other: _coconut.typing.Union[Pattern[_coconut_typevar_B_4], str]) -> Pattern[_coconut.typing.Union[_coconut_typevar_A_1, _coconut_typevar_B_4]]:  #81 (line in Coconut source)
+        return _coconut_tail_call_of(asPattern(  #80 (line in Coconut source)
+            other  #81 (line in Coconut source)
+            ).__alt__)(self)  #82 (line in Coconut source)
 
 
-    @_coconut_tco  #75 (line in Coconut source)
-    def __mul__(self, other: _coconut.typing.Union[Pattern[T.Any], str]) -> Pattern[T.Any]:  #75 (line in Coconut source)
-        return _coconut_tail_call_of(self.__mappend__)(other)  #75 (line in Coconut source)
+    @_coconut_tco  #84 (line in Coconut source)
+    def __mul__(  #84 (line in Coconut source)
+        self,  #85 (line in Coconut source)
+        other: _coconut.typing.Union[Pattern[T.Any], str]  #86 (line in Coconut source)
+        ) -> Pattern[T.Any]:  #87 (line in Coconut source)
+        return _coconut_tail_call_of(self.__mappend__)(other)  #87 (line in Coconut source)
 
 
-    @_coconut_tco  #77 (line in Coconut source)
-    def __rmul__(self, other: _coconut.typing.Union[Pattern[T.Any], str]) -> Pattern[T.Any]:  #77 (line in Coconut source)
-        return _coconut_tail_call_of(asPattern(other).__mappend__)(self)  #77 (line in Coconut source)
+    @_coconut_tco  #89 (line in Coconut source)
+    def __rmul__(self, other: _coconut.typing.Union[Pattern[T.Any], str]) -> Pattern[T.Any]:  #89 (line in Coconut source)
+        return _coconut_tail_call_of(asPattern(  #89 (line in Coconut source)
+            other  #90 (line in Coconut source)
+            ).__mappend__)(self)  #91 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #79 (line in Coconut source)
-        return "<Pattern>"  #79 (line in Coconut source)
+    def __repr__(self) -> str:  #93 (line in Coconut source)
+        return "<Pattern>"  #93 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run', 'single'))  #79 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run', 'single'))  #93 (line in Coconut source)
 
-@_coconut_tco  #82 (line in Coconut source)
-def asPattern(p: T.Any) -> Pattern[T.Any]:  #82 (line in Coconut source)
+@_coconut_tco  #96 (line in Coconut source)
+def asPattern(p: T.Any) -> Pattern[T.Any]:  #96 (line in Coconut source)
     """
     fromString :: String -> Pattern Text
     -- also resolves placeholders like pure(x) to a Pattern
-    """  #86 (line in Coconut source)
-    if (isinstance)(p, str):  #87 (line in Coconut source)
-        return _coconut_tail_call_of(text)(p)  #87 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(p, _anything)  #87 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    if (isinstance)(p, str):  #101 (line in Coconut source)
+        return _coconut_tail_call_of(text)(p)  #101 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(p, _anything)  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asPattern)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asPattern)  #96 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #90 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #104 (line in Coconut source)
 
-def _results(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_2], str], t: str) -> _coconut.typing.Iterable[_coconut_typevar_A_2]:  #90 (line in Coconut source)
-    """All the ways to match the whole text, lazily."""  #91 (line in Coconut source)
+def _results(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_2], str], t: str) -> _coconut.typing.Iterable[_coconut_typevar_A_2]:  #104 (line in Coconut source)
+    """All the ways to match the whole text, lazily."""  #105 (line in Coconut source)
 # (mempty is the empty text if there's nothing to tell what it is)
-    return ("" if (isinstance)(x, Mempty) else x for x, at in asPattern(p).run(t, 0, len(t)) if at == len(t))  # type: ignore  #93 (line in Coconut source)
+    return ("" if (isinstance)(x, Mempty) else x for x, at in asPattern(p).run(t, 0, len(t)) if at == len(t))  # type: ignore  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_results)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_results)  #104 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #96 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #110 (line in Coconut source)
 
-def match_(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_3], str], t: str) -> T.List[_coconut_typevar_A_3]:  #96 (line in Coconut source)
+def match_(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_3], str], t: str) -> T.List[_coconut_typevar_A_3]:  #110 (line in Coconut source)
     """
     match :: Pattern a -> Text -> [a]
     -- all the ways to match the whole text (match is a keyword in Coconut)
-    """  #100 (line in Coconut source)
-    return list(_results(p, t))  #101 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return list(_results(p, t))  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(match_)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(match_)  #110 (line in Coconut source)
 
 
-def matches(p: _coconut.typing.Union[Pattern[T.Any], str], t: str) -> bool:  #104 (line in Coconut source)
-    """not . null . match p -- whether the whole text matches at all"""  #105 (line in Coconut source)
-    return any((True for _ in _results(p, t)))  #106 (line in Coconut source)
+def matches(p: _coconut.typing.Union[Pattern[T.Any], str], t: str) -> bool:  #118 (line in Coconut source)
+    """not . null . match p -- whether the whole text matches at all"""  #119 (line in Coconut source)
+    return any((True for _ in _results(p, t)))  #120 (line in Coconut source)
 
 
 # Characters:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(matches)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(matches)  #118 (line in Coconut source)
 
 
-def satisfy(pred: _coconut.typing.Callable[[str], bool]) -> Pattern[str]:  #112 (line in Coconut source)
-    """satisfy :: (Char -> Bool) -> Pattern Char"""  #113 (line in Coconut source)
-    return Pattern(lambda t, start, end: ((t[start], start + 1),) if start < end and pred(t[start]) else (), pred)  #114 (line in Coconut source)
+def satisfy(pred: _coconut.typing.Callable[[str], bool]) -> Pattern[str]:  #126 (line in Coconut source)
+    """satisfy :: (Char -> Bool) -> Pattern Char"""  #127 (line in Coconut source)
+    return Pattern(  #128 (line in Coconut source)
+        lambda t, start, end: ((t[start], start + 1),) if start < end and pred(  #129 (line in Coconut source)
+            t[start]  #130 (line in Coconut source)
+        ) else (),  #131 (line in Coconut source)
+        pred)  #132 (line in Coconut source)
 
 
 #: anyChar :: Pattern Char
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(satisfy)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(satisfy)  #126 (line in Coconut source)
 
 
-anyChar: Pattern[str] = satisfy(const(True))  #118 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #118 (line in Coconut source)
+anyChar: Pattern[str] = satisfy(const(True))  #137 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #137 (line in Coconut source)
 
 #: dot :: Pattern Char -- anyChar
-dot: Pattern[str] = anyChar  #121 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #121 (line in Coconut source)
+dot: Pattern[str] = anyChar  #140 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #140 (line in Coconut source)
 
-_anything: Pattern[T.Any] = anyChar  #123 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #123 (line in Coconut source)
+_anything: Pattern[T.Any] = anyChar  #142 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #142 (line in Coconut source)
 
 #: eof :: Pattern ()
-eof: Pattern[Unit] = Pattern(lambda _, start, end: (((), start),) if start == end else ())  #126 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #126 (line in Coconut source)
+eof: Pattern[Unit] = Pattern(lambda _, start, end: (((), start),) if start == end else ())  #145 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #145 (line in Coconut source)
 
 
-@_coconut_tco  #129 (line in Coconut source)
-def char(c: str) -> Pattern[str]:  #129 (line in Coconut source)
-    """char :: Char -> Pattern Char"""  #130 (line in Coconut source)
-    return _coconut_tail_call_of(satisfy)(_coconut_complex_partial(_coconut.operator.eq, {1: c}, 2, ()))  #131 (line in Coconut source)
+@_coconut_tco  #148 (line in Coconut source)
+def char(c: str) -> Pattern[str]:  #148 (line in Coconut source)
+    """char :: Char -> Pattern Char"""  #149 (line in Coconut source)
+    return _coconut_tail_call_of(satisfy)(_coconut_complex_partial(_coconut.operator.eq, {1: c}, 2, ()))  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(char)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(char)  #148 (line in Coconut source)
 
 
-@_coconut_tco  #134 (line in Coconut source)
-def notChar(c: str) -> Pattern[str]:  #134 (line in Coconut source)
-    """notChar :: Char -> Pattern Char"""  #135 (line in Coconut source)
-    return _coconut_tail_call_of(satisfy)(_coconut_complex_partial(_coconut.operator.ne, {1: c}, 2, ()))  #136 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def notChar(c: str) -> Pattern[str]:  #153 (line in Coconut source)
+    """notChar :: Char -> Pattern Char"""  #154 (line in Coconut source)
+    return _coconut_tail_call_of(satisfy)(_coconut_complex_partial(_coconut.operator.ne, {1: c}, 2, ()))  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(notChar)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(notChar)  #153 (line in Coconut source)
 
 
-def text(t: str) -> Pattern[str]:  #139 (line in Coconut source)
-    """text :: Text -> Pattern Text"""  #140 (line in Coconut source)
-    return Pattern(lambda whole, start, end:  #141 (line in Coconut source)
-        ((t, start + len(t)),) if start + len(t) <= end and whole.startswith(t, start) else ())  #142 (line in Coconut source)
+def text(t: str) -> Pattern[str]:  #158 (line in Coconut source)
+    """text :: Text -> Pattern Text"""  #159 (line in Coconut source)
+    return Pattern(lambda whole, start, end:  #160 (line in Coconut source)
+        ((t, start + len(t)),) if start + len(t) <= end and whole.startswith(  #161 (line in Coconut source)
+            t, start  #162 (line in Coconut source)
+        ) else ())  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(text)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(text)  #158 (line in Coconut source)
 
 
-def _lower_ascii(t: str) -> str:  #146 (line in Coconut source)
-    return "".join((c.lower() if c.isascii() else c for c in t))  #146 (line in Coconut source)
+def _lower_ascii(t: str) -> str:  #167 (line in Coconut source)
+    return "".join((c.lower() if c.isascii() else c for c in t))  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lower_ascii)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lower_ascii)  #167 (line in Coconut source)
 
 
-def asciiCI(t: str) -> Pattern[str]:  #149 (line in Coconut source)
-    """asciiCI :: Text -> Pattern Text -- in either case, for ASCII letters"""  #150 (line in Coconut source)
-    return Pattern(lambda whole, start, end:  #151 (line in Coconut source)
-        ((whole[start:start + len(t)], start + len(t)),)  #152 (line in Coconut source)
-        if start + len(t) <= end and _lower_ascii(whole[start:start + len(t)]) == _lower_ascii(t) else ())  #153 (line in Coconut source)
+def asciiCI(t: str) -> Pattern[str]:  #170 (line in Coconut source)
+    """asciiCI :: Text -> Pattern Text -- in either case, for ASCII letters"""  #171 (line in Coconut source)
+    return Pattern(lambda whole, start, end:  #172 (line in Coconut source)
+        ((whole[start:start + len(t)], start + len(t)),)  #173 (line in Coconut source)
+        if start + len(t) <= end and _lower_ascii(  #174 (line in Coconut source)
+            whole[start:start + len(t)]  #175 (line in Coconut source)
+        ) == _lower_ascii(t) else ())  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asciiCI)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asciiCI)  #170 (line in Coconut source)
 
 
-@_coconut_tco  #157 (line in Coconut source)
-def oneOf(cs: _coconut.typing.Iterable[str]) -> Pattern[str]:  #157 (line in Coconut source)
-    """oneOf :: [Char] -> Pattern Char"""  #158 (line in Coconut source)
-    return _coconut_tail_call_of(satisfy)(frozenset(cs).__contains__)  #159 (line in Coconut source)
+@_coconut_tco  #180 (line in Coconut source)
+def oneOf(cs: _coconut.typing.Iterable[str]) -> Pattern[str]:  #180 (line in Coconut source)
+    """oneOf :: [Char] -> Pattern Char"""  #181 (line in Coconut source)
+    return _coconut_tail_call_of(satisfy)(frozenset(cs).__contains__)  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(oneOf)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(oneOf)  #180 (line in Coconut source)
 
 
-@_coconut_tco  #162 (line in Coconut source)
-def noneOf(cs: _coconut.typing.Iterable[str]) -> Pattern[str]:  #162 (line in Coconut source)
-    """noneOf :: [Char] -> Pattern Char"""  #163 (line in Coconut source)
-    return _coconut_tail_call_of(satisfy)(_coconut_base_compose(frozenset(cs).__contains__, ((_coconut.operator.not_), 0, False)))  #164 (line in Coconut source)
+@_coconut_tco  #185 (line in Coconut source)
+def noneOf(cs: _coconut.typing.Iterable[str]) -> Pattern[str]:  #185 (line in Coconut source)
+    """noneOf :: [Char] -> Pattern Char"""  #186 (line in Coconut source)
+    return _coconut_tail_call_of(satisfy)(_coconut_base_compose(frozenset(cs).__contains__, ((_coconut.operator.not_), 0, False)))  #187 (line in Coconut source)
 
 
 #: space :: Pattern Char
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(noneOf)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(noneOf)  #185 (line in Coconut source)
 
 
-space: Pattern[str] = satisfy(((lambda _coconut_obj: _coconut_obj.isspace()) if TYPE_CHECKING else _coconut.operator.methodcaller("isspace")))  #168 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #168 (line in Coconut source)
+space: Pattern[str] = satisfy(((lambda _coconut_obj: _coconut_obj.isspace()) if TYPE_CHECKING else _coconut.operator.methodcaller("isspace")))  #191 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #191 (line in Coconut source)
 #: tab :: Pattern Char
-tab: Pattern[str] = char("\t")  #170 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #170 (line in Coconut source)
+tab: Pattern[str] = char("\t")  #193 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #193 (line in Coconut source)
 #: newline :: Pattern Char
-newline: Pattern[str] = char("\n")  #172 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #172 (line in Coconut source)
+newline: Pattern[str] = char("\n")  #195 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #195 (line in Coconut source)
 #: crlf :: Pattern Text
-crlf: Pattern[str] = text("\r\n")  #174 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #174 (line in Coconut source)
+crlf: Pattern[str] = text("\r\n")  #197 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #197 (line in Coconut source)
 #: upper :: Pattern Char
-upper: Pattern[str] = satisfy(((lambda _coconut_obj: _coconut_obj.isupper()) if TYPE_CHECKING else _coconut.operator.methodcaller("isupper")))  #176 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #176 (line in Coconut source)
+upper: Pattern[str] = satisfy(((lambda _coconut_obj: _coconut_obj.isupper()) if TYPE_CHECKING else _coconut.operator.methodcaller("isupper")))  #199 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #199 (line in Coconut source)
 #: lower :: Pattern Char
-lower: Pattern[str] = satisfy(((lambda _coconut_obj: _coconut_obj.islower()) if TYPE_CHECKING else _coconut.operator.methodcaller("islower")))  #178 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #178 (line in Coconut source)
+lower: Pattern[str] = satisfy(((lambda _coconut_obj: _coconut_obj.islower()) if TYPE_CHECKING else _coconut.operator.methodcaller("islower")))  #201 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #201 (line in Coconut source)
 #: alphaNum :: Pattern Char
-alphaNum: Pattern[str] = satisfy(((lambda _coconut_obj: _coconut_obj.isalnum()) if TYPE_CHECKING else _coconut.operator.methodcaller("isalnum")))  #180 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #180 (line in Coconut source)
+alphaNum: Pattern[str] = satisfy(((lambda _coconut_obj: _coconut_obj.isalnum()) if TYPE_CHECKING else _coconut.operator.methodcaller("isalnum")))  #203 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #203 (line in Coconut source)
 #: letter :: Pattern Char
-letter: Pattern[str] = satisfy(((lambda _coconut_obj: _coconut_obj.isalpha()) if TYPE_CHECKING else _coconut.operator.methodcaller("isalpha")))  #182 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #182 (line in Coconut source)
+letter: Pattern[str] = satisfy(((lambda _coconut_obj: _coconut_obj.isalpha()) if TYPE_CHECKING else _coconut.operator.methodcaller("isalpha")))  #205 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #205 (line in Coconut source)
 #: digit :: Pattern Char
-digit: Pattern[str] = oneOf("0123456789")  #184 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #184 (line in Coconut source)
+digit: Pattern[str] = oneOf("0123456789")  #207 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #207 (line in Coconut source)
 #: hexDigit :: Pattern Char
-hexDigit: Pattern[str] = oneOf("0123456789abcdefABCDEF")  #186 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #186 (line in Coconut source)
+hexDigit: Pattern[str] = oneOf("0123456789abcdefABCDEF")  #209 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #209 (line in Coconut source)
 #: octDigit :: Pattern Char
-octDigit: Pattern[str] = oneOf("01234567")  #188 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #188 (line in Coconut source)
+octDigit: Pattern[str] = oneOf("01234567")  #211 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #211 (line in Coconut source)
 
 
 # Repeating:
@@ -436,458 +461,471 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #188 (
 
 
 #: the results so far, newest first: () or (the ones before it, the last one)
-if TYPE_CHECKING:  #199 (line in Coconut source)
-    _Chain = _coconut.TypeAliasType("_Chain", 'T.Tuple[T.Any, ...]')  # type: _coconut.typing.TypeAlias  #199 (line in Coconut source)
-else:  #199 (line in Coconut source)
-    _Chain = _coconut_type_alias('_Chain', 'T.Tuple[T.Any, ...]', _coconut.globals())  #199 (line in Coconut source)
+if TYPE_CHECKING:  #222 (line in Coconut source)
+    _Chain = _coconut.TypeAliasType("_Chain", 'T.Tuple[T.Any, ...]')  # type: _coconut.typing.TypeAlias  #222 (line in Coconut source)
+else:  #222 (line in Coconut source)
+    _Chain = _coconut_type_alias('_Chain', 'T.Tuple[T.Any, ...]', _coconut.globals())  #222 (line in Coconut source)
 
 
 
-class _Level(_coconut.typing.NamedTuple("_Level", [("ways", 'T.Iterator[_Found[T.Any]]'), ("chain", '_Chain'), ("count", 'int'), ("at", 'int')])):  #202 (line in Coconut source)
-    """The other ways to match after count results, which got to at."""  #203 (line in Coconut source)
+class _Level(_coconut.typing.NamedTuple("_Level", [("ways", 'T.Iterator[_Found[T.Any]]'), ("chain", '_Chain'), ("count", 'int'), ("at", 'int')])):  #225 (line in Coconut source)
+    """The other ways to match after count results, which got to at."""  #226 (line in Coconut source)
 
 
-    __slots__ = ()  #202 (line in Coconut source)
-    _coconut_is_data = True  #202 (line in Coconut source)
-    __match_args__ = ('ways', 'chain', 'count', 'at')  #202 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #202 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #202 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #202 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #202 (line in Coconut source)
-    def __eq__(self, other):  #202 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #202 (line in Coconut source)
-    def __hash__(self):  #202 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #202 (line in Coconut source)
-    if not TYPE_CHECKING:  #202 (line in Coconut source)
-        ways: T.Iterator[_Found[T.Any]]  #202 (line in Coconut source)
-        chain: _Chain  #202 (line in Coconut source)
-        count: int  #202 (line in Coconut source)
-        at: int  #202 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #202 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #202 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #202 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #202 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #202 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (ways, chain, count, at,) = _coconut.data_field_getters(4)  #202 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #202 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('ways', 'chain', 'count', 'at'))  #202 (line in Coconut source)
+    __slots__ = ()  #225 (line in Coconut source)
+    _coconut_is_data = True  #225 (line in Coconut source)
+    __match_args__ = ('ways', 'chain', 'count', 'at')  #225 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #225 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #225 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #225 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #225 (line in Coconut source)
+    def __eq__(self, other):  #225 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #225 (line in Coconut source)
+    def __hash__(self):  #225 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #225 (line in Coconut source)
+    if not TYPE_CHECKING:  #225 (line in Coconut source)
+        ways: T.Iterator[_Found[T.Any]]  #225 (line in Coconut source)
+        chain: _Chain  #225 (line in Coconut source)
+        count: int  #225 (line in Coconut source)
+        at: int  #225 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #225 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #225 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #225 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #225 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #225 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (ways, chain, count, at,) = _coconut.data_field_getters(4)  #225 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #225 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('ways', 'chain', 'count', 'at'))  #225 (line in Coconut source)
 
-def _unchained(chain: _Chain) -> T.List[T.Any]:  #206 (line in Coconut source)
-    def _coconut_lambda_0(c: _Chain):  #207 (line in Coconut source)
-        return (c[1], c[0]) if c else None  #207 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"_Chain": lambda: _Chain})  #207 (line in Coconut source)
-
-
-
-    return list(unfold((_coconut_lambda_0), chain))[::-1]  #207 (line in Coconut source)
+def _unchained(chain: _Chain) -> T.List[T.Any]:  #229 (line in Coconut source)
+    def _coconut_lambda_0(c: _Chain):  #230 (line in Coconut source)
+        return (c[1], c[0]) if c else None  #230 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"_Chain": lambda: _Chain})  #230 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unchained)  #206 (line in Coconut source)
+
+    return list(unfold((_coconut_lambda_0), chain))[::-1]  #230 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #210 (line in Coconut source)
-
-def _repeated(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_4], str], least: int, most: _coconut.typing.Optional[int]) -> Pattern[T.List[_coconut_typevar_A_4]]:  #210 (line in Coconut source)
-    again = asPattern(p)  #211 (line in Coconut source)
-
-    def level(t: str, end: int, chain: _Chain, count_: int, at: int) -> _Level:  #213 (line in Coconut source)
-        return _Level(iter(() if count_ == most else again.run(t, at, end)), chain, count_, at)  #214 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(level, None, lambda: {"str": lambda: str, "int": lambda: int, "_Chain": lambda: _Chain, "_Level": lambda: _Level})  #213 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unchained)  #229 (line in Coconut source)
 
 
-    def advance(t: str, end: int, stack: T.Tuple[T.Any, ...]) -> T.Any:  #216 (line in Coconut source)
-        """The next result (or None), and the stack to go on with; or None at the end."""  #217 (line in Coconut source)
-        if not stack:  #218 (line in Coconut source)
-            return None  #219 (line in Coconut source)
-        here, below = stack  #220 (line in Coconut source)
-        found = next(here.ways, None)  #221 (line in Coconut source)
-        if found is None:  #222 (line in Coconut source)
-            return ((_unchained(here.chain), here.at) if here.count >= least else None, below)  #223 (line in Coconut source)
-        x, at = found  #224 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #233 (line in Coconut source)
+
+def _repeated(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_4], str], least: int, most: _coconut.typing.Optional[int]) -> Pattern[T.List[_coconut_typevar_A_4]]:  #233 (line in Coconut source)
+    again = asPattern(p)  #234 (line in Coconut source)
+
+    def level(t: str, end: int, chain: _Chain, count_: int, at: int) -> _Level:  #236 (line in Coconut source)
+        return _Level(iter(() if count_ == most else again.run(t, at, end)), chain, count_, at)  #237 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(level, None, lambda: {"str": lambda: str, "int": lambda: int, "_Chain": lambda: _Chain, "_Level": lambda: _Level})  #236 (line in Coconut source)
+
+
+    def advance(t: str, end: int, stack: T.Tuple[T.Any, ...]) -> T.Any:  #239 (line in Coconut source)
+        """The next result (or None), and the stack to go on with; or None at the end."""  #240 (line in Coconut source)
+        if not stack:  #241 (line in Coconut source)
+            return None  #242 (line in Coconut source)
+        here, below = stack  #243 (line in Coconut source)
+        found = next(here.ways, None)  #244 (line in Coconut source)
+        if found is None:  #245 (line in Coconut source)
+            return (  #246 (line in Coconut source)
+                (_unchained(here.chain), here.at) if here.count >= least else None, below)  #247 (line in Coconut source)
+        x, at = found  #249 (line in Coconut source)
 # (matching nothing again and again would never end)
-        if at == here.at and here.count >= least:  #226 (line in Coconut source)
-            return (None, stack)  #227 (line in Coconut source)
-        return (None, (level(t, end, (here.chain, x), here.count + 1, at), stack))  #228 (line in Coconut source)
+        if at == here.at and here.count >= least:  #251 (line in Coconut source)
+            return (None, stack)  #252 (line in Coconut source)
+        return (None, (level(t, end, (here.chain, x), here.count + 1, at), stack))  #253 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(advance, None, lambda: {"str": lambda: str, "int": lambda: int, "T": lambda: T})  #216 (line in Coconut source)
-
-
-    return Pattern(lambda t, start, end:  #230 (line in Coconut source)
-        ((filter)(_coconut_complex_partial(_coconut.operator.is_not, {1: None}, 2, ()), unfold(_coconut_partial(advance, t, end), (level(t, end, (), 0, start), ())))))  #231 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(advance, None, lambda: {"str": lambda: str, "int": lambda: int, "T": lambda: T})  #239 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_repeated)  #210 (line in Coconut source)
+    return Pattern(lambda t, start, end:  #255 (line in Coconut source)
+        ((filter)(_coconut_complex_partial(_coconut.operator.is_not, {1: None}, 2, ()),  #257 (line in Coconut source)
+        unfold(_coconut_partial(advance, t, end), (level(t, end, (), 0, start), ())))))  #256 (line in Coconut source)
 
 
-def _run_length(pred: _coconut.typing.Callable[[str], bool], t: str, start: int, end: int) -> int:  #235 (line in Coconut source)
-    """How many characters from start on satisfy it."""  #236 (line in Coconut source)
-    return next((at for at in range(start, end) if not pred(t[at])), end) - start  #237 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_repeated)  #233 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_length)  #235 (line in Coconut source)
+def _run_length(pred: _coconut.typing.Callable[[str], bool], t: str, start: int, end: int) -> int:  #261 (line in Coconut source)
+    """How many characters from start on satisfy it."""  #262 (line in Coconut source)
+    return next((at for at in range(start, end) if not pred(t[at])), end) - start  #263 (line in Coconut source)
 
 
-@_coconut_tco  #240 (line in Coconut source)
-def star(p: Pattern[str]) -> Pattern[str]:  #240 (line in Coconut source)
-    """star :: Pattern Char -> Pattern Text -- as many as there are, or fewer"""  #241 (line in Coconut source)
-    return _coconut_tail_call_of(_joined)(p, 0)  #242 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_length)  #261 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(star)  #240 (line in Coconut source)
+@_coconut_tco  #266 (line in Coconut source)
+def star(p: Pattern[str]) -> Pattern[str]:  #266 (line in Coconut source)
+    """star :: Pattern Char -> Pattern Text -- as many as there are, or fewer"""  #267 (line in Coconut source)
+    return _coconut_tail_call_of(_joined)(p, 0)  #268 (line in Coconut source)
 
 
-@_coconut_tco  #245 (line in Coconut source)
-def plus(p: Pattern[str]) -> Pattern[str]:  #245 (line in Coconut source)
-    """plus :: Pattern Char -> Pattern Text -- one or more"""  #246 (line in Coconut source)
-    return _coconut_tail_call_of(_joined)(p, 1)  #247 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(star)  #266 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(plus)  #245 (line in Coconut source)
+@_coconut_tco  #271 (line in Coconut source)
+def plus(p: Pattern[str]) -> Pattern[str]:  #271 (line in Coconut source)
+    """plus :: Pattern Char -> Pattern Text -- one or more"""  #272 (line in Coconut source)
+    return _coconut_tail_call_of(_joined)(p, 1)  #273 (line in Coconut source)
 
 
-@_coconut_tco  #250 (line in Coconut source)
-def _joined(p: _coconut.typing.Union[Pattern[str], str], least: int) -> Pattern[str]:  #250 (line in Coconut source)
-    chars_ = asPattern(p)  #251 (line in Coconut source)
-    pred = chars_.single  #252 (line in Coconut source)
-    if pred is None:  #253 (line in Coconut source)
-        return _coconut_tail_call_of(_repeated(chars_, least, None).__fmap__)("".join)  #254 (line in Coconut source)
-    return Pattern(lambda t, start, end: (  #255 (line in Coconut source)
-        (t[start:start + n], start + n) for n in range(_run_length(pred, t, start, end), least - 1, -1)))  #256 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(plus)  #271 (line in Coconut source)
+
+
+@_coconut_tco  #276 (line in Coconut source)
+def _joined(p: _coconut.typing.Union[Pattern[str], str], least: int) -> Pattern[str]:  #276 (line in Coconut source)
+    chars_ = asPattern(p)  #277 (line in Coconut source)
+    pred = chars_.single  #278 (line in Coconut source)
+    if pred is None:  #279 (line in Coconut source)
+        return _coconut_tail_call_of(_repeated(chars_, least, None).__fmap__)("".join)  #280 (line in Coconut source)
+    return Pattern(lambda t, start, end: (  #281 (line in Coconut source)
+        (t[start:start + n], start + n)  #282 (line in Coconut source)
+        for n in range(_run_length(pred, t, start, end), least - 1, -1)))  #283 (line in Coconut source)
 
 
 #: spaces :: Pattern Text
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #250 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #276 (line in Coconut source)
 
 
-spaces: Pattern[str] = star(space)  #261 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #261 (line in Coconut source)
+spaces: Pattern[str] = star(space)  #288 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #288 (line in Coconut source)
 #: spaces1 :: Pattern Text
-spaces1: Pattern[str] = plus(space)  #263 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #263 (line in Coconut source)
+spaces1: Pattern[str] = plus(space)  #290 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #290 (line in Coconut source)
 
 #: chars :: Pattern Text -- any text, the longest first
-chars: Pattern[str] = Pattern(lambda t, start, end: ((t[start:at], at) for at in range(end, start - 1, -1)))  #266 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #266 (line in Coconut source)
+chars: Pattern[str] = Pattern(  #293 (line in Coconut source)
+    lambda t, start, end: ((t[start:at], at) for at in range(end, start - 1, -1)))  #294 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #293 (line in Coconut source)
 #: chars1 :: Pattern Text -- any text but the empty one
-chars1: Pattern[str] = Pattern(lambda t, start, end: ((t[start:at], at) for at in range(end, start, -1)))  #268 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #268 (line in Coconut source)
+chars1: Pattern[str] = Pattern(  #297 (line in Coconut source)
+    lambda t, start, end: ((t[start:at], at) for at in range(end, start, -1)))  #298 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #297 (line in Coconut source)
 
 #: decimal :: Num n => Pattern n
-decimal: Pattern[int] = plus(digit).__fmap__(int)  #271 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #271 (line in Coconut source)
+decimal: Pattern[int] = plus(digit).__fmap__(int)  #302 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #302 (line in Coconut source)
 
 
-@_coconut_tco  #274 (line in Coconut source)
-def _negated(p: Pattern[T.Any]) -> Pattern[T.Any]:  #274 (line in Coconut source)
-    return _coconut_tail_call_of(char("-").__bind__)(lambda _: p.__fmap__((_coconut_minus)))  #274 (line in Coconut source)
+@_coconut_tco  #305 (line in Coconut source)
+def _negated(p: Pattern[T.Any]) -> Pattern[T.Any]:  #305 (line in Coconut source)
+    return _coconut_tail_call_of(char("-").__bind__)(  #305 (line in Coconut source)
+        lambda _: p.__fmap__((_coconut_minus)))  #306 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_negated)  #274 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_negated)  #305 (line in Coconut source)
 
 
-@_coconut_tco  #277 (line in Coconut source)
-def signed(p: Pattern[T.Any]) -> Pattern[T.Any]:  #277 (line in Coconut source)
-    """signed :: Num a => Pattern a -> Pattern a -- after a + or -, if there's one"""  #278 (line in Coconut source)
-    return _coconut_tail_call_of(char("+").__bind__(lambda _: p).__alt__(_negated(p)).__alt__)(p)  #279 (line in Coconut source)
+@_coconut_tco  #310 (line in Coconut source)
+def signed(p: Pattern[T.Any]) -> Pattern[T.Any]:  #310 (line in Coconut source)
+    """signed :: Num a => Pattern a -> Pattern a -- after a + or -, if there's one"""  #311 (line in Coconut source)
+    return _coconut_tail_call_of(char("+").__bind__(lambda _: p).__alt__(_negated(p)).__alt__)(p)  #312 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(signed)  #277 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(signed)  #310 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #282 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #315 (line in Coconut source)
 
-@_coconut_tco  #282 (line in Coconut source)
-def count(n: int, p: _coconut.typing.Union[Pattern[_coconut_typevar_A_5], str]) -> Pattern[T.List[_coconut_typevar_A_5]]:  #282 (line in Coconut source)
-    """count :: Int -> Pattern a -> Pattern [a]"""  #283 (line in Coconut source)
-    return _coconut_tail_call_of(_repeated)(p, max(n, 0), max(n, 0))  #284 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(count)  #282 (line in Coconut source)
+@_coconut_tco  #315 (line in Coconut source)
+def count(n: int, p: _coconut.typing.Union[Pattern[_coconut_typevar_A_5], str]) -> Pattern[T.List[_coconut_typevar_A_5]]:  #315 (line in Coconut source)
+    """count :: Int -> Pattern a -> Pattern [a]"""  #316 (line in Coconut source)
+    return _coconut_tail_call_of(_repeated)(p, max(n, 0), max(n, 0))  #317 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #287 (line in Coconut source)
-
-@_coconut_tco  #287 (line in Coconut source)
-def many(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_6], str]) -> Pattern[T.List[_coconut_typevar_A_6]]:  #287 (line in Coconut source)
-    """many :: Pattern a -> Pattern [a]"""  #288 (line in Coconut source)
-    return _coconut_tail_call_of(_repeated)(p, 0, None)  #289 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(count)  #315 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(many)  #287 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #320 (line in Coconut source)
+
+@_coconut_tco  #320 (line in Coconut source)
+def many(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_6], str]) -> Pattern[T.List[_coconut_typevar_A_6]]:  #320 (line in Coconut source)
+    """many :: Pattern a -> Pattern [a]"""  #321 (line in Coconut source)
+    return _coconut_tail_call_of(_repeated)(p, 0, None)  #322 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #292 (line in Coconut source)
-
-@_coconut_tco  #292 (line in Coconut source)
-def some(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_7], str]) -> Pattern[T.List[_coconut_typevar_A_7]]:  #292 (line in Coconut source)
-    """some :: Pattern a -> Pattern [a]"""  #293 (line in Coconut source)
-    return _coconut_tail_call_of(_repeated)(p, 1, None)  #294 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(many)  #320 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(some)  #292 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #325 (line in Coconut source)
+
+@_coconut_tco  #325 (line in Coconut source)
+def some(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_7], str]) -> Pattern[T.List[_coconut_typevar_A_7]]:  #325 (line in Coconut source)
+    """some :: Pattern a -> Pattern [a]"""  #326 (line in Coconut source)
+    return _coconut_tail_call_of(_repeated)(p, 1, None)  #327 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #297 (line in Coconut source)
-
-@_coconut_tco  #297 (line in Coconut source)
-def lowerBounded(n: int, p: _coconut.typing.Union[Pattern[_coconut_typevar_A_8], str]) -> Pattern[T.List[_coconut_typevar_A_8]]:  #297 (line in Coconut source)
-    """lowerBounded :: Int -> Pattern a -> Pattern [a] -- at least this many"""  #298 (line in Coconut source)
-    return _coconut_tail_call_of(_repeated)(p, max(n, 0), None)  #299 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(some)  #325 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerBounded)  #297 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #330 (line in Coconut source)
+
+@_coconut_tco  #330 (line in Coconut source)
+def lowerBounded(n: int, p: _coconut.typing.Union[Pattern[_coconut_typevar_A_8], str]) -> Pattern[T.List[_coconut_typevar_A_8]]:  #330 (line in Coconut source)
+    """lowerBounded :: Int -> Pattern a -> Pattern [a] -- at least this many"""  #331 (line in Coconut source)
+    return _coconut_tail_call_of(_repeated)(p, max(n, 0), None)  #332 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #302 (line in Coconut source)
-
-@_coconut_tco  #302 (line in Coconut source)
-def upperBounded(n: int, p: _coconut.typing.Union[Pattern[_coconut_typevar_A_9], str]) -> Pattern[T.List[_coconut_typevar_A_9]]:  #302 (line in Coconut source)
-    """upperBounded :: Int -> Pattern a -> Pattern [a] -- up to this many, but at least one (if n isn't 0)"""  #303 (line in Coconut source)
-    return _coconut_tail_call_of(_repeated)(p, min(max(n, 0), 1), max(n, 0))  #304 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerBounded)  #330 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(upperBounded)  #302 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #335 (line in Coconut source)
+
+@_coconut_tco  #335 (line in Coconut source)
+def upperBounded(n: int, p: _coconut.typing.Union[Pattern[_coconut_typevar_A_9], str]) -> Pattern[T.List[_coconut_typevar_A_9]]:  #335 (line in Coconut source)
+    """upperBounded :: Int -> Pattern a -> Pattern [a] -- up to this many, but at least one (if n isn't 0)"""  #336 (line in Coconut source)
+    return _coconut_tail_call_of(_repeated)(p, min(max(n, 0), 1), max(n, 0))  #337 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #307 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(upperBounded)  #335 (line in Coconut source)
 
-@_coconut_tco  #307 (line in Coconut source)
-def bounded(m: int, n: int, p: _coconut.typing.Union[Pattern[_coconut_typevar_A_10], str]) -> Pattern[T.List[_coconut_typevar_A_10]]:  #307 (line in Coconut source)
-    """bounded :: Int -> Int -> Pattern a -> Pattern [a] -- from m to n of them"""  #308 (line in Coconut source)
-    if m <= n:  #309 (line in Coconut source)
-        return _coconut_tail_call_of(_repeated)(p, max(m, 0), max(n, 0))  #309 (line in Coconut source)
-    return _coconut_tail_call_of(Pattern.__empty__)()  #309 (line in Coconut source)
+
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #340 (line in Coconut source)
+
+@_coconut_tco  #340 (line in Coconut source)
+def bounded(m: int, n: int, p: _coconut.typing.Union[Pattern[_coconut_typevar_A_10], str]) -> Pattern[T.List[_coconut_typevar_A_10]]:  #340 (line in Coconut source)
+    """bounded :: Int -> Int -> Pattern a -> Pattern [a] -- from m to n of them"""  #341 (line in Coconut source)
+    if m <= n:  #342 (line in Coconut source)
+        return _coconut_tail_call_of(_repeated)(p, max(m, 0), max(n, 0))  #342 (line in Coconut source)
+    return _coconut_tail_call_of(Pattern.__empty__)()  #342 (line in Coconut source)
 
 
 # Combinators:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bounded)  #307 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bounded)  #340 (line in Coconut source)
 
 
-def invert(p: _coconut.typing.Union[Pattern[T.Any], str]) -> Pattern[Unit]:  #315 (line in Coconut source)
-    """invert :: Pattern a -> Pattern () -- matches the rest of the text if p doesn't"""  #316 (line in Coconut source)
-    return Pattern(lambda t, start, end:  #317 (line in Coconut source)
-        () if any((at == end for _, at in asPattern(p).run(t, start, end))) else (((), end),))  #318 (line in Coconut source)
+def invert(p: _coconut.typing.Union[Pattern[T.Any], str]) -> Pattern[Unit]:  #348 (line in Coconut source)
+    """invert :: Pattern a -> Pattern () -- matches the rest of the text if p doesn't"""  #349 (line in Coconut source)
+    return Pattern(lambda t, start, end:  #350 (line in Coconut source)
+        () if any((at == end for _, at in asPattern(p).run(t, start, end))) else (  #351 (line in Coconut source)
+            ((), end),))  #352 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(invert)  #315 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(invert)  #348 (line in Coconut source)
 
 
-def once(p: Pattern[str]) -> Pattern[str]:  #322 (line in Coconut source)
-    """once :: Pattern Char -> Pattern Text"""  #323 (line in Coconut source)
-    return p  #324 (line in Coconut source)
+def once(p: Pattern[str]) -> Pattern[str]:  #357 (line in Coconut source)
+    """once :: Pattern Char -> Pattern Text"""  #358 (line in Coconut source)
+    return p  #359 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(once)  #322 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(once)  #357 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #327 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #362 (line in Coconut source)
 
-@_coconut_tco  #327 (line in Coconut source)
-def prefix(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_11], str]) -> Pattern[_coconut_typevar_A_11]:  #327 (line in Coconut source)
-    """prefix :: Pattern a -> Pattern a -- at the start of the text"""  #328 (line in Coconut source)
-    return _coconut_tail_call_of(asPattern(p).__bind__)(lambda x: chars.__fmap__(const(x)))  #329 (line in Coconut source)
+@_coconut_tco  #362 (line in Coconut source)
+def prefix(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_11], str]) -> Pattern[_coconut_typevar_A_11]:  #362 (line in Coconut source)
+    """prefix :: Pattern a -> Pattern a -- at the start of the text"""  #363 (line in Coconut source)
+    return _coconut_tail_call_of(asPattern(p).__bind__)(lambda x: chars.__fmap__(const(x)))  #364 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prefix)  #327 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prefix)  #362 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #332 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #367 (line in Coconut source)
 
-@_coconut_tco  #332 (line in Coconut source)
-def suffix(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_12], str]) -> Pattern[_coconut_typevar_A_12]:  #332 (line in Coconut source)
-    """suffix :: Pattern a -> Pattern a -- at the end of the text"""  #333 (line in Coconut source)
-    return _coconut_tail_call_of(chars.__bind__)(lambda _: asPattern(p))  #334 (line in Coconut source)
+@_coconut_tco  #367 (line in Coconut source)
+def suffix(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_12], str]) -> Pattern[_coconut_typevar_A_12]:  #367 (line in Coconut source)
+    """suffix :: Pattern a -> Pattern a -- at the end of the text"""  #368 (line in Coconut source)
+    return _coconut_tail_call_of(chars.__bind__)(lambda _: asPattern(p))  #369 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(suffix)  #332 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(suffix)  #367 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #337 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #372 (line in Coconut source)
 
-@_coconut_tco  #337 (line in Coconut source)
-def has(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_13], str]) -> Pattern[_coconut_typevar_A_13]:  #337 (line in Coconut source)
-    """has :: Pattern a -> Pattern a -- anywhere in the text"""  #338 (line in Coconut source)
-    return _coconut_tail_call_of(suffix)(prefix(p))  #339 (line in Coconut source)
+@_coconut_tco  #372 (line in Coconut source)
+def has(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_13], str]) -> Pattern[_coconut_typevar_A_13]:  #372 (line in Coconut source)
+    """has :: Pattern a -> Pattern a -- anywhere in the text"""  #373 (line in Coconut source)
+    return _coconut_tail_call_of(suffix)(prefix(p))  #374 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(has)  #337 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(has)  #372 (line in Coconut source)
 
 
-def begins(p: _coconut.typing.Union[Pattern[str], str]) -> Pattern[str]:  #342 (line in Coconut source)
-    """begins :: Pattern Text -> Pattern Text -- prefix, giving all of the text"""  #343 (line in Coconut source)
-    return asPattern(p) * chars  #344 (line in Coconut source)
+def begins(p: _coconut.typing.Union[Pattern[str], str]) -> Pattern[str]:  #377 (line in Coconut source)
+    """begins :: Pattern Text -> Pattern Text -- prefix, giving all of the text"""  #378 (line in Coconut source)
+    return asPattern(p) * chars  #379 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(begins)  #342 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(begins)  #377 (line in Coconut source)
 
 
-def ends(p: _coconut.typing.Union[Pattern[str], str]) -> Pattern[str]:  #347 (line in Coconut source)
-    """ends :: Pattern Text -> Pattern Text"""  #348 (line in Coconut source)
-    return chars * p  #349 (line in Coconut source)
+def ends(p: _coconut.typing.Union[Pattern[str], str]) -> Pattern[str]:  #382 (line in Coconut source)
+    """ends :: Pattern Text -> Pattern Text"""  #383 (line in Coconut source)
+    return chars * p  #384 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ends)  #347 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ends)  #382 (line in Coconut source)
 
 
-def contains(p: _coconut.typing.Union[Pattern[str], str]) -> Pattern[str]:  #352 (line in Coconut source)
-    """contains :: Pattern Text -> Pattern Text"""  #353 (line in Coconut source)
-    return chars * p * chars  #354 (line in Coconut source)
+def contains(p: _coconut.typing.Union[Pattern[str], str]) -> Pattern[str]:  #387 (line in Coconut source)
+    """contains :: Pattern Text -> Pattern Text"""  #388 (line in Coconut source)
+    return chars * p * chars  #389 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(contains)  #352 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(contains)  #387 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #357 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #392 (line in Coconut source)
 
-def selfless(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_14], str]) -> Pattern[_coconut_typevar_A_14]:  #357 (line in Coconut source)
-    """selfless :: Pattern a -> Pattern a -- the ways to match in the other order, so the shortest are first"""  #358 (line in Coconut source)
-    return Pattern(lambda t, start, end: reversed(list(asPattern(p).run(t, start, end))))  #359 (line in Coconut source)
+def selfless(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_14], str]) -> Pattern[_coconut_typevar_A_14]:  #392 (line in Coconut source)
+    """selfless :: Pattern a -> Pattern a -- the ways to match in the other order, so the shortest are first"""  #393 (line in Coconut source)
+    return Pattern(lambda t, start, end: reversed(list(asPattern(p).run(t, start, end))))  #394 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(selfless)  #357 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(selfless)  #392 (line in Coconut source)
 
 
-def choice(ps: _coconut.typing.Iterable[(_coconut.typing.Union[Pattern[T.Any], str])]) -> Pattern[T.Any]:  #362 (line in Coconut source)
-    """choice :: [Pattern a] -> Pattern a"""  #363 (line in Coconut source)
-    _coconut_where_options_0 = list(map(asPattern, ps))  #365 (line in Coconut source)
+def choice(ps: _coconut.typing.Iterable[(_coconut.typing.Union[Pattern[T.Any], str])]) -> Pattern[T.Any]:  #397 (line in Coconut source)
+    """choice :: [Pattern a] -> Pattern a"""  #398 (line in Coconut source)
+    _coconut_where_options_0 = list(map(asPattern, ps))  #400 (line in Coconut source)
 
 
-    return Pattern(lambda t, start, end: (found for p in _coconut_where_options_0 for found in p.run(t, start, end)))  #364 (line in Coconut source)
+    return Pattern(lambda t, start, end: (found for p in _coconut_where_options_0 for found in p.run(t, start, end)))  #399 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(choice)  #362 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(choice)  #397 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #368 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #403 (line in Coconut source)
 
-@_coconut_tco  #368 (line in Coconut source)
-def option(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_15], str]) -> Pattern[_coconut_typevar_A_15]:  #368 (line in Coconut source)
-    """option :: Monoid a => Pattern a -> Pattern a -- or mempty"""  #369 (line in Coconut source)
-    return _coconut_tail_call_of(asPattern(p).__alt__)(pure(mempty))  #370 (line in Coconut source)
+@_coconut_tco  #403 (line in Coconut source)
+def option(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_15], str]) -> Pattern[_coconut_typevar_A_15]:  #403 (line in Coconut source)
+    """option :: Monoid a => Pattern a -> Pattern a -- or mempty"""  #404 (line in Coconut source)
+    return _coconut_tail_call_of(asPattern(p).__alt__)(pure(mempty))  #405 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(option)  #368 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(option)  #403 (line in Coconut source)
 
 
-_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #373 (line in Coconut source)
+_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #408 (line in Coconut source)
 
-@_coconut_tco  #373 (line in Coconut source)
-def between(open_: _coconut.typing.Union[Pattern[T.Any], str], close: _coconut.typing.Union[Pattern[T.Any], str], p: _coconut.typing.Union[Pattern[_coconut_typevar_A_16], str]) -> Pattern[_coconut_typevar_A_16]:  #373 (line in Coconut source)
-    """between :: Pattern a -> Pattern b -> Pattern c -> Pattern c"""  #374 (line in Coconut source)
-    return _coconut_tail_call_of(asPattern(open_).__bind__)(lambda _: asPattern(p).__bind__(lambda x: asPattern(close).__fmap__(const(x))))  #375 (line in Coconut source)
+@_coconut_tco  #408 (line in Coconut source)
+def between(  #408 (line in Coconut source)
+    open_: _coconut.typing.Union[Pattern[T.Any], str],  #409 (line in Coconut source)
+    close: _coconut.typing.Union[Pattern[T.Any], str],  #410 (line in Coconut source)
+    p: _coconut.typing.Union[Pattern[_coconut_typevar_A_16], str]  #411 (line in Coconut source)
+    ) -> Pattern[_coconut_typevar_A_16]:  #412 (line in Coconut source)
+    """between :: Pattern a -> Pattern b -> Pattern c -> Pattern c"""  #413 (line in Coconut source)
+    return _coconut_tail_call_of(asPattern(open_).__bind__)(  #414 (line in Coconut source)
+        lambda _: asPattern(p).__bind__(lambda x: asPattern(close).__fmap__(const(x))))  #415 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(between)  #373 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(between)  #408 (line in Coconut source)
 
 
-@_coconut_tco  #378 (line in Coconut source)
-def skip(p: _coconut.typing.Union[Pattern[T.Any], str]) -> Pattern[Unit]:  #378 (line in Coconut source)
-    """skip :: Pattern a -> Pattern ()"""  #379 (line in Coconut source)
-    return _coconut_tail_call_of(asPattern(p).__fmap__)(const(()))  #380 (line in Coconut source)
+@_coconut_tco  #419 (line in Coconut source)
+def skip(p: _coconut.typing.Union[Pattern[T.Any], str]) -> Pattern[Unit]:  #419 (line in Coconut source)
+    """skip :: Pattern a -> Pattern ()"""  #420 (line in Coconut source)
+    return _coconut_tail_call_of(asPattern(p).__fmap__)(const(()))  #421 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skip)  #378 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skip)  #419 (line in Coconut source)
 
-
-_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #383 (line in Coconut source)
-
-def within(n: int, p: _coconut.typing.Union[Pattern[_coconut_typevar_A_17], str]) -> Pattern[_coconut_typevar_A_17]:  #383 (line in Coconut source)
-    """within :: Int -> Pattern a -> Pattern a -- which can only look at the next n characters"""  #384 (line in Coconut source)
-    return Pattern(lambda t, start, end: asPattern(p).run(t, start, min(start + max(n, 0), end)))  #385 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(within)  #383 (line in Coconut source)
-
-
-_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #388 (line in Coconut source)
-
-def fixed(n: int, p: _coconut.typing.Union[Pattern[_coconut_typevar_A_18], str]) -> Pattern[_coconut_typevar_A_18]:  #388 (line in Coconut source)
-    """fixed :: Int -> Pattern a -> Pattern a -- which has to match exactly the next n characters"""  #389 (line in Coconut source)
-    return Pattern(lambda t, start, end: (  #390 (line in Coconut source)
-        (x, at) for x, at in within(n, p).run(t, start, end) if at == start + max(n, 0)))  #391 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fixed)  #388 (line in Coconut source)
-
-
-_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #395 (line in Coconut source)
-
-@_coconut_tco  #395 (line in Coconut source)
-def sepBy1(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_19], str], sep: _coconut.typing.Union[Pattern[T.Any], str]) -> Pattern[T.List[_coconut_typevar_A_19]]:  #395 (line in Coconut source)
-    """sepBy1 :: Pattern a -> Pattern b -> Pattern [a]"""  #396 (line in Coconut source)
-    return _coconut_tail_call_of(asPattern(p).__bind__)(lambda x: many(asPattern(sep).__bind__(lambda _: asPattern(p))).__fmap__(lambda xs: [x, *xs]))  #397 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sepBy1)  #395 (line in Coconut source)
-
-
-_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #400 (line in Coconut source)
-
-@_coconut_tco  #400 (line in Coconut source)
-def sepBy(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_20], str], sep: _coconut.typing.Union[Pattern[T.Any], str]) -> Pattern[T.List[_coconut_typevar_A_20]]:  #400 (line in Coconut source)
-    """sepBy :: Pattern a -> Pattern b -> Pattern [a]"""  #401 (line in Coconut source)
-    return _coconut_tail_call_of(sepBy1(p, sep).__alt__)(Pattern.__pure__([]))  #402 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sepBy)  #400 (line in Coconut source)
-
-
-__all__ = [  #405 (line in Coconut source)
-    "Pattern",  #406 (line in Coconut source)
-    "asPattern",  #407 (line in Coconut source)
-    "match_",  #408 (line in Coconut source)
-    "matches",  #409 (line in Coconut source)
-    "satisfy",  #410 (line in Coconut source)
-    "anyChar",  #411 (line in Coconut source)
-    "dot",  #412 (line in Coconut source)
-    "eof",  #413 (line in Coconut source)
-    "char",  #414 (line in Coconut source)
-    "notChar",  #415 (line in Coconut source)
-    "text",  #416 (line in Coconut source)
-    "asciiCI",  #417 (line in Coconut source)
-    "oneOf",  #418 (line in Coconut source)
-    "noneOf",  #419 (line in Coconut source)
-    "space",  #420 (line in Coconut source)
-    "tab",  #421 (line in Coconut source)
-    "newline",  #422 (line in Coconut source)
-    "crlf",  #423 (line in Coconut source)
-    "upper",  #424 (line in Coconut source)
-    "lower",  #425 (line in Coconut source)
-    "alphaNum",  #426 (line in Coconut source)
-    "letter",  #427 (line in Coconut source)
-    "digit",  #428 (line in Coconut source)
-    "hexDigit",  #429 (line in Coconut source)
-    "octDigit",  #430 (line in Coconut source)
-    "star",  #431 (line in Coconut source)
-    "plus",  #432 (line in Coconut source)
-    "spaces",  #433 (line in Coconut source)
-    "spaces1",  #434 (line in Coconut source)
-    "chars",  #435 (line in Coconut source)
-    "chars1",  #436 (line in Coconut source)
-    "decimal",  #437 (line in Coconut source)
-    "signed",  #438 (line in Coconut source)
-    "count",  #439 (line in Coconut source)
-    "many",  #440 (line in Coconut source)
-    "some",  #441 (line in Coconut source)
-    "lowerBounded",  #442 (line in Coconut source)
-    "upperBounded",  #443 (line in Coconut source)
-    "bounded",  #444 (line in Coconut source)
-    "invert",  #445 (line in Coconut source)
-    "once",  #446 (line in Coconut source)
-    "prefix",  #447 (line in Coconut source)
-    "suffix",  #448 (line in Coconut source)
-    "has",  #449 (line in Coconut source)
-    "begins",  #450 (line in Coconut source)
-    "ends",  #451 (line in Coconut source)
-    "contains",  #452 (line in Coconut source)
-    "selfless",  #453 (line in Coconut source)
-    "choice",  #454 (line in Coconut source)
-    "option",  #455 (line in Coconut source)
-    "between",  #456 (line in Coconut source)
-    "skip",  #457 (line in Coconut source)
-    "within",  #458 (line in Coconut source)
-    "fixed",  #459 (line in Coconut source)
-    "sepBy1",  #460 (line in Coconut source)
-    "sepBy"]  #461 (line in Coconut source)
+
+_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #424 (line in Coconut source)
+
+def within(n: int, p: _coconut.typing.Union[Pattern[_coconut_typevar_A_17], str]) -> Pattern[_coconut_typevar_A_17]:  #424 (line in Coconut source)
+    """within :: Int -> Pattern a -> Pattern a -- which can only look at the next n characters"""  #425 (line in Coconut source)
+    return Pattern(lambda t, start, end: asPattern(p).run(t, start, min(start + max(n, 0), end)))  #426 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(within)  #424 (line in Coconut source)
+
+
+_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #429 (line in Coconut source)
+
+def fixed(n: int, p: _coconut.typing.Union[Pattern[_coconut_typevar_A_18], str]) -> Pattern[_coconut_typevar_A_18]:  #429 (line in Coconut source)
+    """fixed :: Int -> Pattern a -> Pattern a -- which has to match exactly the next n characters"""  #430 (line in Coconut source)
+    return Pattern(lambda t, start, end: (  #431 (line in Coconut source)
+        (x, at) for x, at in within(n, p).run(t, start, end) if at == start + max(n, 0)))  #432 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fixed)  #429 (line in Coconut source)
+
+
+_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #436 (line in Coconut source)
+
+@_coconut_tco  #436 (line in Coconut source)
+def sepBy1(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_19], str], sep: _coconut.typing.Union[Pattern[T.Any], str]) -> Pattern[T.List[_coconut_typevar_A_19]]:  #436 (line in Coconut source)
+    """sepBy1 :: Pattern a -> Pattern b -> Pattern [a]"""  #437 (line in Coconut source)
+    return _coconut_tail_call_of(asPattern(p).__bind__)(  #438 (line in Coconut source)
+        lambda x: many(asPattern(sep).__bind__(lambda _: asPattern(p))).__fmap__(lambda xs: [x, *xs]))  #439 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sepBy1)  #436 (line in Coconut source)
+
+
+_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #443 (line in Coconut source)
+
+@_coconut_tco  #443 (line in Coconut source)
+def sepBy(p: _coconut.typing.Union[Pattern[_coconut_typevar_A_20], str], sep: _coconut.typing.Union[Pattern[T.Any], str]) -> Pattern[T.List[_coconut_typevar_A_20]]:  #443 (line in Coconut source)
+    """sepBy :: Pattern a -> Pattern b -> Pattern [a]"""  #444 (line in Coconut source)
+    return _coconut_tail_call_of(sepBy1(p, sep).__alt__)(Pattern.__pure__([]))  #445 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sepBy)  #443 (line in Coconut source)
+
+
+__all__ = [  #448 (line in Coconut source)
+    "Pattern",  #449 (line in Coconut source)
+    "asPattern",  #450 (line in Coconut source)
+    "match_",  #451 (line in Coconut source)
+    "matches",  #452 (line in Coconut source)
+    "satisfy",  #453 (line in Coconut source)
+    "anyChar",  #454 (line in Coconut source)
+    "dot",  #455 (line in Coconut source)
+    "eof",  #456 (line in Coconut source)
+    "char",  #457 (line in Coconut source)
+    "notChar",  #458 (line in Coconut source)
+    "text",  #459 (line in Coconut source)
+    "asciiCI",  #460 (line in Coconut source)
+    "oneOf",  #461 (line in Coconut source)
+    "noneOf",  #462 (line in Coconut source)
+    "space",  #463 (line in Coconut source)
+    "tab",  #464 (line in Coconut source)
+    "newline",  #465 (line in Coconut source)
+    "crlf",  #466 (line in Coconut source)
+    "upper",  #467 (line in Coconut source)
+    "lower",  #468 (line in Coconut source)
+    "alphaNum",  #469 (line in Coconut source)
+    "letter",  #470 (line in Coconut source)
+    "digit",  #471 (line in Coconut source)
+    "hexDigit",  #472 (line in Coconut source)
+    "octDigit",  #473 (line in Coconut source)
+    "star",  #474 (line in Coconut source)
+    "plus",  #475 (line in Coconut source)
+    "spaces",  #476 (line in Coconut source)
+    "spaces1",  #477 (line in Coconut source)
+    "chars",  #478 (line in Coconut source)
+    "chars1",  #479 (line in Coconut source)
+    "decimal",  #480 (line in Coconut source)
+    "signed",  #481 (line in Coconut source)
+    "count",  #482 (line in Coconut source)
+    "many",  #483 (line in Coconut source)
+    "some",  #484 (line in Coconut source)
+    "lowerBounded",  #485 (line in Coconut source)
+    "upperBounded",  #486 (line in Coconut source)
+    "bounded",  #487 (line in Coconut source)
+    "invert",  #488 (line in Coconut source)
+    "once",  #489 (line in Coconut source)
+    "prefix",  #490 (line in Coconut source)
+    "suffix",  #491 (line in Coconut source)
+    "has",  #492 (line in Coconut source)
+    "begins",  #493 (line in Coconut source)
+    "ends",  #494 (line in Coconut source)
+    "contains",  #495 (line in Coconut source)
+    "selfless",  #496 (line in Coconut source)
+    "choice",  #497 (line in Coconut source)
+    "option",  #498 (line in Coconut source)
+    "between",  #499 (line in Coconut source)
+    "skip",  #500 (line in Coconut source)
+    "within",  #501 (line in Coconut source)
+    "fixed",  #502 (line in Coconut source)
+    "sepBy1",  #503 (line in Coconut source)
+    "sepBy"]  #504 (line in Coconut source)

@@ -8,13 +8,27 @@ import typing as T
 from prelude.base.classes import bind, \lift, liftIO, seqM
 from prelude.base.io import IO
 from prelude.base.show import show
-from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, either, maybe, nothing
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    Unit,
+    either,
+    maybe,
+    nothing,
+)
 from prelude.Control.Exception import throwIO
 from prelude.Control.Monad.Logger import LevelDebug, defaultLoc
 from prelude.Control.Monad.Trans.Reader import ReaderT, ask
 from prelude.Data.Acquire import Acquire, allocateAcquire, with_
 from prelude.Data.Conduit import ConduitT, yield_
-from prelude.Database.Persist.PersistValue import PersistNull, PersistValue, persistParser
+from prelude.Database.Persist.PersistValue import (
+    PersistNull,
+    PersistValue,
+    persistParser,
+)
 from prelude.Database.Persist.SqlBackend import Row, SqlBackend, SqlPersistT
 from prelude.Database.Persist.Types import (
     Entity,
@@ -39,7 +53,9 @@ def withBackend[A](func: SqlBackend -> IO[A]) -> SqlPersistT[A] =
 
 def _logged(conn: SqlBackend, sql: str, values: PersistValue[]) -> IO[Unit] =
     maybe(
-        IO.__pure__(()), log => log(defaultLoc, "SQL", LevelDebug(), f"{sql}; {show(list(values))}"), conn.connLogFunc
+        IO.__pure__(()),
+        log => log(defaultLoc, "SQL", LevelDebug(), f"{sql}; {show(list(values))}"),
+        conn.connLogFunc,
     )
 
 
@@ -48,12 +64,18 @@ def _execute(conn: SqlBackend, sql: str, values: PersistValue[]) -> IO[int] =
 
 
 def _rows(conn: SqlBackend, sql: str, values: PersistValue[]) -> IO[T.List[Row]] =
-    _logged(conn, sql, values).__bind__(_ => with_(conn.connQuery(sql, values), rows => IO(() => list(rows))))
+    _logged(conn, sql, values).__bind__(
+        _ => with_(conn.connQuery(sql, values), rows => IO(() => list(rows)))
+    )
 
 
 def _parsed[A](result: Either[str, A], row: Row) -> IO[A] =
     """What a row is, or the exception that says why it isn't."""
-    either(err => throwIO(PersistMarshalError(f"{err}, vals: {show(row)}")), IO.__pure__, result)
+    either(
+        err => throwIO(PersistMarshalError(f"{err}, vals: {show(row)}")),
+        IO.__pure__,
+        result,
+    )
 
 
 def _parsed_rows[A](parser: Row -> Either[str, A], rows: T.List[Row]) -> IO[T.List[A]] =
@@ -86,12 +108,17 @@ def rawExecuteCount(sql: str, values: PersistValue[]) -> SqlPersistT[int] =
     withBackend(conn => _execute(conn, sql, values))
 
 
-def rawQueryRes(sql: str, values: PersistValue[]) -> SqlPersistT[Acquire[T.Iterator[Row]]] =
+def rawQueryRes(
+    sql: str,
+    values: PersistValue[],
+) -> SqlPersistT[Acquire[T.Iterator[Row]]] =
     """
     rawQueryRes :: Text -> [PersistValue] -> ReaderT SqlBackend m1 (Acquire (ConduitM () [PersistValue] m2 ()))
     -- (here, what's acquired is an iterator)
     """
-    withBackend(conn => _logged(conn, sql, values).__fmap__(_ => conn.connQuery(sql, values)))
+    withBackend(
+        conn => _logged(conn, sql, values).__fmap__(_ => conn.connQuery(sql, values))
+    )
 
 
 def rawQuery(sql: str, values: PersistValue[]) -> ConduitT[T.Any, Row, Unit] =
@@ -122,7 +149,9 @@ def conduitQuery[A](
 
 
 def _acquired(conn: SqlBackend, sql: str, values: PersistValue[]) -> T.Any =
-    liftIO(_logged(conn, sql, values)) `bind` (_ => allocateAcquire(conn.connQuery(sql, values)))
+    liftIO(_logged(conn, sql, values)) `bind` (
+        _ => allocateAcquire(conn.connQuery(sql, values))
+    )
 
 
 def _as_conduit(m: T.Any) -> ConduitT[T.Any, T.Any, T.Any] =
@@ -141,7 +170,11 @@ data Single[A](unSingle: A):
     """
 
 
-data RowType(columns: int, entities: T.Tuple[T.Any, ...], parser: Row -> Either[str, T.Any]):
+data RowType(
+    columns: int,
+    entities: T.Tuple[T.Any, ...],
+    parser: Row -> Either[str, T.Any],
+):
     """
     class RawSql a
     -- a type of rows: how many columns it has, which entities it has (each a
@@ -173,12 +206,23 @@ case def _row_type:
     case(==Single, (inner,), _) =
         parser = persistParser(inner)
         RowType(1, (), row => either(Left, Single ..> Right, parser(row[0])))
-    case(origin, (inner,), _ if (origin is Maybe or origin is Just) and type_parts(inner)[0] in (Entity, Key)) =
+    case(
+        origin,
+        (inner,),
+        _
+        if (origin is Maybe or origin is Just) and type_parts(inner)[0] in (Entity, Key)
+    ) =
         found = rowType(inner)
         found._replace(parser=row => (
-            Right(nothing) if all(x == PersistNull() for x in row) else either(Left, Just ..> Right, found.parser(row))
+            Right(nothing)
+            if all(x == PersistNull() for x in row)
+            else either(Left, Just ..> Right, found.parser(row))
         ))
-    case(origin, args, _ if origin is tuple and args and Ellipsis not in args) = _tuple_type(list(map(rowType, args)))
+    case(
+        origin,
+        args,
+        _ if origin is tuple and args and Ellipsis not in args
+    ) = _tuple_type(list(map(rowType, args)))
     case(_, _, tp) =
         parser = persistParser(tp)
         RowType(1, (), row => parser(row[0]))
@@ -188,14 +232,20 @@ def _tuple_type(parts: T.List[RowType]) -> RowType =
     ends = list(scan((+), [part.columns for part in parts]))
 
     def parse(row: Row) -> Either[str, T.Any]:
-        results = [part.parser(row[end - part.columns : end]) for part, end in zip(parts, ends)]
+        results = [
+            part.parser(row[end - part.columns : end]) for part, end in zip(parts, ends)
+        ]
         failed = [x for x in results if x `isinstance` Left]
         return failed[0] if failed else Right(tuple(x.x for x in results))
 
     RowType(ends[-1], tuple(entity for part in parts for entity in part.entities), parse)
 
 
-def rawSql[A](tp: TypeForm[A], sql: str, values: PersistValue[]) -> SqlPersistT[T.List[A]] =
+def rawSql[A](
+    tp: TypeForm[A],
+    sql: str,
+    values: PersistValue[],
+) -> SqlPersistT[T.List[A]] =
     """
     rawSql :: (RawSql a, MonadIO m) => Text -> [PersistValue] -> ReaderT SqlBackend m [a]
     -- the results of a query, as values of a type, where each ?? in the
@@ -208,7 +258,9 @@ def rawSql[A](tp: TypeForm[A], sql: str, values: PersistValue[]) -> SqlPersistT[
 
         def parse(row: Row) -> Either[str, T.Any] = (
             found.parser(row) if len(row) == found.columns
-            else Left(f"rawSql: wrong number of columns, got {len(row)} but expected {found.columns}")
+            else Left(
+                f"rawSql: wrong number of columns, got {len(row)} but expected {found.columns}"
+            )
         )
 
 
@@ -226,7 +278,9 @@ def _with_columns(conn: SqlBackend, found: RowType, sql: str) -> str:
         )
         for entity in found.entities
     ]
-    return pieces[0] + "".join(names + piece for names, piece in zip(columns, pieces[1:]))
+    return pieces[0] + "".join(
+        names + piece for names, piece in zip(columns, pieces[1:])
+    )
 
 
 __all__ = [

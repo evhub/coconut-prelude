@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x561b0739
+# __coconut_hash__ = 0x4a2ef88e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_misc.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -162,121 +162,139 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_fixed)  #44 (line in Cocon
 def test_st() -> None:  #55 (line in Coconut source)
     @_coconut_tco  #56 (line in Coconut source)
     def sumST(xs: _coconut.typing.Iterable[int]) -> int:  #56 (line in Coconut source)
-        return _coconut_tail_call_of(runST)((bind)(newSTRef(0), (lambda ref: (seqM)(mapM_(lambda x: modifySTRef(ref, _coconut_partial((_coconut.operator.add), x)), xs), readSTRef(ref)))))  #57 (line in Coconut source)
+        return _coconut_tail_call_of(runST)(  #57 (line in Coconut source)
+            (bind)  #59 (line in Coconut source)
+            (  #57 (line in Coconut source)
+            newSTRef(0),  #58 (line in Coconut source)
+                (lambda ref: (seqM)(mapM_(lambda x: modifySTRef(ref, _coconut_partial((_coconut.operator.add), x)), xs), readSTRef(ref)))))  #60 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(sumST, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int})  #56 (line in Coconut source)
 
 
-    assert sumST(range(101)) == 5050  #59 (line in Coconut source)
-    assert runST((bind)(newSTRef(1), (lambda r: (seqM)(writeSTRef(r, 7), readSTRef(r))))) == 7  #60 (line in Coconut source)
+    assert sumST(range(101)) == 5050  #64 (line in Coconut source)
+    assert runST((bind)(newSTRef(1), (lambda r: (seqM)(writeSTRef(r, 7), readSTRef(r))))) == 7  #65 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_st)  #55 (line in Coconut source)
 
 
-def test_mvar() -> None:  #63 (line in Coconut source)
-    handoff = (bind)(newEmptyMVar, (lambda mv: (seqM)(forkIO(putMVar(mv, "from thread")), takeMVar(mv))))  #64 (line in Coconut source)
-    assert unIO(handoff) == "from thread"  #65 (line in Coconut source)
-    assert unIO((bind)(newEmptyMVar, tryTakeMVar)) == nothing  #66 (line in Coconut source)
-    assert unIO((bind)(newMVar(1), (lambda mv: tryPutMVar(mv, 2)))) is False  #67 (line in Coconut source)
-    assert unIO((bind)(newMVar(1), (lambda mv: tryTakeMVar(mv)))) == Just(1)  #68 (line in Coconut source)
-    counter = (bind)(newMVar(0), (lambda mv: (bind)(  #69 (line in Coconut source)
-        replicateM(10, forkIO(modifyMVar_(mv, lambda x: pure(x + 1))))  #70 (line in Coconut source)
-        , (lambda tids: (seqM)(mapM_(waitThread, tids), readMVar(mv))))))  #71 (line in Coconut source)
-    assert unIO(counter) == 10  #72 (line in Coconut source)
+def test_mvar() -> None:  #68 (line in Coconut source)
+    handoff = (bind)(newEmptyMVar,  #69 (line in Coconut source)
+        (lambda mv: (seqM)(forkIO(putMVar(mv, "from thread")), takeMVar(mv))))  #70 (line in Coconut source)
+    assert unIO(handoff) == "from thread"  #72 (line in Coconut source)
+    assert unIO((bind)(newEmptyMVar, tryTakeMVar)) == nothing  #73 (line in Coconut source)
+    assert unIO((bind)(newMVar(1), (lambda mv: tryPutMVar(mv, 2)))) is False  #74 (line in Coconut source)
+    assert unIO((bind)(newMVar(1), (lambda mv: tryTakeMVar(mv)))) == Just(1)  #75 (line in Coconut source)
+    counter = (bind)(newMVar(0), (lambda mv: (bind)(  #76 (line in Coconut source)
+        replicateM(10, forkIO(modifyMVar_(mv, lambda x: pure(x + 1))))  #77 (line in Coconut source)
+        , (lambda tids: (seqM)(mapM_(waitThread, tids), readMVar(mv))))))  #78 (line in Coconut source)
+    assert unIO(counter) == 10  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mvar)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mvar)  #68 (line in Coconut source)
 
 
-def test_chan() -> None:  #75 (line in Coconut source)
-    prog = (bind)(newChan, (lambda ch: (seqM)(forkIO(mapM_(_coconut_partial(writeChan, ch), range(5))), replicateM(5, readChan(ch)))))  #76 (line in Coconut source)
-    assert unIO(prog) == [0, 1, 2, 3, 4]  #77 (line in Coconut source)
-    chan = unIO(newChan)  #78 (line in Coconut source)
-    assert unIO(writeList2Chan(chan, [])) == () == unIO(writeList2Chan(chan, [1, 2]))  #79 (line in Coconut source)
-    assert unIO(replicateM(2, readChan(chan))) == [1, 2]  #80 (line in Coconut source)
+def test_chan() -> None:  #82 (line in Coconut source)
+    prog = (bind)(newChan,  #83 (line in Coconut source)
+        (lambda ch: (seqM)(forkIO(mapM_(_coconut_partial(writeChan, ch), range(5))), replicateM(5, readChan(ch)))))  #84 (line in Coconut source)
+    assert unIO(prog) == [0, 1, 2, 3, 4]  #86 (line in Coconut source)
+    chan = unIO(newChan)  #87 (line in Coconut source)
+    assert unIO(writeList2Chan(chan, [])) == () == unIO(writeList2Chan(chan, [1, 2]))  #88 (line in Coconut source)
+    assert unIO(replicateM(2, readChan(chan))) == [1, 2]  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_chan)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_chan)  #82 (line in Coconut source)
 
 
-number = ((_coconut_op_U3c_U24_U3e)(int, P.munch1(str.isdigit)))  #83 (line in Coconut source)
+number = ((_coconut_op_U3c_U24_U3e)(int, P.munch1(str.isdigit)))  #92 (line in Coconut source)
 
 
-def test_readp_basics() -> None:  #86 (line in Coconut source)
-    assert P.readP_to_S((_coconut_op_U3c_U2a)(P.sepBy(number, P.char(",")), P.eof), "1,22,333") == [([1, 22, 333], ""),]  #87 (line in Coconut source)
-    assert P.readP_to_S(P.many(P.char("a")), "aa") == [([], "aa"), (["a",], "a"), (["a", "a"], "")]  #88 (line in Coconut source)
-    assert P.readP_to_S((_coconut_op_U2b_U2b_U2b)(P.string("ab"), P.string("a")), "abc") == [("a", "bc"), ("ab", "c")]  #89 (line in Coconut source)
-    assert P.readP_to_S((_coconut_op_U3c_U2b_U2b)(P.string("ab"), P.string("a")), "abc") == [("ab", "c"),]  #90 (line in Coconut source)
-    assert P.readP_to_S(P.gather(P.count(2, P.get)), "abc") == [(("ab", ["a", "b"]), "c"),]  #91 (line in Coconut source)
-    assert P.readP_to_S(P.manyTill(P.get, P.string("--")), "ab--c") == [(["a", "b"], "c"),]  #92 (line in Coconut source)
-    assert P.readP_to_S(P.option(0, number), "x") == [(0, "x"),]  #93 (line in Coconut source)
-    assert P.readP_to_S((_coconut_op_U3c_U2a)(P.endBy(number, P.char(";")), P.eof), "1;2;") == [([1, 2], ""),]  #94 (line in Coconut source)
-    assert P.readP_to_S((_coconut_op_U3c_U2a)(P.readS_to_P(reads), P.eof), "Just 3") == [(Just(3), ""),]  #95 (line in Coconut source)
-    assert P.readP_to_S(P.look, "abc") == [("abc", "abc"),]  #96 (line in Coconut source)
-    assert P.readP_to_S((_coconut_op_U3c_U7c_U3e)(P.pfail, P.char("a")), "a") == [("a", ""),]  #97 (line in Coconut source)
-    assert len(P.readP_to_S((_coconut_op_U3c_U2a)(P.many(P.char("a")), P.eof), "a" * 5000)) == 1  #98 (line in Coconut source)
+def test_readp_basics() -> None:  #95 (line in Coconut source)
+    assert P.readP_to_S((_coconut_op_U3c_U2a)(P.sepBy(number, P.char(",")), P.eof), "1,22,333") == [  #96 (line in Coconut source)
+        ([1, 22, 333], ""),]  #97 (line in Coconut source)
+    assert P.readP_to_S(P.many(P.char("a")), "aa") == [  #99 (line in Coconut source)
+        ([], "aa"), (["a",], "a"), (["a", "a"], "")]  #100 (line in Coconut source)
+    assert P.readP_to_S((_coconut_op_U2b_U2b_U2b)(P.string("ab"), P.string("a")), "abc") == [  #102 (line in Coconut source)
+        ("a", "bc"), ("ab", "c")]  #103 (line in Coconut source)
+    assert P.readP_to_S((_coconut_op_U3c_U2b_U2b)(P.string("ab"), P.string("a")), "abc") == [("ab", "c"),]  #105 (line in Coconut source)
+    assert P.readP_to_S(P.gather(P.count(2, P.get)), "abc") == [  #106 (line in Coconut source)
+        (("ab", ["a", "b"]), "c"),]  #107 (line in Coconut source)
+    assert P.readP_to_S(P.manyTill(P.get, P.string("--")), "ab--c") == [  #109 (line in Coconut source)
+        (["a", "b"], "c"),]  #110 (line in Coconut source)
+    assert P.readP_to_S(P.option(0, number), "x") == [(0, "x"),]  #112 (line in Coconut source)
+    assert P.readP_to_S((_coconut_op_U3c_U2a)(P.endBy(number, P.char(";")), P.eof), "1;2;") == [([1, 2], ""),]  #113 (line in Coconut source)
+    assert P.readP_to_S((_coconut_op_U3c_U2a)(P.readS_to_P(reads), P.eof), "Just 3") == [(Just(3), ""),]  #114 (line in Coconut source)
+    assert P.readP_to_S(P.look, "abc") == [("abc", "abc"),]  #115 (line in Coconut source)
+    assert P.readP_to_S((_coconut_op_U3c_U7c_U3e)(P.pfail, P.char("a")), "a") == [("a", ""),]  #116 (line in Coconut source)
+    assert len(P.readP_to_S((_coconut_op_U3c_U2a)(P.many(P.char("a")), P.eof), "a" * 5000)) == 1  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_readp_basics)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_readp_basics)  #95 (line in Coconut source)
 
 
-def test_readp_expressions() -> None:  #101 (line in Coconut source)
-    @_coconut_tco  #102 (line in Coconut source)
-    def tok(p: P.ReadP) -> P.ReadP:  #102 (line in Coconut source)
-        return _coconut_tail_call_of((_coconut_op_U3c_U2a))(p, P.skipSpaces)  #102 (line in Coconut source)
+def test_readp_expressions() -> None:  #120 (line in Coconut source)
+    @_coconut_tco  #121 (line in Coconut source)
+    def tok(p: P.ReadP) -> P.ReadP:  #121 (line in Coconut source)
+        return _coconut_tail_call_of((_coconut_op_U3c_U2a))(p, P.skipSpaces)  #121 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tok, None, lambda: {"P": lambda: P})  #102 (line in Coconut source)
-
-
-    @_coconut_tco  #103 (line in Coconut source)
-    def sym(c: str) -> P.ReadP:  #103 (line in Coconut source)
-        return _coconut_tail_call_of(tok)(P.char(c))  #103 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(sym, None, lambda: {"str": lambda: str, "P": lambda: P})  #103 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tok, None, lambda: {"P": lambda: P})  #121 (line in Coconut source)
 
 
-    @_coconut_tco  #104 (line in Coconut source)
-    def atom() -> P.ReadP:  #104 (line in Coconut source)
-        return _coconut_tail_call_of((_coconut_op_U3c_U7c_U3e))(tok(number), P.between(sym("("), sym(")"), P.ReadP(lambda s, i: expr().run(s, i))))  #104 (line in Coconut source)
+    @_coconut_tco  #122 (line in Coconut source)
+    def sym(c: str) -> P.ReadP:  #122 (line in Coconut source)
+        return _coconut_tail_call_of(tok)(P.char(c))  #122 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(atom, None, lambda: {"P": lambda: P})  #104 (line in Coconut source)
-
-
-    @_coconut_tco  #105 (line in Coconut source)
-    def term() -> P.ReadP:  #105 (line in Coconut source)
-        return _coconut_tail_call_of(P.chainl1)(atom(), (_coconut_op_U3c_U7c_U3e)(((_coconut_op_U2a_U3e)(sym("*"), pure((_coconut.operator.mul)))), ((_coconut_op_U2a_U3e)(sym("/"), pure((_coconut.operator.floordiv))))))  #105 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(term, None, lambda: {"P": lambda: P})  #105 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(sym, None, lambda: {"str": lambda: str, "P": lambda: P})  #122 (line in Coconut source)
 
 
-    @_coconut_tco  #106 (line in Coconut source)
-    def expr() -> P.ReadP:  #106 (line in Coconut source)
-        return _coconut_tail_call_of(P.chainl1)(term(), (_coconut_op_U3c_U7c_U3e)(((_coconut_op_U2a_U3e)(sym("+"), pure((_coconut.operator.add)))), ((_coconut_op_U2a_U3e)(sym("-"), pure((_coconut_minus))))))  #106 (line in Coconut source)
+    @_coconut_tco  #123 (line in Coconut source)
+    def atom() -> P.ReadP:  #123 (line in Coconut source)
+        return _coconut_tail_call_of((_coconut_op_U3c_U7c_U3e))(tok(number), P.between(  #123 (line in Coconut source)
+            sym("("), sym(")"), P.ReadP(lambda s, i: expr().run(s, i))))  #124 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(expr, None, lambda: {"P": lambda: P})  #106 (line in Coconut source)
-
-
-    assert P.readP_to_Maybe((_coconut_op_U3c_U2a)((_coconut_op_U2a_U3e)(P.skipSpaces, expr()), P.eof), " 1 + 2 * (3 - 1) - 10 / 5 ") == Just(3)  #107 (line in Coconut source)
-    assert P.readP_to_Maybe((_coconut_op_U3c_U2a)(expr(), P.eof), "1 +") == nothing  #108 (line in Coconut source)
-    assert P.readP_to_S((_coconut_op_U3c_U2a)(P.chainr1(number, (_coconut_op_U2a_U3e)(P.char("^"), pure((_coconut.operator.pow)))), P.eof), "2^3^2") == [(512, ""),]  #109 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(atom, None, lambda: {"P": lambda: P})  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_readp_expressions)  #101 (line in Coconut source)
+    @_coconut_tco  #126 (line in Coconut source)
+    def term() -> P.ReadP:  #126 (line in Coconut source)
+        return _coconut_tail_call_of(P.chainl1)(  #126 (line in Coconut source)
+            atom(), (_coconut_op_U3c_U7c_U3e)(((_coconut_op_U2a_U3e)(sym("*"), pure((_coconut.operator.mul)))), ((_coconut_op_U2a_U3e)(sym("/"), pure((_coconut.operator.floordiv))))))  #127 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(term, None, lambda: {"P": lambda: P})  #126 (line in Coconut source)
 
 
-def test_readp_do() -> None:  #112 (line in Coconut source)
-    @do  #113 (line in Coconut source)
-    def pair() -> T.Any:  #114 (line in Coconut source)
-        a = yield number  #115 (line in Coconut source)
-        yield P.char(",")  #116 (line in Coconut source)
-        b = yield number  #117 (line in Coconut source)
-        return (a, b)  #118 (line in Coconut source)
+    @_coconut_tco  #129 (line in Coconut source)
+    def expr() -> P.ReadP:  #129 (line in Coconut source)
+        return _coconut_tail_call_of(P.chainl1)(  #129 (line in Coconut source)
+            term(), (_coconut_op_U3c_U7c_U3e)(((_coconut_op_U2a_U3e)(sym("+"), pure((_coconut.operator.add)))), ((_coconut_op_U2a_U3e)(sym("-"), pure((_coconut_minus))))))  #130 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(expr, None, lambda: {"P": lambda: P})  #129 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair, None, lambda: {"T": lambda: T})  #113 (line in Coconut source)
+    assert (  #132 (line in Coconut source)
+        P.readP_to_Maybe((_coconut_op_U3c_U2a)((_coconut_op_U2a_U3e)(P.skipSpaces, expr()), P.eof), " 1 + 2 * (3 - 1) - 10 / 5 ")  #133 (line in Coconut source)
+        == Just(3))  #134 (line in Coconut source)
+    assert P.readP_to_Maybe((_coconut_op_U3c_U2a)(expr(), P.eof), "1 +") == nothing  #136 (line in Coconut source)
+    assert (  #137 (line in Coconut source)
+        P.readP_to_S((_coconut_op_U3c_U2a)(P.chainr1(number, (_coconut_op_U2a_U3e)(P.char("^"), pure((_coconut.operator.pow)))), P.eof), "2^3^2")  #138 (line in Coconut source)
+        == [(512, ""),])  #139 (line in Coconut source)
 
 
-    assert P.readP_to_S((_coconut_op_U3c_U2a)(pair(), P.eof), "4,5") == [((4, 5), ""),]  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_readp_expressions)  #120 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_readp_do)  #112 (line in Coconut source)
+
+def test_readp_do() -> None:  #143 (line in Coconut source)
+    @do  #144 (line in Coconut source)
+    def pair() -> T.Any:  #145 (line in Coconut source)
+        a = yield number  #146 (line in Coconut source)
+        yield P.char(",")  #147 (line in Coconut source)
+        b = yield number  #148 (line in Coconut source)
+        return (a, b)  #149 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair, None, lambda: {"T": lambda: T})  #144 (line in Coconut source)
+
+
+    assert P.readP_to_S((_coconut_op_U3c_U2a)(pair(), P.eof), "4,5") == [((4, 5), ""),]  #151 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_readp_do)  #143 (line in Coconut source)

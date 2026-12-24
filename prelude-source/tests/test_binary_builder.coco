@@ -88,7 +88,13 @@ from prelude.Data.Int import Int, Int16
 from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.Data.Sequence import Seq
 from prelude.Data.Text.Lazy.Builder.Int import decimal, hexadecimal
-from prelude.Data.Text.Lazy.Builder.RealFloat import formatRealFloat, realFloat, Exponent, Fixed, Generic
+from prelude.Data.Text.Lazy.Builder.RealFloat import (
+    formatRealFloat,
+    realFloat,
+    Exponent,
+    Fixed,
+    Generic,
+)
 from prelude.Data.Word import Word8, Word32
 from prelude.System.IO.Error import isDoesNotExistError
 from prelude.tests.helpers import raised
@@ -99,12 +105,30 @@ def built(builder: BB.Builder) -> bytes = BB.toLazyByteString(builder)
 
 def test_bytestring_builder() -> None:
     assert (
-        built(BB.word8(1) <> BB.word16BE(258) <> BB.word32LE(1) <> BB.int16LE(-2)) == b"\x01\x01\x02\x01\0\0\0\xfe\xff"
+        built(BB.word8(1) <> BB.word16BE(258) <> BB.word32LE(1) <> BB.int16LE(-2))
+        == b"\x01\x01\x02\x01\0\0\0\xfe\xff"
     )
-    assert built(BB.doubleBE(1.5) <> BB.floatLE(-2.0)) == b"\x3f\xf8\0\0\0\0\0\0" + b"\0\0\0\xc0"
-    assert built(BB.char7("\xe9") <> BB.string8("\u0141b") <> BB.charUtf8("\xe9")) == b"iAb\xc3\xa9"
-    assert built(BB.intDec(-42) <> BB.wordHex(255) <> BB.word16HexFixed(255) <> BB.int8HexFixed(-1)) == b"-42ff00ffff"
-    assert built(BB.doubleHexFixed(1.5) <> BB.byteStringHex(b"\x01\xab")) == b"3ff800000000000001ab"
+    assert (
+        built(BB.doubleBE(1.5) <> BB.floatLE(-2.0))
+        == b"\x3f\xf8\0\0\0\0\0\0" + b"\0\0\0\xc0"
+    )
+    assert (
+        built(BB.char7("\xe9") <> BB.string8("\u0141b") <> BB.charUtf8("\xe9"))
+        == b"iAb\xc3\xa9"
+    )
+    assert (
+        built(
+            BB.intDec(-42)
+            <> BB.wordHex(255)
+            <> BB.word16HexFixed(255)
+            <> BB.int8HexFixed(-1)
+        )
+        == b"-42ff00ffff"
+    )
+    assert (
+        built(BB.doubleHexFixed(1.5) <> BB.byteStringHex(b"\x01\xab"))
+        == b"3ff800000000000001ab"
+    )
     assert built(BB.doubleDec(1e7) <> BB.char7(" ") <> BB.doubleDec(0.1)) == b"1.0e7 0.1"
     # a single only has the digits it needs, though the double nearest to it has more
     assert built(BB.floatDec(0.10000000149011612)) == b"0.1"
@@ -115,10 +139,17 @@ def test_bytestring_builder() -> None:
 def test_builders_are_monoids() -> None:
     a, b = BB.char7("a"), BB.char7("b")
     assert (a <> b) <> a == a <> (b <> a) and a <> mempty == a and mempty <> a == a
-    assert mconcat([a, b]) == BB.string7("ab") != BB.string7("ba") and hash(a <> b) == hash(BB.string7("ab"))
+    assert (
+        mconcat([a, b]) == BB.string7("ab") != BB.string7("ba")
+        and hash(a <> b) == hash(BB.string7("ab"))
+    )
     # 100,000 pieces appended on either side don't overflow the stack or take quadratic time
     digits = [BB.intDec(n % 10) for n in range(100_000)]
-    assert built(reduce((<>), digits)) == built(reduce((acc, d) => d <> acc, digits[::-1])) == b"0123456789" * 10_000
+    assert (
+        built(reduce((<>), digits))
+        == built(reduce((acc, d) => d <> acc, digits[::-1]))
+        == b"0123456789" * 10_000
+    )
     out = _io.BytesIO()
     unIO(BB.hPutBuilder(out, a <> b))
     assert out.getvalue() == b"ab"
@@ -133,29 +164,48 @@ def test_float_formats() -> None:
 
 
 def test_text_builder() -> None:
-    row = decimal(-5) <> TB.singleton(",") <> hexadecimal(255) <> TB.fromText(",") <> realFloat(0.01)
+    row = (
+        decimal(-5)
+        <> TB.singleton(",")
+        <> hexadecimal(255)
+        <> TB.fromText(",")
+        <> realFloat(0.01)
+    )
     assert TB.toLazyText(row) == "-5,ff,1.0e-2" == TB.toLazyTextWith(16, row)
     assert [TB.toLazyText(formatRealFloat(f, Just(2), 1234.5)) for f in (Exponent(), Fixed(), Generic())] == [
         "1.23e3", "1234.50", "1234.50"
     ]
     assert "negative" in str(raised(=> hexadecimal(-1)))
-    assert TL.toChunks("ab") == ["ab"] and TL.toChunks("") == [] and TL.fromChunks(["a", "b"]) == "ab"
+    assert (
+        TL.toChunks("ab") == ["ab"]
+        and TL.toChunks("") == []
+        and TL.fromChunks(["a", "b"]) == "ab"
+    )
 
 
 def packet() -> Get[(int; bytes)] =
-    getWord8.__bind__(kind => getWord16be.__bind__(size => getByteString(size).__fmap__(payload => (kind, payload))))
+    getWord8.__bind__(
+        kind => getWord16be.__bind__(
+            size => getByteString(size).__fmap__(payload => (kind, payload))
+        )
+    )
 
 
 def test_get() -> None:
     assert runGet(packet(), b"\x01\0\x03abcd") == (1, b"abc")
     assert runGetOrFail(packet(), b"\x01\0\x03abcd") == Right((b"d", 6, (1, b"abc")))
-    assert runGetOrFail(packet(), b"\x01\0\x03ab") == Left((b"ab", 3, "not enough bytes"))
+    assert runGetOrFail(packet(), b"\x01\0\x03ab") == Left(
+        (b"ab", 3, "not enough bytes")
+    )
     assert "Data.Binary.Get.runGet at position 3: not enough bytes" in str(
         raised(=> runGet(packet(), b"\x01\0\x03ab"))
     )
     assert runGetState(getWord8, b"\x05rest", 10) == (5, b"rest", 11)
     assert runGet(getInt32le, b"\xfe\xff\xff\xff") == -2
-    assert runGet(getDoublebe, b"\x3f\xf8\0\0\0\0\0\0") == 1.5 and runGet(getFloatle, b"\0\0\0\xc0") == -2.0
+    assert (
+        runGet(getDoublebe, b"\x3f\xf8\0\0\0\0\0\0") == 1.5
+        and runGet(getFloatle, b"\0\0\0\xc0") == -2.0
+    )
     assert runGet(getLazyByteStringNul.__bind__(a => getRemainingLazyByteString.__fmap__(b => (a, b))), b"ab\0cd") == (
         b"ab", b"cd"
     )
@@ -166,26 +216,51 @@ def test_get() -> None:
 def test_get_combinators() -> None:
     fails = getWord8.__bind__(=> Get.__fail__("no"))
     assert runGet(fails `alt` getWord16be, b"\x01\x02") == 258
-    assert runGet(lookAhead(getWord8).__bind__(a => getWord8.__fmap__(b => (a, b))), b"\x07") == (7, 7)
+    assert (
+        runGet(
+            lookAhead(getWord8).__bind__(a => getWord8.__fmap__(b => (a, b))), b"\x07"
+        )
+        == (7, 7)
+    )
     maybe_a: Get[Maybe[int]] = getWord8.__fmap__(x => Just(x) if x == 97 else nothing)
-    assert [runGet(lookAheadM(maybe_a).__bind__(=> bytesRead), bs) for bs in (b"a", b"b")] == [1, 0]
-    either_a: Get[Either[int, int]] = getWord8.__fmap__(x => Right(x) if x == 97 else Left(x))
-    assert [runGet(lookAheadE(either_a).__bind__(=> bytesRead), bs) for bs in (b"a", b"b")] == [1, 0]
-    assert runGetOrFail(label("outer", label("inner", fails)), b"\x01") == Left((b"", 1, "no\ninner\nouter"))
+    assert (
+        [runGet(lookAheadM(maybe_a).__bind__(=> bytesRead), bs) for bs in (b"a", b"b")]
+        == [1, 0]
+    )
+    either_a: Get[Either[int, int]] = getWord8.__fmap__(
+        x => Right(x) if x == 97 else Left(x)
+    )
+    assert (
+        [runGet(lookAheadE(either_a).__bind__(=> bytesRead), bs) for bs in (b"a", b"b")]
+        == [1, 0]
+    )
+    assert runGetOrFail(label("outer", label("inner", fails)), b"\x01") == Left(
+        (b"", 1, "no\ninner\nouter")
+    )
     assert runGet(isEmpty, b"") is True and runGet(isEmpty, b"a") is False
 
 
 def test_isolate() -> None:
     both = m => m.__bind__(x => getRemainingLazyByteString.__fmap__(rest => (x, rest)))
-    assert runGet(both(isolate(2, getRemainingLazyByteString)), b"abcd") == (b"ab", b"cd")
+    assert runGet(both(isolate(2, getRemainingLazyByteString)), b"abcd") == (
+        b"ab", b"cd"
+    )
     # bytesRead counts from the start of the isolate, and isEmpty is about its end
     inner = getWord8.__bind__(=> bytesRead.__bind__(n => isEmpty.__fmap__(e => (n, e))))
     assert runGet(skip(1).__bind__(=> isolate(1, inner)), b"abc") == (1, True)
-    assert runGetOrFail(isolate(1, getWord16be), b"abc") == Left((b"abc", 0, "not enough bytes"))
-    assert runGetOrFail(isolate(2, getWord8), b"abc") == Left(
-        (b"bc", 1, "isolate: the decoder consumed 1 bytes which is less than the expected 2 bytes")
+    assert runGetOrFail(isolate(1, getWord16be), b"abc") == Left(
+        (b"abc", 0, "not enough bytes")
     )
-    assert runGetOrFail(isolate(-1, getWord8), b"abc") == Left((b"abc", 0, "isolate: negative size"))
+    assert runGetOrFail(isolate(2, getWord8), b"abc") == Left(
+        (
+            b"bc",
+            1,
+            "isolate: the decoder consumed 1 bytes which is less than the expected 2 bytes",
+        )
+    )
+    assert runGetOrFail(isolate(-1, getWord8), b"abc") == Left(
+        (b"abc", 0, "isolate: negative size")
+    )
 
 
 def done(decoder: Decoder) -> (bytes; int; T.Any):
@@ -197,16 +272,26 @@ def done(decoder: Decoder) -> (bytes; int; T.Any):
 def test_incremental_get() -> None:
     start = runGetIncremental(packet())
     assert start `isinstance` Partial
-    assert done(pushChunks(start, [b"\x01", b"\0", b"", b"\x03a", b"bcd"])) == (b"d", 6, (1, b"abc"))
+    assert done(pushChunks(start, [b"\x01", b"\0", b"", b"\x03a", b"bcd"])) == (
+        b"d", 6, (1, b"abc")
+    )
     # a Partial decoder can be resumed more than once
     one = pushChunk(start, b"\x01\0\x01")
-    assert [done(pushChunk(one, bs)) for bs in (b"a", b"bc")] == [(b"", 4, (1, b"a")), (b"c", 4, (1, b"b"))]
+    assert [done(pushChunk(one, bs)) for bs in (b"a", b"bc")] == [
+        (b"", 4, (1, b"a")), (b"c", 4, (1, b"b"))
+    ]
     assert pushEndOfInput(one) == Fail(b"", 3, "not enough bytes")
     # going back to input from several chunks ago
-    second = runGetIncremental(getByteString(3).__bind__(=> Get.__fail__("no")) `alt` getByteString(4))
+    second = runGetIncremental(
+        getByteString(3).__bind__(=> Get.__fail__("no")) `alt` getByteString(4)
+    )
     assert done(pushChunks(second, [b"a", b"b", b"c", b"d"])) == (b"", 4, b"abcd")
-    assert done(pushEndOfInput(pushChunk(runGetIncremental(isEmpty), b""))) == (b"", 0, True)
-    assert done(pushChunk(pushChunk(runGetIncremental(getWord8), b"a"), b"b")) == (b"b", 1, 97)
+    assert done(pushEndOfInput(pushChunk(runGetIncremental(isEmpty), b""))) == (
+        b"", 0, True
+    )
+    assert done(pushChunk(pushChunk(runGetIncremental(getWord8), b"a"), b"b")) == (
+        b"b", 1, 97
+    )
 
 
 def test_get_is_stack_safe() -> None:
@@ -214,15 +299,22 @@ def test_get_is_stack_safe() -> None:
         getWord8.__bind__(x => total(n - 1, acc + x)) if n else Get.__pure__(acc)
 
     assert runGet(total(50_000, 0), b"\x01" * 50_000) == 50_000
-    left = reduce((m, _) => m.__bind__(x => getWord8.__fmap__((.+x))), range(20_000), getWord8)
+    left = reduce(
+        (m, _) => m.__bind__(x => getWord8.__fmap__((.+x))), range(20_000), getWord8
+    )
     assert runGet(left, b"\x01" * 20_001) == 20_001
 
 
 def test_put() -> None:
     header = putWord8(1) <> putWord16be(3) <> putByteString(b"abc")
     assert runPut(header) == b"\x01\0\x03abc"
-    assert runPutM(putWord8(1).__bind__(=> PutM.__pure__("result"))) == ("result", b"\x01")
-    assert runPut(mapM_(putWord8, [1, 2, 3])) == b"\x01\x02\x03" and runPut(pure(())) == b"" == runPut(mempty)
+    assert runPutM(putWord8(1).__bind__(=> PutM.__pure__("result"))) == (
+        "result", b"\x01"
+    )
+    assert (
+        runPut(mapM_(putWord8, [1, 2, 3])) == b"\x01\x02\x03"
+        and runPut(pure(())) == b"" == runPut(mempty)
+    )
     assert runPut(putInt32le(-2) <> putDoublebe(1.5) <> putFloatle(-2.0) <> putStringUtf8("\xe9")) == (
         b"\xfe\xff\xff\xff\x3f\xf8\0\0\0\0\0\0\0\0\0\xc0\xc3\xa9"
     )
@@ -233,20 +325,37 @@ size = n => n.to_bytes(8, "big")
 
 
 def test_binary_format() -> None:
-    assert Bin.encode(5) == b"\0" + b"\0\0\0\x05" and Bin.encode(-1) == b"\0" + b"\xff" * 4
+    assert (
+        Bin.encode(5) == b"\0" + b"\0\0\0\x05" and Bin.encode(-1) == b"\0" + b"\xff" * 4
+    )
     # a bigger Integer is its sign and its bytes, the lowest first
     assert Bin.encode(2**32) == b"\x01\x01" + size(5) + b"\0\0\0\0\x01"
     assert Bin.encode(-(2**32)) == b"\x01\xff" + size(5) + b"\0\0\0\0\x01"
-    assert Bin.encode(Int(5)) == size(5) and Bin.encode(Word8(5)) == b"\x05" and Bin.encode(Int16(-2)) == b"\xff\xfe"
-    assert Bin.encode("h\xe9") == size(3) + b"h\xc3\xa9" and Bin.encode(b"ab") == size(2) + b"ab"
-    assert Bin.encode((True, None, Word8(1))) == b"\x01\x01" and Bin.encode([True]) == size(1) + b"\x01"
-    assert Bin.encode(Just(False)) == b"\x01\0" and Bin.encode(nothing) == b"\0" == Bin.encode(lt)
+    assert (
+        Bin.encode(Int(5)) == size(5)
+        and Bin.encode(Word8(5)) == b"\x05"
+        and Bin.encode(Int16(-2)) == b"\xff\xfe"
+    )
+    assert (
+        Bin.encode("h\xe9") == size(3) + b"h\xc3\xa9"
+        and Bin.encode(b"ab") == size(2) + b"ab"
+    )
+    assert (
+        Bin.encode((True, None, Word8(1))) == b"\x01\x01"
+        and Bin.encode([True]) == size(1) + b"\x01"
+    )
+    assert (
+        Bin.encode(Just(False)) == b"\x01\0"
+        and Bin.encode(nothing) == b"\0" == Bin.encode(lt)
+    )
     assert (
         Bin.encode(Right(True)) == b"\x01\x01"
         and Bin.encode({Word8(2): True, Word8(1): False}) == size(2) + b"\x01\0\x02\x01"
     )
     # 1.5 == 6755399441055744 * 2**-52
-    assert Bin.encode(1.5) == Bin.encode(6755399441055744) + (-52).to_bytes(8, "big", signed=True)
+    assert Bin.encode(1.5) == Bin.encode(6755399441055744) + (-52).to_bytes(
+        8, "big", signed=True
+    )
 
 
 data Point(x: Word8, y: Word8)
@@ -291,17 +400,29 @@ values: T.List[(T.Any; T.Any)] = [
 def test_binary_round_trips() -> None:
     # (without its type, a tuple is a Haskell tuple, whose size isn't encoded)
     untyped = [(tp, x) for tp, x in values if tp != T.Tuple[int, ...]]
-    assert [Bin.decode(tp, Bin.encode(x)) for tp, x in untyped] == [x for _, x in untyped]
-    assert [Bin.decode(tp, Bin.encode(x, tp)) for tp, x in values] == [x for _, x in values]
+    assert [Bin.decode(tp, Bin.encode(x)) for tp, x in untyped] == [
+        x for _, x in untyped
+    ]
+    assert [Bin.decode(tp, Bin.encode(x, tp)) for tp, x in values] == [
+        x for _, x in values
+    ]
 
 
 def test_binary_of_data_types() -> None:
     # a field is encoded as the type it's annotated with, and a union's variant is numbered
     one: T.Any = 1
-    assert Bin.encode(Point(one, Word8(2))) == b"\x01\x02" == Bin.encode((1, 2), T.Tuple[Word8, Word8])
+    assert (
+        Bin.encode(Point(one, Word8(2)))
+        == b"\x01\x02"
+        == Bin.encode((1, 2), T.Tuple[Word8, Word8])
+    )
     assert Bin.encode(NoShape()) == b"\x02"
-    assert Bin.decodeOrFail(Shape, b"\x03") == Left((b"", 1, "Unknown encoding for constructor"))
-    assert Bin.decodeOrFail(bool, b"\x02rest") == Left((b"rest", 1, "Could not map value 2 to Bool"))
+    assert Bin.decodeOrFail(Shape, b"\x03") == Left(
+        (b"", 1, "Unknown encoding for constructor")
+    )
+    assert Bin.decodeOrFail(bool, b"\x02rest") == Left(
+        (b"rest", 1, "Could not map value 2 to Bool")
+    )
     assert Bin.decodeOrFail(T.List[int], size(10)) == Left((b"", 8, "not enough bytes"))
     assert (
         raised(=> Bin.encode(object())) `isinstance` TypeError
@@ -334,10 +455,15 @@ def test_binary_files(tmp_path: T.Any) -> None:
     unIO(Bin.encodeFile(path, {"a": 1}))
     assert unIO(Bin.decodeFile(T.Mapping[str, int], path)) == {"a": 1}
     assert unIO(Bin.decodeFileOrFail(bool, path)) == Right(False)
-    assert isDoesNotExistError(T.cast(T.Any, raised(=> unIO(Bin.decodeFile(int, path + "x")))))
+    assert isDoesNotExistError(
+        T.cast(T.Any, raised(=> unIO(Bin.decodeFile(int, path + "x"))))
+    )
     unIO(U8.writeFile(path, "\xe9\r\n"))
     unIO(U8.appendFile(path, "b"))
-    assert unIO(U8.readFile(path)) == "\xe9\r\nb" and unIO(B.readFile(path)) == b"\xc3\xa9\r\nb"
+    assert (
+        unIO(U8.readFile(path)) == "\xe9\r\nb"
+        and unIO(B.readFile(path)) == b"\xc3\xa9\r\nb"
+    )
 
 
 def test_text_gaps() -> None:
@@ -346,16 +472,32 @@ def test_text_gaps() -> None:
     assert runState(Tx.spanM(counting(1), "abcefg"), 97) == (("abc", "efg"), 101)
     assert runState(Tx.spanEndM(counting(-1), "tuvxyz"), 122) == (("tuv", "xyz"), 118)
     assert Tx.splitOnNE("aaa", "aaaXaaaXaaaXaaa") == NonEmpty("", ["X", "X", "X", ""])
-    assert Tx.splitNE((.=="b"), "abc") == NonEmpty("a", ["c"]) and Tx.initsNE("ab") == NonEmpty("", ["a", "ab"])
+    assert (
+        Tx.splitNE((.=="b"), "abc") == NonEmpty("a", ["c"])
+        and Tx.initsNE("ab") == NonEmpty("", ["a", "ab"])
+    )
     assert Tx.tailsNE("ab") == NonEmpty("ab", ["b", ""]) and Tx.show([1]) == "[1]"
-    assert (Tx.measureOff(2, "\xe9ab"), Tx.measureOff(5, "ab"), Tx.measureOff(0, "")) == (3, -2, 0)
-    assert Tx.foldlM_((acc, c) => Just(acc + c) if c != "x" else nothing, "", "ab") == Just("ab")
+    assert (
+        (Tx.measureOff(2, "\xe9ab"), Tx.measureOff(5, "ab"), Tx.measureOff(0, ""))
+        == (3, -2, 0)
+    )
+    assert (
+        Tx.foldlM_((acc, c) => Just(acc + c) if c != "x" else nothing, "", "ab")
+        == Just("ab")
+    )
 
 
 def test_text_encoding() -> None:
     bad = b"a\xffb\xe3\x81"
-    assert TE.decodeUtf8With(TEE.lenientDecode, bad) == "a\ufffdb\ufffd" == TE.decodeUtf8Lenient(bad)
-    assert TE.decodeUtf8With(TEE.ignore, bad) == "ab" and TE.decodeUtf8With(TEE.replace("?"), bad) == "a?b?"
+    assert (
+        TE.decodeUtf8With(TEE.lenientDecode, bad)
+        == "a\ufffdb\ufffd"
+        == TE.decodeUtf8Lenient(bad)
+    )
+    assert (
+        TE.decodeUtf8With(TEE.ignore, bad) == "ab"
+        and TE.decodeUtf8With(TEE.replace("?"), bad) == "a?b?"
+    )
     assert "'\\xff'" in str(raised(=> TE.decodeUtf8With(TEE.strictDecode, bad)))
     assert (
         TE.decodeUtf16BE(TE.encodeUtf16BE("a\U0001f600"))
@@ -367,7 +509,10 @@ def test_text_encoding() -> None:
         "ab", nothing
     )
     assert (
-        built(TE.encodeUtf8Builder("\xe9") <> TE.encodeUtf8BuilderEscaped(b => BB.wordHex(b), "a\xe9"))
+        built(
+            TE.encodeUtf8Builder("\xe9")
+            <> TE.encodeUtf8BuilderEscaped(b => BB.wordHex(b), "a\xe9")
+        )
         == b"\xc3\xa961\xc3\xa9"
     )
 
@@ -377,7 +522,9 @@ def test_streaming_utf8() -> None:
     first = TE.streamDecodeUtf8(whole[:5])
     assert (first.text, first.undecoded) == ("a\xe9", b"\xe3\x81")
     second = first.more(whole[5:8])
-    assert (second.text, second.undecoded, second.more(whole[8:]).text) == ("\u3042", b"\xf0\x9f", "\U0001f600z")
+    assert (second.text, second.undecoded, second.more(whole[8:]).text) == (
+        "\u3042", b"\xf0\x9f", "\U0001f600z"
+    )
     # every way to split the input gives the same text
     halves = [(TE.streamDecodeUtf8(whole[:n]), whole[n:]) for n in range(len(whole) + 1)]
     assert all(d.text + d.more(rest).text == whole.decode("utf-8") for d, rest in halves)
@@ -393,16 +540,28 @@ def test_streaming_utf8() -> None:
 
 
 def test_bytestring_gaps() -> None:
-    assert C.readInt8(b"-128 rest") == Just((-128, b" rest")) and C.readInt8(b"128") == nothing
-    assert C.readWord8(b"255") == Just((255, b"")) and C.readWord8(b"256") == nothing == C.readWord8(b"-1")
+    assert (
+        C.readInt8(b"-128 rest") == Just((-128, b" rest"))
+        and C.readInt8(b"128") == nothing
+    )
+    assert (
+        C.readWord8(b"255") == Just((255, b""))
+        and C.readWord8(b"256") == nothing == C.readWord8(b"-1")
+    )
     assert (
         C.readNatural(b"99999999999999999999x") == Just((99999999999999999999, b"x"))
         and C.readNatural(b"-1") == nothing
     )
-    assert B.initsNE(b"ab") == NonEmpty(b"", [b"a", b"ab"]) and B.tailsNE(b"a") == NonEmpty(b"a", [b""])
+    assert (
+        B.initsNE(b"ab") == NonEmpty(b"", [b"a", b"ab"])
+        and B.tailsNE(b"a") == NonEmpty(b"a", [b""])
+    )
     assert b"abc" !? 1 == Just(98) and b"abc" !? 3 == nothing
     assert unIO(B.toFilePath(unIO(B.fromFilePath("\xe9")))) == "\xe9"
-    assert LC.fromChunks([b"a", b"b"]) == b"ab" and LC.foldlChunks((acc, c) => acc + len(c), 0, b"ab") == 2
+    assert (
+        LC.fromChunks([b"a", b"b"]) == b"ab"
+        and LC.foldlChunks((acc, c) => acc + len(c), 0, b"ab") == 2
+    )
     assert SB.toShort(b"ab") == b"ab" and SB.length(b"ab") == 2
 
 
@@ -411,5 +570,8 @@ def test_nonblocking_reads() -> None:
     with open(read_fd, "rb") as r, open(write_fd, "wb", buffering=0) as w:
         assert unIO(B.hGetNonBlocking(r, 5)) == b""
         w.write(b"abcdefg")
-        assert unIO(B.hGetNonBlocking(r, 5)) == b"abcde" and unIO(B.hGetNonBlocking(r, 5)) == b"fg"
+        assert (
+            unIO(B.hGetNonBlocking(r, 5)) == b"abcde"
+            and unIO(B.hGetNonBlocking(r, 5)) == b"fg"
+        )
         assert os.get_blocking(read_fd)

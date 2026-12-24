@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf5517fa5
+# __coconut_hash__ = 0x675bbe45
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Algebra/Graph/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -251,112 +251,123 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(ordered)  #54 (line in Coconut 
 
 
 def _comparing(op: _coconut.typing.Callable[[T.Any, T.Any], bool]) -> (_coconut.typing.Callable[[T.Any, T.Any], bool]):  #61 (line in Coconut source)
-    return lambda x, y: op(x.__orderKey__(), y.__orderKey__()) if (defines)(y, "__orderKey__") else NotImplemented  #62 (line in Coconut source)
+    return lambda x, y: op(  #62 (line in Coconut source)
+        x.__orderKey__(), y.__orderKey__()  #63 (line in Coconut source)
+        ) if (defines)(y, "__orderKey__") else NotImplemented  #64 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_comparing)  #61 (line in Coconut source)
 
 
-def postorder(children: _coconut.typing.Callable[[T.Any], _coconut.typing.Sequence[T.Any]], root: T.Any) -> _coconut.typing.Iterable[T.Any]:  #65 (line in Coconut source)
+def postorder(children: _coconut.typing.Callable[[T.Any], _coconut.typing.Sequence[T.Any]], root: T.Any) -> _coconut.typing.Iterable[T.Any]:  #67 (line in Coconut source)
     """
     The nodes of an expression, each after what's in it, from left to right.
     However deep the expression is, this takes none of the stack.
-    """  #69 (line in Coconut source)
+    """  #71 (line in Coconut source)
 
-    def visit(stack: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[T.Any, T.Any])]:  #71 (line in Coconut source)
-        if not stack:  #72 (line in Coconut source)
-            return None  #73 (line in Coconut source)
-        node, rest = stack  #74 (line in Coconut source)
-        return (node, reduce(lambda below, child: (child, below), children(node), rest))  #75 (line in Coconut source)
+    def visit(stack: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[T.Any, T.Any])]:  #73 (line in Coconut source)
+        if not stack:  #74 (line in Coconut source)
+            return None  #75 (line in Coconut source)
+        node, rest = stack  #76 (line in Coconut source)
+        return (node, reduce(lambda below, child: (child, below), children(node), rest))  #77 (line in Coconut source)
 
 # (each node comes before what's in it, and from right to left, so backwards it's the other way)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(visit, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut})  #71 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(visit, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut})  #73 (line in Coconut source)
 
 
-    return reversed(list(unfold(visit, (root, ()))))  #78 (line in Coconut source)
+    return reversed(list(unfold(visit, (root, ()))))  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(postorder)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(postorder)  #67 (line in Coconut source)
 
 
-def foldNodes(children: _coconut.typing.Callable[[T.Any], _coconut.typing.Sequence[T.Any]], combine: _coconut.typing.Callable[[T.Any, _coconut.typing.Sequence[T.Any]], T.Any], root: T.Any) -> T.Any:  #81 (line in Coconut source)
-    """Folds an expression, whose nodes have either no children or two of them, from its leaves up."""  #82 (line in Coconut source)
+def foldNodes(  #83 (line in Coconut source)
+    children: _coconut.typing.Callable[[T.Any], _coconut.typing.Sequence[T.Any]],  #84 (line in Coconut source)
+    combine: _coconut.typing.Callable[[T.Any, _coconut.typing.Sequence[T.Any]], T.Any],  #85 (line in Coconut source)
+    root: T.Any  #86 (line in Coconut source)
+    ) -> T.Any:  #87 (line in Coconut source)
+    """Folds an expression, whose nodes have either no children or two of them, from its leaves up."""  #88 (line in Coconut source)
 
-    def build(values: T.Any, node: T.Any) -> T.Any:  #84 (line in Coconut source)
-        if not children(node):  #85 (line in Coconut source)
-            return (combine(node, ()), values)  #86 (line in Coconut source)
-        right, (left, rest) = values  #87 (line in Coconut source)
-        return (combine(node, (left, right)), rest)  #88 (line in Coconut source)
+    def build(values: T.Any, node: T.Any) -> T.Any:  #90 (line in Coconut source)
+        if not children(node):  #91 (line in Coconut source)
+            return (combine(node, ()), values)  #92 (line in Coconut source)
+        right, (left, rest) = values  #93 (line in Coconut source)
+        return (combine(node, (left, right)), rest)  #94 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(build, None, lambda: {"T": lambda: T})  #84 (line in Coconut source)
-
-
-    return reduce(build, postorder(children, root), ())[0]  #90 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldNodes)  #81 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(build, None, lambda: {"T": lambda: T})  #90 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #93 (line in Coconut source)
-
-def pairs(xs: _coconut.typing.Iterable[_coconut_typevar_A_0]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_0, _coconut_typevar_A_0])]:  #93 (line in Coconut source)
-    """Each value with the next one, where the first is next after the last."""  #94 (line in Coconut source)
-    items = list(xs)  #95 (line in Coconut source)
-    return list(zip(items, items[1:] + items[:1]))  #96 (line in Coconut source)
+    return reduce(build, postorder(children, root), ())[0]  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pairs)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldNodes)  #83 (line in Coconut source)
 
 
-@_coconut_tco  #99 (line in Coconut source)
-def showGraph(d: int, names: (_coconut.typing.Tuple[str, str, str, str]), graph: (_coconut.typing.Tuple[T.List[T.Any], T.List[T.Any], T.Any])) -> (_coconut.typing.Callable[[str], str]):  #99 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #99 (line in Coconut source)
+
+def pairs(xs: _coconut.typing.Iterable[_coconut_typevar_A_0]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_0, _coconut_typevar_A_0])]:  #99 (line in Coconut source)
+    """Each value with the next one, where the first is next after the last."""  #100 (line in Coconut source)
+    items = list(xs)  #101 (line in Coconut source)
+    return list(zip(items, items[1:] + items[:1]))  #102 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pairs)  #99 (line in Coconut source)
+
+
+@_coconut_tco  #105 (line in Coconut source)
+def showGraph(d: int, names: (_coconut.typing.Tuple[str, str, str, str]), graph: (_coconut.typing.Tuple[T.List[T.Any], T.List[T.Any], T.Any])) -> (_coconut.typing.Callable[[str], str]):  #105 (line in Coconut source)
     """
     Shows a graph with functions of these names (of a vertex, vertices, an
     edge, and edges) that would make it, from its vertices, its edges, and
     those of its vertices that are in edges.
-    """  #104 (line in Coconut source)
-    vertex, vertices, edge, edges = names  #105 (line in Coconut source)
-    vs, es, used = graph  #106 (line in Coconut source)
+    """  #110 (line in Coconut source)
+    vertex, vertices, edge, edges = names  #111 (line in Coconut source)
+    vs, es, used = graph  #112 (line in Coconut source)
 
-    def shown(one: str, many: str, xs: T.List[T.Any]) -> (_coconut.typing.Callable[[str], str]):  #108 (line in Coconut source)
-        if len(xs) != 1:  #109 (line in Coconut source)
-            return lambda s: many + " " + showsPrec(11, xs)(s)  #110 (line in Coconut source)
-        args = xs[0] if one == edge else (xs[0],)  #111 (line in Coconut source)
-        return lambda s: one + "".join((" " + showsPrec(11, x)("") for x in args)) + s  #112 (line in Coconut source)
+    def shown(one: str, many: str, xs: T.List[T.Any]) -> (_coconut.typing.Callable[[str], str]):  #114 (line in Coconut source)
+        if len(xs) != 1:  #115 (line in Coconut source)
+            return lambda s: many + " " + showsPrec(11, xs)(s)  #116 (line in Coconut source)
+        args = xs[0] if one == edge else (xs[0],)  #117 (line in Coconut source)
+        return lambda s: one + "".join((" " + showsPrec(11, x)("") for x in args)) + s  #118 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(shown, None, lambda: {"str": lambda: str, "T": lambda: T, "_coconut": lambda: _coconut})  #108 (line in Coconut source)
-
-
-    if not vs:  #114 (line in Coconut source)
-        return _coconut_tail_call_of(showString)("empty")  #115 (line in Coconut source)
-    if not es:  #116 (line in Coconut source)
-        return _coconut_tail_call_of(showParen)(d > 10, shown(vertex, vertices, vs))  #117 (line in Coconut source)
-    alone = [v for v in vs if v not in used]  #118 (line in Coconut source)
-    if not alone:  #119 (line in Coconut source)
-        return _coconut_tail_call_of(showParen)(d > 10, shown(edge, edges, es))  #120 (line in Coconut source)
-    return _coconut_tail_call_of(showParen)(d > 10, lambda s: (  #121 (line in Coconut source)
-        "overlay (" + shown(vertex, vertices, alone)("") + ") (" + shown(edge, edges, es)("") + ")" + s))  #122 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(shown, None, lambda: {"str": lambda: str, "T": lambda: T, "_coconut": lambda: _coconut})  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showGraph)  #99 (line in Coconut source)
+    if not vs:  #120 (line in Coconut source)
+        return _coconut_tail_call_of(showString)("empty")  #121 (line in Coconut source)
+    if not es:  #122 (line in Coconut source)
+        return _coconut_tail_call_of(showParen)(d > 10, shown(vertex, vertices, vs))  #123 (line in Coconut source)
+    alone = [v for v in vs if v not in used]  #124 (line in Coconut source)
+    if not alone:  #125 (line in Coconut source)
+        return _coconut_tail_call_of(showParen)(d > 10, shown(edge, edges, es))  #126 (line in Coconut source)
+    return _coconut_tail_call_of(showParen)(d > 10, lambda s: (  #127 (line in Coconut source)
+        "overlay ("  #128 (line in Coconut source)
+        + shown(vertex, vertices, alone)("")  #129 (line in Coconut source)
+        + ") ("  #130 (line in Coconut source)
+        + shown(edge, edges, es)("")  #131 (line in Coconut source)
+        + ")"  #132 (line in Coconut source)
+        + s))  #133 (line in Coconut source)
 
 
-@_coconut_tco  #126 (line in Coconut source)
-def methodOf(example: T.Any, name: str) -> T.Any:  #126 (line in Coconut source)
-    """A class method of whatever type of graph this is, for Algebra.Graph.Class."""  #127 (line in Coconut source)
-    if (defines)(example, name):  #128 (line in Coconut source)
-        return _coconut_tail_call_of(method)(example, name)  #128 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("Graph", example)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showGraph)  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(methodOf)  #126 (line in Coconut source)
+@_coconut_tco  #137 (line in Coconut source)
+def methodOf(example: T.Any, name: str) -> T.Any:  #137 (line in Coconut source)
+    """A class method of whatever type of graph this is, for Algebra.Graph.Class."""  #138 (line in Coconut source)
+    if (defines)(example, name):  #139 (line in Coconut source)
+        return _coconut_tail_call_of(method)(example, name)  #139 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("Graph", example)  #139 (line in Coconut source)
 
 
-__all__ = [  #131 (line in Coconut source)
-    "Algebraic",  #132 (line in Coconut source)
-    "ordered",  #133 (line in Coconut source)
-    "postorder",  #134 (line in Coconut source)
-    "foldNodes",  #135 (line in Coconut source)
-    "pairs",  #136 (line in Coconut source)
-    "showGraph",  #137 (line in Coconut source)
-    "methodOf"]  #138 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(methodOf)  #137 (line in Coconut source)
+
+
+__all__ = [  #142 (line in Coconut source)
+    "Algebraic",  #143 (line in Coconut source)
+    "ordered",  #144 (line in Coconut source)
+    "postorder",  #145 (line in Coconut source)
+    "foldNodes",  #146 (line in Coconut source)
+    "pairs",  #147 (line in Coconut source)
+    "showGraph",  #148 (line in Coconut source)
+    "methodOf"]  #149 (line in Coconut source)

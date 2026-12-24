@@ -54,7 +54,11 @@ def _status(thread: _threading.Thread) -> ThreadStatus:
     return (
         ThreadFinished() if getattr(thread, "_finished", False) or not thread.is_alive()
         else ThreadRunning() if wait is None
-        else ThreadBlocked(BlockedOnMVar() if wait.blocked is BlockedIndefinitelyOnMVar else BlockedOnSTM())
+        else ThreadBlocked(
+            BlockedOnMVar()
+            if wait.blocked is BlockedIndefinitelyOnMVar
+            else BlockedOnSTM()
+        )
     )
 
 
@@ -86,7 +90,9 @@ def threadLabel(tid: ThreadId) -> IO[Maybe[str]] =
 
 
 #: listThreads :: IO [ThreadId]
-listThreads: IO[T.List[ThreadId]] = IO(() => _threading.enumerate() |> map$(ThreadId) |> list)
+listThreads: IO[T.List[ThreadId]] = IO(
+    () => _threading.enumerate() |> map$(ThreadId) |> list
+)
 
 #: getNumProcessors :: IO Int
 getNumProcessors: IO[int] = IO(() => _os.cpu_count() or 1)

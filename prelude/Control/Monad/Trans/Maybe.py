@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcfb63b2
+# __coconut_hash__ = 0xe3cf5e77
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Maybe.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -112,286 +112,291 @@ from prelude.Control.Monad.Trans.Control import _lift_listen  #11 (line in Cocon
 from prelude.Control.Monad.Trans.Control import _lift_pass  #11 (line in Coconut source)
 
 
-_coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #14 (line in Coconut source)
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #14 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #22 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #24 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #26 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #34 (line in Coconut source)
-if TYPE_CHECKING:  #14 (line in Coconut source)
-    class _coconut_data_fields_MaybeT(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #14 (line in Coconut source)
-        __match_args__ = ('action',)  #14 (line in Coconut source)
-        def __new__(cls, action: 'T.Any') -> 'MaybeT[_coconut.typing.Any, _coconut.typing.Any]':  #14 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #14 (line in Coconut source)
-        @_coconut.property  #14 (line in Coconut source)
-        def action(self) -> 'T.Any':  #14 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #14 (line in Coconut source)
-else:  #14 (line in Coconut source)
-    class _coconut_data_fields_MaybeT(_coconut.typing.NamedTuple("MaybeT", [("action", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #14 (line in Coconut source)
-        __slots__ = ()  #14 (line in Coconut source)
-class MaybeT(_coconut_data_fields_MaybeT[_coconut_typevar_M_0, _coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #14 (line in Coconut source)
+_coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #19 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #19 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #27 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #29 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #33 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #44 (line in Coconut source)
+if TYPE_CHECKING:  #19 (line in Coconut source)
+    class _coconut_data_fields_MaybeT(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #19 (line in Coconut source)
+        __match_args__ = ('action',)  #19 (line in Coconut source)
+        def __new__(cls, action: 'T.Any') -> 'MaybeT[_coconut.typing.Any, _coconut.typing.Any]':  #19 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #19 (line in Coconut source)
+        @_coconut.property  #19 (line in Coconut source)
+        def action(self) -> 'T.Any':  #19 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #19 (line in Coconut source)
+else:  #19 (line in Coconut source)
+    class _coconut_data_fields_MaybeT(_coconut.typing.NamedTuple("MaybeT", [("action", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #19 (line in Coconut source)
+        __slots__ = ()  #19 (line in Coconut source)
+class MaybeT(_coconut_data_fields_MaybeT[_coconut_typevar_M_0, _coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #19 (line in Coconut source)
     """
     newtype MaybeT m a = MaybeT {runMaybeT :: m (Maybe a)}
     -- MaybeT(m) wraps an inner monadic Maybe; binds are run by a loop, so
     --  long chains of binds run in constant stack space when the inner
     --  monad is pure or stack-safe itself
-    """  #20 (line in Coconut source)
-    __slots__ = ()  #14 (line in Coconut source)
-    _coconut_is_data = True  #14 (line in Coconut source)
-    __match_args__ = ('action',)  #14 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #14 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #14 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #14 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #14 (line in Coconut source)
-    def __eq__(self, other):  #14 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #14 (line in Coconut source)
-    def __hash__(self):  #14 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #14 (line in Coconut source)
-    if not TYPE_CHECKING:  #14 (line in Coconut source)
-        action: T.Any  #14 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #14 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #14 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #14 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #14 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (action,) = _coconut.data_field_getters(1)  #14 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #14 (line in Coconut source)
+    """  #25 (line in Coconut source)
+    __slots__ = ()  #19 (line in Coconut source)
+    _coconut_is_data = True  #19 (line in Coconut source)
+    __match_args__ = ('action',)  #19 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #19 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #19 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #19 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #19 (line in Coconut source)
+    def __eq__(self, other):  #19 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #19 (line in Coconut source)
+    def __hash__(self):  #19 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #19 (line in Coconut source)
+    if not TYPE_CHECKING:  #19 (line in Coconut source)
+        action: T.Any  #19 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #19 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #19 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #19 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #19 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (action,) = _coconut.data_field_getters(1)  #19 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
 
-    @staticmethod  #21 (line in Coconut source)
-    def __pure__(x: _coconut_typevar_B_0) -> MaybeT[T.Any, _coconut_typevar_B_0]:  #22 (line in Coconut source)
-        return MaybeT(pure(Just(x)))  #22 (line in Coconut source)
-
-
-    @_coconut_tco  #24 (line in Coconut source)
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> MaybeT[_coconut_typevar_M_0, _coconut_typevar_B_1]:  #24 (line in Coconut source)
-        return _coconut_tail_call_of(self.__bind__)(lambda a: MaybeT(pure(Just(func(a)))))  #24 (line in Coconut source)
+    @staticmethod  #26 (line in Coconut source)
+    def __pure__(x: _coconut_typevar_B_0) -> MaybeT[T.Any, _coconut_typevar_B_0]:  #27 (line in Coconut source)
+        return MaybeT(pure(Just(x)))  #27 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], MaybeT[_coconut_typevar_M_0, _coconut_typevar_B_2]]) -> MaybeT[_coconut_typevar_M_0, _coconut_typevar_B_2]:  #26 (line in Coconut source)
-        return MaybeT(Bind(self, func))  #26 (line in Coconut source)
+    @_coconut_tco  #29 (line in Coconut source)
+    def __fmap__(self,  #29 (line in Coconut source)
+        func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> MaybeT[_coconut_typevar_M_0, _coconut_typevar_B_1]:  #30 (line in Coconut source)
+        return _coconut_tail_call_of(self.__bind__)(  #29 (line in Coconut source)
+            lambda a: MaybeT(pure(Just(func(a)))))  #30 (line in Coconut source)
 
 
-    @staticmethod  #28 (line in Coconut source)
-    def __fail__(msg: str) -> MaybeT:  #29 (line in Coconut source)
-        return MaybeT(pure(nothing))  #29 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], MaybeT[_coconut_typevar_M_0, _coconut_typevar_B_2]]) -> MaybeT[_coconut_typevar_M_0, _coconut_typevar_B_2]:  #33 (line in Coconut source)
+        return MaybeT(Bind(self, func))  #36 (line in Coconut source)
 
 
-    @staticmethod  #31 (line in Coconut source)
-    def __empty__() -> MaybeT:  #32 (line in Coconut source)
-        return MaybeT(pure(nothing))  #32 (line in Coconut source)
+    @staticmethod  #38 (line in Coconut source)
+    def __fail__(msg: str) -> MaybeT:  #39 (line in Coconut source)
+        return MaybeT(pure(nothing))  #39 (line in Coconut source)
 
 
-    def __alt__(self, other: MaybeT[_coconut_typevar_M_0, _coconut_typevar_B_3]) -> MaybeT[_coconut_typevar_M_0, _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #34 (line in Coconut source)
-        return MaybeT((bind)(runMaybeT(self), (lambda ma: pure(ma) if (isinstance)(ma, Just) else runMaybeT(other))))  #35 (line in Coconut source)
+    @staticmethod  #41 (line in Coconut source)
+    def __empty__() -> MaybeT:  #42 (line in Coconut source)
+        return MaybeT(pure(nothing))  #42 (line in Coconut source)
 
 
-    @staticmethod  #37 (line in Coconut source)
-    def __lift__(m: T.Any) -> MaybeT:  #38 (line in Coconut source)
-        return MaybeT(fmap(Just, m))  #38 (line in Coconut source)
+    def __alt__(self, other: MaybeT[_coconut_typevar_M_0, _coconut_typevar_B_3]) -> MaybeT[_coconut_typevar_M_0, _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #44 (line in Coconut source)
+        return MaybeT(  #45 (line in Coconut source)
+            (bind)(  #47 (line in Coconut source)
+            runMaybeT(self),  #46 (line in Coconut source)
+            (lambda ma: pure(ma) if (isinstance)(ma, Just) else runMaybeT(other))))  #47 (line in Coconut source)
 
 
-    @staticmethod  #40 (line in Coconut source)
-    @_coconut_tco  #41 (line in Coconut source)
-    def __liftIO__(io: T.Any) -> MaybeT:  #41 (line in Coconut source)
-        return _coconut_tail_call_of(MaybeT.__lift__)(liftIO(io))  #41 (line in Coconut source)
+    @staticmethod  #50 (line in Coconut source)
+    def __lift__(m: T.Any) -> MaybeT:  #51 (line in Coconut source)
+        return MaybeT(fmap(Just, m))  #51 (line in Coconut source)
 
 
-    @staticmethod  #43 (line in Coconut source)
-    def __controlT__(func: T.Any) -> MaybeT:  #44 (line in Coconut source)
-        return MaybeT(func(runMaybeT))  #44 (line in Coconut source)
+    @staticmethod  #53 (line in Coconut source)
+    @_coconut_tco  #54 (line in Coconut source)
+    def __liftIO__(io: T.Any) -> MaybeT:  #54 (line in Coconut source)
+        return _coconut_tail_call_of(MaybeT.__lift__)(liftIO(io))  #54 (line in Coconut source)
 
 
-    @staticmethod  #46 (line in Coconut source)
-    def __resultT__(state: Maybe[T.Any]) -> Maybe[T.Any]:  #47 (line in Coconut source)
-        return state  #47 (line in Coconut source)
+    @staticmethod  #56 (line in Coconut source)
+    def __controlT__(func: T.Any) -> MaybeT:  #57 (line in Coconut source)
+        return MaybeT(func(runMaybeT))  #57 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #49 (line in Coconut source)
-        return "<MaybeT>"  #49 (line in Coconut source)
+    @staticmethod  #59 (line in Coconut source)
+    def __resultT__(state: Maybe[T.Any]) -> Maybe[T.Any]:  #60 (line in Coconut source)
+        return state  #60 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #62 (line in Coconut source)
+        return "<MaybeT>"  #62 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('action',))  #49 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('action',))  #62 (line in Coconut source)
 
-_nullMaybeT: MaybeT = MaybeT(pure(nothing))  #52 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #52 (line in Coconut source)
+_nullMaybeT: MaybeT = MaybeT(pure(nothing))  #65 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #65 (line in Coconut source)
 
 
-@_coconut_tco  #55 (line in Coconut source)
-def asMaybeT(m: T.Any) -> MaybeT:  #55 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def asMaybeT(m: T.Any) -> MaybeT:  #68 (line in Coconut source)
     """
     asMaybeT :: MaybeT m a -> MaybeT m a
     -- resolves placeholders like pure(x) and lift(m) to MaybeT
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call_of((asActionOf))(m, _nullMaybeT)  #60 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, _nullMaybeT)  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asMaybeT)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asMaybeT)  #68 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
-def _continue(ma: Maybe[T.Any], next_cont: T.Any, rest: T.Tuple[T.Any, ...]) -> T.Any:  #63 (line in Coconut source)
-    if (isinstance)(ma, Just):  #64 (line in Coconut source)
-        return _coconut_tail_call_of(_run)(asMaybeT(next_cont(ma.x)), rest)  #64 (line in Coconut source)
-    return _coconut_tail_call_of(pure)(nothing)  #64 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
+def _continue(ma: Maybe[T.Any], next_cont: T.Any, rest: T.Tuple[T.Any, ...]) -> T.Any:  #76 (line in Coconut source)
+    if (isinstance)(ma, Just):  #77 (line in Coconut source)
+        return _coconut_tail_call_of(_run)(asMaybeT(next_cont(ma.x)), rest)  #77 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(nothing)  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_continue)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_continue)  #76 (line in Coconut source)
 
 
-@_coconut_tco  #67 (line in Coconut source)
-def _run(m: MaybeT, conts: T.Tuple[T.Any, ...]) -> T.Any:  #67 (line in Coconut source)
-    while True:  #67 (line in Coconut source)
-        _coconut_match_to_0 = m.action  #68 (line in Coconut source)
-        _coconut_match_check_0 = False  #68 (line in Coconut source)
-        if TYPE_CHECKING:  #68 (line in Coconut source)
-            _coconut_match_set_name_inner = _coconut_sentinel  #68 (line in Coconut source)
-            _coconut_match_set_name_cont = _coconut_sentinel  #68 (line in Coconut source)
-            inner = _coconut_sentinel  #68 (line in Coconut source)
-            cont = _coconut_sentinel  #68 (line in Coconut source)
-        if _coconut.isinstance(_coconut_match_to_0, Bind):  #68 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Bind, 'Bind', 2)  # type: _coconut_matched_fields  #68 (line in Coconut source)
-            if _coconut_match_temp_0 is not None:  #68 (line in Coconut source)
-                _coconut_match_set_name_inner = _coconut_match_temp_0[0]  #68 (line in Coconut source)
-                _coconut_match_set_name_cont = _coconut_match_temp_0[1]  #68 (line in Coconut source)
-                _coconut_match_check_0 = True  #68 (line in Coconut source)
-        if _coconut_match_check_0:  #68 (line in Coconut source)
-            inner = _coconut_match_set_name_inner  #68 (line in Coconut source)
-            cont = _coconut_match_set_name_cont  #68 (line in Coconut source)
-        if _coconut_match_check_0:  #68 (line in Coconut source)
-            try:  #69 (line in Coconut source)
-                _coconut_tre_check_0 = _run is _coconut_recursive_func_0  #69 (line in Coconut source)
-            except _coconut.NameError:  #69 (line in Coconut source)
-                _coconut_tre_check_0 = False  #69 (line in Coconut source)
-            if _coconut_tre_check_0:  #69 (line in Coconut source)
-                (m, conts,) = (asMaybeT(inner), (cont, conts),)  #69 (line in Coconut source)
-                continue  #69 (line in Coconut source)
-            else:  #69 (line in Coconut source)
-                return _coconut_tail_call_of(_run)(asMaybeT(inner), (cont, conts))  #69 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
+def _run(m: MaybeT, conts: T.Tuple[T.Any, ...]) -> T.Any:  #80 (line in Coconut source)
+    while True:  #80 (line in Coconut source)
+        _coconut_match_to_0 = m.action  #81 (line in Coconut source)
+        _coconut_match_check_0 = False  #81 (line in Coconut source)
+        if TYPE_CHECKING:  #81 (line in Coconut source)
+            _coconut_match_set_name_inner = _coconut_sentinel  #81 (line in Coconut source)
+            _coconut_match_set_name_cont = _coconut_sentinel  #81 (line in Coconut source)
+            inner = _coconut_sentinel  #81 (line in Coconut source)
+            cont = _coconut_sentinel  #81 (line in Coconut source)
+        if _coconut.isinstance(_coconut_match_to_0, Bind):  #81 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Bind, 'Bind', 2)  # type: _coconut_matched_fields  #81 (line in Coconut source)
+            if _coconut_match_temp_0 is not None:  #81 (line in Coconut source)
+                _coconut_match_set_name_inner = _coconut_match_temp_0[0]  #81 (line in Coconut source)
+                _coconut_match_set_name_cont = _coconut_match_temp_0[1]  #81 (line in Coconut source)
+                _coconut_match_check_0 = True  #81 (line in Coconut source)
+        if _coconut_match_check_0:  #81 (line in Coconut source)
+            inner = _coconut_match_set_name_inner  #81 (line in Coconut source)
+            cont = _coconut_match_set_name_cont  #81 (line in Coconut source)
+        if _coconut_match_check_0:  #81 (line in Coconut source)
+            try:  #82 (line in Coconut source)
+                _coconut_tre_check_0 = _run is _coconut_recursive_func_0  #82 (line in Coconut source)
+            except _coconut.NameError:  #82 (line in Coconut source)
+                _coconut_tre_check_0 = False  #82 (line in Coconut source)
+            if _coconut_tre_check_0:  #82 (line in Coconut source)
+                (m, conts,) = (asMaybeT(inner), (cont, conts),)  #82 (line in Coconut source)
+                continue  #82 (line in Coconut source)
+            else:  #82 (line in Coconut source)
+                return _coconut_tail_call_of(_run)(asMaybeT(inner), (cont, conts))  #82 (line in Coconut source)
 
-        elif TYPE_CHECKING:  #69 (line in Coconut source)
-            try: assert not _coconut.isinstance(m.action, _coconut.unhandled_data_type(Bind, 2)[0] or Bind)  #69 (line in Coconut source)
-            finally: pass  #69 (line in Coconut source)
-        result = m.action  #70 (line in Coconut source)
-        if not conts:  #71 (line in Coconut source)
-            return result  #72 (line in Coconut source)
-        next_cont, rest = conts  #73 (line in Coconut source)
-        _coconut_match_to_1 = result  #74 (line in Coconut source)
-        _coconut_match_check_1 = False  #74 (line in Coconut source)
-        if TYPE_CHECKING:  #74 (line in Coconut source)
-            _coconut_match_set_name_a = _coconut_sentinel  #74 (line in Coconut source)
-            a = _coconut_sentinel  #74 (line in Coconut source)
-        if _coconut.isinstance(_coconut_match_to_1, Pure):  #74 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_to_1, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #74 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #74 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_temp_1[0]  #74 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Just):  #74 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #74 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #74 (line in Coconut source)
-                        _coconut_match_set_name_a = _coconut_match_temp_3[0]  #74 (line in Coconut source)
-                        _coconut_match_check_1 = True  #74 (line in Coconut source)
-        if _coconut_match_check_1:  #74 (line in Coconut source)
-            a = _coconut_match_set_name_a  #74 (line in Coconut source)
-        if _coconut_match_check_1:  #74 (line in Coconut source)
-            try:  #75 (line in Coconut source)
-                _coconut_tre_check_0 = _run is _coconut_recursive_func_0  #75 (line in Coconut source)
-            except _coconut.NameError:  #75 (line in Coconut source)
-                _coconut_tre_check_0 = False  #75 (line in Coconut source)
-            if _coconut_tre_check_0:  #75 (line in Coconut source)
-                (m, conts,) = (asMaybeT(next_cont(a)), rest,)  #75 (line in Coconut source)
-                continue  #75 (line in Coconut source)
-            else:  #75 (line in Coconut source)
-                return _coconut_tail_call_of(_run)(asMaybeT(next_cont(a)), rest)  #75 (line in Coconut source)
+        elif TYPE_CHECKING:  #82 (line in Coconut source)
+            try: assert not _coconut.isinstance(m.action, _coconut.unhandled_data_type(Bind, 2)[0] or Bind)  #82 (line in Coconut source)
+            finally: pass  #82 (line in Coconut source)
+        result = m.action  #83 (line in Coconut source)
+        if not conts:  #84 (line in Coconut source)
+            return result  #85 (line in Coconut source)
+        next_cont, rest = conts  #86 (line in Coconut source)
+        _coconut_match_to_1 = result  #87 (line in Coconut source)
+        _coconut_match_check_1 = False  #87 (line in Coconut source)
+        if TYPE_CHECKING:  #87 (line in Coconut source)
+            _coconut_match_set_name_a = _coconut_sentinel  #87 (line in Coconut source)
+            a = _coconut_sentinel  #87 (line in Coconut source)
+        if _coconut.isinstance(_coconut_match_to_1, Pure):  #87 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_to_1, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #87 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #87 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_temp_1[0]  #87 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Just):  #87 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #87 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #87 (line in Coconut source)
+                        _coconut_match_set_name_a = _coconut_match_temp_3[0]  #87 (line in Coconut source)
+                        _coconut_match_check_1 = True  #87 (line in Coconut source)
+        if _coconut_match_check_1:  #87 (line in Coconut source)
+            a = _coconut_match_set_name_a  #87 (line in Coconut source)
+        if _coconut_match_check_1:  #87 (line in Coconut source)
+            try:  #88 (line in Coconut source)
+                _coconut_tre_check_0 = _run is _coconut_recursive_func_0  #88 (line in Coconut source)
+            except _coconut.NameError:  #88 (line in Coconut source)
+                _coconut_tre_check_0 = False  #88 (line in Coconut source)
+            if _coconut_tre_check_0:  #88 (line in Coconut source)
+                (m, conts,) = (asMaybeT(next_cont(a)), rest,)  #88 (line in Coconut source)
+                continue  #88 (line in Coconut source)
+            else:  #88 (line in Coconut source)
+                return _coconut_tail_call_of(_run)(asMaybeT(next_cont(a)), rest)  #88 (line in Coconut source)
 
-        return _coconut_tail_call_of((bind))(result, (lambda ma: _continue(ma, next_cont, rest)))  #76 (line in Coconut source)
-        return None  #67 (line in Coconut source)
-
-
-_coconut_recursive_func_0 = _run  #67 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #67 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(result, (lambda ma: _continue(ma, next_cont, rest)))  #89 (line in Coconut source)
+        return None  #80 (line in Coconut source)
 
 
-@_coconut_tco  #79 (line in Coconut source)
-def runMaybeT(m: T.Any) -> T.Any:  #79 (line in Coconut source)
+_coconut_recursive_func_0 = _run  #80 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #80 (line in Coconut source)
+
+
+@_coconut_tco  #92 (line in Coconut source)
+def runMaybeT(m: T.Any) -> T.Any:  #92 (line in Coconut source)
     """
     runMaybeT :: MaybeT m a -> m (Maybe a)
-    """  #82 (line in Coconut source)
-    return _coconut_tail_call_of(_run)(asMaybeT(m), ())  #83 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return _coconut_tail_call_of(_run)(asMaybeT(m), ())  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runMaybeT)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runMaybeT)  #92 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #86 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #99 (line in Coconut source)
 
-def hoistMaybe(m: Maybe[_coconut_typevar_A_1]) -> MaybeT[T.Any, _coconut_typevar_A_1]:  #86 (line in Coconut source)
+def hoistMaybe(m: Maybe[_coconut_typevar_A_1]) -> MaybeT[T.Any, _coconut_typevar_A_1]:  #99 (line in Coconut source)
     """
     hoistMaybe :: Applicative m => Maybe b -> MaybeT m b
-    """  #89 (line in Coconut source)
-    return MaybeT(pure(m))  #90 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return MaybeT(pure(m))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistMaybe)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistMaybe)  #99 (line in Coconut source)
 
 
-def mapMaybeT(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> MaybeT:  #93 (line in Coconut source)
+def mapMaybeT(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> MaybeT:  #106 (line in Coconut source)
     """
     mapMaybeT :: (m (Maybe a) -> n (Maybe b)) -> MaybeT m a -> MaybeT n b
-    """  #96 (line in Coconut source)
-    return MaybeT(func(runMaybeT(m)))  #97 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return MaybeT(func(runMaybeT(m)))  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMaybeT)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMaybeT)  #106 (line in Coconut source)
 
 
-@_coconut_tco  #100 (line in Coconut source)
-def maybeToExceptT(err: T.Any, m: T.Any) -> T.Any:  #100 (line in Coconut source)
+@_coconut_tco  #113 (line in Coconut source)
+def maybeToExceptT(err: T.Any, m: T.Any) -> T.Any:  #113 (line in Coconut source)
     """
     maybeToExceptT :: Functor m => e -> MaybeT m a -> ExceptT e m a
-    """  #103 (line in Coconut source)
-    from prelude.Control.Monad.Trans.Except import ExceptT  #104 (line in Coconut source)
-    return _coconut_tail_call_of(ExceptT)(fmap(lambda ma: Right(ma.x) if (isinstance)(ma, Just) else Left(err), runMaybeT(m)))  #105 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    from prelude.Control.Monad.Trans.Except import ExceptT  #117 (line in Coconut source)
+    return _coconut_tail_call_of(ExceptT)(fmap(lambda ma: Right(ma.x) if (isinstance)(ma, Just) else Left(err), runMaybeT(m)))  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeToExceptT)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeToExceptT)  #113 (line in Coconut source)
 
 
-def exceptToMaybeT(m: T.Any) -> MaybeT:  #108 (line in Coconut source)
+def exceptToMaybeT(m: T.Any) -> MaybeT:  #121 (line in Coconut source)
     """
     exceptToMaybeT :: Functor m => ExceptT e m a -> MaybeT m a
-    """  #111 (line in Coconut source)
-    from prelude.Control.Monad.Trans.Except import runExceptT  #112 (line in Coconut source)
-    return MaybeT(fmap(lambda ea: Just(ea.x) if (isinstance)(ea, Right) else nothing, runExceptT(m)))  #113 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    from prelude.Control.Monad.Trans.Except import runExceptT  #125 (line in Coconut source)
+    return MaybeT(fmap(lambda ea: Just(ea.x) if (isinstance)(ea, Right) else nothing, runExceptT(m)))  #126 (line in Coconut source)
 
 
 # Lifting other operations (see Control.Monad.Signatures for their types):
 
 #: liftCallCC :: CallCC m a' b' -> CallCC (MaybeT m) a b
 #: -- where a' is what the inner monad returns for an a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exceptToMaybeT)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exceptToMaybeT)  #121 (line in Coconut source)
 
 
-liftCallCC = _coconut_partial(_lift_callCC, MaybeT)  #120 (line in Coconut source)
+liftCallCC = _coconut_partial(_lift_callCC, MaybeT)  #133 (line in Coconut source)
 
 #: liftCatch :: Catch e m a' -> Catch e (MaybeT m) a
-liftCatch = _coconut_partial(_lift_catch, MaybeT)  #123 (line in Coconut source)
+liftCatch = _coconut_partial(_lift_catch, MaybeT)  #136 (line in Coconut source)
 
 #: liftListen :: Monad m => Listen w m a' -> Listen w (MaybeT m) a
-liftListen = _coconut_partial(_lift_listen, MaybeT)  #126 (line in Coconut source)
+liftListen = _coconut_partial(_lift_listen, MaybeT)  #139 (line in Coconut source)
 
 #: liftPass :: Monad m => Pass w m a' -> Pass w (MaybeT m) a
-liftPass = _coconut_partial(_lift_pass, MaybeT)  #129 (line in Coconut source)
+liftPass = _coconut_partial(_lift_pass, MaybeT)  #142 (line in Coconut source)
 
 
-__all__ = [  #132 (line in Coconut source)
-    "MaybeT",  #133 (line in Coconut source)
-    "asMaybeT",  #134 (line in Coconut source)
-    "runMaybeT",  #135 (line in Coconut source)
-    "hoistMaybe",  #136 (line in Coconut source)
-    "mapMaybeT",  #137 (line in Coconut source)
-    "maybeToExceptT",  #138 (line in Coconut source)
-    "exceptToMaybeT",  #139 (line in Coconut source)
-    "liftCallCC",  #140 (line in Coconut source)
-    "liftCatch",  #141 (line in Coconut source)
-    "liftListen",  #142 (line in Coconut source)
-    "liftPass"]  #143 (line in Coconut source)
+__all__ = [  #145 (line in Coconut source)
+    "MaybeT",  #146 (line in Coconut source)
+    "asMaybeT",  #147 (line in Coconut source)
+    "runMaybeT",  #148 (line in Coconut source)
+    "hoistMaybe",  #149 (line in Coconut source)
+    "mapMaybeT",  #150 (line in Coconut source)
+    "maybeToExceptT",  #151 (line in Coconut source)
+    "exceptToMaybeT",  #152 (line in Coconut source)
+    "liftCallCC",  #153 (line in Coconut source)
+    "liftCatch",  #154 (line in Coconut source)
+    "liftListen",  #155 (line in Coconut source)
+    "liftPass"]  #156 (line in Coconut source)

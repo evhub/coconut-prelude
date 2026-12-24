@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9a0aa82b
+# __coconut_hash__ = 0x45c2b006
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../../prelude-source/Graphics/Vty/Platform/Unix/Input/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))))
     _coconut_pop_path = False
@@ -112,236 +112,249 @@ from prelude.Graphics.Vty.Input.Events import Event  #18 (line in Coconut source
 from prelude.Graphics.Vty.Input.Events import InputEvent  #18 (line in Coconut source)
 from prelude.Graphics.Vty.Input.Events import InternalEvent  #18 (line in Coconut source)
 from prelude.Graphics.Vty.Input.Events import ResumeAfterInterrupt  #18 (line in Coconut source)
-from prelude.Graphics.Vty.Platform.Unix.Input.Classify import Classifying  #19 (line in Coconut source)
-from prelude.Graphics.Vty.Platform.Unix.Input.Classify import classify  #19 (line in Coconut source)
-from prelude.Graphics.Vty.Platform.Unix.Input.Classify import classifyBlock  #19 (line in Coconut source)
-from prelude.Graphics.Vty.Platform.Unix.Input.Classify import nothingRead  #19 (line in Coconut source)
-from prelude.Graphics.Vty.Platform.Unix.Input.Terminfo import classifyMapForTerm  #20 (line in Coconut source)
-from prelude.Graphics.Vty.Platform.Unix.Settings import UnixSettings  #21 (line in Coconut source)
-from prelude.System.Console.Terminfo.Base import setupTerm  #22 (line in Coconut source)
+from prelude.Graphics.Vty.Platform.Unix.Input.Classify import Classifying  #25 (line in Coconut source)
+from prelude.Graphics.Vty.Platform.Unix.Input.Classify import classify  #25 (line in Coconut source)
+from prelude.Graphics.Vty.Platform.Unix.Input.Classify import classifyBlock  #25 (line in Coconut source)
+from prelude.Graphics.Vty.Platform.Unix.Input.Classify import nothingRead  #25 (line in Coconut source)
+from prelude.Graphics.Vty.Platform.Unix.Input.Terminfo import classifyMapForTerm  #31 (line in Coconut source)
+from prelude.Graphics.Vty.Platform.Unix.Settings import UnixSettings  #32 (line in Coconut source)
+from prelude.System.Console.Terminfo.Base import setupTerm  #33 (line in Coconut source)
 
-try:  #24 (line in Coconut source)
-    import termios as _termios  #25 (line in Coconut source)
-except ImportError:  #26 (line in Coconut source)
-    _termios = T.cast(T.Any, None)  # (there isn't one on Windows)  #27 (line in Coconut source)
+try:  #35 (line in Coconut source)
+    import termios as _termios  #36 (line in Coconut source)
+except ImportError:  #37 (line in Coconut source)
+    _termios = T.cast(T.Any, None)  # (there isn't one on Windows)  #38 (line in Coconut source)
 
 
-@_coconut_tco  #30 (line in Coconut source)
-def attributeControl(fd: int) -> IO[(_coconut.typing.Tuple[IO[Unit], IO[Unit]])]:  #30 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def attributeControl(fd: int) -> IO[(_coconut.typing.Tuple[IO[Unit], IO[Unit]])]:  #41 (line in Coconut source)
     """
     attributeControl :: Fd -> IO (IO (), IO ())
     -- to read each key as it's pressed, without it being shown; and to go
     --  back to how it was
-    """  #35 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _attribute_control(fd))  #36 (line in Coconut source)
+    """  #46 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _attribute_control(fd))  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(attributeControl)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(attributeControl)  #41 (line in Coconut source)
 
 
-def _attribute_control(fd: int) -> (_coconut.typing.Tuple[IO[Unit], IO[Unit]]):  #39 (line in Coconut source)
-    before = _termios.tcgetattr(fd)  #40 (line in Coconut source)
-    iflag, oflag, cflag, lflag, ispeed, ospeed, chars = before  #41 (line in Coconut source)
-    raw = [  #42 (line in Coconut source)
-        iflag & ~_termios.IXON | _termios.ICRNL,  #43 (line in Coconut source)
-        oflag,  #44 (line in Coconut source)
-        cflag,  #45 (line in Coconut source)
-        lflag & ~(_termios.ISIG | _termios.ECHO | _termios.ICANON | _termios.IEXTEN),  #46 (line in Coconut source)
-        ispeed,  #47 (line in Coconut source)
-        ospeed,  #48 (line in Coconut source)
-        [1 if n == _termios.VMIN else 0 if n == _termios.VTIME else c for n, c in enumerate(chars)]]  #49 (line in Coconut source)
-    return _setting(fd, raw), _setting(fd, before)  #51 (line in Coconut source)
+def _attribute_control(fd: int) -> (_coconut.typing.Tuple[IO[Unit], IO[Unit]]):  #50 (line in Coconut source)
+    before = _termios.tcgetattr(fd)  #51 (line in Coconut source)
+    iflag, oflag, cflag, lflag, ispeed, ospeed, chars = before  #52 (line in Coconut source)
+    raw = [  #53 (line in Coconut source)
+        iflag & ~_termios.IXON | _termios.ICRNL,  #54 (line in Coconut source)
+        oflag,  #55 (line in Coconut source)
+        cflag,  #56 (line in Coconut source)
+        lflag & ~(_termios.ISIG | _termios.ECHO | _termios.ICANON | _termios.IEXTEN),  #57 (line in Coconut source)
+        ispeed,  #58 (line in Coconut source)
+        ospeed, [  #59 (line in Coconut source)
+            1 if n == _termios.VMIN else 0 if n == _termios.VTIME else c  #61 (line in Coconut source)
+            for n, c in enumerate(chars)]]  #62 (line in Coconut source)
+    return _setting(fd, raw), _setting(fd, before)  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attribute_control)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attribute_control)  #50 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def _setting(fd: int, attributes: T.Any) -> IO[Unit]:  #54 (line in Coconut source)
-    return _coconut_tail_call_of(IO(lambda: _termios.tcsetattr(fd, _termios.TCSANOW, attributes)).__fmap__)(const(()))  #55 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def _setting(fd: int, attributes: T.Any) -> IO[Unit]:  #68 (line in Coconut source)
+    return _coconut_tail_call_of(IO(lambda: _termios.tcsetattr(fd, _termios.TCSANOW, attributes)).__fmap__)(const(()))  #69 (line in Coconut source)
 
 
 # Signals only write a byte to a pipe, which the thread that reads the
 #  terminal waits for too, since a handler can interrupt anything.
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_setting)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_setting)  #68 (line in Coconut source)
 
 
-_resized = b"r"  #61 (line in Coconut source)
-_finished = b"q"  #62 (line in Coconut source)
+_resized = b"r"  #75 (line in Coconut source)
+_finished = b"q"  #76 (line in Coconut source)
 
 
-def _handle_signals(tell: _coconut.typing.Callable[[bytes], T.Any]) -> _coconut.typing.Callable[[], T.Any]:  #65 (line in Coconut source)
-    """Says when the window changes and when the program is resumed, until what this gives is called."""  #66 (line in Coconut source)
+def _handle_signals(tell: _coconut.typing.Callable[[bytes], T.Any]) -> _coconut.typing.Callable[[], T.Any]:  #79 (line in Coconut source)
+    """Says when the window changes and when the program is resumed, until what this gives is called."""  #80 (line in Coconut source)
 # (Python only lets the main thread have handlers)
-    signals = [  #68 (line in Coconut source)
-        s for s in (getattr(_signal, "SIGWINCH", None), getattr(_signal, "SIGCONT", None)) if s is not None  #69 (line in Coconut source)
-        ] if _threading.current_thread() is _threading.main_thread() else []  #70 (line in Coconut source)
-    before = [(s, _signal.signal(s, lambda _signum, _frame: tell(_resized))) for s in signals]  #71 (line in Coconut source)
-    return lambda: consume((_signal.signal(s, handler or _signal.SIG_DFL) for s, handler in before))  #72 (line in Coconut source)
+    signals = [  #82 (line in Coconut source)
+        s  #83 (line in Coconut source)
+        for s in (getattr(_signal, "SIGWINCH", None), getattr(_signal, "SIGCONT", None))  #84 (line in Coconut source)
+        if s is not None  #85 (line in Coconut source)
+        ] if _threading.current_thread() is _threading.main_thread() else []  #86 (line in Coconut source)
+    before = [  #87 (line in Coconut source)
+        (s, _signal.signal(s, lambda _signum, _frame: tell(_resized))) for s in signals]  #88 (line in Coconut source)
+    return lambda: consume(  #90 (line in Coconut source)
+        (_signal.signal(s, handler or _signal.SIG_DFL) for s, handler in before))  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_handle_signals)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_handle_signals)  #79 (line in Coconut source)
 
 
-def _read_events(  #75 (line in Coconut source)
-    fd: int, told: int, classifier: T.Any, set_attributes: IO[Unit], emit: _coconut.typing.Callable[[InternalEvent], None], log: _coconut.typing.Callable[[str], None]  #76 (line in Coconut source)
-    ) -> None:  #77 (line in Coconut source)
-    """Reads until it's told to stop, or there's nothing more to read."""  #78 (line in Coconut source)
+def _read_events(  #95 (line in Coconut source)
+    fd: int,  #96 (line in Coconut source)
+    told: int,  #97 (line in Coconut source)
+    classifier: T.Any,  #98 (line in Coconut source)
+    set_attributes: IO[Unit],  #99 (line in Coconut source)
+    emit: _coconut.typing.Callable[[InternalEvent], None],  #100 (line in Coconut source)
+    log: _coconut.typing.Callable[[str], None]  #101 (line in Coconut source)
+    ) -> None:  #102 (line in Coconut source)
+    """Reads until it's told to stop, or there's nothing more to read."""  #103 (line in Coconut source)
 
-    def handle(event: Event) -> None:  #80 (line in Coconut source)
-        log(f"parsed event: {event!r}")  #81 (line in Coconut source)
-        emit(InputEvent(event))  #82 (line in Coconut source)
+    def handle(event: Event) -> None:  #105 (line in Coconut source)
+        log(f"parsed event: {event!r}")  #106 (line in Coconut source)
+        emit(InputEvent(event))  #107 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(handle, None, lambda: {"Event": lambda: Event})  #80 (line in Coconut source)
-
-
-    @_coconut_tco  #84 (line in Coconut source)
-    def go(before: Classifying) -> None:  #84 (line in Coconut source)
-        while True:  #84 (line in Coconut source)
-            ready, _, _ = _select.select([fd, told], [], [])  #85 (line in Coconut source)
-            signals = _os.read(told, 1024) if told in ready else b""  #86 (line in Coconut source)
-            if _finished in signals:  #87 (line in Coconut source)
-                return  #88 (line in Coconut source)
-            if signals:  #89 (line in Coconut source)
-                unIO(set_attributes)  #90 (line in Coconut source)
-                emit(ResumeAfterInterrupt())  #91 (line in Coconut source)
-            block = _os.read(fd, 1024) if fd in ready else b""  #92 (line in Coconut source)
-            if fd in ready and not block:  #93 (line in Coconut source)
-                return  #94 (line in Coconut source)
-            if block:  #95 (line in Coconut source)
-                log(f"input bytes: {block!r}")  #96 (line in Coconut source)
-            events, after = classifyBlock(classifier, before, block)  #97 (line in Coconut source)
-            consume(map(handle, events))  #98 (line in Coconut source)
-            try:  #99 (line in Coconut source)
-                _coconut_tre_check_0 = go is _coconut_recursive_func_0  #99 (line in Coconut source)
-            except _coconut.NameError:  #99 (line in Coconut source)
-                _coconut_tre_check_0 = False  #99 (line in Coconut source)
-            if _coconut_tre_check_0:  #99 (line in Coconut source)
-                (before,) = (after,)  #99 (line in Coconut source)
-                continue  #99 (line in Coconut source)
-            else:  #99 (line in Coconut source)
-                return _coconut_tail_call_of(go)(after)  #99 (line in Coconut source)
-            return None  #84 (line in Coconut source)
-
-    _coconut_recursive_func_0 = go  #84 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"Classifying": lambda: Classifying})  #84 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(handle, None, lambda: {"Event": lambda: Event})  #105 (line in Coconut source)
 
 
-    go(nothingRead)  #101 (line in Coconut source)
+    @_coconut_tco  #109 (line in Coconut source)
+    def go(before: Classifying) -> None:  #109 (line in Coconut source)
+        while True:  #109 (line in Coconut source)
+            ready, _, _ = _select.select([fd, told], [], [])  #110 (line in Coconut source)
+            signals = _os.read(told, 1024) if told in ready else b""  #111 (line in Coconut source)
+            if _finished in signals:  #112 (line in Coconut source)
+                return  #113 (line in Coconut source)
+            if signals:  #114 (line in Coconut source)
+                unIO(set_attributes)  #115 (line in Coconut source)
+                emit(ResumeAfterInterrupt())  #116 (line in Coconut source)
+            block = _os.read(fd, 1024) if fd in ready else b""  #117 (line in Coconut source)
+            if fd in ready and not block:  #118 (line in Coconut source)
+                return  #119 (line in Coconut source)
+            if block:  #120 (line in Coconut source)
+                log(f"input bytes: {block!r}")  #121 (line in Coconut source)
+            events, after = classifyBlock(classifier, before, block)  #122 (line in Coconut source)
+            consume(map(handle, events))  #123 (line in Coconut source)
+            try:  #124 (line in Coconut source)
+                _coconut_tre_check_0 = go is _coconut_recursive_func_0  #124 (line in Coconut source)
+            except _coconut.NameError:  #124 (line in Coconut source)
+                _coconut_tre_check_0 = False  #124 (line in Coconut source)
+            if _coconut_tre_check_0:  #124 (line in Coconut source)
+                (before,) = (after,)  #124 (line in Coconut source)
+                continue  #124 (line in Coconut source)
+            else:  #124 (line in Coconut source)
+                return _coconut_tail_call_of(go)(after)  #124 (line in Coconut source)
+            return None  #109 (line in Coconut source)
+
+    _coconut_recursive_func_0 = go  #109 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"Classifying": lambda: Classifying})  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_events)  #75 (line in Coconut source)
+    go(nothingRead)  #126 (line in Coconut source)
 
 
-def _logger(config: VtyUserConfig) -> _coconut.typing.Callable[[str], None]:  #104 (line in Coconut source)
-    _coconut_case_match_to_0 = config.configDebugLog  #105 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #106 (line in Coconut source)
-    if TYPE_CHECKING:  #106 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #106 (line in Coconut source)
-        _coconut_match_set_name_path = _coconut_sentinel  #106 (line in Coconut source)
-        path = _coconut_sentinel  #106 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #106 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #106 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #106 (line in Coconut source)
-            _coconut_match_set_name_path = _coconut_match_temp_0[0]  #106 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #106 (line in Coconut source)
-    if _coconut_case_match_check_0:  #106 (line in Coconut source)
-        path = _coconut_match_set_name_path  #106 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #106 (line in Coconut source)
-        return lambda message: _append(path, message + "\n")  #107 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #108 (line in Coconut source)
-        if TYPE_CHECKING:  #108 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #108 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #108 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #108 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #108 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #108 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #108 (line in Coconut source)
-            return const(None)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_events)  #95 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #105 (line in Coconut source)
-        if TYPE_CHECKING:  #105 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #105 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #105 (line in Coconut source)
-                _coconut.match_already_handled()  #105 (line in Coconut source)
-            else:  #105 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #105 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #105 (line in Coconut source)
-            try: assert not _coconut.isinstance(config.configDebugLog, (_coconut.unhandled_data_type(Just, 1)[0] or Just, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing))  #105 (line in Coconut source)
-            finally: pass  #105 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_logger)  #104 (line in Coconut source)
-
-
-def _append(path: str, message: str) -> None:  #112 (line in Coconut source)
-    with open(path, "a", encoding="utf-8") as file:  #113 (line in Coconut source)
-        file.write(message)  #114 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_append)  #112 (line in Coconut source)
-
-
-@_coconut_tco  #117 (line in Coconut source)
-def buildInput(config: VtyUserConfig, settings: UnixSettings) -> IO[Input]:  #117 (line in Coconut source)
-    """buildInput :: VtyUserConfig -> UnixSettings -> IO Input"""  #118 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _build_input(config, settings))  #119 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildInput)  #117 (line in Coconut source)
+def _logger(config: VtyUserConfig) -> _coconut.typing.Callable[[str], None]:  #129 (line in Coconut source)
+    _coconut_case_match_to_0 = config.configDebugLog  #130 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #131 (line in Coconut source)
+    if TYPE_CHECKING:  #131 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #131 (line in Coconut source)
+        _coconut_match_set_name_path = _coconut_sentinel  #131 (line in Coconut source)
+        path = _coconut_sentinel  #131 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #131 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #131 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #131 (line in Coconut source)
+            _coconut_match_set_name_path = _coconut_match_temp_0[0]  #131 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #131 (line in Coconut source)
+    if _coconut_case_match_check_0:  #131 (line in Coconut source)
+        path = _coconut_match_set_name_path  #131 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #131 (line in Coconut source)
+        return lambda message: _append(path, message + "\n")  #132 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #133 (line in Coconut source)
+        if TYPE_CHECKING:  #133 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #133 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #133 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #133 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #133 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #133 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #133 (line in Coconut source)
+            return const(None)  #134 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
-def _build_input(config: VtyUserConfig, settings: UnixSettings) -> Input:  #122 (line in Coconut source)
-    name = settings.settingTermName  #123 (line in Coconut source)
-    own = [(sent, event) for term, sent, event in config.configInputMap if term in (Nothing(), Just(name))]  #124 (line in Coconut source)
-    table: ClassifyMap = [*classifyMapForTerm(name, unIO(setupTerm(name))), *own]  #125 (line in Coconut source)
-    fd = settings.settingInputFd  #126 (line in Coconut source)
-    set_attributes, restore = _attribute_control(fd)  #127 (line in Coconut source)
-    unIO(set_attributes)  #128 (line in Coconut source)
-    channel = unIO(newTChanIO)  #129 (line in Coconut source)
-    told, telling = _os.pipe()  #130 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #130 (line in Coconut source)
+        if TYPE_CHECKING:  #130 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #130 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #130 (line in Coconut source)
+                _coconut.match_already_handled()  #130 (line in Coconut source)
+            else:  #130 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #130 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #130 (line in Coconut source)
+            try: assert not _coconut.isinstance(config.configDebugLog, (_coconut.unhandled_data_type(Just, 1)[0] or Just, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing))  #130 (line in Coconut source)
+            finally: pass  #130 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_logger)  #129 (line in Coconut source)
+
+
+def _append(path: str, message: str) -> None:  #137 (line in Coconut source)
+    with open(path, "a", encoding="utf-8") as file:  #138 (line in Coconut source)
+        file.write(message)  #139 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_append)  #137 (line in Coconut source)
+
+
+@_coconut_tco  #142 (line in Coconut source)
+def buildInput(config: VtyUserConfig, settings: UnixSettings) -> IO[Input]:  #142 (line in Coconut source)
+    """buildInput :: VtyUserConfig -> UnixSettings -> IO Input"""  #143 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _build_input(config, settings))  #144 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildInput)  #142 (line in Coconut source)
+
+
+@_coconut_tco  #147 (line in Coconut source)
+def _build_input(config: VtyUserConfig, settings: UnixSettings) -> Input:  #147 (line in Coconut source)
+    name = settings.settingTermName  #148 (line in Coconut source)
+    own = [  #149 (line in Coconut source)
+        (sent, event)  #150 (line in Coconut source)
+        for term, sent, event in config.configInputMap  #151 (line in Coconut source)
+        if term in (Nothing(), Just(name))]  #152 (line in Coconut source)
+    table: ClassifyMap = [*classifyMapForTerm(name, unIO(setupTerm(name))), *own]  #154 (line in Coconut source)
+    fd = settings.settingInputFd  #155 (line in Coconut source)
+    set_attributes, restore = _attribute_control(fd)  #156 (line in Coconut source)
+    unIO(set_attributes)  #157 (line in Coconut source)
+    channel = unIO(newTChanIO)  #158 (line in Coconut source)
+    told, telling = _os.pipe()  #159 (line in Coconut source)
 # (the pipe filling up only means that there's enough in it)
-    _os.set_blocking(telling, False)  #132 (line in Coconut source)
-    tell = lambda signal: safe_call(_os.write, telling, signal)  #133 (line in Coconut source)
-    stop_signals = _handle_signals(tell)  #134 (line in Coconut source)
-    log = _logger(config)  #135 (line in Coconut source)
-    thread = _threading.Thread(  #136 (line in Coconut source)
-        target=_read_events,  #137 (line in Coconut source)
-        args=(  #138 (line in Coconut source)
-            fd,  #139 (line in Coconut source)
-            told,  #140 (line in Coconut source)
-            classify(table),  #141 (line in Coconut source)
-            set_attributes,  #142 (line in Coconut source)
-            lambda event: consume([unIO(atomically(writeTChan(channel, event))),]),  #143 (line in Coconut source)
-            log),  #144 (line in Coconut source)
-        daemon=True)  #146 (line in Coconut source)
-    thread.start()  #148 (line in Coconut source)
+    _os.set_blocking(telling, False)  #161 (line in Coconut source)
+    tell = lambda signal: safe_call(_os.write, telling, signal)  #162 (line in Coconut source)
+    stop_signals = _handle_signals(tell)  #163 (line in Coconut source)
+    log = _logger(config)  #164 (line in Coconut source)
+    thread = _threading.Thread(  #165 (line in Coconut source)
+        target=_read_events,  #166 (line in Coconut source)
+        args=(  #167 (line in Coconut source)
+            fd,  #168 (line in Coconut source)
+            told,  #169 (line in Coconut source)
+            classify(table),  #170 (line in Coconut source)
+            set_attributes,  #171 (line in Coconut source)
+            lambda event: consume([unIO(atomically(writeTChan(channel, event))),]),  #172 (line in Coconut source)
+            log),  #173 (line in Coconut source)
+        daemon=True)  #175 (line in Coconut source)
+    thread.start()  #177 (line in Coconut source)
 
-    def shut_down() -> Unit:  #150 (line in Coconut source)
-        stop_signals()  #151 (line in Coconut source)
-        tell(_finished)  #152 (line in Coconut source)
-        thread.join()  #153 (line in Coconut source)
-        _os.close(telling)  #154 (line in Coconut source)
-        _os.close(told)  #155 (line in Coconut source)
-        unIO(restore)  #156 (line in Coconut source)
-        return ()  #157 (line in Coconut source)
+    def shut_down() -> Unit:  #179 (line in Coconut source)
+        stop_signals()  #180 (line in Coconut source)
+        tell(_finished)  #181 (line in Coconut source)
+        thread.join()  #182 (line in Coconut source)
+        _os.close(telling)  #183 (line in Coconut source)
+        _os.close(told)  #184 (line in Coconut source)
+        unIO(restore)  #185 (line in Coconut source)
+        return ()  #186 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(shut_down, None, lambda: {"Unit": lambda: Unit})  #150 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(Input)(  #159 (line in Coconut source)
-        eventChannel=channel,  #160 (line in Coconut source)
-        shutdownInput=IO(shut_down),  #161 (line in Coconut source)
-        restoreInputState=restore,  #162 (line in Coconut source)
-        inputLogMsg=lambda message: IO(lambda: log(message)).__fmap__(const(())))  #163 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(shut_down, None, lambda: {"Unit": lambda: Unit})  #179 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_build_input)  #122 (line in Coconut source)
+    return _coconut_tail_call_of(Input)(  #188 (line in Coconut source)
+        eventChannel=channel,  #189 (line in Coconut source)
+        shutdownInput=IO(shut_down),  #190 (line in Coconut source)
+        restoreInputState=restore,  #191 (line in Coconut source)
+        inputLogMsg=lambda message: IO(lambda: log(message)).__fmap__(const(())))  #192 (line in Coconut source)
 
 
-__all__ = [  #167 (line in Coconut source)
-    "attributeControl",  #168 (line in Coconut source)
-    "buildInput"]  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_build_input)  #147 (line in Coconut source)
+
+
+__all__ = [  #196 (line in Coconut source)
+    "attributeControl",  #197 (line in Coconut source)
+    "buildInput"]  #198 (line in Coconut source)

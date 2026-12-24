@@ -14,7 +14,10 @@ from prelude.base.io import IO
 from prelude.base.masking import _masked
 from prelude.Control.Exception import bracket
 from prelude.Network.WebSockets.Client import ClientApp, _connect, runClientWithStream
-from prelude.Network.WebSockets.Connection.Options import ConnectionOptions, defaultConnectionOptions
+from prelude.Network.WebSockets.Connection.Options import (
+    ConnectionOptions,
+    defaultConnectionOptions,
+)
 from prelude.Network.WebSockets.Http import Headers
 from prelude.Network.WebSockets.Stream import Stream, close, makeSocketStream
 import prelude.base.http1 as _H
@@ -49,7 +52,9 @@ class _Shared:
 
         return _masked(locked)
 
-    def recv_into(self, buffer: T.Any) -> int = self._in_turn(() => self._sock.recv_into(buffer))
+    def recv_into(self, buffer: T.Any) -> int = self._in_turn(
+        () => self._sock.recv_into(buffer)
+    )
 
     def send(self, data: T.Any) -> int = self._in_turn(() => self._sock.send(data))
 
@@ -64,7 +69,12 @@ def runSecureClient[A](host: str, port: int, path: str, app: ClientApp[A]) -> IO
 
 
 def runSecureClientWith[A](
-    host: str, port: int, path: str, options: ConnectionOptions, headers: Headers, app: ClientApp[A]
+    host: str,
+    port: int,
+    path: str,
+    options: ConnectionOptions,
+    headers: Headers,
+    app: ClientApp[A],
 ) -> IO[A] =
     """
     runSecureClientWith :: MonadIO m => HostName -> PortNumber -> Path -> ConnectionOptions -> Headers -> ClientApp a -> m a
@@ -88,15 +98,29 @@ def runSecureClientWithConfig[A](
         IO(() => _secure_stream(host, port, config, options)),
         close,
         stream => (
-            runClientWithStream(stream, host if port == 443 else f"{host}:{port}", path or "/", options, headers, app)
+            runClientWithStream(
+                stream,
+                host if port == 443 else f"{host}:{port}",
+                path or "/",
+                options,
+                headers,
+                app,
+            )
         ),
     )
 
 
-def _secure_stream(host: str, port: int, config: Config, options: ConnectionOptions) -> Stream:
+def _secure_stream(
+    host: str,
+    port: int,
+    config: Config,
+    options: ConnectionOptions,
+) -> Stream:
     sock = _connect(host, port, options.connectionTimeout)
     try:
-        secure = config.tlsContext().wrap_socket(sock, server_hostname=host, do_handshake_on_connect=False)
+        secure = config.tlsContext().wrap_socket(
+            sock, server_hostname=host, do_handshake_on_connect=False
+        )
         connection = _H.Connection(secure)
         connection.set_timeout(options.connectionTimeout)
         connection.handshake()

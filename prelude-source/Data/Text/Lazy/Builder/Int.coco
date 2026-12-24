@@ -18,7 +18,11 @@ def hexadecimal(n: int) -> Builder =
     hexadecimal :: Integral a => a -> Builder
     -- in lowercase; n can't be negative
     """
-    Builder(f"{n:x}") if n >= 0 else error("Data.Text.Lazy.Builder.Int.hexadecimal: applied to negative number")
+    (
+        Builder(f"{n:x}")
+        if n >= 0
+        else error("Data.Text.Lazy.Builder.Int.hexadecimal: applied to negative number")
+    )
 
 
 __all__ = [

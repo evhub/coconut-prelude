@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x49670150
+# __coconut_hash__ = 0x4a100e39
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Names.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -147,275 +147,281 @@ class Name(_coconut.typing.NamedTuple("Name", [("parts", 'T.Tuple[T.Any, ...]')]
 
 
     def __repr__(self) -> str:  #31 (line in Coconut source)
-        return " .> ".join(map(repr, self.parts)) if len(self.parts) > 1 else f"Name({self.parts!r})"  #31 (line in Coconut source)
+        return (" .> ".join(map(repr, self.parts))  #32 (line in Coconut source)
+            if len(self.parts) > 1  #33 (line in Coconut source)
+            else f"Name({self.parts!r})")  #34 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('parts',))  #31 (line in Coconut source)
 
-if TYPE_CHECKING:  #34 (line in Coconut source)
-    def toName(x: T.Any) -> Name:  #34 (line in Coconut source)
+if TYPE_CHECKING:  #38 (line in Coconut source)
+    def toName(x: T.Any) -> Name:  #38 (line in Coconut source)
         """
     toName :: IsName a => a -> Name
-    """  #34 (line in Coconut source)
+    """  #38 (line in Coconut source)
 
-        if _coconut.isinstance(x, Name):  #39 (line in Coconut source)
-            name = x  #39 (line in Coconut source)
-            return name  #39 (line in Coconut source)
-        return Name((x,))  #40 (line in Coconut source)
-
-
+        if _coconut.isinstance(x, Name):  #43 (line in Coconut source)
+            name = x  #43 (line in Coconut source)
+            return name  #43 (line in Coconut source)
+        return Name((x,))  #44 (line in Coconut source)
 
 
-else:  #34 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'Name'})  #34 (line in Coconut source)
-    def toName(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #34 (line in Coconut source)
+
+
+else:  #38 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'Name'})  #38 (line in Coconut source)
+    def toName(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #38 (line in Coconut source)
         """
     toName :: IsName a => a -> Name
-    """  #34 (line in Coconut source)
+    """  #38 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #34 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #34 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #38 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #38 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #34 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #34 (line in Coconut source)
-        if not _coconut_match_check_0:  #39 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #39 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)):  #39 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #39 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Name):  #39 (line in Coconut source)
-                    _coconut_match_set_name_name = _coconut_match_temp_0  #39 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #39 (line in Coconut source)
-                        _coconut_match_check_0 = True  #39 (line in Coconut source)
-            if _coconut_match_check_0:  #39 (line in Coconut source)
-                name = _coconut_match_set_name_name  #39 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #38 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #38 (line in Coconut source)
+        if not _coconut_match_check_0:  #43 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #43 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)):  #43 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #43 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Name):  #43 (line in Coconut source)
+                    _coconut_match_set_name_name = _coconut_match_temp_0  #43 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #43 (line in Coconut source)
+                        _coconut_match_check_0 = True  #43 (line in Coconut source)
+            if _coconut_match_check_0:  #43 (line in Coconut source)
+                name = _coconut_match_set_name_name  #43 (line in Coconut source)
 
-                return name  #39 (line in Coconut source)
+                return name  #43 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #40 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #40 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #40 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #40 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_1  #40 (line in Coconut source)
-                if not _coconut_match_kwargs:  #40 (line in Coconut source)
-                    _coconut_match_check_0 = True  #40 (line in Coconut source)
-            if _coconut_match_check_0:  #40 (line in Coconut source)
-                x = _coconut_match_set_name_x  #40 (line in Coconut source)
+        if not _coconut_match_check_0:  #44 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #44 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #44 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #44 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_1  #44 (line in Coconut source)
+                if not _coconut_match_kwargs:  #44 (line in Coconut source)
+                    _coconut_match_check_0 = True  #44 (line in Coconut source)
+            if _coconut_match_check_0:  #44 (line in Coconut source)
+                x = _coconut_match_set_name_x  #44 (line in Coconut source)
 
-                return Name((x,))  #40 (line in Coconut source)
-
-
-
-
-
-        if _coconut_match_check_0 is False:  #34 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def toName:', _coconut_match_args, _coconut_match_kwargs)  #34 (line in Coconut source)
+                return Name((x,))  #44 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def _coconut_op_U2e_U3e(x: T.Any, y: T.Any) -> Name:  #47 (line in Coconut source)
+
+        if _coconut_match_check_0 is False:  #38 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def toName:', _coconut_match_args, _coconut_match_kwargs)  #38 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #51 (line in Coconut source)
+def _coconut_op_U2e_U3e(x: T.Any, y: T.Any) -> Name:  #51 (line in Coconut source)
     """
     (.>) :: (IsName a1, IsName a2) => a1 -> a2 -> Name
     -- the name y, inside of x
-    """  #51 (line in Coconut source)
-    return _coconut_tail_call_of(toName(x).__mappend__)(toName(y))  #52 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    return _coconut_tail_call_of(toName(x).__mappend__)(toName(y))  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U3e)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U3e)  #51 (line in Coconut source)
 
 
-@_coconut_tco  #55 (line in Coconut source)
-def _coconut_op_U2e_U3e_U3e(name: T.Any, x: T.Any) -> T.Any:  #55 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def _coconut_op_U2e_U3e_U3e(name: T.Any, x: T.Any) -> T.Any:  #59 (line in Coconut source)
     """
     (.>>) :: (Qualifiable q, IsName a) => a -> q -> q
     -- puts everything that has a name in x inside of another one
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call_of(_qualify)(toName(name), x)  #60 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call_of(_qualify)(toName(name), x)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U3e_U3e)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U3e_U3e)  #59 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #63 (line in Coconut source)
-    @_coconut_tco  #63 (line in Coconut source)
-    def _qualify(name: Name, x: T.Any) -> T.Any:  #63 (line in Coconut source)
+if TYPE_CHECKING:  #67 (line in Coconut source)
+    @_coconut_tco  #67 (line in Coconut source)
+    def _qualify(name: Name, x: T.Any) -> T.Any:  #67 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, TransInv, 'TransInv', 1)  # type: _coconut_matched_fields  #66 (line in Coconut source)
-        _coconut_case_item_0 = x  #65 (line in Coconut source)
-        if _coconut.bool():  #65 (line in Coconut source)
-            _coconut_case_x_0 = _coconut_sentinel  #65 (line in Coconut source)
-            return method(_coconut_case_x_0, "__qualify__")(name)  #65 (line in Coconut source)
-        if _coconut.isinstance(x, TransInv):  #66 (line in Coconut source)
-            _coconut_case_x_1 = _coconut.fields_of(TransInv)(x)[0]  #66 (line in Coconut source)
-            return TransInv(_qualify(name, _coconut_case_x_1))  #66 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Measured, _coconut.typing.cast(Measured, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #67 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_0):  #67 (line in Coconut source)
-            m = _coconut_sentinel  #67 (line in Coconut source)
-            return m.__fmap__(_coconut_partial(_qualify, name))  #67 (line in Coconut source)
-        _coconut_case_item_1 = x  #68 (line in Coconut source)
-        if _coconut.bool():  #68 (line in Coconut source)
-            _coconut_case_xs_0 = _coconut_sentinel  #68 (line in Coconut source)
-            return rebuild(_coconut_case_xs_0, (_qualify(name, x) for x in _coconut_case_xs_0))  #68 (line in Coconut source)
-        _coconut_case_item_2 = x  #69 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, TransInv, 'TransInv', 1)  # type: _coconut_matched_fields  #70 (line in Coconut source)
+        _coconut_case_item_0 = x  #69 (line in Coconut source)
         if _coconut.bool():  #69 (line in Coconut source)
-            _coconut_case_xs_1 = _coconut_sentinel  #69 (line in Coconut source)
-            return tuple((_qualify(name, x) for x in _coconut_case_xs_1))  #69 (line in Coconut source)
-        _coconut_case_instance_1 = _coconut.instance_of(T.Mapping, _coconut.typing.cast(T.Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #70 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_1):  #70 (line in Coconut source)
-            _coconut_case_xs_2 = _coconut_sentinel  #70 (line in Coconut source)
-            return rebuild(_coconut_case_xs_2, ((k, _qualify(name, x)) for k, x in _coconut_case_xs_2.items()))  #70 (line in Coconut source)
-        func = _coconut_sentinel  #71 (line in Coconut source)
-        if callable(func):  #71 (line in Coconut source)
-            return lambda x: _qualify(name, func(x))  #71 (line in Coconut source)
-        _coconut_case_x_2 = _coconut_sentinel  #72 (line in Coconut source)
-        return noInstance("Qualifiable", _coconut_case_x_2)  #72 (line in Coconut source)
+            _coconut_case_x_0 = _coconut_sentinel  #69 (line in Coconut source)
+            return method(_coconut_case_x_0, "__qualify__")(name)  #69 (line in Coconut source)
+        if _coconut.isinstance(x, TransInv):  #70 (line in Coconut source)
+            _coconut_case_x_1 = _coconut.fields_of(TransInv)(x)[0]  #70 (line in Coconut source)
+            return TransInv(_qualify(name, _coconut_case_x_1))  #70 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Measured, _coconut.typing.cast(Measured, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #71 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_0):  #71 (line in Coconut source)
+            m = _coconut_sentinel  #71 (line in Coconut source)
+            return m.__fmap__(_coconut_partial(_qualify, name))  #71 (line in Coconut source)
+        _coconut_case_item_1 = x  #72 (line in Coconut source)
+        if _coconut.bool():  #72 (line in Coconut source)
+            _coconut_case_xs_0 = _coconut_sentinel  #72 (line in Coconut source)
+            return rebuild(  #72 (line in Coconut source)
+                _coconut_case_xs_0, (_qualify(name, x) for x in _coconut_case_xs_0))  #73 (line in Coconut source)
+        _coconut_case_item_2 = x  #75 (line in Coconut source)
+        if _coconut.bool():  #75 (line in Coconut source)
+            _coconut_case_xs_1 = _coconut_sentinel  #75 (line in Coconut source)
+            return tuple((_qualify(name, x) for x in _coconut_case_xs_1))  #75 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(T.Mapping, _coconut.typing.cast(T.Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #76 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_1):  #77 (line in Coconut source)
+            _coconut_case_xs_2 = _coconut_sentinel  #76 (line in Coconut source)
+            return rebuild(  #76 (line in Coconut source)
+                _coconut_case_xs_2, ((k, _qualify(name, x)) for k, x in _coconut_case_xs_2.items()))  #77 (line in Coconut source)
+        func = _coconut_sentinel  #79 (line in Coconut source)
+        if callable(func):  #79 (line in Coconut source)
+            return lambda x: _qualify(name, func(x))  #79 (line in Coconut source)
+        _coconut_case_x_2 = _coconut_sentinel  #80 (line in Coconut source)
+        return noInstance("Qualifiable", _coconut_case_x_2)  #80 (line in Coconut source)
 
 
-else:  #63 (line in Coconut source)
-    @_coconut_tco  #63 (line in Coconut source)
-    @_coconut_match_params('0 name, x', {"name": 'Name', "x": 'T.Any', "return": 'T.Any'})  #64 (line in Coconut source)
-    def _qualify(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #63 (line in Coconut source)
+else:  #67 (line in Coconut source)
+    @_coconut_tco  #67 (line in Coconut source)
+    @_coconut_match_params('0 name, x', {"name": 'Name', "x": 'T.Any', "return": 'T.Any'})  #68 (line in Coconut source)
+    def _qualify(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #67 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #63 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #63 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #67 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #67 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #63 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #63 (line in Coconut source)
-        if not _coconut_match_check_1:  #65 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #65 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #65 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #65 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #65 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_temp_2  #65 (line in Coconut source)
-                if (defines)(_coconut_match_temp_3, "__qualify__"):  #65 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_3  #65 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #65 (line in Coconut source)
-                        _coconut_match_check_1 = True  #65 (line in Coconut source)
-            if _coconut_match_check_1:  #65 (line in Coconut source)
-                name = _coconut_match_set_name_name  #65 (line in Coconut source)
-                x = _coconut_match_set_name_x  #65 (line in Coconut source)
-
-                return _coconut_tail_call_of(method(x, "__qualify__"))(name)  #65 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #66 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #66 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("name" not in _coconut_match_kwargs):  #66 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_args[0]  #66 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1]  #66 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, TransInv):  #66 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, TransInv, 'TransInv', 1)  # type: _coconut_matched_fields  #66 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #66 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_5[0]  #66 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #66 (line in Coconut source)
-                            _coconut_match_check_1 = True  #66 (line in Coconut source)
-            if _coconut_match_check_1:  #66 (line in Coconut source)
-                name = _coconut_match_set_name_name  #66 (line in Coconut source)
-                x = _coconut_match_set_name_x  #66 (line in Coconut source)
-
-                return _coconut_tail_call_of(TransInv)(_qualify(name, x))  #66 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #67 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #67 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("m" in _coconut_match_kwargs)):  #67 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #67 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("m")  #67 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_temp_6  #67 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_7, Measured):  #67 (line in Coconut source)
-                    _coconut_match_set_name_m = _coconut_match_temp_7  #67 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #67 (line in Coconut source)
-                        _coconut_match_check_1 = True  #67 (line in Coconut source)
-            if _coconut_match_check_1:  #67 (line in Coconut source)
-                name = _coconut_match_set_name_name  #67 (line in Coconut source)
-                m = _coconut_match_set_name_m  #67 (line in Coconut source)
-
-                return _coconut_tail_call_of(m.__fmap__)(_coconut_partial(_qualify, name))  #67 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #68 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #68 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #68 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #68 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #68 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_temp_8  #68 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_9, (list, set, frozenset)):  #68 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_9  #68 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #68 (line in Coconut source)
-                        _coconut_match_check_1 = True  #68 (line in Coconut source)
-            if _coconut_match_check_1:  #68 (line in Coconut source)
-                name = _coconut_match_set_name_name  #68 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #68 (line in Coconut source)
-
-                return _coconut_tail_call_of(rebuild)(xs, (_qualify(name, x) for x in xs))  #68 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #67 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #67 (line in Coconut source)
         if not _coconut_match_check_1:  #69 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #69 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #69 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #69 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #69 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_temp_10  #69 (line in Coconut source)
-                if (_is_plain_tuple)(_coconut_match_temp_11):  #69 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_11  #69 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #69 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #69 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #69 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_temp_2  #69 (line in Coconut source)
+                if (defines)(_coconut_match_temp_3, "__qualify__"):  #69 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_3  #69 (line in Coconut source)
                     if not _coconut_match_kwargs:  #69 (line in Coconut source)
                         _coconut_match_check_1 = True  #69 (line in Coconut source)
             if _coconut_match_check_1:  #69 (line in Coconut source)
                 name = _coconut_match_set_name_name  #69 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #69 (line in Coconut source)
+                x = _coconut_match_set_name_x  #69 (line in Coconut source)
 
-                return tuple((_qualify(name, x) for x in xs))  #69 (line in Coconut source)
+                return _coconut_tail_call_of(method(x, "__qualify__"))(name)  #69 (line in Coconut source)
 
         if not _coconut_match_check_1:  #70 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #70 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #70 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #70 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #70 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_temp_12  #70 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_13, T.Mapping):  #70 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_13  #70 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #70 (line in Coconut source)
-                        _coconut_match_check_1 = True  #70 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #70 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("name" not in _coconut_match_kwargs):  #70 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_args[0]  #70 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1]  #70 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, TransInv):  #70 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, TransInv, 'TransInv', 1)  # type: _coconut_matched_fields  #70 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #70 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_5[0]  #70 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #70 (line in Coconut source)
+                            _coconut_match_check_1 = True  #70 (line in Coconut source)
             if _coconut_match_check_1:  #70 (line in Coconut source)
                 name = _coconut_match_set_name_name  #70 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #70 (line in Coconut source)
+                x = _coconut_match_set_name_x  #70 (line in Coconut source)
 
-                return _coconut_tail_call_of(rebuild)(xs, ((k, _qualify(name, x)) for k, x in xs.items()))  #70 (line in Coconut source)
+                return _coconut_tail_call_of(TransInv)(_qualify(name, x))  #70 (line in Coconut source)
 
         if not _coconut_match_check_1:  #71 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #71 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #71 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #71 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #71 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_temp_14  #71 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_temp_15  #71 (line in Coconut source)
-                if not _coconut_match_kwargs:  #71 (line in Coconut source)
-                    _coconut_match_check_1 = True  #71 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("m" in _coconut_match_kwargs)):  #71 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #71 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("m")  #71 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_temp_6  #71 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_7, Measured):  #71 (line in Coconut source)
+                    _coconut_match_set_name_m = _coconut_match_temp_7  #71 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #71 (line in Coconut source)
+                        _coconut_match_check_1 = True  #71 (line in Coconut source)
             if _coconut_match_check_1:  #71 (line in Coconut source)
                 name = _coconut_match_set_name_name  #71 (line in Coconut source)
-                func = _coconut_match_set_name_func  #71 (line in Coconut source)
-                if callable(func):  #71 (line in Coconut source)
+                m = _coconut_match_set_name_m  #71 (line in Coconut source)
 
-                    return lambda x: _qualify(name, func(x))  #71 (line in Coconut source)
-                else:  #71 (line in Coconut source)
-                    _coconut_match_check_1 = False  #71 (line in Coconut source)
+                return _coconut_tail_call_of(m.__fmap__)(_coconut_partial(_qualify, name))  #71 (line in Coconut source)
 
         if not _coconut_match_check_1:  #72 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #72 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #72 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #72 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_16  #72 (line in Coconut source)
-                if not _coconut_match_kwargs:  #72 (line in Coconut source)
-                    _coconut_match_check_1 = True  #72 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #72 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #72 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #72 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #72 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_temp_8  #72 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_9, (list, set, frozenset)):  #72 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_9  #72 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #72 (line in Coconut source)
+                        _coconut_match_check_1 = True  #72 (line in Coconut source)
             if _coconut_match_check_1:  #72 (line in Coconut source)
-                x = _coconut_match_set_name_x  #72 (line in Coconut source)
+                name = _coconut_match_set_name_name  #72 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #72 (line in Coconut source)
 
-                return _coconut_tail_call_of(noInstance)("Qualifiable", x)  #72 (line in Coconut source)
+                return _coconut_tail_call_of(rebuild)(  #72 (line in Coconut source)
+                    xs, (_qualify(name, x) for x in xs))  #73 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #75 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #75 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #75 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #75 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #75 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_temp_10  #75 (line in Coconut source)
+                if (_is_plain_tuple)(_coconut_match_temp_11):  #75 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_11  #75 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #75 (line in Coconut source)
+                        _coconut_match_check_1 = True  #75 (line in Coconut source)
+            if _coconut_match_check_1:  #75 (line in Coconut source)
+                name = _coconut_match_set_name_name  #75 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #75 (line in Coconut source)
+
+                return tuple((_qualify(name, x) for x in xs))  #75 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #76 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #76 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #76 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #76 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #76 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_temp_12  #76 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_13, T.Mapping):  #76 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_13  #76 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #76 (line in Coconut source)
+                        _coconut_match_check_1 = True  #76 (line in Coconut source)
+            if _coconut_match_check_1:  #76 (line in Coconut source)
+                name = _coconut_match_set_name_name  #76 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #76 (line in Coconut source)
+
+                return _coconut_tail_call_of(rebuild)(  #76 (line in Coconut source)
+                    xs, ((k, _qualify(name, x)) for k, x in xs.items()))  #77 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #79 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #79 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #79 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #79 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #79 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_temp_14  #79 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_15  #79 (line in Coconut source)
+                if not _coconut_match_kwargs:  #79 (line in Coconut source)
+                    _coconut_match_check_1 = True  #79 (line in Coconut source)
+            if _coconut_match_check_1:  #79 (line in Coconut source)
+                name = _coconut_match_set_name_name  #79 (line in Coconut source)
+                func = _coconut_match_set_name_func  #79 (line in Coconut source)
+                if callable(func):  #79 (line in Coconut source)
+
+                    return lambda x: _qualify(name, func(x))  #79 (line in Coconut source)
+                else:  #79 (line in Coconut source)
+                    _coconut_match_check_1 = False  #79 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #80 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #80 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #80 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #80 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_16  #80 (line in Coconut source)
+                if not _coconut_match_kwargs:  #80 (line in Coconut source)
+                    _coconut_match_check_1 = True  #80 (line in Coconut source)
+            if _coconut_match_check_1:  #80 (line in Coconut source)
+                x = _coconut_match_set_name_x  #80 (line in Coconut source)
+
+                return _coconut_tail_call_of(noInstance)("Qualifiable", x)  #80 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #63 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _qualify:', _coconut_match_args, _coconut_match_kwargs)  #63 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #67 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _qualify:', _coconut_match_args, _coconut_match_kwargs)  #67 (line in Coconut source)
 
 
 
 
-__all__ = ["Name", "toName", "_coconut_op_U2e_U3e", "_coconut_op_U2e_U3e_U3e"]  #75 (line in Coconut source)
+__all__ = ["Name", "toName", "_coconut_op_U2e_U3e", "_coconut_op_U2e_U3e_U3e"]  #83 (line in Coconut source)

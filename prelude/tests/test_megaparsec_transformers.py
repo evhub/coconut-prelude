@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4cf8eb9b
+# __coconut_hash__ = 0x97447c99
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_megaparsec_transformers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -162,218 +162,227 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(number)  #46 (line in Coconut s
 
 
 @_coconut_tco  #54 (line in Coconut source)
-def run_state(p: T.Any, inp: str, start: T.Any=0) -> T.Any:  #54 (line in Coconut source)
-    return _coconut_tail_call_of(parse)(runStateT(p, start), "", inp)  #54 (line in Coconut source)
+def run_state(  #54 (line in Coconut source)
+    p: T.Any,  #55 (line in Coconut source)
+    inp: str,  #56 (line in Coconut source)
+    start: T.Any=0  #57 (line in Coconut source)
+    ) -> T.Any:  #58 (line in Coconut source)
+    return _coconut_tail_call_of(parse)(runStateT(p, start), "", inp)  #58 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(run_state)  #54 (line in Coconut source)
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def error(result: T.Any) -> str:  #57 (line in Coconut source)
-    return _coconut_tail_call_of(errorBundlePretty)(result.x)  #57 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def error(result: T.Any) -> str:  #61 (line in Coconut source)
+    return _coconut_tail_call_of(errorBundlePretty)(result.x)  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(error)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(error)  #61 (line in Coconut source)
 
 
-def test_parsers_lift_themselves():  #60 (line in Coconut source)
-    assert run_state(number(), "12") == Right((12, 12))  #61 (line in Coconut source)
-    assert run_state((_coconut_op_U2a_U3e)(char("+"), number()), "+12") == Right((12, 12))  #62 (line in Coconut source)
-    assert run_state((_coconut_op_U3c_U2a)(number(), eof), "12") == Right((12, 12))  #63 (line in Coconut source)
-    assert run_state((_coconut_op_U3c_U24_U3e)((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), number()), "12") == Right((24, 12))  #64 (line in Coconut source)
-    assert isLeft(run_state(number(), "x"))  #65 (line in Coconut source)
-
-
-
-def test_combinators():  #68 (line in Coconut source)
-    ps: T.Any = [  #69 (line in Coconut source)
-        (sepBy(number(), char(",")), "1,2,3", ([1, 2, 3], 6)),  #70 (line in Coconut source)
-        (sepBy(number(), char(",")), "", ([], 0)),  #71 (line in Coconut source)
-        (sepBy1(number(), char(",")), "4", ([4,], 4)),  #72 (line in Coconut source)
-        (many((_coconut_op_U3c_U2a)(number(), char(";"))), "1;2;", ([1, 2], 3)),  #73 (line in Coconut source)
-        (some((_coconut_op_U3c_U2a)(number(), char(";"))), "1;2;", ([1, 2], 3)),  #74 (line in Coconut source)
-        (between(char("("), char(")"), number()), "(5)", (5, 5)),  #75 (line in Coconut source)
-        (optional(number()), "5", (Just(5), 5)),  #76 (line in Coconut source)
-        (optional(number()), "", (nothing, 0)),  #77 (line in Coconut source)
-        (option(9, number()), "", (9, 0)),  #78 (line in Coconut source)
-        (choice([(_coconut_op_U2a_U3e)(char("x"), pure(0)), number()]), "7", (7, 7)),  #79 (line in Coconut source)
-        (manyTill((_coconut_op_U3c_U2a)(number(), char(" ")), char(".")), "1 2 .", ([1, 2], 3)),  #80 (line in Coconut source)
-        (count_(1, 2, (_coconut_op_U3c_U2a)(number(), char(" "))), "1 2 3 ", ([1, 2], 3)),  #81 (line in Coconut source)
-        (skipMany((_coconut_op_U3c_U2a)(number(), char(" "))), "1 2 ", ((), 3)),  #82 (line in Coconut source)
-        (match_(number()), "42", (("42", 42), 42))]  #83 (line in Coconut source)
-    assert [run_state(p, inp) for p, inp, _ in ps] == [Right(out) for _, _, out in ps]  #85 (line in Coconut source)
+def test_parsers_lift_themselves():  #64 (line in Coconut source)
+    assert run_state(number(), "12") == Right((12, 12))  #65 (line in Coconut source)
+    assert run_state((_coconut_op_U2a_U3e)(char("+"), number()), "+12") == Right((12, 12))  #66 (line in Coconut source)
+    assert run_state((_coconut_op_U3c_U2a)(number(), eof), "12") == Right((12, 12))  #67 (line in Coconut source)
+    assert run_state((_coconut_op_U3c_U24_U3e)((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), number()), "12") == Right((24, 12))  #68 (line in Coconut source)
+    assert isLeft(run_state(number(), "x"))  #69 (line in Coconut source)
 
 
 
-def test_alternatives_restore_the_state():  #88 (line in Coconut source)
-    pair: T.Any = (_coconut_op_U3c_U2a)(number(), char("!"))  #89 (line in Coconut source)
-    assert run_state((_coconut_op_U3c_U7c_U3e)(try_(pair), number()), "5") == Right((5, 5))  #90 (line in Coconut source)
-    assert run_state((_coconut_op_U3c_U7c_U3e)(try_(pair), number()), "5!") == Right((5, 5))  #91 (line in Coconut source)
+def test_combinators():  #72 (line in Coconut source)
+    ps: T.Any = [  #73 (line in Coconut source)
+        (sepBy(number(), char(",")), "1,2,3", ([1, 2, 3], 6)),  #74 (line in Coconut source)
+        (sepBy(number(), char(",")), "", ([], 0)),  #75 (line in Coconut source)
+        (sepBy1(number(), char(",")), "4", ([4,], 4)),  #76 (line in Coconut source)
+        (many((_coconut_op_U3c_U2a)(number(), char(";"))), "1;2;", ([1, 2], 3)),  #77 (line in Coconut source)
+        (some((_coconut_op_U3c_U2a)(number(), char(";"))), "1;2;", ([1, 2], 3)),  #78 (line in Coconut source)
+        (between(char("("), char(")"), number()), "(5)", (5, 5)),  #79 (line in Coconut source)
+        (optional(number()), "5", (Just(5), 5)),  #80 (line in Coconut source)
+        (optional(number()), "", (nothing, 0)),  #81 (line in Coconut source)
+        (option(9, number()), "", (9, 0)),  #82 (line in Coconut source)
+        (choice([(_coconut_op_U2a_U3e)(char("x"), pure(0)), number()]), "7", (7, 7)),  #83 (line in Coconut source)
+        (manyTill((_coconut_op_U3c_U2a)(number(), char(" ")), char(".")), "1 2 .", ([1, 2], 3)),  #84 (line in Coconut source)
+        (count_(1, 2, (_coconut_op_U3c_U2a)(number(), char(" "))), "1 2 3 ", ([1, 2], 3)),  #85 (line in Coconut source)
+        (skipMany((_coconut_op_U3c_U2a)(number(), char(" "))), "1 2 ", ((), 3)),  #86 (line in Coconut source)
+        (match_(number()), "42", (("42", 42), 42))]  #87 (line in Coconut source)
+    assert [run_state(p, inp) for p, inp, _ in ps] == [Right(out) for _, _, out in ps]  #89 (line in Coconut source)
+
+
+
+def test_alternatives_restore_the_state():  #92 (line in Coconut source)
+    pair: T.Any = (_coconut_op_U3c_U2a)(number(), char("!"))  #93 (line in Coconut source)
+    assert run_state((_coconut_op_U3c_U7c_U3e)(try_(pair), number()), "5") == Right((5, 5))  #94 (line in Coconut source)
+    assert run_state((_coconut_op_U3c_U7c_U3e)(try_(pair), number()), "5!") == Right((5, 5))  #95 (line in Coconut source)
 # without try_, it has consumed input
-    assert isLeft(run_state((_coconut_op_U3c_U7c_U3e)(pair, number()), "5"))  #93 (line in Coconut source)
+    assert isLeft(run_state((_coconut_op_U3c_U7c_U3e)(pair, number()), "5"))  #97 (line in Coconut source)
 # a parser on the left, and an action on the right
-    assert run_state((_coconut_op_U3c_U7c_U3e)(char("a"), number()), "5") == Right((5, 5))  #95 (line in Coconut source)
-    assert run_state((_coconut_op_U3c_U7c_U3e)(char("a"), number()), "a") == Right(("a", 0))  #96 (line in Coconut source)
+    assert run_state((_coconut_op_U3c_U7c_U3e)(char("a"), number()), "5") == Right((5, 5))  #99 (line in Coconut source)
+    assert run_state((_coconut_op_U3c_U7c_U3e)(char("a"), number()), "a") == Right(("a", 0))  #100 (line in Coconut source)
 
 
 
-def test_labels():  #99 (line in Coconut source)
-    assert "expecting thing" in error(run_state(label("thing", number()), "x"))  #100 (line in Coconut source)
-    assert "expecting" not in error(run_state(hidden(number()), "x"))  #101 (line in Coconut source)
-    assert "expecting integer" in error(run_state(try_(number()), "x"))  #102 (line in Coconut source)
+def test_labels():  #103 (line in Coconut source)
+    assert "expecting thing" in error(run_state(label("thing", number()), "x"))  #104 (line in Coconut source)
+    assert "expecting" not in error(run_state(hidden(number()), "x"))  #105 (line in Coconut source)
+    assert "expecting integer" in error(run_state(try_(number()), "x"))  #106 (line in Coconut source)
 
 
 
-def test_lookAhead():  #105 (line in Coconut source)
+def test_lookAhead():  #109 (line in Coconut source)
 # the result is kept, but neither the state nor the position
-    assert run_state(_pair(lookAhead(number()), number()), "5") == Right(((5, 5), 5))  #107 (line in Coconut source)
-    assert run_state((_coconut_op_U2a_U3e)(notFollowedBy(number()), char("x")), "x") == Right(("x", 0))  #108 (line in Coconut source)
-    assert isLeft(run_state(notFollowedBy(number()), "5"))  #109 (line in Coconut source)
+    assert run_state(_pair(lookAhead(number()), number()), "5") == Right(((5, 5), 5))  #111 (line in Coconut source)
+    assert run_state((_coconut_op_U2a_U3e)(notFollowedBy(number()), char("x")), "x") == Right(("x", 0))  #112 (line in Coconut source)
+    assert isLeft(run_state(notFollowedBy(number()), "5"))  #113 (line in Coconut source)
 
 
 
-@do  #112 (line in Coconut source)
-async def _pair(p: T.Any, q: T.Any) -> StateT[int, Parsec, T.Any]:  #113 (line in Coconut source)
-    x = await p  #114 (line in Coconut source)
-    y = await q  #115 (line in Coconut source)
-    return pure((x, y))  #116 (line in Coconut source)
+@do  #116 (line in Coconut source)
+async def _pair(p: T.Any, q: T.Any) -> StateT[int, Parsec, T.Any]:  #117 (line in Coconut source)
+    x = await p  #118 (line in Coconut source)
+    y = await q  #119 (line in Coconut source)
+    return pure((x, y))  #120 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pair)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pair)  #116 (line in Coconut source)
 
 
-def test_observing_and_withRecovery():  #119 (line in Coconut source)
-    good = run_state(observing(number()), "5")  #120 (line in Coconut source)
-    assert good == Right((Right(5), 5))  #121 (line in Coconut source)
-    failed: T.Any = run_state(observing((_coconut_op_U2a_U3e)(put(100), number())), "x", 1)  #122 (line in Coconut source)
-    assert (isinstance)(failed.x[0], Left)  #123 (line in Coconut source)
-    assert failed.x[1] == 1, _coconut_assert_msg('failed.x[1] == 1', 'failed.x[1]', failed.x[1])  #124 (line in Coconut source)
-    recovered = withRecovery(lambda _: (_coconut_op_U2a_U3e)(modify((_coconut_complex_partial(_coconut.operator.add, {1: 1000}, 2, ()))), pure(-1)), number())  #125 (line in Coconut source)
-    assert run_state(recovered, "5") == Right((5, 5))  #126 (line in Coconut source)
-    assert run_state(recovered, "x") == Right((-1, 1000))  #127 (line in Coconut source)
-    assert isLeft(run_state(region(ident, number()), "x"))  #128 (line in Coconut source)
-    assert run_state(region(ident, number()), "5") == Right((5, 5))  #129 (line in Coconut source)
-
-
-
-def test_reader():  #132 (line in Coconut source)
-    @do  #133 (line in Coconut source)
-    async def digits() -> ReaderT[int, Parsec, int]:  #134 (line in Coconut source)
-        n = await L.decimal  #135 (line in Coconut source)
-        factor = await ask  #136 (line in Coconut source)
-        return pure(n * factor)  #137 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(digits, None, lambda: {"ReaderT": lambda: ReaderT, "int": lambda: int, "Parsec": lambda: Parsec})  #133 (line in Coconut source)
-
-
-    items = sepBy(digits(), char(","))  #139 (line in Coconut source)
-    assert parse(runReaderT(items, 10), "", "1,2") == Right([10, 20])  #140 (line in Coconut source)
-    assert parse(runReaderT(local((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), items), 10), "", "1,2") == Right([11, 22])  #141 (line in Coconut source)
-    assert parse(runReaderT((_coconut_op_U3c_U2a)(asks((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), lookAhead(digits())), 1), "", "1") == Right(2)  #142 (line in Coconut source)
+def test_observing_and_withRecovery():  #123 (line in Coconut source)
+    good = run_state(observing(number()), "5")  #124 (line in Coconut source)
+    assert good == Right((Right(5), 5))  #125 (line in Coconut source)
+    failed: T.Any = run_state(observing((_coconut_op_U2a_U3e)(put(100), number())), "x", 1)  #126 (line in Coconut source)
+    assert (isinstance)(failed.x[0], Left)  #127 (line in Coconut source)
+    assert failed.x[1] == 1, _coconut_assert_msg('failed.x[1] == 1', 'failed.x[1]', failed.x[1])  #128 (line in Coconut source)
+    recovered = withRecovery(lambda _: (_coconut_op_U2a_U3e)(modify((_coconut_complex_partial(_coconut.operator.add, {1: 1000}, 2, ()))), pure(-1)), number())  #129 (line in Coconut source)
+    assert run_state(recovered, "5") == Right((5, 5))  #130 (line in Coconut source)
+    assert run_state(recovered, "x") == Right((-1, 1000))  #131 (line in Coconut source)
+    assert isLeft(run_state(region(ident, number()), "x"))  #132 (line in Coconut source)
+    assert run_state(region(ident, number()), "5") == Right((5, 5))  #133 (line in Coconut source)
 
 
 
-def test_writer():  #145 (line in Coconut source)
-    @do  #146 (line in Coconut source)
-    async def logged() -> WriterT[T.List[str], Parsec, int]:  #147 (line in Coconut source)
-        n = await L.decimal  #148 (line in Coconut source)
-        await tell([f"saw {n}",])  #149 (line in Coconut source)
-        return pure(n)  #150 (line in Coconut source)
+def test_reader():  #136 (line in Coconut source)
+    @do  #137 (line in Coconut source)
+    async def digits() -> ReaderT[int, Parsec, int]:  #138 (line in Coconut source)
+        n = await L.decimal  #139 (line in Coconut source)
+        factor = await ask  #140 (line in Coconut source)
+        return pure(n * factor)  #141 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, lambda: {"WriterT": lambda: WriterT, "T": lambda: T, "str": lambda: str, "Parsec": lambda: Parsec, "int": lambda: int})  #146 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(digits, None, lambda: {"ReaderT": lambda: ReaderT, "int": lambda: int, "Parsec": lambda: Parsec})  #137 (line in Coconut source)
 
 
-    run: T.Any = lambda p: parse(runWriterT(p), "", "1,2")  #152 (line in Coconut source)
-    assert run(sepBy(logged(), char(","))) == Right(([1, 2], ["saw 1", "saw 2"]))  #153 (line in Coconut source)
+    items = sepBy(digits(), char(","))  #143 (line in Coconut source)
+    assert parse(runReaderT(items, 10), "", "1,2") == Right([10, 20])  #144 (line in Coconut source)
+    assert parse(runReaderT(local((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), items), 10), "", "1,2") == Right([11, 22])  #145 (line in Coconut source)
+    assert parse(runReaderT((_coconut_op_U3c_U2a)(asks((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), lookAhead(digits())), 1), "", "1") == Right(2)  #146 (line in Coconut source)
+
+
+
+def test_writer():  #149 (line in Coconut source)
+    @do  #150 (line in Coconut source)
+    async def logged() -> WriterT[T.List[str], Parsec, int]:  #151 (line in Coconut source)
+        n = await L.decimal  #152 (line in Coconut source)
+        await tell([f"saw {n}",])  #153 (line in Coconut source)
+        return pure(n)  #154 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, lambda: {"WriterT": lambda: WriterT, "T": lambda: T, "str": lambda: str, "Parsec": lambda: Parsec, "int": lambda: int})  #150 (line in Coconut source)
+
+
+    run: T.Any = lambda p: parse(runWriterT(p), "", "1,2")  #156 (line in Coconut source)
+    assert run(sepBy(logged(), char(","))) == Right(([1, 2], ["saw 1", "saw 2"]))  #157 (line in Coconut source)
 # lookAhead forgets what was written
-    assert run((_coconut_op_U2a_U3e)(lookAhead(logged()), logged())) == Right((1, ["saw 1",]))  #155 (line in Coconut source)
+    assert run((_coconut_op_U2a_U3e)(lookAhead(logged()), logged())) == Right((1, ["saw 1",]))  #159 (line in Coconut source)
 
 
 
-def test_nested_transformers():  #158 (line in Coconut source)
-    @do  #159 (line in Coconut source)
-    async def item() -> ReaderT[int, StateT[int, Parsec, T.Any], int]:  #160 (line in Coconut source)
-        n = await L.decimal  #161 (line in Coconut source)
-        by = await ask  #162 (line in Coconut source)
-        await modify((_coconut_complex_partial(_coconut.operator.add, {1: n * by}, 2, ())))  #163 (line in Coconut source)
-        return pure(n)  #164 (line in Coconut source)
+def test_nested_transformers():  #162 (line in Coconut source)
+    @do  #163 (line in Coconut source)
+    async def item() -> ReaderT[int, StateT[int, Parsec, T.Any], int]:  #164 (line in Coconut source)
+        n = await L.decimal  #165 (line in Coconut source)
+        by = await ask  #166 (line in Coconut source)
+        await modify((_coconut_complex_partial(_coconut.operator.add, {1: n * by}, 2, ())))  #167 (line in Coconut source)
+        return pure(n)  #168 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(item, None, lambda: {"ReaderT": lambda: ReaderT, "int": lambda: int, "StateT": lambda: StateT, "Parsec": lambda: Parsec, "T": lambda: T})  #159 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(item, None, lambda: {"ReaderT": lambda: ReaderT, "int": lambda: int, "StateT": lambda: StateT, "Parsec": lambda: Parsec, "T": lambda: T})  #163 (line in Coconut source)
 
 
-    run: T.Any = lambda p, inp: parse(runStateT(runReaderT(p, 10), 0), "", inp)  #166 (line in Coconut source)
-    assert run(sepBy(item(), char(",")), "1,2") == Right(([1, 2], 30))  #167 (line in Coconut source)
-    assert run((_coconut_op_U2a_U3e)(lookAhead(item()), item()), "3") == Right((3, 30))  #168 (line in Coconut source)
-    assert run((_coconut_op_U3c_U7c_U3e)(try_((_coconut_op_U3c_U2a)(item(), char("!"))), item()), "3") == Right((3, 30))  #169 (line in Coconut source)
-    observed: T.Any = run(observing((_coconut_op_U3c_U2a)(item(), char("!"))), "3")  #170 (line in Coconut source)
-    assert (isinstance)(observed.x[0], Left)  #171 (line in Coconut source)
-    assert observed.x[1] == 0, _coconut_assert_msg('observed.x[1] == 0', 'observed.x[1]', observed.x[1])  #172 (line in Coconut source)
+    run: T.Any = lambda p, inp: parse(runStateT(runReaderT(p, 10), 0), "", inp)  #170 (line in Coconut source)
+    assert run(sepBy(item(), char(",")), "1,2") == Right(([1, 2], 30))  #171 (line in Coconut source)
+    assert run((_coconut_op_U2a_U3e)(lookAhead(item()), item()), "3") == Right((3, 30))  #172 (line in Coconut source)
+    assert run((_coconut_op_U3c_U7c_U3e)(try_((_coconut_op_U3c_U2a)(item(), char("!"))), item()), "3") == Right((3, 30))  #173 (line in Coconut source)
+    observed: T.Any = run(observing((_coconut_op_U3c_U2a)(item(), char("!"))), "3")  #174 (line in Coconut source)
+    assert (isinstance)(observed.x[0], Left)  #175 (line in Coconut source)
+    assert observed.x[1] == 0, _coconut_assert_msg('observed.x[1] == 0', 'observed.x[1]', observed.x[1])  #176 (line in Coconut source)
 
 
 
-def test_recursive_grammar():  #175 (line in Coconut source)
+def test_recursive_grammar():  #179 (line in Coconut source)
 # [1,[2,3]], counting the brackets
-    @_coconut_tco  #177 (line in Coconut source)
-    def nested() -> T.Any:  #177 (line in Coconut source)
-        return _coconut_tail_call_of((_coconut_op_U3c_U7c_U3e))(number(), between((_coconut_op_U2a_U3e)(  #177 (line in Coconut source)
-            char("["), modify((_coconut_complex_partial(_coconut.operator.add, {1: 100}, 2, ())))), char("]"), sepBy(lazy(nested), char(","))))  #178 (line in Coconut source)
+    @_coconut_tco  #181 (line in Coconut source)
+    def nested() -> T.Any:  #181 (line in Coconut source)
+        return _coconut_tail_call_of((_coconut_op_U3c_U7c_U3e))(number(), between((_coconut_op_U2a_U3e)(  #181 (line in Coconut source)
+            char("["), modify((_coconut_complex_partial(_coconut.operator.add, {1: 100}, 2, ())))), char("]"), sepBy(lazy(nested), char(","))))  #182 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(nested, None, lambda: {"T": lambda: T})  #177 (line in Coconut source)
-
-
-    assert run_state(nested(), "[1,[2,3]]") == Right(([1, [2, 3]], 206))  #180 (line in Coconut source)
-    assert isLeft(run_state(nested(), "[1,[2,3]"))  #181 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(nested, None, lambda: {"T": lambda: T})  #181 (line in Coconut source)
 
 
-
-def test_deep_stacks():  #184 (line in Coconut source)
-    many_items = ",".join(["1",] * 5000)  #185 (line in Coconut source)
-    result: T.Any = run_state(sepBy(number(), char(",")), many_items)  #186 (line in Coconut source)
-    assert result.x[1] == 5000, _coconut_assert_msg('result.x[1] == 5000', 'result.x[1]', result.x[1])  #187 (line in Coconut source)
+    assert run_state(nested(), "[1,[2,3]]") == Right(([1, [2, 3]], 206))  #184 (line in Coconut source)
+    assert isLeft(run_state(nested(), "[1,[2,3]"))  #185 (line in Coconut source)
 
 
 
-def test_a_plain_block_goes_on_in_a_transformer():  #190 (line in Coconut source)
-    @do  #191 (line in Coconut source)
-    async def block() -> StateT[int, Parsec, str]:  #192 (line in Coconut source)
+def test_deep_stacks():  #188 (line in Coconut source)
+    many_items = ",".join(["1",] * 5000)  #189 (line in Coconut source)
+    result: T.Any = run_state(sepBy(number(), char(",")), many_items)  #190 (line in Coconut source)
+    assert result.x[1] == 5000, _coconut_assert_msg('result.x[1] == 5000', 'result.x[1]', result.x[1])  #191 (line in Coconut source)
+
+
+
+def test_a_plain_block_goes_on_in_a_transformer():  #194 (line in Coconut source)
+    @do  #195 (line in Coconut source)
+    async def block() -> StateT[int, Parsec, str]:  #196 (line in Coconut source)
 # the first two are only parsers, until the block gets to modify
-        await char("a")  #194 (line in Coconut source)
-        rest = await many(char("b"))  #195 (line in Coconut source)
-        await modify((_coconut_complex_partial(_coconut.operator.add, {1: len(rest)}, 2, ())))  #196 (line in Coconut source)
-        return pure(rest)  #197 (line in Coconut source)
+        await char("a")  #198 (line in Coconut source)
+        rest = await many(char("b"))  #199 (line in Coconut source)
+        await modify((_coconut_complex_partial(_coconut.operator.add, {1: len(rest)}, 2, ())))  #200 (line in Coconut source)
+        return pure(rest)  #201 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(block, None, lambda: {"StateT": lambda: StateT, "int": lambda: int, "Parsec": lambda: Parsec, "str": lambda: str})  #191 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(block, None, lambda: {"StateT": lambda: StateT, "int": lambda: int, "Parsec": lambda: Parsec, "str": lambda: str})  #195 (line in Coconut source)
 
 
-    assert run_state(block(), "abb") == Right((["b", "b"], 2))  #199 (line in Coconut source)
-    assert run_state(many(block()), "abbab") == Right(([["b", "b"], ["b",]], 3))  #200 (line in Coconut source)
-
-
-
-def test_lexer():  #203 (line in Coconut source)
-    spaces = L.space(space1, L.skipLineComment("//"), L.skipBlockComment("/*", "*/"))  #204 (line in Coconut source)
-    lexeme: T.Any = _coconut_partial(L.lexeme, spaces)  #205 (line in Coconut source)
-    assert run_state(many(lexeme(number())), "1 2 /* x */ 3 // y") == Right(([1, 2, 3], 6))  #206 (line in Coconut source)
-    assert run_state(L.signed(spaces, number()), "- 5") == Right((-5, 5))  #207 (line in Coconut source)
-    assert run_state(L.nonIndented(spaces, number()), "5") == Right((5, 5))  #208 (line in Coconut source)
-    assert isLeft(run_state(L.nonIndented(spaces, number()), " 5"))  #209 (line in Coconut source)
-    line = L.space((_coconut_op_U2a_U3e)(string(" "), pure(())), (_coconut_op_U3c_U2a)(pure(()), L.skipLineComment("#")), L.skipBlockComment("/*", "*/"))  #210 (line in Coconut source)
-    header: T.Any = L.lexeme(line, number()).__bind__(  #211 (line in Coconut source)
-        lambda n: pure(L.IndentMany(nothing, lambda xs: pure((n, xs)), L.lexeme(line, number()))))  #212 (line in Coconut source)
-    assert run_state(L.indentBlock(spaces, header), "1\n  2\n  3\n") == Right(((1, [2, 3]), 6))  #214 (line in Coconut source)
+    assert run_state(block(), "abb") == Right((["b", "b"], 2))  #203 (line in Coconut source)
+    assert run_state(many(block()), "abbab") == Right(([["b", "b"], ["b",]], 3))  #204 (line in Coconut source)
 
 
 
-def test_errors():  #217 (line in Coconut source)
-    err = raised(lambda: parse(T.cast(T.Any, number()), "", "1"))  #218 (line in Coconut source)
-    assert (isinstance)(err, TypeError)  #219 (line in Coconut source)
-    assert "monad transformer" in str(err)  #220 (line in Coconut source)
-    assert (isinstance)(raised(lambda: label("x", T.cast(T.Any, 5))), TypeError)  #221 (line in Coconut source)
-    assert parse(asParsec(pure(1)), "", "") == Right(1)  #222 (line in Coconut source)
-    assert parse(evalStateT(get, 3), "", "") == Right(3)  #223 (line in Coconut source)
+def test_lexer():  #207 (line in Coconut source)
+    spaces = L.space(space1, L.skipLineComment("//"), L.skipBlockComment("/*", "*/"))  #208 (line in Coconut source)
+    lexeme: T.Any = _coconut_partial(L.lexeme, spaces)  #209 (line in Coconut source)
+    assert run_state(many(lexeme(number())), "1 2 /* x */ 3 // y") == Right(  #210 (line in Coconut source)
+        ([1, 2, 3], 6))  #211 (line in Coconut source)
+    assert run_state(L.signed(spaces, number()), "- 5") == Right((-5, 5))  #213 (line in Coconut source)
+    assert run_state(L.nonIndented(spaces, number()), "5") == Right((5, 5))  #214 (line in Coconut source)
+    assert isLeft(run_state(L.nonIndented(spaces, number()), " 5"))  #215 (line in Coconut source)
+    line = L.space((_coconut_op_U2a_U3e)(  #216 (line in Coconut source)
+        string(" "), pure(())), (_coconut_op_U3c_U2a)(  #217 (line in Coconut source)
+        pure(()), L.skipLineComment("#")),  #218 (line in Coconut source)
+        L.skipBlockComment("/*", "*/"))  #219 (line in Coconut source)
+    header: T.Any = L.lexeme(line, number()).__bind__(  #221 (line in Coconut source)
+        lambda n: pure(L.IndentMany(nothing, lambda xs: pure((n, xs)), L.lexeme(line, number()))))  #222 (line in Coconut source)
+    assert run_state(L.indentBlock(spaces, header), "1\n  2\n  3\n") == Right(  #224 (line in Coconut source)
+        ((1, [2, 3]), 6))  #225 (line in Coconut source)
+
+
+
+def test_errors():  #229 (line in Coconut source)
+    err = raised(lambda: parse(T.cast(T.Any, number()), "", "1"))  #230 (line in Coconut source)
+    assert (isinstance)(err, TypeError)  #231 (line in Coconut source)
+    assert "monad transformer" in str(err)  #232 (line in Coconut source)
+    assert (isinstance)(raised(lambda: label("x", T.cast(T.Any, 5))), TypeError)  #233 (line in Coconut source)
+    assert parse(asParsec(pure(1)), "", "") == Right(1)  #234 (line in Coconut source)
+    assert parse(evalStateT(get, 3), "", "") == Right(3)  #235 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1d91a07f
+# __coconut_hash__ = 0x4a76bcf
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Comonad/Representable/Store.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -156,111 +156,115 @@ class StoreT(_coconut.typing.NamedTuple("StoreT", [("tables", 'T.Any'), ("positi
 
 
     def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> StoreT:  #37 (line in Coconut source)
-        return StoreT(fmap(_coconut_partial(fmapRep, func), self.tables), self.position)  #37 (line in Coconut source)
+        return StoreT(  #37 (line in Coconut source)
+            fmap(_coconut_partial(fmapRep, func), self.tables), self.position)  #38 (line in Coconut source)
 
 
-    @_coconut_tco  #39 (line in Coconut source)
-    def __extract__(self) -> T.Any:  #39 (line in Coconut source)
-        return _coconut_tail_call_of(self.accessor)(self.position)  #39 (line in Coconut source)
+    @_coconut_tco  #41 (line in Coconut source)
+    def __extract__(self) -> T.Any:  #41 (line in Coconut source)
+        return _coconut_tail_call_of(self.accessor)(self.position)  #41 (line in Coconut source)
 
 
-    def __extend__(self, func: _coconut.typing.Callable[[StoreT], T.Any]) -> StoreT:  #41 (line in Coconut source)
-        return StoreT(  #42 (line in Coconut source)
-            extend(  #43 (line in Coconut source)
-                lambda tables: imapRep(lambda position, _: func(StoreT(tables, position)), extract(tables)),  #44 (line in Coconut source)
-                self.tables),  #45 (line in Coconut source)
-            self.position)  #47 (line in Coconut source)
+    def __extend__(self, func: _coconut.typing.Callable[[StoreT], T.Any]) -> StoreT:  #43 (line in Coconut source)
+        return StoreT(  #44 (line in Coconut source)
+            extend(  #45 (line in Coconut source)
+                lambda tables: imapRep(  #46 (line in Coconut source)
+                    lambda position, _: func(StoreT(tables, position)), extract(tables)),  #47 (line in Coconut source)
+                self.tables),  #49 (line in Coconut source)
+            self.position)  #51 (line in Coconut source)
 
 
-    def __capply__(self, other: StoreT) -> StoreT:  #50 (line in Coconut source)
-        return StoreT(liftW2(apRep, self.tables, other.tables), mappend(self.position, other.position))  #51 (line in Coconut source)
+    def __capply__(self, other: StoreT) -> StoreT:  #54 (line in Coconut source)
+        return StoreT(  #55 (line in Coconut source)
+            liftW2(apRep, self.tables, other.tables),  #56 (line in Coconut source)
+            mappend(self.position, other.position))  #57 (line in Coconut source)
 
 
-    @_coconut_tco  #53 (line in Coconut source)
-    def __lower__(self) -> T.Any:  #53 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(_coconut_complex_partial(index, {1: self.position}, 2, ()), self.tables)  #53 (line in Coconut source)
+    @_coconut_tco  #60 (line in Coconut source)
+    def __lower__(self) -> T.Any:  #60 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(_coconut_complex_partial(index, {1: self.position}, 2, ()), self.tables)  #60 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #55 (line in Coconut source)
-        return f"StoreT({self.tables!r}, {self.position!r})"  #55 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tables', 'position'))  #55 (line in Coconut source)
-
-if TYPE_CHECKING:  #58 (line in Coconut source)
-    Store = _coconut.TypeAliasType("Store", 'StoreT')  # type: _coconut.typing.TypeAlias  #58 (line in Coconut source)
-else:  #58 (line in Coconut source)
-    Store = _coconut_type_alias('Store', 'StoreT', _coconut.globals())  #58 (line in Coconut source)
+    def __repr__(self) -> str:  #62 (line in Coconut source)
+        return f"StoreT({self.tables!r}, {self.position!r})"  #62 (line in Coconut source)
 
 
 
-def storeT(tables: T.Any, position: T.Any) -> StoreT:  #61 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tables', 'position'))  #62 (line in Coconut source)
+
+if TYPE_CHECKING:  #65 (line in Coconut source)
+    Store = _coconut.TypeAliasType("Store", 'StoreT')  # type: _coconut.typing.TypeAlias  #65 (line in Coconut source)
+else:  #65 (line in Coconut source)
+    Store = _coconut_type_alias('Store', 'StoreT', _coconut.globals())  #65 (line in Coconut source)
+
+
+
+def storeT(tables: T.Any, position: T.Any) -> StoreT:  #68 (line in Coconut source)
     """
     storeT :: w (g a) -> Rep g -> StoreT g w a
-    """  #64 (line in Coconut source)
-    return StoreT(tables, position)  #65 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return StoreT(tables, position)  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(storeT)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(storeT)  #68 (line in Coconut source)
 
 
-def store(like: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any], position: T.Any) -> StoreT:  #68 (line in Coconut source)
+def store(like: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any], position: T.Any) -> StoreT:  #75 (line in Coconut source)
     """
     store :: Representable g => (Rep g -> a) -> Rep g -> Store g a
     -- takes something of g to be like first (see Data.Functor.Rep)
-    """  #72 (line in Coconut source)
-    return StoreT(Identity(tabulate(like, func)), position)  #73 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return StoreT(Identity(tabulate(like, func)), position)  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(store)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(store)  #75 (line in Coconut source)
 
 
-def runStoreT(w: StoreT) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #76 (line in Coconut source)
+def runStoreT(w: StoreT) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #83 (line in Coconut source)
     """
     runStoreT :: StoreT g w a -> (w (g a), Rep g)
-    """  #79 (line in Coconut source)
-    return (w.tables, w.position)  #80 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return (w.tables, w.position)  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStoreT)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStoreT)  #83 (line in Coconut source)
 
 
-def runStore(w: StoreT) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #83 (line in Coconut source)
+def runStore(w: StoreT) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #90 (line in Coconut source)
     """
     runStore :: Representable g => Store g a -> (g a, Rep g)
     -- (as the table, rather than Haskell's function, which is index$(table))
-    """  #87 (line in Coconut source)
-    return (w.table, w.position)  #88 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return (w.table, w.position)  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStore)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStore)  #90 (line in Coconut source)
 
 
-pos: T.Any = _Store.pos  #91 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #91 (line in Coconut source)
-peek: T.Any = _Store.peek  #92 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #92 (line in Coconut source)
-peeks: T.Any = _Store.peeks  #93 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #93 (line in Coconut source)
-seek: T.Any = _Store.seek  #94 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #94 (line in Coconut source)
-seeks: T.Any = _Store.seeks  #95 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #95 (line in Coconut source)
-experiment: T.Any = _Store.experiment  #96 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #96 (line in Coconut source)
+pos: T.Any = _Store.pos  #98 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #98 (line in Coconut source)
+peek: T.Any = _Store.peek  #99 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #99 (line in Coconut source)
+peeks: T.Any = _Store.peeks  #100 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #100 (line in Coconut source)
+seek: T.Any = _Store.seek  #101 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #101 (line in Coconut source)
+seeks: T.Any = _Store.seeks  #102 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #102 (line in Coconut source)
+experiment: T.Any = _Store.experiment  #103 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #103 (line in Coconut source)
 
 
-__all__ = [  #99 (line in Coconut source)
-    "StoreT",  #100 (line in Coconut source)
-    "Store",  #101 (line in Coconut source)
-    "storeT",  #102 (line in Coconut source)
-    "store",  #103 (line in Coconut source)
-    "runStoreT",  #104 (line in Coconut source)
-    "runStore",  #105 (line in Coconut source)
-    "pos",  #106 (line in Coconut source)
-    "peek",  #107 (line in Coconut source)
-    "peeks",  #108 (line in Coconut source)
-    "seek",  #109 (line in Coconut source)
-    "seeks",  #110 (line in Coconut source)
-    "experiment"]  #111 (line in Coconut source)
+__all__ = [  #106 (line in Coconut source)
+    "StoreT",  #107 (line in Coconut source)
+    "Store",  #108 (line in Coconut source)
+    "storeT",  #109 (line in Coconut source)
+    "store",  #110 (line in Coconut source)
+    "runStoreT",  #111 (line in Coconut source)
+    "runStore",  #112 (line in Coconut source)
+    "pos",  #113 (line in Coconut source)
+    "peek",  #114 (line in Coconut source)
+    "peeks",  #115 (line in Coconut source)
+    "seek",  #116 (line in Coconut source)
+    "seeks",  #117 (line in Coconut source)
+    "experiment"]  #118 (line in Coconut source)

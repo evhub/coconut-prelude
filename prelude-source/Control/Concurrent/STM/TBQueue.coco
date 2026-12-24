@@ -8,7 +8,15 @@ import typing as T
 from prelude.base.classes import seqM, bind, \fmap
 from prelude.base.types import Maybe, Unit, Just
 from prelude.base.io import IO
-from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, modifyTVar, check
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    newTVar,
+    readTVar,
+    writeTVar,
+    modifyTVar,
+    check,
+)
 from prelude.Control.Concurrent.STM.TQueue import (
     TQueue,
     newTQueue,
@@ -71,7 +79,9 @@ def tryReadTBQueue[A](q: TBQueue[A]) -> STM[Maybe[A]] =
     tryReadTBQueue :: TBQueue a -> STM (Maybe a)
     """
     tryReadTQueue(q.queue) `bind` (
-        x => modifyTVar(q.size, (.-1)) `seqM` STM.__pure__(x) if x `isinstance` Just else STM.__pure__(x)
+        x => modifyTVar(q.size, (.-1)) `seqM` STM.__pure__(
+            x
+        ) if x `isinstance` Just else STM.__pure__(x)
     )
 
 

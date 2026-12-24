@@ -21,7 +21,11 @@ def atParam(x: T.Any, t: float) -> T.Any =
     """
     atParam :: Parametric p => p -> N p -> Codomain p (N p)
     """
-    method(x, "__atParam__")(t) if x `defines` "__atParam__" else noInstance("Parametric", x)
+    (
+        method(x, "__atParam__")(t)
+        if x `defines` "__atParam__"
+        else noInstance("Parametric", x)
+    )
 
 
 def domainLower(x: T.Any) -> float =
@@ -49,7 +53,11 @@ def atStart(x: T.Any) -> T.Any =
     """
     atStart :: EndValues p => p -> Codomain p (N p)
     """
-    method(x, "__atStart__")() if x `defines` "__atStart__" else atParam(x, domainLower(x))
+    (
+        method(x, "__atStart__")()
+        if x `defines` "__atStart__"
+        else atParam(x, domainLower(x))
+    )
 
 
 def atEnd(x: T.Any) -> T.Any =
@@ -66,7 +74,9 @@ case def splitAtParam[P]:
     """
     type(x: P, t: float) -> (P; P)
     case(x `defines` "__splitAtParam__", t) = method(x, "__splitAtParam__")(t)
-    case(x `defines` "__section__", t) = (section(x, domainLower(x), t), section(x, t, domainUpper(x)))
+    case(x `defines` "__section__", t) = (
+        section(x, domainLower(x), t), section(x, t, domainUpper(x))
+    )
     case(x, _) = noInstance("Sectionable", x)
 
 
@@ -85,7 +95,11 @@ def reverseDomain[P](x: P) -> P =
     """
     reverseDomain :: Sectionable p => p -> p
     """
-    method(x, "__reverseDomain__")() if x `defines` "__reverseDomain__" else noInstance("Sectionable", x)
+    (
+        method(x, "__reverseDomain__")()
+        if x `defines` "__reverseDomain__"
+        else noInstance("Sectionable", x)
+    )
 
 
 def arcLengthBounded(eps: float, x: T.Any) -> (float; float) =
@@ -93,7 +107,11 @@ def arcLengthBounded(eps: float, x: T.Any) -> (float; float) =
     arcLengthBounded :: HasArcLength p => N p -> p -> Interval (N p)
     -- two lengths, less than eps apart, that the length of x is between
     """
-    method(x, "__arcLengthBounded__")(eps) if x `defines` "__arcLengthBounded__" else noInstance("HasArcLength", x)
+    (
+        method(x, "__arcLengthBounded__")(eps)
+        if x `defines` "__arcLengthBounded__"
+        else noInstance("HasArcLength", x)
+    )
 
 
 def arcLength(eps: float, x: T.Any) -> float:
@@ -117,7 +135,8 @@ def arcLengthToParam(eps: float, x: T.Any, length: float) -> float =
     -- the place that's as far along x as length
     """
     (
-        method(x, "__arcLengthToParam__")(eps, length) if x `defines` "__arcLengthToParam__"
+        method(x, "__arcLengthToParam__")(eps, length)
+        if x `defines` "__arcLengthToParam__"
         else noInstance("HasArcLength", x)
     )
 

@@ -63,7 +63,10 @@ async def report(reports: Report[]) -> Criterion[Unit]:
 def _json(reports: Report[]) -> str =
     """The reports, in a form that can be anywhere on a page."""
     _re.sub(r"[<>&+\u2028\u2029]", m => f"\\u{ord(m[0]):04x}", encode(tidy).decode()) where:
-        tidy = [r._replace(reportKDEs=[tidyTails(kde) for kde in r.reportKDEs]) for r in reports]
+        tidy = [
+            r._replace(reportKDEs=[tidyTails(kde) for kde in r.reportKDEs])
+            for r in reports
+        ]
 
 
 @do
@@ -78,7 +81,9 @@ async def formatReport(reports: Report[], template: str) -> IO[str]:
             return ioError(userError(show(err)))
         case Right(compiled):
             return pure(substitute(compiled, {
-                "json": _json(reports), "criterion-css": criterion_css, "js-criterion": criterion_js,
+                "json": _json(reports),
+                "criterion-css": criterion_css,
+                "js-criterion": criterion_js,
             }))
 
 
@@ -111,7 +116,11 @@ def loadTemplate(directories: str[], name: str) -> IO[str] =
         readFile(name) if any(map(isPathSeparator, name))
         else _first_file([_path.join(directory, name + ".tpl") for directory in directories], own)
     ) where:
-        own: IO[str] = pure(templates[name]) if name in templates else ioError(TemplateNotFound(name))
+        own: IO[str] = (
+            pure(templates[name])
+            if name in templates
+            else ioError(TemplateNotFound(name))
+        )
 
 
 def _first_file(paths: str[], otherwise: IO[str]) -> IO[str] =

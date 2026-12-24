@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2b26d376
+# __coconut_hash__ = 0x9912858b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/FRP/Yampa/Integration.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -275,70 +275,78 @@ def iterFrom(func: _coconut.typing.Callable[[_coconut_typevar_A_0, _coconut_type
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(iterFrom)  #36 (line in Coconut source)
 
 
-def _iterated(func: _coconut.typing.Callable[..., T.Any], before: T.Any, y: T.Any, dt: float, x: T.Any) -> T.Any:  #45 (line in Coconut source)
-    after = func(before, x, dt, y)  #46 (line in Coconut source)
-    return (after, _coconut_partial(_iterated, func, x, after))  #47 (line in Coconut source)
+def _iterated(  #45 (line in Coconut source)
+    func: _coconut.typing.Callable[..., T.Any],  #46 (line in Coconut source)
+    before: T.Any,  #47 (line in Coconut source)
+    y: T.Any,  #48 (line in Coconut source)
+    dt: float,  #49 (line in Coconut source)
+    x: T.Any  #50 (line in Coconut source)
+    ) -> T.Any:  #51 (line in Coconut source)
+    after = func(before, x, dt, y)  #52 (line in Coconut source)
+    return (after, _coconut_partial(_iterated, func, x, after))  #53 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_iterated)  #45 (line in Coconut source)
 
 
-@_coconut_tco  #50 (line in Coconut source)
-def _from_zero(func: _coconut.typing.Callable[[T.Any, T.Any, float, T.Any], T.Any]) -> SF[T.Any, T.Any]:  #50 (line in Coconut source)
-    """iterFrom a zero that's like the input."""  #51 (line in Coconut source)
-    return _coconut_tail_call_of(SF)(lambda x: iterFrom(func, times(0, x)).sfTF(x))  #52 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def _from_zero(func: _coconut.typing.Callable[[T.Any, T.Any, float, T.Any], T.Any]) -> SF[T.Any, T.Any]:  #56 (line in Coconut source)
+    """iterFrom a zero that's like the input."""  #57 (line in Coconut source)
+    return _coconut_tail_call_of(SF)(lambda x: iterFrom(func, times(0, x)).sfTF(x))  #58 (line in Coconut source)
 
 
 #: integral :: (Fractional s, VectorSpace a s) => SF a a
 #: -- with the rectangle rule, from 0
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_zero)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_zero)  #56 (line in Coconut source)
 
 
-integral: SF[T.Any, T.Any] = _from_zero(lambda before, _, dt, y: plus(y, times(dt, before)))  #57 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #57 (line in Coconut source)
+integral: SF[T.Any, T.Any] = _from_zero(lambda before, _, dt, y: plus(y, times(dt, before)))  #63 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #63 (line in Coconut source)
 
 #: trapezoidIntegral :: (Fractional s, VectorSpace a s) => SF a a
 #: -- with the trapezoid rule
-trapezoidIntegral: SF[T.Any, T.Any] = _from_zero(lambda before, x, dt, y: plus(y, times(dt / 2, plus(before, x))))  #61 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #61 (line in Coconut source)
+trapezoidIntegral: SF[T.Any, T.Any] = _from_zero(  #67 (line in Coconut source)
+    lambda before, x, dt, y: plus(y, times(dt / 2, plus(before, x))))  #68 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #67 (line in Coconut source)
 
 #: derivative :: (Fractional s, VectorSpace a s) => SF a a
 #: -- how fast the input is changing (0 at first)
-derivative: SF[T.Any, T.Any] = _from_zero(lambda before, x, dt, _: times(1 / dt, plus(x, times(-1, before))))  #65 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #65 (line in Coconut source)
+derivative: SF[T.Any, T.Any] = _from_zero(  #73 (line in Coconut source)
+    lambda before, x, dt, _: times(1 / dt, plus(x, times(-1, before))))  #74 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #73 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #68 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #78 (line in Coconut source)
 
-@_coconut_tco  #68 (line in Coconut source)
-def imIntegral(x: _coconut_typevar_A_1) -> SF[_coconut_typevar_A_1, _coconut_typevar_A_1]:  #68 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def imIntegral(x: _coconut_typevar_A_1) -> SF[_coconut_typevar_A_1, _coconut_typevar_A_1]:  #78 (line in Coconut source)
     """
     imIntegral :: (Fractional s, VectorSpace a s) => a -> SF a a
     -- an integral from x that uses each input for the time before it
-    """  #72 (line in Coconut source)
-    return _coconut_tail_call_of(iterFrom)((lambda _, new, dt, y: plus(y, times(dt, new))), x)  #73 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of(iterFrom)((lambda _, new, dt, y: plus(y, times(dt, new))), x)  #83 (line in Coconut source)
 
 
 #: impulseIntegral :: (Fractional k, VectorSpace a k) => SF (a, Event a) a
 #: -- the integral, to which events add what's in them at once
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imIntegral)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imIntegral)  #78 (line in Coconut source)
 
 
-impulseIntegral: SF[(_coconut.typing.Tuple[T.Any, MaybeEvent[T.Any]]), T.Any] = (  #78 (line in Coconut source)
-    (andThen)(split(integral, accumHoldBy(plus, 0)), (lambda pair: plus(pair[1], pair[0]))))  #79 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #78 (line in Coconut source)
+impulseIntegral: SF[(_coconut.typing.Tuple[T.Any, MaybeEvent[T.Any]]), T.Any] = (  #88 (line in Coconut source)
+    (andThen)(split(integral, accumHoldBy(plus, 0)), (lambda pair: plus(pair[1], pair[0]))))  #89 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #88 (line in Coconut source)
 
 #: count :: Integral b => SF (Event a) (Event b)
 #: -- how many events there have been, in each one
-count: SF[MaybeEvent[T.Any], MaybeEvent[int]] = accumBy(lambda n, _: n + 1, 0)  #84 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #84 (line in Coconut source)
+count: SF[MaybeEvent[T.Any], MaybeEvent[int]] = accumBy(lambda n, _: n + 1, 0)  #94 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #94 (line in Coconut source)
 
 
-__all__ = [  #87 (line in Coconut source)
-    "iterFrom",  #88 (line in Coconut source)
-    "integral",  #89 (line in Coconut source)
-    "trapezoidIntegral",  #90 (line in Coconut source)
-    "derivative",  #91 (line in Coconut source)
-    "imIntegral",  #92 (line in Coconut source)
-    "impulseIntegral",  #93 (line in Coconut source)
-    "count"]  #94 (line in Coconut source)
+__all__ = [  #97 (line in Coconut source)
+    "iterFrom",  #98 (line in Coconut source)
+    "integral",  #99 (line in Coconut source)
+    "trapezoidIntegral",  #100 (line in Coconut source)
+    "derivative",  #101 (line in Coconut source)
+    "imIntegral",  #102 (line in Coconut source)
+    "impulseIntegral",  #103 (line in Coconut source)
+    "count"]  #104 (line in Coconut source)

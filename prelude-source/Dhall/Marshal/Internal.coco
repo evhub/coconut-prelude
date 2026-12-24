@@ -27,7 +27,16 @@ import typing as T
 from prelude.base.classes import noInstance
 from prelude.base.instances import defines, method
 from prelude.base.newtype import Wrapper
-from prelude.base.types import Either, Just, Maybe, Nothing, Right, either, maybe, nothing
+from prelude.base.types import (
+    Either,
+    Just,
+    Maybe,
+    Nothing,
+    Right,
+    either,
+    maybe,
+    nothing,
+)
 from prelude.Data.Either.Validation import Failure, Success, Validation
 from prelude.Data.Functor.Contravariant.Divisible import divided
 from prelude.Data.Int import FixedInt
@@ -35,14 +44,44 @@ from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.Data.Scientific import fromFloatDigits, Scientific
 from prelude.Data.Sequence import Seq
 from prelude.Data.Time import (
-    Day, fromGregorian, LocalTime, TimeOfDay, TimeZone, toGregorian, utc, UTCTime, utcToZonedTime, ZonedTime,
+    Day,
+    fromGregorian,
+    LocalTime,
+    TimeOfDay,
+    TimeZone,
+    toGregorian,
+    utc,
+    UTCTime,
+    utcToZonedTime,
+    ZonedTime,
     zonedTimeToUTC,
 )
 from prelude.Dhall.Eval import alphaNormalize, normalize
 from prelude.Dhall.Pretty import \pretty
 from prelude.Dhall.Syntax import (
-    App, BoolLit, Builtin, BytesLit, Const, DateLiteral, DoubleLit, Expr, Field, freeIn, IntegerLit, Lam, ListLit,
-    NaturalLit, Op, overSubExpressions, Pi, Record, RecordLit, Some, subExpressions, TextLit, TimeLiteral,
+    App,
+    BoolLit,
+    Builtin,
+    BytesLit,
+    Const,
+    DateLiteral,
+    DoubleLit,
+    Expr,
+    Field,
+    freeIn,
+    IntegerLit,
+    Lam,
+    ListLit,
+    NaturalLit,
+    Op,
+    overSubExpressions,
+    Pi,
+    Record,
+    RecordLit,
+    Some,
+    subExpressions,
+    TextLit,
+    TimeLiteral,
     TimeZoneLiteral, Union, Var,
 )
 import prelude.Dhall.Syntax as D
@@ -133,7 +172,9 @@ data Decoder[A](extract: Expr -> Extractor[A], expected: Expr):
     -- how to get a value from an expression's normal form, and the type that
     --  the expression should have (where a ? between types is for either)
     """
-    def __fmap__[B](self, func: A -> B) -> Decoder[B] = Decoder(self.extract ..> .__fmap__(func), self.expected)
+    def __fmap__[B](self, func: A -> B) -> Decoder[B] = Decoder(
+        self.extract ..> .__fmap__(func), self.expected
+    )
 
 
 data Encoder[A](embed: A -> Expr, declared: Expr):
@@ -141,7 +182,9 @@ data Encoder[A](embed: A -> Expr, declared: Expr):
     data Encoder a = Encoder { embed :: a -> Expr Src Void, declared :: Expr Src Void }
     -- how to write a value, and the type of the expression
     """
-    def __contramap__(self, func: T.Any -> T.Any) -> Encoder[T.Any] = Encoder(func ..> self.embed, self.declared)
+    def __contramap__(self, func: T.Any -> T.Any) -> Encoder[T.Any] = Encoder(
+        func ..> self.embed, self.declared
+    )
 
 
 def accepts(expected: Expr, actual: Expr) -> bool =
@@ -179,7 +222,9 @@ def _decoder_of(expected: Expr, func: Expr -> Maybe[T.Any]) -> Decoder[T.Any] =
 
 
 #: bool :: Decoder Bool
-bool_: Decoder[bool] = _decoder_of(D.Bool, e => Just(e.value) if e `isinstance` BoolLit else nothing)
+bool_: Decoder[bool] = _decoder_of(
+    D.Bool, e => Just(e.value) if e `isinstance` BoolLit else nothing
+)
 
 #: natural :: Decoder Natural
 natural: Decoder[Natural] = _decoder_of(
@@ -187,15 +232,20 @@ natural: Decoder[Natural] = _decoder_of(
 )
 
 #: integer :: Decoder Integer
-integer: Decoder[int] = _decoder_of(D.Integer, e => Just(e.value) if e `isinstance` IntegerLit else nothing)
+integer: Decoder[int] = _decoder_of(
+    D.Integer, e => Just(e.value) if e `isinstance` IntegerLit else nothing
+)
 
 #: either of them, which isn't from dhall
 int_: Decoder[int] = _decoder_of(
-    Op("?", D.Natural, D.Integer), e => Just(e.value) if e `isinstance` (NaturalLit, IntegerLit) else nothing
+    Op("?", D.Natural, D.Integer),
+    e => Just(e.value) if e `isinstance` (NaturalLit, IntegerLit) else nothing,
 )
 
 #: double :: Decoder Double
-double: Decoder[float] = _decoder_of(D.Double, e => Just(e.value) if e `isinstance` DoubleLit else nothing)
+double: Decoder[float] = _decoder_of(
+    D.Double, e => Just(e.value) if e `isinstance` DoubleLit else nothing
+)
 
 #: scientific :: Decoder Scientific
 scientific: Decoder[Scientific] = double.__fmap__(fromFloatDigits)
@@ -212,17 +262,23 @@ strictBytes: Decoder[bytes] = _decoder_of(
 
 #: day :: Decoder Day
 day: Decoder[Day] = _decoder_of(
-    D.Date, e => Just(fromGregorian(e.year, e.month, e.day)) if e `isinstance` DateLiteral else nothing
+    D.Date,
+    e => Just(
+        fromGregorian(e.year, e.month, e.day)
+    ) if e `isinstance` DateLiteral else nothing,
 )
 
 #: timeOfDay :: Decoder TimeOfDay
 timeOfDay: Decoder[TimeOfDay] = _decoder_of(D.Time, e => (
-    Just(TimeOfDay(e.hour, e.minute, _seconds(e.second, e.fraction))) if e `isinstance` TimeLiteral else nothing
+    Just(TimeOfDay(e.hour, e.minute, _seconds(e.second, e.fraction)))
+    if e `isinstance` TimeLiteral
+    else nothing
 ))
 
 #: timeZone :: Decoder TimeZone
 timeZone: Decoder[TimeZone] = _decoder_of(
-    D.TimeZone, e => Just(TimeZone(e.minutes)) if e `isinstance` TimeZoneLiteral else nothing
+    D.TimeZone,
+    e => Just(TimeZone(e.minutes)) if e `isinstance` TimeZoneLiteral else nothing,
 )
 
 
@@ -239,7 +295,9 @@ def bounded(tp: T.Any) -> Decoder[T.Any] =
         low, high = tp.__minBound__(), tp.__maxBound__()
         either_error = result => andThen(result, n => (
             Success(tp(n)) if low <= n <= high
-            else extractError(f"Error: {n} doesn't fit in {tp.__name__}, whose values are from {low} to {high}")
+            else extractError(
+                f"Error: {n} doesn't fit in {tp.__name__}, whose values are from {low} to {high}"
+            )
         ))
 
 
@@ -274,7 +332,10 @@ def list_[A](decoder: Decoder[A]) -> Decoder[T.List[A]]:
     """
     expected = App(D.List, decoder.expected)
     return Decoder(
-        e => _collected(map(decoder.extract, e.items)) if e `isinstance` ListLit else typeError(expected, e), expected
+        e => _collected(
+            map(decoder.extract, e.items)
+        ) if e `isinstance` ListLit else typeError(expected, e),
+        expected,
     )
 
 
@@ -342,13 +403,20 @@ def pair[A, B](first: Decoder[A], second: Decoder[B]) -> Decoder[(A; B)] =
     fields({"_1": first, "_2": second}, tuple)
 
 
-def fields(decoders: T.Mapping[str, Decoder[T.Any]], make: T.List[T.Any] -> T.Any) -> Decoder[T.Any]:
+def fields(
+    decoders: T.Mapping[str, Decoder[T.Any]],
+    make: T.List[T.Any] -> T.Any,
+) -> Decoder[T.Any]:
     """A decoder of a record, from a decoder for each field, and a function of all of the values."""
     expected = Record({name: decoders[name].expected for name in sorted(decoders)})
     return Decoder(
         e => (
-            _collected(decoder.extract(e.fields[name]) for name, decoder in decoders.items()).__fmap__(make)
-            if e `isinstance` RecordLit and e.fields.keys() == decoders.keys() else typeError(expected, e)
+            _collected(
+                decoder.extract(e.fields[name]) for name, decoder in decoders.items()
+            ).__fmap__(make)
+            if e `isinstance` RecordLit and e.fields.keys() == decoders.keys() else typeError(
+                expected, e
+            )
         ),
         expected,
     )
@@ -358,7 +426,9 @@ def fields(decoders: T.Mapping[str, Decoder[T.Any]], make: T.List[T.Any] -> T.An
 unit: Decoder[(;)] = fields({}, tuple)
 
 #: localTime :: Decoder LocalTime
-localTime: Decoder[LocalTime] = fields({"date": day, "time": timeOfDay}, xs => LocalTime(*xs))
+localTime: Decoder[LocalTime] = fields(
+    {"date": day, "time": timeOfDay}, xs => LocalTime(*xs)
+)
 
 #: zonedTime :: Decoder ZonedTime
 zonedTime: Decoder[ZonedTime] = fields(
@@ -386,13 +456,20 @@ def alternatives(decoders: T.Mapping[str, Decoder[T.Any]?]) -> Decoder[T.Any]:
     return Decoder(extract, expected)
 
 
-def function[A, B](encoder: Encoder[A], argument: Expr, decoder: Decoder[B]) -> Decoder[A -> B] =
+def function[A, B](
+    encoder: Encoder[A],
+    argument: Expr,
+    decoder: Decoder[B],
+) -> Decoder[A -> B] =
     """
     function :: Encoder a -> Decoder b -> Decoder (a -> b)
     -- argument is the type that the function can take, which for an int isn't
     --  only the one that it's written as
     """
-    Decoder(e => Success(x => _applied(decoder, e, encoder.embed(x))), Pi("_", argument, decoder.expected))
+    Decoder(
+        e => Success(x => _applied(decoder, e, encoder.embed(x))),
+        Pi("_", argument, decoder.expected),
+    )
 
 
 def _applied(decoder: Decoder[T.Any], func: Expr, x: Expr) -> T.Any =
@@ -430,7 +507,10 @@ case def _fitted:
 # Records and unions, a field at a time:
 
 
-data RecordDecoder[A](decoders: T.Mapping[str, Decoder[T.Any]], make: T.Mapping[str, T.Any] -> A):
+data RecordDecoder[A](
+    decoders: T.Mapping[str, Decoder[T.Any]],
+    make: T.Mapping[str, T.Any] -> A,
+):
     """
     newtype RecordDecoder a
     -- an Applicative of fields, which record makes a Decoder from:
@@ -440,10 +520,13 @@ data RecordDecoder[A](decoders: T.Mapping[str, Decoder[T.Any]], make: T.Mapping[
     @staticmethod
     def __pure__[B](x: B) -> RecordDecoder[B] = RecordDecoder({}, const(x))
 
-    def __fmap__[B](self, func: A -> B) -> RecordDecoder[B] = RecordDecoder(self.decoders, self.make ..> func)
+    def __fmap__[B](self, func: A -> B) -> RecordDecoder[B] = RecordDecoder(
+        self.decoders, self.make ..> func
+    )
 
     def __ap__(self, other: RecordDecoder[T.Any]) -> RecordDecoder[T.Any] = RecordDecoder(
-        {**self.decoders, **other.decoders}, xs => T.cast(T.Any, self.make(xs))(other.make(xs))
+        {**self.decoders, **other.decoders},
+        xs => T.cast(T.Any, self.make(xs))(other.make(xs)),
     )
 
 
@@ -474,7 +557,9 @@ data UnionDecoder[A](decoders: T.Mapping[str, Decoder[A]]):
     def __mappend__[B](self, other: UnionDecoder[B]) -> UnionDecoder[A | B] = UnionDecoder({**other.decoders, **self.decoders})  # type: ignore
 
     def __fmap__[B](self, func: A -> B) -> UnionDecoder[B] =
-        UnionDecoder({name: decoder.__fmap__(func) for name, decoder in self.decoders.items()})
+        UnionDecoder(
+            {name: decoder.__fmap__(func) for name, decoder in self.decoders.items()}
+        )
 
 
 def constructor[A](name: str, decoder: Decoder[A]) -> UnionDecoder[A] =
@@ -489,12 +574,21 @@ def union_[A](decoder: UnionDecoder[A]) -> Decoder[A]:
     """
     union :: UnionDecoder a -> Decoder a
     """
-    empties = [name for name, inner in decoder.decoders.items() if inner.expected == Record({})]
-    whole = alternatives({name: None if name in empties else inner for name, inner in decoder.decoders.items()})
+    empties = [
+        name for name, inner in decoder.decoders.items() if inner.expected == Record({})
+    ]
+    whole = alternatives(
+        {
+            name: None if name in empties else inner
+            for name, inner in decoder.decoders.items()
+        }
+    )
 
     case def extract:
         type(e: Expr) -> Extractor[A]
-        case(Field(Union(_), name) if name in empties) = decoder.decoders[name].extract(RecordLit({}))
+        case(Field(Union(_), name) if name in empties) = decoder.decoders[name].extract(
+            RecordLit({})
+        )
         case(e) = whole.extract(e)
 
     return Decoder(extract, whole.expected)
@@ -503,7 +597,10 @@ def union_[A](decoder: UnionDecoder[A]) -> Decoder[A]:
 # Encoders:
 
 
-def _encoder(embed: T.Any -> Expr, declared: Expr) -> Encoder[T.Any] = Encoder(embed, declared)
+def _encoder(
+    embed: T.Any -> Expr,
+    declared: Expr,
+) -> Encoder[T.Any] = Encoder(embed, declared)
 
 
 def _written_time(t: TimeOfDay) -> Expr = TimeLiteral(t.todHour, t.todMin, int(t.todSec // 1), digits.rstrip("0")) where:
@@ -512,30 +609,53 @@ def _written_time(t: TimeOfDay) -> Expr = TimeLiteral(t.todHour, t.todMin, int(t
 
 def _encoded_list(inner: Encoder[T.Any]) -> Encoder[T.Any]:
     declared = App(D.List, inner.declared)
-    return Encoder(xs => (found => ListLit(None if found else declared, found))(tuple(map(inner.embed, xs))), declared)
+    return Encoder(
+        xs => (found => ListLit(None if found else declared, found))(
+            tuple(map(inner.embed, xs))
+        ),
+        declared,
+    )
 
 
 def _encoded_maybe(inner: Encoder[T.Any]) -> Encoder[T.Any] = Encoder(
-    maybe$(App(Builtin("None"), inner.declared), inner.embed ..> Some), App(D.Optional, inner.declared)
+    maybe$(App(Builtin("None"), inner.declared), inner.embed ..> Some),
+    App(D.Optional, inner.declared),
 )
 
 
-def _encoded_fields(encoders: T.Mapping[str, Encoder[T.Any]], split: T.Any -> T.Any$[]) -> Encoder[T.Any] =
+def _encoded_fields(
+    encoders: T.Mapping[str, Encoder[T.Any]],
+    split: T.Any -> T.Any$[],
+) -> Encoder[T.Any] =
     """An encoder of a record, from an encoder for each field, and what gives all of the values."""
     Encoder(
-        x => RecordLit({name: encoder.embed(y) for (name, encoder), y in zip(encoders.items(), split(x))}),
+        x => RecordLit(
+            {
+                name: encoder.embed(y)
+                for (name, encoder), y in zip(encoders.items(), split(x))
+            }
+        ),
         Record({name: encoder.declared for name, encoder in encoders.items()}),
     )
 
 
 def _encoded_alternatives(encoders: T.Mapping[str, Encoder[T.Any]?], split: T.Any -> (str; T.Any)) -> Encoder[T.Any]:
     """An encoder of a union, from an encoder for each alternative, and what gives a value's name, and what's in it."""
-    declared = Union({name: encoder.declared if encoder is not None else None for name, encoder in encoders.items()})
+    declared = Union(
+        {
+            name: encoder.declared if encoder is not None else None
+            for name, encoder in encoders.items()
+        }
+    )
 
     def embed(x: T.Any) -> Expr:
         name, value = split(x)
         encoder = encoders[name]
-        return Field(declared, name) if encoder is None else App(Field(declared, name), encoder.embed(value))
+        return (
+            Field(declared, name)
+            if encoder is None
+            else App(Field(declared, name), encoder.embed(value))
+        )
 
     return Encoder(embed, declared)
 
@@ -613,7 +733,9 @@ def encodeConstructorWith[A](name: str, encoder: Encoder[A]) -> UnionEncoder[A] 
     encodeConstructorWith :: Text -> Encoder a -> UnionEncoder a
     -- an alternative (which doesn't have a value if it's a unit)
     """
-    UnionEncoder({name: None if encoder.declared == Record({}) else encoder}, x => (name, x))
+    UnionEncoder(
+        {name: None if encoder.declared == Record({}) else encoder}, x => (name, x)
+    )
 
 
 def (x: UnionEncoder[T.Any]) >|< (y: UnionEncoder[T.Any]) -> UnionEncoder[Either[T.Any, T.Any]] =
@@ -722,9 +844,15 @@ _simple: T.Dict[T.Any, _Both] = {
     TimeZone: (timeZone, _encoder(.timeZoneMinutes ..> TimeZoneLiteral, D.TimeZone)),
 }
 
-_local_encoder = _encoded_fields({"date": _simple[Day][1], "time": _simple[TimeOfDay][1]}, ident)
+_local_encoder = _encoded_fields(
+    {"date": _simple[Day][1], "time": _simple[TimeOfDay][1]}, ident
+)
 _zoned_encoder = _encoded_fields(
-    {"date": _simple[Day][1], "time": _simple[TimeOfDay][1], "timeZone": _simple[TimeZone][1]},
+    {
+        "date": _simple[Day][1],
+        "time": _simple[TimeOfDay][1],
+        "timeZone": _simple[TimeZone][1],
+    },
     t => [*t.zonedTimeToLocalTime, t.zonedTimeZone],
 )
 
@@ -744,7 +872,9 @@ _python_types: T.Dict[T.Any, (T.Any; T.Any -> T.Any; T.Any -> T.Any)] = {
     ),
 } where:
     def _to_python_time(t: TimeOfDay) -> _datetime.time =
-        _datetime.time(t.todHour, t.todMin, int(t.todSec // 1), int(t.todSec % 1 * 10**6))
+        _datetime.time(
+            t.todHour, t.todMin, int(t.todSec // 1), int(t.todSec % 1 * 10**6)
+        )
 
     def _from_python_time(t: _datetime.time) -> TimeOfDay =
         TimeOfDay(t.hour, t.minute, _seconds(t.second, f"{t.microsecond:06}"))
@@ -756,12 +886,20 @@ def _python_datetime() -> _Both:
         _both({}, tp) for tp in (_datetime.date, _datetime.time, _datetime.timezone)
     ]
     local = fields({"date": date, "time": time}, xs => _datetime.datetime.combine(*xs))
-    zoned = fields({"date": date, "time": time, "timeZone": zone}, xs => _datetime.datetime.combine(*xs))
+    zoned = fields(
+        {"date": date, "time": time, "timeZone": zone},
+        xs => _datetime.datetime.combine(*xs),
+    )
     local_ = _encoded_fields({"date": date_, "time": time_}, t => [t.date(), t.time()])
-    zoned_ = _encoded_fields({"date": date_, "time": time_, "timeZone": zone_}, t => [t.date(), t.time(), t.tzinfo])
+    zoned_ = _encoded_fields(
+        {"date": date_, "time": time_, "timeZone": zone_},
+        t => [t.date(), t.time(), t.tzinfo],
+    )
     return (
         Decoder(
-            e => (zoned if e `isinstance` RecordLit and "timeZone" in e.fields else local).extract(e),
+            e => (
+                zoned if e `isinstance` RecordLit and "timeZone" in e.fields else local
+            ).extract(e),
             Op("?", local.expected, zoned.expected),
         ),
         Encoder(t => (local_ if t.tzinfo is None else zoned_).embed(t), local_.declared),
@@ -789,7 +927,11 @@ def _key(origin: T.Any, args: T.Tuple[T.Any, ...]) -> T.Any =
 
 case def _by_type:
     type(above: _Above, origin: T.Any, args: T.Tuple[T.Any, ...]) -> _Both
-    case(above, origin, args if _key(origin, args) in above) = _inside(*above[_key(origin, args)])
+    case(
+        above,
+        origin,
+        args if _key(origin, args) in above
+    ) = _inside(*above[_key(origin, args)])
     case(_, origin, _ if origin in _simple) = _simple[origin]
     case(_, origin, _ if origin in _times) = _times[origin]
     case(_, origin, _ if origin in _python_types) =
@@ -798,35 +940,56 @@ case def _by_type:
             decoder, encoder = _both({}, tp)
     case(_, ==_datetime.datetime, _) = _python_datetime()
     case(_, ==T.Any, _) = (dynamic, _unwritable(T.Any))
-    case(above, origin, args if origin `defines` "__fromDhall__" or origin `defines` "__toDhall__") =
+    case(
+        above,
+        origin,
+        args if origin `defines` "__fromDhall__" or origin `defines` "__toDhall__"
+    ) =
         _defined(above, origin, args)
     case(_, origin, _ if origin `isinstance` type and origin `issubclass` FixedInt) = (
         bounded(origin),
-        _encoder(int ..> (IntegerLit if origin._signed else NaturalLit), D.Integer if origin._signed else D.Natural)
+        _encoder(
+            int ..> (IntegerLit if origin._signed else NaturalLit),
+            D.Integer if origin._signed else D.Natural,
+        )
     )
     case(above, origin, args if origin in (Maybe, Just, Nothing)) =
         (maybe_(decoder), _encoded_maybe(encoder)) where:
             decoder, encoder = _both(above, args[0] if args else T.Any)
     case(above, ==T.Union, args if type(None) in args) =
         (maybe_(decoder).__fmap__(maybe$(None, ident)), _encoded_maybe(encoder).__contramap__(x => nothing if x is None else Just(x))) where:
-            decoder, encoder = _both(above, T.Union[tuple(arg for arg in args if arg is not type(None))])
+            decoder, encoder = _both(
+                above, T.Union[tuple(arg for arg in args if arg is not type(None))]
+            )
     case(above, origin, args if origin in _abstract) =
         (_abstract[origin](decoder), _encoded_list(encoder)) where:
             decoder, encoder = _both(above, args[0] if args else T.Any)
     case(above, ==tuple, (tp, ==...)) = (list_(decoder).__fmap__(tuple), _encoded_list(encoder)) where:
         decoder, encoder = _both(above, tp)
     case(above, ==tuple, args) = _record_of(above, {f"_{i}": arg for i, arg in enumerate(args, 1)}, tuple)
-    case(above, origin, args if origin `isinstance` type and origin `issubclass` T.Mapping) =
+    case(
+        above,
+        origin,
+        args if origin `isinstance` type and origin `issubclass` T.Mapping
+    ) =
         (
             map_(key, value).__fmap__(ident if origin is _abc.Mapping else origin),
             _encoded_list(_encoded_fields({"mapKey": key_, "mapValue": value_}, ident)).__contramap__(.items()),
         ) where:
-            (key, key_), (value, value_) = [_both(above, arg) for arg in args or (str, T.Any)]
+            (key, key_), (value, value_) = [
+                _both(above, arg) for arg in args or (str, T.Any)
+            ]
     case(above, ==_abc.Callable, args) = _function(above, args)
     case(above, ==Either, args) = _generic(InterpretOptions(singletonConstructors=Bare()), above, Either, args)
-    case(above, origin, args if origin `isinstance` type and origin `issubclass` Wrapper) =
+    case(
+        above,
+        origin,
+        args if origin `isinstance` type and origin `issubclass` Wrapper
+    ) =
         (decoder.__fmap__(origin), encoder.__contramap__(.unwrap())) where:
-            decoder, encoder = _both(above, next(iter(field_types(origin, args).values())))
+            decoder, encoder = _both(
+                above, next(iter(field_types(origin, args).values()))
+            )
     case(_, origin, _ if origin `isinstance` type and origin `issubclass` _enum.Enum) = (
         alternatives(dict.fromkeys(origin.__members__)).__fmap__(name => origin[name]),
         _encoded_alternatives(dict.fromkeys(origin.__members__), x => (x.name, None)),
@@ -848,7 +1011,11 @@ def _defined(above: _Above, origin: T.Any, args: T.Tuple[T.Any, ...]) -> _Both =
         others = () => _knotted(defaultInterpretOptions, above, origin, args)
 
 
-def _record_of(above: _Above, types: T.Mapping[str, T.Any], make: T.Any -> T.Any) -> _Both =
+def _record_of(
+    above: _Above,
+    types: T.Mapping[str, T.Any],
+    make: T.Any -> T.Any,
+) -> _Both =
     """A record, and a function from a list of its values."""
     (fields({name: x for name, (x, _) in both.items()}, make), _encoded_fields({name: x for name, (_, x) in both.items()}, ident)) where:
         both = {name: _both(above, tp) for name, tp in types.items()}
@@ -857,13 +1024,19 @@ def _record_of(above: _Above, types: T.Mapping[str, T.Any], make: T.Any -> T.Any
 def _function(above: _Above, args: T.Tuple[T.Any, ...]) -> _Both:
     """A function, which takes each of its arguments in turn in Dhall."""
     if len(args) != 2 or args[0] is ...:
-        raise TypeError("a function in Dhall needs the types of its arguments and its result")
+        raise TypeError(
+            "a function in Dhall needs the types of its arguments and its result"
+        )
     arguments = [_both(above, arg) for arg in args[0]]
     curried_ = reduce(
-        (decoder, both) => function(both[1], both[0].expected, decoder), reversed(arguments), _both(above, args[1])[0]
+        (decoder, both) => function(both[1], both[0].expected, decoder),
+        reversed(arguments),
+        _both(above, args[1])[0],
     )
     return (
-        curried_ if len(arguments) == 1 else curried_.__fmap__(func => (*xs) => reduce(call, xs, func)),
+        curried_ if len(arguments) == 1 else curried_.__fmap__(
+            func => (*xs) => reduce(call, xs, func)
+        ),
         _unwritable("a function"),
     )
 
@@ -872,7 +1045,11 @@ def _function(above: _Above, args: T.Tuple[T.Any, ...]) -> _Both:
 
 
 def _constructor(
-    options: InterpretOptions, above: _Above, con: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any
+    options: InterpretOptions,
+    above: _Above,
+    con: T.Any,
+    args: T.Tuple[T.Any, ...],
+    owner: T.Any,
 ) -> _Both:
     """What's in a constructor."""
     types = field_types(con, args, owner)
@@ -883,7 +1060,12 @@ def _constructor(
     return _record_of(above, names, xs => con(*xs))
 
 
-def _generic(options: InterpretOptions, above: _Above, origin: T.Any, args: T.Tuple[T.Any, ...]) -> _Both:
+def _generic(
+    options: InterpretOptions,
+    above: _Above,
+    origin: T.Any,
+    args: T.Tuple[T.Any, ...],
+) -> _Both:
     """A data type from its fields."""
     variants = getattr(origin, "__union_variants__", None)
     if variants is None:
@@ -901,7 +1083,8 @@ def _generic(options: InterpretOptions, above: _Above, origin: T.Any, args: T.Tu
             name: x[0] if x is not None else None for name, x in both.items()
         }).__fmap__(x => constructors[x]() if x `isinstance` str and x in constructors else x),
         _encoded_alternatives(
-            {name: x[1] if x is not None else None for name, x in both.items()}, x => (names[type(x)], x)
+            {name: x[1] if x is not None else None for name, x in both.items()},
+            x => (names[type(x)], x),
         ),
     )
 
@@ -915,7 +1098,12 @@ def _inside(name: str, whole: () -> _Both) -> _Both =
             case(e) = typeError(Var(name), e)
 
 
-def _knotted(options: InterpretOptions, above: _Above, origin: T.Any, args: T.Tuple[T.Any, ...]) -> _Both:
+def _knotted(
+    options: InterpretOptions,
+    above: _Above,
+    origin: T.Any,
+    args: T.Tuple[T.Any, ...],
+) -> _Both:
     """
     A data type from its fields. If it's inside of itself, it's a function of a
     type for its values, and of what makes one from a layer:
@@ -924,19 +1112,29 @@ def _knotted(options: InterpretOptions, above: _Above, origin: T.Any, args: T.Tu
     """
     name = f"{getattr(origin, '__name__', 'result')}{len(above) or ''}"
     make = f"make {name}"
-    whole = _generic(options, {**above, _key(origin, args): (name, () => whole)}, origin, args)
+    whole = _generic(
+        options, {**above, _key(origin, args): (name, () => whole)}, origin, args
+    )
     decoder, encoder = whole
     if not freeIn(name, 0, decoder.expected):
         return whole
     def extract(e: Expr) -> Extractor[T.Any] = _inside(name, () => whole)[0].extract(
         normalize(App(App(e, Var(name)), Var(make)))
     )
-    def typed(layer: Expr) -> Expr = Pi(name, Const("Type"), Pi(make, Pi("_", layer, Var(name)), Var(name)))
+    def typed(layer: Expr) -> Expr = Pi(
+        name, Const("Type"), Pi(make, Pi("_", layer, Var(name)), Var(name))
+    )
     return (
         Decoder(extract, typed(decoder.expected)),
         Encoder(
             x => Lam(
-                name, Const("Type"), Lam(make, Pi("_", encoder.declared, Var(name)), App(Var(make), encoder.embed(x)))
+                name,
+                Const("Type"),
+                Lam(
+                    make,
+                    Pi("_", encoder.declared, Var(name)),
+                    App(Var(make), encoder.embed(x)),
+                ),
             ),
             typed(encoder.declared),
         ),

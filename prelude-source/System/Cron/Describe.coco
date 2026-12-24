@@ -12,7 +12,15 @@ import typing as T
 
 from prelude.Data.List.NonEmpty import toList
 from prelude.System.Cron.Types import (
-    BaseField, CronField, CronSchedule, Field, ListField, RangeField, SpecificField, Star, StepField,
+    BaseField,
+    CronField,
+    CronSchedule,
+    Field,
+    ListField,
+    RangeField,
+    SpecificField,
+    Star,
+    StepField,
 )
 
 
@@ -26,7 +34,9 @@ data OptionBuilder(build: _Options -> _Options):
     data OptionBuilder
     -- how to describe a schedule: a Monoid, in which later options win
     """
-    def __mappend__(self, other: OptionBuilder) -> OptionBuilder = OptionBuilder(self.build ..> other.build)
+    def __mappend__(self, other: OptionBuilder) -> OptionBuilder = OptionBuilder(
+        self.build ..> other.build
+    )
 
     @staticmethod
     def __mempty__() -> OptionBuilder = defaultOpts
@@ -75,20 +85,41 @@ union _Described:
 
 
 _MONTHS = (
-    "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
     "December",
 )
-_WEEKDAYS = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+_WEEKDAYS = (
+    "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
+)
 
 _month: int -> str = n => _MONTHS[min(max(n, 1), 12) - 1]
 _weekday: int -> str = n => _WEEKDAYS[0 if n == 7 else min(max(n, 0), 6)]
 
 _minutes = _Kind(
-    "minute", "minutes", str, ("at", "minutes past the hour"), ("minutes", "through", "past the hour"), ("at", ""),
+    "minute",
+    "minutes",
+    str,
+    ("at", "minutes past the hour"),
+    ("minutes", "through", "past the hour"),
+    ("at", ""),
     n => f"starting at {n} minutes past the hour" if n else "",
 )
 _days = _Kind(
-    "day", "days", str, ("on day", "of the month"), ("between days", "and", "of the month"),
+    "day",
+    "days",
+    str,
+    ("on day", "of the month"),
+    ("between days", "and", "of the month"),
     ("on days", "of the month"), n => f"starting on day {n} of the month",
 )
 _months = _Kind(
@@ -96,7 +127,12 @@ _months = _Kind(
     n => f"{_month(n)} through December" if n != 1 else "",
 )
 _weekdays = _Kind(
-    "day of the week", "days of the week", _weekday, ("only on", ""), ("", "through", ""), ("only on", ""),
+    "day of the week",
+    "days of the week",
+    _weekday,
+    ("only on", ""),
+    ("", "through", ""),
+    ("only on", ""),
     n => f"{_weekday(n)} through Saturday",
 )
 
@@ -119,7 +155,11 @@ def _words(*words: str) -> str = " ".join(filter(None, words))
 
 
 def _listed(xs: T.List[str]) -> str =
-    " and ".join(xs) if len(xs) < 3 else ", ".join(xs[:-2]) + ", " + " and ".join(xs[-2:])
+    (
+        " and ".join(xs)
+        if len(xs) < 3
+        else ", ".join(xs[:-2]) + ", " + " and ".join(xs[-2:])
+    )
 
 
 case def _item:
@@ -164,11 +204,20 @@ case def _describeTime:
     case(twenty_four, Field(SpecificField(m)), Field(SpecificField(h))) =
         [_Concrete("at " + _at(twenty_four, m, h))]
     case(twenty_four, Field(RangeField(begin, end)), Field(SpecificField(h))) =
-        [_Concrete(f"every minute between {_at(twenty_four, begin, h)} and {_at(twenty_four, end, h)}")]
-    case(twenty_four, Field(SpecificField(m)), ListField(hs) if Star() not in toList(hs)) =
+        [
+            _Concrete(
+                f"every minute between {_at(twenty_four, begin, h)} and {_at(twenty_four, end, h)}"
+            )
+        ]
+    case(
+        twenty_four,
+        Field(SpecificField(m)),
+        ListField(hs) if Star() not in toList(hs)
+    ) =
         [_Concrete("at " + _listed([_hourAt(twenty_four, m, h) for h in toList(hs)]))]
     case(twenty_four, minute, hour) = [
-        _Concrete(_describeField(_minutes, minute).text), _describeField(_hours(twenty_four), hour)
+        _Concrete(_describeField(_minutes, minute).text),
+        _describeField(_hours(twenty_four), hour),
     ]
 
 
@@ -177,7 +226,8 @@ case def _hourAt:
     type(twenty_four: bool, minute: int, hour: BaseField) -> str
     case(twenty_four, minute, SpecificField(h)) = _at(twenty_four, minute, h)
     case(twenty_four, minute, hours) = _words(
-        _describeField(_minutes, SpecificField(minute)).text, _describeField(_hours(twenty_four), hours).text
+        _describeField(_minutes, SpecificField(minute)).text,
+        _describeField(_hours(twenty_four), hours).text,
     )
 
 
@@ -187,7 +237,9 @@ def describe(options: OptionBuilder, schedule: CronSchedule) -> str:
     """
     chosen = options.build(_Options())
     always = [
-        *_describeTime(chosen.twenty_four, schedule.minute.minuteSpec, schedule.hour.hourSpec),
+        *_describeTime(
+            chosen.twenty_four, schedule.minute.minuteSpec, schedule.hour.hourSpec
+        ),
         _describeField(_days, schedule.dayOfMonth.dayOfMonthSpec),
         _describeField(_weekdays, schedule.dayOfWeek.dayOfWeekSpec),
     ]

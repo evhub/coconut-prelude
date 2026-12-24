@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5609baa1
+# __coconut_hash__ = 0xe10667ae
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Data/Int.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -232,90 +232,92 @@ class FixedInt(_IntBase):  #56 (line in Coconut source)
     @_coconut_tco  #64 (line in Coconut source)
     def __new__(cls, x: T.SupportsInt=0) -> T.Self:  #64 (line in Coconut source)
         n = int(x) % (1 << cls._bits)  #65 (line in Coconut source)
-        wrapped = n - (1 << cls._bits) if cls._signed and n >= 1 << (cls._bits - 1) else n  #66 (line in Coconut source)
-        return _coconut_tail_call_of(int.__new__)(cls, wrapped)  #67 (line in Coconut source)
+        wrapped = (  #66 (line in Coconut source)
+            n - (1 << cls._bits) if cls._signed and n >= 1 << (cls._bits - 1) else n)  #67 (line in Coconut source)
+        return _coconut_tail_call_of(int.__new__)(cls, wrapped)  #69 (line in Coconut source)
 
 
-    @classmethod  #69 (line in Coconut source)
-    @_coconut_tco  #70 (line in Coconut source)
-    def __minBound__(cls) -> T.Self:  #70 (line in Coconut source)
-        return _coconut_tail_call_of(cls)(-(1 << (cls._bits - 1)) if cls._signed else 0)  #70 (line in Coconut source)
+    @classmethod  #71 (line in Coconut source)
+    @_coconut_tco  #72 (line in Coconut source)
+    def __minBound__(cls) -> T.Self:  #72 (line in Coconut source)
+        return _coconut_tail_call_of(cls)(-(1 << (cls._bits - 1)) if cls._signed else 0)  #72 (line in Coconut source)
 
 
-    @classmethod  #72 (line in Coconut source)
-    @_coconut_tco  #73 (line in Coconut source)
-    def __maxBound__(cls) -> T.Self:  #73 (line in Coconut source)
-        return _coconut_tail_call_of(cls)((1 << (cls._bits - 1)) - 1 if cls._signed else (1 << cls._bits) - 1)  #73 (line in Coconut source)
+    @classmethod  #74 (line in Coconut source)
+    @_coconut_tco  #75 (line in Coconut source)
+    def __maxBound__(cls) -> T.Self:  #75 (line in Coconut source)
+        return _coconut_tail_call_of(cls)(  #75 (line in Coconut source)
+            (1 << (cls._bits - 1)) - 1 if cls._signed else (1 << cls._bits) - 1)  #76 (line in Coconut source)
 
 
-    @classmethod  #75 (line in Coconut source)
-    @_coconut_tco  #76 (line in Coconut source)
-    def __toEnum__(cls, n: int) -> T.Self:  #76 (line in Coconut source)
-        if not int(cls.__minBound__()) <= n <= int(cls.__maxBound__()):  #77 (line in Coconut source)
-            raise ValueError(f"toEnum: {n} is out of range for {cls.__name__}")  #78 (line in Coconut source)
-        return _coconut_tail_call_of(cls)(n)  #79 (line in Coconut source)
+    @classmethod  #79 (line in Coconut source)
+    @_coconut_tco  #80 (line in Coconut source)
+    def __toEnum__(cls, n: int) -> T.Self:  #80 (line in Coconut source)
+        if not int(cls.__minBound__()) <= n <= int(cls.__maxBound__()):  #81 (line in Coconut source)
+            raise ValueError(f"toEnum: {n} is out of range for {cls.__name__}")  #82 (line in Coconut source)
+        return _coconut_tail_call_of(cls)(n)  #83 (line in Coconut source)
 
 
-    @_coconut_tco  #81 (line in Coconut source)
-    def __succ__(self) -> T.Self:  #81 (line in Coconut source)
-        if self == self.__maxBound__():  #82 (line in Coconut source)
-            raise OverflowError(f"succ: {type(self).__name__} maxBound")  #83 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(int(self) + 1)  #84 (line in Coconut source)
+    @_coconut_tco  #85 (line in Coconut source)
+    def __succ__(self) -> T.Self:  #85 (line in Coconut source)
+        if self == self.__maxBound__():  #86 (line in Coconut source)
+            raise OverflowError(f"succ: {type(self).__name__} maxBound")  #87 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(int(self) + 1)  #88 (line in Coconut source)
 
 
-    @_coconut_tco  #86 (line in Coconut source)
-    def __pred__(self) -> T.Self:  #86 (line in Coconut source)
-        if self == self.__minBound__():  #87 (line in Coconut source)
-            raise OverflowError(f"pred: {type(self).__name__} minBound")  #88 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(int(self) - 1)  #89 (line in Coconut source)
+    @_coconut_tco  #90 (line in Coconut source)
+    def __pred__(self) -> T.Self:  #90 (line in Coconut source)
+        if self == self.__minBound__():  #91 (line in Coconut source)
+            raise OverflowError(f"pred: {type(self).__name__} minBound")  #92 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(int(self) - 1)  #93 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #91 (line in Coconut source)
-    def __pow__(self, other: int) -> T.Self:  # type: ignore[override]  #91 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(pow(int(self), int(other), 1 << self._bits))  # type: ignore[override]  #91 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #95 (line in Coconut source)
+    def __pow__(self, other: int) -> T.Self:  # type: ignore[override]  #95 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(pow(int(self), int(other), 1 << self._bits))  # type: ignore[override]  #95 (line in Coconut source)
 
 
-    def __bitSize__(self) -> int:  #93 (line in Coconut source)
-        return self._bits  #93 (line in Coconut source)
+    def __bitSize__(self) -> int:  #97 (line in Coconut source)
+        return self._bits  #97 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #93 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #93 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #97 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #97 (line in Coconut source)
 
-class Int(FixedInt):  #96 (line in Coconut source)
+class Int(FixedInt):  #100 (line in Coconut source)
     """
     data Int -- a 64-bit signed integer
     -- (functions here that return an Int, such as length, return a Python
     --  int; use this for arithmetic that has to overflow like Haskell's)
-    """  #101 (line in Coconut source)
-    _bits = 64  #102 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    _bits = 64  #106 (line in Coconut source)
 
 
-class Int8(FixedInt):  #105 (line in Coconut source)
-    """data Int8 -- an 8-bit signed integer"""  #106 (line in Coconut source)
-    _bits = 8  #107 (line in Coconut source)
+class Int8(FixedInt):  #109 (line in Coconut source)
+    """data Int8 -- an 8-bit signed integer"""  #110 (line in Coconut source)
+    _bits = 8  #111 (line in Coconut source)
 
 
-class Int16(FixedInt):  #110 (line in Coconut source)
-    """data Int16 -- a 16-bit signed integer"""  #111 (line in Coconut source)
-    _bits = 16  #112 (line in Coconut source)
+class Int16(FixedInt):  #114 (line in Coconut source)
+    """data Int16 -- a 16-bit signed integer"""  #115 (line in Coconut source)
+    _bits = 16  #116 (line in Coconut source)
 
 
-class Int32(FixedInt):  #115 (line in Coconut source)
-    """data Int32 -- a 32-bit signed integer"""  #116 (line in Coconut source)
-    _bits = 32  #117 (line in Coconut source)
+class Int32(FixedInt):  #119 (line in Coconut source)
+    """data Int32 -- a 32-bit signed integer"""  #120 (line in Coconut source)
+    _bits = 32  #121 (line in Coconut source)
 
 
-class Int64(FixedInt):  #120 (line in Coconut source)
-    """data Int64 -- a 64-bit signed integer"""  #121 (line in Coconut source)
-    _bits = 64  #122 (line in Coconut source)
+class Int64(FixedInt):  #124 (line in Coconut source)
+    """data Int64 -- a 64-bit signed integer"""  #125 (line in Coconut source)
+    _bits = 64  #126 (line in Coconut source)
 
 
-__all__ = [  #125 (line in Coconut source)
-    "FixedInt",  #126 (line in Coconut source)
-    "Int8",  #127 (line in Coconut source)
-    "Int16",  #128 (line in Coconut source)
-    "Int32",  #129 (line in Coconut source)
-    "Int64",  #130 (line in Coconut source)
-    "Int"]  #131 (line in Coconut source)
+__all__ = [  #129 (line in Coconut source)
+    "FixedInt",  #130 (line in Coconut source)
+    "Int8",  #131 (line in Coconut source)
+    "Int16",  #132 (line in Coconut source)
+    "Int32",  #133 (line in Coconut source)
+    "Int64",  #134 (line in Coconut source)
+    "Int"]  #135 (line in Coconut source)

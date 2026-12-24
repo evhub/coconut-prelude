@@ -22,7 +22,9 @@ data PlotPoints[X, Y](title: str = "", values: (X; Y)[] = (), style: PointStyle 
 
     def __toPlot__(self) -> Plot[X, Y] =
         Plot(
-            place => mapM_(drawPoint$(self.style), [mapXY(place, x, y) for x, y in self.values]),
+            place => mapM_(
+                drawPoint$(self.style), [mapXY(place, x, y) for x, y in self.values]
+            ),
             [(self.title, _in_legend$(self.style))],
             ([x for x, _ in self.values], [y for _, y in self.values]),
         )
@@ -38,7 +40,10 @@ plot_points_values: Lens = field("values")
 
 def _in_legend(style: PointStyle, r: Rect) -> BackendProgram[Unit]:
     middle = (r.start.y + r.end.y) / 2
-    return mapM_(x => drawPoint(style, Point(x, middle)), [r.start.x, (r.start.x + r.end.x) / 2, r.end.x])
+    return mapM_(
+        x => drawPoint(style, Point(x, middle)),
+        [r.start.x, (r.start.x + r.end.x) / 2, r.end.x],
+    )
 
 
 __all__ = [

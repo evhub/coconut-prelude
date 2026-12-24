@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2c37075
+# __coconut_hash__ = 0xe8ba4e8c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_pool.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -170,266 +170,293 @@ class Counted(_coconut.typing.NamedTuple("Counted", [("pool", 'Pool[int]'), ("cr
 
 @_coconut_tco  #45 (line in Coconut source)
 def next_from(counter: IORef[int]) -> IO[int]:  #45 (line in Coconut source)
-    return _coconut_tail_call_of(atomicModifyIORef_)(counter, lambda n: (n + 1, n + 1))  #45 (line in Coconut source)
+    return _coconut_tail_call_of(atomicModifyIORef_)(  #45 (line in Coconut source)
+        counter, lambda n: (n + 1, n + 1))  #46 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(next_from)  #45 (line in Coconut source)
 
 
-@do  #48 (line in Coconut source)
-async def mk_pool(most: int, ttl: float=100, adjust: _coconut.typing.Callable[[PoolConfig[int]], PoolConfig[int]]=ident) -> IO[Counted]:  #49 (line in Coconut source)
-    created = await newIORef(0)  #50 (line in Coconut source)
-    freed = await newIORef(0)  #51 (line in Coconut source)
-    pool = await newPool(adjust(defaultPoolConfig(next_from(created), lambda _: next_from(freed), ttl, most)))  #52 (line in Coconut source)
-    return pure(Counted(pool, created, freed))  #53 (line in Coconut source)
+@do  #50 (line in Coconut source)
+async def mk_pool(  #51 (line in Coconut source)
+    most: int,  #52 (line in Coconut source)
+    ttl: float=100,  #53 (line in Coconut source)
+    adjust: _coconut.typing.Callable[[PoolConfig[int]], PoolConfig[int]]=ident  #54 (line in Coconut source)
+    ) -> IO[Counted]:  #55 (line in Coconut source)
+    created = await newIORef(0)  #56 (line in Coconut source)
+    freed = await newIORef(0)  #57 (line in Coconut source)
+    pool = await newPool(  #58 (line in Coconut source)
+        adjust(defaultPoolConfig(next_from(created), lambda _: next_from(freed), ttl, most)))  #59 (line in Coconut source)
+    return pure(Counted(pool, created, freed))  #61 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mk_pool)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mk_pool)  #50 (line in Coconut source)
 
 
-def stripes(pool: Pool[T.Any]) -> _coconut.typing.Sequence[Stripe[T.Any]]:  #56 (line in Coconut source)
-    return [unIO(readTVarIO(local.stripeVar)) for local in pool.localPools]  #56 (line in Coconut source)
+def stripes(pool: Pool[T.Any]) -> _coconut.typing.Sequence[Stripe[T.Any]]:  #64 (line in Coconut source)
+    return [unIO(readTVarIO(local.stripeVar)) for local in pool.localPools]  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripes)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripes)  #64 (line in Coconut source)
 
 
-def wait_until(ready: _coconut.typing.Callable[[], bool], tries: int=1000) -> None:  #59 (line in Coconut source)
-    assert tries, "timed out"  #60 (line in Coconut source)
-    if not ready():  #61 (line in Coconut source)
-        unIO(threadDelay(5000))  #62 (line in Coconut source)
-        wait_until(ready, tries - 1)  #63 (line in Coconut source)
+def wait_until(ready: _coconut.typing.Callable[[], bool], tries: int=1000) -> None:  #69 (line in Coconut source)
+    assert tries, "timed out"  #70 (line in Coconut source)
+    if not ready():  #71 (line in Coconut source)
+        unIO(threadDelay(5000))  #72 (line in Coconut source)
+        wait_until(ready, tries - 1)  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wait_until)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wait_until)  #69 (line in Coconut source)
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def give_back(taken: (_coconut.typing.Tuple[int, T.Any])) -> IO[Unit]:  #66 (line in Coconut source)
-    return _coconut_tail_call_of(putResource)(taken[1], taken[0])  #66 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
+def give_back(taken: (_coconut.typing.Tuple[int, T.Any])) -> IO[Unit]:  #76 (line in Coconut source)
+    return _coconut_tail_call_of(putResource)(taken[1], taken[0])  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(give_back)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(give_back)  #76 (line in Coconut source)
 
 
-def is_queued(pool: Pool[T.Any]) -> bool:  #69 (line in Coconut source)
-    return any((len(stripe.queue) > 0 for stripe in stripes(pool)))  #69 (line in Coconut source)
+def is_queued(pool: Pool[T.Any]) -> bool:  #79 (line in Coconut source)
+    return any(  #79 (line in Coconut source)
+        (len(stripe.queue) > 0 for stripe in stripes(pool)))  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_queued)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_queued)  #79 (line in Coconut source)
 
 
-@pytest.mark.parametrize("ttl, most, num", [(0.4, 1, 1), (float("nan"), 1, 1), (100, 0, 1), (100, 1, 0), (100, 2, 4)])  #72 (line in Coconut source)
-def test_config(ttl: float, most: int, num: int) -> None:  #73 (line in Coconut source)
-    config = (setNumStripes)(Just(num), defaultPoolConfig(pure(()), lambda _: pure(()), ttl, most))  #74 (line in Coconut source)
-    with pytest.raises(ValueError):  #75 (line in Coconut source)
-        unIO(newPool(config))  #76 (line in Coconut source)
+@pytest.mark.parametrize(  #84 (line in Coconut source)
+    "ttl, most, num",  #85 (line in Coconut source)
+    [(0.4, 1, 1), (float("nan"), 1, 1), (100, 0, 1), (100, 1, 0), (100, 2, 4)])  #86 (line in Coconut source)
+def test_config(ttl: float, most: int, num: int) -> None:  #88 (line in Coconut source)
+    config = (setNumStripes)(  #89 (line in Coconut source)
+        Just(num),  #90 (line in Coconut source)
+        defaultPoolConfig(pure(()), lambda _: pure(()), ttl, most))  #89 (line in Coconut source)
+    with pytest.raises(ValueError):  #92 (line in Coconut source)
+        unIO(newPool(config))  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_config)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_config)  #84 (line in Coconut source)
 
 
-def test_reuse() -> None:  #79 (line in Coconut source)
-    tp = unIO(mk_pool(5))  #80 (line in Coconut source)
-    assert unIO(withResource(tp.pool, pure)) == unIO(withResource(tp.pool, pure)) == 1  #81 (line in Coconut source)
-    assert unIO(readIORef(tp.createdCount)) == 1  #82 (line in Coconut source)
-    first, local = unIO(takeResource(tp.pool))  #83 (line in Coconut source)
-    second, _ = unIO(takeResource(tp.pool))  #84 (line in Coconut source)
-    assert first != second, _coconut_assert_msg('first != second', 'first', first, 'second', second)  #85 (line in Coconut source)
-    unIO(putResource(local, first))  #86 (line in Coconut source)
+def test_reuse() -> None:  #96 (line in Coconut source)
+    tp = unIO(mk_pool(5))  #97 (line in Coconut source)
+    assert unIO(withResource(tp.pool, pure)) == unIO(withResource(tp.pool, pure)) == 1  #98 (line in Coconut source)
+    assert unIO(readIORef(tp.createdCount)) == 1  #99 (line in Coconut source)
+    first, local = unIO(takeResource(tp.pool))  #100 (line in Coconut source)
+    second, _ = unIO(takeResource(tp.pool))  #101 (line in Coconut source)
+    assert first != second, _coconut_assert_msg('first != second', 'first', first, 'second', second)  #102 (line in Coconut source)
+    unIO(putResource(local, first))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reuse)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reuse)  #96 (line in Coconut source)
 
 
-def test_exhausted() -> None:  #89 (line in Coconut source)
-    tp = unIO(mk_pool(1))  #90 (line in Coconut source)
-    x, local = unIO(takeResource(tp.pool))  #91 (line in Coconut source)
-    assert unIO(tryTakeResource(tp.pool)) == nothing  #92 (line in Coconut source)
-    assert unIO(tryWithResource(tp.pool, pure)) == nothing  #93 (line in Coconut source)
-    unIO(putResource(local, x))  #94 (line in Coconut source)
-    assert unIO(tryWithResource(tp.pool, pure)) == Just(x)  #95 (line in Coconut source)
-    assert unIO(tryTakeResource(tp.pool)) == Just((x, local))  #96 (line in Coconut source)
+def test_exhausted() -> None:  #106 (line in Coconut source)
+    tp = unIO(mk_pool(1))  #107 (line in Coconut source)
+    x, local = unIO(takeResource(tp.pool))  #108 (line in Coconut source)
+    assert unIO(tryTakeResource(tp.pool)) == nothing  #109 (line in Coconut source)
+    assert unIO(tryWithResource(tp.pool, pure)) == nothing  #110 (line in Coconut source)
+    unIO(putResource(local, x))  #111 (line in Coconut source)
+    assert unIO(tryWithResource(tp.pool, pure)) == Just(x)  #112 (line in Coconut source)
+    assert unIO(tryTakeResource(tp.pool)) == Just((x, local))  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exhausted)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exhausted)  #106 (line in Coconut source)
 
 
-def test_destroying() -> None:  #99 (line in Coconut source)
-    tp = unIO(mk_pool(5))  #100 (line in Coconut source)
-    with pytest.raises(Boom):  #101 (line in Coconut source)
-        unIO(withResource(tp.pool, lambda _: throwIO(Boom())))  #102 (line in Coconut source)
-    assert unIO(readIORef(tp.freedCount)) == 1  #103 (line in Coconut source)
-    x, local = unIO(takeResource(tp.pool))  #104 (line in Coconut source)
-    assert x == 2, _coconut_assert_msg('x == 2', 'x', x)  #105 (line in Coconut source)
-    unIO(destroyResource(tp.pool, local, x))  #106 (line in Coconut source)
-    assert unIO(readIORef(tp.freedCount)) == 2  #107 (line in Coconut source)
+def test_destroying() -> None:  #116 (line in Coconut source)
+    tp = unIO(mk_pool(5))  #117 (line in Coconut source)
+    with pytest.raises(Boom):  #118 (line in Coconut source)
+        unIO(withResource(tp.pool, lambda _: throwIO(Boom())))  #119 (line in Coconut source)
+    assert unIO(readIORef(tp.freedCount)) == 1  #120 (line in Coconut source)
+    x, local = unIO(takeResource(tp.pool))  #121 (line in Coconut source)
+    assert x == 2, _coconut_assert_msg('x == 2', 'x', x)  #122 (line in Coconut source)
+    unIO(destroyResource(tp.pool, local, x))  #123 (line in Coconut source)
+    assert unIO(readIORef(tp.freedCount)) == 2  #124 (line in Coconut source)
 
-    taken = [unIO(takeResource(tp.pool)) for _ in range(3)]  #109 (line in Coconut source)
-    unIO(mapM_(give_back, taken))  #110 (line in Coconut source)
-    unIO(destroyAllResources(tp.pool))  #111 (line in Coconut source)
-    assert unIO(readIORef(tp.freedCount)) == 5  #112 (line in Coconut source)
-    assert unIO(withResource(tp.pool, pure)) == 6  #113 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_destroying)  #99 (line in Coconut source)
+    taken = [unIO(takeResource(tp.pool)) for _ in range(3)]  #126 (line in Coconut source)
+    unIO(mapM_(give_back, taken))  #127 (line in Coconut source)
+    unIO(destroyAllResources(tp.pool))  #128 (line in Coconut source)
+    assert unIO(readIORef(tp.freedCount)) == 5  #129 (line in Coconut source)
+    assert unIO(withResource(tp.pool, pure)) == 6  #130 (line in Coconut source)
 
 
-def test_freeing_fails() -> None:  #116 (line in Coconut source)
-    freed = unIO(newIORef(0))  #117 (line in Coconut source)
-    pool = unIO(newPool(defaultPoolConfig(pure(0), lambda _: (_coconut_op_U3e_U3e_U3e)(next_from(freed), throwIO(Boom())), 100, 3)))  #118 (line in Coconut source)
-    taken = [unIO(takeResource(pool)) for _ in range(3)]  #119 (line in Coconut source)
-    unIO(mapM_(give_back, taken))  #120 (line in Coconut source)
-    unIO(destroyAllResources(pool))  #121 (line in Coconut source)
-    assert unIO(readIORef(freed)) == 3  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_destroying)  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_freeing_fails)  #116 (line in Coconut source)
+def test_freeing_fails() -> None:  #133 (line in Coconut source)
+    freed = unIO(newIORef(0))  #134 (line in Coconut source)
+    pool = unIO(  #135 (line in Coconut source)
+        newPool(  #136 (line in Coconut source)
+            defaultPoolConfig(pure(0), lambda _: (_coconut_op_U3e_U3e_U3e)(next_from(freed), throwIO(Boom())), 100, 3)))  #137 (line in Coconut source)
+    taken = [unIO(takeResource(pool)) for _ in range(3)]  #140 (line in Coconut source)
+    unIO(mapM_(give_back, taken))  #141 (line in Coconut source)
+    unIO(destroyAllResources(pool))  #142 (line in Coconut source)
+    assert unIO(readIORef(freed)) == 3  #143 (line in Coconut source)
 
 
-def test_stripes() -> None:  #125 (line in Coconut source)
-    tp = unIO(mk_pool(5, adjust=_coconut_partial(setNumStripes, Just(2))))  #126 (line in Coconut source)
-    assert sorted((stripe.available for stripe in stripes(tp.pool))) == [2, 3]  #127 (line in Coconut source)
-    assert sum((stripe.available for stripe in stripes(unIO(createPool(pure(0), lambda _: pure(()), 2, 1, 3))))) == 6  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_freeing_fails)  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stripes)  #125 (line in Coconut source)
+def test_stripes() -> None:  #146 (line in Coconut source)
+    tp = unIO(mk_pool(5, adjust=_coconut_partial(setNumStripes, Just(2))))  #147 (line in Coconut source)
+    assert sorted((stripe.available for stripe in stripes(tp.pool))) == [2, 3]  #148 (line in Coconut source)
+    assert (  #149 (line in Coconut source)
+        sum(  #150 (line in Coconut source)
+            (stripe.available  #151 (line in Coconut source)
+            for stripe in stripes(unIO(createPool(pure(0), lambda _: pure(()), 2, 1, 3)))))  #152 (line in Coconut source)
+        == 6)  #154 (line in Coconut source)
 
 
-def test_collecting() -> None:  #131 (line in Coconut source)
-    tp = unIO(mk_pool(5, 0.5))  #132 (line in Coconut source)
-    freed = lambda: unIO(readIORef(tp.freedCount))  #133 (line in Coconut source)
-    unIO(withResource(tp.pool, pure))  #134 (line in Coconut source)
-    assert freed() == 0  #135 (line in Coconut source)
-    wait_until(lambda: freed() == 1)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stripes)  #146 (line in Coconut source)
+
+
+def test_collecting() -> None:  #158 (line in Coconut source)
+    tp = unIO(mk_pool(5, 0.5))  #159 (line in Coconut source)
+    freed = lambda: unIO(readIORef(tp.freedCount))  #160 (line in Coconut source)
+    unIO(withResource(tp.pool, pure))  #161 (line in Coconut source)
+    assert freed() == 0  #162 (line in Coconut source)
+    wait_until(lambda: freed() == 1)  #163 (line in Coconut source)
 # it goes on after the cache is empty, and for what isn't old enough the first time
-    first, local = unIO(takeResource(tp.pool))  #138 (line in Coconut source)
-    second, other = unIO(takeResource(tp.pool))  #139 (line in Coconut source)
-    unIO(putResource(local, first))  #140 (line in Coconut source)
-    unIO(threadDelay(300000))  #141 (line in Coconut source)
-    unIO(putResource(other, second))  #142 (line in Coconut source)
-    wait_until(lambda: freed() == 2)  #143 (line in Coconut source)
-    wait_until(lambda: freed() == 3)  #144 (line in Coconut source)
-    assert stripes(tp.pool) == [Stripe(5, (), ()),]  #145 (line in Coconut source)
+    first, local = unIO(takeResource(tp.pool))  #165 (line in Coconut source)
+    second, other = unIO(takeResource(tp.pool))  #166 (line in Coconut source)
+    unIO(putResource(local, first))  #167 (line in Coconut source)
+    unIO(threadDelay(300000))  #168 (line in Coconut source)
+    unIO(putResource(other, second))  #169 (line in Coconut source)
+    wait_until(lambda: freed() == 2)  #170 (line in Coconut source)
+    wait_until(lambda: freed() == 3)  #171 (line in Coconut source)
+    assert stripes(tp.pool) == [Stripe(5, (), ()),]  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_collecting)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_collecting)  #158 (line in Coconut source)
 
 
-def test_one_collector() -> None:  #148 (line in Coconut source)
-    label = "one collector"  #149 (line in Coconut source)
-    pool: Pool[int] = unIO(newPool(setPoolLabel(label, defaultPoolConfig(pure(0), pure, 60, 3))))  #150 (line in Coconut source)
-    collectors = lambda: [thread for thread in threading.enumerate() if label in thread.name]  #151 (line in Coconut source)
-    unIO(replicateM_(10, withResource(pool, pure)))  #152 (line in Coconut source)
-    assert len(collectors()) == 1  #153 (line in Coconut source)
-    unIO(destroyAllResources(pool))  #154 (line in Coconut source)
-    wait_until(lambda: not collectors())  #155 (line in Coconut source)
+def test_one_collector() -> None:  #175 (line in Coconut source)
+    label = "one collector"  #176 (line in Coconut source)
+    pool: Pool[int] = unIO(  #177 (line in Coconut source)
+        newPool(setPoolLabel(label, defaultPoolConfig(pure(0), pure, 60, 3))))  #178 (line in Coconut source)
+    collectors = lambda: [  #180 (line in Coconut source)
+        thread for thread in threading.enumerate() if label in thread.name]  #181 (line in Coconut source)
+    unIO(replicateM_(10, withResource(pool, pure)))  #183 (line in Coconut source)
+    assert len(collectors()) == 1  #184 (line in Coconut source)
+    unIO(destroyAllResources(pool))  #185 (line in Coconut source)
+    wait_until(lambda: not collectors())  #186 (line in Coconut source)
 # it starts again with the next one
-    unIO(withResource(pool, pure))  #157 (line in Coconut source)
-    assert len(collectors()) == 1  #158 (line in Coconut source)
-    unIO(destroyAllResources(pool))  #159 (line in Coconut source)
+    unIO(withResource(pool, pure))  #188 (line in Coconut source)
+    assert len(collectors()) == 1  #189 (line in Coconut source)
+    unIO(destroyAllResources(pool))  #190 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_one_collector)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_one_collector)  #175 (line in Coconut source)
 
 
-def test_most() -> None:  #162 (line in Coconut source)
-    tp = unIO(mk_pool(3))  #163 (line in Coconut source)
-    unIO(mapConcurrently_(lambda _: replicateM_(10, withResource(tp.pool, lambda _: threadDelay(1000))), range(20)))  #164 (line in Coconut source)
-    assert unIO(readIORef(tp.createdCount)) <= 3  #165 (line in Coconut source)
-    assert [stripe.available for stripe in stripes(tp.pool)] == [3,]  #166 (line in Coconut source)
+def test_most() -> None:  #193 (line in Coconut source)
+    tp = unIO(mk_pool(3))  #194 (line in Coconut source)
+    unIO(  #195 (line in Coconut source)
+        mapConcurrently_(  #196 (line in Coconut source)
+            lambda _: replicateM_(10, withResource(tp.pool, lambda _: threadDelay(1000))),  #197 (line in Coconut source)
+            range(20)))  #198 (line in Coconut source)
+    assert unIO(readIORef(tp.createdCount)) <= 3  #201 (line in Coconut source)
+    assert [stripe.available for stripe in stripes(tp.pool)] == [3,]  #202 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_most)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_most)  #193 (line in Coconut source)
 
 
-def test_waking() -> None:  #169 (line in Coconut source)
-    tp = unIO(mk_pool(1))  #170 (line in Coconut source)
-    x, local = unIO(takeResource(tp.pool))  #171 (line in Coconut source)
-    done = unIO(newEmptyMVar)  #172 (line in Coconut source)
-    unIO(forkIO((_coconut_op_U3e_U3e_U3e_U3d)(withResource(tp.pool, pure), _coconut_partial(putMVar, done))))  #173 (line in Coconut source)
-    wait_until(lambda: is_queued(tp.pool))  #174 (line in Coconut source)
-    unIO(putResource(local, x))  #175 (line in Coconut source)
-    assert unIO(timeout(5000000, takeMVar(done))) == Just(x)  #176 (line in Coconut source)
+def test_waking() -> None:  #205 (line in Coconut source)
+    tp = unIO(mk_pool(1))  #206 (line in Coconut source)
+    x, local = unIO(takeResource(tp.pool))  #207 (line in Coconut source)
+    done = unIO(newEmptyMVar)  #208 (line in Coconut source)
+    unIO(forkIO((_coconut_op_U3e_U3e_U3e_U3d)(withResource(tp.pool, pure), _coconut_partial(putMVar, done))))  #209 (line in Coconut source)
+    wait_until(lambda: is_queued(tp.pool))  #210 (line in Coconut source)
+    unIO(putResource(local, x))  #211 (line in Coconut source)
+    assert unIO(timeout(5000000, takeMVar(done))) == Just(x)  #212 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_waking)  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_waking)  #205 (line in Coconut source)
 
 
-def test_giving_up() -> None:  #179 (line in Coconut source)
+def test_giving_up() -> None:  #215 (line in Coconut source)
 # a thread that stops waiting is passed over
-    tp = unIO(mk_pool(1))  #181 (line in Coconut source)
-    x, local = unIO(takeResource(tp.pool))  #182 (line in Coconut source)
-    assert unIO(timeout(20000, takeResource(tp.pool))) == nothing  #183 (line in Coconut source)
-    done = unIO(newEmptyMVar)  #184 (line in Coconut source)
-    unIO(forkIO((_coconut_op_U3e_U3e_U3e_U3d)(withResource(tp.pool, pure), _coconut_partial(putMVar, done))))  #185 (line in Coconut source)
-    wait_until(lambda: len(stripes(tp.pool)[0].queue) == 2)  #186 (line in Coconut source)
-    unIO(putResource(local, x))  #187 (line in Coconut source)
-    assert unIO(timeout(5000000, takeMVar(done))) == Just(x)  #188 (line in Coconut source)
+    tp = unIO(mk_pool(1))  #217 (line in Coconut source)
+    x, local = unIO(takeResource(tp.pool))  #218 (line in Coconut source)
+    assert unIO(timeout(20000, takeResource(tp.pool))) == nothing  #219 (line in Coconut source)
+    done = unIO(newEmptyMVar)  #220 (line in Coconut source)
+    unIO(forkIO((_coconut_op_U3e_U3e_U3e_U3d)(withResource(tp.pool, pure), _coconut_partial(putMVar, done))))  #221 (line in Coconut source)
+    wait_until(lambda: len(stripes(tp.pool)[0].queue) == 2)  #222 (line in Coconut source)
+    unIO(putResource(local, x))  #223 (line in Coconut source)
+    assert unIO(timeout(5000000, takeMVar(done))) == Just(x)  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_giving_up)  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_giving_up)  #215 (line in Coconut source)
 
 
-def test_creating_fails() -> None:  #191 (line in Coconut source)
-    entered = unIO(newEmptyMVar)  #192 (line in Coconut source)
-    gate = unIO(newEmptyMVar)  #193 (line in Coconut source)
-    pool: Pool[int] = unIO(newPool(defaultPoolConfig((_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(  #194 (line in Coconut source)
-        putMVar(entered, ()), takeMVar(gate)), throwIO(Boom())), lambda _: pure(()), 100, 1)))  #195 (line in Coconut source)
-    first = unIO(newEmptyMVar)  #197 (line in Coconut source)
-    second = unIO(newEmptyMVar)  #198 (line in Coconut source)
-    unIO(forkIO((_coconut_op_U3e_U3e_U3e_U3d)(try_(withResource(pool, pure)), _coconut_partial(putMVar, first))))  #199 (line in Coconut source)
-    unIO(takeMVar(entered))  #200 (line in Coconut source)
-    unIO(forkIO((_coconut_op_U3e_U3e_U3e_U3d)(try_(withResource(pool, pure)), _coconut_partial(putMVar, second))))  #201 (line in Coconut source)
-    wait_until(lambda: is_queued(pool))  #202 (line in Coconut source)
+def test_creating_fails() -> None:  #227 (line in Coconut source)
+    entered = unIO(newEmptyMVar)  #228 (line in Coconut source)
+    gate = unIO(newEmptyMVar)  #229 (line in Coconut source)
+    pool: Pool[int] = unIO(newPool(defaultPoolConfig((_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(  #230 (line in Coconut source)
+        putMVar(entered, ()), takeMVar(gate)), throwIO(Boom())),  #231 (line in Coconut source)
+        lambda _: pure(()),  #232 (line in Coconut source)
+        100,  #233 (line in Coconut source)
+        1)))  #234 (line in Coconut source)
+    first = unIO(newEmptyMVar)  #236 (line in Coconut source)
+    second = unIO(newEmptyMVar)  #237 (line in Coconut source)
+    unIO(forkIO((_coconut_op_U3e_U3e_U3e_U3d)(try_(withResource(pool, pure)), _coconut_partial(putMVar, first))))  #238 (line in Coconut source)
+    unIO(takeMVar(entered))  #239 (line in Coconut source)
+    unIO(forkIO((_coconut_op_U3e_U3e_U3e_U3d)(try_(withResource(pool, pure)), _coconut_partial(putMVar, second))))  #240 (line in Coconut source)
+    wait_until(lambda: is_queued(pool))  #241 (line in Coconut source)
 # the second is woken up, to try creating one itself
-    unIO(putMVar(gate, ()))  #204 (line in Coconut source)
-    assert (isinstance)(unIO(takeMVar(first)), Left)  #205 (line in Coconut source)
-    unIO((_coconut_op_U3e_U3e_U3e)(takeMVar(entered), putMVar(gate, ())))  #206 (line in Coconut source)
-    assert (isinstance)(unIO(takeMVar(second)), Left)  #207 (line in Coconut source)
+    unIO(putMVar(gate, ()))  #243 (line in Coconut source)
+    assert (isinstance)(unIO(takeMVar(first)), Left)  #244 (line in Coconut source)
+    unIO((_coconut_op_U3e_U3e_U3e)(takeMVar(entered), putMVar(gate, ())))  #245 (line in Coconut source)
+    assert (isinstance)(unIO(takeMVar(second)), Left)  #246 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_creating_fails)  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_creating_fails)  #227 (line in Coconut source)
 
 
-def test_introspection() -> None:  #210 (line in Coconut source)
-    tp = unIO(mk_pool(1, adjust=_coconut_partial(setPoolLabel, "label")))  #211 (line in Coconut source)
-    new, local = unIO(I.takeResource(tp.pool))  #212 (line in Coconut source)
-    assert (new.resource, new.poolLabel, new.stripeNumber, new.availableResources, new.acquisition) == (  #213 (line in Coconut source)
-        1, "label", 1, 0, I.Immediate())  #214 (line in Coconut source)
-    assert (isinstance)(new.creationTime, Just)  #216 (line in Coconut source)
-    done = unIO(newEmptyMVar)  #217 (line in Coconut source)
-    unIO(forkIO((_coconut_op_U3e_U3e_U3e_U3d)(I.takeResource(tp.pool), _coconut_partial(putMVar, done))))  #218 (line in Coconut source)
-    wait_until(lambda: is_queued(tp.pool))  #219 (line in Coconut source)
-    unIO(putResource(local, new.resource))  #220 (line in Coconut source)
-    delayed, _ = unIO(takeMVar(done))  #221 (line in Coconut source)
-    assert delayed.acquisition == I.Delayed()  #222 (line in Coconut source)
-    assert delayed.creationTime == nothing, _coconut_assert_msg('delayed.creationTime == nothing', 'delayed.creationTime', delayed.creationTime, 'nothing', nothing)  #223 (line in Coconut source)
-    unIO(putResource(local, new.resource))  #224 (line in Coconut source)
-    assert unIO(I.withResource(tp.pool, _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.acquisition) if TYPE_CHECKING else _coconut.operator.attrgetter("acquisition")), (pure, 0, False)))) == I.Immediate()  #225 (line in Coconut source)
+def test_introspection() -> None:  #249 (line in Coconut source)
+    tp = unIO(mk_pool(1, adjust=_coconut_partial(setPoolLabel, "label")))  #250 (line in Coconut source)
+    new, local = unIO(I.takeResource(tp.pool))  #251 (line in Coconut source)
+    assert (new.resource, new.poolLabel, new.stripeNumber, new.availableResources, new.acquisition) == (  #252 (line in Coconut source)
+        1, "label", 1, 0, I.Immediate())  #253 (line in Coconut source)
+    assert (isinstance)(new.creationTime, Just)  #255 (line in Coconut source)
+    done = unIO(newEmptyMVar)  #256 (line in Coconut source)
+    unIO(forkIO((_coconut_op_U3e_U3e_U3e_U3d)(I.takeResource(tp.pool), _coconut_partial(putMVar, done))))  #257 (line in Coconut source)
+    wait_until(lambda: is_queued(tp.pool))  #258 (line in Coconut source)
+    unIO(putResource(local, new.resource))  #259 (line in Coconut source)
+    delayed, _ = unIO(takeMVar(done))  #260 (line in Coconut source)
+    assert delayed.acquisition == I.Delayed()  #261 (line in Coconut source)
+    assert delayed.creationTime == nothing, _coconut_assert_msg('delayed.creationTime == nothing', 'delayed.creationTime', delayed.creationTime, 'nothing', nothing)  #262 (line in Coconut source)
+    unIO(putResource(local, new.resource))  #263 (line in Coconut source)
+    assert unIO(I.withResource(tp.pool, _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.acquisition) if TYPE_CHECKING else _coconut.operator.attrgetter("acquisition")), (pure, 0, False)))) == I.Immediate()  #264 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_introspection)  #210 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_introspection)  #249 (line in Coconut source)
 
 
-@pytest.mark.parametrize("num", [1, 4])  #228 (line in Coconut source)
-def test_stress(num: int) -> None:  #229 (line in Coconut source)
-    tp = unIO(mk_pool(8, adjust=_coconut_partial(setNumStripes, Just(num))))  #230 (line in Coconut source)
+@pytest.mark.parametrize("num", [1, 4])  #267 (line in Coconut source)
+def test_stress(num: int) -> None:  #268 (line in Coconut source)
+    tp = unIO(mk_pool(8, adjust=_coconut_partial(setNumStripes, Just(num))))  #269 (line in Coconut source)
 
-    @_coconut_tco  #232 (line in Coconut source)
-    def worker(i: int) -> IO[Unit]:  #232 (line in Coconut source)
-        return _coconut_tail_call_of(replicateM_)(20, try_(  #232 (line in Coconut source)
-            withResource(tp.pool, lambda _: (_coconut_op_U3e_U3e_U3e)(threadDelay(100), when(i % 5 == 0, throwIO(Boom())))), Boom))  #233 (line in Coconut source)
+    @_coconut_tco  #271 (line in Coconut source)
+    def worker(i: int) -> IO[Unit]:  #271 (line in Coconut source)
+        return _coconut_tail_call_of(replicateM_)(20, try_(  #271 (line in Coconut source)
+            withResource(  #272 (line in Coconut source)
+                tp.pool, lambda _: (_coconut_op_U3e_U3e_U3e)(threadDelay(100), when(i % 5 == 0, throwIO(Boom())))),  #273 (line in Coconut source)
+            Boom))  #275 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(worker, None, lambda: {"int": lambda: int, "IO": lambda: IO, "Unit": lambda: Unit})  #232 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(worker, None, lambda: {"int": lambda: int, "IO": lambda: IO, "Unit": lambda: Unit})  #271 (line in Coconut source)
 
 
-    unIO(mapConcurrently_(worker, range(30)))  #235 (line in Coconut source)
-    left = stripes(tp.pool)  #236 (line in Coconut source)
-    assert sum((stripe.available for stripe in left)) == 8  #237 (line in Coconut source)
-    assert sum((len(stripe.cache) for stripe in left)) == unIO(readIORef(tp.createdCount)) - unIO(  #238 (line in Coconut source)
-        readIORef(tp.freedCount))  #239 (line in Coconut source)
-    assert not is_queued(tp.pool)  #241 (line in Coconut source)
+    unIO(mapConcurrently_(worker, range(30)))  #277 (line in Coconut source)
+    left = stripes(tp.pool)  #278 (line in Coconut source)
+    assert sum((stripe.available for stripe in left)) == 8  #279 (line in Coconut source)
+    assert sum((len(stripe.cache) for stripe in left)) == unIO(readIORef(tp.createdCount)) - unIO(  #280 (line in Coconut source)
+        readIORef(tp.freedCount))  #281 (line in Coconut source)
+    assert not is_queued(tp.pool)  #283 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stress)  #228 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stress)  #267 (line in Coconut source)

@@ -47,7 +47,11 @@ def _put(key: int, leaf: Tree, bit: int, tree: Tree) -> Tree:
     at, zero, one = tree
     if at < bit:
         return _join(bit, key, leaf, tree)
-    return (at, zero, _put(key, leaf, bit, one)) if key >> at & 1 else (at, _put(key, leaf, bit, zero), one)
+    return (
+        (at, zero, _put(key, leaf, bit, one))
+        if key >> at & 1
+        else (at, _put(key, leaf, bit, zero), one)
+    )
 
 
 def insert(key: int, value: T.Any, tree: Tree) -> Tree =
@@ -75,7 +79,11 @@ def adjust(key: int, func: T.Any -> T.Any, tree: Tree) -> Tree:
     if len(tree) == 2:
         return (key, func(tree[1])) if tree[0] == key else tree
     bit, zero, one = tree
-    return (bit, zero, adjust(key, func, one)) if key >> bit & 1 else (bit, adjust(key, func, zero), one)
+    return (
+        (bit, zero, adjust(key, func, one))
+        if key >> bit & 1
+        else (bit, adjust(key, func, zero), one)
+    )
 
 
 def firstKey(tree: Tree) -> int =

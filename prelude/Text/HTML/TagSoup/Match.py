@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x82e425c8
+# __coconut_hash__ = 0xa095f762
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Text/HTML/TagSoup/Match.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -93,271 +93,281 @@ from prelude.Text.HTML.TagSoup.Type import TagOpen  #6 (line in Coconut source)
 from prelude.Text.HTML.TagSoup.Type import TagText  #6 (line in Coconut source)
 
 
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #9 (line in Coconut source)
-
-@_coconut_tco  #9 (line in Coconut source)
-def tagOpen(name: _coconut.typing.Callable[[_coconut_typevar_S_0], bool], attributes: _coconut.typing.Callable[[_coconut.typing.Sequence[Attribute[_coconut_typevar_S_0]]], bool], tag: Tag[_coconut_typevar_S_0]) -> bool:  #9 (line in Coconut source)
-    """
-    tagOpen :: (str -> Bool) -> ([Attribute str] -> Bool) -> Tag str -> Bool
-    """  #12 (line in Coconut source)
-    if TYPE_CHECKING:  #13 (line in Coconut source)
-        return (isinstance)(tag, TagOpen) and name(tag.name) and attributes(tag.attributes)  #13 (line in Coconut source)
-    else:  #13 (line in Coconut source)
-        _coconut_tail_operand_0 = (isinstance)(tag, TagOpen)  #13 (line in Coconut source)
-        if not _coconut_tail_operand_0:  #13 (line in Coconut source)
-            return _coconut_tail_operand_0  #13 (line in Coconut source)
-        _coconut_tail_operand_0 = name(tag.name)  #13 (line in Coconut source)
-        if not _coconut_tail_operand_0:  #13 (line in Coconut source)
-            return _coconut_tail_operand_0  #13 (line in Coconut source)
-        return _coconut_tail_call_of(attributes)(tag.attributes)  #13 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagOpen)  #9 (line in Coconut source)
-
-
-_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #16 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #16 (line in Coconut source)
 
 @_coconut_tco  #16 (line in Coconut source)
-def tagClose(name: _coconut.typing.Callable[[_coconut_typevar_S_1], bool], tag: Tag[_coconut_typevar_S_1]) -> bool:  #16 (line in Coconut source)
+def tagOpen(  #16 (line in Coconut source)
+    name: _coconut.typing.Callable[[_coconut_typevar_S_0], bool],  #17 (line in Coconut source)
+    attributes: _coconut.typing.Callable[[_coconut.typing.Sequence[Attribute[_coconut_typevar_S_0]]], bool],  #18 (line in Coconut source)
+    tag: Tag[_coconut_typevar_S_0]  #19 (line in Coconut source)
+    ) -> bool:  #20 (line in Coconut source)
+    """
+    tagOpen :: (str -> Bool) -> ([Attribute str] -> Bool) -> Tag str -> Bool
+    """  #23 (line in Coconut source)
+    if TYPE_CHECKING:  #24 (line in Coconut source)
+        return (isinstance)(tag, TagOpen) and name(tag.name) and attributes(tag.attributes)  #24 (line in Coconut source)
+    else:  #24 (line in Coconut source)
+        _coconut_tail_operand_0 = (isinstance)(tag, TagOpen)  #24 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #24 (line in Coconut source)
+            return _coconut_tail_operand_0  #24 (line in Coconut source)
+        _coconut_tail_operand_0 = name(tag.name)  #24 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #24 (line in Coconut source)
+            return _coconut_tail_operand_0  #24 (line in Coconut source)
+        return _coconut_tail_call_of(attributes)(tag.attributes)  #24 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagOpen)  #16 (line in Coconut source)
+
+
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #27 (line in Coconut source)
+
+@_coconut_tco  #27 (line in Coconut source)
+def tagClose(name: _coconut.typing.Callable[[_coconut_typevar_S_1], bool], tag: Tag[_coconut_typevar_S_1]) -> bool:  #27 (line in Coconut source)
     """
     tagClose :: (str -> Bool) -> Tag str -> Bool
-    """  #19 (line in Coconut source)
-    if TYPE_CHECKING:  #20 (line in Coconut source)
-        return (isinstance)(tag, TagClose) and name(tag.name)  #20 (line in Coconut source)
-    else:  #20 (line in Coconut source)
-        _coconut_tail_operand_1 = (isinstance)(tag, TagClose)  #20 (line in Coconut source)
-        if not _coconut_tail_operand_1:  #20 (line in Coconut source)
-            return _coconut_tail_operand_1  #20 (line in Coconut source)
-        return _coconut_tail_call_of(name)(tag.name)  #20 (line in Coconut source)
+    """  #30 (line in Coconut source)
+    if TYPE_CHECKING:  #31 (line in Coconut source)
+        return (isinstance)(tag, TagClose) and name(tag.name)  #31 (line in Coconut source)
+    else:  #31 (line in Coconut source)
+        _coconut_tail_operand_1 = (isinstance)(tag, TagClose)  #31 (line in Coconut source)
+        if not _coconut_tail_operand_1:  #31 (line in Coconut source)
+            return _coconut_tail_operand_1  #31 (line in Coconut source)
+        return _coconut_tail_call_of(name)(tag.name)  #31 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagClose)  #16 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagClose)  #27 (line in Coconut source)
 
 
-_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #23 (line in Coconut source)
+_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #34 (line in Coconut source)
 
-@_coconut_tco  #23 (line in Coconut source)
-def tagText(text: _coconut.typing.Callable[[_coconut_typevar_S_2], bool], tag: Tag[_coconut_typevar_S_2]) -> bool:  #23 (line in Coconut source)
+@_coconut_tco  #34 (line in Coconut source)
+def tagText(text: _coconut.typing.Callable[[_coconut_typevar_S_2], bool], tag: Tag[_coconut_typevar_S_2]) -> bool:  #34 (line in Coconut source)
     """
     tagText :: (str -> Bool) -> Tag str -> Bool
-    """  #26 (line in Coconut source)
-    if TYPE_CHECKING:  #27 (line in Coconut source)
-        return (isinstance)(tag, TagText) and text(tag.text)  #27 (line in Coconut source)
-    else:  #27 (line in Coconut source)
-        _coconut_tail_operand_2 = (isinstance)(tag, TagText)  #27 (line in Coconut source)
-        if not _coconut_tail_operand_2:  #27 (line in Coconut source)
-            return _coconut_tail_operand_2  #27 (line in Coconut source)
-        return _coconut_tail_call_of(text)(tag.text)  #27 (line in Coconut source)
+    """  #37 (line in Coconut source)
+    if TYPE_CHECKING:  #38 (line in Coconut source)
+        return (isinstance)(tag, TagText) and text(tag.text)  #38 (line in Coconut source)
+    else:  #38 (line in Coconut source)
+        _coconut_tail_operand_2 = (isinstance)(tag, TagText)  #38 (line in Coconut source)
+        if not _coconut_tail_operand_2:  #38 (line in Coconut source)
+            return _coconut_tail_operand_2  #38 (line in Coconut source)
+        return _coconut_tail_call_of(text)(tag.text)  #38 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagText)  #23 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagText)  #34 (line in Coconut source)
 
 
-_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #30 (line in Coconut source)
+_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #41 (line in Coconut source)
 
-@_coconut_tco  #30 (line in Coconut source)
-def tagComment(text: _coconut.typing.Callable[[_coconut_typevar_S_3], bool], tag: Tag[_coconut_typevar_S_3]) -> bool:  #30 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def tagComment(text: _coconut.typing.Callable[[_coconut_typevar_S_3], bool], tag: Tag[_coconut_typevar_S_3]) -> bool:  #41 (line in Coconut source)
     """
     tagComment :: (str -> Bool) -> Tag str -> Bool
-    """  #33 (line in Coconut source)
-    if TYPE_CHECKING:  #34 (line in Coconut source)
-        return (isinstance)(tag, TagComment) and text(tag.text)  #34 (line in Coconut source)
-    else:  #34 (line in Coconut source)
-        _coconut_tail_operand_3 = (isinstance)(tag, TagComment)  #34 (line in Coconut source)
-        if not _coconut_tail_operand_3:  #34 (line in Coconut source)
-            return _coconut_tail_operand_3  #34 (line in Coconut source)
-        return _coconut_tail_call_of(text)(tag.text)  #34 (line in Coconut source)
+    """  #44 (line in Coconut source)
+    if TYPE_CHECKING:  #45 (line in Coconut source)
+        return (isinstance)(tag, TagComment) and text(tag.text)  #45 (line in Coconut source)
+    else:  #45 (line in Coconut source)
+        _coconut_tail_operand_3 = (isinstance)(tag, TagComment)  #45 (line in Coconut source)
+        if not _coconut_tail_operand_3:  #45 (line in Coconut source)
+            return _coconut_tail_operand_3  #45 (line in Coconut source)
+        return _coconut_tail_call_of(text)(tag.text)  #45 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagComment)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagComment)  #41 (line in Coconut source)
 
 
-_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #37 (line in Coconut source)
+_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #48 (line in Coconut source)
 
-@_coconut_tco  #37 (line in Coconut source)
-def tagOpenLit(name: _coconut_typevar_S_4, attributes: _coconut.typing.Callable[[_coconut.typing.Sequence[Attribute[_coconut_typevar_S_4]]], bool], tag: Tag[_coconut_typevar_S_4]) -> bool:  #37 (line in Coconut source)
+@_coconut_tco  #48 (line in Coconut source)
+def tagOpenLit(name: _coconut_typevar_S_4, attributes: _coconut.typing.Callable[[_coconut.typing.Sequence[Attribute[_coconut_typevar_S_4]]], bool], tag: Tag[_coconut_typevar_S_4]) -> bool:  #48 (line in Coconut source)
     """
     tagOpenLit :: Eq str => str -> ([Attribute str] -> Bool) -> Tag str -> Bool
-    """  #40 (line in Coconut source)
-    return _coconut_tail_call_of(tagOpen)((_coconut_complex_partial(_coconut.operator.eq, {1: name}, 2, ())), attributes, tag)  #41 (line in Coconut source)
+    """  #51 (line in Coconut source)
+    return _coconut_tail_call_of(tagOpen)((_coconut_complex_partial(_coconut.operator.eq, {1: name}, 2, ())), attributes, tag)  #52 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagOpenLit)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagOpenLit)  #48 (line in Coconut source)
 
 
-_coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #44 (line in Coconut source)
+_coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #55 (line in Coconut source)
 
-@_coconut_tco  #44 (line in Coconut source)
-def tagCloseLit(name: _coconut_typevar_S_5, tag: Tag[_coconut_typevar_S_5]) -> bool:  #44 (line in Coconut source)
+@_coconut_tco  #55 (line in Coconut source)
+def tagCloseLit(name: _coconut_typevar_S_5, tag: Tag[_coconut_typevar_S_5]) -> bool:  #55 (line in Coconut source)
     """
     tagCloseLit :: Eq str => str -> Tag str -> Bool
-    """  #47 (line in Coconut source)
-    return _coconut_tail_call_of(tagClose)((_coconut_complex_partial(_coconut.operator.eq, {1: name}, 2, ())), tag)  #48 (line in Coconut source)
+    """  #58 (line in Coconut source)
+    return _coconut_tail_call_of(tagClose)((_coconut_complex_partial(_coconut.operator.eq, {1: name}, 2, ())), tag)  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagCloseLit)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagCloseLit)  #55 (line in Coconut source)
 
 
-_coconut_typevar_S_6 = _coconut.typing.TypeVar("_coconut_typevar_S_6", infer_variance=True)  #51 (line in Coconut source)
+_coconut_typevar_S_6 = _coconut.typing.TypeVar("_coconut_typevar_S_6", infer_variance=True)  #62 (line in Coconut source)
 
-@_coconut_tco  #51 (line in Coconut source)
-def tagOpenAttrLit(name: _coconut_typevar_S_6, attribute: Attribute[_coconut_typevar_S_6], tag: Tag[_coconut_typevar_S_6]) -> bool:  #51 (line in Coconut source)
+@_coconut_tco  #62 (line in Coconut source)
+def tagOpenAttrLit(name: _coconut_typevar_S_6, attribute: Attribute[_coconut_typevar_S_6], tag: Tag[_coconut_typevar_S_6]) -> bool:  #62 (line in Coconut source)
     """
     tagOpenAttrLit :: Eq str => str -> Attribute str -> Tag str -> Bool
-    """  #54 (line in Coconut source)
-    return _coconut_tail_call_of(tagOpenLit)(name, _coconut_partial(anyAttrLit, attribute), tag)  #55 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return _coconut_tail_call_of(tagOpenLit)(name, _coconut_partial(anyAttrLit, attribute), tag)  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagOpenAttrLit)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagOpenAttrLit)  #62 (line in Coconut source)
 
 
-_coconut_typevar_S_7 = _coconut.typing.TypeVar("_coconut_typevar_S_7", infer_variance=True)  #58 (line in Coconut source)
+_coconut_typevar_S_7 = _coconut.typing.TypeVar("_coconut_typevar_S_7", infer_variance=True)  #69 (line in Coconut source)
 
-@_coconut_tco  #58 (line in Coconut source)
-def tagOpenAttrNameLit(name: _coconut_typevar_S_7, attribute: _coconut_typevar_S_7, value: _coconut.typing.Callable[[_coconut_typevar_S_7], bool], tag: Tag[_coconut_typevar_S_7]) -> bool:  #58 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def tagOpenAttrNameLit(name: _coconut_typevar_S_7, attribute: _coconut_typevar_S_7, value: _coconut.typing.Callable[[_coconut_typevar_S_7], bool], tag: Tag[_coconut_typevar_S_7]) -> bool:  #69 (line in Coconut source)
     """
     tagOpenAttrNameLit :: Eq str => str -> str -> (str -> Bool) -> Tag str -> Bool
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(tagOpenLit)(name, lambda attributes: any((key == attribute and value(x) for key, x in attributes)), tag)  #62 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of(tagOpenLit)(  #73 (line in Coconut source)
+        name,  #74 (line in Coconut source)
+        lambda attributes: any((key == attribute and value(x) for key, x in attributes)),  #75 (line in Coconut source)
+        tag)  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagOpenAttrNameLit)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagOpenAttrNameLit)  #69 (line in Coconut source)
 
 
-_coconut_typevar_S_8 = _coconut.typing.TypeVar("_coconut_typevar_S_8", infer_variance=True)  #65 (line in Coconut source)
+_coconut_typevar_S_8 = _coconut.typing.TypeVar("_coconut_typevar_S_8", infer_variance=True)  #80 (line in Coconut source)
 
-@_coconut_tco  #65 (line in Coconut source)
-def tagOpenNameLit(name: _coconut_typevar_S_8, tag: Tag[_coconut_typevar_S_8]) -> bool:  #65 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
+def tagOpenNameLit(name: _coconut_typevar_S_8, tag: Tag[_coconut_typevar_S_8]) -> bool:  #80 (line in Coconut source)
     """
     tagOpenNameLit :: Eq str => str -> Tag str -> Bool
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(tagOpenLit)(name, const(True), tag)  #69 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return _coconut_tail_call_of(tagOpenLit)(name, const(True), tag)  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagOpenNameLit)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagOpenNameLit)  #80 (line in Coconut source)
 
 
-_coconut_typevar_S_9 = _coconut.typing.TypeVar("_coconut_typevar_S_9", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_S_9 = _coconut.typing.TypeVar("_coconut_typevar_S_9", infer_variance=True)  #87 (line in Coconut source)
 
-@_coconut_tco  #72 (line in Coconut source)
-def tagCloseNameLit(name: _coconut_typevar_S_9, tag: Tag[_coconut_typevar_S_9]) -> bool:  #72 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
+def tagCloseNameLit(name: _coconut_typevar_S_9, tag: Tag[_coconut_typevar_S_9]) -> bool:  #87 (line in Coconut source)
     """
     tagCloseNameLit :: Eq str => str -> Tag str -> Bool
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(tagCloseLit)(name, tag)  #76 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return _coconut_tail_call_of(tagCloseLit)(name, tag)  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagCloseNameLit)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagCloseNameLit)  #87 (line in Coconut source)
 
 
-_coconut_typevar_S_10 = _coconut.typing.TypeVar("_coconut_typevar_S_10", infer_variance=True)  #79 (line in Coconut source)
+_coconut_typevar_S_10 = _coconut.typing.TypeVar("_coconut_typevar_S_10", infer_variance=True)  #94 (line in Coconut source)
 
-def anyAttr(check: _coconut.typing.Callable[[Attribute[_coconut_typevar_S_10]], bool], attributes: _coconut.typing.Sequence[Attribute[_coconut_typevar_S_10]]) -> bool:  #79 (line in Coconut source)
+def anyAttr(check: _coconut.typing.Callable[[Attribute[_coconut_typevar_S_10]], bool], attributes: _coconut.typing.Sequence[Attribute[_coconut_typevar_S_10]]) -> bool:  #94 (line in Coconut source)
     """
     anyAttr :: ((str, str) -> Bool) -> [Attribute str] -> Bool
-    """  #82 (line in Coconut source)
-    return any(map(check, attributes))  #83 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return any(map(check, attributes))  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyAttr)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyAttr)  #94 (line in Coconut source)
 
 
-_coconut_typevar_S_11 = _coconut.typing.TypeVar("_coconut_typevar_S_11", infer_variance=True)  #86 (line in Coconut source)
+_coconut_typevar_S_11 = _coconut.typing.TypeVar("_coconut_typevar_S_11", infer_variance=True)  #101 (line in Coconut source)
 
-def anyAttrName(check: _coconut.typing.Callable[[_coconut_typevar_S_11], bool], attributes: _coconut.typing.Sequence[Attribute[_coconut_typevar_S_11]]) -> bool:  #86 (line in Coconut source)
+def anyAttrName(check: _coconut.typing.Callable[[_coconut_typevar_S_11], bool], attributes: _coconut.typing.Sequence[Attribute[_coconut_typevar_S_11]]) -> bool:  #101 (line in Coconut source)
     """
     anyAttrName :: (str -> Bool) -> [Attribute str] -> Bool
-    """  #89 (line in Coconut source)
-    return any((check(name) for name, _ in attributes))  #90 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    return any((check(name) for name, _ in attributes))  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyAttrName)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyAttrName)  #101 (line in Coconut source)
 
 
-_coconut_typevar_S_12 = _coconut.typing.TypeVar("_coconut_typevar_S_12", infer_variance=True)  #93 (line in Coconut source)
+_coconut_typevar_S_12 = _coconut.typing.TypeVar("_coconut_typevar_S_12", infer_variance=True)  #108 (line in Coconut source)
 
-def anyAttrValue(check: _coconut.typing.Callable[[_coconut_typevar_S_12], bool], attributes: _coconut.typing.Sequence[Attribute[_coconut_typevar_S_12]]) -> bool:  #93 (line in Coconut source)
+def anyAttrValue(check: _coconut.typing.Callable[[_coconut_typevar_S_12], bool], attributes: _coconut.typing.Sequence[Attribute[_coconut_typevar_S_12]]) -> bool:  #108 (line in Coconut source)
     """
     anyAttrValue :: (str -> Bool) -> [Attribute str] -> Bool
-    """  #96 (line in Coconut source)
-    return any((check(value) for _, value in attributes))  #97 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return any((check(value) for _, value in attributes))  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyAttrValue)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyAttrValue)  #108 (line in Coconut source)
 
 
-_coconut_typevar_S_13 = _coconut.typing.TypeVar("_coconut_typevar_S_13", infer_variance=True)  #100 (line in Coconut source)
+_coconut_typevar_S_13 = _coconut.typing.TypeVar("_coconut_typevar_S_13", infer_variance=True)  #115 (line in Coconut source)
 
-def anyAttrLit(attribute: Attribute[_coconut_typevar_S_13], attributes: _coconut.typing.Sequence[Attribute[_coconut_typevar_S_13]]) -> bool:  #100 (line in Coconut source)
+def anyAttrLit(attribute: Attribute[_coconut_typevar_S_13], attributes: _coconut.typing.Sequence[Attribute[_coconut_typevar_S_13]]) -> bool:  #115 (line in Coconut source)
     """
     anyAttrLit :: Eq str => (str, str) -> [Attribute str] -> Bool
-    """  #103 (line in Coconut source)
-    return attribute in attributes  #104 (line in Coconut source)
+    """  #118 (line in Coconut source)
+    return attribute in attributes  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyAttrLit)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyAttrLit)  #115 (line in Coconut source)
 
 
-_coconut_typevar_S_14 = _coconut.typing.TypeVar("_coconut_typevar_S_14", infer_variance=True)  #107 (line in Coconut source)
+_coconut_typevar_S_14 = _coconut.typing.TypeVar("_coconut_typevar_S_14", infer_variance=True)  #122 (line in Coconut source)
 
-@_coconut_tco  #107 (line in Coconut source)
-def anyAttrNameLit(name: _coconut_typevar_S_14, attributes: _coconut.typing.Sequence[Attribute[_coconut_typevar_S_14]]) -> bool:  #107 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
+def anyAttrNameLit(name: _coconut_typevar_S_14, attributes: _coconut.typing.Sequence[Attribute[_coconut_typevar_S_14]]) -> bool:  #122 (line in Coconut source)
     """
     anyAttrNameLit :: Eq str => str -> [Attribute str] -> Bool
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(anyAttrName)((_coconut_complex_partial(_coconut.operator.eq, {1: name}, 2, ())), attributes)  #111 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return _coconut_tail_call_of(anyAttrName)((_coconut_complex_partial(_coconut.operator.eq, {1: name}, 2, ())), attributes)  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyAttrNameLit)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyAttrNameLit)  #122 (line in Coconut source)
 
 
-_coconut_typevar_S_15 = _coconut.typing.TypeVar("_coconut_typevar_S_15", infer_variance=True)  #114 (line in Coconut source)
+_coconut_typevar_S_15 = _coconut.typing.TypeVar("_coconut_typevar_S_15", infer_variance=True)  #129 (line in Coconut source)
 
-@_coconut_tco  #114 (line in Coconut source)
-def anyAttrValueLit(value: _coconut_typevar_S_15, attributes: _coconut.typing.Sequence[Attribute[_coconut_typevar_S_15]]) -> bool:  #114 (line in Coconut source)
+@_coconut_tco  #129 (line in Coconut source)
+def anyAttrValueLit(value: _coconut_typevar_S_15, attributes: _coconut.typing.Sequence[Attribute[_coconut_typevar_S_15]]) -> bool:  #129 (line in Coconut source)
     """
     anyAttrValueLit :: Eq str => str -> [Attribute str] -> Bool
-    """  #117 (line in Coconut source)
-    return _coconut_tail_call_of(anyAttrValue)((_coconut_complex_partial(_coconut.operator.eq, {1: value}, 2, ())), attributes)  #118 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return _coconut_tail_call_of(anyAttrValue)((_coconut_complex_partial(_coconut.operator.eq, {1: value}, 2, ())), attributes)  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyAttrValueLit)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyAttrValueLit)  #129 (line in Coconut source)
 
 
-_coconut_typevar_S_16 = _coconut.typing.TypeVar("_coconut_typevar_S_16", infer_variance=True)  #121 (line in Coconut source)
+_coconut_typevar_S_16 = _coconut.typing.TypeVar("_coconut_typevar_S_16", infer_variance=True)  #136 (line in Coconut source)
 
-def getTagContent(name: _coconut_typevar_S_16, attributes: _coconut.typing.Callable[[_coconut.typing.Sequence[Attribute[_coconut_typevar_S_16]]], bool], tags: _coconut.typing.Sequence[Tag[_coconut_typevar_S_16]]) -> _coconut.typing.Sequence[Tag[_coconut_typevar_S_16]]:  #121 (line in Coconut source)
+def getTagContent(  #136 (line in Coconut source)
+    name: _coconut_typevar_S_16,  #137 (line in Coconut source)
+    attributes: _coconut.typing.Callable[[_coconut.typing.Sequence[Attribute[_coconut_typevar_S_16]]], bool],  #138 (line in Coconut source)
+    tags: _coconut.typing.Sequence[Tag[_coconut_typevar_S_16]]) -> _coconut.typing.Sequence[Tag[_coconut_typevar_S_16]]:  #139 (line in Coconut source)
     """
     getTagContent :: Eq str => str -> ([Attribute str] -> Bool) -> [Tag str] -> [Tag str]
     -- what's between the first of these elements' tags (nothing, if it's not there)
-    """  #125 (line in Coconut source)
-    begins = [i for i, tag in enumerate(tags) if tagOpenLit(name, attributes, tag)]  #126 (line in Coconut source)
-    inside = tags[begins[0] + 1:] if begins else []  #127 (line in Coconut source)
-    return list(takewhile(lambda tag: not tagCloseLit(name, tag), inside))  #128 (line in Coconut source)
+    """  #144 (line in Coconut source)
+    begins = [i for i, tag in enumerate(tags) if tagOpenLit(name, attributes, tag)]  #145 (line in Coconut source)
+    inside = tags[begins[0] + 1:] if begins else []  #146 (line in Coconut source)
+    return list(takewhile(lambda tag: not tagCloseLit(name, tag), inside))  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTagContent)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTagContent)  #136 (line in Coconut source)
 
 
-__all__ = [  #131 (line in Coconut source)
-    "tagOpen",  #132 (line in Coconut source)
-    "tagClose",  #133 (line in Coconut source)
-    "tagText",  #134 (line in Coconut source)
-    "tagComment",  #135 (line in Coconut source)
-    "tagOpenLit",  #136 (line in Coconut source)
-    "tagCloseLit",  #137 (line in Coconut source)
-    "tagOpenAttrLit",  #138 (line in Coconut source)
-    "tagOpenAttrNameLit",  #139 (line in Coconut source)
-    "tagOpenNameLit",  #140 (line in Coconut source)
-    "tagCloseNameLit",  #141 (line in Coconut source)
-    "anyAttr",  #142 (line in Coconut source)
-    "anyAttrName",  #143 (line in Coconut source)
-    "anyAttrValue",  #144 (line in Coconut source)
-    "anyAttrLit",  #145 (line in Coconut source)
-    "anyAttrNameLit",  #146 (line in Coconut source)
-    "anyAttrValueLit",  #147 (line in Coconut source)
-    "getTagContent"]  #148 (line in Coconut source)
+__all__ = [  #150 (line in Coconut source)
+    "tagOpen",  #151 (line in Coconut source)
+    "tagClose",  #152 (line in Coconut source)
+    "tagText",  #153 (line in Coconut source)
+    "tagComment",  #154 (line in Coconut source)
+    "tagOpenLit",  #155 (line in Coconut source)
+    "tagCloseLit",  #156 (line in Coconut source)
+    "tagOpenAttrLit",  #157 (line in Coconut source)
+    "tagOpenAttrNameLit",  #158 (line in Coconut source)
+    "tagOpenNameLit",  #159 (line in Coconut source)
+    "tagCloseNameLit",  #160 (line in Coconut source)
+    "anyAttr",  #161 (line in Coconut source)
+    "anyAttrName",  #162 (line in Coconut source)
+    "anyAttrValue",  #163 (line in Coconut source)
+    "anyAttrLit",  #164 (line in Coconut source)
+    "anyAttrNameLit",  #165 (line in Coconut source)
+    "anyAttrValueLit",  #166 (line in Coconut source)
+    "getTagContent"]  #167 (line in Coconut source)

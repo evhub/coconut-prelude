@@ -119,11 +119,30 @@ def renderPart(boundary: bytes, part: Part) -> T.Any =
     renderPart :: Functor m => ByteString -> PartM m -> m RequestBody
     """
     \fmap(body => RequestBodyBS(head) `mappend` body `mappend` RequestBodyBS(b"\r\n"), part.partGetBody) where:
-        file_name = maybe(b"", path => b'; filename="' + _quoted(_os.path.basename(path)) + b'"', part.partFilename)
+        file_name = maybe(
+            b"",
+            path => b'; filename="' + _quoted(_os.path.basename(path)) + b'"',
+            part.partFilename,
+        )
         content_type = maybe(b"", (b"\r\nContent-Type: "+.), part.partContentType)
-        others = b"".join(b"\r\n" + key.original + b": " + value for key, value in part.partHeaders)
-        disposition = b'Content-Disposition: form-data; name="' + _quoted(part.partName) + b'"' + file_name
-        head = b"--" + boundary + b"\r\n" + disposition + content_type + others + b"\r\n\r\n"
+        others = b"".join(
+            b"\r\n" + key.original + b": " + value for key, value in part.partHeaders
+        )
+        disposition = (
+            b'Content-Disposition: form-data; name="'
+            + _quoted(part.partName)
+            + b'"'
+            + file_name
+        )
+        head = (
+            b"--"
+            + boundary
+            + b"\r\n"
+            + disposition
+            + content_type
+            + others
+            + b"\r\n\r\n"
+        )
 
 
 def renderParts(boundary: bytes, parts: Part[]) -> T.Any =
@@ -136,7 +155,9 @@ def renderParts(boundary: bytes, parts: Part[]) -> T.Any =
 
 #: webkitBoundary :: IO ByteString
 #: -- something that won't be in any of the parts
-webkitBoundary: IO[bytes] = IO(() => b"----WebKitFormBoundary" + _secrets.token_hex(8).encode())
+webkitBoundary: IO[bytes] = IO(
+    () => b"----WebKitFormBoundary" + _secrets.token_hex(8).encode()
+)
 
 
 def formDataBody(parts: Part[], req: Request) -> IO[Request] =
@@ -144,7 +165,11 @@ def formDataBody(parts: Part[], req: Request) -> IO[Request] =
     formDataBody :: MonadIO m => [Part] -> Request -> m Request
     -- a POST of the form
     """
-    webkitBoundary `bind` (boundary => formDataBodyWithBoundary(boundary, parts, req) `asTypeOf` IO.__pure__(req))
+    webkitBoundary `bind` (
+        boundary => formDataBodyWithBoundary(
+            boundary, parts, req
+        ) `asTypeOf` IO.__pure__(req)
+    )
 
 
 def formDataBodyWithBoundary(boundary: bytes, parts: Part[], req: Request) -> T.Any =

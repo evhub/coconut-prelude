@@ -23,7 +23,16 @@ from prelude.Data.Algorithm.Diff import First, Second, Both, getGroupedDiff
 from prelude.Data.IORef import IORef, readIORef
 from prelude.GHC.Stack import SrcLoc
 from prelude.Test.Hspec.Core.Spec import (
-    FailureReason, NoReason, Reason, ExpectedButGot, Error, Success, Pending, Failure, formatException, _plural,
+    FailureReason,
+    NoReason,
+    Reason,
+    ExpectedButGot,
+    Error,
+    Success,
+    Pending,
+    Failure,
+    formatException,
+    _plural,
 )
 
 
@@ -32,7 +41,12 @@ from prelude.Test.Hspec.Core.Spec import (
 type Path = (T.Tuple[str, ...]; str)
 
 
-data Item(itemLocation: Maybe[SrcLoc], itemDuration: float, itemInfo: str, itemResult: T.Any):
+data Item(
+    itemLocation: Maybe[SrcLoc],
+    itemDuration: float,
+    itemInfo: str,
+    itemResult: T.Any,
+):
     """
     data Item = Item {itemLocation :: Maybe Location, itemDuration :: Seconds, itemInfo :: String, itemResult :: Result}
     -- an example that has run
@@ -79,10 +93,16 @@ data FormatM[A](runFormatM: FormatConfig -> IO[A]) from Monadic[A]:
     @staticmethod
     def __pure__(x: T.Any) -> FormatM[T.Any] = FormatM(_ => IO.__pure__(x))
 
-    def __fmap__[B](self, func: A -> B) -> FormatM[B] = FormatM(self.runFormatM ..> fmap$(func))
+    def __fmap__[B](self, func: A -> B) -> FormatM[B] = FormatM(
+        self.runFormatM ..> fmap$(func)
+    )
 
     def __bind__[B](self, func: A -> FormatM[B]) -> FormatM[B] =
-        FormatM(config => self.runFormatM(config) `bind` (x => (func(x) `asTypeOf` _none).runFormatM(config)))
+        FormatM(
+            config => self.runFormatM(config) `bind` (
+                x => (func(x) `asTypeOf` _none).runFormatM(config)
+            )
+        )
 
     @staticmethod
     def __liftIO__(io: IO[T.Any]) -> FormatM[T.Any] = FormatM(_ => io)
@@ -130,7 +150,11 @@ _red, _green, _yellow, _cyan = (f"\x1b[{n}m" for n in (31, 32, 33, 36))
 
 
 def _with_color[A](color: str, action: FormatM[A]) -> FormatM[A] =
-    FormatM(config => (_between(color, action) if config.useColor else action).runFormatM(config))
+    FormatM(
+        config => (_between(color, action) if config.useColor else action).runFormatM(
+            config
+        )
+    )
 
 
 @do
@@ -193,7 +217,11 @@ def _results() -> FormatM[T.Tuple[(Path; Item), ...]] =
 
 
 def _count(status: type) -> FormatM[int] =
-    _results() |> fmap$(results => len([item for _, item in results if item.itemResult `isinstance` status]))
+    _results() |> fmap$(
+        results => len(
+            [item for _, item in results if item.itemResult `isinstance` status]
+        )
+    )
 
 
 #: getSuccessCount :: FormatM Int
@@ -212,12 +240,16 @@ getTotalCount = _results() |> fmap$(len)
 getExpectedTotalCount = getConfigValue(.expectedTotalCount)
 
 #: getRealTime :: FormatM Seconds
-getRealTime: FormatM[float] = FormatM(config => IO(() => _time.monotonic() - config.startTime))
+getRealTime: FormatM[float] = FormatM(
+    config => IO(() => _time.monotonic() - config.startTime)
+)
 
 #: getCPUTime :: FormatM (Maybe Seconds)
 #: -- Nothing() unless it's to be shown
 getCPUTime: FormatM[Maybe[float]] = FormatM(config => IO(
-    () => Just(_time.process_time() - config.startCPUTime) if config.printCpuTime else Nothing()
+    () => Just(
+        _time.process_time() - config.startCPUTime
+    ) if config.printCpuTime else Nothing()
 ))
 
 #: getFailMessages :: FormatM [FailureRecord]
@@ -263,8 +295,12 @@ def _times(duration: float) -> FormatM[str] =
 
 case def _reason_pending:
     type(indentation: str, result: T.Any) -> FormatM[T.Any]
-    case(indentation, Pending(_, Just(reason))) = _indent_by(indentation, "# PENDING: " + reason)
-    case(indentation, Pending(_, Nothing())) = _indent_by(indentation, "# PENDING: No reason given")
+    case(indentation, Pending(_, Just(reason))) = _indent_by(
+        indentation, "# PENDING: " + reason
+    )
+    case(indentation, Pending(_, Nothing())) = _indent_by(
+        indentation, "# PENDING: No reason given"
+    )
     case(_, _) = _none
 
 
@@ -316,7 +352,10 @@ def formatRequirement(path: Path) -> str =
     --  names without spaces are joined with dots
     """
     (groups[0] + " " if len(groups) == 1 else "".join(group + ", " for group in groups)) + path[1] where:
-        n = next((i for i, group in enumerate(path[0]) if any(map(str.isspace, group))), len(path[0]))
+        n = next(
+            (i for i, group in enumerate(path[0]) if any(map(str.isspace, group))),
+            len(path[0]),
+        )
         groups = ([".".join(path[0][:n])] if n else []) + list(path[0][n:])
 
 
@@ -354,7 +393,12 @@ case def _with_context:
     Some lines that are the same in both, without those that are further than
     context from a difference (if that's three or more).
     """
-    type(context: Maybe[int], first: bool, last: bool, lines: T.List[str]) -> T.List[FormatM[T.Any]]
+    type(
+        context: Maybe[int],
+        first: bool,
+        last: bool,
+        lines: T.List[str],
+    ) -> T.List[FormatM[T.Any]]
     case(Just(n), first, last, lines if len(lines) - (0 if first else n) - (0 if last else n) >= 3) = (
         [write(line) for line in lines[:start]]
         + [withInfoColor(write(f"@@ {end - start} lines omitted @@"))]
@@ -372,10 +416,17 @@ def _diff_lines(context: Maybe[int], expected: str, actual: str) -> (T.List[Form
     changed = {
         i: _line_changes(run.first[0], after.second[0])
         for i, (run, after) in enumerate(zip(runs, runs[1:]))
-        if run `isinstance` First and after `isinstance` Second and len(run.first) == len(after.second) == 1
+        if run `isinstance` First and after `isinstance` Second and len(
+            run.first
+        ) == len(after.second) == 1
     }
 
-    def side(i: int, run: T.Any, wanted: type, chunk: str -> FormatM[Unit]) -> T.List[FormatM[T.Any]]:
+    def side(
+        i: int,
+        run: T.Any,
+        wanted: type,
+        chunk: str -> FormatM[Unit],
+    ) -> T.List[FormatM[T.Any]]:
         match run:
             case Both(lines, _):
                 return _with_context(context, i == 0, i == len(runs) - 1, lines)
@@ -391,7 +442,11 @@ def _diff_lines(context: Maybe[int], expected: str, actual: str) -> (T.List[Form
 
     return (
         [line for i, run in enumerate(runs) for line in side(i, run, First, extraChunk)],
-        [line for i, run in enumerate(runs) for line in side(i, run, Second, missingChunk)],
+        [
+            line
+            for i, run in enumerate(runs)
+            for line in side(i, run, Second, missingChunk)
+        ],
     )
 
 
@@ -409,15 +464,23 @@ case def _write_reason:
     type(reason: FailureReason) -> FormatM[T.Any]
     case(NoReason()) = _none
     case(Reason(msg)) = withFailColor(_indent_by(_margin, msg))
-    case(ExpectedButGot(preface, expected, actual)) = _write_difference(preface, expected, actual)
+    case(ExpectedButGot(preface, expected, actual)) = _write_difference(
+        preface, expected, actual
+    )
     case(Error(info, exc)) = (
         mapM_(_indent_by$(_margin), info) `asTypeOf` _none
-        `seqM` withFailColor(_indent_by(_margin, "uncaught exception: " + formatException(exc)))
+        `seqM` withFailColor(
+            _indent_by(_margin, "uncaught exception: " + formatException(exc))
+        )
     )
 
 
 @do
-async def _write_difference(preface: Maybe[str], expected: str, actual: str) -> FormatM[T.Any]:
+async def _write_difference(
+    preface: Maybe[str],
+    expected: str,
+    actual: str,
+) -> FormatM[T.Any]:
     config = await getConfigValue(ident)
     # (without a diff, everything is the same color as if nothing had changed)
     expected_lines, actual_lines = _diff_lines(config.diffContext, expected, actual) if config.useDiff else (
@@ -432,12 +495,15 @@ async def _write_difference(preface: Maybe[str], expected: str, actual: str) -> 
 async def _write_failure(n: int, record: FailureRecord) -> FormatM[T.Any]:
     config = await getConfigValue(ident)
     await (mapM_(
-        location => withInfoColor(writeLine("  " + formatLocation(location))), record.failureRecordLocation
+        location => withInfoColor(writeLine("  " + formatLocation(location))),
+        record.failureRecordLocation,
     ) `asTypeOf` _none)
     await writeLine(f"  {n}) {formatRequirement(record.failureRecordPath)}")
     await _write_reason(record.failureRecordMessage)
     return writeLine("") if config.expertMode else (
-        writeLine(f"\n  To rerun use: --match \"{joinPath(record.failureRecordPath)}\" --seed {config.usedSeed}\n")
+        writeLine(
+            f"\n  To rerun use: --match \"{joinPath(record.failureRecordPath)}\" --seed {config.usedSeed}\n"
+        )
     )
 
 
@@ -467,9 +533,13 @@ async def _footer() -> FormatM[T.Any]:
     total = await getTotalCount
     cpu = "".join(f", used {s:.4f} seconds of CPU time" for s in cpu_seconds)
     await writeLine(f"Finished in {seconds:.4f} seconds{cpu}")
-    color = withFailColor if fails else withPendingColor if pendings else withSuccessColor
+    color = (
+        withFailColor if fails else withPendingColor if pendings else withSuccessColor
+    )
     waiting = f", {pendings} pending" if pendings else ""
-    return color(writeLine(f"{_plural(total, 'example')}, {_plural(fails, 'failure')}{waiting}"))
+    return color(
+        writeLine(f"{_plural(total, 'example')}, {_plural(fails, 'failure')}{waiting}")
+    )
 
 
 #: defaultFooter :: FormatM ()
@@ -478,12 +548,16 @@ defaultFooter = _footer()
 
 
 #: failed_examples :: Formatter
-failed_examples = silent._replace(formatterDone=defaultFailedFormatter `seqM` defaultFooter)
+failed_examples = silent._replace(
+    formatterDone=defaultFailedFormatter `seqM` defaultFooter
+)
 
 
 #: progress :: Formatter
 progress = failed_examples._replace(formatterItemDone=(_, item) => (
-    _color_of(item.itemResult)(write("F" if item.itemResult `isinstance` Failure else "."))
+    _color_of(item.itemResult)(
+        write("F" if item.itemResult `isinstance` Failure else ".")
+    )
 ))
 
 

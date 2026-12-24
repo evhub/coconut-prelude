@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x837ef91a
+# __coconut_hash__ = 0x417b80a3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Graphics/Rendering/Chart/Geometry.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -773,604 +773,608 @@ class Path(_coconut.typing.NamedTuple("Path", [("steps", 'T.Tuple[PathStep, ...]
 
 
     def __mconcat__(self, others: _coconut.typing.Iterable[Path]) -> Path:  #165 (line in Coconut source)
-        return Path(tuple(flatten((p.steps for p in (self, *others)))))  #165 (line in Coconut source)
+        return Path(  #165 (line in Coconut source)
+            tuple(flatten((p.steps for p in (self, *others)))))  #166 (line in Coconut source)
 
 
-    @staticmethod  #167 (line in Coconut source)
-    def __mempty__() -> Path:  #168 (line in Coconut source)
-        return Path(())  #168 (line in Coconut source)
+    @staticmethod  #169 (line in Coconut source)
+    def __mempty__() -> Path:  #170 (line in Coconut source)
+        return Path(())  #170 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('steps',))  #168 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('steps',))  #170 (line in Coconut source)
 
-def moveTo(p: Point) -> Path:  #171 (line in Coconut source)
+def moveTo(p: Point) -> Path:  #173 (line in Coconut source)
     """
     moveTo :: Point -> Path
-    """  #174 (line in Coconut source)
-    return Path((MoveTo(p),))  #175 (line in Coconut source)
+    """  #176 (line in Coconut source)
+    return Path((MoveTo(p),))  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveTo)  #171 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveTo)  #173 (line in Coconut source)
 
 
-@_coconut_tco  #178 (line in Coconut source)
-def moveTo_(x: float, y: float) -> Path:  #178 (line in Coconut source)
+@_coconut_tco  #180 (line in Coconut source)
+def moveTo_(x: float, y: float) -> Path:  #180 (line in Coconut source)
     """
     moveTo' :: Double -> Double -> Path
-    """  #181 (line in Coconut source)
-    return _coconut_tail_call_of(moveTo)(Point(x, y))  #182 (line in Coconut source)
+    """  #183 (line in Coconut source)
+    return _coconut_tail_call_of(moveTo)(Point(x, y))  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveTo_)  #178 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveTo_)  #180 (line in Coconut source)
 
 
-def lineTo(p: Point) -> Path:  #185 (line in Coconut source)
+def lineTo(p: Point) -> Path:  #187 (line in Coconut source)
     """
     lineTo :: Point -> Path
-    """  #188 (line in Coconut source)
-    return Path((LineTo(p),))  #189 (line in Coconut source)
+    """  #190 (line in Coconut source)
+    return Path((LineTo(p),))  #191 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineTo)  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineTo)  #187 (line in Coconut source)
 
 
-@_coconut_tco  #192 (line in Coconut source)
-def lineTo_(x: float, y: float) -> Path:  #192 (line in Coconut source)
+@_coconut_tco  #194 (line in Coconut source)
+def lineTo_(x: float, y: float) -> Path:  #194 (line in Coconut source)
     """
     lineTo' :: Double -> Double -> Path
-    """  #195 (line in Coconut source)
-    return _coconut_tail_call_of(lineTo)(Point(x, y))  #196 (line in Coconut source)
+    """  #197 (line in Coconut source)
+    return _coconut_tail_call_of(lineTo)(Point(x, y))  #198 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineTo_)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineTo_)  #194 (line in Coconut source)
 
 
-def arc(centre: Point, radius: float, start: float, end: float) -> Path:  #199 (line in Coconut source)
+def arc(centre: Point, radius: float, start: float, end: float) -> Path:  #201 (line in Coconut source)
     """
     arc :: Point -> Double -> Double -> Double -> Path
     -- from one angle to another, in radians and clockwise (as y goes down),
     --  after a line to its start if the path has already begun
-    """  #204 (line in Coconut source)
-    return Path((Arc(centre, radius, start, end),))  #205 (line in Coconut source)
+    """  #206 (line in Coconut source)
+    return Path((Arc(centre, radius, start, end),))  #207 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arc)  #199 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arc)  #201 (line in Coconut source)
 
 
-@_coconut_tco  #208 (line in Coconut source)
-def arc_(x: float, y: float, radius: float, start: float, end: float) -> Path:  #208 (line in Coconut source)
+@_coconut_tco  #210 (line in Coconut source)
+def arc_(x: float, y: float, radius: float, start: float, end: float) -> Path:  #210 (line in Coconut source)
     """
     arc' :: Double -> Double -> Double -> Double -> Double -> Path
-    """  #211 (line in Coconut source)
-    return _coconut_tail_call_of(arc)(Point(x, y), radius, start, end)  #212 (line in Coconut source)
+    """  #213 (line in Coconut source)
+    return _coconut_tail_call_of(arc)(Point(x, y), radius, start, end)  #214 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arc_)  #208 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arc_)  #210 (line in Coconut source)
 
 
-def arcNeg(centre: Point, radius: float, start: float, end: float) -> Path:  #215 (line in Coconut source)
+def arcNeg(centre: Point, radius: float, start: float, end: float) -> Path:  #217 (line in Coconut source)
     """
     arcNeg :: Point -> Double -> Double -> Double -> Path
     -- an arc that goes the other way
-    """  #219 (line in Coconut source)
-    return Path((ArcNeg(centre, radius, start, end),))  #220 (line in Coconut source)
+    """  #221 (line in Coconut source)
+    return Path((ArcNeg(centre, radius, start, end),))  #222 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcNeg)  #215 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcNeg)  #217 (line in Coconut source)
 
 
-@_coconut_tco  #223 (line in Coconut source)
-def arcNeg_(x: float, y: float, radius: float, start: float, end: float) -> Path:  #223 (line in Coconut source)
+@_coconut_tco  #225 (line in Coconut source)
+def arcNeg_(x: float, y: float, radius: float, start: float, end: float) -> Path:  #225 (line in Coconut source)
     """
     arcNeg' :: Double -> Double -> Double -> Double -> Double -> Path
-    """  #226 (line in Coconut source)
-    return _coconut_tail_call_of(arcNeg)(Point(x, y), radius, start, end)  #227 (line in Coconut source)
+    """  #228 (line in Coconut source)
+    return _coconut_tail_call_of(arcNeg)(Point(x, y), radius, start, end)  #229 (line in Coconut source)
 
 
 #: close :: Path
 #: -- a line back to where the path started
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcNeg_)  #223 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcNeg_)  #225 (line in Coconut source)
 
 
-close: Path = Path((Close(),))  #232 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #232 (line in Coconut source)
+close: Path = Path((Close(),))  #234 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #234 (line in Coconut source)
 
 
-def polyline(points: _coconut.typing.Iterable[Point]) -> Path:  #235 (line in Coconut source)
+def polyline(points: _coconut.typing.Iterable[Point]) -> Path:  #237 (line in Coconut source)
     """
     -- lines from each point to the next
-    """  #238 (line in Coconut source)
-    return Path(tuple((MoveTo(p) if i == 0 else LineTo(p) for i, p in enumerate(points))))  #239 (line in Coconut source)
+    """  #240 (line in Coconut source)
+    return Path(tuple((MoveTo(p) if i == 0 else LineTo(p) for i, p in enumerate(points))))  #241 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(polyline)  #235 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(polyline)  #237 (line in Coconut source)
 
 
-@_coconut_tco  #242 (line in Coconut source)
-def rectPath(r: Rect) -> Path:  #242 (line in Coconut source)
+@_coconut_tco  #244 (line in Coconut source)
+def rectPath(r: Rect) -> Path:  #244 (line in Coconut source)
     """
     rectPath :: Rect -> Path
-    """  #245 (line in Coconut source)
-    return _coconut_tail_call_of(polyline([r.start, Point(r.start.x, r.end.y), r.end, Point(r.end.x, r.start.y)]).__mappend__)(close)  #246 (line in Coconut source)
+    """  #247 (line in Coconut source)
+    return _coconut_tail_call_of(polyline(  #248 (line in Coconut source)
+        [r.start, Point(r.start.x, r.end.y), r.end, Point(r.end.x, r.start.y)]  #249 (line in Coconut source)
+        ).__mappend__)(close)  #250 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rectPath)  #242 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rectPath)  #244 (line in Coconut source)
 
 
-@_coconut_tco  #249 (line in Coconut source)
-def foldPath(  #249 (line in Coconut source)
-    move_to: _coconut.typing.Callable[[Point], T.Any],  #250 (line in Coconut source)
-    line_to: _coconut.typing.Callable[[Point], T.Any],  #251 (line in Coconut source)
-    arc_to: _coconut.typing.Callable[[Point, float, float, float], T.Any],  #252 (line in Coconut source)
-    arc_neg_to: _coconut.typing.Callable[[Point, float, float, float], T.Any],  #253 (line in Coconut source)
-    closed: T.Any,  #254 (line in Coconut source)
-    path: Path,  #255 (line in Coconut source)
-    ) -> T.Any:  #256 (line in Coconut source)
+@_coconut_tco  #253 (line in Coconut source)
+def foldPath(  #253 (line in Coconut source)
+    move_to: _coconut.typing.Callable[[Point], T.Any],  #254 (line in Coconut source)
+    line_to: _coconut.typing.Callable[[Point], T.Any],  #255 (line in Coconut source)
+    arc_to: _coconut.typing.Callable[[Point, float, float, float], T.Any],  #256 (line in Coconut source)
+    arc_neg_to: _coconut.typing.Callable[[Point, float, float, float], T.Any],  #257 (line in Coconut source)
+    closed: T.Any,  #258 (line in Coconut source)
+    path: Path  #259 (line in Coconut source)
+    ) -> T.Any:  #260 (line in Coconut source)
     """
     foldPath :: Monoid m => (Point -> m) -> (Point -> m) -> (Point -> Double -> Double -> Double -> m) -> (Point -> Double -> Double -> Double -> m) -> m -> Path -> m
-    """  #259 (line in Coconut source)
+    """  #263 (line in Coconut source)
 
-    if TYPE_CHECKING:  #261 (line in Coconut source)
-        @_coconut_tco  #261 (line in Coconut source)
-        def folded(step: PathStep) -> T.Any:  #261 (line in Coconut source)
+    if TYPE_CHECKING:  #265 (line in Coconut source)
+        @_coconut_tco  #265 (line in Coconut source)
+        def folded(step: PathStep) -> T.Any:  #265 (line in Coconut source)
 
-            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #261 (line in Coconut source)
-                if _coconut.isinstance(step, MoveTo) or _coconut.isinstance(step, LineTo) or _coconut.isinstance(step, Arc) or _coconut.isinstance(step, ArcNeg) or _coconut.isinstance(step, Close):  #261 (line in Coconut source)
-                    pass  #261 (line in Coconut source)
-                else:  #261 (line in Coconut source)
-                    _coconut.match_must_be_total(step)  #261 (line in Coconut source)
-            if _coconut.isinstance(step, MoveTo):  #263 (line in Coconut source)
-                _coconut_case_p_0 = step.point  #263 (line in Coconut source)
-                return move_to(_coconut_case_p_0)  #263 (line in Coconut source)
-            if _coconut.isinstance(step, LineTo):  #264 (line in Coconut source)
-                _coconut_case_p_1 = step.point  #264 (line in Coconut source)
-                return line_to(_coconut_case_p_1)  #264 (line in Coconut source)
-            if _coconut.isinstance(step, Arc):  #265 (line in Coconut source)
-                _coconut_case_c_0 = step.centre  #265 (line in Coconut source)
-                _coconut_case_r_0 = step.radius  #265 (line in Coconut source)
-                _coconut_case_start_0 = step.start  #265 (line in Coconut source)
-                _coconut_case_end_0 = step.end  #265 (line in Coconut source)
-                return arc_to(_coconut_case_c_0, _coconut_case_r_0, _coconut_case_start_0, _coconut_case_end_0)  #265 (line in Coconut source)
-            if _coconut.isinstance(step, ArcNeg):  #266 (line in Coconut source)
-                _coconut_case_c_1 = step.centre  #266 (line in Coconut source)
-                _coconut_case_r_1 = step.radius  #266 (line in Coconut source)
-                _coconut_case_start_1 = step.start  #266 (line in Coconut source)
-                _coconut_case_end_1 = step.end  #266 (line in Coconut source)
-                return arc_neg_to(_coconut_case_c_1, _coconut_case_r_1, _coconut_case_start_1, _coconut_case_end_1)  #266 (line in Coconut source)
-            if _coconut.isinstance(step, Close):  #267 (line in Coconut source)
-                return closed  #267 (line in Coconut source)
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #265 (line in Coconut source)
+                if _coconut.isinstance(step, MoveTo) or _coconut.isinstance(step, LineTo) or _coconut.isinstance(step, Arc) or _coconut.isinstance(step, ArcNeg) or _coconut.isinstance(step, Close):  #265 (line in Coconut source)
+                    pass  #265 (line in Coconut source)
+                else:  #265 (line in Coconut source)
+                    _coconut.match_must_be_total(step)  #265 (line in Coconut source)
+            if _coconut.isinstance(step, MoveTo):  #267 (line in Coconut source)
+                _coconut_case_p_0 = step.point  #267 (line in Coconut source)
+                return move_to(_coconut_case_p_0)  #267 (line in Coconut source)
+            if _coconut.isinstance(step, LineTo):  #268 (line in Coconut source)
+                _coconut_case_p_1 = step.point  #268 (line in Coconut source)
+                return line_to(_coconut_case_p_1)  #268 (line in Coconut source)
+            if _coconut.isinstance(step, Arc):  #269 (line in Coconut source)
+                _coconut_case_c_0 = step.centre  #269 (line in Coconut source)
+                _coconut_case_r_0 = step.radius  #269 (line in Coconut source)
+                _coconut_case_start_0 = step.start  #269 (line in Coconut source)
+                _coconut_case_end_0 = step.end  #269 (line in Coconut source)
+                return arc_to(_coconut_case_c_0, _coconut_case_r_0, _coconut_case_start_0, _coconut_case_end_0)  #269 (line in Coconut source)
+            if _coconut.isinstance(step, ArcNeg):  #270 (line in Coconut source)
+                _coconut_case_c_1 = step.centre  #270 (line in Coconut source)
+                _coconut_case_r_1 = step.radius  #270 (line in Coconut source)
+                _coconut_case_start_1 = step.start  #270 (line in Coconut source)
+                _coconut_case_end_1 = step.end  #270 (line in Coconut source)
+                return arc_neg_to(_coconut_case_c_1, _coconut_case_r_1, _coconut_case_start_1, _coconut_case_end_1)  #270 (line in Coconut source)
+            if _coconut.isinstance(step, Close):  #271 (line in Coconut source)
+                return closed  #271 (line in Coconut source)
 
-            raise _coconut.NotImplementedError  #261 (line in Coconut source)
-    else:  #261 (line in Coconut source)
-        @_coconut_tco  #261 (line in Coconut source)
-        @_coconut_match_params('1 step', {"step": 'PathStep', "return": 'T.Any'}, closure={"PathStep": lambda: PathStep, "T": lambda: T})  #262 (line in Coconut source)
-        def folded(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #261 (line in Coconut source)
+            raise _coconut.NotImplementedError  #265 (line in Coconut source)
+    else:  #265 (line in Coconut source)
+        @_coconut_tco  #265 (line in Coconut source)
+        @_coconut_match_params('1 step', {"step": 'PathStep', "return": 'T.Any'}, closure={"PathStep": lambda: PathStep, "T": lambda: T})  #266 (line in Coconut source)
+        def folded(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #265 (line in Coconut source)
 
-            _coconut_match_check_1 = False  # type: _coconut.bool  #261 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #261 (line in Coconut source)
+            _coconut_match_check_1 = False  # type: _coconut.bool  #265 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #265 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #261 (line in Coconut source)
-            if not _coconut_match_check_1:  #263 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #263 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_args[0]  #263 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_9, MoveTo):  #263 (line in Coconut source)
-                        _coconut_match_temp_10 = _coconut_match_temp_9 if _coconut_type(_coconut_match_temp_9) is MoveTo and _coconut.len(_coconut_match_temp_9) == 1 else _coconut_match_data_fields(_coconut_match_temp_9, MoveTo, 'MoveTo', 1)  #263 (line in Coconut source)
-                        if _coconut_match_temp_10 is not None:  #263 (line in Coconut source)
-                            _coconut_match_set_name_p = _coconut_match_temp_10[0]  #263 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #263 (line in Coconut source)
-                                _coconut_match_check_1 = True  #263 (line in Coconut source)
-                if _coconut_match_check_1:  #263 (line in Coconut source)
-                    p = _coconut_match_set_name_p  #263 (line in Coconut source)
-
-                    return _coconut_tail_call_of(move_to)(p)  #263 (line in Coconut source)
-
-            if not _coconut_match_check_1:  #264 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #264 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_args[0]  #264 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_11, LineTo):  #264 (line in Coconut source)
-                        _coconut_match_temp_12 = _coconut_match_temp_11 if _coconut_type(_coconut_match_temp_11) is LineTo and _coconut.len(_coconut_match_temp_11) == 1 else _coconut_match_data_fields(_coconut_match_temp_11, LineTo, 'LineTo', 1)  #264 (line in Coconut source)
-                        if _coconut_match_temp_12 is not None:  #264 (line in Coconut source)
-                            _coconut_match_set_name_p = _coconut_match_temp_12[0]  #264 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #264 (line in Coconut source)
-                                _coconut_match_check_1 = True  #264 (line in Coconut source)
-                if _coconut_match_check_1:  #264 (line in Coconut source)
-                    p = _coconut_match_set_name_p  #264 (line in Coconut source)
-
-                    return _coconut_tail_call_of(line_to)(p)  #264 (line in Coconut source)
-
-            if not _coconut_match_check_1:  #265 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #265 (line in Coconut source)
-                    _coconut_match_temp_13 = _coconut_match_args[0]  #265 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_13, Arc):  #265 (line in Coconut source)
-                        _coconut_match_temp_14 = _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is Arc and _coconut.len(_coconut_match_temp_13) == 4 else _coconut_match_data_fields(_coconut_match_temp_13, Arc, 'Arc', 4)  #265 (line in Coconut source)
-                        if _coconut_match_temp_14 is not None:  #265 (line in Coconut source)
-                            _coconut_match_set_name_c = _coconut_match_temp_14[0]  #265 (line in Coconut source)
-                            _coconut_match_set_name_r = _coconut_match_temp_14[1]  #265 (line in Coconut source)
-                            _coconut_match_set_name_start = _coconut_match_temp_14[2]  #265 (line in Coconut source)
-                            _coconut_match_set_name_end = _coconut_match_temp_14[3]  #265 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #265 (line in Coconut source)
-                                _coconut_match_check_1 = True  #265 (line in Coconut source)
-                if _coconut_match_check_1:  #265 (line in Coconut source)
-                    c = _coconut_match_set_name_c  #265 (line in Coconut source)
-                    r = _coconut_match_set_name_r  #265 (line in Coconut source)
-                    start = _coconut_match_set_name_start  #265 (line in Coconut source)
-                    end = _coconut_match_set_name_end  #265 (line in Coconut source)
-
-                    return _coconut_tail_call_of(arc_to)(c, r, start, end)  #265 (line in Coconut source)
-
-            if not _coconut_match_check_1:  #266 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #266 (line in Coconut source)
-                    _coconut_match_temp_15 = _coconut_match_args[0]  #266 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_15, ArcNeg):  #266 (line in Coconut source)
-                        _coconut_match_temp_16 = _coconut_match_temp_15 if _coconut_type(_coconut_match_temp_15) is ArcNeg and _coconut.len(_coconut_match_temp_15) == 4 else _coconut_match_data_fields(_coconut_match_temp_15, ArcNeg, 'ArcNeg', 4)  #266 (line in Coconut source)
-                        if _coconut_match_temp_16 is not None:  #266 (line in Coconut source)
-                            _coconut_match_set_name_c = _coconut_match_temp_16[0]  #266 (line in Coconut source)
-                            _coconut_match_set_name_r = _coconut_match_temp_16[1]  #266 (line in Coconut source)
-                            _coconut_match_set_name_start = _coconut_match_temp_16[2]  #266 (line in Coconut source)
-                            _coconut_match_set_name_end = _coconut_match_temp_16[3]  #266 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #266 (line in Coconut source)
-                                _coconut_match_check_1 = True  #266 (line in Coconut source)
-                if _coconut_match_check_1:  #266 (line in Coconut source)
-                    c = _coconut_match_set_name_c  #266 (line in Coconut source)
-                    r = _coconut_match_set_name_r  #266 (line in Coconut source)
-                    start = _coconut_match_set_name_start  #266 (line in Coconut source)
-                    end = _coconut_match_set_name_end  #266 (line in Coconut source)
-
-                    return _coconut_tail_call_of(arc_neg_to)(c, r, start, end)  #266 (line in Coconut source)
-
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #265 (line in Coconut source)
             if not _coconut_match_check_1:  #267 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #267 (line in Coconut source)
-                    _coconut_match_temp_17 = _coconut_match_args[0]  #267 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_17, Close):  #267 (line in Coconut source)
-                        _coconut_match_temp_18 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is Close and _coconut.len(_coconut_match_temp_17) == 0 else _coconut_match_data_fields(_coconut_match_temp_17, Close, 'Close', 0)  #267 (line in Coconut source)
-                        if _coconut_match_temp_18 is not None:  #267 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_args[0]  #267 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_9, MoveTo):  #267 (line in Coconut source)
+                        _coconut_match_temp_10 = _coconut_match_temp_9 if _coconut_type(_coconut_match_temp_9) is MoveTo and _coconut.len(_coconut_match_temp_9) == 1 else _coconut_match_data_fields(_coconut_match_temp_9, MoveTo, 'MoveTo', 1)  #267 (line in Coconut source)
+                        if _coconut_match_temp_10 is not None:  #267 (line in Coconut source)
+                            _coconut_match_set_name_p = _coconut_match_temp_10[0]  #267 (line in Coconut source)
                             if not _coconut_match_kwargs:  #267 (line in Coconut source)
                                 _coconut_match_check_1 = True  #267 (line in Coconut source)
                 if _coconut_match_check_1:  #267 (line in Coconut source)
+                    p = _coconut_match_set_name_p  #267 (line in Coconut source)
 
-                    return closed  #267 (line in Coconut source)
+                    return _coconut_tail_call_of(move_to)(p)  #267 (line in Coconut source)
+
+            if not _coconut_match_check_1:  #268 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #268 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_args[0]  #268 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_11, LineTo):  #268 (line in Coconut source)
+                        _coconut_match_temp_12 = _coconut_match_temp_11 if _coconut_type(_coconut_match_temp_11) is LineTo and _coconut.len(_coconut_match_temp_11) == 1 else _coconut_match_data_fields(_coconut_match_temp_11, LineTo, 'LineTo', 1)  #268 (line in Coconut source)
+                        if _coconut_match_temp_12 is not None:  #268 (line in Coconut source)
+                            _coconut_match_set_name_p = _coconut_match_temp_12[0]  #268 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #268 (line in Coconut source)
+                                _coconut_match_check_1 = True  #268 (line in Coconut source)
+                if _coconut_match_check_1:  #268 (line in Coconut source)
+                    p = _coconut_match_set_name_p  #268 (line in Coconut source)
+
+                    return _coconut_tail_call_of(line_to)(p)  #268 (line in Coconut source)
+
+            if not _coconut_match_check_1:  #269 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #269 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_args[0]  #269 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_13, Arc):  #269 (line in Coconut source)
+                        _coconut_match_temp_14 = _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is Arc and _coconut.len(_coconut_match_temp_13) == 4 else _coconut_match_data_fields(_coconut_match_temp_13, Arc, 'Arc', 4)  #269 (line in Coconut source)
+                        if _coconut_match_temp_14 is not None:  #269 (line in Coconut source)
+                            _coconut_match_set_name_c = _coconut_match_temp_14[0]  #269 (line in Coconut source)
+                            _coconut_match_set_name_r = _coconut_match_temp_14[1]  #269 (line in Coconut source)
+                            _coconut_match_set_name_start = _coconut_match_temp_14[2]  #269 (line in Coconut source)
+                            _coconut_match_set_name_end = _coconut_match_temp_14[3]  #269 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #269 (line in Coconut source)
+                                _coconut_match_check_1 = True  #269 (line in Coconut source)
+                if _coconut_match_check_1:  #269 (line in Coconut source)
+                    c = _coconut_match_set_name_c  #269 (line in Coconut source)
+                    r = _coconut_match_set_name_r  #269 (line in Coconut source)
+                    start = _coconut_match_set_name_start  #269 (line in Coconut source)
+                    end = _coconut_match_set_name_end  #269 (line in Coconut source)
+
+                    return _coconut_tail_call_of(arc_to)(c, r, start, end)  #269 (line in Coconut source)
+
+            if not _coconut_match_check_1:  #270 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #270 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut_match_args[0]  #270 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_15, ArcNeg):  #270 (line in Coconut source)
+                        _coconut_match_temp_16 = _coconut_match_temp_15 if _coconut_type(_coconut_match_temp_15) is ArcNeg and _coconut.len(_coconut_match_temp_15) == 4 else _coconut_match_data_fields(_coconut_match_temp_15, ArcNeg, 'ArcNeg', 4)  #270 (line in Coconut source)
+                        if _coconut_match_temp_16 is not None:  #270 (line in Coconut source)
+                            _coconut_match_set_name_c = _coconut_match_temp_16[0]  #270 (line in Coconut source)
+                            _coconut_match_set_name_r = _coconut_match_temp_16[1]  #270 (line in Coconut source)
+                            _coconut_match_set_name_start = _coconut_match_temp_16[2]  #270 (line in Coconut source)
+                            _coconut_match_set_name_end = _coconut_match_temp_16[3]  #270 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #270 (line in Coconut source)
+                                _coconut_match_check_1 = True  #270 (line in Coconut source)
+                if _coconut_match_check_1:  #270 (line in Coconut source)
+                    c = _coconut_match_set_name_c  #270 (line in Coconut source)
+                    r = _coconut_match_set_name_r  #270 (line in Coconut source)
+                    start = _coconut_match_set_name_start  #270 (line in Coconut source)
+                    end = _coconut_match_set_name_end  #270 (line in Coconut source)
+
+                    return _coconut_tail_call_of(arc_neg_to)(c, r, start, end)  #270 (line in Coconut source)
+
+            if not _coconut_match_check_1:  #271 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #271 (line in Coconut source)
+                    _coconut_match_temp_17 = _coconut_match_args[0]  #271 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_17, Close):  #271 (line in Coconut source)
+                        _coconut_match_temp_18 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is Close and _coconut.len(_coconut_match_temp_17) == 0 else _coconut_match_data_fields(_coconut_match_temp_17, Close, 'Close', 0)  #271 (line in Coconut source)
+                        if _coconut_match_temp_18 is not None:  #271 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #271 (line in Coconut source)
+                                _coconut_match_check_1 = True  #271 (line in Coconut source)
+                if _coconut_match_check_1:  #271 (line in Coconut source)
+
+                    return closed  #271 (line in Coconut source)
 
 
-            if _coconut_match_check_1 is False:  #261 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def folded:', _coconut_match_args, _coconut_match_kwargs)  #261 (line in Coconut source)
+            if _coconut_match_check_1 is False:  #265 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def folded:', _coconut_match_args, _coconut_match_kwargs)  #265 (line in Coconut source)
 
 
 
 
-    return _coconut_tail_call_of(mconcat)((folded(step) for step in path.steps))  #269 (line in Coconut source)
+    return _coconut_tail_call_of(mconcat)((folded(step) for step in path.steps))  #273 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldPath)  #249 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldPath)  #253 (line in Coconut source)
 
 
-def _on_circle(centre: Point, radius: float, angle: float) -> Point:  #272 (line in Coconut source)
-    return Point(centre.x + radius * math.cos(angle), centre.y + radius * math.sin(angle))  #273 (line in Coconut source)
+def _on_circle(centre: Point, radius: float, angle: float) -> Point:  #276 (line in Coconut source)
+    return Point(centre.x + radius * math.cos(angle), centre.y + radius * math.sin(angle))  #277 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_on_circle)  #272 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_on_circle)  #276 (line in Coconut source)
 
 
-def makeLinesExplicit(path: Path) -> Path:  #276 (line in Coconut source)
+def makeLinesExplicit(path: Path) -> Path:  #280 (line in Coconut source)
     """
     makeLinesExplicit :: Path -> Path
     -- with the lines to where arcs start
-    """  #280 (line in Coconut source)
+    """  #284 (line in Coconut source)
 
-    if TYPE_CHECKING:  #282 (line in Coconut source)
-        def explicit(i: int, step: PathStep) -> _coconut.typing.Sequence[PathStep]:  #282 (line in Coconut source)
+    if TYPE_CHECKING:  #286 (line in Coconut source)
+        def explicit(i: int, step: PathStep) -> _coconut.typing.Sequence[PathStep]:  #286 (line in Coconut source)
 
-            _coconut_case_item_0 = step  #284 (line in Coconut source)
-            if _coconut.bool():  #285 (line in Coconut source)
-                c = r = start = _coconut_sentinel  #284 (line in Coconut source)
-                assert (_coconut.isinstance(_coconut_case_item_0, Arc) or _coconut.isinstance(_coconut_case_item_0, ArcNeg))  #285 (line in Coconut source)
-                _coconut_case_step_0 = _coconut_case_item_0  #285 (line in Coconut source)
-                if i > 0:  #285 (line in Coconut source)
-                    return [LineTo(_on_circle(c, r, start)), _coconut_case_step_0]  #286 (line in Coconut source)
-            _coconut_case_step_1 = _coconut_sentinel  #287 (line in Coconut source)
-            return [_coconut_case_step_1,]  #287 (line in Coconut source)
+            _coconut_case_item_0 = step  #288 (line in Coconut source)
+            if _coconut.bool():  #290 (line in Coconut source)
+                c = r = start = _coconut_sentinel  #288 (line in Coconut source)
+                assert (_coconut.isinstance(_coconut_case_item_0, Arc) or _coconut.isinstance(_coconut_case_item_0, ArcNeg))  #290 (line in Coconut source)
+                _coconut_case_step_0 = _coconut_case_item_0  #290 (line in Coconut source)
+                if i > 0:  #290 (line in Coconut source)
+                    return [LineTo(_on_circle(c, r, start)), _coconut_case_step_0]  #291 (line in Coconut source)
+            _coconut_case_step_1 = _coconut_sentinel  #292 (line in Coconut source)
+            return [_coconut_case_step_1,]  #292 (line in Coconut source)
 
-    else:  #282 (line in Coconut source)
-        @_coconut_match_params('0 i, step', {"i": 'int', "step": 'PathStep', "return": '_coconut.typing.Sequence[PathStep]'}, closure={"int": lambda: int, "PathStep": lambda: PathStep, "_coconut": lambda: _coconut})  #282 (line in Coconut source)
-        def explicit(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #282 (line in Coconut source)
+    else:  #286 (line in Coconut source)
+        @_coconut_match_params('0 i, step', {"i": 'int', "step": 'PathStep', "return": '_coconut.typing.Sequence[PathStep]'}, closure={"int": lambda: int, "PathStep": lambda: PathStep, "_coconut": lambda: _coconut})  #286 (line in Coconut source)
+        def explicit(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #286 (line in Coconut source)
 
-            _coconut_match_check_2 = False  # type: _coconut.bool  #282 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #282 (line in Coconut source)
+            _coconut_match_check_2 = False  # type: _coconut.bool  #286 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #286 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #282 (line in Coconut source)
-            _coconut_match_kwargs_store = _coconut_match_kwargs  #282 (line in Coconut source)
-            if not _coconut_match_check_2:  #284 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #284 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("i" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("step" in _coconut_match_kwargs)):  #284 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("i")  #284 (line in Coconut source)
-                    _coconut_match_temp_20 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("step")  #284 (line in Coconut source)
-                    _coconut_match_set_name_i = _coconut_match_temp_19  #284 (line in Coconut source)
-                    _coconut_match_set_name_step = _coconut_match_temp_20  #284 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #284 (line in Coconut source)
-                        _coconut_match_check_2 = True  #284 (line in Coconut source)
-                if _coconut_match_check_2:  #284 (line in Coconut source)
-                    _coconut_match_check_2 = False  #284 (line in Coconut source)
-                    if not _coconut_match_check_2:  #284 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_20, Arc):  #284 (line in Coconut source)
-                            _coconut_match_temp_21 = _coconut_match_temp_20 if _coconut_type(_coconut_match_temp_20) is Arc and _coconut.len(_coconut_match_temp_20) == 4 else _coconut_match_data_fields(_coconut_match_temp_20, Arc, 'Arc', 4)  #284 (line in Coconut source)
-                            if _coconut_match_temp_21 is not None:  #284 (line in Coconut source)
-                                _coconut_match_set_name_c = _coconut_match_temp_21[0]  #284 (line in Coconut source)
-                                _coconut_match_set_name_r = _coconut_match_temp_21[1]  #284 (line in Coconut source)
-                                _coconut_match_set_name_start = _coconut_match_temp_21[2]  #284 (line in Coconut source)
-                                _coconut_match_check_2 = True  #284 (line in Coconut source)
-                        if _coconut_match_check_2:  #284 (line in Coconut source)
-                            c = _coconut_match_set_name_c  #284 (line in Coconut source)
-                            r = _coconut_match_set_name_r  #284 (line in Coconut source)
-                            start = _coconut_match_set_name_start  #284 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #286 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #286 (line in Coconut source)
+            if not _coconut_match_check_2:  #288 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #288 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("i" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("step" in _coconut_match_kwargs)):  #288 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("i")  #288 (line in Coconut source)
+                    _coconut_match_temp_20 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("step")  #288 (line in Coconut source)
+                    _coconut_match_set_name_i = _coconut_match_temp_19  #288 (line in Coconut source)
+                    _coconut_match_set_name_step = _coconut_match_temp_20  #288 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #288 (line in Coconut source)
+                        _coconut_match_check_2 = True  #288 (line in Coconut source)
+                if _coconut_match_check_2:  #288 (line in Coconut source)
+                    _coconut_match_check_2 = False  #288 (line in Coconut source)
+                    if not _coconut_match_check_2:  #288 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_20, Arc):  #288 (line in Coconut source)
+                            _coconut_match_temp_21 = _coconut_match_temp_20 if _coconut_type(_coconut_match_temp_20) is Arc and _coconut.len(_coconut_match_temp_20) == 4 else _coconut_match_data_fields(_coconut_match_temp_20, Arc, 'Arc', 4)  #288 (line in Coconut source)
+                            if _coconut_match_temp_21 is not None:  #288 (line in Coconut source)
+                                _coconut_match_set_name_c = _coconut_match_temp_21[0]  #288 (line in Coconut source)
+                                _coconut_match_set_name_r = _coconut_match_temp_21[1]  #288 (line in Coconut source)
+                                _coconut_match_set_name_start = _coconut_match_temp_21[2]  #288 (line in Coconut source)
+                                _coconut_match_check_2 = True  #288 (line in Coconut source)
+                        if _coconut_match_check_2:  #288 (line in Coconut source)
+                            c = _coconut_match_set_name_c  #288 (line in Coconut source)
+                            r = _coconut_match_set_name_r  #288 (line in Coconut source)
+                            start = _coconut_match_set_name_start  #288 (line in Coconut source)
 
-                    if not _coconut_match_check_2:  #284 (line in Coconut source)
-                        _coconut_match_temp_22 = _coconut_match_temp_20  #284 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_22, ArcNeg):  #284 (line in Coconut source)
-                            _coconut_match_temp_23 = _coconut_match_temp_22 if _coconut_type(_coconut_match_temp_22) is ArcNeg and _coconut.len(_coconut_match_temp_22) == 4 else _coconut_match_data_fields(_coconut_match_temp_22, ArcNeg, 'ArcNeg', 4)  #284 (line in Coconut source)
-                            if _coconut_match_temp_23 is not None:  #284 (line in Coconut source)
-                                _coconut_match_set_name_c = _coconut_match_temp_23[0]  #284 (line in Coconut source)
-                                _coconut_match_set_name_r = _coconut_match_temp_23[1]  #284 (line in Coconut source)
-                                _coconut_match_set_name_start = _coconut_match_temp_23[2]  #284 (line in Coconut source)
-                                _coconut_match_check_2 = True  #284 (line in Coconut source)
-                        if _coconut_match_check_2:  #284 (line in Coconut source)
-                            c = _coconut_match_set_name_c  #284 (line in Coconut source)
-                            r = _coconut_match_set_name_r  #284 (line in Coconut source)
-                            start = _coconut_match_set_name_start  #284 (line in Coconut source)
-
-
-                if _coconut_match_check_2:  #284 (line in Coconut source)
-                    i = _coconut_match_set_name_i  #284 (line in Coconut source)
-                    step = _coconut_match_set_name_step  #284 (line in Coconut source)
-                    if i > 0:  #285 (line in Coconut source)
-
-                        return [LineTo(_on_circle(c, r, start)), step]  #286 (line in Coconut source)
-                    else:  #285 (line in Coconut source)
-                        _coconut_match_check_2 = False  #284 (line in Coconut source)
-
-            if not _coconut_match_check_2:  #287 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #287 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("step" in _coconut_match_kwargs)):  #287 (line in Coconut source)
-                    _coconut_match_temp_24 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("step")  #287 (line in Coconut source)
-                    _coconut_match_set_name_step = _coconut_match_temp_24  #287 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #287 (line in Coconut source)
-                        _coconut_match_check_2 = True  #287 (line in Coconut source)
-                if _coconut_match_check_2:  #287 (line in Coconut source)
-                    step = _coconut_match_set_name_step  #287 (line in Coconut source)
-
-                    return [step,]  #287 (line in Coconut source)
+                    if not _coconut_match_check_2:  #288 (line in Coconut source)
+                        _coconut_match_temp_22 = _coconut_match_temp_20  #288 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_22, ArcNeg):  #288 (line in Coconut source)
+                            _coconut_match_temp_23 = _coconut_match_temp_22 if _coconut_type(_coconut_match_temp_22) is ArcNeg and _coconut.len(_coconut_match_temp_22) == 4 else _coconut_match_data_fields(_coconut_match_temp_22, ArcNeg, 'ArcNeg', 4)  #288 (line in Coconut source)
+                            if _coconut_match_temp_23 is not None:  #288 (line in Coconut source)
+                                _coconut_match_set_name_c = _coconut_match_temp_23[0]  #288 (line in Coconut source)
+                                _coconut_match_set_name_r = _coconut_match_temp_23[1]  #288 (line in Coconut source)
+                                _coconut_match_set_name_start = _coconut_match_temp_23[2]  #288 (line in Coconut source)
+                                _coconut_match_check_2 = True  #288 (line in Coconut source)
+                        if _coconut_match_check_2:  #288 (line in Coconut source)
+                            c = _coconut_match_set_name_c  #288 (line in Coconut source)
+                            r = _coconut_match_set_name_r  #288 (line in Coconut source)
+                            start = _coconut_match_set_name_start  #288 (line in Coconut source)
 
 
-            if _coconut_match_check_2 is False:  #282 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def explicit:', _coconut_match_args, _coconut_match_kwargs)  #282 (line in Coconut source)
+                if _coconut_match_check_2:  #288 (line in Coconut source)
+                    i = _coconut_match_set_name_i  #288 (line in Coconut source)
+                    step = _coconut_match_set_name_step  #288 (line in Coconut source)
+                    if i > 0:  #290 (line in Coconut source)
+
+                        return [LineTo(_on_circle(c, r, start)), step]  #291 (line in Coconut source)
+                    else:  #290 (line in Coconut source)
+                        _coconut_match_check_2 = False  #288 (line in Coconut source)
+
+            if not _coconut_match_check_2:  #292 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #292 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("step" in _coconut_match_kwargs)):  #292 (line in Coconut source)
+                    _coconut_match_temp_24 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("step")  #292 (line in Coconut source)
+                    _coconut_match_set_name_step = _coconut_match_temp_24  #292 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #292 (line in Coconut source)
+                        _coconut_match_check_2 = True  #292 (line in Coconut source)
+                if _coconut_match_check_2:  #292 (line in Coconut source)
+                    step = _coconut_match_set_name_step  #292 (line in Coconut source)
+
+                    return [step,]  #292 (line in Coconut source)
+
+
+            if _coconut_match_check_2 is False:  #286 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def explicit:', _coconut_match_args, _coconut_match_kwargs)  #286 (line in Coconut source)
 
 
 
 
-    return Path(tuple(flatten((explicit(i, step) for i, step in enumerate(path.steps)))))  #289 (line in Coconut source)
+    return Path(tuple(flatten((explicit(i, step) for i, step in enumerate(path.steps)))))  #294 (line in Coconut source)
 
 
 # Transformations:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeLinesExplicit)  #276 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeLinesExplicit)  #280 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #295 (line in Coconut source)
-    class _coconut_data_fields_Matrix(_coconut.data_ops, _coconut.typing.NamedTuple("Matrix", [("xx", 'float'), ("yx", 'float'), ("xy", 'float'), ("yy", 'float'), ("x0", 'float'), ("y0", 'float')])):  #295 (line in Coconut source)
-        pass  #295 (line in Coconut source)
-else:  #295 (line in Coconut source)
-    _coconut_data_fields_Matrix = _coconut.typing.NamedTuple("Matrix", [("xx", 'float'), ("yx", 'float'), ("xy", 'float'), ("yy", 'float'), ("x0", 'float'), ("y0", 'float')])  #295 (line in Coconut source)
-class Matrix(_coconut_data_fields_Matrix):  #295 (line in Coconut source)
+if TYPE_CHECKING:  #300 (line in Coconut source)
+    class _coconut_data_fields_Matrix(_coconut.data_ops, _coconut.typing.NamedTuple("Matrix", [("xx", 'float'), ("yx", 'float'), ("xy", 'float'), ("yy", 'float'), ("x0", 'float'), ("y0", 'float')])):  #300 (line in Coconut source)
+        pass  #300 (line in Coconut source)
+else:  #300 (line in Coconut source)
+    _coconut_data_fields_Matrix = _coconut.typing.NamedTuple("Matrix", [("xx", 'float'), ("yx", 'float'), ("xy", 'float'), ("yy", 'float'), ("x0", 'float'), ("y0", 'float')])  #300 (line in Coconut source)
+class Matrix(_coconut_data_fields_Matrix):  #300 (line in Coconut source)
     """
     data Matrix = Matrix {xx, yx, xy, yy, x0, y0 :: Double}
     -- where a * b does a first
-    """  #299 (line in Coconut source)
+    """  #304 (line in Coconut source)
 
-    __slots__ = ()  #295 (line in Coconut source)
-    _coconut_is_data = True  #295 (line in Coconut source)
-    __match_args__ = ('xx', 'yx', 'xy', 'yy', 'x0', 'y0')  #295 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #295 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #295 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #295 (line in Coconut source)
-    def __eq__(self, other):  #295 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #295 (line in Coconut source)
-    def __hash__(self):  #295 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #295 (line in Coconut source)
-    if not TYPE_CHECKING:  #295 (line in Coconut source)
-        xx: float  #295 (line in Coconut source)
-        yx: float  #295 (line in Coconut source)
-        xy: float  #295 (line in Coconut source)
-        yy: float  #295 (line in Coconut source)
-        x0: float  #295 (line in Coconut source)
-        y0: float  #295 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #295 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #295 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #295 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #295 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #295 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (xx, yx, xy, yy, x0, y0,) = _coconut.data_field_getters(6)  #295 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #295 (line in Coconut source)
+    __slots__ = ()  #300 (line in Coconut source)
+    _coconut_is_data = True  #300 (line in Coconut source)
+    __match_args__ = ('xx', 'yx', 'xy', 'yy', 'x0', 'y0')  #300 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #300 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #300 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #300 (line in Coconut source)
+    def __eq__(self, other):  #300 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #300 (line in Coconut source)
+    def __hash__(self):  #300 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #300 (line in Coconut source)
+    if not TYPE_CHECKING:  #300 (line in Coconut source)
+        xx: float  #300 (line in Coconut source)
+        yx: float  #300 (line in Coconut source)
+        xy: float  #300 (line in Coconut source)
+        yy: float  #300 (line in Coconut source)
+        x0: float  #300 (line in Coconut source)
+        y0: float  #300 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #300 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #300 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #300 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #300 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #300 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (xx, yx, xy, yy, x0, y0,) = _coconut.data_field_getters(6)  #300 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #300 (line in Coconut source)
 
-    def __mul__(self, other: Matrix) -> Matrix:  #301 (line in Coconut source)
-        return Matrix(  #302 (line in Coconut source)
-            self.xx * other.xx + self.yx * other.xy,  #303 (line in Coconut source)
-            self.xx * other.yx + self.yx * other.yy,  #304 (line in Coconut source)
-            self.xy * other.xx + self.yy * other.xy,  #305 (line in Coconut source)
-            self.xy * other.yx + self.yy * other.yy,  #306 (line in Coconut source)
-            self.x0 * other.xx + self.y0 * other.xy + other.x0,  #307 (line in Coconut source)
-            self.x0 * other.yx + self.y0 * other.yy + other.y0)  #308 (line in Coconut source)
+    def __mul__(self, other: Matrix) -> Matrix:  #306 (line in Coconut source)
+        return Matrix(  #307 (line in Coconut source)
+            self.xx * other.xx + self.yx * other.xy,  #308 (line in Coconut source)
+            self.xx * other.yx + self.yx * other.yy,  #309 (line in Coconut source)
+            self.xy * other.xx + self.yy * other.xy,  #310 (line in Coconut source)
+            self.xy * other.yx + self.yy * other.yy,  #311 (line in Coconut source)
+            self.x0 * other.xx + self.y0 * other.xy + other.x0,  #312 (line in Coconut source)
+            self.x0 * other.yx + self.y0 * other.yy + other.y0)  #313 (line in Coconut source)
 
 
 #: identity :: Matrix
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('xx', 'yx', 'xy', 'yy', 'x0', 'y0'))  #302 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('xx', 'yx', 'xy', 'yy', 'x0', 'y0'))  #307 (line in Coconut source)
 
-identity: Matrix = Matrix(1, 0, 0, 1, 0, 0)  #313 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #313 (line in Coconut source)
+identity: Matrix = Matrix(1, 0, 0, 1, 0, 0)  #318 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #318 (line in Coconut source)
 
 
-def translate(v: Vector, m: Matrix=identity) -> Matrix:  #316 (line in Coconut source)
+def translate(v: Vector, m: Matrix=identity) -> Matrix:  #321 (line in Coconut source)
     """
     translate :: Vector -> Matrix -> Matrix
     -- m, and then moving by v
-    """  #320 (line in Coconut source)
-    return m * Matrix(1, 0, 0, 1, v.x, v.y)  #321 (line in Coconut source)
+    """  #325 (line in Coconut source)
+    return m * Matrix(1, 0, 0, 1, v.x, v.y)  #326 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(translate)  #316 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(translate)  #321 (line in Coconut source)
 
 
-def scale(v: Vector, m: Matrix=identity) -> Matrix:  #324 (line in Coconut source)
+def scale(v: Vector, m: Matrix=identity) -> Matrix:  #329 (line in Coconut source)
     """
     scale :: Vector -> Matrix -> Matrix
-    """  #327 (line in Coconut source)
-    return m * Matrix(v.x, 0, 0, v.y, 0, 0)  #328 (line in Coconut source)
+    """  #332 (line in Coconut source)
+    return m * Matrix(v.x, 0, 0, v.y, 0, 0)  #333 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scale)  #324 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scale)  #329 (line in Coconut source)
 
 
-def rotate(angle: float, m: Matrix=identity) -> Matrix:  #331 (line in Coconut source)
+def rotate(angle: float, m: Matrix=identity) -> Matrix:  #336 (line in Coconut source)
     """
     rotate :: Double -> Matrix -> Matrix
     -- by an angle in radians, clockwise
-    """  #335 (line in Coconut source)
-    s, c = math.sin(angle), math.cos(angle)  #336 (line in Coconut source)
-    return m * Matrix(c, s, -s, c, 0, 0)  #337 (line in Coconut source)
+    """  #340 (line in Coconut source)
+    s, c = math.sin(angle), math.cos(angle)  #341 (line in Coconut source)
+    return m * Matrix(c, s, -s, c, 0, 0)  #342 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotate)  #331 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotate)  #336 (line in Coconut source)
 
 
-def scalarMultiply(k: float, m: Matrix) -> Matrix:  #340 (line in Coconut source)
+def scalarMultiply(k: float, m: Matrix) -> Matrix:  #345 (line in Coconut source)
     """
     scalarMultiply :: Double -> Matrix -> Matrix
-    """  #343 (line in Coconut source)
-    return Matrix(*map((_coconut_complex_partial(_coconut.operator.mul, {1: k}, 2, ())), tuple(m)))  #344 (line in Coconut source)
+    """  #348 (line in Coconut source)
+    return Matrix(*map((_coconut_complex_partial(_coconut.operator.mul, {1: k}, 2, ())), tuple(m)))  #349 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scalarMultiply)  #340 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scalarMultiply)  #345 (line in Coconut source)
 
 
-def adjoint(m: Matrix) -> Matrix:  #347 (line in Coconut source)
+def adjoint(m: Matrix) -> Matrix:  #352 (line in Coconut source)
     """
     adjoint :: Matrix -> Matrix
-    """  #350 (line in Coconut source)
-    return Matrix(m.yy, -m.yx, -m.xy, m.xx, m.xy * m.y0 - m.yy * m.x0, m.yx * m.x0 - m.xx * m.y0)  #351 (line in Coconut source)
+    """  #355 (line in Coconut source)
+    return Matrix(  #356 (line in Coconut source)
+        m.yy, -m.yx, -m.xy, m.xx, m.xy * m.y0 - m.yy * m.x0, m.yx * m.x0 - m.xx * m.y0)  #357 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjoint)  #347 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjoint)  #352 (line in Coconut source)
 
 
-@_coconut_tco  #354 (line in Coconut source)
-def invert(m: Matrix) -> Matrix:  #354 (line in Coconut source)
+@_coconut_tco  #361 (line in Coconut source)
+def invert(m: Matrix) -> Matrix:  #361 (line in Coconut source)
     """
     invert :: Matrix -> Matrix
-    """  #357 (line in Coconut source)
-    return _coconut_tail_call_of(scalarMultiply)(1 / (m.xx * m.yy - m.yx * m.xy), adjoint(m))  #358 (line in Coconut source)
+    """  #364 (line in Coconut source)
+    return _coconut_tail_call_of(scalarMultiply)(1 / (m.xx * m.yy - m.yx * m.xy), adjoint(m))  #365 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(invert)  #354 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(invert)  #361 (line in Coconut source)
 
 
-def transformP(m: Matrix, p: Point) -> Point:  #361 (line in Coconut source)
+def transformP(m: Matrix, p: Point) -> Point:  #368 (line in Coconut source)
     """
     transformP :: Matrix -> Point -> Point
-    """  #364 (line in Coconut source)
-    return Point(m.xx * p.x + m.xy * p.y + m.x0, m.yx * p.x + m.yy * p.y + m.y0)  #365 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformP)  #361 (line in Coconut source)
-
-
-@_coconut_tco  #368 (line in Coconut source)
-def rotateP(angle: float, p: Point) -> Point:  #368 (line in Coconut source)
-    """
-    rotateP :: Double -> Point -> Point
     """  #371 (line in Coconut source)
-    return _coconut_tail_call_of(transformP)(rotate(angle), p)  #372 (line in Coconut source)
+    return Point(m.xx * p.x + m.xy * p.y + m.x0, m.yx * p.x + m.yy * p.y + m.y0)  #372 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotateP)  #368 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformP)  #368 (line in Coconut source)
 
 
 @_coconut_tco  #375 (line in Coconut source)
-def scaleP(v: Vector, p: Point) -> Point:  #375 (line in Coconut source)
+def rotateP(angle: float, p: Point) -> Point:  #375 (line in Coconut source)
     """
-    scaleP :: Vector -> Point -> Point
+    rotateP :: Double -> Point -> Point
     """  #378 (line in Coconut source)
-    return _coconut_tail_call_of(transformP)(scale(v), p)  #379 (line in Coconut source)
+    return _coconut_tail_call_of(transformP)(rotate(angle), p)  #379 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleP)  #375 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotateP)  #375 (line in Coconut source)
 
 
 @_coconut_tco  #382 (line in Coconut source)
-def translateP(v: Vector, p: Point) -> Point:  #382 (line in Coconut source)
+def scaleP(v: Vector, p: Point) -> Point:  #382 (line in Coconut source)
+    """
+    scaleP :: Vector -> Point -> Point
+    """  #385 (line in Coconut source)
+    return _coconut_tail_call_of(transformP)(scale(v), p)  #386 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleP)  #382 (line in Coconut source)
+
+
+@_coconut_tco  #389 (line in Coconut source)
+def translateP(v: Vector, p: Point) -> Point:  #389 (line in Coconut source)
     """
     translateP :: Vector -> Point -> Point
-    """  #385 (line in Coconut source)
-    return _coconut_tail_call_of(pvadd)(p, v)  #386 (line in Coconut source)
+    """  #392 (line in Coconut source)
+    return _coconut_tail_call_of(pvadd)(p, v)  #393 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(translateP)  #382 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(translateP)  #389 (line in Coconut source)
 
 
-__all__ = [  #389 (line in Coconut source)
-    "Point",  #390 (line in Coconut source)
-    "Vector",  #391 (line in Coconut source)
-    "Range",  #392 (line in Coconut source)
-    "RectSize",  #393 (line in Coconut source)
-    "pointToVec",  #394 (line in Coconut source)
-    "vangle",  #395 (line in Coconut source)
-    "vlen",  #396 (line in Coconut source)
-    "vscale",  #397 (line in Coconut source)
-    "pvadd",  #398 (line in Coconut source)
-    "pvsub",  #399 (line in Coconut source)
-    "psub",  #400 (line in Coconut source)
-    "Limit",  #401 (line in Coconut source)
-    "LMin",  #402 (line in Coconut source)
-    "LValue",  #403 (line in Coconut source)
-    "LMax",  #404 (line in Coconut source)
-    "PointMapFn",  #405 (line in Coconut source)
-    "Rect",  #406 (line in Coconut source)
-    "RectEdge",  #407 (line in Coconut source)
-    "E_Top",  #408 (line in Coconut source)
-    "E_Bottom",  #409 (line in Coconut source)
-    "E_Left",  #410 (line in Coconut source)
-    "E_Right",  #411 (line in Coconut source)
-    "mkrect",  #412 (line in Coconut source)
-    "within",  #413 (line in Coconut source)
-    "intersectRect",  #414 (line in Coconut source)
-    "PathStep",  #415 (line in Coconut source)
-    "MoveTo",  #416 (line in Coconut source)
-    "LineTo",  #417 (line in Coconut source)
-    "Arc",  #418 (line in Coconut source)
-    "ArcNeg",  #419 (line in Coconut source)
-    "Close",  #420 (line in Coconut source)
-    "Path",  #421 (line in Coconut source)
-    "moveTo",  #422 (line in Coconut source)
-    "moveTo_",  #423 (line in Coconut source)
-    "lineTo",  #424 (line in Coconut source)
-    "lineTo_",  #425 (line in Coconut source)
-    "arc",  #426 (line in Coconut source)
-    "arc_",  #427 (line in Coconut source)
-    "arcNeg",  #428 (line in Coconut source)
-    "arcNeg_",  #429 (line in Coconut source)
-    "close",  #430 (line in Coconut source)
-    "polyline",  #431 (line in Coconut source)
-    "rectPath",  #432 (line in Coconut source)
-    "foldPath",  #433 (line in Coconut source)
-    "makeLinesExplicit",  #434 (line in Coconut source)
-    "Matrix",  #435 (line in Coconut source)
-    "identity",  #436 (line in Coconut source)
-    "translate",  #437 (line in Coconut source)
-    "scale",  #438 (line in Coconut source)
-    "rotate",  #439 (line in Coconut source)
-    "scalarMultiply",  #440 (line in Coconut source)
-    "adjoint",  #441 (line in Coconut source)
-    "invert",  #442 (line in Coconut source)
-    "transformP",  #443 (line in Coconut source)
-    "rotateP",  #444 (line in Coconut source)
-    "scaleP",  #445 (line in Coconut source)
-    "translateP"]  #446 (line in Coconut source)
+__all__ = [  #396 (line in Coconut source)
+    "Point",  #397 (line in Coconut source)
+    "Vector",  #398 (line in Coconut source)
+    "Range",  #399 (line in Coconut source)
+    "RectSize",  #400 (line in Coconut source)
+    "pointToVec",  #401 (line in Coconut source)
+    "vangle",  #402 (line in Coconut source)
+    "vlen",  #403 (line in Coconut source)
+    "vscale",  #404 (line in Coconut source)
+    "pvadd",  #405 (line in Coconut source)
+    "pvsub",  #406 (line in Coconut source)
+    "psub",  #407 (line in Coconut source)
+    "Limit",  #408 (line in Coconut source)
+    "LMin",  #409 (line in Coconut source)
+    "LValue",  #410 (line in Coconut source)
+    "LMax",  #411 (line in Coconut source)
+    "PointMapFn",  #412 (line in Coconut source)
+    "Rect",  #413 (line in Coconut source)
+    "RectEdge",  #414 (line in Coconut source)
+    "E_Top",  #415 (line in Coconut source)
+    "E_Bottom",  #416 (line in Coconut source)
+    "E_Left",  #417 (line in Coconut source)
+    "E_Right",  #418 (line in Coconut source)
+    "mkrect",  #419 (line in Coconut source)
+    "within",  #420 (line in Coconut source)
+    "intersectRect",  #421 (line in Coconut source)
+    "PathStep",  #422 (line in Coconut source)
+    "MoveTo",  #423 (line in Coconut source)
+    "LineTo",  #424 (line in Coconut source)
+    "Arc",  #425 (line in Coconut source)
+    "ArcNeg",  #426 (line in Coconut source)
+    "Close",  #427 (line in Coconut source)
+    "Path",  #428 (line in Coconut source)
+    "moveTo",  #429 (line in Coconut source)
+    "moveTo_",  #430 (line in Coconut source)
+    "lineTo",  #431 (line in Coconut source)
+    "lineTo_",  #432 (line in Coconut source)
+    "arc",  #433 (line in Coconut source)
+    "arc_",  #434 (line in Coconut source)
+    "arcNeg",  #435 (line in Coconut source)
+    "arcNeg_",  #436 (line in Coconut source)
+    "close",  #437 (line in Coconut source)
+    "polyline",  #438 (line in Coconut source)
+    "rectPath",  #439 (line in Coconut source)
+    "foldPath",  #440 (line in Coconut source)
+    "makeLinesExplicit",  #441 (line in Coconut source)
+    "Matrix",  #442 (line in Coconut source)
+    "identity",  #443 (line in Coconut source)
+    "translate",  #444 (line in Coconut source)
+    "scale",  #445 (line in Coconut source)
+    "rotate",  #446 (line in Coconut source)
+    "scalarMultiply",  #447 (line in Coconut source)
+    "adjoint",  #448 (line in Coconut source)
+    "invert",  #449 (line in Coconut source)
+    "transformP",  #450 (line in Coconut source)
+    "rotateP",  #451 (line in Coconut source)
+    "scaleP",  #452 (line in Coconut source)
+    "translateP"]  #453 (line in Coconut source)

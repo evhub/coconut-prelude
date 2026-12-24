@@ -29,12 +29,28 @@ from prelude.Control.Exception import bracket_, finally_
 from prelude.Control.Monad import foldM
 from prelude.Control.Monad.Extra import loopM
 from prelude.Data.IORef import newIORef, modifyIORef, readIORef
-from prelude.System.Console.GetOpt import Option, NoArg, ReqArg, Permute, getOpt, usageInfo
+from prelude.System.Console.GetOpt import (
+    Option,
+    NoArg,
+    ReqArg,
+    Permute,
+    getOpt,
+    usageInfo,
+)
 from prelude.System.Environment import getArgs, getEnvironment, getProgName, withArgs
 from prelude.System.Exit import exitFailure, exitSuccess
 from prelude.Test.QuickCheck import stdArgs
 from prelude.Test.Hspec.Core.Formatters import (
-    Path, Formatter, FormatConfig, checks, specdoc, progress, failed_examples, silent, formatRequirement, joinPath,
+    Path,
+    Formatter,
+    FormatConfig,
+    checks,
+    specdoc,
+    progress,
+    failed_examples,
+    silent,
+    formatRequirement,
+    joinPath,
 )
 import prelude.Test.Hspec.Core.Formatters as _F
 from prelude.Test.Hspec.Core.Spec import (
@@ -63,7 +79,10 @@ data Summary(summaryExamples: int, summaryFailures: int):
     """
 
     def __mappend__(self, other: Summary) -> Summary =
-        Summary(self.summaryExamples + other.summaryExamples, self.summaryFailures + other.summaryFailures)
+        Summary(
+            self.summaryExamples + other.summaryExamples,
+            self.summaryFailures + other.summaryFailures,
+        )
 
     @staticmethod
     def __mempty__() -> Summary = Summary(0, 0)
@@ -168,11 +187,24 @@ def _yes_or_no(text: str) -> bool = _lookup({"yes": True, "no": False}, text)
 
 
 def _flag(name: str, field: str, description: str, short: str = "") -> _Option =
-    _Option(short, name, _yes_or_no, (config, on) => config._replace(**{field: on}), description)
+    _Option(
+        short,
+        name,
+        _yes_or_no,
+        (config, on) => config._replace(**{field: on}),
+        description,
+    )
 
 
 def _number(name: str, field: str, description: str, short: str = "") -> _Option =
-    _Option(short, name, int, (config, n) => config._replace(**{field: Just(n)}), description, "N")
+    _Option(
+        short,
+        name,
+        int,
+        (config, n) => config._replace(**{field: Just(n)}),
+        description,
+        "N",
+    )
 
 
 #: the formatters that --format knows
@@ -192,7 +224,9 @@ _fail_on = {
 }
 
 
-def _parse_fail_on(text: str) -> T.List[str] = [_lookup(_fail_on, item) for item in text.split(",")]
+def _parse_fail_on(text: str) -> T.List[str] = [
+    _lookup(_fail_on, item) for item in text.split(",")
+]
 
 
 def _lookup[A](options: T.Mapping[str, A], name: str) -> A:
@@ -201,7 +235,9 @@ def _lookup[A](options: T.Mapping[str, A], name: str) -> A:
     return options[name]
 
 
-def _set_all(fields: str$[], on: bool, config: Config) -> Config = config._replace(**{field: on for field in fields})
+def _set_all(fields: str$[], on: bool, config: Config) -> Config = config._replace(
+    **{field: on for field in fields}
+)
 
 
 _options = [
@@ -211,64 +247,125 @@ _options = [
     ),
     _Option(
         "", "skip", filterPredicate, (config, pred) => (
-            config._replace(configSkipPredicate=_either_of(config.configSkipPredicate, pred))
+            config._replace(
+                configSkipPredicate=_either_of(config.configSkipPredicate, pred)
+            )
         ), "skip examples that match given PATTERN", "PATTERN",
     ),
-    _flag("dry-run", "configDryRun", "pretend that everything passed; don't verify anything"),
-    _flag("focused-only", "configFocusedOnly", "do not run anything, unless there are focused spec items"),
+    _flag(
+        "dry-run",
+        "configDryRun",
+        "pretend that everything passed; don't verify anything",
+    ),
+    _flag(
+        "focused-only",
+        "configFocusedOnly",
+        "do not run anything, unless there are focused spec items",
+    ),
     _Option(
-        "", "fail-on", _parse_fail_on, (config, fields) => _set_all(fields, True, config),
+        "",
+        "fail-on",
+        _parse_fail_on,
+        (config, fields) => _set_all(fields, True, config),
         "fail on given ITEMS, separated by commas: " + ", ".join(_fail_on), "ITEMS",
     ),
     _Option(
-        "", "no-fail-on", _parse_fail_on, (config, fields) => _set_all(fields, False, config),
+        "",
+        "no-fail-on",
+        _parse_fail_on,
+        (config, fields) => _set_all(fields, False, config),
         "do not fail on given ITEMS", "ITEMS",
     ),
     _Option(
         "", "strict", _yes_or_no,
-        (config, on) => _set_all(["configFailOnFocused", "configFailOnPending"], on, config),
+        (config, on) => _set_all(
+            ["configFailOnFocused", "configFailOnPending"], on, config
+        ),
         "same as --fail-on=focused,pending",
     ),
     _flag("fail-fast", "configFailFast", "abort on first failure"),
     _flag("randomize", "configRandomize", "randomize execution order"),
     _flag(
-        "rerun", "configRerun", "rerun all examples that failed in the previous test run (needs --failure-report)", "r"
+        "rerun",
+        "configRerun",
+        "rerun all examples that failed in the previous test run (needs --failure-report)",
+        "r",
     ),
     _Option(
-        "", "failure-report", ident, (config, path) => config._replace(configFailureReport=Just(path)),
+        "",
+        "failure-report",
+        ident,
+        (config, path) => config._replace(configFailureReport=Just(path)),
         "read/write a failure report for use with --rerun", "FILE",
     ),
     _flag(
         "rerun-all-on-success", "configRerunAllOnSuccess",
         "run everything after a previously failing rerun succeeds for the first time",
     ),
-    _number("jobs", "configConcurrentJobs", "run at most N parallelizable tests simultaneously", "j"),
+    _number(
+        "jobs",
+        "configConcurrentJobs",
+        "run at most N parallelizable tests simultaneously",
+        "j",
+    ),
     _number("seed", "configSeed", "used seed for --randomize and QuickCheck properties"),
     _Option(
-        "f", "format", _lookup$(_formatters), (config, fmt) => config._replace(configFormatter=Just(fmt)),
+        "f",
+        "format",
+        _lookup$(_formatters),
+        (config, fmt) => config._replace(configFormatter=Just(fmt)),
         "use a custom formatter; this can be one of " + ", ".join(_formatters), "NAME",
     ),
     _Option(
-        "", "color", _yes_or_no, (config, on) => config._replace(configColorMode=Just(on)), "colorize the output",
+        "",
+        "color",
+        _yes_or_no,
+        (config, on) => config._replace(configColorMode=Just(on)),
+        "colorize the output",
     ),
     _Option(
-        "", "unicode", _yes_or_no, (config, on) => config._replace(configUnicodeMode=Just(on)), "output unicode",
+        "",
+        "unicode",
+        _yes_or_no,
+        (config, on) => config._replace(configUnicodeMode=Just(on)),
+        "output unicode",
     ),
     _flag("diff", "configDiff", "show colorized diffs"),
     _Option(
         "", "diff-context", text => nothing if text == "full" else Just(int(text)),
-        (config, n) => config._replace(configDiffContext=n), "output N lines of diff context, or 'full'", "N",
+        (config, n) => config._replace(configDiffContext=n),
+        "output N lines of diff context, or 'full'",
+        "N",
     ),
     _flag("times", "configTimes", "report times for individual spec items"),
     _flag("print-cpu-time", "configPrintCpuTime", "include used CPU time in summary"),
     _flag("expert", "configExpertMode", "be less verbose"),
-    _number("qc-max-success", "configQuickCheckMaxSuccess", "successful tests before a property succeeds", "a"),
     _number(
-        "qc-max-discard", "configQuickCheckMaxDiscardRatio", "discarded tests per successful one before giving up"
+        "qc-max-success",
+        "configQuickCheckMaxSuccess",
+        "successful tests before a property succeeds",
+        "a",
     ),
-    _number("qc-max-size", "configQuickCheckMaxSize", "size to use for the biggest test cases"),
-    _number("qc-max-shrinks", "configQuickCheckMaxShrinks", "shrinks to perform before giving up"),
-    _flag("ignore-dot-hspec", "configIgnoreConfigFile", "do not read options from ~/.hspec and .hspec"),
+    _number(
+        "qc-max-discard",
+        "configQuickCheckMaxDiscardRatio",
+        "discarded tests per successful one before giving up",
+    ),
+    _number(
+        "qc-max-size",
+        "configQuickCheckMaxSize",
+        "size to use for the biggest test cases",
+    ),
+    _number(
+        "qc-max-shrinks",
+        "configQuickCheckMaxShrinks",
+        "shrinks to perform before giving up",
+    ),
+    _flag(
+        "ignore-dot-hspec",
+        "configIgnoreConfigFile",
+        "do not read options from ~/.hspec and .hspec",
+    ),
 ]
 
 
@@ -314,12 +411,16 @@ def _parse_options(args: str[], config: Config) -> Either[str, Config]:
     something wrong with them.
     """
     settings, others, errors = getOpt(
-        Permute(), [_help_option] + [d for opt in _options for d in _descriptions(opt)], args
+        Permute(),
+        [_help_option] + [d for opt in _options for d in _descriptions(opt)],
+        args,
     )
     problems = errors + [f"unexpected argument `{arg}'\n" for arg in others]
     return Left(problems[0].rstrip("\n")) if problems else (
         foldM(
-            (config, setting) => _set_option("--" + setting[0].name, config, setting), config, settings
+            (config, setting) => _set_option("--" + setting[0].name, config, setting),
+            config,
+            settings,
         ) `asTypeOf` Left("")
         if all(opt is not _help for opt, _ in settings) else Left("")
     )
@@ -339,7 +440,9 @@ async def _or_exit(result: Either[str, Config]) -> IO[Config]:
             return IO(() => _sys.stdout.write(_usage(name))) `seqM` exitSuccess
         case Left(msg):
             return IO(
-                () => _sys.stderr.write(f"{name}: {msg}\nTry `{name} --help' for more information.\n")
+                () => _sys.stderr.write(
+                    f"{name}: {msg}\nTry `{name} --help' for more information.\n"
+                )
             ) `seqM` exitFailure
 
 
@@ -369,9 +472,13 @@ async def readConfig(config: Config, args: str[]) -> IO[Config]:
     env = dict(await getEnvironment)
     given = await _or_exit(_parse_options(args, config))
     files = [] if given.configIgnoreConfigFile or env.get("HSPEC_IGNORE_DOT_HSPEC") == "yes" else await IO(
-        () => _read_options_file(_os.path.expanduser("~/.hspec")) + _read_options_file(".hspec")
+        () => _read_options_file(_os.path.expanduser("~/.hspec")) + _read_options_file(
+            ".hspec"
+        )
     )
-    from_files = await _or_exit(_parse_options(files + _shlex.split(env.get("HSPEC_OPTIONS", "")), config))
+    from_files = await _or_exit(
+        _parse_options(files + _shlex.split(env.get("HSPEC_OPTIONS", "")), config)
+    )
     from_env = await _or_exit(foldM(
         (def (config, (name, setting)) => _set_option(name, config, setting)), from_files, _environment_options(env)
     ) `asTypeOf` Left(""))
@@ -389,7 +496,11 @@ def _read_report(path: str) -> Maybe[_Report]:
         return nothing
     with open(path, encoding="utf-8") as file:
         report = _json.load(file)
-    return Just(_Report(report["seed"], [(tuple(groups), name) for groups, name in report["paths"]]))
+    return Just(
+        _Report(
+            report["seed"], [(tuple(groups), name) for groups, name in report["paths"]]
+        )
+    )
 
 
 def _write_report(path: str, report: _Report) -> Unit:
@@ -403,7 +514,9 @@ case def _apply_report:
     type(report: Maybe[_Report], config: Config) -> Config
     case(Just(_Report(seed, paths)), config) = config._replace(
         configSeed=config.configSeed `alt` Just(seed),
-        configFilterPredicate=config.configFilterPredicate `alt` (Just(path => path in paths) if paths else nothing),
+        configFilterPredicate=config.configFilterPredicate `alt` (
+            Just(path => path in paths) if paths else nothing
+        ),
     )
     case(_, config) = config
 
@@ -434,10 +547,16 @@ case def _steps:
     )
     case(groups, cleanups, NodeWithCleanup(cleanup, children)) =
         _forest_steps(groups, ((cleanup, True),) + cleanups, children)
-    case(groups, cleanups, Leaf(item)) = [_Example((groups, item.itemRequirement), item, cleanups)]
+    case(groups, cleanups, Leaf(item)) = [
+        _Example((groups, item.itemRequirement), item, cleanups)
+    ]
 
 
-def _forest_steps(groups: T.Tuple[str, ...], cleanups: _Cleanups, forest: Forest) -> T.List[_Step] =
+def _forest_steps(
+    groups: T.Tuple[str, ...],
+    cleanups: _Cleanups,
+    forest: Forest,
+) -> T.List[_Step] =
     [
         step for i, tree in enumerate(forest)
         for step in _steps(groups, cleanups if i == len(forest) - 1 else not_last, tree)
@@ -448,7 +567,8 @@ def _forest_steps(groups: T.Tuple[str, ...], cleanups: _Cleanups, forest: Forest
 def _with_result(func: ResultStatus -> ResultStatus, item: Item) -> Item =
     """item, but with a different result."""
     item._replace(itemExample=(params, hook) => (
-        item.itemExample(params, hook) |> fmap$(result => Result(result.resultInfo, func(result.resultStatus)))
+        item.itemExample(params, hook)
+        |> fmap$(result => Result(result.resultInfo, func(result.resultStatus)))
     ))
 
 
@@ -458,7 +578,9 @@ def _fail_with(reason: str, status: ResultStatus) -> ResultStatus =
 
 case def _fail_pending:
     type(status: ResultStatus) -> ResultStatus
-    case(Pending(location, _)) = Failure(location, Reason("item is pending; failing due to --fail-on=pending"))
+    case(Pending(location, _)) = Failure(
+        location, Reason("item is pending; failing due to --fail-on=pending")
+    )
     case(status) = status
 
 
@@ -467,7 +589,9 @@ def _prepare_item(config: Config, item: Item) -> Item:
     problems = [
         (
             config.configFailOnEmptyDescription and not item.itemRequirement,
-            _fail_with$("item has no description; failing due to --fail-on=empty-description"),
+            _fail_with$(
+                "item has no description; failing due to --fail-on=empty-description"
+            ),
         ),
         (
             config.configFailOnFocused and item.itemIsFocused,
@@ -475,9 +599,19 @@ def _prepare_item(config: Config, item: Item) -> Item:
         ),
         (config.configFailOnPending, _fail_pending),
     ]
-    named = item._replace(itemRequirement=item.itemRequirement or "(unspecified behavior)")
-    checked = reduce((x, func) => _with_result(func, x), [func for applies, func in problems if applies], named)
-    return checked._replace(itemExample=const(IO.__pure__(Result("", Success())))) if config.configDryRun else checked
+    named = item._replace(
+        itemRequirement=item.itemRequirement or "(unspecified behavior)"
+    )
+    checked = reduce(
+        (x, func) => _with_result(func, x),
+        [func for applies, func in problems if applies],
+        named,
+    )
+    return (
+        checked._replace(itemExample=const(IO.__pure__(Result("", Success()))))
+        if config.configDryRun
+        else checked
+    )
 
 
 def _selected(config: Config, path: Path, item: Item) -> bool =
@@ -490,7 +624,9 @@ def _selected(config: Config, path: Path, item: Item) -> bool =
 case def _shuffle_tree:
     type(rng: _random.Random, tree: Tree) -> Tree
     case(rng, Node(name, children)) = Node(name, _shuffle(rng, children))
-    case(rng, NodeWithCleanup(cleanup, children)) = NodeWithCleanup(cleanup, _shuffle(rng, children))
+    case(rng, NodeWithCleanup(cleanup, children)) = NodeWithCleanup(
+        cleanup, _shuffle(rng, children)
+    )
     case(_, leaf) = leaf
 
 
@@ -518,7 +654,13 @@ type _Timed = (float; Result)
 
 
 def _start_job(sem: QSem, params: Params, step: _Example) -> IO[Async[_Timed]] =
-    async_(bracket_(waitQSem(sem), signalQSem(sem), _timed(step.item.itemExample(params, _no_hook))))
+    async_(
+        bracket_(
+            waitQSem(sem),
+            signalQSem(sem),
+            _timed(step.item.itemExample(params, _no_hook)),
+        )
+    )
 
 
 def _no_hook(run: T.Any -> IO[T.Any]) -> IO[T.Any] = run(())
@@ -531,7 +673,9 @@ case def _merged:
     case(result and Result(_, Failure(_, _)), _) = result
     case(result and Result(_, Pending(_, _)), Pending(_, _)) = result
     case(Result(info, _), Failure(location, Error(preface, exc))) =
-        Result(info, Failure(location, Error(preface `alt` Just("in afterAll-hook:"), exc)))
+        Result(
+            info, Failure(location, Error(preface `alt` Just("in afterAll-hook:"), exc))
+        )
     case(Result(info, _), status) = Result(info, status)
 
 
@@ -549,7 +693,9 @@ async def _clean_up(fail_fast: bool, timed: _Timed, cleanup: (IO[T.Any]; bool)) 
 case def _located:
     """A failure that doesn't know where it is happened where the example is."""
     type(item: Item, status: ResultStatus) -> ResultStatus
-    case(item, Failure(location, reason)) = Failure(location `alt` item.itemLocation, reason)
+    case(item, Failure(location, reason)) = Failure(
+        location `alt` item.itemLocation, reason
+    )
     case(_, status) = status
 
 
@@ -563,12 +709,19 @@ def _params(config: Config, seed: int) -> Params =
     ] for n in option}))
 
 
-def _format_config(config: Config, seed: int, total: int, results: T.Any) -> FormatConfig:
+def _format_config(
+    config: Config,
+    seed: int,
+    total: int,
+    results: T.Any,
+) -> FormatConfig:
     """What the formatter gets, which depends on what the terminal can do."""
     env = _os.environ
     github = env.get("GITHUB_ACTIONS") == "true"
     terminal = _sys.stdout.isatty()
-    color = next(iter(config.configColorMode), github or (terminal and "NO_COLOR" not in env))
+    color = next(
+        iter(config.configColorMode), github or (terminal and "NO_COLOR" not in env)
+    )
     encoding = (getattr(_sys.stdout, "encoding", None) or "").lower()
     return FormatConfig(
         write=_write,
@@ -603,22 +756,37 @@ data _Run(
 ):
     """A run of a spec, with the examples that are already running, by their steps' numbers."""
 
-    def format(self, action: _F.FormatM[T.Any]) -> IO[T.Any] = action.runFormatM(self.format_config)
+    def format(self, action: _F.FormatM[T.Any]) -> IO[T.Any] = action.runFormatM(
+        self.format_config
+    )
 
     case def step:
         """Does a step, and says whether to stop after it."""
         type(self, i: int, step: _Step) -> IO[bool]
-        case(self, _, _GroupStarted(path)) = self.format(self.formatter.formatterGroupStarted(path)) `seqM` pure(False)
-        case(self, _, _GroupDone(path)) = self.format(self.formatter.formatterGroupDone(path)) `seqM` pure(False)
+        case(self, _, _GroupStarted(path)) = (
+            self.format(self.formatter.formatterGroupStarted(path)) `seqM` pure(False)
+        )
+        case(self, _, _GroupDone(path)) = (
+            self.format(self.formatter.formatterGroupDone(path)) `seqM` pure(False)
+        )
         case(self, i, example) = self.example(i, example)
 
     @do
     async def example(self, i: int, step: T.Any) -> IO[bool]:
         path, item, cleanups = step
         await self.format(self.formatter.formatterItemStarted(path))
-        ran: _Timed = await (wait(self.jobs[i]) if i in self.jobs else _timed(item.itemExample(self.params, _no_hook)))
+        ran: _Timed = await (
+            wait(self.jobs[i])
+            if i in self.jobs
+            else _timed(item.itemExample(self.params, _no_hook))
+        )
         seconds, result = await foldM(_clean_up$(self.fail_fast), ran, cleanups)
-        done = _F.Item(item.itemLocation, seconds, result.resultInfo, _located(item, result.resultStatus))
+        done = _F.Item(
+            item.itemLocation,
+            seconds,
+            result.resultInfo,
+            _located(item, result.resultStatus),
+        )
         await modifyIORef(self.format_config.results, (. + ((path, done),)))
         await self.format(self.formatter.formatterItemDone(path, done))
         return pure(self.fail_fast and result.resultStatus `isinstance` Failure)
@@ -635,25 +803,44 @@ async def runSpecForest(forest: Forest, config: Config) -> IO[T.List[(Path; _F.I
     """
     runSpecForest :: [SpecTree ()] -> Config -> IO SpecResult
     """
-    seed = next(iter(config.configSeed), None) ?? await IO(() => _random.randrange(2**31))
+    seed = next(iter(config.configSeed), None) ?? await IO(
+        () => _random.randrange(2**31)
+    )
     steps = _forest_steps((), (), _prepare(config, seed, forest))
     examples = {i: step for i, step in enumerate(steps) if step `isinstance` _Example}
     if config.configFailOnEmpty and not examples and _items(forest):
-        await IO(() => _sys.stderr.write("all spec items have been filtered; failing due to --fail-on=empty\n"))
+        await IO(
+            () => _sys.stderr.write(
+                "all spec items have been filtered; failing due to --fail-on=empty\n"
+            )
+        )
         await exitFailure
     results: T.Any = await newIORef(())
     format_config = await IO(() => _format_config(config, seed, len(examples), results))
     formatter = next(iter(config.configFormatter), checks)
     params = _params(config, seed)
-    sem = await newQSem(max(1, next(iter(config.configConcurrentJobs), _os.cpu_count() or 1)))
-    parallel = {i: step for i, step in examples.items() if step.item.itemIsParallelizable == Just(True)}
+    sem = await newQSem(
+        max(1, next(iter(config.configConcurrentJobs), _os.cpu_count() or 1))
+    )
+    parallel = {
+        i: step
+        for i, step in examples.items()
+        if step.item.itemIsParallelizable == Just(True)
+    }
     started = {i: await _start_job(sem, params, step) for i, step in parallel.items()}
     run = _Run(formatter, format_config, params, config.configFailFast, started)
     await run.format(formatter.formatterStarted)
-    await (run.all(steps) `finally_` cancelMany(started.values()) `finally_` run.format(formatter.formatterDone))
+    await (
+        run.all(steps)
+        `finally_` cancelMany(started.values())
+        `finally_` run.format(formatter.formatterDone)
+    )
     finished = await readIORef(results)
     failed = [path for path, item in finished if item.itemResult `isinstance` Failure]
-    await mapM_(path => IO(() => _write_report(path, _Report(seed, failed))), config.configFailureReport)
+    await mapM_(
+        path => IO(() => _write_report(path, _Report(seed, failed))),
+        config.configFailureReport,
+    )
     return pure(list(finished))
 
 

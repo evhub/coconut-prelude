@@ -45,8 +45,13 @@ data GetDirectoryContentsQ(path: str) from RuleResult[T.List[str]]:
     def __show__(self) -> str = f"getDirectoryContents {self.path}"
 
 
-data GetDirectoryFilesQ(path: str, patterns: T.Tuple[str, ...]) from RuleResult[T.List[str]]:
-    def __show__(self) -> str = f"getDirectoryFiles {self.path} [{' '.join(self.patterns)}]"
+data GetDirectoryFilesQ(
+    path: str,
+    patterns: T.Tuple[str, ...],
+) from RuleResult[T.List[str]]:
+    def __show__(self) -> str = (
+        f"getDirectoryFiles {self.path} [{' '.join(self.patterns)}]"
+    )
 
 
 data GetDirectoryDirsQ(path: str) from RuleResult[T.List[str]]:
@@ -85,20 +90,33 @@ def getDirectoryFilesIO(root: str, patterns: FilePattern$[]) -> IO[T.List[str]] 
 #  answer is different:
 
 
-def _query_rule(tp: type, get: (...) -> T.Any, ask: T.Any -> T.Any, witness: T.Any -> bytes) -> Rules[Unit] =
+def _query_rule(
+    tp: type,
+    get: (...) -> T.Any,
+    ask: T.Any -> T.Any,
+    witness: T.Any -> bytes,
+) -> Rules[Unit] =
     addBuiltinRuleEx(
         tp,
         BinaryOp(_put_fields, data => get(*_json.loads(data))),
-        (key, old) => IO(() => ask(key)) |> fmap$(new => nothing if new == old else Just(repr(new))),
+        (key, old) => IO(() => ask(key)) |> fmap$(
+            new => nothing if new == old else Just(repr(new))
+        ),
         (_, value) => Just(witness(value)),
-        (key, old, _) => liftAction(IO(() => ask(key))) |> fmap$(_answered$(witness, old)),
+        (key, old, _) => liftAction(IO(() => ask(key))) |> fmap$(
+            _answered$(witness, old)
+        ),
     )
 
 
 def _put_fields(key: T.Any) -> bytes = _json.dumps(tuple(key)).encode("utf-8")
 
 
-def _answered(witness: T.Any -> bytes, old: Maybe[bytes], new: T.Any) -> RunResult[T.Any] =
+def _answered(
+    witness: T.Any -> bytes,
+    old: Maybe[bytes],
+    new: T.Any,
+) -> RunResult[T.Any] =
     RunResult(ChangedNothing() if old == Just(kept) else ChangedRecomputeDiff(), kept, new) where:
         kept = witness(new)
 
@@ -106,26 +124,49 @@ def _answered(witness: T.Any -> bytes, old: Maybe[bytes], new: T.Any) -> RunResu
 def _shown(value: T.Any) -> bytes = repr(value).encode("utf-8", "surrogateescape")
 
 
-def _hashed(value: T.Any) -> bytes = _hashlib.blake2b(_shown(value), digest_size=16).digest()
+def _hashed(value: T.Any) -> bytes = _hashlib.blake2b(
+    _shown(value), digest_size=16
+).digest()
 
 
-def _get_files_q(path: str, patterns: T.List[str]) -> GetDirectoryFilesQ = GetDirectoryFilesQ(path, tuple(patterns))
+def _get_files_q(path: str, patterns: T.List[str]) -> GetDirectoryFilesQ = (
+    GetDirectoryFilesQ(path, tuple(patterns))
+)
 
 
 #: defaultRuleDirectory :: Rules ()
 defaultRuleDirectory: Rules[Unit] = (
-    _query_rule(DoesFileExistQ, DoesFileExistQ, (key => _os.path.isfile(key.path)), _shown)
-    `seqM` _query_rule(DoesDirectoryExistQ, DoesDirectoryExistQ, (key => _os.path.isdir(key.path)), _shown)
-    `seqM` _query_rule(GetEnvQ, GetEnvQ, (key => _environment(key.name)), _hashed)
-    `seqM` _query_rule(GetDirectoryContentsQ, GetDirectoryContentsQ, (key => _contents(key.path)), _hashed)
-    `seqM` _query_rule(
-        GetDirectoryFilesQ, _get_files_q, (key => _files(key.path, "", walk(key.patterns)[1])), _hashed
+    _query_rule(
+        DoesFileExistQ, DoesFileExistQ, (key => _os.path.isfile(key.path)), _shown
     )
-    `seqM` _query_rule(GetDirectoryDirsQ, GetDirectoryDirsQ, (key => _directories(key.path)), _hashed)
+    `seqM` _query_rule(
+        DoesDirectoryExistQ,
+        DoesDirectoryExistQ,
+        (key => _os.path.isdir(key.path)),
+        _shown,
+    )
+    `seqM` _query_rule(GetEnvQ, GetEnvQ, (key => _environment(key.name)), _hashed)
+    `seqM` _query_rule(
+        GetDirectoryContentsQ,
+        GetDirectoryContentsQ,
+        (key => _contents(key.path)),
+        _hashed,
+    )
+    `seqM` _query_rule(
+        GetDirectoryFilesQ,
+        _get_files_q,
+        (key => _files(key.path, "", walk(key.patterns)[1])),
+        _hashed,
+    )
+    `seqM` _query_rule(
+        GetDirectoryDirsQ, GetDirectoryDirsQ, (key => _directories(key.path)), _hashed
+    )
 )
 
 
-def _environment(name: str) -> Maybe[str] = Just(_os.environ[name]) if name in _os.environ else nothing
+def _environment(name: str) -> Maybe[str] = (
+    Just(_os.environ[name]) if name in _os.environ else nothing
+)
 
 
 def doesFileExist(path: str) -> Action[bool] =
@@ -164,7 +205,9 @@ def getEnvError(name: str) -> Action[str] =
     getEnvError :: String -> Action String
     """
     getEnv(name).__fmap__(value => (
-        value.x if value `isinstance` Just else error(f"getEnvError: Environment variable {name} is undefined")
+        value.x
+        if value `isinstance` Just
+        else error(f"getEnvError: Environment variable {name} is undefined")
     ))
 
 
@@ -200,7 +243,13 @@ def _remove_directory(path: str) -> None:
 
 
 def _remove_item(path: str) -> None =
-    _remove_directory(path) if _os.path.isdir(path) else _os.remove(path) if _os.path.lexists(path) else None
+    (
+        _remove_directory(path)
+        if _os.path.isdir(path)
+        else _os.remove(path)
+        if _os.path.lexists(path)
+        else None
+    )
 
 
 def _remove(directory: str, found: Walk) -> None:

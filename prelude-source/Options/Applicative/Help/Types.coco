@@ -3,8 +3,19 @@ Options.Applicative.Help.Types: the parts of a help text.
 """
 
 from prelude.base.classes import \fmap
-from prelude.Options.Applicative.Help.Chunk import Chunk, noChunk, extractChunk, vsepChunks
-from prelude.Options.Applicative.Help.Pretty import Doc, indent, renderPretty, removeTrailingWhitespace, renderStrict
+from prelude.Options.Applicative.Help.Chunk import (
+    Chunk,
+    noChunk,
+    extractChunk,
+    vsepChunks,
+)
+from prelude.Options.Applicative.Help.Pretty import (
+    Doc,
+    indent,
+    renderPretty,
+    removeTrailingWhitespace,
+    renderStrict,
+)
 
 
 data ParserHelp(

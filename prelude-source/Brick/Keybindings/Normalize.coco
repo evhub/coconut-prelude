@@ -7,7 +7,11 @@ from prelude.Graphics.Vty.Input.Events import KChar, Key, Modifier
 
 def normalizeKey(modifiers: Modifier$[], key: Key) -> Key =
     """normalizeKey :: [Modifier] -> Key -> Key -- with a modifier, case doesn't matter"""
-    KChar(key.char.lower()) if key `isinstance` KChar and any(True for _ in modifiers) else key
+    (
+        KChar(key.char.lower())
+        if key `isinstance` KChar and any(True for _ in modifiers)
+        else key
+    )
 
 
 __all__ = [

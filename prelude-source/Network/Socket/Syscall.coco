@@ -81,7 +81,12 @@ def _ready_with[A](s: Socket, writing: bool, giveUp: STM[A]) -> Maybe[A]:
             return _ready_with(s, writing, giveUp)
 
 
-def _once_ready_with[A, B](s: Socket, writing: bool, giveUp: STM[A], operation: () -> B) -> Either[A, B]:
+def _once_ready_with[A, B](
+    s: Socket,
+    writing: bool,
+    giveUp: STM[A],
+    operation: () -> B,
+) -> Either[A, B]:
     match _ready_with(s, writing, giveUp):
         case Just(x):
             return Left(x)
@@ -141,7 +146,11 @@ def socketPair(family: Family, kind: SocketType, protocol: ProtocolNumber) -> IO
     socketPair :: Family -> SocketType -> ProtocolNumber -> IO (Socket, Socket)
     -- two that are connected to each other; the family is usually AF_UNIX
     """
-    IO(() => _socket.socketpair(family.number, kind.number, protocol) |*> ((a, b) => (Socket(a), Socket(b))))
+    IO(
+        () => _socket.socketpair(family.number, kind.number, protocol) |*> (
+            (a, b) => (Socket(a), Socket(b))
+        )
+    )
 
 
 # Servers:
@@ -217,7 +226,11 @@ def connect(s: Socket, address: SockAddr) -> IO[Unit] =
     """
     connect :: Socket -> SockAddr -> IO ()
     """
-    IO(() => _wait(s, True) or _finish_connecting(s) if _is_connecting(s, address) else ())
+    IO(
+        () => _wait(s, True) or _finish_connecting(s) if _is_connecting(
+            s, address
+        ) else ()
+    )
 
 
 def connectWith[A](s: Socket, address: SockAddr, giveUp: STM[A]) -> IO[Either[A, Unit]] =
@@ -299,7 +312,11 @@ def socketPortSafe(s: Socket) -> IO[Maybe[PortNumber]] =
     """
     socketPortSafe :: Socket -> IO (Maybe PortNumber)
     """
-    getSocketName(s).__fmap__(address => nothing if address `isinstance` SockAddrUnix else Just(_port_of(address)))
+    getSocketName(s).__fmap__(
+        address => nothing if address `isinstance` SockAddrUnix else Just(
+            _port_of(address)
+        )
+    )
 
 
 def getPeerCredential(s: Socket) -> IO[(Maybe[int]; Maybe[int]; Maybe[int])] =
@@ -316,8 +333,14 @@ def _credential(s: Socket) -> (Maybe[int]; Maybe[int]; Maybe[int]):
     option = getattr(_socket, "SO_PEERCRED", None)
     if option is None:
         return (nothing, nothing, nothing)
-    pid, uid, gid = unpack("iII", s.sock.getsockopt(_socket.SOL_SOCKET, option, calcsize("iII")))
-    return (nothing, nothing, nothing) if uid == 0xffffffff else (Just(pid), Just(uid), Just(gid))
+    pid, uid, gid = unpack(
+        "iII", s.sock.getsockopt(_socket.SOL_SOCKET, option, calcsize("iII"))
+    )
+    return (
+        (nothing, nothing, nothing)
+        if uid == 0xffffffff
+        else (Just(pid), Just(uid), Just(gid))
+    )
 
 
 #: isUnixDomainSocketAvailable :: Bool

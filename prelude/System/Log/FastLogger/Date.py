@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x11c933ae
+# __coconut_hash__ = 0x1c645354
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/System/Log/FastLogger/Date.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -126,15 +126,17 @@ def newTimeCache(fmt: TimeFormat) -> IO[IO[FormattedTime]]:  #32 (line in Coconu
     newTimeCache :: TimeFormat -> IO (IO FormattedTime)
     -- the local time
     """  #36 (line in Coconut source)
-    return _coconut_tail_call_of(mkAutoUpdate)(UpdateSettings(IO(lambda: _time.strftime(fmt)), updateThreadName="FastLogger's time"))  #37 (line in Coconut source)
+    return _coconut_tail_call_of(mkAutoUpdate)(  #37 (line in Coconut source)
+        UpdateSettings(  #38 (line in Coconut source)
+            IO(lambda: _time.strftime(fmt)), updateThreadName="FastLogger's time"))  #39 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTimeCache)  #32 (line in Coconut source)
 
 
-__all__ = [  #40 (line in Coconut source)
-    "simpleTimeFormat",  #41 (line in Coconut source)
-    "simpleTimeFormat_",  #42 (line in Coconut source)
-    "newTimeCache",  #43 (line in Coconut source)
-    "FormattedTime",  #44 (line in Coconut source)
-    "TimeFormat"]  #45 (line in Coconut source)
+__all__ = [  #44 (line in Coconut source)
+    "simpleTimeFormat",  #45 (line in Coconut source)
+    "simpleTimeFormat_",  #46 (line in Coconut source)
+    "newTimeCache",  #47 (line in Coconut source)
+    "FormattedTime",  #48 (line in Coconut source)
+    "TimeFormat"]  #49 (line in Coconut source)

@@ -17,8 +17,21 @@ from prelude.base.types import Left
 from prelude.Control.Applicative import many
 from prelude.Data.List import unlines
 from prelude.util import curried
-from prelude.Options.Applicative.Builder import option, strOption, flag, auto, long, internal, value
-from prelude.Options.Applicative.Common import mapParser, runParserInfo, CompletesArg, CompletesOptions
+from prelude.Options.Applicative.Builder import (
+    option,
+    strOption,
+    flag,
+    auto,
+    long,
+    internal,
+    value,
+)
+from prelude.Options.Applicative.Common import (
+    mapParser,
+    runParserInfo,
+    CompletesArg,
+    CompletesOptions,
+)
 from prelude.Options.Applicative.Help.Chunk import Chunk, isEmpty, extractChunk
 from prelude.Options.Applicative.Help.Pretty import Doc, prettyString
 from prelude.Options.Applicative.Types import (
@@ -37,7 +50,10 @@ from prelude.Options.Applicative.Types import (
 def _hidden(name: str) -> T.Any = long(name).__mappend__(internal)
 
 
-def bashCompletionParser(parser_info: ParserInfo, prefs: ParserPrefs) -> Parser[CompletionResult] =
+def bashCompletionParser(
+    parser_info: ParserInfo,
+    prefs: ParserPrefs,
+) -> Parser[CompletionResult] =
     """
     bashCompletionParser :: ParserInfo a -> ParserPrefs -> Parser CompletionResult
     -- the options that a shell gets completions with
@@ -45,10 +61,20 @@ def bashCompletionParser(parser_info: ParserInfo, prefs: ParserPrefs) -> Parser[
     query `alt` script("bash", bashCompletionScript) `alt` script("fish", fishCompletionScript) `alt` script(
         "zsh", zshCompletionScript
     ) where:
-        def answer(enriched: bool, opt_len: int, cmd_len: int, words: T.List[str], index: int) -> CompletionResult =
+        def answer(
+            enriched: bool,
+            opt_len: int,
+            cmd_len: int,
+            words: T.List[str],
+            index: int,
+        ) -> CompletionResult =
             CompletionResult(
                 _ => bashCompletionQuery(
-                    parser_info, prefs, (opt_len, cmd_len) if enriched else None, words, index
+                    parser_info,
+                    prefs,
+                    (opt_len, cmd_len) if enriched else None,
+                    words,
+                    index,
                 ) |> fmap$(unlines)
             )
 
@@ -60,8 +86,14 @@ def bashCompletionParser(parser_info: ParserInfo, prefs: ParserPrefs) -> Parser[
         query = (
             pure(curried(answer))
             `ap` flag(False, True, _hidden("bash-completion-enriched"))
-            `ap` option(auto, _hidden("bash-completion-option-desc-length").__mappend__(value(40)))
-            `ap` option(auto, _hidden("bash-completion-command-desc-length").__mappend__(value(40)))
+            `ap` option(
+                auto,
+                _hidden("bash-completion-option-desc-length").__mappend__(value(40)),
+            )
+            `ap` option(
+                auto,
+                _hidden("bash-completion-command-desc-length").__mappend__(value(40)),
+            )
             `ap` many(strOption(_hidden("bash-completion-word")))
             `ap` option(auto, _hidden("bash-completion-index"))
         )
@@ -69,7 +101,9 @@ def bashCompletionParser(parser_info: ParserInfo, prefs: ParserPrefs) -> Parser[
 
 def isCompletionRequest(args: str[]) -> bool =
     """Whether args are from a shell that wants completions."""
-    bool(args) and args[0].startswith(("--bash-completion-", "--fish-completion-", "--zsh-completion-"))
+    bool(args) and args[0].startswith(
+        ("--bash-completion-", "--fish-completion-", "--zsh-completion-")
+    )
 
 
 def bashCompletionQuery(
@@ -92,7 +126,9 @@ def bashCompletionQuery(
         case _ = IO.__pure__([])
 
 
-def _run_all(actions: T.List[IO[T.List[str]]]) -> IO[T.List[str]] = fmap(concat ..> list, sequenceA(actions))
+def _run_all(actions: T.List[IO[T.List[str]]]) -> IO[T.List[str]] = fmap(
+    concat ..> list, sequenceA(actions)
+)
 
 
 def _completions(richness: (int; int)?, word: str, unreachable: bool, no_options: bool, o: Option) -> IO[T.List[str]] =
@@ -114,7 +150,9 @@ def _completions(richness: (int; int)?, word: str, unreachable: bool, no_options
 def _described(name: str, desc: Chunk[Doc], length: int?) -> str =
     """A completion, with the first line of its description after a tab."""
     name if length is None or isEmpty(desc) else f"{name}\t{first}{'...' if more else ''}" where:
-        first, *more = prettyString(1.0, length ?? 0, extractChunk(desc)).splitlines() or [""]
+        first, *more = (
+            prettyString(1.0, length ?? 0, extractChunk(desc)).splitlines() or [""]
+        )
 
 
 _bash_script = """\

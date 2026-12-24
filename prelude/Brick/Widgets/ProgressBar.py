@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4e2dce30
+# __coconut_hash__ = 0x8636746
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Brick/Widgets/ProgressBar.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -100,58 +100,69 @@ from prelude.Brick.Types.Internal import RenderM  #8 (line in Coconut source)
 from prelude.Brick.Types.Internal import RenderState  #8 (line in Coconut source)
 from prelude.Brick.Types.Internal import Result  #8 (line in Coconut source)
 from prelude.Brick.Types.Internal import Widget  #8 (line in Coconut source)
-from prelude.Brick.Widgets.Core import hBox  #9 (line in Coconut source)
-from prelude.Brick.Widgets.Core import str_  #9 (line in Coconut source)
-from prelude.Brick.Widgets.Core import textWidth  #9 (line in Coconut source)
-from prelude.Brick.Widgets.Core import withAttr  #9 (line in Coconut source)
+from prelude.Brick.Widgets.Core import hBox  #17 (line in Coconut source)
+from prelude.Brick.Widgets.Core import str_  #17 (line in Coconut source)
+from prelude.Brick.Widgets.Core import textWidth  #17 (line in Coconut source)
+from prelude.Brick.Widgets.Core import withAttr  #17 (line in Coconut source)
 
 #: progressCompleteAttr, progressIncompleteAttr :: AttrName
-progressCompleteAttr = attrName("progressComplete")  #12 (line in Coconut source)
-progressIncompleteAttr = attrName("progressIncomplete")  #13 (line in Coconut source)
+progressCompleteAttr = attrName("progressComplete")  #20 (line in Coconut source)
+progressIncompleteAttr = attrName("progressIncomplete")  #21 (line in Coconut source)
 
 
-@_coconut_tco  #16 (line in Coconut source)
-def progressBar(label: _coconut.typing.Optional[str], progress: float) -> Widget[T.Any]:  #16 (line in Coconut source)
-    """progressBar :: Maybe String -> Float -> Widget n -- from 0 to 1, with a label in the middle"""  #17 (line in Coconut source)
-    return _coconut_tail_call_of(customProgressBar)(" ", " ", label, progress)  #18 (line in Coconut source)
+@_coconut_tco  #24 (line in Coconut source)
+def progressBar(label: _coconut.typing.Optional[str], progress: float) -> Widget[T.Any]:  #24 (line in Coconut source)
+    """progressBar :: Maybe String -> Float -> Widget n -- from 0 to 1, with a label in the middle"""  #25 (line in Coconut source)
+    return _coconut_tail_call_of(customProgressBar)(" ", " ", label, progress)  #26 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(progressBar)  #16 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(progressBar)  #24 (line in Coconut source)
 
 
-@_coconut_tco  #21 (line in Coconut source)
-def customProgressBar(complete: str, incomplete: str, label: _coconut.typing.Optional[str], progress: float) -> Widget[T.Any]:  #21 (line in Coconut source)
-    """customProgressBar :: Char -> Char -> Maybe String -> Float -> Widget n"""  #22 (line in Coconut source)
-    text = label or ""  #23 (line in Coconut source)
+@_coconut_tco  #29 (line in Coconut source)
+def customProgressBar(  #29 (line in Coconut source)
+    complete: str,  #30 (line in Coconut source)
+    incomplete: str,  #31 (line in Coconut source)
+    label: _coconut.typing.Optional[str],  #32 (line in Coconut source)
+    progress: float  #33 (line in Coconut source)
+    ) -> Widget[T.Any]:  #34 (line in Coconut source)
+    """customProgressBar :: Char -> Char -> Maybe String -> Float -> Widget n"""  #35 (line in Coconut source)
+    text = label or ""  #36 (line in Coconut source)
 
-    @_coconut_tco  #25 (line in Coconut source)
-    def draw(context: Context[T.Any], state: RenderState[T.Any]) -> (_coconut.typing.Tuple[Result[T.Any], RenderState[T.Any]]):  #25 (line in Coconut source)
-        width = context.availWidth  #26 (line in Coconut source)
-        done = round(progress * width)  #27 (line in Coconut source)
-        label_width = textWidth(text)  #28 (line in Coconut source)
-        left = max(0, (width - label_width) // 2)  #29 (line in Coconut source)
-        right = max(0, width - label_width - left)  #30 (line in Coconut source)
-        after = min(right, max(0, done - label_width - left))  #31 (line in Coconut source)
-        bar = (  #32 (line in Coconut source)
-            complete * min(left, done) + incomplete * (left - min(left, done))  #33 (line in Coconut source)
-            + text + complete * after + incomplete * (right - after))  #34 (line in Coconut source)
+    @_coconut_tco  #38 (line in Coconut source)
+    def draw(context: Context[T.Any], state: RenderState[T.Any]) -> (_coconut.typing.Tuple[Result[T.Any], RenderState[T.Any]]):  #38 (line in Coconut source)
+        width = context.availWidth  #39 (line in Coconut source)
+        done = round(progress * width)  #40 (line in Coconut source)
+        label_width = textWidth(text)  #41 (line in Coconut source)
+        left = max(0, (width - label_width) // 2)  #42 (line in Coconut source)
+        right = max(0, width - label_width - left)  #43 (line in Coconut source)
+        after = min(right, max(0, done - label_width - left))  #44 (line in Coconut source)
+        bar = (  #45 (line in Coconut source)
+            complete * min(left, done) + incomplete * (left - min(left, done))  #46 (line in Coconut source)
+            + text + complete * after + incomplete * (right - after))  #47 (line in Coconut source)
 # (it only looks finished, or not started, if it is)
-        shown = done - 1 if done == len(bar) and progress < 1 else 1 if done == 0 and progress > 0 else done  #37 (line in Coconut source)
-        return _coconut_tail_call_of(hBox([  #38 (line in Coconut source)
-            withAttr(progressCompleteAttr, str_(bar[:shown])), withAttr(progressIncompleteAttr, str_(bar[shown:]))  #39 (line in Coconut source)
-            ]).render.run)(context, state)  #40 (line in Coconut source)
+        shown = (  #50 (line in Coconut source)
+            done - 1  #51 (line in Coconut source)
+            if done == len(bar) and progress < 1  #52 (line in Coconut source)
+            else 1  #53 (line in Coconut source)
+            if done == 0 and progress > 0  #54 (line in Coconut source)
+            else done)  #55 (line in Coconut source)
+        return _coconut_tail_call_of(hBox([  #57 (line in Coconut source)
+            withAttr(progressCompleteAttr, str_(bar[:shown])),  #58 (line in Coconut source)
+            withAttr(progressIncompleteAttr, str_(bar[shown:]))  #59 (line in Coconut source)
+            ]).render.run)(context, state)  #60 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"Context": lambda: Context, "T": lambda: T, "RenderState": lambda: RenderState, "_coconut": lambda: _coconut, "Result": lambda: Result})  #25 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"Context": lambda: Context, "T": lambda: T, "RenderState": lambda: RenderState, "_coconut": lambda: _coconut, "Result": lambda: Result})  #38 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(Widget)(Greedy(), Fixed(), RenderM(draw))  #42 (line in Coconut source)
+    return _coconut_tail_call_of(Widget)(Greedy(), Fixed(), RenderM(draw))  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(customProgressBar)  #21 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(customProgressBar)  #29 (line in Coconut source)
 
 
-__all__ = [  #45 (line in Coconut source)
-    "progressCompleteAttr",  #46 (line in Coconut source)
-    "progressIncompleteAttr",  #47 (line in Coconut source)
-    "progressBar",  #48 (line in Coconut source)
-    "customProgressBar"]  #49 (line in Coconut source)
+__all__ = [  #65 (line in Coconut source)
+    "progressCompleteAttr",  #66 (line in Coconut source)
+    "progressIncompleteAttr",  #67 (line in Coconut source)
+    "progressBar",  #68 (line in Coconut source)
+    "customProgressBar"]  #69 (line in Coconut source)

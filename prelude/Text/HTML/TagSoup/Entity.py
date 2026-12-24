@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x563da1b9
+# __coconut_hash__ = 0x356f70c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Text/HTML/TagSoup/Entity.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -109,70 +109,71 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #15 (l
 xmlEntities: T.Mapping[str, str] = {"quot": '"', "amp": "&", "lt": "<", "gt": ">"}  #18 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #18 (line in Coconut source)
 
-_escapes = str.maketrans({char: f"&{name};" for name, char in {**xmlEntities, "#39": "'"}.items()})  #20 (line in Coconut source)
+_escapes = str.maketrans(  #20 (line in Coconut source)
+    {char: f"&{name};" for name, char in {**xmlEntities, "#39": "'"}.items()})  #21 (line in Coconut source)
 
 
-@_coconut_tco  #23 (line in Coconut source)
-def escapeXML(text: str) -> str:  #23 (line in Coconut source)
+@_coconut_tco  #25 (line in Coconut source)
+def escapeXML(text: str) -> str:  #25 (line in Coconut source)
     """
     escapeXML :: String -> String
     -- escapeXML("a & b") == "a &amp; b"
-    """  #27 (line in Coconut source)
-    return _coconut_tail_call_of(text.translate)(_escapes)  #28 (line in Coconut source)
+    """  #29 (line in Coconut source)
+    return _coconut_tail_call_of(text.translate)(_escapes)  #30 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(escapeXML)  #23 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(escapeXML)  #25 (line in Coconut source)
 
 
-@_coconut_tco  #31 (line in Coconut source)
-def lookupNamedEntity(name: str) -> Maybe[str]:  #31 (line in Coconut source)
+@_coconut_tco  #33 (line in Coconut source)
+def lookupNamedEntity(name: str) -> Maybe[str]:  #33 (line in Coconut source)
     """
     lookupNamedEntity :: String -> Maybe String
     -- lookupNamedEntity("amp") == Just("&")
-    """  #35 (line in Coconut source)
-    if name in htmlEntities:  #36 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(htmlEntities[name])  #36 (line in Coconut source)
-    return nothing  #36 (line in Coconut source)
+    """  #37 (line in Coconut source)
+    if name in htmlEntities:  #38 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(htmlEntities[name])  #38 (line in Coconut source)
+    return nothing  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupNamedEntity)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupNamedEntity)  #33 (line in Coconut source)
 
 
-@_coconut_tco  #39 (line in Coconut source)
-def lookupNumericEntity(number: str) -> Maybe[str]:  #39 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def lookupNumericEntity(number: str) -> Maybe[str]:  #41 (line in Coconut source)
     """
     lookupNumericEntity :: String -> Maybe String
     -- lookupNumericEntity("65") == lookupNumericEntity("x41") == Just("A")
-    """  #43 (line in Coconut source)
-    if _re.fullmatch(r"[xX][0-9a-fA-F]+|[0-9]+", number) is None:  #44 (line in Coconut source)
-        return nothing  #45 (line in Coconut source)
-    code = int(number[1:], 16) if number[0] in "xX" else int(number)  #46 (line in Coconut source)
-    if code < 0x110000:  #47 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(chr(code))  #47 (line in Coconut source)
-    return nothing  #47 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    if _re.fullmatch(r"[xX][0-9a-fA-F]+|[0-9]+", number) is None:  #46 (line in Coconut source)
+        return nothing  #47 (line in Coconut source)
+    code = int(number[1:], 16) if number[0] in "xX" else int(number)  #48 (line in Coconut source)
+    if code < 0x110000:  #49 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(chr(code))  #49 (line in Coconut source)
+    return nothing  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupNumericEntity)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupNumericEntity)  #41 (line in Coconut source)
 
 
-@_coconut_tco  #50 (line in Coconut source)
-def lookupEntity(name: str) -> Maybe[str]:  #50 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def lookupEntity(name: str) -> Maybe[str]:  #52 (line in Coconut source)
     """
     lookupEntity :: String -> Maybe String
     -- an entity by its name, or its number after a #
-    """  #54 (line in Coconut source)
-    if name.startswith("#"):  #55 (line in Coconut source)
-        return _coconut_tail_call_of(lookupNumericEntity)(name[1:])  #55 (line in Coconut source)
-    return _coconut_tail_call_of(lookupNamedEntity)(name)  #55 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    if name.startswith("#"):  #57 (line in Coconut source)
+        return _coconut_tail_call_of(lookupNumericEntity)(name[1:])  #57 (line in Coconut source)
+    return _coconut_tail_call_of(lookupNamedEntity)(name)  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupEntity)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupEntity)  #52 (line in Coconut source)
 
 
-__all__ = [  #58 (line in Coconut source)
-    "htmlEntities",  #59 (line in Coconut source)
-    "xmlEntities",  #60 (line in Coconut source)
-    "escapeXML",  #61 (line in Coconut source)
-    "lookupNamedEntity",  #62 (line in Coconut source)
-    "lookupNumericEntity",  #63 (line in Coconut source)
-    "lookupEntity"]  #64 (line in Coconut source)
+__all__ = [  #60 (line in Coconut source)
+    "htmlEntities",  #61 (line in Coconut source)
+    "xmlEntities",  #62 (line in Coconut source)
+    "escapeXML",  #63 (line in Coconut source)
+    "lookupNamedEntity",  #64 (line in Coconut source)
+    "lookupNumericEntity",  #65 (line in Coconut source)
+    "lookupEntity"]  #66 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe6f9af95
+# __coconut_hash__ = 0xc8425dba
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Criterion/Measurement/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -176,392 +176,412 @@ def secs(t: float) -> str:  #41 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(secs)  #41 (line in Coconut source)
 
 
-_units = [(1, "s"), (1e-3, "ms"), (1e-6, "μs"), (1e-9, "ns"), (1e-12, "ps"), (1e-15, "fs"), (1e-18, "as")]  #55 (line in Coconut source)
+_units = [  #55 (line in Coconut source)
+    (1, "s"),  #56 (line in Coconut source)
+    (1e-3, "ms"),  #57 (line in Coconut source)
+    (1e-6, "μs"),  #58 (line in Coconut source)
+    (1e-9, "ns"),  #59 (line in Coconut source)
+    (1e-12, "ps"),  #60 (line in Coconut source)
+    (1e-15, "fs"),  #61 (line in Coconut source)
+    (1e-18, "as")]  #62 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #58 (line in Coconut source)
-    @_coconut_tco  #58 (line in Coconut source)
-    def _digits(x: float) -> str:  #58 (line in Coconut source)
-        """At least four of them."""  #58 (line in Coconut source)
+if TYPE_CHECKING:  #66 (line in Coconut source)
+    @_coconut_tco  #66 (line in Coconut source)
+    def _digits(x: float) -> str:  #66 (line in Coconut source)
+        """At least four of them."""  #66 (line in Coconut source)
 
-        if x >= 1e9:  #61 (line in Coconut source)
-            return showGFloat(Just(4), x)("")  #61 (line in Coconut source)
-        if x >= 1e3:  #62 (line in Coconut source)
-            return f"{x:.0f}"  #62 (line in Coconut source)
-        if x >= 1e2:  #63 (line in Coconut source)
-            return f"{x:.1f}"  #63 (line in Coconut source)
-        if x >= 1e1:  #64 (line in Coconut source)
-            return f"{x:.2f}"  #64 (line in Coconut source)
-        return f"{x:.3f}"  #65 (line in Coconut source)
-
-
-else:  #58 (line in Coconut source)
-    @_coconut_tco  #58 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'float', "return": 'str'})  #59 (line in Coconut source)
-    def _digits(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #58 (line in Coconut source)
-        """At least four of them."""  #58 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #58 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #58 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #58 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #58 (line in Coconut source)
-        if not _coconut_match_check_0:  #61 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #61 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #61 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #61 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_3  #61 (line in Coconut source)
-                if not _coconut_match_kwargs:  #61 (line in Coconut source)
-                    _coconut_match_check_0 = True  #61 (line in Coconut source)
-            if _coconut_match_check_0:  #61 (line in Coconut source)
-                x = _coconut_match_set_name_x  #61 (line in Coconut source)
-                if x >= 1e9:  #61 (line in Coconut source)
-
-                    return _coconut_tail_call_of(showGFloat(Just(4), x))("")  #61 (line in Coconut source)
-                else:  #61 (line in Coconut source)
-                    _coconut_match_check_0 = False  #61 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #62 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #62 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #62 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #62 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_4  #62 (line in Coconut source)
-                if not _coconut_match_kwargs:  #62 (line in Coconut source)
-                    _coconut_match_check_0 = True  #62 (line in Coconut source)
-            if _coconut_match_check_0:  #62 (line in Coconut source)
-                x = _coconut_match_set_name_x  #62 (line in Coconut source)
-                if x >= 1e3:  #62 (line in Coconut source)
-
-                    return f"{x:.0f}"  #62 (line in Coconut source)
-                else:  #62 (line in Coconut source)
-                    _coconut_match_check_0 = False  #62 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #63 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #63 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #63 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #63 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_5  #63 (line in Coconut source)
-                if not _coconut_match_kwargs:  #63 (line in Coconut source)
-                    _coconut_match_check_0 = True  #63 (line in Coconut source)
-            if _coconut_match_check_0:  #63 (line in Coconut source)
-                x = _coconut_match_set_name_x  #63 (line in Coconut source)
-                if x >= 1e2:  #63 (line in Coconut source)
-
-                    return f"{x:.1f}"  #63 (line in Coconut source)
-                else:  #63 (line in Coconut source)
-                    _coconut_match_check_0 = False  #63 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #64 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #64 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #64 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #64 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_6  #64 (line in Coconut source)
-                if not _coconut_match_kwargs:  #64 (line in Coconut source)
-                    _coconut_match_check_0 = True  #64 (line in Coconut source)
-            if _coconut_match_check_0:  #64 (line in Coconut source)
-                x = _coconut_match_set_name_x  #64 (line in Coconut source)
-                if x >= 1e1:  #64 (line in Coconut source)
-
-                    return f"{x:.2f}"  #64 (line in Coconut source)
-                else:  #64 (line in Coconut source)
-                    _coconut_match_check_0 = False  #64 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #65 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #65 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #65 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #65 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_7  #65 (line in Coconut source)
-                if not _coconut_match_kwargs:  #65 (line in Coconut source)
-                    _coconut_match_check_0 = True  #65 (line in Coconut source)
-            if _coconut_match_check_0:  #65 (line in Coconut source)
-                x = _coconut_match_set_name_x  #65 (line in Coconut source)
-
-                return f"{x:.3f}"  #65 (line in Coconut source)
+        if x >= 1e9:  #69 (line in Coconut source)
+            return showGFloat(Just(4), x)("")  #69 (line in Coconut source)
+        if x >= 1e3:  #70 (line in Coconut source)
+            return f"{x:.0f}"  #70 (line in Coconut source)
+        if x >= 1e2:  #71 (line in Coconut source)
+            return f"{x:.1f}"  #71 (line in Coconut source)
+        if x >= 1e1:  #72 (line in Coconut source)
+            return f"{x:.2f}"  #72 (line in Coconut source)
+        return f"{x:.3f}"  #73 (line in Coconut source)
 
 
+else:  #66 (line in Coconut source)
+    @_coconut_tco  #66 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'float', "return": 'str'})  #67 (line in Coconut source)
+    def _digits(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #66 (line in Coconut source)
+        """At least four of them."""  #66 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #58 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _digits:', _coconut_match_args, _coconut_match_kwargs)  #58 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #66 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #66 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #66 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #66 (line in Coconut source)
+        if not _coconut_match_check_0:  #69 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #69 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #69 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #69 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_3  #69 (line in Coconut source)
+                if not _coconut_match_kwargs:  #69 (line in Coconut source)
+                    _coconut_match_check_0 = True  #69 (line in Coconut source)
+            if _coconut_match_check_0:  #69 (line in Coconut source)
+                x = _coconut_match_set_name_x  #69 (line in Coconut source)
+                if x >= 1e9:  #69 (line in Coconut source)
+
+                    return _coconut_tail_call_of(showGFloat(Just(4), x))("")  #69 (line in Coconut source)
+                else:  #69 (line in Coconut source)
+                    _coconut_match_check_0 = False  #69 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #70 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #70 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #70 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #70 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_4  #70 (line in Coconut source)
+                if not _coconut_match_kwargs:  #70 (line in Coconut source)
+                    _coconut_match_check_0 = True  #70 (line in Coconut source)
+            if _coconut_match_check_0:  #70 (line in Coconut source)
+                x = _coconut_match_set_name_x  #70 (line in Coconut source)
+                if x >= 1e3:  #70 (line in Coconut source)
+
+                    return f"{x:.0f}"  #70 (line in Coconut source)
+                else:  #70 (line in Coconut source)
+                    _coconut_match_check_0 = False  #70 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #71 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #71 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #71 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #71 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_5  #71 (line in Coconut source)
+                if not _coconut_match_kwargs:  #71 (line in Coconut source)
+                    _coconut_match_check_0 = True  #71 (line in Coconut source)
+            if _coconut_match_check_0:  #71 (line in Coconut source)
+                x = _coconut_match_set_name_x  #71 (line in Coconut source)
+                if x >= 1e2:  #71 (line in Coconut source)
+
+                    return f"{x:.1f}"  #71 (line in Coconut source)
+                else:  #71 (line in Coconut source)
+                    _coconut_match_check_0 = False  #71 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #72 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #72 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #72 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #72 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_6  #72 (line in Coconut source)
+                if not _coconut_match_kwargs:  #72 (line in Coconut source)
+                    _coconut_match_check_0 = True  #72 (line in Coconut source)
+            if _coconut_match_check_0:  #72 (line in Coconut source)
+                x = _coconut_match_set_name_x  #72 (line in Coconut source)
+                if x >= 1e1:  #72 (line in Coconut source)
+
+                    return f"{x:.2f}"  #72 (line in Coconut source)
+                else:  #72 (line in Coconut source)
+                    _coconut_match_check_0 = False  #72 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #73 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #73 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #73 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #73 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_7  #73 (line in Coconut source)
+                if not _coconut_match_kwargs:  #73 (line in Coconut source)
+                    _coconut_match_check_0 = True  #73 (line in Coconut source)
+            if _coconut_match_check_0:  #73 (line in Coconut source)
+                x = _coconut_match_set_name_x  #73 (line in Coconut source)
+
+                return f"{x:.3f}"  #73 (line in Coconut source)
 
 
 
-
-def _num_gcs() -> int:  #68 (line in Coconut source)
-    return sum((generation["collections"] for generation in _gc.get_stats()))  #68 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_num_gcs)  #68 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #66 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _digits:', _coconut_match_args, _coconut_match_kwargs)  #66 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def _peak_megabytes() -> Maybe[int]:  #71 (line in Coconut source)
+
+
+def _num_gcs() -> int:  #76 (line in Coconut source)
+    return sum((generation["collections"] for generation in _gc.get_stats()))  #76 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_num_gcs)  #76 (line in Coconut source)
+
+
+@_coconut_tco  #79 (line in Coconut source)
+def _peak_megabytes() -> Maybe[int]:  #79 (line in Coconut source)
 # (Windows doesn't have it)
-    if _find_spec("resource") is None:  #73 (line in Coconut source)
-        return nothing  #74 (line in Coconut source)
-    import resource  #75 (line in Coconut source)
+    if _find_spec("resource") is None:  #81 (line in Coconut source)
+        return nothing  #82 (line in Coconut source)
+    import resource  #83 (line in Coconut source)
 # (in kilobytes, except on a Mac)
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  #77 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(peak // (1024 * 1024 if _sys.platform == "darwin" else 1024))  #78 (line in Coconut source)
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  #85 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(peak // (1024 * 1024 if _sys.platform == "darwin" else 1024))  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_peak_megabytes)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_peak_megabytes)  #79 (line in Coconut source)
 
 
-@_coconut_tco  #81 (line in Coconut source)
-def measure(run: Benchmarkable, iters: int) -> IO[(_coconut.typing.Tuple[Measured, float])]:  #81 (line in Coconut source)
+@_coconut_tco  #89 (line in Coconut source)
+def measure(run: Benchmarkable, iters: int) -> IO[(_coconut.typing.Tuple[Measured, float])]:  #89 (line in Coconut source)
     """
     measure :: Benchmarkable -> Int64 -> IO (Measured, Double)
     -- what doing something that many times took, and when it was done
-    """  #85 (line in Coconut source)
-    return _coconut_tail_call_of(runBenchmarkable)(run, iters, _add_measured, _measure_once)  #86 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(runBenchmarkable)(run, iters, _add_measured, _measure_once)  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(measure)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(measure)  #89 (line in Coconut source)
 
 
-@do  #89 (line in Coconut source)
-async def _measure_once(n: int, act: IO[T.Any]) -> IO[(_coconut.typing.Tuple[Measured, float])]:  #90 (line in Coconut source)
-    await performMinorGC  #91 (line in Coconut source)
+@do  #97 (line in Coconut source)
+async def _measure_once(n: int, act: IO[T.Any]) -> IO[(_coconut.typing.Tuple[Measured, float])]:  #98 (line in Coconut source)
+    await performMinorGC  #99 (line in Coconut source)
 # (the times when garbage collections start and end)
-    times: T.List[(_coconut.typing.Tuple[float, float])] = []  #93 (line in Coconut source)
+    times: T.List[(_coconut.typing.Tuple[float, float])] = []  #101 (line in Coconut source)
 
-    def note_time(_phase: str, _info: T.Any) -> None:  #95 (line in Coconut source)
-        times.append((_time.perf_counter(), _time.process_time()))  # NOQA (what a callback is told)  #96 (line in Coconut source)
+    def note_time(_phase: str, _info: T.Any) -> None:  #103 (line in Coconut source)
+        times.append((_time.perf_counter(), _time.process_time()))  # NOQA (what a callback is told)  #104 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(note_time, None, lambda: {"str": lambda: str, "T": lambda: T})  #95 (line in Coconut source)
-
-
-    measured = await bracket_(  #98 (line in Coconut source)
-        IO(lambda: _gc.callbacks.append(note_time)),  #99 (line in Coconut source)
-        IO(lambda: _gc.callbacks.remove(note_time)),  #100 (line in Coconut source)
-        IO(lambda: _timed(n, act, times)))  #101 (line in Coconut source)
-    now = await getTime  #103 (line in Coconut source)
-    return pure((measured, now))  #104 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(note_time, None, lambda: {"str": lambda: str, "T": lambda: T})  #103 (line in Coconut source)
 
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_measure_once)  #89 (line in Coconut source)
-
-
-@_coconut_tco  #107 (line in Coconut source)
-def _timed(n: int, act: IO[T.Any], times: T.List[(_coconut.typing.Tuple[float, float])]) -> Measured:  #107 (line in Coconut source)
-    """What act takes, with nothing else between looking at the clock and running it."""  #108 (line in Coconut source)
-    gcs = _num_gcs()  #109 (line in Coconut source)
-    start_cpu, start = _time.process_time(), _time.perf_counter()  #110 (line in Coconut source)
-    unIO(act)  #111 (line in Coconut source)
-    end, end_cpu = _time.perf_counter(), _time.process_time()  #112 (line in Coconut source)
-    wall, cpu = max(0.0, end - start), max(0.0, end_cpu - start_cpu)  #113 (line in Coconut source)
-    gc_wall, gc_cpu = [sum((done[i] - began[i] for began, done in zip(times[::2], times[1::2]))) for i in range(2)]  #114 (line in Coconut source)
-    return _coconut_tail_call_of(Measured)(  #115 (line in Coconut source)
-        measTime=wall, measCpuTime=cpu, measCycles=nothing, measIters=n,  #116 (line in Coconut source)
-        measPeakMbAllocated=_peak_megabytes(), measNumGcs=Just(_num_gcs() - gcs),  #117 (line in Coconut source)
-        measMutatorWallSeconds=Just(max(0.0, wall - gc_wall)), measMutatorCpuSeconds=Just(max(0.0, cpu - gc_cpu)),  #118 (line in Coconut source)
-        measGcWallSeconds=Just(gc_wall), measGcCpuSeconds=Just(gc_cpu))  #119 (line in Coconut source)
+    measured = await bracket_(  #106 (line in Coconut source)
+        IO(lambda: _gc.callbacks.append(note_time)),  #107 (line in Coconut source)
+        IO(lambda: _gc.callbacks.remove(note_time)),  #108 (line in Coconut source)
+        IO(lambda: _timed(n, act, times)))  #109 (line in Coconut source)
+    now = await getTime  #111 (line in Coconut source)
+    return pure((measured, now))  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_timed)  #107 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_measure_once)  #97 (line in Coconut source)
 
 
-def _add_measured(x: (_coconut.typing.Tuple[Measured, float]), y: (_coconut.typing.Tuple[Measured, float])) -> (_coconut.typing.Tuple[Measured, float]):  #123 (line in Coconut source)
-    return (Measured(*[_combined(name, a, b) for name, a, b in zip(Measured._fields, x[0], y[0])]), y[1])  #124 (line in Coconut source)
+@_coconut_tco  #115 (line in Coconut source)
+def _timed(n: int, act: IO[T.Any], times: T.List[(_coconut.typing.Tuple[float, float])]) -> Measured:  #115 (line in Coconut source)
+    """What act takes, with nothing else between looking at the clock and running it."""  #116 (line in Coconut source)
+    gcs = _num_gcs()  #117 (line in Coconut source)
+    start_cpu, start = _time.process_time(), _time.perf_counter()  #118 (line in Coconut source)
+    unIO(act)  #119 (line in Coconut source)
+    end, end_cpu = _time.perf_counter(), _time.process_time()  #120 (line in Coconut source)
+    wall, cpu = max(0.0, end - start), max(0.0, end_cpu - start_cpu)  #121 (line in Coconut source)
+    gc_wall, gc_cpu = [  #122 (line in Coconut source)
+        sum((done[i] - began[i] for began, done in zip(times[::2], times[1::2])))  #123 (line in Coconut source)
+        for i in range(2)]  #124 (line in Coconut source)
+    return _coconut_tail_call_of(Measured)(  #126 (line in Coconut source)
+        measTime=wall, measCpuTime=cpu, measCycles=nothing, measIters=n,  #127 (line in Coconut source)
+        measPeakMbAllocated=_peak_megabytes(), measNumGcs=Just(_num_gcs() - gcs),  #128 (line in Coconut source)
+        measMutatorWallSeconds=Just(max(0.0, wall - gc_wall)),  #129 (line in Coconut source)
+        measMutatorCpuSeconds=Just(max(0.0, cpu - gc_cpu)),  #130 (line in Coconut source)
+        measGcWallSeconds=Just(gc_wall), measGcCpuSeconds=Just(gc_cpu))  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_measured)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_timed)  #115 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #127 (line in Coconut source)
-    @_coconut_tco  #127 (line in Coconut source)
-    def _combined(name: str, a: T.Any, b: T.Any) -> T.Any:  #127 (line in Coconut source)
-        """Two values of one of the fields together."""  #127 (line in Coconut source)
+def _add_measured(x: (_coconut.typing.Tuple[Measured, float]), y: (_coconut.typing.Tuple[Measured, float])) -> (_coconut.typing.Tuple[Measured, float]):  #135 (line in Coconut source)
+    return (  #136 (line in Coconut source)
+        Measured(  #137 (line in Coconut source)
+            *[_combined(name, a, b) for name, a, b in zip(Measured._fields, x[0], y[0])]),  #138 (line in Coconut source)
+        y[1])  #140 (line in Coconut source)
 
-        if name == "measPeakMbAllocated":  #130 (line in Coconut source)
-            return liftA2(max, a, b)  #130 (line in Coconut source)
-        _coconut_case_a_0 = a  # type: ignore  #131 (line in Coconut source)
-        _coconut_case_b_0 = b  # type: ignore  #131 (line in Coconut source)
-        if (isinstance)(_coconut_case_a_0, Maybe):  # type: ignore  #131 (line in Coconut source)
-            return liftA2(_op.add, _coconut_case_a_0, _coconut_case_b_0)  # type: ignore  #131 (line in Coconut source)
-        return a + b  #132 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_measured)  #135 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #144 (line in Coconut source)
+    @_coconut_tco  #144 (line in Coconut source)
+    def _combined(name: str, a: T.Any, b: T.Any) -> T.Any:  #144 (line in Coconut source)
+        """Two values of one of the fields together."""  #144 (line in Coconut source)
+
+        if name == "measPeakMbAllocated":  #147 (line in Coconut source)
+            return liftA2(max, a, b)  #147 (line in Coconut source)
+        _coconut_case_a_0 = a  # type: ignore  #148 (line in Coconut source)
+        _coconut_case_b_0 = b  # type: ignore  #148 (line in Coconut source)
+        if (isinstance)(_coconut_case_a_0, Maybe):  # type: ignore  #148 (line in Coconut source)
+            return liftA2(_op.add, _coconut_case_a_0, _coconut_case_b_0)  # type: ignore  #148 (line in Coconut source)
+        return a + b  #149 (line in Coconut source)
 
 
 #: threshold :: Double
 #: -- the least time that's long enough to say something, in seconds
-else:  #127 (line in Coconut source)
-    @_coconut_tco  #127 (line in Coconut source)
-    @_coconut_match_params('1 name, a, b', {"name": 'str', "a": 'T.Any', "b": 'T.Any', "return": 'T.Any'})  #128 (line in Coconut source)
-    def _combined(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #127 (line in Coconut source)
-        """Two values of one of the fields together."""  #127 (line in Coconut source)
+else:  #144 (line in Coconut source)
+    @_coconut_tco  #144 (line in Coconut source)
+    @_coconut_match_params('1 name, a, b', {"name": 'str', "a": 'T.Any', "b": 'T.Any', "return": 'T.Any'})  #145 (line in Coconut source)
+    def _combined(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #144 (line in Coconut source)
+        """Two values of one of the fields together."""  #144 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #127 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #127 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #144 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #144 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #127 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #127 (line in Coconut source)
-        if not _coconut_match_check_1:  #130 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #130 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("a" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("b" in _coconut_match_kwargs)):  #130 (line in Coconut source)
-                if _coconut_match_args[0] == "measPeakMbAllocated":  #130 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("a")  #130 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("b")  #130 (line in Coconut source)
-                    _coconut_match_set_name_a = _coconut_match_temp_8  #130 (line in Coconut source)
-                    _coconut_match_set_name_b = _coconut_match_temp_9  #130 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #130 (line in Coconut source)
-                        _coconut_match_check_1 = True  #130 (line in Coconut source)
-            if _coconut_match_check_1:  #130 (line in Coconut source)
-                a = _coconut_match_set_name_a  #130 (line in Coconut source)
-                b = _coconut_match_set_name_b  #130 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #144 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #144 (line in Coconut source)
+        if not _coconut_match_check_1:  #147 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #147 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("a" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("b" in _coconut_match_kwargs)):  #147 (line in Coconut source)
+                if _coconut_match_args[0] == "measPeakMbAllocated":  #147 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("a")  #147 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("b")  #147 (line in Coconut source)
+                    _coconut_match_set_name_a = _coconut_match_temp_8  #147 (line in Coconut source)
+                    _coconut_match_set_name_b = _coconut_match_temp_9  #147 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #147 (line in Coconut source)
+                        _coconut_match_check_1 = True  #147 (line in Coconut source)
+            if _coconut_match_check_1:  #147 (line in Coconut source)
+                a = _coconut_match_set_name_a  #147 (line in Coconut source)
+                b = _coconut_match_set_name_b  #147 (line in Coconut source)
 
-                return _coconut_tail_call_of(liftA2)(max, a, b)  #130 (line in Coconut source)
+                return _coconut_tail_call_of(liftA2)(max, a, b)  #147 (line in Coconut source)
 
-        if not _coconut_match_check_1:  # type: ignore  #131 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  # type: ignore  #131 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("a" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("b" in _coconut_match_kwargs)):  # type: ignore  #131 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("a")  # type: ignore  #131 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("b")  # type: ignore  #131 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut_match_temp_10  # type: ignore  #131 (line in Coconut source)
-                _coconut_match_set_name_b = _coconut_match_temp_11  # type: ignore  #131 (line in Coconut source)
-                if not _coconut_match_kwargs:  # type: ignore  #131 (line in Coconut source)
-                    _coconut_match_check_1 = True  # type: ignore  #131 (line in Coconut source)
-            if _coconut_match_check_1:  # type: ignore  #131 (line in Coconut source)
-                a = _coconut_match_set_name_a  # type: ignore  #131 (line in Coconut source)
-                b = _coconut_match_set_name_b  # type: ignore  #131 (line in Coconut source)
-                if (isinstance)(a, Maybe):  # type: ignore  #131 (line in Coconut source)
+        if not _coconut_match_check_1:  # type: ignore  #148 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  # type: ignore  #148 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("a" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("b" in _coconut_match_kwargs)):  # type: ignore  #148 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("a")  # type: ignore  #148 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("b")  # type: ignore  #148 (line in Coconut source)
+                _coconut_match_set_name_a = _coconut_match_temp_10  # type: ignore  #148 (line in Coconut source)
+                _coconut_match_set_name_b = _coconut_match_temp_11  # type: ignore  #148 (line in Coconut source)
+                if not _coconut_match_kwargs:  # type: ignore  #148 (line in Coconut source)
+                    _coconut_match_check_1 = True  # type: ignore  #148 (line in Coconut source)
+            if _coconut_match_check_1:  # type: ignore  #148 (line in Coconut source)
+                a = _coconut_match_set_name_a  # type: ignore  #148 (line in Coconut source)
+                b = _coconut_match_set_name_b  # type: ignore  #148 (line in Coconut source)
+                if (isinstance)(a, Maybe):  # type: ignore  #148 (line in Coconut source)
 
-                    return _coconut_tail_call_of(liftA2)(_op.add, a, b)  # type: ignore  #131 (line in Coconut source)
-                else:  # type: ignore  #131 (line in Coconut source)
-                    _coconut_match_check_1 = False  # type: ignore  #131 (line in Coconut source)
+                    return _coconut_tail_call_of(liftA2)(_op.add, a, b)  # type: ignore  #148 (line in Coconut source)
+                else:  # type: ignore  #148 (line in Coconut source)
+                    _coconut_match_check_1 = False  # type: ignore  #148 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #132 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #132 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("a" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("b" in _coconut_match_kwargs)):  #132 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("a")  #132 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("b")  #132 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut_match_temp_12  #132 (line in Coconut source)
-                _coconut_match_set_name_b = _coconut_match_temp_13  #132 (line in Coconut source)
-                if not _coconut_match_kwargs:  #132 (line in Coconut source)
-                    _coconut_match_check_1 = True  #132 (line in Coconut source)
-            if _coconut_match_check_1:  #132 (line in Coconut source)
-                a = _coconut_match_set_name_a  #132 (line in Coconut source)
-                b = _coconut_match_set_name_b  #132 (line in Coconut source)
+        if not _coconut_match_check_1:  #149 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #149 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("a" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("b" in _coconut_match_kwargs)):  #149 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("a")  #149 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("b")  #149 (line in Coconut source)
+                _coconut_match_set_name_a = _coconut_match_temp_12  #149 (line in Coconut source)
+                _coconut_match_set_name_b = _coconut_match_temp_13  #149 (line in Coconut source)
+                if not _coconut_match_kwargs:  #149 (line in Coconut source)
+                    _coconut_match_check_1 = True  #149 (line in Coconut source)
+            if _coconut_match_check_1:  #149 (line in Coconut source)
+                a = _coconut_match_set_name_a  #149 (line in Coconut source)
+                b = _coconut_match_set_name_b  #149 (line in Coconut source)
 
-                return a + b  #132 (line in Coconut source)
-
-
-
-
-
-        if _coconut_match_check_1 is False:  #127 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _combined:', _coconut_match_args, _coconut_match_kwargs)  #127 (line in Coconut source)
+                return a + b  #149 (line in Coconut source)
 
 
 
 
-threshold = 0.03  #137 (line in Coconut source)
+
+        if _coconut_match_check_1 is False:  #144 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _combined:', _coconut_match_args, _coconut_match_kwargs)  #144 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #140 (line in Coconut source)
 
-@do  #140 (line in Coconut source)
-async def runBenchmarkable(  #141 (line in Coconut source)
-    bm: Benchmarkable, iters: int, comb: _coconut.typing.Callable[[_coconut_typevar_A_0, _coconut_typevar_A_0], _coconut_typevar_A_0], func: _coconut.typing.Callable[[int, IO[T.Any]], IO[_coconut_typevar_A_0]]  #142 (line in Coconut source)
-    ) -> IO[_coconut_typevar_A_0]:  #143 (line in Coconut source)
+
+threshold = 0.03  #154 (line in Coconut source)
+
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #157 (line in Coconut source)
+
+@do  #157 (line in Coconut source)
+async def runBenchmarkable(  #158 (line in Coconut source)
+    bm: Benchmarkable,  #159 (line in Coconut source)
+    iters: int,  #160 (line in Coconut source)
+    comb: _coconut.typing.Callable[[_coconut_typevar_A_0, _coconut_typevar_A_0], _coconut_typevar_A_0],  #161 (line in Coconut source)
+    func: _coconut.typing.Callable[[int, IO[T.Any]], IO[_coconut_typevar_A_0]]  #162 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_0]:  #163 (line in Coconut source)
     """
     runBenchmarkable :: Benchmarkable -> Int64 -> (a -> a -> a) -> (Int64 -> IO () -> IO a) -> IO a
     -- gives func what does something a number of times, once its environment
     --  is there, and combines the results if each time needs its own
-    """  #148 (line in Coconut source)
-    size = 1 if bm.perRun else iters  #149 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    size = 1 if bm.perRun else iters  #169 (line in Coconut source)
 
-    @do  #151 (line in Coconut source)
-    async def work() -> IO[_coconut_typevar_A_0]:  #152 (line in Coconut source)
-        environment = await bm.allocEnv(size)  #153 (line in Coconut source)
-        await evaluate(rnf(environment))  #154 (line in Coconut source)
-        return (finally_)(func(size, bm.runRepeatedly(environment, size)), bm.cleanEnv(size, environment))  #155 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(work, None, lambda: {"IO": lambda: IO, "_coconut_typevar_A_0": lambda: _coconut_typevar_A_0})  #151 (line in Coconut source)
+    @do  #171 (line in Coconut source)
+    async def work() -> IO[_coconut_typevar_A_0]:  #172 (line in Coconut source)
+        environment = await bm.allocEnv(size)  #173 (line in Coconut source)
+        await evaluate(rnf(environment))  #174 (line in Coconut source)
+        return (finally_)(func(size, bm.runRepeatedly(environment, size)), bm.cleanEnv(  #175 (line in Coconut source)
+            size, environment))  #176 (line in Coconut source)
 
 
-    first = await work()  #157 (line in Coconut source)
-    return foldM(lambda so_far, _: fmap(_coconut_partial(comb, so_far), work()), first, range(iters - 1 if bm.perRun else 0))  #158 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(work, None, lambda: {"IO": lambda: IO, "_coconut_typevar_A_0": lambda: _coconut_typevar_A_0})  #171 (line in Coconut source)
+
+
+    first = await work()  #179 (line in Coconut source)
+    return foldM(  #180 (line in Coconut source)
+        lambda so_far, _: fmap(_coconut_partial(comb, so_far), work()),  #181 (line in Coconut source)
+        first,  #182 (line in Coconut source)
+        range(iters - 1 if bm.perRun else 0))  #183 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runBenchmarkable)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runBenchmarkable)  #157 (line in Coconut source)
 
 
-@_coconut_tco  #161 (line in Coconut source)
-def runBenchmarkable_(bm: Benchmarkable, iters: int) -> IO[Unit]:  #161 (line in Coconut source)
+@_coconut_tco  #187 (line in Coconut source)
+def runBenchmarkable_(bm: Benchmarkable, iters: int) -> IO[Unit]:  #187 (line in Coconut source)
     """
     runBenchmarkable_ :: Benchmarkable -> Int64 -> IO ()
-    """  #164 (line in Coconut source)
-    return _coconut_tail_call_of(runBenchmarkable)(bm, iters, lambda _x, _y: (), lambda _, act: fmap(const(()), act))  #165 (line in Coconut source)
+    """  #190 (line in Coconut source)
+    return _coconut_tail_call_of(runBenchmarkable)(bm, iters, lambda _x, _y: (), lambda _, act: fmap(const(()), act))  #191 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runBenchmarkable_)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runBenchmarkable_)  #187 (line in Coconut source)
 
 
-@do  #168 (line in Coconut source)
-async def runBenchmark(bm: Benchmarkable, time_limit: float) -> IO[(_coconut.typing.Tuple[Vector[Measured], float])]:  #169 (line in Coconut source)
+@do  #194 (line in Coconut source)
+async def runBenchmark(bm: Benchmarkable, time_limit: float) -> IO[(_coconut.typing.Tuple[Vector[Measured], float])]:  #195 (line in Coconut source)
     """
     runBenchmark :: Benchmarkable -> Double -> IO (Vector Measured, Double)
     -- does something once, twice, and so on, more and more times, until there
     --  are enough measurements and it has taken long enough
-    """  #174 (line in Coconut source)
-    await runBenchmarkable_(bm, 1)  #175 (line in Coconut source)
-    await performGC  #176 (line in Coconut source)
-    start = await getTime  #177 (line in Coconut source)
+    """  #200 (line in Coconut source)
+    await runBenchmarkable_(bm, 1)  #201 (line in Coconut source)
+    await performGC  #202 (line in Coconut source)
+    start = await getTime  #203 (line in Coconut source)
 
-    @do  #179 (line in Coconut source)
-    async def loop(size: float, over: float, so_far: _coconut.typing.Sequence[Measured]) -> IO[(_coconut.typing.Tuple[Vector[Measured], float])]:  #180 (line in Coconut source)
-        m, end = await measure(bm, int(size))  #181 (line in Coconut source)
-        now_over = over + max(0.0, m.measTime - threshold)  #182 (line in Coconut source)
-        if end - start >= time_limit and now_over > threshold * 10 and len(so_far) >= 4:  #183 (line in Coconut source)
-            return pure((fromList(so_far), end - start))  #184 (line in Coconut source)
-        return loop(_next_size(size), now_over, (*so_far, m))  #185 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(loop, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Measured": lambda: Measured, "IO": lambda: IO, "Vector": lambda: Vector})  #179 (line in Coconut source)
+    @do  #205 (line in Coconut source)
+    async def loop(size: float, over: float, so_far: _coconut.typing.Sequence[Measured]) -> IO[(_coconut.typing.Tuple[Vector[Measured], float])]:  #206 (line in Coconut source)
+        m, end = await measure(bm, int(size))  #207 (line in Coconut source)
+        now_over = over + max(0.0, m.measTime - threshold)  #208 (line in Coconut source)
+        if end - start >= time_limit and now_over > threshold * 10 and len(so_far) >= 4:  #209 (line in Coconut source)
+            return pure((fromList(so_far), end - start))  #210 (line in Coconut source)
+        return loop(_next_size(size), now_over, (*so_far, m))  #211 (line in Coconut source)
 
 
-    return loop(1.0, 0.0, ())  #187 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(loop, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "Measured": lambda: Measured, "IO": lambda: IO, "Vector": lambda: Vector})  #205 (line in Coconut source)
+
+
+    return loop(1.0, 0.0, ())  #213 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runBenchmark)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runBenchmark)  #194 (line in Coconut source)
 
 
-@_coconut_tco  #190 (line in Coconut source)
-def _next_size(size: float) -> float:  #190 (line in Coconut source)
-    """5% more iterations, or however many are at least one more."""  #191 (line in Coconut source)
-    while True:  #190 (line in Coconut source)
-        _coconut_where_larger_0 = size * 1.05  #193 (line in Coconut source)
+@_coconut_tco  #216 (line in Coconut source)
+def _next_size(size: float) -> float:  #216 (line in Coconut source)
+    """5% more iterations, or however many are at least one more."""  #217 (line in Coconut source)
+    while True:  #216 (line in Coconut source)
+        _coconut_where_larger_0 = size * 1.05  #219 (line in Coconut source)
 
 
-        if int(_coconut_where_larger_0) > int(size):  #192 (line in Coconut source)
-            return _coconut_where_larger_0  #192 (line in Coconut source)
-        try:  #192 (line in Coconut source)
-            _coconut_tre_check_0 = _next_size is _coconut_recursive_func_0  #192 (line in Coconut source)
-        except _coconut.NameError:  #192 (line in Coconut source)
-            _coconut_tre_check_0 = False  #192 (line in Coconut source)
-        if _coconut_tre_check_0:  #192 (line in Coconut source)
-            (size,) = (_coconut_where_larger_0,)  #192 (line in Coconut source)
-            continue  #192 (line in Coconut source)
-        else:  #192 (line in Coconut source)
-            return _coconut_tail_call_of(_next_size)(_coconut_where_larger_0)  #192 (line in Coconut source)
-        return None  #190 (line in Coconut source)
+        if int(_coconut_where_larger_0) > int(size):  #218 (line in Coconut source)
+            return _coconut_where_larger_0  #218 (line in Coconut source)
+        try:  #218 (line in Coconut source)
+            _coconut_tre_check_0 = _next_size is _coconut_recursive_func_0  #218 (line in Coconut source)
+        except _coconut.NameError:  #218 (line in Coconut source)
+            _coconut_tre_check_0 = False  #218 (line in Coconut source)
+        if _coconut_tre_check_0:  #218 (line in Coconut source)
+            (size,) = (_coconut_where_larger_0,)  #218 (line in Coconut source)
+            continue  #218 (line in Coconut source)
+        else:  #218 (line in Coconut source)
+            return _coconut_tail_call_of(_next_size)(_coconut_where_larger_0)  #218 (line in Coconut source)
+        return None  #216 (line in Coconut source)
 
-_coconut_recursive_func_0 = _next_size  #190 (line in Coconut source)
+_coconut_recursive_func_0 = _next_size  #216 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_size)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_size)  #216 (line in Coconut source)
 
 
-__all__ = [  #196 (line in Coconut source)
-    "initializeTime",  #197 (line in Coconut source)
-    "getTime",  #198 (line in Coconut source)
-    "getCPUTime",  #199 (line in Coconut source)
-    "secs",  #200 (line in Coconut source)
-    "measure",  #201 (line in Coconut source)
-    "threshold",  #202 (line in Coconut source)
-    "runBenchmarkable",  #203 (line in Coconut source)
-    "runBenchmarkable_",  #204 (line in Coconut source)
-    "runBenchmark"]  #205 (line in Coconut source)
+__all__ = [  #222 (line in Coconut source)
+    "initializeTime",  #223 (line in Coconut source)
+    "getTime",  #224 (line in Coconut source)
+    "getCPUTime",  #225 (line in Coconut source)
+    "secs",  #226 (line in Coconut source)
+    "measure",  #227 (line in Coconut source)
+    "threshold",  #228 (line in Coconut source)
+    "runBenchmarkable",  #229 (line in Coconut source)
+    "runBenchmarkable_",  #230 (line in Coconut source)
+    "runBenchmark"]  #231 (line in Coconut source)

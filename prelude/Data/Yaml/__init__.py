@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x909b924b
+# __coconut_hash__ = 0x8e7d261b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Yaml/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -45,7 +45,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -210,7 +210,7 @@ class EncodeOptions(_coconut.typing.NamedTuple("EncodeOptions", [("encodeOptions
     """
     data EncodeOptions
     -- how to write a value: make them from defaultEncodeOptions with setStringStyle and setFormat
-    """  #121 (line in Coconut source)
+    """  #124 (line in Coconut source)
 
 
 #: defaultEncodeOptions :: EncodeOptions
@@ -237,458 +237,474 @@ class EncodeOptions(_coconut.typing.NamedTuple("EncodeOptions", [("encodeOptions
         __reduce__ = _coconut_data_reduce  #117 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('encodeOptionsStringStyle', 'encodeOptionsFormat'))  #117 (line in Coconut source)
 
-defaultEncodeOptions: EncodeOptions = EncodeOptions(defaultStringStyle, defaultFormatOptions)  #125 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #125 (line in Coconut source)
+defaultEncodeOptions: EncodeOptions = EncodeOptions(  #128 (line in Coconut source)
+    defaultStringStyle, defaultFormatOptions)  #129 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #128 (line in Coconut source)
 
 
-@_coconut_tco  #128 (line in Coconut source)
-def setStringStyle(style: StringStyle, options: EncodeOptions) -> EncodeOptions:  #128 (line in Coconut source)
+@_coconut_tco  #133 (line in Coconut source)
+def setStringStyle(style: StringStyle, options: EncodeOptions) -> EncodeOptions:  #133 (line in Coconut source)
     """
     setStringStyle :: (Text -> (Tag, Style)) -> EncodeOptions -> EncodeOptions
     -- how to write each string. One that isSpecialString is true for needs
     --  quotes, or it won't be a string when it's decoded.
-    """  #133 (line in Coconut source)
-    return _coconut_tail_call_of(options._replace)(encodeOptionsStringStyle=style)  #134 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return _coconut_tail_call_of(options._replace)(encodeOptionsStringStyle=style)  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setStringStyle)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setStringStyle)  #133 (line in Coconut source)
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def setFormat(layout: FormatOptions, options: EncodeOptions) -> EncodeOptions:  #137 (line in Coconut source)
+@_coconut_tco  #142 (line in Coconut source)
+def setFormat(layout: FormatOptions, options: EncodeOptions) -> EncodeOptions:  #142 (line in Coconut source)
     """
     setFormat :: FormatOptions -> EncodeOptions -> EncodeOptions
-    """  #140 (line in Coconut source)
-    return _coconut_tail_call_of(options._replace)(encodeOptionsFormat=layout)  #141 (line in Coconut source)
+    """  #145 (line in Coconut source)
+    return _coconut_tail_call_of(options._replace)(encodeOptionsFormat=layout)  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setFormat)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setFormat)  #142 (line in Coconut source)
 
 
-@_coconut_tco  #144 (line in Coconut source)
-def encodeWith(options: EncodeOptions, x: T.Any) -> bytes:  #144 (line in Coconut source)
+@_coconut_tco  #149 (line in Coconut source)
+def encodeWith(options: EncodeOptions, x: T.Any) -> bytes:  #149 (line in Coconut source)
     """
     encodeWith :: ToJSON a => EncodeOptions -> a -> ByteString
-    """  #147 (line in Coconut source)
-    return _coconut_tail_call_of(emit(options.encodeOptionsFormat, objToStream(options.encodeOptionsStringStyle, x)).encode)()  #148 (line in Coconut source)
+    """  #152 (line in Coconut source)
+    return _coconut_tail_call_of(emit(  #153 (line in Coconut source)
+        options.encodeOptionsFormat, objToStream(options.encodeOptionsStringStyle, x)  #154 (line in Coconut source)
+        ).encode)()  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeWith)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeWith)  #149 (line in Coconut source)
 
 
-@_coconut_tco  #151 (line in Coconut source)
-def encode(x: T.Any) -> bytes:  #151 (line in Coconut source)
+@_coconut_tco  #158 (line in Coconut source)
+def encode(x: T.Any) -> bytes:  #158 (line in Coconut source)
     """
     encode :: ToJSON a => a -> ByteString
     -- encode({"xs": [1, 2]}) == b"xs:\\n- 1\\n- 2\\n"
-    """  #155 (line in Coconut source)
-    return _coconut_tail_call_of(encodeWith)(defaultEncodeOptions, x)  #156 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encode)  #151 (line in Coconut source)
-
-
-@_coconut_tco  #159 (line in Coconut source)
-def encodeFileWith(options: EncodeOptions, path: str, x: T.Any) -> IO[Unit]:  #159 (line in Coconut source)
-    """
-    encodeFileWith :: ToJSON a => EncodeOptions -> FilePath -> a -> IO ()
     """  #162 (line in Coconut source)
-    return _coconut_tail_call_of(_write_file)(path, encodeWith(options, x))  #163 (line in Coconut source)
+    return _coconut_tail_call_of(encodeWith)(defaultEncodeOptions, x)  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeFileWith)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encode)  #158 (line in Coconut source)
 
 
 @_coconut_tco  #166 (line in Coconut source)
-def encodeFile(path: str, x: T.Any) -> IO[Unit]:  #166 (line in Coconut source)
+def encodeFileWith(options: EncodeOptions, path: str, x: T.Any) -> IO[Unit]:  #166 (line in Coconut source)
+    """
+    encodeFileWith :: ToJSON a => EncodeOptions -> FilePath -> a -> IO ()
+    """  #169 (line in Coconut source)
+    return _coconut_tail_call_of(_write_file)(path, encodeWith(options, x))  #170 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeFileWith)  #166 (line in Coconut source)
+
+
+@_coconut_tco  #173 (line in Coconut source)
+def encodeFile(path: str, x: T.Any) -> IO[Unit]:  #173 (line in Coconut source)
     """
     encodeFile :: ToJSON a => FilePath -> a -> IO ()
-    """  #169 (line in Coconut source)
-    return _coconut_tail_call_of(encodeFileWith)(defaultEncodeOptions, path, x)  #170 (line in Coconut source)
+    """  #176 (line in Coconut source)
+    return _coconut_tail_call_of(encodeFileWith)(defaultEncodeOptions, path, x)  #177 (line in Coconut source)
 
 
 # Decoding:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeFile)  #166 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeFile)  #173 (line in Coconut source)
 
 
-def _without_warnings(result: _Result[T.Any]) -> Either[ParseException, T.Any]:  #176 (line in Coconut source)
-    return (fmap)(_coconut.operator.itemgetter((1)), result)  #176 (line in Coconut source)
+def _without_warnings(  #183 (line in Coconut source)
+    result: _Result[T.Any]  #184 (line in Coconut source)
+    ) -> Either[ParseException, T.Any]:  #185 (line in Coconut source)
+    return (fmap)(_coconut.operator.itemgetter((1)), result)  #185 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without_warnings)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without_warnings)  #183 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #179 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #188 (line in Coconut source)
 
-@_coconut_tco  #179 (line in Coconut source)
-def decodeEither_(tp: TypeForm[_coconut_typevar_A_0], document: _coconut.typing.Union[bytes, str]) -> Either[ParseException, _coconut_typevar_A_0]:  #179 (line in Coconut source)
+@_coconut_tco  #188 (line in Coconut source)
+def decodeEither_(  #188 (line in Coconut source)
+    tp: TypeForm[_coconut_typevar_A_0],  #189 (line in Coconut source)
+    document: _coconut.typing.Union[bytes, str]  #190 (line in Coconut source)
+    ) -> Either[ParseException, _coconut_typevar_A_0]:  #191 (line in Coconut source)
     """
     decodeEither' :: FromJSON a => ByteString -> Either ParseException a
-    """  #182 (line in Coconut source)
-    return _coconut_tail_call_of((_without_warnings))(  #183 (line in Coconut source)
-        (_flattened)(  #185 (line in Coconut source)
-        _decode_one(tp, _events_of(document))))  #184 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeEither_)  #179 (line in Coconut source)
-
-
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #190 (line in Coconut source)
-
-@_coconut_tco  #190 (line in Coconut source)
-def decodeAllEither_(tp: TypeForm[_coconut_typevar_A_1], document: _coconut.typing.Union[bytes, str]) -> Either[ParseException, T.List[_coconut_typevar_A_1]]:  #190 (line in Coconut source)
-    """
-    decodeAllEither' :: FromJSON a => ByteString -> Either ParseException [a]
-    -- every document in a stream of them, with --- between them
     """  #194 (line in Coconut source)
     return _coconut_tail_call_of((_without_warnings))(  #195 (line in Coconut source)
         (_flattened)(  #197 (line in Coconut source)
-        _decode_all(tp, _events_of(document))))  #196 (line in Coconut source)
+        _decode_one(tp, _events_of(document))))  #196 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeAllEither_)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeEither_)  #188 (line in Coconut source)
 
 
-def _events_of(document: _coconut.typing.Union[bytes, str]) -> _coconut.typing.Iterable[T.Any]:  #202 (line in Coconut source)
-    """A document's events, where even a problem with its first character waits until they're asked for."""  #203 (line in Coconut source)
-    yield from _events(document)  #204 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #202 (line in Coconut source)
+
+@_coconut_tco  #202 (line in Coconut source)
+def decodeAllEither_(  #202 (line in Coconut source)
+    tp: TypeForm[_coconut_typevar_A_1],  #203 (line in Coconut source)
+    document: _coconut.typing.Union[bytes, str]  #204 (line in Coconut source)
+    ) -> Either[ParseException, T.List[_coconut_typevar_A_1]]:  #205 (line in Coconut source)
+    """
+    decodeAllEither' :: FromJSON a => ByteString -> Either ParseException [a]
+    -- every document in a stream of them, with --- between them
+    """  #209 (line in Coconut source)
+    return _coconut_tail_call_of((_without_warnings))(  #210 (line in Coconut source)
+        (_flattened)(  #212 (line in Coconut source)
+        _decode_all(tp, _events_of(document))))  #211 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeAllEither_)  #202 (line in Coconut source)
+
+
+def _events_of(document: _coconut.typing.Union[bytes, str]) -> _coconut.typing.Iterable[T.Any]:  #217 (line in Coconut source)
+    """A document's events, where even a problem with its first character waits until they're asked for."""  #218 (line in Coconut source)
+    yield from _events(document)  #219 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_events_of)  #202 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_events_of)  #217 (line in Coconut source)
 
 
-@_coconut_tco  #207 (line in Coconut source)
-def _throwing(result: Either[ParseException, T.Any]) -> T.Any:  #207 (line in Coconut source)
-    if (isinstance)(result, Left):  #208 (line in Coconut source)
-        return _coconut_tail_call_of(throwM)(result.x)  #208 (line in Coconut source)
-    return _coconut_tail_call_of(pure)(result.x)  #208 (line in Coconut source)
+@_coconut_tco  #222 (line in Coconut source)
+def _throwing(result: Either[ParseException, T.Any]) -> T.Any:  #222 (line in Coconut source)
+    if (isinstance)(result, Left):  #223 (line in Coconut source)
+        return _coconut_tail_call_of(throwM)(result.x)  #223 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(result.x)  #223 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throwing)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throwing)  #222 (line in Coconut source)
 
 
-@_coconut_tco  #212 (line in Coconut source)
-def decodeThrow(tp: T.Any, document: _coconut.typing.Union[bytes, str]) -> T.Any:  #212 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
+def decodeThrow(tp: T.Any, document: _coconut.typing.Union[bytes, str]) -> T.Any:  #227 (line in Coconut source)
     """
     decodeThrow :: (MonadThrow m, FromJSON a) => ByteString -> m a
-    """  #215 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(decodeEither_(tp, document))  #216 (line in Coconut source)
+    """  #230 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(decodeEither_(tp, document))  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeThrow)  #212 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeThrow)  #227 (line in Coconut source)
 
 
-@_coconut_tco  #219 (line in Coconut source)
-def decodeAllThrow(tp: T.Any, document: _coconut.typing.Union[bytes, str]) -> T.Any:  #219 (line in Coconut source)
+@_coconut_tco  #234 (line in Coconut source)
+def decodeAllThrow(tp: T.Any, document: _coconut.typing.Union[bytes, str]) -> T.Any:  #234 (line in Coconut source)
     """
     decodeAllThrow :: (MonadThrow m, FromJSON a) => ByteString -> m [a]
-    """  #222 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(decodeAllEither_(tp, document))  #223 (line in Coconut source)
+    """  #237 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(decodeAllEither_(tp, document))  #238 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeAllThrow)  #219 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeAllThrow)  #234 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #226 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #241 (line in Coconut source)
 
-@_coconut_tco  #226 (line in Coconut source)
-def decodeFileWithWarnings(tp: TypeForm[_coconut_typevar_A_2], path: str) -> IO[_Result[_coconut_typevar_A_2]]:  #226 (line in Coconut source)
+@_coconut_tco  #241 (line in Coconut source)
+def decodeFileWithWarnings(tp: TypeForm[_coconut_typevar_A_2], path: str) -> IO[_Result[_coconut_typevar_A_2]]:  #241 (line in Coconut source)
     """
     decodeFileWithWarnings :: FromJSON a => FilePath -> IO (Either ParseException ([Warning], a))
     -- the warnings are the keys that a mapping has more than once
-    """  #230 (line in Coconut source)
-    return _coconut_tail_call_of(decodeHelper_)(tp, _file_events(path))  #231 (line in Coconut source)
+    """  #245 (line in Coconut source)
+    return _coconut_tail_call_of(decodeHelper_)(tp, _file_events(path))  #246 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileWithWarnings)  #226 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileWithWarnings)  #241 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #234 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #249 (line in Coconut source)
 
-@_coconut_tco  #234 (line in Coconut source)
-def decodeAllFileWithWarnings(tp: TypeForm[_coconut_typevar_A_3], path: str) -> IO[_Result[_coconut_typevar_A_3]]:  #234 (line in Coconut source)
+@_coconut_tco  #249 (line in Coconut source)
+def decodeAllFileWithWarnings(tp: TypeForm[_coconut_typevar_A_3], path: str) -> IO[_Result[_coconut_typevar_A_3]]:  #249 (line in Coconut source)
     """
     decodeAllFileWithWarnings :: FromJSON a => FilePath -> IO (Either ParseException ([Warning], [a]))
-    """  #237 (line in Coconut source)
-    return _coconut_tail_call_of(decodeAllHelper_)(tp, _file_events(path))  #238 (line in Coconut source)
+    """  #252 (line in Coconut source)
+    return _coconut_tail_call_of(decodeAllHelper_)(tp, _file_events(path))  #253 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeAllFileWithWarnings)  #234 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeAllFileWithWarnings)  #249 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #241 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #256 (line in Coconut source)
 
-def decodeFileEither(tp: TypeForm[_coconut_typevar_A_4], path: str) -> IO[Either[ParseException, _coconut_typevar_A_4]]:  #241 (line in Coconut source)
+def decodeFileEither(tp: TypeForm[_coconut_typevar_A_4], path: str) -> IO[Either[ParseException, _coconut_typevar_A_4]]:  #256 (line in Coconut source)
     """
     decodeFileEither :: FromJSON a => FilePath -> IO (Either ParseException a)
-    """  #244 (line in Coconut source)
-    return (fmap)(_without_warnings, decodeFileWithWarnings(tp, path))  #245 (line in Coconut source)
+    """  #259 (line in Coconut source)
+    return (fmap)(_without_warnings, decodeFileWithWarnings(tp, path))  #260 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileEither)  #241 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileEither)  #256 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #248 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #263 (line in Coconut source)
 
-def decodeAllFileEither(tp: TypeForm[_coconut_typevar_A_5], path: str) -> IO[Either[ParseException, T.List[_coconut_typevar_A_5]]]:  #248 (line in Coconut source)
+def decodeAllFileEither(  #263 (line in Coconut source)
+    tp: TypeForm[_coconut_typevar_A_5],  #264 (line in Coconut source)
+    path: str  #265 (line in Coconut source)
+    ) -> IO[Either[ParseException, T.List[_coconut_typevar_A_5]]]:  #266 (line in Coconut source)
     """
     decodeAllFileEither :: FromJSON a => FilePath -> IO (Either ParseException [a])
-    """  #251 (line in Coconut source)
-    return (fmap)(_without_warnings, decodeAllFileWithWarnings(tp, path))  #252 (line in Coconut source)
+    """  #269 (line in Coconut source)
+    return (fmap)(_without_warnings, decodeAllFileWithWarnings(tp, path))  #270 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeAllFileEither)  #248 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeAllFileEither)  #263 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #255 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #273 (line in Coconut source)
 
-@_coconut_tco  #255 (line in Coconut source)
-def decodeFileThrow(tp: TypeForm[_coconut_typevar_A_6], path: str) -> IO[_coconut_typevar_A_6]:  #255 (line in Coconut source)
+@_coconut_tco  #273 (line in Coconut source)
+def decodeFileThrow(tp: TypeForm[_coconut_typevar_A_6], path: str) -> IO[_coconut_typevar_A_6]:  #273 (line in Coconut source)
     """
     decodeFileThrow :: (MonadIO m, FromJSON a) => FilePath -> m a
-    """  #258 (line in Coconut source)
-    return _coconut_tail_call_of(decodeFileEither(tp, path).__bind__)(_thrown)  #259 (line in Coconut source)
+    """  #276 (line in Coconut source)
+    return _coconut_tail_call_of(decodeFileEither(tp, path).__bind__)(_thrown)  #277 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileThrow)  #255 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileThrow)  #273 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #262 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #280 (line in Coconut source)
 
-@_coconut_tco  #262 (line in Coconut source)
-def decodeAllFileThrow(tp: TypeForm[_coconut_typevar_A_7], path: str) -> IO[T.List[_coconut_typevar_A_7]]:  #262 (line in Coconut source)
+@_coconut_tco  #280 (line in Coconut source)
+def decodeAllFileThrow(tp: TypeForm[_coconut_typevar_A_7], path: str) -> IO[T.List[_coconut_typevar_A_7]]:  #280 (line in Coconut source)
     """
     decodeAllFileThrow :: (MonadIO m, FromJSON a) => FilePath -> m [a]
-    """  #265 (line in Coconut source)
-    return _coconut_tail_call_of(decodeAllFileEither(tp, path).__bind__)(_thrown)  #266 (line in Coconut source)
+    """  #283 (line in Coconut source)
+    return _coconut_tail_call_of(decodeAllFileEither(tp, path).__bind__)(_thrown)  #284 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeAllFileThrow)  #262 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeAllFileThrow)  #280 (line in Coconut source)
 
 
-@_coconut_tco  #269 (line in Coconut source)
-def _thrown(result: Either[ParseException, T.Any]) -> IO[T.Any]:  #269 (line in Coconut source)
-    if (isinstance)(result, Left):  #270 (line in Coconut source)
-        return _coconut_tail_call_of(throwIO)(result.x)  #270 (line in Coconut source)
-    return _coconut_tail_call_of(IO.__pure__)(result.x)  #270 (line in Coconut source)
+@_coconut_tco  #287 (line in Coconut source)
+def _thrown(result: Either[ParseException, T.Any]) -> IO[T.Any]:  #287 (line in Coconut source)
+    if (isinstance)(result, Left):  #288 (line in Coconut source)
+        return _coconut_tail_call_of(throwIO)(result.x)  #288 (line in Coconut source)
+    return _coconut_tail_call_of(IO.__pure__)(result.x)  #288 (line in Coconut source)
 
 
 # Deprecated in Haskell:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_thrown)  #269 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_thrown)  #287 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #276 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #294 (line in Coconut source)
 
-@_coconut_tco  #276 (line in Coconut source)
-def decode(tp: TypeForm[_coconut_typevar_A_8], document: _coconut.typing.Union[bytes, str]) -> Maybe[_coconut_typevar_A_8]:  #276 (line in Coconut source)
+@_coconut_tco  #294 (line in Coconut source)
+def decode(tp: TypeForm[_coconut_typevar_A_8], document: _coconut.typing.Union[bytes, str]) -> Maybe[_coconut_typevar_A_8]:  #294 (line in Coconut source)
     """
     decode :: FromJSON a => ByteString -> Maybe a
     -- decodeEither_ also says what's wrong
-    """  #280 (line in Coconut source)
-    return _coconut_tail_call_of((_found))(decodeEither_(tp, document))  #281 (line in Coconut source)
+    """  #298 (line in Coconut source)
+    return _coconut_tail_call_of((_found))(decodeEither_(tp, document))  #299 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #276 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #294 (line in Coconut source)
 
 
-@_coconut_tco  #284 (line in Coconut source)
-def _found(result: Either[ParseException, T.Any]) -> Maybe[T.Any]:  #284 (line in Coconut source)
-    if (isinstance)(result, Right):  #285 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(result.x)  #285 (line in Coconut source)
-    return nothing  #285 (line in Coconut source)
+@_coconut_tco  #302 (line in Coconut source)
+def _found(result: Either[ParseException, T.Any]) -> Maybe[T.Any]:  #302 (line in Coconut source)
+    if (isinstance)(result, Right):  #303 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(result.x)  #303 (line in Coconut source)
+    return nothing  #303 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_found)  #284 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_found)  #302 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #289 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #307 (line in Coconut source)
 
-@_coconut_tco  #289 (line in Coconut source)
-def decodeEither(tp: TypeForm[_coconut_typevar_A_9], document: _coconut.typing.Union[bytes, str]) -> Either[str, _coconut_typevar_A_9]:  #289 (line in Coconut source)
+@_coconut_tco  #307 (line in Coconut source)
+def decodeEither(tp: TypeForm[_coconut_typevar_A_9], document: _coconut.typing.Union[bytes, str]) -> Either[str, _coconut_typevar_A_9]:  #307 (line in Coconut source)
     """
     decodeEither :: FromJSON a => ByteString -> Either String a
     -- decodeEither_ with the exception as a string
-    """  #293 (line in Coconut source)
-    return _coconut_tail_call_of((_described))(decodeEither_(tp, document))  #294 (line in Coconut source)
+    """  #311 (line in Coconut source)
+    return _coconut_tail_call_of((_described))(decodeEither_(tp, document))  #312 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeEither)  #289 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeEither)  #307 (line in Coconut source)
 
 
-@_coconut_tco  #297 (line in Coconut source)
-def _described(result: Either[ParseException, T.Any]) -> Either[str, T.Any]:  #297 (line in Coconut source)
-    if (isinstance)(result, Left):  #298 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(str(result.x))  #298 (line in Coconut source)
-    return _coconut_tail_call_of(Right)(result.x)  #298 (line in Coconut source)
+@_coconut_tco  #315 (line in Coconut source)
+def _described(result: Either[ParseException, T.Any]) -> Either[str, T.Any]:  #315 (line in Coconut source)
+    if (isinstance)(result, Left):  #316 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(str(result.x))  #316 (line in Coconut source)
+    return _coconut_tail_call_of(Right)(result.x)  #316 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #297 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #315 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #301 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #319 (line in Coconut source)
 
-@_coconut_tco  #301 (line in Coconut source)
-def decodeFile(tp: TypeForm[_coconut_typevar_A_10], path: str) -> IO[Maybe[_coconut_typevar_A_10]]:  #301 (line in Coconut source)
+@_coconut_tco  #319 (line in Coconut source)
+def decodeFile(tp: TypeForm[_coconut_typevar_A_10], path: str) -> IO[Maybe[_coconut_typevar_A_10]]:  #319 (line in Coconut source)
     """
     decodeFile :: FromJSON a => FilePath -> IO (Maybe a)
     -- Nothing for YAML of the wrong type, and an exception for something that isn't YAML
-    """  #305 (line in Coconut source)
-    return _coconut_tail_call_of(decodeHelper(tp, _file_events(path)).__bind__)(_file_found)  #306 (line in Coconut source)
+    """  #323 (line in Coconut source)
+    return _coconut_tail_call_of(decodeHelper(tp, _file_events(path)).__bind__)(_file_found)  #324 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFile)  #301 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFile)  #319 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #309 (line in Coconut source)
-    @_coconut_tco  #309 (line in Coconut source)
-    def _file_found(result: _Result[Either]) -> IO[Maybe[T.Any]]:  #309 (line in Coconut source)
+if TYPE_CHECKING:  #327 (line in Coconut source)
+    @_coconut_tco  #327 (line in Coconut source)
+    def _file_found(result: _Result[Either]) -> IO[Maybe[T.Any]]:  #327 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #309 (line in Coconut source)
-            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #309 (line in Coconut source)
-                pass  #309 (line in Coconut source)
-            elif _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #309 (line in Coconut source)
-                _coconut.match_unhandled(result)  #309 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Right)(result)[0]  #309 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #309 (line in Coconut source)
-                    pass  #309 (line in Coconut source)
-                else:  #309 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #309 (line in Coconut source)
-            else:  #309 (line in Coconut source)
-                _coconut.match_must_be_total(result)  #309 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #311 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #312 (line in Coconut source)
-        if _coconut.isinstance(result, Left):  #311 (line in Coconut source)
-            err = _coconut.fields_of(Left)(result)[0]  #311 (line in Coconut source)
-            return throwIO(err)  #311 (line in Coconut source)
-        if _coconut.isinstance(result, Right) and _coconut.bool():  #312 (line in Coconut source)
-            _coconut_case_item_0 = _coconut.fields_of(Right)(result)[0]  #312 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #312 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_0) == 2  #312 (line in Coconut source)
-            parsed = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #312 (line in Coconut source)
-            return IO.__pure__(Just(parsed.x) if (isinstance)(parsed, Right) else nothing)  #312 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #309 (line in Coconut source)
-else:  #309 (line in Coconut source)
-    @_coconut_tco  #309 (line in Coconut source)
-    @_coconut_match_params('1 result', {"result": '_Result[Either]', "return": 'IO[Maybe[T.Any]]'})  #310 (line in Coconut source)
-    def _file_found(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #309 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #309 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #309 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #309 (line in Coconut source)
-        if not _coconut_match_check_0:  #311 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #311 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #311 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Left):  #311 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #311 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #311 (line in Coconut source)
-                        _coconut_match_set_name_err = _coconut_match_temp_1[0]  #311 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #311 (line in Coconut source)
-                            _coconut_match_check_0 = True  #311 (line in Coconut source)
-            if _coconut_match_check_0:  #311 (line in Coconut source)
-                err = _coconut_match_set_name_err  #311 (line in Coconut source)
-
-                return _coconut_tail_call_of(throwIO)(err)  #311 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #312 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #312 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #312 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Right):  #312 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #312 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #312 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_temp_3[0]  #312 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 2):  #312 (line in Coconut source)
-                            _coconut_match_set_name_parsed = _coconut_match_temp_4[1]  #312 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #312 (line in Coconut source)
-                                _coconut_match_check_0 = True  #312 (line in Coconut source)
-            if _coconut_match_check_0:  #312 (line in Coconut source)
-                parsed = _coconut_match_set_name_parsed  #312 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #312 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _file_found:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #312 (line in Coconut source)
-
-                return _coconut_tail_call_of(IO.__pure__)(Just(parsed.x) if (isinstance)(parsed, Right) else nothing)  #312 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #327 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #327 (line in Coconut source)
+                pass  #327 (line in Coconut source)
+            elif _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #327 (line in Coconut source)
+                _coconut.match_unhandled(result)  #327 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Right)(result)[0]  #327 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #327 (line in Coconut source)
+                    pass  #327 (line in Coconut source)
+                else:  #327 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #327 (line in Coconut source)
+            else:  #327 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #327 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #329 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #330 (line in Coconut source)
+        if _coconut.isinstance(result, Left):  #329 (line in Coconut source)
+            err = _coconut.fields_of(Left)(result)[0]  #329 (line in Coconut source)
+            return throwIO(err)  #329 (line in Coconut source)
+        if _coconut.isinstance(result, Right) and _coconut.bool():  #330 (line in Coconut source)
+            _coconut_case_item_0 = _coconut.fields_of(Right)(result)[0]  #330 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #330 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_0) == 2  #330 (line in Coconut source)
+            parsed = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #330 (line in Coconut source)
+            return IO.__pure__(  #330 (line in Coconut source)
+                Just(parsed.x) if (isinstance)(parsed, Right) else nothing)  #331 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #327 (line in Coconut source)
+else:  #327 (line in Coconut source)
+    @_coconut_tco  #327 (line in Coconut source)
+    @_coconut_match_params('1 result', {"result": '_Result[Either]', "return": 'IO[Maybe[T.Any]]'})  #328 (line in Coconut source)
+    def _file_found(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #327 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #309 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _file_found:', _coconut_match_args, _coconut_match_kwargs)  #309 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #327 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #327 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #327 (line in Coconut source)
+        if not _coconut_match_check_0:  #329 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #329 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #329 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Left):  #329 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #329 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #329 (line in Coconut source)
+                        _coconut_match_set_name_err = _coconut_match_temp_1[0]  #329 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #329 (line in Coconut source)
+                            _coconut_match_check_0 = True  #329 (line in Coconut source)
+            if _coconut_match_check_0:  #329 (line in Coconut source)
+                err = _coconut_match_set_name_err  #329 (line in Coconut source)
+
+                return _coconut_tail_call_of(throwIO)(err)  #329 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #330 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #330 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #330 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Right):  #330 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #330 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #330 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_temp_3[0]  #330 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 2):  #330 (line in Coconut source)
+                            _coconut_match_set_name_parsed = _coconut_match_temp_4[1]  #330 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #330 (line in Coconut source)
+                                _coconut_match_check_0 = True  #330 (line in Coconut source)
+            if _coconut_match_check_0:  #330 (line in Coconut source)
+                parsed = _coconut_match_set_name_parsed  #330 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #330 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _file_found:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #330 (line in Coconut source)
+
+                return _coconut_tail_call_of(IO.__pure__)(  #330 (line in Coconut source)
+                    Just(parsed.x) if (isinstance)(parsed, Right) else nothing)  #331 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #327 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _file_found:', _coconut_match_args, _coconut_match_kwargs)  #327 (line in Coconut source)
 
-__all__ = [  #315 (line in Coconut source)
-    "encode",  #316 (line in Coconut source)
-    "encodeWith",  #317 (line in Coconut source)
-    "encodeFile",  #318 (line in Coconut source)
-    "encodeFileWith",  #319 (line in Coconut source)
-    "decodeEither_",  #320 (line in Coconut source)
-    "decodeFileEither",  #321 (line in Coconut source)
-    "decodeFileWithWarnings",  #322 (line in Coconut source)
-    "decodeThrow",  #323 (line in Coconut source)
-    "decodeFileThrow",  #324 (line in Coconut source)
-    "decodeAllEither_",  #325 (line in Coconut source)
-    "decodeAllFileEither",  #326 (line in Coconut source)
-    "decodeAllFileWithWarnings",  #327 (line in Coconut source)
-    "decodeAllThrow",  #328 (line in Coconut source)
-    "decodeAllFileThrow",  #329 (line in Coconut source)
-    "decodeHelper",  #330 (line in Coconut source)
-    "Value",  #331 (line in Coconut source)
-    "Object",  #332 (line in Coconut source)
-    "Array",  #333 (line in Coconut source)
-    "String",  #334 (line in Coconut source)
-    "Number",  #335 (line in Coconut source)
-    "Bool",  #336 (line in Coconut source)
-    "Null",  #337 (line in Coconut source)
-    "ParseException",  #338 (line in Coconut source)
-    "NonScalarKey",  #339 (line in Coconut source)
-    "UnknownAlias",  #340 (line in Coconut source)
-    "UnexpectedEvent",  #341 (line in Coconut source)
-    "InvalidYaml",  #342 (line in Coconut source)
-    "MultipleDocuments",  #343 (line in Coconut source)
-    "AesonException",  #344 (line in Coconut source)
-    "OtherParseException",  #345 (line in Coconut source)
-    "NonStringKey",  #346 (line in Coconut source)
-    "NonStringKeyAlias",  #347 (line in Coconut source)
-    "CyclicIncludes",  #348 (line in Coconut source)
-    "LoadSettingsException",  #349 (line in Coconut source)
-    "prettyPrintParseException",  #350 (line in Coconut source)
-    "Warning",  #351 (line in Coconut source)
-    "DuplicateKey",  #352 (line in Coconut source)
-    "YamlException",  #353 (line in Coconut source)
-    "YamlParseException",  #354 (line in Coconut source)
-    "YamlMark",  #355 (line in Coconut source)
-    "object",  #356 (line in Coconut source)
-    "array",  #357 (line in Coconut source)
-    "pair",  #358 (line in Coconut source)
-    "field",  #359 (line in Coconut source)
-    "fieldMaybe", "_coconut_op_U2e_U21_U3d",  #360 (line in Coconut source)
-    "withObject",  #362 (line in Coconut source)
-    "withText",  #363 (line in Coconut source)
-    "withArray",  #364 (line in Coconut source)
-    "withScientific",  #365 (line in Coconut source)
-    "withBool",  #366 (line in Coconut source)
-    "parseEither",  #367 (line in Coconut source)
-    "parseMaybe",  #368 (line in Coconut source)
-    "toJSON",  #369 (line in Coconut source)
-    "fromJSON",  #370 (line in Coconut source)
-    "parseJSON",  #371 (line in Coconut source)
-    "isSpecialString",  #372 (line in Coconut source)
-    "EncodeOptions",  #373 (line in Coconut source)
-    "defaultEncodeOptions",  #374 (line in Coconut source)
-    "StringStyle",  #375 (line in Coconut source)
-    "defaultStringStyle",  #376 (line in Coconut source)
-    "setStringStyle",  #377 (line in Coconut source)
-    "setFormat",  #378 (line in Coconut source)
-    "FormatOptions",  #379 (line in Coconut source)
-    "defaultFormatOptions",  #380 (line in Coconut source)
-    "setWidth",  #381 (line in Coconut source)
-    "decode",  #382 (line in Coconut source)
-    "decodeFile",  #383 (line in Coconut source)
-    "decodeEither"]  #384 (line in Coconut source)
+
+
+
+__all__ = [  #335 (line in Coconut source)
+    "encode",  #336 (line in Coconut source)
+    "encodeWith",  #337 (line in Coconut source)
+    "encodeFile",  #338 (line in Coconut source)
+    "encodeFileWith",  #339 (line in Coconut source)
+    "decodeEither_",  #340 (line in Coconut source)
+    "decodeFileEither",  #341 (line in Coconut source)
+    "decodeFileWithWarnings",  #342 (line in Coconut source)
+    "decodeThrow",  #343 (line in Coconut source)
+    "decodeFileThrow",  #344 (line in Coconut source)
+    "decodeAllEither_",  #345 (line in Coconut source)
+    "decodeAllFileEither",  #346 (line in Coconut source)
+    "decodeAllFileWithWarnings",  #347 (line in Coconut source)
+    "decodeAllThrow",  #348 (line in Coconut source)
+    "decodeAllFileThrow",  #349 (line in Coconut source)
+    "decodeHelper",  #350 (line in Coconut source)
+    "Value",  #351 (line in Coconut source)
+    "Object",  #352 (line in Coconut source)
+    "Array",  #353 (line in Coconut source)
+    "String",  #354 (line in Coconut source)
+    "Number",  #355 (line in Coconut source)
+    "Bool",  #356 (line in Coconut source)
+    "Null",  #357 (line in Coconut source)
+    "ParseException",  #358 (line in Coconut source)
+    "NonScalarKey",  #359 (line in Coconut source)
+    "UnknownAlias",  #360 (line in Coconut source)
+    "UnexpectedEvent",  #361 (line in Coconut source)
+    "InvalidYaml",  #362 (line in Coconut source)
+    "MultipleDocuments",  #363 (line in Coconut source)
+    "AesonException",  #364 (line in Coconut source)
+    "OtherParseException",  #365 (line in Coconut source)
+    "NonStringKey",  #366 (line in Coconut source)
+    "NonStringKeyAlias",  #367 (line in Coconut source)
+    "CyclicIncludes",  #368 (line in Coconut source)
+    "LoadSettingsException",  #369 (line in Coconut source)
+    "prettyPrintParseException",  #370 (line in Coconut source)
+    "Warning",  #371 (line in Coconut source)
+    "DuplicateKey",  #372 (line in Coconut source)
+    "YamlException",  #373 (line in Coconut source)
+    "YamlParseException",  #374 (line in Coconut source)
+    "YamlMark",  #375 (line in Coconut source)
+    "object",  #376 (line in Coconut source)
+    "array",  #377 (line in Coconut source)
+    "pair",  #378 (line in Coconut source)
+    "field",  #379 (line in Coconut source)
+    "fieldMaybe", "_coconut_op_U2e_U21_U3d",  #380 (line in Coconut source)
+    "withObject",  #382 (line in Coconut source)
+    "withText",  #383 (line in Coconut source)
+    "withArray",  #384 (line in Coconut source)
+    "withScientific",  #385 (line in Coconut source)
+    "withBool",  #386 (line in Coconut source)
+    "parseEither",  #387 (line in Coconut source)
+    "parseMaybe",  #388 (line in Coconut source)
+    "toJSON",  #389 (line in Coconut source)
+    "fromJSON",  #390 (line in Coconut source)
+    "parseJSON",  #391 (line in Coconut source)
+    "isSpecialString",  #392 (line in Coconut source)
+    "EncodeOptions",  #393 (line in Coconut source)
+    "defaultEncodeOptions",  #394 (line in Coconut source)
+    "StringStyle",  #395 (line in Coconut source)
+    "defaultStringStyle",  #396 (line in Coconut source)
+    "setStringStyle",  #397 (line in Coconut source)
+    "setFormat",  #398 (line in Coconut source)
+    "FormatOptions",  #399 (line in Coconut source)
+    "defaultFormatOptions",  #400 (line in Coconut source)
+    "setWidth",  #401 (line in Coconut source)
+    "decode",  #402 (line in Coconut source)
+    "decodeFile",  #403 (line in Coconut source)
+    "decodeEither"]  #404 (line in Coconut source)

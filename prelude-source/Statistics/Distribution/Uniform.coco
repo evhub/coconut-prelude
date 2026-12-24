@@ -21,9 +21,17 @@ data UniformDistribution(uniformA: float, uniformB: float) from ContDistr:
     def _size(self) -> float = self.uniformB - self.uniformA
 
     def __cumulative__(self, x: float) -> float =
-        0.0 if x < self.uniformA else 1.0 if x > self.uniformB else (x - self.uniformA) / self._size()
+        (
+            0.0
+            if x < self.uniformA
+            else 1.0
+            if x > self.uniformB
+            else (x - self.uniformA) / self._size()
+        )
 
-    def __density__(self, x: float) -> float = 1 / self._size() if self.uniformA <= x <= self.uniformB else 0.0
+    def __density__(self, x: float) -> float = (
+        1 / self._size() if self.uniformA <= x <= self.uniformB else 0.0
+    )
 
     def __quantile__(self, p: float) -> float = self.uniformA + self._size() * p
 
@@ -35,7 +43,9 @@ data UniformDistribution(uniformA: float, uniformB: float) from ContDistr:
 
     def __entropy__(self) -> float = _math.log(self._size())
 
-    def __genContVar__(self, gen: T.Any) -> T.Any = uniformRM((self.uniformA, self.uniformB), gen)
+    def __genContVar__(self, gen: T.Any) -> T.Any = uniformRM(
+        (self.uniformA, self.uniformB), gen
+    )
 
     def __showsPrec__(self, d: int) -> ShowS = shown("uniformDistr", *self)(d)
 

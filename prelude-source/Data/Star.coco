@@ -10,7 +10,13 @@ Data.Semiring.Tropical. Other types implement __star__ or __aplus__.
 import typing as T
 
 from prelude.base.instances import defines, method, noInstance
-from prelude.base.classes import Polymorphic, Deferred, asTypeOf, _is_function, _is_plain_tuple
+from prelude.base.classes import (
+    Polymorphic,
+    Deferred,
+    asTypeOf,
+    _is_function,
+    _is_plain_tuple,
+)
 from prelude.Data.Semiring import Mod2, plus, times, one
 
 

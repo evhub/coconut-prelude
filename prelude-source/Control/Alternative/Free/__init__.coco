@@ -41,13 +41,17 @@ data Alt[A](alternatives: T.Tuple[AltF[A], ...]):
     @staticmethod
     def __empty__() -> Alt[T.Any] = Alt(())
 
-    def __fmap__[B](self, func: A -> B) -> Alt[B] = Alt(tuple(x.__fmap__(func) for x in self.alternatives))
+    def __fmap__[B](self, func: A -> B) -> Alt[B] = Alt(
+        tuple(x.__fmap__(func) for x in self.alternatives)
+    )
 
     def __ap__(self, other: T.Any) -> Alt[T.Any] =
         Alt(tuple(x for func in self.alternatives for x in _apply(func, xs).alternatives)) where:
             xs = other `asTypeOf` self
 
-    def __alt__[B](self, other: Alt[B]) -> Alt[A | B] = Alt((*self.alternatives, *other.alternatives))
+    def __alt__[B](self, other: Alt[B]) -> Alt[A | B] = Alt(
+        (*self.alternatives, *other.alternatives)
+    )
 
     def __mappend__[B](self, other: Alt[B]) -> Alt[A | B] = self.__alt__(other)
 
@@ -59,7 +63,9 @@ case def _apply:
     """One alternative's function, applied to all of the alternatives for its argument."""
     type(func: AltF[T.Any], xs: Alt[T.Any]) -> Alt[T.Any]
     case(Pure(func), xs) = xs.__fmap__(func)
-    case(Ap(fx, rest), xs) = Alt((Ap(fx, rest.__fmap__(f => x => y => f(y)(x)).__ap__(xs)),))
+    case(Ap(fx, rest), xs) = Alt(
+        (Ap(fx, rest.__fmap__(f => x => y => f(y)(x)).__ap__(xs)),)
+    )
 
 
 def liftAlt(fx: T.Any) -> Alt[T.Any] =
@@ -75,7 +81,11 @@ def runAlt(nat: T.Any -> T.Any, m: T.Any) -> T.Any =
     runAlt :: Alternative g => (forall x. f x -> g x) -> Alt f a -> g a
     -- interprets each instruction with nat, as an action of an Alternative g
     """
-    reduce(((acc, x) => _run(nat, x) `alt` acc), reversed((m `asTypeOf` Alt(())).alternatives), empty)
+    reduce(
+        ((acc, x) => _run(nat, x) `alt` acc),
+        reversed((m `asTypeOf` Alt(())).alternatives),
+        empty,
+    )
 
 
 case def _run:
@@ -90,7 +100,8 @@ def hoistAlt(nat: T.Any -> T.Any, m: T.Any) -> Alt[T.Any] =
     -- translates every instruction with nat
     """
     Alt(tuple(
-        Ap(nat(x.fx), hoistAlt(nat, x.rest)) if x `isinstance` Ap else x for x in (m `asTypeOf` Alt(())).alternatives
+        Ap(nat(x.fx), hoistAlt(nat, x.rest)) if x `isinstance` Ap else x
+        for x in (m `asTypeOf` Alt(())).alternatives
     ))
 
 

@@ -9,19 +9,43 @@ from pathlib import Path
 from prelude import IO, Just, bind, mapM_, nothing, pure, seqM, show, unIO
 from prelude import operator <>
 from prelude.base.do_notation import do
-from prelude.Control.AutoUpdate import UpdateSettings, defaultUpdateSettings, mkAutoUpdate, mkAutoUpdateWithModify
+from prelude.Control.AutoUpdate import (
+    UpdateSettings,
+    defaultUpdateSettings,
+    mkAutoUpdate,
+    mkAutoUpdateWithModify,
+)
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import forConcurrently_
 from prelude.Control.Debounce import (
-    DebounceSettings, leadingEdge, leadingMuteEdge, mkDebounce, trailingDelayEdge, trailingEdge,
+    DebounceSettings,
+    leadingEdge,
+    leadingMuteEdge,
+    mkDebounce,
+    trailingDelayEdge,
+    trailingEdge,
 )
 from prelude.Control.Monad.Logger import defaultLogStr, logInfo, runLoggingT
 from prelude.Control.Reaper import ReaperSettings, mkListAction, mkReaper
 from prelude.Data.ByteString.Builder import intDec
 from prelude.Data.IORef import modifyIORef, newIORef, readIORef
 from prelude.System.Log.FastLogger import (
-    FileLogSpec, LogCallback, LogFile, LogFileNoRotate, LogFileTimedRotate, LogNone, LogStderr, LogStdout,
-    TimedFileLogSpec, check, defaultBufSize, flushLogStr, fromLogStr, logStrLength, newFDLoggerSet, newFastLogger,
+    FileLogSpec,
+    LogCallback,
+    LogFile,
+    LogFileNoRotate,
+    LogFileTimedRotate,
+    LogNone,
+    LogStderr,
+    LogStdout,
+    TimedFileLogSpec,
+    check,
+    defaultBufSize,
+    flushLogStr,
+    fromLogStr,
+    logStrLength,
+    newFDLoggerSet,
+    newFastLogger,
     newFileLoggerSet,
     newTimeCache,
     prefixTime,
@@ -39,9 +63,14 @@ from prelude.tests.helpers import raised
 
 
 def test_log_str() -> None:
-    msg: T.Any = toLogStr("caf\u00e9 ") <> 42 <> b"!" <> toLogStr(intDec(7)) <> toLogStr(1.5)
+    msg: T.Any = (
+        toLogStr("caf\u00e9 ") <> 42 <> b"!" <> toLogStr(intDec(7)) <> toLogStr(1.5)
+    )
     assert fromLogStr(msg) == "caf\u00e9 42!71.5".encode() and logStrLength(msg) == 13
-    assert show(toLogStr("a\n")) == show("a\n") and toLogStr("a") == toLogStr(b"a") != toLogStr("b")
+    assert (
+        show(toLogStr("a\n")) == show("a\n")
+        and toLogStr("a") == toLogStr(b"a") != toLogStr("b")
+    )
     assert raised(() => toLogStr({})) `isinstance` Exception
 
 
@@ -59,7 +88,12 @@ def test_logger_set(tmp_path: Path) -> None:
     unIO(pushLogStr(logs, "old") `seqM` flushLogStr(logs))
     path.rename(tmp_path / "old")
     unIO(renewLoggerSet(logs) `seqM` pushLogStr(logs, "new"))
-    unIO(rmLoggerSet(logs) `seqM` rmLoggerSet(logs) `seqM` flushLogStr(logs) `seqM` renewLoggerSet(logs))
+    unIO(
+        rmLoggerSet(logs)
+        `seqM` rmLoggerSet(logs)
+        `seqM` flushLogStr(logs)
+        `seqM` renewLoggerSet(logs)
+    )
     assert path.read_text() == "new" and (tmp_path / "old").read_text().endswith("\nold")
     err = raised(() => unIO(pushLogStr(logs, "more")))
     assert err `isinstance` OSError and "LoggerSet already removed" in show(err)
@@ -100,7 +134,11 @@ def test_order(tmp_path: Path) -> None:
     unIO(withFastLogger(LogFileNoRotate(str(path), 128), \log => (
         forConcurrently_(range(20), t => mapM_(i => \log(f"{t} {i}\n"), range(50)))
     )))
-    lines = [(int(t), int(i)) for line in path.read_text().splitlines() for t, i in [line.split()]]
+    lines = [
+        (int(t), int(i))
+        for line in path.read_text().splitlines()
+        for t, i in [line.split()]
+    ]
     assert sorted(lines) == [(t, i) for t in range(20) for i in range(50)]
     assert [[i for u, i in lines if u == t] for t in range(20)] == [list(range(50))] * 20
 
@@ -114,17 +152,25 @@ def test_standard_streams(capsys: T.Any) -> None:
 
 def test_callback_and_time() -> None:
     seen = unIO(newIORef([]))
-    kind = LogCallback(msg => modifyIORef(seen, (. + [msg])), modifyIORef(seen, (. + ["flush"])))
+    kind = LogCallback(
+        msg => modifyIORef(seen, (. + [msg])), modifyIORef(seen, (. + ["flush"]))
+    )
     getTime = unIO(newTimeCache(simpleTimeFormat))
     unIO(withTimedFastLogger(getTime, kind, \log => \log(now => (now, "hello"))))
     (now, message), flushed = unIO(readIORef(seen))
-    assert re.fullmatch(r"\d\d/\w+/\d{4}:\d\d:\d\d:\d\d [+-]\d{4}", now) and (message, flushed) == ("hello", "flush")
+    assert (
+        re.fullmatch(r"\d\d/\w+/\d{4}:\d\d:\d\d:\d\d [+-]\d{4}", now)
+        and (message, flushed) == ("hello", "flush")
+    )
 
 
 def test_logging_t(tmp_path: Path) -> None:
     path = tmp_path / "log"
     unIO(withFastLogger(LogFileNoRotate(str(path), 100), \log => (
-        runLoggingT(logInfo("hi"), (loc, source, level, msg) => \log(defaultLogStr(loc, source, level, msg)))
+        runLoggingT(
+            logInfo("hi"),
+            (loc, source, level, msg) => \log(defaultLogStr(loc, source, level, msg)),
+        )
     )))
     assert path.read_text().startswith("[Info] hi @(")
 
@@ -132,7 +178,9 @@ def test_logging_t(tmp_path: Path) -> None:
 # Files that are replaced:
 
 
-def _contents(directory: Path) -> T.Dict[str, str] = {p.name: p.read_text() for p in directory.iterdir()}
+def _contents(directory: Path) -> T.Dict[str, str] = {
+    p.name: p.read_text() for p in directory.iterdir()
+}
 
 
 def test_rotate(tmp_path: Path) -> None:
@@ -142,17 +190,25 @@ def test_rotate(tmp_path: Path) -> None:
         unIO(rotate(FileLogSpec(str(tmp_path / "log"), 0, kept)))
         return _contents(tmp_path)
 
-    assert rotated(["", ".0", ".1", ".2"], 3) == {"log.0": "", "log.1": ".0", "log.2": ".1"}
+    assert rotated(["", ".0", ".1", ".2"], 3) == {
+        "log.0": "", "log.1": ".0", "log.2": ".1"
+    }
     assert rotated(["", ".0", ".2"], 3) == {"log.0": "", "log.1": ".0", "log.2": ".2"}
     assert rotated(["", ".0"], 2**63) == {"log.0": "", "log.1": ".0"}
     assert rotated([""], 0) == {"log": ""}
     unIO(check(str(tmp_path / "log")))
-    assert raised(() => unIO(check(str(tmp_path / "missing" / "log")))) `isinstance` OSError
+    assert (
+        raised(() => unIO(check(str(tmp_path / "missing" / "log")))) `isinstance` OSError
+    )
 
 
 def test_rotating_file(tmp_path: Path) -> None:
     spec = FileLogSpec(str(tmp_path / "log"), log_file_size=1000, log_backup_number=3)
-    unIO(withFastLogger(LogFile(spec, 50), \log => mapM_(i => \log(f"message {i:4}\n"), range(300))))
+    unIO(
+        withFastLogger(
+            LogFile(spec, 50), \log => mapM_(i => \log(f"message {i:4}\n"), range(300))
+        )
+    )
     found = _contents(tmp_path)
     assert set(found) == {"log", "log.0", "log.1", "log.2"}
     assert all(1000 < len(found[f"log.{i}"]) < 1300 for i in range(3))
@@ -174,7 +230,10 @@ def test_timed_file(tmp_path: Path) -> None:
     unIO(\log("a") `seqM` \log("b") `seqM` close)
     assert unIO(readIORef(finished)) == ["now-log"] * 2
     assert _contents(tmp_path) == {"now-log": "ab"}
-    assert prefixTime("t", "logs/app.log") == os.path.join("logs", "t-app.log") and prefixTime("t", "a") == "t-a"
+    assert (
+        prefixTime("t", "logs/app.log") == os.path.join("logs", "t-app.log")
+        and prefixTime("t", "a") == "t-a"
+    )
 
 
 # auto-update:
@@ -187,7 +246,9 @@ def test_auto_update() -> None:
     assert [unIO(get) for _ in range(5)] == [1] * 5
     time.sleep(0.06)
     assert [unIO(get) for _ in range(5)] == [2] * 5
-    modified = unIO(mkAutoUpdateWithModify(UpdateSettings(pure(10), updateFreq=0), x => pure(x * 2)))
+    modified = unIO(
+        mkAutoUpdateWithModify(UpdateSettings(pure(10), updateFreq=0), x => pure(x * 2))
+    )
     assert [unIO(modified) for _ in range(3)] == [10, 20, 40]
     assert unIO(unIO(mkAutoUpdate(defaultUpdateSettings))) == ()
 
@@ -237,12 +298,19 @@ def test_reaper() -> None:
     reaper = unIO(mkReaper(settings))
     assert unIO(reaper.reaperRead) == ()
     unIO(mapM_(reaper.reaperAdd, [2, 0]))
-    assert _soon(() => sorted(unIO(readIORef(seen))) == [0, 0, 1, 2] and not unIO(reaper.reaperRead))
+    assert _soon(
+        () => sorted(unIO(readIORef(seen))) == [0, 0, 1, 2] and not unIO(
+            reaper.reaperRead
+        )
+    )
     # (its thread has ended, and another one starts)
     unIO(reaper.reaperAdd(1))
     assert _soon(() => sorted(unIO(readIORef(seen))) == [0, 0, 0, 1, 1, 2])
     slow = unIO(mkReaper(settings._replace(reaperDelay=10000000)))
     unIO(mapM_(slow.reaperAdd, [1, 2]))
-    assert unIO(slow.reaperModify(xs => [*xs, 3])) == [2, 1, 3] and unIO(slow.reaperStop) == [2, 1, 3]
+    assert (
+        unIO(slow.reaperModify(xs => [*xs, 3])) == [2, 1, 3]
+        and unIO(slow.reaperStop) == [2, 1, 3]
+    )
     assert unIO(slow.reaperRead) == ()
     unIO(slow.reaperKill)

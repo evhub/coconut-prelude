@@ -14,7 +14,16 @@ from prelude.base.types import Just, Maybe, Nothing, Unit, error
 from prelude.Control.Monad.State import State, execState, modify
 from prelude.Data.IORef import modifyIORef, readIORef
 from prelude.Graphics.Vty.Attributes import (
-    Attr, FixedAttr, SetTo, Style, currentAttr, defAttr, defaultStyleMask, withBackColor, withForeColor, withStyle
+    Attr,
+    FixedAttr,
+    SetTo,
+    Style,
+    currentAttr,
+    defAttr,
+    defaultStyleMask,
+    withBackColor,
+    withForeColor,
+    withStyle,
 )
 from prelude.Graphics.Vty.Attributes.Color import Color
 from prelude.Graphics.Vty.DisplayAttributes import displayAttrDiffs, fixDisplayAttr
@@ -30,7 +39,9 @@ data InlineState(inlineAttr: Attr, inlineUrlsEnabled: bool):
 type InlineM[A] = State[InlineState, A]
 
 
-def _change(func: Attr -> Attr) -> InlineM[Unit] = modify(s => s._replace(inlineAttr=func(s.inlineAttr)))
+def _change(func: Attr -> Attr) -> InlineM[Unit] = modify(
+    s => s._replace(inlineAttr=func(s.inlineAttr))
+)
 
 
 def backColor(color: Color) -> InlineM[Unit] =
@@ -78,7 +89,9 @@ async def _put_attr_change(output: Output, change: InlineM[Unit]) -> IO[Unit]:
     limited = limitAttrForDisplay(output, wanted.inlineAttr)
     after = fixDisplayAttr(before, limited)
     changes = displayAttrDiffs(before, after)
-    await output.outputByteBuffer(start + context.writeSetAttr(wanted.inlineUrlsEnabled, before, limited, changes))
+    await output.outputByteBuffer(
+        start + context.writeSetAttr(wanted.inlineUrlsEnabled, before, limited, changes)
+    )
     await modifyIORef(output.assumedStateRef, ._replace(prevFattr=Just(after)))
     return context.inlineHack
 

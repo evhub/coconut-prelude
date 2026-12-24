@@ -162,7 +162,9 @@ data Path(steps: T.Tuple[PathStep, ...]):
     """
     def __mappend__(self, other: Path) -> Path = Path(self.steps + other.steps)
 
-    def __mconcat__(self, others: Path$[]) -> Path = Path(tuple(flatten(p.steps for p in (self, *others))))
+    def __mconcat__(self, others: Path$[]) -> Path = Path(
+        tuple(flatten(p.steps for p in (self, *others)))
+    )
 
     @staticmethod
     def __mempty__() -> Path = Path(())
@@ -243,7 +245,9 @@ def rectPath(r: Rect) -> Path =
     """
     rectPath :: Rect -> Path
     """
-    polyline([r.start, Point(r.start.x, r.end.y), r.end, Point(r.end.x, r.start.y)]).__mappend__(close)
+    polyline(
+        [r.start, Point(r.start.x, r.end.y), r.end, Point(r.end.x, r.start.y)]
+    ).__mappend__(close)
 
 
 def foldPath(
@@ -282,7 +286,8 @@ def makeLinesExplicit(path: Path) -> Path:
     case def explicit:
         type(i: int, step: PathStep) -> PathStep[]
         case(
-            i, (Arc(c, r, start, _) or ArcNeg(c, r, start, _)) as step if i > 0
+            i,
+            (Arc(c, r, start, _) or ArcNeg(c, r, start, _)) as step if i > 0
         ) = [LineTo(_on_circle(c, r, start)), step]
         case(_, step) = [step]
 
@@ -348,7 +353,9 @@ def adjoint(m: Matrix) -> Matrix =
     """
     adjoint :: Matrix -> Matrix
     """
-    Matrix(m.yy, -m.yx, -m.xy, m.xx, m.xy * m.y0 - m.yy * m.x0, m.yx * m.x0 - m.xx * m.y0)
+    Matrix(
+        m.yy, -m.yx, -m.xy, m.xx, m.xy * m.y0 - m.yy * m.x0, m.yx * m.x0 - m.xx * m.y0
+    )
 
 
 def invert(m: Matrix) -> Matrix =

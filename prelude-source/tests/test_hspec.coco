@@ -5,7 +5,19 @@ import sys
 
 import pytest
 
-from prelude import IO, Just, Nothing, bind, error, mapM_, mconcat, return_, seqM, unIO, operator <>
+from prelude import (
+    IO,
+    Just,
+    Nothing,
+    bind,
+    error,
+    mapM_,
+    mconcat,
+    return_,
+    seqM,
+    unIO,
+    operator <>,
+)
 from prelude.base.do_notation import do
 from prelude.Control.Concurrent import threadDelay
 from prelude.Data.IORef import newIORef, modifyIORef, readIORef
@@ -18,16 +30,31 @@ import prelude.Text.Megaparsec.Char.Lexer as L
 
 from prelude.Test.Hspec import *  # NOQA
 from prelude.Test.Hspec.QuickCheck import modifyMaxSuccess, xprop
-from prelude.Test.Hspec.Runner import runSpec, hspecWith, hspecResult, defaultConfig, Summary
+from prelude.Test.Hspec.Runner import (
+    runSpec,
+    hspecWith,
+    hspecResult,
+    defaultConfig,
+    Summary,
+)
 from prelude.Test.Hspec.Formatters import (
-    specdoc, progress, silent, getFailCount, getTotalCount, writeLine, formatRequirement, joinPath,
+    specdoc,
+    progress,
+    silent,
+    getFailCount,
+    getTotalCount,
+    writeLine,
+    formatRequirement,
+    joinPath,
 )
 import prelude.Test.Hspec.Megaparsec as HM
 
 from prelude.tests.helpers import raised
 
 
-plain = defaultConfig._replace(configColorMode=Just(False), configUnicodeMode=Just(True), configSeed=Just(0))
+plain = defaultConfig._replace(
+    configColorMode=Just(False), configUnicodeMode=Just(True), configSeed=Just(0)
+)
 
 
 def normalized(out: str) -> list[str] =
@@ -105,11 +132,17 @@ def test_should_throw():
         (() => 1 // 0) `shouldThrow` anyException,
     ]
     assert [unIO(x) for x in passing] == [()] * len(passing)
-    assert failure((() => 1) `shouldThrow` ValueError) == "did not get expected exception: ValueError"
+    assert (
+        failure((() => 1) `shouldThrow` ValueError)
+        == "did not get expected exception: ValueError"
+    )
     assert failure((() => error("a")) `shouldThrow` errorCall("b")) == (
         "predicate failed on expected exception: ErrorCall\na"
     )
-    assert raised(() => unIO((() => 1 // 0) `shouldThrow` ValueError)) `isinstance` ZeroDivisionError
+    assert (
+        raised(() => unIO((() => 1 // 0) `shouldThrow` ValueError))
+        `isinstance` ZeroDivisionError
+    )
 
 
 # Output:
@@ -118,7 +151,9 @@ def test_should_throw():
 nested = mconcat([
     describe("List as a Monoid",
         describe("mappend", it("is associative", True)),
-        describe("mempty", it("is a left identity", True), it("is a right identity", True)),
+        describe(
+            "mempty", it("is a left identity", True), it("is a right identity", True)
+        ),
     ),
     describe("Maybe as a Monoid", describe("mappend", it("is associative", True))),
 ])
@@ -128,8 +163,14 @@ def test_checks(run):
     assert run(it("foo", True)) == [
         "", "foo [✔]", "", "Finished in 0.0000 seconds", "1 example, 0 failures",
     ]
-    assert run(it("foo", True), plain._replace(configUnicodeMode=Just(False)))[1] == "foo [v]"
-    assert run(it("foo", False), plain._replace(configUnicodeMode=Just(False)))[1] == "foo [x]"
+    assert (
+        run(it("foo", True), plain._replace(configUnicodeMode=Just(False)))[1]
+        == "foo [v]"
+    )
+    assert (
+        run(it("foo", False), plain._replace(configUnicodeMode=Just(False)))[1]
+        == "foo [x]"
+    )
     assert run(it("foo", pendingWith("later")))[1:3] == ["foo [‐]", "  # PENDING: later"]
     assert run(it("foo", pending)) == [
         "", "foo [‐]", "  # PENDING: No reason given", "",
@@ -156,7 +197,9 @@ def test_specdoc(run):
 
 
 def test_empty_groups_are_left_out(run):
-    spec = mconcat([describe("foo", it("a", True)), describe("bar"), describe("baz", it("b", True))])
+    spec = mconcat(
+        [describe("foo", it("a", True)), describe("bar"), describe("baz", it("b", True))]
+    )
     assert run(spec)[1:5] == ["foo", "  a [✔]", "baz", "  b [✔]"]
 
 
@@ -220,15 +263,26 @@ def test_locations(capsys):
     first = it("a", 1 `shouldBe` 2)
     second = it("b", () => assert_equal(1, 2))
     unIO(runSpec(describe("x", first, second), plain))
-    found = [int(n) for n in re.findall(r"test_hspec\.coco:(\d+)", capsys.readouterr().out)]
-    with open(__file__.replace("/prelude/", "/prelude-source/").removesuffix(".py") + ".coco") as file:
+    found = [
+        int(n) for n in re.findall(r"test_hspec\.coco:(\d+)", capsys.readouterr().out)
+    ]
+    with open(
+        __file__.replace("/prelude/", "/prelude-source/").removesuffix(".py") + ".coco"
+    ) as file:
         source = file.read().splitlines()
     assert line > 0 and len(found) == 2
-    assert "shouldBe" in source[found[0] - 1] and "raise AssertionError" in source[found[1] - 1]
+    assert "shouldBe" in source[found[0] - 1] and "raise AssertionError" in source[
+        found[1] - 1
+    ]
 
 
 def test_colors(capsys):
-    unIO(runSpec(it("x", "foo bar" `shouldBe` "foo baz"), plain._replace(configColorMode=Just(True))))
+    unIO(
+        runSpec(
+            it("x", "foo bar" `shouldBe` "foo baz"),
+            plain._replace(configColorMode=Just(True)),
+        )
+    )
     out = capsys.readouterr().out
     assert "x [\x1b[31m✘\x1b[0m]" in out
     assert '\x1b[31m       expected: \x1b[0m"foo \x1b[32mbaz\x1b[0m"' in out
@@ -238,12 +292,18 @@ def test_colors(capsys):
 
 def test_long_diffs(run):
     lines = [str(n) for n in range(20)]
-    spec = it("x", expectationFailureOf("\n".join(lines), "\n".join(lines[:10] + ["ten"] + lines[11:])))
+    spec = it(
+        "x",
+        expectationFailureOf(
+            "\n".join(lines), "\n".join(lines[:10] + ["ten"] + lines[11:])
+        ),
+    )
     out = run(spec)
     start = out.index("       expected: @@ 7 lines omitted @@")
     indent = " " * 17
     assert out[start + 1 : start + 9] == [
-        indent + x for x in ["7", "8", "9", "10", "11", "12", "13", "@@ 6 lines omitted @@"]
+        indent + x
+        for x in ["7", "8", "9", "10", "11", "12", "13", "@@ 6 lines omitted @@"]
     ]
 
 
@@ -269,23 +329,38 @@ def test_other_formatters(run):
 def test_requirements():
     assert formatRequirement((("Data", "List"), "works")) == "Data.List works"
     assert formatRequirement(((), "works")) == "works"
-    assert formatRequirement((("reverse", "of a list"), "works")) == "reverse, of a list, works"
+    assert (
+        formatRequirement((("reverse", "of a list"), "works"))
+        == "reverse, of a list, works"
+    )
     assert joinPath((("a", "b"), "c")) == "/a/b/c/"
 
 
 # Examples:
 
 
-def summary(spec, config=plain) = unIO(runSpec(spec, config._replace(configFormatter=Just(silent))))
+def summary(spec, config=plain) = unIO(
+    runSpec(spec, config._replace(configFormatter=Just(silent)))
+)
 
 
 def test_kinds_of_examples():
     good = [
-        True, 1 `shouldBe` 1, () => None, () => True, () => 1 `shouldBe` 1, [1 `shouldBe` 1, 2 `shouldBe` 2], [],
+        True,
+        1 `shouldBe` 1,
+        () => None,
+        () => True,
+        () => 1 `shouldBe` 1,
+        [1 `shouldBe` 1, 2 `shouldBe` 2],
+        [],
         qc_property(def (x: int) => x == x), IO(() => 3),
     ]
     bad = [
-        False, 1 `shouldBe` 2, () => False, () => 1 `shouldBe` 2, [1 `shouldBe` 1, 2 `shouldBe` 1],
+        False,
+        1 `shouldBe` 2,
+        () => False,
+        () => 1 `shouldBe` 2,
+        [1 `shouldBe` 1, 2 `shouldBe` 1],
         qc_property(def (x: int) => x < 5), () => 1 // 0,
     ]
     assert summary(mconcat([it("x", e) for e in good])) == Summary(len(good), 0)
@@ -299,13 +374,23 @@ def divides(x: int) = 1 // x == x
 
 def test_properties(run):
     # (the seed settles which tests run)
-    out = "\n".join(run(mconcat([prop("small", small), prop("equals", equals), prop("divides", divides)])))
-    assert re.search(r"1\) small\n +Falsifi\w+ \(after \d+ tests? and \d+ shrinks?\):\n +10\n", out)
+    out = "\n".join(
+        run(
+            mconcat(
+                [prop("small", small), prop("equals", equals), prop("divides", divides)]
+            )
+        )
+    )
+    assert re.search(
+        r"1\) small\n +Falsifi\w+ \(after \d+ tests? and \d+ shrinks?\):\n +10\n", out
+    )
     assert "expected: 0\n" in out and "but got: 1\n" in out
     assert "uncaught exception: ZeroDivisionError" in out
     runs = unIO(newIORef(0))
     counted = def (_: int) => ioProperty(modifyIORef(runs, (.+1)) `seqM` return_(True))
-    assert summary(modifyMaxSuccess(const(7), it("x", qc_property(counted)))) == Summary(1, 0)
+    assert summary(modifyMaxSuccess(const(7), it("x", qc_property(counted)))) == Summary(
+        1, 0
+    )
     assert unIO(readIORef(runs)) == 7
     assert summary(xprop("x", small)) == Summary(1, 0)
 
@@ -323,9 +408,14 @@ def test_do_notation():
 
 def test_pending_and_focus():
     boom = () => error("ran")
-    assert summary(mconcat([xit("a", boom), xdescribe("b", it("c", boom))])) == Summary(2, 0)
+    assert summary(mconcat([xit("a", boom), xdescribe("b", it("c", boom))])) == Summary(
+        2, 0
+    )
     assert summary(mconcat([it("a", boom), fit("b", True)])) == Summary(1, 0)
-    assert summary(mconcat([it("a", boom), fdescribe("b", it("c", True), it("d", True))])) == Summary(2, 0)
+    assert (
+        summary(mconcat([it("a", boom), fdescribe("b", it("c", True), it("d", True))]))
+        == Summary(2, 0)
+    )
     # an inner focus wins
     assert summary(fdescribe("a", it("b", boom), fit("c", True))) == Summary(1, 0)
     focused = mconcat([it("a", True), it("b", True)])
@@ -350,7 +440,9 @@ def test_before_and_after(log):
         it("c", say("c")),
     ))
     assert summary(spec) == Summary(3, 1)
-    assert seen() == ["before", "a 3", "after 3", "before", "b", "after 3", "before", "c", "after 3"]
+    assert seen() == [
+        "before", "a 3", "after 3", "before", "b", "after 3", "before", "c", "after 3"
+    ]
 
 
 def test_around(log):
@@ -361,8 +453,16 @@ def test_around(log):
     assert summary(spec) == Summary(1, 0)
     assert seen() == ["in", "before", "a", "after", "out"]
     subjects = mconcat([
-        around(act => act(1), it("a", x => x == 1), beforeWith(x => return_(x + 1), it("b", x => x == 2))),
-        before(IO(() => 5), mapSubject(str, it("c", x => x == "5")), ignoreSubject(it("d", x => x == ()))),
+        around(
+            act => act(1),
+            it("a", x => x == 1),
+            beforeWith(x => return_(x + 1), it("b", x => x == 2)),
+        ),
+        before(
+            IO(() => 5),
+            mapSubject(str, it("c", x => x == "5")),
+            ignoreSubject(it("d", x => x == ())),
+        ),
         aroundWith(act => _ => act("x"), it("e", x => x == "x")),
     ])
     assert summary(subjects) == Summary(5, 0)
@@ -384,7 +484,11 @@ def test_all_hooks(log):
 def test_around_all(log):
     seen, say = log
     spec = mconcat([
-        aroundAll(act => say("in") `seqM` act(1) `seqM` say("out"), it("a", x => say(f"a {x}")), it("b", say("b"))),
+        aroundAll(
+            act => say("in") `seqM` act(1) `seqM` say("out"),
+            it("a", x => say(f"a {x}")),
+            it("b", say("b")),
+        ),
         aroundAll_(act => say("in_") `seqM` act `seqM` say("out_"), it("c", say("c"))),
     ])
     assert summary(spec) == Summary(3, 0)
@@ -394,12 +498,19 @@ def test_around_all(log):
 def test_failing_hooks(run, log):
     seen, say = log
     out = run(beforeAll_(IO(() => error("broken")), it("a", True), it("b", True)))
-    assert out[1:4] == ["a [✘]", "b [‐]", "  # PENDING: exception in beforeAll_-hook (see previous failure)"]
+    assert out[1:4] == [
+        "a [✘]",
+        "b [‐]",
+        "  # PENDING: exception in beforeAll_-hook (see previous failure)",
+    ]
     assert out[-1] == "2 examples, 1 failure, 1 pending"
     after_out = run(afterAll_(IO(() => error("broken")), it("a", True), it("b", True)))
     assert after_out[1:3] == ["a [✔]", "b [✘]"]
     assert "       in afterAll-hook:" in after_out
-    assert summary(aroundAll(act => act(1) `seqM` IO(() => error("no")), it("a", True))) == Summary(1, 1)
+    assert (
+        summary(aroundAll(act => act(1) `seqM` IO(() => error("no")), it("a", True)))
+        == Summary(1, 1)
+    )
     # a hook still runs after an example that fails
     assert summary(after_(say("after"), it("a", () => error("x")))) == Summary(1, 1)
     assert seen() == ["after"]
@@ -407,12 +518,18 @@ def test_failing_hooks(run, log):
 
 def test_hooks_run_for_each_test_of_a_property(log):
     seen, say = log
-    spec = before_(say("reset"), modifyMaxSuccess(const(5), it("a", qc_property(def (_: int) => True))))
+    spec = before_(
+        say("reset"),
+        modifyMaxSuccess(const(5), it("a", qc_property(def (_: int) => True))),
+    )
     assert summary(spec) == Summary(1, 0)
     assert seen() == ["reset"] * 5
     failing = before_(say("reset"), it("a", qc_property(small)))
     assert summary(failing) == Summary(1, 1)
-    assert summary(before_(IO(() => error("no")), it("a", qc_property(small)))) == Summary(1, 1)
+    assert (
+        summary(before_(IO(() => error("no")), it("a", qc_property(small))))
+        == Summary(1, 1)
+    )
 
 
 # Running:
@@ -420,7 +537,9 @@ def test_hooks_run_for_each_test_of_a_property(log):
 
 def test_fail_fast(log):
     seen, say = log
-    spec = afterAll_(say("cleanup"), it("a", say("a")), it("b", False), it("c", say("c")))
+    spec = afterAll_(
+        say("cleanup"), it("a", say("a")), it("b", False), it("c", say("c"))
+    )
     assert summary(spec, plain._replace(configFailFast=True)) == Summary(2, 1)
     assert seen() == ["a", "cleanup"]
 
@@ -436,14 +555,32 @@ def test_parallel(run):
 
 
 def test_config_options(run):
-    spec = mconcat([describe("foo", it("a", True), it("b", False)), it("", True), fit("c", pending)])
-    everything = mconcat([describe("foo", it("a", True), it("b", False)), it("c", pending)])
-    assert summary(everything, plain._replace(configFilterPredicate=Just(path => path[1] == "a"))) == Summary(1, 0)
-    assert summary(everything, plain._replace(configSkipPredicate=Just(path => path[1] == "b"))) == Summary(2, 0)
+    spec = mconcat(
+        [describe("foo", it("a", True), it("b", False)), it("", True), fit("c", pending)]
+    )
+    everything = mconcat(
+        [describe("foo", it("a", True), it("b", False)), it("c", pending)]
+    )
+    assert (
+        summary(
+            everything,
+            plain._replace(configFilterPredicate=Just(path => path[1] == "a")),
+        )
+        == Summary(1, 0)
+    )
+    assert (
+        summary(
+            everything, plain._replace(configSkipPredicate=Just(path => path[1] == "b"))
+        )
+        == Summary(2, 0)
+    )
     assert summary(everything, plain._replace(configDryRun=True)) == Summary(3, 0)
     assert summary(everything, plain._replace(configFailOnPending=True)) == Summary(3, 2)
     assert summary(spec, plain._replace(configFailOnFocused=True)) == Summary(1, 1)
-    assert summary(it("", True), plain._replace(configFailOnEmptyDescription=True)) == Summary(1, 1)
+    assert (
+        summary(it("", True), plain._replace(configFailOnEmptyDescription=True))
+        == Summary(1, 1)
+    )
     assert run(it("", True))[1] == "(unspecified behavior) [✔]"
 
 
@@ -483,7 +620,12 @@ def test_command_line(command_line, tmp_path, monkeypatch):
     assert command_line(two, "-f", "progress", "--no-color")[2][0] == ".F"
     assert command_line(two, "--dry-run")[0] == Summary(2, 0)
     assert command_line(it("x", pending), "--strict")[0] == Summary(1, 1)
-    assert command_line(it("x", pending), "--fail-on=pending,empty", "--no-fail-on", "pending")[0] == Summary(1, 0)
+    assert (
+        command_line(
+            it("x", pending), "--fail-on=pending,empty", "--no-fail-on", "pending"
+        )[0]
+        == Summary(1, 0)
+    )
     (tmp_path / ".hspec").write_text("--match foo  # a comment\n--format=silent\n")
     assert command_line(two)[0] == Summary(1, 0)
     assert command_line(two, "--ignore-dot-hspec")[0] == Summary(2, 1)
@@ -500,7 +642,9 @@ def test_bad_command_lines(command_line):
     def outcome(*args):
         _, err, _, message = command_line(two, *args)
         return (
-            type(err), err.code if err `isinstance` SystemExit else None, message.partition(": ")[2].partition("\n")[0]
+            type(err),
+            err.code if err `isinstance` SystemExit else None,
+            message.partition(": ")[2].partition("\n")[0],
         )
 
     assert outcome("--jobs=x")[1:] == (1, "invalid argument `x' for `--jobs'")
@@ -509,14 +653,19 @@ def test_bad_command_lines(command_line):
     assert outcome("stray")[1:] == (1, "unexpected argument `stray'")
     assert outcome("--match=nothing", "--fail-on=empty")[1] == 1
     _, _, out, _ = command_line(two, "--help")
-    assert any("--[no-]fail-fast" in line for line in out) and any("--match=PATTERN" in line for line in out)
+    assert any("--[no-]fail-fast" in line for line in out) and any(
+        "--match=PATTERN" in line for line in out
+    )
 
 
 def test_exit_status(command_line):
     exc = raised(() => unIO(withArgs(["--format=silent"], hspec(two))))
     assert exc `isinstance` SystemExit and exc.code == 1
     assert unIO(withArgs(["--format=silent", "--match=foo"], hspec(two))) == ()
-    assert raised(() => unIO(withArgs(["--format=silent"], hspecWith(plain, two)))) `isinstance` SystemExit
+    assert (
+        raised(() => unIO(withArgs(["--format=silent"], hspecWith(plain, two))))
+        `isinstance` SystemExit
+    )
 
 
 def test_rerun(command_line):
@@ -527,7 +676,9 @@ def test_rerun(command_line):
     assert command_line(fixed, *args, "--rerun")[0] == Summary(1, 0)
     assert command_line(fixed, *args, "--rerun")[0] == Summary(2, 0)
     assert command_line(two, *args)[0] == Summary(2, 1)
-    assert command_line(fixed, *args, "--rerun", "--rerun-all-on-success")[0] == Summary(2, 0)
+    assert command_line(fixed, *args, "--rerun", "--rerun-all-on-success")[0] == Summary(
+        2, 0
+    )
 
 
 # Megaparsec:
@@ -546,14 +697,24 @@ def test_megaparsec():
         M.runParser_(C.string("abc"), HM.initialState("xyz")) `HM.failsLeaving` "xyz",
     ]
     assert [unIO(x) for x in passing] == [()] * len(passing)
-    assert failure(parse("x") `HM.shouldParse` 1).startswith("expected: 1\nbut parsing failed with error:\n  1:1:\n")
+    assert failure(parse("x") `HM.shouldParse` 1).startswith(
+        "expected: 1\nbut parsing failed with error:\n  1:1:\n"
+    )
     assert failure(parse("1") `HM.shouldParse` 2) == "expected: 2\n but got: 1"
-    assert failure(parse("1") `HM.parseSatisfies` (.>1)) == "the value did not satisfy the predicate: 1"
-    assert failure(parse `HM.shouldFailOn` "1") == "the parser is expected to fail, but it parsed: 1"
+    assert (
+        failure(parse("1") `HM.parseSatisfies` (.>1))
+        == "the value did not satisfy the predicate: 1"
+    )
+    assert (
+        failure(parse `HM.shouldFailOn` "1")
+        == "the parser is expected to fail, but it parsed: 1"
+    )
     assert failure(parse `HM.shouldSucceedOn` "x").startswith(
         "the parser is expected to succeed, but it failed with:\n"
     )
-    assert "but it failed with:\n" in failure(parse("x") `HM.shouldFailWith` HM.err(0, HM.utok("y")))
+    assert "but it failed with:\n" in failure(
+        parse("x") `HM.shouldFailWith` HM.err(0, HM.utok("y"))
+    )
     assert failure(M.runParser_(number, HM.initialState("12ab")) `HM.succeedsLeaving` "b") == (
         'the parser is expected to leave unconsumed input: "b"\nbut it left this: "ab"'
     )

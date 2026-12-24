@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x19997c15
+# __coconut_hash__ = 0xa34a0dcd
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Test/Bartlett.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -116,13 +116,14 @@ def bartlettTest(groups: _coconut.typing.Sequence[_coconut.typing.Sequence[float
     ndf = sum((n for _, n in variances))  #30 (line in Coconut source)
     pooled = sum((v * n for v, n in variances)) / ndf  #31 (line in Coconut source)
     difference = ndf * _math.log(pooled) - sum((n * _math.log(v) for v, n in variances))  #32 (line in Coconut source)
-    correction = 1 + (sum((1 / n for _, n in variances)) - 1 / ndf) / (3 * (len(groups) - 1))  #33 (line in Coconut source)
-    t, d = max(0.0, difference / correction), chiSquared(len(groups) - 1)  #34 (line in Coconut source)
-    return _coconut_tail_call_of(Right)(Test(mkPValue(complCumulative(d, t)), t, d))  #35 (line in Coconut source)
+    correction = 1 + (sum((1 / n for _, n in variances)) - 1 / ndf) / (  #33 (line in Coconut source)
+        3 * (len(groups) - 1))  #34 (line in Coconut source)
+    t, d = max(0.0, difference / correction), chiSquared(len(groups) - 1)  #36 (line in Coconut source)
+    return _coconut_tail_call_of(Right)(Test(mkPValue(complCumulative(d, t)), t, d))  #37 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bartlettTest)  #16 (line in Coconut source)
 
 
-__all__ = [  #38 (line in Coconut source)
-    "bartlettTest",]  #39 (line in Coconut source)
+__all__ = [  #40 (line in Coconut source)
+    "bartlettTest",]  #41 (line in Coconut source)

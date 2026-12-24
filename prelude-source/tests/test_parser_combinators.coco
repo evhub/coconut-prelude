@@ -21,7 +21,15 @@ from prelude.Control.Monad.Combinators.Expr import *  # NOQA (every name)
 from prelude.Control.Monad.Permutations import (
     runPermutation, intercalateEffect, toPermutation, toPermutationWithDefault,
 )
-from prelude.Control.Concurrent.STM import STM, TVar, atomically, newTVarIO, readTVar, writeTVar, check
+from prelude.Control.Concurrent.STM import (
+    STM,
+    TVar,
+    atomically,
+    newTVarIO,
+    readTVar,
+    writeTVar,
+    check,
+)
 from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.base.do_notation import do
 from prelude.base.io import unIO
@@ -70,13 +78,19 @@ case def show_node:
     case(n and If(c, x, y)) = f"{show_ge(n, c)}?{show_gt(n, x)}:{show_gt(n, y)}"
 
 
-def show_gt(parent: Node, node: Node) -> str = show_cmp(node) if level(node) > level(parent) else show_node(node)
+def show_gt(parent: Node, node: Node) -> str = (
+    show_cmp(node) if level(node) > level(parent) else show_node(node)
+)
 
 
-def show_ge(parent: Node, node: Node) -> str = show_cmp(node) if level(node) >= level(parent) else show_node(node)
+def show_ge(parent: Node, node: Node) -> str = (
+    show_cmp(node) if level(node) >= level(parent) else show_node(node)
+)
 
 
-def show_cmp(node: Node) -> str = show_node(node) if level(node) == 0 else parens(show_node(node))
+def show_cmp(node: Node) -> str = (
+    show_node(node) if level(node) == 0 else parens(show_node(node))
+)
 
 
 def random_node(gen: Random, size: int) -> Node =
@@ -141,7 +155,9 @@ def test_expression_errors() -> None:
     assert prs(bare, "1+2") == err(1, utok("+") <> elabel("digit") <> eeof)
     mixed = makeExprParser(term, [[InfixL(binary("-")), InfixR(binary("^"))]])
     assert prs(mixed, "1^2^3") == Bin("^", Val(1), Bin("^", Val(2), Val(3)))
-    assert prs(mixed, "1-2^3") == err(3, utok("^") <> elabel("digit") <> etok("-") <> eeof)
+    assert prs(mixed, "1-2^3") == err(
+        3, utok("^") <> elabel("digit") <> etok("-") <> eeof
+    )
 
 
 def test_permutations() -> None:

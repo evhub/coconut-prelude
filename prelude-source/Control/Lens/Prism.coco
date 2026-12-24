@@ -58,7 +58,9 @@ def matching_(l: Traversal, s: T.Any) -> Either =
     matching_ = matching'
     -- like matching, but for any optic: Right of the first focus
     """
-    next(iter(foci(l, s)) |> map$(Right), None) or Left(run_identity(applied(l, Identity, s)))
+    next(iter(foci(l, s)) |> map$(Right), None) or Left(
+        run_identity(applied(l, Identity, s))
+    )
 
 
 #: _Left :: Prism (Either a c) (Either b c) a b
@@ -71,7 +73,9 @@ _Right: Prism = prism(Right, e => e if e `isinstance` Right else Left(e))
 _Just: Prism = prism(Just, m => Right(m.x) if m `isinstance` Just else Left(m))
 
 #: _Nothing :: Prism' (Maybe a) ()
-_Nothing: Prism = prism_(const(nothing), m => nothing if m `isinstance` Just else Just(()))
+_Nothing: Prism = prism_(
+    const(nothing), m => nothing if m `isinstance` Just else Just(())
+)
 
 #: _Void :: Prism s s a Void
 _Void: Prism = prism(absurd, Left)
@@ -105,7 +109,10 @@ def prefixed(prefix: T.Any) -> Prism =
     prefixed :: Eq a => [a] -> Prism' [a] [a]
     -- what comes after a prefix
     """
-    prism_((prefix+.), s => Just(s[len(prefix) :]) if s[: len(prefix)] == prefix else nothing)
+    prism_(
+        (prefix+.),
+        s => Just(s[len(prefix) :]) if s[: len(prefix)] == prefix else nothing,
+    )
 
 
 def suffixed(suffix: T.Any) -> Prism =
@@ -114,7 +121,10 @@ def suffixed(suffix: T.Any) -> Prism =
     -- what comes before a suffix
     """
     prism_(
-        (.+suffix), s => Just(s[: len(s) - len(suffix)]) if s[max(0, len(s) - len(suffix)) :] == suffix else nothing
+        (.+suffix),
+        s => Just(s[: len(s) - len(suffix)]) if s[
+            max(0, len(s) - len(suffix)) :
+        ] == suffix else nothing,
     )
 
 

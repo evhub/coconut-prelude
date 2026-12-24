@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xae4e7579
+# __coconut_hash__ = 0x7c02680d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Formatting/Clock.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -103,8 +103,11 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #10 (l
 
 def _taken(start: TimeSpec, end: TimeSpec) -> str:  #20 (line in Coconut source)
     nanoseconds = toNanoSecs(end) - toNanoSecs(start)  #21 (line in Coconut source)
-    fitting = [format(fixed(2) % " " % unit, nanoseconds / size) for size, unit in _units if nanoseconds >= size]  #22 (line in Coconut source)
-    return fitting[0] if fitting else f"{nanoseconds} ns"  #23 (line in Coconut source)
+    fitting = [  #22 (line in Coconut source)
+        format(fixed(2) % " " % unit, nanoseconds / size)  #23 (line in Coconut source)
+        for size, unit in _units  #24 (line in Coconut source)
+        if nanoseconds >= size]  #25 (line in Coconut source)
+    return fitting[0] if fitting else f"{nanoseconds} ns"  #27 (line in Coconut source)
 
 
 #: timeSpecs :: Format r (TimeSpec -> TimeSpec -> r)
@@ -112,8 +115,8 @@ def _taken(start: TimeSpec, end: TimeSpec) -> str:  #20 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_taken)  #20 (line in Coconut source)
 
 
-timeSpecs = Format(2, _taken)  #28 (line in Coconut source)
+timeSpecs = Format(2, _taken)  #32 (line in Coconut source)
 
 
-__all__ = [  #31 (line in Coconut source)
-    "timeSpecs",]  #32 (line in Coconut source)
+__all__ = [  #35 (line in Coconut source)
+    "timeSpecs",]  #36 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x98649a11
+# __coconut_hash__ = 0xf96b8add
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Adjunction.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -104,25 +104,25 @@ def unit(cls: type, p: T.Any) -> T.Any:  #11 (line in Coconut source)
     unit :: (ProfunctorAdjunction f u, Profunctor p) => p :-> u (f p)
     -- takes the type f first: unit(Pastro, p) is a Tambara of a Pastro
     """  #15 (line in Coconut source)
-    if (defines)(cls, "__unit__"):  #16 (line in Coconut source)
-        return _coconut_tail_call_of(method(cls, "__unit__"))(p)  #16 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("ProfunctorAdjunction", cls)  #16 (line in Coconut source)
+    if (defines)(cls, "__unit__"):  #18 (line in Coconut source)
+        return _coconut_tail_call_of(method(cls, "__unit__"))(p)  #17 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("ProfunctorAdjunction", cls)  #19 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unit)  #11 (line in Coconut source)
 
 
-@_coconut_tco  #19 (line in Coconut source)
-def counit(t: T.Any) -> T.Any:  #19 (line in Coconut source)
+@_coconut_tco  #23 (line in Coconut source)
+def counit(t: T.Any) -> T.Any:  #23 (line in Coconut source)
     """
     counit :: (ProfunctorAdjunction f u, Profunctor p) => f (u p) :-> p
-    """  #22 (line in Coconut source)
-    if (defines)(t, "__counit__"):  #23 (line in Coconut source)
-        return _coconut_tail_call_of(method(t, "__counit__"))()  #23 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("ProfunctorAdjunction", t)  #23 (line in Coconut source)
+    """  #26 (line in Coconut source)
+    if (defines)(t, "__counit__"):  #29 (line in Coconut source)
+        return _coconut_tail_call_of(method(t, "__counit__"))()  #28 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("ProfunctorAdjunction", t)  #30 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(counit)  #19 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(counit)  #23 (line in Coconut source)
 
 
-__all__ = ["unit", "counit"]  #26 (line in Coconut source)
+__all__ = ["unit", "counit"]  #34 (line in Coconut source)

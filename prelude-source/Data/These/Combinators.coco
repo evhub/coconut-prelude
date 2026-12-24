@@ -33,7 +33,11 @@ def mapThere[B, D](g: B -> D, t: These_[T.Any, B]) -> These_[T.Any, D] =
     second(g, t)
 
 
-def bitraverseThese(f: T.Any -> T.Any, g: T.Any -> T.Any, t: These_[T.Any, T.Any]) -> T.Any =
+def bitraverseThese(
+    f: T.Any -> T.Any,
+    g: T.Any -> T.Any,
+    t: These_[T.Any, T.Any],
+) -> T.Any =
     """
     bitraverseThese :: Applicative f => (a -> f c) -> (b -> f d) -> These a b -> f (These c d)
     """

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcddd5ce5
+# __coconut_hash__ = 0xa4c9a734
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Identity.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -103,171 +103,179 @@ from prelude.base.classes import empty  #9 (line in Coconut source)
 from prelude.base.classes import alt  #9 (line in Coconut source)
 from prelude.base.classes import liftIO  #9 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #9 (line in Coconut source)
-from prelude.base.foldable import toList  #10 (line in Coconut source)
-from prelude.base.foldable import traverse  #10 (line in Coconut source)
-from prelude.base.newtype import Wrapper  #11 (line in Coconut source)
-from prelude.base.types import Maybe  #12 (line in Coconut source)
-from prelude.base.types import Just  #12 (line in Coconut source)
-from prelude.Control.Comonad import capply  #13 (line in Coconut source)
-from prelude.Control.Comonad import extend  #13 (line in Coconut source)
-from prelude.Control.Comonad import extract  #13 (line in Coconut source)
-from prelude.Control.Monad.Trans.Control import _lift_callCC  #14 (line in Coconut source)
-from prelude.Control.Monad.Trans.Control import _lift_catch  #14 (line in Coconut source)
+from prelude.base.foldable import toList  #20 (line in Coconut source)
+from prelude.base.foldable import traverse  #20 (line in Coconut source)
+from prelude.base.newtype import Wrapper  #21 (line in Coconut source)
+from prelude.base.types import Maybe  #22 (line in Coconut source)
+from prelude.base.types import Just  #22 (line in Coconut source)
+from prelude.Control.Comonad import capply  #23 (line in Coconut source)
+from prelude.Control.Comonad import extend  #23 (line in Coconut source)
+from prelude.Control.Comonad import extract  #23 (line in Coconut source)
+from prelude.Control.Monad.Trans.Control import _lift_callCC  #24 (line in Coconut source)
+from prelude.Control.Monad.Trans.Control import _lift_catch  #24 (line in Coconut source)
 
 
-_coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #17 (line in Coconut source)
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #17 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #23 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #26 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #30 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #36 (line in Coconut source)
-if TYPE_CHECKING:  #17 (line in Coconut source)
-    class _coconut_data_fields_IdentityT(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #17 (line in Coconut source)
-        __match_args__ = ('runIdentityT',)  #17 (line in Coconut source)
-        def __new__(cls, runIdentityT: 'T.Any') -> 'IdentityT[_coconut.typing.Any, _coconut.typing.Any]':  #17 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #17 (line in Coconut source)
-        @_coconut.property  #17 (line in Coconut source)
-        def runIdentityT(self) -> 'T.Any':  #17 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #17 (line in Coconut source)
-else:  #17 (line in Coconut source)
-    class _coconut_data_fields_IdentityT(_coconut.typing.NamedTuple("IdentityT", [("runIdentityT", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #17 (line in Coconut source)
-        __slots__ = ()  #17 (line in Coconut source)
-class IdentityT(_coconut_data_fields_IdentityT[_coconut_typevar_M_0, _coconut_typevar_A_0], Wrapper, Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #17 (line in Coconut source)
+_coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #27 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #27 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #33 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #38 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #44 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #50 (line in Coconut source)
+if TYPE_CHECKING:  #27 (line in Coconut source)
+    class _coconut_data_fields_IdentityT(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #27 (line in Coconut source)
+        __match_args__ = ('runIdentityT',)  #27 (line in Coconut source)
+        def __new__(cls, runIdentityT: 'T.Any') -> 'IdentityT[_coconut.typing.Any, _coconut.typing.Any]':  #27 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #27 (line in Coconut source)
+        @_coconut.property  #27 (line in Coconut source)
+        def runIdentityT(self) -> 'T.Any':  #27 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #27 (line in Coconut source)
+else:  #27 (line in Coconut source)
+    class _coconut_data_fields_IdentityT(_coconut.typing.NamedTuple("IdentityT", [("runIdentityT", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #27 (line in Coconut source)
+        __slots__ = ()  #27 (line in Coconut source)
+class IdentityT(_coconut_data_fields_IdentityT[_coconut_typevar_M_0, _coconut_typevar_A_0], Wrapper, Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #27 (line in Coconut source)
     """
     newtype IdentityT m a = IdentityT {runIdentityT :: m a}
-    """  #20 (line in Coconut source)
-    __slots__ = ()  #17 (line in Coconut source)
-    _coconut_is_data = True  #17 (line in Coconut source)
-    __match_args__ = ('runIdentityT',)  #17 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #17 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #17 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #17 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #17 (line in Coconut source)
-    def __eq__(self, other):  #17 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
-    def __hash__(self):  #17 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #17 (line in Coconut source)
-    if not TYPE_CHECKING:  #17 (line in Coconut source)
-        runIdentityT: T.Any  #17 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #17 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (runIdentityT,) = _coconut.data_field_getters(1)  #17 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
-    __record_syntax__ = False  #21 (line in Coconut source)
+    """  #30 (line in Coconut source)
+    __slots__ = ()  #27 (line in Coconut source)
+    _coconut_is_data = True  #27 (line in Coconut source)
+    __match_args__ = ('runIdentityT',)  #27 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #27 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #27 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #27 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #27 (line in Coconut source)
+    def __eq__(self, other):  #27 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #27 (line in Coconut source)
+    def __hash__(self):  #27 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #27 (line in Coconut source)
+    if not TYPE_CHECKING:  #27 (line in Coconut source)
+        runIdentityT: T.Any  #27 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #27 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #27 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #27 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #27 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #27 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (runIdentityT,) = _coconut.data_field_getters(1)  #27 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
+    __record_syntax__ = False  #31 (line in Coconut source)
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> IdentityT[_coconut_typevar_M_0, _coconut_typevar_B_0]:  #23 (line in Coconut source)
-        return IdentityT(fmap(func, self.runIdentityT))  #23 (line in Coconut source)
-
-
-    @classmethod  #25 (line in Coconut source)
-    def __pure__(cls, x: _coconut_typevar_B_1) -> IdentityT[T.Any, _coconut_typevar_B_1]:  #26 (line in Coconut source)
-        return IdentityT(pure(x))  #26 (line in Coconut source)
+    def __fmap__(  #33 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> IdentityT[_coconut_typevar_M_0, _coconut_typevar_B_0]:  #34 (line in Coconut source)
+        return IdentityT(  #33 (line in Coconut source)
+            fmap(func, self.runIdentityT))  #34 (line in Coconut source)
 
 
-    def __ap__(self, other: IdentityT) -> IdentityT:  #28 (line in Coconut source)
-        return IdentityT(ap(self.runIdentityT, other.runIdentityT))  #28 (line in Coconut source)
+    @classmethod  #37 (line in Coconut source)
+    def __pure__(cls, x: _coconut_typevar_B_1) -> IdentityT[T.Any, _coconut_typevar_B_1]:  #38 (line in Coconut source)
+        return IdentityT(pure(x))  #38 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], IdentityT[_coconut_typevar_M_0, _coconut_typevar_B_2]]) -> IdentityT[_coconut_typevar_M_0, _coconut_typevar_B_2]:  #30 (line in Coconut source)
-        return IdentityT((bind)(self.runIdentityT, (lambda x: ((asTypeOf)(func(x), self)).runIdentityT)))  #31 (line in Coconut source)
+    def __ap__(self, other: IdentityT) -> IdentityT:  #40 (line in Coconut source)
+        return IdentityT(  #40 (line in Coconut source)
+            ap(self.runIdentityT, other.runIdentityT))  #41 (line in Coconut source)
 
 
-    @staticmethod  #33 (line in Coconut source)
-    def __empty__() -> IdentityT:  #34 (line in Coconut source)
-        return IdentityT(empty)  #34 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], IdentityT[_coconut_typevar_M_0, _coconut_typevar_B_2]]) -> IdentityT[_coconut_typevar_M_0, _coconut_typevar_B_2]:  #44 (line in Coconut source)
+        return IdentityT((bind)(self.runIdentityT, (lambda x: ((asTypeOf)(func(x), self)).runIdentityT)))  #45 (line in Coconut source)
 
 
-    def __alt__(self, other: IdentityT[_coconut_typevar_M_0, _coconut_typevar_B_3]) -> IdentityT[_coconut_typevar_M_0, _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #36 (line in Coconut source)
-        return IdentityT(  #36 (line in Coconut source)
-            alt(self.runIdentityT, other.runIdentityT))  #37 (line in Coconut source)
+    @staticmethod  #47 (line in Coconut source)
+    def __empty__() -> IdentityT:  #48 (line in Coconut source)
+        return IdentityT(empty)  #48 (line in Coconut source)
 
 
-    @staticmethod  #40 (line in Coconut source)
-    def __lift__(m: T.Any) -> IdentityT:  #41 (line in Coconut source)
-        return IdentityT(m)  #41 (line in Coconut source)
+    def __alt__(self, other: IdentityT[_coconut_typevar_M_0, _coconut_typevar_B_3]) -> IdentityT[_coconut_typevar_M_0, _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #50 (line in Coconut source)
+        return IdentityT(  #50 (line in Coconut source)
+            alt(self.runIdentityT, other.runIdentityT))  #51 (line in Coconut source)
 
 
-    @staticmethod  #43 (line in Coconut source)
-    def __liftIO__(io: T.Any) -> IdentityT:  #44 (line in Coconut source)
-        return IdentityT(liftIO(io))  #44 (line in Coconut source)
+    @staticmethod  #54 (line in Coconut source)
+    def __lift__(m: T.Any) -> IdentityT:  #55 (line in Coconut source)
+        return IdentityT(m)  #55 (line in Coconut source)
 
 
-    @staticmethod  #46 (line in Coconut source)
-    def __controlT__(func: T.Any) -> IdentityT:  #47 (line in Coconut source)
-        return IdentityT(func(lambda m: ((asTypeOf)(m, IdentityT(None))).runIdentityT))  #47 (line in Coconut source)
+    @staticmethod  #57 (line in Coconut source)
+    def __liftIO__(io: T.Any) -> IdentityT:  #58 (line in Coconut source)
+        return IdentityT(liftIO(io))  #58 (line in Coconut source)
 
 
-    @staticmethod  #49 (line in Coconut source)
-    @_coconut_tco  #50 (line in Coconut source)
-    def __resultT__(state: T.Any) -> Maybe[T.Any]:  #50 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(state)  #50 (line in Coconut source)
+    @staticmethod  #60 (line in Coconut source)
+    def __controlT__(func: T.Any) -> IdentityT:  #61 (line in Coconut source)
+        return IdentityT(  #61 (line in Coconut source)
+            func(lambda m: ((asTypeOf)(m, IdentityT(None))).runIdentityT))  #62 (line in Coconut source)
+
+
+    @staticmethod  #65 (line in Coconut source)
+    @_coconut_tco  #66 (line in Coconut source)
+    def __resultT__(state: T.Any) -> Maybe[T.Any]:  #66 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(state)  #66 (line in Coconut source)
 
 # (and a comonad transformer)
 
 
-    @_coconut_tco  #54 (line in Coconut source)
-    def __extract__(self) -> _coconut_typevar_A_0:  #54 (line in Coconut source)
-        return _coconut_tail_call_of(extract)(self.runIdentityT)  #54 (line in Coconut source)
+    @_coconut_tco  #70 (line in Coconut source)
+    def __extract__(self) -> _coconut_typevar_A_0:  #70 (line in Coconut source)
+        return _coconut_tail_call_of(extract)(self.runIdentityT)  #70 (line in Coconut source)
 
 
-    def __extend__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IdentityT:  #56 (line in Coconut source)
-        return IdentityT(extend(_coconut_base_compose(IdentityT, (func, 0, False)), self.runIdentityT))  #56 (line in Coconut source)
+    def __extend__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IdentityT:  #72 (line in Coconut source)
+        return IdentityT(  #72 (line in Coconut source)
+            extend(_coconut_base_compose(IdentityT, (func, 0, False)), self.runIdentityT))  #73 (line in Coconut source)
 
 
-    def __capply__(self, other: IdentityT) -> IdentityT:  #58 (line in Coconut source)
-        return IdentityT(capply(self.runIdentityT, other.runIdentityT))  #58 (line in Coconut source)
+    def __capply__(self, other: IdentityT) -> IdentityT:  #76 (line in Coconut source)
+        return IdentityT(  #76 (line in Coconut source)
+            capply(self.runIdentityT, other.runIdentityT))  #77 (line in Coconut source)
 
 
-    def __lower__(self) -> T.Any:  #60 (line in Coconut source)
-        return self.runIdentityT  #60 (line in Coconut source)
+    def __lower__(self) -> T.Any:  #80 (line in Coconut source)
+        return self.runIdentityT  #80 (line in Coconut source)
 
 
-    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> IdentityT:  #62 (line in Coconut source)
-        return IdentityT(nat(self.runIdentityT))  #62 (line in Coconut source)
+    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> IdentityT:  #82 (line in Coconut source)
+        return IdentityT(  #82 (line in Coconut source)
+            nat(self.runIdentityT))  #83 (line in Coconut source)
 
 
-    @_coconut_tco  #64 (line in Coconut source)
-    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #64 (line in Coconut source)
-        return _coconut_tail_call_of(toList)(self.runIdentityT)  #64 (line in Coconut source)
+    @_coconut_tco  #86 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #86 (line in Coconut source)
+        return _coconut_tail_call_of(toList)(self.runIdentityT)  #86 (line in Coconut source)
 
 
-    @_coconut_tco  #66 (line in Coconut source)
-    def __traverse__(self, func: T.Any) -> T.Any:  #66 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(IdentityT, traverse(func, self.runIdentityT))  #66 (line in Coconut source)
+    @_coconut_tco  #88 (line in Coconut source)
+    def __traverse__(self, func: T.Any) -> T.Any:  #88 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(  #88 (line in Coconut source)
+            IdentityT, traverse(func, self.runIdentityT))  #89 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runIdentityT',))  #66 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runIdentityT',))  #88 (line in Coconut source)
 
-runIdentityT = ((lambda _coconut_obj: _coconut_obj.runIdentityT) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentityT"))  #69 (line in Coconut source)
+runIdentityT = ((lambda _coconut_obj: _coconut_obj.runIdentityT) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentityT"))  #93 (line in Coconut source)
 
 
-def mapIdentityT(func: _coconut.typing.Callable[[T.Any], T.Any], m: IdentityT) -> IdentityT:  #72 (line in Coconut source)
+def mapIdentityT(func: _coconut.typing.Callable[[T.Any], T.Any], m: IdentityT) -> IdentityT:  #96 (line in Coconut source)
     """
     mapIdentityT :: (m a -> n b) -> IdentityT m a -> IdentityT n b
-    """  #75 (line in Coconut source)
-    return IdentityT(func(m.runIdentityT))  #76 (line in Coconut source)
+    """  #99 (line in Coconut source)
+    return IdentityT(func(m.runIdentityT))  #100 (line in Coconut source)
 
 
 # Lifting other operations (see Control.Monad.Signatures for their types):
 
 #: liftCallCC :: CallCC m a' b' -> CallCC (IdentityT m) a b
 #: -- where a' is what the inner monad returns for an a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapIdentityT)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapIdentityT)  #96 (line in Coconut source)
 
 
-liftCallCC = _coconut_partial(_lift_callCC, IdentityT)  #83 (line in Coconut source)
+liftCallCC = _coconut_partial(_lift_callCC, IdentityT)  #107 (line in Coconut source)
 
 #: liftCatch :: Catch e m a' -> Catch e (IdentityT m) a
-liftCatch = _coconut_partial(_lift_catch, IdentityT)  #86 (line in Coconut source)
+liftCatch = _coconut_partial(_lift_catch, IdentityT)  #110 (line in Coconut source)
 
 
-__all__ = [  #89 (line in Coconut source)
-    "IdentityT",  #90 (line in Coconut source)
-    "runIdentityT",  #91 (line in Coconut source)
-    "mapIdentityT",  #92 (line in Coconut source)
-    "liftCallCC",  #93 (line in Coconut source)
-    "liftCatch"]  #94 (line in Coconut source)
+__all__ = [  #113 (line in Coconut source)
+    "IdentityT",  #114 (line in Coconut source)
+    "runIdentityT",  #115 (line in Coconut source)
+    "mapIdentityT",  #116 (line in Coconut source)
+    "liftCallCC",  #117 (line in Coconut source)
+    "liftCatch"]  #118 (line in Coconut source)

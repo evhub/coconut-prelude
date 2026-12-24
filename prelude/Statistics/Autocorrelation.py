@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x16d91eb5
+# __coconut_hash__ = 0x3d2a6986
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Statistics/Autocorrelation.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -115,7 +115,8 @@ def autocorrelation(xs: _coconut.typing.Sequence[float]) -> (_coconut.typing.Tup
     _coconut_where_n_0 = len(xs)  #30 (line in Coconut source)
     _coconut_where_covariances_0 = autocovariance(xs)  #31 (line in Coconut source)
     _coconut_where_r_0 = tuple((c / _coconut_where_covariances_0[0] for c in _coconut_where_covariances_0))  #32 (line in Coconut source)
-    _coconut_where_spreads_0 = [1.96 * _math.sqrt((v * 2 + 1) / _coconut_where_n_0) for v in scan((_coconut.operator.add), [c * c for c in _coconut_where_r_0])]  #33 (line in Coconut source)
+    _coconut_where_spreads_0 = [  #33 (line in Coconut source)
+        1.96 * _math.sqrt((v * 2 + 1) / _coconut_where_n_0) for v in scan((_coconut.operator.add), [c * c for c in _coconut_where_r_0])]  #34 (line in Coconut source)
 
 
     return (_coconut_where_r_0, _bounds((_coconut_minus), _coconut_where_spreads_0, _coconut_where_n_0), _bounds((_coconut.operator.add), _coconut_where_spreads_0, _coconut_where_n_0))  #29 (line in Coconut source)
@@ -123,13 +124,13 @@ def autocorrelation(xs: _coconut.typing.Sequence[float]) -> (_coconut.typing.Tup
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(autocorrelation)  #23 (line in Coconut source)
 
 
-def _bounds(op: _coconut.typing.Callable[[float, float], float], spreads: _coconut.typing.Sequence[float], n: int) -> Vector[float]:  #36 (line in Coconut source)
-    return (1.0, *[op(-1 / n, d) for d in spreads[1:]])  #37 (line in Coconut source)
+def _bounds(op: _coconut.typing.Callable[[float, float], float], spreads: _coconut.typing.Sequence[float], n: int) -> Vector[float]:  #38 (line in Coconut source)
+    return (1.0, *[op(-1 / n, d) for d in spreads[1:]])  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bounds)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bounds)  #38 (line in Coconut source)
 
 
-__all__ = [  #40 (line in Coconut source)
-    "autocovariance",  #41 (line in Coconut source)
-    "autocorrelation"]  #42 (line in Coconut source)
+__all__ = [  #42 (line in Coconut source)
+    "autocovariance",  #43 (line in Coconut source)
+    "autocorrelation"]  #44 (line in Coconut source)

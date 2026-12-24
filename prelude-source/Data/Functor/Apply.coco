@@ -22,7 +22,9 @@ case def ap1:
     (<.>) :: Apply f => f (a -> b) -> f a -> f b
     """
     type(fs: T.Any, xs: T.Any) -> T.Any
-    case(fs `isinstance` _Mapping, xs) = rebuild(fs, ((k, func(xs[k])) for k, func in fs.items() if k in xs))
+    case(fs `isinstance` _Mapping, xs) = rebuild(
+        fs, ((k, func(xs[k])) for k, func in fs.items() if k in xs)
+    )
     case(fs, xs) = ap(fs, xs)
 
 
@@ -40,7 +42,12 @@ def liftF2(func: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any =
     ap1(\fmap((x => y => func(x, y)), xs), ys)
 
 
-def liftF3(func: (T.Any, T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any, zs: T.Any) -> T.Any =
+def liftF3(
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    xs: T.Any,
+    ys: T.Any,
+    zs: T.Any,
+) -> T.Any =
     """
     liftF3 :: Apply w => (a -> b -> c -> d) -> w a -> w b -> w c -> w d
     """

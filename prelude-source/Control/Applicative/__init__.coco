@@ -27,7 +27,16 @@ from prelude.base.classes import Polymorphic, Deferred, Empty
 from prelude.base.foldable import _push, _pushed, asum  # NOQA (re-exported)
 from prelude.Control.Arrow import arr, fanout
 from prelude.Control.Category import andThen
-from prelude.base.types import Maybe, Nothing, Just, nothing, Either, Left, Right, NonTermination
+from prelude.base.types import (
+    Maybe,
+    Nothing,
+    Just,
+    nothing,
+    Either,
+    Left,
+    Right,
+    NonTermination,
+)
 from prelude.base.newtype import Wrapper
 from prelude.Data.Functor.Const import Const, getConst  # NOQA (re-exported)
 from prelude.Data.Functor.Identity import Identity, runIdentity  # NOQA (re-exported)
@@ -148,20 +157,28 @@ data WrappedMonad(unwrapMonad: T.Any):
     -- the Functor, Applicative, and Alternative that a type gets from its
     --  Monad (from __bind__ and __pure__ alone)
     """
-    def __fmap__(self, func: T.Any) -> WrappedMonad = WrappedMonad(self.unwrapMonad `bind` (func ..> pure))
+    def __fmap__(self, func: T.Any) -> WrappedMonad = WrappedMonad(
+        self.unwrapMonad `bind` (func ..> pure)
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> WrappedMonad = WrappedMonad(pure(x))
 
     def __ap__(self, other: WrappedMonad) -> WrappedMonad =
-        WrappedMonad(self.unwrapMonad `bind` (f => other.unwrapMonad `bind` (f ..> pure)))
+        WrappedMonad(
+            self.unwrapMonad `bind` (f => other.unwrapMonad `bind` (f ..> pure))
+        )
 
-    def __bind__(self, func: T.Any) -> WrappedMonad = WrappedMonad(self.unwrapMonad `bind` (func ..> .unwrapMonad))
+    def __bind__(self, func: T.Any) -> WrappedMonad = WrappedMonad(
+        self.unwrapMonad `bind` (func ..> .unwrapMonad)
+    )
 
     @staticmethod
     def __empty__() -> WrappedMonad = WrappedMonad(empty)
 
-    def __alt__(self, other: WrappedMonad) -> WrappedMonad = WrappedMonad(alt(self.unwrapMonad, other.unwrapMonad))
+    def __alt__(self, other: WrappedMonad) -> WrappedMonad = WrappedMonad(
+        alt(self.unwrapMonad, other.unwrapMonad)
+    )
 
 
 WrapMonad = WrappedMonad
@@ -173,7 +190,9 @@ data WrappedArrow(unwrapArrow: T.Any):
     newtype WrappedArrow a b c = WrapArrow {unwrapArrow :: a b c}
     -- the Functor and Applicative (over its output) of any arrow
     """
-    def __fmap__(self, func: T.Any) -> WrappedArrow = WrappedArrow(self.unwrapArrow `andThen` arr(func))
+    def __fmap__(self, func: T.Any) -> WrappedArrow = WrappedArrow(
+        self.unwrapArrow `andThen` arr(func)
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> WrappedArrow = WrappedArrow(arr(const(x)))

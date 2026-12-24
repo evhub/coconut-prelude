@@ -9,7 +9,13 @@ import typing as T
 from prelude.base.show import ShowS
 from prelude.base.types import Just, Maybe, nothing
 from prelude.util import readable_function
-from prelude.Numeric.SpecFunctions import complIncompleteGamma, digamma, incompleteGamma, invIncompleteGamma, logGamma
+from prelude.Numeric.SpecFunctions import (
+    complIncompleteGamma,
+    digamma,
+    incompleteGamma,
+    invIncompleteGamma,
+    logGamma,
+)
 from prelude.Statistics.Distribution import ContDistr
 from prelude.Statistics.Internal import required, shown
 from prelude.System.Random.MWC.Distributions import chiSquare as _chiSquare
@@ -30,7 +36,9 @@ data ChiSquared(chiSquaredNDF: int) from ContDistr:
         -_math.inf if x <= 0 else _math.log(x) * (half - 1) - x / 2 - logGamma(half) - _math.log(2) * half where:
             half = self.chiSquaredNDF / 2
 
-    def __quantile__(self, p: float) -> float = 2 * invIncompleteGamma(self.chiSquaredNDF / 2, p)
+    def __quantile__(self, p: float) -> float = 2 * invIncompleteGamma(
+        self.chiSquaredNDF / 2, p
+    )
 
     def __mean__(self) -> float = float(self.chiSquaredNDF)
 

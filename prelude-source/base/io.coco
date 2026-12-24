@@ -137,7 +137,9 @@ _ahead: T.Any = _weakref.WeakKeyDictionary()
 case def _file:
     """The file object a handle refers to, which has to be open for location to use it."""
     type(handle: T.Any, location: str) -> T.Any
-    case(handle `isinstance` _StdHandle, location) = _file(getattr(_sys, handle._name), location)
+    case(handle `isinstance` _StdHandle, location) = _file(
+        getattr(_sys, handle._name), location
+    )
     case(handle, location if getattr(handle, "closed", False)):
         raise _closed_error(location, handle)
     case(handle, _) = handle
@@ -171,11 +173,21 @@ case def _read_line:
     case(handle, location if handle is stdin and not _ahead.get(_sys.stdin)) =
         _take_ahead(_sys.stdin)
         result = safe_call(_builtins.input)
-        _throw_eof(location, handle) if result.error `isinstance` EOFError else result.unwrap()
+        (
+            _throw_eof(location, handle)
+            if result.error `isinstance` EOFError
+            else result.unwrap()
+        )
     case(handle, location) =
         file = _file(handle, location)
         ahead = _take_ahead(file)
-        line = ahead if ahead == "\n" else ahead + file.readline() if ahead else file.readline()
+        line = (
+            ahead
+            if ahead == "\n"
+            else ahead + file.readline()
+            if ahead
+            else file.readline()
+        )
         (
             _throw_eof(location, handle) if not line
             else line.removesuffix("\n" if line `isinstance` str else b"\n")  # type: ignore
@@ -198,7 +210,11 @@ def putStr(s: str) -> IO[Unit] =
     """
     putStr :: String -> IO ()
     """
-    IO(() => _builtins.print(s, end="", flush=getattr(_sys.stdout, "write_through", False)) ?? ())
+    IO(
+        () => _builtins.print(
+            s, end="", flush=getattr(_sys.stdout, "write_through", False)
+        ) ?? ()
+    )
 
 
 def putChar(c: str) -> IO[Unit] =
@@ -212,7 +228,11 @@ def putStrLn(s: str) -> IO[Unit] =
     """
     putStrLn :: String -> IO ()
     """
-    IO(() => _builtins.print(s, flush=getattr(_sys.stdout, "write_through", False)) ?? ())
+    IO(
+        () => _builtins.print(
+            s, flush=getattr(_sys.stdout, "write_through", False)
+        ) ?? ()
+    )
 
 
 def \print(x: T.Any) -> IO[Unit] =

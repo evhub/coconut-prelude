@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xceeb1d16
+# __coconut_hash__ = 0x5945f948
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Csv/Streaming.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -133,82 +133,93 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #33 (line in Coconut s
 
 
 @_coconut_tco  #40 (line in Coconut source)
-def decodeWith(opts: DecodeOptions, tp: T.Any, hasHeader: HeaderOption, lines: _coconut.typing.Iterable[str]) -> Records:  #40 (line in Coconut source)
+def decodeWith(  #40 (line in Coconut source)
+    opts: DecodeOptions,  #41 (line in Coconut source)
+    tp: T.Any,  #42 (line in Coconut source)
+    hasHeader: HeaderOption,  #43 (line in Coconut source)
+    lines: _coconut.typing.Iterable[str]  #44 (line in Coconut source)
+    ) -> Records:  #45 (line in Coconut source)
     """
     decodeWith :: FromRecord a => DecodeOptions -> HasHeader -> ByteString -> Records a
-    """  #43 (line in Coconut source)
-    return _coconut_tail_call_of(decodeWithP)(_coconut_partial(parseRecord, tp), opts, hasHeader, lines)  #44 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return _coconut_tail_call_of(decodeWithP)(_coconut_partial(parseRecord, tp), opts, hasHeader, lines)  #49 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeWith)  #40 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def decodeWithP(  #47 (line in Coconut source)
-    parser: _coconut.typing.Callable[[T.List[str]], Either[str, T.Any]], opts: DecodeOptions, hasHeader: HeaderOption, lines: _coconut.typing.Iterable[str]  #48 (line in Coconut source)
-    ) -> Records:  #49 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def decodeWithP(  #52 (line in Coconut source)
+    parser: _coconut.typing.Callable[[T.List[str]], Either[str, T.Any]],  #53 (line in Coconut source)
+    opts: DecodeOptions,  #54 (line in Coconut source)
+    hasHeader: HeaderOption,  #55 (line in Coconut source)
+    lines: _coconut.typing.Iterable[str]  #56 (line in Coconut source)
+    ) -> Records:  #57 (line in Coconut source)
     """
     decodeWithP :: (Record -> Parser a) -> DecodeOptions -> HasHeader -> ByteString -> Records a
-    """  #52 (line in Coconut source)
-    return _coconut_tail_call_of(_convert)(parser, _coconut_iter_getitem(_records(opts, lines), _coconut.slice(0 if (isinstance)(hasHeader, NoHeader) else 1, None)))  #53 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    return _coconut_tail_call_of(_convert)(  #61 (line in Coconut source)
+        parser, _coconut_iter_getitem(_records(opts, lines), _coconut.slice(0 if (isinstance)(hasHeader, NoHeader) else 1, None)))  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeWithP)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeWithP)  #52 (line in Coconut source)
 
 
-def _convert(parser: _coconut.typing.Callable[[T.Any], Either], recs: _coconut.typing.Iterable[Either]) -> Records:  #56 (line in Coconut source)
-    return (starmap)(lambda i, rec: rec if (isinstance)(rec, Left) else _converted(parser, i, rec.x), enumerate(recs, 1))  #57 (line in Coconut source)
+def _convert(parser: _coconut.typing.Callable[[T.Any], Either], recs: _coconut.typing.Iterable[Either]) -> Records:  #66 (line in Coconut source)
+    return (starmap)(  #67 (line in Coconut source)
+        lambda i, rec: rec if (isinstance)(rec, Left) else _converted(parser, i, rec.x),  #68 (line in Coconut source)
+        enumerate(recs, 1))  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_convert)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_convert)  #66 (line in Coconut source)
 
 
-@_coconut_tco  #60 (line in Coconut source)
-def decodeByName(tp: T.Any, lines: _coconut.typing.Iterable[str]) -> (_coconut.typing.Tuple[Header, Records]):  #60 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def decodeByName(tp: T.Any, lines: _coconut.typing.Iterable[str]) -> (_coconut.typing.Tuple[Header, Records]):  #72 (line in Coconut source)
     """
     decodeByName :: FromNamedRecord a => ByteString -> Either String (Header, Records a)
     -- (a file that doesn't start with a header has an empty one, and a Left
     --  as its only record)
-    """  #65 (line in Coconut source)
-    return _coconut_tail_call_of(decodeByNameWith)(defaultDecodeOptions, tp, lines)  #66 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return _coconut_tail_call_of(decodeByNameWith)(defaultDecodeOptions, tp, lines)  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeByName)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeByName)  #72 (line in Coconut source)
 
 
-@_coconut_tco  #69 (line in Coconut source)
-def decodeByNameWith(opts: DecodeOptions, tp: T.Any, lines: _coconut.typing.Iterable[str]) -> (_coconut.typing.Tuple[Header, Records]):  #69 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
+def decodeByNameWith(opts: DecodeOptions, tp: T.Any, lines: _coconut.typing.Iterable[str]) -> (_coconut.typing.Tuple[Header, Records]):  #81 (line in Coconut source)
     """
     decodeByNameWith :: FromNamedRecord a => DecodeOptions -> ByteString -> Either String (Header, Records a)
-    """  #72 (line in Coconut source)
-    return _coconut_tail_call_of(decodeByNameWithP)(_coconut_partial(parseNamedRecord, tp), opts, lines)  #73 (line in Coconut source)
+    """  #84 (line in Coconut source)
+    return _coconut_tail_call_of(decodeByNameWithP)(_coconut_partial(parseNamedRecord, tp), opts, lines)  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeByNameWith)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeByNameWith)  #81 (line in Coconut source)
 
 
-def decodeByNameWithP(  #76 (line in Coconut source)
-    parser: _coconut.typing.Callable[[NamedRecord], Either[str, T.Any]], opts: DecodeOptions, lines: _coconut.typing.Iterable[str]) -> (  #77 (line in Coconut source)
-    _coconut.typing.Tuple[Header, Records]):  #78 (line in Coconut source)
+def decodeByNameWithP(  #88 (line in Coconut source)
+    parser: _coconut.typing.Callable[[NamedRecord], Either[str, T.Any]], opts: DecodeOptions, lines: _coconut.typing.Iterable[str]) -> (  #89 (line in Coconut source)
+    _coconut.typing.Tuple[Header, Records]):  #90 (line in Coconut source)
     """
     decodeByNameWithP :: (NamedRecord -> Parser a) -> DecodeOptions -> ByteString -> Either String (Header, Records a)
-    """  #81 (line in Coconut source)
-    recs = iter(_records(opts, lines))  #82 (line in Coconut source)
-    first = next(recs, Left("parse error: there is no header"))  #83 (line in Coconut source)
-    if (isinstance)(first, Left):  #84 (line in Coconut source)
-        return ([], [first,])  #85 (line in Coconut source)
-    return (first.x, _convert(lambda rec: parser(dict(zip(first.x, rec))), recs))  #86 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    recs = iter(_records(opts, lines))  #94 (line in Coconut source)
+    first = next(recs, Left("parse error: there is no header"))  #95 (line in Coconut source)
+    if (isinstance)(first, Left):  #96 (line in Coconut source)
+        return ([], [first,])  #97 (line in Coconut source)
+    return (first.x, _convert(lambda rec: parser(dict(zip(first.x, rec))), recs))  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeByNameWithP)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeByNameWithP)  #88 (line in Coconut source)
 
 
-__all__ = [  #89 (line in Coconut source)
-    "HasHeader",  #90 (line in Coconut source)
-    "NoHeader",  #91 (line in Coconut source)
-    "decode",  #92 (line in Coconut source)
-    "decodeWith",  #93 (line in Coconut source)
-    "decodeWithP",  #94 (line in Coconut source)
-    "decodeByName",  #95 (line in Coconut source)
-    "decodeByNameWith",  #96 (line in Coconut source)
-    "decodeByNameWithP"]  #97 (line in Coconut source)
+__all__ = [  #101 (line in Coconut source)
+    "HasHeader",  #102 (line in Coconut source)
+    "NoHeader",  #103 (line in Coconut source)
+    "decode",  #104 (line in Coconut source)
+    "decodeWith",  #105 (line in Coconut source)
+    "decodeWithP",  #106 (line in Coconut source)
+    "decodeByName",  #107 (line in Coconut source)
+    "decodeByNameWith",  #108 (line in Coconut source)
+    "decodeByNameWithP"]  #109 (line in Coconut source)

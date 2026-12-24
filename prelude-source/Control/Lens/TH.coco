@@ -32,7 +32,13 @@ def makeLensesFor(names: (str; str)$[], cls: type) -> T.Any =
     makeLensesFor :: [(String, String)] -> Name -> DecsQ
     -- lenses for some of the fields of a type, as (field, name of the lens) pairs
     """
-    _types.SimpleNamespace(**{lens_name: field(name) for name, lens_name in names if name in _field_names(cls)})
+    _types.SimpleNamespace(
+        **{
+            lens_name: field(name)
+            for name, lens_name in names
+            if name in _field_names(cls)
+        }
+    )
 
 
 def makeLenses(cls: type) -> T.Any =
@@ -67,7 +73,9 @@ def makePrisms(tp: T.Any) -> T.Any =
     -- a namespace with a prism for each constructor of a union, with an
     --  underscore before its name
     """
-    _types.SimpleNamespace(**{"_" + con.__name__: constructorPrism(con) for con in constructors_of(tp)})
+    _types.SimpleNamespace(
+        **{"_" + con.__name__: constructorPrism(con) for con in constructors_of(tp)}
+    )
 
 
 __all__ = [

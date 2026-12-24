@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1cddb540
+# __coconut_hash__ = 0x67359b3e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Lens/Setter.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -100,290 +100,290 @@ from prelude.Control.Lens.Internal import applied  #9 (line in Coconut source)
 from prelude.Control.Lens.Internal import plain  #9 (line in Coconut source)
 from prelude.Control.Lens.Internal import withIndices  #9 (line in Coconut source)
 from prelude.Control.Lens.Internal import run_identity  #9 (line in Coconut source)
-from prelude.Control.Lens.Type import Setter  #10 (line in Coconut source)
-from prelude.Control.Lens.Type import IndexedSetter  #10 (line in Coconut source)
-from prelude.Control.Monad.Reader.Class import local  #11 (line in Coconut source)
-from prelude.Control.Monad.State.Class import modify  #12 (line in Coconut source)
-from prelude.Control.Monad.Writer.Class import tell  #13 (line in Coconut source)
-from prelude.Control.Monad.Writer.Class import pass_  #13 (line in Coconut source)
-from prelude.Control.Monad.Writer.Class import censor  #13 (line in Coconut source)
-from prelude.Data.Functor.Contravariant import contramap  #14 (line in Coconut source)
-from prelude.Data.Functor.Identity import Identity  #15 (line in Coconut source)
-from prelude.Data.Functor.WithIndex import imap  #16 (line in Coconut source)
+from prelude.Control.Lens.Type import Setter  #16 (line in Coconut source)
+from prelude.Control.Lens.Type import IndexedSetter  #16 (line in Coconut source)
+from prelude.Control.Monad.Reader.Class import local  #17 (line in Coconut source)
+from prelude.Control.Monad.State.Class import modify  #18 (line in Coconut source)
+from prelude.Control.Monad.Writer.Class import tell  #19 (line in Coconut source)
+from prelude.Control.Monad.Writer.Class import pass_  #19 (line in Coconut source)
+from prelude.Control.Monad.Writer.Class import censor  #19 (line in Coconut source)
+from prelude.Data.Functor.Contravariant import contramap  #20 (line in Coconut source)
+from prelude.Data.Functor.Identity import Identity  #21 (line in Coconut source)
+from prelude.Data.Functor.WithIndex import imap  #22 (line in Coconut source)
 
 
 # Making setters:
 
 
-def sets(update: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], T.Any], T.Any]) -> Setter:  #22 (line in Coconut source)
+def sets(update: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], T.Any], T.Any]) -> Setter:  #28 (line in Coconut source)
     """
     sets :: ((a -> b) -> s -> t) -> Setter s t a b
     -- sets(fmap) is mapped
-    """  #26 (line in Coconut source)
-    return _coconut_lambda_partial(plain, lambda k, s: Identity(update(_coconut_base_compose(k, (run_identity, 0, False)), s)))  #27 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    return _coconut_lambda_partial(plain, lambda k, s: Identity(update(_coconut_base_compose(k, (run_identity, 0, False)), s)))  #33 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sets)  #22 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sets)  #28 (line in Coconut source)
 
 
-setting = sets  #30 (line in Coconut source)
+setting = sets  #36 (line in Coconut source)
 
 
-def isets(update: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any, T.Any], T.Any], T.Any], T.Any]) -> IndexedSetter:  #33 (line in Coconut source)
+def isets(update: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any, T.Any], T.Any], T.Any], T.Any]) -> IndexedSetter:  #39 (line in Coconut source)
     """
     isets :: ((i -> a -> b) -> s -> t) -> IndexedSetter i s t a b
-    """  #36 (line in Coconut source)
-    return _coconut_lambda_partial(withIndices, lambda k, s: Identity(update(_coconut_base_compose(k, (run_identity, 0, False)), s)))  #37 (line in Coconut source)
+    """  #42 (line in Coconut source)
+    return _coconut_lambda_partial(withIndices, lambda k, s: Identity(update(_coconut_base_compose(k, (run_identity, 0, False)), s)))  #43 (line in Coconut source)
 
 
 #: mapped :: Functor f => Setter (f a) (f b) a b
 #: -- every element of any Functor (only for setting)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isets)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isets)  #39 (line in Coconut source)
 
 
-mapped: Setter = sets(fmap)  #42 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #42 (line in Coconut source)
+mapped: Setter = sets(fmap)  #48 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #48 (line in Coconut source)
 
 #: lifted :: Monad m => Setter (m a) (m b) a b
-lifted: Setter = mapped  #45 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #45 (line in Coconut source)
+lifted: Setter = mapped  #51 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
 
 #: imapped :: FunctorWithIndex i f => IndexedSetter i (f a) (f b) a b
-imapped: IndexedSetter = isets(imap)  #48 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #48 (line in Coconut source)
+imapped: IndexedSetter = isets(imap)  #54 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #54 (line in Coconut source)
 
 #: contramapped :: Contravariant f => Setter (f b) (f a) a b
 #: -- what goes into a Predicate, Comparison, ...
-contramapped: Setter = sets(contramap)  #52 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #52 (line in Coconut source)
+contramapped: Setter = sets(contramap)  #58 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #58 (line in Coconut source)
 
 #: argument :: Profunctor p => Setter (p b r) (p a r) a b
 #: -- what a function is given: (str |> argument %~ (.+1))(1) == "2"
-argument: Setter = sets(lambda func, f: _coconut_base_compose(func, (f, 0, False)))  #56 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #56 (line in Coconut source)
+argument: Setter = sets(lambda func, f: _coconut_base_compose(func, (f, 0, False)))  #62 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #62 (line in Coconut source)
 
 
 # Using setters:
 
 
-@_coconut_tco  #62 (line in Coconut source)
-def over(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> T.Any:  #62 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def over(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> T.Any:  #68 (line in Coconut source)
     """
     over :: Setter s t a b -> (a -> b) -> s -> t
     (%~) = over
-    """  #66 (line in Coconut source)
-    return _coconut_tail_call_of(run_identity)(applied(l, _coconut_base_compose(func, (Identity, 0, False)), s))  #67 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of(run_identity)(applied(l, _coconut_base_compose(func, (Identity, 0, False)), s))  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(over)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(over)  #68 (line in Coconut source)
 
 
-mapOf = over  #70 (line in Coconut source)
+mapOf = over  #76 (line in Coconut source)
 
 
-@_coconut_tco  #73 (line in Coconut source)
-def iover(l: IndexedSetter, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], s: T.Any) -> T.Any:  #73 (line in Coconut source)
+@_coconut_tco  #79 (line in Coconut source)
+def iover(l: IndexedSetter, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], s: T.Any) -> T.Any:  #79 (line in Coconut source)
     """
     iover :: IndexedSetter i s t a b -> (i -> a -> b) -> s -> t
     (%@~) = iover
-    """  #77 (line in Coconut source)
-    return _coconut_tail_call_of(run_identity)(applied(l, Indexed(lambda i, x: Identity(func(i, x))), s))  #78 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return _coconut_tail_call_of(run_identity)(applied(l, Indexed(lambda i, x: Identity(func(i, x))), s))  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(iover)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(iover)  #79 (line in Coconut source)
 
 
-imapOf = iover  #81 (line in Coconut source)
+imapOf = iover  #87 (line in Coconut source)
 
 
-@_coconut_tco  #84 (line in Coconut source)
-def set(l: Setter, b: T.Any, s: T.Any) -> T.Any:  #84 (line in Coconut source)
+@_coconut_tco  #90 (line in Coconut source)
+def set(l: Setter, b: T.Any, s: T.Any) -> T.Any:  #90 (line in Coconut source)
     """
     set :: Setter s t a b -> b -> s -> t
     (.~) = set
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of(over)(l, const(b), s)  #89 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return _coconut_tail_call_of(over)(l, const(b), s)  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(set)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(set)  #90 (line in Coconut source)
 
 
-set_ = set  #92 (line in Coconut source)
+set_ = set  #98 (line in Coconut source)
 
 
-@_coconut_tco  #95 (line in Coconut source)
-def iset(l: IndexedSetter, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> T.Any:  #95 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def iset(l: IndexedSetter, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> T.Any:  #101 (line in Coconut source)
     """
     iset :: IndexedSetter i s t a b -> (i -> b) -> s -> t
     (.@~) = iset
-    """  #99 (line in Coconut source)
-    return _coconut_tail_call_of(iover)(l, lambda i, _: func(i), s)  #100 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_tail_call_of(iover)(l, lambda i, _: func(i), s)  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(iset)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(iset)  #101 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def assign(l: Setter, b: T.Any) -> T.Any:  #103 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def assign(l: Setter, b: T.Any) -> T.Any:  #109 (line in Coconut source)
     """
     assign :: MonadState s m => Setter s s a b -> b -> m ()
     (.~=) = assign
-    """  #107 (line in Coconut source)
-    return _coconut_tail_call_of(modify)(_coconut_partial(set, l, b))  #108 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    return _coconut_tail_call_of(modify)(_coconut_partial(set, l, b))  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assign)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assign)  #109 (line in Coconut source)
 
 
-@_coconut_tco  #111 (line in Coconut source)
-def modifying(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #111 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def modifying(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #117 (line in Coconut source)
     """
     modifying :: MonadState s m => Setter s s a b -> (a -> b) -> m ()
     (%~=) = modifying
-    """  #115 (line in Coconut source)
-    return _coconut_tail_call_of(modify)(_coconut_partial(over, l, func))  #116 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    return _coconut_tail_call_of(modify)(_coconut_partial(over, l, func))  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifying)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifying)  #117 (line in Coconut source)
 
 
-@_coconut_tco  #119 (line in Coconut source)
-def imodifying(l: IndexedSetter, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> T.Any:  #119 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def imodifying(l: IndexedSetter, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> T.Any:  #125 (line in Coconut source)
     """
     imodifying :: MonadState s m => IndexedSetter i s s a b -> (i -> a -> b) -> m ()
     (%@~=) = imodifying
-    """  #123 (line in Coconut source)
-    return _coconut_tail_call_of(modify)(_coconut_partial(iover, l, func))  #124 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return _coconut_tail_call_of(modify)(_coconut_partial(iover, l, func))  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imodifying)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imodifying)  #125 (line in Coconut source)
 
 
-def assignA(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #127 (line in Coconut source)
+def assignA(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #133 (line in Coconut source)
     """
     assignA :: Setter s t a b -> (s -> b) -> s -> t
     -- set to something worked out from the whole structure
-    """  #131 (line in Coconut source)
-    return lambda s: set(l, func(s), s)  #132 (line in Coconut source)
+    """  #137 (line in Coconut source)
+    return lambda s: set(l, func(s), s)  #138 (line in Coconut source)
 
 
 # Setters in other monads:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assignA)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assignA)  #133 (line in Coconut source)
 
 
-@_coconut_tco  #138 (line in Coconut source)
-def scribe(l: Setter, b: T.Any, blank: T.Any=mempty) -> T.Any:  #138 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def scribe(l: Setter, b: T.Any, blank: T.Any=mempty) -> T.Any:  #144 (line in Coconut source)
     """
     scribe :: (MonadWriter t m, Monoid s) => Setter s t a b -> b -> m ()
     -- tell with only one part of the output filled in; blank is an empty
     --  output to fill it in on, such as ([], 0)
-    """  #143 (line in Coconut source)
-    return _coconut_tail_call_of(tell)(set(l, b, blank))  #144 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return _coconut_tail_call_of(tell)(set(l, b, blank))  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scribe)  #138 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scribe)  #144 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def passing(l: Setter, m: T.Any) -> T.Any:  #147 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def passing(l: Setter, m: T.Any) -> T.Any:  #153 (line in Coconut source)
     """
     passing :: MonadWriter w m => Setter w w u v -> m (a, u -> v) -> m a
-    """  #150 (line in Coconut source)
-    if TYPE_CHECKING:  #151 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((x, _coconut_partial(over, l, func))) for [x, func] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #151 (line in Coconut source)
-    else:  #151 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #151 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #151 (line in Coconut source)
-            _coconut_match_check_0 = False  #151 (line in Coconut source)
-            if TYPE_CHECKING:  #151 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #151 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_sentinel  #151 (line in Coconut source)
-                x = _coconut_sentinel  #151 (line in Coconut source)
-                func = _coconut_sentinel  #151 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #151 (line in Coconut source)
+    """  #156 (line in Coconut source)
+    if TYPE_CHECKING:  #157 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((x, _coconut_partial(over, l, func))) for [x, func] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #157 (line in Coconut source)
+    else:  #157 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #157 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #157 (line in Coconut source)
+            _coconut_match_check_0 = False  #157 (line in Coconut source)
+            if TYPE_CHECKING:  #157 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #157 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_sentinel  #157 (line in Coconut source)
+                x = _coconut_sentinel  #157 (line in Coconut source)
+                func = _coconut_sentinel  #157 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #157 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #151 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #151 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #151 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #151 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_0[0]  #151 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_0[1]  #151 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #151 (line in Coconut source)
-                        _coconut_match_check_0 = True  #151 (line in Coconut source)
-            if _coconut_match_check_0:  #151 (line in Coconut source)
-                x = _coconut_match_set_name_x  #151 (line in Coconut source)
-                func = _coconut_match_set_name_func  #151 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #151 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'pass_(m |> fmap$(def ((x, func)) => (x, over$(l, func))))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #151 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #151 (line in Coconut source)
-                raise _coconut_FunctionMatchError('pass_(m |> fmap$(def ((x, func)) => (x, over$(l, func))))', _coconut_match_args, _coconut_match_kwargs)  #151 (line in Coconut source)
-            return (x, _coconut_partial(over, l, func))  #151 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #157 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #157 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #157 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #157 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_0[0]  #157 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_0[1]  #157 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #157 (line in Coconut source)
+                        _coconut_match_check_0 = True  #157 (line in Coconut source)
+            if _coconut_match_check_0:  #157 (line in Coconut source)
+                x = _coconut_match_set_name_x  #157 (line in Coconut source)
+                func = _coconut_match_set_name_func  #157 (line in Coconut source)
+            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #157 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'pass_(m |> fmap$(def ((x, func)) => (x, over$(l, func))))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #157 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #157 (line in Coconut source)
+                raise _coconut_FunctionMatchError('pass_(m |> fmap$(def ((x, func)) => (x, over$(l, func))))', _coconut_match_args, _coconut_match_kwargs)  #157 (line in Coconut source)
+            return (x, _coconut_partial(over, l, func))  #157 (line in Coconut source)
 
-    return _coconut_tail_call_of(pass_)((fmap)(((lambda _coconut_lambda_arg_0: ([((x, _coconut_partial(over, l, func))) for [x, func] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0), m))  #151 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(passing)  #147 (line in Coconut source)
+    return _coconut_tail_call_of(pass_)((fmap)(((lambda _coconut_lambda_arg_0: ([((x, _coconut_partial(over, l, func))) for [x, func] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0), m))  #157 (line in Coconut source)
 
 
-@_coconut_tco  #154 (line in Coconut source)
-def censoring(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(passing)  #153 (line in Coconut source)
+
+
+@_coconut_tco  #160 (line in Coconut source)
+def censoring(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #160 (line in Coconut source)
     """
     censoring :: MonadWriter w m => Setter w w u v -> (u -> v) -> m a -> m a
-    """  #157 (line in Coconut source)
-    return _coconut_tail_call_of(censor)(_coconut_partial(over, l, func), m)  #158 (line in Coconut source)
+    """  #163 (line in Coconut source)
+    return _coconut_tail_call_of(censor)(_coconut_partial(over, l, func), m)  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(censoring)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(censoring)  #160 (line in Coconut source)
 
 
-@_coconut_tco  #161 (line in Coconut source)
-def locally(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #161 (line in Coconut source)
+@_coconut_tco  #167 (line in Coconut source)
+def locally(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #167 (line in Coconut source)
     """
     locally :: MonadReader s m => Setter s s a b -> (a -> b) -> m r -> m r
     -- runs m with part of its environment changed
-    """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(local)(_coconut_partial(over, l, func), m)  #166 (line in Coconut source)
+    """  #171 (line in Coconut source)
+    return _coconut_tail_call_of(local)(_coconut_partial(over, l, func), m)  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(locally)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(locally)  #167 (line in Coconut source)
 
 
-@_coconut_tco  #169 (line in Coconut source)
-def set_just(l: Setter, b: T.Any, s: T.Any) -> T.Any:  #169 (line in Coconut source)
+@_coconut_tco  #175 (line in Coconut source)
+def set_just(l: Setter, b: T.Any, s: T.Any) -> T.Any:  #175 (line in Coconut source)
     """
     set_just :: Setter s t a (Maybe b) -> b -> s -> t
     set_just = (?~)
-    """  #173 (line in Coconut source)
-    return _coconut_tail_call_of(set)(l, Just(b), s)  #174 (line in Coconut source)
+    """  #179 (line in Coconut source)
+    return _coconut_tail_call_of(set)(l, Just(b), s)  #180 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(set_just)  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(set_just)  #175 (line in Coconut source)
 
 
-__all__ = [  #177 (line in Coconut source)
-    "sets",  #178 (line in Coconut source)
-    "setting",  #179 (line in Coconut source)
-    "isets",  #180 (line in Coconut source)
-    "mapped",  #181 (line in Coconut source)
-    "lifted",  #182 (line in Coconut source)
-    "imapped",  #183 (line in Coconut source)
-    "contramapped",  #184 (line in Coconut source)
-    "argument",  #185 (line in Coconut source)
-    "over",  #186 (line in Coconut source)
-    "mapOf",  #187 (line in Coconut source)
-    "iover",  #188 (line in Coconut source)
-    "imapOf",  #189 (line in Coconut source)
-    "set",  #190 (line in Coconut source)
-    "set_",  #191 (line in Coconut source)
-    "iset",  #192 (line in Coconut source)
-    "assign",  #193 (line in Coconut source)
-    "modifying",  #194 (line in Coconut source)
-    "imodifying",  #195 (line in Coconut source)
-    "assignA",  #196 (line in Coconut source)
-    "scribe",  #197 (line in Coconut source)
-    "passing",  #198 (line in Coconut source)
-    "censoring",  #199 (line in Coconut source)
-    "locally",  #200 (line in Coconut source)
-    "set_just"]  #201 (line in Coconut source)
+__all__ = [  #183 (line in Coconut source)
+    "sets",  #184 (line in Coconut source)
+    "setting",  #185 (line in Coconut source)
+    "isets",  #186 (line in Coconut source)
+    "mapped",  #187 (line in Coconut source)
+    "lifted",  #188 (line in Coconut source)
+    "imapped",  #189 (line in Coconut source)
+    "contramapped",  #190 (line in Coconut source)
+    "argument",  #191 (line in Coconut source)
+    "over",  #192 (line in Coconut source)
+    "mapOf",  #193 (line in Coconut source)
+    "iover",  #194 (line in Coconut source)
+    "imapOf",  #195 (line in Coconut source)
+    "set",  #196 (line in Coconut source)
+    "set_",  #197 (line in Coconut source)
+    "iset",  #198 (line in Coconut source)
+    "assign",  #199 (line in Coconut source)
+    "modifying",  #200 (line in Coconut source)
+    "imodifying",  #201 (line in Coconut source)
+    "assignA",  #202 (line in Coconut source)
+    "scribe",  #203 (line in Coconut source)
+    "passing",  #204 (line in Coconut source)
+    "censoring",  #205 (line in Coconut source)
+    "locally",  #206 (line in Coconut source)
+    "set_just"]  #207 (line in Coconut source)

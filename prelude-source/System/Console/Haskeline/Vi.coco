@@ -163,7 +163,11 @@ def _isnt_word(c: str) -> bool = not _is_word(c)
 def _isnt_other(c: str) -> bool = not _is_other(c)
 
 
-def _either(edge: (str -> bool, InsertMode) -> bool, first: str -> bool, second: str -> bool) -> (InsertMode -> bool) =
+def _either(
+    edge: (str -> bool, InsertMode) -> bool,
+    first: str -> bool,
+    second: str -> bool,
+) -> (InsertMode -> bool) =
     im => edge(first, im) or edge(second, im)
 
 
@@ -177,7 +181,9 @@ _opening = {closing: opening for opening, closing in _closing.items()}
 
 def _distance(brace: str, other: str, graphemes: Graphemes) -> Maybe[int]:
     """How many graphemes there are up to, and including, the brace that matches one."""
-    depths = scan((+), ((baseChar(x) == brace) - (baseChar(x) == other) for x in graphemes), 1)
+    depths = scan(
+        (+), ((baseChar(x) == brace) - (baseChar(x) == other) for x in graphemes), 1
+    )
     return next((Just(i) for i, depth in enumerate(depths) if not depth), Nothing())
 
 
@@ -211,7 +217,9 @@ def deleteMatchingBrace(im: InsertMode) -> (Graphemes; InsertMode) =
     """
     maybe(
         ((), im),
-        i => _cut(im.before + im.after, min(i, len(im.before)), max(i, len(im.before)) + 1),
+        i => _cut(
+            im.before + im.after, min(i, len(im.before)), max(i, len(im.before)) + 1
+        ),
         _matching_brace(im),
     )
 
@@ -262,11 +270,14 @@ case def _past_char:
     case(search) = _to_char(search)
 
 
-def _flipped(search: InlineSearch) -> InlineSearch = search._replace(forward=not search.forward)
+def _flipped(search: InlineSearch) -> InlineSearch = search._replace(
+    forward=not search.forward
+)
 
 
 def _inline_searches[S](
-    use: (InlineSearch, Counted) -> CmdM[S], otherwise: Counted -> CmdM[S]
+    use: (InlineSearch, Counted) -> CmdM[S],
+    otherwise: Counted -> CmdM[S],
 ) -> KeyMap[Counted -> CmdM[S]]:
     """f, F, t, and T, and ; and ,, which repeat the last one of those."""
 
@@ -369,7 +380,9 @@ def _with_movement[S](
     def command(state: Counted) -> CmdM[S] = keyChoiceCmd([
         doAfter(reinputArg, command),
         keyMap({movement: use(helper) for movement, helper in helpers.items()}),
-        _inline_searches((search, state_) => use(SimpleMove(_past_char(search)))(state_), otherwise),
+        _inline_searches(
+            (search, state_) => use(SimpleMove(_past_char(search)))(state_), otherwise
+        ),
         withoutConsuming(otherwise),
     ])(state)
     return command
@@ -397,7 +410,9 @@ def flipCase(cm: CommandMode) -> CommandMode =
     CommandMode(cm.before, mapBaseChars(.swapcase(), cm.after[:1]) + cm.after[1:])
 
 
-def _run_last(state: Counted) -> CmdM[EitherMode] = gets(.vi.lastCommand).__bind__(command => command(state))
+def _run_last(state: Counted) -> CmdM[EitherMode] = gets(.vi.lastCommand).__bind__(
+    command => command(state)
+)
 
 
 repeatableCommands: KeyMap[Counted -> CmdM[EitherMode]] = T.cast(T.Any, choiceCmd([
@@ -444,7 +459,10 @@ def _replacing(im: InsertMode) -> CmdM[InsertMode] = try_(doAfter(choiceCmd([
 
 
 replaceLoop: CommandMode -> CmdM[CommandMode] = (
-    saveForUndo >=> change(insertFromCommandMode) >=> _replacing >=> change(enterCommandModeRight)
+    saveForUndo
+    >=> change(insertFromCommandMode)
+    >=> _replacing
+    >=> change(enterCommandModeRight)
 )
 
 
@@ -455,7 +473,9 @@ data SearchEntry(entryState: InsertMode, searchChar: str):
     """
     data SearchEntry = SearchEntry {entryState :: InsertMode, searchChar :: Char}
     """
-    def beforeCursor(self, prefix: Prefix) -> Graphemes = self.entryState.beforeCursor((*prefix, self.searchChar))
+    def beforeCursor(self, prefix: Prefix) -> Graphemes = self.entryState.beforeCursor(
+        (*prefix, self.searchChar)
+    )
 
     def afterCursor(self) -> Graphemes = self.entryState.afterCursor()
 
@@ -481,7 +501,9 @@ def viEnterSearch(c: str, forward: bool, cm: CommandMode) -> CmdM[CommandMode]:
         ]), loop),
         keyMap({
             simpleChar("\n"): (
-                def (e: SearchEntry) => viSearchHist(forward, e.entryState.before + e.entryState.after, cm)
+                def (e: SearchEntry) => viSearchHist(
+                    forward, e.entryState.before + e.entryState.after, cm
+                )
             ),
         }),
         withoutConsuming(change(def (_: SearchEntry) => cm)),
@@ -535,10 +557,14 @@ _simple_insertions: KeyMap[InsertMode -> CmdM[InsertMode]] = choiceCmd([
 def _insert_chars(typed: str, c: str, im: InsertMode) -> CmdM[InsertMode]:
     """Insert characters for as long as they're typed, and have . insert them again."""
     inserted = typed + c
-    again: Counted -> CmdM[EitherMode] = change(applyArg$(withCommandMode$(insertString$(inserted))))
+    again: Counted -> CmdM[EitherMode] = change(
+        applyArg$(withCommandMode$(insertString$(inserted)))
+    )
     return change(insertChar$(c))(im).__bind__(keyChoiceCmd([
         useChar(following => _insert_chars$(inserted, following)),
-        withoutConsuming(state => _remember(lastCommand=again).__bind__(_ => Result(state))),
+        withoutConsuming(
+            state => _remember(lastCommand=again).__bind__(_ => Result(state))
+        ),
     ]))
 
 

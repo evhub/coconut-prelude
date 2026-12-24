@@ -37,7 +37,9 @@ def _number(width: int, n: int) -> bytes:
 def _string(width: int, s: bytes) -> bytes = s[:width].ljust(width, b"\0")
 
 
-def _text(width: int, s: str) -> bytes = _string(width, s.encode("utf-8", "surrogateescape"))
+def _text(width: int, s: str) -> bytes = _string(
+    width, s.encode("utf-8", "surrogateescape")
+)
 
 
 data _Kind(code: str, size: int = 0, link: bytes = b"", device: (int; int)? = None)
@@ -92,7 +94,11 @@ def _header(entry: GenEntry[T.Any, TarPath, LinkTarget]) -> bytes:
     after = kind.code.encode("latin-1") + _string(100, kind.link) + (
         b"" if entry.entryFormat == V7Format() else extended
     )
-    return before + b"%06o\0 " % (sum(before) + 8 * 0x20 + sum(after)) + after.ljust(356, b"\0")
+    return (
+        before
+        + b"%06o\0 " % (sum(before) + 8 * 0x20 + sum(after))
+        + after.ljust(356, b"\0")
+    )
 
 
 def _padded(content: bytes, size: int) -> bytes = content + bytes(-size % 512)
@@ -102,7 +108,10 @@ case def _body:
     """What's after an entry's header."""
     type(content: EntryContent, fmt: Format) -> bytes
     case(NormalFile(content, size), _) = _padded(content, size)
-    case(OtherEntryType(code, content, size), fmt if code not in "KL" or fmt == GnuFormat()) =
+    case(
+        OtherEntryType(code, content, size),
+        fmt if code not in "KL" or fmt == GnuFormat()
+    ) =
         _padded(content, size)
     case(OtherEntryType(_, _, _), _):
         raise ValueError("writeEntry: long names and links are a GNU extension")
@@ -132,7 +141,9 @@ def _read_file(path: str, size: int) -> bytes:
     with open(path, "rb") as file:
         found = file.read()
     if len(found) != size:
-        raise OSError(f"defaultRead: File size changed, expecting {size}; got {len(found)}: {path}")
+        raise OSError(
+            f"defaultRead: File size changed, expecting {size}; got {len(found)}: {path}"
+        )
     return found
 
 
@@ -144,7 +155,9 @@ case def _with_file:
 
 
 def _file_entry(entry: GenEntry[str, TarPath, LinkTarget]) -> bytes =
-    writeEntry(T.cast(T.Any, entry._replace(entryContent=_with_file(entry.entryContent))))
+    writeEntry(
+        T.cast(T.Any, entry._replace(entryContent=_with_file(entry.entryContent)))
+    )
 
 
 def writeEntry_(entry: GenEntry[str, TarPath, LinkTarget]) -> IO[bytes] =

@@ -25,7 +25,9 @@ data Family(number: int):
     """
     newtype Family = GeneralFamily CInt
     """
-    def __show__(self) -> str = _family_names.get(self.number) ?? f"GeneralFamily {self.number}"
+    def __show__(self) -> str = (
+        _family_names.get(self.number) ?? f"GeneralFamily {self.number}"
+    )
 
     def __repr__(self) -> str = self.__show__()
 
@@ -72,9 +74,33 @@ UnsupportedFamily: Family = Family(-1)
 _family_names: T.Dict[int, str] = {-1: "UnsupportedFamily"} | {
     getattr(_socket, name): name
     for name in (
-        "AF_ROUTE", "AF_UNSPEC", "AF_UNIX", "AF_INET", "AF_INET6", "AF_AX25", "AF_IPX", "AF_APPLETALK", "AF_NETROM",
-        "AF_BRIDGE", "AF_ATMPVC", "AF_X25", "AF_ROSE", "AF_DECnet", "AF_NETBEUI", "AF_SECURITY", "AF_PACKET", "AF_ASH",
-        "AF_ECONET", "AF_ATMSVC", "AF_SNA", "AF_IRDA", "AF_PPPOX", "AF_WANPIPE", "AF_BLUETOOTH", "AF_CAN", "AF_LINK",
+        "AF_ROUTE",
+        "AF_UNSPEC",
+        "AF_UNIX",
+        "AF_INET",
+        "AF_INET6",
+        "AF_AX25",
+        "AF_IPX",
+        "AF_APPLETALK",
+        "AF_NETROM",
+        "AF_BRIDGE",
+        "AF_ATMPVC",
+        "AF_X25",
+        "AF_ROSE",
+        "AF_DECnet",
+        "AF_NETBEUI",
+        "AF_SECURITY",
+        "AF_PACKET",
+        "AF_ASH",
+        "AF_ECONET",
+        "AF_ATMSVC",
+        "AF_SNA",
+        "AF_IRDA",
+        "AF_PPPOX",
+        "AF_WANPIPE",
+        "AF_BLUETOOTH",
+        "AF_CAN",
+        "AF_LINK",
     )
     if _socket `hasattr` name
 }
@@ -108,7 +134,9 @@ data SocketType(number: int):
     """
     newtype SocketType = GeneralSocketType CInt
     """
-    def __show__(self) -> str = _type_names.get(self.number) ?? f"GeneralSocketType {self.number}"
+    def __show__(self) -> str = (
+        _type_names.get(self.number) ?? f"GeneralSocketType {self.number}"
+    )
 
     def __repr__(self) -> str = self.__show__()
 
@@ -141,7 +169,8 @@ _type_names: T.Dict[int, str] = {
     Datagram.number: "Datagram",
 } | {
     getattr(_socket, python): name
-    for python, name in (("SOCK_RAW", "Raw"), ("SOCK_RDM", "RDM"), ("SOCK_SEQPACKET", "SeqPacket"))
+    for python,
+    name in (("SOCK_RAW", "Raw"), ("SOCK_RDM", "RDM"), ("SOCK_SEQPACKET", "SeqPacket"))
     if _socket `hasattr` python
 }
 
@@ -229,7 +258,12 @@ union SockAddr:
     -- one is shown as 127.0.0.1:80, [::1]:80, or its path
     """
     data SockAddrInet(port: PortNumber, host: HostAddress)
-    data SockAddrInet6(port: PortNumber, flow: FlowInfo, host: HostAddress6, scope: ScopeID)
+    data SockAddrInet6(
+        port: PortNumber,
+        flow: FlowInfo,
+        host: HostAddress6,
+        scope: ScopeID,
+    )
     data SockAddrUnix(path: str)
 
     with:
@@ -261,7 +295,9 @@ case def _to_python:
     """The address as Python's socket module has it."""
     type(address: SockAddr) -> T.Any
     case(SockAddrInet(port, host)) = (_dotted(host), port)
-    case(SockAddrInet6(port, flow, host, scope)) = (_with_colons(host), port, flow, scope)
+    case(SockAddrInet6(port, flow, host, scope)) = (
+        _with_colons(host), port, flow, scope
+    )
     # (names that start with a zero byte aren't files, and can have any bytes in them)
     case(SockAddrUnix(path)) = path.encode("latin-1") if path.startswith("\0") else path
 
@@ -269,10 +305,14 @@ case def _to_python:
 case def _from_python:
     """An address of Python's."""
     type(address: T.Any) -> SockAddr
-    case((str() as host, port)) = SockAddrInet(port, tupleToHostAddress(unpack("4B", IPv4Address(host).packed)))
+    case((str() as host, port)) = SockAddrInet(
+        port, tupleToHostAddress(unpack("4B", IPv4Address(host).packed))
+    )
     case((str() as host, port, flow, scope)) =
         # (a scope can be after the address too)
-        SockAddrInet6(port, flow, unpack(">4I", IPv6Address(host.partition("%")[0]).packed), scope)
+        SockAddrInet6(
+            port, flow, unpack(">4I", IPv6Address(host.partition("%")[0]).packed), scope
+        )
     case(str() as path) = SockAddrUnix(path)
     case(bytes() as path) = SockAddrUnix(path.decode("latin-1"))
     case(other):
@@ -297,7 +337,9 @@ class Socket:
 
     def __repr__(self) -> str = self.__show__()
 
-    def __eq__(self, other: object) -> bool = other `isinstance` Socket and self.sock is other.sock
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` Socket and self.sock is other.sock
+    )
 
     def __hash__(self) -> int = hash(self.sock)
 

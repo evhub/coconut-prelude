@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1bd07345
+# __coconut_hash__ = 0x2d2e8549
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Attoparsec/ByteString/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -220,194 +220,195 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #106 (
 
 @_coconut_tco  #109 (line in Coconut source)
 def _class_bytes(spec: str) -> T.FrozenSet[int]:  #109 (line in Coconut source)
-    return _coconut_tail_call_of(frozenset)(map(ord, _class_members(spec)))  #109 (line in Coconut source)
+    return _coconut_tail_call_of(frozenset)(  #109 (line in Coconut source)
+        map(ord, _class_members(spec)))  #110 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_class_bytes)  #109 (line in Coconut source)
 
 
-def inClass(spec: str) -> _coconut.typing.Callable[[int], bool]:  #112 (line in Coconut source)
+def inClass(spec: str) -> _coconut.typing.Callable[[int], bool]:  #114 (line in Coconut source)
     """
     inClass :: String -> Word8 -> Bool
     -- whether a byte is one of those in spec, which can have ranges:
     --  inClass("a-zA-Z_"). (To include a -, put it first or last.)
-    """  #117 (line in Coconut source)
-    members = _class_bytes(spec)  #118 (line in Coconut source)
-    return lambda w: w in members  #119 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    members = _class_bytes(spec)  #120 (line in Coconut source)
+    return lambda w: w in members  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inClass)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inClass)  #114 (line in Coconut source)
 
 
-def notInClass(spec: str) -> _coconut.typing.Callable[[int], bool]:  #122 (line in Coconut source)
+def notInClass(spec: str) -> _coconut.typing.Callable[[int], bool]:  #124 (line in Coconut source)
     """
     notInClass :: String -> Word8 -> Bool
-    """  #125 (line in Coconut source)
-    members = _class_bytes(spec)  #126 (line in Coconut source)
-    return lambda w: w not in members  #127 (line in Coconut source)
+    """  #127 (line in Coconut source)
+    members = _class_bytes(spec)  #128 (line in Coconut source)
+    return lambda w: w not in members  #129 (line in Coconut source)
 
 
 # ByteStrings:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(notInClass)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(notInClass)  #124 (line in Coconut source)
 
 
-@_coconut_tco  #133 (line in Coconut source)
-def takeWhile(pred: _coconut.typing.Callable[[int], bool]) -> Parser[bytes]:  #133 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def takeWhile(pred: _coconut.typing.Callable[[int], bool]) -> Parser[bytes]:  #135 (line in Coconut source)
     """
     takeWhile :: (Word8 -> Bool) -> Parser ByteString
     -- the longest run of bytes that pred holds for, which can be empty (so
     --  many(takeWhile(...)) never ends)
-    """  #138 (line in Coconut source)
-    return _coconut_tail_call_of(_take_while)(pred)  #139 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(_take_while)(pred)  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhile)  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhile)  #135 (line in Coconut source)
 
 
-@_coconut_tco  #142 (line in Coconut source)
-def takeWhile1(pred: _coconut.typing.Callable[[int], bool]) -> Parser[bytes]:  #142 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def takeWhile1(pred: _coconut.typing.Callable[[int], bool]) -> Parser[bytes]:  #144 (line in Coconut source)
     """
     takeWhile1 :: (Word8 -> Bool) -> Parser ByteString
     -- takeWhile, but fails if there isn't at least one
-    """  #146 (line in Coconut source)
-    return _coconut_tail_call_of(_take_while1)(pred)  #147 (line in Coconut source)
+    """  #148 (line in Coconut source)
+    return _coconut_tail_call_of(_take_while1)(pred)  #149 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhile1)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhile1)  #144 (line in Coconut source)
 
 
-@_coconut_tco  #150 (line in Coconut source)
-def takeWhileIncluding(pred: _coconut.typing.Callable[[int], bool]) -> Parser[bytes]:  #150 (line in Coconut source)
+@_coconut_tco  #152 (line in Coconut source)
+def takeWhileIncluding(pred: _coconut.typing.Callable[[int], bool]) -> Parser[bytes]:  #152 (line in Coconut source)
     """
     takeWhileIncluding :: (Word8 -> Bool) -> Parser ByteString
     -- takeWhile, and the byte that ended it; fails if the input ends first
-    """  #154 (line in Coconut source)
-    return _coconut_tail_call_of(_reader)(_coconut_partial(_including, pred, 0))  #155 (line in Coconut source)
+    """  #156 (line in Coconut source)
+    return _coconut_tail_call_of(_reader)(_coconut_partial(_including, pred, 0))  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhileIncluding)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhileIncluding)  #152 (line in Coconut source)
 
 
-@_coconut_tco  #158 (line in Coconut source)
-def takeTill(pred: _coconut.typing.Callable[[int], bool]) -> Parser[bytes]:  #158 (line in Coconut source)
+@_coconut_tco  #160 (line in Coconut source)
+def takeTill(pred: _coconut.typing.Callable[[int], bool]) -> Parser[bytes]:  #160 (line in Coconut source)
     """
     takeTill :: (Word8 -> Bool) -> Parser ByteString
     -- everything before the first byte that pred holds for
-    """  #162 (line in Coconut source)
-    return _coconut_tail_call_of(_take_while)(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)))  #163 (line in Coconut source)
+    """  #164 (line in Coconut source)
+    return _coconut_tail_call_of(_take_while)(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)))  #165 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeTill)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeTill)  #160 (line in Coconut source)
 
 
-@_coconut_tco  #166 (line in Coconut source)
-def skipWhile(pred: _coconut.typing.Callable[[int], bool]) -> Parser[Unit]:  #166 (line in Coconut source)
+@_coconut_tco  #168 (line in Coconut source)
+def skipWhile(pred: _coconut.typing.Callable[[int], bool]) -> Parser[Unit]:  #168 (line in Coconut source)
     """
     skipWhile :: (Word8 -> Bool) -> Parser ()
-    """  #169 (line in Coconut source)
-    return _coconut_tail_call_of(_take_while(pred).__fmap__)(const(()))  #170 (line in Coconut source)
+    """  #171 (line in Coconut source)
+    return _coconut_tail_call_of(_take_while(pred).__fmap__)(const(()))  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipWhile)  #166 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipWhile)  #168 (line in Coconut source)
 
 
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #173 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #175 (line in Coconut source)
 
-@_coconut_tco  #173 (line in Coconut source)
-def scan(state: _coconut_typevar_S_0, func: _coconut.typing.Callable[[_coconut_typevar_S_0, int], Maybe[_coconut_typevar_S_0]]) -> Parser[bytes]:  #173 (line in Coconut source)
+@_coconut_tco  #175 (line in Coconut source)
+def scan(state: _coconut_typevar_S_0, func: _coconut.typing.Callable[[_coconut_typevar_S_0, int], Maybe[_coconut_typevar_S_0]]) -> Parser[bytes]:  #175 (line in Coconut source)
     """
     scan :: s -> (s -> Word8 -> Maybe s) -> Parser ByteString
     -- bytes for as long as func gives a new state for them
-    """  #177 (line in Coconut source)
-    return _coconut_tail_call_of(_scanner(state, func).__fmap__)(_coconut.operator.itemgetter((0)))  #178 (line in Coconut source)
+    """  #179 (line in Coconut source)
+    return _coconut_tail_call_of(_scanner(state, func).__fmap__)(_coconut.operator.itemgetter((0)))  #180 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scan)  #173 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scan)  #175 (line in Coconut source)
 
 
-_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #181 (line in Coconut source)
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #183 (line in Coconut source)
 
-@_coconut_tco  #181 (line in Coconut source)
-def runScanner(state: _coconut_typevar_S_1, func: _coconut.typing.Callable[[_coconut_typevar_S_1, int], Maybe[_coconut_typevar_S_1]]) -> Parser[(_coconut.typing.Tuple[bytes, _coconut_typevar_S_1])]:  #181 (line in Coconut source)
+@_coconut_tco  #183 (line in Coconut source)
+def runScanner(state: _coconut_typevar_S_1, func: _coconut.typing.Callable[[_coconut_typevar_S_1, int], Maybe[_coconut_typevar_S_1]]) -> Parser[(_coconut.typing.Tuple[bytes, _coconut_typevar_S_1])]:  #183 (line in Coconut source)
     """
     runScanner :: s -> (s -> Word8 -> Maybe s) -> Parser (ByteString, s)
     -- scan, with the last state
-    """  #185 (line in Coconut source)
-    return _coconut_tail_call_of(_scanner)(state, func)  #186 (line in Coconut source)
+    """  #187 (line in Coconut source)
+    return _coconut_tail_call_of(_scanner)(state, func)  #188 (line in Coconut source)
 
 
 #: takeByteString :: Parser ByteString
 #: -- all of the rest of the input
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runScanner)  #181 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runScanner)  #183 (line in Coconut source)
 
 
-takeByteString: Parser[bytes] = _reader(_rest)  #191 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #191 (line in Coconut source)
-takeLazyByteString = takeByteString  #192 (line in Coconut source)
+takeByteString: Parser[bytes] = _reader(_rest)  #193 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #193 (line in Coconut source)
+takeLazyByteString = takeByteString  #194 (line in Coconut source)
 
 #: getChunk :: Parser (Maybe ByteString)
 #: -- what's left of the pieces of input that have arrived, without reading it,
 #: --  or Nothing at the end
-getChunk: Parser[Maybe[bytes]] = _reader(_chunk)  #197 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #197 (line in Coconut source)
+getChunk: Parser[Maybe[bytes]] = _reader(_chunk)  #199 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #199 (line in Coconut source)
 
 
-__all__ = ["_coconut_op_U3c_U3f_U3e",  #200 (line in Coconut source)
-    "IResult",  #202 (line in Coconut source)
-    "Fail",  #203 (line in Coconut source)
-    "Partial",  #204 (line in Coconut source)
-    "Done",  #205 (line in Coconut source)
-    "compareResults",  #206 (line in Coconut source)
-    "eitherResult",  #207 (line in Coconut source)
-    "match_",  #208 (line in Coconut source)
-    "lazy",  #209 (line in Coconut source)
-    "maybeResult",  #210 (line in Coconut source)
-    "parse",  #211 (line in Coconut source)
-    "parseOnly",  #212 (line in Coconut source)
-    "parseTest",  #213 (line in Coconut source)
-    "parseWith",  #214 (line in Coconut source)
-    "string",  #215 (line in Coconut source)
-    "take",  #216 (line in Coconut source)
-    "Parser",  #217 (line in Coconut source)
-    "atEnd",  #218 (line in Coconut source)
-    "endOfInput",  #219 (line in Coconut source)
-    "feed",  #220 (line in Coconut source)
-    "try_",  #221 (line in Coconut source)
-    "choice",  #222 (line in Coconut source)
-    "option",  #223 (line in Coconut source)
-    "many_",  #224 (line in Coconut source)
-    "many1",  #225 (line in Coconut source)
-    "many1_",  #226 (line in Coconut source)
-    "count",  #227 (line in Coconut source)
-    "manyTill",  #228 (line in Coconut source)
-    "manyTill_",  #229 (line in Coconut source)
-    "sepBy",  #230 (line in Coconut source)
-    "sepBy_",  #231 (line in Coconut source)
-    "sepBy1",  #232 (line in Coconut source)
-    "sepBy1_",  #233 (line in Coconut source)
-    "skipMany",  #234 (line in Coconut source)
-    "skipMany1",  #235 (line in Coconut source)
-    "eitherP",  #236 (line in Coconut source)
-    "Result",  #237 (line in Coconut source)
-    "satisfy",  #238 (line in Coconut source)
-    "satisfyWith",  #239 (line in Coconut source)
-    "skip",  #240 (line in Coconut source)
-    "word8",  #241 (line in Coconut source)
-    "notWord8",  #242 (line in Coconut source)
-    "anyWord8",  #243 (line in Coconut source)
-    "peekWord8",  #244 (line in Coconut source)
-    "peekWord8_",  #245 (line in Coconut source)
-    "inClass",  #246 (line in Coconut source)
-    "notInClass",  #247 (line in Coconut source)
-    "takeWhile",  #248 (line in Coconut source)
-    "takeWhile1",  #249 (line in Coconut source)
-    "takeWhileIncluding",  #250 (line in Coconut source)
-    "takeTill",  #251 (line in Coconut source)
-    "skipWhile",  #252 (line in Coconut source)
-    "scan",  #253 (line in Coconut source)
-    "runScanner",  #254 (line in Coconut source)
-    "takeByteString",  #255 (line in Coconut source)
-    "takeLazyByteString",  #256 (line in Coconut source)
-    "getChunk"]  #257 (line in Coconut source)
+__all__ = ["_coconut_op_U3c_U3f_U3e",  #202 (line in Coconut source)
+    "IResult",  #204 (line in Coconut source)
+    "Fail",  #205 (line in Coconut source)
+    "Partial",  #206 (line in Coconut source)
+    "Done",  #207 (line in Coconut source)
+    "compareResults",  #208 (line in Coconut source)
+    "eitherResult",  #209 (line in Coconut source)
+    "match_",  #210 (line in Coconut source)
+    "lazy",  #211 (line in Coconut source)
+    "maybeResult",  #212 (line in Coconut source)
+    "parse",  #213 (line in Coconut source)
+    "parseOnly",  #214 (line in Coconut source)
+    "parseTest",  #215 (line in Coconut source)
+    "parseWith",  #216 (line in Coconut source)
+    "string",  #217 (line in Coconut source)
+    "take",  #218 (line in Coconut source)
+    "Parser",  #219 (line in Coconut source)
+    "atEnd",  #220 (line in Coconut source)
+    "endOfInput",  #221 (line in Coconut source)
+    "feed",  #222 (line in Coconut source)
+    "try_",  #223 (line in Coconut source)
+    "choice",  #224 (line in Coconut source)
+    "option",  #225 (line in Coconut source)
+    "many_",  #226 (line in Coconut source)
+    "many1",  #227 (line in Coconut source)
+    "many1_",  #228 (line in Coconut source)
+    "count",  #229 (line in Coconut source)
+    "manyTill",  #230 (line in Coconut source)
+    "manyTill_",  #231 (line in Coconut source)
+    "sepBy",  #232 (line in Coconut source)
+    "sepBy_",  #233 (line in Coconut source)
+    "sepBy1",  #234 (line in Coconut source)
+    "sepBy1_",  #235 (line in Coconut source)
+    "skipMany",  #236 (line in Coconut source)
+    "skipMany1",  #237 (line in Coconut source)
+    "eitherP",  #238 (line in Coconut source)
+    "Result",  #239 (line in Coconut source)
+    "satisfy",  #240 (line in Coconut source)
+    "satisfyWith",  #241 (line in Coconut source)
+    "skip",  #242 (line in Coconut source)
+    "word8",  #243 (line in Coconut source)
+    "notWord8",  #244 (line in Coconut source)
+    "anyWord8",  #245 (line in Coconut source)
+    "peekWord8",  #246 (line in Coconut source)
+    "peekWord8_",  #247 (line in Coconut source)
+    "inClass",  #248 (line in Coconut source)
+    "notInClass",  #249 (line in Coconut source)
+    "takeWhile",  #250 (line in Coconut source)
+    "takeWhile1",  #251 (line in Coconut source)
+    "takeWhileIncluding",  #252 (line in Coconut source)
+    "takeTill",  #253 (line in Coconut source)
+    "skipWhile",  #254 (line in Coconut source)
+    "scan",  #255 (line in Coconut source)
+    "runScanner",  #256 (line in Coconut source)
+    "takeByteString",  #257 (line in Coconut source)
+    "takeLazyByteString",  #258 (line in Coconut source)
+    "getChunk"]  #259 (line in Coconut source)

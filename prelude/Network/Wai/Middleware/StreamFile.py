@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x51eede27
+# __coconut_hash__ = 0xb4066f0d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/StreamFile.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -94,94 +94,94 @@ from prelude.Network.Wai import responseToStream  #7 (line in Coconut source)
 from prelude.Network.Wai import responseStream  #7 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #10 (line in Coconut source)
-    @_coconut_tco  #10 (line in Coconut source)
-    def _streamed(res: Response) -> Response:  #10 (line in Coconut source)
-        """A file as a stream, with its length."""  #10 (line in Coconut source)
+if TYPE_CHECKING:  #17 (line in Coconut source)
+    @_coconut_tco  #17 (line in Coconut source)
+    def _streamed(res: Response) -> Response:  #17 (line in Coconut source)
+        """A file as a stream, with its length."""  #17 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, ResponseFile, 'ResponseFile', 4)  # type: _coconut_matched_fields  #13 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #13 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #13 (line in Coconut source)
-        if _coconut.isinstance(res, ResponseFile) and _coconut.bool():  #13 (line in Coconut source)
-            _coconut_case_item_0 = _coconut.fields_of(ResponseFile)(res)[3]  #13 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_0, _coconut_case_instance_0)  #13 (line in Coconut source)
-            status = _coconut.fields_of(ResponseFile)(res)[0]  #13 (line in Coconut source)
-            headers = _coconut.fields_of(ResponseFile)(res)[1]  #13 (line in Coconut source)
-            path = _coconut.fields_of(ResponseFile)(res)[2]  #13 (line in Coconut source)
-            _coconut_case_res_0 = res  #13 (line in Coconut source)
-            _coconut_where_size_0 = _os.path.getsize(path)  #17 (line in Coconut source)
-            return responseStream(status, [(hContentLength, b"%d" % _coconut_where_size_0), *headers], lambda write, flush: (  #14 (line in Coconut source)
-                responseToStream(_coconut_case_res_0)[2](lambda body: body(write, flush))))  #15 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, ResponseFile, 'ResponseFile', 4)  # type: _coconut_matched_fields  #20 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #20 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #20 (line in Coconut source)
+        if _coconut.isinstance(res, ResponseFile) and _coconut.bool():  #20 (line in Coconut source)
+            _coconut_case_item_0 = _coconut.fields_of(ResponseFile)(res)[3]  #20 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_0, _coconut_case_instance_0)  #20 (line in Coconut source)
+            status = _coconut.fields_of(ResponseFile)(res)[0]  #20 (line in Coconut source)
+            headers = _coconut.fields_of(ResponseFile)(res)[1]  #20 (line in Coconut source)
+            path = _coconut.fields_of(ResponseFile)(res)[2]  #20 (line in Coconut source)
+            _coconut_case_res_0 = res  #20 (line in Coconut source)
+            _coconut_where_size_0 = _os.path.getsize(path)  #24 (line in Coconut source)
+            return responseStream(status, [(hContentLength, b"%d" % _coconut_where_size_0), *headers], lambda write, flush: (  #21 (line in Coconut source)
+                responseToStream(_coconut_case_res_0)[2](lambda body: body(write, flush))))  #22 (line in Coconut source)
 
-        return res  #18 (line in Coconut source)
+        return res  #25 (line in Coconut source)
 
 
 #: streamFile :: Middleware
 #: -- turns responses that are files into streams, for other middleware
-else:  #10 (line in Coconut source)
-    @_coconut_tco  #10 (line in Coconut source)
-    @_coconut_match_params('0 res', {"res": 'Response', "return": 'Response'})  #11 (line in Coconut source)
-    def _streamed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #10 (line in Coconut source)
-        """A file as a stream, with its length."""  #10 (line in Coconut source)
+else:  #17 (line in Coconut source)
+    @_coconut_tco  #17 (line in Coconut source)
+    @_coconut_match_params('0 res', {"res": 'Response', "return": 'Response'})  #18 (line in Coconut source)
+    def _streamed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #17 (line in Coconut source)
+        """A file as a stream, with its length."""  #17 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #10 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #10 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #17 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #17 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #10 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #10 (line in Coconut source)
-        if not _coconut_match_check_0:  #13 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #13 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("res" in _coconut_match_kwargs)):  #13 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("res")  #13 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, ResponseFile):  #13 (line in Coconut source)
-                    _coconut_match_set_name_res = _coconut_match_temp_0  #13 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, ResponseFile, 'ResponseFile', 4)  # type: _coconut_matched_fields  #13 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #13 (line in Coconut source)
-                        _coconut_match_set_name_status = _coconut_match_temp_1[0]  #13 (line in Coconut source)
-                        _coconut_match_set_name_headers = _coconut_match_temp_1[1]  #13 (line in Coconut source)
-                        _coconut_match_set_name_path = _coconut_match_temp_1[2]  #13 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_temp_1[3]  #13 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #13 (line in Coconut source)
-                            _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #13 (line in Coconut source)
-                            if _coconut_match_temp_3 is not None:  #13 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #13 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #13 (line in Coconut source)
-            if _coconut_match_check_0:  #13 (line in Coconut source)
-                res = _coconut_match_set_name_res  #13 (line in Coconut source)
-                status = _coconut_match_set_name_status  #13 (line in Coconut source)
-                headers = _coconut_match_set_name_headers  #13 (line in Coconut source)
-                path = _coconut_match_set_name_path  #13 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #17 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #17 (line in Coconut source)
+        if not _coconut_match_check_0:  #20 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #20 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("res" in _coconut_match_kwargs)):  #20 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("res")  #20 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, ResponseFile):  #20 (line in Coconut source)
+                    _coconut_match_set_name_res = _coconut_match_temp_0  #20 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, ResponseFile, 'ResponseFile', 4)  # type: _coconut_matched_fields  #20 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #20 (line in Coconut source)
+                        _coconut_match_set_name_status = _coconut_match_temp_1[0]  #20 (line in Coconut source)
+                        _coconut_match_set_name_headers = _coconut_match_temp_1[1]  #20 (line in Coconut source)
+                        _coconut_match_set_name_path = _coconut_match_temp_1[2]  #20 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_temp_1[3]  #20 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #20 (line in Coconut source)
+                            _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #20 (line in Coconut source)
+                            if _coconut_match_temp_3 is not None:  #20 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #20 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #20 (line in Coconut source)
+            if _coconut_match_check_0:  #20 (line in Coconut source)
+                res = _coconut_match_set_name_res  #20 (line in Coconut source)
+                status = _coconut_match_set_name_status  #20 (line in Coconut source)
+                headers = _coconut_match_set_name_headers  #20 (line in Coconut source)
+                path = _coconut_match_set_name_path  #20 (line in Coconut source)
 
-                _coconut_where_size_0 = _os.path.getsize(path)  #17 (line in Coconut source)
-                return _coconut_tail_call_of(responseStream)(status, [(hContentLength, b"%d" % _coconut_where_size_0), *headers], lambda write, flush: (  #14 (line in Coconut source)
-                    responseToStream(res)[2](lambda body: body(write, flush))))  #15 (line in Coconut source)
-
-
-        if not _coconut_match_check_0:  #18 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #18 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("res" in _coconut_match_kwargs)):  #18 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("res")  #18 (line in Coconut source)
-                _coconut_match_set_name_res = _coconut_match_temp_4  #18 (line in Coconut source)
-                if not _coconut_match_kwargs:  #18 (line in Coconut source)
-                    _coconut_match_check_0 = True  #18 (line in Coconut source)
-            if _coconut_match_check_0:  #18 (line in Coconut source)
-                res = _coconut_match_set_name_res  #18 (line in Coconut source)
-
-                return res  #18 (line in Coconut source)
+                _coconut_where_size_0 = _os.path.getsize(path)  #24 (line in Coconut source)
+                return _coconut_tail_call_of(responseStream)(status, [(hContentLength, b"%d" % _coconut_where_size_0), *headers], lambda write, flush: (  #21 (line in Coconut source)
+                    responseToStream(res)[2](lambda body: body(write, flush))))  #22 (line in Coconut source)
 
 
+        if not _coconut_match_check_0:  #25 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #25 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("res" in _coconut_match_kwargs)):  #25 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("res")  #25 (line in Coconut source)
+                _coconut_match_set_name_res = _coconut_match_temp_4  #25 (line in Coconut source)
+                if not _coconut_match_kwargs:  #25 (line in Coconut source)
+                    _coconut_match_check_0 = True  #25 (line in Coconut source)
+            if _coconut_match_check_0:  #25 (line in Coconut source)
+                res = _coconut_match_set_name_res  #25 (line in Coconut source)
 
-
-
-        if _coconut_match_check_0 is False:  #10 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _streamed:', _coconut_match_args, _coconut_match_kwargs)  #10 (line in Coconut source)
+                return res  #25 (line in Coconut source)
 
 
 
 
-streamFile: Middleware = modifyResponse(_streamed)  #23 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #23 (line in Coconut source)
+
+        if _coconut_match_check_0 is False:  #17 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _streamed:', _coconut_match_args, _coconut_match_kwargs)  #17 (line in Coconut source)
 
 
-__all__ = [  #26 (line in Coconut source)
-    "streamFile",]  #27 (line in Coconut source)
+
+
+streamFile: Middleware = modifyResponse(_streamed)  #30 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #30 (line in Coconut source)
+
+
+__all__ = [  #33 (line in Coconut source)
+    "streamFile",]  #34 (line in Coconut source)

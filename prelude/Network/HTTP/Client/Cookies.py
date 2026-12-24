@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4983dde5
+# __coconut_hash__ = 0x6d94e70
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Client/Cookies.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -115,716 +115,741 @@ from prelude.Network.HTTP.Client.Types import CookieJar  #21 (line in Coconut so
 from prelude.Network.HTTP.Client.Types import Request  #21 (line in Coconut source)
 from prelude.Network.HTTP.Client.Types import Response  #21 (line in Coconut source)
 from prelude.Network.HTTP.Client.Types import equivCookie  #21 (line in Coconut source)
-from prelude.Network.HTTP.Types.Header import hCookie  #22 (line in Coconut source)
-from prelude.Network.HTTP.Types.Header import hSetCookie  #22 (line in Coconut source)
-from prelude.Web.Cookie import SetCookie  #23 (line in Coconut source)
-from prelude.Web.Cookie import parseSetCookie  #23 (line in Coconut source)
-from prelude.Web.Cookie import renderCookiesBS  #23 (line in Coconut source)
+from prelude.Network.HTTP.Types.Header import hCookie  #28 (line in Coconut source)
+from prelude.Network.HTTP.Types.Header import hSetCookie  #28 (line in Coconut source)
+from prelude.Web.Cookie import SetCookie  #29 (line in Coconut source)
+from prelude.Web.Cookie import parseSetCookie  #29 (line in Coconut source)
+from prelude.Web.Cookie import renderCookiesBS  #29 (line in Coconut source)
 
 
 # Jars:
 
 
-@_coconut_tco  #29 (line in Coconut source)
-def createCookieJar(cookies: _coconut.typing.Sequence[Cookie]) -> CookieJar:  #29 (line in Coconut source)
+@_coconut_tco  #35 (line in Coconut source)
+def createCookieJar(cookies: _coconut.typing.Sequence[Cookie]) -> CookieJar:  #35 (line in Coconut source)
     """
     createCookieJar :: [Cookie] -> CookieJar
-    """  #32 (line in Coconut source)
-    return _coconut_tail_call_of(CookieJar)(cookies)  #33 (line in Coconut source)
+    """  #38 (line in Coconut source)
+    return _coconut_tail_call_of(CookieJar)(cookies)  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(createCookieJar)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(createCookieJar)  #35 (line in Coconut source)
 
 
-def destroyCookieJar(jar: CookieJar) -> _coconut.typing.Sequence[Cookie]:  #36 (line in Coconut source)
+def destroyCookieJar(jar: CookieJar) -> _coconut.typing.Sequence[Cookie]:  #42 (line in Coconut source)
     """
     destroyCookieJar :: CookieJar -> [Cookie]
-    """  #39 (line in Coconut source)
-    return jar.expose  #40 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return jar.expose  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(destroyCookieJar)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(destroyCookieJar)  #42 (line in Coconut source)
 
 
-def compareCookies(x: Cookie, y: Cookie) -> Ordering:  #43 (line in Coconut source)
+def compareCookies(x: Cookie, y: Cookie) -> Ordering:  #49 (line in Coconut source)
     """
     compareCookies :: Cookie -> Cookie -> Ordering
     -- the order to send them in: longer paths first, and then older cookies
-    """  #47 (line in Coconut source)
-    return lt if _sending_order(x) <= _sending_order(y) else gt  #48 (line in Coconut source)
+    """  #53 (line in Coconut source)
+    return lt if _sending_order(x) <= _sending_order(y) else gt  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(compareCookies)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(compareCookies)  #49 (line in Coconut source)
 
 
-def _sending_order(cookie: Cookie) -> (_coconut.typing.Tuple[int, UTCTime]):  #51 (line in Coconut source)
-    return (-len(cookie.cookie_path), cookie.cookie_creation_time)  #51 (line in Coconut source)
+def _sending_order(cookie: Cookie) -> (_coconut.typing.Tuple[int, UTCTime]):  #57 (line in Coconut source)
+    return (-len(cookie.cookie_path), cookie.cookie_creation_time)  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sending_order)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sending_order)  #57 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def insertIntoCookieJar(cookie: Cookie, jar: CookieJar) -> CookieJar:  #54 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def insertIntoCookieJar(cookie: Cookie, jar: CookieJar) -> CookieJar:  #60 (line in Coconut source)
     """
     insertIntoCookieJar :: Cookie -> CookieJar -> CookieJar
     -- without looking for one that it replaces
-    """  #58 (line in Coconut source)
-    return _coconut_tail_call_of(CookieJar)([cookie, *jar.expose])  #59 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return _coconut_tail_call_of(CookieJar)([cookie, *jar.expose])  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertIntoCookieJar)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertIntoCookieJar)  #60 (line in Coconut source)
 
 
-def removeExistingCookieFromCookieJar(cookie: Cookie, jar: CookieJar) -> (_coconut.typing.Tuple[Maybe[Cookie], CookieJar]):  #62 (line in Coconut source)
+def removeExistingCookieFromCookieJar(cookie: Cookie, jar: CookieJar) -> (_coconut.typing.Tuple[Maybe[Cookie], CookieJar]):  #68 (line in Coconut source)
     """
     removeExistingCookieFromCookieJar :: Cookie -> CookieJar -> (Maybe Cookie, CookieJar)
     -- the one that's equivCookie, if there is one, and the rest
-    """  #66 (line in Coconut source)
-    _coconut_where_found_0 = [other for other in jar.expose if (equivCookie)(other, cookie)]  #68 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    _coconut_where_found_0 = [other for other in jar.expose if (equivCookie)(other, cookie)]  #74 (line in Coconut source)
 
 
-    return (Just(_coconut_where_found_0[0]) if _coconut_where_found_0 else nothing, CookieJar([other for other in jar.expose if not (equivCookie)(other, cookie)]))  #67 (line in Coconut source)
+    return (Just(_coconut_where_found_0[0]) if _coconut_where_found_0 else nothing, CookieJar([other for other in jar.expose if not (equivCookie)(other, cookie)]))  #73 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeExistingCookieFromCookieJar)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeExistingCookieFromCookieJar)  #68 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def evictExpiredCookies(jar: CookieJar, now: UTCTime) -> CookieJar:  #71 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def evictExpiredCookies(jar: CookieJar, now: UTCTime) -> CookieJar:  #77 (line in Coconut source)
     """
     evictExpiredCookies :: CookieJar -> UTCTime -> CookieJar
-    """  #74 (line in Coconut source)
-    return _coconut_tail_call_of(CookieJar)([cookie for cookie in jar.expose if cookie.cookie_expiry_time >= now])  #75 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(CookieJar)([cookie for cookie in jar.expose if cookie.cookie_expiry_time >= now])  #81 (line in Coconut source)
 
 
 # What cookies are for:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(evictExpiredCookies)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(evictExpiredCookies)  #77 (line in Coconut source)
 
 
-def isIpAddress(host: bytes) -> bool:  #81 (line in Coconut source)
+def isIpAddress(host: bytes) -> bool:  #87 (line in Coconut source)
     """
     isIpAddress :: ByteString -> Bool
     -- an IPv4 one
-    """  #85 (line in Coconut source)
-    _coconut_where_parts_0 = host.split(b".")  #87 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    _coconut_where_parts_0 = host.split(b".")  #93 (line in Coconut source)
 
 
-    return len(_coconut_where_parts_0) == 4 and all((part.isdigit() and int(part) < 256 for part in _coconut_where_parts_0))  #86 (line in Coconut source)
+    return len(_coconut_where_parts_0) == 4 and all((part.isdigit() and int(part) < 256 for part in _coconut_where_parts_0))  #92 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isIpAddress)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isIpAddress)  #87 (line in Coconut source)
 
 
-def domainMatches(host: bytes, domain: bytes) -> bool:  #90 (line in Coconut source)
+def domainMatches(host: bytes, domain: bytes) -> bool:  #96 (line in Coconut source)
     """
     domainMatches :: ByteString -> ByteString -> Bool
     -- whether host is the cookie's domain, or in it
-    """  #94 (line in Coconut source)
-    _coconut_where_folded_host_0, _coconut_where_folded_domain_0 = foldCase(host), foldCase(domain)  #98 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    _coconut_where_folded_host_0, _coconut_where_folded_domain_0 = foldCase(host), foldCase(domain)  #104 (line in Coconut source)
 
 
-    return _coconut_where_folded_host_0 == _coconut_where_folded_domain_0 or (  #95 (line in Coconut source)
-        _coconut_where_folded_host_0.endswith(b"." + _coconut_where_folded_domain_0) and not isIpAddress(host))  #96 (line in Coconut source)
+    return _coconut_where_folded_host_0 == _coconut_where_folded_domain_0 or (  #101 (line in Coconut source)
+        _coconut_where_folded_host_0.endswith(b"." + _coconut_where_folded_domain_0) and not isIpAddress(host))  #102 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(domainMatches)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(domainMatches)  #96 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
-def pathMatches(path: bytes, cookie_path: bytes) -> bool:  #101 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def pathMatches(path: bytes, cookie_path: bytes) -> bool:  #107 (line in Coconut source)
     """
     pathMatches :: ByteString -> ByteString -> Bool
     -- whether path is the cookie's, or below it
-    """  #105 (line in Coconut source)
-    _coconut_where_whole_0 = path if path.startswith(b"/") else b"/" + path  #107 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    _coconut_where_whole_0 = path if path.startswith(b"/") else b"/" + path  #113 (line in Coconut source)
 
 
-    if TYPE_CHECKING:  #106 (line in Coconut source)
-        return _coconut_where_whole_0 == cookie_path or _coconut_where_whole_0.startswith(cookie_path if cookie_path.endswith(b"/") else cookie_path + b"/")  #106 (line in Coconut source)
-    else:  #106 (line in Coconut source)
-        _coconut_tail_operand_0 = _coconut_where_whole_0 == cookie_path  #106 (line in Coconut source)
-        if _coconut_tail_operand_0:  #106 (line in Coconut source)
-            return _coconut_tail_operand_0  #106 (line in Coconut source)
-        return _coconut_tail_call_of(_coconut_where_whole_0.startswith)(cookie_path if cookie_path.endswith(b"/") else cookie_path + b"/")  #106 (line in Coconut source)
+    if TYPE_CHECKING:  #112 (line in Coconut source)
+        return _coconut_where_whole_0 == cookie_path or _coconut_where_whole_0.startswith(cookie_path if cookie_path.endswith(b"/") else cookie_path + b"/")  #112 (line in Coconut source)
+    else:  #112 (line in Coconut source)
+        _coconut_tail_operand_0 = _coconut_where_whole_0 == cookie_path  #112 (line in Coconut source)
+        if _coconut_tail_operand_0:  #112 (line in Coconut source)
+            return _coconut_tail_operand_0  #112 (line in Coconut source)
+        return _coconut_tail_call_of(_coconut_where_whole_0.startswith)(cookie_path if cookie_path.endswith(b"/") else cookie_path + b"/")  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathMatches)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathMatches)  #107 (line in Coconut source)
 
 
-def defaultPath(req: Request) -> bytes:  #110 (line in Coconut source)
+def defaultPath(req: Request) -> bytes:  #116 (line in Coconut source)
     """
     defaultPath :: Request -> ByteString
     -- of a cookie that doesn't say: the request's path, up to its last /
-    """  #114 (line in Coconut source)
-    return (req.path.rpartition(b"/")[0] if req.path.startswith(b"/") else b"") or b"/"  #115 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    return (req.path.rpartition(b"/")[0] if req.path.startswith(b"/") else b"") or b"/"  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultPath)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultPath)  #116 (line in Coconut source)
 
 
-_SHARED = re.compile(br"(?:ac|co|com|edu|gob|gov|gouv|mil|net|nom|or|org)\.[a-z]{2}")  #118 (line in Coconut source)
+_SHARED = re.compile(br"(?:ac|co|com|edu|gob|gov|gouv|mil|net|nom|or|org)\.[a-z]{2}")  #124 (line in Coconut source)
 
 
-def isPublicSuffix(domain: bytes) -> bool:  #121 (line in Coconut source)
+def isPublicSuffix(domain: bytes) -> bool:  #127 (line in Coconut source)
     """
     isPublicSuffix :: ByteString -> Bool
     -- a guess: see above
-    """  #125 (line in Coconut source)
-    return b"." not in domain or bool(_SHARED.fullmatch(foldCase(domain)))  #126 (line in Coconut source)
+    """  #131 (line in Coconut source)
+    return b"." not in domain or bool(_SHARED.fullmatch(foldCase(domain)))  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPublicSuffix)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPublicSuffix)  #127 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #129 (line in Coconut source)
-    def isPotentiallyTrustworthyOrigin(secure: bool, host: bytes) -> bool:  #129 (line in Coconut source)
+if TYPE_CHECKING:  #135 (line in Coconut source)
+    def isPotentiallyTrustworthyOrigin(secure: bool, host: bytes) -> bool:  #135 (line in Coconut source)
         """
     isPotentiallyTrustworthyOrigin :: Bool -> ByteString -> Bool
     -- whether secure cookies can be sent there: given whether it's by HTTPS,
     --  and otherwise only to this computer
-    """  #129 (line in Coconut source)
+    """  #135 (line in Coconut source)
 
-        if _coconut.isinstance(secure, _coconut.bool) and secure is True:  #136 (line in Coconut source)
-            return True  #136 (line in Coconut source)
-        return _is_loopback(host.strip(b"[]").decode("latin-1")) or bool(  #137 (line in Coconut source)
-            re.fullmatch(br"(?:.*\.)?localhost\.?", host))  #138 (line in Coconut source)
+        if _coconut.isinstance(secure, _coconut.bool) and secure is True:  #142 (line in Coconut source)
+            return True  #142 (line in Coconut source)
+        return _is_loopback(host.strip(b"[]").decode("latin-1")) or bool(  #143 (line in Coconut source)
+            re.fullmatch(br"(?:.*\.)?localhost\.?", host))  #144 (line in Coconut source)
 
 
-else:  #129 (line in Coconut source)
-    @_coconut_match_params('1 secure, host', {"secure": 'bool', "host": 'bytes', "return": 'bool'})  #129 (line in Coconut source)
-    def isPotentiallyTrustworthyOrigin(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #129 (line in Coconut source)
+else:  #135 (line in Coconut source)
+    @_coconut_match_params('1 secure, host', {"secure": 'bool', "host": 'bytes', "return": 'bool'})  #135 (line in Coconut source)
+    def isPotentiallyTrustworthyOrigin(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #135 (line in Coconut source)
         """
     isPotentiallyTrustworthyOrigin :: Bool -> ByteString -> Bool
     -- whether secure cookies can be sent there: given whether it's by HTTPS,
     --  and otherwise only to this computer
-    """  #129 (line in Coconut source)
+    """  #135 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #129 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #129 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #135 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #135 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #129 (line in Coconut source)
-        if not _coconut_match_check_0:  #136 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #136 (line in Coconut source)
-                if _coconut_match_args[0] is True:  #136 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #136 (line in Coconut source)
-                        _coconut_match_check_0 = True  #136 (line in Coconut source)
-            if _coconut_match_check_0:  #136 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #135 (line in Coconut source)
+        if not _coconut_match_check_0:  #142 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #142 (line in Coconut source)
+                if _coconut_match_args[0] is True:  #142 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #142 (line in Coconut source)
+                        _coconut_match_check_0 = True  #142 (line in Coconut source)
+            if _coconut_match_check_0:  #142 (line in Coconut source)
 
-                return True  #136 (line in Coconut source)
+                return True  #142 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #137 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("host" in _coconut_match_kwargs)):  #137 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("host")  #137 (line in Coconut source)
-                _coconut_match_set_name_host = _coconut_match_temp_0  #137 (line in Coconut source)
-                if not _coconut_match_kwargs:  #137 (line in Coconut source)
-                    _coconut_match_check_0 = True  #137 (line in Coconut source)
-            if _coconut_match_check_0:  #137 (line in Coconut source)
-                host = _coconut_match_set_name_host  #137 (line in Coconut source)
+        if not _coconut_match_check_0:  #143 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("host" in _coconut_match_kwargs)):  #143 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("host")  #143 (line in Coconut source)
+                _coconut_match_set_name_host = _coconut_match_temp_0  #143 (line in Coconut source)
+                if not _coconut_match_kwargs:  #143 (line in Coconut source)
+                    _coconut_match_check_0 = True  #143 (line in Coconut source)
+            if _coconut_match_check_0:  #143 (line in Coconut source)
+                host = _coconut_match_set_name_host  #143 (line in Coconut source)
 
-                return _is_loopback(host.strip(b"[]").decode("latin-1")) or bool(  #137 (line in Coconut source)
-                    re.fullmatch(br"(?:.*\.)?localhost\.?", host))  #138 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #129 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def isPotentiallyTrustworthyOrigin:', _coconut_match_args, _coconut_match_kwargs)  #129 (line in Coconut source)
+                return _is_loopback(host.strip(b"[]").decode("latin-1")) or bool(  #143 (line in Coconut source)
+                    re.fullmatch(br"(?:.*\.)?localhost\.?", host))  #144 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #135 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def isPotentiallyTrustworthyOrigin:', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
 
-def _is_loopback(host: str) -> bool:  #142 (line in Coconut source)
-    try:  #143 (line in Coconut source)
-        return _ipaddress.ip_address(host).is_loopback  #144 (line in Coconut source)
-    except ValueError:  #145 (line in Coconut source)
-        return False  #146 (line in Coconut source)
+
+
+
+def _is_loopback(host: str) -> bool:  #148 (line in Coconut source)
+    try:  #149 (line in Coconut source)
+        return _ipaddress.ip_address(host).is_loopback  #150 (line in Coconut source)
+    except ValueError:  #151 (line in Coconut source)
+        return False  #152 (line in Coconut source)
 
 
 # Sending:
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_loopback)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_loopback)  #148 (line in Coconut source)
 
 
-def _is_for(req: Request, is_http_api: bool, cookie: Cookie) -> bool:  #151 (line in Coconut source)
-    return ((foldCase(req.host) == foldCase(cookie.cookie_domain) if cookie.cookie_host_only  #153 (line in Coconut source)
-            else domainMatches(req.host, cookie.cookie_domain)  #154 (line in Coconut source)
-        ) and pathMatches(req.path, cookie.cookie_path)  #155 (line in Coconut source)
-        and (not cookie.cookie_secure_only or isPotentiallyTrustworthyOrigin(req.secure, req.host))  #156 (line in Coconut source)
-        and (not cookie.cookie_http_only or is_http_api))  #157 (line in Coconut source)
+def _is_for(req: Request, is_http_api: bool, cookie: Cookie) -> bool:  #157 (line in Coconut source)
+    return ((foldCase(req.host) == foldCase(cookie.cookie_domain) if cookie.cookie_host_only  #159 (line in Coconut source)
+            else domainMatches(req.host, cookie.cookie_domain)  #160 (line in Coconut source)
+        ) and pathMatches(req.path, cookie.cookie_path)  #161 (line in Coconut source)
+        and (  #162 (line in Coconut source)
+            not cookie.cookie_secure_only  #163 (line in Coconut source)
+            or isPotentiallyTrustworthyOrigin(req.secure, req.host))  #164 (line in Coconut source)
+        and (not cookie.cookie_http_only or is_http_api))  #166 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_for)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_for)  #157 (line in Coconut source)
 
 
-def computeCookieString(req: Request, jar: CookieJar, now: UTCTime, is_http_api: bool) -> (_coconut.typing.Tuple[bytes, CookieJar]):  #161 (line in Coconut source)
+def computeCookieString(req: Request, jar: CookieJar, now: UTCTime, is_http_api: bool) -> (_coconut.typing.Tuple[bytes, CookieJar]):  #170 (line in Coconut source)
     """
     computeCookieString :: Request -> CookieJar -> UTCTime -> Bool -> (ByteString, CookieJar)
     -- the Cookie header to send, and the jar, with when they were last used
-    """  #165 (line in Coconut source)
-    _coconut_where_sent_0 = sorted((cookie for cookie in jar.expose if _is_for(req, is_http_api, cookie)), key=_sending_order)  #167 (line in Coconut source)
-    _coconut_where_used_0 = [  #168 (line in Coconut source)
-        cookie._replace(cookie_last_access_time=now) if _is_for(req, is_http_api, cookie) else cookie  #169 (line in Coconut source)
-        for cookie in jar.expose]  #170 (line in Coconut source)
+    """  #174 (line in Coconut source)
+    _coconut_where_sent_0 = sorted(  #176 (line in Coconut source)
+        (cookie for cookie in jar.expose if _is_for(req, is_http_api, cookie)),  #177 (line in Coconut source)
+        key=_sending_order)  #178 (line in Coconut source)
+    _coconut_where_used_0 = [  #180 (line in Coconut source)
+        cookie._replace(cookie_last_access_time=now) if _is_for(  #181 (line in Coconut source)
+            req, is_http_api, cookie  #182 (line in Coconut source)
+        ) else cookie  #183 (line in Coconut source)
+        for cookie in jar.expose]  #184 (line in Coconut source)
 
 
-    return (renderCookiesBS([(cookie.cookie_name, cookie.cookie_value) for cookie in _coconut_where_sent_0]), CookieJar(_coconut_where_used_0))  #166 (line in Coconut source)
+    return (renderCookiesBS([(cookie.cookie_name, cookie.cookie_value) for cookie in _coconut_where_sent_0]), CookieJar(_coconut_where_used_0))  #175 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(computeCookieString)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(computeCookieString)  #170 (line in Coconut source)
 
 
-def insertCookiesIntoRequest(req: Request, jar: CookieJar, now: UTCTime) -> (_coconut.typing.Tuple[Request, CookieJar]):  #174 (line in Coconut source)
+def insertCookiesIntoRequest(req: Request, jar: CookieJar, now: UTCTime) -> (_coconut.typing.Tuple[Request, CookieJar]):  #188 (line in Coconut source)
     """
     insertCookiesIntoRequest :: Request -> CookieJar -> UTCTime -> (Request, CookieJar)
-    """  #177 (line in Coconut source)
-    _coconut_where_header_0, _coconut_where_used_1 = computeCookieString(req, jar, now, True)  #179 (line in Coconut source)
-    _coconut_where_others_0 = [(name, value) for name, value in req.requestHeaders if name != hCookie]  #180 (line in Coconut source)
+    """  #191 (line in Coconut source)
+    _coconut_where_header_0, _coconut_where_used_1 = computeCookieString(req, jar, now, True)  #193 (line in Coconut source)
+    _coconut_where_others_0 = [(name, value) for name, value in req.requestHeaders if name != hCookie]  #194 (line in Coconut source)
 
 
 # Receiving:
 
 
-    return (req._replace(requestHeaders=[(hCookie, _coconut_where_header_0), *_coconut_where_others_0]) if _coconut_where_header_0 else req, _coconut_where_used_1)  #178 (line in Coconut source)
+    return (req._replace(requestHeaders=[(hCookie, _coconut_where_header_0), *_coconut_where_others_0]) if _coconut_where_header_0 else req, _coconut_where_used_1)  #192 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertCookiesIntoRequest)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertCookiesIntoRequest)  #188 (line in Coconut source)
 
 
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #186 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #200 (line in Coconut source)
 
-def updateCookieJar(res: Response[_coconut_typevar_B_0], req: Request, now: UTCTime, jar: CookieJar) -> (_coconut.typing.Tuple[CookieJar, Response[_coconut_typevar_B_0]]):  #186 (line in Coconut source)
+def updateCookieJar(res: Response[_coconut_typevar_B_0], req: Request, now: UTCTime, jar: CookieJar) -> (_coconut.typing.Tuple[CookieJar, Response[_coconut_typevar_B_0]]):  #200 (line in Coconut source)
     """
     updateCookieJar :: Response a -> Request -> UTCTime -> CookieJar -> (CookieJar, Response a)
     -- with the cookies that the response sets, whose headers are taken out
-    """  #190 (line in Coconut source)
-    _coconut_where_set_cookies_0 = [parseSetCookie(value) for name, value in res.responseHeaders if name == hSetCookie]  #192 (line in Coconut source)
-    _coconut_where_others_1 = [(name, value) for name, value in res.responseHeaders if name != hSetCookie]  #193 (line in Coconut source)
+    """  #204 (line in Coconut source)
+    _coconut_where_set_cookies_0 = [  #206 (line in Coconut source)
+        parseSetCookie(value)  #207 (line in Coconut source)
+        for name, value in res.responseHeaders  #208 (line in Coconut source)
+        if name == hSetCookie]  #209 (line in Coconut source)
+    _coconut_where_others_1 = [  #211 (line in Coconut source)
+        (name, value) for name, value in res.responseHeaders if name != hSetCookie]  #212 (line in Coconut source)
 
-    @_coconut_tco  #195 (line in Coconut source)
-    def _coconut_where_receive_0(so_far: CookieJar, set_cookie: SetCookie) -> CookieJar:  #195 (line in Coconut source)
-        return _coconut_tail_call_of(receiveSetCookie)(set_cookie, req, now, True, so_far)  #196 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_receive_0, None, lambda: {"CookieJar": lambda: CookieJar, "SetCookie": lambda: SetCookie})  #195 (line in Coconut source)
-
-
-    return (reduce(_coconut_where_receive_0, _coconut_where_set_cookies_0, jar), res._replace(responseHeaders=_coconut_where_others_1))  #191 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateCookieJar)  #186 (line in Coconut source)
+    @_coconut_tco  #215 (line in Coconut source)
+    def _coconut_where_receive_0(so_far: CookieJar, set_cookie: SetCookie) -> CookieJar:  #215 (line in Coconut source)
+        return _coconut_tail_call_of(receiveSetCookie)(set_cookie, req, now, True, so_far)  #216 (line in Coconut source)
 
 
-@_coconut_tco  #199 (line in Coconut source)
-def receiveSetCookie(  #199 (line in Coconut source)
-    set_cookie: SetCookie, req: Request, now: UTCTime, is_http_api: bool, jar: CookieJar  #200 (line in Coconut source)
-    ) -> CookieJar:  #201 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_receive_0, None, lambda: {"CookieJar": lambda: CookieJar, "SetCookie": lambda: SetCookie})  #215 (line in Coconut source)
+
+
+    return (reduce(_coconut_where_receive_0, _coconut_where_set_cookies_0, jar), res._replace(responseHeaders=_coconut_where_others_1))  #205 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateCookieJar)  #200 (line in Coconut source)
+
+
+@_coconut_tco  #219 (line in Coconut source)
+def receiveSetCookie(  #219 (line in Coconut source)
+    set_cookie: SetCookie,  #220 (line in Coconut source)
+    req: Request,  #221 (line in Coconut source)
+    now: UTCTime,  #222 (line in Coconut source)
+    is_http_api: bool,  #223 (line in Coconut source)
+    jar: CookieJar  #224 (line in Coconut source)
+    ) -> CookieJar:  #225 (line in Coconut source)
     """
     receiveSetCookie :: SetCookie -> Request -> UTCTime -> Bool -> CookieJar -> CookieJar
     -- the same jar if the cookie isn't one that the server can set
-    """  #205 (line in Coconut source)
-    return _coconut_tail_call_of(maybe)(jar, _coconut_complex_partial(insertCheckedCookie, {1: jar, 2: is_http_api}, 3, ()), generateCookie(set_cookie, req, now, is_http_api))  #206 (line in Coconut source)
+    """  #229 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(  #230 (line in Coconut source)
+        jar,  #231 (line in Coconut source)
+        _coconut_complex_partial(insertCheckedCookie, {1: jar, 2: is_http_api}, 3, ()),  #232 (line in Coconut source)
+        generateCookie(set_cookie, req, now, is_http_api))  #233 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(receiveSetCookie)  #199 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(receiveSetCookie)  #219 (line in Coconut source)
 
 
-@_coconut_tco  #209 (line in Coconut source)
-def insertCheckedCookie(cookie: Cookie, jar: CookieJar, is_http_api: bool) -> CookieJar:  #209 (line in Coconut source)
+@_coconut_tco  #237 (line in Coconut source)
+def insertCheckedCookie(cookie: Cookie, jar: CookieJar, is_http_api: bool) -> CookieJar:  #237 (line in Coconut source)
     """
     insertCheckedCookie :: Cookie -> CookieJar -> Bool -> CookieJar
     -- in place of any that it's equivCookie to
-    """  #213 (line in Coconut source)
-    _coconut_case_match_to_0 = removeExistingCookieFromCookieJar(cookie, jar)  #214 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #215 (line in Coconut source)
-    if TYPE_CHECKING:  #215 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #215 (line in Coconut source)
-        _coconut_match_set_name_old = _coconut_sentinel  #215 (line in Coconut source)
-        old = _coconut_sentinel  #215 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #215 (line in Coconut source)
-        _coconut_match_temp_1 = _coconut_case_match_to_0[0]  #215 (line in Coconut source)
-        if _coconut.isinstance(_coconut_match_temp_1, Just):  #215 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #215 (line in Coconut source)
-            if _coconut_match_temp_2 is not None:  #215 (line in Coconut source)
-                _coconut_match_set_name_old = _coconut_match_temp_2[0]  #215 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #215 (line in Coconut source)
-    if _coconut_case_match_check_0:  #215 (line in Coconut source)
-        old = _coconut_match_set_name_old  #215 (line in Coconut source)
-    if _coconut_case_match_check_0 and not (old.cookie_http_only and not is_http_api):  #215 (line in Coconut source)
-        _coconut_case_match_check_0 = False  #215 (line in Coconut source)
-    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #215 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Just(old), _) if old.cookie_http_only and not is_http_api = jar\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #215 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #215 (line in Coconut source)
-        if TYPE_CHECKING:  #215 (line in Coconut source)
-            assert old.cookie_http_only and not is_http_api  #215 (line in Coconut source)
-        return jar  #215 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #216 (line in Coconut source)
-        if TYPE_CHECKING:  #216 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #216 (line in Coconut source)
-            _coconut_match_set_name_old = _coconut_sentinel  #216 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_sentinel  #216 (line in Coconut source)
-            old = _coconut_sentinel  #216 (line in Coconut source)
-            rest = _coconut_sentinel  #216 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #216 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_case_match_to_0[0]  #216 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_case_match_to_0[1]  #216 (line in Coconut source)
-            if _coconut.isinstance(_coconut_match_temp_3, Just):  #216 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Just, 'Just', 1)  # type: _coconut_matched_fields  #216 (line in Coconut source)
-                if _coconut_match_temp_4 is not None:  #216 (line in Coconut source)
-                    _coconut_match_set_name_old = _coconut_match_temp_4[0]  #216 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #216 (line in Coconut source)
-        if _coconut_case_match_check_0:  #216 (line in Coconut source)
-            old = _coconut_match_set_name_old  #216 (line in Coconut source)
-            rest = _coconut_match_set_name_rest  #216 (line in Coconut source)
-        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #216 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Just(old), rest) = insertIntoCookieJar(cookie._replace(cookie_creation_time=old.cookie_creation_time), rest)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #216 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #216 (line in Coconut source)
-            return _coconut_tail_call_of(insertIntoCookieJar)(cookie._replace(cookie_creation_time=old.cookie_creation_time), rest)  #216 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #217 (line in Coconut source)
-        if TYPE_CHECKING:  #217 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #217 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_sentinel  #217 (line in Coconut source)
-            rest = _coconut_sentinel  #217 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #217 (line in Coconut source)
-            _coconut_match_temp_5 = _coconut_case_match_to_0[0]  #217 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_case_match_to_0[1]  #217 (line in Coconut source)
-            if _coconut.isinstance(_coconut_match_temp_5, Nothing):  #217 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #217 (line in Coconut source)
-                if _coconut_match_temp_6 is not None:  #217 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #217 (line in Coconut source)
-        if _coconut_case_match_check_0:  #217 (line in Coconut source)
-            rest = _coconut_match_set_name_rest  #217 (line in Coconut source)
-        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #217 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Nothing(), rest) = insertIntoCookieJar(cookie, rest)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #217 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #217 (line in Coconut source)
-            return _coconut_tail_call_of(insertIntoCookieJar)(cookie, rest)  #217 (line in Coconut source)
+    """  #241 (line in Coconut source)
+    _coconut_case_match_to_0 = removeExistingCookieFromCookieJar(cookie, jar)  #242 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #243 (line in Coconut source)
+    if TYPE_CHECKING:  #243 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #243 (line in Coconut source)
+        _coconut_match_set_name_old = _coconut_sentinel  #243 (line in Coconut source)
+        old = _coconut_sentinel  #243 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #243 (line in Coconut source)
+        _coconut_match_temp_1 = _coconut_case_match_to_0[0]  #243 (line in Coconut source)
+        if _coconut.isinstance(_coconut_match_temp_1, Just):  #243 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #243 (line in Coconut source)
+            if _coconut_match_temp_2 is not None:  #243 (line in Coconut source)
+                _coconut_match_set_name_old = _coconut_match_temp_2[0]  #243 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #243 (line in Coconut source)
+    if _coconut_case_match_check_0:  #243 (line in Coconut source)
+        old = _coconut_match_set_name_old  #243 (line in Coconut source)
+    if _coconut_case_match_check_0 and not (old.cookie_http_only and not is_http_api):  #243 (line in Coconut source)
+        _coconut_case_match_check_0 = False  #243 (line in Coconut source)
+    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #243 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Just(old), _) if old.cookie_http_only and not is_http_api = jar\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #243 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #243 (line in Coconut source)
+        if TYPE_CHECKING:  #243 (line in Coconut source)
+            assert old.cookie_http_only and not is_http_api  #243 (line in Coconut source)
+        return jar  #243 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #244 (line in Coconut source)
+        if TYPE_CHECKING:  #244 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #244 (line in Coconut source)
+            _coconut_match_set_name_old = _coconut_sentinel  #244 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut_sentinel  #244 (line in Coconut source)
+            old = _coconut_sentinel  #244 (line in Coconut source)
+            rest = _coconut_sentinel  #244 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #244 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut_case_match_to_0[0]  #244 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut_case_match_to_0[1]  #244 (line in Coconut source)
+            if _coconut.isinstance(_coconut_match_temp_3, Just):  #244 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Just, 'Just', 1)  # type: _coconut_matched_fields  #244 (line in Coconut source)
+                if _coconut_match_temp_4 is not None:  #244 (line in Coconut source)
+                    _coconut_match_set_name_old = _coconut_match_temp_4[0]  #244 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #244 (line in Coconut source)
+        if _coconut_case_match_check_0:  #244 (line in Coconut source)
+            old = _coconut_match_set_name_old  #244 (line in Coconut source)
+            rest = _coconut_match_set_name_rest  #244 (line in Coconut source)
+        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #244 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Just(old), rest) = insertIntoCookieJar(cookie._replace(cookie_creation_time=old.cookie_creation_time), rest)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #244 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #244 (line in Coconut source)
+            return _coconut_tail_call_of(insertIntoCookieJar)(cookie._replace(cookie_creation_time=old.cookie_creation_time), rest)  #244 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #245 (line in Coconut source)
+        if TYPE_CHECKING:  #245 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #245 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut_sentinel  #245 (line in Coconut source)
+            rest = _coconut_sentinel  #245 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #245 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut_case_match_to_0[0]  #245 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut_case_match_to_0[1]  #245 (line in Coconut source)
+            if _coconut.isinstance(_coconut_match_temp_5, Nothing):  #245 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #245 (line in Coconut source)
+                if _coconut_match_temp_6 is not None:  #245 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #245 (line in Coconut source)
+        if _coconut_case_match_check_0:  #245 (line in Coconut source)
+            rest = _coconut_match_set_name_rest  #245 (line in Coconut source)
+        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #245 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Nothing(), rest) = insertIntoCookieJar(cookie, rest)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #245 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #245 (line in Coconut source)
+            return _coconut_tail_call_of(insertIntoCookieJar)(cookie, rest)  #245 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #214 (line in Coconut source)
-        if TYPE_CHECKING:  #214 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #214 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) and _coconut.len(_coconut_case_match_to_0) == 2:  #214 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = _coconut_case_match_to_0[0]  #214 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #214 (line in Coconut source)
-                    _coconut.match_already_handled()  #214 (line in Coconut source)
-                else:  #214 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #214 (line in Coconut source)
-                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #214 (line in Coconut source)
-            else:  #214 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_case_match_to_0, _coconut_case_match_to_0 if not _coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #214 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #214 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #242 (line in Coconut source)
+        if TYPE_CHECKING:  #242 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #242 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) and _coconut.len(_coconut_case_match_to_0) == 2:  #242 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut_case_match_to_0[0]  #242 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #242 (line in Coconut source)
+                    _coconut.match_already_handled()  #242 (line in Coconut source)
+                else:  #242 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #242 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #242 (line in Coconut source)
+            else:  #242 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_case_match_to_0, _coconut_case_match_to_0 if not _coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #242 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #242 (line in Coconut source)
 
-    raise _coconut_MatchError('match removeExistingCookieFromCookieJar(cookie, jar):', _coconut_case_match_to_0)  #214 (line in Coconut source)
+    raise _coconut_MatchError('match removeExistingCookieFromCookieJar(cookie, jar):', _coconut_case_match_to_0)  #242 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertCheckedCookie)  #209 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #220 (line in Coconut source)
-    @_coconut_tco  #220 (line in Coconut source)
-    def _cookie_domain(host: bytes, domain: bytes) -> Maybe[(_coconut.typing.Tuple[bytes, bool])]:  #220 (line in Coconut source)
-        """The domain of a cookie, and whether it's only for that host, given the Domain it was set with."""  #220 (line in Coconut source)
-
-        if _coconut.bool():  #223 (line in Coconut source)
-            return Just((host, True))  #223 (line in Coconut source)
-        if domain.endswith(b"."):  #224 (line in Coconut source)
-            return nothing  #224 (line in Coconut source)
-        if domain.startswith(b"."):  #225 (line in Coconut source)
-            return _cookie_domain(host, domain[1:])  #225 (line in Coconut source)
-        if isPublicSuffix(domain):  #226 (line in Coconut source)
-            return Just((host, True)) if domain == host else nothing  #226 (line in Coconut source)
-        return Just((domain, False)) if domainMatches(host, domain) else nothing  #227 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertCheckedCookie)  #237 (line in Coconut source)
 
 
-else:  #220 (line in Coconut source)
-    @_coconut_tco  #220 (line in Coconut source)
-    @_coconut_match_params('0 host, domain', {"host": 'bytes', "domain": 'bytes', "return": 'Maybe[(_coconut.typing.Tuple[bytes, bool])]'})  #221 (line in Coconut source)
-    def _cookie_domain(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #220 (line in Coconut source)
-        """The domain of a cookie, and whether it's only for that host, given the Domain it was set with."""  #220 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #220 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #220 (line in Coconut source)
-        while True:  #220 (line in Coconut source)
+if TYPE_CHECKING:  #248 (line in Coconut source)
+    @_coconut_tco  #248 (line in Coconut source)
+    def _cookie_domain(host: bytes, domain: bytes) -> Maybe[(_coconut.typing.Tuple[bytes, bool])]:  #248 (line in Coconut source)
+        """The domain of a cookie, and whether it's only for that host, given the Domain it was set with."""  #248 (line in Coconut source)
 
-            _coconut_match_check_1 = False  # type: _coconut.bool  #220 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #220 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #220 (line in Coconut source)
-            _coconut_match_kwargs_store = _coconut_match_kwargs  #220 (line in Coconut source)
-            if not _coconut_match_check_1:  #223 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("host" not in _coconut_match_kwargs):  #223 (line in Coconut source)
-                    if _coconut_match_args[1] == b"":  #223 (line in Coconut source)
-                        _coconut_match_set_name_host = _coconut_match_args[0]  #223 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #223 (line in Coconut source)
-                            _coconut_match_check_1 = True  #223 (line in Coconut source)
-                if _coconut_match_check_1:  #223 (line in Coconut source)
-                    host = _coconut_match_set_name_host  #223 (line in Coconut source)
-
-                    return _coconut_tail_call_of(Just)((host, True))  #223 (line in Coconut source)
-
-            if not _coconut_match_check_1:  #224 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #224 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("domain" in _coconut_match_kwargs)):  #224 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("domain")  #224 (line in Coconut source)
-                    _coconut_match_set_name_domain = _coconut_match_temp_7  #224 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #224 (line in Coconut source)
-                        _coconut_match_check_1 = True  #224 (line in Coconut source)
-                if _coconut_match_check_1:  #224 (line in Coconut source)
-                    domain = _coconut_match_set_name_domain  #224 (line in Coconut source)
-                    if domain.endswith(b"."):  #224 (line in Coconut source)
-
-                        return nothing  #224 (line in Coconut source)
-                    else:  #224 (line in Coconut source)
-                        _coconut_match_check_1 = False  #224 (line in Coconut source)
-
-            if not _coconut_match_check_1:  #225 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #225 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("host" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("domain" in _coconut_match_kwargs)):  #225 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("host")  #225 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("domain")  #225 (line in Coconut source)
-                    _coconut_match_set_name_host = _coconut_match_temp_8  #225 (line in Coconut source)
-                    _coconut_match_set_name_domain = _coconut_match_temp_9  #225 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #225 (line in Coconut source)
-                        _coconut_match_check_1 = True  #225 (line in Coconut source)
-                if _coconut_match_check_1:  #225 (line in Coconut source)
-                    host = _coconut_match_set_name_host  #225 (line in Coconut source)
-                    domain = _coconut_match_set_name_domain  #225 (line in Coconut source)
-                    if domain.startswith(b"."):  #225 (line in Coconut source)
-
-                        try:  #225 (line in Coconut source)
-                            _coconut_tre_check_0 = _cookie_domain is _coconut_recursive_func_0  #225 (line in Coconut source)
-                        except _coconut.NameError:  #225 (line in Coconut source)
-                            _coconut_tre_check_0 = False  #225 (line in Coconut source)
-                        if _coconut_tre_check_0:  #225 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(host, domain[1:])  #225 (line in Coconut source)
-                            continue  #225 (line in Coconut source)
-                        else:  #225 (line in Coconut source)
-                            return _coconut_tail_call_of(_cookie_domain)(host, domain[1:])  #225 (line in Coconut source)
-
-                    else:  #225 (line in Coconut source)
-                        _coconut_match_check_1 = False  #225 (line in Coconut source)
-
-            if not _coconut_match_check_1:  #226 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #226 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("host" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("domain" in _coconut_match_kwargs)):  #226 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("host")  #226 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("domain")  #226 (line in Coconut source)
-                    _coconut_match_set_name_host = _coconut_match_temp_10  #226 (line in Coconut source)
-                    _coconut_match_set_name_domain = _coconut_match_temp_11  #226 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #226 (line in Coconut source)
-                        _coconut_match_check_1 = True  #226 (line in Coconut source)
-                if _coconut_match_check_1:  #226 (line in Coconut source)
-                    host = _coconut_match_set_name_host  #226 (line in Coconut source)
-                    domain = _coconut_match_set_name_domain  #226 (line in Coconut source)
-                    if isPublicSuffix(domain):  #226 (line in Coconut source)
-
-                        if domain == host:  #226 (line in Coconut source)
-                            return _coconut_tail_call_of(Just)((host, True))  #226 (line in Coconut source)
-                        return nothing  #226 (line in Coconut source)
-                    else:  #226 (line in Coconut source)
-                        _coconut_match_check_1 = False  #226 (line in Coconut source)
-
-            if not _coconut_match_check_1:  #227 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #227 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("host" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("domain" in _coconut_match_kwargs)):  #227 (line in Coconut source)
-                    _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("host")  #227 (line in Coconut source)
-                    _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("domain")  #227 (line in Coconut source)
-                    _coconut_match_set_name_host = _coconut_match_temp_12  #227 (line in Coconut source)
-                    _coconut_match_set_name_domain = _coconut_match_temp_13  #227 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #227 (line in Coconut source)
-                        _coconut_match_check_1 = True  #227 (line in Coconut source)
-                if _coconut_match_check_1:  #227 (line in Coconut source)
-                    host = _coconut_match_set_name_host  #227 (line in Coconut source)
-                    domain = _coconut_match_set_name_domain  #227 (line in Coconut source)
-
-                    if domainMatches(host, domain):  #227 (line in Coconut source)
-                        return _coconut_tail_call_of(Just)((domain, False))  #227 (line in Coconut source)
-                    return nothing  #227 (line in Coconut source)
+        if _coconut.bool():  #251 (line in Coconut source)
+            return Just((host, True))  #251 (line in Coconut source)
+        if domain.endswith(b"."):  #252 (line in Coconut source)
+            return nothing  #252 (line in Coconut source)
+        if domain.startswith(b"."):  #253 (line in Coconut source)
+            return _cookie_domain(host, domain[1:])  #253 (line in Coconut source)
+        if isPublicSuffix(domain):  #254 (line in Coconut source)
+            return (Just((host, True)) if domain == host else nothing)  #255 (line in Coconut source)
+        return (  #257 (line in Coconut source)
+            Just((domain, False)) if domainMatches(host, domain) else nothing)  #258 (line in Coconut source)
 
 
+else:  #248 (line in Coconut source)
+    @_coconut_tco  #248 (line in Coconut source)
+    @_coconut_match_params('0 host, domain', {"host": 'bytes', "domain": 'bytes', "return": 'Maybe[(_coconut.typing.Tuple[bytes, bool])]'})  #249 (line in Coconut source)
+    def _cookie_domain(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #248 (line in Coconut source)
+        """The domain of a cookie, and whether it's only for that host, given the Domain it was set with."""  #248 (line in Coconut source)
+        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #248 (line in Coconut source)
+            return (_coconut_match_args, _coconut_match_kwargs,)  #248 (line in Coconut source)
+        while True:  #248 (line in Coconut source)
 
-            if _coconut_match_check_1 is False:  #220 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def _cookie_domain:', _coconut_match_args, _coconut_match_kwargs)  #220 (line in Coconut source)
-            return None  #220 (line in Coconut source)
+            _coconut_match_check_1 = False  # type: _coconut.bool  #248 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #248 (line in Coconut source)
 
-    _coconut_recursive_func_0 = _cookie_domain  #220 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #248 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #248 (line in Coconut source)
+            if not _coconut_match_check_1:  #251 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("host" not in _coconut_match_kwargs):  #251 (line in Coconut source)
+                    if _coconut_match_args[1] == b"":  #251 (line in Coconut source)
+                        _coconut_match_set_name_host = _coconut_match_args[0]  #251 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #251 (line in Coconut source)
+                            _coconut_match_check_1 = True  #251 (line in Coconut source)
+                if _coconut_match_check_1:  #251 (line in Coconut source)
+                    host = _coconut_match_set_name_host  #251 (line in Coconut source)
+
+                    return _coconut_tail_call_of(Just)((host, True))  #251 (line in Coconut source)
+
+            if not _coconut_match_check_1:  #252 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #252 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("domain" in _coconut_match_kwargs)):  #252 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("domain")  #252 (line in Coconut source)
+                    _coconut_match_set_name_domain = _coconut_match_temp_7  #252 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #252 (line in Coconut source)
+                        _coconut_match_check_1 = True  #252 (line in Coconut source)
+                if _coconut_match_check_1:  #252 (line in Coconut source)
+                    domain = _coconut_match_set_name_domain  #252 (line in Coconut source)
+                    if domain.endswith(b"."):  #252 (line in Coconut source)
+
+                        return nothing  #252 (line in Coconut source)
+                    else:  #252 (line in Coconut source)
+                        _coconut_match_check_1 = False  #252 (line in Coconut source)
+
+            if not _coconut_match_check_1:  #253 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #253 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("host" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("domain" in _coconut_match_kwargs)):  #253 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("host")  #253 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("domain")  #253 (line in Coconut source)
+                    _coconut_match_set_name_host = _coconut_match_temp_8  #253 (line in Coconut source)
+                    _coconut_match_set_name_domain = _coconut_match_temp_9  #253 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #253 (line in Coconut source)
+                        _coconut_match_check_1 = True  #253 (line in Coconut source)
+                if _coconut_match_check_1:  #253 (line in Coconut source)
+                    host = _coconut_match_set_name_host  #253 (line in Coconut source)
+                    domain = _coconut_match_set_name_domain  #253 (line in Coconut source)
+                    if domain.startswith(b"."):  #253 (line in Coconut source)
+
+                        try:  #253 (line in Coconut source)
+                            _coconut_tre_check_0 = _cookie_domain is _coconut_recursive_func_0  #253 (line in Coconut source)
+                        except _coconut.NameError:  #253 (line in Coconut source)
+                            _coconut_tre_check_0 = False  #253 (line in Coconut source)
+                        if _coconut_tre_check_0:  #253 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(host, domain[1:])  #253 (line in Coconut source)
+                            continue  #253 (line in Coconut source)
+                        else:  #253 (line in Coconut source)
+                            return _coconut_tail_call_of(_cookie_domain)(host, domain[1:])  #253 (line in Coconut source)
+
+                    else:  #253 (line in Coconut source)
+                        _coconut_match_check_1 = False  #253 (line in Coconut source)
+
+            if not _coconut_match_check_1:  #254 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #254 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("host" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("domain" in _coconut_match_kwargs)):  #254 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("host")  #254 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("domain")  #254 (line in Coconut source)
+                    _coconut_match_set_name_host = _coconut_match_temp_10  #254 (line in Coconut source)
+                    _coconut_match_set_name_domain = _coconut_match_temp_11  #254 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #254 (line in Coconut source)
+                        _coconut_match_check_1 = True  #254 (line in Coconut source)
+                if _coconut_match_check_1:  #254 (line in Coconut source)
+                    host = _coconut_match_set_name_host  #254 (line in Coconut source)
+                    domain = _coconut_match_set_name_domain  #254 (line in Coconut source)
+                    if isPublicSuffix(domain):  #254 (line in Coconut source)
+
+                        if domain == host:  #255 (line in Coconut source)
+                            return _coconut_tail_call_of(Just)((host, True))  #255 (line in Coconut source)
+                        return nothing  #255 (line in Coconut source)
+                    else:  #254 (line in Coconut source)
+                        _coconut_match_check_1 = False  #254 (line in Coconut source)
+
+            if not _coconut_match_check_1:  #257 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #257 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("host" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("domain" in _coconut_match_kwargs)):  #257 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("host")  #257 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("domain")  #257 (line in Coconut source)
+                    _coconut_match_set_name_host = _coconut_match_temp_12  #257 (line in Coconut source)
+                    _coconut_match_set_name_domain = _coconut_match_temp_13  #257 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #257 (line in Coconut source)
+                        _coconut_match_check_1 = True  #257 (line in Coconut source)
+                if _coconut_match_check_1:  #257 (line in Coconut source)
+                    host = _coconut_match_set_name_host  #257 (line in Coconut source)
+                    domain = _coconut_match_set_name_domain  #257 (line in Coconut source)
+
+                    if domainMatches(host, domain):  #258 (line in Coconut source)
+                        return _coconut_tail_call_of(Just)((domain, False))  #258 (line in Coconut source)
+                    return nothing  #258 (line in Coconut source)
 
 
 
-if TYPE_CHECKING:  #230 (line in Coconut source)
-    @_coconut_tco  #230 (line in Coconut source)
-    def _expiry(expires: Maybe[UTCTime], max_age: Maybe[DiffTime], now: UTCTime) -> UTCTime:  #230 (line in Coconut source)
+            if _coconut_match_check_1 is False:  #248 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def _cookie_domain:', _coconut_match_args, _coconut_match_kwargs)  #248 (line in Coconut source)
+            return None  #248 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #230 (line in Coconut source)
-            if _coconut.isinstance(max_age, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #230 (line in Coconut source)
-                pass  #230 (line in Coconut source)
-            elif _coconut.isinstance(max_age, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #230 (line in Coconut source)
-                _coconut.match_unhandled(max_age)  #230 (line in Coconut source)
-                if _coconut.isinstance(expires, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(expires, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #230 (line in Coconut source)
-                    pass  #230 (line in Coconut source)
-                else:  #230 (line in Coconut source)
-                    _coconut.match_must_be_total(expires)  #230 (line in Coconut source)
-            else:  #230 (line in Coconut source)
-                _coconut.match_must_be_total(max_age)  #230 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #232 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #233 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #233 (line in Coconut source)
-        _coconut_case_fields_3 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #235 (line in Coconut source)
-        if _coconut.isinstance(max_age, Just):  #232 (line in Coconut source)
-            age = _coconut.fields_of(Just)(max_age)[0]  #232 (line in Coconut source)
-            return addUTCTime(age.seconds(), now)  #232 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #233 (line in Coconut source)
-        if _coconut.isinstance(expires, Just) and _coconut.is_instance(max_age, _coconut_case_instance_0):  #233 (line in Coconut source)
-            t = _coconut.fields_of(Just)(expires)[0]  #233 (line in Coconut source)
-            return t  #233 (line in Coconut source)
+    _coconut_recursive_func_0 = _cookie_domain  #248 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #262 (line in Coconut source)
+    @_coconut_tco  #262 (line in Coconut source)
+    def _expiry(expires: Maybe[UTCTime], max_age: Maybe[DiffTime], now: UTCTime) -> UTCTime:  #262 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #262 (line in Coconut source)
+            if _coconut.isinstance(max_age, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #262 (line in Coconut source)
+                pass  #262 (line in Coconut source)
+            elif _coconut.isinstance(max_age, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #262 (line in Coconut source)
+                _coconut.match_unhandled(max_age)  #262 (line in Coconut source)
+                if _coconut.isinstance(expires, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(expires, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #262 (line in Coconut source)
+                    pass  #262 (line in Coconut source)
+                else:  #262 (line in Coconut source)
+                    _coconut.match_must_be_total(expires)  #262 (line in Coconut source)
+            else:  #262 (line in Coconut source)
+                _coconut.match_must_be_total(max_age)  #262 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #264 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #265 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #265 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #267 (line in Coconut source)
+        if _coconut.isinstance(max_age, Just):  #264 (line in Coconut source)
+            age = _coconut.fields_of(Just)(max_age)[0]  #264 (line in Coconut source)
+            return addUTCTime(age.seconds(), now)  #264 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #265 (line in Coconut source)
+        if _coconut.isinstance(expires, Just) and _coconut.is_instance(max_age, _coconut_case_instance_0):  #265 (line in Coconut source)
+            t = _coconut.fields_of(Just)(expires)[0]  #265 (line in Coconut source)
+            return t  #265 (line in Coconut source)
 # (a thousand years from now)
-        _coconut_case_instance_1 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #235 (line in Coconut source)
-        _coconut_case_instance_2 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #235 (line in Coconut source)
-        if _coconut.is_instance(expires, _coconut_case_instance_1) and _coconut.is_instance(max_age, _coconut_case_instance_2):  #235 (line in Coconut source)
-            return UTCTime(addDays(365000, now.utctDay), secondsToDiffTime(0))  #235 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #267 (line in Coconut source)
+        _coconut_case_instance_2 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #267 (line in Coconut source)
+        if _coconut.is_instance(expires, _coconut_case_instance_1) and _coconut.is_instance(max_age, _coconut_case_instance_2):  #267 (line in Coconut source)
+            return UTCTime(  #267 (line in Coconut source)
+                addDays(365000, now.utctDay), secondsToDiffTime(0))  #268 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #230 (line in Coconut source)
-else:  #230 (line in Coconut source)
-    @_coconut_tco  #230 (line in Coconut source)
-    @_coconut_match_params('2 expires, max_age, now', {"expires": 'Maybe[UTCTime]', "max_age": 'Maybe[DiffTime]', "now": 'UTCTime', "return": 'UTCTime'})  #231 (line in Coconut source)
-    def _expiry(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #230 (line in Coconut source)
+        raise _coconut.NotImplementedError  #262 (line in Coconut source)
+else:  #262 (line in Coconut source)
+    @_coconut_tco  #262 (line in Coconut source)
+    @_coconut_match_params('2 expires, max_age, now', {"expires": 'Maybe[UTCTime]', "max_age": 'Maybe[DiffTime]', "now": 'UTCTime', "return": 'UTCTime'})  #263 (line in Coconut source)
+    def _expiry(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #262 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #230 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #230 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #262 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #262 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #230 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #230 (line in Coconut source)
-        if not _coconut_match_check_2:  #232 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #232 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("now" in _coconut_match_kwargs)):  #232 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[1]  #232 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("now")  #232 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_14, Just):  #232 (line in Coconut source)
-                    _coconut_match_temp_16 = _coconut_match_fields(_coconut_match_temp_14, Just, 'Just', 1)  # type: _coconut_matched_fields  #232 (line in Coconut source)
-                    _coconut_match_set_name_now = _coconut_match_temp_15  #232 (line in Coconut source)
-                    if _coconut_match_temp_16 is not None:  #232 (line in Coconut source)
-                        _coconut_match_set_name_age = _coconut_match_temp_16[0]  #232 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #232 (line in Coconut source)
-                            _coconut_match_check_2 = True  #232 (line in Coconut source)
-            if _coconut_match_check_2:  #232 (line in Coconut source)
-                age = _coconut_match_set_name_age  #232 (line in Coconut source)
-                now = _coconut_match_set_name_now  #232 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #262 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #262 (line in Coconut source)
+        if not _coconut_match_check_2:  #264 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #264 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("now" in _coconut_match_kwargs)):  #264 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[1]  #264 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("now")  #264 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_14, Just):  #264 (line in Coconut source)
+                    _coconut_match_temp_16 = _coconut_match_fields(_coconut_match_temp_14, Just, 'Just', 1)  # type: _coconut_matched_fields  #264 (line in Coconut source)
+                    _coconut_match_set_name_now = _coconut_match_temp_15  #264 (line in Coconut source)
+                    if _coconut_match_temp_16 is not None:  #264 (line in Coconut source)
+                        _coconut_match_set_name_age = _coconut_match_temp_16[0]  #264 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #264 (line in Coconut source)
+                            _coconut_match_check_2 = True  #264 (line in Coconut source)
+            if _coconut_match_check_2:  #264 (line in Coconut source)
+                age = _coconut_match_set_name_age  #264 (line in Coconut source)
+                now = _coconut_match_set_name_now  #264 (line in Coconut source)
 
-                return _coconut_tail_call_of(addUTCTime)(age.seconds(), now)  #232 (line in Coconut source)
+                return _coconut_tail_call_of(addUTCTime)(age.seconds(), now)  #264 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #233 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #233 (line in Coconut source)
-            if _coconut_match_args_len == 3:  #233 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[0]  #233 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[1]  #233 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_17, Just)) and (_coconut.isinstance(_coconut_match_temp_18, Nothing)):  #233 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_temp_17, Just, 'Just', 1)  # type: _coconut_matched_fields  #233 (line in Coconut source)
-                    _coconut_match_temp_20 = _coconut_match_fields(_coconut_match_temp_18, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #233 (line in Coconut source)
-                    if (_coconut_match_temp_19 is not None) and (_coconut_match_temp_20 is not None):  #233 (line in Coconut source)
-                        _coconut_match_set_name_t = _coconut_match_temp_19[0]  #233 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #233 (line in Coconut source)
-                            _coconut_match_check_2 = True  #233 (line in Coconut source)
-            if _coconut_match_check_2:  #233 (line in Coconut source)
-                t = _coconut_match_set_name_t  #233 (line in Coconut source)
+        if not _coconut_match_check_2:  #265 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #265 (line in Coconut source)
+            if _coconut_match_args_len == 3:  #265 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[0]  #265 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[1]  #265 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_17, Just)) and (_coconut.isinstance(_coconut_match_temp_18, Nothing)):  #265 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_temp_17, Just, 'Just', 1)  # type: _coconut_matched_fields  #265 (line in Coconut source)
+                    _coconut_match_temp_20 = _coconut_match_fields(_coconut_match_temp_18, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #265 (line in Coconut source)
+                    if (_coconut_match_temp_19 is not None) and (_coconut_match_temp_20 is not None):  #265 (line in Coconut source)
+                        _coconut_match_set_name_t = _coconut_match_temp_19[0]  #265 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #265 (line in Coconut source)
+                            _coconut_match_check_2 = True  #265 (line in Coconut source)
+            if _coconut_match_check_2:  #265 (line in Coconut source)
+                t = _coconut_match_set_name_t  #265 (line in Coconut source)
 
-                return t  #233 (line in Coconut source)
-
-
-        if not _coconut_match_check_2:  #235 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #235 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("now" in _coconut_match_kwargs)):  #235 (line in Coconut source)
-                _coconut_match_temp_21 = _coconut_match_args[0]  #235 (line in Coconut source)
-                _coconut_match_temp_22 = _coconut_match_args[1]  #235 (line in Coconut source)
-                _coconut_match_temp_23 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("now")  #235 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_21, Nothing)) and (_coconut.isinstance(_coconut_match_temp_22, Nothing)):  #235 (line in Coconut source)
-                    _coconut_match_temp_24 = _coconut_match_fields(_coconut_match_temp_21, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #235 (line in Coconut source)
-                    _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_22, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #235 (line in Coconut source)
-                    _coconut_match_set_name_now = _coconut_match_temp_23  #235 (line in Coconut source)
-                    if (_coconut_match_temp_24 is not None) and (_coconut_match_temp_25 is not None):  #235 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #235 (line in Coconut source)
-                            _coconut_match_check_2 = True  #235 (line in Coconut source)
-            if _coconut_match_check_2:  #235 (line in Coconut source)
-                now = _coconut_match_set_name_now  #235 (line in Coconut source)
-
-                return _coconut_tail_call_of(UTCTime)(addDays(365000, now.utctDay), secondsToDiffTime(0))  #235 (line in Coconut source)
+                return t  #265 (line in Coconut source)
 
 
+        if not _coconut_match_check_2:  #267 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #267 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("now" in _coconut_match_kwargs)):  #267 (line in Coconut source)
+                _coconut_match_temp_21 = _coconut_match_args[0]  #267 (line in Coconut source)
+                _coconut_match_temp_22 = _coconut_match_args[1]  #267 (line in Coconut source)
+                _coconut_match_temp_23 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("now")  #267 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_21, Nothing)) and (_coconut.isinstance(_coconut_match_temp_22, Nothing)):  #267 (line in Coconut source)
+                    _coconut_match_temp_24 = _coconut_match_fields(_coconut_match_temp_21, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #267 (line in Coconut source)
+                    _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_22, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #267 (line in Coconut source)
+                    _coconut_match_set_name_now = _coconut_match_temp_23  #267 (line in Coconut source)
+                    if (_coconut_match_temp_24 is not None) and (_coconut_match_temp_25 is not None):  #267 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #267 (line in Coconut source)
+                            _coconut_match_check_2 = True  #267 (line in Coconut source)
+            if _coconut_match_check_2:  #267 (line in Coconut source)
+                now = _coconut_match_set_name_now  #267 (line in Coconut source)
 
-        if _coconut_match_check_2 is False:  #230 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _expiry:', _coconut_match_args, _coconut_match_kwargs)  #230 (line in Coconut source)
+                return _coconut_tail_call_of(UTCTime)(  #267 (line in Coconut source)
+                    addDays(365000, now.utctDay), secondsToDiffTime(0))  #268 (line in Coconut source)
 
 
 
+        if _coconut_match_check_2 is False:  #262 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _expiry:', _coconut_match_args, _coconut_match_kwargs)  #262 (line in Coconut source)
 
-@_coconut_tco  #238 (line in Coconut source)
-def generateCookie(set_cookie: SetCookie, req: Request, now: UTCTime, is_http_api: bool) -> Maybe[Cookie]:  #238 (line in Coconut source)
+
+
+
+@_coconut_tco  #272 (line in Coconut source)
+def generateCookie(  #272 (line in Coconut source)
+    set_cookie: SetCookie,  #273 (line in Coconut source)
+    req: Request,  #274 (line in Coconut source)
+    now: UTCTime,  #275 (line in Coconut source)
+    is_http_api: bool  #276 (line in Coconut source)
+    ) -> Maybe[Cookie]:  #277 (line in Coconut source)
     """
     generateCookie :: SetCookie -> Request -> UTCTime -> Bool -> Maybe Cookie
-    """  #241 (line in Coconut source)
-    _coconut_where_domain_0 = _cookie_domain(req.host, maybe(b"", ident, set_cookie.setCookieDomain))  #243 (line in Coconut source)
-    @_coconut_tco  #244 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0', {}, closure={"Cookie": lambda: Cookie})  #244 (line in Coconut source)
-    def _coconut_where_make_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any) -> Cookie:  # pyright: ignore[reportRedeclaration]  #244 (line in Coconut source)
-        _coconut_match_check_3 = False  #244 (line in Coconut source)
-        if TYPE_CHECKING:  #244 (line in Coconut source)
-            _coconut_match_set_name_cookie_domain = _coconut_sentinel  #244 (line in Coconut source)
-            _coconut_match_set_name_host_only = _coconut_sentinel  #244 (line in Coconut source)
-            cookie_domain = _coconut_sentinel  #244 (line in Coconut source)
-            host_only = _coconut_sentinel  #244 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #244 (line in Coconut source)
+    """  #280 (line in Coconut source)
+    _coconut_where_domain_0 = _cookie_domain(req.host, maybe(b"", ident, set_cookie.setCookieDomain))  #282 (line in Coconut source)
+    @_coconut_tco  #283 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0', {}, closure={"Cookie": lambda: Cookie})  #283 (line in Coconut source)
+    def _coconut_where_make_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any) -> Cookie:  # pyright: ignore[reportRedeclaration]  #283 (line in Coconut source)
+        _coconut_match_check_3 = False  #283 (line in Coconut source)
+        if TYPE_CHECKING:  #283 (line in Coconut source)
+            _coconut_match_set_name_cookie_domain = _coconut_sentinel  #283 (line in Coconut source)
+            _coconut_match_set_name_host_only = _coconut_sentinel  #283 (line in Coconut source)
+            cookie_domain = _coconut_sentinel  #283 (line in Coconut source)
+            host_only = _coconut_sentinel  #283 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #283 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #244 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #244 (line in Coconut source)
-            _coconut_match_temp_26 = _coconut_match_args[0]  #244 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_26, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_26, _coconut.list) or _coconut.isinstance(_coconut_match_temp_26, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_26) == 2):  #244 (line in Coconut source)
-                _coconut_match_set_name_cookie_domain = _coconut_match_temp_26[0]  #244 (line in Coconut source)
-                _coconut_match_set_name_host_only = _coconut_match_temp_26[1]  #244 (line in Coconut source)
-                if not _coconut_match_kwargs:  #244 (line in Coconut source)
-                    _coconut_match_check_3 = True  #244 (line in Coconut source)
-        if _coconut_match_check_3:  #244 (line in Coconut source)
-            cookie_domain = _coconut_match_set_name_cookie_domain  #244 (line in Coconut source)
-            host_only = _coconut_match_set_name_host_only  #244 (line in Coconut source)
-        if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_26, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_26, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_26, _coconut.str_like_types)):  #244 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def make((cookie_domain, host_only)) -> Cookie = Cookie(\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #244 (line in Coconut source)
-        if _coconut_match_check_3 is False:  #244 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def make((cookie_domain, host_only)) -> Cookie = Cookie(', _coconut_match_args, _coconut_match_kwargs)  #244 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #283 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #283 (line in Coconut source)
+            _coconut_match_temp_26 = _coconut_match_args[0]  #283 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_26, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_26, _coconut.list) or _coconut.isinstance(_coconut_match_temp_26, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_26) == 2):  #283 (line in Coconut source)
+                _coconut_match_set_name_cookie_domain = _coconut_match_temp_26[0]  #283 (line in Coconut source)
+                _coconut_match_set_name_host_only = _coconut_match_temp_26[1]  #283 (line in Coconut source)
+                if not _coconut_match_kwargs:  #283 (line in Coconut source)
+                    _coconut_match_check_3 = True  #283 (line in Coconut source)
+        if _coconut_match_check_3:  #283 (line in Coconut source)
+            cookie_domain = _coconut_match_set_name_cookie_domain  #283 (line in Coconut source)
+            host_only = _coconut_match_set_name_host_only  #283 (line in Coconut source)
+        if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_26, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_26, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_26, _coconut.str_like_types)):  #283 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def make((cookie_domain, host_only)) -> Cookie = Cookie(\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #283 (line in Coconut source)
+        if _coconut_match_check_3 is False:  #283 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def make((cookie_domain, host_only)) -> Cookie = Cookie(', _coconut_match_args, _coconut_match_kwargs)  #283 (line in Coconut source)
 
-        return _coconut_tail_call_of(Cookie)(  #244 (line in Coconut source)
-            cookie_name=set_cookie.setCookieName,  #245 (line in Coconut source)
-            cookie_value=set_cookie.setCookieValue,  #246 (line in Coconut source)
-            cookie_expiry_time=_expiry(set_cookie.setCookieExpires, set_cookie.setCookieMaxAge, now),  #247 (line in Coconut source)
-            cookie_domain=cookie_domain,  #248 (line in Coconut source)
-            cookie_path=maybe(defaultPath(req), ident, set_cookie.setCookiePath),  #249 (line in Coconut source)
-            cookie_creation_time=now,  #250 (line in Coconut source)
-            cookie_last_access_time=now,  #251 (line in Coconut source)
-            cookie_persistent=isJust(set_cookie.setCookieExpires) or isJust(set_cookie.setCookieMaxAge),  #252 (line in Coconut source)
-            cookie_host_only=host_only,  #253 (line in Coconut source)
-            cookie_secure_only=set_cookie.setCookieSecure,  #254 (line in Coconut source)
-            cookie_http_only=set_cookie.setCookieHttpOnly)  #255 (line in Coconut source)
-
-
-    if TYPE_CHECKING:  #244 (line in Coconut source)
-        @_coconut_match_signature(_coconut_where_make_0)  # type: ignore  #244 (line in Coconut source)
-        def _coconut_where_make_0(_coconut_match_arg_0: _coconut.typing.Any, /): ...  #244 (line in Coconut source)
+        return _coconut_tail_call_of(Cookie)(  #283 (line in Coconut source)
+            cookie_name=set_cookie.setCookieName,  #284 (line in Coconut source)
+            cookie_value=set_cookie.setCookieValue,  #285 (line in Coconut source)
+            cookie_expiry_time=_expiry(set_cookie.setCookieExpires, set_cookie.setCookieMaxAge, now),  #286 (line in Coconut source)
+            cookie_domain=cookie_domain,  #287 (line in Coconut source)
+            cookie_path=maybe(defaultPath(req), ident, set_cookie.setCookiePath),  #288 (line in Coconut source)
+            cookie_creation_time=now,  #289 (line in Coconut source)
+            cookie_last_access_time=now,  #290 (line in Coconut source)
+            cookie_persistent=isJust(set_cookie.setCookieExpires) or isJust(set_cookie.setCookieMaxAge),  #291 (line in Coconut source)
+            cookie_host_only=host_only,  #292 (line in Coconut source)
+            cookie_secure_only=set_cookie.setCookieSecure,  #293 (line in Coconut source)
+            cookie_http_only=set_cookie.setCookieHttpOnly)  #294 (line in Coconut source)
 
 
-    if set_cookie.setCookieHttpOnly and not is_http_api:  #242 (line in Coconut source)
-        return nothing  #242 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(_coconut_where_make_0, _coconut_where_domain_0)  #242 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(generateCookie)  #238 (line in Coconut source)
+    if TYPE_CHECKING:  #283 (line in Coconut source)
+        @_coconut_match_signature(_coconut_where_make_0)  # type: ignore  #283 (line in Coconut source)
+        def _coconut_where_make_0(_coconut_match_arg_0: _coconut.typing.Any, /): ...  #283 (line in Coconut source)
 
 
-__all__ = [  #259 (line in Coconut source)
-    "createCookieJar",  #260 (line in Coconut source)
-    "destroyCookieJar",  #261 (line in Coconut source)
-    "compareCookies",  #262 (line in Coconut source)
-    "insertIntoCookieJar",  #263 (line in Coconut source)
-    "removeExistingCookieFromCookieJar",  #264 (line in Coconut source)
-    "evictExpiredCookies",  #265 (line in Coconut source)
-    "isIpAddress",  #266 (line in Coconut source)
-    "domainMatches",  #267 (line in Coconut source)
-    "pathMatches",  #268 (line in Coconut source)
-    "defaultPath",  #269 (line in Coconut source)
-    "isPublicSuffix",  #270 (line in Coconut source)
-    "isPotentiallyTrustworthyOrigin",  #271 (line in Coconut source)
-    "computeCookieString",  #272 (line in Coconut source)
-    "insertCookiesIntoRequest",  #273 (line in Coconut source)
-    "updateCookieJar",  #274 (line in Coconut source)
-    "receiveSetCookie",  #275 (line in Coconut source)
-    "insertCheckedCookie",  #276 (line in Coconut source)
-    "generateCookie"]  #277 (line in Coconut source)
+    if set_cookie.setCookieHttpOnly and not is_http_api:  #281 (line in Coconut source)
+        return nothing  #281 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(_coconut_where_make_0, _coconut_where_domain_0)  #281 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(generateCookie)  #272 (line in Coconut source)
+
+
+__all__ = [  #298 (line in Coconut source)
+    "createCookieJar",  #299 (line in Coconut source)
+    "destroyCookieJar",  #300 (line in Coconut source)
+    "compareCookies",  #301 (line in Coconut source)
+    "insertIntoCookieJar",  #302 (line in Coconut source)
+    "removeExistingCookieFromCookieJar",  #303 (line in Coconut source)
+    "evictExpiredCookies",  #304 (line in Coconut source)
+    "isIpAddress",  #305 (line in Coconut source)
+    "domainMatches",  #306 (line in Coconut source)
+    "pathMatches",  #307 (line in Coconut source)
+    "defaultPath",  #308 (line in Coconut source)
+    "isPublicSuffix",  #309 (line in Coconut source)
+    "isPotentiallyTrustworthyOrigin",  #310 (line in Coconut source)
+    "computeCookieString",  #311 (line in Coconut source)
+    "insertCookiesIntoRequest",  #312 (line in Coconut source)
+    "updateCookieJar",  #313 (line in Coconut source)
+    "receiveSetCookie",  #314 (line in Coconut source)
+    "insertCheckedCookie",  #315 (line in Coconut source)
+    "generateCookie"]  #316 (line in Coconut source)

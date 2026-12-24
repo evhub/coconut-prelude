@@ -18,7 +18,9 @@ union Shape:
 
 def test_reify():
     assert reify([1, -2]) == Just(List([Integer("1"), Neg(Integer("2"))]))
-    assert reify((1, "a\"b", 2.5)) == Just(Tuple([Integer("1"), String('"a\\"b"'), Float("2.5")]))
+    assert reify((1, "a\"b", 2.5)) == Just(
+        Tuple([Integer("1"), String('"a\\"b"'), Float("2.5")])
+    )
     assert reify(Just(Just(3))) == Just(Con("Just", [Con("Just", [Integer("3")])]))
     assert reify(()) == Just(Tuple([]))
     assert reify(Fraction(1, 2)) == Just(Ratio(Integer("1"), Integer("2")))
@@ -28,12 +30,18 @@ def test_reify():
     assert parseValue("[2020-01-02, 08:30:21, [t|x|]]") == Just(
         List([Date("2020-01-02"), Time("08:30:21"), Quote("[t|x|]")])
     )
-    assert reify({1: "a"}) == Just(Con("fromList", [List([Tuple([Integer("1"), String('"a"')])])]))
-    assert parseValue("P {a = 1, b = -2.0e-3}") == Just(Rec("P", [("a", Integer("1")), ("b", Neg(Float("2.0e-3")))]))
+    assert reify({1: "a"}) == Just(
+        Con("fromList", [List([Tuple([Integer("1"), String('"a"')])])])
+    )
+    assert parseValue("P {a = 1, b = -2.0e-3}") == Just(
+        Rec("P", [("a", Integer("1")), ("b", Neg(Float("2.0e-3")))])
+    )
     assert parseValue("1 :| [2] `on` 3") == Just(
         InfixCons(Integer("1"), [(":|", List([Integer("2")])), ("`on`", Integer("3"))])
     )
-    assert parseValue("(:|) 'x' '\\''") == Just(Con("(:|)", [Char("'x'"), Char("'\\''")]))
+    assert parseValue("(:|) 'x' '\\''") == Just(
+        Con("(:|)", [Char("'x'"), Char("'\\''")])
+    )
     assert parseValue("<function>") == Just(Con("<function>", []))
     assert [parseValue(s) for s in ["", "(1", "a =", "1,2", "]"]] == [nothing] * 5
 
@@ -44,22 +52,34 @@ def test_layout():
     assert ppShow(Just(-1)) == "Just (-1)"
     assert ppShow({"a": 1}) == 'fromList [ ( "a" , 1 ) ]'
     long = ["word" * 6] * 4
-    assert ppShow(long) == "\n".join(["[ " + show(long[0])] + [", " + show(s) for s in long[1:]] + ["]"])
+    assert ppShow(long) == "\n".join(
+        ["[ " + show(long[0])] + [", " + show(s) for s in long[1:]] + ["]"]
+    )
     assert ppShowList([1, 2]) == "[ 1\n, 2\n]"
-    assert valToStr(Rec("P", [("a", Integer("1")), ("b", List([]))])) == "P { a = 1 , b = [] }"
+    assert (
+        valToStr(Rec("P", [("a", Integer("1")), ("b", List([]))]))
+        == "P { a = 1 , b = [] }"
+    )
     assert valToStr(InfixCons(Integer("1"), [(":+", Neg(Integer("2")))])) == "1 :+ (-2)"
     # what can't be read is left as it is
     assert prettyShown("a = ]") == "a = ]"
 
 
 def test_hiding():
-    val = T.cast(Just[Value], parseValue("P {a = Secret 1, b = [Secret 2, Open 3], c = 4}")).x
-    assert valToStr(hideCon(False, (.=="Secret"), val)) == "P { b = [ _ , Open 3 ] , c = 4 }"
+    val = T.cast(
+        Just[Value], parseValue("P {a = Secret 1, b = [Secret 2, Open 3], c = 4}")
+    ).x
+    assert (
+        valToStr(hideCon(False, (.=="Secret"), val))
+        == "P { b = [ _ , Open 3 ] , c = 4 }"
+    )
     assert valToStr(hideCon(True, (.=="Secret"), Con("Q", [Con("Secret", []), val]))) == (
         "Q _ P { b = [ _ , Open 3 ] , c = 4 }"
     )
     assert valToStr(hideCon(True, (.=="Secret"), Con("Q", [Con("Secret", [])]))) == "_"
-    assert show(ppHide((.=="Circle"), [Circle(1.0), Square(2.0)])) == "[ _ , Square 2.0 ]"
+    assert (
+        show(ppHide((.=="Circle"), [Circle(1.0), Square(2.0)])) == "[ _ , Square 2.0 ]"
+    )
     assert show(Just(ppHide((.=="Circle"), Square(2.0)))) == "Just (Square 2.0)"
 
 

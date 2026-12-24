@@ -10,7 +10,22 @@ import pytest
 from prelude import Left, Right, mconcat, mempty
 from prelude.Algebra.Heyting import iff, implies, neg
 from prelude.Algebra.Lattice import (
-    Join, Meet, bottom, fromBool, gfp, join, joinLeq, joins, joins1, lfp, lfpFrom, meet, meetLeq, meets, meets1, top,
+    Join,
+    Meet,
+    bottom,
+    fromBool,
+    gfp,
+    join,
+    joinLeq,
+    joins,
+    joins1,
+    lfp,
+    lfpFrom,
+    meet,
+    meetLeq,
+    meets,
+    meets1,
+    top,
 )
 from prelude.Algebra.Lattice.Divisibility import Divisibility
 from prelude.Algebra.Lattice.Dropped import Drop, foldDropped, retractDropped
@@ -42,12 +57,17 @@ def _all(tp) = list(enumFrom(minBound(tp)))
 
 
 _sets = [frozenset(), frozenset({1}), frozenset({2}), frozenset({1, 2, 3})]
-_bool_sets = [frozenset(), frozenset({True}), frozenset({False}), frozenset({True, False})]
+_bool_sets = [
+    frozenset(), frozenset({True}), frozenset({False}), frozenset({True, False})
+]
 _ordered = [Ordered(n) for n in (1, 2, 5)]
 _maps = [fd{}, fd{1: Ordered(3)}, fd{1: Ordered(2), 2: Ordered(5)}, fd{3: Ordered(1)}]
 _heyting_ab = [Heyting.liftFree("a"), Heyting.liftFree("b")]
 _heyting = [
-    *_heyting_ab, implies(*_heyting_ab), _heyting_ab[0] & _heyting_ab[1], neg(_heyting_ab[0]),
+    *_heyting_ab,
+    implies(*_heyting_ab),
+    _heyting_ab[0] & _heyting_ab[1],
+    neg(_heyting_ab[0]),
     Heyting.Free.__top__(), Heyting.Free.__bottom__(),
 ]
 
@@ -62,23 +82,45 @@ _lattices = {
     "sets": (_sets, "bottom modular distributive"),
     "mappings": (_maps, "bottom modular distributive"),
     "Ordered": (_ordered, "modular distributive"),
-    "Ordered bools": ([Ordered(False), Ordered(True)], "bounded modular distributive heyting deMorgan boolean"),
-    "Divisibility": ([Divisibility(n) for n in (1, 2, 3, 4, 6, 12, 5)], "bottom modular distributive"),
+    "Ordered bools": (
+        [Ordered(False), Ordered(True)],
+        "bounded modular distributive heyting deMorgan boolean",
+    ),
+    "Divisibility": (
+        [Divisibility(n) for n in (1, 2, 3, 4, 6, 12, 5)], "bottom modular distributive"
+    ),
     "tuples": (list(product([False, True], _all(M2))), "bounded modular distributive"),
-    "Either": ([Left(x) for x in _all(M2)] + [Right(x) for x in (False, True)], "bounded modular distributive"),
+    "Either": (
+        [Left(x) for x in _all(M2)] + [Right(x) for x in (False, True)],
+        "bounded modular distributive",
+    ),
     "Lifted": ([L.Bottom(), *map(Lift, _all(M2))], "bounded modular distributive"),
     "Dropped": ([D.Top(), *map(Drop, _all(M2))], "bounded modular distributive"),
-    "Levitated": ([V.Top(), V.Bottom(), *map(Levitate, _ordered)], "bounded modular distributive"),
+    "Levitated": (
+        [V.Top(), V.Bottom(), *map(Levitate, _ordered)], "bounded modular distributive"
+    ),
     "Wide": ([W.Top(), W.Bottom(), Middle(1), Middle(2)], "bounded modular"),
-    "Lexicographic": ([Lexicographic(x, y) for x, y in product(_all(M2), _all(M2))], "bounded"),
+    "Lexicographic": (
+        [Lexicographic(x, y) for x, y in product(_all(M2), _all(M2))], "bounded"
+    ),
     "Lexicographic of a chain": (
-        [Lexicographic(x, y) for x, y in product([False, True], _all(M2))], "bounded modular"
+        [Lexicographic(x, y) for x, y in product([False, True], _all(M2))],
+        "bounded modular",
     ),
     "Op": ([Op(x) for x in _all(N5)], "bounded"),
-    "All": ([All(True), All(False)], "bounded modular distributive heyting deMorgan boolean"),
-    "Any": ([Any(True), Any(False)], "bounded modular distributive heyting deMorgan boolean"),
+    "All": (
+        [All(True), All(False)], "bounded modular distributive heyting deMorgan boolean"
+    ),
+    "Any": (
+        [Any(True), Any(False)], "bounded modular distributive heyting deMorgan boolean"
+    ),
     "free": (
-        [Free.liftFree("a"), Free.liftFree("b"), Free.liftFree("a") & Free.liftFree("b")], "modular distributive"
+        [
+            Free.liftFree("a"),
+            Free.liftFree("b"),
+            Free.liftFree("a") & Free.liftFree("b"),
+        ],
+        "modular distributive",
     ),
     "formulas": (_heyting, "bounded modular distributive heyting"),
 }
@@ -95,21 +137,45 @@ def test_lattice_laws(xs):
     for_two = list(product(xs, xs))
     for_three = list(product(xs, xs, xs))
     assert all(leq(x, x) and join(x, x) == meet(x, x) == x for x in xs)
-    assert [(x, y) for x, y in for_two if not leq(x, y) == joinLeq(x, y) == meetLeq(x, y)] == []
+    assert (
+        [(x, y) for x, y in for_two if not leq(x, y) == joinLeq(x, y) == meetLeq(x, y)]
+        == []
+    )
     assert [(x, y) for x, y in for_two if leq(x, y) and leq(y, x) and x != y] == []
-    assert [(x, y) for x, y in for_two if join(x, y) != join(y, x) or meet(x, y) != meet(y, x)] == []
-    assert [(x, y) for x, y in for_two if meet(x, join(x, y)) != x or join(x, meet(x, y)) != x] == []
-    assert [(x, y) for x, y in for_two if comparable(x, y) != (leq(x, y) or leq(y, x))] == []
+    assert (
+        [
+            (x, y)
+            for x, y in for_two
+            if join(x, y) != join(y, x) or meet(x, y) != meet(y, x)
+        ]
+        == []
+    )
+    assert (
+        [
+            (x, y)
+            for x, y in for_two
+            if meet(x, join(x, y)) != x or join(x, meet(x, y)) != x
+        ]
+        == []
+    )
+    assert (
+        [(x, y) for x, y in for_two if comparable(x, y) != (leq(x, y) or leq(y, x))]
+        == []
+    )
     assert [
         (x, y, z) for x, y, z in for_three
-        if join(x, join(y, z)) != join(join(x, y), z) or meet(x, meet(y, z)) != meet(meet(x, y), z)
+        if join(x, join(y, z)) != join(join(x, y), z) or meet(x, meet(y, z)) != meet(
+            meet(x, y), z
+        )
     ] == []
 
 
 @_having("modular")
 def test_modular(xs):
     assert [
-        (x, y, z) for x, y, z in product(xs, xs, xs) if join(meet(y, join(x, z)), z) != meet(join(y, z), join(x, z))
+        (x, y, z)
+        for x, y, z in product(xs, xs, xs)
+        if join(meet(y, join(x, z)), z) != meet(join(y, z), join(x, z))
     ] == []
 
 
@@ -117,7 +183,9 @@ def test_modular(xs):
 def test_distributive(xs):
     assert [
         (x, y, z) for x, y, z in product(xs, xs, xs)
-        if meet(x, join(y, z)) != join(meet(x, y), meet(x, z)) or join(x, meet(y, z)) != meet(join(x, y), join(x, z))
+        if meet(x, join(y, z)) != join(meet(x, y), meet(x, z)) or join(
+            x, meet(y, z)
+        ) != meet(join(x, y), join(x, z))
     ] == []
 
 
@@ -125,25 +193,48 @@ def test_not_distributive():
     a, b, c = M3a(), M3b(), M3c()
     assert a & (b | c) != (a & b) | (a & c)
     # N5 isn't even modular
-    assert any((y & (x | z)) | z != (y | z) & (x | z) for x, y, z in product([N5a(), N5b(), N5c()], repeat=3))
+    assert any(
+        (y & (x | z)) | z != (y | z) & (x | z)
+        for x, y, z in product([N5a(), N5b(), N5c()], repeat=3)
+    )
 
 
-@pytest.mark.parametrize("name", [name for name, (_, laws) in _lattices.items() if "bo" in laws.split()[0]])
+@pytest.mark.parametrize(
+    "name", [name for name, (_, laws) in _lattices.items() if "bo" in laws.split()[0]]
+)
 def test_bounded(name):
     xs, laws = _lattices[name]
-    assert all(join(bottom, x) == join(x, bottom) == x and leq(meet(bottom, x), x) for x in xs)
+    assert all(
+        join(bottom, x) == join(x, bottom) == x and leq(meet(bottom, x), x) for x in xs
+    )
     assert all(meet(x, bottom) == bottom `asTypeOf` x for x in xs)
     if "bounded" in laws.split():
-        assert all(meet(top, x) == meet(x, top) == x and join(x, top) == top `asTypeOf` x for x in xs)
+        assert all(
+            meet(top, x) == meet(x, top) == x and join(x, top) == top `asTypeOf` x
+            for x in xs
+        )
 
 
 @_having("heyting")
 def test_heyting(xs):
     for_two = list(product(xs, xs))
-    assert [(x, y) for x, y in for_two if meet(x, implies(x, y)) != meet(x, y) or meet(y, implies(x, y)) != y] == []
-    assert [(x, y) for x, y in for_two if iff(x, y) != meet(implies(x, y), implies(y, x))] == []
+    assert (
+        [
+            (x, y)
+            for x, y in for_two
+            if meet(x, implies(x, y)) != meet(x, y) or meet(y, implies(x, y)) != y
+        ]
+        == []
+    )
+    assert (
+        [(x, y) for x, y in for_two if iff(x, y) != meet(implies(x, y), implies(y, x))]
+        == []
+    )
     assert [(x, y) for x, y in for_two if neg(join(x, y)) != meet(neg(x), neg(y))] == []
-    assert [(x, y) for x, y in for_two if not leq(join(neg(x), neg(y)), neg(meet(x, y)))] == []
+    assert (
+        [(x, y) for x, y in for_two if not leq(join(neg(x), neg(y)), neg(meet(x, y)))]
+        == []
+    )
     assert all(implies(x, x) == top `asTypeOf` x for x in xs)
     assert [
         (x, y, z) for x, y, z in product(xs, xs, xs)
@@ -188,7 +279,10 @@ def test_monoids():
 
 
 def test_numbers():
-    assert raised(=> join(1, 2)) `isinstance` TypeError and raised(=> meet(1.5, 2)) `isinstance` TypeError
+    assert (
+        raised(=> join(1, 2)) `isinstance` TypeError
+        and raised(=> meet(1.5, 2)) `isinstance` TypeError
+    )
 
 
 def test_partial_orders():
@@ -209,7 +303,10 @@ def test_fixed_points():
     assert lfpFrom(frozenset({1}), _step) == {1, 2, 3, 4}
     assert lfp(frozenset, seen => _step(seen) | {5}) == {4, 5}
     assert PartialOrd.lfpFrom(frozenset({2}), seen => seen | _step(seen)) == {1, 2, 3, 4}
-    assert gfpFrom(frozenset(_edges), xs => frozenset(x for x in xs if _edges[x] & xs)) == {1, 2, 3}
+    assert (
+        gfpFrom(frozenset(_edges), xs => frozenset(x for x in xs if _edges[x] & xs))
+        == {1, 2, 3}
+    )
     assert gfp(True, x => not x or x) is True
     assert "one way" in str(raised(=> PartialOrd.lfpFrom(0, n => 1 - n)))
 
@@ -217,13 +314,33 @@ def test_fixed_points():
 def test_wrappers():
     assert [fromSetBool(toSetBool(x)) for x in _all(M2)] == _all(M2)
     assert Lift(M2a()) | L.Bottom() | Lift(M2b()) == Lift(M2i())
-    assert fmap(-> _ + 1, Lift(1)) == Lift(2) and Lift(1).__bind__(_ => L.Bottom()) == L.Bottom()
-    assert (foldLifted(0, abs, Lift(-3)), foldDropped(0, abs, D.Top()), foldLevitated(1, abs, 2, V.Top())) == (3, 0, 2)
-    assert meet(retractLifted(L.Bottom()), {1}) == set() and retractDropped(Drop({1})) == {1}
+    assert (
+        fmap(-> _ + 1, Lift(1)) == Lift(2)
+        and Lift(1).__bind__(_ => L.Bottom()) == L.Bottom()
+    )
+    assert (
+        (
+            foldLifted(0, abs, Lift(-3)),
+            foldDropped(0, abs, D.Top()),
+            foldLevitated(1, abs, 2, V.Top()),
+        )
+        == (3, 0, 2)
+    )
+    assert (
+        meet(retractLifted(L.Bottom()), {1}) == set()
+        and retractDropped(Drop({1})) == {1}
+    )
     assert join(retractLevitated(V.Top()), True) is True
-    assert Middle("x") | Middle("y") == W.Top() and Middle("x") & Middle("x") == Middle("x")
-    assert Lexicographic(M2a(), M2a()) | Lexicographic(M2b(), M2a()) == Lexicographic(M2i(), M2o())
-    assert Lexicographic(M2a(), 1).__bind__(n => Lexicographic(M2b(), n + 1)) == Lexicographic(M2i(), 2)
+    assert Middle("x") | Middle("y") == W.Top() and Middle("x") & Middle("x") == Middle(
+        "x"
+    )
+    assert Lexicographic(M2a(), M2a()) | Lexicographic(M2b(), M2a()) == Lexicographic(
+        M2i(), M2o()
+    )
+    assert (
+        Lexicographic(M2a(), 1).__bind__(n => Lexicographic(M2b(), n + 1))
+        == Lexicographic(M2i(), 2)
+    )
     assert meet(fromBool(True), M2a()) == M2a() and meet(fromBool(False), M2a()) == M2o()
     assert sorted([Op(1), Op(3), Op(2)]) == [Op(3), Op(2), Op(1)]
     assert neg(Half()) == Zero() and implies(Half(), Half()) == One()
@@ -231,7 +348,12 @@ def test_wrappers():
 
 def test_free():
     a, b, c = map(Free.liftFree, "abc")
-    assert a & (b | c) == (a & b) | (a & c) and a != b and leq(a & b, a) and not leq(a, a & b)
+    assert (
+        a & (b | c) == (a & b) | (a & c)
+        and a != b
+        and leq(a & b, a)
+        and not leq(a, a & b)
+    )
     assert Free.lowerFree({"a": {1, 2}, "b": {2}, "c": {3}}.get, a & (b | c)) == {2}
     assert Free.retractFree(Free.liftFree(M2a()) | Free.liftFree(M2b())) == M2i()
     assert Free.substFree(a & b, x => a if x == "b" else a | c) == a
@@ -261,7 +383,10 @@ def test_proofs(proves, formula):
     assert Heyting.isProvable(formula(*map(Heyting.liftFree, "ab"))) is proves
     # (what can be proved is true in every algebra, such as this one)
     if proves:
-        assert all(formula(x, y) == One() for x, y in product(_all(ZeroHalfOne), _all(ZeroHalfOne)))
+        assert all(
+            formula(x, y) == One()
+            for x, y in product(_all(ZeroHalfOne), _all(ZeroHalfOne))
+        )
 
 
 def test_formulas():

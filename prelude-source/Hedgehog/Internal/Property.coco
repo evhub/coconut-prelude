@@ -20,7 +20,13 @@ from prelude.Control.Monad.Catch import try_
 from prelude.Control.Monad.Trans.Except import runExceptT
 from prelude.Hedgehog.Internal import Program as _P
 from prelude.Hedgehog.Internal.Gen import GenT, asGenT, _hoisted, _within
-from prelude.Hedgehog.Internal.Show import ValueDiff, ValueSame, diffOf, prettyShown, showPretty
+from prelude.Hedgehog.Internal.Show import (
+    ValueDiff,
+    ValueSame,
+    diffOf,
+    prettyShown,
+    showPretty,
+)
 from prelude.Hedgehog.Internal.Source import Span, getCaller, raisedAt
 from prelude.Hedgehog.Internal.Tree import Node
 
@@ -33,7 +39,12 @@ type CoverPercentage = float
 # What tests say:
 
 
-data Label[A](labelName: LabelName, labelLocation: Span?, labelMinimum: CoverPercentage, labelAnnotation: A):
+data Label[A](
+    labelName: LabelName,
+    labelLocation: Span?,
+    labelMinimum: CoverPercentage,
+    labelAnnotation: A,
+):
     """
     data Label a = MkLabel
       { labelName :: LabelName, labelLocation :: Maybe Span
@@ -56,7 +67,12 @@ union Log:
 
 
 data Diff(
-    diffPrefix: str, diffRemoved: str, diffInfix: str, diffAdded: str, diffSuffix: str, diffValue: ValueDiff
+    diffPrefix: str,
+    diffRemoved: str,
+    diffInfix: str,
+    diffAdded: str,
+    diffSuffix: str,
+    diffValue: ValueDiff,
 ):
     """
     data Diff
@@ -79,7 +95,9 @@ data PropertyT[M, A](program: _P.Program) from Monadic[A], Liftable:
     @staticmethod
     def __pure__[B](x: B) -> PropertyT[T.Any, B] = PropertyT(_P.Pure(x))
 
-    def __fmap__[B](self, func: A -> B) -> PropertyT[M, B] = PropertyT(_P.Map(self.program, func))
+    def __fmap__[B](self, func: A -> B) -> PropertyT[M, B] = PropertyT(
+        _P.Map(self.program, func)
+    )
 
     def __bind__[B](self, func: A -> PropertyT[M, B]) -> PropertyT[M, B] =
         PropertyT(_P.Bind(self.program, func, _program_of))
@@ -100,13 +118,21 @@ data PropertyT[M, A](program: _P.Program) from Monadic[A], Liftable:
     def __liftIO__(io: T.Any) -> PropertyT = PropertyT(_P.Lift(liftIO(io)))
 
     @staticmethod
-    def __controlT__(func: T.Any) -> PropertyT = PropertyT(_P.Control(run => func(_program_of ..> run)))
+    def __controlT__(func: T.Any) -> PropertyT = PropertyT(
+        _P.Control(run => func(_program_of ..> run))
+    )
 
     @staticmethod
     def __resultT__(state: T.Any) -> Maybe[T.Any] =
-        Just(state.value) if state `isinstance` Node and not state.value `isinstance` _P.Halted else nothing
+        (
+            Just(state.value)
+            if state `isinstance` Node and not state.value `isinstance` _P.Halted
+            else nothing
+        )
 
-    def __hoist__(self, nat: T.Any -> T.Any) -> PropertyT = PropertyT(_hoisted(nat, self.program))
+    def __hoist__(self, nat: T.Any -> T.Any) -> PropertyT = PropertyT(
+        _hoisted(nat, self.program)
+    )
 
     def __within__(self, example: T.Any) -> T.Any = _within(self, example)
 
@@ -129,9 +155,13 @@ def asPropertyT[M, A](m: PropertyT[M, A]) -> PropertyT[M, A]:
     -- resolves placeholders like pure(x) and lift(m) to PropertyT
     """
     if m `isinstance` GenT:
-        raise TypeError("a generator can't be used as an action of a property; use forAll to draw from it")
+        raise TypeError(
+            "a generator can't be used as an action of a property; use forAll to draw from it"
+        )
     if m `isinstance` IO:
-        raise TypeError("an IO action can't be used as an action of a property; use evalIO to run it")
+        raise TypeError(
+            "an IO action can't be used as an action of a property; use evalIO to run it"
+        )
     return m `asActionOf` _nullProperty
 
 
@@ -149,7 +179,11 @@ def test[M, A](m: PropertyT[M, A]) -> PropertyT[M, A] =
 # Failing:
 
 
-def _fail_at(location: Span?, msg: str, difference: Diff? = None) -> PropertyT[T.Any, T.Any] =
+def _fail_at(
+    location: Span?,
+    msg: str,
+    difference: Diff? = None,
+) -> PropertyT[T.Any, T.Any] =
     PropertyT(_P.Fail(Failure(location, msg, difference)))
 
 
@@ -175,7 +209,13 @@ success: PropertyT[T.Any, Unit] = PropertyT(_P.Pure(()))
 
 
 def _exception_message(err: BaseException, *headers: str) -> str =
-    "\n".join([*headers, f"━━━ Exception ({type(err).__name__}) ━━━", displayException(err).rstrip()])
+    "\n".join(
+        [
+            *headers,
+            f"━━━ Exception ({type(err).__name__}) ━━━",
+            displayException(err).rstrip(),
+        ]
+    )
 
 
 def failException(err: BaseException) -> PropertyT[T.Any, T.Any] =
@@ -204,7 +244,9 @@ def _fail_diff(site: Span?, x: T.Any, y: T.Any) -> PropertyT[T.Any, T.Any] =
 
 case def _diff_of:
     type(found: ValueDiff) -> Diff
-    case(ValueSame(_) as found) = Diff("━━━ Failed (", "", "no differences", "", ") ━━━", found)
+    case(ValueSame(_) as found) = Diff(
+        "━━━ Failed (", "", "no differences", "", ") ━━━", found
+    )
     case(found) = Diff("━━━ Failed (", "- lhs", ") (", "+ rhs", ") ━━━", found)
 
 
@@ -270,10 +312,18 @@ def evalNF[A](thunk: () -> A) -> PropertyT[T.Any, A] =
     -- eval, which evaluates the lazy parts of what thunk gives too
     """
     site = getCaller()
-    _evaluated(site, ("━━━ Value could not be evaluated to normal form ━━━",), () => ident(thunk(), side_effect=rnf))
+    _evaluated(
+        site,
+        ("━━━ Value could not be evaluated to normal form ━━━",),
+        () => ident(thunk(), side_effect=rnf),
+    )
 
 
-def _evaluated(site: Span?, headers: T.Tuple[str, ...], thunk: () -> T.Any) -> PropertyT[T.Any, T.Any] =
+def _evaluated(
+    site: Span?,
+    headers: T.Tuple[str, ...],
+    thunk: () -> T.Any,
+) -> PropertyT[T.Any, T.Any] =
     PropertyT(_P.Try(_P.Map(_P.Pure(()), _ => thunk()))).__bind__(
         either$(err => _fail_at(site, _exception_message(err, *headers)), pure)
     )
@@ -324,7 +374,9 @@ def evalEitherM(m: T.Any) -> T.Any =
     evalEitherM :: (MonadTest m, Show x, MonadCatch m, HasCallStack) => m (Either x a) -> m a
     """
     site = getCaller()
-    _tried(m) `bind` either$(err => _fail_at(site, _exception_message(err)), x => _right(site, x))
+    _tried(m) `bind` either$(
+        err => _fail_at(site, _exception_message(err)), x => _right(site, x)
+    )
 
 
 def evalExceptT(m: T.Any) -> T.Any =
@@ -336,7 +388,11 @@ def evalExceptT(m: T.Any) -> T.Any =
 
 
 def _present(site: Span?, x: Maybe[T.Any]) -> PropertyT[T.Any, T.Any] =
-    PropertyT.__pure__(x.x) if x `isinstance` Just else _fail_at(site, "the value was Nothing")
+    (
+        PropertyT.__pure__(x.x)
+        if x `isinstance` Just
+        else _fail_at(site, "the value was Nothing")
+    )
 
 
 def evalMaybe[A](x: Maybe[A]) -> PropertyT[T.Any, A] =
@@ -353,7 +409,9 @@ def evalMaybeM(m: T.Any) -> T.Any =
     evalMaybeM :: (MonadTest m, Show a, MonadCatch m, HasCallStack) => m (Maybe a) -> m a
     """
     site = getCaller()
-    _tried(m) `bind` either$(err => _fail_at(site, _exception_message(err)), x => _present(site, x))
+    _tried(m) `bind` either$(
+        err => _fail_at(site, _exception_message(err)), x => _present(site, x)
+    )
 
 
 # Notes, which are shown if the test fails:
@@ -424,8 +482,14 @@ def forAll[A](g: GenT[T.Any, A]) -> PropertyT[T.Any, A] =
     _drawn(site, _shown, g)
 
 
-def _drawn(site: Span?, text: T.Any -> (() -> str), g: T.Any) -> PropertyT[T.Any, T.Any] =
-    PropertyT(asGenT(g).program).__bind__(x => _log(Annotation(site, text(x))).__fmap__(const(x)))
+def _drawn(
+    site: Span?,
+    text: T.Any -> (() -> str),
+    g: T.Any,
+) -> PropertyT[T.Any, T.Any] =
+    PropertyT(asGenT(g).program).__bind__(
+        x => _log(Annotation(site, text(x))).__fmap__(const(x))
+    )
 
 
 # (a GenT with effects can be used in the same way)
@@ -440,7 +504,11 @@ discard: PropertyT[T.Any, T.Any] = PropertyT(_P.Discard())
 # Coverage:
 
 
-def cover(minimum: CoverPercentage, name: LabelName, covered: bool) -> PropertyT[T.Any, Unit] =
+def cover(
+    minimum: CoverPercentage,
+    name: LabelName,
+    covered: bool,
+) -> PropertyT[T.Any, Unit] =
     """
     cover :: (MonadTest m, HasCallStack) => CoverPercentage -> LabelName -> Bool -> m ()
     -- classify, but the property fails if less than minimum percent of the
@@ -493,7 +561,9 @@ def journalCoverage(logs: Log$[]) -> Coverage[int] =
 def combineCoverage(old: Coverage[int], new: Coverage[int]) -> Coverage[int] =
     """(<>) for coverage: adds up the counts."""
     {**old, **{
-        name: l._replace(labelAnnotation=l.labelAnnotation + old[name].labelAnnotation) if name in old else l
+        name: l._replace(
+            labelAnnotation=l.labelAnnotation + old[name].labelAnnotation
+        ) if name in old else l
         for name, l in new.items()
     }}
 
@@ -533,7 +603,10 @@ def confidenceSuccess(tests: int, confidence: int, coverage: Coverage[int]) -> b
     confidenceSuccess :: TestCount -> Confidence -> Coverage CoverCount -> Bool
     -- whether it's (almost) certain that every label is covered enough
     """
-    all(_bounds(tests, confidence, l)[0] >= l.labelMinimum / 100 for l in coverage.values())
+    all(
+        _bounds(tests, confidence, l)[0] >= l.labelMinimum / 100
+        for l in coverage.values()
+    )
 
 
 def confidenceFailure(tests: int, confidence: int, coverage: Coverage[int]) -> bool =
@@ -541,7 +614,10 @@ def confidenceFailure(tests: int, confidence: int, coverage: Coverage[int]) -> b
     confidenceFailure :: TestCount -> Confidence -> Coverage CoverCount -> Bool
     -- whether it's (almost) certain that some label isn't
     """
-    any(_bounds(tests, confidence, l)[1] < l.labelMinimum / 100 for l in coverage.values())
+    any(
+        _bounds(tests, confidence, l)[1] < l.labelMinimum / 100
+        for l in coverage.values()
+    )
 
 
 def _bounds(tests: int, confidence: int, l: Label[int]) -> (float; float) =
@@ -598,7 +674,10 @@ def shrinkPathCompress(path: int$[]) -> str =
     """
     "".join(
         _in_letters(n, a) + (str(times) if times > 1 else "")
-        for a, (n, times) in zip(cycle("aA"), [(n, len(list(same))) for n, same in _itertools.groupby(path)])
+        for a,
+        (n, times) in zip(
+            cycle("aA"), [(n, len(list(same))) for n, same in _itertools.groupby(path)]
+        )
     )
 
 
@@ -625,10 +704,16 @@ def shrinkPathDecompress(text: str) -> T.Tuple[int, ...] =
     """
     shrinkPathDecompress :: String -> Maybe ShrinkPath
     """
-    tuple(n for letters, times in _shrink_steps.findall(text) for n in [_from_letters(letters)] * int(times or 1))
+    tuple(
+        n
+        for letters, times in _shrink_steps.findall(text)
+        for n in [_from_letters(letters)] * int(times or 1)
+    )
 
 
-def _from_letters(letters: str) -> int = reduce((acc, c) => acc * 26 + ord(c) - ord("a"), letters.lower(), 0)
+def _from_letters(letters: str) -> int = reduce(
+    (acc, c) => acc * 26 + ord(c) - ord("a"), letters.lower(), 0
+)
 
 
 case def toSkip:
@@ -690,7 +775,10 @@ case def \property:
     type(m: PropertyT[T.Any, T.Any]) -> Property
     type(m: () -> PropertyT[T.Any, T.Any]) -> Property
     type(m: () -> T.Coroutine[T.Any, T.Any, PropertyT[T.Any, T.Any]]) -> Property
-    case(block if _inspect.iscoroutinefunction(block) or _inspect.isgeneratorfunction(block)) = _of_action(do(block))
+    case(
+        block
+        if _inspect.iscoroutinefunction(block) or _inspect.isgeneratorfunction(block)
+    ) = _of_action(do(block))
     case(m if callable(m)) = _of_action(m)
     case(m) = _of_action(const(m))
 
@@ -718,8 +806,16 @@ def withTests(n: int, prop: Property) -> Property =
     _with_criteria(._replace(tests=n), prop)
 
 
-def _with_criteria(func: TerminationCriteria -> TerminationCriteria, prop: Property) -> Property =
-    mapConfig(config => config._replace(propertyTerminationCriteria=func(config.propertyTerminationCriteria)), prop)
+def _with_criteria(
+    func: TerminationCriteria -> TerminationCriteria,
+    prop: Property,
+) -> Property =
+    mapConfig(
+        config => config._replace(
+            propertyTerminationCriteria=func(config.propertyTerminationCriteria)
+        ),
+        prop,
+    )
 
 
 def withDiscards(n: int, prop: Property) -> Property =

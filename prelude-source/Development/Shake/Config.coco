@@ -78,7 +78,9 @@ data ConfigKeysQ() from RuleResult[T.List[str]]:
 
 def _using(get: () -> Action[frozendict[str, str]]) -> Rules[Unit] =
     (
-        addOracle(ConfigQ, question => get() |> fmap$(config => _lookup(config, question.name)))
+        addOracle(
+            ConfigQ, question => get() |> fmap$(config => _lookup(config, question.name))
+        )
         `seqM` addOracle(ConfigKeysQ, _ => get() |> fmap$(sorted))
         `seqM` \pure(())
     )

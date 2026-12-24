@@ -32,19 +32,34 @@ from prelude.Data.Vector.Mutable import MVector, _get, _put
 
 
 # (positions in the heap, whose first element is at low)
-def _sift_down(cmp: Comparison[T.Any], mv: MVector[T.Any], low: int, size: int, x: T.Any, at: int) -> None:
+def _sift_down(
+    cmp: Comparison[T.Any],
+    mv: MVector[T.Any],
+    low: int,
+    size: int,
+    x: T.Any,
+    at: int,
+) -> None:
     """Put x at a position of a heap, or below it."""
     children = range(4 * at + 1, min(4 * at + 5, size))
     if not children:
         return _put(mv, low + at, x)
-    child = reduce((i, j) => j if cmp(_get(mv, low + i), _get(mv, low + j)) == LT() else i, children)
+    child = reduce(
+        (i, j) => j if cmp(_get(mv, low + i), _get(mv, low + j)) == LT() else i, children
+    )
     if cmp(_get(mv, low + child), x) != GT():
         return _put(mv, low + at, x)
     _put(mv, low + at, _get(mv, low + child))
     return _sift_down(cmp, mv, low, size, x, child)
 
 
-def _sift_up(cmp: Comparison[T.Any], mv: MVector[T.Any], low: int, x: T.Any, at: int) -> None:
+def _sift_up(
+    cmp: Comparison[T.Any],
+    mv: MVector[T.Any],
+    low: int,
+    x: T.Any,
+    at: int,
+) -> None:
     """Put x at the end of a heap, or above it."""
     parent = (at - 1) // 4
     if at == 0 or cmp(x, _get(mv, low + parent)) != GT():
@@ -75,7 +90,13 @@ def pop[A](cmp: Comparison[A], mv: MVector[A], low: int, high: int) -> IO[Unit] 
     popTo(cmp, mv, low, high, high)
 
 
-def popTo[A](cmp: Comparison[A], mv: MVector[A], low: int, high: int, to: int) -> IO[Unit]:
+def popTo[A](
+    cmp: Comparison[A],
+    mv: MVector[A],
+    low: int,
+    high: int,
+    to: int,
+) -> IO[Unit]:
     """
     popTo :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
     -- swaps the greatest element of a heap with the one at to
@@ -90,16 +111,35 @@ def popTo[A](cmp: Comparison[A], mv: MVector[A], low: int, high: int, to: int) -
     return IO(run)
 
 
-def sortHeap[A](cmp: Comparison[A], mv: MVector[A], low: int, middle: int, high: int) -> IO[Unit] =
+def sortHeap[A](
+    cmp: Comparison[A],
+    mv: MVector[A],
+    low: int,
+    middle: int,
+    high: int,
+) -> IO[Unit] =
     """
     sortHeap :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
     -- pops the heap from low up to high until its greatest elements are sorted
     --  from middle up to high
     """
-    IO(() => consume(map(i => unIO(pop(cmp, mv, low, i)), range(high - 1, max(middle, low) - 1, -1))) |> const(()))
+    IO(
+        () => consume(
+            map(
+                i => unIO(pop(cmp, mv, low, i)),
+                range(high - 1, max(middle, low) - 1, -1),
+            )
+        ) |> const(())
+    )
 
 
-def heapInsert[A](cmp: Comparison[A], mv: MVector[A], low: int, high: int, x: A) -> IO[Unit] =
+def heapInsert[A](
+    cmp: Comparison[A],
+    mv: MVector[A],
+    low: int,
+    high: int,
+    x: A,
+) -> IO[Unit] =
     """
     heapInsert :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> e -> m ()
     -- adds x to the heap from low up to high, which will then include high

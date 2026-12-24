@@ -20,7 +20,9 @@ data Event[A](unE: Time -> Maybe[A]):
     """
     newtype Event a = E {unE :: [Maybe a]}
     """
-    def __fmap__[B](self, func: A -> B) -> Event[B] = Event(time => self.unE(time).__fmap__(func))
+    def __fmap__[B](self, func: A -> B) -> Event[B] = Event(
+        time => self.unE(time).__fmap__(func)
+    )
 
 
 data Behavior[A](unB: Time -> A):
@@ -54,7 +56,10 @@ data Moment[A](unM: Time -> A) from Monadic[A]:
 _nullMoment: Moment[T.Any] = Moment(const(None))
 
 
-def interpret[A, B](func: Event[A] -> Moment[Event[B]], inputs: Maybe[A][]) -> T.List[Maybe[B]] =
+def interpret[A, B](
+    func: Event[A] -> Moment[Event[B]],
+    inputs: Maybe[A][],
+) -> T.List[Maybe[B]] =
     """
     interpret :: (Event a -> Moment (Event b)) -> [Maybe a] -> [Maybe b]
     """
@@ -74,7 +79,11 @@ def unionWith[A](func: (A, A) -> A, one: Event[A], other: Event[A]) -> Event[A] 
 
 
 def mergeWith[A, B, C](
-    this: A -> C, that: B -> C, these: (A, B) -> C, one: Event[A], other: Event[B],
+    this: A -> C,
+    that: B -> C,
+    these: (A, B) -> C,
+    one: Event[A],
+    other: Event[B],
 ) -> Event[C] =
     """
     mergeWith :: (a -> c) -> (b -> c) -> (a -> b -> c) -> Event a -> Event b -> Event c
@@ -83,7 +92,13 @@ def mergeWith[A, B, C](
 
 
 case def _merging[A, B, C]:
-    type(this: A -> C, that: B -> C, these: (A, B) -> C, x: Maybe[A], y: Maybe[B]) -> Maybe[C]
+    type(
+        this: A -> C,
+        that: B -> C,
+        these: (A, B) -> C,
+        x: Maybe[A],
+        y: Maybe[B],
+    ) -> Maybe[C]
     case(_, _, these, Just(x), Just(y)) = Just(these(x, y))
     case(this, _, _, Just(x), _) = Just(this(x))
     case(_, that, _, _, Just(y)) = Just(that(y))
@@ -110,7 +125,12 @@ def stepper[A](initial: A, event: Event[A]) -> Moment[Behavior[A]] =
     -- the last value from before a time, but not from before the stepper was made
     """
     Moment(start => Behavior(time => next(
-        (x.x for x in map(event.unE, reversed(range(start, time))) if x `isinstance` Just), initial
+        (
+            x.x
+            for x in map(event.unE, reversed(range(start, time)))
+            if x `isinstance` Just
+        ),
+        initial,
     )))
 
 
@@ -149,14 +169,18 @@ def switchE[A](event: Event[A], events: Event[Event[A]]) -> Moment[Event[A]] =
     """
     switchE :: Event a -> Event (Event a) -> Moment (Event a)
     """
-    stepper(event, events).__fmap__(current => Event(time => current.unB(time).unE(time)))
+    stepper(event, events).__fmap__(
+        current => Event(time => current.unB(time).unE(time))
+    )
 
 
 def switchB[A](behavior: Behavior[A], event: Event[Behavior[A]]) -> Moment[Behavior[A]] =
     """
     switchB :: Behavior a -> Event (Behavior a) -> Moment (Behavior a)
     """
-    stepper(behavior, event).__fmap__(current => Behavior(time => current.unB(time).unB(time)))
+    stepper(behavior, event).__fmap__(
+        current => Behavior(time => current.unB(time).unB(time))
+    )
 
 
 __all__ = [

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa7debd54
+# __coconut_hash__ = 0x33e963ec
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/QuickCheck.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -146,4 +146,9 @@ def modifyMaxShrinks(func: _coconut.typing.Callable[[int], int], *specs: Spec) -
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMaxShrinks)  #38 (line in Coconut source)
 
 
-__all__ = ["modifyArgs", "modifyMaxSuccess", "modifyMaxDiscardRatio", "modifyMaxSize", "modifyMaxShrinks"]  #45 (line in Coconut source)
+__all__ = [  #45 (line in Coconut source)
+    "modifyArgs",  #46 (line in Coconut source)
+    "modifyMaxSuccess",  #47 (line in Coconut source)
+    "modifyMaxDiscardRatio",  #48 (line in Coconut source)
+    "modifyMaxSize",  #49 (line in Coconut source)
+    "modifyMaxShrinks"]  #50 (line in Coconut source)

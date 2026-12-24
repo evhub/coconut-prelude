@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2eebfc89
+# __coconut_hash__ = 0x9fc89b7
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Vector/Algorithms/Heap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -124,148 +124,185 @@ from prelude.Data.Vector.Mutable import _put  #31 (line in Coconut source)
 
 # (positions in the heap, whose first element is at low)
 @_coconut_tco  #35 (line in Coconut source)
-def _sift_down(cmp: Comparison[T.Any], mv: MVector[T.Any], low: int, size: int, x: T.Any, at: int) -> None:  #35 (line in Coconut source)
-    """Put x at a position of a heap, or below it."""  #36 (line in Coconut source)
-    children = range(4 * at + 1, min(4 * at + 5, size))  #37 (line in Coconut source)
-    if not children:  #38 (line in Coconut source)
-        return _coconut_tail_call_of(_put)(mv, low + at, x)  #39 (line in Coconut source)
-    child = reduce(lambda i, j: j if cmp(_get(mv, low + i), _get(mv, low + j)) == LT() else i, children)  #40 (line in Coconut source)
-    if cmp(_get(mv, low + child), x) != GT():  #41 (line in Coconut source)
-        return _coconut_tail_call_of(_put)(mv, low + at, x)  #42 (line in Coconut source)
-    _put(mv, low + at, _get(mv, low + child))  #43 (line in Coconut source)
-    return _coconut_tail_call_of(_sift_down)(cmp, mv, low, size, x, child)  #44 (line in Coconut source)
+def _sift_down(  #35 (line in Coconut source)
+    cmp: Comparison[T.Any],  #36 (line in Coconut source)
+    mv: MVector[T.Any],  #37 (line in Coconut source)
+    low: int,  #38 (line in Coconut source)
+    size: int,  #39 (line in Coconut source)
+    x: T.Any,  #40 (line in Coconut source)
+    at: int  #41 (line in Coconut source)
+    ) -> None:  #42 (line in Coconut source)
+    """Put x at a position of a heap, or below it."""  #43 (line in Coconut source)
+    children = range(4 * at + 1, min(4 * at + 5, size))  #44 (line in Coconut source)
+    if not children:  #45 (line in Coconut source)
+        return _coconut_tail_call_of(_put)(mv, low + at, x)  #46 (line in Coconut source)
+    child = reduce(  #47 (line in Coconut source)
+        lambda i, j: j if cmp(_get(mv, low + i), _get(mv, low + j)) == LT() else i, children)  #48 (line in Coconut source)
+    if cmp(_get(mv, low + child), x) != GT():  #50 (line in Coconut source)
+        return _coconut_tail_call_of(_put)(mv, low + at, x)  #51 (line in Coconut source)
+    _put(mv, low + at, _get(mv, low + child))  #52 (line in Coconut source)
+    return _coconut_tail_call_of(_sift_down)(cmp, mv, low, size, x, child)  #53 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sift_down)  #35 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def _sift_up(cmp: Comparison[T.Any], mv: MVector[T.Any], low: int, x: T.Any, at: int) -> None:  #47 (line in Coconut source)
-    """Put x at the end of a heap, or above it."""  #48 (line in Coconut source)
-    while True:  #47 (line in Coconut source)
-        parent = (at - 1) // 4  #49 (line in Coconut source)
-        if at == 0 or cmp(x, _get(mv, low + parent)) != GT():  #50 (line in Coconut source)
-            return _coconut_tail_call_of(_put)(mv, low + at, x)  #51 (line in Coconut source)
-        _put(mv, low + at, _get(mv, low + parent))  #52 (line in Coconut source)
-        try:  #53 (line in Coconut source)
-            _coconut_tre_check_0 = _sift_up is _coconut_recursive_func_0  #53 (line in Coconut source)
-        except _coconut.NameError:  #53 (line in Coconut source)
-            _coconut_tre_check_0 = False  #53 (line in Coconut source)
-        if _coconut_tre_check_0:  #53 (line in Coconut source)
-            (cmp, mv, low, x, at,) = (cmp, mv, low, x, parent,)  #53 (line in Coconut source)
-            continue  #53 (line in Coconut source)
-        else:  #53 (line in Coconut source)
-            return _coconut_tail_call_of(_sift_up)(cmp, mv, low, x, parent)  #53 (line in Coconut source)
-        return None  #47 (line in Coconut source)
-
-
-_coconut_recursive_func_0 = _sift_up  #47 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sift_up)  #47 (line in Coconut source)
-
-
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #56 (line in Coconut source)
-
 @_coconut_tco  #56 (line in Coconut source)
-def heapify(cmp: Comparison[_coconut_typevar_A_0], mv: MVector[_coconut_typevar_A_0], low: int, high: int) -> IO[Unit]:  #56 (line in Coconut source)
+def _sift_up(  #56 (line in Coconut source)
+    cmp: Comparison[T.Any],  #57 (line in Coconut source)
+    mv: MVector[T.Any],  #58 (line in Coconut source)
+    low: int,  #59 (line in Coconut source)
+    x: T.Any,  #60 (line in Coconut source)
+    at: int  #61 (line in Coconut source)
+    ) -> None:  #62 (line in Coconut source)
+    """Put x at the end of a heap, or above it."""  #63 (line in Coconut source)
+    while True:  #56 (line in Coconut source)
+        parent = (at - 1) // 4  #64 (line in Coconut source)
+        if at == 0 or cmp(x, _get(mv, low + parent)) != GT():  #65 (line in Coconut source)
+            return _coconut_tail_call_of(_put)(mv, low + at, x)  #66 (line in Coconut source)
+        _put(mv, low + at, _get(mv, low + parent))  #67 (line in Coconut source)
+        try:  #68 (line in Coconut source)
+            _coconut_tre_check_0 = _sift_up is _coconut_recursive_func_0  #68 (line in Coconut source)
+        except _coconut.NameError:  #68 (line in Coconut source)
+            _coconut_tre_check_0 = False  #68 (line in Coconut source)
+        if _coconut_tre_check_0:  #68 (line in Coconut source)
+            (cmp, mv, low, x, at,) = (cmp, mv, low, x, parent,)  #68 (line in Coconut source)
+            continue  #68 (line in Coconut source)
+        else:  #68 (line in Coconut source)
+            return _coconut_tail_call_of(_sift_up)(cmp, mv, low, x, parent)  #68 (line in Coconut source)
+        return None  #56 (line in Coconut source)
+
+
+_coconut_recursive_func_0 = _sift_up  #56 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sift_up)  #56 (line in Coconut source)
+
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #71 (line in Coconut source)
+
+@_coconut_tco  #71 (line in Coconut source)
+def heapify(cmp: Comparison[_coconut_typevar_A_0], mv: MVector[_coconut_typevar_A_0], low: int, high: int) -> IO[Unit]:  #71 (line in Coconut source)
     """
     heapify :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> m ()
     -- makes the elements from low up to high a heap
-    """  #60 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(  #61 (line in Coconut source)
-        lambda: (const(()))(  #66 (line in Coconut source)
-        consume(  #61 (line in Coconut source)
-        map(  #62 (line in Coconut source)
-            lambda at: _sift_down(cmp, mv, low, high - low, _get(mv, low + at), at),  #63 (line in Coconut source)
-            range((high - low + 2) // 4 - 1, -1, -1)))))  #64 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #76 (line in Coconut source)
+        lambda: (const(()))(  #81 (line in Coconut source)
+        consume(  #76 (line in Coconut source)
+        map(  #77 (line in Coconut source)
+            lambda at: _sift_down(cmp, mv, low, high - low, _get(mv, low + at), at),  #78 (line in Coconut source)
+            range((high - low + 2) // 4 - 1, -1, -1)))))  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(heapify)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(heapify)  #71 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #69 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #84 (line in Coconut source)
 
-@_coconut_tco  #69 (line in Coconut source)
-def pop(cmp: Comparison[_coconut_typevar_A_1], mv: MVector[_coconut_typevar_A_1], low: int, high: int) -> IO[Unit]:  #69 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def pop(cmp: Comparison[_coconut_typevar_A_1], mv: MVector[_coconut_typevar_A_1], low: int, high: int) -> IO[Unit]:  #84 (line in Coconut source)
     """
     pop :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> m ()
     -- swaps the greatest element of the heap from low up to high with the one
     --  at high, which joins the heap
-    """  #74 (line in Coconut source)
-    return _coconut_tail_call_of(popTo)(cmp, mv, low, high, high)  #75 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call_of(popTo)(cmp, mv, low, high, high)  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pop)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pop)  #84 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #93 (line in Coconut source)
 
-@_coconut_tco  #78 (line in Coconut source)
-def popTo(cmp: Comparison[_coconut_typevar_A_2], mv: MVector[_coconut_typevar_A_2], low: int, high: int, to: int) -> IO[Unit]:  #78 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def popTo(  #93 (line in Coconut source)
+    cmp: Comparison[_coconut_typevar_A_2],  #94 (line in Coconut source)
+    mv: MVector[_coconut_typevar_A_2],  #95 (line in Coconut source)
+    low: int,  #96 (line in Coconut source)
+    high: int,  #97 (line in Coconut source)
+    to: int  #98 (line in Coconut source)
+    ) -> IO[Unit]:  #99 (line in Coconut source)
     """
     popTo :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
     -- swaps the greatest element of a heap with the one at to
-    """  #82 (line in Coconut source)
+    """  #103 (line in Coconut source)
 
-    def run() -> Unit:  #84 (line in Coconut source)
-        x = _get(mv, to)  #85 (line in Coconut source)
-        _put(mv, to, _get(mv, low))  #86 (line in Coconut source)
-        _sift_down(cmp, mv, low, high - low, x, 0)  #87 (line in Coconut source)
-        return ()  #88 (line in Coconut source)
+    def run() -> Unit:  #105 (line in Coconut source)
+        x = _get(mv, to)  #106 (line in Coconut source)
+        _put(mv, to, _get(mv, low))  #107 (line in Coconut source)
+        _sift_down(cmp, mv, low, high - low, x, 0)  #108 (line in Coconut source)
+        return ()  #109 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"Unit": lambda: Unit})  #84 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(IO)(run)  #90 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"Unit": lambda: Unit})  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(popTo)  #78 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(run)  #111 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(popTo)  #93 (line in Coconut source)
 
-@_coconut_tco  #93 (line in Coconut source)
-def sortHeap(cmp: Comparison[_coconut_typevar_A_3], mv: MVector[_coconut_typevar_A_3], low: int, middle: int, high: int) -> IO[Unit]:  #93 (line in Coconut source)
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #114 (line in Coconut source)
+
+@_coconut_tco  #114 (line in Coconut source)
+def sortHeap(  #114 (line in Coconut source)
+    cmp: Comparison[_coconut_typevar_A_3],  #115 (line in Coconut source)
+    mv: MVector[_coconut_typevar_A_3],  #116 (line in Coconut source)
+    low: int,  #117 (line in Coconut source)
+    middle: int,  #118 (line in Coconut source)
+    high: int  #119 (line in Coconut source)
+    ) -> IO[Unit]:  #120 (line in Coconut source)
     """
     sortHeap :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
     -- pops the heap from low up to high until its greatest elements are sorted
     --  from middle up to high
-    """  #98 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (const(()))(consume(map(lambda i: unIO(pop(cmp, mv, low, i)), range(high - 1, max(middle, low) - 1, -1)))))  #99 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #126 (line in Coconut source)
+        lambda: (const(()))(  #132 (line in Coconut source)
+        consume(  #127 (line in Coconut source)
+            map(  #128 (line in Coconut source)
+                lambda i: unIO(pop(cmp, mv, low, i)),  #129 (line in Coconut source)
+                range(high - 1, max(middle, low) - 1, -1)))))  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortHeap)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortHeap)  #114 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #102 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #136 (line in Coconut source)
 
-@_coconut_tco  #102 (line in Coconut source)
-def heapInsert(cmp: Comparison[_coconut_typevar_A_4], mv: MVector[_coconut_typevar_A_4], low: int, high: int, x: _coconut_typevar_A_4) -> IO[Unit]:  #102 (line in Coconut source)
+@_coconut_tco  #136 (line in Coconut source)
+def heapInsert(  #136 (line in Coconut source)
+    cmp: Comparison[_coconut_typevar_A_4],  #137 (line in Coconut source)
+    mv: MVector[_coconut_typevar_A_4],  #138 (line in Coconut source)
+    low: int,  #139 (line in Coconut source)
+    high: int,  #140 (line in Coconut source)
+    x:  #141 (line in Coconut source)
+    _coconut_typevar_A_4) -> IO[Unit]:  #142 (line in Coconut source)
     """
     heapInsert :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> e -> m ()
     -- adds x to the heap from low up to high, which will then include high
-    """  #106 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (() if (__coconut_none_coalesce_0__ := _sift_up(cmp, mv, low, x, high - low)) is None else __coconut_none_coalesce_0__))  #107 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (() if (__coconut_none_coalesce_0__ := _sift_up(cmp, mv, low, x, high - low)) is None else __coconut_none_coalesce_0__))  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(heapInsert)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(heapInsert)  #136 (line in Coconut source)
 
 
-__all__ = [  #110 (line in Coconut source)
-    "Comparison",  #111 (line in Coconut source)
-    "partialSort",  #112 (line in Coconut source)
-    "partialSortBy",  #113 (line in Coconut source)
-    "partialSortByBounds",  #114 (line in Coconut source)
-    "select",  #115 (line in Coconut source)
-    "selectBy",  #116 (line in Coconut source)
-    "selectByBounds",  #117 (line in Coconut source)
-    "sort",  #118 (line in Coconut source)
-    "sortBy",  #119 (line in Coconut source)
-    "sortByBounds",  #120 (line in Coconut source)
-    "sortUniq",  #121 (line in Coconut source)
-    "sortUniqBy",  #122 (line in Coconut source)
-    "heapify",  #123 (line in Coconut source)
-    "pop",  #124 (line in Coconut source)
-    "popTo",  #125 (line in Coconut source)
-    "sortHeap",  #126 (line in Coconut source)
-    "heapInsert"]  #127 (line in Coconut source)
+__all__ = [  #150 (line in Coconut source)
+    "Comparison",  #151 (line in Coconut source)
+    "partialSort",  #152 (line in Coconut source)
+    "partialSortBy",  #153 (line in Coconut source)
+    "partialSortByBounds",  #154 (line in Coconut source)
+    "select",  #155 (line in Coconut source)
+    "selectBy",  #156 (line in Coconut source)
+    "selectByBounds",  #157 (line in Coconut source)
+    "sort",  #158 (line in Coconut source)
+    "sortBy",  #159 (line in Coconut source)
+    "sortByBounds",  #160 (line in Coconut source)
+    "sortUniq",  #161 (line in Coconut source)
+    "sortUniqBy",  #162 (line in Coconut source)
+    "heapify",  #163 (line in Coconut source)
+    "pop",  #164 (line in Coconut source)
+    "popTo",  #165 (line in Coconut source)
+    "sortHeap",  #166 (line in Coconut source)
+    "heapInsert"]  #167 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2b48be23
+# __coconut_hash__ = 0xa6ec9da5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/Parsec/Expr.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -312,36 +312,48 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildExpressionParser)  #56 (li
 @_coconut_tco  #63 (line in Coconut source)
 def _make_level(term: Parsec, ops: _coconut.typing.Iterable[Operator]) -> Parsec:  #63 (line in Coconut source)
     _coconut_where_ops_list_0 = list(ops)  #65 (line in Coconut source)
-    _coconut_where_rassoc_0 = [op.op for op in _coconut_where_ops_list_0 if (isinstance)(op, Infix) and (isinstance)(op.assoc, AssocRight)]  #66 (line in Coconut source)
-    _coconut_where_lassoc_0 = [op.op for op in _coconut_where_ops_list_0 if (isinstance)(op, Infix) and (isinstance)(op.assoc, AssocLeft)]  #67 (line in Coconut source)
-    _coconut_where_nassoc_0 = [op.op for op in _coconut_where_ops_list_0 if (isinstance)(op, Infix) and (isinstance)(op.assoc, AssocNone)]  #68 (line in Coconut source)
-    _coconut_where_prefix_0 = [op.op for op in _coconut_where_ops_list_0 if (isinstance)(op, Prefix)]  #69 (line in Coconut source)
-    _coconut_where_postfix_0 = [op.op for op in _coconut_where_ops_list_0 if (isinstance)(op, Postfix)]  #70 (line in Coconut source)
-    _coconut_where_rassocOp_0 = choice(_coconut_where_rassoc_0)  #71 (line in Coconut source)
-    _coconut_where_lassocOp_0 = choice(_coconut_where_lassoc_0)  #72 (line in Coconut source)
-    _coconut_where_nassocOp_0 = choice(_coconut_where_nassoc_0)  #73 (line in Coconut source)
-    _coconut_where_prefixOp_0 = label(choice(_coconut_where_prefix_0), "")  #74 (line in Coconut source)
-    _coconut_where_postfixOp_0 = label(choice(_coconut_where_postfix_0), "")  #75 (line in Coconut source)
-    _coconut_where_ret_0 = _coconut_base_compose(pure, (asParsec, 0, False))  #76 (line in Coconut source)
-    _coconut_where_ambiguousRight_0 = _ambiguous("right", _coconut_where_rassocOp_0)  #77 (line in Coconut source)
-    _coconut_where_ambiguousLeft_0 = _ambiguous("left", _coconut_where_lassocOp_0)  #78 (line in Coconut source)
-    _coconut_where_ambiguousNon_0 = _ambiguous("non", _coconut_where_nassocOp_0)  #79 (line in Coconut source)
-    _coconut_where_prefixP_0 = (_alt)(_coconut_where_prefixOp_0, _coconut_where_ret_0(ident))  #80 (line in Coconut source)
-    _coconut_where_postfixP_0 = (_alt)(_coconut_where_postfixOp_0, _coconut_where_ret_0(ident))  #81 (line in Coconut source)
-    _coconut_where_termP_0 = (_bind)(_coconut_where_prefixP_0, (lambda pre: (_bind)(term, (lambda x: (_bind)(_coconut_where_postfixP_0, (lambda post: _coconut_where_ret_0(post(pre(x)))))))))  #82 (line in Coconut source)
-    _coconut_where_rassocP_0 = (  #83 (line in Coconut source)
-        lambda x:  #84 (line in Coconut source)
-        (_alt)((_alt)(  #86 (line in Coconut source)
-            ((_bind)(_coconut_where_rassocOp_0, (lambda f: (_bind)((_bind)(_coconut_where_termP_0, _coconut_where_rassocP1_0), (lambda y: _coconut_where_ret_0(f(x, y))))))), _coconut_where_ambiguousLeft_0), _coconut_where_ambiguousNon_0))  #85 (line in Coconut source)
-    _coconut_where_rassocP1_0 = (lambda x: (_alt)(_coconut_where_rassocP_0(x), _coconut_where_ret_0(x)))  #88 (line in Coconut source)
-    _coconut_where_lassocP_0 = (  #89 (line in Coconut source)
-        lambda x:  #90 (line in Coconut source)
-        (_alt)((_alt)(  #92 (line in Coconut source)
-            ((_bind)(_coconut_where_lassocOp_0, (lambda f: (_bind)(_coconut_where_termP_0, (lambda y: _coconut_where_lassocP1_0(f(x, y))))))), _coconut_where_ambiguousRight_0), _coconut_where_ambiguousNon_0))  #91 (line in Coconut source)
-    _coconut_where_lassocP1_0 = (lambda x: (_alt)(_coconut_where_lassocP_0(x), _coconut_where_ret_0(x)))  #94 (line in Coconut source)
-    _coconut_where_nassocP_0 = (  #95 (line in Coconut source)
-        lambda x: (_bind)(  #96 (line in Coconut source)
-            _coconut_where_nassocOp_0, (lambda f: (_bind)(_coconut_where_termP_0, (lambda y: (_alt)((_alt)((_alt)(_coconut_where_ambiguousRight_0, _coconut_where_ambiguousLeft_0), _coconut_where_ambiguousNon_0), _coconut_where_ret_0(f(x, y))))))))  #97 (line in Coconut source)
+    _coconut_where_rassoc_0 = [  #66 (line in Coconut source)
+        op.op  #67 (line in Coconut source)
+        for op in _coconut_where_ops_list_0 if  #68 (line in Coconut source)
+        (isinstance)(op, Infix) and (isinstance)(op.assoc, AssocRight)]  #69 (line in Coconut source)
+    _coconut_where_lassoc_0 = [  #71 (line in Coconut source)
+        op.op  #72 (line in Coconut source)
+        for op in _coconut_where_ops_list_0 if  #73 (line in Coconut source)
+        (isinstance)(op, Infix) and (isinstance)(op.assoc, AssocLeft)]  #74 (line in Coconut source)
+    _coconut_where_nassoc_0 = [  #76 (line in Coconut source)
+        op.op  #77 (line in Coconut source)
+        for op in _coconut_where_ops_list_0 if  #78 (line in Coconut source)
+        (isinstance)(op, Infix) and (isinstance)(op.assoc, AssocNone)]  #79 (line in Coconut source)
+    _coconut_where_prefix_0 = [op.op for op in _coconut_where_ops_list_0 if (isinstance)(op, Prefix)]  #81 (line in Coconut source)
+    _coconut_where_postfix_0 = [op.op for op in _coconut_where_ops_list_0 if (isinstance)(op, Postfix)]  #82 (line in Coconut source)
+    _coconut_where_rassocOp_0 = choice(_coconut_where_rassoc_0)  #83 (line in Coconut source)
+    _coconut_where_lassocOp_0 = choice(_coconut_where_lassoc_0)  #84 (line in Coconut source)
+    _coconut_where_nassocOp_0 = choice(_coconut_where_nassoc_0)  #85 (line in Coconut source)
+    _coconut_where_prefixOp_0 = label(choice(_coconut_where_prefix_0), "")  #86 (line in Coconut source)
+    _coconut_where_postfixOp_0 = label(choice(_coconut_where_postfix_0), "")  #87 (line in Coconut source)
+    _coconut_where_ret_0 = _coconut_base_compose(pure, (asParsec, 0, False))  #88 (line in Coconut source)
+    _coconut_where_ambiguousRight_0 = _ambiguous("right", _coconut_where_rassocOp_0)  #89 (line in Coconut source)
+    _coconut_where_ambiguousLeft_0 = _ambiguous("left", _coconut_where_lassocOp_0)  #90 (line in Coconut source)
+    _coconut_where_ambiguousNon_0 = _ambiguous("non", _coconut_where_nassocOp_0)  #91 (line in Coconut source)
+    _coconut_where_prefixP_0 = (_alt)(_coconut_where_prefixOp_0, _coconut_where_ret_0(ident))  #92 (line in Coconut source)
+    _coconut_where_postfixP_0 = (_alt)(_coconut_where_postfixOp_0, _coconut_where_ret_0(ident))  #93 (line in Coconut source)
+    _coconut_where_termP_0 = (_bind)(  #94 (line in Coconut source)
+        _coconut_where_prefixP_0, (lambda pre: (_bind)(term, (lambda x: (_bind)(_coconut_where_postfixP_0, (lambda post: _coconut_where_ret_0(post(pre(x)))))))))  #95 (line in Coconut source)
+    _coconut_where_rassocP_0 = (  #97 (line in Coconut source)
+        lambda x:  #98 (line in Coconut source)
+        (_alt)((_alt)(  #101 (line in Coconut source)
+            ((_bind)(_coconut_where_rassocOp_0, (lambda f: (_bind)((_bind)(_coconut_where_termP_0, _coconut_where_rassocP1_0), (lambda y: _coconut_where_ret_0(f(x, y))))))), _coconut_where_ambiguousLeft_0), _coconut_where_ambiguousNon_0))  #100 (line in Coconut source)
+    _coconut_where_rassocP1_0 = (lambda x: (_alt)(_coconut_where_rassocP_0(x), _coconut_where_ret_0(x)))  #103 (line in Coconut source)
+    _coconut_where_lassocP_0 = (  #104 (line in Coconut source)
+        lambda x:  #105 (line in Coconut source)
+        (_alt)((_alt)(  #107 (line in Coconut source)
+            ((_bind)(_coconut_where_lassocOp_0, (lambda f: (_bind)(_coconut_where_termP_0, (lambda y: _coconut_where_lassocP1_0(f(x, y))))))), _coconut_where_ambiguousRight_0), _coconut_where_ambiguousNon_0))  #106 (line in Coconut source)
+    _coconut_where_lassocP1_0 = (lambda x: (_alt)(_coconut_where_lassocP_0(x), _coconut_where_ret_0(x)))  #109 (line in Coconut source)
+    _coconut_where_nassocP_0 = (  #110 (line in Coconut source)
+        lambda x: (_bind)(  #111 (line in Coconut source)
+            _coconut_where_nassocOp_0, (lambda f: (_bind)(  #112 (line in Coconut source)
+                _coconut_where_termP_0, (lambda y: (_alt)((_alt)((_alt)(_coconut_where_ambiguousRight_0, _coconut_where_ambiguousLeft_0), _coconut_where_ambiguousNon_0), _coconut_where_ret_0(  #113 (line in Coconut source)
+                    f(x, y))))))))  #114 (line in Coconut source)
 
 
     return _coconut_tail_call_of((label))((_bind)(_coconut_where_termP_0, (lambda x: (_alt)((_alt)((_alt)(_coconut_where_rassocP_0(x), _coconut_where_lassocP_0(x)), _coconut_where_nassocP_0(x)), _coconut_where_ret_0(x)))), "operator")  #64 (line in Coconut source)
@@ -349,38 +361,41 @@ def _make_level(term: Parsec, ops: _coconut.typing.Iterable[Operator]) -> Parsec
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_make_level)  #63 (line in Coconut source)
 
 
-@_coconut_tco  #102 (line in Coconut source)
-def _bind(p: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Parsec:  #102 (line in Coconut source)
-    return _coconut_tail_call_of(asParsec(p).__bind__)(func)  #103 (line in Coconut source)
+@_coconut_tco  #121 (line in Coconut source)
+def _bind(p: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Parsec:  #121 (line in Coconut source)
+    return _coconut_tail_call_of(asParsec(p).__bind__)(func)  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bind)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bind)  #121 (line in Coconut source)
 
 
-@_coconut_tco  #106 (line in Coconut source)
-def _alt(p: T.Any, q: T.Any) -> Parsec:  #106 (line in Coconut source)
-    return _coconut_tail_call_of(asParsec(p).__alt__)(q)  #107 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def _alt(p: T.Any, q: T.Any) -> Parsec:  #125 (line in Coconut source)
+    return _coconut_tail_call_of(asParsec(p).__alt__)(q)  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_alt)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_alt)  #125 (line in Coconut source)
 
 
-@_coconut_tco  #110 (line in Coconut source)
-def _ambiguous(assoc: str, op: Parsec) -> Parsec:  #110 (line in Coconut source)
-    return _coconut_tail_call_of(try_)((_bind)(op, (lambda _: parserFail(f"ambiguous use of a {assoc} associative operator"))))  #111 (line in Coconut source)
+@_coconut_tco  #129 (line in Coconut source)
+def _ambiguous(assoc: str, op: Parsec) -> Parsec:  #129 (line in Coconut source)
+    return _coconut_tail_call_of(try_)(  #130 (line in Coconut source)
+        (_bind)  #131 (line in Coconut source)
+        (  #130 (line in Coconut source)
+        op, (lambda _: parserFail(f"ambiguous use of a {assoc} associative operator"))))  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ambiguous)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ambiguous)  #129 (line in Coconut source)
 
 
-__all__ = [  #114 (line in Coconut source)
-    "Assoc",  #115 (line in Coconut source)
-    "AssocNone",  #116 (line in Coconut source)
-    "AssocLeft",  #117 (line in Coconut source)
-    "AssocRight",  #118 (line in Coconut source)
-    "Operator",  #119 (line in Coconut source)
-    "Infix",  #120 (line in Coconut source)
-    "Prefix",  #121 (line in Coconut source)
-    "Postfix",  #122 (line in Coconut source)
-    "OperatorTable",  #123 (line in Coconut source)
-    "buildExpressionParser"]  #124 (line in Coconut source)
+__all__ = [  #135 (line in Coconut source)
+    "Assoc",  #136 (line in Coconut source)
+    "AssocNone",  #137 (line in Coconut source)
+    "AssocLeft",  #138 (line in Coconut source)
+    "AssocRight",  #139 (line in Coconut source)
+    "Operator",  #140 (line in Coconut source)
+    "Infix",  #141 (line in Coconut source)
+    "Prefix",  #142 (line in Coconut source)
+    "Postfix",  #143 (line in Coconut source)
+    "OperatorTable",  #144 (line in Coconut source)
+    "buildExpressionParser"]  #145 (line in Coconut source)

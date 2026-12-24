@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4059bed7
+# __coconut_hash__ = 0xcb0e1c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Data/Hashable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -142,29 +142,34 @@ if TYPE_CHECKING:  #32 (line in Coconut source)
             return _mix(salt, builtins.hash(_coconut_case_x_1))  #41 (line in Coconut source)
         if _coconut.isinstance(x, str):  #42 (line in Coconut source)
             s = _coconut_sentinel  #42 (line in Coconut source)
-            return hashWithSalt(salt, s.encode("utf-8", "surrogatepass"))  #42 (line in Coconut source)
-        _coconut_case_item_0 = x  #43 (line in Coconut source)
-        if _coconut.bool():  #43 (line in Coconut source)
-            bs = _coconut_sentinel  #43 (line in Coconut source)
-            return _mix(salt, int.from_bytes(hashlib.blake2b(bs, digest_size=8).digest(), "big"))  #44 (line in Coconut source)
+            return hashWithSalt(  #42 (line in Coconut source)
+                salt, s.encode("utf-8", "surrogatepass"))  #43 (line in Coconut source)
+        _coconut_case_item_0 = x  #45 (line in Coconut source)
+        if _coconut.bool():  #45 (line in Coconut source)
+            bs = _coconut_sentinel  #45 (line in Coconut source)
+            return _mix(salt, int.from_bytes(hashlib.blake2b(bs, digest_size=8).digest(), "big"))  #46 (line in Coconut source)
 # (in any order)
-        _coconut_case_instance_1 = _coconut.instance_of(T.AbstractSet, _coconut.typing.cast(T.AbstractSet, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #46 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_1):  #46 (line in Coconut source)
-            _coconut_case_xs_0 = _coconut_sentinel  #46 (line in Coconut source)
-            return _mix(salt + 2, sum((hashWithSalt(salt, x) for x in _coconut_case_xs_0)))  #46 (line in Coconut source)
-        _coconut_case_instance_2 = _coconut.instance_of(T.Mapping, _coconut.typing.cast(T.Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #47 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_2):  #47 (line in Coconut source)
-            m = _coconut_sentinel  #47 (line in Coconut source)
-            return _mix(salt + 1, sum((hashWithSalt(salt, kv) for kv in m.items())))  #47 (line in Coconut source)
-        _coconut_case_x_2 = _coconut_sentinel  #48 (line in Coconut source)
-        if (hasattr)(_coconut_case_x_2, "_fields"):  #48 (line in Coconut source)
-            return reduce(hashWithSalt, tuple(_coconut_case_x_2), hashWithSalt(salt, type(_coconut_case_x_2).__name__))  #48 (line in Coconut source)
-        _coconut_case_instance_3 = _coconut.instance_of(T.Sequence, _coconut.typing.cast(T.Sequence, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #49 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_3):  #49 (line in Coconut source)
-            _coconut_case_xs_1 = _coconut_sentinel  #49 (line in Coconut source)
-            return _mix(reduce(hashWithSalt, _coconut_case_xs_1, salt + 3), len(_coconut_case_xs_1))  #49 (line in Coconut source)
-        _coconut_case_x_3 = _coconut_sentinel  #50 (line in Coconut source)
-        return noInstance("Hashable", _coconut_case_x_3)  #50 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(T.AbstractSet, _coconut.typing.cast(T.AbstractSet, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #48 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_1):  #49 (line in Coconut source)
+            _coconut_case_xs_0 = _coconut_sentinel  #48 (line in Coconut source)
+            return _mix(  #48 (line in Coconut source)
+                salt + 2, sum((hashWithSalt(salt, x) for x in _coconut_case_xs_0)))  #49 (line in Coconut source)
+        _coconut_case_instance_2 = _coconut.instance_of(T.Mapping, _coconut.typing.cast(T.Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #51 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_2):  #51 (line in Coconut source)
+            m = _coconut_sentinel  #51 (line in Coconut source)
+            return _mix(  #51 (line in Coconut source)
+                salt + 1, sum((hashWithSalt(salt, kv) for kv in m.items())))  #52 (line in Coconut source)
+        _coconut_case_x_2 = _coconut_sentinel  #54 (line in Coconut source)
+        if (hasattr)(_coconut_case_x_2, "_fields"):  #54 (line in Coconut source)
+            return reduce(  #54 (line in Coconut source)
+                hashWithSalt, tuple(_coconut_case_x_2), hashWithSalt(salt, type(_coconut_case_x_2).__name__))  #55 (line in Coconut source)
+        _coconut_case_instance_3 = _coconut.instance_of(T.Sequence, _coconut.typing.cast(T.Sequence, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #57 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_3):  #57 (line in Coconut source)
+            _coconut_case_xs_1 = _coconut_sentinel  #57 (line in Coconut source)
+            return _mix(  #57 (line in Coconut source)
+                reduce(hashWithSalt, _coconut_case_xs_1, salt + 3), len(_coconut_case_xs_1))  #58 (line in Coconut source)
+        _coconut_case_x_3 = _coconut_sentinel  #60 (line in Coconut source)
+        return noInstance("Hashable", _coconut_case_x_3)  #60 (line in Coconut source)
 
 
 else:  #32 (line in Coconut source)
@@ -250,106 +255,112 @@ else:  #32 (line in Coconut source)
                     except _coconut.NameError:  #42 (line in Coconut source)
                         _coconut_tre_check_0 = False  #42 (line in Coconut source)
                     if _coconut_tre_check_0:  #42 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(salt, s.encode("utf-8", "surrogatepass"))  #42 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(  #42 (line in Coconut source)
+                            salt, s.encode("utf-8", "surrogatepass"))  #43 (line in Coconut source)
                         continue  #42 (line in Coconut source)
                     else:  #42 (line in Coconut source)
-                        return _coconut_tail_call_of(hashWithSalt)(salt, s.encode("utf-8", "surrogatepass"))  #42 (line in Coconut source)
+                        return _coconut_tail_call_of(hashWithSalt)(  #42 (line in Coconut source)
+                            salt, s.encode("utf-8", "surrogatepass"))  #43 (line in Coconut source)
 
 
-            if not _coconut_match_check_0:  #43 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #43 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("salt" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("bs" in _coconut_match_kwargs)):  #43 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("salt")  #43 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("bs")  #43 (line in Coconut source)
-                    _coconut_match_set_name_salt = _coconut_match_temp_6  #43 (line in Coconut source)
-                    if (isinstance)(_coconut_match_temp_7, (bytes, bytearray)):  #43 (line in Coconut source)
-                        _coconut_match_set_name_bs = _coconut_match_temp_7  #43 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #43 (line in Coconut source)
-                            _coconut_match_check_0 = True  #43 (line in Coconut source)
-                if _coconut_match_check_0:  #43 (line in Coconut source)
-                    salt = _coconut_match_set_name_salt  #43 (line in Coconut source)
-                    bs = _coconut_match_set_name_bs  #43 (line in Coconut source)
+            if not _coconut_match_check_0:  #45 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #45 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("salt" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("bs" in _coconut_match_kwargs)):  #45 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("salt")  #45 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("bs")  #45 (line in Coconut source)
+                    _coconut_match_set_name_salt = _coconut_match_temp_6  #45 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_7, (bytes, bytearray)):  #45 (line in Coconut source)
+                        _coconut_match_set_name_bs = _coconut_match_temp_7  #45 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #45 (line in Coconut source)
+                            _coconut_match_check_0 = True  #45 (line in Coconut source)
+                if _coconut_match_check_0:  #45 (line in Coconut source)
+                    salt = _coconut_match_set_name_salt  #45 (line in Coconut source)
+                    bs = _coconut_match_set_name_bs  #45 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_mix)(salt, int.from_bytes(hashlib.blake2b(bs, digest_size=8).digest(), "big"))  #44 (line in Coconut source)
+                    return _coconut_tail_call_of(_mix)(salt, int.from_bytes(hashlib.blake2b(bs, digest_size=8).digest(), "big"))  #46 (line in Coconut source)
 
-
-            if not _coconut_match_check_0:  #46 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #46 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("salt" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #46 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("salt")  #46 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #46 (line in Coconut source)
-                    _coconut_match_set_name_salt = _coconut_match_temp_8  #46 (line in Coconut source)
-                    if (isinstance)(_coconut_match_temp_9, T.AbstractSet):  #46 (line in Coconut source)
-                        _coconut_match_set_name_xs = _coconut_match_temp_9  #46 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #46 (line in Coconut source)
-                            _coconut_match_check_0 = True  #46 (line in Coconut source)
-                if _coconut_match_check_0:  #46 (line in Coconut source)
-                    salt = _coconut_match_set_name_salt  #46 (line in Coconut source)
-                    xs = _coconut_match_set_name_xs  #46 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_mix)(salt + 2, sum((hashWithSalt(salt, x) for x in xs)))  #46 (line in Coconut source)
-
-            if not _coconut_match_check_0:  #47 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #47 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("salt" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("m" in _coconut_match_kwargs)):  #47 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("salt")  #47 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("m")  #47 (line in Coconut source)
-                    _coconut_match_set_name_salt = _coconut_match_temp_10  #47 (line in Coconut source)
-                    if (isinstance)(_coconut_match_temp_11, T.Mapping):  #47 (line in Coconut source)
-                        _coconut_match_set_name_m = _coconut_match_temp_11  #47 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #47 (line in Coconut source)
-                            _coconut_match_check_0 = True  #47 (line in Coconut source)
-                if _coconut_match_check_0:  #47 (line in Coconut source)
-                    salt = _coconut_match_set_name_salt  #47 (line in Coconut source)
-                    m = _coconut_match_set_name_m  #47 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_mix)(salt + 1, sum((hashWithSalt(salt, kv) for kv in m.items())))  #47 (line in Coconut source)
 
             if not _coconut_match_check_0:  #48 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #48 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("salt" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #48 (line in Coconut source)
-                    _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("salt")  #48 (line in Coconut source)
-                    _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #48 (line in Coconut source)
-                    _coconut_match_set_name_salt = _coconut_match_temp_12  #48 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_13  #48 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #48 (line in Coconut source)
-                        _coconut_match_check_0 = True  #48 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("salt" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #48 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("salt")  #48 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #48 (line in Coconut source)
+                    _coconut_match_set_name_salt = _coconut_match_temp_8  #48 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_9, T.AbstractSet):  #48 (line in Coconut source)
+                        _coconut_match_set_name_xs = _coconut_match_temp_9  #48 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #48 (line in Coconut source)
+                            _coconut_match_check_0 = True  #48 (line in Coconut source)
                 if _coconut_match_check_0:  #48 (line in Coconut source)
                     salt = _coconut_match_set_name_salt  #48 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #48 (line in Coconut source)
-                    if (hasattr)(x, "_fields"):  #48 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #48 (line in Coconut source)
 
-                        return reduce(hashWithSalt, tuple(x), hashWithSalt(salt, type(x).__name__))  #48 (line in Coconut source)
-                    else:  #48 (line in Coconut source)
-                        _coconut_match_check_0 = False  #48 (line in Coconut source)
+                    return _coconut_tail_call_of(_mix)(  #48 (line in Coconut source)
+                        salt + 2, sum((hashWithSalt(salt, x) for x in xs)))  #49 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #49 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #49 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("salt" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #49 (line in Coconut source)
-                    _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("salt")  #49 (line in Coconut source)
-                    _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #49 (line in Coconut source)
-                    _coconut_match_set_name_salt = _coconut_match_temp_14  #49 (line in Coconut source)
-                    if (isinstance)(_coconut_match_temp_15, T.Sequence):  #49 (line in Coconut source)
-                        _coconut_match_set_name_xs = _coconut_match_temp_15  #49 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #49 (line in Coconut source)
-                            _coconut_match_check_0 = True  #49 (line in Coconut source)
-                if _coconut_match_check_0:  #49 (line in Coconut source)
-                    salt = _coconut_match_set_name_salt  #49 (line in Coconut source)
-                    xs = _coconut_match_set_name_xs  #49 (line in Coconut source)
+            if not _coconut_match_check_0:  #51 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #51 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("salt" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("m" in _coconut_match_kwargs)):  #51 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("salt")  #51 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("m")  #51 (line in Coconut source)
+                    _coconut_match_set_name_salt = _coconut_match_temp_10  #51 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_11, T.Mapping):  #51 (line in Coconut source)
+                        _coconut_match_set_name_m = _coconut_match_temp_11  #51 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #51 (line in Coconut source)
+                            _coconut_match_check_0 = True  #51 (line in Coconut source)
+                if _coconut_match_check_0:  #51 (line in Coconut source)
+                    salt = _coconut_match_set_name_salt  #51 (line in Coconut source)
+                    m = _coconut_match_set_name_m  #51 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_mix)(reduce(hashWithSalt, xs, salt + 3), len(xs))  #49 (line in Coconut source)
+                    return _coconut_tail_call_of(_mix)(  #51 (line in Coconut source)
+                        salt + 1, sum((hashWithSalt(salt, kv) for kv in m.items())))  #52 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #50 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #50 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #50 (line in Coconut source)
-                    _coconut_match_temp_16 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #50 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_16  #50 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #50 (line in Coconut source)
-                        _coconut_match_check_0 = True  #50 (line in Coconut source)
-                if _coconut_match_check_0:  #50 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #50 (line in Coconut source)
+            if not _coconut_match_check_0:  #54 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #54 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("salt" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #54 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("salt")  #54 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #54 (line in Coconut source)
+                    _coconut_match_set_name_salt = _coconut_match_temp_12  #54 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_13  #54 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #54 (line in Coconut source)
+                        _coconut_match_check_0 = True  #54 (line in Coconut source)
+                if _coconut_match_check_0:  #54 (line in Coconut source)
+                    salt = _coconut_match_set_name_salt  #54 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #54 (line in Coconut source)
+                    if (hasattr)(x, "_fields"):  #54 (line in Coconut source)
 
-                    return _coconut_tail_call_of(noInstance)("Hashable", x)  #50 (line in Coconut source)
+                        return reduce(  #54 (line in Coconut source)
+                            hashWithSalt, tuple(x), hashWithSalt(salt, type(x).__name__))  #55 (line in Coconut source)
+                    else:  #54 (line in Coconut source)
+                        _coconut_match_check_0 = False  #54 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #57 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #57 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("salt" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #57 (line in Coconut source)
+                    _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("salt")  #57 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #57 (line in Coconut source)
+                    _coconut_match_set_name_salt = _coconut_match_temp_14  #57 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_15, T.Sequence):  #57 (line in Coconut source)
+                        _coconut_match_set_name_xs = _coconut_match_temp_15  #57 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #57 (line in Coconut source)
+                            _coconut_match_check_0 = True  #57 (line in Coconut source)
+                if _coconut_match_check_0:  #57 (line in Coconut source)
+                    salt = _coconut_match_set_name_salt  #57 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #57 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_mix)(  #57 (line in Coconut source)
+                        reduce(hashWithSalt, xs, salt + 3), len(xs))  #58 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #60 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #60 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #60 (line in Coconut source)
+                    _coconut_match_temp_16 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #60 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_16  #60 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #60 (line in Coconut source)
+                        _coconut_match_check_0 = True  #60 (line in Coconut source)
+                if _coconut_match_check_0:  #60 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #60 (line in Coconut source)
+
+                    return _coconut_tail_call_of(noInstance)("Hashable", x)  #60 (line in Coconut source)
 
 
 
@@ -361,141 +372,144 @@ else:  #32 (line in Coconut source)
 
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def hash(x: T.Any) -> int:  #53 (line in Coconut source)
+@_coconut_tco  #63 (line in Coconut source)
+def hash(x: T.Any) -> int:  #63 (line in Coconut source)
     """
     hash :: Hashable a => a -> Int
-    """  #56 (line in Coconut source)
-    return _coconut_tail_call_of(hashWithSalt)(_defaultSalt, x)  #57 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of(hashWithSalt)(_defaultSalt, x)  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hash)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hash)  #63 (line in Coconut source)
 
 
-@_coconut_tco  #60 (line in Coconut source)
-def hashUsing(func: _coconut.typing.Callable[[T.Any], T.Any], salt: int, x: T.Any) -> int:  #60 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def hashUsing(func: _coconut.typing.Callable[[T.Any], T.Any], salt: int, x: T.Any) -> int:  #70 (line in Coconut source)
     """
     hashUsing :: Hashable b => (a -> b) -> Int -> a -> Int
     -- the hash of func(x), for writing a __hashWithSalt__ method
-    """  #64 (line in Coconut source)
-    return _coconut_tail_call_of(hashWithSalt)(salt, func(x))  #65 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    return _coconut_tail_call_of(hashWithSalt)(salt, func(x))  #75 (line in Coconut source)
 
 
 # Hashed:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hashUsing)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hashUsing)  #70 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #71 (line in Coconut source)
-class Hashed(_coconut.typing.Generic[_coconut_typevar_A_0]):  #71 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #81 (line in Coconut source)
+class Hashed(_coconut.typing.Generic[_coconut_typevar_A_0]):  #81 (line in Coconut source)
     """
     data Hashed a
     -- a value with its hash, which is only found once; two that have
     --  different hashes are known to be different without looking further
-    """  #76 (line in Coconut source)
-    __slots__ = ("_value", "_hash")  #77 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    __slots__ = ("_value", "_hash")  #87 (line in Coconut source)
 
-    def __init__(self, value: _coconut_typevar_A_0) -> None:  #79 (line in Coconut source)
-        self._value = value  # NOQA (setting the fields of a new object)  #80 (line in Coconut source)
-        self._hash = hash(value)  # NOQA (setting the fields of a new object)  #81 (line in Coconut source)
-
-
-    def __eq__(self, other: T.Any) -> bool:  #83 (line in Coconut source)
-        return (isinstance)(other, Hashed) and self._hash == other._hash and self._value == other._value  #84 (line in Coconut source)
+    def __init__(self, value: _coconut_typevar_A_0) -> None:  #89 (line in Coconut source)
+        self._value = value  # NOQA (setting the fields of a new object)  #90 (line in Coconut source)
+        self._hash = hash(value)  # NOQA (setting the fields of a new object)  #91 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #86 (line in Coconut source)
-        return self._hash  #86 (line in Coconut source)
+    def __eq__(self, other: T.Any) -> bool:  #93 (line in Coconut source)
+        return (  #94 (line in Coconut source)
+            (isinstance)(other, Hashed)  #95 (line in Coconut source)
+            and self._hash == other._hash  #96 (line in Coconut source)
+            and self._value == other._value)  #97 (line in Coconut source)
 
 
-    @_coconut_tco  #88 (line in Coconut source)
-    def __hashWithSalt__(self, salt: int) -> int:  #88 (line in Coconut source)
-        return _coconut_tail_call_of(_mix)(salt, self._hash)  #88 (line in Coconut source)
+    def __hash__(self) -> int:  #100 (line in Coconut source)
+        return self._hash  #100 (line in Coconut source)
 
 
-    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #90 (line in Coconut source)
-        return [self._value,]  #90 (line in Coconut source)
+    @_coconut_tco  #102 (line in Coconut source)
+    def __hashWithSalt__(self, salt: int) -> int:  #102 (line in Coconut source)
+        return _coconut_tail_call_of(_mix)(salt, self._hash)  #102 (line in Coconut source)
 
 
-    @_coconut_tco  #92 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #92 (line in Coconut source)
-        return _coconut_tail_call_of(showsPrec)(d, self._value)  #92 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #104 (line in Coconut source)
+        return [self._value,]  #104 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #94 (line in Coconut source)
-        return f"hashed({self._value!r})"  #94 (line in Coconut source)
+    @_coconut_tco  #106 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #106 (line in Coconut source)
+        return _coconut_tail_call_of(showsPrec)(d, self._value)  #106 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #108 (line in Coconut source)
+        return f"hashed({self._value!r})"  #108 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #94 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #108 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #97 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #111 (line in Coconut source)
 
-def hashed(value: _coconut_typevar_A_1) -> Hashed[_coconut_typevar_A_1]:  #97 (line in Coconut source)
+def hashed(value: _coconut_typevar_A_1) -> Hashed[_coconut_typevar_A_1]:  #111 (line in Coconut source)
     """
     hashed :: Hashable a => a -> Hashed a
-    """  #100 (line in Coconut source)
-    return Hashed(value)  #101 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return Hashed(value)  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hashed)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hashed)  #111 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #104 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #118 (line in Coconut source)
 
-def unhashed(h: Hashed[_coconut_typevar_A_2]) -> _coconut_typevar_A_2:  #104 (line in Coconut source)
+def unhashed(h: Hashed[_coconut_typevar_A_2]) -> _coconut_typevar_A_2:  #118 (line in Coconut source)
     """
     unhashed :: Hashed a -> a
-    """  #107 (line in Coconut source)
-    return h._value  #108 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    return h._value  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unhashed)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unhashed)  #118 (line in Coconut source)
 
 
-def hashedHash(h: Hashed[T.Any]) -> int:  #111 (line in Coconut source)
+def hashedHash(h: Hashed[T.Any]) -> int:  #125 (line in Coconut source)
     """
     hashedHash :: Hashed a -> Int
-    """  #114 (line in Coconut source)
-    return h._hash  #115 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return h._hash  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hashedHash)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hashedHash)  #125 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #118 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #118 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #132 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #132 (line in Coconut source)
 
-@_coconut_tco  #118 (line in Coconut source)
-def mapHashed(func: _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut_typevar_B_0], h: Hashed[_coconut_typevar_A_3]) -> Hashed[_coconut_typevar_B_0]:  #118 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def mapHashed(func: _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut_typevar_B_0], h: Hashed[_coconut_typevar_A_3]) -> Hashed[_coconut_typevar_B_0]:  #132 (line in Coconut source)
     """
     mapHashed :: Hashable b => (a -> b) -> Hashed a -> Hashed b
-    """  #121 (line in Coconut source)
-    return _coconut_tail_call_of(hashed)(func(unhashed(h)))  #122 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    return _coconut_tail_call_of(hashed)(func(unhashed(h)))  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapHashed)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapHashed)  #132 (line in Coconut source)
 
 
-@_coconut_tco  #125 (line in Coconut source)
-def traverseHashed(func: _coconut.typing.Callable[[T.Any], T.Any], h: Hashed[T.Any]) -> T.Any:  #125 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def traverseHashed(func: _coconut.typing.Callable[[T.Any], T.Any], h: Hashed[T.Any]) -> T.Any:  #139 (line in Coconut source)
     """
     traverseHashed :: (Hashable b, Functor f) => (a -> f b) -> Hashed a -> f (Hashed b)
-    """  #128 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(hashed, func(unhashed(h)))  #129 (line in Coconut source)
+    """  #142 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(hashed, func(unhashed(h)))  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseHashed)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseHashed)  #139 (line in Coconut source)
 
 
-__all__ = [  #132 (line in Coconut source)
-    "hash",  #133 (line in Coconut source)
-    "hashWithSalt",  #134 (line in Coconut source)
-    "hashUsing",  #135 (line in Coconut source)
-    "Hashed",  #136 (line in Coconut source)
-    "hashed",  #137 (line in Coconut source)
-    "unhashed",  #138 (line in Coconut source)
-    "hashedHash",  #139 (line in Coconut source)
-    "mapHashed",  #140 (line in Coconut source)
-    "traverseHashed"]  #141 (line in Coconut source)
+__all__ = [  #146 (line in Coconut source)
+    "hash",  #147 (line in Coconut source)
+    "hashWithSalt",  #148 (line in Coconut source)
+    "hashUsing",  #149 (line in Coconut source)
+    "Hashed",  #150 (line in Coconut source)
+    "hashed",  #151 (line in Coconut source)
+    "unhashed",  #152 (line in Coconut source)
+    "hashedHash",  #153 (line in Coconut source)
+    "mapHashed",  #154 (line in Coconut source)
+    "traverseHashed"]  #155 (line in Coconut source)

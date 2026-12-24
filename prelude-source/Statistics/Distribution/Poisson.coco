@@ -9,7 +9,12 @@ import typing as T
 from prelude.base.show import ShowS
 from prelude.base.types import Just, Maybe, nothing
 from prelude.util import readable_function
-from prelude.Numeric.SpecFunctions import complIncompleteGamma, incompleteGamma, logFactorial, stirlingError
+from prelude.Numeric.SpecFunctions import (
+    complIncompleteGamma,
+    incompleteGamma,
+    logFactorial,
+    stirlingError,
+)
 from prelude.Numeric.SpecFunctions.Extra import bd0
 from prelude.Statistics.Distribution import DiscreteDistr, summedEntropy
 from prelude.Statistics.Internal import required, shown
@@ -40,10 +45,22 @@ data PoissonDistribution(poissonLambda: float) from DiscreteDistr:
             rate = self.poissonLambda
 
     def __cumulative__(self, x: float) -> float =
-        0.0 if x < 0 else 1.0 if x == _math.inf else complIncompleteGamma(_math.floor(x) + 1, self.poissonLambda)
+        (
+            0.0
+            if x < 0
+            else 1.0
+            if x == _math.inf
+            else complIncompleteGamma(_math.floor(x) + 1, self.poissonLambda)
+        )
 
     def __complCumulative__(self, x: float) -> float =
-        1.0 if x < 0 else 0.0 if x == _math.inf else incompleteGamma(_math.floor(x) + 1, self.poissonLambda)
+        (
+            1.0
+            if x < 0
+            else 0.0
+            if x == _math.inf
+            else incompleteGamma(_math.floor(x) + 1, self.poissonLambda)
+        )
 
     def __genDiscreteVar__(self, gen: T.Any) -> T.Any = _poisson(self.poissonLambda, gen)
 

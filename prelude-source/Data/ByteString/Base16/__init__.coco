@@ -24,7 +24,11 @@ def decode(bs: bytes) -> Either[str, bytes]:
     if len(bs) % 2:
         return Left("invalid bytestring size")
     wrong = re.search(rb"[^0-9a-fA-F]", bs)
-    return Left(f"invalid character at offset: {wrong.start()}") if wrong else Right(bytes.fromhex(bs.decode()))
+    return (
+        Left(f"invalid character at offset: {wrong.start()}")
+        if wrong
+        else Right(bytes.fromhex(bs.decode()))
+    )
 
 
 def decodeLenient(bs: bytes) -> bytes =

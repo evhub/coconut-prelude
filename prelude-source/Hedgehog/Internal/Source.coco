@@ -13,7 +13,13 @@ import types as _types
 from prelude.GHC.Stack import _calling_frame, _is_program, _location
 
 
-data Span(spanFile: str, spanStartLine: int, spanStartColumn: int, spanEndLine: int, spanEndColumn: int):
+data Span(
+    spanFile: str,
+    spanStartLine: int,
+    spanStartColumn: int,
+    spanEndLine: int,
+    spanEndColumn: int,
+):
     """
     data Span
     -- lines and columns count from 1, and the end column is after the end
@@ -45,7 +51,9 @@ def _span_at(frame: _types.FrameType, line: int) -> Span:
     text = lines[start - 1] if start <= len(lines) else ""
     end = _statement_end(lines, start, start, 0)
     end_text = lines[end - 1] if end <= len(lines) else ""
-    return Span(file, start, len(text) - len(text.lstrip()) + 1, end, len(end_text.rstrip()) + 1)
+    return Span(
+        file, start, len(text) - len(text.lstrip()) + 1, end, len(end_text.rstrip()) + 1
+    )
 
 
 _strings = _re.compile(r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|#.*""")
@@ -72,7 +80,11 @@ def getCaller() -> Span?:
 def raisedAt(err: BaseException) -> Span? =
     """The line of the program, rather than of the prelude, that an exception came through first."""
     next(
-        (_span_at(tb.tb_frame, tb.tb_lineno) for tb in _traceback(err.__traceback__) if _is_program(tb.tb_frame)),
+        (
+            _span_at(tb.tb_frame, tb.tb_lineno)
+            for tb in _traceback(err.__traceback__)
+            if _is_program(tb.tb_frame)
+        ),
         None,
     )
 
@@ -98,11 +110,18 @@ def readDeclaration(span: Span) -> Declaration?:
     before = [i for i in range(span.spanStartLine) if _is_start(lines[i])]
     first = _decorated(lines, before[-1]) if before else 0
     after = next(
-        (i for i in range(span.spanEndLine, len(lines)) if lines[i] and not lines[i][0].isspace()), len(lines)
+        (
+            i
+            for i in range(span.spanEndLine, len(lines))
+            if lines[i] and not lines[i][0].isspace()
+        ),
+        len(lines),
     )
     # (a closing bracket at the start of a line is still part of the declaration)
     end = after + 1 if after < len(lines) and lines[after][0] in ")]}" else after
-    return Declaration(_relative(span.spanFile), first + 1, tuple(_without_blanks(lines[first:end])))
+    return Declaration(
+        _relative(span.spanFile), first + 1, tuple(_without_blanks(lines[first:end]))
+    )
 
 
 def _decorated(lines: T.List[str], i: int) -> int =

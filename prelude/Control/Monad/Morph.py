@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9648c502
+# __coconut_hash__ = 0xcb9d5ec0
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Monad/Morph.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -148,9 +148,10 @@ if TYPE_CHECKING:  #28 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(Polymorphic, _coconut.typing.cast(Polymorphic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #34 (line in Coconut source)
         if _coconut.is_instance(t, _coconut_case_instance_0):  #34 (line in Coconut source)
             _coconut_case_t_1 = _coconut_sentinel  #34 (line in Coconut source)
-            return ByType("hoist", lambda example: hoist(nat, (asTypeOf)(_coconut_case_t_1, example)))  #34 (line in Coconut source)
-        _coconut_case_t_2 = _coconut_sentinel  #35 (line in Coconut source)
-        return noInstance("MFunctor", _coconut_case_t_2)  #35 (line in Coconut source)
+            return ByType(  #34 (line in Coconut source)
+                "hoist", lambda example: hoist(nat, (asTypeOf)(_coconut_case_t_1, example)))  #35 (line in Coconut source)
+        _coconut_case_t_2 = _coconut_sentinel  #37 (line in Coconut source)
+        return noInstance("MFunctor", _coconut_case_t_2)  #37 (line in Coconut source)
 
 
 else:  #28 (line in Coconut source)
@@ -198,19 +199,20 @@ else:  #28 (line in Coconut source)
                 nat = _coconut_match_set_name_nat  #34 (line in Coconut source)
                 t = _coconut_match_set_name_t  #34 (line in Coconut source)
 
-                return _coconut_tail_call_of(ByType)("hoist", lambda example: hoist(nat, (asTypeOf)(t, example)))  #34 (line in Coconut source)
+                return _coconut_tail_call_of(ByType)(  #34 (line in Coconut source)
+                    "hoist", lambda example: hoist(nat, (asTypeOf)(t, example)))  #35 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #35 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #35 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("t" in _coconut_match_kwargs)):  #35 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t")  #35 (line in Coconut source)
-                _coconut_match_set_name_t = _coconut_match_temp_4  #35 (line in Coconut source)
-                if not _coconut_match_kwargs:  #35 (line in Coconut source)
-                    _coconut_match_check_0 = True  #35 (line in Coconut source)
-            if _coconut_match_check_0:  #35 (line in Coconut source)
-                t = _coconut_match_set_name_t  #35 (line in Coconut source)
+        if not _coconut_match_check_0:  #37 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #37 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("t" in _coconut_match_kwargs)):  #37 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t")  #37 (line in Coconut source)
+                _coconut_match_set_name_t = _coconut_match_temp_4  #37 (line in Coconut source)
+                if not _coconut_match_kwargs:  #37 (line in Coconut source)
+                    _coconut_match_check_0 = True  #37 (line in Coconut source)
+            if _coconut_match_check_0:  #37 (line in Coconut source)
+                t = _coconut_match_set_name_t  #37 (line in Coconut source)
 
-                return _coconut_tail_call_of(noInstance)("MFunctor", t)  #35 (line in Coconut source)
+                return _coconut_tail_call_of(noInstance)("MFunctor", t)  #37 (line in Coconut source)
 
 
 
@@ -220,156 +222,167 @@ else:  #28 (line in Coconut source)
 
 
 
-@_coconut_tco  #38 (line in Coconut source)
-def embed(func: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #38 (line in Coconut source)
+@_coconut_tco  #40 (line in Coconut source)
+def embed(func: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #40 (line in Coconut source)
     """
     embed :: (MMonad t, Monad n) => (forall a. m a -> t n a) -> t m b -> t n b
     -- replaces each action of the inner monad with one of the same
     --  transformer, combining the two layers of it
-    """  #43 (line in Coconut source)
-    if (defines)(t, "__embed__"):  #44 (line in Coconut source)
-        return _coconut_tail_call_of(method(t, "__embed__"))(func)  #44 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("MMonad", t)  #44 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    if (defines)(t, "__embed__"):  #46 (line in Coconut source)
+        return _coconut_tail_call_of(method(t, "__embed__"))(func)  #46 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("MMonad", t)  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(embed)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(embed)  #40 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def squash(t: T.Any) -> T.Any:  #47 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def squash(t: T.Any) -> T.Any:  #49 (line in Coconut source)
     """
     squash :: (Monad m, MMonad t) => t (t m) a -> t m a
-    """  #50 (line in Coconut source)
-    return _coconut_tail_call_of(embed)(ident, t)  #51 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return _coconut_tail_call_of(embed)(ident, t)  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(squash)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(squash)  #49 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def generalize(m: T.Any) -> T.Any:  #54 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def generalize(m: T.Any) -> T.Any:  #56 (line in Coconut source)
     """
     generalize :: Monad m => Identity a -> m a
-    """  #57 (line in Coconut source)
-    return _coconut_tail_call_of(pure)(m.runIdentity)  #58 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(m.runIdentity)  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(generalize)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(generalize)  #56 (line in Coconut source)
 
 
-@instance(StateT)  #61 (line in Coconut source)
-class _StateTMorph():  #62 (line in Coconut source)
-    @_coconut_tco  #63 (line in Coconut source)
-    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #63 (line in Coconut source)
-        return _coconut_tail_call_of(mapStateT)(nat, self)  #63 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #63 (line in Coconut source)
-
-@instance(RWST)  #66 (line in Coconut source)
-class _RWSTMorph():  #67 (line in Coconut source)
-    @_coconut_tco  #68 (line in Coconut source)
-    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #68 (line in Coconut source)
-        return _coconut_tail_call_of(mapRWST)(nat, self)  #68 (line in Coconut source)
+@instance(StateT)  #63 (line in Coconut source)
+class _StateTMorph():  #64 (line in Coconut source)
+    @_coconut_tco  #65 (line in Coconut source)
+    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #65 (line in Coconut source)
+        return _coconut_tail_call_of(mapStateT)(nat, self)  #65 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #68 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #65 (line in Coconut source)
 
-@instance(FreeT)  #71 (line in Coconut source)
-class _FreeTMorph():  #72 (line in Coconut source)
-    @_coconut_tco  #73 (line in Coconut source)
-    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #73 (line in Coconut source)
-        return _coconut_tail_call_of(hoistFreeT)(nat, self)  #73 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #73 (line in Coconut source)
-
-@instance(Logic)  #76 (line in Coconut source)
-class _LogicTMorph():  #77 (line in Coconut source)
-    @_coconut_tco  #78 (line in Coconut source)
-    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #78 (line in Coconut source)
-        return _coconut_tail_call_of(hoistLogicT)(nat, T.cast(T.Any, self))  #78 (line in Coconut source)
+@instance(RWST)  #68 (line in Coconut source)
+class _RWSTMorph():  #69 (line in Coconut source)
+    @_coconut_tco  #70 (line in Coconut source)
+    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #70 (line in Coconut source)
+        return _coconut_tail_call_of(mapRWST)(nat, self)  #70 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #78 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #70 (line in Coconut source)
 
-@instance(WriterT)  #81 (line in Coconut source)
-class _WriterTMorph():  #82 (line in Coconut source)
-    @_coconut_tco  #83 (line in Coconut source)
-    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #83 (line in Coconut source)
-        return _coconut_tail_call_of(mapWriterT)(nat, self)  #83 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #83 (line in Coconut source)
-
-@instance(IdentityT)  #86 (line in Coconut source)
-class _IdentityTMorph():  #87 (line in Coconut source)
-    @_coconut_tco  #88 (line in Coconut source)
-    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #88 (line in Coconut source)
-        return _coconut_tail_call_of(IdentityT)(nat(runIdentityT(self)))  #88 (line in Coconut source)
-
-
-    @_coconut_tco  #90 (line in Coconut source)
-    def __embed__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #90 (line in Coconut source)
-        return _coconut_tail_call_of(func)(runIdentityT(self))  #90 (line in Coconut source)
+@instance(FreeT)  #73 (line in Coconut source)
+class _FreeTMorph():  #74 (line in Coconut source)
+    @_coconut_tco  #75 (line in Coconut source)
+    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #75 (line in Coconut source)
+        return _coconut_tail_call_of(hoistFreeT)(nat, self)  #75 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #90 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #75 (line in Coconut source)
 
-@instance(ReaderT)  #93 (line in Coconut source)
-class _ReaderTMorph():  #94 (line in Coconut source)
-    @_coconut_tco  #95 (line in Coconut source)
-    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #95 (line in Coconut source)
-        return _coconut_tail_call_of(mapReaderT)(nat, self)  #95 (line in Coconut source)
-
-
-    @_coconut_tco  #97 (line in Coconut source)
-    def __embed__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #97 (line in Coconut source)
-        return _coconut_tail_call_of(ReaderT)(lambda env: runReaderT(func(runReaderT(self, env)), env))  #97 (line in Coconut source)
+@instance(Logic)  #78 (line in Coconut source)
+class _LogicTMorph():  #79 (line in Coconut source)
+    @_coconut_tco  #80 (line in Coconut source)
+    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #80 (line in Coconut source)
+        return _coconut_tail_call_of(hoistLogicT)(  #80 (line in Coconut source)
+            nat, T.cast(T.Any, self))  #81 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #97 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #80 (line in Coconut source)
 
-@instance(MaybeT)  #100 (line in Coconut source)
-class _MaybeTMorph():  #101 (line in Coconut source)
-    @_coconut_tco  #102 (line in Coconut source)
-    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #102 (line in Coconut source)
-        return _coconut_tail_call_of(mapMaybeT)(nat, self)  #102 (line in Coconut source)
-
-
-    @_coconut_tco  #104 (line in Coconut source)
-    def __embed__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #104 (line in Coconut source)
-        return _coconut_tail_call_of(MaybeT)((bind)(runMaybeT(func(runMaybeT(self))), (lambda m: pure(m.x if (isinstance)(m, Just) else nothing))))  #105 (line in Coconut source)
+@instance(WriterT)  #85 (line in Coconut source)
+class _WriterTMorph():  #86 (line in Coconut source)
+    @_coconut_tco  #87 (line in Coconut source)
+    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #87 (line in Coconut source)
+        return _coconut_tail_call_of(mapWriterT)(nat, self)  #87 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #105 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #87 (line in Coconut source)
 
-@instance(ExceptT)  #108 (line in Coconut source)
-class _ExceptTMorph():  #109 (line in Coconut source)
+@instance(IdentityT)  #90 (line in Coconut source)
+class _IdentityTMorph():  #91 (line in Coconut source)
+    @_coconut_tco  #92 (line in Coconut source)
+    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #92 (line in Coconut source)
+        return _coconut_tail_call_of(IdentityT)(  #92 (line in Coconut source)
+            nat(runIdentityT(self)))  #93 (line in Coconut source)
+
+
+    @_coconut_tco  #96 (line in Coconut source)
+    def __embed__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #96 (line in Coconut source)
+        return _coconut_tail_call_of(func)(runIdentityT(self))  #96 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #96 (line in Coconut source)
+
+@instance(ReaderT)  #99 (line in Coconut source)
+class _ReaderTMorph():  #100 (line in Coconut source)
+    @_coconut_tco  #101 (line in Coconut source)
+    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #101 (line in Coconut source)
+        return _coconut_tail_call_of(mapReaderT)(nat, self)  #101 (line in Coconut source)
+
+
+    @_coconut_tco  #103 (line in Coconut source)
+    def __embed__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #103 (line in Coconut source)
+        return _coconut_tail_call_of(ReaderT)(  #103 (line in Coconut source)
+            lambda env: runReaderT(func(runReaderT(self, env)), env))  #104 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #103 (line in Coconut source)
+
+@instance(MaybeT)  #108 (line in Coconut source)
+class _MaybeTMorph():  #109 (line in Coconut source)
     @_coconut_tco  #110 (line in Coconut source)
     def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #110 (line in Coconut source)
-        return _coconut_tail_call_of(mapExceptT)(nat, self)  #110 (line in Coconut source)
+        return _coconut_tail_call_of(mapMaybeT)(nat, self)  #110 (line in Coconut source)
 
 
     @_coconut_tco  #112 (line in Coconut source)
     def __embed__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #112 (line in Coconut source)
-        return _coconut_tail_call_of(ExceptT)((bind)(runExceptT(func(runExceptT(self))), (lambda r: pure(r if (isinstance)(r, Left) else r.x))))  #113 (line in Coconut source)
+        return _coconut_tail_call_of(MaybeT)(  #113 (line in Coconut source)
+            (bind)  #115 (line in Coconut source)
+            (  #113 (line in Coconut source)
+            runMaybeT(func(runMaybeT(self))),  #114 (line in Coconut source)
+            (lambda m: pure(m.x if (isinstance)(m, Just) else nothing))))  #115 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #113 (line in Coconut source)
 
-__all__ = [  #116 (line in Coconut source)
-    "hoist",  #117 (line in Coconut source)
-    "embed",  #118 (line in Coconut source)
-    "squash",  #119 (line in Coconut source)
-    "generalize",  #120 (line in Coconut source)
-    "lift"]  #121 (line in Coconut source)
+@instance(ExceptT)  #119 (line in Coconut source)
+class _ExceptTMorph():  #120 (line in Coconut source)
+    @_coconut_tco  #121 (line in Coconut source)
+    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #121 (line in Coconut source)
+        return _coconut_tail_call_of(mapExceptT)(nat, self)  #121 (line in Coconut source)
+
+
+    @_coconut_tco  #123 (line in Coconut source)
+    def __embed__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #123 (line in Coconut source)
+        return _coconut_tail_call_of(ExceptT)(  #124 (line in Coconut source)
+            (bind)  #126 (line in Coconut source)
+            (  #124 (line in Coconut source)
+            runExceptT(func(runExceptT(self))),  #125 (line in Coconut source)
+            (lambda r: pure(r if (isinstance)(r, Left) else r.x))))  #126 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #124 (line in Coconut source)
+
+__all__ = [  #130 (line in Coconut source)
+    "hoist",  #131 (line in Coconut source)
+    "embed",  #132 (line in Coconut source)
+    "squash",  #133 (line in Coconut source)
+    "generalize",  #134 (line in Coconut source)
+    "lift"]  #135 (line in Coconut source)

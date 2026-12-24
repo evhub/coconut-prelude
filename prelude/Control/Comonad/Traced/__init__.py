@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcbef0e53
+# __coconut_hash__ = 0x4c10fc89
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Comonad/Traced/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -223,212 +223,216 @@ class TracedT(_coconut.collections.namedtuple("TracedT", ('runTracedT',))):  #42
 
 
     def __fmap__(self, func: T.Any) -> TracedT:  #50 (line in Coconut source)
-        return TracedT(fmap(lambda get: _coconut_base_compose(get, (func, 0, False)), self.runTracedT))  #50 (line in Coconut source)
+        return TracedT(  #50 (line in Coconut source)
+            fmap(lambda get: _coconut_base_compose(get, (func, 0, False)), self.runTracedT))  #51 (line in Coconut source)
 
 
-    @_coconut_tco  #52 (line in Coconut source)
-    def __extract__(self) -> T.Any:  #52 (line in Coconut source)
-        return _coconut_tail_call_of(self.runTraced)(mempty)  #52 (line in Coconut source)
+    @_coconut_tco  #54 (line in Coconut source)
+    def __extract__(self) -> T.Any:  #54 (line in Coconut source)
+        return _coconut_tail_call_of(self.runTraced)(mempty)  #54 (line in Coconut source)
 
 
-    def __extend__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> TracedT:  #54 (line in Coconut source)
-        return TracedT(extend(lambda w: (lambda m: func(TracedT(fmap(lambda get: _coconut_base_compose(_coconut_partial(mappend, m), (get, 0, False)), w)))), self.runTracedT))  #55 (line in Coconut source)
+    def __extend__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> TracedT:  #56 (line in Coconut source)
+        return TracedT(  #57 (line in Coconut source)
+            extend(  #58 (line in Coconut source)
+                lambda w: (lambda m: func(TracedT(fmap(lambda get: _coconut_base_compose(_coconut_partial(mappend, m), (get, 0, False)), w)))),  #59 (line in Coconut source)
+                self.runTracedT))  #60 (line in Coconut source)
 
 
-    def __capply__(self, other: TracedT) -> TracedT:  #57 (line in Coconut source)
-        return TracedT(liftW2(lambda f, x: (lambda m: f(m)(x(m))), self.runTracedT, other.runTracedT))  #58 (line in Coconut source)
+    def __capply__(self, other: TracedT) -> TracedT:  #64 (line in Coconut source)
+        return TracedT(liftW2(lambda f, x: (lambda m: f(m)(x(m))), self.runTracedT, other.runTracedT))  #65 (line in Coconut source)
 
 
-    @_coconut_tco  #60 (line in Coconut source)
-    def __lower__(self) -> T.Any:  #60 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(lambda get: get(mempty), self.runTracedT)  #60 (line in Coconut source)
+    @_coconut_tco  #67 (line in Coconut source)
+    def __lower__(self) -> T.Any:  #67 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(lambda get: get(mempty), self.runTracedT)  #67 (line in Coconut source)
 
 
-    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> TracedT:  #62 (line in Coconut source)
-        return TracedT(nat(self.runTracedT))  #62 (line in Coconut source)
+    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> TracedT:  #69 (line in Coconut source)
+        return TracedT(nat(self.runTracedT))  #69 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #64 (line in Coconut source)
-        return "TracedT(<...>)"  #64 (line in Coconut source)
+    def __repr__(self) -> str:  #71 (line in Coconut source)
+        return "TracedT(<...>)"  #71 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runTracedT',))  #64 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runTracedT',))  #71 (line in Coconut source)
 
-runTracedT = ((lambda _coconut_obj: _coconut_obj.runTracedT) if TYPE_CHECKING else _coconut.operator.attrgetter("runTracedT"))  #67 (line in Coconut source)
+runTracedT = ((lambda _coconut_obj: _coconut_obj.runTracedT) if TYPE_CHECKING else _coconut.operator.attrgetter("runTracedT"))  #74 (line in Coconut source)
 
 
-_coconut_typevar_M_1 = _coconut.typing.TypeVar("_coconut_typevar_M_1", infer_variance=True)  #70 (line in Coconut source)
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #70 (line in Coconut source)
+_coconut_typevar_M_1 = _coconut.typing.TypeVar("_coconut_typevar_M_1", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #77 (line in Coconut source)
 
-def traced(func: _coconut.typing.Callable[[_coconut_typevar_M_1], _coconut_typevar_A_1]) -> Traced[_coconut_typevar_M_1, _coconut_typevar_A_1]:  #70 (line in Coconut source)
+def traced(func: _coconut.typing.Callable[[_coconut_typevar_M_1], _coconut_typevar_A_1]) -> Traced[_coconut_typevar_M_1, _coconut_typevar_A_1]:  #77 (line in Coconut source)
     """
     traced :: (m -> a) -> Traced m a
-    """  #73 (line in Coconut source)
-    return Traced(func)  #74 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return Traced(func)  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traced)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traced)  #77 (line in Coconut source)
 
 
-_coconut_typevar_M_2 = _coconut.typing.TypeVar("_coconut_typevar_M_2", infer_variance=True)  #77 (line in Coconut source)
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_M_2 = _coconut.typing.TypeVar("_coconut_typevar_M_2", infer_variance=True)  #84 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #84 (line in Coconut source)
 
-def runTraced(w: Traced[_coconut_typevar_M_2, _coconut_typevar_A_2]) -> (_coconut.typing.Callable[[_coconut_typevar_M_2], _coconut_typevar_A_2]):  #77 (line in Coconut source)
+def runTraced(w: Traced[_coconut_typevar_M_2, _coconut_typevar_A_2]) -> (_coconut.typing.Callable[[_coconut_typevar_M_2], _coconut_typevar_A_2]):  #84 (line in Coconut source)
     """
     runTraced :: Traced m a -> m -> a
-    """  #80 (line in Coconut source)
-    return w.runTraced  #81 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return w.runTraced  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTraced)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTraced)  #84 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #84 (line in Coconut source)
-    _coconut_typevar_M_3 = _coconut.typing.TypeVar("_coconut_typevar_M_3", infer_variance=True)  #84 (line in Coconut source)
-    _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #84 (line in Coconut source)
-    @_coconut.typing.overload  #84 (line in Coconut source)
-    @_coconut_tco  #84 (line in Coconut source)
-    def trace(m: _coconut_typevar_M_3, w: Traced[_coconut_typevar_M_3, _coconut_typevar_A_3]) -> _coconut_typevar_A_3:  #84 (line in Coconut source)
+if TYPE_CHECKING:  #91 (line in Coconut source)
+    _coconut_typevar_M_3 = _coconut.typing.TypeVar("_coconut_typevar_M_3", infer_variance=True)  #91 (line in Coconut source)
+    _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #91 (line in Coconut source)
+    @_coconut.typing.overload  #91 (line in Coconut source)
+    @_coconut_tco  #91 (line in Coconut source)
+    def trace(m: _coconut_typevar_M_3, w: Traced[_coconut_typevar_M_3, _coconut_typevar_A_3]) -> _coconut_typevar_A_3:  #91 (line in Coconut source)
         """
     trace :: ComonadTraced m w => m -> w a -> a
     -- the value after the move m, in a Traced, or in one inside other comonad
     --  transformers
-    """  #84 (line in Coconut source)
+    """  #91 (line in Coconut source)
 
-        return _inside("runTraced", w).runTraced(m)  #92 (line in Coconut source)
+        return _inside("runTraced", w).runTraced(m)  #99 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #84 (line in Coconut source)
-    @_coconut_tco  #84 (line in Coconut source)
-    def trace(m: T.Any, w: T.Any) -> T.Any:  #84 (line in Coconut source)
+    @_coconut.typing.overload  #91 (line in Coconut source)
+    @_coconut_tco  #91 (line in Coconut source)
+    def trace(m: T.Any, w: T.Any) -> T.Any:  #91 (line in Coconut source)
         """
     trace :: ComonadTraced m w => m -> w a -> a
     -- the value after the move m, in a Traced, or in one inside other comonad
     --  transformers
-    """  #84 (line in Coconut source)
+    """  #91 (line in Coconut source)
 
-        return _inside("runTraced", w).runTraced(m)  #92 (line in Coconut source)
+        return _inside("runTraced", w).runTraced(m)  #99 (line in Coconut source)
 
 
-    @_coconut_tco  #84 (line in Coconut source)
-    def trace(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #84 (line in Coconut source)
+    @_coconut_tco  #91 (line in Coconut source)
+    def trace(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #91 (line in Coconut source)
         """
     trace :: ComonadTraced m w => m -> w a -> a
     -- the value after the move m, in a Traced, or in one inside other comonad
     --  transformers
-    """  #84 (line in Coconut source)
+    """  #91 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #84 (line in Coconut source)
-else:  #84 (line in Coconut source)
-    @_coconut_tco  #84 (line in Coconut source)
-    @_coconut_match_params('0 m, w')  #89 (line in Coconut source)
-    def trace(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #84 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #91 (line in Coconut source)
+else:  #91 (line in Coconut source)
+    @_coconut_tco  #91 (line in Coconut source)
+    @_coconut_match_params('0 m, w')  #96 (line in Coconut source)
+    def trace(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #91 (line in Coconut source)
         """
     trace :: ComonadTraced m w => m -> w a -> a
     -- the value after the move m, in a Traced, or in one inside other comonad
     --  transformers
-    """  #84 (line in Coconut source)
+    """  #91 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #84 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #84 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #91 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #91 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #84 (line in Coconut source)
-        if not _coconut_match_check_0:  #92 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("w" in _coconut_match_kwargs)):  #92 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #92 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("w")  #92 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_match_temp_0  #92 (line in Coconut source)
-                _coconut_match_set_name_w = _coconut_match_temp_1  #92 (line in Coconut source)
-                if not _coconut_match_kwargs:  #92 (line in Coconut source)
-                    _coconut_match_check_0 = True  #92 (line in Coconut source)
-            if _coconut_match_check_0:  #92 (line in Coconut source)
-                m = _coconut_match_set_name_m  #92 (line in Coconut source)
-                w = _coconut_match_set_name_w  #92 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #91 (line in Coconut source)
+        if not _coconut_match_check_0:  #99 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("w" in _coconut_match_kwargs)):  #99 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #99 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("w")  #99 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_temp_0  #99 (line in Coconut source)
+                _coconut_match_set_name_w = _coconut_match_temp_1  #99 (line in Coconut source)
+                if not _coconut_match_kwargs:  #99 (line in Coconut source)
+                    _coconut_match_check_0 = True  #99 (line in Coconut source)
+            if _coconut_match_check_0:  #99 (line in Coconut source)
+                m = _coconut_match_set_name_m  #99 (line in Coconut source)
+                w = _coconut_match_set_name_w  #99 (line in Coconut source)
 
-                return _coconut_tail_call_of(_inside("runTraced", w).runTraced)(m)  #92 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #84 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def trace[M, A]:', _coconut_match_args, _coconut_match_kwargs)  #84 (line in Coconut source)
+                return _coconut_tail_call_of(_inside("runTraced", w).runTraced)(m)  #99 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #91 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def trace[M, A]:', _coconut_match_args, _coconut_match_kwargs)  #91 (line in Coconut source)
 
-@_coconut_tco  #95 (line in Coconut source)
-def traces(func: _coconut.typing.Callable[[T.Any], T.Any], w: T.Any) -> T.Any:  #95 (line in Coconut source)
+
+
+
+@_coconut_tco  #102 (line in Coconut source)
+def traces(func: _coconut.typing.Callable[[T.Any], T.Any], w: T.Any) -> T.Any:  #102 (line in Coconut source)
     """
     traces :: ComonadTraced m w => (a -> m) -> w a -> a
     -- the value after the move that func computes from the value in focus
-    """  #99 (line in Coconut source)
-    return _coconut_tail_call_of(trace)(func(extract(w)), w)  #100 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    return _coconut_tail_call_of(trace)(func(extract(w)), w)  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traces)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traces)  #102 (line in Coconut source)
 
 
-_coconut_typevar_M_4 = _coconut.typing.TypeVar("_coconut_typevar_M_4", infer_variance=True)  #103 (line in Coconut source)
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #103 (line in Coconut source)
+_coconut_typevar_M_4 = _coconut.typing.TypeVar("_coconut_typevar_M_4", infer_variance=True)  #110 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #110 (line in Coconut source)
 
-def listen(w: Traced[_coconut_typevar_M_4, _coconut_typevar_A_4]) -> Traced[_coconut_typevar_M_4, (_coconut.typing.Tuple[_coconut_typevar_A_4, _coconut_typevar_M_4])]:  #103 (line in Coconut source)
+def listen(w: Traced[_coconut_typevar_M_4, _coconut_typevar_A_4]) -> Traced[_coconut_typevar_M_4, (_coconut.typing.Tuple[_coconut_typevar_A_4, _coconut_typevar_M_4])]:  #110 (line in Coconut source)
     """
     listen :: Traced m a -> Traced m (a, m)
-    """  #106 (line in Coconut source)
-    def _coconut_lambda_2(m: _coconut_typevar_M_4):  #107 (line in Coconut source)
-        return (w.runTraced(m), m)  #107 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"_coconut_typevar_M_4": lambda: _coconut_typevar_M_4})  #107 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    def _coconut_lambda_2(m: _coconut_typevar_M_4):  #114 (line in Coconut source)
+        return (w.runTraced(m), m)  #114 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"_coconut_typevar_M_4": lambda: _coconut_typevar_M_4})  #114 (line in Coconut source)
 
 
 
-    return Traced((_coconut_lambda_2))  #107 (line in Coconut source)
+    return Traced((_coconut_lambda_2))  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listen)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listen)  #110 (line in Coconut source)
 
 
-_coconut_typevar_M_5 = _coconut.typing.TypeVar("_coconut_typevar_M_5", infer_variance=True)  #110 (line in Coconut source)
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #110 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #110 (line in Coconut source)
+_coconut_typevar_M_5 = _coconut.typing.TypeVar("_coconut_typevar_M_5", infer_variance=True)  #117 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #117 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #117 (line in Coconut source)
 
-def listens(func: _coconut.typing.Callable[[_coconut_typevar_M_5], _coconut_typevar_B_1], w: Traced[_coconut_typevar_M_5, _coconut_typevar_A_5]) -> Traced[_coconut_typevar_M_5, (_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_B_1])]:  #110 (line in Coconut source)
+def listens(func: _coconut.typing.Callable[[_coconut_typevar_M_5], _coconut_typevar_B_1], w: Traced[_coconut_typevar_M_5, _coconut_typevar_A_5]) -> Traced[_coconut_typevar_M_5, (_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_B_1])]:  #117 (line in Coconut source)
     """
     listens :: (m -> b) -> Traced m a -> Traced m (a, b)
-    """  #113 (line in Coconut source)
-    def _coconut_lambda_3(m: _coconut_typevar_M_5):  #114 (line in Coconut source)
-        return (w.runTraced(m), func(m))  #114 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"_coconut_typevar_M_5": lambda: _coconut_typevar_M_5})  #114 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    def _coconut_lambda_3(m: _coconut_typevar_M_5):  #121 (line in Coconut source)
+        return (w.runTraced(m), func(m))  #121 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"_coconut_typevar_M_5": lambda: _coconut_typevar_M_5})  #121 (line in Coconut source)
 
 
 
-    return Traced((_coconut_lambda_3))  #114 (line in Coconut source)
+    return Traced((_coconut_lambda_3))  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listens)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listens)  #117 (line in Coconut source)
 
 
-_coconut_typevar_M_6 = _coconut.typing.TypeVar("_coconut_typevar_M_6", infer_variance=True)  #117 (line in Coconut source)
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #117 (line in Coconut source)
+_coconut_typevar_M_6 = _coconut.typing.TypeVar("_coconut_typevar_M_6", infer_variance=True)  #124 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #124 (line in Coconut source)
 
-def censor(func: _coconut.typing.Callable[[_coconut_typevar_M_6], _coconut_typevar_M_6], w: Traced[_coconut_typevar_M_6, _coconut_typevar_A_6]) -> Traced[_coconut_typevar_M_6, _coconut_typevar_A_6]:  #117 (line in Coconut source)
+def censor(func: _coconut.typing.Callable[[_coconut_typevar_M_6], _coconut_typevar_M_6], w: Traced[_coconut_typevar_M_6, _coconut_typevar_A_6]) -> Traced[_coconut_typevar_M_6, _coconut_typevar_A_6]:  #124 (line in Coconut source)
     """
     censor :: (m -> m) -> Traced m a -> Traced m a
     -- transforms each move before it's made
-    """  #121 (line in Coconut source)
-    return Traced(_coconut_forward_compose(func, w.runTraced))  #122 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return Traced(_coconut_forward_compose(func, w.runTraced))  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(censor)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(censor)  #124 (line in Coconut source)
 
 
-__all__ = [  #125 (line in Coconut source)
-    "Traced",  #126 (line in Coconut source)
-    "traced",  #127 (line in Coconut source)
-    "runTraced",  #128 (line in Coconut source)
-    "trace",  #129 (line in Coconut source)
-    "traces",  #130 (line in Coconut source)
-    "listen",  #131 (line in Coconut source)
-    "listens",  #132 (line in Coconut source)
-    "censor",  #133 (line in Coconut source)
-    "TracedT",  #134 (line in Coconut source)
-    "runTracedT"]  #135 (line in Coconut source)
+__all__ = [  #132 (line in Coconut source)
+    "Traced",  #133 (line in Coconut source)
+    "traced",  #134 (line in Coconut source)
+    "runTraced",  #135 (line in Coconut source)
+    "trace",  #136 (line in Coconut source)
+    "traces",  #137 (line in Coconut source)
+    "listen",  #138 (line in Coconut source)
+    "listens",  #139 (line in Coconut source)
+    "censor",  #140 (line in Coconut source)
+    "TracedT",  #141 (line in Coconut source)
+    "runTracedT"]  #142 (line in Coconut source)

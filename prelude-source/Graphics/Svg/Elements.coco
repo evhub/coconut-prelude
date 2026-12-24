@@ -3,7 +3,13 @@ Graphics.Svg.Elements (the svg-builder package): a function for each of SVG's
 elements, which takes a list of attributes, and then what's inside.
 """
 
-from prelude.Graphics.Svg.Core import Attribute, Element, makeAttribute, makeElementDoctype, term
+from prelude.Graphics.Svg.Core import (
+    Attribute,
+    Element,
+    makeAttribute,
+    makeElementDoctype,
+    term,
+)
 
 
 #: doctype :: Element
@@ -145,7 +151,10 @@ def feColorMatrix_(attributes: Attribute$[] = (), *inside: str | Element) -> Ele
     term("feColorMatrix", attributes, *inside)
 
 
-def feComponentTransfer_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+def feComponentTransfer_(
+    attributes: Attribute$[] = (),
+    *inside: str | Element,
+) -> Element =
     """
     feComponentTransfer_ :: Term result => [Attribute] -> result
     """
@@ -166,14 +175,20 @@ def feConvolveMatrix_(attributes: Attribute$[] = (), *inside: str | Element) -> 
     term("feConvolveMatrix", attributes, *inside)
 
 
-def feDiffuseLighting_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+def feDiffuseLighting_(
+    attributes: Attribute$[] = (),
+    *inside: str | Element,
+) -> Element =
     """
     feDiffuseLighting_ :: Term result => [Attribute] -> result
     """
     term("feDiffuseLighting", attributes, *inside)
 
 
-def feDisplacementMap_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+def feDisplacementMap_(
+    attributes: Attribute$[] = (),
+    *inside: str | Element,
+) -> Element =
     """
     feDisplacementMap_ :: Term result => [Attribute] -> result
     """
@@ -271,7 +286,10 @@ def fePointLight_(attributes: Attribute$[] = (), *inside: str | Element) -> Elem
     term("fePointLight", attributes, *inside)
 
 
-def feSpecularLighting_(attributes: Attribute$[] = (), *inside: str | Element) -> Element =
+def feSpecularLighting_(
+    attributes: Attribute$[] = (),
+    *inside: str | Element,
+) -> Element =
     """
     feSpecularLighting_ :: Term result => [Attribute] -> result
     """

@@ -104,11 +104,18 @@ def matchHours(v: Value) -> Either[TomlMatchError, Time.TimeOfDay] =
     Right(v.value) if v `isinstance` Hours else mkMatchError(THours(), v)
 
 
-def matchArray(func: AnyValue -> Either[TomlMatchError, T.Any], v: Value) -> Either[TomlMatchError, T.List[T.Any]] =
+def matchArray(
+    func: AnyValue -> Either[TomlMatchError, T.Any],
+    v: Value,
+) -> Either[TomlMatchError, T.List[T.Any]] =
     """
     matchArray :: (AnyValue -> Either MatchError a) -> Value t -> Either MatchError [a]
     """
-    traverse(func, list(v.value)) `asTypeOf` Right([]) if v `isinstance` Array else mkMatchError(TArray(), v)
+    (
+        traverse(func, list(v.value)) `asTypeOf` Right([])
+        if v `isinstance` Array
+        else mkMatchError(TArray(), v)
+    )
 
 
 def toMArray(values: AnyValue$[]) -> Either[TomlMatchError, Value]:
@@ -118,7 +125,9 @@ def toMArray(values: AnyValue$[]) -> Either[TomlMatchError, Value]:
     """
     items = tuple(values)
     others = [v for v in items if type(v) is not type(items[0])]
-    return mkMatchError(valueType(items[0]), others[0]) if others else Right(Array(items))
+    return (
+        mkMatchError(valueType(items[0]), others[0]) if others else Right(Array(items))
+    )
 
 
 __all__ = [

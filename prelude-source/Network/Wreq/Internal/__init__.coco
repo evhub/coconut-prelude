@@ -59,7 +59,9 @@ defaults: Options = Options()
 
 def _add_query(params: (str; str)[], req: Request) -> Request =
     req._replace(queryString=b"&".join(part for part in (req.queryString, added) if part.strip(b"?"))) if params else req where:
-        added = renderSimpleQuery(False, [(name.encode(), value.encode()) for name, value in params])
+        added = renderSimpleQuery(
+            False, [(name.encode(), value.encode()) for name, value in params]
+        )
 
 
 _hSecurityToken: HeaderName = mk(b"X-Amz-Security-Token")
@@ -72,20 +74,32 @@ def _add_session(token: Maybe[bytes], req: Request) -> Request =
 case def _authenticate:
     """The request with a header that says who it's from, which can depend on everything else in it."""
     type(auth: Auth, req: Request) -> IO[Request]
-    case(BasicAuth(user, password), req) = IO.__pure__(applyBasicAuth(user, password, req))
-    case(OAuth2Bearer(token), req) = IO.__pure__(_replace_header(hAuthorization, b"Bearer " + token, req))
-    case(OAuth2Token(token), req) = IO.__pure__(_replace_header(hAuthorization, b"token " + token, req))
+    case(BasicAuth(user, password), req) = IO.__pure__(
+        applyBasicAuth(user, password, req)
+    )
+    case(OAuth2Bearer(token), req) = IO.__pure__(
+        _replace_header(hAuthorization, b"Bearer " + token, req)
+    )
+    case(OAuth2Token(token), req) = IO.__pure__(
+        _replace_header(hAuthorization, b"token " + token, req)
+    )
     case(AWSAuth(version, key, secret, session), req) =
         _AWS.signRequest(version, key, secret, _add_session(session, req))
     case(AWSFullAuth(version, key, secret, session, where_), req) =
         _AWS.signRequestFull(version, key, secret, where_, _add_session(session, req))
     case(OAuth1(consumer, consumer_secret, token, secret), req) =
-        app = _OAuth.newOAuth._replace(oauthConsumerKey=consumer, oauthConsumerSecret=consumer_secret)
+        app = _OAuth.newOAuth._replace(
+            oauthConsumerKey=consumer, oauthConsumerSecret=consumer_secret
+        )
         _OAuth.signOAuth(app, _OAuth.newCredential(token, secret), req)
 
 
 @do
-async def prepare(modify: Request -> IO[Request], opts: Options, url: str) -> IO[Request]:
+async def prepare(
+    modify: Request -> IO[Request],
+    opts: Options,
+    url: str,
+) -> IO[Request]:
     req = await asIO(parseUrlThrow(url))
     with_options = _add_query(opts.params, req._replace(
         requestHeaders=[*map(_to_header, opts.headers), *req.requestHeaders],
@@ -115,7 +129,12 @@ prepareOptions: (Options, str) -> IO[Req] = prepareMethod$(b"OPTIONS")
 prepareDelete: (Options, str) -> IO[Req] = prepareMethod$(b"DELETE")
 
 
-def preparePayloadMethod(name: bytes, opts: Options, url: str, payload: T.Any) -> IO[Req] =
+def preparePayloadMethod(
+    name: bytes,
+    opts: Options,
+    url: str,
+    payload: T.Any,
+) -> IO[Req] =
     """
     preparePayloadMethod :: Postable a => Method -> Options -> String -> a -> IO Req
     """
@@ -184,7 +203,10 @@ def runReadHistory(req: Req) -> IO[HistoriedResponse[bytes]] =
     """
     runReadHistory :: RunHistory ByteString
     """
-    _with_manager(req.reqManager, manager => withResponseHistory(req.reqRequest, manager, _read_final))
+    _with_manager(
+        req.reqManager,
+        manager => withResponseHistory(req.reqRequest, manager, _read_final),
+    )
 
 
 def _read_final(res: HistoriedResponse[BodyReader]) -> IO[HistoriedResponse[bytes]] = brConsume(
@@ -192,16 +214,26 @@ def _read_final(res: HistoriedResponse[BodyReader]) -> IO[HistoriedResponse[byte
 ) |> fmap$(pieces => \fmap(const(b"".join(pieces)), res))
 
 
-def foldResponseBody[A](func: (A, bytes) -> IO[A], acc: A, res: Response[BodyReader]) -> IO[A] =
+def foldResponseBody[A](
+    func: (A, bytes) -> IO[A],
+    acc: A,
+    res: Response[BodyReader],
+) -> IO[A] =
     """
     foldResponseBody :: (a -> ByteString -> IO a) -> a -> Response BodyReader -> IO a
     """
     brRead(res.responseBody).__bind__(piece => (
-        func(acc, piece).__bind__(new => foldResponseBody(func, new, res)) if piece else IO.__pure__(acc)
+        func(acc, piece).__bind__(new => foldResponseBody(func, new, res))
+        if piece
+        else IO.__pure__(acc)
     ))
 
 
-def foldRequest[A](func: (A, bytes) -> IO[A], init: A, req: Req) -> IO[A] = _run(foldResponseBody$(func, init), req)
+def foldRequest[A](
+    func: (A, bytes) -> IO[A],
+    init: A,
+    req: Req,
+) -> IO[A] = _run(foldResponseBody$(func, init), req)
 
 
 __all__ = [

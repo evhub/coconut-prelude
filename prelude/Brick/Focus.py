@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcf023270
+# __coconut_hash__ = 0xcc19f394
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Brick/Focus.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -107,186 +107,192 @@ from prelude.Data.CircularList import rotL  #12 (line in Coconut source)
 from prelude.Data.CircularList import rotR  #12 (line in Coconut source)
 from prelude.Data.CircularList import rotateTo  #12 (line in Coconut source)
 from prelude.Data.CircularList import size  #12 (line in Coconut source)
-from prelude.Data.Maybe import fromMaybe  #13 (line in Coconut source)
+from prelude.Data.Maybe import fromMaybe  #22 (line in Coconut source)
 
 
-_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #16 (line in Coconut source)
-if TYPE_CHECKING:  #16 (line in Coconut source)
-    class _coconut_data_fields_FocusRing(_coconut.typing.Tuple['CList[_coconut_typevar_N_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_N_0]):  #16 (line in Coconut source)
-        __match_args__ = ('names',)  #16 (line in Coconut source)
-        def __new__(cls, names: 'CList[_coconut_typevar_N_0]'):  #16 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #16 (line in Coconut source)
-        @_coconut.property  #16 (line in Coconut source)
-        def names(self) -> 'CList[_coconut_typevar_N_0]':  #16 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #16 (line in Coconut source)
-else:  #16 (line in Coconut source)
-    class _coconut_data_fields_FocusRing(_coconut.typing.NamedTuple("FocusRing", [("names", 'CList[_coconut_typevar_N_0]')]), _coconut.typing.Generic[_coconut_typevar_N_0]):  #16 (line in Coconut source)
-        __slots__ = ()  #16 (line in Coconut source)
-class FocusRing(_coconut_data_fields_FocusRing[_coconut_typevar_N_0], _coconut.typing.Generic[_coconut_typevar_N_0]):  #16 (line in Coconut source)
-    """newtype FocusRing n -- names in a circle, one of which has the focus"""  #17 (line in Coconut source)
+_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #25 (line in Coconut source)
+if TYPE_CHECKING:  #25 (line in Coconut source)
+    class _coconut_data_fields_FocusRing(_coconut.typing.Tuple['CList[_coconut_typevar_N_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_N_0]):  #25 (line in Coconut source)
+        __match_args__ = ('names',)  #25 (line in Coconut source)
+        def __new__(cls, names: 'CList[_coconut_typevar_N_0]'):  #25 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #25 (line in Coconut source)
+        @_coconut.property  #25 (line in Coconut source)
+        def names(self) -> 'CList[_coconut_typevar_N_0]':  #25 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #25 (line in Coconut source)
+else:  #25 (line in Coconut source)
+    class _coconut_data_fields_FocusRing(_coconut.typing.NamedTuple("FocusRing", [("names", 'CList[_coconut_typevar_N_0]')]), _coconut.typing.Generic[_coconut_typevar_N_0]):  #25 (line in Coconut source)
+        __slots__ = ()  #25 (line in Coconut source)
+class FocusRing(_coconut_data_fields_FocusRing[_coconut_typevar_N_0], _coconut.typing.Generic[_coconut_typevar_N_0]):  #25 (line in Coconut source)
+    """newtype FocusRing n -- names in a circle, one of which has the focus"""  #26 (line in Coconut source)
 
-    __slots__ = ()  #16 (line in Coconut source)
-    _coconut_is_data = True  #16 (line in Coconut source)
-    __match_args__ = ('names',)  #16 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #16 (line in Coconut source)
-    def __eq__(self, other):  #16 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #16 (line in Coconut source)
-    def __hash__(self):  #16 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #16 (line in Coconut source)
-    if not TYPE_CHECKING:  #16 (line in Coconut source)
-        names: CList[_coconut_typevar_N_0]  #16 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #16 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #16 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #16 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #16 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (names,) = _coconut.data_field_getters(1)  #16 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
+    __slots__ = ()  #25 (line in Coconut source)
+    _coconut_is_data = True  #25 (line in Coconut source)
+    __match_args__ = ('names',)  #25 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #25 (line in Coconut source)
+    def __eq__(self, other):  #25 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #25 (line in Coconut source)
+    def __hash__(self):  #25 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #25 (line in Coconut source)
+    if not TYPE_CHECKING:  #25 (line in Coconut source)
+        names: CList[_coconut_typevar_N_0]  #25 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #25 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (names,) = _coconut.data_field_getters(1)  #25 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
 
-    def __repr__(self) -> str:  #19 (line in Coconut source)
-        return f"focusRing({rightElements(self.names)!r})"  #19 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('names',))  #19 (line in Coconut source)
-
-_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #22 (line in Coconut source)
-
-def focusRing(names: _coconut.typing.Iterable[_coconut_typevar_N_1]) -> FocusRing[_coconut_typevar_N_1]:  #22 (line in Coconut source)
-    """focusRing :: [n] -> FocusRing n -- the first has it"""  #23 (line in Coconut source)
-    return FocusRing(fromList(names))  #24 (line in Coconut source)
+    def __repr__(self) -> str:  #28 (line in Coconut source)
+        return f"focusRing({rightElements(self.names)!r})"  #28 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusRing)  #22 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('names',))  #28 (line in Coconut source)
+
+_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #31 (line in Coconut source)
+
+def focusRing(names: _coconut.typing.Iterable[_coconut_typevar_N_1]) -> FocusRing[_coconut_typevar_N_1]:  #31 (line in Coconut source)
+    """focusRing :: [n] -> FocusRing n -- the first has it"""  #32 (line in Coconut source)
+    return FocusRing(fromList(names))  #33 (line in Coconut source)
 
 
-_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #27 (line in Coconut source)
-
-@_coconut_tco  #27 (line in Coconut source)
-def focusNext(ring: FocusRing[_coconut_typevar_N_2]) -> FocusRing[_coconut_typevar_N_2]:  #27 (line in Coconut source)
-    """focusNext :: FocusRing n -> FocusRing n"""  #28 (line in Coconut source)
-    return _coconut_tail_call_of(focusRingModify)(rotR, ring)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusRing)  #31 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusNext)  #27 (line in Coconut source)
+_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #36 (line in Coconut source)
+
+@_coconut_tco  #36 (line in Coconut source)
+def focusNext(ring: FocusRing[_coconut_typevar_N_2]) -> FocusRing[_coconut_typevar_N_2]:  #36 (line in Coconut source)
+    """focusNext :: FocusRing n -> FocusRing n"""  #37 (line in Coconut source)
+    return _coconut_tail_call_of(focusRingModify)(rotR, ring)  #38 (line in Coconut source)
 
 
-_coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #32 (line in Coconut source)
-
-@_coconut_tco  #32 (line in Coconut source)
-def focusPrev(ring: FocusRing[_coconut_typevar_N_3]) -> FocusRing[_coconut_typevar_N_3]:  #32 (line in Coconut source)
-    """focusPrev :: FocusRing n -> FocusRing n"""  #33 (line in Coconut source)
-    return _coconut_tail_call_of(focusRingModify)(rotL, ring)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusNext)  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusPrev)  #32 (line in Coconut source)
+_coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #41 (line in Coconut source)
+
+@_coconut_tco  #41 (line in Coconut source)
+def focusPrev(ring: FocusRing[_coconut_typevar_N_3]) -> FocusRing[_coconut_typevar_N_3]:  #41 (line in Coconut source)
+    """focusPrev :: FocusRing n -> FocusRing n"""  #42 (line in Coconut source)
+    return _coconut_tail_call_of(focusRingModify)(rotL, ring)  #43 (line in Coconut source)
 
 
-_coconut_typevar_N_4 = _coconut.typing.TypeVar("_coconut_typevar_N_4", infer_variance=True)  #37 (line in Coconut source)
-
-def focusRingModify(func: _coconut.typing.Callable[[CList[_coconut_typevar_N_4]], CList[_coconut_typevar_N_4]], ring: FocusRing[_coconut_typevar_N_4]) -> FocusRing[_coconut_typevar_N_4]:  #37 (line in Coconut source)
-    """focusRingModify :: (CList n -> CList n) -> FocusRing n -> FocusRing n"""  #38 (line in Coconut source)
-    return FocusRing(func(ring.names))  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusPrev)  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusRingModify)  #37 (line in Coconut source)
+_coconut_typevar_N_4 = _coconut.typing.TypeVar("_coconut_typevar_N_4", infer_variance=True)  #46 (line in Coconut source)
+
+def focusRingModify(func: _coconut.typing.Callable[[CList[_coconut_typevar_N_4]], CList[_coconut_typevar_N_4]], ring: FocusRing[_coconut_typevar_N_4]) -> FocusRing[_coconut_typevar_N_4]:  #46 (line in Coconut source)
+    """focusRingModify :: (CList n -> CList n) -> FocusRing n -> FocusRing n"""  #47 (line in Coconut source)
+    return FocusRing(func(ring.names))  #48 (line in Coconut source)
 
 
-_coconut_typevar_N_5 = _coconut.typing.TypeVar("_coconut_typevar_N_5", infer_variance=True)  #42 (line in Coconut source)
-
-@_coconut_tco  #42 (line in Coconut source)
-def focusGetCurrent(ring: FocusRing[_coconut_typevar_N_5]) -> Maybe[_coconut_typevar_N_5]:  #42 (line in Coconut source)
-    """focusGetCurrent :: FocusRing n -> Maybe n"""  #43 (line in Coconut source)
-    return _coconut_tail_call_of(focus)(ring.names)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusRingModify)  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusGetCurrent)  #42 (line in Coconut source)
+_coconut_typevar_N_5 = _coconut.typing.TypeVar("_coconut_typevar_N_5", infer_variance=True)  #51 (line in Coconut source)
+
+@_coconut_tco  #51 (line in Coconut source)
+def focusGetCurrent(ring: FocusRing[_coconut_typevar_N_5]) -> Maybe[_coconut_typevar_N_5]:  #51 (line in Coconut source)
+    """focusGetCurrent :: FocusRing n -> Maybe n"""  #52 (line in Coconut source)
+    return _coconut_tail_call_of(focus)(ring.names)  #53 (line in Coconut source)
 
 
-_coconut_typevar_N_6 = _coconut.typing.TypeVar("_coconut_typevar_N_6", infer_variance=True)  #47 (line in Coconut source)
-
-@_coconut_tco  #47 (line in Coconut source)
-def focusSetCurrent(name: _coconut_typevar_N_6, ring: FocusRing[_coconut_typevar_N_6]) -> FocusRing[_coconut_typevar_N_6]:  #47 (line in Coconut source)
-    """focusSetCurrent :: Eq n => n -> FocusRing n -> FocusRing n -- if it's one of them"""  #48 (line in Coconut source)
-    return _coconut_tail_call_of(focusRingModify)(lambda names: fromMaybe(names, rotateTo(name, names)), ring)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusGetCurrent)  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusSetCurrent)  #47 (line in Coconut source)
+_coconut_typevar_N_6 = _coconut.typing.TypeVar("_coconut_typevar_N_6", infer_variance=True)  #56 (line in Coconut source)
+
+@_coconut_tco  #56 (line in Coconut source)
+def focusSetCurrent(name: _coconut_typevar_N_6, ring: FocusRing[_coconut_typevar_N_6]) -> FocusRing[_coconut_typevar_N_6]:  #56 (line in Coconut source)
+    """focusSetCurrent :: Eq n => n -> FocusRing n -> FocusRing n -- if it's one of them"""  #57 (line in Coconut source)
+    return _coconut_tail_call_of(focusRingModify)(lambda names: fromMaybe(names, rotateTo(name, names)), ring)  #58 (line in Coconut source)
 
 
-@_coconut_tco  #52 (line in Coconut source)
-def focusRingLength(ring: FocusRing[T.Any]) -> int:  #52 (line in Coconut source)
-    """focusRingLength :: FocusRing n -> Int"""  #53 (line in Coconut source)
-    return _coconut_tail_call_of(size)(ring.names)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusSetCurrent)  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusRingLength)  #52 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def focusRingLength(ring: FocusRing[T.Any]) -> int:  #61 (line in Coconut source)
+    """focusRingLength :: FocusRing n -> Int"""  #62 (line in Coconut source)
+    return _coconut_tail_call_of(size)(ring.names)  #63 (line in Coconut source)
 
 
-_coconut_typevar_N_7 = _coconut.typing.TypeVar("_coconut_typevar_N_7", infer_variance=True)  #57 (line in Coconut source)
-
-@_coconut_tco  #57 (line in Coconut source)
-def focusRingToList(ring: FocusRing[_coconut_typevar_N_7]) -> T.List[_coconut_typevar_N_7]:  #57 (line in Coconut source)
-    """focusRingToList :: FocusRing n -> [n] -- the one with the focus is first"""  #58 (line in Coconut source)
-    return _coconut_tail_call_of(rightElements)(ring.names)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusRingLength)  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusRingToList)  #57 (line in Coconut source)
+_coconut_typevar_N_7 = _coconut.typing.TypeVar("_coconut_typevar_N_7", infer_variance=True)  #66 (line in Coconut source)
+
+@_coconut_tco  #66 (line in Coconut source)
+def focusRingToList(ring: FocusRing[_coconut_typevar_N_7]) -> T.List[_coconut_typevar_N_7]:  #66 (line in Coconut source)
+    """focusRingToList :: FocusRing n -> [n] -- the one with the focus is first"""  #67 (line in Coconut source)
+    return _coconut_tail_call_of(rightElements)(ring.names)  #68 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #62 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusRingToList)  #66 (line in Coconut source)
 
-@_coconut_tco  #62 (line in Coconut source)
-def withFocusRing(ring: FocusRing[T.Any], func: _coconut.typing.Callable[[bool, _coconut_typevar_A_0], _coconut_typevar_B_0], x: _coconut_typevar_A_0) -> _coconut_typevar_B_0:  #62 (line in Coconut source)
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #71 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #71 (line in Coconut source)
+
+@_coconut_tco  #71 (line in Coconut source)
+def withFocusRing(ring: FocusRing[T.Any], func: _coconut.typing.Callable[[bool, _coconut_typevar_A_0], _coconut_typevar_B_0], x: _coconut_typevar_A_0) -> _coconut_typevar_B_0:  #71 (line in Coconut source)
     """
     withFocusRing :: (Eq n, Named a n) => FocusRing n -> (Bool -> a -> b) -> a -> b
     -- tells a function that draws something with a name if that has the focus:
     --  withFocusRing(ring, renderEditor$(draw), editor)
-    """  #67 (line in Coconut source)
-    return _coconut_tail_call_of(func)(focusGetCurrent(ring) == Just(getName(x)), x)  #68 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    return _coconut_tail_call_of(func)(focusGetCurrent(ring) == Just(getName(x)), x)  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withFocusRing)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withFocusRing)  #71 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def getName(x: T.Any) -> T.Any:  #71 (line in Coconut source)
-    """getName :: Named a n => a -> n -- by its __getName__ method"""  #72 (line in Coconut source)
-    return _coconut_tail_call_of(x.__getName__)()  #73 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
+def getName(x: T.Any) -> T.Any:  #80 (line in Coconut source)
+    """getName :: Named a n => a -> n -- by its __getName__ method"""  #81 (line in Coconut source)
+    return _coconut_tail_call_of(x.__getName__)()  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getName)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getName)  #80 (line in Coconut source)
 
 
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #76 (line in Coconut source)
-_coconut_typevar_N_8 = _coconut.typing.TypeVar("_coconut_typevar_N_8", infer_variance=True)  #76 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #85 (line in Coconut source)
+_coconut_typevar_N_8 = _coconut.typing.TypeVar("_coconut_typevar_N_8", infer_variance=True)  #85 (line in Coconut source)
 
-def focusRingCursor(  #76 (line in Coconut source)
-    get_ring: _coconut.typing.Callable[[_coconut_typevar_S_0], FocusRing[_coconut_typevar_N_8]], state: _coconut_typevar_S_0, cursors: _coconut.typing.Iterable[CursorLocation[_coconut_typevar_N_8]]  #77 (line in Coconut source)
-    ) -> Maybe[CursorLocation[_coconut_typevar_N_8]]:  #78 (line in Coconut source)
+def focusRingCursor(  #85 (line in Coconut source)
+    get_ring: _coconut.typing.Callable[[_coconut_typevar_S_0], FocusRing[_coconut_typevar_N_8]],  #86 (line in Coconut source)
+    state: _coconut_typevar_S_0,  #87 (line in Coconut source)
+    cursors: _coconut.typing.Iterable[CursorLocation[_coconut_typevar_N_8]]  #88 (line in Coconut source)
+    ) -> Maybe[CursorLocation[_coconut_typevar_N_8]]:  #89 (line in Coconut source)
     """
     focusRingCursor :: Eq n => (a -> FocusRing n) -> a -> [CursorLocation n] -> Maybe (CursorLocation n)
     -- for appChooseCursor: the cursor of what has the focus
-    """  #82 (line in Coconut source)
-    return next((Just(c) for c in cursors if c.cursorLocationName == focusGetCurrent(get_ring(state))), nothing)  #83 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return next((  #94 (line in Coconut source)
+            Just(c)  #96 (line in Coconut source)
+            for c in cursors  #97 (line in Coconut source)
+            if c.cursorLocationName == focusGetCurrent(get_ring(state))),  #98 (line in Coconut source)
+        nothing)  #100 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusRingCursor)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(focusRingCursor)  #85 (line in Coconut source)
 
 
-__all__ = [  #86 (line in Coconut source)
-    "FocusRing",  #87 (line in Coconut source)
-    "focusRing",  #88 (line in Coconut source)
-    "focusNext",  #89 (line in Coconut source)
-    "focusPrev",  #90 (line in Coconut source)
-    "focusRingModify",  #91 (line in Coconut source)
-    "focusGetCurrent",  #92 (line in Coconut source)
-    "focusSetCurrent",  #93 (line in Coconut source)
-    "focusRingLength",  #94 (line in Coconut source)
-    "focusRingToList",  #95 (line in Coconut source)
-    "withFocusRing",  #96 (line in Coconut source)
-    "getName",  #97 (line in Coconut source)
-    "focusRingCursor"]  #98 (line in Coconut source)
+__all__ = [  #104 (line in Coconut source)
+    "FocusRing",  #105 (line in Coconut source)
+    "focusRing",  #106 (line in Coconut source)
+    "focusNext",  #107 (line in Coconut source)
+    "focusPrev",  #108 (line in Coconut source)
+    "focusRingModify",  #109 (line in Coconut source)
+    "focusGetCurrent",  #110 (line in Coconut source)
+    "focusSetCurrent",  #111 (line in Coconut source)
+    "focusRingLength",  #112 (line in Coconut source)
+    "focusRingToList",  #113 (line in Coconut source)
+    "withFocusRing",  #114 (line in Coconut source)
+    "getName",  #115 (line in Coconut source)
+    "focusRingCursor"]  #116 (line in Coconut source)

@@ -74,7 +74,9 @@ def alterF(func: T.Any -> T.Any, k: T.Any, m: T.Mapping[T.Any, T.Any]) -> T.Any 
 
 
 def isSubmapOfBy(
-    func: (T.Any, T.Any) -> bool, m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]
+    func: (T.Any, T.Any) -> bool,
+    m1: T.Mapping[T.Any, T.Any],
+    m2: T.Mapping[T.Any, T.Any],
 ) -> bool =
     """
     isSubmapOfBy :: (Eq k, Hashable k) => (v1 -> v2 -> Bool) -> HashMap k v1 -> HashMap k v2 -> Bool
@@ -82,7 +84,10 @@ def isSubmapOfBy(
     all(k in m2 and func(v, m2[k]) for k, v in m1.items())
 
 
-def compose(bc: T.Mapping[T.Any, T.Any], ab: T.Mapping[T.Any, T.Any]) -> T.Mapping[T.Any, T.Any] =
+def compose(
+    bc: T.Mapping[T.Any, T.Any],
+    ab: T.Mapping[T.Any, T.Any],
+) -> T.Mapping[T.Any, T.Any] =
     """
     compose :: (Eq b, Hashable b) => HashMap b c -> HashMap a b -> HashMap a c
     -- the composition of two maps: a key of ab maps to bc[ab[key]], if that exists
@@ -91,7 +96,9 @@ def compose(bc: T.Mapping[T.Any, T.Any], ab: T.Mapping[T.Any, T.Any]) -> T.Mappi
 
 
 def intersectionWithKey(
-    func: (T.Any, T.Any, T.Any) -> T.Any, m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    m1: T.Mapping[T.Any, T.Any],
+    m2: T.Mapping[T.Any, T.Any],
 ) -> T.Mapping[T.Any, T.Any] =
     """
     intersectionWithKey :: (Eq k, Hashable k) => (k -> v1 -> v2 -> v3) -> HashMap k v1 -> HashMap k v2 -> HashMap k v3
@@ -100,7 +107,9 @@ def intersectionWithKey(
 
 
 def differenceWithKey(
-    func: (T.Any, T.Any, T.Any) -> Maybe[T.Any], m1: T.Mapping[T.Any, T.Any], m2: T.Mapping[T.Any, T.Any]
+    func: (T.Any, T.Any, T.Any) -> Maybe[T.Any],
+    m1: T.Mapping[T.Any, T.Any],
+    m2: T.Mapping[T.Any, T.Any],
 ) -> T.Mapping[T.Any, T.Any] =
     """
     differenceWithKey :: Eq k => (k -> v -> w -> Maybe v) -> HashMap k v -> HashMap k w -> HashMap k v

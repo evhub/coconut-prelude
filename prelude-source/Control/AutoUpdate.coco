@@ -49,7 +49,10 @@ def mkAutoUpdate[A](settings: UpdateSettings[A]) -> IO[IO[A]] =
     mkAutoUpdateWithModify(settings, _ => settings.updateAction)
 
 
-def mkAutoUpdateWithModify[A](settings: UpdateSettings[A], modify: A -> IO[A]) -> IO[IO[A]] =
+def mkAutoUpdateWithModify[A](
+    settings: UpdateSettings[A],
+    modify: A -> IO[A],
+) -> IO[IO[A]] =
     """
     mkAutoUpdateWithModify :: UpdateSettings a -> (a -> IO a) -> IO (IO a)
     -- after the first time, it's made from what it was
@@ -60,7 +63,10 @@ def mkAutoUpdateWithModify[A](settings: UpdateSettings[A], modify: A -> IO[A]) -
 
         case def current:
             type(state: Maybe[(A; float)]) -> IO[T.Any]
-            case(Just((value, since)) as state if (_time.monotonic() - since) * 1000000 < settings.updateFreq) =
+            case(
+                Just((value, since)) as state
+                if (_time.monotonic() - since) * 1000000 < settings.updateFreq
+            ) =
                 IO.__pure__((state, value))
             case(Just((value, _))) = updated(modify(value))
             case(_) = updated(settings.updateAction)

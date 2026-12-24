@@ -23,7 +23,9 @@ data AttrName(components: T.Tuple[str, ...]):
     @staticmethod
     def __mempty__() -> AttrName = AttrName(())
 
-    def __mappend__(self, other: AttrName) -> AttrName = AttrName(self.components + other.components)
+    def __mappend__(self, other: AttrName) -> AttrName = AttrName(
+        self.components + other.components
+    )
 
     def __add__(self, other: AttrName) -> AttrName = self.__mappend__(other)
 
@@ -62,7 +64,10 @@ def forceAttrMapAllowStyle(attr: Attr, attrs: AttrMap) -> AttrMap =
     _ForceAttrAllowStyle(attr, attrs)
 
 
-def _combine_styles(x: MaybeDefault[Style], y: MaybeDefault[Style]) -> MaybeDefault[Style] =
+def _combine_styles(
+    x: MaybeDefault[Style],
+    y: MaybeDefault[Style],
+) -> MaybeDefault[Style] =
     match (x, y):
         case (SetTo(a), SetTo(b)) = SetTo(a | b)
         case (_, SetTo(_)) = y
@@ -101,7 +106,12 @@ case def attrMapLookup:
     )
     case(AttrName(parts), _AttrMap(default, attrs)) = reduce(
         _combine,
-        [attrs[n] for size in range(1, len(parts) + 1) for n in [AttrName(parts[:size])] if n in attrs],
+        [
+            attrs[n]
+            for size in range(1, len(parts) + 1)
+            for n in [AttrName(parts[:size])]
+            if n in attrs
+        ],
         default,
     )
 
@@ -118,7 +128,9 @@ case def setDefaultAttr:
     """setDefaultAttr :: Attr -> AttrMap -> AttrMap"""
     type(attr: Attr, attrs: AttrMap) -> AttrMap
     case(_, _ForceAttr(forced)) = _ForceAttr(forced)
-    case(attr, _ForceAttrAllowStyle(forced, inner)) = _ForceAttrAllowStyle(forced, setDefaultAttr(attr, inner))
+    case(attr, _ForceAttrAllowStyle(forced, inner)) = _ForceAttrAllowStyle(
+        forced, setDefaultAttr(attr, inner)
+    )
     case(attr, _AttrMap(_, attrs)) = _AttrMap(attr, attrs)
 
 
@@ -126,7 +138,9 @@ case def applyAttrMappings:
     """applyAttrMappings :: [(AttrName, Attr)] -> AttrMap -> AttrMap -- over those that it has"""
     type(pairs: (AttrName; Attr)$[], attrs: AttrMap) -> AttrMap
     case(_, _ForceAttr(forced)) = _ForceAttr(forced)
-    case(pairs, _ForceAttrAllowStyle(forced, inner)) = _ForceAttrAllowStyle(forced, applyAttrMappings(pairs, inner))
+    case(pairs, _ForceAttrAllowStyle(forced, inner)) = _ForceAttrAllowStyle(
+        forced, applyAttrMappings(pairs, inner)
+    )
     case(pairs, _AttrMap(default, attrs)) = _AttrMap(default, attrs | dict(pairs))
 
 

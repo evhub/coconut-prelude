@@ -16,7 +16,17 @@ from prelude.Data.Char import (
     isPrint,
     isUpper,
 )
-from prelude.Text.Megaparsec import Parsec, chunk, choice, label, satisfy, single, takeWhileP, takeWhile1P, \tokens
+from prelude.Text.Megaparsec import (
+    Parsec,
+    chunk,
+    choice,
+    label,
+    satisfy,
+    single,
+    takeWhileP,
+    takeWhile1P,
+    \tokens,
+)
 
 
 def char(c: int) -> Parsec[int] =
@@ -78,7 +88,9 @@ space1: Parsec[Unit] = takeWhile1P(Just("white space"), _isSpace).__fmap__(const
 hspace1: Parsec[Unit] = takeWhile1P(Just("white space"), _isHSpace).__fmap__(const(()))
 
 
-def _char_that(name: str, pred: str -> bool) -> Parsec[int] = label(name, satisfy(chr ..> pred))
+def _char_that(name: str, pred: str -> bool) -> Parsec[int] = label(
+    name, satisfy(chr ..> pred)
+)
 
 
 controlChar: Parsec[int] = _char_that("control character", isControl)

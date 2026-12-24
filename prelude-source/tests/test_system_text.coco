@@ -140,10 +140,17 @@ def test_current_directory(tmp_path: T.Any) -> None:
     assert os.path.samefile(inside, str(tmp_path))
     assert os.getcwd() == before
     with pytest.raises(ZeroDivisionError):
-        unIO(D.withCurrentDirectory(str(tmp_path), D.getCurrentDirectory |> fmap$(_ => 1 / 0)))
+        unIO(
+            D.withCurrentDirectory(
+                str(tmp_path), D.getCurrentDirectory |> fmap$(_ => 1 / 0)
+            )
+        )
     assert os.getcwd() == before
     assert unIO(D.makeAbsolute("x")) == os.path.join(before, "x")
-    assert unIO(D.makeRelativeToCurrentDirectory(os.path.join(before, "a", "b"))) == "a" </> "b"
+    assert (
+        unIO(D.makeRelativeToCurrentDirectory(os.path.join(before, "a", "b")))
+        == "a" </> "b"
+    )
 
 
 def test_executables() -> None:
@@ -158,9 +165,15 @@ python = sys.executable
 
 
 def test_read_process() -> None:
-    assert unIO(P.readProcess(python, ["-c", "print(input().upper())"], "hi\n")) == "HI\n"
+    assert (
+        unIO(P.readProcess(python, ["-c", "print(input().upper())"], "hi\n")) == "HI\n"
+    )
     code, out, err = unIO(
-        P.readProcessWithExitCode(python, ["-c", "import sys; print('out'); sys.stderr.write('err'); sys.exit(3)"], "")
+        P.readProcessWithExitCode(
+            python,
+            ["-c", "import sys; print('out'); sys.stderr.write('err'); sys.exit(3)"],
+            "",
+        )
     )
     assert (code, out.strip(), err) == (ExitFailure(3), "out", "err")
     with pytest.raises(OSError, match=r"exit 1"):
@@ -171,8 +184,19 @@ def test_read_process() -> None:
 
 
 def test_create_process(tmp_path: T.Any) -> None:
-    cp = P.proc(python, ["-c", "import os, sys; print(os.getcwd(), os.environ['FOO'], sys.stdin.read())"])
-    out = unIO(P.readCreateProcess(cp._replace(cwd=Just(str(tmp_path)), env=Just(dict(os.environ, FOO="bar"))), "in"))
+    cp = P.proc(
+        python,
+        [
+            "-c",
+            "import os, sys; print(os.getcwd(), os.environ['FOO'], sys.stdin.read())",
+        ],
+    )
+    out = unIO(
+        P.readCreateProcess(
+            cp._replace(cwd=Just(str(tmp_path)), env=Just(dict(os.environ, FOO="bar"))),
+            "in",
+        )
+    )
     path, foo, rest = out.split()
     assert os.path.samefile(path, str(tmp_path))
     assert (foo, rest) == ("bar", "in")
@@ -190,7 +214,12 @@ def test_create_process(tmp_path: T.Any) -> None:
     assert unIO(P.getPid(ph)) == nothing
 
     echo = P.proc(python, ["-c", "print('with')"])._replace(std_out=P.CreatePipe())
-    assert unIO(P.withCreateProcess(echo, (i, o, e, ph) => hGetContents(fromJust(o)))).strip() == "with"
+    assert (
+        unIO(
+            P.withCreateProcess(echo, (i, o, e, ph) => hGetContents(fromJust(o)))
+        ).strip()
+        == "with"
+    )
 
 
 def test_spawn_and_terminate() -> None:
@@ -231,7 +260,9 @@ def test_io_programs(tmp_path: T.Any) -> None:
         found = yield D.findFile([root </> "dir"], F.takeFileName(path))
         return (size, found, F.takeBaseName(path))
 
-    assert unIO(program(str(tmp_path))) == (10, Just(str(tmp_path) </> "dir" </> "notes.txt"), "notes")
+    assert unIO(program(str(tmp_path))) == (
+        10, Just(str(tmp_path) </> "dir" </> "notes.txt"), "notes"
+    )
 
 
 # Data.Text:
@@ -242,9 +273,15 @@ def test_text_basics() -> None:
     assert Tx.uncons("abc") == Just(("a", "bc"))
     assert Tx.uncons("") == nothing
     assert Tx.unsnoc("abc") == Just(("ab", "c"))
-    assert (Tx.compareLength("abc", 2), Tx.compareLength("ab", 2), Tx.compareLength("", 2)) == (gt, eq, lt)
+    assert (
+        (Tx.compareLength("abc", 2), Tx.compareLength("ab", 2), Tx.compareLength("", 2))
+        == (gt, eq, lt)
+    )
     assert Tx.map(str.upper, "ab") == "AB"
-    assert Tx.intercalate("NI!", ["We", "seek", "the", "Holy", "Grail"]) == "WeNI!seekNI!theNI!HolyNI!Grail"
+    assert (
+        Tx.intercalate("NI!", ["We", "seek", "the", "Holy", "Grail"])
+        == "WeNI!seekNI!theNI!HolyNI!Grail"
+    )
     assert Tx.intersperse(".", "SHIELD") == "S.H.I.E.L.D"
     assert Tx.transpose(["abc", "de"]) == ["ad", "be", "c"]
     assert Tx.replace("ofo", "bar", "ofofo") == "barfo"
@@ -263,7 +300,12 @@ def test_text_basics() -> None:
     assert Tx.unfoldrN(3, n => Just((str(n), n + 1)), 0) == "012"
     assert Tx.zipWith(max, "ab", "ba") == "bb"
     assert Tx.count("aa", "aaaa") == 2
-    errs = [raised(partial) for partial in (() => Tx.head(""), () => Tx.index("a", 3), () => Tx.splitOn("", "a"))]
+    errs = [
+        raised(partial)
+        for partial in (
+            () => Tx.head(""), () => Tx.index("a", 3), () => Tx.splitOn("", "a")
+        )
+    ]
     assert all("Data.Text" in str(err) for err in errs), errs
 
 
@@ -274,7 +316,9 @@ def test_text_substrings() -> None:
     assert Tx.dropAround((.=="."), "..a.b..") == "a.b"
     assert Tx.breakOn("::", "a::b::c") == ("a", "::b::c")
     assert Tx.breakOnEnd("::", "a::b::c") == ("a::b::", "c")
-    assert Tx.breakOnAll("/", "a/b/c/") == [("a", "/b/c/"), ("a/b", "/c/"), ("a/b/c", "/")]
+    assert Tx.breakOnAll("/", "a/b/c/") == [
+        ("a", "/b/c/"), ("a/b", "/c/"), ("a/b/c", "/")
+    ]
     assert Tx.break_(str.isdigit, "ab12") == ("ab", "12")
     assert Tx.group("Mississippi") == ["M", "i", "ss", "i", "ss", "i", "pp", "i"]
     assert Tx.splitOn("aaa", "aaaXaaaXaaaXaaa") == ["", "X", "X", "X", ""]
@@ -314,4 +358,7 @@ def test_interrupted_waits():
     # (it's still running, unlike callProcess's)
     assert unIO(P.getProcessExitCode(ph)) == nothing
     unIO(P.terminateProcess(ph))
-    assert unIO(P.waitForProcess(ph)) `isinstance` ExitFailure and time.monotonic() - start < 20
+    assert (
+        unIO(P.waitForProcess(ph)) `isinstance` ExitFailure
+        and time.monotonic() - start < 20
+    )

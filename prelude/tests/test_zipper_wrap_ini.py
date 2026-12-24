@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf5f11049
+# __coconut_hash__ = 0xac4fed87
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_zipper_wrap_ini.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -125,177 +125,195 @@ from prelude.Test.QuickCheck import forAll  #23 (line in Coconut source)
 from prelude.Test.QuickCheck import listOf  #23 (line in Coconut source)
 from prelude.Test.QuickCheck import choose  #23 (line in Coconut source)
 from prelude.Test.QuickCheck import isSuccess  #23 (line in Coconut source)
-from prelude.Text.Wrap import FillIndent  #24 (line in Coconut source)
-from prelude.Text.Wrap import FillPrefix  #24 (line in Coconut source)
-from prelude.Text.Wrap import FillAll  #24 (line in Coconut source)
-from prelude.Text.Wrap import defaultWrapSettings  #24 (line in Coconut source)
-from prelude.Text.Wrap import wrapText  #24 (line in Coconut source)
-from prelude.Text.Wrap import wrapTextToLines  #24 (line in Coconut source)
+from prelude.Text.Wrap import FillIndent  #31 (line in Coconut source)
+from prelude.Text.Wrap import FillPrefix  #31 (line in Coconut source)
+from prelude.Text.Wrap import FillAll  #31 (line in Coconut source)
+from prelude.Text.Wrap import defaultWrapSettings  #31 (line in Coconut source)
+from prelude.Text.Wrap import wrapText  #31 (line in Coconut source)
+from prelude.Text.Wrap import wrapTextToLines  #31 (line in Coconut source)
 
 
 # data-clist:
 
 
-def test_circular_lists():  #32 (line in Coconut source)
-    xs = C.fromList([1, 2, 3, 4])  #33 (line in Coconut source)
-    assert (C.focus(xs), C.focus(C.rotR(xs)), C.focus(C.rotL(xs)), C.focus(C.empty)) == (  #34 (line in Coconut source)
-        Just(1), Just(2), Just(4), nothing)  #35 (line in Coconut source)
-    assert C.toList(C.rotN(-1, xs)) == [4, 1, 2, 3]  #37 (line in Coconut source)
-    assert (C.leftElements(xs), C.rightElements(xs)) == ([1, 4, 3, 2], [1, 2, 3, 4])  #38 (line in Coconut source)
-    assert list(_coconut_iter_getitem(C.toInfList(xs), _coconut.slice(None, 6))) == [1, 2, 3, 4, 1, 2]  #39 (line in Coconut source)
-    assert C.toList(C.insertR(9, xs)) == [9, 1, 2, 3, 4]  #40 (line in Coconut source)
-    assert C.toList(C.insertL(9, xs)) == [9, 2, 3, 4, 1]  #41 (line in Coconut source)
-    assert C.toList(C.removeR(xs)) == [2, 3, 4]  #42 (line in Coconut source)
-    assert C.toList(C.removeL(xs)) == [4, 2, 3]  #43 (line in Coconut source)
-    assert C.rotateTo(3, xs).__fmap__(C.toList) == Just([3, 4, 1, 2])  #44 (line in Coconut source)
-    assert C.rotateTo(5, xs) == nothing  #45 (line in Coconut source)
-    assert C.toList(C.filterR((lambda x: x % 2 == 0), xs)) == [2, 4]  #46 (line in Coconut source)
-    assert C.toList(C.filterL((lambda x: x % 2 == 0), xs)) == [4, 2]  #47 (line in Coconut source)
-    assert C.size(xs) == 4 and not C.isEmpty(xs)  #48 (line in Coconut source)
+def test_circular_lists():  #39 (line in Coconut source)
+    xs = C.fromList([1, 2, 3, 4])  #40 (line in Coconut source)
+    assert (C.focus(xs), C.focus(C.rotR(xs)), C.focus(C.rotL(xs)), C.focus(C.empty)) == (  #41 (line in Coconut source)
+        Just(1), Just(2), Just(4), nothing)  #42 (line in Coconut source)
+    assert C.toList(C.rotN(-1, xs)) == [4, 1, 2, 3]  #44 (line in Coconut source)
+    assert (C.leftElements(xs), C.rightElements(xs)) == ([1, 4, 3, 2], [1, 2, 3, 4])  #45 (line in Coconut source)
+    assert list(_coconut_iter_getitem(C.toInfList(xs), _coconut.slice(None, 6))) == [1, 2, 3, 4, 1, 2]  #46 (line in Coconut source)
+    assert C.toList(C.insertR(9, xs)) == [9, 1, 2, 3, 4]  #47 (line in Coconut source)
+    assert C.toList(C.insertL(9, xs)) == [9, 2, 3, 4, 1]  #48 (line in Coconut source)
+    assert C.toList(C.removeR(xs)) == [2, 3, 4]  #49 (line in Coconut source)
+    assert C.toList(C.removeL(xs)) == [4, 2, 3]  #50 (line in Coconut source)
+    assert C.rotateTo(3, xs).__fmap__(C.toList) == Just([3, 4, 1, 2])  #51 (line in Coconut source)
+    assert C.rotateTo(5, xs) == nothing  #52 (line in Coconut source)
+    assert C.toList(C.filterR((lambda x: x % 2 == 0), xs)) == [2, 4]  #53 (line in Coconut source)
+    assert C.toList(C.filterL((lambda x: x % 2 == 0), xs)) == [4, 2]  #54 (line in Coconut source)
+    assert C.size(xs) == 4 and not C.isEmpty(xs)  #55 (line in Coconut source)
 
 
 
-def test_circular_lists_are_equal_after_rotating():  #51 (line in Coconut source)
-    assert C.fromList([1, 2, 3]) == C.fromList([3, 1, 2])  #52 (line in Coconut source)
-    assert C.fromList([1, 2, 3]) != C.fromList([3, 2, 1])  #53 (line in Coconut source)
+def test_circular_lists_are_equal_after_rotating():  #58 (line in Coconut source)
+    assert C.fromList([1, 2, 3]) == C.fromList([3, 1, 2])  #59 (line in Coconut source)
+    assert C.fromList([1, 2, 3]) != C.fromList([3, 2, 1])  #60 (line in Coconut source)
 
 
 
-def test_circular_lists_are_functors():  #56 (line in Coconut source)
-    assert C.toList(fmap((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), C.fromList([1, 2]))) == [2, 4]  #57 (line in Coconut source)
-    assert C.focus(C.fromList([1, 2]).__fmap__(str)) == Just("1")  #58 (line in Coconut source)
+def test_circular_lists_are_functors():  #63 (line in Coconut source)
+    assert C.toList(fmap((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), C.fromList([1, 2]))) == [2, 4]  #64 (line in Coconut source)
+    assert C.focus(C.fromList([1, 2]).__fmap__(str)) == Just("1")  #65 (line in Coconut source)
 
 
 # IMap (from brick):
 
 
 
-def test_imap():  #64 (line in Coconut source)
-    m = M.insert(10, Run(5, "b"), M.singleton(0, Run(20, "a")))  #65 (line in Coconut source)
-    assert M.unsafeToAscList(m) == [(0, Run(10, "a")), (10, Run(5, "b")), (15, Run(5, "a"))]  #66 (line in Coconut source)
-    assert [M.lookup(k, m) for k in (-1, 0, 9, 10, 14, 15, 19, 20)] == [  #67 (line in Coconut source)
-        nothing, Just("a"), Just("a"), Just("b"), Just("b"), Just("a"), Just("a"), nothing]  #68 (line in Coconut source)
-    assert M.unsafeToAscList(M.delete(5, Run(10, ()), m)) == [(0, Run(5, "a")), (15, Run(5, "a"))]  #70 (line in Coconut source)
-    assert M.unsafeToAscList(M.restrict(8, Run(4, ()), m)) == [(8, Run(2, "a")), (10, Run(2, "b"))]  #71 (line in Coconut source)
-    assert M.unsafeToAscList(M.addToKeys(3, M.singleton(1, Run(2, "x")))) == [(4, Run(2, "x")),]  #72 (line in Coconut source)
-    low, high = M.splitLE(11, m)  #73 (line in Coconut source)
-    assert M.unsafeToAscList(low) == [(0, Run(10, "a")), (10, Run(2, "b"))]  #74 (line in Coconut source)
-    assert M.unsafeToAscList(high) == [(12, Run(3, "b")), (15, Run(5, "a"))]  #75 (line in Coconut source)
+def test_imap():  #71 (line in Coconut source)
+    m = M.insert(10, Run(5, "b"), M.singleton(0, Run(20, "a")))  #72 (line in Coconut source)
+    assert M.unsafeToAscList(m) == [  #73 (line in Coconut source)
+        (0, Run(10, "a")), (10, Run(5, "b")), (15, Run(5, "a"))]  #74 (line in Coconut source)
+    assert [M.lookup(k, m) for k in (-1, 0, 9, 10, 14, 15, 19, 20)] == [  #76 (line in Coconut source)
+        nothing,  #77 (line in Coconut source)
+        Just("a"),  #78 (line in Coconut source)
+        Just("a"),  #79 (line in Coconut source)
+        Just("b"),  #80 (line in Coconut source)
+        Just("b"),  #81 (line in Coconut source)
+        Just("a"),  #82 (line in Coconut source)
+        Just("a"),  #83 (line in Coconut source)
+        nothing]  #84 (line in Coconut source)
+    assert M.unsafeToAscList(M.delete(5, Run(10, ()), m)) == [  #86 (line in Coconut source)
+        (0, Run(5, "a")), (15, Run(5, "a"))]  #87 (line in Coconut source)
+    assert M.unsafeToAscList(M.restrict(8, Run(4, ()), m)) == [  #89 (line in Coconut source)
+        (8, Run(2, "a")), (10, Run(2, "b"))]  #90 (line in Coconut source)
+    assert M.unsafeToAscList(M.addToKeys(3, M.singleton(1, Run(2, "x")))) == [  #92 (line in Coconut source)
+        (4, Run(2, "x")),]  #93 (line in Coconut source)
+    low, high = M.splitLE(11, m)  #95 (line in Coconut source)
+    assert M.unsafeToAscList(low) == [(0, Run(10, "a")), (10, Run(2, "b"))]  #96 (line in Coconut source)
+    assert M.unsafeToAscList(high) == [(12, Run(3, "b")), (15, Run(5, "a"))]  #97 (line in Coconut source)
 
 
 
-def _spread(m: M.IMap[int]) -> dict[int, int]:  #78 (line in Coconut source)
-    return {n: run.val for k, run in M.unsafeToAscList(m) for n in range(k, k + run.len)}  #79 (line in Coconut source)
+def _spread(m: M.IMap[int]) -> dict[int, int]:  #100 (line in Coconut source)
+    return {n: run.val for k, run in M.unsafeToAscList(m) for n in range(k, k + run.len)}  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_spread)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_spread)  #100 (line in Coconut source)
 
 
-@do  #83 (line in Coconut source)
-async def _run() -> Gen[(_coconut.typing.Tuple[int, int, int])]:  #84 (line in Coconut source)
-    return pure((await choose((0, 20)), await choose((1, 8)), await choose((0, 3))))  #85 (line in Coconut source)
+@do  #105 (line in Coconut source)
+async def _run() -> Gen[(_coconut.typing.Tuple[int, int, int])]:  #106 (line in Coconut source)
+    return pure((await choose((0, 20)), await choose((1, 8)), await choose((0, 3))))  #107 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #105 (line in Coconut source)
 
 
-_runs = listOf(_run())  #88 (line in Coconut source)
+_runs = listOf(_run())  #110 (line in Coconut source)
 
 
-def test_imap_is_like_a_map():  #91 (line in Coconut source)
-    def same(xs: T.Any, ys: T.Any) -> bool:  #92 (line in Coconut source)
-        as_map = lambda items: {n: v for k, w, v in items for n in range(k, k + w)}  #93 (line in Coconut source)
-        as_imap = lambda items: M.fromList(((k, Run(w, v)) for k, w, v in items))  #94 (line in Coconut source)
-        a, b = as_map(xs), as_map(ys)  #95 (line in Coconut source)
-        together = M.intersectionWith(lambda x, y: x * 10 + y, as_imap(xs), as_imap(ys))  #96 (line in Coconut source)
-        return _spread(as_imap(xs)) == a and _spread(together) == {  #97 (line in Coconut source)
-            k: a[k] * 10 + b[k] for k in a.keys() & b.keys()}  #98 (line in Coconut source)
+def test_imap_is_like_a_map():  #113 (line in Coconut source)
+    def same(xs: T.Any, ys: T.Any) -> bool:  #114 (line in Coconut source)
+        as_map = lambda items: {n: v for k, w, v in items for n in range(k, k + w)}  #115 (line in Coconut source)
+        as_imap = lambda items: M.fromList(((k, Run(w, v)) for k, w, v in items))  #116 (line in Coconut source)
+        a, b = as_map(xs), as_map(ys)  #117 (line in Coconut source)
+        together = M.intersectionWith(lambda x, y: x * 10 + y, as_imap(xs), as_imap(ys))  #118 (line in Coconut source)
+        return _spread(as_imap(xs)) == a and _spread(together) == {  #119 (line in Coconut source)
+            k: a[k] * 10 + b[k] for k in a.keys() & b.keys()}  #120 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(same, None, lambda: {"T": lambda: T, "bool": lambda: bool})  #92 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(same, None, lambda: {"T": lambda: T, "bool": lambda: bool})  #114 (line in Coconut source)
 
 
-    assert isSuccess(unIO(quickCheckResult(forAll(_runs, lambda xs: forAll(_runs, lambda ys: same(xs, ys))))))  #101 (line in Coconut source)
+    assert isSuccess(  #123 (line in Coconut source)
+        unIO(quickCheckResult(forAll(_runs, lambda xs: forAll(_runs, lambda ys: same(xs, ys))))))  #124 (line in Coconut source)
 
 
 # text-zipper:
 
 
 
-def test_zipper_moves():  #107 (line in Coconut source)
-    end = Z.textZipper(["abc", "", "def"], nothing)  #108 (line in Coconut source)
-    assert Z.cursorPosition(end) == (2, 3)  #109 (line in Coconut source)
-    z = Z.gotoBOF(end)  #110 (line in Coconut source)
-    right = Z.moveRight  #111 (line in Coconut source)
-    assert Z.cursorPosition(z) == (0, 0)  #112 (line in Coconut source)
-    assert ((Z.cursorPosition)((right)((right)((right)((right)(z)))))) == (1, 0)  #113 (line in Coconut source)
-    assert ((Z.cursorPosition)((Z.moveDown)((Z.moveDown)((Z.gotoEOL)(z))))) == (2, 0)  #114 (line in Coconut source)
-    assert ((Z.cursorPosition)((Z.gotoEOF)(z))) == (2, 3)  #115 (line in Coconut source)
-    assert ((Z.currentChar)((Z.moveLeft)((Z.gotoEOF)(z)))) == Just("f")  #116 (line in Coconut source)
-    assert ((Z.previousChar)((Z.gotoBOL)((Z.gotoEOF)(z)))) == nothing  #117 (line in Coconut source)
-    assert ((Z.cursorPosition)((Z.moveCursor)((0, 9), z))) == (0, 0)  #118 (line in Coconut source)
-    assert ((Z.cursorPosition)((Z.moveCursorClosest)((9, 9), z))) == (2, 3)  #119 (line in Coconut source)
-    assert Z.lineLengths(z) == [3, 0, 3]  #120 (line in Coconut source)
+def test_zipper_moves():  #131 (line in Coconut source)
+    end = Z.textZipper(["abc", "", "def"], nothing)  #132 (line in Coconut source)
+    assert Z.cursorPosition(end) == (2, 3)  #133 (line in Coconut source)
+    z = Z.gotoBOF(end)  #134 (line in Coconut source)
+    right = Z.moveRight  #135 (line in Coconut source)
+    assert Z.cursorPosition(z) == (0, 0)  #136 (line in Coconut source)
+    assert ((Z.cursorPosition)((right)((right)((right)((right)(z)))))) == (1, 0)  #137 (line in Coconut source)
+    assert ((Z.cursorPosition)((Z.moveDown)((Z.moveDown)((Z.gotoEOL)(z))))) == (2, 0)  #138 (line in Coconut source)
+    assert ((Z.cursorPosition)((Z.gotoEOF)(z))) == (2, 3)  #139 (line in Coconut source)
+    assert ((Z.currentChar)((Z.moveLeft)((Z.gotoEOF)(z)))) == Just("f")  #140 (line in Coconut source)
+    assert ((Z.previousChar)((Z.gotoBOL)((Z.gotoEOF)(z)))) == nothing  #141 (line in Coconut source)
+    assert ((Z.cursorPosition)((Z.moveCursor)((0, 9), z))) == (0, 0)  #142 (line in Coconut source)
+    assert ((Z.cursorPosition)((Z.moveCursorClosest)((9, 9), z))) == (2, 3)  #143 (line in Coconut source)
+    assert Z.lineLengths(z) == [3, 0, 3]  #144 (line in Coconut source)
 
 
 
-def test_zipper_edits():  #123 (line in Coconut source)
-    z = (Z.gotoEOL)(Z.textZipper(["hello world",], nothing))  #124 (line in Coconut source)
-    assert ((Z.getText)((Z.insertChar)("!", z))) == ["hello world!",]  #125 (line in Coconut source)
-    assert ((Z.getText)((Z.insertChar)("\x07", z))) == ["hello world",]  #126 (line in Coconut source)
-    assert ((Z.getText)((Z.insertMany)("\nmore\ntext", z))) == ["hello world", "more", "text"]  #127 (line in Coconut source)
-    assert ((Z.getText)((Z.deletePrevChar)(z))) == ["hello worl",]  #128 (line in Coconut source)
-    assert ((Z.getText)((Z.killToEOL)((Z.moveCursor)((0, 5), z)))) == ["hello",]  #129 (line in Coconut source)
-    assert ((Z.getText)((Z.killToBOL)((Z.moveCursor)((0, 6), z)))) == ["world",]  #130 (line in Coconut source)
-    split = (  #131 (line in Coconut source)
-        (Z.breakLine)(  #134 (line in Coconut source)
-        (Z.moveCursor)((0, 5), z)))  #133 (line in Coconut source)
-    assert Z.getText(split) == ["hello", " world"]  #136 (line in Coconut source)
-    assert ((Z.getText)((Z.deletePrevChar)(split))) == ["hello world",]  #137 (line in Coconut source)
-    assert ((Z.getText)((Z.deleteChar)((Z.gotoEOL)((Z.moveUp)(split))))) == ["hello world",]  #138 (line in Coconut source)
-    assert ((Z.getText)((Z.transposeChars)(z))) == ["hello wordl",]  #139 (line in Coconut source)
-    assert ((Z.getText)((Z.clearZipper)(z))) == ["",]  #140 (line in Coconut source)
+def test_zipper_edits():  #147 (line in Coconut source)
+    z = (Z.gotoEOL)(Z.textZipper(["hello world",], nothing))  #148 (line in Coconut source)
+    assert ((Z.getText)((Z.insertChar)("!", z))) == ["hello world!",]  #149 (line in Coconut source)
+    assert ((Z.getText)((Z.insertChar)("\x07", z))) == ["hello world",]  #150 (line in Coconut source)
+    assert ((Z.getText)((Z.insertMany)("\nmore\ntext", z))) == [  #151 (line in Coconut source)
+        "hello world", "more", "text"]  #152 (line in Coconut source)
+    assert ((Z.getText)((Z.deletePrevChar)(z))) == ["hello worl",]  #154 (line in Coconut source)
+    assert ((Z.getText)((Z.killToEOL)((Z.moveCursor)((0, 5), z)))) == ["hello",]  #155 (line in Coconut source)
+    assert ((Z.getText)((Z.killToBOL)((Z.moveCursor)((0, 6), z)))) == ["world",]  #156 (line in Coconut source)
+    split = (  #157 (line in Coconut source)
+        (Z.breakLine)(  #160 (line in Coconut source)
+        (Z.moveCursor)((0, 5), z)))  #159 (line in Coconut source)
+    assert Z.getText(split) == ["hello", " world"]  #162 (line in Coconut source)
+    assert ((Z.getText)((Z.deletePrevChar)(split))) == ["hello world",]  #163 (line in Coconut source)
+    assert ((Z.getText)((Z.deleteChar)((Z.gotoEOL)((Z.moveUp)(split))))) == [  #164 (line in Coconut source)
+        "hello world",]  #165 (line in Coconut source)
+    assert ((Z.getText)((Z.transposeChars)(z))) == ["hello wordl",]  #167 (line in Coconut source)
+    assert ((Z.getText)((Z.clearZipper)(z))) == ["",]  #168 (line in Coconut source)
 
 
 
-def test_zipper_has_a_limit():  #143 (line in Coconut source)
-    z = (Z.gotoEOF)(Z.textZipper(["a", "b"], Just(2)))  #144 (line in Coconut source)
-    assert ((Z.getText)((Z.breakLine)(z))) == ["a", "b"]  #145 (line in Coconut source)
-    assert Z.getLineLimit(z) == Just(2)  #146 (line in Coconut source)
+def test_zipper_has_a_limit():  #171 (line in Coconut source)
+    z = (Z.gotoEOF)(Z.textZipper(["a", "b"], Just(2)))  #172 (line in Coconut source)
+    assert ((Z.getText)((Z.breakLine)(z))) == ["a", "b"]  #173 (line in Coconut source)
+    assert Z.getLineLimit(z) == Just(2)  #174 (line in Coconut source)
 
 
 
-def test_zipper_words():  #149 (line in Coconut source)
-    z = (Z.gotoBOF)(Z.textZipper(["foo bar  baz",], nothing))  #150 (line in Coconut source)
-    assert ((Z.cursorPosition)((moveWordRight)(z))) == (0, 3)  #151 (line in Coconut source)
-    assert ((Z.cursorPosition)((moveWordRight)((moveWordRight)(z)))) == (0, 7)  #152 (line in Coconut source)
-    assert ((Z.cursorPosition)((moveWordLeft)((Z.gotoEOL)(z)))) == (0, 9)  #153 (line in Coconut source)
-    assert ((Z.getText)((deletePrevWord)((Z.gotoEOL)(z)))) == ["foo bar  ",]  #154 (line in Coconut source)
-    assert ((Z.getText)((deleteWord)(z))) == [" bar  baz",]  #155 (line in Coconut source)
+def test_zipper_words():  #177 (line in Coconut source)
+    z = (Z.gotoBOF)(Z.textZipper(["foo bar  baz",], nothing))  #178 (line in Coconut source)
+    assert ((Z.cursorPosition)((moveWordRight)(z))) == (0, 3)  #179 (line in Coconut source)
+    assert ((Z.cursorPosition)((moveWordRight)((moveWordRight)(z)))) == (0, 7)  #180 (line in Coconut source)
+    assert ((Z.cursorPosition)((moveWordLeft)((Z.gotoEOL)(z)))) == (0, 9)  #181 (line in Coconut source)
+    assert ((Z.getText)((deletePrevWord)((Z.gotoEOL)(z)))) == ["foo bar  ",]  #182 (line in Coconut source)
+    assert ((Z.getText)((deleteWord)(z))) == [" bar  baz",]  #183 (line in Coconut source)
 
 
 # word-wrap (from its documentation and tests):
 
 
 
-def test_wrap():  #161 (line in Coconut source)
-    d = defaultWrapSettings  #162 (line in Coconut source)
-    assert wrapTextToLines(d, 7, "Hello, World!") == ["Hello,", "World!"]  #163 (line in Coconut source)
-    assert wrapTextToLines(d, 5, "a b c d e") == ["a b c", "d e"]  #164 (line in Coconut source)
-    assert wrapTextToLines(d, 5, "one\n\ntwo three") == ["one", "", "two", "three"]  #165 (line in Coconut source)
-    assert wrapTextToLines(d, 3, "abcdef gh") == ["abcdef", "gh"]  #166 (line in Coconut source)
-    assert wrapTextToLines(d._replace(breakLongWords=True), 3, "abcdefgh ij") == ["abc", "def", "gh", "ij"]  #167 (line in Coconut source)
-    assert wrapText(d._replace(preserveIndentation=True), 10, "  foo bar baz") == "  foo bar\n  baz"  #168 (line in Coconut source)
-    assert wrapTextToLines(d, 0, "a b") == ["a", "b"]  #169 (line in Coconut source)
+def test_wrap():  #189 (line in Coconut source)
+    d = defaultWrapSettings  #190 (line in Coconut source)
+    assert wrapTextToLines(d, 7, "Hello, World!") == ["Hello,", "World!"]  #191 (line in Coconut source)
+    assert wrapTextToLines(d, 5, "a b c d e") == ["a b c", "d e"]  #192 (line in Coconut source)
+    assert wrapTextToLines(d, 5, "one\n\ntwo three") == ["one", "", "two", "three"]  #193 (line in Coconut source)
+    assert wrapTextToLines(d, 3, "abcdef gh") == ["abcdef", "gh"]  #194 (line in Coconut source)
+    assert wrapTextToLines(d._replace(breakLongWords=True), 3, "abcdefgh ij") == [  #195 (line in Coconut source)
+        "abc", "def", "gh", "ij"]  #196 (line in Coconut source)
+    assert (  #198 (line in Coconut source)
+        wrapText(d._replace(preserveIndentation=True), 10, "  foo bar baz")  #199 (line in Coconut source)
+        == "  foo bar\n  baz")  #200 (line in Coconut source)
+    assert wrapTextToLines(d, 0, "a b") == ["a", "b"]  #202 (line in Coconut source)
 
 
 
-def test_wrap_fills():  #172 (line in Coconut source)
-    d = defaultWrapSettings  #173 (line in Coconut source)
-    assert wrapTextToLines(d._replace(fillStrategy=FillIndent(2)), 7, "foo bar baz") == ["foo bar", "  baz"]  #174 (line in Coconut source)
-    assert wrapTextToLines(  #175 (line in Coconut source)
-        d._replace(fillStrategy=FillPrefix("> "), fillScope=FillAll()), 7, "foo bar baz"  #176 (line in Coconut source)
-        ) == ["> foo", "> bar", "> baz"]  #177 (line in Coconut source)
+def test_wrap_fills():  #205 (line in Coconut source)
+    d = defaultWrapSettings  #206 (line in Coconut source)
+    assert wrapTextToLines(d._replace(fillStrategy=FillIndent(2)), 7, "foo bar baz") == [  #207 (line in Coconut source)
+        "foo bar", "  baz"]  #208 (line in Coconut source)
+    assert wrapTextToLines(  #210 (line in Coconut source)
+        d._replace(fillStrategy=FillPrefix("> "), fillScope=FillAll()), 7, "foo bar baz"  #211 (line in Coconut source)
+        ) == ["> foo", "> bar", "> baz"]  #212 (line in Coconut source)
 
 
 # config-ini:
@@ -314,114 +332,122 @@ user = terry
 name=x
 [User]
 name = y
-"""  #195 (line in Coconut source)
+"""  #230 (line in Coconut source)
 
 
-@do  #198 (line in Coconut source)
-async def _network() -> SectionParser[(_coconut.typing.Tuple[str, int])]:  #199 (line in Coconut source)
-    host = await I.field("host")  #200 (line in Coconut source)
-    port = await I.fieldDefOf("port", I.number(int), 80)  #201 (line in Coconut source)
-    return pure((host, port))  #202 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_network)  #198 (line in Coconut source)
-
-
-@do  #205 (line in Coconut source)
-async def _config() -> IniParser[T.Any]:  #206 (line in Coconut source)
-    network = await I.section("network", _network())  #207 (line in Coconut source)
-    local = await I.sectionMb("LOCAL", I.fieldMb("user"))  #208 (line in Coconut source)
-    other = await I.sectionMb("other", I.field("x"))  #209 (line in Coconut source)
-    names = await I.sections("USER", I.field("Name"))  #210 (line in Coconut source)
-    return pure((network, local, other, names))  #211 (line in Coconut source)
+@do  #233 (line in Coconut source)
+async def _network() -> SectionParser[(_coconut.typing.Tuple[str, int])]:  #234 (line in Coconut source)
+    host = await I.field("host")  #235 (line in Coconut source)
+    port = await I.fieldDefOf("port", I.number(int), 80)  #236 (line in Coconut source)
+    return pure((host, port))  #237 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_config)  #205 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_network)  #233 (line in Coconut source)
 
 
-def test_ini():  #214 (line in Coconut source)
-    assert I.parseIniFile(_FILE, _config()) == Right((  #215 (line in Coconut source)
-        ("example.com", 7878), Just(Just("terry")), nothing, ["x", "y"]))  #216 (line in Coconut source)
-
-
-
-def test_ini_errors():  #220 (line in Coconut source)
-    read = lambda text, wanted: I.parseIniFile(text, I.section("S", wanted))  #221 (line in Coconut source)
-    assert read("[S]\nx = 1\n", I.field("y")) == Left('Missing field "y" in section "S"')  #222 (line in Coconut source)
-    assert read("[T]\n", I.field("y")) == Left('No top-level section named "S"')  #223 (line in Coconut source)
-    assert (isinstance)(read("[S]\n\nx = one\n", I.fieldOf("x", I.number(int))).__bind__(const(Right(0))), Left)  #224 (line in Coconut source)
-    assert (isinstance)(read("[S\n", I.field("x")), Left)  #225 (line in Coconut source)
+@do  #240 (line in Coconut source)
+async def _config() -> IniParser[T.Any]:  #241 (line in Coconut source)
+    network = await I.section("network", _network())  #242 (line in Coconut source)
+    local = await I.sectionMb("LOCAL", I.fieldMb("user"))  #243 (line in Coconut source)
+    other = await I.sectionMb("other", I.field("x"))  #244 (line in Coconut source)
+    names = await I.sections("USER", I.field("Name"))  #245 (line in Coconut source)
+    return pure((network, local, other, names))  #246 (line in Coconut source)
 
 
 
-def test_ini_values():  #228 (line in Coconut source)
-    s = "[s]\nyes = T\nno = n\nlist = a, b ,c\nwhat = maybe\nf = 1.5\n"  #229 (line in Coconut source)
-    read = lambda wanted: I.parseIniFile(s, I.section("s", wanted))  #230 (line in Coconut source)
-    assert read(I.fieldFlag("yes")) == Right(True)  #231 (line in Coconut source)
-    assert read(I.fieldFlagDef("no", True)) == Right(False)  #232 (line in Coconut source)
-    assert read(I.fieldFlagDef("absent", True)) == Right(True)  #233 (line in Coconut source)
-    assert (isinstance)(read(I.fieldFlag("what")), Left)  #234 (line in Coconut source)
-    assert read(I.fieldOf("f", I.number(float))) == Right(1.5)  #235 (line in Coconut source)
-    assert read(I.fieldOf("list", _coconut_partial(I.listWithSeparator, ",", I.string))) == Right(["a", "b", "c"])  #236 (line in Coconut source)
-    assert read(alt(I.field("absent"), I.field("yes"))) == Right("T")  #237 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_config)  #240 (line in Coconut source)
+
+
+def test_ini():  #249 (line in Coconut source)
+    assert I.parseIniFile(_FILE, _config()) == Right((  #250 (line in Coconut source)
+        ("example.com", 7878), Just(Just("terry")), nothing, ["x", "y"]))  #251 (line in Coconut source)
 
 
 
-def test_raw_ini():  #240 (line in Coconut source)
-    raw = parseRawIni(_FILE)  #241 (line in Coconut source)
-    assert raw.__fmap__(printRawIni) == Right(_FILE)  #242 (line in Coconut source)
-    assert raw.__fmap__(_coconut_partial(lookupInSection, "local", "USER")) == Right([" terry",])  #243 (line in Coconut source)
+def test_ini_errors():  #255 (line in Coconut source)
+    read = lambda text, wanted: I.parseIniFile(text, I.section("S", wanted))  #256 (line in Coconut source)
+    assert read("[S]\nx = 1\n", I.field("y")) == Left('Missing field "y" in section "S"')  #257 (line in Coconut source)
+    assert read("[T]\n", I.field("y")) == Left('No top-level section named "S"')  #258 (line in Coconut source)
+    assert (  #259 (line in Coconut source)
+        (isinstance)(  #261 (line in Coconut source)
+        read("[S]\n\nx = one\n", I.fieldOf("x", I.number(int))).__bind__(const(Right(0))),  #260 (line in Coconut source)
+        Left))  #261 (line in Coconut source)
+    assert (isinstance)(read("[S\n", I.field("x")), Left)  #263 (line in Coconut source)
 
 
 
-class _Config(_coconut.typing.NamedTuple("_Config", [("host", 'str'), ("port", 'int'), ("user", 'Maybe[str]')])):  #246 (line in Coconut source)
-    __slots__ = ()  #246 (line in Coconut source)
-    _coconut_is_data = True  #246 (line in Coconut source)
-    __match_args__ = ('host', 'port', 'user')  #246 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #246 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #246 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #246 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #246 (line in Coconut source)
-    def __eq__(self, other):  #246 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #246 (line in Coconut source)
-    def __hash__(self):  #246 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #246 (line in Coconut source)
-    if not TYPE_CHECKING:  #246 (line in Coconut source)
-        host: str  #246 (line in Coconut source)
-        port: int  #246 (line in Coconut source)
-        user: Maybe[str]  #246 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #246 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #246 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #246 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #246 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #246 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (host, port, user,) = _coconut.data_field_getters(3)  #246 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #246 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('host', 'port', 'user'))  #246 (line in Coconut source)
-
-_spec = B.ini(_Config("localhost", 8080, nothing), [  #248 (line in Coconut source)
-    B.section("NETWORK", [(_coconut_op_U3c_U2e_U3d_U3e)(  #249 (line in Coconut source)
-        field("host"), B.field("host", B.string)), (_coconut_op_U3c_U2e_U3d_U3e)(  #250 (line in Coconut source)
-        field("port"), B.optional(B.field("port", B.number(int))))]),  #251 (line in Coconut source)
-    B.allOptional(B.section("LOCAL", [(_coconut_op_U3c_U2e_U3d_U3f_U3e)(field("user"), B.field("user", B.text)),]))])  #253 (line in Coconut source)
-
-
-def test_ini_both_ways():  #257 (line in Coconut source)
-    assert B.serializeIni(_spec) == "[NETWORK]\nhost = localhost\nport = 8080\n[LOCAL]\n# user = \n"  #258 (line in Coconut source)
-    read = B.parseIni("[network]\n# the host\nhost = example.com\n", _spec)  #259 (line in Coconut source)
-    assert read.__fmap__(B.getIniValue) == Right(_Config("example.com", 8080, nothing))  #260 (line in Coconut source)
-    assert (isinstance)(B.parseIni("[network]\nport = 1\n", _spec), Left)  #261 (line in Coconut source)
+def test_ini_values():  #266 (line in Coconut source)
+    s = "[s]\nyes = T\nno = n\nlist = a, b ,c\nwhat = maybe\nf = 1.5\n"  #267 (line in Coconut source)
+    read = lambda wanted: I.parseIniFile(s, I.section("s", wanted))  #268 (line in Coconut source)
+    assert read(I.fieldFlag("yes")) == Right(True)  #269 (line in Coconut source)
+    assert read(I.fieldFlagDef("no", True)) == Right(False)  #270 (line in Coconut source)
+    assert read(I.fieldFlagDef("absent", True)) == Right(True)  #271 (line in Coconut source)
+    assert (isinstance)(read(I.fieldFlag("what")), Left)  #272 (line in Coconut source)
+    assert read(I.fieldOf("f", I.number(float))) == Right(1.5)  #273 (line in Coconut source)
+    assert read(I.fieldOf("list", _coconut_partial(I.listWithSeparator, ",", I.string))) == Right(  #274 (line in Coconut source)
+        ["a", "b", "c"])  #275 (line in Coconut source)
+    assert read(alt(I.field("absent"), I.field("yes"))) == Right("T")  #277 (line in Coconut source)
 
 
 
-def test_ini_updates_keep_the_rest():  #264 (line in Coconut source)
-    text = "[NETWORK]\n# the host\nhost: example.com\nport = 1\n\n[LOCAL]\nuser=me\n"  #265 (line in Coconut source)
-    file = (either)(error, ident, B.parseIni(text, _spec))  #266 (line in Coconut source)
-    assert B.serializeIni(file) == text  #267 (line in Coconut source)
-    updated = B.updateIni(_Config("example.org", 1, Just("you")), file)  #268 (line in Coconut source)
-    assert B.serializeIni(updated) == "[NETWORK]\n# the host\nhost: example.org\nport = 1\n\n[LOCAL]\nuser= you\n"  #269 (line in Coconut source)
-    assert B.getIniValue(updated) == _Config("example.org", 1, Just("you"))  #270 (line in Coconut source)
-    gone = B.updateIni(_Config("example.org", 1, nothing), file)  #271 (line in Coconut source)
-    assert "user" not in B.serializeIni(gone)  #272 (line in Coconut source)
+def test_raw_ini():  #280 (line in Coconut source)
+    raw = parseRawIni(_FILE)  #281 (line in Coconut source)
+    assert raw.__fmap__(printRawIni) == Right(_FILE)  #282 (line in Coconut source)
+    assert raw.__fmap__(_coconut_partial(lookupInSection, "local", "USER")) == Right([" terry",])  #283 (line in Coconut source)
+
+
+
+class _Config(_coconut.typing.NamedTuple("_Config", [("host", 'str'), ("port", 'int'), ("user", 'Maybe[str]')])):  #286 (line in Coconut source)
+    __slots__ = ()  #286 (line in Coconut source)
+    _coconut_is_data = True  #286 (line in Coconut source)
+    __match_args__ = ('host', 'port', 'user')  #286 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #286 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #286 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #286 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #286 (line in Coconut source)
+    def __eq__(self, other):  #286 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #286 (line in Coconut source)
+    def __hash__(self):  #286 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #286 (line in Coconut source)
+    if not TYPE_CHECKING:  #286 (line in Coconut source)
+        host: str  #286 (line in Coconut source)
+        port: int  #286 (line in Coconut source)
+        user: Maybe[str]  #286 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #286 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #286 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #286 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #286 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #286 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (host, port, user,) = _coconut.data_field_getters(3)  #286 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #286 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('host', 'port', 'user'))  #286 (line in Coconut source)
+
+_spec = B.ini(_Config("localhost", 8080, nothing), [  #288 (line in Coconut source)
+    B.section("NETWORK", [(_coconut_op_U3c_U2e_U3d_U3e)(  #289 (line in Coconut source)
+        field("host"), B.field("host", B.string)), (_coconut_op_U3c_U2e_U3d_U3e)(  #290 (line in Coconut source)
+        field("port"), B.optional(B.field("port", B.number(int))))]),  #291 (line in Coconut source)
+    B.allOptional(B.section("LOCAL", [(_coconut_op_U3c_U2e_U3d_U3f_U3e)(field("user"), B.field("user", B.text)),]))])  #293 (line in Coconut source)
+
+
+def test_ini_both_ways():  #297 (line in Coconut source)
+    assert (  #298 (line in Coconut source)
+        B.serializeIni(_spec)  #299 (line in Coconut source)
+        == "[NETWORK]\nhost = localhost\nport = 8080\n[LOCAL]\n# user = \n")  #300 (line in Coconut source)
+    read = B.parseIni("[network]\n# the host\nhost = example.com\n", _spec)  #302 (line in Coconut source)
+    assert read.__fmap__(B.getIniValue) == Right(_Config("example.com", 8080, nothing))  #303 (line in Coconut source)
+    assert (isinstance)(B.parseIni("[network]\nport = 1\n", _spec), Left)  #304 (line in Coconut source)
+
+
+
+def test_ini_updates_keep_the_rest():  #307 (line in Coconut source)
+    text = "[NETWORK]\n# the host\nhost: example.com\nport = 1\n\n[LOCAL]\nuser=me\n"  #308 (line in Coconut source)
+    file = (either)(error, ident, B.parseIni(text, _spec))  #309 (line in Coconut source)
+    assert B.serializeIni(file) == text  #310 (line in Coconut source)
+    updated = B.updateIni(_Config("example.org", 1, Just("you")), file)  #311 (line in Coconut source)
+    assert (  #312 (line in Coconut source)
+        B.serializeIni(updated)  #313 (line in Coconut source)
+        == "[NETWORK]\n# the host\nhost: example.org\nport = 1\n\n[LOCAL]\nuser= you\n")  #314 (line in Coconut source)
+    assert B.getIniValue(updated) == _Config("example.org", 1, Just("you"))  #316 (line in Coconut source)
+    gone = B.updateIni(_Config("example.org", 1, nothing), file)  #317 (line in Coconut source)
+    assert "user" not in B.serializeIni(gone)  #318 (line in Coconut source)

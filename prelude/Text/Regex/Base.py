@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5c652cf5
+# __coconut_hash__ = 0x668524b5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/Regex/Base.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -292,7 +292,10 @@ def matchOnceText(regex: RegexLike, source: T.Any) -> Maybe[(_coconut.typing.Tup
         if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list)) and (not _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.str_like_types)) or not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #106 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [(start, end), *_] as spans =\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #106 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #106 (line in Coconut source)
-            return _coconut_tail_call_of(Just)((before(start, source), _texts(source, _match_array(spans)), after(end, source)))  #107 (line in Coconut source)
+            return _coconut_tail_call_of(Just)((  #107 (line in Coconut source)
+                    before(start, source),  #109 (line in Coconut source)
+                    _texts(source, _match_array(spans)),  #110 (line in Coconut source)
+                    after(end, source)))  #111 (line in Coconut source)
 
 
 # Extract:
@@ -303,418 +306,421 @@ def matchOnceText(regex: RegexLike, source: T.Any) -> Maybe[(_coconut.typing.Tup
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchOnceText)  #98 (line in Coconut source)
 
 
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", 'str', 'bytes', infer_variance=True)  #113 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", 'str', 'bytes', infer_variance=True)  #119 (line in Coconut source)
 
-def before(n: int, source: _coconut_typevar_S_0) -> _coconut_typevar_S_0:  #113 (line in Coconut source)
+def before(n: int, source: _coconut_typevar_S_0) -> _coconut_typevar_S_0:  #119 (line in Coconut source)
     """
     before :: Extract source => Int -> source -> source
-    """  #116 (line in Coconut source)
-    return source[:max(n, 0)]  #117 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return source[:max(n, 0)]  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(before)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(before)  #119 (line in Coconut source)
 
 
-_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", 'str', 'bytes', infer_variance=True)  #120 (line in Coconut source)
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", 'str', 'bytes', infer_variance=True)  #126 (line in Coconut source)
 
-def after(n: int, source: _coconut_typevar_S_1) -> _coconut_typevar_S_1:  #120 (line in Coconut source)
+def after(n: int, source: _coconut_typevar_S_1) -> _coconut_typevar_S_1:  #126 (line in Coconut source)
     """
     after :: Extract source => Int -> source -> source
-    """  #123 (line in Coconut source)
-    return source[max(n, 0):]  #124 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return source[max(n, 0):]  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(after)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(after)  #126 (line in Coconut source)
 
 
-_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", 'str', 'bytes', infer_variance=True)  #127 (line in Coconut source)
+_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", 'str', 'bytes', infer_variance=True)  #133 (line in Coconut source)
 
-@_coconut_tco  #127 (line in Coconut source)
-def extract(place: (_coconut.typing.Tuple[int, int]), source: _coconut_typevar_S_2) -> _coconut_typevar_S_2:  #127 (line in Coconut source)
+@_coconut_tco  #133 (line in Coconut source)
+def extract(place: (_coconut.typing.Tuple[int, int]), source: _coconut_typevar_S_2) -> _coconut_typevar_S_2:  #133 (line in Coconut source)
     """
     extract :: Extract source => (Int, Int) -> source -> source
-    """  #130 (line in Coconut source)
-    return _coconut_tail_call_of(before)(place[1], after(place[0], source))  #131 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return _coconut_tail_call_of(before)(place[1], after(place[0], source))  #137 (line in Coconut source)
 
 
 # The results of a match:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(extract)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(extract)  #133 (line in Coconut source)
 
 
-class MatchResult():  #137 (line in Coconut source)
+class MatchResult():  #143 (line in Coconut source)
     """
     data MatchResult a = MR
         {mrBefore :: a, mrMatch :: a, mrAfter :: a, mrSubList :: [a], mrSubs :: Array Int a}
     -- the first match of a regular expression: true if there is one, and
     --  otherwise mrBefore is all of the source. As a sequence it's Haskell's
     --  (before, match, after, groups)
-    """  #144 (line in Coconut source)
+    """  #150 (line in Coconut source)
 
-    def __init__(self, regex: RegexLike, source: T.Any) -> None:  #146 (line in Coconut source)
-        self.regex = regex  # NOQA (setting the fields of a new object)  #147 (line in Coconut source)
-        self.source = source  # NOQA (setting the fields of a new object)  #148 (line in Coconut source)
-        self._found = matchOnceText(regex, source)  # NOQA (setting the fields of a new object)  #149 (line in Coconut source)
-
-
-    def _part(self, i: int, default: T.Any) -> T.Any:  #151 (line in Coconut source)
-        _coconut_case_match_to_2 = self._found  #152 (line in Coconut source)
-        _coconut_case_match_check_2 = False  # type: _coconut.bool  #153 (line in Coconut source)
-        if TYPE_CHECKING:  #153 (line in Coconut source)
-            _coconut_match_set_name_parts = _coconut_sentinel  #153 (line in Coconut source)
-            parts = _coconut_sentinel  #153 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_2, Just):  #153 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #153 (line in Coconut source)
-            if _coconut_match_temp_2 is not None:  #153 (line in Coconut source)
-                _coconut_match_set_name_parts = _coconut_match_temp_2[0]  #153 (line in Coconut source)
-                _coconut_case_match_check_2 = True  #153 (line in Coconut source)
-        if _coconut_case_match_check_2:  #153 (line in Coconut source)
-            parts = _coconut_match_set_name_parts  #153 (line in Coconut source)
-        if _coconut_case_match_check_2 is True:  #153 (line in Coconut source)
-            return parts[i]  #153 (line in Coconut source)
-        return default  #154 (line in Coconut source)
+    def __init__(self, regex: RegexLike, source: T.Any) -> None:  #152 (line in Coconut source)
+        self.regex = regex  # NOQA (setting the fields of a new object)  #153 (line in Coconut source)
+        self.source = source  # NOQA (setting the fields of a new object)  #154 (line in Coconut source)
+        self._found = matchOnceText(regex, source)  # NOQA (setting the fields of a new object)  #155 (line in Coconut source)
 
 
-    @property  #156 (line in Coconut source)
-    @_coconut_tco  #157 (line in Coconut source)
-    def mrBefore(self) -> T.Any:  #157 (line in Coconut source)
-        return _coconut_tail_call_of(self._part)(0, self.source)  #157 (line in Coconut source)
-
-
-    @property  #159 (line in Coconut source)
-    def mrMatch(self) -> T.Any:  #160 (line in Coconut source)
-        return self._texts()[0] if self else self.source[:0]  #160 (line in Coconut source)
+    def _part(self, i: int, default: T.Any) -> T.Any:  #157 (line in Coconut source)
+        _coconut_case_match_to_2 = self._found  #158 (line in Coconut source)
+        _coconut_case_match_check_2 = False  # type: _coconut.bool  #159 (line in Coconut source)
+        if TYPE_CHECKING:  #159 (line in Coconut source)
+            _coconut_match_set_name_parts = _coconut_sentinel  #159 (line in Coconut source)
+            parts = _coconut_sentinel  #159 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_2, Just):  #159 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #159 (line in Coconut source)
+            if _coconut_match_temp_2 is not None:  #159 (line in Coconut source)
+                _coconut_match_set_name_parts = _coconut_match_temp_2[0]  #159 (line in Coconut source)
+                _coconut_case_match_check_2 = True  #159 (line in Coconut source)
+        if _coconut_case_match_check_2:  #159 (line in Coconut source)
+            parts = _coconut_match_set_name_parts  #159 (line in Coconut source)
+        if _coconut_case_match_check_2 is True:  #159 (line in Coconut source)
+            return parts[i]  #159 (line in Coconut source)
+        return default  #160 (line in Coconut source)
 
 
     @property  #162 (line in Coconut source)
     @_coconut_tco  #163 (line in Coconut source)
-    def mrAfter(self) -> T.Any:  #163 (line in Coconut source)
-        return _coconut_tail_call_of(self._part)(2, self.source[:0])  #163 (line in Coconut source)
+    def mrBefore(self) -> T.Any:  #163 (line in Coconut source)
+        return _coconut_tail_call_of(self._part)(0, self.source)  #163 (line in Coconut source)
 
 
     @property  #165 (line in Coconut source)
-    def mrSubList(self) -> T.List[T.Any]:  #166 (line in Coconut source)
-        return self._texts()[1:]  #166 (line in Coconut source)
+    def mrMatch(self) -> T.Any:  #166 (line in Coconut source)
+        return self._texts()[0] if self else self.source[:0]  #166 (line in Coconut source)
 
 
     @property  #168 (line in Coconut source)
     @_coconut_tco  #169 (line in Coconut source)
-    def mrSubs(self) -> Array[T.Any]:  #169 (line in Coconut source)
-        return _coconut_tail_call_of(_array)(self._texts())  #169 (line in Coconut source)
+    def mrAfter(self) -> T.Any:  #169 (line in Coconut source)
+        return _coconut_tail_call_of(self._part)(2, self.source[:0])  #169 (line in Coconut source)
 
 
-    def _texts(self) -> T.List[T.Any]:  #171 (line in Coconut source)
-        return [text for text, _ in elems(self._part(1, _array([])))]  #171 (line in Coconut source)
+    @property  #171 (line in Coconut source)
+    def mrSubList(self) -> T.List[T.Any]:  #172 (line in Coconut source)
+        return self._texts()[1:]  #172 (line in Coconut source)
 
 
-    def __bool__(self) -> bool:  #173 (line in Coconut source)
-        return self._found != nothing  #173 (line in Coconut source)
+    @property  #174 (line in Coconut source)
+    @_coconut_tco  #175 (line in Coconut source)
+    def mrSubs(self) -> Array[T.Any]:  #175 (line in Coconut source)
+        return _coconut_tail_call_of(_array)(self._texts())  #175 (line in Coconut source)
 
 
-    def __iter__(self) -> T.Iterator[T.Any]:  #175 (line in Coconut source)
-        return iter((self.mrBefore, self.mrMatch, self.mrAfter, self.mrSubList))  #175 (line in Coconut source)
+    def _texts(self) -> T.List[T.Any]:  #177 (line in Coconut source)
+        return [text for text, _ in elems(self._part(1, _array([])))]  #178 (line in Coconut source)
 
 
-    def __eq__(self, other: T.Any) -> bool:  #177 (line in Coconut source)
-        return (isinstance)(other, MatchResult) and tuple(self) == tuple(other)  #177 (line in Coconut source)
+    def __bool__(self) -> bool:  #181 (line in Coconut source)
+        return self._found != nothing  #181 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #179 (line in Coconut source)
-        return hash((self.mrBefore, self.mrMatch, self.mrAfter))  #179 (line in Coconut source)
+    def __iter__(self) -> T.Iterator[T.Any]:  #183 (line in Coconut source)
+        return iter(  #183 (line in Coconut source)
+            (self.mrBefore, self.mrMatch, self.mrAfter, self.mrSubList))  #184 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #181 (line in Coconut source)
-        return f"MR {{mrBefore = {self.mrBefore!r}, mrMatch = {self.mrMatch!r}, mrAfter = {self.mrAfter!r}, mrSubList = {self.mrSubList!r}}}"  #182 (line in Coconut source)
+    def __eq__(self, other: T.Any) -> bool:  #187 (line in Coconut source)
+        return ((isinstance)(other, MatchResult) and tuple(self) == tuple(other))  #188 (line in Coconut source)
+
+
+    def __hash__(self) -> int:  #191 (line in Coconut source)
+        return hash((self.mrBefore, self.mrMatch, self.mrAfter))  #191 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #193 (line in Coconut source)
+        return f"MR {{mrBefore = {self.mrBefore!r}, mrMatch = {self.mrMatch!r}, mrAfter = {self.mrAfter!r}, mrSubList = {self.mrSubList!r}}}"  #194 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #182 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #194 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #185 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #197 (line in Coconut source)
 
-@_coconut_tco  #185 (line in Coconut source)
-def match(regex: RegexLike, source: T.Any, tp: TypeForm[_coconut_typevar_A_1]=MatchResult) -> _coconut_typevar_A_1:  #185 (line in Coconut source)
+@_coconut_tco  #197 (line in Coconut source)
+def match(regex: RegexLike, source: T.Any, tp: TypeForm[_coconut_typevar_A_1]=MatchResult) -> _coconut_typevar_A_1:  #197 (line in Coconut source)
     """
     match :: RegexContext regex source target => regex -> source -> target
     -- target is tp: a MatchResult, or bool; int, for the number of matches;
     --  str or bytes, for the text of the first ("" if there's none); or list,
     --  for the texts of every match, each followed by those of its groups
-    """  #191 (line in Coconut source)
-    return _coconut_tail_call_of(_as)(tp, regex, source)  #192 (line in Coconut source)
+    """  #203 (line in Coconut source)
+    return _coconut_tail_call_of(_as)(tp, regex, source)  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(match)  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(match)  #197 (line in Coconut source)
 
 
-@_coconut_tco  #195 (line in Coconut source)
-def matchM(regex: RegexLike, source: T.Any, tp: T.Any=MatchResult) -> T.Any:  #195 (line in Coconut source)
+@_coconut_tco  #207 (line in Coconut source)
+def matchM(regex: RegexLike, source: T.Any, tp: T.Any=MatchResult) -> T.Any:  #207 (line in Coconut source)
     """
     matchM :: (RegexContext regex source target, MonadFail m) => regex -> source -> m target
     -- match, but it fails if there's no match
-    """  #199 (line in Coconut source)
-    if matchTest(regex, source):  #200 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(match(regex, source, tp))  #200 (line in Coconut source)
-    return _coconut_tail_call_of(fail)("regex failed to match")  #200 (line in Coconut source)
+    """  #211 (line in Coconut source)
+    if matchTest(regex, source):  #214 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(match(regex, source, tp))  #213 (line in Coconut source)
+    return _coconut_tail_call_of(fail)("regex failed to match")  #215 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchM)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchM)  #207 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #203 (line in Coconut source)
-    @_coconut_tco  #203 (line in Coconut source)
-    def _as(tp: T.Any, regex: RegexLike, source: T.Any) -> T.Any:  #203 (line in Coconut source)
+if TYPE_CHECKING:  #219 (line in Coconut source)
+    @_coconut_tco  #219 (line in Coconut source)
+    def _as(tp: T.Any, regex: RegexLike, source: T.Any) -> T.Any:  #219 (line in Coconut source)
 
-        _coconut_case_tp_0 = tp  #205 (line in Coconut source)
-        _coconut_case_source_0 = source  #205 (line in Coconut source)
-        if _coconut_case_tp_0 is MatchResult:  #205 (line in Coconut source)
-            return MatchResult(regex, _coconut_case_source_0)  #205 (line in Coconut source)
-        _coconut_case_tp_1 = tp  #206 (line in Coconut source)
-        _coconut_case_source_1 = source  #206 (line in Coconut source)
-        if _coconut_case_tp_1 is bool:  #206 (line in Coconut source)
-            return matchTest(regex, _coconut_case_source_1)  #206 (line in Coconut source)
-        _coconut_case_tp_2 = tp  #207 (line in Coconut source)
-        _coconut_case_source_2 = source  #207 (line in Coconut source)
-        if _coconut_case_tp_2 is int:  #207 (line in Coconut source)
-            return matchCount(regex, _coconut_case_source_2)  #207 (line in Coconut source)
-        _coconut_case_tp_3 = tp  #208 (line in Coconut source)
-        _coconut_case_source_3 = source  #208 (line in Coconut source)
-        if _coconut_case_tp_3 in (str, bytes):  #208 (line in Coconut source)
-            return MatchResult(regex, _coconut_case_source_3).mrMatch  #208 (line in Coconut source)
-        _coconut_case_tp_4 = tp  #209 (line in Coconut source)
-        _coconut_case_source_4 = source  #209 (line in Coconut source)
-        if (T.get_origin(_coconut_case_tp_4) or _coconut_case_tp_4) is list:  #209 (line in Coconut source)
-            return [[text for text, _ in elems(texts)] for texts in matchAllText(regex, _coconut_case_source_4)]  #210 (line in Coconut source)
-        _coconut_case_tp_5 = _coconut_sentinel  #211 (line in Coconut source)
-        return error(f"Text.Regex: a match can't be given as {_coconut_case_tp_5!r}")  #211 (line in Coconut source)
-
-
-else:  #203 (line in Coconut source)
-    @_coconut_tco  #203 (line in Coconut source)
-    @_coconut_match_params('0 tp, regex, source', {"tp": 'T.Any', "regex": 'RegexLike', "source": 'T.Any', "return": 'T.Any'})  #204 (line in Coconut source)
-    def _as(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #203 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #203 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #203 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #203 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #203 (line in Coconut source)
-        if not _coconut_match_check_0:  #205 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #205 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("regex" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("source" in _coconut_match_kwargs)):  #205 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #205 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("regex")  #205 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("source")  #205 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_3  #205 (line in Coconut source)
-                _coconut_match_set_name_regex = _coconut_match_temp_4  #205 (line in Coconut source)
-                _coconut_match_set_name_source = _coconut_match_temp_5  #205 (line in Coconut source)
-                if not _coconut_match_kwargs:  #205 (line in Coconut source)
-                    _coconut_match_check_0 = True  #205 (line in Coconut source)
-            if _coconut_match_check_0:  #205 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #205 (line in Coconut source)
-                regex = _coconut_match_set_name_regex  #205 (line in Coconut source)
-                source = _coconut_match_set_name_source  #205 (line in Coconut source)
-                if tp is MatchResult:  #205 (line in Coconut source)
-
-                    return MatchResult(regex, source)  #205 (line in Coconut source)
-                else:  #205 (line in Coconut source)
-                    _coconut_match_check_0 = False  #205 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #206 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #206 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("regex" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("source" in _coconut_match_kwargs)):  #206 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #206 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("regex")  #206 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("source")  #206 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_6  #206 (line in Coconut source)
-                _coconut_match_set_name_regex = _coconut_match_temp_7  #206 (line in Coconut source)
-                _coconut_match_set_name_source = _coconut_match_temp_8  #206 (line in Coconut source)
-                if not _coconut_match_kwargs:  #206 (line in Coconut source)
-                    _coconut_match_check_0 = True  #206 (line in Coconut source)
-            if _coconut_match_check_0:  #206 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #206 (line in Coconut source)
-                regex = _coconut_match_set_name_regex  #206 (line in Coconut source)
-                source = _coconut_match_set_name_source  #206 (line in Coconut source)
-                if tp is bool:  #206 (line in Coconut source)
-
-                    return _coconut_tail_call_of(matchTest)(regex, source)  #206 (line in Coconut source)
-                else:  #206 (line in Coconut source)
-                    _coconut_match_check_0 = False  #206 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #207 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #207 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("regex" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("source" in _coconut_match_kwargs)):  #207 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #207 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("regex")  #207 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("source")  #207 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_9  #207 (line in Coconut source)
-                _coconut_match_set_name_regex = _coconut_match_temp_10  #207 (line in Coconut source)
-                _coconut_match_set_name_source = _coconut_match_temp_11  #207 (line in Coconut source)
-                if not _coconut_match_kwargs:  #207 (line in Coconut source)
-                    _coconut_match_check_0 = True  #207 (line in Coconut source)
-            if _coconut_match_check_0:  #207 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #207 (line in Coconut source)
-                regex = _coconut_match_set_name_regex  #207 (line in Coconut source)
-                source = _coconut_match_set_name_source  #207 (line in Coconut source)
-                if tp is int:  #207 (line in Coconut source)
-
-                    return _coconut_tail_call_of(matchCount)(regex, source)  #207 (line in Coconut source)
-                else:  #207 (line in Coconut source)
-                    _coconut_match_check_0 = False  #207 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #208 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #208 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("regex" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("source" in _coconut_match_kwargs)):  #208 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #208 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("regex")  #208 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("source")  #208 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_12  #208 (line in Coconut source)
-                _coconut_match_set_name_regex = _coconut_match_temp_13  #208 (line in Coconut source)
-                _coconut_match_set_name_source = _coconut_match_temp_14  #208 (line in Coconut source)
-                if not _coconut_match_kwargs:  #208 (line in Coconut source)
-                    _coconut_match_check_0 = True  #208 (line in Coconut source)
-            if _coconut_match_check_0:  #208 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #208 (line in Coconut source)
-                regex = _coconut_match_set_name_regex  #208 (line in Coconut source)
-                source = _coconut_match_set_name_source  #208 (line in Coconut source)
-                if tp in (str, bytes):  #208 (line in Coconut source)
-
-                    return MatchResult(regex, source).mrMatch  #208 (line in Coconut source)
-                else:  #208 (line in Coconut source)
-                    _coconut_match_check_0 = False  #208 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #209 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #209 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("regex" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("source" in _coconut_match_kwargs)):  #209 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #209 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("regex")  #209 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("source")  #209 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_15  #209 (line in Coconut source)
-                _coconut_match_set_name_regex = _coconut_match_temp_16  #209 (line in Coconut source)
-                _coconut_match_set_name_source = _coconut_match_temp_17  #209 (line in Coconut source)
-                if not _coconut_match_kwargs:  #209 (line in Coconut source)
-                    _coconut_match_check_0 = True  #209 (line in Coconut source)
-            if _coconut_match_check_0:  #209 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #209 (line in Coconut source)
-                regex = _coconut_match_set_name_regex  #209 (line in Coconut source)
-                source = _coconut_match_set_name_source  #209 (line in Coconut source)
-                if (T.get_origin(tp) or tp) is list:  #209 (line in Coconut source)
-
-                    return [[text for text, _ in elems(texts)] for texts in matchAllText(regex, source)]  #210 (line in Coconut source)
-                else:  #209 (line in Coconut source)
-                    _coconut_match_check_0 = False  #209 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #211 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #211 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("tp" not in _coconut_match_kwargs):  #211 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_args[0]  #211 (line in Coconut source)
-                if not _coconut_match_kwargs:  #211 (line in Coconut source)
-                    _coconut_match_check_0 = True  #211 (line in Coconut source)
-            if _coconut_match_check_0:  #211 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #211 (line in Coconut source)
-
-                return _coconut_tail_call_of(error)(f"Text.Regex: a match can't be given as {tp!r}")  #211 (line in Coconut source)
+        _coconut_case_tp_0 = tp  #221 (line in Coconut source)
+        _coconut_case_source_0 = source  #221 (line in Coconut source)
+        if _coconut_case_tp_0 is MatchResult:  #221 (line in Coconut source)
+            return MatchResult(regex, _coconut_case_source_0)  #221 (line in Coconut source)
+        _coconut_case_tp_1 = tp  #222 (line in Coconut source)
+        _coconut_case_source_1 = source  #222 (line in Coconut source)
+        if _coconut_case_tp_1 is bool:  #222 (line in Coconut source)
+            return matchTest(regex, _coconut_case_source_1)  #222 (line in Coconut source)
+        _coconut_case_tp_2 = tp  #223 (line in Coconut source)
+        _coconut_case_source_2 = source  #223 (line in Coconut source)
+        if _coconut_case_tp_2 is int:  #223 (line in Coconut source)
+            return matchCount(regex, _coconut_case_source_2)  #223 (line in Coconut source)
+        _coconut_case_tp_3 = tp  #224 (line in Coconut source)
+        _coconut_case_source_3 = source  #224 (line in Coconut source)
+        if _coconut_case_tp_3 in (str, bytes):  #224 (line in Coconut source)
+            return MatchResult(regex, _coconut_case_source_3).mrMatch  #224 (line in Coconut source)
+        _coconut_case_tp_4 = tp  #225 (line in Coconut source)
+        _coconut_case_source_4 = source  #225 (line in Coconut source)
+        if (T.get_origin(_coconut_case_tp_4) or _coconut_case_tp_4) is list:  #225 (line in Coconut source)
+            return [[text for text, _ in elems(texts)] for texts in matchAllText(regex, _coconut_case_source_4)]  #226 (line in Coconut source)
+        _coconut_case_tp_5 = _coconut_sentinel  #227 (line in Coconut source)
+        return error(f"Text.Regex: a match can't be given as {_coconut_case_tp_5!r}")  #227 (line in Coconut source)
 
 
+else:  #219 (line in Coconut source)
+    @_coconut_tco  #219 (line in Coconut source)
+    @_coconut_match_params('0 tp, regex, source', {"tp": 'T.Any', "regex": 'RegexLike', "source": 'T.Any', "return": 'T.Any'})  #220 (line in Coconut source)
+    def _as(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #219 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #203 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _as:', _coconut_match_args, _coconut_match_kwargs)  #203 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #219 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #219 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #219 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #219 (line in Coconut source)
+        if not _coconut_match_check_0:  #221 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #221 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("regex" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("source" in _coconut_match_kwargs)):  #221 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #221 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("regex")  #221 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("source")  #221 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_3  #221 (line in Coconut source)
+                _coconut_match_set_name_regex = _coconut_match_temp_4  #221 (line in Coconut source)
+                _coconut_match_set_name_source = _coconut_match_temp_5  #221 (line in Coconut source)
+                if not _coconut_match_kwargs:  #221 (line in Coconut source)
+                    _coconut_match_check_0 = True  #221 (line in Coconut source)
+            if _coconut_match_check_0:  #221 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #221 (line in Coconut source)
+                regex = _coconut_match_set_name_regex  #221 (line in Coconut source)
+                source = _coconut_match_set_name_source  #221 (line in Coconut source)
+                if tp is MatchResult:  #221 (line in Coconut source)
+
+                    return MatchResult(regex, source)  #221 (line in Coconut source)
+                else:  #221 (line in Coconut source)
+                    _coconut_match_check_0 = False  #221 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #222 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #222 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("regex" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("source" in _coconut_match_kwargs)):  #222 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #222 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("regex")  #222 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("source")  #222 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_6  #222 (line in Coconut source)
+                _coconut_match_set_name_regex = _coconut_match_temp_7  #222 (line in Coconut source)
+                _coconut_match_set_name_source = _coconut_match_temp_8  #222 (line in Coconut source)
+                if not _coconut_match_kwargs:  #222 (line in Coconut source)
+                    _coconut_match_check_0 = True  #222 (line in Coconut source)
+            if _coconut_match_check_0:  #222 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #222 (line in Coconut source)
+                regex = _coconut_match_set_name_regex  #222 (line in Coconut source)
+                source = _coconut_match_set_name_source  #222 (line in Coconut source)
+                if tp is bool:  #222 (line in Coconut source)
+
+                    return _coconut_tail_call_of(matchTest)(regex, source)  #222 (line in Coconut source)
+                else:  #222 (line in Coconut source)
+                    _coconut_match_check_0 = False  #222 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #223 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #223 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("regex" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("source" in _coconut_match_kwargs)):  #223 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #223 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("regex")  #223 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("source")  #223 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_9  #223 (line in Coconut source)
+                _coconut_match_set_name_regex = _coconut_match_temp_10  #223 (line in Coconut source)
+                _coconut_match_set_name_source = _coconut_match_temp_11  #223 (line in Coconut source)
+                if not _coconut_match_kwargs:  #223 (line in Coconut source)
+                    _coconut_match_check_0 = True  #223 (line in Coconut source)
+            if _coconut_match_check_0:  #223 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #223 (line in Coconut source)
+                regex = _coconut_match_set_name_regex  #223 (line in Coconut source)
+                source = _coconut_match_set_name_source  #223 (line in Coconut source)
+                if tp is int:  #223 (line in Coconut source)
+
+                    return _coconut_tail_call_of(matchCount)(regex, source)  #223 (line in Coconut source)
+                else:  #223 (line in Coconut source)
+                    _coconut_match_check_0 = False  #223 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #224 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #224 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("regex" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("source" in _coconut_match_kwargs)):  #224 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #224 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("regex")  #224 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("source")  #224 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_12  #224 (line in Coconut source)
+                _coconut_match_set_name_regex = _coconut_match_temp_13  #224 (line in Coconut source)
+                _coconut_match_set_name_source = _coconut_match_temp_14  #224 (line in Coconut source)
+                if not _coconut_match_kwargs:  #224 (line in Coconut source)
+                    _coconut_match_check_0 = True  #224 (line in Coconut source)
+            if _coconut_match_check_0:  #224 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #224 (line in Coconut source)
+                regex = _coconut_match_set_name_regex  #224 (line in Coconut source)
+                source = _coconut_match_set_name_source  #224 (line in Coconut source)
+                if tp in (str, bytes):  #224 (line in Coconut source)
+
+                    return MatchResult(regex, source).mrMatch  #224 (line in Coconut source)
+                else:  #224 (line in Coconut source)
+                    _coconut_match_check_0 = False  #224 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #225 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #225 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("regex" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("source" in _coconut_match_kwargs)):  #225 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #225 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("regex")  #225 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("source")  #225 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_15  #225 (line in Coconut source)
+                _coconut_match_set_name_regex = _coconut_match_temp_16  #225 (line in Coconut source)
+                _coconut_match_set_name_source = _coconut_match_temp_17  #225 (line in Coconut source)
+                if not _coconut_match_kwargs:  #225 (line in Coconut source)
+                    _coconut_match_check_0 = True  #225 (line in Coconut source)
+            if _coconut_match_check_0:  #225 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #225 (line in Coconut source)
+                regex = _coconut_match_set_name_regex  #225 (line in Coconut source)
+                source = _coconut_match_set_name_source  #225 (line in Coconut source)
+                if (T.get_origin(tp) or tp) is list:  #225 (line in Coconut source)
+
+                    return [[text for text, _ in elems(texts)] for texts in matchAllText(regex, source)]  #226 (line in Coconut source)
+                else:  #225 (line in Coconut source)
+                    _coconut_match_check_0 = False  #225 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #227 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #227 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("tp" not in _coconut_match_kwargs):  #227 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_args[0]  #227 (line in Coconut source)
+                if not _coconut_match_kwargs:  #227 (line in Coconut source)
+                    _coconut_match_check_0 = True  #227 (line in Coconut source)
+            if _coconut_match_check_0:  #227 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #227 (line in Coconut source)
+
+                return _coconut_tail_call_of(error)(f"Text.Regex: a match can't be given as {tp!r}")  #227 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #219 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _as:', _coconut_match_args, _coconut_match_kwargs)  #219 (line in Coconut source)
 
-def getAllTextMatches(result: MatchResult) -> T.List[T.Any]:  #214 (line in Coconut source)
+
+
+
+def getAllTextMatches(result: MatchResult) -> T.List[T.Any]:  #230 (line in Coconut source)
     """
     getAllTextMatches :: AllTextMatches [] String -> [String]
     -- the text of every match
-    """  #218 (line in Coconut source)
-    return [extract(place, result.source) for place in getAllMatches(result)]  #219 (line in Coconut source)
+    """  #234 (line in Coconut source)
+    return [extract(place, result.source) for place in getAllMatches(result)]  #235 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAllTextMatches)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAllTextMatches)  #230 (line in Coconut source)
 
 
-def getAllMatches(result: MatchResult) -> T.List[(_coconut.typing.Tuple[int, int])]:  #222 (line in Coconut source)
+def getAllMatches(result: MatchResult) -> T.List[(_coconut.typing.Tuple[int, int])]:  #238 (line in Coconut source)
     """
     getAllMatches :: AllMatches [] (MatchOffset, MatchLength) -> [(MatchOffset, MatchLength)]
     -- where every match is
-    """  #226 (line in Coconut source)
-    return [elems(places)[0] for places in matchAll(result.regex, result.source)]  #227 (line in Coconut source)
+    """  #242 (line in Coconut source)
+    return [elems(places)[0] for places in matchAll(result.regex, result.source)]  #243 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAllMatches)  #222 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAllMatches)  #238 (line in Coconut source)
 
 
-@_coconut_tco  #230 (line in Coconut source)
-def getAllTextSubmatches(result: MatchResult) -> T.List[T.Any]:  #230 (line in Coconut source)
+@_coconut_tco  #246 (line in Coconut source)
+def getAllTextSubmatches(result: MatchResult) -> T.List[T.Any]:  #246 (line in Coconut source)
     """
     getAllTextSubmatches :: AllTextSubmatches [] String -> [String]
     -- the text of the first match and of each of its groups, if there is one
-    """  #234 (line in Coconut source)
-    return _coconut_tail_call_of(elems)(result.mrSubs)  #235 (line in Coconut source)
+    """  #250 (line in Coconut source)
+    return _coconut_tail_call_of(elems)(result.mrSubs)  #251 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAllTextSubmatches)  #230 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAllTextSubmatches)  #246 (line in Coconut source)
 
 
-@_coconut_tco  #238 (line in Coconut source)
-def getAllSubmatches(result: MatchResult) -> T.List[(_coconut.typing.Tuple[int, int])]:  #238 (line in Coconut source)
+@_coconut_tco  #254 (line in Coconut source)
+def getAllSubmatches(result: MatchResult) -> T.List[(_coconut.typing.Tuple[int, int])]:  #254 (line in Coconut source)
     """
     getAllSubmatches :: AllSubmatches [] (MatchOffset, MatchLength) -> [(MatchOffset, MatchLength)]
     -- where the first match and each of its groups are, if there is one
-    """  #242 (line in Coconut source)
-    _coconut_case_match_to_3 = matchOnce(result.regex, result.source)  #243 (line in Coconut source)
-    _coconut_case_match_check_3 = False  # type: _coconut.bool  #244 (line in Coconut source)
-    if TYPE_CHECKING:  #244 (line in Coconut source)
-        _coconut_match_set_name_places = _coconut_sentinel  #244 (line in Coconut source)
-        places = _coconut_sentinel  #244 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_3, Just):  #244 (line in Coconut source)
-        _coconut_match_temp_18 = _coconut_match_fields(_coconut_case_match_to_3, Just, 'Just', 1)  # type: _coconut_matched_fields  #244 (line in Coconut source)
-        if _coconut_match_temp_18 is not None:  #244 (line in Coconut source)
-            _coconut_match_set_name_places = _coconut_match_temp_18[0]  #244 (line in Coconut source)
-            _coconut_case_match_check_3 = True  #244 (line in Coconut source)
-    if _coconut_case_match_check_3:  #244 (line in Coconut source)
-        places = _coconut_match_set_name_places  #244 (line in Coconut source)
-    if _coconut_case_match_check_3 is True:  #244 (line in Coconut source)
-        return _coconut_tail_call_of(elems)(places)  #244 (line in Coconut source)
-    return []  #245 (line in Coconut source)
+    """  #258 (line in Coconut source)
+    _coconut_case_match_to_3 = matchOnce(result.regex, result.source)  #259 (line in Coconut source)
+    _coconut_case_match_check_3 = False  # type: _coconut.bool  #260 (line in Coconut source)
+    if TYPE_CHECKING:  #260 (line in Coconut source)
+        _coconut_match_set_name_places = _coconut_sentinel  #260 (line in Coconut source)
+        places = _coconut_sentinel  #260 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_3, Just):  #260 (line in Coconut source)
+        _coconut_match_temp_18 = _coconut_match_fields(_coconut_case_match_to_3, Just, 'Just', 1)  # type: _coconut_matched_fields  #260 (line in Coconut source)
+        if _coconut_match_temp_18 is not None:  #260 (line in Coconut source)
+            _coconut_match_set_name_places = _coconut_match_temp_18[0]  #260 (line in Coconut source)
+            _coconut_case_match_check_3 = True  #260 (line in Coconut source)
+    if _coconut_case_match_check_3:  #260 (line in Coconut source)
+        places = _coconut_match_set_name_places  #260 (line in Coconut source)
+    if _coconut_case_match_check_3 is True:  #260 (line in Coconut source)
+        return _coconut_tail_call_of(elems)(places)  #260 (line in Coconut source)
+    return []  #261 (line in Coconut source)
 
 
 # For the modules that make regular expressions:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAllSubmatches)  #238 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAllSubmatches)  #254 (line in Coconut source)
 
 
-def _operators(make: _coconut.typing.Callable[[T.Any], RegexLike]) -> (_coconut.typing.Tuple[_coconut.typing.Callable[[T.Any, T.Any], MatchResult], _coconut.typing.Callable[[T.Any, T.Any], T.Any]]):  #251 (line in Coconut source)
-    """(=~) and (=~~), given what makes a regular expression from a string."""  #252 (line in Coconut source)
-    made = memoize(256)(make)  #253 (line in Coconut source)
-    regex_of = lambda regex: made(regex) if (isinstance)(regex, (str, bytes)) else regex  #254 (line in Coconut source)
-    return lambda source, regex: MatchResult(regex_of(regex), source), lambda source, regex: matchM(regex_of(regex), source)  #255 (line in Coconut source)
+def _operators(make: _coconut.typing.Callable[[T.Any], RegexLike]) -> (_coconut.typing.Tuple[_coconut.typing.Callable[[T.Any, T.Any], MatchResult], _coconut.typing.Callable[[T.Any, T.Any], T.Any]]):  #267 (line in Coconut source)
+    """(=~) and (=~~), given what makes a regular expression from a string."""  #268 (line in Coconut source)
+    made = memoize(256)(make)  #269 (line in Coconut source)
+    regex_of = lambda regex: made(regex) if (isinstance)(regex, (str, bytes)) else regex  #270 (line in Coconut source)
+    return (  #271 (line in Coconut source)
+        lambda source, regex: MatchResult(regex_of(regex), source),  #272 (line in Coconut source)
+        lambda source, regex: matchM(regex_of(regex), source))  #273 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_operators)  #251 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_operators)  #267 (line in Coconut source)
 
 
-__all__ = [  #258 (line in Coconut source)
-    "MatchOffset",  #259 (line in Coconut source)
-    "MatchLength",  #260 (line in Coconut source)
-    "MatchArray",  #261 (line in Coconut source)
-    "MatchText",  #262 (line in Coconut source)
-    "RegexLike",  #263 (line in Coconut source)
-    "matchAll",  #264 (line in Coconut source)
-    "matchOnce",  #265 (line in Coconut source)
-    "matchCount",  #266 (line in Coconut source)
-    "matchTest",  #267 (line in Coconut source)
-    "matchAllText",  #268 (line in Coconut source)
-    "matchOnceText",  #269 (line in Coconut source)
-    "before",  #270 (line in Coconut source)
-    "after",  #271 (line in Coconut source)
-    "extract",  #272 (line in Coconut source)
-    "MatchResult",  #273 (line in Coconut source)
-    "match",  #274 (line in Coconut source)
-    "matchM",  #275 (line in Coconut source)
-    "getAllTextMatches",  #276 (line in Coconut source)
-    "getAllMatches",  #277 (line in Coconut source)
-    "getAllTextSubmatches",  #278 (line in Coconut source)
-    "getAllSubmatches"]  #279 (line in Coconut source)
+__all__ = [  #277 (line in Coconut source)
+    "MatchOffset",  #278 (line in Coconut source)
+    "MatchLength",  #279 (line in Coconut source)
+    "MatchArray",  #280 (line in Coconut source)
+    "MatchText",  #281 (line in Coconut source)
+    "RegexLike",  #282 (line in Coconut source)
+    "matchAll",  #283 (line in Coconut source)
+    "matchOnce",  #284 (line in Coconut source)
+    "matchCount",  #285 (line in Coconut source)
+    "matchTest",  #286 (line in Coconut source)
+    "matchAllText",  #287 (line in Coconut source)
+    "matchOnceText",  #288 (line in Coconut source)
+    "before",  #289 (line in Coconut source)
+    "after",  #290 (line in Coconut source)
+    "extract",  #291 (line in Coconut source)
+    "MatchResult",  #292 (line in Coconut source)
+    "match",  #293 (line in Coconut source)
+    "matchM",  #294 (line in Coconut source)
+    "getAllTextMatches",  #295 (line in Coconut source)
+    "getAllMatches",  #296 (line in Coconut source)
+    "getAllTextSubmatches",  #297 (line in Coconut source)
+    "getAllSubmatches"]  #298 (line in Coconut source)

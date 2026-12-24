@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1c71fcf9
+# __coconut_hash__ = 0x22ba49c4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_hunit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -110,63 +110,72 @@ from prelude.Test.HUnit import _coconut_op_U40_U3f  #8 (line in Coconut source)
 from prelude.Test.HUnit import _coconut_op_U7e_U3d_U3f  #8 (line in Coconut source)
 from prelude.Test.HUnit import _coconut_op_U7e_U3f_U3d  #8 (line in Coconut source)
 from prelude.Test.HUnit import _coconut_op_U7e_U3f  #8 (line in Coconut source)
-from prelude.tests.helpers import raised  #12 (line in Coconut source)
+from prelude.tests.helpers import raised  #20 (line in Coconut source)
 
 
-def outcome(assertion: IO[T.Any]) -> str:  #15 (line in Coconut source)
-    return str(("ok" if (__coconut_none_coalesce_0__ := raised(lambda: unIO(assertion))) is None else __coconut_none_coalesce_0__))  #15 (line in Coconut source)
+def outcome(assertion: IO[T.Any]) -> str:  #23 (line in Coconut source)
+    return str(("ok" if (__coconut_none_coalesce_0__ := raised(lambda: unIO(assertion))) is None else __coconut_none_coalesce_0__))  #23 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(outcome)  #15 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(outcome)  #23 (line in Coconut source)
 
 
-def test_assertions() -> None:  #18 (line in Coconut source)
-    assert [outcome(a) for a in (assertBool("m", True), assertBool("m", False), assertString(""), assertString("s"), assertFailure("f"))] == [  #19 (line in Coconut source)
-        "ok", "m", "ok", "s", "f"]  #20 (line in Coconut source)
-    assert outcome((_coconut_op_U40_U3f_U3d)(1, 1)) == outcome((_coconut_op_U40_U3d_U3f)(1, 1)) == outcome((_coconut_op_U40_U3f)(True, "no")) == "ok"  #22 (line in Coconut source)
-    assert outcome((_coconut_op_U40_U3f_U3d)(1, 2)) == "expected: 2\n but got: 1" == outcome((_coconut_op_U40_U3d_U3f)(2, 1))  #23 (line in Coconut source)
-    assert outcome(assertEqual("sum", [1,], [2,])) == "sum\nexpected: [1]\n but got: [2]"  #24 (line in Coconut source)
-    assert (outcome((_coconut_op_U40_U3f)(False, "no")), outcome((_coconut_op_U40_U3f)(IO(lambda: False), "later")), outcome((_coconut_op_U40_U3f)(IO(lambda: True), "later"))) == (  #25 (line in Coconut source)
-        "no", "later", "ok")  #26 (line in Coconut source)
-    assert (  #28 (line in Coconut source)
-        (outcome(H.assert_([True, ""])), outcome(H.assert_([True, "bad"])), outcome(H.assert_(IO(lambda: "worse"))))  #29 (line in Coconut source)
-        == ("ok", "bad", "worse"))  #30 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(assertFailure("f"))), AssertionError)  #32 (line in Coconut source)
+def test_assertions() -> None:  #26 (line in Coconut source)
+    assert [outcome(a) for a in (assertBool("m", True), assertBool("m", False), assertString(""), assertString("s"), assertFailure("f"))] == [  #27 (line in Coconut source)
+        "ok", "m", "ok", "s", "f"]  #28 (line in Coconut source)
+    assert outcome((_coconut_op_U40_U3f_U3d)(1, 1)) == outcome((_coconut_op_U40_U3d_U3f)(1, 1)) == outcome((_coconut_op_U40_U3f)(True, "no")) == "ok"  #30 (line in Coconut source)
+    assert outcome((_coconut_op_U40_U3f_U3d)(1, 2)) == "expected: 2\n but got: 1" == outcome((_coconut_op_U40_U3d_U3f)(2, 1))  #31 (line in Coconut source)
+    assert outcome(assertEqual("sum", [1,], [2,])) == "sum\nexpected: [1]\n but got: [2]"  #32 (line in Coconut source)
+    assert (outcome((_coconut_op_U40_U3f)(False, "no")), outcome((_coconut_op_U40_U3f)(IO(lambda: False), "later")), outcome((_coconut_op_U40_U3f)(IO(lambda: True), "later"))) == (  #33 (line in Coconut source)
+        "no", "later", "ok")  #34 (line in Coconut source)
+    assert ((  #36 (line in Coconut source)
+            outcome(H.assert_([True, ""])),  #38 (line in Coconut source)
+            outcome(H.assert_([True, "bad"])),  #39 (line in Coconut source)
+            outcome(H.assert_(IO(lambda: "worse"))))  #40 (line in Coconut source)
+        == ("ok", "bad", "worse"))  #42 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unIO(assertFailure("f"))), AssertionError)  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_assertions)  #18 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_assertions)  #26 (line in Coconut source)
 
 
-tests = TestList([  #35 (line in Coconut source)
-    label("math", [(_coconut_op_U7e_U3f_U3d)(1 + 1, 2), (_coconut_op_U7e_U3d_U3f)(2, 3)]),  #36 (line in Coconut source)
-    TestLabel("a:b", TestCase((bind)(IO(lambda: 1 // 0), H.assert_))), (_coconut_op_U7e_U3f)(True,  #37 (line in Coconut source)
-    "fine")])  #38 (line in Coconut source)
+tests = TestList([  #47 (line in Coconut source)
+    label("math", [(_coconut_op_U7e_U3f_U3d)(1 + 1, 2), (_coconut_op_U7e_U3d_U3f)(2, 3)]),  #48 (line in Coconut source)
+    TestLabel("a:b", TestCase((bind)(IO(lambda: 1 // 0), H.assert_))), (_coconut_op_U7e_U3f)(True,  #49 (line in Coconut source)
+    "fine")])  #50 (line in Coconut source)
 
 
-def test_running() -> None:  #42 (line in Coconut source)
-    assert H.testCaseCount(tests) == 4  #43 (line in Coconut source)
-    assert list(map(H.showPath, H.testCasePaths(tests))) == ["0:math:0", "0:math:1", '1:"a:b"', "2"]  #44 (line in Coconut source)
-    done, report = unIO(runTestText(H.putTextToShowS, tests))  #45 (line in Coconut source)
-    assert done == H.Counts(4, 4, 1, 1)  #46 (line in Coconut source)
-    assert report("").split("\n") == [  #47 (line in Coconut source)
-        "### Failure in: 0:math:1", "expected: 2", " but got: 3",  #48 (line in Coconut source)
-        '### Error in:   1:"a:b"', "ZeroDivisionError: " + str(raised(lambda: 1 // 0)),  #49 (line in Coconut source)
-        "Cases: 4  Tried: 4  Errors: 1  Failures: 1", ""]  #50 (line in Coconut source)
-    assert unIO(runTestText(H.putTextToShowS, H.test([])))[1]("") == "Cases: 0  Tried: 0  Errors: 0  Failures: 0\n"  #52 (line in Coconut source)
-    assert unIO(runTestText(H.putTextToShowS, H.test(False)))[1]("").startswith("### Failure:\n")  #53 (line in Coconut source)
+def test_running() -> None:  #54 (line in Coconut source)
+    assert H.testCaseCount(tests) == 4  #55 (line in Coconut source)
+    assert list(map(H.showPath, H.testCasePaths(tests))) == [  #56 (line in Coconut source)
+        "0:math:0", "0:math:1", '1:"a:b"', "2"]  #57 (line in Coconut source)
+    done, report = unIO(runTestText(H.putTextToShowS, tests))  #59 (line in Coconut source)
+    assert done == H.Counts(4, 4, 1, 1)  #60 (line in Coconut source)
+    assert report("").split("\n") == [  #61 (line in Coconut source)
+        "### Failure in: 0:math:1", "expected: 2", " but got: 3",  #62 (line in Coconut source)
+        '### Error in:   1:"a:b"', "ZeroDivisionError: " + str(raised(lambda: 1 // 0)),  #63 (line in Coconut source)
+        "Cases: 4  Tried: 4  Errors: 1  Failures: 1", ""]  #64 (line in Coconut source)
+    assert (  #66 (line in Coconut source)
+        unIO(runTestText(H.putTextToShowS, H.test([])))[1]("")  #67 (line in Coconut source)
+        == "Cases: 0  Tried: 0  Errors: 0  Failures: 0\n")  #68 (line in Coconut source)
+    assert unIO(runTestText(H.putTextToShowS, H.test(False)))[1]("").startswith(  #70 (line in Coconut source)
+        "### Failure:\n")  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_running)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_running)  #54 (line in Coconut source)
 
 
-def test_progress(capsys: T.Any) -> None:  #56 (line in Coconut source)
-    out = io.StringIO()  #57 (line in Coconut source)
-    unIO(runTestText(H.putTextToHandle(out, True), (_coconut_op_U7e_U3f_U3d)(1, 1)))  #58 (line in Coconut source)
-    assert (  #59 (line in Coconut source)
-        out.getvalue() == "\rCases: 1  Tried: 0  Errors: 0  Failures: 0\rCases: 1  Tried: 1  Errors: 0  Failures: 0\n")  #60 (line in Coconut source)
-    assert unIO(H.runTestTT(tests)).failures == 1  #62 (line in Coconut source)
-    assert capsys.readouterr().err.endswith("Cases: 4  Tried: 4  Errors: 1  Failures: 1\n")  #63 (line in Coconut source)
-    codes: T.List[T.Any] = [raised(lambda: unIO(H.runTestTTAndExit(t))) for t in (tests, (_coconut_op_U7e_U3f)(True, ""))]  #64 (line in Coconut source)
-    assert [code.code for code in codes] == [1, 0]  #65 (line in Coconut source)
+def test_progress(capsys: T.Any) -> None:  #75 (line in Coconut source)
+    out = io.StringIO()  #76 (line in Coconut source)
+    unIO(runTestText(H.putTextToHandle(out, True), (_coconut_op_U7e_U3f_U3d)(1, 1)))  #77 (line in Coconut source)
+    assert (  #78 (line in Coconut source)
+        out.getvalue()  #79 (line in Coconut source)
+        == "\rCases: 1  Tried: 0  Errors: 0  Failures: 0\rCases: 1  Tried: 1  Errors: 0  Failures: 0\n")  #80 (line in Coconut source)
+    assert unIO(H.runTestTT(tests)).failures == 1  #82 (line in Coconut source)
+    assert capsys.readouterr().err.endswith(  #83 (line in Coconut source)
+        "Cases: 4  Tried: 4  Errors: 1  Failures: 1\n")  #84 (line in Coconut source)
+    codes: T.List[T.Any] = [  #86 (line in Coconut source)
+        raised(lambda: unIO(H.runTestTTAndExit(t))) for t in (tests, (_coconut_op_U7e_U3f)(True, ""))]  #87 (line in Coconut source)
+    assert [code.code for code in codes] == [1, 0]  #89 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_progress)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_progress)  #75 (line in Coconut source)

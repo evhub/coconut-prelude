@@ -238,7 +238,9 @@ def transpose[A](xss: A$[]$[]) -> A[][] =
     transpose :: [[a]] -> [[a]]
     -- rows may have different lengths, as in Haskell
     """
-    columns = zip_longest(*xss, fillvalue=_missing) |> map$(row => [x for x in row if x is not _missing])
+    columns = zip_longest(*xss, fillvalue=_missing) |> map$(
+        row => [x for x in row if x is not _missing]
+    )
     _built_all(columns, columns)
 
 
@@ -251,7 +253,11 @@ def subsequences[A](xs: A$[]) -> A[][] =
     -- in the same order as Haskell's (lazily for more than 20 elements,
     --  which have over a million)
     """
-    _built_up_to(20, xs, scan(_with_added, xs, ([[]], [[]])) |> map$(.[1]) |> flatten |> map$(_like$(xs)))
+    _built_up_to(
+        20,
+        xs,
+        scan(_with_added, xs, ([[]], [[]])) |> map$(.[1]) |> flatten |> map$(_like$(xs)),
+    )
 
 
 def _with_added(acc: T.Any, x: T.Any) -> T.Any =
@@ -491,7 +497,9 @@ def tails[A](xs: A$[]) -> A[][]:
     if is_finite(xs):
         items: T.Any = xs if xs `isinstance` (str, list) else list(xs)
         return [items[n:] for n in range(len(items) + 1)]
-    longer = _builtin_iterate(ys => reiterable(ys$[1:]), reiterable(xs)) |> takewhile$(ys => not null(ys))
+    longer = _builtin_iterate(ys => reiterable(ys$[1:]), reiterable(xs)) |> takewhile$(
+        ys => not null(ys)
+    )
     return _built_all(xs, longer :: ([],))
 
 

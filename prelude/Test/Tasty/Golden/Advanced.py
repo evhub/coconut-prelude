@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd41d066f
+# __coconut_hash__ = 0xa933ff37
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Golden/Advanced.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -102,40 +102,44 @@ _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_var
 
 @_coconut_tco  #11 (line in Coconut source)
 def goldenTest(  #11 (line in Coconut source)
-    name: TestName, golden: IO[_coconut_typevar_A_0], tested: IO[_coconut_typevar_A_0], compared: _coconut.typing.Callable[[_coconut_typevar_A_0, _coconut_typevar_A_0], IO[Maybe[str]]], update: _coconut.typing.Callable[[_coconut_typevar_A_0], IO[T.Any]]  #12 (line in Coconut source)
-    ) -> TestTree:  #13 (line in Coconut source)
+    name: TestName,  #12 (line in Coconut source)
+    golden: IO[_coconut_typevar_A_0],  #13 (line in Coconut source)
+    tested: IO[_coconut_typevar_A_0],  #14 (line in Coconut source)
+    compared: _coconut.typing.Callable[[_coconut_typevar_A_0, _coconut_typevar_A_0], IO[Maybe[str]]],  #15 (line in Coconut source)
+    update: _coconut.typing.Callable[[_coconut_typevar_A_0], IO[T.Any]]  #16 (line in Coconut source)
+    ) -> TestTree:  #17 (line in Coconut source)
     """
     goldenTest :: TestName -> IO a -> IO a -> (a -> a -> IO (Maybe String)) -> (a -> IO ()) -> TestTree
     -- how to get the golden value and the tested one, what's wrong (if
     --  anything), and how to save a new golden value
-    """  #18 (line in Coconut source)
-    return _coconut_tail_call_of(goldenTest2)(name, golden, tested, compared, update, IO.__pure__(()))  #19 (line in Coconut source)
+    """  #22 (line in Coconut source)
+    return _coconut_tail_call_of(goldenTest2)(name, golden, tested, compared, update, IO.__pure__(()))  #23 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(goldenTest)  #11 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #22 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #26 (line in Coconut source)
 
-@_coconut_tco  #22 (line in Coconut source)
-def goldenTest2(  #22 (line in Coconut source)
-    name: TestName,  #23 (line in Coconut source)
-    golden: IO[_coconut_typevar_A_1],  #24 (line in Coconut source)
-    tested: IO[_coconut_typevar_A_1],  #25 (line in Coconut source)
-    compared: _coconut.typing.Callable[[_coconut_typevar_A_1, _coconut_typevar_A_1], IO[Maybe[str]]],  #26 (line in Coconut source)
-    update: _coconut.typing.Callable[[_coconut_typevar_A_1], IO[T.Any]],  #27 (line in Coconut source)
-    delete: IO[T.Any],  #28 (line in Coconut source)
-    ) -> TestTree:  #29 (line in Coconut source)
+@_coconut_tco  #26 (line in Coconut source)
+def goldenTest2(  #26 (line in Coconut source)
+    name: TestName,  #27 (line in Coconut source)
+    golden: IO[_coconut_typevar_A_1],  #28 (line in Coconut source)
+    tested: IO[_coconut_typevar_A_1],  #29 (line in Coconut source)
+    compared: _coconut.typing.Callable[[_coconut_typevar_A_1, _coconut_typevar_A_1], IO[Maybe[str]]],  #30 (line in Coconut source)
+    update: _coconut.typing.Callable[[_coconut_typevar_A_1], IO[T.Any]],  #31 (line in Coconut source)
+    delete: IO[T.Any]  #32 (line in Coconut source)
+    ) -> TestTree:  #33 (line in Coconut source)
     """
     goldenTest2 :: TestName -> IO a -> IO a -> (a -> a -> IO (Maybe String)) -> (a -> IO ()) -> IO () -> TestTree
     -- also with how to delete the output of the test, for --delete-output
-    """  #33 (line in Coconut source)
-    return _coconut_tail_call_of(singleTest)(name, Golden(golden, tested, compared, update, delete))  #34 (line in Coconut source)
+    """  #37 (line in Coconut source)
+    return _coconut_tail_call_of(singleTest)(name, Golden(golden, tested, compared, update, delete))  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(goldenTest2)  #22 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(goldenTest2)  #26 (line in Coconut source)
 
 
-__all__ = [  #37 (line in Coconut source)
-    "goldenTest",  #38 (line in Coconut source)
-    "goldenTest2"]  #39 (line in Coconut source)
+__all__ = [  #41 (line in Coconut source)
+    "goldenTest",  #42 (line in Coconut source)
+    "goldenTest2"]  #43 (line in Coconut source)

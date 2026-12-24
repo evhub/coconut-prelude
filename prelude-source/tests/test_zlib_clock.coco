@@ -9,7 +9,10 @@ from prelude import IO, Just, do, fromEnum, maxBound, minBound, pure, unIO, show
 from prelude.Codec.Compression import GZip, Zlib
 from prelude.Codec.Compression.Zlib import Raw
 from prelude.Codec.Compression.Zlib.Internal import (
-    CompressionStrategy, decompress, defaultDecompressParams as anyParams, gzipOrZlibFormat,
+    CompressionStrategy,
+    decompress,
+    defaultDecompressParams as anyParams,
+    gzipOrZlibFormat,
 )
 from prelude.System.Clock import (
     Clock,
@@ -33,18 +36,37 @@ contents = b"the same words, " * 100
 
 
 def test_formats() -> None:
-    assert [m.decompress(m.compress(contents)) for m in (GZip, Zlib, Raw)] == [contents] * 3
-    assert (gzip.decompress(GZip.compress(contents)), zlib.decompress(Zlib.compress(contents))) == (contents, contents)
+    assert (
+        [m.decompress(m.compress(contents)) for m in (GZip, Zlib, Raw)] == [contents] * 3
+    )
+    assert (
+        (
+            gzip.decompress(GZip.compress(contents)),
+            zlib.decompress(Zlib.compress(contents)),
+        )
+        == (contents, contents)
+    )
     assert zlib.decompress(Raw.compress(contents), -15) == contents
     assert [m.decompress(m.compress(b"")) for m in (GZip, Zlib, Raw)] == [b""] * 3
-    assert [decompress(gzipOrZlibFormat, anyParams, m.compress(contents)) for m in (GZip, Zlib)] == [contents] * 2
+    assert (
+        [
+            decompress(gzipOrZlibFormat, anyParams, m.compress(contents))
+            for m in (GZip, Zlib)
+        ]
+        == [contents] * 2
+    )
 
 
 def test_gzip_members() -> None:
     joined = GZip.compress(b"one ") + GZip.compress(b"two")
     assert GZip.decompress(joined) == b"one two"
     assert GZip.decompress(joined + b"\0\0") == b"one two"
-    assert GZip.decompressWith(GZip.defaultDecompressParams._replace(decompressAllMembers=False), joined) == b"one "
+    assert (
+        GZip.decompressWith(
+            GZip.defaultDecompressParams._replace(decompressAllMembers=False), joined
+        )
+        == b"one "
+    )
 
 
 def test_parameters() -> None:
@@ -55,24 +77,40 @@ def test_parameters() -> None:
     ]
     assert sizes[0] > len(contents) > sizes[1]
     strategies: CompressionStrategy[] = [
-        GZip.defaultStrategy, GZip.filteredStrategy, GZip.huffmanOnlyStrategy, GZip.rleStrategy, GZip.fixedStrategy
+        GZip.defaultStrategy,
+        GZip.filteredStrategy,
+        GZip.huffmanOnlyStrategy,
+        GZip.rleStrategy,
+        GZip.fixedStrategy,
     ]
     assert (
-        [Raw.decompress(Raw.compressWith(params._replace(compressStrategy=s), contents)) for s in strategies]
+        [
+            Raw.decompress(
+                Raw.compressWith(params._replace(compressStrategy=s), contents)
+            )
+            for s in strategies
+        ]
         == [contents] * 5
     )
-    small = params._replace(compressWindowBits=GZip.windowBits(9), compressMemoryLevel=GZip.minMemoryLevel)
+    small = params._replace(
+        compressWindowBits=GZip.windowBits(9), compressMemoryLevel=GZip.minMemoryLevel
+    )
     assert GZip.decompress(GZip.compressWith(small, contents)) == contents
     assert [type(raised(thunk)).__name__ for thunk in (
-        () => GZip.compressionLevel(10), () => GZip.windowBits(8), () => GZip.memoryLevel(0)
+        () => GZip.compressionLevel(10),
+        () => GZip.windowBits(8),
+        () => GZip.memoryLevel(0),
     )] == ["ErrorCall"] * 3
 
 
 def test_dictionaries() -> None:
     compressed = Zlib.compressWith(
-        Zlib.defaultCompressParams._replace(compressDictionary=Just(b"the same words")), contents
+        Zlib.defaultCompressParams._replace(compressDictionary=Just(b"the same words")),
+        contents,
     )
-    given = d => Zlib.decompressWith(Zlib.defaultDecompressParams._replace(decompressDictionary=Just(d)), compressed)
+    given = d => Zlib.decompressWith(
+        Zlib.defaultDecompressParams._replace(decompressDictionary=Just(d)), compressed
+    )
     assert given(b"the same words") == contents
     assert raised(() => given(b"others")) `isinstance` Zlib.DictionaryMismatch
     assert raised(() => Zlib.decompress(compressed)) `isinstance` Zlib.DictionaryRequired
@@ -94,15 +132,24 @@ def test_decompress_errors() -> None:
 
 
 def test_timespec() -> None:
-    assert (fromNanoSecs(1_500_000_000), toNanoSecs(TimeSpec(1, 5))) == (TimeSpec(1, 500_000_000), 1_000_000_005)
+    assert (fromNanoSecs(1_500_000_000), toNanoSecs(TimeSpec(1, 5))) == (
+        TimeSpec(1, 500_000_000), 1_000_000_005
+    )
     assert tuple(normalize(TimeSpec(1, -1))) == (0, 999_999_999)
-    assert TimeSpec(0, 1_000_000_000) == TimeSpec(1, 0) and hash(TimeSpec(0, 1_000_000_000)) == hash(TimeSpec(1, 0))
+    assert (
+        TimeSpec(0, 1_000_000_000) == TimeSpec(1, 0)
+        and hash(TimeSpec(0, 1_000_000_000)) == hash(TimeSpec(1, 0))
+    )
     assert (TimeSpec(1, 5) + 10, TimeSpec(1, 0) - TimeSpec(2, 1), 2 * TimeSpec(1, 1)) == (
         TimeSpec(1, 15), TimeSpec(-2, 999_999_999), TimeSpec(2, 2)
     )
-    assert (diffTimeSpec(TimeSpec(1, 0), TimeSpec(2, 1)), abs(TimeSpec(-1, 0))) == (TimeSpec(1, 1), TimeSpec(1, 0))
+    assert (diffTimeSpec(TimeSpec(1, 0), TimeSpec(2, 1)), abs(TimeSpec(-1, 0))) == (
+        TimeSpec(1, 1), TimeSpec(1, 0)
+    )
     assert TimeSpec(0, 2_000_000_000) > TimeSpec(1, 5) >= TimeSpec(1, 5)
-    assert (fromEnum(TimeSpec(1, 1)), toEnum(5, TimeSpec)) == (1_000_000_001, TimeSpec(0, 5))
+    assert (fromEnum(TimeSpec(1, 1)), toEnum(5, TimeSpec)) == (
+        1_000_000_001, TimeSpec(0, 5)
+    )
     assert show(TimeSpec(1, 5)) == "TimeSpec 1 5"
     assert (minBound(Clock), fromEnum(maxBound(Clock))) == (Monotonic(), 5)
 
@@ -118,7 +165,9 @@ def test_clocks() -> None:
         return pure((first, second, res))
 
     times = [unIO(twice(clock)) for clock in clocks]
-    assert all(first <= second and 0 < toNanoSecs(res) <= 10**9 for first, second, res in times)
+    assert all(
+        first <= second and 0 < toNanoSecs(res) <= 10**9 for first, second, res in times
+    )
     assert unIO(getTime(Realtime())).sec > 1_600_000_000
 
 
@@ -128,5 +177,9 @@ def test_seconds() -> None:
     assert (half.toTimeSpec, S.fromTimeSpec(TimeSpec(1, 5)), S.toNanoSecs(half)) == (
         TimeSpec(1, 500_000_000), Seconds("1.000000005"), 1_500_000_000
     )
-    assert (S.diffTimeSpec(Seconds(1), half), show(half)) == (Seconds("0.5"), "1.500000000")
-    assert unIO(S.getTime(Realtime())) > 1_600_000_000 and unIO(S.getRes(Monotonic())) < 1
+    assert (S.diffTimeSpec(Seconds(1), half), show(half)) == (
+        Seconds("0.5"), "1.500000000"
+    )
+    assert (
+        unIO(S.getTime(Realtime())) > 1_600_000_000 and unIO(S.getRes(Monotonic())) < 1
+    )

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x818b8610
+# __coconut_hash__ = 0xe2de9fcf
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Functor/Classes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -356,139 +356,163 @@ _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_var
 _coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #85 (line in Coconut source)
 _coconut_typevar_D_0 = _coconut.typing.TypeVar("_coconut_typevar_D_0", infer_variance=True)  #85 (line in Coconut source)
 
-def liftEq2(rel1: _coconut.typing.Callable[[_coconut_typevar_A_3, _coconut_typevar_B_2], bool], rel2: _coconut.typing.Callable[[_coconut_typevar_C_0, _coconut_typevar_D_0], bool], x: T.Any, y: T.Any) -> bool:  #85 (line in Coconut source)
+def liftEq2(  #85 (line in Coconut source)
+    rel1: _coconut.typing.Callable[[_coconut_typevar_A_3, _coconut_typevar_B_2], bool],  #86 (line in Coconut source)
+    rel2: _coconut.typing.Callable[[_coconut_typevar_C_0, _coconut_typevar_D_0], bool],  #87 (line in Coconut source)
+    x: T.Any,  #88 (line in Coconut source)
+    y: T.Any  #89 (line in Coconut source)
+    ) -> bool:  #90 (line in Coconut source)
     """
     liftEq2 :: Eq2 f => (a -> b -> Bool) -> (c -> d -> Bool) -> f a c -> f b d -> Bool
-    """  #88 (line in Coconut source)
-    return bimap(_coconut_complex_partial(_EqSide, {0: rel1, 2: True}, 3, ()), _coconut_complex_partial(_EqSide, {0: rel2, 2: True}, 3, ()), x) == bimap(  #89 (line in Coconut source)
-        _coconut_complex_partial(_EqSide, {0: rel1, 2: False}, 3, ()), _coconut_complex_partial(_EqSide, {0: rel2, 2: False}, 3, ()), y)  #90 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return bimap(_coconut_complex_partial(_EqSide, {0: rel1, 2: True}, 3, ()), _coconut_complex_partial(_EqSide, {0: rel2, 2: True}, 3, ()), x) == bimap(  #94 (line in Coconut source)
+        _coconut_complex_partial(_EqSide, {0: rel1, 2: False}, 3, ()), _coconut_complex_partial(_EqSide, {0: rel2, 2: False}, 3, ()), y)  #95 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftEq2)  #85 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #94 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #94 (line in Coconut source)
-_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #94 (line in Coconut source)
-_coconut_typevar_D_1 = _coconut.typing.TypeVar("_coconut_typevar_D_1", infer_variance=True)  #94 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #99 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #99 (line in Coconut source)
+_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #99 (line in Coconut source)
+_coconut_typevar_D_1 = _coconut.typing.TypeVar("_coconut_typevar_D_1", infer_variance=True)  #99 (line in Coconut source)
 
-@_coconut_tco  #94 (line in Coconut source)
-def liftCompare2(cmp1: _coconut.typing.Callable[[_coconut_typevar_A_4, _coconut_typevar_B_3], Ordering], cmp2: _coconut.typing.Callable[[_coconut_typevar_C_1, _coconut_typevar_D_1], Ordering], x: T.Any, y: T.Any) -> Ordering:  #94 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
+def liftCompare2(  #99 (line in Coconut source)
+    cmp1: _coconut.typing.Callable[[_coconut_typevar_A_4, _coconut_typevar_B_3], Ordering],  #100 (line in Coconut source)
+    cmp2: _coconut.typing.Callable[[_coconut_typevar_C_1, _coconut_typevar_D_1], Ordering],  #101 (line in Coconut source)
+    x: T.Any,  #102 (line in Coconut source)
+    y: T.Any  #103 (line in Coconut source)
+    ) -> Ordering:  #104 (line in Coconut source)
     """
     liftCompare2 :: Ord2 f => (a -> b -> Ordering) -> (c -> d -> Ordering) -> f a c -> f b d -> Ordering
-    """  #97 (line in Coconut source)
-    return _coconut_tail_call_of(compare)(  #98 (line in Coconut source)
-        bimap(_coconut_complex_partial(_OrdSide, {0: cmp1, 2: True}, 3, ()), _coconut_complex_partial(_OrdSide, {0: cmp2, 2: True}, 3, ()), x),  #99 (line in Coconut source)
-        bimap(_coconut_complex_partial(_OrdSide, {0: cmp1, 2: False}, 3, ()), _coconut_complex_partial(_OrdSide, {0: cmp2, 2: False}, 3, ()), y))  #100 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call_of(compare)(  #108 (line in Coconut source)
+        bimap(_coconut_complex_partial(_OrdSide, {0: cmp1, 2: True}, 3, ()), _coconut_complex_partial(_OrdSide, {0: cmp2, 2: True}, 3, ()), x),  #109 (line in Coconut source)
+        bimap(_coconut_complex_partial(_OrdSide, {0: cmp1, 2: False}, 3, ()), _coconut_complex_partial(_OrdSide, {0: cmp2, 2: False}, 3, ()), y))  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftCompare2)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftCompare2)  #99 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #104 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #104 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #114 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #114 (line in Coconut source)
 
-@_coconut_tco  #104 (line in Coconut source)
-def liftShowsPrec2(sp1: _coconut.typing.Callable[[int, _coconut_typevar_A_5], ShowS], sp2: _coconut.typing.Callable[[int, _coconut_typevar_B_4], ShowS], d: int, x: T.Any) -> ShowS:  #104 (line in Coconut source)
+@_coconut_tco  #114 (line in Coconut source)
+def liftShowsPrec2(  #114 (line in Coconut source)
+    sp1: _coconut.typing.Callable[[int, _coconut_typevar_A_5], ShowS],  #115 (line in Coconut source)
+    sp2: _coconut.typing.Callable[[int, _coconut_typevar_B_4], ShowS],  #116 (line in Coconut source)
+    d: int,  #117 (line in Coconut source)
+    x: T.Any  #118 (line in Coconut source)
+    ) -> ShowS:  #119 (line in Coconut source)
     """
     liftShowsPrec2 :: Show2 f => (Int -> a -> ShowS) -> … -> (Int -> b -> ShowS) -> … -> Int -> f a b -> ShowS
     -- (without the showList arguments, which only lists need)
-    """  #108 (line in Coconut source)
-    return _coconut_tail_call_of(showsPrec)(d, bimap(_coconut_partial(_ShowSide, sp1), _coconut_partial(_ShowSide, sp2), x))  #109 (line in Coconut source)
+    """  #123 (line in Coconut source)
+    return _coconut_tail_call_of(showsPrec)(d, bimap(_coconut_partial(_ShowSide, sp1), _coconut_partial(_ShowSide, sp2), x))  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftShowsPrec2)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftShowsPrec2)  #114 (line in Coconut source)
 
 
-@_coconut_tco  #112 (line in Coconut source)
-def eq1(xs: T.Any, ys: T.Any) -> bool:  #112 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
+def eq1(xs: T.Any, ys: T.Any) -> bool:  #127 (line in Coconut source)
     """
     eq1 :: (Eq1 f, Eq a) => f a -> f a -> Bool
-    """  #115 (line in Coconut source)
-    return _coconut_tail_call_of(liftEq)((_coconut.operator.eq), xs, ys)  #116 (line in Coconut source)
+    """  #130 (line in Coconut source)
+    return _coconut_tail_call_of(liftEq)((_coconut.operator.eq), xs, ys)  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(eq1)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(eq1)  #127 (line in Coconut source)
 
 
-@_coconut_tco  #119 (line in Coconut source)
-def compare1(xs: T.Any, ys: T.Any) -> Ordering:  #119 (line in Coconut source)
+@_coconut_tco  #134 (line in Coconut source)
+def compare1(xs: T.Any, ys: T.Any) -> Ordering:  #134 (line in Coconut source)
     """
     compare1 :: (Ord1 f, Ord a) => f a -> f a -> Ordering
-    """  #122 (line in Coconut source)
-    return _coconut_tail_call_of(liftCompare)(compare, xs, ys)  #123 (line in Coconut source)
+    """  #137 (line in Coconut source)
+    return _coconut_tail_call_of(liftCompare)(compare, xs, ys)  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(compare1)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(compare1)  #134 (line in Coconut source)
 
 
-@_coconut_tco  #126 (line in Coconut source)
-def showsPrec1(d: int, xs: T.Any) -> ShowS:  #126 (line in Coconut source)
+@_coconut_tco  #141 (line in Coconut source)
+def showsPrec1(d: int, xs: T.Any) -> ShowS:  #141 (line in Coconut source)
     """
     showsPrec1 :: (Show1 f, Show a) => Int -> f a -> ShowS
-    """  #129 (line in Coconut source)
-    return _coconut_tail_call_of(liftShowsPrec)(showsPrec, showList, d, xs)  #130 (line in Coconut source)
+    """  #144 (line in Coconut source)
+    return _coconut_tail_call_of(liftShowsPrec)(showsPrec, showList, d, xs)  #145 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showsPrec1)  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showsPrec1)  #141 (line in Coconut source)
 
 
-@_coconut_tco  #133 (line in Coconut source)
-def eq2(x: T.Any, y: T.Any) -> bool:  #133 (line in Coconut source)
+@_coconut_tco  #148 (line in Coconut source)
+def eq2(x: T.Any, y: T.Any) -> bool:  #148 (line in Coconut source)
     """
     eq2 :: (Eq2 f, Eq a, Eq b) => f a b -> f a b -> Bool
-    """  #136 (line in Coconut source)
-    return _coconut_tail_call_of(liftEq2)((_coconut.operator.eq), (_coconut.operator.eq), x, y)  #137 (line in Coconut source)
+    """  #151 (line in Coconut source)
+    return _coconut_tail_call_of(liftEq2)((_coconut.operator.eq), (_coconut.operator.eq), x, y)  #152 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(eq2)  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(eq2)  #148 (line in Coconut source)
 
 
-@_coconut_tco  #140 (line in Coconut source)
-def compare2(x: T.Any, y: T.Any) -> Ordering:  #140 (line in Coconut source)
+@_coconut_tco  #155 (line in Coconut source)
+def compare2(x: T.Any, y: T.Any) -> Ordering:  #155 (line in Coconut source)
     """
     compare2 :: (Ord2 f, Ord a, Ord b) => f a b -> f a b -> Ordering
-    """  #143 (line in Coconut source)
-    return _coconut_tail_call_of(liftCompare2)(compare, compare, x, y)  #144 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    return _coconut_tail_call_of(liftCompare2)(compare, compare, x, y)  #159 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(compare2)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(compare2)  #155 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def showsPrec2(d: int, x: T.Any) -> ShowS:  #147 (line in Coconut source)
+@_coconut_tco  #162 (line in Coconut source)
+def showsPrec2(d: int, x: T.Any) -> ShowS:  #162 (line in Coconut source)
     """
     showsPrec2 :: (Show2 f, Show a, Show b) => Int -> f a b -> ShowS
-    """  #150 (line in Coconut source)
-    return _coconut_tail_call_of(liftShowsPrec2)(showsPrec, showsPrec, d, x)  #151 (line in Coconut source)
+    """  #165 (line in Coconut source)
+    return _coconut_tail_call_of(liftShowsPrec2)(showsPrec, showsPrec, d, x)  #166 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showsPrec2)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showsPrec2)  #162 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #154 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #169 (line in Coconut source)
 
-@_coconut_tco  #154 (line in Coconut source)
-def showsUnaryWith(sp: _coconut.typing.Callable[[int, _coconut_typevar_A_6], ShowS], name: str, d: int, x: _coconut_typevar_A_6) -> ShowS:  #154 (line in Coconut source)
+@_coconut_tco  #169 (line in Coconut source)
+def showsUnaryWith(sp: _coconut.typing.Callable[[int, _coconut_typevar_A_6], ShowS], name: str, d: int, x: _coconut_typevar_A_6) -> ShowS:  #169 (line in Coconut source)
     """
     showsUnaryWith :: (Int -> a -> ShowS) -> String -> Int -> a -> ShowS
     -- e.g. showsUnaryWith(showsPrec, "Just", 11, 3)("") == "(Just 3)"
-    """  #158 (line in Coconut source)
-    return _coconut_tail_call_of(showParen)(d > 10, _coconut_forward_compose(sp(11, x), showChar(" "), showString(name)))  #159 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    return _coconut_tail_call_of(showParen)(d > 10, _coconut_forward_compose(sp(11, x), showChar(" "), showString(name)))  #174 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showsUnaryWith)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showsUnaryWith)  #169 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #162 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #162 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #177 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #177 (line in Coconut source)
 
-@_coconut_tco  #162 (line in Coconut source)
-def showsBinaryWith(sp1: _coconut.typing.Callable[[int, _coconut_typevar_A_7], ShowS], sp2: _coconut.typing.Callable[[int, _coconut_typevar_B_5], ShowS], name: str, d: int, x: _coconut_typevar_A_7, y: _coconut_typevar_B_5) -> ShowS:  #162 (line in Coconut source)
+@_coconut_tco  #177 (line in Coconut source)
+def showsBinaryWith(  #177 (line in Coconut source)
+    sp1: _coconut.typing.Callable[[int, _coconut_typevar_A_7], ShowS],  #178 (line in Coconut source)
+    sp2: _coconut.typing.Callable[[int, _coconut_typevar_B_5], ShowS],  #179 (line in Coconut source)
+    name: str,  #180 (line in Coconut source)
+    d: int,  #181 (line in Coconut source)
+    x: _coconut_typevar_A_7,  #182 (line in Coconut source)
+    y:  #183 (line in Coconut source)
+    _coconut_typevar_B_5) -> ShowS:  #184 (line in Coconut source)
     """
     showsBinaryWith :: (Int -> a -> ShowS) -> (Int -> b -> ShowS) -> String -> Int -> a -> b -> ShowS
-    """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(showParen)(d > 10, _coconut_forward_compose(sp2(11, y), showChar(" "), sp1(11, x), showChar(" "), showString(name)))  #166 (line in Coconut source)
+    """  #187 (line in Coconut source)
+    return _coconut_tail_call_of(showParen)(  #188 (line in Coconut source)
+        d > 10,  #189 (line in Coconut source)
+        _coconut_forward_compose(sp2(11, y), showChar(" "), sp1(11, x), showChar(" "), showString(name)))  #190 (line in Coconut source)
 
 
 # Reading:
@@ -496,16 +520,16 @@ def showsBinaryWith(sp1: _coconut.typing.Callable[[int, _coconut_typevar_A_7], S
 
 #: readsPrec1 :: (Read1 f, Read a) => Int -> ReadS (f a)
 #: -- (reads already works out the type of what it reads from the syntax)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showsBinaryWith)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showsBinaryWith)  #177 (line in Coconut source)
 
 
-readsPrec1 = readsPrec  #174 (line in Coconut source)
+readsPrec1 = readsPrec  #199 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #177 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #202 (line in Coconut source)
 
-@_coconut_tco  #177 (line in Coconut source)
-def readsData(reader: _coconut.typing.Callable[[str], ReadS[_coconut_typevar_A_8]], d: int, s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_8, str])]:  #177 (line in Coconut source)
+@_coconut_tco  #202 (line in Coconut source)
+def readsData(reader: _coconut.typing.Callable[[str], ReadS[_coconut_typevar_A_8]], d: int, s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_8, str])]:  #202 (line in Coconut source)
     """
     readsData :: (String -> ReadS a) -> Int -> ReadS a
     -- reads a constructor application, parenthesized if it has to be, from
@@ -513,111 +537,122 @@ def readsData(reader: _coconut.typing.Callable[[str], ReadS[_coconut_typevar_A_8
     --      readsData(name => s => (
     --          [*readsUnaryWith(readsPrec, "A", A, name, s), *readsUnaryWith(readsPrec, "B", B, name, s)]
     --      ), d, s)
-    """  #185 (line in Coconut source)
-    return _coconut_tail_call_of(readParen(d > 10, lambda r: [result for name, rest in lex(r) for result in reader(name)(rest)]))(s)  #186 (line in Coconut source)
+    """  #210 (line in Coconut source)
+    return _coconut_tail_call_of(readParen(  #211 (line in Coconut source)
+        d > 10, lambda r: [result for name, rest in lex(r) for result in reader(name)(rest)])  #212 (line in Coconut source)
+        )(s)  #213 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readsData)  #177 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readsData)  #202 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #189 (line in Coconut source)
-_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #189 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #216 (line in Coconut source)
+_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #216 (line in Coconut source)
 
-def readsUnaryWith(rp: _coconut.typing.Callable[[int, str], _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_9, str])]], name: str, cons: _coconut.typing.Callable[[_coconut_typevar_A_9], _coconut_typevar_R_0], found: str, s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_R_0, str])]:  #189 (line in Coconut source)
+def readsUnaryWith(rp: _coconut.typing.Callable[[int, str], _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_9, str])]], name: str, cons: _coconut.typing.Callable[[_coconut_typevar_A_9], _coconut_typevar_R_0], found: str, s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_R_0, str])]:  #216 (line in Coconut source)
     """
     readsUnaryWith :: (Int -> ReadS a) -> String -> (a -> t) -> String -> ReadS t
     -- the argument of the unary constructor cons, if the name that was
     --  found is its name
-    """  #194 (line in Coconut source)
-    return [(cons(x), rest) for x, rest in rp(11, s)] if found == name else []  #195 (line in Coconut source)
+    """  #221 (line in Coconut source)
+    return [(cons(x), rest) for x, rest in rp(11, s)] if found == name else []  #222 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readsUnaryWith)  #189 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readsUnaryWith)  #216 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #198 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #198 (line in Coconut source)
-_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #198 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #225 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #225 (line in Coconut source)
+_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #225 (line in Coconut source)
 
-def readsBinaryWith(  #198 (line in Coconut source)
-    rp1: _coconut.typing.Callable[[int, str], _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_10, str])]],  #199 (line in Coconut source)
-    rp2: _coconut.typing.Callable[[int, str], _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_B_6, str])]],  #200 (line in Coconut source)
-    name: str,  #201 (line in Coconut source)
-    cons: _coconut.typing.Callable[[_coconut_typevar_A_10, _coconut_typevar_B_6], _coconut_typevar_R_1],  #202 (line in Coconut source)
-    found: str,  #203 (line in Coconut source)
-    s: str,  #204 (line in Coconut source)
-    ) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_R_1, str])]:  #205 (line in Coconut source)
+def readsBinaryWith(  #225 (line in Coconut source)
+    rp1: _coconut.typing.Callable[[int, str], _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_10, str])]],  #226 (line in Coconut source)
+    rp2: _coconut.typing.Callable[[int, str], _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_B_6, str])]],  #227 (line in Coconut source)
+    name: str,  #228 (line in Coconut source)
+    cons: _coconut.typing.Callable[[_coconut_typevar_A_10, _coconut_typevar_B_6], _coconut_typevar_R_1],  #229 (line in Coconut source)
+    found: str,  #230 (line in Coconut source)
+    s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_R_1,  #231 (line in Coconut source)
+    str])]:  #232 (line in Coconut source)
     """
     readsBinaryWith :: (Int -> ReadS a) -> (Int -> ReadS b) -> String -> (a -> b -> t) -> String -> ReadS t
-    """  #208 (line in Coconut source)
-    return [(cons(x, y), rest2) for x, rest1 in rp1(11, s) for y, rest2 in rp2(11, rest1)] if found == name else []  #209 (line in Coconut source)
+    """  #235 (line in Coconut source)
+    return (  #236 (line in Coconut source)
+        [(cons(x, y), rest2) for x, rest1 in rp1(11, s) for y, rest2 in rp2(11, rest1)]  #237 (line in Coconut source)
+        if found == name  #238 (line in Coconut source)
+        else [])  #239 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readsBinaryWith)  #198 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readsBinaryWith)  #225 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #212 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #243 (line in Coconut source)
 
-@_coconut_tco  #212 (line in Coconut source)
-def readData(reader: ReadPrec[_coconut_typevar_A_11]) -> ReadPrec[_coconut_typevar_A_11]:  #212 (line in Coconut source)
+@_coconut_tco  #243 (line in Coconut source)
+def readData(reader: ReadPrec[_coconut_typevar_A_11]) -> ReadPrec[_coconut_typevar_A_11]:  #243 (line in Coconut source)
     """
     readData :: ReadPrec a -> ReadPrec a
     -- readsData for a ReadPrec, made with readUnaryWith and readBinaryWith
-    """  #216 (line in Coconut source)
-    return _coconut_tail_call_of(parens)(prec(10, reader))  #217 (line in Coconut source)
+    """  #247 (line in Coconut source)
+    return _coconut_tail_call_of(parens)(prec(10, reader))  #248 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readData)  #212 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readData)  #243 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #220 (line in Coconut source)
-_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #220 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #251 (line in Coconut source)
+_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #251 (line in Coconut source)
 
-@_coconut_tco  #220 (line in Coconut source)
-def readUnaryWith(rp: ReadPrec[_coconut_typevar_A_12], name: str, cons: _coconut.typing.Callable[[_coconut_typevar_A_12], _coconut_typevar_R_2]) -> ReadPrec[_coconut_typevar_R_2]:  #220 (line in Coconut source)
+@_coconut_tco  #251 (line in Coconut source)
+def readUnaryWith(rp: ReadPrec[_coconut_typevar_A_12], name: str, cons: _coconut.typing.Callable[[_coconut_typevar_A_12], _coconut_typevar_R_2]) -> ReadPrec[_coconut_typevar_R_2]:  #251 (line in Coconut source)
     """
     readUnaryWith :: ReadPrec a -> String -> (a -> t) -> ReadPrec t
-    """  #223 (line in Coconut source)
-    return _coconut_tail_call_of(expectP(Ident(name)).__bind__)(lambda _: step(rp).__fmap__(cons))  #224 (line in Coconut source)
+    """  #254 (line in Coconut source)
+    return _coconut_tail_call_of(expectP(Ident(name)).__bind__)(lambda _: step(rp).__fmap__(cons))  #255 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readUnaryWith)  #220 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readUnaryWith)  #251 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #227 (line in Coconut source)
-_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #227 (line in Coconut source)
-_coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #227 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #258 (line in Coconut source)
+_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #258 (line in Coconut source)
+_coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #258 (line in Coconut source)
 
-@_coconut_tco  #227 (line in Coconut source)
-def readBinaryWith(rp1: ReadPrec[_coconut_typevar_A_13], rp2: ReadPrec[_coconut_typevar_B_7], name: str, cons: _coconut.typing.Callable[[_coconut_typevar_A_13, _coconut_typevar_B_7], _coconut_typevar_R_3]) -> ReadPrec[_coconut_typevar_R_3]:  #227 (line in Coconut source)
+@_coconut_tco  #258 (line in Coconut source)
+def readBinaryWith(  #258 (line in Coconut source)
+    rp1: ReadPrec[_coconut_typevar_A_13],  #259 (line in Coconut source)
+    rp2: ReadPrec[_coconut_typevar_B_7],  #260 (line in Coconut source)
+    name: str,  #261 (line in Coconut source)
+    cons: _coconut.typing.Callable[[_coconut_typevar_A_13, _coconut_typevar_B_7], _coconut_typevar_R_3]  #262 (line in Coconut source)
+    ) -> ReadPrec[_coconut_typevar_R_3]:  #263 (line in Coconut source)
     """
     readBinaryWith :: ReadPrec a -> ReadPrec b -> String -> (a -> b -> t) -> ReadPrec t
-    """  #230 (line in Coconut source)
-    return _coconut_tail_call_of(expectP(Ident(name)).__bind__)(lambda _: step(rp1).__bind__(lambda x: step(rp2).__fmap__(lambda y: cons(x, y))))  #231 (line in Coconut source)
+    """  #266 (line in Coconut source)
+    return _coconut_tail_call_of(expectP(Ident(name)).__bind__)(  #267 (line in Coconut source)
+        lambda _: step(rp1).__bind__(lambda x: step(rp2).__fmap__(lambda y: cons(x, y))))  #268 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readBinaryWith)  #227 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readBinaryWith)  #258 (line in Coconut source)
 
 
-__all__ = [  #234 (line in Coconut source)
-    "liftEq",  #235 (line in Coconut source)
-    "liftCompare",  #236 (line in Coconut source)
-    "liftShowsPrec",  #237 (line in Coconut source)
-    "liftEq2",  #238 (line in Coconut source)
-    "liftCompare2",  #239 (line in Coconut source)
-    "liftShowsPrec2",  #240 (line in Coconut source)
-    "eq1",  #241 (line in Coconut source)
-    "compare1",  #242 (line in Coconut source)
-    "showsPrec1",  #243 (line in Coconut source)
-    "eq2",  #244 (line in Coconut source)
-    "compare2",  #245 (line in Coconut source)
-    "showsPrec2",  #246 (line in Coconut source)
-    "showsUnaryWith",  #247 (line in Coconut source)
-    "showsBinaryWith",  #248 (line in Coconut source)
-    "readsPrec1",  #249 (line in Coconut source)
-    "readsData",  #250 (line in Coconut source)
-    "readsUnaryWith",  #251 (line in Coconut source)
-    "readsBinaryWith",  #252 (line in Coconut source)
-    "readData",  #253 (line in Coconut source)
-    "readUnaryWith",  #254 (line in Coconut source)
-    "readBinaryWith"]  #255 (line in Coconut source)
+__all__ = [  #272 (line in Coconut source)
+    "liftEq",  #273 (line in Coconut source)
+    "liftCompare",  #274 (line in Coconut source)
+    "liftShowsPrec",  #275 (line in Coconut source)
+    "liftEq2",  #276 (line in Coconut source)
+    "liftCompare2",  #277 (line in Coconut source)
+    "liftShowsPrec2",  #278 (line in Coconut source)
+    "eq1",  #279 (line in Coconut source)
+    "compare1",  #280 (line in Coconut source)
+    "showsPrec1",  #281 (line in Coconut source)
+    "eq2",  #282 (line in Coconut source)
+    "compare2",  #283 (line in Coconut source)
+    "showsPrec2",  #284 (line in Coconut source)
+    "showsUnaryWith",  #285 (line in Coconut source)
+    "showsBinaryWith",  #286 (line in Coconut source)
+    "readsPrec1",  #287 (line in Coconut source)
+    "readsData",  #288 (line in Coconut source)
+    "readsUnaryWith",  #289 (line in Coconut source)
+    "readsBinaryWith",  #290 (line in Coconut source)
+    "readData",  #291 (line in Coconut source)
+    "readUnaryWith",  #292 (line in Coconut source)
+    "readBinaryWith"]  #293 (line in Coconut source)

@@ -3,7 +3,13 @@ Data.Text.Zipper.Generic.Words: moving over words, and deleting them.
 """
 
 from prelude.base.types import Just, Maybe, nothing
-from prelude.Data.Text.Zipper import TextZipper, deleteChar, deletePrevChar, moveLeft, moveRight
+from prelude.Data.Text.Zipper import (
+    TextZipper,
+    deleteChar,
+    deletePrevChar,
+    moveLeft,
+    moveRight,
+)
 
 
 def _char_to_the_left(tz: TextZipper) -> Maybe[str] =
@@ -15,7 +21,10 @@ def _char_to_the_right(tz: TextZipper) -> Maybe[str] =
 
 
 def _over_word(
-    look: TextZipper -> Maybe[str], step: TextZipper -> TextZipper, in_word: bool, tz: TextZipper
+    look: TextZipper -> Maybe[str],
+    step: TextZipper -> TextZipper,
+    in_word: bool,
+    tz: TextZipper,
 ) -> TextZipper:
     """Over spaces, and then everything up to the next space."""
     match look(tz):

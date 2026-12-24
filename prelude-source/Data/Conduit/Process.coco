@@ -18,7 +18,14 @@ from prelude.Data.Conduit import Sink, Source, awaitForever, fuse, runConduit, _
 from prelude.Data.Conduit.Combinators import sourceHandle
 from prelude.System.Exit import ExitCode, ExitSuccess
 from prelude.System.Process import (
-    CreatePipe, CreateProcess, ProcessHandle, cleanupProcess, createProcess, shell, terminateProcess, waitForProcess,
+    CreatePipe,
+    CreateProcess,
+    ProcessHandle,
+    cleanupProcess,
+    createProcess,
+    shell,
+    terminateProcess,
+    waitForProcess,
 )
 import prelude.Data.ByteString as _B
 
@@ -33,7 +40,9 @@ class ProcessExitedUnsuccessfully(Exception):
         self.process = process  # NOQA (an exception's own fields)
         self.exitCode = exitCode  # NOQA
 
-    def __str__(self) -> str = f"process exited with {self.exitCode!r}: {self.process.cmdspec!r}"
+    def __str__(self) -> str = (
+        f"process exited with {self.exitCode!r}: {self.process.cmdspec!r}"
+    )
 
 
 def sourceProcessWithConsumer[R](cp: CreateProcess, consumer: Sink[bytes, R]) -> IO[(ExitCode; R)] =
@@ -92,9 +101,13 @@ def sourceProcessWithStreams[A, B](
         def run(hin: T.Any, hout: T.Any, herr: T.Any, ph: ProcessHandle) -> IO[T.Any]:
             # (terminating it closes its ends of the pipes, so that whatever is reading from them finishes too)
             guarded = conduit => runConduit(conduit) `onException` terminateProcess(ph)
-            feed = finally_(_ignoring_closed(guarded(fuse(stdin, _feeding(hin)))), _ignoring_closed(_IO.hClose(hin)))
+            feed = finally_(
+                _ignoring_closed(guarded(fuse(stdin, _feeding(hin)))),
+                _ignoring_closed(_IO.hClose(hin)),
+            )
             outputs = concurrently(
-                guarded(fuse(sourceHandle(hout), stdout)), guarded(fuse(sourceHandle(herr), stderr))
+                guarded(fuse(sourceHandle(hout), stdout)),
+                guarded(fuse(sourceHandle(herr), stderr)),
             )
             return concurrently(feed, outputs) `bind` (def ((_, (out, err))) => (
                 waitForProcess(ph).__fmap__(code => (code, out, err))
@@ -120,15 +133,25 @@ def withCheckedProcessCleanup[R](
     --  the process fails, and terminates it if use does.
     """
     _piped(cp, (hin, hout, herr, ph) => (
-        use((_feeding(hin), _ignoring_closed(_IO.hClose(hin))), sourceHandle(hout), sourceHandle(herr))
+        use(
+            (_feeding(hin), _ignoring_closed(_IO.hClose(hin))),
+            sourceHandle(hout),
+            sourceHandle(herr),
+        )
         `onException` terminateProcess(ph)
     ) `bind` (result => (
-        _ignoring_closed(_IO.hClose(hin)) `seqM` waitForProcess(ph) `bind` _check_exit$(cp, result)
+        _ignoring_closed(_IO.hClose(hin))
+        `seqM` waitForProcess(ph)
+        `bind` _check_exit$(cp, result)
     )))
 
 
 def _check_exit(cp: CreateProcess, result: T.Any, code: ExitCode) -> IO[T.Any] =
-    pure(result) if code `isinstance` ExitSuccess else throwIO(ProcessExitedUnsuccessfully(cp, code))
+    (
+        pure(result)
+        if code `isinstance` ExitSuccess
+        else throwIO(ProcessExitedUnsuccessfully(cp, code))
+    )
 
 
 __all__ = [

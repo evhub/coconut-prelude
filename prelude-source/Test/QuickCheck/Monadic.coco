@@ -38,7 +38,9 @@ data PropertyM[A](unPropertyM: (A -> Gen[T.Any]) -> Gen[T.Any]) from Monadic[A]:
     @staticmethod
     def __pure__(x: T.Any) -> PropertyM[T.Any] = PropertyM(k => k(x))
 
-    def __fmap__[B](self, func: A -> B) -> PropertyM[B] = PropertyM(k => self.unPropertyM(func ..> k))
+    def __fmap__[B](self, func: A -> B) -> PropertyM[B] = PropertyM(
+        k => self.unPropertyM(func ..> k)
+    )
 
     def __bind__[B](self, func: A -> PropertyM[B]) -> PropertyM[B] =
         PropertyM(k => self.unPropertyM(x => asPropertyM(func(x)).unPropertyM(k)))
@@ -93,7 +95,9 @@ def assertWith(ok: bool, msg: str) -> PropertyM[Unit] =
     assertWith :: Monad m => Bool -> String -> PropertyM m ()
     -- shows msg if the test fails (here or later on)
     """
-    monitor(counterexample$((" Passed: " if ok else " Failed: ") + msg)) `bind` (_ => assert_(ok))
+    monitor(counterexample$((" Passed: " if ok else " Failed: ") + msg)) `bind` (
+        _ => assert_(ok)
+    )
 
 
 def pre(ok: bool) -> PropertyM[Unit] =
@@ -160,7 +164,9 @@ def assertExceptionIO(pred: Exception -> bool, action: IO[T.Any]) -> PropertyM[U
     """
     assertExceptionIO :: Exception exception => (exception -> Bool) -> IO a -> PropertyM IO ()
     """
-    run(IO(() => _raises(pred, action))).__bind__(ok => assertWith(ok, "expected an exception"))
+    run(IO(() => _raises(pred, action))).__bind__(
+        ok => assertWith(ok, "expected an exception")
+    )
 
 
 def monadic(runner: T.Any -> T.Any, m: PropertyM[T.Any]) -> Property =
@@ -169,10 +175,16 @@ def monadic(runner: T.Any -> T.Any, m: PropertyM[T.Any]) -> Property =
     -- runner runs an action of the monad, giving the property in it, e.g.
     --  s => evalState(s, 0)
     """
-    Property((n, r) => \property(runner(asPropertyM(m).unPropertyM(_finish).run(n, r))).rose(n, r))
+    Property(
+        (n, r) => \property(runner(asPropertyM(m).unPropertyM(_finish).run(n, r))).rose(
+            n, r
+        )
+    )
 
 
-def _finish(result: T.Any) -> Gen[T.Any] = Gen.__pure__(pure(\property(True if result == () else result)))
+def _finish(result: T.Any) -> Gen[T.Any] = Gen.__pure__(
+    pure(\property(True if result == () else result))
+)
 
 
 def monadicIO(m: PropertyM[T.Any]) -> Property =

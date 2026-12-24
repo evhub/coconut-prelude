@@ -5,7 +5,16 @@ Control.Monad.Writer: the Writer monad, which accumulates a Monoid output.
 import typing as T
 
 import prelude.Control.Monad.Writer.Class as _class
-from prelude.base.classes import Generalizable, asActionOf, Monadic, Polymorphic, Pure, bind, mappend, mempty
+from prelude.base.classes import (
+    Generalizable,
+    asActionOf,
+    Monadic,
+    Polymorphic,
+    Pure,
+    bind,
+    mappend,
+    mempty,
+)
 from prelude.base.instances import defines
 from prelude.base.types import Unit
 from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT, execWriterT, mapWriterT, writerT  # NOQA (re-exported, as mtl does)
@@ -27,7 +36,9 @@ data Writer[W, A](runWriter: (A; W)) from Monadic[A], Generalizable:
     def __bind__[B](self, func: A -> Writer[W, B]) -> Writer[W, B]:
         a, w1 = self.runWriter
         next_m: T.Any = func(a)
-        if not next_m `isinstance` (Writer, Pure) and (next_m `isinstance` Polymorphic or next_m `defines` "__bind__"):
+        if not next_m `isinstance` (Writer, Pure) and (
+            next_m `isinstance` Polymorphic or next_m `defines` "__bind__"
+        ):
             # a do block whose first action is of Writer, but which is in a transformer
             return self.generalize() `bind` (_ => next_m)
         b, w2 = asWriter(next_m).runWriter

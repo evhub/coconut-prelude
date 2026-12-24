@@ -198,7 +198,12 @@ def sampleWindow[A](size: int, period: float) -> SF[A, MaybeEvent[T.List[A]]] =
     )
 
 
-def _windowed(size: int, window: T.Tuple[T.Any, ...], x: T.Any, e: MaybeEvent[T.List[T.Any]]) -> T.Any:
+def _windowed(
+    size: int,
+    window: T.Tuple[T.Any, ...],
+    x: T.Any,
+    e: MaybeEvent[T.List[T.Any]],
+) -> T.Any:
     if not e `isinstance` Event:
         return (window, e)
     wider = (*window, *([x] * len(e.x)))
@@ -211,10 +216,15 @@ def recur[A, B](sf: AnySF[A, MaybeEvent[B]]) -> SF[A, MaybeEvent[B]] =
     recur :: SF a (Event b) -> SF a (Event b)
     -- starts again whenever its event happens
     """
-    switch(fanout(never, sf), x => startingWith(Event(x), recur(startingWith(noEvent, sf))))
+    switch(
+        fanout(never, sf), x => startingWith(Event(x), recur(startingWith(noEvent, sf)))
+    )
 
 
-def andThenE[A, B](first: AnySF[A, MaybeEvent[B]], second: AnySF[A, MaybeEvent[B]]) -> SF[A, MaybeEvent[B]] =
+def andThenE[A, B](
+    first: AnySF[A, MaybeEvent[B]],
+    second: AnySF[A, MaybeEvent[B]],
+) -> SF[A, MaybeEvent[B]] =
     """
     andThen :: SF a (Event b) -> SF a (Event b) -> SF a (Event b)
     -- the first event of one, and then the other's (andThen is (>>>) here)

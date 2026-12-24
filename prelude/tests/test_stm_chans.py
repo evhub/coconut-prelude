@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9ae182d1
+# __coconut_hash__ = 0xbd5936a6
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_stm_chans.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -137,95 +137,101 @@ BOUNDED = [TBMQueue, TBMChan, TBChan]  #28 (line in Coconut source)
 
 @_coconut_tco  #31 (line in Coconut source)
 def new(module: T.Any, capacity: int=10) -> T.Any:  #31 (line in Coconut source)
-    if module in BOUNDED:  #32 (line in Coconut source)
-        return _coconut_tail_call_of(unIO)(of(module, "new_IO")(capacity))  #32 (line in Coconut source)
-    return _coconut_tail_call_of(unIO)(of(module, "new_IO"))  #32 (line in Coconut source)
+    if module in BOUNDED:  #34 (line in Coconut source)
+        return _coconut_tail_call_of(unIO)(of(module, "new_IO")(capacity))  #33 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(of(module, "new_IO"))  #35 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(new)  #31 (line in Coconut source)
 
 
-@pytest.mark.parametrize("module", CLOSABLE)  #35 (line in Coconut source)
-def test_closing(module: T.Any) -> None:  #36 (line in Coconut source)
-    q = new(module)  #37 (line in Coconut source)
-    assert run(of(module, "tryRead_")(q)) == Just(nothing) == run(of(module, "tryPeek_")(q))  #38 (line in Coconut source)
-    assert run((seqM)(of(module, "write_")(q, 1), of(module, "write_")(q, 2))) == ()  #39 (line in Coconut source)
-    assert run(of(module, "read_")(q)) == Just(1)  #40 (line in Coconut source)
-    assert run((seqM)(of(module, "unGet_")(q, 0), of(module, "peek_")(q))) == Just(0)  #41 (line in Coconut source)
-    assert run(of(module, "isClosed_")(q)) is False  #42 (line in Coconut source)
-    run(of(module, "close_")(q))  #43 (line in Coconut source)
-    run(of(module, "write_")(q, 3))  #44 (line in Coconut source)
-    assert run(of(module, "isClosed_")(q)) is True  #45 (line in Coconut source)
+@pytest.mark.parametrize("module", CLOSABLE)  #39 (line in Coconut source)
+def test_closing(module: T.Any) -> None:  #40 (line in Coconut source)
+    q = new(module)  #41 (line in Coconut source)
+    assert (  #42 (line in Coconut source)
+        run(of(module, "tryRead_")(q)) == Just(nothing) == run(of(module, "tryPeek_")(q)))  #43 (line in Coconut source)
+    assert run((seqM)(of(module, "write_")(q, 1), of(module, "write_")(q, 2))) == ()  #45 (line in Coconut source)
+    assert run(of(module, "read_")(q)) == Just(1)  #46 (line in Coconut source)
+    assert run((seqM)(of(module, "unGet_")(q, 0), of(module, "peek_")(q))) == Just(0)  #47 (line in Coconut source)
+    assert run(of(module, "isClosed_")(q)) is False  #48 (line in Coconut source)
+    run(of(module, "close_")(q))  #49 (line in Coconut source)
+    run(of(module, "write_")(q, 3))  #50 (line in Coconut source)
+    assert run(of(module, "isClosed_")(q)) is True  #51 (line in Coconut source)
 # what was there can still be read
-    assert run(of(module, "tryRead_")(q)) == Just(Just(0))  #47 (line in Coconut source)
-    assert run(of(module, "tryPeek_")(q)) == Just(Just(2))  #48 (line in Coconut source)
-    assert run(of(module, "isEmpty_")(q)) is False  #49 (line in Coconut source)
-    assert run(of(module, "read_")(q)) == Just(2)  #50 (line in Coconut source)
-    assert run(of(module, "read_")(q)) == nothing == run(of(module, "peek_")(q))  #51 (line in Coconut source)
-    assert run(of(module, "tryRead_")(q)) == nothing == run(of(module, "tryPeek_")(q))  #52 (line in Coconut source)
-    assert run(of(module, "isEmpty_")(q)) is True  #53 (line in Coconut source)
+    assert run(of(module, "tryRead_")(q)) == Just(Just(0))  #53 (line in Coconut source)
+    assert run(of(module, "tryPeek_")(q)) == Just(Just(2))  #54 (line in Coconut source)
+    assert run(of(module, "isEmpty_")(q)) is False  #55 (line in Coconut source)
+    assert run(of(module, "read_")(q)) == Just(2)  #56 (line in Coconut source)
+    assert run(of(module, "read_")(q)) == nothing == run(of(module, "peek_")(q))  #57 (line in Coconut source)
+    assert run(of(module, "tryRead_")(q)) == nothing == run(of(module, "tryPeek_")(q))  #58 (line in Coconut source)
+    assert run(of(module, "isEmpty_")(q)) is True  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_closing)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_closing)  #39 (line in Coconut source)
 
 
-@pytest.mark.parametrize("module", CLOSABLE)  #56 (line in Coconut source)
-def test_consumers_stop_when_it_closes(module: T.Any) -> None:  #57 (line in Coconut source)
-    @do  #58 (line in Coconut source)
-    async def drained(q, total) -> IO[int]:  #59 (line in Coconut source)
-        item: T.Any = await atomically(of(module, "read_")(q))  #60 (line in Coconut source)
-        return maybe(pure(total), lambda x: drained(q, total + x), item)  #61 (line in Coconut source)
+@pytest.mark.parametrize("module", CLOSABLE)  #62 (line in Coconut source)
+def test_consumers_stop_when_it_closes(module: T.Any) -> None:  #63 (line in Coconut source)
+    @do  #64 (line in Coconut source)
+    async def drained(q, total) -> IO[int]:  #65 (line in Coconut source)
+        item: T.Any = await atomically(of(module, "read_")(q))  #66 (line in Coconut source)
+        return maybe(pure(total), lambda x: drained(q, total + x), item)  #67 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(drained, None, lambda: {"IO": lambda: IO, "int": lambda: int})  #58 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(drained, None, lambda: {"IO": lambda: IO, "int": lambda: int})  #64 (line in Coconut source)
 
 
-    @do  #63 (line in Coconut source)
-    async def go() -> IO[int]:  #64 (line in Coconut source)
-        q = await IO(lambda: new(module, 2))  #65 (line in Coconut source)
-        await forkIO(  #66 (line in Coconut source)
-            (seqM)(forM_(range(100), lambda x: atomically(of(module, "write_")(q, x))), atomically(of(module, "close_")(q))))  #67 (line in Coconut source)
-        totals = await withAsync(drained(q, 0), lambda a: (bind)(drained(q, 0), (lambda n: (bind)(wait(a), (lambda m: pure(n + m))))))  #69 (line in Coconut source)
-        return pure(totals)  #70 (line in Coconut source)
+    @do  #69 (line in Coconut source)
+    async def go() -> IO[int]:  #70 (line in Coconut source)
+        q = await IO(lambda: new(module, 2))  #71 (line in Coconut source)
+        await forkIO(  #72 (line in Coconut source)
+            (seqM)(  #74 (line in Coconut source)
+            forM_(range(100), lambda x: atomically(of(module, "write_")(q, x))),  #73 (line in Coconut source)
+            atomically(of(module, "close_")(q))))  #74 (line in Coconut source)
+        totals = await withAsync(  #76 (line in Coconut source)
+            drained(q, 0),  #77 (line in Coconut source)
+            lambda a: (bind)(drained(q, 0), (lambda n: (bind)(wait(a), (lambda m: pure(n + m))))))  #78 (line in Coconut source)
+        return pure(totals)  #80 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "int": lambda: int})  #63 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "int": lambda: int})  #69 (line in Coconut source)
 
 
-    assert unIO(go()) == sum(range(100))  #72 (line in Coconut source)
+    assert unIO(go()) == sum(range(100))  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_consumers_stop_when_it_closes)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_consumers_stop_when_it_closes)  #62 (line in Coconut source)
 
 
-@pytest.mark.parametrize("module", BOUNDED)  #75 (line in Coconut source)
-def test_bounds(module: T.Any) -> None:  #76 (line in Coconut source)
-    just = Just if module in CLOSABLE else ident  #77 (line in Coconut source)
-    q = new(module, 2)  #78 (line in Coconut source)
-    try_write = of(module, "tryWrite_")  #79 (line in Coconut source)
-    free = of(module, "freeSlots_")  #80 (line in Coconut source)
-    assert [run(try_write(q, x)) for x in "abc"] == [just(True), just(True), just(False)]  #81 (line in Coconut source)
-    assert run(of(module, "isFull_")(q)) is True and run(free(q)) == 0  #82 (line in Coconut source)
-    assert run(of(module, "read_")(q)) == just("a")  #83 (line in Coconut source)
-    assert run(free(q)) == 1  #84 (line in Coconut source)
-    run((seqM)(of(module, "unGet_")(q, "z"), of(module, "unGet_")(q, "y")))  #85 (line in Coconut source)
-    assert run(free(q)) == -1 and run(of(module, "isFull_")(q)) is True  #86 (line in Coconut source)
-    assert unIO(atomically(replicateM(3, of(module, "read_")(q)))) == [just("y"), just("z"), just("b")]  #87 (line in Coconut source)
-    assert run(free(q)) == 2 == run(of(module, "estimateFreeSlots_")(q))  #88 (line in Coconut source)
-    if module in CLOSABLE:  #89 (line in Coconut source)
-        run(of(module, "close_")(q))  #90 (line in Coconut source)
-        assert run(try_write(q, "x")) == nothing  #91 (line in Coconut source)
+@pytest.mark.parametrize("module", BOUNDED)  #85 (line in Coconut source)
+def test_bounds(module: T.Any) -> None:  #86 (line in Coconut source)
+    just = Just if module in CLOSABLE else ident  #87 (line in Coconut source)
+    q = new(module, 2)  #88 (line in Coconut source)
+    try_write = of(module, "tryWrite_")  #89 (line in Coconut source)
+    free = of(module, "freeSlots_")  #90 (line in Coconut source)
+    assert [run(try_write(q, x)) for x in "abc"] == [just(True), just(True), just(False)]  #91 (line in Coconut source)
+    assert run(of(module, "isFull_")(q)) is True and run(free(q)) == 0  #92 (line in Coconut source)
+    assert run(of(module, "read_")(q)) == just("a")  #93 (line in Coconut source)
+    assert run(free(q)) == 1  #94 (line in Coconut source)
+    run((seqM)(of(module, "unGet_")(q, "z"), of(module, "unGet_")(q, "y")))  #95 (line in Coconut source)
+    assert run(free(q)) == -1 and run(of(module, "isFull_")(q)) is True  #96 (line in Coconut source)
+    assert unIO(atomically(replicateM(3, of(module, "read_")(q)))) == [  #97 (line in Coconut source)
+        just("y"), just("z"), just("b")]  #98 (line in Coconut source)
+    assert run(free(q)) == 2 == run(of(module, "estimateFreeSlots_")(q))  #100 (line in Coconut source)
+    if module in CLOSABLE:  #101 (line in Coconut source)
+        run(of(module, "close_")(q))  #102 (line in Coconut source)
+        assert run(try_write(q, "x")) == nothing  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bounds)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bounds)  #85 (line in Coconut source)
 
 
-def test_broadcasts() -> None:  #94 (line in Coconut source)
-    q = unIO(TMChan.newBroadcastTMChanIO)  #95 (line in Coconut source)
-    readers = [run(TMChan.dupTMChan(q)) for _ in range(2)]  #96 (line in Coconut source)
-    run((seqM)(TMChan.writeTMChan(q, 1), TMChan.closeTMChan(q)))  #97 (line in Coconut source)
-    assert [run(TMChan.readTMChan(r)) for r in readers] == [Just(1),] * 2  #98 (line in Coconut source)
-    assert [run(TMChan.readTMChan(r)) for r in readers] == [nothing,] * 2  #99 (line in Coconut source)
-    assert unIO(TMChan.isClosedTMChanIO(readers[0])) is True  #100 (line in Coconut source)
+def test_broadcasts() -> None:  #106 (line in Coconut source)
+    q = unIO(TMChan.newBroadcastTMChanIO)  #107 (line in Coconut source)
+    readers = [run(TMChan.dupTMChan(q)) for _ in range(2)]  #108 (line in Coconut source)
+    run((seqM)(TMChan.writeTMChan(q, 1), TMChan.closeTMChan(q)))  #109 (line in Coconut source)
+    assert [run(TMChan.readTMChan(r)) for r in readers] == [Just(1),] * 2  #110 (line in Coconut source)
+    assert [run(TMChan.readTMChan(r)) for r in readers] == [nothing,] * 2  #111 (line in Coconut source)
+    assert unIO(TMChan.isClosedTMChanIO(readers[0])) is True  #112 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_broadcasts)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_broadcasts)  #106 (line in Coconut source)

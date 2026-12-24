@@ -83,7 +83,14 @@ def (u: Plucker[T.Any]) >< (v: Plucker[T.Any]) -> T.Any =
     (><) :: Num a => Plucker a -> Plucker a -> a
     -- the bilinear form that's 0 for plucker's coordinates of two lines that meet
     """
-    u.x01 * v.x12 - u.x02 * v.x31 + u.x03 * v.x23 + u.x23 * v.x03 - u.x31 * v.x02 + u.x12 * v.x01
+    (
+        u.x01 * v.x12
+        - u.x02 * v.x31
+        + u.x03 * v.x23
+        + u.x23 * v.x03
+        - u.x31 * v.x02
+        + u.x12 * v.x01
+    )
 
 
 def squaredError(v: Plucker[T.Any]) -> T.Any =

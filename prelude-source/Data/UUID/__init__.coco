@@ -62,7 +62,9 @@ data UUID(number: int):
         return withText("UUID", UUID.__parseJSONKey__, v)
 
     @staticmethod
-    def __parseJSONKey__(text: str) -> Either[str, UUID] = maybe(Left("Invalid UUID"), Right, fromString(text))
+    def __parseJSONKey__(text: str) -> Either[str, UUID] = maybe(
+        Left("Invalid UUID"), Right, fromString(text)
+    )
 
     def __hashWithSalt__(self, salt: int) -> int = hashUsing(toByteString, salt, self)
 
@@ -181,7 +183,9 @@ def _parts(uuid: UUID, n: int, bits: int) -> T.Tuple[int, ...] =
 
 
 def _joined(bits: int, parts: int$[]) -> UUID =
-    UUID(reduce((number, part) => number << bits | int(part) & (1 << bits) - 1, parts, 0))
+    UUID(
+        reduce((number, part) => number << bits | int(part) & (1 << bits) - 1, parts, 0)
+    )
 
 
 __all__ = [

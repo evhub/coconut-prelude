@@ -10,7 +10,18 @@ import zlib as _zlib
 
 from prelude.base.types import Maybe, Just
 from prelude.Data.Conduit import (
-    Chunk, Conduit, ConduitT, Flush, Flush_, awaitForever, fuse, fuseLeftovers, leftover, _await_with, _done, _Yield,
+    Chunk,
+    Conduit,
+    ConduitT,
+    Flush,
+    Flush_,
+    awaitForever,
+    fuse,
+    fuseLeftovers,
+    leftover,
+    _await_with,
+    _done,
+    _Yield,
 )
 from prelude.Data.Conduit.Combinators import peekForeverE, _on_input, _then, _yield_chunk
 
@@ -34,7 +45,9 @@ defaultWindowBits = WindowBits(15)
 _gzipWindowBits = WindowBits(31)
 
 _chunks: Conduit[bytes, Flush[bytes]] = awaitForever(Chunk ..> _Yield)
-_unchunked: Conduit[Flush[bytes], bytes] = awaitForever(x => _yield_chunk(x.x) if x `isinstance` Chunk else _done)
+_unchunked: Conduit[Flush[bytes], bytes] = awaitForever(
+    x => _yield_chunk(x.x) if x `isinstance` Chunk else _done
+)
 
 
 def compressFlush(level: int, bits: WindowBits) -> Conduit[Flush[bytes], Flush[bytes]] =
@@ -42,7 +55,9 @@ def compressFlush(level: int, bits: WindowBits) -> Conduit[Flush[bytes], Flush[b
     compressFlush :: (PrimMonad m, MonadThrow m) => Int -> WindowBits -> ConduitT (Flush ByteString) (Flush ByteString) m ()
     -- a flush makes everything before it available to whatever decompresses it
     """
-    _on_input(x => _compressing(_zlib.compressobj(level, _zlib.DEFLATED, bits.bits), Just(x)))
+    _on_input(
+        x => _compressing(_zlib.compressobj(level, _zlib.DEFLATED, bits.bits), Just(x))
+    )
 
 
 def compress(level: int, bits: WindowBits) -> Conduit[bytes, bytes] =
@@ -60,7 +75,9 @@ case def _compressing:
     # (the compressor is made anew for each run, so it's safe that it's mutable)
     type(compressor: T.Any, x: Maybe[Flush[bytes]]) -> _C
     case(compressor, Just(Chunk(bs))) =
-        _then(_give(compressor.compress(bs)), () => _await_with(_compressing$(compressor)))
+        _then(
+            _give(compressor.compress(bs)), () => _await_with(_compressing$(compressor))
+        )
     case(compressor, Just(_)) = _then(_give(compressor.flush(_zlib.Z_SYNC_FLUSH)), () => (
         _then(_Yield(Flush_()), () => _await_with(_compressing$(compressor)))
     ))
@@ -80,13 +97,21 @@ def decompress(bits: WindowBits) -> Conduit[bytes, bytes] =
     -- stops at the end of the compressed data, and puts back whatever comes
     --  after it. If the data isn't valid, it raises a zlib.error.
     """
-    fuseLeftovers(xs => [x.x for x in xs if x `isinstance` Chunk], _chunks, fuse(decompressFlush(bits), _unchunked))
+    fuseLeftovers(
+        xs => [x.x for x in xs if x `isinstance` Chunk],
+        _chunks,
+        fuse(decompressFlush(bits), _unchunked),
+    )
 
 
 case def _decompressing:
     type(decompressor: T.Any, x: Maybe[Flush[bytes]]) -> _C
-    case(decompressor, Just(Chunk(bs))) = _inflating(decompressor, decompressor.decompress(bs, _chunkSize))
-    case(decompressor, Just(flush)) = _then(_Yield(flush), () => _await_with(_decompressing$(decompressor)))
+    case(decompressor, Just(Chunk(bs))) = _inflating(
+        decompressor, decompressor.decompress(bs, _chunkSize)
+    )
+    case(decompressor, Just(flush)) = _then(
+        _Yield(flush), () => _await_with(_decompressing$(decompressor))
+    )
     case(_, _) = _done
 
 
@@ -96,7 +121,10 @@ def _inflating(decompressor: T.Any, bs: bytes) -> _C:
         return _then(_give(bs), () => leftover(Chunk(decompressor.unused_data)))
     if len(bs) == _chunkSize or decompressor.unconsumed_tail:
         return _then(_give(bs), () => (
-            _inflating(decompressor, decompressor.decompress(decompressor.unconsumed_tail, _chunkSize))
+            _inflating(
+                decompressor,
+                decompressor.decompress(decompressor.unconsumed_tail, _chunkSize),
+            )
         ))
     return _then(_give(bs), () => _await_with(_decompressing$(decompressor)))
 

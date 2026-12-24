@@ -58,7 +58,11 @@ class Log(FloatingNumber):
 
     @staticmethod
     def __readsPrec__(d: int, s: str) -> (Log; str)[] =
-        [(toLog(x), rest) for x, rest in readsPrec(d, s) if x `isinstance` (int, float) and x >= 0]
+        [
+            (toLog(x), rest)
+            for x, rest in readsPrec(d, s)
+            if x `isinstance` (int, float) and x >= 0
+        ]
 
     def __fmap__(self, func: float -> float) -> Log = Log(func(self.ln))
 
@@ -75,7 +79,11 @@ class Log(FloatingNumber):
     def __add__(self, other: Log | float) -> Log:
         x, y = self.ln, toLog(other).ln
         more, less = (x, y) if x >= y else (y, x)
-        return Log(more if less == more and _math.isinf(more) else more + _math.log1p(_math.exp(less - more)))
+        return Log(
+            more
+            if less == more and _math.isinf(more)
+            else more + _math.log1p(_math.exp(less - more))
+        )
 
     def __radd__(self, other: float) -> Log = self + other
 
@@ -90,7 +98,9 @@ class Log(FloatingNumber):
 
     def __rsub__(self, other: float) -> Log = toLog(other) - self
 
-    def __pow__(self, other: Log | float) -> Log = Log(self.ln * float(other) if float(other) else 0.0)
+    def __pow__(self, other: Log | float) -> Log = Log(
+        self.ln * float(other) if float(other) else 0.0
+    )
 
     def __rpow__(self, other: float) -> Log = toLog(other) ** self
 
@@ -148,7 +158,9 @@ case def toLog:
     case(x if x > 0) = Log(_math.log(x) if x < _math.inf else _math.inf)
     case(x if x != x) = Log(_math.nan)
     case(x):
-        raise ValueError(f"toLog: {x} is negative, and only the numbers from 0 up have a logarithm")
+        raise ValueError(
+            f"toLog: {x} is negative, and only the numbers from 0 up have a logarithm"
+        )
 
 
 def \sum(xs: (Log | float)$[]) -> Log:

@@ -56,7 +56,9 @@ data Quality[A](qualityData: A, qualityValue: int):
 
     def __repr__(self) -> str = self.__show__()
 
-    def __renderHeader__(self) -> bytes = renderHeader(self.qualityData) + b";q=" + _show_quality(self.qualityValue)
+    def __renderHeader__(self) -> bytes = (
+        renderHeader(self.qualityData) + b";q=" + _show_quality(self.qualityValue)
+    )
 
 
 case def _show_quality:
@@ -152,7 +154,9 @@ def parseQuality[A](tp: T.Type[A], s: bytes | str) -> Maybe[Quality[A][]] =
     -- parseQuality(MediaType, b"text/html, text/*;q=0.5")
     """
     asTypeOf(traverse(_parse_item$(tp), items or [b""]), nothing) where:
-        items = [item.strip(b" \t") for item in _to_bytes(s).split(b",") if item.strip(b" \t")]
+        items = [
+            item.strip(b" \t") for item in _to_bytes(s).split(b",") if item.strip(b" \t")
+        ]
 
 
 # Matching:
@@ -170,9 +174,16 @@ def mapQuality[A, B](options: (A; B)[], accepted: Quality[A][]) -> Maybe[B] =
     """
     Just(best[1]) if found and isAcceptable(best[0]) else nothing where:
         found = [
-            (q, result) for q, result in [(_quality_of(x, accepted), result) for x, result in options] if q is not None
+            (q, result)
+            for q,
+            result in [(_quality_of(x, accepted), result) for x, result in options]
+            if q is not None
         ]
-        best = max(found, key=(.[0].qualityValue), default=(Quality(None, 0), T.cast(T.Any, None)))
+        best = max(
+            found,
+            key=(.[0].qualityValue),
+            default=(Quality(None, 0), T.cast(T.Any, None)),
+        )
 
 
 def matchQuality[A](options: A[], accepted: Quality[A][]) -> Maybe[A] =
@@ -187,7 +198,11 @@ def mapAccept[A, B](options: (A; B)[], accept: bytes | str) -> Maybe[B] =
     """
     mapAccept :: Accept a => [(a, b)] -> ByteString -> Maybe b
     """
-    parseQuality(type(options[0][0]), accept) `bind` mapQuality$(options) if options else nothing
+    (
+        parseQuality(type(options[0][0]), accept) `bind` mapQuality$(options)
+        if options
+        else nothing
+    )
 
 
 def matchAccept[A](options: A[], accept: bytes | str) -> Maybe[A] =

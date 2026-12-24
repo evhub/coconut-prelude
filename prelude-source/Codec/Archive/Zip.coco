@@ -80,7 +80,11 @@ data Entry(
     """
 
 
-data Archive(zEntries: T.List[Entry], zSignature: Maybe[bytes] = nothing, zComment: bytes = b""):
+data Archive(
+    zEntries: T.List[Entry],
+    zSignature: Maybe[bytes] = nothing,
+    zComment: bytes = b"",
+):
     """
     data Archive = Archive {zEntries :: [Entry], zSignature :: Maybe ByteString, zComment :: ByteString}
     -- a Binary, which fromArchive and toArchive are encode and decode for
@@ -171,7 +175,9 @@ def deleteEntryFromArchive(path: str, archive: Archive) -> Archive =
     deleteEntryFromArchive :: FilePath -> Archive -> Archive
     """
     archive._replace(zEntries=[
-        entry for entry in archive.zEntries if _normalized(entry.eRelativePath) != _normalized(path)
+        entry
+        for entry in archive.zEntries
+        if _normalized(entry.eRelativePath) != _normalized(path)
     ])
 
 
@@ -189,7 +195,9 @@ def findEntryByPath(path: str, archive: Archive) -> Maybe[Entry] =
     findEntryByPath :: FilePath -> Archive -> Maybe Entry
     """
     listToMaybe([
-        entry for entry in archive.zEntries if _normalized(entry.eRelativePath) == _normalized(path)
+        entry
+        for entry in archive.zEntries
+        if _normalized(entry.eRelativePath) == _normalized(path)
     ])
 
 
@@ -274,7 +282,9 @@ def _decrypted_byte(before: (_Keys; int), byte: int) -> (_Keys; int):
 
 
 def _decrypted(password: str, contents: bytes) -> bytes:
-    keys: _Keys = reduce(_next_keys, password.encode(), (0x12345678, 0x23456789, 0x34567890))
+    keys: _Keys = reduce(
+        _next_keys, password.encode(), (0x12345678, 0x23456789, 0x34567890)
+    )
     return bytes(out for _, out in scan(_decrypted_byte, contents, (keys, 0))$[1:])
 
 
@@ -290,7 +300,11 @@ def fromEncryptedEntry(password: str, entry: Entry) -> Maybe[bytes]:
         case PKWAREEncryption(check):
             contents = _decrypted(password, entry.eCompressedData)
             is_right = len(contents) >= 12 and contents[11] == check
-            return Just(_decompressed(entry.eCompressionMethod, contents[12:])) if is_right else nothing
+            return (
+                Just(_decompressed(entry.eCompressionMethod, contents[12:]))
+                if is_right
+                else nothing
+            )
 
 
 # Times, which archives have to the nearest two seconds, from 1980 to 2107:
@@ -309,7 +323,9 @@ def _from_dos(time: int, date: int) -> int:
     year = 1980 + (date >> 9)
     month = max(1, min(date >> 5 & 0xF, 12))
     day = max(1, min(date & 0x1F, _calendar.monthrange(year, month)[1]))
-    return _calendar.timegm((year, month, day, time >> 11, time >> 5 & 0x3F, 2 * (time & 0x1F)))
+    return _calendar.timegm(
+        (year, month, day, time >> 11, time >> 5 & 0x3F, 2 * (time & 0x1F))
+    )
 
 
 def _zone(epoch: float) -> int =
@@ -391,10 +407,13 @@ def fromArchive(archive: Archive) -> bytes:
         raise Zip64NotSupported("archive of 4GB or more requires ZIP64")
     headers = b"".join(map(_central_header, archive.zEntries, offsets))
     signature = b"".join(
-        _struct.pack("<4sH", b"PK\5\5", len(signed)) + signed for signed in maybeToList(archive.zSignature)
+        _struct.pack("<4sH", b"PK\5\5", len(signed)) + signed
+        for signed in maybeToList(archive.zSignature)
     )
     count_ = len(files)
-    last = _END.pack(b"PK\5\6", 0, 0, count_, count_, len(headers), end, len(archive.zComment))
+    last = _END.pack(
+        b"PK\5\6", 0, 0, count_, count_, len(headers), end, len(archive.zComment)
+    )
     return b"".join([*files, headers, signature, last, archive.zComment])
 
 
@@ -439,7 +458,9 @@ def _encryption(flags: int, crc: int, time: int) -> EncryptionMethod:
 def _contents_at(contents: bytes, start: int, size: int) -> bytes:
     """What a file has, whose own header is at start."""
     _checked(
-        contents[start : start + 4] == b"PK\3\4" and start + _LOCAL.size <= len(contents),
+        contents[start : start + 4] == b"PK\3\4" and start + _LOCAL.size <= len(
+            contents
+        ),
         f"Unable to find data at offset {start}",
     )
     *_, path_size, extra_size = _LOCAL.unpack_from(contents, start)
@@ -462,7 +483,9 @@ def _entry_at(contents: bytes, shift: int, at: int) -> (Entry; int):
     comment_at = extra_at + extra_size
     path = contents[path_at:extra_at]
     entry = Entry(
-        eRelativePath=path.decode("utf-8", "replace") if flags & _UTF8 else path.decode("cp437"),
+        eRelativePath=path.decode("utf-8", "replace") if flags & _UTF8 else path.decode(
+            "cp437"
+        ),
         eCompressionMethod=_method(method),
         eEncryptionMethod=_encryption(flags, crc, time),
         eLastModified=_from_dos(time, date),
@@ -490,7 +513,11 @@ def _archive_in(contents: bytes) -> Archive:
     end = _find_end(contents, len(contents))
     *_, count_, size, start, comment_size = _END.unpack_from(contents, end)
     # (a program that extracts the archive can be before it)
-    shift = 0 if contents[start : start + 4] in (b"PK\1\2", b"PK\5\6") else end - size - start
+    shift = (
+        0
+        if contents[start : start + 4] in (b"PK\1\2", b"PK\5\6")
+        else end - size - start
+    )
 
     def step(place: (int; int)) -> T.Any:
         left, at = place
@@ -569,7 +596,9 @@ case def _located:
     """Where a path goes in an archive."""
     type(path: str, opts: ZipOption[]) -> str
     case(path, [OptLocation(location, True)] + _) = _os.path.join(location, path)
-    case(path, [OptLocation(location, False)] + _) = _os.path.join(location, _os.path.basename(path))
+    case(path, [OptLocation(location, False)] + _) = _os.path.join(
+        location, _os.path.basename(path)
+    )
     case(path, [_] + rest) = _located(path, rest)
     case(path, _) = path
 
@@ -585,7 +614,11 @@ def _read_entry(opts: ZipOption[], path: str) -> Entry:
     is_directory = not is_link and _os.path.isdir(path)
     whole = path + "/" if is_directory and not path.endswith("/") else path
     contents = (
-        _os.fsencode(_os.readlink(path)) if is_link else b"" if is_directory else _read_file(path)
+        _os.fsencode(_os.readlink(path))
+        if is_link
+        else b""
+        if is_directory
+        else _read_file(path)
     )
     modified = int(status.st_mtime // 1)
     entry = toEntry(_located(whole, opts), modified + _zone(modified), contents)._replace(
@@ -598,7 +631,11 @@ def _read_entry(opts: ZipOption[], path: str) -> Entry:
 
 def _ratio(entry: Entry) -> str:
     """How an entry is compressed, and what that saves."""
-    saved = 1 - entry.eCompressedSize / entry.eUncompressedSize if entry.eUncompressedSize else 0
+    saved = (
+        1 - entry.eCompressedSize / entry.eUncompressedSize
+        if entry.eUncompressedSize
+        else 0
+    )
     return match entry.eCompressionMethod:
         case Deflate() = f"deflated {saved:.0%}"
         case NoCompression() = f"stored {saved:.0%}"
@@ -614,7 +651,11 @@ def readEntry(opts: ZipOption[], path: str) -> IO[Entry] =
 
 def _with_contents(opts: ZipOption[], inside: str[], path: str) -> str$[]:
     """A path, and everything in it, with links followed unless they're kept."""
-    if not _os.path.isdir(path) or OptPreserveSymbolicLinks() in opts and _os.path.islink(path):
+    if (
+        not _os.path.isdir(path)
+        or OptPreserveSymbolicLinks() in opts
+        and _os.path.islink(path)
+    ):
         return [path]
     real = _os.path.realpath(path)
     if real in inside:
@@ -622,22 +663,37 @@ def _with_contents(opts: ZipOption[], inside: str[], path: str) -> str$[]:
         return []
     inner = sorted(_os.listdir(path))
     found = flatten(
-        _with_contents(opts, [*inside, real], name if path == "." else _os.path.join(path, name)) for name in inner
+        _with_contents(
+            opts, [*inside, real], name if path == "." else _os.path.join(path, name)
+        )
+        for name in inner
     )
     return found if path == "." else [path] :: found
 
 
 def _add_files(opts: ZipOption[], archive: Archive, paths: str$[]) -> Archive:
-    every = flatten(map(_with_contents$(opts, []), paths)) if OptRecursive() in opts else paths
+    every = (
+        flatten(map(_with_contents$(opts, []), paths))
+        if OptRecursive() in opts
+        else paths
+    )
     entries = [_read_entry(opts, path) for path in dict.fromkeys(every)]
     # (the first of any that end up with the same path)
     added = {entry.eRelativePath: entry for entry in reversed(entries)}
-    kept = [entry for entry in archive.zEntries if _normalized(entry.eRelativePath) not in added]
+    kept = [
+        entry
+        for entry in archive.zEntries
+        if _normalized(entry.eRelativePath) not in added
+    ]
     firsts = [entry for entry in entries if added[entry.eRelativePath] is entry]
     return archive._replace(zEntries=firsts + kept)
 
 
-def addFilesToArchive(opts: ZipOption[], archive: Archive, paths: str$[]) -> IO[Archive] =
+def addFilesToArchive(
+    opts: ZipOption[],
+    archive: Archive,
+    paths: str$[],
+) -> IO[Archive] =
     """
     addFilesToArchive :: [ZipOption] -> Archive -> [FilePath] -> IO Archive
     -- with OptRecursive, all that's in directories too. They replace entries
@@ -654,7 +710,12 @@ def _check_path(path: str) -> None:
     native = path.replace("/", _os.sep)
     parts = _parts(path)
     depths = scan((depth, part) => depth + (-1 if part == ".." else 1), parts, 0)
-    if path.startswith("/") or _os.path.isabs(native) or _os.path.splitdrive(native)[0] or min(depths) < 0:
+    if (
+        path.startswith("/")
+        or _os.path.isabs(native)
+        or _os.path.splitdrive(native)[0]
+        or min(depths) < 0
+    ):
         raise UnsafePath(path)
 
 

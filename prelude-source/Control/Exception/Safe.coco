@@ -149,11 +149,15 @@ class StringException(Exception):
         self.message = message
         self.stack = stack
 
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` StringException and self.message == other.message
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` StringException and self.message == other.message
+    )
 
     def __hash__(self) -> int = hash(self.message)
 
-    def __str__(self) -> str = f"throwString called with:\n\n{self.message}\n{prettyCallStack(self.stack)}"
+    def __str__(self) -> str = (
+        f"throwString called with:\n\n{self.message}\n{prettyCallStack(self.stack)}"
+    )
 
 
 def stringException(msg: str) -> StringException:
@@ -191,7 +195,9 @@ def impureThrow(exc: BaseException) -> T.Any =
 
 
 def _catch_sync(exc_type: T.Any, m: T.Any, handler: T.Any -> T.Any) -> T.Any =
-    _catch_type(exc_type, m, exc => handler(exc) if isSyncException(exc) else _throwM(exc))
+    _catch_type(
+        exc_type, m, exc => handler(exc) if isSyncException(exc) else _throwM(exc)
+    )
 
 
 def _deeply(m: T.Any) -> T.Any = m `bind` (x => liftIO(evaluate(() => force(x))))
@@ -344,7 +350,11 @@ def _quietly(m: T.Any) -> T.Any =
     catchAll(uninterruptibleMask_(m), _ => pure(()))
 
 
-def bracketWithError(before: T.Any, after: (Maybe[BaseException], T.Any) -> T.Any, use: T.Any -> T.Any) -> T.Any =
+def bracketWithError(
+    before: T.Any,
+    after: (Maybe[BaseException], T.Any) -> T.Any,
+    use: T.Any -> T.Any,
+) -> T.Any =
     """
     bracketWithError :: MonadMask m => m a -> (Maybe SomeException -> a -> m b) -> (a -> m c) -> m c
     -- a bracket whose cleanup also gets the exception, if there was one
@@ -353,7 +363,11 @@ def bracketWithError(before: T.Any, after: (Maybe[BaseException], T.Any) -> T.An
 
 
 case def _release:
-    type(after: (Maybe[BaseException], T.Any) -> T.Any, x: T.Any, exited: ExitCase) -> T.Any
+    type(
+        after: (Maybe[BaseException], T.Any) -> T.Any,
+        x: T.Any,
+        exited: ExitCase,
+    ) -> T.Any
     case(after, x, ExitCaseException(exc)) = _quietly(after(Just(exc), x))
     case(after, x, _) = uninterruptibleMask_(after(nothing, x))
 

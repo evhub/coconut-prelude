@@ -4,7 +4,19 @@ from fractions import Fraction
 
 
 from prelude import (
-    Just, nothing, Left, Right, ErrorCall, show, read, floor, ceiling, truncate, properFraction, toRational, signum,
+    Just,
+    nothing,
+    Left,
+    Right,
+    ErrorCall,
+    show,
+    read,
+    floor,
+    ceiling,
+    truncate,
+    properFraction,
+    toRational,
+    signum,
     recip, Nothing, unIO,
 )
 from prelude import \round as round_
@@ -19,9 +31,24 @@ from prelude.Data.Text.Lazy.Builder import toLazyText
 from prelude.Data.Int import Int8, Int64
 from prelude.Data.Maybe import fromJust
 from prelude.Data.Scientific import (
-    Scientific, scientific, normalize, fromFloatDigits, toRealFloat, toBoundedRealFloat, toBoundedInteger,
-    floatingOrInteger, isFloating, isInteger, unsafeFromRational, fromRationalRepetend, fromRationalRepetendLimited,
-    fromRationalRepetendUnlimited, toRationalRepetend, toDecimalDigits, formatScientific, scientificP,
+    Scientific,
+    scientific,
+    normalize,
+    fromFloatDigits,
+    toRealFloat,
+    toBoundedRealFloat,
+    toBoundedInteger,
+    floatingOrInteger,
+    isFloating,
+    isInteger,
+    unsafeFromRational,
+    fromRationalRepetend,
+    fromRationalRepetendLimited,
+    fromRationalRepetendUnlimited,
+    toRationalRepetend,
+    toDecimalDigits,
+    formatScientific,
+    scientificP,
     Exponent, Fixed, Generic,
 )
 from prelude.Data.Word import Word8
@@ -34,7 +61,9 @@ from prelude.tests.helpers import raised
 sci = read$(?, Scientific)
 
 samples = [
-    Scientific(c, e) for c in (0, 1, -1, 5, -5, 10, 25, -25, 1500, -999, 123456789) for e in (-10, -3, -2, -1, 0, 1, 4)
+    Scientific(c, e)
+    for c in (0, 1, -1, 5, -5, 10, 25, -25, 1500, -999, 123456789)
+    for e in (-10, -3, -2, -1, 0, 1, 4)
 ]
 
 
@@ -43,8 +72,17 @@ def test_syntax() -> None:
     assert sci(" ( ((  -1.0e+3 ) ))") == -1000
     assert sci("3") == 3 and sci("+2") == 2
     # a float would lose most of these digits
-    assert sci("3.14159265358979323846264338327950288").coefficient == 314159265358979323846264338327950288
-    assert [raised(=> sci(s)) `isinstance` ValueError for s in ("", "1.", ".5", "1.2e", "e3")] == [True] * 5
+    assert (
+        sci("3.14159265358979323846264338327950288").coefficient
+        == 314159265358979323846264338327950288
+    )
+    assert (
+        [
+            raised(=> sci(s)) `isinstance` ValueError
+            for s in ("", "1.", ".5", "1.2e", "e3")
+        ]
+        == [True] * 5
+    )
     assert readP_to_S(scientificP, "3") == [(3, "")]
     assert readP_to_S(scientificP, "3.0e2") == [(3, "e2"), (300, "")]
     assert readP_to_S(scientificP, "-3.0e-2") == [(-3, "e-2"), (Scientific(-3, -2), "")]
@@ -56,24 +94,39 @@ def test_show() -> None:
         ("12345678", "1.2345678e7"), ("6.022e23", "6.022e23"), ("1500e-2", "15.0"), ("-0.00015", "-1.5e-4"),
     ]
     assert [show(sci(s)) for s, _ in cases] == [shown for _, shown in cases]
-    assert show(Just(Scientific(-1))) == "Just (-1.0)" and show(Just(Scientific(0))) == "Just 0.0"
+    assert (
+        show(Just(Scientific(-1))) == "Just (-1.0)"
+        and show(Just(Scientific(0))) == "Just 0.0"
+    )
     assert all(sci(show(x)) == x for x in samples)
     # as show writes a float
-    floats = [0.0, 1.0, 0.1, 123.456, 1e7, 9999999.0, 1.5e-9, 5e-324, 1.7976931348623157e308]
+    floats = [
+        0.0, 1.0, 0.1, 123.456, 1e7, 9999999.0, 1.5e-9, 5e-324, 1.7976931348623157e308
+    ]
     assert [show(fromFloatDigits(x)) for x in floats] == [show(x) for x in floats]
 
 
 def test_format() -> None:
     x = sci("1234.5678")
     assert formatScientific(Exponent(), nothing, x) == "1.2345678e3"
-    assert [formatScientific(Exponent(), Just(n), x) for n in (0, 1, 3)] == ["1.2e3", "1.2e3", "1.235e3"]
-    assert [formatScientific(Fixed(), Just(n), x) for n in (0, 1, 3)] == ["1235", "1234.6", "1234.568"]
+    assert [formatScientific(Exponent(), Just(n), x) for n in (0, 1, 3)] == [
+        "1.2e3", "1.2e3", "1.235e3"
+    ]
+    assert [formatScientific(Fixed(), Just(n), x) for n in (0, 1, 3)] == [
+        "1235", "1234.6", "1234.568"
+    ]
     assert formatScientific(Fixed(), nothing, sci("1.5e-9")) == "0.0000000015"
     assert formatScientific(Fixed(), nothing, sci("-1e12")) == "-1000000000000.0"
     assert formatScientific(Generic(), Just(2), sci("99.999")) == "100.00"
     assert toDecimalDigits(sci("12.50")) == ([1, 2, 5], 2)
     assert toDecimalDigits(Scientific(0, 5)) == ([0], 0)
-    assert [toDecimalDigits(fromFloatDigits(x)) == floatToDigits(10, x) for x in (1.5, 1e100, 2e-7)] == [True] * 3
+    assert (
+        [
+            toDecimalDigits(fromFloatDigits(x)) == floatToDigits(10, x)
+            for x in (1.5, 1e100, 2e-7)
+        ]
+        == [True] * 3
+    )
 
 
 def test_comparing() -> None:
@@ -84,10 +137,20 @@ def test_comparing() -> None:
     assert [x >= y for x, y in pairs] == [x >= y for x, y in exactly]
     assert [hash(x) for x in samples] == [hash(Fraction(x)) for x in samples]
     # with Python's other numbers
-    assert Scientific(15, -1) == 1.5 and Scientific(1, -1) == Fraction(1, 10) and Scientific(1, 2) == 100
-    assert Scientific(1, -1) != 0.1 and Scientific(1) < float("inf") and Scientific(1) != "1"
+    assert (
+        Scientific(15, -1) == 1.5
+        and Scientific(1, -1) == Fraction(1, 10)
+        and Scientific(1, 2) == 100
+    )
+    assert (
+        Scientific(1, -1) != 0.1
+        and Scientific(1) < float("inf")
+        and Scientific(1) != "1"
+    )
     assert {Scientific(100): "x"}[Scientific(1, 2)] == "x"
-    assert normalize(Scientific(1500, -2)) |> x => (x.coefficient, x.base10Exponent) == (15, 0)
+    assert normalize(Scientific(1500, -2)) |> x => (x.coefficient, x.base10Exponent) == (
+        15, 0
+    )
 
 
 def test_arithmetic() -> None:
@@ -95,11 +158,26 @@ def test_arithmetic() -> None:
     assert all(Fraction(x + y) == Fraction(x) + Fraction(y) for x, y in pairs)
     assert all(Fraction(x - y) == Fraction(x) - Fraction(y) for x, y in pairs)
     assert all(Fraction(x * y) == Fraction(x) * Fraction(y) for x, y in pairs)
-    assert all(x // y == Fraction(x) // Fraction(y) and x % y == Fraction(x) % Fraction(y) for x, y in pairs if y)
+    assert all(
+        x // y == Fraction(x) // Fraction(y) and x % y == Fraction(x) % Fraction(y)
+        for x, y in pairs
+        if y
+    )
     assert sci("19.99") * 3 == sci("59.97")
-    assert sci("1") / 8 == sci("0.125") and 1 / sci("0.25") == 4 and recip(sci("2")) == sci("0.5")
-    assert sci("0.1") + 0.2 == sci("0.3") and 1 - sci("0.1") == sci("0.9") and sum([sci("0.1")] * 10) == 1
-    assert sci("0.5") + Fraction(1, 3) == Fraction(5, 6) and Fraction(1, 3) * sci("0.5") == Fraction(1, 6)
+    assert (
+        sci("1") / 8 == sci("0.125")
+        and 1 / sci("0.25") == 4
+        and recip(sci("2")) == sci("0.5")
+    )
+    assert (
+        sci("0.1") + 0.2 == sci("0.3")
+        and 1 - sci("0.1") == sci("0.9")
+        and sum([sci("0.1")] * 10) == 1
+    )
+    assert (
+        sci("0.5") + Fraction(1, 3) == Fraction(5, 6)
+        and Fraction(1, 3) * sci("0.5") == Fraction(1, 6)
+    )
     assert sci("1.5") ** 2 == sci("2.25") and sci("2") ** -2 == sci("0.25")
     assert abs(sci("-1.5")) == sci("1.5") and signum(sci("-1.5")) == -1
     assert raised(=> sci("1") / 3) `isinstance` ErrorCall
@@ -114,22 +192,40 @@ def test_rounding() -> None:
     assert [round_(x) for x in samples] == [round_(Fraction(x)) for x in samples]
     assert properFraction(sci("-3.25")) == (-3, sci("-0.25"))
     assert (
-        round(sci("2.675"), 2) == sci("2.68") and round(sci("1234"), -2) == 1200 and round(sci("1.5"), 5) == sci("1.5")
+        round(sci("2.675"), 2) == sci("2.68")
+        and round(sci("1234"), -2) == 1200
+        and round(sci("1.5"), 5) == sci("1.5")
     )
 
 
 def test_enormous_exponents() -> None:
     huge, tiny = sci("1e1000000000"), sci("1e-1000000000")
     assert huge > 1 > tiny > 0 > -tiny > -huge
-    assert huge != tiny and huge == sci("10e999999999") and hash(huge) == hash(sci("10e999999999"))
-    assert [(floor(x), ceiling(x), round_(x), truncate(x)) for x in (tiny, -tiny)] == [(0, 1, 0, 0), (-1, 0, 0, 0)]
+    assert (
+        huge != tiny
+        and huge == sci("10e999999999")
+        and hash(huge) == hash(sci("10e999999999"))
+    )
+    assert [(floor(x), ceiling(x), round_(x), truncate(x)) for x in (tiny, -tiny)] == [
+        (0, 1, 0, 0), (-1, 0, 0, 0)
+    ]
     assert huge * tiny == 1 and huge / huge == 1 and show(huge) == "1.0e1000000000"
     assert toRealFloat(huge) == float("inf") and toRealFloat(-tiny) == 0
     assert toBoundedInteger(Int64, huge) == nothing
 
 
 def test_floats() -> None:
-    floats = [0.0, 0.1, 1.5, -2.5, 1e22, 1.7976931348623157e308, 5e-324, 2.2250738585072014e-308, 1 / 3]
+    floats = [
+        0.0,
+        0.1,
+        1.5,
+        -2.5,
+        1e22,
+        1.7976931348623157e308,
+        5e-324,
+        2.2250738585072014e-308,
+        1 / 3,
+    ]
     assert [toRealFloat(fromFloatDigits(x)) for x in floats] == floats
     assert fromFloatDigits(0.1) == Scientific(1, -1)
     assert raised(=> fromFloatDigits(float("nan"))) `isinstance` ErrorCall
@@ -137,9 +233,14 @@ def test_floats() -> None:
         float("-inf")
     )
     assert toBoundedRealFloat(sci("1.9e308")) == Right(float("inf"))
-    assert toBoundedRealFloat(sci("1e-400")) == Left(0.0) and toBoundedRealFloat(Scientific(0, 1000)) == Right(0.0)
+    assert (
+        toBoundedRealFloat(sci("1e-400")) == Left(0.0)
+        and toBoundedRealFloat(Scientific(0, 1000)) == Right(0.0)
+    )
     assert float(sci("0.1")) == 0.1 and toRational(sci("0.1")) == Fraction(1, 10)
-    assert isSuccess(unIO(quickCheckResult(def (x: float) => toRealFloat(fromFloatDigits(x)) == x)))
+    assert isSuccess(
+        unIO(quickCheckResult(def (x: float) => toRealFloat(fromFloatDigits(x)) == x))
+    )
 
 
 def test_integers() -> None:
@@ -147,26 +248,52 @@ def test_integers() -> None:
         True, True, False, True, True, False
     ]
     assert isFloating(sci("0.5"))
-    assert floatingOrInteger(sci("12e1")) == Right(120) and floatingOrInteger(sci("1.5")) == Left(1.5)
-    assert toBoundedInteger(Word8, sci("255")) == Just(255) and toBoundedInteger(Word8, sci("256")) == nothing
-    assert toBoundedInteger(Int8, sci("-128")) == Just(-128) and toBoundedInteger(Int8, sci("1.5")) == nothing
+    assert (
+        floatingOrInteger(sci("12e1")) == Right(120)
+        and floatingOrInteger(sci("1.5")) == Left(1.5)
+    )
+    assert (
+        toBoundedInteger(Word8, sci("255")) == Just(255)
+        and toBoundedInteger(Word8, sci("256")) == nothing
+    )
+    assert (
+        toBoundedInteger(Int8, sci("-128")) == Just(-128)
+        and toBoundedInteger(Int8, sci("1.5")) == nothing
+    )
     assert (
         toBoundedInteger(Int64, Scientific(2**63)) == nothing
         and toBoundedInteger(Int64, Scientific(0, 1000)) == Just(0)
     )
-    assert toBoundedInteger(Natural, sci("-1")) == nothing and toBoundedInteger(int, sci("1e30")) == Just(10**30)
+    assert (
+        toBoundedInteger(Natural, sci("-1")) == nothing
+        and toBoundedInteger(int, sci("1e30")) == Just(10**30)
+    )
 
 
 def test_repeating_decimals() -> None:
-    assert fromRationalRepetend(nothing, Fraction(1, 28)) == Right((sci("0.03571428"), Just(2)))
-    assert fromRationalRepetend(Just(4), Fraction(1, 28)) == Left((sci("0.035"), Fraction(1, 1400)))
-    assert fromRationalRepetendLimited(3, Fraction(-1, 8)) == Left((sci("-0.12"), Fraction(-1, 200)))
-    assert fromRationalRepetendLimited(4, Fraction(-1, 8)) == Right((sci("-0.125"), nothing))
+    assert fromRationalRepetend(nothing, Fraction(1, 28)) == Right(
+        (sci("0.03571428"), Just(2))
+    )
+    assert fromRationalRepetend(Just(4), Fraction(1, 28)) == Left(
+        (sci("0.035"), Fraction(1, 1400))
+    )
+    assert fromRationalRepetendLimited(3, Fraction(-1, 8)) == Left(
+        (sci("-0.12"), Fraction(-1, 200))
+    )
+    assert fromRationalRepetendLimited(4, Fraction(-1, 8)) == Right(
+        (sci("-0.125"), nothing)
+    )
     assert fromRationalRepetendUnlimited(Fraction(4, 3)) == (sci("1.3"), Just(0))
     assert fromRationalRepetendUnlimited(5) == (5, nothing)
     assert unsafeFromRational(Fraction(3, 8)) == sci("0.375")
     assert raised(=> unsafeFromRational(Fraction(1, 3))) `isinstance` ErrorCall
-    assert [raised(=> toRationalRepetend(sci("0.12"), n)) `isinstance` ErrorCall for n in (-1, 2)] == [True, True]
+    assert (
+        [
+            raised(=> toRationalRepetend(sci("0.12"), n)) `isinstance` ErrorCall
+            for n in (-1, 2)
+        ]
+        == [True, True]
+    )
 
     def restored(limit: int, x: Fraction) -> Fraction =
         match fromRationalRepetend(Just(limit), x):
@@ -175,13 +302,18 @@ def test_repeating_decimals() -> None:
             case Right((s, Nothing())) = Fraction(s)
 
     fractions = [Fraction(n, d) for n in (-7, 0, 1, 22, 100) for d in range(1, 60)]
-    assert all(restored(limit, x) == x for x in fractions for limit in (0, 1, 2, 5, 20, 100))
+    assert all(
+        restored(limit, x) == x for x in fractions for limit in (0, 1, 2, 5, 20, 100)
+    )
 
 
 def test_builders() -> None:
     x = sci("6.022e23")
     assert toLazyText(TB.scientificBuilder(x)) == "6.022e23"
-    assert toLazyByteString(BB.formatScientificBuilder(Fixed(), Just(1), sci("2.25"))) == b"2.2"
+    assert (
+        toLazyByteString(BB.formatScientificBuilder(Fixed(), Just(1), sci("2.25")))
+        == b"2.2"
+    )
 
 
 def test_binary() -> None:
@@ -194,7 +326,10 @@ long_pi = "3.14159265358979323846264338327950288"
 def test_json() -> None:
     # numbers keep their digits
     assert A.decode(Scientific, long_pi) == Just(sci(long_pi))
-    assert A.decode(Scientific, "0.1") == Just(sci("0.1")) and A.decode(Scientific, "12") == Just(Scientific(12))
+    assert (
+        A.decode(Scientific, "0.1") == Just(sci("0.1"))
+        and A.decode(Scientific, "12") == Just(Scientific(12))
+    )
     assert A.decode(A.Value, f"[1, 1.5, {long_pi}, 1e400, 0.0, 1e-400]") == Just(
         A.Array(
             (
@@ -211,16 +346,29 @@ def test_json() -> None:
         long_pi, "1.0e-400", "1.5", "120", "1.0e2000",
         f'{{"a":[{long_pi},"é",null,[],{{}}],"b":true}}', "0.1", "1e+22",
     ]
-    assert [A.encode(fromJust(A.decode(A.Value, s))).decode() for s in unchanged] == unchanged
-    assert A.encode([Scientific(12, 1), sci("0.25"), Scientific(150, -1)]) == b"[120,0.25,15]"
+    assert (
+        [A.encode(fromJust(A.decode(A.Value, s))).decode() for s in unchanged]
+        == unchanged
+    )
+    assert (
+        A.encode([Scientific(12, 1), sci("0.25"), Scientific(150, -1)])
+        == b"[120,0.25,15]"
+    )
     assert A.encode({sci("0.25"): sci(long_pi)}) == f'{{"0.25":{long_pi}}}'.encode()
     assert A.decode(T.Dict[Scientific, int], '{"0.25": 1}') == Just({sci("0.25"): 1})
     # indented in the same way as json.dumps does it
     pretty = '{"a": [1, {"b": [], "c": "x"}], "d": 0.5}'
-    exactly = A.encodePretty(fromJust(A.decode(A.Value, pretty.replace("0.5", long_pi))), 2)
-    assert exactly.decode().replace(long_pi, "0.5") == json.dumps(json.loads(pretty), indent=2)
+    exactly = A.encodePretty(
+        fromJust(A.decode(A.Value, pretty.replace("0.5", long_pi))), 2
+    )
+    assert exactly.decode().replace(long_pi, "0.5") == json.dumps(
+        json.loads(pretty), indent=2
+    )
     # as other types
-    assert A.decode(float, long_pi) == Just(3.141592653589793) and A.decode(T.Any, long_pi) == Just(3.141592653589793)
+    assert (
+        A.decode(float, long_pi) == Just(3.141592653589793)
+        and A.decode(T.Any, long_pi) == Just(3.141592653589793)
+    )
     assert A.decode(int, "1.0e3") == Just(1000) and A.decode(int, "12345678901234567890.0") == Just(
         12345678901234567890
     )

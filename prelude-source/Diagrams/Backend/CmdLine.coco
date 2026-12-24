@@ -79,7 +79,9 @@ data DiagramAnimOpts(fpu: float):
     """
 
 
-def _field(name: str) -> T.Any = lens(opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x}))
+def _field(name: str) -> T.Any = lens(
+    opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x})
+)
 
 
 #: width, height :: Lens' DiagramOpts (Maybe Int)
@@ -103,26 +105,44 @@ fpu = _field("fpu")
 diagramOpts: Parser[DiagramOpts] = liftA3(
     DiagramOpts,
     optional(option(
-        auto, long("width") <> short("w") <> metavar("WIDTH") <> help_("Desired WIDTH of the output image")
+        auto,
+        long("width") <> short("w") <> metavar("WIDTH") <> help_(
+            "Desired WIDTH of the output image"
+        ),
     )),
     optional(option(
-        auto, long("height") <> short("h") <> metavar("HEIGHT") <> help_("Desired HEIGHT of the output image")
+        auto,
+        long("height") <> short("h") <> metavar("HEIGHT") <> help_(
+            "Desired HEIGHT of the output image"
+        ),
     )),
-    strOption(long("output") <> short("o") <> value("") <> metavar("OUTPUT") <> help_("OUTPUT file")),
+    strOption(
+        long("output")
+        <> short("o")
+        <> value("")
+        <> metavar("OUTPUT")
+        <> help_("OUTPUT file")
+    ),
 )
 
 #: diagramMultiOpts :: Parser DiagramMultiOpts
 diagramMultiOpts: Parser[DiagramMultiOpts] = liftA2(
     DiagramMultiOpts,
     optional(strOption(
-        long("selection") <> short("S") <> metavar("NAME") <> help_("NAME of the diagram to render")
+        long("selection")
+        <> short("S")
+        <> metavar("NAME")
+        <> help_("NAME of the diagram to render")
     )),
     switch(long("list") <> short("L") <> help_("List all available diagrams")),
 )
 
 #: diagramAnimOpts :: Parser DiagramAnimOpts
 diagramAnimOpts: Parser[DiagramAnimOpts] = \fmap(DiagramAnimOpts, option(
-    auto, long("fpu") <> short("f") <> value(30.0) <> help_("Frames per unit time (for animations)")
+    auto,
+    long("fpu") <> short("f") <> value(30.0) <> help_(
+        "Frames per unit time (for animations)"
+    ),
 ))
 
 
@@ -139,15 +159,25 @@ def readHexColor(s: str) -> Maybe[AlphaColour]:
             return nothing
         case found:
             digits = found[1]
-            pairs = [d * 2 for d in digits] if len(digits) <= 4 else list(map("".join, groupsof(2, digits)))
+            pairs = (
+                [d * 2 for d in digits]
+                if len(digits) <= 4
+                else list(map("".join, groupsof(2, digits)))
+            )
             red, green, blue, *alpha = [int(pair, 16) for pair in pairs]
             return (
-                Just(withOpacity(sRGB24(red, green, blue), (alpha[0] if alpha else 255) / 255))
+                Just(
+                    withOpacity(
+                        sRGB24(red, green, blue), (alpha[0] if alpha else 255) / 255
+                    )
+                )
                 if len(digits) not in (5, 7) else nothing
             )
 
 
-def _alpha_colour(s: str) -> Maybe[AlphaColour] = alt(\fmap(opaque, readColourName(s)), readHexColor(s))
+def _alpha_colour(s: str) -> Maybe[AlphaColour] = alt(
+    \fmap(opaque, readColourName(s)), readHexColor(s)
+)
 
 
 case def _reader:
@@ -168,7 +198,9 @@ def parser(func: (...) -> T.Any) -> Parser[T.List[T.Any]]:
     return sequenceA([
         argument(
             _reader(unalias(hints.get(p.name, str))),
-            metavar(p.name.upper()) <> (idm if p.default is _inspect.Parameter.empty else value(p.default)),
+            metavar(p.name.upper()) <> (
+                idm if p.default is _inspect.Parameter.empty else value(p.default)
+            ),
         )
         for p in _inspect.signature(func).parameters.values()
     ]) `asTypeOf` diagramOpts
@@ -177,7 +209,10 @@ def parser(func: (...) -> T.Any) -> Parser[T.List[T.Any]]:
 def _options[A](options: Parser[A]) -> IO[A] =
     """From the command line, where -h is for the height."""
     getProgName.__bind__(name => execParser(info(
-        abortOption(ShowHelpText(nothing), long("help") <> short("?") <> help_("Show this help text")) <*> options,
+        abortOption(
+            ShowHelpText(nothing),
+            long("help") <> short("?") <> help_("Show this help text"),
+        ) <*> options,
         fullDesc <> progDesc("Command-line diagram generation.") <> header(name),
     )))
 
@@ -199,11 +234,19 @@ def defaultMultiMainRender(
         case Nothing():
             return putStrLn("No diagram selected.").__bind__(const(shown))
         case Just(name):
-            return render(named[name]) if name in named else putStrLn(f"Unknown diagram: {name}")
+            return (
+                render(named[name])
+                if name in named
+                else putStrLn(f"Unknown diagram: {name}")
+            )
 
 
 def defaultAnimMainRender[O](
-    render: (O, QDiagram) -> IO[Unit], out: Lens, opts: O, animOpts: DiagramAnimOpts, animation: Active[QDiagram]
+    render: (O, QDiagram) -> IO[Unit],
+    out: Lens,
+    opts: O,
+    animOpts: DiagramAnimOpts,
+    animation: Active[QDiagram],
 ) -> IO[Unit]:
     """
     defaultAnimMainRender
@@ -237,7 +280,13 @@ case def _extra:
 
 
 case def _draw[O]:
-    type(render: (O, QDiagram) -> IO[Unit], out: Lens, opts: O, extra: T.Any, d: T.Any) -> IO[Unit]
+    type(
+        render: (O, QDiagram) -> IO[Unit],
+        out: Lens,
+        opts: O,
+        extra: T.Any,
+        d: T.Any,
+    ) -> IO[Unit]
     case(render, out, opts, extra, m `isinstance` IO) = m.__bind__(_draw$(render, out, opts, extra))
     case(render, _, opts, class DiagramMultiOpts() as extra, ds) = defaultMultiMainRender(render$(opts), extra, ds)
     case(render, out, opts, class DiagramAnimOpts() as extra, a) = defaultAnimMainRender(render, out, opts, extra, a)
@@ -250,7 +299,12 @@ case def mainWithRender[O]:
     --  the backend's options, where the name of the file is in them, and what
     --  draws a diagram
     """
-    type(options: Parser[O], out: Lens, render: (O, QDiagram) -> IO[Unit], d: T.Any) -> IO[Unit]
+    type(
+        options: Parser[O],
+        out: Lens,
+        render: (O, QDiagram) -> IO[Unit],
+        d: T.Any,
+    ) -> IO[Unit]
     case(options, out, render, m `isinstance` IO) = m.__bind__(mainWithRender$(options, out, render))
     case(options, out, render, func if _inspect.isfunction(func)):
         result = unalias(T.get_type_hints(func).get("return"))

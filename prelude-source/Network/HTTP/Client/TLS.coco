@@ -33,7 +33,9 @@ _global: IORef[Maybe[Manager]] = newIORef(nothing) |> unsafePerformIO
 
 
 def _keep_first(new: Manager) -> IO[Manager] =
-    atomicModifyIORef(_global, old => (Just(maybe(new, ident, old)), maybe(new, ident, old)))
+    atomicModifyIORef(
+        _global, old => (Just(maybe(new, ident, old)), maybe(new, ident, old))
+    )
 
 
 #: getGlobalManager :: IO Manager

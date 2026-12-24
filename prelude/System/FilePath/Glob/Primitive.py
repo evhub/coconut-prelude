@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb3faf242
+# __coconut_hash__ = 0x657bfca2
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/System/FilePath/Glob/Primitive.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -102,59 +102,59 @@ from prelude.System.FilePath.Glob import Pattern  #10 (line in Coconut source)
 from prelude.System.FilePath.Glob import _optimize  #10 (line in Coconut source)
 
 
-@_coconut_tco  #16 (line in Coconut source)
-def literal(path: str) -> Pattern:  #16 (line in Coconut source)
+@_coconut_tco  #22 (line in Coconut source)
+def literal(path: str) -> Pattern:  #22 (line in Coconut source)
     """
     literal :: String -> Pattern
     -- only this path
-    """  #20 (line in Coconut source)
-    return _coconut_tail_call_of(_optimize)([PathSeparator() if isPathSeparator(c) else Literal(c) for c in path])  #21 (line in Coconut source)
+    """  #26 (line in Coconut source)
+    return _coconut_tail_call_of(_optimize)([PathSeparator() if isPathSeparator(c) else Literal(c) for c in path])  #27 (line in Coconut source)
 
 
 #: singleWildcard :: Pattern
 #: -- ?
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(literal)  #16 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(literal)  #22 (line in Coconut source)
 
 
-singleWildcard = Pattern((NonPathSeparator(),))  #26 (line in Coconut source)
+singleWildcard = Pattern((NonPathSeparator(),))  #32 (line in Coconut source)
 
 #: wildcard :: Pattern
 #: -- *
-wildcard = Pattern((AnyNonPathSeparator(),))  #30 (line in Coconut source)
+wildcard = Pattern((AnyNonPathSeparator(),))  #36 (line in Coconut source)
 
 #: recursiveWildcard :: Pattern
 #: -- **/
-recursiveWildcard = Pattern((AnyDirectory(),))  #34 (line in Coconut source)
+recursiveWildcard = Pattern((AnyDirectory(),))  #40 (line in Coconut source)
 
 
-@_coconut_tco  #37 (line in Coconut source)
-def charRange(included: bool, ranges: _coconut.typing.Sequence[CharOrRange]) -> Pattern:  #37 (line in Coconut source)
+@_coconut_tco  #43 (line in Coconut source)
+def charRange(included: bool, ranges: _coconut.typing.Sequence[CharOrRange]) -> Pattern:  #43 (line in Coconut source)
     """
     charRange :: Bool -> [Either Char (Char, Char)] -> Pattern
     -- [], or [^] if the first argument is False, of characters and pairs of characters
-    """  #41 (line in Coconut source)
-    return _coconut_tail_call_of(_optimize)([CharRange(included, tuple(ranges)),])  #42 (line in Coconut source)
+    """  #47 (line in Coconut source)
+    return _coconut_tail_call_of(_optimize)([CharRange(included, tuple(ranges)),])  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(charRange)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(charRange)  #43 (line in Coconut source)
 
 
-@_coconut_tco  #45 (line in Coconut source)
-def numberRange(low: Maybe[int], high: Maybe[int]) -> Pattern:  #45 (line in Coconut source)
+@_coconut_tco  #51 (line in Coconut source)
+def numberRange(low: Maybe[int], high: Maybe[int]) -> Pattern:  #51 (line in Coconut source)
     """
     numberRange :: Maybe Integer -> Maybe Integer -> Pattern
     -- <low-high>
-    """  #49 (line in Coconut source)
-    return _coconut_tail_call_of(Pattern)((OpenRange(maybe(None, str, low), maybe(None, str, high)),))  #50 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    return _coconut_tail_call_of(Pattern)((OpenRange(maybe(None, str, low), maybe(None, str, high)),))  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(numberRange)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(numberRange)  #51 (line in Coconut source)
 
 
-__all__ = [  #53 (line in Coconut source)
-    "literal",  #54 (line in Coconut source)
-    "singleWildcard",  #55 (line in Coconut source)
-    "wildcard",  #56 (line in Coconut source)
-    "recursiveWildcard",  #57 (line in Coconut source)
-    "charRange",  #58 (line in Coconut source)
-    "numberRange"]  #59 (line in Coconut source)
+__all__ = [  #59 (line in Coconut source)
+    "literal",  #60 (line in Coconut source)
+    "singleWildcard",  #61 (line in Coconut source)
+    "wildcard",  #62 (line in Coconut source)
+    "recursiveWildcard",  #63 (line in Coconut source)
+    "charRange",  #64 (line in Coconut source)
+    "numberRange"]  #65 (line in Coconut source)

@@ -32,7 +32,11 @@ class Within:
     def __within__(self, func: T.Any -> T.Any, /) -> T.Any:
         raise NotImplementedError
 
-    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any = self.__within__(dimap$(f, g))
+    def __dimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> T.Any = self.__within__(dimap$(f, g))
 
     def __first__(self) -> T.Any = self.__within__(first_)
 

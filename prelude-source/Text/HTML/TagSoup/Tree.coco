@@ -6,7 +6,11 @@ elements that both begin and end.
 import typing as T
 
 from prelude.Text.HTML.TagSoup.Parser import ParseOptions, parseOptions, parseTagsOptions
-from prelude.Text.HTML.TagSoup.Render import RenderOptions, renderOptions, renderTagsOptions
+from prelude.Text.HTML.TagSoup.Render import (
+    RenderOptions,
+    renderOptions,
+    renderTagsOptions,
+)
 from prelude.Text.HTML.TagSoup.Type import Attribute, Tag, TagClose, TagOpen
 from prelude.base.deriving import deriving, Ord, Read
 
@@ -43,7 +47,8 @@ def tagTree[S](tags: Tag[S]$[]) -> T.List[TagTree[S]]:
     def trees(begin: int, end: int) -> T.List[TagTree[S]]:
         starts = unfold(i => (i, ends.get(i, i) + 1) if i < end else None, begin)
         return [
-            TagBranch(tag.name, tag.attributes, trees(i + 1, ends[i])) if tag `isinstance` TagOpen and i in ends
+            TagBranch(tag.name, tag.attributes, trees(i + 1, ends[i]))
+            if tag `isinstance` TagOpen and i in ends
             else TagLeaf(tag)
             for i in starts for tag in [given[i]]
         ]
@@ -64,7 +69,9 @@ def _matching[S](tags: Tag[S][]) -> T.Dict[int, int]:
         if tag `isinstance` TagOpen:
             opened.append(i)  # NOQA (a stack of what's open)
         elif tag `isinstance` TagClose:
-            names = takewhile(j => T.cast(T.Any, tags[j]).name != tag.name, reversed(opened))
+            names = takewhile(
+                j => T.cast(T.Any, tags[j]).name != tag.name, reversed(opened)
+            )
             begin = len(opened) - 1 - sum(1 for _ in names)
             if begin >= 0:
                 ends[opened[begin]] = i  # NOQA (what this is all for)
@@ -81,7 +88,10 @@ def parseTree[S: (str, bytes)](text: S) -> T.List[TagTree[S]] =
     parseTreeOptions(parseOptions, text)
 
 
-def parseTreeOptions[S: (str, bytes)](options: ParseOptions, text: S) -> T.List[TagTree[S]] =
+def parseTreeOptions[S: (str, bytes)](
+    options: ParseOptions,
+    text: S,
+) -> T.List[TagTree[S]] =
     """
     parseTreeOptions :: StringLike str => ParseOptions str -> str -> [TagTree str]
     """
@@ -91,7 +101,11 @@ def parseTreeOptions[S: (str, bytes)](options: ParseOptions, text: S) -> T.List[
 case def _flattened[S]:
     type(tree: TagTree[S]) -> Tag[S]$[]
     case(TagBranch(name, attributes, inside)) =
-        [TagOpen(name, attributes)] :: flatten(map(_flattened, inside)) :: [TagClose(name)]
+        (
+            [TagOpen(name, attributes)]
+            :: flatten(map(_flattened, inside))
+            :: [TagClose(name)]
+        )
     case(TagLeaf(tag)) = [tag]
 
 
@@ -109,7 +123,10 @@ def renderTree[S: (str, bytes)](trees: TagTree[S]$[]) -> S =
     renderTreeOptions(renderOptions, trees)
 
 
-def renderTreeOptions[S: (str, bytes)](options: RenderOptions, trees: TagTree[S]$[]) -> S =
+def renderTreeOptions[S: (str, bytes)](
+    options: RenderOptions,
+    trees: TagTree[S]$[],
+) -> S =
     """
     renderTreeOptions :: StringLike str => RenderOptions str -> [TagTree str] -> str
     """
@@ -123,11 +140,16 @@ def universeTree[S](trees: TagTree[S]$[]) -> T.List[TagTree[S]] =
     """
     [
         found for tree in trees
-        for found in ([tree, *universeTree(tree.inside)] if tree `isinstance` TagBranch else [tree])
+        for found in (
+            [tree, *universeTree(tree.inside)] if tree `isinstance` TagBranch else [tree]
+        )
     ]
 
 
-def transformTree[S](func: TagTree[S] -> TagTree[S]$[], trees: TagTree[S]$[]) -> T.List[TagTree[S]] =
+def transformTree[S](
+    func: TagTree[S] -> TagTree[S]$[],
+    trees: TagTree[S]$[],
+) -> T.List[TagTree[S]] =
     """
     transformTree :: (TagTree str -> [TagTree str]) -> [TagTree str] -> [TagTree str]
     -- puts any number of trees in the place of each one, from the inside out
@@ -135,7 +157,8 @@ def transformTree[S](func: TagTree[S] -> TagTree[S]$[], trees: TagTree[S]$[]) ->
     [
         new for tree in trees
         for new in func(
-            TagBranch(tree.name, tree.attributes, transformTree(func, tree.inside)) if tree `isinstance` TagBranch
+            TagBranch(tree.name, tree.attributes, transformTree(func, tree.inside))
+            if tree `isinstance` TagBranch
             else tree
         )
     ]

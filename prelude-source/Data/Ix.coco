@@ -17,7 +17,9 @@ case def range_:
     --  last component fastest)
     """
     type(bounds: (T.Any; T.Any)) -> T.List[T.Any]
-    case((lo `_is_plain_tuple`, hi)) = cartesian_product(*(range_((l, h)) for l, h in zip(lo, hi))) |> list
+    case((lo `_is_plain_tuple`, hi)) = (
+        cartesian_product(*(range_((l, h)) for l, h in zip(lo, hi))) |> list
+    )
     case((lo, hi)) = list(enumFromTo(lo, hi))
 
 
@@ -37,7 +39,9 @@ case def rangeSize:
     rangeSize :: Ix a => (a, a) -> Int
     """
     type(bounds: (T.Any; T.Any)) -> int
-    case((lo `_is_plain_tuple`, hi)) = _math.prod(rangeSize((l, h)) for l, h in zip(lo, hi))
+    case((lo `_is_plain_tuple`, hi)) = _math.prod(
+        rangeSize((l, h)) for l, h in zip(lo, hi)
+    )
     case((lo, hi)) = max(0, fromEnum(hi) - fromEnum(lo) + 1)
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4adc4739
+# __coconut_hash__ = 0x6c6c0da8
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_system_text.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -250,213 +250,242 @@ def test_current_directory(tmp_path: T.Any) -> None:  #137 (line in Coconut sour
     assert os.path.samefile(inside, str(tmp_path))  #140 (line in Coconut source)
     assert os.getcwd() == before  #141 (line in Coconut source)
     with pytest.raises(ZeroDivisionError):  #142 (line in Coconut source)
-        unIO(D.withCurrentDirectory(str(tmp_path), (fmap)(lambda _: 1 / 0, D.getCurrentDirectory)))  #143 (line in Coconut source)
-    assert os.getcwd() == before  #144 (line in Coconut source)
-    assert unIO(D.makeAbsolute("x")) == os.path.join(before, "x")  #145 (line in Coconut source)
-    assert unIO(D.makeRelativeToCurrentDirectory(os.path.join(before, "a", "b"))) == (_coconut_op_U3c_U2f_U3e)("a", "b")  #146 (line in Coconut source)
+        unIO(  #143 (line in Coconut source)
+            D.withCurrentDirectory(  #144 (line in Coconut source)
+                str(tmp_path), (fmap)(lambda _: 1 / 0, D.getCurrentDirectory)))  #145 (line in Coconut source)
+    assert os.getcwd() == before  #148 (line in Coconut source)
+    assert unIO(D.makeAbsolute("x")) == os.path.join(before, "x")  #149 (line in Coconut source)
+    assert (  #150 (line in Coconut source)
+        unIO(D.makeRelativeToCurrentDirectory(os.path.join(before, "a", "b")))  #151 (line in Coconut source)
+        == (_coconut_op_U3c_U2f_U3e)("a", "b"))  #152 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_current_directory)  #137 (line in Coconut source)
 
 
-def test_executables() -> None:  #149 (line in Coconut source)
-    assert (isinstance)(unIO(D.findExecutable(os.path.basename(sys.executable))), Just)  #150 (line in Coconut source)
-    assert unIO(D.findExecutable("surely-not-an-executable-xyz")) == nothing  #151 (line in Coconut source)
+def test_executables() -> None:  #156 (line in Coconut source)
+    assert (isinstance)(unIO(D.findExecutable(os.path.basename(sys.executable))), Just)  #157 (line in Coconut source)
+    assert unIO(D.findExecutable("surely-not-an-executable-xyz")) == nothing  #158 (line in Coconut source)
 
 
 # System.Process:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_executables)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_executables)  #156 (line in Coconut source)
 
 
-python = sys.executable  #157 (line in Coconut source)
+python = sys.executable  #164 (line in Coconut source)
 
 
-def test_read_process() -> None:  #160 (line in Coconut source)
-    assert unIO(P.readProcess(python, ["-c", "print(input().upper())"], "hi\n")) == "HI\n"  #161 (line in Coconut source)
-    code, out, err = unIO(  #162 (line in Coconut source)
-        P.readProcessWithExitCode(python, ["-c", "import sys; print('out'); sys.stderr.write('err'); sys.exit(3)"], ""))  #163 (line in Coconut source)
-    assert (code, out.strip(), err) == (ExitFailure(3), "out", "err")  #165 (line in Coconut source)
-    with pytest.raises(OSError, match=r"exit 1"):  #166 (line in Coconut source)
-        unIO(P.readProcess(python, ["-c", "import sys; sys.exit(1)"], ""))  #167 (line in Coconut source)
-    with pytest.raises(OSError, match=r"exit 2"):  #168 (line in Coconut source)
-        unIO(P.callProcess(python, ["-c", "import sys; sys.exit(2)"]))  #169 (line in Coconut source)
-    assert unIO(P.rawSystem(python, ["-c", "pass"])) == ExitSuccess()  #170 (line in Coconut source)
+def test_read_process() -> None:  #167 (line in Coconut source)
+    assert (  #168 (line in Coconut source)
+        unIO(P.readProcess(python, ["-c", "print(input().upper())"], "hi\n")) == "HI\n")  #169 (line in Coconut source)
+    code, out, err = unIO(  #171 (line in Coconut source)
+        P.readProcessWithExitCode(  #172 (line in Coconut source)
+            python,  #173 (line in Coconut source)
+            ["-c", "import sys; print('out'); sys.stderr.write('err'); sys.exit(3)"],  #174 (line in Coconut source)
+            ""))  #175 (line in Coconut source)
+    assert (code, out.strip(), err) == (ExitFailure(3), "out", "err")  #178 (line in Coconut source)
+    with pytest.raises(OSError, match=r"exit 1"):  #179 (line in Coconut source)
+        unIO(P.readProcess(python, ["-c", "import sys; sys.exit(1)"], ""))  #180 (line in Coconut source)
+    with pytest.raises(OSError, match=r"exit 2"):  #181 (line in Coconut source)
+        unIO(P.callProcess(python, ["-c", "import sys; sys.exit(2)"]))  #182 (line in Coconut source)
+    assert unIO(P.rawSystem(python, ["-c", "pass"])) == ExitSuccess()  #183 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_read_process)  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_read_process)  #167 (line in Coconut source)
 
 
-def test_create_process(tmp_path: T.Any) -> None:  #173 (line in Coconut source)
-    cp = P.proc(python, ["-c", "import os, sys; print(os.getcwd(), os.environ['FOO'], sys.stdin.read())"])  #174 (line in Coconut source)
-    out = unIO(P.readCreateProcess(cp._replace(cwd=Just(str(tmp_path)), env=Just(dict(os.environ, FOO="bar"))), "in"))  #175 (line in Coconut source)
-    path, foo, rest = out.split()  #176 (line in Coconut source)
-    assert os.path.samefile(path, str(tmp_path))  #177 (line in Coconut source)
-    assert (foo, rest) == ("bar", "in")  #178 (line in Coconut source)
+def test_create_process(tmp_path: T.Any) -> None:  #186 (line in Coconut source)
+    cp = P.proc(  #187 (line in Coconut source)
+        python, [  #188 (line in Coconut source)
+            "-c",  #190 (line in Coconut source)
+            "import os, sys; print(os.getcwd(), os.environ['FOO'], sys.stdin.read())"])  #191 (line in Coconut source)
+    out = unIO(  #194 (line in Coconut source)
+        P.readCreateProcess(  #195 (line in Coconut source)
+            cp._replace(cwd=Just(str(tmp_path)), env=Just(dict(os.environ, FOO="bar"))),  #196 (line in Coconut source)
+            "in"))  #197 (line in Coconut source)
+    path, foo, rest = out.split()  #200 (line in Coconut source)
+    assert os.path.samefile(path, str(tmp_path))  #201 (line in Coconut source)
+    assert (foo, rest) == ("bar", "in")  #202 (line in Coconut source)
 
-    cat = P.proc(python, ["-c", "import sys; sys.stdout.write(sys.stdin.read())"])._replace(  #180 (line in Coconut source)
-        std_in=P.CreatePipe(), std_out=P.CreatePipe())  #181 (line in Coconut source)
-    i, o, e, ph = unIO(P.createProcess(cat))  #183 (line in Coconut source)
-    assert e == nothing, _coconut_assert_msg('e == nothing', 'e', e, 'nothing', nothing)  #184 (line in Coconut source)
-    unIO(hPutStr(fromJust(i), "piped"))  #185 (line in Coconut source)
-    unIO(hClose(fromJust(i)))  #186 (line in Coconut source)
-    assert unIO(hGetContents(fromJust(o))) == "piped"  #187 (line in Coconut source)
-    assert unIO(P.waitForProcess(ph)) == ExitSuccess()  #188 (line in Coconut source)
-    assert unIO(P.getProcessExitCode(ph)) == Just(ExitSuccess())  #189 (line in Coconut source)
-    assert unIO(P.getPid(ph)) == nothing  #190 (line in Coconut source)
+    cat = P.proc(python, ["-c", "import sys; sys.stdout.write(sys.stdin.read())"])._replace(  #204 (line in Coconut source)
+        std_in=P.CreatePipe(), std_out=P.CreatePipe())  #205 (line in Coconut source)
+    i, o, e, ph = unIO(P.createProcess(cat))  #207 (line in Coconut source)
+    assert e == nothing, _coconut_assert_msg('e == nothing', 'e', e, 'nothing', nothing)  #208 (line in Coconut source)
+    unIO(hPutStr(fromJust(i), "piped"))  #209 (line in Coconut source)
+    unIO(hClose(fromJust(i)))  #210 (line in Coconut source)
+    assert unIO(hGetContents(fromJust(o))) == "piped"  #211 (line in Coconut source)
+    assert unIO(P.waitForProcess(ph)) == ExitSuccess()  #212 (line in Coconut source)
+    assert unIO(P.getProcessExitCode(ph)) == Just(ExitSuccess())  #213 (line in Coconut source)
+    assert unIO(P.getPid(ph)) == nothing  #214 (line in Coconut source)
 
-    echo = P.proc(python, ["-c", "print('with')"])._replace(std_out=P.CreatePipe())  #192 (line in Coconut source)
-    assert unIO(P.withCreateProcess(echo, lambda i, o, e, ph: hGetContents(fromJust(o)))).strip() == "with"  #193 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_create_process)  #173 (line in Coconut source)
-
-
-def test_spawn_and_terminate() -> None:  #196 (line in Coconut source)
-    ph = unIO(P.spawnProcess(python, ["-c", "import time; time.sleep(30)"]))  #197 (line in Coconut source)
-    assert unIO(P.getProcessExitCode(ph)) == nothing  #198 (line in Coconut source)
-    assert (isinstance)(unIO(P.getPid(ph)), Just)  #199 (line in Coconut source)
-    unIO(P.terminateProcess(ph))  #200 (line in Coconut source)
-    assert (isinstance)(unIO(P.waitForProcess(ph)), ExitFailure)  #201 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_spawn_and_terminate)  #196 (line in Coconut source)
+    echo = P.proc(python, ["-c", "print('with')"])._replace(std_out=P.CreatePipe())  #216 (line in Coconut source)
+    assert (  #217 (line in Coconut source)
+        unIO(  #218 (line in Coconut source)
+            P.withCreateProcess(echo, lambda i, o, e, ph: hGetContents(fromJust(o)))  #219 (line in Coconut source)
+        ).strip()  #220 (line in Coconut source)
+        == "with")  #221 (line in Coconut source)
 
 
-@posix_only  #204 (line in Coconut source)
-def test_shell_commands() -> None:  #205 (line in Coconut source)
-    assert unIO(P.readCreateProcess(P.shell("echo $((1 + 2))"), "")) == "3\n"  #206 (line in Coconut source)
-    assert unIO(P.system("exit 5")) == ExitFailure(5)  #207 (line in Coconut source)
-    assert unIO(P.callCommand("true")) == ()  #208 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_create_process)  #186 (line in Coconut source)
+
+
+def test_spawn_and_terminate() -> None:  #225 (line in Coconut source)
+    ph = unIO(P.spawnProcess(python, ["-c", "import time; time.sleep(30)"]))  #226 (line in Coconut source)
+    assert unIO(P.getProcessExitCode(ph)) == nothing  #227 (line in Coconut source)
+    assert (isinstance)(unIO(P.getPid(ph)), Just)  #228 (line in Coconut source)
+    unIO(P.terminateProcess(ph))  #229 (line in Coconut source)
+    assert (isinstance)(unIO(P.waitForProcess(ph)), ExitFailure)  #230 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_spawn_and_terminate)  #225 (line in Coconut source)
+
+
+@posix_only  #233 (line in Coconut source)
+def test_shell_commands() -> None:  #234 (line in Coconut source)
+    assert unIO(P.readCreateProcess(P.shell("echo $((1 + 2))"), "")) == "3\n"  #235 (line in Coconut source)
+    assert unIO(P.system("exit 5")) == ExitFailure(5)  #236 (line in Coconut source)
+    assert unIO(P.callCommand("true")) == ()  #237 (line in Coconut source)
 
 
 # System.CPUTime, System.Info, System.Mem:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_shell_commands)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_shell_commands)  #233 (line in Coconut source)
 
 
-def test_cputime_info_mem() -> None:  #214 (line in Coconut source)
-    t0 = unIO(CPU.getCPUTime)  #215 (line in Coconut source)
-    sum(range(100000))  #216 (line in Coconut source)
-    assert unIO(CPU.getCPUTime) >= t0 > 0  #217 (line in Coconut source)
-    assert CPU.cpuTimePrecision > 0, _coconut_assert_msg('CPU.cpuTimePrecision > 0', 'CPU.cpuTimePrecision', CPU.cpuTimePrecision)  #218 (line in Coconut source)
-    assert Info.os and Info.arch and Info.compilerName  #219 (line in Coconut source)
-    assert Info.compilerVersion.versionBranch == list(sys.version_info[:2])  #220 (line in Coconut source)
-    assert unIO(Mem.performGC) == ()  #221 (line in Coconut source)
+def test_cputime_info_mem() -> None:  #243 (line in Coconut source)
+    t0 = unIO(CPU.getCPUTime)  #244 (line in Coconut source)
+    sum(range(100000))  #245 (line in Coconut source)
+    assert unIO(CPU.getCPUTime) >= t0 > 0  #246 (line in Coconut source)
+    assert CPU.cpuTimePrecision > 0, _coconut_assert_msg('CPU.cpuTimePrecision > 0', 'CPU.cpuTimePrecision', CPU.cpuTimePrecision)  #247 (line in Coconut source)
+    assert Info.os and Info.arch and Info.compilerName  #248 (line in Coconut source)
+    assert Info.compilerVersion.versionBranch == list(sys.version_info[:2])  #249 (line in Coconut source)
+    assert unIO(Mem.performGC) == ()  #250 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cputime_info_mem)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cputime_info_mem)  #243 (line in Coconut source)
 
 
-def test_io_programs(tmp_path: T.Any) -> None:  #224 (line in Coconut source)
-    @do  #225 (line in Coconut source)
-    def program(root: str) -> T.Generator[T.Any, T.Any, T.Any]:  #226 (line in Coconut source)
-        path = (_coconut_op_U3c_U2e_U3e)((_coconut_op_U3c_U2f_U3e)((_coconut_op_U3c_U2f_U3e)(root, "dir"), "notes"), "txt")  #227 (line in Coconut source)
-        yield D.createDirectoryIfMissing(True, F.takeDirectory(path))  #228 (line in Coconut source)
-        yield TIO.writeFile(path, "some notes")  #229 (line in Coconut source)
-        size = yield D.getFileSize(path)  #230 (line in Coconut source)
-        found = yield D.findFile([(_coconut_op_U3c_U2f_U3e)(root, "dir"),], F.takeFileName(path))  #231 (line in Coconut source)
-        return (size, found, F.takeBaseName(path))  #232 (line in Coconut source)
+def test_io_programs(tmp_path: T.Any) -> None:  #253 (line in Coconut source)
+    @do  #254 (line in Coconut source)
+    def program(root: str) -> T.Generator[T.Any, T.Any, T.Any]:  #255 (line in Coconut source)
+        path = (_coconut_op_U3c_U2e_U3e)((_coconut_op_U3c_U2f_U3e)((_coconut_op_U3c_U2f_U3e)(root, "dir"), "notes"), "txt")  #256 (line in Coconut source)
+        yield D.createDirectoryIfMissing(True, F.takeDirectory(path))  #257 (line in Coconut source)
+        yield TIO.writeFile(path, "some notes")  #258 (line in Coconut source)
+        size = yield D.getFileSize(path)  #259 (line in Coconut source)
+        found = yield D.findFile([(_coconut_op_U3c_U2f_U3e)(root, "dir"),], F.takeFileName(path))  #260 (line in Coconut source)
+        return (size, found, F.takeBaseName(path))  #261 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"str": lambda: str, "T": lambda: T})  #225 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"str": lambda: str, "T": lambda: T})  #254 (line in Coconut source)
 
 
-    assert unIO(program(str(tmp_path))) == (10, Just((_coconut_op_U3c_U2f_U3e)((_coconut_op_U3c_U2f_U3e)(str(tmp_path), "dir"), "notes.txt")), "notes")  #234 (line in Coconut source)
+    assert unIO(program(str(tmp_path))) == (  #263 (line in Coconut source)
+        10, Just((_coconut_op_U3c_U2f_U3e)((_coconut_op_U3c_U2f_U3e)(str(tmp_path), "dir"), "notes.txt")), "notes")  #264 (line in Coconut source)
 
 
 # Data.Text:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_io_programs)  #224 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_io_programs)  #253 (line in Coconut source)
 
 
-def test_text_basics() -> None:  #240 (line in Coconut source)
-    assert Tx.pack(["a", "b"]) == "ab" == Tx.unpack("ab")  #241 (line in Coconut source)
-    assert Tx.uncons("abc") == Just(("a", "bc"))  #242 (line in Coconut source)
-    assert Tx.uncons("") == nothing  #243 (line in Coconut source)
-    assert Tx.unsnoc("abc") == Just(("ab", "c"))  #244 (line in Coconut source)
-    assert (Tx.compareLength("abc", 2), Tx.compareLength("ab", 2), Tx.compareLength("", 2)) == (gt, eq, lt)  #245 (line in Coconut source)
-    assert Tx.map(str.upper, "ab") == "AB"  #246 (line in Coconut source)
-    assert Tx.intercalate("NI!", ["We", "seek", "the", "Holy", "Grail"]) == "WeNI!seekNI!theNI!HolyNI!Grail"  #247 (line in Coconut source)
-    assert Tx.intersperse(".", "SHIELD") == "S.H.I.E.L.D"  #248 (line in Coconut source)
-    assert Tx.transpose(["abc", "de"]) == ["ad", "be", "c"]  #249 (line in Coconut source)
-    assert Tx.replace("ofo", "bar", "ofofo") == "barfo"  #250 (line in Coconut source)
-    assert Tx.toCaseFold("Straße") == "strasse"  #251 (line in Coconut source)
-    assert Tx.justifyLeft(7, "x", "foo") == "fooxxxx"  #252 (line in Coconut source)
-    assert Tx.justifyRight(7, "x", "bar") == "xxxxbar"  #253 (line in Coconut source)
-    assert Tx.center(8, "x", "HS") == "xxxHSxxx"  #254 (line in Coconut source)
-    assert Tx.center(5, "x", "HS") == "xxHSx"  #255 (line in Coconut source)
-    assert Tx.foldr(lambda c, acc: acc + c, "", "abc") == "cba"  #256 (line in Coconut source)
-    assert Tx.foldl(lambda acc, c: acc + c, "", "abc") == "abc"  #257 (line in Coconut source)
-    assert Tx.scanl(max, "b", "acd") == "bbcd"  #258 (line in Coconut source)
-    assert Tx.scanr(max, "b", "acd") == "dddb"  #259 (line in Coconut source)
-    assert Tx.mapAccumL(lambda n, c: (n + 1, c.upper()), 0, "ab") == (2, "AB")  #260 (line in Coconut source)
-    assert Tx.replicate(3, "ab") == "ababab"  #261 (line in Coconut source)
-    assert Tx.unfoldr(lambda n: Just((str(n), n + 1)) if n < 5 else nothing, 0) == "01234"  #262 (line in Coconut source)
-    assert Tx.unfoldrN(3, lambda n: Just((str(n), n + 1)), 0) == "012"  #263 (line in Coconut source)
-    assert Tx.zipWith(max, "ab", "ba") == "bb"  #264 (line in Coconut source)
-    assert Tx.count("aa", "aaaa") == 2  #265 (line in Coconut source)
-    errs = [raised(partial) for partial in (lambda: Tx.head(""), lambda: Tx.index("a", 3), lambda: Tx.splitOn("", "a"))]  #266 (line in Coconut source)
-    assert all(("Data.Text" in str(err) for err in errs)), errs  #267 (line in Coconut source)
+def test_text_basics() -> None:  #271 (line in Coconut source)
+    assert Tx.pack(["a", "b"]) == "ab" == Tx.unpack("ab")  #272 (line in Coconut source)
+    assert Tx.uncons("abc") == Just(("a", "bc"))  #273 (line in Coconut source)
+    assert Tx.uncons("") == nothing  #274 (line in Coconut source)
+    assert Tx.unsnoc("abc") == Just(("ab", "c"))  #275 (line in Coconut source)
+    assert (  #276 (line in Coconut source)
+        (Tx.compareLength("abc", 2), Tx.compareLength("ab", 2), Tx.compareLength("", 2))  #277 (line in Coconut source)
+        == (gt, eq, lt))  #278 (line in Coconut source)
+    assert Tx.map(str.upper, "ab") == "AB"  #280 (line in Coconut source)
+    assert (  #281 (line in Coconut source)
+        Tx.intercalate("NI!", ["We", "seek", "the", "Holy", "Grail"])  #282 (line in Coconut source)
+        == "WeNI!seekNI!theNI!HolyNI!Grail")  #283 (line in Coconut source)
+    assert Tx.intersperse(".", "SHIELD") == "S.H.I.E.L.D"  #285 (line in Coconut source)
+    assert Tx.transpose(["abc", "de"]) == ["ad", "be", "c"]  #286 (line in Coconut source)
+    assert Tx.replace("ofo", "bar", "ofofo") == "barfo"  #287 (line in Coconut source)
+    assert Tx.toCaseFold("Straße") == "strasse"  #288 (line in Coconut source)
+    assert Tx.justifyLeft(7, "x", "foo") == "fooxxxx"  #289 (line in Coconut source)
+    assert Tx.justifyRight(7, "x", "bar") == "xxxxbar"  #290 (line in Coconut source)
+    assert Tx.center(8, "x", "HS") == "xxxHSxxx"  #291 (line in Coconut source)
+    assert Tx.center(5, "x", "HS") == "xxHSx"  #292 (line in Coconut source)
+    assert Tx.foldr(lambda c, acc: acc + c, "", "abc") == "cba"  #293 (line in Coconut source)
+    assert Tx.foldl(lambda acc, c: acc + c, "", "abc") == "abc"  #294 (line in Coconut source)
+    assert Tx.scanl(max, "b", "acd") == "bbcd"  #295 (line in Coconut source)
+    assert Tx.scanr(max, "b", "acd") == "dddb"  #296 (line in Coconut source)
+    assert Tx.mapAccumL(lambda n, c: (n + 1, c.upper()), 0, "ab") == (2, "AB")  #297 (line in Coconut source)
+    assert Tx.replicate(3, "ab") == "ababab"  #298 (line in Coconut source)
+    assert Tx.unfoldr(lambda n: Just((str(n), n + 1)) if n < 5 else nothing, 0) == "01234"  #299 (line in Coconut source)
+    assert Tx.unfoldrN(3, lambda n: Just((str(n), n + 1)), 0) == "012"  #300 (line in Coconut source)
+    assert Tx.zipWith(max, "ab", "ba") == "bb"  #301 (line in Coconut source)
+    assert Tx.count("aa", "aaaa") == 2  #302 (line in Coconut source)
+    errs = [  #303 (line in Coconut source)
+        raised(partial)  #304 (line in Coconut source)
+        for partial in (  #305 (line in Coconut source)
+            lambda: Tx.head(""), lambda: Tx.index("a", 3), lambda: Tx.splitOn("", "a"))]  #306 (line in Coconut source)
+    assert all(("Data.Text" in str(err) for err in errs)), errs  #309 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_text_basics)  #240 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_text_basics)  #271 (line in Coconut source)
 
 
-def test_text_substrings() -> None:  #270 (line in Coconut source)
-    assert Tx.takeEnd(3, "foobar") == "bar"  #271 (line in Coconut source)
-    assert Tx.dropEnd(3, "foobar") == "foo"  #272 (line in Coconut source)
-    assert Tx.takeWhileEnd((_coconut_complex_partial(_coconut.operator.eq, {1: "o"}, 2, ())), "foo") == "oo"  #273 (line in Coconut source)
-    assert Tx.dropAround((_coconut_complex_partial(_coconut.operator.eq, {1: "."}, 2, ())), "..a.b..") == "a.b"  #274 (line in Coconut source)
-    assert Tx.breakOn("::", "a::b::c") == ("a", "::b::c")  #275 (line in Coconut source)
-    assert Tx.breakOnEnd("::", "a::b::c") == ("a::b::", "c")  #276 (line in Coconut source)
-    assert Tx.breakOnAll("/", "a/b/c/") == [("a", "/b/c/"), ("a/b", "/c/"), ("a/b/c", "/")]  #277 (line in Coconut source)
-    assert Tx.break_(str.isdigit, "ab12") == ("ab", "12")  #278 (line in Coconut source)
-    assert Tx.group("Mississippi") == ["M", "i", "ss", "i", "ss", "i", "pp", "i"]  #279 (line in Coconut source)
-    assert Tx.splitOn("aaa", "aaaXaaaXaaaXaaa") == ["", "X", "X", "X", ""]  #280 (line in Coconut source)
-    assert Tx.split((_coconut_complex_partial(_coconut.operator.eq, {1: "a"}, 2, ())), "aabbaca") == ["", "", "bb", "c", ""]  #281 (line in Coconut source)
-    assert Tx.split((_coconut_complex_partial(_coconut.operator.eq, {1: "a"}, 2, ())), "") == ["",]  #282 (line in Coconut source)
-    assert Tx.chunksOf(4, "haskell.org") == ["hask", "ell.", "org"]  #283 (line in Coconut source)
-    assert Tx.lines("a\n\nb\n") == ["a", "", "b"]  #284 (line in Coconut source)
-    assert Tx.words(" a  b\tc\n") == ["a", "b", "c"]  #285 (line in Coconut source)
-    assert Tx.stripSuffix("bar", "foobar") == Just("foo")  #286 (line in Coconut source)
-    assert Tx.commonPrefixes("foobar", "fooquux") == Just(("foo", "bar", "quux"))  #287 (line in Coconut source)
-    assert Tx.commonPrefixes("veeble", "fetzer") == nothing  #288 (line in Coconut source)
-    assert Tx.find(str.isdigit, "ab1") == Just("1")  #289 (line in Coconut source)
-    assert Tx.findIndex(str.isdigit, "ab") == nothing  #290 (line in Coconut source)
-    assert Tx.partition(str.isalpha, "a1b2") == ("ab", "12")  #291 (line in Coconut source)
+def test_text_substrings() -> None:  #312 (line in Coconut source)
+    assert Tx.takeEnd(3, "foobar") == "bar"  #313 (line in Coconut source)
+    assert Tx.dropEnd(3, "foobar") == "foo"  #314 (line in Coconut source)
+    assert Tx.takeWhileEnd((_coconut_complex_partial(_coconut.operator.eq, {1: "o"}, 2, ())), "foo") == "oo"  #315 (line in Coconut source)
+    assert Tx.dropAround((_coconut_complex_partial(_coconut.operator.eq, {1: "."}, 2, ())), "..a.b..") == "a.b"  #316 (line in Coconut source)
+    assert Tx.breakOn("::", "a::b::c") == ("a", "::b::c")  #317 (line in Coconut source)
+    assert Tx.breakOnEnd("::", "a::b::c") == ("a::b::", "c")  #318 (line in Coconut source)
+    assert Tx.breakOnAll("/", "a/b/c/") == [  #319 (line in Coconut source)
+        ("a", "/b/c/"), ("a/b", "/c/"), ("a/b/c", "/")]  #320 (line in Coconut source)
+    assert Tx.break_(str.isdigit, "ab12") == ("ab", "12")  #322 (line in Coconut source)
+    assert Tx.group("Mississippi") == ["M", "i", "ss", "i", "ss", "i", "pp", "i"]  #323 (line in Coconut source)
+    assert Tx.splitOn("aaa", "aaaXaaaXaaaXaaa") == ["", "X", "X", "X", ""]  #324 (line in Coconut source)
+    assert Tx.split((_coconut_complex_partial(_coconut.operator.eq, {1: "a"}, 2, ())), "aabbaca") == ["", "", "bb", "c", ""]  #325 (line in Coconut source)
+    assert Tx.split((_coconut_complex_partial(_coconut.operator.eq, {1: "a"}, 2, ())), "") == ["",]  #326 (line in Coconut source)
+    assert Tx.chunksOf(4, "haskell.org") == ["hask", "ell.", "org"]  #327 (line in Coconut source)
+    assert Tx.lines("a\n\nb\n") == ["a", "", "b"]  #328 (line in Coconut source)
+    assert Tx.words(" a  b\tc\n") == ["a", "b", "c"]  #329 (line in Coconut source)
+    assert Tx.stripSuffix("bar", "foobar") == Just("foo")  #330 (line in Coconut source)
+    assert Tx.commonPrefixes("foobar", "fooquux") == Just(("foo", "bar", "quux"))  #331 (line in Coconut source)
+    assert Tx.commonPrefixes("veeble", "fetzer") == nothing  #332 (line in Coconut source)
+    assert Tx.find(str.isdigit, "ab1") == Just("1")  #333 (line in Coconut source)
+    assert Tx.findIndex(str.isdigit, "ab") == nothing  #334 (line in Coconut source)
+    assert Tx.partition(str.isalpha, "a1b2") == ("ab", "12")  #335 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_text_substrings)  #270 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_text_substrings)  #312 (line in Coconut source)
 
 
-def test_text_read_encoding() -> None:  #294 (line in Coconut source)
-    assert TR.decimal("42 apples") == Right((42, " apples"))  #295 (line in Coconut source)
-    assert TR.decimal("x") == Left("input does not start with a digit")  #296 (line in Coconut source)
-    assert TR.hexadecimal("fFz") == Right((255, "z"))  #297 (line in Coconut source)
-    assert TR.rational("3.25e2x") == Right((325.0, "x"))  #298 (line in Coconut source)
-    assert TR.signed(TR.decimal)("-12") == Right((-12, ""))  #299 (line in Coconut source)
-    assert TR.signed(TR.double)("+1.5") == Right((1.5, ""))  #300 (line in Coconut source)
-    assert TE.decodeUtf8(TE.encodeUtf8("é")) == "é"  #301 (line in Coconut source)
-    assert (isinstance)(TE.decodeUtf8_(b"\xff"), Left)  #302 (line in Coconut source)
-    assert TE.decodeUtf8_(b"ok") == Right("ok")  #303 (line in Coconut source)
-    assert TE.decodeUtf8Lenient(b"a\xff") == "a\ufffd"  #304 (line in Coconut source)
-    assert TE.decodeUtf16LE(TE.encodeUtf16LE("hi")) == "hi"  #305 (line in Coconut source)
+def test_text_read_encoding() -> None:  #338 (line in Coconut source)
+    assert TR.decimal("42 apples") == Right((42, " apples"))  #339 (line in Coconut source)
+    assert TR.decimal("x") == Left("input does not start with a digit")  #340 (line in Coconut source)
+    assert TR.hexadecimal("fFz") == Right((255, "z"))  #341 (line in Coconut source)
+    assert TR.rational("3.25e2x") == Right((325.0, "x"))  #342 (line in Coconut source)
+    assert TR.signed(TR.decimal)("-12") == Right((-12, ""))  #343 (line in Coconut source)
+    assert TR.signed(TR.double)("+1.5") == Right((1.5, ""))  #344 (line in Coconut source)
+    assert TE.decodeUtf8(TE.encodeUtf8("é")) == "é"  #345 (line in Coconut source)
+    assert (isinstance)(TE.decodeUtf8_(b"\xff"), Left)  #346 (line in Coconut source)
+    assert TE.decodeUtf8_(b"ok") == Right("ok")  #347 (line in Coconut source)
+    assert TE.decodeUtf8Lenient(b"a\xff") == "a\ufffd"  #348 (line in Coconut source)
+    assert TE.decodeUtf16LE(TE.encodeUtf16LE("hi")) == "hi"  #349 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_text_read_encoding)  #294 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_text_read_encoding)  #338 (line in Coconut source)
 
 
-def test_interrupted_waits():  #308 (line in Coconut source)
+def test_interrupted_waits():  #352 (line in Coconut source)
 # as in Haskell, a thread that's waiting for a process can be interrupted
-    start = time.monotonic()  #310 (line in Coconut source)
-    assert unIO(timeout(100000, P.callProcess("sleep", ["30",]))) == nothing  #311 (line in Coconut source)
-    ph = unIO(P.spawnProcess("sleep", ["30",]))  #312 (line in Coconut source)
-    assert unIO(timeout(100000, P.waitForProcess(ph))) == nothing  #313 (line in Coconut source)
+    start = time.monotonic()  #354 (line in Coconut source)
+    assert unIO(timeout(100000, P.callProcess("sleep", ["30",]))) == nothing  #355 (line in Coconut source)
+    ph = unIO(P.spawnProcess("sleep", ["30",]))  #356 (line in Coconut source)
+    assert unIO(timeout(100000, P.waitForProcess(ph))) == nothing  #357 (line in Coconut source)
 # (it's still running, unlike callProcess's)
-    assert unIO(P.getProcessExitCode(ph)) == nothing  #315 (line in Coconut source)
-    unIO(P.terminateProcess(ph))  #316 (line in Coconut source)
-    assert (isinstance)(unIO(P.waitForProcess(ph)), ExitFailure) and time.monotonic() - start < 20  #317 (line in Coconut source)
+    assert unIO(P.getProcessExitCode(ph)) == nothing  #359 (line in Coconut source)
+    unIO(P.terminateProcess(ph))  #360 (line in Coconut source)
+    assert (  #361 (line in Coconut source)
+        (isinstance)(unIO(P.waitForProcess(ph)), ExitFailure)  #362 (line in Coconut source)
+        and time.monotonic() - start < 20)  #363 (line in Coconut source)

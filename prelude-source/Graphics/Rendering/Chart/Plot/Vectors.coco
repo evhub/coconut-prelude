@@ -25,13 +25,26 @@ from prelude.Graphics.Rendering.Chart.Drawing import (
     solidLine,
     strokePointPath,
 )
-from prelude.Graphics.Rendering.Chart.Geometry import Point, PointMapFn, Rect, psub, pvadd, vangle, vlen, vscale
+from prelude.Graphics.Rendering.Chart.Geometry import (
+    Point,
+    PointMapFn,
+    Rect,
+    psub,
+    pvadd,
+    vangle,
+    vlen,
+    vscale,
+)
 from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
 
 
 data VectorStyle(
-    line_style: LineStyle = solidLine(2, defaultColorSeq$[0])._replace(cap=LineCapSquare()),
-    head_style: PointStyle = PointStyle(defaultColorSeq$[0], transparent, 2, 4, PointShapeArrowHead(0)),
+    line_style: LineStyle = solidLine(2, defaultColorSeq$[0])._replace(
+        cap=LineCapSquare()
+    ),
+    head_style: PointStyle = PointStyle(
+        defaultColorSeq$[0], transparent, 2, 4, PointShapeArrowHead(0)
+    ),
 ):
     """
     data VectorStyle = VectorStyle {_vector_line_style :: LineStyle, _vector_head_style :: PointStyle}
@@ -97,7 +110,8 @@ def _plus(a: T.Any, b: T.Any) -> T.Any = fromValue(a, toValue(a) + toValue(b))
 
 def _render(p: PlotVectors, place: PointMapFn[T.Any, T.Any]) -> BackendProgram[Unit]:
     ends = [
-        (mapXY(place, x, y), mapXY(place, _plus(x, dx), _plus(y, dy))) for (x, y), (dx, dy) in _all_values(p)
+        (mapXY(place, x, y), mapXY(place, _plus(x, dx), _plus(y, dy)))
+        for (x, y), (dx, dy) in _all_values(p)
     ]
     arrows = [(start, psub(end, start)) for start, end in ends if start != end]
     longest = max((vlen(v) for _, v in arrows), default=1.0)
@@ -113,7 +127,11 @@ async def _arrow(style: VectorStyle, start: Point, end: Point) -> BackendProgram
     turned = match style.head_style.shape:
         case PointShapeArrowHead(more) = PointShapeArrowHead(more + angle)
         case shape = shape
-    tail = pvadd(start, vscale(max(0.0, 1 - 1.5 * radius / length), way)) if length else start
+    tail = (
+        pvadd(start, vscale(max(0.0, 1 - 1.5 * radius / length), way))
+        if length
+        else start
+    )
     await withLineStyle(style.line_style, strokePointPath([start, tail]))
     return drawPoint(
         style.head_style._replace(shape=turned),
@@ -122,7 +140,10 @@ async def _arrow(style: VectorStyle, start: Point, end: Point) -> BackendProgram
 
 
 def _legend_ends(r: Rect) -> (Point; Point) =
-    (Point(r.start.x, (r.start.y + r.end.y) / 2), Point(r.end.x, (r.start.y + r.end.y) / 2))
+    (
+        Point(r.start.x, (r.start.y + r.end.y) / 2),
+        Point(r.end.x, (r.start.y + r.end.y) / 2),
+    )
 
 
 __all__ = [

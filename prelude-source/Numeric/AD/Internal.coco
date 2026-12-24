@@ -88,7 +88,13 @@ class ADNumber(FloatingNumber):
         self.primal = primal  # NOQA (setting the fields of a new object)
         self.level = level  # NOQA (setting the fields of a new object)
 
-    def _lifted(self, name: str, func: (...) -> T.Any, partials: Partials, args: T.Tuple[T.Any, ...]) -> T.Any =
+    def _lifted(
+        self,
+        name: str,
+        func: (...) -> T.Any,
+        partials: Partials,
+        args: T.Tuple[T.Any, ...],
+    ) -> T.Any =
         """The result of func(*args), where this is one of the args."""
         self._derived(
             y,
@@ -101,21 +107,35 @@ class ADNumber(FloatingNumber):
         """The number of value y, given the numbers it's computed from and its derivative by each."""
         raise NotImplementedError(type(self).__name__ + "._derived")
 
-    def __add__(self, other: T.Any) -> T.Any = _binary("add", (+), (const(1), const(1)), self, other)
+    def __add__(self, other: T.Any) -> T.Any = _binary(
+        "add", (+), (const(1), const(1)), self, other
+    )
 
     def __radd__(self, other: T.Any) -> T.Any = self.__add__(other)
 
-    def __sub__(self, other: T.Any) -> T.Any = _binary("sub", (-), (const(1), const(-1)), self, other)
+    def __sub__(self, other: T.Any) -> T.Any = _binary(
+        "sub", (-), (const(1), const(-1)), self, other
+    )
 
-    def __rsub__(self, other: T.Any) -> T.Any = _binary("sub", (-), (const(1), const(-1)), other, self)
+    def __rsub__(self, other: T.Any) -> T.Any = _binary(
+        "sub", (-), (const(1), const(-1)), other, self
+    )
 
-    def __mul__(self, other: T.Any) -> T.Any = _binary("mul", (*), _by_product, self, other)
+    def __mul__(self, other: T.Any) -> T.Any = _binary(
+        "mul", (*), _by_product, self, other
+    )
 
-    def __rmul__(self, other: T.Any) -> T.Any = _binary("mul", (*), _by_product, other, self)
+    def __rmul__(self, other: T.Any) -> T.Any = _binary(
+        "mul", (*), _by_product, other, self
+    )
 
-    def __truediv__(self, other: T.Any) -> T.Any = _binary("div", (/), _by_quotient, self, other)
+    def __truediv__(self, other: T.Any) -> T.Any = _binary(
+        "div", (/), _by_quotient, self, other
+    )
 
-    def __rtruediv__(self, other: T.Any) -> T.Any = _binary("div", (/), _by_quotient, other, self)
+    def __rtruediv__(self, other: T.Any) -> T.Any = _binary(
+        "div", (/), _by_quotient, other, self
+    )
 
     def __pow__(self, other: T.Any) -> T.Any = _power(self, other)
 
@@ -211,8 +231,12 @@ class ADNumber(FloatingNumber):
 
 _by_product: Partials = ((x, y, xy) => y, (x, y, xy) => x)
 _by_quotient: Partials = ((x, y, q) => 1 / y, (x, y, q) => -q / y)
-_by_quotient_of_towers: Partials = ((x, y, q) => _reciprocal(y), (x, y, q) => -q * _reciprocal(y))
-_by_atan2: Partials = ((y, x, angle) => x / (x * x + y * y), (y, x, angle) => -y / (x * x + y * y))
+_by_quotient_of_towers: Partials = (
+    (x, y, q) => _reciprocal(y), (x, y, q) => -q * _reciprocal(y)
+)
+_by_atan2: Partials = (
+    (y, x, angle) => x / (x * x + y * y), (y, x, angle) => -y / (x * x + y * y)
+)
 
 
 case def value:
@@ -234,10 +258,18 @@ def _value(level: int, x: T.Any) -> T.Any =
     x.primal if _is_active(level, x) else x
 
 
-def _apply(name: str, func: (...) -> T.Any, partials: Partials, args: T.Tuple[T.Any, ...]) -> T.Any =
+def _apply(
+    name: str,
+    func: (...) -> T.Any,
+    partials: Partials,
+    args: T.Tuple[T.Any, ...],
+) -> T.Any =
     """func(*args), as a number of the innermost call that has any of the args."""
     innermost._lifted(name, func, partials, args) where:
-        innermost = reduce((x, y) => y if y.level > x.level else x, filter((isinstance)$(?, ADNumber), args))
+        innermost = reduce(
+            (x, y) => y if y.level > x.level else x,
+            filter((isinstance)$(?, ADNumber), args),
+        )
 
 
 def _unary(name: str, x: ADNumber) -> T.Any =
@@ -246,8 +278,20 @@ def _unary(name: str, x: ADNumber) -> T.Any =
 
 
 case def _binary:
-    type(name: str, func: (...) -> T.Any, partials: Partials, x: T.Any, y: T.Any) -> T.Any
-    case(name, func, partials, x, y if _is_number(x) and _is_number(y)) = _apply(name, func, partials, (x, y))
+    type(
+        name: str,
+        func: (...) -> T.Any,
+        partials: Partials,
+        x: T.Any,
+        y: T.Any,
+    ) -> T.Any
+    case(
+        name,
+        func,
+        partials,
+        x,
+        y if _is_number(x) and _is_number(y)
+    ) = _apply(name, func, partials, (x, y))
     case(_, _, _, _, _) = NotImplemented
 
 
@@ -257,7 +301,9 @@ case def _reciprocal:
     quotient has a quotient in it, so a tower of them would go on forever.
     """
     type(x: T.Any) -> T.Any
-    case(x `isinstance` ADNumber) = _apply("reciprocal", (1/.), ((_, r) => -r * r,), (x,))
+    case(x `isinstance` ADNumber) = _apply(
+        "reciprocal", (1/.), ((_, r) => -r * r,), (x,)
+    )
     case(x) = 1 / x
 
 
@@ -278,7 +324,9 @@ case def _power:
         _apply(f"power of {n!r}", (**)$(?, n), ((x, _) => n * x ** (n - 1),), (x,))
     case(b, x if not b `isinstance` ADNumber) =
         _apply(f"power from {b!r}", (**)$(b), ((_, y) => _times_log(y, b),), (x,))
-    case(x, y) = _apply("power", (**), ((x, y, z) => y * z / x, (x, _, z) => _times_log(z, x)), (x, y))
+    case(x, y) = _apply(
+        "power", (**), ((x, y, z) => y * z / x, (x, _, z) => _times_log(z, x)), (x, y)
+    )
 
 
 def _times_log(y: T.Any, x: T.Any) -> T.Any =
@@ -315,7 +363,9 @@ class Forward(ADNumber):
         self.tangent = tangent  # NOQA (setting the fields of a new object)
 
     def _derived(self, y: T.Any, terms: T.List[(T.Any; T.Any)]) -> Forward =
-        Forward(y, reduce((+), [partial * x.tangent for x, partial in terms]), self.level)
+        Forward(
+            y, reduce((+), [partial * x.tangent for x, partial in terms]), self.level
+        )
 
 
 case def split:
@@ -366,10 +416,18 @@ case def sensitivities:
 
         def contribute(i: int) -> None:
             if totals[i] is not None:
-                consume(_add_to(totals, j, totals[i] * partial) for j, partial in y.tape[i])
+                consume(
+                    _add_to(totals, j, totals[i] * partial) for j, partial in y.tape[i]
+                )
 
         consume(map(contribute, range(y.place, len(xs) - 1, -1)))
-        return (y.primal, [_zero_or(totals[i] if i < len(totals) else None) * _one(x) for i, x in enumerate(xs)])
+        return (
+            y.primal,
+            [
+                _zero_or(totals[i] if i < len(totals) else None) * _one(x)
+                for i, x in enumerate(xs)
+            ],
+        )
     case(_, xs, y) = (y, [0 * x for x in xs])
 
 
@@ -443,7 +501,13 @@ class _TowerTape:
 
     def _at(self, x: T.Any, order: int) -> T.Any =
         """A derivative of a number that's on the tape, or of a constant."""
-        self.entries[x.place].known[order] if x `isinstance` Tower and x.tape is self else x if order == 0 else 0
+        (
+            self.entries[x.place].known[order]
+            if x `isinstance` Tower and x.tape is self
+            else x
+            if order == 0
+            else 0
+        )
 
 
 class Tower(ADNumber):
@@ -457,7 +521,13 @@ class Tower(ADNumber):
     @property
     def entry(self) -> _Entry = self.tape.entries[self.place]
 
-    def _lifted(self, name: str, func: (...) -> T.Any, partials: Partials, args: T.Tuple[T.Any, ...]) -> T.Any:
+    def _lifted(
+        self,
+        name: str,
+        func: (...) -> T.Any,
+        partials: Partials,
+        args: T.Tuple[T.Any, ...],
+    ) -> T.Any:
         key = (name, self.place)
         if len(args) == 1 and key in self.tape.functions:
             return self.tape.functions[key]
@@ -496,7 +566,10 @@ case def derivatives:
             y.tape.extend(n)
             return y.entry.known[n]
 
-        return map(derivative, count() if y.entry.degree == _math.inf else range(int(y.entry.degree) + 1))
+        return map(
+            derivative,
+            count() if y.entry.degree == _math.inf else range(int(y.entry.degree) + 1),
+        )
     case(_, y) = [y]
 
 

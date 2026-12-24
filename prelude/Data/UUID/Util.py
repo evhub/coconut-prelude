@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6e780d7
+# __coconut_hash__ = 0x18994d30
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/UUID/Util.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -97,7 +97,7 @@ class UnpackedUUID(_coconut.typing.NamedTuple("UnpackedUUID", [("time_low", 'int
     data UnpackedUUID = UnpackedUUID
         {time_low :: Word32, time_mid, time_hi_and_version :: Word16,
          clock_seq_hi_res, clock_seq_low, node_0, ..., node_5 :: Word8}
-    """  #17 (line in Coconut source)
+    """  #26 (line in Coconut source)
 
 
     __slots__ = ()  #9 (line in Coconut source)
@@ -132,148 +132,154 @@ class UnpackedUUID(_coconut.typing.NamedTuple("UnpackedUUID", [("time_low", 'int
         __reduce__ = _coconut_data_reduce  #9 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('time_low', 'time_mid', 'time_hi_and_version', 'clock_seq_hi_res', 'clock_seq_low', 'node_0', 'node_1', 'node_2', 'node_3', 'node_4', 'node_5'))  #9 (line in Coconut source)
 
-def unpack(uuid: UUID) -> UnpackedUUID:  #20 (line in Coconut source)
+def unpack(uuid: UUID) -> UnpackedUUID:  #29 (line in Coconut source)
     """
     unpack :: UUID -> UnpackedUUID
-    """  #23 (line in Coconut source)
-    _coconut_where_bs_0 = toByteString(uuid)  #25 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    _coconut_where_bs_0 = toByteString(uuid)  #34 (line in Coconut source)
 
 
-    return UnpackedUUID(int.from_bytes(_coconut_where_bs_0[:4], "big"), int.from_bytes(_coconut_where_bs_0[4:6], "big"), int.from_bytes(_coconut_where_bs_0[6:8], "big"), *_coconut_where_bs_0[8:])  #24 (line in Coconut source)
+    return UnpackedUUID(int.from_bytes(_coconut_where_bs_0[:4], "big"), int.from_bytes(_coconut_where_bs_0[4:6], "big"), int.from_bytes(_coconut_where_bs_0[6:8], "big"), *_coconut_where_bs_0[8:])  #33 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unpack)  #20 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unpack)  #29 (line in Coconut source)
 
 
-def pack(u: UnpackedUUID) -> UUID:  #28 (line in Coconut source)
+def pack(u: UnpackedUUID) -> UUID:  #37 (line in Coconut source)
     """
     pack :: UnpackedUUID -> UUID
-    """  #31 (line in Coconut source)
-    _coconut_where_bs_1 = u.time_low.to_bytes(4, "big") + u.time_mid.to_bytes(2, "big") + u.time_hi_and_version.to_bytes(2, "big")  #33 (line in Coconut source)
-    _coconut_match_to_0 = fromByteString(_coconut_where_bs_1 + bytes(tuple(u)[3:]))  #34 (line in Coconut source)
-    _coconut_match_check_0 = False  #34 (line in Coconut source)
-    if TYPE_CHECKING:  #34 (line in Coconut source)
-        _coconut_match_set_name_uuid = _coconut_sentinel  #34 (line in Coconut source)
-        _coconut_where_uuid_0 = _coconut_sentinel  #34 (line in Coconut source)
-    if _coconut.isinstance(_coconut_match_to_0, Just):  #34 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #34 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #34 (line in Coconut source)
-            _coconut_match_set_name_uuid = _coconut_match_temp_0[0]  #34 (line in Coconut source)
-            _coconut_match_check_0 = True  #34 (line in Coconut source)
-    if _coconut_match_check_0:  #34 (line in Coconut source)
-        _coconut_where_uuid_0 = _coconut_match_set_name_uuid  #34 (line in Coconut source)
-    if _coconut_match_check_0 is False:  #34 (line in Coconut source)
-        raise _coconut_MatchError('Just(uuid) = fromByteString(bs + bytes(tuple(u)[3:]))', _coconut_match_to_0)  #34 (line in Coconut source)
+    """  #40 (line in Coconut source)
+    _coconut_where_bs_1 = (  #42 (line in Coconut source)
+        u.time_low.to_bytes(4, "big")  #43 (line in Coconut source)
+        + u.time_mid.to_bytes(2, "big")  #44 (line in Coconut source)
+        + u.time_hi_and_version.to_bytes(2, "big"))  #45 (line in Coconut source)
+    _coconut_match_to_0 = fromByteString(_coconut_where_bs_1 + bytes(tuple(u)[3:]))  #47 (line in Coconut source)
+    _coconut_match_check_0 = False  #47 (line in Coconut source)
+    if TYPE_CHECKING:  #47 (line in Coconut source)
+        _coconut_match_set_name_uuid = _coconut_sentinel  #47 (line in Coconut source)
+        _coconut_where_uuid_0 = _coconut_sentinel  #47 (line in Coconut source)
+    if _coconut.isinstance(_coconut_match_to_0, Just):  #47 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #47 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #47 (line in Coconut source)
+            _coconut_match_set_name_uuid = _coconut_match_temp_0[0]  #47 (line in Coconut source)
+            _coconut_match_check_0 = True  #47 (line in Coconut source)
+    if _coconut_match_check_0:  #47 (line in Coconut source)
+        _coconut_where_uuid_0 = _coconut_match_set_name_uuid  #47 (line in Coconut source)
+    if _coconut_match_check_0 is False:  #47 (line in Coconut source)
+        raise _coconut_MatchError('Just(uuid) = fromByteString(bs + bytes(tuple(u)[3:]))', _coconut_match_to_0)  #47 (line in Coconut source)
 
 
 
-    return _coconut_where_uuid_0  #32 (line in Coconut source)
+    return _coconut_where_uuid_0  #41 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pack)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pack)  #37 (line in Coconut source)
 
 
-def version(uuid: UUID) -> int:  #37 (line in Coconut source)
+def version(uuid: UUID) -> int:  #50 (line in Coconut source)
     """
     version :: UUID -> Int
     -- which kind of UUID it is: 4 for the ones from Data.UUID.V4, and so on
-    """  #41 (line in Coconut source)
-    return unpack(uuid).time_hi_and_version >> 12  #42 (line in Coconut source)
+    """  #54 (line in Coconut source)
+    return unpack(uuid).time_hi_and_version >> 12  #55 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(version)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(version)  #50 (line in Coconut source)
 
 
-class MAC(_coconut.typing.NamedTuple("MAC", [("a", 'int'), ("b", 'int'), ("c", 'int'), ("d", 'int'), ("e", 'int'), ("f", 'int')])):  #45 (line in Coconut source)
+class MAC(_coconut.typing.NamedTuple("MAC", [("a", 'int'), ("b", 'int'), ("c", 'int'), ("d", 'int'), ("e", 'int'), ("f", 'int')])):  #58 (line in Coconut source)
     """
     data MAC = MAC Word8 Word8 Word8 Word8 Word8 Word8
     -- (from the network-info package) the address of a network card
-    """  #49 (line in Coconut source)
-    __slots__ = ()  #45 (line in Coconut source)
-    _coconut_is_data = True  #45 (line in Coconut source)
-    __match_args__ = ('a', 'b', 'c', 'd', 'e', 'f')  #45 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #45 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #45 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #45 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #45 (line in Coconut source)
-    def __eq__(self, other):  #45 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #45 (line in Coconut source)
-    def __hash__(self):  #45 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #45 (line in Coconut source)
-    if not TYPE_CHECKING:  #45 (line in Coconut source)
-        a: int  #45 (line in Coconut source)
-        b: int  #45 (line in Coconut source)
-        c: int  #45 (line in Coconut source)
-        d: int  #45 (line in Coconut source)
-        e: int  #45 (line in Coconut source)
-        f: int  #45 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #45 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #45 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #45 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #45 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #45 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (a, b, c, d, e, f,) = _coconut.data_field_getters(6)  #45 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
+    """  #62 (line in Coconut source)
+    __slots__ = ()  #58 (line in Coconut source)
+    _coconut_is_data = True  #58 (line in Coconut source)
+    __match_args__ = ('a', 'b', 'c', 'd', 'e', 'f')  #58 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #58 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #58 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #58 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #58 (line in Coconut source)
+    def __eq__(self, other):  #58 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #58 (line in Coconut source)
+    def __hash__(self):  #58 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #58 (line in Coconut source)
+    if not TYPE_CHECKING:  #58 (line in Coconut source)
+        a: int  #58 (line in Coconut source)
+        b: int  #58 (line in Coconut source)
+        c: int  #58 (line in Coconut source)
+        d: int  #58 (line in Coconut source)
+        e: int  #58 (line in Coconut source)
+        f: int  #58 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #58 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #58 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #58 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #58 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #58 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (a, b, c, d, e, f,) = _coconut.data_field_getters(6)  #58 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #58 (line in Coconut source)
 
-    def __show__(self) -> str:  #50 (line in Coconut source)
-        return ":".join((f"{byte:02x}" for byte in tuple(self)))  #50 (line in Coconut source)
+    def __show__(self) -> str:  #63 (line in Coconut source)
+        return ":".join((f"{byte:02x}" for byte in tuple(self)))  #63 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('a', 'b', 'c', 'd', 'e', 'f'))  #50 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('a', 'b', 'c', 'd', 'e', 'f'))  #63 (line in Coconut source)
 
-@_coconut_tco  #53 (line in Coconut source)
-def extractMac(uuid: UUID) -> Maybe[MAC]:  #53 (line in Coconut source)
+@_coconut_tco  #66 (line in Coconut source)
+def extractMac(uuid: UUID) -> Maybe[MAC]:  #66 (line in Coconut source)
     """
     extractMac :: UUID -> Maybe MAC
     -- the address of the computer that a version 1 UUID comes from
-    """  #57 (line in Coconut source)
-    if version(uuid) == 1:  #58 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(MAC(*tuple(unpack(uuid))[5:]))  #58 (line in Coconut source)
-    return nothing  #58 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    if version(uuid) == 1:  #71 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(MAC(*tuple(unpack(uuid))[5:]))  #71 (line in Coconut source)
+    return nothing  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractMac)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractMac)  #66 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def extractTime(uuid: UUID) -> Maybe[int]:  #61 (line in Coconut source)
+@_coconut_tco  #74 (line in Coconut source)
+def extractTime(uuid: UUID) -> Maybe[int]:  #74 (line in Coconut source)
     """
     extractTime :: UUID -> Maybe Int64
     -- when a version 1 UUID was made, in tenths of a microsecond since
     --  October 15, 1582, when the Gregorian calendar started
-    """  #66 (line in Coconut source)
-    _coconut_where_u_0 = unpack(uuid)  #68 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    _coconut_where_u_0 = unpack(uuid)  #81 (line in Coconut source)
 
 
-    if version(uuid) == 1:  #67 (line in Coconut source)
-        return _coconut_tail_call_of(Just)((_coconut_where_u_0.time_hi_and_version & 0x0FFF) << 48 | _coconut_where_u_0.time_mid << 32 | _coconut_where_u_0.time_low)  #67 (line in Coconut source)
-    return nothing  #67 (line in Coconut source)
+    if version(uuid) == 1:  #80 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((_coconut_where_u_0.time_hi_and_version & 0x0FFF) << 48 | _coconut_where_u_0.time_mid << 32 | _coconut_where_u_0.time_low)  #80 (line in Coconut source)
+    return nothing  #80 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractTime)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractTime)  #74 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def setTime(uuid: UUID, time: int) -> Maybe[UUID]:  #71 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def setTime(uuid: UUID, time: int) -> Maybe[UUID]:  #84 (line in Coconut source)
     """
     setTime :: (Integral a, Bits a) => UUID -> a -> Maybe UUID
     -- a version 1 UUID, for another time
-    """  #75 (line in Coconut source)
-    _coconut_where_changed_0 = UnpackedUUID(  #77 (line in Coconut source)
-        time & 0xFFFFFFFF, time >> 32 & 0xFFFF, 0x1000 | time >> 48 & 0x0FFF, *tuple(unpack(uuid))[3:])  #78 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    _coconut_where_changed_0 = UnpackedUUID(  #90 (line in Coconut source)
+        time & 0xFFFFFFFF,  #91 (line in Coconut source)
+        time >> 32 & 0xFFFF,  #92 (line in Coconut source)
+        0x1000 | time >> 48 & 0x0FFF,  #93 (line in Coconut source)
+        *tuple(unpack(uuid))[3:])  #94 (line in Coconut source)
 
 
-    if version(uuid) == 1:  #76 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(pack(_coconut_where_changed_0))  #76 (line in Coconut source)
-    return nothing  #76 (line in Coconut source)
+    if version(uuid) == 1:  #89 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(pack(_coconut_where_changed_0))  #89 (line in Coconut source)
+    return nothing  #89 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setTime)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setTime)  #84 (line in Coconut source)
 
 
-__all__ = [  #82 (line in Coconut source)
-    "UnpackedUUID",  #83 (line in Coconut source)
-    "unpack",  #84 (line in Coconut source)
-    "pack",  #85 (line in Coconut source)
-    "version",  #86 (line in Coconut source)
-    "MAC",  #87 (line in Coconut source)
-    "extractMac",  #88 (line in Coconut source)
-    "extractTime",  #89 (line in Coconut source)
-    "setTime"]  #90 (line in Coconut source)
+__all__ = [  #98 (line in Coconut source)
+    "UnpackedUUID",  #99 (line in Coconut source)
+    "unpack",  #100 (line in Coconut source)
+    "pack",  #101 (line in Coconut source)
+    "version",  #102 (line in Coconut source)
+    "MAC",  #103 (line in Coconut source)
+    "extractMac",  #104 (line in Coconut source)
+    "extractTime",  #105 (line in Coconut source)
+    "setTime"]  #106 (line in Coconut source)

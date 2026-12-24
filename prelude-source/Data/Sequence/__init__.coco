@@ -41,7 +41,9 @@ data Seq[A](*items: A) from Monadic[A]:
     @staticmethod
     def __pure__(x: T.Any) -> Seq[T.Any] = Seq(x)
 
-    def __bind__[B](self, func: A -> Seq[B]) -> Seq[B] = Seq(*(y for x in self for y in func(x)))
+    def __bind__[B](self, func: A -> Seq[B]) -> Seq[B] = Seq(
+        *(y for x in self for y in func(x))
+    )
 
     def __mappend__(self, other: Seq[A]) -> Seq[A] = Seq(*self, *other)
 
@@ -53,7 +55,9 @@ data Seq[A](*items: A) from Monadic[A]:
 
     def __alt__(self, other: Seq[A]) -> Seq[A] = Seq(*self, *other)
 
-    def __traverse__(self, func: T.Any) -> T.Any = fmap(fromList, traverse(func, list(self)))
+    def __traverse__(self, func: T.Any) -> T.Any = fmap(
+        fromList, traverse(func, list(self))
+    )
 
     @staticmethod
     def __fromList__(xs: T.List[T.Any]) -> Seq[T.Any] = fromList(xs)
@@ -602,7 +606,12 @@ def zip3(s: Seq[A], t: Seq[B], u: Seq[T.Any]) -> Seq[(A; B; T.Any)] =
     Seq(*zip(s, t, u))
 
 
-def zipWith3(func: (A, B, T.Any) -> T.Any, s: Seq[A], t: Seq[B], u: Seq[T.Any]) -> Seq[T.Any] =
+def zipWith3(
+    func: (A, B, T.Any) -> T.Any,
+    s: Seq[A],
+    t: Seq[B],
+    u: Seq[T.Any],
+) -> Seq[T.Any] =
     """
     zipWith3 :: (a -> b -> c -> d) -> Seq a -> Seq b -> Seq c -> Seq d
     """
@@ -617,7 +626,11 @@ def zip4(s: Seq[A], t: Seq[B], u: Seq[T.Any], v: Seq[T.Any]) -> Seq[(A; B; T.Any
 
 
 def zipWith4(
-    func: (A, B, T.Any, T.Any) -> T.Any, s: Seq[A], t: Seq[B], u: Seq[T.Any], v: Seq[T.Any]
+    func: (A, B, T.Any, T.Any) -> T.Any,
+    s: Seq[A],
+    t: Seq[B],
+    u: Seq[T.Any],
+    v: Seq[T.Any],
 ) -> Seq[T.Any] =
     """
     zipWith4 :: (a -> b -> c -> d -> e) -> Seq a -> Seq b -> Seq c -> Seq d -> Seq e

@@ -42,7 +42,10 @@ union MachineT[K, O]:
     with:
         def __fmap__[P](self, func: O -> P) -> MachineT[K, P] = _map(func, self)
 
-        def __mappend__[P](self, other: MachineT[K, P]) -> MachineT[K, O | P] = _after(self, other)
+        def __mappend__[P](
+            self,
+            other: MachineT[K, P],
+        ) -> MachineT[K, O | P] = _after(self, other)
 
         @staticmethod
         def __mempty__() -> MachineT[T.Any, T.Any] = Stop()
@@ -82,7 +85,9 @@ def _map(func: T.Any -> T.Any, m: _M) -> _M:
         case Yield(x, rest):
             return Yield(func(x), Later(() => _map(func, rest)))
         case Await(use, request, otherwise):
-            return Await(x => _map(func, use(x)), request, Later(() => _map(func, otherwise)))
+            return Await(
+                x => _map(func, use(x)), request, Later(() => _map(func, otherwise))
+            )
         case Later(get):
             return Later(() => _map(func, get()))
         case Acting(action):
@@ -97,7 +102,11 @@ def _after(m: _M, other: _M) -> _M:
         case Yield(x, rest):
             return Yield(x, Later(() => _after(rest, other)))
         case Await(use, request, otherwise):
-            return Await(x => _after(use(x), other), request, Later(() => _after(otherwise, other)))
+            return Await(
+                x => _after(use(x), other),
+                request,
+                Later(() => _after(otherwise, other)),
+            )
         case Later(get):
             return Later(() => _after(get(), other))
         case Acting(action):
@@ -254,7 +263,9 @@ def fit(func: T.Any -> T.Any, m: _M) -> _M:
         case Yield(x, rest):
             return Yield(x, Later(() => fit(func, rest)))
         case Await(use, request, otherwise):
-            return Await(x => fit(func, use(x)), func(request), Later(() => fit(func, otherwise)))
+            return Await(
+                x => fit(func, use(x)), func(request), Later(() => fit(func, otherwise))
+            )
         case Later(get):
             return Later(() => fit(func, get()))
         case Acting(action):
@@ -272,7 +283,9 @@ def fitM(nat: T.Any -> T.Any, m: _M) -> _M:
         case Yield(x, rest):
             return Yield(x, Later(() => fitM(nat, rest)))
         case Await(use, request, otherwise):
-            return Await(x => fitM(nat, use(x)), request, Later(() => fitM(nat, otherwise)))
+            return Await(
+                x => fitM(nat, use(x)), request, Later(() => fitM(nat, otherwise))
+            )
         case Later(get):
             return Later(() => fitM(nat, get()))
         case Acting(action):
@@ -289,7 +302,10 @@ def tagDone[K, O](done: O -> bool, m: MachineT[K, O]) -> MachineT[K, Either[O, O
     _map((x => Left(x) if done(x) else Right(x)), m)
 
 
-def finishWith[K, O, R](func: O -> Maybe[R], m: MachineT[K, O]) -> MachineT[K, Either[R, O]] =
+def finishWith[K, O, R](
+    func: O -> Maybe[R],
+    m: MachineT[K, O],
+) -> MachineT[K, Either[R, O]] =
     """
     finishWith :: Monad m => (o -> Maybe r) -> MachineT m k o -> MachineT m k (Either r o)
     """

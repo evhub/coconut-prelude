@@ -37,7 +37,12 @@ def decode(tp: T.Any, hasHeader: HeaderOption, lines: str$[]) -> Records =
     decodeWith(defaultDecodeOptions, tp, hasHeader, lines)
 
 
-def decodeWith(opts: DecodeOptions, tp: T.Any, hasHeader: HeaderOption, lines: str$[]) -> Records =
+def decodeWith(
+    opts: DecodeOptions,
+    tp: T.Any,
+    hasHeader: HeaderOption,
+    lines: str$[],
+) -> Records =
     """
     decodeWith :: FromRecord a => DecodeOptions -> HasHeader -> ByteString -> Records a
     """
@@ -45,16 +50,23 @@ def decodeWith(opts: DecodeOptions, tp: T.Any, hasHeader: HeaderOption, lines: s
 
 
 def decodeWithP(
-    parser: T.List[str] -> Either[str, T.Any], opts: DecodeOptions, hasHeader: HeaderOption, lines: str$[]
+    parser: T.List[str] -> Either[str, T.Any],
+    opts: DecodeOptions,
+    hasHeader: HeaderOption,
+    lines: str$[],
 ) -> Records =
     """
     decodeWithP :: (Record -> Parser a) -> DecodeOptions -> HasHeader -> ByteString -> Records a
     """
-    _convert(parser, _records(opts, lines)$[0 if hasHeader `isinstance` NoHeader else 1 :])
+    _convert(
+        parser, _records(opts, lines)$[0 if hasHeader `isinstance` NoHeader else 1 :]
+    )
 
 
 def _convert(parser: T.Any -> Either, recs: Either$[]) -> Records =
-    enumerate(recs, 1) |> starmap$((i, rec) => rec if rec `isinstance` Left else _converted(parser, i, rec.x))
+    enumerate(recs, 1) |> starmap$(
+        (i, rec) => rec if rec `isinstance` Left else _converted(parser, i, rec.x)
+    )
 
 
 def decodeByName(tp: T.Any, lines: str$[]) -> (Header; Records) =

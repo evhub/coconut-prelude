@@ -12,7 +12,9 @@ from prelude.Data.Profunctor import dimap, rmap
 from prelude.Data.Profunctor.Internal import Rmapped, Within
 
 
-data Yoneda(runYoneda: (T.Any -> T.Any, T.Any -> T.Any) -> T.Any) from Within, Rmapped, Wrapper:
+data Yoneda(
+    runYoneda: (T.Any -> T.Any, T.Any -> T.Any) -> T.Any,
+) from Within, Rmapped, Wrapper:
     """
     newtype Yoneda p a b = Yoneda {runYoneda :: forall x y. (x -> a) -> (b -> y) -> p x y}
     """
@@ -20,7 +22,9 @@ data Yoneda(runYoneda: (T.Any -> T.Any, T.Any -> T.Any) -> T.Any) from Within, R
     def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Yoneda =
         Yoneda((l, r) => self.runYoneda(l ..> f, g ..> r))
 
-    def __within__(self, func: T.Any -> T.Any) -> Yoneda = Yoneda.__bireturn__(func(self.__biextract__()))
+    def __within__(self, func: T.Any -> T.Any) -> Yoneda = Yoneda.__bireturn__(
+        func(self.__biextract__())
+    )
 
     @staticmethod
     def __arr__(func: T.Any -> T.Any) -> Yoneda = Yoneda.__bireturn__(func)
@@ -28,11 +32,15 @@ data Yoneda(runYoneda: (T.Any -> T.Any, T.Any -> T.Any) -> T.Any) from Within, R
     def __andThen__(self, other: Yoneda) -> Yoneda =
         Yoneda((l, r) => self.runYoneda(l, ident) `andThen` other.runYoneda(ident, r))
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> Yoneda = Yoneda((l, r) => nat(self.runYoneda(l, r)))
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Yoneda = Yoneda(
+        (l, r) => nat(self.runYoneda(l, r))
+    )
 
     def __biextract__(self) -> T.Any = self.runYoneda(ident, ident)
 
-    def __biextend__(self, func: Yoneda -> T.Any) -> Yoneda = Yoneda((l, r) => func(dimap(l, r, self)))
+    def __biextend__(self, func: Yoneda -> T.Any) -> Yoneda = Yoneda(
+        (l, r) => func(dimap(l, r, self))
+    )
 
     @staticmethod
     def __bireturn__(p: T.Any) -> Yoneda = Yoneda((l, r) => dimap(l, r, p))
@@ -57,7 +65,11 @@ def duplicateYoneda(m: Yoneda) -> Yoneda =
     Yoneda.__bireturn__(m)
 
 
-data Coyoneda(before: T.Any -> T.Any, after: T.Any -> T.Any, inner: T.Any) from Within, Rmapped:
+data Coyoneda(
+    before: T.Any -> T.Any,
+    after: T.Any -> T.Any,
+    inner: T.Any,
+) from Within, Rmapped:
     """
     data Coyoneda p a b = forall x y. Coyoneda (a -> x) (y -> b) (p x y)
     """
@@ -65,24 +77,37 @@ data Coyoneda(before: T.Any -> T.Any, after: T.Any -> T.Any, inner: T.Any) from 
     def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Coyoneda =
         Coyoneda(f ..> self.before, self.after ..> g, self.inner)
 
-    def __within__(self, func: T.Any -> T.Any) -> Coyoneda = returnCoyoneda(func(self.__biextract__()))
+    def __within__(self, func: T.Any -> T.Any) -> Coyoneda = returnCoyoneda(
+        func(self.__biextract__())
+    )
 
     @staticmethod
     def __arr__(func: T.Any -> T.Any) -> Coyoneda = returnCoyoneda(func)
 
     def __andThen__(self, other: Coyoneda) -> Coyoneda =
-        Coyoneda(self.before, other.after, rmap(self.after ..> other.before, self.inner) `andThen` other.inner)
+        Coyoneda(
+            self.before,
+            other.after,
+            rmap(self.after ..> other.before, self.inner) `andThen` other.inner,
+        )
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> Coyoneda = self |> ._replace(inner=nat(self.inner))
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Coyoneda = self |> ._replace(
+        inner=nat(self.inner)
+    )
 
     def __biextract__(self) -> T.Any = dimap(self.before, self.after, self.inner)
 
-    def __biextend__(self, func: Coyoneda -> T.Any) -> Coyoneda = returnCoyoneda(func(self))
+    def __biextend__(
+        self,
+        func: Coyoneda -> T.Any,
+    ) -> Coyoneda = returnCoyoneda(func(self))
 
     @staticmethod
     def __bireturn__(p: T.Any) -> Coyoneda = returnCoyoneda(p)
 
-    def __bibind__(self, func: T.Any -> Coyoneda) -> Coyoneda = dimap(self.before, self.after, func(self.inner))
+    def __bibind__(self, func: T.Any -> Coyoneda) -> Coyoneda = dimap(
+        self.before, self.after, func(self.inner)
+    )
 
 
 def returnCoyoneda(p: T.Any) -> Coyoneda =

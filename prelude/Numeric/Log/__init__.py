@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5ce8fa62
+# __coconut_hash__ = 0x17be5ff3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Numeric/Log/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -175,352 +175,361 @@ class Log(FloatingNumber):  #23 (line in Coconut source)
 
     @staticmethod  #59 (line in Coconut source)
     def __readsPrec__(d: int, s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[Log, str])]:  #60 (line in Coconut source)
-        return [(toLog(x), rest) for x, rest in readsPrec(d, s) if (isinstance)(x, (int, float)) and x >= 0]  #61 (line in Coconut source)
+        return [  #61 (line in Coconut source)
+            (toLog(x), rest)  #62 (line in Coconut source)
+            for x, rest in readsPrec(d, s)  #63 (line in Coconut source)
+            if (isinstance)(x, (int, float)) and x >= 0]  #64 (line in Coconut source)
 
 
-    @_coconut_tco  #63 (line in Coconut source)
-    def __fmap__(self, func: _coconut.typing.Callable[[float], float]) -> Log:  #63 (line in Coconut source)
-        return _coconut_tail_call_of(Log)(func(self.ln))  #63 (line in Coconut source)
+    @_coconut_tco  #67 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[float], float]) -> Log:  #67 (line in Coconut source)
+        return _coconut_tail_call_of(Log)(func(self.ln))  #67 (line in Coconut source)
 
 # Arithmetic:
 
 
-    @_coconut_tco  #67 (line in Coconut source)
-    def __mul__(self, other: _coconut.typing.Union[Log, float]) -> Log:  #67 (line in Coconut source)
-        return _coconut_tail_call_of(Log)(self.ln + toLog(other).ln)  #67 (line in Coconut source)
-
-
-    def __rmul__(self, other: float) -> Log:  #69 (line in Coconut source)
-        return self * other  #69 (line in Coconut source)
-
-
     @_coconut_tco  #71 (line in Coconut source)
-    def __truediv__(self, other: _coconut.typing.Union[Log, float]) -> Log:  #71 (line in Coconut source)
-        return _coconut_tail_call_of(Log)(self.ln - toLog(other).ln)  #71 (line in Coconut source)
+    def __mul__(self, other: _coconut.typing.Union[Log, float]) -> Log:  #71 (line in Coconut source)
+        return _coconut_tail_call_of(Log)(self.ln + toLog(other).ln)  #71 (line in Coconut source)
 
 
-    def __rtruediv__(self, other: float) -> Log:  #73 (line in Coconut source)
-        return toLog(other) / self  #73 (line in Coconut source)
+    def __rmul__(self, other: float) -> Log:  #73 (line in Coconut source)
+        return self * other  #73 (line in Coconut source)
 
 
     @_coconut_tco  #75 (line in Coconut source)
-    def __add__(self, other: _coconut.typing.Union[Log, float]) -> Log:  #75 (line in Coconut source)
-        x, y = self.ln, toLog(other).ln  #76 (line in Coconut source)
-        more, less = (x, y) if x >= y else (y, x)  #77 (line in Coconut source)
-        return _coconut_tail_call_of(Log)(more if less == more and _math.isinf(more) else more + _math.log1p(_math.exp(less - more)))  #78 (line in Coconut source)
+    def __truediv__(self, other: _coconut.typing.Union[Log, float]) -> Log:  #75 (line in Coconut source)
+        return _coconut_tail_call_of(Log)(self.ln - toLog(other).ln)  #75 (line in Coconut source)
 
 
-    def __radd__(self, other: float) -> Log:  #80 (line in Coconut source)
-        return self + other  #80 (line in Coconut source)
+    def __rtruediv__(self, other: float) -> Log:  #77 (line in Coconut source)
+        return toLog(other) / self  #77 (line in Coconut source)
 
 
-    @_coconut_tco  #82 (line in Coconut source)
-    def __sub__(self, other: _coconut.typing.Union[Log, float]) -> Log:  #82 (line in Coconut source)
-        x, y = self.ln, toLog(other).ln  #83 (line in Coconut source)
-        return _coconut_tail_call_of(Log)(  #84 (line in Coconut source)
-            x if y == -_math.inf  #85 (line in Coconut source)
-            else -_math.inf if x == y  #86 (line in Coconut source)
-            else x + _math.log(-_math.expm1(y - x)) if x > y  #87 (line in Coconut source)
-            else _math.nan)  #88 (line in Coconut source)
+    @_coconut_tco  #79 (line in Coconut source)
+    def __add__(self, other: _coconut.typing.Union[Log, float]) -> Log:  #79 (line in Coconut source)
+        x, y = self.ln, toLog(other).ln  #80 (line in Coconut source)
+        more, less = (x, y) if x >= y else (y, x)  #81 (line in Coconut source)
+        return _coconut_tail_call_of(Log)(  #82 (line in Coconut source)
+            more  #83 (line in Coconut source)
+            if less == more and _math.isinf(more)  #84 (line in Coconut source)
+            else more + _math.log1p(_math.exp(less - more)))  #85 (line in Coconut source)
 
 
-    def __rsub__(self, other: float) -> Log:  #91 (line in Coconut source)
-        return toLog(other) - self  #91 (line in Coconut source)
+    def __radd__(self, other: float) -> Log:  #88 (line in Coconut source)
+        return self + other  #88 (line in Coconut source)
 
 
-    @_coconut_tco  #93 (line in Coconut source)
-    def __pow__(self, other: _coconut.typing.Union[Log, float]) -> Log:  #93 (line in Coconut source)
-        return _coconut_tail_call_of(Log)(self.ln * float(other) if float(other) else 0.0)  #93 (line in Coconut source)
+    @_coconut_tco  #90 (line in Coconut source)
+    def __sub__(self, other: _coconut.typing.Union[Log, float]) -> Log:  #90 (line in Coconut source)
+        x, y = self.ln, toLog(other).ln  #91 (line in Coconut source)
+        return _coconut_tail_call_of(Log)(  #92 (line in Coconut source)
+            x if y == -_math.inf  #93 (line in Coconut source)
+            else -_math.inf if x == y  #94 (line in Coconut source)
+            else x + _math.log(-_math.expm1(y - x)) if x > y  #95 (line in Coconut source)
+            else _math.nan)  #96 (line in Coconut source)
 
 
-    def __rpow__(self, other: float) -> Log:  #95 (line in Coconut source)
-        return toLog(other)**self  #95 (line in Coconut source)
+    def __rsub__(self, other: float) -> Log:  #99 (line in Coconut source)
+        return toLog(other) - self  #99 (line in Coconut source)
 
 
-    def __abs__(self) -> Log:  #97 (line in Coconut source)
-        return self  #97 (line in Coconut source)
+    @_coconut_tco  #101 (line in Coconut source)
+    def __pow__(self, other: _coconut.typing.Union[Log, float]) -> Log:  #101 (line in Coconut source)
+        return _coconut_tail_call_of(Log)(  #101 (line in Coconut source)
+            self.ln * float(other) if float(other) else 0.0)  #102 (line in Coconut source)
 
 
-    @_coconut_tco  #99 (line in Coconut source)
-    def __signum__(self) -> Log:  #99 (line in Coconut source)
-        if self:  #99 (line in Coconut source)
-            return _coconut_tail_call_of(Log)(0.0)  #99 (line in Coconut source)
-        return self  #99 (line in Coconut source)
+    def __rpow__(self, other: float) -> Log:  #105 (line in Coconut source)
+        return toLog(other)**self  #105 (line in Coconut source)
+
+
+    def __abs__(self) -> Log:  #107 (line in Coconut source)
+        return self  #107 (line in Coconut source)
+
+
+    @_coconut_tco  #109 (line in Coconut source)
+    def __signum__(self) -> Log:  #109 (line in Coconut source)
+        if self:  #109 (line in Coconut source)
+            return _coconut_tail_call_of(Log)(0.0)  #109 (line in Coconut source)
+        return self  #109 (line in Coconut source)
 
 # Floating's functions:
 
 
-    @_coconut_tco  #103 (line in Coconut source)
-    def __sqrt__(self) -> Log:  #103 (line in Coconut source)
-        return _coconut_tail_call_of(Log)(self.ln / 2)  #103 (line in Coconut source)
+    @_coconut_tco  #113 (line in Coconut source)
+    def __sqrt__(self) -> Log:  #113 (line in Coconut source)
+        return _coconut_tail_call_of(Log)(self.ln / 2)  #113 (line in Coconut source)
 
 
-    @_coconut_tco  #105 (line in Coconut source)
-    def __exp__(self) -> Log:  #105 (line in Coconut source)
-        return _coconut_tail_call_of(Log)(float(self))  #105 (line in Coconut source)
+    @_coconut_tco  #115 (line in Coconut source)
+    def __exp__(self) -> Log:  #115 (line in Coconut source)
+        return _coconut_tail_call_of(Log)(float(self))  #115 (line in Coconut source)
 
 
-    @_coconut_tco  #107 (line in Coconut source)
-    def __log__(self) -> Log:  #107 (line in Coconut source)
-        return _coconut_tail_call_of(toLog)(self.ln)  #107 (line in Coconut source)
+    @_coconut_tco  #117 (line in Coconut source)
+    def __log__(self) -> Log:  #117 (line in Coconut source)
+        return _coconut_tail_call_of(toLog)(self.ln)  #117 (line in Coconut source)
 
 
-    @_coconut_tco  #109 (line in Coconut source)
-    def __isNaN__(self) -> bool:  #109 (line in Coconut source)
-        return _coconut_tail_call_of(_math.isnan)(self.ln)  #109 (line in Coconut source)
+    @_coconut_tco  #119 (line in Coconut source)
+    def __isNaN__(self) -> bool:  #119 (line in Coconut source)
+        return _coconut_tail_call_of(_math.isnan)(self.ln)  #119 (line in Coconut source)
 
 
-    def __isInfinite__(self) -> bool:  #111 (line in Coconut source)
-        return self.ln == _math.inf  #111 (line in Coconut source)
+    def __isInfinite__(self) -> bool:  #121 (line in Coconut source)
+        return self.ln == _math.inf  #121 (line in Coconut source)
 
 # As a Monoid, it's a sum:
 
 
-    def __mappend__(self, other: Log) -> Log:  #115 (line in Coconut source)
-        return self + other  #115 (line in Coconut source)
+    def __mappend__(self, other: Log) -> Log:  #125 (line in Coconut source)
+        return self + other  #125 (line in Coconut source)
 
 
-    @staticmethod  #117 (line in Coconut source)
-    @_coconut_tco  #118 (line in Coconut source)
-    def __mempty__() -> Log:  #118 (line in Coconut source)
-        return _coconut_tail_call_of(Log)(-_math.inf)  #118 (line in Coconut source)
+    @staticmethod  #127 (line in Coconut source)
+    @_coconut_tco  #128 (line in Coconut source)
+    def __mempty__() -> Log:  #128 (line in Coconut source)
+        return _coconut_tail_call_of(Log)(-_math.inf)  #128 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #118 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #118 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #128 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #128 (line in Coconut source)
 
-@_coconut_tco  #121 (line in Coconut source)
-def Exp(ln: float) -> Log:  #121 (line in Coconut source)
+@_coconut_tco  #131 (line in Coconut source)
+def Exp(ln: float) -> Log:  #131 (line in Coconut source)
     """
     Exp :: a -> Log a
     -- the number whose logarithm is this
-    """  #125 (line in Coconut source)
-    return _coconut_tail_call_of(Log)(ln)  #126 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    return _coconut_tail_call_of(Log)(ln)  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(Exp)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(Exp)  #131 (line in Coconut source)
 
 
-@_coconut_tco  #129 (line in Coconut source)
-def _exp(x: float) -> float:  #129 (line in Coconut source)
-    if x > 709.78:  #129 (line in Coconut source)
-        return _math.inf  #129 (line in Coconut source)
-    return _coconut_tail_call_of(_math.exp)(x)  #129 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def _exp(x: float) -> float:  #139 (line in Coconut source)
+    if x > 709.78:  #139 (line in Coconut source)
+        return _math.inf  #139 (line in Coconut source)
+    return _coconut_tail_call_of(_math.exp)(x)  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_exp)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_exp)  #139 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #132 (line in Coconut source)
-    @_coconut_tco  #132 (line in Coconut source)
-    def _asLog(x: T.Any) -> _coconut.typing.Optional[Log]:  #132 (line in Coconut source)
+if TYPE_CHECKING:  #142 (line in Coconut source)
+    @_coconut_tco  #142 (line in Coconut source)
+    def _asLog(x: T.Any) -> _coconut.typing.Optional[Log]:  #142 (line in Coconut source)
 
-        _coconut_case_instance_0 = _coconut.instance_of(Log, _coconut.typing.cast(Log, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #134 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_0):  #134 (line in Coconut source)
-            _coconut_case_x_0 = x  #134 (line in Coconut source)
-            return _coconut_case_x_0  #134 (line in Coconut source)
-        _coconut_case_x_1 = x  # type: ignore  #135 (line in Coconut source)
-        if (isinstance)(_coconut_case_x_1, (int, float, Rational)) and _coconut_case_x_1 >= 0:  # type: ignore  #135 (line in Coconut source)
-            return toLog(_coconut_case_x_1)  # type: ignore  #135 (line in Coconut source)
-        return None  #136 (line in Coconut source)
-
-
-else:  #132 (line in Coconut source)
-    @_coconut_tco  #132 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": '_coconut.typing.Optional[Log]'})  #133 (line in Coconut source)
-    def _asLog(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #132 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #132 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #132 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #132 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #132 (line in Coconut source)
-        if not _coconut_match_check_0:  #134 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #134 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #134 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #134 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Log):  #134 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_0  #134 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #134 (line in Coconut source)
-                        _coconut_match_check_0 = True  #134 (line in Coconut source)
-            if _coconut_match_check_0:  #134 (line in Coconut source)
-                x = _coconut_match_set_name_x  #134 (line in Coconut source)
-
-                return x  #134 (line in Coconut source)
-
-        if not _coconut_match_check_0:  # type: ignore  #135 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  # type: ignore  #135 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  # type: ignore  #135 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  # type: ignore  #135 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_1  # type: ignore  #135 (line in Coconut source)
-                if not _coconut_match_kwargs:  # type: ignore  #135 (line in Coconut source)
-                    _coconut_match_check_0 = True  # type: ignore  #135 (line in Coconut source)
-            if _coconut_match_check_0:  # type: ignore  #135 (line in Coconut source)
-                x = _coconut_match_set_name_x  # type: ignore  #135 (line in Coconut source)
-                if (isinstance)(x, (int, float, Rational)) and x >= 0:  # type: ignore  #135 (line in Coconut source)
-
-                    return _coconut_tail_call_of(toLog)(x)  # type: ignore  #135 (line in Coconut source)
-                else:  # type: ignore  #135 (line in Coconut source)
-                    _coconut_match_check_0 = False  # type: ignore  #135 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #136 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #136 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #136 (line in Coconut source)
-                if not _coconut_match_kwargs:  #136 (line in Coconut source)
-                    _coconut_match_check_0 = True  #136 (line in Coconut source)
-            if _coconut_match_check_0:  #136 (line in Coconut source)
-
-                return None  #136 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Log, _coconut.typing.cast(Log, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #144 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_0):  #144 (line in Coconut source)
+            _coconut_case_x_0 = x  #144 (line in Coconut source)
+            return _coconut_case_x_0  #144 (line in Coconut source)
+        _coconut_case_x_1 = x  # type: ignore  #145 (line in Coconut source)
+        if (isinstance)(_coconut_case_x_1, (int, float, Rational)) and _coconut_case_x_1 >= 0:  # type: ignore  #145 (line in Coconut source)
+            return toLog(_coconut_case_x_1)  # type: ignore  #145 (line in Coconut source)
+        return None  #146 (line in Coconut source)
 
 
+else:  #142 (line in Coconut source)
+    @_coconut_tco  #142 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": '_coconut.typing.Optional[Log]'})  #143 (line in Coconut source)
+    def _asLog(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #142 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #132 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _asLog:', _coconut_match_args, _coconut_match_kwargs)  #132 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #142 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #142 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #142 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #142 (line in Coconut source)
+        if not _coconut_match_check_0:  #144 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #144 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #144 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #144 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Log):  #144 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_0  #144 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #144 (line in Coconut source)
+                        _coconut_match_check_0 = True  #144 (line in Coconut source)
+            if _coconut_match_check_0:  #144 (line in Coconut source)
+                x = _coconut_match_set_name_x  #144 (line in Coconut source)
+
+                return x  #144 (line in Coconut source)
+
+        if not _coconut_match_check_0:  # type: ignore  #145 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  # type: ignore  #145 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  # type: ignore  #145 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  # type: ignore  #145 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_1  # type: ignore  #145 (line in Coconut source)
+                if not _coconut_match_kwargs:  # type: ignore  #145 (line in Coconut source)
+                    _coconut_match_check_0 = True  # type: ignore  #145 (line in Coconut source)
+            if _coconut_match_check_0:  # type: ignore  #145 (line in Coconut source)
+                x = _coconut_match_set_name_x  # type: ignore  #145 (line in Coconut source)
+                if (isinstance)(x, (int, float, Rational)) and x >= 0:  # type: ignore  #145 (line in Coconut source)
+
+                    return _coconut_tail_call_of(toLog)(x)  # type: ignore  #145 (line in Coconut source)
+                else:  # type: ignore  #145 (line in Coconut source)
+                    _coconut_match_check_0 = False  # type: ignore  #145 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #146 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #146 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #146 (line in Coconut source)
+                if not _coconut_match_kwargs:  #146 (line in Coconut source)
+                    _coconut_match_check_0 = True  #146 (line in Coconut source)
+            if _coconut_match_check_0:  #146 (line in Coconut source)
+
+                return None  #146 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #142 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _asLog:', _coconut_match_args, _coconut_match_kwargs)  #142 (line in Coconut source)
 
-if TYPE_CHECKING:  #139 (line in Coconut source)
-    @_coconut_tco  #139 (line in Coconut source)
-    def toLog(x: _coconut.typing.Union[Log, float]) -> Log:  #139 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #149 (line in Coconut source)
+    @_coconut_tco  #149 (line in Coconut source)
+    def toLog(x: _coconut.typing.Union[Log, float]) -> Log:  #149 (line in Coconut source)
         """
     toLog :: Real a => a -> Log Double
     -- the same number as a Log (Haskell's realToFrac, or a number that's
     --  written where there should be a Log)
-    """  #139 (line in Coconut source)
+    """  #149 (line in Coconut source)
 
-        _coconut_case_instance_1 = _coconut.instance_of(Log, _coconut.typing.cast(Log, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #146 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_1):  #146 (line in Coconut source)
-            _coconut_case_x_2 = x  #146 (line in Coconut source)
-            return _coconut_case_x_2  #146 (line in Coconut source)
-        if x == 0:  #147 (line in Coconut source)
-            return Log(-_math.inf)  #147 (line in Coconut source)
-        if x > 0:  #148 (line in Coconut source)
-            return Log(_math.log(x) if x < _math.inf else _math.inf)  #148 (line in Coconut source)
-        if x != x:  #149 (line in Coconut source)
-            return Log(_math.nan)  #149 (line in Coconut source)
-        raise ValueError(f"toLog: {x} is negative, and only the numbers from 0 up have a logarithm")  #151 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(Log, _coconut.typing.cast(Log, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #156 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_1):  #156 (line in Coconut source)
+            _coconut_case_x_2 = x  #156 (line in Coconut source)
+            return _coconut_case_x_2  #156 (line in Coconut source)
+        if x == 0:  #157 (line in Coconut source)
+            return Log(-_math.inf)  #157 (line in Coconut source)
+        if x > 0:  #158 (line in Coconut source)
+            return Log(_math.log(x) if x < _math.inf else _math.inf)  #158 (line in Coconut source)
+        if x != x:  #159 (line in Coconut source)
+            return Log(_math.nan)  #159 (line in Coconut source)
+        raise ValueError(  #161 (line in Coconut source)
+            f"toLog: {x} is negative, and only the numbers from 0 up have a logarithm")  #162 (line in Coconut source)
 
 
-else:  #139 (line in Coconut source)
-    @_coconut_tco  #139 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": '_coconut.typing.Union[Log, float]', "return": 'Log'})  #144 (line in Coconut source)
-    def toLog(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #139 (line in Coconut source)
+else:  #149 (line in Coconut source)
+    @_coconut_tco  #149 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": '_coconut.typing.Union[Log, float]', "return": 'Log'})  #154 (line in Coconut source)
+    def toLog(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #149 (line in Coconut source)
         """
     toLog :: Real a => a -> Log Double
     -- the same number as a Log (Haskell's realToFrac, or a number that's
     --  written where there should be a Log)
-    """  #139 (line in Coconut source)
+    """  #149 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #139 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #139 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #149 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #149 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #139 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #139 (line in Coconut source)
-        if not _coconut_match_check_1:  #146 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #146 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #146 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #146 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Log):  #146 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_2  #146 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #146 (line in Coconut source)
-                        _coconut_match_check_1 = True  #146 (line in Coconut source)
-            if _coconut_match_check_1:  #146 (line in Coconut source)
-                x = _coconut_match_set_name_x  #146 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #149 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #149 (line in Coconut source)
+        if not _coconut_match_check_1:  #156 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #156 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #156 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #156 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Log):  #156 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_2  #156 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #156 (line in Coconut source)
+                        _coconut_match_check_1 = True  #156 (line in Coconut source)
+            if _coconut_match_check_1:  #156 (line in Coconut source)
+                x = _coconut_match_set_name_x  #156 (line in Coconut source)
 
-                return x  #146 (line in Coconut source)
+                return x  #156 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #147 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #147 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #147 (line in Coconut source)
-                if _coconut_match_args[0] == 0:  #147 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #147 (line in Coconut source)
-                        _coconut_match_check_1 = True  #147 (line in Coconut source)
-            if _coconut_match_check_1:  #147 (line in Coconut source)
+        if not _coconut_match_check_1:  #157 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #157 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #157 (line in Coconut source)
+                if _coconut_match_args[0] == 0:  #157 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #157 (line in Coconut source)
+                        _coconut_match_check_1 = True  #157 (line in Coconut source)
+            if _coconut_match_check_1:  #157 (line in Coconut source)
 
-                return _coconut_tail_call_of(Log)(-_math.inf)  #147 (line in Coconut source)
+                return _coconut_tail_call_of(Log)(-_math.inf)  #157 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #148 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #148 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #148 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #148 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_3  #148 (line in Coconut source)
-                if not _coconut_match_kwargs:  #148 (line in Coconut source)
-                    _coconut_match_check_1 = True  #148 (line in Coconut source)
-            if _coconut_match_check_1:  #148 (line in Coconut source)
-                x = _coconut_match_set_name_x  #148 (line in Coconut source)
-                if x > 0:  #148 (line in Coconut source)
+        if not _coconut_match_check_1:  #158 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #158 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #158 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #158 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_3  #158 (line in Coconut source)
+                if not _coconut_match_kwargs:  #158 (line in Coconut source)
+                    _coconut_match_check_1 = True  #158 (line in Coconut source)
+            if _coconut_match_check_1:  #158 (line in Coconut source)
+                x = _coconut_match_set_name_x  #158 (line in Coconut source)
+                if x > 0:  #158 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Log)(_math.log(x) if x < _math.inf else _math.inf)  #148 (line in Coconut source)
-                else:  #148 (line in Coconut source)
-                    _coconut_match_check_1 = False  #148 (line in Coconut source)
+                    return _coconut_tail_call_of(Log)(_math.log(x) if x < _math.inf else _math.inf)  #158 (line in Coconut source)
+                else:  #158 (line in Coconut source)
+                    _coconut_match_check_1 = False  #158 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #149 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #149 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #149 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #149 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_4  #149 (line in Coconut source)
-                if not _coconut_match_kwargs:  #149 (line in Coconut source)
-                    _coconut_match_check_1 = True  #149 (line in Coconut source)
-            if _coconut_match_check_1:  #149 (line in Coconut source)
-                x = _coconut_match_set_name_x  #149 (line in Coconut source)
-                if x != x:  #149 (line in Coconut source)
+        if not _coconut_match_check_1:  #159 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #159 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #159 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #159 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_4  #159 (line in Coconut source)
+                if not _coconut_match_kwargs:  #159 (line in Coconut source)
+                    _coconut_match_check_1 = True  #159 (line in Coconut source)
+            if _coconut_match_check_1:  #159 (line in Coconut source)
+                x = _coconut_match_set_name_x  #159 (line in Coconut source)
+                if x != x:  #159 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Log)(_math.nan)  #149 (line in Coconut source)
-                else:  #149 (line in Coconut source)
-                    _coconut_match_check_1 = False  #149 (line in Coconut source)
+                    return _coconut_tail_call_of(Log)(_math.nan)  #159 (line in Coconut source)
+                else:  #159 (line in Coconut source)
+                    _coconut_match_check_1 = False  #159 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #150 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #150 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #150 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #150 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_5  #150 (line in Coconut source)
-                if not _coconut_match_kwargs:  #150 (line in Coconut source)
-                    _coconut_match_check_1 = True  #150 (line in Coconut source)
-            if _coconut_match_check_1:  #150 (line in Coconut source)
-                x = _coconut_match_set_name_x  #150 (line in Coconut source)
+        if not _coconut_match_check_1:  #160 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #160 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #160 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #160 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_5  #160 (line in Coconut source)
+                if not _coconut_match_kwargs:  #160 (line in Coconut source)
+                    _coconut_match_check_1 = True  #160 (line in Coconut source)
+            if _coconut_match_check_1:  #160 (line in Coconut source)
+                x = _coconut_match_set_name_x  #160 (line in Coconut source)
 
-                raise ValueError(f"toLog: {x} is negative, and only the numbers from 0 up have a logarithm")  #151 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #139 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def toLog:', _coconut_match_args, _coconut_match_kwargs)  #139 (line in Coconut source)
+                raise ValueError(  #161 (line in Coconut source)
+                    f"toLog: {x} is negative, and only the numbers from 0 up have a logarithm")  #162 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #149 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def toLog:', _coconut_match_args, _coconut_match_kwargs)  #149 (line in Coconut source)
 
-@_coconut_tco  #154 (line in Coconut source)
-def sum(xs: _coconut.typing.Iterable[(_coconut.typing.Union[Log, float])]) -> Log:  #154 (line in Coconut source)
+
+
+
+@_coconut_tco  #166 (line in Coconut source)
+def sum(xs: _coconut.typing.Iterable[(_coconut.typing.Union[Log, float])]) -> Log:  #166 (line in Coconut source)
     """
     sum :: (RealFloat a, Foldable f) => f (Log a) -> Log a
     -- more precise, and faster, than adding them one by one
-    """  #158 (line in Coconut source)
-    lns = [toLog(x).ln for x in xs]  #159 (line in Coconut source)
-    most = max(lns, default=-_math.inf)  #160 (line in Coconut source)
-    return _coconut_tail_call_of(Log)(  #161 (line in Coconut source)
-        most if _math.isinf(most) or _math.isnan(most)  #162 (line in Coconut source)
-        else most + _math.log(_math.fsum((_math.exp(ln - most) for ln in lns))))  #163 (line in Coconut source)
+    """  #170 (line in Coconut source)
+    lns = [toLog(x).ln for x in xs]  #171 (line in Coconut source)
+    most = max(lns, default=-_math.inf)  #172 (line in Coconut source)
+    return _coconut_tail_call_of(Log)(  #173 (line in Coconut source)
+        most if _math.isinf(most) or _math.isnan(most)  #174 (line in Coconut source)
+        else most + _math.log(_math.fsum((_math.exp(ln - most) for ln in lns))))  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum)  #166 (line in Coconut source)
 
 
-@_coconut_tco  #167 (line in Coconut source)
-def product(xs: _coconut.typing.Iterable[(_coconut.typing.Union[Log, float])]) -> Log:  #167 (line in Coconut source)
+@_coconut_tco  #179 (line in Coconut source)
+def product(xs: _coconut.typing.Iterable[(_coconut.typing.Union[Log, float])]) -> Log:  #179 (line in Coconut source)
     """
     product :: (RealFloat a, Foldable f) => f (Log a) -> Log a
-    """  #170 (line in Coconut source)
-    return _coconut_tail_call_of(Log)(_math.fsum((toLog(x).ln for x in xs)))  #171 (line in Coconut source)
+    """  #182 (line in Coconut source)
+    return _coconut_tail_call_of(Log)(_math.fsum((toLog(x).ln for x in xs)))  #183 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(product)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(product)  #179 (line in Coconut source)
 
 
-__all__ = [  #174 (line in Coconut source)
-    "Log",  #175 (line in Coconut source)
-    "Exp",  #176 (line in Coconut source)
-    "toLog",  #177 (line in Coconut source)
-    "sum",  #178 (line in Coconut source)
-    "product"]  #179 (line in Coconut source)
+__all__ = [  #186 (line in Coconut source)
+    "Log",  #187 (line in Coconut source)
+    "Exp",  #188 (line in Coconut source)
+    "toLog",  #189 (line in Coconut source)
+    "sum",  #190 (line in Coconut source)
+    "product"]  #191 (line in Coconut source)

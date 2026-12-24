@@ -41,7 +41,9 @@ case def _distances:
     )
 
 
-def _far_from(center: float, xs: float[]) -> Vector[float] = tuple(abs(x - center) for x in xs)
+def _far_from(center: float, xs: float[]) -> Vector[float] = tuple(
+    abs(x - center) for x in xs
+)
 
 
 def levenesTest(center: Center, samples: float[][]) -> Either[str, Test[FDistribution]]:

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1dc52c84
+# __coconut_hash__ = 0x65f4fd1f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Csv/Builder.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -185,18 +185,19 @@ def encodeDefaultOrderedNamedRecordWith(opts: EncodeOptions, x: T.Any) -> Builde
     """
     encodeDefaultOrderedNamedRecordWith :: (DefaultOrdered a, ToNamedRecord a) => EncodeOptions -> a -> Builder
     """  #71 (line in Coconut source)
-    return _coconut_tail_call_of(byteString)(encodeDefaultOrderedByNameWith(opts._replace(encIncludeHeader=False), [x,]))  #72 (line in Coconut source)
+    return _coconut_tail_call_of(byteString)(  #72 (line in Coconut source)
+        encodeDefaultOrderedByNameWith(opts._replace(encIncludeHeader=False), [x,]))  #73 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeDefaultOrderedNamedRecordWith)  #68 (line in Coconut source)
 
 
-__all__ = [  #75 (line in Coconut source)
-    "encodeHeader",  #76 (line in Coconut source)
-    "encodeHeaderWith",  #77 (line in Coconut source)
-    "encodeRecord",  #78 (line in Coconut source)
-    "encodeRecordWith",  #79 (line in Coconut source)
-    "encodeNamedRecord",  #80 (line in Coconut source)
-    "encodeNamedRecordWith",  #81 (line in Coconut source)
-    "encodeDefaultOrderedNamedRecord",  #82 (line in Coconut source)
-    "encodeDefaultOrderedNamedRecordWith"]  #83 (line in Coconut source)
+__all__ = [  #77 (line in Coconut source)
+    "encodeHeader",  #78 (line in Coconut source)
+    "encodeHeaderWith",  #79 (line in Coconut source)
+    "encodeRecord",  #80 (line in Coconut source)
+    "encodeRecordWith",  #81 (line in Coconut source)
+    "encodeNamedRecord",  #82 (line in Coconut source)
+    "encodeNamedRecordWith",  #83 (line in Coconut source)
+    "encodeDefaultOrderedNamedRecord",  #84 (line in Coconut source)
+    "encodeDefaultOrderedNamedRecordWith"]  #85 (line in Coconut source)

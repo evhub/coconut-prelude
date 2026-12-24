@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x58a744ec
+# __coconut_hash__ = 0xf8899b5f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/Time.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -101,57 +101,61 @@ from prelude.Data.Time import parseTimeM  #9 (line in Coconut source)
 from prelude.Data.Time import showGregorian  #9 (line in Coconut source)
 
 
-_TIME_FORMATS = tuple(  #12 (line in Coconut source)
-    (f"%Y-%m-%d{sep}%H:%M{seconds}{zone}"  #13 (line in Coconut source)
-    for sep in (" ", "T")  #14 (line in Coconut source)
-    for seconds in (":%S%Q", "")  #15 (line in Coconut source)
-    for zone in ("", "%Z", "%Ez")))  #16 (line in Coconut source)
+_TIME_FORMATS = tuple(  #19 (line in Coconut source)
+    (f"%Y-%m-%d{sep}%H:%M{seconds}{zone}"  #20 (line in Coconut source)
+    for sep in (" ", "T")  #21 (line in Coconut source)
+    for seconds in (":%S%Q", "")  #22 (line in Coconut source)
+    for zone in ("", "%Z", "%Ez")))  #23 (line in Coconut source)
 
 
-@_coconut_tco  #20 (line in Coconut source)
-def showUTCTime(time: UTCTime) -> str:  #20 (line in Coconut source)
+@_coconut_tco  #27 (line in Coconut source)
+def showUTCTime(time: UTCTime) -> str:  #27 (line in Coconut source)
     """
     utcTimeToBuilder :: UTCTime -> Builder
-    """  #23 (line in Coconut source)
-    return _coconut_tail_call_of(formatTime)(defaultTimeLocale, "%Y-%m-%d %H:%M:%S%Q", time)  #24 (line in Coconut source)
+    """  #30 (line in Coconut source)
+    return _coconut_tail_call_of(formatTime)(defaultTimeLocale, "%Y-%m-%d %H:%M:%S%Q", time)  #31 (line in Coconut source)
 
 
 #: dayToBuilder :: Day -> Builder
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showUTCTime)  #20 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showUTCTime)  #27 (line in Coconut source)
 
 
-showDay = showGregorian  #28 (line in Coconut source)
+showDay = showGregorian  #35 (line in Coconut source)
 
 
-def parseUTCTime(text: str) -> Either[str, UTCTime]:  #31 (line in Coconut source)
+def parseUTCTime(text: str) -> Either[str, UTCTime]:  #38 (line in Coconut source)
     """
     parseUTCTime :: Text -> Either String UTCTime
     -- with or without seconds, a T in the middle, and a time zone
-    """  #35 (line in Coconut source)
-    _coconut_where_times_0 = (  #37 (line in Coconut source)
-        ((asTypeOf)(parseTimeM(UTCTime, False, defaultTimeLocale, fmt, text), nothing)) for fmt in _TIME_FORMATS)  #38 (line in Coconut source)
+    """  #42 (line in Coconut source)
+    _coconut_where_times_0 = (  #44 (line in Coconut source)
+        ((asTypeOf)(parseTimeM(UTCTime, False, defaultTimeLocale, fmt, text), nothing))  #45 (line in Coconut source)
+        for fmt in _TIME_FORMATS)  #46 (line in Coconut source)
 
 
-    return next((Right(time.x) for time in _coconut_where_times_0 if (isinstance)(time, Just)), Left(f"not a time: {text!r}"))  #36 (line in Coconut source)
+    return next((Right(time.x) for time in _coconut_where_times_0 if (isinstance)(time, Just)), Left(f"not a time: {text!r}"))  #43 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseUTCTime)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseUTCTime)  #38 (line in Coconut source)
 
 
-@_coconut_tco  #42 (line in Coconut source)
-def parseDay(text: str) -> Either[str, Day]:  #42 (line in Coconut source)
+@_coconut_tco  #50 (line in Coconut source)
+def parseDay(text: str) -> Either[str, Day]:  #50 (line in Coconut source)
     """
     parseDay :: Text -> Either String Day
-    """  #45 (line in Coconut source)
-    _coconut_where_day_0 = (asTypeOf)(parseTimeM(Day, False, defaultTimeLocale, "%Y-%m-%d", text), nothing)  #47 (line in Coconut source)
+    """  #53 (line in Coconut source)
+    _coconut_where_day_0 = (  #55 (line in Coconut source)
+        (asTypeOf)(  #57 (line in Coconut source)
+        parseTimeM(Day, False, defaultTimeLocale, "%Y-%m-%d", text),  #56 (line in Coconut source)
+        nothing))  #57 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(maybe)(Left(f"not a day: {text!r}"), Right, _coconut_where_day_0)  #46 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(Left(f"not a day: {text!r}"), Right, _coconut_where_day_0)  #54 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseDay)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseDay)  #50 (line in Coconut source)
 
 
-__all__ = [  #50 (line in Coconut source)
-    "showUTCTime",  #51 (line in Coconut source)
-    "showDay",  #52 (line in Coconut source)
-    "parseUTCTime",  #53 (line in Coconut source)
-    "parseDay"]  #54 (line in Coconut source)
+__all__ = [  #61 (line in Coconut source)
+    "showUTCTime",  #62 (line in Coconut source)
+    "showDay",  #63 (line in Coconut source)
+    "parseUTCTime",  #64 (line in Coconut source)
+    "parseDay"]  #65 (line in Coconut source)

@@ -5,7 +5,14 @@ values that don't change.
 
 import typing as T
 
-from prelude.Effectful.Internal import Action, Eff, Effect, evalStaticRep, getStaticRep, localStaticRep
+from prelude.Effectful.Internal import (
+    Action,
+    Eff,
+    Effect,
+    evalStaticRep,
+    getStaticRep,
+    localStaticRep,
+)
 
 
 class Reader(Effect[T.Any]):

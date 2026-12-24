@@ -45,7 +45,13 @@ def _starting(sf: T.Any) -> Step =
     (_, x) => asSF(sf).sfTF(x)
 
 
-def _switching(delayed: bool, step: Step, func: T.Any -> T.Any, dt: float, x: T.Any) -> T.Any:
+def _switching(
+    delayed: bool,
+    step: Step,
+    func: T.Any -> T.Any,
+    dt: float,
+    x: T.Any,
+) -> T.Any:
     (y, happened), after = step(dt, x)
     if not happened `isinstance` Event:
         return (y, _switching$(delayed, after, func))
@@ -92,7 +98,12 @@ def dkSwitch[A, B, C](
 
 
 def _continuing(
-    delayed: bool, step: Step, events: Step, func: (T.Any, T.Any) -> T.Any, dt: float, x: T.Any
+    delayed: bool,
+    step: Step,
+    events: Step,
+    func: (T.Any, T.Any) -> T.Any,
+    dt: float,
+    x: T.Any,
 ) -> T.Any:
     y, after = step(dt, x)
     happened, events_after = events(dt, (x, y))
@@ -110,7 +121,9 @@ def _broadcast(x: T.Any, sfs: T.Any) -> T.Any = \fmap(sf => (x, sf), sfs)
 
 def _zipped(xs: T.Any, sfs: T.Any) -> T.Any:
     if len(xs) < len(sfs):
-        raise ValueError(f"Input list too short: {len(sfs)} signal functions, but {len(xs)} inputs.")
+        raise ValueError(
+            f"Input list too short: {len(sfs)} signal functions, but {len(xs)} inputs."
+        )
     return list(zip(xs, sfs))
 
 
@@ -135,7 +148,10 @@ def _all_of(route: (T.Any, T.Any) -> T.Any, steps: T.Any, dt: float, x: T.Any) -
 
 
 def pSwitch(
-    route: (T.Any, T.Any) -> T.Any, sfs: T.Any, events: AnySF[T.Any, T.Any], func: (T.Any, T.Any) -> SF[T.Any, T.Any]
+    route: (T.Any, T.Any) -> T.Any,
+    sfs: T.Any,
+    events: AnySF[T.Any, T.Any],
+    func: (T.Any, T.Any) -> SF[T.Any, T.Any],
 ) -> SF[T.Any, T.Any] =
     """
     pSwitch
@@ -148,7 +164,10 @@ def pSwitch(
 
 
 def dpSwitch(
-    route: (T.Any, T.Any) -> T.Any, sfs: T.Any, events: AnySF[T.Any, T.Any], func: (T.Any, T.Any) -> SF[T.Any, T.Any]
+    route: (T.Any, T.Any) -> T.Any,
+    sfs: T.Any,
+    events: AnySF[T.Any, T.Any],
+    func: (T.Any, T.Any) -> SF[T.Any, T.Any],
 ) -> SF[T.Any, T.Any] =
     """
     dpSwitch

@@ -171,7 +171,9 @@ case def maybe[A, B]:
     type(default: B, func: A -> B, m: Maybe[A]) -> B
     case(default, _, Nothing()) = default
     case(_, func, Just(x)) = func(x)
-    case(default, func, m `isinstance` Polymorphic) = maybe(default, func, m `asTypeOf` nothing)
+    case(default, func, m `isinstance` Polymorphic) = maybe(
+        default, func, m `asTypeOf` nothing
+    )
 
 
 # Either:
@@ -228,7 +230,9 @@ case def either[A, B, C]:
     type(left_func: A -> C, right_func: B -> C, e: Either[A, B]) -> C
     case(left_func, _, Left(x)) = left_func(x)
     case(_, right_func, Right(x)) = right_func(x)
-    case(left_func, right_func, e `isinstance` Polymorphic) = either(left_func, right_func, e `asTypeOf` Right(()))
+    case(left_func, right_func, e `isinstance` Polymorphic) = either(
+        left_func, right_func, e `asTypeOf` Right(())
+    )
 
 
 # Char and String:

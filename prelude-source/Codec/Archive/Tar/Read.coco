@@ -134,13 +134,23 @@ def _checked_format(header: bytes) -> Format:
 
 case def _content_of:
     """What an entry is, by its type's code."""
-    type(code: str, fmt: Format, header: bytes, content: bytes, size: int) -> EntryContent
+    type(
+        code: str,
+        fmt: Format,
+        header: bytes,
+        content: bytes,
+        size: int,
+    ) -> EntryContent
     case("\0" | "0", _, _, content, size) = NormalFile(content, size)
     case("1", _, header, _, _) = HardLink(LinkTarget(_string(header[157:257])))
     case("2", _, header, _, _) = SymbolicLink(LinkTarget(_string(header[157:257])))
     case(code, V7Format(), _, content, size) = OtherEntryType(code, content, size)
-    case("3", _, header, _, _) = CharacterDevice(_number(header[329:337]), _number(header[337:345]))
-    case("4", _, header, _, _) = BlockDevice(_number(header[329:337]), _number(header[337:345]))
+    case("3", _, header, _, _) = CharacterDevice(
+        _number(header[329:337]), _number(header[337:345])
+    )
+    case("4", _, header, _, _) = BlockDevice(
+        _number(header[329:337]), _number(header[337:345])
+    )
     case("5", _, _, _, _) = Directory()
     case("6", _, _, _, _) = NamedPipe()
     case("7", _, _, content, size) = NormalFile(content, size)
@@ -161,7 +171,12 @@ def _entry_at(take: _Take, offset: int) -> (Entry; int):
         TarPath(_string(header[:100]), _string(header[345:500])),
         _content_of(chr(header[156]), fmt, header, take(offset + 512, size), size),
         _number(header[100:108]),
-        Ownership(_text(header[265:297]), _text(header[297:329]), _number(header[108:116]), _number(header[116:124])),
+        Ownership(
+            _text(header[265:297]),
+            _text(header[297:329]),
+            _number(header[108:116]),
+            _number(header[116:124]),
+        ),
         _number(header[136:148]),
         fmt,
     )

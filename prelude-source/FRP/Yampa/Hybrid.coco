@@ -68,7 +68,12 @@ def accumBy[A, B](func: (B, A) -> B, x: B) -> SF[MaybeEvent[A], MaybeEvent[B]] =
     accumBy :: (b -> a -> b) -> b -> SF (Event a) (Event b)
     -- accum, with a function from the value and what's in the event
     """
-    stateful((value, e) => (new := func(value, e.x), Event(new)) if e `isinstance` Event else (value, noEvent), x)
+    stateful(
+        (value, e) => (
+            new := func(value, e.x), Event(new)
+        ) if e `isinstance` Event else (value, noEvent),
+        x,
+    )
 
 
 def accumHoldBy[A, B](func: (B, A) -> B, x: B) -> SF[MaybeEvent[A], B] =

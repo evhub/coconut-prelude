@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1fc0832b
+# __coconut_hash__ = 0x950e8062
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/System/Clock/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -288,480 +288,483 @@ class TimeSpec(_coconut_data_fields_TimeSpec):  #40 (line in Coconut source)
 
     @_coconut_tco  #49 (line in Coconut source)
     def __sub__(self, other: _coconut.typing.Union[TimeSpec, int]) -> TimeSpec:  #49 (line in Coconut source)
-        return _coconut_tail_call_of(fromNanoSecs)(int(self) - int(other))  #49 (line in Coconut source)
+        return _coconut_tail_call_of(fromNanoSecs)(  #49 (line in Coconut source)
+            int(self) - int(other))  #50 (line in Coconut source)
 
 
-    @_coconut_tco  #51 (line in Coconut source)
-    def __rsub__(self, other: int) -> TimeSpec:  #51 (line in Coconut source)
-        return _coconut_tail_call_of(fromNanoSecs)(other - int(self))  #51 (line in Coconut source)
+    @_coconut_tco  #53 (line in Coconut source)
+    def __rsub__(self, other: int) -> TimeSpec:  #53 (line in Coconut source)
+        return _coconut_tail_call_of(fromNanoSecs)(other - int(self))  #53 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #53 (line in Coconut source)
-    def __mul__(self, other: _coconut.typing.Union[TimeSpec, int]) -> TimeSpec:  # type: ignore[override]  #53 (line in Coconut source)
-        return _coconut_tail_call_of(fromNanoSecs)(int(self) * int(other))  # type: ignore[override]  #53 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #55 (line in Coconut source)
+    def __mul__(self, other: _coconut.typing.Union[TimeSpec, int]) -> TimeSpec:  # type: ignore[override]  #55 (line in Coconut source)
+        return _coconut_tail_call_of(fromNanoSecs)(int(self) * int(other))  # type: ignore[override]  #55 (line in Coconut source)
 
 
-    def __rmul__(self, other: int) -> TimeSpec:  # type: ignore[override]  #55 (line in Coconut source)
-        return self * other  # type: ignore[override]  #55 (line in Coconut source)
-
-
-    @_coconut_tco  #57 (line in Coconut source)
-    def __floordiv__(self, other: _coconut.typing.Union[TimeSpec, int]) -> TimeSpec:  #57 (line in Coconut source)
-        return _coconut_tail_call_of(fromNanoSecs)(int(self) // int(other))  #57 (line in Coconut source)
+    def __rmul__(self, other: int) -> TimeSpec:  # type: ignore[override]  #57 (line in Coconut source)
+        return self * other  # type: ignore[override]  #57 (line in Coconut source)
 
 
     @_coconut_tco  #59 (line in Coconut source)
-    def __mod__(self, other: _coconut.typing.Union[TimeSpec, int]) -> TimeSpec:  #59 (line in Coconut source)
-        return _coconut_tail_call_of(fromNanoSecs)(int(self) % int(other))  #59 (line in Coconut source)
-
-
-    @_coconut_tco  #61 (line in Coconut source)
-    def __neg__(self) -> TimeSpec:  #61 (line in Coconut source)
-        return _coconut_tail_call_of(fromNanoSecs)(-int(self))  #61 (line in Coconut source)
+    def __floordiv__(self, other: _coconut.typing.Union[TimeSpec, int]) -> TimeSpec:  #59 (line in Coconut source)
+        return _coconut_tail_call_of(fromNanoSecs)(  #59 (line in Coconut source)
+            int(self) // int(other))  #60 (line in Coconut source)
 
 
     @_coconut_tco  #63 (line in Coconut source)
-    def __abs__(self) -> TimeSpec:  #63 (line in Coconut source)
-        return _coconut_tail_call_of(fromNanoSecs)(abs(int(self)))  #63 (line in Coconut source)
-
-
-    @_coconut_tco  #65 (line in Coconut source)
-    def __int__(self) -> int:  #65 (line in Coconut source)
-        return _coconut_tail_call_of(toNanoSecs)(self)  #65 (line in Coconut source)
+    def __mod__(self, other: _coconut.typing.Union[TimeSpec, int]) -> TimeSpec:  #63 (line in Coconut source)
+        return _coconut_tail_call_of(fromNanoSecs)(  #63 (line in Coconut source)
+            int(self) % int(other))  #64 (line in Coconut source)
 
 
     @_coconut_tco  #67 (line in Coconut source)
-    def __fromEnum__(self) -> int:  #67 (line in Coconut source)
-        return _coconut_tail_call_of(toNanoSecs)(self)  #67 (line in Coconut source)
+    def __neg__(self) -> TimeSpec:  #67 (line in Coconut source)
+        return _coconut_tail_call_of(fromNanoSecs)(-int(self))  #67 (line in Coconut source)
 
 
-    @staticmethod  #69 (line in Coconut source)
-    @_coconut_tco  #70 (line in Coconut source)
-    def __toEnum__(n: int) -> TimeSpec:  #70 (line in Coconut source)
-        return _coconut_tail_call_of(fromNanoSecs)(n)  #70 (line in Coconut source)
+    @_coconut_tco  #69 (line in Coconut source)
+    def __abs__(self) -> TimeSpec:  #69 (line in Coconut source)
+        return _coconut_tail_call_of(fromNanoSecs)(abs(int(self)))  #69 (line in Coconut source)
 
 
-    def __eq__(self, other: object) -> bool:  #72 (line in Coconut source)
-        return (isinstance)(other, TimeSpec) and int(self) == int(other)  #72 (line in Coconut source)
+    @_coconut_tco  #71 (line in Coconut source)
+    def __int__(self) -> int:  #71 (line in Coconut source)
+        return _coconut_tail_call_of(toNanoSecs)(self)  #71 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #74 (line in Coconut source)
-        return hash(toNanoSecs(self))  #74 (line in Coconut source)
+    @_coconut_tco  #73 (line in Coconut source)
+    def __fromEnum__(self) -> int:  #73 (line in Coconut source)
+        return _coconut_tail_call_of(toNanoSecs)(self)  #73 (line in Coconut source)
 
 
-    def __lt__(self, other: TimeSpec) -> bool:  # type: ignore[override]  #76 (line in Coconut source)
-        return int(self) < int(other)  # type: ignore[override]  #76 (line in Coconut source)
+    @staticmethod  #75 (line in Coconut source)
+    @_coconut_tco  #76 (line in Coconut source)
+    def __toEnum__(n: int) -> TimeSpec:  #76 (line in Coconut source)
+        return _coconut_tail_call_of(fromNanoSecs)(n)  #76 (line in Coconut source)
 
 
-    def __le__(self, other: TimeSpec) -> bool:  # type: ignore[override]  #78 (line in Coconut source)
-        return int(self) <= int(other)  # type: ignore[override]  #78 (line in Coconut source)
+    def __eq__(self, other: object) -> bool:  #78 (line in Coconut source)
+        return ((isinstance)(other, TimeSpec) and int(self) == int(other))  #79 (line in Coconut source)
 
 
-    def __gt__(self, other: TimeSpec) -> bool:  # type: ignore[override]  #80 (line in Coconut source)
-        return int(self) > int(other)  # type: ignore[override]  #80 (line in Coconut source)
+    def __hash__(self) -> int:  #82 (line in Coconut source)
+        return hash(toNanoSecs(self))  #82 (line in Coconut source)
 
 
-    def __ge__(self, other: TimeSpec) -> bool:  # type: ignore[override]  #82 (line in Coconut source)
-        return int(self) >= int(other)  # type: ignore[override]  #82 (line in Coconut source)
+    def __lt__(self, other: TimeSpec) -> bool:  # type: ignore[override]  #84 (line in Coconut source)
+        return int(self) < int(other)  # type: ignore[override]  #84 (line in Coconut source)
+
+
+    def __le__(self, other: TimeSpec) -> bool:  # type: ignore[override]  #86 (line in Coconut source)
+        return int(self) <= int(other)  # type: ignore[override]  #86 (line in Coconut source)
+
+
+    def __gt__(self, other: TimeSpec) -> bool:  # type: ignore[override]  #88 (line in Coconut source)
+        return int(self) > int(other)  # type: ignore[override]  #88 (line in Coconut source)
+
+
+    def __ge__(self, other: TimeSpec) -> bool:  # type: ignore[override]  #90 (line in Coconut source)
+        return int(self) >= int(other)  # type: ignore[override]  #90 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('sec', 'nsec'))  # type: ignore[override]  #82 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('sec', 'nsec'))  # type: ignore[override]  #90 (line in Coconut source)
 
-def fromNanoSecs(n: int) -> TimeSpec:  #85 (line in Coconut source)
+def fromNanoSecs(n: int) -> TimeSpec:  #93 (line in Coconut source)
     """
     fromNanoSecs :: Integer -> TimeSpec
-    """  #88 (line in Coconut source)
-    return TimeSpec(*divmod(n, s2ns))  #89 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    return TimeSpec(*divmod(n, s2ns))  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromNanoSecs)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromNanoSecs)  #93 (line in Coconut source)
 
 
-def toNanoSecs(t: TimeSpec) -> int:  #92 (line in Coconut source)
+def toNanoSecs(t: TimeSpec) -> int:  #100 (line in Coconut source)
     """
     toNanoSecs :: TimeSpec -> Integer
-    """  #95 (line in Coconut source)
-    return t.sec * s2ns + t.nsec  #96 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return t.sec * s2ns + t.nsec  #104 (line in Coconut source)
 
 
 #: timeSpecAsNanoSecs :: TimeSpec -> Integer
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toNanoSecs)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toNanoSecs)  #100 (line in Coconut source)
 
 
-timeSpecAsNanoSecs: _coconut.typing.Callable[[TimeSpec], int] = toNanoSecs  #100 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #100 (line in Coconut source)
+timeSpecAsNanoSecs: _coconut.typing.Callable[[TimeSpec], int] = toNanoSecs  #108 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #108 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def normalize(t: TimeSpec) -> TimeSpec:  #103 (line in Coconut source)
+@_coconut_tco  #111 (line in Coconut source)
+def normalize(t: TimeSpec) -> TimeSpec:  #111 (line in Coconut source)
     """
     normalize :: TimeSpec -> TimeSpec
     -- with nsec from 0 up to a second
-    """  #107 (line in Coconut source)
-    return _coconut_tail_call_of(fromNanoSecs)(toNanoSecs(t))  #108 (line in Coconut source)
+    """  #115 (line in Coconut source)
+    return _coconut_tail_call_of(fromNanoSecs)(toNanoSecs(t))  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalize)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalize)  #111 (line in Coconut source)
 
 
-def diffTimeSpec(x: TimeSpec, y: TimeSpec) -> TimeSpec:  #111 (line in Coconut source)
+def diffTimeSpec(x: TimeSpec, y: TimeSpec) -> TimeSpec:  #119 (line in Coconut source)
     """
     diffTimeSpec :: TimeSpec -> TimeSpec -> TimeSpec
     -- the absolute difference
-    """  #115 (line in Coconut source)
-    return abs(x - y)  #116 (line in Coconut source)
+    """  #123 (line in Coconut source)
+    return abs(x - y)  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffTimeSpec)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffTimeSpec)  #119 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #119 (line in Coconut source)
-    def _clock_name(clock: Clock) -> str:  #119 (line in Coconut source)
-        """What Python's time module calls it."""  #119 (line in Coconut source)
+if TYPE_CHECKING:  #127 (line in Coconut source)
+    def _clock_name(clock: Clock) -> str:  #127 (line in Coconut source)
+        """What Python's time module calls it."""  #127 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #119 (line in Coconut source)
-            if _coconut.isinstance(clock, Monotonic) or _coconut.isinstance(clock, Realtime) or _coconut.isinstance(clock, ProcessCPUTime) or _coconut.isinstance(clock, ThreadCPUTime) or _coconut.isinstance(clock, MonotonicRaw) or _coconut.isinstance(clock, Boottime):  #119 (line in Coconut source)
-                pass  #119 (line in Coconut source)
-            else:  #119 (line in Coconut source)
-                _coconut.match_must_be_total(clock)  #119 (line in Coconut source)
-        if _coconut.isinstance(clock, Monotonic):  #122 (line in Coconut source)
-            return "CLOCK_MONOTONIC"  #122 (line in Coconut source)
-        if _coconut.isinstance(clock, Realtime):  #123 (line in Coconut source)
-            return "CLOCK_REALTIME"  #123 (line in Coconut source)
-        if _coconut.isinstance(clock, ProcessCPUTime):  #124 (line in Coconut source)
-            return "CLOCK_PROCESS_CPUTIME_ID"  #124 (line in Coconut source)
-        if _coconut.isinstance(clock, ThreadCPUTime):  #125 (line in Coconut source)
-            return "CLOCK_THREAD_CPUTIME_ID"  #125 (line in Coconut source)
-        if _coconut.isinstance(clock, MonotonicRaw):  #126 (line in Coconut source)
-            return "CLOCK_MONOTONIC_RAW"  #126 (line in Coconut source)
-        if _coconut.isinstance(clock, Boottime):  #127 (line in Coconut source)
-            return "CLOCK_BOOTTIME"  #127 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #119 (line in Coconut source)
-else:  #119 (line in Coconut source)
-    @_coconut_match_params('1 clock', {"clock": 'Clock', "return": 'str'})  #119 (line in Coconut source)
-    def _clock_name(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #119 (line in Coconut source)
-        """What Python's time module calls it."""  #119 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #119 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #119 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #119 (line in Coconut source)
-        if not _coconut_match_check_0:  #122 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #122 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #122 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Monotonic):  #122 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_data_fields(_coconut_match_temp_0, Monotonic, 'Monotonic', 0)  #122 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #122 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #122 (line in Coconut source)
-                            _coconut_match_check_0 = True  #122 (line in Coconut source)
-            if _coconut_match_check_0:  #122 (line in Coconut source)
-
-                return "CLOCK_MONOTONIC"  #122 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #123 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #123 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #123 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Realtime):  #123 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_match_temp_2, Realtime, 'Realtime', 0)  #123 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #123 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #123 (line in Coconut source)
-                            _coconut_match_check_0 = True  #123 (line in Coconut source)
-            if _coconut_match_check_0:  #123 (line in Coconut source)
-
-                return "CLOCK_REALTIME"  #123 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #124 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #124 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0]  #124 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, ProcessCPUTime):  #124 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_data_fields(_coconut_match_temp_4, ProcessCPUTime, 'ProcessCPUTime', 0)  #124 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #124 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #124 (line in Coconut source)
-                            _coconut_match_check_0 = True  #124 (line in Coconut source)
-            if _coconut_match_check_0:  #124 (line in Coconut source)
-
-                return "CLOCK_PROCESS_CPUTIME_ID"  #124 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #125 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #125 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #125 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, ThreadCPUTime):  #125 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_data_fields(_coconut_match_temp_6, ThreadCPUTime, 'ThreadCPUTime', 0)  #125 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #125 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #125 (line in Coconut source)
-                            _coconut_match_check_0 = True  #125 (line in Coconut source)
-            if _coconut_match_check_0:  #125 (line in Coconut source)
-
-                return "CLOCK_THREAD_CPUTIME_ID"  #125 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #126 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #126 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0]  #126 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, MonotonicRaw):  #126 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_data_fields(_coconut_match_temp_8, MonotonicRaw, 'MonotonicRaw', 0)  #126 (line in Coconut source)
-                    if _coconut_match_temp_9 is not None:  #126 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #126 (line in Coconut source)
-                            _coconut_match_check_0 = True  #126 (line in Coconut source)
-            if _coconut_match_check_0:  #126 (line in Coconut source)
-
-                return "CLOCK_MONOTONIC_RAW"  #126 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #127 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #127 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0]  #127 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_10, Boottime):  #127 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_data_fields(_coconut_match_temp_10, Boottime, 'Boottime', 0)  #127 (line in Coconut source)
-                    if _coconut_match_temp_11 is not None:  #127 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #127 (line in Coconut source)
-                            _coconut_match_check_0 = True  #127 (line in Coconut source)
-            if _coconut_match_check_0:  #127 (line in Coconut source)
-
-                return "CLOCK_BOOTTIME"  #127 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #127 (line in Coconut source)
+            if _coconut.isinstance(clock, Monotonic) or _coconut.isinstance(clock, Realtime) or _coconut.isinstance(clock, ProcessCPUTime) or _coconut.isinstance(clock, ThreadCPUTime) or _coconut.isinstance(clock, MonotonicRaw) or _coconut.isinstance(clock, Boottime):  #127 (line in Coconut source)
+                pass  #127 (line in Coconut source)
+            else:  #127 (line in Coconut source)
+                _coconut.match_must_be_total(clock)  #127 (line in Coconut source)
+        if _coconut.isinstance(clock, Monotonic):  #130 (line in Coconut source)
+            return "CLOCK_MONOTONIC"  #130 (line in Coconut source)
+        if _coconut.isinstance(clock, Realtime):  #131 (line in Coconut source)
+            return "CLOCK_REALTIME"  #131 (line in Coconut source)
+        if _coconut.isinstance(clock, ProcessCPUTime):  #132 (line in Coconut source)
+            return "CLOCK_PROCESS_CPUTIME_ID"  #132 (line in Coconut source)
+        if _coconut.isinstance(clock, ThreadCPUTime):  #133 (line in Coconut source)
+            return "CLOCK_THREAD_CPUTIME_ID"  #133 (line in Coconut source)
+        if _coconut.isinstance(clock, MonotonicRaw):  #134 (line in Coconut source)
+            return "CLOCK_MONOTONIC_RAW"  #134 (line in Coconut source)
+        if _coconut.isinstance(clock, Boottime):  #135 (line in Coconut source)
+            return "CLOCK_BOOTTIME"  #135 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #127 (line in Coconut source)
+else:  #127 (line in Coconut source)
+    @_coconut_match_params('1 clock', {"clock": 'Clock', "return": 'str'})  #127 (line in Coconut source)
+    def _clock_name(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #127 (line in Coconut source)
+        """What Python's time module calls it."""  #127 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #119 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _clock_name:', _coconut_match_args, _coconut_match_kwargs)  #119 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #127 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #127 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #127 (line in Coconut source)
+        if not _coconut_match_check_0:  #130 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #130 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #130 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Monotonic):  #130 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_data_fields(_coconut_match_temp_0, Monotonic, 'Monotonic', 0)  #130 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #130 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #130 (line in Coconut source)
+                            _coconut_match_check_0 = True  #130 (line in Coconut source)
+            if _coconut_match_check_0:  #130 (line in Coconut source)
+
+                return "CLOCK_MONOTONIC"  #130 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #131 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #131 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #131 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Realtime):  #131 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_match_temp_2, Realtime, 'Realtime', 0)  #131 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #131 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #131 (line in Coconut source)
+                            _coconut_match_check_0 = True  #131 (line in Coconut source)
+            if _coconut_match_check_0:  #131 (line in Coconut source)
+
+                return "CLOCK_REALTIME"  #131 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #132 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #132 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0]  #132 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, ProcessCPUTime):  #132 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_data_fields(_coconut_match_temp_4, ProcessCPUTime, 'ProcessCPUTime', 0)  #132 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #132 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #132 (line in Coconut source)
+                            _coconut_match_check_0 = True  #132 (line in Coconut source)
+            if _coconut_match_check_0:  #132 (line in Coconut source)
+
+                return "CLOCK_PROCESS_CPUTIME_ID"  #132 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #133 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #133 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0]  #133 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, ThreadCPUTime):  #133 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_data_fields(_coconut_match_temp_6, ThreadCPUTime, 'ThreadCPUTime', 0)  #133 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #133 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #133 (line in Coconut source)
+                            _coconut_match_check_0 = True  #133 (line in Coconut source)
+            if _coconut_match_check_0:  #133 (line in Coconut source)
+
+                return "CLOCK_THREAD_CPUTIME_ID"  #133 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #134 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #134 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0]  #134 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, MonotonicRaw):  #134 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_data_fields(_coconut_match_temp_8, MonotonicRaw, 'MonotonicRaw', 0)  #134 (line in Coconut source)
+                    if _coconut_match_temp_9 is not None:  #134 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #134 (line in Coconut source)
+                            _coconut_match_check_0 = True  #134 (line in Coconut source)
+            if _coconut_match_check_0:  #134 (line in Coconut source)
+
+                return "CLOCK_MONOTONIC_RAW"  #134 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #135 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #135 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0]  #135 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_10, Boottime):  #135 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_data_fields(_coconut_match_temp_10, Boottime, 'Boottime', 0)  #135 (line in Coconut source)
+                    if _coconut_match_temp_11 is not None:  #135 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #135 (line in Coconut source)
+                            _coconut_match_check_0 = True  #135 (line in Coconut source)
+            if _coconut_match_check_0:  #135 (line in Coconut source)
+
+                return "CLOCK_BOOTTIME"  #135 (line in Coconut source)
 
 
 
-
-def _clock_id(clock: Clock) -> int:  #130 (line in Coconut source)
-    clock_id = getattr(_time, _clock_name(clock), None)  #131 (line in Coconut source)
-    if clock_id is None:  #132 (line in Coconut source)
-        raise OSError(f"this system has no {clock} clock")  #133 (line in Coconut source)
-    return clock_id  #134 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_clock_id)  #130 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #137 (line in Coconut source)
-    @_coconut_tco  #137 (line in Coconut source)
-    def _now(clock: Clock) -> int:  #137 (line in Coconut source)
-        """The time in nanoseconds."""  #137 (line in Coconut source)
-
-        if _coconut.isinstance(clock, Monotonic):  #141 (line in Coconut source)
-            return _time.monotonic_ns()  #141 (line in Coconut source)
-        if _coconut.isinstance(clock, Realtime):  #142 (line in Coconut source)
-            return _time.time_ns()  #142 (line in Coconut source)
-        if _coconut.isinstance(clock, ProcessCPUTime):  #143 (line in Coconut source)
-            return _time.process_time_ns()  #143 (line in Coconut source)
-        if _coconut.isinstance(clock, ThreadCPUTime):  #144 (line in Coconut source)
-            return _time.thread_time_ns()  #144 (line in Coconut source)
-        return _time.clock_gettime_ns(_clock_id(clock))  #145 (line in Coconut source)
-
-
-else:  #137 (line in Coconut source)
-    @_coconut_tco  #137 (line in Coconut source)
-    @_coconut_match_params('0 clock', {"clock": 'Clock', "return": 'int'})  #138 (line in Coconut source)
-    def _now(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #137 (line in Coconut source)
-        """The time in nanoseconds."""  #137 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #137 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #137 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #137 (line in Coconut source)
-        if not _coconut_match_check_1:  #141 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #141 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[0]  #141 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_12, Monotonic):  #141 (line in Coconut source)
-                    _coconut_match_temp_13 = _coconut_match_data_fields(_coconut_match_temp_12, Monotonic, 'Monotonic', 0)  #141 (line in Coconut source)
-                    if _coconut_match_temp_13 is not None:  #141 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #141 (line in Coconut source)
-                            _coconut_match_check_1 = True  #141 (line in Coconut source)
-            if _coconut_match_check_1:  #141 (line in Coconut source)
-
-                return _coconut_tail_call_of(_time.monotonic_ns)()  #141 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #142 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #142 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[0]  #142 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_14, Realtime):  #142 (line in Coconut source)
-                    _coconut_match_temp_15 = _coconut_match_data_fields(_coconut_match_temp_14, Realtime, 'Realtime', 0)  #142 (line in Coconut source)
-                    if _coconut_match_temp_15 is not None:  #142 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #142 (line in Coconut source)
-                            _coconut_match_check_1 = True  #142 (line in Coconut source)
-            if _coconut_match_check_1:  #142 (line in Coconut source)
-
-                return _coconut_tail_call_of(_time.time_ns)()  #142 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #143 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #143 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[0]  #143 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_16, ProcessCPUTime):  #143 (line in Coconut source)
-                    _coconut_match_temp_17 = _coconut_match_data_fields(_coconut_match_temp_16, ProcessCPUTime, 'ProcessCPUTime', 0)  #143 (line in Coconut source)
-                    if _coconut_match_temp_17 is not None:  #143 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #143 (line in Coconut source)
-                            _coconut_match_check_1 = True  #143 (line in Coconut source)
-            if _coconut_match_check_1:  #143 (line in Coconut source)
-
-                return _coconut_tail_call_of(_time.process_time_ns)()  #143 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #144 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #144 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[0]  #144 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_18, ThreadCPUTime):  #144 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_data_fields(_coconut_match_temp_18, ThreadCPUTime, 'ThreadCPUTime', 0)  #144 (line in Coconut source)
-                    if _coconut_match_temp_19 is not None:  #144 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #144 (line in Coconut source)
-                            _coconut_match_check_1 = True  #144 (line in Coconut source)
-            if _coconut_match_check_1:  #144 (line in Coconut source)
-
-                return _coconut_tail_call_of(_time.thread_time_ns)()  #144 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #145 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("clock" in _coconut_match_kwargs)):  #145 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("clock")  #145 (line in Coconut source)
-                _coconut_match_set_name_clock = _coconut_match_temp_20  #145 (line in Coconut source)
-                if not _coconut_match_kwargs:  #145 (line in Coconut source)
-                    _coconut_match_check_1 = True  #145 (line in Coconut source)
-            if _coconut_match_check_1:  #145 (line in Coconut source)
-                clock = _coconut_match_set_name_clock  #145 (line in Coconut source)
-
-                return _coconut_tail_call_of(_time.clock_gettime_ns)(_clock_id(clock))  #145 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #137 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _now:', _coconut_match_args, _coconut_match_kwargs)  #137 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #127 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _clock_name:', _coconut_match_args, _coconut_match_kwargs)  #127 (line in Coconut source)
 
 
 
 
-if TYPE_CHECKING:  #148 (line in Coconut source)
-    @_coconut_tco  #148 (line in Coconut source)
-    def _resolution(clock: Clock) -> float:  #148 (line in Coconut source)
-        """In seconds."""  #148 (line in Coconut source)
-
-        if _coconut.isinstance(clock, Monotonic):  #151 (line in Coconut source)
-            return _time.get_clock_info("monotonic").resolution  #151 (line in Coconut source)
-        if _coconut.isinstance(clock, Realtime):  #152 (line in Coconut source)
-            return _time.get_clock_info("time").resolution  #152 (line in Coconut source)
-        if _coconut.isinstance(clock, ProcessCPUTime):  #153 (line in Coconut source)
-            return _time.get_clock_info("process_time").resolution  #153 (line in Coconut source)
-        if _coconut.isinstance(clock, ThreadCPUTime):  #154 (line in Coconut source)
-            return _time.get_clock_info("thread_time").resolution  #154 (line in Coconut source)
-        return _time.clock_getres(_clock_id(clock))  #155 (line in Coconut source)
+def _clock_id(clock: Clock) -> int:  #138 (line in Coconut source)
+    clock_id = getattr(_time, _clock_name(clock), None)  #139 (line in Coconut source)
+    if clock_id is None:  #140 (line in Coconut source)
+        raise OSError(f"this system has no {clock} clock")  #141 (line in Coconut source)
+    return clock_id  #142 (line in Coconut source)
 
 
-else:  #148 (line in Coconut source)
-    @_coconut_tco  #148 (line in Coconut source)
-    @_coconut_match_params('0 clock', {"clock": 'Clock', "return": 'float'})  #149 (line in Coconut source)
-    def _resolution(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #148 (line in Coconut source)
-        """In seconds."""  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_clock_id)  #138 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #148 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #148 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #148 (line in Coconut source)
-        if not _coconut_match_check_2:  #151 (line in Coconut source)
+if TYPE_CHECKING:  #145 (line in Coconut source)
+    @_coconut_tco  #145 (line in Coconut source)
+    def _now(clock: Clock) -> int:  #145 (line in Coconut source)
+        """The time in nanoseconds."""  #145 (line in Coconut source)
+
+        if _coconut.isinstance(clock, Monotonic):  #149 (line in Coconut source)
+            return _time.monotonic_ns()  #149 (line in Coconut source)
+        if _coconut.isinstance(clock, Realtime):  #150 (line in Coconut source)
+            return _time.time_ns()  #150 (line in Coconut source)
+        if _coconut.isinstance(clock, ProcessCPUTime):  #151 (line in Coconut source)
+            return _time.process_time_ns()  #151 (line in Coconut source)
+        if _coconut.isinstance(clock, ThreadCPUTime):  #152 (line in Coconut source)
+            return _time.thread_time_ns()  #152 (line in Coconut source)
+        return _time.clock_gettime_ns(_clock_id(clock))  #153 (line in Coconut source)
+
+
+else:  #145 (line in Coconut source)
+    @_coconut_tco  #145 (line in Coconut source)
+    @_coconut_match_params('0 clock', {"clock": 'Clock', "return": 'int'})  #146 (line in Coconut source)
+    def _now(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #145 (line in Coconut source)
+        """The time in nanoseconds."""  #145 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #145 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #145 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #145 (line in Coconut source)
+        if not _coconut_match_check_1:  #149 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #149 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[0]  #149 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_12, Monotonic):  #149 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_data_fields(_coconut_match_temp_12, Monotonic, 'Monotonic', 0)  #149 (line in Coconut source)
+                    if _coconut_match_temp_13 is not None:  #149 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #149 (line in Coconut source)
+                            _coconut_match_check_1 = True  #149 (line in Coconut source)
+            if _coconut_match_check_1:  #149 (line in Coconut source)
+
+                return _coconut_tail_call_of(_time.monotonic_ns)()  #149 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #150 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #150 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[0]  #150 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_14, Realtime):  #150 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut_match_data_fields(_coconut_match_temp_14, Realtime, 'Realtime', 0)  #150 (line in Coconut source)
+                    if _coconut_match_temp_15 is not None:  #150 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #150 (line in Coconut source)
+                            _coconut_match_check_1 = True  #150 (line in Coconut source)
+            if _coconut_match_check_1:  #150 (line in Coconut source)
+
+                return _coconut_tail_call_of(_time.time_ns)()  #150 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #151 (line in Coconut source)
             if _coconut_match_args_len == 1:  #151 (line in Coconut source)
-                _coconut_match_temp_21 = _coconut_match_args[0]  #151 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_21, Monotonic):  #151 (line in Coconut source)
-                    _coconut_match_temp_22 = _coconut_match_data_fields(_coconut_match_temp_21, Monotonic, 'Monotonic', 0)  #151 (line in Coconut source)
-                    if _coconut_match_temp_22 is not None:  #151 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[0]  #151 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_16, ProcessCPUTime):  #151 (line in Coconut source)
+                    _coconut_match_temp_17 = _coconut_match_data_fields(_coconut_match_temp_16, ProcessCPUTime, 'ProcessCPUTime', 0)  #151 (line in Coconut source)
+                    if _coconut_match_temp_17 is not None:  #151 (line in Coconut source)
                         if not _coconut_match_kwargs:  #151 (line in Coconut source)
-                            _coconut_match_check_2 = True  #151 (line in Coconut source)
-            if _coconut_match_check_2:  #151 (line in Coconut source)
+                            _coconut_match_check_1 = True  #151 (line in Coconut source)
+            if _coconut_match_check_1:  #151 (line in Coconut source)
 
-                return _time.get_clock_info("monotonic").resolution  #151 (line in Coconut source)
+                return _coconut_tail_call_of(_time.process_time_ns)()  #151 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #152 (line in Coconut source)
+        if not _coconut_match_check_1:  #152 (line in Coconut source)
             if _coconut_match_args_len == 1:  #152 (line in Coconut source)
-                _coconut_match_temp_23 = _coconut_match_args[0]  #152 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_23, Realtime):  #152 (line in Coconut source)
-                    _coconut_match_temp_24 = _coconut_match_data_fields(_coconut_match_temp_23, Realtime, 'Realtime', 0)  #152 (line in Coconut source)
-                    if _coconut_match_temp_24 is not None:  #152 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[0]  #152 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_18, ThreadCPUTime):  #152 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut_match_data_fields(_coconut_match_temp_18, ThreadCPUTime, 'ThreadCPUTime', 0)  #152 (line in Coconut source)
+                    if _coconut_match_temp_19 is not None:  #152 (line in Coconut source)
                         if not _coconut_match_kwargs:  #152 (line in Coconut source)
-                            _coconut_match_check_2 = True  #152 (line in Coconut source)
-            if _coconut_match_check_2:  #152 (line in Coconut source)
+                            _coconut_match_check_1 = True  #152 (line in Coconut source)
+            if _coconut_match_check_1:  #152 (line in Coconut source)
 
-                return _time.get_clock_info("time").resolution  #152 (line in Coconut source)
+                return _coconut_tail_call_of(_time.thread_time_ns)()  #152 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #153 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #153 (line in Coconut source)
-                _coconut_match_temp_25 = _coconut_match_args[0]  #153 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_25, ProcessCPUTime):  #153 (line in Coconut source)
-                    _coconut_match_temp_26 = _coconut_match_data_fields(_coconut_match_temp_25, ProcessCPUTime, 'ProcessCPUTime', 0)  #153 (line in Coconut source)
-                    if _coconut_match_temp_26 is not None:  #153 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #153 (line in Coconut source)
-                            _coconut_match_check_2 = True  #153 (line in Coconut source)
-            if _coconut_match_check_2:  #153 (line in Coconut source)
+        if not _coconut_match_check_1:  #153 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("clock" in _coconut_match_kwargs)):  #153 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("clock")  #153 (line in Coconut source)
+                _coconut_match_set_name_clock = _coconut_match_temp_20  #153 (line in Coconut source)
+                if not _coconut_match_kwargs:  #153 (line in Coconut source)
+                    _coconut_match_check_1 = True  #153 (line in Coconut source)
+            if _coconut_match_check_1:  #153 (line in Coconut source)
+                clock = _coconut_match_set_name_clock  #153 (line in Coconut source)
 
-                return _time.get_clock_info("process_time").resolution  #153 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #154 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #154 (line in Coconut source)
-                _coconut_match_temp_27 = _coconut_match_args[0]  #154 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_27, ThreadCPUTime):  #154 (line in Coconut source)
-                    _coconut_match_temp_28 = _coconut_match_data_fields(_coconut_match_temp_27, ThreadCPUTime, 'ThreadCPUTime', 0)  #154 (line in Coconut source)
-                    if _coconut_match_temp_28 is not None:  #154 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #154 (line in Coconut source)
-                            _coconut_match_check_2 = True  #154 (line in Coconut source)
-            if _coconut_match_check_2:  #154 (line in Coconut source)
-
-                return _time.get_clock_info("thread_time").resolution  #154 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #155 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("clock" in _coconut_match_kwargs)):  #155 (line in Coconut source)
-                _coconut_match_temp_29 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("clock")  #155 (line in Coconut source)
-                _coconut_match_set_name_clock = _coconut_match_temp_29  #155 (line in Coconut source)
-                if not _coconut_match_kwargs:  #155 (line in Coconut source)
-                    _coconut_match_check_2 = True  #155 (line in Coconut source)
-            if _coconut_match_check_2:  #155 (line in Coconut source)
-                clock = _coconut_match_set_name_clock  #155 (line in Coconut source)
-
-                return _coconut_tail_call_of(_time.clock_getres)(_clock_id(clock))  #155 (line in Coconut source)
+                return _coconut_tail_call_of(_time.clock_gettime_ns)(_clock_id(clock))  #153 (line in Coconut source)
 
 
 
-        if _coconut_match_check_2 is False:  #148 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _resolution:', _coconut_match_args, _coconut_match_kwargs)  #148 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #145 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _now:', _coconut_match_args, _coconut_match_kwargs)  #145 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #158 (line in Coconut source)
-def getTime(clock: Clock) -> IO[TimeSpec]:  #158 (line in Coconut source)
+if TYPE_CHECKING:  #156 (line in Coconut source)
+    @_coconut_tco  #156 (line in Coconut source)
+    def _resolution(clock: Clock) -> float:  #156 (line in Coconut source)
+        """In seconds."""  #156 (line in Coconut source)
+
+        if _coconut.isinstance(clock, Monotonic):  #159 (line in Coconut source)
+            return _time.get_clock_info("monotonic").resolution  #159 (line in Coconut source)
+        if _coconut.isinstance(clock, Realtime):  #160 (line in Coconut source)
+            return _time.get_clock_info("time").resolution  #160 (line in Coconut source)
+        if _coconut.isinstance(clock, ProcessCPUTime):  #161 (line in Coconut source)
+            return _time.get_clock_info("process_time").resolution  #161 (line in Coconut source)
+        if _coconut.isinstance(clock, ThreadCPUTime):  #162 (line in Coconut source)
+            return _time.get_clock_info("thread_time").resolution  #162 (line in Coconut source)
+        return _time.clock_getres(_clock_id(clock))  #163 (line in Coconut source)
+
+
+else:  #156 (line in Coconut source)
+    @_coconut_tco  #156 (line in Coconut source)
+    @_coconut_match_params('0 clock', {"clock": 'Clock', "return": 'float'})  #157 (line in Coconut source)
+    def _resolution(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #156 (line in Coconut source)
+        """In seconds."""  #156 (line in Coconut source)
+
+        _coconut_match_check_2 = False  # type: _coconut.bool  #156 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #156 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #156 (line in Coconut source)
+        if not _coconut_match_check_2:  #159 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #159 (line in Coconut source)
+                _coconut_match_temp_21 = _coconut_match_args[0]  #159 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_21, Monotonic):  #159 (line in Coconut source)
+                    _coconut_match_temp_22 = _coconut_match_data_fields(_coconut_match_temp_21, Monotonic, 'Monotonic', 0)  #159 (line in Coconut source)
+                    if _coconut_match_temp_22 is not None:  #159 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #159 (line in Coconut source)
+                            _coconut_match_check_2 = True  #159 (line in Coconut source)
+            if _coconut_match_check_2:  #159 (line in Coconut source)
+
+                return _time.get_clock_info("monotonic").resolution  #159 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #160 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #160 (line in Coconut source)
+                _coconut_match_temp_23 = _coconut_match_args[0]  #160 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_23, Realtime):  #160 (line in Coconut source)
+                    _coconut_match_temp_24 = _coconut_match_data_fields(_coconut_match_temp_23, Realtime, 'Realtime', 0)  #160 (line in Coconut source)
+                    if _coconut_match_temp_24 is not None:  #160 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #160 (line in Coconut source)
+                            _coconut_match_check_2 = True  #160 (line in Coconut source)
+            if _coconut_match_check_2:  #160 (line in Coconut source)
+
+                return _time.get_clock_info("time").resolution  #160 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #161 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #161 (line in Coconut source)
+                _coconut_match_temp_25 = _coconut_match_args[0]  #161 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_25, ProcessCPUTime):  #161 (line in Coconut source)
+                    _coconut_match_temp_26 = _coconut_match_data_fields(_coconut_match_temp_25, ProcessCPUTime, 'ProcessCPUTime', 0)  #161 (line in Coconut source)
+                    if _coconut_match_temp_26 is not None:  #161 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #161 (line in Coconut source)
+                            _coconut_match_check_2 = True  #161 (line in Coconut source)
+            if _coconut_match_check_2:  #161 (line in Coconut source)
+
+                return _time.get_clock_info("process_time").resolution  #161 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #162 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #162 (line in Coconut source)
+                _coconut_match_temp_27 = _coconut_match_args[0]  #162 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_27, ThreadCPUTime):  #162 (line in Coconut source)
+                    _coconut_match_temp_28 = _coconut_match_data_fields(_coconut_match_temp_27, ThreadCPUTime, 'ThreadCPUTime', 0)  #162 (line in Coconut source)
+                    if _coconut_match_temp_28 is not None:  #162 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #162 (line in Coconut source)
+                            _coconut_match_check_2 = True  #162 (line in Coconut source)
+            if _coconut_match_check_2:  #162 (line in Coconut source)
+
+                return _time.get_clock_info("thread_time").resolution  #162 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #163 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("clock" in _coconut_match_kwargs)):  #163 (line in Coconut source)
+                _coconut_match_temp_29 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("clock")  #163 (line in Coconut source)
+                _coconut_match_set_name_clock = _coconut_match_temp_29  #163 (line in Coconut source)
+                if not _coconut_match_kwargs:  #163 (line in Coconut source)
+                    _coconut_match_check_2 = True  #163 (line in Coconut source)
+            if _coconut_match_check_2:  #163 (line in Coconut source)
+                clock = _coconut_match_set_name_clock  #163 (line in Coconut source)
+
+                return _coconut_tail_call_of(_time.clock_getres)(_clock_id(clock))  #163 (line in Coconut source)
+
+
+
+        if _coconut_match_check_2 is False:  #156 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _resolution:', _coconut_match_args, _coconut_match_kwargs)  #156 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #166 (line in Coconut source)
+def getTime(clock: Clock) -> IO[TimeSpec]:  #166 (line in Coconut source)
     """
     getTime :: Clock -> IO TimeSpec
-    """  #161 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: fromNanoSecs(_now(clock)))  #162 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: fromNanoSecs(_now(clock)))  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTime)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTime)  #166 (line in Coconut source)
 
 
-@_coconut_tco  #165 (line in Coconut source)
-def getRes(clock: Clock) -> IO[TimeSpec]:  #165 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
+def getRes(clock: Clock) -> IO[TimeSpec]:  #173 (line in Coconut source)
     """
     getRes :: Clock -> IO TimeSpec
     -- the clock's resolution
-    """  #169 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: fromNanoSecs(round(_resolution(clock) * s2ns)))  #170 (line in Coconut source)
+    """  #177 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: fromNanoSecs(round(_resolution(clock) * s2ns)))  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRes)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRes)  #173 (line in Coconut source)
 
 
-__all__ = [  #173 (line in Coconut source)
-    "TimeSpec",  #174 (line in Coconut source)
-    "Clock",  #175 (line in Coconut source)
-    "s2ns",  #176 (line in Coconut source)
-    "fromNanoSecs",  #177 (line in Coconut source)
-    "toNanoSecs",  #178 (line in Coconut source)
-    "timeSpecAsNanoSecs",  #179 (line in Coconut source)
-    "normalize",  #180 (line in Coconut source)
-    "diffTimeSpec",  #181 (line in Coconut source)
-    "getTime",  #182 (line in Coconut source)
-    "getRes",  #183 (line in Coconut source)
-    "Monotonic",  #184 (line in Coconut source)
-    "Realtime",  #185 (line in Coconut source)
-    "ProcessCPUTime",  #186 (line in Coconut source)
-    "ThreadCPUTime",  #187 (line in Coconut source)
-    "MonotonicRaw",  #188 (line in Coconut source)
-    "Boottime"]  #189 (line in Coconut source)
+__all__ = [  #181 (line in Coconut source)
+    "TimeSpec",  #182 (line in Coconut source)
+    "Clock",  #183 (line in Coconut source)
+    "s2ns",  #184 (line in Coconut source)
+    "fromNanoSecs",  #185 (line in Coconut source)
+    "toNanoSecs",  #186 (line in Coconut source)
+    "timeSpecAsNanoSecs",  #187 (line in Coconut source)
+    "normalize",  #188 (line in Coconut source)
+    "diffTimeSpec",  #189 (line in Coconut source)
+    "getTime",  #190 (line in Coconut source)
+    "getRes",  #191 (line in Coconut source)
+    "Monotonic",  #192 (line in Coconut source)
+    "Realtime",  #193 (line in Coconut source)
+    "ProcessCPUTime",  #194 (line in Coconut source)
+    "ThreadCPUTime",  #195 (line in Coconut source)
+    "MonotonicRaw",  #196 (line in Coconut source)
+    "Boottime"]  #197 (line in Coconut source)

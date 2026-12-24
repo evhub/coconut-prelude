@@ -14,13 +14,23 @@ from prelude.Control.Monad.Catch import bracket, finally_
 from prelude.Control.Monad.Trans.Reader import ReaderT, mapReaderT, runReaderT
 from prelude.Data.IORef import IORef, newIORef, readIORef
 from prelude.System.Console.Haskeline.Completion import CompletionFunc, completeFilename
-from prelude.System.Console.Haskeline.History import History, emptyHistory, readHistory, stifleHistory, writeHistory
+from prelude.System.Console.Haskeline.History import (
+    History,
+    emptyHistory,
+    readHistory,
+    stifleHistory,
+    writeHistory,
+)
 from prelude.System.Console.Haskeline.LineState import Graphemes
 from prelude.System.Console.Haskeline.Prefs import Prefs, defaultPrefs, readUserPrefs
 from prelude.System.Console.Haskeline.Term import Interrupt, Terminal, hasTermios
 
 
-data Settings(complete: CompletionFunc, historyFile: Maybe[str] = Nothing(), autoAddHistory: bool = True):
+data Settings(
+    complete: CompletionFunc,
+    historyFile: Maybe[str] = Nothing(),
+    autoAddHistory: bool = True,
+):
     """
     data Settings m = Settings {complete :: CompletionFunc m, historyFile :: Maybe FilePath, autoAddHistory :: Bool}
     -- how to complete a word when tab is pressed, where to keep the
@@ -43,7 +53,12 @@ def setComplete(complete: CompletionFunc, settings: Settings) -> Settings =
 # Where lines are read from:
 
 
-data RunTerm(terminal: Maybe[Terminal], source: T.Any, target: T.Any, closeTerm: IO[T.Any]):
+data RunTerm(
+    terminal: Maybe[Terminal],
+    source: T.Any,
+    target: T.Any,
+    closeTerm: IO[T.Any],
+):
     """
     data RunTerm
     -- a terminal, unless the lines come from a file; the files to read
@@ -79,7 +94,9 @@ def _tty(mode: str) -> T.Any?:
         return None
 
 
-def _on_file(source: T.Any, close: IO[T.Any]) -> RunTerm = RunTerm(Nothing(), source, _sys.stdout, close)
+def _on_file(source: T.Any, close: IO[T.Any]) -> RunTerm = RunTerm(
+    Nothing(), source, _sys.stdout, close
+)
 
 
 def _on_terminal(source: T.Any, target: T.Any, opened: T.Any[]) -> RunTerm:
@@ -95,7 +112,11 @@ def _on_terminal(source: T.Any, target: T.Any, opened: T.Any[]) -> RunTerm:
 
 def _default() -> RunTerm:
     target = _tty("w") if _is_terminal(_sys.stdin, _os.environ.get("TERM")) else None
-    return _on_file(_sys.stdin, IO(() => ())) if target is None else _on_terminal(_sys.stdin, target, [target])
+    return (
+        _on_file(_sys.stdin, IO(() => ()))
+        if target is None
+        else _on_terminal(_sys.stdin, target, [target])
+    )
 
 
 #: defaultBehavior :: Behavior
@@ -104,7 +125,11 @@ defaultBehavior = Behavior(IO(_default))
 
 
 def _prefer_term() -> RunTerm:
-    source, target = (_tty("r"), _tty("w")) if _is_terminal(_sys.stderr, "any") or hasTermios else (None, None)
+    source, target = (
+        (_tty("r"), _tty("w"))
+        if _is_terminal(_sys.stderr, "any") or hasTermios
+        else (None, None)
+    )
     return _default() if source is None or target is None or _os.environ.get("TERM", "dumb") == "dumb" else (
         _on_terminal(source, target, [source, target])
     )
@@ -175,7 +200,9 @@ data InputT[M, A](reader: ReaderT) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> InputT[T.Any, B] = InputT(ReaderT.__pure__(x))
 
-    def __fmap__[B](self, func: A -> B) -> InputT[M, B] = InputT(self.reader.__fmap__(func))
+    def __fmap__[B](self, func: A -> B) -> InputT[M, B] = InputT(
+        self.reader.__fmap__(func)
+    )
 
     def __bind__[B](self, func: A -> InputT[M, B]) -> InputT[M, B] = InputT(
         self.reader.__bind__(x => asInputT(func(x)).reader)
@@ -239,17 +266,28 @@ def mapInputT(func: T.Any -> T.Any, m: T.Any) -> InputT =
 async def _new_env(term: RunTerm, prefs: Prefs, settings: Settings) -> IO[Env]:
     saved = await maybe(IO.__pure__(emptyHistory), readHistory, settings.historyFile)
     history = await newIORef(
-        stifleHistory(prefs.maxHistorySize, saved) if settings.historyFile.__toList__() else saved
+        stifleHistory(prefs.maxHistorySize, saved)
+        if settings.historyFile.__toList__()
+        else saved
     )
     ring = await newIORef(T.cast(T.Tuple[Graphemes, ...], ()))
     return pure(Env(term, history, ring, prefs, settings))
 
 
 def _save_history(env: Env) -> IO[Unit] =
-    maybe(IO.__pure__(()), path => readIORef(env.history).__bind__(writeHistory$(path)), env.settings.historyFile)
+    maybe(
+        IO.__pure__(()),
+        path => readIORef(env.history).__bind__(writeHistory$(path)),
+        env.settings.historyFile,
+    )
 
 
-def _with_behavior(behavior: Behavior, prefs: RunTerm -> IO[Prefs], settings: Settings, m: T.Any) -> T.Any =
+def _with_behavior(
+    behavior: Behavior,
+    prefs: RunTerm -> IO[Prefs],
+    settings: Settings,
+    m: T.Any,
+) -> T.Any =
     bracket(liftIO(behavior.run), term => liftIO(term.closeTerm), term => (
         liftIO(prefs(term).__bind__(_new_env$(term, ?, settings))) `bind` (
             env => finally_(runWithEnv(m, env), liftIO(_save_history(env)))
@@ -257,7 +295,12 @@ def _with_behavior(behavior: Behavior, prefs: RunTerm -> IO[Prefs], settings: Se
     ))
 
 
-def runInputTBehaviorWithPrefs(behavior: Behavior, prefs: Prefs, settings: Settings, m: T.Any) -> T.Any =
+def runInputTBehaviorWithPrefs(
+    behavior: Behavior,
+    prefs: Prefs,
+    settings: Settings,
+    m: T.Any,
+) -> T.Any =
     """
     runInputTBehaviorWithPrefs :: (MonadIO m, MonadMask m) => Behavior -> Prefs -> Settings m -> InputT m a -> m a
     """
@@ -277,7 +320,9 @@ def runInputTBehavior(behavior: Behavior, settings: Settings, m: T.Any) -> T.Any
     """
     _with_behavior(
         behavior,
-        term => readUserPrefs if term.terminal `isinstance` Just else IO.__pure__(defaultPrefs),
+        term => readUserPrefs if term.terminal `isinstance` Just else IO.__pure__(
+            defaultPrefs
+        ),
         settings, m,
     )
 
@@ -300,7 +345,11 @@ def _interrupted(signal: int, frame: T.Any) -> None:
 
 def _catching() -> T.Any =
     """Python only lets the main thread have handlers for signals (and it's the one that gets them)."""
-    _signal.signal(_signal.SIGINT, _interrupted) if _threading.current_thread() is _threading.main_thread() else None
+    (
+        _signal.signal(_signal.SIGINT, _interrupted)
+        if _threading.current_thread() is _threading.main_thread()
+        else None
+    )
 
 
 def _stop_catching(before: T.Any) -> Unit:
@@ -315,7 +364,9 @@ def withInterrupt[M, A](m: InputT[M, A]) -> InputT[M, A] =
     -- if control-C is pressed while m runs, it throws an Interrupt
     """
     InputT.__controlT__(run => bracket(
-        liftIO(IO(_catching)), before => liftIO(IO(() => _stop_catching(before))), _ => run(m),
+        liftIO(IO(_catching)),
+        before => liftIO(IO(() => _stop_catching(before))),
+        _ => run(m),
     ))
 
 

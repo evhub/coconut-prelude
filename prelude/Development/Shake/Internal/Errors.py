@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc560c3
+# __coconut_hash__ = 0x34f34f53
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Errors.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -97,145 +97,153 @@ class ShakeException(Exception):  #11 (line in Coconut source)
     data ShakeException
     -- an exception in a rule, with what the rule was for
     """  #15 (line in Coconut source)
-    __match_args__ = ("shakeExceptionTarget", "shakeExceptionStack", "shakeExceptionInner")  #16 (line in Coconut source)
+    __match_args__ = (  #16 (line in Coconut source)
+        "shakeExceptionTarget", "shakeExceptionStack", "shakeExceptionInner")  #17 (line in Coconut source)
 
-    def __init__(self, target: str, stack: _coconut.typing.Sequence[str], inner: BaseException) -> None:  #18 (line in Coconut source)
-        super().__init__(target, stack, inner)  #19 (line in Coconut source)
-        self.shakeExceptionTarget = target  # NOQA (initialization)  #20 (line in Coconut source)
-        self.shakeExceptionStack = tuple(stack)  # NOQA (initialization)  #21 (line in Coconut source)
-        self.shakeExceptionInner = inner  # NOQA (initialization)  #22 (line in Coconut source)
-        self.__cause__ = inner  # NOQA (initialization)  #23 (line in Coconut source)
-
-
-    def __str__(self) -> str:  #25 (line in Coconut source)
-        return "\n".join([  #25 (line in Coconut source)
-            "Error when running Shake build system:", *self.shakeExceptionStack, _described(self.shakeExceptionInner)])  #26 (line in Coconut source)
+    def __init__(self, target: str, stack: _coconut.typing.Sequence[str], inner: BaseException) -> None:  #20 (line in Coconut source)
+        super().__init__(target, stack, inner)  #21 (line in Coconut source)
+        self.shakeExceptionTarget = target  # NOQA (initialization)  #22 (line in Coconut source)
+        self.shakeExceptionStack = tuple(stack)  # NOQA (initialization)  #23 (line in Coconut source)
+        self.shakeExceptionInner = inner  # NOQA (initialization)  #24 (line in Coconut source)
+        self.__cause__ = inner  # NOQA (initialization)  #25 (line in Coconut source)
 
 
+    def __str__(self) -> str:  #27 (line in Coconut source)
+        return "\n".join([  #27 (line in Coconut source)
+            "Error when running Shake build system:",  #28 (line in Coconut source)
+            *self.shakeExceptionStack,  #29 (line in Coconut source)
+            _described(self.shakeExceptionInner)])  #30 (line in Coconut source)
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #25 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #25 (line in Coconut source)
 
-def _described(exc: BaseException) -> str:  #30 (line in Coconut source)
+
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #27 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #27 (line in Coconut source)
+
+def _described(exc: BaseException) -> str:  #34 (line in Coconut source)
 # (the message of an ErrorCall or a user error says it all)
-    return str(exc) if (isinstance)(exc, (ErrorCall, OSError)) and str(exc) else f"{type(exc).__name__}: {exc}"  #32 (line in Coconut source)
+    return (  #36 (line in Coconut source)
+        str(exc)  #37 (line in Coconut source)
+        if (isinstance)(exc, (ErrorCall, OSError)) and str(exc)  #38 (line in Coconut source)
+        else f"{type(exc).__name__}: {exc}")  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #34 (line in Coconut source)
 
 
-@_coconut_tco  #35 (line in Coconut source)
-def errorStructured(msg: str, args: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, Maybe[str]])], hint: str) -> ErrorCall:  #35 (line in Coconut source)
+@_coconut_tco  #43 (line in Coconut source)
+def errorStructured(msg: str, args: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, Maybe[str]])], hint: str) -> ErrorCall:  #43 (line in Coconut source)
     """
     errorStructured :: String -> [(String, Maybe String)] -> String -> SomeException
-    """  #38 (line in Coconut source)
-    _coconut_where_given_0 = [(name, value) for name, m in args for value in maybeToList(m)]  #44 (line in Coconut source)
-    _coconut_where_width_0 = max((len(name) + 2 for name, _ in _coconut_where_given_0), default=0)  #45 (line in Coconut source)
+    """  #46 (line in Coconut source)
+    _coconut_where_given_0 = [(name, value) for name, m in args for value in maybeToList(m)]  #52 (line in Coconut source)
+    _coconut_where_width_0 = max((len(name) + 2 for name, _ in _coconut_where_given_0), default=0)  #53 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(ErrorCall)("\n".join([  #39 (line in Coconut source)
-        msg + (":" if _coconut_where_given_0 else "."),  #40 (line in Coconut source)
-        *(f"  {name + (':' if name else ''):<{_coconut_where_width_0}} {value}" for name, value in _coconut_where_given_0),  #41 (line in Coconut source)
-        *([hint,] if hint else [])]))  #42 (line in Coconut source)
+    return _coconut_tail_call_of(ErrorCall)("\n".join([  #47 (line in Coconut source)
+        msg + (":" if _coconut_where_given_0 else "."),  #48 (line in Coconut source)
+        *(f"  {name + (':' if name else ''):<{_coconut_where_width_0}} {value}" for name, value in _coconut_where_given_0),  #49 (line in Coconut source)
+        *([hint,] if hint else [])]))  #50 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorStructured)  #35 (line in Coconut source)
-
-
-@_coconut_tco  #48 (line in Coconut source)
-def errorDirectoryNotFile(directory: str) -> ErrorCall:  #48 (line in Coconut source)
-    return _coconut_tail_call_of(errorStructured)(  #48 (line in Coconut source)
-        "Build system error - expected a file, got a directory",  #49 (line in Coconut source)
-        [("Directory", Just(directory)),],  #50 (line in Coconut source)
-        "Probably due to calling 'need' on a directory. Shake only permits 'need' on files.")  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorStructured)  #43 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorDirectoryNotFile)  #48 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def errorDirectoryNotFile(directory: str) -> ErrorCall:  #56 (line in Coconut source)
+    return _coconut_tail_call_of(errorStructured)(  #56 (line in Coconut source)
+        "Build system error - expected a file, got a directory",  #57 (line in Coconut source)
+        [("Directory", Just(directory)),],  #58 (line in Coconut source)
+        "Probably due to calling 'need' on a directory. Shake only permits 'need' on files.")  #59 (line in Coconut source)
 
 
-@_coconut_tco  #55 (line in Coconut source)
-def errorNoRuleToBuildType(tp: str, key: str) -> ErrorCall:  #55 (line in Coconut source)
-    return _coconut_tail_call_of(errorStructured)(  #55 (line in Coconut source)
-        "Build system error - no rule matches the key type",  #56 (line in Coconut source)
-        [("Key type", Just(tp)), ("Key value", Just(key))],  #57 (line in Coconut source)
-        "You are missing a call to addBuiltinRule (or addOracle), or your call to apply (or askOracle) has the wrong "  #58 (line in Coconut source)
-        + "key type")  #59 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorNoRuleToBuildType)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorDirectoryNotFile)  #56 (line in Coconut source)
 
 
 @_coconut_tco  #63 (line in Coconut source)
-def errorRuleDefinedMultipleTimes(tp: str, locations: _coconut.typing.Sequence[str]) -> ErrorCall:  #63 (line in Coconut source)
+def errorNoRuleToBuildType(tp: str, key: str) -> ErrorCall:  #63 (line in Coconut source)
     return _coconut_tail_call_of(errorStructured)(  #63 (line in Coconut source)
-        "Build system error - rule defined twice at one key type",  #64 (line in Coconut source)
-        [("Key type", Just(tp)), *((f"Location {i}", Just(loc)) for i, loc in enumerate(locations, 1))],  #65 (line in Coconut source)
-        "You have called addBuiltinRule (or addOracle) more than once on the same key type")  #66 (line in Coconut source)
+        "Build system error - no rule matches the key type",  #64 (line in Coconut source)
+        [("Key type", Just(tp)), ("Key value", Just(key))],  #65 (line in Coconut source)
+        "You are missing a call to addBuiltinRule (or addOracle), or your call to apply (or askOracle) has the wrong "  #66 (line in Coconut source)
+        + "key type")  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorRuleDefinedMultipleTimes)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorNoRuleToBuildType)  #63 (line in Coconut source)
 
 
-@_coconut_tco  #70 (line in Coconut source)
-def errorMultipleRulesMatch(tp: str, key: str, names: _coconut.typing.Sequence[Maybe[str]]) -> ErrorCall:  #70 (line in Coconut source)
-    return _coconut_tail_call_of(errorStructured)(  #70 (line in Coconut source)
-        f"Build system error - key matches {'multiple' if names else 'no'} rules", [  #71 (line in Coconut source)
-            ("Key type", Just(tp)),  #73 (line in Coconut source)
-            ("Key value", Just(key)),  #74 (line in Coconut source)
-            ("Rules matched", Just(str(len(names)))),  #75 (line in Coconut source)
-            *((f"Rule {i}", name) for i, name in enumerate(names, 1))],  #76 (line in Coconut source)
-        "Modify your rules so only one can produce the above key" if names  #78 (line in Coconut source)
-        else "Either add a rule that produces the above key, or stop requiring the above key")  #79 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def errorRuleDefinedMultipleTimes(tp: str, locations: _coconut.typing.Sequence[str]) -> ErrorCall:  #71 (line in Coconut source)
+    return _coconut_tail_call_of(errorStructured)(  #71 (line in Coconut source)
+        "Build system error - rule defined twice at one key type", [  #72 (line in Coconut source)
+            ("Key type", Just(tp)),  #74 (line in Coconut source)
+            *((f"Location {i}", Just(loc)) for i, loc in enumerate(locations, 1))],  #75 (line in Coconut source)
+        "You have called addBuiltinRule (or addOracle) more than once on the same key type")  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorMultipleRulesMatch)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorRuleDefinedMultipleTimes)  #71 (line in Coconut source)
 
 
-@_coconut_tco  #83 (line in Coconut source)
-def errorRuleRecursion(tp: str, key: str) -> ErrorCall:  #83 (line in Coconut source)
-    return _coconut_tail_call_of(errorStructured)(  #83 (line in Coconut source)
-        "Build system error - recursion detected",  #84 (line in Coconut source)
-        [("Key type", Just(tp)), ("Key value", Just(key))],  #85 (line in Coconut source)
-        "Rules may not be recursive")  #86 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
+def errorMultipleRulesMatch(tp: str, key: str, names: _coconut.typing.Sequence[Maybe[str]]) -> ErrorCall:  #81 (line in Coconut source)
+    return _coconut_tail_call_of(errorStructured)(  #81 (line in Coconut source)
+        f"Build system error - key matches {'multiple' if names else 'no'} rules", [  #82 (line in Coconut source)
+            ("Key type", Just(tp)),  #84 (line in Coconut source)
+            ("Key value", Just(key)),  #85 (line in Coconut source)
+            ("Rules matched", Just(str(len(names)))),  #86 (line in Coconut source)
+            *((f"Rule {i}", name) for i, name in enumerate(names, 1))],  #87 (line in Coconut source)
+        "Modify your rules so only one can produce the above key" if names  #89 (line in Coconut source)
+        else "Either add a rule that produces the above key, or stop requiring the above key")  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorRuleRecursion)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorMultipleRulesMatch)  #81 (line in Coconut source)
 
 
-@_coconut_tco  #90 (line in Coconut source)
-def errorComplexRecursion(keys: _coconut.typing.Sequence[str]) -> ErrorCall:  #90 (line in Coconut source)
-    return _coconut_tail_call_of(errorStructured)(  #90 (line in Coconut source)
-        "Build system error - indirect recursion detected",  #91 (line in Coconut source)
-        [(f"Key value {i}", Just(key)) for i, key in enumerate(keys, 1)],  #92 (line in Coconut source)
-        "Rules may not be recursive")  #93 (line in Coconut source)
+@_coconut_tco  #94 (line in Coconut source)
+def errorRuleRecursion(tp: str, key: str) -> ErrorCall:  #94 (line in Coconut source)
+    return _coconut_tail_call_of(errorStructured)(  #94 (line in Coconut source)
+        "Build system error - recursion detected",  #95 (line in Coconut source)
+        [("Key type", Just(tp)), ("Key value", Just(key))],  #96 (line in Coconut source)
+        "Rules may not be recursive")  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorComplexRecursion)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorRuleRecursion)  #94 (line in Coconut source)
 
 
-@_coconut_tco  #97 (line in Coconut source)
-def errorNoApply(tp: str, key: Maybe[str], reason: str) -> ErrorCall:  #97 (line in Coconut source)
-    return _coconut_tail_call_of(errorStructured)(  #97 (line in Coconut source)
-        "Build system error - cannot currently introduce a dependency (e.g. calling 'apply')",  #98 (line in Coconut source)
-        [("Reason", Just(reason)), ("Key type", Just(tp)), ("Key value", key)],  #99 (line in Coconut source)
-        "Move the call earlier/later")  #100 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def errorComplexRecursion(keys: _coconut.typing.Sequence[str]) -> ErrorCall:  #101 (line in Coconut source)
+    return _coconut_tail_call_of(errorStructured)(  #101 (line in Coconut source)
+        "Build system error - indirect recursion detected",  #102 (line in Coconut source)
+        [(f"Key value {i}", Just(key)) for i, key in enumerate(keys, 1)],  #103 (line in Coconut source)
+        "Rules may not be recursive")  #104 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorComplexRecursion)  #101 (line in Coconut source)
+
+
+@_coconut_tco  #108 (line in Coconut source)
+def errorNoApply(tp: str, key: Maybe[str], reason: str) -> ErrorCall:  #108 (line in Coconut source)
+    return _coconut_tail_call_of(errorStructured)(  #108 (line in Coconut source)
+        "Build system error - cannot currently introduce a dependency (e.g. calling 'apply')",  #109 (line in Coconut source)
+        [("Reason", Just(reason)), ("Key type", Just(tp)), ("Key value", key)],  #110 (line in Coconut source)
+        "Move the call earlier/later")  #111 (line in Coconut source)
 
 
 #: errorNoHash :: SomeException
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorNoApply)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorNoApply)  #108 (line in Coconut source)
 
 
-errorNoHash: ErrorCall = errorStructured("Cannot use shakeChange=ChangeModtime with shakeShare", [], "")  #105 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #105 (line in Coconut source)
+errorNoHash: ErrorCall = errorStructured(  #116 (line in Coconut source)
+    "Cannot use shakeChange=ChangeModtime with shakeShare", [], "")  #117 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #116 (line in Coconut source)
 
 
-__all__ = [  #108 (line in Coconut source)
-    "ShakeException",  #109 (line in Coconut source)
-    "errorStructured",  #110 (line in Coconut source)
-    "errorDirectoryNotFile",  #111 (line in Coconut source)
-    "errorNoRuleToBuildType",  #112 (line in Coconut source)
-    "errorRuleDefinedMultipleTimes",  #113 (line in Coconut source)
-    "errorMultipleRulesMatch",  #114 (line in Coconut source)
-    "errorRuleRecursion",  #115 (line in Coconut source)
-    "errorComplexRecursion",  #116 (line in Coconut source)
-    "errorNoApply",  #117 (line in Coconut source)
-    "errorNoHash"]  #118 (line in Coconut source)
+__all__ = [  #121 (line in Coconut source)
+    "ShakeException",  #122 (line in Coconut source)
+    "errorStructured",  #123 (line in Coconut source)
+    "errorDirectoryNotFile",  #124 (line in Coconut source)
+    "errorNoRuleToBuildType",  #125 (line in Coconut source)
+    "errorRuleDefinedMultipleTimes",  #126 (line in Coconut source)
+    "errorMultipleRulesMatch",  #127 (line in Coconut source)
+    "errorRuleRecursion",  #128 (line in Coconut source)
+    "errorComplexRecursion",  #129 (line in Coconut source)
+    "errorNoApply",  #130 (line in Coconut source)
+    "errorNoHash"]  #131 (line in Coconut source)

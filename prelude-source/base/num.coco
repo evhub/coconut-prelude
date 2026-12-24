@@ -307,7 +307,11 @@ class _FloatingFunction(T.Protocol):
     def __call__(self, x: complex, /) -> complex: ...
 
 
-def _floating(name: str, for_float: (...) -> T.Any, for_complex: complex -> complex) -> _FloatingFunction:
+def _floating(
+    name: str,
+    for_float: (...) -> T.Any,
+    for_complex: complex -> complex,
+) -> _FloatingFunction:
     """A method of Floating, which is quick for a float, since that's what's checked first."""
     method_name = f"__{name}__"
 
@@ -321,7 +325,9 @@ def _floating(name: str, for_float: (...) -> T.Any, for_complex: complex -> comp
         case(x if x `hasattr` method_name) = getattr(x, method_name)()
         case(x if x `hasattr` "__float__" or x `hasattr` "__index__") = for_float(x)
         case(x):
-            raise TypeError(f"no Floating instance for {type(x)}, to find the {name} of {x!r}")
+            raise TypeError(
+                f"no Floating instance for {type(x)}, to find the {name} of {x!r}"
+            )
 
     func.__name__ = func.__qualname__ = name  # NOQA (naming a new function)
     func.__doc__ = f"{name} :: Floating a => a -> a"  # NOQA (documenting a new function)
@@ -353,7 +359,10 @@ case def logBase:
     """
     type(base: float, x: float) -> float
     type(base: T.Any, x: T.Any) -> T.Any
-    case(base `isinstance` (int, float), x `isinstance` (int, float)) = _math.log(x, base)
+    case(
+        base `isinstance` (int, float),
+        x `isinstance` (int, float),
+    ) = _math.log(x, base)
     case(base, x) = log(x) / log(base)
 
 

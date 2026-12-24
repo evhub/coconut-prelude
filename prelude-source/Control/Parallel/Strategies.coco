@@ -46,7 +46,11 @@ def parListChunk(n: int, strategy: Strategy) -> Strategy =
     parListChunk :: Int -> Strategy a -> Strategy [a]
     -- like strategy, but handing items to workers n at a time
     """
-    T.cast(T.Any, strategy)$(chunksize=n) if strategy in (rpar, rparProcesses) else strategy
+    (
+        T.cast(T.Any, strategy)$(chunksize=n)
+        if strategy in (rpar, rparProcesses)
+        else strategy
+    )
 
 
 def parList(strategy: Strategy) -> Strategy =
@@ -72,7 +76,13 @@ def parListSplitAt(n: int, first: Strategy, second: Strategy) -> Strategy =
     (func, xs) => _at(n, func, list(xs), first, second)
 
 
-def _at(n: int, func: T.Any -> T.Any, xs: T.List[T.Any], first: Strategy, second: Strategy) -> T.Any$[] =
+def _at(
+    n: int,
+    func: T.Any -> T.Any,
+    xs: T.List[T.Any],
+    first: Strategy,
+    second: Strategy,
+) -> T.Any$[] =
     first(func, xs[:n]) :: second(func, xs[n:])
 
 
@@ -82,7 +92,9 @@ def parBuffer(n: int, strategy: Strategy) -> Strategy =
     -- lazily, n elements at a time, so that xs can be infinite:
     --  parBuffer(8, rpar)(fetch, count())$[:20]
     """
-    (func, xs) => groupsof(n, xs) |> map$(group => list(strategy(func, group))) |> flatten
+    (func, xs) => groupsof(n, xs) |> map$(
+        group => list(strategy(func, group))
+    ) |> flatten
 
 
 def parMap(strategy: Strategy, func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =

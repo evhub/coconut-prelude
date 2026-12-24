@@ -285,7 +285,11 @@ dropWhile = dropwhile
 
 
 @do
-async def \scan[A, X, B](func: (X, A) -> X, begin: X, done: X -> B) -> Pipe[A, B, T.Never]:
+async def \scan[A, X, B](
+    func: (X, A) -> X,
+    begin: X,
+    done: X -> B,
+) -> Pipe[A, B, T.Never]:
     """
     scan :: Functor m => (x -> a -> x) -> x -> (x -> b) -> Pipe a b m r
     -- yields done(begin), and then the new state after each element
@@ -296,7 +300,11 @@ async def \scan[A, X, B](func: (X, A) -> X, begin: X, done: X -> B) -> Pipe[A, B
 
 
 @do
-async def scanM(func: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any) -> Pipe[T.Any, T.Any, T.Never]:
+async def scanM(
+    func: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+) -> Pipe[T.Any, T.Any, T.Never]:
     """
     scanM :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Pipe a b m r
     """
@@ -370,7 +378,11 @@ async def _tee[A, R](pending: Maybe[A], p: Consumer[A, R]) -> Pipe[A, A, R]:
 
 
 @do
-async def zipWith[A, B, C, R](func: (A, B) -> C, xs: Producer[A, R], ys: Producer[B, R]) -> Producer[C, R]:
+async def zipWith[A, B, C, R](
+    func: (A, B) -> C,
+    xs: Producer[A, R],
+    ys: Producer[B, R],
+) -> Producer[C, R]:
     """
     zipWith :: Monad m => (a -> b -> c) -> Producer a m r -> Producer b m r -> Producer c m r
     """
@@ -396,21 +408,36 @@ def \zip[A, B, R](xs: Producer[A, R], ys: Producer[B, R]) -> Producer[(A; B), R]
 # Folds:
 
 
-def fold_[A, X, B](func: (X, A) -> X, begin: X, done: X -> B, p: Producer[A, T.Any]) -> T.Any =
+def fold_[A, X, B](
+    func: (X, A) -> X,
+    begin: X,
+    done: X -> B,
+    p: Producer[A, T.Any],
+) -> T.Any =
     """
     fold' :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Producer a m r -> m (b, r)
     """
     runEffect(_Under(p, _Fold(func, begin)) `bind` (def ((acc, r)) => pure((done(acc), r))))
 
 
-def fold[A, X, B](func: (X, A) -> X, begin: X, done: X -> B, p: Producer[A, T.Any]) -> T.Any =
+def fold[A, X, B](
+    func: (X, A) -> X,
+    begin: X,
+    done: X -> B,
+    p: Producer[A, T.Any],
+) -> T.Any =
     """
     fold :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Producer a m () -> m b
     """
     fmap(.[0], fold_(func, begin, done, p))
 
 
-def foldM_(func: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, p: Producer[T.Any, T.Any]) -> T.Any =
+def foldM_(
+    func: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+    p: Producer[T.Any, T.Any],
+) -> T.Any =
     """
     foldM' :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Producer a m r -> m (b, r)
     """
@@ -421,7 +448,12 @@ def foldM_(func: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, p:
     )
 
 
-def foldM(func: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any, p: Producer[T.Any, T.Any]) -> T.Any =
+def foldM(
+    func: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+    p: Producer[T.Any, T.Any],
+) -> T.Any =
     """
     foldM :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Producer a m () -> m b
     """
@@ -472,7 +504,12 @@ def head(p: Producer[T.Any, T.Any]) -> T.Any =
     """
     head :: Monad m => Producer a m () -> m (Maybe a)
     """
-    runEffect(step(p) `bind` (stepped => pure(Just(stepped.x) if stepped `isinstance` Yielded else nothing)))
+    runEffect(
+        step(p)
+        `bind` (
+            stepped => pure(Just(stepped.x) if stepped `isinstance` Yielded else nothing)
+        )
+    )
 
 
 def last(p: Producer[T.Any, T.Any]) -> T.Any =

@@ -38,7 +38,15 @@ from prelude.Control.Monad.Extra import (
     operator &&^,
 )
 import prelude.Control.Monad.Loops as L
-from prelude.Control.Monad.State import State, state, runState, evalState, execState, modify, get
+from prelude.Control.Monad.State import (
+    State,
+    state,
+    runState,
+    evalState,
+    execState,
+    modify,
+    get,
+)
 from prelude.Data.Functor.Identity import Identity
 
 
@@ -54,9 +62,18 @@ def test_loop() -> None:
     assert loopM(count_down ..> Right, n) == Right("done")
     assert loopM(n => Left("bad") if n == 5 else Right(Left(n + 1)), 0) == Left("bad")
     assert unIO(loopM(n => IO(() => count_down(n)), n)) == "done"
-    assert runState(loopM(k => tick |> fmap$(_ => count_down(k)), n), 0) == ("done", n + 1)
-    assert loopM(n => [Right(n)] if n >= 2 else [Left(n + 1), Right(-n)], 0) == [2, -1, 0]
-    assert unIO(loopM(count_down ..> pure, 5) |> fmap$(ident) |> (m => IO(() => 0) `then_` m)) == "done"
+    assert runState(loopM(k => tick |> fmap$(_ => count_down(k)), n), 0) == (
+        "done", n + 1
+    )
+    assert loopM(n => [Right(n)] if n >= 2 else [Left(n + 1), Right(-n)], 0) == [
+        2, -1, 0
+    ]
+    assert (
+        unIO(
+            loopM(count_down ..> pure, 5) |> fmap$(ident) |> (m => IO(() => 0) `then_` m)
+        )
+        == "done"
+    )
 
 
 def then_(m: T.Any, m2: T.Any) -> T.Any = (
@@ -69,8 +86,13 @@ def then_(m: T.Any, m2: T.Any) -> T.Any = (
 def test_state_loops() -> None:
     below = n => tick |> fmap$((.<n))
     assert runState(whileM(below(5)), 0) == ((), 6)
-    assert runState(whileJustM(tick |> fmap$(n => Just([n]) if n < 3 else nothing)), 0) == ([0, 1, 2], 4)
-    assert evalState(untilJustM(tick |> fmap$(n => Just(n) if n > 6 else nothing)), 0) == 7
+    assert (
+        runState(whileJustM(tick |> fmap$(n => Just([n]) if n < 3 else nothing)), 0)
+        == ([0, 1, 2], 4)
+    )
+    assert (
+        evalState(untilJustM(tick |> fmap$(n => Just(n) if n > 6 else nothing)), 0) == 7
+    )
     assert runState(L.whileM(get |> fmap$((.<3)), tick), 0) == ([0, 1, 2], 3)
     assert execState(L.whileM_(get |> fmap$((.<30000)), tick), 0) == 30000
     assert runState(L.untilM(tick, get |> fmap$((.>=3))), 0) == ([0, 1, 2], 3)
@@ -79,25 +101,41 @@ def test_state_loops() -> None:
     assert L.iterateUntilM((.>100), x => Just(x * 2), 1) == Just(128)
     assert L.iterateM_(x => Left(x) if x > 5 else Right(x + 1), 0) == Left(6)
     ticks = tick |> fmap$(n => Just(n) if n < 3 else nothing)
-    assert runState(L.whileJust(ticks, n => modify((.+0)) |> fmap$(const(n * 10))), 0) == ([0, 10, 20], 4)
+    assert (
+        runState(L.whileJust(ticks, n => modify((.+0)) |> fmap$(const(n * 10))), 0)
+        == ([0, 10, 20], 4)
+    )
     assert runState(L.whileJust_(ticks, _ => tick), 0) == ((), 5)
-    assert (runState(L.unfoldM(ticks), 0), runState(L.unfoldM_(ticks), 0)) == (([0, 1, 2], 4), ((), 4))
-    assert evalState(L.untilJust(tick |> fmap$(n => Just(n) if n > 2 else nothing)), 0) == 3
+    assert (runState(L.unfoldM(ticks), 0), runState(L.unfoldM_(ticks), 0)) == (
+        ([0, 1, 2], 4), ((), 4)
+    )
+    assert (
+        evalState(L.untilJust(tick |> fmap$(n => Just(n) if n > 2 else nothing)), 0) == 3
+    )
     assert evalState(L.unfoldWhileM((.<2), tick), 0) == [0, 1]
-    assert L.unfoldrM(n => Just(Just((n, n - 1)) if n else nothing), 3) == Just([3, 2, 1])
+    assert L.unfoldrM(n => Just(Just((n, n - 1)) if n else nothing), 3) == Just(
+        [3, 2, 1]
+    )
 
 
 def test_conditions() -> None:
-    assert (whenJust(Just(1), x => [x]), whenJustM([Just(1), nothing], x => [x])) == ([1], [1, ()])
+    assert (whenJust(Just(1), x => [x]), whenJustM([Just(1), nothing], x => [x])) == (
+        [1], [1, ()]
+    )
     assert (pureIf(True, 1) |> fmap$((.+1)) |> (m => [2] if m == pure(2) else []), whenMaybe(True, [1])) == (
         [2], [Just(1)]
     )
     assert whenMaybeM([True, False], [1, 2]) == [Just(1), Just(2), nothing]
-    assert (maybeM([0], x => [x], [Just(1), nothing]), fromMaybeM([0], [Just(1), nothing])) == ([1, 0], [1, 0])
+    assert (
+        (maybeM([0], x => [x], [Just(1), nothing]), fromMaybeM([0], [Just(1), nothing]))
+        == ([1, 0], [1, 0])
+    )
     assert eitherM(x => [x], x => [-x], [Left(1), Right(2)]) == [1, -2]
     assert [n for n in (1, 5) if guarded((.>2), n) == pure(n)] == [5]
     assert guardedA(x => [x > 2], 5) == [pure(5)]
-    assert (whenM([True], [5]), unlessM([True], [5]), notM([True, False])) == ([5], [()], [False, True])
+    assert (whenM([True], [5]), unlessM([True], [5]), notM([True, False])) == (
+        [5], [()], [False, True]
+    )
     assert ((Just(True) ||^ nothing), (Just(False) ||^ nothing), (Just(False) &&^ nothing)) == (
         Just(True), nothing, Just(False)
     )
@@ -107,8 +145,12 @@ def test_lists() -> None:
     even = x => tick |> fmap$(const(x % 2 == 0))
     assert runState(anyM(even, [1, 2, 3, 4]), 0) == (True, 2)
     assert runState(allM(even, [2, 3, 4]), 0) == (False, 2)
-    assert (runState(anyM(even, [1]), 0), runState(allM(even, [2]), 0)) == ((False, 1), (True, 1))
-    assert (orM([Just(False), Just(True), nothing]), andM([Just(True), nothing])) == (Just(True), nothing)
+    assert (runState(anyM(even, [1]), 0), runState(allM(even, [2]), 0)) == (
+        (False, 1), (True, 1)
+    )
+    assert (orM([Just(False), Just(True), nothing]), andM([Just(True), nothing])) == (
+        Just(True), nothing
+    )
     assert runState(findM(even, [1, 2, 3]), 0) == (Just(2), 2)
     assert firstJustM(x => [Just(x * 10) if x > 1 else nothing], [1, 2, 3]) == [Just(20)]
     assert partitionM(x => Just(x > 1), [1, 2, 3, 0]) == Just(([2, 3], [1, 0]))
@@ -128,10 +170,14 @@ def test_monad_loops_lists() -> None:
     small = x => Just(x < 3)
     assert L.takeWhileM(small, [1, 2, 3, 1]) == Just([1, 2])
     assert L.dropWhileM(small, [1, 2, 3, 1]) == Just([3, 1])
-    assert (L.dropWhileM(small, [1]), L.trimM(small, [1, 3, 1, 4, 2])) == (Just([]), Just([3, 1, 4]))
+    assert (L.dropWhileM(small, [1]), L.trimM(small, [1, 3, 1, 4, 2])) == (
+        Just([]), Just([3, 1, 4])
+    )
     size = x => Just(len(x))
     words = ["bb", "a", "ccc", "c", "ddd"]
-    assert (L.minimaOnM(size, words), L.maximaOnM(size, words)) == (Just(["a", "c"]), Just(["ccc", "ddd"]))
+    assert (L.minimaOnM(size, words), L.maximaOnM(size, words)) == (
+        Just(["a", "c"]), Just(["ccc", "ddd"])
+    )
     assert (L.minimumOnM(size, words), L.maximumOnM(size, words), L.minimumOnM(size, [])) == (
         Just(Just("a")), Just(Just("ccc")), pure(nothing)
     )
@@ -142,7 +188,9 @@ def test_monad_loops_lists() -> None:
 
 def test_concurrent() -> None:
     results = unIO(L.forkMapM(x => IO(() => 6 // x), [1, 0, 2]))
-    assert (results[0], results[2], results[1].x `isinstance` ZeroDivisionError) == (Right(6), Right(3), True)
+    assert (results[0], results[2], results[1].x `isinstance` ZeroDivisionError) == (
+        Right(6), Right(3), True
+    )
     assert unIO(L.forkMapM_(x => IO(() => x), [1, 2])) == [nothing, nothing]
     ready = iter([False, True])
     assert unIO(L.waitFor(IO(() => next(ready)))) == ()

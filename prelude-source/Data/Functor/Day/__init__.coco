@@ -17,7 +17,9 @@ data Day(left: T.Any, right: T.Any, func: (T.Any, T.Any) -> T.Any):
     -- an Applicative, a Comonad, or Representable if both functors are
     """
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Day = Day(self.left, self.right, (x, y) => func(self.func(x, y)))
+    def __fmap__(self, func: T.Any -> T.Any) -> Day = Day(
+        self.left, self.right, (x, y) => func(self.func(x, y))
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> Day = Day(pure(()), pure(()), (y, z) => x)

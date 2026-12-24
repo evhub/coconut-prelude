@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4ca3e418
+# __coconut_hash__ = 0xb6f87fc1
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Media/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -194,525 +194,532 @@ class Quality(_coconut_data_fields_Quality[_coconut_typevar_A_0], _coconut.typin
 
 
     def __renderHeader__(self) -> bytes:  #59 (line in Coconut source)
-        return renderHeader(self.qualityData) + b";q=" + _show_quality(self.qualityValue)  #59 (line in Coconut source)
+        return (renderHeader(self.qualityData) + b";q=" + _show_quality(self.qualityValue))  #60 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('qualityData', 'qualityValue'))  #59 (line in Coconut source)
 
-if TYPE_CHECKING:  #62 (line in Coconut source)
-    @_coconut_tco  #62 (line in Coconut source)
-    def _show_quality(q: int) -> bytes:  #62 (line in Coconut source)
+if TYPE_CHECKING:  #64 (line in Coconut source)
+    @_coconut_tco  #64 (line in Coconut source)
+    def _show_quality(q: int) -> bytes:  #64 (line in Coconut source)
 
-        if q == 1000:  #64 (line in Coconut source)
-            return b"1"  #64 (line in Coconut source)
-        if q == 0:  #65 (line in Coconut source)
-            return b"0"  #65 (line in Coconut source)
-        return (b"0.%03d" % q).rstrip(b"0")  #66 (line in Coconut source)
+        if q == 1000:  #66 (line in Coconut source)
+            return b"1"  #66 (line in Coconut source)
+        if q == 0:  #67 (line in Coconut source)
+            return b"0"  #67 (line in Coconut source)
+        return (b"0.%03d" % q).rstrip(b"0")  #68 (line in Coconut source)
 
 
-else:  #62 (line in Coconut source)
-    @_coconut_tco  #62 (line in Coconut source)
-    @_coconut_match_params('0 q', {"q": 'int', "return": 'bytes'})  #63 (line in Coconut source)
-    def _show_quality(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #62 (line in Coconut source)
+else:  #64 (line in Coconut source)
+    @_coconut_tco  #64 (line in Coconut source)
+    @_coconut_match_params('0 q', {"q": 'int', "return": 'bytes'})  #65 (line in Coconut source)
+    def _show_quality(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #64 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #62 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #62 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #64 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #64 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #62 (line in Coconut source)
-        if not _coconut_match_check_0:  #64 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #64 (line in Coconut source)
-                if _coconut_match_args[0] == 1000:  #64 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #64 (line in Coconut source)
-                        _coconut_match_check_0 = True  #64 (line in Coconut source)
-            if _coconut_match_check_0:  #64 (line in Coconut source)
-
-                return b"1"  #64 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #65 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #65 (line in Coconut source)
-                if _coconut_match_args[0] == 0:  #65 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #65 (line in Coconut source)
-                        _coconut_match_check_0 = True  #65 (line in Coconut source)
-            if _coconut_match_check_0:  #65 (line in Coconut source)
-
-                return b"0"  #65 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #64 (line in Coconut source)
         if not _coconut_match_check_0:  #66 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("q" in _coconut_match_kwargs)):  #66 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("q")  #66 (line in Coconut source)
-                _coconut_match_set_name_q = _coconut_match_temp_0  #66 (line in Coconut source)
-                if not _coconut_match_kwargs:  #66 (line in Coconut source)
-                    _coconut_match_check_0 = True  #66 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #66 (line in Coconut source)
+                if _coconut_match_args[0] == 1000:  #66 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #66 (line in Coconut source)
+                        _coconut_match_check_0 = True  #66 (line in Coconut source)
             if _coconut_match_check_0:  #66 (line in Coconut source)
-                q = _coconut_match_set_name_q  #66 (line in Coconut source)
 
-                return _coconut_tail_call_of((b"0.%03d" % q).rstrip)(b"0")  #66 (line in Coconut source)
+                return b"1"  #66 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #67 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #67 (line in Coconut source)
+                if _coconut_match_args[0] == 0:  #67 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #67 (line in Coconut source)
+                        _coconut_match_check_0 = True  #67 (line in Coconut source)
+            if _coconut_match_check_0:  #67 (line in Coconut source)
+
+                return b"0"  #67 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #68 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("q" in _coconut_match_kwargs)):  #68 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("q")  #68 (line in Coconut source)
+                _coconut_match_set_name_q = _coconut_match_temp_0  #68 (line in Coconut source)
+                if not _coconut_match_kwargs:  #68 (line in Coconut source)
+                    _coconut_match_check_0 = True  #68 (line in Coconut source)
+            if _coconut_match_check_0:  #68 (line in Coconut source)
+                q = _coconut_match_set_name_q  #68 (line in Coconut source)
+
+                return _coconut_tail_call_of((b"0.%03d" % q).rstrip)(b"0")  #68 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #62 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _show_quality:', _coconut_match_args, _coconut_match_kwargs)  #62 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #64 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _show_quality:', _coconut_match_args, _coconut_match_kwargs)  #64 (line in Coconut source)
 
 
 
 
-_quality_value = _re.compile(br"1(\.0{0,3})?|0(\.[0-9]{0,3})?")  #69 (line in Coconut source)
+_quality_value = _re.compile(br"1(\.0{0,3})?|0(\.[0-9]{0,3})?")  #71 (line in Coconut source)
 
 
-@_coconut_tco  #72 (line in Coconut source)
-def _read_quality(s: bytes) -> Maybe[int]:  #72 (line in Coconut source)
-    if _quality_value.fullmatch(s):  #73 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(round(1000 * float(s)))  #73 (line in Coconut source)
-    return nothing  #73 (line in Coconut source)
+@_coconut_tco  #74 (line in Coconut source)
+def _read_quality(s: bytes) -> Maybe[int]:  #74 (line in Coconut source)
+    if _quality_value.fullmatch(s):  #75 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(round(1000 * float(s)))  #75 (line in Coconut source)
+    return nothing  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_quality)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_quality)  #74 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #76 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #78 (line in Coconut source)
 
-def quality(x: _coconut_typevar_A_1, q: _coconut.typing.Union[bytes, str]) -> Quality[_coconut_typevar_A_1]:  #76 (line in Coconut source)
+def quality(x: _coconut_typevar_A_1, q: _coconut.typing.Union[bytes, str]) -> Quality[_coconut_typevar_A_1]:  #78 (line in Coconut source)
     """
     quality :: a -> ByteString -> Quality a
     -- quality(mediaType("text/html"), "0.5"), or a ValueError if it isn't one
-    """  #80 (line in Coconut source)
-    _coconut_case_match_to_0 = _read_quality(_to_bytes(q))  #81 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #82 (line in Coconut source)
-    if TYPE_CHECKING:  #82 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #82 (line in Coconut source)
-        _coconut_match_set_name_value = _coconut_sentinel  #82 (line in Coconut source)
-        value = _coconut_sentinel  #82 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #82 (line in Coconut source)
-        _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #82 (line in Coconut source)
-        if _coconut_match_temp_1 is not None:  #82 (line in Coconut source)
-            _coconut_match_set_name_value = _coconut_match_temp_1[0]  #82 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #82 (line in Coconut source)
-    if _coconut_case_match_check_0:  #82 (line in Coconut source)
-        value = _coconut_match_set_name_value  #82 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #82 (line in Coconut source)
-        return Quality(x, value)  #83 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #84 (line in Coconut source)
-        if TYPE_CHECKING:  #84 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #84 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #84 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #84 (line in Coconut source)
-            if _coconut_match_temp_2 is not None:  #84 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #84 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #84 (line in Coconut source)
-            raise ValueError(f"Invalid quality value {q}")  #85 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    _coconut_case_match_to_0 = _read_quality(_to_bytes(q))  #83 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #84 (line in Coconut source)
+    if TYPE_CHECKING:  #84 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #84 (line in Coconut source)
+        _coconut_match_set_name_value = _coconut_sentinel  #84 (line in Coconut source)
+        value = _coconut_sentinel  #84 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #84 (line in Coconut source)
+        _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #84 (line in Coconut source)
+        if _coconut_match_temp_1 is not None:  #84 (line in Coconut source)
+            _coconut_match_set_name_value = _coconut_match_temp_1[0]  #84 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #84 (line in Coconut source)
+    if _coconut_case_match_check_0:  #84 (line in Coconut source)
+        value = _coconut_match_set_name_value  #84 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #84 (line in Coconut source)
+        return Quality(x, value)  #85 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #86 (line in Coconut source)
+        if TYPE_CHECKING:  #86 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #86 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #86 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #86 (line in Coconut source)
+            if _coconut_match_temp_2 is not None:  #86 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #86 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #86 (line in Coconut source)
+            raise ValueError(f"Invalid quality value {q}")  #87 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #81 (line in Coconut source)
-        if TYPE_CHECKING:  #81 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #81 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #81 (line in Coconut source)
-                _coconut.match_already_handled()  #81 (line in Coconut source)
-            else:  #81 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #81 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #81 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #83 (line in Coconut source)
+        if TYPE_CHECKING:  #83 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #83 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #83 (line in Coconut source)
+                _coconut.match_already_handled()  #83 (line in Coconut source)
+            else:  #83 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #83 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #83 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(quality)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(quality)  #78 (line in Coconut source)
 
 
-def qualityOrder(q: Quality[T.Any]) -> int:  #88 (line in Coconut source)
+def qualityOrder(q: Quality[T.Any]) -> int:  #90 (line in Coconut source)
     """
     qualityOrder :: Quality a -> QualityOrder
     -- to compare how much two things are wanted, whatever they are
-    """  #92 (line in Coconut source)
-    return q.qualityValue  #93 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return q.qualityValue  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(qualityOrder)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(qualityOrder)  #90 (line in Coconut source)
 
 
-def isAcceptable(q: Quality[T.Any]) -> bool:  #96 (line in Coconut source)
+def isAcceptable(q: Quality[T.Any]) -> bool:  #98 (line in Coconut source)
     """
     isAcceptable :: Quality a -> Bool
     -- whether it isn't ;q=0, for never
-    """  #100 (line in Coconut source)
-    return q.qualityValue != 0  #101 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return q.qualityValue != 0  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAcceptable)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAcceptable)  #98 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #104 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #106 (line in Coconut source)
 
-def maxQuality(x: _coconut_typevar_A_2) -> Quality[_coconut_typevar_A_2]:  #104 (line in Coconut source)
+def maxQuality(x: _coconut_typevar_A_2) -> Quality[_coconut_typevar_A_2]:  #106 (line in Coconut source)
     """
     maxQuality :: a -> Quality a
-    """  #107 (line in Coconut source)
-    return Quality(x, 1000)  #108 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return Quality(x, 1000)  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxQuality)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxQuality)  #106 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #111 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #113 (line in Coconut source)
 
-def minQuality(x: _coconut_typevar_A_3) -> Quality[_coconut_typevar_A_3]:  #111 (line in Coconut source)
+def minQuality(x: _coconut_typevar_A_3) -> Quality[_coconut_typevar_A_3]:  #113 (line in Coconut source)
     """
     minQuality :: a -> Quality a
-    """  #114 (line in Coconut source)
-    return Quality(x, 0)  #115 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    return Quality(x, 0)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minQuality)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minQuality)  #113 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #118 (line in Coconut source)
-    def _most_specific(x: Quality[T.Any], y: Quality[T.Any]) -> Quality[T.Any]:  #118 (line in Coconut source)
-        """What's said of the more specific one, and if neither is, both."""  #118 (line in Coconut source)
+if TYPE_CHECKING:  #120 (line in Coconut source)
+    def _most_specific(x: Quality[T.Any], y: Quality[T.Any]) -> Quality[T.Any]:  #120 (line in Coconut source)
+        """What's said of the more specific one, and if neither is, both."""  #120 (line in Coconut source)
 
-        if (moreSpecificThan)(x.qualityData, y.qualityData):  #121 (line in Coconut source)
-            return x  #121 (line in Coconut source)
-        if (moreSpecificThan)(y.qualityData, x.qualityData):  #122 (line in Coconut source)
-            return y  #122 (line in Coconut source)
-        return Quality(x.qualityData, x.qualityValue * y.qualityValue // 1000)  #123 (line in Coconut source)
+        if (moreSpecificThan)(x.qualityData, y.qualityData):  #123 (line in Coconut source)
+            return x  #123 (line in Coconut source)
+        if (moreSpecificThan)(y.qualityData, x.qualityData):  #124 (line in Coconut source)
+            return y  #124 (line in Coconut source)
+        return Quality(x.qualityData, x.qualityValue * y.qualityValue // 1000)  #125 (line in Coconut source)
 
 
 # Parsing:
 
 
-else:  #118 (line in Coconut source)
-    @_coconut_match_params('0 x, y', {"x": 'Quality[T.Any]', "y": 'Quality[T.Any]', "return": 'Quality[T.Any]'})  #118 (line in Coconut source)
-    def _most_specific(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #118 (line in Coconut source)
-        """What's said of the more specific one, and if neither is, both."""  #118 (line in Coconut source)
+else:  #120 (line in Coconut source)
+    @_coconut_match_params('0 x, y', {"x": 'Quality[T.Any]', "y": 'Quality[T.Any]', "return": 'Quality[T.Any]'})  #120 (line in Coconut source)
+    def _most_specific(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #120 (line in Coconut source)
+        """What's said of the more specific one, and if neither is, both."""  #120 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #118 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #118 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #120 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #120 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #118 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #118 (line in Coconut source)
-        if not _coconut_match_check_1:  #121 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #121 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #121 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #121 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #121 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_3  #121 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_4  #121 (line in Coconut source)
-                if not _coconut_match_kwargs:  #121 (line in Coconut source)
-                    _coconut_match_check_1 = True  #121 (line in Coconut source)
-            if _coconut_match_check_1:  #121 (line in Coconut source)
-                x = _coconut_match_set_name_x  #121 (line in Coconut source)
-                y = _coconut_match_set_name_y  #121 (line in Coconut source)
-                if (moreSpecificThan)(x.qualityData, y.qualityData):  #121 (line in Coconut source)
-
-                    return x  #121 (line in Coconut source)
-                else:  #121 (line in Coconut source)
-                    _coconut_match_check_1 = False  #121 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #122 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #122 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #122 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #122 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #122 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_5  #122 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_6  #122 (line in Coconut source)
-                if not _coconut_match_kwargs:  #122 (line in Coconut source)
-                    _coconut_match_check_1 = True  #122 (line in Coconut source)
-            if _coconut_match_check_1:  #122 (line in Coconut source)
-                x = _coconut_match_set_name_x  #122 (line in Coconut source)
-                y = _coconut_match_set_name_y  #122 (line in Coconut source)
-                if (moreSpecificThan)(y.qualityData, x.qualityData):  #122 (line in Coconut source)
-
-                    return y  #122 (line in Coconut source)
-                else:  #122 (line in Coconut source)
-                    _coconut_match_check_1 = False  #122 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #120 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #120 (line in Coconut source)
         if not _coconut_match_check_1:  #123 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #123 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #123 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #123 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #123 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #123 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_7  #123 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_8  #123 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #123 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #123 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_3  #123 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_4  #123 (line in Coconut source)
                 if not _coconut_match_kwargs:  #123 (line in Coconut source)
                     _coconut_match_check_1 = True  #123 (line in Coconut source)
             if _coconut_match_check_1:  #123 (line in Coconut source)
                 x = _coconut_match_set_name_x  #123 (line in Coconut source)
                 y = _coconut_match_set_name_y  #123 (line in Coconut source)
+                if (moreSpecificThan)(x.qualityData, y.qualityData):  #123 (line in Coconut source)
 
-                return Quality(x.qualityData, x.qualityValue * y.qualityValue // 1000)  #123 (line in Coconut source)
+                    return x  #123 (line in Coconut source)
+                else:  #123 (line in Coconut source)
+                    _coconut_match_check_1 = False  #123 (line in Coconut source)
 
+        if not _coconut_match_check_1:  #124 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #124 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #124 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #124 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #124 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_5  #124 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_6  #124 (line in Coconut source)
+                if not _coconut_match_kwargs:  #124 (line in Coconut source)
+                    _coconut_match_check_1 = True  #124 (line in Coconut source)
+            if _coconut_match_check_1:  #124 (line in Coconut source)
+                x = _coconut_match_set_name_x  #124 (line in Coconut source)
+                y = _coconut_match_set_name_y  #124 (line in Coconut source)
+                if (moreSpecificThan)(y.qualityData, x.qualityData):  #124 (line in Coconut source)
 
+                    return y  #124 (line in Coconut source)
+                else:  #124 (line in Coconut source)
+                    _coconut_match_check_1 = False  #124 (line in Coconut source)
 
+        if not _coconut_match_check_1:  #125 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #125 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #125 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #125 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #125 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_7  #125 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_8  #125 (line in Coconut source)
+                if not _coconut_match_kwargs:  #125 (line in Coconut source)
+                    _coconut_match_check_1 = True  #125 (line in Coconut source)
+            if _coconut_match_check_1:  #125 (line in Coconut source)
+                x = _coconut_match_set_name_x  #125 (line in Coconut source)
+                y = _coconut_match_set_name_y  #125 (line in Coconut source)
 
-
-
-        if _coconut_match_check_1 is False:  #118 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _most_specific:', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
-
-
-
-
-if TYPE_CHECKING:  #129 (line in Coconut source)
-    def _split_quality(s: bytes, extensions: bool) -> (_coconut.typing.Tuple[bytes, Maybe[bytes]]):  #129 (line in Coconut source)
-        """An item of a header, without its quality, and that (which can have more parameters after it, for some)."""  #129 (line in Coconut source)
-
-        if b";" not in s:  #132 (line in Coconut source)
-            return (s, nothing)  #132 (line in Coconut source)
-        before, _, last = s.rpartition(b";")  #134 (line in Coconut source)
-        item, param = before.strip(b" \t"), last.strip(b" \t")  #135 (line in Coconut source)
-        further = _split_quality(item, True) if extensions else (item, nothing)  #136 (line in Coconut source)
-        return (  #137 (line in Coconut source)
-            (item, Just(param[2:])) if param.startswith(b"q=")  #138 (line in Coconut source)
-            else further if further[1] != nothing or not extensions  #139 (line in Coconut source)
-            else (s, nothing))  #140 (line in Coconut source)
-
-
-else:  #129 (line in Coconut source)
-    @_coconut_match_params('0 s, extensions', {"s": 'bytes', "extensions": 'bool', "return": '(_coconut.typing.Tuple[bytes, Maybe[bytes]])'})  #129 (line in Coconut source)
-    def _split_quality(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #129 (line in Coconut source)
-        """An item of a header, without its quality, and that (which can have more parameters after it, for some)."""  #129 (line in Coconut source)
-
-        _coconut_match_check_2 = False  # type: _coconut.bool  #129 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #129 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #129 (line in Coconut source)
-        if not _coconut_match_check_2:  #132 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("s" not in _coconut_match_kwargs):  #132 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_match_args[0]  #132 (line in Coconut source)
-                if not _coconut_match_kwargs:  #132 (line in Coconut source)
-                    _coconut_match_check_2 = True  #132 (line in Coconut source)
-            if _coconut_match_check_2:  #132 (line in Coconut source)
-                s = _coconut_match_set_name_s  #132 (line in Coconut source)
-                if b";" not in s:  #132 (line in Coconut source)
-
-                    return (s, nothing)  #132 (line in Coconut source)
-                else:  #132 (line in Coconut source)
-                    _coconut_match_check_2 = False  #132 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #133 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("extensions" in _coconut_match_kwargs)):  #133 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #133 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("extensions")  #133 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_match_temp_9  #133 (line in Coconut source)
-                _coconut_match_set_name_extensions = _coconut_match_temp_10  #133 (line in Coconut source)
-                if not _coconut_match_kwargs:  #133 (line in Coconut source)
-                    _coconut_match_check_2 = True  #133 (line in Coconut source)
-            if _coconut_match_check_2:  #133 (line in Coconut source)
-                s = _coconut_match_set_name_s  #133 (line in Coconut source)
-                extensions = _coconut_match_set_name_extensions  #133 (line in Coconut source)
-
-                before, _, last = s.rpartition(b";")  #134 (line in Coconut source)
-                item, param = before.strip(b" \t"), last.strip(b" \t")  #135 (line in Coconut source)
-                further = _split_quality(item, True) if extensions else (item, nothing)  #136 (line in Coconut source)
-                return ((item, Just(param[2:])) if param.startswith(b"q=")  #138 (line in Coconut source)
-                    else further if further[1] != nothing or not extensions  #139 (line in Coconut source)
-                    else (s, nothing))  #140 (line in Coconut source)
-
-
-
-        if _coconut_match_check_2 is False:  #129 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _split_quality:', _coconut_match_args, _coconut_match_kwargs)  #129 (line in Coconut source)
+                return Quality(x.qualityData, x.qualityValue * y.qualityValue // 1000)  #125 (line in Coconut source)
 
 
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #144 (line in Coconut source)
-
-@_coconut_tco  #144 (line in Coconut source)
-def _parse_item(tp: T.Type[_coconut_typevar_A_4], s: bytes) -> Maybe[Quality[_coconut_typevar_A_4]]:  #144 (line in Coconut source)
-    _coconut_where_item_0, _coconut_where_q_0 = _split_quality(s, hasExtensionParameters(tp))  #146 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((bind))(maybe(Just(1000), _read_quality, _coconut_where_q_0), (lambda value: fmap(lambda x: Quality(x, value), parseAccept(tp, _coconut_where_item_0))))  #145 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #120 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _most_specific:', _coconut_match_args, _coconut_match_kwargs)  #120 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_item)  #144 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #149 (line in Coconut source)
 
-@_coconut_tco  #149 (line in Coconut source)
-def parseQuality(tp: T.Type[_coconut_typevar_A_5], s: _coconut.typing.Union[bytes, str]) -> Maybe[_coconut.typing.Sequence[Quality[_coconut_typevar_A_5]]]:  #149 (line in Coconut source)
+if TYPE_CHECKING:  #131 (line in Coconut source)
+    def _split_quality(s: bytes, extensions: bool) -> (_coconut.typing.Tuple[bytes, Maybe[bytes]]):  #131 (line in Coconut source)
+        """An item of a header, without its quality, and that (which can have more parameters after it, for some)."""  #131 (line in Coconut source)
+
+        if b";" not in s:  #134 (line in Coconut source)
+            return (s, nothing)  #134 (line in Coconut source)
+        before, _, last = s.rpartition(b";")  #136 (line in Coconut source)
+        item, param = before.strip(b" \t"), last.strip(b" \t")  #137 (line in Coconut source)
+        further = _split_quality(item, True) if extensions else (item, nothing)  #138 (line in Coconut source)
+        return (  #139 (line in Coconut source)
+            (item, Just(param[2:])) if param.startswith(b"q=")  #140 (line in Coconut source)
+            else further if further[1] != nothing or not extensions  #141 (line in Coconut source)
+            else (s, nothing))  #142 (line in Coconut source)
+
+
+else:  #131 (line in Coconut source)
+    @_coconut_match_params('0 s, extensions', {"s": 'bytes', "extensions": 'bool', "return": '(_coconut.typing.Tuple[bytes, Maybe[bytes]])'})  #131 (line in Coconut source)
+    def _split_quality(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #131 (line in Coconut source)
+        """An item of a header, without its quality, and that (which can have more parameters after it, for some)."""  #131 (line in Coconut source)
+
+        _coconut_match_check_2 = False  # type: _coconut.bool  #131 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #131 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #131 (line in Coconut source)
+        if not _coconut_match_check_2:  #134 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("s" not in _coconut_match_kwargs):  #134 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_match_args[0]  #134 (line in Coconut source)
+                if not _coconut_match_kwargs:  #134 (line in Coconut source)
+                    _coconut_match_check_2 = True  #134 (line in Coconut source)
+            if _coconut_match_check_2:  #134 (line in Coconut source)
+                s = _coconut_match_set_name_s  #134 (line in Coconut source)
+                if b";" not in s:  #134 (line in Coconut source)
+
+                    return (s, nothing)  #134 (line in Coconut source)
+                else:  #134 (line in Coconut source)
+                    _coconut_match_check_2 = False  #134 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #135 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("extensions" in _coconut_match_kwargs)):  #135 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #135 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("extensions")  #135 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_match_temp_9  #135 (line in Coconut source)
+                _coconut_match_set_name_extensions = _coconut_match_temp_10  #135 (line in Coconut source)
+                if not _coconut_match_kwargs:  #135 (line in Coconut source)
+                    _coconut_match_check_2 = True  #135 (line in Coconut source)
+            if _coconut_match_check_2:  #135 (line in Coconut source)
+                s = _coconut_match_set_name_s  #135 (line in Coconut source)
+                extensions = _coconut_match_set_name_extensions  #135 (line in Coconut source)
+
+                before, _, last = s.rpartition(b";")  #136 (line in Coconut source)
+                item, param = before.strip(b" \t"), last.strip(b" \t")  #137 (line in Coconut source)
+                further = _split_quality(item, True) if extensions else (item, nothing)  #138 (line in Coconut source)
+                return ((item, Just(param[2:])) if param.startswith(b"q=")  #140 (line in Coconut source)
+                    else further if further[1] != nothing or not extensions  #141 (line in Coconut source)
+                    else (s, nothing))  #142 (line in Coconut source)
+
+
+
+        if _coconut_match_check_2 is False:  #131 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _split_quality:', _coconut_match_args, _coconut_match_kwargs)  #131 (line in Coconut source)
+
+
+
+
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #146 (line in Coconut source)
+
+@_coconut_tco  #146 (line in Coconut source)
+def _parse_item(tp: T.Type[_coconut_typevar_A_4], s: bytes) -> Maybe[Quality[_coconut_typevar_A_4]]:  #146 (line in Coconut source)
+    _coconut_where_item_0, _coconut_where_q_0 = _split_quality(s, hasExtensionParameters(tp))  #148 (line in Coconut source)
+
+
+    return _coconut_tail_call_of((bind))(maybe(Just(1000), _read_quality, _coconut_where_q_0), (lambda value: fmap(lambda x: Quality(x, value), parseAccept(tp, _coconut_where_item_0))))  #147 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_item)  #146 (line in Coconut source)
+
+
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #151 (line in Coconut source)
+
+@_coconut_tco  #151 (line in Coconut source)
+def parseQuality(tp: T.Type[_coconut_typevar_A_5], s: _coconut.typing.Union[bytes, str]) -> Maybe[_coconut.typing.Sequence[Quality[_coconut_typevar_A_5]]]:  #151 (line in Coconut source)
     """
     parseQuality :: Accept a => ByteString -> Maybe [Quality a]
     -- parseQuality(MediaType, b"text/html, text/*;q=0.5")
-    """  #153 (line in Coconut source)
-    _coconut_where_items_0 = [item.strip(b" \t") for item in _to_bytes(s).split(b",") if item.strip(b" \t")]  #155 (line in Coconut source)
+    """  #155 (line in Coconut source)
+    _coconut_where_items_0 = [  #157 (line in Coconut source)
+        item.strip(b" \t") for item in _to_bytes(s).split(b",") if item.strip(b" \t")]  #158 (line in Coconut source)
 
 
 # Matching:
 
 
-    return _coconut_tail_call_of(asTypeOf)(traverse(_coconut_partial(_parse_item, tp), _coconut_where_items_0 or [b"",]), nothing)  #154 (line in Coconut source)
+    return _coconut_tail_call_of(asTypeOf)(traverse(_coconut_partial(_parse_item, tp), _coconut_where_items_0 or [b"",]), nothing)  #156 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseQuality)  #149 (line in Coconut source)
-
-
-@_coconut_tco  #161 (line in Coconut source)
-def _quality_of(option: T.Any, accepted: _coconut.typing.Sequence[Quality[T.Any]]) -> _coconut.typing.Optional[Quality[T.Any]]:  #161 (line in Coconut source)
-    """What a header says of something there is, if it says anything."""  #162 (line in Coconut source)
-    _coconut_where_fits_0 = [q for q in reversed(accepted) if (matches)(option, q.qualityData)]  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseQuality)  #151 (line in Coconut source)
 
 
-    if _coconut_where_fits_0:  #163 (line in Coconut source)
-        return _coconut_tail_call_of(_reduce)(_most_specific, _coconut_where_fits_0)  #163 (line in Coconut source)
-    return None  #163 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def _quality_of(option: T.Any, accepted: _coconut.typing.Sequence[Quality[T.Any]]) -> _coconut.typing.Optional[Quality[T.Any]]:  #165 (line in Coconut source)
+    """What a header says of something there is, if it says anything."""  #166 (line in Coconut source)
+    _coconut_where_fits_0 = [q for q in reversed(accepted) if (matches)(option, q.qualityData)]  #168 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quality_of)  #161 (line in Coconut source)
+
+    if _coconut_where_fits_0:  #167 (line in Coconut source)
+        return _coconut_tail_call_of(_reduce)(_most_specific, _coconut_where_fits_0)  #167 (line in Coconut source)
+    return None  #167 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quality_of)  #165 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #167 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #167 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #171 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #171 (line in Coconut source)
 
-@_coconut_tco  #167 (line in Coconut source)
-def mapQuality(options: _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_6, _coconut_typevar_B_0])], accepted: _coconut.typing.Sequence[Quality[_coconut_typevar_A_6]]) -> Maybe[_coconut_typevar_B_0]:  #167 (line in Coconut source)
+@_coconut_tco  #171 (line in Coconut source)
+def mapQuality(options: _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_6, _coconut_typevar_B_0])], accepted: _coconut.typing.Sequence[Quality[_coconut_typevar_A_6]]) -> Maybe[_coconut_typevar_B_0]:  #171 (line in Coconut source)
     """
     mapQuality :: Accept a => [(a, b)] -> [Quality a] -> Maybe b
-    """  #170 (line in Coconut source)
-    _coconut_where_found_0 = [  #172 (line in Coconut source)
-        (q, result) for q, result in [(_quality_of(x, accepted), result) for x, result in options] if q is not None]  #173 (line in Coconut source)
-    _coconut_where_best_0 = max(_coconut_where_found_0, key=(((lambda _coconut_obj: _coconut_obj[0].qualityValue) if TYPE_CHECKING else _coconut_forward_compose(_coconut_attritemgetter(None, (False, (0))), _coconut.operator.attrgetter("qualityValue")))), default=(Quality(None, 0), T.cast(T.Any, None)))  #175 (line in Coconut source)
+    """  #174 (line in Coconut source)
+    _coconut_where_found_0 = [  #176 (line in Coconut source)
+        (q, result)  #177 (line in Coconut source)
+        for q,  #178 (line in Coconut source)
+        result in [(_quality_of(x, accepted), result) for x, result in options]  #179 (line in Coconut source)
+        if q is not None]  #180 (line in Coconut source)
+    _coconut_where_best_0 = max(  #182 (line in Coconut source)
+        _coconut_where_found_0,  #183 (line in Coconut source)
+        key=(((lambda _coconut_obj: _coconut_obj[0].qualityValue) if TYPE_CHECKING else _coconut_forward_compose(_coconut_attritemgetter(None, (False, (0))), _coconut.operator.attrgetter("qualityValue")))),  #184 (line in Coconut source)
+        default=(Quality(None, 0), T.cast(T.Any, None)))  #185 (line in Coconut source)
 
 
-    if _coconut_where_found_0 and isAcceptable(_coconut_where_best_0[0]):  #171 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(_coconut_where_best_0[1])  #171 (line in Coconut source)
-    return nothing  #171 (line in Coconut source)
+    if _coconut_where_found_0 and isAcceptable(_coconut_where_best_0[0]):  #175 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_coconut_where_best_0[1])  #175 (line in Coconut source)
+    return nothing  #175 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapQuality)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapQuality)  #171 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #178 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #189 (line in Coconut source)
 
-@_coconut_tco  #178 (line in Coconut source)
-def matchQuality(options: _coconut.typing.Sequence[_coconut_typevar_A_7], accepted: _coconut.typing.Sequence[Quality[_coconut_typevar_A_7]]) -> Maybe[_coconut_typevar_A_7]:  #178 (line in Coconut source)
+@_coconut_tco  #189 (line in Coconut source)
+def matchQuality(options: _coconut.typing.Sequence[_coconut_typevar_A_7], accepted: _coconut.typing.Sequence[Quality[_coconut_typevar_A_7]]) -> Maybe[_coconut_typevar_A_7]:  #189 (line in Coconut source)
     """
     matchQuality :: Accept a => [a] -> [Quality a] -> Maybe a
     -- the one that's wanted the most, and the first if there are several
-    """  #182 (line in Coconut source)
-    return _coconut_tail_call_of(mapQuality)([(x, x) for x in options], accepted)  #183 (line in Coconut source)
+    """  #193 (line in Coconut source)
+    return _coconut_tail_call_of(mapQuality)([(x, x) for x in options], accepted)  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchQuality)  #178 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchQuality)  #189 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #186 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #186 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #197 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #197 (line in Coconut source)
 
-@_coconut_tco  #186 (line in Coconut source)
-def mapAccept(options: _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_8, _coconut_typevar_B_1])], accept: _coconut.typing.Union[bytes, str]) -> Maybe[_coconut_typevar_B_1]:  #186 (line in Coconut source)
+@_coconut_tco  #197 (line in Coconut source)
+def mapAccept(options: _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_8, _coconut_typevar_B_1])], accept: _coconut.typing.Union[bytes, str]) -> Maybe[_coconut_typevar_B_1]:  #197 (line in Coconut source)
     """
     mapAccept :: Accept a => [(a, b)] -> ByteString -> Maybe b
-    """  #189 (line in Coconut source)
-    if options:  #190 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(parseQuality(type(options[0][0]), accept), _coconut_partial(mapQuality, options))  #190 (line in Coconut source)
-    return nothing  #190 (line in Coconut source)
+    """  #200 (line in Coconut source)
+    if options:  #203 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(parseQuality(type(options[0][0]), accept), _coconut_partial(mapQuality, options))  #202 (line in Coconut source)
+    return nothing  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccept)  #186 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccept)  #197 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #193 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #208 (line in Coconut source)
 
-@_coconut_tco  #193 (line in Coconut source)
-def matchAccept(options: _coconut.typing.Sequence[_coconut_typevar_A_9], accept: _coconut.typing.Union[bytes, str]) -> Maybe[_coconut_typevar_A_9]:  #193 (line in Coconut source)
+@_coconut_tco  #208 (line in Coconut source)
+def matchAccept(options: _coconut.typing.Sequence[_coconut_typevar_A_9], accept: _coconut.typing.Union[bytes, str]) -> Maybe[_coconut_typevar_A_9]:  #208 (line in Coconut source)
     """
     matchAccept :: Accept a => [a] -> ByteString -> Maybe a
     -- which of these to send, for an Accept header
-    """  #197 (line in Coconut source)
-    return _coconut_tail_call_of(mapAccept)([(x, x) for x in options], accept)  #198 (line in Coconut source)
+    """  #212 (line in Coconut source)
+    return _coconut_tail_call_of(mapAccept)([(x, x) for x in options], accept)  #213 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchAccept)  #193 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchAccept)  #208 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #201 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #201 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #216 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #216 (line in Coconut source)
 
-@_coconut_tco  #201 (line in Coconut source)
-def mapContent(options: _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_10, _coconut_typevar_B_2])], content: _coconut.typing.Union[bytes, str]) -> Maybe[_coconut_typevar_B_2]:  #201 (line in Coconut source)
+@_coconut_tco  #216 (line in Coconut source)
+def mapContent(options: _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_10, _coconut_typevar_B_2])], content: _coconut.typing.Union[bytes, str]) -> Maybe[_coconut_typevar_B_2]:  #216 (line in Coconut source)
     """
     mapContent :: Accept a => [(a, b)] -> ByteString -> Maybe b
-    """  #204 (line in Coconut source)
-    if options:  #209 (line in Coconut source)
-        return _coconut_tail_call_of(maybe)(  #205 (line in Coconut source)
-            nothing,  #206 (line in Coconut source)
-            lambda sent: listToMaybe([result for x, result in options if (matches)(sent, x)]),  #207 (line in Coconut source)
-            parseAccept(type(options[0][0]), _to_bytes(content)))  #208 (line in Coconut source)
-    return nothing  #209 (line in Coconut source)
+    """  #219 (line in Coconut source)
+    if options:  #224 (line in Coconut source)
+        return _coconut_tail_call_of(maybe)(  #220 (line in Coconut source)
+            nothing,  #221 (line in Coconut source)
+            lambda sent: listToMaybe([result for x, result in options if (matches)(sent, x)]),  #222 (line in Coconut source)
+            parseAccept(type(options[0][0]), _to_bytes(content)))  #223 (line in Coconut source)
+    return nothing  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapContent)  #201 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapContent)  #216 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #212 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #227 (line in Coconut source)
 
-@_coconut_tco  #212 (line in Coconut source)
-def matchContent(options: _coconut.typing.Sequence[_coconut_typevar_A_11], content: _coconut.typing.Union[bytes, str]) -> Maybe[_coconut_typevar_A_11]:  #212 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
+def matchContent(options: _coconut.typing.Sequence[_coconut_typevar_A_11], content: _coconut.typing.Union[bytes, str]) -> Maybe[_coconut_typevar_A_11]:  #227 (line in Coconut source)
     """
     matchContent :: Accept a => [a] -> ByteString -> Maybe a
     -- which of these something is, from its Content-Type
-    """  #216 (line in Coconut source)
-    return _coconut_tail_call_of(mapContent)([(x, x) for x in options], content)  #217 (line in Coconut source)
+    """  #231 (line in Coconut source)
+    return _coconut_tail_call_of(mapContent)([(x, x) for x in options], content)  #232 (line in Coconut source)
 
 
 #: mapAcceptMedia :: [(MediaType, b)] -> ByteString -> Maybe b
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchContent)  #212 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchContent)  #227 (line in Coconut source)
 
 
-mapAcceptMedia = mapAccept  #221 (line in Coconut source)
+mapAcceptMedia = mapAccept  #236 (line in Coconut source)
 #: mapAcceptCharset :: [(Charset, b)] -> ByteString -> Maybe b
-mapAcceptCharset = mapAccept  #223 (line in Coconut source)
+mapAcceptCharset = mapAccept  #238 (line in Coconut source)
 #: mapAcceptEncoding :: [(Encoding, b)] -> ByteString -> Maybe b
-mapAcceptEncoding = mapAccept  #225 (line in Coconut source)
+mapAcceptEncoding = mapAccept  #240 (line in Coconut source)
 #: mapAcceptLanguage :: [(Language, b)] -> ByteString -> Maybe b
-mapAcceptLanguage = mapAccept  #227 (line in Coconut source)
+mapAcceptLanguage = mapAccept  #242 (line in Coconut source)
 #: mapAcceptBytes :: [(ByteString, b)] -> ByteString -> Maybe b
-mapAcceptBytes = mapAccept  #229 (line in Coconut source)
+mapAcceptBytes = mapAccept  #244 (line in Coconut source)
 #: mapContentMedia :: [(MediaType, b)] -> ByteString -> Maybe b
-mapContentMedia = mapContent  #231 (line in Coconut source)
+mapContentMedia = mapContent  #246 (line in Coconut source)
 #: mapContentCharset :: [(Charset, b)] -> ByteString -> Maybe b
-mapContentCharset = mapContent  #233 (line in Coconut source)
+mapContentCharset = mapContent  #248 (line in Coconut source)
 #: mapContentEncoding :: [(Encoding, b)] -> ByteString -> Maybe b
-mapContentEncoding = mapContent  #235 (line in Coconut source)
+mapContentEncoding = mapContent  #250 (line in Coconut source)
 #: mapContentLanguage :: [(Language, b)] -> ByteString -> Maybe b
-mapContentLanguage = mapContent  #237 (line in Coconut source)
+mapContentLanguage = mapContent  #252 (line in Coconut source)
 
 
-__all__ = [  #240 (line in Coconut source)
-    "Accept",  #241 (line in Coconut source)
-    "hasExtensionParameters",  #242 (line in Coconut source)
-    "matches",  #243 (line in Coconut source)
-    "moreSpecificThan",  #244 (line in Coconut source)
-    "parseAccept",  #245 (line in Coconut source)
-    "Charset",  #246 (line in Coconut source)
-    "charset",  #247 (line in Coconut source)
-    "Encoding",  #248 (line in Coconut source)
-    "encoding",  #249 (line in Coconut source)
-    "Language",  #250 (line in Coconut source)
-    "language",  #251 (line in Coconut source)
-    "toParts",  #252 (line in Coconut source)
-    "MediaType",  #253 (line in Coconut source)
-    "Parameters",  #254 (line in Coconut source)
-    "addParameter",  #255 (line in Coconut source)
-    "getParameter",  #256 (line in Coconut source)
-    "hasParameter",  #257 (line in Coconut source)
-    "mediaType",  #258 (line in Coconut source)
-    "mkMediaType",  #259 (line in Coconut source)
-    "RenderHeader",  #260 (line in Coconut source)
-    "renderHeader",  #261 (line in Coconut source)
-    "Quality",  #262 (line in Coconut source)
-    "quality",  #263 (line in Coconut source)
-    "qualityOrder",  #264 (line in Coconut source)
-    "isAcceptable",  #265 (line in Coconut source)
-    "maxQuality",  #266 (line in Coconut source)
-    "minQuality",  #267 (line in Coconut source)
-    "parseQuality",  #268 (line in Coconut source)
-    "mapQuality",  #269 (line in Coconut source)
-    "matchQuality",  #270 (line in Coconut source)
-    "mapAccept",  #271 (line in Coconut source)
-    "matchAccept",  #272 (line in Coconut source)
-    "mapContent",  #273 (line in Coconut source)
-    "matchContent",  #274 (line in Coconut source)
-    "mapAcceptMedia",  #275 (line in Coconut source)
-    "mapAcceptCharset",  #276 (line in Coconut source)
-    "mapAcceptEncoding",  #277 (line in Coconut source)
-    "mapAcceptLanguage",  #278 (line in Coconut source)
-    "mapAcceptBytes",  #279 (line in Coconut source)
-    "mapContentMedia",  #280 (line in Coconut source)
-    "mapContentCharset",  #281 (line in Coconut source)
-    "mapContentEncoding",  #282 (line in Coconut source)
-    "mapContentLanguage"]  #283 (line in Coconut source)
+__all__ = [  #255 (line in Coconut source)
+    "Accept",  #256 (line in Coconut source)
+    "hasExtensionParameters",  #257 (line in Coconut source)
+    "matches",  #258 (line in Coconut source)
+    "moreSpecificThan",  #259 (line in Coconut source)
+    "parseAccept",  #260 (line in Coconut source)
+    "Charset",  #261 (line in Coconut source)
+    "charset",  #262 (line in Coconut source)
+    "Encoding",  #263 (line in Coconut source)
+    "encoding",  #264 (line in Coconut source)
+    "Language",  #265 (line in Coconut source)
+    "language",  #266 (line in Coconut source)
+    "toParts",  #267 (line in Coconut source)
+    "MediaType",  #268 (line in Coconut source)
+    "Parameters",  #269 (line in Coconut source)
+    "addParameter",  #270 (line in Coconut source)
+    "getParameter",  #271 (line in Coconut source)
+    "hasParameter",  #272 (line in Coconut source)
+    "mediaType",  #273 (line in Coconut source)
+    "mkMediaType",  #274 (line in Coconut source)
+    "RenderHeader",  #275 (line in Coconut source)
+    "renderHeader",  #276 (line in Coconut source)
+    "Quality",  #277 (line in Coconut source)
+    "quality",  #278 (line in Coconut source)
+    "qualityOrder",  #279 (line in Coconut source)
+    "isAcceptable",  #280 (line in Coconut source)
+    "maxQuality",  #281 (line in Coconut source)
+    "minQuality",  #282 (line in Coconut source)
+    "parseQuality",  #283 (line in Coconut source)
+    "mapQuality",  #284 (line in Coconut source)
+    "matchQuality",  #285 (line in Coconut source)
+    "mapAccept",  #286 (line in Coconut source)
+    "matchAccept",  #287 (line in Coconut source)
+    "mapContent",  #288 (line in Coconut source)
+    "matchContent",  #289 (line in Coconut source)
+    "mapAcceptMedia",  #290 (line in Coconut source)
+    "mapAcceptCharset",  #291 (line in Coconut source)
+    "mapAcceptEncoding",  #292 (line in Coconut source)
+    "mapAcceptLanguage",  #293 (line in Coconut source)
+    "mapAcceptBytes",  #294 (line in Coconut source)
+    "mapContentMedia",  #295 (line in Coconut source)
+    "mapContentCharset",  #296 (line in Coconut source)
+    "mapContentEncoding",  #297 (line in Coconut source)
+    "mapContentLanguage"]  #298 (line in Coconut source)

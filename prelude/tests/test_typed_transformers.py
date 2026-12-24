@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2d8d29dc
+# __coconut_hash__ = 0x17793eba
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_typed_transformers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -113,216 +113,224 @@ from prelude.Control.Monad.Trans.Except import except_  #11 (line in Coconut sou
 from prelude.Control.Monad.Trans.Except import runExcept  #11 (line in Coconut source)
 from prelude.Control.Monad.Trans.Except import runExceptT  #11 (line in Coconut source)
 from prelude.Control.Monad.Trans.Except import throwE  #11 (line in Coconut source)
-from prelude.Control.Monad.Trans.Maybe import MaybeT  #12 (line in Coconut source)
-from prelude.Control.Monad.Trans.Maybe import hoistMaybe  #12 (line in Coconut source)
-from prelude.Control.Monad.Trans.Maybe import runMaybeT  #12 (line in Coconut source)
-from prelude.Control.Monad.Trans.Reader import ReaderT  #13 (line in Coconut source)
-from prelude.Control.Monad.Trans.Reader import asks  #13 (line in Coconut source)
-from prelude.Control.Monad.Trans.Reader import runReaderT  #13 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import RWS  #14 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import runRWS  #14 (line in Coconut source)
-from prelude.Control.Monad.Trans.State import StateT  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.State import evalStateT  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.State import gets  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.State import modify  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.State import put  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.State import runStateT  #15 (line in Coconut source)
-from prelude.Control.Monad.Trans.Writer import WriterT  #16 (line in Coconut source)
-from prelude.Control.Monad.Trans.Writer import runWriterT  #16 (line in Coconut source)
-from prelude.Control.Monad.Trans.Writer import tell  #16 (line in Coconut source)
-import prelude.Control.Monad.Trans.RWS as R  #17 (line in Coconut source)
+from prelude.Control.Monad.Trans.Maybe import MaybeT  #19 (line in Coconut source)
+from prelude.Control.Monad.Trans.Maybe import hoistMaybe  #19 (line in Coconut source)
+from prelude.Control.Monad.Trans.Maybe import runMaybeT  #19 (line in Coconut source)
+from prelude.Control.Monad.Trans.Reader import ReaderT  #20 (line in Coconut source)
+from prelude.Control.Monad.Trans.Reader import asks  #20 (line in Coconut source)
+from prelude.Control.Monad.Trans.Reader import runReaderT  #20 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import RWS  #21 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import runRWS  #21 (line in Coconut source)
+from prelude.Control.Monad.Trans.State import StateT  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.State import evalStateT  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.State import gets  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.State import modify  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.State import put  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.State import runStateT  #22 (line in Coconut source)
+from prelude.Control.Monad.Trans.Writer import WriterT  #30 (line in Coconut source)
+from prelude.Control.Monad.Trans.Writer import runWriterT  #30 (line in Coconut source)
+from prelude.Control.Monad.Trans.Writer import tell  #30 (line in Coconut source)
+import prelude.Control.Monad.Trans.RWS as R  #31 (line in Coconut source)
 
 
-def _is_int(x: int) -> int:  #20 (line in Coconut source)
-    return x  #20 (line in Coconut source)
+def _is_int(x: int) -> int:  #34 (line in Coconut source)
+    return x  #34 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_int)  #20 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_int)  #34 (line in Coconut source)
 
 
-def _is_str(s: str) -> str:  #23 (line in Coconut source)
-    return s  #23 (line in Coconut source)
+def _is_str(s: str) -> str:  #37 (line in Coconut source)
+    return s  #37 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_str)  #23 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_str)  #37 (line in Coconut source)
 
 
-@do  #26 (line in Coconut source)
-async def tick() -> StateT[int, IO, str]:  #27 (line in Coconut source)
-    def _coconut_lambda_0(n: int):  #28 (line in Coconut source)
-        return n + 1  #28 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  #28 (line in Coconut source)
-
-
-
-    n = await gets(_coconut_lambda_0)  #28 (line in Coconut source)
-    await put(_is_int(n))  #29 (line in Coconut source)
-    await liftIO(IO(lambda: None))  #30 (line in Coconut source)
-    return pure(str(n))  #31 (line in Coconut source)
+@do  #40 (line in Coconut source)
+async def tick() -> StateT[int, IO, str]:  #41 (line in Coconut source)
+    def _coconut_lambda_0(n: int):  #42 (line in Coconut source)
+        return n + 1  #42 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  #42 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tick)  #26 (line in Coconut source)
-
-
-@do  #34 (line in Coconut source)
-async def ticks() -> StateT[int, IO, int]:  #35 (line in Coconut source)
-    first = await tick()  #36 (line in Coconut source)
-    second = await tick()  #37 (line in Coconut source)
-    def _coconut_lambda_1(n: int):  #38 (line in Coconut source)
-        return n * 2  #38 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"int": lambda: int})  #38 (line in Coconut source)
+    n = await gets(_coconut_lambda_0)  #42 (line in Coconut source)
+    await put(_is_int(n))  #43 (line in Coconut source)
+    await liftIO(IO(lambda: None))  #44 (line in Coconut source)
+    return pure(str(n))  #45 (line in Coconut source)
 
 
 
-    await modify(_coconut_lambda_1)  #38 (line in Coconut source)
-    return pure(len(_is_str(first) + _is_str(second)))  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tick)  #40 (line in Coconut source)
+
+
+@do  #48 (line in Coconut source)
+async def ticks() -> StateT[int, IO, int]:  #49 (line in Coconut source)
+    first = await tick()  #50 (line in Coconut source)
+    second = await tick()  #51 (line in Coconut source)
+    def _coconut_lambda_1(n: int):  #52 (line in Coconut source)
+        return n * 2  #52 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"int": lambda: int})  #52 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ticks)  #34 (line in Coconut source)
-
-
-def test_state() -> None:  #42 (line in Coconut source)
-    assert unIO(runStateT(ticks(), 8)) == (3, 20)  #43 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_state)  #42 (line in Coconut source)
-
-
-@do  #46 (line in Coconut source)
-async def port() -> ReaderT[T.Dict[str, str], Maybe, int]:  #47 (line in Coconut source)
-    @_coconut_tco  #48 (line in Coconut source)
-    def _coconut_lambda_2(env: T.Dict[str, str]):  #48 (line in Coconut source)
-        return _coconut_tail_call_of(env.get)("port", "")  #48 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"T": lambda: T, "str": lambda: str})  #48 (line in Coconut source)
+    await modify(_coconut_lambda_1)  #52 (line in Coconut source)
+    return pure(len(_is_str(first) + _is_str(second)))  #53 (line in Coconut source)
 
 
 
-    text = await asks(_coconut_lambda_2)  #48 (line in Coconut source)
-    n = await lift(Just(int(text)) if text.isdigit() else nothing)  #49 (line in Coconut source)
-    return pure(_is_int(n))  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ticks)  #48 (line in Coconut source)
+
+
+def test_state() -> None:  #56 (line in Coconut source)
+    assert unIO(runStateT(ticks(), 8)) == (3, 20)  #57 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_state)  #56 (line in Coconut source)
+
+
+@do  #60 (line in Coconut source)
+async def port() -> ReaderT[T.Dict[str, str], Maybe, int]:  #61 (line in Coconut source)
+    @_coconut_tco  #62 (line in Coconut source)
+    def _coconut_lambda_2(env: T.Dict[str, str]):  #62 (line in Coconut source)
+        return _coconut_tail_call_of(env.get)("port", "")  #62 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"T": lambda: T, "str": lambda: str})  #62 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(port)  #46 (line in Coconut source)
-
-
-def test_reader() -> None:  #53 (line in Coconut source)
-    assert runReaderT(port(), {"port": "80"}) == Just(80) and runReaderT(port(), {}) == nothing  #54 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reader)  #53 (line in Coconut source)
-
-
-@do  #57 (line in Coconut source)
-async def halves(n: int) -> WriterT[str, Maybe, int]:  #58 (line in Coconut source)
-    await tell(f"{n} ")  #59 (line in Coconut source)
-    if n % 2:  #60 (line in Coconut source)
-        return pure(n)  #61 (line in Coconut source)
-    rest = await halves(n // 2)  #62 (line in Coconut source)
-    return pure(_is_int(rest))  #63 (line in Coconut source)
+    text = await asks(_coconut_lambda_2)  #62 (line in Coconut source)
+    n = await lift(Just(int(text)) if text.isdigit() else nothing)  #63 (line in Coconut source)
+    return pure(_is_int(n))  #64 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(halves)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(port)  #60 (line in Coconut source)
 
 
-@do  #66 (line in Coconut source)
-async def positive(n: int) -> Except[str, int]:  #67 (line in Coconut source)
-    checked = await except_(Right(n) if n else Left("zero"))  #68 (line in Coconut source)
-    if checked < 0:  #69 (line in Coconut source)
-        return throwE("negative")  #70 (line in Coconut source)
-    return pure(_is_int(checked))  #71 (line in Coconut source)
+def test_reader() -> None:  #67 (line in Coconut source)
+    assert (  #68 (line in Coconut source)
+        runReaderT(port(), {"port": "80"}) == Just(80)  #69 (line in Coconut source)
+        and runReaderT(port(), {}) == nothing)  #70 (line in Coconut source)
 
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(positive)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reader)  #67 (line in Coconut source)
 
 
 @do  #74 (line in Coconut source)
-async def first_word(s: str) -> MaybeT[IO, str]:  #75 (line in Coconut source)
-    word = await hoistMaybe(Just(s.split()[0]) if s.split() else nothing)  #76 (line in Coconut source)
-    return pure(_is_str(word).upper())  #77 (line in Coconut source)
+async def halves(n: int) -> WriterT[str, Maybe, int]:  #75 (line in Coconut source)
+    await tell(f"{n} ")  #76 (line in Coconut source)
+    if n % 2:  #77 (line in Coconut source)
+        return pure(n)  #78 (line in Coconut source)
+    rest = await halves(n // 2)  #79 (line in Coconut source)
+    return pure(_is_int(rest))  #80 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(first_word)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(halves)  #74 (line in Coconut source)
 
 
-def test_writer_except_maybe() -> None:  #80 (line in Coconut source)
-    assert maybe(None, ident, runWriterT(halves(12))) == (3, "12 6 3 ")  #81 (line in Coconut source)
-    assert [runExcept(positive(n)) for n in (0, -1, 2)] == [Left("zero"), Left("negative"), Right(2)]  #82 (line in Coconut source)
-    assert [unIO(runMaybeT(first_word(s))) for s in ("", "ab c")] == [nothing, Just("AB")]  #83 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_writer_except_maybe)  #80 (line in Coconut source)
-
-
-@do  #86 (line in Coconut source)
-async def counted(word: str) -> RWS[int, T.List[str], int, bool]:  #87 (line in Coconut source)
-    def _coconut_lambda_3(limit: int):  #88 (line in Coconut source)
-        return limit  #88 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"int": lambda: int})  #88 (line in Coconut source)
+@do  #83 (line in Coconut source)
+async def positive(n: int) -> Except[str, int]:  #84 (line in Coconut source)
+    checked = await except_(Right(n) if n else Left("zero"))  #85 (line in Coconut source)
+    if checked < 0:  #86 (line in Coconut source)
+        return throwE("negative")  #87 (line in Coconut source)
+    return pure(_is_int(checked))  #88 (line in Coconut source)
 
 
 
-    limit = await R.asks(_coconut_lambda_3)  #88 (line in Coconut source)
-    await R.tell([word,])  #89 (line in Coconut source)
-    def _coconut_lambda_4(n: int):  #90 (line in Coconut source)
-        return n + len(word)  #90 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, lambda: {"int": lambda: int})  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(positive)  #83 (line in Coconut source)
+
+
+@do  #91 (line in Coconut source)
+async def first_word(s: str) -> MaybeT[IO, str]:  #92 (line in Coconut source)
+    word = await hoistMaybe(Just(s.split()[0]) if s.split() else nothing)  #93 (line in Coconut source)
+    return pure(_is_str(word).upper())  #94 (line in Coconut source)
 
 
 
-    await R.modify(_coconut_lambda_4)  #90 (line in Coconut source)
-    def _coconut_lambda_5(n: int):  #91 (line in Coconut source)
-        return n  #91 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, lambda: {"int": lambda: int})  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(first_word)  #91 (line in Coconut source)
+
+
+def test_writer_except_maybe() -> None:  #97 (line in Coconut source)
+    assert maybe(None, ident, runWriterT(halves(12))) == (3, "12 6 3 ")  #98 (line in Coconut source)
+    assert [runExcept(positive(n)) for n in (0, -1, 2)] == [  #99 (line in Coconut source)
+        Left("zero"), Left("negative"), Right(2)]  #100 (line in Coconut source)
+    assert [unIO(runMaybeT(first_word(s))) for s in ("", "ab c")] == [  #102 (line in Coconut source)
+        nothing, Just("AB")]  #103 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_writer_except_maybe)  #97 (line in Coconut source)
+
+
+@do  #107 (line in Coconut source)
+async def counted(word: str) -> RWS[int, T.List[str], int, bool]:  #108 (line in Coconut source)
+    def _coconut_lambda_3(limit: int):  #109 (line in Coconut source)
+        return limit  #109 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"int": lambda: int})  #109 (line in Coconut source)
 
 
 
-    total = await R.gets(_coconut_lambda_5)  #91 (line in Coconut source)
-    return pure(total < _is_int(limit))  #92 (line in Coconut source)
+    limit = await R.asks(_coconut_lambda_3)  #109 (line in Coconut source)
+    await R.tell([word,])  #110 (line in Coconut source)
+    def _coconut_lambda_4(n: int):  #111 (line in Coconut source)
+        return n + len(word)  #111 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, lambda: {"int": lambda: int})  #111 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(counted)  #86 (line in Coconut source)
-
-
-@do  #95 (line in Coconut source)
-async def both() -> Cont[T.Any, int]:  #96 (line in Coconut source)
-    x: int = await pure(1)  #97 (line in Coconut source)
-    return pure(x + 1)  #98 (line in Coconut source)
+    await R.modify(_coconut_lambda_4)  #111 (line in Coconut source)
+    def _coconut_lambda_5(n: int):  #112 (line in Coconut source)
+        return n  #112 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, lambda: {"int": lambda: int})  #112 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(both)  #95 (line in Coconut source)
-
-
-def test_rws_cont() -> None:  #101 (line in Coconut source)
-    assert runRWS(counted("abc"), 5, 1) == (True, 4, ["abc",]) and evalCont(both()) == 2  #102 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_rws_cont)  #101 (line in Coconut source)
-
-
-@do  #105 (line in Coconut source)
-async def safe_div(x: int, y: int) -> StateT[int, Either[str, T.Any], int]:  #106 (line in Coconut source)
-    if y == 0:  #107 (line in Coconut source)
-        return throwError("division by zero")  #108 (line in Coconut source)
-    return pure(x // y)  #109 (line in Coconut source)
+    total = await R.gets(_coconut_lambda_5)  #112 (line in Coconut source)
+    return pure(total < _is_int(limit))  #113 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(safe_div)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(counted)  #107 (line in Coconut source)
 
 
-def test_eliminating_placeholders() -> None:  #112 (line in Coconut source)
+@do  #116 (line in Coconut source)
+async def both() -> Cont[T.Any, int]:  #117 (line in Coconut source)
+    x: int = await pure(1)  #118 (line in Coconut source)
+    return pure(x + 1)  #119 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(both)  #116 (line in Coconut source)
+
+
+def test_rws_cont() -> None:  #122 (line in Coconut source)
+    assert runRWS(counted("abc"), 5, 1) == (True, 4, ["abc",]) and evalCont(both()) == 2  #123 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_rws_cont)  #122 (line in Coconut source)
+
+
+@do  #126 (line in Coconut source)
+async def safe_div(x: int, y: int) -> StateT[int, Either[str, T.Any], int]:  #127 (line in Coconut source)
+    if y == 0:  #128 (line in Coconut source)
+        return throwError("division by zero")  #129 (line in Coconut source)
+    return pure(x // y)  #130 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(safe_div)  #126 (line in Coconut source)
+
+
+def test_eliminating_placeholders() -> None:  #133 (line in Coconut source)
 # an inner monad that nothing has decided is still one of these
-    results = [either(ident, str, evalStateT(safe_div(7, y), 0)) for y in (2, 0)]  #114 (line in Coconut source)
-    assert results == ["3", "division by zero"]  #115 (line in Coconut source)
-    assert maybe(0, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), pure(1)) == 2 and maybe(0, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (evalStateT)(lift(Just(1)), 0)) == 2  #116 (line in Coconut source)
-    assert either(len, ident, pure(5)) == 5 and unIO(runExceptT(ExceptT(IO(lambda: Left("e"))))) == Left("e")  #117 (line in Coconut source)
+    results = [either(ident, str, evalStateT(safe_div(7, y), 0)) for y in (2, 0)]  #135 (line in Coconut source)
+    assert results == ["3", "division by zero"]  #136 (line in Coconut source)
+    assert (  #137 (line in Coconut source)
+        maybe(0, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), pure(1)) == 2  #138 (line in Coconut source)
+        and maybe(0, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (evalStateT)(lift(Just(1)), 0)) == 2)  #139 (line in Coconut source)
+    assert (  #141 (line in Coconut source)
+        either(len, ident, pure(5)) == 5  #142 (line in Coconut source)
+        and unIO(runExceptT(ExceptT(IO(lambda: Left("e"))))) == Left("e"))  #143 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_eliminating_placeholders)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_eliminating_placeholders)  #133 (line in Coconut source)

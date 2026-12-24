@@ -92,21 +92,30 @@ data ApacheSettings(
 defaultApacheSettings: ApacheSettings = ApacheSettings()
 
 
-def setApacheIPAddrSource(source: IPAddrSource, settings: ApacheSettings) -> ApacheSettings =
+def setApacheIPAddrSource(
+    source: IPAddrSource,
+    settings: ApacheSettings,
+) -> ApacheSettings =
     """
     setApacheIPAddrSource :: IPAddrSource -> ApacheSettings -> ApacheSettings
     """
     settings._replace(apacheIPAddrSource=source)
 
 
-def setApacheRequestFilter(pred: (Request, Response) -> bool, settings: ApacheSettings) -> ApacheSettings =
+def setApacheRequestFilter(
+    pred: (Request, Response) -> bool,
+    settings: ApacheSettings,
+) -> ApacheSettings =
     """
     setApacheRequestFilter :: (Request -> Response -> Bool) -> ApacheSettings -> ApacheSettings
     """
     settings._replace(apacheRequestFilter=pred)
 
 
-def setApacheUserGetter(getter: Request -> Maybe[bytes], settings: ApacheSettings) -> ApacheSettings =
+def setApacheUserGetter(
+    getter: Request -> Maybe[bytes],
+    settings: ApacheSettings,
+) -> ApacheSettings =
     """
     setApacheUserGetter :: (Request -> Maybe ByteString) -> ApacheSettings -> ApacheSettings
     """
@@ -138,7 +147,9 @@ type OutputFormatter = (str, Request, Status, Maybe[int]) -> str
 #: --  ZonedDate -> Request -> Status -> Maybe Integer -> NominalDiffTime -> [ByteString] -> Builder -> LogStr
 #: -- given how long it took, the request's body, and the response's (unless it's
 #: --  from a file) too
-type OutputFormatterWithDetails = (str, Request, Status, Maybe[int], NominalDiffTime, bytes, bytes) -> str
+type OutputFormatterWithDetails = (
+    (str, Request, Status, Maybe[int], NominalDiffTime, bytes, bytes) -> str
+)
 #: type OutputFormatterWithDetailsAndHeaders =
 #: --  ZonedDate -> Request -> Status -> Maybe Integer -> NominalDiffTime -> [ByteString] -> Builder -> [Header] -> LogStr
 #: -- given the response's headers too
@@ -161,7 +172,9 @@ union OutputFormat:
     data DetailedWithSettings(settings: DetailedSettings)
     data CustomOutputFormat(formatter: OutputFormatter)
     data CustomOutputFormatWithDetails(formatter: OutputFormatterWithDetails)
-    data CustomOutputFormatWithDetailsAndHeaders(formatter: OutputFormatterWithDetailsAndHeaders)
+    data CustomOutputFormatWithDetailsAndHeaders(
+        formatter: OutputFormatterWithDetailsAndHeaders,
+    )
 
 
 #: type Callback = LogStr -> IO ()
@@ -209,7 +222,9 @@ def mkRequestLogger(settings: RequestLoggerSettings) -> IO[Middleware] =
     """
     mkRequestLogger :: RequestLoggerSettings -> IO Middleware
     """
-    IO.__pure__(_logger(settings.outputFormat, _writer(settings.destination, settings.autoFlush)))
+    IO.__pure__(
+        _logger(settings.outputFormat, _writer(settings.destination, settings.autoFlush))
+    )
 
 
 type _Write = str -> IO[T.Any]
@@ -217,21 +232,38 @@ type _Write = str -> IO[T.Any]
 
 case def _logger:
     type(\format: OutputFormat, write: _Write) -> Middleware
-    case(Apache(source), write) = _simple(_apache_line$(ApacheSettings(source)), const(True), write)
-    case(ApacheWithSettings(settings), write) = _simple(_apache_line$(settings), settings.apacheRequestFilter, write)
-    case(Detailed(colors), write) = app => _detailed$(DetailedSettings(colors), write, app)
+    case(Apache(source), write) = _simple(
+        _apache_line$(ApacheSettings(source)), const(True), write
+    )
+    case(ApacheWithSettings(settings), write) = _simple(
+        _apache_line$(settings), settings.apacheRequestFilter, write
+    )
+    case(Detailed(colors), write) = app => _detailed$(
+        DetailedSettings(colors), write, app
+    )
     case(DetailedWithSettings(settings), write) = app => _detailed$(settings, write, app)
     case(CustomOutputFormat(formatter), write) = _simple(formatter, const(True), write)
     case(CustomOutputFormatWithDetails(formatter), write) = app => _with_details$(
         (*args) => formatter(*args[:-1]), write, app
     )
-    case(CustomOutputFormatWithDetailsAndHeaders(formatter), write) = app => _with_details$(formatter, write, app)
+    case(
+        CustomOutputFormatWithDetailsAndHeaders(formatter),
+        write,
+    ) = app => _with_details$(formatter, write, app)
 
 
-def _simple(formatter: OutputFormatter, pred: (Request, Response) -> bool, write: _Write) -> Middleware =
+def _simple(
+    formatter: OutputFormatter,
+    pred: (Request, Response) -> bool,
+    write: _Write,
+) -> Middleware =
     app => (req, respond) => app(req, res => (
         (
-            write(formatter(_now(), req, responseStatus(res), contentLength(responseHeaders(res))))
+            write(
+                formatter(
+                    _now(), req, responseStatus(res), contentLength(responseHeaders(res))
+                )
+            )
             if pred(req, res)
             else IO.__pure__(())
         )
@@ -266,7 +298,13 @@ _ADDRESS_HEADERS = (mk(b"X-Real-IP"), mk(b"X-Forwarded-For"))
 def _text(s: bytes) -> str = s.decode("utf-8", "replace")
 
 
-def _apache_line(settings: ApacheSettings, now: str, req: Request, status: Status, size: Maybe[int]) -> str:
+def _apache_line(
+    settings: ApacheSettings,
+    now: str,
+    req: Request,
+    status: Status,
+    size: Maybe[int],
+) -> str:
     ip = _address(settings.apacheIPAddrSource, req)
     user = maybe("-", _text, settings.apacheUserGetter(req))
     first = f"{_text(req.requestMethod)} {_text(req.rawPathInfo)} {req.httpVersion}"
@@ -285,11 +323,17 @@ type _Respond = Response -> IO[ResponseReceived]
 
 
 def _since(started: int) -> NominalDiffTime =
-    secondsToNominalDiffTime(_fractions.Fraction((_time.perf_counter_ns() - started) // 1000, 10**6))
+    secondsToNominalDiffTime(
+        _fractions.Fraction((_time.perf_counter_ns() - started) // 1000, 10**6)
+    )
 
 
 def _with_details(
-    formatter: OutputFormatterWithDetailsAndHeaders, write: _Write, app: Application, req: Request, respond: _Respond
+    formatter: OutputFormatterWithDetailsAndHeaders,
+    write: _Write,
+    app: Application,
+    req: Request,
+    respond: _Respond,
 ) -> IO[ResponseReceived] =
     consumeRequestBodyStrict(req) `bind` (body => IO(_time.perf_counter_ns) `bind` (started => (
         app(_body_again(req, body), res => newIORef(b"") `bind` (sent => (
@@ -315,22 +359,33 @@ case def _recorded:
     case(sent, ResponseBuilder(status, headers, builder)) =
         _recorded(sent, ResponseStream(status, headers, (write, _) => write(builder)))
     case(sent, ResponseStream(status, headers, body)) = ResponseStream(status, headers, (write, flush) => body(
-        piece => modifyIORef(sent, (. + _as_bytes(piece))) `bind` ((_) => write(piece)), flush
+        piece => modifyIORef(sent, (. + _as_bytes(piece))) `bind` ((_) => write(piece)),
+        flush,
     ))
     case(_, res) = res
 
 
-def _as_bytes(piece: Builder | bytes) -> bytes = piece if piece `isinstance` bytes else toLazyByteString(piece)
+def _as_bytes(piece: Builder | bytes) -> bytes = (
+    piece if piece `isinstance` bytes else toLazyByteString(piece)
+)
 
 
 # For while something's being written:
 
 
 def _in_color(settings: DetailedSettings, color: Color, text: str) -> str =
-    setSGRCode([SetColor(Foreground(), Dull(), color)]) + text + setSGRCode([Reset()]) if settings.useColors else text
+    (
+        setSGRCode([SetColor(Foreground(), Dull(), color)])
+        + text
+        + setSGRCode([Reset()])
+        if settings.useColors
+        else text
+    )
 
 
-_METHOD_COLORS = {b"GET": Cyan(), b"HEAD": Cyan(), b"PUT": Green(), b"POST": Yellow(), b"DELETE": Red()}
+_METHOD_COLORS = {
+    b"GET": Cyan(), b"HEAD": Cyan(), b"PUT": Green(), b"POST": Yellow(), b"DELETE": Red()
+}
 
 _STATUS_COLORS = {2: Green(), 3: Yellow(), 4: Red(), 5: Magenta()}
 
@@ -351,7 +406,11 @@ def _form_fields(req: Request, body: bytes) -> IO[Param[]] =
 
 
 def _detailed(
-    settings: DetailedSettings, write: _Write, app: Application, req: Request, respond: _Respond
+    settings: DetailedSettings,
+    write: _Write,
+    app: Application,
+    req: Request,
+    respond: _Respond,
 ) -> IO[ResponseReceived] =
     (consumeRequestBodyStrict(req) if _is_short(req) else IO.__pure__(b"")) `bind` (body => (
         _form_fields(req, body) `bind` (fields => _log_request(
@@ -365,7 +424,12 @@ def _detailed(
     ))
 
 
-def _described(settings: DetailedSettings, req: Request, body: bytes, fields: Param[]) -> str:
+def _described(
+    settings: DetailedSettings,
+    req: Request,
+    body: bytes,
+    fields: Param[],
+) -> str:
     """The lines about a request."""
     title = text => _in_color(settings, White(), text)
     modify = maybe(Just, ident, settings.mModifyParams)
@@ -375,16 +439,27 @@ def _described(settings: DetailedSettings, req: Request, body: bytes, fields: Pa
     # (if some fields are to be left out, the body would have them)
     has_body = body and settings.mModifyParams `isinstance` Nothing and body.isascii()
     return "".join([
-        _in_color(settings, _METHOD_COLORS.get(req.requestMethod, Magenta()), _text(req.requestMethod)),
+        _in_color(
+            settings,
+            _METHOD_COLORS.get(req.requestMethod, Magenta()),
+            _text(req.requestMethod),
+        ),
         f" {_text(req.rawPathInfo)}\n",
         title("  Params: ") + show(shown) + "\n" if shown else "",
         title("  Request Body: ") + _text(body) + "\n" if has_body else "",
-        title("  Accept: ") + maybe("", _text, lookup(hAccept, req.requestHeaders)) + "\n",
+        title("  Accept: ") + maybe(
+            "", _text, lookup(hAccept, req.requestHeaders)
+        ) + "\n",
     ])
 
 
 def _log_request(
-    settings: DetailedSettings, write: _Write, app: Application, req: Request, respond: _Respond, described: str
+    settings: DetailedSettings,
+    write: _Write,
+    app: Application,
+    req: Request,
+    respond: _Respond,
+    described: str,
 ) -> IO[ResponseReceived]:
     started = _time.perf_counter_ns()
     is_wanted = maybe(const(True), ident, settings.mFilterRequests)
@@ -392,19 +467,28 @@ def _log_request(
     def answered(res: Response) -> IO[ResponseReceived]:
         status = responseStatus(res)
         color = _STATUS_COLORS.get(status.statusCode // 100, Blue())
-        text = _in_color(settings, color, f"{status.statusCode} {_text(status.statusMessage)}")
+        text = _in_color(
+            settings, color, f"{status.statusCode} {_text(status.statusMessage)}"
+        )
         about = "" if res `isinstance` ResponseRaw else (
-            _in_color(settings, White(), "  Status: ") + f"{text} {show(_since(started))}\n"
+            _in_color(settings, White(), "  Status: ")
+            + f"{text} {show(_since(started))}\n"
         )
         logged = write(described + about) if is_wanted(req, res) else IO.__pure__(())
         return logged `bind` ((_) => respond(res))
 
-    before = write("PRELOGGING REQUEST: " + described) if settings.mPrelogRequests else IO.__pure__(())
+    before = (
+        write("PRELOGGING REQUEST: " + described)
+        if settings.mPrelogRequests
+        else IO.__pure__(())
+    )
     return before `bind` ((_) => app(req, answered))
 
 
 #: logStdout :: Middleware
-logStdout: Middleware = unIO(mkRequestLogger(RequestLoggerSettings(outputFormat=Apache(FromSocket()))))
+logStdout: Middleware = unIO(
+    mkRequestLogger(RequestLoggerSettings(outputFormat=Apache(FromSocket())))
+)
 
 #: logStdoutDev :: Middleware
 logStdoutDev: Middleware = unIO(mkRequestLogger(defaultRequestLoggerSettings))

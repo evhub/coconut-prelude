@@ -48,7 +48,11 @@ from prelude.Network.Socket import (
 from prelude.Network.Socket.ByteString import recvFromWith
 
 
-def runUDPClient[A](host: HostName, port: ServiceName, client: (Socket, SockAddr) -> IO[A]) -> IO[A] =
+def runUDPClient[A](
+    host: HostName,
+    port: ServiceName,
+    client: (Socket, SockAddr) -> IO[A],
+) -> IO[A] =
     """
     runUDPClient :: HostName -> ServiceName -> (Socket -> SockAddr -> IO a) -> IO a
     -- the client gets a socket, and the address to send to
@@ -58,15 +62,25 @@ def runUDPClient[A](host: HostName, port: ServiceName, client: (Socket, SockAddr
     ))
 
 
-def runUDPServer[A](host: Maybe[HostName], port: ServiceName, server: Socket -> IO[A]) -> IO[A] =
+def runUDPServer[A](
+    host: Maybe[HostName],
+    port: ServiceName,
+    server: Socket -> IO[A],
+) -> IO[A] =
     """
     runUDPServer :: Maybe HostName -> ServiceName -> (Socket -> IO a) -> IO a
     -- the server gets the only socket, which datagrams from everyone come to
     """
-    resolve(Datagram, host, port, [AI_PASSIVE()]).__bind__(info => bracket(openServerSocket(info), close, server))
+    resolve(Datagram, host, port, [AI_PASSIVE()]).__bind__(
+        info => bracket(openServerSocket(info), close, server)
+    )
 
 
-def runUDPServerFork(hosts: HostName[], port: ServiceName, server: (Socket, bytes) -> IO[T.Any]) -> IO[Unit] =
+def runUDPServerFork(
+    hosts: HostName[],
+    port: ServiceName,
+    server: (Socket, bytes) -> IO[T.Any],
+) -> IO[Unit] =
     """
     runUDPServerFork :: [HostName] -> ServiceName -> (Socket -> ByteString -> IO ()) -> IO ()
     -- runs the server on each datagram, in a thread of its own, with a
@@ -76,7 +90,10 @@ def runUDPServerFork(hosts: HostName[], port: ServiceName, server: (Socket, byte
 
 
 def runUDPServerForkWithSettings(
-    settings: ServerSettings, hosts: HostName[], port: ServiceName, server: (Socket, bytes) -> IO[T.Any],
+    settings: ServerSettings,
+    hosts: HostName[],
+    port: ServiceName,
+    server: (Socket, bytes) -> IO[T.Any],
 ) -> IO[Unit]:
     """
     runUDPServerForkWithSettings :: ServerSettings -> [HostName] -> ServiceName -> (Socket -> ByteString -> IO ()) -> IO ()
@@ -87,14 +104,23 @@ def runUDPServerForkWithSettings(
         stop = await stopper(settings)
         conns = await newConnections
         return stopConnectionsAfter(settings, conns, mapConcurrently_(
-            host => runUDPServer(Just(host), port, s => _receive_all(settings, conns, stop, port, s, server)), hosts,
+            host => runUDPServer(
+                Just(host),
+                port,
+                s => _receive_all(settings, conns, stop, port, s, server),
+            ),
+            hosts,
         ))
 
     return served()
 
 
 def _receive_all(
-    settings: ServerSettings, conns: Connections, stop: STM[Unit], port: ServiceName, s: Socket,
+    settings: ServerSettings,
+    conns: Connections,
+    stop: STM[Unit],
+    port: ServiceName,
+    s: Socket,
     server: (Socket, bytes) -> IO[T.Any],
 ) -> IO[Unit]:
     @do
@@ -114,7 +140,11 @@ def _receive_all(
 
 
 def _answer(
-    settings: ServerSettings, conns: Connections, port: ServiceName, peer: SockAddr, server: Socket -> IO[T.Any],
+    settings: ServerSettings,
+    conns: Connections,
+    port: ServiceName,
+    peer: SockAddr,
+    server: Socket -> IO[T.Any],
 ) -> IO[Unit]:
     """Runs the server with a socket for one peer, in a thread of its own."""
 
@@ -122,10 +152,13 @@ def _answer(
     async def answered() -> IO[Unit]:
         family = AF_INET if peer `isinstance` SockAddrInet else AF_INET6
         found = await getAddrInfo(
-            Just(AddrInfo([AI_PASSIVE()], addrFamily=family, addrSocketType=Datagram)), nothing, Just(port),
+            Just(AddrInfo([AI_PASSIVE()], addrFamily=family, addrSocketType=Datagram)),
+            nothing,
+            Just(port),
         )
         return bracketOnError(openServerSocket(found[0]), close, own => (
-            connect(own, peer) `seqM` forkConnection(settings, conns, close, own, peer, server(own))
+            connect(own, peer)
+            `seqM` forkConnection(settings, conns, close, own, peer, server(own))
         ))
 
     return answered()

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x69c30a27
+# __coconut_hash__ = 0xc02e6cb2
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Toml/Codec/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -112,7 +112,7 @@ _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_var
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #20 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #22 (line in Coconut source)
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #29 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #34 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #36 (line in Coconut source)
 if TYPE_CHECKING:  #14 (line in Coconut source)
     class _coconut_data_fields_TomlState(_coconut.typing.Tuple['_coconut.typing.Callable[[TOML], (_coconut.typing.Tuple[Maybe[_coconut_typevar_A_0], TOML])]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #14 (line in Coconut source)
         __match_args__ = ('unTomlState',)  #14 (line in Coconut source)
@@ -192,208 +192,213 @@ class TomlState(_coconut_data_fields_TomlState[_coconut_typevar_A_0], Monadic[_c
         return TomlState(_coconut_base_compose(self.unTomlState, (_coconut_partial(_applied, (asTypeOf)(other, _done)), 0, False)))  #27 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], TomlState[_coconut_typevar_B_2]]) -> TomlState[_coconut_typevar_B_2]:  #29 (line in Coconut source)
-        return TomlState(_coconut_base_compose(self.unTomlState, (_coconut_partial(_continued, func), 0, False)))  #29 (line in Coconut source)
+    def __bind__(  #29 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0],  #30 (line in Coconut source)
+        TomlState[_coconut_typevar_B_2]]) -> TomlState[_coconut_typevar_B_2]:  #29 (line in Coconut source)
+        return TomlState(  #29 (line in Coconut source)
+            _coconut_base_compose(self.unTomlState, (_coconut_partial(_continued, func), 0, False)))  #30 (line in Coconut source)
 
 
-    @staticmethod  #31 (line in Coconut source)
-    def __empty__() -> TomlState[T.Any]:  #32 (line in Coconut source)
-        return TomlState(lambda toml: (nothing, toml))  #32 (line in Coconut source)
+    @staticmethod  #33 (line in Coconut source)
+    def __empty__() -> TomlState[T.Any]:  #34 (line in Coconut source)
+        return TomlState(lambda toml: (nothing, toml))  #34 (line in Coconut source)
 
 
-    def __alt__(  #34 (line in Coconut source)
-        self,  #35 (line in Coconut source)
-        other:  #36 (line in Coconut source)
-        TomlState[_coconut_typevar_B_3]) -> TomlState[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #34 (line in Coconut source)
-        return TomlState(lambda toml:  #34 (line in Coconut source)
-            (done if (isinstance)((done := self.unTomlState(toml))[0], Just) else  #35 (line in Coconut source)
-            ((asTypeOf)(other, _done)).unTomlState(toml)))  #36 (line in Coconut source)
+    def __alt__(  #36 (line in Coconut source)
+        self,  #37 (line in Coconut source)
+        other:  #38 (line in Coconut source)
+        TomlState[_coconut_typevar_B_3]) -> TomlState[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #36 (line in Coconut source)
+        return TomlState(lambda toml:  #36 (line in Coconut source)
+            (done if (isinstance)((done := self.unTomlState(toml))[0], Just) else  #37 (line in Coconut source)
+            ((asTypeOf)(other, _done)).unTomlState(toml)))  #38 (line in Coconut source)
 
 
-    @staticmethod  #39 (line in Coconut source)
-    def __state__(func: _coconut.typing.Callable[[TOML], (_coconut.typing.Tuple[T.Any, TOML])]) -> TomlState[T.Any]:  #40 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #40 (line in Coconut source)
-        def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #40 (line in Coconut source)
-            _coconut_match_check_1 = False  #40 (line in Coconut source)
-            if TYPE_CHECKING:  #40 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #40 (line in Coconut source)
-                _coconut_match_set_name_rest = _coconut_sentinel  #40 (line in Coconut source)
-                x = _coconut_sentinel  #40 (line in Coconut source)
-                rest = _coconut_sentinel  #40 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #40 (line in Coconut source)
-            if _coconut_match_first_arg is not _coconut_sentinel:  #40 (line in Coconut source)
-                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #40 (line in Coconut source)
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #40 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #40 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0]  #40 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #40 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_1[0]  #40 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_match_temp_1[1]  #40 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #40 (line in Coconut source)
-                        _coconut_match_check_1 = True  #40 (line in Coconut source)
-            if _coconut_match_check_1:  #40 (line in Coconut source)
-                x = _coconut_match_set_name_x  #40 (line in Coconut source)
-                rest = _coconut_match_set_name_rest  #40 (line in Coconut source)
-            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #40 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def __state__(func: TOML -> (T.Any; TOML)) -> TomlState[T.Any] = TomlState(func ..> (def ((x, rest)) => (Just(x), rest)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #40 (line in Coconut source)
-            if _coconut_match_check_1 is False:  #40 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def __state__(func: TOML -> (T.Any; TOML)) -> TomlState[T.Any] = TomlState(func ..> (def ((x, rest)) => (Just(x), rest)))', _coconut_match_args, _coconut_match_kwargs)  #40 (line in Coconut source)
-            return (Just(x), rest)  #40 (line in Coconut source)
+    @staticmethod  #41 (line in Coconut source)
+    def __state__(func: _coconut.typing.Callable[[TOML], (_coconut.typing.Tuple[T.Any, TOML])]) -> TomlState[T.Any]:  #42 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #42 (line in Coconut source)
+        def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #42 (line in Coconut source)
+            _coconut_match_check_1 = False  #42 (line in Coconut source)
+            if TYPE_CHECKING:  #42 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #42 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut_sentinel  #42 (line in Coconut source)
+                x = _coconut_sentinel  #42 (line in Coconut source)
+                rest = _coconut_sentinel  #42 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #42 (line in Coconut source)
+            if _coconut_match_first_arg is not _coconut_sentinel:  #42 (line in Coconut source)
+                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #42 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #42 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #42 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0]  #42 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #42 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_1[0]  #42 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_match_temp_1[1]  #42 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #42 (line in Coconut source)
+                        _coconut_match_check_1 = True  #42 (line in Coconut source)
+            if _coconut_match_check_1:  #42 (line in Coconut source)
+                x = _coconut_match_set_name_x  #42 (line in Coconut source)
+                rest = _coconut_match_set_name_rest  #42 (line in Coconut source)
+            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #42 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def __state__(func: TOML -> (T.Any; TOML)) -> TomlState[T.Any] = TomlState(func ..> (def ((x, rest)) => (Just(x), rest)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #42 (line in Coconut source)
+            if _coconut_match_check_1 is False:  #42 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def __state__(func: TOML -> (T.Any; TOML)) -> TomlState[T.Any] = TomlState(func ..> (def ((x, rest)) => (Just(x), rest)))', _coconut_match_args, _coconut_match_kwargs)  #42 (line in Coconut source)
+            return (Just(x), rest)  #42 (line in Coconut source)
 
-        return TomlState(_coconut_base_compose(func, ((_coconut_lambda_1), 0, False)))  #40 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unTomlState',))  #40 (line in Coconut source)
-
-def _applied(other: TomlState[T.Any], done: (_coconut.typing.Tuple[Maybe[T.Any], TOML])) -> (_coconut.typing.Tuple[Maybe[T.Any], TOML]):  #43 (line in Coconut source)
-    _coconut_where_x_0, _coconut_where_toml_0 = other.unTomlState(done[1])  #45 (line in Coconut source)
+        return TomlState(_coconut_base_compose(func, ((_coconut_lambda_1), 0, False)))  #42 (line in Coconut source)
 
 
-    return ((ap)(done[0], _coconut_where_x_0), _coconut_where_toml_0)  #44 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_applied)  #43 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unTomlState',))  #42 (line in Coconut source)
 
-
-@_coconut_tco  #48 (line in Coconut source)
-def _continued(func: _coconut.typing.Callable[[T.Any], T.Any], done: (_coconut.typing.Tuple[Maybe[T.Any], TOML])) -> (_coconut.typing.Tuple[Maybe[T.Any], TOML]):  #48 (line in Coconut source)
-    if (isinstance)(done[0], Just):  #49 (line in Coconut source)
-        return _coconut_tail_call_of(((asTypeOf)(func(done[0].x), _done)).unTomlState)(done[1])  #49 (line in Coconut source)
-    return done  #49 (line in Coconut source)
+def _applied(other: TomlState[T.Any], done: (_coconut.typing.Tuple[Maybe[T.Any], TOML])) -> (_coconut.typing.Tuple[Maybe[T.Any], TOML]):  #45 (line in Coconut source)
+    _coconut_where_x_0, _coconut_where_toml_0 = other.unTomlState(done[1])  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_continued)  #48 (line in Coconut source)
+    return ((ap)(done[0], _coconut_where_x_0), _coconut_where_toml_0)  #46 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_applied)  #45 (line in Coconut source)
 
 
-_done: TomlState[T.Any] = TomlState.__pure__(())  #52 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #52 (line in Coconut source)
+@_coconut_tco  #50 (line in Coconut source)
+def _continued(func: _coconut.typing.Callable[[T.Any], T.Any], done: (_coconut.typing.Tuple[Maybe[T.Any], TOML])) -> (_coconut.typing.Tuple[Maybe[T.Any], TOML]):  #50 (line in Coconut source)
+    if (isinstance)(done[0], Just):  #53 (line in Coconut source)
+        return _coconut_tail_call_of(((asTypeOf)(func(done[0].x), _done)).unTomlState)(done[1])  #52 (line in Coconut source)
+    return done  #53 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_continued)  #50 (line in Coconut source)
 
-def eitherToTomlState(e: Either[T.Any, _coconut_typevar_A_1]) -> TomlState[_coconut_typevar_A_1]:  #55 (line in Coconut source)
+
+_done: TomlState[T.Any] = TomlState.__pure__(())  #58 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #58 (line in Coconut source)
+
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #61 (line in Coconut source)
+
+def eitherToTomlState(e: Either[T.Any, _coconut_typevar_A_1]) -> TomlState[_coconut_typevar_A_1]:  #61 (line in Coconut source)
     """
     eitherToTomlState :: Either e a -> TomlState a
-    """  #58 (line in Coconut source)
-    return TomlState(lambda toml: (Just(e.x) if (isinstance)(e, Right) else nothing, toml))  #59 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return TomlState(lambda toml: (Just(e.x) if (isinstance)(e, Right) else nothing, toml))  #65 (line in Coconut source)
 
 
 #: type TomlEnv a = TOML -> Validation [TomlDecodeError] a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(eitherToTomlState)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(eitherToTomlState)  #61 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #63 (line in Coconut source)
-if TYPE_CHECKING:  #63 (line in Coconut source)
-    TomlEnv = _coconut.TypeAliasType("TomlEnv", '_coconut.typing.Callable[[TOML], Validation[T.List[T.Any], _coconut_typevar_A_2]]', type_params=(_coconut_typevar_A_2,))  # type: _coconut.typing.TypeAlias  #63 (line in Coconut source)
-else:  #63 (line in Coconut source)
-    TomlEnv = _coconut_type_alias('TomlEnv', '_coconut.typing.Callable[[TOML], Validation[T.List[T.Any], _coconut_typevar_A_2]]', _coconut.globals(), None, None, (_coconut_typevar_A_2,))  #63 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #69 (line in Coconut source)
+if TYPE_CHECKING:  #69 (line in Coconut source)
+    TomlEnv = _coconut.TypeAliasType("TomlEnv", '_coconut.typing.Callable[[TOML], Validation[T.List[T.Any], _coconut_typevar_A_2]]', type_params=(_coconut_typevar_A_2,))  # type: _coconut.typing.TypeAlias  #69 (line in Coconut source)
+else:  #69 (line in Coconut source)
+    TomlEnv = _coconut_type_alias('TomlEnv', '_coconut.typing.Callable[[TOML], Validation[T.List[T.Any], _coconut_typevar_A_2]]', _coconut.globals(), None, None, (_coconut_typevar_A_2,))  #69 (line in Coconut source)
 
 
 
-_coconut_typevar_I_0 = _coconut.typing.TypeVar("_coconut_typevar_I_0", infer_variance=True)  #66 (line in Coconut source)
-_coconut_typevar_O_0 = _coconut.typing.TypeVar("_coconut_typevar_O_0", infer_variance=True)  #66 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #73 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #75 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #86 (line in Coconut source)
-if TYPE_CHECKING:  #66 (line in Coconut source)
-    class _coconut_data_fields_Codec(_coconut.typing.Tuple['_coconut.typing.Callable[[TOML], T.Any]', '_coconut.typing.Callable[[T.Any], T.Any]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_I_0, _coconut_typevar_O_0]):  #66 (line in Coconut source)
-        __match_args__ = ('codecRead', 'codecWrite')  #66 (line in Coconut source)
-        def __new__(cls, codecRead: '_coconut.typing.Callable[[TOML], T.Any]', codecWrite: '_coconut.typing.Callable[[T.Any], T.Any]') -> 'Codec[_coconut.typing.Any, _coconut.typing.Any]':  #66 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #66 (line in Coconut source)
-        @_coconut.property  #66 (line in Coconut source)
-        def codecRead(self) -> '_coconut.typing.Callable[[TOML], T.Any]':  #66 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #66 (line in Coconut source)
-        @_coconut.property  #66 (line in Coconut source)
-        def codecWrite(self) -> '_coconut.typing.Callable[[T.Any], T.Any]':  #66 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #66 (line in Coconut source)
-else:  #66 (line in Coconut source)
-    class _coconut_data_fields_Codec(_coconut.typing.NamedTuple("Codec", [("codecRead", '_coconut.typing.Callable[[TOML], T.Any]'), ("codecWrite", '_coconut.typing.Callable[[T.Any], T.Any]')]), _coconut.typing.Generic[_coconut_typevar_I_0, _coconut_typevar_O_0]):  #66 (line in Coconut source)
-        __slots__ = ()  #66 (line in Coconut source)
-class Codec(_coconut_data_fields_Codec[_coconut_typevar_I_0, _coconut_typevar_O_0], _coconut.typing.Generic[_coconut_typevar_I_0, _coconut_typevar_O_0]):  #66 (line in Coconut source)
+_coconut_typevar_I_0 = _coconut.typing.TypeVar("_coconut_typevar_I_0", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_O_0 = _coconut.typing.TypeVar("_coconut_typevar_O_0", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #79 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #83 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #96 (line in Coconut source)
+if TYPE_CHECKING:  #72 (line in Coconut source)
+    class _coconut_data_fields_Codec(_coconut.typing.Tuple['_coconut.typing.Callable[[TOML], T.Any]', '_coconut.typing.Callable[[T.Any], T.Any]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_I_0, _coconut_typevar_O_0]):  #72 (line in Coconut source)
+        __match_args__ = ('codecRead', 'codecWrite')  #72 (line in Coconut source)
+        def __new__(cls, codecRead: '_coconut.typing.Callable[[TOML], T.Any]', codecWrite: '_coconut.typing.Callable[[T.Any], T.Any]') -> 'Codec[_coconut.typing.Any, _coconut.typing.Any]':  #72 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #72 (line in Coconut source)
+        @_coconut.property  #72 (line in Coconut source)
+        def codecRead(self) -> '_coconut.typing.Callable[[TOML], T.Any]':  #72 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #72 (line in Coconut source)
+        @_coconut.property  #72 (line in Coconut source)
+        def codecWrite(self) -> '_coconut.typing.Callable[[T.Any], T.Any]':  #72 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #72 (line in Coconut source)
+else:  #72 (line in Coconut source)
+    class _coconut_data_fields_Codec(_coconut.typing.NamedTuple("Codec", [("codecRead", '_coconut.typing.Callable[[TOML], T.Any]'), ("codecWrite", '_coconut.typing.Callable[[T.Any], T.Any]')]), _coconut.typing.Generic[_coconut_typevar_I_0, _coconut_typevar_O_0]):  #72 (line in Coconut source)
+        __slots__ = ()  #72 (line in Coconut source)
+class Codec(_coconut_data_fields_Codec[_coconut_typevar_I_0, _coconut_typevar_O_0], _coconut.typing.Generic[_coconut_typevar_I_0, _coconut_typevar_O_0]):  #72 (line in Coconut source)
     """
     data Codec i o = Codec {codecRead :: TomlEnv o, codecWrite :: i -> TomlState o}
     -- it's an Applicative, for the parts of a type, and an Alternative, for
     --  its constructors
-    """  #71 (line in Coconut source)
-    __slots__ = ()  #66 (line in Coconut source)
-    _coconut_is_data = True  #66 (line in Coconut source)
-    __match_args__ = ('codecRead', 'codecWrite')  #66 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #66 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #66 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #66 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #66 (line in Coconut source)
-    def __eq__(self, other):  #66 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #66 (line in Coconut source)
-    def __hash__(self):  #66 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #66 (line in Coconut source)
-    if not TYPE_CHECKING:  #66 (line in Coconut source)
-        codecRead: _coconut.typing.Callable[[TOML], T.Any]  #66 (line in Coconut source)
-        codecWrite: _coconut.typing.Callable[[T.Any], T.Any]  #66 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #66 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #66 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #66 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #66 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #66 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (codecRead, codecWrite,) = _coconut.data_field_getters(2)  #66 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #66 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    __slots__ = ()  #72 (line in Coconut source)
+    _coconut_is_data = True  #72 (line in Coconut source)
+    __match_args__ = ('codecRead', 'codecWrite')  #72 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #72 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #72 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #72 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #72 (line in Coconut source)
+    def __eq__(self, other):  #72 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #72 (line in Coconut source)
+    def __hash__(self):  #72 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #72 (line in Coconut source)
+    if not TYPE_CHECKING:  #72 (line in Coconut source)
+        codecRead: _coconut.typing.Callable[[TOML], T.Any]  #72 (line in Coconut source)
+        codecWrite: _coconut.typing.Callable[[T.Any], T.Any]  #72 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #72 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #72 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #72 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #72 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #72 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (codecRead, codecWrite,) = _coconut.data_field_getters(2)  #72 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #72 (line in Coconut source)
 
-    @staticmethod  #72 (line in Coconut source)
-    def __pure__(x: _coconut_typevar_B_4) -> Codec[T.Any, _coconut_typevar_B_4]:  #73 (line in Coconut source)
-        return Codec(lambda _: Success(x), lambda _: TomlState.__pure__(x))  #73 (line in Coconut source)
-
-
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_O_0], _coconut_typevar_B_5]) -> Codec[_coconut_typevar_I_0, _coconut_typevar_B_5]:  #75 (line in Coconut source)
-        return Codec(_coconut_base_compose(self.codecRead, (_coconut_partial(fmap, func), 0, False)), _coconut_base_compose(self.codecWrite, (_coconut_partial(fmap, func), 0, False)))  #76 (line in Coconut source)
+    @staticmethod  #78 (line in Coconut source)
+    def __pure__(x: _coconut_typevar_B_4) -> Codec[T.Any, _coconut_typevar_B_4]:  #79 (line in Coconut source)
+        return Codec(  #79 (line in Coconut source)
+            lambda _: Success(x), lambda _: TomlState.__pure__(x))  #80 (line in Coconut source)
 
 
-    def __ap__(self, other: T.Any) -> Codec[_coconut_typevar_I_0, T.Any]:  #78 (line in Coconut source)
-        return Codec(  #78 (line in Coconut source)
-            lambda toml: _read(self, toml).__ap__(_read(other, toml)),  #79 (line in Coconut source)
-            lambda x: _written(self, x).__ap__(_written(other, x)))  #80 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_O_0], _coconut_typevar_B_5]) -> Codec[_coconut_typevar_I_0, _coconut_typevar_B_5]:  #83 (line in Coconut source)
+        return Codec(_coconut_base_compose(self.codecRead, (_coconut_partial(fmap, func), 0, False)), _coconut_base_compose(self.codecWrite, (_coconut_partial(fmap, func), 0, False)))  #84 (line in Coconut source)
 
 
-    @staticmethod  #83 (line in Coconut source)
-    def __empty__() -> Codec[T.Any, T.Any]:  #84 (line in Coconut source)
-        return Codec(lambda _: Failure([]), lambda _: TomlState.__empty__())  #84 (line in Coconut source)
-
-
-    def __alt__(self, other: Codec[_coconut_typevar_I_0, _coconut_typevar_B_6]) -> Codec[_coconut_typevar_I_0, _coconut.typing.Union[_coconut_typevar_O_0, _coconut_typevar_B_6]]:  #86 (line in Coconut source)
+    def __ap__(self, other: T.Any) -> Codec[_coconut_typevar_I_0, T.Any]:  #86 (line in Coconut source)
         return Codec(  #86 (line in Coconut source)
-            lambda toml: _read(self, toml).__alt__(_read(other, toml)),  #87 (line in Coconut source)
-            lambda x: _written(self, x).__alt__(_written(other, x)))  #88 (line in Coconut source)
+            lambda toml: _read(self, toml).__ap__(_read(other, toml)),  #87 (line in Coconut source)
+            lambda x: _written(self, x).__ap__(_written(other, x)))  #88 (line in Coconut source)
+
+
+    @staticmethod  #91 (line in Coconut source)
+    def __empty__() -> Codec[T.Any, T.Any]:  #92 (line in Coconut source)
+        return Codec(  #92 (line in Coconut source)
+            lambda _: Failure([]), lambda _: TomlState.__empty__())  #93 (line in Coconut source)
+
+
+    def __alt__(self, other: Codec[_coconut_typevar_I_0, _coconut_typevar_B_6]) -> Codec[_coconut_typevar_I_0, _coconut.typing.Union[_coconut_typevar_O_0, _coconut_typevar_B_6]]:  #96 (line in Coconut source)
+        return Codec(  #96 (line in Coconut source)
+            lambda toml: _read(self, toml).__alt__(_read(other, toml)),  #97 (line in Coconut source)
+            lambda x: _written(self, x).__alt__(_written(other, x)))  #98 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('codecRead', 'codecWrite'))  #86 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('codecRead', 'codecWrite'))  #96 (line in Coconut source)
 
-@_coconut_tco  #92 (line in Coconut source)
-def _read(codec: Codec[T.Any, T.Any], toml: TOML) -> Validation[T.List[T.Any], T.Any]:  #92 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(codec.codecRead(toml), Success(()))  #93 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #92 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
+def _read(codec: Codec[T.Any, T.Any], toml: TOML) -> Validation[T.List[T.Any], T.Any]:  #102 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(codec.codecRead(toml), Success(()))  #103 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
-def _written(codec: Codec[T.Any, T.Any], x: T.Any) -> TomlState[T.Any]:  #96 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(codec.codecWrite(x), _done)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #102 (line in Coconut source)
+
+
+@_coconut_tco  #106 (line in Coconut source)
+def _written(codec: Codec[T.Any, T.Any], x: T.Any) -> TomlState[T.Any]:  #106 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(codec.codecWrite(x), _done)  #107 (line in Coconut source)
 
 
 #: type TomlCodec a = Codec a a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_written)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_written)  #106 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #100 (line in Coconut source)
-if TYPE_CHECKING:  #100 (line in Coconut source)
-    TomlCodec = _coconut.TypeAliasType("TomlCodec", 'Codec[_coconut_typevar_A_3, _coconut_typevar_A_3]', type_params=(_coconut_typevar_A_3,))  # type: _coconut.typing.TypeAlias  #100 (line in Coconut source)
-else:  #100 (line in Coconut source)
-    TomlCodec = _coconut_type_alias('TomlCodec', 'Codec[_coconut_typevar_A_3, _coconut_typevar_A_3]', _coconut.globals(), None, None, (_coconut_typevar_A_3,))  #100 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #112 (line in Coconut source)
+if TYPE_CHECKING:  #112 (line in Coconut source)
+    TomlCodec = _coconut.TypeAliasType("TomlCodec", 'Codec[_coconut_typevar_A_3, _coconut_typevar_A_3]', type_params=(_coconut_typevar_A_3,))  # type: _coconut.typing.TypeAlias  #112 (line in Coconut source)
+else:  #112 (line in Coconut source)
+    TomlCodec = _coconut_type_alias('TomlCodec', 'Codec[_coconut_typevar_A_3, _coconut_typevar_A_3]', _coconut.globals(), None, None, (_coconut_typevar_A_3,))  #112 (line in Coconut source)
 
 
 
-__all__ = [  #103 (line in Coconut source)
-    "TomlState",  #104 (line in Coconut source)
-    "eitherToTomlState",  #105 (line in Coconut source)
-    "Codec",  #106 (line in Coconut source)
-    "TomlEnv",  #107 (line in Coconut source)
-    "TomlCodec"]  #108 (line in Coconut source)
+__all__ = [  #115 (line in Coconut source)
+    "TomlState",  #116 (line in Coconut source)
+    "eitherToTomlState",  #117 (line in Coconut source)
+    "Codec",  #118 (line in Coconut source)
+    "TomlEnv",  #119 (line in Coconut source)
+    "TomlCodec"]  #120 (line in Coconut source)

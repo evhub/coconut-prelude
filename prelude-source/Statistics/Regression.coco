@@ -15,7 +15,15 @@ from prelude.Control.Concurrent.Async import forConcurrently
 from prelude.Control.Monad import replicateM
 from prelude.Data.Vector import Vector
 from prelude.Statistics.Internal import _total
-from prelude.Statistics.Matrix import Matrix, dimension, fromColumns, multiplyV, row, transpose, unsafeIndex
+from prelude.Statistics.Matrix import (
+    Matrix,
+    dimension,
+    fromColumns,
+    multiplyV,
+    row,
+    transpose,
+    unsafeIndex,
+)
 from prelude.Statistics.Matrix.Algorithms import qr
 from prelude.Statistics.Resampling.Internal import _balance, _indices, splitGen
 from prelude.Statistics.Resampling.Bootstrap import _middle
@@ -33,7 +41,9 @@ def olsRegress(preds: float[][], resps: float[]) -> (Vector[float]; float):
     if not preds:
         return error("olsRegress: no predictors given")
     elif any(len(xs) != len(resps) for xs in preds):
-        return error(f"olsRegress: responder/predictor length mismatch {(len(resps), list(map(len, preds)))}")
+        return error(
+            f"olsRegress: responder/predictor length mismatch {(len(resps), list(map(len, preds)))}"
+        )
     m = fromColumns([*preds, (1.0,) * len(resps)])
     coefficients = ols(m, resps)
     return (coefficients, rSquare(m, resps, coefficients))
@@ -54,7 +64,10 @@ def _solve(r: Matrix, b: float[]) -> Vector[float] =
         no_results: Vector[float] = ()
 
         def prepended(xs: Vector[float], i: int) -> Vector[float] =
-            ((b[i] - _total(map((*), row(r, i)[i + 1 :], xs))) / unsafeIndex(r, i, i), *xs)
+            (
+                (b[i] - _total(map((*), row(r, i)[i + 1 :], xs))) / unsafeIndex(r, i, i),
+                *xs,
+            )
 
 
 def rSquare(a: Matrix, b: float[], x: float[]) -> float =

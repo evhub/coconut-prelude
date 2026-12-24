@@ -45,7 +45,16 @@ from prelude.Commonmark.TokParsers import (
     whitespace,
 )
 from prelude.Commonmark.Types import ListSpacing, LooseList, TightList
-from prelude.Text.Parsec import choice, getPosition, getState, lazy, lookAhead, notFollowedBy, parserZero, try_
+from prelude.Text.Parsec import (
+    choice,
+    getPosition,
+    getState,
+    lazy,
+    lookAhead,
+    notFollowedBy,
+    parserZero,
+    try_,
+)
 
 
 @overloaded
@@ -60,7 +69,10 @@ def definitionList(tp: T.Any, spacing: ListSpacing, items: T.List[(T.Any; T.List
 
 def _item(spacing: ListSpacing, term: Html, definitions: T.List[Html]) -> Html =
     mconcat([htmlBlock("dt", term), *(
-        htmlBlock("dd", mappend(htmlRaw("\n"), definition) if spacing == LooseList() else definition)
+        htmlBlock(
+            "dd",
+            mappend(htmlRaw("\n"), definition) if spacing == LooseList() else definition,
+        )
         for definition in definitions
     )])
 
@@ -69,7 +81,9 @@ def _item(spacing: ListSpacing, term: Html, definitions: T.List[Html]) -> Html =
 class _HtmlDefinitionList:
     @staticmethod
     def __definitionList__(spacing: ListSpacing, items: T.List[(Html; T.List[Html])]) -> Html =
-        htmlBlock("dl", mconcat([htmlRaw("\n"), *(_item(spacing, *item) for item in items)]))
+        htmlBlock(
+            "dl", mconcat([htmlRaw("\n"), *(_item(spacing, *item) for item in items)])
+        )
 
 
 @do
@@ -129,7 +143,11 @@ async def _definition_start() -> BlockParser[BlockStartResult]:
     await symbol(":").__alt__(symbol("~"))
     await lookAhead(whitespace)
     await choice([
-        try_(gobbleUpToSpaces(4).__bind__(n => notFollowedBy(whitespace).__fmap__(const(n)))),
+        try_(
+            gobbleUpToSpaces(4).__bind__(
+                n => notFollowedBy(whitespace).__fmap__(const(n))
+            )
+        ),
         gobbleSpaces(1),
         lookAhead(lineEnd).__fmap__(const(1)),
     ])
@@ -138,7 +156,9 @@ async def _definition_start() -> BlockParser[BlockStartResult]:
     if not _is_type("DefinitionListItem", st.nodeStack[0]):
         await _take_term
     await addNodeToStack(_new_node(
-        definitionListDefinitionBlockSpec, pos, blockData=end.sourceColumn - start.sourceColumn
+        definitionListDefinitionBlockSpec,
+        pos,
+        blockData=end.sourceColumn - start.sourceColumn,
     ))
     return pure(BlockStartMatch())
 
@@ -153,17 +173,27 @@ async def _take_term() -> BlockParser[T.Any]:
     before = tip if right_before else next(iter(tip.subForest), None)
     await guard_(before is not None and bspec(before).blockParagraph)
     label = T.cast(BlockNode, before).rootLabel
-    outer, *others = rest if right_before else [_with_children(tip, tip.subForest[1:]), *rest]
+    outer, *others = (
+        rest if right_before else [_with_children(tip, tip.subForest[1:]), *rest]
+    )
     # (a list right before this goes on, so its items have the last one first again)
     same_list = bool(outer.subForest) and _is_type("DefinitionList", outer.subForest[0])
     await _modify(nodeStack=(
-        [_closed(outer.subForest[0]), _with_children(outer, outer.subForest[1:]), *others]
+        [
+            _closed(outer.subForest[0]),
+            _with_children(outer, outer.subForest[1:]),
+            *others,
+        ]
         if same_list
         else [outer, *others]
     ))
     starts: T.List[SourcePos] = label.blockStartPos
     if not same_list:
-        await addNodeToStack(_with_data(_new_node(definitionListBlockSpec, starts[0]), blockStartPos=starts))
+        await addNodeToStack(
+            _with_data(
+                _new_node(definitionListBlockSpec, starts[0]), blockStartPos=starts
+            )
+        )
     return addNodeToStack(_with_data(
         _new_node(definitionListItemBlockSpec, starts[0]),
         blockData=TightList() if right_before else LooseList(),
@@ -175,7 +205,11 @@ async def _take_term() -> BlockParser[T.Any]:
 @do
 async def _definition_continue(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
     pos = await getPosition
-    await gobbleSpaces(node.rootLabel.blockData).__fmap__(const(())).__alt__(lookAhead(blankLine))
+    (
+        await gobbleSpaces(node.rootLabel.blockData)
+        .__fmap__(const(()))
+        .__alt__(lookAhead(blankLine))
+    )
     return pure((pos, node))
 
 

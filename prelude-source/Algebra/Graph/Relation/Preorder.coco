@@ -22,9 +22,13 @@ data PreorderRelation[A](related: Relation[A]) from Algebraic:
     """
     newtype PreorderRelation a = PreorderRelation {fromPreorder :: Relation a}
     """
-    def __overlay__(self, other: T.Any) -> PreorderRelation[A] = PreorderRelation(overlay(self.related, other.related))
+    def __overlay__(self, other: T.Any) -> PreorderRelation[A] = PreorderRelation(
+        overlay(self.related, other.related)
+    )
 
-    def __connect__(self, other: T.Any) -> PreorderRelation[A] = PreorderRelation(connect(self.related, other.related))
+    def __connect__(self, other: T.Any) -> PreorderRelation[A] = PreorderRelation(
+        connect(self.related, other.related)
+    )
 
     @staticmethod
     def __vertex__(x: T.Any) -> PreorderRelation[T.Any] = PreorderRelation(vertex(x))

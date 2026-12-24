@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd5d2631d
+# __coconut_hash__ = 0xb71667d2
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/Unicode.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -92,45 +92,47 @@ def isZeroWidthChar(c: str) -> bool:  #8 (line in Coconut source)
     isZeroWidthChar :: Char -> Bool
     -- control characters, combining marks, and the like
     """  #12 (line in Coconut source)
-    return _unicodedata.category(c) in ("Cc", "Cf", "Mn", "Me") and not "\u0600" <= c <= "\u0605"  #13 (line in Coconut source)
+    return (  #13 (line in Coconut source)
+        _unicodedata.category(c) in ("Cc", "Cf", "Mn", "Me")  #14 (line in Coconut source)
+        and not "\u0600" <= c <= "\u0605")  #15 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isZeroWidthChar)  #8 (line in Coconut source)
 
 
-def isWideChar(c: str) -> bool:  #16 (line in Coconut source)
+def isWideChar(c: str) -> bool:  #19 (line in Coconut source)
     """
     isWideChar :: Char -> Bool
     -- characters that take up two columns, such as Chinese ones and emoji
-    """  #20 (line in Coconut source)
-    return _unicodedata.east_asian_width(c) in ("W", "F") and not isZeroWidthChar(c)  #21 (line in Coconut source)
+    """  #23 (line in Coconut source)
+    return _unicodedata.east_asian_width(c) in ("W", "F") and not isZeroWidthChar(c)  #24 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isWideChar)  #16 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isWideChar)  #19 (line in Coconut source)
 
 
-def charLength(c: str) -> int:  #24 (line in Coconut source)
+def charLength(c: str) -> int:  #27 (line in Coconut source)
     """
     charLength :: Char -> Int
-    """  #27 (line in Coconut source)
-    return 0 if isZeroWidthChar(c) else 2 if isWideChar(c) else 1  #28 (line in Coconut source)
+    """  #30 (line in Coconut source)
+    return 0 if isZeroWidthChar(c) else 2 if isWideChar(c) else 1  #31 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(charLength)  #24 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(charLength)  #27 (line in Coconut source)
 
 
-def stringLength(s: str) -> int:  #31 (line in Coconut source)
+def stringLength(s: str) -> int:  #34 (line in Coconut source)
     """
     stringLength :: String -> Int
-    """  #34 (line in Coconut source)
-    return len(s) if s.isascii() and s.isprintable() else sum(map(charLength, s))  #35 (line in Coconut source)
+    """  #37 (line in Coconut source)
+    return len(s) if s.isascii() and s.isprintable() else sum(map(charLength, s))  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stringLength)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stringLength)  #34 (line in Coconut source)
 
 
-__all__ = [  #38 (line in Coconut source)
-    "isZeroWidthChar",  #39 (line in Coconut source)
-    "isWideChar",  #40 (line in Coconut source)
-    "charLength",  #41 (line in Coconut source)
-    "stringLength"]  #42 (line in Coconut source)
+__all__ = [  #41 (line in Coconut source)
+    "isZeroWidthChar",  #42 (line in Coconut source)
+    "isWideChar",  #43 (line in Coconut source)
+    "charLength",  #44 (line in Coconut source)
+    "stringLength"]  #45 (line in Coconut source)

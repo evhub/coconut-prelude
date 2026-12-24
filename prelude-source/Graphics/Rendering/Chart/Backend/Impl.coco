@@ -8,7 +8,13 @@ import typing as T
 from prelude.base.classes import \fmap
 from prelude.base.types import Unit
 from prelude.Control.Monad.Operational import Program, singleton
-from prelude.Graphics.Rendering.Chart.Backend.Types import AlignmentFns, FillStyle, FontStyle, LineStyle, TextSize
+from prelude.Graphics.Rendering.Chart.Backend.Types import (
+    AlignmentFns,
+    FillStyle,
+    FontStyle,
+    LineStyle,
+    TextSize,
+)
 from prelude.Graphics.Rendering.Chart.Geometry import Matrix, Path, Point, Rect
 
 

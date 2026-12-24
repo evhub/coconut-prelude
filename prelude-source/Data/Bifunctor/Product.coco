@@ -25,15 +25,25 @@ data Pair(left, right) from Within, Bifunctorial:
     @staticmethod
     def __bipure__(a: T.Any, b: T.Any) -> Pair = Pair(bipure(a, b), bipure(a, b))
 
-    def __biliftA2__(self, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, other: Pair) -> Pair =
-        Pair(biliftA2(f, g, self.left, other.left), biliftA2(f, g, self.right, other.right))
+    def __biliftA2__(
+        self,
+        f: (T.Any, T.Any) -> T.Any,
+        g: (T.Any, T.Any) -> T.Any,
+        other: Pair,
+    ) -> Pair =
+        Pair(
+            biliftA2(f, g, self.left, other.left),
+            biliftA2(f, g, self.right, other.right),
+        )
 
     def __bitoList__(self) -> T.Any$[] = [*_bitoList(self.left), *_bitoList(self.right)]
 
     def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any =
         liftA2(Pair, bitraverse(f, g, self.left), bitraverse(f, g, self.right))
 
-    def __within__(self, func: T.Any -> T.Any) -> Pair = Pair(func(self.left), func(self.right))
+    def __within__(self, func: T.Any -> T.Any) -> Pair = Pair(
+        func(self.left), func(self.right)
+    )
 
     @staticmethod
     def __arr__(func: T.Any -> T.Any) -> Pair = Pair(func, func)

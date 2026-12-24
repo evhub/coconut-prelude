@@ -49,11 +49,15 @@ _broadcast_read = TVar(_TNil())
 #: newBroadcastTChan :: STM (TChan a)
 #: -- a write-only channel, whose items only its duplicates (dupTChan) see
 newBroadcastTChan: STM[TChan[T.Any]] = newTVar(_TNil()) `bind` (
-    hole => newTVar(_broadcast_read) `bind` (read => newTVar(hole) |> fmap$(TChan$(read)))
+    hole => newTVar(_broadcast_read) `bind` (
+        read => newTVar(hole) |> fmap$(TChan$(read))
+    )
 )
 
 #: newBroadcastTChanIO :: IO (TChan a)
-newBroadcastTChanIO: IO[TChan[T.Any]] = IO(() => TChan(TVar(_broadcast_read), TVar(TVar(_TNil()))))
+newBroadcastTChanIO: IO[TChan[T.Any]] = IO(
+    () => TChan(TVar(_broadcast_read), TVar(TVar(_TNil())))
+)
 
 
 def writeTChan[A](chan: TChan[A], value: A) -> STM[Unit] =
@@ -61,7 +65,9 @@ def writeTChan[A](chan: TChan[A], value: A) -> STM[Unit] =
     writeTChan :: TChan a -> a -> STM ()
     """
     readTVar(chan.write) `bind` (hole => newTVar(_TNil()) `bind` (
-        new_hole => writeTVar(hole, _TCons(value, new_hole)) `seqM` writeTVar(chan.write, new_hole)
+        new_hole => writeTVar(hole, _TCons(value, new_hole)) `seqM` writeTVar(
+            chan.write, new_hole
+        )
     ))
 
 
@@ -77,7 +83,9 @@ def _head(chan: TChan) -> STM =
 case def _take:
     """Advances chan past its next item, giving wrap(item), or gives otherwise if chan is empty."""
     type(chan: TChan, node: _TList, wrap: T.Any -> T.Any, otherwise: STM) -> STM
-    case(chan, _TCons(x, rest), wrap, _) = writeTVar(chan.read, rest) `seqM` STM.__pure__(wrap(x))
+    case(chan, _TCons(x, rest), wrap, _) = (
+        writeTVar(chan.read, rest) `seqM` STM.__pure__(wrap(x))
+    )
     case(_, _TNil(), _, otherwise) = otherwise
 
 
@@ -140,7 +148,11 @@ def unGetTChan[A](chan: TChan[A], value: A) -> STM[Unit] =
     unGetTChan :: TChan a -> a -> STM ()
     -- puts value back at the read end of chan
     """
-    readTVar(chan.read) `bind` (node => newTVar(_TCons(value, node))) `bind` writeTVar$(chan.read)
+    (
+        readTVar(chan.read)
+        `bind` (node => newTVar(_TCons(value, node)))
+        `bind` writeTVar$(chan.read)
+    )
 
 
 def isEmptyTChan(chan: TChan[T.Any]) -> STM[bool] =

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa0b3a49d
+# __coconut_hash__ = 0x58123d50
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/Local.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -91,14 +91,16 @@ def local(other: Response) -> Middleware:  #6 (line in Coconut source)
     local :: Response -> Middleware
     -- answers anyone on another computer with this response
     """  #10 (line in Coconut source)
-    return lambda app: lambda req, respond: app(req, respond) if req.remoteHost.host in _HERE else respond(other)  #11 (line in Coconut source)
+    return lambda app: lambda req, respond: app(  #11 (line in Coconut source)
+        req, respond  #12 (line in Coconut source)
+        ) if req.remoteHost.host in _HERE else respond(other)  #13 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #6 (line in Coconut source)
 
 
-_HERE = ("127.0.0.1", "::1", "::ffff:127.0.0.1")  #14 (line in Coconut source)
+_HERE = ("127.0.0.1", "::1", "::ffff:127.0.0.1")  #16 (line in Coconut source)
 
 
-__all__ = [  #17 (line in Coconut source)
-    "local",]  #18 (line in Coconut source)
+__all__ = [  #19 (line in Coconut source)
+    "local",]  #20 (line in Coconut source)

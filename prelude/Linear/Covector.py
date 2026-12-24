@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x686533
+# __coconut_hash__ = 0x37459a46
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Linear/Covector.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -100,8 +100,8 @@ from prelude.Data.Functor.Rep import index  #8 (line in Coconut source)
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #11 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #17 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #19 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #21 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #27 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #23 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #29 (line in Coconut source)
 if TYPE_CHECKING:  #11 (line in Coconut source)
     class _coconut_data_fields_Covector(_coconut.data_ops, _coconut.typing.Tuple['_coconut.typing.Callable[[_coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]], T.Any]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #11 (line in Coconut source)
         __match_args__ = ('runCovector',)  #11 (line in Coconut source)
@@ -142,56 +142,59 @@ class Covector(_coconut_data_fields_Covector[_coconut_typevar_A_0], Monadic[_coc
         return Covector(lambda k: k(x))  #17 (line in Coconut source)
 
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> Covector[_coconut_typevar_B_1]:  #19 (line in Coconut source)
-        return Covector(lambda k: self.runCovector(_coconut_base_compose(func, (k, 0, False))))  #19 (line in Coconut source)
+    def __fmap__(  #19 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> Covector[_coconut_typevar_B_1]:  #20 (line in Coconut source)
+        return Covector(  #19 (line in Coconut source)
+            lambda k: self.runCovector(_coconut_base_compose(func, (k, 0, False))))  #20 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Covector[_coconut_typevar_B_2]]) -> Covector[_coconut_typevar_B_2]:  #21 (line in Coconut source)
-        return Covector(lambda k: self.runCovector(lambda x: func(x).runCovector(k)))  #22 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Covector[_coconut_typevar_B_2]]) -> Covector[_coconut_typevar_B_2]:  #23 (line in Coconut source)
+        return Covector(lambda k: self.runCovector(lambda x: func(x).runCovector(k)))  #24 (line in Coconut source)
 
 
-    @staticmethod  #24 (line in Coconut source)
-    def __empty__() -> Covector[T.Any]:  #25 (line in Coconut source)
-        return Covector(const(0))  #25 (line in Coconut source)
+    @staticmethod  #26 (line in Coconut source)
+    def __empty__() -> Covector[T.Any]:  #27 (line in Coconut source)
+        return Covector(const(0))  #27 (line in Coconut source)
 
 
-    def __alt__(self, other: Covector[_coconut_typevar_B_3]) -> Covector[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #27 (line in Coconut source)
-        return Covector(lambda k: self.runCovector(k) + other.runCovector(k))  #28 (line in Coconut source)
+    def __alt__(self, other: Covector[_coconut_typevar_B_3]) -> Covector[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #29 (line in Coconut source)
+        return Covector(lambda k: self.runCovector(k) + other.runCovector(k))  #30 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #30 (line in Coconut source)
-    def __add__(self, other: T.Any) -> Covector[T.Any]:  # type: ignore[override]  #30 (line in Coconut source)
-        return _coconut_tail_call_of(self.__alt__)(asTypeOf(other, self))  # type: ignore[override]  #30 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #32 (line in Coconut source)
+    def __add__(self, other: T.Any) -> Covector[T.Any]:  # type: ignore[override]  #32 (line in Coconut source)
+        return _coconut_tail_call_of(self.__alt__)(asTypeOf(other, self))  # type: ignore[override]  #32 (line in Coconut source)
 
 
-    @_coconut_tco  #32 (line in Coconut source)
-    def __sub__(self, other: T.Any) -> Covector[T.Any]:  #32 (line in Coconut source)
-        return _coconut_tail_call_of(self.__alt__)(-asTypeOf(other, self))  #32 (line in Coconut source)
+    @_coconut_tco  #34 (line in Coconut source)
+    def __sub__(self, other: T.Any) -> Covector[T.Any]:  #34 (line in Coconut source)
+        return _coconut_tail_call_of(self.__alt__)(  #34 (line in Coconut source)
+            -asTypeOf(other, self))  #35 (line in Coconut source)
 
 
-    def __neg__(self) -> Covector[_coconut_typevar_A_0]:  #34 (line in Coconut source)
-        return Covector(lambda k: -self.runCovector(k))  #34 (line in Coconut source)
+    def __neg__(self) -> Covector[_coconut_typevar_A_0]:  #38 (line in Coconut source)
+        return Covector(lambda k: -self.runCovector(k))  #38 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #36 (line in Coconut source)
-        return "<Covector>"  #36 (line in Coconut source)
+    def __repr__(self) -> str:  #40 (line in Coconut source)
+        return "<Covector>"  #40 (line in Coconut source)
 
 
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCovector',))  #36 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCovector',))  #40 (line in Coconut source)
 
-@_coconut_tco  #42 (line in Coconut source)
-def _coconut_op_U24_U2a(f: Covector[T.Any], v: T.Any) -> T.Any:  #42 (line in Coconut source)
+@_coconut_tco  #46 (line in Coconut source)
+def _coconut_op_U24_U2a(f: Covector[T.Any], v: T.Any) -> T.Any:  #46 (line in Coconut source)
     """
     ($*) :: Representable f => Covector r (Rep f) -> f r -> r
     -- applies a linear function to a vector
-    """  #46 (line in Coconut source)
-    return _coconut_tail_call_of(f.runCovector)(_coconut_partial(index, v))  #47 (line in Coconut source)
+    """  #50 (line in Coconut source)
+    return _coconut_tail_call_of(f.runCovector)(_coconut_partial(index, v))  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U24_U2a)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U24_U2a)  #46 (line in Coconut source)
 
 
-__all__ = ["Covector",]  #50 (line in Coconut source)
+__all__ = ["Covector",]  #54 (line in Coconut source)

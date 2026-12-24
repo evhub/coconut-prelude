@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4a34f062
+# __coconut_hash__ = 0x4795c521
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Lens/Operators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -132,1167 +132,1167 @@ from prelude.Control.Lens.Setter import modifying  #29 (line in Coconut source)
 from prelude.Control.Lens.Setter import imodifying  #29 (line in Coconut source)
 from prelude.Control.Lens.Setter import set  #29 (line in Coconut source)
 from prelude.Control.Lens.Setter import iset  #29 (line in Coconut source)
-from prelude.Control.Lens.Traversal import traverseOf  #30 (line in Coconut source)
-from prelude.Control.Lens.Traversal import itraverseOf  #30 (line in Coconut source)
-from prelude.Control.Lens.Type import Optic  #31 (line in Coconut source)
-from prelude.Control.Lens.Type import Getter  #31 (line in Coconut source)
-from prelude.Control.Lens.Type import Fold  #31 (line in Coconut source)
-from prelude.Control.Lens.Type import Setter  #31 (line in Coconut source)
-from prelude.Control.Lens.Type import Lens  #31 (line in Coconut source)
-from prelude.Control.Lens.Type import Traversal  #31 (line in Coconut source)
-from prelude.Control.Lens.Type import IndexedGetter  #31 (line in Coconut source)
-from prelude.Control.Lens.Type import IndexedFold  #31 (line in Coconut source)
-from prelude.Control.Lens.Type import IndexedSetter  #31 (line in Coconut source)
-from prelude.Control.Lens.Type import IndexedTraversal  #31 (line in Coconut source)
-from prelude.Control.Monad.State import execState  #43 (line in Coconut source)
+from prelude.Control.Lens.Traversal import traverseOf  #38 (line in Coconut source)
+from prelude.Control.Lens.Traversal import itraverseOf  #38 (line in Coconut source)
+from prelude.Control.Lens.Type import Optic  #39 (line in Coconut source)
+from prelude.Control.Lens.Type import Getter  #39 (line in Coconut source)
+from prelude.Control.Lens.Type import Fold  #39 (line in Coconut source)
+from prelude.Control.Lens.Type import Setter  #39 (line in Coconut source)
+from prelude.Control.Lens.Type import Lens  #39 (line in Coconut source)
+from prelude.Control.Lens.Type import Traversal  #39 (line in Coconut source)
+from prelude.Control.Lens.Type import IndexedGetter  #39 (line in Coconut source)
+from prelude.Control.Lens.Type import IndexedFold  #39 (line in Coconut source)
+from prelude.Control.Lens.Type import IndexedSetter  #39 (line in Coconut source)
+from prelude.Control.Lens.Type import IndexedTraversal  #39 (line in Coconut source)
+from prelude.Control.Monad.State import execState  #51 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #155 (line in Coconut source)
-def _coconut_op_U5e_U2e(s: T.Any, l: Getter) -> T.Any:  #155 (line in Coconut source)
+@_coconut_tco  #163 (line in Coconut source)
+def _coconut_op_U5e_U2e(s: T.Any, l: Getter) -> T.Any:  #163 (line in Coconut source)
     """
     (^.) :: s -> Getter s a -> a
-    """  #158 (line in Coconut source)
-    return _coconut_tail_call_of(view)(l, s)  #159 (line in Coconut source)
+    """  #166 (line in Coconut source)
+    return _coconut_tail_call_of(view)(l, s)  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U2e)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U2e)  #163 (line in Coconut source)
 
 
-@_coconut_tco  #162 (line in Coconut source)
-def _coconut_op_U5e_U2e_U2e(s: T.Any, l: Fold) -> T.List[T.Any]:  #162 (line in Coconut source)
+@_coconut_tco  #170 (line in Coconut source)
+def _coconut_op_U5e_U2e_U2e(s: T.Any, l: Fold) -> T.List[T.Any]:  #170 (line in Coconut source)
     """
     (^..) :: s -> Fold s a -> [a]
-    """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(toListOf)(l, s)  #166 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    return _coconut_tail_call_of(toListOf)(l, s)  #174 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U2e_U2e)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U2e_U2e)  #170 (line in Coconut source)
 
 
-@_coconut_tco  #169 (line in Coconut source)
-def _coconut_op_U5e_U3f(s: T.Any, l: Fold) -> Maybe[T.Any]:  #169 (line in Coconut source)
+@_coconut_tco  #177 (line in Coconut source)
+def _coconut_op_U5e_U3f(s: T.Any, l: Fold) -> Maybe[T.Any]:  #177 (line in Coconut source)
     """
     (^?) :: s -> Fold s a -> Maybe a
-    """  #172 (line in Coconut source)
-    return _coconut_tail_call_of(preview)(l, s)  #173 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U3f)  #169 (line in Coconut source)
-
-
-@_coconut_tco  #176 (line in Coconut source)
-def _coconut_op_U5e_U3f_U21(s: T.Any, l: Fold) -> T.Any:  #176 (line in Coconut source)
-    """
-    (^?!) :: s -> Fold s a -> a
-    -- the first focus, which has to exist
     """  #180 (line in Coconut source)
-    return _coconut_tail_call_of(fromJust)(preview(l, s))  #181 (line in Coconut source)
+    return _coconut_tail_call_of(preview)(l, s)  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U3f_U21)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U3f)  #177 (line in Coconut source)
 
 
 @_coconut_tco  #184 (line in Coconut source)
-def _coconut_op_U5e_U40_U2e(s: T.Any, l: IndexedGetter) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #184 (line in Coconut source)
+def _coconut_op_U5e_U3f_U21(s: T.Any, l: Fold) -> T.Any:  #184 (line in Coconut source)
+    """
+    (^?!) :: s -> Fold s a -> a
+    -- the first focus, which has to exist
+    """  #188 (line in Coconut source)
+    return _coconut_tail_call_of(fromJust)(preview(l, s))  #189 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U3f_U21)  #184 (line in Coconut source)
+
+
+@_coconut_tco  #192 (line in Coconut source)
+def _coconut_op_U5e_U40_U2e(s: T.Any, l: IndexedGetter) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #192 (line in Coconut source)
     """
     (^@.) :: s -> IndexedGetter i s a -> (i, a)
-    """  #187 (line in Coconut source)
-    return _coconut_tail_call_of(iview)(l, s)  #188 (line in Coconut source)
+    """  #195 (line in Coconut source)
+    return _coconut_tail_call_of(iview)(l, s)  #196 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U40_U2e)  #184 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U40_U2e)  #192 (line in Coconut source)
 
 
-@_coconut_tco  #191 (line in Coconut source)
-def _coconut_op_U5e_U40_U2e_U2e(s: T.Any, l: IndexedFold) -> T.List[(_coconut.typing.Tuple[T.Any, T.Any])]:  #191 (line in Coconut source)
+@_coconut_tco  #199 (line in Coconut source)
+def _coconut_op_U5e_U40_U2e_U2e(s: T.Any, l: IndexedFold) -> T.List[(_coconut.typing.Tuple[T.Any, T.Any])]:  #199 (line in Coconut source)
     """
     (^@..) :: s -> IndexedFold i s a -> [(i, a)]
-    """  #194 (line in Coconut source)
-    return _coconut_tail_call_of(itoListOf)(l, s)  #195 (line in Coconut source)
+    """  #202 (line in Coconut source)
+    return _coconut_tail_call_of(itoListOf)(l, s)  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U40_U2e_U2e)  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U40_U2e_U2e)  #199 (line in Coconut source)
 
 
-@_coconut_tco  #198 (line in Coconut source)
-def _coconut_op_U5e_U40_U3f(s: T.Any, l: IndexedFold) -> Maybe[(_coconut.typing.Tuple[T.Any, T.Any])]:  #198 (line in Coconut source)
+@_coconut_tco  #206 (line in Coconut source)
+def _coconut_op_U5e_U40_U3f(s: T.Any, l: IndexedFold) -> Maybe[(_coconut.typing.Tuple[T.Any, T.Any])]:  #206 (line in Coconut source)
     """
     (^@?) :: s -> IndexedFold i s a -> Maybe (i, a)
-    """  #201 (line in Coconut source)
-    return _coconut_tail_call_of(ipreview)(l, s)  #202 (line in Coconut source)
+    """  #209 (line in Coconut source)
+    return _coconut_tail_call_of(ipreview)(l, s)  #210 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U40_U3f)  #198 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U40_U3f)  #206 (line in Coconut source)
 
 
-@_coconut_tco  #205 (line in Coconut source)
-def _coconut_op_U5e_U40_U3f_U21(s: T.Any, l: IndexedFold) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #205 (line in Coconut source)
+@_coconut_tco  #213 (line in Coconut source)
+def _coconut_op_U5e_U40_U3f_U21(s: T.Any, l: IndexedFold) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #213 (line in Coconut source)
     """
     (^@?!) :: s -> IndexedFold i s a -> (i, a)
-    """  #208 (line in Coconut source)
-    return _coconut_tail_call_of(fromJust)(ipreview(l, s))  #209 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U40_U3f_U21)  #205 (line in Coconut source)
-
-
-@_coconut_tco  #212 (line in Coconut source)
-def _coconut_op_U3c_U2e(l: Optic, r: Optic) -> Optic:  #212 (line in Coconut source)
-    """
-    (<.) :: IndexedTraversal i s t a b -> Traversal a b c d -> IndexedTraversal i s t c d
-    -- l .. r with l's indices
     """  #216 (line in Coconut source)
-    return _coconut_tail_call_of(indexBy)(l, r)  #217 (line in Coconut source)
+    return _coconut_tail_call_of(fromJust)(ipreview(l, s))  #217 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2e)  #212 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U40_U3f_U21)  #213 (line in Coconut source)
 
 
 @_coconut_tco  #220 (line in Coconut source)
-def _coconut_op_U3c_U2e_U3e(l: Optic, r: Optic) -> Optic:  #220 (line in Coconut source)
+def _coconut_op_U3c_U2e(l: Optic, r: Optic) -> Optic:  #220 (line in Coconut source)
+    """
+    (<.) :: IndexedTraversal i s t a b -> Traversal a b c d -> IndexedTraversal i s t c d
+    -- l .. r with l's indices
+    """  #224 (line in Coconut source)
+    return _coconut_tail_call_of(indexBy)(l, r)  #225 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2e)  #220 (line in Coconut source)
+
+
+@_coconut_tco  #228 (line in Coconut source)
+def _coconut_op_U3c_U2e_U3e(l: Optic, r: Optic) -> Optic:  #228 (line in Coconut source)
     """
     (<.>) :: IndexedTraversal i s t a b -> IndexedTraversal j a b c d -> IndexedTraversal (i, j) s t c d
     -- l .. r with pairs of both indices
-    """  #224 (line in Coconut source)
-    return _coconut_tail_call_of(icompose)(lambda i, j: (i, j), l, r)  #225 (line in Coconut source)
+    """  #232 (line in Coconut source)
+    return _coconut_tail_call_of(icompose)(lambda i, j: (i, j), l, r)  #233 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2e_U3e)  #220 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2e_U3e)  #228 (line in Coconut source)
 
 
-def _coconut_op_U25_U25_U7e(l: Traversal, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #228 (line in Coconut source)
+def _coconut_op_U25_U25_U7e(l: Traversal, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #236 (line in Coconut source)
     """
     (%%~) :: Traversal s t a b -> (a -> f b) -> s -> f t
-    """  #231 (line in Coconut source)
-    return _coconut_partial(traverseOf, l, func)  #232 (line in Coconut source)
+    """  #239 (line in Coconut source)
+    return _coconut_partial(traverseOf, l, func)  #240 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U25_U7e)  #228 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U25_U7e)  #236 (line in Coconut source)
 
 
-def _coconut_op_U25_U25_U40_U7e(l: IndexedTraversal, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #235 (line in Coconut source)
+def _coconut_op_U25_U25_U40_U7e(l: IndexedTraversal, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #243 (line in Coconut source)
     """
     (%%@~) :: IndexedTraversal i s t a b -> (i -> a -> f b) -> s -> f t
-    """  #238 (line in Coconut source)
-    return _coconut_partial(itraverseOf, l, func)  #239 (line in Coconut source)
+    """  #246 (line in Coconut source)
+    return _coconut_partial(itraverseOf, l, func)  #247 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U25_U40_U7e)  #235 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U25_U40_U7e)  #243 (line in Coconut source)
 
 
-def _coconut_op_U25_U40_U7e(l: IndexedSetter, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #242 (line in Coconut source)
+def _coconut_op_U25_U40_U7e(l: IndexedSetter, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #250 (line in Coconut source)
     """
     (%@~) :: IndexedSetter i s t a b -> (i -> a -> b) -> s -> t
-    """  #245 (line in Coconut source)
-    return _coconut_partial(iover, l, func)  #246 (line in Coconut source)
+    """  #253 (line in Coconut source)
+    return _coconut_partial(iover, l, func)  #254 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U40_U7e)  #242 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U40_U7e)  #250 (line in Coconut source)
 
 
-def _coconut_op_U2e_U40_U7e(l: IndexedSetter, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #249 (line in Coconut source)
+def _coconut_op_U2e_U40_U7e(l: IndexedSetter, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #257 (line in Coconut source)
     """
     (.@~) :: IndexedSetter i s t a b -> (i -> b) -> s -> t
-    """  #252 (line in Coconut source)
-    return _coconut_partial(iset, l, func)  #253 (line in Coconut source)
+    """  #260 (line in Coconut source)
+    return _coconut_partial(iset, l, func)  #261 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U40_U7e)  #249 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U40_U7e)  #257 (line in Coconut source)
 
 
-@_coconut_tco  #256 (line in Coconut source)
-def _coconut_op_U25_U40_U7e_U3d(l: IndexedSetter, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> T.Any:  #256 (line in Coconut source)
+@_coconut_tco  #264 (line in Coconut source)
+def _coconut_op_U25_U40_U7e_U3d(l: IndexedSetter, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> T.Any:  #264 (line in Coconut source)
     """
     (%@~=) :: MonadState s m => IndexedSetter i s s a b -> (i -> a -> b) -> m ()
-    """  #259 (line in Coconut source)
-    return _coconut_tail_call_of(imodifying)(l, func)  #260 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U40_U7e_U3d)  #256 (line in Coconut source)
-
-
-@_coconut_tco  #263 (line in Coconut source)
-def _coconut_op_U26_U7e(s: T.Any, m: T.Any) -> T.Any:  #263 (line in Coconut source)
-    """
-    (&~) :: s -> State s a -> s
-    -- updates s with State operators: s &~ (_1 .~= 5)
     """  #267 (line in Coconut source)
-    return _coconut_tail_call_of(execState)(m, s)  #268 (line in Coconut source)
+    return _coconut_tail_call_of(imodifying)(l, func)  #268 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U26_U7e)  #263 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U40_U7e_U3d)  #264 (line in Coconut source)
 
 
 @_coconut_tco  #271 (line in Coconut source)
-def _coconut_op_U3c_U7e(l: Setter, m: T.Any) -> T.Any:  #271 (line in Coconut source)
+def _coconut_op_U26_U7e(s: T.Any, m: T.Any) -> T.Any:  #271 (line in Coconut source)
+    """
+    (&~) :: s -> State s a -> s
+    -- updates s with State operators: s &~ (_1 .~= 5)
+    """  #275 (line in Coconut source)
+    return _coconut_tail_call_of(execState)(m, s)  #276 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U26_U7e)  #271 (line in Coconut source)
+
+
+@_coconut_tco  #279 (line in Coconut source)
+def _coconut_op_U3c_U7e(l: Setter, m: T.Any) -> T.Any:  #279 (line in Coconut source)
     """
     (<~) :: MonadState s m => Setter s s a b -> m b -> m ()
     -- sets part of the state to the result of an action
-    """  #275 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(m, _coconut_partial(assign, l))  #276 (line in Coconut source)
+    """  #283 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(m, _coconut_partial(assign, l))  #284 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7e)  #271 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7e)  #279 (line in Coconut source)
 
 
-def _coconut_op_U25_U7e(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #279 (line in Coconut source)
+def _coconut_op_U25_U7e(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #287 (line in Coconut source)
     """
     (%~) :: Setter s t a b -> (a -> b) -> s -> t
     -- applies a function to each focus
-    """  #283 (line in Coconut source)
-    return _coconut_partial(over, l, func)  #284 (line in Coconut source)
+    """  #291 (line in Coconut source)
+    return _coconut_partial(over, l, func)  #292 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U7e)  #279 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U7e)  #287 (line in Coconut source)
 
 
-def _coconut_op_U3c_U25_U7e(l: Lens, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #287 (line in Coconut source)
+def _coconut_op_U3c_U25_U7e(l: Lens, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #295 (line in Coconut source)
     """
     (<%~) :: Lens s t a b -> (a -> b) -> s -> (b, t)
-    """  #290 (line in Coconut source)
-    return _coconut_partial(overNew, l, func)  #291 (line in Coconut source)
+    """  #298 (line in Coconut source)
+    return _coconut_partial(overNew, l, func)  #299 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U25_U7e)  #287 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U25_U7e)  #295 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U25_U7e(l: Lens, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #294 (line in Coconut source)
+def _coconut_op_U3c_U3c_U25_U7e(l: Lens, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #302 (line in Coconut source)
     """
     (<<%~) :: Lens s t a b -> (a -> b) -> s -> (a, t)
-    """  #297 (line in Coconut source)
-    return _coconut_partial(overOld, l, func)  #298 (line in Coconut source)
+    """  #305 (line in Coconut source)
+    return _coconut_partial(overOld, l, func)  #306 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U25_U7e)  #294 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U25_U7e)  #302 (line in Coconut source)
 
 
-@_coconut_tco  #301 (line in Coconut source)
-def _coconut_op_U25_U7e_U3d(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #301 (line in Coconut source)
+@_coconut_tco  #309 (line in Coconut source)
+def _coconut_op_U25_U7e_U3d(l: Setter, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #309 (line in Coconut source)
     """
     (%~=) :: MonadState s m => Setter s s a b -> (a -> b) -> m ()
-    """  #304 (line in Coconut source)
-    return _coconut_tail_call_of(modifying)(l, func)  #305 (line in Coconut source)
+    """  #312 (line in Coconut source)
+    return _coconut_tail_call_of(modifying)(l, func)  #313 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U7e_U3d)  #301 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U7e_U3d)  #309 (line in Coconut source)
 
 
-@_coconut_tco  #308 (line in Coconut source)
-def _coconut_op_U3c_U25_U7e_U3d(l: Lens, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #308 (line in Coconut source)
+@_coconut_tco  #316 (line in Coconut source)
+def _coconut_op_U3c_U25_U7e_U3d(l: Lens, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #316 (line in Coconut source)
     """
     (<%~=) :: MonadState s m => Lens s s a b -> (a -> b) -> m b
-    """  #311 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose(func, ((lambda y: (y, y)), 0, False)))  #312 (line in Coconut source)
+    """  #319 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose(func, ((lambda y: (y, y)), 0, False)))  #320 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U25_U7e_U3d)  #308 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U25_U7e_U3d)  #316 (line in Coconut source)
 
 
-@_coconut_tco  #315 (line in Coconut source)
-def _coconut_op_U3c_U3c_U25_U7e_U3d(l: Lens, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #315 (line in Coconut source)
+@_coconut_tco  #323 (line in Coconut source)
+def _coconut_op_U3c_U3c_U25_U7e_U3d(l: Lens, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #323 (line in Coconut source)
     """
     (<<%~=) :: MonadState s m => Lens s s a b -> (a -> b) -> m a
-    """  #318 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, func(y)))  #319 (line in Coconut source)
+    """  #326 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, func(y)))  #327 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U25_U7e_U3d)  #315 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U25_U7e_U3d)  #323 (line in Coconut source)
 
 
-def _coconut_op_U2e_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #322 (line in Coconut source)
+def _coconut_op_U2e_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #330 (line in Coconut source)
     """
     (.~) :: Setter s t a b -> b -> s -> t
     -- sets each focus
-    """  #326 (line in Coconut source)
-    return _coconut_partial(set, l, x)  #327 (line in Coconut source)
+    """  #334 (line in Coconut source)
+    return _coconut_partial(set, l, x)  #335 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U7e)  #322 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U7e)  #330 (line in Coconut source)
 
 
-def _coconut_op_U3c_U2e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #330 (line in Coconut source)
+def _coconut_op_U3c_U2e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #338 (line in Coconut source)
     """
     (<.~) :: Lens s t a b -> b -> s -> (b, t)
-    """  #333 (line in Coconut source)
-    return _coconut_partial(overNew, l, const(x))  #334 (line in Coconut source)
+    """  #341 (line in Coconut source)
+    return _coconut_partial(overNew, l, const(x))  #342 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2e_U7e)  #330 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2e_U7e)  #338 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U2e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #337 (line in Coconut source)
+def _coconut_op_U3c_U3c_U2e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #345 (line in Coconut source)
     """
     (<<.~) :: Lens s t a b -> b -> s -> (a, t)
-    """  #340 (line in Coconut source)
-    return _coconut_partial(overOld, l, const(x))  #341 (line in Coconut source)
+    """  #348 (line in Coconut source)
+    return _coconut_partial(overOld, l, const(x))  #349 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2e_U7e)  #337 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2e_U7e)  #345 (line in Coconut source)
 
 
-@_coconut_tco  #344 (line in Coconut source)
-def _coconut_op_U2e_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #344 (line in Coconut source)
+@_coconut_tco  #352 (line in Coconut source)
+def _coconut_op_U2e_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #352 (line in Coconut source)
     """
     (.~=) :: MonadState s m => Setter s s a b -> b -> m ()
-    """  #347 (line in Coconut source)
-    return _coconut_tail_call_of(assign)(l, x)  #348 (line in Coconut source)
+    """  #355 (line in Coconut source)
+    return _coconut_tail_call_of(assign)(l, x)  #356 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U7e_U3d)  #344 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U7e_U3d)  #352 (line in Coconut source)
 
 
-@_coconut_tco  #351 (line in Coconut source)
-def _coconut_op_U3c_U2e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #351 (line in Coconut source)
+@_coconut_tco  #359 (line in Coconut source)
+def _coconut_op_U3c_U2e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #359 (line in Coconut source)
     """
     (<.~=) :: MonadState s m => Lens s s a b -> b -> m b
-    """  #354 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose(const(x), ((lambda y: (y, y)), 0, False)))  #355 (line in Coconut source)
+    """  #362 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose(const(x), ((lambda y: (y, y)), 0, False)))  #363 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2e_U7e_U3d)  #351 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2e_U7e_U3d)  #359 (line in Coconut source)
 
 
-@_coconut_tco  #358 (line in Coconut source)
-def _coconut_op_U3c_U3c_U2e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #358 (line in Coconut source)
+@_coconut_tco  #366 (line in Coconut source)
+def _coconut_op_U3c_U3c_U2e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #366 (line in Coconut source)
     """
     (<<.~=) :: MonadState s m => Lens s s a b -> b -> m a
-    """  #361 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, const(x)(y)))  #362 (line in Coconut source)
+    """  #369 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, const(x)(y)))  #370 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2e_U7e_U3d)  #358 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2e_U7e_U3d)  #366 (line in Coconut source)
 
 
-def _coconut_op_U3f_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #365 (line in Coconut source)
+def _coconut_op_U3f_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #373 (line in Coconut source)
     """
     (?~) :: Setter s t a b -> b -> s -> t
     -- sets each focus to Just(x)
-    """  #369 (line in Coconut source)
-    return _coconut_partial(over, l, const(Just(x)))  #370 (line in Coconut source)
+    """  #377 (line in Coconut source)
+    return _coconut_partial(over, l, const(Just(x)))  #378 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3f_U7e)  #365 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3f_U7e)  #373 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3f_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #373 (line in Coconut source)
+def _coconut_op_U3c_U3f_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #381 (line in Coconut source)
     """
     (<?~) :: Lens s t a (Maybe b) -> b -> s -> (b, t)
-    """  #376 (line in Coconut source)
-    return _coconut_partial(overWith, l, const((x, Just(x))))  #377 (line in Coconut source)
+    """  #384 (line in Coconut source)
+    return _coconut_partial(overWith, l, const((x, Just(x))))  #385 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3f_U7e)  #373 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3f_U7e)  #381 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U3f_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #380 (line in Coconut source)
+def _coconut_op_U3c_U3c_U3f_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #388 (line in Coconut source)
     """
     (<<?~) :: Lens s t a b -> b -> s -> (a, t)
-    """  #383 (line in Coconut source)
-    return _coconut_partial(overOld, l, const(Just(x)))  #384 (line in Coconut source)
+    """  #391 (line in Coconut source)
+    return _coconut_partial(overOld, l, const(Just(x)))  #392 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3f_U7e)  #380 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3f_U7e)  #388 (line in Coconut source)
 
 
-@_coconut_tco  #387 (line in Coconut source)
-def _coconut_op_U3f_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #387 (line in Coconut source)
+@_coconut_tco  #395 (line in Coconut source)
+def _coconut_op_U3f_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #395 (line in Coconut source)
     """
     (?~=) :: MonadState s m => Setter s s a b -> b -> m ()
-    """  #390 (line in Coconut source)
-    return _coconut_tail_call_of(modifying)(l, const(Just(x)))  #391 (line in Coconut source)
+    """  #398 (line in Coconut source)
+    return _coconut_tail_call_of(modifying)(l, const(Just(x)))  #399 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3f_U7e_U3d)  #387 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3f_U7e_U3d)  #395 (line in Coconut source)
 
 
-@_coconut_tco  #394 (line in Coconut source)
-def _coconut_op_U3c_U3f_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #394 (line in Coconut source)
+@_coconut_tco  #402 (line in Coconut source)
+def _coconut_op_U3c_U3f_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #402 (line in Coconut source)
     """
     (<?~=) :: MonadState s m => Lens s s a b -> b -> m b
-    """  #397 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, const((x, Just(x))))  #398 (line in Coconut source)
+    """  #405 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, const((x, Just(x))))  #406 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3f_U7e_U3d)  #394 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3f_U7e_U3d)  #402 (line in Coconut source)
 
 
-@_coconut_tco  #401 (line in Coconut source)
-def _coconut_op_U3c_U3c_U3f_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #401 (line in Coconut source)
+@_coconut_tco  #409 (line in Coconut source)
+def _coconut_op_U3c_U3c_U3f_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #409 (line in Coconut source)
     """
     (<<?~=) :: MonadState s m => Lens s s a b -> b -> m a
-    """  #404 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, const(Just(x))(y)))  #405 (line in Coconut source)
+    """  #412 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, const(Just(x))(y)))  #413 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3f_U7e_U3d)  #401 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3f_U7e_U3d)  #409 (line in Coconut source)
 
 
-def _coconut_op_U2b_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #408 (line in Coconut source)
+def _coconut_op_U2b_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #416 (line in Coconut source)
     """
     (+~) :: Setter s t a b -> a -> s -> t
     -- adds x to each focus
-    """  #412 (line in Coconut source)
-    return _coconut_partial(over, l, (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())))  #413 (line in Coconut source)
+    """  #420 (line in Coconut source)
+    return _coconut_partial(over, l, (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())))  #421 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2b_U7e)  #408 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2b_U7e)  #416 (line in Coconut source)
 
 
-def _coconut_op_U3c_U2b_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #416 (line in Coconut source)
+def _coconut_op_U3c_U2b_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #424 (line in Coconut source)
     """
     (<+~) :: Lens s t a b -> a -> s -> (b, t)
-    """  #419 (line in Coconut source)
-    return _coconut_partial(overNew, l, (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())))  #420 (line in Coconut source)
+    """  #427 (line in Coconut source)
+    return _coconut_partial(overNew, l, (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())))  #428 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2b_U7e)  #416 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2b_U7e)  #424 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U2b_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #423 (line in Coconut source)
+def _coconut_op_U3c_U3c_U2b_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #431 (line in Coconut source)
     """
     (<<+~) :: Lens s t a b -> a -> s -> (a, t)
-    """  #426 (line in Coconut source)
-    return _coconut_partial(overOld, l, (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())))  #427 (line in Coconut source)
+    """  #434 (line in Coconut source)
+    return _coconut_partial(overOld, l, (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())))  #435 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2b_U7e)  #423 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2b_U7e)  #431 (line in Coconut source)
 
 
-@_coconut_tco  #430 (line in Coconut source)
-def _coconut_op_U2b_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #430 (line in Coconut source)
+@_coconut_tco  #438 (line in Coconut source)
+def _coconut_op_U2b_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #438 (line in Coconut source)
     """
     (+~=) :: MonadState s m => Setter s s a b -> a -> m ()
-    """  #433 (line in Coconut source)
-    return _coconut_tail_call_of(modifying)(l, (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())))  #434 (line in Coconut source)
+    """  #441 (line in Coconut source)
+    return _coconut_tail_call_of(modifying)(l, (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())))  #442 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2b_U7e_U3d)  #430 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2b_U7e_U3d)  #438 (line in Coconut source)
 
 
-@_coconut_tco  #437 (line in Coconut source)
-def _coconut_op_U3c_U2b_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #437 (line in Coconut source)
+@_coconut_tco  #445 (line in Coconut source)
+def _coconut_op_U3c_U2b_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #445 (line in Coconut source)
     """
     (<+~=) :: MonadState s m => Lens s s a b -> a -> m b
-    """  #440 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())), ((lambda y: (y, y)), 0, False)))  #441 (line in Coconut source)
+    """  #448 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())), ((lambda y: (y, y)), 0, False)))  #449 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2b_U7e_U3d)  #437 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2b_U7e_U3d)  #445 (line in Coconut source)
 
 
-@_coconut_tco  #444 (line in Coconut source)
-def _coconut_op_U3c_U3c_U2b_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #444 (line in Coconut source)
+@_coconut_tco  #452 (line in Coconut source)
+def _coconut_op_U3c_U3c_U2b_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #452 (line in Coconut source)
     """
     (<<+~=) :: MonadState s m => Lens s s a b -> a -> m a
-    """  #447 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ()))(y)))  #448 (line in Coconut source)
+    """  #455 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ()))(y)))  #456 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2b_U7e_U3d)  #444 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2b_U7e_U3d)  #452 (line in Coconut source)
 
 
-def _coconut_op_U2d_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #451 (line in Coconut source)
+def _coconut_op_U2d_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #459 (line in Coconut source)
     """
     (-~) :: Setter s t a b -> a -> s -> t
     -- subtracts x from each focus
-    """  #455 (line in Coconut source)
-    return _coconut_partial(over, l, (_coconut_complex_partial(_coconut_minus, {1: x}, 2, ())))  #456 (line in Coconut source)
+    """  #463 (line in Coconut source)
+    return _coconut_partial(over, l, (_coconut_complex_partial(_coconut_minus, {1: x}, 2, ())))  #464 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2d_U7e)  #451 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2d_U7e)  #459 (line in Coconut source)
 
 
-def _coconut_op_U3c_U2d_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #459 (line in Coconut source)
+def _coconut_op_U3c_U2d_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #467 (line in Coconut source)
     """
     (<-~) :: Lens s t a b -> a -> s -> (b, t)
-    """  #462 (line in Coconut source)
-    return _coconut_partial(overNew, l, (_coconut_complex_partial(_coconut_minus, {1: x}, 2, ())))  #463 (line in Coconut source)
+    """  #470 (line in Coconut source)
+    return _coconut_partial(overNew, l, (_coconut_complex_partial(_coconut_minus, {1: x}, 2, ())))  #471 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2d_U7e)  #459 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2d_U7e)  #467 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U2d_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #466 (line in Coconut source)
+def _coconut_op_U3c_U3c_U2d_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #474 (line in Coconut source)
     """
     (<<-~) :: Lens s t a b -> a -> s -> (a, t)
-    """  #469 (line in Coconut source)
-    return _coconut_partial(overOld, l, (_coconut_complex_partial(_coconut_minus, {1: x}, 2, ())))  #470 (line in Coconut source)
+    """  #477 (line in Coconut source)
+    return _coconut_partial(overOld, l, (_coconut_complex_partial(_coconut_minus, {1: x}, 2, ())))  #478 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2d_U7e)  #466 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2d_U7e)  #474 (line in Coconut source)
 
 
-@_coconut_tco  #473 (line in Coconut source)
-def _coconut_op_U2d_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #473 (line in Coconut source)
+@_coconut_tco  #481 (line in Coconut source)
+def _coconut_op_U2d_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #481 (line in Coconut source)
     """
     (-~=) :: MonadState s m => Setter s s a b -> a -> m ()
-    """  #476 (line in Coconut source)
-    return _coconut_tail_call_of(modifying)(l, (_coconut_complex_partial(_coconut_minus, {1: x}, 2, ())))  #477 (line in Coconut source)
+    """  #484 (line in Coconut source)
+    return _coconut_tail_call_of(modifying)(l, (_coconut_complex_partial(_coconut_minus, {1: x}, 2, ())))  #485 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2d_U7e_U3d)  #473 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2d_U7e_U3d)  #481 (line in Coconut source)
 
 
-@_coconut_tco  #480 (line in Coconut source)
-def _coconut_op_U3c_U2d_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #480 (line in Coconut source)
+@_coconut_tco  #488 (line in Coconut source)
+def _coconut_op_U3c_U2d_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #488 (line in Coconut source)
     """
     (<-~=) :: MonadState s m => Lens s s a b -> a -> m b
-    """  #483 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((_coconut_complex_partial(_coconut_minus, {1: x}, 2, ())), ((lambda y: (y, y)), 0, False)))  #484 (line in Coconut source)
+    """  #491 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((_coconut_complex_partial(_coconut_minus, {1: x}, 2, ())), ((lambda y: (y, y)), 0, False)))  #492 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2d_U7e_U3d)  #480 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2d_U7e_U3d)  #488 (line in Coconut source)
 
 
-@_coconut_tco  #487 (line in Coconut source)
-def _coconut_op_U3c_U3c_U2d_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #487 (line in Coconut source)
+@_coconut_tco  #495 (line in Coconut source)
+def _coconut_op_U3c_U3c_U2d_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #495 (line in Coconut source)
     """
     (<<-~=) :: MonadState s m => Lens s s a b -> a -> m a
-    """  #490 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (_coconut_complex_partial(_coconut_minus, {1: x}, 2, ()))(y)))  #491 (line in Coconut source)
+    """  #498 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (_coconut_complex_partial(_coconut_minus, {1: x}, 2, ()))(y)))  #499 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2d_U7e_U3d)  #487 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2d_U7e_U3d)  #495 (line in Coconut source)
 
 
-def _coconut_op_U2a_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #494 (line in Coconut source)
+def _coconut_op_U2a_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #502 (line in Coconut source)
     """
     (*~) :: Setter s t a b -> a -> s -> t
     -- multiplies each focus by x
-    """  #498 (line in Coconut source)
-    return _coconut_partial(over, l, (_coconut_complex_partial(_coconut.operator.mul, {1: x}, 2, ())))  #499 (line in Coconut source)
+    """  #506 (line in Coconut source)
+    return _coconut_partial(over, l, (_coconut_complex_partial(_coconut.operator.mul, {1: x}, 2, ())))  #507 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2a_U7e)  #494 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2a_U7e)  #502 (line in Coconut source)
 
 
-def _coconut_op_U3c_U2a_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #502 (line in Coconut source)
+def _coconut_op_U3c_U2a_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #510 (line in Coconut source)
     """
     (<*~) :: Lens s t a b -> a -> s -> (b, t)
-    """  #505 (line in Coconut source)
-    return _coconut_partial(overNew, l, (_coconut_complex_partial(_coconut.operator.mul, {1: x}, 2, ())))  #506 (line in Coconut source)
+    """  #513 (line in Coconut source)
+    return _coconut_partial(overNew, l, (_coconut_complex_partial(_coconut.operator.mul, {1: x}, 2, ())))  #514 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2a_U7e)  #502 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2a_U7e)  #510 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U2a_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #509 (line in Coconut source)
+def _coconut_op_U3c_U3c_U2a_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #517 (line in Coconut source)
     """
     (<<*~) :: Lens s t a b -> a -> s -> (a, t)
-    """  #512 (line in Coconut source)
-    return _coconut_partial(overOld, l, (_coconut_complex_partial(_coconut.operator.mul, {1: x}, 2, ())))  #513 (line in Coconut source)
+    """  #520 (line in Coconut source)
+    return _coconut_partial(overOld, l, (_coconut_complex_partial(_coconut.operator.mul, {1: x}, 2, ())))  #521 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2a_U7e)  #509 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2a_U7e)  #517 (line in Coconut source)
 
 
-@_coconut_tco  #516 (line in Coconut source)
-def _coconut_op_U2a_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #516 (line in Coconut source)
+@_coconut_tco  #524 (line in Coconut source)
+def _coconut_op_U2a_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #524 (line in Coconut source)
     """
     (*~=) :: MonadState s m => Setter s s a b -> a -> m ()
-    """  #519 (line in Coconut source)
-    return _coconut_tail_call_of(modifying)(l, (_coconut_complex_partial(_coconut.operator.mul, {1: x}, 2, ())))  #520 (line in Coconut source)
+    """  #527 (line in Coconut source)
+    return _coconut_tail_call_of(modifying)(l, (_coconut_complex_partial(_coconut.operator.mul, {1: x}, 2, ())))  #528 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2a_U7e_U3d)  #516 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2a_U7e_U3d)  #524 (line in Coconut source)
 
 
-@_coconut_tco  #523 (line in Coconut source)
-def _coconut_op_U3c_U2a_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #523 (line in Coconut source)
+@_coconut_tco  #531 (line in Coconut source)
+def _coconut_op_U3c_U2a_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #531 (line in Coconut source)
     """
     (<*~=) :: MonadState s m => Lens s s a b -> a -> m b
-    """  #526 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((_coconut_complex_partial(_coconut.operator.mul, {1: x}, 2, ())), ((lambda y: (y, y)), 0, False)))  #527 (line in Coconut source)
+    """  #534 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((_coconut_complex_partial(_coconut.operator.mul, {1: x}, 2, ())), ((lambda y: (y, y)), 0, False)))  #535 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2a_U7e_U3d)  #523 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2a_U7e_U3d)  #531 (line in Coconut source)
 
 
-@_coconut_tco  #530 (line in Coconut source)
-def _coconut_op_U3c_U3c_U2a_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #530 (line in Coconut source)
+@_coconut_tco  #538 (line in Coconut source)
+def _coconut_op_U3c_U3c_U2a_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #538 (line in Coconut source)
     """
     (<<*~=) :: MonadState s m => Lens s s a b -> a -> m a
-    """  #533 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (_coconut_complex_partial(_coconut.operator.mul, {1: x}, 2, ()))(y)))  #534 (line in Coconut source)
+    """  #541 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (_coconut_complex_partial(_coconut.operator.mul, {1: x}, 2, ()))(y)))  #542 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2a_U7e_U3d)  #530 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2a_U7e_U3d)  #538 (line in Coconut source)
 
 
-def _coconut_op_U2f_U2f_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #537 (line in Coconut source)
+def _coconut_op_U2f_U2f_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #545 (line in Coconut source)
     """
     (//~) :: Setter s t a b -> a -> s -> t
     -- divides each focus by x (with /, not //)
-    """  #541 (line in Coconut source)
-    return _coconut_partial(over, l, (_coconut_complex_partial(_coconut.operator.truediv, {1: x}, 2, ())))  #542 (line in Coconut source)
+    """  #549 (line in Coconut source)
+    return _coconut_partial(over, l, (_coconut_complex_partial(_coconut.operator.truediv, {1: x}, 2, ())))  #550 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2f_U2f_U7e)  #537 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2f_U2f_U7e)  #545 (line in Coconut source)
 
 
-def _coconut_op_U3c_U2f_U2f_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #545 (line in Coconut source)
+def _coconut_op_U3c_U2f_U2f_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #553 (line in Coconut source)
     """
     (<//~) :: Lens s t a b -> a -> s -> (b, t)
-    """  #548 (line in Coconut source)
-    return _coconut_partial(overNew, l, (_coconut_complex_partial(_coconut.operator.truediv, {1: x}, 2, ())))  #549 (line in Coconut source)
+    """  #556 (line in Coconut source)
+    return _coconut_partial(overNew, l, (_coconut_complex_partial(_coconut.operator.truediv, {1: x}, 2, ())))  #557 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2f_U2f_U7e)  #545 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2f_U2f_U7e)  #553 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U2f_U2f_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #552 (line in Coconut source)
+def _coconut_op_U3c_U3c_U2f_U2f_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #560 (line in Coconut source)
     """
     (<<//~) :: Lens s t a b -> a -> s -> (a, t)
-    """  #555 (line in Coconut source)
-    return _coconut_partial(overOld, l, (_coconut_complex_partial(_coconut.operator.truediv, {1: x}, 2, ())))  #556 (line in Coconut source)
+    """  #563 (line in Coconut source)
+    return _coconut_partial(overOld, l, (_coconut_complex_partial(_coconut.operator.truediv, {1: x}, 2, ())))  #564 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2f_U2f_U7e)  #552 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2f_U2f_U7e)  #560 (line in Coconut source)
 
 
-@_coconut_tco  #559 (line in Coconut source)
-def _coconut_op_U2f_U2f_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #559 (line in Coconut source)
+@_coconut_tco  #567 (line in Coconut source)
+def _coconut_op_U2f_U2f_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #567 (line in Coconut source)
     """
     (//~=) :: MonadState s m => Setter s s a b -> a -> m ()
-    """  #562 (line in Coconut source)
-    return _coconut_tail_call_of(modifying)(l, (_coconut_complex_partial(_coconut.operator.truediv, {1: x}, 2, ())))  #563 (line in Coconut source)
+    """  #570 (line in Coconut source)
+    return _coconut_tail_call_of(modifying)(l, (_coconut_complex_partial(_coconut.operator.truediv, {1: x}, 2, ())))  #571 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2f_U2f_U7e_U3d)  #559 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2f_U2f_U7e_U3d)  #567 (line in Coconut source)
 
 
-@_coconut_tco  #566 (line in Coconut source)
-def _coconut_op_U3c_U2f_U2f_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #566 (line in Coconut source)
+@_coconut_tco  #574 (line in Coconut source)
+def _coconut_op_U3c_U2f_U2f_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #574 (line in Coconut source)
     """
     (<//~=) :: MonadState s m => Lens s s a b -> a -> m b
-    """  #569 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((_coconut_complex_partial(_coconut.operator.truediv, {1: x}, 2, ())), ((lambda y: (y, y)), 0, False)))  #570 (line in Coconut source)
+    """  #577 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((_coconut_complex_partial(_coconut.operator.truediv, {1: x}, 2, ())), ((lambda y: (y, y)), 0, False)))  #578 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2f_U2f_U7e_U3d)  #566 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2f_U2f_U7e_U3d)  #574 (line in Coconut source)
 
 
-@_coconut_tco  #573 (line in Coconut source)
-def _coconut_op_U3c_U3c_U2f_U2f_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #573 (line in Coconut source)
+@_coconut_tco  #581 (line in Coconut source)
+def _coconut_op_U3c_U3c_U2f_U2f_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #581 (line in Coconut source)
     """
     (<<//~=) :: MonadState s m => Lens s s a b -> a -> m a
-    """  #576 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (_coconut_complex_partial(_coconut.operator.truediv, {1: x}, 2, ()))(y)))  #577 (line in Coconut source)
+    """  #584 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (_coconut_complex_partial(_coconut.operator.truediv, {1: x}, 2, ()))(y)))  #585 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2f_U2f_U7e_U3d)  #573 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2f_U2f_U7e_U3d)  #581 (line in Coconut source)
 
 
-def _coconut_op_U5e_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #580 (line in Coconut source)
+def _coconut_op_U5e_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #588 (line in Coconut source)
     """
     (^~) :: Setter s t a b -> e -> s -> t
     -- raises each focus to the power x
-    """  #584 (line in Coconut source)
-    return _coconut_partial(over, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #585 (line in Coconut source)
+    """  #592 (line in Coconut source)
+    return _coconut_partial(over, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #593 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U7e)  #580 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U7e)  #588 (line in Coconut source)
 
 
-def _coconut_op_U3c_U5e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #588 (line in Coconut source)
+def _coconut_op_U3c_U5e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #596 (line in Coconut source)
     """
     (<^~) :: Lens s t a b -> e -> s -> (b, t)
-    """  #591 (line in Coconut source)
-    return _coconut_partial(overNew, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #592 (line in Coconut source)
+    """  #599 (line in Coconut source)
+    return _coconut_partial(overNew, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #600 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U5e_U7e)  #588 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U5e_U7e)  #596 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U5e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #595 (line in Coconut source)
+def _coconut_op_U3c_U3c_U5e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #603 (line in Coconut source)
     """
     (<<^~) :: Lens s t a b -> e -> s -> (a, t)
-    """  #598 (line in Coconut source)
-    return _coconut_partial(overOld, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #599 (line in Coconut source)
+    """  #606 (line in Coconut source)
+    return _coconut_partial(overOld, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #607 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U5e_U7e)  #595 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U5e_U7e)  #603 (line in Coconut source)
 
 
-@_coconut_tco  #602 (line in Coconut source)
-def _coconut_op_U5e_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #602 (line in Coconut source)
+@_coconut_tco  #610 (line in Coconut source)
+def _coconut_op_U5e_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #610 (line in Coconut source)
     """
     (^~=) :: MonadState s m => Setter s s a b -> e -> m ()
-    """  #605 (line in Coconut source)
-    return _coconut_tail_call_of(modifying)(l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #606 (line in Coconut source)
+    """  #613 (line in Coconut source)
+    return _coconut_tail_call_of(modifying)(l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #614 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U7e_U3d)  #602 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U7e_U3d)  #610 (line in Coconut source)
 
 
-@_coconut_tco  #609 (line in Coconut source)
-def _coconut_op_U3c_U5e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #609 (line in Coconut source)
+@_coconut_tco  #617 (line in Coconut source)
+def _coconut_op_U3c_U5e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #617 (line in Coconut source)
     """
     (<^~=) :: MonadState s m => Lens s s a b -> e -> m b
-    """  #612 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())), ((lambda y: (y, y)), 0, False)))  #613 (line in Coconut source)
+    """  #620 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())), ((lambda y: (y, y)), 0, False)))  #621 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U5e_U7e_U3d)  #609 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U5e_U7e_U3d)  #617 (line in Coconut source)
 
 
-@_coconut_tco  #616 (line in Coconut source)
-def _coconut_op_U3c_U3c_U5e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #616 (line in Coconut source)
+@_coconut_tco  #624 (line in Coconut source)
+def _coconut_op_U3c_U3c_U5e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #624 (line in Coconut source)
     """
     (<<^~=) :: MonadState s m => Lens s s a b -> e -> m a
-    """  #619 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ()))(y)))  #620 (line in Coconut source)
+    """  #627 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ()))(y)))  #628 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U5e_U7e_U3d)  #616 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U5e_U7e_U3d)  #624 (line in Coconut source)
 
 
-def _coconut_op_U5e_U5e_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #623 (line in Coconut source)
+def _coconut_op_U5e_U5e_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #631 (line in Coconut source)
     """
     (^^~) :: Setter s t a b -> e -> s -> t
-    """  #626 (line in Coconut source)
-    return _coconut_partial(over, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #627 (line in Coconut source)
+    """  #634 (line in Coconut source)
+    return _coconut_partial(over, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #635 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U5e_U7e)  #623 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U5e_U7e)  #631 (line in Coconut source)
 
 
-def _coconut_op_U3c_U5e_U5e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #630 (line in Coconut source)
+def _coconut_op_U3c_U5e_U5e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #638 (line in Coconut source)
     """
     (<^^~) :: Lens s t a b -> e -> s -> (b, t)
-    """  #633 (line in Coconut source)
-    return _coconut_partial(overNew, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #634 (line in Coconut source)
+    """  #641 (line in Coconut source)
+    return _coconut_partial(overNew, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #642 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U5e_U5e_U7e)  #630 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U5e_U5e_U7e)  #638 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U5e_U5e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #637 (line in Coconut source)
+def _coconut_op_U3c_U3c_U5e_U5e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #645 (line in Coconut source)
     """
     (<<^^~) :: Lens s t a b -> e -> s -> (a, t)
-    """  #640 (line in Coconut source)
-    return _coconut_partial(overOld, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #641 (line in Coconut source)
+    """  #648 (line in Coconut source)
+    return _coconut_partial(overOld, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #649 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U5e_U5e_U7e)  #637 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U5e_U5e_U7e)  #645 (line in Coconut source)
 
 
-@_coconut_tco  #644 (line in Coconut source)
-def _coconut_op_U5e_U5e_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #644 (line in Coconut source)
+@_coconut_tco  #652 (line in Coconut source)
+def _coconut_op_U5e_U5e_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #652 (line in Coconut source)
     """
     (^^~=) :: MonadState s m => Setter s s a b -> e -> m ()
-    """  #647 (line in Coconut source)
-    return _coconut_tail_call_of(modifying)(l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #648 (line in Coconut source)
+    """  #655 (line in Coconut source)
+    return _coconut_tail_call_of(modifying)(l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #656 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U5e_U7e_U3d)  #644 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U5e_U7e_U3d)  #652 (line in Coconut source)
 
 
-@_coconut_tco  #651 (line in Coconut source)
-def _coconut_op_U3c_U5e_U5e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #651 (line in Coconut source)
+@_coconut_tco  #659 (line in Coconut source)
+def _coconut_op_U3c_U5e_U5e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #659 (line in Coconut source)
     """
     (<^^~=) :: MonadState s m => Lens s s a b -> e -> m b
-    """  #654 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())), ((lambda y: (y, y)), 0, False)))  #655 (line in Coconut source)
+    """  #662 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())), ((lambda y: (y, y)), 0, False)))  #663 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U5e_U5e_U7e_U3d)  #651 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U5e_U5e_U7e_U3d)  #659 (line in Coconut source)
 
 
-@_coconut_tco  #658 (line in Coconut source)
-def _coconut_op_U3c_U3c_U5e_U5e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #658 (line in Coconut source)
+@_coconut_tco  #666 (line in Coconut source)
+def _coconut_op_U3c_U3c_U5e_U5e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #666 (line in Coconut source)
     """
     (<<^^~=) :: MonadState s m => Lens s s a b -> e -> m a
-    """  #661 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ()))(y)))  #662 (line in Coconut source)
+    """  #669 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ()))(y)))  #670 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U5e_U5e_U7e_U3d)  #658 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U5e_U5e_U7e_U3d)  #666 (line in Coconut source)
 
 
-def _coconut_op_U2a_U2a_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #665 (line in Coconut source)
+def _coconut_op_U2a_U2a_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #673 (line in Coconut source)
     """
     (**~) :: Setter s t a b -> a -> s -> t
-    """  #668 (line in Coconut source)
-    return _coconut_partial(over, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #669 (line in Coconut source)
+    """  #676 (line in Coconut source)
+    return _coconut_partial(over, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #677 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2a_U2a_U7e)  #665 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2a_U2a_U7e)  #673 (line in Coconut source)
 
 
-def _coconut_op_U3c_U2a_U2a_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #672 (line in Coconut source)
+def _coconut_op_U3c_U2a_U2a_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #680 (line in Coconut source)
     """
     (<**~) :: Lens s t a b -> a -> s -> (b, t)
-    """  #675 (line in Coconut source)
-    return _coconut_partial(overNew, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #676 (line in Coconut source)
+    """  #683 (line in Coconut source)
+    return _coconut_partial(overNew, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #684 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2a_U2a_U7e)  #672 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2a_U2a_U7e)  #680 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U2a_U2a_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #679 (line in Coconut source)
+def _coconut_op_U3c_U3c_U2a_U2a_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #687 (line in Coconut source)
     """
     (<<**~) :: Lens s t a b -> a -> s -> (a, t)
-    """  #682 (line in Coconut source)
-    return _coconut_partial(overOld, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #683 (line in Coconut source)
+    """  #690 (line in Coconut source)
+    return _coconut_partial(overOld, l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #691 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2a_U2a_U7e)  #679 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2a_U2a_U7e)  #687 (line in Coconut source)
 
 
-@_coconut_tco  #686 (line in Coconut source)
-def _coconut_op_U2a_U2a_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #686 (line in Coconut source)
+@_coconut_tco  #694 (line in Coconut source)
+def _coconut_op_U2a_U2a_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #694 (line in Coconut source)
     """
     (**~=) :: MonadState s m => Setter s s a b -> a -> m ()
-    """  #689 (line in Coconut source)
-    return _coconut_tail_call_of(modifying)(l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #690 (line in Coconut source)
+    """  #697 (line in Coconut source)
+    return _coconut_tail_call_of(modifying)(l, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())))  #698 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2a_U2a_U7e_U3d)  #686 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2a_U2a_U7e_U3d)  #694 (line in Coconut source)
 
 
-@_coconut_tco  #693 (line in Coconut source)
-def _coconut_op_U3c_U2a_U2a_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #693 (line in Coconut source)
+@_coconut_tco  #701 (line in Coconut source)
+def _coconut_op_U3c_U2a_U2a_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #701 (line in Coconut source)
     """
     (<**~=) :: MonadState s m => Lens s s a b -> a -> m b
-    """  #696 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())), ((lambda y: (y, y)), 0, False)))  #697 (line in Coconut source)
+    """  #704 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ())), ((lambda y: (y, y)), 0, False)))  #705 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2a_U2a_U7e_U3d)  #693 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2a_U2a_U7e_U3d)  #701 (line in Coconut source)
 
 
-@_coconut_tco  #700 (line in Coconut source)
-def _coconut_op_U3c_U3c_U2a_U2a_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #700 (line in Coconut source)
+@_coconut_tco  #708 (line in Coconut source)
+def _coconut_op_U3c_U3c_U2a_U2a_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #708 (line in Coconut source)
     """
     (<<**~=) :: MonadState s m => Lens s s a b -> a -> m a
-    """  #703 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ()))(y)))  #704 (line in Coconut source)
+    """  #711 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (_coconut_complex_partial(_coconut.operator.pow, {1: x}, 2, ()))(y)))  #712 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2a_U2a_U7e_U3d)  #700 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U2a_U2a_U7e_U3d)  #708 (line in Coconut source)
 
 
-def _coconut_op_U7c_U7c_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #707 (line in Coconut source)
+def _coconut_op_U7c_U7c_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #715 (line in Coconut source)
     """
     (||~) :: Setter s t a b -> Bool -> s -> t
     -- each focus or x
-    """  #711 (line in Coconut source)
-    return _coconut_lambda_partial(over, l, (lambda y: y or x))  #712 (line in Coconut source)
+    """  #719 (line in Coconut source)
+    return _coconut_lambda_partial(over, l, (lambda y: y or x))  #720 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U7c_U7c_U7e)  #707 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U7c_U7c_U7e)  #715 (line in Coconut source)
 
 
-def _coconut_op_U3c_U7c_U7c_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #715 (line in Coconut source)
+def _coconut_op_U3c_U7c_U7c_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #723 (line in Coconut source)
     """
     (<||~) :: Lens s t a b -> Bool -> s -> (b, t)
-    """  #718 (line in Coconut source)
-    return _coconut_lambda_partial(overNew, l, (lambda y: y or x))  #719 (line in Coconut source)
+    """  #726 (line in Coconut source)
+    return _coconut_lambda_partial(overNew, l, (lambda y: y or x))  #727 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U7c_U7e)  #715 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U7c_U7e)  #723 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U7c_U7c_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #722 (line in Coconut source)
+def _coconut_op_U3c_U3c_U7c_U7c_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #730 (line in Coconut source)
     """
     (<<||~) :: Lens s t a b -> Bool -> s -> (a, t)
-    """  #725 (line in Coconut source)
-    return _coconut_lambda_partial(overOld, l, (lambda y: y or x))  #726 (line in Coconut source)
+    """  #733 (line in Coconut source)
+    return _coconut_lambda_partial(overOld, l, (lambda y: y or x))  #734 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U7c_U7c_U7e)  #722 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U7c_U7c_U7e)  #730 (line in Coconut source)
 
 
-@_coconut_tco  #729 (line in Coconut source)
-def _coconut_op_U7c_U7c_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #729 (line in Coconut source)
+@_coconut_tco  #737 (line in Coconut source)
+def _coconut_op_U7c_U7c_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #737 (line in Coconut source)
     """
     (||~=) :: MonadState s m => Setter s s a b -> Bool -> m ()
-    """  #732 (line in Coconut source)
-    return _coconut_tail_call_of(modifying)(l, (lambda y: y or x))  #733 (line in Coconut source)
+    """  #740 (line in Coconut source)
+    return _coconut_tail_call_of(modifying)(l, (lambda y: y or x))  #741 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U7c_U7c_U7e_U3d)  #729 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U7c_U7c_U7e_U3d)  #737 (line in Coconut source)
 
 
-@_coconut_tco  #736 (line in Coconut source)
-def _coconut_op_U3c_U7c_U7c_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #736 (line in Coconut source)
+@_coconut_tco  #744 (line in Coconut source)
+def _coconut_op_U3c_U7c_U7c_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #744 (line in Coconut source)
     """
     (<||~=) :: MonadState s m => Lens s s a b -> Bool -> m b
-    """  #739 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((lambda y: y or x), ((lambda y: (y, y)), 0, False)))  #740 (line in Coconut source)
+    """  #747 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((lambda y: y or x), ((lambda y: (y, y)), 0, False)))  #748 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U7c_U7e_U3d)  #736 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U7c_U7e_U3d)  #744 (line in Coconut source)
 
 
-@_coconut_tco  #743 (line in Coconut source)
-def _coconut_op_U3c_U3c_U7c_U7c_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #743 (line in Coconut source)
+@_coconut_tco  #751 (line in Coconut source)
+def _coconut_op_U3c_U3c_U7c_U7c_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #751 (line in Coconut source)
     """
     (<<||~=) :: MonadState s m => Lens s s a b -> Bool -> m a
-    """  #746 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (lambda y: y or x)(y)))  #747 (line in Coconut source)
+    """  #754 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (lambda y: y or x)(y)))  #755 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U7c_U7c_U7e_U3d)  #743 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U7c_U7c_U7e_U3d)  #751 (line in Coconut source)
 
 
-def _coconut_op_U26_U26_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #750 (line in Coconut source)
+def _coconut_op_U26_U26_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #758 (line in Coconut source)
     """
     (&&~) :: Setter s t a b -> Bool -> s -> t
     -- each focus and x
-    """  #754 (line in Coconut source)
-    return _coconut_lambda_partial(over, l, (lambda y: y and x))  #755 (line in Coconut source)
+    """  #762 (line in Coconut source)
+    return _coconut_lambda_partial(over, l, (lambda y: y and x))  #763 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U26_U26_U7e)  #750 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U26_U26_U7e)  #758 (line in Coconut source)
 
 
-def _coconut_op_U3c_U26_U26_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #758 (line in Coconut source)
+def _coconut_op_U3c_U26_U26_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #766 (line in Coconut source)
     """
     (<&&~) :: Lens s t a b -> Bool -> s -> (b, t)
-    """  #761 (line in Coconut source)
-    return _coconut_lambda_partial(overNew, l, (lambda y: y and x))  #762 (line in Coconut source)
+    """  #769 (line in Coconut source)
+    return _coconut_lambda_partial(overNew, l, (lambda y: y and x))  #770 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U26_U26_U7e)  #758 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U26_U26_U7e)  #766 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U26_U26_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #765 (line in Coconut source)
+def _coconut_op_U3c_U3c_U26_U26_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #773 (line in Coconut source)
     """
     (<<&&~) :: Lens s t a b -> Bool -> s -> (a, t)
-    """  #768 (line in Coconut source)
-    return _coconut_lambda_partial(overOld, l, (lambda y: y and x))  #769 (line in Coconut source)
+    """  #776 (line in Coconut source)
+    return _coconut_lambda_partial(overOld, l, (lambda y: y and x))  #777 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U26_U26_U7e)  #765 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U26_U26_U7e)  #773 (line in Coconut source)
 
 
-@_coconut_tco  #772 (line in Coconut source)
-def _coconut_op_U26_U26_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #772 (line in Coconut source)
+@_coconut_tco  #780 (line in Coconut source)
+def _coconut_op_U26_U26_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #780 (line in Coconut source)
     """
     (&&~=) :: MonadState s m => Setter s s a b -> Bool -> m ()
-    """  #775 (line in Coconut source)
-    return _coconut_tail_call_of(modifying)(l, (lambda y: y and x))  #776 (line in Coconut source)
+    """  #783 (line in Coconut source)
+    return _coconut_tail_call_of(modifying)(l, (lambda y: y and x))  #784 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U26_U26_U7e_U3d)  #772 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U26_U26_U7e_U3d)  #780 (line in Coconut source)
 
 
-@_coconut_tco  #779 (line in Coconut source)
-def _coconut_op_U3c_U26_U26_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #779 (line in Coconut source)
+@_coconut_tco  #787 (line in Coconut source)
+def _coconut_op_U3c_U26_U26_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #787 (line in Coconut source)
     """
     (<&&~=) :: MonadState s m => Lens s s a b -> Bool -> m b
-    """  #782 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((lambda y: y and x), ((lambda y: (y, y)), 0, False)))  #783 (line in Coconut source)
+    """  #790 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose((lambda y: y and x), ((lambda y: (y, y)), 0, False)))  #791 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U26_U26_U7e_U3d)  #779 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U26_U26_U7e_U3d)  #787 (line in Coconut source)
 
 
-@_coconut_tco  #786 (line in Coconut source)
-def _coconut_op_U3c_U3c_U26_U26_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #786 (line in Coconut source)
+@_coconut_tco  #794 (line in Coconut source)
+def _coconut_op_U3c_U3c_U26_U26_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #794 (line in Coconut source)
     """
     (<<&&~=) :: MonadState s m => Lens s s a b -> Bool -> m a
-    """  #789 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (lambda y: y and x)(y)))  #790 (line in Coconut source)
+    """  #797 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, (lambda y: y and x)(y)))  #798 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U26_U26_U7e_U3d)  #786 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U26_U26_U7e_U3d)  #794 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3e_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #793 (line in Coconut source)
+def _coconut_op_U3c_U3e_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #801 (line in Coconut source)
     """
     (<>~) :: Setter s t a b -> a -> s -> t
     -- appends x to each focus
-    """  #797 (line in Coconut source)
-    return _coconut_partial(over, l, _coconut_complex_partial(mappend, {1: x}, 2, ()))  #798 (line in Coconut source)
+    """  #805 (line in Coconut source)
+    return _coconut_partial(over, l, _coconut_complex_partial(mappend, {1: x}, 2, ()))  #806 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3e_U7e)  #793 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3e_U7e)  #801 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U3e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #801 (line in Coconut source)
+def _coconut_op_U3c_U3c_U3e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #809 (line in Coconut source)
     """
     (<<>~) :: Lens s t a b -> a -> s -> (b, t)
-    """  #804 (line in Coconut source)
-    return _coconut_partial(overNew, l, _coconut_complex_partial(mappend, {1: x}, 2, ()))  #805 (line in Coconut source)
+    """  #812 (line in Coconut source)
+    return _coconut_partial(overNew, l, _coconut_complex_partial(mappend, {1: x}, 2, ()))  #813 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3e_U7e)  #801 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3e_U7e)  #809 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U3c_U3e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #808 (line in Coconut source)
+def _coconut_op_U3c_U3c_U3c_U3e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #816 (line in Coconut source)
     """
     (<<<>~) :: Lens s t a b -> a -> s -> (a, t)
-    """  #811 (line in Coconut source)
-    return _coconut_partial(overOld, l, _coconut_complex_partial(mappend, {1: x}, 2, ()))  #812 (line in Coconut source)
+    """  #819 (line in Coconut source)
+    return _coconut_partial(overOld, l, _coconut_complex_partial(mappend, {1: x}, 2, ()))  #820 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3c_U3e_U7e)  #808 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3c_U3e_U7e)  #816 (line in Coconut source)
 
 
-@_coconut_tco  #815 (line in Coconut source)
-def _coconut_op_U3c_U3e_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #815 (line in Coconut source)
+@_coconut_tco  #823 (line in Coconut source)
+def _coconut_op_U3c_U3e_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #823 (line in Coconut source)
     """
     (<>~=) :: MonadState s m => Setter s s a b -> a -> m ()
-    """  #818 (line in Coconut source)
-    return _coconut_tail_call_of(modifying)(l, _coconut_complex_partial(mappend, {1: x}, 2, ()))  #819 (line in Coconut source)
+    """  #826 (line in Coconut source)
+    return _coconut_tail_call_of(modifying)(l, _coconut_complex_partial(mappend, {1: x}, 2, ()))  #827 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3e_U7e_U3d)  #815 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3e_U7e_U3d)  #823 (line in Coconut source)
 
 
-@_coconut_tco  #822 (line in Coconut source)
-def _coconut_op_U3c_U3c_U3e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #822 (line in Coconut source)
+@_coconut_tco  #830 (line in Coconut source)
+def _coconut_op_U3c_U3c_U3e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #830 (line in Coconut source)
     """
     (<<>~=) :: MonadState s m => Lens s s a b -> a -> m b
-    """  #825 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose(_coconut_complex_partial(mappend, {1: x}, 2, ()), ((lambda y: (y, y)), 0, False)))  #826 (line in Coconut source)
+    """  #833 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose(_coconut_complex_partial(mappend, {1: x}, 2, ()), ((lambda y: (y, y)), 0, False)))  #834 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3e_U7e_U3d)  #822 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3e_U7e_U3d)  #830 (line in Coconut source)
 
 
-@_coconut_tco  #829 (line in Coconut source)
-def _coconut_op_U3c_U3c_U3c_U3e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #829 (line in Coconut source)
+@_coconut_tco  #837 (line in Coconut source)
+def _coconut_op_U3c_U3c_U3c_U3e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #837 (line in Coconut source)
     """
     (<<<>~=) :: MonadState s m => Lens s s a b -> a -> m a
-    """  #832 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, _coconut_complex_partial(mappend, {1: x}, 2, ())(y)))  #833 (line in Coconut source)
+    """  #840 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, _coconut_complex_partial(mappend, {1: x}, 2, ())(y)))  #841 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3c_U3e_U7e_U3d)  #829 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3c_U3e_U7e_U3d)  #837 (line in Coconut source)
 
 
-def _coconut_op_U3c_U7c_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #836 (line in Coconut source)
+def _coconut_op_U3c_U7c_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #844 (line in Coconut source)
     """
     (<|~) :: Setter s t a b -> a -> s -> t
     -- adds x to the start of each focus
-    """  #840 (line in Coconut source)
-    return _coconut_partial(over, l, _coconut_partial(cons, x))  #841 (line in Coconut source)
+    """  #848 (line in Coconut source)
+    return _coconut_partial(over, l, _coconut_partial(cons, x))  #849 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U7e)  #836 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U7e)  #844 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U7c_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #844 (line in Coconut source)
+def _coconut_op_U3c_U3c_U7c_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #852 (line in Coconut source)
     """
     (<<|~) :: Lens s t a b -> a -> s -> (b, t)
-    """  #847 (line in Coconut source)
-    return _coconut_partial(overNew, l, _coconut_partial(cons, x))  #848 (line in Coconut source)
+    """  #855 (line in Coconut source)
+    return _coconut_partial(overNew, l, _coconut_partial(cons, x))  #856 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U7c_U7e)  #844 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U7c_U7e)  #852 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U3c_U7c_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #851 (line in Coconut source)
+def _coconut_op_U3c_U3c_U3c_U7c_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #859 (line in Coconut source)
     """
     (<<<|~) :: Lens s t a b -> a -> s -> (a, t)
-    """  #854 (line in Coconut source)
-    return _coconut_partial(overOld, l, _coconut_partial(cons, x))  #855 (line in Coconut source)
+    """  #862 (line in Coconut source)
+    return _coconut_partial(overOld, l, _coconut_partial(cons, x))  #863 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3c_U7c_U7e)  #851 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3c_U7c_U7e)  #859 (line in Coconut source)
 
 
-@_coconut_tco  #858 (line in Coconut source)
-def _coconut_op_U3c_U7c_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #858 (line in Coconut source)
+@_coconut_tco  #866 (line in Coconut source)
+def _coconut_op_U3c_U7c_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #866 (line in Coconut source)
     """
     (<|~=) :: MonadState s m => Setter s s a b -> a -> m ()
-    """  #861 (line in Coconut source)
-    return _coconut_tail_call_of(modifying)(l, _coconut_partial(cons, x))  #862 (line in Coconut source)
+    """  #869 (line in Coconut source)
+    return _coconut_tail_call_of(modifying)(l, _coconut_partial(cons, x))  #870 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U7e_U3d)  #858 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U7e_U3d)  #866 (line in Coconut source)
 
 
-@_coconut_tco  #865 (line in Coconut source)
-def _coconut_op_U3c_U3c_U7c_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #865 (line in Coconut source)
+@_coconut_tco  #873 (line in Coconut source)
+def _coconut_op_U3c_U3c_U7c_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #873 (line in Coconut source)
     """
     (<<|~=) :: MonadState s m => Lens s s a b -> a -> m b
-    """  #868 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose(_coconut_partial(cons, x), ((lambda y: (y, y)), 0, False)))  #869 (line in Coconut source)
+    """  #876 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose(_coconut_partial(cons, x), ((lambda y: (y, y)), 0, False)))  #877 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U7c_U7e_U3d)  #865 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U7c_U7e_U3d)  #873 (line in Coconut source)
 
 
-@_coconut_tco  #872 (line in Coconut source)
-def _coconut_op_U3c_U3c_U3c_U7c_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #872 (line in Coconut source)
+@_coconut_tco  #880 (line in Coconut source)
+def _coconut_op_U3c_U3c_U3c_U7c_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #880 (line in Coconut source)
     """
     (<<<|~=) :: MonadState s m => Lens s s a b -> a -> m a
-    """  #875 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, _coconut_partial(cons, x)(y)))  #876 (line in Coconut source)
+    """  #883 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, _coconut_partial(cons, x)(y)))  #884 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3c_U7c_U7e_U3d)  #872 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U3c_U7c_U7e_U3d)  #880 (line in Coconut source)
 
 
-def _coconut_op_U7c_U3e_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #879 (line in Coconut source)
+def _coconut_op_U7c_U3e_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #887 (line in Coconut source)
     """
     (|>~) :: Setter s t a b -> a -> s -> t
     -- adds x to the end of each focus
-    """  #883 (line in Coconut source)
-    return _coconut_partial(over, l, _coconut_complex_partial(snoc, {1: x}, 2, ()))  #884 (line in Coconut source)
+    """  #891 (line in Coconut source)
+    return _coconut_partial(over, l, _coconut_complex_partial(snoc, {1: x}, 2, ()))  #892 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U7c_U3e_U7e)  #879 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U7c_U3e_U7e)  #887 (line in Coconut source)
 
 
-def _coconut_op_U3c_U7c_U3e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #887 (line in Coconut source)
+def _coconut_op_U3c_U7c_U3e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #895 (line in Coconut source)
     """
     (<|>~) :: Lens s t a b -> a -> s -> (b, t)
-    """  #890 (line in Coconut source)
-    return _coconut_partial(overNew, l, _coconut_complex_partial(snoc, {1: x}, 2, ()))  #891 (line in Coconut source)
+    """  #898 (line in Coconut source)
+    return _coconut_partial(overNew, l, _coconut_complex_partial(snoc, {1: x}, 2, ()))  #899 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U3e_U7e)  #887 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U3e_U7e)  #895 (line in Coconut source)
 
 
-def _coconut_op_U3c_U3c_U7c_U3e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #894 (line in Coconut source)
+def _coconut_op_U3c_U3c_U7c_U3e_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #902 (line in Coconut source)
     """
     (<<|>~) :: Lens s t a b -> a -> s -> (a, t)
-    """  #897 (line in Coconut source)
-    return _coconut_partial(overOld, l, _coconut_complex_partial(snoc, {1: x}, 2, ()))  #898 (line in Coconut source)
+    """  #905 (line in Coconut source)
+    return _coconut_partial(overOld, l, _coconut_complex_partial(snoc, {1: x}, 2, ()))  #906 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U7c_U3e_U7e)  #894 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U7c_U3e_U7e)  #902 (line in Coconut source)
 
 
-@_coconut_tco  #901 (line in Coconut source)
-def _coconut_op_U7c_U3e_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #901 (line in Coconut source)
+@_coconut_tco  #909 (line in Coconut source)
+def _coconut_op_U7c_U3e_U7e_U3d(l: Setter, x: T.Any) -> T.Any:  #909 (line in Coconut source)
     """
     (|>~=) :: MonadState s m => Setter s s a b -> a -> m ()
-    """  #904 (line in Coconut source)
-    return _coconut_tail_call_of(modifying)(l, _coconut_complex_partial(snoc, {1: x}, 2, ()))  #905 (line in Coconut source)
+    """  #912 (line in Coconut source)
+    return _coconut_tail_call_of(modifying)(l, _coconut_complex_partial(snoc, {1: x}, 2, ()))  #913 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U7c_U3e_U7e_U3d)  #901 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U7c_U3e_U7e_U3d)  #909 (line in Coconut source)
 
 
-@_coconut_tco  #908 (line in Coconut source)
-def _coconut_op_U3c_U7c_U3e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #908 (line in Coconut source)
+@_coconut_tco  #916 (line in Coconut source)
+def _coconut_op_U3c_U7c_U3e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #916 (line in Coconut source)
     """
     (<|>~=) :: MonadState s m => Lens s s a b -> a -> m b
-    """  #911 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose(_coconut_complex_partial(snoc, {1: x}, 2, ()), ((lambda y: (y, y)), 0, False)))  #912 (line in Coconut source)
+    """  #919 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose(_coconut_complex_partial(snoc, {1: x}, 2, ()), ((lambda y: (y, y)), 0, False)))  #920 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U3e_U7e_U3d)  #908 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U3e_U7e_U3d)  #916 (line in Coconut source)
 
 
-@_coconut_tco  #915 (line in Coconut source)
-def _coconut_op_U3c_U3c_U7c_U3e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #915 (line in Coconut source)
+@_coconut_tco  #923 (line in Coconut source)
+def _coconut_op_U3c_U3c_U7c_U3e_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #923 (line in Coconut source)
     """
     (<<|>~=) :: MonadState s m => Lens s s a b -> a -> m a
-    """  #918 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, _coconut_complex_partial(snoc, {1: x}, 2, ())(y)))  #919 (line in Coconut source)
+    """  #926 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, lambda y: (y, _coconut_complex_partial(snoc, {1: x}, 2, ())(y)))  #927 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U7c_U3e_U7e_U3d)  #915 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3c_U7c_U3e_U7e_U3d)  #923 (line in Coconut source)
 
 
-__all__ = ["_coconut_op_U5e_U2e", "_coconut_op_U5e_U2e_U2e", "_coconut_op_U5e_U3f", "_coconut_op_U5e_U3f_U21", "_coconut_op_U5e_U40_U2e", "_coconut_op_U5e_U40_U2e_U2e", "_coconut_op_U5e_U40_U3f", "_coconut_op_U5e_U40_U3f_U21", "_coconut_op_U3c_U2e", "_coconut_op_U3c_U2e_U3e", "_coconut_op_U25_U25_U7e", "_coconut_op_U25_U25_U40_U7e", "_coconut_op_U25_U40_U7e", "_coconut_op_U2e_U40_U7e", "_coconut_op_U25_U40_U7e_U3d", "_coconut_op_U26_U7e", "_coconut_op_U3c_U7e", "_coconut_op_U25_U7e", "_coconut_op_U3c_U25_U7e", "_coconut_op_U3c_U3c_U25_U7e", "_coconut_op_U25_U7e_U3d", "_coconut_op_U3c_U25_U7e_U3d", "_coconut_op_U3c_U3c_U25_U7e_U3d", "_coconut_op_U2e_U7e", "_coconut_op_U3c_U2e_U7e", "_coconut_op_U3c_U3c_U2e_U7e", "_coconut_op_U2e_U7e_U3d", "_coconut_op_U3c_U2e_U7e_U3d", "_coconut_op_U3c_U3c_U2e_U7e_U3d", "_coconut_op_U3f_U7e", "_coconut_op_U3c_U3f_U7e", "_coconut_op_U3c_U3c_U3f_U7e", "_coconut_op_U3f_U7e_U3d", "_coconut_op_U3c_U3f_U7e_U3d", "_coconut_op_U3c_U3c_U3f_U7e_U3d", "_coconut_op_U2b_U7e", "_coconut_op_U3c_U2b_U7e", "_coconut_op_U3c_U3c_U2b_U7e", "_coconut_op_U2b_U7e_U3d", "_coconut_op_U3c_U2b_U7e_U3d", "_coconut_op_U3c_U3c_U2b_U7e_U3d", "_coconut_op_U2d_U7e", "_coconut_op_U3c_U2d_U7e", "_coconut_op_U3c_U3c_U2d_U7e", "_coconut_op_U2d_U7e_U3d", "_coconut_op_U3c_U2d_U7e_U3d", "_coconut_op_U3c_U3c_U2d_U7e_U3d", "_coconut_op_U2a_U7e", "_coconut_op_U3c_U2a_U7e", "_coconut_op_U3c_U3c_U2a_U7e", "_coconut_op_U2a_U7e_U3d", "_coconut_op_U3c_U2a_U7e_U3d", "_coconut_op_U3c_U3c_U2a_U7e_U3d", "_coconut_op_U2f_U2f_U7e", "_coconut_op_U3c_U2f_U2f_U7e", "_coconut_op_U3c_U3c_U2f_U2f_U7e", "_coconut_op_U2f_U2f_U7e_U3d", "_coconut_op_U3c_U2f_U2f_U7e_U3d", "_coconut_op_U3c_U3c_U2f_U2f_U7e_U3d", "_coconut_op_U5e_U7e", "_coconut_op_U3c_U5e_U7e", "_coconut_op_U3c_U3c_U5e_U7e", "_coconut_op_U5e_U7e_U3d", "_coconut_op_U3c_U5e_U7e_U3d", "_coconut_op_U3c_U3c_U5e_U7e_U3d", "_coconut_op_U5e_U5e_U7e", "_coconut_op_U3c_U5e_U5e_U7e", "_coconut_op_U3c_U3c_U5e_U5e_U7e", "_coconut_op_U5e_U5e_U7e_U3d", "_coconut_op_U3c_U5e_U5e_U7e_U3d", "_coconut_op_U3c_U3c_U5e_U5e_U7e_U3d", "_coconut_op_U2a_U2a_U7e", "_coconut_op_U3c_U2a_U2a_U7e", "_coconut_op_U3c_U3c_U2a_U2a_U7e", "_coconut_op_U2a_U2a_U7e_U3d", "_coconut_op_U3c_U2a_U2a_U7e_U3d", "_coconut_op_U3c_U3c_U2a_U2a_U7e_U3d", "_coconut_op_U7c_U7c_U7e", "_coconut_op_U3c_U7c_U7c_U7e", "_coconut_op_U3c_U3c_U7c_U7c_U7e", "_coconut_op_U7c_U7c_U7e_U3d", "_coconut_op_U3c_U7c_U7c_U7e_U3d", "_coconut_op_U3c_U3c_U7c_U7c_U7e_U3d", "_coconut_op_U26_U26_U7e", "_coconut_op_U3c_U26_U26_U7e", "_coconut_op_U3c_U3c_U26_U26_U7e", "_coconut_op_U26_U26_U7e_U3d", "_coconut_op_U3c_U26_U26_U7e_U3d", "_coconut_op_U3c_U3c_U26_U26_U7e_U3d", "_coconut_op_U3c_U3e_U7e", "_coconut_op_U3c_U3c_U3e_U7e", "_coconut_op_U3c_U3c_U3c_U3e_U7e", "_coconut_op_U3c_U3e_U7e_U3d", "_coconut_op_U3c_U3c_U3e_U7e_U3d", "_coconut_op_U3c_U3c_U3c_U3e_U7e_U3d", "_coconut_op_U3c_U7c_U7e", "_coconut_op_U3c_U3c_U7c_U7e", "_coconut_op_U3c_U3c_U3c_U7c_U7e", "_coconut_op_U3c_U7c_U7e_U3d", "_coconut_op_U3c_U3c_U7c_U7e_U3d", "_coconut_op_U3c_U3c_U3c_U7c_U7e_U3d", "_coconut_op_U7c_U3e_U7e", "_coconut_op_U3c_U7c_U3e_U7e", "_coconut_op_U3c_U3c_U7c_U3e_U7e", "_coconut_op_U7c_U3e_U7e_U3d", "_coconut_op_U3c_U7c_U3e_U7e_U3d", "_coconut_op_U3c_U3c_U7c_U3e_U7e_U3d"]  #922 (line in Coconut source)
+__all__ = ["_coconut_op_U5e_U2e", "_coconut_op_U5e_U2e_U2e", "_coconut_op_U5e_U3f", "_coconut_op_U5e_U3f_U21", "_coconut_op_U5e_U40_U2e", "_coconut_op_U5e_U40_U2e_U2e", "_coconut_op_U5e_U40_U3f", "_coconut_op_U5e_U40_U3f_U21", "_coconut_op_U3c_U2e", "_coconut_op_U3c_U2e_U3e", "_coconut_op_U25_U25_U7e", "_coconut_op_U25_U25_U40_U7e", "_coconut_op_U25_U40_U7e", "_coconut_op_U2e_U40_U7e", "_coconut_op_U25_U40_U7e_U3d", "_coconut_op_U26_U7e", "_coconut_op_U3c_U7e", "_coconut_op_U25_U7e", "_coconut_op_U3c_U25_U7e", "_coconut_op_U3c_U3c_U25_U7e", "_coconut_op_U25_U7e_U3d", "_coconut_op_U3c_U25_U7e_U3d", "_coconut_op_U3c_U3c_U25_U7e_U3d", "_coconut_op_U2e_U7e", "_coconut_op_U3c_U2e_U7e", "_coconut_op_U3c_U3c_U2e_U7e", "_coconut_op_U2e_U7e_U3d", "_coconut_op_U3c_U2e_U7e_U3d", "_coconut_op_U3c_U3c_U2e_U7e_U3d", "_coconut_op_U3f_U7e", "_coconut_op_U3c_U3f_U7e", "_coconut_op_U3c_U3c_U3f_U7e", "_coconut_op_U3f_U7e_U3d", "_coconut_op_U3c_U3f_U7e_U3d", "_coconut_op_U3c_U3c_U3f_U7e_U3d", "_coconut_op_U2b_U7e", "_coconut_op_U3c_U2b_U7e", "_coconut_op_U3c_U3c_U2b_U7e", "_coconut_op_U2b_U7e_U3d", "_coconut_op_U3c_U2b_U7e_U3d", "_coconut_op_U3c_U3c_U2b_U7e_U3d", "_coconut_op_U2d_U7e", "_coconut_op_U3c_U2d_U7e", "_coconut_op_U3c_U3c_U2d_U7e", "_coconut_op_U2d_U7e_U3d", "_coconut_op_U3c_U2d_U7e_U3d", "_coconut_op_U3c_U3c_U2d_U7e_U3d", "_coconut_op_U2a_U7e", "_coconut_op_U3c_U2a_U7e", "_coconut_op_U3c_U3c_U2a_U7e", "_coconut_op_U2a_U7e_U3d", "_coconut_op_U3c_U2a_U7e_U3d", "_coconut_op_U3c_U3c_U2a_U7e_U3d", "_coconut_op_U2f_U2f_U7e", "_coconut_op_U3c_U2f_U2f_U7e", "_coconut_op_U3c_U3c_U2f_U2f_U7e", "_coconut_op_U2f_U2f_U7e_U3d", "_coconut_op_U3c_U2f_U2f_U7e_U3d", "_coconut_op_U3c_U3c_U2f_U2f_U7e_U3d", "_coconut_op_U5e_U7e", "_coconut_op_U3c_U5e_U7e", "_coconut_op_U3c_U3c_U5e_U7e", "_coconut_op_U5e_U7e_U3d", "_coconut_op_U3c_U5e_U7e_U3d", "_coconut_op_U3c_U3c_U5e_U7e_U3d", "_coconut_op_U5e_U5e_U7e", "_coconut_op_U3c_U5e_U5e_U7e", "_coconut_op_U3c_U3c_U5e_U5e_U7e", "_coconut_op_U5e_U5e_U7e_U3d", "_coconut_op_U3c_U5e_U5e_U7e_U3d", "_coconut_op_U3c_U3c_U5e_U5e_U7e_U3d", "_coconut_op_U2a_U2a_U7e", "_coconut_op_U3c_U2a_U2a_U7e", "_coconut_op_U3c_U3c_U2a_U2a_U7e", "_coconut_op_U2a_U2a_U7e_U3d", "_coconut_op_U3c_U2a_U2a_U7e_U3d", "_coconut_op_U3c_U3c_U2a_U2a_U7e_U3d", "_coconut_op_U7c_U7c_U7e", "_coconut_op_U3c_U7c_U7c_U7e", "_coconut_op_U3c_U3c_U7c_U7c_U7e", "_coconut_op_U7c_U7c_U7e_U3d", "_coconut_op_U3c_U7c_U7c_U7e_U3d", "_coconut_op_U3c_U3c_U7c_U7c_U7e_U3d", "_coconut_op_U26_U26_U7e", "_coconut_op_U3c_U26_U26_U7e", "_coconut_op_U3c_U3c_U26_U26_U7e", "_coconut_op_U26_U26_U7e_U3d", "_coconut_op_U3c_U26_U26_U7e_U3d", "_coconut_op_U3c_U3c_U26_U26_U7e_U3d", "_coconut_op_U3c_U3e_U7e", "_coconut_op_U3c_U3c_U3e_U7e", "_coconut_op_U3c_U3c_U3c_U3e_U7e", "_coconut_op_U3c_U3e_U7e_U3d", "_coconut_op_U3c_U3c_U3e_U7e_U3d", "_coconut_op_U3c_U3c_U3c_U3e_U7e_U3d", "_coconut_op_U3c_U7c_U7e", "_coconut_op_U3c_U3c_U7c_U7e", "_coconut_op_U3c_U3c_U3c_U7c_U7e", "_coconut_op_U3c_U7c_U7e_U3d", "_coconut_op_U3c_U3c_U7c_U7e_U3d", "_coconut_op_U3c_U3c_U3c_U7c_U7e_U3d", "_coconut_op_U7c_U3e_U7e", "_coconut_op_U3c_U7c_U3e_U7e", "_coconut_op_U3c_U3c_U7c_U3e_U7e", "_coconut_op_U7c_U3e_U7e_U3d", "_coconut_op_U3c_U7c_U3e_U7e_U3d", "_coconut_op_U3c_U3c_U7c_U3e_U7e_U3d"]  #930 (line in Coconut source)

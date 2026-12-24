@@ -21,7 +21,11 @@ data Effect(action):
 def _no_children() -> (() -> T.Any)$[] = ()
 
 
-data Node[A](value: A, children: () -> (() -> T.Any)$[] = _no_children, journal: T.Any = None):
+data Node[A](
+    value: A,
+    children: () -> (() -> T.Any)$[] = _no_children,
+    journal: T.Any = None,
+):
     """
     data NodeT m a = NodeT {nodeValue :: a, nodeChildren :: [TreeT m a]}
     -- children() gives the shrinks, best first; journal is what a test
@@ -73,7 +77,12 @@ def expand[A](func: A -> A$[], node: Node[A]) -> Node[A] =
     expand :: Monad m => (a -> [a]) -> TreeT m a -> TreeT m a
     -- adds more shrinks to every node, after its own
     """
-    Node(node.value, () => map(then_in$(expand$(func)), node.children()) :: unfoldForest(func, node.value))
+    Node(
+        node.value,
+        () => map(then_in$(expand$(func)), node.children()) :: unfoldForest(
+            func, node.value
+        ),
+    )
 
 
 def prune[A](n: int, node: Node[A]) -> Node[A] =
@@ -81,7 +90,11 @@ def prune[A](n: int, node: Node[A]) -> Node[A] =
     prune :: Monad m => Int -> TreeT m a -> TreeT m a
     -- keeps only n levels of shrinks
     """
-    Node(node.value) if n <= 0 else Node(node.value, () => map(then_in$(prune$(n - 1)), node.children()))
+    (
+        Node(node.value)
+        if n <= 0
+        else Node(node.value, () => map(then_in$(prune$(n - 1)), node.children()))
+    )
 
 
 def mapNode[A, B](func: A -> B, node: Node[A]) -> Node[B] =
@@ -96,7 +109,9 @@ def deferred(tree: Tree[T.Any]) -> T.Any =
 
 def hoistStep(nat: T.Any -> T.Any, step: Step[T.Any]) -> Step[T.Any] =
     """hoist, for the trees below a root whose own effects have been run."""
-    then(step, node => node._replace(children=() => map(hoistTree$(nat), node.children())))
+    then(
+        step, node => node._replace(children=() => map(hoistTree$(nat), node.children()))
+    )
 
 
 def hoistTree(nat: T.Any -> T.Any, tree: Tree[T.Any]) -> Tree[T.Any] =
@@ -120,7 +135,10 @@ def mapMaybe[A, B](pred: A -> Maybe[B], node: Node[A]) -> Node[B]? =
         y = pred(node.value)
 
 
-def _kept(pred: T.Any -> Maybe[T.Any], tree: Tree[T.Any]) -> Tree[T.Any]$[] = _kept_step(pred, tree())
+def _kept(
+    pred: T.Any -> Maybe[T.Any],
+    tree: Tree[T.Any],
+) -> Tree[T.Any]$[] = _kept_step(pred, tree())
 
 
 case def _kept_step:
@@ -139,7 +157,8 @@ def interleave[A](nodes: Node[A][]) -> Node[T.List[A]] =
     --  shrinking one of them
     """
     Node([node.value for node in nodes], () => (
-        flatmap(_dropped$(nodes), halves(len(nodes))) :: flatmap(_shrunk_at$(nodes), range(len(nodes)))
+        flatmap(_dropped$(nodes), halves(len(nodes)))
+        :: flatmap(_shrunk_at$(nodes), range(len(nodes)))
     ))
 
 
@@ -149,13 +168,17 @@ def _dropped(nodes: Node[T.Any][], k: int) -> Tree[T.Any]$[] =
 
 
 def _shrunk_at(nodes: Node[T.Any][], i: int) -> Tree[T.Any]$[] =
-    map(then_in$(node => interleave([*nodes[:i], node, *nodes[i + 1 :]])), nodes[i].children())
+    map(
+        then_in$(node => interleave([*nodes[:i], node, *nodes[i + 1 :]])),
+        nodes[i].children(),
+    )
 
 
 def zipNodes[A](func: A[] -> T.Any, nodes: Node[A][]) -> Node[T.Any] =
     """func of the nodes' values, which shrinks each of them in turn."""
     Node(func([node.value for node in nodes]), () => flatmap(i => map(
-        then_in$(node => zipNodes(func, [*nodes[:i], node, *nodes[i + 1 :]])), nodes[i].children()
+        then_in$(node => zipNodes(func, [*nodes[:i], node, *nodes[i + 1 :]])),
+        nodes[i].children(),
     ), range(len(nodes))))
 
 

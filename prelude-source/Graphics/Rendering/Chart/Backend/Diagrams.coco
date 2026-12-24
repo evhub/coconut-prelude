@@ -24,7 +24,11 @@ from prelude.Control.Monad.Operational import Return, Then, view
 from prelude.Diagrams.Angle import Angle
 from prelude.Diagrams.Attributes import dashingO, lineCap, lineJoin, lwO
 from prelude.Diagrams.Backend.Rasterific import renderRasterific
-from prelude.Diagrams.Backend.Rasterific.Text import fontNamed, textBoundingBox, textWidth
+from prelude.Diagrams.Backend.Rasterific.Text import (
+    fontNamed,
+    textBoundingBox,
+    textWidth,
+)
 from prelude.Diagrams.Backend.SVG import renderSVG
 from prelude.Diagrams.BoundingBox import fromCorners
 from prelude.Diagrams.Combinators import withEnvelope
@@ -39,7 +43,13 @@ from prelude.Diagrams.TwoD.Arc import arcT
 from prelude.Diagrams.TwoD.Attributes import fc, lc
 from prelude.Diagrams.TwoD.Path import clipBy, stroke
 from prelude.Diagrams.TwoD.Size import dims2D
-from prelude.Diagrams.TwoD.Text import baselineText, font, fontSizeL, fontSlant, fontWeight
+from prelude.Diagrams.TwoD.Text import (
+    baselineText,
+    font,
+    fontSizeL,
+    fontSlant,
+    fontWeight,
+)
 from prelude.Diagrams.TwoD.Transform import reflectY, scale, translate
 from prelude.Diagrams.TwoD.Types import p2, r2
 from prelude.Graphics.Rendering.Chart.Backend.Impl import (
@@ -79,7 +89,12 @@ from prelude.Graphics.Rendering.Chart.Geometry import (
 from prelude.Graphics.Rendering.Chart.Layout import Layout
 from prelude.Graphics.Rendering.Chart.Renderable import PickFn, Renderable, toRenderable
 from prelude.Graphics.Rendering.Chart.State import execEC
-from prelude.Graphics.Text.TrueType import FontError, PointSize, descriptorOf, fontHeightAtDpi
+from prelude.Graphics.Text.TrueType import (
+    FontError,
+    PointSize,
+    descriptorOf,
+    fontHeightAtDpi,
+)
 from prelude.System.FilePath import takeExtension
 
 
@@ -87,7 +102,9 @@ from prelude.System.FilePath import takeExtension
 
 
 data _Env(
-    font_style: FontStyle = FontStyle(), fill_style: FillStyle = FillStyle(), line_style: LineStyle = LineStyle()
+    font_style: FontStyle = FontStyle(),
+    fill_style: FillStyle = FillStyle(),
+    line_style: LineStyle = LineStyle(),
 ):
     """What things are drawn with."""
 
@@ -100,7 +117,12 @@ def _run(env: _Env, program: T.Any, drawn: _Drawn = None) -> (QDiagram; T.Any):
     match view(program):
         case Return(x):
             # (what's drawn later is on top)
-            return (mconcat([QDiagram.__mempty__(), *(d for d, _ in unfold(_ident_pair, drawn))]), x)
+            return (
+                mconcat(
+                    [QDiagram.__mempty__(), *(d for d, _ in unfold(_ident_pair, drawn))]
+                ),
+                x,
+            )
         case Then(instr, cont):
             picture, y = _done(env, instr)
             return _run(env, cont(y), drawn if picture is None else (picture, drawn))
@@ -112,18 +134,30 @@ def _ident_pair(drawn: _Drawn) -> (T.Any; _Drawn)? = None if drawn is None else 
 case def _done:
     """What an instruction draws, if anything, and its result."""
     type(env: _Env, instr: T.Any) -> (QDiagram?; T.Any)
-    case(env, StrokePath(path)) = (_with_line_style(env.line_style, stroke(_path(path, False))), ())
+    case(env, StrokePath(path)) = (
+        _with_line_style(env.line_style, stroke(_path(path, False))), ()
+    )
     case(env, FillPath(path)) =
         (stroke(_path(path, True)) |> fc$(env.fill_style.color) |> lwO$(0), ())
     case(env, GetTextSize(s)) = (None, _text_size(env.font_style, s))
-    case(env, DrawText(p, s)) = (_text(env.font_style, s) |> reflectY |> translate$(r2((p.x, p.y))), ())
+    case(env, DrawText(p, s)) = (
+        _text(env.font_style, s) |> reflectY |> translate$(r2((p.x, p.y))), ()
+    )
     case(_, GetAlignments()) = (None, bitmapAlignmentFns)
     case(env, WithTransform(m, program)):
         picture, x = _run(env, program)
-        return (transform(Transformation(m.xx, m.xy, m.yx, m.yy, m.x0, m.y0), picture), x)
-    case(env, WithFontStyle(style, program)) = _run(env._replace(font_style=style), program)
-    case(env, WithFillStyle(style, program)) = _run(env._replace(fill_style=style), program)
-    case(env, WithLineStyle(style, program)) = _run(env._replace(line_style=style), program)
+        return (
+            transform(Transformation(m.xx, m.xy, m.yx, m.yy, m.x0, m.y0), picture), x
+        )
+    case(env, WithFontStyle(style, program)) = _run(
+        env._replace(font_style=style), program
+    )
+    case(env, WithFillStyle(style, program)) = _run(
+        env._replace(fill_style=style), program
+    )
+    case(env, WithLineStyle(style, program)) = _run(
+        env._replace(line_style=style), program
+    )
     case(env, WithClipRegion(r, program)):
         picture, x = _run(env, program)
         return (clipBy(_path(rectPath(r), True), picture), x)
@@ -158,14 +192,22 @@ case def _moved:
 case def _segments:
     type(step: PathStep, p: Point) -> Segment$[]
     case(LineTo(q), p) = [straight(r2((q.x - p.x, q.y - p.y)))]
-    case(Arc(_, r, start, end), _) = _arc(r, start, end - start if end >= start else (end - start) % (2 * math.pi))
+    case(Arc(_, r, start, end), _) = _arc(
+        r, start, end - start if end >= start else (end - start) % (2 * math.pi)
+    )
     case(ArcNeg(_, r, start, end), _) =
         _arc(r, start, end - start if end <= start else -((start - end) % (2 * math.pi)))
     case(_, _) = []
 
 
 def _arc(radius: float, start: float, sweep: float) -> Segment$[] =
-    scale(radius, arcT(direction(r2((math.cos(start), math.sin(start)))), Angle(sweep))).segments if radius > 0 else []
+    (
+        scale(
+            radius, arcT(direction(r2((math.cos(start), math.sin(start)))), Angle(sweep))
+        ).segments
+        if radius > 0
+        else []
+    )
 
 
 case def _with_a_start:
@@ -182,15 +224,22 @@ def _path(path: Path, closed: bool) -> DPath:
     places = list(scan(_moved, steps, (Point(0, 0), Point(0, 0))))
     # (each trail goes on until something moves, or it's closed)
     starts = [
-        i for i, step in enumerate(steps) if i == 0 or step `isinstance` MoveTo or steps[i - 1] `isinstance` Close
+        i
+        for i, step in enumerate(steps)
+        if i == 0 or step `isinstance` MoveTo or steps[i - 1] `isinstance` Close
     ]
 
     def trail(i: int, j: int) -> Located[Trail]:
         begin = places[i + 1][1] if steps[i] `isinstance` MoveTo else places[i][1]
         line = trailFromSegments(
-            segment for step, (_, p) in zip(steps[i:j], places[i:j]) for segment in _segments(step, p)
+            segment
+            for step, (_, p) in zip(steps[i:j], places[i:j])
+            for segment in _segments(step, p)
         )
-        return (closeTrail(line) if closed or steps[j - 1] `isinstance` Close else line) `at` p2((begin.x, begin.y))
+        return (
+            (closeTrail(line) if closed or steps[j - 1] `isinstance` Close else line)
+            `at` p2((begin.x, begin.y))
+        )
 
     return DPath(tuple(starmap(trail, zip(starts, [*starts[1:], len(steps)]))))
 
@@ -220,11 +269,17 @@ def _text_size(style: FontStyle, s: str) -> TextSize:
     found, size = _font_info(style.name, style.slant, style.weight).font, style.size
     if found is None:
         # (what's usual)
-        return TextSize(0.55 * size * len(s), 0.93 * size, 0.24 * size, 0.72 * size, 1.17 * size)
+        return TextSize(
+            0.55 * size * len(s), 0.93 * size, 0.24 * size, 0.72 * size, 1.17 * size
+        )
     above, below = fontHeightAtDpi(found, 72, PointSize(size))
     capital = textBoundingBox(found, size, "H").corners
     return TextSize(
-        textWidth(found, size, s) if s else 0, above, below, capital[1].unP.y if capital else above, above + below
+        textWidth(found, size, s) if s else 0,
+        above,
+        below,
+        capital[1].unP.y if capital else above,
+        above + below,
     )
 
 
@@ -274,7 +329,11 @@ data FileOptions(size: _Size = (800, 600)):
 fo_size: Lens = field("size")
 
 
-def cBackendToFile[A](options: FileOptions, program: BackendProgram[A], path: str) -> IO[A]:
+def cBackendToFile[A](
+    options: FileOptions,
+    program: BackendProgram[A],
+    path: str,
+) -> IO[A]:
     """
     cBackendToFile :: FileOptions -> BackendProgram a -> FilePath -> IO a
     """
@@ -283,7 +342,11 @@ def cBackendToFile[A](options: FileOptions, program: BackendProgram[A], path: st
     return write(path, dims2D(*options.size), picture).__fmap__(const(x))
 
 
-def renderableToFile[A](options: FileOptions, path: str, r: Renderable[A]) -> IO[PickFn[A]] =
+def renderableToFile[A](
+    options: FileOptions,
+    path: str,
+    r: Renderable[A],
+) -> IO[PickFn[A]] =
     """
     renderableToFile :: FileOptions -> FilePath -> Renderable a -> IO (PickFn a)
     -- gives what's at each point of the picture
@@ -291,7 +354,12 @@ def renderableToFile[A](options: FileOptions, path: str, r: Renderable[A]) -> IO
     cBackendToFile(options, r.render(options.size), path)
 
 
-def toFile(options: FileOptions, path: str, chart: T.Any, start: T.Any = Layout()) -> IO[Unit] =
+def toFile(
+    options: FileOptions,
+    path: str,
+    chart: T.Any,
+    start: T.Any = Layout(),
+) -> IO[Unit] =
     """
     toFile :: (Default r, ToRenderable r) => FileOptions -> FilePath -> EC r () -> IO ()
     -- of a block, or of anything that toRenderable takes. The block starts with
@@ -300,7 +368,9 @@ def toFile(options: FileOptions, path: str, chart: T.Any, start: T.Any = Layout(
     IO.__pure__(()).__bind__(_ => renderableToFile(
         options,
         path,
-        toRenderable(chart if chart `defines` "__toRenderable__" else execEC(chart, start)),
+        toRenderable(
+            chart if chart `defines` "__toRenderable__" else execEC(chart, start)
+        ),
     )).__fmap__(const(()))
 
 

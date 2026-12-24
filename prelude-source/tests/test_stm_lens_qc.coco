@@ -55,7 +55,9 @@ def test_stm_retry_blocks() -> None:
     a = unIO(S.newTVarIO(0))
     b = unIO(S.newTVarIO(0))
     results: T.List[T.Any] = []
-    worker = threading.Thread(target=() => results.append(unIO(S.atomically(transfer(a, b, 50)))))
+    worker = threading.Thread(
+        target=() => results.append(unIO(S.atomically(transfer(a, b, 50))))
+    )
     worker.start()
     time.sleep(0.1)
     assert worker.is_alive() and results == []
@@ -69,11 +71,23 @@ def test_stm_orElse_and_exceptions() -> None:
     c = unIO(S.newTVarIO(0))
     assert unIO(S.atomically(S.orElse(S.retry, pure(1)))) == 1
     assert unIO(S.atomically(alt(S.retry, pure(2)))) == 2
-    assert unIO(S.atomically(S.orElse(S.writeTVar(c, 9) `seqM` S.retry, S.readTVar(c)))) == 0
+    assert (
+        unIO(S.atomically(S.orElse(S.writeTVar(c, 9) `seqM` S.retry, S.readTVar(c))))
+        == 0
+    )
     with pytest.raises(ValueError):
         unIO(S.atomically(S.writeTVar(c, 5) `seqM` S.throwSTM(ValueError())))
     assert unIO(S.readTVarIO(c)) == 0
-    assert unIO(S.atomically(S.catchSTM(S.writeTVar(c, 5) `seqM` S.throwSTM(ValueError()), _ => S.readTVar(c)))) == 0
+    assert (
+        unIO(
+            S.atomically(
+                S.catchSTM(
+                    S.writeTVar(c, 5) `seqM` S.throwSTM(ValueError()), _ => S.readTVar(c)
+                )
+            )
+        )
+        == 0
+    )
 
 
 def test_stm_concurrency_and_stack() -> None:
@@ -81,7 +95,9 @@ def test_stm_concurrency_and_stack() -> None:
     unIO(S.atomically(mapM_(_ => S.modifyTVar(d, (.+1)), range(20000))))
     assert unIO(S.readTVarIO(d)) == 20000
     threads = [
-        threading.Thread(target=() => [unIO(S.atomically(S.modifyTVar(d, (.+1)))) for _ in range(200)])
+        threading.Thread(
+            target=() => [unIO(S.atomically(S.modifyTVar(d, (.+1)))) for _ in range(200)]
+        )
         for _ in range(8)
     ]
     (
@@ -106,13 +122,19 @@ def test_tmvar_tqueue() -> None:
     assert unIO(S.atomically(S.takeTMVar(m))) == 1
     assert unIO(S.atomically(S.isEmptyTMVar(m)))
     q = unIO(S.newTQueueIO)
-    unIO(S.atomically(S.writeTQueue(q, 1) `seqM` S.writeTQueue(q, 2) `seqM` S.writeTQueue(q, 3)))
+    unIO(
+        S.atomically(
+            S.writeTQueue(q, 1) `seqM` S.writeTQueue(q, 2) `seqM` S.writeTQueue(q, 3)
+        )
+    )
     assert unIO(S.atomically(S.readTQueue(q))) == 1
     assert unIO(S.atomically(S.peekTQueue(q))) == 2
     assert unIO(S.atomically(S.flushTQueue(q))) == [2, 3]
     assert unIO(S.atomically(S.tryReadTQueue(q))) == nothing
     out: T.List[T.Any] = []
-    consumer = threading.Thread(target=() => out.append(unIO(S.atomically(S.readTQueue(q)))))
+    consumer = threading.Thread(
+        target=() => out.append(unIO(S.atomically(S.readTQueue(q))))
+    )
     consumer.start()
     time.sleep(0.05)
     unIO(S.atomically(S.writeTQueue(q, "late")))
@@ -146,19 +168,27 @@ def test_lens_basics() -> None:
 def test_lens_traversals() -> None:
     assert [1, 2, 3] |> L.traversed %~ (.*10) == [10, 20, 30]
     assert [(1, "a"), (2, "b")] ^.. L.traversed .. L._2 == ["a", "b"]
-    assert [Point(1, 2), Point(3, 4)] |> L.traversed .. P.x %~ (.*2) == [Point(2, 2), Point(6, 4)]
+    assert [Point(1, 2), Point(3, 4)] |> L.traversed .. P.x %~ (.*2) == [
+        Point(2, 2), Point(6, 4)
+    ]
     assert (1, 2) |> L.both %~ (.+1) == (2, 3)
     assert ("ab", "cd") ^. L.both == "abcd"
     assert [[1, 2], [3]] |> L.mapped .. L.mapped %~ str == [["1", "2"], ["3"]]
-    assert [1, 2, 3, 4] |> L.traversed .. L.filtered(x => x % 2 == 0) %~ (.*10) == [1, 20, 3, 40]
+    assert [1, 2, 3, 4] |> L.traversed .. L.filtered(x => x % 2 == 0) %~ (.*10) == [
+        1, 20, 3, 40
+    ]
     assert [] ^.. L.traversed == []
     assert [] ^? L.traversed == nothing
     assert L.traverseOf(L.traversed, x => Just(x + 1), [1, 2]) == Just([2, 3])
-    assert L.traverseOf(L.traversed, x => nothing if x > 1 else Just(x), [1, 2]) == nothing
+    assert (
+        L.traverseOf(L.traversed, x => nothing if x > 1 else Just(x), [1, 2]) == nothing
+    )
     assert L.sumOf(L.traversed .. L._1, [(1, "a"), (2, "b")]) == 3
     assert L.lengthOf(L.traversed, [1, 2, 3]) == 3
     assert L.maximumOf(L.traversed, [3, 1, 2]) == Just(3)
-    assert L.anyOf(L.traversed, (.>2), [1, 3]) and not L.allOf(L.traversed, (.>2), [1, 3])
+    assert L.anyOf(L.traversed, (.>2), [1, 3]) and not L.allOf(
+        L.traversed, (.>2), [1, 3]
+    )
     assert L.elemOf(L.both, 2, (1, 2))
     assert L.lastOf(L.traversed, [1, 2]) == Just(2)
 
@@ -174,7 +204,9 @@ def test_lens_indexing_and_prisms() -> None:
     assert [1, 2, 3] |> L.ix(7) .~ 20 == [1, 2, 3]
     assert {"k": [1, 2]} |> L.ix("k") .. L.ix(0) +~ 100 == {"k": [101, 2]}
     assert [Just(1), nothing, Just(3)] ^.. L.traversed .. L._Just == [1, 3]
-    assert [Left(1), Right(2)] |> L.traversed .. L._Right %~ (.*10) == [Left(1), Right(20)]
+    assert [Left(1), Right(2)] |> L.traversed .. L._Right %~ (.*10) == [
+        Left(1), Right(20)
+    ]
     assert L.has(L._Left, Left(0)) and not L.has(L._Just, nothing)
 
 
@@ -208,7 +240,11 @@ def test_quickcheck_passes() -> None:
     result = check(prop_reverse)
     assert Q.isSuccess(result) and result.numTests == 100
     assert Q.isSuccess(
-        check((def (d: dict[str, int], t: tuple[int, str], m: Maybe[int], e: Either[str, bool]) => True))
+        check(
+            (
+                def (d: dict[str, int], t: tuple[int, str], m: Maybe[int], e: Either[str, bool]) => True
+            )
+        )
     )
     assert Q.isSuccess(check((def (x: int) => (x > 0) ==> (x * 2 > x))))
     assert Q.isSuccess(check(Q.forAll(Q.choose((1, 6)), x => 1 <= x <= 6)))
@@ -228,12 +264,16 @@ def test_quickcheck_passes() -> None:
 
 def test_quickcheck_shrinks() -> None:
     def prop_lt(x: int, y: int) -> bool = x < 50 or y < 7
-    assert failure(prop_lt, quiet._replace(maxSuccess=1000)).failingTestCase == ["50", "7"]
+    assert failure(prop_lt, quiet._replace(maxSuccess=1000)).failingTestCase == [
+        "50", "7"
+    ]
 
     assert failure((def (xs: list[int]) => xs[::-1] == xs)).failingTestCase == ["[0,1]"]
     assert failure((def (s: str) => len(s) < 3)).failingTestCase == ['"aaa"']
     assert failure(Q.conjoin([True, (def (x: int) => x < 30)])).failingTestCase == ["30"]
-    assert failure((def (p: Point) => p.x < 5 or p.y < 3)).failingTestCase == [show(Point(5, 3))]
+    assert failure((def (p: Point) => p.x < 5 or p.y < 3)).failingTestCase == [
+        show(Point(5, 3))
+    ]
     failed = failure((def (xs: list[int]) => sorted(xs) === xs))
     assert failed.failingTestCase in (["[1,0]"], ["[0,-1]"]) and " /= " in failed.output
 
@@ -253,7 +293,9 @@ def test_quickcheck_exceptions_and_discards() -> None:
 
 
 def test_quickcheck_labels_and_generators() -> None:
-    result = success((def (xs: list[int]) => Q.classify(not xs, "empty", Q.label("lists", True))))
+    result = success(
+        (def (xs: list[int]) => Q.classify(not xs, "empty", Q.label("lists", True)))
+    )
     assert result.labels["lists"] == 100 and 0 < result.labels["empty"] < 100
     assert "% lists" in result.output
     assert list(Q.shrinkIntegral(100)) == [0, 50, 75, 88, 94, 97, 99]

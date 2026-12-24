@@ -28,7 +28,11 @@ data Name(parts: T.Tuple[T.Any, ...]):
 
     def __qualify__(self, name: Name) -> Name = name.__mappend__(self)
 
-    def __repr__(self) -> str = " .> ".join(map(repr, self.parts)) if len(self.parts) > 1 else f"Name({self.parts!r})"
+    def __repr__(self) -> str = (
+        " .> ".join(map(repr, self.parts))
+        if len(self.parts) > 1
+        else f"Name({self.parts!r})"
+    )
 
 
 case def toName:
@@ -65,9 +69,13 @@ case def _qualify:
     case(name, x `defines` "__qualify__") = method(x, "__qualify__")(name)
     case(name, TransInv(x)) = TransInv(_qualify(name, x))
     case(name, m `isinstance` Measured) = m.__fmap__(_qualify$(name))
-    case(name, xs `isinstance` (list, set, frozenset)) = rebuild(xs, (_qualify(name, x) for x in xs))
+    case(name, xs `isinstance` (list, set, frozenset)) = rebuild(
+        xs, (_qualify(name, x) for x in xs)
+    )
     case(name, xs `_is_plain_tuple`) = tuple(_qualify(name, x) for x in xs)
-    case(name, xs `isinstance` T.Mapping) = rebuild(xs, ((k, _qualify(name, x)) for k, x in xs.items()))
+    case(name, xs `isinstance` T.Mapping) = rebuild(
+        xs, ((k, _qualify(name, x)) for k, x in xs.items())
+    )
     case(name, func if callable(func)) = x => _qualify(name, func(x))
     case(_, x) = noInstance("Qualifiable", x)
 

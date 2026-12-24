@@ -9,7 +9,15 @@ are each made from the last by a small change.
 import typing as T
 
 from prelude.Control.Monad.Bayes.Internal import Measure
-from prelude.Control.Monad.Bayes.Traced import MHResult, TracedT, Trace, burnIn, mh, mhTransWithBool, traced
+from prelude.Control.Monad.Bayes.Traced import (
+    MHResult,
+    TracedT,
+    Trace,
+    burnIn,
+    mh,
+    mhTransWithBool,
+    traced,
+)
 from prelude.Control.Monad.Bayes.Weighted import unweighted
 from prelude.Control.Monad.Trans.Class import \lift
 from prelude.Pipes import Producer, yield_
@@ -25,7 +33,11 @@ data SingleSiteMH():
 type Proposal = SingleSiteMH
 
 
-data MCMCConfig(proposal: Proposal = SingleSiteMH(), numMCMCSteps: int = 1, numBurnIn: int = 0):
+data MCMCConfig(
+    proposal: Proposal = SingleSiteMH(),
+    numMCMCSteps: int = 1,
+    numBurnIn: int = 0,
+):
     """
     data MCMCConfig = MCMCConfig { proposal :: Proposal, numMCMCSteps :: Int, numBurnIn :: Int }
     """
@@ -51,7 +63,8 @@ def mcmcP[A](config: MCMCConfig, m: Measure[A]) -> Producer[MHResult[A], T.Any]:
 
     def walk(t: Trace[A], skipped: int) -> Producer[MHResult[A], T.Any] =
         lift(mhTransWithBool(m, t)).__bind__(result => (
-            yield_(result).__bind__(_ => walk(result.trace, skipped)) if skipped >= config.numBurnIn
+            yield_(result).__bind__(_ => walk(result.trace, skipped))
+            if skipped >= config.numBurnIn
             else walk(result.trace, skipped + 1)
         ))
 

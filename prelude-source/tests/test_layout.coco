@@ -16,7 +16,9 @@ import prelude
 def test_no_stale_modules() -> None:
     # turning X.coco into X/__init__.coco leaves the X.py that was generated from it behind
     root = Path(prelude.__file__).parent
-    assert [str(path) for path in root.rglob("*.py") if path.with_suffix("").is_dir()] == []
+    assert (
+        [str(path) for path in root.rglob("*.py") if path.with_suffix("").is_dir()] == []
+    )
 
 
 def test_one_header() -> None:
@@ -26,13 +28,27 @@ def test_one_header() -> None:
 
 
 def test_all_names_exist() -> None:
-    names = [info.name for info in walk_packages(prelude.__path__, "prelude.") if ".tests" not in info.name]
+    names = [
+        info.name
+        for info in walk_packages(prelude.__path__, "prelude.")
+        if ".tests" not in info.name
+    ]
     modules = [import_module(name) for name in names if name != "prelude.__coconut__"]
-    missing = [(m.__name__, x) for m in modules for x in getattr(m, "__all__", ()) if not hasattr(m, x)]
+    missing = [
+        (m.__name__, x)
+        for m in modules
+        for x in getattr(m, "__all__", ())
+        if not hasattr(m, x)
+    ]
     assert missing == [] and len(modules) > 500
     # importing X.Y sets the attribute Y of X, so X can't have something else with that name (apart
     #  from Hedgehog's modules, unless it imports X.Y before that)
-    hidden = [f"{m.__name__}.{x}" for m in modules for x in getattr(m, "__all__", ()) if ismodule(getattr(m, x))]
+    hidden = [
+        f"{m.__name__}.{x}"
+        for m in modules
+        for x in getattr(m, "__all__", ())
+        if ismodule(getattr(m, x))
+    ]
     assert hidden == ["prelude.Hedgehog.Gen", "prelude.Hedgehog.Range"]
 
 
@@ -63,10 +79,17 @@ def import_each(cwd: Path, names: str[]) -> str =
 def test_any_module_can_be_imported_first() -> None:
     # (modules that import each other might only work if one of them comes first)
     root = Path(prelude.__file__).parent
-    paths = [path.relative_to(root.parent).with_suffix("").parts for path in root.rglob("*.py")]
+    paths = [
+        path.relative_to(root.parent).with_suffix("").parts
+        for path in root.rglob("*.py")
+    ]
     names = [
         ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
-        for parts in paths if "tests" not in parts and parts[-1] not in ("__main__", "__coconut__")
+        for parts in paths if "tests" not in parts and parts[-1] not in (
+            "__main__", "__coconut__"
+        )
     ]
-    results = thread_map(import_each$(root.parent), [names[i::4] for i in range(4)]) |> list
+    results = (
+        thread_map(import_each$(root.parent), [names[i::4] for i in range(4)]) |> list
+    )
     assert results == [""] * 4 and len(names) > 500

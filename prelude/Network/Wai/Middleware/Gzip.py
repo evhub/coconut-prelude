@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5e2a3a20
+# __coconut_hash__ = 0x611f6ae1
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/Gzip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -253,531 +253,567 @@ def defaultCheckMime(mime_type: bytes) -> bool:  #67 (line in Coconut source)
     defaultCheckMime :: ByteString -> Bool
     -- whether it's text, more or less
     """  #71 (line in Coconut source)
-    return mime_type.startswith((b"text/", b"image/svg+xml")) or mime_type.split(b";")[0].strip() in _TEXTUAL  #72 (line in Coconut source)
+    return (  #72 (line in Coconut source)
+        mime_type.startswith((b"text/", b"image/svg+xml"))  #73 (line in Coconut source)
+        or mime_type.split(b";")[0].strip() in _TEXTUAL)  #74 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultCheckMime)  #67 (line in Coconut source)
 
 
-_TEXTUAL = {  #75 (line in Coconut source)
-    b"application/json",  #76 (line in Coconut source)
-    b"application/javascript",  #77 (line in Coconut source)
-    b"application/x-javascript",  #78 (line in Coconut source)
-    b"application/ecmascript",  #79 (line in Coconut source)
-    b"application/xml",  #80 (line in Coconut source)
-    b"application/xhtml+xml",  #81 (line in Coconut source)
-    b"application/rss+xml",  #82 (line in Coconut source)
-    b"application/atom+xml",  #83 (line in Coconut source)
-    b"image/x-icon",}  #84 (line in Coconut source)
+_TEXTUAL = {  #78 (line in Coconut source)
+    b"application/json",  #79 (line in Coconut source)
+    b"application/javascript",  #80 (line in Coconut source)
+    b"application/x-javascript",  #81 (line in Coconut source)
+    b"application/ecmascript",  #82 (line in Coconut source)
+    b"application/xml",  #83 (line in Coconut source)
+    b"application/xhtml+xml",  #84 (line in Coconut source)
+    b"application/rss+xml",  #85 (line in Coconut source)
+    b"application/atom+xml",  #86 (line in Coconut source)
+    b"image/x-icon",}  #87 (line in Coconut source)
 
 
-class GzipSettings(_coconut.typing.NamedTuple("GzipSettings", [("gzipFiles", 'GzipFiles'), ("gzipCheckMime", '_coconut.typing.Callable[[bytes], bool]'), ("gzipSizeThreshold", 'int')])):  #88 (line in Coconut source)
+class GzipSettings(_coconut.typing.NamedTuple("GzipSettings", [("gzipFiles", 'GzipFiles'), ("gzipCheckMime", '_coconut.typing.Callable[[bytes], bool]'), ("gzipSizeThreshold", 'int')])):  #91 (line in Coconut source)
     """
     data GzipSettings = GzipSettings {gzipFiles :: GzipFiles, gzipCheckMime :: ByteString -> Bool, gzipSizeThreshold :: Integer}
-    """  #95 (line in Coconut source)
+    """  #98 (line in Coconut source)
 
 
 #: defaultGzipSettings :: GzipSettings
-    __slots__ = ()  #88 (line in Coconut source)
-    _coconut_is_data = True  #88 (line in Coconut source)
-    __match_args__ = ('gzipFiles', 'gzipCheckMime', 'gzipSizeThreshold')  #88 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #88 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #88 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #88 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #88 (line in Coconut source)
-    def __eq__(self, other):  #88 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #88 (line in Coconut source)
-    def __hash__(self):  #88 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #88 (line in Coconut source)
-    if not TYPE_CHECKING:  #88 (line in Coconut source)
-        gzipFiles: GzipFiles  #88 (line in Coconut source)
-        gzipCheckMime: _coconut.typing.Callable[[bytes], bool]  #88 (line in Coconut source)
-        gzipSizeThreshold: int  #88 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #88 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #88 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #88 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #88 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #88 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (gzipFiles, gzipCheckMime, gzipSizeThreshold,) = _coconut.data_field_getters(3)  #88 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #88 (line in Coconut source)
-    def __new__(cls,  #88 (line in Coconut source)
-        gzipFiles: GzipFiles=GzipIgnore(),  #89 (line in Coconut source)
-        gzipCheckMime: _coconut.typing.Callable[[bytes], bool]=defaultCheckMime,  #90 (line in Coconut source)
-        gzipSizeThreshold: int=860):  #91 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (gzipFiles, gzipCheckMime, gzipSizeThreshold))  #88 (line in Coconut source)
-    if not TYPE_CHECKING:  #88 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #88 (line in Coconut source)
-        _field_defaults = {"gzipFiles": __new__.__defaults__[0], "gzipCheckMime": __new__.__defaults__[1], "gzipSizeThreshold": __new__.__defaults__[2]}  #88 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('gzipFiles', 'gzipCheckMime', 'gzipSizeThreshold'))  #88 (line in Coconut source)
+    __slots__ = ()  #91 (line in Coconut source)
+    _coconut_is_data = True  #91 (line in Coconut source)
+    __match_args__ = ('gzipFiles', 'gzipCheckMime', 'gzipSizeThreshold')  #91 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #91 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #91 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #91 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #91 (line in Coconut source)
+    def __eq__(self, other):  #91 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #91 (line in Coconut source)
+    def __hash__(self):  #91 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #91 (line in Coconut source)
+    if not TYPE_CHECKING:  #91 (line in Coconut source)
+        gzipFiles: GzipFiles  #91 (line in Coconut source)
+        gzipCheckMime: _coconut.typing.Callable[[bytes], bool]  #91 (line in Coconut source)
+        gzipSizeThreshold: int  #91 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #91 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #91 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #91 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #91 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #91 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (gzipFiles, gzipCheckMime, gzipSizeThreshold,) = _coconut.data_field_getters(3)  #91 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #91 (line in Coconut source)
+    def __new__(cls,  #91 (line in Coconut source)
+        gzipFiles: GzipFiles=GzipIgnore(),  #92 (line in Coconut source)
+        gzipCheckMime: _coconut.typing.Callable[[bytes], bool]=defaultCheckMime,  #93 (line in Coconut source)
+        gzipSizeThreshold: int=860):  #94 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (gzipFiles, gzipCheckMime, gzipSizeThreshold))  #91 (line in Coconut source)
+    if not TYPE_CHECKING:  #91 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #91 (line in Coconut source)
+        _field_defaults = {"gzipFiles": __new__.__defaults__[0], "gzipCheckMime": __new__.__defaults__[1], "gzipSizeThreshold": __new__.__defaults__[2]}  #91 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('gzipFiles', 'gzipCheckMime', 'gzipSizeThreshold'))  #91 (line in Coconut source)
 
-defaultGzipSettings: GzipSettings = GzipSettings()  #99 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #99 (line in Coconut source)
+defaultGzipSettings: GzipSettings = GzipSettings()  #102 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #102 (line in Coconut source)
 
 
-def gzip(settings: GzipSettings) -> Middleware:  #102 (line in Coconut source)
+def gzip(settings: GzipSettings) -> Middleware:  #105 (line in Coconut source)
     """
     gzip :: GzipSettings -> Middleware
-    """  #105 (line in Coconut source)
-    return lambda app: _coconut_partial(_gzipped, settings, app)  #106 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return lambda app: _coconut_partial(_gzipped, settings, app)  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gzip)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gzip)  #105 (line in Coconut source)
 
 
-@_coconut_tco  #109 (line in Coconut source)
-def _gzipped(  #109 (line in Coconut source)
-    settings: GzipSettings, app: Application, req: Request, respond: _coconut.typing.Callable[[Response], IO[ResponseReceived]]  #110 (line in Coconut source)
-    ) -> IO[ResponseReceived]:  #111 (line in Coconut source)
-    return _coconut_tail_call_of(app)(req, lambda res: (  #112 (line in Coconut source)
-        respond(res) if not _should_compress(settings, res)  #113 (line in Coconut source)
-        else respond(_vary(res)) if not _accepts_gzip(req)  #115 (line in Coconut source)
-        else respond(_compressed(settings, res))))  #116 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def _gzipped(  #112 (line in Coconut source)
+    settings: GzipSettings,  #113 (line in Coconut source)
+    app: Application,  #114 (line in Coconut source)
+    req: Request,  #115 (line in Coconut source)
+    respond: _coconut.typing.Callable[[Response], IO[ResponseReceived]]  #116 (line in Coconut source)
+    ) -> IO[ResponseReceived]:  #117 (line in Coconut source)
+    return _coconut_tail_call_of(app)(req, lambda res: (  #118 (line in Coconut source)
+        respond(res) if not _should_compress(settings, res)  #119 (line in Coconut source)
+        else respond(_vary(res)) if not _accepts_gzip(req)  #121 (line in Coconut source)
+        else respond(_compressed(settings, res))))  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gzipped)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gzipped)  #112 (line in Coconut source)
+
+
+@_coconut_tco  #126 (line in Coconut source)
+def _vary(res: Response) -> Response:  #126 (line in Coconut source)
+    return _coconut_tail_call_of(mapResponseHeaders)(lambda headers: (  #126 (line in Coconut source)
+        headers  #127 (line in Coconut source)
+        if any(  #128 (line in Coconut source)
+            (name == hVary and b"accept-encoding" in value.lower() for name, value in headers))  #129 (line in Coconut source)
+        else [(hVary, b"Accept-Encoding"), *headers])  #131 (line in Coconut source)
+        , res)  #132 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_vary)  #126 (line in Coconut source)
+
+
+def _accepts_gzip(req: Request) -> bool:  #135 (line in Coconut source)
+    _coconut_where_accepted_0 = maybe(b"", ident, lookup(hAcceptEncoding, req.requestHeaders))  #137 (line in Coconut source)
+    _coconut_where_is_old_0 = b"MSIE 6" in maybe(b"", ident, lookup(hUserAgent, req.requestHeaders))  #138 (line in Coconut source)
+
+
+    return any((name in (b"gzip", b"x-gzip") and quality != Just(0) for name, quality in parseQValueList(_coconut_where_accepted_0))) and not _coconut_where_is_old_0  #136 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_accepts_gzip)  #135 (line in Coconut source)
+
+
+@_coconut_tco  #141 (line in Coconut source)
+def _should_compress(settings: GzipSettings, res: Response) -> bool:  #141 (line in Coconut source)
+    _coconut_where_headers_0 = responseHeaders(res)  #149 (line in Coconut source)
+
+
+    if TYPE_CHECKING:  #142 (line in Coconut source)
+        return (responseStatus(res).statusCode not in (204, 206, 304)  #143 (line in Coconut source)
+            and (isinstance)(lookup(hContentEncoding, _coconut_where_headers_0), Nothing)  #144 (line in Coconut source)
+            and maybe(False, settings.gzipCheckMime, lookup(hContentType, _coconut_where_headers_0))  #145 (line in Coconut source)
+            and maybe(True, (_coconut_left_section(_coconut.operator.le, settings.gzipSizeThreshold)), contentLength(_coconut_where_headers_0))  #146 (line in Coconut source)
+            and _is_worth_it(settings, res))  #147 (line in Coconut source)
+    else:  #143 (line in Coconut source)
+        if not (responseStatus(res).statusCode not in (204, 206, 304)):  #143 (line in Coconut source)
+            return False  #143 (line in Coconut source)
+        _coconut_tail_operand_0 = (isinstance)(lookup(hContentEncoding, _coconut_where_headers_0), Nothing)  #144 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #145 (line in Coconut source)
+            return _coconut_tail_operand_0  #145 (line in Coconut source)
+        _coconut_tail_operand_0 = maybe(False, settings.gzipCheckMime, lookup(hContentType, _coconut_where_headers_0))  #145 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #146 (line in Coconut source)
+            return _coconut_tail_operand_0  #146 (line in Coconut source)
+        _coconut_tail_operand_0 = maybe(True, (_coconut_left_section(_coconut.operator.le, settings.gzipSizeThreshold)), contentLength(_coconut_where_headers_0))  #146 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #147 (line in Coconut source)
+            return _coconut_tail_operand_0  #147 (line in Coconut source)
+        return _coconut_tail_call_of(_is_worth_it)(settings, res)  #147 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_should_compress)  #141 (line in Coconut source)
+
 
+if TYPE_CHECKING:  #152 (line in Coconut source)
+    def _is_worth_it(settings: GzipSettings, res: Response) -> bool:  #152 (line in Coconut source)
 
-@_coconut_tco  #120 (line in Coconut source)
-def _vary(res: Response) -> Response:  #120 (line in Coconut source)
-    return _coconut_tail_call_of(mapResponseHeaders)(lambda headers: (  #120 (line in Coconut source)
-        headers if any((name == hVary and b"accept-encoding" in value.lower() for name, value in headers))  #121 (line in Coconut source)
-        else [(hVary, b"Accept-Encoding"), *headers])  #122 (line in Coconut source)
-        , res)  #123 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_vary)  #120 (line in Coconut source)
-
-
-def _accepts_gzip(req: Request) -> bool:  #126 (line in Coconut source)
-    _coconut_where_accepted_0 = maybe(b"", ident, lookup(hAcceptEncoding, req.requestHeaders))  #128 (line in Coconut source)
-    _coconut_where_is_old_0 = b"MSIE 6" in maybe(b"", ident, lookup(hUserAgent, req.requestHeaders))  #129 (line in Coconut source)
-
-
-    return any((name in (b"gzip", b"x-gzip") and quality != Just(0) for name, quality in parseQValueList(_coconut_where_accepted_0))) and not _coconut_where_is_old_0  #127 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_accepts_gzip)  #126 (line in Coconut source)
-
-
-@_coconut_tco  #132 (line in Coconut source)
-def _should_compress(settings: GzipSettings, res: Response) -> bool:  #132 (line in Coconut source)
-    _coconut_where_headers_0 = responseHeaders(res)  #140 (line in Coconut source)
-
-
-    if TYPE_CHECKING:  #133 (line in Coconut source)
-        return (responseStatus(res).statusCode not in (204, 206, 304)  #134 (line in Coconut source)
-            and (isinstance)(lookup(hContentEncoding, _coconut_where_headers_0), Nothing)  #135 (line in Coconut source)
-            and maybe(False, settings.gzipCheckMime, lookup(hContentType, _coconut_where_headers_0))  #136 (line in Coconut source)
-            and maybe(True, (_coconut_left_section(_coconut.operator.le, settings.gzipSizeThreshold)), contentLength(_coconut_where_headers_0))  #137 (line in Coconut source)
-            and _is_worth_it(settings, res))  #138 (line in Coconut source)
-    else:  #134 (line in Coconut source)
-        if not (responseStatus(res).statusCode not in (204, 206, 304)):  #134 (line in Coconut source)
-            return False  #134 (line in Coconut source)
-        _coconut_tail_operand_0 = (isinstance)(lookup(hContentEncoding, _coconut_where_headers_0), Nothing)  #135 (line in Coconut source)
-        if not _coconut_tail_operand_0:  #136 (line in Coconut source)
-            return _coconut_tail_operand_0  #136 (line in Coconut source)
-        _coconut_tail_operand_0 = maybe(False, settings.gzipCheckMime, lookup(hContentType, _coconut_where_headers_0))  #136 (line in Coconut source)
-        if not _coconut_tail_operand_0:  #137 (line in Coconut source)
-            return _coconut_tail_operand_0  #137 (line in Coconut source)
-        _coconut_tail_operand_0 = maybe(True, (_coconut_left_section(_coconut.operator.le, settings.gzipSizeThreshold)), contentLength(_coconut_where_headers_0))  #137 (line in Coconut source)
-        if not _coconut_tail_operand_0:  #138 (line in Coconut source)
-            return _coconut_tail_operand_0  #138 (line in Coconut source)
-        return _coconut_tail_call_of(_is_worth_it)(settings, res)  #138 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_should_compress)  #132 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #143 (line in Coconut source)
-    def _is_worth_it(settings: GzipSettings, res: Response) -> bool:  #143 (line in Coconut source)
-
-        _coconut_case_instance_0 = _coconut.instance_of(ResponseRaw, _coconut.typing.cast(ResponseRaw, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #145 (line in Coconut source)
-        if _coconut.is_instance(res, _coconut_case_instance_0):  #145 (line in Coconut source)
-            _coconut_case_res_0 = res  #145 (line in Coconut source)
-            return False  #145 (line in Coconut source)
-        _coconut_case_instance_1 = _coconut.instance_of(ResponseFile, _coconut.typing.cast(ResponseFile, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #146 (line in Coconut source)
-        if _coconut.is_instance(res, _coconut_case_instance_1):  #147 (line in Coconut source)
-            _coconut_case_res_1 = res  #147 (line in Coconut source)
-            return (settings.gzipFiles != GzipIgnore() and (isinstance)(_coconut_case_res_1.part, Nothing)  #147 (line in Coconut source)
-                and _os.path.isfile(_coconut_case_res_1.path) and _os.path.getsize(_coconut_case_res_1.path) >= settings.gzipSizeThreshold)  #148 (line in Coconut source)
-        _coconut_case_instance_2 = _coconut.instance_of(ResponseBuilder, _coconut.typing.cast(ResponseBuilder, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #150 (line in Coconut source)
-        if _coconut.is_instance(res, _coconut_case_instance_2):  #150 (line in Coconut source)
-            _coconut_case_res_2 = res  #150 (line in Coconut source)
-            return len(toLazyByteString(_coconut_case_res_2.builder)) >= settings.gzipSizeThreshold  #150 (line in Coconut source)
-        return True  #151 (line in Coconut source)
-
-
-else:  #143 (line in Coconut source)
-    @_coconut_match_params('0 settings, res', {"settings": 'GzipSettings', "res": 'Response', "return": 'bool'})  #143 (line in Coconut source)
-    def _is_worth_it(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #143 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #143 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #143 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #143 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #143 (line in Coconut source)
-        if not _coconut_match_check_0:  #145 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #145 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("res" in _coconut_match_kwargs)):  #145 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #145 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_0, ResponseRaw):  #145 (line in Coconut source)
-                    _coconut_match_set_name_res = _coconut_match_temp_0  #145 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #145 (line in Coconut source)
-                        _coconut_match_check_0 = True  #145 (line in Coconut source)
-            if _coconut_match_check_0:  #145 (line in Coconut source)
-                res = _coconut_match_set_name_res  #145 (line in Coconut source)
-
-                return False  #145 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #146 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #146 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("settings" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("res" in _coconut_match_kwargs)):  #146 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("settings")  #146 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #146 (line in Coconut source)
-                _coconut_match_set_name_settings = _coconut_match_temp_1  #146 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_2, ResponseFile):  #146 (line in Coconut source)
-                    _coconut_match_set_name_res = _coconut_match_temp_2  #146 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #146 (line in Coconut source)
-                        _coconut_match_check_0 = True  #146 (line in Coconut source)
-            if _coconut_match_check_0:  #146 (line in Coconut source)
-                settings = _coconut_match_set_name_settings  #146 (line in Coconut source)
-                res = _coconut_match_set_name_res  #146 (line in Coconut source)
-
-                return (settings.gzipFiles != GzipIgnore() and (isinstance)(res.part, Nothing)  #147 (line in Coconut source)
-                    and _os.path.isfile(res.path) and _os.path.getsize(res.path) >= settings.gzipSizeThreshold)  #148 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #150 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #150 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("settings" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("res" in _coconut_match_kwargs)):  #150 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("settings")  #150 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #150 (line in Coconut source)
-                _coconut_match_set_name_settings = _coconut_match_temp_3  #150 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_4, ResponseBuilder):  #150 (line in Coconut source)
-                    _coconut_match_set_name_res = _coconut_match_temp_4  #150 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #150 (line in Coconut source)
-                        _coconut_match_check_0 = True  #150 (line in Coconut source)
-            if _coconut_match_check_0:  #150 (line in Coconut source)
-                settings = _coconut_match_set_name_settings  #150 (line in Coconut source)
-                res = _coconut_match_set_name_res  #150 (line in Coconut source)
-
-                return len(toLazyByteString(res.builder)) >= settings.gzipSizeThreshold  #150 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #151 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #151 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #151 (line in Coconut source)
-                if not _coconut_match_kwargs:  #151 (line in Coconut source)
-                    _coconut_match_check_0 = True  #151 (line in Coconut source)
-            if _coconut_match_check_0:  #151 (line in Coconut source)
-
-                return True  #151 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #143 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _is_worth_it:', _coconut_match_args, _coconut_match_kwargs)  #143 (line in Coconut source)
-
-
-
-
-def _headers(res: Response) -> ResponseHeaders:  #154 (line in Coconut source)
-    _coconut_where_unwanted_0 = (hContentLength, mk(b"ETag"))  #157 (line in Coconut source)
-
-
-    return [(hContentEncoding, b"gzip"), *(header for header in responseHeaders(_vary(res)) if header[0] not in _coconut_where_unwanted_0)]  #155 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_headers)  #154 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #160 (line in Coconut source)
-    @_coconut_tco  #160 (line in Coconut source)
-    def _compressed(settings: GzipSettings, res: Response) -> Response:  #160 (line in Coconut source)
-        """The response, compressed."""  #160 (line in Coconut source)
-
-        _coconut_case_fields_0 = _coconut_match_fields(None, ResponseBuilder, 'ResponseBuilder', 3)  # type: _coconut_matched_fields  #163 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, ResponseFile, 'ResponseFile', 4)  # type: _coconut_matched_fields  #165 (line in Coconut source)
-        if _coconut.isinstance(res, ResponseBuilder):  #163 (line in Coconut source)
-            status = _coconut.fields_of(ResponseBuilder)(res)[0]  #163 (line in Coconut source)
-            builder = _coconut.fields_of(ResponseBuilder)(res)[2]  #163 (line in Coconut source)
-            _coconut_case_res_3 = res  #163 (line in Coconut source)
-            return responseBuilder(status, _headers(_coconut_case_res_3), byteString(_gzip.compress(toLazyByteString(builder), 6)))  #164 (line in Coconut source)
-        if _coconut.isinstance(res, ResponseFile):  #165 (line in Coconut source)
-            path = _coconut.fields_of(ResponseFile)(res)[2]  #165 (line in Coconut source)
-            _coconut_case_res_4 = res  #165 (line in Coconut source)
-            return _compressed_file(settings.gzipFiles, path, _coconut_case_res_4)  #165 (line in Coconut source)
-        return _compressed_stream(res)  #166 (line in Coconut source)
-
-
-else:  #160 (line in Coconut source)
-    @_coconut_tco  #160 (line in Coconut source)
-    @_coconut_match_params('0 settings, res', {"settings": 'GzipSettings', "res": 'Response', "return": 'Response'})  #161 (line in Coconut source)
-    def _compressed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #160 (line in Coconut source)
-        """The response, compressed."""  #160 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #160 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #160 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #160 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #160 (line in Coconut source)
-        if not _coconut_match_check_1:  #163 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #163 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("res" in _coconut_match_kwargs)):  #163 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #163 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_5, ResponseBuilder):  #163 (line in Coconut source)
-                    _coconut_match_set_name_res = _coconut_match_temp_5  #163 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, ResponseBuilder, 'ResponseBuilder', 3)  # type: _coconut_matched_fields  #163 (line in Coconut source)
-                    if _coconut_match_temp_6 is not None:  #163 (line in Coconut source)
-                        _coconut_match_set_name_status = _coconut_match_temp_6[0]  #163 (line in Coconut source)
-                        _coconut_match_set_name_builder = _coconut_match_temp_6[2]  #163 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #163 (line in Coconut source)
-                            _coconut_match_check_1 = True  #163 (line in Coconut source)
-            if _coconut_match_check_1:  #163 (line in Coconut source)
-                res = _coconut_match_set_name_res  #163 (line in Coconut source)
-                status = _coconut_match_set_name_status  #163 (line in Coconut source)
-                builder = _coconut_match_set_name_builder  #163 (line in Coconut source)
-
-                return _coconut_tail_call_of(responseBuilder)(status, _headers(res), byteString(_gzip.compress(toLazyByteString(builder), 6)))  #164 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #165 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #165 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("settings" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("res" in _coconut_match_kwargs)):  #165 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("settings")  #165 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #165 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, ResponseFile):  #165 (line in Coconut source)
-                    _coconut_match_set_name_settings = _coconut_match_temp_7  #165 (line in Coconut source)
-                    _coconut_match_set_name_res = _coconut_match_temp_8  #165 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, ResponseFile, 'ResponseFile', 4)  # type: _coconut_matched_fields  #165 (line in Coconut source)
-                    if _coconut_match_temp_9 is not None:  #165 (line in Coconut source)
-                        _coconut_match_set_name_path = _coconut_match_temp_9[2]  #165 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #165 (line in Coconut source)
-                            _coconut_match_check_1 = True  #165 (line in Coconut source)
-            if _coconut_match_check_1:  #165 (line in Coconut source)
-                settings = _coconut_match_set_name_settings  #165 (line in Coconut source)
-                res = _coconut_match_set_name_res  #165 (line in Coconut source)
-                path = _coconut_match_set_name_path  #165 (line in Coconut source)
-
-                return _coconut_tail_call_of(_compressed_file)(settings.gzipFiles, path, res)  #165 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #166 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #166 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("res" in _coconut_match_kwargs)):  #166 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #166 (line in Coconut source)
-                _coconut_match_set_name_res = _coconut_match_temp_10  #166 (line in Coconut source)
-                if not _coconut_match_kwargs:  #166 (line in Coconut source)
-                    _coconut_match_check_1 = True  #166 (line in Coconut source)
-            if _coconut_match_check_1:  #166 (line in Coconut source)
-                res = _coconut_match_set_name_res  #166 (line in Coconut source)
-
-                return _coconut_tail_call_of(_compressed_stream)(res)  #166 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #160 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _compressed:', _coconut_match_args, _coconut_match_kwargs)  #160 (line in Coconut source)
-
-
-
-
-if TYPE_CHECKING:  #169 (line in Coconut source)
-    @_coconut_tco  #169 (line in Coconut source)
-    def _compressed_file(how: GzipFiles, path: str, res: Response) -> Response:  #169 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #169 (line in Coconut source)
-            if _coconut.isinstance(how, GzipIgnore) or _coconut.isinstance(how, GzipCompress) or _coconut.isinstance(how, GzipCacheFolder) or _coconut.isinstance(how, GzipPreCompressed):  #169 (line in Coconut source)
-                pass  #169 (line in Coconut source)
-            else:  #169 (line in Coconut source)
-                _coconut.match_must_be_total(how)  #169 (line in Coconut source)
-        if _coconut.isinstance(how, GzipIgnore):  #171 (line in Coconut source)
-            return res  #171 (line in Coconut source)
-        if _coconut.isinstance(how, GzipCompress):  #172 (line in Coconut source)
-            return _compressed_stream(res)  #172 (line in Coconut source)
-        if _coconut.isinstance(how, GzipCacheFolder):  #173 (line in Coconut source)
-            folder = how.folder  #173 (line in Coconut source)
-            return _another_file(res, _cached(folder, path))  #173 (line in Coconut source)
-        if _coconut.isinstance(how, GzipPreCompressed):  #174 (line in Coconut source)
-            others = how.otherwise_  #174 (line in Coconut source)
-            return _another_file(res, path + ".gz") if _os.path.isfile(path + ".gz") else _compressed_file(others, path, res)  #175 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #169 (line in Coconut source)
-else:  #169 (line in Coconut source)
-    @_coconut_tco  #169 (line in Coconut source)
-    @_coconut_match_params('1 how, path, res', {"how": 'GzipFiles', "path": 'str', "res": 'Response', "return": 'Response'})  #170 (line in Coconut source)
-    def _compressed_file(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #169 (line in Coconut source)
-
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #169 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #169 (line in Coconut source)
-        while True:  #169 (line in Coconut source)
-            _coconut_match_check_2 = False  # type: _coconut.bool  #169 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #169 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #169 (line in Coconut source)
-            _coconut_match_kwargs_store = _coconut_match_kwargs  #169 (line in Coconut source)
-            if not _coconut_match_check_2:  #171 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #171 (line in Coconut source)
-                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("res" in _coconut_match_kwargs)):  #171 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_args[0]  #171 (line in Coconut source)
-                    _coconut_match_temp_12 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("res")  #171 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_11, GzipIgnore):  #171 (line in Coconut source)
-                        _coconut_match_temp_13 = _coconut_match_temp_11 if _coconut_type(_coconut_match_temp_11) is GzipIgnore and _coconut.len(_coconut_match_temp_11) == 0 else _coconut_match_data_fields(_coconut_match_temp_11, GzipIgnore, 'GzipIgnore', 0)  #171 (line in Coconut source)
-                        _coconut_match_set_name_res = _coconut_match_temp_12  #171 (line in Coconut source)
-                        if _coconut_match_temp_13 is not None:  #171 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #171 (line in Coconut source)
-                                _coconut_match_check_2 = True  #171 (line in Coconut source)
-                if _coconut_match_check_2:  #171 (line in Coconut source)
-                    res = _coconut_match_set_name_res  #171 (line in Coconut source)
-
-                    return res  #171 (line in Coconut source)
-
-            if not _coconut_match_check_2:  #172 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #172 (line in Coconut source)
-                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("res" in _coconut_match_kwargs)):  #172 (line in Coconut source)
-                    _coconut_match_temp_14 = _coconut_match_args[0]  #172 (line in Coconut source)
-                    _coconut_match_temp_15 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("res")  #172 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_14, GzipCompress):  #172 (line in Coconut source)
-                        _coconut_match_temp_16 = _coconut_match_temp_14 if _coconut_type(_coconut_match_temp_14) is GzipCompress and _coconut.len(_coconut_match_temp_14) == 0 else _coconut_match_data_fields(_coconut_match_temp_14, GzipCompress, 'GzipCompress', 0)  #172 (line in Coconut source)
-                        _coconut_match_set_name_res = _coconut_match_temp_15  #172 (line in Coconut source)
-                        if _coconut_match_temp_16 is not None:  #172 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #172 (line in Coconut source)
-                                _coconut_match_check_2 = True  #172 (line in Coconut source)
-                if _coconut_match_check_2:  #172 (line in Coconut source)
-                    res = _coconut_match_set_name_res  #172 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_compressed_stream)(res)  #172 (line in Coconut source)
-
-            if not _coconut_match_check_2:  #173 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #173 (line in Coconut source)
-                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("path" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("res" in _coconut_match_kwargs)):  #173 (line in Coconut source)
-                    _coconut_match_temp_17 = _coconut_match_args[0]  #173 (line in Coconut source)
-                    _coconut_match_temp_18 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("path")  #173 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("res")  #173 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_17, GzipCacheFolder):  #173 (line in Coconut source)
-                        _coconut_match_temp_20 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is GzipCacheFolder and _coconut.len(_coconut_match_temp_17) == 1 else _coconut_match_data_fields(_coconut_match_temp_17, GzipCacheFolder, 'GzipCacheFolder', 1)  #173 (line in Coconut source)
-                        _coconut_match_set_name_path = _coconut_match_temp_18  #173 (line in Coconut source)
-                        _coconut_match_set_name_res = _coconut_match_temp_19  #173 (line in Coconut source)
-                        if _coconut_match_temp_20 is not None:  #173 (line in Coconut source)
-                            _coconut_match_set_name_folder = _coconut_match_temp_20[0]  #173 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #173 (line in Coconut source)
-                                _coconut_match_check_2 = True  #173 (line in Coconut source)
-                if _coconut_match_check_2:  #173 (line in Coconut source)
-                    folder = _coconut_match_set_name_folder  #173 (line in Coconut source)
-                    path = _coconut_match_set_name_path  #173 (line in Coconut source)
-                    res = _coconut_match_set_name_res  #173 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_another_file)(res, _cached(folder, path))  #173 (line in Coconut source)
-
-            if not _coconut_match_check_2:  #174 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #174 (line in Coconut source)
-                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("path" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("res" in _coconut_match_kwargs)):  #174 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut_match_args[0]  #174 (line in Coconut source)
-                    _coconut_match_temp_22 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("path")  #174 (line in Coconut source)
-                    _coconut_match_temp_23 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("res")  #174 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_21, GzipPreCompressed):  #174 (line in Coconut source)
-                        _coconut_match_temp_24 = _coconut_match_temp_21 if _coconut_type(_coconut_match_temp_21) is GzipPreCompressed and _coconut.len(_coconut_match_temp_21) == 1 else _coconut_match_data_fields(_coconut_match_temp_21, GzipPreCompressed, 'GzipPreCompressed', 1)  #174 (line in Coconut source)
-                        _coconut_match_set_name_path = _coconut_match_temp_22  #174 (line in Coconut source)
-                        _coconut_match_set_name_res = _coconut_match_temp_23  #174 (line in Coconut source)
-                        if _coconut_match_temp_24 is not None:  #174 (line in Coconut source)
-                            _coconut_match_set_name_others = _coconut_match_temp_24[0]  #174 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #174 (line in Coconut source)
-                                _coconut_match_check_2 = True  #174 (line in Coconut source)
-                if _coconut_match_check_2:  #174 (line in Coconut source)
-                    others = _coconut_match_set_name_others  #174 (line in Coconut source)
-                    path = _coconut_match_set_name_path  #174 (line in Coconut source)
-                    res = _coconut_match_set_name_res  #174 (line in Coconut source)
-
-                    if _os.path.isfile(path + ".gz"):  #175 (line in Coconut source)
-                        return _coconut_tail_call_of(_another_file)(res, path + ".gz")  #175 (line in Coconut source)
-                    try:  #175 (line in Coconut source)
-                        _coconut_tre_check_0 = _compressed_file is _coconut_recursive_func_0  #175 (line in Coconut source)
-                    except _coconut.NameError:  #175 (line in Coconut source)
-                        _coconut_tre_check_0 = False  #175 (line in Coconut source)
-                    if _coconut_tre_check_0:  #175 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(others, path, res)  #175 (line in Coconut source)
-                        continue  #175 (line in Coconut source)
-                    else:  #175 (line in Coconut source)
-                        return _coconut_tail_call_of(_compressed_file)(others, path, res)  #175 (line in Coconut source)
-
-
-
-
-            if _coconut_match_check_2 is False:  #169 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def _compressed_file:', _coconut_match_args, _coconut_match_kwargs)  #169 (line in Coconut source)
-            return None  #169 (line in Coconut source)
-
-    _coconut_recursive_func_0 = _compressed_file  #169 (line in Coconut source)
-
-
-
-@_coconut_tco  #178 (line in Coconut source)
-def _another_file(res: Response, path: str) -> Response:  #178 (line in Coconut source)
-    return _coconut_tail_call_of(responseFile)(responseStatus(res), _headers(res), path)  #178 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_another_file)  #178 (line in Coconut source)
-
-
-def _cached(folder: str, path: str) -> str:  #181 (line in Coconut source)
-    """Where the compressed version of a file is, making it if it isn't there."""  #182 (line in Coconut source)
-    stat = _os.stat(path)  #183 (line in Coconut source)
-    key = _hashlib.sha256(f"{_os.path.abspath(path)}\0{stat.st_mtime_ns}\0{stat.st_size}".encode()).hexdigest()  #184 (line in Coconut source)
-    cached = _os.path.join(folder, key + ".gz")  #185 (line in Coconut source)
-    if not _os.path.exists(cached):  #186 (line in Coconut source)
-        _os.makedirs(folder, exist_ok=True)  #187 (line in Coconut source)
-        unfinished = f"{cached}.{_os.getpid()}.{id(stat)}"  #188 (line in Coconut source)
-        with open(path, "rb") as source, _gzip.open(unfinished, "wb") as target:  #189 (line in Coconut source)
-            (  #190 (line in Coconut source)
-                (consume)(  #193 (line in Coconut source)
-                (map)(target.write,  #192 (line in Coconut source)
-                iter(lambda: source.read(65536), b""))))  #191 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(ResponseRaw, _coconut.typing.cast(ResponseRaw, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #154 (line in Coconut source)
+        if _coconut.is_instance(res, _coconut_case_instance_0):  #154 (line in Coconut source)
+            _coconut_case_res_0 = res  #154 (line in Coconut source)
+            return False  #154 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(ResponseFile, _coconut.typing.cast(ResponseFile, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #155 (line in Coconut source)
+        if _coconut.is_instance(res, _coconut_case_instance_1):  #156 (line in Coconut source)
+            _coconut_case_res_1 = res  #156 (line in Coconut source)
+            return (settings.gzipFiles != GzipIgnore() and (isinstance)(_coconut_case_res_1.part, Nothing)  #156 (line in Coconut source)
+                and _os.path.isfile(_coconut_case_res_1.path) and _os.path.getsize(  #157 (line in Coconut source)
+                    _coconut_case_res_1.path  #158 (line in Coconut source)
+                ) >= settings.gzipSizeThreshold)  #159 (line in Coconut source)
+        _coconut_case_instance_2 = _coconut.instance_of(ResponseBuilder, _coconut.typing.cast(ResponseBuilder, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #161 (line in Coconut source)
+        if _coconut.is_instance(res, _coconut_case_instance_2):  #162 (line in Coconut source)
+            _coconut_case_res_2 = res  #162 (line in Coconut source)
+            return (len(toLazyByteString(_coconut_case_res_2.builder)) >= settings.gzipSizeThreshold)  #162 (line in Coconut source)
+        return True  #164 (line in Coconut source)
+
+
+else:  #152 (line in Coconut source)
+    @_coconut_match_params('0 settings, res', {"settings": 'GzipSettings', "res": 'Response', "return": 'bool'})  #152 (line in Coconut source)
+    def _is_worth_it(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #152 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #152 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #152 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #152 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #152 (line in Coconut source)
+        if not _coconut_match_check_0:  #154 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #154 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("res" in _coconut_match_kwargs)):  #154 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #154 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_0, ResponseRaw):  #154 (line in Coconut source)
+                    _coconut_match_set_name_res = _coconut_match_temp_0  #154 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #154 (line in Coconut source)
+                        _coconut_match_check_0 = True  #154 (line in Coconut source)
+            if _coconut_match_check_0:  #154 (line in Coconut source)
+                res = _coconut_match_set_name_res  #154 (line in Coconut source)
+
+                return False  #154 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #155 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #155 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("settings" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("res" in _coconut_match_kwargs)):  #155 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("settings")  #155 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #155 (line in Coconut source)
+                _coconut_match_set_name_settings = _coconut_match_temp_1  #155 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_2, ResponseFile):  #155 (line in Coconut source)
+                    _coconut_match_set_name_res = _coconut_match_temp_2  #155 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #155 (line in Coconut source)
+                        _coconut_match_check_0 = True  #155 (line in Coconut source)
+            if _coconut_match_check_0:  #155 (line in Coconut source)
+                settings = _coconut_match_set_name_settings  #155 (line in Coconut source)
+                res = _coconut_match_set_name_res  #155 (line in Coconut source)
+
+                return (settings.gzipFiles != GzipIgnore() and (isinstance)(res.part, Nothing)  #156 (line in Coconut source)
+                    and _os.path.isfile(res.path) and _os.path.getsize(  #157 (line in Coconut source)
+                        res.path  #158 (line in Coconut source)
+                    ) >= settings.gzipSizeThreshold)  #159 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #161 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #161 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("settings" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("res" in _coconut_match_kwargs)):  #161 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("settings")  #161 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #161 (line in Coconut source)
+                _coconut_match_set_name_settings = _coconut_match_temp_3  #161 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_4, ResponseBuilder):  #161 (line in Coconut source)
+                    _coconut_match_set_name_res = _coconut_match_temp_4  #161 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #161 (line in Coconut source)
+                        _coconut_match_check_0 = True  #161 (line in Coconut source)
+            if _coconut_match_check_0:  #161 (line in Coconut source)
+                settings = _coconut_match_set_name_settings  #161 (line in Coconut source)
+                res = _coconut_match_set_name_res  #161 (line in Coconut source)
+
+                return (len(toLazyByteString(res.builder)) >= settings.gzipSizeThreshold)  #162 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #164 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #164 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #164 (line in Coconut source)
+                if not _coconut_match_kwargs:  #164 (line in Coconut source)
+                    _coconut_match_check_0 = True  #164 (line in Coconut source)
+            if _coconut_match_check_0:  #164 (line in Coconut source)
+
+                return True  #164 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #152 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _is_worth_it:', _coconut_match_args, _coconut_match_kwargs)  #152 (line in Coconut source)
+
+
+
+
+def _headers(res: Response) -> ResponseHeaders:  #167 (line in Coconut source)
+    _coconut_where_unwanted_0 = (hContentLength, mk(b"ETag"))  #170 (line in Coconut source)
+
+
+    return [(hContentEncoding, b"gzip"), *(header for header in responseHeaders(_vary(res)) if header[0] not in _coconut_where_unwanted_0)]  #168 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_headers)  #167 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #173 (line in Coconut source)
+    @_coconut_tco  #173 (line in Coconut source)
+    def _compressed(settings: GzipSettings, res: Response) -> Response:  #173 (line in Coconut source)
+        """The response, compressed."""  #173 (line in Coconut source)
+
+        _coconut_case_fields_0 = _coconut_match_fields(None, ResponseBuilder, 'ResponseBuilder', 3)  # type: _coconut_matched_fields  #176 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, ResponseFile, 'ResponseFile', 4)  # type: _coconut_matched_fields  #182 (line in Coconut source)
+        if _coconut.isinstance(res, ResponseBuilder):  #176 (line in Coconut source)
+            status = _coconut.fields_of(ResponseBuilder)(res)[0]  #176 (line in Coconut source)
+            builder = _coconut.fields_of(ResponseBuilder)(res)[2]  #176 (line in Coconut source)
+            _coconut_case_res_3 = res  #176 (line in Coconut source)
+            return responseBuilder(  #177 (line in Coconut source)
+                status,  #178 (line in Coconut source)
+                _headers(_coconut_case_res_3),  #179 (line in Coconut source)
+                byteString(_gzip.compress(toLazyByteString(builder), 6)))  #180 (line in Coconut source)
+        if _coconut.isinstance(res, ResponseFile):  #182 (line in Coconut source)
+            path = _coconut.fields_of(ResponseFile)(res)[2]  #182 (line in Coconut source)
+            _coconut_case_res_4 = res  #182 (line in Coconut source)
+            return _compressed_file(  #182 (line in Coconut source)
+                settings.gzipFiles, path, _coconut_case_res_4)  #183 (line in Coconut source)
+        return _compressed_stream(res)  #185 (line in Coconut source)
+
+
+else:  #173 (line in Coconut source)
+    @_coconut_tco  #173 (line in Coconut source)
+    @_coconut_match_params('0 settings, res', {"settings": 'GzipSettings', "res": 'Response', "return": 'Response'})  #174 (line in Coconut source)
+    def _compressed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #173 (line in Coconut source)
+        """The response, compressed."""  #173 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #173 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #173 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #173 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #173 (line in Coconut source)
+        if not _coconut_match_check_1:  #176 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #176 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("res" in _coconut_match_kwargs)):  #176 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #176 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_5, ResponseBuilder):  #176 (line in Coconut source)
+                    _coconut_match_set_name_res = _coconut_match_temp_5  #176 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, ResponseBuilder, 'ResponseBuilder', 3)  # type: _coconut_matched_fields  #176 (line in Coconut source)
+                    if _coconut_match_temp_6 is not None:  #176 (line in Coconut source)
+                        _coconut_match_set_name_status = _coconut_match_temp_6[0]  #176 (line in Coconut source)
+                        _coconut_match_set_name_builder = _coconut_match_temp_6[2]  #176 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #176 (line in Coconut source)
+                            _coconut_match_check_1 = True  #176 (line in Coconut source)
+            if _coconut_match_check_1:  #176 (line in Coconut source)
+                res = _coconut_match_set_name_res  #176 (line in Coconut source)
+                status = _coconut_match_set_name_status  #176 (line in Coconut source)
+                builder = _coconut_match_set_name_builder  #176 (line in Coconut source)
+
+                return _coconut_tail_call_of(responseBuilder)(  #177 (line in Coconut source)
+                    status,  #178 (line in Coconut source)
+                    _headers(res),  #179 (line in Coconut source)
+                    byteString(_gzip.compress(toLazyByteString(builder), 6)))  #180 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #182 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #182 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("settings" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("res" in _coconut_match_kwargs)):  #182 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("settings")  #182 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #182 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, ResponseFile):  #182 (line in Coconut source)
+                    _coconut_match_set_name_settings = _coconut_match_temp_7  #182 (line in Coconut source)
+                    _coconut_match_set_name_res = _coconut_match_temp_8  #182 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, ResponseFile, 'ResponseFile', 4)  # type: _coconut_matched_fields  #182 (line in Coconut source)
+                    if _coconut_match_temp_9 is not None:  #182 (line in Coconut source)
+                        _coconut_match_set_name_path = _coconut_match_temp_9[2]  #182 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #182 (line in Coconut source)
+                            _coconut_match_check_1 = True  #182 (line in Coconut source)
+            if _coconut_match_check_1:  #182 (line in Coconut source)
+                settings = _coconut_match_set_name_settings  #182 (line in Coconut source)
+                res = _coconut_match_set_name_res  #182 (line in Coconut source)
+                path = _coconut_match_set_name_path  #182 (line in Coconut source)
+
+                return _coconut_tail_call_of(_compressed_file)(  #182 (line in Coconut source)
+                    settings.gzipFiles, path, res)  #183 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #185 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #185 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("res" in _coconut_match_kwargs)):  #185 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #185 (line in Coconut source)
+                _coconut_match_set_name_res = _coconut_match_temp_10  #185 (line in Coconut source)
+                if not _coconut_match_kwargs:  #185 (line in Coconut source)
+                    _coconut_match_check_1 = True  #185 (line in Coconut source)
+            if _coconut_match_check_1:  #185 (line in Coconut source)
+                res = _coconut_match_set_name_res  #185 (line in Coconut source)
+
+                return _coconut_tail_call_of(_compressed_stream)(res)  #185 (line in Coconut source)
+
+
+
+        if _coconut_match_check_1 is False:  #173 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _compressed:', _coconut_match_args, _coconut_match_kwargs)  #173 (line in Coconut source)
+
+
+
+
+if TYPE_CHECKING:  #188 (line in Coconut source)
+    @_coconut_tco  #188 (line in Coconut source)
+    def _compressed_file(how: GzipFiles, path: str, res: Response) -> Response:  #188 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #188 (line in Coconut source)
+            if _coconut.isinstance(how, GzipIgnore) or _coconut.isinstance(how, GzipCompress) or _coconut.isinstance(how, GzipCacheFolder) or _coconut.isinstance(how, GzipPreCompressed):  #188 (line in Coconut source)
+                pass  #188 (line in Coconut source)
+            else:  #188 (line in Coconut source)
+                _coconut.match_must_be_total(how)  #188 (line in Coconut source)
+        if _coconut.isinstance(how, GzipIgnore):  #190 (line in Coconut source)
+            return res  #190 (line in Coconut source)
+        if _coconut.isinstance(how, GzipCompress):  #191 (line in Coconut source)
+            return _compressed_stream(res)  #191 (line in Coconut source)
+        if _coconut.isinstance(how, GzipCacheFolder):  #192 (line in Coconut source)
+            folder = how.folder  #192 (line in Coconut source)
+            return _another_file(res, _cached(folder, path))  #192 (line in Coconut source)
+        if _coconut.isinstance(how, GzipPreCompressed):  #193 (line in Coconut source)
+            others = how.otherwise_  #193 (line in Coconut source)
+            return (  #194 (line in Coconut source)
+                _another_file(res, path + ".gz")  #195 (line in Coconut source)
+                if _os.path.isfile(path + ".gz")  #196 (line in Coconut source)
+                else _compressed_file(others, path, res))  #197 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #188 (line in Coconut source)
+else:  #188 (line in Coconut source)
+    @_coconut_tco  #188 (line in Coconut source)
+    @_coconut_match_params('1 how, path, res', {"how": 'GzipFiles', "path": 'str', "res": 'Response', "return": 'Response'})  #189 (line in Coconut source)
+    def _compressed_file(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #188 (line in Coconut source)
+
+        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #188 (line in Coconut source)
+            return (_coconut_match_args, _coconut_match_kwargs,)  #188 (line in Coconut source)
+        while True:  #188 (line in Coconut source)
+            _coconut_match_check_2 = False  # type: _coconut.bool  #188 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #188 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #188 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #188 (line in Coconut source)
+            if not _coconut_match_check_2:  #190 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #190 (line in Coconut source)
+                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("res" in _coconut_match_kwargs)):  #190 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_args[0]  #190 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("res")  #190 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_11, GzipIgnore):  #190 (line in Coconut source)
+                        _coconut_match_temp_13 = _coconut_match_temp_11 if _coconut_type(_coconut_match_temp_11) is GzipIgnore and _coconut.len(_coconut_match_temp_11) == 0 else _coconut_match_data_fields(_coconut_match_temp_11, GzipIgnore, 'GzipIgnore', 0)  #190 (line in Coconut source)
+                        _coconut_match_set_name_res = _coconut_match_temp_12  #190 (line in Coconut source)
+                        if _coconut_match_temp_13 is not None:  #190 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #190 (line in Coconut source)
+                                _coconut_match_check_2 = True  #190 (line in Coconut source)
+                if _coconut_match_check_2:  #190 (line in Coconut source)
+                    res = _coconut_match_set_name_res  #190 (line in Coconut source)
+
+                    return res  #190 (line in Coconut source)
+
+            if not _coconut_match_check_2:  #191 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #191 (line in Coconut source)
+                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("res" in _coconut_match_kwargs)):  #191 (line in Coconut source)
+                    _coconut_match_temp_14 = _coconut_match_args[0]  #191 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("res")  #191 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_14, GzipCompress):  #191 (line in Coconut source)
+                        _coconut_match_temp_16 = _coconut_match_temp_14 if _coconut_type(_coconut_match_temp_14) is GzipCompress and _coconut.len(_coconut_match_temp_14) == 0 else _coconut_match_data_fields(_coconut_match_temp_14, GzipCompress, 'GzipCompress', 0)  #191 (line in Coconut source)
+                        _coconut_match_set_name_res = _coconut_match_temp_15  #191 (line in Coconut source)
+                        if _coconut_match_temp_16 is not None:  #191 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #191 (line in Coconut source)
+                                _coconut_match_check_2 = True  #191 (line in Coconut source)
+                if _coconut_match_check_2:  #191 (line in Coconut source)
+                    res = _coconut_match_set_name_res  #191 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_compressed_stream)(res)  #191 (line in Coconut source)
+
+            if not _coconut_match_check_2:  #192 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #192 (line in Coconut source)
+                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("path" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("res" in _coconut_match_kwargs)):  #192 (line in Coconut source)
+                    _coconut_match_temp_17 = _coconut_match_args[0]  #192 (line in Coconut source)
+                    _coconut_match_temp_18 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("path")  #192 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("res")  #192 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_17, GzipCacheFolder):  #192 (line in Coconut source)
+                        _coconut_match_temp_20 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is GzipCacheFolder and _coconut.len(_coconut_match_temp_17) == 1 else _coconut_match_data_fields(_coconut_match_temp_17, GzipCacheFolder, 'GzipCacheFolder', 1)  #192 (line in Coconut source)
+                        _coconut_match_set_name_path = _coconut_match_temp_18  #192 (line in Coconut source)
+                        _coconut_match_set_name_res = _coconut_match_temp_19  #192 (line in Coconut source)
+                        if _coconut_match_temp_20 is not None:  #192 (line in Coconut source)
+                            _coconut_match_set_name_folder = _coconut_match_temp_20[0]  #192 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #192 (line in Coconut source)
+                                _coconut_match_check_2 = True  #192 (line in Coconut source)
+                if _coconut_match_check_2:  #192 (line in Coconut source)
+                    folder = _coconut_match_set_name_folder  #192 (line in Coconut source)
+                    path = _coconut_match_set_name_path  #192 (line in Coconut source)
+                    res = _coconut_match_set_name_res  #192 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_another_file)(res, _cached(folder, path))  #192 (line in Coconut source)
+
+            if not _coconut_match_check_2:  #193 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #193 (line in Coconut source)
+                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("path" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("res" in _coconut_match_kwargs)):  #193 (line in Coconut source)
+                    _coconut_match_temp_21 = _coconut_match_args[0]  #193 (line in Coconut source)
+                    _coconut_match_temp_22 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("path")  #193 (line in Coconut source)
+                    _coconut_match_temp_23 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("res")  #193 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_21, GzipPreCompressed):  #193 (line in Coconut source)
+                        _coconut_match_temp_24 = _coconut_match_temp_21 if _coconut_type(_coconut_match_temp_21) is GzipPreCompressed and _coconut.len(_coconut_match_temp_21) == 1 else _coconut_match_data_fields(_coconut_match_temp_21, GzipPreCompressed, 'GzipPreCompressed', 1)  #193 (line in Coconut source)
+                        _coconut_match_set_name_path = _coconut_match_temp_22  #193 (line in Coconut source)
+                        _coconut_match_set_name_res = _coconut_match_temp_23  #193 (line in Coconut source)
+                        if _coconut_match_temp_24 is not None:  #193 (line in Coconut source)
+                            _coconut_match_set_name_others = _coconut_match_temp_24[0]  #193 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #193 (line in Coconut source)
+                                _coconut_match_check_2 = True  #193 (line in Coconut source)
+                if _coconut_match_check_2:  #193 (line in Coconut source)
+                    others = _coconut_match_set_name_others  #193 (line in Coconut source)
+                    path = _coconut_match_set_name_path  #193 (line in Coconut source)
+                    res = _coconut_match_set_name_res  #193 (line in Coconut source)
+
+                    if _os.path.isfile(path + ".gz"):  #196 (line in Coconut source)
+                        return _coconut_tail_call_of(_another_file)(res, path + ".gz")  #195 (line in Coconut source)
+                    try:  #197 (line in Coconut source)
+                        _coconut_tre_check_0 = _compressed_file is _coconut_recursive_func_0  #197 (line in Coconut source)
+                    except _coconut.NameError:  #197 (line in Coconut source)
+                        _coconut_tre_check_0 = False  #197 (line in Coconut source)
+                    if _coconut_tre_check_0:  #197 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(others, path, res)  #194 (line in Coconut source)
+                        continue  #194 (line in Coconut source)
+                    else:  #197 (line in Coconut source)
+                        return _coconut_tail_call_of(_compressed_file)(others, path, res)  #197 (line in Coconut source)
+
+
+
+
+            if _coconut_match_check_2 is False:  #188 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def _compressed_file:', _coconut_match_args, _coconut_match_kwargs)  #188 (line in Coconut source)
+            return None  #188 (line in Coconut source)
+
+    _coconut_recursive_func_0 = _compressed_file  #188 (line in Coconut source)
+
+
+
+@_coconut_tco  #201 (line in Coconut source)
+def _another_file(res: Response, path: str) -> Response:  #201 (line in Coconut source)
+    return _coconut_tail_call_of(responseFile)(  #201 (line in Coconut source)
+        responseStatus(res), _headers(res), path)  #202 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_another_file)  #201 (line in Coconut source)
+
+
+def _cached(folder: str, path: str) -> str:  #206 (line in Coconut source)
+    """Where the compressed version of a file is, making it if it isn't there."""  #207 (line in Coconut source)
+    stat = _os.stat(path)  #208 (line in Coconut source)
+    key = _hashlib.sha256(  #209 (line in Coconut source)
+        f"{_os.path.abspath(path)}\0{stat.st_mtime_ns}\0{stat.st_size}".encode()  #210 (line in Coconut source)
+        ).hexdigest()  #211 (line in Coconut source)
+    cached = _os.path.join(folder, key + ".gz")  #212 (line in Coconut source)
+    if not _os.path.exists(cached):  #213 (line in Coconut source)
+        _os.makedirs(folder, exist_ok=True)  #214 (line in Coconut source)
+        unfinished = f"{cached}.{_os.getpid()}.{id(stat)}"  #215 (line in Coconut source)
+        with open(path, "rb") as source, _gzip.open(unfinished, "wb") as target:  #216 (line in Coconut source)
+            (  #217 (line in Coconut source)
+                (consume)(  #220 (line in Coconut source)
+                (map)(target.write,  #219 (line in Coconut source)
+                iter(lambda: source.read(65536), b""))))  #218 (line in Coconut source)
 # (so that nobody sees half of it)
-        _os.replace(unfinished, cached)  #196 (line in Coconut source)
-    return cached  #197 (line in Coconut source)
+        _os.replace(unfinished, cached)  #223 (line in Coconut source)
+    return cached  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cached)  #181 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cached)  #206 (line in Coconut source)
 
 
-@_coconut_tco  #200 (line in Coconut source)
-def _compressed_stream(res: Response) -> Response:  #200 (line in Coconut source)
-    status, _headers_of_res, with_body = responseToStream(res)  #201 (line in Coconut source)
-    return _coconut_tail_call_of(responseStream)(  #202 (line in Coconut source)
-        status, _headers(res), lambda write, flush: with_body(lambda body: _compress_body(body, write, flush)))  #203 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
+def _compressed_stream(res: Response) -> Response:  #227 (line in Coconut source)
+    status, _headers_of_res, with_body = responseToStream(res)  #228 (line in Coconut source)
+    return _coconut_tail_call_of(responseStream)(  #229 (line in Coconut source)
+        status,  #230 (line in Coconut source)
+        _headers(res),  #231 (line in Coconut source)
+        lambda write, flush: with_body(lambda body: _compress_body(body, write, flush)))  #232 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_compressed_stream)  #200 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_compressed_stream)  #227 (line in Coconut source)
 
 
-@_coconut_tco  #207 (line in Coconut source)
-def _compress_body(body: StreamingBody, write: _coconut.typing.Callable[[T.Any], IO[Unit]], flush: IO[Unit]) -> IO[T.Any]:  #207 (line in Coconut source)
-    compressor = _zlib.compressobj(6, _zlib.DEFLATED, 31)  #208 (line in Coconut source)
-    @_coconut_tco  #209 (line in Coconut source)
-    def send(data: bytes) -> Unit:  #209 (line in Coconut source)
-        if data:  #209 (line in Coconut source)
-            return _coconut_tail_call_of(unIO)(write(data))  #209 (line in Coconut source)
-        return ()  #209 (line in Coconut source)
+@_coconut_tco  #236 (line in Coconut source)
+def _compress_body(  #236 (line in Coconut source)
+    body: StreamingBody,  #237 (line in Coconut source)
+    write: _coconut.typing.Callable[[T.Any], IO[Unit]],  #238 (line in Coconut source)
+    flush: IO[Unit]  #239 (line in Coconut source)
+    ) -> IO[T.Any]:  #240 (line in Coconut source)
+    compressor = _zlib.compressobj(6, _zlib.DEFLATED, 31)  #241 (line in Coconut source)
+    @_coconut_tco  #242 (line in Coconut source)
+    def send(data: bytes) -> Unit:  #242 (line in Coconut source)
+        if data:  #242 (line in Coconut source)
+            return _coconut_tail_call_of(unIO)(write(data))  #242 (line in Coconut source)
+        return ()  #242 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(send, None, lambda: {"bytes": lambda: bytes, "Unit": lambda: Unit})  #209 (line in Coconut source)
-
-
-    @_coconut_tco  #211 (line in Coconut source)
-    def write_compressed(data: T.Any) -> IO[Unit]:  #211 (line in Coconut source)
-        return _coconut_tail_call_of(IO)(lambda: send(compressor.compress(data if (isinstance)(data, bytes) else toLazyByteString(data))))  #212 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_compressed, None, lambda: {"T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit})  #211 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(send, None, lambda: {"bytes": lambda: bytes, "Unit": lambda: Unit})  #242 (line in Coconut source)
 
 
-    flush_compressed = (bind)(IO(lambda: send(compressor.flush(_zlib.Z_SYNC_FLUSH))), (lambda _: flush))  #214 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(body(write_compressed, flush_compressed), (lambda _: IO(lambda: send(compressor.flush()))))  #215 (line in Coconut source)
+    @_coconut_tco  #244 (line in Coconut source)
+    def write_compressed(data: T.Any) -> IO[Unit]:  #244 (line in Coconut source)
+        return _coconut_tail_call_of(IO)(  #245 (line in Coconut source)
+            lambda: send(  #246 (line in Coconut source)
+                compressor.compress(  #247 (line in Coconut source)
+                    data if (isinstance)(data, bytes) else toLazyByteString(data))))  #248 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_compressed, None, lambda: {"T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit})  #244 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_compress_body)  #207 (line in Coconut source)
+    flush_compressed = (bind)(IO(lambda: send(compressor.flush(_zlib.Z_SYNC_FLUSH))),  #253 (line in Coconut source)
+        (lambda _: flush))  #254 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(body(write_compressed, flush_compressed),  #256 (line in Coconut source)
+        (lambda _: IO(lambda: send(compressor.flush()))))  #257 (line in Coconut source)
 
 
-__all__ = [  #218 (line in Coconut source)
-    "GzipFiles",  #219 (line in Coconut source)
-    "defaultCheckMime",  #220 (line in Coconut source)
-    "GzipSettings",  #221 (line in Coconut source)
-    "defaultGzipSettings",  #222 (line in Coconut source)
-    "gzip",  #223 (line in Coconut source)
-    "GzipIgnore",  #224 (line in Coconut source)
-    "GzipCompress",  #225 (line in Coconut source)
-    "GzipCacheFolder",  #226 (line in Coconut source)
-    "GzipPreCompressed"]  #227 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_compress_body)  #236 (line in Coconut source)
+
+
+__all__ = [  #261 (line in Coconut source)
+    "GzipFiles",  #262 (line in Coconut source)
+    "defaultCheckMime",  #263 (line in Coconut source)
+    "GzipSettings",  #264 (line in Coconut source)
+    "defaultGzipSettings",  #265 (line in Coconut source)
+    "gzip",  #266 (line in Coconut source)
+    "GzipIgnore",  #267 (line in Coconut source)
+    "GzipCompress",  #268 (line in Coconut source)
+    "GzipCacheFolder",  #269 (line in Coconut source)
+    "GzipPreCompressed"]  #270 (line in Coconut source)

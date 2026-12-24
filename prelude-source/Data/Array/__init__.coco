@@ -49,14 +49,22 @@ data Array[E](arrBounds: (T.Any; T.Any), arrElems: T.Tuple[E, ...]):
     def __atMaybe__(self, i: T.Any) -> Maybe[E] = indexMaybe(self, i)
 
     def __fmap__[B](self, func: E -> B) -> Array[B] =
-        Array(self.arrBounds, self.arrElems |> map$(x => _unset if x is _unset else func(x)) |> tuple)
+        Array(
+            self.arrBounds,
+            self.arrElems |> map$(x => _unset if x is _unset else func(x)) |> tuple,
+        )
 
     def __traverse__(self, func: T.Any) -> T.Any =
         fmap(xs => Array(self.arrBounds, tuple(xs)), traverse(func, elems(self)))
 
     def __showsPrec__(self, d: int) -> str -> str =
         s => ("(" + inner + ")" if d > 10 else inner) + s where:
-            inner = "array " + showsPrec(11, self.arrBounds)("") + " " + showsPrec(11, assocs(self))("")
+            inner = (
+                "array "
+                + showsPrec(11, self.arrBounds)("")
+                + " "
+                + showsPrec(11, assocs(self))("")
+            )
 
     # Haskell orders arrays by their assocs
     def __lt__(self, other: Array[E]) -> bool = assocs(self) < assocs(other)  # type: ignore
@@ -179,7 +187,9 @@ def ixmap(bnds: (T.Any; T.Any), func: T.Any -> T.Any, arr: Array[E]) -> Array[E]
     ixmap :: (Ix i, Ix j) => (i, i) -> (i -> j) -> Array j e -> Array i e
     -- the array whose element at i is arr's element at func(i)
     """
-    Array(bnds, tuple(arr.arrElems[ix_index(arr.arrBounds, func(i))] for i in range_(bnds)))
+    Array(
+        bnds, tuple(arr.arrElems[ix_index(arr.arrBounds, func(i))] for i in range_(bnds))
+    )
 
 
 def amap[B](func: E -> B, arr: Array[E]) -> Array[B] =

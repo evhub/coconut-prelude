@@ -29,7 +29,12 @@ def retryBool[A](pred: T.Any -> bool, n: int, action: IO[A]) -> IO[A]:
     """
     if n <= 0:
         return error("Control.Exception.Extra.retry: count must be 1 or more")
-    return action if n == 1 else tryBool(pred, action) `bind` either$(_ => retryBool(pred, n - 1, action), pure)
+    return (
+        action
+        if n == 1
+        else tryBool(pred, action)
+        `bind` either$(_ => retryBool(pred, n - 1, action), pure)
+    )
 
 
 # (In the prelude, these catch every exception anyway. In Haskell, they're
@@ -104,14 +109,22 @@ def tryBool[A](pred: T.Any -> bool, action: IO[A]) -> IO[Either[T.Any, A]] =
     tryJust(exc => Just(exc) if pred(exc) else nothing, action)
 
 
-def catchBool(pred: T.Any -> bool, action: IO[T.Any], handler: T.Any -> IO[T.Any]) -> IO[T.Any] =
+def catchBool(
+    pred: T.Any -> bool,
+    action: IO[T.Any],
+    handler: T.Any -> IO[T.Any],
+) -> IO[T.Any] =
     """
     catchBool :: Exception e => (e -> Bool) -> IO a -> (e -> IO a) -> IO a
     """
     catchJust(exc => Just(exc) if pred(exc) else nothing, action, handler)
 
 
-def handleBool(pred: T.Any -> bool, handler: T.Any -> IO[T.Any], action: IO[T.Any]) -> IO[T.Any] =
+def handleBool(
+    pred: T.Any -> bool,
+    handler: T.Any -> IO[T.Any],
+    action: IO[T.Any],
+) -> IO[T.Any] =
     """
     handleBool :: Exception e => (e -> Bool) -> (e -> IO a) -> IO a -> IO a
     """

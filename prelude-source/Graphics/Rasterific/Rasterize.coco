@@ -16,7 +16,12 @@ from math import ceil
 from operator import itemgetter
 
 from prelude.Graphics.Rasterific.Outline import Curve, curvesOf, flattened, subpaths
-from prelude.Graphics.Rasterific.Types import FillEvenOdd, FillMethod, FillWinding, Primitive
+from prelude.Graphics.Rasterific.Types import (
+    FillEvenOdd,
+    FillMethod,
+    FillWinding,
+    Primitive,
+)
 
 
 # A row, a column, how much is covered in that pixel, and in the ones after it
@@ -26,14 +31,24 @@ type Cell = (int; int; float; float)
 type Run = (int; int; int)
 
 
-data CoverageSpan(coverageX: float, coverageY: float, coverageVal: float, coverageLength: float):
+data CoverageSpan(
+    coverageX: float,
+    coverageY: float,
+    coverageVal: float,
+    coverageLength: float,
+):
     """
     data CoverageSpan = CoverageSpan {_coverageX, _coverageY, _coverageVal, _coverageLength :: !Float}
     -- some pixels in a row, that are covered as much as each other
     """
 
 
-def rasterize(method: FillMethod, prims: Primitive[], width: int, height: int) -> T.List[CoverageSpan] =
+def rasterize(
+    method: FillMethod,
+    prims: Primitive[],
+    width: int,
+    height: int,
+) -> T.List[CoverageSpan] =
     """
     rasterize :: FillMethod -> Container Primitive -> [CoverageSpan]
     -- the parts of an image of some size that are in a shape
@@ -50,13 +65,18 @@ def coverage(method: FillMethod, curves: Curve$[], width: int, height: int) -> T
     cells = [
         cell
         for run in subpaths(curves)
-        for points in [[point for curve in run for point in flattened(curve)[:-1]] + [run[-1][-1]]]
+        for points in [
+            [point for curve in run for point in flattened(curve)[:-1]] + [run[-1][-1]]
+        ]
         # (a shape that isn't closed is)
         for before, after in zip(points, [*points[1:], points[0]])
         if before.imag != after.imag
         for cell in _cells(before, after, width, height)
     ]
-    rows = ((y, _runs(_level(method), width, row)) for y, row in groupby(sorted(cells), itemgetter(0)))
+    rows = (
+        (y, _runs(_level(method), width, row))
+        for y, row in groupby(sorted(cells), itemgetter(0))
+    )
     return [(y, runs) for y, runs in rows if runs]
 
 
@@ -74,7 +94,11 @@ def _cells(before: complex, after: complex, width: int, height: int) -> Cell$[]:
         for y in range(int(low), ceil(high))
         for upper, lower in [(max(y, low), min(y + 1, high))]
         for cell in _row(
-            y, start + upper * slope, start + lower * slope, lower - upper if is_down else upper - lower, width
+            y,
+            start + upper * slope,
+            start + lower * slope,
+            lower - upper if is_down else upper - lower,
+            width,
         )
     )
 
@@ -112,7 +136,9 @@ def _runs(level: float -> int, width: int, row: Cell$[]) -> T.List[Run]:
     return [
         run
         for (x, inside, change), before, end in zip(pixels, befores, ends)
-        for run in ((x, 1, level(before + inside)), (x + 1, end - x - 1, level(before + change)))
+        for run in (
+            (x, 1, level(before + inside)), (x + 1, end - x - 1, level(before + change))
+        )
         if run[1] and run[2]
     ]
 

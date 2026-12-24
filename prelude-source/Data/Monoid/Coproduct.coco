@@ -23,18 +23,24 @@ data Coproduct[M, N](parts: T.Tuple[Either[M, N], ...]):
     newtype m :+: n
     """
 
-    def __mappend__(self, other: Coproduct[M, N]) -> Coproduct[M, N] = Coproduct(self.parts + other.parts)
+    def __mappend__(self, other: Coproduct[M, N]) -> Coproduct[M, N] = Coproduct(
+        self.parts + other.parts
+    )
 
     @staticmethod
     def __mempty__() -> Coproduct[T.Any, T.Any] = Coproduct(())
 
     def __eq__(self, other: object) -> bool =
         """If they're the same once the values next to each other are joined, and any mempty is left out."""
-        other `isinstance` Coproduct and toReducedAltList(self) == toReducedAltList(other)
+        other `isinstance` Coproduct and toReducedAltList(self) == toReducedAltList(
+            other
+        )
 
     def __hash__(self) -> int = hash(tuple(toReducedAltList(self)))
 
-    def __act__(self, x: T.Any) -> T.Any = reduce((x, m) => act(either(ident, ident, m), x), reversed(self.parts), x)
+    def __act__(self, x: T.Any) -> T.Any = reduce(
+        (x, m) => act(either(ident, ident, m), x), reversed(self.parts), x
+    )
 
 
 def inL[M](x: M) -> Coproduct[M, T.Any] =
@@ -96,7 +102,8 @@ def toAltList[M, N](both: Coproduct[M, N]) -> T.List[Either[M, N]] =
 
 
 def _joined(parts: T.Any$[]) -> T.List[T.Any] = [
-    type(run[0])(sconcat(either(ident, ident, part) for part in run)) for run in groupBy(_same_side, parts)
+    type(run[0])(sconcat(either(ident, ident, part) for part in run))
+    for run in groupBy(_same_side, parts)
 ]
 
 
@@ -112,7 +119,11 @@ def toReducedAltList[M, N](both: Coproduct[M, N]) -> T.List[Either[M, N]] =
 
 
 def _reduced(parts: T.List[T.Any]) -> T.List[T.Any]:
-    kept = [part for part in parts if part != type(part)(mempty `asTypeOf` either(ident, ident, part))]
+    kept = [
+        part
+        for part in parts
+        if part != type(part)(mempty `asTypeOf` either(ident, ident, part))
+    ]
     return parts if len(kept) == len(parts) else _reduced(_joined(kept))
 
 

@@ -26,7 +26,10 @@ def undir[A, B](g: Gr[A, B]) -> Gr[A, B] =
     undir :: (Eq b, DynGraph gr) => gr a b -> gr a b
     -- makes every edge go both ways (once for each different label)
     """
-    mkGraph(labNodes(g), _distinct([d for v, w, l in labEdges(g) for d in ((v, w, l), (w, v, l))]))
+    mkGraph(
+        labNodes(g),
+        _distinct([d for v, w, l in labEdges(g) for d in ((v, w, l), (w, v, l))]),
+    )
 
 
 def _distinct[B](es: T.List[LEdge[B]]) -> T.List[LEdge[B]] =

@@ -34,7 +34,11 @@ def newTimeCache(fmt: TimeFormat) -> IO[IO[FormattedTime]] =
     newTimeCache :: TimeFormat -> IO (IO FormattedTime)
     -- the local time
     """
-    mkAutoUpdate(UpdateSettings(IO(() => _time.strftime(fmt)), updateThreadName="FastLogger's time"))
+    mkAutoUpdate(
+        UpdateSettings(
+            IO(() => _time.strftime(fmt)), updateThreadName="FastLogger's time"
+        )
+    )
 
 
 __all__ = [

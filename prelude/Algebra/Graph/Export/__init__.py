@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa17cd5e0
+# __coconut_hash__ = 0xd4fb46ce
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Algebra/Graph/Export/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -132,142 +132,145 @@ class Doc(_coconut.typing.NamedTuple("Doc", [("parts", '_coconut.typing.Sequence
 
 
     def __eq__(self, other: object) -> bool:  #24 (line in Coconut source)
-        return (isinstance)(other, Doc) and isEmpty(self) == isEmpty(other) and render(self) == render(other)  #25 (line in Coconut source)
+        return (  #25 (line in Coconut source)
+            (isinstance)(other, Doc)  #26 (line in Coconut source)
+            and isEmpty(self) == isEmpty(other)  #27 (line in Coconut source)
+            and render(self) == render(other))  #28 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #27 (line in Coconut source)
-        return hash((isEmpty(self), render(self)))  #27 (line in Coconut source)
+    def __hash__(self) -> int:  #31 (line in Coconut source)
+        return hash((isEmpty(self), render(self)))  #31 (line in Coconut source)
 
 
-    def __lt__(self, other: tuple) -> bool:  #29 (line in Coconut source)
-        return _key(self) < _key(other)  #29 (line in Coconut source)
+    def __lt__(self, other: tuple) -> bool:  #33 (line in Coconut source)
+        return _key(self) < _key(other)  #33 (line in Coconut source)
 
 
-    @_coconut_tco  #31 (line in Coconut source)
-    def __mappend__(self, other: Doc) -> Doc:  #31 (line in Coconut source)
-        return _coconut_tail_call_of(Doc)((*self.parts, *other.parts))  #31 (line in Coconut source)
+    @_coconut_tco  #35 (line in Coconut source)
+    def __mappend__(self, other: Doc) -> Doc:  #35 (line in Coconut source)
+        return _coconut_tail_call_of(Doc)((*self.parts, *other.parts))  #35 (line in Coconut source)
 
 
-    @staticmethod  #33 (line in Coconut source)
-    @_coconut_tco  #34 (line in Coconut source)
-    def __mempty__() -> Doc:  #34 (line in Coconut source)
-        return _coconut_tail_call_of(Doc)(())  #34 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('parts',))  #34 (line in Coconut source)
-
-def _key(x: T.Any) -> (_coconut.typing.Tuple[bool, str]):  #37 (line in Coconut source)
-    return (not isEmpty(x), render(x))  #37 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_key)  #37 (line in Coconut source)
-
-
-def isEmpty(x: Doc) -> bool:  #40 (line in Coconut source)
-    """isEmpty :: Doc s -> Bool -- (literal("") isn't)"""  #41 (line in Coconut source)
-    return not x.parts  #42 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmpty)  #40 (line in Coconut source)
-
-
-@_coconut_tco  #45 (line in Coconut source)
-def literal(text: str) -> Doc:  #45 (line in Coconut source)
-    """literal :: s -> Doc s"""  #46 (line in Coconut source)
-    return _coconut_tail_call_of(Doc)((text,))  #47 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(literal)  #45 (line in Coconut source)
-
-
-def render(x: Doc) -> str:  #50 (line in Coconut source)
-    """render :: Monoid s => Doc s -> s"""  #51 (line in Coconut source)
-    return "".join(x.parts)  #52 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(render)  #50 (line in Coconut source)
-
-
-@_coconut_tco  #55 (line in Coconut source)
-def _together(docs: _coconut.typing.Iterable[(_coconut.typing.Union[Doc, str])]) -> Doc:  #55 (line in Coconut source)
-    return _coconut_tail_call_of(Doc)(tuple(flatten(((x,) if (isinstance)(x, str) else x.parts for x in docs))))  #56 (line in Coconut source)
+    @staticmethod  #37 (line in Coconut source)
+    @_coconut_tco  #38 (line in Coconut source)
+    def __mempty__() -> Doc:  #38 (line in Coconut source)
+        return _coconut_tail_call_of(Doc)(())  #38 (line in Coconut source)
 
 
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('parts',))  #38 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_together)  #55 (line in Coconut source)
-
-
-@_coconut_tco  #62 (line in Coconut source)
-def _coconut_op_U3c_U2b_U3e(x: Doc, y: Doc) -> Doc:  #62 (line in Coconut source)
-    """(<+>) :: IsString s => Doc s -> Doc s -> Doc s -- with a space between them, unless one of them is empty"""  #63 (line in Coconut source)
-    if isEmpty(x):  #64 (line in Coconut source)
-        return y  #64 (line in Coconut source)
-    if isEmpty(y):  #64 (line in Coconut source)
-        return x  #64 (line in Coconut source)
-    return _coconut_tail_call_of(_together)([x, " ", y])  #64 (line in Coconut source)
+def _key(x: T.Any) -> (_coconut.typing.Tuple[bool, str]):  #41 (line in Coconut source)
+    return (not isEmpty(x), render(x))  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2b_U3e)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_key)  #41 (line in Coconut source)
 
 
-@_coconut_tco  #67 (line in Coconut source)
-def brackets(x: Doc) -> Doc:  #67 (line in Coconut source)
-    """brackets :: IsString s => Doc s -> Doc s"""  #68 (line in Coconut source)
-    return _coconut_tail_call_of(_together)(["[", x, "]"])  #69 (line in Coconut source)
+def isEmpty(x: Doc) -> bool:  #44 (line in Coconut source)
+    """isEmpty :: Doc s -> Bool -- (literal("") isn't)"""  #45 (line in Coconut source)
+    return not x.parts  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(brackets)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmpty)  #44 (line in Coconut source)
 
 
-@_coconut_tco  #72 (line in Coconut source)
-def doubleQuotes(x: Doc) -> Doc:  #72 (line in Coconut source)
-    """doubleQuotes :: IsString s => Doc s -> Doc s"""  #73 (line in Coconut source)
-    return _coconut_tail_call_of(_together)(['"', x, '"'])  #74 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def literal(text: str) -> Doc:  #49 (line in Coconut source)
+    """literal :: s -> Doc s"""  #50 (line in Coconut source)
+    return _coconut_tail_call_of(Doc)((text,))  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(doubleQuotes)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(literal)  #49 (line in Coconut source)
 
 
-@_coconut_tco  #77 (line in Coconut source)
-def indent(spaces: int, x: Doc) -> Doc:  #77 (line in Coconut source)
-    """indent :: IsString s => Int -> Doc s -> Doc s"""  #78 (line in Coconut source)
-    return _coconut_tail_call_of(_together)([" " * spaces, x])  #79 (line in Coconut source)
+def render(x: Doc) -> str:  #54 (line in Coconut source)
+    """render :: Monoid s => Doc s -> s"""  #55 (line in Coconut source)
+    return "".join(x.parts)  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(indent)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(render)  #54 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def unlines(docs: _coconut.typing.Iterable[Doc]) -> Doc:  #82 (line in Coconut source)
-    """unlines :: IsString s => [Doc s] -> Doc s"""  #83 (line in Coconut source)
-    return _coconut_tail_call_of(_together)(flatten(((x, "\n") for x in docs)))  #84 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def _together(docs: _coconut.typing.Iterable[(_coconut.typing.Union[Doc, str])]) -> Doc:  #59 (line in Coconut source)
+    return _coconut_tail_call_of(Doc)(tuple(flatten(((x,) if (isinstance)(x, str) else x.parts for x in docs))))  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unlines)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #87 (line in Coconut source)
-def export(vertex: _coconut.typing.Callable[[T.Any], Doc], edge: _coconut.typing.Callable[[T.Any, T.Any], Doc], g: T.Any) -> Doc:  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_together)  #59 (line in Coconut source)
+
+
+@_coconut_tco  #66 (line in Coconut source)
+def _coconut_op_U3c_U2b_U3e(x: Doc, y: Doc) -> Doc:  #66 (line in Coconut source)
+    """(<+>) :: IsString s => Doc s -> Doc s -> Doc s -- with a space between them, unless one of them is empty"""  #67 (line in Coconut source)
+    if isEmpty(x):  #68 (line in Coconut source)
+        return y  #68 (line in Coconut source)
+    if isEmpty(y):  #68 (line in Coconut source)
+        return x  #68 (line in Coconut source)
+    return _coconut_tail_call_of(_together)([x, " ", y])  #68 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2b_U3e)  #66 (line in Coconut source)
+
+
+@_coconut_tco  #71 (line in Coconut source)
+def brackets(x: Doc) -> Doc:  #71 (line in Coconut source)
+    """brackets :: IsString s => Doc s -> Doc s"""  #72 (line in Coconut source)
+    return _coconut_tail_call_of(_together)(["[", x, "]"])  #73 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(brackets)  #71 (line in Coconut source)
+
+
+@_coconut_tco  #76 (line in Coconut source)
+def doubleQuotes(x: Doc) -> Doc:  #76 (line in Coconut source)
+    """doubleQuotes :: IsString s => Doc s -> Doc s"""  #77 (line in Coconut source)
+    return _coconut_tail_call_of(_together)(['"', x, '"'])  #78 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(doubleQuotes)  #76 (line in Coconut source)
+
+
+@_coconut_tco  #81 (line in Coconut source)
+def indent(spaces: int, x: Doc) -> Doc:  #81 (line in Coconut source)
+    """indent :: IsString s => Int -> Doc s -> Doc s"""  #82 (line in Coconut source)
+    return _coconut_tail_call_of(_together)([" " * spaces, x])  #83 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(indent)  #81 (line in Coconut source)
+
+
+@_coconut_tco  #86 (line in Coconut source)
+def unlines(docs: _coconut.typing.Iterable[Doc]) -> Doc:  #86 (line in Coconut source)
+    """unlines :: IsString s => [Doc s] -> Doc s"""  #87 (line in Coconut source)
+    return _coconut_tail_call_of(_together)(flatten(((x, "\n") for x in docs)))  #88 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unlines)  #86 (line in Coconut source)
+
+
+@_coconut_tco  #91 (line in Coconut source)
+def export(vertex: _coconut.typing.Callable[[T.Any], Doc], edge: _coconut.typing.Callable[[T.Any, T.Any], Doc], g: T.Any) -> Doc:  #91 (line in Coconut source)
     """
     export :: (Ord a, ToGraph g, ToVertex g ~ a) => (a -> Doc s) -> (a -> a -> Doc s) -> g -> Doc s
     -- all of the vertices, then all of the edges, in order
-    """  #91 (line in Coconut source)
-    sets = toAdjacencyMap(g)  #92 (line in Coconut source)
-    return _coconut_tail_call_of(_together)(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: map(vertex, vertexList(sets)), lambda: starmap(edge, edgeList(sets))))))  #93 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    sets = toAdjacencyMap(g)  #96 (line in Coconut source)
+    return _coconut_tail_call_of(_together)(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: map(vertex, vertexList(sets)), lambda: starmap(edge, edgeList(sets))))))  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(export)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(export)  #91 (line in Coconut source)
 
 
-__all__ = [  #96 (line in Coconut source)
-    "Doc",  #97 (line in Coconut source)
-    "isEmpty",  #98 (line in Coconut source)
-    "literal",  #99 (line in Coconut source)
-    "render",  #100 (line in Coconut source)
-    "brackets",  #101 (line in Coconut source)
-    "doubleQuotes",  #102 (line in Coconut source)
-    "indent",  #103 (line in Coconut source)
-    "unlines",  #104 (line in Coconut source)
-    "export", "_coconut_op_U3c_U2b_U3e"]  #105 (line in Coconut source)
+__all__ = [  #100 (line in Coconut source)
+    "Doc",  #101 (line in Coconut source)
+    "isEmpty",  #102 (line in Coconut source)
+    "literal",  #103 (line in Coconut source)
+    "render",  #104 (line in Coconut source)
+    "brackets",  #105 (line in Coconut source)
+    "doubleQuotes",  #106 (line in Coconut source)
+    "indent",  #107 (line in Coconut source)
+    "unlines",  #108 (line in Coconut source)
+    "export", "_coconut_op_U3c_U2b_U3e"]  #109 (line in Coconut source)

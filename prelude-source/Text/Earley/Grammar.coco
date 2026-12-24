@@ -65,15 +65,24 @@ union Prod[A]:
 
         def __many__(self) -> Prod[T.List[A]] =
             repeated.__fmap__(_in_order) where:
-                repeated = nonterminal(() => alts([_Pure(None), _Ap(_Map(_and_then, repeated), self)]))
+                repeated = nonterminal(
+                    () => alts([_Pure(None), _Ap(_Map(_and_then, repeated), self)])
+                )
 
         def __some__(self) -> Prod[T.List[A]] =
             repeated.__fmap__(_in_order) where:
                 repeated = nonterminal(
-                    () => alts([self.__fmap__(_and_then(None)), _Ap(_Map(_and_then, repeated), self)])
+                    () => alts(
+                        [
+                            self.__fmap__(_and_then(None)),
+                            _Ap(_Map(_and_then, repeated), self),
+                        ]
+                    )
                 )
 
-        def __mappend__(self, other: T.Any) -> Prod = self.__fmap__(x => mappend$(x)).__ap__(other)
+        def __mappend__(self, other: T.Any) -> Prod = self.__fmap__(
+            x => mappend$(x)
+        ).__ap__(other)
 
         @staticmethod
         def __mempty__() -> Prod = _Pure(mempty)
@@ -167,7 +176,9 @@ data Grammar[A](result: A) from Monadic[A]:
 
     def __fmap__[B](self, func: A -> B) -> Grammar[B] = Grammar(func(self.result))
 
-    def __bind__[B](self, func: A -> Grammar[B]) -> Grammar[B] = T.cast(Grammar, func(self.result) `asTypeOf` self)
+    def __bind__[B](self, func: A -> Grammar[B]) -> Grammar[B] = T.cast(
+        Grammar, func(self.result) `asTypeOf` self
+    )
 
 
 def rule(p: Prod | (() -> Prod)) -> Grammar[Prod] =

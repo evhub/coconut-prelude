@@ -17,7 +17,14 @@ from prelude.base.types import Maybe, Just, Nothing, nothing, Ordering, LT, EQ, 
 from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.Text.Megaparsec.Pos import SourcePos, Pos, sourcePosPretty
 from prelude.Text.Megaparsec.State import PosState
-from prelude.Text.Megaparsec.Stream import showTokens, tokensLength, _source, _pos_state, _moves, _line_at
+from prelude.Text.Megaparsec.Stream import (
+    showTokens,
+    tokensLength,
+    _source,
+    _pos_state,
+    _moves,
+    _line_at,
+)
 from prelude.Text.Megaparsec.Unicode import stringLength
 
 
@@ -50,7 +57,11 @@ union ParseError:
     -- an error at some offset in the input: what was unexpected and
     --  everything that was expected, or one that the parser itself reported
     """
-    data TrivialError(offset: int, unexpected: Maybe[ErrorItem], expected: T.FrozenSet[ErrorItem])
+    data TrivialError(
+        offset: int,
+        unexpected: Maybe[ErrorItem],
+        expected: T.FrozenSet[ErrorItem],
+    )
     data FancyError(offset: int, errors: T.FrozenSet[ErrorFancy])
 
     with:
@@ -78,7 +89,11 @@ case def mapParseError:
     """
     type(func: T.Any -> T.Any, err: ParseError) -> ParseError
     case(func, FancyError(offset, errors)) = FancyError(
-        offset, frozenset(ErrorCustom(func(e.error)) if e `isinstance` ErrorCustom else e for e in errors)
+        offset,
+        frozenset(
+            ErrorCustom(func(e.error)) if e `isinstance` ErrorCustom else e
+            for e in errors
+        ),
     )
     case(_, err) = err
 
@@ -120,7 +135,10 @@ case def mergeError:
     type(e1: ParseError, e2: ParseError) -> ParseError
     case(e1, e2 if e1.offset < e2.offset) = e2
     case(e1, e2 if e1.offset > e2.offset) = e1
-    case(TrivialError(offset, u1, x1), TrivialError(_, u2, x2)) = TrivialError(offset, _latest(u1, u2), x1 | x2)
+    case(
+        TrivialError(offset, u1, x1),
+        TrivialError(_, u2, x2),
+    ) = TrivialError(offset, _latest(u1, u2), x1 | x2)
     case(FancyError(offset, x1), FancyError(_, x2)) = FancyError(offset, x1 | x2)
     case(e1 `isinstance` FancyError, _) = e1
     case(_, e2) = e2
@@ -204,7 +222,9 @@ def parseErrorTextPretty(err: ParseError) -> str:
     match err:
         case TrivialError(_, unexpected, expected):
             return (
-                _show_items("unexpected", (unexpected.x,) if unexpected `isinstance` Just else ())
+                _show_items(
+                    "unexpected", (unexpected.x,) if unexpected `isinstance` Just else ()
+                )
                 + _show_items("expecting", expected)
             ) or "unknown parse error\n"
         case FancyError(_, errors):
@@ -228,10 +248,20 @@ def _error_length(err: ParseError) -> int:
         case TrivialError(_, _, _):
             return 1
         case FancyError(_, errors):
-            return max([1] + [errorComponentLen(e.error) for e in errors if e `isinstance` ErrorCustom])
+            return max(
+                [1]
+                + [
+                    errorComponentLen(e.error)
+                    for e in errors
+                    if e `isinstance` ErrorCustom
+                ]
+            )
 
 
-def errorBundlePrettyWith(\format: (Maybe[str], SourcePos, ParseError) -> str, bundle: ParseErrorBundle) -> str =
+def errorBundlePrettyWith(
+    \format: (Maybe[str], SourcePos, ParseError) -> str,
+    bundle: ParseErrorBundle,
+) -> str =
     """
     errorBundlePrettyWith :: (Maybe String -> SourcePos -> ParseError s e -> String) -> ParseErrorBundle s e -> String
     -- shows each error with a function of the line it's on, its position,
@@ -274,7 +304,9 @@ def errorBundlePrettyForGhcPreProcessors(bundle: ParseErrorBundle) -> str =
     errorBundlePrettyWith(
         (_, pos, err) => (
             parseErrorTextPretty(err).splitlines()
-            |> lines => lines[0] if len(lines) == 1 else "\n".join(" " + line for line in lines)
+            |> lines => lines[0] if len(lines) == 1 else "\n".join(
+                " " + line for line in lines
+            )
             |> message => f"{sourcePosPretty(pos)}:{message}"
         ),
         bundle,

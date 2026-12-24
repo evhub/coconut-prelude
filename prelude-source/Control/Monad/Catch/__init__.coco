@@ -101,14 +101,23 @@ class MonadMask(MonadCatch, T.Protocol):
 
 case def _throw_at:
     type(exc: BaseException, example: T.Any) -> T.Any
-    case(exc, example if example `defines` "__throwM__") = method(example, "__throwM__")(exc)
+    case(
+        exc,
+        example if example `defines` "__throwM__"
+    ) = method(example, "__throwM__")(exc)
     case(exc, _ `isinstance` IO) = _E.throwIO(exc)
     case(exc, _ `isinstance` STM) = throwSTM(exc)
     case(exc, _ `isinstance` (Left, Right)) = Left(exc)
     case(_, _ `isinstance` (Just, Nothing)) = nothing
     case(exc, example `is_expected`) = type(example)(error=exc)
-    case(exc, example if example `defines` "__lift__") = method(example, "__lift__")(throwM(exc))
-    case(_, example if example `isinstance` list or _is_plain_tuple(example)) = type(example)()
+    case(
+        exc,
+        example if example `defines` "__lift__"
+    ) = method(example, "__lift__")(throwM(exc))
+    case(
+        _,
+        example if example `isinstance` list or _is_plain_tuple(example)
+    ) = type(example)()
     case(_, example) = noInstance("MonadThrow", example)
 
 
@@ -141,11 +150,19 @@ case def _catch_all:
     case(m `isinstance` _Pure, _) = m
     case(m `isinstance` Polymorphic, handler) = Deferred(m, _catch_all$(?, handler))
     case(m, handler if m `defines` "__catch__") = method(m, "__catch__")(handler)
-    case(m `isinstance` IO, handler) = IO(() => _attempt(m).handle(BaseException, handler ..> asIO ..> unIO).unwrap())
+    case(m `isinstance` IO, handler) = IO(
+        () => _attempt(m).handle(BaseException, handler ..> asIO ..> unIO).unwrap()
+    )
     case(m `isinstance` STM, handler) = STM(_catch_stm$(BaseException, m, handler))
     case(m `isinstance` Right, _) = m
-    case(Left(exc `isinstance` BaseException), handler) = handler(exc) `asTypeOf` Left(exc)
-    case(m, handler if m `defines` "__controlT__") = _lift_catch(m, _catch_all, m, handler)
+    case(
+        Left(exc `isinstance` BaseException),
+        handler,
+    ) = handler(exc) `asTypeOf` Left(exc)
+    case(
+        m,
+        handler if m `defines` "__controlT__"
+    ) = _lift_catch(m, _catch_all, m, handler)
     case(m `isinstance` Generalizable, handler) = _catch_all(m.generalize(), handler)
     case(m, _) = noInstance("MonadCatch", m)
 
@@ -223,7 +240,9 @@ def catchIf(pred: T.Any -> bool, m: T.Any, handler: T.Any -> T.Any) -> T.Any =
     catchIf :: (MonadCatch m, Exception e) => (e -> Bool) -> m a -> (e -> m a) -> m a
     -- e.g. catchIf(isDoesNotExistError, readFile(path), const(pure("")))
     """
-    _catch_type(_handled_type(handler), m, exc => handler(exc) if pred(exc) else throwM(exc))
+    _catch_type(
+        _handled_type(handler), m, exc => handler(exc) if pred(exc) else throwM(exc)
+    )
 
 
 def handleIf(pred: T.Any -> bool, handler: T.Any -> T.Any, m: T.Any) -> T.Any =
@@ -257,7 +276,10 @@ def catches(m: T.Any, handlers: Handler[T.Any]$[]) -> T.Any =
 
 
 def _first_handler(handlers: T.Tuple[Handler[T.Any], ...], exc: BaseException) -> T.Any =
-    next((h.handler for h in handlers if exc `isinstance` _handled_type(h.handler)), throwM)(exc)
+    next(
+        (h.handler for h in handlers if exc `isinstance` _handled_type(h.handler)),
+        throwM,
+    )(exc)
 
 
 def onException(m: T.Any, handler: T.Any) -> T.Any =
@@ -274,8 +296,14 @@ def onException(m: T.Any, handler: T.Any) -> T.Any =
 
 case def _mask_at:
     type(name: str, body: T.Any, example: T.Any) -> T.Any
-    case(name, body, example if example `defines` f"__{name}__") = method(example, f"__{name}__")(body)
-    case(name, body, _ `isinstance` IO) = getattr(_E, name)(restore => asIO(body(asIO ..> restore)))
+    case(
+        name,
+        body,
+        example if example `defines` f"__{name}__"
+    ) = method(example, f"__{name}__")(body)
+    case(name, body, _ `isinstance` IO) = getattr(_E, name)(
+        restore => asIO(body(asIO ..> restore))
+    )
     case(_, body, _ `isinstance` (STM, Left, Right)) = body(ident)
     case(name, body, example if example `defines` "__controlT__") =
         _layer(example, run => ByType(name, _mask_at$(name, restore =>
@@ -334,15 +362,30 @@ case def generalBracket:
     -- acquires a resource, uses it, and then always releases it; release
     --  also gets how the use ended, and its result is returned too
     """
-    type(acquire: T.Any, release: (T.Any, ExitCase) -> T.Any, use: T.Any -> T.Any) -> T.Any
+    type(
+        acquire: T.Any,
+        release: (T.Any, ExitCase) -> T.Any,
+        use: T.Any -> T.Any,
+    ) -> T.Any
     case(ThrowM(exc), _, _) = throwM(exc)
-    case(acquire `isinstance` Polymorphic, release, use) = Deferred(acquire, generalBracket$(?, release, use))
-    case(acquire `isinstance` Generalizable, release, use) = generalBracket(acquire.generalize(), release, use)
+    case(acquire `isinstance` Polymorphic, release, use) = Deferred(
+        acquire, generalBracket$(?, release, use)
+    )
+    case(acquire `isinstance` Generalizable, release, use) = generalBracket(
+        acquire.generalize(), release, use
+    )
     case(acquire, release, use if acquire `defines` "__generalBracket__") =
         method(acquire, "__generalBracket__")(release, use)
-    case(acquire, release, use if acquire `isinstance` (IO, STM, Left, Right) or acquire `defines` "__catch__") =
+    case(
+        acquire,
+        release,
+        use
+        if acquire `isinstance` (IO, STM, Left, Right) or acquire `defines` "__catch__"
+    ) =
         mask(restore => acquire `bind` (x =>
-            _exited(restore(use(x))) `bind` (exited => release(x, exited) `bind` _finish$(exited))
+            _exited(restore(use(x))) `bind` (
+                exited => release(x, exited) `bind` _finish$(exited)
+            )
         )) `asTypeOf` acquire
     case(acquire, release, use if acquire `defines` "__controlT__") =
         _layer(acquire, run => generalBracket(
@@ -371,13 +414,24 @@ case def _finish:
 
 
 case def _release_layer:
-    type(t: T.Any, run: T.Any, release: T.Any, acquired: T.Any, exited: ExitCase) -> T.Any
+    type(
+        t: T.Any,
+        run: T.Any,
+        release: T.Any,
+        acquired: T.Any,
+        exited: ExitCase,
+    ) -> T.Any
     case(t, _, _, acquired, _ if not _result(t, acquired)) = pure(acquired)
     case(t, run, release, acquired, ExitCaseSuccess(used) if _result(t, used)) =
-        run(_restored(t, used) `bind` (x => release(_got(t, acquired), ExitCaseSuccess(x))))
+        run(
+            _restored(t, used)
+            `bind` (x => release(_got(t, acquired), ExitCaseSuccess(x)))
+        )
     case(t, run, release, acquired, ExitCaseSuccess(_)) =
         run(_restored(t, acquired) `bind` (x => release(x, ExitCaseAbort())))
-    case(t, run, release, acquired, exited) = run(_restored(t, acquired) `bind` (x => release(x, exited)))
+    case(t, run, release, acquired, exited) = run(
+        _restored(t, acquired) `bind` (x => release(x, exited))
+    )
 
 
 def _got(t: T.Any, state: T.Any) -> T.Any = fromJust(_result(t, state))
@@ -386,7 +440,9 @@ def _got(t: T.Any, state: T.Any) -> T.Any = fromJust(_result(t, state))
 case def _finish_layer:
     type(t: T.Any, result: Maybe[T.Any], used: T.Any, released: T.Any) -> T.Any
     case(t, Just(x), _, released) = fmap(y => (x, y), _restored(t, released))
-    case(t, Nothing(), used, released) = _restored(t, released) `bind` (_ => _restored(t, used))
+    case(t, Nothing(), used, released) = _restored(t, released) `bind` (
+        _ => _restored(t, used)
+    )
 
 
 def bracket(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any) -> T.Any =
@@ -408,16 +464,24 @@ def finally_(m: T.Any, finalizer: T.Any) -> T.Any =
     """
     finally :: MonadMask m => m a -> m b -> m a
     """
-    bracket_(pure(()), finalizer, m if m `defines` "__bind__" else noInstance("MonadMask", m))
+    bracket_(
+        pure(()), finalizer, m if m `defines` "__bind__" else noInstance("MonadMask", m)
+    )
 
 
-def bracketOnError(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any) -> T.Any =
+def bracketOnError(
+    acquire: T.Any,
+    release: T.Any -> T.Any,
+    use: T.Any -> T.Any,
+) -> T.Any =
     """
     bracketOnError :: MonadMask m => m a -> (a -> m c) -> (a -> m b) -> m b
     -- like bracket, but only releases if the use fails in some way
     """
     fmap(.[0], generalBracket(
-        acquire, (x, exited) => pure(()) if exited `isinstance` ExitCaseSuccess else release(x), use
+        acquire,
+        (x, exited) => pure(()) if exited `isinstance` ExitCaseSuccess else release(x),
+        use,
     ))
 
 

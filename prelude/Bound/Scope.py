@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xccb9a487
+# __coconut_hash__ = 0x787527
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Bound/Scope.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -128,8 +128,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_alone)  #17 (line in Coconut s
 _coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #22 (line in Coconut source)
 _coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #22 (line in Coconut source)
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #22 (line in Coconut source)
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #43 (line in Coconut source)
-_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #52 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #45 (line in Coconut source)
+_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #54 (line in Coconut source)
 if TYPE_CHECKING:  #22 (line in Coconut source)
     class _coconut_data_fields_Scope(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_N_0, _coconut_typevar_M_0, _coconut_typevar_A_0]):  #22 (line in Coconut source)
         __match_args__ = ('unscope',)  #22 (line in Coconut source)
@@ -165,551 +165,605 @@ class Scope(_coconut_data_fields_Scope[_coconut_typevar_N_0, _coconut_typevar_M_
         __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
 
     def __eq__(self, other: T.Any) -> bool:  #29 (line in Coconut source)
-        return (isinstance)(other, Scope) and fromScope(self) == fromScope(other)  #29 (line in Coconut source)
+        return ((isinstance)(other, Scope) and fromScope(self) == fromScope(other))  #30 (line in Coconut source)
 
 
-    def __ne__(self, other: T.Any) -> bool:  #31 (line in Coconut source)
-        return not self == other  #31 (line in Coconut source)
+    def __ne__(self, other: T.Any) -> bool:  #33 (line in Coconut source)
+        return not self == other  #33 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #33 (line in Coconut source)
-        return hash(fromScope(self))  #33 (line in Coconut source)
+    def __hash__(self) -> int:  #35 (line in Coconut source)
+        return hash(fromScope(self))  #35 (line in Coconut source)
 
 
-    def __lt__(self, other) -> bool:  #35 (line in Coconut source)
-        return fromScope(self) < fromScope(other)  #35 (line in Coconut source)
+    def __lt__(self, other) -> bool:  #37 (line in Coconut source)
+        return fromScope(self) < fromScope(other)  #37 (line in Coconut source)
 
 
-    def __le__(self, other) -> bool:  #37 (line in Coconut source)
-        return fromScope(self) <= fromScope(other)  #37 (line in Coconut source)
+    def __le__(self, other) -> bool:  #39 (line in Coconut source)
+        return fromScope(self) <= fromScope(other)  #39 (line in Coconut source)
 
 
-    def __gt__(self, other) -> bool:  #39 (line in Coconut source)
-        return fromScope(self) > fromScope(other)  #39 (line in Coconut source)
+    def __gt__(self, other) -> bool:  #41 (line in Coconut source)
+        return fromScope(self) > fromScope(other)  #41 (line in Coconut source)
 
 
-    def __ge__(self, other) -> bool:  #41 (line in Coconut source)
-        return fromScope(self) >= fromScope(other)  #41 (line in Coconut source)
+    def __ge__(self, other) -> bool:  #43 (line in Coconut source)
+        return fromScope(self) >= fromScope(other)  #43 (line in Coconut source)
 
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_C_0]) -> Scope[_coconut_typevar_N_0, _coconut_typevar_M_0, _coconut_typevar_C_0]:  #43 (line in Coconut source)
-        return Scope(fmap((lambda v: fmap((_coconut_partial(fmap, func)), v)), self.unscope))  #44 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_C_0]) -> Scope[_coconut_typevar_N_0, _coconut_typevar_M_0, _coconut_typevar_C_0]:  #45 (line in Coconut source)
+        return Scope(fmap((lambda v: fmap((_coconut_partial(fmap, func)), v)), self.unscope))  #46 (line in Coconut source)
 
 
-    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #46 (line in Coconut source)
-        return [a for v in toList(self.unscope) for term in toList(v) for a in toList(term)]  #47 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #48 (line in Coconut source)
+        return [a for v in toList(self.unscope) for term in toList(v) for a in toList(term)]  #49 (line in Coconut source)
 
 
-    @_coconut_tco  #49 (line in Coconut source)
-    def __traverse__(self, func: T.Any) -> T.Any:  #49 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(Scope, traverse(_coconut_partial(traverse, _coconut_partial(traverse, func)), self.unscope))  #50 (line in Coconut source)
+    @_coconut_tco  #51 (line in Coconut source)
+    def __traverse__(self, func: T.Any) -> T.Any:  #51 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(Scope, traverse(_coconut_partial(traverse, _coconut_partial(traverse, func)), self.unscope))  #52 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Scope[_coconut_typevar_N_0, _coconut_typevar_M_0, _coconut_typevar_C_1]]) -> Scope[_coconut_typevar_N_0, _coconut_typevar_M_0, _coconut_typevar_C_1]:  #52 (line in Coconut source)
-        return Scope((bind)(self.unscope, _coconut_lambda_partial(unvar,  #53 (line in Coconut source)
-            lambda b: _alone(B(b), self.unscope),  #54 (line in Coconut source)
-            lambda term: (bind)(term, (lambda a: ((asTypeOf)(func(a), self)).unscope)))))  #55 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Scope[_coconut_typevar_N_0, _coconut_typevar_M_0, _coconut_typevar_C_1]]) -> Scope[_coconut_typevar_N_0, _coconut_typevar_M_0, _coconut_typevar_C_1]:  #54 (line in Coconut source)
+        return Scope((bind)(self.unscope, _coconut_lambda_partial(unvar,  #55 (line in Coconut source)
+            lambda b: _alone(B(b), self.unscope),  #56 (line in Coconut source)
+            lambda term: (bind)(term, (lambda a: ((asTypeOf)(func(a), self)).unscope)))))  #57 (line in Coconut source)
 
 
-    def __boundBind__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Scope[_coconut_typevar_N_0, _coconut_typevar_M_0, T.Any]:  #58 (line in Coconut source)
-        return Scope(fmap((lambda v: fmap((_coconut_complex_partial(bind, {1: func}, 2, ())), v)), self.unscope))  #59 (line in Coconut source)
+    def __boundBind__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Scope[_coconut_typevar_N_0, _coconut_typevar_M_0, T.Any]:  #60 (line in Coconut source)
+        return Scope(fmap((lambda v: fmap((_coconut_complex_partial(bind, {1: func}, 2, ())), v)), self.unscope))  #61 (line in Coconut source)
 
 
-    @_coconut_tco  #61 (line in Coconut source)
-    def __hoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> Scope[_coconut_typevar_N_0, T.Any, _coconut_typevar_A_0]:  #61 (line in Coconut source)
-        return _coconut_tail_call_of(hoistScope)(nat, self)  #61 (line in Coconut source)
+    @_coconut_tco  #63 (line in Coconut source)
+    def __hoist__(  #63 (line in Coconut source)
+        self,  #64 (line in Coconut source)
+        nat: _coconut.typing.Callable[[T.Any], T.Any]  #65 (line in Coconut source)
+        ) -> Scope[_coconut_typevar_N_0, T.Any, _coconut_typevar_A_0]:  #66 (line in Coconut source)
+        return _coconut_tail_call_of(hoistScope)(nat, self)  #66 (line in Coconut source)
 
 
-    def __resolve__(self, x: T.Any) -> Scope[_coconut_typevar_N_0, _coconut_typevar_M_0, T.Any]:  #63 (line in Coconut source)
-        return Scope(_alone(F(_alone(x, self.unscope)), self.unscope))  #64 (line in Coconut source)
+    def __resolve__(self, x: T.Any) -> Scope[_coconut_typevar_N_0, _coconut_typevar_M_0, T.Any]:  #68 (line in Coconut source)
+        return Scope(_alone(F(_alone(x, self.unscope)), self.unscope))  #69 (line in Coconut source)
 
 
-    @staticmethod  #66 (line in Coconut source)
-    def __lift__(m: T.Any) -> Scope[T.Any, T.Any, T.Any]:  #67 (line in Coconut source)
-        return Scope(_alone(F(m), m))  #67 (line in Coconut source)
+    @staticmethod  #71 (line in Coconut source)
+    def __lift__(m: T.Any) -> Scope[T.Any, T.Any, T.Any]:  #72 (line in Coconut source)
+        return Scope(_alone(F(m), m))  #72 (line in Coconut source)
 
 
 # Binding variables:
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unscope',))  #67 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unscope',))  #72 (line in Coconut source)
 
-def abstract(func: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], term: T.Any) -> Scope[T.Any, T.Any, T.Any]:  #73 (line in Coconut source)
+def abstract(func: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], term: T.Any) -> Scope[T.Any, T.Any, T.Any]:  #78 (line in Coconut source)
     """
     abstract :: Monad f => (a -> Maybe b) -> f a -> Scope b f a
     -- the variables that func gives a name to are bound, by that name
-    """  #77 (line in Coconut source)
+    """  #82 (line in Coconut source)
 
-    if TYPE_CHECKING:  #79 (line in Coconut source)
-        @_coconut_tco  #79 (line in Coconut source)
-        def each(a: T.Any, name: Maybe[T.Any]) -> Var[T.Any, T.Any]:  #79 (line in Coconut source)
+    if TYPE_CHECKING:  #84 (line in Coconut source)
+        @_coconut_tco  #84 (line in Coconut source)
+        def each(a: T.Any, name: Maybe[T.Any]) -> Var[T.Any, T.Any]:  #84 (line in Coconut source)
 
-            _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #81 (line in Coconut source)
-            if _coconut.isinstance(name, Just):  #81 (line in Coconut source)
-                b = _coconut.fields_of(Just)(name)[0]  #81 (line in Coconut source)
-                return B(b)  #81 (line in Coconut source)
-            return F(_alone(a, term))  #82 (line in Coconut source)
+            _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #86 (line in Coconut source)
+            if _coconut.isinstance(name, Just):  #86 (line in Coconut source)
+                b = _coconut.fields_of(Just)(name)[0]  #86 (line in Coconut source)
+                return B(b)  #86 (line in Coconut source)
+            return F(_alone(a, term))  #87 (line in Coconut source)
 
-    else:  #79 (line in Coconut source)
-        @_coconut_tco  #79 (line in Coconut source)
-        @_coconut_match_params('2 a, name', {"a": 'T.Any', "name": 'Maybe[T.Any]', "return": 'Var[T.Any, T.Any]'}, closure={"T": lambda: T, "Maybe": lambda: Maybe, "Var": lambda: Var})  #80 (line in Coconut source)
-        def each(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #79 (line in Coconut source)
+    else:  #84 (line in Coconut source)
+        @_coconut_tco  #84 (line in Coconut source)
+        @_coconut_match_params('2 a, name', {"a": 'T.Any', "name": 'Maybe[T.Any]', "return": 'Var[T.Any, T.Any]'}, closure={"T": lambda: T, "Maybe": lambda: Maybe, "Var": lambda: Var})  #85 (line in Coconut source)
+        def each(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #84 (line in Coconut source)
 
-            _coconut_match_check_0 = False  # type: _coconut.bool  #79 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #79 (line in Coconut source)
+            _coconut_match_check_0 = False  # type: _coconut.bool  #84 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #84 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #79 (line in Coconut source)
-            if not _coconut_match_check_0:  #81 (line in Coconut source)
-                if _coconut_match_args_len == 2:  #81 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[1]  #81 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_0, Just):  #81 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #81 (line in Coconut source)
-                        if _coconut_match_temp_1 is not None:  #81 (line in Coconut source)
-                            _coconut_match_set_name_b = _coconut_match_temp_1[0]  #81 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #81 (line in Coconut source)
-                                _coconut_match_check_0 = True  #81 (line in Coconut source)
-                if _coconut_match_check_0:  #81 (line in Coconut source)
-                    b = _coconut_match_set_name_b  #81 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #84 (line in Coconut source)
+            if not _coconut_match_check_0:  #86 (line in Coconut source)
+                if _coconut_match_args_len == 2:  #86 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[1]  #86 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_0, Just):  #86 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #86 (line in Coconut source)
+                        if _coconut_match_temp_1 is not None:  #86 (line in Coconut source)
+                            _coconut_match_set_name_b = _coconut_match_temp_1[0]  #86 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #86 (line in Coconut source)
+                                _coconut_match_check_0 = True  #86 (line in Coconut source)
+                if _coconut_match_check_0:  #86 (line in Coconut source)
+                    b = _coconut_match_set_name_b  #86 (line in Coconut source)
 
-                    return _coconut_tail_call_of(B)(b)  #81 (line in Coconut source)
+                    return _coconut_tail_call_of(B)(b)  #86 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #82 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("a" not in _coconut_match_kwargs):  #82 (line in Coconut source)
-                    _coconut_match_set_name_a = _coconut_match_args[0]  #82 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #82 (line in Coconut source)
-                        _coconut_match_check_0 = True  #82 (line in Coconut source)
-                if _coconut_match_check_0:  #82 (line in Coconut source)
-                    a = _coconut_match_set_name_a  #82 (line in Coconut source)
+            if not _coconut_match_check_0:  #87 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("a" not in _coconut_match_kwargs):  #87 (line in Coconut source)
+                    _coconut_match_set_name_a = _coconut_match_args[0]  #87 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #87 (line in Coconut source)
+                        _coconut_match_check_0 = True  #87 (line in Coconut source)
+                if _coconut_match_check_0:  #87 (line in Coconut source)
+                    a = _coconut_match_set_name_a  #87 (line in Coconut source)
 
-                    return _coconut_tail_call_of(F)(_alone(a, term))  #82 (line in Coconut source)
-
-
-            if _coconut_match_check_0 is False:  #79 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def each:', _coconut_match_args, _coconut_match_kwargs)  #79 (line in Coconut source)
+                    return _coconut_tail_call_of(F)(_alone(a, term))  #87 (line in Coconut source)
 
 
+            if _coconut_match_check_0 is False:  #84 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def each:', _coconut_match_args, _coconut_match_kwargs)  #84 (line in Coconut source)
 
 
-    return Scope(fmap((lambda a: each(a, func(a))), term))  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(abstract)  #73 (line in Coconut source)
+    return Scope(fmap((lambda a: each(a, func(a))), term))  #89 (line in Coconut source)
 
 
-def abstract1(a: T.Any, term: T.Any) -> Scope[T.Any, T.Any, T.Any]:  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(abstract)  #78 (line in Coconut source)
+
+
+def abstract1(a: T.Any, term: T.Any) -> Scope[T.Any, T.Any, T.Any]:  #92 (line in Coconut source)
     """
     abstract1 :: (Monad f, Eq a) => a -> f a -> Scope () f a
     -- one variable is bound, by the name ()
-    """  #91 (line in Coconut source)
-    return Scope(fmap((lambda x: B(()) if x == a else F(_alone(x, term))), term))  #92 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    return Scope(fmap((lambda x: B(()) if x == a else F(_alone(x, term))), term))  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(abstract1)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(abstract1)  #92 (line in Coconut source)
 
 
-def abstractEither(func: _coconut.typing.Callable[[T.Any], Either[T.Any, T.Any]], term: T.Any) -> Scope[T.Any, T.Any, T.Any]:  #95 (line in Coconut source)
+def abstractEither(  #100 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any], Either[T.Any, T.Any]],  #101 (line in Coconut source)
+    term: T.Any  #102 (line in Coconut source)
+    ) -> Scope[T.Any, T.Any, T.Any]:  #103 (line in Coconut source)
     """
     abstractEither :: Monad f => (a -> Either b c) -> f a -> Scope b f c
-    """  #98 (line in Coconut source)
+    """  #106 (line in Coconut source)
 
-    if TYPE_CHECKING:  #100 (line in Coconut source)
-        @_coconut_tco  #100 (line in Coconut source)
-        def each(a: Either[T.Any, T.Any]) -> Var[T.Any, T.Any]:  #100 (line in Coconut source)
+    if TYPE_CHECKING:  #108 (line in Coconut source)
+        @_coconut_tco  #108 (line in Coconut source)
+        def each(a: Either[T.Any, T.Any]) -> Var[T.Any, T.Any]:  #108 (line in Coconut source)
 
-            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #100 (line in Coconut source)
-                if _coconut.isinstance(a, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(a, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #100 (line in Coconut source)
-                    pass  #100 (line in Coconut source)
-                else:  #100 (line in Coconut source)
-                    _coconut.match_must_be_total(a)  #100 (line in Coconut source)
-            _coconut_case_fields_1 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #102 (line in Coconut source)
-            _coconut_case_fields_2 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #103 (line in Coconut source)
-            if _coconut.isinstance(a, Left):  #102 (line in Coconut source)
-                b = _coconut.fields_of(Left)(a)[0]  #102 (line in Coconut source)
-                return B(b)  #102 (line in Coconut source)
-            if _coconut.isinstance(a, Right):  #103 (line in Coconut source)
-                c = _coconut.fields_of(Right)(a)[0]  #103 (line in Coconut source)
-                return F(_alone(c, term))  #103 (line in Coconut source)
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #108 (line in Coconut source)
+                if _coconut.isinstance(a, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(a, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #108 (line in Coconut source)
+                    pass  #108 (line in Coconut source)
+                else:  #108 (line in Coconut source)
+                    _coconut.match_must_be_total(a)  #108 (line in Coconut source)
+            _coconut_case_fields_1 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #110 (line in Coconut source)
+            _coconut_case_fields_2 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #111 (line in Coconut source)
+            if _coconut.isinstance(a, Left):  #110 (line in Coconut source)
+                b = _coconut.fields_of(Left)(a)[0]  #110 (line in Coconut source)
+                return B(b)  #110 (line in Coconut source)
+            if _coconut.isinstance(a, Right):  #111 (line in Coconut source)
+                c = _coconut.fields_of(Right)(a)[0]  #111 (line in Coconut source)
+                return F(_alone(c, term))  #111 (line in Coconut source)
 
-            raise _coconut.NotImplementedError  #100 (line in Coconut source)
-    else:  #100 (line in Coconut source)
-        @_coconut_tco  #100 (line in Coconut source)
-        @_coconut_match_params('1 a', {"a": 'Either[T.Any, T.Any]', "return": 'Var[T.Any, T.Any]'}, closure={"Either": lambda: Either, "T": lambda: T, "Var": lambda: Var})  #101 (line in Coconut source)
-        def each(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #100 (line in Coconut source)
+            raise _coconut.NotImplementedError  #108 (line in Coconut source)
+    else:  #108 (line in Coconut source)
+        @_coconut_tco  #108 (line in Coconut source)
+        @_coconut_match_params('1 a', {"a": 'Either[T.Any, T.Any]', "return": 'Var[T.Any, T.Any]'}, closure={"Either": lambda: Either, "T": lambda: T, "Var": lambda: Var})  #109 (line in Coconut source)
+        def each(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #108 (line in Coconut source)
 
-            _coconut_match_check_1 = False  # type: _coconut.bool  #100 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #100 (line in Coconut source)
+            _coconut_match_check_1 = False  # type: _coconut.bool  #108 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #108 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #100 (line in Coconut source)
-            if not _coconut_match_check_1:  #102 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #102 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[0]  #102 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_2, Left):  #102 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Left, 'Left', 1)  # type: _coconut_matched_fields  #102 (line in Coconut source)
-                        if _coconut_match_temp_3 is not None:  #102 (line in Coconut source)
-                            _coconut_match_set_name_b = _coconut_match_temp_3[0]  #102 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #102 (line in Coconut source)
-                                _coconut_match_check_1 = True  #102 (line in Coconut source)
-                if _coconut_match_check_1:  #102 (line in Coconut source)
-                    b = _coconut_match_set_name_b  #102 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #108 (line in Coconut source)
+            if not _coconut_match_check_1:  #110 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #110 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0]  #110 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_2, Left):  #110 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Left, 'Left', 1)  # type: _coconut_matched_fields  #110 (line in Coconut source)
+                        if _coconut_match_temp_3 is not None:  #110 (line in Coconut source)
+                            _coconut_match_set_name_b = _coconut_match_temp_3[0]  #110 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #110 (line in Coconut source)
+                                _coconut_match_check_1 = True  #110 (line in Coconut source)
+                if _coconut_match_check_1:  #110 (line in Coconut source)
+                    b = _coconut_match_set_name_b  #110 (line in Coconut source)
 
-                    return _coconut_tail_call_of(B)(b)  #102 (line in Coconut source)
+                    return _coconut_tail_call_of(B)(b)  #110 (line in Coconut source)
 
-            if not _coconut_match_check_1:  #103 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #103 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_args[0]  #103 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_4, Right):  #103 (line in Coconut source)
-                        _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Right, 'Right', 1)  # type: _coconut_matched_fields  #103 (line in Coconut source)
-                        if _coconut_match_temp_5 is not None:  #103 (line in Coconut source)
-                            _coconut_match_set_name_c = _coconut_match_temp_5[0]  #103 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #103 (line in Coconut source)
-                                _coconut_match_check_1 = True  #103 (line in Coconut source)
-                if _coconut_match_check_1:  #103 (line in Coconut source)
-                    c = _coconut_match_set_name_c  #103 (line in Coconut source)
+            if not _coconut_match_check_1:  #111 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #111 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_args[0]  #111 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_4, Right):  #111 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Right, 'Right', 1)  # type: _coconut_matched_fields  #111 (line in Coconut source)
+                        if _coconut_match_temp_5 is not None:  #111 (line in Coconut source)
+                            _coconut_match_set_name_c = _coconut_match_temp_5[0]  #111 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #111 (line in Coconut source)
+                                _coconut_match_check_1 = True  #111 (line in Coconut source)
+                if _coconut_match_check_1:  #111 (line in Coconut source)
+                    c = _coconut_match_set_name_c  #111 (line in Coconut source)
 
-                    return _coconut_tail_call_of(F)(_alone(c, term))  #103 (line in Coconut source)
-
-
-            if _coconut_match_check_1 is False:  #100 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def each:', _coconut_match_args, _coconut_match_kwargs)  #100 (line in Coconut source)
+                    return _coconut_tail_call_of(F)(_alone(c, term))  #111 (line in Coconut source)
 
 
+            if _coconut_match_check_1 is False:  #108 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def each:', _coconut_match_args, _coconut_match_kwargs)  #108 (line in Coconut source)
 
 
-    return Scope(fmap(_coconut_base_compose(func, (each, 0, False)), term))  #105 (line in Coconut source)
+
+
+    return Scope(fmap(_coconut_base_compose(func, (each, 0, False)), term))  #113 (line in Coconut source)
 
 
 # Putting terms in for them:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(abstractEither)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(abstractEither)  #100 (line in Coconut source)
 
 
-@_coconut_tco  #111 (line in Coconut source)
-def instantiate(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #111 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
+def instantiate(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #119 (line in Coconut source)
     """
     instantiate :: Monad f => (b -> f a) -> Scope b f a -> f a
-    """  #114 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(scope.unscope, _coconut_partial(unvar, func, ident))  #115 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(scope.unscope, _coconut_partial(unvar, func, ident))  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(instantiate)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(instantiate)  #119 (line in Coconut source)
 
 
-@_coconut_tco  #118 (line in Coconut source)
-def instantiate1(term: T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #118 (line in Coconut source)
+@_coconut_tco  #126 (line in Coconut source)
+def instantiate1(term: T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #126 (line in Coconut source)
     """
     instantiate1 :: Monad f => f a -> Scope n f a -> f a
-    """  #121 (line in Coconut source)
-    return _coconut_tail_call_of(instantiate)(lambda _: term, scope)  #122 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return _coconut_tail_call_of(instantiate)(lambda _: term, scope)  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(instantiate1)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(instantiate1)  #126 (line in Coconut source)
 
 
-@_coconut_tco  #125 (line in Coconut source)
-def instantiateEither(func: _coconut.typing.Callable[[Either[T.Any, T.Any]], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #125 (line in Coconut source)
+@_coconut_tco  #133 (line in Coconut source)
+def instantiateEither(  #133 (line in Coconut source)
+    func: _coconut.typing.Callable[[Either[T.Any, T.Any]], T.Any],  #134 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #135 (line in Coconut source)
+    ) -> T.Any:  #136 (line in Coconut source)
     """
     instantiateEither :: Monad f => (Either b a -> f c) -> Scope b f a -> f c
-    """  #128 (line in Coconut source)
-    return _coconut_tail_call_of(splat)(_coconut_base_compose(Right, (func, 0, False)), _coconut_base_compose(Left, (func, 0, False)), scope)  #129 (line in Coconut source)
+    """  #139 (line in Coconut source)
+    return _coconut_tail_call_of(splat)(_coconut_base_compose(Right, (func, 0, False)), _coconut_base_compose(Left, (func, 0, False)), scope)  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(instantiateEither)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(instantiateEither)  #133 (line in Coconut source)
 
 
-@_coconut_tco  #132 (line in Coconut source)
-def instantiateVars(names: _coconut.typing.Sequence[T.Any], scope: Scope[int, T.Any, T.Any]) -> T.Any:  #132 (line in Coconut source)
+@_coconut_tco  #143 (line in Coconut source)
+def instantiateVars(names: _coconut.typing.Sequence[T.Any], scope: Scope[int, T.Any, T.Any]) -> T.Any:  #143 (line in Coconut source)
     """
     instantiateVars :: Monad t => [a] -> Scope Int t a -> t a
-    """  #135 (line in Coconut source)
-    return _coconut_tail_call_of(instantiate)(lambda i: _alone(names[i], scope.unscope), scope)  #136 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of(instantiate)(lambda i: _alone(names[i], scope.unscope), scope)  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(instantiateVars)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(instantiateVars)  #143 (line in Coconut source)
 
 
-@_coconut_tco  #139 (line in Coconut source)
-def splat(on_free: _coconut.typing.Callable[[T.Any], T.Any], on_bound: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #139 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
+def splat(  #150 (line in Coconut source)
+    on_free: _coconut.typing.Callable[[T.Any], T.Any],  #151 (line in Coconut source)
+    on_bound: _coconut.typing.Callable[[T.Any], T.Any],  #152 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #153 (line in Coconut source)
+    ) -> T.Any:  #154 (line in Coconut source)
     """
     splat :: Monad f => (a -> f c) -> (b -> f c) -> Scope b f a -> f c
     -- both kinds of variables at once
-    """  #143 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(scope.unscope, _coconut_partial(unvar, on_bound, (_coconut_complex_partial(bind, {1: on_free}, 2, ()))))  #144 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(scope.unscope, _coconut_partial(unvar, on_bound, (_coconut_complex_partial(bind, {1: on_free}, 2, ()))))  #159 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splat)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splat)  #150 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def fromScope(scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #147 (line in Coconut source)
+@_coconut_tco  #162 (line in Coconut source)
+def fromScope(scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #162 (line in Coconut source)
     """
     fromScope :: Monad f => Scope b f a -> f (Var b a)
     -- as a term with both kinds of variables, to go on inside of the scope
-    """  #151 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(scope.unscope, _coconut_lambda_partial(unvar, lambda b: _alone(B(b), scope.unscope), _coconut_partial(fmap, F)))  #152 (line in Coconut source)
+    """  #166 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(scope.unscope, _coconut_lambda_partial(unvar, lambda b: _alone(B(b), scope.unscope), _coconut_partial(fmap, F)))  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromScope)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromScope)  #162 (line in Coconut source)
 
 
-def toScope(term: T.Any) -> Scope[T.Any, T.Any, T.Any]:  #155 (line in Coconut source)
+def toScope(term: T.Any) -> Scope[T.Any, T.Any, T.Any]:  #170 (line in Coconut source)
     """
     toScope :: Monad f => f (Var b a) -> Scope b f a
-    """  #158 (line in Coconut source)
-    return Scope(fmap((lambda v: fmap(_coconut_complex_partial(_alone, {1: term}, 2, ()), v)), term))  #159 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    return Scope(fmap((lambda v: fmap(_coconut_complex_partial(_alone, {1: term}, 2, ()), v)), term))  #174 (line in Coconut source)
 
 
 # Functions of the variables:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toScope)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toScope)  #170 (line in Coconut source)
 
 
-def bindings(scope: Scope[T.Any, T.Any, T.Any]) -> _coconut.typing.Sequence[T.Any]:  #165 (line in Coconut source)
+def bindings(scope: Scope[T.Any, T.Any, T.Any]) -> _coconut.typing.Sequence[T.Any]:  #180 (line in Coconut source)
     """
     bindings :: Foldable f => Scope b f a -> [b]
     -- each use of a bound variable
-    """  #169 (line in Coconut source)
-    return [v.bound for v in toList(scope.unscope) if (isinstance)(v, B)]  #170 (line in Coconut source)
+    """  #184 (line in Coconut source)
+    return [v.bound for v in toList(scope.unscope) if (isinstance)(v, B)]  #185 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bindings)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bindings)  #180 (line in Coconut source)
 
 
-def mapBound(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> Scope[T.Any, T.Any, T.Any]:  #173 (line in Coconut source)
+def mapBound(  #188 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any], T.Any],  #189 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #190 (line in Coconut source)
+    ) -> Scope[T.Any, T.Any, T.Any]:  #191 (line in Coconut source)
     """
     mapBound :: Functor f => (b -> b') -> Scope b f a -> Scope b' f a
-    """  #176 (line in Coconut source)
-    return Scope(fmap(_coconut_partial(bimap, func, ident), scope.unscope))  #177 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return Scope(fmap(_coconut_partial(bimap, func, ident), scope.unscope))  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapBound)  #173 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapBound)  #188 (line in Coconut source)
 
 
-def mapScope(  #180 (line in Coconut source)
-    on_bound: _coconut.typing.Callable[[T.Any], T.Any], on_free: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]  #181 (line in Coconut source)
-    ) -> Scope[T.Any, T.Any, T.Any]:  #182 (line in Coconut source)
+def mapScope(  #198 (line in Coconut source)
+    on_bound: _coconut.typing.Callable[[T.Any], T.Any],  #199 (line in Coconut source)
+    on_free: _coconut.typing.Callable[[T.Any], T.Any],  #200 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #201 (line in Coconut source)
+    ) -> Scope[T.Any, T.Any, T.Any]:  #202 (line in Coconut source)
     """
     mapScope :: Functor f => (b -> d) -> (a -> c) -> Scope b f a -> Scope d f c
-    """  #185 (line in Coconut source)
-    return Scope(fmap(_coconut_partial(bimap, on_bound, _coconut_partial(fmap, on_free)), scope.unscope))  #186 (line in Coconut source)
+    """  #205 (line in Coconut source)
+    return Scope(fmap(_coconut_partial(bimap, on_bound, _coconut_partial(fmap, on_free)), scope.unscope))  #206 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapScope)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapScope)  #198 (line in Coconut source)
 
 
-@_coconut_tco  #189 (line in Coconut source)
-def liftMBound(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> Scope[T.Any, T.Any, T.Any]:  #189 (line in Coconut source)
+@_coconut_tco  #209 (line in Coconut source)
+def liftMBound(  #209 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any], T.Any],  #210 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #211 (line in Coconut source)
+    ) -> Scope[T.Any, T.Any, T.Any]:  #212 (line in Coconut source)
     """
     liftMBound :: Monad m => (b -> b') -> Scope b m a -> Scope b' m a
-    """  #192 (line in Coconut source)
-    return _coconut_tail_call_of(mapBound)(func, scope)  #193 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftMBound)  #189 (line in Coconut source)
-
-
-@_coconut_tco  #196 (line in Coconut source)
-def liftMScope(  #196 (line in Coconut source)
-    on_bound: _coconut.typing.Callable[[T.Any], T.Any], on_free: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]  #197 (line in Coconut source)
-    ) -> Scope[T.Any, T.Any, T.Any]:  #198 (line in Coconut source)
-    """
-    liftMScope :: Monad m => (b -> d) -> (a -> c) -> Scope b m a -> Scope d m c
-    """  #201 (line in Coconut source)
-    return _coconut_tail_call_of(mapScope)(on_bound, on_free, scope)  #202 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftMScope)  #196 (line in Coconut source)
-
-
-@_coconut_tco  #205 (line in Coconut source)
-def foldMapBound(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #205 (line in Coconut source)
-    """
-    foldMapBound :: (Foldable f, Monoid r) => (b -> r) -> Scope b f a -> r
-    """  #208 (line in Coconut source)
-    return _coconut_tail_call_of(foldMap)(func, bindings(scope))  #209 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMapBound)  #205 (line in Coconut source)
-
-
-@_coconut_tco  #212 (line in Coconut source)
-def foldMapScope(on_bound: _coconut.typing.Callable[[T.Any], T.Any], on_free: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #212 (line in Coconut source)
-    """
-    foldMapScope :: (Foldable f, Monoid r) => (b -> r) -> (a -> r) -> Scope b f a -> r
     """  #215 (line in Coconut source)
-    return _coconut_tail_call_of(foldMap)(_coconut_partial(unvar, on_bound, _coconut_partial(foldMap, on_free)), scope.unscope)  #216 (line in Coconut source)
+    return _coconut_tail_call_of(mapBound)(func, scope)  #216 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMapScope)  #212 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftMBound)  #209 (line in Coconut source)
 
 
 @_coconut_tco  #219 (line in Coconut source)
-def traverseBound_(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #219 (line in Coconut source)
+def liftMScope(  #219 (line in Coconut source)
+    on_bound: _coconut.typing.Callable[[T.Any], T.Any],  #220 (line in Coconut source)
+    on_free: _coconut.typing.Callable[[T.Any], T.Any],  #221 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #222 (line in Coconut source)
+    ) -> Scope[T.Any, T.Any, T.Any]:  #223 (line in Coconut source)
+    """
+    liftMScope :: Monad m => (b -> d) -> (a -> c) -> Scope b m a -> Scope d m c
+    """  #226 (line in Coconut source)
+    return _coconut_tail_call_of(mapScope)(on_bound, on_free, scope)  #227 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftMScope)  #219 (line in Coconut source)
+
+
+@_coconut_tco  #230 (line in Coconut source)
+def foldMapBound(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #230 (line in Coconut source)
+    """
+    foldMapBound :: (Foldable f, Monoid r) => (b -> r) -> Scope b f a -> r
+    """  #233 (line in Coconut source)
+    return _coconut_tail_call_of(foldMap)(func, bindings(scope))  #234 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMapBound)  #230 (line in Coconut source)
+
+
+@_coconut_tco  #237 (line in Coconut source)
+def foldMapScope(  #237 (line in Coconut source)
+    on_bound: _coconut.typing.Callable[[T.Any], T.Any],  #238 (line in Coconut source)
+    on_free: _coconut.typing.Callable[[T.Any], T.Any],  #239 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #240 (line in Coconut source)
+    ) -> T.Any:  #241 (line in Coconut source)
+    """
+    foldMapScope :: (Foldable f, Monoid r) => (b -> r) -> (a -> r) -> Scope b f a -> r
+    """  #244 (line in Coconut source)
+    return _coconut_tail_call_of(foldMap)(_coconut_partial(unvar, on_bound, _coconut_partial(foldMap, on_free)), scope.unscope)  #245 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMapScope)  #237 (line in Coconut source)
+
+
+@_coconut_tco  #248 (line in Coconut source)
+def traverseBound_(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #248 (line in Coconut source)
     """
     traverseBound_ :: (Applicative g, Foldable f) => (b -> g d) -> Scope b f a -> g ()
-    """  #222 (line in Coconut source)
-    return _coconut_tail_call_of(traverse_)(func, bindings(scope))  #223 (line in Coconut source)
+    """  #251 (line in Coconut source)
+    return _coconut_tail_call_of(traverse_)(func, bindings(scope))  #252 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseBound_)  #219 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseBound_)  #248 (line in Coconut source)
 
 
-@_coconut_tco  #226 (line in Coconut source)
-def traverseScope_(on_bound: _coconut.typing.Callable[[T.Any], T.Any], on_free: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #226 (line in Coconut source)
+@_coconut_tco  #255 (line in Coconut source)
+def traverseScope_(  #255 (line in Coconut source)
+    on_bound: _coconut.typing.Callable[[T.Any], T.Any],  #256 (line in Coconut source)
+    on_free: _coconut.typing.Callable[[T.Any], T.Any],  #257 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #258 (line in Coconut source)
+    ) -> T.Any:  #259 (line in Coconut source)
     """
     traverseScope_ :: (Applicative g, Foldable f) => (b -> g d) -> (a -> g c) -> Scope b f a -> g ()
-    """  #229 (line in Coconut source)
-    return _coconut_tail_call_of(traverse_)(_coconut_partial(bitraverse_, on_bound, _coconut_partial(traverse_, on_free)), scope.unscope)  #230 (line in Coconut source)
+    """  #262 (line in Coconut source)
+    return _coconut_tail_call_of(traverse_)(_coconut_partial(bitraverse_, on_bound, _coconut_partial(traverse_, on_free)), scope.unscope)  #263 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseScope_)  #226 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseScope_)  #255 (line in Coconut source)
 
 
-@_coconut_tco  #233 (line in Coconut source)
-def mapMBound_(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #233 (line in Coconut source)
+@_coconut_tco  #266 (line in Coconut source)
+def mapMBound_(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #266 (line in Coconut source)
     """
     mapMBound_ :: (Monad g, Foldable f) => (b -> g d) -> Scope b f a -> g ()
-    """  #236 (line in Coconut source)
-    return _coconut_tail_call_of(traverseBound_)(func, scope)  #237 (line in Coconut source)
+    """  #269 (line in Coconut source)
+    return _coconut_tail_call_of(traverseBound_)(func, scope)  #270 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMBound_)  #233 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMBound_)  #266 (line in Coconut source)
 
 
-@_coconut_tco  #240 (line in Coconut source)
-def mapMScope_(on_bound: _coconut.typing.Callable[[T.Any], T.Any], on_free: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #240 (line in Coconut source)
+@_coconut_tco  #273 (line in Coconut source)
+def mapMScope_(  #273 (line in Coconut source)
+    on_bound: _coconut.typing.Callable[[T.Any], T.Any],  #274 (line in Coconut source)
+    on_free: _coconut.typing.Callable[[T.Any], T.Any],  #275 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #276 (line in Coconut source)
+    ) -> T.Any:  #277 (line in Coconut source)
     """
     mapMScope_ :: (Monad m, Foldable f) => (b -> m d) -> (a -> m c) -> Scope b f a -> m ()
-    """  #243 (line in Coconut source)
-    return _coconut_tail_call_of(traverseScope_)(on_bound, on_free, scope)  #244 (line in Coconut source)
+    """  #280 (line in Coconut source)
+    return _coconut_tail_call_of(traverseScope_)(on_bound, on_free, scope)  #281 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMScope_)  #240 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMScope_)  #273 (line in Coconut source)
 
 
-@_coconut_tco  #247 (line in Coconut source)
-def traverseBound(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #247 (line in Coconut source)
+@_coconut_tco  #284 (line in Coconut source)
+def traverseBound(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #284 (line in Coconut source)
     """
     traverseBound :: (Applicative g, Traversable f) => (b -> g c) -> Scope b f a -> g (Scope c f a)
-    """  #250 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(Scope, traverse(_coconut_partial(bitraverse, func, pure), scope.unscope))  #251 (line in Coconut source)
+    """  #287 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(Scope, traverse(_coconut_partial(bitraverse, func, pure), scope.unscope))  #288 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseBound)  #247 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseBound)  #284 (line in Coconut source)
 
 
-@_coconut_tco  #254 (line in Coconut source)
-def traverseScope(on_bound: _coconut.typing.Callable[[T.Any], T.Any], on_free: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #254 (line in Coconut source)
+@_coconut_tco  #291 (line in Coconut source)
+def traverseScope(  #291 (line in Coconut source)
+    on_bound: _coconut.typing.Callable[[T.Any], T.Any],  #292 (line in Coconut source)
+    on_free: _coconut.typing.Callable[[T.Any], T.Any],  #293 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #294 (line in Coconut source)
+    ) -> T.Any:  #295 (line in Coconut source)
     """
     traverseScope :: (Applicative g, Traversable f) => (b -> g d) -> (a -> g c) -> Scope b f a -> g (Scope d f c)
-    """  #257 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(Scope, traverse(_coconut_partial(bitraverse, on_bound, _coconut_partial(traverse, on_free)), scope.unscope))  #258 (line in Coconut source)
+    """  #298 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(Scope, traverse(_coconut_partial(bitraverse, on_bound, _coconut_partial(traverse, on_free)), scope.unscope))  #299 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseScope)  #254 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseScope)  #291 (line in Coconut source)
 
 
-@_coconut_tco  #261 (line in Coconut source)
-def mapMBound(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #261 (line in Coconut source)
+@_coconut_tco  #302 (line in Coconut source)
+def mapMBound(func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #302 (line in Coconut source)
     """
     mapMBound :: (Monad m, Traversable f) => (b -> m c) -> Scope b f a -> m (Scope c f a)
-    """  #264 (line in Coconut source)
-    return _coconut_tail_call_of(traverseBound)(func, scope)  #265 (line in Coconut source)
+    """  #305 (line in Coconut source)
+    return _coconut_tail_call_of(traverseBound)(func, scope)  #306 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMBound)  #261 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMBound)  #302 (line in Coconut source)
 
 
-@_coconut_tco  #268 (line in Coconut source)
-def mapMScope(on_bound: _coconut.typing.Callable[[T.Any], T.Any], on_free: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #268 (line in Coconut source)
+@_coconut_tco  #309 (line in Coconut source)
+def mapMScope(  #309 (line in Coconut source)
+    on_bound: _coconut.typing.Callable[[T.Any], T.Any],  #310 (line in Coconut source)
+    on_free: _coconut.typing.Callable[[T.Any], T.Any],  #311 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #312 (line in Coconut source)
+    ) -> T.Any:  #313 (line in Coconut source)
     """
     mapMScope :: (Monad m, Traversable f) => (b -> m d) -> (a -> m c) -> Scope b f a -> m (Scope d f c)
-    """  #271 (line in Coconut source)
-    return _coconut_tail_call_of(traverseScope)(on_bound, on_free, scope)  #272 (line in Coconut source)
+    """  #316 (line in Coconut source)
+    return _coconut_tail_call_of(traverseScope)(on_bound, on_free, scope)  #317 (line in Coconut source)
 
 
 # Functions of the terms:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMScope)  #268 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMScope)  #309 (line in Coconut source)
 
 
-def hoistScope(nat: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> Scope[T.Any, T.Any, T.Any]:  #278 (line in Coconut source)
+def hoistScope(  #323 (line in Coconut source)
+    nat: _coconut.typing.Callable[[T.Any], T.Any],  #324 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #325 (line in Coconut source)
+    ) -> Scope[T.Any, T.Any, T.Any]:  #326 (line in Coconut source)
     """
     hoistScope :: Functor f => (forall x. f x -> g x) -> Scope b f a -> Scope b g a
-    """  #281 (line in Coconut source)
-    return Scope(nat(fmap(_coconut_partial(fmap, nat), scope.unscope)))  #282 (line in Coconut source)
+    """  #329 (line in Coconut source)
+    return Scope(nat(fmap(_coconut_partial(fmap, nat), scope.unscope)))  #330 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistScope)  #278 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistScope)  #323 (line in Coconut source)
 
 
-@_coconut_tco  #285 (line in Coconut source)
-def transverseScope(nat: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #285 (line in Coconut source)
+@_coconut_tco  #333 (line in Coconut source)
+def transverseScope(nat: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #333 (line in Coconut source)
     """
     transverseScope :: (Applicative f, Monad f, Traversable g) => (forall r. g r -> f (h r)) -> Scope b g a -> f (Scope b h a)
-    """  #288 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(Scope, (bind)(traverse(_coconut_partial(traverse, nat), scope.unscope), nat))  #289 (line in Coconut source)
+    """  #336 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(Scope, (bind)(traverse(_coconut_partial(traverse, nat), scope.unscope), nat))  #337 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transverseScope)  #285 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transverseScope)  #333 (line in Coconut source)
 
 
-@_coconut_tco  #292 (line in Coconut source)
-def bitransverseScope(tau: _coconut.typing.Callable[[T.Any, T.Any], T.Any], func: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #292 (line in Coconut source)
+@_coconut_tco  #340 (line in Coconut source)
+def bitransverseScope(  #340 (line in Coconut source)
+    tau: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #341 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any], T.Any],  #342 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #343 (line in Coconut source)
+    ) -> T.Any:  #344 (line in Coconut source)
     """
     bitransverseScope
         :: Applicative f
         => (forall a a'. (a -> f a') -> t a -> f (u a')) -> (c -> f c') -> Scope b t c -> f (Scope b u c')
-    """  #297 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(Scope, tau(_coconut_partial(bitraverse, pure, _coconut_partial(tau, func)), scope.unscope))  #298 (line in Coconut source)
+    """  #349 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(Scope, tau(_coconut_partial(bitraverse, pure, _coconut_partial(tau, func)), scope.unscope))  #350 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bitransverseScope)  #292 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bitransverseScope)  #340 (line in Coconut source)
 
 
-@_coconut_tco  #301 (line in Coconut source)
-def bitraverseScope(on_first: _coconut.typing.Callable[[T.Any], T.Any], on_free: _coconut.typing.Callable[[T.Any], T.Any], scope: Scope[T.Any, T.Any, T.Any]) -> T.Any:  #301 (line in Coconut source)
+@_coconut_tco  #353 (line in Coconut source)
+def bitraverseScope(  #353 (line in Coconut source)
+    on_first: _coconut.typing.Callable[[T.Any], T.Any],  #354 (line in Coconut source)
+    on_free: _coconut.typing.Callable[[T.Any], T.Any],  #355 (line in Coconut source)
+    scope: Scope[T.Any, T.Any, T.Any]  #356 (line in Coconut source)
+    ) -> T.Any:  #357 (line in Coconut source)
     """
     bitraverseScope
         :: (Bitraversable t, Applicative f) => (k -> f k') -> (a -> f a') -> Scope b (t k) a -> f (Scope b (t k') a')
-    """  #305 (line in Coconut source)
-    return _coconut_tail_call_of(bitransverseScope)(_coconut_partial(bitraverse, on_first), on_free, scope)  #306 (line in Coconut source)
+    """  #361 (line in Coconut source)
+    return _coconut_tail_call_of(bitransverseScope)(_coconut_partial(bitraverse, on_first), on_free, scope)  #362 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bitraverseScope)  #301 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bitraverseScope)  #353 (line in Coconut source)
 
 
-__all__ = [  #309 (line in Coconut source)
-    "Scope",  #310 (line in Coconut source)
-    "abstract",  #311 (line in Coconut source)
-    "abstract1",  #312 (line in Coconut source)
-    "abstractEither",  #313 (line in Coconut source)
-    "instantiate",  #314 (line in Coconut source)
-    "instantiate1",  #315 (line in Coconut source)
-    "instantiateEither",  #316 (line in Coconut source)
-    "instantiateVars",  #317 (line in Coconut source)
-    "splat",  #318 (line in Coconut source)
-    "fromScope",  #319 (line in Coconut source)
-    "toScope",  #320 (line in Coconut source)
-    "bindings",  #321 (line in Coconut source)
-    "mapBound",  #322 (line in Coconut source)
-    "mapScope",  #323 (line in Coconut source)
-    "liftMBound",  #324 (line in Coconut source)
-    "liftMScope",  #325 (line in Coconut source)
-    "foldMapBound",  #326 (line in Coconut source)
-    "foldMapScope",  #327 (line in Coconut source)
-    "traverseBound_",  #328 (line in Coconut source)
-    "traverseScope_",  #329 (line in Coconut source)
-    "mapMBound_",  #330 (line in Coconut source)
-    "mapMScope_",  #331 (line in Coconut source)
-    "traverseBound",  #332 (line in Coconut source)
-    "traverseScope",  #333 (line in Coconut source)
-    "mapMBound",  #334 (line in Coconut source)
-    "mapMScope",  #335 (line in Coconut source)
-    "hoistScope",  #336 (line in Coconut source)
-    "transverseScope",  #337 (line in Coconut source)
-    "bitransverseScope",  #338 (line in Coconut source)
-    "bitraverseScope"]  #339 (line in Coconut source)
+__all__ = [  #365 (line in Coconut source)
+    "Scope",  #366 (line in Coconut source)
+    "abstract",  #367 (line in Coconut source)
+    "abstract1",  #368 (line in Coconut source)
+    "abstractEither",  #369 (line in Coconut source)
+    "instantiate",  #370 (line in Coconut source)
+    "instantiate1",  #371 (line in Coconut source)
+    "instantiateEither",  #372 (line in Coconut source)
+    "instantiateVars",  #373 (line in Coconut source)
+    "splat",  #374 (line in Coconut source)
+    "fromScope",  #375 (line in Coconut source)
+    "toScope",  #376 (line in Coconut source)
+    "bindings",  #377 (line in Coconut source)
+    "mapBound",  #378 (line in Coconut source)
+    "mapScope",  #379 (line in Coconut source)
+    "liftMBound",  #380 (line in Coconut source)
+    "liftMScope",  #381 (line in Coconut source)
+    "foldMapBound",  #382 (line in Coconut source)
+    "foldMapScope",  #383 (line in Coconut source)
+    "traverseBound_",  #384 (line in Coconut source)
+    "traverseScope_",  #385 (line in Coconut source)
+    "mapMBound_",  #386 (line in Coconut source)
+    "mapMScope_",  #387 (line in Coconut source)
+    "traverseBound",  #388 (line in Coconut source)
+    "traverseScope",  #389 (line in Coconut source)
+    "mapMBound",  #390 (line in Coconut source)
+    "mapMScope",  #391 (line in Coconut source)
+    "hoistScope",  #392 (line in Coconut source)
+    "transverseScope",  #393 (line in Coconut source)
+    "bitransverseScope",  #394 (line in Coconut source)
+    "bitraverseScope"]  #395 (line in Coconut source)

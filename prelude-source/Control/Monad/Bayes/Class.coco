@@ -22,7 +22,14 @@ from prelude.base.classes import pure
 from prelude.base.do_notation import do
 from prelude.base.types import Unit
 from prelude.Control.Monad import replicateM
-from prelude.Control.Monad.Bayes.Internal import Choice, Count, Draw, Measure, Random, Score
+from prelude.Control.Monad.Bayes.Internal import (
+    Choice,
+    Count,
+    Draw,
+    Measure,
+    Random,
+    Score,
+)
 from prelude.Control.Monad.Bayes.Internal import Distribution  # NOQA (re-exported)
 from prelude.Numeric.Log import product, toLog
 from prelude.Numeric.Log import Exp, Log  # NOQA (re-exported)
@@ -118,7 +125,9 @@ def categorical(ps: float[]) -> Measure[int]:
         raise ValueError("categorical: empty input list")
     total = _math.fsum(ps)
     if min(ps) < 0 or not 0 < total < _math.inf:
-        raise ValueError("categorical: the weights can't be negative, all zero, or infinite")
+        raise ValueError(
+            "categorical: the weights can't be negative, all zero, or infinite"
+        )
     return Measure(Choice(range(len(ps)), [p / total for p in ps]))
 
 
@@ -154,7 +163,11 @@ def dirichlet(weights: float[]) -> Measure[T.List[float]] =
 
 def _each[A](ms: Measure[A][], done: T.Any = None) -> Measure[T.List[A]] =
     """The results of several models, one after another."""
-    ms[0].__bind__(x => _each(ms[1:], (x, done))) if ms else pure([*unfold(ident, done)][::-1])
+    (
+        ms[0].__bind__(x => _each(ms[1:], (x, done)))
+        if ms
+        else pure([*unfold(ident, done)][::-1])
+    )
 
 
 def score(weight: Log | float) -> Measure[Unit] =
@@ -198,9 +211,15 @@ def _cholesky(rows: float[][]) -> float[][]:
 
     def row(done: T.List[T.List[float]], xs: float[]) -> T.List[T.List[float]]:
         start = reduce((found, other) => [
-            *found, (xs[len(found)] - _math.fsum(a * b for a, b in zip(found, other))) / other[len(found)],
+            *found,
+            (xs[len(found)] - _math.fsum(a * b for a, b in zip(found, other))) / other[
+                len(found)
+            ],
         ], done, [])
-        return [*done, [*start, _math.sqrt(xs[len(start)] - _math.fsum(x * x for x in start))]]
+        return [
+            *done,
+            [*start, _math.sqrt(xs[len(start)] - _math.fsum(x * x for x in start))],
+        ]
 
     return reduce(row, rows, [])
 
@@ -223,7 +242,11 @@ def poissonPdf(rate: float, n: int) -> Log =
 # Models with a prior and a likelihood:
 
 
-data Bayesian[Z, O](prior: Measure[Z], generative: Z -> Measure[O], likelihood: (Z, O) -> Log | float):
+data Bayesian[Z, O](
+    prior: Measure[Z],
+    generative: Z -> Measure[O],
+    likelihood: (Z, O) -> Log | float,
+):
     """
     data Bayesian m z o = Bayesian
         { prior :: m z, generative :: z -> m o, likelihood :: z -> o -> Log Double }
@@ -267,7 +290,9 @@ def histogram(n: int, weighted: (float; Log | float)$[]) -> (float; float)[]:
     found = [(x, float(w)) for x, w in weighted]
     xs = [x for x, _ in found]
     return [
-        ((low + high) / 2, w) for (low, high), w in histWeightedValues(min(xs), max(xs), n, [(w, x) for x, w in found])
+        ((low + high) / 2, w)
+        for (low, high),
+        w in histWeightedValues(min(xs), max(xs), n, [(w, x) for x, w in found])
     ]
 
 

@@ -12,8 +12,25 @@ import typing as T
 
 from prelude.base.foldable import traverse, mapM_
 from prelude.base.types import Unit
-from prelude.Control.Monad.STM import STM, asSTM, TVar, newTVar, readTVar, writeTVar, modifyTVar
-from prelude.Data.Array import Array, _unset, _defined, index, listArray, bounds, assocs, elems
+from prelude.Control.Monad.STM import (
+    STM,
+    asSTM,
+    TVar,
+    newTVar,
+    readTVar,
+    writeTVar,
+    modifyTVar,
+)
+from prelude.Data.Array import (
+    Array,
+    _unset,
+    _defined,
+    index,
+    listArray,
+    bounds,
+    assocs,
+    elems,
+)
 from prelude.Data.Ix import range_, rangeSize
 
 
@@ -28,7 +45,9 @@ def newGenArray[E](bnds: (T.Any; T.Any), func: T.Any -> STM[E]) -> STM[TArray[E]
     """
     newGenArray :: Ix i => (i, i) -> (i -> STM e) -> STM (TArray i e)
     """
-    asSTM(traverse(i => func(i).__bind__(newTVar), range_(bnds))).__fmap__(vs => TArray(listArray(bnds, vs)))
+    asSTM(traverse(i => func(i).__bind__(newTVar), range_(bnds))).__fmap__(
+        vs => TArray(listArray(bnds, vs))
+    )
 
 
 def newListArray[E](bnds: (T.Any; T.Any), xs: E$[]) -> STM[TArray[E]] =
@@ -104,7 +123,9 @@ def freeze[E](arr: TArray[E]) -> STM[Array[E]] =
     """
     freeze :: Ix i => TArray i e -> STM (Array i e)
     """
-    asSTM(traverse(readTVar, elems(arr.arrVars))).__fmap__(xs => listArray(bounds(arr.arrVars), xs))
+    asSTM(traverse(readTVar, elems(arr.arrVars))).__fmap__(
+        xs => listArray(bounds(arr.arrVars), xs)
+    )
 
 
 def thaw[E](arr: Array[E]) -> STM[TArray[E]] =

@@ -60,7 +60,9 @@ class Representable(T.Protocol):
 @derivable(Representable)
 def _(tp: T.Any) -> None:
     if not tp `hasattr` "_fields":
-        raise TypeError(f"can only derive Representable for a type with one constructor, unlike {tp.__name__}")
+        raise TypeError(
+            f"can only derive Representable for a type with one constructor, unlike {tp.__name__}"
+        )
     _set_attr(tp, "__indexRep__", (self, position) => getattr(self, position))
     _set_attr(tp, "__tabulate__", staticmethod(func => tp(*map(func, tp._fields))))
 
@@ -71,7 +73,10 @@ case def index:
     -- what's at a position
     """
     type(xs: T.Any, position: T.Any) -> T.Any
-    case(xs, position if xs `defines` "__indexRep__") = method(xs, "__indexRep__")(position)
+    case(
+        xs,
+        position if xs `defines` "__indexRep__"
+    ) = method(xs, "__indexRep__")(position)
     case(xs `isinstance` Newtype, _) = xs.unwrap()
     case(z `isinstance` complex, position) = z.imag if position else z.real
     case(Compose(xss), (i, j)) = index(index(xss, i), j)
@@ -83,7 +88,9 @@ case def index:
     case(m `isinstance` ReaderT, (e, position)) = index(runReaderT(m, e), position)
     case(TracedT(w), (e, position)) = index(w, position)(e)
     case(w `isinstance` Cofree, ()) = w.head
-    case(w `isinstance` Cofree, (step, *steps)) = index(index(w.tail, step), tuple(steps))
+    case(w `isinstance` Cofree, (step, *steps)) = index(
+        index(w.tail, step), tuple(steps)
+    )
     case(Proxy(_), position) = absurd(position)
     case(xs, position if callable(xs)) = xs(position)
     case(xs, _) = noInstance("Representable", xs)
@@ -98,10 +105,15 @@ case def tabulate:
     case(like, func if like `defines` "__tabulate__" and not _is_unbound(like)) =
         method(like, "__tabulate__")(func)
     case(like `isinstance` type, func) = _tabulate_type(like, func)
-    case(like `isinstance` (Newtype, complex, Proxy), func) = _tabulate_type(type(like), func)
+    case(
+        like `isinstance` (Newtype, complex, Proxy),
+        func,
+    ) = _tabulate_type(type(like), func)
     case(Compose(xss), func) =
         Compose(tabulate(xss, i => tabulate(index(xss, i), j => func((i, j)))))
-    case(Pair(xs, ys), func) = Pair(tabulate(xs, Left ..> func), tabulate(ys, Right ..> func))
+    case(Pair(xs, ys), func) = Pair(
+        tabulate(xs, Left ..> func), tabulate(ys, Right ..> func)
+    )
     case(Reverse(xs), func) = Reverse(tabulate(xs, func))
     case(Backwards(xs), func) = Backwards(tabulate(xs, func))
     case(IdentityT(xs), func) = IdentityT(tabulate(xs, func))
@@ -109,14 +121,22 @@ case def tabulate:
         ReaderT(e => tabulate(runReaderT(like, e), position => func((e, position))))
     case(TracedT(w), func) = TracedT(tabulate(w, position => e => func((e, position))))
     case(like `isinstance` Cofree, func) =
-        Cofree.lazy(func(()), () => tabulate(like.tail, step => tabulate(like, steps => func((step, *steps)))))
+        Cofree.lazy(
+            func(()),
+            () => tabulate(
+                like.tail, step => tabulate(like, steps => func((step, *steps)))
+            ),
+        )
     case(like, func if callable(like)) = func
     case(like, _) = noInstance("Representable", like)
 
 
 def _is_unbound(like: T.Any) -> bool =
     """Whether like is a type whose __tabulate__ needs one of its values."""
-    like `isinstance` type and _getattr_static(like, "__tabulate__", None) `isinstance` _FunctionType
+    (
+        like `isinstance` type
+        and _getattr_static(like, "__tabulate__", None) `isinstance` _FunctionType
+    )
 
 
 case def _tabulate_type:
@@ -125,7 +145,9 @@ case def _tabulate_type:
     case(like, func if like `issubclass` complex) = complex(func(False), func(True))
     case(like, _ if like `issubclass` Proxy) = Proxy()
     case(like, _):
-        raise TypeError(f"tabulate needs a value to be like, rather than the type {like.__name__}")
+        raise TypeError(
+            f"tabulate needs a value to be like, rather than the type {like.__name__}"
+        )
 
 
 def tabulated(like: T.Any) -> T.Any -> T.Any =
@@ -196,11 +218,19 @@ def mzipRep(xs: T.Any, ys: T.Any) -> T.Any =
 liftR2 = mzipWithRep
 
 
-def liftR3(func: (T.Any, T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any, zs: T.Any) -> T.Any =
+def liftR3(
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    xs: T.Any,
+    ys: T.Any,
+    zs: T.Any,
+) -> T.Any =
     """
     liftR3 :: Representable f => (a -> b -> c -> d) -> f a -> f b -> f c -> f d
     """
-    tabulate(xs, position => func(index(xs, position), index(ys, position), index(zs, position)))
+    tabulate(
+        xs,
+        position => func(index(xs, position), index(ys, position), index(zs, position)),
+    )
 
 
 def askRep(like: T.Any) -> T.Any =
@@ -233,13 +263,18 @@ def collectRep(func: T.Any -> T.Any, xs: T.Any, like: T.Any = None) -> T.Any =
     collectRep :: (Representable f, Functor w) => (a -> f b) -> w a -> f (w b)
     """
     tables = fmap(func, xs)
-    tabulate(like if like is not None else _any_of(tables), position => fmap(index$(?, position), tables))
+    tabulate(
+        like if like is not None else _any_of(tables),
+        position => fmap(index$(?, position), tables),
+    )
 
 
 def _any_of(xss: T.Any) -> T.Any:
     """One of the functors in a functor of them."""
     if callable(xss) or not (found := list(toList(xss)$[:1])):
-        raise TypeError("distribute needs like=, a value of the functor inside, when there isn't one to look at")
+        raise TypeError(
+            "distribute needs like=, a value of the functor inside, when there isn't one to look at"
+        )
     return found[0]
 
 
@@ -250,7 +285,11 @@ def duplicateRepBy(plus: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
     extendRepBy(plus, ident, xs)
 
 
-def extendRepBy(plus: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+def extendRepBy(
+    plus: (T.Any, T.Any) -> T.Any,
+    func: T.Any -> T.Any,
+    xs: T.Any,
+) -> T.Any =
     """
     extendRepBy :: Representable f => (Rep f -> Rep f -> Rep f) -> (f a -> b) -> f a -> f b
     -- func of the whole table as seen from each position, where plus moves from one by another
@@ -327,7 +366,9 @@ data Co(unCo) from Wrapper, Monadic[T.Any]:
 
     def __ap__(self, other: Co) -> Co = Co(apRep(self.unCo, other.unCo))
 
-    def __bind__(self, func: T.Any -> Co) -> Co = Co(bindRep(self.unCo, x => (func(x) `asTypeOf` self).unCo))
+    def __bind__(self, func: T.Any -> Co) -> Co = Co(
+        bindRep(self.unCo, x => (func(x) `asTypeOf` self).unCo)
+    )
 
     def __local__(self, func: T.Any -> T.Any) -> Co = Co(localRep(func, self.unCo))
 

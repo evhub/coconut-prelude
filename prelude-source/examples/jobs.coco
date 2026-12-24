@@ -8,12 +8,34 @@ directly, with no lifting.
 """
 
 
-from prelude import IO, Unit, Maybe, Just, Nothing, Either, Left, Right, do, mapM_, pure, putStrLn, show
+from prelude import (
+    IO,
+    Unit,
+    Maybe,
+    Just,
+    Nothing,
+    Either,
+    Left,
+    Right,
+    do,
+    mapM_,
+    pure,
+    putStrLn,
+    show,
+)
 from prelude.base.io import unsafePerformIO
 from prelude.Control.Monad.Reader.Class import ask, local
 from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
 from prelude.UnliftIO import (
-    MVar, TVar, atomically, modifyMVar_, modifyTVar_, newMVar, newTVarIO, pooledForConcurrentlyN, readMVar,
+    MVar,
+    TVar,
+    atomically,
+    modifyMVar_,
+    modifyTVar_,
+    newMVar,
+    newTVarIO,
+    pooledForConcurrentlyN,
+    readMVar,
     readTVarIO, throwIO, timeout, tryAny,
 )
 from prelude.UnliftIO.Concurrent import threadDelay
@@ -51,7 +73,9 @@ async def run_job(job: Job) -> App[int]:
 async def report(limit: int, job: Job) -> App[str]:
     """Runs a job for at most limit milliseconds, and says how it went."""
     in_job = def (env: Env) => Env(env.log, env.finished, f"{job.name}: ")
-    result: Maybe[Either[Exception, int]] = await timeout(limit * 1000, tryAny(local(in_job, run_job(job))))
+    result: Maybe[Either[Exception, int]] = await timeout(
+        limit * 1000, tryAny(local(in_job, run_job(job)))
+    )
     match result:
         case Nothing():
             return pure(f"{job.name} ran out of time")
@@ -65,7 +89,9 @@ async def report(limit: int, job: Job) -> App[str]:
 async def run_all(jobs: Job[], limit: int = 200) -> IO[(str[]; str[]; int)]:
     """Runs jobs, three at a time, for their reports, the log, and how many finished."""
     env = Env(await newMVar([]), await newTVarIO(0), "")
-    reports: str[] = await runReaderT(pooledForConcurrentlyN(3, jobs, report$(limit)), env)
+    reports: str[] = await runReaderT(
+        pooledForConcurrentlyN(3, jobs, report$(limit)), env
+    )
     log: str[] = await readMVar(env.log)
     finished: int = await readTVarIO(env.finished)
     return pure((reports, log, finished))
@@ -74,7 +100,10 @@ async def run_all(jobs: Job[], limit: int = 200) -> IO[(str[]; str[]; int)]:
 @do
 async def main() -> IO[Unit]:
     reports, _, finished = await run_all([
-        Job("backup", 20), Job("import", 5000), Job("email", 5, fails=True), Job("cleanup", 10),
+        Job("backup", 20),
+        Job("import", 5000),
+        Job("email", 5, fails=True),
+        Job("cleanup", 10),
     ])
     await mapM_(putStrLn, reports)
     return putStrLn("finished: " + show(finished))

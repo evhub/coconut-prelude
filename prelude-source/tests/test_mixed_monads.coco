@@ -36,7 +36,16 @@ from prelude.Control.Monad.Logic import observeAllT
 from prelude.Control.Monad.RWS import runRWS
 from prelude.Control.Monad.Reader import ask, asks, local, runReader, runReaderT
 from prelude.Control.Monad.STM import atomically
-from prelude.Control.Monad.State import evalStateT, execState, get, gets, modify, put, runState, runStateT
+from prelude.Control.Monad.State import (
+    evalStateT,
+    execState,
+    get,
+    gets,
+    modify,
+    put,
+    runState,
+    runStateT,
+)
 from prelude.Control.Monad.Trans.Maybe import runMaybeT
 from prelude.Control.Monad.Writer import censor, listen, runWriter, tell
 from prelude.Data.Foldable import asum
@@ -297,7 +306,14 @@ def test_try() -> None:
 
 
 def test_alt() -> None:
-    r = unIO(runStateT(runMaybeT((gets((.+1)) `bind` (x => guard(x > 5) *> pure(x))) <|> gets((.+2))), 0))
+    r = unIO(
+        runStateT(
+            runMaybeT(
+                (gets((.+1)) `bind` (x => guard(x > 5) *> pure(x))) <|> gets((.+2))
+            ),
+            0,
+        )
+    )
     assert (r[0].x, r[1]) == (2, 0)
 
 
@@ -313,19 +329,43 @@ def test_many() -> None:
 
 
 def test_traverse_seqAr() -> None:
-    assert unIO(runStateT(traverse(x => modify((.+1)) *> liftIO(IO(() => None)), [1, 2]), 0)) == ([None, None], 2)
+    assert (
+        unIO(
+            runStateT(traverse(x => modify((.+1)) *> liftIO(IO(() => None)), [1, 2]), 0)
+        )
+        == ([None, None], 2)
+    )
 
 
 def test_foldM() -> None:
-    assert unIO(runStateT(foldM((acc, x) => modify((.+1)) *> liftIO(IO(() => acc + x)), 0, [1, 2, 3]), 0)) == (6, 3)
+    assert (
+        unIO(
+            runStateT(
+                foldM(
+                    (acc, x) => modify((.+1)) *> liftIO(IO(() => acc + x)), 0, [1, 2, 3]
+                ),
+                0,
+            )
+        )
+        == (6, 3)
+    )
 
 
 def test_filterM() -> None:
-    assert unIO(runStateT(filterM(x => modify((.+1)) *> liftIO(IO(() => x == 2)), [1, 2, 3]), 0)) == ([2], 3)
+    assert (
+        unIO(
+            runStateT(
+                filterM(x => modify((.+1)) *> liftIO(IO(() => x == 2)), [1, 2, 3]), 0
+            )
+        )
+        == ([2], 3)
+    )
 
 
 def test_mapM_() -> None:
-    assert runWriter(runStateT(mapM_(x => tell([x]) *> modify((.+x)), [1, 2]), 0)) == (((), 3), [1, 2])
+    assert runWriter(runStateT(mapM_(x => tell([x]) *> modify((.+x)), [1, 2]), 0)) == (
+        ((), 3), [1, 2]
+    )
 
 
 def test_censor() -> None:
@@ -356,9 +396,15 @@ def test_deep_local() -> None:
 
 def test_wrong_monads() -> None:
     # what isn't in the stack is still an error
-    assert raised(() => runWriter(tell(["a"]) *> liftIO(IO(() => None)))) `isinstance` TypeError
+    assert (
+        raised(() => runWriter(tell(["a"]) *> liftIO(IO(() => None))))
+        `isinstance` TypeError
+    )
     assert raised(() => runState(modify((.+1)) *> tell(["a"]), 0)) `isinstance` TypeError
-    assert raised(() => runReader(local((.+1), ask `bind` (_ => get)), 0)) `isinstance` TypeError
+    assert (
+        raised(() => runReader(local((.+1), ask `bind` (_ => get)), 0))
+        `isinstance` TypeError
+    )
 
 
 def test_await_without_parentheses() -> None:

@@ -57,7 +57,10 @@ operator <//
 (//>) = for_
 
 
-def forFrom(body: _Kleisli, p: Proxy[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any] =
+def forFrom(
+    body: _Kleisli,
+    p: Proxy[T.Any, T.Any, T.Any],
+) -> Proxy[T.Any, T.Any, T.Any] =
     """
     (<//) :: Functor m => (b -> Proxy x' x c' c m b') -> Proxy x' x b' b m a' -> Proxy x' x c' c m a'
     """
@@ -70,7 +73,10 @@ def forFrom(body: _Kleisli, p: Proxy[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any
 # The request category:
 
 
-def feedRequests(source: _Kleisli, p: Proxy[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any] =
+def feedRequests(
+    source: _Kleisli,
+    p: Proxy[T.Any, T.Any, T.Any],
+) -> Proxy[T.Any, T.Any, T.Any] =
     """
     (>\\\\) :: Functor m => (b' -> Proxy a' a y' y m b) -> Proxy b' b y' y m c -> Proxy a' a y' y m c
     -- replaces each request(x) in p with source(x)

@@ -11,9 +11,35 @@ from prelude import Just, Left, Right, asTypeOf, nothing
 from prelude.Data.Aeson import eitherDecode, encode
 from prelude.Data.Maybe import fromJust
 from prelude.Path import (
-    Abs, Dir, File, InvalidExtension, InvalidRelFile, NotAProperPrefix, Path, Rel, SomeAbs, SomeRel, absdir, absfile,
-    addExtension, dirname, fileExtension, filename, isDrive, isProperPrefixOf, mapSomeBase, parent, parseAbsDir,
-    parseAbsFile, parseRelDir, parseRelFile, parseSomeDir, parseSomeFile, reldir, relfile, replaceExtension,
+    Abs,
+    Dir,
+    File,
+    InvalidExtension,
+    InvalidRelFile,
+    NotAProperPrefix,
+    Path,
+    Rel,
+    SomeAbs,
+    SomeRel,
+    absdir,
+    absfile,
+    addExtension,
+    dirname,
+    fileExtension,
+    filename,
+    isDrive,
+    isProperPrefixOf,
+    mapSomeBase,
+    parent,
+    parseAbsDir,
+    parseAbsFile,
+    parseRelDir,
+    parseRelFile,
+    parseSomeDir,
+    parseSomeFile,
+    reldir,
+    relfile,
+    replaceExtension,
     replaceProperPrefix, splitDrive, splitExtension, stripProperPrefix, toFilePath,
 )
 from prelude.Path import operator </>
@@ -124,12 +150,18 @@ def test_parts():
 
 def test_prefixes():
     assert _dir `isProperPrefixOf` (_dir </> _dir) and not _dir `isProperPrefixOf` _dir
-    assert _abs `isProperPrefixOf` (_abs </> _dir) and not _drive `isProperPrefixOf` _drive
+    assert (
+        _abs `isProperPrefixOf` (_abs </> _dir) and not _drive `isProperPrefixOf` _drive
+    )
     assert _maybe(stripProperPrefix(_dir, _dir </> _dir)) == Just(_dir)
     assert _maybe(stripProperPrefix(_abs, _abs </> _dir)) == Just(_dir)
     assert _maybe(stripProperPrefix(_abs, _abs)) == nothing
-    assert stripProperPrefix(_abs, _abs) `asTypeOf` Right(1) == Left(NotAProperPrefix("/directory/", "/directory/"))
-    assert _maybe(replaceProperPrefix(_dir, _abs, _dir </> _file)) == Just(_abs </> _file)
+    assert stripProperPrefix(_abs, _abs) `asTypeOf` Right(1) == Left(
+        NotAProperPrefix("/directory/", "/directory/")
+    )
+    assert _maybe(replaceProperPrefix(_dir, _abs, _dir </> _file)) == Just(
+        _abs </> _file
+    )
 
 
 def test_shown():
@@ -138,7 +170,9 @@ def test_shown():
     assert open(_drive </> relfile("dev/null")).read() == ""
 
 
-_filenames = ["name", "name.", "name..", ".name", "..name", "name.name", "name..name", "..."]
+_filenames = [
+    "name", "name.", "name..", ".name", "..name", "name.name", "name..name", "..."
+]
 _directories = ["", *(d + "/" for d in [*_filenames, "."])]
 
 
@@ -155,24 +189,46 @@ def test_extensions(parse, drive, extension, directory, name):
 
 
 @pytest.mark.parametrize("extension", [
-    "", ".", "x", "..", "...", "xy", "foo", "foo.", "foo..", "..foo", "...foo", ".foo.bar", ".foo/bar"
+    "",
+    ".",
+    "x",
+    "..",
+    "...",
+    "xy",
+    "foo",
+    "foo.",
+    "foo..",
+    "..foo",
+    "...foo",
+    ".foo.bar",
+    ".foo/bar",
 ])
 def test_invalid_extensions(extension):
-    assert addExtension(extension, relfile("name")) `asTypeOf` Right(1) == Left(InvalidExtension(extension))
+    assert addExtension(extension, relfile("name")) `asTypeOf` Right(1) == Left(
+        InvalidExtension(extension)
+    )
 
 
 def test_aeson():
-    assert eitherDecode(T.List[Path[Abs, Dir]], b'["/foo/bar"]') == Right([Path("/foo/bar/")])
+    assert eitherDecode(T.List[Path[Abs, Dir]], b'["/foo/bar"]') == Right(
+        [Path("/foo/bar/")]
+    )
     assert "InvalidRelDir" in eitherDecode(T.List[Path[Rel, Dir]], b'["/foo/bar"]').x
     assert encode([absfile("/foo/bar/mu.txt")]) == b'["/foo/bar/mu.txt"]'
     assert encode({relfile("a.txt"): 1}) == b'{"a.txt":1}'
-    assert eitherDecode(T.Dict[Path[Rel, File], int], b'{"a.txt": 1}') == Right({relfile("a.txt"): 1})
+    assert eitherDecode(T.Dict[Path[Rel, File], int], b'{"a.txt": 1}') == Right(
+        {relfile("a.txt"): 1}
+    )
 
 
 def test_literals():
-    assert absdir("/home") == Path("/home/") and relfile("chris/foo.txt") == Path("chris/foo.txt")
+    assert absdir("/home") == Path("/home/") and relfile("chris/foo.txt") == Path(
+        "chris/foo.txt"
+    )
     err = raised(=> relfile("/etc/hosts"))
-    assert err == InvalidRelFile("/etc/hosts") and str(err) == 'InvalidRelFile "/etc/hosts"'
+    assert (
+        err == InvalidRelFile("/etc/hosts") and str(err) == 'InvalidRelFile "/etc/hosts"'
+    )
 
 
 def test_some_base():

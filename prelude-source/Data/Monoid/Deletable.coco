@@ -22,8 +22,14 @@ data Deletable[M](rights: int, value: M, lefts: int):
 
     case def __mappend__:
         type(self, other: Deletable[M]) -> Deletable[M]
-        case(Deletable(r1, x, l1), Deletable(r2, y, l2) if l1 == r2) = Deletable(r1, mappend(x, y), l2)
-        case(Deletable(r1, _, l1), Deletable(r2, y, l2) if l1 < r2) = Deletable(r1 + r2 - l1, y, l2)
+        case(
+            Deletable(r1, x, l1),
+            Deletable(r2, y, l2) if l1 == r2
+        ) = Deletable(r1, mappend(x, y), l2)
+        case(
+            Deletable(r1, _, l1),
+            Deletable(r2, y, l2) if l1 < r2
+        ) = Deletable(r1 + r2 - l1, y, l2)
         case(Deletable(r1, x, l1), Deletable(r2, _, l2)) = Deletable(r1, x, l2 + l1 - r2)
 
     @staticmethod

@@ -21,7 +21,11 @@ data Parameters(n: int, r: int, p: int, outputLength: int):
     """
 
 
-def generate(params: Parameters, password: ByteArrayAccess, salt: ByteArrayAccess) -> bytes =
+def generate(
+    params: Parameters,
+    password: ByteArrayAccess,
+    salt: ByteArrayAccess,
+) -> bytes =
     """
     generate :: (ByteArrayAccess password, ByteArrayAccess salt, ByteArray output) => Parameters -> password -> salt -> output
     """

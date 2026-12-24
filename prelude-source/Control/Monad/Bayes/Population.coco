@@ -11,7 +11,13 @@ from itertools import accumulate as _accumulate
 from prelude.base.classes import Monadic
 from prelude.base.types import Unit
 from prelude.Control.Monad import replicateM
-from prelude.Control.Monad.Bayes.Class import categorical, logCategorical, random, score, uniform
+from prelude.Control.Monad.Bayes.Class import (
+    categorical,
+    logCategorical,
+    random,
+    score,
+    uniform,
+)
 from prelude.Control.Monad.Bayes.Internal import Measure
 from prelude.Control.Monad.Bayes.Weighted import runWeightedT
 from prelude.Numeric.Log import Log, toLog
@@ -27,7 +33,9 @@ data PopulationT[A](run: Measure[Particles[A]]) from Monadic[A]:
     --  done for each of them
     """
     @staticmethod
-    def __pure__[B](x: B) -> PopulationT[B] = PopulationT(Measure.__pure__([(x, Log(0.0))]))
+    def __pure__[B](x: B) -> PopulationT[B] = PopulationT(
+        Measure.__pure__([(x, Log(0.0))])
+    )
 
     def __fmap__[B](self, func: A -> B) -> PopulationT[B] =
         PopulationT(self.run.__fmap__(particles => [(func(x), w) for x, w in particles]))
@@ -36,15 +44,24 @@ data PopulationT[A](run: Measure[Particles[A]]) from Monadic[A]:
         PopulationT(self.run.__bind__(particles => _each(func, particles, 0, None)))
 
     @staticmethod
-    def __lift__[B](m: Measure[B]) -> PopulationT[B] = PopulationT(m.__fmap__(x => [(x, Log(0.0))]))
+    def __lift__[B](m: Measure[B]) -> PopulationT[B] = PopulationT(
+        m.__fmap__(x => [(x, Log(0.0))])
+    )
 
     def __repr__(self) -> str = "<PopulationT>"
 
 
-def _each(func: T.Any -> T.Any, particles: Particles[T.Any], i: int, done: T.Any) -> Measure[Particles[T.Any]]:
+def _each(
+    func: T.Any -> T.Any,
+    particles: Particles[T.Any],
+    i: int,
+    done: T.Any,
+) -> Measure[Particles[T.Any]]:
     """What func does with each particle, from the one at i on."""
     if i == len(particles):
-        return Measure.__pure__([found for group in [*unfold(ident, done)][::-1] for found in group])
+        return Measure.__pure__(
+            [found for group in [*unfold(ident, done)][::-1] for found in group]
+        )
     x, weight = particles[i]
     return runPopulationT(func(x)).__bind__(found => (
         _each(func, particles, i + 1, ([(y, weight * w) for y, w in found], done))
@@ -94,7 +111,10 @@ def withParticles[A](n: int, m: PopulationT[A] | Measure[A]) -> PopulationT[A] =
 # Resampling:
 
 
-def _resampled[A](resampler: float[] -> Measure[int$[]], m: PopulationT[A] | Measure[A]) -> PopulationT[A]:
+def _resampled[A](
+    resampler: float[] -> Measure[int$[]],
+    m: PopulationT[A] | Measure[A],
+) -> PopulationT[A]:
     """As many particles, of the same weight, which are chosen by theirs."""
 
     def resample(particles: Particles[A]) -> Measure[Particles[A]]:
@@ -114,7 +134,9 @@ def _at_positions(positions: float$[], weights: float[]) -> T.List[int]:
     sums = [*_accumulate(weights)]
     last = len(weights) - 1
 
-    def advance(i: int, position: float) -> int = advance(i + 1, position) if i < last and position >= sums[i] else i
+    def advance(i: int, position: float) -> int = (
+        advance(i + 1, position) if i < last and position >= sums[i] else i
+    )
 
     return [*scan(advance, positions, 0)][1:]
 
@@ -141,7 +163,9 @@ def stratified(weights: float[]) -> Measure[T.List[int]]:
     -- the indices chosen by a random position in each of as many parts
     """
     n = len(weights)
-    return replicateM(n, uniform(0, 1)).__fmap__(us => _at_positions([(u + i) / n for i, u in enumerate(us)], weights))
+    return replicateM(n, uniform(0, 1)).__fmap__(
+        us => _at_positions([(u + i) / n for i, u in enumerate(us)], weights)
+    )
 
 
 def resampleStratified[A](m: PopulationT[A] | Measure[A]) -> PopulationT[A] =
@@ -178,7 +202,10 @@ def extractEvidence[A](m: PopulationT[A] | Measure[A]) -> PopulationT[A]:
     def normalized(particles: Particles[A]) -> Measure[Particles[A]]:
         total = _logSum(w for _, w in particles)
         return score(total).__fmap__(
-            _ => [(x, w / total if total else toLog(1 / len(particles))) for x, w in particles]
+            _ => [
+                (x, w / total if total else toLog(1 / len(particles)))
+                for x, w in particles
+            ]
         )
 
     return PopulationT(runPopulationT(m).__bind__(normalized))
@@ -219,7 +246,10 @@ def popAvg[A](func: A -> float, m: PopulationT[A] | Measure[A]) -> Measure[float
     explicitPopulation(m).__fmap__(particles => sum(func(x) * w for x, w in particles))
 
 
-def hoist[A](func: Measure[Particles[A]] -> Measure[Particles[A]], m: PopulationT[A] | Measure[A]) -> PopulationT[A] =
+def hoist[A](
+    func: Measure[Particles[A]] -> Measure[Particles[A]],
+    m: PopulationT[A] | Measure[A],
+) -> PopulationT[A] =
     """
     hoist :: Monad n => (forall x. m x -> n x) -> PopulationT m a -> PopulationT n a
     """

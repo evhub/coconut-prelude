@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf36f5934
+# __coconut_hash__ = 0xf75c1f34
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Conduit/Text.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -202,369 +202,392 @@ class EncodeException(TextException):  #80 (line in Coconut source)
     EncodeException :: Codec -> Char -> TextException
     """  #83 (line in Coconut source)
     def __str__(self) -> str:  #84 (line in Coconut source)
-        return f"Error encoding {self.args[0].name} when parsing char: {self.args[1]!r}"  #84 (line in Coconut source)
+        return (f"Error encoding {self.args[0].name} when parsing char: {self.args[1]!r}")  #85 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #84 (line in Coconut source)
         _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #84 (line in Coconut source)
 
-class LengthExceeded(TextException):  #87 (line in Coconut source)
+class LengthExceeded(TextException):  #89 (line in Coconut source)
     """
     LengthExceeded :: Int -> TextException
-    """  #90 (line in Coconut source)
-    def __str__(self) -> str:  #91 (line in Coconut source)
-        return f"Data.Conduit.Text.linesBounded: line too long: {self.args[0]}"  #91 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    def __str__(self) -> str:  #93 (line in Coconut source)
+        return (f"Data.Conduit.Text.linesBounded: line too long: {self.args[0]}")  #94 (line in Coconut source)
 
 
 #: utf8 :: Codec
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #91 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #91 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #93 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #93 (line in Coconut source)
 
-utf8 = Codec("UTF-8", ((lambda _coconut_obj: _coconut_obj.encode("utf-8")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "utf-8")), lambda bs, end: _codecs.utf_8_decode(bs, "strict", end))  #95 (line in Coconut source)
+utf8 = Codec(  #99 (line in Coconut source)
+    "UTF-8", ((lambda _coconut_obj: _coconut_obj.encode("utf-8")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "utf-8")), lambda bs, end: _codecs.utf_8_decode(bs, "strict", end))  #100 (line in Coconut source)
 
 #: utf16_le :: Codec
-utf16_le = Codec("UTF-16-LE", ((lambda _coconut_obj: _coconut_obj.encode("utf-16-le")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "utf-16-le")), lambda bs, end: _codecs.utf_16_le_decode(bs, "strict", end))  #98 (line in Coconut source)
+utf16_le = Codec(  #104 (line in Coconut source)
+    "UTF-16-LE",  #105 (line in Coconut source)
+    ((lambda _coconut_obj: _coconut_obj.encode("utf-16-le")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "utf-16-le")),  #106 (line in Coconut source)
+    lambda bs, end: _codecs.utf_16_le_decode(bs, "strict", end))  #107 (line in Coconut source)
 
 #: utf16_be :: Codec
-utf16_be = Codec("UTF-16-BE", ((lambda _coconut_obj: _coconut_obj.encode("utf-16-be")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "utf-16-be")), lambda bs, end: _codecs.utf_16_be_decode(bs, "strict", end))  #101 (line in Coconut source)
+utf16_be = Codec(  #111 (line in Coconut source)
+    "UTF-16-BE",  #112 (line in Coconut source)
+    ((lambda _coconut_obj: _coconut_obj.encode("utf-16-be")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "utf-16-be")),  #113 (line in Coconut source)
+    lambda bs, end: _codecs.utf_16_be_decode(bs, "strict", end))  #114 (line in Coconut source)
 
 #: utf32_le :: Codec
-utf32_le = Codec("UTF-32-LE", ((lambda _coconut_obj: _coconut_obj.encode("utf-32-le")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "utf-32-le")), lambda bs, end: _codecs.utf_32_le_decode(bs, "strict", end))  #104 (line in Coconut source)
+utf32_le = Codec(  #118 (line in Coconut source)
+    "UTF-32-LE",  #119 (line in Coconut source)
+    ((lambda _coconut_obj: _coconut_obj.encode("utf-32-le")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "utf-32-le")),  #120 (line in Coconut source)
+    lambda bs, end: _codecs.utf_32_le_decode(bs, "strict", end))  #121 (line in Coconut source)
 
 #: utf32_be :: Codec
-utf32_be = Codec("UTF-32-BE", ((lambda _coconut_obj: _coconut_obj.encode("utf-32-be")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "utf-32-be")), lambda bs, end: _codecs.utf_32_be_decode(bs, "strict", end))  #107 (line in Coconut source)
+utf32_be = Codec(  #125 (line in Coconut source)
+    "UTF-32-BE",  #126 (line in Coconut source)
+    ((lambda _coconut_obj: _coconut_obj.encode("utf-32-be")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "utf-32-be")),  #127 (line in Coconut source)
+    lambda bs, end: _codecs.utf_32_be_decode(bs, "strict", end))  #128 (line in Coconut source)
 
 #: ascii :: Codec
-ascii = Codec("ASCII", ((lambda _coconut_obj: _coconut_obj.encode("ascii")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "ascii")), lambda bs, _: _codecs.ascii_decode(bs))  #110 (line in Coconut source)
+ascii = Codec("ASCII", ((lambda _coconut_obj: _coconut_obj.encode("ascii")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "ascii")), lambda bs, _: _codecs.ascii_decode(bs))  #132 (line in Coconut source)
 
 #: iso8859_1 :: Codec
-iso8859_1 = Codec("ISO-8859-1", ((lambda _coconut_obj: _coconut_obj.encode("latin-1")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "latin-1")), lambda bs, _: _codecs.latin_1_decode(bs))  #113 (line in Coconut source)
+iso8859_1 = Codec(  #135 (line in Coconut source)
+    "ISO-8859-1", ((lambda _coconut_obj: _coconut_obj.encode("latin-1")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "latin-1")), lambda bs, _: _codecs.latin_1_decode(bs))  #136 (line in Coconut source)
 
 
-@_coconut_tco  #116 (line in Coconut source)
-def _throw(e: Exception) -> _Conduit:  #116 (line in Coconut source)
-    return _coconut_tail_call_of(_Action)(throwM(e))  #116 (line in Coconut source)
+@_coconut_tco  #140 (line in Coconut source)
+def _throw(e: Exception) -> _Conduit:  #140 (line in Coconut source)
+    return _coconut_tail_call_of(_Action)(throwM(e))  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throw)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throw)  #140 (line in Coconut source)
 
 
-@_coconut_tco  #119 (line in Coconut source)
-def encode(codec: Codec) -> Conduit[str, bytes]:  #119 (line in Coconut source)
+@_coconut_tco  #143 (line in Coconut source)
+def encode(codec: Codec) -> Conduit[str, bytes]:  #143 (line in Coconut source)
     """
     encode :: MonadThrow m => Codec -> ConduitT Text ByteString m ()
     -- throws an EncodeException for a character that codec doesn't have
-    """  #123 (line in Coconut source)
-    return _coconut_tail_call_of(_C.awaitForever)(_coconut_partial(_encoded, codec))  #124 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return _coconut_tail_call_of(_C.awaitForever)(_coconut_partial(_encoded, codec))  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encode)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encode)  #143 (line in Coconut source)
 
 
-@_coconut_tco  #127 (line in Coconut source)
-def _encoded(codec: Codec, text: str) -> _Conduit:  #127 (line in Coconut source)
-    _coconut_case_match_to_0 = safe_call(codec.encoder, text)  #128 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #129 (line in Coconut source)
-    if TYPE_CHECKING:  #129 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #129 (line in Coconut source)
-        _coconut_match_set_name_bs = _coconut_sentinel  #129 (line in Coconut source)
-        bs = _coconut_sentinel  #129 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #129 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 1)  # type: _coconut_matched_fields  #129 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #129 (line in Coconut source)
-            _coconut_match_set_name_bs = _coconut_match_temp_0[0]  #129 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #129 (line in Coconut source)
-    if _coconut_case_match_check_0:  #129 (line in Coconut source)
-        bs = _coconut_match_set_name_bs  #129 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #129 (line in Coconut source)
-        return _coconut_tail_call_of(_yield_chunk)(bs)  #129 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #130 (line in Coconut source)
-        if TYPE_CHECKING:  #130 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #130 (line in Coconut source)
-            _coconut_match_set_name_e = _coconut_sentinel  #130 (line in Coconut source)
-            e = _coconut_sentinel  #130 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #130 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 0, ('error',))  #130 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #130 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut.getattr(_coconut_case_match_to_0, 'error', _coconut_sentinel)  #130 (line in Coconut source)
-                if _coconut_match_temp_2 is not _coconut_sentinel:  #130 (line in Coconut source)
-                    _coconut_match_set_name_e = _coconut_match_temp_2  #130 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #130 (line in Coconut source)
-        if _coconut_case_match_check_0:  #130 (line in Coconut source)
-            e = _coconut_match_set_name_e  #130 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #130 (line in Coconut source)
-            return _coconut_tail_call_of(_throw)(EncodeException(codec, text[e.start]))  #130 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
+def _encoded(codec: Codec, text: str) -> _Conduit:  #151 (line in Coconut source)
+    _coconut_case_match_to_0 = safe_call(codec.encoder, text)  #152 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #153 (line in Coconut source)
+    if TYPE_CHECKING:  #153 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #153 (line in Coconut source)
+        _coconut_match_set_name_bs = _coconut_sentinel  #153 (line in Coconut source)
+        bs = _coconut_sentinel  #153 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #153 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 1)  # type: _coconut_matched_fields  #153 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #153 (line in Coconut source)
+            _coconut_match_set_name_bs = _coconut_match_temp_0[0]  #153 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #153 (line in Coconut source)
+    if _coconut_case_match_check_0:  #153 (line in Coconut source)
+        bs = _coconut_match_set_name_bs  #153 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #153 (line in Coconut source)
+        return _coconut_tail_call_of(_yield_chunk)(bs)  #153 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #154 (line in Coconut source)
+        if TYPE_CHECKING:  #154 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #154 (line in Coconut source)
+            _coconut_match_set_name_e = _coconut_sentinel  #154 (line in Coconut source)
+            e = _coconut_sentinel  #154 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #154 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 0, ('error',))  #154 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #154 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut.getattr(_coconut_case_match_to_0, 'error', _coconut_sentinel)  #154 (line in Coconut source)
+                if _coconut_match_temp_2 is not _coconut_sentinel:  #154 (line in Coconut source)
+                    _coconut_match_set_name_e = _coconut_match_temp_2  #154 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #154 (line in Coconut source)
+        if _coconut_case_match_check_0:  #154 (line in Coconut source)
+            e = _coconut_match_set_name_e  #154 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #154 (line in Coconut source)
+            return _coconut_tail_call_of(_throw)(EncodeException(codec, text[e.start]))  #154 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #128 (line in Coconut source)
-        if TYPE_CHECKING:  #128 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #128 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Expected, 1)[0] or Expected) or _coconut.isinstance(_coconut_case_match_to_0, Expected):  #128 (line in Coconut source)
-                _coconut.match_already_handled()  #128 (line in Coconut source)
-            else:  #128 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #128 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #128 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #152 (line in Coconut source)
+        if TYPE_CHECKING:  #152 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #152 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Expected, 1)[0] or Expected) or _coconut.isinstance(_coconut_case_match_to_0, Expected):  #152 (line in Coconut source)
+                _coconut.match_already_handled()  #152 (line in Coconut source)
+            else:  #152 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #152 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #152 (line in Coconut source)
 
-    raise _coconut_MatchError('match safe_call(codec.encoder, text):', _coconut_case_match_to_0)  #128 (line in Coconut source)
+    raise _coconut_MatchError('match safe_call(codec.encoder, text):', _coconut_case_match_to_0)  #152 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_encoded)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_encoded)  #151 (line in Coconut source)
 
 
-@_coconut_tco  #133 (line in Coconut source)
-def decode(codec: Codec) -> Conduit[bytes, str]:  #133 (line in Coconut source)
+@_coconut_tco  #157 (line in Coconut source)
+def decode(codec: Codec) -> Conduit[bytes, str]:  #157 (line in Coconut source)
     """
     decode :: MonadThrow m => Codec -> ConduitT ByteString Text m ()
     -- a character can be divided between chunks. Throws a NewDecodeException
     --  for invalid bytes, which it puts back.
-    """  #138 (line in Coconut source)
-    return _coconut_tail_call_of(_decoding)(codec, b"", 0)  #139 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    return _coconut_tail_call_of(_decoding)(codec, b"", 0)  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #157 (line in Coconut source)
 
 
-@_coconut_tco  #142 (line in Coconut source)
-def _decoding(codec: Codec, rest: bytes, consumed: int) -> _Conduit:  #142 (line in Coconut source)
-    """rest is the start of a character, which comes after consumed bytes."""  #143 (line in Coconut source)
-    if TYPE_CHECKING:  #145 (line in Coconut source)
-        @_coconut_tco  #145 (line in Coconut source)
-        def _coconut_where_on_input_0(chunk: Maybe[bytes]) -> _Conduit:  #145 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
+def _decoding(codec: Codec, rest: bytes, consumed: int) -> _Conduit:  #166 (line in Coconut source)
+    """rest is the start of a character, which comes after consumed bytes."""  #167 (line in Coconut source)
+    if TYPE_CHECKING:  #169 (line in Coconut source)
+        @_coconut_tco  #169 (line in Coconut source)
+        def _coconut_where_on_input_0(chunk: Maybe[bytes]) -> _Conduit:  #169 (line in Coconut source)
 
-            _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #147 (line in Coconut source)
-            if _coconut.isinstance(chunk, Just):  #147 (line in Coconut source)
-                bs = _coconut.fields_of(Just)(chunk)[0]  #147 (line in Coconut source)
-                return _decoded(codec, rest + bs, consumed, False)  #147 (line in Coconut source)
-            return _decoded(codec, rest, consumed, True)  #148 (line in Coconut source)
-
-
-    else:  #145 (line in Coconut source)
-        @_coconut_tco  #145 (line in Coconut source)
-        @_coconut_match_params('1 chunk', {"chunk": 'Maybe[bytes]', "return": '_Conduit'}, closure={"Maybe": lambda: Maybe, "bytes": lambda: bytes, "_Conduit": lambda: _Conduit})  #146 (line in Coconut source)
-        def _coconut_where_on_input_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #145 (line in Coconut source)
-
-            _coconut_match_check_0 = False  # type: _coconut.bool  #145 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #145 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #145 (line in Coconut source)
-            if not _coconut_match_check_0:  #147 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #147 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_args[0]  #147 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_3, Just):  #147 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Just, 'Just', 1)  # type: _coconut_matched_fields  #147 (line in Coconut source)
-                        if _coconut_match_temp_4 is not None:  #147 (line in Coconut source)
-                            _coconut_match_set_name_bs = _coconut_match_temp_4[0]  #147 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #147 (line in Coconut source)
-                                _coconut_match_check_0 = True  #147 (line in Coconut source)
-                if _coconut_match_check_0:  #147 (line in Coconut source)
-                    bs = _coconut_match_set_name_bs  #147 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_decoded)(codec, rest + bs, consumed, False)  #147 (line in Coconut source)
-
-            if not _coconut_match_check_0:  #148 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #148 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #148 (line in Coconut source)
-                        _coconut_match_check_0 = True  #148 (line in Coconut source)
-                if _coconut_match_check_0:  #148 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_decoded)(codec, rest, consumed, True)  #148 (line in Coconut source)
+            _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #171 (line in Coconut source)
+            if _coconut.isinstance(chunk, Just):  #171 (line in Coconut source)
+                bs = _coconut.fields_of(Just)(chunk)[0]  #171 (line in Coconut source)
+                return _decoded(codec, rest + bs, consumed, False)  #171 (line in Coconut source)
+            return _decoded(codec, rest, consumed, True)  #172 (line in Coconut source)
 
 
+    else:  #169 (line in Coconut source)
+        @_coconut_tco  #169 (line in Coconut source)
+        @_coconut_match_params('1 chunk', {"chunk": 'Maybe[bytes]', "return": '_Conduit'}, closure={"Maybe": lambda: Maybe, "bytes": lambda: bytes, "_Conduit": lambda: _Conduit})  #170 (line in Coconut source)
+        def _coconut_where_on_input_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #169 (line in Coconut source)
 
-            if _coconut_match_check_0 is False:  #145 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def on_input:', _coconut_match_args, _coconut_match_kwargs)  #145 (line in Coconut source)
+            _coconut_match_check_0 = False  # type: _coconut.bool  #169 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #169 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #169 (line in Coconut source)
+            if not _coconut_match_check_0:  #171 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #171 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_args[0]  #171 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_3, Just):  #171 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Just, 'Just', 1)  # type: _coconut_matched_fields  #171 (line in Coconut source)
+                        if _coconut_match_temp_4 is not None:  #171 (line in Coconut source)
+                            _coconut_match_set_name_bs = _coconut_match_temp_4[0]  #171 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #171 (line in Coconut source)
+                                _coconut_match_check_0 = True  #171 (line in Coconut source)
+                if _coconut_match_check_0:  #171 (line in Coconut source)
+                    bs = _coconut_match_set_name_bs  #171 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_decoded)(codec, rest + bs, consumed, False)  #171 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #172 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #172 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #172 (line in Coconut source)
+                        _coconut_match_check_0 = True  #172 (line in Coconut source)
+                if _coconut_match_check_0:  #172 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_decoded)(codec, rest, consumed, True)  #172 (line in Coconut source)
 
 
 
-
-    return _coconut_tail_call_of(_await_with)(_coconut_where_on_input_0)  #144 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decoding)  #142 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #169 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def on_input:', _coconut_match_args, _coconut_match_kwargs)  #169 (line in Coconut source)
 
 
-@_coconut_tco  #151 (line in Coconut source)
-def _decoded(codec: Codec, bs: bytes, consumed: int, at_end: bool) -> _Conduit:  #151 (line in Coconut source)
-    result: T.Any = safe_call(codec.decoder, bs, at_end)  #152 (line in Coconut source)
-    if not result:  #153 (line in Coconut source)
-        n = result.error.start  #154 (line in Coconut source)
-        invalid = NewDecodeException(codec.name, consumed + n, bs[n:n + 4])  #155 (line in Coconut source)
-        return _coconut_tail_call_of(_then)(  #156 (line in Coconut source)
-            _yield_chunk(codec.decoder(bs[:n], True)[0]), lambda: _then(leftover(bs[n:]), lambda: _throw(invalid)))  #157 (line in Coconut source)
-    text, size = result.result  #159 (line in Coconut source)
-    return _coconut_tail_call_of(_then)(_yield_chunk(text), lambda: _done if at_end else _decoding(codec, bs[size:], consumed + size))  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decoded)  #151 (line in Coconut source)
+    return _coconut_tail_call_of(_await_with)(_coconut_where_on_input_0)  #168 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decoding)  #166 (line in Coconut source)
 
 
-@_coconut_tco  #163 (line in Coconut source)
-def _detected(start: bytes) -> _Conduit:  #163 (line in Coconut source)
-    """Decodes what starts with these bytes, which have been read."""  #164 (line in Coconut source)
-    size, codec = (  #165 (line in Coconut source)
-        (4, utf32_be) if start == b"\0\0\xfe\xff"  #166 (line in Coconut source)
-        else (4, utf32_le) if start == b"\xff\xfe\0\0"  #167 (line in Coconut source)
-        else (2, utf16_be) if start.startswith(b"\xfe\xff")  #168 (line in Coconut source)
-        else (2, utf16_le) if start.startswith(b"\xff\xfe")  #169 (line in Coconut source)
-        else (3, utf8) if start.startswith(b"\xef\xbb\xbf")  #170 (line in Coconut source)
-        else (0, utf8))  #171 (line in Coconut source)
-    return _coconut_tail_call_of(_then)(_leave(start[size:]), lambda: decode(codec))  #173 (line in Coconut source)
+@_coconut_tco  #175 (line in Coconut source)
+def _decoded(codec: Codec, bs: bytes, consumed: int, at_end: bool) -> _Conduit:  #175 (line in Coconut source)
+    result: T.Any = safe_call(codec.decoder, bs, at_end)  #176 (line in Coconut source)
+    if not result:  #177 (line in Coconut source)
+        n = result.error.start  #178 (line in Coconut source)
+        invalid = NewDecodeException(codec.name, consumed + n, bs[n:n + 4])  #179 (line in Coconut source)
+        return _coconut_tail_call_of(_then)(  #180 (line in Coconut source)
+            _yield_chunk(codec.decoder(bs[:n], True)[0]),  #181 (line in Coconut source)
+            lambda: _then(leftover(bs[n:]), lambda: _throw(invalid)))  #182 (line in Coconut source)
+    text, size = result.result  #184 (line in Coconut source)
+    return _coconut_tail_call_of(_then)(  #185 (line in Coconut source)
+        _yield_chunk(text),  #186 (line in Coconut source)
+        lambda: _done if at_end else _decoding(codec, bs[size:], consumed + size))  #187 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decoded)  #175 (line in Coconut source)
+
+
+@_coconut_tco  #191 (line in Coconut source)
+def _detected(start: bytes) -> _Conduit:  #191 (line in Coconut source)
+    """Decodes what starts with these bytes, which have been read."""  #192 (line in Coconut source)
+    size, codec = (  #193 (line in Coconut source)
+        (4, utf32_be) if start == b"\0\0\xfe\xff"  #194 (line in Coconut source)
+        else (4, utf32_le) if start == b"\xff\xfe\0\0"  #195 (line in Coconut source)
+        else (2, utf16_be) if start.startswith(b"\xfe\xff")  #196 (line in Coconut source)
+        else (2, utf16_le) if start.startswith(b"\xff\xfe")  #197 (line in Coconut source)
+        else (3, utf8) if start.startswith(b"\xef\xbb\xbf")  #198 (line in Coconut source)
+        else (0, utf8))  #199 (line in Coconut source)
+    return _coconut_tail_call_of(_then)(_leave(start[size:]), lambda: decode(codec))  #201 (line in Coconut source)
 
 
 #: detectUtf :: MonadThrow m => ConduitT ByteString Text m ()
 #: -- decodes UTF-8, UTF-16, or UTF-32, depending on the byte order mark that
 #: --  the input starts with (it's UTF-8 if there isn't one)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_detected)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_detected)  #191 (line in Coconut source)
 
 
-detectUtf: Conduit[bytes, str] = _Under(_B.take(4), _Then(_detected))  #179 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #179 (line in Coconut source)
+detectUtf: Conduit[bytes, str] = _Under(_B.take(4), _Then(_detected))  #207 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #207 (line in Coconut source)
 
 
-@_coconut_tco  #182 (line in Coconut source)
-def linesBounded(most: int) -> Conduit[str, str]:  #182 (line in Coconut source)
+@_coconut_tco  #210 (line in Coconut source)
+def linesBounded(most: int) -> Conduit[str, str]:  #210 (line in Coconut source)
     """
     linesBounded :: MonadThrow m => Int -> ConduitT Text Text m ()
     -- lines, but throws a LengthExceeded if one is longer than most
-    """  #186 (line in Coconut source)
-    return _coconut_tail_call_of(_bounded)(most, "")  #187 (line in Coconut source)
+    """  #214 (line in Coconut source)
+    return _coconut_tail_call_of(_bounded)(most, "")  #215 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(linesBounded)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(linesBounded)  #210 (line in Coconut source)
 
 
-@_coconut_tco  #190 (line in Coconut source)
-def _bounded(most: int, start: str) -> _Conduit:  #190 (line in Coconut source)
-    if TYPE_CHECKING:  #192 (line in Coconut source)
-        @_coconut_tco  #192 (line in Coconut source)
-        def _coconut_where_on_input_1(text: Maybe[str]) -> _Conduit:  #192 (line in Coconut source)
+@_coconut_tco  #218 (line in Coconut source)
+def _bounded(most: int, start: str) -> _Conduit:  #218 (line in Coconut source)
+    if TYPE_CHECKING:  #220 (line in Coconut source)
+        @_coconut_tco  #220 (line in Coconut source)
+        def _coconut_where_on_input_1(text: Maybe[str]) -> _Conduit:  #220 (line in Coconut source)
 
-            _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #194 (line in Coconut source)
-            if _coconut.isinstance(text, Just):  #194 (line in Coconut source)
-                _coconut_case_text_0 = _coconut.fields_of(Just)(text)[0]  #194 (line in Coconut source)
-                return _bounded_lines(most, start, _coconut_case_text_0)  #194 (line in Coconut source)
-            return _yield_chunk(start)  #195 (line in Coconut source)
-
-
-    else:  #192 (line in Coconut source)
-        @_coconut_tco  #192 (line in Coconut source)
-        @_coconut_match_params('1 text', {"text": 'Maybe[str]', "return": '_Conduit'}, closure={"Maybe": lambda: Maybe, "str": lambda: str, "_Conduit": lambda: _Conduit})  #193 (line in Coconut source)
-        def _coconut_where_on_input_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #192 (line in Coconut source)
-
-            _coconut_match_check_1 = False  # type: _coconut.bool  #192 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #192 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #192 (line in Coconut source)
-            if not _coconut_match_check_1:  #194 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #194 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_args[0]  #194 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_5, Just):  #194 (line in Coconut source)
-                        _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, Just, 'Just', 1)  # type: _coconut_matched_fields  #194 (line in Coconut source)
-                        if _coconut_match_temp_6 is not None:  #194 (line in Coconut source)
-                            _coconut_match_set_name_text = _coconut_match_temp_6[0]  #194 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #194 (line in Coconut source)
-                                _coconut_match_check_1 = True  #194 (line in Coconut source)
-                if _coconut_match_check_1:  #194 (line in Coconut source)
-                    text = _coconut_match_set_name_text  #194 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_bounded_lines)(most, start, text)  #194 (line in Coconut source)
-
-            if not _coconut_match_check_1:  #195 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #195 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #195 (line in Coconut source)
-                        _coconut_match_check_1 = True  #195 (line in Coconut source)
-                if _coconut_match_check_1:  #195 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_yield_chunk)(start)  #195 (line in Coconut source)
+            _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #222 (line in Coconut source)
+            if _coconut.isinstance(text, Just):  #222 (line in Coconut source)
+                _coconut_case_text_0 = _coconut.fields_of(Just)(text)[0]  #222 (line in Coconut source)
+                return _bounded_lines(most, start, _coconut_case_text_0)  #222 (line in Coconut source)
+            return _yield_chunk(start)  #223 (line in Coconut source)
 
 
+    else:  #220 (line in Coconut source)
+        @_coconut_tco  #220 (line in Coconut source)
+        @_coconut_match_params('1 text', {"text": 'Maybe[str]', "return": '_Conduit'}, closure={"Maybe": lambda: Maybe, "str": lambda: str, "_Conduit": lambda: _Conduit})  #221 (line in Coconut source)
+        def _coconut_where_on_input_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #220 (line in Coconut source)
 
-            if _coconut_match_check_1 is False:  #192 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def on_input:', _coconut_match_args, _coconut_match_kwargs)  #192 (line in Coconut source)
+            _coconut_match_check_1 = False  # type: _coconut.bool  #220 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #220 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #220 (line in Coconut source)
+            if not _coconut_match_check_1:  #222 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #222 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_args[0]  #222 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_5, Just):  #222 (line in Coconut source)
+                        _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, Just, 'Just', 1)  # type: _coconut_matched_fields  #222 (line in Coconut source)
+                        if _coconut_match_temp_6 is not None:  #222 (line in Coconut source)
+                            _coconut_match_set_name_text = _coconut_match_temp_6[0]  #222 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #222 (line in Coconut source)
+                                _coconut_match_check_1 = True  #222 (line in Coconut source)
+                if _coconut_match_check_1:  #222 (line in Coconut source)
+                    text = _coconut_match_set_name_text  #222 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_bounded_lines)(most, start, text)  #222 (line in Coconut source)
+
+            if not _coconut_match_check_1:  #223 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #223 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #223 (line in Coconut source)
+                        _coconut_match_check_1 = True  #223 (line in Coconut source)
+                if _coconut_match_check_1:  #223 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_yield_chunk)(start)  #223 (line in Coconut source)
 
 
 
-
-    return _coconut_tail_call_of(_await_with)(_coconut_where_on_input_1)  #191 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bounded)  #190 (line in Coconut source)
+            if _coconut_match_check_1 is False:  #220 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def on_input:', _coconut_match_args, _coconut_match_kwargs)  #220 (line in Coconut source)
 
 
-@_coconut_tco  #198 (line in Coconut source)
-def _bounded_lines(most: int, start: str, text: str) -> _Conduit:  #198 (line in Coconut source)
-    n = _run_length((_coconut_complex_partial(_coconut.operator.ne, {1: "\n"}, 2, ())), text)  #199 (line in Coconut source)
-    if len(start) + n > most:  #200 (line in Coconut source)
-        return _coconut_tail_call_of(_throw)(LengthExceeded(most))  #201 (line in Coconut source)
-    if n == len(text):  #202 (line in Coconut source)
-        return _coconut_tail_call_of(_bounded)(most, start + text)  #203 (line in Coconut source)
-    return _coconut_tail_call_of(_then)(_Yield(start + text[:n]), lambda: _bounded_lines(most, "", text[n + 1:]))  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bounded_lines)  #198 (line in Coconut source)
+    return _coconut_tail_call_of(_await_with)(_coconut_where_on_input_1)  #219 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bounded)  #218 (line in Coconut source)
 
 
-@_coconut_tco  #207 (line in Coconut source)
-def _on_line(consumer: Sink[str, T.Any]) -> _Conduit:  #207 (line in Coconut source)
-    """consumer on the rest of the line, without the newline or any carriage returns."""  #208 (line in Coconut source)
-    return _coconut_tail_call_of(_C.line)(fuse(_C.map(((lambda _coconut_obj: _coconut_obj.replace("\r", "")) if TYPE_CHECKING else _coconut.operator.methodcaller("replace", "\r", ""))), consumer))  #209 (line in Coconut source)
+@_coconut_tco  #226 (line in Coconut source)
+def _bounded_lines(most: int, start: str, text: str) -> _Conduit:  #226 (line in Coconut source)
+    n = _run_length((_coconut_complex_partial(_coconut.operator.ne, {1: "\n"}, 2, ())), text)  #227 (line in Coconut source)
+    if len(start) + n > most:  #228 (line in Coconut source)
+        return _coconut_tail_call_of(_throw)(LengthExceeded(most))  #229 (line in Coconut source)
+    if n == len(text):  #230 (line in Coconut source)
+        return _coconut_tail_call_of(_bounded)(most, start + text)  #231 (line in Coconut source)
+    return _coconut_tail_call_of(_then)(_Yield(start + text[:n]), lambda: _bounded_lines(most, "", text[n + 1:]))  #232 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_on_line)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bounded_lines)  #226 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #212 (line in Coconut source)
+@_coconut_tco  #235 (line in Coconut source)
+def _on_line(consumer: Sink[str, T.Any]) -> _Conduit:  #235 (line in Coconut source)
+    """consumer on the rest of the line, without the newline or any carriage returns."""  #236 (line in Coconut source)
+    return _coconut_tail_call_of(_C.line)(fuse(_C.map(((lambda _coconut_obj: _coconut_obj.replace("\r", "")) if TYPE_CHECKING else _coconut.operator.methodcaller("replace", "\r", ""))), consumer))  #237 (line in Coconut source)
 
-@_coconut_tco  #212 (line in Coconut source)
-def foldLines(func: _coconut.typing.Callable[[_coconut_typevar_A_0], Sink[str, _coconut_typevar_A_0]], state: _coconut_typevar_A_0) -> Sink[str, _coconut_typevar_A_0]:  #212 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_on_line)  #235 (line in Coconut source)
+
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #240 (line in Coconut source)
+
+@_coconut_tco  #240 (line in Coconut source)
+def foldLines(func: _coconut.typing.Callable[[_coconut_typevar_A_0], Sink[str, _coconut_typevar_A_0]], state: _coconut_typevar_A_0) -> Sink[str, _coconut_typevar_A_0]:  #240 (line in Coconut source)
     """
     foldLines :: Monad m => (a -> ConduitM Text o m a) -> a -> ConduitT Text o m a
     -- runs func(state) on each line, which gives the next state
-    """  #216 (line in Coconut source)
-    return _coconut_tail_call_of(_Under)(_C.peek, _Then(lambda x: (  #217 (line in Coconut source)
-        _Under(_on_line(func(state)), _Then(_coconut_partial(foldLines, func))) if (isinstance)(x, Just) else _Return(state))))  #218 (line in Coconut source)
+    """  #244 (line in Coconut source)
+    return _coconut_tail_call_of(_Under)(_C.peek, _Then(lambda x: (  #245 (line in Coconut source)
+        _Under(_on_line(func(state)), _Then(_coconut_partial(foldLines, func)))  #246 (line in Coconut source)
+        if (isinstance)(x, Just)  #247 (line in Coconut source)
+        else _Return(state))))  #248 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldLines)  #212 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldLines)  #240 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #222 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #252 (line in Coconut source)
 
-@_coconut_tco  #222 (line in Coconut source)
-def withLine(consumer: Sink[str, _coconut_typevar_A_1]) -> Sink[str, Maybe[_coconut_typevar_A_1]]:  #222 (line in Coconut source)
+@_coconut_tco  #252 (line in Coconut source)
+def withLine(consumer: Sink[str, _coconut_typevar_A_1]) -> Sink[str, Maybe[_coconut_typevar_A_1]]:  #252 (line in Coconut source)
     """
     withLine :: Monad m => ConduitT Text Void m a -> ConduitT Text o m (Maybe a)
     -- runs consumer on the next line, if there is one
-    """  #226 (line in Coconut source)
-    return _coconut_tail_call_of(_Under)(_C.peek, _Then(lambda x: _on_line(consumer).__fmap__(Just) if (isinstance)(x, Just) else _Return(nothing)))  #227 (line in Coconut source)
+    """  #256 (line in Coconut source)
+    return _coconut_tail_call_of(_Under)(  #257 (line in Coconut source)
+        _C.peek,  #258 (line in Coconut source)
+        _Then(  #259 (line in Coconut source)
+            lambda x: _on_line(consumer).__fmap__(Just) if (isinstance)(x, Just) else _Return(  #260 (line in Coconut source)
+                nothing)))  #261 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withLine)  #222 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withLine)  #252 (line in Coconut source)
 
 
-__all__ = [  #230 (line in Coconut source)
-    "decodeUtf8",  #231 (line in Coconut source)
-    "decodeUtf8Lenient",  #232 (line in Coconut source)
-    "encodeUtf8",  #233 (line in Coconut source)
-    "take",  #234 (line in Coconut source)
-    "drop",  #235 (line in Coconut source)
-    "takeWhile",  #236 (line in Coconut source)
-    "dropWhile",  #237 (line in Coconut source)
-    "lines",  #238 (line in Coconut source)
-    "Codec",  #239 (line in Coconut source)
-    "TextException",  #240 (line in Coconut source)
-    "NewDecodeException",  #241 (line in Coconut source)
-    "EncodeException",  #242 (line in Coconut source)
-    "LengthExceeded",  #243 (line in Coconut source)
-    "utf8",  #244 (line in Coconut source)
-    "utf16_le",  #245 (line in Coconut source)
-    "utf16_be",  #246 (line in Coconut source)
-    "utf32_le",  #247 (line in Coconut source)
-    "utf32_be",  #248 (line in Coconut source)
-    "ascii",  #249 (line in Coconut source)
-    "iso8859_1",  #250 (line in Coconut source)
-    "encode",  #251 (line in Coconut source)
-    "decode",  #252 (line in Coconut source)
-    "detectUtf",  #253 (line in Coconut source)
-    "linesBounded",  #254 (line in Coconut source)
-    "foldLines",  #255 (line in Coconut source)
-    "withLine"]  #256 (line in Coconut source)
+__all__ = [  #267 (line in Coconut source)
+    "decodeUtf8",  #268 (line in Coconut source)
+    "decodeUtf8Lenient",  #269 (line in Coconut source)
+    "encodeUtf8",  #270 (line in Coconut source)
+    "take",  #271 (line in Coconut source)
+    "drop",  #272 (line in Coconut source)
+    "takeWhile",  #273 (line in Coconut source)
+    "dropWhile",  #274 (line in Coconut source)
+    "lines",  #275 (line in Coconut source)
+    "Codec",  #276 (line in Coconut source)
+    "TextException",  #277 (line in Coconut source)
+    "NewDecodeException",  #278 (line in Coconut source)
+    "EncodeException",  #279 (line in Coconut source)
+    "LengthExceeded",  #280 (line in Coconut source)
+    "utf8",  #281 (line in Coconut source)
+    "utf16_le",  #282 (line in Coconut source)
+    "utf16_be",  #283 (line in Coconut source)
+    "utf32_le",  #284 (line in Coconut source)
+    "utf32_be",  #285 (line in Coconut source)
+    "ascii",  #286 (line in Coconut source)
+    "iso8859_1",  #287 (line in Coconut source)
+    "encode",  #288 (line in Coconut source)
+    "decode",  #289 (line in Coconut source)
+    "detectUtf",  #290 (line in Coconut source)
+    "linesBounded",  #291 (line in Coconut source)
+    "foldLines",  #292 (line in Coconut source)
+    "withLine"]  #293 (line in Coconut source)

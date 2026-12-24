@@ -11,7 +11,14 @@ with __lift__.
 import typing as T
 
 from prelude.base.instances import defines, method
-from prelude.base.classes import \fmap, mempty, Polymorphic, Deferred, DeferredBind, noInstance
+from prelude.base.classes import (
+    \fmap,
+    mempty,
+    Polymorphic,
+    Deferred,
+    DeferredBind,
+    noInstance,
+)
 from prelude.Control.Monad.Trans.Accum import (  # NOQA (re-exported, as mtl does)
     Accum,
     runAccum,
@@ -46,8 +53,14 @@ data AccumOp(func) from Polymorphic:
 
     case def resolve_as:
         type(self, example: T.Any) -> T.Any
-        case(self, example if example `defines` "__accum__") = method(example, "__accum__")(self.func)
-        case(self, example if example `defines` "__lift__") = method(example, "__lift__")(self)
+        case(
+            self,
+            example if example `defines` "__accum__"
+        ) = method(example, "__accum__")(self.func)
+        case(
+            self,
+            example if example `defines` "__lift__"
+        ) = method(example, "__lift__")(self)
         case(_, example) = noInstance("MonadAccum", example)
 
     def __fmap__(self, func: T.Any) -> T.Any = Deferred(self, fmap$(func))

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd5f8d20c
+# __coconut_hash__ = 0xb3d021fd
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/Smart.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -107,188 +107,191 @@ from prelude.Commonmark.Inlines import FormattingSpec  #13 (line in Coconut sour
 from prelude.Commonmark.Inlines import InlineParser  #13 (line in Coconut source)
 from prelude.Commonmark.Inlines import getOutput  #13 (line in Coconut source)
 from prelude.Commonmark.Inlines import startsWith  #13 (line in Coconut source)
-from prelude.Commonmark.Syntax import SyntaxSpec  #14 (line in Coconut source)
-from prelude.Commonmark.Tokens import Symbol  #15 (line in Coconut source)
-from prelude.Commonmark.TokParsers import guard_  #16 (line in Coconut source)
-from prelude.Commonmark.TokParsers import symbol  #16 (line in Coconut source)
-from prelude.Commonmark.TokParsers import symbols  #16 (line in Coconut source)
-from prelude.Commonmark.Types import str_  #17 (line in Coconut source)
-from prelude.Text.Parsec import lazy  #18 (line in Coconut source)
-from prelude.Text.Parsec import count  #18 (line in Coconut source)
-from prelude.Text.Parsec import try_  #18 (line in Coconut source)
+from prelude.Commonmark.Syntax import SyntaxSpec  #19 (line in Coconut source)
+from prelude.Commonmark.Tokens import Symbol  #20 (line in Coconut source)
+from prelude.Commonmark.TokParsers import guard_  #21 (line in Coconut source)
+from prelude.Commonmark.TokParsers import symbol  #21 (line in Coconut source)
+from prelude.Commonmark.TokParsers import symbols  #21 (line in Coconut source)
+from prelude.Commonmark.Types import str_  #22 (line in Coconut source)
+from prelude.Text.Parsec import lazy  #23 (line in Coconut source)
+from prelude.Text.Parsec import count  #23 (line in Coconut source)
+from prelude.Text.Parsec import try_  #23 (line in Coconut source)
 
 
-@overloaded  #21 (line in Coconut source)
-@_coconut_tco  #22 (line in Coconut source)
-def singleQuoted(x: T.Any) -> T.Any:  #22 (line in Coconut source)
+@overloaded  #26 (line in Coconut source)
+@_coconut_tco  #27 (line in Coconut source)
+def singleQuoted(x: T.Any) -> T.Any:  #27 (line in Coconut source)
     """
     singleQuoted :: HasQuoted il => il -> il
     -- a type implements this with __singleQuoted__
-    """  #26 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("HasQuoted", x)  #27 (line in Coconut source)
+    """  #31 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("HasQuoted", x)  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleQuoted)  #21 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleQuoted)  #26 (line in Coconut source)
 
 
-@overloaded  #30 (line in Coconut source)
-@_coconut_tco  #31 (line in Coconut source)
-def doubleQuoted(x: T.Any) -> T.Any:  #31 (line in Coconut source)
+@overloaded  #35 (line in Coconut source)
+@_coconut_tco  #36 (line in Coconut source)
+def doubleQuoted(x: T.Any) -> T.Any:  #36 (line in Coconut source)
     """
     doubleQuoted :: HasQuoted il => il -> il
     -- a type implements this with __doubleQuoted__
-    """  #35 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("HasQuoted", x)  #36 (line in Coconut source)
+    """  #40 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("HasQuoted", x)  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(doubleQuoted)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(doubleQuoted)  #35 (line in Coconut source)
 
 
-@instance(Html)  #39 (line in Coconut source)
-class _HtmlQuoted():  #40 (line in Coconut source)
-    @_coconut_tco  #41 (line in Coconut source)
-    def __singleQuoted__(self: T.Any) -> Html:  #41 (line in Coconut source)
-        return _coconut_tail_call_of(_between)("‘", self, "’")  #41 (line in Coconut source)
+@instance(Html)  #44 (line in Coconut source)
+class _HtmlQuoted():  #45 (line in Coconut source)
+    @_coconut_tco  #46 (line in Coconut source)
+    def __singleQuoted__(self: T.Any) -> Html:  #46 (line in Coconut source)
+        return _coconut_tail_call_of(_between)("‘", self, "’")  #46 (line in Coconut source)
 
 
-    @_coconut_tco  #43 (line in Coconut source)
-    def __doubleQuoted__(self: T.Any) -> Html:  #43 (line in Coconut source)
-        return _coconut_tail_call_of(_between)("“", self, "”")  #43 (line in Coconut source)
+    @_coconut_tco  #48 (line in Coconut source)
+    def __doubleQuoted__(self: T.Any) -> Html:  #48 (line in Coconut source)
+        return _coconut_tail_call_of(_between)("“", self, "”")  #48 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #43 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #48 (line in Coconut source)
 
-@_coconut_tco  #46 (line in Coconut source)
-def _between(opening: str, x: Html, closing: str) -> Html:  #46 (line in Coconut source)
-    return _coconut_tail_call_of(mappend)(mappend(htmlText(opening), x), htmlText(closing))  #46 (line in Coconut source)
+@_coconut_tco  #51 (line in Coconut source)
+def _between(opening: str, x: Html, closing: str) -> Html:  #51 (line in Coconut source)
+    return _coconut_tail_call_of(mappend)(  #51 (line in Coconut source)
+        mappend(htmlText(opening), x), htmlText(closing))  #52 (line in Coconut source)
 
 
 #: pEllipses :: (Monad m, IsInline a) => InlineParser m a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #51 (line in Coconut source)
 
 
-pEllipses: InlineParser[T.Any] = try_(count(3, symbol(".")).__bind__(lambda _: getOutput.__fmap__(_coconut_complex_partial(str_, {1: "…"}, 2, ()))))  #50 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #50 (line in Coconut source)
+pEllipses: InlineParser[T.Any] = try_(  #57 (line in Coconut source)
+    count(3, symbol(".")).__bind__(lambda _: getOutput.__fmap__(_coconut_complex_partial(str_, {1: "…"}, 2, ()))))  #58 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #57 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #53 (line in Coconut source)
-    def _dashes(n: int) -> (_coconut.typing.Tuple[int, int]):  #53 (line in Coconut source)
-        """How many em and en dashes this many hyphens are."""  #53 (line in Coconut source)
+if TYPE_CHECKING:  #62 (line in Coconut source)
+    def _dashes(n: int) -> (_coconut.typing.Tuple[int, int]):  #62 (line in Coconut source)
+        """How many em and en dashes this many hyphens are."""  #62 (line in Coconut source)
 
-        if n % 3 == 0:  #56 (line in Coconut source)
-            return (n // 3, 0)  #56 (line in Coconut source)
-        if n % 2 == 0:  #57 (line in Coconut source)
-            return (0, n // 2)  #57 (line in Coconut source)
-        if n % 3 == 2:  #58 (line in Coconut source)
-            return ((n - 2) // 3, 1)  #58 (line in Coconut source)
-        return ((n - 4) // 3, 2)  #59 (line in Coconut source)
-
-
-else:  #53 (line in Coconut source)
-    @_coconut_match_params('0 n', {"n": 'int', "return": '(_coconut.typing.Tuple[int, int])'})  #53 (line in Coconut source)
-    def _dashes(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #53 (line in Coconut source)
-        """How many em and en dashes this many hyphens are."""  #53 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #53 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #53 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #53 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #53 (line in Coconut source)
-        if not _coconut_match_check_0:  #56 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #56 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)):  #56 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #56 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_0  #56 (line in Coconut source)
-                if not _coconut_match_kwargs:  #56 (line in Coconut source)
-                    _coconut_match_check_0 = True  #56 (line in Coconut source)
-            if _coconut_match_check_0:  #56 (line in Coconut source)
-                n = _coconut_match_set_name_n  #56 (line in Coconut source)
-                if n % 3 == 0:  #56 (line in Coconut source)
-
-                    return (n // 3, 0)  #56 (line in Coconut source)
-                else:  #56 (line in Coconut source)
-                    _coconut_match_check_0 = False  #56 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #57 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #57 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)):  #57 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #57 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_1  #57 (line in Coconut source)
-                if not _coconut_match_kwargs:  #57 (line in Coconut source)
-                    _coconut_match_check_0 = True  #57 (line in Coconut source)
-            if _coconut_match_check_0:  #57 (line in Coconut source)
-                n = _coconut_match_set_name_n  #57 (line in Coconut source)
-                if n % 2 == 0:  #57 (line in Coconut source)
-
-                    return (0, n // 2)  #57 (line in Coconut source)
-                else:  #57 (line in Coconut source)
-                    _coconut_match_check_0 = False  #57 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #58 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #58 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)):  #58 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #58 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_2  #58 (line in Coconut source)
-                if not _coconut_match_kwargs:  #58 (line in Coconut source)
-                    _coconut_match_check_0 = True  #58 (line in Coconut source)
-            if _coconut_match_check_0:  #58 (line in Coconut source)
-                n = _coconut_match_set_name_n  #58 (line in Coconut source)
-                if n % 3 == 2:  #58 (line in Coconut source)
-
-                    return ((n - 2) // 3, 1)  #58 (line in Coconut source)
-                else:  #58 (line in Coconut source)
-                    _coconut_match_check_0 = False  #58 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #59 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #59 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)):  #59 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #59 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_3  #59 (line in Coconut source)
-                if not _coconut_match_kwargs:  #59 (line in Coconut source)
-                    _coconut_match_check_0 = True  #59 (line in Coconut source)
-            if _coconut_match_check_0:  #59 (line in Coconut source)
-                n = _coconut_match_set_name_n  #59 (line in Coconut source)
-
-                return ((n - 4) // 3, 2)  #59 (line in Coconut source)
+        if n % 3 == 0:  #65 (line in Coconut source)
+            return (n // 3, 0)  #65 (line in Coconut source)
+        if n % 2 == 0:  #66 (line in Coconut source)
+            return (0, n // 2)  #66 (line in Coconut source)
+        if n % 3 == 2:  #67 (line in Coconut source)
+            return ((n - 2) // 3, 1)  #67 (line in Coconut source)
+        return ((n - 4) // 3, 2)  #68 (line in Coconut source)
 
 
+else:  #62 (line in Coconut source)
+    @_coconut_match_params('0 n', {"n": 'int', "return": '(_coconut.typing.Tuple[int, int])'})  #62 (line in Coconut source)
+    def _dashes(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #62 (line in Coconut source)
+        """How many em and en dashes this many hyphens are."""  #62 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #53 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _dashes:', _coconut_match_args, _coconut_match_kwargs)  #53 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #62 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #62 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #62 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #62 (line in Coconut source)
+        if not _coconut_match_check_0:  #65 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #65 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)):  #65 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #65 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_0  #65 (line in Coconut source)
+                if not _coconut_match_kwargs:  #65 (line in Coconut source)
+                    _coconut_match_check_0 = True  #65 (line in Coconut source)
+            if _coconut_match_check_0:  #65 (line in Coconut source)
+                n = _coconut_match_set_name_n  #65 (line in Coconut source)
+                if n % 3 == 0:  #65 (line in Coconut source)
+
+                    return (n // 3, 0)  #65 (line in Coconut source)
+                else:  #65 (line in Coconut source)
+                    _coconut_match_check_0 = False  #65 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #66 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #66 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)):  #66 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #66 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_1  #66 (line in Coconut source)
+                if not _coconut_match_kwargs:  #66 (line in Coconut source)
+                    _coconut_match_check_0 = True  #66 (line in Coconut source)
+            if _coconut_match_check_0:  #66 (line in Coconut source)
+                n = _coconut_match_set_name_n  #66 (line in Coconut source)
+                if n % 2 == 0:  #66 (line in Coconut source)
+
+                    return (0, n // 2)  #66 (line in Coconut source)
+                else:  #66 (line in Coconut source)
+                    _coconut_match_check_0 = False  #66 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #67 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #67 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)):  #67 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #67 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_2  #67 (line in Coconut source)
+                if not _coconut_match_kwargs:  #67 (line in Coconut source)
+                    _coconut_match_check_0 = True  #67 (line in Coconut source)
+            if _coconut_match_check_0:  #67 (line in Coconut source)
+                n = _coconut_match_set_name_n  #67 (line in Coconut source)
+                if n % 3 == 2:  #67 (line in Coconut source)
+
+                    return ((n - 2) // 3, 1)  #67 (line in Coconut source)
+                else:  #67 (line in Coconut source)
+                    _coconut_match_check_0 = False  #67 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #68 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #68 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)):  #68 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #68 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_3  #68 (line in Coconut source)
+                if not _coconut_match_kwargs:  #68 (line in Coconut source)
+                    _coconut_match_check_0 = True  #68 (line in Coconut source)
+            if _coconut_match_check_0:  #68 (line in Coconut source)
+                n = _coconut_match_set_name_n  #68 (line in Coconut source)
+
+                return ((n - 4) // 3, 2)  #68 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #62 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _dashes:', _coconut_match_args, _coconut_match_kwargs)  #62 (line in Coconut source)
 
-@lazy  #62 (line in Coconut source)
-@do  #63 (line in Coconut source)
-async def _dash() -> InlineParser[T.Any]:  #64 (line in Coconut source)
-    n = len(await symbols("-"))  #65 (line in Coconut source)
-    await guard_(n >= 2)  #66 (line in Coconut source)
-    output = await getOutput  #67 (line in Coconut source)
-    em, en = _dashes(n)  #68 (line in Coconut source)
-    return pure(reduce(mappend, map(_coconut_partial(str_, output), "—" * em + "–" * en)))  #69 (line in Coconut source)
+
+
+
+@lazy  #71 (line in Coconut source)
+@do  #72 (line in Coconut source)
+async def _dash() -> InlineParser[T.Any]:  #73 (line in Coconut source)
+    n = len(await symbols("-"))  #74 (line in Coconut source)
+    await guard_(n >= 2)  #75 (line in Coconut source)
+    output = await getOutput  #76 (line in Coconut source)
+    em, en = _dashes(n)  #77 (line in Coconut source)
+    return pure(reduce(mappend, map(_coconut_partial(str_, output), "—" * em + "–" * en)))  #78 (line in Coconut source)
 
 
 #: pDash :: (Monad m, IsInline a) => InlineParser m a
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dash)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dash)  #71 (line in Coconut source)
 
 
-pDash: InlineParser[T.Any] = try_(_dash)  #73 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #73 (line in Coconut source)
+pDash: InlineParser[T.Any] = try_(_dash)  #82 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #82 (line in Coconut source)
 
 #: smartPunctuationSpec :: (Monad m, IsBlock il bl, IsInline il, HasQuoted il) => SyntaxSpec m il bl
-smartPunctuationSpec = SyntaxSpec(  #76 (line in Coconut source)
-    syntaxFormattingSpecs=[  #77 (line in Coconut source)
-        FormattingSpec("'", False, False, Just(singleQuoted), nothing, "’"),  #78 (line in Coconut source)
-        FormattingSpec('"', False, False, Just(doubleQuoted), nothing, "“")],  #79 (line in Coconut source)
-    syntaxInlineParsers=[startsWith([Symbol("."),], pEllipses), startsWith([Symbol("-"),], pDash)])  #81 (line in Coconut source)
+smartPunctuationSpec = SyntaxSpec(  #85 (line in Coconut source)
+    syntaxFormattingSpecs=[  #86 (line in Coconut source)
+        FormattingSpec("'", False, False, Just(singleQuoted), nothing, "’"),  #87 (line in Coconut source)
+        FormattingSpec('"', False, False, Just(doubleQuoted), nothing, "“")],  #88 (line in Coconut source)
+    syntaxInlineParsers=[  #90 (line in Coconut source)
+        startsWith([Symbol("."),], pEllipses), startsWith([Symbol("-"),], pDash)])  #91 (line in Coconut source)
 
 
-__all__ = [  #85 (line in Coconut source)
-    "singleQuoted",  #86 (line in Coconut source)
-    "doubleQuoted",  #87 (line in Coconut source)
-    "pEllipses",  #88 (line in Coconut source)
-    "pDash",  #89 (line in Coconut source)
-    "smartPunctuationSpec"]  #90 (line in Coconut source)
+__all__ = [  #96 (line in Coconut source)
+    "singleQuoted",  #97 (line in Coconut source)
+    "doubleQuoted",  #98 (line in Coconut source)
+    "pEllipses",  #99 (line in Coconut source)
+    "pDash",  #100 (line in Coconut source)
+    "smartPunctuationSpec"]  #101 (line in Coconut source)

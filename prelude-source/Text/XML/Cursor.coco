@@ -22,7 +22,14 @@ from prelude.base.operators import operator >=>  # NOQA (re-exported)
 from prelude.base.types import Just, Left, Maybe, Nothing, nothing
 from prelude.Control.Monad.Catch import throwM
 from prelude.Data.XML.Types import Name
-from prelude.Text.XML import Attributes, Document, Element, Node, NodeContent, NodeElement
+from prelude.Text.XML import (
+    Attributes,
+    Document,
+    Element,
+    Node,
+    NodeContent,
+    NodeElement,
+)
 
 operator &|
 operator &/
@@ -40,7 +47,13 @@ class Cursor:
     -- its node is a field; see also parent and child
     """
 
-    def __init__(self, node: Node, siblings: T.List[Cursor], index: int, parent: Maybe[Cursor]) -> None:
+    def __init__(
+        self,
+        node: Node,
+        siblings: T.List[Cursor],
+        index: int,
+        parent: Maybe[Cursor],
+    ) -> None:
         self.node = node  # NOQA (its fields)
         self._siblings = siblings  # NOQA
         self._index = index  # NOQA
@@ -64,7 +77,9 @@ class Cursor:
 type Axis = Cursor -> T.List[Cursor]
 
 
-def _nodes_in(node: Node) -> Node[] = node.element.elementNodes if node `isinstance` NodeElement else []
+def _nodes_in(node: Node) -> Node[] = (
+    node.element.elementNodes if node `isinstance` NodeElement else []
+)
 
 
 def fromNode(node: Node) -> Cursor =
@@ -133,7 +148,12 @@ def ancestor(cursor: Cursor) -> T.List[Cursor] =
     ancestor :: Axis
     -- the closest first
     """
-    list(unfold(at => (at._parent.x, at._parent.x) if at._parent `isinstance` Just else None, cursor))
+    list(
+        unfold(
+            at => (at._parent.x, at._parent.x) if at._parent `isinstance` Just else None,
+            cursor,
+        )
+    )
 
 
 def descendant(cursor: Cursor) -> T.List[Cursor] =
@@ -151,7 +171,9 @@ def _all_in(cursors: T.List[Cursor]) -> T.List[Cursor] =
             (waiting[0], _push(child(waiting[0]), waiting[1])) if waiting else None
 
 
-def _push(cursors: T.List[Cursor], rest: T.Any) -> T.Any = reduce((linked, x) => (x, linked), reversed(cursors), rest)
+def _push(cursors: T.List[Cursor], rest: T.Any) -> T.Any = reduce(
+    (linked, x) => (x, linked), reversed(cursors), rest
+)
 
 
 def preceding(cursor: Cursor) -> T.List[Cursor] =
@@ -159,7 +181,11 @@ def preceding(cursor: Cursor) -> T.List[Cursor] =
     preceding :: Axis
     -- everything that ends before this, the last first
     """
-    [found for at in orSelf(ancestor)(cursor) for found in reversed(_all_in(precedingSibling(at)))]
+    [
+        found
+        for at in orSelf(ancestor)(cursor)
+        for found in reversed(_all_in(precedingSibling(at)))
+    ]
 
 
 def following(cursor: Cursor) -> T.List[Cursor] =
@@ -250,7 +276,11 @@ def content(cursor: Cursor) -> T.List[str] =
 
 
 def _attributes(cursor: Cursor) -> Attributes =
-    cursor.node.element.elementAttributes if cursor.node `isinstance` NodeElement else Attributes()
+    (
+        cursor.node.element.elementAttributes
+        if cursor.node `isinstance` NodeElement
+        else Attributes()
+    )
 
 
 def attribute(name: Name | str) -> Cursor -> T.List[str] =
@@ -265,7 +295,9 @@ def laxAttribute(name: str) -> Cursor -> T.List[str] =
     laxAttribute :: Text -> Cursor -> [Text]
     """
     cursor => [
-        value for key, value in _attributes(cursor).items() if key.nameLocalName.casefold() == name.casefold()
+        value
+        for key, value in _attributes(cursor).items()
+        if key.nameLocalName.casefold() == name.casefold()
     ]
 
 
@@ -333,8 +365,14 @@ def (axis: Axis) &.// (func: Cursor -> T.Any$[]) -> (Cursor -> T.List[T.Any]) =
     _through(axis, orSelf(descendant), func)
 
 
-def _through(axis: Axis, places: Axis, func: Cursor -> T.Any$[]) -> (Cursor -> T.List[T.Any]) =
-    cursor => [x for found in axis(cursor) for place in places(found) for x in func(place)]
+def _through(
+    axis: Axis,
+    places: Axis,
+    func: Cursor -> T.Any$[],
+) -> (Cursor -> T.List[T.Any]) =
+    cursor => [
+        x for found in axis(cursor) for place in places(found) for x in func(place)
+    ]
 
 
 def (cursor: Cursor) $| (func: Cursor -> T.Any) -> T.Any =

@@ -29,7 +29,9 @@ data Node[A](rootLabel: A, subForest: T.List[Node[A]]) from Monadic[A]:
 
     def __toList__(self) -> A[] = flatten(self)
 
-    def __fmap__[B](self, func: A -> B) -> Node[B] = foldTree((x, ts) => Node(func(x), ts), self)
+    def __fmap__[B](self, func: A -> B) -> Node[B] = foldTree(
+        (x, ts) => Node(func(x), ts), self
+    )
 
     def __extract__(self) -> A = self.rootLabel
 
@@ -48,7 +50,11 @@ data Node[A](rootLabel: A, subForest: T.List[Node[A]]) from Monadic[A]:
         self `bind` (f => fmap(f, xs))
 
     def __traverse__(self, func: T.Any) -> T.Any =
-        liftA2(Node, func(self.rootLabel), traverse(t => t.__traverse__(func), self.subForest))
+        liftA2(
+            Node,
+            func(self.rootLabel),
+            traverse(t => t.__traverse__(func), self.subForest),
+        )
 
 
 Tree = Node
@@ -62,12 +68,16 @@ data PostOrder[A](unPostOrder: Node[A]) from Wrapper:
     """
     def __toList__(self) -> A[] = [t.rootLabel for t in postorder(self.unPostOrder)]
 
-    def __fmap__[B](self, func: A -> B) -> PostOrder[B] = PostOrder(self.unPostOrder.__fmap__(func))
+    def __fmap__[B](self, func: A -> B) -> PostOrder[B] = PostOrder(
+        self.unPostOrder.__fmap__(func)
+    )
 
     def __traverse__(self, func: T.Any) -> T.Any =
         fmap(
             PostOrder,
-            foldTree((x, ts) => liftA2(flip(Node), sequenceA(ts), func(x)), self.unPostOrder),
+            foldTree(
+                (x, ts) => liftA2(flip(Node), sequenceA(ts), func(x)), self.unPostOrder
+            ),
         )
 
 

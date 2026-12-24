@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x55f2196d
+# __coconut_hash__ = 0x330716a4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Vector/Algorithms/Common.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -180,141 +180,152 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortBy)  #50 (line in Coconut s
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #57 (line in Coconut source)
 
 @_coconut_tco  #57 (line in Coconut source)
-def sortByBounds(cmp: Comparison[_coconut_typevar_A_3], mv: MVector[_coconut_typevar_A_3], low: int, high: int) -> IO[Unit]:  #57 (line in Coconut source)
+def sortByBounds(  #57 (line in Coconut source)
+    cmp: Comparison[_coconut_typevar_A_3],  #58 (line in Coconut source)
+    mv: MVector[_coconut_typevar_A_3],  #59 (line in Coconut source)
+    low: int,  #60 (line in Coconut source)
+    high: int  #61 (line in Coconut source)
+    ) -> IO[Unit]:  #62 (line in Coconut source)
     """
     sortByBounds :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> m ()
     -- sorts the elements from low up to high
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (() if (__coconut_none_coalesce_0__ := _rearrange("sortByBounds", _coconut_partial(_sort, cmp), mv, (low, high))) is None else __coconut_none_coalesce_0__))  #62 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (() if (__coconut_none_coalesce_0__ := _rearrange("sortByBounds", _coconut_partial(_sort, cmp), mv, (low, high))) is None else __coconut_none_coalesce_0__))  #67 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortByBounds)  #57 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #65 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #70 (line in Coconut source)
 
-@_coconut_tco  #65 (line in Coconut source)
-def sortUniq(mv: MVector[_coconut_typevar_A_4]) -> IO[MVector[_coconut_typevar_A_4]]:  #65 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def sortUniq(mv: MVector[_coconut_typevar_A_4]) -> IO[MVector[_coconut_typevar_A_4]]:  #70 (line in Coconut source)
     """
     sortUniq :: (PrimMonad m, MVector v e, Ord e) => v (PrimState m) e -> m (v (PrimState m) e)
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(sortUniqBy)(_natural, mv)  #69 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return _coconut_tail_call_of(sortUniqBy)(_natural, mv)  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortUniq)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortUniq)  #70 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #77 (line in Coconut source)
 
-@_coconut_tco  #72 (line in Coconut source)
-def sortUniqBy(cmp: Comparison[_coconut_typevar_A_5], mv: MVector[_coconut_typevar_A_5]) -> IO[MVector[_coconut_typevar_A_5]]:  #72 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def sortUniqBy(cmp: Comparison[_coconut_typevar_A_5], mv: MVector[_coconut_typevar_A_5]) -> IO[MVector[_coconut_typevar_A_5]]:  #77 (line in Coconut source)
     """
     sortUniqBy :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> m (v (PrimState m) e)
     -- sorts, and results in the part of the vector with one of each element
-    """  #76 (line in Coconut source)
-    return _coconut_tail_call_of(sortBy(cmp, mv).__bind__)(lambda _: uniqueMutableBy(cmp, mv))  #77 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return _coconut_tail_call_of(sortBy(cmp, mv).__bind__)(lambda _: uniqueMutableBy(cmp, mv))  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortUniqBy)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortUniqBy)  #77 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #80 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #85 (line in Coconut source)
 
-def _uniques(cmp: Comparison[_coconut_typevar_A_6], xs: T.List[_coconut_typevar_A_6]) -> T.List[_coconut_typevar_A_6]:  #80 (line in Coconut source)
-    return xs[:1] + [y for x, y in zip(xs, xs[1:]) if cmp(x, y) != EQ()]  #81 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_uniques)  #80 (line in Coconut source)
+def _uniques(cmp: Comparison[_coconut_typevar_A_6], xs: T.List[_coconut_typevar_A_6]) -> T.List[_coconut_typevar_A_6]:  #85 (line in Coconut source)
+    return xs[:1] + [y for x, y in zip(xs, xs[1:]) if cmp(x, y) != EQ()]  #86 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_uniques)  #85 (line in Coconut source)
 
-@_coconut_tco  #84 (line in Coconut source)
-def uniqueMutableBy(cmp: Comparison[_coconut_typevar_A_7], mv: MVector[_coconut_typevar_A_7]) -> IO[MVector[_coconut_typevar_A_7]]:  #84 (line in Coconut source)
+
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #89 (line in Coconut source)
+
+@_coconut_tco  #89 (line in Coconut source)
+def uniqueMutableBy(cmp: Comparison[_coconut_typevar_A_7], mv: MVector[_coconut_typevar_A_7]) -> IO[MVector[_coconut_typevar_A_7]]:  #89 (line in Coconut source)
     """
     uniqueMutableBy :: (PrimMonad m, MVector v a) => Comparison a -> v (PrimState m) a -> m (v (PrimState m) a)
     -- moves the elements that aren't the same as the ones before them to the
     --  front, and results in those
-    """  #89 (line in Coconut source)
+    """  #94 (line in Coconut source)
 
-    @_coconut_tco  #91 (line in Coconut source)
-    def run() -> MVector[_coconut_typevar_A_7]:  #91 (line in Coconut source)
-        uniques = _uniques(cmp, _elems(mv))  #92 (line in Coconut source)
-        _rearrange("uniqueMutableBy", const(uniques), mv, (0, len(uniques)))  #93 (line in Coconut source)
-        return _coconut_tail_call_of(_slice)(0, len(uniques), mv)  #94 (line in Coconut source)
+    @_coconut_tco  #96 (line in Coconut source)
+    def run() -> MVector[_coconut_typevar_A_7]:  #96 (line in Coconut source)
+        uniques = _uniques(cmp, _elems(mv))  #97 (line in Coconut source)
+        _rearrange("uniqueMutableBy", const(uniques), mv, (0, len(uniques)))  #98 (line in Coconut source)
+        return _coconut_tail_call_of(_slice)(0, len(uniques), mv)  #99 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"MVector": lambda: MVector, "_coconut_typevar_A_7": lambda: _coconut_typevar_A_7})  #91 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(IO)(run)  #96 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"MVector": lambda: MVector, "_coconut_typevar_A_7": lambda: _coconut_typevar_A_7})  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(uniqueMutableBy)  #84 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(run)  #101 (line in Coconut source)
 
 
-@_coconut_tco  #99 (line in Coconut source)
-def select(mv: MVector[T.Any], k: int) -> IO[Unit]:  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(uniqueMutableBy)  #89 (line in Coconut source)
+
+
+@_coconut_tco  #104 (line in Coconut source)
+def select(mv: MVector[T.Any], k: int) -> IO[Unit]:  #104 (line in Coconut source)
     """
     select :: (PrimMonad m, MVector v e, Ord e) => v (PrimState m) e -> Int -> m ()
     -- moves the k least elements to the front, in no particular order
-    """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(selectBy)(_natural, mv, k)  #104 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_tail_call_of(selectBy)(_natural, mv, k)  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(select)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(select)  #104 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #107 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #112 (line in Coconut source)
 
-@_coconut_tco  #107 (line in Coconut source)
-def selectBy(cmp: Comparison[_coconut_typevar_A_8], mv: MVector[_coconut_typevar_A_8], k: int) -> IO[Unit]:  #107 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def selectBy(cmp: Comparison[_coconut_typevar_A_8], mv: MVector[_coconut_typevar_A_8], k: int) -> IO[Unit]:  #112 (line in Coconut source)
     """
     selectBy :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> m ()
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(selectByBounds)(cmp, mv, k, 0, len(mv))  #111 (line in Coconut source)
+    """  #115 (line in Coconut source)
+    return _coconut_tail_call_of(selectByBounds)(cmp, mv, k, 0, len(mv))  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(selectBy)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(selectBy)  #112 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #114 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #119 (line in Coconut source)
 
-@_coconut_tco  #114 (line in Coconut source)
-def selectByBounds(cmp: Comparison[_coconut_typevar_A_9], mv: MVector[_coconut_typevar_A_9], k: int, low: int, high: int) -> IO[Unit]:  #114 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
+def selectByBounds(  #119 (line in Coconut source)
+    cmp: Comparison[_coconut_typevar_A_9],  #120 (line in Coconut source)
+    mv: MVector[_coconut_typevar_A_9],  #121 (line in Coconut source)
+    k: int,  #122 (line in Coconut source)
+    low: int,  #123 (line in Coconut source)
+    high: int  #124 (line in Coconut source)
+    ) -> IO[Unit]:  #125 (line in Coconut source)
     """
     selectByBounds :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
     -- moves the k least elements from low up to high to low and on
-    """  #118 (line in Coconut source)
-    if k > 0:  #119 (line in Coconut source)
-        return _coconut_tail_call_of(sortByBounds)(cmp, mv, low, high)  #119 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: ())  #119 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    if k > 0:  #130 (line in Coconut source)
+        return _coconut_tail_call_of(sortByBounds)(cmp, mv, low, high)  #130 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: ())  #130 (line in Coconut source)
 
 
 #: partialSort :: (PrimMonad m, MVector v e, Ord e) => v (PrimState m) e -> Int -> m ()
 #: (moves the k least elements to the front, sorted)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(selectByBounds)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(selectByBounds)  #119 (line in Coconut source)
 
 
-partialSort = select  #124 (line in Coconut source)
+partialSort = select  #135 (line in Coconut source)
 
 #: partialSortBy :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> m ()
-partialSortBy = selectBy  #127 (line in Coconut source)
+partialSortBy = selectBy  #138 (line in Coconut source)
 
 #: partialSortByBounds :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
-partialSortByBounds = selectByBounds  #130 (line in Coconut source)
+partialSortByBounds = selectByBounds  #141 (line in Coconut source)
 
 
-__all__ = [  #133 (line in Coconut source)
-    "sort",  #134 (line in Coconut source)
-    "sortBy",  #135 (line in Coconut source)
-    "sortByBounds",  #136 (line in Coconut source)
-    "sortUniq",  #137 (line in Coconut source)
-    "sortUniqBy",  #138 (line in Coconut source)
-    "uniqueMutableBy",  #139 (line in Coconut source)
-    "select",  #140 (line in Coconut source)
-    "selectBy",  #141 (line in Coconut source)
-    "selectByBounds",  #142 (line in Coconut source)
-    "partialSort",  #143 (line in Coconut source)
-    "partialSortBy",  #144 (line in Coconut source)
-    "partialSortByBounds",  #145 (line in Coconut source)
-    "Comparison"]  #146 (line in Coconut source)
+__all__ = [  #144 (line in Coconut source)
+    "sort",  #145 (line in Coconut source)
+    "sortBy",  #146 (line in Coconut source)
+    "sortByBounds",  #147 (line in Coconut source)
+    "sortUniq",  #148 (line in Coconut source)
+    "sortUniqBy",  #149 (line in Coconut source)
+    "uniqueMutableBy",  #150 (line in Coconut source)
+    "select",  #151 (line in Coconut source)
+    "selectBy",  #152 (line in Coconut source)
+    "selectByBounds",  #153 (line in Coconut source)
+    "partialSort",  #154 (line in Coconut source)
+    "partialSortBy",  #155 (line in Coconut source)
+    "partialSortByBounds",  #156 (line in Coconut source)
+    "Comparison"]  #157 (line in Coconut source)

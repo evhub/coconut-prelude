@@ -29,7 +29,19 @@ from prelude.Dhall.Import import loadRelativeTo
 from prelude.Dhall.Parser import exprFromText
 from prelude.Dhall.Pretty import \pretty, temporalToText
 from prelude.Dhall.Syntax import (
-    App, BoolLit, Builtin, Const, DoubleLit, Expr, Field, IntegerLit, Lam, ListLit, NaturalLit, overSubExpressions, Pi,
+    App,
+    BoolLit,
+    Builtin,
+    Const,
+    DoubleLit,
+    Expr,
+    Field,
+    IntegerLit,
+    Lam,
+    ListLit,
+    NaturalLit,
+    overSubExpressions,
+    Pi,
     Record, RecordLit, Some, TextLit, Union, Var,
 )
 import prelude.Dhall.Syntax as D
@@ -73,11 +85,17 @@ def jsonFields(numbers: T.Mapping[str, Expr]) -> Record =
 
 
 #: The types that arbitrary JSON has had, each a function of the type JSON and of what makes it.
-JSON_FIELDS: Record[] = [jsonFields({"double": D.Double, "integer": D.Integer}), jsonFields({"number": D.Double})]
+JSON_FIELDS: Record[] = [
+    jsonFields({"double": D.Double, "integer": D.Integer}),
+    jsonFields({"number": D.Double}),
+]
 
 
 def _json_types() -> Expr[] =
-    [T.cast(Lam, alphaNormalize(Lam("JSON", Const("Type"), fields))).body for fields in JSON_FIELDS]
+    [
+        T.cast(Lam, alphaNormalize(Lam("JSON", Const("Type"), fields))).body
+        for fields in JSON_FIELDS
+    ]
 
 
 case def _arbitrary:
@@ -95,7 +113,11 @@ case def _arbitrary:
         Object(frozendict(values)) if len(values) == len(items) else None where:
             entries = map(_key_value$("mapKey", "mapValue"), items)
             values = {
-                entry[0]: x for entry in entries if entry is not None for x in [_arbitrary(entry[1])] if x is not None
+                entry[0]: x
+                for entry in entries
+                if entry is not None
+                for x in [_arbitrary(entry[1])]
+                if x is not None
             }
     case(_) = None
 
@@ -119,10 +141,16 @@ case def _json:
     case(ListLit(_, items)) = _each(items).__fmap__(xs => Array(tuple(xs)))
     case(Some(x)) = _json(x)
     case(App(Builtin("None"), _)) = Right(Null())
-    case(Builtin("None") as e) = Left(CompileError(e, "None needs the type of the value that isn't there"))
-    case(RecordLit(_) as e if temporalToText(e) is not None) = Right(String(T.cast(str, temporalToText(e))))
+    case(Builtin("None") as e) = Left(
+        CompileError(e, "None needs the type of the value that isn't there")
+    )
+    case(
+        RecordLit(_) as e if temporalToText(e) is not None
+    ) = Right(String(T.cast(str, temporalToText(e))))
     case(RecordLit(fields) as e) = (
-        _nested(e, fields) if fields.keys() == {"field", "nesting", "contents"} else _object(fields)
+        _nested(e, fields)
+        if fields.keys() == {"field", "nesting", "contents"}
+        else _object(fields)
     )
     case(App(Field(Union(_), _), x)) = _json(x)
     case(Field(Union(_), name)) = Right(String(name))
@@ -157,7 +185,10 @@ def _nested(e: Expr, fields: T.Mapping[str, Expr]) -> Either[CompileError, Value
         case (TextLit((), field), way) if name is not None and _is_inline(way):
             if contents is not None and not contents `isinstance` RecordLit:
                 return Left(
-                    CompileError(e, f"❰{\pretty(contents)}❱, which is the contents of an inline union, isn't a record")
+                    CompileError(
+                        e,
+                        f"❰{\pretty(contents)}❱, which is the contents of an inline union, isn't a record",
+                    )
                 )
             others = contents.fields if contents is not None else {}
             return _object(dict(sorted({**others, field: TextLit((), name)}.items())))
@@ -174,12 +205,18 @@ case def _alternative:
 
 
 def _is_nesting(ways: T.Mapping[str, Expr?]) -> bool =
-    ways.keys() == {"Inline", "Nested"} and ways["Nested"] == D.Text and ways["Inline"] in (None, Record({}))
+    (
+        ways.keys() == {"Inline", "Nested"}
+        and ways["Nested"] == D.Text
+        and ways["Inline"] in (None, Record({}))
+    )
 
 
 case def _is_inline:
     type(way: Expr) -> bool
-    case(Field(Union(ways), "Inline") or App(Field(Union(ways), "Inline"), RecordLit(_))) = _is_nesting(ways)
+    case(
+        Field(Union(ways), "Inline") or App(Field(Union(ways), "Inline"), RecordLit(_)),
+    ) = _is_nesting(ways)
     case(_) = False
 
 
@@ -212,8 +249,17 @@ case def omitEmpty:
     case(x) = x
 
 
-def _present(func: Value -> Value, fields: T.Mapping[str, Value]) -> T.Mapping[str, Value] =
-    frozendict({name: y for name, y in ((name, func(x)) for name, x in fields.items()) if y != Null()})
+def _present(
+    func: Value -> Value,
+    fields: T.Mapping[str, Value],
+) -> T.Mapping[str, Value] =
+    frozendict(
+        {
+            name: y
+            for name, y in ((name, func(x)) for name, x in fields.items())
+            if y != Null()
+        }
+    )
 
 
 # Maps:
@@ -246,9 +292,17 @@ case def _with_maps:
     type(key: str, value: str, e: Expr) -> Expr
     case(_, _, Lam(_, _, _) as e) = e
     case(
-        key, value, ListLit(App(Builtin("List"), Record(fields)), ()) if fields.keys() == {key, value}
+        key,
+        value,
+        ListLit(App(Builtin("List"), Record(fields)), ())
+        if fields.keys() == {key, value}
     ) = RecordLit({})
-    case(key, value, ListLit(_, items) if items and all(_key_value(key, value, x) is not None for x in items)) =
+    case(
+        key,
+        value,
+        ListLit(_, items)
+        if items and all(_key_value(key, value, x) is not None for x in items)
+    ) =
         RecordLit({name: _with_maps(key, value, x) for name, x in map(_key_value$(key, value), items)})  # type: ignore
     case(key, value, e) = overSubExpressions(_with_maps$(key, value), e)
 
@@ -318,11 +372,24 @@ def codeToValue(
     IO(() => _value(code, conversion, mode, path))
 
 
-def _value(code: str, conversion: Conversion, mode: SpecialDoubleMode, path: str?) -> Value:
+def _value(
+    code: str,
+    conversion: Conversion,
+    mode: SpecialDoubleMode,
+    path: str?,
+) -> Value:
     parsed = throws(exprFromText(path ?? "(input)", code))
     resolved = unIO(loadRelativeTo(_os.path.dirname(path or "") or ".", parsed))
     throws(typeOf(resolved))
-    return throws(dhallToJSON(throws(handleSpecialDoubles(mode, convertToHomogeneousMaps(conversion, resolved)))))
+    return throws(
+        dhallToJSON(
+            throws(
+                handleSpecialDoubles(
+                    mode, convertToHomogeneousMaps(conversion, resolved)
+                )
+            )
+        )
+    )
 
 
 __all__ = [

@@ -7,12 +7,35 @@ from prelude.base.classes import pure, bind, seqM, mempty, empty, alt, liftIO, \
 from prelude.base.do_notation import do
 from prelude.base.foldable import mapM_
 from prelude.base.io import IO, unIO, putStrLn
-from prelude.Control.Monad.Accum import add, look, looks, accum, runAccum, runAccumT, evalAccumT, execAccum, execAccumT
-from prelude.Control.Monad.Trans.Accum import AccumT, accumToStateT, readerToAccumT, writerToAccumT, mapAccumT
+from prelude.Control.Monad.Accum import (
+    add,
+    look,
+    looks,
+    accum,
+    runAccum,
+    runAccumT,
+    evalAccumT,
+    execAccum,
+    execAccumT,
+)
+from prelude.Control.Monad.Trans.Accum import (
+    AccumT,
+    accumToStateT,
+    readerToAccumT,
+    writerToAccumT,
+    mapAccumT,
+)
 from prelude.Control.Monad.Trans.Cont import evalContT
 from prelude.Control.Monad.Trans.Maybe import runMaybeT, MaybeT
 from prelude.Control.Monad.Trans.Reader import asks
-from prelude.Control.Monad.Trans.Select import SelectT, select, runSelect, runSelectT, selectToContT, mapSelectT
+from prelude.Control.Monad.Trans.Select import (
+    SelectT,
+    select,
+    runSelect,
+    runSelectT,
+    selectToContT,
+    mapSelectT,
+)
 from prelude.Control.Monad.Trans.State import runStateT
 from prelude.Control.Monad.Trans.Writer import tell
 from prelude.Data.Monoid import Sum
@@ -44,10 +67,18 @@ def test_accum() -> None:
 
 def test_accum_conversions() -> None:
     assert runStateT(accumToStateT(add([2]) `seqM` look), [1]).val == ([1, 2], [1, 2])
-    assert runAccum(readerToAccumT(asks(len)) `bind` (n => writerToAccumT(tell([n]))), [0, 0]) == ((), [2])
+    assert (
+        runAccum(
+            readerToAccumT(asks(len)) `bind` (n => writerToAccumT(tell([n]))), [0, 0]
+        )
+        == ((), [2])
+    )
     assert evalAccumT(mapAccumT(ident, add([1]) `seqM` look), [0]) == pure([0, 1])
     # lifted through another transformer
-    assert runAccum(runMaybeT(add([1]) `seqM` MaybeT(pure(nothing)) `seqM` add([2])), []) == (nothing, [1])
+    assert (
+        runAccum(runMaybeT(add([1]) `seqM` MaybeT(pure(nothing)) `seqM` add([2])), [])
+        == (nothing, [1])
+    )
 
 
 def test_accum_stack_safety() -> None:
@@ -55,7 +86,9 @@ def test_accum_stack_safety() -> None:
     assert execAccum(mapM_(_ => add(Sum(1)), range(n)), Sum(0)) == Sum(n)
 
 
-def minimize[A](options: A[]) -> SelectT[T.Any, T.Any, A] = select(score => min(options, key=score))
+def minimize[A](options: A[]) -> SelectT[T.Any, T.Any, A] = select(
+    score => min(options, key=score)
+)
 
 
 @do
@@ -97,4 +130,6 @@ def test_selectT_effects(capsys: T.Any) -> None:
     assert runSelectT(lift(Just(1)), pure) == Just(1)
     assert unIO(evalContT(selectToContT(minimize([3, 1, 2])))) == 1
     assert unIO(runSelectT(mapSelectT(ident, minimize([3, 1])), pure)) == 1
-    assert "expected no effects" in str(raised(() => runSelect(liftIO(IO(() => 3)), ident)))
+    assert "expected no effects" in str(
+        raised(() => runSelect(liftIO(IO(() => 3)), ident))
+    )

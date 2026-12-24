@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x631bdcfd
+# __coconut_hash__ = 0xf236da87
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Lens/Iso.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -289,156 +289,158 @@ def anon(default: T.Any, is_default: _coconut.typing.Callable[[T.Any], bool]) ->
     anon :: a -> (a -> Bool) -> Iso' (Maybe a) a
     -- a Maybe as a value, where Nothing is a default value
     """  #139 (line in Coconut source)
-    return _coconut_tail_call_of(iso)(lambda m: m.x if (isinstance)(m, Just) else default, lambda x: nothing if is_default(x) else Just(x))  #140 (line in Coconut source)
+    return _coconut_tail_call_of(iso)(  #140 (line in Coconut source)
+        lambda m: m.x if (isinstance)(m, Just) else default,  #141 (line in Coconut source)
+        lambda x: nothing if is_default(x) else Just(x))  #142 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(anon)  #135 (line in Coconut source)
 
 
-@_coconut_tco  #143 (line in Coconut source)
-def non(default: T.Any) -> Iso:  #143 (line in Coconut source)
+@_coconut_tco  #146 (line in Coconut source)
+def non(default: T.Any) -> Iso:  #146 (line in Coconut source)
     """
     non :: Eq a => a -> Iso' (Maybe a) a
     -- {"a": 1} |> at("b") .. non(0) +~ 1 == {"a": 1, "b": 1}, and a value set
     --  to the default is removed
-    """  #148 (line in Coconut source)
-    return _coconut_tail_call_of(anon)(default, (_coconut_complex_partial(_coconut.operator.eq, {1: default}, 2, ())))  #149 (line in Coconut source)
+    """  #151 (line in Coconut source)
+    return _coconut_tail_call_of(anon)(default, (_coconut_complex_partial(_coconut.operator.eq, {1: default}, 2, ())))  #152 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(non)  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(non)  #146 (line in Coconut source)
 
 
-@_coconut_tco  #152 (line in Coconut source)
-def non_(p: T.Any) -> Iso:  #152 (line in Coconut source)
+@_coconut_tco  #155 (line in Coconut source)
+def non_(p: T.Any) -> Iso:  #155 (line in Coconut source)
     """
     non' :: APrism' a () -> Iso' (Maybe a) a
-    """  #155 (line in Coconut source)
-    return _coconut_tail_call_of(anon)(review(p, ()), _coconut_partial(has, p))  #156 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    return _coconut_tail_call_of(anon)(review(p, ()), _coconut_partial(has, p))  #159 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(non_)  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(non_)  #155 (line in Coconut source)
 
 
-@_coconut_tco  #159 (line in Coconut source)
-def enum(tp: T.Any) -> Iso:  #159 (line in Coconut source)
+@_coconut_tco  #162 (line in Coconut source)
+def enum(tp: T.Any) -> Iso:  #162 (line in Coconut source)
     """
     enum :: Enum a => Iso' Int a
     -- takes the type, which Haskell infers
-    """  #163 (line in Coconut source)
-    return _coconut_tail_call_of(iso)(_coconut_complex_partial(toEnum, {1: tp}, 2, ()), fromEnum)  #164 (line in Coconut source)
+    """  #166 (line in Coconut source)
+    return _coconut_tail_call_of(iso)(_coconut_complex_partial(toEnum, {1: tp}, 2, ()), fromEnum)  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(enum)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(enum)  #162 (line in Coconut source)
 
 
-@_coconut_tco  #167 (line in Coconut source)
-def involuted(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Iso:  #167 (line in Coconut source)
+@_coconut_tco  #170 (line in Coconut source)
+def involuted(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Iso:  #170 (line in Coconut source)
     """
     involuted :: (a -> a) -> Iso' a a
     -- a function that undoes itself
-    """  #171 (line in Coconut source)
-    return _coconut_tail_call_of(iso)(func, func)  #172 (line in Coconut source)
+    """  #174 (line in Coconut source)
+    return _coconut_tail_call_of(iso)(func, func)  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(involuted)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(involuted)  #170 (line in Coconut source)
 
 
-@_coconut_tco  #175 (line in Coconut source)
-def coerced(there: T.Any, back: T.Any) -> Iso:  #175 (line in Coconut source)
+@_coconut_tco  #178 (line in Coconut source)
+def coerced(there: T.Any, back: T.Any) -> Iso:  #178 (line in Coconut source)
     """
     coerced :: (Coercible s a, Coercible t b) => Iso s t a b
     -- coerces to the type there and back to the type back
-    """  #179 (line in Coconut source)
-    return _coconut_tail_call_of(iso)(_coconut_partial(coerce, there), _coconut_partial(coerce, back))  #180 (line in Coconut source)
+    """  #182 (line in Coconut source)
+    return _coconut_tail_call_of(iso)(_coconut_partial(coerce, there), _coconut_partial(coerce, back))  #183 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(coerced)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(coerced)  #178 (line in Coconut source)
 
 
-@_coconut_tco  #183 (line in Coconut source)
-def _swapped(p: T.Any) -> T.Any:  #183 (line in Coconut source)
-    if (isinstance)(p, (Left, Right)):  #184 (line in Coconut source)
-        return _coconut_tail_call_of(either)(Right, Left, p)  #184 (line in Coconut source)
-    return _coconut_tail_call_of(swap)(p)  #184 (line in Coconut source)
+@_coconut_tco  #186 (line in Coconut source)
+def _swapped(p: T.Any) -> T.Any:  #186 (line in Coconut source)
+    if (isinstance)(p, (Left, Right)):  #187 (line in Coconut source)
+        return _coconut_tail_call_of(either)(Right, Left, p)  #187 (line in Coconut source)
+    return _coconut_tail_call_of(swap)(p)  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_swapped)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_swapped)  #186 (line in Coconut source)
 
 
-@_coconut_tco  #187 (line in Coconut source)
-def reversing(xs: T.Any) -> T.Any:  #187 (line in Coconut source)
+@_coconut_tco  #190 (line in Coconut source)
+def reversing(xs: T.Any) -> T.Any:  #190 (line in Coconut source)
     """
     reversing :: Reversing t => t -> t
-    """  #190 (line in Coconut source)
-    return _coconut_tail_call_of(rebuild)(xs, list(toList(xs))[::-1])  #191 (line in Coconut source)
+    """  #193 (line in Coconut source)
+    return _coconut_tail_call_of(rebuild)(xs, list(toList(xs))[::-1])  #194 (line in Coconut source)
 
 
 #: curried :: Iso ((a, b) -> c) ((d, e) -> f) (a -> b -> c) (d -> e -> f)
 #: -- a function of a pair, as a function of two arguments
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reversing)  #187 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reversing)  #190 (line in Coconut source)
 
 
-curried: Iso = iso(curry, uncurry)  #196 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #196 (line in Coconut source)
-
-#: uncurried :: Iso (a -> b -> c) (d -> e -> f) ((a, b) -> c) ((d, e) -> f)
-uncurried: Iso = iso(uncurry, curry)  #199 (line in Coconut source)
+curried: Iso = iso(curry, uncurry)  #199 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #199 (line in Coconut source)
 
-#: flipped :: Iso (a -> b -> c) (a' -> b' -> c') (b -> a -> c) (b' -> a' -> c')
-flipped: Iso = involuted(lambda func: lambda x, y: func(y, x))  #202 (line in Coconut source)
+#: uncurried :: Iso (a -> b -> c) (d -> e -> f) ((a, b) -> c) ((d, e) -> f)
+uncurried: Iso = iso(uncurry, curry)  #202 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #202 (line in Coconut source)
+
+#: flipped :: Iso (a -> b -> c) (a' -> b' -> c') (b -> a -> c) (b' -> a' -> c')
+flipped: Iso = involuted(lambda func: lambda x, y: func(y, x))  #205 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #205 (line in Coconut source)
 
 #: swapped :: Swap p => Iso (p a b) (p c d) (p b a) (p d c)
 #: -- the two halves of a pair or an Either
-swapped: Iso = involuted(_swapped)  #206 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #206 (line in Coconut source)
-
-#: reversed_ :: Reversing a => Iso' a a
-reversed_: Iso = involuted(reversing)  #209 (line in Coconut source)
+swapped: Iso = involuted(_swapped)  #209 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #209 (line in Coconut source)
 
-#: simple :: Equality' a a
-simple: Iso = ident  #212 (line in Coconut source)
+#: reversed_ :: Reversing a => Iso' a a
+reversed_: Iso = involuted(reversing)  #212 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #212 (line in Coconut source)
 
-# (evaluation is strict, so there's no difference between a lazy and a strict Text)
-strict: Iso = ident  #215 (line in Coconut source)
+#: simple :: Equality' a a
+simple: Iso = ident  #215 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #215 (line in Coconut source)
-lazy: Iso = ident  #216 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #216 (line in Coconut source)
 
-cloneIso = ident  #218 (line in Coconut source)
+# (evaluation is strict, so there's no difference between a lazy and a strict Text)
+strict: Iso = ident  #218 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #218 (line in Coconut source)
+lazy: Iso = ident  #219 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #219 (line in Coconut source)
+
+cloneIso = ident  #221 (line in Coconut source)
 
 
-__all__ = [  #221 (line in Coconut source)
-    "iso",  #222 (line in Coconut source)
-    "withIso",  #223 (line in Coconut source)
-    "from_",  #224 (line in Coconut source)
-    "under",  #225 (line in Coconut source)
-    "au",  #226 (line in Coconut source)
-    "auf",  #227 (line in Coconut source)
-    "mapping",  #228 (line in Coconut source)
-    "contramapping",  #229 (line in Coconut source)
-    "dimapping",  #230 (line in Coconut source)
-    "lmapping",  #231 (line in Coconut source)
-    "rmapping",  #232 (line in Coconut source)
-    "bimapping",  #233 (line in Coconut source)
-    "firsting",  #234 (line in Coconut source)
-    "seconding",  #235 (line in Coconut source)
-    "anon",  #236 (line in Coconut source)
-    "non",  #237 (line in Coconut source)
-    "non_",  #238 (line in Coconut source)
-    "enum",  #239 (line in Coconut source)
-    "involuted",  #240 (line in Coconut source)
-    "coerced",  #241 (line in Coconut source)
-    "reversing",  #242 (line in Coconut source)
-    "curried",  #243 (line in Coconut source)
-    "uncurried",  #244 (line in Coconut source)
-    "flipped",  #245 (line in Coconut source)
-    "swapped",  #246 (line in Coconut source)
-    "reversed_",  #247 (line in Coconut source)
-    "simple",  #248 (line in Coconut source)
-    "strict",  #249 (line in Coconut source)
-    "lazy",  #250 (line in Coconut source)
-    "cloneIso"]  #251 (line in Coconut source)
+__all__ = [  #224 (line in Coconut source)
+    "iso",  #225 (line in Coconut source)
+    "withIso",  #226 (line in Coconut source)
+    "from_",  #227 (line in Coconut source)
+    "under",  #228 (line in Coconut source)
+    "au",  #229 (line in Coconut source)
+    "auf",  #230 (line in Coconut source)
+    "mapping",  #231 (line in Coconut source)
+    "contramapping",  #232 (line in Coconut source)
+    "dimapping",  #233 (line in Coconut source)
+    "lmapping",  #234 (line in Coconut source)
+    "rmapping",  #235 (line in Coconut source)
+    "bimapping",  #236 (line in Coconut source)
+    "firsting",  #237 (line in Coconut source)
+    "seconding",  #238 (line in Coconut source)
+    "anon",  #239 (line in Coconut source)
+    "non",  #240 (line in Coconut source)
+    "non_",  #241 (line in Coconut source)
+    "enum",  #242 (line in Coconut source)
+    "involuted",  #243 (line in Coconut source)
+    "coerced",  #244 (line in Coconut source)
+    "reversing",  #245 (line in Coconut source)
+    "curried",  #246 (line in Coconut source)
+    "uncurried",  #247 (line in Coconut source)
+    "flipped",  #248 (line in Coconut source)
+    "swapped",  #249 (line in Coconut source)
+    "reversed_",  #250 (line in Coconut source)
+    "simple",  #251 (line in Coconut source)
+    "strict",  #252 (line in Coconut source)
+    "lazy",  #253 (line in Coconut source)
+    "cloneIso"]  #254 (line in Coconut source)

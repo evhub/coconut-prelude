@@ -17,7 +17,12 @@ union SpanOp:
         | Skip Int -- a hole
         | RowEnd Int -- there's nothing in the rest of the line
     """
-    data TextSpan(textSpanAttr: Attr, textSpanOutputWidth: int, textSpanCharWidth: int, textSpanText: str)
+    data TextSpan(
+        textSpanAttr: Attr,
+        textSpanOutputWidth: int,
+        textSpanCharWidth: int,
+        textSpanText: str,
+    )
     data Skip(width: int)
     data RowEnd(width: int)
 
@@ -49,7 +54,9 @@ case def splitOpsAt:
     case(_, (RowEnd(_),) + _) = error("cannot split ops containing a row end")
     case(columns, (op,) + rest if _width(op) <= columns) = ((op, *first), last) where:
         first, last = splitOpsAt(columns - _width(op), rest)
-    case(columns, (Skip(width),) + rest) = ((Skip(columns),), (Skip(width - columns), *rest))
+    case(columns, (Skip(width),) + rest) = (
+        (Skip(columns),), (Skip(width - columns), *rest)
+    )
     case(columns, (TextSpan(attr, width, _, text),) + rest):
         before = clipText(text, 0, columns)
         after = clipText(text, columns, width - columns)

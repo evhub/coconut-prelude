@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9e682223
+# __coconut_hash__ = 0x25703945
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_pipes2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -144,182 +144,194 @@ from prelude.Pipes.Core import feedRequests  #37 (line in Coconut source)
 from prelude.Pipes.Core import _coconut_op_U3e_U2b_U3e  #37 (line in Coconut source)
 from prelude.Pipes.Core import _coconut_op_U3e_U7e_U3e  #37 (line in Coconut source)
 from prelude.Pipes.Core import _coconut_op_U2f_U3e_U2f  #37 (line in Coconut source)
-from prelude.Pipes.Lift import runStateP  #38 (line in Coconut source)
-from prelude.Pipes.Lift import evalStateP  #38 (line in Coconut source)
-from prelude.Pipes.Lift import execStateP  #38 (line in Coconut source)
-from prelude.Pipes.Lift import stateP  #38 (line in Coconut source)
-from prelude.Pipes.Lift import runReaderP  #38 (line in Coconut source)
-from prelude.Pipes.Lift import readerP  #38 (line in Coconut source)
-from prelude.Pipes.Lift import runWriterP  #38 (line in Coconut source)
-from prelude.Pipes.Lift import execWriterP  #38 (line in Coconut source)
-from prelude.Pipes.Lift import writerP  #38 (line in Coconut source)
-from prelude.Pipes.Lift import runRWSP  #38 (line in Coconut source)
-from prelude.Pipes.Lift import runMaybeP  #38 (line in Coconut source)
-from prelude.Pipes.Lift import maybeP  #38 (line in Coconut source)
-from prelude.Pipes.Lift import runExceptP  #38 (line in Coconut source)
-from prelude.Pipes.Lift import exceptP  #38 (line in Coconut source)
-from prelude.Pipes.Lift import catchError  #38 (line in Coconut source)
+from prelude.Pipes.Lift import runStateP  #46 (line in Coconut source)
+from prelude.Pipes.Lift import evalStateP  #46 (line in Coconut source)
+from prelude.Pipes.Lift import execStateP  #46 (line in Coconut source)
+from prelude.Pipes.Lift import stateP  #46 (line in Coconut source)
+from prelude.Pipes.Lift import runReaderP  #46 (line in Coconut source)
+from prelude.Pipes.Lift import readerP  #46 (line in Coconut source)
+from prelude.Pipes.Lift import runWriterP  #46 (line in Coconut source)
+from prelude.Pipes.Lift import execWriterP  #46 (line in Coconut source)
+from prelude.Pipes.Lift import writerP  #46 (line in Coconut source)
+from prelude.Pipes.Lift import runRWSP  #46 (line in Coconut source)
+from prelude.Pipes.Lift import runMaybeP  #46 (line in Coconut source)
+from prelude.Pipes.Lift import maybeP  #46 (line in Coconut source)
+from prelude.Pipes.Lift import runExceptP  #46 (line in Coconut source)
+from prelude.Pipes.Lift import exceptP  #46 (line in Coconut source)
+from prelude.Pipes.Lift import catchError  #46 (line in Coconut source)
 
 
-def collect(p: T.Any) -> T.List[T.Any]:  #57 (line in Coconut source)
-    return list(P.toList(p))  #57 (line in Coconut source)
+def collect(p: T.Any) -> T.List[T.Any]:  #65 (line in Coconut source)
+    return list(P.toList(p))  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(collect)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(collect)  #65 (line in Coconut source)
 
 
-@do  #60 (line in Coconut source)
-async def numbered() -> Pipe[T.Any, T.Any, T.Never]:  #61 (line in Coconut source)
-    x = await await_  #62 (line in Coconut source)
-    n = await lift(get)  #63 (line in Coconut source)
-    await lift(put(n + 1))  #64 (line in Coconut source)
-    await yield_((n, x))  #65 (line in Coconut source)
-    return numbered()  #66 (line in Coconut source)
+@do  #68 (line in Coconut source)
+async def numbered() -> Pipe[T.Any, T.Any, T.Never]:  #69 (line in Coconut source)
+    x = await await_  #70 (line in Coconut source)
+    n = await lift(get)  #71 (line in Coconut source)
+    await lift(put(n + 1))  #72 (line in Coconut source)
+    await yield_((n, x))  #73 (line in Coconut source)
+    return numbered()  #74 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(numbered)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(numbered)  #68 (line in Coconut source)
 
 
-def test_state() -> None:  #69 (line in Coconut source)
-    assert collect((_coconut_op_U3e_U2d_U3e)(each("abc"), evalStateP(0, numbered()))) == [(0, "a"), (1, "b"), (2, "c")]  #70 (line in Coconut source)
-    counted = runStateP(5, (_coconut_op_U3e_U2d_U3e)(each("ab"), numbered()))  #71 (line in Coconut source)
-    assert unIO(P.toListM_(counted)) == ([(5, "a"), (6, "b")], ((), 7))  #72 (line in Coconut source)
-    assert unIO(runEffect(execStateP(1, lift(modify((_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ()))))))) == 10  #73 (line in Coconut source)
+def test_state() -> None:  #77 (line in Coconut source)
+    assert collect((_coconut_op_U3e_U2d_U3e)(each("abc"), evalStateP(0, numbered()))) == [  #78 (line in Coconut source)
+        (0, "a"), (1, "b"), (2, "c")]  #79 (line in Coconut source)
+    counted = runStateP(5, (_coconut_op_U3e_U2d_U3e)(each("ab"), numbered()))  #81 (line in Coconut source)
+    assert unIO(P.toListM_(counted)) == ([(5, "a"), (6, "b")], ((), 7))  #82 (line in Coconut source)
+    assert unIO(runEffect(execStateP(1, lift(modify((_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ()))))))) == 10  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_state)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_state)  #77 (line in Coconut source)
 
 
-def test_state_is_stack_safe() -> None:  #76 (line in Coconut source)
-    assert collect((_coconut_op_U3e_U2d_U3e)((_coconut_op_U3e_U2d_U3e)(each(range(5000)), evalStateP(0, numbered())), P.map(_coconut.operator.itemgetter((0))))) == list(range(5000))  #77 (line in Coconut source)
+def test_state_is_stack_safe() -> None:  #86 (line in Coconut source)
+    assert (  #87 (line in Coconut source)
+        collect((_coconut_op_U3e_U2d_U3e)((_coconut_op_U3e_U2d_U3e)(each(range(5000)), evalStateP(0, numbered())), P.map(_coconut.operator.itemgetter((0)))))  #88 (line in Coconut source)
+        == list(range(5000)))  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_state_is_stack_safe)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_state_is_stack_safe)  #86 (line in Coconut source)
 
 
-def test_opposites() -> None:  #80 (line in Coconut source)
-    twice = stateP(lambda s: (bind)(yield_(s), (lambda _: pure(("done", s * 2)))))  #81 (line in Coconut source)
-    assert unIO(P.toListM_(runStateP(4, twice))) == ([4,], ("done", 8))  #82 (line in Coconut source)
-    assert unIO(P.toListM_(runReaderP(3, readerP(yield_)))) == ([3,], ())  #83 (line in Coconut source)
-    assert unIO(P.toListM_(runWriterP(writerP((seqM)(yield_(1), pure(("r", [2,]))))))) == ([1,], ("r", [2,]))  #84 (line in Coconut source)
-    assert unIO(P.toListM_(runMaybeP(maybeP((seqM)(yield_(1), pure(nothing)))))) == ([1,], nothing)  #85 (line in Coconut source)
-    assert unIO(P.toListM_(runExceptP(exceptP((seqM)(yield_(1), pure(Left("e"))))))) == ([1,], Left("e"))  #86 (line in Coconut source)
+def test_opposites() -> None:  #93 (line in Coconut source)
+    twice = stateP(lambda s: (bind)(yield_(s), (lambda _: pure(("done", s * 2)))))  #94 (line in Coconut source)
+    assert unIO(P.toListM_(runStateP(4, twice))) == ([4,], ("done", 8))  #95 (line in Coconut source)
+    assert unIO(P.toListM_(runReaderP(3, readerP(yield_)))) == ([3,], ())  #96 (line in Coconut source)
+    assert unIO(P.toListM_(runWriterP(writerP((seqM)(yield_(1), pure(("r", [2,]))))))) == ([1,]  #97 (line in Coconut source)
+        , ("r", [2,]))  #98 (line in Coconut source)
+    assert unIO(P.toListM_(runMaybeP(maybeP((seqM)(yield_(1), pure(nothing)))))) == ([1,]  #100 (line in Coconut source)
+        , nothing)  #101 (line in Coconut source)
+    assert unIO(P.toListM_(runExceptP(exceptP((seqM)(yield_(1), pure(Left("e"))))))) == ([1,]  #103 (line in Coconut source)
+        , Left("e"))  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_opposites)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_opposites)  #93 (line in Coconut source)
 
 
-def test_reader_writer() -> None:  #89 (line in Coconut source)
-    asked = (bind)(await_, (lambda x: (bind)(lift(ask), (lambda n: yield_(x + n)))))  #90 (line in Coconut source)
-    assert collect((_coconut_op_U3e_U2d_U3e)(each([1,]), runReaderP(10, asked))) == [11,]  #91 (line in Coconut source)
-    logged = (seqM)((seqM)(lift(tell(["a",])), yield_(1)), lift(tell(["b",])))  #92 (line in Coconut source)
-    assert unIO(P.toListM_(execWriterP(logged))) == ([1,], ["a", "b"])  #93 (line in Coconut source)
-    both = (bind)(lift(ask), (lambda env: (seqM)((seqM)(lift(put(env + 1)), yield_(env)), lift(tell([env,])))))  #94 (line in Coconut source)
-    assert unIO(P.toListM_(runRWSP(1, 0, both))) == ([1,], ((), 2, [1,]))  #95 (line in Coconut source)
+def test_reader_writer() -> None:  #108 (line in Coconut source)
+    asked = (bind)(await_, (lambda x: (bind)(lift(ask), (lambda n: yield_(x + n)))))  #109 (line in Coconut source)
+    assert collect((_coconut_op_U3e_U2d_U3e)(each([1,]), runReaderP(10, asked))) == [11,]  #110 (line in Coconut source)
+    logged = (seqM)((seqM)(lift(tell(["a",])), yield_(1)), lift(tell(["b",])))  #111 (line in Coconut source)
+    assert unIO(P.toListM_(execWriterP(logged))) == ([1,], ["a", "b"])  #112 (line in Coconut source)
+    both = (bind)(lift(ask),  #113 (line in Coconut source)
+        (lambda env: (seqM)((seqM)(lift(put(env + 1)), yield_(env)), lift(tell([env,])))))  #114 (line in Coconut source)
+    assert unIO(P.toListM_(runRWSP(1, 0, both))) == ([1,], ((), 2, [1,]))  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reader_writer)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reader_writer)  #108 (line in Coconut source)
 
 
-def test_errors() -> None:  #98 (line in Coconut source)
-    failing = (seqM)((seqM)(yield_(1), lift(throwError("bad"))), yield_(2))  #99 (line in Coconut source)
-    assert unIO(P.toListM_(runExceptP(failing))) == ([1,], Left("bad"))  #100 (line in Coconut source)
-    assert unIO(P.toListM_(runExceptP(catchError(failing, lambda err: yield_(err))))) == ([1, "bad"], Right(()))  #101 (line in Coconut source)
-    stopping = (seqM)((seqM)(yield_(1), lift(MaybeT(pure(nothing)))), yield_(2))  #102 (line in Coconut source)
-    assert unIO(P.toListM_(runMaybeP(stopping))) == ([1,], nothing)  #103 (line in Coconut source)
+def test_errors() -> None:  #119 (line in Coconut source)
+    failing = (seqM)((seqM)(yield_(1), lift(throwError("bad"))), yield_(2))  #120 (line in Coconut source)
+    assert unIO(P.toListM_(runExceptP(failing))) == ([1,], Left("bad"))  #121 (line in Coconut source)
+    assert unIO(P.toListM_(runExceptP(catchError(failing, lambda err: yield_(err))))) == (  #122 (line in Coconut source)
+        [1, "bad"], Right(()))  #123 (line in Coconut source)
+    stopping = (seqM)((seqM)(yield_(1), lift(MaybeT(pure(nothing)))), yield_(2))  #125 (line in Coconut source)
+    assert unIO(P.toListM_(runMaybeP(stopping))) == ([1,], nothing)  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_errors)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_errors)  #119 (line in Coconut source)
 
 
-def test_hoist() -> None:  #106 (line in Coconut source)
-    ref = unIO(newIORef(0))  #107 (line in Coconut source)
-    produced = (seqM)(lift(modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), yield_("x"))  #108 (line in Coconut source)
-    with_state = runEffect((_coconut_op_U3e_U2d_U3e)(hoist(lift, produced), P.drain))  #109 (line in Coconut source)
-    assert unIO(runStateT(with_state, "s")) == ((), "s")  #110 (line in Coconut source)
-    assert unIO(readIORef(ref)) == 1  #111 (line in Coconut source)
-    counter = StateT(lambda s: Identity((s, s + 1)))  #112 (line in Coconut source)
-    assert unIO(runStateT(hoist(generalize, counter), 1)) == (1, 2)  #113 (line in Coconut source)
-    nested = MaybeT(MaybeT(pure(Just(Just(3)))))  #114 (line in Coconut source)
-    assert unIO(runMaybeT(squash(nested))) == Just(3)  #115 (line in Coconut source)
-    assert runIdentity(runExceptT(hoist(lambda m: Identity(unIO(m)), exceptAction()))) == Left(1)  #116 (line in Coconut source)
+def test_hoist() -> None:  #129 (line in Coconut source)
+    ref = unIO(newIORef(0))  #130 (line in Coconut source)
+    produced = (seqM)(lift(modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), yield_("x"))  #131 (line in Coconut source)
+    with_state = runEffect((_coconut_op_U3e_U2d_U3e)(hoist(lift, produced), P.drain))  #132 (line in Coconut source)
+    assert unIO(runStateT(with_state, "s")) == ((), "s")  #133 (line in Coconut source)
+    assert unIO(readIORef(ref)) == 1  #134 (line in Coconut source)
+    counter = StateT(lambda s: Identity((s, s + 1)))  #135 (line in Coconut source)
+    assert unIO(runStateT(hoist(generalize, counter), 1)) == (1, 2)  #136 (line in Coconut source)
+    nested = MaybeT(MaybeT(pure(Just(Just(3)))))  #137 (line in Coconut source)
+    assert unIO(runMaybeT(squash(nested))) == Just(3)  #138 (line in Coconut source)
+    assert (  #139 (line in Coconut source)
+        runIdentity(runExceptT(hoist(lambda m: Identity(unIO(m)), exceptAction()))) == Left(1))  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hoist)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hoist)  #129 (line in Coconut source)
 
 
-@_coconut_tco  #119 (line in Coconut source)
-def exceptAction() -> T.Any:  #119 (line in Coconut source)
-    from prelude.Control.Monad.Trans.Except import ExceptT  #120 (line in Coconut source)
-    return _coconut_tail_call_of(ExceptT)(IO(lambda: Left(1)))  #121 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def exceptAction() -> T.Any:  #144 (line in Coconut source)
+    from prelude.Control.Monad.Trans.Except import ExceptT  #145 (line in Coconut source)
+    return _coconut_tail_call_of(ExceptT)(IO(lambda: Left(1)))  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exceptAction)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exceptAction)  #144 (line in Coconut source)
 
 
-def test_list_t() -> None:  #124 (line in Coconut source)
-    assert collect(every(toListT(MaybeT(pure(Just(1)))))) == [1,]  #125 (line in Coconut source)
-    assert collect(every(toListT(MaybeT(pure(nothing))))) == []  #126 (line in Coconut source)
-    assert collect((_coconut_op_U3e_U2d_U3e)(each([1, 2]), P.loop(lambda x: ListT(each([x, x * 10]))))) == [1, 10, 2, 20]  #127 (line in Coconut source)
-    assert collect((_coconut_op_U3e_U2d_U3e)(each([1, 2]), P.seq)) == [1, 2]  #128 (line in Coconut source)
+def test_list_t() -> None:  #149 (line in Coconut source)
+    assert collect(every(toListT(MaybeT(pure(Just(1)))))) == [1,]  #150 (line in Coconut source)
+    assert collect(every(toListT(MaybeT(pure(nothing))))) == []  #151 (line in Coconut source)
+    assert collect((_coconut_op_U3e_U2d_U3e)(each([1, 2]), P.loop(lambda x: ListT(each([x, x * 10]))))) == [  #152 (line in Coconut source)
+        1, 10, 2, 20]  #153 (line in Coconut source)
+    assert collect((_coconut_op_U3e_U2d_U3e)(each([1, 2]), P.seq)) == [1, 2]  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_list_t)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_list_t)  #149 (line in Coconut source)
 
 
-def test_flipped_operators() -> None:  #131 (line in Coconut source)
-    @_coconut_tco  #132 (line in Coconut source)
-    def _coconut_lambda_0(x: int):  #132 (line in Coconut source)
-        return _coconut_tail_call_of(each)([x, x + 1])  #132 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  #132 (line in Coconut source)
+def test_flipped_operators() -> None:  #158 (line in Coconut source)
+    @_coconut_tco  #159 (line in Coconut source)
+    def _coconut_lambda_0(x: int):  #159 (line in Coconut source)
+        return _coconut_tail_call_of(each)([x, x + 1])  #159 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  #159 (line in Coconut source)
 
 
 
-    assert collect(((_coconut_op_U3c_U7e)(yield_, (_coconut_lambda_0)))(1)) == [1, 2]  #132 (line in Coconut source)
-    doubled = ((bind)(await_, (lambda x: yield_(x * 2))))  #133 (line in Coconut source)
-    assert collect((_coconut_op_U3e_U2d_U3e)(each([5, 6]), ((_coconut_op_U7e_U3c)(doubled, ((bind)(await_, (lambda x: pure(x + 1)))))))) == [12,]  #134 (line in Coconut source)
-    assert collect(((_coconut_op_U2f_U3e_U2f)(each, (lambda x: each([x, x]))))([1, 2])) == [1, 1, 2, 2]  #135 (line in Coconut source)
-    assert unIO(runEffect(lift(discard(1)))) == ()  #136 (line in Coconut source)
+    assert collect(((_coconut_op_U3c_U7e)(yield_, (_coconut_lambda_0)))(1)) == [1, 2]  #159 (line in Coconut source)
+    doubled = ((bind)(await_, (lambda x: yield_(x * 2))))  #160 (line in Coconut source)
+    assert collect((_coconut_op_U3e_U2d_U3e)(each([5, 6]), ((_coconut_op_U7e_U3c)(doubled, ((bind)(await_, (lambda x: pure(x + 1)))))))) == [12,]  #161 (line in Coconut source)
+    assert collect(((_coconut_op_U2f_U3e_U2f)(each, (lambda x: each([x, x]))))([1, 2])) == [1, 1, 2, 2]  #164 (line in Coconut source)
+    assert unIO(runEffect(lift(discard(1)))) == ()  #165 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_flipped_operators)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_flipped_operators)  #158 (line in Coconut source)
 
 
-@do  #139 (line in Coconut source)
-async def server(req: int) -> Producer[int, T.Never]:  #140 (line in Coconut source)
-    again = await respond(req * 2)  #141 (line in Coconut source)
-    return server(again)  #142 (line in Coconut source)
+@do  #168 (line in Coconut source)
+async def server(req: int) -> Producer[int, T.Never]:  #169 (line in Coconut source)
+    again = await respond(req * 2)  #170 (line in Coconut source)
+    return server(again)  #171 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(server)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(server)  #168 (line in Coconut source)
 
 
-@do  #145 (line in Coconut source)
-async def client(n: int) -> Producer[int, T.Any]:  #146 (line in Coconut source)
-    a = await request(n)  #147 (line in Coconut source)
-    b = await request(a + 1)  #148 (line in Coconut source)
-    return pure((a, b))  #149 (line in Coconut source)
+@do  #174 (line in Coconut source)
+async def client(n: int) -> Producer[int, T.Any]:  #175 (line in Coconut source)
+    a = await request(n)  #176 (line in Coconut source)
+    b = await request(a + 1)  #177 (line in Coconut source)
+    return pure((a, b))  #178 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(client)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(client)  #174 (line in Coconut source)
 
 
-def test_core() -> None:  #152 (line in Coconut source)
-    assert unIO(runEffect(((_coconut_op_U3e_U2b_U3e)(server, client))(5))) == (10, 22)  #153 (line in Coconut source)
-    assert unIO(runEffect(((_coconut_op_U3e_U2b_U3e)((_coconut_op_U3e_U2b_U3e)(server, pull), client))(5))) == (10, 22)  #154 (line in Coconut source)
-    assert unIO(runEffect(feedRequests(lambda x: pure(x * 3), client(1)))) == (3, 12)  #155 (line in Coconut source)
-    assert unIO(runEffect((_coconut_op_U3e_U3e_U7e)(reflect(client(5)), (lambda x: reflect(server(x)))))) == (10, 22)  #156 (line in Coconut source)
-    assert unIO(runEffect(((_coconut_op_U3e_U7e_U3e)((_coconut_op_U3e_U7e_U3e)(reflected_client, push), (lambda x: reflect(server(x)))))(5))) == (10, 22)  #157 (line in Coconut source)
+def test_core() -> None:  #181 (line in Coconut source)
+    assert unIO(runEffect(((_coconut_op_U3e_U2b_U3e)(server, client))(5))) == (10, 22)  #182 (line in Coconut source)
+    assert unIO(runEffect(((_coconut_op_U3e_U2b_U3e)((_coconut_op_U3e_U2b_U3e)(server, pull), client))(5))) == (10, 22)  #183 (line in Coconut source)
+    assert unIO(runEffect(feedRequests(lambda x: pure(x * 3), client(1)))) == (3, 12)  #184 (line in Coconut source)
+    assert unIO(runEffect((_coconut_op_U3e_U3e_U7e)(reflect(client(5)), (lambda x: reflect(server(x)))))) == (10, 22)  #185 (line in Coconut source)
+    assert (  #186 (line in Coconut source)
+        unIO(runEffect(((_coconut_op_U3e_U7e_U3e)((_coconut_op_U3e_U7e_U3e)(reflected_client, push), (lambda x: reflect(server(x)))))(5)))  #187 (line in Coconut source)
+        == (10, 22))  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_core)  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_core)  #181 (line in Coconut source)
 
 
-@_coconut_tco  #160 (line in Coconut source)
-def reflected_client(n: int) -> T.Any:  #160 (line in Coconut source)
-    return _coconut_tail_call_of(reflect)(client(n))  #160 (line in Coconut source)
+@_coconut_tco  #192 (line in Coconut source)
+def reflected_client(n: int) -> T.Any:  #192 (line in Coconut source)
+    return _coconut_tail_call_of(reflect)(client(n))  #192 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reflected_client)  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reflected_client)  #192 (line in Coconut source)

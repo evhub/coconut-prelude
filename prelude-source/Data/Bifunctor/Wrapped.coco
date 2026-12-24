@@ -26,7 +26,10 @@ data WrapBifunctor(unwrapBifunctor) from Bifunctorial, Wrapper:
     def __bipure__(a: T.Any, b: T.Any) -> WrapBifunctor = WrapBifunctor(bipure(a, b))
 
     def __biliftA2__(
-        self, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, other: WrapBifunctor
+        self,
+        f: (T.Any, T.Any) -> T.Any,
+        g: (T.Any, T.Any) -> T.Any,
+        other: WrapBifunctor,
     ) -> WrapBifunctor = WrapBifunctor(biliftA2(f, g, self.unwrapBifunctor, other.unwrapBifunctor))
 
     def __bitoList__(self) -> T.Any$[] = _bitoList(self.unwrapBifunctor)

@@ -53,7 +53,12 @@ from prelude.base.io import (
     _write,
 )  # NOQA (re-exported)
 from prelude.base.show import show
-from prelude.base.ioerror import _make, IOErrorType, InvalidArgument, UnsupportedOperation
+from prelude.base.ioerror import (
+    _make,
+    IOErrorType,
+    InvalidArgument,
+    UnsupportedOperation,
+)
 from prelude.base.types import Unit, Maybe, Just, nothing
 from prelude.Control.Exception import bracket
 
@@ -91,7 +96,9 @@ case def _python_mode:
 # Opening and closing files:
 
 
-def _open_creating(path: str, flags: int) -> int = _os.open(path, flags | _os.O_CREAT, 0o666)
+def _open_creating(path: str, flags: int) -> int = _os.open(
+    path, flags | _os.O_CREAT, 0o666
+)
 
 
 def _open(path: str, mode: IOMode, kind: str = "") -> T.Any =
@@ -142,7 +149,12 @@ def withFile[R](path: str, mode: IOMode, func: T.Any -> IO[R]) -> IO[R] =
 # Reading:
 
 
-def _io_error(t: IOErrorType, location: str, description: str, handle: T.Any = None) -> OSError =
+def _io_error(
+    t: IOErrorType,
+    location: str,
+    description: str,
+    handle: T.Any = None,
+) -> OSError =
     _make(t, location, description, handle, None)
 
 
@@ -191,7 +203,9 @@ case def _peek_char:
 
 case def _is_eof:
     type(file: T.Any) -> bool
-    case(file if not file.seekable() and file `hasattr` "buffer" and file not in _ahead) = not file.buffer.peek(1)
+    case(
+        file if not file.seekable() and file `hasattr` "buffer" and file not in _ahead
+    ) = not file.buffer.peek(1)
     case(file) = not _peek_char(file)
 
 
@@ -224,7 +238,9 @@ def _probe(file: T.Any) -> bool:
         _os.set_blocking(file.fileno(), True)
 
 
-def _selects(file: T.Any, timeout: float?) -> bool = bool(_select.select([file.fileno()], [], [], timeout)[0])
+def _selects(file: T.Any, timeout: float?) -> bool = bool(
+    _select.select([file.fileno()], [], [], timeout)[0]
+)
 
 
 def _wait_for_input(handle: T.Any, timeout: float?) -> bool:
@@ -316,7 +332,10 @@ def hSetBuffering(handle: T.Any, mode: BufferMode) -> IO[Unit] =
 
 def _set_buffering(file: T.Any, mode: BufferMode) -> Unit:
     if file `hasattr` "reconfigure":
-        file.reconfigure(line_buffering=mode `isinstance` LineBuffering, write_through=mode `isinstance` NoBuffering)
+        file.reconfigure(
+            line_buffering=mode `isinstance` LineBuffering,
+            write_through=mode `isinstance` NoBuffering,
+        )
     file.flush()
     return ()
 
@@ -497,11 +516,15 @@ case def _show_handle:
     case(handle `_closed`) = f"{{loc={_location(handle)},type=closed}}"
     case(handle) =
         f"{{loc={_location(handle)},type={access},buffering={_show_buffering(_get_buffering(handle))}}}" where:
-            access = " and ".join(kind for kind in ("readable", "writable") if getattr(handle, kind)())
+            access = " and ".join(
+                kind for kind in ("readable", "writable") if getattr(handle, kind)()
+            )
 
 
 def _location(handle: T.Any) -> str = (
-    repr(handle) if handle `isinstance` _StdHandle else str(getattr(handle, "name", handle))
+    repr(handle)
+    if handle `isinstance` _StdHandle
+    else str(getattr(handle, "name", handle))
 )
 
 
@@ -538,7 +561,9 @@ utf32be = TextEncoding("UTF-32BE", "utf-32-be")
 #: -- each character is one byte
 char8 = TextEncoding("binary", "latin-1")
 #: -- the encoding that openFile and readFile use
-localeEncoding = (codec => TextEncoding(codec, codec))(_locale.getpreferredencoding(False))
+localeEncoding = (codec => TextEncoding(codec, codec))(
+    _locale.getpreferredencoding(False)
+)
 
 #: GHC's suffixes for encoding names, as Python's error handlers
 _error_suffixes: T.Dict[str, str] = {
@@ -569,8 +594,12 @@ case def _reconfigure:
     """Changes how a text handle translates text (which Python doesn't allow after reading from it)."""
     type(handle: T.Any, location: str, **options: T.Any) -> Unit
     case(handle, location, **_ if not _file(handle, location) `hasattr` "reconfigure"):
-        raise _io_error(UnsupportedOperation(), location, "not a text file handle", handle)
-    case(handle, location, **options) = _file(handle, location).reconfigure(**options) ?? ()
+        raise _io_error(
+            UnsupportedOperation(), location, "not a text file handle", handle
+        )
+    case(handle, location, **options) = (
+        _file(handle, location).reconfigure(**options) ?? ()
+    )
 
 
 def hSetEncoding(handle: T.Any, encoding: TextEncoding) -> IO[Unit] =
@@ -578,12 +607,20 @@ def hSetEncoding(handle: T.Any, encoding: TextEncoding) -> IO[Unit] =
     hSetEncoding :: Handle -> TextEncoding -> IO ()
     -- (Python only allows this before anything is read from the handle)
     """
-    IO(() => _reconfigure(handle, "hSetEncoding", encoding=encoding.codec, errors=encoding.errors))
+    IO(
+        () => _reconfigure(
+            handle, "hSetEncoding", encoding=encoding.codec, errors=encoding.errors
+        )
+    )
 
 
 def _get_encoding(file: T.Any) -> Maybe[TextEncoding] =
     codec = getattr(file, "encoding", None)
-    nothing if codec is None else Just(TextEncoding(codec, codec, file.errors or "strict"))
+    (
+        nothing
+        if codec is None
+        else Just(TextEncoding(codec, codec, file.errors or "strict"))
+    )
 
 
 def hGetEncoding(handle: T.Any) -> IO[Maybe[TextEncoding]] =
@@ -601,8 +638,17 @@ def hSetBinaryMode(handle: T.Any, binary: bool) -> IO[Unit] =
     --  newlines aren't translated
     """
     IO(() => (
-        _reconfigure(handle, "hSetBinaryMode", encoding=char8.codec, errors="strict", newline="") if binary
-        else _reconfigure(handle, "hSetBinaryMode", encoding=localeEncoding.codec, errors="strict", newline=None)
+        _reconfigure(
+            handle, "hSetBinaryMode", encoding=char8.codec, errors="strict", newline=""
+        )
+        if binary
+        else _reconfigure(
+            handle,
+            "hSetBinaryMode",
+            encoding=localeEncoding.codec,
+            errors="strict",
+            newline=None,
+        )
     ))
 
 
@@ -641,13 +687,19 @@ case def _python_newline:
     case(NewlineMode(_, CRLF()), False, _) = "\r\n"
     case(_, _, _):
         raise _io_error(
-            UnsupportedOperation(), "hSetNewlineMode", "a handle for both reading and writing has to translate both"
+            UnsupportedOperation(),
+            "hSetNewlineMode",
+            "a handle for both reading and writing has to translate both",
         )
 
 
 def _set_newline_mode(handle: T.Any, mode: NewlineMode) -> Unit =
     file = _file(handle, "hSetNewlineMode")
-    _reconfigure(handle, "hSetNewlineMode", newline=_python_newline(mode, file.readable(), file.writable()))
+    _reconfigure(
+        handle,
+        "hSetNewlineMode",
+        newline=_python_newline(mode, file.readable(), file.writable()),
+    )
 
 
 def hSetNewlineMode(handle: T.Any, mode: NewlineMode) -> IO[Unit] =
@@ -734,7 +786,9 @@ def _set_echo(handle: T.Any, echo: bool) -> (;):
     attrs = _termios_attrs(handle)
     if attrs is not None:
         lflag = attrs[3] | _termios.ECHO if echo else attrs[3] & ~_termios.ECHO
-        _termios.tcsetattr(handle.fileno(), _termios.TCSANOW, attrs[:3] + [lflag] + attrs[4:])
+        _termios.tcsetattr(
+            handle.fileno(), _termios.TCSANOW, attrs[:3] + [lflag] + attrs[4:]
+        )
     return ()
 
 

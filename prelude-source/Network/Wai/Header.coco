@@ -45,7 +45,9 @@ def _parse_q_value(parts: (bytes; bytes; bytes)) -> (bytes; Maybe[int]):
     )
     return (
         value.strip(),
-        Just(1000) if not semicolon else Just(int(whole + decimals.ljust(3, b"0"))) if is_quality else nothing,
+        Just(1000) if not semicolon else Just(
+            int(whole + decimals.ljust(3, b"0"))
+        ) if is_quality else nothing,
     )
 
 

@@ -17,7 +17,12 @@ from prelude.Data.Colour import AnyColour
 from prelude.Data.Colour.SRGB import sRGB24read
 from prelude.Graphics.Rendering.Chart.Axis.Types import toValue
 from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram
-from prelude.Graphics.Rendering.Chart.Drawing import defaultColorSeq, drawPoint, filledCircles, hollowCircles
+from prelude.Graphics.Rendering.Chart.Drawing import (
+    defaultColorSeq,
+    drawPoint,
+    filledCircles,
+    hollowCircles,
+)
 from prelude.Graphics.Rendering.Chart.Geometry import Point, Rect
 from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
 
@@ -39,7 +44,9 @@ data AreaSpots[Z, X, Y](
     """
 
     def __toPlot__(self) -> Plot[X, Y]:
-        spot = _spot$(self.linethick, self.linecolour, withOpacity(self.fillcolour, self.opacity))
+        spot = _spot$(
+            self.linethick, self.linecolour, withOpacity(self.fillcolour, self.opacity)
+        )
         radii = _radii(self.max_radius, [z for _, _, z in self.values])
         return Plot(
             place => mapM_(
@@ -72,11 +79,22 @@ def _radii(largest: float, zs: T.Any[]) -> float[]:
     return [largest * (toValue(z) / most) ** 0.5 if most > 0 else 0.0 for z in zs]
 
 
-def _spot(thick: float, line: AnyColour, fill: AnyColour, radius: float, p: Point) -> BackendProgram[Unit] =
-    drawPoint(filledCircles(radius, fill), p) `seqM` drawPoint(hollowCircles(radius, thick, line), p)
+def _spot(
+    thick: float,
+    line: AnyColour,
+    fill: AnyColour,
+    radius: float,
+    p: Point,
+) -> BackendProgram[Unit] =
+    drawPoint(filledCircles(radius, fill), p) `seqM` drawPoint(
+        hollowCircles(radius, thick, line), p
+    )
 
 
-def _in_legend(spot: (float, Point) -> BackendProgram[Unit], r: Rect) -> BackendProgram[Unit] =
+def _in_legend(
+    spot: (float, Point) -> BackendProgram[Unit],
+    r: Rect,
+) -> BackendProgram[Unit] =
     spot(
         min(r.end.x - r.start.x, r.end.y - r.start.y) / 2,
         Point((r.start.x + r.end.x) / 2, (r.start.y + r.end.y) / 2),
@@ -100,7 +118,9 @@ data AreaSpots4D[Z, C, X, Y](
     def __toPlot__(self) -> Plot[X, Y]:
         radii = _radii(self.max_radius, [z for _, _, z, _ in self.values])
         colours = _chosen(self.palette, [toValue(t) for _, _, _, t in self.values])
-        spot = (colour, radius, p) => _spot(self.linethick, colour, withOpacity(colour, self.opacity), radius, p)
+        spot = (colour, radius, p) => _spot(
+            self.linethick, colour, withOpacity(colour, self.opacity), radius, p
+        )
         return Plot(
             place => mapM_(
                 (def ((colour, radius, (x, y, _x, _y))) => spot(colour, radius, mapXY(place, x, y))),
@@ -128,7 +148,12 @@ area_spots_4d_values: Lens = field("values")
 def _chosen(palette: Colour[], ts: float[]) -> Colour[]:
     lo, hi = min(ts, default=0), max(ts, default=0)
     return [
-        palette[0 if lo == hi else min(len(palette) - 1, int(len(palette) * (t - lo) / (hi - lo)))] for t in ts
+        palette[
+            0
+            if lo == hi
+            else min(len(palette) - 1, int(len(palette) * (t - lo) / (hi - lo)))
+        ]
+        for t in ts
     ]
 
 

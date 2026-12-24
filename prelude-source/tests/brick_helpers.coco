@@ -9,7 +9,17 @@ from prelude.base.types import Unit
 from prelude.Brick import App, Widget, customMainWithVty, renderWidget
 from prelude.Control.Concurrent.STM.TChan import newTChanIO, writeTChan
 from prelude.Control.Monad.STM import atomically
-from prelude.Graphics.Vty import EvKey, Event, Input, InputEvent, KChar, KEsc, Picture, Vty, mkVtyFromPair
+from prelude.Graphics.Vty import (
+    EvKey,
+    Event,
+    Input,
+    InputEvent,
+    KChar,
+    KEsc,
+    Picture,
+    Vty,
+    mkVtyFromPair,
+)
 from prelude.Graphics.Vty.Output.Mock import mockTerminal
 from prelude.Graphics.Vty.PictureToSpans import displayOpsForPic
 from prelude.Graphics.Vty.Span import Skip, TextSpan
@@ -24,7 +34,10 @@ def _lines(picture: Picture, width: int, height: int) -> T.List[str]:
             case Skip(n) = "." * n
             case _ = ""
 
-    return ["".join(map(shown, row)).rstrip() for row in displayOpsForPic(picture, (width, height))]
+    return [
+        "".join(map(shown, row)).rstrip()
+        for row in displayOpsForPic(picture, (width, height))
+    ]
 
 
 def drawn(width: int, height: int, *layers: Widget[T.Any]) -> T.List[str] =
@@ -44,7 +57,9 @@ async def with_events(size: (int; int), events: Event$[]) -> IO[Vty]:
     await IO(() => consume(map(_put$(channel), events)))
     _written, output = await mockTerminal(size)
     nothing_to_do: IO[Unit] = IO(() => ())
-    return mkVtyFromPair(Input(channel, nothing_to_do, nothing_to_do, const(nothing_to_do)), output)
+    return mkVtyFromPair(
+        Input(channel, nothing_to_do, nothing_to_do, const(nothing_to_do)), output
+    )
 
 
 def run_app(app: App[T.Any, T.Any, T.Any], state: T.Any, events: Event$[], size: (int; int) = (40, 12)) -> T.Any:
@@ -54,7 +69,9 @@ def run_app(app: App[T.Any, T.Any, T.Any], state: T.Any, events: Event$[], size:
     return final
 
 
-def key(k: T.Any, *modifiers: T.Any) -> Event = EvKey(KChar(k) if k `isinstance` str else k, modifiers)
+def key(k: T.Any, *modifiers: T.Any) -> Event = EvKey(
+    KChar(k) if k `isinstance` str else k, modifiers
+)
 
 
 def typed(text: str) -> T.List[Event] = [key(c) for c in text]

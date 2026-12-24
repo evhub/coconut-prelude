@@ -55,7 +55,9 @@ def addHistory(line: str, history: History) -> History =
     """
     addHistory :: String -> History -> History
     """
-    stifleHistory(history.stifleAmount, history._replace(histLines=(line, *history.histLines)))
+    stifleHistory(
+        history.stifleAmount, history._replace(histLines=(line, *history.histLines))
+    )
 
 
 def addHistoryUnlessConsecutiveDupe(line: str, history: History) -> History =
@@ -71,12 +73,18 @@ def addHistoryRemovingAllDupes(line: str, history: History) -> History =
     addHistoryRemovingAllDupes :: String -> History -> History
     -- in place of any earlier lines that are the same
     """
-    addHistory(line, history._replace(histLines=tuple(x for x in history.histLines if x != line)))
+    addHistory(
+        line,
+        history._replace(histLines=tuple(x for x in history.histLines if x != line)),
+    )
 
 
 def _read(path: str) -> History:
     with open(path, encoding="utf-8", errors="replace", newline="\n") as file:
-        return History(tuple(file.read().removesuffix("\n").split("\n")) |> lines => () if lines == ("",) else lines)
+        return History(
+            tuple(file.read().removesuffix("\n").split("\n"))
+            |> lines => () if lines == ("",) else lines
+        )
 
 
 def readHistory(path: str) -> IO[History] =

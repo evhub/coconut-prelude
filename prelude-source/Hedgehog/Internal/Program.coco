@@ -18,7 +18,15 @@ from prelude.base.io import IO
 from prelude.base.types import Either, Left, Right
 from prelude.Control.Monad.Catch import try_
 from prelude.Hedgehog.Internal.Seed import Seed, split
-from prelude.Hedgehog.Internal.Tree import Effect, Node, Step, Tree, deferred, flatmap, lower
+from prelude.Hedgehog.Internal.Tree import (
+    Effect,
+    Node,
+    Step,
+    Tree,
+    deferred,
+    flatmap,
+    lower,
+)
 from prelude.Hedgehog.Range import Size
 
 type Journal = T.Tuple[T.Any, ...]
@@ -55,7 +63,12 @@ data Halted(failure):
 
 
 union _Frame:
-    data _BindK(func: T.Any -> T.Any, program_of: T.Any -> Program, size: Size, seed: Seed)
+    data _BindK(
+        func: T.Any -> T.Any,
+        program_of: T.Any -> Program,
+        size: Size,
+        seed: Seed,
+    )
     data _MapK(func: T.Any -> T.Any)
     data _TryK()
 
@@ -67,7 +80,13 @@ data _Level(journal: Journal, frames: T.Any, drawn: T.Any)
 
 # What to do with a node, once there are no frames left:
 union _After:
-    data _CollectA(done: T.Tuple[T.Any, ...], ms: Program[], combine: T.Any, size: Size, seed: Seed)
+    data _CollectA(
+        done: T.Tuple[T.Any, ...],
+        ms: Program[],
+        combine: T.Any,
+        size: Size,
+        seed: Seed,
+    )
     data _OverA(func: Node[T.Any] -> Node[T.Any]?)
     data _OrElseA(other: Program, size: Size, seed: Seed)
 
@@ -86,13 +105,17 @@ def _step(m: Program, size: Size, seed: Seed, at: _Level, afters: T.Any) -> Step
         case Bind(inner, func, program_of):
             s1, s2 = split(seed)
             frame: _Frame = _BindK(func, program_of, size, s1)
-            return _step(inner, size, s2, _Level(journal, (frame, frames), drawn), afters)
+            return _step(
+                inner, size, s2, _Level(journal, (frame, frames), drawn), afters
+            )
         case Pure(x):
             return _give(x, at, afters)
         case Draw(run):
             return _attempt(() => run(size, seed), at, afters)
         case Map(inner, func):
-            return _step(inner, size, seed, _Level(journal, (_MapK(func), frames), drawn), afters)
+            return _step(
+                inner, size, seed, _Level(journal, (_MapK(func), frames), drawn), afters
+            )
         case Log(entry):
             return _give((), _Level((entry, journal), frames, drawn), afters)
         case Lift(action):
@@ -109,18 +132,31 @@ def _step(m: Program, size: Size, seed: Seed, at: _Level, afters: T.Any) -> Step
         case Discard():
             return _discard(afters)
         case Try(inner):
-            return _step(inner, size, seed, _Level(journal, (_TryK(), frames), drawn), afters)
+            return _step(
+                inner, size, seed, _Level(journal, (_TryK(), frames), drawn), afters
+            )
         case Fail(failure):
             return _finish(Halted(failure), at, afters)
         case Control(func):
-            return _attempt(() => Effect(func(T.cast(T.Any, _deferred$(size, seed, journal)))), at, afters)
+            return _attempt(
+                () => Effect(func(T.cast(T.Any, _deferred$(size, seed, journal)))),
+                at,
+                afters,
+            )
 
 
 def _deferred(size: Size, seed: Seed, journal: Journal, m: Program) -> T.Any =
     deferred(() => evaluate(m, size, seed, journal))
 
 
-def _nested(after: _After, m: Program, size: Size, seed: Seed, at: _Level, afters: T.Any) -> Step[T.Any] =
+def _nested(
+    after: _After,
+    m: Program,
+    size: Size,
+    seed: Seed,
+    at: _Level,
+    afters: T.Any,
+) -> Step[T.Any] =
     _step(m, size, seed, _Level(at.journal, (), ()), ((after, at), afters))
 
 
@@ -158,7 +194,10 @@ def _attempt(tree: Tree[T.Any], at: _Level, afters: T.Any) -> Step[T.Any]:
         case None:
             return _discard(afters)
         case Effect(action):
-            return Effect(_guarded(action, at, afters) `bind` (outcome => lower(_after_effect(outcome, at, afters))))
+            return Effect(
+                _guarded(action, at, afters)
+                `bind` (outcome => lower(_after_effect(outcome, at, afters)))
+            )
         case node:
             return _deliver(T.cast(Node[T.Any], node), at, afters)
 
@@ -172,13 +211,19 @@ case def _after_effect:
 def _perform(action: T.Any, at: _Level, afters: T.Any) -> Step[T.Any] =
     """Go on with the result of an action."""
     Effect(_guarded(action, at, afters) `bind` (outcome => lower(
-        _raise(outcome.x, at, afters) if outcome `isinstance` Left else _give(outcome.x, at, afters)
+        _raise(outcome.x, at, afters)
+        if outcome `isinstance` Left
+        else _give(outcome.x, at, afters)
     )))
 
 
 def _guarded(action: T.Any, at: _Level, afters: T.Any) -> T.Any =
     """The action with its exceptions caught, if there's a Try to give them to."""
-    try_(action) if _is_catching(at, afters) and _can_catch(action) else action `bind` (Right ..> pure)
+    (
+        try_(action)
+        if _is_catching(at, afters) and _can_catch(action)
+        else action `bind` (Right ..> pure)
+    )
 
 
 def _can_catch(action: T.Any) -> bool =
@@ -186,7 +231,11 @@ def _can_catch(action: T.Any) -> bool =
 
 
 def _is_catching(at: _Level, afters: T.Any) -> bool =
-    any(frame `isinstance` _TryK for level in _levels(at, afters) for frame in _items(level.frames))
+    any(
+        frame `isinstance` _TryK
+        for level in _levels(at, afters)
+        for frame in _items(level.frames)
+    )
 
 
 def _items(stack: T.Any) -> T.Any$[] = (
@@ -205,7 +254,11 @@ def _raise(err: BaseException, at: _Level, afters: T.Any) -> Step[T.Any]:
     if frames:
         frame, rest = frames
         level = _Level(journal, rest, drawn)
-        return _give(Left(err), level, afters) if frame `isinstance` _TryK else _raise(err, level, afters)
+        return (
+            _give(Left(err), level, afters)
+            if frame `isinstance` _TryK
+            else _raise(err, level, afters)
+        )
     if afters:
         (_, outer), others = afters
         return _raise(err, outer, others)
@@ -227,7 +280,8 @@ def _discard(afters: T.Any) -> Step[T.Any]:
         return None
     (after, at), rest = afters
     return (
-        _step(after.other, after.size, after.seed, at, rest) if after `isinstance` _OrElseA
+        _step(after.other, after.size, after.seed, at, rest)
+        if after `isinstance` _OrElseA
         else _discard(rest)
     )
 
@@ -242,7 +296,9 @@ def _finish(value: T.Any, at: _Level, afters: T.Any) -> Step[T.Any]:
     outer: _Level = top[1]
     match after:
         case _CollectA(done, ms, combine, size, seed):
-            return _collect(_CollectA(done + (node,), ms, combine, size, seed), outer, rest)
+            return _collect(
+                _CollectA(done + (node,), ms, combine, size, seed), outer, rest
+            )
         case _OverA(func):
             return _attempt(() => func(node), outer, rest)
         case _OrElseA(_, _, _):
@@ -255,7 +311,9 @@ def _collect(after: _CollectA, at: _Level, afters: T.Any) -> Step[T.Any]:
     if len(done) == len(ms):
         return _deliver(combine(list(done)), at, afters)
     s1, s2 = split(seed)
-    return _nested(_CollectA(done, ms, combine, size, s1), ms[len(done)], size, s2, at, afters)
+    return _nested(
+        _CollectA(done, ms, combine, size, s1), ms[len(done)], size, s2, at, afters
+    )
 
 
 # What a node shrinks to: each shrink of each thing drawn, going on from there.

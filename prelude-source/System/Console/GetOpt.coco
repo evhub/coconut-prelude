@@ -98,19 +98,63 @@ def _long_opt(text: str, rest: T.List[str], descrs: Option[]) -> (_OptKind; T.Li
         name, eq, value = text.partition("=")
         arg = eq + value
         exact = [o for o in descrs if name in o.long]
-        options = exact or [o for o in descrs if any(lo.startswith(name) for lo in o.long)]
+        options = exact or [
+            o for o in descrs if any(lo.startswith(name) for lo in o.long)
+        ]
 
 
 case def _long:
     type(options: Option[], optstr: str, text: str, arg: str, rest: T.List[str]) -> (_OptKind; T.List[str])
-    case(options, optstr, _, _, rest if len(options) > 1) = (_err_ambig(options, optstr), rest)
+    case(
+        options,
+        optstr,
+        _,
+        _,
+        rest if len(options) > 1
+    ) = (_err_ambig(options, optstr), rest)
     case([Option(_, _, NoArg(value), _)], _, _, "", rest) = (_Opt(value), rest)
-    case([Option(_, _, NoArg(_), _)], optstr, _, "=" + _, rest) = (_err_no_arg(optstr), rest)
-    case([Option(_, _, ReqArg(_, name), _)], optstr, _, "", []) = (_err_req(name, optstr), [])
-    case([Option(_, _, ReqArg(func, _), _)], _, _, "", [r] + rest) = (_Opt(func(r)), rest)
-    case([Option(_, _, ReqArg(func, _), _)], _, _, "=" + value, rest) = (_Opt(func(value)), rest)
-    case([Option(_, _, OptArg(func, _), _)], _, _, "", rest) = (_Opt(func(nothing)), rest)
-    case([Option(_, _, OptArg(func, _), _)], _, _, "=" + value, rest) = (_Opt(func(Just(value))), rest)
+    case(
+        [Option(_, _, NoArg(_), _)],
+        optstr,
+        _,
+        "=" + _,
+        rest,
+    ) = (_err_no_arg(optstr), rest)
+    case(
+        [Option(_, _, ReqArg(_, name), _)],
+        optstr,
+        _,
+        "",
+        [],
+    ) = (_err_req(name, optstr), [])
+    case(
+        [Option(_, _, ReqArg(func, _), _)],
+        _,
+        _,
+        "",
+        [r] + rest,
+    ) = (_Opt(func(r)), rest)
+    case(
+        [Option(_, _, ReqArg(func, _), _)],
+        _,
+        _,
+        "=" + value,
+        rest,
+    ) = (_Opt(func(value)), rest)
+    case(
+        [Option(_, _, OptArg(func, _), _)],
+        _,
+        _,
+        "",
+        rest,
+    ) = (_Opt(func(nothing)), rest)
+    case(
+        [Option(_, _, OptArg(func, _), _)],
+        _,
+        _,
+        "=" + value,
+        rest,
+    ) = (_Opt(func(Just(value))), rest)
     case(_, _, text, _, rest) = (_UnreqOpt("--" + text), rest)
 
 
@@ -121,14 +165,34 @@ def _short_opt(char: str, more: str, rest: T.List[str], descrs: Option[]) -> (_O
 
 case def _short:
     type(options: Option[], optstr: str, more: str, rest: T.List[str]) -> (_OptKind; T.List[str])
-    case(options, optstr, _, rest if len(options) > 1) = (_err_ambig(options, optstr), rest)
+    case(
+        options,
+        optstr,
+        _,
+        rest if len(options) > 1
+    ) = (_err_ambig(options, optstr), rest)
     case([Option(_, _, NoArg(value), _)], _, "", rest) = (_Opt(value), rest)
-    case([Option(_, _, NoArg(value), _)], _, more, rest) = (_Opt(value), ["-" + more] + rest)
-    case([Option(_, _, ReqArg(_, name), _)], optstr, "", []) = (_err_req(name, optstr), [])
+    case(
+        [Option(_, _, NoArg(value), _)],
+        _,
+        more,
+        rest,
+    ) = (_Opt(value), ["-" + more] + rest)
+    case(
+        [Option(_, _, ReqArg(_, name), _)],
+        optstr,
+        "",
+        [],
+    ) = (_err_req(name, optstr), [])
     case([Option(_, _, ReqArg(func, _), _)], _, "", [r] + rest) = (_Opt(func(r)), rest)
     case([Option(_, _, ReqArg(func, _), _)], _, more, rest) = (_Opt(func(more)), rest)
     case([Option(_, _, OptArg(func, _), _)], _, "", rest) = (_Opt(func(nothing)), rest)
-    case([Option(_, _, OptArg(func, _), _)], _, more, rest) = (_Opt(func(Just(more))), rest)
+    case(
+        [Option(_, _, OptArg(func, _), _)],
+        _,
+        more,
+        rest,
+    ) = (_Opt(func(Just(more))), rest)
     case(_, optstr, "", rest) = (_UnreqOpt(optstr), rest)
     case(_, optstr, more, rest) = (_UnreqOpt(optstr), ["-" + more] + rest)
 
@@ -141,7 +205,12 @@ type _Found = (T.Tuple[T.Any, ...]; T.Tuple[str, ...]; T.Tuple[str, ...]; T.Tupl
 
 
 case def _get_opt:
-    type(ordering: ArgOrder, descrs: Option[], args: T.List[str], found: _Found) -> _Found
+    type(
+        ordering: ArgOrder,
+        descrs: Option[],
+        args: T.List[str],
+        found: _Found,
+    ) -> _Found
     case(_, _, [], found) = found
     case(ordering, descrs, [arg] + args, found) =
         kind, rest = _get_next(arg, args, descrs)
@@ -149,7 +218,13 @@ case def _get_opt:
 
 
 case def _proceed:
-    type(ordering: ArgOrder, descrs: Option[], kind: _OptKind, rest: T.List[str], found: _Found) -> _Found
+    type(
+        ordering: ArgOrder,
+        descrs: Option[],
+        kind: _OptKind,
+        rest: T.List[str],
+        found: _Found,
+    ) -> _Found
     case(ordering, descrs, _Opt(value), rest, (os, xs, us, es)) = _get_opt(
         ordering, descrs, rest, (os + (value,), xs, us, es)
     )
@@ -159,14 +234,26 @@ case def _proceed:
     case(ordering, descrs, _OptErr(message), rest, (os, xs, us, es)) = _get_opt(
         ordering, descrs, rest, (os, xs, us, es + (message,))
     )
-    case(RequireOrder(), _, _NonOpt(text), rest, (os, xs, us, es)) = (os, xs + (text,) + tuple(rest), us, es)
+    case(
+        RequireOrder(),
+        _,
+        _NonOpt(text),
+        rest,
+        (os, xs, us, es),
+    ) = (os, xs + (text,) + tuple(rest), us, es)
     case(Permute() as ordering, descrs, _NonOpt(text), rest, (os, xs, us, es)) = _get_opt(
         ordering, descrs, rest, (os, xs + (text,), us, es)
     )
     case(ReturnInOrder(func) as ordering, descrs, _NonOpt(text), rest, (os, xs, us, es)) = _get_opt(
         ordering, descrs, rest, (os + (func(text),), xs, us, es)
     )
-    case(ReturnInOrder(func), _, _EndOfOpts(), rest, (os, xs, us, es)) = (os + tuple(map(func, rest)), xs, us, es)
+    case(
+        ReturnInOrder(func),
+        _,
+        _EndOfOpts(),
+        rest,
+        (os, xs, us, es),
+    ) = (os + tuple(map(func, rest)), xs, us, es)
     case(_, _, _EndOfOpts(), rest, (os, xs, us, es)) = (os, xs + tuple(rest), us, es)
 
 
@@ -223,7 +310,9 @@ def usageInfo(header: str, descrs: Option$[]) -> str =
         rows = [row for descr in descrs for row in _fmt_opt(descr)]
         short_width = max((len(s) for s, _, _ in rows), default=0)
         long_width = max((len(lo) for _, lo, _ in rows), default=0)
-        table = [f"  {s.ljust(short_width)}  {lo.ljust(long_width)}  {d}" for s, lo, d in rows]
+        table = [
+            f"  {s.ljust(short_width)}  {lo.ljust(long_width)}  {d}" for s, lo, d in rows
+        ]
 
 
 __all__ = [

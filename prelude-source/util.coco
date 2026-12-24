@@ -23,7 +23,11 @@ from prelude.base.deriving import (
 # Haskell-style function application:
 
 
-def _arity(func: (...) -> T.Any, args: T.Tuple[T.Any, ...], kwargs: T.Dict[str, T.Any]) -> int?:
+def _arity(
+    func: (...) -> T.Any,
+    args: T.Tuple[T.Any, ...],
+    kwargs: T.Dict[str, T.Any],
+) -> int?:
     """
     The number of the given positional args that func can take right now,
     if it's fewer than were given or func needs more than were given,
@@ -87,7 +91,11 @@ def or_builtin[F](builtin: F) -> T.Any -> F:
 
         @_functools.wraps(func)
         def dispatch(*args: T.Any, **kwargs: T.Any) -> T.Any =
-            func(*args) if len(args) == arity and not kwargs else T.cast(T.Any, builtin)(*args, **kwargs)
+            (
+                func(*args)
+                if len(args) == arity and not kwargs
+                else T.cast(T.Any, builtin)(*args, **kwargs)
+            )
 
         return dispatch
 
@@ -101,7 +109,10 @@ def with_arity[F](n: int) -> F -> F:
     """
 
     def decorator(func: T.Any) -> T.Any:
-        params = [_inspect.Parameter(f"x{i}", _inspect.Parameter.POSITIONAL_ONLY) for i in range(1, n + 1)]
+        params = [
+            _inspect.Parameter(f"x{i}", _inspect.Parameter.POSITIONAL_ONLY)
+            for i in range(1, n + 1)
+        ]
         func.__signature__ = _inspect.Signature(params)  # NOQA (only set once, when it's defined)
         return func
 
@@ -144,7 +155,9 @@ def definesBind[C <: type](cls: C) -> C:
         raise TypeError("definesBind requires a __bind__ method")
     if not cls `hasattr` "__fmap__":
         if not cls `hasattr` "__pure__":
-            raise TypeError("data types which define __bind__ must define either __fmap__ or __pure__")
+            raise TypeError(
+                "data types which define __bind__ must define either __fmap__ or __pure__"
+            )
         _set_attr(cls, "__fmap__", (self, func) => self.__bind__(x => cls.__pure__(func(x))))  # type: ignore
     return cls
 
@@ -178,7 +191,9 @@ case def unalias:
     """
     type(tp: T.Any) -> T.Any
     case(tp `is_alias`) = unalias(tp.__value__)
-    case(tp if is_alias(T.get_origin(tp))) = unalias(unalias(T.get_origin(tp))[T.get_args(tp)])
+    case(tp if is_alias(T.get_origin(tp))) = unalias(
+        unalias(T.get_origin(tp))[T.get_args(tp)]
+    )
     case(tp) = tp
 
 
@@ -204,7 +219,12 @@ def same_type(x: T.Any, y: T.Any) -> bool =
     name: a union's constructors have variables of their own in code that's
     compiled for Python 3.12 or later.
     """
-    x is y or x `isinstance` T.TypeVar and y `isinstance` T.TypeVar and x.__name__ == y.__name__
+    (
+        x is y
+        or x `isinstance` T.TypeVar
+        and y `isinstance` T.TypeVar
+        and x.__name__ == y.__name__
+    )
 
 
 case def _substitute:
@@ -214,12 +234,19 @@ case def _substitute:
     """
     type(tp: T.Any, known: T.Mapping[str, T.Any]) -> T.Any
     case(tp `isinstance` T.TypeVar, known) = known.get(tp.__name__, T.Any)
-    case(tp, known if T.get_origin(tp) is not None and getattr(tp, "__parameters__", ())) =
+    case(
+        tp,
+        known if T.get_origin(tp) is not None and getattr(tp, "__parameters__", ())
+    ) =
         tp[tuple(known.get(param.__name__, T.Any) for param in tp.__parameters__)]
     case(tp, _) = tp
 
 
-def field_types(cls: T.Any, args: T.Tuple[T.Any, ...] = (), owner: T.Any = None) -> T.Dict[str, T.Any] =
+def field_types(
+    cls: T.Any,
+    args: T.Tuple[T.Any, ...] = (),
+    owner: T.Any = None,
+) -> T.Dict[str, T.Any] =
     """
     The type of each field of a data type, from its annotations (T.Any for
     a field with none), given the arguments of the type if it's generic:
@@ -230,7 +257,8 @@ def field_types(cls: T.Any, args: T.Tuple[T.Any, ...] = (), owner: T.Any = None)
     {name: _substitute(unalias(hints.get(name, T.Any)), known) for name in cls._fields} where:
         hints = T.get_type_hints(cls) if cls `hasattr` "__annotations__" else {}
         known: T.Dict[str, T.Any] = {
-            param.__name__: arg for param, arg in zip(getattr(owner ?? cls, "__parameters__", ()), args)
+            param.__name__: arg
+            for param, arg in zip(getattr(owner ?? cls, "__parameters__", ()), args)
         }
 
 

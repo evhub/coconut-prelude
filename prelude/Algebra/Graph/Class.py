@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9cdb5b85
+# __coconut_hash__ = 0x567ba47f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Algebra/Graph/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -110,406 +110,409 @@ from prelude.base.classes import _is_function  #19 (line in Coconut source)
 from prelude.base.classes import _is_plain_tuple  #19 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #19 (line in Coconut source)
 from prelude.base.classes import liftA2  #19 (line in Coconut source)
-from prelude.base.types import Just  #20 (line in Coconut source)
-from prelude.base.types import Maybe  #20 (line in Coconut source)
-from prelude.Algebra.Graph.Internal import methodOf  #21 (line in Coconut source)
-from prelude.Data.Tree import Node  #22 (line in Coconut source)
-import prelude.Algebra.Graph as _G  #23 (line in Coconut source)
+from prelude.base.types import Just  #27 (line in Coconut source)
+from prelude.base.types import Maybe  #27 (line in Coconut source)
+from prelude.Algebra.Graph.Internal import methodOf  #28 (line in Coconut source)
+from prelude.Data.Tree import Node  #29 (line in Coconut source)
+import prelude.Algebra.Graph as _G  #30 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #26 (line in Coconut source)
-    @_coconut_tco  #26 (line in Coconut source)
-    def _vertex_at(x: T.Any, example: T.Any) -> T.Any:  #26 (line in Coconut source)
+if TYPE_CHECKING:  #33 (line in Coconut source)
+    @_coconut_tco  #33 (line in Coconut source)
+    def _vertex_at(x: T.Any, example: T.Any) -> T.Any:  #33 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #29 (line in Coconut source)
-        _coconut_case_item_0 = example  #28 (line in Coconut source)
-        if _coconut.bool():  #28 (line in Coconut source)
-            examples = _coconut_sentinel  #28 (line in Coconut source)
-            return tuple(map(_vertex_at, x, examples)) if examples else ()  #28 (line in Coconut source)
-        if _coconut.isinstance(example, Just):  #29 (line in Coconut source)
-            _coconut_case_example_0 = _coconut.fields_of(Just)(example)[0]  #29 (line in Coconut source)
-            return Just(_vertex_at(x, _coconut_case_example_0))  #29 (line in Coconut source)
-        _coconut_case_item_1 = example  #30 (line in Coconut source)
-        if _coconut.bool():  #30 (line in Coconut source)
-            f = _coconut_sentinel  #30 (line in Coconut source)
-            return const(vertex(x))  #30 (line in Coconut source)
-        _coconut_case_example_1 = _coconut_sentinel  #31 (line in Coconut source)
-        return methodOf(_coconut_case_example_1, "__vertex__")(x)  #31 (line in Coconut source)
-
-
-else:  #26 (line in Coconut source)
-    @_coconut_tco  #26 (line in Coconut source)
-    @_coconut_match_params('0 x, example', {"x": 'T.Any', "example": 'T.Any', "return": 'T.Any'})  #27 (line in Coconut source)
-    def _vertex_at(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #26 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #26 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #26 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #26 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #26 (line in Coconut source)
-        if not _coconut_match_check_0:  #28 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #28 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("examples" in _coconut_match_kwargs)):  #28 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #28 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("examples")  #28 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_0  #28 (line in Coconut source)
-                if (_is_plain_tuple)(_coconut_match_temp_1):  #28 (line in Coconut source)
-                    _coconut_match_set_name_examples = _coconut_match_temp_1  #28 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #28 (line in Coconut source)
-                        _coconut_match_check_0 = True  #28 (line in Coconut source)
-            if _coconut_match_check_0:  #28 (line in Coconut source)
-                x = _coconut_match_set_name_x  #28 (line in Coconut source)
-                examples = _coconut_match_set_name_examples  #28 (line in Coconut source)
-
-                return tuple(map(_vertex_at, x, examples)) if examples else ()  #28 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #29 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #29 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("x" not in _coconut_match_kwargs):  #29 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_args[0]  #29 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1]  #29 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Just):  #29 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #29 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #29 (line in Coconut source)
-                        _coconut_match_set_name_example = _coconut_match_temp_3[0]  #29 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #29 (line in Coconut source)
-                            _coconut_match_check_0 = True  #29 (line in Coconut source)
-            if _coconut_match_check_0:  #29 (line in Coconut source)
-                x = _coconut_match_set_name_x  #29 (line in Coconut source)
-                example = _coconut_match_set_name_example  #29 (line in Coconut source)
-
-                return _coconut_tail_call_of(Just)(_vertex_at(x, example))  #29 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #30 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #30 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("f" in _coconut_match_kwargs)):  #30 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #30 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("f")  #30 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_4  #30 (line in Coconut source)
-                if (_is_function)(_coconut_match_temp_5):  #30 (line in Coconut source)
-                    _coconut_match_set_name_f = _coconut_match_temp_5  #30 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #30 (line in Coconut source)
-                        _coconut_match_check_0 = True  #30 (line in Coconut source)
-            if _coconut_match_check_0:  #30 (line in Coconut source)
-                x = _coconut_match_set_name_x  #30 (line in Coconut source)
-                f = _coconut_match_set_name_f  #30 (line in Coconut source)
-
-                return const(vertex(x))  #30 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #31 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #31 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #31 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #31 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #31 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_6  #31 (line in Coconut source)
-                _coconut_match_set_name_example = _coconut_match_temp_7  #31 (line in Coconut source)
-                if not _coconut_match_kwargs:  #31 (line in Coconut source)
-                    _coconut_match_check_0 = True  #31 (line in Coconut source)
-            if _coconut_match_check_0:  #31 (line in Coconut source)
-                x = _coconut_match_set_name_x  #31 (line in Coconut source)
-                example = _coconut_match_set_name_example  #31 (line in Coconut source)
-
-                return _coconut_tail_call_of(methodOf(example, "__vertex__"))(x)  #31 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #26 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _vertex_at:', _coconut_match_args, _coconut_match_kwargs)  #26 (line in Coconut source)
-
-
-
-
-if TYPE_CHECKING:  #34 (line in Coconut source)
-    @_coconut_tco  #34 (line in Coconut source)
-    def _empty_at(example: T.Any) -> T.Any:  #34 (line in Coconut source)
-
-        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #37 (line in Coconut source)
-        _coconut_case_item_2 = example  #36 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #38 (line in Coconut source)
+        _coconut_case_item_0 = example  #35 (line in Coconut source)
         if _coconut.bool():  #36 (line in Coconut source)
-            examples = _coconut_sentinel  #36 (line in Coconut source)
-            return tuple(map(_empty_at, examples))  #36 (line in Coconut source)
-        if _coconut.isinstance(example, Just):  #37 (line in Coconut source)
-            _coconut_case_example_2 = _coconut.fields_of(Just)(example)[0]  #37 (line in Coconut source)
-            return Just(_empty_at(_coconut_case_example_2))  #37 (line in Coconut source)
-        _coconut_case_item_3 = example  #38 (line in Coconut source)
-        if _coconut.bool():  #38 (line in Coconut source)
-            f = _coconut_sentinel  #38 (line in Coconut source)
-            return const(empty)  #38 (line in Coconut source)
-        _coconut_case_example_3 = _coconut_sentinel  #39 (line in Coconut source)
-        return methodOf(_coconut_case_example_3, "__mempty__")()  #39 (line in Coconut source)
+            examples = _coconut_sentinel  #35 (line in Coconut source)
+            return (tuple(map(_vertex_at, x, examples)) if examples else ())  #36 (line in Coconut source)
+        if _coconut.isinstance(example, Just):  #38 (line in Coconut source)
+            _coconut_case_example_0 = _coconut.fields_of(Just)(example)[0]  #38 (line in Coconut source)
+            return Just(_vertex_at(x, _coconut_case_example_0))  #38 (line in Coconut source)
+        _coconut_case_item_1 = example  #39 (line in Coconut source)
+        if _coconut.bool():  #39 (line in Coconut source)
+            f = _coconut_sentinel  #39 (line in Coconut source)
+            return const(vertex(x))  #39 (line in Coconut source)
+        _coconut_case_example_1 = _coconut_sentinel  #40 (line in Coconut source)
+        return methodOf(_coconut_case_example_1, "__vertex__")(x)  #40 (line in Coconut source)
 
 
-else:  #34 (line in Coconut source)
-    @_coconut_tco  #34 (line in Coconut source)
-    @_coconut_match_params('0 example', {"example": 'T.Any', "return": 'T.Any'})  #35 (line in Coconut source)
-    def _empty_at(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #34 (line in Coconut source)
+else:  #33 (line in Coconut source)
+    @_coconut_tco  #33 (line in Coconut source)
+    @_coconut_match_params('0 x, example', {"x": 'T.Any', "example": 'T.Any', "return": 'T.Any'})  #34 (line in Coconut source)
+    def _vertex_at(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #33 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #34 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #34 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #33 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #33 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #34 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #34 (line in Coconut source)
-        if not _coconut_match_check_1:  #36 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #36 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("examples" in _coconut_match_kwargs)):  #36 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("examples")  #36 (line in Coconut source)
-                if (_is_plain_tuple)(_coconut_match_temp_8):  #36 (line in Coconut source)
-                    _coconut_match_set_name_examples = _coconut_match_temp_8  #36 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #36 (line in Coconut source)
-                        _coconut_match_check_1 = True  #36 (line in Coconut source)
-            if _coconut_match_check_1:  #36 (line in Coconut source)
-                examples = _coconut_match_set_name_examples  #36 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #33 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #33 (line in Coconut source)
+        if not _coconut_match_check_0:  #35 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #35 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("examples" in _coconut_match_kwargs)):  #35 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #35 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("examples")  #35 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_0  #35 (line in Coconut source)
+                if (_is_plain_tuple)(_coconut_match_temp_1):  #35 (line in Coconut source)
+                    _coconut_match_set_name_examples = _coconut_match_temp_1  #35 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #35 (line in Coconut source)
+                        _coconut_match_check_0 = True  #35 (line in Coconut source)
+            if _coconut_match_check_0:  #35 (line in Coconut source)
+                x = _coconut_match_set_name_x  #35 (line in Coconut source)
+                examples = _coconut_match_set_name_examples  #35 (line in Coconut source)
 
-                return tuple(map(_empty_at, examples))  #36 (line in Coconut source)
+                return (tuple(map(_vertex_at, x, examples)) if examples else ())  #36 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #37 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #37 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #37 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[0]  #37 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_9, Just):  #37 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_9, Just, 'Just', 1)  # type: _coconut_matched_fields  #37 (line in Coconut source)
-                    if _coconut_match_temp_10 is not None:  #37 (line in Coconut source)
-                        _coconut_match_set_name_example = _coconut_match_temp_10[0]  #37 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #37 (line in Coconut source)
-                            _coconut_match_check_1 = True  #37 (line in Coconut source)
-            if _coconut_match_check_1:  #37 (line in Coconut source)
-                example = _coconut_match_set_name_example  #37 (line in Coconut source)
+        if not _coconut_match_check_0:  #38 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #38 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("x" not in _coconut_match_kwargs):  #38 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_args[0]  #38 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1]  #38 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Just):  #38 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #38 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #38 (line in Coconut source)
+                        _coconut_match_set_name_example = _coconut_match_temp_3[0]  #38 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #38 (line in Coconut source)
+                            _coconut_match_check_0 = True  #38 (line in Coconut source)
+            if _coconut_match_check_0:  #38 (line in Coconut source)
+                x = _coconut_match_set_name_x  #38 (line in Coconut source)
+                example = _coconut_match_set_name_example  #38 (line in Coconut source)
 
-                return _coconut_tail_call_of(Just)(_empty_at(example))  #37 (line in Coconut source)
+                return _coconut_tail_call_of(Just)(_vertex_at(x, example))  #38 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #38 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #38 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("f" in _coconut_match_kwargs)):  #38 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("f")  #38 (line in Coconut source)
-                if (_is_function)(_coconut_match_temp_11):  #38 (line in Coconut source)
-                    _coconut_match_set_name_f = _coconut_match_temp_11  #38 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #38 (line in Coconut source)
-                        _coconut_match_check_1 = True  #38 (line in Coconut source)
-            if _coconut_match_check_1:  #38 (line in Coconut source)
-                f = _coconut_match_set_name_f  #38 (line in Coconut source)
+        if not _coconut_match_check_0:  #39 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #39 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("f" in _coconut_match_kwargs)):  #39 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #39 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("f")  #39 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_4  #39 (line in Coconut source)
+                if (_is_function)(_coconut_match_temp_5):  #39 (line in Coconut source)
+                    _coconut_match_set_name_f = _coconut_match_temp_5  #39 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #39 (line in Coconut source)
+                        _coconut_match_check_0 = True  #39 (line in Coconut source)
+            if _coconut_match_check_0:  #39 (line in Coconut source)
+                x = _coconut_match_set_name_x  #39 (line in Coconut source)
+                f = _coconut_match_set_name_f  #39 (line in Coconut source)
 
-                return const(empty)  #38 (line in Coconut source)
+                return const(vertex(x))  #39 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #39 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #39 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("example" in _coconut_match_kwargs)):  #39 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("example")  #39 (line in Coconut source)
-                _coconut_match_set_name_example = _coconut_match_temp_12  #39 (line in Coconut source)
-                if not _coconut_match_kwargs:  #39 (line in Coconut source)
-                    _coconut_match_check_1 = True  #39 (line in Coconut source)
-            if _coconut_match_check_1:  #39 (line in Coconut source)
-                example = _coconut_match_set_name_example  #39 (line in Coconut source)
+        if not _coconut_match_check_0:  #40 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #40 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("example" in _coconut_match_kwargs)):  #40 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #40 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("example")  #40 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_6  #40 (line in Coconut source)
+                _coconut_match_set_name_example = _coconut_match_temp_7  #40 (line in Coconut source)
+                if not _coconut_match_kwargs:  #40 (line in Coconut source)
+                    _coconut_match_check_0 = True  #40 (line in Coconut source)
+            if _coconut_match_check_0:  #40 (line in Coconut source)
+                x = _coconut_match_set_name_x  #40 (line in Coconut source)
+                example = _coconut_match_set_name_example  #40 (line in Coconut source)
 
-                return _coconut_tail_call_of(methodOf(example, "__mempty__"))()  #39 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #34 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _empty_at:', _coconut_match_args, _coconut_match_kwargs)  #34 (line in Coconut source)
+                return _coconut_tail_call_of(methodOf(example, "__vertex__"))(x)  #40 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #33 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _vertex_at:', _coconut_match_args, _coconut_match_kwargs)  #33 (line in Coconut source)
 
-@_coconut_tco  #42 (line in Coconut source)
-def _combined(name: str, op: _coconut.typing.Callable[[T.Any, T.Any], T.Any], x: T.Any, y: T.Any) -> T.Any:  #42 (line in Coconut source)
-    """What overlay and connect do, with a function that does it for two graphs of the same type."""  #43 (line in Coconut source)
-    if (isinstance)(x, Polymorphic) and (isinstance)(y, Polymorphic):  #44 (line in Coconut source)
-        return _coconut_tail_call_of(ByType)(name, lambda example: op((asTypeOf)(x, example), (asTypeOf)(y, example)))  #45 (line in Coconut source)
-    first: T.Any = (asTypeOf)(x, y)  #46 (line in Coconut source)
-    second: T.Any = (asTypeOf)(y, first)  #47 (line in Coconut source)
-    if (_is_plain_tuple)(first):  #48 (line in Coconut source)
-        return tuple(map(op, first, second))  #49 (line in Coconut source)
-    if (isinstance)(first, Maybe):  # type: ignore  #50 (line in Coconut source)
-        return _coconut_tail_call_of(liftA2)(op, first, second)  #51 (line in Coconut source)
-    if (_is_function)(first):  #52 (line in Coconut source)
-        return lambda v: op(first(v), second(v))  #53 (line in Coconut source)
-    return _coconut_tail_call_of(methodOf(first, f"__{name}__"))(second)  #54 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #43 (line in Coconut source)
+    @_coconut_tco  #43 (line in Coconut source)
+    def _empty_at(example: T.Any) -> T.Any:  #43 (line in Coconut source)
+
+        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #46 (line in Coconut source)
+        _coconut_case_item_2 = example  #45 (line in Coconut source)
+        if _coconut.bool():  #45 (line in Coconut source)
+            examples = _coconut_sentinel  #45 (line in Coconut source)
+            return tuple(map(_empty_at, examples))  #45 (line in Coconut source)
+        if _coconut.isinstance(example, Just):  #46 (line in Coconut source)
+            _coconut_case_example_2 = _coconut.fields_of(Just)(example)[0]  #46 (line in Coconut source)
+            return Just(_empty_at(_coconut_case_example_2))  #46 (line in Coconut source)
+        _coconut_case_item_3 = example  #47 (line in Coconut source)
+        if _coconut.bool():  #47 (line in Coconut source)
+            f = _coconut_sentinel  #47 (line in Coconut source)
+            return const(empty)  #47 (line in Coconut source)
+        _coconut_case_example_3 = _coconut_sentinel  #48 (line in Coconut source)
+        return methodOf(_coconut_case_example_3, "__mempty__")()  #48 (line in Coconut source)
+
+
+else:  #43 (line in Coconut source)
+    @_coconut_tco  #43 (line in Coconut source)
+    @_coconut_match_params('0 example', {"example": 'T.Any', "return": 'T.Any'})  #44 (line in Coconut source)
+    def _empty_at(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #43 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #43 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #43 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #43 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #43 (line in Coconut source)
+        if not _coconut_match_check_1:  #45 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #45 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("examples" in _coconut_match_kwargs)):  #45 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("examples")  #45 (line in Coconut source)
+                if (_is_plain_tuple)(_coconut_match_temp_8):  #45 (line in Coconut source)
+                    _coconut_match_set_name_examples = _coconut_match_temp_8  #45 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #45 (line in Coconut source)
+                        _coconut_match_check_1 = True  #45 (line in Coconut source)
+            if _coconut_match_check_1:  #45 (line in Coconut source)
+                examples = _coconut_match_set_name_examples  #45 (line in Coconut source)
+
+                return tuple(map(_empty_at, examples))  #45 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #46 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #46 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #46 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[0]  #46 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_9, Just):  #46 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_9, Just, 'Just', 1)  # type: _coconut_matched_fields  #46 (line in Coconut source)
+                    if _coconut_match_temp_10 is not None:  #46 (line in Coconut source)
+                        _coconut_match_set_name_example = _coconut_match_temp_10[0]  #46 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #46 (line in Coconut source)
+                            _coconut_match_check_1 = True  #46 (line in Coconut source)
+            if _coconut_match_check_1:  #46 (line in Coconut source)
+                example = _coconut_match_set_name_example  #46 (line in Coconut source)
+
+                return _coconut_tail_call_of(Just)(_empty_at(example))  #46 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #47 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #47 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("f" in _coconut_match_kwargs)):  #47 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("f")  #47 (line in Coconut source)
+                if (_is_function)(_coconut_match_temp_11):  #47 (line in Coconut source)
+                    _coconut_match_set_name_f = _coconut_match_temp_11  #47 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #47 (line in Coconut source)
+                        _coconut_match_check_1 = True  #47 (line in Coconut source)
+            if _coconut_match_check_1:  #47 (line in Coconut source)
+                f = _coconut_match_set_name_f  #47 (line in Coconut source)
+
+                return const(empty)  #47 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #48 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #48 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("example" in _coconut_match_kwargs)):  #48 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("example")  #48 (line in Coconut source)
+                _coconut_match_set_name_example = _coconut_match_temp_12  #48 (line in Coconut source)
+                if not _coconut_match_kwargs:  #48 (line in Coconut source)
+                    _coconut_match_check_1 = True  #48 (line in Coconut source)
+            if _coconut_match_check_1:  #48 (line in Coconut source)
+                example = _coconut_match_set_name_example  #48 (line in Coconut source)
+
+                return _coconut_tail_call_of(methodOf(example, "__mempty__"))()  #48 (line in Coconut source)
+
+
+
+        if _coconut_match_check_1 is False:  #43 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _empty_at:', _coconut_match_args, _coconut_match_kwargs)  #43 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #51 (line in Coconut source)
+def _combined(name: str, op: _coconut.typing.Callable[[T.Any, T.Any], T.Any], x: T.Any, y: T.Any) -> T.Any:  #51 (line in Coconut source)
+    """What overlay and connect do, with a function that does it for two graphs of the same type."""  #52 (line in Coconut source)
+    if (isinstance)(x, Polymorphic) and (isinstance)(y, Polymorphic):  #53 (line in Coconut source)
+        return _coconut_tail_call_of(ByType)(name, lambda example: op((asTypeOf)(x, example), (asTypeOf)(y, example)))  #54 (line in Coconut source)
+    first: T.Any = (asTypeOf)(x, y)  #55 (line in Coconut source)
+    second: T.Any = (asTypeOf)(y, first)  #56 (line in Coconut source)
+    if (_is_plain_tuple)(first):  #57 (line in Coconut source)
+        return tuple(map(op, first, second))  #58 (line in Coconut source)
+    if (isinstance)(first, Maybe):  # type: ignore  #59 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(op, first, second)  #60 (line in Coconut source)
+    if (_is_function)(first):  #61 (line in Coconut source)
+        return lambda v: op(first(v), second(v))  #62 (line in Coconut source)
+    return _coconut_tail_call_of(methodOf(first, f"__{name}__"))(second)  #63 (line in Coconut source)
 
 
 #: empty :: Graph g => g
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_combined)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_combined)  #51 (line in Coconut source)
 
 
-empty: T.Any = ByType("empty", _empty_at)  #58 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #58 (line in Coconut source)
+empty: T.Any = ByType("empty", _empty_at)  #67 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #67 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def vertex(x: T.Any) -> T.Any:  #61 (line in Coconut source)
-    """vertex :: Graph g => Vertex g -> g"""  #62 (line in Coconut source)
-    return _coconut_tail_call_of(ByType)("vertex", _coconut_partial(_vertex_at, x))  #63 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def vertex(x: T.Any) -> T.Any:  #70 (line in Coconut source)
+    """vertex :: Graph g => Vertex g -> g"""  #71 (line in Coconut source)
+    return _coconut_tail_call_of(ByType)("vertex", _coconut_partial(_vertex_at, x))  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertex)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertex)  #70 (line in Coconut source)
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def overlay(x: T.Any, y: T.Any) -> T.Any:  #66 (line in Coconut source)
-    """overlay :: Graph g => g -> g -> g"""  #67 (line in Coconut source)
-    return _coconut_tail_call_of(_combined)("overlay", overlay, x, y)  #68 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def overlay(x: T.Any, y: T.Any) -> T.Any:  #75 (line in Coconut source)
+    """overlay :: Graph g => g -> g -> g"""  #76 (line in Coconut source)
+    return _coconut_tail_call_of(_combined)("overlay", overlay, x, y)  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(overlay)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(overlay)  #75 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def connect(x: T.Any, y: T.Any) -> T.Any:  #71 (line in Coconut source)
-    """connect :: Graph g => g -> g -> g"""  #72 (line in Coconut source)
-    return _coconut_tail_call_of(_combined)("connect", connect, x, y)  #73 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
+def connect(x: T.Any, y: T.Any) -> T.Any:  #80 (line in Coconut source)
+    """connect :: Graph g => g -> g -> g"""  #81 (line in Coconut source)
+    return _coconut_tail_call_of(_combined)("connect", connect, x, y)  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(connect)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(connect)  #80 (line in Coconut source)
 
 
-@_coconut_tco  #76 (line in Coconut source)
-def fromGraph(g: _G.Graph[T.Any]) -> T.Any:  #76 (line in Coconut source)
-    """An expression as a graph of any type, which is how all of the functions here are defined."""  #77 (line in Coconut source)
-    return _coconut_tail_call_of(ByType)("graph", lambda example: _G.foldg(_empty_at(example), _coconut_complex_partial(_vertex_at, {1: example}, 2, ()), overlay, connect, g))  #78 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def fromGraph(g: _G.Graph[T.Any]) -> T.Any:  #85 (line in Coconut source)
+    """An expression as a graph of any type, which is how all of the functions here are defined."""  #86 (line in Coconut source)
+    return _coconut_tail_call_of(ByType)(  #87 (line in Coconut source)
+        "graph",  #88 (line in Coconut source)
+        lambda example: _G.foldg(  #89 (line in Coconut source)
+            _empty_at(example), _coconut_complex_partial(_vertex_at, {1: example}, 2, ()), overlay, connect, g))  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromGraph)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromGraph)  #85 (line in Coconut source)
 
 
-@_coconut_tco  #81 (line in Coconut source)
-def edge(x: T.Any, y: T.Any) -> T.Any:  #81 (line in Coconut source)
-    """edge :: Graph g => Vertex g -> Vertex g -> g"""  #82 (line in Coconut source)
-    return _coconut_tail_call_of(fromGraph)(_G.edge(x, y))  #83 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def edge(x: T.Any, y: T.Any) -> T.Any:  #95 (line in Coconut source)
+    """edge :: Graph g => Vertex g -> Vertex g -> g"""  #96 (line in Coconut source)
+    return _coconut_tail_call_of(fromGraph)(_G.edge(x, y))  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(edge)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(edge)  #95 (line in Coconut source)
 
 
-@_coconut_tco  #86 (line in Coconut source)
-def vertices(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #86 (line in Coconut source)
-    """vertices :: Graph g => [Vertex g] -> g"""  #87 (line in Coconut source)
-    return _coconut_tail_call_of(fromGraph)(_G.vertices(xs))  #88 (line in Coconut source)
+@_coconut_tco  #100 (line in Coconut source)
+def vertices(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #100 (line in Coconut source)
+    """vertices :: Graph g => [Vertex g] -> g"""  #101 (line in Coconut source)
+    return _coconut_tail_call_of(fromGraph)(_G.vertices(xs))  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertices)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertices)  #100 (line in Coconut source)
 
 
-@_coconut_tco  #91 (line in Coconut source)
-def edges(xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]) -> T.Any:  #91 (line in Coconut source)
-    """edges :: Graph g => [(Vertex g, Vertex g)] -> g"""  #92 (line in Coconut source)
-    return _coconut_tail_call_of(fromGraph)(_G.edges(xs))  #93 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def edges(xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]) -> T.Any:  #105 (line in Coconut source)
+    """edges :: Graph g => [(Vertex g, Vertex g)] -> g"""  #106 (line in Coconut source)
+    return _coconut_tail_call_of(fromGraph)(_G.edges(xs))  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(edges)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(edges)  #105 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
-def overlays(graphs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #96 (line in Coconut source)
-    """overlays :: Graph g => [g] -> g"""  #97 (line in Coconut source)
-    return _coconut_tail_call_of(_folded)(overlay, graphs)  #98 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def overlays(graphs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #110 (line in Coconut source)
+    """overlays :: Graph g => [g] -> g"""  #111 (line in Coconut source)
+    return _coconut_tail_call_of(_folded)(overlay, graphs)  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(overlays)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(overlays)  #110 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
-def connects(graphs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #101 (line in Coconut source)
-    """connects :: Graph g => [g] -> g"""  #102 (line in Coconut source)
-    return _coconut_tail_call_of(_folded)(connect, graphs)  #103 (line in Coconut source)
+@_coconut_tco  #115 (line in Coconut source)
+def connects(graphs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #115 (line in Coconut source)
+    """connects :: Graph g => [g] -> g"""  #116 (line in Coconut source)
+    return _coconut_tail_call_of(_folded)(connect, graphs)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(connects)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(connects)  #115 (line in Coconut source)
 
 
-def _folded(op: _coconut.typing.Callable[[T.Any, T.Any], T.Any], graphs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #106 (line in Coconut source)
-    *others, last = list(graphs) or [empty,]  #107 (line in Coconut source)
-    return reduce(lambda below, g: op(g, below), reversed(others), last)  #108 (line in Coconut source)
+def _folded(op: _coconut.typing.Callable[[T.Any, T.Any], T.Any], graphs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #120 (line in Coconut source)
+    *others, last = list(graphs) or [empty,]  #121 (line in Coconut source)
+    return reduce(lambda below, g: op(g, below), reversed(others), last)  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_folded)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_folded)  #120 (line in Coconut source)
 
 
-def isSubgraphOf(x: T.Any, y: T.Any) -> bool:  #111 (line in Coconut source)
-    """isSubgraphOf :: (Graph g, Eq g) => g -> g -> Bool"""  #112 (line in Coconut source)
-    return overlay(x, y) == y  #113 (line in Coconut source)
+def isSubgraphOf(x: T.Any, y: T.Any) -> bool:  #125 (line in Coconut source)
+    """isSubgraphOf :: (Graph g, Eq g) => g -> g -> Bool"""  #126 (line in Coconut source)
+    return overlay(x, y) == y  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubgraphOf)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubgraphOf)  #125 (line in Coconut source)
 
 
-@_coconut_tco  #116 (line in Coconut source)
-def path(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #116 (line in Coconut source)
-    """path :: Graph g => [Vertex g] -> g"""  #117 (line in Coconut source)
-    return _coconut_tail_call_of(fromGraph)(_G.path(xs))  #118 (line in Coconut source)
+@_coconut_tco  #130 (line in Coconut source)
+def path(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #130 (line in Coconut source)
+    """path :: Graph g => [Vertex g] -> g"""  #131 (line in Coconut source)
+    return _coconut_tail_call_of(fromGraph)(_G.path(xs))  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(path)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(path)  #130 (line in Coconut source)
 
 
-@_coconut_tco  #121 (line in Coconut source)
-def circuit(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #121 (line in Coconut source)
-    """circuit :: Graph g => [Vertex g] -> g"""  #122 (line in Coconut source)
-    return _coconut_tail_call_of(fromGraph)(_G.circuit(xs))  #123 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def circuit(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #135 (line in Coconut source)
+    """circuit :: Graph g => [Vertex g] -> g"""  #136 (line in Coconut source)
+    return _coconut_tail_call_of(fromGraph)(_G.circuit(xs))  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(circuit)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(circuit)  #135 (line in Coconut source)
 
 
-@_coconut_tco  #126 (line in Coconut source)
-def clique(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #126 (line in Coconut source)
-    """clique :: Graph g => [Vertex g] -> g"""  #127 (line in Coconut source)
-    return _coconut_tail_call_of(fromGraph)(_G.clique(xs))  #128 (line in Coconut source)
+@_coconut_tco  #140 (line in Coconut source)
+def clique(xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #140 (line in Coconut source)
+    """clique :: Graph g => [Vertex g] -> g"""  #141 (line in Coconut source)
+    return _coconut_tail_call_of(fromGraph)(_G.clique(xs))  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(clique)  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(clique)  #140 (line in Coconut source)
 
 
-@_coconut_tco  #131 (line in Coconut source)
-def biclique(xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> T.Any:  #131 (line in Coconut source)
-    """biclique :: Graph g => [Vertex g] -> [Vertex g] -> g"""  #132 (line in Coconut source)
-    return _coconut_tail_call_of(fromGraph)(_G.biclique(xs, ys))  #133 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
+def biclique(xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> T.Any:  #145 (line in Coconut source)
+    """biclique :: Graph g => [Vertex g] -> [Vertex g] -> g"""  #146 (line in Coconut source)
+    return _coconut_tail_call_of(fromGraph)(_G.biclique(xs, ys))  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(biclique)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(biclique)  #145 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def star(x: T.Any, ys: _coconut.typing.Iterable[T.Any]) -> T.Any:  #136 (line in Coconut source)
-    """star :: Graph g => Vertex g -> [Vertex g] -> g"""  #137 (line in Coconut source)
-    return _coconut_tail_call_of(fromGraph)(_G.star(x, ys))  #138 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
+def star(x: T.Any, ys: _coconut.typing.Iterable[T.Any]) -> T.Any:  #150 (line in Coconut source)
+    """star :: Graph g => Vertex g -> [Vertex g] -> g"""  #151 (line in Coconut source)
+    return _coconut_tail_call_of(fromGraph)(_G.star(x, ys))  #152 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(star)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(star)  #150 (line in Coconut source)
 
 
-@_coconut_tco  #141 (line in Coconut source)
-def tree(t: Node[T.Any]) -> T.Any:  #141 (line in Coconut source)
-    """tree :: Graph g => Tree (Vertex g) -> g"""  #142 (line in Coconut source)
-    return _coconut_tail_call_of(fromGraph)(_G.tree(t))  #143 (line in Coconut source)
+@_coconut_tco  #155 (line in Coconut source)
+def tree(t: Node[T.Any]) -> T.Any:  #155 (line in Coconut source)
+    """tree :: Graph g => Tree (Vertex g) -> g"""  #156 (line in Coconut source)
+    return _coconut_tail_call_of(fromGraph)(_G.tree(t))  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tree)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tree)  #155 (line in Coconut source)
 
 
-@_coconut_tco  #146 (line in Coconut source)
-def forest(trees: _coconut.typing.Iterable[Node[T.Any]]) -> T.Any:  #146 (line in Coconut source)
-    """forest :: Graph g => Forest (Vertex g) -> g"""  #147 (line in Coconut source)
-    return _coconut_tail_call_of(fromGraph)(_G.forest(trees))  #148 (line in Coconut source)
+@_coconut_tco  #160 (line in Coconut source)
+def forest(trees: _coconut.typing.Iterable[Node[T.Any]]) -> T.Any:  #160 (line in Coconut source)
+    """forest :: Graph g => Forest (Vertex g) -> g"""  #161 (line in Coconut source)
+    return _coconut_tail_call_of(fromGraph)(_G.forest(trees))  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forest)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forest)  #160 (line in Coconut source)
 
 
-__all__ = [  #151 (line in Coconut source)
-    "empty",  #152 (line in Coconut source)
-    "vertex",  #153 (line in Coconut source)
-    "overlay",  #154 (line in Coconut source)
-    "connect",  #155 (line in Coconut source)
-    "fromGraph",  #156 (line in Coconut source)
-    "edge",  #157 (line in Coconut source)
-    "vertices",  #158 (line in Coconut source)
-    "edges",  #159 (line in Coconut source)
-    "overlays",  #160 (line in Coconut source)
-    "connects",  #161 (line in Coconut source)
-    "isSubgraphOf",  #162 (line in Coconut source)
-    "path",  #163 (line in Coconut source)
-    "circuit",  #164 (line in Coconut source)
-    "clique",  #165 (line in Coconut source)
-    "biclique",  #166 (line in Coconut source)
-    "star",  #167 (line in Coconut source)
-    "tree",  #168 (line in Coconut source)
-    "forest"]  #169 (line in Coconut source)
+__all__ = [  #165 (line in Coconut source)
+    "empty",  #166 (line in Coconut source)
+    "vertex",  #167 (line in Coconut source)
+    "overlay",  #168 (line in Coconut source)
+    "connect",  #169 (line in Coconut source)
+    "fromGraph",  #170 (line in Coconut source)
+    "edge",  #171 (line in Coconut source)
+    "vertices",  #172 (line in Coconut source)
+    "edges",  #173 (line in Coconut source)
+    "overlays",  #174 (line in Coconut source)
+    "connects",  #175 (line in Coconut source)
+    "isSubgraphOf",  #176 (line in Coconut source)
+    "path",  #177 (line in Coconut source)
+    "circuit",  #178 (line in Coconut source)
+    "clique",  #179 (line in Coconut source)
+    "biclique",  #180 (line in Coconut source)
+    "star",  #181 (line in Coconut source)
+    "tree",  #182 (line in Coconut source)
+    "forest"]  #183 (line in Coconut source)

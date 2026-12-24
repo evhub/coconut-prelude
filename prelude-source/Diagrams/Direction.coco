@@ -18,11 +18,15 @@ data Direction(vector: Vector):
     newtype Direction v n
     """
 
-    def __transform__(self, t: Transformation) -> Direction = Direction(apply(t, self.vector))
+    def __transform__(self, t: Transformation) -> Direction = Direction(
+        apply(t, self.vector)
+    )
 
     def __theta__(self) -> Angle = _get_theta(self.vector)
 
-    def __withTheta__(self, a: Angle) -> Direction = Direction(_set_theta(self.vector, a))
+    def __withTheta__(self, a: Angle) -> Direction = Direction(
+        _set_theta(self.vector, a)
+    )
 
 
 #: _Dir :: Iso' (Direction v n) (v n)
@@ -67,4 +71,13 @@ def dirBetween(p: Point, q: Point) -> Direction =
     Direction(q.unP - p.unP)
 
 
-__all__ = ["Direction", "_Dir", "direction", "dir", "fromDirection", "fromDir", "angleBetweenDirs", "dirBetween"]
+__all__ = [
+    "Direction",
+    "_Dir",
+    "direction",
+    "dir",
+    "fromDirection",
+    "fromDir",
+    "angleBetweenDirs",
+    "dirBetween",
+]

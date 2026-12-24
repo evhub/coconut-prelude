@@ -11,7 +11,11 @@ from prelude.base.io import IO
 from prelude.base.types import Just, Maybe, Nothing, Unit, error, maybe, nothing
 from prelude.Data.Maybe import isJust
 from prelude.Development.Shake.FilePath import normaliseEx, toStandard
-from prelude.Development.Shake.Internal.Action import getShakeOptions, producesUnchecked, putWhen
+from prelude.Development.Shake.Internal.Action import (
+    getShakeOptions,
+    producesUnchecked,
+    putWhen,
+)
 from prelude.Development.Shake.Internal.Core import (
     BinaryOp,
     ChangedNothing,
@@ -97,7 +101,11 @@ def _all_stored(opts: ShakeOptions, key: FilesQ) -> IO[Maybe[FilesA]] =
 
 
 def _all_files(found: T.List[Maybe[FileA]]) -> Maybe[FilesA] =
-    Just(FilesA(tuple(map(.x, T.cast(T.List[Just[FileA]], found))))) if all(map(isJust, found)) else nothing
+    (
+        Just(FilesA(tuple(map(.x, T.cast(T.List[Just[FileA]], found)))))
+        if all(map(isJust, found))
+        else nothing
+    )
 
 
 def _files_equal(opts: ShakeOptions, a: FilesA, b: FilesA) -> EqualCost =
@@ -115,7 +123,10 @@ def _put_files(version: int, value: FilesA) -> bytes = _struct.pack("<i", versio
 
 
 def _get_files(data: bytes) -> (int; FilesA) =
-    (_struct.unpack_from("<i", data)[0], FilesA(tuple(unfold((rest => getFileA(rest) if rest else None), data[4:]))))
+    (
+        _struct.unpack_from("<i", data)[0],
+        FilesA(tuple(unfold((rest => getFileA(rest) if rest else None), data[4:]))),
+    )
 
 
 def _lint(opts: ShakeOptions, key: FilesQ, value: FilesA) -> IO[Maybe[str]] =
@@ -133,43 +144,92 @@ def _identity(opts: ShakeOptions, key: FilesQ, value: FilesA) -> Maybe[bytes]:
     return Just(b"".join(map(contentsOf, value.files)))
 
 
-def _run_files(opts: ShakeOptions, key: FilesQ, old: Maybe[bytes], mode: RunMode) -> Action[RunResult[FilesA]] =
+def _run_files(
+    opts: ShakeOptions,
+    key: FilesQ,
+    old: Maybe[bytes],
+    mode: RunMode,
+) -> Action[RunResult[FilesA]] =
     getUserRules(FilesRule, key, .name, rule => rule.act(_paths(key))) `bind` (
-        rules => _check(opts, key, rules, old, mode, {shakeRebuildApply(opts, path) for path in _paths(key)})
+        rules => _check(
+            opts,
+            key,
+            rules,
+            old,
+            mode,
+            {shakeRebuildApply(opts, path) for path in _paths(key)},
+        )
     )
 
 
 case def _check:
     type(
-        opts: ShakeOptions, key: FilesQ, rules: UserRules[Action[FilesA]], old: Maybe[bytes], mode: RunMode, how: T.Any
+        opts: ShakeOptions,
+        key: FilesQ,
+        rules: UserRules[Action[FilesA]],
+        old: Maybe[bytes],
+        mode: RunMode,
+        how: T.Any,
     ) -> Action[RunResult[FilesA]]
-    case(opts, key, rules, old, _, how if RebuildNow() in how) = _rebuild(opts, key, rules, old)
-    case(_, _, _, Just(old), _, how if RebuildLater() in how) = \pure(RunResult(ChangedNothing(), old, FilesA(())))
+    case(
+        opts,
+        key,
+        rules,
+        old,
+        _,
+        how if RebuildNow() in how
+    ) = _rebuild(opts, key, rules, old)
+    case(_, _, _, Just(old), _, how if RebuildLater() in how) = \pure(
+        RunResult(ChangedNothing(), old, FilesA(()))
+    )
     case(opts, key, rules, Nothing() as old, _, how if RebuildLater() in how) =
         liftAction(_all_stored(opts, key)) `bind` maybe$(_rebuild(opts, key, rules, old), now => (
             alwaysRerun `seqM` \pure(RunResult(ChangedStore(), _put_files(0, now), now))
         ))
-    case(opts, key, rules, Just(old), RunDependenciesSame(), _ if rules.isVersion(_get_files(old)[0])) =
+    case(
+        opts,
+        key,
+        rules,
+        Just(old),
+        RunDependenciesSame(),
+        _ if rules.isVersion(_get_files(old)[0])
+    ) =
         liftAction(_all_stored(opts, key)) `bind` maybe$(
             _rebuild(opts, key, rules, Just(old)),
-            now => _compare(opts, key, rules, old, now, _files_equal(opts, _get_files(old)[1], now)),
+            now => _compare(
+                opts, key, rules, old, now, _files_equal(opts, _get_files(old)[1], now)
+            ),
         )
     case(opts, key, rules, old, _, _) = _rebuild(opts, key, rules, old)
 
 
 case def _compare:
     type(
-        opts: ShakeOptions, key: FilesQ, rules: UserRules[Action[FilesA]], old: bytes, now: FilesA, cost: EqualCost
+        opts: ShakeOptions,
+        key: FilesQ,
+        rules: UserRules[Action[FilesA]],
+        old: bytes,
+        now: FilesA,
+        cost: EqualCost,
     ) -> Action[RunResult[FilesA]]
     case(opts, key, rules, old, _, NotEqual()) = _rebuild(opts, key, rules, Just(old))
-    case(_, _, _, old, _, EqualCheap()) = \pure(RunResult(ChangedNothing(), old, _get_files(old)[1]))
-    case(_, _, _, old, now, _) = \pure(RunResult(ChangedStore(), _put_files(_get_files(old)[0], now), now))
+    case(_, _, _, old, _, EqualCheap()) = \pure(
+        RunResult(ChangedNothing(), old, _get_files(old)[1])
+    )
+    case(_, _, _, old, now, _) = \pure(
+        RunResult(ChangedStore(), _put_files(_get_files(old)[0], now), now)
+    )
 
 
 def _rebuild(
-    opts: ShakeOptions, key: FilesQ, rules: UserRules[Action[FilesA]], old: Maybe[bytes]
+    opts: ShakeOptions,
+    key: FilesQ,
+    rules: UserRules[Action[FilesA]],
+    old: Maybe[bytes],
 ) -> Action[RunResult[FilesA]] =
-    putWhen(Verbose(), f"# {key.__show__()}") `bind` (_ => _rebuild_with(opts, key, old, rules.problem, rules.matches))
+    putWhen(Verbose(), f"# {key.__show__()}") `bind` (
+        _ => _rebuild_with(opts, key, old, rules.problem, rules.matches)
+    )
 
 
 case def _rebuild_with:
@@ -181,7 +241,9 @@ case def _rebuild_with:
         matches: T.List[(int; Action[FilesA])],
     ) -> Action[RunResult[FilesA]]
     case(opts, key, old, _, [(version, act)]) = withHistory(version, act, _made("&%>", _paths(key))) |> fmap$(new => RunResult(
-        ChangedRecomputeSame() if old `isinstance` Just and _files_equal(opts, _get_files(old.x)[1], new) != NotEqual()
+        ChangedRecomputeSame()
+        if old `isinstance` Just
+        and _files_equal(opts, _get_files(old.x)[1], new) != NotEqual()
         else ChangedRecomputeDiff(),
         _put_files(version, new),
         new,
@@ -189,7 +251,9 @@ case def _rebuild_with:
     case(_, _, _, problem, _) = throwAction(problem)
 
 
-def _put_paths(key: FilesQ) -> bytes = "\0".join(_paths(key)).encode("utf-8", "surrogateescape")
+def _put_paths(key: FilesQ) -> bytes = "\0".join(_paths(key)).encode(
+    "utf-8", "surrogateescape"
+)
 
 
 def _get_paths(data: bytes) -> FilesQ =
@@ -198,21 +262,32 @@ def _get_paths(data: bytes) -> FilesQ =
 
 #: defaultRuleFiles :: Rules ()
 defaultRuleFiles: Rules[Unit] = getShakeOptionsRules `bind` (opts => addBuiltinRuleEx(
-    FilesQ, BinaryOp(_put_paths, _get_paths), _lint$(opts), _identity$(opts), _run_files$(opts)
+    FilesQ,
+    BinaryOp(_put_paths, _get_paths),
+    _lint$(opts),
+    _identity$(opts),
+    _run_files$(opts),
 ))
 
 
 def _made(name: str, paths: T.Tuple[str, ...]) -> Action[FilesA] =
     getShakeOptions `bind` (opts => liftAction(IO(() => [
         storedValue(
-            opts._replace(shakeChange=ChangeModtime()) if opts.shakeChange == ChangeModtimeAndDigestInput() else opts,
+            opts._replace(
+                shakeChange=ChangeModtime()
+            ) if opts.shakeChange == ChangeModtimeAndDigestInput() else opts,
             FileQ(path),
         )
         for path in paths
     ])) |> fmap$(_check_made$(name, opts.shakeCreationCheck, paths)))
 
 
-def _check_made(name: str, check: bool, paths: T.Tuple[str, ...], found: T.List[Maybe[FileA]]) -> FilesA =
+def _check_made(
+    name: str,
+    check: bool,
+    paths: T.Tuple[str, ...],
+    found: T.List[Maybe[FileA]],
+) -> FilesA =
     (
         _all_files(found) |> maybe$(FilesA(()), ident) if not missing or not check
         else error("\n".join([
@@ -224,20 +299,29 @@ def _check_made(name: str, check: bool, paths: T.Tuple[str, ...], found: T.List[
 
 
 def _one_of(paths: T.Tuple[str, ...], i: int) -> Action[Maybe[FileA]] =
-    apply1(FilesQ(tuple(map(fileQ, paths)))) |> fmap$(result => Just(result.files[i]) if result.files else nothing)
+    apply1(FilesQ(tuple(map(fileQ, paths)))) |> fmap$(
+        result => Just(result.files[i]) if result.files else nothing
+    )
 
 
 def _checked(patterns: T.Tuple[str, ...]) -> T.Tuple[str, ...] =
     (
         patterns if compatible(patterns) else error("\n".join([
             "All patterns to &%> must have the same number and position of ** and * wildcards",
-            *(f"* {p}{'' if compatible([p, patterns[0]]) else ' (incompatible)'}" for p in patterns),
+            *(
+                f"* {p}{'' if compatible([p, patterns[0]]) else ' (incompatible)'}"
+                for p in patterns
+            ),
         ]))
     )
 
 
 case def _files_rule:
-    type(patterns: T.Tuple[str, ...], act: T.List[str] -> Action[T.Any], name: str) -> Rules[Unit]
+    type(
+        patterns: T.Tuple[str, ...],
+        act: T.List[str] -> Action[T.Any],
+        name: str,
+    ) -> Rules[Unit]
     case((pattern,), act, _) = pattern %> (path => act([path]))
     case(patterns, act, name) =
         (
@@ -250,9 +334,21 @@ case def _files_rule:
         )
 
 
-def _forward(patterns: T.Tuple[str, ...], i: int, path: str) -> Maybe[Action[Maybe[FileA]]] =
+def _forward(
+    patterns: T.Tuple[str, ...],
+    i: int,
+    path: str,
+) -> Maybe[Action[Maybe[FileA]]] =
     (
-        Just(_one_of(tuple(substitute(extract(patterns[i], path), pattern) for pattern in patterns), i))
+        Just(
+            _one_of(
+                tuple(
+                    substitute(extract(patterns[i], path), pattern)
+                    for pattern in patterns
+                ),
+                i,
+            )
+        )
         if patterns[i] ?== path else nothing
     )
 
@@ -261,7 +357,10 @@ def _simple_first(patterns: str[], rules: Rules[Unit]) -> Rules[Unit] =
     rules if all(map(simple, patterns)) else priority(0.5, rules)
 
 
-def _make(paths: T.Tuple[str, ...], act: T.List[str] -> Action[T.Any]) -> Action[FilesA] =
+def _make(
+    paths: T.Tuple[str, ...],
+    act: T.List[str] -> Action[T.Any],
+) -> Action[FilesA] =
     (
         liftAction(makeDirectories(paths))
         `seqM` trackAllow(paths)
@@ -278,7 +377,9 @@ def (patterns: FilePattern[]) &%> (act: T.List[str] -> Action[T.Any]) -> Rules[U
     --  wildcards:
     --  ["*.o", "*.hi"] &%> (def ([o, hi]) => cmd_("ghc -c", [o -<.> "hs"]))
     """
-    _files_rule(_checked(tuple(patterns)), act, f"{list(patterns)} &%> at {ruleLocation()}")
+    _files_rule(
+        _checked(tuple(patterns)), act, f"{list(patterns)} &%> at {ruleLocation()}"
+    )
 
 
 def (test: str -> Maybe[str[]]) &?> (act: T.List[str] -> Action[T.Any]) -> Rules[Unit] =
@@ -291,23 +392,38 @@ def (test: str -> Maybe[str[]]) &?> (act: T.List[str] -> Action[T.Any]) -> Rules
         FilesRule(name, paths => checked(paths[0]) |> fmap$(_same_files$(paths, act)))
     )) where:
         name = f"&?> at {ruleLocation()}"
-        checked = _checked_test$(path => test(path) |> fmap$(paths => tuple(map(normaliseEx ..> toStandard, paths))))
+        checked = _checked_test$(
+            path => test(path) |> fmap$(
+                paths => tuple(map(normaliseEx ..> toStandard, paths))
+            )
+        )
 
 
 def _same_files(
-    paths: T.Tuple[str, ...], act: T.List[str] -> Action[T.Any], found: T.Tuple[str, ...]
+    paths: T.Tuple[str, ...],
+    act: T.List[str] -> Action[T.Any],
+    found: T.Tuple[str, ...],
 ) -> Action[FilesA] =
     (
         _make(paths, act) if found == paths
-        else throwAction(ValueError(f"Error, &?> is incompatible with {list(paths)} vs {list(found)}"))
+        else throwAction(
+            ValueError(f"Error, &?> is incompatible with {list(paths)} vs {list(found)}")
+        )
     )
 
 
-def _checked_test(test: str -> Maybe[T.Tuple[str, ...]], path: str) -> Maybe[T.Tuple[str, ...]] =
+def _checked_test(
+    test: str -> Maybe[T.Tuple[str, ...]],
+    path: str,
+) -> Maybe[T.Tuple[str, ...]] =
     test(path) |> fmap$(_check_test$(test, path))
 
 
-def _check_test(test: str -> Maybe[T.Tuple[str, ...]], path: str, paths: T.Tuple[str, ...]) -> T.Tuple[str, ...]:
+def _check_test(
+    test: str -> Maybe[T.Tuple[str, ...]],
+    path: str,
+    paths: T.Tuple[str, ...],
+) -> T.Tuple[str, ...]:
     if path not in paths:
         return error("\n".join([
             "Invariant broken in &?>, did not return the input (after normalisation).",

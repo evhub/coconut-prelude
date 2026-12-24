@@ -78,7 +78,10 @@ def test_Kleisli_choice() -> None:
 
 def test_Kleisli_apply_and_plus() -> None:
     assert (Kleisli(n => Just((half, n))) `andThen` app).runKleisli(4) == Just(2)
-    assert plusArrow(half, Kleisli(def (n: int) => Just(n * 3 + 1))).runKleisli(3) == Just(10)
+    assert (
+        plusArrow(half, Kleisli(def (n: int) => Just(n * 3 + 1))).runKleisli(3)
+        == Just(10)
+    )
     assert plusArrow(half, (.*3)).runKleisli(3) == Just(9)
     assert plusArrow(zeroArrow, neighbors).runKleisli(1) == [0, 2]
     assert plusArrow(neighbors, neighbors).runKleisli(1) == [0, 2, 0, 2]
@@ -87,10 +90,18 @@ def test_Kleisli_apply_and_plus() -> None:
 
 def test_ArrowMonad() -> None:
     m = ArrowMonad(Kleisli(_ => [1, 2]))
-    assert (m >>>= (x => ArrowMonad(Kleisli(_ => [x, x * 10])))).runArrowMonad.runKleisli(()) == [1, 10, 2, 20]
+    assert (
+        (m >>>= (x => ArrowMonad(Kleisli(_ => [x, x * 10])))).runArrowMonad.runKleisli(
+            ()
+        )
+        == [1, 10, 2, 20]
+    )
     assert (m >>>= (x => pure(x + 1))).runArrowMonad.runKleisli(()) == [2, 3]
     # over functions, it's the monad of functions from ()
-    assert (ArrowMonad(const(3)) >>>= (x => ArrowMonad(const(x + 1)))).runArrowMonad(()) == 4
+    assert (
+        (ArrowMonad(const(3)) >>>= (x => ArrowMonad(const(x + 1)))).runArrowMonad(())
+        == 4
+    )
 
 
 def test_loop() -> None:
@@ -106,7 +117,9 @@ def test_loop() -> None:
 data Circuit[A, B](step: A -> (T.Any; B)):
     """A stateful stream function: feeding it an input gives an output and the next circuit."""
     @staticmethod
-    def __arr__(func: T.Any -> T.Any) -> Circuit = Circuit(x => (Circuit.__arr__(func), func(x)))
+    def __arr__(func: T.Any -> T.Any) -> Circuit = Circuit(
+        x => (Circuit.__arr__(func), func(x))
+    )
 
     def __andThen__(self, other: Circuit) -> Circuit =
         def step(x: T.Any) -> (Circuit; T.Any) =
@@ -153,7 +166,9 @@ def test_arrow_laws() -> None:
     f, g = (.+3), (.*2)
     step: Kleisli[int, int] = Kleisli(n => Just(n + 1) if n > 0 else nothing)
 
-    def same(k1: T.Any, k2: T.Any) -> T.Any = def (n: int) => k1.runKleisli(n) == k2.runKleisli(n)
+    def same(k1: T.Any, k2: T.Any) -> T.Any = def (n: int) => k1.runKleisli(
+        n
+    ) == k2.runKleisli(n)
 
     def same_pair(k1: T.Any, k2: T.Any) -> T.Any = def (p: (int; int)) => k1.runKleisli(p) == k2.runKleisli(p)
 

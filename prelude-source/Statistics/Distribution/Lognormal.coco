@@ -11,9 +11,21 @@ from prelude.util import readable_function
 from prelude.Data.Either import either
 from prelude.Numeric.MathFunctions.Constants import m_max_log
 from prelude.Numeric.SpecFunctions import expm1, log1p
-from prelude.Statistics.Distribution.Normal import NormalDistribution, normalDistrErr, standard
+from prelude.Statistics.Distribution.Normal import (
+    NormalDistribution,
+    normalDistrErr,
+    standard,
+)
 from prelude.Statistics.Distribution import (
-    ContDistr, complCumulative, cumulative, complQuantile, entropy, logDensity, mean, quantile, variance,
+    ContDistr,
+    complCumulative,
+    cumulative,
+    complQuantile,
+    entropy,
+    logDensity,
+    mean,
+    quantile,
+    variance,
 )
 from prelude.Statistics.Internal import shown
 
@@ -22,20 +34,28 @@ data LognormalDistribution(logarithm: NormalDistribution) from ContDistr:
     """
     newtype LognormalDistribution = LND NormalDistribution
     """
-    def __cumulative__(self, x: float) -> float = cumulative(self.logarithm, _math.log(x)) if x > 0 else 0.0
+    def __cumulative__(self, x: float) -> float = (
+        cumulative(self.logarithm, _math.log(x)) if x > 0 else 0.0
+    )
 
-    def __complCumulative__(self, x: float) -> float = complCumulative(self.logarithm, _math.log(x)) if x > 0 else 1.0
+    def __complCumulative__(self, x: float) -> float = (
+        complCumulative(self.logarithm, _math.log(x)) if x > 0 else 1.0
+    )
 
     def __logDensity__(self, x: float) -> float =
         logDensity(self.logarithm, _math.log(x)) - _math.log(x) if x > 0 else -_math.inf
 
-    def __quantile__(self, p: float) -> float = _math.exp(quantile(self.logarithm, p)) if p < 1 else _math.inf
+    def __quantile__(self, p: float) -> float = (
+        _math.exp(quantile(self.logarithm, p)) if p < 1 else _math.inf
+    )
 
     def __complQuantile__(self, p: float) -> float = (
         _math.exp(complQuantile(self.logarithm, p)) if p > 0 else _math.inf
     )
 
-    def __mean__(self) -> float = _math.exp(mean(self.logarithm) + variance(self.logarithm) / 2)
+    def __mean__(self) -> float = _math.exp(
+        mean(self.logarithm) + variance(self.logarithm) / 2
+    )
 
     def __variance__(self) -> float = expm1(v) * _math.exp(2 * mean(self.logarithm) + v) where:
         v = variance(self.logarithm)
@@ -46,10 +66,14 @@ data LognormalDistribution(logarithm: NormalDistribution) from ContDistr:
     def __fromSample__(xs: float[]) -> Maybe[LognormalDistribution] =
         (
             nothing if any(x <= 0 for x in xs)
-            else NormalDistribution.__fromSample__(list(map(_math.log, xs))) |> fmap$(LognormalDistribution)
+            else NormalDistribution.__fromSample__(list(map(_math.log, xs))) |> fmap$(
+                LognormalDistribution
+            )
         )
 
-    def __showsPrec__(self, d: int) -> ShowS = shown("lognormalDistr", *self.logarithm)(d)
+    def __showsPrec__(self, d: int) -> ShowS = shown("lognormalDistr", *self.logarithm)(
+        d
+    )
 
 
 def lognormalDistr(mu: float, sigma: float) -> LognormalDistribution =
@@ -71,7 +95,10 @@ def lognormalDistrErr(mu: float, sigma: float) -> Either[str, LognormalDistribut
         limit = _math.sqrt(max(0.0, m_max_log - 2 * mu))
 
 
-def lognormalDistrMeanStddevErr(m: float, s: float) -> Either[str, LognormalDistribution] =
+def lognormalDistrMeanStddevErr(
+    m: float,
+    s: float,
+) -> Either[str, LognormalDistribution] =
     """
     lognormalDistrMeanStddevErr :: Double -> Double -> Either String LognormalDistribution
     -- given its own mean and standard deviation

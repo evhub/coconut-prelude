@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9f826148
+# __coconut_hash__ = 0xa873f748
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_zip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -140,121 +140,146 @@ from prelude.Data.Binary import encode  #49 (line in Coconut source)
 from prelude.tests.helpers import raised  #50 (line in Coconut source)
 
 WORK = b"all work and no play" * 50  #52 (line in Coconut source)
-ARCHIVE = Archive([toEntry("dir/work.txt", 1000000000, WORK), toEntry("é", 0, b"hi"), toEntry("dir/", 0, b"")])  #53 (line in Coconut source)
+ARCHIVE = Archive([  #53 (line in Coconut source)
+        toEntry("dir/work.txt", 1000000000, WORK),  #55 (line in Coconut source)
+        toEntry("é", 0, b"hi"),  #56 (line in Coconut source)
+        toEntry("dir/", 0, b"")])  #57 (line in Coconut source)
 
 
-def test_round_trip() -> None:  #56 (line in Coconut source)
-    work, short, _ = ARCHIVE.zEntries  #57 (line in Coconut source)
-    assert (work.eCompressionMethod, short.eCompressionMethod) == (Deflate(), NoCompression())  #58 (line in Coconut source)
-    assert (fromEntry(work), fromEntry(short)) == (WORK, b"hi")  #59 (line in Coconut source)
-    again = toArchive(fromArchive(ARCHIVE))  #60 (line in Coconut source)
-    assert filesInArchive(again) == ["dir/work.txt", "é", "dir/"]  #61 (line in Coconut source)
-    assert again.zEntries[0] == work and again.zEntries[1] == short._replace(eLastModified=315532800)  #62 (line in Coconut source)
-    whole = ARCHIVE._replace(zSignature=Just(b"signed"), zComment=b"PK\5\6 a comment")  #63 (line in Coconut source)
-    assert toArchive(fromArchive(whole))._replace(zEntries=[]) == whole._replace(zEntries=[])  #64 (line in Coconut source)
-    assert toArchive(fromArchive(emptyArchive)) == emptyArchive == decode(Archive, encode(emptyArchive))  #65 (line in Coconut source)
-    assert decode(Archive, encode(ARCHIVE)) == again  #66 (line in Coconut source)
+def test_round_trip() -> None:  #62 (line in Coconut source)
+    work, short, _ = ARCHIVE.zEntries  #63 (line in Coconut source)
+    assert (work.eCompressionMethod, short.eCompressionMethod) == (  #64 (line in Coconut source)
+        Deflate(), NoCompression())  #65 (line in Coconut source)
+    assert (fromEntry(work), fromEntry(short)) == (WORK, b"hi")  #67 (line in Coconut source)
+    again = toArchive(fromArchive(ARCHIVE))  #68 (line in Coconut source)
+    assert filesInArchive(again) == ["dir/work.txt", "é", "dir/"]  #69 (line in Coconut source)
+    assert again.zEntries[0] == work and again.zEntries[1] == short._replace(  #70 (line in Coconut source)
+        eLastModified=315532800)  #71 (line in Coconut source)
+    whole = ARCHIVE._replace(zSignature=Just(b"signed"), zComment=b"PK\5\6 a comment")  #73 (line in Coconut source)
+    assert toArchive(fromArchive(whole))._replace(zEntries=[]) == whole._replace(  #74 (line in Coconut source)
+        zEntries=[])  #75 (line in Coconut source)
+    assert (  #77 (line in Coconut source)
+        toArchive(fromArchive(emptyArchive))  #78 (line in Coconut source)
+        == emptyArchive  #79 (line in Coconut source)
+        == decode(Archive, encode(emptyArchive)))  #80 (line in Coconut source)
+    assert decode(Archive, encode(ARCHIVE)) == again  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_round_trip)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_round_trip)  #62 (line in Coconut source)
 
 
-def test_zipfile_reads_it() -> None:  #69 (line in Coconut source)
-    with zipfile.ZipFile(io.BytesIO(fromArchive(ARCHIVE._replace(zComment=b"hello")))) as archive:  #70 (line in Coconut source)
-        assert archive.testzip() is None and archive.comment == b"hello"  #71 (line in Coconut source)
-        assert archive.namelist() == ["dir/work.txt", "é", "dir/"]  #72 (line in Coconut source)
-        assert archive.read("dir/work.txt") == WORK  #73 (line in Coconut source)
-        assert archive.getinfo("dir/work.txt").date_time == (2001, 9, 9, 1, 46, 40)  #74 (line in Coconut source)
+def test_zipfile_reads_it() -> None:  #85 (line in Coconut source)
+    with zipfile.ZipFile(  #86 (line in Coconut source)
+        io.BytesIO(fromArchive(ARCHIVE._replace(zComment=b"hello")))  #87 (line in Coconut source)
+        ) as archive:  #88 (line in Coconut source)
+        assert archive.testzip() is None and archive.comment == b"hello"  #89 (line in Coconut source)
+        assert archive.namelist() == ["dir/work.txt", "é", "dir/"]  #90 (line in Coconut source)
+        assert archive.read("dir/work.txt") == WORK  #91 (line in Coconut source)
+        assert archive.getinfo("dir/work.txt").date_time == (2001, 9, 9, 1, 46, 40)  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zipfile_reads_it)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zipfile_reads_it)  #85 (line in Coconut source)
 
 
-class Unseekable(io.RawIOBase):  #77 (line in Coconut source)
-    """A file that a zip has to be written to in order, with sizes after contents."""  #78 (line in Coconut source)
+class Unseekable(io.RawIOBase):  #95 (line in Coconut source)
+    """A file that a zip has to be written to in order, with sizes after contents."""  #96 (line in Coconut source)
 
-    def __init__(self) -> None:  #80 (line in Coconut source)
-        self.written = bytearray()  #81 (line in Coconut source)
-
-
-    def writable(self) -> bool:  #83 (line in Coconut source)
-        return True  #83 (line in Coconut source)
+    def __init__(self) -> None:  #98 (line in Coconut source)
+        self.written = bytearray()  #99 (line in Coconut source)
 
 
-    def write(self, b: T.Any, /) -> int:  #85 (line in Coconut source)
-        self.written.extend(b)  #86 (line in Coconut source)
-        return len(b)  #87 (line in Coconut source)
+    def writable(self) -> bool:  #101 (line in Coconut source)
+        return True  #101 (line in Coconut source)
+
+
+    def write(self, b: T.Any, /) -> int:  #103 (line in Coconut source)
+        self.written.extend(b)  #104 (line in Coconut source)
+        return len(b)  #105 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #87 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #87 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #105 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #105 (line in Coconut source)
 
-@pytest.mark.parametrize("method", [zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED])  #90 (line in Coconut source)
-def test_reads_zipfiles(method: int) -> None:  #91 (line in Coconut source)
-    out = Unseekable()  #92 (line in Coconut source)
-    with zipfile.ZipFile(T.cast(T.Any, out), "w", method) as archive:  #93 (line in Coconut source)
-        archive.writestr(zipfile.ZipInfo("PK\7\x08.txt", (2020, 1, 2, 3, 4, 6)), WORK + b"PK\7\x08", method)  #94 (line in Coconut source)
-        archive.writestr("b/é", b"PK\5\6")  #95 (line in Coconut source)
-    contents = bytes(out.written)  #96 (line in Coconut source)
-    found = toArchive(contents)  #97 (line in Coconut source)
-    assert filesInArchive(found) == ["PK\7\x08.txt", "b/é"]  #98 (line in Coconut source)
-    assert [fromEntry(entry) for entry in found.zEntries] == [WORK + b"PK\7\x08", b"PK\5\6"]  #99 (line in Coconut source)
-    assert found.zEntries[0].eLastModified == 1577934246, _coconut_assert_msg('found.zEntries[0].eLastModified == 1577934246', 'found.zEntries[0].eLastModified', found.zEntries[0].eLastModified)  #100 (line in Coconut source)
+@pytest.mark.parametrize("method", [zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED])  #108 (line in Coconut source)
+def test_reads_zipfiles(method: int) -> None:  #109 (line in Coconut source)
+    out = Unseekable()  #110 (line in Coconut source)
+    with zipfile.ZipFile(T.cast(T.Any, out), "w", method) as archive:  #111 (line in Coconut source)
+        archive.writestr(  #112 (line in Coconut source)
+            zipfile.ZipInfo("PK\7\x08.txt", (2020, 1, 2, 3, 4, 6)),  #113 (line in Coconut source)
+            WORK + b"PK\7\x08",  #114 (line in Coconut source)
+            method)  #115 (line in Coconut source)
+        archive.writestr("b/é", b"PK\5\6")  #117 (line in Coconut source)
+    contents = bytes(out.written)  #118 (line in Coconut source)
+    found = toArchive(contents)  #119 (line in Coconut source)
+    assert filesInArchive(found) == ["PK\7\x08.txt", "b/é"]  #120 (line in Coconut source)
+    assert [fromEntry(entry) for entry in found.zEntries] == [  #121 (line in Coconut source)
+        WORK + b"PK\7\x08", b"PK\5\6"]  #122 (line in Coconut source)
+    assert found.zEntries[0].eLastModified == 1577934246, _coconut_assert_msg('found.zEntries[0].eLastModified == 1577934246', 'found.zEntries[0].eLastModified', found.zEntries[0].eLastModified)  #124 (line in Coconut source)
 # a program can come before the archive
-    assert toArchive(b"#!/bin/sh PK\1\2" + contents) == found  #102 (line in Coconut source)
+    assert toArchive(b"#!/bin/sh PK\1\2" + contents) == found  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reads_zipfiles)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reads_zipfiles)  #108 (line in Coconut source)
 
 
-def test_failures() -> None:  #105 (line in Coconut source)
-    contents = fromArchive(ARCHIVE)  #106 (line in Coconut source)
-    assert toArchiveOrFail(b"") == Left("Did not find end of central directory signature")  #107 (line in Coconut source)
-    assert toArchiveOrFail(contents[:-1]) == Left("Did not find end of central directory signature")  #108 (line in Coconut source)
-    assert toArchiveOrFail(b"XX" + contents[2:]) == Left("Unable to find data at offset 0")  #109 (line in Coconut source)
-    assert toArchiveOrFail(contents.replace(b"\x14\0\0\x08\x08\0", b"\x14\0\0\x08\x63\0")) == Left(  #110 (line in Coconut source)
-        "Unknown compression method 99")  #111 (line in Coconut source)
-    assert "end of central directory" in str(raised(lambda: toArchive(b"")))  #113 (line in Coconut source)
-    assert toArchiveOrFail(contents) == Right(toArchive(contents))  #114 (line in Coconut source)
+def test_failures() -> None:  #129 (line in Coconut source)
+    contents = fromArchive(ARCHIVE)  #130 (line in Coconut source)
+    assert toArchiveOrFail(b"") == Left(  #131 (line in Coconut source)
+        "Did not find end of central directory signature")  #132 (line in Coconut source)
+    assert toArchiveOrFail(contents[:-1]) == Left(  #134 (line in Coconut source)
+        "Did not find end of central directory signature")  #135 (line in Coconut source)
+    assert toArchiveOrFail(b"XX" + contents[2:]) == Left(  #137 (line in Coconut source)
+        "Unable to find data at offset 0")  #138 (line in Coconut source)
+    assert toArchiveOrFail(contents.replace(b"\x14\0\0\x08\x08\0", b"\x14\0\0\x08\x63\0")) == Left(  #140 (line in Coconut source)
+        "Unknown compression method 99")  #141 (line in Coconut source)
+    assert "end of central directory" in str(raised(lambda: toArchive(b"")))  #143 (line in Coconut source)
+    assert toArchiveOrFail(contents) == Right(toArchive(contents))  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_failures)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_failures)  #129 (line in Coconut source)
 
 
-def test_limits() -> None:  #117 (line in Coconut source)
-    many = Archive([toEntry("a", 0, b""),] * 65535)  #118 (line in Coconut source)
-    assert raised(lambda: fromArchive(many)) == Zip64NotSupported("65535 or more entries require ZIP64")  #119 (line in Coconut source)
+def test_limits() -> None:  #147 (line in Coconut source)
+    many = Archive([toEntry("a", 0, b""),] * 65535)  #148 (line in Coconut source)
+    assert raised(lambda: fromArchive(many)) == Zip64NotSupported(  #149 (line in Coconut source)
+        "65535 or more entries require ZIP64")  #150 (line in Coconut source)
 # times that it doesn't have become the nearest that it does
-    times = Archive([toEntry("future", 99999999999, b""), toEntry("past", -99999, b"")])  #121 (line in Coconut source)
-    assert [entry.eLastModified for entry in toArchive(fromArchive(times)).zEntries] == [4354819198, 315532800]  #122 (line in Coconut source)
+    times = Archive([toEntry("future", 99999999999, b""), toEntry("past", -99999, b"")])  #153 (line in Coconut source)
+    assert [entry.eLastModified for entry in toArchive(fromArchive(times)).zEntries] == [  #154 (line in Coconut source)
+        4354819198, 315532800]  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_limits)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_limits)  #147 (line in Coconut source)
 
 
-def test_names() -> None:  #125 (line in Coconut source)
-    contents = fromArchive(Archive([toEntry("??", 0, b""),]))  #126 (line in Coconut source)
-    old = contents.replace(b"\x14\0\0\x08", b"\x14\0\0\0")  #127 (line in Coconut source)
-    assert filesInArchive(toArchive(old.replace(b"??", b"\x82a"))) == ["éa",]  #128 (line in Coconut source)
-    assert filesInArchive(toArchive(contents.replace(b"??", b"\xc3\xa9"))) == ["é",]  #129 (line in Coconut source)
-    assert filesInArchive(toArchive(contents.replace(b"??", b"\x82a"))) == ["\ufffda",]  #130 (line in Coconut source)
-    assert [toEntry(path, 0, b"").eRelativePath for path in ["./a//b", "/c", "d/./e/"]] == ["a/b", "c", "d/e/"]  #131 (line in Coconut source)
+def test_names() -> None:  #159 (line in Coconut source)
+    contents = fromArchive(Archive([toEntry("??", 0, b""),]))  #160 (line in Coconut source)
+    old = contents.replace(b"\x14\0\0\x08", b"\x14\0\0\0")  #161 (line in Coconut source)
+    assert filesInArchive(toArchive(old.replace(b"??", b"\x82a"))) == ["éa",]  #162 (line in Coconut source)
+    assert filesInArchive(toArchive(contents.replace(b"??", b"\xc3\xa9"))) == ["é",]  #163 (line in Coconut source)
+    assert filesInArchive(toArchive(contents.replace(b"??", b"\x82a"))) == ["\ufffda",]  #164 (line in Coconut source)
+    assert (  #165 (line in Coconut source)
+        [toEntry(path, 0, b"").eRelativePath for path in ["./a//b", "/c", "d/./e/"]]  #166 (line in Coconut source)
+        == ["a/b", "c", "d/e/"])  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_names)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_names)  #159 (line in Coconut source)
 
 
-def test_entries() -> None:  #134 (line in Coconut source)
-    new = toEntry("./dir/work.txt", 0, b"play")  #135 (line in Coconut source)
-    changed = addEntryToArchive(new, ARCHIVE)  #136 (line in Coconut source)
-    assert filesInArchive(changed) == ["dir/work.txt", "é", "dir/"]  #137 (line in Coconut source)
-    assert findEntryByPath("dir//work.txt", changed) == Just(new) and findEntryByPath("work.txt", changed) == nothing  #138 (line in Coconut source)
-    assert filesInArchive(deleteEntryFromArchive("./é", changed)) == ["dir/work.txt", "dir/"]  #139 (line in Coconut source)
+def test_entries() -> None:  #171 (line in Coconut source)
+    new = toEntry("./dir/work.txt", 0, b"play")  #172 (line in Coconut source)
+    changed = addEntryToArchive(new, ARCHIVE)  #173 (line in Coconut source)
+    assert filesInArchive(changed) == ["dir/work.txt", "é", "dir/"]  #174 (line in Coconut source)
+    assert (  #175 (line in Coconut source)
+        findEntryByPath("dir//work.txt", changed) == Just(new)  #176 (line in Coconut source)
+        and findEntryByPath("work.txt", changed) == nothing)  #177 (line in Coconut source)
+    assert filesInArchive(deleteEntryFromArchive("./é", changed)) == [  #179 (line in Coconut source)
+        "dir/work.txt", "dir/"]  #180 (line in Coconut source)
 
 
 # (from zip-archive's own tests: its password is s3cr3t)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_entries)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_entries)  #171 (line in Coconut source)
 
 
 ENCRYPTED = bytes.fromhex("""
@@ -264,152 +289,189 @@ ENCRYPTED = bytes.fromhex("""
     8aea1400000008000000080018000000000001000000a48100000000746573742e74787455540500
     03ba8b025c75780b000104f60100000414000000504b050600000000010001004e00000066000000
     0000
-""")  #150 (line in Coconut source)
+""")  #192 (line in Coconut source)
 
 
-def test_encrypted(tmp_path: T.Any) -> None:  #153 (line in Coconut source)
-    archive = toArchive(ENCRYPTED)  #154 (line in Coconut source)
-    entry, = archive.zEntries  #155 (line in Coconut source)
-    assert isEncryptedEntry(entry) and not isEncryptedEntry(ARCHIVE.zEntries[0])  #156 (line in Coconut source)
-    assert fromEncryptedEntry("s3cr3t", entry) == Just(b"SUCCESS\n")  #157 (line in Coconut source)
-    assert fromEncryptedEntry("INCORRECT", entry) == nothing  #158 (line in Coconut source)
-    short = toEntry("short", 0, b"short")._replace(eEncryptionMethod=PKWAREEncryption(0))  #159 (line in Coconut source)
-    assert fromEncryptedEntry("password", short) == nothing  #160 (line in Coconut source)
-    assert fromEncryptedEntry("unused", ARCHIVE.zEntries[0]) == Just(WORK)  #161 (line in Coconut source)
-    error = raised(lambda: unIO(extractFilesFromArchive([OptDestination(str(tmp_path)),], archive)))  #162 (line in Coconut source)
-    assert error == CannotWriteEncryptedEntry("test.txt")  #163 (line in Coconut source)
+def test_encrypted(tmp_path: T.Any) -> None:  #195 (line in Coconut source)
+    archive = toArchive(ENCRYPTED)  #196 (line in Coconut source)
+    entry, = archive.zEntries  #197 (line in Coconut source)
+    assert isEncryptedEntry(entry) and not isEncryptedEntry(ARCHIVE.zEntries[0])  #198 (line in Coconut source)
+    assert fromEncryptedEntry("s3cr3t", entry) == Just(b"SUCCESS\n")  #199 (line in Coconut source)
+    assert fromEncryptedEntry("INCORRECT", entry) == nothing  #200 (line in Coconut source)
+    short = toEntry("short", 0, b"short")._replace(eEncryptionMethod=PKWAREEncryption(0))  #201 (line in Coconut source)
+    assert fromEncryptedEntry("password", short) == nothing  #202 (line in Coconut source)
+    assert fromEncryptedEntry("unused", ARCHIVE.zEntries[0]) == Just(WORK)  #203 (line in Coconut source)
+    error = raised(  #204 (line in Coconut source)
+        lambda: unIO(extractFilesFromArchive([OptDestination(str(tmp_path)),], archive)))  #205 (line in Coconut source)
+    assert error == CannotWriteEncryptedEntry("test.txt")  #207 (line in Coconut source)
 
 
 # Files:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_encrypted)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_encrypted)  #195 (line in Coconut source)
 
 
-@pytest.fixture  #169 (line in Coconut source)
-def files(tmp_path: T.Any, monkeypatch: T.Any) -> T.Any:  #170 (line in Coconut source)
-    monkeypatch.chdir(tmp_path)  #171 (line in Coconut source)
-    (tmp_path / "src" / "inner").mkdir(parents=True)  #172 (line in Coconut source)
-    (tmp_path / "src" / "a.txt").write_bytes(WORK)  #173 (line in Coconut source)
-    (tmp_path / "src" / "inner" / "run").write_bytes(b"#!/bin/sh")  #174 (line in Coconut source)
-    os.chmod(tmp_path / "src" / "inner" / "run", 0o750)  #175 (line in Coconut source)
-    os.utime(tmp_path / "src" / "a.txt", (1000000000, 1000000000))  #176 (line in Coconut source)
-    os.symlink("a.txt", tmp_path / "src" / "link")  #177 (line in Coconut source)
-    os.symlink("inner", tmp_path / "src" / "to_inner")  #178 (line in Coconut source)
-    os.symlink("..", tmp_path / "src" / "up")  #179 (line in Coconut source)
-    return tmp_path  #180 (line in Coconut source)
+@pytest.fixture  #213 (line in Coconut source)
+def files(tmp_path: T.Any, monkeypatch: T.Any) -> T.Any:  #214 (line in Coconut source)
+    monkeypatch.chdir(tmp_path)  #215 (line in Coconut source)
+    (tmp_path / "src" / "inner").mkdir(parents=True)  #216 (line in Coconut source)
+    (tmp_path / "src" / "a.txt").write_bytes(WORK)  #217 (line in Coconut source)
+    (tmp_path / "src" / "inner" / "run").write_bytes(b"#!/bin/sh")  #218 (line in Coconut source)
+    os.chmod(tmp_path / "src" / "inner" / "run", 0o750)  #219 (line in Coconut source)
+    os.utime(tmp_path / "src" / "a.txt", (1000000000, 1000000000))  #220 (line in Coconut source)
+    os.symlink("a.txt", tmp_path / "src" / "link")  #221 (line in Coconut source)
+    os.symlink("inner", tmp_path / "src" / "to_inner")  #222 (line in Coconut source)
+    os.symlink("..", tmp_path / "src" / "up")  #223 (line in Coconut source)
+    return tmp_path  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(files)  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(files)  #213 (line in Coconut source)
 
 
-@_coconut_tco  #183 (line in Coconut source)
-def adding(opts: T.List[ZipOption], paths: T.List[str]) -> Archive:  #183 (line in Coconut source)
-    return _coconut_tail_call_of(unIO)(addFilesToArchive(opts, emptyArchive, paths))  #184 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
+def adding(opts: T.List[ZipOption], paths: T.List[str]) -> Archive:  #227 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(addFilesToArchive(opts, emptyArchive, paths))  #228 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(adding)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(adding)  #227 (line in Coconut source)
 
 
-def test_add_files(files: T.Any, capsys: T.Any) -> None:  #187 (line in Coconut source)
-    assert filesInArchive(adding([], ["src", "src/a.txt", "./src/a.txt"])) == ["src/", "src/a.txt"]  #188 (line in Coconut source)
-    assert capsys.readouterr().err == ""  #189 (line in Coconut source)
-    keeping: T.List[ZipOption] = [OptRecursive(), OptPreserveSymbolicLinks()]  #190 (line in Coconut source)
-    everything = ["src/", "src/a.txt", "src/inner/", "src/inner/run", "src/link", "src/to_inner", "src/up"]  #191 (line in Coconut source)
-    assert filesInArchive(adding(keeping, ["src",])) == everything == filesInArchive(adding(keeping, [".",]))  #192 (line in Coconut source)
+def test_add_files(files: T.Any, capsys: T.Any) -> None:  #231 (line in Coconut source)
+    assert filesInArchive(adding([], ["src", "src/a.txt", "./src/a.txt"])) == [  #232 (line in Coconut source)
+        "src/", "src/a.txt"]  #233 (line in Coconut source)
+    assert capsys.readouterr().err == ""  #235 (line in Coconut source)
+    keeping: T.List[ZipOption] = [OptRecursive(), OptPreserveSymbolicLinks()]  #236 (line in Coconut source)
+    everything = [  #237 (line in Coconut source)
+        "src/",  #238 (line in Coconut source)
+        "src/a.txt",  #239 (line in Coconut source)
+        "src/inner/",  #240 (line in Coconut source)
+        "src/inner/run",  #241 (line in Coconut source)
+        "src/link",  #242 (line in Coconut source)
+        "src/to_inner",  #243 (line in Coconut source)
+        "src/up"]  #244 (line in Coconut source)
+    assert (  #246 (line in Coconut source)
+        filesInArchive(adding(keeping, ["src",]))  #247 (line in Coconut source)
+        == everything  #248 (line in Coconut source)
+        == filesInArchive(adding(keeping, [".",])))  #249 (line in Coconut source)
 # (following links, but not one to a directory that it's in)
-    followed = filesInArchive(adding([OptRecursive(),], ["src",]))  #194 (line in Coconut source)
-    assert followed[:7] == everything[:6] + ["src/to_inner/run",] and "src/up/src/" not in followed  #195 (line in Coconut source)
-    old = unIO(addFilesToArchive([], Archive([toEntry("b", 0, b""), toEntry("src/a.txt", 0, b"")]), ["src/a.txt",]))  #196 (line in Coconut source)
-    assert filesInArchive(old) == ["src/a.txt", "b"] and fromEntry(old.zEntries[0]) == WORK  #197 (line in Coconut source)
+    followed = filesInArchive(adding([OptRecursive(),], ["src",]))  #252 (line in Coconut source)
+    assert (  #253 (line in Coconut source)
+        followed[:7] == everything[:6] + ["src/to_inner/run",]  #254 (line in Coconut source)
+        and "src/up/src/" not in followed)  #255 (line in Coconut source)
+    old = unIO(  #257 (line in Coconut source)
+        addFilesToArchive([],  #258 (line in Coconut source)
+            Archive([toEntry("b", 0, b""), toEntry("src/a.txt", 0, b"")]),  #260 (line in Coconut source)
+            ["src/a.txt",]))  #261 (line in Coconut source)
+    assert (  #264 (line in Coconut source)
+        filesInArchive(old) == ["src/a.txt", "b"] and fromEntry(old.zEntries[0]) == WORK)  #265 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_add_files)  #187 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_add_files)  #231 (line in Coconut source)
 
 
-def test_locations(files: T.Any, capsys: T.Any) -> None:  #200 (line in Coconut source)
-    assert filesInArchive(adding([OptVerbose(), OptLocation("x/y", True)], ["src/a.txt",])) == ["x/y/src/a.txt",]  #201 (line in Coconut source)
-    assert capsys.readouterr().err == "  adding: x/y/src/a.txt (deflated 97%)\n"  #202 (line in Coconut source)
-    assert filesInArchive(adding([OptLocation("x/y", False),], ["src/a.txt",])) == ["x/y/a.txt",]  #203 (line in Coconut source)
+def test_locations(files: T.Any, capsys: T.Any) -> None:  #269 (line in Coconut source)
+    assert (  #270 (line in Coconut source)
+        filesInArchive(adding([OptVerbose(), OptLocation("x/y", True)], ["src/a.txt",]))  #271 (line in Coconut source)
+        == ["x/y/src/a.txt",])  #272 (line in Coconut source)
+    assert capsys.readouterr().err == "  adding: x/y/src/a.txt (deflated 97%)\n"  #274 (line in Coconut source)
+    assert filesInArchive(adding([OptLocation("x/y", False),], ["src/a.txt",])) == [  #275 (line in Coconut source)
+        "x/y/a.txt",]  #276 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_locations)  #200 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_locations)  #269 (line in Coconut source)
 
 
-def test_extract(files: T.Any, capsys: T.Any) -> None:  #206 (line in Coconut source)
-    opts: T.List[ZipOption] = [OptRecursive(), OptPreserveSymbolicLinks(), OptDestination("out")]  #207 (line in Coconut source)
-    archive = toArchive(fromArchive(adding(opts, ["src",])))  #208 (line in Coconut source)
-    unIO(extractFilesFromArchive(opts, archive))  #209 (line in Coconut source)
-    out = files / "out" / "src"  #210 (line in Coconut source)
-    assert (out / "link").read_bytes() == WORK == (out / "a.txt").read_bytes()  #211 (line in Coconut source)
-    assert (os.readlink(out / "to_inner"), os.readlink(out / "up")) == ("inner", "..")  #212 (line in Coconut source)
-    assert os.stat(out / "inner" / "run").st_mode & 0o777 == 0o750  #213 (line in Coconut source)
-    assert os.stat(out / "a.txt").st_mtime == 1000000000  #214 (line in Coconut source)
+def test_extract(files: T.Any, capsys: T.Any) -> None:  #280 (line in Coconut source)
+    opts: T.List[ZipOption] = [  #281 (line in Coconut source)
+        OptRecursive(), OptPreserveSymbolicLinks(), OptDestination("out")]  #282 (line in Coconut source)
+    archive = toArchive(fromArchive(adding(opts, ["src",])))  #284 (line in Coconut source)
+    unIO(extractFilesFromArchive(opts, archive))  #285 (line in Coconut source)
+    out = files / "out" / "src"  #286 (line in Coconut source)
+    assert (out / "link").read_bytes() == WORK == (out / "a.txt").read_bytes()  #287 (line in Coconut source)
+    assert (os.readlink(out / "to_inner"), os.readlink(out / "up")) == ("inner", "..")  #288 (line in Coconut source)
+    assert os.stat(out / "inner" / "run").st_mode & 0o777 == 0o750  #289 (line in Coconut source)
+    assert os.stat(out / "a.txt").st_mtime == 1000000000  #290 (line in Coconut source)
 # again, over the files that are there, and saying so
-    unIO(extractFilesFromArchive([*opts, OptVerbose()], archive))  #216 (line in Coconut source)
-    said = capsys.readouterr().err.splitlines()  #217 (line in Coconut source)
-    assert said[:2] == [" inflating: out/src/a.txt", "extracting: out/src/inner/run"]  #218 (line in Coconut source)
-    assert said[2] == "linking out/src/link to a.txt", _coconut_assert_msg('said[2] == "linking out/src/link to a.txt"', 'said[2]', said[2])  #219 (line in Coconut source)
+    unIO(extractFilesFromArchive([*opts, OptVerbose()], archive))  #292 (line in Coconut source)
+    said = capsys.readouterr().err.splitlines()  #293 (line in Coconut source)
+    assert said[:2] == [" inflating: out/src/a.txt", "extracting: out/src/inner/run"]  #294 (line in Coconut source)
+    assert said[2] == "linking out/src/link to a.txt", _coconut_assert_msg('said[2] == "linking out/src/link to a.txt"', 'said[2]', said[2])  #295 (line in Coconut source)
 # without the option, links are files of what they're to
-    unIO(extractFilesFromArchive([OptDestination("plain"),], archive))  #221 (line in Coconut source)
-    assert (files / "plain" / "src" / "link").read_bytes() == b"a.txt"  #222 (line in Coconut source)
-    assert not list(files.rglob("*.tmp"))  #223 (line in Coconut source)
+    unIO(extractFilesFromArchive([OptDestination("plain"),], archive))  #297 (line in Coconut source)
+    assert (files / "plain" / "src" / "link").read_bytes() == b"a.txt"  #298 (line in Coconut source)
+    assert not list(files.rglob("*.tmp"))  #299 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_extract)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_extract)  #280 (line in Coconut source)
 
 
-def test_read_entry(files: T.Any) -> None:  #226 (line in Coconut source)
-    link = unIO(readEntry([], "src/link"))  #227 (line in Coconut source)
-    assert isEntrySymbolicLink(link) and symbolicLinkEntryTarget(link) == Just("a.txt")  #228 (line in Coconut source)
-    run = unIO(readEntry([], "src/inner/run"))  #229 (line in Coconut source)
-    assert entryCMode(run) & 0o777 == 0o750 and symbolicLinkEntryTarget(run) == nothing  #230 (line in Coconut source)
-    unIO(writeEntry([OptDestination("out"),], run))  #231 (line in Coconut source)
-    assert (files / "out" / "src" / "inner" / "run").read_bytes() == b"#!/bin/sh"  #232 (line in Coconut source)
+def test_read_entry(files: T.Any) -> None:  #302 (line in Coconut source)
+    link = unIO(readEntry([], "src/link"))  #303 (line in Coconut source)
+    assert isEntrySymbolicLink(link) and symbolicLinkEntryTarget(link) == Just("a.txt")  #304 (line in Coconut source)
+    run = unIO(readEntry([], "src/inner/run"))  #305 (line in Coconut source)
+    assert entryCMode(run) & 0o777 == 0o750 and symbolicLinkEntryTarget(run) == nothing  #306 (line in Coconut source)
+    unIO(writeEntry([OptDestination("out"),], run))  #307 (line in Coconut source)
+    assert (files / "out" / "src" / "inner" / "run").read_bytes() == b"#!/bin/sh"  #308 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_read_entry)  #226 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_read_entry)  #302 (line in Coconut source)
 
 
-def test_damaged(files: T.Any) -> None:  #235 (line in Coconut source)
-    entry = toEntry("a", 0, b"damaged")._replace(eCRC32=0xDEADBEEF)  #236 (line in Coconut source)
-    (files / "a").write_bytes(b"original")  #237 (line in Coconut source)
-    assert raised(lambda: unIO(writeEntry([], entry))) == CRC32Mismatch("a")  #238 (line in Coconut source)
-    assert (files / "a").read_bytes() == b"original" and sorted(os.listdir(files)) == ["a", "src"]  #239 (line in Coconut source)
+def test_damaged(files: T.Any) -> None:  #311 (line in Coconut source)
+    entry = toEntry("a", 0, b"damaged")._replace(eCRC32=0xDEADBEEF)  #312 (line in Coconut source)
+    (files / "a").write_bytes(b"original")  #313 (line in Coconut source)
+    assert raised(lambda: unIO(writeEntry([], entry))) == CRC32Mismatch("a")  #314 (line in Coconut source)
+    assert (files / "a").read_bytes() == b"original" and sorted(os.listdir(files)) == [  #315 (line in Coconut source)
+        "a", "src"]  #316 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_damaged)  #235 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_damaged)  #311 (line in Coconut source)
 
 
-@_coconut_tco  #242 (line in Coconut source)
-def link(path: str, target: str) -> Entry:  #242 (line in Coconut source)
-    return _coconut_tail_call_of(toEntry("x", 0, target.encode())._replace)(  #243 (line in Coconut source)
-        eRelativePath=path, eVersionMadeBy=0x0300, eExternalFileAttributes=0o120777 << 16)  #244 (line in Coconut source)
+@_coconut_tco  #320 (line in Coconut source)
+def link(path: str, target: str) -> Entry:  #320 (line in Coconut source)
+    return _coconut_tail_call_of(toEntry("x", 0, target.encode())._replace)(  #321 (line in Coconut source)
+        eRelativePath=path,  #322 (line in Coconut source)
+        eVersionMadeBy=0x0300,  #323 (line in Coconut source)
+        eExternalFileAttributes=0o120777 << 16)  #324 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(link)  #242 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(link)  #320 (line in Coconut source)
 
 
-def test_unsafe_paths(tmp_path: T.Any) -> None:  #248 (line in Coconut source)
-    opts: T.List[ZipOption] = [OptPreserveSymbolicLinks(), OptDestination(str(tmp_path / "out"))]  #249 (line in Coconut source)
+def test_unsafe_paths(tmp_path: T.Any) -> None:  #328 (line in Coconut source)
+    opts: T.List[ZipOption] = [  #329 (line in Coconut source)
+        OptPreserveSymbolicLinks(), OptDestination(str(tmp_path / "out"))]  #330 (line in Coconut source)
 
-    @_coconut_tco  #251 (line in Coconut source)
-    def problem(*entries: Entry) -> T.Any:  #251 (line in Coconut source)
-        return _coconut_tail_call_of(raised)(lambda: unIO(extractFilesFromArchive(opts, Archive(list(entries)))))  #251 (line in Coconut source)
+    @_coconut_tco  #333 (line in Coconut source)
+    def problem(*entries: Entry) -> T.Any:  #333 (line in Coconut source)
+        return _coconut_tail_call_of(raised)(  #333 (line in Coconut source)
+            lambda: unIO(extractFilesFromArchive(opts, Archive(list(entries)))))  #334 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(problem, None, lambda: {"Entry": lambda: Entry, "T": lambda: T})  #251 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(problem, None, lambda: {"Entry": lambda: Entry, "T": lambda: T})  #333 (line in Coconut source)
 
 
-    evil = [toEntry("x", 0, b"")._replace(eRelativePath=path) for path in ["../evil", "/absolute/evil", "a/../../b"]]  #253 (line in Coconut source)
-    assert list(map(problem, evil)) == [UnsafePath("../evil"), UnsafePath("/absolute/evil"), UnsafePath("a/../../b")]  #254 (line in Coconut source)
-    assert raised(lambda: unIO(writeSymbolicLinkEntry(opts, link("../evil", "/tmp")))) == UnsafePath("../evil")  #255 (line in Coconut source)
+    evil = [  #337 (line in Coconut source)
+        toEntry("x", 0, b"")._replace(eRelativePath=path)  #338 (line in Coconut source)
+        for path in ["../evil", "/absolute/evil", "a/../../b"]]  #339 (line in Coconut source)
+    assert list(map(problem, evil)) == [  #341 (line in Coconut source)
+        UnsafePath("../evil"), UnsafePath("/absolute/evil"), UnsafePath("a/../../b")]  #342 (line in Coconut source)
+    assert (  #344 (line in Coconut source)
+        raised(lambda: unIO(writeSymbolicLinkEntry(opts, link("../evil", "/tmp"))))  #345 (line in Coconut source)
+        == UnsafePath("../evil"))  #346 (line in Coconut source)
 # a link that's made through another one
-    (tmp_path / "outside").mkdir()  #257 (line in Coconut source)
-    assert problem(link("sub", str(tmp_path / "outside")), link("sub/inner", "anywhere")) == UnsafePath("sub/inner")  #258 (line in Coconut source)
-    assert os.listdir(tmp_path / "outside") == []  #259 (line in Coconut source)
+    (tmp_path / "outside").mkdir()  #349 (line in Coconut source)
+    assert (  #350 (line in Coconut source)
+        problem(link("sub", str(tmp_path / "outside")), link("sub/inner", "anywhere"))  #351 (line in Coconut source)
+        == UnsafePath("sub/inner"))  #352 (line in Coconut source)
+    assert os.listdir(tmp_path / "outside") == []  #354 (line in Coconut source)
 # names that only look like they go up are fine
-    fine = Archive([toEntry(".rc", 0, b"dot"), toEntry("sub/Hello..ciao", 0, b"dots"), toEntry("a/../b", 0, b"c")])  #261 (line in Coconut source)
-    unIO(extractFilesFromArchive([OptDestination(str(tmp_path / "fine")),], fine))  #262 (line in Coconut source)
-    assert sorted(os.listdir(tmp_path / "fine")) == [".rc", "a", "b", "sub"]  #263 (line in Coconut source)
+    fine = Archive([  #356 (line in Coconut source)
+            toEntry(".rc", 0, b"dot"),  #358 (line in Coconut source)
+            toEntry("sub/Hello..ciao", 0, b"dots"),  #359 (line in Coconut source)
+            toEntry("a/../b", 0, b"c")])  #360 (line in Coconut source)
+    unIO(extractFilesFromArchive([OptDestination(str(tmp_path / "fine")),], fine))  #363 (line in Coconut source)
+    assert sorted(os.listdir(tmp_path / "fine")) == [".rc", "a", "b", "sub"]  #364 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unsafe_paths)  #248 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unsafe_paths)  #328 (line in Coconut source)

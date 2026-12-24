@@ -65,7 +65,9 @@ def runPutMBuilder[A](m: PutM[A]) -> (A; Builder) =
     (asPutM(m).result, execPut(m))
 
 
-def _all(puts: Put$[]) -> Put = reduce((a, b) => a.__mappend__(asPutM(b)), puts, PutM.__mempty__())
+def _all(puts: Put$[]) -> Put = reduce(
+    (a, b) => a.__mappend__(asPutM(b)), puts, PutM.__mempty__()
+)
 
 
 # Containers:
@@ -86,7 +88,9 @@ def putListOf[A](putter: Putter[A]) -> Putter[A$[]] =
     xs => _put_list(putter, list(xs))
 
 
-def _put_list[A](putter: Putter[A], xs: T.List[A]) -> Put = _all([putWord64be(len(xs))] :: map(putter, xs))
+def _put_list[A](putter: Putter[A], xs: T.List[A]) -> Put = _all(
+    [putWord64be(len(xs))] :: map(putter, xs)
+)
 
 
 def putIArrayOf[E](index: Putter[T.Any], elem: Putter[E]) -> Putter[Array[E]] =

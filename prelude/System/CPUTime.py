@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa604469a
+# __coconut_hash__ = 0x55caf82a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/System/CPUTime.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -96,10 +96,11 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #12 (l
 
 #: cpuTimePrecision :: Integer
 #: -- the smallest measurable difference in CPU time, in picoseconds
-cpuTimePrecision: int = max(1, round(_time.get_clock_info("process_time").resolution * 10**12))  #16 (line in Coconut source)
+cpuTimePrecision: int = max(  #16 (line in Coconut source)
+    1, round(_time.get_clock_info("process_time").resolution * 10**12))  #17 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #16 (line in Coconut source)
 
 
-__all__ = [  #19 (line in Coconut source)
-    "getCPUTime",  #20 (line in Coconut source)
-    "cpuTimePrecision"]  #21 (line in Coconut source)
+__all__ = [  #21 (line in Coconut source)
+    "getCPUTime",  #22 (line in Coconut source)
+    "cpuTimePrecision"]  #23 (line in Coconut source)

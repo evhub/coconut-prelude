@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x76b45bc3
+# __coconut_hash__ = 0x5fde1752
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Byte/Binary.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -99,82 +99,87 @@ from prelude.Text.Megaparsec import takeP  #8 (line in Coconut source)
 
 
 @_coconut_tco  #11 (line in Coconut source)
-def _number(name: Maybe[str], size: int, order: T.Literal["little", "big"], signed: bool) -> Parsec[int]:  #11 (line in Coconut source)
-    return _coconut_tail_call_of(takeP(name, size).__fmap__)(lambda bs: int.from_bytes(bs, order, signed=signed))  #12 (line in Coconut source)
+def _number(  #11 (line in Coconut source)
+    name: Maybe[str],  #12 (line in Coconut source)
+    size: int,  #13 (line in Coconut source)
+    order: T.Literal["little", "big"],  #14 (line in Coconut source)
+    signed: bool  #15 (line in Coconut source)
+    ) -> Parsec[int]:  #16 (line in Coconut source)
+    return _coconut_tail_call_of(takeP(name, size).__fmap__)(lambda bs: int.from_bytes(bs, order, signed=signed))  #17 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #11 (line in Coconut source)
 
 
-@_coconut_tco  #15 (line in Coconut source)
-def anyLE(name: Maybe[str], size: int) -> Parsec[int]:  #15 (line in Coconut source)
+@_coconut_tco  #20 (line in Coconut source)
+def anyLE(name: Maybe[str], size: int) -> Parsec[int]:  #20 (line in Coconut source)
     """
     anyLE :: (MonadParsec e s m, FiniteBits a, Num a) => Maybe String -> m a
     -- a little-endian unsigned number of size bytes (which Haskell gets
     --  from the type)
-    """  #20 (line in Coconut source)
-    return _coconut_tail_call_of(_number)(name, size, "little", False)  #21 (line in Coconut source)
+    """  #25 (line in Coconut source)
+    return _coconut_tail_call_of(_number)(name, size, "little", False)  #26 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyLE)  #15 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyLE)  #20 (line in Coconut source)
 
 
-@_coconut_tco  #24 (line in Coconut source)
-def anyBE(name: Maybe[str], size: int) -> Parsec[int]:  #24 (line in Coconut source)
+@_coconut_tco  #29 (line in Coconut source)
+def anyBE(name: Maybe[str], size: int) -> Parsec[int]:  #29 (line in Coconut source)
     """
     anyBE :: (MonadParsec e s m, FiniteBits a, Num a) => Maybe String -> m a
     -- a big-endian unsigned number of size bytes
-    """  #28 (line in Coconut source)
-    return _coconut_tail_call_of(_number)(name, size, "big", False)  #29 (line in Coconut source)
+    """  #33 (line in Coconut source)
+    return _coconut_tail_call_of(_number)(name, size, "big", False)  #34 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyBE)  #24 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyBE)  #29 (line in Coconut source)
 
 
-word8: Parsec[int] = _number(Just("8 bit word"), 1, "big", False)  #32 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #32 (line in Coconut source)
-word16le: Parsec[int] = _number(Just("little-endian 16 bit word"), 2, "little", False)  #33 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #33 (line in Coconut source)
-word16be: Parsec[int] = _number(Just("big-endian 16 bit word"), 2, "big", False)  #34 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #34 (line in Coconut source)
-word32le: Parsec[int] = _number(Just("little-endian 32 bit word"), 4, "little", False)  #35 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #35 (line in Coconut source)
-word32be: Parsec[int] = _number(Just("big-endian 32 bit word"), 4, "big", False)  #36 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #36 (line in Coconut source)
-word64le: Parsec[int] = _number(Just("little-endian 64 bit word"), 8, "little", False)  #37 (line in Coconut source)
+word8: Parsec[int] = _number(Just("8 bit word"), 1, "big", False)  #37 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #37 (line in Coconut source)
-word64be: Parsec[int] = _number(Just("big-endian 64 bit word"), 8, "big", False)  #38 (line in Coconut source)
+word16le: Parsec[int] = _number(Just("little-endian 16 bit word"), 2, "little", False)  #38 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #38 (line in Coconut source)
-int8: Parsec[int] = _number(Just("8 bit int"), 1, "big", True)  #39 (line in Coconut source)
+word16be: Parsec[int] = _number(Just("big-endian 16 bit word"), 2, "big", False)  #39 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #39 (line in Coconut source)
-int16le: Parsec[int] = _number(Just("little-endian 16 bit int"), 2, "little", True)  #40 (line in Coconut source)
+word32le: Parsec[int] = _number(Just("little-endian 32 bit word"), 4, "little", False)  #40 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #40 (line in Coconut source)
-int16be: Parsec[int] = _number(Just("big-endian 16 bit int"), 2, "big", True)  #41 (line in Coconut source)
+word32be: Parsec[int] = _number(Just("big-endian 32 bit word"), 4, "big", False)  #41 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #41 (line in Coconut source)
-int32le: Parsec[int] = _number(Just("little-endian 32 bit int"), 4, "little", True)  #42 (line in Coconut source)
+word64le: Parsec[int] = _number(Just("little-endian 64 bit word"), 8, "little", False)  #42 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #42 (line in Coconut source)
-int32be: Parsec[int] = _number(Just("big-endian 32 bit int"), 4, "big", True)  #43 (line in Coconut source)
+word64be: Parsec[int] = _number(Just("big-endian 64 bit word"), 8, "big", False)  #43 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #43 (line in Coconut source)
-int64le: Parsec[int] = _number(Just("little-endian 64 bit int"), 8, "little", True)  #44 (line in Coconut source)
+int8: Parsec[int] = _number(Just("8 bit int"), 1, "big", True)  #44 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #44 (line in Coconut source)
-int64be: Parsec[int] = _number(Just("big-endian 64 bit int"), 8, "big", True)  #45 (line in Coconut source)
+int16le: Parsec[int] = _number(Just("little-endian 16 bit int"), 2, "little", True)  #45 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #45 (line in Coconut source)
+int16be: Parsec[int] = _number(Just("big-endian 16 bit int"), 2, "big", True)  #46 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #46 (line in Coconut source)
+int32le: Parsec[int] = _number(Just("little-endian 32 bit int"), 4, "little", True)  #47 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #47 (line in Coconut source)
+int32be: Parsec[int] = _number(Just("big-endian 32 bit int"), 4, "big", True)  #48 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #48 (line in Coconut source)
+int64le: Parsec[int] = _number(Just("little-endian 64 bit int"), 8, "little", True)  #49 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #49 (line in Coconut source)
+int64be: Parsec[int] = _number(Just("big-endian 64 bit int"), 8, "big", True)  #50 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #50 (line in Coconut source)
 
 
-__all__ = [  #48 (line in Coconut source)
-    "anyLE",  #49 (line in Coconut source)
-    "anyBE",  #50 (line in Coconut source)
-    "word8",  #51 (line in Coconut source)
-    "word16le",  #52 (line in Coconut source)
-    "word16be",  #53 (line in Coconut source)
-    "word32le",  #54 (line in Coconut source)
-    "word32be",  #55 (line in Coconut source)
-    "word64le",  #56 (line in Coconut source)
-    "word64be",  #57 (line in Coconut source)
-    "int8",  #58 (line in Coconut source)
-    "int16le",  #59 (line in Coconut source)
-    "int16be",  #60 (line in Coconut source)
-    "int32le",  #61 (line in Coconut source)
-    "int32be",  #62 (line in Coconut source)
-    "int64le",  #63 (line in Coconut source)
-    "int64be"]  #64 (line in Coconut source)
+__all__ = [  #53 (line in Coconut source)
+    "anyLE",  #54 (line in Coconut source)
+    "anyBE",  #55 (line in Coconut source)
+    "word8",  #56 (line in Coconut source)
+    "word16le",  #57 (line in Coconut source)
+    "word16be",  #58 (line in Coconut source)
+    "word32le",  #59 (line in Coconut source)
+    "word32be",  #60 (line in Coconut source)
+    "word64le",  #61 (line in Coconut source)
+    "word64be",  #62 (line in Coconut source)
+    "int8",  #63 (line in Coconut source)
+    "int16le",  #64 (line in Coconut source)
+    "int16be",  #65 (line in Coconut source)
+    "int32le",  #66 (line in Coconut source)
+    "int32be",  #67 (line in Coconut source)
+    "int64le",  #68 (line in Coconut source)
+    "int64be"]  #69 (line in Coconut source)

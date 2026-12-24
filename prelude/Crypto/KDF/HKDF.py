@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe094b364
+# __coconut_hash__ = 0x880a51d9
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Crypto/KDF/HKDF.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -168,13 +168,14 @@ def expand(prk: PRK, info: ByteArrayAccess, size: int) -> bytes:  #42 (line in C
     _coconut_where_count__0 = -(-size // hashDigestSize(prk.algorithm))  #48 (line in Coconut source)
     @_coconut_tco  #49 (line in Coconut source)
     def _coconut_lambda_0(block: bytes, i: int):  #49 (line in Coconut source)
-        return _coconut_tail_call_of(convert)(hmac(prk.algorithm, prk, block + convert(info) + bytes([i,])))  #49 (line in Coconut source)
+        return _coconut_tail_call_of(convert)(  #49 (line in Coconut source)
+            hmac(prk.algorithm, prk, block + convert(info) + bytes([i,])))  #50 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"bytes": lambda: bytes, "int": lambda: int})  #49 (line in Coconut source)
 
 
 
     _coconut_where_after_0 = _coconut_lambda_0  #49 (line in Coconut source)
-    _coconut_where_blocks_0 = scan(_coconut_where_after_0, range(1, _coconut_where_count__0 + 1), b"")  #50 (line in Coconut source)
+    _coconut_where_blocks_0 = scan(_coconut_where_after_0, range(1, _coconut_where_count__0 + 1), b"")  #52 (line in Coconut source)
 
 
     if _coconut_where_count__0 > 255:  #47 (line in Coconut source)
@@ -184,20 +185,20 @@ def expand(prk: PRK, info: ByteArrayAccess, size: int) -> bytes:  #42 (line in C
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(expand)  #42 (line in Coconut source)
 
 
-def toPRK(alg: HashAlgorithm, b: ByteArrayAccess) -> Maybe[PRK]:  #53 (line in Coconut source)
+def toPRK(alg: HashAlgorithm, b: ByteArrayAccess) -> Maybe[PRK]:  #55 (line in Coconut source)
     """
     toPRK :: (HashAlgorithm a, ByteArrayAccess ba) => ba -> Maybe (PRK a)
     -- if it's as long as a digest of alg is
-    """  #57 (line in Coconut source)
-    return (fmap)(_coconut_partial(extractSkip, alg), digestFromByteString(alg, b))  #58 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    return (fmap)(_coconut_partial(extractSkip, alg), digestFromByteString(alg, b))  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toPRK)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toPRK)  #55 (line in Coconut source)
 
 
-__all__ = [  #61 (line in Coconut source)
-    "PRK",  #62 (line in Coconut source)
-    "extract",  #63 (line in Coconut source)
-    "extractSkip",  #64 (line in Coconut source)
-    "expand",  #65 (line in Coconut source)
-    "toPRK"]  #66 (line in Coconut source)
+__all__ = [  #63 (line in Coconut source)
+    "PRK",  #64 (line in Coconut source)
+    "extract",  #65 (line in Coconut source)
+    "extractSkip",  #66 (line in Coconut source)
+    "expand",  #67 (line in Coconut source)
+    "toPRK"]  #68 (line in Coconut source)

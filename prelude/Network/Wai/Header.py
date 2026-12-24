@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc8e578
+# __coconut_hash__ = 0x87cf9158
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Network/Wai/Header.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -163,13 +163,15 @@ def _parse_q_value(parts: (_coconut.typing.Tuple[bytes, bytes, bytes])) -> (_coc
         and (decimals or b"0").isdigit())  #44 (line in Coconut source)
     return (  #46 (line in Coconut source)
         value.strip(),  #47 (line in Coconut source)
-        Just(1000) if not semicolon else Just(int(whole + decimals.ljust(3, b"0"))) if is_quality else nothing)  #48 (line in Coconut source)
+        Just(1000) if not semicolon else Just(  #48 (line in Coconut source)
+            int(whole + decimals.ljust(3, b"0"))  #49 (line in Coconut source)
+        ) if is_quality else nothing)  #50 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_q_value)  #36 (line in Coconut source)
 
 
-__all__ = [  #52 (line in Coconut source)
-    "contentLength",  #53 (line in Coconut source)
-    "replaceHeader",  #54 (line in Coconut source)
-    "parseQValueList"]  #55 (line in Coconut source)
+__all__ = [  #54 (line in Coconut source)
+    "contentLength",  #55 (line in Coconut source)
+    "replaceHeader",  #56 (line in Coconut source)
+    "parseQValueList"]  #57 (line in Coconut source)

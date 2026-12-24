@@ -25,7 +25,9 @@ def signed(p: RE[int]) -> RE[int] =
         )
 
 
-def _in_base(base: int, digits: list[int]) -> int = reduce((n, d) => n * base + d, digits)
+def _in_base(base: int, digits: list[int]) -> int = reduce(
+    (n, d) => n * base + d, digits
+)
 
 
 #: decimal :: Num a => RE Char a

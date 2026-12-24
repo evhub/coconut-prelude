@@ -98,7 +98,9 @@ def _close(p: _Parser) -> _Parser =
 
 
 def _failure(p: _Parser, problem: str, context: str = "") -> YamlParseException =
-    YamlParseException(problem, context, p.scanner.source.place(p.scanner.queue[0].start))
+    YamlParseException(
+        problem, context, p.scanner.source.place(p.scanner.queue[0].start)
+    )
 
 
 def _open(p: _Parser) -> _Parser =
@@ -120,7 +122,9 @@ _DEFAULT_TAGS: frozendict[str, str] = frozendict({"!": "!", "!!": "tag:yaml.org,
 def _first_document(p: _Parser) -> _Step:
     """The first document doesn't need its ---."""
     here = _peek(p)
-    if _kind(here) `isinstance` (VersionDirective, TagDirective, DocumentStart, DocumentEnd, StreamEnd):
+    if _kind(here) `isinstance` (
+        VersionDirective, TagDirective, DocumentStart, DocumentEnd, StreamEnd
+    ):
         return _document_start(here)
     at = here.scanner.queue[0].start
     return EventDocumentStart(), at, at, here._replace(
@@ -135,13 +139,23 @@ def _document_start(p: _Parser) -> _Step:
         case DocumentEnd():
             return _document_start(_skip(here))
         case StreamEnd():
-            return EventStreamEnd(), token.start, token.end, _skip(here)._replace(state=None)
+            return (
+                EventStreamEnd(),
+                token.start,
+                token.end,
+                _skip(here)._replace(state=None),
+            )
         case _:
             document = _directives(here, None, frozendict())
             if _kind(document) != DocumentStart():
                 raise _failure(document, "did not find expected <document start>")
             end = document.scanner.queue[0].end
-            return EventDocumentStart(), token.start, end, _skip(document)._replace(state=_document_content)
+            return (
+                EventDocumentStart(),
+                token.start,
+                end,
+                _skip(document)._replace(state=_document_content),
+            )
 
 
 def _directives(p: _Parser, version: (int; int)?, tags: frozendict[str, str]) -> _Parser:
@@ -163,7 +177,9 @@ def _directives(p: _Parser, version: (int; int)?, tags: frozendict[str, str]) ->
 
 def _document_content(p: _Parser) -> _Step:
     here = _peek(p)
-    if _kind(here) `isinstance` (VersionDirective, TagDirective, DocumentStart, DocumentEnd, StreamEnd):
+    if _kind(here) `isinstance` (
+        VersionDirective, TagDirective, DocumentStart, DocumentEnd, StreamEnd
+    ):
         return _empty(here, _document_end, here.scanner.queue[0].start)
     return _node(here, _document_end)
 
@@ -172,8 +188,18 @@ def _document_end(p: _Parser) -> _Step:
     here = _peek(p)
     token = here.scanner.queue[0]
     if token.kind == DocumentEnd():
-        return EventDocumentEnd(), token.start, token.end, _skip(here)._replace(state=_document_start)
-    return EventDocumentEnd(), token.start, token.start, here._replace(state=_document_start)
+        return (
+            EventDocumentEnd(),
+            token.start,
+            token.end,
+            _skip(here)._replace(state=_document_start),
+        )
+    return (
+        EventDocumentEnd(),
+        token.start,
+        token.start,
+        here._replace(state=_document_start),
+    )
 
 
 # Nodes:
@@ -187,7 +213,12 @@ def _empty(p: _Parser, after: _State, at: int) -> _Step =
 def _block_node(p: _Parser) -> _Step = _parse_node(_peek(p), "block", False)
 
 
-def _node(p: _Parser, after: _State, context: str = "block", indentless: bool = False) -> _Step =
+def _node(
+    p: _Parser,
+    after: _State,
+    context: str = "block",
+    indentless: bool = False,
+) -> _Step =
     """
     The node that starts here, before after. In a mapping, the sequence that
     is a value can be indentless, with its dashes right under the key.
@@ -201,7 +232,9 @@ def _parse_node(p: _Parser, context: str, indentless: bool) -> _Step:
         case Alias(name):
             return EventAlias(name), first.start, first.end, _pop(_skip(p))
         case AnchorName(_) or TagName(_, _):
-            return _content(*_properties(p, None, None, first.end), first.start, context, indentless)
+            return _content(
+                *_properties(p, None, None, first.end), first.start, context, indentless
+            )
         case _:
             return _content(p, None, None, first.start, first.start, context, indentless)
 
@@ -215,20 +248,33 @@ def _properties(p: _Parser, anchor: str?, tag: str?, end: int) -> (_Parser; str?
         case TagName(handle, suffix) if tag is None:
             if handle and handle not in p.tags:
                 raise _failure(p, "found undefined tag handle", "while parsing a node")
-            return _properties(_peek(_skip(p)), anchor, p.tags.get(handle, "") + suffix, token.end)
+            return _properties(
+                _peek(_skip(p)), anchor, p.tags.get(handle, "") + suffix, token.end
+            )
         case _:
             return p, anchor, tag, end
 
 
 def _content(
-    p: _Parser, name: str?, tag: str?, end: int, start: int, context: str, indentless: bool
+    p: _Parser,
+    name: str?,
+    tag: str?,
+    end: int,
+    start: int,
+    context: str,
+    indentless: bool,
 ) -> _Step:
     token = p.scanner.queue[0]
     kind = token.kind
     anchor = nothing if name is None else Just(name)
     match kind:
         case Scalar(text, style):
-            return EventScalar(text, _tag(tag or ""), style, anchor), start, token.end, _pop(_skip(p))
+            return (
+                EventScalar(text, _tag(tag or ""), style, anchor),
+                start,
+                token.end,
+                _pop(_skip(p)),
+            )
         case FlowSequenceStart():
             return EventSequenceStart(_tag(tag or ""), FlowSequence(), anchor), start, token.end, p._replace(
                 state=_flow_sequence_start
@@ -252,16 +298,30 @@ def _content(
         case _ if name is not None or tag is not None:
             return EventScalar("", _tag(tag or ""), Plain(), anchor), start, end, _pop(p)
         case _:
-            raise _failure(p, "did not find expected node content", f"while parsing a {context} node")
+            raise _failure(
+                p,
+                "did not find expected node content",
+                f"while parsing a {context} node",
+            )
 
 
 def _item(
-    p: _Parser, after: _State, ends: T.Any, context: str = "block", indentless: bool = False
+    p: _Parser,
+    after: _State,
+    ends: T.Any,
+    context: str = "block",
+    indentless: bool = False,
 ) -> _Step:
     """The node after this token, or an empty one if one of these is there instead."""
     inside = _peek(_skip(p))
     if _kind(inside) `isinstance` ends:
-        return _empty(inside, after, p.scanner.queue[0].end if context == "block" else inside.scanner.queue[0].start)
+        return _empty(
+            inside,
+            after,
+            p.scanner.queue[0].end if context == "block" else inside.scanner.queue[
+                0
+            ].start,
+        )
     return _node(inside, after, context, indentless)
 
 
@@ -280,7 +340,11 @@ def _block_entry(p: _Parser) -> _Step:
         case BlockEnd():
             return EventSequenceEnd(), token.start, token.end, _close(_skip(here))
         case _:
-            raise _failure(here, "did not find expected '-' indicator", "while parsing a block collection")
+            raise _failure(
+                here,
+                "did not find expected '-' indicator",
+                "while parsing a block collection",
+            )
 
 
 def _indentless_entry(p: _Parser) -> _Step:
@@ -303,7 +367,9 @@ def _block_key(p: _Parser) -> _Step:
         case BlockEnd():
             return EventMappingEnd(), token.start, token.end, _close(_skip(here))
         case _:
-            raise _failure(here, "did not find expected key", "while parsing a block mapping")
+            raise _failure(
+                here, "did not find expected key", "while parsing a block mapping"
+            )
 
 
 def _block_value(p: _Parser) -> _Step:
@@ -327,7 +393,9 @@ def _flow_entry(p: _Parser) -> _Step:
         case FlowSequenceEnd():
             return _flow_item(here)
         case _:
-            raise _failure(here, "did not find expected ',' or ']'", "while parsing a flow sequence")
+            raise _failure(
+                here, "did not find expected ',' or ']'", "while parsing a flow sequence"
+            )
 
 
 def _flow_item(p: _Parser) -> _Step:
@@ -375,7 +443,9 @@ def _flow_next_key(p: _Parser) -> _Step:
         case FlowMappingEnd():
             return _flow_key(here)
         case _:
-            raise _failure(here, "did not find expected ',' or '}'", "while parsing a flow mapping")
+            raise _failure(
+                here, "did not find expected ',' or '}'", "while parsing a flow mapping"
+            )
 
 
 def _flow_key(p: _Parser) -> _Step:
@@ -415,7 +485,9 @@ def parse_marked(text: str) -> MarkedEvent$[] =
     unfold(_next_marked, _start(text))
 
 
-def _start(text: str) -> _Parser = _Parser(scanner(text), _stream_start, None, None, _DEFAULT_TAGS)
+def _start(text: str) -> _Parser = _Parser(
+    scanner(text), _stream_start, None, None, _DEFAULT_TAGS
+)
 
 
 def _next_event(p: _Parser) -> (Event; _Parser)?:

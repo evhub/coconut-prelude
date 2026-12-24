@@ -11,22 +11,54 @@ from prelude.base.do_notation import do
 from prelude.base.types import Just, Nothing, either, maybe
 from prelude.Control.Monad.Fail import fail
 from prelude.Data.Time import (
-    Day as Day_, LocalTime, TimeOfDay, ZonedTime, fromGregorianValid, makeTimeOfDayValid, minutesToTimeZone,
+    Day as Day_,
+    LocalTime,
+    TimeOfDay,
+    ZonedTime,
+    fromGregorianValid,
+    makeTimeOfDayValid,
+    minutesToTimeZone,
 )
 from prelude.Text.Megaparsec import (
-    Parsec, between, lazy, option, optional, sepBy1, sepEndBy, takeWhile1P, takeP, try_, operator <?>,
+    Parsec,
+    between,
+    lazy,
+    option,
+    optional,
+    sepBy1,
+    sepEndBy,
+    takeWhile1P,
+    takeP,
+    try_,
+    operator <?>,
 )
 from prelude.Text.Megaparsec.Char import char, string
 from prelude.Text.Megaparsec.Char.Lexer import signed
 from prelude.Toml.Parser.Core import lexeme, sc, text
 from prelude.Toml.Parser.String import textP
-from prelude.Toml.Type.Value import AnyValue, Bool, Day, Double, Hours, Integer, Local, Text, Value, Zoned, array
+from prelude.Toml.Type.Value import (
+    AnyValue,
+    Bool,
+    Day,
+    Double,
+    Hours,
+    Integer,
+    Local,
+    Text,
+    Value,
+    Zoned,
+    array,
+)
 
 
 def _digits(name: str, base: int) -> Parsec[str] =
     """Digits, with underscores between some of them, which are left out."""
     sepBy1(
-        takeWhile1P(Just(name), c => c in "0123456789abcdefABCDEF"[: base if base <= 10 else None]), char("_")
+        takeWhile1P(
+            Just(name),
+            c => c in "0123456789abcdefABCDEF"[: base if base <= 10 else None],
+        ),
+        char("_"),
     ).__fmap__("".join)
 
 
@@ -54,7 +86,11 @@ async def _float() -> Parsec[float]:
     whole = await _decimal
     point = await option("", (char(".") *> _digits("digit", 10)).__fmap__(s => "." + s))
     exponent = await option("", _exponent)
-    return pure(float(whole + point + exponent)) if point or exponent else fail("Not a float")
+    return (
+        pure(float(whole + point + exponent))
+        if point or exponent
+        else fail("Not a float")
+    )
 
 
 _exponent: Parsec[str] = (char("e") <|> char("E")) *> option("", char("+") <|> char("-")).__bind__(
@@ -63,7 +99,8 @@ _exponent: Parsec[str] = (char("e") <|> char("E")) *> option("", char("+") <|> c
 
 #: doubleP :: Parser Double
 doubleP: Parsec[float] = lexeme(signed(
-    pure(()), _float() <|> (float("inf") <$ string("inf")) <|> (float("nan") <$ string("nan"))
+    pure(()),
+    _float() <|> (float("inf") <$ string("inf")) <|> (float("nan") <$ string("nan")),
 )) <?> "double"
 
 #: boolP :: Parser Bool
@@ -75,12 +112,17 @@ boolP: Parsec[bool] = (False <$ text("false")) <|> (True <$ text("true")) <?> "b
 
 def _number(n: int) -> Parsec[int] =
     """An int of n digits."""
-    takeP(Just("digit"), n).__bind__(s => pure(int(s)) if s.isdecimal() and s.isascii() else fail("Not a number"))
+    takeP(Just("digit"), n).__bind__(
+        s => pure(int(s)) if s.isdecimal() and s.isascii() else fail("Not a number")
+    )
 
 
 #: Two digits, and up to twelve after a point.
 _seconds: Parsec[T.Any] = _number(2).__bind__(whole => option(
-    whole, (char(".") *> takeWhile1P(Just("digit"), str.isdecimal)).__fmap__(s => whole + Fraction(f"0.{s[:12]}"))
+    whole,
+    (char(".") *> takeWhile1P(Just("digit"), str.isdecimal)).__fmap__(
+        s => whole + Fraction(f"0.{s[:12]}")
+    ),
 ))
 
 
@@ -90,7 +132,9 @@ async def _hours() -> Parsec[TimeOfDay]:
     minutes = await (char(":") *> _number(2))
     seconds = await (char(":") *> _seconds)
     return maybe(
-        fail(f"Invalid time of day: {hours}:{minutes}:{seconds}"), pure, makeTimeOfDayValid(hours, minutes, seconds)
+        fail(f"Invalid time of day: {hours}:{minutes}:{seconds}"),
+        pure,
+        makeTimeOfDayValid(hours, minutes, seconds),
     )
 
 
@@ -103,7 +147,11 @@ async def _day() -> Parsec[Day_]:
     year = await _number(4)
     month = await (char("-") *> _number(2))
     day = await (char("-") *> _number(2))
-    return maybe(fail(f"Invalid date: {year}-{month}-{day}"), pure, fromGregorianValid(year, month, day))
+    return maybe(
+        fail(f"Invalid date: {year}-{month}-{day}"),
+        pure,
+        fromGregorianValid(year, month, day),
+    )
 
 
 #: dayP :: Parser Day
@@ -135,7 +183,9 @@ async def _day_local_zoned() -> Parsec[Value]:
             offset = await optional(try_(timeOffsetP))
             return pure(maybe(
                 Local(LocalTime(day, time)),
-                minutes => Zoned(ZonedTime(LocalTime(day, time), minutesToTimeZone(minutes))),
+                minutes => Zoned(
+                    ZonedTime(LocalTime(day, time), minutesToTimeZone(minutes))
+                ),
                 offset,
             ))
         case Nothing():
@@ -143,7 +193,9 @@ async def _day_local_zoned() -> Parsec[Value]:
 
 
 #: dateTimeP :: Parser UValue
-dateTimeP: Parsec[Value] = lexeme(try_(hoursP).__fmap__(Hours) <|> _day_local_zoned()) <?> "datetime"
+dateTimeP: Parsec[Value] = (
+    lexeme(try_(hoursP).__fmap__(Hours) <|> _day_local_zoned()) <?> "datetime"
+)
 
 
 # Any value:
@@ -154,7 +206,9 @@ dateTimeP: Parsec[Value] = lexeme(try_(hoursP).__fmap__(Hours) <|> _day_local_zo
 arrayP: Parsec[Value] = lexeme(between(
     char("[") *> sc,
     char("]"),
-    sepEndBy(lazy(() => anyValueP), text(",")).__bind__(vs => either(str ..> fail, pure, array(vs))),
+    sepEndBy(lazy(() => anyValueP), text(",")).__bind__(
+        vs => either(str ..> fail, pure, array(vs))
+    ),
 )) <?> "array"
 
 #: anyValueP :: Parser AnyValue

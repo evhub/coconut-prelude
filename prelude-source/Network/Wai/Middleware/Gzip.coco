@@ -69,7 +69,10 @@ def defaultCheckMime(mime_type: bytes) -> bool =
     defaultCheckMime :: ByteString -> Bool
     -- whether it's text, more or less
     """
-    mime_type.startswith((b"text/", b"image/svg+xml")) or mime_type.split(b";")[0].strip() in _TEXTUAL
+    (
+        mime_type.startswith((b"text/", b"image/svg+xml"))
+        or mime_type.split(b";")[0].strip() in _TEXTUAL
+    )
 
 
 _TEXTUAL = {
@@ -107,7 +110,10 @@ def gzip(settings: GzipSettings) -> Middleware =
 
 
 def _gzipped(
-    settings: GzipSettings, app: Application, req: Request, respond: Response -> IO[ResponseReceived]
+    settings: GzipSettings,
+    app: Application,
+    req: Request,
+    respond: Response -> IO[ResponseReceived],
 ) -> IO[ResponseReceived] =
     app(req, res => (
         respond(res) if not _should_compress(settings, res)
@@ -118,7 +124,10 @@ def _gzipped(
 
 
 def _vary(res: Response) -> Response = mapResponseHeaders(headers => (
-    headers if any(name == hVary and b"accept-encoding" in value.lower() for name, value in headers)
+    headers
+    if any(
+        name == hVary and b"accept-encoding" in value.lower() for name, value in headers
+    )
     else [(hVary, b"Accept-Encoding"), *headers]
 ), res)
 
@@ -145,9 +154,13 @@ case def _is_worth_it:
     case(_, res `isinstance` ResponseRaw) = False
     case(settings, res `isinstance` ResponseFile) = (
         settings.gzipFiles != GzipIgnore() and res.part `isinstance` Nothing
-        and _os.path.isfile(res.path) and _os.path.getsize(res.path) >= settings.gzipSizeThreshold
+        and _os.path.isfile(res.path) and _os.path.getsize(
+            res.path
+        ) >= settings.gzipSizeThreshold
     )
-    case(settings, res `isinstance` ResponseBuilder) = len(toLazyByteString(res.builder)) >= settings.gzipSizeThreshold
+    case(settings, res `isinstance` ResponseBuilder) = (
+        len(toLazyByteString(res.builder)) >= settings.gzipSizeThreshold
+    )
     case(_, _) = True
 
 
@@ -161,8 +174,14 @@ case def _compressed:
     """The response, compressed."""
     type(settings: GzipSettings, res: Response) -> Response
     case(_, ResponseBuilder(status, _, builder) as res) =
-        responseBuilder(status, _headers(res), byteString(_gzip.compress(toLazyByteString(builder), 6)))
-    case(settings, ResponseFile(_, _, path, _) as res) = _compressed_file(settings.gzipFiles, path, res)
+        responseBuilder(
+            status,
+            _headers(res),
+            byteString(_gzip.compress(toLazyByteString(builder), 6)),
+        )
+    case(settings, ResponseFile(_, _, path, _) as res) = _compressed_file(
+        settings.gzipFiles, path, res
+    )
     case(_, res) = _compressed_stream(res)
 
 
@@ -172,16 +191,24 @@ case def _compressed_file:
     case(GzipCompress(), _, res) = _compressed_stream(res)
     case(GzipCacheFolder(folder), path, res) = _another_file(res, _cached(folder, path))
     case(GzipPreCompressed(others), path, res) =
-        _another_file(res, path + ".gz") if _os.path.isfile(path + ".gz") else _compressed_file(others, path, res)
+        (
+            _another_file(res, path + ".gz")
+            if _os.path.isfile(path + ".gz")
+            else _compressed_file(others, path, res)
+        )
 
 
-def _another_file(res: Response, path: str) -> Response = responseFile(responseStatus(res), _headers(res), path)
+def _another_file(res: Response, path: str) -> Response = responseFile(
+    responseStatus(res), _headers(res), path
+)
 
 
 def _cached(folder: str, path: str) -> str:
     """Where the compressed version of a file is, making it if it isn't there."""
     stat = _os.stat(path)
-    key = _hashlib.sha256(f"{_os.path.abspath(path)}\0{stat.st_mtime_ns}\0{stat.st_size}".encode()).hexdigest()
+    key = _hashlib.sha256(
+        f"{_os.path.abspath(path)}\0{stat.st_mtime_ns}\0{stat.st_size}".encode()
+    ).hexdigest()
     cached = _os.path.join(folder, key + ".gz")
     if not _os.path.exists(cached):
         _os.makedirs(folder, exist_ok=True)
@@ -200,19 +227,35 @@ def _cached(folder: str, path: str) -> str:
 def _compressed_stream(res: Response) -> Response:
     status, _headers_of_res, with_body = responseToStream(res)
     return responseStream(
-        status, _headers(res), (write, flush) => with_body(body => _compress_body(body, write, flush))
+        status,
+        _headers(res),
+        (write, flush) => with_body(body => _compress_body(body, write, flush)),
     )
 
 
-def _compress_body(body: StreamingBody, write: T.Any -> IO[Unit], flush: IO[Unit]) -> IO[T.Any]:
+def _compress_body(
+    body: StreamingBody,
+    write: T.Any -> IO[Unit],
+    flush: IO[Unit],
+) -> IO[T.Any]:
     compressor = _zlib.compressobj(6, _zlib.DEFLATED, 31)
     def send(data: bytes) -> Unit = unIO(write(data)) if data else ()
 
     def write_compressed(data: T.Any) -> IO[Unit] =
-        IO(() => send(compressor.compress(data if data `isinstance` bytes else toLazyByteString(data))))
+        IO(
+            () => send(
+                compressor.compress(
+                    data if data `isinstance` bytes else toLazyByteString(data)
+                )
+            )
+        )
 
-    flush_compressed = IO(() => send(compressor.flush(_zlib.Z_SYNC_FLUSH))) `bind` ((_) => flush)
-    return body(write_compressed, flush_compressed) `bind` ((_) => IO(() => send(compressor.flush())))
+    flush_compressed = IO(() => send(compressor.flush(_zlib.Z_SYNC_FLUSH))) `bind` (
+        (_) => flush
+    )
+    return body(write_compressed, flush_compressed) `bind` (
+        (_) => IO(() => send(compressor.flush()))
+    )
 
 
 __all__ = [

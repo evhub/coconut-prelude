@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb0e0f7a7
+# __coconut_hash__ = 0xd6a4a152
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Vector/Algorithms/Search.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -110,25 +110,25 @@ def _first(pred: _coconut.typing.Callable[[T.Any], bool], mv: MVector[T.Any], lo
         if low >= high:  #16 (line in Coconut source)
             return low  #17 (line in Coconut source)
         middle = (low + high) // 2  #18 (line in Coconut source)
-        if pred(_get(mv, middle)):  #19 (line in Coconut source)
-            try:  #19 (line in Coconut source)
-                _coconut_tre_check_0 = _first is _coconut_recursive_func_0  #19 (line in Coconut source)
-            except _coconut.NameError:  #19 (line in Coconut source)
-                _coconut_tre_check_0 = False  #19 (line in Coconut source)
-            if _coconut_tre_check_0:  #19 (line in Coconut source)
-                (pred, mv, low, high,) = (pred, mv, low, middle,)  #19 (line in Coconut source)
-                continue  #19 (line in Coconut source)
-            else:  #19 (line in Coconut source)
-                return _coconut_tail_call_of(_first)(pred, mv, low, middle)  #19 (line in Coconut source)
-        try:  #19 (line in Coconut source)
-            _coconut_tre_check_0 = _first is _coconut_recursive_func_0  #19 (line in Coconut source)
-        except _coconut.NameError:  #19 (line in Coconut source)
-            _coconut_tre_check_0 = False  #19 (line in Coconut source)
-        if _coconut_tre_check_0:  #19 (line in Coconut source)
-            (pred, mv, low, high,) = (pred, mv, middle + 1, high,)  #19 (line in Coconut source)
-            continue  #19 (line in Coconut source)
-        else:  #19 (line in Coconut source)
-            return _coconut_tail_call_of(_first)(pred, mv, middle + 1, high)  #19 (line in Coconut source)
+        if pred(_get(mv, middle)):  #21 (line in Coconut source)
+            try:  #20 (line in Coconut source)
+                _coconut_tre_check_0 = _first is _coconut_recursive_func_0  #20 (line in Coconut source)
+            except _coconut.NameError:  #20 (line in Coconut source)
+                _coconut_tre_check_0 = False  #20 (line in Coconut source)
+            if _coconut_tre_check_0:  #20 (line in Coconut source)
+                (pred, mv, low, high,) = (pred, mv, low, middle,)  #20 (line in Coconut source)
+                continue  #20 (line in Coconut source)
+            else:  #20 (line in Coconut source)
+                return _coconut_tail_call_of(_first)(pred, mv, low, middle)  #20 (line in Coconut source)
+        try:  #22 (line in Coconut source)
+            _coconut_tre_check_0 = _first is _coconut_recursive_func_0  #22 (line in Coconut source)
+        except _coconut.NameError:  #22 (line in Coconut source)
+            _coconut_tre_check_0 = False  #22 (line in Coconut source)
+        if _coconut_tre_check_0:  #22 (line in Coconut source)
+            (pred, mv, low, high,) = (pred, mv, middle + 1, high,)  #22 (line in Coconut source)
+            continue  #22 (line in Coconut source)
+        else:  #22 (line in Coconut source)
+            return _coconut_tail_call_of(_first)(pred, mv, middle + 1, high)  #22 (line in Coconut source)
         return None  #14 (line in Coconut source)
 
 
@@ -137,241 +137,284 @@ _coconut_recursive_func_0 = _first  #14 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first)  #14 (line in Coconut source)
 
 
-@_coconut_tco  #22 (line in Coconut source)
-def _gallop_right(pred: _coconut.typing.Callable[[T.Any], bool], mv: MVector[T.Any], low: int, high: int, step: int) -> int:  #22 (line in Coconut source)
-    """_first, for when it's likely to be near low."""  #23 (line in Coconut source)
-    while True:  #22 (line in Coconut source)
-        at = low + step - 1  #24 (line in Coconut source)
-        if at >= high:  #25 (line in Coconut source)
-            return _coconut_tail_call_of(_first)(pred, mv, low, high)  #26 (line in Coconut source)
-        if pred(_get(mv, at)):  #27 (line in Coconut source)
-            return _coconut_tail_call_of(_first)(pred, mv, low, at)  #27 (line in Coconut source)
-        try:  #27 (line in Coconut source)
-            _coconut_tre_check_0 = _gallop_right is _coconut_recursive_func_1  #27 (line in Coconut source)
-        except _coconut.NameError:  #27 (line in Coconut source)
-            _coconut_tre_check_0 = False  #27 (line in Coconut source)
-        if _coconut_tre_check_0:  #27 (line in Coconut source)
-            (pred, mv, low, high, step,) = (pred, mv, at + 1, high, step * 2,)  #27 (line in Coconut source)
-            continue  #27 (line in Coconut source)
-        else:  #27 (line in Coconut source)
-            return _coconut_tail_call_of(_gallop_right)(pred, mv, at + 1, high, step * 2)  #27 (line in Coconut source)
-        return None  #22 (line in Coconut source)
+@_coconut_tco  #26 (line in Coconut source)
+def _gallop_right(  #26 (line in Coconut source)
+    pred: _coconut.typing.Callable[[T.Any], bool],  #27 (line in Coconut source)
+    mv: MVector[T.Any],  #28 (line in Coconut source)
+    low: int,  #29 (line in Coconut source)
+    high: int,  #30 (line in Coconut source)
+    step: int  #31 (line in Coconut source)
+    ) -> int:  #32 (line in Coconut source)
+    """_first, for when it's likely to be near low."""  #33 (line in Coconut source)
+    while True:  #26 (line in Coconut source)
+        at = low + step - 1  #34 (line in Coconut source)
+        if at >= high:  #35 (line in Coconut source)
+            return _coconut_tail_call_of(_first)(pred, mv, low, high)  #36 (line in Coconut source)
+        if pred(_get(mv, at)):  #39 (line in Coconut source)
+            return _coconut_tail_call_of(_first)(pred, mv, low, at)  #38 (line in Coconut source)
+        try:  #40 (line in Coconut source)
+            _coconut_tre_check_0 = _gallop_right is _coconut_recursive_func_1  #40 (line in Coconut source)
+        except _coconut.NameError:  #40 (line in Coconut source)
+            _coconut_tre_check_0 = False  #40 (line in Coconut source)
+        if _coconut_tre_check_0:  #40 (line in Coconut source)
+            (pred, mv, low, high, step,) = (pred, mv, at + 1, high, step * 2,)  #40 (line in Coconut source)
+            continue  #40 (line in Coconut source)
+        else:  #40 (line in Coconut source)
+            return _coconut_tail_call_of(_gallop_right)(pred, mv, at + 1, high, step * 2)  #40 (line in Coconut source)
+        return None  #26 (line in Coconut source)
 
 
-_coconut_recursive_func_1 = _gallop_right  #22 (line in Coconut source)
+_coconut_recursive_func_1 = _gallop_right  #26 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gallop_right)  #22 (line in Coconut source)
-
-
-@_coconut_tco  #30 (line in Coconut source)
-def _gallop_left(pred: _coconut.typing.Callable[[T.Any], bool], mv: MVector[T.Any], low: int, high: int, step: int) -> int:  #30 (line in Coconut source)
-    """_first, for when it's likely to be near high."""  #31 (line in Coconut source)
-    while True:  #30 (line in Coconut source)
-        at = high - step  #32 (line in Coconut source)
-        if at < low:  #33 (line in Coconut source)
-            return _coconut_tail_call_of(_first)(pred, mv, low, high)  #34 (line in Coconut source)
-        if pred(_get(mv, at)):  #35 (line in Coconut source)
-            try:  #35 (line in Coconut source)
-                _coconut_tre_check_0 = _gallop_left is _coconut_recursive_func_2  #35 (line in Coconut source)
-            except _coconut.NameError:  #35 (line in Coconut source)
-                _coconut_tre_check_0 = False  #35 (line in Coconut source)
-            if _coconut_tre_check_0:  #35 (line in Coconut source)
-                (pred, mv, low, high, step,) = (pred, mv, low, at, step * 2,)  #35 (line in Coconut source)
-                continue  #35 (line in Coconut source)
-            else:  #35 (line in Coconut source)
-                return _coconut_tail_call_of(_gallop_left)(pred, mv, low, at, step * 2)  #35 (line in Coconut source)
-        return _coconut_tail_call_of(_first)(pred, mv, at + 1, high)  #35 (line in Coconut source)
-        return None  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gallop_right)  #26 (line in Coconut source)
 
 
-_coconut_recursive_func_2 = _gallop_left  #30 (line in Coconut source)
+@_coconut_tco  #44 (line in Coconut source)
+def _gallop_left(  #44 (line in Coconut source)
+    pred: _coconut.typing.Callable[[T.Any], bool],  #45 (line in Coconut source)
+    mv: MVector[T.Any],  #46 (line in Coconut source)
+    low: int,  #47 (line in Coconut source)
+    high: int,  #48 (line in Coconut source)
+    step: int  #49 (line in Coconut source)
+    ) -> int:  #50 (line in Coconut source)
+    """_first, for when it's likely to be near high."""  #51 (line in Coconut source)
+    while True:  #44 (line in Coconut source)
+        at = high - step  #52 (line in Coconut source)
+        if at < low:  #53 (line in Coconut source)
+            return _coconut_tail_call_of(_first)(pred, mv, low, high)  #54 (line in Coconut source)
+        if pred(_get(mv, at)):  #57 (line in Coconut source)
+            try:  #56 (line in Coconut source)
+                _coconut_tre_check_0 = _gallop_left is _coconut_recursive_func_2  #56 (line in Coconut source)
+            except _coconut.NameError:  #56 (line in Coconut source)
+                _coconut_tre_check_0 = False  #56 (line in Coconut source)
+            if _coconut_tre_check_0:  #56 (line in Coconut source)
+                (pred, mv, low, high, step,) = (pred, mv, low, at, step * 2,)  #56 (line in Coconut source)
+                continue  #56 (line in Coconut source)
+            else:  #56 (line in Coconut source)
+                return _coconut_tail_call_of(_gallop_left)(pred, mv, low, at, step * 2)  #56 (line in Coconut source)
+        return _coconut_tail_call_of(_first)(pred, mv, at + 1, high)  #58 (line in Coconut source)
+        return None  #44 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gallop_left)  #30 (line in Coconut source)
+
+_coconut_recursive_func_2 = _gallop_left  #44 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gallop_left)  #44 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #38 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #62 (line in Coconut source)
 
-@_coconut_tco  #38 (line in Coconut source)
-def binarySearchPBounds(pred: _coconut.typing.Callable[[_coconut_typevar_A_0], bool], mv: MVector[_coconut_typevar_A_0], low: int, high: int) -> IO[int]:  #38 (line in Coconut source)
+@_coconut_tco  #62 (line in Coconut source)
+def binarySearchPBounds(  #62 (line in Coconut source)
+    pred: _coconut.typing.Callable[[_coconut_typevar_A_0], bool],  #63 (line in Coconut source)
+    mv: MVector[_coconut_typevar_A_0],  #64 (line in Coconut source)
+    low: int,  #65 (line in Coconut source)
+    high: int  #66 (line in Coconut source)
+    ) -> IO[int]:  #67 (line in Coconut source)
     """
     binarySearchPBounds :: (PrimMonad m, MVector v e) => (e -> Bool) -> v (PrimState m) e -> Int -> Int -> m Int
     -- the first index from low up to high that pred is true at, or high. It
     --  has to be true at every one after that.
-    """  #43 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _first(pred, mv, *_checked("binarySearchPBounds", mv, (low, high))))  #44 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _first(pred, mv, *_checked("binarySearchPBounds", mv, (low, high))))  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchPBounds)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchPBounds)  #62 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #47 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #76 (line in Coconut source)
 
-@_coconut_tco  #47 (line in Coconut source)
-def binarySearchP(pred: _coconut.typing.Callable[[_coconut_typevar_A_1], bool], mv: MVector[_coconut_typevar_A_1]) -> IO[int]:  #47 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
+def binarySearchP(pred: _coconut.typing.Callable[[_coconut_typevar_A_1], bool], mv: MVector[_coconut_typevar_A_1]) -> IO[int]:  #76 (line in Coconut source)
     """
     binarySearchP :: (PrimMonad m, MVector v e) => (e -> Bool) -> v (PrimState m) e -> m Int
     -- the first index that pred is true at, or the length
-    """  #51 (line in Coconut source)
-    return _coconut_tail_call_of(binarySearchPBounds)(pred, mv, 0, len(mv))  #52 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(binarySearchPBounds)(pred, mv, 0, len(mv))  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchP)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchP)  #76 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #55 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #84 (line in Coconut source)
 
-@_coconut_tco  #55 (line in Coconut source)
-def gallopingSearchLeftPBounds(pred: _coconut.typing.Callable[[_coconut_typevar_A_2], bool], mv: MVector[_coconut_typevar_A_2], low: int, high: int) -> IO[int]:  #55 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def gallopingSearchLeftPBounds(  #84 (line in Coconut source)
+    pred: _coconut.typing.Callable[[_coconut_typevar_A_2], bool],  #85 (line in Coconut source)
+    mv: MVector[_coconut_typevar_A_2],  #86 (line in Coconut source)
+    low: int,  #87 (line in Coconut source)
+    high: int  #88 (line in Coconut source)
+    ) -> IO[int]:  #89 (line in Coconut source)
     """
     gallopingSearchLeftPBounds :: (PrimMonad m, MVector v e) => (e -> Bool) -> v (PrimState m) e -> Int -> Int -> m Int
     -- binarySearchPBounds, in steps that double in size, starting from low
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _gallop_right(pred, mv, *_checked("gallopingSearchLeftPBounds", mv, (low, high)), 1))  #60 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #94 (line in Coconut source)
+        lambda: _gallop_right(  #95 (line in Coconut source)
+            pred, mv, *_checked("gallopingSearchLeftPBounds", mv, (low, high)), 1))  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gallopingSearchLeftPBounds)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gallopingSearchLeftPBounds)  #84 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #63 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #101 (line in Coconut source)
 
-@_coconut_tco  #63 (line in Coconut source)
-def gallopingSearchLeftP(pred: _coconut.typing.Callable[[_coconut_typevar_A_3], bool], mv: MVector[_coconut_typevar_A_3]) -> IO[int]:  #63 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def gallopingSearchLeftP(pred: _coconut.typing.Callable[[_coconut_typevar_A_3], bool], mv: MVector[_coconut_typevar_A_3]) -> IO[int]:  #101 (line in Coconut source)
     """
     gallopingSearchLeftP :: (PrimMonad m, MVector v e) => (e -> Bool) -> v (PrimState m) e -> m Int
-    """  #66 (line in Coconut source)
-    return _coconut_tail_call_of(gallopingSearchLeftPBounds)(pred, mv, 0, len(mv))  #67 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    return _coconut_tail_call_of(gallopingSearchLeftPBounds)(pred, mv, 0, len(mv))  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gallopingSearchLeftP)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gallopingSearchLeftP)  #101 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #70 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #108 (line in Coconut source)
 
-@_coconut_tco  #70 (line in Coconut source)
-def gallopingSearchRightPBounds(pred: _coconut.typing.Callable[[_coconut_typevar_A_4], bool], mv: MVector[_coconut_typevar_A_4], low: int, high: int) -> IO[int]:  #70 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def gallopingSearchRightPBounds(  #108 (line in Coconut source)
+    pred: _coconut.typing.Callable[[_coconut_typevar_A_4], bool],  #109 (line in Coconut source)
+    mv: MVector[_coconut_typevar_A_4],  #110 (line in Coconut source)
+    low: int,  #111 (line in Coconut source)
+    high: int  #112 (line in Coconut source)
+    ) -> IO[int]:  #113 (line in Coconut source)
     """
     gallopingSearchRightPBounds :: (PrimMonad m, MVector v e) => (e -> Bool) -> v (PrimState m) e -> Int -> Int -> m Int
     -- binarySearchPBounds, in steps that double in size, starting from high
-    """  #74 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _gallop_left(pred, mv, *_checked("gallopingSearchRightPBounds", mv, (low, high)), 1))  #75 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #118 (line in Coconut source)
+        lambda: _gallop_left(  #119 (line in Coconut source)
+            pred, mv, *_checked("gallopingSearchRightPBounds", mv, (low, high)), 1))  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gallopingSearchRightPBounds)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gallopingSearchRightPBounds)  #108 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #125 (line in Coconut source)
 
-@_coconut_tco  #78 (line in Coconut source)
-def gallopingSearchRightP(pred: _coconut.typing.Callable[[_coconut_typevar_A_5], bool], mv: MVector[_coconut_typevar_A_5]) -> IO[int]:  #78 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def gallopingSearchRightP(pred: _coconut.typing.Callable[[_coconut_typevar_A_5], bool], mv: MVector[_coconut_typevar_A_5]) -> IO[int]:  #125 (line in Coconut source)
     """
     gallopingSearchRightP :: (PrimMonad m, MVector v e) => (e -> Bool) -> v (PrimState m) e -> m Int
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call_of(gallopingSearchRightPBounds)(pred, mv, 0, len(mv))  #82 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of(gallopingSearchRightPBounds)(pred, mv, 0, len(mv))  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gallopingSearchRightP)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gallopingSearchRightP)  #125 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #85 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #132 (line in Coconut source)
 
-@_coconut_tco  #85 (line in Coconut source)
-def binarySearchLByBounds(cmp: Comparison[_coconut_typevar_A_6], mv: MVector[_coconut_typevar_A_6], x: _coconut_typevar_A_6, low: int, high: int) -> IO[int]:  #85 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def binarySearchLByBounds(  #132 (line in Coconut source)
+    cmp: Comparison[_coconut_typevar_A_6],  #133 (line in Coconut source)
+    mv: MVector[_coconut_typevar_A_6],  #134 (line in Coconut source)
+    x: _coconut_typevar_A_6,  #135 (line in Coconut source)
+    low: int,  #136 (line in Coconut source)
+    high: int  #137 (line in Coconut source)
+    ) -> IO[int]:  #138 (line in Coconut source)
     """
     binarySearchLByBounds :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> e -> Int -> Int -> m Int
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of(binarySearchPBounds)(lambda y: cmp(y, x) != LT(), mv, low, high)  #89 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return _coconut_tail_call_of(binarySearchPBounds)(lambda y: cmp(y, x) != LT(), mv, low, high)  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchLByBounds)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchLByBounds)  #132 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #92 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #145 (line in Coconut source)
 
-@_coconut_tco  #92 (line in Coconut source)
-def binarySearchLBy(cmp: Comparison[_coconut_typevar_A_7], mv: MVector[_coconut_typevar_A_7], x: _coconut_typevar_A_7) -> IO[int]:  #92 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
+def binarySearchLBy(cmp: Comparison[_coconut_typevar_A_7], mv: MVector[_coconut_typevar_A_7], x: _coconut_typevar_A_7) -> IO[int]:  #145 (line in Coconut source)
     """
     binarySearchLBy :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> e -> m Int
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of(binarySearchLByBounds)(cmp, mv, x, 0, len(mv))  #96 (line in Coconut source)
+    """  #148 (line in Coconut source)
+    return _coconut_tail_call_of(binarySearchLByBounds)(cmp, mv, x, 0, len(mv))  #149 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchLBy)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchLBy)  #145 (line in Coconut source)
 
 
-@_coconut_tco  #99 (line in Coconut source)
-def binarySearchL(mv: MVector[T.Any], x: T.Any) -> IO[int]:  #99 (line in Coconut source)
+@_coconut_tco  #152 (line in Coconut source)
+def binarySearchL(mv: MVector[T.Any], x: T.Any) -> IO[int]:  #152 (line in Coconut source)
     """
     binarySearchL :: (PrimMonad m, MVector v e, Ord e) => v (PrimState m) e -> e -> m Int
     -- the first index that x could go at, before anything the same
-    """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(binarySearchLBy)(compare, mv, x)  #104 (line in Coconut source)
+    """  #156 (line in Coconut source)
+    return _coconut_tail_call_of(binarySearchLBy)(compare, mv, x)  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchL)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchL)  #152 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #107 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #160 (line in Coconut source)
 
-@_coconut_tco  #107 (line in Coconut source)
-def binarySearchRByBounds(cmp: Comparison[_coconut_typevar_A_8], mv: MVector[_coconut_typevar_A_8], x: _coconut_typevar_A_8, low: int, high: int) -> IO[int]:  #107 (line in Coconut source)
+@_coconut_tco  #160 (line in Coconut source)
+def binarySearchRByBounds(  #160 (line in Coconut source)
+    cmp: Comparison[_coconut_typevar_A_8],  #161 (line in Coconut source)
+    mv: MVector[_coconut_typevar_A_8],  #162 (line in Coconut source)
+    x: _coconut_typevar_A_8,  #163 (line in Coconut source)
+    low: int,  #164 (line in Coconut source)
+    high: int  #165 (line in Coconut source)
+    ) -> IO[int]:  #166 (line in Coconut source)
     """
     binarySearchRByBounds :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> e -> Int -> Int -> m Int
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(binarySearchPBounds)(lambda y: cmp(y, x) == GT(), mv, low, high)  #111 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    return _coconut_tail_call_of(binarySearchPBounds)(lambda y: cmp(y, x) == GT(), mv, low, high)  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchRByBounds)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchRByBounds)  #160 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #114 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #173 (line in Coconut source)
 
-@_coconut_tco  #114 (line in Coconut source)
-def binarySearchRBy(cmp: Comparison[_coconut_typevar_A_9], mv: MVector[_coconut_typevar_A_9], x: _coconut_typevar_A_9) -> IO[int]:  #114 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
+def binarySearchRBy(cmp: Comparison[_coconut_typevar_A_9], mv: MVector[_coconut_typevar_A_9], x: _coconut_typevar_A_9) -> IO[int]:  #173 (line in Coconut source)
     """
     binarySearchRBy :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> e -> m Int
-    """  #117 (line in Coconut source)
-    return _coconut_tail_call_of(binarySearchRByBounds)(cmp, mv, x, 0, len(mv))  #118 (line in Coconut source)
+    """  #176 (line in Coconut source)
+    return _coconut_tail_call_of(binarySearchRByBounds)(cmp, mv, x, 0, len(mv))  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchRBy)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchRBy)  #173 (line in Coconut source)
 
 
-@_coconut_tco  #121 (line in Coconut source)
-def binarySearchR(mv: MVector[T.Any], x: T.Any) -> IO[int]:  #121 (line in Coconut source)
+@_coconut_tco  #180 (line in Coconut source)
+def binarySearchR(mv: MVector[T.Any], x: T.Any) -> IO[int]:  #180 (line in Coconut source)
     """
     binarySearchR :: (PrimMonad m, MVector v e, Ord e) => v (PrimState m) e -> e -> m Int
     -- the last index that x could go at, after anything the same
-    """  #125 (line in Coconut source)
-    return _coconut_tail_call_of(binarySearchRBy)(compare, mv, x)  #126 (line in Coconut source)
+    """  #184 (line in Coconut source)
+    return _coconut_tail_call_of(binarySearchRBy)(compare, mv, x)  #185 (line in Coconut source)
 
 
 #: binarySearch :: (PrimMonad m, MVector v e, Ord e) => v (PrimState m) e -> e -> m Int
 #: (an index that x could go at; here, the first)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchR)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(binarySearchR)  #180 (line in Coconut source)
 
 
-binarySearch = binarySearchL  #131 (line in Coconut source)
+binarySearch = binarySearchL  #190 (line in Coconut source)
 
 #: binarySearchBy :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> e -> m Int
-binarySearchBy = binarySearchLBy  #134 (line in Coconut source)
+binarySearchBy = binarySearchLBy  #193 (line in Coconut source)
 
 #: binarySearchByBounds :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> e -> Int -> Int -> m Int
-binarySearchByBounds = binarySearchLByBounds  #137 (line in Coconut source)
+binarySearchByBounds = binarySearchLByBounds  #196 (line in Coconut source)
 
 
-__all__ = [  #140 (line in Coconut source)
-    "binarySearchPBounds",  #141 (line in Coconut source)
-    "binarySearchP",  #142 (line in Coconut source)
-    "gallopingSearchLeftPBounds",  #143 (line in Coconut source)
-    "gallopingSearchLeftP",  #144 (line in Coconut source)
-    "gallopingSearchRightPBounds",  #145 (line in Coconut source)
-    "gallopingSearchRightP",  #146 (line in Coconut source)
-    "binarySearchLByBounds",  #147 (line in Coconut source)
-    "binarySearchLBy",  #148 (line in Coconut source)
-    "binarySearchL",  #149 (line in Coconut source)
-    "binarySearchRByBounds",  #150 (line in Coconut source)
-    "binarySearchRBy",  #151 (line in Coconut source)
-    "binarySearchR",  #152 (line in Coconut source)
-    "binarySearch",  #153 (line in Coconut source)
-    "binarySearchBy",  #154 (line in Coconut source)
-    "binarySearchByBounds"]  #155 (line in Coconut source)
+__all__ = [  #199 (line in Coconut source)
+    "binarySearchPBounds",  #200 (line in Coconut source)
+    "binarySearchP",  #201 (line in Coconut source)
+    "gallopingSearchLeftPBounds",  #202 (line in Coconut source)
+    "gallopingSearchLeftP",  #203 (line in Coconut source)
+    "gallopingSearchRightPBounds",  #204 (line in Coconut source)
+    "gallopingSearchRightP",  #205 (line in Coconut source)
+    "binarySearchLByBounds",  #206 (line in Coconut source)
+    "binarySearchLBy",  #207 (line in Coconut source)
+    "binarySearchL",  #208 (line in Coconut source)
+    "binarySearchRByBounds",  #209 (line in Coconut source)
+    "binarySearchRBy",  #210 (line in Coconut source)
+    "binarySearchR",  #211 (line in Coconut source)
+    "binarySearch",  #212 (line in Coconut source)
+    "binarySearchBy",  #213 (line in Coconut source)
+    "binarySearchByBounds"]  #214 (line in Coconut source)

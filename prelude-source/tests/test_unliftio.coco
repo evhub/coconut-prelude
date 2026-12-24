@@ -4,19 +4,105 @@ import os
 
 import pytest
 
-from prelude.UnliftIO import AsyncCancelled, ReadMode, Concurrently, EmptyWithNoAlternative, Memoized, StringException
-from prelude.UnliftIO import askRunInIO, askUnliftIO, asyncWithUnmask, async_, atomicModifyIORef, atomically, bracket_
-from prelude.UnliftIO import cancel, catchSyncOrAsync, checkSTM, conc, concurrently, displayException, evaluate
-from prelude.UnliftIO import evaluateDeep, fromEither, fromEitherIO, fromEitherM, fromExceptionUnwrap
-from prelude.UnliftIO import getMonotonicTime, handleAny, impureThrow, liftIO, liftIOOp, mapConcurrently
-from prelude.UnliftIO import mapExceptionM, memoizeMVar, memoizeRef, modifyIORef, modifyTVar, newEmptyMVar, newIORef
-from prelude.UnliftIO import newMVar, newQSem, newQSemN, newTVarIO, pooledForConcurrently, pooledForConcurrentlyN
-from prelude.UnliftIO import pooledForConcurrentlyN_, pooledForConcurrently_, pooledMapConcurrently
-from prelude.UnliftIO import pooledMapConcurrentlyN, pooledMapConcurrently_, pooledReplicateConcurrently
-from prelude.UnliftIO import pooledReplicateConcurrentlyN, pooledReplicateConcurrentlyN_, pooledReplicateConcurrently_
-from prelude.UnliftIO import pureTry, pureTryDeep, putMVar, race, readIORef, readTVar, readTVarIO
-from prelude.UnliftIO import replicateConcurrently, runConc, runConcurrently, runMemoized, stringException, takeMVar
-from prelude.UnliftIO import throwIO, throwTo, timeout, toAsyncException, toIO, toSyncException, trySyncOrAsync
+from prelude.UnliftIO import (
+    AsyncCancelled,
+    ReadMode,
+    Concurrently,
+    EmptyWithNoAlternative,
+    Memoized,
+    StringException,
+)
+from prelude.UnliftIO import (
+    askRunInIO,
+    askUnliftIO,
+    asyncWithUnmask,
+    async_,
+    atomicModifyIORef,
+    atomically,
+    bracket_,
+)
+from prelude.UnliftIO import (
+    cancel,
+    catchSyncOrAsync,
+    checkSTM,
+    conc,
+    concurrently,
+    displayException,
+    evaluate,
+)
+from prelude.UnliftIO import (
+    evaluateDeep,
+    fromEither,
+    fromEitherIO,
+    fromEitherM,
+    fromExceptionUnwrap,
+)
+from prelude.UnliftIO import (
+    getMonotonicTime,
+    handleAny,
+    impureThrow,
+    liftIO,
+    liftIOOp,
+    mapConcurrently,
+)
+from prelude.UnliftIO import (
+    mapExceptionM,
+    memoizeMVar,
+    memoizeRef,
+    modifyIORef,
+    modifyTVar,
+    newEmptyMVar,
+    newIORef,
+)
+from prelude.UnliftIO import (
+    newMVar,
+    newQSem,
+    newQSemN,
+    newTVarIO,
+    pooledForConcurrently,
+    pooledForConcurrentlyN,
+)
+from prelude.UnliftIO import (
+    pooledForConcurrentlyN_,
+    pooledForConcurrently_,
+    pooledMapConcurrently,
+)
+from prelude.UnliftIO import (
+    pooledMapConcurrentlyN,
+    pooledMapConcurrently_,
+    pooledReplicateConcurrently,
+)
+from prelude.UnliftIO import (
+    pooledReplicateConcurrentlyN,
+    pooledReplicateConcurrentlyN_,
+    pooledReplicateConcurrently_,
+)
+from prelude.UnliftIO import (
+    pureTry,
+    pureTryDeep,
+    putMVar,
+    race,
+    readIORef,
+    readTVar,
+    readTVarIO,
+)
+from prelude.UnliftIO import (
+    replicateConcurrently,
+    runConc,
+    runConcurrently,
+    runMemoized,
+    stringException,
+    takeMVar,
+)
+from prelude.UnliftIO import (
+    throwIO,
+    throwTo,
+    timeout,
+    toAsyncException,
+    toIO,
+    toSyncException,
+    trySyncOrAsync,
+)
 from prelude.UnliftIO import (
     unliftIO,
     wait,
@@ -28,8 +114,26 @@ from prelude.UnliftIO import (
     withQSemN,
     withRunInIO,
 )
-from prelude.UnliftIO import withSystemTempDirectory, withSystemTempFile, withUnliftIO, wrappedWithRunInIO, writeIORef
-from prelude.Prelude import Just, Left, Monadic, Right, asTypeOf, bind, liftA2, mappend, nothing, pure, putStr
+from prelude.UnliftIO import (
+    withSystemTempDirectory,
+    withSystemTempFile,
+    withUnliftIO,
+    wrappedWithRunInIO,
+    writeIORef,
+)
+from prelude.Prelude import (
+    Just,
+    Left,
+    Monadic,
+    Right,
+    asTypeOf,
+    bind,
+    liftA2,
+    mappend,
+    nothing,
+    pure,
+    putStr,
+)
 from prelude import operator *>, operator <|>
 from prelude.base.do_notation import do
 from prelude.base.classes import \fmap
@@ -68,39 +172,74 @@ def run_reader(m) = unIO(runReaderT(m, 10))
 
 
 exceptions = [
-    (OverflowError(), True), (killed, False), (E.BlockedIndefinitelyOnMVar(), True), (KeyboardInterrupt(), False),
+    (OverflowError(), True),
+    (killed, False),
+    (E.BlockedIndefinitelyOnMVar(), True),
+    (KeyboardInterrupt(), False),
     (SystemExit(1), True),
 ]
 
 
 def test_sync_and_async():
-    assert [Safe.isSyncException(e) for e, _ in exceptions] == [sync for _, sync in exceptions]
-    assert [Safe.isAsyncException(e) for e, _ in exceptions] == [not sync for _, sync in exceptions]
+    assert [Safe.isSyncException(e) for e, _ in exceptions] == [
+        sync for _, sync in exceptions
+    ]
+    assert [Safe.isAsyncException(e) for e, _ in exceptions] == [
+        not sync for _, sync in exceptions
+    ]
     assert all(Safe.isSyncException(Safe.toSyncException(e)) for e, _ in exceptions)
     assert all(Safe.isAsyncException(Safe.toAsyncException(e)) for e, _ in exceptions)
-    assert fromExceptionUnwrap(Exception1, toAsyncException(exception1)) == Just(exception1)
+    assert fromExceptionUnwrap(Exception1, toAsyncException(exception1)) == Just(
+        exception1
+    )
     assert fromExceptionUnwrap(E.ThreadKilled, toSyncException(killed)) == Just(killed)
     assert fromExceptionUnwrap(Exception2, toAsyncException(exception1)) == nothing
-    assert str(toSyncException(killed)) == "thread killed" == displayException(toSyncException(killed))
+    assert (
+        str(toSyncException(killed))
+        == "thread killed"
+        == displayException(toSyncException(killed))
+    )
     assert raised(() => unIO(Safe.throwM(killed))) `isinstance` Safe.SyncExceptionWrapper
 
 
 def test_catching_only_sync():
     assert [
-        raised(() => unIO(Safe.catchAny(E.throwIO(e), _ => pure("caught")))) is None for e, _ in exceptions
+        raised(() => unIO(Safe.catchAny(E.throwIO(e), _ => pure("caught")))) is None
+        for e, _ in exceptions
     ] == [sync for _, sync in exceptions]
-    assert unIO(Safe.catch(Safe.throwIO(exception1), def (e: Exception1) => pure(e))) is exception1
-    assert raised(() => unIO(Safe.catch(Safe.throwIO(exception1), def (_: Exception2) => pure(1)))) is exception1
-    assert unIO(Safe.tryAny(Safe.throwIO(exception1))) == Left(exception1) and unIO(Safe.try_(IO(() => 1))) == Right(1)
+    assert (
+        unIO(Safe.catch(Safe.throwIO(exception1), def (e: Exception1) => pure(e)))
+        is exception1
+    )
+    assert (
+        raised(
+            () => unIO(
+                Safe.catch(Safe.throwIO(exception1), def (_: Exception2) => pure(1))
+            )
+        )
+        is exception1
+    )
+    assert (
+        unIO(Safe.tryAny(Safe.throwIO(exception1))) == Left(exception1)
+        and unIO(Safe.try_(IO(() => 1))) == Right(1)
+    )
     assert unIO(Safe.catchIO(E.throwIO(OSError("x")), e => pure(str(e)))) == "x"
     assert raised(() => unIO(Safe.try_(E.throwIO(killed), BaseException))) is killed
     assert unIO(Safe.tryAsync(E.throwIO(killed), BaseException)) == Left(killed)
 
     def first_arg(e: Exception1) = Just(e.args[0]) if e.args else nothing
-    assert unIO(Safe.catchJust(first_arg, Safe.throwIO(Exception1("arg")), pure)) == "arg"
+    assert (
+        unIO(Safe.catchJust(first_arg, Safe.throwIO(Exception1("arg")), pure)) == "arg"
+    )
     assert unIO(Safe.tryJust(first_arg, Safe.throwIO(Exception1("arg")))) == Left("arg")
-    assert raised(() => unIO(Safe.catchJust(first_arg, Safe.throwIO(exception1), pure))) is exception1
-    handlers = [Safe.Handler(def (_: Exception1) => pure(1)), Safe.Handler(def (_: Exception2) => pure(2))]
+    assert (
+        raised(() => unIO(Safe.catchJust(first_arg, Safe.throwIO(exception1), pure)))
+        is exception1
+    )
+    handlers = [
+        Safe.Handler(def (_: Exception1) => pure(1)),
+        Safe.Handler(def (_: Exception2) => pure(2)),
+    ]
     assert unIO(Safe.catches(Safe.throwIO(Exception2()), handlers)) == 2
 
     def fail_later():
@@ -114,7 +253,10 @@ def test_catching_only_sync():
 def test_throw_string():
     exc = raised(() => unIO(Safe.throwString("foo")))
     assert exc `isinstance` StringException and exc.message == "foo"
-    assert str(exc).startswith("throwString called with:\n\nfoo\n") and "test_throw_string" in str(exc)
+    assert (
+        str(exc).startswith("throwString called with:\n\nfoo\n")
+        and "test_throw_string" in str(exc)
+    )
     assert exc == stringException("foo") != stringException("bar")
     assert raised(() => impureThrow(exception1)) is exception1
 
@@ -146,15 +288,23 @@ def test_cleanups_are_uninterruptible():
 def test_bracket_with_error():
     log = []
     say = x => IO(() => log.append(x))
-    result = Safe.bracketWithError(say("acquire"), (err, _) => say(err) *> Safe.throwIO(Exception2()), _ => sync_io)
-    assert raised(() => unIO(result)) is exception1 and log == ["acquire", Just(exception1)]
+    result = Safe.bracketWithError(
+        say("acquire"), (err, _) => say(err) *> Safe.throwIO(Exception2()), _ => sync_io
+    )
+    assert raised(() => unIO(result)) is exception1 and log == [
+        "acquire", Just(exception1)
+    ]
 
     failing = Safe.bracketWithError(
-        \lift(say("a")), (err, _) => \lift(say(err)), _ => \lift(say("u")) *> throwE("oops")
+        \lift(say("a")),
+        (err, _) => \lift(say(err)),
+        _ => \lift(say("u")) *> throwE("oops"),
     )
     assert unIO(runExceptT(failing)) == Left("oops") and log[2:] == ["a", "u", nothing]
 
-    kept = Safe.bracket(modify((.+1)) *> pure(5), _ => modify((.*10)), x => modify((.+x)))
+    kept = Safe.bracket(
+        modify((.+1)) *> pure(5), _ => modify((.*10)), x => modify((.+x))
+    )
     assert unIO(runStateT(kept *> \lift(IO(() => "end")), 1)) == ("end", 70)
 
 
@@ -170,7 +320,12 @@ def test_unlift():
     assert run_reader(askUnliftIO `bind` (u => liftIO(unliftIO(u)(in_env(2))))) == 20
     assert run_reader(withUnliftIO(u => u.unliftIO(in_env(2)))) == 20
     assert run_reader(liftIOOp(io => fmap((-), io), in_env(1))) == -10
-    nested = runReaderT(toIO(ask `bind` (x => \lift(ask) |> fmap$(y => (x, y)))) `bind` (io => liftIO(io)), "outer")
+    nested = runReaderT(
+        toIO(ask `bind` (x => \lift(ask) |> fmap$(y => (x, y)))) `bind` (
+            io => liftIO(io)
+        ),
+        "outer",
+    )
     assert run_reader(nested) == ("outer", 10)
 
     assert "MonadUnliftIO" in str(raised(
@@ -186,7 +341,14 @@ def test_unlift():
         @staticmethod
         def __withRunInIO__(inner) = wrappedWithRunInIO(App, .reader, inner)
 
-    assert run_reader((App(ask) `bind` (x => App(ask) `bind` (y => timeout(10**6, App(ask))))).reader) == Just(10)
+    assert (
+        run_reader(
+            (
+                App(ask) `bind` (x => App(ask) `bind` (y => timeout(10**6, App(ask))))
+            ).reader
+        )
+        == Just(10)
+    )
 
 
 def test_forking_in_a_reader():
@@ -208,10 +370,26 @@ def test_forking_in_a_reader():
         await modifyIORef(ref, xs => xs + [2])
         done = await withMVar(await newMVar(3), x => fmap((.+x), ask))
         return readIORef(ref) `bind` (
-            xs => pure((first, second, inherited, both, winner, mapped, waited, unmasked, timed_out, xs, done))
+            xs => pure(
+                (
+                    first,
+                    second,
+                    inherited,
+                    both,
+                    winner,
+                    mapped,
+                    waited,
+                    unmasked,
+                    timed_out,
+                    xs,
+                    done,
+                )
+            )
         )
 
-    assert run_reader(forked()) == (11, 10, 10, (10, 20), Left(10), {"a": 11, "b": 12}, 10, 10, nothing, [1, 2], 13)
+    assert run_reader(forked()) == (
+        11, 10, 10, (10, 20), Left(10), {"a": 11, "b": 12}, 10, 10, nothing, [1, 2], 13
+    )
     with_io = putStr("") *> newIORef(1) `bind` readIORef
     assert unIO(with_io) == 1 and run_reader(atomically(STM.STM.__pure__(3))) == 3
 
@@ -231,7 +409,10 @@ def test_pooled(pooled):
         t => atomicModifyIORef(threads, ts => ((ts + [(t, x)]), ()))
     ) *> fmap((.+x), ask)
     assert run_reader(pooled(3, note, [*range(20)])) == [*range(10, 30)]
-    assert run_reader(pooled(3, note, Just(1))) == Just(11) and run_reader(pooled(3, note, [])) == []
+    assert (
+        run_reader(pooled(3, note, Just(1))) == Just(11)
+        and run_reader(pooled(3, note, [])) == []
+    )
     assert sorted(x for _, x in unIO(readIORef(threads))) == sorted([*range(20), 1])
     if pooled is pooledMapConcurrentlyN:
         assert len({t for t, _ in unIO(readIORef(threads))[:20]}) <= 3
@@ -244,9 +425,19 @@ def test_pooled_for_effects():
     counter = unIO(newIORef(0))
     tick = atomicModifyIORef(counter, n => (n + 1, ()))
     assert unIO(pooledReplicateConcurrentlyN(3, 5, IO(() => 1))) == [1] * 5
-    assert unIO(pooledReplicateConcurrentlyN(3, -3, tick)) == [] == unIO(pooledReplicateConcurrently(0, tick))
-    unIO(pooledReplicateConcurrentlyN_(3, 7, tick) *> pooledReplicateConcurrently_(3, tick))
-    unIO(pooledForConcurrentlyN_(2, range(4), _ => tick) *> pooledForConcurrently_(range(2), _ => tick))
+    assert (
+        unIO(pooledReplicateConcurrentlyN(3, -3, tick))
+        == []
+        == unIO(pooledReplicateConcurrently(0, tick))
+    )
+    unIO(
+        pooledReplicateConcurrentlyN_(3, 7, tick)
+        *> pooledReplicateConcurrently_(3, tick)
+    )
+    unIO(
+        pooledForConcurrentlyN_(2, range(4), _ => tick)
+        *> pooledForConcurrently_(range(2), _ => tick)
+    )
     unIO(pooledMapConcurrently_(_ => tick, range(2)))
     assert unIO(readIORef(counter)) == 18
 
@@ -254,35 +445,71 @@ def test_pooled_for_effects():
 def test_conc():
     one, two = conc(IO(() => 1)), conc(IO(() => 2))
     forever_ = conc(threadDelay(10**8))
-    assert unIO(runConc(liftA2((+), one, two))) == 3 and unIO(runConc(pure(5) `asTypeOf` one)) == 5
+    assert (
+        unIO(runConc(liftA2((+), one, two))) == 3
+        and unIO(runConc(pure(5) `asTypeOf` one)) == 5
+    )
     assert run_reader(runConc(conc(ask) <|> forever_)) == 10
     assert unIO(runConc(liftA2((,), forever_ <|> one, two <|> forever_))) == (1, 2)
     assert unIO(runConc(empty <|> one)) == 1 == unIO(runConc(one <|> empty))
     assert raised(() => unIO(runConc(empty `asTypeOf` one))) is EmptyWithNoAlternative
     assert unIO(runConc(conc(IO(() => [1])) `mappend` pure([2]))) == [1, 2]
-    assert raised(() => unIO(runConc(one *> conc(throwIO(exception1)) *> forever_))) is exception1
     assert (
-        unIO(runConc(reduce((acc, x) => liftA2((+), acc, conc(IO(() => x))), range(100), pure(0) `asTypeOf` one)))
+        raised(() => unIO(runConc(one *> conc(throwIO(exception1)) *> forever_)))
+        is exception1
+    )
+    assert (
+        unIO(
+            runConc(
+                reduce(
+                    (acc, x) => liftA2((+), acc, conc(IO(() => x))),
+                    range(100),
+                    pure(0) `asTypeOf` one,
+                )
+            )
+        )
         == 4950
     )
-    assert unIO(runConcurrently(liftA2((+), Concurrently(IO(() => 1)), Concurrently(IO(() => 2))))) == 3
+    assert (
+        unIO(
+            runConcurrently(
+                liftA2((+), Concurrently(IO(() => 1)), Concurrently(IO(() => 2)))
+            )
+        )
+        == 3
+    )
 
 
 def test_conc_cleans_up():
     running = unIO(newTVarIO(0))
     worker = conc(bracket_(
-        atomically(modifyTVar(running, (.+1))), atomically(modifyTVar(running, (.-1))), threadDelay(10**8)
+        atomically(modifyTVar(running, (.+1))),
+        atomically(modifyTVar(running, (.-1))),
+        threadDelay(10**8),
     ))
-    killer = conc(atomically(readTVar(running) `bind` (n => checkSTM(n == 10)) *> STM.throwSTM(exception1)))
+    killer = conc(
+        atomically(
+            readTVar(running) `bind` (n => checkSTM(n == 10)) *> STM.throwSTM(exception1)
+        )
+    )
     everything = reduce((acc, w) => w *> acc, [worker] * 10, killer)
-    assert raised(() => unIO(runConc(everything))) is exception1 and unIO(readTVarIO(running)) == 0
+    assert (
+        raised(() => unIO(runConc(everything))) is exception1
+        and unIO(readTVarIO(running)) == 0
+    )
 
     threads = unIO(newIORef([]))
     register = myThreadId `bind` (t => atomicModifyIORef(threads, ts => (ts + [t], ())))
     slow = conc(register *> threadDelay(10**8))
     unIO(runConc(slow <|> conc(register *> threadDelay(500)) <|> slow))
-    assert all(unIO(threadStatus(t)) == ThreadFinished() for t in unIO(readIORef(threads)))
-    states = unIO(E.uninterruptibleMask_(runConc(conc(E.getMaskingState) <|> conc(threadDelay(10**8)))))
+    assert all(
+        unIO(threadStatus(t)) == ThreadFinished() for t in unIO(readIORef(threads))
+    )
+    states = unIO(
+        E.uninterruptibleMask_(
+            runConc(conc(E.getMaskingState) <|> conc(threadDelay(10**8)))
+        )
+    )
     assert states == E.Unmasked()
 
 
@@ -305,18 +532,37 @@ def test_catching_async():
     assert unIO(with_thrown(catch_it, cancel)) == AsyncCancelled()
     thrown = unIO(with_thrown(catch_it, a => throwTo(a.asyncThreadId, exception1)))
     assert fromExceptionUnwrap(Exception1, thrown) == Just(exception1)
-    assert raised(() => unIO(with_thrown(handleAny$(e => pure(e)), cancel))) `isinstance` AsyncCancelled
-    assert unIO(with_thrown(trySyncOrAsync$(?, BaseException), cancel)) == Left(AsyncCancelled())
+    assert (
+        raised(() => unIO(with_thrown(handleAny$(e => pure(e)), cancel)))
+        `isinstance` AsyncCancelled
+    )
+    assert unIO(with_thrown(trySyncOrAsync$(?, BaseException), cancel)) == Left(
+        AsyncCancelled()
+    )
 
 
 def test_exception_functions():
     convert = mapExceptionM$(def (_: Exception1) => Exception2("converted"))
     assert str(raised(() => unIO(convert(throwIO(exception1))))) == "converted"
-    assert raised(() => unIO(convert(throwIO(killed)))) `isinstance` Safe.SyncExceptionWrapper
-    assert pureTry(() => 1) == Right(1) and pureTry(() => throw_now()) == Left(exception1)
-    assert pureTryDeep(() => [1]) == Right([1]) and pureTryDeep(() => map(_ => throw_now(), [1])) == Left(exception1)
-    assert unIO(fromEither(Right(1))) == 1 and raised(() => unIO(fromEither(Left(exception1)))) is exception1
-    assert run_reader(fromEitherM(fmap(Right, ask))) == 10 and run_reader(fromEitherIO(IO(() => Right(2)))) == 2
+    assert (
+        raised(() => unIO(convert(throwIO(killed))))
+        `isinstance` Safe.SyncExceptionWrapper
+    )
+    assert pureTry(() => 1) == Right(1) and pureTry(() => throw_now()) == Left(
+        exception1
+    )
+    assert (
+        pureTryDeep(() => [1]) == Right([1])
+        and pureTryDeep(() => map(_ => throw_now(), [1])) == Left(exception1)
+    )
+    assert (
+        unIO(fromEither(Right(1))) == 1
+        and raised(() => unIO(fromEither(Left(exception1)))) is exception1
+    )
+    assert (
+        run_reader(fromEitherM(fmap(Right, ask))) == 10
+        and run_reader(fromEitherIO(IO(() => Right(2)))) == 2
+    )
     assert run_reader(evaluate(() => 3)) == 3 == run_reader(evaluateDeep(() => 3))
 
 
@@ -332,18 +578,28 @@ def test_memoize(maker):
     counter = unIO(newIORef(0))
     tick = atomicModifyIORef(counter, n => (n + 1, ()))
     memo = unIO(maker(tick *> pure(7)))
-    assert [unIO(runMemoized(memo)) for _ in range(5)] == [7] * 5 and unIO(readIORef(counter)) == 1
+    assert (
+        [unIO(runMemoized(memo)) for _ in range(5)] == [7] * 5
+        and unIO(readIORef(counter)) == 1
+    )
     failing = unIO(maker(tick *> throwIO(exception1)))
     assert all(raised(() => unIO(runMemoized(failing))) is exception1 for _ in range(5))
     assert unIO(readIORef(counter)) == 2 and repr(memo) == "<<Memoized>>"
-    assert unIO(runMemoized(fmap((.+1), memo) `bind` (x => Memoized.__pure__(x * 2)))) == 16
+    assert (
+        unIO(runMemoized(fmap((.+1), memo) `bind` (x => Memoized.__pure__(x * 2)))) == 16
+    )
     assert run_reader(maker(ask) `bind` runMemoized) == 10
 
 
 def test_memoize_in_threads():
     counter = unIO(newIORef(0))
-    memo = unIO(memoizeMVar(threadDelay(5000) *> atomicModifyIORef(counter, n => (n + 1, n))))
-    assert unIO(replicateConcurrently(10, runMemoized(memo))) == [0] * 10 and unIO(readIORef(counter)) == 1
+    memo = unIO(
+        memoizeMVar(threadDelay(5000) *> atomicModifyIORef(counter, n => (n + 1, n)))
+    )
+    assert (
+        unIO(replicateConcurrently(10, runMemoized(memo))) == [0] * 10
+        and unIO(readIORef(counter)) == 1
+    )
 
 
 # Files and semaphores:
@@ -352,15 +608,28 @@ def test_memoize_in_threads():
 def test_temporary():
     def use(path, handle):
         handle.write("hi")
-        return doesFileExist(path) `bind` (exists => fmap(env => (path, exists, env), ask))
+        return doesFileExist(path) `bind` (
+            exists => fmap(env => (path, exists, env), ask)
+        )
 
     path, existed, env = run_reader(withSystemTempFile("foo.txt", use))
     assert existed and env == 10 and not os.path.exists(path) and path.endswith(".txt")
-    directory, there = unIO(withSystemTempDirectory("bar", d => fmap(x => (d, x), doesDirectoryExist(d))))
-    assert there and not os.path.exists(directory) and os.path.basename(directory).startswith("bar-")
+    directory, there = unIO(
+        withSystemTempDirectory("bar", d => fmap(x => (d, x), doesDirectoryExist(d)))
+    )
+    assert (
+        there
+        and not os.path.exists(directory)
+        and os.path.basename(directory).startswith("bar-")
+    )
     gone = unIO(newIORef(""))
-    failing = withSystemTempDirectory("baz", d => liftIO(writeIORef(gone, d)) *> throwIO(exception1))
-    assert raised(() => unIO(evalStateT(failing, 0))) is exception1 and not os.path.exists(unIO(readIORef(gone)))
+    failing = withSystemTempDirectory(
+        "baz", d => liftIO(writeIORef(gone, d)) *> throwIO(exception1)
+    )
+    assert (
+        raised(() => unIO(evalStateT(failing, 0))) is exception1
+        and not os.path.exists(unIO(readIORef(gone)))
+    )
     written = unIO(writeSystemTempFile("x.txt", "contents"))
     assert unIO(withFile(written, ReadMode(), h => liftIO(IO(h.read)))) == "contents"
     os.remove(written)
@@ -370,7 +639,11 @@ def test_semaphores():
     sem = unIO(newQSem(1))
     assert run_reader(withQSem(sem, ask) *> withQSem(sem, ask)) == 10
     assert (
-        raised(() => unIO(withQSem(sem, throwIO(exception1)))) is exception1 and unIO(withQSem(sem, IO(() => 1))) == 1
+        raised(() => unIO(withQSem(sem, throwIO(exception1)))) is exception1
+        and unIO(withQSem(sem, IO(() => 1))) == 1
     )
-    assert unIO(newQSemN(3) `bind` (s => withQSemN(s, 3, withQSemN(s, 0, IO(() => 2))))) == 2
+    assert (
+        unIO(newQSemN(3) `bind` (s => withQSemN(s, 3, withQSemN(s, 0, IO(() => 2)))))
+        == 2
+    )
     assert unIO(getMonotonicTime) <= unIO(getMonotonicTime)

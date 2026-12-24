@@ -4,7 +4,12 @@ Data.Machine.Group: running a process on each group of its inputs.
     run(source([1, 1, 2, 2, 2]) ~> groupingOn((==), fold((n, _) => n + 1, 0))) == [2, 3]
 """
 
-from prelude.Data.Machine.Group.General import awaitUntil, groupingOn_, partitioning_, taggedOn_
+from prelude.Data.Machine.Group.General import (
+    awaitUntil,
+    groupingOn_,
+    partitioning_,
+    taggedOn_,
+)
 from prelude.Data.Machine.Type import starve  # NOQA (re-exported)
 
 #: groupingOn :: Monad m => (a -> a -> Bool) -> ProcessT m a b -> ProcessT m a b

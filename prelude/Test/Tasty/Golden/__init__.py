@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x62af0212
+# __coconut_hash__ = 0xf107512a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Golden/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -192,263 +192,277 @@ def goldenVsString(name: TestName, ref: str, action: _coconut.typing.Union[IO[by
         readFile(ref),  #74 (line in Coconut source)
         fmap(_encoded, action),  #75 (line in Coconut source)
         lambda golden, new: _differ(  #76 (line in Coconut source)
-            f"Test output was different from '{ref}'. It was:\n" + _shown(truncateLargeOutput(cutoff, new)),  #77 (line in Coconut source)
-            golden,  #78 (line in Coconut source)
-            new),  #79 (line in Coconut source)
-        _coconut_partial(createDirectoriesAndWriteFile, ref)))  #81 (line in Coconut source)
+            f"Test output was different from '{ref}'. It was:\n" + _shown(  #77 (line in Coconut source)
+                truncateLargeOutput(cutoff, new)),  #78 (line in Coconut source)
+            golden,  #80 (line in Coconut source)
+            new),  #81 (line in Coconut source)
+        _coconut_partial(createDirectoriesAndWriteFile, ref)))  #83 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(goldenVsString)  #67 (line in Coconut source)
 
 
-@_coconut_tco  #85 (line in Coconut source)
-def goldenVsFileDiff(name: TestName, command: DiffCommand, ref: str, new: str, action: IO[T.Any]) -> TestTree:  #85 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
+def goldenVsFileDiff(  #87 (line in Coconut source)
+    name: TestName,  #88 (line in Coconut source)
+    command: DiffCommand,  #89 (line in Coconut source)
+    ref: str,  #90 (line in Coconut source)
+    new: str,  #91 (line in Coconut source)
+    action: IO[T.Any]  #92 (line in Coconut source)
+    ) -> TestTree:  #93 (line in Coconut source)
     """
     goldenVsFileDiff :: TestName -> (FilePath -> FilePath -> [String]) -> FilePath -> FilePath -> IO () -> TestTree
     -- goldenVsFile, with a command that compares the files. They're the
     --  same if it succeeds, and otherwise its output is shown
-    """  #90 (line in Coconut source)
-    return _coconut_tail_call_of(askOption)(SizeCutoff, lambda cutoff: goldenTest2(  #91 (line in Coconut source)
-        name,  #92 (line in Coconut source)
-        ifM(doesFileExist(ref), pure(()), IO(lambda: _missing(ref))),  #93 (line in Coconut source)
-        fmap(const(()), action),  #94 (line in Coconut source)
-        lambda _golden, _new: _run_diff(command(ref, new), cutoff),  #95 (line in Coconut source)
-        lambda _: (bind)(readFile(new), _coconut_partial(createDirectoriesAndWriteFile, ref)),  #96 (line in Coconut source)
-        removeFile(new)))  #97 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    return _coconut_tail_call_of(askOption)(SizeCutoff, lambda cutoff: goldenTest2(  #99 (line in Coconut source)
+        name,  #100 (line in Coconut source)
+        ifM(doesFileExist(ref), pure(()), IO(lambda: _missing(ref))),  #101 (line in Coconut source)
+        fmap(const(()), action),  #102 (line in Coconut source)
+        lambda _golden, _new: _run_diff(command(ref, new), cutoff),  #103 (line in Coconut source)
+        lambda _: (bind)(readFile(new), _coconut_partial(createDirectoriesAndWriteFile, ref)),  #104 (line in Coconut source)
+        removeFile(new)))  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(goldenVsFileDiff)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(goldenVsFileDiff)  #87 (line in Coconut source)
 
 
-def _missing(path: str) -> T.Any:  #101 (line in Coconut source)
-    raise FileNotFoundError(_errno.ENOENT, _os.strerror(_errno.ENOENT), path)  #102 (line in Coconut source)
+def _missing(path: str) -> T.Any:  #109 (line in Coconut source)
+    raise FileNotFoundError(_errno.ENOENT, _os.strerror(_errno.ENOENT), path)  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_missing)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_missing)  #109 (line in Coconut source)
 
 
-@_coconut_tco  #105 (line in Coconut source)
-def goldenVsStringDiff(name: TestName, command: DiffCommand, ref: str, action: _coconut.typing.Union[IO[bytes], IO[str]]) -> TestTree:  #105 (line in Coconut source)
+@_coconut_tco  #113 (line in Coconut source)
+def goldenVsStringDiff(  #113 (line in Coconut source)
+    name: TestName,  #114 (line in Coconut source)
+    command: DiffCommand,  #115 (line in Coconut source)
+    ref: str,  #116 (line in Coconut source)
+    action: _coconut.typing.Union[IO[bytes], IO[str]]  #117 (line in Coconut source)
+    ) -> TestTree:  #118 (line in Coconut source)
     """
     goldenVsStringDiff :: TestName -> (FilePath -> FilePath -> [String]) -> FilePath -> IO ByteString -> TestTree
     -- goldenVsString, with a command that compares the golden file with a
     --  temporary one
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(askOption)(SizeCutoff, lambda cutoff: goldenTest(  #111 (line in Coconut source)
-        name,  #112 (line in Coconut source)
-        readFile(ref),  #113 (line in Coconut source)
-        fmap(_encoded, action),  #114 (line in Coconut source)
-        lambda _, new: withSystemTempFile(takeBaseName(ref) + ".actual", lambda path, handle:  #115 (line in Coconut source)
-            ((fmap)(_coconut_lambda_partial(fmap,  #118 (line in Coconut source)
-                lambda out: f"Test output was different from '{ref}'. Output of {list(command(ref, path))}:\n{out}"),  #119 (line in Coconut source)
-            (bind)(  #117 (line in Coconut source)
-            IO(lambda: _write(handle, new)),  #116 (line in Coconut source)
-            (lambda _done: _run_diff(command(ref, path), cutoff)))))),  #117 (line in Coconut source)
-        _coconut_partial(createDirectoriesAndWriteFile, ref)))  #122 (line in Coconut source)
+    """  #123 (line in Coconut source)
+    return _coconut_tail_call_of(askOption)(SizeCutoff, lambda cutoff: goldenTest(  #124 (line in Coconut source)
+        name,  #125 (line in Coconut source)
+        readFile(ref),  #126 (line in Coconut source)
+        fmap(_encoded, action),  #127 (line in Coconut source)
+        lambda _, new: withSystemTempFile(takeBaseName(ref) + ".actual", lambda path, handle:  #128 (line in Coconut source)
+            ((fmap)(_coconut_lambda_partial(fmap,  #131 (line in Coconut source)
+                lambda out: f"Test output was different from '{ref}'. Output of {list(command(ref, path))}:\n{out}"),  #132 (line in Coconut source)
+            (bind)(  #130 (line in Coconut source)
+            IO(lambda: _write(handle, new)),  #129 (line in Coconut source)
+            (lambda _done: _run_diff(command(ref, path), cutoff)))))),  #130 (line in Coconut source)
+        _coconut_partial(createDirectoriesAndWriteFile, ref)))  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(goldenVsStringDiff)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(goldenVsStringDiff)  #113 (line in Coconut source)
 
 
-def _write(handle: T.Any, contents: bytes) -> Unit:  #126 (line in Coconut source)
-    handle.buffer.write(contents)  #127 (line in Coconut source)
-    handle.flush()  #128 (line in Coconut source)
-    return ()  #129 (line in Coconut source)
+def _write(handle: T.Any, contents: bytes) -> Unit:  #139 (line in Coconut source)
+    handle.buffer.write(contents)  #140 (line in Coconut source)
+    handle.flush()  #141 (line in Coconut source)
+    return ()  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write)  #126 (line in Coconut source)
-
-
-@_coconut_tco  #132 (line in Coconut source)
-def _run_diff(command: _coconut.typing.Sequence[str], cutoff: SizeCutoff) -> IO[Maybe[str]]:  #132 (line in Coconut source)
-    """A command's output, if it failed."""  #133 (line in Coconut source)
-    if TYPE_CHECKING:  #134 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(_output(code, truncateLargeOutput(cutoff, out))) for [code, out] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #135 (line in Coconut source)
-    else:  #134 (line in Coconut source)
-        @_coconut_tco  #134 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #134 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #134 (line in Coconut source)
-            _coconut_match_check_0 = False  #134 (line in Coconut source)
-            if TYPE_CHECKING:  #134 (line in Coconut source)
-                _coconut_match_set_name_code = _coconut_sentinel  #134 (line in Coconut source)
-                _coconut_match_set_name_out = _coconut_sentinel  #134 (line in Coconut source)
-                code = _coconut_sentinel  #134 (line in Coconut source)
-                out = _coconut_sentinel  #134 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #135 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #134 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #134 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #134 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #134 (line in Coconut source)
-                    _coconut_match_set_name_code = _coconut_match_temp_0[0]  #134 (line in Coconut source)
-                    _coconut_match_set_name_out = _coconut_match_temp_0[1]  #134 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #134 (line in Coconut source)
-                        _coconut_match_check_0 = True  #134 (line in Coconut source)
-            if _coconut_match_check_0:  #134 (line in Coconut source)
-                code = _coconut_match_set_name_code  #134 (line in Coconut source)
-                out = _coconut_match_set_name_out  #134 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #134 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((code, out)) => _output(code, truncateLargeOutput(cutoff, out)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #134 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #134 (line in Coconut source)
-                raise _coconut_FunctionMatchError('(def ((code, out)) => _output(code, truncateLargeOutput(cutoff, out)))', _coconut_match_args, _coconut_match_kwargs)  #134 (line in Coconut source)
-            return _coconut_tail_call_of(_output)(code, truncateLargeOutput(cutoff, out))  #135 (line in Coconut source)
-
-    if command:  #136 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(  #134 (line in Coconut source)
-            (((lambda _coconut_lambda_arg_0: ([(_output(code, truncateLargeOutput(cutoff, out))) for [code, out] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #135 (line in Coconut source)
-            readProcessStdout(setStdin(closed, proc(command[0], command[1:]))))  #134 (line in Coconut source)
-    return _coconut_tail_call_of(error)("tasty-golden: empty diff command")  #136 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_diff)  #132 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #139 (line in Coconut source)
-    @_coconut_tco  #139 (line in Coconut source)
-    def _output(code: ExitCode, out: bytes) -> Maybe[str]:  #139 (line in Coconut source)
-
-        _coconut_case_fields_0 = _coconut_match_fields(None, ExitSuccess, 'ExitSuccess', 0)  # type: _coconut_matched_fields  #141 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(ExitSuccess, _coconut.typing.cast(ExitSuccess, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #141 (line in Coconut source)
-        if _coconut.is_instance(code, _coconut_case_instance_0):  #141 (line in Coconut source)
-            return Nothing()  #141 (line in Coconut source)
-        return Just(_shown(out))  #142 (line in Coconut source)
-
-
-else:  #139 (line in Coconut source)
-    @_coconut_tco  #139 (line in Coconut source)
-    @_coconut_match_params('1 code, out', {"code": 'ExitCode', "out": 'bytes', "return": 'Maybe[str]'})  #140 (line in Coconut source)
-    def _output(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #139 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #139 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #139 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #139 (line in Coconut source)
-        if not _coconut_match_check_1:  #141 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #141 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0]  #141 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_1, ExitSuccess):  #141 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, ExitSuccess, 'ExitSuccess', 0)  # type: _coconut_matched_fields  #141 (line in Coconut source)
-                    if _coconut_match_temp_2 is not None:  #141 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #141 (line in Coconut source)
-                            _coconut_match_check_1 = True  #141 (line in Coconut source)
-            if _coconut_match_check_1:  #141 (line in Coconut source)
-
-                return _coconut_tail_call_of(Nothing)()  #141 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #142 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("out" in _coconut_match_kwargs)):  #142 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("out")  #142 (line in Coconut source)
-                _coconut_match_set_name_out = _coconut_match_temp_3  #142 (line in Coconut source)
-                if not _coconut_match_kwargs:  #142 (line in Coconut source)
-                    _coconut_match_check_1 = True  #142 (line in Coconut source)
-            if _coconut_match_check_1:  #142 (line in Coconut source)
-                out = _coconut_match_set_name_out  #142 (line in Coconut source)
-
-                return _coconut_tail_call_of(Just)(_shown(out))  #142 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #139 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _output:', _coconut_match_args, _coconut_match_kwargs)  #139 (line in Coconut source)
-
-
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write)  #139 (line in Coconut source)
 
 
 @_coconut_tco  #145 (line in Coconut source)
-def _encoded(text: _coconut.typing.Union[bytes, str]) -> bytes:  #145 (line in Coconut source)
-    if (isinstance)(text, str):  #145 (line in Coconut source)
-        return _coconut_tail_call_of(text.encode)()  #145 (line in Coconut source)
-    return text  #145 (line in Coconut source)
+def _run_diff(command: _coconut.typing.Sequence[str], cutoff: SizeCutoff) -> IO[Maybe[str]]:  #145 (line in Coconut source)
+    """A command's output, if it failed."""  #146 (line in Coconut source)
+    if TYPE_CHECKING:  #147 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(_output(code, truncateLargeOutput(cutoff, out))) for [code, out] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #148 (line in Coconut source)
+    else:  #147 (line in Coconut source)
+        @_coconut_tco  #147 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #147 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #147 (line in Coconut source)
+            _coconut_match_check_0 = False  #147 (line in Coconut source)
+            if TYPE_CHECKING:  #147 (line in Coconut source)
+                _coconut_match_set_name_code = _coconut_sentinel  #147 (line in Coconut source)
+                _coconut_match_set_name_out = _coconut_sentinel  #147 (line in Coconut source)
+                code = _coconut_sentinel  #147 (line in Coconut source)
+                out = _coconut_sentinel  #147 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #148 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #147 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #147 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #147 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #147 (line in Coconut source)
+                    _coconut_match_set_name_code = _coconut_match_temp_0[0]  #147 (line in Coconut source)
+                    _coconut_match_set_name_out = _coconut_match_temp_0[1]  #147 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #147 (line in Coconut source)
+                        _coconut_match_check_0 = True  #147 (line in Coconut source)
+            if _coconut_match_check_0:  #147 (line in Coconut source)
+                code = _coconut_match_set_name_code  #147 (line in Coconut source)
+                out = _coconut_match_set_name_out  #147 (line in Coconut source)
+            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #147 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((code, out)) => _output(code, truncateLargeOutput(cutoff, out)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #147 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #147 (line in Coconut source)
+                raise _coconut_FunctionMatchError('(def ((code, out)) => _output(code, truncateLargeOutput(cutoff, out)))', _coconut_match_args, _coconut_match_kwargs)  #147 (line in Coconut source)
+            return _coconut_tail_call_of(_output)(code, truncateLargeOutput(cutoff, out))  #148 (line in Coconut source)
+
+    if command:  #149 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(  #147 (line in Coconut source)
+            (((lambda _coconut_lambda_arg_0: ([(_output(code, truncateLargeOutput(cutoff, out))) for [code, out] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #148 (line in Coconut source)
+            readProcessStdout(setStdin(closed, proc(command[0], command[1:]))))  #147 (line in Coconut source)
+    return _coconut_tail_call_of(error)("tasty-golden: empty diff command")  #149 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_encoded)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_diff)  #145 (line in Coconut source)
 
 
-@_coconut_tco  #148 (line in Coconut source)
-def _shown(text: bytes) -> str:  #148 (line in Coconut source)
-    return _coconut_tail_call_of(text.decode)("utf-8", "replace")  #148 (line in Coconut source)
+if TYPE_CHECKING:  #152 (line in Coconut source)
+    @_coconut_tco  #152 (line in Coconut source)
+    def _output(code: ExitCode, out: bytes) -> Maybe[str]:  #152 (line in Coconut source)
+
+        _coconut_case_fields_0 = _coconut_match_fields(None, ExitSuccess, 'ExitSuccess', 0)  # type: _coconut_matched_fields  #154 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(ExitSuccess, _coconut.typing.cast(ExitSuccess, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #154 (line in Coconut source)
+        if _coconut.is_instance(code, _coconut_case_instance_0):  #154 (line in Coconut source)
+            return Nothing()  #154 (line in Coconut source)
+        return Just(_shown(out))  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown)  #148 (line in Coconut source)
+else:  #152 (line in Coconut source)
+    @_coconut_tco  #152 (line in Coconut source)
+    @_coconut_match_params('1 code, out', {"code": 'ExitCode', "out": 'bytes', "return": 'Maybe[str]'})  #153 (line in Coconut source)
+    def _output(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #152 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #152 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #152 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #152 (line in Coconut source)
+        if not _coconut_match_check_1:  #154 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #154 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0]  #154 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_1, ExitSuccess):  #154 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, ExitSuccess, 'ExitSuccess', 0)  # type: _coconut_matched_fields  #154 (line in Coconut source)
+                    if _coconut_match_temp_2 is not None:  #154 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #154 (line in Coconut source)
+                            _coconut_match_check_1 = True  #154 (line in Coconut source)
+            if _coconut_match_check_1:  #154 (line in Coconut source)
+
+                return _coconut_tail_call_of(Nothing)()  #154 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #155 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("out" in _coconut_match_kwargs)):  #155 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("out")  #155 (line in Coconut source)
+                _coconut_match_set_name_out = _coconut_match_temp_3  #155 (line in Coconut source)
+                if not _coconut_match_kwargs:  #155 (line in Coconut source)
+                    _coconut_match_check_1 = True  #155 (line in Coconut source)
+            if _coconut_match_check_1:  #155 (line in Coconut source)
+                out = _coconut_match_set_name_out  #155 (line in Coconut source)
+
+                return _coconut_tail_call_of(Just)(_shown(out))  #155 (line in Coconut source)
 
 
-def truncateLargeOutput(cutoff: SizeCutoff, text: bytes) -> bytes:  #151 (line in Coconut source)
+
+        if _coconut_match_check_1 is False:  #152 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _output:', _coconut_match_args, _coconut_match_kwargs)  #152 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #158 (line in Coconut source)
+def _encoded(text: _coconut.typing.Union[bytes, str]) -> bytes:  #158 (line in Coconut source)
+    if (isinstance)(text, str):  #159 (line in Coconut source)
+        return _coconut_tail_call_of(text.encode)()  #159 (line in Coconut source)
+    return text  #159 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_encoded)  #158 (line in Coconut source)
+
+
+@_coconut_tco  #163 (line in Coconut source)
+def _shown(text: bytes) -> str:  #163 (line in Coconut source)
+    return _coconut_tail_call_of(text.decode)("utf-8", "replace")  #163 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown)  #163 (line in Coconut source)
+
+
+def truncateLargeOutput(cutoff: SizeCutoff, text: bytes) -> bytes:  #166 (line in Coconut source)
     """
     truncateLargeOutput :: SizeCutoff -> ByteString -> ByteString
-    """  #154 (line in Coconut source)
-    return text if len(text) <= cutoff.getSizeCutoff else (  #155 (line in Coconut source)
-        text[:cutoff.getSizeCutoff]  #156 (line in Coconut source)
-        + b"<truncated>\nUse --accept or increase --size-cutoff to see full output.")  #157 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    return text if len(text) <= cutoff.getSizeCutoff else (  #170 (line in Coconut source)
+        text[:cutoff.getSizeCutoff]  #171 (line in Coconut source)
+        + b"<truncated>\nUse --accept or increase --size-cutoff to see full output.")  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(truncateLargeOutput)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(truncateLargeOutput)  #166 (line in Coconut source)
 
 
-@_coconut_tco  #161 (line in Coconut source)
-def writeBinaryFile(path: str, text: str) -> IO[Unit]:  #161 (line in Coconut source)
+@_coconut_tco  #176 (line in Coconut source)
+def writeBinaryFile(path: str, text: str) -> IO[Unit]:  #176 (line in Coconut source)
     """
     writeBinaryFile :: FilePath -> String -> IO ()
     -- without changing the ends of lines, on any system. Each character is
     --  a byte (use Data.ByteString's writeFile for others)
-    """  #166 (line in Coconut source)
-    return _coconut_tail_call_of(writeFile)(path, text.encode("latin-1"))  #167 (line in Coconut source)
+    """  #181 (line in Coconut source)
+    return _coconut_tail_call_of(writeFile)(path, text.encode("latin-1"))  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeBinaryFile)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeBinaryFile)  #176 (line in Coconut source)
 
 
-@_coconut_tco  #170 (line in Coconut source)
-def findByExtension(extensions: _coconut.typing.Iterable[str], directory: str) -> IO[T.List[str]]:  #170 (line in Coconut source)
+@_coconut_tco  #185 (line in Coconut source)
+def findByExtension(extensions: _coconut.typing.Iterable[str], directory: str) -> IO[T.List[str]]:  #185 (line in Coconut source)
     """
     findByExtension :: [FilePath] -> FilePath -> IO [FilePath]
     -- the files in a directory, and those in it, whose names end in one of
     --  these, as in [".txt", ".md"], in order
-    """  #175 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(listDirectory(directory),  #176 (line in Coconut source)
-        (lambda names: concatMapM(lambda name: _found(frozenset(extensions), f"{directory}/{name}"), sorted(names))))  #177 (line in Coconut source)
+    """  #190 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(listDirectory(directory),  #191 (line in Coconut source)
+        (lambda names: concatMapM(  #192 (line in Coconut source)
+            lambda name: _found(frozenset(extensions), f"{directory}/{name}"), sorted(names))))  #193 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findByExtension)  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findByExtension)  #185 (line in Coconut source)
 
 
-@_coconut_tco  #181 (line in Coconut source)
-def _found(extensions: frozenset[str], path: str) -> IO[T.List[str]]:  #181 (line in Coconut source)
-    return _coconut_tail_call_of(ifM)(  #182 (line in Coconut source)
-        doesDirectoryExist(path),  #183 (line in Coconut source)
-        findByExtension(extensions, path),  #184 (line in Coconut source)
-        pure([path,] if takeExtension(path) in extensions else []))  #185 (line in Coconut source)
+@_coconut_tco  #198 (line in Coconut source)
+def _found(extensions: frozenset[str], path: str) -> IO[T.List[str]]:  #198 (line in Coconut source)
+    return _coconut_tail_call_of(ifM)(  #199 (line in Coconut source)
+        doesDirectoryExist(path),  #200 (line in Coconut source)
+        findByExtension(extensions, path),  #201 (line in Coconut source)
+        pure([path,] if takeExtension(path) in extensions else []))  #202 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_found)  #181 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_found)  #198 (line in Coconut source)
 
 
-@_coconut_tco  #189 (line in Coconut source)
-def createDirectoriesAndWriteFile(path: str, contents: bytes) -> IO[Unit]:  #189 (line in Coconut source)
+@_coconut_tco  #206 (line in Coconut source)
+def createDirectoriesAndWriteFile(path: str, contents: bytes) -> IO[Unit]:  #206 (line in Coconut source)
     """
     createDirectoriesAndWriteFile :: FilePath -> ByteString -> IO ()
-    """  #192 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(createDirectoryIfMissing(True, takeDirectory(path)), (lambda _: writeFile(path, contents)))  #193 (line in Coconut source)
+    """  #209 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(createDirectoryIfMissing(True, takeDirectory(path)),  #210 (line in Coconut source)
+        (lambda _: writeFile(path, contents)))  #211 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(createDirectoriesAndWriteFile)  #189 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(createDirectoriesAndWriteFile)  #206 (line in Coconut source)
 
 
-__all__ = [  #196 (line in Coconut source)
-    "goldenTest",  #197 (line in Coconut source)
-    "goldenTest2",  #198 (line in Coconut source)
-    "AcceptTests",  #199 (line in Coconut source)
-    "Always",  #200 (line in Coconut source)
-    "DeleteOutputFile",  #201 (line in Coconut source)
-    "Never",  #202 (line in Coconut source)
-    "NoCreateFile",  #203 (line in Coconut source)
-    "OnPass",  #204 (line in Coconut source)
-    "SizeCutoff",  #205 (line in Coconut source)
-    "goldenVsFile",  #206 (line in Coconut source)
-    "goldenVsString",  #207 (line in Coconut source)
-    "goldenVsFileDiff",  #208 (line in Coconut source)
-    "goldenVsStringDiff",  #209 (line in Coconut source)
-    "truncateLargeOutput",  #210 (line in Coconut source)
-    "writeBinaryFile",  #211 (line in Coconut source)
-    "findByExtension",  #212 (line in Coconut source)
-    "createDirectoriesAndWriteFile",  #213 (line in Coconut source)
-    "DiffCommand"]  #214 (line in Coconut source)
+__all__ = [  #215 (line in Coconut source)
+    "goldenTest",  #216 (line in Coconut source)
+    "goldenTest2",  #217 (line in Coconut source)
+    "AcceptTests",  #218 (line in Coconut source)
+    "Always",  #219 (line in Coconut source)
+    "DeleteOutputFile",  #220 (line in Coconut source)
+    "Never",  #221 (line in Coconut source)
+    "NoCreateFile",  #222 (line in Coconut source)
+    "OnPass",  #223 (line in Coconut source)
+    "SizeCutoff",  #224 (line in Coconut source)
+    "goldenVsFile",  #225 (line in Coconut source)
+    "goldenVsString",  #226 (line in Coconut source)
+    "goldenVsFileDiff",  #227 (line in Coconut source)
+    "goldenVsStringDiff",  #228 (line in Coconut source)
+    "truncateLargeOutput",  #229 (line in Coconut source)
+    "writeBinaryFile",  #230 (line in Coconut source)
+    "findByExtension",  #231 (line in Coconut source)
+    "createDirectoriesAndWriteFile",  #232 (line in Coconut source)
+    "DiffCommand"]  #233 (line in Coconut source)

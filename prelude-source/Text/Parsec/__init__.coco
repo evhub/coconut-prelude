@@ -36,11 +36,30 @@ or, with do notation, where expr is then a parser rather than a function,
 import typing as T
 
 from prelude.base.classes import Monadic, asTypeOf
-from prelude.base.types import Maybe, Unit, Just, nothing, Left, Right, Either, Ordering, compare
+from prelude.base.types import (
+    Maybe,
+    Unit,
+    Just,
+    nothing,
+    Left,
+    Right,
+    Either,
+    Ordering,
+    compare,
+)
 from prelude.base.show import show
 from prelude.base.io import IO, putStrLn
 from prelude.Debug.Trace import trace
-from prelude.Data.Char import isSpace, isUpper, isLower, isAlphaNum, isAlpha, isDigit, isHexDigit, isOctDigit
+from prelude.Data.Char import (
+    isSpace,
+    isUpper,
+    isLower,
+    isAlphaNum,
+    isAlpha,
+    isDigit,
+    isHexDigit,
+    isOctDigit,
+)
 
 
 # Positions:
@@ -53,7 +72,10 @@ data SourcePos(sourceName: str, sourceLine: int, sourceColumn: int):
     """
 
     def __str__(self) -> str =
-        (f'"{self.sourceName}" ' if self.sourceName else "") + f"(line {self.sourceLine}, column {self.sourceColumn})"
+        (
+            (f'"{self.sourceName}" ' if self.sourceName else "")
+            + f"(line {self.sourceLine}, column {self.sourceColumn})"
+        )
 
 
 SourceName = str
@@ -144,7 +166,11 @@ data _State(inp: T.Any, base: int, pos: SourcePos, start: int, user: T.Any):
 
 def _position(st: _State, idx: int) -> SourcePos =
     """The position of the input at idx."""
-    updatePosString(st.pos, st.inp[st.start - st.base : idx - st.base]) if st.inp `isinstance` str else st.pos
+    (
+        updatePosString(st.pos, st.inp[st.start - st.base : idx - st.base])
+        if st.inp `isinstance` str
+        else st.pos
+    )
 
 
 # Errors:
@@ -219,7 +245,9 @@ data ParseError(errorPos: SourcePos, messages: T.Tuple[Message, ...]):
     -- where parsing failed (errorPos) and why (errorMessages); str(err)
     --  gives Parsec's message
     """
-    def __str__(self) -> str = str(self.errorPos) + ":" + showErrorMessages(self.messages)
+    def __str__(self) -> str = (
+        str(self.errorPos) + ":" + showErrorMessages(self.messages)
+    )
 
 
 errorPos = .errorPos
@@ -266,7 +294,9 @@ def setErrorMessage(msg: Message, err: ParseError) -> ParseError =
     setErrorMessage :: Message -> ParseError -> ParseError
     -- replaces the messages with the same constructor
     """
-    err._replace(messages=(msg,) + tuple(m for m in err.messages if not messageEq(m, msg)))
+    err._replace(
+        messages=(msg,) + tuple(m for m in err.messages if not messageEq(m, msg))
+    )
 
 
 def setErrorPos(pos: SourcePos, err: ParseError) -> ParseError =
@@ -285,7 +315,9 @@ def mergeError(e1: ParseError, e2: ParseError) -> ParseError =
     (
         e1 if e1.messages and not e2.messages
         else e2 if e2.messages and not e1.messages
-        else ParseError(e1.errorPos, e1.messages + e2.messages) if e1.errorPos == e2.errorPos
+        else ParseError(
+            e1.errorPos, e1.messages + e2.messages
+        ) if e1.errorPos == e2.errorPos
         else max(e1, e2, key=errorPos)
     )
 
@@ -321,7 +353,9 @@ def showErrorMessages(msgs: Message$[]) -> str =
         unexpect = [m for m in ordered if m `isinstance` UnExpect]
         expect = [m for m in ordered if m `isinstance` Expect]
         other = [m for m in ordered if m `isinstance` Msg]
-        show_sys = "" if unexpect or not sys else "unexpected " + (sys[0].msg or "end of input")
+        show_sys = (
+            "" if unexpect or not sys else "unexpected " + (sys[0].msg or "end of input")
+        )
 
 
 # Parsers:
@@ -432,7 +466,11 @@ def _parse(node: Parsec, idx: int, st: _State, stack: _Stack) -> _Reply:
     match node:
         case _Prim(run):
             reply = run(st, idx)
-            return _succeed(reply, stack) if reply `isinstance` _Ok else _fail(T.cast(_Error, reply), stack)
+            return (
+                _succeed(reply, stack)
+                if reply `isinstance` _Ok
+                else _fail(T.cast(_Error, reply), stack)
+            )
         case _Bind(p, func):
             return _parse(p, idx, st, (_BindK(func, idx), stack))
         case _Map(mapped, func):
@@ -460,29 +498,46 @@ def _succeed(ok: _Ok, stack: _Stack) -> _Reply:
     above = stack[1]
     match frame:
         case _BindK(func, start):
-            return _parse(asParsec(func(ok.value)), ok.index, ok.state, (_ThenK(start, ok.index, ok.err), above))
+            return _parse(
+                asParsec(func(ok.value)),
+                ok.index,
+                ok.state,
+                (_ThenK(start, ok.index, ok.err), above),
+            )
         case _MapK(func):
             return _succeed(_Ok(func(ok.value), ok.index, ok.state, ok.err), above)
         case _ThenK(_, mid, first_err):
             # an empty ok after p keeps p's error (for its "expecting"s)
             return _succeed(
-                _Ok(ok.value, ok.index, ok.state, _merge(first_err, ok.err)) if ok.index == mid else ok, above
+                _Ok(
+                    ok.value, ok.index, ok.state, _merge(first_err, ok.err)
+                ) if ok.index == mid else ok,
+                above,
             )
         case _AltK(_, _, _):
             return _succeed(ok, above)
         case _OrElseK(start, left_err):
-            return _succeed(ok._replace(err=_merge(left_err, ok.err)) if ok.index == start else ok, above)
+            return _succeed(
+                ok._replace(err=_merge(left_err, ok.err)) if ok.index == start else ok,
+                above,
+            )
         case _ManyK(repeated, items, start, _):
             if ok.index == start:
                 raise ValueError(
                     "Text.ParserCombinators.Parsec.Prim.many: combinator 'many' is applied to a parser that accepts an empty string."
                 )
             return _parse(
-                repeated, ok.index, ok.state, (_ManyK(repeated, (ok.value, items), ok.index, ok.state), above)
+                repeated,
+                ok.index,
+                ok.state,
+                (_ManyK(repeated, (ok.value, items), ok.index, ok.state), above),
             )
         case _LabelK(labels, start):
             return _succeed(
-                ok._replace(err=_set_expect(ok.err, labels)) if ok.index == start and ok.err.messages else ok, above
+                ok._replace(
+                    err=_set_expect(ok.err, labels)
+                ) if ok.index == start and ok.err.messages else ok,
+                above,
             )
         case _TryK():
             return _succeed(ok, above)
@@ -497,7 +552,9 @@ def _fail(error: _Error, stack: _Stack) -> _Reply:
     above = stack[1]
     if error.consumed:
         # only try_ catches an error after input was consumed
-        return _fail(_Error(error.err, False) if frame `isinstance` _TryK else error, above)
+        return _fail(
+            _Error(error.err, False) if frame `isinstance` _TryK else error, above
+        )
     match frame:
         case _ThenK(start, mid, then_err):
             return _fail(_Error(_merge(then_err, error.err), mid > start), above)
@@ -528,7 +585,12 @@ def _unroll(items: T.Tuple[T.Any, ...]) -> T.List[T.Any] =
 # Running parsers:
 
 
-def runParser[A](p: Parsec[A], state: T.Any, name: str, inp: T.Any) -> Either[ParseError, A]:
+def runParser[A](
+    p: Parsec[A],
+    state: T.Any,
+    name: str,
+    inp: T.Any,
+) -> Either[ParseError, A]:
     """
     runParser :: Parsec s u a -> u -> SourceName -> s -> Either ParseError a
     -- inp is a str, bytes (each one a character, as in Data.ByteString.Char8),
@@ -610,7 +672,13 @@ def _string(s: str, st: _State, idx: int) -> _Reply =
     )
 
 
-def _tokens(show_tokens: T.Any -> str, next_pos: T.Any, toks: T.Any, st: _State, idx: int) -> _Reply =
+def _tokens(
+    show_tokens: T.Any -> str,
+    next_pos: T.Any,
+    toks: T.Any,
+    st: _State,
+    idx: int,
+) -> _Reply =
     (
         _Ok(toks, end, st._replace(pos=next_pos(_position(st, idx), toks), start=end), _unknown(end, st))
         if matched == len(toks)
@@ -618,11 +686,17 @@ def _tokens(show_tokens: T.Any -> str, next_pos: T.Any, toks: T.Any, st: _State,
     ) where:
         end = idx + len(toks)
         ahead = st.inp[idx - st.base : end - st.base]
-        matched = next((i for i, (a, b) in enumerate(zip(toks, ahead)) if a != b), len(ahead))
+        matched = next(
+            (i for i, (a, b) in enumerate(zip(toks, ahead)) if a != b), len(ahead)
+        )
         found = ahead[matched : matched + 1]
 
 
-def tokens(showTokens: T.Any -> str, nextposs: (SourcePos, T.Any) -> SourcePos, toks: T.Any) -> Parsec[T.Any] =
+def tokens(
+    showTokens: T.Any -> str,
+    nextposs: (SourcePos, T.Any) -> SourcePos,
+    toks: T.Any,
+) -> Parsec[T.Any] =
     """
     tokens :: Eq t => ([t] -> String) -> (SourcePos -> [t] -> SourcePos) -> [t] -> Parsec [t] u [t]
     -- parses exactly toks; nextposs gives the position after them
@@ -630,19 +704,31 @@ def tokens(showTokens: T.Any -> str, nextposs: (SourcePos, T.Any) -> SourcePos, 
     _Prim(_tokens$(showTokens, nextposs, toks))
 
 
-def _token(show_tok: T.Any -> str, next_pos: T.Any, test: T.Any -> Maybe[T.Any], st: _State, idx: int) -> _Reply:
+def _token(
+    show_tok: T.Any -> str,
+    next_pos: T.Any,
+    test: T.Any -> Maybe[T.Any],
+    st: _State,
+    idx: int,
+) -> _Reply:
     at = idx - st.base
     if at >= len(st.inp):
         return _Error(_Err(idx, (SysUnExpect(""),), st), False)
     match test(st.inp[at]):
         case Just(x):
-            new_state = st._replace(pos=next_pos(_position(st, idx), st.inp, at), start=idx + 1)
+            new_state = st._replace(
+                pos=next_pos(_position(st, idx), st.inp, at), start=idx + 1
+            )
             return _Ok(x, idx + 1, new_state, _unknown(idx + 1, new_state))
         case _:
             return _Error(_Err(idx, (SysUnExpect(show_tok(st.inp[at])),), st), False)
 
 
-def token[A](showTok: T.Any -> str, tokPos: T.Any -> SourcePos, test: T.Any -> Maybe[A]) -> Parsec[A] =
+def token[A](
+    showTok: T.Any -> str,
+    tokPos: T.Any -> SourcePos,
+    test: T.Any -> Maybe[A],
+) -> Parsec[A] =
     """
     token :: (t -> String) -> (t -> SourcePos) -> (t -> Maybe a) -> Parsec [t] u a
     -- accepts one token, if test returns a Just for it. A parser made from
@@ -651,11 +737,15 @@ def token[A](showTok: T.Any -> str, tokPos: T.Any -> SourcePos, test: T.Any -> M
     --      number = token(t => show(t.value), .pos, t => Just(t.value) if t.kind == "number" else nothing)
     --      parse(many(number), "", list_of_tokens)
     """
-    _Prim(_token$(showTok, (_, toks, i) => tokPos(toks[min(i + 1, len(toks) - 1)]), test))
+    _Prim(
+        _token$(showTok, (_, toks, i) => tokPos(toks[min(i + 1, len(toks) - 1)]), test)
+    )
 
 
 def tokenPrim[A](
-    showTok: T.Any -> str, nextPos: (SourcePos, T.Any, T.Any) -> SourcePos, test: T.Any -> Maybe[A]
+    showTok: T.Any -> str,
+    nextPos: (SourcePos, T.Any, T.Any) -> SourcePos,
+    test: T.Any -> Maybe[A],
 ) -> Parsec[A] =
     """
     tokenPrim :: (t -> String) -> (SourcePos -> t -> [t] -> SourcePos) -> (t -> Maybe a) -> Parsec [t] u a
@@ -678,7 +768,14 @@ def string_(s: str) -> Parsec =
 eof: Parsec[Unit] = _Prim((st, idx) => (
     _Ok((), idx, st, _unknown(idx, st))
     if idx - st.base >= len(st.inp)
-    else _Error(_Err(idx, (UnExpect(_show_char(st.inp[idx - st.base])), Expect("end of input")), st), False)
+    else _Error(
+        _Err(
+            idx,
+            (UnExpect(_show_char(st.inp[idx - st.base])), Expect("end of input")),
+            st,
+        ),
+        False,
+    )
 ))
 
 
@@ -767,11 +864,15 @@ def manyAccum[A](func: (A, T.List[A]) -> T.List[A], p: Parsec[A]) -> Parsec[T.Li
 # State and position:
 
 #: getPosition :: Parsec s u SourcePos
-getPosition: Parsec[SourcePos] = _Prim((st, idx) => _Ok(_position(st, idx), idx, st, _unknown(idx, st)))
+getPosition: Parsec[SourcePos] = _Prim(
+    (st, idx) => _Ok(_position(st, idx), idx, st, _unknown(idx, st))
+)
 
 #: getInput :: Parsec s u s
 #: -- the rest of the input
-getInput: Parsec[str] = _Prim((st, idx) => _Ok(st.inp[idx - st.base :], idx, st, _unknown(idx, st)))
+getInput: Parsec[str] = _Prim(
+    (st, idx) => _Ok(st.inp[idx - st.base :], idx, st, _unknown(idx, st))
+)
 
 #: getState :: Parsec s u u
 getState: Parsec[T.Any] = _Prim((st, idx) => _Ok(st.user, idx, st, _unknown(idx, st)))
@@ -779,7 +880,11 @@ getState: Parsec[T.Any] = _Prim((st, idx) => _Ok(st.user, idx, st, _unknown(idx,
 
 def _set(func: (_State, int) -> _State) -> Parsec[Unit] =
     """A parser that only changes the state."""
-    _Prim((st, idx) => func(st, idx) |> (new_state => _Ok((), idx, new_state, _unknown(idx, new_state))))
+    _Prim(
+        (st, idx) => func(st, idx) |> (
+            new_state => _Ok((), idx, new_state, _unknown(idx, new_state))
+        )
+    )
 
 
 def setPosition(pos: SourcePos) -> Parsec[Unit] =
@@ -806,7 +911,12 @@ data State(stateInput: T.Any, statePos: SourcePos, stateUser: T.Any):
 
 #: getParserState :: Parsec s u (State s u)
 getParserState: Parsec[State] = _Prim(
-    (st, idx) => _Ok(State(st.inp[idx - st.base :], _position(st, idx), st.user), idx, st, _unknown(idx, st))
+    (st, idx) => _Ok(
+        State(st.inp[idx - st.base :], _position(st, idx), st.user),
+        idx,
+        st,
+        _unknown(idx, st),
+    )
 )
 
 
@@ -815,7 +925,9 @@ def setParserState(state: State) -> Parsec[State] =
     setParserState :: State s u -> Parsec s u (State s u)
     -- replaces the whole state, and returns the new one
     """
-    _set((_, idx) => _State(state.stateInput, idx, state.statePos, idx, state.stateUser)).__fmap__(const(state))
+    _set(
+        (_, idx) => _State(state.stateInput, idx, state.statePos, idx, state.stateUser)
+    ).__fmap__(const(state))
 
 
 def updateParserState(func: State -> State) -> Parsec[State] =
@@ -991,7 +1103,11 @@ def sepEndBy1[A](p: Parsec[A], sep: Parsec[T.Any]) -> Parsec[T.List[A]] =
     sepEndBy1 :: Parsec s u a -> Parsec s u sep -> Parsec s u [a]
     -- separated by sep, optionally ending with it
     """
-    asParsec(p).__bind__(x => _alt(_then(sep, _map(xs => [x] + xs, lazy(() => sepEndBy(p, sep)))), _Pure([x])))
+    asParsec(p).__bind__(
+        x => _alt(
+            _then(sep, _map(xs => [x] + xs, lazy(() => sepEndBy(p, sep)))), _Pure([x])
+        )
+    )
 
 
 def sepEndBy[A](p: Parsec[A], sep: Parsec[T.Any]) -> Parsec[T.List[A]] =
@@ -1018,7 +1134,12 @@ def chainl1[A](p: Parsec[A], op: Parsec[(A, A) -> A]) -> Parsec[A] =
 
 
 def _chainl_rest(p: T.Any, op: T.Any, x: T.Any) -> Parsec =
-    _alt(asParsec(op).__bind__(f => asParsec(p).__bind__(y => _chainl_rest(p, op, f(x, y)))), _Pure(x))
+    _alt(
+        asParsec(op).__bind__(
+            f => asParsec(p).__bind__(y => _chainl_rest(p, op, f(x, y)))
+        ),
+        _Pure(x),
+    )
 
 
 def chainl[A](p: Parsec[A], op: Parsec[(A, A) -> A], x: A) -> Parsec[A] =
@@ -1034,7 +1155,10 @@ def chainr1[A](p: Parsec[A], op: Parsec[(A, A) -> A]) -> Parsec[A] =
     -- one or more p separated by op, combined right-associatively
     """
     asParsec(p).__bind__(
-        x => _alt(asParsec(op).__bind__(f => _map(y => f(x, y), lazy(() => chainr1(p, op)))), _Pure(x))
+        x => _alt(
+            asParsec(op).__bind__(f => _map(y => f(x, y), lazy(() => chainr1(p, op)))),
+            _Pure(x),
+        )
     )
 
 
@@ -1111,7 +1235,10 @@ def parserTraced[A](msg: str, p: Parsec[A]) -> Parsec[A] =
     -- parserTrace, and then p, which also says so if it fails without
     --  consuming input
     """
-    _then(parserTrace(msg), _alt(p, lazy(() => trace(msg + " backtracked", parserFail(msg)))))
+    _then(
+        parserTrace(msg),
+        _alt(p, lazy(() => trace(msg + " backtracked", parserFail(msg)))),
+    )
 
 
 def _parse_file(p: Parsec[T.Any], path: str) -> Either[ParseError, T.Any]:

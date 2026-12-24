@@ -40,7 +40,12 @@ union Texture[P]:
     data SolidTexture(px: P)
     data LinearGradientTexture(gradient: Gradient, line: Line)
     data RadialGradientTexture(gradient: Gradient, center: Point, radius: float)
-    data RadialGradientWithFocusTexture(gradient: Gradient, center: Point, radius: float, focus: Point)
+    data RadialGradientWithFocusTexture(
+        gradient: Gradient,
+        center: Point,
+        radius: float,
+        focus: Point,
+    )
     data WithSampler(sampler: Sampler, texture: Texture[P])
     data WithTextureTransform(transformation: Transformation, texture: Texture[P])
     data SampledTexture(image: Image[P])
@@ -48,10 +53,21 @@ union Texture[P]:
     data ShaderTexture(shader: ShaderFunction)
     data ModulateTexture(texture: Texture[P], by: Texture[T.Any])
     data AlphaModulateTexture(texture: Texture[P], by: Texture[T.Any])
-    data PatternTexture(width: int, height: int, background: P, drawing: Drawing[T.Any], image: Image[P])
+    data PatternTexture(
+        width: int,
+        height: int,
+        background: P,
+        drawing: Drawing[T.Any],
+        image: Image[P],
+    )
 
 
-data TextRange(textFont: Font, textSize: PointSize, text: str, textTexture: Texture[T.Any] | None = None):
+data TextRange(
+    textFont: Font,
+    textSize: PointSize,
+    text: str,
+    textTexture: Texture[T.Any] | None = None,
+):
     """
     data TextRange px = TextRange
         {_textFont :: Font, _textSize :: PointSize, _text :: String, _textTexture :: Maybe (Texture px)}
@@ -92,7 +108,9 @@ data Drawing[A](commands: _Commands, result: A) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> Drawing[B] = Drawing(_Commands(()), x)
 
-    def __fmap__[B](self, func: A -> B) -> Drawing[B] = Drawing(self.commands, func(self.result))
+    def __fmap__[B](self, func: A -> B) -> Drawing[B] = Drawing(
+        self.commands, func(self.result)
+    )
 
     def __bind__[B](self, func: A -> Drawing[B]) -> Drawing[B]:
         after: Drawing[B] = T.cast(T.Any, asTypeOf)(func(self.result), self)

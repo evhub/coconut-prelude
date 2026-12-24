@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x663f8ff9
+# __coconut_hash__ = 0x62a86729
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Data/IMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -150,315 +150,342 @@ class Run(_coconut_data_fields_Run[_coconut_typevar_A_0], _coconut.typing.Generi
 
     @_coconut_tco  #19 (line in Coconut source)
     def __traverse__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]) -> T.Any:  #19 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(_coconut_partial(Run, self.len), func(self.val))  #19 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(  #19 (line in Coconut source)
+            _coconut_partial(Run, self.len),  #20 (line in Coconut source)
+            func(self.val))  #19 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('len', 'val'))  #19 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #22 (line in Coconut source)
-if TYPE_CHECKING:  #22 (line in Coconut source)
-    _Runs = _coconut.TypeAliasType("_Runs", 'T.Tuple[(_coconut.typing.Tuple[int, Run[_coconut_typevar_A_1]]), ...]', type_params=(_coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #22 (line in Coconut source)
-else:  #22 (line in Coconut source)
-    _Runs = _coconut_type_alias('_Runs', 'T.Tuple[(_coconut.typing.Tuple[int, Run[_coconut_typevar_A_1]]), ...]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #22 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #24 (line in Coconut source)
+if TYPE_CHECKING:  #24 (line in Coconut source)
+    _Runs = _coconut.TypeAliasType("_Runs", 'T.Tuple[(_coconut.typing.Tuple[int, Run[_coconut_typevar_A_1]]), ...]', type_params=(_coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #24 (line in Coconut source)
+else:  #24 (line in Coconut source)
+    _Runs = _coconut_type_alias('_Runs', 'T.Tuple[(_coconut.typing.Tuple[int, Run[_coconut_typevar_A_1]]), ...]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #24 (line in Coconut source)
 
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #25 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #28 (line in Coconut source)
-if TYPE_CHECKING:  #25 (line in Coconut source)
-    class _coconut_data_fields_IMap(_coconut.typing.Tuple['_Runs[_coconut_typevar_A_2]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #25 (line in Coconut source)
-        __match_args__ = ('runs',)  #25 (line in Coconut source)
-        def __new__(cls, runs: '_Runs[_coconut_typevar_A_2]'):  #25 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #25 (line in Coconut source)
-        @_coconut.property  #25 (line in Coconut source)
-        def runs(self) -> '_Runs[_coconut_typevar_A_2]':  #25 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #25 (line in Coconut source)
-else:  #25 (line in Coconut source)
-    class _coconut_data_fields_IMap(_coconut.typing.NamedTuple("IMap", [("runs", '_Runs[_coconut_typevar_A_2]')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #25 (line in Coconut source)
-        __slots__ = ()  #25 (line in Coconut source)
-class IMap(_coconut_data_fields_IMap[_coconut_typevar_A_2], _coconut.typing.Generic[_coconut_typevar_A_2]):  #25 (line in Coconut source)
-    """newtype IMap a; instance Eq, Functor IMap -- its runs, in order, which don't overlap"""  #26 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #27 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #30 (line in Coconut source)
+if TYPE_CHECKING:  #27 (line in Coconut source)
+    class _coconut_data_fields_IMap(_coconut.typing.Tuple['_Runs[_coconut_typevar_A_2]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #27 (line in Coconut source)
+        __match_args__ = ('runs',)  #27 (line in Coconut source)
+        def __new__(cls, runs: '_Runs[_coconut_typevar_A_2]'):  #27 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #27 (line in Coconut source)
+        @_coconut.property  #27 (line in Coconut source)
+        def runs(self) -> '_Runs[_coconut_typevar_A_2]':  #27 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #27 (line in Coconut source)
+else:  #27 (line in Coconut source)
+    class _coconut_data_fields_IMap(_coconut.typing.NamedTuple("IMap", [("runs", '_Runs[_coconut_typevar_A_2]')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #27 (line in Coconut source)
+        __slots__ = ()  #27 (line in Coconut source)
+class IMap(_coconut_data_fields_IMap[_coconut_typevar_A_2], _coconut.typing.Generic[_coconut_typevar_A_2]):  #27 (line in Coconut source)
+    """newtype IMap a; instance Eq, Functor IMap -- its runs, in order, which don't overlap"""  #28 (line in Coconut source)
 
-    __slots__ = ()  #25 (line in Coconut source)
-    _coconut_is_data = True  #25 (line in Coconut source)
-    __match_args__ = ('runs',)  #25 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #25 (line in Coconut source)
-    if not TYPE_CHECKING:  #25 (line in Coconut source)
-        runs: _Runs[_coconut_typevar_A_2]  #25 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #25 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #25 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (runs,) = _coconut.data_field_getters(1)  #25 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
+    __slots__ = ()  #27 (line in Coconut source)
+    _coconut_is_data = True  #27 (line in Coconut source)
+    __match_args__ = ('runs',)  #27 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #27 (line in Coconut source)
+    if not TYPE_CHECKING:  #27 (line in Coconut source)
+        runs: _Runs[_coconut_typevar_A_2]  #27 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #27 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #27 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #27 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #27 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #27 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (runs,) = _coconut.data_field_getters(1)  #27 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
 
-    def __fmap__(  #28 (line in Coconut source)
-        self, func: _coconut.typing.Callable[[_coconut_typevar_A_2], _coconut_typevar_B_1]) -> IMap[_coconut_typevar_B_1]:  #29 (line in Coconut source)
-        return IMap(tuple(  #28 (line in Coconut source)
-            ((k, Run(run.len, func(run.val))) for k, run in self.runs)))  #29 (line in Coconut source)
-
-
-    def __eq__(self, other: T.Any) -> bool:  #32 (line in Coconut source)
-        return (isinstance)(other, IMap) and _joined(self.runs) == _joined(other.runs)  #32 (line in Coconut source)
+    def __fmap__(  #30 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_2], _coconut_typevar_B_1]) -> IMap[_coconut_typevar_B_1]:  #31 (line in Coconut source)
+        return IMap(tuple(  #30 (line in Coconut source)
+            ((k, Run(run.len, func(run.val))) for k, run in self.runs)))  #31 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #34 (line in Coconut source)
-        return hash(_joined(self.runs))  #34 (line in Coconut source)
+    def __eq__(self, other: T.Any) -> bool:  #34 (line in Coconut source)
+        return ((isinstance)(other, IMap) and _joined(self.runs) == _joined(other.runs))  #35 (line in Coconut source)
+
+
+    def __hash__(self) -> int:  #38 (line in Coconut source)
+        return hash(_joined(self.runs))  #38 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runs',))  #34 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runs',))  #38 (line in Coconut source)
 
-def _joined(runs: _Runs[T.Any]) -> _Runs[T.Any]:  #37 (line in Coconut source)
-    """With runs of the same value that touch as one."""  #38 (line in Coconut source)
+def _joined(runs: _Runs[T.Any]) -> _Runs[T.Any]:  #41 (line in Coconut source)
+    """With runs of the same value that touch as one."""  #42 (line in Coconut source)
 
-    def add(done: _Runs[T.Any], item: (_coconut.typing.Tuple[int, Run[T.Any]])) -> _Runs[T.Any]:  #40 (line in Coconut source)
-        k, run = item  #41 (line in Coconut source)
-        _coconut_case_match_to_0 = done  #42 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #43 (line in Coconut source)
-        if TYPE_CHECKING:  #43 (line in Coconut source)
-            _coconut_match_set_name_j = _coconut_sentinel  #43 (line in Coconut source)
-            _coconut_match_set_name_n = _coconut_sentinel  #43 (line in Coconut source)
-            _coconut_match_set_name_before = _coconut_sentinel  #43 (line in Coconut source)
-            j = _coconut_sentinel  #43 (line in Coconut source)
-            n = _coconut_sentinel  #43 (line in Coconut source)
-            before = _coconut_sentinel  #43 (line in Coconut source)
-        if (not TYPE_CHECKING and (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Iterable)):  #43 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut.list(_coconut_case_match_to_0)  #43 (line in Coconut source)
-            if _coconut.len(_coconut_match_temp_0) >= 1:  #43 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_temp_0[-1]  #43 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #43 (line in Coconut source)
-                    _coconut_match_set_name_j = _coconut_match_temp_1[0]  #43 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_temp_1[1]  #43 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_temp_0[:-1]  #43 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_2, Run):  #43 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is Run and _coconut.len(_coconut_match_temp_2) == 2 else _coconut_match_data_fields(_coconut_match_temp_2, Run, 'Run', 2)  #43 (line in Coconut source)
-                        _coconut_match_set_name_before = _coconut_match_temp_3  #43 (line in Coconut source)
-                        if (_coconut_match_temp_4 is not None) and (_coconut_match_temp_4[1] == run.val):  #43 (line in Coconut source)
-                            _coconut_match_set_name_n = _coconut_match_temp_4[0]  #43 (line in Coconut source)
-                            _coconut_case_match_check_0 = True  #43 (line in Coconut source)
-        if _coconut_case_match_check_0:  #43 (line in Coconut source)
-            j = _coconut_match_set_name_j  #43 (line in Coconut source)
-            n = _coconut_match_set_name_n  #43 (line in Coconut source)
-            before = _coconut_match_set_name_before  #43 (line in Coconut source)
-        if _coconut_case_match_check_0 and not (j + n == k):  #43 (line in Coconut source)
-            _coconut_case_match_check_0 = False  #43 (line in Coconut source)
-        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and (not _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)) or not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #43 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (*before, (j, Run(n, ==run.val))) if j + n == k:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #43 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #43 (line in Coconut source)
-            if TYPE_CHECKING:  #43 (line in Coconut source)
-                assert j + n == k  #43 (line in Coconut source)
-            return (*before, (j, Run(n + run.len, run.val)))  #44 (line in Coconut source)
-        if _coconut_case_match_check_0 is False:  #45 (line in Coconut source)
-            return (*done, item)  #46 (line in Coconut source)
+    def add(done: _Runs[T.Any], item: (_coconut.typing.Tuple[int, Run[T.Any]])) -> _Runs[T.Any]:  #44 (line in Coconut source)
+        k, run = item  #45 (line in Coconut source)
+        _coconut_case_match_to_0 = done  #46 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #47 (line in Coconut source)
+        if TYPE_CHECKING:  #47 (line in Coconut source)
+            _coconut_match_set_name_j = _coconut_sentinel  #47 (line in Coconut source)
+            _coconut_match_set_name_n = _coconut_sentinel  #47 (line in Coconut source)
+            _coconut_match_set_name_before = _coconut_sentinel  #47 (line in Coconut source)
+            j = _coconut_sentinel  #47 (line in Coconut source)
+            n = _coconut_sentinel  #47 (line in Coconut source)
+            before = _coconut_sentinel  #47 (line in Coconut source)
+        if (not TYPE_CHECKING and (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Iterable)):  #47 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut.list(_coconut_case_match_to_0)  #47 (line in Coconut source)
+            if _coconut.len(_coconut_match_temp_0) >= 1:  #47 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_temp_0[-1]  #47 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #47 (line in Coconut source)
+                    _coconut_match_set_name_j = _coconut_match_temp_1[0]  #47 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_temp_1[1]  #47 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_temp_0[:-1]  #47 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_2, Run):  #47 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is Run and _coconut.len(_coconut_match_temp_2) == 2 else _coconut_match_data_fields(_coconut_match_temp_2, Run, 'Run', 2)  #47 (line in Coconut source)
+                        _coconut_match_set_name_before = _coconut_match_temp_3  #47 (line in Coconut source)
+                        if (_coconut_match_temp_4 is not None) and (_coconut_match_temp_4[1] == run.val):  #47 (line in Coconut source)
+                            _coconut_match_set_name_n = _coconut_match_temp_4[0]  #47 (line in Coconut source)
+                            _coconut_case_match_check_0 = True  #47 (line in Coconut source)
+        if _coconut_case_match_check_0:  #47 (line in Coconut source)
+            j = _coconut_match_set_name_j  #47 (line in Coconut source)
+            n = _coconut_match_set_name_n  #47 (line in Coconut source)
+            before = _coconut_match_set_name_before  #47 (line in Coconut source)
+        if _coconut_case_match_check_0 and not (j + n == k):  #47 (line in Coconut source)
+            _coconut_case_match_check_0 = False  #47 (line in Coconut source)
+        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and (not _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)) or not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #47 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (*before, (j, Run(n, ==run.val))) if j + n == k:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #47 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #47 (line in Coconut source)
+            if TYPE_CHECKING:  #47 (line in Coconut source)
+                assert j + n == k  #47 (line in Coconut source)
+            return (*before, (j, Run(n + run.len, run.val)))  #48 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #49 (line in Coconut source)
+            return (*done, item)  #50 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(add, None, lambda: {"_Runs": lambda: _Runs, "T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "Run": lambda: Run})  #40 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(add, None, lambda: {"_Runs": lambda: _Runs, "T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "Run": lambda: Run})  #44 (line in Coconut source)
 
 
-    return reduce(add, runs, ())  #48 (line in Coconut source)
+    return reduce(add, runs, ())  #52 (line in Coconut source)
 
 
 #: empty :: IMap a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #41 (line in Coconut source)
 
 
-empty: IMap[T.Any] = IMap(())  #52 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #52 (line in Coconut source)
+empty: IMap[T.Any] = IMap(())  #56 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #56 (line in Coconut source)
 
 
-def null(m: IMap[T.Any]) -> bool:  #55 (line in Coconut source)
-    """null :: IMap a -> Bool"""  #56 (line in Coconut source)
-    return not m.runs  #57 (line in Coconut source)
+def null(m: IMap[T.Any]) -> bool:  #59 (line in Coconut source)
+    """null :: IMap a -> Bool"""  #60 (line in Coconut source)
+    return not m.runs  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #59 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #60 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #64 (line in Coconut source)
 
-def singleton(k: int, run: Run[_coconut_typevar_A_3]) -> IMap[_coconut_typevar_A_3]:  #60 (line in Coconut source)
-    """singleton :: Int -> Run a -> IMap a"""  #61 (line in Coconut source)
-    return IMap(((k, run),)) if run.len >= 1 else empty  #62 (line in Coconut source)
+def singleton(k: int, run: Run[_coconut_typevar_A_3]) -> IMap[_coconut_typevar_A_3]:  #64 (line in Coconut source)
+    """singleton :: Int -> Run a -> IMap a"""  #65 (line in Coconut source)
+    return IMap(((k, run),)) if run.len >= 1 else empty  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #64 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #65 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #69 (line in Coconut source)
 
-def _between(low: _coconut.typing.Optional[int], high: _coconut.typing.Optional[int], runs: _Runs[_coconut_typevar_A_4]) -> _Runs[_coconut_typevar_A_4]:  #65 (line in Coconut source)
-    """The keys from one up to another."""  #66 (line in Coconut source)
-    return tuple(  #67 (line in Coconut source)
-        ((first, Run(last - first, run.val))  #68 (line in Coconut source)
-        for k, run in runs  #69 (line in Coconut source)
-        for first, last in [(  #70 (line in Coconut source)
-            k if low is None else max(k, low), k + run.len if high is None else min(k + run.len, high)),]  #71 (line in Coconut source)
-        if last > first))  #73 (line in Coconut source)
+def _between(low: _coconut.typing.Optional[int], high: _coconut.typing.Optional[int], runs: _Runs[_coconut_typevar_A_4]) -> _Runs[_coconut_typevar_A_4]:  #69 (line in Coconut source)
+    """The keys from one up to another."""  #70 (line in Coconut source)
+    return tuple(  #71 (line in Coconut source)
+        ((first, Run(last - first, run.val))  #72 (line in Coconut source)
+        for k, run in runs  #73 (line in Coconut source)
+        for first, last in [(  #74 (line in Coconut source)
+            k if low is None else max(k, low),  #75 (line in Coconut source)
+            k + run.len if high is None else min(k + run.len, high)),]  #76 (line in Coconut source)
+        if last > first))  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #69 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #82 (line in Coconut source)
 
-def insert(k: int, run: Run[_coconut_typevar_A_5], m: IMap[_coconut_typevar_A_5]) -> IMap[_coconut_typevar_A_5]:  #77 (line in Coconut source)
-    """insert :: Int -> Run a -> IMap a -> IMap a -- in place of the keys that it has"""  #78 (line in Coconut source)
-    return m if run.len < 1 else IMap((  #79 (line in Coconut source)
-        *_between(None, k, m.runs), (k, run), *_between(k + run.len, None, m.runs)))  #80 (line in Coconut source)
+def insert(k: int, run: Run[_coconut_typevar_A_5], m: IMap[_coconut_typevar_A_5]) -> IMap[_coconut_typevar_A_5]:  #82 (line in Coconut source)
+    """insert :: Int -> Run a -> IMap a -> IMap a -- in place of the keys that it has"""  #83 (line in Coconut source)
+    return m if run.len < 1 else IMap((  #84 (line in Coconut source)
+        *_between(None, k, m.runs), (k, run), *_between(k + run.len, None, m.runs)))  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #82 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #84 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #89 (line in Coconut source)
 
-def delete(k: int, run: Run[T.Any], m: IMap[_coconut_typevar_A_6]) -> IMap[_coconut_typevar_A_6]:  #84 (line in Coconut source)
-    """delete :: Int -> Run ignored -> IMap a -> IMap a"""  #85 (line in Coconut source)
-    return m if run.len < 1 else IMap(_between(None, k, m.runs) + _between(k + run.len, None, m.runs))  #86 (line in Coconut source)
+def delete(k: int, run: Run[T.Any], m: IMap[_coconut_typevar_A_6]) -> IMap[_coconut_typevar_A_6]:  #89 (line in Coconut source)
+    """delete :: Int -> Run ignored -> IMap a -> IMap a"""  #90 (line in Coconut source)
+    return (  #91 (line in Coconut source)
+        m  #92 (line in Coconut source)
+        if run.len < 1  #93 (line in Coconut source)
+        else IMap(_between(None, k, m.runs) + _between(k + run.len, None, m.runs)))  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #89 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #89 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #98 (line in Coconut source)
 
-def restrict(k: int, run: Run[T.Any], m: IMap[_coconut_typevar_A_7]) -> IMap[_coconut_typevar_A_7]:  #89 (line in Coconut source)
-    """restrict :: Int -> Run ignored -> IMap a -> IMap a -- only those keys"""  #90 (line in Coconut source)
-    return IMap(_between(k, k + run.len, m.runs)) if m.runs else m  #91 (line in Coconut source)
+def restrict(k: int, run: Run[T.Any], m: IMap[_coconut_typevar_A_7]) -> IMap[_coconut_typevar_A_7]:  #98 (line in Coconut source)
+    """restrict :: Int -> Run ignored -> IMap a -> IMap a -- only those keys"""  #99 (line in Coconut source)
+    return IMap(_between(k, k + run.len, m.runs)) if m.runs else m  #100 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(restrict)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(restrict)  #98 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #94 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #103 (line in Coconut source)
 
-def lookup(k: int, m: IMap[_coconut_typevar_A_8]) -> Maybe[_coconut_typevar_A_8]:  #94 (line in Coconut source)
-    """lookup :: Int -> IMap a -> Maybe a"""  #95 (line in Coconut source)
-    return next((Just(run.val) for j, run in m.runs if j <= k < j + run.len), nothing)  #96 (line in Coconut source)
+def lookup(k: int, m: IMap[_coconut_typevar_A_8]) -> Maybe[_coconut_typevar_A_8]:  #103 (line in Coconut source)
+    """lookup :: Int -> IMap a -> Maybe a"""  #104 (line in Coconut source)
+    return next((Just(run.val) for j, run in m.runs if j <= k < j + run.len), nothing)  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup)  #103 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #99 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #108 (line in Coconut source)
 
-def splitLE(k: int, m: IMap[_coconut_typevar_A_9]) -> (_coconut.typing.Tuple[IMap[_coconut_typevar_A_9], IMap[_coconut_typevar_A_9]]):  #99 (line in Coconut source)
-    """splitLE :: Int -> IMap a -> (IMap a, IMap a) -- the keys up to this one, and those after it"""  #100 (line in Coconut source)
-    return (IMap(_between(None, k + 1, m.runs)), IMap(_between(k + 1, None, m.runs)))  #101 (line in Coconut source)
+def splitLE(k: int, m: IMap[_coconut_typevar_A_9]) -> (_coconut.typing.Tuple[IMap[_coconut_typevar_A_9], IMap[_coconut_typevar_A_9]]):  #108 (line in Coconut source)
+    """splitLE :: Int -> IMap a -> (IMap a, IMap a) -- the keys up to this one, and those after it"""  #109 (line in Coconut source)
+    return (IMap(_between(None, k + 1, m.runs)), IMap(_between(k + 1, None, m.runs)))  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitLE)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitLE)  #108 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #104 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #104 (line in Coconut source)
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #104 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #113 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #113 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #113 (line in Coconut source)
 
-def intersectionWith(func: _coconut.typing.Callable[[_coconut_typevar_A_10, _coconut_typevar_B_2], _coconut_typevar_C_0], xs: IMap[_coconut_typevar_A_10], ys: IMap[_coconut_typevar_B_2]) -> IMap[_coconut_typevar_C_0]:  #104 (line in Coconut source)
-    """intersectionWith :: (a -> b -> c) -> IMap a -> IMap b -> IMap c"""  #105 (line in Coconut source)
-    return IMap(_merge(func, xs.runs, ys.runs, ()))  #106 (line in Coconut source)
+def intersectionWith(func: _coconut.typing.Callable[[_coconut_typevar_A_10, _coconut_typevar_B_2], _coconut_typevar_C_0], xs: IMap[_coconut_typevar_A_10], ys: IMap[_coconut_typevar_B_2]) -> IMap[_coconut_typevar_C_0]:  #113 (line in Coconut source)
+    """intersectionWith :: (a -> b -> c) -> IMap a -> IMap b -> IMap c"""  #114 (line in Coconut source)
+    return IMap(_merge(func, xs.runs, ys.runs, ()))  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersectionWith)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersectionWith)  #113 (line in Coconut source)
 
 
-@_coconut_tco  #109 (line in Coconut source)
-def _merge(func: T.Any, xs: _Runs[T.Any], ys: _Runs[T.Any], done: _Runs[T.Any]) -> _Runs[T.Any]:  #109 (line in Coconut source)
-    while True:  #109 (line in Coconut source)
-        if not xs or not ys:  #110 (line in Coconut source)
-            return done  #111 (line in Coconut source)
-        (i, x), (j, y) = xs[0], ys[0]  #112 (line in Coconut source)
-        x_end, y_end = i + x.len, j + y.len  #113 (line in Coconut source)
-        first, last = max(i, j), min(x_end, y_end)  #114 (line in Coconut source)
-        found = ((first, Run(last - first, func(x.val, y.val))),) if last > first else ()  #115 (line in Coconut source)
-        try:  #116 (line in Coconut source)
-            _coconut_tre_check_0 = _merge is _coconut_recursive_func_0  #116 (line in Coconut source)
-        except _coconut.NameError:  #116 (line in Coconut source)
-            _coconut_tre_check_0 = False  #116 (line in Coconut source)
-        if _coconut_tre_check_0:  #116 (line in Coconut source)
-            (func, xs, ys, done,) = (func, xs[1:] if x_end <= y_end else xs, ys[1:] if y_end <= x_end else ys, done + found,)  #116 (line in Coconut source)
-            continue  #116 (line in Coconut source)
-        else:  #116 (line in Coconut source)
-            return _coconut_tail_call_of(_merge)(func, xs[1:] if x_end <= y_end else xs, ys[1:] if y_end <= x_end else ys, done + found)  #116 (line in Coconut source)
-        return None  #109 (line in Coconut source)
+@_coconut_tco  #118 (line in Coconut source)
+def _merge(  #118 (line in Coconut source)
+    func: T.Any,  #119 (line in Coconut source)
+    xs: _Runs[T.Any],  #120 (line in Coconut source)
+    ys: _Runs[T.Any],  #121 (line in Coconut source)
+    done: _Runs[T.Any]  #122 (line in Coconut source)
+    ) -> _Runs[T.Any]:  #123 (line in Coconut source)
+    while True:  #118 (line in Coconut source)
+        if not xs or not ys:  #124 (line in Coconut source)
+            return done  #125 (line in Coconut source)
+        (i, x), (j, y) = xs[0], ys[0]  #126 (line in Coconut source)
+        x_end, y_end = i + x.len, j + y.len  #127 (line in Coconut source)
+        first, last = max(i, j), min(x_end, y_end)  #128 (line in Coconut source)
+        found = ((first, Run(last - first, func(x.val, y.val))),) if last > first else ()  #129 (line in Coconut source)
+        try:  #130 (line in Coconut source)
+            _coconut_tre_check_0 = _merge is _coconut_recursive_func_0  #130 (line in Coconut source)
+        except _coconut.NameError:  #130 (line in Coconut source)
+            _coconut_tre_check_0 = False  #130 (line in Coconut source)
+        if _coconut_tre_check_0:  #130 (line in Coconut source)
+            (func, xs, ys, done,) = (  #130 (line in Coconut source)
+                func,  #131 (line in Coconut source)
+                xs[1:] if x_end <= y_end else xs,  #132 (line in Coconut source)
+                ys[1:] if y_end <= x_end else ys,  #133 (line in Coconut source)
+                done + found,)  #134 (line in Coconut source)
+            continue  #130 (line in Coconut source)
+        else:  #130 (line in Coconut source)
+            return _coconut_tail_call_of(_merge)(  #130 (line in Coconut source)
+                func,  #131 (line in Coconut source)
+                xs[1:] if x_end <= y_end else xs,  #132 (line in Coconut source)
+                ys[1:] if y_end <= x_end else ys,  #133 (line in Coconut source)
+                done + found)  #134 (line in Coconut source)
+        return None  #118 (line in Coconut source)
 
 
-_coconut_recursive_func_0 = _merge  #109 (line in Coconut source)
+_coconut_recursive_func_0 = _merge  #118 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_merge)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_merge)  #118 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #119 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #119 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #138 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #138 (line in Coconut source)
 
-def mapMaybe(func: _coconut.typing.Callable[[_coconut_typevar_A_11], Maybe[_coconut_typevar_B_3]], m: IMap[_coconut_typevar_A_11]) -> IMap[_coconut_typevar_B_3]:  #119 (line in Coconut source)
-    """mapMaybe :: (a -> Maybe b) -> IMap a -> IMap b"""  #120 (line in Coconut source)
-    return IMap(tuple(  #121 (line in Coconut source)
-        ((k, Run(run.len, found.x)) for k, run in m.runs for found in [func(run.val),] if (isinstance)(found, Just))))  #122 (line in Coconut source)
+def mapMaybe(func: _coconut.typing.Callable[[_coconut_typevar_A_11], Maybe[_coconut_typevar_B_3]], m: IMap[_coconut_typevar_A_11]) -> IMap[_coconut_typevar_B_3]:  #138 (line in Coconut source)
+    """mapMaybe :: (a -> Maybe b) -> IMap a -> IMap b"""  #139 (line in Coconut source)
+    return IMap(tuple(  #140 (line in Coconut source)
+        ((k, Run(run.len, found.x))  #141 (line in Coconut source)
+        for k, run in m.runs  #142 (line in Coconut source)
+        for found in [func(run.val),] if  #143 (line in Coconut source)
+        (isinstance)(found, Just))))  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMaybe)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMaybe)  #138 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #126 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #148 (line in Coconut source)
 
-def addToKeys(n: int, m: IMap[_coconut_typevar_A_12]) -> IMap[_coconut_typevar_A_12]:  #126 (line in Coconut source)
-    """addToKeys :: Int -> IMap a -> IMap a"""  #127 (line in Coconut source)
-    return IMap(tuple(((k + n, run) for k, run in m.runs))) if m.runs else m  #128 (line in Coconut source)
+def addToKeys(n: int, m: IMap[_coconut_typevar_A_12]) -> IMap[_coconut_typevar_A_12]:  #148 (line in Coconut source)
+    """addToKeys :: Int -> IMap a -> IMap a"""  #149 (line in Coconut source)
+    return IMap(tuple(((k + n, run) for k, run in m.runs))) if m.runs else m  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addToKeys)  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addToKeys)  #148 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #131 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #153 (line in Coconut source)
 
-def unsafeUnion(xs: IMap[_coconut_typevar_A_13], ys: IMap[_coconut_typevar_A_13]) -> IMap[_coconut_typevar_A_13]:  #131 (line in Coconut source)
-    """unsafeUnion :: IMap a -> IMap a -> IMap a -- of maps with none of the same keys"""  #132 (line in Coconut source)
-    return IMap(tuple(sorted(xs.runs + ys.runs, key=_coconut.operator.itemgetter((0))))) if xs.runs and ys.runs else xs if xs.runs else ys  #133 (line in Coconut source)
+def unsafeUnion(xs: IMap[_coconut_typevar_A_13], ys: IMap[_coconut_typevar_A_13]) -> IMap[_coconut_typevar_A_13]:  #153 (line in Coconut source)
+    """unsafeUnion :: IMap a -> IMap a -> IMap a -- of maps with none of the same keys"""  #154 (line in Coconut source)
+    return (  #155 (line in Coconut source)
+        IMap(tuple(sorted(xs.runs + ys.runs, key=_coconut.operator.itemgetter((0)))))  #156 (line in Coconut source)
+        if xs.runs and ys.runs  #157 (line in Coconut source)
+        else xs  #158 (line in Coconut source)
+        if xs.runs  #159 (line in Coconut source)
+        else ys)  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeUnion)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeUnion)  #153 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #136 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #164 (line in Coconut source)
 
-def fromList(items: _coconut.typing.Iterable[(_coconut.typing.Tuple[int, Run[_coconut_typevar_A_14]])]) -> IMap[_coconut_typevar_A_14]:  #136 (line in Coconut source)
-    """fromList :: [(Int, Run a)] -> IMap a"""  #137 (line in Coconut source)
-    return reduce(lambda m, item: insert(item[0], item[1], m), items, empty)  #138 (line in Coconut source)
+def fromList(items: _coconut.typing.Iterable[(_coconut.typing.Tuple[int, Run[_coconut_typevar_A_14]])]) -> IMap[_coconut_typevar_A_14]:  #164 (line in Coconut source)
+    """fromList :: [(Int, Run a)] -> IMap a"""  #165 (line in Coconut source)
+    return reduce(lambda m, item: insert(item[0], item[1], m), items, empty)  #166 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #164 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #141 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #169 (line in Coconut source)
 
-def unsafeToAscList(m: IMap[_coconut_typevar_A_15]) -> T.List[(_coconut.typing.Tuple[int, Run[_coconut_typevar_A_15]])]:  #141 (line in Coconut source)
-    """unsafeToAscList :: IMap a -> [(Int, Run a)]"""  #142 (line in Coconut source)
-    return list(m.runs)  #143 (line in Coconut source)
+def unsafeToAscList(m: IMap[_coconut_typevar_A_15]) -> T.List[(_coconut.typing.Tuple[int, Run[_coconut_typevar_A_15]])]:  #169 (line in Coconut source)
+    """unsafeToAscList :: IMap a -> [(Int, Run a)]"""  #170 (line in Coconut source)
+    return list(m.runs)  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeToAscList)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeToAscList)  #169 (line in Coconut source)
 
 
-__all__ = [  #146 (line in Coconut source)
-    "Run",  #147 (line in Coconut source)
-    "IMap",  #148 (line in Coconut source)
-    "empty",  #149 (line in Coconut source)
-    "null",  #150 (line in Coconut source)
-    "singleton",  #151 (line in Coconut source)
-    "insert",  #152 (line in Coconut source)
-    "delete",  #153 (line in Coconut source)
-    "restrict",  #154 (line in Coconut source)
-    "lookup",  #155 (line in Coconut source)
-    "splitLE",  #156 (line in Coconut source)
-    "intersectionWith",  #157 (line in Coconut source)
-    "mapMaybe",  #158 (line in Coconut source)
-    "addToKeys",  #159 (line in Coconut source)
-    "unsafeUnion",  #160 (line in Coconut source)
-    "fromList",  #161 (line in Coconut source)
-    "unsafeToAscList"]  #162 (line in Coconut source)
+__all__ = [  #174 (line in Coconut source)
+    "Run",  #175 (line in Coconut source)
+    "IMap",  #176 (line in Coconut source)
+    "empty",  #177 (line in Coconut source)
+    "null",  #178 (line in Coconut source)
+    "singleton",  #179 (line in Coconut source)
+    "insert",  #180 (line in Coconut source)
+    "delete",  #181 (line in Coconut source)
+    "restrict",  #182 (line in Coconut source)
+    "lookup",  #183 (line in Coconut source)
+    "splitLE",  #184 (line in Coconut source)
+    "intersectionWith",  #185 (line in Coconut source)
+    "mapMaybe",  #186 (line in Coconut source)
+    "addToKeys",  #187 (line in Coconut source)
+    "unsafeUnion",  #188 (line in Coconut source)
+    "fromList",  #189 (line in Coconut source)
+    "unsafeToAscList"]  #190 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x64b21114
+# __coconut_hash__ = 0xcc703246
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Graphics/Svg/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -130,7 +130,7 @@ class Attribute(_coconut.typing.NamedTuple("Attribute", [("name", 'str'), ("valu
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'value'))  #15 (line in Coconut source)
 
 class _Node(_coconut.typing.NamedTuple("_Node", [("name", 'str'), ("attributes", 'T.Tuple[Attribute, ...]'), ("end", 'str'), ("children", '_coconut.typing.Union[Element, None]')])):  #21 (line in Coconut source)
-    """An element: end is what its first tag ends with."""  #22 (line in Coconut source)
+    """An element: end is what its first tag ends with."""  #27 (line in Coconut source)
 
     __slots__ = ()  #21 (line in Coconut source)
     _coconut_is_data = True  #21 (line in Coconut source)
@@ -156,309 +156,325 @@ class _Node(_coconut.typing.NamedTuple("_Node", [("name", 'str'), ("attributes",
         if _coconut.namedtuple_fields_use_overrides: (name, attributes, end, children,) = _coconut.data_field_getters(4)  #21 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
 
-    def _opening(self) -> str:  #24 (line in Coconut source)
-        """Attributes that are given more than once are joined."""  #25 (line in Coconut source)
-        return "".join((  #26 (line in Coconut source)
-            "<",  #27 (line in Coconut source)
-            self.name, *(  #28 (line in Coconut source)
-                f' {name}="{_escaped("".join(values))}"' if any(values) else f" {name}"  #30 (line in Coconut source)
-                for name, values in collectby(((lambda _coconut_obj: _coconut_obj.name) if TYPE_CHECKING else _coconut.operator.attrgetter("name")), self.attributes, value_func=((lambda _coconut_obj: _coconut_obj.value) if TYPE_CHECKING else _coconut.operator.attrgetter("value"))).items()),  #31 (line in Coconut source)
-            self.end))  #33 (line in Coconut source)
+    def _opening(self) -> str:  #29 (line in Coconut source)
+        """Attributes that are given more than once are joined."""  #30 (line in Coconut source)
+        return "".join((  #31 (line in Coconut source)
+            "<",  #32 (line in Coconut source)
+            self.name, *(  #33 (line in Coconut source)
+                f' {name}="{_escaped("".join(values))}"' if any(values) else f" {name}"  #35 (line in Coconut source)
+                for name,  #36 (line in Coconut source)
+                values in collectby(((lambda _coconut_obj: _coconut_obj.name) if TYPE_CHECKING else _coconut.operator.attrgetter("name")), self.attributes, value_func=((lambda _coconut_obj: _coconut_obj.value) if TYPE_CHECKING else _coconut.operator.attrgetter("value"))).items()),  #37 (line in Coconut source)
+            self.end))  #39 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'attributes', 'end', 'children'))  #26 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'attributes', 'end', 'children'))  #31 (line in Coconut source)
 
-class Element(Rope):  #37 (line in Coconut source)
+class Element(Rope):  #43 (line in Coconut source)
     """
     newtype Element = Element (HashMap Text Text -> Builder)
     -- a Monoid; str of it is the SVG
-    """  #41 (line in Coconut source)
-    _empty = ""  #42 (line in Coconut source)
+    """  #47 (line in Coconut source)
+    _empty = ""  #48 (line in Coconut source)
 
-    def build(self) -> str:  #44 (line in Coconut source)
-        return "".join(_collected([self,]))  #44 (line in Coconut source)
-
-
-    @_coconut_tco  #46 (line in Coconut source)
-    def __str__(self) -> str:  #46 (line in Coconut source)
-        return _coconut_tail_call_of(self.build)()  #46 (line in Coconut source)
+    def build(self) -> str:  #50 (line in Coconut source)
+        return "".join(_collected([self,]))  #50 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #46 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #46 (line in Coconut source)
-
-@_coconut_tco  #49 (line in Coconut source)
-def _collected(elements: _coconut.typing.Sequence[Element]) -> _coconut.typing.Iterable[str]:  #49 (line in Coconut source)
-    """The text of elements, which a stack of what's left keeps from being nested too deep."""  #50 (line in Coconut source)
-
-    if TYPE_CHECKING:  #52 (line in Coconut source)
-        def step(todo: T.Any) -> T.Any:  #52 (line in Coconut source)
-
-            if todo is None:  #54 (line in Coconut source)
-                return None  #54 (line in Coconut source)
-            if _coconut.isinstance(todo, _coconut.abc.Sequence) and not _coconut.isinstance(todo, (_coconut.str, _coconut.bytes)) and _coconut.len(todo) == 2 and _coconut.bool():  #55 (line in Coconut source)
-                _coconut_case_item_0 = todo[0]  # pyright: ignore[reportGeneralTypeIssues]  #55 (line in Coconut source)
-                assert _coconut.isinstance(_coconut_case_item_0, _Node)  #55 (line in Coconut source)
-                node = _coconut_case_item_0  #55 (line in Coconut source)
-                rest = todo[1]  # pyright: ignore[reportGeneralTypeIssues]  #55 (line in Coconut source)
-                return (node._opening(),  #56 (line in Coconut source)
-                    rest if node.children is None else _pushed(node.children, (f"</{node.name}>", rest)))  #57 (line in Coconut source)
-            _coconut_case_todo_0 = _coconut_sentinel  #59 (line in Coconut source)
-            return _coconut_case_todo_0  #59 (line in Coconut source)
-
-    else:  #52 (line in Coconut source)
-        @_coconut_match_params('0 todo', {"todo": 'T.Any', "return": 'T.Any'}, closure={"T": lambda: T})  #52 (line in Coconut source)
-        def step(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #52 (line in Coconut source)
-
-            _coconut_match_check_0 = False  # type: _coconut.bool  #52 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #52 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #52 (line in Coconut source)
-            if not _coconut_match_check_0:  #54 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #54 (line in Coconut source)
-                    if _coconut_match_args[0] is None:  #54 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #54 (line in Coconut source)
-                            _coconut_match_check_0 = True  #54 (line in Coconut source)
-                if _coconut_match_check_0:  #54 (line in Coconut source)
-
-                    return None  #54 (line in Coconut source)
-
-            if not _coconut_match_check_0:  #55 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #55 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[0]  #55 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #55 (line in Coconut source)
-                        _coconut_match_set_name_node = _coconut_match_temp_0[0]  #55 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_temp_0[0]  #55 (line in Coconut source)
-                        _coconut_match_set_name_rest = _coconut_match_temp_0[1]  #55 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_1, _Node):  #55 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #55 (line in Coconut source)
-                                _coconut_match_check_0 = True  #55 (line in Coconut source)
-                if _coconut_match_check_0:  #55 (line in Coconut source)
-                    node = _coconut_match_set_name_node  #55 (line in Coconut source)
-                    rest = _coconut_match_set_name_rest  #55 (line in Coconut source)
-                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #55 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def step:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #55 (line in Coconut source)
-
-                    return (node._opening(),  #56 (line in Coconut source)
-                        rest if node.children is None else _pushed(node.children, (f"</{node.name}>", rest)))  #57 (line in Coconut source)
-
-            if not _coconut_match_check_0:  #59 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("todo" in _coconut_match_kwargs)):  #59 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("todo")  #59 (line in Coconut source)
-                    _coconut_match_set_name_todo = _coconut_match_temp_2  #59 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #59 (line in Coconut source)
-                        _coconut_match_check_0 = True  #59 (line in Coconut source)
-                if _coconut_match_check_0:  #59 (line in Coconut source)
-                    todo = _coconut_match_set_name_todo  #59 (line in Coconut source)
-
-                    return todo  #59 (line in Coconut source)
-
-
-            if _coconut_match_check_0 is False:  #52 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def step:', _coconut_match_args, _coconut_match_kwargs)  #52 (line in Coconut source)
+    @_coconut_tco  #52 (line in Coconut source)
+    def __str__(self) -> str:  #52 (line in Coconut source)
+        return _coconut_tail_call_of(self.build)()  #52 (line in Coconut source)
 
 
 
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #52 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #52 (line in Coconut source)
 
-    return _coconut_tail_call_of(unfold)(step, reduce(lambda todo, element: _pushed(element, todo), reversed(elements), None))  #61 (line in Coconut source)
+@_coconut_tco  #55 (line in Coconut source)
+def _collected(elements: _coconut.typing.Sequence[Element]) -> _coconut.typing.Iterable[str]:  #55 (line in Coconut source)
+    """The text of elements, which a stack of what's left keeps from being nested too deep."""  #56 (line in Coconut source)
+
+    if TYPE_CHECKING:  #58 (line in Coconut source)
+        def step(todo: T.Any) -> T.Any:  #58 (line in Coconut source)
+
+            if todo is None:  #60 (line in Coconut source)
+                return None  #60 (line in Coconut source)
+            if _coconut.isinstance(todo, _coconut.abc.Sequence) and not _coconut.isinstance(todo, (_coconut.str, _coconut.bytes)) and _coconut.len(todo) == 2 and _coconut.bool():  #61 (line in Coconut source)
+                _coconut_case_item_0 = todo[0]  # pyright: ignore[reportGeneralTypeIssues]  #61 (line in Coconut source)
+                assert _coconut.isinstance(_coconut_case_item_0, _Node)  #61 (line in Coconut source)
+                node = _coconut_case_item_0  #61 (line in Coconut source)
+                rest = todo[1]  # pyright: ignore[reportGeneralTypeIssues]  #61 (line in Coconut source)
+                return (node._opening(),  #62 (line in Coconut source)
+                    rest if node.children is None else _pushed(  #63 (line in Coconut source)
+                        node.children, (f"</{node.name}>", rest)))  #64 (line in Coconut source)
+            _coconut_case_todo_0 = _coconut_sentinel  #67 (line in Coconut source)
+            return _coconut_case_todo_0  #67 (line in Coconut source)
+
+    else:  #58 (line in Coconut source)
+        @_coconut_match_params('0 todo', {"todo": 'T.Any', "return": 'T.Any'}, closure={"T": lambda: T})  #58 (line in Coconut source)
+        def step(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #58 (line in Coconut source)
+
+            _coconut_match_check_0 = False  # type: _coconut.bool  #58 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #58 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #58 (line in Coconut source)
+            if not _coconut_match_check_0:  #60 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #60 (line in Coconut source)
+                    if _coconut_match_args[0] is None:  #60 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #60 (line in Coconut source)
+                            _coconut_match_check_0 = True  #60 (line in Coconut source)
+                if _coconut_match_check_0:  #60 (line in Coconut source)
+
+                    return None  #60 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #61 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #61 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[0]  #61 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #61 (line in Coconut source)
+                        _coconut_match_set_name_node = _coconut_match_temp_0[0]  #61 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_temp_0[0]  #61 (line in Coconut source)
+                        _coconut_match_set_name_rest = _coconut_match_temp_0[1]  #61 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_1, _Node):  #61 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #61 (line in Coconut source)
+                                _coconut_match_check_0 = True  #61 (line in Coconut source)
+                if _coconut_match_check_0:  #61 (line in Coconut source)
+                    node = _coconut_match_set_name_node  #61 (line in Coconut source)
+                    rest = _coconut_match_set_name_rest  #61 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #61 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def step:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #61 (line in Coconut source)
+
+                    return (node._opening(),  #62 (line in Coconut source)
+                        rest if node.children is None else _pushed(  #63 (line in Coconut source)
+                            node.children, (f"</{node.name}>", rest)))  #64 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #67 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("todo" in _coconut_match_kwargs)):  #67 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("todo")  #67 (line in Coconut source)
+                    _coconut_match_set_name_todo = _coconut_match_temp_2  #67 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #67 (line in Coconut source)
+                        _coconut_match_check_0 = True  #67 (line in Coconut source)
+                if _coconut_match_check_0:  #67 (line in Coconut source)
+                    todo = _coconut_match_set_name_todo  #67 (line in Coconut source)
+
+                    return todo  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_collected)  #49 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #58 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def step:', _coconut_match_args, _coconut_match_kwargs)  #58 (line in Coconut source)
 
 
-def _pushed(element: Element, todo: T.Any) -> T.Any:  #64 (line in Coconut source)
-    return reduce(lambda rest, piece: (piece, rest), reversed(tuple(element.chunks())), todo)  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pushed)  #64 (line in Coconut source)
+    return _coconut_tail_call_of(unfold)(  #69 (line in Coconut source)
+        step, reduce(lambda todo, element: _pushed(element, todo), reversed(elements), None))  #70 (line in Coconut source)
 
 
-_escapes = str.maketrans({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_collected)  #55 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def _escaped(text: str) -> str:  #71 (line in Coconut source)
-    return _coconut_tail_call_of(text.translate)(_escapes)  #71 (line in Coconut source)
+def _pushed(element: Element, todo: T.Any) -> T.Any:  #74 (line in Coconut source)
+    return reduce(lambda rest, piece: (piece, rest), reversed(tuple(element.chunks())), todo)  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_escaped)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pushed)  #74 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #74 (line in Coconut source)
-    def toElement(x: _coconut.typing.Union[str, Element]) -> Element:  #74 (line in Coconut source)
+_escapes = str.maketrans(  #78 (line in Coconut source)
+    {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})  #79 (line in Coconut source)
+
+
+@_coconut_tco  #83 (line in Coconut source)
+def _escaped(text: str) -> str:  #83 (line in Coconut source)
+    return _coconut_tail_call_of(text.translate)(_escapes)  #83 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_escaped)  #83 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #86 (line in Coconut source)
+    def toElement(x: _coconut.typing.Union[str, Element]) -> Element:  #86 (line in Coconut source)
         """
     toElement :: ToElement a => a -> Element
     -- text, escaped, or an element as it is
-    """  #74 (line in Coconut source)
+    """  #86 (line in Coconut source)
 
-        if _coconut.isinstance(x, str):  #80 (line in Coconut source)
-            _coconut_case_x_0 = x  #80 (line in Coconut source)
-            return Element(_escaped(_coconut_case_x_0))  #80 (line in Coconut source)
-        return x  #81 (line in Coconut source)
+        if _coconut.isinstance(x, str):  #92 (line in Coconut source)
+            _coconut_case_x_0 = x  #92 (line in Coconut source)
+            return Element(_escaped(_coconut_case_x_0))  #92 (line in Coconut source)
+        return x  #93 (line in Coconut source)
 
 
-else:  #74 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": '_coconut.typing.Union[str, Element]', "return": 'Element'})  #74 (line in Coconut source)
-    def toElement(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #74 (line in Coconut source)
+else:  #86 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": '_coconut.typing.Union[str, Element]', "return": 'Element'})  #86 (line in Coconut source)
+    def toElement(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #86 (line in Coconut source)
         """
     toElement :: ToElement a => a -> Element
     -- text, escaped, or an element as it is
-    """  #74 (line in Coconut source)
+    """  #86 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #74 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #74 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #86 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #86 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #74 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #74 (line in Coconut source)
-        if not _coconut_match_check_1:  #80 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #80 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #80 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #80 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_3, str):  #80 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_3  #80 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #80 (line in Coconut source)
-                        _coconut_match_check_1 = True  #80 (line in Coconut source)
-            if _coconut_match_check_1:  #80 (line in Coconut source)
-                x = _coconut_match_set_name_x  #80 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #86 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #86 (line in Coconut source)
+        if not _coconut_match_check_1:  #92 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #92 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #92 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #92 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_3, str):  #92 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_3  #92 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #92 (line in Coconut source)
+                        _coconut_match_check_1 = True  #92 (line in Coconut source)
+            if _coconut_match_check_1:  #92 (line in Coconut source)
+                x = _coconut_match_set_name_x  #92 (line in Coconut source)
 
-                return Element(_escaped(x))  #80 (line in Coconut source)
+                return Element(_escaped(x))  #92 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #81 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #81 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #81 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #81 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_4  #81 (line in Coconut source)
-                if not _coconut_match_kwargs:  #81 (line in Coconut source)
-                    _coconut_match_check_1 = True  #81 (line in Coconut source)
-            if _coconut_match_check_1:  #81 (line in Coconut source)
-                x = _coconut_match_set_name_x  #81 (line in Coconut source)
+        if not _coconut_match_check_1:  #93 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #93 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #93 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #93 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_4  #93 (line in Coconut source)
+                if not _coconut_match_kwargs:  #93 (line in Coconut source)
+                    _coconut_match_check_1 = True  #93 (line in Coconut source)
+            if _coconut_match_check_1:  #93 (line in Coconut source)
+                x = _coconut_match_set_name_x  #93 (line in Coconut source)
 
-                return x  #81 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #74 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def toElement:', _coconut_match_args, _coconut_match_kwargs)  #74 (line in Coconut source)
+                return x  #93 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #86 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def toElement:', _coconut_match_args, _coconut_match_kwargs)  #86 (line in Coconut source)
 
-def makeAttribute(name: str, value: _coconut.typing.Union[str, float]) -> Attribute:  #84 (line in Coconut source)
+
+
+
+def makeAttribute(name: str, value: _coconut.typing.Union[str, float]) -> Attribute:  #96 (line in Coconut source)
     """
     makeAttribute :: Text -> Text -> Attribute
-    """  #87 (line in Coconut source)
-    return Attribute(name, value if (isinstance)(value, str) else str(value) if (isinstance)(value, int) else toText(value))  #88 (line in Coconut source)
+    """  #99 (line in Coconut source)
+    return Attribute(  #100 (line in Coconut source)
+        name,  #101 (line in Coconut source)
+        value if (isinstance)(value, str) else str(  #102 (line in Coconut source)
+            value  #103 (line in Coconut source)
+        ) if (isinstance)(value, int) else toText(value))  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeAttribute)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeAttribute)  #96 (line in Coconut source)
 
 
-def makeElement(name: str, *inside: _coconut.typing.Union[str, Element]) -> Element:  #91 (line in Coconut source)
+def makeElement(name: str, *inside: _coconut.typing.Union[str, Element]) -> Element:  #108 (line in Coconut source)
     """
     makeElement :: Text -> Element -> Element
     -- with a tag at its end too
-    """  #95 (line in Coconut source)
-    return Element(_Node(name, (), ">", reduce(lambda x, y: x.__mappend__(y), map(toElement, inside), Element(""))))  #96 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return Element(  #113 (line in Coconut source)
+        _Node(  #114 (line in Coconut source)
+            name, (),  #115 (line in Coconut source)
+            ">",  #117 (line in Coconut source)
+            reduce(lambda x, y: x.__mappend__(y), map(toElement, inside), Element(""))))  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeElement)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeElement)  #108 (line in Coconut source)
 
 
-def makeElementNoEnd(name: str) -> Element:  #99 (line in Coconut source)
+def makeElementNoEnd(name: str) -> Element:  #123 (line in Coconut source)
     """
     makeElementNoEnd :: Text -> Element
     -- with only one tag
-    """  #103 (line in Coconut source)
-    return Element(_Node(name, (), "/>", None))  #104 (line in Coconut source)
+    """  #127 (line in Coconut source)
+    return Element(_Node(name, (), "/>", None))  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeElementNoEnd)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeElementNoEnd)  #123 (line in Coconut source)
 
 
-def makeElementDoctype(name: str) -> Element:  #107 (line in Coconut source)
+def makeElementDoctype(name: str) -> Element:  #131 (line in Coconut source)
     """
     makeElementDoctype :: Text -> Element
-    """  #110 (line in Coconut source)
-    return Element(_Node(name, (), ">", None))  #111 (line in Coconut source)
+    """  #134 (line in Coconut source)
+    return Element(_Node(name, (), ">", None))  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeElementDoctype)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeElementDoctype)  #131 (line in Coconut source)
 
 
-def with_(element: Element, attributes: _coconut.typing.Iterable[Attribute]) -> Element:  #114 (line in Coconut source)
+def with_(element: Element, attributes: _coconut.typing.Iterable[Attribute]) -> Element:  #138 (line in Coconut source)
     """
     with :: Element -> [Attribute] -> Element
     -- adds attributes to an element, or to each of several
-    """  #118 (line in Coconut source)
-    more = tuple(attributes)  #119 (line in Coconut source)
-    return reduce(  #120 (line in Coconut source)
-        lambda x, y: x.__mappend__(y), (  #121 (line in Coconut source)
-            Element(chunk._replace(attributes=more + chunk.attributes) if (isinstance)(chunk, _Node) else chunk)  #123 (line in Coconut source)
-            for chunk in element.chunks()),  #124 (line in Coconut source)
-        Element(""))  #126 (line in Coconut source)
+    """  #142 (line in Coconut source)
+    more = tuple(attributes)  #143 (line in Coconut source)
+    return reduce(  #144 (line in Coconut source)
+        lambda x, y: x.__mappend__(y), (  #145 (line in Coconut source)
+            Element(  #147 (line in Coconut source)
+                chunk._replace(attributes=more + chunk.attributes)  #148 (line in Coconut source)
+                if (isinstance)(chunk, _Node)  #149 (line in Coconut source)
+                else chunk)  #150 (line in Coconut source)
+            for chunk in element.chunks()),  #152 (line in Coconut source)
+        Element(""))  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_)  #138 (line in Coconut source)
 
 
-def term(name: str, attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #130 (line in Coconut source)
+def term(name: str, attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #158 (line in Coconut source)
     """
     term :: Term result => Text -> [Attribute] -> result
     -- an element, which has one tag if there's nothing inside
-    """  #134 (line in Coconut source)
-    return Element(_Node(name, tuple(attributes), ">", reduce(  #135 (line in Coconut source)
-        lambda x, y: x.__mappend__(y), map(toElement, inside)  #136 (line in Coconut source)
-        )) if inside else _Node(name, tuple(attributes), "/>", None))  #137 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    return Element(_Node(name, tuple(attributes), ">", reduce(  #163 (line in Coconut source)
+        lambda x, y: x.__mappend__(y), map(toElement, inside)  #164 (line in Coconut source)
+        )) if inside else _Node(name, tuple(attributes), "/>", None))  #165 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(term)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(term)  #158 (line in Coconut source)
 
 
-@_coconut_tco  #140 (line in Coconut source)
-def renderText(element: Element) -> str:  #140 (line in Coconut source)
+@_coconut_tco  #168 (line in Coconut source)
+def renderText(element: Element) -> str:  #168 (line in Coconut source)
     """
     renderText :: Element -> Text
-    """  #143 (line in Coconut source)
-    return _coconut_tail_call_of(element.build)()  #144 (line in Coconut source)
+    """  #171 (line in Coconut source)
+    return _coconut_tail_call_of(element.build)()  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderText)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderText)  #168 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def renderBS(element: Element) -> bytes:  #147 (line in Coconut source)
+@_coconut_tco  #175 (line in Coconut source)
+def renderBS(element: Element) -> bytes:  #175 (line in Coconut source)
     """
     renderBS :: Element -> ByteString
-    """  #150 (line in Coconut source)
-    return _coconut_tail_call_of(element.build().encode)("utf-8")  #151 (line in Coconut source)
+    """  #178 (line in Coconut source)
+    return _coconut_tail_call_of(element.build().encode)("utf-8")  #179 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderBS)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderBS)  #175 (line in Coconut source)
 
 
-@_coconut_tco  #154 (line in Coconut source)
-def renderToFile(path: str, element: Element) -> IO[Unit]:  #154 (line in Coconut source)
+@_coconut_tco  #182 (line in Coconut source)
+def renderToFile(path: str, element: Element) -> IO[Unit]:  #182 (line in Coconut source)
     """
     renderToFile :: FilePath -> Element -> IO ()
-    """  #157 (line in Coconut source)
-    return _coconut_tail_call_of(writeFile)(path, renderBS(element))  #158 (line in Coconut source)
+    """  #185 (line in Coconut source)
+    return _coconut_tail_call_of(writeFile)(path, renderBS(element))  #186 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderToFile)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderToFile)  #182 (line in Coconut source)
 
 
-__all__ = [  #161 (line in Coconut source)
-    "Attribute",  #162 (line in Coconut source)
-    "Element",  #163 (line in Coconut source)
-    "toElement",  #164 (line in Coconut source)
-    "term",  #165 (line in Coconut source)
-    "makeAttribute",  #166 (line in Coconut source)
-    "makeElement",  #167 (line in Coconut source)
-    "makeElementNoEnd",  #168 (line in Coconut source)
-    "makeElementDoctype",  #169 (line in Coconut source)
-    "with_",  #170 (line in Coconut source)
-    "renderBS",  #171 (line in Coconut source)
-    "renderToFile",  #172 (line in Coconut source)
-    "renderText"]  #173 (line in Coconut source)
+__all__ = [  #189 (line in Coconut source)
+    "Attribute",  #190 (line in Coconut source)
+    "Element",  #191 (line in Coconut source)
+    "toElement",  #192 (line in Coconut source)
+    "term",  #193 (line in Coconut source)
+    "makeAttribute",  #194 (line in Coconut source)
+    "makeElement",  #195 (line in Coconut source)
+    "makeElementNoEnd",  #196 (line in Coconut source)
+    "makeElementDoctype",  #197 (line in Coconut source)
+    "with_",  #198 (line in Coconut source)
+    "renderBS",  #199 (line in Coconut source)
+    "renderToFile",  #200 (line in Coconut source)
+    "renderText"]  #201 (line in Coconut source)

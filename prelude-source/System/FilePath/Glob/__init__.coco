@@ -23,7 +23,13 @@ with compDefault.
 
 import re as _re
 import typing as T
-from os import curdir as _curdir, getcwd as _getcwd, listdir as _listdir, pardir as _pardir, sep as _sep
+from os import (
+    curdir as _curdir,
+    getcwd as _getcwd,
+    listdir as _listdir,
+    pardir as _pardir,
+    sep as _sep,
+)
 from os.path import isdir as _isdir, islink as _islink, join as _join
 
 from prelude.base.classes import \fmap
@@ -31,7 +37,13 @@ from prelude.base.io import IO
 from prelude.base.show import ShowS, show, showParen
 from prelude.base.types import Either, Just, Left, Maybe, Right, either, error, nothing
 from prelude.Data.List import groupBy, nub, span
-from prelude.System.FilePath import isDrive, isPathSeparator, splitDrive, takeDirectory, takeDrive
+from prelude.System.FilePath import (
+    isDrive,
+    isPathSeparator,
+    splitDrive,
+    takeDirectory,
+    takeDrive,
+)
 from prelude.util import readable_function
 
 
@@ -60,7 +72,9 @@ data Pattern(unPattern: Token[]):
     -- made with compile, or from other patterns with (<>)
     """
 
-    def __mappend__(self, other: Pattern) -> Pattern = _optimize([*self.unPattern, *other.unPattern])
+    def __mappend__(self, other: Pattern) -> Pattern = _optimize(
+        [*self.unPattern, *other.unPattern]
+    )
 
     @staticmethod
     def __mempty__() -> Pattern = Pattern(())
@@ -97,7 +111,9 @@ compDefault = CompOptions()
 
 #: compPosix :: CompOptions
 #: -- what POSIX describes
-compPosix = CompOptions(numberRanges=False, recursiveWildcards=False, pathSepInRanges=False)
+compPosix = CompOptions(
+    numberRanges=False, recursiveWildcards=False, pathSepInRanges=False
+)
 
 
 def tryCompileWith(opts: CompOptions, pattern: str) -> Either[str, Pattern] =
@@ -152,7 +168,11 @@ case def _show_token:
     case(CharRange(included, ranges)):
         # ^ and ! can't come first, and nor can - after a ^
         special = "".join(c for c in "^!" if c in ranges)
-        shown = "".join(r if r `isinstance` str else "-".join(r) for r in ranges if r not in ("^", "!"))
+        shown = "".join(
+            r if r `isinstance` str else "-".join(r)
+            for r in ranges
+            if r not in ("^", "!")
+        )
         first, rest = shown[:1], shown[1:]
         return (
             f"[^{rest}{special}{first}]" if not included and first == "-"
@@ -180,18 +200,25 @@ def simplify(pattern: Pattern) -> Pattern =
 
 case def _after_dot_slash:
     type(tokens: Token[]) -> Token[]
-    case([Literal("."), PathSeparator(), *rest]) = _after_dot_slash(_dropwhile_slash(rest))
+    case([Literal("."), PathSeparator(), *rest]) = _after_dot_slash(
+        _dropwhile_slash(rest)
+    )
     case(tokens) = tokens
 
 
-def _dropwhile_slash(tokens: Token[]) -> Token[] = list(dropwhile((. `isinstance` PathSeparator), tokens))
+def _dropwhile_slash(tokens: Token[]) -> Token[] = list(
+    dropwhile((. `isinstance` PathSeparator), tokens)
+)
 
 
 case def _simplified:
     type(todo: Token[], done: Token[]) -> Token[]
     case([PathSeparator(), Literal("."), PathSeparator(), *rest], done) =
         _simplified([PathSeparator(), *rest], done)
-    case([PathSeparator(), PathSeparator(), *rest], done) = _simplified([PathSeparator(), *rest], done)
+    case(
+        [PathSeparator(), PathSeparator(), *rest],
+        done,
+    ) = _simplified([PathSeparator(), *rest], done)
     case([token, *rest], done) = _simplified(rest, (*done, token))
     case(_, done) = done
 
@@ -205,11 +232,15 @@ def _plain(c: str) -> Token = PathSeparator() if isPathSeparator(c) else Literal
 case def _tokenize:
     type(opts: CompOptions, s: str, done: Token[]) -> Either[str, Token[]]
     case(_, "", done) = Right(done)
-    case(opts, "?" + rest, done if opts.wildcards) = _tokenize(opts, rest, (*done, NonPathSeparator()))
+    case(opts, "?" + rest, done if opts.wildcards) = _tokenize(
+        opts, rest, (*done, NonPathSeparator())
+    )
     case(opts, "**" + rest, done if (
         opts.wildcards and opts.recursiveWildcards and rest and isPathSeparator(rest[0])
     )) = _tokenize(opts, rest[1:], (*done, AnyDirectory()))
-    case(opts, "*" + rest, done if opts.wildcards) = _tokenize(opts, rest, (*done, AnyNonPathSeparator()))
+    case(opts, "*" + rest, done if opts.wildcards) = _tokenize(
+        opts, rest, (*done, AnyNonPathSeparator())
+    )
     case(opts, "[" + rest, done if opts.characterRanges) =
         _tokenize_range(opts, "[", rest, _char_range(opts, rest), done)
     case(opts, "<" + rest, done if opts.numberRanges) =
@@ -269,7 +300,9 @@ case def _in_range:
         name, end = span(str.isalpha, rest)
         return (
             _in_range(opts, rest, (*done, "[", ":")) if not "".join(end).startswith(":]")
-            else Left(f"compile :: unknown character class '{''.join(name)}'") if "".join(name) not in _classes
+            else Left(
+                f"compile :: unknown character class '{''.join(name)}'"
+            ) if "".join(name) not in _classes
             else _in_range(opts, "".join(end)[2:], (*done, *_classes["".join(name)]))
         )
     case(opts, s, _ if isPathSeparator(s[0]) and not opts.pathSepInRanges) =
@@ -281,7 +314,12 @@ case def _in_range_from:
     """What a character, which might be the first of a range, is followed by."""
     type(opts: CompOptions, c: str, s: str, done: CharOrRange[]) -> Either[str, _Ranges]
     case(_, c, "-]" + rest, done) = Right(((*done, c, "-"), rest))
-    case(opts, c, s, done if s[:1] == "-" and len(s) > 1) = _in_range(opts, s[2:], (*done, (c, s[1])))
+    case(
+        opts,
+        c,
+        s,
+        done if s[:1] == "-" and len(s) > 1
+    ) = _in_range(opts, s[2:], (*done, (c, s[1])))
     case(opts, c, s, done) = _in_range(opts, s, (*done, c))
 
 
@@ -311,7 +349,11 @@ _any_digit = CharRange(True, (_digit,))
 
 def _optimize(tokens: Token[]) -> Pattern:
     done = _optimized(tokens, ())
-    if Unmatchable() in done or done[:1] == (Literal("."),) and tokens[0] != Literal("."):
+    if (
+        Unmatchable() in done
+        or done[:1] == (Literal("."),)
+        and tokens[0] != Literal(".")
+    ):
         # (a . that was a [.] can't be at the beginning)
         return Pattern((Unmatchable(),))
     groups = groupBy((a, b) => a `isinstance` Literal and b `isinstance` Literal, done)
@@ -319,7 +361,13 @@ def _optimize(tokens: Token[]) -> Pattern:
 
 
 def _joined_literals(tokens: Token[]) -> Token =
-    tokens[0] if len(tokens) == 1 else Literal("".join(token.text for token in tokens if token `isinstance` Literal))
+    (
+        tokens[0]
+        if len(tokens) == 1
+        else Literal(
+            "".join(token.text for token in tokens if token `isinstance` Literal)
+        )
+    )
 
 
 case def _optimized:
@@ -329,21 +377,35 @@ case def _optimized:
         at_start = bool(done) and done[-1] == PathSeparator()
         return _optimized(rest, (*done, _optimized_range(included, ranges, at_start)))
     case(
-        [OpenRange(None, None), *rest], done if rest and (rest[0] == _any_digit or rest[0] == OpenRange(None, None))
+        [OpenRange(None, None), *rest],
+        done if rest and (rest[0] == _any_digit or rest[0] == OpenRange(None, None))
     ) =
         # any number and then a digit is a digit and then any number
         _optimized([OpenRange(None, None), *rest[1:]], (*done, _any_digit))
     case([AnyNonPathSeparator(), AnyNonPathSeparator(), *rest], done) =
         _optimized([AnyNonPathSeparator(), *rest], done)
-    case([AnyDirectory(), AnyDirectory(), *rest], done) = _optimized([AnyDirectory(), *rest], done)
+    case(
+        [AnyDirectory(), AnyDirectory(), *rest],
+        done,
+    ) = _optimized([AnyDirectory(), *rest], done)
     case([token, *rest], done) = _optimized(rest, (*done, token))
 
 
 def _optimized_range(included: bool, ranges: CharOrRange[], at_start: bool) -> Token:
-    bounds = sorted((low, high) for low, high in ((r, r) if r `isinstance` str else r for r in ranges) if low <= high)
+    bounds = sorted(
+        (low, high)
+        for low, high in ((r, r) if r `isinstance` str else r for r in ranges)
+        if low <= high
+    )
     simple: T.List[CharOrRange] = [
         r for low, high in _joined(bounds[1:], bounds[:1])
-        for r in ([low] if low == high else [low, high] if ord(high) == ord(low) + 1 else [(low, high)])
+        for r in (
+            [low]
+            if low == high
+            else [low, high]
+            if ord(high) == ord(low) + 1
+            else [(low, high)]
+        )
     ]
     match [r for r in simple if not included or not isPathSeparator(r[0]) and not (at_start and r == ".")]:
         case []:
@@ -418,7 +480,9 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
     #  keeps the time that patterns with many wildcards take polynomial.
     size = len(path)
 
-    def separators_from(at: int) -> int = next((i for i in range(at, size) if not isPathSeparator(path[i])), size)
+    def separators_from(at: int) -> int = next(
+        (i for i in range(at, size) if not isPathSeparator(path[i])), size
+    )
 
     @memoize(None)
     def rest(i: int, at: int) -> bool:
@@ -432,7 +496,9 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
             case NonPathSeparator():
                 return not isPathSeparator(path[at]) and rest(i + 1, at + 1)
             case PathSeparator():
-                return isPathSeparator(path[at]) and at_start(after_separators(i), separators_from(at))
+                return isPathSeparator(path[at]) and at_start(
+                    after_separators(i), separators_from(at)
+                )
             case CharRange(included, ranges):
                 return (
                     not isPathSeparator(path[at])
@@ -440,19 +506,29 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
                     and rest(i + 1, at + 1)
                 )
             case OpenRange(low, high):
-                return any(rest(i + 1, at + n) for n in _number_lengths(low, high, path[at:]))
+                return any(
+                    rest(i + 1, at + n) for n in _number_lengths(low, high, path[at:])
+                )
             case AnyNonPathSeparator():
-                end = next((k for k in range(at, size) if isPathSeparator(path[k])), size)
+                end = next(
+                    (k for k in range(at, size) if isPathSeparator(path[k])), size
+                )
                 return any(rest(i + 1, k) for k in range(at, end + 1))
             case AnyDirectory():
                 return any(
-                    rest(i + 1, k) for k in _name_starts(opts.matchDotsImplicitly, path, separators_from(at))
+                    rest(i + 1, k)
+                    for k in _name_starts(
+                        opts.matchDotsImplicitly, path, separators_from(at)
+                    )
                 )
             case Unmatchable():
                 return False
 
     def after_separators(i: int) -> int =
-        next((k for k in range(i, len(tokens)) if tokens[k] != PathSeparator()), len(tokens))
+        next(
+            (k for k in range(i, len(tokens)) if tokens[k] != PathSeparator()),
+            len(tokens),
+        )
 
     def at_start(i: int, at: int) -> bool:
         """rest, at the beginning of a name."""
@@ -461,12 +537,18 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
         if after[:2] == (Literal("."), AnyDirectory()) and path.startswith("..", at):
             return False
         if after[:2] == (Literal("."), PathSeparator()) and opts.ignoreDotSlash:
-            return at_start(after_separators(i + 1), separators_from(at + 1) if dot_slash else at)
+            return at_start(
+                after_separators(i + 1), separators_from(at + 1) if dot_slash else at
+            )
         if dot_slash and after == (Literal("."), AnyNonPathSeparator(), PathSeparator()):
             return rest(i + 3, at + 2)
         if dot_slash and opts.ignoreDotSlash:
             return at_start(i, separators_from(at + 1))
-        if path.startswith(".", at) and not opts.matchDotsImplicitly and not isLiteral(Pattern(after[:1])):
+        if (
+            path.startswith(".", at)
+            and not opts.matchDotsImplicitly
+            and not isLiteral(Pattern(after[:1]))
+        ):
             return False
         return rest(i, at)
 
@@ -484,7 +566,11 @@ def _in_ranges(ignore_case: bool, ranges: CharOrRange[], c: str) -> bool =
 def _number_lengths(low: str?, high: str?, s: str) -> int$[]:
     """How long the numbers in a range that s starts with are."""
     digits = "".join(takewhile("0123456789".__contains__, s))
-    return (n for n in range(1, len(digits) + 1) if _in_bounds(low, high, digits[:n].lstrip("0") or "0"))
+    return (
+        n
+        for n in range(1, len(digits) + 1)
+        if _in_bounds(low, high, digits[:n].lstrip("0") or "0")
+    )
 
 
 def _in_bounds(low: str?, high: str?, number: str) -> bool =
@@ -497,7 +583,10 @@ def _in_bounds(low: str?, high: str?, number: str) -> bool =
 def _name_starts(dots: bool, path: str, start: int) -> int[]:
     """Where the names in a path from start on begin, without going through directories that start with a dot."""
     ends = [i for i in range(start, len(path)) if isPathSeparator(path[i])]
-    starts = [start, *(i + 1 for i in ends if i + 1 == len(path) or not isPathSeparator(path[i + 1]))]
+    starts = [
+        start,
+        *(i + 1 for i in ends if i + 1 == len(path) or not isPathSeparator(path[i + 1])),
+    ]
     hidden = [k for k, at in enumerate(starts) if path[at : at + 1] == "."]
     return starts if dots or not hidden else starts[: hidden[0] + 1]
 
@@ -505,7 +594,10 @@ def _name_starts(dots: bool, path: str, start: int) -> int[]:
 # Files:
 
 
-data GlobOptions(matchOptions: MatchOptions = matchDefault, includeUnmatched: bool = False):
+data GlobOptions(
+    matchOptions: MatchOptions = matchDefault,
+    includeUnmatched: bool = False,
+):
     """
     data GlobOptions = GlobOptions
         { matchOptions     :: MatchOptions
@@ -563,21 +655,36 @@ case def _glob_all:
         # (without listing the directories that the pattern names)
         prefix, rest = commonDirectory(pattern)
         return ([_glob_one(opts, rest, _join(path, prefix))[0]], nothing)
-    case(opts, [], path if opts.includeUnmatched) = ([], Just(_contents(path or _getcwd())))
+    case(opts, [], path if opts.includeUnmatched) = (
+        [], Just(_contents(path or _getcwd()))
+    )
     case(opts, patterns, path):
         found = [_glob_one(opts, pattern, path) for pattern in patterns]
         matched = {name for names, _ in found for name in names}
-        others = list(nub(name for _, names in found for name in names if name not in matched))
-        return ([names for names, _ in found], Just(others) if opts.includeUnmatched else nothing)
+        others = list(
+            nub(name for _, names in found for name in names if name not in matched)
+        )
+        return (
+            [names for names, _ in found],
+            Just(others) if opts.includeUnmatched else nothing,
+        )
 
 
 def _glob_one(opts: GlobOptions, pattern: Pattern, path: str) -> _Found:
     drive, rest = _split_drive(pattern)
-    start = takeDrive(_getcwd()) if drive == "" else drive if drive is not None else path or _getcwd()
+    start = (
+        takeDrive(_getcwd())
+        if drive == ""
+        else drive
+        if drive is not None
+        else path or _getcwd()
+    )
     return _glob_in(opts, _separate(rest), start)
 
 
-def _is_real_directory(path: str) -> bool = _isdir(path) and (isDrive(path) or not _islink(path.rstrip(_sep)))
+def _is_real_directory(path: str) -> bool = _isdir(path) and (
+    isDrive(path) or not _islink(path.rstrip(_sep))
+)
 
 
 def _names_in(path: str) -> T.List[str]:
@@ -592,7 +699,11 @@ def _contents(path: str) -> T.List[str]:
     """A directory, and everything in it."""
     paths = [_join(path, name) for name in _names_in(path)[2:]]
     directories = list(filter(_is_real_directory, paths))
-    return [path, *(p for p in paths if p not in directories), *flatten(map(_contents, directories))]
+    return [
+        path,
+        *(p for p in paths if p not in directories),
+        *flatten(map(_contents, directories)),
+    ]
 
 
 # A pattern is split at its separators into the name of a directory (Dir), a **/ with what's
@@ -614,18 +725,24 @@ case def _parts:
     case([(PathSeparator() or AnyDirectory()) as token, *rest], name, done):
         after = _dropwhile_slash(rest)
         make = _AnyDir if token `isinstance` AnyDirectory else _Dir
-        return _parts(after, (), (*done, make(1 + len(rest) - len(after), Pattern(name))))
+        return _parts(
+            after, (), (*done, make(1 + len(rest) - len(after), Pattern(name)))
+        )
     case([token, *rest], name, done) = _parts(rest, (*name, token), done)
 
 
-def _unseparate(parts: _Part[]) -> Pattern = Pattern(tuple(flatten(map(_part_tokens, parts))))
+def _unseparate(parts: _Part[]) -> Pattern = Pattern(
+    tuple(flatten(map(_part_tokens, parts)))
+)
 
 
 case def _part_tokens:
     type(part: _Part) -> Token[]
     case(_Any(pattern)) = pattern.unPattern
     case(_Dir(slashes, pattern)) = [*pattern.unPattern, *[PathSeparator()] * slashes]
-    case(_AnyDir(slashes, pattern)) = [*pattern.unPattern, AnyDirectory(), *[PathSeparator()] * (slashes - 1)]
+    case(_AnyDir(slashes, pattern)) = [
+        *pattern.unPattern, AnyDirectory(), *[PathSeparator()] * (slashes - 1)
+    ]
 
 
 def _literal_text(tokens: Token[]) -> str =
@@ -653,7 +770,9 @@ def commonDirectory(pattern: Pattern | str) -> (str; Pattern) =
     """
     (_join("", *(_literal_text(_part_tokens(part)) for part in literal)), _unseparate(rest)) where:
         parts = _separate(_compiled(pattern))
-        literal = list(takewhile(part => part `isinstance` _Dir and isLiteral(part.pattern), parts))
+        literal = list(
+            takewhile(part => part `isinstance` _Dir and isLiteral(part.pattern), parts)
+        )
         rest = parts[len(literal) :]
 
 
@@ -662,7 +781,9 @@ case def _glob_in:
     type(opts: GlobOptions, parts: _Part[], path: str) -> _Found
     case(_, [], path) = ([path + _sep], [])
     case(opts, parts, path) =
-        _together(_glob_name(opts, parts, name, _join(path, name)) for name in _names_in(path))
+        _together(
+            _glob_name(opts, parts, name, _join(path, name)) for name in _names_in(path)
+        )
 
 
 def _together(found: _Found$[]) -> _Found = (list(flatten(matched)), list(flatten(others))) where:
@@ -673,21 +794,38 @@ def _together(found: _Found$[]) -> _Found = (list(flatten(matched)), list(flatte
 case def _glob_name:
     type(opts: GlobOptions, parts: _Part[], name: str, path: str) -> _Found
     case(opts, [_Any(pattern)], name, path) =
-        ([path], []) if matchWith(opts.matchOptions, pattern, name) else _not_matched(opts, name, path)
+        (
+            ([path], [])
+            if matchWith(opts.matchOptions, pattern, name)
+            else _not_matched(opts, name, path)
+        )
     case(opts, [_Dir(slashes, pattern), *rest], name, path) = (
         _glob_in(opts, rest, path + _sep * (slashes if rest else slashes - 1))
         if _is_real_directory(path) and matchWith(opts.matchOptions, pattern, name)
         else _not_matched(opts, name, path)
     )
-    case(opts, [_AnyDir(slashes, pattern), *rest], name, path if name not in (_curdir, _pardir)):
+    case(
+        opts,
+        [_AnyDir(slashes, pattern), *rest],
+        name,
+        path if name not in (_curdir, _pardir)
+    ):
         \matches = matchWith$(opts.matchOptions, _unseparate(rest))
         starts = (
-            not pattern.unPattern and (opts.matchOptions.matchDotsImplicitly or not name.startswith("."))
-            or matchWith(opts.matchOptions, Pattern((*pattern.unPattern, AnyNonPathSeparator())), name)
+            not pattern.unPattern and (
+                opts.matchOptions.matchDotsImplicitly or not name.startswith(".")
+            )
+            or matchWith(
+                opts.matchOptions,
+                Pattern((*pattern.unPattern, AnyNonPathSeparator())),
+                name,
+            )
         )
         return (
             _not_matched(opts, name, path) if not starts
-            else _glob_under(opts, slashes, rest, \matches, name, path) if _is_real_directory(path)
+            else _glob_under(
+                opts, slashes, rest, \matches, name, path
+            ) if _is_real_directory(path)
             else ([takeDirectory(path) + _sep * slashes + name], []) if \matches(name)
             else _not_matched(opts, name, path)
         )
@@ -695,7 +833,12 @@ case def _glob_name:
 
 
 def _glob_under(
-    opts: GlobOptions, slashes: int, rest: _Part[], \matches: str -> bool, name: str, path: str,
+    opts: GlobOptions,
+    slashes: int,
+    rest: _Part[],
+    \matches: str -> bool,
+    name: str,
+    path: str,
 ) -> _Found:
     """What a **/ finds in a directory."""
     contents = _contents(path)
@@ -706,12 +849,18 @@ def _glob_under(
     def suffix_at(found: str) -> int? =
         """Where what's after the **/ begins."""
         next((
-            at for at in _name_starts(opts.matchOptions.matchDotsImplicitly, found, before) if \matches(found[at:])
+            at
+            for at in _name_starts(opts.matchOptions.matchDotsImplicitly, found, before)
+            if \matches(found[at:])
         ), None)
 
     places = [(found, suffix_at(found)) for found in contents]
     return (
-        [found[:at] + _sep * (slashes - 1) + found[at:] for found, at in places if at is not None],
+        [
+            found[:at] + _sep * (slashes - 1) + found[at:]
+            for found, at in places
+            if at is not None
+        ],
         [found for found, at in places if at is None],
     )
 

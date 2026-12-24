@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x93700945
+# __coconut_hash__ = 0xc1bdccd9
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Binomial.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -187,56 +187,57 @@ class BinomialDistribution(_coconut.typing.NamedTuple("BinomialDistribution", [(
 
 
     def __variance__(self) -> float:  #60 (line in Coconut source)
-        return self.bdTrials * self.bdProbability * (1 - self.bdProbability)  #60 (line in Coconut source)
-
-
-    @_coconut_tco  #62 (line in Coconut source)
-    def __entropy__(self) -> float:  #62 (line in Coconut source)
-        return _coconut_tail_call_of(summedEntropy)(self, 0, self.bdTrials)  #62 (line in Coconut source)
+        return (self.bdTrials * self.bdProbability * (1 - self.bdProbability))  #61 (line in Coconut source)
 
 
     @_coconut_tco  #64 (line in Coconut source)
-    def __genDiscreteVar__(self, gen: T.Any) -> T.Any:  #64 (line in Coconut source)
-        return _coconut_tail_call_of(_binomial)(self.bdTrials, self.bdProbability, gen)  #64 (line in Coconut source)
+    def __entropy__(self) -> float:  #64 (line in Coconut source)
+        return _coconut_tail_call_of(summedEntropy)(self, 0, self.bdTrials)  #64 (line in Coconut source)
 
 
     @_coconut_tco  #66 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #66 (line in Coconut source)
-        return _coconut_tail_call_of(shown("binomial", *self))(d)  #66 (line in Coconut source)
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any:  #66 (line in Coconut source)
+        return _coconut_tail_call_of(_binomial)(  #66 (line in Coconut source)
+            self.bdTrials, self.bdProbability, gen)  #67 (line in Coconut source)
+
+
+    @_coconut_tco  #70 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #70 (line in Coconut source)
+        return _coconut_tail_call_of(shown("binomial", *self))(d)  #70 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('bdTrials', 'bdProbability'))  #66 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('bdTrials', 'bdProbability'))  #70 (line in Coconut source)
 
-@_coconut_tco  #69 (line in Coconut source)
-def binomial(n: int, p: float) -> BinomialDistribution:  #69 (line in Coconut source)
+@_coconut_tco  #73 (line in Coconut source)
+def binomial(n: int, p: float) -> BinomialDistribution:  #73 (line in Coconut source)
     """
     binomial :: Int -> Double -> BinomialDistribution
     -- the number of trials, and the probability that each succeeds
-    """  #73 (line in Coconut source)
-    return _coconut_tail_call_of(required)(f"binomial: n={n} p={p}, but n>=0 and p in [0,1]", binomialE(n, p))  #74 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return _coconut_tail_call_of(required)(f"binomial: n={n} p={p}, but n>=0 and p in [0,1]", binomialE(n, p))  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(binomial)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(binomial)  #73 (line in Coconut source)
 
 
-@_coconut_tco  #77 (line in Coconut source)
-def binomialE(n: int, p: float) -> Maybe[BinomialDistribution]:  #77 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
+def binomialE(n: int, p: float) -> Maybe[BinomialDistribution]:  #81 (line in Coconut source)
     """
     binomialE :: Int -> Double -> Maybe BinomialDistribution
-    """  #80 (line in Coconut source)
-    if n >= 0 and 0 <= p <= 1:  #81 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(BinomialDistribution(n, float(p)))  #81 (line in Coconut source)
-    return nothing  #81 (line in Coconut source)
+    """  #84 (line in Coconut source)
+    if n >= 0 and 0 <= p <= 1:  #85 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(BinomialDistribution(n, float(p)))  #85 (line in Coconut source)
+    return nothing  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(binomialE)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(binomialE)  #81 (line in Coconut source)
 
 
-readable_function(binomial, 2)  #84 (line in Coconut source)
+readable_function(binomial, 2)  #88 (line in Coconut source)
 
 
-__all__ = [  #87 (line in Coconut source)
-    "BinomialDistribution",  #88 (line in Coconut source)
-    "binomial",  #89 (line in Coconut source)
-    "binomialE"]  #90 (line in Coconut source)
+__all__ = [  #91 (line in Coconut source)
+    "BinomialDistribution",  #92 (line in Coconut source)
+    "binomial",  #93 (line in Coconut source)
+    "binomialE"]  #94 (line in Coconut source)

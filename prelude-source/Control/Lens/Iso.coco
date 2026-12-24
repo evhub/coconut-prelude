@@ -137,7 +137,10 @@ def anon(default: T.Any, is_default: T.Any -> bool) -> Iso =
     anon :: a -> (a -> Bool) -> Iso' (Maybe a) a
     -- a Maybe as a value, where Nothing is a default value
     """
-    iso(m => m.x if m `isinstance` Just else default, x => nothing if is_default(x) else Just(x))
+    iso(
+        m => m.x if m `isinstance` Just else default,
+        x => nothing if is_default(x) else Just(x),
+    )
 
 
 def non(default: T.Any) -> Iso =

@@ -23,7 +23,12 @@ case def _significance:
     case(BGreater(), d, t) = mkPValue(cumulative(d, t))
 
 
-def _tested(test: PositionTest, difference: float, variance: float, ndf: float) -> Maybe[Test[StudentT]] =
+def _tested(
+    test: PositionTest,
+    difference: float,
+    variance: float,
+    ndf: float,
+) -> Maybe[Test[StudentT]] =
     Just(Test(_significance(test, d, t), t, d)) where:
         d = studentT(ndf)
         t = difference / _math.sqrt(variance)

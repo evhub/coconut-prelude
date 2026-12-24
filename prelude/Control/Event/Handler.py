@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcc4314bf
+# __coconut_hash__ = 0xe68fec84
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Event/Handler.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -185,59 +185,64 @@ def mapIO(func: _coconut.typing.Callable[[_coconut_typevar_A_3], IO[_coconut_typ
     """
     mapIO :: (a -> IO b) -> AddHandler a -> AddHandler b
     """  #40 (line in Coconut source)
-    return AddHandler(lambda handler: source.register(lambda x: (bind)((bind)(IO.__pure__(x), func), handler)))  #41 (line in Coconut source)
+    return AddHandler(  #41 (line in Coconut source)
+        lambda handler: source.register(lambda x: (bind)((bind)(IO.__pure__(x), func), handler)))  #42 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapIO)  #37 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #44 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #46 (line in Coconut source)
 
-def filterIO(func: _coconut.typing.Callable[[_coconut_typevar_A_4], IO[bool]], source: AddHandler[_coconut_typevar_A_4]) -> AddHandler[_coconut_typevar_A_4]:  #44 (line in Coconut source)
+def filterIO(func: _coconut.typing.Callable[[_coconut_typevar_A_4], IO[bool]], source: AddHandler[_coconut_typevar_A_4]) -> AddHandler[_coconut_typevar_A_4]:  #46 (line in Coconut source)
     """
     filterIO :: (a -> IO Bool) -> AddHandler a -> AddHandler a
-    """  #47 (line in Coconut source)
-    return AddHandler(lambda handler: source.register(lambda x:  #48 (line in Coconut source)
-        ((bind)((bind)(IO.__pure__(x), func), (lambda ok: handler(x) if ok else IO.__pure__(()))))))  #49 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return AddHandler(lambda handler: source.register(lambda x:  #50 (line in Coconut source)
+        ((bind)((bind)(IO.__pure__(x), func), (lambda ok: handler(x) if ok else IO.__pure__(()))))))  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterIO)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterIO)  #46 (line in Coconut source)
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def newAddHandler() -> IO[(_coconut.typing.Tuple[AddHandler[T.Any], Handler[T.Any]])]:  #53 (line in Coconut source)
+@_coconut_tco  #55 (line in Coconut source)
+def newAddHandler() -> IO[(_coconut.typing.Tuple[AddHandler[T.Any], Handler[T.Any]])]:  #55 (line in Coconut source)
     """
     newAddHandler :: IO (AddHandler a, Handler a)
     -- somewhere to register handlers, and the function that calls all of them
-    """  #57 (line in Coconut source)
+    """  #59 (line in Coconut source)
 
-    def handling(handlers: IORef[T.Dict[T.Any, Handler[T.Any]]]) -> (_coconut.typing.Tuple[AddHandler[T.Any], Handler[T.Any]]):  #59 (line in Coconut source)
-        @_coconut_tco  #60 (line in Coconut source)
-        def add(handler: Handler[T.Any]) -> IO[IO[Unit]]:  #60 (line in Coconut source)
-            key = object()  #61 (line in Coconut source)
-            removing = atomicModifyIORef(handlers, (lambda known: ({k: h for k, h in known.items() if k is not key}, ())))  #62 (line in Coconut source)
-            return _coconut_tail_call_of((fmap))(const(removing), atomicModifyIORef(handlers, (lambda known: ({**known, key: handler}, ()))))  #63 (line in Coconut source)
+    def handling(handlers: IORef[T.Dict[T.Any, Handler[T.Any]]]) -> (_coconut.typing.Tuple[AddHandler[T.Any], Handler[T.Any]]):  #61 (line in Coconut source)
+        @_coconut_tco  #62 (line in Coconut source)
+        def add(handler: Handler[T.Any]) -> IO[IO[Unit]]:  #62 (line in Coconut source)
+            key = object()  #63 (line in Coconut source)
+            removing = atomicModifyIORef(  #64 (line in Coconut source)
+                handlers,  #65 (line in Coconut source)
+                (lambda known: ({k: h for k, h in known.items() if k is not key}, ())))  #66 (line in Coconut source)
+            return _coconut_tail_call_of((fmap))(const(removing),  #68 (line in Coconut source)
+                atomicModifyIORef(handlers, (lambda known: ({**known, key: handler}, ()))))  #69 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(add, None, lambda: {"Handler": lambda: Handler, "T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit})  #60 (line in Coconut source)
-
-
-        return (  #65 (line in Coconut source)
-            AddHandler(add),  #66 (line in Coconut source)
-            lambda x: (bind)(readIORef(handlers), (lambda known: mapM_(lambda handler: handler(x), list(known.values())))))  #67 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(handling, None, lambda: {"IORef": lambda: IORef, "T": lambda: T, "Handler": lambda: Handler, "_coconut": lambda: _coconut, "AddHandler": lambda: AddHandler})  #59 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(add, None, lambda: {"Handler": lambda: Handler, "T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit})  #62 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((fmap))(handling, newIORef({}))  #70 (line in Coconut source)
+        return (  #73 (line in Coconut source)
+            AddHandler(add),  #74 (line in Coconut source)
+            lambda x: (bind)(readIORef(handlers),  #75 (line in Coconut source)
+                (lambda known: mapM_(lambda handler: handler(x), list(known.values())))))  #76 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(handling, None, lambda: {"IORef": lambda: IORef, "T": lambda: T, "Handler": lambda: Handler, "_coconut": lambda: _coconut, "AddHandler": lambda: AddHandler})  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newAddHandler)  #53 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(handling, newIORef({}))  #80 (line in Coconut source)
 
 
-__all__ = [  #73 (line in Coconut source)
-    "Handler",  #74 (line in Coconut source)
-    "AddHandler",  #75 (line in Coconut source)
-    "register",  #76 (line in Coconut source)
-    "mapIO",  #77 (line in Coconut source)
-    "filterIO",  #78 (line in Coconut source)
-    "newAddHandler"]  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newAddHandler)  #55 (line in Coconut source)
+
+
+__all__ = [  #83 (line in Coconut source)
+    "Handler",  #84 (line in Coconut source)
+    "AddHandler",  #85 (line in Coconut source)
+    "register",  #86 (line in Coconut source)
+    "mapIO",  #87 (line in Coconut source)
+    "filterIO",  #88 (line in Coconut source)
+    "newAddHandler"]  #89 (line in Coconut source)

@@ -9,4 +9,7 @@ import prelude.Control.Exception as _Exception
 import prelude.Control.Exception.Context as _Context
 
 
-__all__ = [name for name in _Exception.__all__ if name not in ("Handler", "catches")] + _Context.__all__
+__all__ = (
+    [name for name in _Exception.__all__ if name not in ("Handler", "catches")]
+    + _Context.__all__
+)

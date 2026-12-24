@@ -9,7 +9,11 @@ from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.io import IO
 from prelude.base.types import Just, Maybe, Unit, nothing
 from prelude.Brick.AttrMap import AttrMap, AttrName, attrMapLookup
-from prelude.Brick.BorderMap import BorderMap, empty as _no_borders, translate as _translate_borders
+from prelude.Brick.BorderMap import (
+    BorderMap,
+    empty as _no_borders,
+    translate as _translate_borders,
+)
 from prelude.Brick.Types.Common import BorderStyle, Edges, Location, origin
 from prelude.Control.Concurrent import ThreadId
 from prelude.Control.Lens.Getter import to
@@ -59,7 +63,12 @@ union ViewportType:
     data Both()
 
 
-data Viewport(vpLeft: int, vpTop: int, vpSize: DisplayRegion, vpContentSize: DisplayRegion):
+data Viewport(
+    vpLeft: int,
+    vpTop: int,
+    vpSize: DisplayRegion,
+    vpContentSize: DisplayRegion,
+):
     """
     data Viewport = VP {_vpLeft, _vpTop :: Int, _vpSize, _vpContentSize :: DisplayRegion}
     -- how far it has been scrolled, and how large it and its contents are
@@ -83,7 +92,11 @@ data LayerExtents[N](
     """
 
 
-data CursorLocation[N](cursorLocation: Location, cursorLocationName: Maybe[N], cursorLocationVisible: bool = True):
+data CursorLocation[N](
+    cursorLocation: Location,
+    cursorLocationName: Maybe[N],
+    cursorLocationVisible: bool = True,
+):
     """
     data CursorLocation n = CursorLocation {cursorLocation :: Location, cursorLocationName :: Maybe n,
         cursorLocationVisible :: Bool}
@@ -206,7 +219,9 @@ data RenderM[N, A](run: (T.Any, RenderState[N]) -> (A; RenderState[N])) from Mon
         RenderM((context, state) => self.run(func(context), state))
 
     @staticmethod
-    def __state__(func: T.Any -> T.Any) -> RenderM[T.Any, T.Any] = RenderM((_, state) => func(state))
+    def __state__(func: T.Any -> T.Any) -> RenderM[T.Any, T.Any] = RenderM(
+        (_, state) => func(state)
+    )
 
     def __repr__(self) -> str = "<RenderM>"
 
@@ -217,7 +232,9 @@ data Widget[N](hSize: Size, vSize: Size, render: RenderM[N, Result[N]]):
     -- something that can be drawn; its parts have names of type n
     """
 
-    def __repr__(self) -> str = f"<Widget {type(self.hSize).__name__} {type(self.vSize).__name__}>"
+    def __repr__(self) -> str = (
+        f"<Widget {type(self.hSize).__name__} {type(self.vSize).__name__}>"
+    )
 
 
 data VScrollbarRenderer[N](
@@ -276,7 +293,9 @@ data Context[N](
 
 
 #: getContext :: RenderM n (Context n)
-getContext: RenderM[T.Any, Context[T.Any]] = RenderM((context, state) => (context, state))
+getContext: RenderM[T.Any, Context[T.Any]] = RenderM(
+    (context, state) => (context, state)
+)
 
 
 def getsRenderState[A](func: RenderState[T.Any] -> A) -> RenderM[T.Any, A] =
@@ -284,7 +303,9 @@ def getsRenderState[A](func: RenderState[T.Any] -> A) -> RenderM[T.Any, A] =
     RenderM((_, state) => (func(state), state))
 
 
-def modifyRenderState(func: RenderState[T.Any] -> RenderState[T.Any]) -> RenderM[T.Any, Unit] =
+def modifyRenderState(
+    func: RenderState[T.Any] -> RenderState[T.Any],
+) -> RenderM[T.Any, Unit] =
     """lift (modify func)"""
     RenderM((_, state) => ((), func(state)))
 
@@ -308,7 +329,12 @@ union BrickEvent[N, E]:
     """
     data VtyEvent(event: Event)
     data AppEvent(event: E)
-    data MouseDown(name: N, button: Button, modifiers: T.Tuple[Modifier, ...], location: Location)
+    data MouseDown(
+        name: N,
+        button: Button,
+        modifiers: T.Tuple[Modifier, ...],
+        location: Location,
+    )
     data MouseUp(name: N, buttonReleased: Maybe[Button], location: Location)
 
 
@@ -345,7 +371,7 @@ data EventRO[N](
     eventViewportMap: T.Any,
     latestExtents: T.Tuple[LayerExtents[N], ...],
     oldState: RenderState[N],
-    eventState: IORef[EventState[N]]
+    eventState: IORef[EventState[N]],
 ):
     """data EventRO n -- what an event handler can find out about what's on the screen"""
 
@@ -360,8 +386,14 @@ def _moved(by: Location, result: Result[T.Any]) -> Result[T.Any] = Result(
         for cursor in result.cursors
         if cursor.cursorLocation.column >= 0 and cursor.cursorLocation.row >= 0
     ),
-    tuple(VisibilityRequest(by + request.vrPosition, request.vrSize) for request in result.visibilityRequests),
-    tuple(Extent(e.extentName, by + e.extentUpperLeft, e.extentSize) for e in result.extents),
+    tuple(
+        VisibilityRequest(by + request.vrPosition, request.vrSize)
+        for request in result.visibilityRequests
+    ),
+    tuple(
+        Extent(e.extentName, by + e.extentUpperLeft, e.extentSize)
+        for e in result.extents
+    ),
     _translate_borders(by, result.borders),
     result.translationOffset,
     result.horizontalClampPolicy,
@@ -377,7 +409,11 @@ def addResultOffset[N](by: Location, result: Result[N]) -> Result[N] =
 
 def addTranslationOffset[N](by: Location, result: Result[N]) -> Result[N] =
     """addTranslationOffset :: Location -> Result n -> Result n -- moves a layer"""
-    result if by == origin else result._replace(translationOffset=by + result.translationOffset)
+    (
+        result
+        if by == origin
+        else result._replace(translationOffset=by + result.translationOffset)
+    )
 
 
 def clOffset[N](cursor: CursorLocation[N], by: Location) -> CursorLocation[N] =

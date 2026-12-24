@@ -359,7 +359,9 @@ def withMutableGen(like: T.Any, g: T.Any, action: T.Any -> T.Any) -> T.Any =
     -- runs action with a mutable generator of the same kind as like that
     --  starts as g, and gives its result and the final pure generator
     """
-    thawGen(like, g) `bind` (gen => action(gen) `bind` (x => freezeGen(gen) |> fmap$(g2 => (x, g2))))
+    thawGen(like, g) `bind` (
+        gen => action(gen) `bind` (x => freezeGen(gen) |> fmap$(g2 => (x, g2)))
+    )
 
 
 def withMutableGen_(like: T.Any, g: T.Any, action: T.Any -> T.Any) -> T.Any =
@@ -415,7 +417,10 @@ def runSTGen[G, A](g: G, action: STGenM[G] -> IO[A]) -> (A; G) =
     """
     runSTGen :: RandomGen g => g -> (forall s. STGenM g s -> ST s a) -> (a, g)
     """
-    runST(newSTGenM(g) `bind` (gen => action(gen) `bind` (x => freezeGen(gen) |> fmap$(g2 => (x, g2)))))
+    runST(
+        newSTGenM(g)
+        `bind` (gen => action(gen) `bind` (x => freezeGen(gen) |> fmap$(g2 => (x, g2))))
+    )
 
 
 def runSTGen_[G, A](g: G, action: STGenM[G] -> IO[A]) -> A =

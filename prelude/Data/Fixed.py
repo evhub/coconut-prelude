@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1dc22506
+# __coconut_hash__ = 0x40f511b0
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Data/Fixed.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -260,269 +260,279 @@ class Fixed(_Fraction):  #61 (line in Coconut source)
 
 
     @_coconut_tco  #92 (line in Coconut source)
-    def _with(self, op: _coconut.typing.Callable[[_Fraction, _Fraction], T.Any], other: T.Any, swapped: bool=False) -> T.Any:  #92 (line in Coconut source)
-        """op(self, other), at self's precision; as in Haskell, two different precisions don't mix."""  #93 (line in Coconut source)
-        if (  #94 (line in Coconut source)
-            not (isinstance)(other, (int, float, _Fraction)) or  #95 (line in Coconut source)
-            (isinstance)(other, Fixed)  #96 (line in Coconut source)
-            and type(other) is not type(self)):  #97 (line in Coconut source)
-            return NotImplemented  #99 (line in Coconut source)
-        x, y = _Fraction(self), _exactly(other)  #100 (line in Coconut source)
-        return _coconut_tail_call_of(type(self)._floored)(op(y, x) if swapped else op(x, y))  #101 (line in Coconut source)
+    def _with(  #92 (line in Coconut source)
+        self,  #93 (line in Coconut source)
+        op: _coconut.typing.Callable[[_Fraction, _Fraction], T.Any],  #94 (line in Coconut source)
+        other: T.Any,  #95 (line in Coconut source)
+        swapped: bool=False  #96 (line in Coconut source)
+        ) -> T.Any:  #97 (line in Coconut source)
+        """op(self, other), at self's precision; as in Haskell, two different precisions don't mix."""  #98 (line in Coconut source)
+        if (  #99 (line in Coconut source)
+            not (isinstance)(other, (int, float, _Fraction)) or  #100 (line in Coconut source)
+            (isinstance)(other, Fixed)  #101 (line in Coconut source)
+            and type(other) is not type(self)):  #102 (line in Coconut source)
+            return NotImplemented  #104 (line in Coconut source)
+        x, y = _Fraction(self), _exactly(other)  #105 (line in Coconut source)
+        return _coconut_tail_call_of(type(self)._floored)(op(y, x) if swapped else op(x, y))  #106 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #103 (line in Coconut source)
-    def __add__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #103 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.add), other)  # type: ignore[override]  #103 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #108 (line in Coconut source)
+    def __add__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #108 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.add), other)  # type: ignore[override]  #108 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #105 (line in Coconut source)
-    def __radd__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #105 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.add), other, True)  # type: ignore[override]  #105 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #110 (line in Coconut source)
+    def __radd__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #110 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.add), other, True)  # type: ignore[override]  #110 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #107 (line in Coconut source)
-    def __sub__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #107 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut_minus), other)  # type: ignore[override]  #107 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #112 (line in Coconut source)
+    def __sub__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #112 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut_minus), other)  # type: ignore[override]  #112 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #109 (line in Coconut source)
-    def __rsub__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #109 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut_minus), other, True)  # type: ignore[override]  #109 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #114 (line in Coconut source)
+    def __rsub__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #114 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut_minus), other, True)  # type: ignore[override]  #114 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #111 (line in Coconut source)
-    def __mul__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #111 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.mul), other)  # type: ignore[override]  #111 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #116 (line in Coconut source)
+    def __mul__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #116 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.mul), other)  # type: ignore[override]  #116 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #113 (line in Coconut source)
-    def __rmul__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #113 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.mul), other, True)  # type: ignore[override]  #113 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #118 (line in Coconut source)
+    def __rmul__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #118 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.mul), other, True)  # type: ignore[override]  #118 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #115 (line in Coconut source)
-    def __truediv__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #115 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.truediv), other)  # type: ignore[override]  #115 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #120 (line in Coconut source)
+    def __truediv__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #120 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.truediv), other)  # type: ignore[override]  #120 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #117 (line in Coconut source)
-    def __rtruediv__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #117 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.truediv), other, True)  # type: ignore[override]  #117 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #122 (line in Coconut source)
+    def __rtruediv__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #122 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.truediv), other, True)  # type: ignore[override]  #122 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #119 (line in Coconut source)
-    def __mod__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #119 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.mod), other)  # type: ignore[override]  #119 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #124 (line in Coconut source)
+    def __mod__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #124 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.mod), other)  # type: ignore[override]  #124 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #121 (line in Coconut source)
-    def __rmod__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #121 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.mod), other, True)  # type: ignore[override]  #121 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #126 (line in Coconut source)
+    def __rmod__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #126 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.mod), other, True)  # type: ignore[override]  #126 (line in Coconut source)
 
 
-    def __neg__(self) -> T.Self:  #123 (line in Coconut source)
-        return self * -1  #123 (line in Coconut source)
+    def __neg__(self) -> T.Self:  #128 (line in Coconut source)
+        return self * -1  #128 (line in Coconut source)
 
 
-    def __pos__(self) -> T.Self:  #125 (line in Coconut source)
-        return self  #125 (line in Coconut source)
+    def __pos__(self) -> T.Self:  #130 (line in Coconut source)
+        return self  #130 (line in Coconut source)
 
 
-    def __abs__(self) -> T.Self:  #127 (line in Coconut source)
-        return -self if self < 0 else self  #127 (line in Coconut source)
+    def __abs__(self) -> T.Self:  #132 (line in Coconut source)
+        return -self if self < 0 else self  #132 (line in Coconut source)
 
 
-    @_coconut_tco  #129 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #129 (line in Coconut source)
-        return _coconut_tail_call_of(showParen)(d > 6 and self < 0, showString(str(self)))  #129 (line in Coconut source)
+    @_coconut_tco  #134 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #134 (line in Coconut source)
+        return _coconut_tail_call_of(showParen)(  #134 (line in Coconut source)
+            d > 6 and self < 0, showString(str(self)))  #135 (line in Coconut source)
 
 
-    @_coconut_tco  #131 (line in Coconut source)
-    def __str__(self) -> str:  #131 (line in Coconut source)
-        return _coconut_tail_call_of(showFixed)(False, self)  #131 (line in Coconut source)
+    @_coconut_tco  #138 (line in Coconut source)
+    def __str__(self) -> str:  #138 (line in Coconut source)
+        return _coconut_tail_call_of(showFixed)(False, self)  #138 (line in Coconut source)
 
 
-    def __format__(self, spec: str) -> str:  #133 (line in Coconut source)
-        return super().__format__(spec) if spec else str(self)  #133 (line in Coconut source)
+    def __format__(self, spec: str) -> str:  #140 (line in Coconut source)
+        return (super().__format__(spec) if spec else str(self))  #141 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #135 (line in Coconut source)
-        return f"{type(self).__name__}({self})"  #135 (line in Coconut source)
+    def __repr__(self) -> str:  #144 (line in Coconut source)
+        return f"{type(self).__name__}({self})"  #144 (line in Coconut source)
 
 
-    def __reduce__(self) -> T.Any:  #137 (line in Coconut source)
-        return (type(self), (str(self),))  #137 (line in Coconut source)
+    def __reduce__(self) -> T.Any:  #146 (line in Coconut source)
+        return (type(self), (str(self),))  #146 (line in Coconut source)
 
 
-    def __copy__(self) -> T.Self:  #139 (line in Coconut source)
-        return self  #139 (line in Coconut source)
+    def __copy__(self) -> T.Self:  #148 (line in Coconut source)
+        return self  #148 (line in Coconut source)
 
 
-    def __deepcopy__(self, memo: T.Any) -> T.Self:  #141 (line in Coconut source)
-        return self  #141 (line in Coconut source)
+    def __deepcopy__(self, memo: T.Any) -> T.Self:  #150 (line in Coconut source)
+        return self  #150 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #141 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #141 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #150 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #150 (line in Coconut source)
 
-class Uni(Fixed):  #144 (line in Coconut source)
-    """Fixed-precision numbers with no decimal places."""  #145 (line in Coconut source)
-    __slots__ = ()  #146 (line in Coconut source)
-
-
-class Deci(Fixed):  #149 (line in Coconut source)
-    """Fixed-precision numbers with 1 decimal place."""  #150 (line in Coconut source)
-    __slots__ = ()  #151 (line in Coconut source)
-    __resolution__ = 10  #152 (line in Coconut source)
+class Uni(Fixed):  #153 (line in Coconut source)
+    """Fixed-precision numbers with no decimal places."""  #154 (line in Coconut source)
+    __slots__ = ()  #155 (line in Coconut source)
 
 
-class Centi(Fixed):  #155 (line in Coconut source)
-    """Fixed-precision numbers with 2 decimal places, as for money."""  #156 (line in Coconut source)
-    __slots__ = ()  #157 (line in Coconut source)
-    __resolution__ = 100  #158 (line in Coconut source)
+class Deci(Fixed):  #158 (line in Coconut source)
+    """Fixed-precision numbers with 1 decimal place."""  #159 (line in Coconut source)
+    __slots__ = ()  #160 (line in Coconut source)
+    __resolution__ = 10  #161 (line in Coconut source)
 
 
-class Milli(Fixed):  #161 (line in Coconut source)
-    """Fixed-precision numbers with 3 decimal places."""  #162 (line in Coconut source)
-    __slots__ = ()  #163 (line in Coconut source)
-    __resolution__ = 10**3  #164 (line in Coconut source)
+class Centi(Fixed):  #164 (line in Coconut source)
+    """Fixed-precision numbers with 2 decimal places, as for money."""  #165 (line in Coconut source)
+    __slots__ = ()  #166 (line in Coconut source)
+    __resolution__ = 100  #167 (line in Coconut source)
 
 
-class Micro(Fixed):  #167 (line in Coconut source)
-    """Fixed-precision numbers with 6 decimal places."""  #168 (line in Coconut source)
-    __slots__ = ()  #169 (line in Coconut source)
-    __resolution__ = 10**6  #170 (line in Coconut source)
+class Milli(Fixed):  #170 (line in Coconut source)
+    """Fixed-precision numbers with 3 decimal places."""  #171 (line in Coconut source)
+    __slots__ = ()  #172 (line in Coconut source)
+    __resolution__ = 10**3  #173 (line in Coconut source)
 
 
-class Nano(Fixed):  #173 (line in Coconut source)
-    """Fixed-precision numbers with 9 decimal places."""  #174 (line in Coconut source)
-    __slots__ = ()  #175 (line in Coconut source)
-    __resolution__ = 10**9  #176 (line in Coconut source)
+class Micro(Fixed):  #176 (line in Coconut source)
+    """Fixed-precision numbers with 6 decimal places."""  #177 (line in Coconut source)
+    __slots__ = ()  #178 (line in Coconut source)
+    __resolution__ = 10**6  #179 (line in Coconut source)
 
 
-class Pico(Fixed):  #179 (line in Coconut source)
-    """Fixed-precision numbers with 12 decimal places."""  #180 (line in Coconut source)
-    __slots__ = ()  #181 (line in Coconut source)
-    __resolution__ = 10**12  #182 (line in Coconut source)
+class Nano(Fixed):  #182 (line in Coconut source)
+    """Fixed-precision numbers with 9 decimal places."""  #183 (line in Coconut source)
+    __slots__ = ()  #184 (line in Coconut source)
+    __resolution__ = 10**9  #185 (line in Coconut source)
 
 
-def resolution(tp: T.Any) -> int:  #185 (line in Coconut source)
+class Pico(Fixed):  #188 (line in Coconut source)
+    """Fixed-precision numbers with 12 decimal places."""  #189 (line in Coconut source)
+    __slots__ = ()  #190 (line in Coconut source)
+    __resolution__ = 10**12  #191 (line in Coconut source)
+
+
+def resolution(tp: T.Any) -> int:  #194 (line in Coconut source)
     """
     resolution :: HasResolution a => p a -> Integer
     -- of a Fixed type, or of a number of that type
-    """  #189 (line in Coconut source)
-    return tp.__resolution__  #190 (line in Coconut source)
+    """  #198 (line in Coconut source)
+    return tp.__resolution__  #199 (line in Coconut source)
 
 
 #: the resolutions of the Fixed types, by name
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolution)  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolution)  #194 (line in Coconut source)
 
 
-resolutions: T.Dict[str, int] = {  #194 (line in Coconut source)
-    tp.__name__: tp.__resolution__ for tp in (Uni, Deci, Centi, Milli, Micro, Nano, Pico)}  #195 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #194 (line in Coconut source)
+resolutions: T.Dict[str, int] = {  #203 (line in Coconut source)
+    tp.__name__: tp.__resolution__ for tp in (Uni, Deci, Centi, Milli, Micro, Nano, Pico)}  #204 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #203 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #199 (line in Coconut source)
-    def _resolution_of(x: T.Any, given: _coconut.typing.Optional[int]) -> int:  #199 (line in Coconut source)
-        """The resolution to show x with: the given one, or x's own if it's Fixed, or Pico's."""  #199 (line in Coconut source)
+if TYPE_CHECKING:  #208 (line in Coconut source)
+    def _resolution_of(x: T.Any, given: _coconut.typing.Optional[int]) -> int:  #208 (line in Coconut source)
+        """The resolution to show x with: the given one, or x's own if it's Fixed, or Pico's."""  #208 (line in Coconut source)
 
-        _coconut_case_item_0 = x  #202 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Fixed, _coconut.typing.cast(Fixed, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #202 (line in Coconut source)
-        if given is None and _coconut.bool():  #202 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_0, _coconut_case_instance_0)  #202 (line in Coconut source)
-            _coconut_case_x_1 = _coconut_case_item_0  #202 (line in Coconut source)
-            return _coconut_case_x_1.__resolution__  #202 (line in Coconut source)
-        if given is None:  #203 (line in Coconut source)
-            return Pico.__resolution__  #203 (line in Coconut source)
-        return given  #204 (line in Coconut source)
-
-
-else:  #199 (line in Coconut source)
-    @_coconut_match_params('0 x, given', {"x": 'T.Any', "given": '_coconut.typing.Optional[int]', "return": 'int'})  #199 (line in Coconut source)
-    def _resolution_of(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #199 (line in Coconut source)
-        """The resolution to show x with: the given one, or x's own if it's Fixed, or Pico's."""  #199 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #199 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #199 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #199 (line in Coconut source)
-        if not _coconut_match_check_1:  #202 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("x" not in _coconut_match_kwargs):  #202 (line in Coconut source)
-                if ((isinstance)(_coconut_match_args[0], Fixed)) and (_coconut_match_args[1] is None):  #202 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_args[0]  #202 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #202 (line in Coconut source)
-                        _coconut_match_check_1 = True  #202 (line in Coconut source)
-            if _coconut_match_check_1:  #202 (line in Coconut source)
-                x = _coconut_match_set_name_x  #202 (line in Coconut source)
-
-                return x.__resolution__  #202 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #203 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #203 (line in Coconut source)
-                if _coconut_match_args[1] is None:  #203 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #203 (line in Coconut source)
-                        _coconut_match_check_1 = True  #203 (line in Coconut source)
-            if _coconut_match_check_1:  #203 (line in Coconut source)
-
-                return Pico.__resolution__  #203 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #204 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("given" in _coconut_match_kwargs)):  #204 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("given")  #204 (line in Coconut source)
-                _coconut_match_set_name_given = _coconut_match_temp_2  #204 (line in Coconut source)
-                if not _coconut_match_kwargs:  #204 (line in Coconut source)
-                    _coconut_match_check_1 = True  #204 (line in Coconut source)
-            if _coconut_match_check_1:  #204 (line in Coconut source)
-                given = _coconut_match_set_name_given  #204 (line in Coconut source)
-
-                return given  #204 (line in Coconut source)
+        _coconut_case_item_0 = x  #211 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Fixed, _coconut.typing.cast(Fixed, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #211 (line in Coconut source)
+        if given is None and _coconut.bool():  #211 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_0, _coconut_case_instance_0)  #211 (line in Coconut source)
+            _coconut_case_x_1 = _coconut_case_item_0  #211 (line in Coconut source)
+            return _coconut_case_x_1.__resolution__  #211 (line in Coconut source)
+        if given is None:  #212 (line in Coconut source)
+            return Pico.__resolution__  #212 (line in Coconut source)
+        return given  #213 (line in Coconut source)
 
 
+else:  #208 (line in Coconut source)
+    @_coconut_match_params('0 x, given', {"x": 'T.Any', "given": '_coconut.typing.Optional[int]', "return": 'int'})  #208 (line in Coconut source)
+    def _resolution_of(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #208 (line in Coconut source)
+        """The resolution to show x with: the given one, or x's own if it's Fixed, or Pico's."""  #208 (line in Coconut source)
 
-        if _coconut_match_check_1 is False:  #199 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _resolution_of:', _coconut_match_args, _coconut_match_kwargs)  #199 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #208 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #208 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #208 (line in Coconut source)
+        if not _coconut_match_check_1:  #211 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("x" not in _coconut_match_kwargs):  #211 (line in Coconut source)
+                if ((isinstance)(_coconut_match_args[0], Fixed)) and (_coconut_match_args[1] is None):  #211 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_args[0]  #211 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #211 (line in Coconut source)
+                        _coconut_match_check_1 = True  #211 (line in Coconut source)
+            if _coconut_match_check_1:  #211 (line in Coconut source)
+                x = _coconut_match_set_name_x  #211 (line in Coconut source)
+
+                return x.__resolution__  #211 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #212 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #212 (line in Coconut source)
+                if _coconut_match_args[1] is None:  #212 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #212 (line in Coconut source)
+                        _coconut_match_check_1 = True  #212 (line in Coconut source)
+            if _coconut_match_check_1:  #212 (line in Coconut source)
+
+                return Pico.__resolution__  #212 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #213 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("given" in _coconut_match_kwargs)):  #213 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("given")  #213 (line in Coconut source)
+                _coconut_match_set_name_given = _coconut_match_temp_2  #213 (line in Coconut source)
+                if not _coconut_match_kwargs:  #213 (line in Coconut source)
+                    _coconut_match_check_1 = True  #213 (line in Coconut source)
+            if _coconut_match_check_1:  #213 (line in Coconut source)
+                given = _coconut_match_set_name_given  #213 (line in Coconut source)
+
+                return given  #213 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #208 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _resolution_of:', _coconut_match_args, _coconut_match_kwargs)  #208 (line in Coconut source)
 
-def showFixed(chop_zeros: bool, x: _coconut.typing.Union[_Decimal, _Fraction, float, int], resolution: _coconut.typing.Optional[int]=None) -> str:  #207 (line in Coconut source)
+
+
+
+def showFixed(  #216 (line in Coconut source)
+    chop_zeros: bool,  #217 (line in Coconut source)
+    x: _coconut.typing.Union[_Decimal, _Fraction, float, int],  #218 (line in Coconut source)
+    resolution: _coconut.typing.Optional[int]=None  #219 (line in Coconut source)
+    ) -> str:  #220 (line in Coconut source)
     """
     showFixed :: HasResolution a => Bool -> Fixed a -> String
     -- shows x with the number of decimal places that its type's resolution
     --  needs, dropping trailing zeros if chop_zeros; numbers of other types
     --  are truncated toward negative infinity to the given resolution (or to
     --  Pico's)
-    """  #214 (line in Coconut source)
-    res = _resolution_of(x, resolution)  #215 (line in Coconut source)
-    scaled = _math.floor(_Fraction(x) * res)  #216 (line in Coconut source)
-    sign = "-" if scaled < 0 else ""  #217 (line in Coconut source)
-    int_part, frac_part = divmod(abs(scaled), res)  #218 (line in Coconut source)
+    """  #227 (line in Coconut source)
+    res = _resolution_of(x, resolution)  #228 (line in Coconut source)
+    scaled = _math.floor(_Fraction(x) * res)  #229 (line in Coconut source)
+    sign = "-" if scaled < 0 else ""  #230 (line in Coconut source)
+    int_part, frac_part = divmod(abs(scaled), res)  #231 (line in Coconut source)
 # as in base, a resolution that isn't a power of 10 rounds its digits up
-    places = len(str(res - 1)) if res > 1 else 0  #220 (line in Coconut source)
-    digits = -(-frac_part * 10**places // res)  #221 (line in Coconut source)
-    frac_digits = str(digits).rjust(places, "0") if places else ""  #222 (line in Coconut source)
-    shown_frac = frac_digits.rstrip("0") if chop_zeros else frac_digits  #223 (line in Coconut source)
-    return sign + str(int_part) + ("." + shown_frac if shown_frac else "")  #224 (line in Coconut source)
+    places = len(str(res - 1)) if res > 1 else 0  #233 (line in Coconut source)
+    digits = -(-frac_part * 10**places // res)  #234 (line in Coconut source)
+    frac_digits = str(digits).rjust(places, "0") if places else ""  #235 (line in Coconut source)
+    shown_frac = frac_digits.rstrip("0") if chop_zeros else frac_digits  #236 (line in Coconut source)
+    return sign + str(int_part) + ("." + shown_frac if shown_frac else "")  #237 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showFixed)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showFixed)  #216 (line in Coconut source)
 
 
-__all__ = [  #227 (line in Coconut source)
-    "div_",  #228 (line in Coconut source)
-    "mod_",  #229 (line in Coconut source)
-    "divMod_",  #230 (line in Coconut source)
-    "Fixed",  #231 (line in Coconut source)
-    "Uni",  #232 (line in Coconut source)
-    "Deci",  #233 (line in Coconut source)
-    "Centi",  #234 (line in Coconut source)
-    "Milli",  #235 (line in Coconut source)
-    "Micro",  #236 (line in Coconut source)
-    "Nano",  #237 (line in Coconut source)
-    "Pico",  #238 (line in Coconut source)
-    "resolution",  #239 (line in Coconut source)
-    "resolutions",  #240 (line in Coconut source)
-    "showFixed"]  #241 (line in Coconut source)
+__all__ = [  #240 (line in Coconut source)
+    "div_",  #241 (line in Coconut source)
+    "mod_",  #242 (line in Coconut source)
+    "divMod_",  #243 (line in Coconut source)
+    "Fixed",  #244 (line in Coconut source)
+    "Uni",  #245 (line in Coconut source)
+    "Deci",  #246 (line in Coconut source)
+    "Centi",  #247 (line in Coconut source)
+    "Milli",  #248 (line in Coconut source)
+    "Micro",  #249 (line in Coconut source)
+    "Nano",  #250 (line in Coconut source)
+    "Pico",  #251 (line in Coconut source)
+    "resolution",  #252 (line in Coconut source)
+    "resolutions",  #253 (line in Coconut source)
+    "showFixed"]  #254 (line in Coconut source)

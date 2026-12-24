@@ -9,7 +9,11 @@ from prelude.Test.Tasty.Providers import TestName, TestTree, singleTest
 
 
 def goldenTest[A](
-    name: TestName, golden: IO[A], tested: IO[A], compared: (A, A) -> IO[Maybe[str]], update: A -> IO[T.Any]
+    name: TestName,
+    golden: IO[A],
+    tested: IO[A],
+    compared: (A, A) -> IO[Maybe[str]],
+    update: A -> IO[T.Any],
 ) -> TestTree =
     """
     goldenTest :: TestName -> IO a -> IO a -> (a -> a -> IO (Maybe String)) -> (a -> IO ()) -> TestTree

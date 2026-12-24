@@ -11,7 +11,13 @@ from prelude.Diagrams.Core.Transform import scale
 from prelude.Diagrams.Core.Types import QDiagram
 from prelude.Diagrams.Direction import Direction
 from prelude.Diagrams.Located import at
-from prelude.Diagrams.Trail import Trail, closeTrail, emptyTrail, glueTrail, trailFromOffsets
+from prelude.Diagrams.Trail import (
+    Trail,
+    closeTrail,
+    emptyTrail,
+    glueTrail,
+    trailFromOffsets,
+)
 from prelude.Diagrams.TrailLike import fromVertices, trailLike
 from prelude.Diagrams.TwoD.Arc import arcT
 from prelude.Diagrams.TwoD.Polygons import PolygonOpts, PolyRegular, polygon
@@ -40,7 +46,10 @@ def rect(w: float, h: float) -> QDiagram =
     rect :: TrailLike t => n -> n -> t
     -- a rectangle around the origin, from its width and height
     """
-    trailLike(closeTrail(trailFromOffsets([V2(0, h), V2(-w, 0), V2(0, -h)])) `at` p2(w / 2, -h / 2))
+    trailLike(
+        closeTrail(trailFromOffsets([V2(0, h), V2(-w, 0), V2(0, -h)]))
+        `at` p2(w / 2, -h / 2)
+    )
 
 
 def square(d: float) -> QDiagram =
@@ -131,7 +140,12 @@ def dodecagon(side: float) -> QDiagram =
     regPoly(12, side)
 
 
-data RoundedRectOpts(radiusTL: float = 0, radiusTR: float = 0, radiusBL: float = 0, radiusBR: float = 0):
+data RoundedRectOpts(
+    radiusTL: float = 0,
+    radiusTR: float = 0,
+    radiusBL: float = 0,
+    radiusBR: float = 0,
+):
     """
     data RoundedRectOpts d = RoundedRectOpts {_radiusTL, _radiusTR, _radiusBL, _radiusBR :: d}
     """
@@ -158,10 +172,18 @@ def roundedRect_(w: float, h: float, opts: RoundedRectOpts) -> QDiagram:
     top_left, top_right, bottom_left, bottom_right = opts
 
     def beside(length: float, other: float, r: float) -> float =
-        _sign(r) * max(length / 2, min(length - abs(other), abs(r))) if abs(r) > length / 2 else r
+        (
+            _sign(r) * max(length / 2, min(length - abs(other), abs(r)))
+            if abs(r) > length / 2
+            else r
+        )
 
     def opposite(other: float, r: float) -> float =
-        _sign(r) * max(diagonal / 2, min(abs(r), diagonal + other)) if r < 0 > other and abs(r) > diagonal / 2 else r
+        (
+            _sign(r) * max(diagonal / 2, min(abs(r), diagonal + other))
+            if r < 0 > other and abs(r) > diagonal / 2
+            else r
+        )
 
     def clamped(horizontal: float, vertical: float, across: float, r: float) -> float =
         opposite(across, beside(h, vertical, beside(w, horizontal, r)))
@@ -176,7 +198,9 @@ def roundedRect_(w: float, h: float, opts: RoundedRectOpts) -> QDiagram:
             return emptyTrail
         start = (k + (3 if r < 0 else 0)) * _math.pi / 2
         sweep = Angle(_sign(r) * _math.pi / 2)
-        return scale(abs(r), arcT(Direction(V2(_math.cos(start), _math.sin(start))), sweep))
+        return scale(
+            abs(r), arcT(Direction(V2(_math.cos(start), _math.sin(start))), sweep)
+        )
 
     side = (x, y) => trailFromOffsets([V2(x, y)])
     return trailLike(glueTrail(

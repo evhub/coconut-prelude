@@ -52,7 +52,9 @@ def asksEvent[N, A](func: EventRO[N] -> A) -> EventM[N, T.Any, A] =
 
 
 @do
-async def modifyEventState(func: EventState[T.Any] -> EventState[T.Any]) -> EventM[T.Any, T.Any, Unit]:
+async def modifyEventState(
+    func: EventState[T.Any] -> EventState[T.Any],
+) -> EventM[T.Any, T.Any, Unit]:
     """EventM (lift (lift (modify func)))"""
     environment: EventRO[T.Any] = await ask
     return liftIO(modifyIORef(environment.eventState, func))

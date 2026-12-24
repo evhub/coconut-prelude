@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8d5fcc35
+# __coconut_hash__ = 0xb5a764bf
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/AutoIdentifiers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -115,91 +115,99 @@ from prelude.Text.Parsec import getState  #26 (line in Coconut source)
 
 def _ascii(char: str) -> str:  #29 (line in Coconut source)
     """A letter without its accent, or nothing if it doesn't become one of ASCII's."""  #30 (line in Coconut source)
-    plain = "i" if char == "ı" else chr(int(("0" + _unicodedata.decomposition(char)).split()[0], 16))  #31 (line in Coconut source)
-    return char if char.isascii() else plain if plain.isascii() and plain.isalpha() else ""  #32 (line in Coconut source)
+    plain = (  #31 (line in Coconut source)
+        "i"  #32 (line in Coconut source)
+        if char == "ı"  #33 (line in Coconut source)
+        else chr(int(("0" + _unicodedata.decomposition(char)).split()[0], 16)))  #34 (line in Coconut source)
+    return (  #36 (line in Coconut source)
+        char if char.isascii() else plain if plain.isascii() and plain.isalpha() else "")  #37 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ascii)  #29 (line in Coconut source)
 
 
-@_coconut_tco  #35 (line in Coconut source)
-def _in_identifier(only_ascii: bool, char: str) -> str:  #35 (line in Coconut source)
-    if char == "-" or char.isspace():  #37 (line in Coconut source)
-        return "-"  #37 (line in Coconut source)
-    if char.isalnum() or _unicodedata.category(char) in (  #38 (line in Coconut source)
-            "Mn", "Mc", "Me", "Pc"):  #39 (line in Coconut source)
-        if only_ascii:  #38 (line in Coconut source)
-            return _coconut_tail_call_of(_ascii)(char)  #38 (line in Coconut source)
-        return char  #38 (line in Coconut source)
-    return ""  #41 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def _in_identifier(only_ascii: bool, char: str) -> str:  #41 (line in Coconut source)
+    if char == "-" or char.isspace():  #43 (line in Coconut source)
+        return "-"  #43 (line in Coconut source)
+    if char.isalnum() or _unicodedata.category(char) in (  #44 (line in Coconut source)
+            "Mn", "Mc", "Me", "Pc"):  #45 (line in Coconut source)
+        if only_ascii:  #44 (line in Coconut source)
+            return _coconut_tail_call_of(_ascii)(char)  #44 (line in Coconut source)
+        return char  #44 (line in Coconut source)
+    return ""  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_identifier)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_identifier)  #41 (line in Coconut source)
 
 
-def makeIdentifier(only_ascii: bool, text: str) -> str:  #45 (line in Coconut source)
+def makeIdentifier(only_ascii: bool, text: str) -> str:  #51 (line in Coconut source)
     """
     makeIdentifier :: Bool -> Text -> Text
     -- with only ASCII's characters, or any letters (Haskell's module doesn't
     --  export this)
-    """  #50 (line in Coconut source)
-    return "".join(map(_coconut_partial(_in_identifier, only_ascii), text.lower()))  #51 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return "".join(map(_coconut_partial(_in_identifier, only_ascii), text.lower()))  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeIdentifier)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeIdentifier)  #51 (line in Coconut source)
 
 
-@do  #54 (line in Coconut source)
-async def _with_id(only_ascii: bool, node: BlockNode) -> BlockParser[BlockNode]:  #55 (line in Coconut source)
-    """node, if it's a heading, with an identifier that no other has."""  #56 (line in Coconut source)
-    attributes = node.rootLabel.blockAttributes  #57 (line in Coconut source)
-    if bspec(node).blockType not in ("ATXHeading", "SetextHeading") or "id" in dict(attributes):  #58 (line in Coconut source)
-        return pure(node)  #59 (line in Coconut source)
-    contents = await runInlineParser(removeIndent(getBlockText(node)))  #60 (line in Coconut source)
-    name = makeIdentifier(only_ascii, replaceEmojis(lambda _, aliases: aliases[0], toPlainText(contents)))  #61 (line in Coconut source)
-    st = await getState  #62 (line in Coconut source)
-    key = "identifier:" + name  #63 (line in Coconut source)
-    n = st.counters[key] + 1 if key in st.counters else 0  #64 (line in Coconut source)
-    await _modify(counters=st.counters | {key: n})  #65 (line in Coconut source)
-    return pure(_with_data(node, blockAttributes=(("id", f"{name}-{n}" if n else name), *attributes)))  #66 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_id)  #54 (line in Coconut source)
-
-
-@do  #69 (line in Coconut source)
-async def _with_ids(only_ascii: bool, node: BlockNode) -> BlockParser[BlockNode]:  #70 (line in Coconut source)
-    new = await _with_id(only_ascii, node)  #71 (line in Coconut source)
-    children = [await _with_ids(only_ascii, child) for child in node.subForest]  #72 (line in Coconut source)
-    return pure(_with_children(new, children))  #73 (line in Coconut source)
+@do  #60 (line in Coconut source)
+async def _with_id(only_ascii: bool, node: BlockNode) -> BlockParser[BlockNode]:  #61 (line in Coconut source)
+    """node, if it's a heading, with an identifier that no other has."""  #62 (line in Coconut source)
+    attributes = node.rootLabel.blockAttributes  #63 (line in Coconut source)
+    if bspec(node).blockType not in ("ATXHeading", "SetextHeading") or "id" in dict(  #64 (line in Coconut source)
+        attributes):  #65 (line in Coconut source)
+        return pure(node)  #67 (line in Coconut source)
+    contents = await runInlineParser(removeIndent(getBlockText(node)))  #68 (line in Coconut source)
+    name = makeIdentifier(  #69 (line in Coconut source)
+        only_ascii, replaceEmojis(lambda _, aliases: aliases[0], toPlainText(contents)))  #70 (line in Coconut source)
+    st = await getState  #72 (line in Coconut source)
+    key = "identifier:" + name  #73 (line in Coconut source)
+    n = st.counters[key] + 1 if key in st.counters else 0  #74 (line in Coconut source)
+    await _modify(counters=st.counters | {key: n})  #75 (line in Coconut source)
+    return pure(  #76 (line in Coconut source)
+        _with_data(  #77 (line in Coconut source)
+            node, blockAttributes=(("id", f"{name}-{n}" if n else name), *attributes)))  #78 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_ids)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_id)  #60 (line in Coconut source)
 
 
-@do  #76 (line in Coconut source)
-async def _add_identifiers(only_ascii: bool) -> BlockParser[T.Any]:  #77 (line in Coconut source)
-    st = await getState  #78 (line in Coconut source)
-    nodes = [await _with_ids(only_ascii, node) for node in st.nodeStack]  #79 (line in Coconut source)
-    await _modify(nodeStack=nodes)  #80 (line in Coconut source)
-    return getBlockOutput.__fmap__(noContent)  #81 (line in Coconut source)
+@do  #83 (line in Coconut source)
+async def _with_ids(only_ascii: bool, node: BlockNode) -> BlockParser[BlockNode]:  #84 (line in Coconut source)
+    new = await _with_id(only_ascii, node)  #85 (line in Coconut source)
+    children = [await _with_ids(only_ascii, child) for child in node.subForest]  #86 (line in Coconut source)
+    return pure(_with_children(new, children))  #87 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_ids)  #83 (line in Coconut source)
+
+
+@do  #90 (line in Coconut source)
+async def _add_identifiers(only_ascii: bool) -> BlockParser[T.Any]:  #91 (line in Coconut source)
+    st = await getState  #92 (line in Coconut source)
+    nodes = [await _with_ids(only_ascii, node) for node in st.nodeStack]  #93 (line in Coconut source)
+    await _modify(nodeStack=nodes)  #94 (line in Coconut source)
+    return getBlockOutput.__fmap__(noContent)  #95 (line in Coconut source)
 
 
 #: autoIdentifiersSpec :: (Monad m, IsBlock il bl, IsInline il, ToPlainText il) => SyntaxSpec m il bl
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_identifiers)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_identifiers)  #90 (line in Coconut source)
 
 
-autoIdentifiersSpec = SyntaxSpec(syntaxFinalParsers=[_add_identifiers(False),])  #85 (line in Coconut source)
+autoIdentifiersSpec = SyntaxSpec(syntaxFinalParsers=[_add_identifiers(False),])  #99 (line in Coconut source)
 
 #: autoIdentifiersAsciiSpec :: (Monad m, IsBlock il bl, IsInline il, ToPlainText il) => SyntaxSpec m il bl
 #: -- with only ASCII's characters
-autoIdentifiersAsciiSpec = SyntaxSpec(syntaxFinalParsers=[_add_identifiers(True),])  #89 (line in Coconut source)
+autoIdentifiersAsciiSpec = SyntaxSpec(syntaxFinalParsers=[_add_identifiers(True),])  #103 (line in Coconut source)
 
 
-__all__ = [  #92 (line in Coconut source)
-    "makeIdentifier",  #93 (line in Coconut source)
-    "autoIdentifiersSpec",  #94 (line in Coconut source)
-    "autoIdentifiersAsciiSpec"]  #95 (line in Coconut source)
+__all__ = [  #106 (line in Coconut source)
+    "makeIdentifier",  #107 (line in Coconut source)
+    "autoIdentifiersSpec",  #108 (line in Coconut source)
+    "autoIdentifiersAsciiSpec"]  #109 (line in Coconut source)

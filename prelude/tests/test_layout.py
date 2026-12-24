@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1049aad5
+# __coconut_hash__ = 0xf9007282
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_layout.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -98,34 +98,46 @@ import prelude  #13 (line in Coconut source)
 def test_no_stale_modules() -> None:  #16 (line in Coconut source)
 # turning X.coco into X/__init__.coco leaves the X.py that was generated from it behind
     root = Path(prelude.__file__).parent  #18 (line in Coconut source)
-    assert [str(path) for path in root.rglob("*.py") if path.with_suffix("").is_dir()] == []  #19 (line in Coconut source)
+    assert (  #19 (line in Coconut source)
+        [str(path) for path in root.rglob("*.py") if path.with_suffix("").is_dir()] == [])  #20 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_no_stale_modules)  #16 (line in Coconut source)
 
 
-def test_one_header() -> None:  #22 (line in Coconut source)
+def test_one_header() -> None:  #24 (line in Coconut source)
 # every folder needs an __init__.coco: Coconut writes another copy of its __coconut__.py in each package below one
 #  that doesn't have one, which are slow to type-check
-    assert len(list(Path(prelude.__file__).parent.rglob("__coconut__.py"))) == 1  #25 (line in Coconut source)
+    assert len(list(Path(prelude.__file__).parent.rglob("__coconut__.py"))) == 1  #27 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_one_header)  #22 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_one_header)  #24 (line in Coconut source)
 
 
-def test_all_names_exist() -> None:  #28 (line in Coconut source)
-    names = [info.name for info in walk_packages(prelude.__path__, "prelude.") if ".tests" not in info.name]  #29 (line in Coconut source)
-    modules = [import_module(name) for name in names if name != "prelude.__coconut__"]  #30 (line in Coconut source)
-    missing = [(m.__name__, x) for m in modules for x in getattr(m, "__all__", ()) if not hasattr(m, x)]  #31 (line in Coconut source)
-    assert missing == [] and len(modules) > 500  #32 (line in Coconut source)
+def test_all_names_exist() -> None:  #30 (line in Coconut source)
+    names = [  #31 (line in Coconut source)
+        info.name  #32 (line in Coconut source)
+        for info in walk_packages(prelude.__path__, "prelude.")  #33 (line in Coconut source)
+        if ".tests" not in info.name]  #34 (line in Coconut source)
+    modules = [import_module(name) for name in names if name != "prelude.__coconut__"]  #36 (line in Coconut source)
+    missing = [  #37 (line in Coconut source)
+        (m.__name__, x)  #38 (line in Coconut source)
+        for m in modules  #39 (line in Coconut source)
+        for x in getattr(m, "__all__", ())  #40 (line in Coconut source)
+        if not hasattr(m, x)]  #41 (line in Coconut source)
+    assert missing == [] and len(modules) > 500  #43 (line in Coconut source)
 # importing X.Y sets the attribute Y of X, so X can't have something else with that name (apart
 #  from Hedgehog's modules, unless it imports X.Y before that)
-    hidden = [f"{m.__name__}.{x}" for m in modules for x in getattr(m, "__all__", ()) if ismodule(getattr(m, x))]  #35 (line in Coconut source)
-    assert hidden == ["prelude.Hedgehog.Gen", "prelude.Hedgehog.Range"]  #36 (line in Coconut source)
+    hidden = [  #46 (line in Coconut source)
+        f"{m.__name__}.{x}"  #47 (line in Coconut source)
+        for m in modules  #48 (line in Coconut source)
+        for x in getattr(m, "__all__", ())  #49 (line in Coconut source)
+        if ismodule(getattr(m, x))]  #50 (line in Coconut source)
+    assert hidden == ["prelude.Hedgehog.Gen", "prelude.Hedgehog.Range"]  #52 (line in Coconut source)
 
 
 # imports each module in a process of its own, with only the Prelude already loaded
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_all_names_exist)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_all_names_exist)  #30 (line in Coconut source)
 
 
 IMPORT_EACH = """
@@ -141,26 +153,30 @@ for name in sys.argv[1:]:
             print(name, repr(err), flush=True)
         os._exit(0)
     os.waitpid(pid, 0)
-"""  #53 (line in Coconut source)
+"""  #69 (line in Coconut source)
 
 
-@_coconut_tco  #56 (line in Coconut source)
-def import_each(cwd: Path, names: _coconut.typing.Sequence[str]) -> str:  #56 (line in Coconut source)
-    return _coconut_tail_call_of(((lambda result: result.stdout + result.stderr)))(subprocess.run([sys.executable, "-c", IMPORT_EACH, *names], capture_output=True, text=True, cwd=cwd))  #57 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def import_each(cwd: Path, names: _coconut.typing.Sequence[str]) -> str:  #72 (line in Coconut source)
+    return _coconut_tail_call_of(((lambda result: result.stdout + result.stderr)))(subprocess.run([sys.executable, "-c", IMPORT_EACH, *names], capture_output=True, text=True, cwd=cwd))  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(import_each)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(import_each)  #72 (line in Coconut source)
 
 
-@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")  #62 (line in Coconut source)
-def test_any_module_can_be_imported_first() -> None:  #63 (line in Coconut source)
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")  #78 (line in Coconut source)
+def test_any_module_can_be_imported_first() -> None:  #79 (line in Coconut source)
 # (modules that import each other might only work if one of them comes first)
-    root = Path(prelude.__file__).parent  #65 (line in Coconut source)
-    paths = [path.relative_to(root.parent).with_suffix("").parts for path in root.rglob("*.py")]  #66 (line in Coconut source)
-    names = [  #67 (line in Coconut source)
-        ".".join(parts[:-1] if parts[-1] == "__init__" else parts)  #68 (line in Coconut source)
-        for parts in paths if "tests" not in parts and parts[-1] not in ("__main__", "__coconut__")]  #69 (line in Coconut source)
-    results = (list)(thread_map(_coconut_partial(import_each, root.parent), [names[i::4] for i in range(4)]))  #71 (line in Coconut source)
-    assert results == ["",] * 4 and len(names) > 500  #72 (line in Coconut source)
+    root = Path(prelude.__file__).parent  #81 (line in Coconut source)
+    paths = [  #82 (line in Coconut source)
+        path.relative_to(root.parent).with_suffix("").parts  #83 (line in Coconut source)
+        for path in root.rglob("*.py")]  #84 (line in Coconut source)
+    names = [  #86 (line in Coconut source)
+        ".".join(parts[:-1] if parts[-1] == "__init__" else parts)  #87 (line in Coconut source)
+        for parts in paths if "tests" not in parts and parts[-1] not in (  #88 (line in Coconut source)
+            "__main__", "__coconut__")]  #89 (line in Coconut source)
+    results = (  #92 (line in Coconut source)
+        (list)(thread_map(_coconut_partial(import_each, root.parent), [names[i::4] for i in range(4)])))  #93 (line in Coconut source)
+    assert results == ["",] * 4 and len(names) > 500  #95 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_any_module_can_be_imported_first)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_any_module_can_be_imported_first)  #78 (line in Coconut source)

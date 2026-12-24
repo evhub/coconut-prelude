@@ -4,11 +4,33 @@ import typing as T
 
 import pytest
 
-from prelude import \fmap, Just, IO, Left, Right, Unit, bind, either, mapM_, maybe, nothing, pure, seqM, show, unIO
+from prelude import (
+    \fmap,
+    Just,
+    IO,
+    Left,
+    Right,
+    Unit,
+    bind,
+    either,
+    mapM_,
+    maybe,
+    nothing,
+    pure,
+    seqM,
+    show,
+    unIO,
+)
 from prelude.Control.Exception import Handler
 from prelude.Control.Concurrent.STM import readTVarIO
 from prelude.Data.IORef import modifyIORef, newIORef, readIORef
-from prelude.Network.HTTP.Types import hSetCookie, status200, status201, status400, status403
+from prelude.Network.HTTP.Types import (
+    hSetCookie,
+    status200,
+    status201,
+    status400,
+    status403,
+)
 from prelude.Network.Wai import defaultRequest, responseLBS
 from prelude.Network.Wai.Middleware.AddHeaders import addHeaders
 from prelude.Network.Wai.Parse import defaultParseRequestBodyOptions
@@ -17,7 +39,12 @@ import prelude.Test.Hspec as H
 import prelude.Test.Hspec.Wai as W
 from prelude.Test.Hspec.Core.Formatters import silent
 from prelude.Test.Hspec.Core.Runner import defaultConfig, runSpec
-from prelude.Test.Hspec.Wai import ResponseMatcher, WaiSession, runWaiSession, shouldRespondWith
+from prelude.Test.Hspec.Wai import (
+    ResponseMatcher,
+    WaiSession,
+    runWaiSession,
+    shouldRespondWith,
+)
 import prelude.Web.Scotty as S
 import prelude.Web.Scotty.Cookie as C
 import prelude.Web.Scotty.Session as Session
@@ -63,7 +90,9 @@ async def _create() -> ActionM[Unit]:
 async def _upload() -> ActionM[Unit]:
     fields = await S.formParams
     sent = await S.files
-    return S.text(show((fields, [(name, info.fileName, info.fileContent) for name, info in sent])))
+    return S.text(
+        show((fields, [(name, info.fileName, info.fileContent) for name, info in sent]))
+    )
 
 
 @do
@@ -84,14 +113,18 @@ async def _headers() -> ActionM[Unit]:
 async def _routes() -> ScottyM[Unit]:
     await S.middleware(addHeaders([("X-Outer", "1")]))
     await S.get("/", S.html("<h1>Hello!</h1>"))
-    await S.get("/hello/:name", S.pathParam("name") `bind` (name => S.text(f"Hello, {name}!")))
+    await S.get(
+        "/hello/:name", S.pathParam("name") `bind` (name => S.text(f"Hello, {name}!"))
+    )
     await S.get("/add/:x/:y", _add())
     await S.get("/add/:x/:y", S.text("not numbers"))
     await S.get("/visits", _visits())
     await S.get("/forget", C.deleteCookie("visits"))
     await S.get("/ints", S.queryParam("n", type int[]) `bind` S.json)
     await S.get("/maybe", S.queryParamMaybe("n", int) `bind` (n => S.text(show(n))))
-    await S.get("/point/:p", S.pathParam("p", Point) `bind` (p => S.text(show(p.x + p.y))))
+    await S.get(
+        "/point/:p", S.pathParam("p", Point) `bind` (p => S.text(show(p.x + p.y)))
+    )
     await S.post("/users", _create())
     await S.post("/upload", _upload())
     await S.post("/form", S.formParam("a") `bind` S.text)
@@ -99,10 +132,15 @@ async def _routes() -> ScottyM[Unit]:
     await S.post("/body", S.body `bind` (_ => S.body) `bind` S.raw)
     await S.get("/go", S.redirect("/") `bind` (_ => S.text("never")))
     await S.get("/moved", S.redirect301("/new"))
-    await S.get("/finish", S.text("before") `bind` (_ => S.finish) `bind` (_ => S.text("after")))
+    await S.get(
+        "/finish", S.text("before") `bind` (_ => S.finish) `bind` (_ => S.text("after"))
+    )
     await S.get("/forbidden", S.raiseStatus(status403, "No."))
     await S.get("/oops", S.raise_("oops"))
-    await S.get("/caught", S.catch(liftIO(IO(() => int("x"))), def (e: ValueError) => S.text("caught")))
+    await S.get(
+        "/caught",
+        S.catch(liftIO(IO(() => int("x"))), def (e: ValueError) => S.text("caught")),
+    )
     await S.get("/unhandled", liftIO(IO(() => int("x"))))
     await S.get("/headers", _headers())
     await S.get(S.regex("^/f(.*)r$"), S.pathParam("1") `bind` S.text)
@@ -110,9 +148,16 @@ async def _routes() -> ScottyM[Unit]:
     await S.get(S.function(req => Just([("method", req.requestMethod.decode())]) if req.pathInfo == ["fn"] else nothing), (
         S.pathParam("method") `bind` S.text
     ))
-    await S.get("/stream", S.stream((write, _flush) => mapM_(n => write(b"%d" % n), range(3))))
-    await S.get("/nested", S.nested((_req, respond) => respond(responseLBS(status400, [], b"nested"))))
-    await S.matchAny("/any", S.request `bind` (req => S.text(req.requestMethod.decode())))
+    await S.get(
+        "/stream", S.stream((write, _flush) => mapM_(n => write(b"%d" % n), range(3)))
+    )
+    await S.get(
+        "/nested",
+        S.nested((_req, respond) => respond(responseLBS(status400, [], b"nested"))),
+    )
+    await S.matchAny(
+        "/any", S.request `bind` (req => S.text(req.requestMethod.decode()))
+    )
     await S.defaultHandler(Handler(def (e: ValueError) => S.text("handled")))
     await S.get("/handled", liftIO(IO(() => int("x"))))
     await S.setMaxRequestBodySize(1)
@@ -123,7 +168,9 @@ async def _routes() -> ScottyM[Unit]:
 _app = S.scottyApp(_routes())
 
 
-def _run[A](session: WaiSession[Unit, A]) -> A = unIO(_app `bind` runWaiSession$(session))
+def _run[A](session: WaiSession[Unit, A]) -> A = unIO(
+    _app `bind` runWaiSession$(session)
+)
 
 
 def _check(session: WaiSession[Unit, SResponse], matcher: T.Any) -> None:
@@ -134,18 +181,34 @@ _text = ("Content-Type", "text/plain; charset=utf-8")
 
 
 @pytest.mark.parametrize("path, matcher", [
-    ("/", ResponseMatcher(200, [("Content-Type", "text/html; charset=utf-8"), ("X-Outer", "1")], "<h1>Hello!</h1>")),
+    (
+        "/",
+        ResponseMatcher(
+            200,
+            [("Content-Type", "text/html; charset=utf-8"), ("X-Outer", "1")],
+            "<h1>Hello!</h1>",
+        ),
+    ),
     ("/hello/Ann%20B", ResponseMatcher(200, [_text], "Hello, Ann B!")),
     ("//hello/Ann/", "Hello, Ann!"),
     ("/hello", 404),
     ("/hello/a/b", 404),
     (
         "/add/1/-2",
-        ResponseMatcher(200, [("Content-Type", "application/json; charset=utf-8")], W.jsonBody({"sum": -1})),
+        ResponseMatcher(
+            200,
+            [("Content-Type", "application/json; charset=utf-8")],
+            W.jsonBody({"sum": -1}),
+        ),
     ),
     ("/add/1/a", "not numbers"),
     ("/ints?n=1,2", "[1,2]"),
-    ("/ints?n=1,a", ResponseMatcher(400, [], "Failed to parse parameter n 1,a : readEither: no parse")),
+    (
+        "/ints?n=1,a",
+        ResponseMatcher(
+            400, [], "Failed to parse parameter n 1,a : readEither: no parse"
+        ),
+    ),
     ("/ints", ResponseMatcher(400, [], "Query parameter n not found")),
     ("/maybe?n=1", "Just 1"),
     ("/maybe?n=a", "Nothing"),
@@ -161,7 +224,11 @@ _text = ("Content-Type", "text/plain; charset=utf-8")
     ("/unhandled", ResponseMatcher(500, [], "")),
     ("/handled", "handled"),
     ("/headers", ResponseMatcher(200, [
-        ("X-A", "2"), ("X-B", "1"), ("X-B", "2"), ("Content-Type", "text/other"), ("X-Count", "200 4")
+        ("X-A", "2"),
+        ("X-B", "1"),
+        ("X-B", "2"),
+        ("Content-Type", "text/other"),
+        ("X-Count", "200 4"),
     ], "Nothing")),
     ("/foo/bar", "oo/ba"),
     ("/:literal", "literal"),
@@ -179,20 +246,29 @@ def test_get(path: str, matcher: T.Any, capsys: T.Any) -> None:
 
 def test_bodies() -> None:
     _check(
-        W.post("/users", '{"name": "Ann", "age": 3}'), ResponseMatcher(201, [], W.jsonBody({"name": "Ann", "age": 4}))
+        W.post("/users", '{"name": "Ann", "age": 3}'),
+        ResponseMatcher(201, [], W.jsonBody({"name": "Ann", "age": 4})),
     )
     _check(W.post("/users", '{"name": "Ann"}'), 422)
     _check(W.post("/users", "{"), 400)
-    _check(W.post("/users", ""), ResponseMatcher(400, [], "jsonData: malformed\nBody: \nError: no data\n"))
+    _check(
+        W.post("/users", ""),
+        ResponseMatcher(400, [], "jsonData: malformed\nBody: \nError: no data\n"),
+    )
     _check(W.post("/body", "twice"), "twice")
     _check(W.postHtmlForm("/user", [("age", "3"), ("name", "Ann")]), 'User "Ann" 3')
     _check(W.postHtmlForm("/user", [("age", "3")]), ResponseMatcher(
         400, [], 'formData: malformed\nError: Could not find key "name"\n'
     ))
     _check(W.postHtmlForm("/form", [("a", "x y&\n")]), "x y&\r\n")
-    _check(W.postHtmlForm("/form", []), ResponseMatcher(400, [], "Form field a not found"))
+    _check(
+        W.postHtmlForm("/form", []), ResponseMatcher(400, [], "Form field a not found")
+    )
     _check(W.post("/small", "a" * 1024), "a" * 1024)
-    _check(W.post("/small", "a" * 1025), ResponseMatcher(413, [], "Request body is too large"))
+    _check(
+        W.post("/small", "a" * 1025),
+        ResponseMatcher(413, [], "Request body is too large"),
+    )
     _check(W.put("/any", ""), "PUT")
     _check(W.patch("/any", ""), "PATCH")
     _check(W.delete("/any"), "DELETE")
@@ -202,12 +278,23 @@ def test_bodies() -> None:
 def test_upload() -> None:
     form = "\r\n".join([
         "--X", 'Content-Disposition: form-data; name="a"', "", "é", "--X",
-        'Content-Disposition: form-data; name="f"; filename="f.txt"', "", "contents", "--X--", "",
+        'Content-Disposition: form-data; name="f"; filename="f.txt"',
+        "",
+        "contents",
+        "--X--",
+        "",
     ])
-    sent = path => W.request("POST", path, [("Content-Type", "multipart/form-data; boundary=X")], form)
-    _check(sent("/upload"), ResponseMatcher(200, [], show(([("a", "é")], [("f", b"f.txt", b"contents")]))))
+    sent = path => W.request(
+        "POST", path, [("Content-Type", "multipart/form-data; boundary=X")], form
+    )
+    _check(
+        sent("/upload"),
+        ResponseMatcher(200, [], show(([("a", "é")], [("f", b"f.txt", b"contents")]))),
+    )
     seen = unIO(newIORef([]))
-    use = (_fields, sent_files) => liftIO(modifyIORef(seen, (. + [_read(info.fileContent) for _, info in sent_files])))
+    use = (_fields, sent_files) => liftIO(
+        modifyIORef(seen, (. + [_read(info.fileContent) for _, info in sent_files]))
+    )
     app = S.scottyApp(S.post("/", S.filesOpts(defaultParseRequestBodyOptions, use)))
     assert unIO(app `bind` runWaiSession$(sent("/"))).simpleStatus == status200
     assert unIO(readIORef(seen)) == ["contents"]
@@ -234,7 +321,12 @@ def test_sessions() -> None:
     jar: Session.SessionJar[str] = unIO(Session.createSessionJar())
     shown = Session.readUserSession(jar) `bind` (found => S.text(show(found)))
     app = S.scottyApp(
-        S.get("/in/:seconds", S.pathParam("seconds", int) `bind` (n => Session.createUserSession(jar, Just(n), "Ann")))
+        S.get(
+            "/in/:seconds",
+            S.pathParam("seconds", int) `bind` (
+                n => Session.createUserSession(jar, Just(n), "Ann")
+            ),
+        )
         `seqM` S.get("/", shown)
         `seqM` S.get(
             "/out",
@@ -254,7 +346,9 @@ def test_sessions() -> None:
         await W.get("/in/0")
         expired = await W.get("/")
         cookie = dict(entered.simpleHeaders)[hSetCookie]
-        assert cookie.startswith(b"sess_id=") and cookie.endswith(b"; Path=/; HttpOnly; SameSite=Lax")
+        assert cookie.startswith(b"sess_id=") and cookie.endswith(
+            b"; Path=/; HttpOnly; SameSite=Lax"
+        )
         return pure([res.simpleBody for res in [before, during, after, expired]])
 
     seen = unIO(app `bind` runWaiSession$(visit()))
@@ -267,7 +361,9 @@ def test_sessions() -> None:
 
 
 def test_annotate() -> None:
-    failure = raised(() => _run(W.annotate("at home", W.get("/") `shouldRespondWith` 404)))
+    failure = raised(
+        () => _run(W.annotate("at home", W.get("/") `shouldRespondWith` 404))
+    )
     assert str(failure).startswith("at home\nstatus mismatch:")
 
 
@@ -291,7 +387,11 @@ def test_parse_param() -> None:
 
 
 def test_mismatch_and_errors() -> None:
-    failure = raised(() => _run(W.get("/") `shouldRespondWith` ResponseMatcher(201, [("X-A", "b")], "no")))
+    failure = raised(
+        () => _run(
+            W.get("/") `shouldRespondWith` ResponseMatcher(201, [("X-A", "b")], "no")
+        )
+    )
     assert str(failure) == "\n".join([
         "status mismatch:",
         "  expected: 201",
@@ -312,7 +412,10 @@ def test_mismatch_and_errors() -> None:
 def test_in_a_spec() -> None:
     spec = W.withState(\fmap(app => ("state", app), _app),
         H.it("works", W.get("/") `shouldRespondWith` 200),
-        H.it("has a state", W.getState `bind` (state => liftIO(H.shouldBe(state, "state")))),
+        H.it(
+            "has a state",
+            W.getState `bind` (state => liftIO(H.shouldBe(state, "state"))),
+        ),
         H.it("fails", W.get("/") `shouldRespondWith` 404),
         H.it("isn't done", W.pending),
     )

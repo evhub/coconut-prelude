@@ -38,7 +38,9 @@ case def _next_instruction:
     type(codes: _Stack) -> (T.Any; _Stack)?
     case(codes if not codes) = None
     case((_Apply(func, arg), rest)) = _next_instruction((func, (arg, (_Call(), rest))))
-    case((_Program(code), rest)) = _next_instruction(reduce((codes, c) => (c, codes), reversed(code), rest))
+    case((_Program(code), rest)) = _next_instruction(
+        reduce((codes, c) => (c, codes), reversed(code), rest)
+    )
     case(codes) = (codes[0], codes[1])
 
 
@@ -52,7 +54,9 @@ data Ap[A](code: _Code):
 
     def __fmap__[B](self, func: A -> B) -> Ap[B] = Ap(_Apply(_Push(func), self.code))
 
-    def __ap__(self, other: T.Any) -> Ap[T.Any] = Ap(_Apply(self.code, (other `asTypeOf` self).code))
+    def __ap__(self, other: T.Any) -> Ap[T.Any] = Ap(
+        _Apply(self.code, (other `asTypeOf` self).code)
+    )
 
     def __repr__(self) -> str = f"<Ap of {effects(self)!r}>"
 
@@ -60,7 +64,9 @@ data Ap[A](code: _Code):
 _nullAp: Ap[T.Any] = Ap(_Push(()))
 
 
-def _program(m: T.Any) -> T.Tuple[T.Any, ...] = unfold(_next_instruction, ((m `asTypeOf` _nullAp).code, ())) |> tuple
+def _program(m: T.Any) -> T.Tuple[T.Any, ...] = (
+    unfold(_next_instruction, ((m `asTypeOf` _nullAp).code, ())) |> tuple
+)
 
 
 case def _execute:
@@ -73,7 +79,9 @@ case def _execute:
 
 
 def _finish(program: T.Tuple[T.Any, ...], results: T.Any[]) -> T.Any =
-    reduce(_execute, program, ((), reduce((rest, y) => (y, rest), reversed(results), ())))[0][0]
+    reduce(
+        _execute, program, ((), reduce((rest, y) => (y, rest), reversed(results), ()))
+    )[0][0]
 
 
 def liftAp(fx: T.Any) -> Ap[T.Any] =
@@ -113,7 +121,13 @@ def hoistAp(nat: T.Any -> T.Any, m: T.Any) -> Ap[T.Any] =
     hoistAp :: (forall a. f a -> g a) -> Ap f b -> Ap g b
     -- translates every instruction with nat
     """
-    Ap(_Program(tuple(_Effect(nat(c.fx)) if c `isinstance` _Effect else c for c in _program(m))))
+    Ap(
+        _Program(
+            tuple(
+                _Effect(nat(c.fx)) if c `isinstance` _Effect else c for c in _program(m)
+            )
+        )
+    )
 
 
 def retractAp(m: T.Any) -> T.Any =
@@ -134,9 +148,16 @@ def iterAp(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
 
 
 case def _iter_ap:
-    type(alg: T.Any -> T.Any, program: T.Tuple[T.Any, ...], fxs: T.Tuple[T.Any, ...], done: T.Tuple[T.Any, ...]) -> T.Any
+    type(
+        alg: T.Any -> T.Any,
+        program: T.Tuple[T.Any, ...],
+        fxs: T.Tuple[T.Any, ...],
+        done: T.Tuple[T.Any, ...],
+    ) -> T.Any
     case(alg, program, (), done) = _finish(program, done)
-    case(alg, program, (fx, *rest), done) = alg(fmap(y => _iter_ap(alg, program, tuple(rest), done + (y,)), fx))
+    case(alg, program, (fx, *rest), done) = alg(
+        fmap(y => _iter_ap(alg, program, tuple(rest), done + (y,)), fx)
+    )
 
 
 __all__ = [

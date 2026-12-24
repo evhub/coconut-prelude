@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf11c2518
+# __coconut_hash__ = 0x9dc920ee
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_truetype.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -169,111 +169,120 @@ FONT = the_font()  #47 (line in Coconut source)
 def test_what_a_font_says() -> None:  #50 (line in Coconut source)
     assert unitsPerEm(FONT) == 1000  #51 (line in Coconut source)
     assert descriptorOf(FONT) == Just(FontDescriptor("Tiny", FontStyle(False, False)))  #52 (line in Coconut source)
-    assert descriptorOf(the_font(tinyFont("Loud", 3))) == Just(FontDescriptor("Loud", FontStyle(True, True)))  #53 (line in Coconut source)
-    assert repr(FONT) == "<Font 'Tiny'>"  #54 (line in Coconut source)
-    assert fontHeightAtDpi(FONT, 72, PointSize(10)) == (9, 2)  #55 (line in Coconut source)
-    assert [isPlaceholder(FONT, c) for c in "AOÅ B"] == [False, False, False, False, True]  #56 (line in Coconut source)
+    assert descriptorOf(the_font(tinyFont("Loud", 3))) == Just(  #53 (line in Coconut source)
+        FontDescriptor("Loud", FontStyle(True, True)))  #54 (line in Coconut source)
+    assert repr(FONT) == "<Font 'Tiny'>"  #56 (line in Coconut source)
+    assert fontHeightAtDpi(FONT, 72, PointSize(10)) == (9, 2)  #57 (line in Coconut source)
+    assert [isPlaceholder(FONT, c) for c in "AOÅ B"] == [  #58 (line in Coconut source)
+        False, False, False, False, True]  #59 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_what_a_font_says)  #50 (line in Coconut source)
 
 
-def test_sizes() -> None:  #59 (line in Coconut source)
-    assert pointInPixelAtDpi(PointSize(12), 96) == 16  #60 (line in Coconut source)
-    assert pixelSizeInPointAtDpi(16, 96) == PointSize(12)  #61 (line in Coconut source)
+def test_sizes() -> None:  #63 (line in Coconut source)
+    assert pointInPixelAtDpi(PointSize(12), 96) == 16  #64 (line in Coconut source)
+    assert pixelSizeInPointAtDpi(16, 96) == PointSize(12)  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sizes)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sizes)  #63 (line in Coconut source)
 
 
-def test_outlines() -> None:  #64 (line in Coconut source)
-    letters = getStringCurveAtPoint(72, (0, 0), [(FONT, BIG, "A O"),])  #65 (line in Coconut source)
-    assert len(letters) == 3  #66 (line in Coconut source)
-    (triangle,), space, (circle,) = letters  #67 (line in Coconut source)
+def test_outlines() -> None:  #68 (line in Coconut source)
+    letters = getStringCurveAtPoint(72, (0, 0), [(FONT, BIG, "A O"),])  #69 (line in Coconut source)
+    assert len(letters) == 3  #70 (line in Coconut source)
+    (triangle,), space, (circle,) = letters  #71 (line in Coconut source)
 # y goes down, and every other point is one that a line bends towards
-    assert set(triangle[::2]) == {(0, 0), (300, -700), (600, 0)}  #69 (line in Coconut source)
-    assert triangle[0] == triangle[-1], _coconut_assert_msg('triangle[0] == triangle[-1]', 'triangle[0]', triangle[0], 'triangle[-1]', triangle[-1])  #70 (line in Coconut source)
-    assert (150, -350) in triangle  #71 (line in Coconut source)
-    assert space == []  #72 (line in Coconut source)
+    assert set(triangle[::2]) == {(0, 0), (300, -700), (600, 0)}  #73 (line in Coconut source)
+    assert triangle[0] == triangle[-1], _coconut_assert_msg('triangle[0] == triangle[-1]', 'triangle[0]', triangle[0], 'triangle[-1]', triangle[-1])  #74 (line in Coconut source)
+    assert (150, -350) in triangle  #75 (line in Coconut source)
+    assert space == []  #76 (line in Coconut source)
 # what's between two points that are off the curve is on it. A is 600 wide, and the space, as the last of the
 # widths that are given, is too
-    assert set(circle[::2]) == {(1200, -400), (1600, -800), (2000, -400), (1600, 0)}  #75 (line in Coconut source)
-    assert set(circle[1::2]) == {(1200, 0), (1200, -800), (2000, -800), (2000, 0)}  #76 (line in Coconut source)
+    assert set(circle[::2]) == {(1200, -400), (1600, -800), (2000, -400), (1600, 0)}  #79 (line in Coconut source)
+    assert set(circle[1::2]) == {(1200, 0), (1200, -800), (2000, -800), (2000, 0)}  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_outlines)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_outlines)  #68 (line in Coconut source)
 
 
-def test_places_and_sizes() -> None:  #79 (line in Coconut source)
-    (first,), (second,) = getStringCurveAtPoint(72, (10, 20), [(FONT, PointSize(10), "A"), (FONT, PointSize(20), "A")])  #80 (line in Coconut source)
-    assert set(first[::2]) == {(10, 20), (13, 13), (16, 20)}  #81 (line in Coconut source)
-    assert set(second[::2]) == {(16, 20), (22, 6), (28, 20)}  #82 (line in Coconut source)
+def test_places_and_sizes() -> None:  #83 (line in Coconut source)
+    (first,), (second,) = getStringCurveAtPoint(  #84 (line in Coconut source)
+        72, (10, 20), [(FONT, PointSize(10), "A"), (FONT, PointSize(20), "A")])  #85 (line in Coconut source)
+    assert set(first[::2]) == {(10, 20), (13, 13), (16, 20)}  #87 (line in Coconut source)
+    assert set(second[::2]) == {(16, 20), (22, 6), (28, 20)}  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_places_and_sizes)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_places_and_sizes)  #83 (line in Coconut source)
 
 
-def test_glyphs_made_of_others() -> None:  #85 (line in Coconut source)
-    (triangle, ring), = getStringCurveAtPoint(72, (0, 0), [(FONT, BIG, "Å"),])  #86 (line in Coconut source)
-    assert set(triangle[::2]) == {(0, 0), (300, -700), (600, 0)}  #87 (line in Coconut source)
-    assert set(ring[::2]) == {(200, -950), (400, -1150), (600, -950), (400, -750)}  #88 (line in Coconut source)
-    width, glyphs = getCharacterGlyphsAndMetrics(FONT, "Å")  #89 (line in Coconut source)
-    assert (width, len(glyphs)) == (600, 2)  #90 (line in Coconut source)
-    assert [glyph.rawGlyphIndex for glyph in glyphs] == [1, 2]  #91 (line in Coconut source)
+def test_glyphs_made_of_others() -> None:  #91 (line in Coconut source)
+    (triangle, ring), = getStringCurveAtPoint(72, (0, 0), [(FONT, BIG, "Å"),])  #92 (line in Coconut source)
+    assert set(triangle[::2]) == {(0, 0), (300, -700), (600, 0)}  #93 (line in Coconut source)
+    assert set(ring[::2]) == {(200, -950), (400, -1150), (600, -950), (400, -750)}  #94 (line in Coconut source)
+    width, glyphs = getCharacterGlyphsAndMetrics(FONT, "Å")  #95 (line in Coconut source)
+    assert (width, len(glyphs)) == (600, 2)  #96 (line in Coconut source)
+    assert [glyph.rawGlyphIndex for glyph in glyphs] == [1, 2]  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_glyphs_made_of_others)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_glyphs_made_of_others)  #91 (line in Coconut source)
 
 
-def test_boxes() -> None:  #94 (line in Coconut source)
-    assert stringBoundingBox(FONT, 72, BIG, "AO") == BoundingBox(0, 0, 1450, 800)  #95 (line in Coconut source)
-    assert stringBoundingBox(FONT, 72, BIG, "Å") == BoundingBox(0, 0, 600, 1150)  #96 (line in Coconut source)
-    assert stringBoundingBox(FONT, 72, BIG, "") == BoundingBox(0, 0, 0, 0)  #97 (line in Coconut source)
+def test_boxes() -> None:  #100 (line in Coconut source)
+    assert stringBoundingBox(FONT, 72, BIG, "AO") == BoundingBox(0, 0, 1450, 800)  #101 (line in Coconut source)
+    assert stringBoundingBox(FONT, 72, BIG, "Å") == BoundingBox(0, 0, 600, 1150)  #102 (line in Coconut source)
+    assert stringBoundingBox(FONT, 72, BIG, "") == BoundingBox(0, 0, 0, 0)  #103 (line in Coconut source)
 # what isn't in the font is a square, that starts at 100
-    assert stringBoundingBox(FONT, 72, BIG, "?") == BoundingBox(100, 0, 700, 500)  #99 (line in Coconut source)
+    assert stringBoundingBox(FONT, 72, BIG, "?") == BoundingBox(100, 0, 700, 500)  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_boxes)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_boxes)  #100 (line in Coconut source)
 
 
-def test_glyphs_for_strings() -> None:  #102 (line in Coconut source)
-    assert getGlyphForStrings(72, [(FONT, BIG, "A"),]) == getStringCurveAtPoint(72, (0, 0), [(FONT, BIG, "A"),])  #103 (line in Coconut source)
+def test_glyphs_for_strings() -> None:  #108 (line in Coconut source)
+    assert getGlyphForStrings(72, [(FONT, BIG, "A"),]) == getStringCurveAtPoint(  #109 (line in Coconut source)
+        72, (0, 0), [(FONT, BIG, "A"),])  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_glyphs_for_strings)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_glyphs_for_strings)  #108 (line in Coconut source)
 
 
-@pytest.mark.parametrize("raw", [b"", b"not a font", b"OTTO" + bytes(8), tinyFont()[:40]])  #106 (line in Coconut source)
-def test_what_is_not_a_font(raw: bytes) -> None:  #107 (line in Coconut source)
-    assert (isinstance)(decodeFont(raw), Left)  #108 (line in Coconut source)
+@pytest.mark.parametrize(  #114 (line in Coconut source)
+    "raw", [b"", b"not a font", b"OTTO" + bytes(8), tinyFont()[:40]])  #115 (line in Coconut source)
+def test_what_is_not_a_font(raw: bytes) -> None:  #117 (line in Coconut source)
+    assert (isinstance)(decodeFont(raw), Left)  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_what_is_not_a_font)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_what_is_not_a_font)  #114 (line in Coconut source)
 
 
-def test_files(tmp_path) -> None:  #111 (line in Coconut source)
-    path = tmp_path / "tiny.ttf"  #112 (line in Coconut source)
-    path.write_bytes(tinyFont())  #113 (line in Coconut source)
-    assert unsafePerformIO(loadFontFile(str(path))).__fmap__(unitsPerEm) == Right(1000)  #114 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unsafePerformIO(loadFontFile(str(tmp_path / "none.ttf")))), FileNotFoundError)  #115 (line in Coconut source)
+def test_files(tmp_path) -> None:  #121 (line in Coconut source)
+    path = tmp_path / "tiny.ttf"  #122 (line in Coconut source)
+    path.write_bytes(tinyFont())  #123 (line in Coconut source)
+    assert unsafePerformIO(loadFontFile(str(path))).__fmap__(unitsPerEm) == Right(1000)  #124 (line in Coconut source)
+    assert (  #125 (line in Coconut source)
+        (isinstance)(  #127 (line in Coconut source)
+        raised(lambda: unsafePerformIO(loadFontFile(str(tmp_path / "none.ttf")))),  #126 (line in Coconut source)
+        FileNotFoundError))  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_files)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_files)  #121 (line in Coconut source)
 
 
-def test_finding_fonts(tmp_path, monkeypatch) -> None:  #118 (line in Coconut source)
-    folder = tmp_path / ".fonts" / "tiny"  #119 (line in Coconut source)
-    folder.mkdir(parents=True)  #120 (line in Coconut source)
-    (folder / "a.ttf").write_bytes(tinyFont("The Test's Own Font"))  #121 (line in Coconut source)
-    (folder / "b.ttf").write_bytes(tinyFont("The Test's Own Font", 1))  #122 (line in Coconut source)
-    (folder / "broken.ttf").write_bytes(b"nothing")  #123 (line in Coconut source)
-    monkeypatch.setenv("HOME", str(tmp_path))  #124 (line in Coconut source)
-    monkeypatch.setenv("USERPROFILE", str(tmp_path))  #125 (line in Coconut source)
-    cache = unsafePerformIO(buildCache)  #126 (line in Coconut source)
-    assert (isinstance)(cache, FontCache)  #127 (line in Coconut source)
-    bold = FontDescriptor("The Test's Own Font", FontStyle(True))  #128 (line in Coconut source)
-    assert findFontInCache(cache, bold) == Just(os_path.join(str(folder), "b.ttf"))  #129 (line in Coconut source)
-    assert findFontInCache(cache, bold._replace(descriptorFamilyName="None")) == nothing  #130 (line in Coconut source)
-    assert {bold, bold._replace(descriptorStyle=FontStyle())} <= set(enumerateFonts(cache))  #131 (line in Coconut source)
+def test_finding_fonts(tmp_path, monkeypatch) -> None:  #131 (line in Coconut source)
+    folder = tmp_path / ".fonts" / "tiny"  #132 (line in Coconut source)
+    folder.mkdir(parents=True)  #133 (line in Coconut source)
+    (folder / "a.ttf").write_bytes(tinyFont("The Test's Own Font"))  #134 (line in Coconut source)
+    (folder / "b.ttf").write_bytes(tinyFont("The Test's Own Font", 1))  #135 (line in Coconut source)
+    (folder / "broken.ttf").write_bytes(b"nothing")  #136 (line in Coconut source)
+    monkeypatch.setenv("HOME", str(tmp_path))  #137 (line in Coconut source)
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))  #138 (line in Coconut source)
+    cache = unsafePerformIO(buildCache)  #139 (line in Coconut source)
+    assert (isinstance)(cache, FontCache)  #140 (line in Coconut source)
+    bold = FontDescriptor("The Test's Own Font", FontStyle(True))  #141 (line in Coconut source)
+    assert findFontInCache(cache, bold) == Just(os_path.join(str(folder), "b.ttf"))  #142 (line in Coconut source)
+    assert findFontInCache(cache, bold._replace(descriptorFamilyName="None")) == nothing  #143 (line in Coconut source)
+    assert {bold, bold._replace(descriptorStyle=FontStyle())} <= set(  #144 (line in Coconut source)
+        enumerateFonts(cache))  #145 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_finding_fonts)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_finding_fonts)  #131 (line in Coconut source)

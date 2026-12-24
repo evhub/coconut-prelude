@@ -138,14 +138,20 @@ def pureTryDeep(thunk: () -> T.Any) -> Either[BaseException, T.Any] =
     pureTry(() => force(thunk()))
 
 
-def fromExceptionUnwrap[E <: BaseException](exc_type: T.Type[E], exc: BaseException) -> Maybe[E] =
+def fromExceptionUnwrap[E <: BaseException](
+    exc_type: T.Type[E],
+    exc: BaseException,
+) -> Maybe[E] =
     """
     fromExceptionUnwrap :: Exception e => SomeException -> Maybe e
     -- fromException, which also looks inside of a SyncExceptionWrapper or an
     --  AsyncExceptionWrapper
     """
     _fromException(
-        exc_type, exc.exception if exc `isinstance` (SyncExceptionWrapper, AsyncExceptionWrapper) else exc
+        exc_type,
+        exc.exception if exc `isinstance` (
+            SyncExceptionWrapper, AsyncExceptionWrapper
+        ) else exc,
     )
 
 

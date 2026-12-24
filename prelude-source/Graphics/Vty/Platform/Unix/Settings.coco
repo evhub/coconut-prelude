@@ -19,7 +19,11 @@ def MissingTermEnvVar() -> VtyUnixConfigurationError =
     VtyUnixConfigurationError("TERM environment variable not set")
 
 
-data UnixSettings(settingInputFd: int = 0, settingOutputFd: int = 1, settingTermName: str = "xterm-256color"):
+data UnixSettings(
+    settingInputFd: int = 0,
+    settingOutputFd: int = 1,
+    settingTermName: str = "xterm-256color",
+):
     """
     data UnixSettings = UnixSettings {settingInputFd, settingOutputFd :: Fd, settingTermName :: String}
     """

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x402f5294
+# __coconut_hash__ = 0xef3bbd37
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Codec/Picture/Saving.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -137,107 +137,112 @@ _WITH_ALPHA = (PixelRGBA8, PixelRGBA16)  #44 (line in Coconut source)
 def _simple(img: Image[T.Any]) -> Image[T.Any]:  #47 (line in Coconut source)
     """An image of Pixel8s, PixelRGB8s, or PixelRGBA8s."""  #48 (line in Coconut source)
     has_alpha = img.pixelType in _WITH_ALPHA or img.pixelType in _GREYS_WITH_ALPHA  #49 (line in Coconut source)
-    return _coconut_tail_call_of(convertImage)(Pixel8 if img.pixelType in _GREYS else PixelRGBA8 if has_alpha else PixelRGB8, img)  #50 (line in Coconut source)
+    return _coconut_tail_call_of(convertImage)(  #50 (line in Coconut source)
+        Pixel8 if img.pixelType in _GREYS else PixelRGBA8 if has_alpha else PixelRGB8,  #51 (line in Coconut source)
+        img)  #52 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_simple)  #47 (line in Coconut source)
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def imageToPng(img: Image[T.Any]) -> bytes:  #53 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def imageToPng(img: Image[T.Any]) -> bytes:  #56 (line in Coconut source)
     """
     imageToPng :: DynamicImage -> ByteString
-    """  #56 (line in Coconut source)
-    if img.pixelType is PixelF or img.pixelType is PixelRGBF:  #57 (line in Coconut source)
-        return _coconut_tail_call_of(encodePng)(_simple(img))  #58 (line in Coconut source)
-    if img.pixelType is Pixel32 or img.pixelType is PixelCMYK16:  #59 (line in Coconut source)
-        return _coconut_tail_call_of(encodePng)(convertImage(Pixel16 if img.pixelType is Pixel32 else PixelRGB16, img))  #60 (line in Coconut source)
-    is_kept = img.pixelType in (Pixel8, Pixel16, PixelRGB8, PixelRGB16, *_WITH_ALPHA, *_GREYS_WITH_ALPHA)  #61 (line in Coconut source)
-    return _coconut_tail_call_of(encodePng)(img if is_kept else convertImage(PixelRGB8, img))  #62 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    if img.pixelType is PixelF or img.pixelType is PixelRGBF:  #60 (line in Coconut source)
+        return _coconut_tail_call_of(encodePng)(_simple(img))  #61 (line in Coconut source)
+    if img.pixelType is Pixel32 or img.pixelType is PixelCMYK16:  #62 (line in Coconut source)
+        return _coconut_tail_call_of(encodePng)(  #63 (line in Coconut source)
+            convertImage(Pixel16 if img.pixelType is Pixel32 else PixelRGB16, img))  #64 (line in Coconut source)
+    is_kept = img.pixelType in (  #66 (line in Coconut source)
+        Pixel8, Pixel16, PixelRGB8, PixelRGB16, *_WITH_ALPHA, *_GREYS_WITH_ALPHA)  #67 (line in Coconut source)
+    return _coconut_tail_call_of(encodePng)(img if is_kept else convertImage(PixelRGB8, img))  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imageToPng)  #53 (line in Coconut source)
-
-
-@_coconut_tco  #65 (line in Coconut source)
-def imageToBitmap(img: Image[T.Any]) -> bytes:  #65 (line in Coconut source)
-    """
-    imageToBitmap :: DynamicImage -> ByteString
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(encodeBitmap)(_simple(img))  #69 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imageToBitmap)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imageToPng)  #56 (line in Coconut source)
 
 
 @_coconut_tco  #72 (line in Coconut source)
-def imageToTga(img: Image[T.Any]) -> bytes:  #72 (line in Coconut source)
+def imageToBitmap(img: Image[T.Any]) -> bytes:  #72 (line in Coconut source)
     """
-    imageToTga :: DynamicImage -> ByteString
+    imageToBitmap :: DynamicImage -> ByteString
     """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(encodeTga)(_simple(img))  #76 (line in Coconut source)
+    return _coconut_tail_call_of(encodeBitmap)(_simple(img))  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imageToTga)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imageToBitmap)  #72 (line in Coconut source)
 
 
 @_coconut_tco  #79 (line in Coconut source)
-def imageToTiff(img: Image[T.Any]) -> bytes:  #79 (line in Coconut source)
+def imageToTga(img: Image[T.Any]) -> bytes:  #79 (line in Coconut source)
+    """
+    imageToTga :: DynamicImage -> ByteString
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of(encodeTga)(_simple(img))  #83 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imageToTga)  #79 (line in Coconut source)
+
+
+@_coconut_tco  #86 (line in Coconut source)
+def imageToTiff(img: Image[T.Any]) -> bytes:  #86 (line in Coconut source)
     """
     imageToTiff :: DynamicImage -> ByteString
     -- which can have any pixels (so they aren't made into PixelRGB8s, as Haskell's are, if they're
     --  floats, and alphas are kept)
-    """  #84 (line in Coconut source)
-    return _coconut_tail_call_of(encodeTiff)(convertImage(PixelRGB8, img) if img.pixelType is PixelYCbCrK8 else img)  #85 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imageToTiff)  #79 (line in Coconut source)
-
-
-@_coconut_tco  #88 (line in Coconut source)
-def imageToRadiance(img: Image[T.Any]) -> bytes:  #88 (line in Coconut source)
-    """
-    imageToRadiance :: DynamicImage -> ByteString
     """  #91 (line in Coconut source)
-    return _coconut_tail_call_of(encodeHDR)(convertImage(PixelRGBF, img))  #92 (line in Coconut source)
+    return _coconut_tail_call_of(encodeTiff)(convertImage(PixelRGB8, img) if img.pixelType is PixelYCbCrK8 else img)  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imageToRadiance)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imageToTiff)  #86 (line in Coconut source)
 
 
 @_coconut_tco  #95 (line in Coconut source)
-def imageToJpg(quality: int, img: Image[T.Any]) -> bytes:  #95 (line in Coconut source)
+def imageToRadiance(img: Image[T.Any]) -> bytes:  #95 (line in Coconut source)
+    """
+    imageToRadiance :: DynamicImage -> ByteString
+    """  #98 (line in Coconut source)
+    return _coconut_tail_call_of(encodeHDR)(convertImage(PixelRGBF, img))  #99 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imageToRadiance)  #95 (line in Coconut source)
+
+
+@_coconut_tco  #102 (line in Coconut source)
+def imageToJpg(quality: int, img: Image[T.Any]) -> bytes:  #102 (line in Coconut source)
     """
     imageToJpg :: Int -> DynamicImage -> ByteString
     -- at a quality up to 100
-    """  #99 (line in Coconut source)
-    is_grey = img.pixelType in _GREYS or img.pixelType in _GREYS_WITH_ALPHA  #100 (line in Coconut source)
-    return _coconut_tail_call_of(encodeDirectJpegAtQualityWithMetadata)(  #101 (line in Coconut source)
-        quality, Metadatas(), convertImage(Pixel8 if is_grey else PixelYCbCr8, img))  #102 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    is_grey = img.pixelType in _GREYS or img.pixelType in _GREYS_WITH_ALPHA  #107 (line in Coconut source)
+    return _coconut_tail_call_of(encodeDirectJpegAtQualityWithMetadata)(  #108 (line in Coconut source)
+        quality, Metadatas(), convertImage(Pixel8 if is_grey else PixelYCbCr8, img))  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imageToJpg)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imageToJpg)  #102 (line in Coconut source)
 
 
-@_coconut_tco  #106 (line in Coconut source)
-def imageToGif(img: Image[T.Any]) -> Either[str, bytes]:  #106 (line in Coconut source)
+@_coconut_tco  #113 (line in Coconut source)
+def imageToGif(img: Image[T.Any]) -> Either[str, bytes]:  #113 (line in Coconut source)
     """
     imageToGif :: DynamicImage -> Either String ByteString
     -- with at most 256 colors
-    """  #110 (line in Coconut source)
-    if img.pixelType in _GREYS or img.pixelType in _GREYS_WITH_ALPHA:  #111 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(encodeGifImage(convertImage(Pixel8, img)))  #112 (line in Coconut source)
-    return _coconut_tail_call_of(encodeGifImageWithPalette)(*palettize(defaultPaletteOptions, convertImage(PixelRGB8, img)))  #113 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    if img.pixelType in _GREYS or img.pixelType in _GREYS_WITH_ALPHA:  #118 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(encodeGifImage(convertImage(Pixel8, img)))  #119 (line in Coconut source)
+    return _coconut_tail_call_of(encodeGifImageWithPalette)(  #120 (line in Coconut source)
+        *palettize(defaultPaletteOptions, convertImage(PixelRGB8, img)))  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imageToGif)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imageToGif)  #113 (line in Coconut source)
 
 
-__all__ = [  #116 (line in Coconut source)
-    "imageToPng",  #117 (line in Coconut source)
-    "imageToBitmap",  #118 (line in Coconut source)
-    "imageToTga",  #119 (line in Coconut source)
-    "imageToTiff",  #120 (line in Coconut source)
-    "imageToRadiance",  #121 (line in Coconut source)
-    "imageToJpg",  #122 (line in Coconut source)
-    "imageToGif"]  #123 (line in Coconut source)
+__all__ = [  #125 (line in Coconut source)
+    "imageToPng",  #126 (line in Coconut source)
+    "imageToBitmap",  #127 (line in Coconut source)
+    "imageToTga",  #128 (line in Coconut source)
+    "imageToTiff",  #129 (line in Coconut source)
+    "imageToRadiance",  #130 (line in Coconut source)
+    "imageToJpg",  #131 (line in Coconut source)
+    "imageToGif"]  #132 (line in Coconut source)

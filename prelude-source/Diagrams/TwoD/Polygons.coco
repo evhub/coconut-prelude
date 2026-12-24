@@ -59,7 +59,9 @@ union PolyOrientation:
 
 
 data PolygonOpts(
-    polyType: PolyType = PolyRegular(5, 1), polyOrient: PolyOrientation = OrientH(), polyCenter: Point = origin
+    polyType: PolyType = PolyRegular(5, 1),
+    polyOrient: PolyOrientation = OrientH(),
+    polyCenter: Point = origin,
 ):
     """
     data PolygonOpts n = PolygonOpts {_polyType, _polyOrient, _polyCenter}
@@ -81,8 +83,14 @@ case def _poly_trail:
     type(kind: PolyType) -> Located[Trail]
     case(PolyPolar(angles, radii)):
         turns = scan((+), (a.radians for a in angles), 0.0)
-        points = [P(V2(r * _math.cos(a), r * _math.sin(a))) for a, r in zip(turns, radii)]
-        return at(closeTrail(trailFromVertices(points)), points[0]) if points else at(emptyTrail, origin)
+        points = [
+            P(V2(r * _math.cos(a), r * _math.sin(a))) for a, r in zip(turns, radii)
+        ]
+        return (
+            at(closeTrail(trailFromVertices(points)), points[0])
+            if points
+            else at(emptyTrail, origin)
+        )
     case(PolySides(angles, sides)):
         turns = scan((+), (a.radians for a in angles), 0.0)
         offsets = [V2(-s * _math.sin(a), s * _math.cos(a)) for a, s in zip(turns, sides)]
@@ -135,7 +143,14 @@ def orient(v: Vector, trail: T.Any) -> Transformation:
         away = (toward - side + _math.pi) % _math.tau - _math.pi
         return away - _math.copysign(_math.pi / 2, away)
 
-    return rotation(Angle(min((turned(points[index - 1]), turned(points[(index + 1) % len(points)])), key=abs)))
+    return rotation(
+        Angle(
+            min(
+                (turned(points[index - 1]), turned(points[(index + 1) % len(points)])),
+                key=abs,
+            )
+        )
+    )
 
 
 # stars:
@@ -165,7 +180,11 @@ def orbits(func: int -> int, n: int) -> T.List[GraphPart[int]]:
 
     case def walk:
         """What comes after i that hasn't been seen, with everything that has."""
-        type(seen: frozenset[int], i: int, walked: T.Tuple[int, ...]) -> T.Tuple[int, ...]
+        type(
+            seen: frozenset[int],
+            i: int,
+            walked: T.Tuple[int, ...],
+        ) -> T.Tuple[int, ...]
         case(seen, i, walked if i in seen or i in walked) = walked
         case(seen, i, walked) = walk(seen, step(i), (*walked, i))
 
@@ -213,7 +232,11 @@ def star(opts: StarOpts, points: T.Any) -> Path:
     func = opts.func if opts `isinstance` StarFun else i => i + opts.skip
     return Path(tuple(
         at(closeTrail(trail) if part `isinstance` Cycle else trail, part.items[0])
-        for part, trail in ((part, trailFromVertices(part.items)) for part in mkGraph(func, list(toPoints(points))))
+        for part,
+        trail in (
+            (part, trailFromVertices(part.items))
+            for part in mkGraph(func, list(toPoints(points)))
+        )
     ))
 
 

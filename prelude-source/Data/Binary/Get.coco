@@ -21,7 +21,17 @@ import typing as T
 
 from prelude.base.classes import Monadic, asTypeOf
 from prelude.base.trampoline import Bind
-from prelude.base.types import Unit, Maybe, Just, Nothing, nothing, Either, Left, Right, error
+from prelude.base.types import (
+    Unit,
+    Maybe,
+    Just,
+    Nothing,
+    nothing,
+    Either,
+    Left,
+    Right,
+    error,
+)
 
 
 data Get[A](action: T.Any) from Monadic[A]:
@@ -33,7 +43,9 @@ data Get[A](action: T.Any) from Monadic[A]:
     @staticmethod
     def __pure__(x: T.Any) -> Get[T.Any] = Get(_Return(x))
 
-    def __fmap__[B](self, func: A -> B) -> Get[B] = self.__bind__(x => Get(_Return(func(x))))
+    def __fmap__[B](self, func: A -> B) -> Get[B] = self.__bind__(
+        x => Get(_Return(func(x)))
+    )
 
     def __bind__[B](self, func: A -> Get[B]) -> Get[B] = Get(Bind(self, func))
 
@@ -152,12 +164,16 @@ def _run(m: Get[T.Any], inp: _Input, pos: int, window: T.Any, frames: T.Any) -> 
         case _BytesRead():
             return _succeed(pos - window[0], inp, pos, window, frames)
         case _Alt(first, second):
-            return _run(asGet(first), inp, pos, window, (_Or(second, pos, window), frames))
+            return _run(
+                asGet(first), inp, pos, window, (_Or(second, pos, window), frames)
+            )
         case _LookAhead(ahead, keep):
             return _run(asGet(ahead), inp, pos, window, (_Back(pos, keep), frames))
         case _Isolate(n, isolated):
             end = pos + n if window[1] is None else min(pos + n, window[1])
-            return _run(asGet(isolated), inp, pos, (pos, end), (_EndIsolate(window), frames))
+            return _run(
+                asGet(isolated), inp, pos, (pos, end), (_EndIsolate(window), frames)
+            )
         case _Label(name, labelled):
             return _run(asGet(labelled), inp, pos, window, (_Named(name), frames))
         case _:
@@ -176,7 +192,9 @@ def _step(step: T.Any, inp: _Input, pos: int, window: T.Any, frames: T.Any) -> D
         case _ if inp.done or limited:
             return _give_up("not enough bytes", inp, pos, frames)
         case _:
-            return Partial(_resume$(step, _trimmed(inp, pos, frames), pos, window, frames))
+            return Partial(
+                _resume$(step, _trimmed(inp, pos, frames), pos, window, frames)
+            )
 
 
 def _trimmed(inp: _Input, pos: int, frames: T.Any) -> _Input =
@@ -195,7 +213,14 @@ def _goes_back(frames: T.Any) -> bool:
 
 
 case def _resume:
-    type(step: T.Any, inp: _Input, pos: int, window: T.Any, frames: T.Any, chunk: Maybe[bytes]) -> Decoder
+    type(
+        step: T.Any,
+        inp: _Input,
+        pos: int,
+        window: T.Any,
+        frames: T.Any,
+        chunk: Maybe[bytes],
+    ) -> Decoder
     case(step, inp, pos, window, frames, Just(more)) =
         _step(step, _Input(inp.buf + more, inp.base, False), pos, window, frames)
     case(step, inp, pos, window, frames, Nothing()) =
@@ -207,7 +232,9 @@ def _succeed(x: T.Any, inp: _Input, pos: int, window: T.Any, frames: T.Any) -> D
         case (_Back(start, keep), rest):
             return _succeed(x, inp, pos if keep(x) else start, window, rest)
         case (_EndIsolate(_), rest) if pos < window[1]:
-            return _give_up(_isolate_error(pos - window[0], window[1] - window[0]), inp, pos, rest)
+            return _give_up(
+                _isolate_error(pos - window[0], window[1] - window[0]), inp, pos, rest
+            )
         case (_EndIsolate(outside), rest):
             return _succeed(x, inp, pos, outside, rest)
         case (_Or(_, _, _) | _Named(_), rest):
@@ -301,7 +328,11 @@ def pushChunks(decoder: Decoder, chunks: bytes | bytes$[]) -> Decoder =
     pushChunks :: Decoder a -> LazyByteString -> Decoder a
     -- takes a ByteString or an iterable of chunks
     """
-    pushChunk(decoder, chunks) if chunks `isinstance` bytes else reduce(pushChunk, chunks, decoder)
+    (
+        pushChunk(decoder, chunks)
+        if chunks `isinstance` bytes
+        else reduce(pushChunk, chunks, decoder)
+    )
 
 
 case def pushEndOfInput:

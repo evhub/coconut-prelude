@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x534294b2
+# __coconut_hash__ = 0xc751668c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Uniform.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -136,75 +136,81 @@ class UniformDistribution(_coconut.typing.NamedTuple("UniformDistribution", [("u
 
 
     def __cumulative__(self, x: float) -> float:  #23 (line in Coconut source)
-        return 0.0 if x < self.uniformA else 1.0 if x > self.uniformB else (x - self.uniformA) / self._size()  #24 (line in Coconut source)
+        return (  #24 (line in Coconut source)
+            0.0  #25 (line in Coconut source)
+            if x < self.uniformA  #26 (line in Coconut source)
+            else 1.0  #27 (line in Coconut source)
+            if x > self.uniformB  #28 (line in Coconut source)
+            else (x - self.uniformA) / self._size())  #29 (line in Coconut source)
 
 
-    def __density__(self, x: float) -> float:  #26 (line in Coconut source)
-        return 1 / self._size() if self.uniformA <= x <= self.uniformB else 0.0  #26 (line in Coconut source)
+    def __density__(self, x: float) -> float:  #32 (line in Coconut source)
+        return (1 / self._size() if self.uniformA <= x <= self.uniformB else 0.0)  #33 (line in Coconut source)
 
 
-    def __quantile__(self, p: float) -> float:  #28 (line in Coconut source)
-        return self.uniformA + self._size() * p  #28 (line in Coconut source)
+    def __quantile__(self, p: float) -> float:  #36 (line in Coconut source)
+        return self.uniformA + self._size() * p  #36 (line in Coconut source)
 
 
-    def __complQuantile__(self, p: float) -> float:  #30 (line in Coconut source)
-        return self.uniformB - self._size() * p  #30 (line in Coconut source)
+    def __complQuantile__(self, p: float) -> float:  #38 (line in Coconut source)
+        return self.uniformB - self._size() * p  #38 (line in Coconut source)
 
 
-    def __mean__(self) -> float:  #32 (line in Coconut source)
-        return 0.5 * (self.uniformA + self.uniformB)  #32 (line in Coconut source)
+    def __mean__(self) -> float:  #40 (line in Coconut source)
+        return 0.5 * (self.uniformA + self.uniformB)  #40 (line in Coconut source)
 
 
-    def __variance__(self) -> float:  #34 (line in Coconut source)
-        return self._size()**2 / 12  #34 (line in Coconut source)
+    def __variance__(self) -> float:  #42 (line in Coconut source)
+        return self._size()**2 / 12  #42 (line in Coconut source)
 
 
-    @_coconut_tco  #36 (line in Coconut source)
-    def __entropy__(self) -> float:  #36 (line in Coconut source)
-        return _coconut_tail_call_of(_math.log)(self._size())  #36 (line in Coconut source)
+    @_coconut_tco  #44 (line in Coconut source)
+    def __entropy__(self) -> float:  #44 (line in Coconut source)
+        return _coconut_tail_call_of(_math.log)(self._size())  #44 (line in Coconut source)
 
 
-    @_coconut_tco  #38 (line in Coconut source)
-    def __genContVar__(self, gen: T.Any) -> T.Any:  #38 (line in Coconut source)
-        return _coconut_tail_call_of(uniformRM)((self.uniformA, self.uniformB), gen)  #38 (line in Coconut source)
+    @_coconut_tco  #46 (line in Coconut source)
+    def __genContVar__(self, gen: T.Any) -> T.Any:  #46 (line in Coconut source)
+        return _coconut_tail_call_of(uniformRM)(  #46 (line in Coconut source)
+            (self.uniformA, self.uniformB), gen)  #47 (line in Coconut source)
 
 
-    @_coconut_tco  #40 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(shown("uniformDistr", *self))(d)  #40 (line in Coconut source)
+    @_coconut_tco  #50 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #50 (line in Coconut source)
+        return _coconut_tail_call_of(shown("uniformDistr", *self))(d)  #50 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('uniformA', 'uniformB'))  #40 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('uniformA', 'uniformB'))  #50 (line in Coconut source)
 
-@_coconut_tco  #43 (line in Coconut source)
-def uniformDistr(a: float, b: float) -> UniformDistribution:  #43 (line in Coconut source)
+@_coconut_tco  #53 (line in Coconut source)
+def uniformDistr(a: float, b: float) -> UniformDistribution:  #53 (line in Coconut source)
     """
     uniformDistr :: Double -> Double -> UniformDistribution
-    """  #46 (line in Coconut source)
-    return _coconut_tail_call_of(required)("uniformDistr: wrong parameters", uniformDistrE(a, b))  #47 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return _coconut_tail_call_of(required)("uniformDistr: wrong parameters", uniformDistrE(a, b))  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(uniformDistr)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(uniformDistr)  #53 (line in Coconut source)
 
 
-@_coconut_tco  #50 (line in Coconut source)
-def uniformDistrE(a: float, b: float) -> Maybe[UniformDistribution]:  #50 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def uniformDistrE(a: float, b: float) -> Maybe[UniformDistribution]:  #60 (line in Coconut source)
     """
     uniformDistrE :: Double -> Double -> Maybe UniformDistribution
-    """  #53 (line in Coconut source)
-    if a != b:  #54 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(UniformDistribution(float(min(a, b)), float(max(a, b))))  #54 (line in Coconut source)
-    return nothing  #54 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    if a != b:  #64 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(UniformDistribution(float(min(a, b)), float(max(a, b))))  #64 (line in Coconut source)
+    return nothing  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(uniformDistrE)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(uniformDistrE)  #60 (line in Coconut source)
 
 
-readable_function(uniformDistr, 2)  #57 (line in Coconut source)
+readable_function(uniformDistr, 2)  #67 (line in Coconut source)
 
 
-__all__ = [  #60 (line in Coconut source)
-    "UniformDistribution",  #61 (line in Coconut source)
-    "uniformDistr",  #62 (line in Coconut source)
-    "uniformDistrE"]  #63 (line in Coconut source)
+__all__ = [  #70 (line in Coconut source)
+    "UniformDistribution",  #71 (line in Coconut source)
+    "uniformDistr",  #72 (line in Coconut source)
+    "uniformDistrE"]  #73 (line in Coconut source)

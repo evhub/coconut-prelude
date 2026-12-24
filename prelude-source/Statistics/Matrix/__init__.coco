@@ -26,7 +26,11 @@ def fromVector(r: int, c: int, xs: float[]) -> Matrix =
     fromVector :: Int -> Int -> Vector Double -> Matrix
     -- how many rows and columns there are, and all of it, row by row
     """
-    Matrix(r, c, tuple(float(x) for x in xs)) if r * c == len(xs) else error("fromVector: input size mismatch")
+    (
+        Matrix(r, c, tuple(float(x) for x in xs))
+        if r * c == len(xs)
+        else error("fromVector: input size mismatch")
+    )
 
 
 fromList = fromVector
@@ -143,7 +147,13 @@ def multiply(m1: Matrix, m2: Matrix) -> Matrix =
     multiply :: Matrix -> Matrix -> Matrix
     """
     (
-        Matrix(m1.rows, m2.cols, tuple(_dot(xs, ys) for xs, ys in cartesian_product(toRows(m1), toColumns(m2))))
+        Matrix(
+            m1.rows,
+            m2.cols,
+            tuple(
+                _dot(xs, ys) for xs, ys in cartesian_product(toRows(m1), toColumns(m2))
+            ),
+        )
         if m1.cols == m2.rows
         else error(f"multiply: matrices unconformable {(m1.cols, m2.rows)}")
     )

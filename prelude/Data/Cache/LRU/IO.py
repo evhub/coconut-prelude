@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb7e68f89
+# __coconut_hash__ = 0xd4e528ce
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Cache/LRU/IO.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -108,234 +108,240 @@ from prelude.Control.Concurrent.MVar import modifyMVar  #16 (line in Coconut sou
 from prelude.Control.Concurrent.MVar import modifyMVar_  #16 (line in Coconut source)
 from prelude.Control.Concurrent.MVar import newMVar  #16 (line in Coconut source)
 from prelude.Control.Concurrent.MVar import readMVar  #16 (line in Coconut source)
-from prelude.Data.Cache.LRU import LRU  #17 (line in Coconut source)
-import prelude.Data.Cache.LRU as LRU_  #18 (line in Coconut source)
+from prelude.Data.Cache.LRU import LRU  #23 (line in Coconut source)
+import prelude.Data.Cache.LRU as LRU_  #24 (line in Coconut source)
 
 
-_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #21 (line in Coconut source)
-_coconut_typevar_V_0 = _coconut.typing.TypeVar("_coconut_typevar_V_0", infer_variance=True)  #21 (line in Coconut source)
-if TYPE_CHECKING:  #21 (line in Coconut source)
-    class _coconut_data_fields_AtomicLRU(_coconut.typing.Tuple['MVar[LRU[_coconut_typevar_K_0, _coconut_typevar_V_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_K_0, _coconut_typevar_V_0]):  #21 (line in Coconut source)
-        __match_args__ = ('mvar',)  #21 (line in Coconut source)
-        def __new__(cls, mvar: 'MVar[LRU[_coconut_typevar_K_0, _coconut_typevar_V_0]]'):  #21 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #21 (line in Coconut source)
-        @_coconut.property  #21 (line in Coconut source)
-        def mvar(self) -> 'MVar[LRU[_coconut_typevar_K_0, _coconut_typevar_V_0]]':  #21 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #21 (line in Coconut source)
-else:  #21 (line in Coconut source)
-    class _coconut_data_fields_AtomicLRU(_coconut.typing.NamedTuple("AtomicLRU", [("mvar", 'MVar[LRU[_coconut_typevar_K_0, _coconut_typevar_V_0]]')]), _coconut.typing.Generic[_coconut_typevar_K_0, _coconut_typevar_V_0]):  #21 (line in Coconut source)
-        __slots__ = ()  #21 (line in Coconut source)
-class AtomicLRU(_coconut_data_fields_AtomicLRU[_coconut_typevar_K_0, _coconut_typevar_V_0], _coconut.typing.Generic[_coconut_typevar_K_0, _coconut_typevar_V_0]):  #21 (line in Coconut source)
+_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #27 (line in Coconut source)
+_coconut_typevar_V_0 = _coconut.typing.TypeVar("_coconut_typevar_V_0", infer_variance=True)  #27 (line in Coconut source)
+if TYPE_CHECKING:  #27 (line in Coconut source)
+    class _coconut_data_fields_AtomicLRU(_coconut.typing.Tuple['MVar[LRU[_coconut_typevar_K_0, _coconut_typevar_V_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_K_0, _coconut_typevar_V_0]):  #27 (line in Coconut source)
+        __match_args__ = ('mvar',)  #27 (line in Coconut source)
+        def __new__(cls, mvar: 'MVar[LRU[_coconut_typevar_K_0, _coconut_typevar_V_0]]'):  #27 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #27 (line in Coconut source)
+        @_coconut.property  #27 (line in Coconut source)
+        def mvar(self) -> 'MVar[LRU[_coconut_typevar_K_0, _coconut_typevar_V_0]]':  #27 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #27 (line in Coconut source)
+else:  #27 (line in Coconut source)
+    class _coconut_data_fields_AtomicLRU(_coconut.typing.NamedTuple("AtomicLRU", [("mvar", 'MVar[LRU[_coconut_typevar_K_0, _coconut_typevar_V_0]]')]), _coconut.typing.Generic[_coconut_typevar_K_0, _coconut_typevar_V_0]):  #27 (line in Coconut source)
+        __slots__ = ()  #27 (line in Coconut source)
+class AtomicLRU(_coconut_data_fields_AtomicLRU[_coconut_typevar_K_0, _coconut_typevar_V_0], _coconut.typing.Generic[_coconut_typevar_K_0, _coconut_typevar_V_0]):  #27 (line in Coconut source)
     """
     newtype AtomicLRU key val
-    """  #24 (line in Coconut source)
-    __slots__ = ()  #21 (line in Coconut source)
-    _coconut_is_data = True  #21 (line in Coconut source)
-    __match_args__ = ('mvar',)  #21 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
-    def __eq__(self, other):  #21 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
-    def __hash__(self):  #21 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
-    if not TYPE_CHECKING:  #21 (line in Coconut source)
-        mvar: MVar[LRU[_coconut_typevar_K_0, _coconut_typevar_V_0]]  #21 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #21 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (mvar,) = _coconut.data_field_getters(1)  #21 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
+    """  #30 (line in Coconut source)
+    __slots__ = ()  #27 (line in Coconut source)
+    _coconut_is_data = True  #27 (line in Coconut source)
+    __match_args__ = ('mvar',)  #27 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #27 (line in Coconut source)
+    def __eq__(self, other):  #27 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #27 (line in Coconut source)
+    def __hash__(self):  #27 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #27 (line in Coconut source)
+    if not TYPE_CHECKING:  #27 (line in Coconut source)
+        mvar: MVar[LRU[_coconut_typevar_K_0, _coconut_typevar_V_0]]  #27 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #27 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #27 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #27 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #27 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (mvar,) = _coconut.data_field_getters(1)  #27 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
 
-    def __repr__(self) -> str:  #25 (line in Coconut source)
-        return "<AtomicLRU>"  #25 (line in Coconut source)
+    def __repr__(self) -> str:  #31 (line in Coconut source)
+        return "<AtomicLRU>"  #31 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('mvar',))  #25 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('mvar',))  #31 (line in Coconut source)
 
-@_coconut_tco  #28 (line in Coconut source)
-def newAtomicLRU(maxSize: _coconut.typing.Optional[int]=None) -> IO[AtomicLRU[T.Any, T.Any]]:  #28 (line in Coconut source)
+@_coconut_tco  #34 (line in Coconut source)
+def newAtomicLRU(maxSize: _coconut.typing.Optional[int]=None) -> IO[AtomicLRU[T.Any, T.Any]]:  #34 (line in Coconut source)
     """
     newAtomicLRU :: Ord key => Maybe Integer -> IO (AtomicLRU key val)
-    """  #31 (line in Coconut source)
-    return _coconut_tail_call_of(fromList)(maxSize, [])  #32 (line in Coconut source)
+    """  #37 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(maxSize, [])  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newAtomicLRU)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newAtomicLRU)  #34 (line in Coconut source)
 
 
-_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #35 (line in Coconut source)
-_coconut_typevar_V_1 = _coconut.typing.TypeVar("_coconut_typevar_V_1", infer_variance=True)  #35 (line in Coconut source)
+_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #41 (line in Coconut source)
+_coconut_typevar_V_1 = _coconut.typing.TypeVar("_coconut_typevar_V_1", infer_variance=True)  #41 (line in Coconut source)
 
-@_coconut_tco  #35 (line in Coconut source)
-def fromList(maxSize: _coconut.typing.Optional[int], items: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_K_1, _coconut_typevar_V_1])]) -> IO[AtomicLRU[_coconut_typevar_K_1, _coconut_typevar_V_1]]:  #35 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def fromList(maxSize: _coconut.typing.Optional[int], items: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_K_1, _coconut_typevar_V_1])]) -> IO[AtomicLRU[_coconut_typevar_K_1, _coconut_typevar_V_1]]:  #41 (line in Coconut source)
     """
     fromList :: Ord key => Maybe Integer -> [(key, val)] -> IO (AtomicLRU key val)
-    """  #38 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(AtomicLRU, newMVar(LRU_.fromList(maxSize, items)))  #39 (line in Coconut source)
+    """  #44 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(AtomicLRU, newMVar(LRU_.fromList(maxSize, items)))  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #41 (line in Coconut source)
 
 
-_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #42 (line in Coconut source)
-_coconut_typevar_V_2 = _coconut.typing.TypeVar("_coconut_typevar_V_2", infer_variance=True)  #42 (line in Coconut source)
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #42 (line in Coconut source)
+_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #48 (line in Coconut source)
+_coconut_typevar_V_2 = _coconut.typing.TypeVar("_coconut_typevar_V_2", infer_variance=True)  #48 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #48 (line in Coconut source)
 
-@_coconut_tco  #42 (line in Coconut source)
-def _reading(func: _coconut.typing.Callable[[LRU[_coconut_typevar_K_2, _coconut_typevar_V_2]], _coconut_typevar_A_0], cache: AtomicLRU[_coconut_typevar_K_2, _coconut_typevar_V_2]) -> IO[_coconut_typevar_A_0]:  #42 (line in Coconut source)
-    return _coconut_tail_call_of(readMVar(cache.mvar).__fmap__)(func)  #43 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reading)  #42 (line in Coconut source)
+@_coconut_tco  #48 (line in Coconut source)
+def _reading(func: _coconut.typing.Callable[[LRU[_coconut_typevar_K_2, _coconut_typevar_V_2]], _coconut_typevar_A_0], cache: AtomicLRU[_coconut_typevar_K_2, _coconut_typevar_V_2]) -> IO[_coconut_typevar_A_0]:  #48 (line in Coconut source)
+    return _coconut_tail_call_of(readMVar(cache.mvar).__fmap__)(func)  #49 (line in Coconut source)
 
 
-_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #46 (line in Coconut source)
-_coconut_typevar_V_3 = _coconut.typing.TypeVar("_coconut_typevar_V_3", infer_variance=True)  #46 (line in Coconut source)
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #46 (line in Coconut source)
-
-@_coconut_tco  #46 (line in Coconut source)
-def _changing(func: _coconut.typing.Callable[[LRU[_coconut_typevar_K_3, _coconut_typevar_V_3]], (_coconut.typing.Tuple[LRU[_coconut_typevar_K_3, _coconut_typevar_V_3], _coconut_typevar_A_1])], cache: AtomicLRU[_coconut_typevar_K_3, _coconut_typevar_V_3]) -> IO[_coconut_typevar_A_1]:  #46 (line in Coconut source)
-    return _coconut_tail_call_of(modifyMVar)(cache.mvar, _coconut_base_compose(func, (pure, 0, False)))  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reading)  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_changing)  #46 (line in Coconut source)
+_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #52 (line in Coconut source)
+_coconut_typevar_V_3 = _coconut.typing.TypeVar("_coconut_typevar_V_3", infer_variance=True)  #52 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #52 (line in Coconut source)
+
+@_coconut_tco  #52 (line in Coconut source)
+def _changing(func: _coconut.typing.Callable[[LRU[_coconut_typevar_K_3, _coconut_typevar_V_3]], (_coconut.typing.Tuple[LRU[_coconut_typevar_K_3, _coconut_typevar_V_3], _coconut_typevar_A_1])], cache: AtomicLRU[_coconut_typevar_K_3, _coconut_typevar_V_3]) -> IO[_coconut_typevar_A_1]:  #52 (line in Coconut source)
+    return _coconut_tail_call_of(modifyMVar)(cache.mvar, _coconut_base_compose(func, (pure, 0, False)))  #53 (line in Coconut source)
 
 
-_coconut_typevar_K_4 = _coconut.typing.TypeVar("_coconut_typevar_K_4", infer_variance=True)  #50 (line in Coconut source)
-_coconut_typevar_V_4 = _coconut.typing.TypeVar("_coconut_typevar_V_4", infer_variance=True)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_changing)  #52 (line in Coconut source)
 
-@_coconut_tco  #50 (line in Coconut source)
-def toList(cache: AtomicLRU[_coconut_typevar_K_4, _coconut_typevar_V_4]) -> IO[T.List[(_coconut.typing.Tuple[_coconut_typevar_K_4, _coconut_typevar_V_4])]]:  #50 (line in Coconut source)
+
+_coconut_typevar_K_4 = _coconut.typing.TypeVar("_coconut_typevar_K_4", infer_variance=True)  #56 (line in Coconut source)
+_coconut_typevar_V_4 = _coconut.typing.TypeVar("_coconut_typevar_V_4", infer_variance=True)  #56 (line in Coconut source)
+
+@_coconut_tco  #56 (line in Coconut source)
+def toList(cache: AtomicLRU[_coconut_typevar_K_4, _coconut_typevar_V_4]) -> IO[T.List[(_coconut.typing.Tuple[_coconut_typevar_K_4, _coconut_typevar_V_4])]]:  #56 (line in Coconut source)
     """
     toList :: Ord key => AtomicLRU key val -> IO [(key, val)]
     -- from the most recently used to the least
-    """  #54 (line in Coconut source)
-    return _coconut_tail_call_of(_reading)(LRU_.toList, cache)  #55 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    return _coconut_tail_call_of(_reading)(LRU_.toList, cache)  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #56 (line in Coconut source)
 
 
-@_coconut_tco  #58 (line in Coconut source)
-def maxSize(cache: AtomicLRU[T.Any, T.Any]) -> IO[_coconut.typing.Optional[int]]:  #58 (line in Coconut source)
+@_coconut_tco  #64 (line in Coconut source)
+def maxSize(cache: AtomicLRU[T.Any, T.Any]) -> IO[_coconut.typing.Optional[int]]:  #64 (line in Coconut source)
     """
     maxSize :: AtomicLRU key val -> IO (Maybe Integer)
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(_reading)(LRU_.maxSize, cache)  #62 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    return _coconut_tail_call_of(_reading)(LRU_.maxSize, cache)  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxSize)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxSize)  #64 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def size(cache: AtomicLRU[T.Any, T.Any]) -> IO[int]:  #65 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def size(cache: AtomicLRU[T.Any, T.Any]) -> IO[int]:  #71 (line in Coconut source)
     """
     size :: AtomicLRU key val -> IO Int
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(_reading)(LRU_.size, cache)  #69 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    return _coconut_tail_call_of(_reading)(LRU_.size, cache)  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(size)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(size)  #71 (line in Coconut source)
 
 
-_coconut_typevar_K_5 = _coconut.typing.TypeVar("_coconut_typevar_K_5", infer_variance=True)  #72 (line in Coconut source)
-_coconut_typevar_V_5 = _coconut.typing.TypeVar("_coconut_typevar_V_5", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_K_5 = _coconut.typing.TypeVar("_coconut_typevar_K_5", infer_variance=True)  #78 (line in Coconut source)
+_coconut_typevar_V_5 = _coconut.typing.TypeVar("_coconut_typevar_V_5", infer_variance=True)  #78 (line in Coconut source)
 
-@_coconut_tco  #72 (line in Coconut source)
-def insert(key: _coconut_typevar_K_5, x: _coconut_typevar_V_5, cache: AtomicLRU[_coconut_typevar_K_5, _coconut_typevar_V_5]) -> IO[Unit]:  #72 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def insert(key: _coconut_typevar_K_5, x: _coconut_typevar_V_5, cache: AtomicLRU[_coconut_typevar_K_5, _coconut_typevar_V_5]) -> IO[Unit]:  #78 (line in Coconut source)
     """
     insert :: Ord key => key -> val -> AtomicLRU key val -> IO ()
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(modifyAtomicLRU)(_coconut_partial(LRU_.insert, key, x), cache)  #76 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return _coconut_tail_call_of(modifyAtomicLRU)(_coconut_partial(LRU_.insert, key, x), cache)  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #78 (line in Coconut source)
 
 
-_coconut_typevar_K_6 = _coconut.typing.TypeVar("_coconut_typevar_K_6", infer_variance=True)  #79 (line in Coconut source)
-_coconut_typevar_V_6 = _coconut.typing.TypeVar("_coconut_typevar_V_6", infer_variance=True)  #79 (line in Coconut source)
+_coconut_typevar_K_6 = _coconut.typing.TypeVar("_coconut_typevar_K_6", infer_variance=True)  #85 (line in Coconut source)
+_coconut_typevar_V_6 = _coconut.typing.TypeVar("_coconut_typevar_V_6", infer_variance=True)  #85 (line in Coconut source)
 
-@_coconut_tco  #79 (line in Coconut source)
-def lookup(key: _coconut_typevar_K_6, cache: AtomicLRU[_coconut_typevar_K_6, _coconut_typevar_V_6]) -> IO[Maybe[_coconut_typevar_V_6]]:  #79 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def lookup(key: _coconut_typevar_K_6, cache: AtomicLRU[_coconut_typevar_K_6, _coconut_typevar_V_6]) -> IO[Maybe[_coconut_typevar_V_6]]:  #85 (line in Coconut source)
     """
     lookup :: Ord key => key -> AtomicLRU key val -> IO (Maybe val)
-    """  #82 (line in Coconut source)
-    return _coconut_tail_call_of(_changing)(_coconut_partial(LRU_.lookup, key), cache)  #83 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    return _coconut_tail_call_of(_changing)(_coconut_partial(LRU_.lookup, key), cache)  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup)  #85 (line in Coconut source)
 
 
-_coconut_typevar_K_7 = _coconut.typing.TypeVar("_coconut_typevar_K_7", infer_variance=True)  #86 (line in Coconut source)
-_coconut_typevar_V_7 = _coconut.typing.TypeVar("_coconut_typevar_V_7", infer_variance=True)  #86 (line in Coconut source)
+_coconut_typevar_K_7 = _coconut.typing.TypeVar("_coconut_typevar_K_7", infer_variance=True)  #92 (line in Coconut source)
+_coconut_typevar_V_7 = _coconut.typing.TypeVar("_coconut_typevar_V_7", infer_variance=True)  #92 (line in Coconut source)
 
-@_coconut_tco  #86 (line in Coconut source)
-def delete(key: _coconut_typevar_K_7, cache: AtomicLRU[_coconut_typevar_K_7, _coconut_typevar_V_7]) -> IO[Maybe[_coconut_typevar_V_7]]:  #86 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
+def delete(key: _coconut_typevar_K_7, cache: AtomicLRU[_coconut_typevar_K_7, _coconut_typevar_V_7]) -> IO[Maybe[_coconut_typevar_V_7]]:  #92 (line in Coconut source)
     """
     delete :: Ord key => key -> AtomicLRU key val -> IO (Maybe val)
-    """  #89 (line in Coconut source)
-    return _coconut_tail_call_of(_changing)(_coconut_partial(LRU_.delete, key), cache)  #90 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return _coconut_tail_call_of(_changing)(_coconut_partial(LRU_.delete, key), cache)  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #92 (line in Coconut source)
 
 
-_coconut_typevar_K_8 = _coconut.typing.TypeVar("_coconut_typevar_K_8", infer_variance=True)  #93 (line in Coconut source)
-_coconut_typevar_V_8 = _coconut.typing.TypeVar("_coconut_typevar_V_8", infer_variance=True)  #93 (line in Coconut source)
+_coconut_typevar_K_8 = _coconut.typing.TypeVar("_coconut_typevar_K_8", infer_variance=True)  #99 (line in Coconut source)
+_coconut_typevar_V_8 = _coconut.typing.TypeVar("_coconut_typevar_V_8", infer_variance=True)  #99 (line in Coconut source)
 
-@_coconut_tco  #93 (line in Coconut source)
-def pop(cache: AtomicLRU[_coconut_typevar_K_8, _coconut_typevar_V_8]) -> IO[Maybe[(_coconut.typing.Tuple[_coconut_typevar_K_8, _coconut_typevar_V_8])]]:  #93 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
+def pop(cache: AtomicLRU[_coconut_typevar_K_8, _coconut_typevar_V_8]) -> IO[Maybe[(_coconut.typing.Tuple[_coconut_typevar_K_8, _coconut_typevar_V_8])]]:  #99 (line in Coconut source)
     """
     pop :: Ord key => AtomicLRU key val -> IO (Maybe (key, val))
-    """  #96 (line in Coconut source)
-    return _coconut_tail_call_of(_changing)(LRU_.pop, cache)  #97 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return _coconut_tail_call_of(_changing)(LRU_.pop, cache)  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pop)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pop)  #99 (line in Coconut source)
 
 
-_coconut_typevar_K_9 = _coconut.typing.TypeVar("_coconut_typevar_K_9", infer_variance=True)  #100 (line in Coconut source)
-_coconut_typevar_V_9 = _coconut.typing.TypeVar("_coconut_typevar_V_9", infer_variance=True)  #100 (line in Coconut source)
+_coconut_typevar_K_9 = _coconut.typing.TypeVar("_coconut_typevar_K_9", infer_variance=True)  #106 (line in Coconut source)
+_coconut_typevar_V_9 = _coconut.typing.TypeVar("_coconut_typevar_V_9", infer_variance=True)  #106 (line in Coconut source)
 
-@_coconut_tco  #100 (line in Coconut source)
-def modifyAtomicLRU(func: _coconut.typing.Callable[[LRU[_coconut_typevar_K_9, _coconut_typevar_V_9]], LRU[_coconut_typevar_K_9, _coconut_typevar_V_9]], cache: AtomicLRU[_coconut_typevar_K_9, _coconut_typevar_V_9]) -> IO[Unit]:  #100 (line in Coconut source)
+@_coconut_tco  #106 (line in Coconut source)
+def modifyAtomicLRU(  #106 (line in Coconut source)
+    func: _coconut.typing.Callable[[LRU[_coconut_typevar_K_9, _coconut_typevar_V_9]], LRU[_coconut_typevar_K_9, _coconut_typevar_V_9]],  #107 (line in Coconut source)
+    cache: AtomicLRU[_coconut_typevar_K_9, _coconut_typevar_V_9]  #108 (line in Coconut source)
+    ) -> IO[Unit]:  #109 (line in Coconut source)
     """
     modifyAtomicLRU :: (LRU key val -> LRU key val) -> AtomicLRU key val -> IO ()
-    """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(modifyAtomicLRU_)(_coconut_base_compose(func, (pure, 0, False)), cache)  #104 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return _coconut_tail_call_of(modifyAtomicLRU_)(_coconut_base_compose(func, (pure, 0, False)), cache)  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyAtomicLRU)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyAtomicLRU)  #106 (line in Coconut source)
 
 
-_coconut_typevar_K_10 = _coconut.typing.TypeVar("_coconut_typevar_K_10", infer_variance=True)  #107 (line in Coconut source)
-_coconut_typevar_V_10 = _coconut.typing.TypeVar("_coconut_typevar_V_10", infer_variance=True)  #107 (line in Coconut source)
+_coconut_typevar_K_10 = _coconut.typing.TypeVar("_coconut_typevar_K_10", infer_variance=True)  #116 (line in Coconut source)
+_coconut_typevar_V_10 = _coconut.typing.TypeVar("_coconut_typevar_V_10", infer_variance=True)  #116 (line in Coconut source)
 
-@_coconut_tco  #107 (line in Coconut source)
-def modifyAtomicLRU_(func: _coconut.typing.Callable[[LRU[_coconut_typevar_K_10, _coconut_typevar_V_10]], IO[LRU[_coconut_typevar_K_10, _coconut_typevar_V_10]]], cache: AtomicLRU[_coconut_typevar_K_10, _coconut_typevar_V_10]) -> IO[Unit]:  #107 (line in Coconut source)
+@_coconut_tco  #116 (line in Coconut source)
+def modifyAtomicLRU_(  #116 (line in Coconut source)
+    func: _coconut.typing.Callable[[LRU[_coconut_typevar_K_10, _coconut_typevar_V_10]], IO[LRU[_coconut_typevar_K_10, _coconut_typevar_V_10]]],  #117 (line in Coconut source)
+    cache: AtomicLRU[_coconut_typevar_K_10, _coconut_typevar_V_10]  #118 (line in Coconut source)
+    ) -> IO[Unit]:  #119 (line in Coconut source)
     """
     modifyAtomicLRU' :: (LRU key val -> IO (LRU key val)) -> AtomicLRU key val -> IO ()
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(modifyMVar_)(cache.mvar, func)  #111 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return _coconut_tail_call_of(modifyMVar_)(cache.mvar, func)  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyAtomicLRU_)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyAtomicLRU_)  #116 (line in Coconut source)
 
 
-__all__ = [  #114 (line in Coconut source)
-    "AtomicLRU",  #115 (line in Coconut source)
-    "newAtomicLRU",  #116 (line in Coconut source)
-    "fromList",  #117 (line in Coconut source)
-    "toList",  #118 (line in Coconut source)
-    "maxSize",  #119 (line in Coconut source)
-    "size",  #120 (line in Coconut source)
-    "insert",  #121 (line in Coconut source)
-    "lookup",  #122 (line in Coconut source)
-    "delete",  #123 (line in Coconut source)
-    "pop",  #124 (line in Coconut source)
-    "modifyAtomicLRU",  #125 (line in Coconut source)
-    "modifyAtomicLRU_"]  #126 (line in Coconut source)
+__all__ = [  #126 (line in Coconut source)
+    "AtomicLRU",  #127 (line in Coconut source)
+    "newAtomicLRU",  #128 (line in Coconut source)
+    "fromList",  #129 (line in Coconut source)
+    "toList",  #130 (line in Coconut source)
+    "maxSize",  #131 (line in Coconut source)
+    "size",  #132 (line in Coconut source)
+    "insert",  #133 (line in Coconut source)
+    "lookup",  #134 (line in Coconut source)
+    "delete",  #135 (line in Coconut source)
+    "pop",  #136 (line in Coconut source)
+    "modifyAtomicLRU",  #137 (line in Coconut source)
+    "modifyAtomicLRU_"]  #138 (line in Coconut source)

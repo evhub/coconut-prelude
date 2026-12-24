@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf4ef7a73
+# __coconut_hash__ = 0xd4a87887
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Criterion/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -126,79 +126,80 @@ from prelude.Criterion.Types import whnfIO  # NOQA (re-exported)  #16 (line in C
 async def _run(bm: Benchmarkable) -> Criterion[Report]:  #23 (line in Coconut source)
     await note("benchmarking...\n")  #24 (line in Coconut source)
     found = await runAndAnalyseOne(0, "function", bm)  #25 (line in Coconut source)
-    return maybe(liftIO(ioError(userError("the benchmark couldn't be analysed"))), pure, found)  #26 (line in Coconut source)
+    return maybe(  #26 (line in Coconut source)
+        liftIO(ioError(userError("the benchmark couldn't be analysed"))), pure, found)  #27 (line in Coconut source)
 
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #22 (line in Coconut source)
 
 
-@_coconut_tco  #29 (line in Coconut source)
-def benchmarkWith_(config: Config, bm: Benchmarkable) -> IO[Report]:  #29 (line in Coconut source)
+@_coconut_tco  #31 (line in Coconut source)
+def benchmarkWith_(config: Config, bm: Benchmarkable) -> IO[Report]:  #31 (line in Coconut source)
     """
     benchmarkWith' :: Config -> Benchmarkable -> IO Report
-    """  #32 (line in Coconut source)
-    return _coconut_tail_call_of(withConfig)(config, _run(bm))  #33 (line in Coconut source)
+    """  #34 (line in Coconut source)
+    return _coconut_tail_call_of(withConfig)(config, _run(bm))  #35 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(benchmarkWith_)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(benchmarkWith_)  #31 (line in Coconut source)
 
 
-@_coconut_tco  #36 (line in Coconut source)
-def benchmark_(bm: Benchmarkable) -> IO[Report]:  #36 (line in Coconut source)
+@_coconut_tco  #38 (line in Coconut source)
+def benchmark_(bm: Benchmarkable) -> IO[Report]:  #38 (line in Coconut source)
     """
     benchmark' :: Benchmarkable -> IO Report
     -- prints what it finds, and returns it
-    """  #40 (line in Coconut source)
-    return _coconut_tail_call_of(benchmarkWith_)(defaultConfig, bm)  #41 (line in Coconut source)
+    """  #42 (line in Coconut source)
+    return _coconut_tail_call_of(benchmarkWith_)(defaultConfig, bm)  #43 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(benchmark_)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(benchmark_)  #38 (line in Coconut source)
 
 
-@_coconut_tco  #44 (line in Coconut source)
-def benchmarkWith(config: Config, bm: Benchmarkable) -> IO[Unit]:  #44 (line in Coconut source)
+@_coconut_tco  #46 (line in Coconut source)
+def benchmarkWith(config: Config, bm: Benchmarkable) -> IO[Unit]:  #46 (line in Coconut source)
     """
     benchmarkWith :: Config -> Benchmarkable -> IO ()
-    """  #47 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(const(()), benchmarkWith_(config, bm))  #48 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(const(()), benchmarkWith_(config, bm))  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(benchmarkWith)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(benchmarkWith)  #46 (line in Coconut source)
 
 
-@_coconut_tco  #51 (line in Coconut source)
-def benchmark(bm: Benchmarkable) -> IO[Unit]:  #51 (line in Coconut source)
+@_coconut_tco  #53 (line in Coconut source)
+def benchmark(bm: Benchmarkable) -> IO[Unit]:  #53 (line in Coconut source)
     """
     benchmark :: Benchmarkable -> IO ()
-    """  #54 (line in Coconut source)
-    return _coconut_tail_call_of(benchmarkWith)(defaultConfig, bm)  #55 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return _coconut_tail_call_of(benchmarkWith)(defaultConfig, bm)  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(benchmark)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(benchmark)  #53 (line in Coconut source)
 
 
-__all__ = [  #58 (line in Coconut source)
-    "Benchmark",  #59 (line in Coconut source)
-    "Benchmarkable",  #60 (line in Coconut source)
-    "Config",  #61 (line in Coconut source)
-    "Report",  #62 (line in Coconut source)
-    "bench",  #63 (line in Coconut source)
-    "bgroup",  #64 (line in Coconut source)
-    "env",  #65 (line in Coconut source)
-    "envWithCleanup",  #66 (line in Coconut source)
-    "nf",  #67 (line in Coconut source)
-    "nfAppIO",  #68 (line in Coconut source)
-    "nfIO",  #69 (line in Coconut source)
-    "perBatchEnv",  #70 (line in Coconut source)
-    "perBatchEnvWithCleanup",  #71 (line in Coconut source)
-    "perRunEnv",  #72 (line in Coconut source)
-    "perRunEnvWithCleanup",  #73 (line in Coconut source)
-    "toBenchmarkable",  #74 (line in Coconut source)
-    "whnf",  #75 (line in Coconut source)
-    "whnfAppIO",  #76 (line in Coconut source)
-    "whnfIO",  #77 (line in Coconut source)
-    "benchmarkWith_",  #78 (line in Coconut source)
-    "benchmark_",  #79 (line in Coconut source)
-    "benchmarkWith",  #80 (line in Coconut source)
-    "benchmark"]  #81 (line in Coconut source)
+__all__ = [  #60 (line in Coconut source)
+    "Benchmark",  #61 (line in Coconut source)
+    "Benchmarkable",  #62 (line in Coconut source)
+    "Config",  #63 (line in Coconut source)
+    "Report",  #64 (line in Coconut source)
+    "bench",  #65 (line in Coconut source)
+    "bgroup",  #66 (line in Coconut source)
+    "env",  #67 (line in Coconut source)
+    "envWithCleanup",  #68 (line in Coconut source)
+    "nf",  #69 (line in Coconut source)
+    "nfAppIO",  #70 (line in Coconut source)
+    "nfIO",  #71 (line in Coconut source)
+    "perBatchEnv",  #72 (line in Coconut source)
+    "perBatchEnvWithCleanup",  #73 (line in Coconut source)
+    "perRunEnv",  #74 (line in Coconut source)
+    "perRunEnvWithCleanup",  #75 (line in Coconut source)
+    "toBenchmarkable",  #76 (line in Coconut source)
+    "whnf",  #77 (line in Coconut source)
+    "whnfAppIO",  #78 (line in Coconut source)
+    "whnfIO",  #79 (line in Coconut source)
+    "benchmarkWith_",  #80 (line in Coconut source)
+    "benchmark_",  #81 (line in Coconut source)
+    "benchmarkWith",  #82 (line in Coconut source)
+    "benchmark"]  #83 (line in Coconut source)

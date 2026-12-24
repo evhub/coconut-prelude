@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xadcb37fd
+# __coconut_hash__ = 0x4b8ac8e6
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Diagrams/Align.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -143,7 +143,8 @@ if TYPE_CHECKING:  #36 (line in Coconut source)
         if callable(x):  # type: ignore  #42 (line in Coconut source)
             func = x  # type: ignore  #42 (line in Coconut source)
             return T.cast(T.Any, lambda y: alignBy_(boundary, v, d, func(y)))  # type: ignore  #42 (line in Coconut source)
-        return moveOriginTo(lerp((d + 1) / 2, boundary(-v, x), boundary(v, x)), x)  #43 (line in Coconut source)
+        return moveOriginTo(  #43 (line in Coconut source)
+            lerp((d + 1) / 2, boundary(-v, x), boundary(v, x)), x)  #44 (line in Coconut source)
 
 
 else:  #36 (line in Coconut source)
@@ -203,7 +204,8 @@ else:  #36 (line in Coconut source)
                 d = _coconut_match_set_name_d  #43 (line in Coconut source)
                 x = _coconut_match_set_name_x  #43 (line in Coconut source)
 
-                return _coconut_tail_call_of(moveOriginTo)(lerp((d + 1) / 2, boundary(-v, x), boundary(v, x)), x)  #43 (line in Coconut source)
+                return _coconut_tail_call_of(moveOriginTo)(  #43 (line in Coconut source)
+                    lerp((d + 1) / 2, boundary(-v, x), boundary(v, x)), x)  #44 (line in Coconut source)
 
 
 
@@ -213,123 +215,123 @@ else:  #36 (line in Coconut source)
 
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #46 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #48 (line in Coconut source)
 
-@_coconut_tco  #46 (line in Coconut source)
-def alignBy(v: Vector, d: float, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #46 (line in Coconut source)
+@_coconut_tco  #48 (line in Coconut source)
+def alignBy(v: Vector, d: float, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #48 (line in Coconut source)
     """
     alignBy :: (HasOrigin a, Alignable a) => v n -> n -> a -> a
     -- with the origin at the edge in the direction of v if d is 1, at the
     --  opposite one if it's -1, and between them for a number between those
-    """  #51 (line in Coconut source)
-    return _coconut_tail_call_of(alignBy_)(traceBoundary if (isinstance)(x, Trace) else envelopeBoundary, v, d, x)  #52 (line in Coconut source)
+    """  #53 (line in Coconut source)
+    return _coconut_tail_call_of(alignBy_)(traceBoundary if (isinstance)(x, Trace) else envelopeBoundary, v, d, x)  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(alignBy)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(alignBy)  #48 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #55 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #57 (line in Coconut source)
 
-@_coconut_tco  #55 (line in Coconut source)
-def align(v: Vector, x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #55 (line in Coconut source)
+@_coconut_tco  #57 (line in Coconut source)
+def align(v: Vector, x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #57 (line in Coconut source)
     """
     align :: (HasOrigin a, Alignable a) => v n -> a -> a
-    """  #58 (line in Coconut source)
-    return _coconut_tail_call_of(alignBy)(v, 1, x)  #59 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    return _coconut_tail_call_of(alignBy)(v, 1, x)  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(align)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(align)  #57 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #62 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #64 (line in Coconut source)
 
-@_coconut_tco  #62 (line in Coconut source)
-def snugBy(v: Vector, d: float, x: _coconut_typevar_A_3) -> _coconut_typevar_A_3:  #62 (line in Coconut source)
+@_coconut_tco  #64 (line in Coconut source)
+def snugBy(v: Vector, d: float, x: _coconut_typevar_A_3) -> _coconut_typevar_A_3:  #64 (line in Coconut source)
     """
     snugBy :: (HasOrigin a, Alignable a, Traced a) => v n -> n -> a -> a
-    """  #65 (line in Coconut source)
-    return _coconut_tail_call_of(alignBy_)(traceBoundary, v, d, x)  #66 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    return _coconut_tail_call_of(alignBy_)(traceBoundary, v, d, x)  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(snugBy)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(snugBy)  #64 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #69 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #71 (line in Coconut source)
 
-@_coconut_tco  #69 (line in Coconut source)
-def snug(v: Vector, x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #69 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def snug(v: Vector, x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #71 (line in Coconut source)
     """
     snug :: (HasOrigin a, Alignable a, Traced a) => v n -> a -> a
-    """  #72 (line in Coconut source)
-    return _coconut_tail_call_of(snugBy)(v, 1, x)  #73 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    return _coconut_tail_call_of(snugBy)(v, 1, x)  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(snug)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(snug)  #71 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #76 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #78 (line in Coconut source)
 
-@_coconut_tco  #76 (line in Coconut source)
-def centerV(v: Vector, x: _coconut_typevar_A_5) -> _coconut_typevar_A_5:  #76 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def centerV(v: Vector, x: _coconut_typevar_A_5) -> _coconut_typevar_A_5:  #78 (line in Coconut source)
     """
     centerV :: (HasOrigin a, Alignable a) => v n -> a -> a
-    """  #79 (line in Coconut source)
-    return _coconut_tail_call_of(alignBy)(v, 0, x)  #80 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return _coconut_tail_call_of(alignBy)(v, 0, x)  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(centerV)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(centerV)  #78 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #83 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #85 (line in Coconut source)
 
-@_coconut_tco  #83 (line in Coconut source)
-def center(x: _coconut_typevar_A_6) -> _coconut_typevar_A_6:  #83 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def center(x: _coconut_typevar_A_6) -> _coconut_typevar_A_6:  #85 (line in Coconut source)
     """
     center :: (HasOrigin a, Alignable a) => a -> a
-    """  #86 (line in Coconut source)
-    return _coconut_tail_call_of((centerV))(unitX,  #87 (line in Coconut source)
-        (centerV)(unitY, x))  #89 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    return _coconut_tail_call_of((centerV))(unitX,  #89 (line in Coconut source)
+        (centerV)(unitY, x))  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(center)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(center)  #85 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #94 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #96 (line in Coconut source)
 
-@_coconut_tco  #94 (line in Coconut source)
-def snugCenterV(v: Vector, x: _coconut_typevar_A_7) -> _coconut_typevar_A_7:  #94 (line in Coconut source)
+@_coconut_tco  #96 (line in Coconut source)
+def snugCenterV(v: Vector, x: _coconut_typevar_A_7) -> _coconut_typevar_A_7:  #96 (line in Coconut source)
     """
     snugCenterV :: (HasOrigin a, Alignable a, Traced a) => v n -> a -> a
-    """  #97 (line in Coconut source)
-    return _coconut_tail_call_of(snugBy)(v, 0, x)  #98 (line in Coconut source)
+    """  #99 (line in Coconut source)
+    return _coconut_tail_call_of(snugBy)(v, 0, x)  #100 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(snugCenterV)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(snugCenterV)  #96 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #101 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #103 (line in Coconut source)
 
-@_coconut_tco  #101 (line in Coconut source)
-def snugCenter(x: _coconut_typevar_A_8) -> _coconut_typevar_A_8:  #101 (line in Coconut source)
+@_coconut_tco  #103 (line in Coconut source)
+def snugCenter(x: _coconut_typevar_A_8) -> _coconut_typevar_A_8:  #103 (line in Coconut source)
     """
     snugCenter :: (HasOrigin a, Alignable a, Traced a) => a -> a
-    """  #104 (line in Coconut source)
-    return _coconut_tail_call_of((snugCenterV))(unitX,  #105 (line in Coconut source)
-        (snugCenterV)(unitY, x))  #107 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    return _coconut_tail_call_of((snugCenterV))(unitX,  #107 (line in Coconut source)
+        (snugCenterV)(unitY, x))  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(snugCenter)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(snugCenter)  #103 (line in Coconut source)
 
 
-__all__ = [  #112 (line in Coconut source)
-    "envelopeBoundary",  #113 (line in Coconut source)
-    "traceBoundary",  #114 (line in Coconut source)
-    "alignBy_",  #115 (line in Coconut source)
-    "alignBy",  #116 (line in Coconut source)
-    "align",  #117 (line in Coconut source)
-    "snugBy",  #118 (line in Coconut source)
-    "snug",  #119 (line in Coconut source)
-    "centerV",  #120 (line in Coconut source)
-    "center",  #121 (line in Coconut source)
-    "snugCenterV",  #122 (line in Coconut source)
-    "snugCenter"]  #123 (line in Coconut source)
+__all__ = [  #114 (line in Coconut source)
+    "envelopeBoundary",  #115 (line in Coconut source)
+    "traceBoundary",  #116 (line in Coconut source)
+    "alignBy_",  #117 (line in Coconut source)
+    "alignBy",  #118 (line in Coconut source)
+    "align",  #119 (line in Coconut source)
+    "snugBy",  #120 (line in Coconut source)
+    "snug",  #121 (line in Coconut source)
+    "centerV",  #122 (line in Coconut source)
+    "center",  #123 (line in Coconut source)
+    "snugCenterV",  #124 (line in Coconut source)
+    "snugCenter"]  #125 (line in Coconut source)

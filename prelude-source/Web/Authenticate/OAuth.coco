@@ -56,7 +56,12 @@ from prelude.Network.HTTP.Client import (
 from prelude.Network.HTTP.Client.Types import RequestBodyBS, _simplify
 from prelude.Network.HTTP.Types.Header import Header, hAuthorization, hContentType
 from prelude.Network.HTTP.Types.Status import status200
-from prelude.Network.HTTP.Types.URI import SimpleQuery, parseSimpleQuery, renderSimpleQuery, urlEncode
+from prelude.Network.HTTP.Types.URI import (
+    SimpleQuery,
+    parseSimpleQuery,
+    renderSimpleQuery,
+    urlEncode,
+)
 
 
 # Applications:
@@ -117,7 +122,9 @@ class OAuthException(Exception):
     newtype OAuthException = OAuthException String
     """
 
-    def __eq__(self, other: object) -> bool = other `isinstance` OAuthException and self.args == other.args
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` OAuthException and self.args == other.args
+    )
 
     def __hash__(self) -> int = hash(self.args)
 
@@ -173,7 +180,9 @@ def injectVerifier(verifier: bytes, cred: Credential) -> Credential =
     insert(b"oauth_verifier", verifier, cred)
 
 
-def _get(name: bytes, cred: Credential) -> bytes = dict(cred.unCredential[::-1]).get(name, b"")
+def _get(name: bytes, cred: Credential) -> bytes = dict(cred.unCredential[::-1]).get(
+    name, b""
+)
 
 
 # Signing:
@@ -188,7 +197,8 @@ def paramEncode(s: bytes) -> bytes =
 
 
 def _is_form(headers: Header[]) -> bool = any(
-    name == hContentType and value == b"application/x-www-form-urlencoded" for name, value in headers
+    name == hContentType and value == b"application/x-www-form-urlencoded"
+    for name, value in headers
 )
 
 
@@ -206,7 +216,9 @@ async def _load_body(req: Request) -> IO[bytes]:
 _SECRET = frozenset({b"realm", b"oauth_token_secret"})
 
 
-def _public(params: SimpleQuery) -> SimpleQuery = [(name, value) for name, value in params if name not in _SECRET]
+def _public(params: SimpleQuery) -> SimpleQuery = [
+    (name, value) for name, value in params if name not in _SECRET
+]
 
 
 def _base_string(cred: Credential, req: Request, body: bytes) -> bytes =
@@ -216,8 +228,12 @@ def _base_string(cred: Credential, req: Request, body: bytes) -> bytes =
         port = b"" if req.port == usual_port else b":%d" % req.port
         url = b"%b://%b%b%b" % (scheme, req.host.lower(), port, req.path)
         form = parseSimpleQuery(body) if _is_form(req.requestHeaders) else []
-        everything = [*parseSimpleQuery(req.queryString), *form, *_public(cred.unCredential)]
-        params = sorted((paramEncode(name), paramEncode(value)) for name, value in everything)
+        everything = [
+            *parseSimpleQuery(req.queryString), *form, *_public(cred.unCredential)
+        ]
+        params = sorted(
+            (paramEncode(name), paramEncode(value)) for name, value in everything
+        )
 
 
 case def _algorithm:
@@ -237,7 +253,11 @@ def genSign(app: OAuth, cred: Credential, req: Request) -> IO[bytes] =
     IO.__pure__(key) if hashed is None else _load_body(req) |> fmap$(
         body => convertToBase(Base64(), hmac(hashed, key, _base_string(cred, req, body)))
     ) where:
-        key = b"&".join(map(paramEncode, (app.oauthConsumerSecret, _get(b"oauth_token_secret", cred))))
+        key = b"&".join(
+            map(
+                paramEncode, (app.oauthConsumerSecret, _get(b"oauth_token_secret", cred))
+            )
+        )
         _name, hashed = _algorithm(app.oauthSignatureMethod)
 
 
@@ -259,7 +279,10 @@ type _AddAuth = (bytes, Credential, Request) -> Request
 
 def _add_auth_header(prefix: bytes, cred: Credential, req: Request) -> Request = _replace_header(
     hAuthorization,
-    prefix + b",".join(b'%b="%b"' % (paramEncode(k), paramEncode(v)) for k, v in _public(cred.unCredential)),
+    prefix + b",".join(
+        b'%b="%b"' % (paramEncode(k), paramEncode(v))
+        for k, v in _public(cred.unCredential)
+    ),
     req,
 )
 
@@ -274,12 +297,20 @@ def addAuthBody(_: T.Any, cred: Credential, req: Request) -> Request =
 
 
 @do
-async def _sign(app: OAuth, cred: Credential, with_hash: bool, add_auth: _AddAuth, req: Request) -> IO[Request]:
+async def _sign(
+    app: OAuth,
+    cred: Credential,
+    with_hash: bool,
+    add_auth: _AddAuth,
+    req: Request,
+) -> IO[Request]:
     nonce = await getRandomBytes(16)
     seconds = await getPOSIXTime
     # (https://oauth.googlecode.com/svn/spec/ext/body_hash/1.0/oauth-bodyhash.html, for bodies that aren't forms)
     hashes: SimpleQuery = (
-        [(b"oauth_body_hash", await _body_hash(req))] if with_hash and not _is_form(req.requestHeaders) else []
+        [(b"oauth_body_hash", await _body_hash(req))]
+        if with_hash and not _is_form(req.requestHeaders)
+        else []
     )
     token = inserts([
         *hashes,
@@ -288,7 +319,9 @@ async def _sign(app: OAuth, cred: Credential, with_hash: bool, add_auth: _AddAut
     ], _with_app(app, cred))
     signature = await genSign(app, token, req)
     prefix = maybe(b"OAuth ", realm => b'OAuth realm="%b",' % realm, app.oauthRealm)
-    return IO.__pure__(add_auth(prefix, insert(b"oauth_signature", signature, token), req))
+    return IO.__pure__(
+        add_auth(prefix, insert(b"oauth_signature", signature, token), req)
+    )
 
 
 def signOAuth(app: OAuth, cred: Credential, req: Request) -> IO[Request] =
@@ -306,8 +339,19 @@ def signOAuth(app: OAuth, cred: Credential, req: Request) -> IO[Request] =
 def _parse_auth(header: bytes) -> SimpleQuery =
     """The parameters of a header, decoded."""
     [
-        (name.strip(), parseSimpleQuery(b"x=" + value.strip().strip(b'"').replace(b"+", b"%2B"))[0][1])
-        for name, _eq, value in (part.partition(b"=") for part in header[len(b"OAuth ") :].split(b",") if part.strip())
+        (
+            name.strip(),
+            parseSimpleQuery(b"x=" + value.strip().strip(b'"').replace(b"+", b"%2B"))[0][
+                1
+            ],
+        )
+        for name,
+        _eq,
+        value in (
+            part.partition(b"=")
+            for part in header[len(b"OAuth ") :].split(b",")
+            if part.strip()
+        )
     ]
 
 
@@ -315,7 +359,11 @@ def _checked(ok: bool, what: str) -> ExceptT[OAuthException, IO, Unit] =
     ExceptT(IO.__pure__(Right(()) if ok else Left(OAuthException(what))))
 
 
-def checkOAuth(app: OAuth, cred: Credential, req: Request) -> ExceptT[OAuthException, IO, Request] =
+def checkOAuth(
+    app: OAuth,
+    cred: Credential,
+    req: Request,
+) -> ExceptT[OAuthException, IO, Request] =
     """
     checkOAuth :: MonadIO m => OAuth -> Credential -> Request -> ExceptT OAuthException m Request
     -- whether a request was signed with the application's secret and the
@@ -326,23 +374,44 @@ def checkOAuth(app: OAuth, cred: Credential, req: Request) -> ExceptT[OAuthExcep
 
 
 @do
-async def _check(app: OAuth, cred: Credential, req: Request) -> IO[Either[OAuthException, Request]]:
+async def _check(
+    app: OAuth,
+    cred: Credential,
+    req: Request,
+) -> IO[Either[OAuthException, Request]]:
     body = await _load_body(req)
-    headers = [value for name, value in req.requestHeaders if name == hAuthorization and value.startswith(b"OAuth ")]
+    headers = [
+        value
+        for name, value in req.requestHeaders
+        if name == hAuthorization and value.startswith(b"OAuth ")
+    ]
     form = parseSimpleQuery(body) if _is_form(req.requestHeaders) else []
     sent = dict(_parse_auth(headers[0]) if headers else form)
     # (what's in a form is signed as part of that)
     ours = {name for name, _value in cred.unCredential}
-    params = [(k, v) for k, v in sent.items() if k not in {b"realm", b"oauth_signature", *ours}] if headers else []
-    unsigned = renderSimpleQuery(False, [(k, v) for k, v in form if k != b"oauth_signature"])
+    params = (
+        [
+            (k, v)
+            for k, v in sent.items()
+            if k not in {b"realm", b"oauth_signature", *ours}
+        ]
+        if headers
+        else []
+    )
+    unsigned = renderSimpleQuery(
+        False, [(k, v) for k, v in form if k != b"oauth_signature"]
+    )
     # (a credential's token can be in both a form and the credential, but it was only signed once)
     known = _with_app(app, inserts(params, cred)) if headers else Credential([
         (b"oauth_token_secret", _get(b"oauth_token_secret", cred))
     ])
-    signature = await genSign(app, known, req if headers else req._replace(requestBody=RequestBodyBS(unsigned)))
+    signature = await genSign(
+        app, known, req if headers else req._replace(requestBody=RequestBodyBS(unsigned))
+    )
     actual_hash = await _body_hash(req)
     result: Either[OAuthException, Request] = (
-        Left(OAuthException("oauth_signature parameter not found")) if b"oauth_signature" not in sent
+        Left(OAuthException("oauth_signature parameter not found"))
+        if b"oauth_signature" not in sent
         else Left(OAuthException("Failed test of oauth_body_hash"))
         if not constEq(sent.get(b"oauth_body_hash", actual_hash), actual_hash)
         else Left(OAuthException("Failed test of oauth_signature"))
@@ -370,7 +439,11 @@ def addMaybeProxy(proxy: Maybe[Proxy], req: Request) -> Request =
 
 
 def _credential_from(res: Response[bytes]) -> Either[Response[bytes], Credential] =
-    Right(Credential(parseSimpleQuery(res.responseBody))) if res.responseStatus == status200 else Left(res)
+    (
+        Right(Credential(parseSimpleQuery(res.responseBody)))
+        if res.responseStatus == status200
+        else Left(res)
+    )
 
 
 def _or_throw(what: str, result: Either[Response[bytes], Credential]) -> IO[Credential] =
@@ -380,23 +453,36 @@ def _or_throw(what: str, result: Either[Response[bytes], Credential]) -> IO[Cred
 
 
 @do
-async def _post(url: str, hook: Request -> Request, sign: Request -> IO[Request], manager: Manager) -> IO[T.Any]:
+async def _post(
+    url: str,
+    hook: Request -> Request,
+    sign: Request -> IO[Request],
+    manager: Manager,
+) -> IO[T.Any]:
     req = await asIO(parseUrl(url))
     signed = await sign(hook(setRequestIgnoreStatus(req)._replace(method=b"POST")))
     return httpLbs(signed, manager) |> fmap$(_credential_from)
 
 
-def getTemporaryCredential_(hook: Request -> Request, app: OAuth, manager: Manager) -> IO[Credential] =
+def getTemporaryCredential_(
+    hook: Request -> Request,
+    app: OAuth,
+    manager: Manager,
+) -> IO[Credential] =
     """
     getTemporaryCredential' :: MonadIO m => (Request -> Request) -> OAuth -> Manager -> m Credential
     -- given what else to do to the request
     """
     _post(app.oauthRequestUri, hook, sign, manager) `bind` _or_throw$("Gaining OAuth Temporary Credential") where:
         cred = maybe(
-            emptyCredential, callback => insert(b"oauth_callback", callback, emptyCredential), app.oauthCallback
+            emptyCredential,
+            callback => insert(b"oauth_callback", callback, emptyCredential),
+            app.oauthCallback,
         )
 
-        def sign(req: Request) -> IO[Request] = _sign(app, cred, False, _add_auth_header, req)
+        def sign(req: Request) -> IO[Request] = _sign(
+            app, cred, False, _add_auth_header, req
+        )
 
 
 def getTemporaryCredential(app: OAuth, manager: Manager) -> IO[Credential] =
@@ -407,21 +493,33 @@ def getTemporaryCredential(app: OAuth, manager: Manager) -> IO[Credential] =
     getTemporaryCredential_(ident, app, manager)
 
 
-def getTemporaryCredentialWithScope(scope: bytes, app: OAuth, manager: Manager) -> IO[Credential] =
+def getTemporaryCredentialWithScope(
+    scope: bytes,
+    app: OAuth,
+    manager: Manager,
+) -> IO[Credential] =
     """
     getTemporaryCredentialWithScope :: MonadIO m => ByteString -> OAuth -> Manager -> m Credential
     """
     getTemporaryCredential_(addScope$(scope), app, manager)
 
 
-def getTemporaryCredentialProxy(proxy: Maybe[Proxy], app: OAuth, manager: Manager) -> IO[Credential] =
+def getTemporaryCredentialProxy(
+    proxy: Maybe[Proxy],
+    app: OAuth,
+    manager: Manager,
+) -> IO[Credential] =
     """
     getTemporaryCredentialProxy :: MonadIO m => Maybe Proxy -> OAuth -> Manager -> m Credential
     """
     getTemporaryCredential_(addMaybeProxy$(proxy), app, manager)
 
 
-def authorizeUrl_(params: (OAuth, Credential) -> SimpleQuery, app: OAuth, cred: Credential) -> str =
+def authorizeUrl_(
+    params: (OAuth, Credential) -> SimpleQuery,
+    app: OAuth,
+    cred: Credential,
+) -> str =
     """
     authorizeUrl' :: (OAuth -> Credential -> SimpleQuery) -> OAuth -> Credential -> String
     -- with other parameters than the application's key
@@ -437,7 +535,9 @@ def authorizeUrl(app: OAuth, cred: Credential) -> str =
     -- where the user goes to let the application in, given a temporary
     --  credential. The service then gives them a verifier.
     """
-    authorizeUrl_((app_, _cred) => [(b"oauth_consumer_key", app_.oauthConsumerKey)], app, cred)
+    authorizeUrl_(
+        (app_, _cred) => [(b"oauth_consumer_key", app_.oauthConsumerKey)], app, cred
+    )
 
 
 data AccessTokenRequest(
@@ -452,14 +552,20 @@ data AccessTokenRequest(
     """
 
 
-def defaultAccessTokenRequest(app: OAuth, cred: Credential, manager: Manager) -> AccessTokenRequest =
+def defaultAccessTokenRequest(
+    app: OAuth,
+    cred: Credential,
+    manager: Manager,
+) -> AccessTokenRequest =
     """
     defaultAccessTokenRequest :: OAuth -> Credential -> Manager -> AccessTokenRequest
     """
     AccessTokenRequest(_add_auth_header, ident, app, cred, manager)
 
 
-def getAccessTokenWith(params: AccessTokenRequest) -> IO[Either[Response[bytes], Credential]] =
+def getAccessTokenWith(
+    params: AccessTokenRequest,
+) -> IO[Either[Response[bytes], Credential]] =
     """
     getAccessTokenWith :: MonadIO m => AccessTokenRequest -> m (Either (Response ByteString) Credential)
     -- or the response, if it wasn't a success
@@ -467,17 +573,28 @@ def getAccessTokenWith(params: AccessTokenRequest) -> IO[Either[Response[bytes],
     _post(app.oauthAccessTokenUri, params.accessTokenRequestHook, sign, params.accessTokenManager) where:
         app = params.accessTokenOAuth
         given = params.accessTokenTemporaryCredential
-        cred = delete(b"oauth_verifier", given) if app.oauthVersion == OAuth10() else given
+        cred = (
+            delete(b"oauth_verifier", given) if app.oauthVersion == OAuth10() else given
+        )
 
-        def sign(req: Request) -> IO[Request] = _sign(app, cred, False, params.accessTokenAddAuth, req)
+        def sign(req: Request) -> IO[Request] = _sign(
+            app, cred, False, params.accessTokenAddAuth, req
+        )
 
 
-def getAccessToken_(hook: Request -> Request, app: OAuth, cred: Credential, manager: Manager) -> IO[Credential] =
+def getAccessToken_(
+    hook: Request -> Request,
+    app: OAuth,
+    cred: Credential,
+    manager: Manager,
+) -> IO[Credential] =
     """
     getAccessToken' :: MonadIO m => (Request -> Request) -> OAuth -> Credential -> Manager -> m Credential
     """
     getAccessTokenWith(params) `bind` _or_throw$("Gaining OAuth Token Credential") where:
-        params = defaultAccessTokenRequest(app, cred, manager)._replace(accessTokenRequestHook=hook)
+        params = defaultAccessTokenRequest(app, cred, manager)._replace(
+            accessTokenRequestHook=hook
+        )
 
 
 def getAccessToken(app: OAuth, cred: Credential, manager: Manager) -> IO[Credential] =
@@ -489,7 +606,12 @@ def getAccessToken(app: OAuth, cred: Credential, manager: Manager) -> IO[Credent
     getAccessToken_(ident, app, cred, manager)
 
 
-def getAccessTokenProxy(proxy: Maybe[Proxy], app: OAuth, cred: Credential, manager: Manager) -> IO[Credential] =
+def getAccessTokenProxy(
+    proxy: Maybe[Proxy],
+    app: OAuth,
+    cred: Credential,
+    manager: Manager,
+) -> IO[Credential] =
     """
     getAccessTokenProxy :: MonadIO m => Maybe Proxy -> OAuth -> Credential -> Manager -> m Credential
     """

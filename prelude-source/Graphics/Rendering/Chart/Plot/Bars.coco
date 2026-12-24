@@ -43,7 +43,14 @@ from prelude.Graphics.Rendering.Chart.Drawing import (
     solidFillStyle,
     solidLine,
 )
-from prelude.Graphics.Rendering.Chart.Geometry import Point, PointMapFn, Rect, Vector, pvadd, rectPath
+from prelude.Graphics.Rendering.Chart.Geometry import (
+    Point,
+    PointMapFn,
+    Rect,
+    Vector,
+    pvadd,
+    rectPath,
+)
 from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
 
 
@@ -64,7 +71,11 @@ def barsReference(xs: T.Any[]) -> T.Any:
     -- where bars start, which is at zero for most values (see __barsReference__)
     """
     like = xs[0] if xs else 0
-    return method(like, "__barsReference__")(xs) if like `defines` "__barsReference__" else type(like)(0)
+    return (
+        method(like, "__barsReference__")(xs)
+        if like `defines` "__barsReference__"
+        else type(like)(0)
+    )
 
 
 # Settings:
@@ -120,7 +131,9 @@ union BarVertAnchor:
 type ItemStyle = (FillStyle; Maybe[LineStyle])
 
 
-def _item_style(color: AnyColour) -> ItemStyle = (solidFillStyle(color), Just(solidLine(1, white)))
+def _item_style(color: AnyColour) -> ItemStyle = (
+    solidFillStyle(color), Just(solidLine(1, white))
+)
 
 
 data PlotBars[X, Y](
@@ -186,15 +199,20 @@ case def _with_label:
 type _Group = (T.Any; (T.Any; str)[])
 
 
-def _groups(p: PlotBars) -> _Group[] = [(k, [_with_label(v) for v in vs]) for k, vs in p.values]
+def _groups(p: PlotBars) -> _Group[] = [
+    (k, [_with_label(v) for v in vs]) for k, vs in p.values
+]
 
 
 #: plot_bars_values_with_labels :: Lens' (PlotBars x y) [(x, [(y, String)])]
-plot_bars_values_with_labels: Lens = lens(_groups, (p, values) => p._replace(values=values))
+plot_bars_values_with_labels: Lens = lens(
+    _groups, (p, values) => p._replace(values=values)
+)
 
 #: plot_bars_values :: Lens' (PlotBars x y) [(x, [y])]
 plot_bars_values: Lens = lens(
-    p => [(k, [v for v, _ in vs]) for k, vs in _groups(p)], (p, values) => p._replace(values=values)
+    p => [(k, [v for v, _ in vs]) for k, vs in _groups(p)],
+    (p, values) => p._replace(values=values),
 )
 
 
@@ -213,9 +231,19 @@ def plotBars[X, Y](p: PlotBars[X, Y]) -> Plot[X, Y]:
     plotBars :: BarsPlotValue y => PlotBars x y -> Plot x y
     """
 
-    def rect(place: PointMapFn, offset: float, size: float, k: T.Any, v0: T.Any, v1: T.Any) -> Rect:
+    def rect(
+        place: PointMapFn,
+        offset: float,
+        size: float,
+        k: T.Any,
+        v0: T.Any,
+        v1: T.Any,
+    ) -> Rect:
         end = mapXY(place, k, v1)
-        return Rect(Point(end.x + offset, mapXY(place, k, v0).y), Point(end.x + offset + size, end.y))
+        return Rect(
+            Point(end.x + offset, mapXY(place, k, v0).y),
+            Point(end.x + offset + size, end.y),
+        )
 
     keys, values = _points(p)
     return _plot(p, rect, (place, k, v) => mapXY(place, k, v).x, (keys, values))
@@ -226,9 +254,19 @@ def plotHBars[X, Y](p: PlotBars[Y, X]) -> Plot[X, Y]:
     plotHBars :: BarsPlotValue x => PlotBars y x -> Plot x y
     """
 
-    def rect(place: PointMapFn, offset: float, size: float, k: T.Any, v0: T.Any, v1: T.Any) -> Rect:
+    def rect(
+        place: PointMapFn,
+        offset: float,
+        size: float,
+        k: T.Any,
+        v0: T.Any,
+        v1: T.Any,
+    ) -> Rect:
         end = mapXY(place, v1, k)
-        return Rect(Point(mapXY(place, v0, k).x, end.y + offset), Point(end.x, end.y + offset + size))
+        return Rect(
+            Point(mapXY(place, v0, k).x, end.y + offset),
+            Point(end.x, end.y + offset + size),
+        )
 
     keys, values = _points(p)
     return _plot(p, rect, (place, k, v) => mapXY(place, v, k).y, (values, keys))
@@ -241,12 +279,17 @@ type _PlaceOf = (PointMapFn, T.Any, T.Any) -> float
 def _plot(p: PlotBars, rect: _RectOf, key_at: _PlaceOf, points: (T.Any[]; T.Any[])) -> Plot[T.Any, T.Any] =
     Plot(
         place => _render(p, rect$(place), key_at$(place)),
-        [(title, _in_legend$(fill)) for title, (fill, _) in zip(p.titles, p.item_styles)],
+        [
+            (title, _in_legend$(fill))
+            for title, (fill, _) in zip(p.titles, p.item_styles)
+        ],
         points,
     )
 
 
-def _in_legend(fill: FillStyle, r: Rect) -> BackendProgram[Unit] = withFillStyle(fill, fillPath(rectPath(r)))
+def _in_legend(fill: FillStyle, r: Rect) -> BackendProgram[Unit] = withFillStyle(
+    fill, fillPath(rectPath(r))
+)
 
 
 def _stack(vs: (T.Any; str)[]) -> T.Any[] = list(scan((+), (v for v, _ in vs)))
@@ -257,7 +300,9 @@ def _starts(p: PlotBars) -> T.Any[] =
     [
         v for _, vs in _groups(p)
         for v in (
-            _stack(vs) |> filter$(v => not barsIsNull(v)) |> .$[:1] if p.style == BarsStacked() else (v for v, _ in vs)
+            _stack(vs) |> filter$(v => not barsIsNull(v)) |> .$[:1]
+            if p.style == BarsStacked()
+            else (v for v, _ in vs)
         )
     ]
 
@@ -266,7 +311,9 @@ def _points(p: PlotBars) -> (T.Any[]; T.Any[]) =
     (
         [k for k, _ in p.values],
         [barsReference(_starts(p))] + [
-            v for _, vs in _groups(p) for v in (_stack(vs) if p.style == BarsStacked() else [v for v, _ in vs])
+            v
+            for _, vs in _groups(p)
+            for v in (_stack(vs) if p.style == BarsStacked() else [v for v, _ in vs])
         ],
     )
 
@@ -287,15 +334,24 @@ def _bars(p: PlotBars, reference: T.Any, size: float, widest: int, vs: (T.Any; s
         (reference, v) for v, _ in vs
     ]
     return [
-        _Bar(start, end, first + (0 if p.style == BarsStacked() else i * size), text, style)
-        for i, ((start, end), (_, text), style) in enumerate(zip(ends, vs, p.item_styles))
+        _Bar(
+            start,
+            end,
+            first + (0 if p.style == BarsStacked() else i * size),
+            text,
+            style,
+        )
+        for i,
+        ((start, end), (_, text), style) in enumerate(zip(ends, vs, p.item_styles))
         if (start < end if p.style == BarsStacked() else not barsIsNull(end))
     ]
 
 
 @do
 async def _render(
-    p: PlotBars, rect: (float, float, T.Any, T.Any, T.Any) -> Rect, key_at: (T.Any, T.Any) -> float
+    p: PlotBars,
+    rect: (float, float, T.Any, T.Any, T.Any) -> Rect,
+    key_at: (T.Any, T.Any) -> float,
 ) -> BackendProgram[Unit]:
     groups = _groups(p)
     reference = barsReference(_starts(p))
@@ -305,7 +361,9 @@ async def _render(
     size = match p.spacing:
         case BarsFixWidth(width) = width
         case BarsFixGap(gap, least) = max(room - gap, least) / (widest if p.style == BarsClustered() and widest else 1)
-    drawn = [(k, bar) for k, vs in groups for bar in _bars(p, reference, size, widest, vs)]
+    drawn = [
+        (k, bar) for k, vs in groups for bar in _bars(p, reference, size, widest, vs)
+    ]
     boxes = [(rect(bar.offset, size, k, bar.start, bar.end), bar) for k, bar in drawn]
     await mapM_(
         (def ((r, bar)) => withFillStyle(bar.style[0], alignFillPath(rectPath(r)).__bind__(fillPath))), boxes
@@ -325,7 +383,9 @@ async def _render(
 
 case def _outlined:
     type(style: Maybe[LineStyle], r: Rect) -> BackendProgram[Unit]
-    case(Just(style), r) = withLineStyle(style, alignStrokePath(rectPath(r)).__bind__(strokePath))
+    case(Just(style), r) = withLineStyle(
+        style, alignStrokePath(rectPath(r)).__bind__(strokePath)
+    )
     case(_, _) = pure(())
 
 

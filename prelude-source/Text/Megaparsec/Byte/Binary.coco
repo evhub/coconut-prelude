@@ -8,7 +8,12 @@ from prelude.base.types import Maybe, Just
 from prelude.Text.Megaparsec import Parsec, takeP
 
 
-def _number(name: Maybe[str], size: int, order: T.Literal["little", "big"], signed: bool) -> Parsec[int] =
+def _number(
+    name: Maybe[str],
+    size: int,
+    order: T.Literal["little", "big"],
+    signed: bool,
+) -> Parsec[int] =
     takeP(name, size).__fmap__(bs => int.from_bytes(bs, order, signed=signed))
 
 

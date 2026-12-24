@@ -267,7 +267,12 @@ def option[A](reader: ReadM[A], mod: Mod = idm) -> Parser[A] =
     -- an option with an argument (--name ARG, --name=ARG, -n ARG, or -nARG)
     """
     _parser(
-        OptionReader(mod.names, reader, mod.completer, mod.props.get("no_arg_error", ExpectsArgError)),
+        OptionReader(
+            mod.names,
+            reader,
+            mod.completer,
+            mod.props.get("no_arg_error", ExpectsArgError),
+        ),
         metavar("ARG") `mappend` mod,
     )
 
@@ -323,7 +328,9 @@ def subparser(mod: Mod) -> Parser[T.Any] =
     -- a command, which parses the rest of the arguments with its own
     --  ParserInfo (give the commands with command(name, info(...)))
     """
-    _parser(CmdReader(mod.props.get("group"), mod.commands), metavar("COMMAND") `mappend` mod)
+    _parser(
+        CmdReader(mod.props.get("group"), mod.commands), metavar("COMMAND") `mappend` mod
+    )
 
 
 def abortOption(err: ParseError, mod: Mod = idm) -> Parser[T.Any -> T.Any] =
@@ -350,7 +357,9 @@ def parserOptionGroup[A](title: str, p: Parser[A]) -> Parser[A] =
     """
     mapParserOptions(grouped, p) where:
         def grouped(o: Option) -> Option =
-            o._replace(optProps=o.optProps._replace(propGroup=(title,) + o.optProps.propGroup))
+            o._replace(
+                optProps=o.optProps._replace(propGroup=(title,) + o.optProps.propGroup)
+            )
 
 
 # Programs:

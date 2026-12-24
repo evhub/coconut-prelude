@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x762411ef
+# __coconut_hash__ = 0x85ddc015
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Hypergeometric.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -98,135 +98,137 @@ from prelude.Numeric.SpecFunctions import logChoose  #12 (line in Coconut source
 from prelude.Statistics.Distribution import DiscreteDistr  #13 (line in Coconut source)
 from prelude.Statistics.Distribution import sumProbabilities  #13 (line in Coconut source)
 from prelude.Statistics.Distribution import summedEntropy  #13 (line in Coconut source)
-from prelude.Statistics.Internal import required  #14 (line in Coconut source)
-from prelude.Statistics.Internal import shown  #14 (line in Coconut source)
+from prelude.Statistics.Internal import required  #18 (line in Coconut source)
+from prelude.Statistics.Internal import shown  #18 (line in Coconut source)
 
 
-class HypergeometricDistribution(_coconut.typing.NamedTuple("HypergeometricDistribution", [("hdM", 'int'), ("hdL", 'int'), ("hdK", 'int')]), DiscreteDistr):  #17 (line in Coconut source)
+class HypergeometricDistribution(_coconut.typing.NamedTuple("HypergeometricDistribution", [("hdM", 'int'), ("hdL", 'int'), ("hdK", 'int')]), DiscreteDistr):  #21 (line in Coconut source)
     """
     data HypergeometricDistribution = HD {hdM :: Int, hdL :: Int, hdK :: Int}
-    """  #20 (line in Coconut source)
-    __slots__ = ()  #17 (line in Coconut source)
-    _coconut_is_data = True  #17 (line in Coconut source)
-    __match_args__ = ('hdM', 'hdL', 'hdK')  #17 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #17 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #17 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #17 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #17 (line in Coconut source)
-    def __eq__(self, other):  #17 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
-    def __hash__(self):  #17 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #17 (line in Coconut source)
-    if not TYPE_CHECKING:  #17 (line in Coconut source)
-        hdM: int  #17 (line in Coconut source)
-        hdL: int  #17 (line in Coconut source)
-        hdK: int  #17 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #17 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (hdM, hdL, hdK,) = _coconut.data_field_getters(3)  #17 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
+    """  #24 (line in Coconut source)
+    __slots__ = ()  #21 (line in Coconut source)
+    _coconut_is_data = True  #21 (line in Coconut source)
+    __match_args__ = ('hdM', 'hdL', 'hdK')  #21 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #21 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #21 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #21 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
+    def __eq__(self, other):  #21 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
+    def __hash__(self):  #21 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
+    if not TYPE_CHECKING:  #21 (line in Coconut source)
+        hdM: int  #21 (line in Coconut source)
+        hdL: int  #21 (line in Coconut source)
+        hdK: int  #21 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #21 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (hdM, hdL, hdK,) = _coconut.data_field_getters(3)  #21 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
 
-    def _bounds(self) -> (_coconut.typing.Tuple[int, int]):  #21 (line in Coconut source)
-        return (max(0, self.hdM + self.hdK - self.hdL), min(self.hdM, self.hdK))  #21 (line in Coconut source)
-
-
-    @_coconut_tco  #23 (line in Coconut source)
-    def __probability__(self, n: int) -> float:  #23 (line in Coconut source)
-        _coconut_where_m_0, _coconut_where_l_0, _coconut_where_k_0 = self.hdM, self.hdL, self.hdK  #29 (line in Coconut source)
-        _coconut_where_low_0, _coconut_where_high_0 = self._bounds()  #30 (line in Coconut source)
-
-        if not _coconut_where_low_0 <= n <= _coconut_where_high_0:  #26 (line in Coconut source)
-            return 0.0  #26 (line in Coconut source)
-        if _coconut_where_l_0 < 1000:  #26 (line in Coconut source)
-            return choose(_coconut_where_m_0, n) * choose(_coconut_where_l_0 - _coconut_where_m_0, _coconut_where_k_0 - n) / choose(_coconut_where_l_0, _coconut_where_k_0)  #26 (line in Coconut source)
-        return _coconut_tail_call_of(_math.exp)(self.__logProbability__(n))  #27 (line in Coconut source)
+    def _bounds(self) -> (_coconut.typing.Tuple[int, int]):  #25 (line in Coconut source)
+        return (max(0, self.hdM + self.hdK - self.hdL), min(self.hdM, self.hdK))  #25 (line in Coconut source)
 
 
-    def __logProbability__(self, n: int) -> float:  #32 (line in Coconut source)
-        _coconut_where_m_1, _coconut_where_l_1, _coconut_where_k_1 = self.hdM, self.hdL, self.hdK  #34 (line in Coconut source)
-        _coconut_where_low_1, _coconut_where_high_1 = self._bounds()  #35 (line in Coconut source)
+    @_coconut_tco  #27 (line in Coconut source)
+    def __probability__(self, n: int) -> float:  #27 (line in Coconut source)
+        _coconut_where_m_0, _coconut_where_l_0, _coconut_where_k_0 = self.hdM, self.hdL, self.hdK  #33 (line in Coconut source)
+        _coconut_where_low_0, _coconut_where_high_0 = self._bounds()  #34 (line in Coconut source)
 
-        return -_math.inf if not _coconut_where_low_1 <= n <= _coconut_where_high_1 else logChoose(_coconut_where_m_1, n) + logChoose(_coconut_where_l_1 - _coconut_where_m_1, _coconut_where_k_1 - n) - logChoose(_coconut_where_l_1, _coconut_where_k_1)  #33 (line in Coconut source)
+        if not _coconut_where_low_0 <= n <= _coconut_where_high_0:  #30 (line in Coconut source)
+            return 0.0  #30 (line in Coconut source)
+        if _coconut_where_l_0 < 1000:  #30 (line in Coconut source)
+            return choose(_coconut_where_m_0, n) * choose(_coconut_where_l_0 - _coconut_where_m_0, _coconut_where_k_0 - n) / choose(_coconut_where_l_0, _coconut_where_k_0)  #30 (line in Coconut source)
+        return _coconut_tail_call_of(_math.exp)(self.__logProbability__(n))  #31 (line in Coconut source)
 
 
-    @_coconut_tco  #37 (line in Coconut source)
-    def __cumulative__(self, x: float) -> float:  #37 (line in Coconut source)
-        _coconut_where_low_2, _coconut_where_high_2 = self._bounds()  #39 (line in Coconut source)
+    def __logProbability__(self, n: int) -> float:  #36 (line in Coconut source)
+        _coconut_where_m_1, _coconut_where_l_1, _coconut_where_k_1 = self.hdM, self.hdL, self.hdK  #38 (line in Coconut source)
+        _coconut_where_low_1, _coconut_where_high_1 = self._bounds()  #39 (line in Coconut source)
 
-        if x < _coconut_where_low_2:  #38 (line in Coconut source)
-            return 0.0  #38 (line in Coconut source)
-        if x >= _coconut_where_high_2:  #38 (line in Coconut source)
-            return 1.0  #38 (line in Coconut source)
-        return _coconut_tail_call_of(sumProbabilities)(self, _coconut_where_low_2, _math.floor(x))  #38 (line in Coconut source)
+        return -_math.inf if not _coconut_where_low_1 <= n <= _coconut_where_high_1 else logChoose(_coconut_where_m_1, n) + logChoose(_coconut_where_l_1 - _coconut_where_m_1, _coconut_where_k_1 - n) - logChoose(_coconut_where_l_1, _coconut_where_k_1)  #37 (line in Coconut source)
 
 
     @_coconut_tco  #41 (line in Coconut source)
-    def __complCumulative__(self, x: float) -> float:  #41 (line in Coconut source)
-        _coconut_where_low_3, _coconut_where_high_3 = self._bounds()  #43 (line in Coconut source)
+    def __cumulative__(self, x: float) -> float:  #41 (line in Coconut source)
+        _coconut_where_low_2, _coconut_where_high_2 = self._bounds()  #43 (line in Coconut source)
 
-        if x < _coconut_where_low_3:  #42 (line in Coconut source)
-            return 1.0  #42 (line in Coconut source)
-        if x >= _coconut_where_high_3:  #42 (line in Coconut source)
+        if x < _coconut_where_low_2:  #42 (line in Coconut source)
             return 0.0  #42 (line in Coconut source)
-        return _coconut_tail_call_of(sumProbabilities)(self, _math.floor(x) + 1, _coconut_where_high_3)  #42 (line in Coconut source)
+        if x >= _coconut_where_high_2:  #42 (line in Coconut source)
+            return 1.0  #42 (line in Coconut source)
+        return _coconut_tail_call_of(sumProbabilities)(self, _coconut_where_low_2, _math.floor(x))  #42 (line in Coconut source)
 
 
-    def __mean__(self) -> float:  #45 (line in Coconut source)
-        return self.hdK * self.hdM / self.hdL  #45 (line in Coconut source)
+    @_coconut_tco  #45 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #45 (line in Coconut source)
+        _coconut_where_low_3, _coconut_where_high_3 = self._bounds()  #47 (line in Coconut source)
+
+        if x < _coconut_where_low_3:  #46 (line in Coconut source)
+            return 1.0  #46 (line in Coconut source)
+        if x >= _coconut_where_high_3:  #46 (line in Coconut source)
+            return 0.0  #46 (line in Coconut source)
+        return _coconut_tail_call_of(sumProbabilities)(self, _math.floor(x) + 1, _coconut_where_high_3)  #46 (line in Coconut source)
 
 
-    def __variance__(self) -> float:  #47 (line in Coconut source)
-        _coconut_where_l_2, _coconut_where_k_2 = self.hdL, self.hdK  #49 (line in Coconut source)
-        _coconut_where_p_0 = self.hdM / _coconut_where_l_2  #50 (line in Coconut source)
-
-        return 0.0 if _coconut_where_l_2 == 1 else _coconut_where_k_2 * _coconut_where_p_0 * (1 - _coconut_where_p_0) * (_coconut_where_l_2 - _coconut_where_k_2) / (_coconut_where_l_2 - 1)  #48 (line in Coconut source)
+    def __mean__(self) -> float:  #49 (line in Coconut source)
+        return self.hdK * self.hdM / self.hdL  #49 (line in Coconut source)
 
 
-    @_coconut_tco  #52 (line in Coconut source)
-    def __entropy__(self) -> float:  #52 (line in Coconut source)
-        return _coconut_tail_call_of(summedEntropy)(self, *self._bounds())  #52 (line in Coconut source)
+    def __variance__(self) -> float:  #51 (line in Coconut source)
+        _coconut_where_l_2, _coconut_where_k_2 = self.hdL, self.hdK  #53 (line in Coconut source)
+        _coconut_where_p_0 = self.hdM / _coconut_where_l_2  #54 (line in Coconut source)
+
+        return 0.0 if _coconut_where_l_2 == 1 else _coconut_where_k_2 * _coconut_where_p_0 * (1 - _coconut_where_p_0) * (_coconut_where_l_2 - _coconut_where_k_2) / (_coconut_where_l_2 - 1)  #52 (line in Coconut source)
 
 
-    @_coconut_tco  #54 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #54 (line in Coconut source)
-        return _coconut_tail_call_of(shown("hypergeometric", *self))(d)  #54 (line in Coconut source)
+    @_coconut_tco  #56 (line in Coconut source)
+    def __entropy__(self) -> float:  #56 (line in Coconut source)
+        return _coconut_tail_call_of(summedEntropy)(self, *self._bounds())  #56 (line in Coconut source)
+
+
+    @_coconut_tco  #58 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #58 (line in Coconut source)
+        return _coconut_tail_call_of(shown("hypergeometric", *self))(d)  #58 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('hdM', 'hdL', 'hdK'))  #54 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('hdM', 'hdL', 'hdK'))  #58 (line in Coconut source)
 
-@_coconut_tco  #57 (line in Coconut source)
-def hypergeometric(m: int, l: int, k: int) -> HypergeometricDistribution:  #57 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def hypergeometric(m: int, l: int, k: int) -> HypergeometricDistribution:  #61 (line in Coconut source)
     """
     hypergeometric :: Int -> Int -> Int -> HypergeometricDistribution
     -- m of the l things are of this kind, and k things are taken
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(required)(f"hypergeometric: m={m} l={l} k={k} should hold: l>0 & m in [0,l] & k in (0,l]", hypergeometricE(m, l, k))  #62 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return _coconut_tail_call_of(required)(  #66 (line in Coconut source)
+        f"hypergeometric: m={m} l={l} k={k} should hold: l>0 & m in [0,l] & k in (0,l]",  #67 (line in Coconut source)
+        hypergeometricE(m, l, k))  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hypergeometric)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hypergeometric)  #61 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def hypergeometricE(m: int, l: int, k: int) -> Maybe[HypergeometricDistribution]:  #65 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def hypergeometricE(m: int, l: int, k: int) -> Maybe[HypergeometricDistribution]:  #72 (line in Coconut source)
     """
     hypergeometricE :: Int -> Int -> Int -> Maybe HypergeometricDistribution
-    """  #68 (line in Coconut source)
-    if l > 0 and 0 <= m <= l and 0 < k <= l:  #69 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(HypergeometricDistribution(m, l, k))  #69 (line in Coconut source)
-    return nothing  #69 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    if l > 0 and 0 <= m <= l and 0 < k <= l:  #78 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(HypergeometricDistribution(m, l, k))  #77 (line in Coconut source)
+    return nothing  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hypergeometricE)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hypergeometricE)  #72 (line in Coconut source)
 
 
-readable_function(hypergeometric, 3)  #72 (line in Coconut source)
+readable_function(hypergeometric, 3)  #83 (line in Coconut source)
 
 
-__all__ = [  #75 (line in Coconut source)
-    "hypergeometric",  #76 (line in Coconut source)
-    "HypergeometricDistribution",  #77 (line in Coconut source)
-    "hypergeometricE"]  #78 (line in Coconut source)
+__all__ = [  #86 (line in Coconut source)
+    "hypergeometric",  #87 (line in Coconut source)
+    "HypergeometricDistribution",  #88 (line in Coconut source)
+    "hypergeometricE"]  #89 (line in Coconut source)

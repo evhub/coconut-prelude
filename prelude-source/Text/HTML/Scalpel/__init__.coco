@@ -142,7 +142,11 @@ def fetchTags(url: URL) -> IO[T.List[Tag[str]]] =
     fetchTagsWithConfig(Config(), url)
 
 
-def scrapeURLWithConfig[A](config: Config, url: URL, scraper: ScraperT[TagSpec, T.Any, A]) -> IO[Maybe[A]] =
+def scrapeURLWithConfig[A](
+    config: Config,
+    url: URL,
+    scraper: ScraperT[TagSpec, T.Any, A],
+) -> IO[Maybe[A]] =
     """
     scrapeURLWithConfig :: StringLike str => Config str -> URL -> Scraper str a -> IO (Maybe a)
     """

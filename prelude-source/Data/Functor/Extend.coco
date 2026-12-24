@@ -21,10 +21,15 @@ case def extended:
     -- func, of what each element is the first of
     """
     type(func: T.Any -> T.Any, w: T.Any) -> T.Any
-    case(func, w if w `defines` "__extend__" or w `defines` "__duplicate__") = extend(func, w)
+    case(
+        func,
+        w if w `defines` "__extend__" or w `defines` "__duplicate__"
+    ) = extend(func, w)
     case(func, w `isinstance` (Just, Right)) = type(w)(func(w))
     case(_, w `isinstance` (Nothing, Left, Proxy)) = w
-    case(func, w `isinstance` _Sequence) = rebuild(w, [func(w[i:]) for i in range(len(w))])
+    case(func, w `isinstance` _Sequence) = rebuild(
+        w, [func(w[i:]) for i in range(len(w))]
+    )
     case(func, w if callable(w)) = m => func(n => w(m `mappend` n))
     case(func, w) = extend(func, w)
 

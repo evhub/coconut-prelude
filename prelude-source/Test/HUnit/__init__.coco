@@ -43,7 +43,9 @@ case def formatFailureReason:
     type(reason: FailureReason) -> str
     case(Reason(msg)) = msg
     case(ExpectedButGot(preface, expected, actual)) =
-        "\n".join([x for x in preface if x] + [f"expected: {expected}", f" but got: {actual}"])
+        "\n".join(
+            [x for x in preface if x] + [f"expected: {expected}", f" but got: {actual}"]
+        )
 
 
 class HUnitFailure(AssertionError):
@@ -97,7 +99,13 @@ def assertEqual(preface: str, expected: T.Any, actual: T.Any) -> Assertion =
     assertEqual :: (Eq a, Show a) => String -> a -> a -> Assertion
     """
     pure(()) if actual == expected else (
-        IO(() => _raise(HUnitFailure(ExpectedButGot(Just(preface), _shown(expected), _shown(actual)))))
+        IO(
+            () => _raise(
+                HUnitFailure(
+                    ExpectedButGot(Just(preface), _shown(expected), _shown(actual))
+                )
+            )
+        )
     )
 
 
@@ -158,7 +166,9 @@ case def test:
     """
     type(t: T.Any) -> Test
     case(t `isinstance` Test) = t
-    case(t `isinstance` _abc.Iterable if not t `isinstance` (str, tuple)) = TestList(list(map(test, t)))
+    case(
+        t `isinstance` _abc.Iterable if not t `isinstance` (str, tuple)
+    ) = TestList(list(map(test, t)))
     case(t) = TestCase(assert_(t))
 
 
@@ -254,7 +264,9 @@ case def _cases:
     type(path: Path, t: Test) -> T.List[(Path; Assertion)]
     case(path, TestCase(assertion)) = [(path, assertion)]
     case(path, TestLabel(name, t)) = _cases((Label(name), *path), t)
-    case(path, TestList(ts)) = [found for i, t in enumerate(ts) for found in _cases((ListItem(i), *path), t)]
+    case(path, TestList(ts)) = [
+        found for i, t in enumerate(ts) for found in _cases((ListItem(i), *path), t)
+    ]
 
 
 def showPath(path: Path) -> str =
@@ -307,13 +319,17 @@ def performTestCase(assertion: Assertion) -> IO[Result] =
     performTestCase :: Assertion -> IO Result
     -- (an asynchronous exception, such as KeyboardInterrupt, isn't caught)
     """
-    try_(assertion) `bind` (result => _judged(result.x) if result `isinstance` Left else IO(Success))
+    try_(assertion) `bind` (
+        result => _judged(result.x) if result `isinstance` Left else IO(Success)
+    )
 
 
 case def _judged:
     type(exc: BaseException) -> IO[Result]
     case(exc `isinstance` AssertionError) = IO(() => Failure(str(exc)))
-    case(exc `isinstance` (SomeAsyncException, KeyboardInterrupt, SystemExit)) = throwIO(exc)
+    case(
+        exc `isinstance` (SomeAsyncException, KeyboardInterrupt, SystemExit),
+    ) = throwIO(exc)
     case(exc) = IO(() => Error(f"{type(exc).__name__}: {exc}"))
 
 
@@ -383,11 +399,20 @@ def putTextToHandle(handle: T.Any, progress: bool) -> PutText =
     PutText(_put_line$(handle, progress), 0)
 
 
-def _put_line(handle: T.Any, progress: bool, line: str, lasting: bool, width: int) -> IO[int] =
+def _put_line(
+    handle: T.Any,
+    progress: bool,
+    line: str,
+    lasting: bool,
+    width: int,
+) -> IO[int] =
     # (width is that of the progress that's on the line now)
     IO(() => (
-        (handle.write("\r" + line.ljust(width) + "\n" if width else line + "\n"), 0)[1] if lasting
-        else (handle.write("\r" + line.ljust(width)), handle.flush(), len(line))[2] if progress
+        (handle.write("\r" + line.ljust(width) + "\n" if width else line + "\n"), 0)[1]
+        if lasting
+        else (handle.write("\r" + line.ljust(width)), handle.flush(), len(line))[
+            2
+        ] if progress
         else width
     ))
 
@@ -395,7 +420,8 @@ def _put_line(handle: T.Any, progress: bool, line: str, lasting: bool, width: in
 #: putTextToShowS :: PutText ShowS
 #: -- gathers the lasting lines
 putTextToShowS: PutText = PutText(
-    (line, lasting, func) => IO(() => (s => func(line + "\n" + s)) if lasting else func), ident
+    (line, lasting, func) => IO(() => (s => func(line + "\n" + s)) if lasting else func),
+    ident,
 )
 
 
@@ -412,8 +438,17 @@ def runTestText(out: PutText, t: Test) -> IO[(Counts; T.Any)] =
     ) `bind` (def ((done, us)) => out.put(showCounts(done), True, us) `bind` (us2 => IO(() => (done, us2))))
 
 
-def _report_problem(out: PutText, bare: str, titled: str, msg: str, state: State, us: T.Any) -> IO[T.Any] =
-    out.put(f"### {titled + showPath(state.path) if state.path else bare}\n{msg}", True, us)
+def _report_problem(
+    out: PutText,
+    bare: str,
+    titled: str,
+    msg: str,
+    state: State,
+    us: T.Any,
+) -> IO[T.Any] =
+    out.put(
+        f"### {titled + showPath(state.path) if state.path else bare}\n{msg}", True, us
+    )
 
 
 def runTestTT(t: Test) -> IO[Counts] =
@@ -431,7 +466,9 @@ def runTestTTAndExit(t: Test) -> IO[T.Any] =
     runTestTTAndExit :: Test -> IO ()
     -- runTestTT, and then exits, successfully if every test passed
     """
-    runTestTT(t) `bind` (done => exitSuccess if done.errors + done.failures == 0 else exitFailure)
+    runTestTT(t) `bind` (
+        done => exitSuccess if done.errors + done.failures == 0 else exitFailure
+    )
 
 
 __all__ = [

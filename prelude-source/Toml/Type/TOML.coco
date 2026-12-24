@@ -31,7 +31,9 @@ data TOML(
         frozendict({
             piece: trees[0] if len(trees) == 1 else trees[0].__mappend__(trees[1])
             for piece in {**self.tomlTables, **other.tomlTables}
-            for trees in ([m[piece] for m in (self.tomlTables, other.tomlTables) if piece in m],)
+            for trees in (
+                [m[piece] for m in (self.tomlTables, other.tomlTables) if piece in m],
+            )
         }),
         frozendict({**other.tomlTableArrays, **self.tomlTableArrays}),
     )
@@ -58,7 +60,9 @@ def insertTableArrays(name: str | Key, tables: TOML$[], toml: TOML) -> TOML =
     """
     insertTableArrays :: Key -> NonEmpty TOML -> TOML -> TOML
     """
-    toml |> ._replace(tomlTableArrays=frozendict({**toml.tomlTableArrays, key(name): tuple(tables)}))
+    toml |> ._replace(
+        tomlTableArrays=frozendict({**toml.tomlTableArrays, key(name): tuple(tables)})
+    )
 
 
 #: Something in a table: its name, and a Value, a TOML, or a tuple of them.
@@ -100,7 +104,10 @@ def _nested(ps: Part$[]) -> TOML =
     ) where:
         groups = byFirstPiece(ps)
         leaves = {
-            piece: x for piece, xs in groups.items() for pieces, x in xs if not pieces and not x `isinstance` TOML
+            piece: x
+            for piece, xs in groups.items()
+            for pieces, x in xs
+            if not pieces and not x `isinstance` TOML
         }
 
 
@@ -110,7 +117,9 @@ def tomlDiff(toml1: TOML, toml2: TOML) -> TOML =
     -- what's in the first but not the second, by the names of things
     """
     TOML(
-        frozendict({k: v for k, v in toml1.tomlPairs.items() if k not in toml2.tomlPairs}),
+        frozendict(
+            {k: v for k, v in toml1.tomlPairs.items() if k not in toml2.tomlPairs}
+        ),
         differenceWith(_table_diff, toml1.tomlTables, toml2.tomlTables),
         frozendict({
             k: left
@@ -126,8 +135,14 @@ def _table_diff(toml1: TOML, toml2: TOML) -> Maybe[TOML] =
         diff = tomlDiff(toml1, toml2)
 
 
-def _tables_diff(tables1: T.Tuple[TOML, ...], tables2: T.Tuple[TOML, ...]) -> T.Tuple[TOML, ...] =
-    (*(diff for diff in starmap(tomlDiff, zip(tables1, tables2)) if diff != TOML()), *tables1[len(tables2) :])
+def _tables_diff(
+    tables1: T.Tuple[TOML, ...],
+    tables2: T.Tuple[TOML, ...],
+) -> T.Tuple[TOML, ...] =
+    (
+        *(diff for diff in starmap(tomlDiff, zip(tables1, tables2)) if diff != TOML()),
+        *tables1[len(tables2) :],
+    )
 
 
 __all__ = [

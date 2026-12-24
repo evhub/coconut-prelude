@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe2c8f6c5
+# __coconut_hash__ = 0x727a343
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Commonmark/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -770,11 +770,16 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(referenceLinkDefinition)  #258 
 
 
 @_coconut_tco  #266 (line in Coconut source)
-def list_(tp: T.Any, listType: ListType, spacing: ListSpacing, items: T.List[T.Any]) -> T.Any:  #266 (line in Coconut source)
+def list_(  #266 (line in Coconut source)
+    tp: T.Any,  #267 (line in Coconut source)
+    listType: ListType,  #268 (line in Coconut source)
+    spacing: ListSpacing,  #269 (line in Coconut source)
+    items: T.List[T.Any]  #270 (line in Coconut source)
+    ) -> T.Any:  #271 (line in Coconut source)
     """
     list :: IsBlock il b => ListType -> ListSpacing -> [b] -> b
-    """  #269 (line in Coconut source)
-    return _coconut_tail_call_of(_of_type("IsBlock", "__listOf__", tp))(listType, spacing, items)  #270 (line in Coconut source)
+    """  #274 (line in Coconut source)
+    return _coconut_tail_call_of(_of_type("IsBlock", "__listOf__", tp))(listType, spacing, items)  #275 (line in Coconut source)
 
 
 # Where things are:
@@ -783,170 +788,177 @@ def list_(tp: T.Any, listType: ListType, spacing: ListSpacing, items: T.List[T.A
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(list_)  #266 (line in Coconut source)
 
 
-def _consolidate(xs: T.Tuple[T.Any, ...], ys: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...]:  #276 (line in Coconut source)
-    return (*xs[:-1], (xs[-1][0], ys[0][1]), *ys[1:]) if xs and ys and xs[-1][1] == ys[0][0] else xs + ys  #277 (line in Coconut source)
+def _consolidate(  #281 (line in Coconut source)
+    xs: T.Tuple[T.Any, ...],  #282 (line in Coconut source)
+    ys: T.Tuple[T.Any, ...]  #283 (line in Coconut source)
+    ) -> T.Tuple[T.Any, ...]:  #284 (line in Coconut source)
+    return (  #285 (line in Coconut source)
+        (*xs[:-1], (xs[-1][0], ys[0][1]), *ys[1:])  #286 (line in Coconut source)
+        if xs and ys and xs[-1][1] == ys[0][0]  #287 (line in Coconut source)
+        else xs + ys)  #288 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_consolidate)  #276 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_consolidate)  #281 (line in Coconut source)
 
 
-class SourceRange(_coconut.typing.NamedTuple("SourceRange", [("unSourceRange", 'T.Tuple[(_coconut.typing.Tuple[SourcePos, SourcePos]), ...]')])):  #280 (line in Coconut source)
+class SourceRange(_coconut.typing.NamedTuple("SourceRange", [("unSourceRange", 'T.Tuple[(_coconut.typing.Tuple[SourcePos, SourcePos]), ...]')])):  #292 (line in Coconut source)
     """
     newtype SourceRange = SourceRange { unSourceRange :: [(SourcePos, SourcePos)] }
     -- where something is in the source, which can be several places (the lines
     --  of a block quote's paragraph, without the quote's own signs). As a
     --  string, "1:1-2:1;3:3-4:1"
-    """  #286 (line in Coconut source)
+    """  #298 (line in Coconut source)
 
-    __slots__ = ()  #280 (line in Coconut source)
-    _coconut_is_data = True  #280 (line in Coconut source)
-    __match_args__ = ('unSourceRange',)  #280 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #280 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #280 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #280 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #280 (line in Coconut source)
-    def __eq__(self, other):  #280 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #280 (line in Coconut source)
-    def __hash__(self):  #280 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #280 (line in Coconut source)
-    if not TYPE_CHECKING:  #280 (line in Coconut source)
-        unSourceRange: T.Tuple[(_coconut.typing.Tuple[SourcePos, SourcePos]), ...]  #280 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #280 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #280 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #280 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #280 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #280 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (unSourceRange,) = _coconut.data_field_getters(1)  #280 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #280 (line in Coconut source)
+    __slots__ = ()  #292 (line in Coconut source)
+    _coconut_is_data = True  #292 (line in Coconut source)
+    __match_args__ = ('unSourceRange',)  #292 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #292 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #292 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #292 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #292 (line in Coconut source)
+    def __eq__(self, other):  #292 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #292 (line in Coconut source)
+    def __hash__(self):  #292 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #292 (line in Coconut source)
+    if not TYPE_CHECKING:  #292 (line in Coconut source)
+        unSourceRange: T.Tuple[(_coconut.typing.Tuple[SourcePos, SourcePos]), ...]  #292 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #292 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #292 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #292 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #292 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #292 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (unSourceRange,) = _coconut.data_field_getters(1)  #292 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #292 (line in Coconut source)
 
-    def __mappend__(self, other: SourceRange) -> SourceRange:  #288 (line in Coconut source)
-        return SourceRange(_consolidate(self.unSourceRange, other.unSourceRange))  #289 (line in Coconut source)
-
-
-    @staticmethod  #291 (line in Coconut source)
-    def __mempty__() -> SourceRange:  #292 (line in Coconut source)
-        return SourceRange(())  #292 (line in Coconut source)
+    def __mappend__(self, other: SourceRange) -> SourceRange:  #300 (line in Coconut source)
+        return SourceRange(_consolidate(self.unSourceRange, other.unSourceRange))  #301 (line in Coconut source)
 
 
-    @_coconut_tco  #294 (line in Coconut source)
-    def __str__(self) -> str:  #294 (line in Coconut source)
-        return _coconut_tail_call_of(prettyRange)(self)  #294 (line in Coconut source)
+    @staticmethod  #303 (line in Coconut source)
+    def __mempty__() -> SourceRange:  #304 (line in Coconut source)
+        return SourceRange(())  #304 (line in Coconut source)
+
+
+    @_coconut_tco  #306 (line in Coconut source)
+    def __str__(self) -> str:  #306 (line in Coconut source)
+        return _coconut_tail_call_of(prettyRange)(self)  #306 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unSourceRange',))  #294 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unSourceRange',))  #306 (line in Coconut source)
 
-def _pretty_ranges(ranges: _coconut.typing.Iterable[(_coconut.typing.Tuple[SourcePos, SourcePos])], name: str) -> _coconut.typing.Iterable[str]:  #297 (line in Coconut source)
-    """Each range, with the names of sources that aren't the one before."""  #298 (line in Coconut source)
-    places = list(ranges)  #299 (line in Coconut source)
+def _pretty_ranges(ranges: _coconut.typing.Iterable[(_coconut.typing.Tuple[SourcePos, SourcePos])], name: str) -> _coconut.typing.Iterable[str]:  #309 (line in Coconut source)
+    """Each range, with the names of sources that aren't the one before."""  #310 (line in Coconut source)
+    places = list(ranges)  #311 (line in Coconut source)
 
-    def shown(before: str, pos: SourcePos) -> str:  #301 (line in Coconut source)
-        return f"{('' if pos.sourceName == before else pos.sourceName + '@')}{pos.sourceLine}:{pos.sourceColumn}"  #302 (line in Coconut source)
+    def shown(before: str, pos: SourcePos) -> str:  #313 (line in Coconut source)
+        return f"{('' if pos.sourceName == before else pos.sourceName + '@')}{pos.sourceLine}:{pos.sourceColumn}"  #314 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(shown, None, lambda: {"str": lambda: str, "SourcePos": lambda: SourcePos})  #301 (line in Coconut source)
-
-
-    return (  #304 (line in Coconut source)
-        shown(before, start) + "-" + shown(start.sourceName, end)  #305 (line in Coconut source)
-        for before, (start, end) in zip(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [name,], lambda: (end.sourceName for _, end in places)))), places))  #306 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(shown, None, lambda: {"str": lambda: str, "SourcePos": lambda: SourcePos})  #313 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pretty_ranges)  #297 (line in Coconut source)
+    return (  #316 (line in Coconut source)
+        shown(before, start) + "-" + shown(start.sourceName, end)  #317 (line in Coconut source)
+        for before,  #318 (line in Coconut source)
+        (start, end) in zip(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [name,], lambda: (end.sourceName for _, end in places)))), places))  #319 (line in Coconut source)
 
 
-def prettyRange(ranges: SourceRange) -> str:  #310 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pretty_ranges)  #309 (line in Coconut source)
+
+
+def prettyRange(ranges: SourceRange) -> str:  #323 (line in Coconut source)
     """
     prettyRange :: SourceRange -> String
-    """  #313 (line in Coconut source)
-    return ";".join(_pretty_ranges(ranges.unSourceRange, ""))  #314 (line in Coconut source)
+    """  #326 (line in Coconut source)
+    return ";".join(_pretty_ranges(ranges.unSourceRange, ""))  #327 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyRange)  #310 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyRange)  #323 (line in Coconut source)
 
 
-@_coconut_tco  #317 (line in Coconut source)
-def ranged(tp: T.Any, positions: SourceRange, x: T.Any) -> T.Any:  #317 (line in Coconut source)
+@_coconut_tco  #330 (line in Coconut source)
+def ranged(tp: T.Any, positions: SourceRange, x: T.Any) -> T.Any:  #330 (line in Coconut source)
     """
     ranged :: Rangeable a => SourceRange -> a -> a
     -- x, for a type that keeps where things are, or else x itself
-    """  #321 (line in Coconut source)
-    if (defines)(tp, "__ranged__"):  #322 (line in Coconut source)
-        return _coconut_tail_call_of(method(tp, "__ranged__"))(positions, x)  #322 (line in Coconut source)
-    return x  #322 (line in Coconut source)
+    """  #334 (line in Coconut source)
+    if (defines)(tp, "__ranged__"):  #335 (line in Coconut source)
+        return _coconut_tail_call_of(method(tp, "__ranged__"))(positions, x)  #335 (line in Coconut source)
+    return x  #335 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ranged)  #317 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ranged)  #330 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #325 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #338 (line in Coconut source)
 
-@_coconut_tco  #325 (line in Coconut source)
-def addAttributes(attributes: _coconut.typing.Sequence[Attribute], x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #325 (line in Coconut source)
+@_coconut_tco  #338 (line in Coconut source)
+def addAttributes(attributes: _coconut.typing.Sequence[Attribute], x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #338 (line in Coconut source)
     """
     addAttributes :: HasAttributes a => Attributes -> a -> a
-    """  #328 (line in Coconut source)
-    if attributes:  #329 (line in Coconut source)
-        return _coconut_tail_call_of(_of_type("HasAttributes", "__addAttributes__", x))(attributes)  #329 (line in Coconut source)
-    return x  #329 (line in Coconut source)
+    """  #341 (line in Coconut source)
+    if attributes:  #342 (line in Coconut source)
+        return _coconut_tail_call_of(_of_type("HasAttributes", "__addAttributes__", x))(attributes)  #342 (line in Coconut source)
+    return x  #342 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addAttributes)  #325 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addAttributes)  #338 (line in Coconut source)
 
 
-@_coconut_tco  #332 (line in Coconut source)
-def toPlainText(x: T.Any) -> str:  #332 (line in Coconut source)
+@_coconut_tco  #345 (line in Coconut source)
+def toPlainText(x: T.Any) -> str:  #345 (line in Coconut source)
     """
     toPlainText :: ToPlainText a => a -> Text
-    """  #335 (line in Coconut source)
-    return _coconut_tail_call_of(_of_type("ToPlainText", "__toPlainText__", x))()  #336 (line in Coconut source)
+    """  #348 (line in Coconut source)
+    return _coconut_tail_call_of(_of_type("ToPlainText", "__toPlainText__", x))()  #349 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toPlainText)  #332 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toPlainText)  #345 (line in Coconut source)
 
 
-__all__ = [  #339 (line in Coconut source)
-    "Format",  #340 (line in Coconut source)
-    "ListSpacing",  #341 (line in Coconut source)
-    "EnumeratorType",  #342 (line in Coconut source)
-    "DelimiterType",  #343 (line in Coconut source)
-    "ListType",  #344 (line in Coconut source)
-    "lineBreak",  #345 (line in Coconut source)
-    "softBreak",  #346 (line in Coconut source)
-    "noContent",  #347 (line in Coconut source)
-    "str_",  #348 (line in Coconut source)
-    "entity",  #349 (line in Coconut source)
-    "escapedChar",  #350 (line in Coconut source)
-    "code",  #351 (line in Coconut source)
-    "rawInline",  #352 (line in Coconut source)
-    "emph",  #353 (line in Coconut source)
-    "strong",  #354 (line in Coconut source)
-    "link",  #355 (line in Coconut source)
-    "image",  #356 (line in Coconut source)
-    "paragraph",  #357 (line in Coconut source)
-    "plain",  #358 (line in Coconut source)
-    "heading",  #359 (line in Coconut source)
-    "thematicBreak",  #360 (line in Coconut source)
-    "blockQuote",  #361 (line in Coconut source)
-    "codeBlock",  #362 (line in Coconut source)
-    "rawBlock",  #363 (line in Coconut source)
-    "referenceLinkDefinition",  #364 (line in Coconut source)
-    "list_",  #365 (line in Coconut source)
-    "SourceRange",  #366 (line in Coconut source)
-    "prettyRange",  #367 (line in Coconut source)
-    "ranged",  #368 (line in Coconut source)
-    "addAttributes",  #369 (line in Coconut source)
-    "toPlainText",  #370 (line in Coconut source)
-    "Attribute",  #371 (line in Coconut source)
-    "Attributes",  #372 (line in Coconut source)
-    "TightList",  #373 (line in Coconut source)
-    "LooseList",  #374 (line in Coconut source)
-    "Decimal",  #375 (line in Coconut source)
-    "UpperAlpha",  #376 (line in Coconut source)
-    "LowerAlpha",  #377 (line in Coconut source)
-    "UpperRoman",  #378 (line in Coconut source)
-    "LowerRoman",  #379 (line in Coconut source)
-    "Period",  #380 (line in Coconut source)
-    "OneParen",  #381 (line in Coconut source)
-    "TwoParens",  #382 (line in Coconut source)
-    "BulletList",  #383 (line in Coconut source)
-    "OrderedList"]  #384 (line in Coconut source)
+__all__ = [  #352 (line in Coconut source)
+    "Format",  #353 (line in Coconut source)
+    "ListSpacing",  #354 (line in Coconut source)
+    "EnumeratorType",  #355 (line in Coconut source)
+    "DelimiterType",  #356 (line in Coconut source)
+    "ListType",  #357 (line in Coconut source)
+    "lineBreak",  #358 (line in Coconut source)
+    "softBreak",  #359 (line in Coconut source)
+    "noContent",  #360 (line in Coconut source)
+    "str_",  #361 (line in Coconut source)
+    "entity",  #362 (line in Coconut source)
+    "escapedChar",  #363 (line in Coconut source)
+    "code",  #364 (line in Coconut source)
+    "rawInline",  #365 (line in Coconut source)
+    "emph",  #366 (line in Coconut source)
+    "strong",  #367 (line in Coconut source)
+    "link",  #368 (line in Coconut source)
+    "image",  #369 (line in Coconut source)
+    "paragraph",  #370 (line in Coconut source)
+    "plain",  #371 (line in Coconut source)
+    "heading",  #372 (line in Coconut source)
+    "thematicBreak",  #373 (line in Coconut source)
+    "blockQuote",  #374 (line in Coconut source)
+    "codeBlock",  #375 (line in Coconut source)
+    "rawBlock",  #376 (line in Coconut source)
+    "referenceLinkDefinition",  #377 (line in Coconut source)
+    "list_",  #378 (line in Coconut source)
+    "SourceRange",  #379 (line in Coconut source)
+    "prettyRange",  #380 (line in Coconut source)
+    "ranged",  #381 (line in Coconut source)
+    "addAttributes",  #382 (line in Coconut source)
+    "toPlainText",  #383 (line in Coconut source)
+    "Attribute",  #384 (line in Coconut source)
+    "Attributes",  #385 (line in Coconut source)
+    "TightList",  #386 (line in Coconut source)
+    "LooseList",  #387 (line in Coconut source)
+    "Decimal",  #388 (line in Coconut source)
+    "UpperAlpha",  #389 (line in Coconut source)
+    "LowerAlpha",  #390 (line in Coconut source)
+    "UpperRoman",  #391 (line in Coconut source)
+    "LowerRoman",  #392 (line in Coconut source)
+    "Period",  #393 (line in Coconut source)
+    "OneParen",  #394 (line in Coconut source)
+    "TwoParens",  #395 (line in Coconut source)
+    "BulletList",  #396 (line in Coconut source)
+    "OrderedList"]  #397 (line in Coconut source)

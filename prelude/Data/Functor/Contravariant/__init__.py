@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x61bea0f1
+# __coconut_hash__ = 0x80be1766
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Functor/Contravariant/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -125,284 +125,287 @@ def contramap(func: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any
     """
     contramap :: Contravariant f => (a' -> a) -> f a -> f a'
     """  #28 (line in Coconut source)
-    if (defines)(x, "__contramap__"):  #29 (line in Coconut source)
-        return _coconut_tail_call_of(method(x, "__contramap__"))(func)  #29 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("Contravariant", x)  #29 (line in Coconut source)
+    if (defines)(x, "__contramap__"):  #31 (line in Coconut source)
+        return _coconut_tail_call_of(method(x, "__contramap__"))(func)  #30 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("Contravariant", x)  #32 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(contramap)  #25 (line in Coconut source)
 
 
-@_coconut_tco  #32 (line in Coconut source)
-def contramapFlipped(x: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #32 (line in Coconut source)
+@_coconut_tco  #36 (line in Coconut source)
+def contramapFlipped(x: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #36 (line in Coconut source)
     """
     (>$$<) :: Contravariant f => f b -> (a -> b) -> f a
-    """  #35 (line in Coconut source)
-    return _coconut_tail_call_of(contramap)(func, x)  #36 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    return _coconut_tail_call_of(contramap)(func, x)  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(contramapFlipped)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(contramapFlipped)  #36 (line in Coconut source)
 
 
-@_coconut_tco  #39 (line in Coconut source)
-def contramapConst(b: T.Any, x: T.Any) -> T.Any:  #39 (line in Coconut source)
+@_coconut_tco  #43 (line in Coconut source)
+def contramapConst(b: T.Any, x: T.Any) -> T.Any:  #43 (line in Coconut source)
     """
     (>$) :: Contravariant f => b -> f b -> f a
-    """  #42 (line in Coconut source)
-    return _coconut_tail_call_of(contramap)(const(b), x)  #43 (line in Coconut source)
+    """  #46 (line in Coconut source)
+    return _coconut_tail_call_of(contramap)(const(b), x)  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(contramapConst)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(contramapConst)  #43 (line in Coconut source)
 
 
-_coconut_op_U3e_U24_U3c = contramap  #50 (line in Coconut source)
-_coconut_op_U3e_U24_U24_U3c = contramapFlipped  #51 (line in Coconut source)
-_coconut_op_U3e_U24 = contramapConst  #52 (line in Coconut source)
-_coconut_op_U24_U3c = flip(contramapConst)  #53 (line in Coconut source)
+_coconut_op_U3e_U24_U3c = contramap  #54 (line in Coconut source)
+_coconut_op_U3e_U24_U24_U3c = contramapFlipped  #55 (line in Coconut source)
+_coconut_op_U3e_U24 = contramapConst  #56 (line in Coconut source)
+_coconut_op_U24_U3c = flip(contramapConst)  #57 (line in Coconut source)
 
 
-class Predicate(_coconut.typing.NamedTuple("Predicate", [("getPredicate", '_coconut.typing.Callable[[T.Any], bool]')]), Wrapper):  #56 (line in Coconut source)
+class Predicate(_coconut.typing.NamedTuple("Predicate", [("getPredicate", '_coconut.typing.Callable[[T.Any], bool]')]), Wrapper):  #60 (line in Coconut source)
     """
     newtype Predicate a = Predicate {getPredicate :: a -> Bool}
     -- a Monoid under conjunction
-    """  #60 (line in Coconut source)
-    __slots__ = ()  #56 (line in Coconut source)
-    _coconut_is_data = True  #56 (line in Coconut source)
-    __match_args__ = ('getPredicate',)  #56 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #56 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #56 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #56 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #56 (line in Coconut source)
-    def __eq__(self, other):  #56 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #56 (line in Coconut source)
-    def __hash__(self):  #56 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #56 (line in Coconut source)
-    if not TYPE_CHECKING:  #56 (line in Coconut source)
-        getPredicate: _coconut.typing.Callable[[T.Any], bool]  #56 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #56 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #56 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #56 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #56 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #56 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getPredicate,) = _coconut.data_field_getters(1)  #56 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #56 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    __slots__ = ()  #60 (line in Coconut source)
+    _coconut_is_data = True  #60 (line in Coconut source)
+    __match_args__ = ('getPredicate',)  #60 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #60 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #60 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #60 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #60 (line in Coconut source)
+    def __eq__(self, other):  #60 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #60 (line in Coconut source)
+    def __hash__(self):  #60 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #60 (line in Coconut source)
+    if not TYPE_CHECKING:  #60 (line in Coconut source)
+        getPredicate: _coconut.typing.Callable[[T.Any], bool]  #60 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #60 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #60 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #60 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #60 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #60 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getPredicate,) = _coconut.data_field_getters(1)  #60 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #60 (line in Coconut source)
 
-    def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Predicate:  #61 (line in Coconut source)
-        return Predicate(_coconut_base_compose(func, (self.getPredicate, 0, False)))  #61 (line in Coconut source)
-
-
-    def __mappend__(self, other: Predicate) -> Predicate:  #63 (line in Coconut source)
-        return Predicate(lambda x: self.getPredicate(x) and other.getPredicate(x))  #64 (line in Coconut source)
+    def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Predicate:  #65 (line in Coconut source)
+        return Predicate(  #65 (line in Coconut source)
+            _coconut_base_compose(func, (self.getPredicate, 0, False)))  #66 (line in Coconut source)
 
 
-    @staticmethod  #66 (line in Coconut source)
-    def __mempty__() -> Predicate:  #67 (line in Coconut source)
-        return Predicate(lambda _: True)  #67 (line in Coconut source)
+    def __mappend__(self, other: Predicate) -> Predicate:  #69 (line in Coconut source)
+        return Predicate(lambda x: self.getPredicate(x) and other.getPredicate(x))  #70 (line in Coconut source)
 
 
-    @_coconut_tco  #69 (line in Coconut source)
-    def __call__(self, x: T.Any) -> bool:  #69 (line in Coconut source)
-        return _coconut_tail_call_of(self.getPredicate)(x)  #69 (line in Coconut source)
+    @staticmethod  #72 (line in Coconut source)
+    def __mempty__() -> Predicate:  #73 (line in Coconut source)
+        return Predicate(lambda _: True)  #73 (line in Coconut source)
+
+
+    @_coconut_tco  #75 (line in Coconut source)
+    def __call__(self, x: T.Any) -> bool:  #75 (line in Coconut source)
+        return _coconut_tail_call_of(self.getPredicate)(x)  #75 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getPredicate',))  #69 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getPredicate',))  #75 (line in Coconut source)
 
-class Comparison(_coconut.typing.NamedTuple("Comparison", [("getComparison", '_coconut.typing.Callable[[T.Any, T.Any], T.Any]')]), Wrapper):  #72 (line in Coconut source)
+class Comparison(_coconut.typing.NamedTuple("Comparison", [("getComparison", '_coconut.typing.Callable[[T.Any, T.Any], T.Any]')]), Wrapper):  #78 (line in Coconut source)
     """
     newtype Comparison a = Comparison {getComparison :: a -> a -> Ordering}
     -- a Monoid that compares lexicographically (by the first comparison,
     --  then the second on ties, ...)
-    """  #77 (line in Coconut source)
+    """  #83 (line in Coconut source)
 
-    __slots__ = ()  #72 (line in Coconut source)
-    _coconut_is_data = True  #72 (line in Coconut source)
-    __match_args__ = ('getComparison',)  #72 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #72 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #72 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #72 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #72 (line in Coconut source)
-    def __eq__(self, other):  #72 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #72 (line in Coconut source)
-    def __hash__(self):  #72 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #72 (line in Coconut source)
-    if not TYPE_CHECKING:  #72 (line in Coconut source)
-        getComparison: _coconut.typing.Callable[[T.Any, T.Any], T.Any]  #72 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #72 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #72 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #72 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #72 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #72 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getComparison,) = _coconut.data_field_getters(1)  #72 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #72 (line in Coconut source)
+    __slots__ = ()  #78 (line in Coconut source)
+    _coconut_is_data = True  #78 (line in Coconut source)
+    __match_args__ = ('getComparison',)  #78 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #78 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #78 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #78 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #78 (line in Coconut source)
+    def __eq__(self, other):  #78 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #78 (line in Coconut source)
+    def __hash__(self):  #78 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #78 (line in Coconut source)
+    if not TYPE_CHECKING:  #78 (line in Coconut source)
+        getComparison: _coconut.typing.Callable[[T.Any, T.Any], T.Any]  #78 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #78 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #78 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #78 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #78 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #78 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getComparison,) = _coconut.data_field_getters(1)  #78 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #78 (line in Coconut source)
 
-    def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Comparison:  #79 (line in Coconut source)
-        return Comparison(lambda x, y: self.getComparison(func(x), func(y)))  #80 (line in Coconut source)
-
-
-    def __mappend__(self, other: Comparison) -> Comparison:  #82 (line in Coconut source)
-        return Comparison(lambda x, y: mappend(self.getComparison(x, y), other.getComparison(x, y)))  #83 (line in Coconut source)
+    def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Comparison:  #85 (line in Coconut source)
+        return Comparison(lambda x, y: self.getComparison(func(x), func(y)))  #86 (line in Coconut source)
 
 
-    @staticmethod  #85 (line in Coconut source)
-    def __mempty__() -> Comparison:  #86 (line in Coconut source)
-        return Comparison(lambda x, y: EQ())  #86 (line in Coconut source)
+    def __mappend__(self, other: Comparison) -> Comparison:  #88 (line in Coconut source)
+        return Comparison(  #89 (line in Coconut source)
+            lambda x, y: mappend(self.getComparison(x, y), other.getComparison(x, y)))  #90 (line in Coconut source)
 
 
-    @_coconut_tco  #88 (line in Coconut source)
-    def __call__(self, x: T.Any, y: T.Any) -> T.Any:  #88 (line in Coconut source)
-        return _coconut_tail_call_of(self.getComparison)(x, y)  #88 (line in Coconut source)
+    @staticmethod  #93 (line in Coconut source)
+    def __mempty__() -> Comparison:  #94 (line in Coconut source)
+        return Comparison(lambda x, y: EQ())  #94 (line in Coconut source)
+
+
+    @_coconut_tco  #96 (line in Coconut source)
+    def __call__(self, x: T.Any, y: T.Any) -> T.Any:  #96 (line in Coconut source)
+        return _coconut_tail_call_of(self.getComparison)(x, y)  #96 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getComparison',))  #88 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getComparison',))  #96 (line in Coconut source)
 
-class Equivalence(_coconut.typing.NamedTuple("Equivalence", [("getEquivalence", '_coconut.typing.Callable[[T.Any, T.Any], bool]')]), Wrapper):  #91 (line in Coconut source)
+class Equivalence(_coconut.typing.NamedTuple("Equivalence", [("getEquivalence", '_coconut.typing.Callable[[T.Any, T.Any], bool]')]), Wrapper):  #99 (line in Coconut source)
     """
     newtype Equivalence a = Equivalence {getEquivalence :: a -> a -> Bool}
     -- a Monoid under conjunction
-    """  #95 (line in Coconut source)
+    """  #103 (line in Coconut source)
 
-    __slots__ = ()  #91 (line in Coconut source)
-    _coconut_is_data = True  #91 (line in Coconut source)
-    __match_args__ = ('getEquivalence',)  #91 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #91 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #91 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #91 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #91 (line in Coconut source)
-    def __eq__(self, other):  #91 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #91 (line in Coconut source)
-    def __hash__(self):  #91 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #91 (line in Coconut source)
-    if not TYPE_CHECKING:  #91 (line in Coconut source)
-        getEquivalence: _coconut.typing.Callable[[T.Any, T.Any], bool]  #91 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #91 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #91 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #91 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #91 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #91 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getEquivalence,) = _coconut.data_field_getters(1)  #91 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #91 (line in Coconut source)
+    __slots__ = ()  #99 (line in Coconut source)
+    _coconut_is_data = True  #99 (line in Coconut source)
+    __match_args__ = ('getEquivalence',)  #99 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #99 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #99 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #99 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #99 (line in Coconut source)
+    def __eq__(self, other):  #99 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #99 (line in Coconut source)
+    def __hash__(self):  #99 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #99 (line in Coconut source)
+    if not TYPE_CHECKING:  #99 (line in Coconut source)
+        getEquivalence: _coconut.typing.Callable[[T.Any, T.Any], bool]  #99 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #99 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #99 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #99 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #99 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #99 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getEquivalence,) = _coconut.data_field_getters(1)  #99 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #99 (line in Coconut source)
 
-    def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Equivalence:  #97 (line in Coconut source)
-        return Equivalence(lambda x, y: self.getEquivalence(func(x), func(y)))  #98 (line in Coconut source)
-
-
-    def __mappend__(self, other: Equivalence) -> Equivalence:  #100 (line in Coconut source)
-        return Equivalence(lambda x, y: self.getEquivalence(x, y) and other.getEquivalence(x, y))  #101 (line in Coconut source)
+    def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Equivalence:  #105 (line in Coconut source)
+        return Equivalence(lambda x, y: self.getEquivalence(func(x), func(y)))  #106 (line in Coconut source)
 
 
-    @staticmethod  #103 (line in Coconut source)
-    def __mempty__() -> Equivalence:  #104 (line in Coconut source)
-        return Equivalence(lambda x, y: True)  #104 (line in Coconut source)
+    def __mappend__(self, other: Equivalence) -> Equivalence:  #108 (line in Coconut source)
+        return Equivalence(lambda x, y: self.getEquivalence(x, y) and other.getEquivalence(x, y))  #109 (line in Coconut source)
 
 
-    @_coconut_tco  #106 (line in Coconut source)
-    def __call__(self, x: T.Any, y: T.Any) -> bool:  #106 (line in Coconut source)
-        return _coconut_tail_call_of(self.getEquivalence)(x, y)  #106 (line in Coconut source)
+    @staticmethod  #111 (line in Coconut source)
+    def __mempty__() -> Equivalence:  #112 (line in Coconut source)
+        return Equivalence(lambda x, y: True)  #112 (line in Coconut source)
+
+
+    @_coconut_tco  #114 (line in Coconut source)
+    def __call__(self, x: T.Any, y: T.Any) -> bool:  #114 (line in Coconut source)
+        return _coconut_tail_call_of(self.getEquivalence)(x, y)  #114 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getEquivalence',))  #106 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getEquivalence',))  #114 (line in Coconut source)
 
-class Op(_coconut.typing.NamedTuple("Op", [("getOp", '_coconut.typing.Callable[[T.Any], T.Any]')]), Wrapper):  #109 (line in Coconut source)
+class Op(_coconut.typing.NamedTuple("Op", [("getOp", '_coconut.typing.Callable[[T.Any], T.Any]')]), Wrapper):  #117 (line in Coconut source)
     """
     newtype Op a b = Op {getOp :: b -> a}
     -- a function, contravariant in its argument
-    """  #113 (line in Coconut source)
-    __slots__ = ()  #109 (line in Coconut source)
-    _coconut_is_data = True  #109 (line in Coconut source)
-    __match_args__ = ('getOp',)  #109 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #109 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #109 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #109 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #109 (line in Coconut source)
-    def __eq__(self, other):  #109 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #109 (line in Coconut source)
-    def __hash__(self):  #109 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #109 (line in Coconut source)
-    if not TYPE_CHECKING:  #109 (line in Coconut source)
-        getOp: _coconut.typing.Callable[[T.Any], T.Any]  #109 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #109 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #109 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #109 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #109 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #109 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getOp,) = _coconut.data_field_getters(1)  #109 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #109 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    __slots__ = ()  #117 (line in Coconut source)
+    _coconut_is_data = True  #117 (line in Coconut source)
+    __match_args__ = ('getOp',)  #117 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #117 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #117 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #117 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #117 (line in Coconut source)
+    def __eq__(self, other):  #117 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #117 (line in Coconut source)
+    def __hash__(self):  #117 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #117 (line in Coconut source)
+    if not TYPE_CHECKING:  #117 (line in Coconut source)
+        getOp: _coconut.typing.Callable[[T.Any], T.Any]  #117 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #117 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #117 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #117 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #117 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #117 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getOp,) = _coconut.data_field_getters(1)  #117 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #117 (line in Coconut source)
 
-    def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Op:  #114 (line in Coconut source)
-        return Op(_coconut_base_compose(func, (self.getOp, 0, False)))  #114 (line in Coconut source)
-
-
-    def __mappend__(self, other: Op) -> Op:  #116 (line in Coconut source)
-        return Op(lambda x: mappend(self.getOp(x), other.getOp(x)))  #116 (line in Coconut source)
+    def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Op:  #122 (line in Coconut source)
+        return Op(_coconut_base_compose(func, (self.getOp, 0, False)))  #122 (line in Coconut source)
 
 
-    @staticmethod  #118 (line in Coconut source)
-    def __mempty__() -> Op:  #119 (line in Coconut source)
-        return Op(lambda _: mempty)  #119 (line in Coconut source)
+    def __mappend__(self, other: Op) -> Op:  #124 (line in Coconut source)
+        return Op(  #124 (line in Coconut source)
+            lambda x: mappend(self.getOp(x), other.getOp(x)))  #125 (line in Coconut source)
 
 
-    @_coconut_tco  #121 (line in Coconut source)
-    def __call__(self, x: T.Any) -> T.Any:  #121 (line in Coconut source)
-        return _coconut_tail_call_of(self.getOp)(x)  #121 (line in Coconut source)
+    @staticmethod  #128 (line in Coconut source)
+    def __mempty__() -> Op:  #129 (line in Coconut source)
+        return Op(lambda _: mempty)  #129 (line in Coconut source)
+
+
+    @_coconut_tco  #131 (line in Coconut source)
+    def __call__(self, x: T.Any) -> T.Any:  #131 (line in Coconut source)
+        return _coconut_tail_call_of(self.getOp)(x)  #131 (line in Coconut source)
 
 
 #: defaultComparison :: Ord a => Comparison a
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getOp',))  #121 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getOp',))  #131 (line in Coconut source)
 
-defaultComparison: Comparison = Comparison(compare)  #125 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #125 (line in Coconut source)
+defaultComparison: Comparison = Comparison(compare)  #135 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #135 (line in Coconut source)
 
 #: defaultEquivalence :: Eq a => Equivalence a
-defaultEquivalence: Equivalence = Equivalence((_coconut.operator.eq))  #128 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #128 (line in Coconut source)
+defaultEquivalence: Equivalence = Equivalence((_coconut.operator.eq))  #138 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #138 (line in Coconut source)
 
 
-def comparisonEquivalence(c: Comparison) -> Equivalence:  #131 (line in Coconut source)
+def comparisonEquivalence(c: Comparison) -> Equivalence:  #141 (line in Coconut source)
     """
     comparisonEquivalence :: Comparison a -> Equivalence a
-    """  #134 (line in Coconut source)
-    return Equivalence(lambda x, y: c.getComparison(x, y) == EQ())  #135 (line in Coconut source)
+    """  #144 (line in Coconut source)
+    return Equivalence(lambda x, y: c.getComparison(x, y) == EQ())  #145 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(comparisonEquivalence)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(comparisonEquivalence)  #141 (line in Coconut source)
 
 
-getPredicate = ((lambda _coconut_obj: _coconut_obj.getPredicate) if TYPE_CHECKING else _coconut.operator.attrgetter("getPredicate"))  #138 (line in Coconut source)
-getComparison = ((lambda _coconut_obj: _coconut_obj.getComparison) if TYPE_CHECKING else _coconut.operator.attrgetter("getComparison"))  #139 (line in Coconut source)
-getEquivalence = ((lambda _coconut_obj: _coconut_obj.getEquivalence) if TYPE_CHECKING else _coconut.operator.attrgetter("getEquivalence"))  #140 (line in Coconut source)
-getOp = ((lambda _coconut_obj: _coconut_obj.getOp) if TYPE_CHECKING else _coconut.operator.attrgetter("getOp"))  #141 (line in Coconut source)
+getPredicate = ((lambda _coconut_obj: _coconut_obj.getPredicate) if TYPE_CHECKING else _coconut.operator.attrgetter("getPredicate"))  #148 (line in Coconut source)
+getComparison = ((lambda _coconut_obj: _coconut_obj.getComparison) if TYPE_CHECKING else _coconut.operator.attrgetter("getComparison"))  #149 (line in Coconut source)
+getEquivalence = ((lambda _coconut_obj: _coconut_obj.getEquivalence) if TYPE_CHECKING else _coconut.operator.attrgetter("getEquivalence"))  #150 (line in Coconut source)
+getOp = ((lambda _coconut_obj: _coconut_obj.getOp) if TYPE_CHECKING else _coconut.operator.attrgetter("getOp"))  #151 (line in Coconut source)
 
 
-@_coconut_tco  #144 (line in Coconut source)
-def phantom(x: T.Any) -> T.Any:  #144 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def phantom(x: T.Any) -> T.Any:  #154 (line in Coconut source)
     """
     phantom :: (Functor f, Contravariant f) => f a -> f b
     -- anything that's both can't contain an a
-    """  #148 (line in Coconut source)
-    return _coconut_tail_call_of(contramap)(const(()), fmap(const(()), x))  #149 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    return _coconut_tail_call_of(contramap)(const(()), fmap(const(()), x))  #159 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(phantom)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(phantom)  #154 (line in Coconut source)
 
 
-__all__ = [  #152 (line in Coconut source)
-    "Contravariant",  #153 (line in Coconut source)
-    "contramap",  #154 (line in Coconut source)
-    "contramapFlipped",  #155 (line in Coconut source)
-    "contramapConst", "_coconut_op_U3e_U24_U3c", "_coconut_op_U3e_U24_U24_U3c",  #156 (line in Coconut source)
-    "Predicate",  #159 (line in Coconut source)
-    "Comparison",  #160 (line in Coconut source)
-    "Equivalence",  #161 (line in Coconut source)
-    "Op",  #162 (line in Coconut source)
-    "defaultComparison",  #163 (line in Coconut source)
-    "defaultEquivalence",  #164 (line in Coconut source)
-    "comparisonEquivalence",  #165 (line in Coconut source)
-    "getPredicate",  #166 (line in Coconut source)
-    "getComparison",  #167 (line in Coconut source)
-    "getEquivalence",  #168 (line in Coconut source)
-    "getOp",  #169 (line in Coconut source)
-    "phantom", "_coconut_op_U3e_U24", "_coconut_op_U24_U3c"]  #170 (line in Coconut source)
+__all__ = [  #162 (line in Coconut source)
+    "Contravariant",  #163 (line in Coconut source)
+    "contramap",  #164 (line in Coconut source)
+    "contramapFlipped",  #165 (line in Coconut source)
+    "contramapConst", "_coconut_op_U3e_U24_U3c", "_coconut_op_U3e_U24_U24_U3c",  #166 (line in Coconut source)
+    "Predicate",  #169 (line in Coconut source)
+    "Comparison",  #170 (line in Coconut source)
+    "Equivalence",  #171 (line in Coconut source)
+    "Op",  #172 (line in Coconut source)
+    "defaultComparison",  #173 (line in Coconut source)
+    "defaultEquivalence",  #174 (line in Coconut source)
+    "comparisonEquivalence",  #175 (line in Coconut source)
+    "getPredicate",  #176 (line in Coconut source)
+    "getComparison",  #177 (line in Coconut source)
+    "getEquivalence",  #178 (line in Coconut source)
+    "getOp",  #179 (line in Coconut source)
+    "phantom", "_coconut_op_U3e_U24", "_coconut_op_U24_U3c"]  #180 (line in Coconut source)

@@ -46,7 +46,9 @@ def fresh[A](supply: PointSupply[A], x: A) -> (PointSupply[A]; Point[A]) =
     -- with another point, which has a descriptor
     """
     (
-        PointSupply(supply.next + 1, _inttree.insert(supply.next, _Info(0, x), supply.links)),
+        PointSupply(
+            supply.next + 1, _inttree.insert(supply.next, _Info(0, x), supply.links)
+        ),
         Point(supply.next),
     )
 
@@ -98,7 +100,9 @@ def union[A](supply: PointSupply[A], p1: Point[A], p2: Point[A]) -> PointSupply[
         return supply
     smaller, larger = (b, a) if x.rank > y.rank else (a, b)
     info = _Info(max(x.rank, y.rank) + (x.rank == y.rank), y.descriptor)
-    links = _inttree.insert(larger, info, _inttree.insert(smaller, _Joined(larger), supply.links))
+    links = _inttree.insert(
+        larger, info, _inttree.insert(smaller, _Joined(larger), supply.links)
+    )
     return PointSupply(supply.next, links)
 
 

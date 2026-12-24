@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9d520b5d
+# __coconut_hash__ = 0x75281336
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Diagrams/Located.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -169,144 +169,147 @@ class Located(_coconut_data_fields_Located[_coconut_typevar_A_0], _coconut.typin
         __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
 
     def __moveOriginTo__(self, o: Point) -> Located[_coconut_typevar_A_0]:  #38 (line in Coconut source)
-        return Located(moveOriginTo(o, self.loc), self.unLoc)  #38 (line in Coconut source)
+        return Located(  #38 (line in Coconut source)
+            moveOriginTo(o, self.loc), self.unLoc)  #39 (line in Coconut source)
 
 
-    def __transform__(self, t: Transformation) -> Located[_coconut_typevar_A_0]:  #40 (line in Coconut source)
-        return Located(papply(t, self.loc), transform(dropTransl(t), self.unLoc))  #41 (line in Coconut source)
-
-
-    @_coconut_tco  #43 (line in Coconut source)
-    def __getEnvelope__(self) -> Envelope:  #43 (line in Coconut source)
-        return _coconut_tail_call_of(moveTo)(self.loc, getEnvelope(self.unLoc))  #43 (line in Coconut source)
+    def __transform__(self, t: Transformation) -> Located[_coconut_typevar_A_0]:  #42 (line in Coconut source)
+        return Located(papply(t, self.loc), transform(dropTransl(t), self.unLoc))  #43 (line in Coconut source)
 
 
     @_coconut_tco  #45 (line in Coconut source)
-    def __getTrace__(self) -> Trace:  #45 (line in Coconut source)
-        return _coconut_tail_call_of(moveTo)(self.loc, getTrace(self.unLoc))  #45 (line in Coconut source)
+    def __getEnvelope__(self) -> Envelope:  #45 (line in Coconut source)
+        return _coconut_tail_call_of(moveTo)(self.loc, getEnvelope(self.unLoc))  #45 (line in Coconut source)
 
 
-    def __qualify__(self, name: Name) -> Located[_coconut_typevar_A_0]:  #47 (line in Coconut source)
-        return Located(self.loc, _qualify(name, self.unLoc))  #47 (line in Coconut source)
+    @_coconut_tco  #47 (line in Coconut source)
+    def __getTrace__(self) -> Trace:  #47 (line in Coconut source)
+        return _coconut_tail_call_of(moveTo)(self.loc, getTrace(self.unLoc))  #47 (line in Coconut source)
 
 
-    @_coconut_tco  #49 (line in Coconut source)
-    def _moved(self, v: T.Any) -> Point:  #49 (line in Coconut source)
-        return _coconut_tail_call_of(P)(self.loc.unP + v)  #49 (line in Coconut source)
-
-
-    @_coconut_tco  #51 (line in Coconut source)
-    def __atParam__(self, t: float) -> Point:  #51 (line in Coconut source)
-        return _coconut_tail_call_of(self._moved)(atParam(self.unLoc, t))  #51 (line in Coconut source)
+    def __qualify__(self, name: Name) -> Located[_coconut_typevar_A_0]:  #49 (line in Coconut source)
+        return Located(  #49 (line in Coconut source)
+            self.loc, _qualify(name, self.unLoc))  #50 (line in Coconut source)
 
 
     @_coconut_tco  #53 (line in Coconut source)
-    def __domainLower__(self) -> float:  #53 (line in Coconut source)
-        return _coconut_tail_call_of(domainLower)(self.unLoc)  #53 (line in Coconut source)
+    def _moved(self, v: T.Any) -> Point:  #53 (line in Coconut source)
+        return _coconut_tail_call_of(P)(self.loc.unP + v)  #53 (line in Coconut source)
 
 
     @_coconut_tco  #55 (line in Coconut source)
-    def __domainUpper__(self) -> float:  #55 (line in Coconut source)
-        return _coconut_tail_call_of(domainUpper)(self.unLoc)  #55 (line in Coconut source)
+    def __atParam__(self, t: float) -> Point:  #55 (line in Coconut source)
+        return _coconut_tail_call_of(self._moved)(atParam(self.unLoc, t))  #55 (line in Coconut source)
 
 
     @_coconut_tco  #57 (line in Coconut source)
-    def __atStart__(self) -> Point:  #57 (line in Coconut source)
-        return _coconut_tail_call_of(self._moved)(atStart(self.unLoc))  #57 (line in Coconut source)
+    def __domainLower__(self) -> float:  #57 (line in Coconut source)
+        return _coconut_tail_call_of(domainLower)(self.unLoc)  #57 (line in Coconut source)
 
 
     @_coconut_tco  #59 (line in Coconut source)
-    def __atEnd__(self) -> Point:  #59 (line in Coconut source)
-        return _coconut_tail_call_of(self._moved)(atEnd(self.unLoc))  #59 (line in Coconut source)
+    def __domainUpper__(self) -> float:  #59 (line in Coconut source)
+        return _coconut_tail_call_of(domainUpper)(self.unLoc)  #59 (line in Coconut source)
 
 
-    def __splitAtParam__(self, t: float) -> (_coconut.typing.Tuple[Located[_coconut_typevar_A_0], Located[_coconut_typevar_A_0]]):  #61 (line in Coconut source)
-        before, after = splitAtParam(self.unLoc, t)  #62 (line in Coconut source)
-        return (Located(self.loc, before), Located(self.__atParam__(t), after))  #63 (line in Coconut source)
+    @_coconut_tco  #61 (line in Coconut source)
+    def __atStart__(self) -> Point:  #61 (line in Coconut source)
+        return _coconut_tail_call_of(self._moved)(atStart(self.unLoc))  #61 (line in Coconut source)
 
 
-    def __section__(self, t1: float, t2: float) -> Located[_coconut_typevar_A_0]:  #65 (line in Coconut source)
-        return Located(self.__atParam__(t1), section(self.unLoc, t1, t2))  #66 (line in Coconut source)
+    @_coconut_tco  #63 (line in Coconut source)
+    def __atEnd__(self) -> Point:  #63 (line in Coconut source)
+        return _coconut_tail_call_of(self._moved)(atEnd(self.unLoc))  #63 (line in Coconut source)
 
 
-    def __reverseDomain__(self) -> Located[_coconut_typevar_A_0]:  #68 (line in Coconut source)
-        return Located(self.__atEnd__(), reverseDomain(self.unLoc))  #68 (line in Coconut source)
+    def __splitAtParam__(self, t: float) -> (_coconut.typing.Tuple[Located[_coconut_typevar_A_0], Located[_coconut_typevar_A_0]]):  #65 (line in Coconut source)
+        before, after = splitAtParam(self.unLoc, t)  #66 (line in Coconut source)
+        return (Located(self.loc, before), Located(self.__atParam__(t), after))  #67 (line in Coconut source)
 
 
-    @_coconut_tco  #70 (line in Coconut source)
-    def __arcLengthBounded__(self, eps: float) -> (_coconut.typing.Tuple[float, float]):  #70 (line in Coconut source)
-        return _coconut_tail_call_of(arcLengthBounded)(eps, self.unLoc)  #70 (line in Coconut source)
+    def __section__(self, t1: float, t2: float) -> Located[_coconut_typevar_A_0]:  #69 (line in Coconut source)
+        return Located(self.__atParam__(t1), section(self.unLoc, t1, t2))  #70 (line in Coconut source)
 
 
-    @_coconut_tco  #72 (line in Coconut source)
-    def __arcLengthToParam__(self, eps: float, length: float) -> float:  #72 (line in Coconut source)
-        return _coconut_tail_call_of(arcLengthToParam)(eps, self.unLoc, length)  #72 (line in Coconut source)
-
-
-    @_coconut_tco  #74 (line in Coconut source)
-    def __tangentAtParam__(self, t: float) -> T.Any:  #74 (line in Coconut source)
-        return _coconut_tail_call_of(tangentAtParam)(self.unLoc, t)  #74 (line in Coconut source)
+    def __reverseDomain__(self) -> Located[_coconut_typevar_A_0]:  #72 (line in Coconut source)
+        return Located(  #72 (line in Coconut source)
+            self.__atEnd__(), reverseDomain(self.unLoc))  #73 (line in Coconut source)
 
 
     @_coconut_tco  #76 (line in Coconut source)
-    def __tangentAtStart__(self) -> T.Any:  #76 (line in Coconut source)
-        return _coconut_tail_call_of(tangentAtStart)(self.unLoc)  #76 (line in Coconut source)
+    def __arcLengthBounded__(self, eps: float) -> (_coconut.typing.Tuple[float, float]):  #76 (line in Coconut source)
+        return _coconut_tail_call_of(arcLengthBounded)(eps, self.unLoc)  #76 (line in Coconut source)
 
 
     @_coconut_tco  #78 (line in Coconut source)
-    def __tangentAtEnd__(self) -> T.Any:  #78 (line in Coconut source)
-        return _coconut_tail_call_of(tangentAtEnd)(self.unLoc)  #78 (line in Coconut source)
+    def __arcLengthToParam__(self, eps: float, length: float) -> float:  #78 (line in Coconut source)
+        return _coconut_tail_call_of(arcLengthToParam)(eps, self.unLoc, length)  #79 (line in Coconut source)
+
+
+    @_coconut_tco  #82 (line in Coconut source)
+    def __tangentAtParam__(self, t: float) -> T.Any:  #82 (line in Coconut source)
+        return _coconut_tail_call_of(tangentAtParam)(self.unLoc, t)  #82 (line in Coconut source)
+
+
+    @_coconut_tco  #84 (line in Coconut source)
+    def __tangentAtStart__(self) -> T.Any:  #84 (line in Coconut source)
+        return _coconut_tail_call_of(tangentAtStart)(self.unLoc)  #84 (line in Coconut source)
+
+
+    @_coconut_tco  #86 (line in Coconut source)
+    def __tangentAtEnd__(self) -> T.Any:  #86 (line in Coconut source)
+        return _coconut_tail_call_of(tangentAtEnd)(self.unLoc)  #86 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('loc', 'unLoc'))  #78 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('loc', 'unLoc'))  #86 (line in Coconut source)
 
-Loc = Located  #81 (line in Coconut source)
+Loc = Located  #89 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #84 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #92 (line in Coconut source)
 
-def at(x: _coconut_typevar_A_1, p: Point) -> Located[_coconut_typevar_A_1]:  #84 (line in Coconut source)
+def at(x: _coconut_typevar_A_1, p: Point) -> Located[_coconut_typevar_A_1]:  #92 (line in Coconut source)
     """
     at :: a -> Point (V a) (N a) -> Located a
-    """  #87 (line in Coconut source)
-    return Located(p, x)  #88 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return Located(p, x)  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(at)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(at)  #92 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #91 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #99 (line in Coconut source)
 
-def viewLoc(x: Located[_coconut_typevar_A_2]) -> (_coconut.typing.Tuple[Point, _coconut_typevar_A_2]):  #91 (line in Coconut source)
+def viewLoc(x: Located[_coconut_typevar_A_2]) -> (_coconut.typing.Tuple[Point, _coconut_typevar_A_2]):  #99 (line in Coconut source)
     """
     viewLoc :: Located a -> (Point (V a) (N a), a)
-    """  #94 (line in Coconut source)
-    return (x.loc, x.unLoc)  #95 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return (x.loc, x.unLoc)  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(viewLoc)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(viewLoc)  #99 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #98 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #98 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #106 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #106 (line in Coconut source)
 
-def mapLoc(func: _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut_typevar_B_0], x: Located[_coconut_typevar_A_3]) -> Located[_coconut_typevar_B_0]:  #98 (line in Coconut source)
+def mapLoc(func: _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut_typevar_B_0], x: Located[_coconut_typevar_A_3]) -> Located[_coconut_typevar_B_0]:  #106 (line in Coconut source)
     """
     mapLoc :: (a -> b) -> Located a -> Located b
-    """  #101 (line in Coconut source)
-    return Located(x.loc, func(x.unLoc))  #102 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return Located(x.loc, func(x.unLoc))  #110 (line in Coconut source)
 
 
 #: located :: Lens (Located a) (Located b) a b
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapLoc)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapLoc)  #106 (line in Coconut source)
 
 
-located = lens(((lambda _coconut_obj: _coconut_obj.unLoc) if TYPE_CHECKING else _coconut.operator.attrgetter("unLoc")), lambda x, y: Located(x.loc, y))  #106 (line in Coconut source)
+located = lens(((lambda _coconut_obj: _coconut_obj.unLoc) if TYPE_CHECKING else _coconut.operator.attrgetter("unLoc")), lambda x, y: Located(x.loc, y))  #114 (line in Coconut source)
 
 
 #: _loc :: Lens' (Located a) (Point (V a) (N a))
-_loc = lens(((lambda _coconut_obj: _coconut_obj.loc) if TYPE_CHECKING else _coconut.operator.attrgetter("loc")), lambda x, p: Located(p, x.unLoc))  #110 (line in Coconut source)
+_loc = lens(((lambda _coconut_obj: _coconut_obj.loc) if TYPE_CHECKING else _coconut.operator.attrgetter("loc")), lambda x, p: Located(p, x.unLoc))  #118 (line in Coconut source)
 
 
-__all__ = ["Located", "Loc", "at", "viewLoc", "mapLoc", "located", "_loc"]  #113 (line in Coconut source)
+__all__ = ["Located", "Loc", "at", "viewLoc", "mapLoc", "located", "_loc"]  #121 (line in Coconut source)

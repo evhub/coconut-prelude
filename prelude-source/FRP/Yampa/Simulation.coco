@@ -37,7 +37,9 @@ def _react_with(sense: T.Any, actuate: T.Any, output: T.Any, x: T.Any) -> T.Any:
         new = fromMaybe(x, given)
         return _react_with(sense, actuate, step(dt, new), new)
 
-    return actuate(True, y) `bind` (done => pure(()) if done else sense(False) `bind` go_on)
+    return actuate(True, y) `bind` (
+        done => pure(()) if done else sense(False) `bind` go_on
+    )
 
 
 data ReactHandle[A, B](ref: IORef[T.Any], actuate: T.Any):
@@ -49,7 +51,9 @@ data ReactHandle[A, B](ref: IORef[T.Any], actuate: T.Any):
 
 @do
 async def reactInit[A, B](
-    init: IO[A], actuate: (ReactHandle[A, B], bool, B) -> IO[bool], sf: SF[A, B]
+    init: IO[A],
+    actuate: (ReactHandle[A, B], bool, B) -> IO[bool],
+    sf: SF[A, B],
 ) -> IO[ReactHandle[A, B]]:
     """
     reactInit :: IO a -> (ReactHandle a b -> Bool -> b -> IO Bool) -> SF a b -> IO (ReactHandle a b)
@@ -88,7 +92,9 @@ def embed[A, B](sf: AnySF[A, B], samples: _Samples[A]) -> B$[]:
         x = fromMaybe(last, sample[1])
         return (step(sample[0], x), x)
 
-    return scan(next_sample, later, (asSF(sf).sfTF(first), first)) |> map$(state => state[0][0])
+    return scan(next_sample, later, (asSF(sf).sfTF(first), first)) |> map$(
+        state => state[0][0]
+    )
 
 
 def embedSynch[A, B](sf: AnySF[A, B], samples: _Samples[A]) -> SF[float, B]:
@@ -99,7 +105,9 @@ def embedSynch[A, B](sf: AnySF[A, B], samples: _Samples[A]) -> SF[float, B]:
     """
     first, later = samples
     times = scan((+), map(.[0], later), 0.0)
-    return SF(_ => _synched(0, lazily(iter(zip(times, embed(sf, (first, later))))), 0, 0))
+    return SF(
+        _ => _synched(0, lazily(iter(zip(times, embed(sf, (first, later))))), 0, 0)
+    )
 
 
 def _synched(now: float, outputs: Lazy, dt: float, ratio: float) -> T.Any:
@@ -114,7 +122,11 @@ def _until(time: float, outputs: Lazy) -> Lazy:
     """The outputs from the last one that's before a time, or at it."""
     rest = outputs()[1]
     following = rest()
-    return _until(time, rest) if following is not None and following[0][0] <= time else outputs
+    return (
+        _until(time, rest)
+        if following is not None and following[0][0] <= time
+        else outputs
+    )
 
 
 def deltaEncode[A](dt: float, xs: A$[]) -> _Samples[A] =
@@ -132,7 +144,13 @@ def deltaEncodeBy[A](eq: (A, A) -> bool, dt: float, xs: A$[]) -> _Samples[A]:
     inputs = reiterable(xs)
     match inputs:
         case [first] :: later:
-            return (first, zip(_repeat(dt), map((last, x) => nothing if eq(last, x) else Just(x), inputs, later)))
+            return (
+                first,
+                zip(
+                    _repeat(dt),
+                    map((last, x) => nothing if eq(last, x) else Just(x), inputs, later),
+                ),
+            )
         case _:
             raise ValueError("deltaEncodeBy: Empty input list.")
 

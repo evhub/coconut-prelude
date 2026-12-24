@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x58c2a1a9
+# __coconut_hash__ = 0xeef72ec0
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Vector/Algorithms/Optimal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -103,94 +103,116 @@ from prelude.Data.Vector.Mutable import _put  #11 (line in Coconut source)
 
 
 @_coconut_tco  #14 (line in Coconut source)
-def _sort_at(cmp: Comparison[T.Any], mv: MVector[T.Any], at: T.Tuple[int, ...]) -> IO[Unit]:  #14 (line in Coconut source)
-    def run() -> Unit:  #15 (line in Coconut source)
-        xs = _sort(cmp, [_get(mv, i) for i in at])  #16 (line in Coconut source)
-        consume(starmap(_coconut_partial(_put, mv), zip(at, xs)))  #17 (line in Coconut source)
-        return ()  #18 (line in Coconut source)
+def _sort_at(  #14 (line in Coconut source)
+    cmp: Comparison[T.Any],  #15 (line in Coconut source)
+    mv: MVector[T.Any],  #16 (line in Coconut source)
+    at: T.Tuple[int, ...]  #17 (line in Coconut source)
+    ) -> IO[Unit]:  #18 (line in Coconut source)
+    def run() -> Unit:  #19 (line in Coconut source)
+        xs = _sort(cmp, [_get(mv, i) for i in at])  #20 (line in Coconut source)
+        consume(starmap(_coconut_partial(_put, mv), zip(at, xs)))  #21 (line in Coconut source)
+        return ()  #22 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"Unit": lambda: Unit})  #15 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"Unit": lambda: Unit})  #19 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(IO)(run)  #20 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(run)  #24 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sort_at)  #14 (line in Coconut source)
 
 
-@_coconut_tco  #23 (line in Coconut source)
-def sort2ByIndex(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int, j: int) -> IO[Unit]:  #23 (line in Coconut source)
+@_coconut_tco  #27 (line in Coconut source)
+def sort2ByIndex(  #27 (line in Coconut source)
+    cmp: Comparison[T.Any],  #28 (line in Coconut source)
+    mv: MVector[T.Any],  #29 (line in Coconut source)
+    i: int,  #30 (line in Coconut source)
+    j: int  #31 (line in Coconut source)
+    ) -> IO[Unit]:  #32 (line in Coconut source)
     """
     sort2ByIndex :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> m ()
     -- sorts the elements at two indices, with the lower one to go at i
-    """  #27 (line in Coconut source)
-    return _coconut_tail_call_of(_sort_at)(cmp, mv, (i, j))  #28 (line in Coconut source)
+    """  #36 (line in Coconut source)
+    return _coconut_tail_call_of(_sort_at)(cmp, mv, (i, j))  #37 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort2ByIndex)  #23 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort2ByIndex)  #27 (line in Coconut source)
 
 
-@_coconut_tco  #31 (line in Coconut source)
-def sort2ByOffset(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int) -> IO[Unit]:  #31 (line in Coconut source)
+@_coconut_tco  #40 (line in Coconut source)
+def sort2ByOffset(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int) -> IO[Unit]:  #40 (line in Coconut source)
     """
     sort2ByOffset :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> m ()
     -- sorts the elements at i and i + 1
-    """  #35 (line in Coconut source)
-    return _coconut_tail_call_of(_sort_at)(cmp, mv, (i, i + 1))  #36 (line in Coconut source)
+    """  #44 (line in Coconut source)
+    return _coconut_tail_call_of(_sort_at)(cmp, mv, (i, i + 1))  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort2ByOffset)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort2ByOffset)  #40 (line in Coconut source)
 
 
-@_coconut_tco  #39 (line in Coconut source)
-def sort3ByIndex(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int, j: int, k: int) -> IO[Unit]:  #39 (line in Coconut source)
+@_coconut_tco  #48 (line in Coconut source)
+def sort3ByIndex(  #48 (line in Coconut source)
+    cmp: Comparison[T.Any],  #49 (line in Coconut source)
+    mv: MVector[T.Any],  #50 (line in Coconut source)
+    i: int,  #51 (line in Coconut source)
+    j: int,  #52 (line in Coconut source)
+    k: int  #53 (line in Coconut source)
+    ) -> IO[Unit]:  #54 (line in Coconut source)
     """
     sort3ByIndex :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
-    """  #42 (line in Coconut source)
-    return _coconut_tail_call_of(_sort_at)(cmp, mv, (i, j, k))  #43 (line in Coconut source)
+    """  #57 (line in Coconut source)
+    return _coconut_tail_call_of(_sort_at)(cmp, mv, (i, j, k))  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort3ByIndex)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort3ByIndex)  #48 (line in Coconut source)
 
 
-@_coconut_tco  #46 (line in Coconut source)
-def sort3ByOffset(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int) -> IO[Unit]:  #46 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def sort3ByOffset(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int) -> IO[Unit]:  #61 (line in Coconut source)
     """
     sort3ByOffset :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> m ()
-    """  #49 (line in Coconut source)
-    return _coconut_tail_call_of(_sort_at)(cmp, mv, (i, i + 1, i + 2))  #50 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return _coconut_tail_call_of(_sort_at)(cmp, mv, (i, i + 1, i + 2))  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort3ByOffset)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort3ByOffset)  #61 (line in Coconut source)
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def sort4ByIndex(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int, j: int, k: int, l: int) -> IO[Unit]:  #53 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def sort4ByIndex(  #68 (line in Coconut source)
+    cmp: Comparison[T.Any],  #69 (line in Coconut source)
+    mv: MVector[T.Any],  #70 (line in Coconut source)
+    i: int,  #71 (line in Coconut source)
+    j: int,  #72 (line in Coconut source)
+    k: int,  #73 (line in Coconut source)
+    l: int  #74 (line in Coconut source)
+    ) -> IO[Unit]:  #75 (line in Coconut source)
     """
     sort4ByIndex :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> Int -> m ()
-    """  #56 (line in Coconut source)
-    return _coconut_tail_call_of(_sort_at)(cmp, mv, (i, j, k, l))  #57 (line in Coconut source)
+    """  #78 (line in Coconut source)
+    return _coconut_tail_call_of(_sort_at)(cmp, mv, (i, j, k, l))  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort4ByIndex)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort4ByIndex)  #68 (line in Coconut source)
 
 
-@_coconut_tco  #60 (line in Coconut source)
-def sort4ByOffset(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int) -> IO[Unit]:  #60 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
+def sort4ByOffset(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int) -> IO[Unit]:  #82 (line in Coconut source)
     """
     sort4ByOffset :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> m ()
-    """  #63 (line in Coconut source)
-    return _coconut_tail_call_of(_sort_at)(cmp, mv, (i, i + 1, i + 2, i + 3))  #64 (line in Coconut source)
+    """  #85 (line in Coconut source)
+    return _coconut_tail_call_of(_sort_at)(cmp, mv, (i, i + 1, i + 2, i + 3))  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort4ByOffset)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort4ByOffset)  #82 (line in Coconut source)
 
 
-__all__ = [  #67 (line in Coconut source)
-    "Comparison",  #68 (line in Coconut source)
-    "sort2ByIndex",  #69 (line in Coconut source)
-    "sort2ByOffset",  #70 (line in Coconut source)
-    "sort3ByIndex",  #71 (line in Coconut source)
-    "sort3ByOffset",  #72 (line in Coconut source)
-    "sort4ByIndex",  #73 (line in Coconut source)
-    "sort4ByOffset"]  #74 (line in Coconut source)
+__all__ = [  #89 (line in Coconut source)
+    "Comparison",  #90 (line in Coconut source)
+    "sort2ByIndex",  #91 (line in Coconut source)
+    "sort2ByOffset",  #92 (line in Coconut source)
+    "sort3ByIndex",  #93 (line in Coconut source)
+    "sort3ByOffset",  #94 (line in Coconut source)
+    "sort4ByIndex",  #95 (line in Coconut source)
+    "sort4ByOffset"]  #96 (line in Coconut source)

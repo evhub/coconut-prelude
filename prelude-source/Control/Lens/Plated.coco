@@ -26,7 +26,17 @@ from prelude.base.instances import defines, method
 from prelude.base.types import Maybe, Just
 from prelude.Control.Comonad.Store import Store
 from prelude.Control.Lens.Fold import toListOf
-from prelude.Control.Lens.Internal import Both, Focus, Lazily, applied, in_order, in_sequence, phantom, plain, foci
+from prelude.Control.Lens.Internal import (
+    Both,
+    Focus,
+    Lazily,
+    applied,
+    in_order,
+    in_sequence,
+    phantom,
+    plain,
+    foci,
+)
 from prelude.Control.Lens.Setter import over
 from prelude.Control.Lens.Traversal import traverseOf, holesOf, deepOf, partsOf
 from prelude.Control.Lens.Type import Fold, Setter, Traversal
@@ -73,7 +83,9 @@ def uniplate(cls: T.Any) -> Traversal =
 case def _plate_of:
     type(k: T.Any -> T.Any, x: T.Any) -> T.Any
     case(k, x if x `defines` "__plate__") = method(x, "__plate__")(k)
-    case(k, x `isinstance` (list, str)) = k(x[1:]) |> fmap$(xs => x[:1] + xs) if x else pure(x)
+    case(k, x `isinstance` (list, str)) = (
+        k(x[1:]) |> fmap$(xs => x[:1] + xs) if x else pure(x)
+    )
     case(k, x) = _inside(_union_of(type(x)) ?? type(x), k, x)
 
 
@@ -234,7 +246,9 @@ def paraOf(l: Fold, func: (T.Any, T.List[T.Any]) -> T.Any, x: T.Any) -> T.Any =
     paraOf :: Fold a a -> (a -> [r] -> r) -> a -> r
     """
     _deeply(go, x) where:
-        def go(y: T.Any) -> T.Any = _later(() => traverse(go, toListOf(l, y)) |> fmap$(func$(y)))
+        def go(y: T.Any) -> T.Any = _later(
+            () => traverse(go, toListOf(l, y)) |> fmap$(func$(y))
+        )
 
 
 def para(func: (T.Any, T.List[T.Any]) -> T.Any, x: T.Any) -> T.Any =
@@ -280,7 +294,13 @@ def rewriteMOf(l: Traversal, func: T.Any -> T.Any, x: T.Any) -> T.Any =
     """
     rewriteMOf :: Monad m => Traversal a b a b -> (b -> m (Maybe a)) -> a -> m b
     """
-    transformMOf(l, y => func(y) `bind` (m => rewriteMOf(l, func, m.x) if m `isinstance` Just else pure(y)), x)
+    transformMOf(
+        l,
+        y => func(y) `bind` (
+            m => rewriteMOf(l, func, m.x) if m `isinstance` Just else pure(y)
+        ),
+        x,
+    )
 
 
 def rewriteM(func: T.Any -> T.Any, x: T.Any) -> T.Any =
@@ -312,7 +332,9 @@ def contextsOf(l: Traversal, x: T.Any) -> T.List[Store[T.Any, T.Any]] =
     contextsOf :: Traversal' a a -> a -> [Store a a]
     """
     [Store(ident, x)] + [
-        inner |> fmap$(hole.accessor) for hole in holesOf(l, x) for inner in contextsOf(l, hole.position)
+        inner |> fmap$(hole.accessor)
+        for hole in holesOf(l, x)
+        for inner in contextsOf(l, hole.position)
     ]
 
 
@@ -329,7 +351,11 @@ def contextsOnOf(b: Traversal, l: Traversal, s: T.Any) -> T.List[Store[T.Any, T.
     """
     contextsOnOf :: Traversal s t a a -> Traversal' a a -> s -> [Store a t]
     """
-    [inner |> fmap$(hole.accessor) for hole in holesOf(b, s) for inner in contextsOf(l, hole.position)]
+    [
+        inner |> fmap$(hole.accessor)
+        for hole in holesOf(b, s)
+        for inner in contextsOf(l, hole.position)
+    ]
 
 
 def contextsOn(b: Traversal, s: T.Any) -> T.List[Store[T.Any, T.Any]] =
@@ -373,7 +399,12 @@ def deep(l: Traversal) -> Traversal =
     deepOf(plate, l)
 
 
-def composOpFold(unit: T.Any, op: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, x: T.Any) -> T.Any =
+def composOpFold(
+    unit: T.Any,
+    op: (T.Any, T.Any) -> T.Any,
+    func: T.Any -> T.Any,
+    x: T.Any,
+) -> T.Any =
     """
     composOpFold :: Plated a => b -> (b -> b -> b) -> (a -> b) -> a -> b
     """

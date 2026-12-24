@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xce90f3de
+# __coconut_hash__ = 0xf9f5bf1f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/List/NonEmpty/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -149,152 +149,156 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #39 (line in Coconut so
 
 
 @_coconut_tco  #46 (line in Coconut source)
-def unionBy(same: _coconut.typing.Callable[[T.Any, T.Any], bool], ne1: NonEmpty[T.Any], ne2: NonEmpty[T.Any]) -> NonEmpty[T.Any]:  #46 (line in Coconut source)
+def unionBy(  #46 (line in Coconut source)
+    same: _coconut.typing.Callable[[T.Any, T.Any], bool],  #47 (line in Coconut source)
+    ne1: NonEmpty[T.Any],  #48 (line in Coconut source)
+    ne2: NonEmpty[T.Any]  #49 (line in Coconut source)
+    ) -> NonEmpty[T.Any]:  #50 (line in Coconut source)
     """
     unionBy :: (a -> a -> Bool) -> NonEmpty a -> NonEmpty a -> NonEmpty a
-    """  #49 (line in Coconut source)
-    return _coconut_tail_call_of(fromList)(_List.unionBy(same, toList(ne1), toList(ne2)))  #50 (line in Coconut source)
+    """  #53 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(_List.unionBy(same, toList(ne1), toList(ne2)))  #54 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionBy)  #46 (line in Coconut source)
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def nubOrd(ne: NonEmpty[T.Any]) -> NonEmpty[T.Any]:  #53 (line in Coconut source)
+@_coconut_tco  #57 (line in Coconut source)
+def nubOrd(ne: NonEmpty[T.Any]) -> NonEmpty[T.Any]:  #57 (line in Coconut source)
     """
     nubOrd :: Ord a => NonEmpty a -> NonEmpty a
-    """  #56 (line in Coconut source)
-    return _coconut_tail_call_of(nubOrdOn)(ident, ne)  #57 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    return _coconut_tail_call_of(nubOrdOn)(ident, ne)  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nubOrd)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nubOrd)  #57 (line in Coconut source)
 
 
-@_coconut_tco  #60 (line in Coconut source)
-def nubOrdOn(key: _coconut.typing.Callable[[T.Any], T.Any], ne: NonEmpty[T.Any]) -> NonEmpty[T.Any]:  #60 (line in Coconut source)
+@_coconut_tco  #64 (line in Coconut source)
+def nubOrdOn(key: _coconut.typing.Callable[[T.Any], T.Any], ne: NonEmpty[T.Any]) -> NonEmpty[T.Any]:  #64 (line in Coconut source)
     """
     nubOrdOn :: Ord b => (a -> b) -> NonEmpty a -> NonEmpty a
-    """  #63 (line in Coconut source)
-    return _coconut_tail_call_of(fromList)(_ListExtra.nubOrdOn(key, toList(ne)))  #64 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(_ListExtra.nubOrdOn(key, toList(ne)))  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nubOrdOn)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nubOrdOn)  #64 (line in Coconut source)
 
 
-@_coconut_tco  #67 (line in Coconut source)
-def nubOrdBy(cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], ne: NonEmpty[T.Any]) -> NonEmpty[T.Any]:  #67 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def nubOrdBy(cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], ne: NonEmpty[T.Any]) -> NonEmpty[T.Any]:  #71 (line in Coconut source)
     """
     nubOrdBy :: (a -> a -> Ordering) -> NonEmpty a -> NonEmpty a
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(nubBy)(lambda x, y: cmp(x, y) == eq, ne)  #71 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    return _coconut_tail_call_of(nubBy)(lambda x, y: cmp(x, y) == eq, ne)  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nubOrdBy)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nubOrdBy)  #71 (line in Coconut source)
 
 
-@_coconut_tco  #74 (line in Coconut source)
-def maximum1(ne: NonEmpty[T.Any]) -> T.Any:  #74 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def maximum1(ne: NonEmpty[T.Any]) -> T.Any:  #78 (line in Coconut source)
     """
     maximum1 :: Ord a => NonEmpty a -> a
-    """  #77 (line in Coconut source)
-    return _coconut_tail_call_of(maximumBy1)(compare, ne)  #78 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return _coconut_tail_call_of(maximumBy1)(compare, ne)  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximum1)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximum1)  #78 (line in Coconut source)
 
 
-@_coconut_tco  #81 (line in Coconut source)
-def minimum1(ne: NonEmpty[T.Any]) -> T.Any:  #81 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def minimum1(ne: NonEmpty[T.Any]) -> T.Any:  #85 (line in Coconut source)
     """
     minimum1 :: Ord a => NonEmpty a -> a
-    """  #84 (line in Coconut source)
-    return _coconut_tail_call_of(minimumBy1)(compare, ne)  #85 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    return _coconut_tail_call_of(minimumBy1)(compare, ne)  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimum1)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimum1)  #85 (line in Coconut source)
 
 
-@_coconut_tco  #88 (line in Coconut source)
-def maximumBy1(cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], ne: NonEmpty[T.Any]) -> T.Any:  #88 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
+def maximumBy1(cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], ne: NonEmpty[T.Any]) -> T.Any:  #92 (line in Coconut source)
     """
     maximumBy1 :: (a -> a -> Ordering) -> NonEmpty a -> a
-    """  #91 (line in Coconut source)
-    return _coconut_tail_call_of(_List.maximumBy)(cmp, toList(ne))  #92 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return _coconut_tail_call_of(_List.maximumBy)(cmp, toList(ne))  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumBy1)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumBy1)  #92 (line in Coconut source)
 
 
-@_coconut_tco  #95 (line in Coconut source)
-def minimumBy1(cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], ne: NonEmpty[T.Any]) -> T.Any:  #95 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
+def minimumBy1(cmp: _coconut.typing.Callable[[T.Any, T.Any], T.Any], ne: NonEmpty[T.Any]) -> T.Any:  #99 (line in Coconut source)
     """
     minimumBy1 :: (a -> a -> Ordering) -> NonEmpty a -> a
-    """  #98 (line in Coconut source)
-    return _coconut_tail_call_of(_List.minimumBy)(cmp, toList(ne))  #99 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return _coconut_tail_call_of(_List.minimumBy)(cmp, toList(ne))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumBy1)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumBy1)  #99 (line in Coconut source)
 
 
-@_coconut_tco  #102 (line in Coconut source)
-def maximumOn1(key: _coconut.typing.Callable[[T.Any], T.Any], ne: NonEmpty[T.Any]) -> T.Any:  #102 (line in Coconut source)
+@_coconut_tco  #106 (line in Coconut source)
+def maximumOn1(key: _coconut.typing.Callable[[T.Any], T.Any], ne: NonEmpty[T.Any]) -> T.Any:  #106 (line in Coconut source)
     """
     maximumOn1 :: Ord b => (a -> b) -> NonEmpty a -> a
-    """  #105 (line in Coconut source)
-    return _coconut_tail_call_of(max)(toList(ne), key=key)  #106 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return _coconut_tail_call_of(max)(toList(ne), key=key)  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumOn1)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximumOn1)  #106 (line in Coconut source)
 
 
-@_coconut_tco  #109 (line in Coconut source)
-def minimumOn1(key: _coconut.typing.Callable[[T.Any], T.Any], ne: NonEmpty[T.Any]) -> T.Any:  #109 (line in Coconut source)
+@_coconut_tco  #113 (line in Coconut source)
+def minimumOn1(key: _coconut.typing.Callable[[T.Any], T.Any], ne: NonEmpty[T.Any]) -> T.Any:  #113 (line in Coconut source)
     """
     minimumOn1 :: Ord b => (a -> b) -> NonEmpty a -> a
-    """  #112 (line in Coconut source)
-    return _coconut_tail_call_of(min)(toList(ne), key=key)  #113 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    return _coconut_tail_call_of(min)(toList(ne), key=key)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumOn1)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimumOn1)  #113 (line in Coconut source)
 
 
-@_coconut_tco  #116 (line in Coconut source)
-def foldl1_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], ne: NonEmpty[T.Any]) -> T.Any:  #116 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def foldl1_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], ne: NonEmpty[T.Any]) -> T.Any:  #120 (line in Coconut source)
     """
     foldl1' :: (a -> a -> a) -> NonEmpty a -> a
-    """  #119 (line in Coconut source)
-    return _coconut_tail_call_of(reduce)(func, toList(ne))  #120 (line in Coconut source)
+    """  #123 (line in Coconut source)
+    return _coconut_tail_call_of(reduce)(func, toList(ne))  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl1_)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl1_)  #120 (line in Coconut source)
 
 
-@_coconut_tco  #123 (line in Coconut source)
-def repeatedly(func: _coconut.typing.Callable[[NonEmpty[T.Any]], (_coconut.typing.Tuple[T.Any, _coconut.typing.Iterable[T.Any]])], ne: NonEmpty[T.Any]) -> NonEmpty[T.Any]:  #123 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
+def repeatedly(func: _coconut.typing.Callable[[NonEmpty[T.Any]], (_coconut.typing.Tuple[T.Any, _coconut.typing.Iterable[T.Any]])], ne: NonEmpty[T.Any]) -> NonEmpty[T.Any]:  #127 (line in Coconut source)
     """
     repeatedly :: (NonEmpty a -> (b, [a])) -> NonEmpty a -> NonEmpty b
-    """  #126 (line in Coconut source)
-    return _coconut_tail_call_of(fromList)(_ListExtra.repeatedlyNE(func, toList(ne)))  #127 (line in Coconut source)
+    """  #130 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(_ListExtra.repeatedlyNE(func, toList(ne)))  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(repeatedly)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(repeatedly)  #127 (line in Coconut source)
 
 
-__all__ = [  #130 (line in Coconut source)
-    "snoc",  #131 (line in Coconut source)
-    "appendl",  #132 (line in Coconut source)
-    "appendr",  #133 (line in Coconut source)
-    "union",  #134 (line in Coconut source)
-    "unionBy",  #135 (line in Coconut source)
-    "nubOrd",  #136 (line in Coconut source)
-    "nubOrdOn",  #137 (line in Coconut source)
-    "nubOrdBy",  #138 (line in Coconut source)
-    "maximum1",  #139 (line in Coconut source)
-    "minimum1",  #140 (line in Coconut source)
-    "maximumBy1",  #141 (line in Coconut source)
-    "minimumBy1",  #142 (line in Coconut source)
-    "maximumOn1",  #143 (line in Coconut source)
-    "minimumOn1",  #144 (line in Coconut source)
-    "foldl1_",  #145 (line in Coconut source)
-    "repeatedly"]  #146 (line in Coconut source)
-__all__.extend(_NonEmpty.__all__)  # NOQA (re-exported; pyright reads this form)  #148 (line in Coconut source)
+__all__ = [  #134 (line in Coconut source)
+    "snoc",  #135 (line in Coconut source)
+    "appendl",  #136 (line in Coconut source)
+    "appendr",  #137 (line in Coconut source)
+    "union",  #138 (line in Coconut source)
+    "unionBy",  #139 (line in Coconut source)
+    "nubOrd",  #140 (line in Coconut source)
+    "nubOrdOn",  #141 (line in Coconut source)
+    "nubOrdBy",  #142 (line in Coconut source)
+    "maximum1",  #143 (line in Coconut source)
+    "minimum1",  #144 (line in Coconut source)
+    "maximumBy1",  #145 (line in Coconut source)
+    "minimumBy1",  #146 (line in Coconut source)
+    "maximumOn1",  #147 (line in Coconut source)
+    "minimumOn1",  #148 (line in Coconut source)
+    "foldl1_",  #149 (line in Coconut source)
+    "repeatedly"]  #150 (line in Coconut source)
+__all__.extend(_NonEmpty.__all__)  # NOQA (re-exported; pyright reads this form)  #152 (line in Coconut source)

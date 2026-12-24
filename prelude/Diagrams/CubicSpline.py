@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8065ba1
+# __coconut_hash__ = 0xc7e2fbcb
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Diagrams/CubicSpline.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -153,15 +153,17 @@ if TYPE_CHECKING:  #44 (line in Coconut source)
             return solveCyclicTriDiagonal(  #49 (line in Coconut source)
                 [1,] * (len(xs) - 1),  #50 (line in Coconut source)
                 [4,] * len(xs),  #51 (line in Coconut source)
-                [1,] * (len(xs) - 1),  #52 (line in Coconut source)
-                [3 * (after - before) for after, before in zip((*xs[1:], xs[0]), (xs[-1], *xs[:-1]))],  #53 (line in Coconut source)
-                1,  #54 (line in Coconut source)
-                1)  #55 (line in Coconut source)
-        return solveTriDiagonal(  #57 (line in Coconut source)
-            [1,] * (len(xs) - 1),  #58 (line in Coconut source)
-            [2, *[4,] * (len(xs) - 2), 2],  #59 (line in Coconut source)
-            [1,] * (len(xs) - 1),  #60 (line in Coconut source)
-            [3 * (after - before) for after, before in zip((*xs[1:], xs[-1]), (xs[0], *xs[:-1]))])  #61 (line in Coconut source)
+                [1,] * (len(xs) - 1), [  #52 (line in Coconut source)
+                    3 * (after - before)  #54 (line in Coconut source)
+                    for after, before in zip((*xs[1:], xs[0]), (xs[-1], *xs[:-1]))],  #55 (line in Coconut source)
+                1,  #57 (line in Coconut source)
+                1)  #58 (line in Coconut source)
+        return solveTriDiagonal(  #60 (line in Coconut source)
+            [1,] * (len(xs) - 1),  #61 (line in Coconut source)
+            [2, *[4,] * (len(xs) - 2), 2],  #62 (line in Coconut source)
+            [1,] * (len(xs) - 1), [  #63 (line in Coconut source)
+                3 * (after - before)  #65 (line in Coconut source)
+                for after, before in zip((*xs[1:], xs[-1]), (xs[0], *xs[:-1]))])  #66 (line in Coconut source)
 
 
 # B-splines, with the algorithm of Boehm:
@@ -210,26 +212,28 @@ else:  #44 (line in Coconut source)
                 return _coconut_tail_call_of(solveCyclicTriDiagonal)([1,  #49 (line in Coconut source)
                     ] * (len(xs) - 1),  #50 (line in Coconut source)
                     [4,] * len(xs),  #51 (line in Coconut source)
-                    [1,] * (len(xs) - 1),  #52 (line in Coconut source)
-                    [3 * (after - before) for after, before in zip((*xs[1:], xs[0]), (xs[-1], *xs[:-1]))],  #53 (line in Coconut source)
-                    1,  #54 (line in Coconut source)
-                    1)  #55 (line in Coconut source)
+                    [1,] * (len(xs) - 1), [  #52 (line in Coconut source)
+                        3 * (after - before)  #54 (line in Coconut source)
+                        for after, before in zip((*xs[1:], xs[0]), (xs[-1], *xs[:-1]))],  #55 (line in Coconut source)
+                    1,  #57 (line in Coconut source)
+                    1)  #58 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #57 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #57 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #57 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #57 (line in Coconut source)
-                _coconut_match_set_name_xs = _coconut_match_temp_3  #57 (line in Coconut source)
-                if not _coconut_match_kwargs:  #57 (line in Coconut source)
-                    _coconut_match_check_0 = True  #57 (line in Coconut source)
-            if _coconut_match_check_0:  #57 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #57 (line in Coconut source)
+        if not _coconut_match_check_0:  #60 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #60 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #60 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #60 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_match_temp_3  #60 (line in Coconut source)
+                if not _coconut_match_kwargs:  #60 (line in Coconut source)
+                    _coconut_match_check_0 = True  #60 (line in Coconut source)
+            if _coconut_match_check_0:  #60 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #60 (line in Coconut source)
 
-                return _coconut_tail_call_of(solveTriDiagonal)([1,  #57 (line in Coconut source)
-                    ] * (len(xs) - 1),  #58 (line in Coconut source)
-                    [2, *[4,] * (len(xs) - 2), 2],  #59 (line in Coconut source)
-                    [1,] * (len(xs) - 1),  #60 (line in Coconut source)
-                    [3 * (after - before) for after, before in zip((*xs[1:], xs[-1]), (xs[0], *xs[:-1]))])  #61 (line in Coconut source)
+                return _coconut_tail_call_of(solveTriDiagonal)([1,  #60 (line in Coconut source)
+                    ] * (len(xs) - 1),  #61 (line in Coconut source)
+                    [2, *[4,] * (len(xs) - 2), 2],  #62 (line in Coconut source)
+                    [1,] * (len(xs) - 1), [  #63 (line in Coconut source)
+                        3 * (after - before)  #65 (line in Coconut source)
+                        for after, before in zip((*xs[1:], xs[-1]), (xs[0], *xs[:-1]))])  #66 (line in Coconut source)
 
 
 
@@ -242,55 +246,55 @@ else:  #44 (line in Coconut source)
 
 
 
-if TYPE_CHECKING:  #68 (line in Coconut source)
-    _Blossom = _coconut.TypeAliasType("_Blossom", '(_coconut.typing.Tuple[Point, _coconut.typing.Sequence[float]])')  # type: _coconut.typing.TypeAlias  #68 (line in Coconut source)
-else:  #68 (line in Coconut source)
-    _Blossom = _coconut_type_alias('_Blossom', '(_coconut.typing.Tuple[Point, _coconut.typing.Sequence[float]])', _coconut.globals())  #68 (line in Coconut source)
+if TYPE_CHECKING:  #74 (line in Coconut source)
+    _Blossom = _coconut.TypeAliasType("_Blossom", '(_coconut.typing.Tuple[Point, _coconut.typing.Sequence[float]])')  # type: _coconut.typing.TypeAlias  #74 (line in Coconut source)
+else:  #74 (line in Coconut source)
+    _Blossom = _coconut_type_alias('_Blossom', '(_coconut.typing.Tuple[Point, _coconut.typing.Sequence[float]])', _coconut.globals())  #74 (line in Coconut source)
 
 
 
-def _combined(k: int, before: _Blossom, after: _Blossom) -> _Blossom:  #71 (line in Coconut source)
+def _combined(k: int, before: _Blossom, after: _Blossom) -> _Blossom:  #77 (line in Coconut source)
     """
     The value of a cubic's blossom (a function of three knots) where one of
     the knots is changed, from its values for a, b, c and for b, c, d.
-    """  #75 (line in Coconut source)
-    p1, knots1 = before  #76 (line in Coconut source)
-    p2, knots2 = after  #77 (line in Coconut source)
-    knot = knots2[k]  #78 (line in Coconut source)
-    share = (knot - knots1[0]) / (knots2[-1] - knots1[0])  #79 (line in Coconut source)
-    return (P(p1.unP * (1 - share) + p2.unP * share), sorted((knot, *knots1[1:])))  #80 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    p1, knots1 = before  #82 (line in Coconut source)
+    p2, knots2 = after  #83 (line in Coconut source)
+    knot = knots2[k]  #84 (line in Coconut source)
+    share = (knot - knots1[0]) / (knots2[-1] - knots1[0])  #85 (line in Coconut source)
+    return (P(p1.unP * (1 - share) + p2.unP * share), sorted((knot, *knots1[1:])))  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_combined)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_combined)  #77 (line in Coconut source)
 
 
-def bsplineToBeziers(controls: BSpline) -> T.List[FixedSegment]:  #83 (line in Coconut source)
+def bsplineToBeziers(controls: BSpline) -> T.List[FixedSegment]:  #89 (line in Coconut source)
     """
     bsplineToBeziers :: BSpline v n -> [FixedSegment v n]
-    """  #86 (line in Coconut source)
-    extended = lambda xs: [*xs[:1], *xs[:1], *xs, *xs[-1:], *xs[-1:]]  #87 (line in Coconut source)
-    knots = [i / (len(controls) + 1) for i in range(len(controls) + 2)]  #88 (line in Coconut source)
-    placed = zip(extended(controls), windowsof(3, extended(knots)))  #89 (line in Coconut source)
-    inner = [(_combined(0, p, q), _combined(1, p, q)) for p, q in windowsof(2, placed)]  #90 (line in Coconut source)
-    ends = [_combined(0, before[1], after[0]) for before, after in windowsof(2, inner)]  #91 (line in Coconut source)
-    return [  #92 (line in Coconut source)
-        FCubic(start[0], first[0], second[0], end[0])  #93 (line in Coconut source)
-        for (first, second), (start, end) in zip(inner[1:], windowsof(2, ends))]  #94 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    extended = lambda xs: [*xs[:1], *xs[:1], *xs, *xs[-1:], *xs[-1:]]  #93 (line in Coconut source)
+    knots = [i / (len(controls) + 1) for i in range(len(controls) + 2)]  #94 (line in Coconut source)
+    placed = zip(extended(controls), windowsof(3, extended(knots)))  #95 (line in Coconut source)
+    inner = [(_combined(0, p, q), _combined(1, p, q)) for p, q in windowsof(2, placed)]  #96 (line in Coconut source)
+    ends = [_combined(0, before[1], after[0]) for before, after in windowsof(2, inner)]  #97 (line in Coconut source)
+    return [  #98 (line in Coconut source)
+        FCubic(start[0], first[0], second[0], end[0])  #99 (line in Coconut source)
+        for (first, second), (start, end) in zip(inner[1:], windowsof(2, ends))]  #100 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bsplineToBeziers)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bsplineToBeziers)  #89 (line in Coconut source)
 
 
-@_coconut_tco  #98 (line in Coconut source)
-def bspline(controls: BSpline) -> QDiagram:  #98 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def bspline(controls: BSpline) -> QDiagram:  #104 (line in Coconut source)
     """
     bspline :: TrailLike t => BSpline v n -> t
     -- a curve from the first point to the last one, which the others pull at
-    """  #102 (line in Coconut source)
-    return _coconut_tail_call_of(trailLike)(unfixTrail(bsplineToBeziers(controls)))  #103 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_tail_call_of(trailLike)(unfixTrail(bsplineToBeziers(controls)))  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bspline)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bspline)  #104 (line in Coconut source)
 
 
-__all__ = ["cubicSpline", "BSpline", "bsplineToBeziers", "bspline"]  #106 (line in Coconut source)
+__all__ = ["cubicSpline", "BSpline", "bsplineToBeziers", "bspline"]  #112 (line in Coconut source)

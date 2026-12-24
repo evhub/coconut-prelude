@@ -40,8 +40,12 @@ case def _simplest:
     type(x: Fraction, y: Fraction) -> Fraction
     case(x, y if y < x) = _simplest(y, x)
     case(x, y if x == y) = x
-    case(x, y if x > 0) = _simplest_between(x.numerator, x.denominator, y.numerator, y.denominator)
-    case(x, y if y < 0) = -_simplest_between(-y.numerator, y.denominator, -x.numerator, x.denominator)
+    case(x, y if x > 0) = _simplest_between(
+        x.numerator, x.denominator, y.numerator, y.denominator
+    )
+    case(x, y if y < 0) = -_simplest_between(
+        -y.numerator, y.denominator, -x.numerator, x.denominator
+    )
     case(_, _) = Fraction(0)
 
 

@@ -39,14 +39,24 @@ case def hashWithSalt:
     case(salt, None) = _mix(salt, 0)
     # (Python's hashes of numbers don't change, and are the same for equal ones)
     case(salt, x `isinstance` numbers.Number) = _mix(salt, builtins.hash(x))
-    case(salt, s `isinstance` str) = hashWithSalt(salt, s.encode("utf-8", "surrogatepass"))
+    case(salt, s `isinstance` str) = hashWithSalt(
+        salt, s.encode("utf-8", "surrogatepass")
+    )
     case(salt, bs `isinstance` (bytes, bytearray)) =
         _mix(salt, int.from_bytes(hashlib.blake2b(bs, digest_size=8).digest(), "big"))
     # (in any order)
-    case(salt, xs `isinstance` T.AbstractSet) = _mix(salt + 2, sum(hashWithSalt(salt, x) for x in xs))
-    case(salt, m `isinstance` T.Mapping) = _mix(salt + 1, sum(hashWithSalt(salt, kv) for kv in m.items()))
-    case(salt, x if x `hasattr` "_fields") = reduce(hashWithSalt, tuple(x), hashWithSalt(salt, type(x).__name__))
-    case(salt, xs `isinstance` T.Sequence) = _mix(reduce(hashWithSalt, xs, salt + 3), len(xs))
+    case(salt, xs `isinstance` T.AbstractSet) = _mix(
+        salt + 2, sum(hashWithSalt(salt, x) for x in xs)
+    )
+    case(salt, m `isinstance` T.Mapping) = _mix(
+        salt + 1, sum(hashWithSalt(salt, kv) for kv in m.items())
+    )
+    case(salt, x if x `hasattr` "_fields") = reduce(
+        hashWithSalt, tuple(x), hashWithSalt(salt, type(x).__name__)
+    )
+    case(salt, xs `isinstance` T.Sequence) = _mix(
+        reduce(hashWithSalt, xs, salt + 3), len(xs)
+    )
     case(_, x) = noInstance("Hashable", x)
 
 
@@ -81,7 +91,11 @@ class Hashed[A]:
         self._hash = \hash(value)  # NOQA (setting the fields of a new object)
 
     def __eq__(self, other: T.Any) -> bool =
-        other `isinstance` Hashed and self._hash == other._hash and self._value == other._value
+        (
+            other `isinstance` Hashed
+            and self._hash == other._hash
+            and self._value == other._value
+        )
 
     def __hash__(self) -> int = self._hash
 

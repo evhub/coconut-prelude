@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2180df0b
+# __coconut_hash__ = 0x7736e0ef
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Network/Socket/Handle.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -132,27 +132,28 @@ class _Raw(_io.RawIOBase):  #13 (line in Coconut source)
 
     @_coconut_tco  #31 (line in Coconut source)
     def write(self, data: T.Any) -> int:  #31 (line in Coconut source)
-        return _coconut_tail_call_of(_once_ready)(self._socket, True, lambda: self._socket.sock.send(data))  #31 (line in Coconut source)
+        return _coconut_tail_call_of(_once_ready)(  #31 (line in Coconut source)
+            self._socket, True, lambda: self._socket.sock.send(data))  #32 (line in Coconut source)
 
 
-    def close(self) -> None:  #33 (line in Coconut source)
-        if not self.closed:  #34 (line in Coconut source)
-            _close(self._socket)  #35 (line in Coconut source)
-        super().close()  #36 (line in Coconut source)
+    def close(self) -> None:  #35 (line in Coconut source)
+        if not self.closed:  #36 (line in Coconut source)
+            _close(self._socket)  #37 (line in Coconut source)
+        super().close()  #38 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #36 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #36 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #38 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #38 (line in Coconut source)
 
-@_coconut_tco  #39 (line in Coconut source)
-def SocketHandle(s: Socket, mode: IOMode) -> T.Any:  #39 (line in Coconut source)
-    """The handle that a socket turns into."""  #40 (line in Coconut source)
-    raw = _Raw(s, not (isinstance)(mode, WriteMode), not (isinstance)(mode, ReadMode))  #41 (line in Coconut source)
-    buffer = (  #42 (line in Coconut source)
-        _io.BufferedReader(raw) if (isinstance)(mode, ReadMode)  #43 (line in Coconut source)
-        else _io.BufferedWriter(raw) if (isinstance)(mode, WriteMode)  #44 (line in Coconut source)
-        else _io.BufferedRWPair(raw, raw))  #45 (line in Coconut source)
-    return _coconut_tail_call_of(_io.TextIOWrapper)(T.cast(T.Any, buffer), encoding="latin-1", newline="")  #47 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def SocketHandle(s: Socket, mode: IOMode) -> T.Any:  #41 (line in Coconut source)
+    """The handle that a socket turns into."""  #42 (line in Coconut source)
+    raw = _Raw(s, not (isinstance)(mode, WriteMode), not (isinstance)(mode, ReadMode))  #43 (line in Coconut source)
+    buffer = (  #44 (line in Coconut source)
+        _io.BufferedReader(raw) if (isinstance)(mode, ReadMode)  #45 (line in Coconut source)
+        else _io.BufferedWriter(raw) if (isinstance)(mode, WriteMode)  #46 (line in Coconut source)
+        else _io.BufferedRWPair(raw, raw))  #47 (line in Coconut source)
+    return _coconut_tail_call_of(_io.TextIOWrapper)(T.cast(T.Any, buffer), encoding="latin-1", newline="")  #49 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(SocketHandle)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(SocketHandle)  #41 (line in Coconut source)

@@ -27,7 +27,13 @@ from prelude.Linear.V2 import V2
 from prelude.Linear.V3 import V3, cross
 from prelude.Linear.V4 import V4, _extended, _w, _xy, _xyz, _xyzw, point, vector
 from prelude.Linear.Vector import _filled, liftI2, liftU2, scaled, sumV
-from prelude.Linear.Vector import operator ^+^, operator ^-^, operator *^, operator ^*, operator ^/
+from prelude.Linear.Vector import (
+    operator ^+^,
+    operator ^-^,
+    operator *^,
+    operator ^*,
+    operator ^/,
+)
 
 
 type M22[A] = V2[V2[A]]
@@ -264,7 +270,11 @@ def _cofactors(m: M33[T.Any]) -> M33[T.Any] =
 
 def _minors(p: V4[T.Any], q: V4[T.Any]) -> T.List[T.Any] =
     """The determinants of each pair of columns of two rows."""
-    [a * d - b * c for (a, c), (b, d) in _itertools.combinations(list(zip(p._elements(), q._elements())), 2)]
+    [
+        a * d - b * c
+        for (a, c),
+        (b, d) in _itertools.combinations(list(zip(p._elements(), q._elements())), 2)
+    ]
 
 
 def inv44(m: M44[T.Any]) -> M44[T.Any]:
@@ -333,9 +343,14 @@ def _decompose(rows: _Rows, pivoting: bool) -> _LU =
 def _decompose_step(rows: _Rows, pivoting: bool, so_far: _LU, j: int) -> _LU:
     order, lower, upper = so_far.order, so_far.lower, so_far.upper
     column = [
-        0 if i in order else row[j] - sum(l[i] * u[j] for l, u in zip(lower, upper)) for i, row in enumerate(rows)
+        0 if i in order else row[j] - sum(l[i] * u[j] for l, u in zip(lower, upper))
+        for i, row in enumerate(rows)
     ]
-    pivot = max((i for i in range(len(rows)) if i not in order), key=i => abs(column[i])) if pivoting else j
+    pivot = (
+        max((i for i in range(len(rows)) if i not in order), key=i => abs(column[i]))
+        if pivoting
+        else j
+    )
     divisor = column[pivot]
     above = [l[pivot] for l in lower]
     row = [

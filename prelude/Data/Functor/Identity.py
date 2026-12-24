@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x24ee4991
+# __coconut_hash__ = 0xf941812
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Functor/Identity.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -148,27 +148,28 @@ class Identity(_coconut_data_fields_Identity[_coconut_typevar_A_0], Newtype, _co
 
     @_coconut_tco  #24 (line in Coconut source)
     def __duplicate__(self) -> Identity[Identity[_coconut_typevar_A_0]]:  #24 (line in Coconut source)
-        return _coconut_tail_call_of(Identity)(Identity(self.runIdentity))  #24 (line in Coconut source)
+        return _coconut_tail_call_of(Identity)(  #24 (line in Coconut source)
+            Identity(self.runIdentity))  #25 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runIdentity',))  #24 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #27 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #29 (line in Coconut source)
 
-def runIdentity(m: Identity[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #27 (line in Coconut source)
+def runIdentity(m: Identity[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #29 (line in Coconut source)
     """
     runIdentity :: Identity a -> a
     -- also takes a placeholder such as pure(x), which is what running a
     --  monad transformer gives if nothing in it used the inner monad
-    """  #32 (line in Coconut source)
-    from prelude.base.classes import asTypeOf  #33 (line in Coconut source)
-    return ((asTypeOf)(m, Identity(T.cast(_coconut_typevar_A_1, None)))).runIdentity  #34 (line in Coconut source)
+    """  #34 (line in Coconut source)
+    from prelude.base.classes import asTypeOf  #35 (line in Coconut source)
+    return ((asTypeOf)(m, Identity(T.cast(_coconut_typevar_A_1, None)))).runIdentity  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runIdentity)  #27 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runIdentity)  #29 (line in Coconut source)
 
 
-__all__ = [  #37 (line in Coconut source)
-    "Identity",  #38 (line in Coconut source)
-    "runIdentity"]  #39 (line in Coconut source)
+__all__ = [  #39 (line in Coconut source)
+    "Identity",  #40 (line in Coconut source)
+    "runIdentity"]  #41 (line in Coconut source)

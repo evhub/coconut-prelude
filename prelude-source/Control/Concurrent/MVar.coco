@@ -24,7 +24,9 @@ class MVar[A]:
     --  turns in the order in which they came, so that no other thread can
     --  keep an MVar to itself
     """
-    __slots__ = ("_value", "_full", "_lock", "_takers", "_putters", "_readers", "__weakref__")
+    __slots__ = (
+        "_value", "_full", "_lock", "_takers", "_putters", "_readers", "__weakref__"
+    )
 
     def __init__(self) -> None:
         self._value: T.Any = None  # NOQA (MVar is mutable by design)
@@ -40,7 +42,11 @@ class MVar[A]:
         me = _threading.Condition(self._lock)
         queue.append(me)  # NOQA (MVar is mutable by design)
         try:
-            _wait_on(me, () => self._full is full and queue[0] is me, BlockedIndefinitelyOnMVar)
+            _wait_on(
+                me,
+                () => self._full is full and queue[0] is me,
+                BlockedIndefinitelyOnMVar,
+            )
         except BaseException:
             # (this might have been the thread whose turn it was)
             queue.remove(me)  # NOQA (MVar is mutable by design)
@@ -245,7 +251,12 @@ def modifyMVarMasked_[A](mvar: MVar[A], func: A -> IO[A]) -> IO[Unit] =
     """
     modifyMVarMasked_ :: MVar a -> (a -> IO a) -> IO ()
     """
-    mask_(takeMVar(mvar) `bind` (value => onException(func(value), putMVar(mvar, value)) `bind` putMVar$(mvar)))
+    mask_(
+        takeMVar(mvar)
+        `bind` (
+            value => onException(func(value), putMVar(mvar, value)) `bind` putMVar$(mvar)
+        )
+    )
 
 
 def mkWeakMVar[A](mvar: MVar[A], finalizer: IO[T.Any]) -> IO[Weak[MVar[A]]] =

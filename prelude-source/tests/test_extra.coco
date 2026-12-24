@@ -38,16 +38,30 @@ def test_splitting() -> None:
     assert (X.dropEnd(3, "hello"), X.takeEnd(3, "hello"), X.dropEnd(5, "bye"), X.dropEnd(-1, "bye")) == (
         "he", "llo", "", "bye"
     )
-    assert (X.splitAtEnd(3, "hello"), X.splitAtEnd(3, "he"), X.takeEnd(0, [1])) == (("he", "llo"), ("", "he"), [])
+    assert (X.splitAtEnd(3, "hello"), X.splitAtEnd(3, "he"), X.takeEnd(0, [1])) == (
+        ("he", "llo"), ("", "he"), []
+    )
     assert [X.breakEnd(is_lower, s) for s in ("youRE", "youre", "YOURE")] == [
         ("you", "RE"), ("youre", ""), ("", "YOURE")
     ]
-    assert (X.spanEnd(is_lower, "youRE"), X.takeWhileEnd((.>2), [1, 5, 3])) == (("youRE", ""), [5, 3])
-    assert (X.breakOn("::", "a::b::c"), X.breakOn("/", "foobar")) == (("a", "::b::c"), ("foobar", ""))
-    assert (X.breakOnEnd("::", "a::b::c"), X.breakOnEnd("/", "foobar")) == (("a::b::", "c"), ("", "foobar"))
-    assert (X.stripInfix("::", "a::b::c"), X.stripInfix("/", "foobar")) == (Just(("a", "b::c")), nothing)
-    assert (X.stripInfixEnd("::", "a::b::c"), X.stripInfix([2], [1, 2, 3])) == (Just(("a::b", "c")), Just(([1], [3])))
-    assert (X.dropPrefix("Mr. ", "Mr. Men"), X.dropPrefix("Mr. ", "Dr. Men")) == ("Men", "Dr. Men")
+    assert (X.spanEnd(is_lower, "youRE"), X.takeWhileEnd((.>2), [1, 5, 3])) == (
+        ("youRE", ""), [5, 3]
+    )
+    assert (X.breakOn("::", "a::b::c"), X.breakOn("/", "foobar")) == (
+        ("a", "::b::c"), ("foobar", "")
+    )
+    assert (X.breakOnEnd("::", "a::b::c"), X.breakOnEnd("/", "foobar")) == (
+        ("a::b::", "c"), ("", "foobar")
+    )
+    assert (X.stripInfix("::", "a::b::c"), X.stripInfix("/", "foobar")) == (
+        Just(("a", "b::c")), nothing
+    )
+    assert (X.stripInfixEnd("::", "a::b::c"), X.stripInfix([2], [1, 2, 3])) == (
+        Just(("a::b", "c")), Just(([1], [3]))
+    )
+    assert (X.dropPrefix("Mr. ", "Mr. Men"), X.dropPrefix("Mr. ", "Dr. Men")) == (
+        "Men", "Dr. Men"
+    )
     assert (X.dropSuffix("!", "Hello World!"), X.dropSuffix("!", "Hello World!!"), X.dropSuffix("!", "Hello World.")) == (
         "Hello World", "Hello World!", "Hello World."
     )
@@ -61,31 +75,64 @@ def test_splitting() -> None:
 
 
 def test_lists() -> None:
-    assert (X.headDef(1, []), X.headDef(1, [2, 3]), X.lastDef(1, []), X.lastDef(1, [2, 3])) == (1, 2, 1, 3)
-    assert (X.list_(1, (v, _) => v - 2, [5, 6, 7]), X.list_(1, (v, _) => v, [])) == (3, 1)
+    assert (
+        (X.headDef(1, []), X.headDef(1, [2, 3]), X.lastDef(1, []), X.lastDef(1, [2, 3]))
+        == (1, 2, 1, 3)
+    )
+    assert (X.list_(1, (v, _) => v - 2, [5, 6, 7]), X.list_(1, (v, _) => v, [])) == (
+        3, 1
+    )
     assert (X.snoc("tes", "t"), X.drop1("test"), X.drop1(""), X.dropEnd1("test"), X.dropEnd1("")) == (
         "test", "est", "", "tes", ""
     )
-    assert (X.mconcatMap(Sum, [1, 2, 3]), X.enumerate_(bool), X.notNull([1])) == (Sum(6), [False, True], True)
+    assert (X.mconcatMap(Sum, [1, 2, 3]), X.enumerate_(bool), X.notNull([1])) == (
+        Sum(6), [False, True], True
+    )
     assert X.repeatedly(X.splitAt$(3), "abcdefg") == ["abc", "def", "g"]
     assert X.repeatedly(X.word1, "some words here") == ["some", "words", "here"]
-    assert (X.firstJust(ident, [nothing, Just(3)]), X.firstJust(ident, [nothing])) == (Just(3), nothing)
+    assert (X.firstJust(ident, [nothing, Just(3)]), X.firstJust(ident, [nothing])) == (
+        Just(3), nothing
+    )
     assert X.concatUnzip([([1], [2, 3]), ([4, 5], [6])]) == ([1, 4, 5], [2, 3, 6])
-    assert (X.zipFrom(2, "ab"), X.zipFrom(False, [1, 2, 3])) == ([(2, "a"), (3, "b")], [(False, 1), (True, 2)])
-    assert X.zipWithLongest((,), "a", "xy") == [(Just("a"), Just("x")), (nothing, Just("y"))]
+    assert (X.zipFrom(2, "ab"), X.zipFrom(False, [1, 2, 3])) == (
+        [(2, "a"), (3, "b")], [(False, 1), (True, 2)]
+    )
+    assert X.zipWithLongest((,), "a", "xy") == [
+        (Just("a"), Just("x")), (nothing, Just("y"))
+    ]
 
 
 def test_grouping() -> None:
     words = ["test", "of", "sized", "item"]
-    assert X.groupSort([(1, "t"), (3, "t"), (2, "e"), (2, "s")]) == [(1, ["t"]), (2, ["e", "s"]), (3, ["t"])]
+    assert X.groupSort([(1, "t"), (3, "t"), (2, "e"), (2, "s")]) == [
+        (1, ["t"]), (2, ["e", "s"]), (3, ["t"])
+    ]
     assert X.groupSortOn(len, words) == [["of"], ["test", "item"], ["sized"]]
-    assert X.groupSortBy(compare `on` len, words) == [["of"], ["test", "item"], ["sized"]]
-    assert (X.groupOn(abs, [1, -1, 2]), X.groupOnKey(abs, [1, -1, 2])) == ([[1, -1], [2]], [(1, [1, -1]), (2, [2])])
-    assert (X.nubSort("this is a test"), X.nubSortOn(abs, [-2, 1, 2])) == (" aehist", [1, -2])
-    assert (X.nubOrdOn(len, ["a", "test", "of", "this"]), X.nubOn((.%3), [1, 4, 2])) == (["a", "test", "of"], [1, 2])
-    assert X.nubOrdBy(compare `on` len, ["a", "test", "of", "this"]) == ["a", "test", "of"]
-    assert X.nubSortBy(compare `on` len, ["a", "test", "of", "this"]) == ["a", "of", "test"]
-    assert (X.maximumOn(len, ["test", "extra", "a"]), X.minimumOn(len, ["test", "extra", "a"])) == ("extra", "a")
+    assert X.groupSortBy(compare `on` len, words) == [
+        ["of"], ["test", "item"], ["sized"]
+    ]
+    assert (X.groupOn(abs, [1, -1, 2]), X.groupOnKey(abs, [1, -1, 2])) == (
+        [[1, -1], [2]], [(1, [1, -1]), (2, [2])]
+    )
+    assert (X.nubSort("this is a test"), X.nubSortOn(abs, [-2, 1, 2])) == (
+        " aehist", [1, -2]
+    )
+    assert (X.nubOrdOn(len, ["a", "test", "of", "this"]), X.nubOn((.%3), [1, 4, 2])) == (
+        ["a", "test", "of"], [1, 2]
+    )
+    assert X.nubOrdBy(compare `on` len, ["a", "test", "of", "this"]) == [
+        "a", "test", "of"
+    ]
+    assert X.nubSortBy(compare `on` len, ["a", "test", "of", "this"]) == [
+        "a", "of", "test"
+    ]
+    assert (
+        (
+            X.maximumOn(len, ["test", "extra", "a"]),
+            X.minimumOn(len, ["test", "extra", "a"]),
+        )
+        == ("extra", "a")
+    )
     assert (X.sumOn_(len, ["a", "bc"]), X.productOn_(len, ["ab", "bc"])) == (3, 4)
     assert (X.merge("ace", "bd"), X.merge([1, 3], []), X.mergeBy(compare `on` abs, [1, -3], [2])) == (
         "abcde", [1, 3], [1, 2, -3]
@@ -113,10 +160,14 @@ def test_leftovers() -> None:
         == (True, False)
     )
     assert X.repeatedlyNE(ne => (ne.head, ne.tail[1:]), [1, 2, 3, 4, 5]) == [1, 3, 5]
-    assert (X.sum_([1, 2]), X.product_([2, 3]), X.dropWhileEnd_((.>1), [1, 2, 3])) == (3, 6, [1])
+    assert (X.sum_([1, 2]), X.product_([2, 3]), X.dropWhileEnd_((.>1), [1, 2, 3])) == (
+        3, 6, [1]
+    )
     assert ([1, 2] !? 1, [1, 2] !? 5) == (Just(2), nothing)
     assert (mwhen(True, "test"), mwhen(False, "test") == mempty) == ("test", True)
-    assert (sumOn_(len, Just("abc")), productOn_((.+1), [1, 2]), notNull(nothing)) == (3, 6, False)
+    assert (sumOn_(len, Just("abc")), productOn_((.+1), [1, 2]), notNull(nothing)) == (
+        3, 6, False
+    )
     assert compareLength(Just(1), 1) == compare(1, 1)
     assert unIO(allM(x => pure(x > 0), [1, 2]))
     assert readVersion("1.2.3-beta") == Version([1, 2, 3], ["beta"])
@@ -130,7 +181,9 @@ def test_leftovers() -> None:
 def test_nonempty() -> None:
     ne = NE.NonEmpty(1, [3, 5, 3])
     assert (NE.snoc(ne, 1), NE.appendl(ne, [0]), NE.appendr([0], ne)) == (
-        NE.NonEmpty(1, [3, 5, 3, 1]), NE.NonEmpty(1, [3, 5, 3, 0]), NE.NonEmpty(0, [1, 3, 5, 3])
+        NE.NonEmpty(1, [3, 5, 3, 1]),
+        NE.NonEmpty(1, [3, 5, 3, 0]),
+        NE.NonEmpty(0, [1, 3, 5, 3]),
     )
     assert ne `NE.union` NE.NonEmpty(4, [5, 3, 5, 2]) == NE.NonEmpty(1, [3, 5, 3, 4, 2])
     assert (NE.nubOrd(ne), NE.nubOrdOn((.%2), ne), NE.nubOrdBy(compare `on` (.%2), ne)) == (

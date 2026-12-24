@@ -21,7 +21,12 @@ def commonmark(output: T.Any, name: str, text: str) -> Either[ParseError, T.Any]
     commonmarkWith(output, defaultSyntaxSpec, name, text)
 
 
-def commonmarkWith(output: T.Any, syntax: SyntaxSpec, name: str, text: str) -> Either[ParseError, T.Any] =
+def commonmarkWith(
+    output: T.Any,
+    syntax: SyntaxSpec,
+    name: str,
+    text: str,
+) -> Either[ParseError, T.Any] =
     """
     commonmarkWith :: (Monad m, IsBlock il bl, IsInline il) =>
       SyntaxSpec m il bl -> String -> Text -> m (Either ParseError bl)
@@ -30,7 +35,11 @@ def commonmarkWith(output: T.Any, syntax: SyntaxSpec, name: str, text: str) -> E
     parseCommonmarkWith(output, syntax, tokenize(name, text))
 
 
-def parseCommonmarkWith(output: T.Any, syntax: SyntaxSpec, toks: T.List[Tok]) -> Either[ParseError, T.Any] =
+def parseCommonmarkWith(
+    output: T.Any,
+    syntax: SyntaxSpec,
+    toks: T.List[Tok],
+) -> Either[ParseError, T.Any] =
     """
     parseCommonmarkWith :: (Monad m, IsBlock il bl, IsInline il) =>
       SyntaxSpec m il bl -> [Tok] -> m (Either ParseError bl)

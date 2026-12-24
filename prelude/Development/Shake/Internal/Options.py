@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcb871080
+# __coconut_hash__ = 0x99a002da
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Options.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -718,83 +718,87 @@ def shakeRebuildApply(opts: ShakeOptions, path: str) -> Rebuild:  #184 (line in 
     shakeRebuildApply :: ShakeOptions -> (FilePath -> Rebuild)
     -- the last pattern that matches decides
     """  #188 (line in Coconut source)
-    return next((rebuild for rebuild, pattern in reversed(opts.shakeRebuild) if (_coconut_op_U3f_U3d_U3d)(pattern, path)), RebuildNormal())  #189 (line in Coconut source)
+    return next((  #189 (line in Coconut source)
+            rebuild  #191 (line in Coconut source)
+            for rebuild, pattern in reversed(opts.shakeRebuild)  #192 (line in Coconut source)
+            if (_coconut_op_U3f_U3d_U3d)(pattern, path)),  #193 (line in Coconut source)
+        RebuildNormal())  #195 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeRebuildApply)  #184 (line in Coconut source)
 
 
-@_coconut_tco  #192 (line in Coconut source)
-def shakeAbbreviationsApply(opts: ShakeOptions, msg: str) -> str:  #192 (line in Coconut source)
+@_coconut_tco  #199 (line in Coconut source)
+def shakeAbbreviationsApply(opts: ShakeOptions, msg: str) -> str:  #199 (line in Coconut source)
     """
     shakeAbbreviationsApply :: ShakeOptions -> String -> String
-    """  #195 (line in Coconut source)
-    if TYPE_CHECKING:  #196 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(-len(long)) for [long, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #196 (line in Coconut source)
-    else:  #196 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #196 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #196 (line in Coconut source)
-            _coconut_match_check_0 = False  #196 (line in Coconut source)
-            if TYPE_CHECKING:  #196 (line in Coconut source)
-                _coconut_match_set_name_long = _coconut_sentinel  #196 (line in Coconut source)
-                long = _coconut_sentinel  #196 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #196 (line in Coconut source)
+    """  #202 (line in Coconut source)
+    if TYPE_CHECKING:  #203 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(-len(long)) for [long, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #203 (line in Coconut source)
+    else:  #203 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #203 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #203 (line in Coconut source)
+            _coconut_match_check_0 = False  #203 (line in Coconut source)
+            if TYPE_CHECKING:  #203 (line in Coconut source)
+                _coconut_match_set_name_long = _coconut_sentinel  #203 (line in Coconut source)
+                long = _coconut_sentinel  #203 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #203 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #196 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #196 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #196 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #196 (line in Coconut source)
-                    _coconut_match_set_name_long = _coconut_match_temp_0[0]  #196 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #196 (line in Coconut source)
-                        _coconut_match_check_0 = True  #196 (line in Coconut source)
-            if _coconut_match_check_0:  #196 (line in Coconut source)
-                long = _coconut_match_set_name_long  #196 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #196 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_abbreviate(sorted(opts.shakeAbbreviations, key=(def ((long, _)) => -len(long))), msg)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #196 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #196 (line in Coconut source)
-                raise _coconut_FunctionMatchError('_abbreviate(sorted(opts.shakeAbbreviations, key=(def ((long, _)) => -len(long))), msg)', _coconut_match_args, _coconut_match_kwargs)  #196 (line in Coconut source)
-            return -len(long)  #196 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #203 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #203 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #203 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #203 (line in Coconut source)
+                    _coconut_match_set_name_long = _coconut_match_temp_0[0]  #203 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #203 (line in Coconut source)
+                        _coconut_match_check_0 = True  #203 (line in Coconut source)
+            if _coconut_match_check_0:  #203 (line in Coconut source)
+                long = _coconut_match_set_name_long  #203 (line in Coconut source)
+            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #203 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_abbreviate(sorted(opts.shakeAbbreviations, key=(def ((long, _)) => -len(long))), msg)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #203 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #203 (line in Coconut source)
+                raise _coconut_FunctionMatchError('_abbreviate(sorted(opts.shakeAbbreviations, key=(def ((long, _)) => -len(long))), msg)', _coconut_match_args, _coconut_match_kwargs)  #203 (line in Coconut source)
+            return -len(long)  #203 (line in Coconut source)
 
-    return _coconut_tail_call_of(_abbreviate)(sorted(opts.shakeAbbreviations, key=(((lambda _coconut_lambda_arg_0: ([(-len(long)) for [long, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))), msg)  #196 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeAbbreviationsApply)  #192 (line in Coconut source)
+    return _coconut_tail_call_of(_abbreviate)(sorted(opts.shakeAbbreviations, key=(((lambda _coconut_lambda_arg_0: ([(-len(long)) for [long, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))), msg)  #203 (line in Coconut source)
 
 
-@_coconut_tco  #199 (line in Coconut source)
-def _abbreviate(abbreviations: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, str])], msg: str) -> str:  #199 (line in Coconut source)
-    _coconut_where_short_0 = dict(abbreviations)  #201 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeAbbreviationsApply)  #199 (line in Coconut source)
 
 
-    if _coconut_where_short_0:  #200 (line in Coconut source)
-        return _coconut_tail_call_of(_re.sub)("|".join((_re.escape(long) for long, _ in abbreviations)), (lambda found: _coconut_where_short_0[found[0]]), msg)  #200 (line in Coconut source)
-    return msg  #200 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_abbreviate)  #199 (line in Coconut source)
+@_coconut_tco  #206 (line in Coconut source)
+def _abbreviate(abbreviations: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, str])], msg: str) -> str:  #206 (line in Coconut source)
+    _coconut_where_short_0 = dict(abbreviations)  #208 (line in Coconut source)
 
 
-__all__ = [  #204 (line in Coconut source)
-    "Verbosity",  #205 (line in Coconut source)
-    "Rebuild",  #206 (line in Coconut source)
-    "Lint",  #207 (line in Coconut source)
-    "Change",  #208 (line in Coconut source)
-    "Progress",  #209 (line in Coconut source)
-    "ShakeOptions",  #210 (line in Coconut source)
-    "shakeOptions",  #211 (line in Coconut source)
-    "shakeRebuildApply",  #212 (line in Coconut source)
-    "shakeAbbreviationsApply",  #213 (line in Coconut source)
-    "Silent",  #214 (line in Coconut source)
-    "Error",  #215 (line in Coconut source)
-    "Warn",  #216 (line in Coconut source)
-    "Info",  #217 (line in Coconut source)
-    "Verbose",  #218 (line in Coconut source)
-    "Diagnostic",  #219 (line in Coconut source)
-    "RebuildNow",  #220 (line in Coconut source)
-    "RebuildNormal",  #221 (line in Coconut source)
-    "RebuildLater",  #222 (line in Coconut source)
-    "LintBasic",  #223 (line in Coconut source)
-    "ChangeModtime",  #224 (line in Coconut source)
-    "ChangeDigest",  #225 (line in Coconut source)
-    "ChangeModtimeAndDigest",  #226 (line in Coconut source)
-    "ChangeModtimeAndDigestInput",  #227 (line in Coconut source)
-    "ChangeModtimeOrDigest"]  #228 (line in Coconut source)
+    if _coconut_where_short_0:  #207 (line in Coconut source)
+        return _coconut_tail_call_of(_re.sub)("|".join((_re.escape(long) for long, _ in abbreviations)), (lambda found: _coconut_where_short_0[found[0]]), msg)  #207 (line in Coconut source)
+    return msg  #207 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_abbreviate)  #206 (line in Coconut source)
+
+
+__all__ = [  #211 (line in Coconut source)
+    "Verbosity",  #212 (line in Coconut source)
+    "Rebuild",  #213 (line in Coconut source)
+    "Lint",  #214 (line in Coconut source)
+    "Change",  #215 (line in Coconut source)
+    "Progress",  #216 (line in Coconut source)
+    "ShakeOptions",  #217 (line in Coconut source)
+    "shakeOptions",  #218 (line in Coconut source)
+    "shakeRebuildApply",  #219 (line in Coconut source)
+    "shakeAbbreviationsApply",  #220 (line in Coconut source)
+    "Silent",  #221 (line in Coconut source)
+    "Error",  #222 (line in Coconut source)
+    "Warn",  #223 (line in Coconut source)
+    "Info",  #224 (line in Coconut source)
+    "Verbose",  #225 (line in Coconut source)
+    "Diagnostic",  #226 (line in Coconut source)
+    "RebuildNow",  #227 (line in Coconut source)
+    "RebuildNormal",  #228 (line in Coconut source)
+    "RebuildLater",  #229 (line in Coconut source)
+    "LintBasic",  #230 (line in Coconut source)
+    "ChangeModtime",  #231 (line in Coconut source)
+    "ChangeDigest",  #232 (line in Coconut source)
+    "ChangeModtimeAndDigest",  #233 (line in Coconut source)
+    "ChangeModtimeAndDigestInput",  #234 (line in Coconut source)
+    "ChangeModtimeOrDigest"]  #235 (line in Coconut source)

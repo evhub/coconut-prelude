@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x44794eb0
+# __coconut_hash__ = 0x72334898
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_tasty_golden.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -121,123 +121,161 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(run)  #18 (line in Coconut sour
 
 @_coconut_tco  #25 (line in Coconut source)
 def writing(path: T.Any, text: str) -> IO[T.Any]:  #25 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: path.write_bytes(text.encode()))  #25 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #25 (line in Coconut source)
+        lambda: path.write_bytes(text.encode()))  #26 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(writing)  #25 (line in Coconut source)
 
 
-diff = lambda ref, new: ["diff", "-u", "--label", "golden", "--label", "new", ref, new]  #28 (line in Coconut source)
+diff = lambda ref, new: ["diff", "-u", "--label", "golden", "--label", "new", ref, new]  #30 (line in Coconut source)
 
 
-def check(capsys: T.Any, tree: Tree, args: _coconut.typing.Sequence[str], code: int, *words: str) -> None:  #31 (line in Coconut source)
-    """That the test ends like this, and says all of these."""  #32 (line in Coconut source)
-    exited, out = run(capsys, tree, *args)  #33 (line in Coconut source)
-    assert exited == code and [word for word in words if word not in out] == [], out  #34 (line in Coconut source)
+def check(capsys: T.Any, tree: Tree, args: _coconut.typing.Sequence[str], code: int, *words: str) -> None:  #33 (line in Coconut source)
+    """That the test ends like this, and says all of these."""  #34 (line in Coconut source)
+    exited, out = run(capsys, tree, *args)  #35 (line in Coconut source)
+    assert exited == code and [word for word in words if word not in out] == [], out  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(check)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(check)  #33 (line in Coconut source)
 
 
-def test_file(capsys: T.Any, tmp_path: T.Any) -> None:  #37 (line in Coconut source)
-    golden, actual = tmp_path / "inside" / "x.golden", tmp_path / "x.actual"  #38 (line in Coconut source)
-    test = lambda text: G.goldenVsFile("file", str(golden), str(actual), writing(actual, text))  #39 (line in Coconut source)
-    check(capsys, test("a\r\n"), ["--no-create",], 1, "Golden file does not exist; --no-create flag specified")  #40 (line in Coconut source)
-    assert not golden.exists()  #41 (line in Coconut source)
-    check(capsys, test("a\r\n"), [], 0, "Golden file did not exist; created")  #42 (line in Coconut source)
-    assert golden.read_bytes() == b"a\r\n"  #43 (line in Coconut source)
-    check(capsys, test("a\r\n"), ["--delete-output", "onpass"], 0)  #44 (line in Coconut source)
-    assert not actual.exists()  #45 (line in Coconut source)
-    check(capsys, test("b"), ["--delete-output", "OnPass"], 1, f"Files '{golden}' and '{actual}' differ")  #46 (line in Coconut source)
-    assert actual.exists()  #47 (line in Coconut source)
-    check(capsys, test("b"), ["--delete-output", "always"], 1)  #48 (line in Coconut source)
-    assert not actual.exists()  #49 (line in Coconut source)
-    check(capsys, test("b"), ["--accept",], 0, "Accepted the new version")  #50 (line in Coconut source)
-    assert golden.read_bytes() == b"b"  #51 (line in Coconut source)
+def test_file(capsys: T.Any, tmp_path: T.Any) -> None:  #39 (line in Coconut source)
+    golden, actual = tmp_path / "inside" / "x.golden", tmp_path / "x.actual"  #40 (line in Coconut source)
+    test = lambda text: G.goldenVsFile(  #41 (line in Coconut source)
+        "file", str(golden), str(actual), writing(actual, text))  #42 (line in Coconut source)
+    check(  #44 (line in Coconut source)
+        capsys,  #45 (line in Coconut source)
+        test("a\r\n"),  #46 (line in Coconut source)
+        ["--no-create",],  #47 (line in Coconut source)
+        1,  #48 (line in Coconut source)
+        "Golden file does not exist; --no-create flag specified")  #49 (line in Coconut source)
+    assert not golden.exists()  #51 (line in Coconut source)
+    check(capsys, test("a\r\n"), [], 0, "Golden file did not exist; created")  #52 (line in Coconut source)
+    assert golden.read_bytes() == b"a\r\n"  #53 (line in Coconut source)
+    check(capsys, test("a\r\n"), ["--delete-output", "onpass"], 0)  #54 (line in Coconut source)
+    assert not actual.exists()  #55 (line in Coconut source)
+    check(  #56 (line in Coconut source)
+        capsys,  #57 (line in Coconut source)
+        test("b"),  #58 (line in Coconut source)
+        ["--delete-output", "OnPass"],  #59 (line in Coconut source)
+        1,  #60 (line in Coconut source)
+        f"Files '{golden}' and '{actual}' differ")  #61 (line in Coconut source)
+    assert actual.exists()  #63 (line in Coconut source)
+    check(capsys, test("b"), ["--delete-output", "always"], 1)  #64 (line in Coconut source)
+    assert not actual.exists()  #65 (line in Coconut source)
+    check(capsys, test("b"), ["--accept",], 0, "Accepted the new version")  #66 (line in Coconut source)
+    assert golden.read_bytes() == b"b"  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_file)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_file)  #39 (line in Coconut source)
 
 
-def test_string(capsys: T.Any, tmp_path: T.Any) -> None:  #54 (line in Coconut source)
-    golden = tmp_path / "x.golden"  #55 (line in Coconut source)
-    golden.write_text("é", encoding="utf-8")  #56 (line in Coconut source)
-    test = lambda text: G.goldenVsString("string", str(golden), IO.__pure__(text))  #57 (line in Coconut source)
-    check(capsys, test("é"), [], 0)  #58 (line in Coconut source)
-    check(capsys, test("é".encode()), [], 0)  #59 (line in Coconut source)
-    check(capsys, test("e"), [], 1, f"Test output was different from '{golden}'. It was:")  #60 (line in Coconut source)
-    check(capsys, test("abcdefgh"), ["--size-cutoff", "5"], 1, "abcde<truncated>", "increase --size-cutoff")  #61 (line in Coconut source)
-    failing: IO[str] = IO(lambda: str(1 // 0))  #62 (line in Coconut source)
-    check(capsys, G.goldenVsString("fails", str(golden), failing), ["--accept",], 1, "division")  #63 (line in Coconut source)
-    assert golden.read_text(encoding="utf-8") == "é"  #64 (line in Coconut source)
+def test_string(capsys: T.Any, tmp_path: T.Any) -> None:  #70 (line in Coconut source)
+    golden = tmp_path / "x.golden"  #71 (line in Coconut source)
+    golden.write_text("é", encoding="utf-8")  #72 (line in Coconut source)
+    test = lambda text: G.goldenVsString("string", str(golden), IO.__pure__(text))  #73 (line in Coconut source)
+    check(capsys, test("é"), [], 0)  #74 (line in Coconut source)
+    check(capsys, test("é".encode()), [], 0)  #75 (line in Coconut source)
+    check(  #76 (line in Coconut source)
+        capsys, test("e"), [], 1, f"Test output was different from '{golden}'. It was:")  #77 (line in Coconut source)
+    check(  #79 (line in Coconut source)
+        capsys,  #80 (line in Coconut source)
+        test("abcdefgh"),  #81 (line in Coconut source)
+        ["--size-cutoff", "5"],  #82 (line in Coconut source)
+        1,  #83 (line in Coconut source)
+        "abcde<truncated>",  #84 (line in Coconut source)
+        "increase --size-cutoff")  #85 (line in Coconut source)
+    failing: IO[str] = IO(lambda: str(1 // 0))  #87 (line in Coconut source)
+    check(  #88 (line in Coconut source)
+        capsys,  #89 (line in Coconut source)
+        G.goldenVsString("fails", str(golden), failing),  #90 (line in Coconut source)
+        ["--accept",],  #91 (line in Coconut source)
+        1,  #92 (line in Coconut source)
+        "division")  #93 (line in Coconut source)
+    assert golden.read_text(encoding="utf-8") == "é"  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_string)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_string)  #70 (line in Coconut source)
 
 
-def test_diffs(capsys: T.Any, tmp_path: T.Any) -> None:  #67 (line in Coconut source)
-    golden, actual = tmp_path / "x.golden", tmp_path / "x.actual"  #68 (line in Coconut source)
-    in_file = lambda text: G.goldenVsFileDiff("file", diff, str(golden), str(actual), writing(actual, text))  #69 (line in Coconut source)
-    check(capsys, in_file("a\nb\n"), [], 0, "did not exist; created")  #70 (line in Coconut source)
-    assert golden.read_text() == "a\nb\n"  #71 (line in Coconut source)
-    check(capsys, in_file("a\nb\n"), [], 0)  #72 (line in Coconut source)
-    check(capsys, in_file("a\nc\n"), [], 1, "-b", "+c")  #73 (line in Coconut source)
-    in_string = lambda text: G.goldenVsStringDiff("string", diff, str(golden), IO.__pure__(text))  #74 (line in Coconut source)
-    check(capsys, in_string("a\nb\n"), [], 0)  #75 (line in Coconut source)
-    check(capsys, in_string("a\nc\n"), [], 1, "Test output was different from", "Output of ['diff', '-u'", "+c")  #76 (line in Coconut source)
-    check(capsys, in_string("a\nc\n"), ["--accept",], 0)  #77 (line in Coconut source)
-    assert golden.read_text() == "a\nc\n"  #78 (line in Coconut source)
+def test_diffs(capsys: T.Any, tmp_path: T.Any) -> None:  #98 (line in Coconut source)
+    golden, actual = tmp_path / "x.golden", tmp_path / "x.actual"  #99 (line in Coconut source)
+    in_file = lambda text: G.goldenVsFileDiff(  #100 (line in Coconut source)
+        "file", diff, str(golden), str(actual), writing(actual, text))  #101 (line in Coconut source)
+    check(capsys, in_file("a\nb\n"), [], 0, "did not exist; created")  #103 (line in Coconut source)
+    assert golden.read_text() == "a\nb\n"  #104 (line in Coconut source)
+    check(capsys, in_file("a\nb\n"), [], 0)  #105 (line in Coconut source)
+    check(capsys, in_file("a\nc\n"), [], 1, "-b", "+c")  #106 (line in Coconut source)
+    in_string = lambda text: G.goldenVsStringDiff(  #107 (line in Coconut source)
+        "string", diff, str(golden), IO.__pure__(text))  #108 (line in Coconut source)
+    check(capsys, in_string("a\nb\n"), [], 0)  #110 (line in Coconut source)
+    check(  #111 (line in Coconut source)
+        capsys,  #112 (line in Coconut source)
+        in_string("a\nc\n"), [],  #113 (line in Coconut source)
+        1,  #115 (line in Coconut source)
+        "Test output was different from",  #116 (line in Coconut source)
+        "Output of ['diff', '-u'",  #117 (line in Coconut source)
+        "+c")  #118 (line in Coconut source)
+    check(capsys, in_string("a\nc\n"), ["--accept",], 0)  #120 (line in Coconut source)
+    assert golden.read_text() == "a\nc\n"  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_diffs)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_diffs)  #98 (line in Coconut source)
 
 
-def test_any_value(capsys: T.Any) -> None:  #81 (line in Coconut source)
-    seen: T.List[int] = []  #82 (line in Coconut source)
+def test_any_value(capsys: T.Any) -> None:  #124 (line in Coconut source)
+    seen: T.List[int] = []  #125 (line in Coconut source)
 
-    @_coconut_tco  #84 (line in Coconut source)
-    def tested(golden: IO[int]) -> Tree:  #84 (line in Coconut source)
-        return _coconut_tail_call_of(G.goldenTest)(  #84 (line in Coconut source)
-            "number", golden, IO.__pure__(3), lambda x, y: IO.__pure__(Just(f"{x} isn't {y}")), lambda x: IO(lambda: seen.append(x)))  #85 (line in Coconut source)
+    @_coconut_tco  #127 (line in Coconut source)
+    def tested(golden: IO[int]) -> Tree:  #127 (line in Coconut source)
+        return _coconut_tail_call_of(G.goldenTest)(  #127 (line in Coconut source)
+            "number",  #128 (line in Coconut source)
+            golden,  #129 (line in Coconut source)
+            IO.__pure__(3),  #130 (line in Coconut source)
+            lambda x, y: IO.__pure__(Just(f"{x} isn't {y}")),  #131 (line in Coconut source)
+            lambda x: IO(lambda: seen.append(x)))  #132 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tested, None, lambda: {"IO": lambda: IO, "int": lambda: int, "Tree": lambda: Tree})  #84 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tested, None, lambda: {"IO": lambda: IO, "int": lambda: int, "Tree": lambda: Tree})  #127 (line in Coconut source)
 
 
-    check(capsys, tested(IO.__pure__(2)), [], 1, "2 isn't 3")  #88 (line in Coconut source)
-    assert seen == []  #89 (line in Coconut source)
+    check(capsys, tested(IO.__pure__(2)), [], 1, "2 isn't 3")  #135 (line in Coconut source)
+    assert seen == []  #136 (line in Coconut source)
 # (whatever is wrong with the golden value, unless it's the file system)
-    check(capsys, tested(IO(lambda: 1 // 0)), [], 0, "Was failing with exception")  #91 (line in Coconut source)
-    assert seen == [3,]  #92 (line in Coconut source)
+    check(capsys, tested(IO(lambda: 1 // 0)), [], 0, "Was failing with exception")  #138 (line in Coconut source)
+    assert seen == [3,]  #139 (line in Coconut source)
 
-    def denied() -> T.Any:  #94 (line in Coconut source)
-        raise PermissionError("no")  #95 (line in Coconut source)
+    def denied() -> T.Any:  #141 (line in Coconut source)
+        raise PermissionError("no")  #142 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(denied, None, lambda: {"T": lambda: T})  #94 (line in Coconut source)
-
-
-    check(capsys, tested(IO(denied)), [], 1)  #97 (line in Coconut source)
-    assert seen == [3,]  #98 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(denied, None, lambda: {"T": lambda: T})  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_any_value)  #81 (line in Coconut source)
+    check(capsys, tested(IO(denied)), [], 1)  #144 (line in Coconut source)
+    assert seen == [3,]  #145 (line in Coconut source)
 
 
-def test_find(tmp_path: T.Any) -> None:  #101 (line in Coconut source)
-    (tmp_path / "d1" / "d2").mkdir(parents=True)  #102 (line in Coconut source)
-    consume(map(  #103 (line in Coconut source)
-        lambda name: (tmp_path / name).touch(),  #104 (line in Coconut source)
-        ("f1.c", "f2.h", "f2.exe", "d1/g1.c", "d1/d2/h1.c", "d1/d2/h1.exe", "d1/d2/h1")))  #105 (line in Coconut source)
-    assert unIO(G.findByExtension([".c", ".h"], str(tmp_path))) == [  #107 (line in Coconut source)
-        f"{tmp_path}/{name}" for name in ("d1/d2/h1.c", "d1/g1.c", "f1.c", "f2.h")]  #108 (line in Coconut source)
-    unIO(G.writeBinaryFile(str(tmp_path / "x"), "a\n\xff"))  #110 (line in Coconut source)
-    assert (tmp_path / "x").read_bytes() == b"a\n\xff"  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_any_value)  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_find)  #101 (line in Coconut source)
+def test_find(tmp_path: T.Any) -> None:  #148 (line in Coconut source)
+    (tmp_path / "d1" / "d2").mkdir(parents=True)  #149 (line in Coconut source)
+    consume(map(  #150 (line in Coconut source)
+        lambda name: (tmp_path / name).touch(),  #151 (line in Coconut source)
+        ("f1.c", "f2.h", "f2.exe", "d1/g1.c", "d1/d2/h1.c", "d1/d2/h1.exe", "d1/d2/h1")))  #152 (line in Coconut source)
+    assert unIO(G.findByExtension([".c", ".h"], str(tmp_path))) == [  #154 (line in Coconut source)
+        f"{tmp_path}/{name}" for name in ("d1/d2/h1.c", "d1/g1.c", "f1.c", "f2.h")]  #155 (line in Coconut source)
+    unIO(G.writeBinaryFile(str(tmp_path / "x"), "a\n\xff"))  #157 (line in Coconut source)
+    assert (tmp_path / "x").read_bytes() == b"a\n\xff"  #158 (line in Coconut source)
 
 
-@pytest.mark.parametrize("text, expected", [("never", G.Never()), ("ONPASS", G.OnPass()), ("always", G.Always())])  #114 (line in Coconut source)
-def test_options(text: str, expected: T.Any) -> None:  #115 (line in Coconut source)
-    assert T.cast(T.Any, DeleteOutputFile).__parseValue__(text) == Just(expected)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_find)  #148 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_options)  #114 (line in Coconut source)
+
+@pytest.mark.parametrize(  #161 (line in Coconut source)
+    "text, expected",  #162 (line in Coconut source)
+    [("never", G.Never()), ("ONPASS", G.OnPass()), ("always", G.Always())])  #163 (line in Coconut source)
+def test_options(text: str, expected: T.Any) -> None:  #165 (line in Coconut source)
+    assert T.cast(T.Any, DeleteOutputFile).__parseValue__(text) == Just(expected)  #166 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_options)  #161 (line in Coconut source)

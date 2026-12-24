@@ -30,7 +30,19 @@ from prelude.base.foldable import foldr
 from prelude.base.show import show, showsPrec, ShowS
 from prelude.base.types import Maybe, Just, Nothing, Unit, error, maybe, nothing
 from prelude.Data.Graph.Inductive.PatriciaTree import (
-    Gr, Node, LNode, LEdge, Adj, Context, _del_edges_to, _ins_edge, _ins_node, _lab_edges, _lab_nodes, _match, mkGraph,
+    Gr,
+    Node,
+    LNode,
+    LEdge,
+    Adj,
+    Context,
+    _del_edges_to,
+    _ins_edge,
+    _ins_node,
+    _lab_edges,
+    _lab_nodes,
+    _match,
+    mkGraph,
 )
 
 
@@ -55,7 +67,9 @@ data LPath[B](unLPath: T.List[LNode[B]]):
     """
 
     def __eq__(self, other: T.Any) -> bool =
-        other `isinstance` LPath and [l for _, l in self.unLPath[:1]] == [l for _, l in other.unLPath[:1]]
+        other `isinstance` LPath and [l for _, l in self.unLPath[:1]] == [
+            l for _, l in other.unLPath[:1]
+        ]
 
     def __ne__(self, other: T.Any) -> bool = not self == other
 
@@ -367,7 +381,10 @@ def mkUGraph(vs: int$[], es: Edge$[]) -> Gr[Unit, Unit] =
 # Subgraphs:
 
 
-def gfiltermap[A, B, C, D](func: Context[A, B] -> MContext[C, D], g: Gr[A, B]) -> Gr[C, D] =
+def gfiltermap[A, B, C, D](
+    func: Context[A, B] -> MContext[C, D],
+    g: Gr[A, B],
+) -> Gr[C, D] =
     """
     gfiltermap :: DynGraph gr => (Context a b -> MContext c d) -> gr a b -> gr c d
     """
@@ -425,7 +442,12 @@ def context[A, B](g: Gr[A, B], v: int) -> Context[A, B]:
             return error(f"Match Exception, Node: {v}")
 
 
-def _context_or[R](func: Context[T.Any, T.Any] -> R, default: R, g: Gr[T.Any, T.Any], v: int) -> R:
+def _context_or[R](
+    func: Context[T.Any, T.Any] -> R,
+    default: R,
+    g: Gr[T.Any, T.Any],
+    v: int,
+) -> R:
     match _match(v, g)[0]:
         case Just(c):
             return func(c)
@@ -696,7 +718,9 @@ data OrdGr[A, B](unOrdGr: Gr[A, B]):
     def __ge__(self, other: T.Any) -> bool = _ordering_key(self) >= _ordering_key(other)
 
 
-def _ordering_key(g: OrdGr[T.Any, T.Any]) -> T.Any = (labNodes(g.unOrdGr), sorted(labEdges(g.unOrdGr)))
+def _ordering_key(g: OrdGr[T.Any, T.Any]) -> T.Any = (
+    labNodes(g.unOrdGr), sorted(labEdges(g.unOrdGr))
+)
 
 
 __all__ = [

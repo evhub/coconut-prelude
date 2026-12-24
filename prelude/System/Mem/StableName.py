@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8b230a69
+# __coconut_hash__ = 0x3c3740d2
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/System/Mem/StableName.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -110,55 +110,55 @@ class StableName(_coconut.typing.Generic[_coconut_typevar_A_0]):  #11 (line in C
 
 
     def __eq__(self, other: object) -> bool:  #22 (line in Coconut source)
-        return (isinstance)(other, StableName) and self._obj is other._obj  #22 (line in Coconut source)
+        return ((isinstance)(other, StableName) and self._obj is other._obj)  #23 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #24 (line in Coconut source)
-        return id(self._obj)  #24 (line in Coconut source)
+    def __hash__(self) -> int:  #26 (line in Coconut source)
+        return id(self._obj)  #26 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #26 (line in Coconut source)
-        return "<StableName>"  #26 (line in Coconut source)
+    def __repr__(self) -> str:  #28 (line in Coconut source)
+        return "<StableName>"  #28 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #26 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #28 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #29 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #31 (line in Coconut source)
 
-@_coconut_tco  #29 (line in Coconut source)
-def makeStableName(x: _coconut_typevar_A_1) -> IO[StableName[_coconut_typevar_A_1]]:  #29 (line in Coconut source)
+@_coconut_tco  #31 (line in Coconut source)
+def makeStableName(x: _coconut_typevar_A_1) -> IO[StableName[_coconut_typevar_A_1]]:  #31 (line in Coconut source)
     """
     makeStableName :: a -> IO (StableName a)
-    """  #32 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: StableName(x))  #33 (line in Coconut source)
+    """  #34 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: StableName(x))  #35 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeStableName)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeStableName)  #31 (line in Coconut source)
 
 
-def hashStableName(name: StableName[T.Any]) -> int:  #36 (line in Coconut source)
+def hashStableName(name: StableName[T.Any]) -> int:  #38 (line in Coconut source)
     """
     hashStableName :: StableName a -> Int
-    """  #39 (line in Coconut source)
-    return hash(name)  #40 (line in Coconut source)
+    """  #41 (line in Coconut source)
+    return hash(name)  #42 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hashStableName)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hashStableName)  #38 (line in Coconut source)
 
 
-def eqStableName(x: StableName[T.Any], y: StableName[T.Any]) -> bool:  #43 (line in Coconut source)
+def eqStableName(x: StableName[T.Any], y: StableName[T.Any]) -> bool:  #45 (line in Coconut source)
     """
     eqStableName :: StableName a -> StableName b -> Bool
-    """  #46 (line in Coconut source)
-    return x == y  #47 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return x == y  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(eqStableName)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(eqStableName)  #45 (line in Coconut source)
 
 
-__all__ = [  #50 (line in Coconut source)
-    "StableName",  #51 (line in Coconut source)
-    "makeStableName",  #52 (line in Coconut source)
-    "hashStableName",  #53 (line in Coconut source)
-    "eqStableName"]  #54 (line in Coconut source)
+__all__ = [  #52 (line in Coconut source)
+    "StableName",  #53 (line in Coconut source)
+    "makeStableName",  #54 (line in Coconut source)
+    "hashStableName",  #55 (line in Coconut source)
+    "eqStableName"]  #56 (line in Coconut source)

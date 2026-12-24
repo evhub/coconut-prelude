@@ -40,7 +40,9 @@ data AdjacencyMap[E, A](adjacencyMap: frozendict[A, frozendict[A, E]]) from Alge
 
     def __toAdjacencyMap__(self) -> T.Any = skeleton(self)
 
-    def __orderKey__(self) -> T.Any = (skeleton(self).__orderKey__(), [e for e, _, _ in edgeList(self)])
+    def __orderKey__(self) -> T.Any = (
+        skeleton(self).__orderKey__(), [e for e, _, _ in edgeList(self)]
+    )
 
     def __showsPrec__(self, d: int) -> (str -> str) =
         showGraph(
@@ -50,13 +52,16 @@ data AdjacencyMap[E, A](adjacencyMap: frozendict[A, frozendict[A, E]]) from Alge
         )
 
 
-def _is_zero(e: T.Any) -> bool = e == (mempty if e `isinstance` Polymorphic else mempty `asTypeOf` e)
+def _is_zero(e: T.Any) -> bool = e == (
+    mempty if e `isinstance` Polymorphic else mempty `asTypeOf` e
+)
 
 
 def _graph(labels: _Labels) -> AdjacencyMap[T.Any, T.Any] =
     """A graph without the edges whose label is zero."""
     AdjacencyMap(frozendict({
-        x: frozendict({y: e for y, e in ys.items() if not _is_zero(e)}) for x, ys in labels.items()
+        x: frozendict({y: e for y, e in ys.items() if not _is_zero(e)})
+        for x, ys in labels.items()
     }))
 
 
@@ -66,7 +71,10 @@ def _combined(pairs: (T.Any; T.Any)$[]) -> T.Mapping[T.Any, T.Any] =
 
 
 def _united(maps: (T.Any; T.Mapping[T.Any, T.Any])$[]) -> _Labels =
-    {x: _combined(flatten(found)) for x, found in collectby(.[0], maps, .[1] ..> .items()).items()}
+    {
+        x: _combined(flatten(found))
+        for x, found in collectby(.[0], maps, .[1] ..> .items()).items()
+    }
 
 
 #: empty :: AdjacencyMap e a
@@ -88,7 +96,11 @@ def overlay[E, A](x: AdjacencyMap[E, A], y: AdjacencyMap[E, A]) -> AdjacencyMap[
     overlays([x, y])
 
 
-def connect[E, A](e: E, x: AdjacencyMap[E, A], y: AdjacencyMap[E, A]) -> AdjacencyMap[E, A]:
+def connect[E, A](
+    e: E,
+    x: AdjacencyMap[E, A],
+    y: AdjacencyMap[E, A],
+) -> AdjacencyMap[E, A]:
     """
     connect :: (Eq e, Monoid e, Ord a) => e -> AdjacencyMap e a -> AdjacencyMap e a -> AdjacencyMap e a
     -- the overlay of both, with edges of this label from every vertex of x to every one of y
@@ -151,7 +163,9 @@ def edgeLabel[E, A](x: A, y: A, g: AdjacencyMap[E, A]) -> E =
     g.adjacencyMap.get(x, fd{}).get(y, _zero_of(g))  # type: ignore
 
 
-def _zero_of(g: AdjacencyMap[T.Any, T.Any]) -> T.Any = mempty `asTypeOf` next(_labels(g), mempty)
+def _zero_of(g: AdjacencyMap[T.Any, T.Any]) -> T.Any = mempty `asTypeOf` next(
+    _labels(g), mempty
+)
 
 
 def vertexCount(g: AdjacencyMap[T.Any, T.Any]) -> int =
@@ -242,7 +256,9 @@ def emap[E, F, A](func: E -> F, g: AdjacencyMap[E, A]) -> AdjacencyMap[F, A] =
 def induce[E, A](pred: A -> bool, g: AdjacencyMap[E, A]) -> AdjacencyMap[E, A] =
     """induce :: (a -> Bool) -> AdjacencyMap e a -> AdjacencyMap e a"""
     AdjacencyMap(frozendict({
-        x: frozendict({y: e for y, e in ys.items() if pred(y)}) for x, ys in g.adjacencyMap.items() if pred(x)
+        x: frozendict({y: e for y, e in ys.items() if pred(y)})
+        for x, ys in g.adjacencyMap.items()
+        if pred(x)
     }))
 
 
@@ -289,7 +305,9 @@ def transitiveClosure[E, A](g: AdjacencyMap[E, A]) -> AdjacencyMap[E, A]:
         after = labels[k]
         around = star(after.get(k, _zero_of(g)))
         return {
-            x: _combined(ys.items() :: _onwards(times(ys[k], around), after)) if k in ys else ys
+            x: _combined(
+                ys.items() :: _onwards(times(ys[k], around), after)
+            ) if k in ys else ys
             for x, ys in labels.items()
         }
 

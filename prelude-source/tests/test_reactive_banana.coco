@@ -7,14 +7,32 @@ import pytest
 
 import prelude.Reactive.Banana as B
 import prelude.Reactive.Banana.Model as M
-from prelude import \fmap, Just, Left, Maybe, Right, Unit, bind, liftA2, mappend, nothing, pure
+from prelude import (
+    \fmap,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    Unit,
+    bind,
+    liftA2,
+    mappend,
+    nothing,
+    pure,
+)
 from prelude.Control.Monad.Fix import mfix
 from prelude.Control.Monad.IO.Class import liftIO
 from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef
 from prelude.Data.These import That, These, This
 from prelude.Reactive.Banana.Combinators import operator <@>, operator <@, operator @>
 from prelude.Reactive.Banana.Frameworks import *
-from prelude.Test.QuickCheck import arbitrary, forAll, isSuccess, quickCheckWithResult, stdArgs
+from prelude.Test.QuickCheck import (
+    arbitrary,
+    forAll,
+    isSuccess,
+    quickCheckWithResult,
+    stdArgs,
+)
 from prelude.base.do_notation import do
 from prelude.base.io import IO, unIO
 
@@ -34,18 +52,30 @@ def _program(name: str, m: T.Any) -> T.Any -> T.Any = {
     "never": e => pure(m.unionWith((+), m.never, e)),
     "filter": e => pure(_evens(m, e)),
     "union": e => pure(m.unionWith((+), _evens(m, e), fmap((.*10), e))),
-    "merge": e => pure(m.mergeWith(x => ("this", x), y => ("that", y), (x, y) => (x, y), _evens(m, e), e)),
-    "stepper": e => bind(m.stepper(0, e), b => pure(m.apply(fmap(x => y => (x, y), b), e))),
+    "merge": e => pure(
+        m.mergeWith(
+            x => ("this", x), y => ("that", y), (x, y) => (x, y), _evens(m, e), e
+        )
+    ),
+    "stepper": e => bind(
+        m.stepper(0, e), b => pure(m.apply(fmap(x => y => (x, y), b), e))
+    ),
     "accum": e => m.accumE(0, fmap(x => (.+x), e)),
     "lifted": e => bind(m.stepper(1, e), b => bind(m.stepper(2, _evens(m, e)), c => (
         pure(m.apply(b.__fmap__(x => y => z => (x, y, z)).__ap__(c), e))
     ))),
-    "observe": e => bind(m.stepper(0, e), b => pure(m.observeE(fmap(const(m.valueB(b)), _evens(m, e))))),
+    "observe": e => bind(
+        m.stepper(0, e), b => pure(m.observeE(fmap(const(m.valueB(b)), _evens(m, e))))
+    ),
     # a counter that starts at each even number
-    "switch": e => m.switchE(m.never, m.observeE(fmap(const(m.accumE(0, fmap(x => (.+x), e))), _evens(m, e)))),
+    "switch": e => m.switchE(
+        m.never, m.observeE(fmap(const(m.accumE(0, fmap(x => (.+x), e))), _evens(m, e)))
+    ),
     "switchB": e => bind(
         m.stepper(-1, e) `bind` (
-            b => m.switchB(b, m.observeE(fmap(x => m.stepper(x, fmap((.*100), e)), _evens(m, e))))
+            b => m.switchB(
+                b, m.observeE(fmap(x => m.stepper(x, fmap((.*100), e)), _evens(m, e)))
+            )
         ),
         b => pure(m.apply(fmap(x => y => (x, y), b), e)),
     ),
@@ -53,14 +83,30 @@ def _program(name: str, m: T.Any) -> T.Any -> T.Any = {
 
 
 @pytest.mark.parametrize("name", [
-    "same", "fmap", "never", "filter", "union", "merge", "stepper", "accum", "lifted", "observe", "switch", "switchB",
+    "same",
+    "fmap",
+    "never",
+    "filter",
+    "union",
+    "merge",
+    "stepper",
+    "accum",
+    "lifted",
+    "observe",
+    "switch",
+    "switchB",
 ])
 def test_model(name: str) -> None:
     def agrees(inputs: Inputs) -> bool =
-        unIO(B.interpret(_program(name, B), inputs)) == M.interpret(_program(name, M), inputs)
+        unIO(B.interpret(_program(name, B), inputs)) == M.interpret(
+            _program(name, M), inputs
+        )
 
     result = unIO(
-        quickCheckWithResult(stdArgs._replace(chatty=False, maxSuccess=40), forAll(arbitrary(Inputs), agrees))
+        quickCheckWithResult(
+            stdArgs._replace(chatty=False, maxSuccess=40),
+            forAll(arbitrary(Inputs), agrees),
+        )
     )
     assert isSuccess(result), result.output
 
@@ -69,15 +115,21 @@ def _given(func: T.Any, inputs: T.List[T.Any]) -> T.List[T.Any] =
     """What comes out for each of the inputs, with None for nothing."""
     [
         x.x if x `isinstance` Just else None
-        for x in unIO(B.interpret(func, [nothing if i is None else Just(i) for i in inputs]))
+        for x in unIO(
+            B.interpret(func, [nothing if i is None else Just(i) for i in inputs])
+        )
     ]
 
 
 def test_accumulating() -> None:
-    assert _given(e => B.accumE("x", fmap(c => (.+c), e)), ["y", None, "z"]) == ["xy", None, "xyz"]
+    assert _given(e => B.accumE("x", fmap(c => (.+c), e)), ["y", None, "z"]) == [
+        "xy", None, "xyz"
+    ]
     counting = e => B.accumB(0, fmap(const((.+1)), e)) |> fmap$(b => b <@ e)
     assert _given(counting, "abc" |> list) == [0, 1, 2]
-    pairs = e => B.mapAccum(0, fmap(x => total => (total + x, total + 1), e)) |> fmap$(pair => pair[0])
+    pairs = e => B.mapAccum(0, fmap(x => total => (total + x, total + 1), e)) |> fmap$(
+        pair => pair[0]
+    )
     assert _given(pairs, [10, 20, 30]) == [10, 21, 32]
     both = e => B.accumE(1, B.unions([fmap(const((.*2)), e), fmap(const((.+3)), e)]))
     assert _given(both, [0, 0]) == [8, 22]
@@ -85,11 +137,25 @@ def test_accumulating() -> None:
 
 
 def test_operators() -> None:
-    assert _given(e => B.stepper(0, e) |> fmap$(b => fmap(x => y => x - y, b) <@> e), [5, 7]) == [-5, -2]
+    assert (
+        _given(
+            e => B.stepper(0, e) |> fmap$(b => fmap(x => y => x - y, b) <@> e), [5, 7]
+        )
+        == [-5, -2]
+    )
     assert _given(e => B.stepper(0, e) |> fmap$(b => e @> b), [5, 7]) == [0, 5]
-    assert _given(e => B.stepper(0, e) |> fmap$(b => (b * 2 + 1) <@ e), [5, 7]) == [1, 11]
-    assert _given(e => B.stepper(4, e) |> fmap$(b => liftA2((,), b, pure("k")) <@ e), [5, 7]) == [(4, "k"), (5, "k")]
-    assert _given(e => pure(mappend(e, fmap(x => x[::-1], e))), ["ab", "c"]) == ["abba", "cc"]
+    assert _given(e => B.stepper(0, e) |> fmap$(b => (b * 2 + 1) <@ e), [5, 7]) == [
+        1, 11
+    ]
+    assert (
+        _given(
+            e => B.stepper(4, e) |> fmap$(b => liftA2((,), b, pure("k")) <@ e), [5, 7]
+        )
+        == [(4, "k"), (5, "k")]
+    )
+    assert _given(e => pure(mappend(e, fmap(x => x[::-1], e))), ["ab", "c"]) == [
+        "abba", "cc"
+    ]
 
 
 def test_filtering() -> None:
@@ -99,7 +165,12 @@ def test_filtering() -> None:
     assert (_given(lefts, [1, -1]), _given(rights, [1, -1])) == ([None, -1], [1, None])
     assert _given(B.once, [None, 1, 2, 3]) == [None, 1, None, None]
     assert (
-        _given(e => B.stepper(0, e) |> fmap$(b => B.filterApply(fmap(old => new => new > old, b), e)), [3, 2, 5])
+        _given(
+            e => B.stepper(0, e) |> fmap$(
+                b => B.filterApply(fmap(old => new => new > old, b), e)
+            ),
+            [3, 2, 5],
+        )
         == [3, None, 5]
     )
     assert _given(e => pure(B.merge(B.filterE((.>1), e), B.filterE((.<3), e))), [1, 2, 3]) == [
@@ -158,7 +229,13 @@ def test_reactimate() -> None:
 
 
 def test_pausing() -> None:
-    network, fire, log = unIO(_logging((source, log) => fromAddHandler(source) `bind` (e => reactimate(fmap(log, e)))))
+    network, fire, log = unIO(
+        _logging(
+            (source, log) => fromAddHandler(source) `bind` (
+                e => reactimate(fmap(log, e))
+            )
+        )
+    )
     unIO(fire(1))
     unIO(pause(network))
     unIO(fire(2))
@@ -188,9 +265,18 @@ def test_execute_and_polling() -> None:
     @do
     async def network(source: AddHandler[int], log: T.Any) -> MomentIO[Unit]:
         e = await fromAddHandler(source)
-        polled = await fromPoll(modifyIORef(counter, (.+1)) `bind` const(readIORef(counter)))
+        polled = await fromPoll(
+            modifyIORef(counter, (.+1)) `bind` const(readIORef(counter))
+        )
         await reactimate(fmap(log, liftA2((,), polled, polled) <@ e))
-        made = await execute(fmap(x => liftIO(log(("made", x))) `bind` const(B.accumE(x, fmap(y => (.+y), e))), e))
+        made = await execute(
+            fmap(
+                x => liftIO(log(("made", x))) `bind` const(
+                    B.accumE(x, fmap(y => (.+y), e))
+                ),
+                e,
+            )
+        )
         newest = await B.switchE(B.never, made)
         return reactimate(fmap(log, newest))
 
@@ -199,12 +285,17 @@ def test_execute_and_polling() -> None:
 
 def test_simple_use() -> None:
     inputs = [Just(1), nothing, Just(2)]
-    assert unIO(interpretFrameworks(e => B.accumE(0, fmap(x => (.+x), e)), inputs)) == [Just(1), nothing, Just(3)]
+    assert unIO(interpretFrameworks(e => B.accumE(0, fmap(x => (.+x), e)), inputs)) == [
+        Just(1), nothing, Just(3)
+    ]
     source, fire = unIO(newAddHandler())
     log = unIO(newIORef([]))
     even = filterIO(x => IO.__pure__(x % 2 == 0), fmap((.+1), source))
     stop = unIO(
-        register(interpretAsHandler(e => B.accumE(0, fmap(x => (.+x), e)), even), x => modifyIORef(log, (. + [x])))
+        register(
+            interpretAsHandler(e => B.accumE(0, fmap(x => (.+x), e)), even),
+            x => modifyIORef(log, (. + [x])),
+        )
     )
     consume(unIO(fire(x)) for x in [1, 2, 3])
     unIO(stop)

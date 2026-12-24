@@ -31,7 +31,9 @@ from prelude.Diagrams.TwoD.Vector import unitX
 from prelude.Linear.Affine import P
 
 
-def _field(name: str) -> T.Any = lens(opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x}))
+def _field(name: str) -> T.Any = lens(
+    opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x})
+)
 
 
 data OriginOpts(oColor: Colour = red, oScale: float = 1 / 50, oMinSize: float = 0.001):
@@ -47,7 +49,12 @@ data EnvelopeOpts(eColor: Colour = red, eLineWidth: Measure = medium, ePoints: i
     """
 
 
-data TraceOpts(tColor: Colour = red, tScale: float = 1 / 100, tMinSize: float = 0.001, tPoints: int = 64):
+data TraceOpts(
+    tColor: Colour = red,
+    tScale: float = 1 / 100,
+    tMinSize: float = 0.001,
+    tPoints: int = 64,
+):
     """
     data TraceOpts n = TraceOpts { _tColor :: Colour Double, _tScale, _tMinSize :: n, _tPoints :: Int }
     """
@@ -124,8 +131,13 @@ def showTrace_(opts: TraceOpts, d: QDiagram) -> QDiagram:
     """
     showTrace' :: TraceOpts n -> QDiagram b V2 n Any -> QDiagram b V2 n Any
     """
-    hits = [P(v * s) for v in _around(opts.tPoints) for s in appTrace(getTrace(d), origin, v)]
-    return atPoints(hits, [_dot(opts.tColor, opts.tScale, opts.tMinSize, d)] * len(hits)) <> d
+    hits = [
+        P(v * s) for v in _around(opts.tPoints) for s in appTrace(getTrace(d), origin, v)
+    ]
+    return (
+        atPoints(hits, [_dot(opts.tColor, opts.tScale, opts.tMinSize, d)] * len(hits))
+        <> d
+    )
 
 
 def showLabels(d: QDiagram) -> QDiagram =
@@ -135,7 +147,11 @@ def showLabels(d: QDiagram) -> QDiagram =
     """
     reduce(
         (<>),
-        [moveTo(p, text(" .> ".join(map(repr, name.parts)))) for name, places in names(d) for p in places],
+        [
+            moveTo(p, text(" .> ".join(map(repr, name.parts))))
+            for name, places in names(d)
+            for p in places
+        ],
         QDiagram.__mempty__(),
     ) <> d
 

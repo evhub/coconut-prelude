@@ -19,7 +19,12 @@ union Direction:
 
 
 def arcInDirection(
-    center: Point, radius: float, direction: Direction, tolerance: float, start: float, end: float
+    center: Point,
+    radius: float,
+    direction: Direction,
+    tolerance: float,
+    start: float,
+    end: float,
 ) -> T.List[PathCommand]:
     """
     arcInDirection :: Point -> Float -> Direction -> Float -> Float -> Float -> [PathCommand]
@@ -27,16 +32,30 @@ def arcInDirection(
     --  circle than the tolerance. A path that has it should already be at its
     --  start, which is where the larger angle is if it's Backward
     """
-    angle = end - start - max(0, ceil((end - start) / (4 * pi)) - 1) * 2 * pi if end - start > 4 * pi else end - start
+    angle = (
+        end - start - max(0, ceil((end - start) / (4 * pi)) - 1) * 2 * pi
+        if end - start > 4 * pi
+        else end - start
+    )
     # (a curve for an angle a isn't right by about 2 / 27 * (a / 4) ** 6 of the radius)
-    widest = min(pi / 2, 4 * (max(tolerance, 1e-9) * 13.5 / max(abs(radius), 1e-9)) ** (1 / 6))
+    widest = min(
+        pi / 2, 4 * (max(tolerance, 1e-9) * 13.5 / max(abs(radius), 1e-9)) ** (1 / 6)
+    )
     amount = max(1, ceil(abs(angle) / widest))
-    first, step = (start, angle / amount) if direction == Forward() else (start + angle, -angle / amount)
+    first, step = (
+        (start, angle / amount)
+        if direction == Forward()
+        else (start + angle, -angle / amount)
+    )
     handle = 4 / 3 * tan(step / 4)
 
     def segment(before: float, after: float) -> PathCommand = PathCubicBezierCurveTo(
-        center + V2(cos(before) - handle * sin(before), sin(before) + handle * cos(before)) * radius,
-        center + V2(cos(after) + handle * sin(after), sin(after) - handle * cos(after)) * radius,
+        center + V2(
+            cos(before) - handle * sin(before), sin(before) + handle * cos(before)
+        ) * radius,
+        center + V2(
+            cos(after) + handle * sin(after), sin(after) - handle * cos(after)
+        ) * radius,
         center + V2(cos(after), sin(after)) * radius,
     )
 

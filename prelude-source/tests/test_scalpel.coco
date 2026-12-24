@@ -3,7 +3,19 @@
 import typing as T
 import pytest
 
-from prelude import IO, Just, Nothing, do, empty, liftA2, \map, mapM, pure, sequence, unIO
+from prelude import (
+    IO,
+    Just,
+    Nothing,
+    do,
+    empty,
+    liftA2,
+    \map,
+    mapM,
+    pure,
+    sequence,
+    unIO,
+)
 from prelude import operator <|>, operator *>
 from prelude.Control.Applicative import many
 from prelude.base.classes import liftIO
@@ -130,7 +142,10 @@ def test_do() -> None:
         _ = await (pure(()) if "b" in words else empty)
         return html(anySelector)
 
-    assert scrapeStringLike("<a>foo</a><a>bar</a><a>baz</a>", chroot("a", with_a_b())) == Just("<a>bar</a>")
+    assert (
+        scrapeStringLike("<a>foo</a><a>bar</a><a>baz</a>", chroot("a", with_a_b()))
+        == Just("<a>bar</a>")
+    )
 
     @do
     async def numbered() -> ScraperT[TagSpec, T.Any, (int; str)]:
@@ -176,7 +191,12 @@ def test_do() -> None:
 def test_serial(page: str, scraper: T.Any, expected: T.Any) -> None:
     found = Nothing() if expected is None else Just(expected)
     assert scrapeStringLike(page, inSerial(scraper)) == found
-    assert scrapeStringLike(f"<x>before</x><div>{page}</div>", chroot("div", inSerial(scraper))) == found
+    assert (
+        scrapeStringLike(
+            f"<x>before</x><div>{page}</div>", chroot("div", inSerial(scraper))
+        )
+        == found
+    )
 
 
 def test_transformer() -> None:
@@ -201,12 +221,22 @@ def test_large() -> None:
     assert scrapeStringLike(deep, texts(textSelector)) == Just(["x"])
     assert scrapeStringLike(deep, texts(anySelector `atDepth` n)) == Just(["x"])
     wide = "<ul>" + "<li>x</li>" * n + "</ul>"
-    assert scrapeStringLike(wide, texts(tagSelector("ul") // "li" `atDepth` 1)) == Just(["x"] * n)
-    assert scrapeStringLike(wide, chroot("ul", inSerial(many(stepNext(text("li")))))) == Just(["x"] * n)
-    assert scrapeStringLike("<b>1</b>" + "<i>2</i>" * n, inSerial(seekNext(text("u")))) == Nothing()
+    assert scrapeStringLike(wide, texts(tagSelector("ul") // "li" `atDepth` 1)) == Just(
+        ["x"] * n
+    )
+    assert (
+        scrapeStringLike(wide, chroot("ul", inSerial(many(stepNext(text("li"))))))
+        == Just(["x"] * n)
+    )
+    assert (
+        scrapeStringLike("<b>1</b>" + "<i>2</i>" * n, inSerial(seekNext(text("u"))))
+        == Nothing()
+    )
     # (each of these is closed after the next one starts)
     crossed = "<x0>" + "".join(f"<x{i + 1}>{i}</x{i}>" for i in range(500))
-    assert scrapeStringLike(crossed, texts(textSelector)) == Just([str(i) for i in range(500)])
+    assert scrapeStringLike(crossed, texts(textSelector)) == Just(
+        [str(i) for i in range(500)]
+    )
 
 
 def test_urls() -> None:
@@ -221,11 +251,19 @@ def test_urls() -> None:
     )
 
     def scraped(port: int) -> IO[T.Any] =
-        mapM(path => scrapeURL(f"http://127.0.0.1:{port}/{path}", text("p" @ hasClass("a"))), ["utf8", "latin1"])
+        mapM(
+            path => scrapeURL(
+                f"http://127.0.0.1:{port}/{path}", text("p" @ hasClass("a"))
+            ),
+            ["utf8", "latin1"],
+        )
 
     assert unIO(withApplication(pure(app), scraped)) == [Just("é"), Just("é")]
     manager = unIO(newManager(defaultManagerSettings))
     config = Config(decoder=utf8Decoder, manager=Just(manager))
     assert unIO(withApplication(
-        pure(app), port => scrapeURLWithConfig(config, f"http://127.0.0.1:{port}/latin1", text("p"))
+        pure(app),
+        port => scrapeURLWithConfig(
+            config, f"http://127.0.0.1:{port}/latin1", text("p")
+        ),
     )) == Just("\ufffd")

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6ec1418f
+# __coconut_hash__ = 0x3b75f838
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/ByteArray/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -121,339 +121,342 @@ class ScrubbedBytes(bytes):  #19 (line in Coconut source)
     @_coconut_tco  #27 (line in Coconut source)
     def __eq__(self, other: object) -> bool:  #27 (line in Coconut source)
         if TYPE_CHECKING:  #28 (line in Coconut source)
-            return (isinstance)(other, bytes) and _hmac.compare_digest(bytes(self), bytes(T.cast(bytes, other)))  #28 (line in Coconut source)
+            return (isinstance)(other, bytes) and _hmac.compare_digest(  #28 (line in Coconut source)
+                bytes(self), bytes(T.cast(bytes, other)))  #29 (line in Coconut source)
         else:  #28 (line in Coconut source)
             _coconut_tail_operand_0 = (isinstance)(other, bytes)  #28 (line in Coconut source)
             if not _coconut_tail_operand_0:  #28 (line in Coconut source)
                 return _coconut_tail_operand_0  #28 (line in Coconut source)
-            return _coconut_tail_call_of(_hmac.compare_digest)(bytes(self), bytes(T.cast(bytes, other)))  #28 (line in Coconut source)
+            return _coconut_tail_call_of(_hmac.compare_digest)(  #28 (line in Coconut source)
+                bytes(self), bytes(T.cast(bytes, other)))  #29 (line in Coconut source)
 
 
 
-    def __ne__(self, other: object) -> bool:  #30 (line in Coconut source)
-        return not self == other  #30 (line in Coconut source)
+    def __ne__(self, other: object) -> bool:  #32 (line in Coconut source)
+        return not self == other  #32 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #32 (line in Coconut source)
-        return hash(bytes(self))  #32 (line in Coconut source)
+    def __hash__(self) -> int:  #34 (line in Coconut source)
+        return hash(bytes(self))  #34 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #34 (line in Coconut source)
-        return "<scrubbed-bytes>"  #34 (line in Coconut source)
-
-
-    def __str__(self) -> str:  #36 (line in Coconut source)
+    def __repr__(self) -> str:  #36 (line in Coconut source)
         return "<scrubbed-bytes>"  #36 (line in Coconut source)
 
 
-    def __show__(self) -> str:  #38 (line in Coconut source)
+    def __str__(self) -> str:  #38 (line in Coconut source)
         return "<scrubbed-bytes>"  #38 (line in Coconut source)
 
 
-    def __bytes__(self) -> bytes:  #40 (line in Coconut source)
-        return b"".join([memoryview(self),])  #40 (line in Coconut source)
+    def __show__(self) -> str:  #40 (line in Coconut source)
+        return "<scrubbed-bytes>"  #40 (line in Coconut source)
 
 
-    def __mappend__(self, other: ByteArrayAccess) -> ScrubbedBytes:  #42 (line in Coconut source)
-        return ScrubbedBytes(append(self, other))  #42 (line in Coconut source)
+    def __bytes__(self) -> bytes:  #42 (line in Coconut source)
+        return b"".join([memoryview(self),])  #42 (line in Coconut source)
+
+
+    def __mappend__(self, other: ByteArrayAccess) -> ScrubbedBytes:  #44 (line in Coconut source)
+        return ScrubbedBytes(  #44 (line in Coconut source)
+            append(self, other))  #45 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #42 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #42 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #44 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #44 (line in Coconut source)
 
-Bytes = bytes  #45 (line in Coconut source)
+Bytes = bytes  #49 (line in Coconut source)
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def convert(b: ByteArrayAccess) -> bytes:  #48 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def convert(b: ByteArrayAccess) -> bytes:  #52 (line in Coconut source)
     """
     convert :: (ByteArrayAccess bin, ByteArray bout) => bin -> bout
     -- as bytes; ScrubbedBytes(b) is for the other way around
-    """  #52 (line in Coconut source)
-    if type(b) is bytes:  #53 (line in Coconut source)
-        return b  #53 (line in Coconut source)
-    return _coconut_tail_call_of(_builtins.bytes)(b)  #53 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    if type(b) is bytes:  #57 (line in Coconut source)
+        return b  #57 (line in Coconut source)
+    return _coconut_tail_call_of(_builtins.bytes)(b)  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(convert)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(convert)  #52 (line in Coconut source)
 
 
-def pack(xs: _coconut.typing.Iterable[int]) -> bytes:  #56 (line in Coconut source)
+def pack(xs: _coconut.typing.Iterable[int]) -> bytes:  #60 (line in Coconut source)
     """
     pack :: ByteArray a => [Word8] -> a
-    """  #59 (line in Coconut source)
-    return bytes(xs)  #60 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return bytes(xs)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pack)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pack)  #60 (line in Coconut source)
 
 
-def unpack(b: ByteArrayAccess) -> T.List[int]:  #63 (line in Coconut source)
+def unpack(b: ByteArrayAccess) -> T.List[int]:  #67 (line in Coconut source)
     """
     unpack :: ByteArrayAccess a => a -> [Word8]
-    """  #66 (line in Coconut source)
-    return list(convert(b))  #67 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return list(convert(b))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unpack)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unpack)  #67 (line in Coconut source)
 
 
-def length(b: ByteArrayAccess) -> int:  #70 (line in Coconut source)
+def length(b: ByteArrayAccess) -> int:  #74 (line in Coconut source)
     """
     length :: ByteArrayAccess ba => ba -> Int
-    """  #73 (line in Coconut source)
-    return len(convert(b))  #74 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return len(convert(b))  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(length)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(length)  #74 (line in Coconut source)
 
 
-def null(b: ByteArrayAccess) -> bool:  #77 (line in Coconut source)
+def null(b: ByteArrayAccess) -> bool:  #81 (line in Coconut source)
     """
     null :: ByteArrayAccess a => a -> Bool
-    """  #80 (line in Coconut source)
-    return length(b) == 0  #81 (line in Coconut source)
+    """  #84 (line in Coconut source)
+    return length(b) == 0  #85 (line in Coconut source)
 
 
 #: empty :: ByteArray a => a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #81 (line in Coconut source)
 
 
-empty: bytes = b""  #85 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #85 (line in Coconut source)
+empty: bytes = b""  #89 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #89 (line in Coconut source)
 
 
-@_coconut_tco  #88 (line in Coconut source)
-def singleton(x: int) -> bytes:  #88 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
+def singleton(x: int) -> bytes:  #92 (line in Coconut source)
     """
     singleton :: ByteArray a => Word8 -> a
-    """  #91 (line in Coconut source)
-    return _coconut_tail_call_of(pack)([x,])  #92 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return _coconut_tail_call_of(pack)([x,])  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #92 (line in Coconut source)
 
 
-def cons(x: int, b: ByteArrayAccess) -> bytes:  #95 (line in Coconut source)
+def cons(x: int, b: ByteArrayAccess) -> bytes:  #99 (line in Coconut source)
     """
     cons :: ByteArray a => Word8 -> a -> a
-    """  #98 (line in Coconut source)
-    return singleton(x) + convert(b)  #99 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return singleton(x) + convert(b)  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cons)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cons)  #99 (line in Coconut source)
 
 
-def snoc(b: ByteArrayAccess, x: int) -> bytes:  #102 (line in Coconut source)
+def snoc(b: ByteArrayAccess, x: int) -> bytes:  #106 (line in Coconut source)
     """
     snoc :: ByteArray a => a -> Word8 -> a
-    """  #105 (line in Coconut source)
-    return convert(b) + singleton(x)  #106 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return convert(b) + singleton(x)  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(snoc)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(snoc)  #106 (line in Coconut source)
 
 
-@_coconut_tco  #109 (line in Coconut source)
-def uncons(b: ByteArrayAccess) -> Maybe[(_coconut.typing.Tuple[int, bytes])]:  #109 (line in Coconut source)
+@_coconut_tco  #113 (line in Coconut source)
+def uncons(b: ByteArrayAccess) -> Maybe[(_coconut.typing.Tuple[int, bytes])]:  #113 (line in Coconut source)
     """
     uncons :: ByteArray a => a -> Maybe (Word8, a)
-    """  #112 (line in Coconut source)
-    if null(b):  #113 (line in Coconut source)
-        return nothing  #113 (line in Coconut source)
-    return _coconut_tail_call_of(Just)((index(b, 0), drop(1, b)))  #113 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    if null(b):  #117 (line in Coconut source)
+        return nothing  #117 (line in Coconut source)
+    return _coconut_tail_call_of(Just)((index(b, 0), drop(1, b)))  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(uncons)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(uncons)  #113 (line in Coconut source)
 
 
-def append(b: ByteArrayAccess, c: ByteArrayAccess) -> bytes:  #116 (line in Coconut source)
+def append(b: ByteArrayAccess, c: ByteArrayAccess) -> bytes:  #120 (line in Coconut source)
     """
     append :: ByteArray bs => bs -> bs -> bs
-    """  #119 (line in Coconut source)
-    return convert(b) + convert(c)  #120 (line in Coconut source)
+    """  #123 (line in Coconut source)
+    return convert(b) + convert(c)  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #120 (line in Coconut source)
 
 
-def concat(bs: _coconut.typing.Iterable[ByteArrayAccess]) -> bytes:  #123 (line in Coconut source)
+def concat(bs: _coconut.typing.Iterable[ByteArrayAccess]) -> bytes:  #127 (line in Coconut source)
     """
     concat :: (ByteArrayAccess bin, ByteArray bout) => [bin] -> bout
-    """  #126 (line in Coconut source)
-    return b"".join(map(convert, bs))  #127 (line in Coconut source)
+    """  #130 (line in Coconut source)
+    return b"".join(map(convert, bs))  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(concat)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(concat)  #127 (line in Coconut source)
 
 
-def replicate(n: int, x: int) -> bytes:  #130 (line in Coconut source)
+def replicate(n: int, x: int) -> bytes:  #134 (line in Coconut source)
     """
     replicate :: ByteArray ba => Int -> Word8 -> ba
-    """  #133 (line in Coconut source)
-    return singleton(x) * n  #134 (line in Coconut source)
+    """  #137 (line in Coconut source)
+    return singleton(x) * n  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicate)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicate)  #134 (line in Coconut source)
 
 
-def zero(n: int) -> bytes:  #137 (line in Coconut source)
+def zero(n: int) -> bytes:  #141 (line in Coconut source)
     """
     zero :: ByteArray ba => Int -> ba
     -- n zeros
-    """  #141 (line in Coconut source)
-    return bytes(n)  #142 (line in Coconut source)
+    """  #145 (line in Coconut source)
+    return bytes(n)  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zero)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zero)  #141 (line in Coconut source)
 
 
-def index(b: ByteArrayAccess, i: int) -> int:  #145 (line in Coconut source)
+def index(b: ByteArrayAccess, i: int) -> int:  #149 (line in Coconut source)
     """
     index :: ByteArrayAccess a => a -> Int -> Word8
-    """  #148 (line in Coconut source)
-    if i < 0:  #149 (line in Coconut source)
-        raise IndexError("index: negative index")  #150 (line in Coconut source)
-    return convert(b)[i]  #151 (line in Coconut source)
+    """  #152 (line in Coconut source)
+    if i < 0:  #153 (line in Coconut source)
+        raise IndexError("index: negative index")  #154 (line in Coconut source)
+    return convert(b)[i]  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #149 (line in Coconut source)
 
 
-def take(n: int, b: ByteArrayAccess) -> bytes:  #154 (line in Coconut source)
+def take(n: int, b: ByteArrayAccess) -> bytes:  #158 (line in Coconut source)
     """
     take :: ByteArray bs => Int -> bs -> bs
-    """  #157 (line in Coconut source)
-    return convert(b)[:max(n, 0)]  #158 (line in Coconut source)
+    """  #161 (line in Coconut source)
+    return convert(b)[:max(n, 0)]  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(take)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(take)  #158 (line in Coconut source)
 
 
-def drop(n: int, b: ByteArrayAccess) -> bytes:  #161 (line in Coconut source)
+def drop(n: int, b: ByteArrayAccess) -> bytes:  #165 (line in Coconut source)
     """
     drop :: ByteArray bs => Int -> bs -> bs
-    """  #164 (line in Coconut source)
-    return convert(b)[max(n, 0):]  #165 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    return convert(b)[max(n, 0):]  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(drop)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(drop)  #165 (line in Coconut source)
 
 
-def splitAt(n: int, b: ByteArrayAccess) -> (_coconut.typing.Tuple[bytes, bytes]):  #168 (line in Coconut source)
+def splitAt(n: int, b: ByteArrayAccess) -> (_coconut.typing.Tuple[bytes, bytes]):  #172 (line in Coconut source)
     """
     splitAt :: ByteArray bs => Int -> bs -> (bs, bs)
-    """  #171 (line in Coconut source)
-    return (take(n, b), drop(n, b))  #172 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    return (take(n, b), drop(n, b))  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #172 (line in Coconut source)
 
 
-@_coconut_tco  #175 (line in Coconut source)
-def span(pred: _coconut.typing.Callable[[int], bool], b: ByteArrayAccess) -> (_coconut.typing.Tuple[bytes, bytes]):  #175 (line in Coconut source)
+@_coconut_tco  #179 (line in Coconut source)
+def span(pred: _coconut.typing.Callable[[int], bool], b: ByteArrayAccess) -> (_coconut.typing.Tuple[bytes, bytes]):  #179 (line in Coconut source)
     """
     span :: ByteArray bs => (Word8 -> Bool) -> bs -> (bs, bs)
-    """  #178 (line in Coconut source)
-    return _coconut_tail_call_of(splitAt)(len(list(takewhile(pred, convert(b)))), b)  #179 (line in Coconut source)
+    """  #182 (line in Coconut source)
+    return _coconut_tail_call_of(splitAt)(len(list(takewhile(pred, convert(b)))), b)  #183 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(span)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(span)  #179 (line in Coconut source)
 
 
-def reverse(b: ByteArrayAccess) -> bytes:  #182 (line in Coconut source)
+def reverse(b: ByteArrayAccess) -> bytes:  #186 (line in Coconut source)
     """
     reverse :: ByteArray bs => bs -> bs
-    """  #185 (line in Coconut source)
-    return convert(b)[::-1]  #186 (line in Coconut source)
+    """  #189 (line in Coconut source)
+    return convert(b)[::-1]  #190 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverse)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverse)  #186 (line in Coconut source)
 
 
-@_coconut_tco  #189 (line in Coconut source)
-def xor(b: ByteArrayAccess, c: ByteArrayAccess) -> bytes:  #189 (line in Coconut source)
+@_coconut_tco  #193 (line in Coconut source)
+def xor(b: ByteArrayAccess, c: ByteArrayAccess) -> bytes:  #193 (line in Coconut source)
     """
     xor :: (ByteArrayAccess a, ByteArrayAccess b, ByteArray c) => a -> b -> c
     -- as long as the shorter one
-    """  #193 (line in Coconut source)
-    return _coconut_tail_call_of(pack)((x ^ y for x, y in zip(convert(b), convert(c))))  #194 (line in Coconut source)
+    """  #197 (line in Coconut source)
+    return _coconut_tail_call_of(pack)((x ^ y for x, y in zip(convert(b), convert(c))))  #198 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(xor)  #189 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(xor)  #193 (line in Coconut source)
 
 
-def eq(b: ByteArrayAccess, c: ByteArrayAccess) -> bool:  #197 (line in Coconut source)
+def eq(b: ByteArrayAccess, c: ByteArrayAccess) -> bool:  #201 (line in Coconut source)
     """
     eq :: (ByteArrayAccess bs1, ByteArrayAccess bs2) => bs1 -> bs2 -> Bool
-    """  #200 (line in Coconut source)
-    return convert(b) == convert(c)  #201 (line in Coconut source)
+    """  #204 (line in Coconut source)
+    return convert(b) == convert(c)  #205 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(eq)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(eq)  #201 (line in Coconut source)
 
 
-@_coconut_tco  #204 (line in Coconut source)
-def constEq(b: ByteArrayAccess, c: ByteArrayAccess) -> bool:  #204 (line in Coconut source)
+@_coconut_tco  #208 (line in Coconut source)
+def constEq(b: ByteArrayAccess, c: ByteArrayAccess) -> bool:  #208 (line in Coconut source)
     """
     constEq :: (ByteArrayAccess bs1, ByteArrayAccess bs2) => bs1 -> bs2 -> Bool
     -- in a time that doesn't tell how much of them is the same, for secrets
-    """  #208 (line in Coconut source)
-    return _coconut_tail_call_of(_hmac.compare_digest)(convert(b), convert(c))  #209 (line in Coconut source)
+    """  #212 (line in Coconut source)
+    return _coconut_tail_call_of(_hmac.compare_digest)(convert(b), convert(c))  #213 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(constEq)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(constEq)  #208 (line in Coconut source)
 
 
-@_coconut_tco  #212 (line in Coconut source)
-def any(pred: _coconut.typing.Callable[[int], bool], b: ByteArrayAccess) -> bool:  #212 (line in Coconut source)
+@_coconut_tco  #216 (line in Coconut source)
+def any(pred: _coconut.typing.Callable[[int], bool], b: ByteArrayAccess) -> bool:  #216 (line in Coconut source)
     """
     any :: ByteArrayAccess ba => (Word8 -> Bool) -> ba -> Bool
-    """  #215 (line in Coconut source)
-    return _coconut_tail_call_of(_builtins.any)(map(pred, convert(b)))  #216 (line in Coconut source)
+    """  #219 (line in Coconut source)
+    return _coconut_tail_call_of(_builtins.any)(map(pred, convert(b)))  #220 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(any)  #212 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(any)  #216 (line in Coconut source)
 
 
-@_coconut_tco  #219 (line in Coconut source)
-def all(pred: _coconut.typing.Callable[[int], bool], b: ByteArrayAccess) -> bool:  #219 (line in Coconut source)
+@_coconut_tco  #223 (line in Coconut source)
+def all(pred: _coconut.typing.Callable[[int], bool], b: ByteArrayAccess) -> bool:  #223 (line in Coconut source)
     """
     all :: ByteArrayAccess ba => (Word8 -> Bool) -> ba -> Bool
-    """  #222 (line in Coconut source)
-    return _coconut_tail_call_of(_builtins.all)(map(pred, convert(b)))  #223 (line in Coconut source)
+    """  #226 (line in Coconut source)
+    return _coconut_tail_call_of(_builtins.all)(map(pred, convert(b)))  #227 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(all)  #219 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(all)  #223 (line in Coconut source)
 
 
-__all__ = [  #226 (line in Coconut source)
-    "ScrubbedBytes",  #227 (line in Coconut source)
-    "Bytes",  #228 (line in Coconut source)
-    "convert",  #229 (line in Coconut source)
-    "pack",  #230 (line in Coconut source)
-    "unpack",  #231 (line in Coconut source)
-    "length",  #232 (line in Coconut source)
-    "null",  #233 (line in Coconut source)
-    "empty",  #234 (line in Coconut source)
-    "singleton",  #235 (line in Coconut source)
-    "cons",  #236 (line in Coconut source)
-    "snoc",  #237 (line in Coconut source)
-    "uncons",  #238 (line in Coconut source)
-    "append",  #239 (line in Coconut source)
-    "concat",  #240 (line in Coconut source)
-    "replicate",  #241 (line in Coconut source)
-    "zero",  #242 (line in Coconut source)
-    "index",  #243 (line in Coconut source)
-    "take",  #244 (line in Coconut source)
-    "drop",  #245 (line in Coconut source)
-    "splitAt",  #246 (line in Coconut source)
-    "span",  #247 (line in Coconut source)
-    "reverse",  #248 (line in Coconut source)
-    "xor",  #249 (line in Coconut source)
-    "eq",  #250 (line in Coconut source)
-    "constEq",  #251 (line in Coconut source)
-    "any",  #252 (line in Coconut source)
-    "all",  #253 (line in Coconut source)
-    "ByteArrayAccess"]  #254 (line in Coconut source)
+__all__ = [  #230 (line in Coconut source)
+    "ScrubbedBytes",  #231 (line in Coconut source)
+    "Bytes",  #232 (line in Coconut source)
+    "convert",  #233 (line in Coconut source)
+    "pack",  #234 (line in Coconut source)
+    "unpack",  #235 (line in Coconut source)
+    "length",  #236 (line in Coconut source)
+    "null",  #237 (line in Coconut source)
+    "empty",  #238 (line in Coconut source)
+    "singleton",  #239 (line in Coconut source)
+    "cons",  #240 (line in Coconut source)
+    "snoc",  #241 (line in Coconut source)
+    "uncons",  #242 (line in Coconut source)
+    "append",  #243 (line in Coconut source)
+    "concat",  #244 (line in Coconut source)
+    "replicate",  #245 (line in Coconut source)
+    "zero",  #246 (line in Coconut source)
+    "index",  #247 (line in Coconut source)
+    "take",  #248 (line in Coconut source)
+    "drop",  #249 (line in Coconut source)
+    "splitAt",  #250 (line in Coconut source)
+    "span",  #251 (line in Coconut source)
+    "reverse",  #252 (line in Coconut source)
+    "xor",  #253 (line in Coconut source)
+    "eq",  #254 (line in Coconut source)
+    "constEq",  #255 (line in Coconut source)
+    "any",  #256 (line in Coconut source)
+    "all",  #257 (line in Coconut source)
+    "ByteArrayAccess"]  #258 (line in Coconut source)

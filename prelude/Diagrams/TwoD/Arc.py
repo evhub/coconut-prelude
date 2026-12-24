@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x21d0fd2e
+# __coconut_hash__ = 0xe4d76bcf
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Arc.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -131,168 +131,182 @@ def _curve(start: float, sweep: float) -> Segment:  #32 (line in Coconut source)
     k = 4 / 3 * _math.tan(sweep / 4)  #34 (line in Coconut source)
     c0, s0 = _math.cos(start), _math.sin(start)  #35 (line in Coconut source)
     c1, s1 = _math.cos(start + sweep), _math.sin(start + sweep)  #36 (line in Coconut source)
-    return _coconut_tail_call_of(bezier3)(V2(-k * s0, k * c0), V2(c1 - c0 + k * s1, s1 - s0 - k * c1), V2(c1 - c0, s1 - s0))  #37 (line in Coconut source)
+    return _coconut_tail_call_of(bezier3)(  #37 (line in Coconut source)
+        V2(-k * s0, k * c0), V2(c1 - c0 + k * s1, s1 - s0 - k * c1), V2(c1 - c0, s1 - s0))  #38 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_curve)  #32 (line in Coconut source)
 
 
-def _curves(start: float, sweep: float) -> T.List[Segment]:  #40 (line in Coconut source)
-    if abs(sweep) < 0.0001:  #41 (line in Coconut source)
-        return []  #42 (line in Coconut source)
-    quarter = _math.copysign(_math.pi / 2, sweep)  #43 (line in Coconut source)
-    whole = int(sweep / quarter + 1e-9)  #44 (line in Coconut source)
-    rest = sweep - whole * quarter  #45 (line in Coconut source)
-    return [  #46 (line in Coconut source)
-        *(_curve(start + i * quarter, quarter) for i in range(whole)),  #47 (line in Coconut source)
-        *([_curve(start + whole * quarter, rest),] if abs(rest) > 0.0001 else [])]  #48 (line in Coconut source)
+def _curves(start: float, sweep: float) -> T.List[Segment]:  #42 (line in Coconut source)
+    if abs(sweep) < 0.0001:  #43 (line in Coconut source)
+        return []  #44 (line in Coconut source)
+    quarter = _math.copysign(_math.pi / 2, sweep)  #45 (line in Coconut source)
+    whole = int(sweep / quarter + 1e-9)  #46 (line in Coconut source)
+    rest = sweep - whole * quarter  #47 (line in Coconut source)
+    return [  #48 (line in Coconut source)
+        *(_curve(start + i * quarter, quarter) for i in range(whole)),  #49 (line in Coconut source)
+        *([_curve(start + whole * quarter, rest),] if abs(rest) > 0.0001 else [])]  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_curves)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_curves)  #42 (line in Coconut source)
 
 
-@_coconut_tco  #52 (line in Coconut source)
-def bezierFromSweep(a: Angle) -> T.List[Segment]:  #52 (line in Coconut source)
+@_coconut_tco  #54 (line in Coconut source)
+def bezierFromSweep(a: Angle) -> T.List[Segment]:  #54 (line in Coconut source)
     """
     bezierFromSweep :: Angle n -> [Segment Closed V2 n]
     -- the segments of an arc from the x axis
-    """  #56 (line in Coconut source)
-    return _coconut_tail_call_of(_curves)(0, a.radians)  #57 (line in Coconut source)
+    """  #58 (line in Coconut source)
+    return _coconut_tail_call_of(_curves)(0, a.radians)  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bezierFromSweep)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bezierFromSweep)  #54 (line in Coconut source)
 
 
-@_coconut_tco  #60 (line in Coconut source)
-def arcT(start: Direction, sweep: Angle) -> Trail:  #60 (line in Coconut source)
+@_coconut_tco  #62 (line in Coconut source)
+def arcT(start: Direction, sweep: Angle) -> Trail:  #62 (line in Coconut source)
     """
     arcT :: Direction V2 n -> Angle n -> Trail V2 n
-    """  #63 (line in Coconut source)
-    return _coconut_tail_call_of(trailFromSegments)(_curves(_get_theta(start).radians, sweep.radians))  #64 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return _coconut_tail_call_of(trailFromSegments)(_curves(_get_theta(start).radians, sweep.radians))  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcT)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcT)  #62 (line in Coconut source)
 
 
-@_coconut_tco  #67 (line in Coconut source)
-def arc(start: Direction, sweep: Angle) -> QDiagram:  #67 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def arc(start: Direction, sweep: Angle) -> QDiagram:  #69 (line in Coconut source)
     """
     arc :: TrailLike t => Direction V2 n -> Angle n -> t
     -- part of the circle around the origin with radius 1, from a direction,
     --  and by an angle, which goes clockwise if it's negative
-    """  #72 (line in Coconut source)
-    return _coconut_tail_call_of(arc_)(1, start, sweep)  #73 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    return _coconut_tail_call_of(arc_)(1, start, sweep)  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arc)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arc)  #69 (line in Coconut source)
 
 
-@_coconut_tco  #76 (line in Coconut source)
-def arc_(r: float, start: Direction, sweep: Angle) -> QDiagram:  #76 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def arc_(r: float, start: Direction, sweep: Angle) -> QDiagram:  #78 (line in Coconut source)
     """
     arc' :: TrailLike t => n -> Direction V2 n -> Angle n -> t
     -- with some other radius
-    """  #80 (line in Coconut source)
-    return _coconut_tail_call_of(trailLike)((at)(scale(abs(r), arcT(start, sweep)), P(fromDirection(start) * abs(r))))  #81 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of(trailLike)((at)(scale(abs(r), arcT(start, sweep)), P(fromDirection(start) * abs(r))))  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arc_)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arc_)  #78 (line in Coconut source)
 
 
-@_coconut_tco  #84 (line in Coconut source)
-def _between(start: Direction, end: Direction) -> Angle:  #84 (line in Coconut source)
-    return _coconut_tail_call_of(normalizeAngle)(_get_theta(end) - _get_theta(start))  #84 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def _between(start: Direction, end: Direction) -> Angle:  #86 (line in Coconut source)
+    return _coconut_tail_call_of(normalizeAngle)(  #86 (line in Coconut source)
+        _get_theta(end) - _get_theta(start))  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #86 (line in Coconut source)
 
 
-@_coconut_tco  #87 (line in Coconut source)
-def arcCCW(start: Direction, end: Direction) -> QDiagram:  #87 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def arcCCW(start: Direction, end: Direction) -> QDiagram:  #91 (line in Coconut source)
     """
     arcCCW :: TrailLike t => Direction V2 n -> Direction V2 n -> t
     -- anticlockwise from one direction to another
-    """  #91 (line in Coconut source)
-    return _coconut_tail_call_of(arc)(start, _between(start, end))  #92 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return _coconut_tail_call_of(arc)(start, _between(start, end))  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcCCW)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcCCW)  #91 (line in Coconut source)
 
 
-@_coconut_tco  #95 (line in Coconut source)
-def arcCW(start: Direction, end: Direction) -> QDiagram:  #95 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
+def arcCW(start: Direction, end: Direction) -> QDiagram:  #99 (line in Coconut source)
     """
     arcCW :: TrailLike t => Direction V2 n -> Direction V2 n -> t
     -- clockwise from one direction to another
-    """  #99 (line in Coconut source)
-    return _coconut_tail_call_of(arc)(start, -_between(end, start))  #100 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return _coconut_tail_call_of(arc)(start, -_between(end, start))  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcCW)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcCW)  #99 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def wedge(r: float, start: Direction, sweep: Angle) -> QDiagram:  #103 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def wedge(r: float, start: Direction, sweep: Angle) -> QDiagram:  #107 (line in Coconut source)
     """
     wedge :: TrailLike t => n -> Direction V2 n -> Angle n -> t
     -- a slice of a circle
-    """  #107 (line in Coconut source)
-    out = fromDirection(start) * r  #108 (line in Coconut source)
-    return _coconut_tail_call_of(trailLike)(  #109 (line in Coconut source)
-        (at)  #111 (line in Coconut source)
-        (glueTrail((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #109 (line in Coconut source)
-        trailFromOffsets([out,]), scale(r, arcT(start, sweep))), trailFromOffsets([-rotate(sweep, out),]))),  #110 (line in Coconut source)
-        origin))  #111 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    out = fromDirection(start) * r  #112 (line in Coconut source)
+    return _coconut_tail_call_of(trailLike)(  #113 (line in Coconut source)
+        (at)  #117 (line in Coconut source)
+        (glueTrail((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #113 (line in Coconut source)
+        trailFromOffsets([out,]),  #114 (line in Coconut source)
+        scale(r, arcT(start, sweep))),  #115 (line in Coconut source)
+        trailFromOffsets([-rotate(sweep, out),]))),  #116 (line in Coconut source)
+        origin))  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wedge)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wedge)  #107 (line in Coconut source)
 
 
-@_coconut_tco  #114 (line in Coconut source)
-def arcBetween(p: Point, q: Point, height: float) -> QDiagram:  #114 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def arcBetween(p: Point, q: Point, height: float) -> QDiagram:  #120 (line in Coconut source)
     """
     arcBetween :: TrailLike t => Point V2 n -> Point V2 n -> n -> t
     -- an arc from p to q, which is as far as height to the right of the line
     --  between them, or to the left if that's negative
-    """  #119 (line in Coconut source)
-    v = q.unP - p.unP  #120 (line in Coconut source)
-    h, d = abs(height), _math.hypot(v.x, v.y)  #121 (line in Coconut source)
-    to_place = translation(p.unP).__mappend__(Transformation(v.x / d, -v.y / d, v.y / d, v.x / d, 0, 0))  #122 (line in Coconut source)
-    if h < 0.00001:  #123 (line in Coconut source)
-        return _coconut_tail_call_of(transform)(to_place, fromOffsets([V2(d, 0),]))  #124 (line in Coconut source)
-    half = _math.acos((d * d - 4 * h * h) / (d * d + 4 * h * h))  #125 (line in Coconut source)
-    r = d / (2 * _math.sin(half))  #126 (line in Coconut source)
-    up = height < 0  #127 (line in Coconut source)
-    middle = V2(d / 2, h - r if up else r - h)  #128 (line in Coconut source)
-    start = _math.pi / 2 + half if up else -_math.pi / 2 - half  #129 (line in Coconut source)
-    sweep = Angle(-2 * half if up else 2 * half)  #130 (line in Coconut source)
-    return _coconut_tail_call_of((transform))(  #131 (line in Coconut source)
-        to_place.__mappend__(translation(middle)),  #132 (line in Coconut source)
-        arc_(r, Direction(V2(_math.cos(start), _math.sin(start))), sweep))  #131 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    v = q.unP - p.unP  #126 (line in Coconut source)
+    h, d = abs(height), _math.hypot(v.x, v.y)  #127 (line in Coconut source)
+    to_place = translation(p.unP).__mappend__(  #128 (line in Coconut source)
+        Transformation(v.x / d, -v.y / d, v.y / d, v.x / d, 0, 0))  #129 (line in Coconut source)
+    if h < 0.00001:  #131 (line in Coconut source)
+        return _coconut_tail_call_of(transform)(to_place, fromOffsets([V2(d, 0),]))  #132 (line in Coconut source)
+    half = _math.acos((d * d - 4 * h * h) / (d * d + 4 * h * h))  #133 (line in Coconut source)
+    r = d / (2 * _math.sin(half))  #134 (line in Coconut source)
+    up = height < 0  #135 (line in Coconut source)
+    middle = V2(d / 2, h - r if up else r - h)  #136 (line in Coconut source)
+    start = _math.pi / 2 + half if up else -_math.pi / 2 - half  #137 (line in Coconut source)
+    sweep = Angle(-2 * half if up else 2 * half)  #138 (line in Coconut source)
+    return _coconut_tail_call_of((transform))(  #139 (line in Coconut source)
+        to_place.__mappend__(translation(middle)),  #140 (line in Coconut source)
+        arc_(r, Direction(V2(_math.cos(start), _math.sin(start))), sweep))  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcBetween)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcBetween)  #120 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def annularWedge(outer: float, inner: float, start: Direction, sweep: Angle) -> QDiagram:  #136 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def annularWedge(outer: float, inner: float, start: Direction, sweep: Angle) -> QDiagram:  #144 (line in Coconut source)
     """
     annularWedge :: TrailLike t => n -> n -> Direction V2 n -> Angle n -> t
     -- a slice of a ring, from its outer and inner radius
-    """  #140 (line in Coconut source)
-    out = fromDirection(start)  #141 (line in Coconut source)
-    end = Direction(rotate(sweep, out))  #142 (line in Coconut source)
-    return _coconut_tail_call_of(trailLike)(  #143 (line in Coconut source)
-        (at)  #148 (line in Coconut source)
-        (glueTrail((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #143 (line in Coconut source)
-        trailFromOffsets([out * (outer - inner),]),  #144 (line in Coconut source)
-        scale(outer, arcT(start, sweep))),  #145 (line in Coconut source)
-        trailFromOffsets([end.vector * (inner - outer),])),  #146 (line in Coconut source)
-        scale(inner, arcT(end, -sweep)))),  #147 (line in Coconut source)
-        P(out * inner)))  #148 (line in Coconut source)
+    """  #148 (line in Coconut source)
+    out = fromDirection(start)  #149 (line in Coconut source)
+    end = Direction(rotate(sweep, out))  #150 (line in Coconut source)
+    return _coconut_tail_call_of(trailLike)(  #151 (line in Coconut source)
+        (at)  #156 (line in Coconut source)
+        (glueTrail((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #151 (line in Coconut source)
+        trailFromOffsets([out * (outer - inner),]),  #152 (line in Coconut source)
+        scale(outer, arcT(start, sweep))),  #153 (line in Coconut source)
+        trailFromOffsets([end.vector * (inner - outer),])),  #154 (line in Coconut source)
+        scale(inner, arcT(end, -sweep)))),  #155 (line in Coconut source)
+        P(out * inner)))  #156 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(annularWedge)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(annularWedge)  #144 (line in Coconut source)
 
 
-__all__ = ["arc", "arc_", "arcT", "arcCCW", "arcCW", "bezierFromSweep", "wedge", "arcBetween", "annularWedge"]  #151 (line in Coconut source)
+__all__ = [  #159 (line in Coconut source)
+    "arc",  #160 (line in Coconut source)
+    "arc_",  #161 (line in Coconut source)
+    "arcT",  #162 (line in Coconut source)
+    "arcCCW",  #163 (line in Coconut source)
+    "arcCW",  #164 (line in Coconut source)
+    "bezierFromSweep",  #165 (line in Coconut source)
+    "wedge",  #166 (line in Coconut source)
+    "arcBetween",  #167 (line in Coconut source)
+    "annularWedge"]  #168 (line in Coconut source)

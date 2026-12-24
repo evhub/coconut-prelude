@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8b8e7132
+# __coconut_hash__ = 0xa1d81e8b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Brick/Widgets/Center.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -92,192 +92,203 @@ from prelude.Brick.Types.Internal import RenderState  #6 (line in Coconut source
 from prelude.Brick.Types.Internal import Result  #6 (line in Coconut source)
 from prelude.Brick.Types.Internal import Widget  #6 (line in Coconut source)
 from prelude.Brick.Types.Internal import addResultOffset  #6 (line in Coconut source)
-from prelude.Brick.Widgets.Core import Pad  #7 (line in Coconut source)
-from prelude.Brick.Widgets.Core import drawnAs  #7 (line in Coconut source)
-from prelude.Brick.Widgets.Core import padLeft  #7 (line in Coconut source)
-from prelude.Brick.Widgets.Core import padTop  #7 (line in Coconut source)
-from prelude.Brick.Widgets.Core import translateLayer  #7 (line in Coconut source)
-from prelude.Graphics.Vty.Image import charFill  #8 (line in Coconut source)
-from prelude.Graphics.Vty.Image import horizCat  #8 (line in Coconut source)
-from prelude.Graphics.Vty.Image import imageHeight  #8 (line in Coconut source)
-from prelude.Graphics.Vty.Image import imageWidth  #8 (line in Coconut source)
-from prelude.Graphics.Vty.Image import vertCat  #8 (line in Coconut source)
+from prelude.Brick.Widgets.Core import Pad  #15 (line in Coconut source)
+from prelude.Brick.Widgets.Core import drawnAs  #15 (line in Coconut source)
+from prelude.Brick.Widgets.Core import padLeft  #15 (line in Coconut source)
+from prelude.Brick.Widgets.Core import padTop  #15 (line in Coconut source)
+from prelude.Brick.Widgets.Core import translateLayer  #15 (line in Coconut source)
+from prelude.Graphics.Vty.Image import charFill  #16 (line in Coconut source)
+from prelude.Graphics.Vty.Image import horizCat  #16 (line in Coconut source)
+from prelude.Graphics.Vty.Image import imageHeight  #16 (line in Coconut source)
+from prelude.Graphics.Vty.Image import imageWidth  #16 (line in Coconut source)
+from prelude.Graphics.Vty.Image import vertCat  #16 (line in Coconut source)
 
 
-_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #11 (line in Coconut source)
+_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #25 (line in Coconut source)
 
-@_coconut_tco  #11 (line in Coconut source)
-def hCenter(p: Widget[_coconut_typevar_N_0]) -> Widget[_coconut_typevar_N_0]:  #11 (line in Coconut source)
-    """hCenter :: Widget n -> Widget n"""  #12 (line in Coconut source)
-    return _coconut_tail_call_of(hCenterWith)(" ", p)  #13 (line in Coconut source)
+@_coconut_tco  #25 (line in Coconut source)
+def hCenter(p: Widget[_coconut_typevar_N_0]) -> Widget[_coconut_typevar_N_0]:  #25 (line in Coconut source)
+    """hCenter :: Widget n -> Widget n"""  #26 (line in Coconut source)
+    return _coconut_tail_call_of(hCenterWith)(" ", p)  #27 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hCenter)  #11 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hCenter)  #25 (line in Coconut source)
 
 
-_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #16 (line in Coconut source)
+_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #30 (line in Coconut source)
 
-@_coconut_tco  #16 (line in Coconut source)
-def hCenterWith(c: str, p: Widget[_coconut_typevar_N_1]) -> Widget[_coconut_typevar_N_1]:  #16 (line in Coconut source)
-    """hCenterWith :: Maybe Char -> Widget n -> Widget n -- with this on both sides"""  #17 (line in Coconut source)
+@_coconut_tco  #30 (line in Coconut source)
+def hCenterWith(c: str, p: Widget[_coconut_typevar_N_1]) -> Widget[_coconut_typevar_N_1]:  #30 (line in Coconut source)
+    """hCenterWith :: Maybe Char -> Widget n -> Widget n -- with this on both sides"""  #31 (line in Coconut source)
 
-    def draw(context: Context[_coconut_typevar_N_1], state: RenderState[_coconut_typevar_N_1]) -> (_coconut.typing.Tuple[Result[_coconut_typevar_N_1], RenderState[_coconut_typevar_N_1]]):  #19 (line in Coconut source)
-        result, after = p.render.run(context, state)  #20 (line in Coconut source)
-        width, height = imageWidth(result.image), imageHeight(result.image)  #21 (line in Coconut source)
-        left = max(0, (context.availWidth - width) // 2)  #22 (line in Coconut source)
-        right = max(0, context.availWidth - width - left)  #23 (line in Coconut source)
-        return addResultOffset(Location(left, 0), result._replace(image=horizCat([  #24 (line in Coconut source)
-            charFill(context.attr, c, left, height), result.image, charFill(context.attr, c, right, height)]))), after  #25 (line in Coconut source)
+    def draw(context: Context[_coconut_typevar_N_1], state: RenderState[_coconut_typevar_N_1]) -> (_coconut.typing.Tuple[Result[_coconut_typevar_N_1], RenderState[_coconut_typevar_N_1]]):  #33 (line in Coconut source)
+        result, after = p.render.run(context, state)  #34 (line in Coconut source)
+        width, height = imageWidth(result.image), imageHeight(result.image)  #35 (line in Coconut source)
+        left = max(0, (context.availWidth - width) // 2)  #36 (line in Coconut source)
+        right = max(0, context.availWidth - width - left)  #37 (line in Coconut source)
+        return addResultOffset(Location(left, 0), result._replace(image=horizCat([  #38 (line in Coconut source)
+            charFill(context.attr, c, left, height),  #39 (line in Coconut source)
+            result.image,  #40 (line in Coconut source)
+            charFill(context.attr, c, right, height)]))), after  #41 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"Context": lambda: Context, "_coconut_typevar_N_1": lambda: _coconut_typevar_N_1, "RenderState": lambda: RenderState, "_coconut": lambda: _coconut, "Result": lambda: Result})  #19 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"Context": lambda: Context, "_coconut_typevar_N_1": lambda: _coconut_typevar_N_1, "RenderState": lambda: RenderState, "_coconut": lambda: _coconut, "Result": lambda: Result})  #33 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(Widget)(Greedy(), p.vSize, RenderM(draw))  #28 (line in Coconut source)
+    return _coconut_tail_call_of(Widget)(Greedy(), p.vSize, RenderM(draw))  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hCenterWith)  #16 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hCenterWith)  #30 (line in Coconut source)
 
 
-_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #31 (line in Coconut source)
+_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #47 (line in Coconut source)
 
-@_coconut_tco  #31 (line in Coconut source)
-def vCenter(p: Widget[_coconut_typevar_N_2]) -> Widget[_coconut_typevar_N_2]:  #31 (line in Coconut source)
-    """vCenter :: Widget n -> Widget n"""  #32 (line in Coconut source)
-    return _coconut_tail_call_of(vCenterWith)(" ", p)  #33 (line in Coconut source)
+@_coconut_tco  #47 (line in Coconut source)
+def vCenter(p: Widget[_coconut_typevar_N_2]) -> Widget[_coconut_typevar_N_2]:  #47 (line in Coconut source)
+    """vCenter :: Widget n -> Widget n"""  #48 (line in Coconut source)
+    return _coconut_tail_call_of(vCenterWith)(" ", p)  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(vCenter)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(vCenter)  #47 (line in Coconut source)
 
 
-_coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #36 (line in Coconut source)
+_coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #52 (line in Coconut source)
 
-@_coconut_tco  #36 (line in Coconut source)
-def vCenterWith(c: str, p: Widget[_coconut_typevar_N_3]) -> Widget[_coconut_typevar_N_3]:  #36 (line in Coconut source)
-    """vCenterWith :: Maybe Char -> Widget n -> Widget n"""  #37 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def vCenterWith(c: str, p: Widget[_coconut_typevar_N_3]) -> Widget[_coconut_typevar_N_3]:  #52 (line in Coconut source)
+    """vCenterWith :: Maybe Char -> Widget n -> Widget n"""  #53 (line in Coconut source)
 
-    def draw(context: Context[_coconut_typevar_N_3], state: RenderState[_coconut_typevar_N_3]) -> (_coconut.typing.Tuple[Result[_coconut_typevar_N_3], RenderState[_coconut_typevar_N_3]]):  #39 (line in Coconut source)
-        result, after = p.render.run(context, state)  #40 (line in Coconut source)
-        width, height = imageWidth(result.image), imageHeight(result.image)  #41 (line in Coconut source)
-        top = max(0, (context.availHeight - height) // 2)  #42 (line in Coconut source)
-        bottom = max(0, context.availHeight - height - top)  #43 (line in Coconut source)
-        return addResultOffset(Location(0, top), result._replace(image=vertCat([  #44 (line in Coconut source)
-            charFill(context.attr, c, width, top), result.image, charFill(context.attr, c, width, bottom)]))), after  #45 (line in Coconut source)
+    def draw(context: Context[_coconut_typevar_N_3], state: RenderState[_coconut_typevar_N_3]) -> (_coconut.typing.Tuple[Result[_coconut_typevar_N_3], RenderState[_coconut_typevar_N_3]]):  #55 (line in Coconut source)
+        result, after = p.render.run(context, state)  #56 (line in Coconut source)
+        width, height = imageWidth(result.image), imageHeight(result.image)  #57 (line in Coconut source)
+        top = max(0, (context.availHeight - height) // 2)  #58 (line in Coconut source)
+        bottom = max(0, context.availHeight - height - top)  #59 (line in Coconut source)
+        return addResultOffset(Location(0, top), result._replace(image=vertCat([  #60 (line in Coconut source)
+            charFill(context.attr, c, width, top),  #61 (line in Coconut source)
+            result.image,  #62 (line in Coconut source)
+            charFill(context.attr, c, width, bottom)]))), after  #63 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"Context": lambda: Context, "_coconut_typevar_N_3": lambda: _coconut_typevar_N_3, "RenderState": lambda: RenderState, "_coconut": lambda: _coconut, "Result": lambda: Result})  #39 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"Context": lambda: Context, "_coconut_typevar_N_3": lambda: _coconut_typevar_N_3, "RenderState": lambda: RenderState, "_coconut": lambda: _coconut, "Result": lambda: Result})  #55 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(Widget)(p.hSize, Greedy(), RenderM(draw))  #48 (line in Coconut source)
+    return _coconut_tail_call_of(Widget)(p.hSize, Greedy(), RenderM(draw))  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(vCenterWith)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(vCenterWith)  #52 (line in Coconut source)
 
 
-_coconut_typevar_N_4 = _coconut.typing.TypeVar("_coconut_typevar_N_4", infer_variance=True)  #51 (line in Coconut source)
+_coconut_typevar_N_4 = _coconut.typing.TypeVar("_coconut_typevar_N_4", infer_variance=True)  #69 (line in Coconut source)
 
-@_coconut_tco  #51 (line in Coconut source)
-def center(p: Widget[_coconut_typevar_N_4]) -> Widget[_coconut_typevar_N_4]:  #51 (line in Coconut source)
-    """center :: Widget n -> Widget n"""  #52 (line in Coconut source)
-    return _coconut_tail_call_of(centerWith)(" ", p)  #53 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def center(p: Widget[_coconut_typevar_N_4]) -> Widget[_coconut_typevar_N_4]:  #69 (line in Coconut source)
+    """center :: Widget n -> Widget n"""  #70 (line in Coconut source)
+    return _coconut_tail_call_of(centerWith)(" ", p)  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(center)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(center)  #69 (line in Coconut source)
 
 
-_coconut_typevar_N_5 = _coconut.typing.TypeVar("_coconut_typevar_N_5", infer_variance=True)  #56 (line in Coconut source)
+_coconut_typevar_N_5 = _coconut.typing.TypeVar("_coconut_typevar_N_5", infer_variance=True)  #74 (line in Coconut source)
 
-@_coconut_tco  #56 (line in Coconut source)
-def centerWith(c: str, p: Widget[_coconut_typevar_N_5]) -> Widget[_coconut_typevar_N_5]:  #56 (line in Coconut source)
-    """centerWith :: Maybe Char -> Widget n -> Widget n"""  #57 (line in Coconut source)
-    return _coconut_tail_call_of(vCenterWith)(c, hCenterWith(c, p))  #58 (line in Coconut source)
+@_coconut_tco  #74 (line in Coconut source)
+def centerWith(c: str, p: Widget[_coconut_typevar_N_5]) -> Widget[_coconut_typevar_N_5]:  #74 (line in Coconut source)
+    """centerWith :: Maybe Char -> Widget n -> Widget n"""  #75 (line in Coconut source)
+    return _coconut_tail_call_of(vCenterWith)(c, hCenterWith(c, p))  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(centerWith)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(centerWith)  #74 (line in Coconut source)
 
 
-_coconut_typevar_N_6 = _coconut.typing.TypeVar("_coconut_typevar_N_6", infer_variance=True)  #61 (line in Coconut source)
+_coconut_typevar_N_6 = _coconut.typing.TypeVar("_coconut_typevar_N_6", infer_variance=True)  #79 (line in Coconut source)
 
-@_coconut_tco  #61 (line in Coconut source)
-def hCenterLayer(p: Widget[_coconut_typevar_N_6]) -> Widget[_coconut_typevar_N_6]:  #61 (line in Coconut source)
-    """hCenterLayer :: Widget n -> Widget n -- what's in the layers below can be seen on both sides"""  #62 (line in Coconut source)
+@_coconut_tco  #79 (line in Coconut source)
+def hCenterLayer(p: Widget[_coconut_typevar_N_6]) -> Widget[_coconut_typevar_N_6]:  #79 (line in Coconut source)
+    """hCenterLayer :: Widget n -> Widget n -- what's in the layers below can be seen on both sides"""  #80 (line in Coconut source)
 
-    @_coconut_tco  #64 (line in Coconut source)
-    def draw(context: Context[_coconut_typevar_N_6], state: RenderState[_coconut_typevar_N_6]) -> (_coconut.typing.Tuple[Result[_coconut_typevar_N_6], RenderState[_coconut_typevar_N_6]]):  #64 (line in Coconut source)
-        result, after = p.render.run(context, state)  #65 (line in Coconut source)
-        left = max(0, (context.availWidth - imageWidth(result.image)) // 2)  #66 (line in Coconut source)
-        return _coconut_tail_call_of(translateLayer(Location(left, 0), drawnAs(result)).render.run)(context, after)  #67 (line in Coconut source)
+    @_coconut_tco  #82 (line in Coconut source)
+    def draw(context: Context[_coconut_typevar_N_6], state: RenderState[_coconut_typevar_N_6]) -> (_coconut.typing.Tuple[Result[_coconut_typevar_N_6], RenderState[_coconut_typevar_N_6]]):  #82 (line in Coconut source)
+        result, after = p.render.run(context, state)  #83 (line in Coconut source)
+        left = max(0, (context.availWidth - imageWidth(result.image)) // 2)  #84 (line in Coconut source)
+        return _coconut_tail_call_of(translateLayer(Location(left, 0), drawnAs(result)).render.run)(  #85 (line in Coconut source)
+            context, after)  #86 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"Context": lambda: Context, "_coconut_typevar_N_6": lambda: _coconut_typevar_N_6, "RenderState": lambda: RenderState, "_coconut": lambda: _coconut, "Result": lambda: Result})  #64 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"Context": lambda: Context, "_coconut_typevar_N_6": lambda: _coconut_typevar_N_6, "RenderState": lambda: RenderState, "_coconut": lambda: _coconut, "Result": lambda: Result})  #82 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(Widget)(Greedy(), p.vSize, RenderM(draw))  #69 (line in Coconut source)
+    return _coconut_tail_call_of(Widget)(Greedy(), p.vSize, RenderM(draw))  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hCenterLayer)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hCenterLayer)  #79 (line in Coconut source)
 
 
-_coconut_typevar_N_7 = _coconut.typing.TypeVar("_coconut_typevar_N_7", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_N_7 = _coconut.typing.TypeVar("_coconut_typevar_N_7", infer_variance=True)  #92 (line in Coconut source)
 
-@_coconut_tco  #72 (line in Coconut source)
-def vCenterLayer(p: Widget[_coconut_typevar_N_7]) -> Widget[_coconut_typevar_N_7]:  #72 (line in Coconut source)
-    """vCenterLayer :: Widget n -> Widget n"""  #73 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
+def vCenterLayer(p: Widget[_coconut_typevar_N_7]) -> Widget[_coconut_typevar_N_7]:  #92 (line in Coconut source)
+    """vCenterLayer :: Widget n -> Widget n"""  #93 (line in Coconut source)
 
-    @_coconut_tco  #75 (line in Coconut source)
-    def draw(context: Context[_coconut_typevar_N_7], state: RenderState[_coconut_typevar_N_7]) -> (_coconut.typing.Tuple[Result[_coconut_typevar_N_7], RenderState[_coconut_typevar_N_7]]):  #75 (line in Coconut source)
-        result, after = p.render.run(context, state)  #76 (line in Coconut source)
-        top = max(0, (context.availHeight - imageHeight(result.image)) // 2)  #77 (line in Coconut source)
-        return _coconut_tail_call_of(translateLayer(Location(0, top), drawnAs(result)).render.run)(context, after)  #78 (line in Coconut source)
+    @_coconut_tco  #95 (line in Coconut source)
+    def draw(context: Context[_coconut_typevar_N_7], state: RenderState[_coconut_typevar_N_7]) -> (_coconut.typing.Tuple[Result[_coconut_typevar_N_7], RenderState[_coconut_typevar_N_7]]):  #95 (line in Coconut source)
+        result, after = p.render.run(context, state)  #96 (line in Coconut source)
+        top = max(0, (context.availHeight - imageHeight(result.image)) // 2)  #97 (line in Coconut source)
+        return _coconut_tail_call_of(translateLayer(Location(0, top), drawnAs(result)).render.run)(  #98 (line in Coconut source)
+            context, after)  #99 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"Context": lambda: Context, "_coconut_typevar_N_7": lambda: _coconut_typevar_N_7, "RenderState": lambda: RenderState, "_coconut": lambda: _coconut, "Result": lambda: Result})  #75 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"Context": lambda: Context, "_coconut_typevar_N_7": lambda: _coconut_typevar_N_7, "RenderState": lambda: RenderState, "_coconut": lambda: _coconut, "Result": lambda: Result})  #95 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(Widget)(p.hSize, Greedy(), RenderM(draw))  #80 (line in Coconut source)
+    return _coconut_tail_call_of(Widget)(p.hSize, Greedy(), RenderM(draw))  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(vCenterLayer)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(vCenterLayer)  #92 (line in Coconut source)
 
 
-_coconut_typevar_N_8 = _coconut.typing.TypeVar("_coconut_typevar_N_8", infer_variance=True)  #83 (line in Coconut source)
+_coconut_typevar_N_8 = _coconut.typing.TypeVar("_coconut_typevar_N_8", infer_variance=True)  #105 (line in Coconut source)
 
-@_coconut_tco  #83 (line in Coconut source)
-def centerLayer(p: Widget[_coconut_typevar_N_8]) -> Widget[_coconut_typevar_N_8]:  #83 (line in Coconut source)
-    """centerLayer :: Widget n -> Widget n"""  #84 (line in Coconut source)
-    return _coconut_tail_call_of(vCenterLayer)(hCenterLayer(p))  #85 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def centerLayer(p: Widget[_coconut_typevar_N_8]) -> Widget[_coconut_typevar_N_8]:  #105 (line in Coconut source)
+    """centerLayer :: Widget n -> Widget n"""  #106 (line in Coconut source)
+    return _coconut_tail_call_of(vCenterLayer)(hCenterLayer(p))  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(centerLayer)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(centerLayer)  #105 (line in Coconut source)
 
 
-_coconut_typevar_N_9 = _coconut.typing.TypeVar("_coconut_typevar_N_9", infer_variance=True)  #88 (line in Coconut source)
+_coconut_typevar_N_9 = _coconut.typing.TypeVar("_coconut_typevar_N_9", infer_variance=True)  #110 (line in Coconut source)
 
-@_coconut_tco  #88 (line in Coconut source)
-def centerAbout(at: Location, p: Widget[_coconut_typevar_N_9]) -> Widget[_coconut_typevar_N_9]:  #88 (line in Coconut source)
-    """centerAbout :: Location -> Widget n -> Widget n -- so that this place in it is in the middle"""  #89 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def centerAbout(at: Location, p: Widget[_coconut_typevar_N_9]) -> Widget[_coconut_typevar_N_9]:  #110 (line in Coconut source)
+    """centerAbout :: Location -> Widget n -> Widget n -- so that this place in it is in the middle"""  #111 (line in Coconut source)
 
-    def draw(context: Context[_coconut_typevar_N_9], state: RenderState[_coconut_typevar_N_9]) -> (_coconut.typing.Tuple[Result[_coconut_typevar_N_9], RenderState[_coconut_typevar_N_9]]):  #91 (line in Coconut source)
-        left, top = context.availWidth // 2 - at.column, context.availHeight // 2 - at.row  #92 (line in Coconut source)
-        result, after = padLeft(Pad(left), padTop(Pad(top), p)).render.run(context, state)  #93 (line in Coconut source)
-        width, height = imageWidth(result.image), imageHeight(result.image)  #94 (line in Coconut source)
-        below = charFill(context.attr, " ", width, max(0, context.availHeight - height))  #95 (line in Coconut source)
-        beside = charFill(context.attr, " ", max(0, context.availWidth - width), context.availHeight)  #96 (line in Coconut source)
-        return result._replace(image=horizCat([vertCat([result.image, below]), beside])), after  #97 (line in Coconut source)
+    def draw(context: Context[_coconut_typevar_N_9], state: RenderState[_coconut_typevar_N_9]) -> (_coconut.typing.Tuple[Result[_coconut_typevar_N_9], RenderState[_coconut_typevar_N_9]]):  #113 (line in Coconut source)
+        left, top = (  #114 (line in Coconut source)
+            context.availWidth // 2 - at.column, context.availHeight // 2 - at.row)  #115 (line in Coconut source)
+        result, after = padLeft(Pad(left), padTop(Pad(top), p)).render.run(  #117 (line in Coconut source)
+            context, state)  #118 (line in Coconut source)
+        width, height = imageWidth(result.image), imageHeight(result.image)  #120 (line in Coconut source)
+        below = charFill(context.attr, " ", width, max(0, context.availHeight - height))  #121 (line in Coconut source)
+        beside = charFill(  #122 (line in Coconut source)
+            context.attr, " ", max(0, context.availWidth - width), context.availHeight)  #123 (line in Coconut source)
+        return (  #125 (line in Coconut source)
+            result._replace(image=horizCat([vertCat([result.image, below]), beside])),  #126 (line in Coconut source)
+            after)  #127 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"Context": lambda: Context, "_coconut_typevar_N_9": lambda: _coconut_typevar_N_9, "RenderState": lambda: RenderState, "_coconut": lambda: _coconut, "Result": lambda: Result})  #91 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"Context": lambda: Context, "_coconut_typevar_N_9": lambda: _coconut_typevar_N_9, "RenderState": lambda: RenderState, "_coconut": lambda: _coconut, "Result": lambda: Result})  #113 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(Widget)(Greedy(), Greedy(), RenderM(draw))  #99 (line in Coconut source)
+    return _coconut_tail_call_of(Widget)(Greedy(), Greedy(), RenderM(draw))  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(centerAbout)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(centerAbout)  #110 (line in Coconut source)
 
 
-__all__ = [  #102 (line in Coconut source)
-    "hCenter",  #103 (line in Coconut source)
-    "hCenterWith",  #104 (line in Coconut source)
-    "vCenter",  #105 (line in Coconut source)
-    "vCenterWith",  #106 (line in Coconut source)
-    "center",  #107 (line in Coconut source)
-    "centerWith",  #108 (line in Coconut source)
-    "hCenterLayer",  #109 (line in Coconut source)
-    "vCenterLayer",  #110 (line in Coconut source)
-    "centerLayer",  #111 (line in Coconut source)
-    "centerAbout"]  #112 (line in Coconut source)
+__all__ = [  #133 (line in Coconut source)
+    "hCenter",  #134 (line in Coconut source)
+    "hCenterWith",  #135 (line in Coconut source)
+    "vCenter",  #136 (line in Coconut source)
+    "vCenterWith",  #137 (line in Coconut source)
+    "center",  #138 (line in Coconut source)
+    "centerWith",  #139 (line in Coconut source)
+    "hCenterLayer",  #140 (line in Coconut source)
+    "vCenterLayer",  #141 (line in Coconut source)
+    "centerLayer",  #142 (line in Coconut source)
+    "centerAbout"]  #143 (line in Coconut source)

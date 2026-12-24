@@ -7,7 +7,17 @@ with the structure of another functor g around each step.
 import typing as T
 
 from prelude.base.classes import Pure as _PurePlaceholder
-from prelude.base.classes import \fmap, alt, ap, asTypeOf, bind, empty, liftA2, mempty, pure
+from prelude.base.classes import (
+    \fmap,
+    alt,
+    ap,
+    asTypeOf,
+    bind,
+    empty,
+    liftA2,
+    mempty,
+    pure,
+)
 from prelude.Control.Applicative.Free import Ap as _FreeAp
 from prelude.Control.Applicative.Free import liftAp
 from prelude.Data.Functor.Const import Const
@@ -38,18 +48,26 @@ data ApT[A](getApT: T.Any):
     @staticmethod
     def __empty__() -> ApT[T.Any] = ApT(empty)
 
-    def __fmap__[B](self, func: A -> B) -> ApT[B] = ApT(\fmap(x => x.__fmap__(func), self.getApT))
+    def __fmap__[B](self, func: A -> B) -> ApT[B] = ApT(
+        \fmap(x => x.__fmap__(func), self.getApT)
+    )
 
-    def __ap__(self, other: T.Any) -> ApT[T.Any] = ApT(liftA2(_apply, self.getApT, (other `asTypeOf` self).getApT))
+    def __ap__(self, other: T.Any) -> ApT[T.Any] = ApT(
+        liftA2(_apply, self.getApT, (other `asTypeOf` self).getApT)
+    )
 
-    def __alt__[B](self, other: ApT[B]) -> ApT[A | B] = ApT(self.getApT `alt` other.getApT)
+    def __alt__[B](self, other: ApT[B]) -> ApT[A | B] = ApT(
+        self.getApT `alt` other.getApT
+    )
 
 
 case def _apply:
     type(func: ApF[T.Any], x: ApF[T.Any]) -> ApF[T.Any]
     case(Pure(func), x) = x.__fmap__(func)
     case(func, Pure(x)) = func.__fmap__(f => f(x))
-    case(Ap(fx, rest), x) = Ap(fx, rest.__fmap__(f => y => z => f(z)(y)).__ap__(ApT(pure(x))))
+    case(Ap(fx, rest), x) = Ap(
+        fx, rest.__fmap__(f => y => z => f(z)(y)).__ap__(ApT(pure(x)))
+    )
 
 
 def liftApT(fx: T.Any) -> ApT[T.Any] =
@@ -90,7 +108,9 @@ case def runApF:
     """
     type(nat: T.Any -> T.Any, outer: T.Any -> T.Any, x: ApF[T.Any]) -> T.Any
     case(_, _, Pure(x)) = pure(x)
-    case(nat, outer, Ap(fx, rest)) = \fmap((x => f => f(x)), nat(fx)) `ap` runApT(nat, outer, rest)
+    case(nat, outer, Ap(fx, rest)) = \fmap((x => f => f(x)), nat(fx)) `ap` runApT(
+        nat, outer, rest
+    )
 
 
 def runApT_(func: T.Any -> T.Any, outer: T.Any -> T.Any, m: ApT[T.Any]) -> T.Any =
@@ -118,10 +138,18 @@ def transApT(nat: T.Any -> T.Any, m: ApT[T.Any]) -> ApT[T.Any] =
     _over_steps(ident, nat, m)
 
 
-def _over_steps(on_step: T.Any -> T.Any, on_outer: T.Any -> T.Any, m: ApT[T.Any]) -> ApT[T.Any] =
+def _over_steps(
+    on_step: T.Any -> T.Any,
+    on_outer: T.Any -> T.Any,
+    m: ApT[T.Any],
+) -> ApT[T.Any] =
     ApT(steps if steps `isinstance` _PurePlaceholder else on_outer(steps)) where:
         def on_steps(x: ApF[T.Any]) -> ApF[T.Any] =
-            Ap(on_step(x.fx), _over_steps(on_step, on_outer, x.rest)) if x `isinstance` Ap else x
+            (
+                Ap(on_step(x.fx), _over_steps(on_step, on_outer, x.rest))
+                if x `isinstance` Ap
+                else x
+            )
 
         steps = \fmap(on_steps, m.getApT)
 
@@ -137,9 +165,22 @@ def joinApT(m: ApT[T.Any]) -> T.Any =
 case def _join_step:
     type(x: ApF[T.Any]) -> T.Any
     case(Pure(x)) = pure(_FreeAp.__pure__(x))
-    case(Ap(fx, rest)) = \fmap((f => \fmap((x => g => g(x)), liftAp(fx)) `ap` f), joinApT(rest))
+    case(Ap(fx, rest)) = \fmap(
+        (f => \fmap((x => g => g(x)), liftAp(fx)) `ap` f), joinApT(rest)
+    )
 
 
 __all__ = [
-    "ApT", "ApF", "Pure", "Ap", "liftApT", "liftApO", "runApT", "runApF", "runApT_", "hoistApT", "transApT", "joinApT"
+    "ApT",
+    "ApF",
+    "Pure",
+    "Ap",
+    "liftApT",
+    "liftApO",
+    "runApT",
+    "runApF",
+    "runApT_",
+    "hoistApT",
+    "transApT",
+    "joinApT",
 ]

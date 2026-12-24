@@ -20,7 +20,9 @@ data Lexicographic[K, V](key: K, value: V) from Monadic[V]:
     @staticmethod
     def __pure__(x: T.Any) -> Lexicographic[T.Any, T.Any] = Lexicographic(bottom, x)
 
-    def __fmap__[W](self, func: V -> W) -> Lexicographic[K, W] = Lexicographic(self.key, func(self.value))
+    def __fmap__[W](self, func: V -> W) -> Lexicographic[K, W] = Lexicographic(
+        self.key, func(self.value)
+    )
 
     def __bind__[J, W](self, func: V -> Lexicographic[J, W]) -> Lexicographic[K | J, W] =
         Lexicographic(join(self.key, following.key), following.value) where:
@@ -37,10 +39,16 @@ data Lexicographic[K, V](key: K, value: V) from Monadic[V]:
     def __bottom__(self) -> Lexicographic[K, V] =
         Lexicographic(bottom `asTypeOf` self.key, bottom `asTypeOf` self.value)
 
-    def __top__(self) -> Lexicographic[K, V] = Lexicographic(top `asTypeOf` self.key, top `asTypeOf` self.value)
+    def __top__(self) -> Lexicographic[K, V] = Lexicographic(
+        top `asTypeOf` self.key, top `asTypeOf` self.value
+    )
 
     def __leq__(self, other: Lexicographic[K, V]) -> bool =
-        leq(self.value, other.value) if self.key == other.key else leq(self.key, other.key)
+        (
+            leq(self.value, other.value)
+            if self.key == other.key
+            else leq(self.key, other.key)
+        )
 
 
 def _along(

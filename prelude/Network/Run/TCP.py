@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x523263d9
+# __coconut_hash__ = 0x1340101
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Network/Run/TCP.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -140,237 +140,266 @@ from prelude.Network.Socket import close  #39 (line in Coconut source)
 
 
 @_coconut_tco  #54 (line in Coconut source)
-def runTCPServer(host: Maybe[HostName], port: ServiceName, server: _coconut.typing.Callable[[Socket], IO[T.Any]]) -> IO[Unit]:  #54 (line in Coconut source)
+def runTCPServer(  #54 (line in Coconut source)
+    host: Maybe[HostName],  #55 (line in Coconut source)
+    port: ServiceName,  #56 (line in Coconut source)
+    server: _coconut.typing.Callable[[Socket], IO[T.Any]]  #57 (line in Coconut source)
+    ) -> IO[Unit]:  #58 (line in Coconut source)
     """
     runTCPServer :: Maybe HostName -> ServiceName -> (Socket -> IO a) -> IO ()
     -- runs the server on each connection, in a thread of its own, until this
     --  thread is interrupted. A connection's socket is closed after it
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call_of(runTCPServerWithSettings)(defaultServerSettings, host, port, server)  #60 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call_of(runTCPServerWithSettings)(defaultServerSettings, host, port, server)  #64 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTCPServer)  #54 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
-def runTCPServerWithSettings(  #63 (line in Coconut source)
-    settings: ServerSettings, host: Maybe[HostName], port: ServiceName, server: _coconut.typing.Callable[[Socket], IO[T.Any]],  #64 (line in Coconut source)
-    ) -> IO[Unit]:  #65 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def runTCPServerWithSettings(  #67 (line in Coconut source)
+    settings: ServerSettings,  #68 (line in Coconut source)
+    host: Maybe[HostName],  #69 (line in Coconut source)
+    port: ServiceName,  #70 (line in Coconut source)
+    server: _coconut.typing.Callable[[Socket], IO[T.Any]]  #71 (line in Coconut source)
+    ) -> IO[Unit]:  #72 (line in Coconut source)
     """
     runTCPServerWithSettings :: ServerSettings -> Maybe HostName -> ServiceName -> (Socket -> IO a) -> IO ()
     -- (it also ends once the action that settingsInstallShutdownHandler is
     --  given is run, when the connections have ended)
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(resolve(Stream, host, port, [AI_PASSIVE(),]).__bind__)(lambda info: (  #71 (line in Coconut source)
-        bracket(openTCPServerSocket(info), close, lambda s: _serve(settings, close(s), s, server))))  #72 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return _coconut_tail_call_of(resolve(Stream, host, port, [AI_PASSIVE(),]).__bind__)(lambda info: (  #78 (line in Coconut source)
+        bracket(  #79 (line in Coconut source)
+            openTCPServerSocket(info), close, lambda s: _serve(settings, close(s), s, server))))  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTCPServerWithSettings)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTCPServerWithSettings)  #67 (line in Coconut source)
 
 
-@_coconut_tco  #76 (line in Coconut source)
-def runTCPServerWithSocket(s: Socket, server: _coconut.typing.Callable[[Socket], IO[T.Any]]) -> IO[Unit]:  #76 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def runTCPServerWithSocket(s: Socket, server: _coconut.typing.Callable[[Socket], IO[T.Any]]) -> IO[Unit]:  #85 (line in Coconut source)
     """
     runTCPServerWithSocket :: Socket -> (Socket -> IO a) -> IO ()
     -- with one that's listening already, and isn't closed
-    """  #80 (line in Coconut source)
-    return _coconut_tail_call_of(runTCPServerWithSocketAndSettings)(defaultServerSettings, s, server)  #81 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call_of(runTCPServerWithSocketAndSettings)(defaultServerSettings, s, server)  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTCPServerWithSocket)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTCPServerWithSocket)  #85 (line in Coconut source)
 
 
-@_coconut_tco  #84 (line in Coconut source)
-def runTCPServerWithSocketAndSettings(settings: ServerSettings, s: Socket, server: _coconut.typing.Callable[[Socket], IO[T.Any]]) -> IO[Unit]:  #84 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def runTCPServerWithSocketAndSettings(  #93 (line in Coconut source)
+    settings: ServerSettings,  #94 (line in Coconut source)
+    s: Socket,  #95 (line in Coconut source)
+    server: _coconut.typing.Callable[[Socket], IO[T.Any]]  #96 (line in Coconut source)
+    ) -> IO[Unit]:  #97 (line in Coconut source)
     """
     runTCPServerWithSocketAndSettings :: ServerSettings -> Socket -> (Socket -> IO a) -> IO ()
-    """  #87 (line in Coconut source)
-    return _coconut_tail_call_of(_serve)(settings, IO.__pure__(()), s, server)  #88 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of(_serve)(settings, IO.__pure__(()), s, server)  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTCPServerWithSocketAndSettings)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTCPServerWithSocketAndSettings)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #91 (line in Coconut source)
-def _serve(settings: ServerSettings, stopped: IO[Unit], s: Socket, server: _coconut.typing.Callable[[Socket], IO[T.Any]]) -> IO[Unit]:  #91 (line in Coconut source)
-    @do  #92 (line in Coconut source)
-    async def served() -> IO[Unit]:  #93 (line in Coconut source)
-        stop = await stopper(settings)  #94 (line in Coconut source)
-        conns = await newConnections  #95 (line in Coconut source)
-        return stopConnectionsAfter(settings, conns, (seqM)(_accept_all(settings, conns, stop, s, server), stopped))  #96 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def _serve(  #104 (line in Coconut source)
+    settings: ServerSettings,  #105 (line in Coconut source)
+    stopped: IO[Unit],  #106 (line in Coconut source)
+    s: Socket,  #107 (line in Coconut source)
+    server: _coconut.typing.Callable[[Socket], IO[T.Any]]  #108 (line in Coconut source)
+    ) -> IO[Unit]:  #109 (line in Coconut source)
+    @do  #110 (line in Coconut source)
+    async def served() -> IO[Unit]:  #111 (line in Coconut source)
+        stop = await stopper(settings)  #112 (line in Coconut source)
+        conns = await newConnections  #113 (line in Coconut source)
+        return stopConnectionsAfter(  #114 (line in Coconut source)
+            settings, conns, (seqM)(_accept_all(settings, conns, stop, s, server), stopped))  #115 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(served, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #92 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(served, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #110 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(served)()  #98 (line in Coconut source)
+    return _coconut_tail_call_of(served)()  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_serve)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_serve)  #104 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
-def _accept_all(  #101 (line in Coconut source)
-    settings: ServerSettings, conns: Connections, stop: STM[Unit], s: Socket, server: _coconut.typing.Callable[[Socket], IO[T.Any]],  #102 (line in Coconut source)
-    ) -> IO[Unit]:  #103 (line in Coconut source)
+@_coconut_tco  #121 (line in Coconut source)
+def _accept_all(  #121 (line in Coconut source)
+    settings: ServerSettings,  #122 (line in Coconut source)
+    conns: Connections,  #123 (line in Coconut source)
+    stop: STM[Unit],  #124 (line in Coconut source)
+    s: Socket,  #125 (line in Coconut source)
+    server: _coconut.typing.Callable[[Socket], IO[T.Any]]  #126 (line in Coconut source)
+    ) -> IO[Unit]:  #127 (line in Coconut source)
 # (masked, since a socket would never be closed if something were thrown
 # before its thread has it; waiting can still be interrupted)
-    @do  #106 (line in Coconut source)
-    async def one() -> IO[bool]:  #107 (line in Coconut source)
-        _coconut_case_match_to_0 = await nextConnection(settings, stop, s)  #108 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #109 (line in Coconut source)
-        if TYPE_CHECKING:  #109 (line in Coconut source)
-            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #109 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #109 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #109 (line in Coconut source)
-            if _coconut_match_temp_0 is not None:  #109 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #109 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #109 (line in Coconut source)
-            return IO.__pure__(False)  #110 (line in Coconut source)
-        if _coconut_case_match_check_0 is False:  #111 (line in Coconut source)
-            if TYPE_CHECKING:  #111 (line in Coconut source)
-                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #111 (line in Coconut source)
-                _coconut_match_set_name_conn = _coconut_sentinel  #111 (line in Coconut source)
-                _coconut_match_set_name_peer = _coconut_sentinel  #111 (line in Coconut source)
-                conn = _coconut_sentinel  #111 (line in Coconut source)
-                peer = _coconut_sentinel  #111 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Just):  #111 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #111 (line in Coconut source)
-                if _coconut_match_temp_1 is not None:  #111 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_temp_1[0]  #111 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #111 (line in Coconut source)
-                        _coconut_match_set_name_conn = _coconut_match_temp_2[0]  #111 (line in Coconut source)
-                        _coconut_match_set_name_peer = _coconut_match_temp_2[1]  #111 (line in Coconut source)
-                        _coconut_case_match_check_0 = True  #111 (line in Coconut source)
-            if _coconut_case_match_check_0:  #111 (line in Coconut source)
-                conn = _coconut_match_set_name_conn  #111 (line in Coconut source)
-                peer = _coconut_match_set_name_peer  #111 (line in Coconut source)
-            if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #111 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Just((conn, peer)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #111 (line in Coconut source)
-            if _coconut_case_match_check_0 is True:  #111 (line in Coconut source)
-                return forkConnection(settings, conns, settings.settingsClose, conn, peer, server(conn)).__fmap__(  #112 (line in Coconut source)
-                    lambda _: True)  #113 (line in Coconut source)
+    @do  #130 (line in Coconut source)
+    async def one() -> IO[bool]:  #131 (line in Coconut source)
+        _coconut_case_match_to_0 = await nextConnection(settings, stop, s)  #132 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #133 (line in Coconut source)
+        if TYPE_CHECKING:  #133 (line in Coconut source)
+            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #133 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #133 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #133 (line in Coconut source)
+            if _coconut_match_temp_0 is not None:  #133 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #133 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #133 (line in Coconut source)
+            return IO.__pure__(False)  #134 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #135 (line in Coconut source)
+            if TYPE_CHECKING:  #135 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #135 (line in Coconut source)
+                _coconut_match_set_name_conn = _coconut_sentinel  #135 (line in Coconut source)
+                _coconut_match_set_name_peer = _coconut_sentinel  #135 (line in Coconut source)
+                conn = _coconut_sentinel  #135 (line in Coconut source)
+                peer = _coconut_sentinel  #135 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, Just):  #135 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #135 (line in Coconut source)
+                if _coconut_match_temp_1 is not None:  #135 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_temp_1[0]  #135 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #135 (line in Coconut source)
+                        _coconut_match_set_name_conn = _coconut_match_temp_2[0]  #135 (line in Coconut source)
+                        _coconut_match_set_name_peer = _coconut_match_temp_2[1]  #135 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #135 (line in Coconut source)
+            if _coconut_case_match_check_0:  #135 (line in Coconut source)
+                conn = _coconut_match_set_name_conn  #135 (line in Coconut source)
+                peer = _coconut_match_set_name_peer  #135 (line in Coconut source)
+            if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #135 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Just((conn, peer)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #135 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #135 (line in Coconut source)
+                return forkConnection(settings, conns, settings.settingsClose, conn, peer, server(conn)).__fmap__(  #136 (line in Coconut source)
+                    lambda _: True)  #137 (line in Coconut source)
 
-        if _coconut_case_match_check_0 is False:  #108 (line in Coconut source)
-            if TYPE_CHECKING:  #108 (line in Coconut source)
-                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #108 (line in Coconut source)
-                if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #108 (line in Coconut source)
-                    _coconut.match_already_handled()  #108 (line in Coconut source)
-                elif _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #108 (line in Coconut source)
-                    _coconut.match_unhandled(_coconut_case_match_to_0)  #108 (line in Coconut source)
-                    _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(_coconut_case_match_to_0)[0]  #108 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #108 (line in Coconut source)
-                        _coconut.match_already_handled()  #108 (line in Coconut source)
-                    else:  #108 (line in Coconut source)
-                        _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #108 (line in Coconut source)
-                        _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #108 (line in Coconut source)
-                else:  #108 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut_case_match_to_0)  #108 (line in Coconut source)
-                    _coconut.match_unhandled(_coconut_case_match_to_0)  #108 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(one, None, lambda: {"IO": lambda: IO, "bool": lambda: bool})  #106 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #132 (line in Coconut source)
+            if TYPE_CHECKING:  #132 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #132 (line in Coconut source)
+                if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #132 (line in Coconut source)
+                    _coconut.match_already_handled()  #132 (line in Coconut source)
+                elif _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #132 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_case_match_to_0)  #132 (line in Coconut source)
+                    _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(_coconut_case_match_to_0)[0]  #132 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #132 (line in Coconut source)
+                        _coconut.match_already_handled()  #132 (line in Coconut source)
+                    else:  #132 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #132 (line in Coconut source)
+                        _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #132 (line in Coconut source)
+                else:  #132 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_case_match_to_0)  #132 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_case_match_to_0)  #132 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(mask(lambda _: one()).__bind__)(  #116 (line in Coconut source)
-        lambda more: _accept_all(settings, conns, stop, s, server) if more else IO.__pure__(()))  #117 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(one, None, lambda: {"IO": lambda: IO, "bool": lambda: bool})  #130 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(mask(lambda _: one()).__bind__)(  #140 (line in Coconut source)
+        lambda more: _accept_all(settings, conns, stop, s, server) if more else IO.__pure__(()))  #141 (line in Coconut source)
 
 
 # Clients:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_accept_all)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_accept_all)  #121 (line in Coconut source)
 
 
-class Settings(_coconut.typing.NamedTuple("Settings", [("settingsOpenClientSocket", '_coconut.typing.Callable[[AddrInfo], IO[Socket]]'), ("settingsSelectAddrInfo", '_coconut.typing.Callable[[_coconut.typing.Sequence[AddrInfo]], AddrInfo]')])):  #124 (line in Coconut source)
+class Settings(_coconut.typing.NamedTuple("Settings", [("settingsOpenClientSocket", '_coconut.typing.Callable[[AddrInfo], IO[Socket]]'), ("settingsSelectAddrInfo", '_coconut.typing.Callable[[_coconut.typing.Sequence[AddrInfo]], AddrInfo]')])):  #150 (line in Coconut source)
     """
     data Settings
         settingsOpenClientSocket :: Settings -> AddrInfo -> IO Socket
         settingsSelectAddrInfo :: Settings -> NonEmpty AddrInfo -> AddrInfo
-    """  #132 (line in Coconut source)
+    """  #158 (line in Coconut source)
 
 
 #: defaultSettings :: Settings
-    __slots__ = ()  #124 (line in Coconut source)
-    _coconut_is_data = True  #124 (line in Coconut source)
-    __match_args__ = ('settingsOpenClientSocket', 'settingsSelectAddrInfo')  #124 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #124 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #124 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #124 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #124 (line in Coconut source)
-    def __eq__(self, other):  #124 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #124 (line in Coconut source)
-    def __hash__(self):  #124 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #124 (line in Coconut source)
-    if not TYPE_CHECKING:  #124 (line in Coconut source)
-        settingsOpenClientSocket: _coconut.typing.Callable[[AddrInfo], IO[Socket]]  #124 (line in Coconut source)
-        settingsSelectAddrInfo: _coconut.typing.Callable[[_coconut.typing.Sequence[AddrInfo]], AddrInfo]  #124 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #124 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #124 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #124 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #124 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #124 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (settingsOpenClientSocket, settingsSelectAddrInfo,) = _coconut.data_field_getters(2)  #124 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #124 (line in Coconut source)
-    def __new__(cls,  #124 (line in Coconut source)
-        settingsOpenClientSocket: _coconut.typing.Callable[[AddrInfo], IO[Socket]]=openClientSocket,  #125 (line in Coconut source)
-        settingsSelectAddrInfo: _coconut.typing.Callable[[_coconut.typing.Sequence[AddrInfo]], AddrInfo]=_coconut.operator.itemgetter((0))):  #126 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (settingsOpenClientSocket, settingsSelectAddrInfo))  #124 (line in Coconut source)
-    if not TYPE_CHECKING:  #124 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1]}  #124 (line in Coconut source)
-        _field_defaults = {"settingsOpenClientSocket": __new__.__defaults__[0], "settingsSelectAddrInfo": __new__.__defaults__[1]}  #124 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('settingsOpenClientSocket', 'settingsSelectAddrInfo'))  #124 (line in Coconut source)
+    __slots__ = ()  #150 (line in Coconut source)
+    _coconut_is_data = True  #150 (line in Coconut source)
+    __match_args__ = ('settingsOpenClientSocket', 'settingsSelectAddrInfo')  #150 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #150 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #150 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #150 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #150 (line in Coconut source)
+    def __eq__(self, other):  #150 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #150 (line in Coconut source)
+    def __hash__(self):  #150 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #150 (line in Coconut source)
+    if not TYPE_CHECKING:  #150 (line in Coconut source)
+        settingsOpenClientSocket: _coconut.typing.Callable[[AddrInfo], IO[Socket]]  #150 (line in Coconut source)
+        settingsSelectAddrInfo: _coconut.typing.Callable[[_coconut.typing.Sequence[AddrInfo]], AddrInfo]  #150 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #150 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #150 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #150 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #150 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #150 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (settingsOpenClientSocket, settingsSelectAddrInfo,) = _coconut.data_field_getters(2)  #150 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #150 (line in Coconut source)
+    def __new__(cls,  #150 (line in Coconut source)
+        settingsOpenClientSocket: _coconut.typing.Callable[[AddrInfo], IO[Socket]]=openClientSocket,  #151 (line in Coconut source)
+        settingsSelectAddrInfo: _coconut.typing.Callable[[_coconut.typing.Sequence[AddrInfo]], AddrInfo]=_coconut.operator.itemgetter((0))):  #152 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (settingsOpenClientSocket, settingsSelectAddrInfo))  #150 (line in Coconut source)
+    if not TYPE_CHECKING:  #150 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1]}  #150 (line in Coconut source)
+        _field_defaults = {"settingsOpenClientSocket": __new__.__defaults__[0], "settingsSelectAddrInfo": __new__.__defaults__[1]}  #150 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('settingsOpenClientSocket', 'settingsSelectAddrInfo'))  #150 (line in Coconut source)
 
-defaultSettings: Settings = Settings()  #136 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #136 (line in Coconut source)
+defaultSettings: Settings = Settings()  #162 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #162 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #139 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #165 (line in Coconut source)
 
-@_coconut_tco  #139 (line in Coconut source)
-def runTCPClient(host: HostName, port: ServiceName, client: _coconut.typing.Callable[[Socket], IO[_coconut_typevar_A_0]]) -> IO[_coconut_typevar_A_0]:  #139 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def runTCPClient(  #165 (line in Coconut source)
+    host: HostName,  #166 (line in Coconut source)
+    port: ServiceName,  #167 (line in Coconut source)
+    client: _coconut.typing.Callable[[Socket], IO[_coconut_typevar_A_0]]  #168 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_0]:  #169 (line in Coconut source)
     """
     runTCPClient :: HostName -> ServiceName -> (Socket -> IO a) -> IO a
     -- the client's result, with a connection that's closed after it
-    """  #143 (line in Coconut source)
-    return _coconut_tail_call_of(runTCPClientWithSettings)(defaultSettings, host, port, client)  #144 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    return _coconut_tail_call_of(runTCPClientWithSettings)(defaultSettings, host, port, client)  #174 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTCPClient)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTCPClient)  #165 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #147 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #177 (line in Coconut source)
 
-@_coconut_tco  #147 (line in Coconut source)
-def runTCPClientWithSettings(  #147 (line in Coconut source)
-    settings: Settings, host: HostName, port: ServiceName, client: _coconut.typing.Callable[[Socket], IO[_coconut_typevar_A_1]],  #148 (line in Coconut source)
-    ) -> IO[_coconut_typevar_A_1]:  #149 (line in Coconut source)
+@_coconut_tco  #177 (line in Coconut source)
+def runTCPClientWithSettings(  #177 (line in Coconut source)
+    settings: Settings,  #178 (line in Coconut source)
+    host: HostName,  #179 (line in Coconut source)
+    port: ServiceName,  #180 (line in Coconut source)
+    client: _coconut.typing.Callable[[Socket], IO[_coconut_typevar_A_1]]  #181 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_1]:  #182 (line in Coconut source)
     """
     runTCPClientWithSettings :: Settings -> HostName -> ServiceName -> (Socket -> IO a) -> IO a
-    """  #152 (line in Coconut source)
-    return _coconut_tail_call_of(resolve(Stream, Just(host), port, [AI_ADDRCONFIG(),], settings.settingsSelectAddrInfo).__bind__)(lambda info: (  #153 (line in Coconut source)
-        bracket(settings.settingsOpenClientSocket(info), close, client)))  #154 (line in Coconut source)
+    """  #185 (line in Coconut source)
+    return _coconut_tail_call_of(resolve(Stream, Just(host), port, [AI_ADDRCONFIG(),], settings.settingsSelectAddrInfo).__bind__)(lambda info: (  #186 (line in Coconut source)
+        bracket(settings.settingsOpenClientSocket(info), close, client)))  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTCPClientWithSettings)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTCPClientWithSettings)  #177 (line in Coconut source)
 
 
-__all__ = [  #158 (line in Coconut source)
-    "ServerSettings",  #159 (line in Coconut source)
-    "defaultServerSettings",  #160 (line in Coconut source)
-    "openClientSocket",  #161 (line in Coconut source)
-    "openClientSocketWith",  #162 (line in Coconut source)
-    "openClientSocketWithOptions",  #163 (line in Coconut source)
-    "openClientSocketWithOpts",  #164 (line in Coconut source)
-    "openTCPServerSocket",  #165 (line in Coconut source)
-    "openTCPServerSocketWithOptions",  #166 (line in Coconut source)
-    "openTCPServerSocketWithOpts",  #167 (line in Coconut source)
-    "resolve",  #168 (line in Coconut source)
-    "runTCPServer",  #169 (line in Coconut source)
-    "runTCPServerWithSettings",  #170 (line in Coconut source)
-    "runTCPServerWithSocket",  #171 (line in Coconut source)
-    "runTCPServerWithSocketAndSettings",  #172 (line in Coconut source)
-    "Settings",  #173 (line in Coconut source)
-    "defaultSettings",  #174 (line in Coconut source)
-    "runTCPClient",  #175 (line in Coconut source)
-    "runTCPClientWithSettings"]  #176 (line in Coconut source)
+__all__ = [  #191 (line in Coconut source)
+    "ServerSettings",  #192 (line in Coconut source)
+    "defaultServerSettings",  #193 (line in Coconut source)
+    "openClientSocket",  #194 (line in Coconut source)
+    "openClientSocketWith",  #195 (line in Coconut source)
+    "openClientSocketWithOptions",  #196 (line in Coconut source)
+    "openClientSocketWithOpts",  #197 (line in Coconut source)
+    "openTCPServerSocket",  #198 (line in Coconut source)
+    "openTCPServerSocketWithOptions",  #199 (line in Coconut source)
+    "openTCPServerSocketWithOpts",  #200 (line in Coconut source)
+    "resolve",  #201 (line in Coconut source)
+    "runTCPServer",  #202 (line in Coconut source)
+    "runTCPServerWithSettings",  #203 (line in Coconut source)
+    "runTCPServerWithSocket",  #204 (line in Coconut source)
+    "runTCPServerWithSocketAndSettings",  #205 (line in Coconut source)
+    "Settings",  #206 (line in Coconut source)
+    "defaultSettings",  #207 (line in Coconut source)
+    "runTCPClient",  #208 (line in Coconut source)
+    "runTCPClientWithSettings"]  #209 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x242c00aa
+# __coconut_hash__ = 0x244f0840
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Functor/Product.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -104,79 +104,82 @@ from prelude.base.classes import empty  #8 (line in Coconut source)
 from prelude.base.classes import alt  #8 (line in Coconut source)
 
 
-class Pair(_coconut.collections.namedtuple("Pair", ('left', 'right')), Monadic[T.Any]):  #11 (line in Coconut source)
+class Pair(_coconut.collections.namedtuple("Pair", ('left', 'right')), Monadic[T.Any]):  #21 (line in Coconut source)
     """
     data Product f g a = Pair (f a) (g a)
     -- the product of two Functors (or Applicatives, Monads, Alternatives,
     --  Foldables, or Traversables) is one too
-    """  #16 (line in Coconut source)
-    __slots__ = ()  #11 (line in Coconut source)
-    _coconut_is_data = True  #11 (line in Coconut source)
-    __match_args__ = ('left', 'right')  #11 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #11 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #11 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #11 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #11 (line in Coconut source)
-    def __eq__(self, other):  #11 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #11 (line in Coconut source)
-    def __hash__(self):  #11 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #11 (line in Coconut source)
-    if not TYPE_CHECKING:  #11 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #11 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #11 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #11 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #11 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #11 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (left, right,) = _coconut.data_field_getters(2)  #11 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #11 (line in Coconut source)
+    """  #26 (line in Coconut source)
+    __slots__ = ()  #21 (line in Coconut source)
+    _coconut_is_data = True  #21 (line in Coconut source)
+    __match_args__ = ('left', 'right')  #21 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #21 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #21 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #21 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
+    def __eq__(self, other):  #21 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
+    def __hash__(self):  #21 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
+    if not TYPE_CHECKING:  #21 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #21 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (left, right,) = _coconut.data_field_getters(2)  #21 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
 
-    def __fmap__(self, func: T.Any) -> Pair:  #17 (line in Coconut source)
-        return Pair(fmap(func, self.left), fmap(func, self.right))  #17 (line in Coconut source)
-
-
-    @staticmethod  #19 (line in Coconut source)
-    def __pure__(x: T.Any) -> Pair:  #20 (line in Coconut source)
-        return Pair(pure(x), pure(x))  #20 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> Pair:  #27 (line in Coconut source)
+        return Pair(  #27 (line in Coconut source)
+            fmap(func, self.left), fmap(func, self.right))  #28 (line in Coconut source)
 
 
-    def __ap__(self, other: Pair) -> Pair:  #22 (line in Coconut source)
-        return Pair(ap(self.left, other.left), ap(self.right, other.right))  #22 (line in Coconut source)
+    @staticmethod  #31 (line in Coconut source)
+    def __pure__(x: T.Any) -> Pair:  #32 (line in Coconut source)
+        return Pair(pure(x), pure(x))  #32 (line in Coconut source)
 
 
-    def __bind__(self, func: T.Any) -> Pair:  #24 (line in Coconut source)
-        return Pair(bind(self.left, lambda x: func(x).left), bind(self.right, lambda x: func(x).right))  #25 (line in Coconut source)
+    def __ap__(self, other: Pair) -> Pair:  #34 (line in Coconut source)
+        return Pair(  #34 (line in Coconut source)
+            ap(self.left, other.left), ap(self.right, other.right))  #35 (line in Coconut source)
 
 
-    @staticmethod  #27 (line in Coconut source)
-    def __empty__() -> Pair:  #28 (line in Coconut source)
-        return Pair(empty, empty)  #28 (line in Coconut source)
+    def __bind__(self, func: T.Any) -> Pair:  #38 (line in Coconut source)
+        return Pair(bind(self.left, lambda x: func(x).left), bind(self.right, lambda x: func(x).right))  #39 (line in Coconut source)
 
 
-    def __alt__(self, other: Pair) -> Pair:  #30 (line in Coconut source)
-        return Pair(alt(self.left, other.left), alt(self.right, other.right))  #30 (line in Coconut source)
+    @staticmethod  #41 (line in Coconut source)
+    def __empty__() -> Pair:  #42 (line in Coconut source)
+        return Pair(empty, empty)  #42 (line in Coconut source)
 
 
-    def __mappend__(self, other: Pair) -> Pair:  #32 (line in Coconut source)
-        return Pair(mappend(self.left, other.left), mappend(self.right, other.right))  #33 (line in Coconut source)
+    def __alt__(self, other: Pair) -> Pair:  #44 (line in Coconut source)
+        return Pair(  #44 (line in Coconut source)
+            alt(self.left, other.left), alt(self.right, other.right))  #45 (line in Coconut source)
 
 
-    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #35 (line in Coconut source)
-        from prelude.base.foldable import toList  #36 (line in Coconut source)
-        return list(toList(self.left)) + list(toList(self.right))  #37 (line in Coconut source)
+    def __mappend__(self, other: Pair) -> Pair:  #48 (line in Coconut source)
+        return Pair(mappend(self.left, other.left), mappend(self.right, other.right))  #49 (line in Coconut source)
 
 
-    @_coconut_tco  #39 (line in Coconut source)
-    def __traverse__(self, func: T.Any) -> T.Any:  #39 (line in Coconut source)
-        from prelude.base.foldable import traverse  #40 (line in Coconut source)
-        return _coconut_tail_call_of(liftA2)(Pair, traverse(func, self.left), traverse(func, self.right))  #41 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #51 (line in Coconut source)
+        from prelude.base.foldable import toList  #52 (line in Coconut source)
+        return list(toList(self.left)) + list(toList(self.right))  #53 (line in Coconut source)
+
+
+    @_coconut_tco  #55 (line in Coconut source)
+    def __traverse__(self, func: T.Any) -> T.Any:  #55 (line in Coconut source)
+        from prelude.base.foldable import traverse  #56 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(Pair, traverse(func, self.left), traverse(func, self.right))  #57 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('left', 'right'))  #41 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('left', 'right'))  #57 (line in Coconut source)
 
-Product = Pair  #44 (line in Coconut source)
+Product = Pair  #60 (line in Coconut source)
 
 
-__all__ = [  #47 (line in Coconut source)
-    "Product",  #48 (line in Coconut source)
-    "Pair"]  #49 (line in Coconut source)
+__all__ = [  #63 (line in Coconut source)
+    "Product",  #64 (line in Coconut source)
+    "Pair"]  #65 (line in Coconut source)

@@ -23,7 +23,9 @@ data \Sequence[A](start: T.Any, step: T.Any -> (A; T.Any)):
     def __fmap__[B](self, func: A -> B) -> Sequence[B] =
         Sequence(self.start, self.step ..> (def ((x, s)) => (func(x), s)))
 
-    def __ap__(self, other: T.Any) -> Sequence[T.Any] = _zipped((f, x) => f(x), self, other)
+    def __ap__(self, other: T.Any) -> Sequence[T.Any] = _zipped(
+        (f, x) => f(x), self, other
+    )
 
     def __add__(self, other: T.Any) -> T.Any = _zipped((+), self, other)
     def __radd__(self, other: T.Any) -> T.Any = _zipped((+), other, self)
@@ -34,7 +36,9 @@ data \Sequence[A](start: T.Any, step: T.Any -> (A; T.Any)):
     def __truediv__(self, other: T.Any) -> Sequence[T.Any] = _zipped((/), self, other)
     def __rtruediv__(self, other: T.Any) -> Sequence[T.Any] = _zipped((/), other, self)
     def __neg__(self) -> Sequence[T.Any] = self.__fmap__((-))
-    def __abs__(self) -> Sequence[T.Any] = self.__fmap__(def (x: T.Any) -> T.Any => abs(x))
+    def __abs__(self) -> Sequence[T.Any] = self.__fmap__(
+        def (x: T.Any) -> T.Any => abs(x)
+    )
 
     def __toList__(self) -> A$[] = unfold(self.step, self.start)
 
@@ -129,7 +133,13 @@ def evalContFractionB(terms: Sequence[(float; float)]) -> float =
         f = _nonzero(b)
 
 
-def _fraction_from(step: T.Any -> T.Any, f: float, c: float, d: float, s: T.Any) -> float:
+def _fraction_from(
+    step: T.Any -> T.Any,
+    f: float,
+    c: float,
+    d: float,
+    s: T.Any,
+) -> float:
     (a, b), rest = step(s)
     new_d = 1 / _nonzero(b + a * d)
     new_c = _nonzero(b + a / c)

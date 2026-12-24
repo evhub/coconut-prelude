@@ -81,8 +81,18 @@ def test_alternatives() -> None:
     ])
     fails([
         (empty, "", err(0, none), ""),
-        (string("foo") <|> string("ba"), "bcd", err(0, etoks("foo") <> etoks("ba") <> utoks("bcd")), "bcd"),
-        (string("foo") <|> string("ba"), "", err(0, etoks("foo") <> etoks("ba") <> ueof), ""),
+        (
+            string("foo") <|> string("ba"),
+            "bcd",
+            err(0, etoks("foo") <> etoks("ba") <> utoks("bcd")),
+            "bcd",
+        ),
+        (
+            string("foo") <|> string("ba"),
+            "",
+            err(0, etoks("foo") <> etoks("ba") <> ueof),
+            "",
+        ),
         (a_or_ba, "bc", err(1, utok("c") <> etok("a")), "c"),
         (a_or_ba, "cb", err(0, utok("c") <> etok("a") <> etok("b")), "cb"),
         (a_or_ba, "", err(0, ueof <> etok("a") <> etok("b")), ""),
@@ -98,7 +108,12 @@ def test_alternatives() -> None:
             err(0, utok("a") <> etok("d") <> etok("b")),
             "aaa",
         ),
-        (try_(char("a") *> char("b")) <|> char("c"), "ad", err(0, utok("a") <> etok("c")), "ad"),
+        (
+            try_(char("a") *> char("b")) <|> char("c"),
+            "ad",
+            err(0, utok("a") <> etok("c")),
+            "ad",
+        ),
         (
             try_(char("a") *> char("b")) <|> try_(char("a") *> char("c")),
             "ad",
@@ -113,7 +128,9 @@ def test_alternatives() -> None:
         ),
     ])
     ps: T.Any = [empty, string(">>>"), empty, pure("foo")]
-    assert prs(asum(ps) <?> "bar", ">>") == prs(reduce((<|>), ps) <?> "bar", ">>") == "foo"
+    assert (
+        prs(asum(ps) <?> "bar", ">>") == prs(reduce((<|>), ps) <?> "bar", ">>") == "foo"
+    )
 
 
 def test_many() -> None:
@@ -126,7 +143,12 @@ def test_many() -> None:
         (\optional(char("a")) <* char("b"), "b", nothing, ""),
     ])
     fails([
-        (many(char("a")) *> many(char("b")) *> eof, "c", err(0, utok("c") <> etok("a") <> etok("b") <> eeof), "c"),
+        (
+            many(char("a")) *> many(char("b")) *> eof,
+            "c",
+            err(0, utok("c") <> etok("a") <> etok("b") <> eeof),
+            "c",
+        ),
         (some(char("d")), "aag", err(0, utok("a") <> etok("d")), "aag"),
         (some(char("d")), "", err(0, ueof <> etok("d")), ""),
         (asParsec(fail("no")), "x", errFancy(0, fancy(ErrorFail("no"))), "x"),
@@ -143,7 +165,12 @@ def test_label_and_hidden() -> None:
         (label("L", asParsec(pure("a"))) <* empty, "", err(0, none), ""),
         (label("L", many(char("a"))) <* empty, "", err(0, elabel("L")), ""),
         (label("L", empty), "", err(0, elabel("L")), ""),
-        (label("L", \optional(char("a")) *> \optional(char("b"))) <* empty, "", err(0, elabel("L")), ""),
+        (
+            label("L", \optional(char("a")) *> \optional(char("b"))) <* empty,
+            "",
+            err(0, elabel("L")),
+            "",
+        ),
         (hidden(char("a")) <* empty, "a", err(1, none), ""),
         (hidden(many(char("a"))) <* empty, "a", err(1, none), ""),
         (hidden(char("a") *> char("b")), "ac", err(1, utok("c") <> etok("b")), "c"),
@@ -173,7 +200,12 @@ def test_try_and_lookahead() -> None:
         (lookAhead(char("a") *> char("b")), "ac", err(1, utok("c") <> etok("b")), "c"),
         (notFollowedBy(char("a")), "a", err(0, utok("a")), "a"),
         (notFollowedBy(many(char("a"))), "", err(0, ueof), ""),
-        (notFollowedBy(char("b") *> many(char("a")) <* char("a")) <* empty, "bb", err(0, none), "bb"),
+        (
+            notFollowedBy(char("b") *> many(char("a")) <* char("a")) <* empty,
+            "bb",
+            err(0, none),
+            "bb",
+        ),
     ])
 
 
@@ -185,18 +217,38 @@ def test_recovery() -> None:
         (withRecovery(const(pure(nothing)), Just <$> char("a")), "abc", Just("a"), "bc"),
         (withRecovery(e => Left(e) <$ string("cx"), ab), "acx", Left(failure_), ""),
         (withRecovery(Left ..> pure, ab), "acx", Left(failure_), "cx"),
-        (withRecovery(e => Left(e) <$ string("ax"), empty), "ax", Left(err(0, none)), ""),
+        (
+            withRecovery(e => Left(e) <$ string("ax"), empty),
+            "ax",
+            Left(err(0, none)),
+            "",
+        ),
         (observing(char("a")), "ab", Right("a"), "b"),
         (observing(char("a") *> char("b")), "acx", Left(failure_), "cx"),
         (observing(empty), "x", Left(err(0, none)), "x"),
     ])
     fails([
-        (withRecovery(e => Left(e) <$ string("cx"), a_bs_b) <* empty, "acx", err(3, none), ""),
+        (
+            withRecovery(e => Left(e) <$ string("cx"), a_bs_b) <* empty,
+            "acx",
+            err(3, none),
+            "",
+        ),
         (withRecovery(e => Left(e) <$ char("c") <* empty, ab), "acx", failure_, "cx"),
         (withRecovery(Left ..> pure, a_bs_b) <* empty, "acx", err(1, etok("b")), "cx"),
         (withRecovery(e => Left(e) <$ empty, ab), "acx", failure_, "cx"),
-        (withRecovery(e => Left(e) <$ char("a") <* char("b") <* empty, empty), "ax", err(0, none), "ax"),
-        (withRecovery(Left ..> pure, many(char("a")) <* empty) <* empty, "bx", err(0, etok("a")), "bx"),
+        (
+            withRecovery(e => Left(e) <$ char("a") <* char("b") <* empty, empty),
+            "ax",
+            err(0, none),
+            "ax",
+        ),
+        (
+            withRecovery(Left ..> pure, many(char("a")) <* empty) <* empty,
+            "bx",
+            err(0, etok("a")),
+            "bx",
+        ),
         (observing(char("a") *> char("b")) *> empty, "acx", err(1, none), "cx"),
         (observing(char("a")) <* empty, "bx", err(0, etok("a")), "bx"),
     ])
@@ -208,7 +260,9 @@ def test_recovery() -> None:
 def test_complex_recovery(a: int, b: int, c: int) -> None:
     group = char ..> count_$(1, 3, ?)
     p: T.Any = withRecovery(e => Left(e) <$ group("b"), Right <$> group("a")).__bind__(
-        x => group("c").__fmap__(y => Right("".join(x.x + y)) if x `isinstance` Right else x)
+        x => group("c").__fmap__(
+            y => Right("".join(x.x + y)) if x `isinstance` Right else x
+        )
     )
     s = "a" * a + "b" * b + "c" * c
     ma = etok("a") if a < 3 else none
@@ -258,7 +312,12 @@ def test_tokens() -> None:
         (chunk("abc"), "ab", err(0, utoks("ab") <> etoks("abc")), "ab"),
         (chunk("abc"), "", err(0, ueof <> etoks("abc")), ""),
         (takeWhileP(Just("thing"), (.=="a")) <* empty, "a", err(1, elabel("thing")), ""),
-        (takeWhile1P(Just("thing"), (.=="a")), "b", err(0, utok("b") <> elabel("thing")), "b"),
+        (
+            takeWhile1P(Just("thing"), (.=="a")),
+            "b",
+            err(0, utok("b") <> elabel("thing")),
+            "b",
+        ),
         (takeP(Just("thing"), 3), "ab", err(2, ueof <> elabel("thing")), "ab"),
         (eol, "x", err(0, utok("x") <> elabel("end of line")), "x"),
         (unexpected(Label("bug")), "x", err(0, ulabel("bug")), "x"),
@@ -299,7 +358,12 @@ def test_combinators() -> None:
     ])
     fails([
         (sepBy1(number, comma), "1,x", err(2, utok("x") <> elabel("integer")), "x"),
-        (endBy(number, comma), "1x", err(1, utok("x") <> elabel("digit") <> etok(",")), "x"),
+        (
+            endBy(number, comma),
+            "1x",
+            err(1, utok("x") <> elabel("digit") <> etok(",")),
+            "x",
+        ),
         (count_(2, 3, x), "xy", err(1, utok("y") <> etok("x")), "y"),
     ])
     # none of these use the stack
@@ -309,24 +373,35 @@ def test_combinators() -> None:
     assert len(prs(manyTill(anySingle, comma), "a" * n + ",")) == n
     assert len(prs(sepEndBy(x, comma), "x," * n)) == n
 
-    def count_down(i: int) -> T.Any = asParsec(pure(0)) if i == 0 else x.__bind__(_ => count_down(i - 1))
+    def count_down(i: int) -> T.Any = (
+        asParsec(pure(0)) if i == 0 else x.__bind__(_ => count_down(i - 1))
+    )
     assert prs(count_down(n), "x" * n) == 0
 
 
 def test_errors_and_state() -> None:
     e0, e1, e2 = (err(i, etok(c)) for i, c in enumerate("abc"))
     to_custom = def (e) => FancyError(errorOffset(e) + 5, frozenset([ErrorCustom(1)]))
-    p = registerParseError(e0) *> region(to_custom, registerParseError(e1)) *> registerParseError(e2) *> pure(1)
+    p = (
+        registerParseError(e0)
+        *> region(to_custom, registerParseError(e1))
+        *> registerParseError(e2)
+        *> pure(1)
+    )
     state, result = runParser_(p, initialState("", "xyz"))
     assert state.stateParseErrors == [e2, to_custom(e1), e0]
     assert toList(result.x.bundleErrors) == [e0, e2, to_custom(e1)]
     failing = registerParseError(e2) *> region(to_custom, parseError(e0))
     assert toList(parse(failing, "", "").x.bundleErrors) == [e2, to_custom(e0)]
     assert prs(registerFailure(Just(Label("x")), []), "") == err(0, ulabel("x"))
-    assert prs(registerFancyFailure([ErrorFail("x")]), "") == errFancy(0, fancy(ErrorFail("x")))
+    assert prs(registerFancyFailure([ErrorFail("x")]), "") == errFancy(
+        0, fancy(ErrorFail("x"))
+    )
     assert err(1, etok("a")) <> err(2, etok("b")) == err(2, etok("b"))
     assert err(1, etok("a")) <> errFancy(1, none) == errFancy(1, none)
-    assert mapParseError((.+1), errFancy(1, fancy(ErrorCustom(1)))) == errFancy(1, fancy(ErrorCustom(2)))
+    assert mapParseError((.+1), errFancy(1, fancy(ErrorCustom(1)))) == errFancy(
+        1, fancy(ErrorCustom(2))
+    )
     assert setErrorOffset(3, e0) == err(3, etok("a"))
     parses([
         (string("ab\n\tc") *> getSourcePos, "ab\n\tcd", SourcePos("", 2, 10), "d"),
@@ -405,7 +480,12 @@ def ii(ordering: T.Any, reference: int, actual: int) -> T.Any =
 def test_lexer() -> None:
     parses([
         (scn *> takeRest, " // x\n /* y \n*/z", "z", ""),
-        (L.skipBlockCommentNested("(*", "*)") *> takeRest, "(* a (* b *) c *)d", "d", ""),
+        (
+            L.skipBlockCommentNested("(*", "*)") *> takeRest,
+            "(* a (* b *) c *)d",
+            "d",
+            "",
+        ),
         (L.symbol_(sc, "SELECT"), "select x", "select", "x"),
         (L.lexeme(scn, L.decimal), "12 // x\ny", 12, "y"),
         (L.binary, "1012", 5, "2"),
@@ -424,14 +504,29 @@ def test_lexer() -> None:
         (L.charLiteral, "\\1114111\\&x", chr(1114111), "\\&x"),
         (L.charLiteral, "\\n", "\n", ""),
         (L.charLiteral, "ab", "a", "b"),
-        (char('"') *> manyTill(L.charLiteral, char('"')), '"a\\"b"', ["a", '"', "b"], ""),
+        (
+            char('"') *> manyTill(L.charLiteral, char('"')),
+            '"a\\"b"',
+            ["a", '"', "b"],
+            "",
+        ),
     ])
     fails([
         (L.decimal, "a", err(0, utok("a") <> elabel("integer")), "a"),
         (L.hexadecimal, "", err(0, ueof <> elabel("hexadecimal integer")), ""),
         (L.scientific, "", err(0, ueof <> elabel("digit")), ""),
-        (L.scientific <* empty, "1.5", err(3, etok("E") <> etok("e") <> elabel("digit")), ""),
-        (L.float, "12", err(2, ueof <> etok(".") <> etok("E") <> etok("e") <> elabel("digit")), ""),
+        (
+            L.scientific <* empty,
+            "1.5",
+            err(3, etok("E") <> etok("e") <> elabel("digit")),
+            "",
+        ),
+        (
+            L.float,
+            "12",
+            err(2, ueof <> etok(".") <> etok("E") <> etok("e") <> elabel("digit")),
+            "",
+        ),
         (L.charLiteral, "\\", err(0, utok("\\") <> elabel("literal character")), "\\"),
         (
             L.signed(hidden(space), L.decimal),
@@ -451,7 +546,12 @@ def test_indentation() -> None:
     flat: T.Any = L.indentBlock(scn, L.IndentMany(nothing, items("a"), b("b")) <$ b("a"))
     fold: T.Any = L.lineFold(scn, inside => sepBy1(char("w"), try_(inside)) <* scn)
     parses([
-        (level_a <* eof, "a\n  b\n    c\n  b\n    c\n    c", ("a", [("b", ["c"]), ("b", ["c", "c"])]), ""),
+        (
+            level_a <* eof,
+            "a\n  b\n    c\n  b\n    c\n    c",
+            ("a", [("b", ["c"]), ("b", ["c", "c"])]),
+            "",
+        ),
         (flat, "a\n b\n ", ("a", ["b"]), ""),
         (flat, "a\n // nothing\n", ("a", []), ""),
         (flat, "a  ", ("a", []), ""),
@@ -468,7 +568,9 @@ def test_indentation() -> None:
         (level_a <* eof, "a\nb", err(2, utok("b") <> eeof), "b"),
         (L.nonIndented(scn, char("a")), " a", errFancy(1, ii(eq, 1, 2)), "a"),
     ])
-    assert shown(L.nonIndented(scn, char("a")), " a").endswith("incorrect indentation (got 2, should be equal to 1)\n")
+    assert shown(L.nonIndented(scn, char("a")), " a").endswith(
+        "incorrect indentation (got 2, should be equal to 1)\n"
+    )
 
 
 def test_bytes_and_other_tokens() -> None:
@@ -477,7 +579,12 @@ def test_bytes_and_other_tokens() -> None:
         (B.char_(65), b"a", 97, b""),
         (B.string_(b"AB"), b"aBc", b"aB", b"c"),
         (B.hspace *> B.eol, b" \r\n", b"\r\n", b""),
-        (BL.symbol(B.space, b"x") *> BL.signed(B.space, BL.float), b"x -1.5e1", -15.0, b""),
+        (
+            BL.symbol(B.space, b"x") *> BL.signed(B.space, BL.float),
+            b"x -1.5e1",
+            -15.0,
+            b"",
+        ),
         (BL.hexadecimal, b"ff", 255, b""),
         (BL.scientific, b"12.5E+1", sci("12.5e1"), b""),
         (Bin.word16be, b"\x01\x02\x03", 258, b"\x03"),
@@ -485,13 +592,18 @@ def test_bytes_and_other_tokens() -> None:
         (Bin.int8, b"\xff", -1, b""),
         (count(2, Bin.int32le), b"\1\0\0\0\xfe\xff\xff\xff", [1, -2], b""),
     ])
-    assert shown(B.char(10), b"abc") == "1:1:\n  |\n1 | abc\n  | ^\nunexpected 'a'\nexpecting newline\n"
+    assert (
+        shown(B.char(10), b"abc")
+        == "1:1:\n  |\n1 | abc\n  | ^\nunexpected 'a'\nexpecting newline\n"
+    )
     assert prs(Bin.word32be, b"\1") == err(1, ueof <> elabel("big-endian 32 bit word"))
 
     words = [Word("let", 1), Word("x", 5), Word("=", 7)]
     name = satisfy(=> _.text.isalpha())
     parses([(single(words[0]) *> name, words, words[1], words[2:])])
-    assert shown(many(name) *> eof, words) == "3:7:\nunexpected =\nexpecting end of input\n"
+    assert (
+        shown(many(name) *> eof, words) == "3:7:\nunexpected =\nexpecting end of input\n"
+    )
     assert shown(many(name) *> name, words[:2]) == "3:5:\nunexpected end of input\n"
     assert prs(sum <$> many(single(1)), [1, 1, 1, 2]) == 3
     assert shown(single(1), [2]) == "1:1:\nunexpected 2\nexpecting 1\n"

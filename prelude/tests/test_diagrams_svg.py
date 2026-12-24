@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6e48f8e9
+# __coconut_hash__ = 0x9e3e423c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_diagrams_svg.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -140,174 +140,208 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(found)  #33 (line in Coconut so
 
 def test_document() -> None:  #38 (line in Coconut source)
     svg = drawn(square(2))  #39 (line in Coconut source)
-    assert svg.startswith('<svg width="100" height="100"') and 'viewBox="0 0 100 100"' in svg  #40 (line in Coconut source)
-    assert inside_svg((lwO)(1, square(2))) == (  #41 (line in Coconut source)
-        '<path d="M 100,100 v -100 h -100 v 100 Z" fill="none" stroke-width="1"/>')  #42 (line in Coconut source)
-    assert 'width="50" height="25"' in drawn(rect(4, 2), mkWidth(50)) and "<path" not in drawn(strutX(1))  #44 (line in Coconut source)
+    assert (  #40 (line in Coconut source)
+        svg.startswith('<svg width="100" height="100"')  #41 (line in Coconut source)
+        and 'viewBox="0 0 100 100"' in svg)  #42 (line in Coconut source)
+    assert inside_svg((lwO)(1, square(2))) == (  #44 (line in Coconut source)
+        '<path d="M 100,100 v -100 h -100 v 100 Z" fill="none" stroke-width="1"/>')  #45 (line in Coconut source)
+    assert (  #47 (line in Coconut source)
+        'width="50" height="25"' in drawn(rect(4, 2), mkWidth(50))  #48 (line in Coconut source)
+        and "<path" not in drawn(strutX(1)))  #49 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_document)  #38 (line in Coconut source)
 
 
-def test_styles() -> None:  #47 (line in Coconut source)
-    assert 'fill="rgb(255,0,0)"' in drawn((fc)(red, circle(1))) and 'stroke="rgb(0,0,255)"' in drawn(  #48 (line in Coconut source)
-        (lc)(blue, circle(1)))  #49 (line in Coconut source)
+def test_styles() -> None:  #53 (line in Coconut source)
+    assert 'fill="rgb(255,0,0)"' in drawn((fc)(red, circle(1))) and 'stroke="rgb(0,0,255)"' in drawn(  #54 (line in Coconut source)
+        (lc)(blue, circle(1)))  #55 (line in Coconut source)
 # what's inside has its own colour
-    assert 'fill="rgb(255,0,0)"' in drawn((fc)(blue, (fc)(red, circle(1)))) and "0,0,255" not in drawn(  #52 (line in Coconut source)
-        (fc)(blue, (fc)(red, circle(1))))  #53 (line in Coconut source)
-    assert 'stroke="none"' in drawn((lw)(none, circle(1)))  #55 (line in Coconut source)
-    assert 'opacity="0.5"' in drawn((opacity)(0.5, circle(1))) and 'fill-opacity="0.5"' in drawn(  #56 (line in Coconut source)
-        (fcA)((withOpacity)(red, 0.5), circle(1)))  #57 (line in Coconut source)
-    assert 'stroke-dasharray="2,1"' in drawn((dashingO)([2, 1], 0, circle(1)))  #59 (line in Coconut source)
-    assert (  #60 (line in Coconut source)
-        'stroke-linecap="round"' in drawn((lineCap)(LineCapRound(), circle(1)))  #61 (line in Coconut source)
-        and 'stroke-linejoin="bevel"' in drawn((lineJoin)(LineJoinBevel(), square(1))))  #62 (line in Coconut source)
-    assert 'fill-rule="evenodd"' in drawn((fillRule)(EvenOdd(), (fc)(red, square(1))))  #64 (line in Coconut source)
+    assert 'fill="rgb(255,0,0)"' in drawn((fc)(blue, (fc)(red, circle(1)))) and "0,0,255" not in drawn(  #58 (line in Coconut source)
+        (fc)(blue, (fc)(red, circle(1))))  #59 (line in Coconut source)
+    assert 'stroke="none"' in drawn((lw)(none, circle(1)))  #61 (line in Coconut source)
+    assert 'opacity="0.5"' in drawn((opacity)(0.5, circle(1))) and 'fill-opacity="0.5"' in drawn(  #62 (line in Coconut source)
+        (fcA)((withOpacity)(red, 0.5), circle(1)))  #63 (line in Coconut source)
+    assert 'stroke-dasharray="2,1"' in drawn((dashingO)([2, 1], 0, circle(1)))  #65 (line in Coconut source)
+    assert (  #66 (line in Coconut source)
+        'stroke-linecap="round"' in drawn((lineCap)(LineCapRound(), circle(1)))  #67 (line in Coconut source)
+        and 'stroke-linejoin="bevel"' in drawn((lineJoin)(LineJoinBevel(), square(1))))  #68 (line in Coconut source)
+    assert 'fill-rule="evenodd"' in drawn((fillRule)(EvenOdd(), (fc)(red, square(1))))  #70 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_styles)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_styles)  #53 (line in Coconut source)
 
 
-def test_line_widths() -> None:  #67 (line in Coconut source)
+def test_line_widths() -> None:  #73 (line in Coconut source)
 # local widths grow with the picture, and the others don't
-    local_ = [found('stroke-width="([^"]*)"', drawn((lwL)(0.1, circle(1)), mkWidth(w))) for w in (100, 200)]  #69 (line in Coconut source)
-    output_ = [found('stroke-width="([^"]*)"', drawn((lwO)(3, circle(1)), mkWidth(w))) for w in (100, 200)]  #70 (line in Coconut source)
-    assert local_ == ["5", "10"] and output_ == ["3", "3"]  #71 (line in Coconut source)
+    local_ = [  #75 (line in Coconut source)
+        found('stroke-width="([^"]*)"', drawn((lwL)(0.1, circle(1)), mkWidth(w)))  #76 (line in Coconut source)
+        for w in (100, 200)]  #77 (line in Coconut source)
+    output_ = [  #79 (line in Coconut source)
+        found('stroke-width="([^"]*)"', drawn((lwO)(3, circle(1)), mkWidth(w)))  #80 (line in Coconut source)
+        for w in (100, 200)]  #81 (line in Coconut source)
+    assert local_ == ["5", "10"] and output_ == ["3", "3"]  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_line_widths)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_line_widths)  #73 (line in Coconut source)
 
 
-def test_gradients() -> None:  #74 (line in Coconut source)
-    stops = mkStops([(red, 0, 1), (yellow, 1, 0.5)])  #75 (line in Coconut source)
-    linear = drawn((fillTexture)(mkLinearGradient(stops, p2(-0.5, 0), p2(0.5, 0), GradPad()), square(1)))  #76 (line in Coconut source)
-    assert "<linearGradient" in linear and linear.count("<stop") == 2 and 'stop-opacity="0.5"' in linear  #77 (line in Coconut source)
-    name = found('<linearGradient[^>]* id="([^"]*)"', linear)  #78 (line in Coconut source)
-    assert f'fill="url(#{name})"' in linear, _coconut_assert_msg('f\'fill="url(#{name})"\' in linear', 'linear', linear)  #79 (line in Coconut source)
-    radial = drawn((fillTexture)(mkRadialGradient(stops, origin, 0, origin, 1, GradReflect()), circle(1)))  #80 (line in Coconut source)
-    assert "<radialGradient" in radial and 'spreadMethod="reflect"' in radial  #81 (line in Coconut source)
+def test_gradients() -> None:  #86 (line in Coconut source)
+    stops = mkStops([(red, 0, 1), (yellow, 1, 0.5)])  #87 (line in Coconut source)
+    linear = drawn(  #88 (line in Coconut source)
+        (fillTexture)(mkLinearGradient(stops, p2(-0.5, 0), p2(0.5, 0), GradPad()),  #90 (line in Coconut source)
+        square(1)))  #89 (line in Coconut source)
+    assert (  #92 (line in Coconut source)
+        "<linearGradient" in linear  #93 (line in Coconut source)
+        and linear.count("<stop") == 2  #94 (line in Coconut source)
+        and 'stop-opacity="0.5"' in linear)  #95 (line in Coconut source)
+    name = found('<linearGradient[^>]* id="([^"]*)"', linear)  #97 (line in Coconut source)
+    assert f'fill="url(#{name})"' in linear, _coconut_assert_msg('f\'fill="url(#{name})"\' in linear', 'linear', linear)  #98 (line in Coconut source)
+    radial = drawn(  #99 (line in Coconut source)
+        (fillTexture)(mkRadialGradient(stops, origin, 0, origin, 1, GradReflect()),  #101 (line in Coconut source)
+        circle(1)))  #100 (line in Coconut source)
+    assert "<radialGradient" in radial and 'spreadMethod="reflect"' in radial  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_gradients)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_gradients)  #86 (line in Coconut source)
 
 
-def test_clipping_and_text() -> None:  #84 (line in Coconut source)
-    clip = drawn((clipBy)(circle(1), square(2)))  #85 (line in Coconut source)
-    assert "<clipPath" in clip and "clip-path=" in clip  #86 (line in Coconut source)
-    words = drawn((_coconut_op_U3c_U3e)(square(2), ((fontSizeO)(12, (font)("Serif", (italic)((bold)(text("a < b"))))))))  #87 (line in Coconut source)
-    assert "a &lt; b</text>" in words and 'font-weight="bold"' in words and 'font-style="italic"' in words  #88 (line in Coconut source)
-    assert 'font-family="Serif"' in words and 'font-size="12' in words  #89 (line in Coconut source)
+def test_clipping_and_text() -> None:  #106 (line in Coconut source)
+    clip = drawn((clipBy)(circle(1), square(2)))  #107 (line in Coconut source)
+    assert "<clipPath" in clip and "clip-path=" in clip  #108 (line in Coconut source)
+    words = drawn((_coconut_op_U3c_U3e)(  #109 (line in Coconut source)
+        square(2),  #110 (line in Coconut source)
+        ((fontSizeO)(12, (font)("Serif", (italic)((bold)(text("a < b"))))))))  #111 (line in Coconut source)
+    assert (  #113 (line in Coconut source)
+        "a &lt; b</text>" in words  #114 (line in Coconut source)
+        and 'font-weight="bold"' in words  #115 (line in Coconut source)
+        and 'font-style="italic"' in words)  #116 (line in Coconut source)
+    assert 'font-family="Serif"' in words and 'font-size="12' in words  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_clipping_and_text)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_clipping_and_text)  #106 (line in Coconut source)
 
 
-def test_annotations() -> None:  #92 (line in Coconut source)
-    d = drawn(  #93 (line in Coconut source)
-        (href)("https://example.com/",  #98 (line in Coconut source)
-        (svgTitle)("A circle",  #97 (line in Coconut source)
-        (svgClass)("round",  #96 (line in Coconut source)
-        (svgId)("it",  #95 (line in Coconut source)
-        circle(1))))))  #94 (line in Coconut source)
-    assert (  #100 (line in Coconut source)
-        'id="it"' in d  #101 (line in Coconut source)
-        and 'class="round"' in d  #102 (line in Coconut source)
-        and "A circle</title>" in d  #103 (line in Coconut source)
-        and 'xlink:href="https://example.com/"' in d)  #104 (line in Coconut source)
+def test_annotations() -> None:  #121 (line in Coconut source)
+    d = drawn(  #122 (line in Coconut source)
+        (href)("https://example.com/",  #127 (line in Coconut source)
+        (svgTitle)("A circle",  #126 (line in Coconut source)
+        (svgClass)("round",  #125 (line in Coconut source)
+        (svgId)("it",  #124 (line in Coconut source)
+        circle(1))))))  #123 (line in Coconut source)
+    assert (  #129 (line in Coconut source)
+        'id="it"' in d  #130 (line in Coconut source)
+        and 'class="round"' in d  #131 (line in Coconut source)
+        and "A circle</title>" in d  #132 (line in Coconut source)
+        and 'xlink:href="https://example.com/"' in d)  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_annotations)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_annotations)  #121 (line in Coconut source)
 
 
-def test_images() -> None:  #108 (line in Coconut source)
-    picture = raster(lambda x, y: red if x == y else blue, 4, 3)  #109 (line in Coconut source)
-    assert (picture.width, picture.height) == (4, 3) and (width(image(picture)), height(image(picture))) == (4, 3)  #110 (line in Coconut source)
-    svg = drawn(image(picture))  #111 (line in Coconut source)
-    assert "<image" in svg and "data:image/png;base64," in svg  #112 (line in Coconut source)
-    contents = T.cast(T.Any, picture.image).contents  #113 (line in Coconut source)
-    loaded = fromRight(picture, loadImageEmbBS(contents))  #114 (line in Coconut source)
-    assert (loaded.width, loaded.height) == (4, 3)  #115 (line in Coconut source)
-    assert (isinstance)(loadImageEmbBS(b"nonsense"), Left)  #116 (line in Coconut source)
-    assert 'xlink:href="cat.jpg"' in drawn(image(uncheckedImageRef("cat.jpg", 10, 10)))  #117 (line in Coconut source)
+def test_images() -> None:  #137 (line in Coconut source)
+    picture = raster(lambda x, y: red if x == y else blue, 4, 3)  #138 (line in Coconut source)
+    assert (  #139 (line in Coconut source)
+        (picture.width, picture.height) == (4, 3)  #140 (line in Coconut source)
+        and (width(image(picture)), height(image(picture))) == (4, 3))  #141 (line in Coconut source)
+    svg = drawn(image(picture))  #143 (line in Coconut source)
+    assert "<image" in svg and "data:image/png;base64," in svg  #144 (line in Coconut source)
+    contents = T.cast(T.Any, picture.image).contents  #145 (line in Coconut source)
+    loaded = fromRight(picture, loadImageEmbBS(contents))  #146 (line in Coconut source)
+    assert (loaded.width, loaded.height) == (4, 3)  #147 (line in Coconut source)
+    assert (isinstance)(loadImageEmbBS(b"nonsense"), Left)  #148 (line in Coconut source)
+    assert 'xlink:href="cat.jpg"' in drawn(image(uncheckedImageRef("cat.jpg", 10, 10)))  #149 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_images)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_images)  #137 (line in Coconut source)
 
 
-def test_files(tmp_path: T.Any) -> None:  #120 (line in Coconut source)
-    path = tmp_path / "d.svg"  #121 (line in Coconut source)
-    unsafePerformIO(renderSVG(str(path), mkWidth(50), circle(1)))  #122 (line in Coconut source)
-    contents = path.read_text()  #123 (line in Coconut source)
-    assert contents.startswith("<?xml") and contents.endswith("</svg>")  #124 (line in Coconut source)
-    unsafePerformIO(renderPretty(str(path), mkWidth(50), (_coconut_op_U7c_U7c_U7c)(circle(1), circle(2))))  #125 (line in Coconut source)
-    assert len(path.read_text().splitlines()) > len(contents.splitlines())  #126 (line in Coconut source)
+def test_files(tmp_path: T.Any) -> None:  #152 (line in Coconut source)
+    path = tmp_path / "d.svg"  #153 (line in Coconut source)
+    unsafePerformIO(renderSVG(str(path), mkWidth(50), circle(1)))  #154 (line in Coconut source)
+    contents = path.read_text()  #155 (line in Coconut source)
+    assert contents.startswith("<?xml") and contents.endswith("</svg>")  #156 (line in Coconut source)
+    unsafePerformIO(renderPretty(str(path), mkWidth(50), (_coconut_op_U7c_U7c_U7c)(circle(1), circle(2))))  #157 (line in Coconut source)
+    assert len(path.read_text().splitlines()) > len(contents.splitlines())  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_files)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_files)  #152 (line in Coconut source)
 
 
-def test_colours_from_text() -> None:  #129 (line in Coconut source)
-    assert [fmap(colorToSRGBA, readHexColor(s)) for s in ("#f00", "0xff0000ff", "ff0000")] == [Just((1, 0, 0, 1)),] * 3  #130 (line in Coconut source)
-    assert fmap(((lambda _coconut_obj: _coconut_obj.alpha) if TYPE_CHECKING else _coconut.operator.attrgetter("alpha")), readHexColor("#0000")) == Just(0) and readHexColor("#12") == nothing == readHexColor("#12345")  #131 (line in Coconut source)
-    assert readHexColor("red") == nothing  #132 (line in Coconut source)
+def test_colours_from_text() -> None:  #161 (line in Coconut source)
+    assert (  #162 (line in Coconut source)
+        [fmap(colorToSRGBA, readHexColor(s)) for s in ("#f00", "0xff0000ff", "ff0000")]  #163 (line in Coconut source)
+        == [Just((1, 0, 0, 1)),] * 3)  #164 (line in Coconut source)
+    assert (  #166 (line in Coconut source)
+        fmap(((lambda _coconut_obj: _coconut_obj.alpha) if TYPE_CHECKING else _coconut.operator.attrgetter("alpha")), readHexColor("#0000")) == Just(0)  #167 (line in Coconut source)
+        and readHexColor("#12") == nothing == readHexColor("#12345"))  #168 (line in Coconut source)
+    assert readHexColor("red") == nothing  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_colours_from_text)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_colours_from_text)  #161 (line in Coconut source)
 
 
-@_coconut_tco  #135 (line in Coconut source)
-def squares(n: int, colour: Colour=red, label: str="") -> QDiagram:  #135 (line in Coconut source)
-    return _coconut_tail_call_of((fc))(colour, hcat([square(1),] * n))  #135 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
+def squares(  #173 (line in Coconut source)
+    n: int,  #174 (line in Coconut source)
+    colour: Colour=red,  #175 (line in Coconut source)
+    label: str=""  #176 (line in Coconut source)
+    ) -> QDiagram:  #177 (line in Coconut source)
+    return _coconut_tail_call_of((fc))(colour, hcat([square(1),] * n))  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(squares)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(squares)  #173 (line in Coconut source)
 
 
-@_coconut_tco  #138 (line in Coconut source)
-def turning(side: float) -> Animation:  #138 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(lambda t: (rotateBy)(t, square(side)), ui)  #138 (line in Coconut source)
+@_coconut_tco  #180 (line in Coconut source)
+def turning(side: float) -> Animation:  #180 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(lambda t: (rotateBy)(t, square(side)), ui)  #180 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(turning)  #138 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(turning)  #180 (line in Coconut source)
 
 
-@pytest.fixture  #141 (line in Coconut source)
-def program(monkeypatch: T.Any, capsys: T.Any, tmp_path: T.Any) -> _coconut.typing.Callable[[T.Any, str], str]:  #142 (line in Coconut source)
-    """Runs a program with arguments, in a directory of its own."""  #143 (line in Coconut source)
+@pytest.fixture  #183 (line in Coconut source)
+def program(monkeypatch: T.Any, capsys: T.Any, tmp_path: T.Any) -> _coconut.typing.Callable[[T.Any, str], str]:  #184 (line in Coconut source)
+    """Runs a program with arguments, in a directory of its own."""  #185 (line in Coconut source)
 
-    def run(d: T.Any, args: str) -> str:  #145 (line in Coconut source)
-        monkeypatch.chdir(tmp_path)  #146 (line in Coconut source)
-        monkeypatch.setattr(sys, "argv", ["draw", *args.split()])  #147 (line in Coconut source)
-        unsafePerformIO(mainWith(d))  #148 (line in Coconut source)
-        return capsys.readouterr().out  #149 (line in Coconut source)
+    def run(d: T.Any, args: str) -> str:  #187 (line in Coconut source)
+        monkeypatch.chdir(tmp_path)  #188 (line in Coconut source)
+        monkeypatch.setattr(sys, "argv", ["draw", *args.split()])  #189 (line in Coconut source)
+        unsafePerformIO(mainWith(d))  #190 (line in Coconut source)
+        return capsys.readouterr().out  #191 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"T": lambda: T, "str": lambda: str})  #145 (line in Coconut source)
-
-
-    return run  #151 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"T": lambda: T, "str": lambda: str})  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(program)  #141 (line in Coconut source)
+    return run  #193 (line in Coconut source)
 
 
-def test_programs(program: T.Any) -> None:  #154 (line in Coconut source)
-    assert program(circle(1), "") == "No output file given.\n" and "png" in program(circle(1), "-o c.png")  #155 (line in Coconut source)
-    program(circle(1), "-o c.svg -w 30 -h 40")  #156 (line in Coconut source)
-    assert '<svg width="30" height="40"' in open("c.svg").read()  #157 (line in Coconut source)
-    program(squares, "-o s.svg 2 blue")  #158 (line in Coconut source)
-    assert open("s.svg").read().count("rgb(0,0,255)") == 2  #159 (line in Coconut source)
-    program(turning, "-o t.svg -f 10 2.5")  #160 (line in Coconut source)
-    assert sorted((name for name in os.listdir() if name[0] == "t")) == [f"t{i:02}.svg" for i in range(1, 12)]  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(program)  #183 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_programs)  #154 (line in Coconut source)
+def test_programs(program: T.Any) -> None:  #196 (line in Coconut source)
+    assert program(circle(1), "") == "No output file given.\n" and "png" in program(  #197 (line in Coconut source)
+        circle(1), "-o c.png")  #198 (line in Coconut source)
+    program(circle(1), "-o c.svg -w 30 -h 40")  #200 (line in Coconut source)
+    assert '<svg width="30" height="40"' in open("c.svg").read()  #201 (line in Coconut source)
+    program(squares, "-o s.svg 2 blue")  #202 (line in Coconut source)
+    assert open("s.svg").read().count("rgb(0,0,255)") == 2  #203 (line in Coconut source)
+    program(turning, "-o t.svg -f 10 2.5")  #204 (line in Coconut source)
+    assert sorted((name for name in os.listdir() if name[0] == "t")) == [  #205 (line in Coconut source)
+        f"t{i:02}.svg" for i in range(1, 12)]  #206 (line in Coconut source)
 
 
-def test_several_diagrams(program: T.Any) -> None:  #164 (line in Coconut source)
-    ds = {"one": circle(1), "two": square(1)}  #165 (line in Coconut source)
-    assert program(ds, "--list") == "Available diagrams:\n  one two\n"  #166 (line in Coconut source)
-    assert program(ds, "").startswith("No diagram selected.") and program(ds, "-S three") == "Unknown diagram: three\n"  #167 (line in Coconut source)
-    program(list(ds.items()), "-S two -o two.svg")  #168 (line in Coconut source)
-    assert "Z" in open("two.svg").read()  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_programs)  #196 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_several_diagrams)  #164 (line in Coconut source)
+
+def test_several_diagrams(program: T.Any) -> None:  #210 (line in Coconut source)
+    ds = {"one": circle(1), "two": square(1)}  #211 (line in Coconut source)
+    assert program(ds, "--list") == "Available diagrams:\n  one two\n"  #212 (line in Coconut source)
+    assert (  #213 (line in Coconut source)
+        program(ds, "").startswith("No diagram selected.")  #214 (line in Coconut source)
+        and program(ds, "-S three") == "Unknown diagram: three\n")  #215 (line in Coconut source)
+    program(list(ds.items()), "-S two -o two.svg")  #217 (line in Coconut source)
+    assert "Z" in open("two.svg").read()  #218 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_several_diagrams)  #210 (line in Coconut source)

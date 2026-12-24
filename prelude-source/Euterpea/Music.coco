@@ -457,9 +457,13 @@ union Music[A]:
     data Modify(control: Control, music: Music[A])
     data Forever(music: Music[A])
     with:
-        def __add__[B](self, other: Music[B]) -> Music[A | B] = T.cast(T.Any, Seq)(self, other)
+        def __add__[B](self, other: Music[B]) -> Music[A | B] = T.cast(T.Any, Seq)(
+            self, other
+        )
 
-        def __or__[B](self, other: Music[B]) -> Music[A | B] = T.cast(T.Any, Par)(self, other)
+        def __or__[B](self, other: Music[B]) -> Music[A | B] = T.cast(T.Any, Par)(
+            self, other
+        )
 
         def __and__[B](self, other: Music[B]) -> Music[A | B]:
             shorter = min(dur(self), dur(other))
@@ -471,7 +475,9 @@ union Music[A]:
 
         def __eq__(self, other: T.Any) -> bool =
             other `isinstance` (Prim, Seq, Par, Modify, Forever) and all(
-                _itertools.starmap((==), _itertools.zip_longest(_parts(self), _parts(other)))
+                _itertools.starmap(
+                    (==), _itertools.zip_longest(_parts(self), _parts(other))
+                )
             )
 
         def __ne__(self, other: T.Any) -> bool = not self == other
@@ -483,7 +489,9 @@ union Music[A]:
                 p => ("Prim " + showsPrec(11, p)(""), 10),
                 _shown_infix$(" :+: "),
                 _shown_infix$(" :=: "),
-                (control, m) => ("Modify " + showsPrec(11, control)(" ") + _in_parens(10, m), 10),
+                (control, m) => (
+                    "Modify " + showsPrec(11, control)(" ") + _in_parens(10, m), 10
+                ),
                 m => ("forever " + _in_parens(10, m), 10),
                 self,
             )
@@ -563,7 +571,11 @@ def _no_end(_: T.Any) -> T.Any:
 
 
 def mFold[A, B](
-    prim: Primitive[A] -> B, seq: (B, B) -> B, par: (B, B) -> B, modified: (Control, B) -> B, music: Music[A],
+    prim: Primitive[A] -> B,
+    seq: (B, B) -> B,
+    par: (B, B) -> B,
+    modified: (Control, B) -> B,
+    music: Music[A],
 ) -> B =
     """
     mFold :: (Primitive a -> b) -> (b -> b -> b) -> (b -> b -> b) -> (Control -> b -> b) -> Music a -> b
@@ -908,7 +920,9 @@ def lineToList[A](music: Music[A]) -> Music[A][]:
     return pieces
 
 
-def _sum_of(control: Control, d: T.Any) -> T.Any = d / Rational(control.ratio) if control `isinstance` OfTempo else d
+def _sum_of(control: Control, d: T.Any) -> T.Any = (
+    d / Rational(control.ratio) if control `isinstance` OfTempo else d
+)
 
 
 def dur(music: Music[T.Any]) -> Rational =
@@ -1003,7 +1017,9 @@ def invertRetro(music: Music[Pitch]) -> Music[Pitch] =
 def _cut_pieces[A](d: Dur, pieces: Music[A][]) -> Music[A]:
     """What's within that time of music that's one after another."""
     starts = [*scan((+), map(dur, pieces), 0)]
-    return line1([cut(d - start, piece) for start, piece in zip(starts, pieces) if start < d])
+    return line1(
+        [cut(d - start, piece) for start, piece in zip(starts, pieces) if start < d]
+    )
 
 
 case def cut[A]:
@@ -1054,11 +1070,17 @@ case def remove[A]:
         return remove(left, m) + Forever(m) if left else Forever(m)
 
 
-def _is_nothing(music: Music[T.Any]) -> bool = music `isinstance` Prim and music.primitive.dur == 0
+def _is_nothing(music: Music[T.Any]) -> bool = (
+    music `isinstance` Prim and music.primitive.dur == 0
+)
 
 
-def _without_nothing[A](join: (Music[A], Music[A]) -> Music[A]) -> (Music[A], Music[A]) -> Music[A] =
-    (one, other) => other if _is_nothing(one) else one if _is_nothing(other) else join(one, other)
+def _without_nothing[A](
+    join: (Music[A], Music[A]) -> Music[A],
+) -> (Music[A], Music[A]) -> Music[A] =
+    (one, other) => other if _is_nothing(one) else one if _is_nothing(other) else join(
+        one, other
+    )
 
 
 def removeZeros[A](music: Music[A]) -> Music[A] =

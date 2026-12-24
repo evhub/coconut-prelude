@@ -3,7 +3,14 @@
 import typing as T
 
 from prelude.Text.HTML.TagSoup.Entity import escapeXML
-from prelude.Text.HTML.TagSoup.Type import Attribute, Tag, TagClose, TagComment, TagOpen, TagText
+from prelude.Text.HTML.TagSoup.Type import (
+    Attribute,
+    Tag,
+    TagClose,
+    TagComment,
+    TagOpen,
+    TagText,
+)
 from prelude.Text.StringLike import castString, toString
 
 
@@ -74,8 +81,12 @@ case def _render:
             return (state, _opened(options, tag, " ?>"))
         raw = name if state.raw is None and options.optRawTag(name) else state.raw
         return (_Rendering(None, raw), _opened(options, tag, ">"))
-    case(_, state, TagClose(name)) = (_Rendering() if name == state.raw else state, f"</{name}>")
-    case(options, state, TagText(text)) = (state, text if state.raw is not None else options.optEscape(text))
+    case(_, state, TagClose(name)) = (
+        _Rendering() if name == state.raw else state, f"</{name}>"
+    )
+    case(options, state, TagText(text)) = (
+        state, text if state.raw is not None else options.optEscape(text)
+    )
     case(_, state, TagComment(text)) = (state, f"<!--{text.replace('-->', '-- >')}-->")
     case(_, state, _) = (state, "")
 
@@ -87,7 +98,9 @@ def renderTagsOptions[S: (str, bytes)](options: RenderOptions, tags: Tag[S]$[]) 
     given = list(tags)
     is_bytes = any(tag[0] `isinstance` bytes for tag in given)
     strs: T.Any = [tag.__fmap__(toString) for tag in given] if is_bytes else given
-    pieces = scan((at, tag) => _render(options, at[0], tag), [*strs, None], (_Rendering(), ""))
+    pieces = scan(
+        (at, tag) => _render(options, at[0], tag), [*strs, None], (_Rendering(), "")
+    )
     html = "".join(piece for _, piece in pieces)
     return T.cast(T.Any, castString(bytes, html) if is_bytes else html)
 

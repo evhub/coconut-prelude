@@ -9,7 +9,16 @@ import typing as T
 
 from prelude.base.types import Just, Maybe, nothing
 from prelude.Brick.Types.Internal import CursorLocation
-from prelude.Data.CircularList import CList, focus, fromList, rightElements, rotL, rotR, rotateTo, size
+from prelude.Data.CircularList import (
+    CList,
+    focus,
+    fromList,
+    rightElements,
+    rotL,
+    rotR,
+    rotateTo,
+    size,
+)
 from prelude.Data.Maybe import fromMaybe
 
 
@@ -74,13 +83,22 @@ def getName(x: T.Any) -> T.Any =
 
 
 def focusRingCursor[S, N](
-    get_ring: S -> FocusRing[N], state: S, cursors: CursorLocation[N]$[]
+    get_ring: S -> FocusRing[N],
+    state: S,
+    cursors: CursorLocation[N]$[],
 ) -> Maybe[CursorLocation[N]] =
     """
     focusRingCursor :: Eq n => (a -> FocusRing n) -> a -> [CursorLocation n] -> Maybe (CursorLocation n)
     -- for appChooseCursor: the cursor of what has the focus
     """
-    next((Just(c) for c in cursors if c.cursorLocationName == focusGetCurrent(get_ring(state))), nothing)
+    next(
+        (
+            Just(c)
+            for c in cursors
+            if c.cursorLocationName == focusGetCurrent(get_ring(state))
+        ),
+        nothing,
+    )
 
 
 __all__ = [

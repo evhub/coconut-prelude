@@ -14,7 +14,11 @@ import typing as T
 from prelude.base.classes import bind, \fmap, pure, seqM
 from prelude.base.io import IO
 from prelude.base.types import Just, Maybe, Unit, maybe, nothing
-from prelude.Control.Concurrent.STM.TMQueue import _nothing_if_closed, _retry_unless_closed, _unless_closed
+from prelude.Control.Concurrent.STM.TMQueue import (
+    _nothing_if_closed,
+    _retry_unless_closed,
+    _unless_closed,
+)
 from prelude.Control.Concurrent.STM.TChan import (
     TChan,
     newTChan,
@@ -51,7 +55,10 @@ def newTBMChanIO(capacity: int) -> IO[TBMChan[T.Any]] =
 
 def _freed(chan: TBMChan, x: Maybe[T.Any]) -> STM[Maybe[T.Any]] =
     """What was read, once its slot counts as free."""
-    maybe(pure(x), _ => modifyTVar(chan.free, (.+1)) `seqM` pure(x), x) `bind` STM.__pure__
+    (
+        maybe(pure(x), _ => modifyTVar(chan.free, (.+1)) `seqM` pure(x), x)
+        `bind` STM.__pure__
+    )
 
 
 def readTBMChan[A](chan: TBMChan[A]) -> STM[Maybe[A]] =
@@ -121,7 +128,9 @@ def unGetTBMChan[A](chan: TBMChan[A], x: A) -> STM[Unit] =
     unGetTBMChan :: TBMChan a -> a -> STM ()
     -- puts an item back at the front, even if that makes it more than full
     """
-    _unless_closed(chan.closed, (), modifyTVar(chan.free, (.-1)) `seqM` unGetTChan(chan.chan, x))
+    _unless_closed(
+        chan.closed, (), modifyTVar(chan.free, (.-1)) `seqM` unGetTChan(chan.chan, x)
+    )
 
 
 def closeTBMChan(chan: TBMChan[T.Any]) -> STM[Unit] =

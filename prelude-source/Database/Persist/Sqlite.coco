@@ -278,7 +278,11 @@ case def _to_sqlite:
 
 
 _from_sqlite = {
-    int: PersistInt64, float: PersistDouble, str: PersistText, bytes: PersistByteString, type(None): _ => PersistNull()
+    int: PersistInt64,
+    float: PersistDouble,
+    str: PersistText,
+    bytes: PersistByteString,
+    type(None): _ => PersistNull(),
 }
 
 
@@ -361,17 +365,34 @@ def _migration(conn: _sqlite3.Connection, definition: EntityDef) -> CautiousMigr
         case _ = _copy_table(conn, definition, new_sql)
 
 
-def _copy_table(conn: _sqlite3.Connection, definition: EntityDef, new_sql: str) -> CautiousMigration =
+def _copy_table(
+    conn: _sqlite3.Connection,
+    definition: EntityDef,
+    new_sql: str,
+) -> CautiousMigration =
     """SQLite can't change most of a table, so this copies it, makes it again, and copies it back."""
-    table, backup = _escape(definition.entityDB), _escape(definition.entityDB + "_backup")
+    table, backup = (
+        _escape(definition.entityDB), _escape(definition.entityDB + "_backup")
+    )
     old = [row[1] for row in conn.execute(f"PRAGMA table_info({table})")]
     new = [field.fieldDB for field in keyAndEntityFields(definition)]
     names = ",".join(_escape(name) for name in new if name in old)
     all_names = ",".join(map(_escape, new))
-    lost = [name for name in old if name not in new and name not in definition.entitySafeToRemove]
+    lost = [
+        name
+        for name in old
+        if name not in new and name not in definition.entitySafeToRemove
+    ]
     [
         (False, "PRAGMA defer_foreign_keys = ON"),
-        (False, _create_table(definition._replace(entityUniques=()), definition.entityDB + "_backup", True)),
+        (
+            False,
+            _create_table(
+                definition._replace(entityUniques=()),
+                definition.entityDB + "_backup",
+                True,
+            ),
+        ),
         (False, f"INSERT INTO {backup}({names}) SELECT {names} FROM {table}"),
         (bool(lost) or _would_cascade(conn, definition.entityDB), f"DROP TABLE {table}"),
         (False, new_sql),
@@ -384,7 +405,9 @@ def _would_cascade(conn: _sqlite3.Connection, table: str) -> bool =
     """Whether dropping a table would change the rows of others that refer to it."""
     conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1 and any(
         reference[2] == table and reference[6] not in ("NO ACTION", "RESTRICT")
-        for (other,) in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        for (other,) in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        ).fetchall()
         for reference in conn.execute(f"PRAGMA foreign_key_list({_escape(other)})")
     )
 
@@ -398,7 +421,10 @@ def _inserted_id(definition: EntityDef) -> str =
 
 
 data SqliteConnectionInfo(
-    sqlConnectionStr: str, walEnabled: bool = True, fkEnabled: bool = True, extraPragmas: T.Tuple[str, ...] = ()
+    sqlConnectionStr: str,
+    walEnabled: bool = True,
+    fkEnabled: bool = True,
+    extraPragmas: T.Tuple[str, ...] = (),
 ):
     """
     data SqliteConnectionInfo
@@ -422,9 +448,13 @@ def wrapConnection(conn: _simple.Connection) -> SqlBackend =
     -- a connection of Database.SQLite.Simple's, which can also go on being used itself
     """
     SqlBackend(
-        connExecute=(sql, values) => _run(conn, sql, values).__fmap__(cursor => max(cursor.rowcount, 0)),
+        connExecute=(sql, values) => _run(conn, sql, values).__fmap__(
+            cursor => max(cursor.rowcount, 0)
+        ),
         connQuery=(sql, values) => _query(conn, sql, values),
-        connMigrateSql=definition => IO(() => _migration(conn.connectionHandle, definition)),
+        connMigrateSql=definition => IO(
+            () => _migration(conn.connectionHandle, definition)
+        ),
         connBegin=level => _begin(conn, level),
         connCommit=_simple.execute_(conn, "COMMIT"),
         connRollback=IO(() => conn.connectionHandle.rollback()).__fmap__(const(())),
@@ -438,17 +468,30 @@ def wrapConnection(conn: _simple.Connection) -> SqlBackend =
     )
 
 
-def _run(conn: _simple.Connection, sql: str, values: PersistValue[]) -> IO[_sqlite3.Cursor] =
+def _run(
+    conn: _simple.Connection,
+    sql: str,
+    values: PersistValue[],
+) -> IO[_sqlite3.Cursor] =
     IO(() => conn.connectionHandle.execute(sql, list(map(_to_sqlite, values))))
 
 
-def _query(conn: _simple.Connection, sql: str, values: PersistValue[]) -> Acquire[T.Iterator[Row]] =
-    mkAcquire(_run(conn, sql, values), cursor => IO(() => cursor.close()).__fmap__(const(()))).__fmap__(map$(_row))
+def _query(
+    conn: _simple.Connection,
+    sql: str,
+    values: PersistValue[],
+) -> Acquire[T.Iterator[Row]] =
+    mkAcquire(
+        _run(conn, sql, values), cursor => IO(() => cursor.close()).__fmap__(const(()))
+    ).__fmap__(map$(_row))
 
 
 def _begin(conn: _simple.Connection, level: Maybe[IsolationLevel]) -> IO[Unit] =
     dirty = level == Just(ReadUncommitted())
-    _simple.execute_(conn, f"PRAGMA read_uncommitted = {int(dirty)}") `seqM` _simple.execute_(conn, "BEGIN")
+    (
+        _simple.execute_(conn, f"PRAGMA read_uncommitted = {int(dirty)}")
+        `seqM` _simple.execute_(conn, "BEGIN")
+    )
 
 
 @do
@@ -479,7 +522,9 @@ def _retrying(io: IO[T.Any], left: int, delay: int) -> IO[T.Any] =
     )
 
 
-def _is_busy(exc: BaseException) -> bool = exc `isinstance` _sqlite3.OperationalError and "is locked" in str(exc)
+def _is_busy(exc: BaseException) -> bool = (
+    exc `isinstance` _sqlite3.OperationalError and "is locked" in str(exc)
+)
 
 
 #: waitForDatabase :: (MonadUnliftIO m, MonadLoggerIO m) => ReaderT backend m ()
@@ -487,7 +532,11 @@ def _is_busy(exc: BaseException) -> bool = exc `isinstance` _sqlite3.Operational
 waitForDatabase: SqlPersistT[Unit] = retryOnBusy(rawExecute("SELECT 42", []))
 
 
-data ForeignKeyViolation(foreignKeyTable: str, foreignKeyColumn: str, foreignKeyRowId: int):
+data ForeignKeyViolation(
+    foreignKeyTable: str,
+    foreignKeyColumn: str,
+    foreignKeyRowId: int,
+):
     """
     data ForeignKeyViolation = ForeignKeyViolation { foreignKeyTable, foreignKeyColumn :: Text, foreignKeyRowId :: Int64 }
     -- a row that refers to one that isn't there
@@ -515,7 +564,10 @@ def withSqliteConn[A](path: str, use: SqlBackend -> IO[A]) -> IO[A] =
     withSqliteConnInfo(mkSqliteConnectionInfo(path), use)
 
 
-def withSqliteConnInfo[A](info: SqliteConnectionInfo, use: SqlBackend -> IO[A]) -> IO[A] =
+def withSqliteConnInfo[A](
+    info: SqliteConnectionInfo,
+    use: SqlBackend -> IO[A],
+) -> IO[A] =
     """
     withSqliteConnInfo :: SqliteConnectionInfo -> (SqlBackend -> m a) -> m a
     """
@@ -531,7 +583,10 @@ def createSqlitePool(path: str, size: int) -> IO[ConnectionPool] =
     createSqlitePoolFromInfo(mkSqliteConnectionInfo(path), size)
 
 
-def createSqlitePoolFromInfo(info: SqliteConnectionInfo, size: int) -> IO[ConnectionPool] =
+def createSqlitePoolFromInfo(
+    info: SqliteConnectionInfo,
+    size: int,
+) -> IO[ConnectionPool] =
     """
     createSqlitePoolFromInfo :: SqliteConnectionInfo -> Int -> m (Pool SqlBackend)
     """
@@ -545,7 +600,11 @@ def withSqlitePool[A](path: str, size: int, use: ConnectionPool -> IO[A]) -> IO[
     withSqlitePoolInfo(mkSqliteConnectionInfo(path), size, use)
 
 
-def withSqlitePoolInfo[A](info: SqliteConnectionInfo, size: int, use: ConnectionPool -> IO[A]) -> IO[A] =
+def withSqlitePoolInfo[A](
+    info: SqliteConnectionInfo,
+    size: int,
+    use: ConnectionPool -> IO[A],
+) -> IO[A] =
     """
     withSqlitePoolInfo :: SqliteConnectionInfo -> Int -> (Pool SqlBackend -> m a) -> m a
     """

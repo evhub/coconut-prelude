@@ -10,7 +10,13 @@ from prelude.base.io import IO
 from prelude.Data.ByteString.Builder import toLazyByteString
 from prelude.Network.HTTP.Types.Status import status404
 from prelude.Network.HTTP.Types.URI import encodePathSegments
-from prelude.Network.Wai import Application, Request, Response, ResponseReceived, responseLBS
+from prelude.Network.Wai import (
+    Application,
+    Request,
+    Response,
+    ResponseReceived,
+    responseLBS,
+)
 
 
 #: type Path = [Text]
@@ -58,14 +64,25 @@ def mapUrls(urls: UrlMap) -> Application =
     _route$(urls)
 
 
-def _route(urls: UrlMap, req: Request, respond: Response -> IO[ResponseReceived]) -> IO[ResponseReceived]:
+def _route(
+    urls: UrlMap,
+    req: Request,
+    respond: Response -> IO[ResponseReceived],
+) -> IO[ResponseReceived]:
     tried = ((_under(prefix, req.pathInfo), app) for prefix, app in urls.mounts)
     found = next(((rest, app) for rest, app in tried if rest is not None), None)
     if found is None:
-        return respond(responseLBS(status404, [("content-type", "text/plain")], b"Not found\n"))
+        return respond(
+            responseLBS(status404, [("content-type", "text/plain")], b"Not found\n")
+        )
     path, app = found
     # (what the application was mounted at isn't its to know about)
-    return app(req._replace(pathInfo=path, rawPathInfo=toLazyByteString(encodePathSegments(path)) or b"/"), respond)
+    return app(
+        req._replace(
+            pathInfo=path, rawPathInfo=toLazyByteString(encodePathSegments(path)) or b"/"
+        ),
+        respond,
+    )
 
 
 __all__ = [

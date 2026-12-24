@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb592637c
+# __coconut_hash__ = 0x9f4f7387
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/examples/canon.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -174,114 +174,119 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #77 (l
 def canon(rounds: int) -> Music[Pitch]:  #80 (line in Coconut source)
     """The round, where every voice starts over until it's time to end."""  #81 (line in Coconut source)
     return _coconut_tail_call_of(tempo)(Rational(5, 4), chord(  #82 (line in Coconut source)
-        (offset(2 * i, instrument(name, transpose(steps, cut(rounds * dur(melody), forever(melody)))))  #83 (line in Coconut source)
-        for i, (name, steps) in enumerate(voices))))  #84 (line in Coconut source)
+        (offset(  #83 (line in Coconut source)
+            2 * i,  #84 (line in Coconut source)
+            instrument(  #85 (line in Coconut source)
+                name, transpose(steps, cut(rounds * dur(melody), forever(melody)))))  #86 (line in Coconut source)
+        for i, (name, steps) in enumerate(voices))))  #89 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(canon)  #80 (line in Coconut source)
 
 
-sine: Table = tableSinesN(4096, [1,])  #88 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #88 (line in Coconut source)
+sine: Table = tableSinesN(4096, [1,])  #93 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #93 (line in Coconut source)
 
 
-def player(strengths: _coconut.typing.Sequence[float], attack: float) -> _coconut.typing.Callable[[Dur, AbsPitch, Volume, _coconut.typing.Sequence[float]], Mono]:  #91 (line in Coconut source)
-    """An instrument, from how loud each of its partials is, and how many seconds its notes take to start."""  #92 (line in Coconut source)
-    table = tableSinesN(4096, strengths)  #93 (line in Coconut source)
+def player(  #96 (line in Coconut source)
+    strengths: _coconut.typing.Sequence[float],  #97 (line in Coconut source)
+    attack: float) -> _coconut.typing.Callable[[Dur, AbsPitch, Volume, _coconut.typing.Sequence[float]], Mono]:  #98 (line in Coconut source)
+    """An instrument, from how loud each of its partials is, and how many seconds its notes take to start."""  #100 (line in Coconut source)
+    table = tableSinesN(4096, strengths)  #101 (line in Coconut source)
 
-    def play(duration: Dur, n: AbsPitch, volume: Volume, _: _coconut.typing.Sequence[float]) -> Mono:  #95 (line in Coconut source)
-        seconds = float(duration)  #96 (line in Coconut source)
-        vibrato = andThen(constA(5.5), osc(sine, 0)) * 0.004 + 1  #97 (line in Coconut source)
-        tone = andThen(apToHz(n) * vibrato, oscI(table, 0))  #98 (line in Coconut source)
-        return envASR(attack, seconds, seconds / 2) * tone * (volume / 127 / len(voices))  #99 (line in Coconut source)
+    def play(duration: Dur, n: AbsPitch, volume: Volume, _: _coconut.typing.Sequence[float]) -> Mono:  #103 (line in Coconut source)
+        seconds = float(duration)  #104 (line in Coconut source)
+        vibrato = andThen(constA(5.5), osc(sine, 0)) * 0.004 + 1  #105 (line in Coconut source)
+        tone = andThen(apToHz(n) * vibrato, oscI(table, 0))  #106 (line in Coconut source)
+        return envASR(attack, seconds, seconds / 2) * tone * (volume / 127 / len(voices))  #107 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(play, None, lambda: {"Dur": lambda: Dur, "AbsPitch": lambda: AbsPitch, "Volume": lambda: Volume, "_coconut": lambda: _coconut, "float": lambda: float, "Mono": lambda: Mono})  #95 (line in Coconut source)
-
-
-    return play  #101 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(player)  #91 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(play, None, lambda: {"Dur": lambda: Dur, "AbsPitch": lambda: AbsPitch, "Volume": lambda: Volume, "_coconut": lambda: _coconut, "float": lambda: float, "Mono": lambda: Mono})  #103 (line in Coconut source)
 
 
-players: InstrMap[SigFun[T.Any, T.Any]] = [  #104 (line in Coconut source)
-    (Flute, player([1, 0.2, 0.05], 0.06)),  #105 (line in Coconut source)
-    (Vibraphone, player([1, 0, 0, 0.3], 0.005)),  #106 (line in Coconut source)
-    (TenorSax, player([1, 0.7, 0.5, 0.3, 0.2], 0.03)),  #107 (line in Coconut source)
-    (Marimba, player([1, 0, 0, 0.5, 0, 0, 0, 0, 0.1], 0.003))]  #108 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #104 (line in Coconut source)
+    return play  #109 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #112 (line in Coconut source)
-    @_coconut_tco  #112 (line in Coconut source)
-    def write(path: str, rounds: int) -> IO[Unit]:  #112 (line in Coconut source)
-        """Writes the round as whatever kind of file the path is for."""  #112 (line in Coconut source)
-
-        if path.endswith(".wav"):  #115 (line in Coconut source)
-            duration, sound = renderSF(canon(rounds), players)  #116 (line in Coconut source)
-            return outFileNorm(path, duration, sound)  #117 (line in Coconut source)
-        return writeMidi(path, canon(rounds))  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(player)  #96 (line in Coconut source)
 
 
-else:  #112 (line in Coconut source)
-    @_coconut_tco  #112 (line in Coconut source)
-    @_coconut_match_params('0 path, rounds', {"path": 'str', "rounds": 'int', "return": 'IO[Unit]'})  #113 (line in Coconut source)
-    def write(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #112 (line in Coconut source)
-        """Writes the round as whatever kind of file the path is for."""  #112 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #112 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #112 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #112 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #112 (line in Coconut source)
-        if not _coconut_match_check_0:  #115 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #115 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("path" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("rounds" in _coconut_match_kwargs)):  #115 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("path")  #115 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("rounds")  #115 (line in Coconut source)
-                _coconut_match_set_name_path = _coconut_match_temp_0  #115 (line in Coconut source)
-                _coconut_match_set_name_rounds = _coconut_match_temp_1  #115 (line in Coconut source)
-                if not _coconut_match_kwargs:  #115 (line in Coconut source)
-                    _coconut_match_check_0 = True  #115 (line in Coconut source)
-            if _coconut_match_check_0:  #115 (line in Coconut source)
-                path = _coconut_match_set_name_path  #115 (line in Coconut source)
-                rounds = _coconut_match_set_name_rounds  #115 (line in Coconut source)
-                if path.endswith(".wav"):  #115 (line in Coconut source)
-
-                    duration, sound = renderSF(canon(rounds), players)  #116 (line in Coconut source)
-                    return _coconut_tail_call_of(outFileNorm)(path, duration, sound)  #117 (line in Coconut source)
-                else:  #115 (line in Coconut source)
-                    _coconut_match_check_0 = False  #115 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #118 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #118 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("path" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("rounds" in _coconut_match_kwargs)):  #118 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("path")  #118 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("rounds")  #118 (line in Coconut source)
-                _coconut_match_set_name_path = _coconut_match_temp_2  #118 (line in Coconut source)
-                _coconut_match_set_name_rounds = _coconut_match_temp_3  #118 (line in Coconut source)
-                if not _coconut_match_kwargs:  #118 (line in Coconut source)
-                    _coconut_match_check_0 = True  #118 (line in Coconut source)
-            if _coconut_match_check_0:  #118 (line in Coconut source)
-                path = _coconut_match_set_name_path  #118 (line in Coconut source)
-                rounds = _coconut_match_set_name_rounds  #118 (line in Coconut source)
-
-                return _coconut_tail_call_of(writeMidi)(path, canon(rounds))  #118 (line in Coconut source)
+players: InstrMap[SigFun[T.Any, T.Any]] = [  #112 (line in Coconut source)
+    (Flute, player([1, 0.2, 0.05], 0.06)),  #113 (line in Coconut source)
+    (Vibraphone, player([1, 0, 0, 0.3], 0.005)),  #114 (line in Coconut source)
+    (TenorSax, player([1, 0.7, 0.5, 0.3, 0.2], 0.03)),  #115 (line in Coconut source)
+    (Marimba, player([1, 0, 0, 0.5, 0, 0, 0, 0, 0.1], 0.003))]  #116 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #112 (line in Coconut source)
 
 
+if TYPE_CHECKING:  #120 (line in Coconut source)
+    @_coconut_tco  #120 (line in Coconut source)
+    def write(path: str, rounds: int) -> IO[Unit]:  #120 (line in Coconut source)
+        """Writes the round as whatever kind of file the path is for."""  #120 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #112 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def write:', _coconut_match_args, _coconut_match_kwargs)  #112 (line in Coconut source)
+        if path.endswith(".wav"):  #123 (line in Coconut source)
+            duration, sound = renderSF(canon(rounds), players)  #124 (line in Coconut source)
+            return outFileNorm(path, duration, sound)  #125 (line in Coconut source)
+        return writeMidi(path, canon(rounds))  #126 (line in Coconut source)
+
+
+else:  #120 (line in Coconut source)
+    @_coconut_tco  #120 (line in Coconut source)
+    @_coconut_match_params('0 path, rounds', {"path": 'str', "rounds": 'int', "return": 'IO[Unit]'})  #121 (line in Coconut source)
+    def write(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #120 (line in Coconut source)
+        """Writes the round as whatever kind of file the path is for."""  #120 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #120 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #120 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #120 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #120 (line in Coconut source)
+        if not _coconut_match_check_0:  #123 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #123 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("path" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("rounds" in _coconut_match_kwargs)):  #123 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("path")  #123 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("rounds")  #123 (line in Coconut source)
+                _coconut_match_set_name_path = _coconut_match_temp_0  #123 (line in Coconut source)
+                _coconut_match_set_name_rounds = _coconut_match_temp_1  #123 (line in Coconut source)
+                if not _coconut_match_kwargs:  #123 (line in Coconut source)
+                    _coconut_match_check_0 = True  #123 (line in Coconut source)
+            if _coconut_match_check_0:  #123 (line in Coconut source)
+                path = _coconut_match_set_name_path  #123 (line in Coconut source)
+                rounds = _coconut_match_set_name_rounds  #123 (line in Coconut source)
+                if path.endswith(".wav"):  #123 (line in Coconut source)
+
+                    duration, sound = renderSF(canon(rounds), players)  #124 (line in Coconut source)
+                    return _coconut_tail_call_of(outFileNorm)(path, duration, sound)  #125 (line in Coconut source)
+                else:  #123 (line in Coconut source)
+                    _coconut_match_check_0 = False  #123 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #126 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #126 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("path" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("rounds" in _coconut_match_kwargs)):  #126 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("path")  #126 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("rounds")  #126 (line in Coconut source)
+                _coconut_match_set_name_path = _coconut_match_temp_2  #126 (line in Coconut source)
+                _coconut_match_set_name_rounds = _coconut_match_temp_3  #126 (line in Coconut source)
+                if not _coconut_match_kwargs:  #126 (line in Coconut source)
+                    _coconut_match_check_0 = True  #126 (line in Coconut source)
+            if _coconut_match_check_0:  #126 (line in Coconut source)
+                path = _coconut_match_set_name_path  #126 (line in Coconut source)
+                rounds = _coconut_match_set_name_rounds  #126 (line in Coconut source)
+
+                return _coconut_tail_call_of(writeMidi)(path, canon(rounds))  #126 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #120 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def write:', _coconut_match_args, _coconut_match_kwargs)  #120 (line in Coconut source)
 
-if __name__ == "__main__":  #121 (line in Coconut source)
-    unIO(write(sys.argv[1], 2))  #122 (line in Coconut source)
 
 
-__all__ = [  #125 (line in Coconut source)
-    "melody",  #126 (line in Coconut source)
-    "canon",  #127 (line in Coconut source)
-    "players",  #128 (line in Coconut source)
-    "write"]  #129 (line in Coconut source)
+
+if __name__ == "__main__":  #129 (line in Coconut source)
+    unIO(write(sys.argv[1], 2))  #130 (line in Coconut source)
+
+
+__all__ = [  #133 (line in Coconut source)
+    "melody",  #134 (line in Coconut source)
+    "canon",  #135 (line in Coconut source)
+    "players",  #136 (line in Coconut source)
+    "write"]  #137 (line in Coconut source)

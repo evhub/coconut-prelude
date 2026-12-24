@@ -84,7 +84,12 @@ def encodeRequestHead(head: RequestHead) -> bytes =
     """
     encodeRequestHead :: RequestHead -> Builder
     """
-    b"GET " + head.requestPath + b" HTTP/1.1\r\n" + _H.render_headers(head.requestHeaders)
+    (
+        b"GET "
+        + head.requestPath
+        + b" HTTP/1.1\r\n"
+        + _H.render_headers(head.requestHeaders)
+    )
 
 
 def encodeRequest(request: Request) -> bytes =
@@ -98,7 +103,10 @@ def encodeResponseHead(head: ResponseHead) -> bytes =
     """
     encodeResponseHead :: ResponseHead -> Builder
     """
-    b"HTTP/1.1 %d %b\r\n" % (head.responseCode, head.responseMessage) + _H.render_headers(head.responseHeaders)
+    (
+        b"HTTP/1.1 %d %b\r\n" % (head.responseCode, head.responseMessage)
+        + _H.render_headers(head.responseHeaders)
+    )
 
 
 def encodeResponse(response: Response) -> bytes =
@@ -143,7 +151,9 @@ def _head_lines(source: T.Any) -> (bytes; Headers):
     except _H.ClosedEarly:
         raise ConnectionClosed() from None
     except _H.HttpError as err:
-        raise ParseException(f"the headers aren't HTTP's: {type(err).__name__}: {err}") from None
+        raise ParseException(
+            f"the headers aren't HTTP's: {type(err).__name__}: {err}"
+        ) from None
 
 
 def _read_request_head(source: T.Any, secure: bool) -> RequestHead:
@@ -174,7 +184,9 @@ def getRequestHeader(head: RequestHead, name: CI[bytes]) -> bytes:
         case Just(value):
             return value
         case _:
-            raise MalformedRequest(head, f"Header missing: {name.original.decode('latin-1')}")
+            raise MalformedRequest(
+                head, f"Header missing: {name.original.decode('latin-1')}"
+            )
 
 
 def getResponseHeader(head: ResponseHead, name: CI[bytes]) -> bytes:
@@ -186,7 +198,9 @@ def getResponseHeader(head: ResponseHead, name: CI[bytes]) -> bytes:
         case Just(value):
             return value
         case _:
-            raise MalformedResponse(head, f"Header missing: {name.original.decode('latin-1')}")
+            raise MalformedResponse(
+                head, f"Header missing: {name.original.decode('latin-1')}"
+            )
 
 
 def getRequestSecWebSocketVersion(head: RequestHead) -> Maybe[bytes] =

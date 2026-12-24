@@ -94,7 +94,13 @@ data Style(attributes: T.Mapping[type, Attribute_] = frozendict()):
     def __mempty__() -> Style = Style()
 
     def __transform__(self, t: Transformation) -> Style =
-        Style(frozendict({k: x.__transform__(t) for k, x in self.attributes.items()})) if self.attributes else self
+        (
+            Style(
+                frozendict({k: x.__transform__(t) for k, x in self.attributes.items()})
+            )
+            if self.attributes
+            else self
+        )
 
     def __applyStyle__(self, style: Style) -> Style = style.__mappend__(self)
 
@@ -118,16 +124,36 @@ def unmeasureAttrs(globalUnit: float, normalUnit: float, style: Style) -> Style 
     """
     unmeasureAttrs :: Num n => n -> n -> Style v n -> Style v n
     """
-    Style(frozendict({k: unmeasureAttribute(globalUnit, normalUnit, x) for k, x in style.attributes.items()}))
+    Style(
+        frozendict(
+            {
+                k: unmeasureAttribute(globalUnit, normalUnit, x)
+                for k, x in style.attributes.items()
+            }
+        )
+    )
 
 
-def _at(kind: type, unwrapped: Attribute_ -> Maybe[T.Any], wrapped: T.Any -> Attribute_) -> Lens:
+def _at(
+    kind: type,
+    unwrapped: Attribute_ -> Maybe[T.Any],
+    wrapped: T.Any -> Attribute_,
+) -> Lens:
     case def put:
         type(style: Style, x: Maybe[T.Any]) -> Style
-        case(Style(attributes), Nothing()) = Style(frozendict({k: a for k, a in attributes.items() if k is not kind}))
-        case(Style(attributes), Just(x)) = Style(frozendict({**attributes, kind: wrapped(x)}))
+        case(Style(attributes), Nothing()) = Style(
+            frozendict({k: a for k, a in attributes.items() if k is not kind})
+        )
+        case(Style(attributes), Just(x)) = Style(
+            frozendict({**attributes, kind: wrapped(x)})
+        )
 
-    return lens(style => unwrapped(style.attributes[kind]) if kind in style.attributes else nothing, put)
+    return lens(
+        style => unwrapped(
+            style.attributes[kind]
+        ) if kind in style.attributes else nothing,
+        put,
+    )
 
 
 def atAttr(kind: type) -> Lens =
@@ -142,7 +168,11 @@ def atMAttr(kind: type) -> Lens =
     """
     atMAttr :: (AttributeClass a, Typeable n) => Lens' (Style v n) (Maybe (Measured n a))
     """
-    _at(kind, x => Just(x.value) if x `isinstance` MAttribute else nothing, MAttribute$(kind))
+    _at(
+        kind,
+        x => Just(x.value) if x `isinstance` MAttribute else nothing,
+        MAttribute$(kind),
+    )
 
 
 def atTAttr(kind: type) -> Lens =
@@ -161,8 +191,12 @@ case def applyStyle[A]:
     type(style: Style, x: A) -> A
     case(style, x `defines` "__applyStyle__") = method(x, "__applyStyle__")(style)
     case(style, m `isinstance` Measured) = T.cast(T.Any, m.__fmap__(applyStyle$(style)))
-    case(style, xs `isinstance` (list, set, frozenset)) = rebuild(xs, (applyStyle(style, x) for x in xs))
-    case(style, xs `_is_plain_tuple`) = T.cast(T.Any, tuple(applyStyle(style, x) for x in xs))
+    case(style, xs `isinstance` (list, set, frozenset)) = rebuild(
+        xs, (applyStyle(style, x) for x in xs)
+    )
+    case(style, xs `_is_plain_tuple`) = T.cast(
+        T.Any, tuple(applyStyle(style, x) for x in xs)
+    )
     case(style, xs `isinstance` T.Mapping) = T.cast(
         T.Any, rebuild(xs, ((k, applyStyle(style, x)) for k, x in xs.items()))
     )

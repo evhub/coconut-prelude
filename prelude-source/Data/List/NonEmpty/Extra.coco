@@ -43,7 +43,11 @@ def union(ne1: NonEmpty[T.Any], ne2: NonEmpty[T.Any]) -> NonEmpty[T.Any] =
     unionBy((==), ne1, ne2)
 
 
-def unionBy(same: (T.Any, T.Any) -> bool, ne1: NonEmpty[T.Any], ne2: NonEmpty[T.Any]) -> NonEmpty[T.Any] =
+def unionBy(
+    same: (T.Any, T.Any) -> bool,
+    ne1: NonEmpty[T.Any],
+    ne2: NonEmpty[T.Any],
+) -> NonEmpty[T.Any] =
     """
     unionBy :: (a -> a -> Bool) -> NonEmpty a -> NonEmpty a -> NonEmpty a
     """

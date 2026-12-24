@@ -27,7 +27,15 @@ from prelude.Commonmark.Blocks import (
 from prelude.Commonmark.Html import Html, addAttribute, htmlBlock, htmlInline, htmlRaw
 from prelude.Commonmark.Syntax import SyntaxSpec
 from prelude.Commonmark.Tokens import LineEnd, SourcePos, Symbol, Tok, TokType
-from prelude.Commonmark.TokParsers import atLineEnd, blankLine, guard_, nonindentSpaces, satisfyTok, skipSpaces, symbol
+from prelude.Commonmark.TokParsers import (
+    atLineEnd,
+    blankLine,
+    guard_,
+    nonindentSpaces,
+    satisfyTok,
+    skipSpaces,
+    symbol,
+)
 from prelude.Text.Parsec import (
     Parsec,
     getPosition,
@@ -72,7 +80,10 @@ data PipeTableData(
 
 @overloaded
 def pipeTable(
-    tp: T.Any, alignments: T.List[ColAlignment], headers: T.List[T.Any], rows: T.List[T.List[T.Any]]
+    tp: T.Any,
+    alignments: T.List[ColAlignment],
+    headers: T.List[T.Any],
+    rows: T.List[T.List[T.Any]],
 ) -> T.Any =
     """
     pipeTable :: HasPipeTable il bl => [ColAlignment] -> [il] -> [[il]] -> bl
@@ -95,18 +106,31 @@ _nl: Html = htmlRaw("\n")
 
 def _row(tag: str, alignments: T.List[ColAlignment], cells: T.List[Html]) -> Html =
     htmlBlock("tr", mconcat([_nl, *(
-        mappend(_aligned(alignment, htmlInline(tag, cell)), _nl) for alignment, cell in zip(alignments, cells)
+        mappend(_aligned(alignment, htmlInline(tag, cell)), _nl)
+        for alignment, cell in zip(alignments, cells)
     )]))
 
 
 @instance(Html)
 class _HtmlPipeTable:
     @staticmethod
-    def __pipeTable__(alignments: T.List[ColAlignment], headers: T.List[Html], rows: T.List[T.List[Html]]) -> Html =
+    def __pipeTable__(
+        alignments: T.List[ColAlignment],
+        headers: T.List[Html],
+        rows: T.List[T.List[Html]],
+    ) -> Html =
         htmlBlock("table", mconcat([
             _nl,
-            *([htmlBlock("thead", mappend(_nl, _row("th", alignments, headers)))] if headers else []),
-            *([htmlBlock("tbody", mconcat([_nl, *map(_row$("td", alignments), rows)]))] if rows else []),
+            *(
+                [htmlBlock("thead", mappend(_nl, _row("th", alignments, headers)))]
+                if headers
+                else []
+            ),
+            *(
+                [htmlBlock("tbody", mconcat([_nl, *map(_row$("td", alignments), rows)]))]
+                if rows
+                else []
+            ),
         ]))
 
 
@@ -125,7 +149,9 @@ async def _between_pipes[A](p: Parsec[A]) -> Parsec[T.List[A]]:
 _cell: Parsec[T.List[Tok]] = many1(
     # (a "|" with a backslash is only a "|")
     try_(symbol("\\").__bind__(_ => symbol("|"))).__alt__(
-        satisfyTok(tok => tok.tokContents != "|" and not tok.tokType `isinstance` LineEnd)
+        satisfyTok(
+            tok => tok.tokContents != "|" and not tok.tokType `isinstance` LineEnd
+        )
     )
 ).__alt__(lookAhead(symbol("|")).__fmap__(const([])))
 
@@ -162,7 +188,9 @@ async def _start() -> BlockParser[BlockStartResult]:
     match runParser(_cells, st, "", lines[0] if len(lines) == 1 else []):
         case Right(cells) if len(cells) == len(alignments):
             await _modify(nodeStack=rest)
-            node = _new_node(pipeTableBlockSpec, pos, blockData=PipeTableData(alignments, cells))
+            node = _new_node(
+                pipeTableBlockSpec, pos, blockData=PipeTableData(alignments, cells)
+            )
             await addNodeToStack(_with_data(
                 node,
                 blockStartPos=[*before.rootLabel.blockStartPos, pos],
@@ -184,7 +212,8 @@ async def _continue(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
     # (a table could be made much larger than its source is)
     await guard_(table.pipeTableMissing <= 200000)
     return pure((pos, _with_data(node, blockData=table._replace(
-        pipeTableRows=(row, *table.pipeTableRows), pipeTableMissing=table.pipeTableMissing + columns - len(row)
+        pipeTableRows=(row, *table.pipeTableRows),
+        pipeTableMissing=table.pipeTableMissing + columns - len(row),
     ))))
 
 
@@ -193,16 +222,24 @@ async def _render(node: BlockNode) -> BlockParser[T.Any]:
     output = await getBlockOutput
     table: PipeTableData = node.rootLabel.blockData
     headers = [await runInlineParser(cell) for cell in table.pipeTableHeaders]
-    padded = [row + [[]] * (len(headers) - len(row)) for row in reversed(table.pipeTableRows)]
+    padded = [
+        row + [[]] * (len(headers) - len(row)) for row in reversed(table.pipeTableRows)
+    ]
     rows = [await mapM(runInlineParser, row) for row in padded]
     return pure(pipeTable(output, table.pipeTableAlignments, headers, rows))
 
 
-def _can_start(_indent: int, kind: TokType) -> bool = kind in (Symbol("|"), Symbol(":"), Symbol("-"))
+def _can_start(_indent: int, kind: TokType) -> bool = kind in (
+    Symbol("|"), Symbol(":"), Symbol("-")
+)
 
 
 pipeTableBlockSpec = BlockSpec(
-    "PipeTable", try_(_start), _render, _can_start, blockContinue=node => try_(_continue(node))
+    "PipeTable",
+    try_(_start),
+    _render,
+    _can_start,
+    blockContinue=node => try_(_continue(node)),
 )
 
 #: pipeTableSpec :: (Monad m, IsBlock il bl, IsInline il, HasPipeTable il bl) => SyntaxSpec m il bl

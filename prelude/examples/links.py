@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8adb2530
+# __coconut_hash__ = 0x2304901d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/examples/links.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -204,156 +204,163 @@ else:  #73 (line in Coconut source)
 @_coconut_tco  #76 (line in Coconut source)
 def createTable(conn: Connection) -> IO[Unit]:  #76 (line in Coconut source)
     return _coconut_tail_call_of(execute_)(  #77 (line in Coconut source)
-        conn, "CREATE TABLE IF NOT EXISTS links (id INTEGER PRIMARY KEY, url TEXT NOT NULL, visits INTEGER NOT NULL)")  #78 (line in Coconut source)
+        conn,  #78 (line in Coconut source)
+        "CREATE TABLE IF NOT EXISTS links (id INTEGER PRIMARY KEY, url TEXT NOT NULL, visits INTEGER NOT NULL)")  #79 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(createTable)  #76 (line in Coconut source)
 
 
-@do  #82 (line in Coconut source)
-async def addLink(url: str, conn: Connection) -> IO[Link]:  #83 (line in Coconut source)
-    await execute(conn, "INSERT INTO links (url, visits) VALUES (?, 0)", (url,))  #84 (line in Coconut source)
-    key = await lastInsertRowId(conn)  #85 (line in Coconut source)
-    return pure(Link(key, url, 0))  #86 (line in Coconut source)
+@do  #83 (line in Coconut source)
+async def addLink(url: str, conn: Connection) -> IO[Link]:  #84 (line in Coconut source)
+    await execute(conn, "INSERT INTO links (url, visits) VALUES (?, 0)", (url,))  #85 (line in Coconut source)
+    key = await lastInsertRowId(conn)  #86 (line in Coconut source)
+    return pure(Link(key, url, 0))  #87 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addLink)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addLink)  #83 (line in Coconut source)
 
 
-@do  #89 (line in Coconut source)
-async def visitLink(key: int, conn: Connection) -> IO[Maybe[Link]]:  #90 (line in Coconut source)
-    await execute(conn, "UPDATE links SET visits = visits + 1 WHERE id = ?", (key,))  #91 (line in Coconut source)
-    found = await query(Link, conn, "SELECT id, url, visits FROM links WHERE id = ?", (key,))  #92 (line in Coconut source)
-    return pure(listToMaybe(found))  #93 (line in Coconut source)
+@do  #90 (line in Coconut source)
+async def visitLink(key: int, conn: Connection) -> IO[Maybe[Link]]:  #91 (line in Coconut source)
+    await execute(conn, "UPDATE links SET visits = visits + 1 WHERE id = ?", (key,))  #92 (line in Coconut source)
+    found = await query(  #93 (line in Coconut source)
+        Link, conn, "SELECT id, url, visits FROM links WHERE id = ?", (key,))  #94 (line in Coconut source)
+    return pure(listToMaybe(found))  #96 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(visitLink)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(visitLink)  #90 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
-def allLinks(conn: Connection) -> IO[_coconut.typing.Sequence[Link]]:  #96 (line in Coconut source)
-    return _coconut_tail_call_of(query_)(Link, conn, "SELECT id, url, visits FROM links ORDER BY id")  #96 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
+def allLinks(conn: Connection) -> IO[_coconut.typing.Sequence[Link]]:  #99 (line in Coconut source)
+    return _coconut_tail_call_of(query_)(  #99 (line in Coconut source)
+        Link, conn, "SELECT id, url, visits FROM links ORDER BY id")  #100 (line in Coconut source)
 
 
 # The page:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(allLinks)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(allLinks)  #99 (line in Coconut source)
 
 
-@_coconut_tco  #102 (line in Coconut source)
-def page(links: _coconut.typing.Sequence[Link]) -> Html[Unit]:  #102 (line in Coconut source)
-    return _coconut_tail_call_of(doctypehtml_)(  #103 (line in Coconut source)
-        head_(title_("Links")),  #104 (line in Coconut source)
-        body_(  #105 (line in Coconut source)
-            h1_("Links"),  #106 (line in Coconut source)
-            ul_(*(  #107 (line in Coconut source)
-                li_(a_([href_(f"/{link.id}"),], link.url), f" ({link.visits} visits)") for link in links)),  #108 (line in Coconut source)
-            form_(  #110 (line in Coconut source)
-                [method_("post"), action_("/")],  #111 (line in Coconut source)
-                input_([name_("url"), placeholder_("https://")]),  #112 (line in Coconut source)
-                button_("Shorten"))))  #113 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def page(links: _coconut.typing.Sequence[Link]) -> Html[Unit]:  #107 (line in Coconut source)
+    return _coconut_tail_call_of(doctypehtml_)(  #108 (line in Coconut source)
+        head_(title_("Links")),  #109 (line in Coconut source)
+        body_(  #110 (line in Coconut source)
+            h1_("Links"),  #111 (line in Coconut source)
+            ul_(*(  #112 (line in Coconut source)
+                li_(a_([href_(f"/{link.id}"),], link.url), f" ({link.visits} visits)")  #113 (line in Coconut source)
+                for link in links)),  #114 (line in Coconut source)
+            form_(  #116 (line in Coconut source)
+                [method_("post"), action_("/")],  #117 (line in Coconut source)
+                input_([name_("url"), placeholder_("https://")]),  #118 (line in Coconut source)
+                button_("Shorten"))))  #119 (line in Coconut source)
 
 
 # The application:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(page)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(page)  #107 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
-def checkUrl(url: str) -> ActionM[Unit]:  #122 (line in Coconut source)
-    """Other schemes, such as javascript:, aren't links to anywhere."""  #123 (line in Coconut source)
-    if url.startswith(("http://", "https://")):  #124 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(())  #124 (line in Coconut source)
-    return _coconut_tail_call_of(raiseStatus)(  #124 (line in Coconut source)
-        status400, "Links have to be to http:// or https://.")  #125 (line in Coconut source)
+@_coconut_tco  #128 (line in Coconut source)
+def checkUrl(url: str) -> ActionM[Unit]:  #128 (line in Coconut source)
+    """Other schemes, such as javascript:, aren't links to anywhere."""  #129 (line in Coconut source)
+    if url.startswith(("http://", "https://")):  #130 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(())  #130 (line in Coconut source)
+    return _coconut_tail_call_of(raiseStatus)(  #130 (line in Coconut source)
+        status400, "Links have to be to http:// or https://.")  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkUrl)  #122 (line in Coconut source)
-
-
-@do  #129 (line in Coconut source)
-async def add(db: Database, url: str) -> ActionM[Link]:  #130 (line in Coconut source)
-    await checkUrl(url)  #131 (line in Coconut source)
-    return liftIO(withMVar(db, _coconut_partial(addLink, url)))  #132 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(add)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkUrl)  #128 (line in Coconut source)
 
 
 @do  #135 (line in Coconut source)
-async def create(db: Database) -> ActionM[Unit]:  #136 (line in Coconut source)
-    sent = await jsonData(NewLink)  #137 (line in Coconut source)
-    link = await add(db, sent.url)  #138 (line in Coconut source)
-    await status(status201)  #139 (line in Coconut source)
-    return json(link)  #140 (line in Coconut source)
+async def add(db: Database, url: str) -> ActionM[Link]:  #136 (line in Coconut source)
+    await checkUrl(url)  #137 (line in Coconut source)
+    return liftIO(withMVar(db, _coconut_partial(addLink, url)))  #138 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(create)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(add)  #135 (line in Coconut source)
 
 
-@do  #143 (line in Coconut source)
-async def visit(db: Database) -> ActionM[Unit]:  #144 (line in Coconut source)
-    key = await pathParam("id", int)  #145 (line in Coconut source)
-    found = await liftIO(withMVar(db, _coconut_partial(visitLink, key)))  #146 (line in Coconut source)
-    return maybe(raiseStatus(status404, "There's no such link."), lambda link: redirect(link.url), found)  #147 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(visit)  #143 (line in Coconut source)
-
-
-@do  #150 (line in Coconut source)
-async def routes(db: Database) -> ScottyM[Unit]:  #151 (line in Coconut source)
-    links = liftIO(withMVar(db, allLinks))  #152 (line in Coconut source)
-    await get("/", (bind)(links, (lambda found: html(renderText(page(found))))))  #153 (line in Coconut source)
-    await post("/", (bind)((bind)(formParam("url"), _coconut_partial(add, db)), (lambda _: redirect("/"))))  #154 (line in Coconut source)
-    await get("/links", (bind)(links, json))  #155 (line in Coconut source)
-    await post("/links", create(db))  #156 (line in Coconut source)
-    return get("/:id", visit(db))  #157 (line in Coconut source)
+@do  #141 (line in Coconut source)
+async def create(db: Database) -> ActionM[Unit]:  #142 (line in Coconut source)
+    sent = await jsonData(NewLink)  #143 (line in Coconut source)
+    link = await add(db, sent.url)  #144 (line in Coconut source)
+    await status(status201)  #145 (line in Coconut source)
+    return json(link)  #146 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(routes)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(create)  #141 (line in Coconut source)
+
+
+@do  #149 (line in Coconut source)
+async def visit(db: Database) -> ActionM[Unit]:  #150 (line in Coconut source)
+    key = await pathParam("id", int)  #151 (line in Coconut source)
+    found = await liftIO(withMVar(db, _coconut_partial(visitLink, key)))  #152 (line in Coconut source)
+    return maybe(  #153 (line in Coconut source)
+        raiseStatus(status404, "There's no such link."),  #154 (line in Coconut source)
+        lambda link: redirect(link.url),  #155 (line in Coconut source)
+        found)  #156 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(visit)  #149 (line in Coconut source)
 
 
 @do  #160 (line in Coconut source)
-async def application(conn: Connection) -> IO[Application]:  #161 (line in Coconut source)
-    await createTable(conn)  #162 (line in Coconut source)
-    db = await newMVar(conn)  #163 (line in Coconut source)
-    return scottyApp(routes(db))  #164 (line in Coconut source)
+async def routes(db: Database) -> ScottyM[Unit]:  #161 (line in Coconut source)
+    links = liftIO(withMVar(db, allLinks))  #162 (line in Coconut source)
+    await get("/", (bind)(links, (lambda found: html(renderText(page(found))))))  #163 (line in Coconut source)
+    await post("/", (bind)((bind)(formParam("url"), _coconut_partial(add, db)), (lambda _: redirect("/"))))  #164 (line in Coconut source)
+    await get("/links", (bind)(links, json))  #165 (line in Coconut source)
+    await post("/links", create(db))  #166 (line in Coconut source)
+    return get("/:id", visit(db))  #167 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(application)  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(routes)  #160 (line in Coconut source)
 
 
-@do  #167 (line in Coconut source)
-async def serve(port: int, conn: Connection) -> IO[Unit]:  #168 (line in Coconut source)
-    await createTable(conn)  #169 (line in Coconut source)
-    db = await newMVar(conn)  #170 (line in Coconut source)
-    return scotty(port, (seqM)(middleware(logStdout), routes(db)))  #171 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(serve)  #167 (line in Coconut source)
-
-
-@do  #174 (line in Coconut source)
-async def main() -> IO[Unit]:  #175 (line in Coconut source)
-    args = await getArgs  #176 (line in Coconut source)
-    path, port = args if len(args) == 2 else ["links.db", "3000"]  #177 (line in Coconut source)
-    return withConnection(path, _coconut_partial(serve, int(port)))  #178 (line in Coconut source)
+@do  #170 (line in Coconut source)
+async def application(conn: Connection) -> IO[Application]:  #171 (line in Coconut source)
+    await createTable(conn)  #172 (line in Coconut source)
+    db = await newMVar(conn)  #173 (line in Coconut source)
+    return scottyApp(routes(db))  #174 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(application)  #170 (line in Coconut source)
 
 
-if __name__ == "__main__":  #181 (line in Coconut source)
-    unIO(main())  #182 (line in Coconut source)
+@do  #177 (line in Coconut source)
+async def serve(port: int, conn: Connection) -> IO[Unit]:  #178 (line in Coconut source)
+    await createTable(conn)  #179 (line in Coconut source)
+    db = await newMVar(conn)  #180 (line in Coconut source)
+    return scotty(port, (seqM)(middleware(logStdout), routes(db)))  #181 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(serve)  #177 (line in Coconut source)
+
+
+@do  #184 (line in Coconut source)
+async def main() -> IO[Unit]:  #185 (line in Coconut source)
+    args = await getArgs  #186 (line in Coconut source)
+    path, port = args if len(args) == 2 else ["links.db", "3000"]  #187 (line in Coconut source)
+    return withConnection(path, _coconut_partial(serve, int(port)))  #188 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #184 (line in Coconut source)
+
+
+if __name__ == "__main__":  #191 (line in Coconut source)
+    unIO(main())  #192 (line in Coconut source)

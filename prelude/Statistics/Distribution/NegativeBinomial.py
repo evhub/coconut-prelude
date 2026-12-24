@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb7dcf9fd
+# __coconut_hash__ = 0x3dcec053
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/NegativeBinomial.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -124,10 +124,11 @@ def _choose(n: float, k: int) -> float:  #22 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_choose)  #22 (line in Coconut source)
 
 
-class NegativeBinomialDistribution(_coconut.typing.NamedTuple("NegativeBinomialDistribution", [("nbdSuccesses", 'float'), ("nbdProbability", 'float')]), DiscreteDistr):  #30 (line in Coconut source)
+class NegativeBinomialDistribution(_coconut.typing.NamedTuple("NegativeBinomialDistribution", [("nbdSuccesses", 'float'), ("nbdProbability", 'float')]),  #30 (line in Coconut source)
+    DiscreteDistr):  #33 (line in Coconut source)
     """
     data NegativeBinomialDistribution = NBD {nbdSuccesses :: Double, nbdProbability :: Double}
-    """  #33 (line in Coconut source)
+    """  #36 (line in Coconut source)
 
     __slots__ = ()  #30 (line in Coconut source)
     _coconut_is_data = True  #30 (line in Coconut source)
@@ -151,101 +152,106 @@ class NegativeBinomialDistribution(_coconut.typing.NamedTuple("NegativeBinomialD
         if _coconut.namedtuple_fields_use_overrides: (nbdSuccesses, nbdProbability,) = _coconut.data_field_getters(2)  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
 
-    @_coconut_tco  #35 (line in Coconut source)
-    def __probability__(self, k: int) -> float:  #35 (line in Coconut source)
-        _coconut_where_r_0, _coconut_where_p_0 = self.nbdSuccesses, self.nbdProbability  #41 (line in Coconut source)
-        _coconut_where_pk_0, _coconut_where_pr_0 = (1 - _coconut_where_p_0)**max(0, k), _coconut_where_p_0**_coconut_where_r_0  #42 (line in Coconut source)
+    @_coconut_tco  #38 (line in Coconut source)
+    def __probability__(self, k: int) -> float:  #38 (line in Coconut source)
+        _coconut_where_r_0, _coconut_where_p_0 = self.nbdSuccesses, self.nbdProbability  #44 (line in Coconut source)
+        _coconut_where_pk_0, _coconut_where_pr_0 = (1 - _coconut_where_p_0)**max(0, k), _coconut_where_p_0**_coconut_where_r_0  #45 (line in Coconut source)
 
-        if k < 0:  #37 (line in Coconut source)
-            return 0.0  #37 (line in Coconut source)
-        if k + _coconut_where_r_0 < 1000 and _coconut_where_pk_0 >= m_tiny and _coconut_where_pr_0 >= m_tiny:  #38 (line in Coconut source)
-            return _choose(k + _coconut_where_r_0 - 1, k) * _coconut_where_pk_0 * _coconut_where_pr_0  #38 (line in Coconut source)
-        return _coconut_tail_call_of(_math.exp)(self.__logProbability__(k))  #39 (line in Coconut source)
-
-
-    def __logProbability__(self, k: int) -> float:  #44 (line in Coconut source)
-        _coconut_where_r_1, _coconut_where_p_1 = self.nbdSuccesses, self.nbdProbability  #50 (line in Coconut source)
-
-        return (  #45 (line in Coconut source)
-            -_math.inf if k < 0 or _coconut_where_p_1 == 1 and k > 0  #46 (line in Coconut source)
-            else _coconut_where_r_1 * _math.log(_coconut_where_p_1) if k == 0  #47 (line in Coconut source)
-            else logChooseFast(k + _coconut_where_r_1 - 1, k) + log1p(-_coconut_where_p_1) * k + _math.log(_coconut_where_p_1) * _coconut_where_r_1)  #48 (line in Coconut source)
+        if k < 0:  #40 (line in Coconut source)
+            return 0.0  #40 (line in Coconut source)
+        if k + _coconut_where_r_0 < 1000 and _coconut_where_pk_0 >= m_tiny and _coconut_where_pr_0 >= m_tiny:  #41 (line in Coconut source)
+            return _choose(k + _coconut_where_r_0 - 1, k) * _coconut_where_pk_0 * _coconut_where_pr_0  #41 (line in Coconut source)
+        return _coconut_tail_call_of(_math.exp)(self.__logProbability__(k))  #42 (line in Coconut source)
 
 
-    @_coconut_tco  #52 (line in Coconut source)
-    def __cumulative__(self, x: float) -> float:  #52 (line in Coconut source)
-        if x < 0:  #54 (line in Coconut source)
-            return 0.0  #54 (line in Coconut source)
-        if x == _math.inf:  #55 (line in Coconut source)
-            return 1.0  #55 (line in Coconut source)
-        return _coconut_tail_call_of(incompleteBeta)(self.nbdSuccesses, _math.floor(x) + 1, self.nbdProbability)  #56 (line in Coconut source)
+    def __logProbability__(self, k: int) -> float:  #47 (line in Coconut source)
+        _coconut_where_r_1, _coconut_where_p_1 = self.nbdSuccesses, self.nbdProbability  #53 (line in Coconut source)
+
+        return (  #48 (line in Coconut source)
+            -_math.inf if k < 0 or _coconut_where_p_1 == 1 and k > 0  #49 (line in Coconut source)
+            else _coconut_where_r_1 * _math.log(_coconut_where_p_1) if k == 0  #50 (line in Coconut source)
+            else logChooseFast(k + _coconut_where_r_1 - 1, k) + log1p(-_coconut_where_p_1) * k + _math.log(_coconut_where_p_1) * _coconut_where_r_1)  #51 (line in Coconut source)
 
 
-    @_coconut_tco  #59 (line in Coconut source)
-    def __complCumulative__(self, x: float) -> float:  #59 (line in Coconut source)
-        if x < 0:  #61 (line in Coconut source)
-            return 1.0  #61 (line in Coconut source)
-        if x == _math.inf:  #62 (line in Coconut source)
-            return 0.0  #62 (line in Coconut source)
-        return _coconut_tail_call_of(incompleteBeta)(_math.floor(x) + 1, self.nbdSuccesses, 1 - self.nbdProbability)  #63 (line in Coconut source)
+    @_coconut_tco  #55 (line in Coconut source)
+    def __cumulative__(self, x: float) -> float:  #55 (line in Coconut source)
+        if x < 0:  #57 (line in Coconut source)
+            return 0.0  #57 (line in Coconut source)
+        if x == _math.inf:  #58 (line in Coconut source)
+            return 1.0  #58 (line in Coconut source)
+        return _coconut_tail_call_of(incompleteBeta)(  #59 (line in Coconut source)
+                self.nbdSuccesses, _math.floor(x) + 1, self.nbdProbability)  #60 (line in Coconut source)
 
 
-    @_coconut_tco  #66 (line in Coconut source)
-    def __genDiscreteVar__(self, gen: T.Any) -> T.Any:  #66 (line in Coconut source)
+    @_coconut_tco  #64 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #64 (line in Coconut source)
+        if x < 0:  #66 (line in Coconut source)
+            return 1.0  #66 (line in Coconut source)
+        if x == _math.inf:  #67 (line in Coconut source)
+            return 0.0  #67 (line in Coconut source)
+        return _coconut_tail_call_of(incompleteBeta)(  #68 (line in Coconut source)
+                _math.floor(x) + 1, self.nbdSuccesses, 1 - self.nbdProbability)  #69 (line in Coconut source)
+
+
+    @_coconut_tco  #73 (line in Coconut source)
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any:  #73 (line in Coconut source)
 # (a Poisson distribution, whose mean has a gamma distribution)
-        return _coconut_tail_call_of((bind))(_gamma(self.nbdSuccesses, 1 / self.nbdProbability - 1, gen), (lambda rate: _poisson(rate, gen)))  #68 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(_gamma(self.nbdSuccesses, 1 / self.nbdProbability - 1, gen),  #75 (line in Coconut source)
+            (lambda rate: _poisson(rate, gen)))  #76 (line in Coconut source)
 
 
-    def __mean__(self) -> float:  #70 (line in Coconut source)
-        return self.nbdSuccesses * (1 - self.nbdProbability) / self.nbdProbability  #70 (line in Coconut source)
+    def __mean__(self) -> float:  #79 (line in Coconut source)
+        return (self.nbdSuccesses * (1 - self.nbdProbability) / self.nbdProbability)  #80 (line in Coconut source)
 
 
-    def __variance__(self) -> float:  #72 (line in Coconut source)
-        return self.nbdSuccesses * (1 - self.nbdProbability) / self.nbdProbability**2  #72 (line in Coconut source)
+    def __variance__(self) -> float:  #83 (line in Coconut source)
+        return (self.nbdSuccesses * (1 - self.nbdProbability) / self.nbdProbability**2)  #84 (line in Coconut source)
 
 
-    @_coconut_tco  #74 (line in Coconut source)
-    def __entropy__(self) -> float:  #74 (line in Coconut source)
-        return _coconut_tail_call_of(summedEntropy)(self, 0, _math.inf)  #74 (line in Coconut source)
+    @_coconut_tco  #87 (line in Coconut source)
+    def __entropy__(self) -> float:  #87 (line in Coconut source)
+        return _coconut_tail_call_of(summedEntropy)(self, 0, _math.inf)  #87 (line in Coconut source)
 
 
-    @_coconut_tco  #76 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #76 (line in Coconut source)
-        return _coconut_tail_call_of(shown("negativeBinomial", *self))(d)  #76 (line in Coconut source)
+    @_coconut_tco  #89 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #89 (line in Coconut source)
+        return _coconut_tail_call_of(shown("negativeBinomial", *self))(d)  #89 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('nbdSuccesses', 'nbdProbability'))  #76 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('nbdSuccesses', 'nbdProbability'))  #89 (line in Coconut source)
 
-@_coconut_tco  #79 (line in Coconut source)
-def negativeBinomial(r: float, p: float) -> NegativeBinomialDistribution:  #79 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
+def negativeBinomial(r: float, p: float) -> NegativeBinomialDistribution:  #92 (line in Coconut source)
     """
     negativeBinomial :: Double -> Double -> NegativeBinomialDistribution
     -- the number of successes, and the probability of each
-    """  #83 (line in Coconut source)
-    return _coconut_tail_call_of(required)(f"negativeBinomial: r={r} p={p}, but need r>0 and p in (0,1]", negativeBinomialE(r, p))  #84 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    return _coconut_tail_call_of(required)(  #97 (line in Coconut source)
+        f"negativeBinomial: r={r} p={p}, but need r>0 and p in (0,1]",  #98 (line in Coconut source)
+        negativeBinomialE(r, p))  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(negativeBinomial)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(negativeBinomial)  #92 (line in Coconut source)
 
 
-@_coconut_tco  #87 (line in Coconut source)
-def negativeBinomialE(r: float, p: float) -> Maybe[NegativeBinomialDistribution]:  #87 (line in Coconut source)
+@_coconut_tco  #103 (line in Coconut source)
+def negativeBinomialE(r: float, p: float) -> Maybe[NegativeBinomialDistribution]:  #103 (line in Coconut source)
     """
     negativeBinomialE :: Double -> Double -> Maybe NegativeBinomialDistribution
-    """  #90 (line in Coconut source)
-    if r > 0 and 0 < p <= 1:  #91 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(NegativeBinomialDistribution(float(r), float(p)))  #91 (line in Coconut source)
-    return nothing  #91 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    if r > 0 and 0 < p <= 1:  #109 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(NegativeBinomialDistribution(float(r), float(p)))  #108 (line in Coconut source)
+    return nothing  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(negativeBinomialE)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(negativeBinomialE)  #103 (line in Coconut source)
 
 
-readable_function(negativeBinomial, 2)  #94 (line in Coconut source)
+readable_function(negativeBinomial, 2)  #114 (line in Coconut source)
 
 
-__all__ = [  #97 (line in Coconut source)
-    "NegativeBinomialDistribution",  #98 (line in Coconut source)
-    "negativeBinomial",  #99 (line in Coconut source)
-    "negativeBinomialE"]  #100 (line in Coconut source)
+__all__ = [  #117 (line in Coconut source)
+    "NegativeBinomialDistribution",  #118 (line in Coconut source)
+    "negativeBinomial",  #119 (line in Coconut source)
+    "negativeBinomialE"]  #120 (line in Coconut source)

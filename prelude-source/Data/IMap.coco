@@ -16,7 +16,9 @@ data Run[A](\len: int, val: A):
 
     def __toList__(self) -> A[] = [self.val]
 
-    def __traverse__(self, func: A -> T.Any) -> T.Any = func(self.val) |> fmap$(Run$(self.len))
+    def __traverse__(self, func: A -> T.Any) -> T.Any = func(self.val) |> fmap$(
+        Run$(self.len)
+    )
 
 
 type _Runs[A] = T.Tuple[(int; Run[A]), ...]
@@ -29,7 +31,9 @@ data IMap[A](runs: _Runs[A]):
         (k, Run(run.len, func(run.val))) for k, run in self.runs
     ))
 
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` IMap and _joined(self.runs) == _joined(other.runs)
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` IMap and _joined(self.runs) == _joined(other.runs)
+    )
 
     def __hash__(self) -> int = hash(_joined(self.runs))
 
@@ -68,7 +72,8 @@ def _between[A](low: int?, high: int?, runs: _Runs[A]) -> _Runs[A] =
         (first, Run(last - first, run.val))
         for k, run in runs
         for first, last in [(
-            k if low is None else max(k, low), k + run.len if high is None else min(k + run.len, high)
+            k if low is None else max(k, low),
+            k + run.len if high is None else min(k + run.len, high),
         )]
         if last > first
     )
@@ -83,7 +88,11 @@ def insert[A](k: int, run: Run[A], m: IMap[A]) -> IMap[A] =
 
 def delete[A](k: int, run: Run[T.Any], m: IMap[A]) -> IMap[A] =
     """delete :: Int -> Run ignored -> IMap a -> IMap a"""
-    m if run.len < 1 else IMap(_between(None, k, m.runs) + _between(k + run.len, None, m.runs))
+    (
+        m
+        if run.len < 1
+        else IMap(_between(None, k, m.runs) + _between(k + run.len, None, m.runs))
+    )
 
 
 def restrict[A](k: int, run: Run[T.Any], m: IMap[A]) -> IMap[A] =
@@ -106,20 +115,33 @@ def intersectionWith[A, B, C](func: (A, B) -> C, xs: IMap[A], ys: IMap[B]) -> IM
     IMap(_merge(func, xs.runs, ys.runs, ()))
 
 
-def _merge(func: T.Any, xs: _Runs[T.Any], ys: _Runs[T.Any], done: _Runs[T.Any]) -> _Runs[T.Any]:
+def _merge(
+    func: T.Any,
+    xs: _Runs[T.Any],
+    ys: _Runs[T.Any],
+    done: _Runs[T.Any],
+) -> _Runs[T.Any]:
     if not xs or not ys:
         return done
     (i, x), (j, y) = xs[0], ys[0]
     x_end, y_end = i + x.len, j + y.len
     first, last = max(i, j), min(x_end, y_end)
     found = ((first, Run(last - first, func(x.val, y.val))),) if last > first else ()
-    return _merge(func, xs[1:] if x_end <= y_end else xs, ys[1:] if y_end <= x_end else ys, done + found)
+    return _merge(
+        func,
+        xs[1:] if x_end <= y_end else xs,
+        ys[1:] if y_end <= x_end else ys,
+        done + found,
+    )
 
 
 def mapMaybe[A, B](func: A -> Maybe[B], m: IMap[A]) -> IMap[B] =
     """mapMaybe :: (a -> Maybe b) -> IMap a -> IMap b"""
     IMap(tuple(
-        (k, Run(run.len, found.x)) for k, run in m.runs for found in [func(run.val)] if found `isinstance` Just
+        (k, Run(run.len, found.x))
+        for k, run in m.runs
+        for found in [func(run.val)]
+        if found `isinstance` Just
     ))
 
 
@@ -130,7 +152,13 @@ def addToKeys[A](n: int, m: IMap[A]) -> IMap[A] =
 
 def unsafeUnion[A](xs: IMap[A], ys: IMap[A]) -> IMap[A] =
     """unsafeUnion :: IMap a -> IMap a -> IMap a -- of maps with none of the same keys"""
-    IMap(tuple(sorted(xs.runs + ys.runs, key=.[0]))) if xs.runs and ys.runs else xs if xs.runs else ys
+    (
+        IMap(tuple(sorted(xs.runs + ys.runs, key=.[0])))
+        if xs.runs and ys.runs
+        else xs
+        if xs.runs
+        else ys
+    )
 
 
 def fromList[A](items: (int; Run[A])$[]) -> IMap[A] =

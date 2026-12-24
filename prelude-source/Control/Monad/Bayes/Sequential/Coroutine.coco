@@ -7,7 +7,17 @@ import typing as T
 
 from prelude.base.types import Either, Left, Right, either
 from prelude.Control.Monad.Bayes.Class import score
-from prelude.Control.Monad.Bayes.Internal import At, Done, Measure, Score, Step, again, remaining, resume, start
+from prelude.Control.Monad.Bayes.Internal import (
+    At,
+    Done,
+    Measure,
+    Score,
+    Step,
+    again,
+    remaining,
+    resume,
+    start,
+)
 
 
 data SequentialT[A](resume: T.Any):
@@ -54,7 +64,9 @@ def advance[A](m: Measure[A] | SequentialT[A]) -> SequentialT[A] =
     -- goes on to the next stop
     """
     SequentialT(
-        sequential(m).resume.__bind__(either$(rest => sequential(rest).resume, x => Measure.__pure__(Right(x))))
+        sequential(m).resume.__bind__(
+            either$(rest => sequential(rest).resume, x => Measure.__pure__(Right(x)))
+        )
     )
 
 
@@ -66,7 +78,10 @@ def finished(m: Measure[T.Any] | SequentialT[T.Any]) -> T.Any =
     sequential(m).resume.__fmap__(either$(const(False), const(True)))
 
 
-def hoistFirst[A](func: T.Any -> T.Any, m: Measure[A] | SequentialT[A]) -> SequentialT[A] =
+def hoistFirst[A](
+    func: T.Any -> T.Any,
+    m: Measure[A] | SequentialT[A],
+) -> SequentialT[A] =
     """
     hoistFirst :: (forall x. m x -> m x) -> SequentialT m a -> SequentialT m a
     -- changes what's before the next stop
@@ -74,12 +89,18 @@ def hoistFirst[A](func: T.Any -> T.Any, m: Measure[A] | SequentialT[A]) -> Seque
     SequentialT(func(sequential(m).resume))
 
 
-def sequentially(func: T.Any -> T.Any, n: int, m: Measure[T.Any] | SequentialT[T.Any]) -> T.Any =
+def sequentially(
+    func: T.Any -> T.Any,
+    n: int,
+    m: Measure[T.Any] | SequentialT[T.Any],
+) -> T.Any =
     """
     sequentially :: Monad m => (forall x. m x -> m x) -> Int -> SequentialT m a -> m a
     -- does func to the model at each of its first n stops
     """
-    finish(reduce((so_far, _) => advance(hoistFirst(func, so_far)), range(n), sequential(m)))
+    finish(
+        reduce((so_far, _) => advance(hoistFirst(func, so_far)), range(n), sequential(m))
+    )
 
 
 sis = sequentially

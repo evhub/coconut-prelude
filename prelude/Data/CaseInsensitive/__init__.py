@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf52ef402
+# __coconut_hash__ = 0xadfa94d0
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/CaseInsensitive/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -154,263 +154,267 @@ class CI(_coconut_data_fields_CI[_coconut_typevar_S_0], _coconut.typing.Generic[
         __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
 
     def __eq__(self, other: T.Any) -> bool:  #31 (line in Coconut source)
-        return (isinstance)(other, CI) and self.foldedCase == other.foldedCase  #31 (line in Coconut source)
+        return ((isinstance)(other, CI) and self.foldedCase == other.foldedCase)  #32 (line in Coconut source)
 
 
-    def __ne__(self, other: T.Any) -> bool:  #33 (line in Coconut source)
-        return not self == other  #33 (line in Coconut source)
+    def __ne__(self, other: T.Any) -> bool:  #35 (line in Coconut source)
+        return not self == other  #35 (line in Coconut source)
 
 
-    def __lt__(self, other: T.Any) -> bool:  #35 (line in Coconut source)
-        return T.cast(T.Any, self.foldedCase) < other.foldedCase  #35 (line in Coconut source)
+    def __lt__(self, other: T.Any) -> bool:  #37 (line in Coconut source)
+        return (T.cast(T.Any, self.foldedCase) < other.foldedCase)  #38 (line in Coconut source)
 
 
-    def __le__(self, other: T.Any) -> bool:  #37 (line in Coconut source)
-        return T.cast(T.Any, self.foldedCase) <= other.foldedCase  #37 (line in Coconut source)
+    def __le__(self, other: T.Any) -> bool:  #41 (line in Coconut source)
+        return (T.cast(T.Any, self.foldedCase) <= other.foldedCase)  #42 (line in Coconut source)
 
 
-    def __gt__(self, other: T.Any) -> bool:  #39 (line in Coconut source)
-        return T.cast(T.Any, self.foldedCase) > other.foldedCase  #39 (line in Coconut source)
+    def __gt__(self, other: T.Any) -> bool:  #45 (line in Coconut source)
+        return (T.cast(T.Any, self.foldedCase) > other.foldedCase)  #46 (line in Coconut source)
 
 
-    def __ge__(self, other: T.Any) -> bool:  #41 (line in Coconut source)
-        return T.cast(T.Any, self.foldedCase) >= other.foldedCase  #41 (line in Coconut source)
+    def __ge__(self, other: T.Any) -> bool:  #49 (line in Coconut source)
+        return (T.cast(T.Any, self.foldedCase) >= other.foldedCase)  #50 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #43 (line in Coconut source)
-        return hash(self.foldedCase)  #43 (line in Coconut source)
+    def __hash__(self) -> int:  #53 (line in Coconut source)
+        return hash(self.foldedCase)  #53 (line in Coconut source)
 
 
-    def __str__(self) -> str:  #45 (line in Coconut source)
-        return str(self.original)  #45 (line in Coconut source)
+    def __str__(self) -> str:  #55 (line in Coconut source)
+        return str(self.original)  #55 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #47 (line in Coconut source)
-        return f"mk({self.original!r})"  #47 (line in Coconut source)
+    def __repr__(self) -> str:  #57 (line in Coconut source)
+        return f"mk({self.original!r})"  #57 (line in Coconut source)
 
 
-    @_coconut_tco  #49 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #49 (line in Coconut source)
-        return _coconut_tail_call_of(showsPrec)(d, self.original)  #49 (line in Coconut source)
+    @_coconut_tco  #59 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #59 (line in Coconut source)
+        return _coconut_tail_call_of(showsPrec)(d, self.original)  #59 (line in Coconut source)
 
 
-    @_coconut_tco  #51 (line in Coconut source)
-    def __foldCase__(self) -> CI[_coconut_typevar_S_0]:  #51 (line in Coconut source)
-        return _coconut_tail_call_of(CI)(self.foldedCase, self.foldedCase)  #51 (line in Coconut source)
+    @_coconut_tco  #61 (line in Coconut source)
+    def __foldCase__(self) -> CI[_coconut_typevar_S_0]:  #61 (line in Coconut source)
+        return _coconut_tail_call_of(CI)(self.foldedCase, self.foldedCase)  #61 (line in Coconut source)
 
 
-    @_coconut_tco  #53 (line in Coconut source)
-    def __mappend__(self, other: CI[_coconut_typevar_S_0]) -> CI[_coconut_typevar_S_0]:  #53 (line in Coconut source)
-        return _coconut_tail_call_of(CI)((mappend)(self.original, other.original), (mappend)(self.foldedCase, other.foldedCase))  #54 (line in Coconut source)
+    @_coconut_tco  #63 (line in Coconut source)
+    def __mappend__(self, other: CI[_coconut_typevar_S_0]) -> CI[_coconut_typevar_S_0]:  #63 (line in Coconut source)
+        return _coconut_tail_call_of(CI)(  #64 (line in Coconut source)
+            (mappend)  #65 (line in Coconut source)
+            (  #64 (line in Coconut source)
+            self.original, other.original),  #65 (line in Coconut source)
+            (mappend)(self.foldedCase, other.foldedCase))  #66 (line in Coconut source)
 
 
-    @_coconut_tco  #56 (line in Coconut source)
-    def __mempty__(self) -> CI[_coconut_typevar_S_0]:  #56 (line in Coconut source)
-        _coconut_where_nil_0: T.Any = (asTypeOf)(mempty, self.original)  #57 (line in Coconut source)
+    @_coconut_tco  #69 (line in Coconut source)
+    def __mempty__(self) -> CI[_coconut_typevar_S_0]:  #69 (line in Coconut source)
+        _coconut_where_nil_0: T.Any = (asTypeOf)(mempty, self.original)  #70 (line in Coconut source)
 
-        return _coconut_tail_call_of(CI)(_coconut_where_nil_0, _coconut_where_nil_0)  #56 (line in Coconut source)
-
-
-    @staticmethod  #59 (line in Coconut source)
-    @_coconut_tco  #60 (line in Coconut source)
-    def __fromString__(s: str) -> CI[str]:  #60 (line in Coconut source)
-        return _coconut_tail_call_of(mk)(s)  #60 (line in Coconut source)
+        return _coconut_tail_call_of(CI)(_coconut_where_nil_0, _coconut_where_nil_0)  #69 (line in Coconut source)
 
 
-    @staticmethod  #62 (line in Coconut source)
-    def __readsPrec__(d: int, s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[CI[T.Any], str])]:  #63 (line in Coconut source)
-        return [(mk(x), rest) for x, rest in readsPrec(d, s)]  #63 (line in Coconut source)
+    @staticmethod  #72 (line in Coconut source)
+    @_coconut_tco  #73 (line in Coconut source)
+    def __fromString__(s: str) -> CI[str]:  #73 (line in Coconut source)
+        return _coconut_tail_call_of(mk)(s)  #73 (line in Coconut source)
+
+
+    @staticmethod  #75 (line in Coconut source)
+    def __readsPrec__(d: int, s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[CI[T.Any], str])]:  #76 (line in Coconut source)
+        return [(mk(x), rest) for x, rest in readsPrec(d, s)]  #76 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('original', 'foldedCase'))  #63 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('original', 'foldedCase'))  #76 (line in Coconut source)
 
-if TYPE_CHECKING:  #66 (line in Coconut source)
-    _coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #66 (line in Coconut source)
-    @_coconut_tco  #66 (line in Coconut source)
-    def foldCase(s: _coconut_typevar_S_1) -> _coconut_typevar_S_1:  #66 (line in Coconut source)
+if TYPE_CHECKING:  #79 (line in Coconut source)
+    _coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #79 (line in Coconut source)
+    @_coconut_tco  #79 (line in Coconut source)
+    def foldCase(s: _coconut_typevar_S_1) -> _coconut_typevar_S_1:  #79 (line in Coconut source)
         """
     foldCase :: FoldCase s => s -> s
     -- s in the form that's the same for any way of writing it: a str's full
     --  case folding (so "Straße" and "STRASSE" are the same), or bytes read
     --  as ISO-8859-1 in lower case; the elements of a list are each folded
-    """  #66 (line in Coconut source)
+    """  #79 (line in Coconut source)
 
-        if (defines)(s, "__foldCase__"):  #74 (line in Coconut source)
-            return method(s, "__foldCase__")()  #74 (line in Coconut source)
-        if _coconut.isinstance(s, str):  #75 (line in Coconut source)
-            _coconut_case_s_0 = _coconut_sentinel  #75 (line in Coconut source)
-            return _coconut_case_s_0.casefold()  #75 (line in Coconut source)
-        if _coconut.isinstance(s, bytes):  #76 (line in Coconut source)
-            _coconut_case_s_1 = _coconut_sentinel  #76 (line in Coconut source)
-            return _coconut_case_s_1.decode("latin-1").lower().encode("latin-1")  #76 (line in Coconut source)
-        if _coconut.bool():  #77 (line in Coconut source)
-            _coconut_case_s_2 = _coconut_sentinel  #77 (line in Coconut source)
-            return type(_coconut_case_s_2)([foldCase(x) for x in _coconut_case_s_2])  #77 (line in Coconut source)
-        _coconut_case_s_3 = _coconut_sentinel  #78 (line in Coconut source)
-        return noInstance("FoldCase", _coconut_case_s_3)  #78 (line in Coconut source)
+        if (defines)(s, "__foldCase__"):  #87 (line in Coconut source)
+            return method(s, "__foldCase__")()  #87 (line in Coconut source)
+        if _coconut.isinstance(s, str):  #88 (line in Coconut source)
+            _coconut_case_s_0 = _coconut_sentinel  #88 (line in Coconut source)
+            return _coconut_case_s_0.casefold()  #88 (line in Coconut source)
+        if _coconut.isinstance(s, bytes):  #89 (line in Coconut source)
+            _coconut_case_s_1 = _coconut_sentinel  #89 (line in Coconut source)
+            return _coconut_case_s_1.decode("latin-1").lower().encode("latin-1")  #89 (line in Coconut source)
+        if _coconut.bool():  #90 (line in Coconut source)
+            _coconut_case_s_2 = _coconut_sentinel  #90 (line in Coconut source)
+            return type(_coconut_case_s_2)([foldCase(x) for x in _coconut_case_s_2])  #90 (line in Coconut source)
+        _coconut_case_s_3 = _coconut_sentinel  #91 (line in Coconut source)
+        return noInstance("FoldCase", _coconut_case_s_3)  #91 (line in Coconut source)
 
 
-else:  #66 (line in Coconut source)
-    @_coconut_tco  #66 (line in Coconut source)
-    @_coconut_match_params('0 s')  #72 (line in Coconut source)
-    def foldCase(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #66 (line in Coconut source)
+else:  #79 (line in Coconut source)
+    @_coconut_tco  #79 (line in Coconut source)
+    @_coconut_match_params('0 s')  #85 (line in Coconut source)
+    def foldCase(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #79 (line in Coconut source)
         """
     foldCase :: FoldCase s => s -> s
     -- s in the form that's the same for any way of writing it: a str's full
     --  case folding (so "Straße" and "STRASSE" are the same), or bytes read
     --  as ISO-8859-1 in lower case; the elements of a list are each folded
-    """  #66 (line in Coconut source)
+    """  #79 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #66 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #66 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #79 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #79 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #66 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #66 (line in Coconut source)
-        if not _coconut_match_check_0:  #74 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #74 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)):  #74 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #74 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_match_temp_0  #74 (line in Coconut source)
-                if not _coconut_match_kwargs:  #74 (line in Coconut source)
-                    _coconut_match_check_0 = True  #74 (line in Coconut source)
-            if _coconut_match_check_0:  #74 (line in Coconut source)
-                s = _coconut_match_set_name_s  #74 (line in Coconut source)
-                if (defines)(s, "__foldCase__"):  #74 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #79 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #79 (line in Coconut source)
+        if not _coconut_match_check_0:  #87 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #87 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)):  #87 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #87 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_match_temp_0  #87 (line in Coconut source)
+                if not _coconut_match_kwargs:  #87 (line in Coconut source)
+                    _coconut_match_check_0 = True  #87 (line in Coconut source)
+            if _coconut_match_check_0:  #87 (line in Coconut source)
+                s = _coconut_match_set_name_s  #87 (line in Coconut source)
+                if (defines)(s, "__foldCase__"):  #87 (line in Coconut source)
 
-                    return _coconut_tail_call_of(method(s, "__foldCase__"))()  #74 (line in Coconut source)
-                else:  #74 (line in Coconut source)
-                    _coconut_match_check_0 = False  #74 (line in Coconut source)
+                    return _coconut_tail_call_of(method(s, "__foldCase__"))()  #87 (line in Coconut source)
+                else:  #87 (line in Coconut source)
+                    _coconut_match_check_0 = False  #87 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #75 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #75 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)):  #75 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #75 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_1, str):  #75 (line in Coconut source)
-                    _coconut_match_set_name_s = _coconut_match_temp_1  #75 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #75 (line in Coconut source)
-                        _coconut_match_check_0 = True  #75 (line in Coconut source)
-            if _coconut_match_check_0:  #75 (line in Coconut source)
-                s = _coconut_match_set_name_s  #75 (line in Coconut source)
+        if not _coconut_match_check_0:  #88 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #88 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)):  #88 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #88 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_1, str):  #88 (line in Coconut source)
+                    _coconut_match_set_name_s = _coconut_match_temp_1  #88 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #88 (line in Coconut source)
+                        _coconut_match_check_0 = True  #88 (line in Coconut source)
+            if _coconut_match_check_0:  #88 (line in Coconut source)
+                s = _coconut_match_set_name_s  #88 (line in Coconut source)
 
-                return _coconut_tail_call_of(s.casefold)()  #75 (line in Coconut source)
+                return _coconut_tail_call_of(s.casefold)()  #88 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #76 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #76 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)):  #76 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #76 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_2, bytes):  #76 (line in Coconut source)
-                    _coconut_match_set_name_s = _coconut_match_temp_2  #76 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #76 (line in Coconut source)
-                        _coconut_match_check_0 = True  #76 (line in Coconut source)
-            if _coconut_match_check_0:  #76 (line in Coconut source)
-                s = _coconut_match_set_name_s  #76 (line in Coconut source)
+        if not _coconut_match_check_0:  #89 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #89 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)):  #89 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #89 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_2, bytes):  #89 (line in Coconut source)
+                    _coconut_match_set_name_s = _coconut_match_temp_2  #89 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #89 (line in Coconut source)
+                        _coconut_match_check_0 = True  #89 (line in Coconut source)
+            if _coconut_match_check_0:  #89 (line in Coconut source)
+                s = _coconut_match_set_name_s  #89 (line in Coconut source)
 
-                return _coconut_tail_call_of(s.decode("latin-1").lower().encode)("latin-1")  #76 (line in Coconut source)
+                return _coconut_tail_call_of(s.decode("latin-1").lower().encode)("latin-1")  #89 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #77 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #77 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)):  #77 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #77 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_3, (list, tuple)):  #77 (line in Coconut source)
-                    _coconut_match_set_name_s = _coconut_match_temp_3  #77 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #77 (line in Coconut source)
-                        _coconut_match_check_0 = True  #77 (line in Coconut source)
-            if _coconut_match_check_0:  #77 (line in Coconut source)
-                s = _coconut_match_set_name_s  #77 (line in Coconut source)
+        if not _coconut_match_check_0:  #90 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #90 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)):  #90 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #90 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_3, (list, tuple)):  #90 (line in Coconut source)
+                    _coconut_match_set_name_s = _coconut_match_temp_3  #90 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #90 (line in Coconut source)
+                        _coconut_match_check_0 = True  #90 (line in Coconut source)
+            if _coconut_match_check_0:  #90 (line in Coconut source)
+                s = _coconut_match_set_name_s  #90 (line in Coconut source)
 
-                return _coconut_tail_call_of(type(s))([foldCase(x) for x in s])  #77 (line in Coconut source)
+                return _coconut_tail_call_of(type(s))([foldCase(x) for x in s])  #90 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #78 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #78 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)):  #78 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #78 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_match_temp_4  #78 (line in Coconut source)
-                if not _coconut_match_kwargs:  #78 (line in Coconut source)
-                    _coconut_match_check_0 = True  #78 (line in Coconut source)
-            if _coconut_match_check_0:  #78 (line in Coconut source)
-                s = _coconut_match_set_name_s  #78 (line in Coconut source)
+        if not _coconut_match_check_0:  #91 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #91 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)):  #91 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #91 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_match_temp_4  #91 (line in Coconut source)
+                if not _coconut_match_kwargs:  #91 (line in Coconut source)
+                    _coconut_match_check_0 = True  #91 (line in Coconut source)
+            if _coconut_match_check_0:  #91 (line in Coconut source)
+                s = _coconut_match_set_name_s  #91 (line in Coconut source)
 
-                return _coconut_tail_call_of(noInstance)("FoldCase", s)  #78 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #66 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def foldCase[S]:', _coconut_match_args, _coconut_match_kwargs)  #66 (line in Coconut source)
+                return _coconut_tail_call_of(noInstance)("FoldCase", s)  #91 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #79 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def foldCase[S]:', _coconut_match_args, _coconut_match_kwargs)  #79 (line in Coconut source)
 
-_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #81 (line in Coconut source)
 
-@_coconut_tco  #81 (line in Coconut source)
-def mk(s: _coconut_typevar_S_2) -> CI[_coconut_typevar_S_2]:  #81 (line in Coconut source)
+
+
+_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #94 (line in Coconut source)
+
+@_coconut_tco  #94 (line in Coconut source)
+def mk(s: _coconut_typevar_S_2) -> CI[_coconut_typevar_S_2]:  #94 (line in Coconut source)
     """
     mk :: FoldCase s => s -> CI s
-    """  #84 (line in Coconut source)
-    return _coconut_tail_call_of(CI)(s, foldCase(s))  #85 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return _coconut_tail_call_of(CI)(s, foldCase(s))  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mk)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mk)  #94 (line in Coconut source)
 
 
-_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #88 (line in Coconut source)
+_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #101 (line in Coconut source)
 
-def original(x: CI[_coconut_typevar_S_3]) -> _coconut_typevar_S_3:  #88 (line in Coconut source)
+def original(x: CI[_coconut_typevar_S_3]) -> _coconut_typevar_S_3:  #101 (line in Coconut source)
     """
     original :: CI s -> s
     -- as it was written
-    """  #92 (line in Coconut source)
-    return x.original  #93 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return x.original  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(original)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(original)  #101 (line in Coconut source)
 
 
-_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #96 (line in Coconut source)
+_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #109 (line in Coconut source)
 
-def foldedCase(x: CI[_coconut_typevar_S_4]) -> _coconut_typevar_S_4:  #96 (line in Coconut source)
+def foldedCase(x: CI[_coconut_typevar_S_4]) -> _coconut_typevar_S_4:  #109 (line in Coconut source)
     """
     foldedCase :: CI s -> s
     -- the form that's compared
-    """  #100 (line in Coconut source)
-    return x.foldedCase  #101 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    return x.foldedCase  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldedCase)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldedCase)  #109 (line in Coconut source)
 
 
-_coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #104 (line in Coconut source)
-_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #104 (line in Coconut source)
+_coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #117 (line in Coconut source)
+_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #117 (line in Coconut source)
 
-@_coconut_tco  #104 (line in Coconut source)
-def map(func: _coconut.typing.Callable[[_coconut_typevar_S_5], _coconut_typevar_R_0], x: CI[_coconut_typevar_S_5]) -> CI[_coconut_typevar_R_0]:  #104 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def map(func: _coconut.typing.Callable[[_coconut_typevar_S_5], _coconut_typevar_R_0], x: CI[_coconut_typevar_S_5]) -> CI[_coconut_typevar_R_0]:  #117 (line in Coconut source)
     """
     map :: FoldCase s2 => (s1 -> s2) -> CI s1 -> CI s2
     -- (CI isn't a Functor: what func does to the case has to be undone)
-    """  #108 (line in Coconut source)
-    return _coconut_tail_call_of(mk)(func(x.original))  #109 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    return _coconut_tail_call_of(mk)(func(x.original))  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #117 (line in Coconut source)
 
 
-@_coconut_tco  #112 (line in Coconut source)
-def traverse(func: _coconut.typing.Callable[[T.Any], T.Any], x: CI[T.Any]) -> T.Any:  #112 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def traverse(func: _coconut.typing.Callable[[T.Any], T.Any], x: CI[T.Any]) -> T.Any:  #125 (line in Coconut source)
     """
     traverse :: (FoldCase s2, Applicative f) => (s1 -> f s2) -> CI s1 -> f (CI s2)
-    """  #115 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(mk, func(x.original))  #116 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(mk, func(x.original))  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverse)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverse)  #125 (line in Coconut source)
 
 
-__all__ = [  #119 (line in Coconut source)
-    "CI",  #120 (line in Coconut source)
-    "foldCase",  #121 (line in Coconut source)
-    "mk",  #122 (line in Coconut source)
-    "original",  #123 (line in Coconut source)
-    "foldedCase",  #124 (line in Coconut source)
-    "map",  #125 (line in Coconut source)
-    "traverse"]  #126 (line in Coconut source)
+__all__ = [  #132 (line in Coconut source)
+    "CI",  #133 (line in Coconut source)
+    "foldCase",  #134 (line in Coconut source)
+    "mk",  #135 (line in Coconut source)
+    "original",  #136 (line in Coconut source)
+    "foldedCase",  #137 (line in Coconut source)
+    "map",  #138 (line in Coconut source)
+    "traverse"]  #139 (line in Coconut source)

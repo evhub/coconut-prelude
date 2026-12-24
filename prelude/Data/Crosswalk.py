@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe11f3bcc
+# __coconut_hash__ = 0xf4ed7f7c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Data/Crosswalk.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -160,7 +160,8 @@ if TYPE_CHECKING:  #29 (line in Coconut source)
 #  strs stay strs, and other iterables become lists)
         _coconut_case_xs_1 = _coconut_sentinel  #43 (line in Coconut source)
         example = _coconut_case_xs_1 if (isinstance)(_coconut_case_xs_1, _Sequence) else []  #44 (line in Coconut source)
-        return fmap(_coconut_partial(rebuild, example), foldr(lambda x, acc: alignWith(_cons, func(x), acc), nil, _coconut_case_xs_1))  #45 (line in Coconut source)
+        return fmap(  #45 (line in Coconut source)
+            _coconut_partial(rebuild, example), foldr(lambda x, acc: alignWith(_cons, func(x), acc), nil, _coconut_case_xs_1))  #46 (line in Coconut source)
 
 
 else:  #29 (line in Coconut source)
@@ -306,7 +307,8 @@ else:  #29 (line in Coconut source)
                 xs = _coconut_match_set_name_xs  #43 (line in Coconut source)
 
                 example = xs if (isinstance)(xs, _Sequence) else []  #44 (line in Coconut source)
-                return _coconut_tail_call_of(fmap)(_coconut_partial(rebuild, example), foldr(lambda x, acc: alignWith(_cons, func(x), acc), nil, xs))  #45 (line in Coconut source)
+                return _coconut_tail_call_of(fmap)(_coconut_partial(  #45 (line in Coconut source)
+                    rebuild, example), foldr(lambda x, acc: alignWith(_cons, func(x), acc), nil, xs))  #46 (line in Coconut source)
 
 
 
@@ -316,17 +318,17 @@ else:  #29 (line in Coconut source)
 
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def sequenceL(xs: T.Any) -> T.Any:  #48 (line in Coconut source)
+@_coconut_tco  #50 (line in Coconut source)
+def sequenceL(xs: T.Any) -> T.Any:  #50 (line in Coconut source)
     """
     sequenceL :: (Crosswalk t, Align f) => t (f a) -> f (t a)
-    """  #51 (line in Coconut source)
-    return _coconut_tail_call_of(crosswalk)(ident, xs)  #52 (line in Coconut source)
+    """  #53 (line in Coconut source)
+    return _coconut_tail_call_of(crosswalk)(ident, xs)  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequenceL)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequenceL)  #50 (line in Coconut source)
 
 
-__all__ = [  #55 (line in Coconut source)
-    "crosswalk",  #56 (line in Coconut source)
-    "sequenceL"]  #57 (line in Coconut source)
+__all__ = [  #57 (line in Coconut source)
+    "crosswalk",  #58 (line in Coconut source)
+    "sequenceL"]  #59 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc092fb7f
+# __coconut_hash__ = 0x95697669
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Media/Language.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -133,90 +133,90 @@ class Language(_coconut.typing.NamedTuple("Language", [("parts", '_coconut.typin
 
 
     def __renderHeader__(self) -> bytes:  #23 (line in Coconut source)
-        return b"-".join((part.original for part in self.parts)) or b"*"  #23 (line in Coconut source)
+        return (b"-".join((part.original for part in self.parts)) or b"*")  #24 (line in Coconut source)
 
 
-    @staticmethod  #25 (line in Coconut source)
-    @_coconut_tco  #26 (line in Coconut source)
-    def __fromString__(s: str) -> Language:  #26 (line in Coconut source)
-        return _coconut_tail_call_of(language)(s)  #26 (line in Coconut source)
+    @staticmethod  #27 (line in Coconut source)
+    @_coconut_tco  #28 (line in Coconut source)
+    def __fromString__(s: str) -> Language:  #28 (line in Coconut source)
+        return _coconut_tail_call_of(language)(s)  #28 (line in Coconut source)
 
 
-    @staticmethod  #28 (line in Coconut source)
-    @_coconut_tco  #29 (line in Coconut source)
-    def __parseAccept__(s: bytes) -> Maybe[Language]:  #29 (line in Coconut source)
-        if s == b"*":  #30 (line in Coconut source)
-            return _coconut_tail_call_of(Just)(Language(()))  #30 (line in Coconut source)
-        if _language.fullmatch(s):  #31 (line in Coconut source)
-            return _coconut_tail_call_of(Just)(Language((tuple)((map)(mk, s.split(b"-")))))  #31 (line in Coconut source)
-        return nothing  #32 (line in Coconut source)
+    @staticmethod  #30 (line in Coconut source)
+    @_coconut_tco  #31 (line in Coconut source)
+    def __parseAccept__(s: bytes) -> Maybe[Language]:  #31 (line in Coconut source)
+        if s == b"*":  #32 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(Language(()))  #32 (line in Coconut source)
+        if _language.fullmatch(s):  #33 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(Language((tuple)((map)(mk, s.split(b"-")))))  #33 (line in Coconut source)
+        return nothing  #34 (line in Coconut source)
 
 
-    def __matches__(self, other: Language, /) -> bool:  #35 (line in Coconut source)
-        return tuple(self.parts[:len(other.parts)]) == tuple(other.parts)  #35 (line in Coconut source)
+    def __matches__(self, other: Language, /) -> bool:  #37 (line in Coconut source)
+        return (tuple(self.parts[:len(other.parts)]) == tuple(other.parts))  #38 (line in Coconut source)
 
 
-    def __moreSpecificThan__(self, other: Language, /) -> bool:  #37 (line in Coconut source)
-        return self.__matches__(other) and len(self.parts) > len(other.parts)  #38 (line in Coconut source)
+    def __moreSpecificThan__(self, other: Language, /) -> bool:  #41 (line in Coconut source)
+        return self.__matches__(other) and len(self.parts) > len(other.parts)  #42 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('parts',))  #38 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('parts',))  #42 (line in Coconut source)
 
-def toParts(lang: Language) -> _coconut.typing.Sequence[CI[bytes]]:  #41 (line in Coconut source)
+def toParts(lang: Language) -> _coconut.typing.Sequence[CI[bytes]]:  #45 (line in Coconut source)
     """
     toParts :: Language -> [CI ByteString]
-    """  #44 (line in Coconut source)
-    return lang.parts  #45 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return lang.parts  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toParts)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toParts)  #45 (line in Coconut source)
 
 
-def language(s: str) -> Language:  #48 (line in Coconut source)
+def language(s: str) -> Language:  #52 (line in Coconut source)
     """
     fromString :: String -> Language
     -- for a literal, or a ValueError if it isn't one
-    """  #52 (line in Coconut source)
-    _coconut_case_match_to_0 = Language.__parseAccept__(s.encode())  #53 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #54 (line in Coconut source)
-    if TYPE_CHECKING:  #54 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #54 (line in Coconut source)
-        _coconut_match_set_name_found = _coconut_sentinel  #54 (line in Coconut source)
-        found = _coconut_sentinel  #54 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #54 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #54 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #54 (line in Coconut source)
-            _coconut_match_set_name_found = _coconut_match_temp_0[0]  #54 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #54 (line in Coconut source)
-    if _coconut_case_match_check_0:  #54 (line in Coconut source)
-        found = _coconut_match_set_name_found  #54 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #54 (line in Coconut source)
-        return found  #55 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #56 (line in Coconut source)
-        if TYPE_CHECKING:  #56 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #56 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #56 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #56 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #56 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #56 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #56 (line in Coconut source)
-            raise ValueError(f"Invalid language literal {s}")  #57 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    _coconut_case_match_to_0 = Language.__parseAccept__(s.encode())  #57 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #58 (line in Coconut source)
+    if TYPE_CHECKING:  #58 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #58 (line in Coconut source)
+        _coconut_match_set_name_found = _coconut_sentinel  #58 (line in Coconut source)
+        found = _coconut_sentinel  #58 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #58 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #58 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #58 (line in Coconut source)
+            _coconut_match_set_name_found = _coconut_match_temp_0[0]  #58 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #58 (line in Coconut source)
+    if _coconut_case_match_check_0:  #58 (line in Coconut source)
+        found = _coconut_match_set_name_found  #58 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #58 (line in Coconut source)
+        return found  #59 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #60 (line in Coconut source)
+        if TYPE_CHECKING:  #60 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #60 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #60 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #60 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #60 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #60 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #60 (line in Coconut source)
+            raise ValueError(f"Invalid language literal {s}")  #61 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #53 (line in Coconut source)
-        if TYPE_CHECKING:  #53 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #53 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #53 (line in Coconut source)
-                _coconut.match_already_handled()  #53 (line in Coconut source)
-            else:  #53 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #53 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #53 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #57 (line in Coconut source)
+        if TYPE_CHECKING:  #57 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #57 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #57 (line in Coconut source)
+                _coconut.match_already_handled()  #57 (line in Coconut source)
+            else:  #57 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #57 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #57 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(language)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(language)  #52 (line in Coconut source)
 
 
-__all__ = [  #60 (line in Coconut source)
-    "Language",  #61 (line in Coconut source)
-    "toParts",  #62 (line in Coconut source)
-    "language"]  #63 (line in Coconut source)
+__all__ = [  #64 (line in Coconut source)
+    "Language",  #65 (line in Coconut source)
+    "toParts",  #66 (line in Coconut source)
+    "language"]  #67 (line in Coconut source)

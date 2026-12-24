@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x782a29c
+# __coconut_hash__ = 0xfbea704e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/ValidateHeaders.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -252,142 +252,153 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(validateHeadersMiddleware)  #43
 
 @_coconut_tco  #50 (line in Coconut source)
 def _validating(  #50 (line in Coconut source)
-    settings: ValidateHeadersSettings, app: Application, req: Request, respond: _coconut.typing.Callable[[Response], IO[ResponseReceived]]  #51 (line in Coconut source)
-    ) -> IO[ResponseReceived]:  #52 (line in Coconut source)
-    return _coconut_tail_call_of(app)(req, lambda res: (  #53 (line in Coconut source)
-        respond(res) if (problem := next(filter(None, map(_problem, responseHeaders(res))), None)) is None  #54 (line in Coconut source)
-        else settings.onInvalidHeader(problem)(app)(req, respond)))  #55 (line in Coconut source)
+    settings: ValidateHeadersSettings,  #51 (line in Coconut source)
+    app: Application,  #52 (line in Coconut source)
+    req: Request,  #53 (line in Coconut source)
+    respond: _coconut.typing.Callable[[Response], IO[ResponseReceived]]  #54 (line in Coconut source)
+    ) -> IO[ResponseReceived]:  #55 (line in Coconut source)
+    return _coconut_tail_call_of(app)(req, lambda res: (  #56 (line in Coconut source)
+        respond(res)  #57 (line in Coconut source)
+        if (problem := next(filter(None, map(_problem, responseHeaders(res))), None))  #58 (line in Coconut source)
+        is None  #59 (line in Coconut source)
+        else settings.onInvalidHeader(problem)(app)(req, respond)))  #60 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_validating)  #50 (line in Coconut source)
 
 
-_DELIMITERS = frozenset(b'"(),/:;<=>?@[\\]{}')  #59 (line in Coconut source)
+_DELIMITERS = frozenset(b'"(),/:;<=>?@[\\]{}')  #64 (line in Coconut source)
 
 
-def _problem(header: Header) -> _coconut.typing.Optional[InvalidHeader]:  #62 (line in Coconut source)
-    """What's wrong with a header, if anything is."""  #63 (line in Coconut source)
-    name, value = header[0].original, header[1]  #64 (line in Coconut source)
-    reasons: _coconut.typing.Iterable[InvalidHeaderReason] = (_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in  #65 (line in Coconut source)
-        (lambda: [InvalidOctetInHeaderName(octet) for octet in name if not 33 <= octet <= 126 or octet in _DELIMITERS],  #66 (line in Coconut source)
-        lambda: [InvalidOctetInHeaderValue(octet) for octet in value if (octet < 32 and octet != 9) or octet == 127],  #67 (line in Coconut source)
-        lambda: ([TrailingWhitespaceInHeaderValue(),] if value != value.strip(b" \t") else [])))))  #68 (line in Coconut source)
-    return next((InvalidHeader(header, reason) for reason in reasons), None)  #70 (line in Coconut source)
+def _problem(header: Header) -> _coconut.typing.Optional[InvalidHeader]:  #67 (line in Coconut source)
+    """What's wrong with a header, if anything is."""  #68 (line in Coconut source)
+    name, value = header[0].original, header[1]  #69 (line in Coconut source)
+    reasons: _coconut.typing.Iterable[InvalidHeaderReason] = (_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in  #70 (line in Coconut source)
+        (lambda: [  #71 (line in Coconut source)
+            InvalidOctetInHeaderName(octet)  #72 (line in Coconut source)
+            for octet in name  #73 (line in Coconut source)
+            if not 33 <= octet <= 126 or octet in _DELIMITERS],  #74 (line in Coconut source)
+        lambda: [  #76 (line in Coconut source)
+            InvalidOctetInHeaderValue(octet)  #77 (line in Coconut source)
+            for octet in value  #78 (line in Coconut source)
+            if (octet < 32 and octet != 9) or octet == 127],  #79 (line in Coconut source)
+        lambda: ([TrailingWhitespaceInHeaderValue(),] if value != value.strip(b" \t") else [])))))  #81 (line in Coconut source)
+    return next((InvalidHeader(header, reason) for reason in reasons), None)  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_problem)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_problem)  #67 (line in Coconut source)
 
 
-def _show_octet(octet: int) -> str:  #73 (line in Coconut source)
-    return f"'{chr(octet)}' (0x{octet:02X})" if 33 <= octet <= 126 else f"0x{octet:02X}"  #73 (line in Coconut source)
+def _show_octet(octet: int) -> str:  #86 (line in Coconut source)
+    return (f"'{chr(octet)}' (0x{octet:02X})" if 33 <= octet <= 126 else f"0x{octet:02X}")  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_octet)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_octet)  #86 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #76 (line in Coconut source)
-    def _show_reason(reason: InvalidHeaderReason) -> str:  #76 (line in Coconut source)
+if TYPE_CHECKING:  #91 (line in Coconut source)
+    def _show_reason(reason: InvalidHeaderReason) -> str:  #91 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #76 (line in Coconut source)
-            if _coconut.isinstance(reason, InvalidOctetInHeaderName) or _coconut.isinstance(reason, InvalidOctetInHeaderValue) or _coconut.isinstance(reason, TrailingWhitespaceInHeaderValue):  #76 (line in Coconut source)
-                pass  #76 (line in Coconut source)
-            else:  #76 (line in Coconut source)
-                _coconut.match_must_be_total(reason)  #76 (line in Coconut source)
-        if _coconut.isinstance(reason, InvalidOctetInHeaderName):  #78 (line in Coconut source)
-            _coconut_case_octet_0 = reason.octet  #78 (line in Coconut source)
-            return f"Name contains invalid octet {_show_octet(_coconut_case_octet_0)}"  #78 (line in Coconut source)
-        if _coconut.isinstance(reason, InvalidOctetInHeaderValue):  #79 (line in Coconut source)
-            _coconut_case_octet_1 = reason.octet  #79 (line in Coconut source)
-            return f"Value contains invalid octet {_show_octet(_coconut_case_octet_1)}"  #79 (line in Coconut source)
-        if _coconut.isinstance(reason, TrailingWhitespaceInHeaderValue):  #80 (line in Coconut source)
-            return "Value contains trailing whitespace."  #80 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #76 (line in Coconut source)
-else:  #76 (line in Coconut source)
-    @_coconut_match_params('1 reason', {"reason": 'InvalidHeaderReason', "return": 'str'})  #76 (line in Coconut source)
-    def _show_reason(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #76 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #76 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #76 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #76 (line in Coconut source)
-        if not _coconut_match_check_0:  #78 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #78 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #78 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, InvalidOctetInHeaderName):  #78 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is InvalidOctetInHeaderName and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, InvalidOctetInHeaderName, 'InvalidOctetInHeaderName', 1)  #78 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #78 (line in Coconut source)
-                        _coconut_match_set_name_octet = _coconut_match_temp_1[0]  #78 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #78 (line in Coconut source)
-                            _coconut_match_check_0 = True  #78 (line in Coconut source)
-            if _coconut_match_check_0:  #78 (line in Coconut source)
-                octet = _coconut_match_set_name_octet  #78 (line in Coconut source)
-
-                return f"Name contains invalid octet {_show_octet(octet)}"  #78 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #79 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #79 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #79 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, InvalidOctetInHeaderValue):  #79 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is InvalidOctetInHeaderValue and _coconut.len(_coconut_match_temp_2) == 1 else _coconut_match_data_fields(_coconut_match_temp_2, InvalidOctetInHeaderValue, 'InvalidOctetInHeaderValue', 1)  #79 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #79 (line in Coconut source)
-                        _coconut_match_set_name_octet = _coconut_match_temp_3[0]  #79 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #79 (line in Coconut source)
-                            _coconut_match_check_0 = True  #79 (line in Coconut source)
-            if _coconut_match_check_0:  #79 (line in Coconut source)
-                octet = _coconut_match_set_name_octet  #79 (line in Coconut source)
-
-                return f"Value contains invalid octet {_show_octet(octet)}"  #79 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #80 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #80 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0]  #80 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, TrailingWhitespaceInHeaderValue):  #80 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is TrailingWhitespaceInHeaderValue and _coconut.len(_coconut_match_temp_4) == 0 else _coconut_match_data_fields(_coconut_match_temp_4, TrailingWhitespaceInHeaderValue, 'TrailingWhitespaceInHeaderValue', 0)  #80 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #80 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #80 (line in Coconut source)
-                            _coconut_match_check_0 = True  #80 (line in Coconut source)
-            if _coconut_match_check_0:  #80 (line in Coconut source)
-
-                return "Value contains trailing whitespace."  #80 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #91 (line in Coconut source)
+            if _coconut.isinstance(reason, InvalidOctetInHeaderName) or _coconut.isinstance(reason, InvalidOctetInHeaderValue) or _coconut.isinstance(reason, TrailingWhitespaceInHeaderValue):  #91 (line in Coconut source)
+                pass  #91 (line in Coconut source)
+            else:  #91 (line in Coconut source)
+                _coconut.match_must_be_total(reason)  #91 (line in Coconut source)
+        if _coconut.isinstance(reason, InvalidOctetInHeaderName):  #93 (line in Coconut source)
+            _coconut_case_octet_0 = reason.octet  #93 (line in Coconut source)
+            return (f"Name contains invalid octet {_show_octet(_coconut_case_octet_0)}")  #94 (line in Coconut source)
+        if _coconut.isinstance(reason, InvalidOctetInHeaderValue):  #96 (line in Coconut source)
+            _coconut_case_octet_1 = reason.octet  #96 (line in Coconut source)
+            return (f"Value contains invalid octet {_show_octet(_coconut_case_octet_1)}")  #97 (line in Coconut source)
+        if _coconut.isinstance(reason, TrailingWhitespaceInHeaderValue):  #99 (line in Coconut source)
+            return "Value contains trailing whitespace."  #99 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #91 (line in Coconut source)
+else:  #91 (line in Coconut source)
+    @_coconut_match_params('1 reason', {"reason": 'InvalidHeaderReason', "return": 'str'})  #91 (line in Coconut source)
+    def _show_reason(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #91 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #76 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _show_reason:', _coconut_match_args, _coconut_match_kwargs)  #76 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #91 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #91 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #91 (line in Coconut source)
+        if not _coconut_match_check_0:  #93 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #93 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #93 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, InvalidOctetInHeaderName):  #93 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is InvalidOctetInHeaderName and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, InvalidOctetInHeaderName, 'InvalidOctetInHeaderName', 1)  #93 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #93 (line in Coconut source)
+                        _coconut_match_set_name_octet = _coconut_match_temp_1[0]  #93 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #93 (line in Coconut source)
+                            _coconut_match_check_0 = True  #93 (line in Coconut source)
+            if _coconut_match_check_0:  #93 (line in Coconut source)
+                octet = _coconut_match_set_name_octet  #93 (line in Coconut source)
+
+                return (f"Name contains invalid octet {_show_octet(octet)}")  #94 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #96 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #96 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #96 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, InvalidOctetInHeaderValue):  #96 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is InvalidOctetInHeaderValue and _coconut.len(_coconut_match_temp_2) == 1 else _coconut_match_data_fields(_coconut_match_temp_2, InvalidOctetInHeaderValue, 'InvalidOctetInHeaderValue', 1)  #96 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #96 (line in Coconut source)
+                        _coconut_match_set_name_octet = _coconut_match_temp_3[0]  #96 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #96 (line in Coconut source)
+                            _coconut_match_check_0 = True  #96 (line in Coconut source)
+            if _coconut_match_check_0:  #96 (line in Coconut source)
+                octet = _coconut_match_set_name_octet  #96 (line in Coconut source)
+
+                return (f"Value contains invalid octet {_show_octet(octet)}")  #97 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #99 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #99 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0]  #99 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, TrailingWhitespaceInHeaderValue):  #99 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is TrailingWhitespaceInHeaderValue and _coconut.len(_coconut_match_temp_4) == 0 else _coconut_match_data_fields(_coconut_match_temp_4, TrailingWhitespaceInHeaderValue, 'TrailingWhitespaceInHeaderValue', 0)  #99 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #99 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #99 (line in Coconut source)
+                            _coconut_match_check_0 = True  #99 (line in Coconut source)
+            if _coconut_match_check_0:  #99 (line in Coconut source)
+
+                return "Value contains trailing whitespace."  #99 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #91 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _show_reason:', _coconut_match_args, _coconut_match_kwargs)  #91 (line in Coconut source)
 
-@_coconut_tco  #83 (line in Coconut source)
-def _explained(problem: InvalidHeader) -> Response:  #83 (line in Coconut source)
-    return _coconut_tail_call_of(responseLBS)(status500, [("Content-Type", "text/plain"),], b"".join([  #84 (line in Coconut source)
-        b"Invalid response header found:\nIn header '",  #85 (line in Coconut source)
-        problem.header[0].original,  #86 (line in Coconut source)
-        b"' with value '",  #87 (line in Coconut source)
-        problem.header[1],  #88 (line in Coconut source)
-        b"': ",  #89 (line in Coconut source)
-        _show_reason(problem.reason).encode(),  #90 (line in Coconut source)
-        b"\nYou are seeing this error message because validateHeadersMiddleware is enabled."]))  #91 (line in Coconut source)
+
+
+
+@_coconut_tco  #102 (line in Coconut source)
+def _explained(problem: InvalidHeader) -> Response:  #102 (line in Coconut source)
+    return _coconut_tail_call_of(responseLBS)(status500, [("Content-Type", "text/plain"),], b"".join([  #103 (line in Coconut source)
+        b"Invalid response header found:\nIn header '",  #104 (line in Coconut source)
+        problem.header[0].original,  #105 (line in Coconut source)
+        b"' with value '",  #106 (line in Coconut source)
+        problem.header[1],  #107 (line in Coconut source)
+        b"': ",  #108 (line in Coconut source)
+        _show_reason(problem.reason).encode(),  #109 (line in Coconut source)
+        b"\nYou are seeing this error message because validateHeadersMiddleware is enabled."]))  #110 (line in Coconut source)
 
 
 #: defaultValidateHeadersSettings :: ValidateHeadersSettings
 #: -- responds with what's wrong instead
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_explained)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_explained)  #102 (line in Coconut source)
 
 
-defaultValidateHeadersSettings: ValidateHeadersSettings = ValidateHeadersSettings(  #97 (line in Coconut source)
-    lambda problem: lambda _app: lambda _req, respond: respond(_explained(problem)))  #98 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #97 (line in Coconut source)
+defaultValidateHeadersSettings: ValidateHeadersSettings = ValidateHeadersSettings(  #116 (line in Coconut source)
+    lambda problem: lambda _app: lambda _req, respond: respond(_explained(problem)))  #117 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #116 (line in Coconut source)
 
 
-__all__ = [  #102 (line in Coconut source)
-    "InvalidHeaderReason",  #103 (line in Coconut source)
-    "InvalidHeader",  #104 (line in Coconut source)
-    "ValidateHeadersSettings",  #105 (line in Coconut source)
-    "validateHeadersMiddleware",  #106 (line in Coconut source)
-    "defaultValidateHeadersSettings",  #107 (line in Coconut source)
-    "InvalidOctetInHeaderName",  #108 (line in Coconut source)
-    "InvalidOctetInHeaderValue",  #109 (line in Coconut source)
-    "TrailingWhitespaceInHeaderValue"]  #110 (line in Coconut source)
+__all__ = [  #121 (line in Coconut source)
+    "InvalidHeaderReason",  #122 (line in Coconut source)
+    "InvalidHeader",  #123 (line in Coconut source)
+    "ValidateHeadersSettings",  #124 (line in Coconut source)
+    "validateHeadersMiddleware",  #125 (line in Coconut source)
+    "defaultValidateHeadersSettings",  #126 (line in Coconut source)
+    "InvalidOctetInHeaderName",  #127 (line in Coconut source)
+    "InvalidOctetInHeaderValue",  #128 (line in Coconut source)
+    "TrailingWhitespaceInHeaderValue"]  #129 (line in Coconut source)

@@ -55,7 +55,9 @@ description: Lens = lens(_description, (e, s) => _rebuilt(e, description=s))
 handle: Lens = lens(ioeGetHandle, (e, h) => _rebuilt(e, handle=_from_maybe(h)))
 
 #: fileName :: Lens' IOException (Maybe FilePath)
-fileName: Lens = lens(ioeGetFileName, (e, name) => _rebuilt(e, filename=_from_maybe(name)))
+fileName: Lens = lens(
+    ioeGetFileName, (e, name) => _rebuilt(e, filename=_from_maybe(name))
+)
 
 
 def _get_errno(e: T.Any) -> Maybe[int] = nothing if e.errno is None else Just(e.errno)

@@ -8,7 +8,14 @@ from prelude.base.classes import bind, \fmap
 from prelude.base.io import IO
 from prelude.base.types import Just
 from prelude.Network.WebSockets.Extensions import Extension
-from prelude.Network.WebSockets.Types import Close, Control, Data, Message, Text, decodeUtf8Strict
+from prelude.Network.WebSockets.Types import (
+    Close,
+    Control,
+    Data,
+    Message,
+    Text,
+    decodeUtf8Strict,
+)
 
 
 case def _checked:

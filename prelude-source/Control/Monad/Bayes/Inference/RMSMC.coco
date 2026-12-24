@@ -14,16 +14,28 @@ from prelude.Control.Monad.Bayes.Sequential.Coroutine import hoistFirst, sequent
 from prelude.Control.Monad.Bayes.Traced import TracedT, hoist, marginal, mhStep
 
 
-def rmsmc[A](mcmcConfig: MCMCConfig, smcConfig: SMCConfig, m: Measure[A]) -> PopulationT[A]:
+def rmsmc[A](
+    mcmcConfig: MCMCConfig,
+    smcConfig: SMCConfig,
+    m: Measure[A],
+) -> PopulationT[A]:
     """
     rmsmc :: MonadDistribution m => MCMCConfig -> SMCConfig m -> SequentialT (TracedT (PopulationT m)) a -> PopulationT m a
     """
 
     def move(particles: TracedT[T.Any]) -> TracedT[T.Any] =
-        reduce((now, _) => mhStep(now), range(mcmcConfig.numMCMCSteps), hoist(smcConfig.resampler, particles))
+        reduce(
+            (now, _) => mhStep(now),
+            range(mcmcConfig.numMCMCSteps),
+            hoist(smcConfig.resampler, particles),
+        )
 
     return marginal(
-        sequentially(move, smcConfig.numSteps, hoistFirst(hoist$(withParticles$(smcConfig.numParticles)), m))
+        sequentially(
+            move,
+            smcConfig.numSteps,
+            hoistFirst(hoist$(withParticles$(smcConfig.numParticles)), m),
+        )
     )
 
 

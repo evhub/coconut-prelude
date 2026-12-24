@@ -17,23 +17,61 @@ from prelude.base.deriving import deriving, Read
 from prelude.base.do_notation import do
 from prelude.base.foldable import mapM
 from prelude.base.io import IO
-from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, either, maybe, nothing
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    Unit,
+    either,
+    maybe,
+    nothing,
+)
 from prelude.Brick.AttrMap import AttrName, attrName
 from prelude.Brick.Types.Common import Location
 from prelude.Brick.Types.EventM import EventM, get, modify, put
 from prelude.Brick.Types.Internal import Widget
 from prelude.Brick.Widgets.Core import (
-    Max, fill, forceAttr, hBox, hLimit, padRight, putCursor, showCursor, str_, txt, vBox, vLimit, withDefAttr
+    Max,
+    fill,
+    forceAttr,
+    hBox,
+    hLimit,
+    padRight,
+    putCursor,
+    showCursor,
+    str_,
+    txt,
+    vBox,
+    vLimit,
+    withDefAttr,
 )
 from prelude.Brick.Widgets.List import (
-    List, handleListEvent, listMoveBy, listMoveByPages, listMovePageDown, listMovePageUp, listMoveTo, listMoveToEnd,
+    List,
+    handleListEvent,
+    listMoveBy,
+    listMoveByPages,
+    listMovePageDown,
+    listMovePageUp,
+    listMoveTo,
+    listMoveToEnd,
     listSelectedAttr, listSelectedElement, listSelectedFocusedAttr, list_, renderList,
 )
 from prelude.Control.Exception import try_
 from prelude.Control.Lens.Getter import to
 from prelude.Control.Lens.Lens import field
 from prelude.Control.Lens.Zoom import zoom
-from prelude.Graphics.Vty.Input.Events import EvKey, Event, KBS, KChar, KEnter, KEsc, MCtrl
+from prelude.Graphics.Vty.Input.Events import (
+    EvKey,
+    Event,
+    KBS,
+    KChar,
+    KEnter,
+    KEsc,
+    MCtrl,
+)
 from prelude.System.Directory import getCurrentDirectory, listDirectory, makeAbsolute
 
 
@@ -113,14 +151,20 @@ _entries = field("fileBrowserEntries")
 
 @do
 async def newFileBrowser[N](
-    selectable: FileInfo -> bool, name: N, directory: Maybe[str]
+    selectable: FileInfo -> bool,
+    name: N,
+    directory: Maybe[str],
 ) -> IO[FileBrowser[N]]:
     """
     newFileBrowser :: (FileInfo -> Bool) -> n -> Maybe FilePath -> IO (FileBrowser n)
     -- with which files can be selected; in the current directory, if it's Nothing
     """
-    path = await (pure(directory.x) if directory `isinstance` Just else getCurrentDirectory)
-    return setWorkingDirectory(_os.path.normpath(path), FileBrowser(path, list_(name, [], 1), name, selectable))
+    path = await (
+        pure(directory.x) if directory `isinstance` Just else getCurrentDirectory
+    )
+    return setWorkingDirectory(
+        _os.path.normpath(path), FileBrowser(path, list_(name, [], 1), name, selectable)
+    )
 
 
 def fileInfoFileType(info: FileInfo) -> Maybe[FileType] =
@@ -131,7 +175,8 @@ def fileInfoFileType(info: FileInfo) -> Maybe[FileType] =
 def selectDirectories(info: FileInfo) -> bool =
     """selectDirectories :: FileInfo -> Bool -- and links to them"""
     _is_directory(info) or (
-        fileInfoFileType(info) == Just(SymbolicLink()) and info.fileInfoLinkTargetType == Just(Directory())
+        fileInfoFileType(info) == Just(SymbolicLink())
+        and info.fileInfoLinkTargetType == Just(Directory())
     )
 
 
@@ -162,13 +207,22 @@ def getWorkingDirectory(browser: FileBrowser[T.Any]) -> str =
 
 
 @do
-async def setWorkingDirectory[N](path: str, browser: FileBrowser[N]) -> IO[FileBrowser[N]]:
+async def setWorkingDirectory[N](
+    path: str,
+    browser: FileBrowser[N],
+) -> IO[FileBrowser[N]]:
     """
     setWorkingDirectory :: FilePath -> FileBrowser n -> IO (FileBrowser n)
     -- if it can't be read, it's empty, and fileBrowserException says why
     """
-    result: Either[OSError, T.List[FileInfo]] = await try_(entriesForDirectory(path), OSError)
-    parents = [] if path == "/" else [await getFileInfo("..", _os.path.dirname(_os.path.abspath(path)))]
+    result: Either[OSError, T.List[FileInfo]] = await try_(
+        entriesForDirectory(path), OSError
+    )
+    parents = (
+        []
+        if path == "/"
+        else [await getFileInfo("..", _os.path.dirname(_os.path.abspath(path)))]
+    )
     return pure(_filtered(browser._replace(
         fileBrowserWorkingDirectory=path,
         fileBrowserLatestResults=parents + either(const([]), ident, result),
@@ -183,7 +237,11 @@ async def entriesForDirectory(path: str) -> IO[T.List[FileInfo]]:
     whole = await makeAbsolute(path)
     names = await listDirectory(whole)
     infos = await mapM(name => getFileInfo(name, _os.path.join(whole, name)), names)
-    return pure(sorted(infos, key=info => (not _is_directory(info), info.fileInfoFilename.lower())))
+    return pure(
+        sorted(
+            infos, key=info => (not _is_directory(info), info.fileInfoFilename.lower())
+        )
+    )
 
 
 def getFileInfo(name: str, path: str) -> IO[FileInfo] =
@@ -194,9 +252,17 @@ def getFileInfo(name: str, path: str) -> IO[FileInfo] =
 def _file_info(name: str, path: str) -> FileInfo:
     whole = _os.path.abspath(path)
     status = _status(_os.lstat, whole)
-    is_link = status `isinstance` Right and status.x.fileStatusFileType == Just(SymbolicLink())
-    target = either(const(nothing), .fileStatusFileType, _status(_os.stat, whole)) if is_link else nothing
-    return FileInfo(name, "".join(c if c.isprintable() else "?" for c in name), whole, status, target)
+    is_link = status `isinstance` Right and status.x.fileStatusFileType == Just(
+        SymbolicLink()
+    )
+    target = (
+        either(const(nothing), .fileStatusFileType, _status(_os.stat, whole))
+        if is_link
+        else nothing
+    )
+    return FileInfo(
+        name, "".join(c if c.isprintable() else "?" for c in name), whole, status, target
+    )
 
 
 def _status(read: str -> _os.stat_result, path: str) -> Either[OSError, FileStatus]:
@@ -233,12 +299,18 @@ def _filtered[N](browser: FileBrowser[N]) -> FileBrowser[N]:
     ], 1))
 
 
-def setFileBrowserEntryFilter[N](wanted: Maybe[FileInfo -> bool], browser: FileBrowser[N]) -> FileBrowser[N] =
+def setFileBrowserEntryFilter[N](
+    wanted: Maybe[FileInfo -> bool],
+    browser: FileBrowser[N],
+) -> FileBrowser[N] =
     """setFileBrowserEntryFilter :: Maybe (FileInfo -> Bool) -> FileBrowser n -> FileBrowser n"""
     _filtered(browser._replace(fileBrowserEntryFilter=wanted))
 
 
-def updateFileBrowserSearch[N](func: Maybe[str] -> Maybe[str], browser: FileBrowser[N]) -> FileBrowser[N] =
+def updateFileBrowserSearch[N](
+    func: Maybe[str] -> Maybe[str],
+    browser: FileBrowser[N],
+) -> FileBrowser[N] =
     """
     updateFileBrowserSearch :: (Maybe Text -> Maybe Text) -> FileBrowser n -> FileBrowser n
     -- what's searched for; Nothing is not to search
@@ -257,7 +329,11 @@ def fileBrowserIsSearching(browser: FileBrowser[T.Any]) -> bool =
 
 def fileBrowserSelection(browser: FileBrowser[T.Any]) -> T.List[FileInfo] =
     """fileBrowserSelection :: FileBrowser n -> [FileInfo] -- those that have been selected"""
-    [info for info in browser.fileBrowserLatestResults if info.fileInfoFilename in browser.fileBrowserSelectedFiles]
+    [
+        info
+        for info in browser.fileBrowserLatestResults
+        if info.fileInfoFilename in browser.fileBrowserSelectedFiles
+    ]
 
 
 def fileBrowserCursor(browser: FileBrowser[T.Any]) -> Maybe[FileInfo] =
@@ -275,10 +351,14 @@ def _at_cursor(func: (FileInfo, FileBrowser[T.Any]) -> FileBrowser[T.Any]) -> _A
 
 
 def _selecting(
-    change: (frozenset[str], str) -> frozenset[str], info: FileInfo, browser: FileBrowser[T.Any]
+    change: (frozenset[str], str) -> frozenset[str],
+    info: FileInfo,
+    browser: FileBrowser[T.Any],
 ) -> FileBrowser[T.Any] =
     browser._replace(
-        fileBrowserSelectedFiles=change(browser.fileBrowserSelectedFiles, info.fileInfoFilename)
+        fileBrowserSelectedFiles=change(
+            browser.fileBrowserSelectedFiles, info.fileInfoFilename
+        )
     ) if browser.fileBrowserSelectable(info) else browser
 
 
@@ -330,7 +410,9 @@ async def handleFileBrowserEvent(event: Event) -> _Action:
     return (_searching if fileBrowserIsSearching(browser) else _not_searching)(event)
 
 
-def _search_with(func: Maybe[str] -> Maybe[str]) -> _Action = modify(updateFileBrowserSearch$(func))
+def _search_with(func: Maybe[str] -> Maybe[str]) -> _Action = modify(
+    updateFileBrowserSearch$(func)
+)
 
 
 def _searching(event: Event) -> _Action =
@@ -415,12 +497,21 @@ def _summary(info: FileInfo) -> str =
 def renderFileBrowser[N](focused: bool, browser: FileBrowser[N]) -> Widget[N]:
     """renderFileBrowser :: (Show n, Ord n) => Bool -> FileBrowser n -> Widget n"""
     entries = browser.fileBrowserEntries
-    width = max((len(info.fileInfoFilename) for info in entries.listElements), default=0) + 1
-    directory = "".join(c if c.isprintable() else "?" for c in browser.fileBrowserWorkingDirectory)
+    width = (
+        max((len(info.fileInfoFilename) for info in entries.listElements), default=0) + 1
+    )
+    directory = "".join(
+        c if c.isprintable() else "?" for c in browser.fileBrowserWorkingDirectory
+    )
     searching = maybe([], text => [padRight(Max(), hBox([
-        txt("Search: "), showCursor(browser.fileBrowserName, Location(len(text), 0), txt(text))
+        txt("Search: "),
+        showCursor(browser.fileBrowserName, Location(len(text), 0), txt(text)),
     ]))], browser.fileBrowserSearchString)
-    chosen = maybe(vLimit(1, fill(" ")), info => padRight(Max(), txt(_summary(info))), fileBrowserCursor(browser))
+    chosen = maybe(
+        vLimit(1, fill(" ")),
+        info => padRight(Max(), txt(_summary(info))),
+        fileBrowserCursor(browser),
+    )
     return withDefAttr(fileBrowserAttr, vBox([
         withDefAttr(fileBrowserCurrentDirectoryAttr, padRight(Max(), str_(directory))),
         renderList(_render_info$(focused, width, browser), focused, entries),
@@ -430,16 +521,30 @@ def renderFileBrowser[N](focused: bool, browser: FileBrowser[N]) -> Widget[N]:
 
 
 def _render_info(
-    focused: bool, width: int, browser: FileBrowser[T.Any], at_cursor: bool, info: FileInfo
+    focused: bool,
+    width: int,
+    browser: FileBrowser[T.Any],
+    at_cursor: bool,
+    info: FileInfo,
 ) -> Widget[T.Any]:
     selected = info.fileInfoFilename in browser.fileBrowserSelectedFiles
-    name = str_(info.fileInfoSanitizedFilename + ("/" if _is_directory(info) else "") + ("*" if selected else ""))
+    name = str_(
+        info.fileInfoSanitizedFilename
+        + ("/" if _is_directory(info) else "")
+        + ("*" if selected else "")
+    )
     body = hLimit(width, padRight(Max(), putCursor(
         browser.fileBrowserName, Location(0, 0), name
     ) if focused and at_cursor else name))
-    row = padRight(Max(), maybe(body, typ => withDefAttr(_type_info(typ)[0], body), fileInfoFileType(info)))
+    row = padRight(
+        Max(),
+        maybe(
+            body, typ => withDefAttr(_type_info(typ)[0], body), fileInfoFileType(info)
+        ),
+    )
     return (
-        forceAttr(listSelectedFocusedAttr if focused else listSelectedAttr, row) if at_cursor
+        forceAttr(listSelectedFocusedAttr if focused else listSelectedAttr, row)
+        if at_cursor
         else forceAttr(fileBrowserSelectedAttr, row) if selected
         else row
     )

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x49909a4
+# __coconut_hash__ = 0x306b5ef3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_stm.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -102,64 +102,68 @@ from prelude.Control.Concurrent.STM.TVar import modifyTVar  #9 (line in Coconut 
 from prelude.Control.Concurrent.STM.TVar import newTVarIO  #9 (line in Coconut source)
 from prelude.Control.Concurrent.STM.TVar import readTVar  #9 (line in Coconut source)
 from prelude.Control.Concurrent.STM.TVar import writeTVar  #9 (line in Coconut source)
-from prelude.Control.Monad import replicateM_  #10 (line in Coconut source)
-from prelude.Control.Monad.STM import STM  #11 (line in Coconut source)
-from prelude.Control.Monad.STM import atomically  #11 (line in Coconut source)
-from prelude.Control.Monad.STM import check  #11 (line in Coconut source)
-from prelude.Control.Monad.STM import orElse  #11 (line in Coconut source)
-from prelude.Data.IORef import modifyIORef  #12 (line in Coconut source)
-from prelude.Data.IORef import newIORef  #12 (line in Coconut source)
-from prelude.Data.IORef import readIORef  #12 (line in Coconut source)
+from prelude.Control.Monad import replicateM_  #15 (line in Coconut source)
+from prelude.Control.Monad.STM import STM  #16 (line in Coconut source)
+from prelude.Control.Monad.STM import atomically  #16 (line in Coconut source)
+from prelude.Control.Monad.STM import check  #16 (line in Coconut source)
+from prelude.Control.Monad.STM import orElse  #16 (line in Coconut source)
+from prelude.Data.IORef import modifyIORef  #17 (line in Coconut source)
+from prelude.Data.IORef import newIORef  #17 (line in Coconut source)
+from prelude.Data.IORef import readIORef  #17 (line in Coconut source)
 
 
-def waiting(tvar: T.Any) -> int:  #15 (line in Coconut source)
-    return len(tvar._waiters)  #15 (line in Coconut source)
+def waiting(tvar: T.Any) -> int:  #20 (line in Coconut source)
+    return len(tvar._waiters)  #20 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(waiting)  #15 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(waiting)  #20 (line in Coconut source)
 
 
-def test_retry_waits_only_for_what_was_read() -> None:  #18 (line in Coconut source)
-    read, unread, in_first = [unIO(newTVarIO(0)) for _ in range(3)]  #19 (line in Coconut source)
-    runs = unIO(newIORef(0))  #20 (line in Coconut source)
+def test_retry_waits_only_for_what_was_read() -> None:  #23 (line in Coconut source)
+    read, unread, in_first = [unIO(newTVarIO(0)) for _ in range(3)]  #24 (line in Coconut source)
+    runs = unIO(newIORef(0))  #25 (line in Coconut source)
 
-    @_coconut_tco  #22 (line in Coconut source)
-    def counted(stm: T.Any) -> T.Any:  #22 (line in Coconut source)
-        return _coconut_tail_call_of((seqM))(STM(lambda log: (unIO(modifyIORef(runs, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), log)), stm)  #22 (line in Coconut source)
+    @_coconut_tco  #27 (line in Coconut source)
+    def counted(stm: T.Any) -> T.Any:  #27 (line in Coconut source)
+        return _coconut_tail_call_of((seqM))(STM(lambda log: (unIO(modifyIORef(runs, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), log)), stm)  #28 (line in Coconut source)
 
 # it's waiting for everything that it read, even in a branch that retried
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counted, None, lambda: {"T": lambda: T})  #22 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counted, None, lambda: {"T": lambda: T})  #27 (line in Coconut source)
 
 
-    first = (bind)(readTVar(in_first), (lambda x: check(x > 0)))  #25 (line in Coconut source)
-    second = (bind)(readTVar(read), (lambda x: check(x > 0)))  #26 (line in Coconut source)
-    done = unIO(newEmptyMVar)  #27 (line in Coconut source)
-    unIO(forkIO((seqM)(atomically(counted(orElse(first, second))), putMVar(done, ()))))  #28 (line in Coconut source)
-    while not waiting(read):  #29 (line in Coconut source)
-        time.sleep(0.001)  #30 (line in Coconut source)
-    assert (waiting(read), waiting(unread), waiting(in_first)) == (1, 0, 1)  #31 (line in Coconut source)
-    unIO(replicateM_(50, atomically(modifyTVar(unread, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))))  #32 (line in Coconut source)
-    time.sleep(0.15)  #33 (line in Coconut source)
-    assert unIO(readIORef(runs)) == 1  #34 (line in Coconut source)
+    first = (bind)(readTVar(in_first), (lambda x: check(x > 0)))  #32 (line in Coconut source)
+    second = (bind)(readTVar(read), (lambda x: check(x > 0)))  #33 (line in Coconut source)
+    done = unIO(newEmptyMVar)  #34 (line in Coconut source)
+    unIO(forkIO((seqM)(atomically(counted(orElse(first, second))), putMVar(done, ()))))  #35 (line in Coconut source)
+    while not waiting(read):  #36 (line in Coconut source)
+        time.sleep(0.001)  #37 (line in Coconut source)
+    assert (waiting(read), waiting(unread), waiting(in_first)) == (1, 0, 1)  #38 (line in Coconut source)
+    unIO(replicateM_(50, atomically(modifyTVar(unread, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))))  #39 (line in Coconut source)
+    time.sleep(0.15)  #40 (line in Coconut source)
+    assert unIO(readIORef(runs)) == 1  #41 (line in Coconut source)
 # a change that isn't enough runs it again, and then it waits again
-    unIO(atomically(writeTVar(read, 0)))  #36 (line in Coconut source)
-    while unIO(readIORef(runs)) < 2 or not waiting(read):  #37 (line in Coconut source)
-        time.sleep(0.001)  #38 (line in Coconut source)
-    unIO((seqM)(atomically(writeTVar(in_first, 1)), takeMVar(done)))  #39 (line in Coconut source)
-    assert unIO(readIORef(runs)) == 3 and (waiting(read), waiting(in_first)) == (0, 0)  #40 (line in Coconut source)
+    unIO(atomically(writeTVar(read, 0)))  #43 (line in Coconut source)
+    while unIO(readIORef(runs)) < 2 or not waiting(read):  #44 (line in Coconut source)
+        time.sleep(0.001)  #45 (line in Coconut source)
+    unIO((seqM)(atomically(writeTVar(in_first, 1)), takeMVar(done)))  #46 (line in Coconut source)
+    assert unIO(readIORef(runs)) == 3 and (waiting(read), waiting(in_first)) == (0, 0)  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_retry_waits_only_for_what_was_read)  #18 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_retry_waits_only_for_what_was_read)  #23 (line in Coconut source)
 
 
-def test_changing_a_value_in_place() -> None:  #43 (line in Coconut source)
+def test_changing_a_value_in_place() -> None:  #50 (line in Coconut source)
 # Python's lists can be changed without being replaced
-    xs = unIO(newTVarIO([]))  #45 (line in Coconut source)
-    done = unIO(newEmptyMVar)  #46 (line in Coconut source)
-    unIO(forkIO((seqM)(atomically((bind)(readTVar(xs), (lambda ys: check(len(ys) > 0)))), putMVar(done, "seen"))))  #47 (line in Coconut source)
-    while not waiting(xs):  #48 (line in Coconut source)
-        time.sleep(0.001)  #49 (line in Coconut source)
-    unIO(atomically(modifyTVar(xs, lambda ys: ident(ys, side_effect=((lambda _coconut_obj: _coconut_obj.append(1)) if TYPE_CHECKING else _coconut.operator.methodcaller("append", 1))))))  #50 (line in Coconut source)
-    assert unIO(takeMVar(done)) == "seen"  #51 (line in Coconut source)
+    xs = unIO(newTVarIO([]))  #52 (line in Coconut source)
+    done = unIO(newEmptyMVar)  #53 (line in Coconut source)
+    unIO(  #54 (line in Coconut source)
+        forkIO(  #55 (line in Coconut source)
+            (seqM)(  #57 (line in Coconut source)
+            atomically((bind)(readTVar(xs), (lambda ys: check(len(ys) > 0)))),  #56 (line in Coconut source)
+            putMVar(done, "seen"))))  #57 (line in Coconut source)
+    while not waiting(xs):  #60 (line in Coconut source)
+        time.sleep(0.001)  #61 (line in Coconut source)
+    unIO(atomically(modifyTVar(xs, lambda ys: ident(ys, side_effect=((lambda _coconut_obj: _coconut_obj.append(1)) if TYPE_CHECKING else _coconut.operator.methodcaller("append", 1))))))  #62 (line in Coconut source)
+    assert unIO(takeMVar(done)) == "seen"  #63 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_changing_a_value_in_place)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_changing_a_value_in_place)  #50 (line in Coconut source)

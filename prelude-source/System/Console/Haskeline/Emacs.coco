@@ -142,7 +142,9 @@ controlActions: KeyMap[InsertMode -> CmdM[InsertMode]] = keyMap({
     metaChar("l"): change(modifyWord$(mapBaseChars$(.lower()))),
     metaChar("u"): change(modifyWord$(mapBaseChars$(.upper()))),
     ctrlChar("_"): commandUndo,
-    ctrlChar("x"): try_(keyMap({ctrlChar("u"): commandUndo, simpleKey(KillLine()): commandUndo})),
+    ctrlChar("x"): try_(
+        keyMap({ctrlChar("u"): commandUndo, simpleKey(KillLine()): commandUndo})
+    ),
     ctrlChar("t"): change(transposeChars),
     ctrlChar("p"): historyBack,
     ctrlChar("n"): historyForward,

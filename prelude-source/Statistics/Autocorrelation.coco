@@ -30,7 +30,9 @@ def autocorrelation(xs: float[]) -> (Vector[float]; Vector[float]; Vector[float]
         n = len(xs)
         covariances = autocovariance(xs)
         r = tuple(c / covariances[0] for c in covariances)
-        spreads = [1.96 * _math.sqrt((v * 2 + 1) / n) for v in scan((+), [c * c for c in r])]
+        spreads = [
+            1.96 * _math.sqrt((v * 2 + 1) / n) for v in scan((+), [c * c for c in r])
+        ]
 
 
 def _bounds(op: (float, float) -> float, spreads: float[], n: int) -> Vector[float] =

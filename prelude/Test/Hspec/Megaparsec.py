@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6b30eeb4
+# __coconut_hash__ = 0x44e42440
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Test/Hspec/Megaparsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -114,509 +114,517 @@ from prelude.Text.Megaparsec.State import State  #18 (line in Coconut source)
 from prelude.Text.Megaparsec.State import PosState  #18 (line in Coconut source)
 from prelude.Text.Megaparsec.State import initialState as _named_state  #19 (line in Coconut source)
 from prelude.Text.Megaparsec.State import initialPosState as _named_pos_state  #19 (line in Coconut source)
-from prelude.Text.Megaparsec.Error.Builder import *  # NOQA (re-exported)  #20 (line in Coconut source)
-import prelude.Text.Megaparsec.Error.Builder as _Builder  #21 (line in Coconut source)
+from prelude.Text.Megaparsec.Error.Builder import *  # NOQA (re-exported)  #23 (line in Coconut source)
+import prelude.Text.Megaparsec.Error.Builder as _Builder  #24 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #24 (line in Coconut source)
-    _Parsed = _coconut.TypeAliasType("_Parsed", 'Either[ParseErrorBundle, T.Any]')  # type: _coconut.typing.TypeAlias  #24 (line in Coconut source)
-else:  #24 (line in Coconut source)
-    _Parsed = _coconut_type_alias('_Parsed', 'Either[ParseErrorBundle, T.Any]', _coconut.globals())  #24 (line in Coconut source)
+if TYPE_CHECKING:  #27 (line in Coconut source)
+    _Parsed = _coconut.TypeAliasType("_Parsed", 'Either[ParseErrorBundle, T.Any]')  # type: _coconut.typing.TypeAlias  #27 (line in Coconut source)
+else:  #27 (line in Coconut source)
+    _Parsed = _coconut_type_alias('_Parsed', 'Either[ParseErrorBundle, T.Any]', _coconut.globals())  #27 (line in Coconut source)
 
 
 
-_ok: Expectation = IO.__pure__(())  #27 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #27 (line in Coconut source)
+_ok: Expectation = IO.__pure__(())  #30 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #30 (line in Coconut source)
 
 
-def _show_bundle(bundle: ParseErrorBundle) -> str:  #30 (line in Coconut source)
-    return "".join((("  " + line if line else line) + "\n" for line in errorBundlePretty(bundle).splitlines()))  #31 (line in Coconut source)
+def _show_bundle(bundle: ParseErrorBundle) -> str:  #33 (line in Coconut source)
+    return "".join(  #34 (line in Coconut source)
+        (("  " + line if line else line) + "\n"  #35 (line in Coconut source)
+        for line in errorBundlePretty(bundle).splitlines()))  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_bundle)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_bundle)  #33 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #34 (line in Coconut source)
-    @_coconut_tco  #34 (line in Coconut source)
-    def shouldParse(result: _Parsed, expected: T.Any) -> Expectation:  #34 (line in Coconut source)
+if TYPE_CHECKING:  #40 (line in Coconut source)
+    @_coconut_tco  #40 (line in Coconut source)
+    def shouldParse(result: _Parsed, expected: T.Any) -> Expectation:  #40 (line in Coconut source)
         """
     shouldParse :: (HasCallStack, ShowErrorComponent e, Show a, Eq a, ...) => Either (ParseErrorBundle s e) a -> a -> Expectation
-    """  #34 (line in Coconut source)
+    """  #40 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #34 (line in Coconut source)
-            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #34 (line in Coconut source)
-                pass  #34 (line in Coconut source)
-            else:  #34 (line in Coconut source)
-                _coconut.match_must_be_total(result)  #34 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #39 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #41 (line in Coconut source)
-        if _coconut.isinstance(result, Left):  #39 (line in Coconut source)
-            bundle = _coconut.fields_of(Left)(result)[0]  #39 (line in Coconut source)
-            return expectationFailure(f"expected: {_shown(expected)}\nbut parsing failed with error:\n{_show_bundle(bundle)}")  #40 (line in Coconut source)
-        if _coconut.isinstance(result, Right):  #41 (line in Coconut source)
-            x = _coconut.fields_of(Right)(result)[0]  #41 (line in Coconut source)
-            return shouldBe(x, expected)  #41 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #40 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #40 (line in Coconut source)
+                pass  #40 (line in Coconut source)
+            else:  #40 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #40 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #45 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #49 (line in Coconut source)
+        if _coconut.isinstance(result, Left):  #45 (line in Coconut source)
+            bundle = _coconut.fields_of(Left)(result)[0]  #45 (line in Coconut source)
+            return expectationFailure(  #46 (line in Coconut source)
+                f"expected: {_shown(expected)}\nbut parsing failed with error:\n{_show_bundle(bundle)}")  #47 (line in Coconut source)
+        if _coconut.isinstance(result, Right):  #49 (line in Coconut source)
+            x = _coconut.fields_of(Right)(result)[0]  #49 (line in Coconut source)
+            return shouldBe(x, expected)  #49 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #34 (line in Coconut source)
-else:  #34 (line in Coconut source)
-    @_coconut_tco  #34 (line in Coconut source)
-    @_coconut_match_params('1 result, expected', {"result": '_Parsed', "expected": 'T.Any', "return": 'Expectation'})  #37 (line in Coconut source)
-    def shouldParse(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #34 (line in Coconut source)
+        raise _coconut.NotImplementedError  #40 (line in Coconut source)
+else:  #40 (line in Coconut source)
+    @_coconut_tco  #40 (line in Coconut source)
+    @_coconut_match_params('1 result, expected', {"result": '_Parsed', "expected": 'T.Any', "return": 'Expectation'})  #43 (line in Coconut source)
+    def shouldParse(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #40 (line in Coconut source)
         """
     shouldParse :: (HasCallStack, ShowErrorComponent e, Show a, Eq a, ...) => Either (ParseErrorBundle s e) a -> a -> Expectation
-    """  #34 (line in Coconut source)
+    """  #40 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #34 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #34 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #40 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #40 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #34 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #34 (line in Coconut source)
-        if not _coconut_match_check_0:  #39 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #39 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("expected" in _coconut_match_kwargs)):  #39 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #39 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("expected")  #39 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Left):  #39 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #39 (line in Coconut source)
-                    _coconut_match_set_name_expected = _coconut_match_temp_1  #39 (line in Coconut source)
-                    if _coconut_match_temp_2 is not None:  #39 (line in Coconut source)
-                        _coconut_match_set_name_bundle = _coconut_match_temp_2[0]  #39 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #39 (line in Coconut source)
-                            _coconut_match_check_0 = True  #39 (line in Coconut source)
-            if _coconut_match_check_0:  #39 (line in Coconut source)
-                bundle = _coconut_match_set_name_bundle  #39 (line in Coconut source)
-                expected = _coconut_match_set_name_expected  #39 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #40 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #40 (line in Coconut source)
+        if not _coconut_match_check_0:  #45 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #45 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("expected" in _coconut_match_kwargs)):  #45 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #45 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("expected")  #45 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Left):  #45 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #45 (line in Coconut source)
+                    _coconut_match_set_name_expected = _coconut_match_temp_1  #45 (line in Coconut source)
+                    if _coconut_match_temp_2 is not None:  #45 (line in Coconut source)
+                        _coconut_match_set_name_bundle = _coconut_match_temp_2[0]  #45 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #45 (line in Coconut source)
+                            _coconut_match_check_0 = True  #45 (line in Coconut source)
+            if _coconut_match_check_0:  #45 (line in Coconut source)
+                bundle = _coconut_match_set_name_bundle  #45 (line in Coconut source)
+                expected = _coconut_match_set_name_expected  #45 (line in Coconut source)
 
-                return _coconut_tail_call_of(expectationFailure)(f"expected: {_shown(expected)}\nbut parsing failed with error:\n{_show_bundle(bundle)}")  #40 (line in Coconut source)
+                return _coconut_tail_call_of(expectationFailure)(  #46 (line in Coconut source)
+                    f"expected: {_shown(expected)}\nbut parsing failed with error:\n{_show_bundle(bundle)}")  #47 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #41 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #41 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("expected" in _coconut_match_kwargs)):  #41 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0]  #41 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("expected")  #41 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_3, Right):  #41 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_3, Right, 'Right', 1)  # type: _coconut_matched_fields  #41 (line in Coconut source)
-                    _coconut_match_set_name_expected = _coconut_match_temp_4  #41 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #41 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_5[0]  #41 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #41 (line in Coconut source)
-                            _coconut_match_check_0 = True  #41 (line in Coconut source)
-            if _coconut_match_check_0:  #41 (line in Coconut source)
-                x = _coconut_match_set_name_x  #41 (line in Coconut source)
-                expected = _coconut_match_set_name_expected  #41 (line in Coconut source)
-
-                return _coconut_tail_call_of(shouldBe)(x, expected)  #41 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #34 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def shouldParse:', _coconut_match_args, _coconut_match_kwargs)  #34 (line in Coconut source)
-
-
-
-
-if TYPE_CHECKING:  #44 (line in Coconut source)
-    @_coconut_tco  #44 (line in Coconut source)
-    def parseSatisfies(result: _Parsed, pred: _coconut.typing.Callable[[T.Any], bool]) -> Expectation:  #44 (line in Coconut source)
-        """
-    parseSatisfies :: (...) => Either (ParseErrorBundle s e) a -> (a -> Bool) -> Expectation
-    """  #44 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #44 (line in Coconut source)
-            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #44 (line in Coconut source)
-                pass  #44 (line in Coconut source)
-            else:  #44 (line in Coconut source)
-                _coconut.match_must_be_total(result)  #44 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #49 (line in Coconut source)
-        _coconut_case_fields_3 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #53 (line in Coconut source)
-        if _coconut.isinstance(result, Left):  #49 (line in Coconut source)
-            bundle = _coconut.fields_of(Left)(result)[0]  #49 (line in Coconut source)
-            return expectationFailure(  #49 (line in Coconut source)
-                "expected a parsed value to check against the predicate\nbut parsing failed with error:\n"  #50 (line in Coconut source)
-                + _show_bundle(bundle))  #51 (line in Coconut source)
-        if _coconut.isinstance(result, Right):  #53 (line in Coconut source)
-            x = _coconut.fields_of(Right)(result)[0]  #53 (line in Coconut source)
-            return _ok if pred(x) else expectationFailure(  #53 (line in Coconut source)
-                "the value did not satisfy the predicate: " + _shown(x))  #54 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #44 (line in Coconut source)
-else:  #44 (line in Coconut source)
-    @_coconut_tco  #44 (line in Coconut source)
-    @_coconut_match_params('1 result, pred', {"result": '_Parsed', "pred": '_coconut.typing.Callable[[T.Any], bool]', "return": 'Expectation'})  #47 (line in Coconut source)
-    def parseSatisfies(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #44 (line in Coconut source)
-        """
-    parseSatisfies :: (...) => Either (ParseErrorBundle s e) a -> (a -> Bool) -> Expectation
-    """  #44 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #44 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #44 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #44 (line in Coconut source)
-        if not _coconut_match_check_1:  #49 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #49 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #49 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, Left):  #49 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, Left, 'Left', 1)  # type: _coconut_matched_fields  #49 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #49 (line in Coconut source)
-                        _coconut_match_set_name_bundle = _coconut_match_temp_7[0]  #49 (line in Coconut source)
+        if not _coconut_match_check_0:  #49 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #49 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("expected" in _coconut_match_kwargs)):  #49 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0]  #49 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("expected")  #49 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_3, Right):  #49 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_3, Right, 'Right', 1)  # type: _coconut_matched_fields  #49 (line in Coconut source)
+                    _coconut_match_set_name_expected = _coconut_match_temp_4  #49 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #49 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_5[0]  #49 (line in Coconut source)
                         if not _coconut_match_kwargs:  #49 (line in Coconut source)
-                            _coconut_match_check_1 = True  #49 (line in Coconut source)
-            if _coconut_match_check_1:  #49 (line in Coconut source)
-                bundle = _coconut_match_set_name_bundle  #49 (line in Coconut source)
+                            _coconut_match_check_0 = True  #49 (line in Coconut source)
+            if _coconut_match_check_0:  #49 (line in Coconut source)
+                x = _coconut_match_set_name_x  #49 (line in Coconut source)
+                expected = _coconut_match_set_name_expected  #49 (line in Coconut source)
 
-                return _coconut_tail_call_of(expectationFailure)(  #49 (line in Coconut source)
-                    "expected a parsed value to check against the predicate\nbut parsing failed with error:\n"  #50 (line in Coconut source)
-                    + _show_bundle(bundle))  #51 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #53 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("pred" in _coconut_match_kwargs)):  #53 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0]  #53 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("pred")  #53 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, Right):  #53 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, Right, 'Right', 1)  # type: _coconut_matched_fields  #53 (line in Coconut source)
-                    _coconut_match_set_name_pred = _coconut_match_temp_9  #53 (line in Coconut source)
-                    if _coconut_match_temp_10 is not None:  #53 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_10[0]  #53 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #53 (line in Coconut source)
-                            _coconut_match_check_1 = True  #53 (line in Coconut source)
-            if _coconut_match_check_1:  #53 (line in Coconut source)
-                x = _coconut_match_set_name_x  #53 (line in Coconut source)
-                pred = _coconut_match_set_name_pred  #53 (line in Coconut source)
-
-                if pred(x):  #53 (line in Coconut source)
-                    return _ok  #53 (line in Coconut source)
-                return _coconut_tail_call_of(expectationFailure)(  #53 (line in Coconut source)
-                    "the value did not satisfy the predicate: " + _shown(x))  #54 (line in Coconut source)
+                return _coconut_tail_call_of(shouldBe)(x, expected)  #49 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #44 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def parseSatisfies:', _coconut_match_args, _coconut_match_kwargs)  #44 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #40 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def shouldParse:', _coconut_match_args, _coconut_match_kwargs)  #40 (line in Coconut source)
 
 
 
 
-if TYPE_CHECKING:  #58 (line in Coconut source)
-    @_coconut_tco  #58 (line in Coconut source)
-    def _should_fail(result: _Parsed) -> Expectation:  #58 (line in Coconut source)
+if TYPE_CHECKING:  #52 (line in Coconut source)
+    @_coconut_tco  #52 (line in Coconut source)
+    def parseSatisfies(result: _Parsed, pred: _coconut.typing.Callable[[T.Any], bool]) -> Expectation:  #52 (line in Coconut source)
+        """
+    parseSatisfies :: (...) => Either (ParseErrorBundle s e) a -> (a -> Bool) -> Expectation
+    """  #52 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #58 (line in Coconut source)
-            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #58 (line in Coconut source)
-                pass  #58 (line in Coconut source)
-            else:  #58 (line in Coconut source)
-                _coconut.match_must_be_total(result)  #58 (line in Coconut source)
-        _coconut_case_fields_4 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #60 (line in Coconut source)
-        _coconut_case_fields_5 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #61 (line in Coconut source)
-        if _coconut.isinstance(result, Left):  #60 (line in Coconut source)
-            return _ok  #60 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #52 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #52 (line in Coconut source)
+                pass  #52 (line in Coconut source)
+            else:  #52 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #52 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #57 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #61 (line in Coconut source)
+        if _coconut.isinstance(result, Left):  #57 (line in Coconut source)
+            bundle = _coconut.fields_of(Left)(result)[0]  #57 (line in Coconut source)
+            return expectationFailure(  #57 (line in Coconut source)
+                "expected a parsed value to check against the predicate\nbut parsing failed with error:\n"  #58 (line in Coconut source)
+                + _show_bundle(bundle))  #59 (line in Coconut source)
         if _coconut.isinstance(result, Right):  #61 (line in Coconut source)
             x = _coconut.fields_of(Right)(result)[0]  #61 (line in Coconut source)
-            return expectationFailure("the parser is expected to fail, but it parsed: " + _shown(x))  #61 (line in Coconut source)
+            return _ok if pred(x) else expectationFailure(  #61 (line in Coconut source)
+                "the value did not satisfy the predicate: " + _shown(x))  #62 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #58 (line in Coconut source)
-else:  #58 (line in Coconut source)
-    @_coconut_tco  #58 (line in Coconut source)
-    @_coconut_match_params('1 result', {"result": '_Parsed', "return": 'Expectation'})  #59 (line in Coconut source)
-    def _should_fail(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #58 (line in Coconut source)
+        raise _coconut.NotImplementedError  #52 (line in Coconut source)
+else:  #52 (line in Coconut source)
+    @_coconut_tco  #52 (line in Coconut source)
+    @_coconut_match_params('1 result, pred', {"result": '_Parsed', "pred": '_coconut.typing.Callable[[T.Any], bool]', "return": 'Expectation'})  #55 (line in Coconut source)
+    def parseSatisfies(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #52 (line in Coconut source)
+        """
+    parseSatisfies :: (...) => Either (ParseErrorBundle s e) a -> (a -> Bool) -> Expectation
+    """  #52 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #58 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #58 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #52 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #52 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #58 (line in Coconut source)
-        if not _coconut_match_check_2:  #60 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #60 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[0]  #60 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_11, Left):  #60 (line in Coconut source)
-                    _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_11, Left, 'Left', 1)  # type: _coconut_matched_fields  #60 (line in Coconut source)
-                    if _coconut_match_temp_12 is not None:  #60 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #60 (line in Coconut source)
-                            _coconut_match_check_2 = True  #60 (line in Coconut source)
-            if _coconut_match_check_2:  #60 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #52 (line in Coconut source)
+        if not _coconut_match_check_1:  #57 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #57 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0]  #57 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, Left):  #57 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, Left, 'Left', 1)  # type: _coconut_matched_fields  #57 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #57 (line in Coconut source)
+                        _coconut_match_set_name_bundle = _coconut_match_temp_7[0]  #57 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #57 (line in Coconut source)
+                            _coconut_match_check_1 = True  #57 (line in Coconut source)
+            if _coconut_match_check_1:  #57 (line in Coconut source)
+                bundle = _coconut_match_set_name_bundle  #57 (line in Coconut source)
 
-                return _ok  #60 (line in Coconut source)
+                return _coconut_tail_call_of(expectationFailure)(  #57 (line in Coconut source)
+                    "expected a parsed value to check against the predicate\nbut parsing failed with error:\n"  #58 (line in Coconut source)
+                    + _show_bundle(bundle))  #59 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #61 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #61 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[0]  #61 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_13, Right):  #61 (line in Coconut source)
-                    _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_13, Right, 'Right', 1)  # type: _coconut_matched_fields  #61 (line in Coconut source)
-                    if _coconut_match_temp_14 is not None:  #61 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_14[0]  #61 (line in Coconut source)
+        if not _coconut_match_check_1:  #61 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("pred" in _coconut_match_kwargs)):  #61 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0]  #61 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("pred")  #61 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, Right):  #61 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, Right, 'Right', 1)  # type: _coconut_matched_fields  #61 (line in Coconut source)
+                    _coconut_match_set_name_pred = _coconut_match_temp_9  #61 (line in Coconut source)
+                    if _coconut_match_temp_10 is not None:  #61 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_10[0]  #61 (line in Coconut source)
                         if not _coconut_match_kwargs:  #61 (line in Coconut source)
-                            _coconut_match_check_2 = True  #61 (line in Coconut source)
-            if _coconut_match_check_2:  #61 (line in Coconut source)
+                            _coconut_match_check_1 = True  #61 (line in Coconut source)
+            if _coconut_match_check_1:  #61 (line in Coconut source)
                 x = _coconut_match_set_name_x  #61 (line in Coconut source)
+                pred = _coconut_match_set_name_pred  #61 (line in Coconut source)
 
-                return _coconut_tail_call_of(expectationFailure)("the parser is expected to fail, but it parsed: " + _shown(x))  #61 (line in Coconut source)
-
-
-
-        if _coconut_match_check_2 is False:  #58 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _should_fail:', _coconut_match_args, _coconut_match_kwargs)  #58 (line in Coconut source)
-
+                if pred(x):  #61 (line in Coconut source)
+                    return _ok  #61 (line in Coconut source)
+                return _coconut_tail_call_of(expectationFailure)(  #61 (line in Coconut source)
+                    "the value did not satisfy the predicate: " + _shown(x))  #62 (line in Coconut source)
 
 
 
-if TYPE_CHECKING:  #64 (line in Coconut source)
-    @_coconut_tco  #64 (line in Coconut source)
-    def _should_succeed(result: _Parsed) -> Expectation:  #64 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #52 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def parseSatisfies:', _coconut_match_args, _coconut_match_kwargs)  #52 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #64 (line in Coconut source)
-            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #64 (line in Coconut source)
-                pass  #64 (line in Coconut source)
-            else:  #64 (line in Coconut source)
-                _coconut.match_must_be_total(result)  #64 (line in Coconut source)
-        _coconut_case_fields_6 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #66 (line in Coconut source)
-        _coconut_case_fields_7 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #69 (line in Coconut source)
-        if _coconut.isinstance(result, Left):  #66 (line in Coconut source)
-            bundle = _coconut.fields_of(Left)(result)[0]  #66 (line in Coconut source)
-            return expectationFailure(  #66 (line in Coconut source)
-                "the parser is expected to succeed, but it failed with:\n" + _show_bundle(bundle))  #67 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #66 (line in Coconut source)
+    @_coconut_tco  #66 (line in Coconut source)
+    def _should_fail(result: _Parsed) -> Expectation:  #66 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #66 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #66 (line in Coconut source)
+                pass  #66 (line in Coconut source)
+            else:  #66 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #66 (line in Coconut source)
+        _coconut_case_fields_4 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #68 (line in Coconut source)
+        _coconut_case_fields_5 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #69 (line in Coconut source)
+        if _coconut.isinstance(result, Left):  #68 (line in Coconut source)
+            return _ok  #68 (line in Coconut source)
         if _coconut.isinstance(result, Right):  #69 (line in Coconut source)
-            return _ok  #69 (line in Coconut source)
+            x = _coconut.fields_of(Right)(result)[0]  #69 (line in Coconut source)
+            return expectationFailure(  #69 (line in Coconut source)
+                "the parser is expected to fail, but it parsed: " + _shown(x))  #70 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #64 (line in Coconut source)
-else:  #64 (line in Coconut source)
-    @_coconut_tco  #64 (line in Coconut source)
-    @_coconut_match_params('1 result', {"result": '_Parsed', "return": 'Expectation'})  #65 (line in Coconut source)
-    def _should_succeed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #64 (line in Coconut source)
+        raise _coconut.NotImplementedError  #66 (line in Coconut source)
+else:  #66 (line in Coconut source)
+    @_coconut_tco  #66 (line in Coconut source)
+    @_coconut_match_params('1 result', {"result": '_Parsed', "return": 'Expectation'})  #67 (line in Coconut source)
+    def _should_fail(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #66 (line in Coconut source)
 
-        _coconut_match_check_3 = False  # type: _coconut.bool  #64 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #64 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #66 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #66 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #64 (line in Coconut source)
-        if not _coconut_match_check_3:  #66 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #66 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[0]  #66 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_15, Left):  #66 (line in Coconut source)
-                    _coconut_match_temp_16 = _coconut_match_fields(_coconut_match_temp_15, Left, 'Left', 1)  # type: _coconut_matched_fields  #66 (line in Coconut source)
-                    if _coconut_match_temp_16 is not None:  #66 (line in Coconut source)
-                        _coconut_match_set_name_bundle = _coconut_match_temp_16[0]  #66 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #66 (line in Coconut source)
-                            _coconut_match_check_3 = True  #66 (line in Coconut source)
-            if _coconut_match_check_3:  #66 (line in Coconut source)
-                bundle = _coconut_match_set_name_bundle  #66 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #66 (line in Coconut source)
+        if not _coconut_match_check_2:  #68 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #68 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[0]  #68 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_11, Left):  #68 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_11, Left, 'Left', 1)  # type: _coconut_matched_fields  #68 (line in Coconut source)
+                    if _coconut_match_temp_12 is not None:  #68 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #68 (line in Coconut source)
+                            _coconut_match_check_2 = True  #68 (line in Coconut source)
+            if _coconut_match_check_2:  #68 (line in Coconut source)
 
-                return _coconut_tail_call_of(expectationFailure)(  #66 (line in Coconut source)
-                    "the parser is expected to succeed, but it failed with:\n" + _show_bundle(bundle))  #67 (line in Coconut source)
+                return _ok  #68 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #69 (line in Coconut source)
+        if not _coconut_match_check_2:  #69 (line in Coconut source)
             if _coconut_match_args_len == 1:  #69 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[0]  #69 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_17, Right):  #69 (line in Coconut source)
-                    _coconut_match_temp_18 = _coconut_match_fields(_coconut_match_temp_17, Right, 'Right', 1)  # type: _coconut_matched_fields  #69 (line in Coconut source)
-                    if _coconut_match_temp_18 is not None:  #69 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[0]  #69 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_13, Right):  #69 (line in Coconut source)
+                    _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_13, Right, 'Right', 1)  # type: _coconut_matched_fields  #69 (line in Coconut source)
+                    if _coconut_match_temp_14 is not None:  #69 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_14[0]  #69 (line in Coconut source)
                         if not _coconut_match_kwargs:  #69 (line in Coconut source)
-                            _coconut_match_check_3 = True  #69 (line in Coconut source)
-            if _coconut_match_check_3:  #69 (line in Coconut source)
+                            _coconut_match_check_2 = True  #69 (line in Coconut source)
+            if _coconut_match_check_2:  #69 (line in Coconut source)
+                x = _coconut_match_set_name_x  #69 (line in Coconut source)
 
-                return _ok  #69 (line in Coconut source)
-
-
-
-        if _coconut_match_check_3 is False:  #64 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _should_succeed:', _coconut_match_args, _coconut_match_kwargs)  #64 (line in Coconut source)
+                return _coconut_tail_call_of(expectationFailure)(  #69 (line in Coconut source)
+                    "the parser is expected to fail, but it parsed: " + _shown(x))  #70 (line in Coconut source)
 
 
 
+        if _coconut_match_check_2 is False:  #66 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _should_fail:', _coconut_match_args, _coconut_match_kwargs)  #66 (line in Coconut source)
 
-@_coconut_tco  #72 (line in Coconut source)
-def shouldFailOn(parser: _coconut.typing.Callable[[T.Any], _Parsed], inp: T.Any) -> Expectation:  #72 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #74 (line in Coconut source)
+    @_coconut_tco  #74 (line in Coconut source)
+    def _should_succeed(result: _Parsed) -> Expectation:  #74 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #74 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #74 (line in Coconut source)
+                pass  #74 (line in Coconut source)
+            else:  #74 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #74 (line in Coconut source)
+        _coconut_case_fields_6 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #76 (line in Coconut source)
+        _coconut_case_fields_7 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #79 (line in Coconut source)
+        if _coconut.isinstance(result, Left):  #76 (line in Coconut source)
+            bundle = _coconut.fields_of(Left)(result)[0]  #76 (line in Coconut source)
+            return expectationFailure(  #76 (line in Coconut source)
+                "the parser is expected to succeed, but it failed with:\n" + _show_bundle(bundle))  #77 (line in Coconut source)
+        if _coconut.isinstance(result, Right):  #79 (line in Coconut source)
+            return _ok  #79 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #74 (line in Coconut source)
+else:  #74 (line in Coconut source)
+    @_coconut_tco  #74 (line in Coconut source)
+    @_coconut_match_params('1 result', {"result": '_Parsed', "return": 'Expectation'})  #75 (line in Coconut source)
+    def _should_succeed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #74 (line in Coconut source)
+
+        _coconut_match_check_3 = False  # type: _coconut.bool  #74 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #74 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #74 (line in Coconut source)
+        if not _coconut_match_check_3:  #76 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #76 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[0]  #76 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_15, Left):  #76 (line in Coconut source)
+                    _coconut_match_temp_16 = _coconut_match_fields(_coconut_match_temp_15, Left, 'Left', 1)  # type: _coconut_matched_fields  #76 (line in Coconut source)
+                    if _coconut_match_temp_16 is not None:  #76 (line in Coconut source)
+                        _coconut_match_set_name_bundle = _coconut_match_temp_16[0]  #76 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #76 (line in Coconut source)
+                            _coconut_match_check_3 = True  #76 (line in Coconut source)
+            if _coconut_match_check_3:  #76 (line in Coconut source)
+                bundle = _coconut_match_set_name_bundle  #76 (line in Coconut source)
+
+                return _coconut_tail_call_of(expectationFailure)(  #76 (line in Coconut source)
+                    "the parser is expected to succeed, but it failed with:\n" + _show_bundle(bundle))  #77 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #79 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #79 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[0]  #79 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_17, Right):  #79 (line in Coconut source)
+                    _coconut_match_temp_18 = _coconut_match_fields(_coconut_match_temp_17, Right, 'Right', 1)  # type: _coconut_matched_fields  #79 (line in Coconut source)
+                    if _coconut_match_temp_18 is not None:  #79 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #79 (line in Coconut source)
+                            _coconut_match_check_3 = True  #79 (line in Coconut source)
+            if _coconut_match_check_3:  #79 (line in Coconut source)
+
+                return _ok  #79 (line in Coconut source)
+
+
+
+        if _coconut_match_check_3 is False:  #74 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _should_succeed:', _coconut_match_args, _coconut_match_kwargs)  #74 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #82 (line in Coconut source)
+def shouldFailOn(parser: _coconut.typing.Callable[[T.Any], _Parsed], inp: T.Any) -> Expectation:  #82 (line in Coconut source)
     """
     shouldFailOn :: (HasCallStack, Show a) => (s -> Either (ParseErrorBundle s e) a) -> s -> Expectation
     -- e.g. parse$(number, "") `shouldFailOn` "x"
-    """  #76 (line in Coconut source)
-    return _coconut_tail_call_of(_should_fail)(parser(inp))  #77 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return _coconut_tail_call_of(_should_fail)(parser(inp))  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldFailOn)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldFailOn)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #80 (line in Coconut source)
-def shouldSucceedOn(parser: _coconut.typing.Callable[[T.Any], _Parsed], inp: T.Any) -> Expectation:  #80 (line in Coconut source)
+@_coconut_tco  #90 (line in Coconut source)
+def shouldSucceedOn(parser: _coconut.typing.Callable[[T.Any], _Parsed], inp: T.Any) -> Expectation:  #90 (line in Coconut source)
     """
     shouldSucceedOn :: (...) => (s -> Either (ParseErrorBundle s e) a) -> s -> Expectation
-    """  #83 (line in Coconut source)
-    return _coconut_tail_call_of(_should_succeed)(parser(inp))  #84 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(_should_succeed)(parser(inp))  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldSucceedOn)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldSucceedOn)  #90 (line in Coconut source)
 
 
-@_coconut_tco  #87 (line in Coconut source)
-def shouldFailWith(result: _Parsed, error: ParseError) -> Expectation:  #87 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def shouldFailWith(result: _Parsed, error: ParseError) -> Expectation:  #97 (line in Coconut source)
     """
     shouldFailWith :: (...) => Either (ParseErrorBundle s e) a -> ParseError s e -> Expectation
     -- (make the ParseError with err or errFancy)
-    """  #91 (line in Coconut source)
-    return _coconut_tail_call_of(shouldFailWithM)(result, [error,])  #92 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    return _coconut_tail_call_of(shouldFailWithM)(result, [error,])  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldFailWith)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldFailWith)  #97 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #95 (line in Coconut source)
-    @_coconut_tco  #95 (line in Coconut source)
-    def shouldFailWithM(result: _Parsed, errors: _coconut.typing.Iterable[ParseError]) -> Expectation:  #95 (line in Coconut source)
+if TYPE_CHECKING:  #105 (line in Coconut source)
+    @_coconut_tco  #105 (line in Coconut source)
+    def shouldFailWithM(result: _Parsed, errors: _coconut.typing.Iterable[ParseError]) -> Expectation:  #105 (line in Coconut source)
         """
     shouldFailWithM :: (...) => Either (ParseErrorBundle s e) a -> [ParseError s e] -> Expectation
     -- shouldFailWith, but for a parser with withRecovery that fails several times
-    """  #95 (line in Coconut source)
+    """  #105 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #95 (line in Coconut source)
-            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #95 (line in Coconut source)
-                pass  #95 (line in Coconut source)
-            else:  #95 (line in Coconut source)
-                _coconut.match_must_be_total(result)  #95 (line in Coconut source)
-        _coconut_case_fields_8 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #101 (line in Coconut source)
-        _coconut_case_fields_9 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #102 (line in Coconut source)
-        if _coconut.isinstance(result, Left):  #101 (line in Coconut source)
-            bundle = _coconut.fields_of(Left)(result)[0]  #101 (line in Coconut source)
-            return _same_errors(bundle, fromList(list(errors)))  #101 (line in Coconut source)
-        if _coconut.isinstance(result, Right):  #102 (line in Coconut source)
-            x = _coconut.fields_of(Right)(result)[0]  #102 (line in Coconut source)
-            return expectationFailure("the parser is expected to fail, but it parsed: " + _shown(x))  #102 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #105 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #105 (line in Coconut source)
+                pass  #105 (line in Coconut source)
+            else:  #105 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #105 (line in Coconut source)
+        _coconut_case_fields_8 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #111 (line in Coconut source)
+        _coconut_case_fields_9 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #112 (line in Coconut source)
+        if _coconut.isinstance(result, Left):  #111 (line in Coconut source)
+            bundle = _coconut.fields_of(Left)(result)[0]  #111 (line in Coconut source)
+            return _same_errors(bundle, fromList(list(errors)))  #111 (line in Coconut source)
+        if _coconut.isinstance(result, Right):  #112 (line in Coconut source)
+            x = _coconut.fields_of(Right)(result)[0]  #112 (line in Coconut source)
+            return expectationFailure(  #112 (line in Coconut source)
+                "the parser is expected to fail, but it parsed: " + _shown(x))  #113 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #95 (line in Coconut source)
-else:  #95 (line in Coconut source)
-    @_coconut_tco  #95 (line in Coconut source)
-    @_coconut_match_params('1 result, errors', {"result": '_Parsed', "errors": '_coconut.typing.Iterable[ParseError]', "return": 'Expectation'})  #99 (line in Coconut source)
-    def shouldFailWithM(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #95 (line in Coconut source)
+        raise _coconut.NotImplementedError  #105 (line in Coconut source)
+else:  #105 (line in Coconut source)
+    @_coconut_tco  #105 (line in Coconut source)
+    @_coconut_match_params('1 result, errors', {"result": '_Parsed', "errors": '_coconut.typing.Iterable[ParseError]', "return": 'Expectation'})  #109 (line in Coconut source)
+    def shouldFailWithM(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #105 (line in Coconut source)
         """
     shouldFailWithM :: (...) => Either (ParseErrorBundle s e) a -> [ParseError s e] -> Expectation
     -- shouldFailWith, but for a parser with withRecovery that fails several times
-    """  #95 (line in Coconut source)
+    """  #105 (line in Coconut source)
 
-        _coconut_match_check_4 = False  # type: _coconut.bool  #95 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #95 (line in Coconut source)
+        _coconut_match_check_4 = False  # type: _coconut.bool  #105 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #105 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #95 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #95 (line in Coconut source)
-        if not _coconut_match_check_4:  #101 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #101 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("errors" in _coconut_match_kwargs)):  #101 (line in Coconut source)
-                _coconut_match_temp_19 = _coconut_match_args[0]  #101 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("errors")  #101 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_19, Left):  #101 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_19, Left, 'Left', 1)  # type: _coconut_matched_fields  #101 (line in Coconut source)
-                    _coconut_match_set_name_errors = _coconut_match_temp_20  #101 (line in Coconut source)
-                    if _coconut_match_temp_21 is not None:  #101 (line in Coconut source)
-                        _coconut_match_set_name_bundle = _coconut_match_temp_21[0]  #101 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #101 (line in Coconut source)
-                            _coconut_match_check_4 = True  #101 (line in Coconut source)
-            if _coconut_match_check_4:  #101 (line in Coconut source)
-                bundle = _coconut_match_set_name_bundle  #101 (line in Coconut source)
-                errors = _coconut_match_set_name_errors  #101 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #105 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #105 (line in Coconut source)
+        if not _coconut_match_check_4:  #111 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #111 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("errors" in _coconut_match_kwargs)):  #111 (line in Coconut source)
+                _coconut_match_temp_19 = _coconut_match_args[0]  #111 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("errors")  #111 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_19, Left):  #111 (line in Coconut source)
+                    _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_19, Left, 'Left', 1)  # type: _coconut_matched_fields  #111 (line in Coconut source)
+                    _coconut_match_set_name_errors = _coconut_match_temp_20  #111 (line in Coconut source)
+                    if _coconut_match_temp_21 is not None:  #111 (line in Coconut source)
+                        _coconut_match_set_name_bundle = _coconut_match_temp_21[0]  #111 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #111 (line in Coconut source)
+                            _coconut_match_check_4 = True  #111 (line in Coconut source)
+            if _coconut_match_check_4:  #111 (line in Coconut source)
+                bundle = _coconut_match_set_name_bundle  #111 (line in Coconut source)
+                errors = _coconut_match_set_name_errors  #111 (line in Coconut source)
 
-                return _coconut_tail_call_of(_same_errors)(bundle, fromList(list(errors)))  #101 (line in Coconut source)
+                return _coconut_tail_call_of(_same_errors)(bundle, fromList(list(errors)))  #111 (line in Coconut source)
 
-        if not _coconut_match_check_4:  #102 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #102 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #102 (line in Coconut source)
-                _coconut_match_temp_22 = _coconut_match_args[0]  #102 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_22, Right):  #102 (line in Coconut source)
-                    _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_22, Right, 'Right', 1)  # type: _coconut_matched_fields  #102 (line in Coconut source)
-                    if _coconut_match_temp_23 is not None:  #102 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_23[0]  #102 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #102 (line in Coconut source)
-                            _coconut_match_check_4 = True  #102 (line in Coconut source)
-            if _coconut_match_check_4:  #102 (line in Coconut source)
-                x = _coconut_match_set_name_x  #102 (line in Coconut source)
+        if not _coconut_match_check_4:  #112 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #112 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #112 (line in Coconut source)
+                _coconut_match_temp_22 = _coconut_match_args[0]  #112 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_22, Right):  #112 (line in Coconut source)
+                    _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_22, Right, 'Right', 1)  # type: _coconut_matched_fields  #112 (line in Coconut source)
+                    if _coconut_match_temp_23 is not None:  #112 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_23[0]  #112 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #112 (line in Coconut source)
+                            _coconut_match_check_4 = True  #112 (line in Coconut source)
+            if _coconut_match_check_4:  #112 (line in Coconut source)
+                x = _coconut_match_set_name_x  #112 (line in Coconut source)
 
-                return _coconut_tail_call_of(expectationFailure)("the parser is expected to fail, but it parsed: " + _shown(x))  #102 (line in Coconut source)
-
-
-
-        if _coconut_match_check_4 is False:  #95 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def shouldFailWithM:', _coconut_match_args, _coconut_match_kwargs)  #95 (line in Coconut source)
+                return _coconut_tail_call_of(expectationFailure)(  #112 (line in Coconut source)
+                    "the parser is expected to fail, but it parsed: " + _shown(x))  #113 (line in Coconut source)
 
 
 
-
-@_coconut_tco  #105 (line in Coconut source)
-def _same_errors(bundle: ParseErrorBundle, errors: NonEmpty[ParseError]) -> Expectation:  #105 (line in Coconut source)
-    if bundle.bundleErrors == errors:  #106 (line in Coconut source)
-        return _ok  #106 (line in Coconut source)
-    return _coconut_tail_call_of(expectationFailure)(  #106 (line in Coconut source)
-        "the parser is expected to fail with:\n"  #107 (line in Coconut source)
-        + _show_bundle(bundle._replace(bundleErrors=errors))  #108 (line in Coconut source)
-        + "but it failed with:\n"  #109 (line in Coconut source)
-        + _show_bundle(bundle))  #110 (line in Coconut source)
+        if _coconut_match_check_4 is False:  #105 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def shouldFailWithM:', _coconut_match_args, _coconut_match_kwargs)  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_same_errors)  #105 (line in Coconut source)
 
 
-@_coconut_tco  #114 (line in Coconut source)
-def _check_unconsumed(expected: T.Any, actual: T.Any) -> Expectation:  #114 (line in Coconut source)
-    if expected == actual:  #115 (line in Coconut source)
-        return _ok  #115 (line in Coconut source)
-    return _coconut_tail_call_of(expectationFailure)(  #115 (line in Coconut source)
-        f"the parser is expected to leave unconsumed input: {_shown(expected)}\nbut it left this: {_shown(actual)}")  #116 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def _same_errors(bundle: ParseErrorBundle, errors: NonEmpty[ParseError]) -> Expectation:  #117 (line in Coconut source)
+    if bundle.bundleErrors == errors:  #118 (line in Coconut source)
+        return _ok  #118 (line in Coconut source)
+    return _coconut_tail_call_of(expectationFailure)(  #118 (line in Coconut source)
+        "the parser is expected to fail with:\n"  #119 (line in Coconut source)
+        + _show_bundle(bundle._replace(bundleErrors=errors))  #120 (line in Coconut source)
+        + "but it failed with:\n"  #121 (line in Coconut source)
+        + _show_bundle(bundle))  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_unconsumed)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_same_errors)  #117 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
-def failsLeaving(result: (_coconut.typing.Tuple[State, _Parsed]), rest: T.Any) -> Expectation:  #120 (line in Coconut source)
+@_coconut_tco  #126 (line in Coconut source)
+def _check_unconsumed(expected: T.Any, actual: T.Any) -> Expectation:  #126 (line in Coconut source)
+    if expected == actual:  #127 (line in Coconut source)
+        return _ok  #127 (line in Coconut source)
+    return _coconut_tail_call_of(expectationFailure)(  #127 (line in Coconut source)
+        f"the parser is expected to leave unconsumed input: {_shown(expected)}\nbut it left this: {_shown(actual)}")  #128 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_unconsumed)  #126 (line in Coconut source)
+
+
+@_coconut_tco  #132 (line in Coconut source)
+def failsLeaving(result: (_coconut.typing.Tuple[State, _Parsed]), rest: T.Any) -> Expectation:  #132 (line in Coconut source)
     """
     failsLeaving :: (HasCallStack, Show a, Eq s, Show s) => (State s e, Either (ParseErrorBundle s e) a) -> s -> Expectation
     -- e.g. runParser_(p, initialState("abd")) `failsLeaving` "d"
-    """  #124 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(_should_fail(result[1]), _check_unconsumed(rest, result[0].stateInput))  #125 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(_should_fail(result[1]), _check_unconsumed(rest, result[0].stateInput))  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(failsLeaving)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(failsLeaving)  #132 (line in Coconut source)
 
 
-@_coconut_tco  #128 (line in Coconut source)
-def succeedsLeaving(result: (_coconut.typing.Tuple[State, _Parsed]), rest: T.Any) -> Expectation:  #128 (line in Coconut source)
+@_coconut_tco  #140 (line in Coconut source)
+def succeedsLeaving(result: (_coconut.typing.Tuple[State, _Parsed]), rest: T.Any) -> Expectation:  #140 (line in Coconut source)
     """
     succeedsLeaving :: (...) => (State s e, Either (ParseErrorBundle s e) a) -> s -> Expectation
-    """  #131 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(_should_succeed(result[1]), _check_unconsumed(rest, result[0].stateInput))  #132 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(_should_succeed(result[1]), _check_unconsumed(rest, result[0].stateInput))  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(succeedsLeaving)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(succeedsLeaving)  #140 (line in Coconut source)
 
 
-@_coconut_tco  #135 (line in Coconut source)
-def initialState(inp: T.Any) -> State:  #135 (line in Coconut source)
+@_coconut_tco  #147 (line in Coconut source)
+def initialState(inp: T.Any) -> State:  #147 (line in Coconut source)
     """
     initialState :: s -> State s e
-    """  #138 (line in Coconut source)
-    return _coconut_tail_call_of(_named_state)("", inp)  #139 (line in Coconut source)
+    """  #150 (line in Coconut source)
+    return _coconut_tail_call_of(_named_state)("", inp)  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(initialState)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(initialState)  #147 (line in Coconut source)
 
 
-@_coconut_tco  #142 (line in Coconut source)
-def initialPosState(inp: T.Any) -> PosState:  #142 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def initialPosState(inp: T.Any) -> PosState:  #154 (line in Coconut source)
     """
     initialPosState :: s -> PosState s
-    """  #145 (line in Coconut source)
-    return _coconut_tail_call_of(_named_pos_state)("", inp)  #146 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return _coconut_tail_call_of(_named_pos_state)("", inp)  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(initialPosState)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(initialPosState)  #154 (line in Coconut source)
 
 
-__all__ = [  #149 (line in Coconut source)
-    "shouldParse",  #150 (line in Coconut source)
-    "parseSatisfies",  #151 (line in Coconut source)
-    "shouldSucceedOn",  #152 (line in Coconut source)
-    "shouldFailOn",  #153 (line in Coconut source)
-    "shouldFailWith",  #154 (line in Coconut source)
-    "shouldFailWithM",  #155 (line in Coconut source)
-    "failsLeaving",  #156 (line in Coconut source)
-    "succeedsLeaving",  #157 (line in Coconut source)
-    "initialState",  #158 (line in Coconut source)
-    "initialPosState"]  #159 (line in Coconut source)
-__all__.extend(_Builder.__all__)  # NOQA (re-exported; pyright reads this form)  #161 (line in Coconut source)
+__all__ = [  #161 (line in Coconut source)
+    "shouldParse",  #162 (line in Coconut source)
+    "parseSatisfies",  #163 (line in Coconut source)
+    "shouldSucceedOn",  #164 (line in Coconut source)
+    "shouldFailOn",  #165 (line in Coconut source)
+    "shouldFailWith",  #166 (line in Coconut source)
+    "shouldFailWithM",  #167 (line in Coconut source)
+    "failsLeaving",  #168 (line in Coconut source)
+    "succeedsLeaving",  #169 (line in Coconut source)
+    "initialState",  #170 (line in Coconut source)
+    "initialPosState"]  #171 (line in Coconut source)
+__all__.extend(_Builder.__all__)  # NOQA (re-exported; pyright reads this form)  #173 (line in Coconut source)

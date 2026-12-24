@@ -25,7 +25,13 @@ from itertools import product as _product
 
 from prelude.base.classes import Monadic
 from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
-from prelude.Algebra.Graph.Internal import Algebraic, foldNodes, ordered, pairs as _pairs, postorder
+from prelude.Algebra.Graph.Internal import (
+    Algebraic,
+    foldNodes,
+    ordered,
+    pairs as _pairs,
+    postorder,
+)
 from prelude.Data.Tree import Node
 import prelude.Algebra.Graph.AdjacencyMap as _AM
 import prelude.Data.Graph as _KL
@@ -53,7 +59,13 @@ union Graph[A] from Monadic[A], Algebraic:
 
         def __toAdjacencyMap__(self) -> T.Any = toAdjacencyMap(self)
 
-        def __foldg__(self, e: T.Any, v: T.Any, o: T.Any, c: T.Any) -> T.Any = foldg(e, v, o, c, self)
+        def __foldg__(
+            self,
+            e: T.Any,
+            v: T.Any,
+            o: T.Any,
+            c: T.Any,
+        ) -> T.Any = foldg(e, v, o, c, self)
 
         def __eq__(self, other: object) -> bool =
             other `isinstance` Graph and toAdjacencyMap(self) == toAdjacencyMap(other)  # type: ignore
@@ -64,12 +76,16 @@ union Graph[A] from Monadic[A], Algebraic:
 
         def __orderKey__(self) -> T.Any = toAdjacencyMap(self).__orderKey__()
 
-        def __fmap__(self, func: T.Any) -> T.Any = foldg(Empty(), func ..> Vertex, Overlay, Connect, self)
+        def __fmap__(self, func: T.Any) -> T.Any = foldg(
+            Empty(), func ..> Vertex, Overlay, Connect, self
+        )
 
         @staticmethod
         def __pure__(x: T.Any) -> T.Any = Vertex(x)
 
-        def __bind__(self, func: T.Any) -> T.Any = foldg(Empty(), func, Overlay, Connect, self)
+        def __bind__(self, func: T.Any) -> T.Any = foldg(
+            Empty(), func, Overlay, Connect, self
+        )
 
         def __ap__(self, xs: T.Any) -> T.Any = self.__bind__(xs.__fmap__)
 
@@ -105,7 +121,9 @@ def foldg[A, R](e: R, v: A -> R, o: (R, R) -> R, c: (R, R) -> R, g: Graph[A]) ->
     return foldNodes(_children, combine, g)
 
 
-def buildg(func: (T.Any, T.Any -> T.Any, (T.Any, T.Any) -> T.Any, (T.Any, T.Any) -> T.Any) -> T.Any) -> Graph[T.Any] =
+def buildg(
+    func: (T.Any, T.Any -> T.Any, (T.Any, T.Any) -> T.Any, (T.Any, T.Any) -> T.Any) -> T.Any,
+) -> Graph[T.Any] =
     """
     buildg :: (forall r. r -> (a -> r) -> (r -> r -> r) -> (r -> r -> r) -> r) -> Graph a
     -- the opposite of foldg
@@ -113,7 +131,10 @@ def buildg(func: (T.Any, T.Any -> T.Any, (T.Any, T.Any) -> T.Any, (T.Any, T.Any)
     func(Empty(), Vertex, Overlay, Connect)
 
 
-def _joined(op: (Graph[T.Any], Graph[T.Any]) -> Graph[T.Any], graphs: Graph[T.Any]$[]) -> Graph[T.Any]:
+def _joined(
+    op: (Graph[T.Any], Graph[T.Any]) -> Graph[T.Any],
+    graphs: Graph[T.Any]$[],
+) -> Graph[T.Any]:
     """All of these with an operation between them, nested to the right."""
     *others, last = list(graphs) or [Empty()]
     return reduce((below, g) => op(g, below), reversed(others), last)
@@ -179,9 +200,17 @@ def _connections(g: Graph[T.Any]) -> T.List[(int; int; int)]:
         if not _children(node):
             return (end + (node `isinstance` Vertex), (end, starts), None)
         middle, (start, rest) = starts
-        return (end, (start, rest), (start, middle, end) if node `isinstance` Connect else None)
+        return (
+            end,
+            (start, rest),
+            (start, middle, end) if node `isinstance` Connect else None,
+        )
 
-    return [found for _, _, found in scan(step, postorder(_children, g), (0, (), None)) if found is not None]
+    return [
+        found
+        for _, _, found in scan(step, postorder(_children, g), (0, (), None))
+        if found is not None
+    ]
 
 
 def toAdjacencyMap[A](g: Graph[A]) -> _AM.AdjacencyMap[A]:
@@ -191,7 +220,9 @@ def toAdjacencyMap[A](g: Graph[A]) -> _AM.AdjacencyMap[A]:
         (x, targets)
         for start,
         middle,
-        end in _connections(g) for targets in [f{*leaves$[middle:end]}] for x in f{*leaves$[start:middle]}
+        end in _connections(g) for targets in [f{*leaves$[middle:end]}] for x in f{
+            *leaves$[start:middle]
+        }
     ))
 
 
@@ -215,7 +246,10 @@ def isSameAs(x: Graph[T.Any], y: Graph[T.Any]) -> bool =
 
 def _linear(g: Graph[T.Any]) -> T.List[T.Any] =
     """What an expression is, in postfix notation."""
-    [(type(node), node.x if node `isinstance` Vertex else ()) for node in postorder(_children, g)]
+    [
+        (type(node), node.x if node `isinstance` Vertex else ())
+        for node in postorder(_children, g)
+    ]
 
 
 def isEmpty(g: Graph[T.Any]) -> bool =
@@ -321,14 +355,22 @@ def forest[A](trees: Node[A]$[]) -> Graph[A]:
     items = list(trees)
     # (a leaf that's below something is in that one's star)
     alone = [t.rootLabel for t in items if not t.subForest]
-    return overlays(map(Vertex, alone) :: starmap(star, ((x, ys) for x, ys in _AM._tree_edges(items) if ys)))
+    return overlays(
+        map(Vertex, alone)
+        :: starmap(star, ((x, ys) for x, ys in _AM._tree_edges(items) if ys))
+    )
 
 
 def mesh[A, B](xs: A$[], ys: B$[]) -> Graph[(A; B)]:
     """mesh :: [a] -> [b] -> Graph (a, b) -- a grid"""
     rows, columns = list(xs), list(ys)
     return stars(
-        ((x, y), [(x, y_) for y_ in columns$[j + 1 : j + 2]] + [(x_, y) for x_ in rows$[i + 1 : i + 2]])
+        (
+            (x, y),
+            [(x, y_) for y_ in columns$[j + 1 : j + 2]] + [
+                (x_, y) for x_ in rows$[i + 1 : i + 2]
+            ],
+        )
         for i, x in enumerate(rows) for j, y in enumerate(columns)
     )
 
@@ -336,7 +378,8 @@ def mesh[A, B](xs: A$[], ys: B$[]) -> Graph[(A; B)]:
 def torus[A, B](xs: A$[], ys: B$[]) -> Graph[(A; B)] =
     """torus :: [a] -> [b] -> Graph (a, b) -- a grid whose rows and columns are circuits"""
     stars(
-        ((x, y), [(x, y_), (x_, y)]) for (x, x_), (y, y_) in _product(_pairs(xs), _pairs(ys))
+        ((x, y), [(x, y_), (x_, y)])
+        for (x, x_), (y, y_) in _product(_pairs(xs), _pairs(ys))
     )
 
 
@@ -351,7 +394,9 @@ def deBruijn[A](n: int, alphabet: A$[]) -> Graph[T.Any]:
         return edge((), ())
     return edges(
         ((first,) + shared, shared + (last,))
-        for shared in _product(letters, repeat=n - 1) for first in letters for last in letters
+        for shared in _product(
+            letters, repeat=n - 1
+        ) for first in letters for last in letters
     )
 
 
@@ -394,7 +439,13 @@ def transpose[A](g: Graph[A]) -> Graph[A] =
 
 def induce[A](pred: A -> bool, g: Graph[A]) -> Graph[A] =
     """induce :: (a -> Bool) -> Graph a -> Graph a -- only the vertices that satisfy it"""
-    foldg(Empty(), x => Vertex(x) if pred(x) else Empty(), _nonempty_op(Overlay), _nonempty_op(Connect), g)
+    foldg(
+        Empty(),
+        x => Vertex(x) if pred(x) else Empty(),
+        _nonempty_op(Overlay),
+        _nonempty_op(Connect),
+        g,
+    )
 
 
 def _nonempty_op(op: (T.Any, T.Any) -> T.Any) -> ((T.Any, T.Any) -> T.Any) =
@@ -405,7 +456,11 @@ def _nonempty_op(op: (T.Any, T.Any) -> T.Any) -> ((T.Any, T.Any) -> T.Any) =
 def induceJust[A](g: Graph[Maybe[A]]) -> Graph[A] =
     """induceJust :: Graph (Maybe a) -> Graph a"""
     foldg(
-        Empty(), x => Vertex(x.x) if x `isinstance` Just else Empty(), _nonempty_op(Overlay), _nonempty_op(Connect), g
+        Empty(),
+        x => Vertex(x.x) if x `isinstance` Just else Empty(),
+        _nonempty_op(Overlay),
+        _nonempty_op(Connect),
+        g,
     )
 
 
@@ -442,7 +497,9 @@ def box[A, B](x: Graph[A], y: Graph[B]) -> Graph[(A; B)] =
     box :: Graph a -> Graph b -> Graph (a, b)
     -- their Cartesian product, so a box of two paths is a grid
     """
-    overlays([_each(a => y.__fmap__(b => (a, b)), x), _each(b => x.__fmap__(a => (a, b)), y)])
+    overlays(
+        [_each(a => y.__fmap__(b => (a, b)), x), _each(b => x.__fmap__(a => (a, b)), y)]
+    )
 
 
 def _each[A](func: A -> Graph[T.Any], g: Graph[A]) -> Graph[T.Any] =
@@ -482,7 +539,9 @@ def sparsify[A](g: Graph[A]) -> Graph[Either[int, A]]:
     end = parts[-1][3]
     at = i => Left(end if i is None else i)
     return overlays(
-        clique([at(s), Right(node.x), at(t)]) if node `isinstance` Vertex else path([at(s), at(t)])
+        clique([at(s), Right(node.x), at(t)]) if node `isinstance` Vertex else path(
+            [at(s), at(t)]
+        )
         for node, s, t, _ in parts if not _children(node)
     )
 
@@ -500,7 +559,9 @@ def sparsifyKL(n: int, g: Graph[int]) -> _KL.Graph:
         case Connect(_, _) = [(s, i), (i, t)]
         case _ = []
 
-    return _KL.buildG((1, parts[-1][3] - 1), [(n + 1, n + 2)] + list(flatten(starmap(found, parts))))
+    return _KL.buildG(
+        (1, parts[-1][3] - 1), [(n + 1, n + 2)] + list(flatten(starmap(found, parts)))
+    )
 
 
 data Context[A](inputs: T.List[A], outputs: T.List[A]):
@@ -518,7 +579,10 @@ def context[A](pred: A -> bool, g: Graph[A]) -> Maybe[Context[A]]:
     """
     # (whether it has any of them, what's before them, what's after them, and all of its vertices)
     def connected(x: T.Any, y: T.Any) -> T.Any = (
-        x[0] or y[0], (x[3] if y[0] else x[1]) + y[1], x[2] + (y[3] if x[0] else y[2]), x[3] + y[3]
+        x[0] or y[0],
+        (x[3] if y[0] else x[1]) + y[1],
+        x[2] + (y[3] if x[0] else y[2]),
+        x[3] + y[3],
     )
 
     ok, before, after, _ = foldg(

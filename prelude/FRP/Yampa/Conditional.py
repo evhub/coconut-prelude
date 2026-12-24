@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7eed583b
+# __coconut_hash__ = 0xf3ca0c37
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/FRP/Yampa/Conditional.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -112,39 +112,48 @@ def provided(pred: _coconut.typing.Callable[[_coconut_typevar_A_0], bool], yes: 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(provided)  #8 (line in Coconut source)
 
 
-def _provided(pred: _coconut.typing.Callable[[T.Any], bool], yes: T.Any, no: T.Any, running: T.Any, dt: float, x: T.Any) -> T.Any:  #17 (line in Coconut source)
-    holds = bool(pred(x))  #18 (line in Coconut source)
-    (y, step) = (  #19 (line in Coconut source)
-        running[1](dt, x) if running is not None and running[0] is holds else asSF(yes if holds else no).sfTF(x))  #20 (line in Coconut source)
-    return (y, _coconut_partial(_provided, pred, yes, no, (holds, step)))  #22 (line in Coconut source)
+def _provided(  #17 (line in Coconut source)
+    pred: _coconut.typing.Callable[[T.Any], bool],  #18 (line in Coconut source)
+    yes: T.Any,  #19 (line in Coconut source)
+    no: T.Any,  #20 (line in Coconut source)
+    running: T.Any,  #21 (line in Coconut source)
+    dt: float,  #22 (line in Coconut source)
+    x: T.Any  #23 (line in Coconut source)
+    ) -> T.Any:  #24 (line in Coconut source)
+    holds = bool(pred(x))  #25 (line in Coconut source)
+    (y, step) = (  #26 (line in Coconut source)
+        running[1](dt, x)  #27 (line in Coconut source)
+        if running is not None and running[0] is holds  #28 (line in Coconut source)
+        else asSF(yes if holds else no).sfTF(x))  #29 (line in Coconut source)
+    return (y, _coconut_partial(_provided, pred, yes, no, (holds, step)))  #31 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_provided)  #17 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #25 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #25 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #34 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #34 (line in Coconut source)
 
-@_coconut_tco  #25 (line in Coconut source)
-def pause(y: _coconut_typevar_B_1, paused: AnySF[_coconut_typevar_A_1, bool], sf: AnySF[_coconut_typevar_A_1, _coconut_typevar_B_1]) -> SF[_coconut_typevar_A_1, _coconut_typevar_B_1]:  #25 (line in Coconut source)
+@_coconut_tco  #34 (line in Coconut source)
+def pause(y: _coconut_typevar_B_1, paused: AnySF[_coconut_typevar_A_1, bool], sf: AnySF[_coconut_typevar_A_1, _coconut_typevar_B_1]) -> SF[_coconut_typevar_A_1, _coconut_typevar_B_1]:  #34 (line in Coconut source)
     """
     pause :: b -> SF a Bool -> SF a b -> SF a b
     -- sf, which stops (with its last output, or y if it hasn't started)
     --  while paused gives True
-    """  #30 (line in Coconut source)
-    return _coconut_tail_call_of(SF)(_coconut_lambda_partial(_paused, y, lambda _, x: asSF(paused).sfTF(x), lambda _, x: asSF(sf).sfTF(x), 0))  #31 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    return _coconut_tail_call_of(SF)(_coconut_lambda_partial(_paused, y, lambda _, x: asSF(paused).sfTF(x), lambda _, x: asSF(sf).sfTF(x), 0))  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pause)  #25 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pause)  #34 (line in Coconut source)
 
 
-def _paused(last: T.Any, paused: Step, step: Step, dt: float, x: T.Any) -> T.Any:  #34 (line in Coconut source)
-    is_paused, paused_after = paused(dt, x)  #35 (line in Coconut source)
-    (y, after) = (last, step) if is_paused else step(dt, x)  #36 (line in Coconut source)
-    return (y, _coconut_partial(_paused, y, paused_after, after))  #37 (line in Coconut source)
+def _paused(last: T.Any, paused: Step, step: Step, dt: float, x: T.Any) -> T.Any:  #43 (line in Coconut source)
+    is_paused, paused_after = paused(dt, x)  #44 (line in Coconut source)
+    (y, after) = (last, step) if is_paused else step(dt, x)  #45 (line in Coconut source)
+    return (y, _coconut_partial(_paused, y, paused_after, after))  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_paused)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_paused)  #43 (line in Coconut source)
 
 
-__all__ = ["provided", "pause"]  #40 (line in Coconut source)
+__all__ = ["provided", "pause"]  #49 (line in Coconut source)

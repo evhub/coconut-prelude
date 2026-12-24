@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3569593b
+# __coconut_hash__ = 0xad4d9d6c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Linear/V.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -139,120 +139,120 @@ class V(Vector[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A
 
 
     def __eq__(self, other: object) -> bool:  #40 (line in Coconut source)
-        return (isinstance)(other, V) and self.toVector == other.toVector  #40 (line in Coconut source)
+        return ((isinstance)(other, V) and self.toVector == other.toVector)  #41 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #42 (line in Coconut source)
-        return hash((V, self.toVector))  #42 (line in Coconut source)
+    def __hash__(self) -> int:  #44 (line in Coconut source)
+        return hash((V, self.toVector))  #44 (line in Coconut source)
 
 
-    def __lt__(self, other: V[T.Any]) -> bool:  #44 (line in Coconut source)
-        return self.toVector < other.toVector  #44 (line in Coconut source)
+    def __lt__(self, other: V[T.Any]) -> bool:  #46 (line in Coconut source)
+        return self.toVector < other.toVector  #46 (line in Coconut source)
 
 
-    def __le__(self, other: V[T.Any]) -> bool:  #46 (line in Coconut source)
-        return self.toVector <= other.toVector  #46 (line in Coconut source)
+    def __le__(self, other: V[T.Any]) -> bool:  #48 (line in Coconut source)
+        return self.toVector <= other.toVector  #48 (line in Coconut source)
 
 
-    def __gt__(self, other: V[T.Any]) -> bool:  #48 (line in Coconut source)
-        return self.toVector > other.toVector  #48 (line in Coconut source)
+    def __gt__(self, other: V[T.Any]) -> bool:  #50 (line in Coconut source)
+        return self.toVector > other.toVector  #50 (line in Coconut source)
 
 
-    def __ge__(self, other: V[T.Any]) -> bool:  #50 (line in Coconut source)
-        return self.toVector >= other.toVector  #50 (line in Coconut source)
+    def __ge__(self, other: V[T.Any]) -> bool:  #52 (line in Coconut source)
+        return self.toVector >= other.toVector  #52 (line in Coconut source)
 
 
-    def __iter__(self) -> T.Iterator[_coconut_typevar_A_0]:  #52 (line in Coconut source)
-        return iter(self.toVector)  #52 (line in Coconut source)
+    def __iter__(self) -> T.Iterator[_coconut_typevar_A_0]:  #54 (line in Coconut source)
+        return iter(self.toVector)  #54 (line in Coconut source)
 
 
-    def __len__(self) -> int:  #54 (line in Coconut source)
-        return len(self.toVector)  #54 (line in Coconut source)
+    def __len__(self) -> int:  #56 (line in Coconut source)
+        return len(self.toVector)  #56 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #56 (line in Coconut source)
-        return f"V({list(self.toVector)!r})"  #56 (line in Coconut source)
+    def __repr__(self) -> str:  #58 (line in Coconut source)
+        return f"V({list(self.toVector)!r})"  #58 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #56 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #56 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #58 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #58 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #59 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #61 (line in Coconut source)
 
-def toVector(v: V[_coconut_typevar_A_1]) -> T.Tuple[_coconut_typevar_A_1, ...]:  #59 (line in Coconut source)
+def toVector(v: V[_coconut_typevar_A_1]) -> T.Tuple[_coconut_typevar_A_1, ...]:  #61 (line in Coconut source)
     """
     toVector :: V n a -> Vector a
-    """  #62 (line in Coconut source)
-    return v.toVector  #63 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return v.toVector  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toVector)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toVector)  #61 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #66 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #68 (line in Coconut source)
 
-@_coconut_tco  #66 (line in Coconut source)
-def fromVector(n: int, xs: _coconut.typing.Iterable[_coconut_typevar_A_2]) -> Maybe[V[_coconut_typevar_A_2]]:  #66 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def fromVector(n: int, xs: _coconut.typing.Iterable[_coconut_typevar_A_2]) -> Maybe[V[_coconut_typevar_A_2]]:  #68 (line in Coconut source)
     """
     fromVector :: Dim n => Vector a -> Maybe (V n a)
     -- the vector of n elements, if that's how many there are
-    """  #70 (line in Coconut source)
-    _coconut_where_v_0 = V(xs)  #72 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    _coconut_where_v_0 = V(xs)  #74 (line in Coconut source)
 
 
-    if len(_coconut_where_v_0) == n:  #71 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(_coconut_where_v_0)  #71 (line in Coconut source)
-    return nothing  #71 (line in Coconut source)
+    if len(_coconut_where_v_0) == n:  #73 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_coconut_where_v_0)  #73 (line in Coconut source)
+    return nothing  #73 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromVector)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromVector)  #68 (line in Coconut source)
 
 
-def dim(v: T.Any) -> int:  #75 (line in Coconut source)
+def dim(v: T.Any) -> int:  #77 (line in Coconut source)
     """
     dim :: (Foldable t, Dim n) => V n a -> Int
     -- the number of elements
-    """  #79 (line in Coconut source)
-    return len(list(toList(v)))  #80 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return len(list(toList(v)))  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dim)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dim)  #77 (line in Coconut source)
 
 
-def toV(v: T.Any) -> V[T.Any]:  #83 (line in Coconut source)
+def toV(v: T.Any) -> V[T.Any]:  #85 (line in Coconut source)
     """
     toV :: Finite v => v a -> V (Size v) a
     -- a vector of any type as a V: toV(V2(1, 2)) == V([1, 2])
-    """  #87 (line in Coconut source)
-    return V(toList(v))  #88 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return V(toList(v))  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toV)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toV)  #85 (line in Coconut source)
 
 
-@_coconut_tco  #91 (line in Coconut source)
-def fromV(like: T.Any, v: V[T.Any]) -> T.Any:  #91 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def fromV(like: T.Any, v: V[T.Any]) -> T.Any:  #93 (line in Coconut source)
     """
     fromV :: Finite v => V (Size v) a -> v a
     -- toV's inverse, given a type of vector (or a vector) to make
-    """  #95 (line in Coconut source)
-    if (isinstance)(like, type):  #96 (line in Coconut source)
-        return _coconut_tail_call_of(like._of)(v.toVector)  #96 (line in Coconut source)
-    return _coconut_tail_call_of(like._with)(v.toVector)  #96 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    if (isinstance)(like, type):  #98 (line in Coconut source)
+        return _coconut_tail_call_of(like._of)(v.toVector)  #98 (line in Coconut source)
+    return _coconut_tail_call_of(like._with)(v.toVector)  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromV)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromV)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #99 (line in Coconut source)
-def _V(like: T.Any) -> T.Any:  #99 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def _V(like: T.Any) -> T.Any:  #101 (line in Coconut source)
     """
     _V :: (Finite u, Finite v) => Iso (V (Size u) a) (V (Size v) b) (u a) (v b)
-    """  #102 (line in Coconut source)
-    return _coconut_tail_call_of(iso)(_coconut_partial(fromV, like), toV)  #103 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    return _coconut_tail_call_of(iso)(_coconut_partial(fromV, like), toV)  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_V)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_V)  #101 (line in Coconut source)
 
 
-__all__ = ["V", "toVector", "fromVector", "dim", "toV", "fromV", "_V"]  #106 (line in Coconut source)
+__all__ = ["V", "toVector", "fromVector", "dim", "toV", "fromV", "_V"]  #108 (line in Coconut source)

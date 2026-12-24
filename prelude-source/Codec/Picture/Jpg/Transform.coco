@@ -35,7 +35,9 @@ def _inverse_line(
     z1, z2 = (h + b) * -7373, (f + d) * -20995
     z5 = (h + d + f + b) * 9633
     z3, z4 = (h + d) * -16069 + z5, (f + b) * -3196 + z5
-    o0, o1, o2, o3 = h * 2446 + z1 + z3, f * 16819 + z2 + z4, d * 25172 + z2 + z3, b * 12299 + z1 + z4
+    o0, o1, o2, o3 = (
+        h * 2446 + z1 + z3, f * 16819 + z2 + z4, d * 25172 + z2 + z3, b * 12299 + z1 + z4
+    )
     s0, s1, s2, s3 = e0 + e3, e1 + e2, e1 - e2, e0 - e3
     return (s0 + o3, s1 + o2, s2 + o1, s3 + o0, s3 - o0, s2 - o1, s1 - o2, s0 - o3)
 
@@ -57,11 +59,18 @@ def inverse(block: int[], scale: int[]) -> bytes[]:
         return [_SAMPLES[(block[0] * scale[0] + 4 >> 3) & 1023 :][:1] * 8] * 8
     coefficients = [x * by for x, by in zip(block, scale)]
     columns = [
-        _inverse_line(*coefficients[i::8]) if any(coefficients[i + 8 :: 8]) else (coefficients[i] << 13,) * 8
+        _inverse_line(*coefficients[i::8]) if any(coefficients[i + 8 :: 8]) else (
+            coefficients[i] << 13,
+        ) * 8
         for i in range(8)
     ]
     return [
-        bytes([_SAMPLES[(x + 131072 >> 18) & 1023] for x in _inverse_line(*[x + 1024 >> 11 for x in row])])
+        bytes(
+            [
+                _SAMPLES[(x + 131072 >> 18) & 1023]
+                for x in _inverse_line(*[x + 1024 >> 11 for x in row])
+            ]
+        )
         for row in zip(*columns)
     ]
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf199ca11
+# __coconut_hash__ = 0x57dd240b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Graphics/Vty/Platform/Unix/Settings.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -108,7 +108,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(MissingTermEnvVar)  #17 (line i
 class UnixSettings(_coconut.typing.NamedTuple("UnixSettings", [("settingInputFd", 'int'), ("settingOutputFd", 'int'), ("settingTermName", 'str')])):  #22 (line in Coconut source)
     """
     data UnixSettings = UnixSettings {settingInputFd, settingOutputFd :: Fd, settingTermName :: String}
-    """  #25 (line in Coconut source)
+    """  #29 (line in Coconut source)
 
 
     __slots__ = ()  #22 (line in Coconut source)
@@ -133,61 +133,64 @@ class UnixSettings(_coconut.typing.NamedTuple("UnixSettings", [("settingInputFd"
         __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (settingInputFd, settingOutputFd, settingTermName,) = _coconut.data_field_getters(3)  #22 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
-    def __new__(cls, settingInputFd: int=0, settingOutputFd: int=1, settingTermName: str="xterm-256color"):  #22 (line in Coconut source)
+    def __new__(cls,  #22 (line in Coconut source)
+        settingInputFd: int=0,  #23 (line in Coconut source)
+        settingOutputFd: int=1,  #24 (line in Coconut source)
+        settingTermName: str="xterm-256color"):  #25 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (settingInputFd, settingOutputFd, settingTermName))  #22 (line in Coconut source)
     if not TYPE_CHECKING:  #22 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #22 (line in Coconut source)
         _field_defaults = {"settingInputFd": __new__.__defaults__[0], "settingOutputFd": __new__.__defaults__[1], "settingTermName": __new__.__defaults__[2]}  #22 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('settingInputFd', 'settingOutputFd', 'settingTermName'))  #22 (line in Coconut source)
 
-@do  #28 (line in Coconut source)
-async def _default_settings() -> IO[UnixSettings]:  #29 (line in Coconut source)
-    _coconut_case_match_to_0 = await currentTerminalName  #30 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #31 (line in Coconut source)
-    if TYPE_CHECKING:  #31 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #31 (line in Coconut source)
-        _coconut_match_set_name_name = _coconut_sentinel  #31 (line in Coconut source)
-        name = _coconut_sentinel  #31 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #31 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #31 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #31 (line in Coconut source)
-            _coconut_match_set_name_name = _coconut_match_temp_0[0]  #31 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #31 (line in Coconut source)
-    if _coconut_case_match_check_0:  #31 (line in Coconut source)
-        name = _coconut_match_set_name_name  #31 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #31 (line in Coconut source)
-        return pure(UnixSettings(settingTermName=name))  #32 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #33 (line in Coconut source)
-        if TYPE_CHECKING:  #33 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #33 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #33 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #33 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #33 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #33 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #33 (line in Coconut source)
-            return throwIO(MissingTermEnvVar())  #34 (line in Coconut source)
+@do  #32 (line in Coconut source)
+async def _default_settings() -> IO[UnixSettings]:  #33 (line in Coconut source)
+    _coconut_case_match_to_0 = await currentTerminalName  #34 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #35 (line in Coconut source)
+    if TYPE_CHECKING:  #35 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #35 (line in Coconut source)
+        _coconut_match_set_name_name = _coconut_sentinel  #35 (line in Coconut source)
+        name = _coconut_sentinel  #35 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #35 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #35 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #35 (line in Coconut source)
+            _coconut_match_set_name_name = _coconut_match_temp_0[0]  #35 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #35 (line in Coconut source)
+    if _coconut_case_match_check_0:  #35 (line in Coconut source)
+        name = _coconut_match_set_name_name  #35 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #35 (line in Coconut source)
+        return pure(UnixSettings(settingTermName=name))  #36 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #37 (line in Coconut source)
+        if TYPE_CHECKING:  #37 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #37 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #37 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #37 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #37 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #37 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #37 (line in Coconut source)
+            return throwIO(MissingTermEnvVar())  #38 (line in Coconut source)
 
 
 #: defaultSettings :: IO UnixSettings
-    if _coconut_case_match_check_0 is False:  #30 (line in Coconut source)
-        if TYPE_CHECKING:  #30 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #30 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #30 (line in Coconut source)
-                _coconut.match_already_handled()  #30 (line in Coconut source)
-            else:  #30 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #30 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #30 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #34 (line in Coconut source)
+        if TYPE_CHECKING:  #34 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #34 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #34 (line in Coconut source)
+                _coconut.match_already_handled()  #34 (line in Coconut source)
+            else:  #34 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #34 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #34 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_default_settings)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_default_settings)  #32 (line in Coconut source)
 
 
-defaultSettings: IO[UnixSettings] = _default_settings()  #38 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #38 (line in Coconut source)
+defaultSettings: IO[UnixSettings] = _default_settings()  #42 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #42 (line in Coconut source)
 
 
-__all__ = [  #41 (line in Coconut source)
-    "VtyUnixConfigurationError",  #42 (line in Coconut source)
-    "MissingTermEnvVar",  #43 (line in Coconut source)
-    "UnixSettings",  #44 (line in Coconut source)
-    "defaultSettings"]  #45 (line in Coconut source)
+__all__ = [  #45 (line in Coconut source)
+    "VtyUnixConfigurationError",  #46 (line in Coconut source)
+    "MissingTermEnvVar",  #47 (line in Coconut source)
+    "UnixSettings",  #48 (line in Coconut source)
+    "defaultSettings"]  #49 (line in Coconut source)

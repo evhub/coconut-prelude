@@ -267,10 +267,14 @@ _aliases: frozendict[str, T.Tuple[str, ...]] = frozendict(
     (emoji, tuple(names.split(","))) for emoji, names in map(.split("="), _table.split())
 )
 
-_by_alias: frozendict[str, str] = frozendict((name, emoji) for emoji, names in _aliases.items() for name in names)
+_by_alias: frozendict[str, str] = frozendict(
+    (name, emoji) for emoji, names in _aliases.items() for name in names
+)
 
 # (the longest first, since some emojis are the start of others)
-_any_emoji = _re.compile("|".join(map(_re.escape, sorted(_aliases, key=len, reverse=True))))
+_any_emoji = _re.compile(
+    "|".join(map(_re.escape, sorted(_aliases, key=len, reverse=True)))
+)
 
 
 #: emojis :: [(Text, Text)]

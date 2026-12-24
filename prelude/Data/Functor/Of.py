@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe4bdb320
+# __coconut_hash__ = 0xf171c9b9
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Functor/Of.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -168,17 +168,19 @@ class Of(_coconut_data_fields_Of[_coconut_typevar_A_0, _coconut_typevar_B_0], _c
         return Of(mappend(self.elem, other.elem), mappend(self.rest, other.rest))  #30 (line in Coconut source)
 
 
-    def __bimap__(self, f: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_C_2], g: _coconut.typing.Callable[[_coconut_typevar_B_0], _coconut_typevar_D_0]) -> Of[_coconut_typevar_C_2, _coconut_typevar_D_0]:  #32 (line in Coconut source)
-        return Of(f(self.elem), g(self.rest))  #32 (line in Coconut source)
+    def __bimap__(  #32 (line in Coconut source)
+        self, f: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_C_2], g: _coconut.typing.Callable[[_coconut_typevar_B_0], _coconut_typevar_D_0]) -> Of[_coconut_typevar_C_2, _coconut_typevar_D_0]:  #33 (line in Coconut source)
+        return Of(  #32 (line in Coconut source)
+            f(self.elem), g(self.rest))  #33 (line in Coconut source)
 
 
-    @_coconut_tco  #34 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #34 (line in Coconut source)
-        return _coconut_tail_call_of(showParen)(  #34 (line in Coconut source)
-            d > 5, lambda after: showsPrec(6, self.elem)(" :> " + showsPrec(6, self.rest)(after)))  #35 (line in Coconut source)
+    @_coconut_tco  #36 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #36 (line in Coconut source)
+        return _coconut_tail_call_of(showParen)(  #36 (line in Coconut source)
+            d > 5, lambda after: showsPrec(6, self.elem)(" :> " + showsPrec(6, self.rest)(after)))  #37 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('elem', 'rest'))  #34 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('elem', 'rest'))  #36 (line in Coconut source)
 
-__all__ = ["Of",]  #39 (line in Coconut source)
+__all__ = ["Of",]  #41 (line in Coconut source)

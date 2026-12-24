@@ -36,7 +36,9 @@ from prelude.Graphics.Rendering.Chart.Plot.Types import toPlot
 
 data CState(
     colors: AnyColour[] = tuple(defaultColorSeq$[:8]),
-    shapes: PointShape[] = (PointShapeCircle(), PointShapePlus(), PointShapeCross(), PointShapeStar()),
+    shapes: PointShape[] = (
+        PointShapeCircle(), PointShapePlus(), PointShapeCross(), PointShapeStar()
+    ),
 ):
     """
     data CState = CState {_colors :: [AlphaColour Double], _shapes :: [PointShape]}

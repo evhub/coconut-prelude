@@ -20,8 +20,10 @@ from prelude.Data.Vector import Vector, fromList
 
 
 data Benchmarkable(
-    allocEnv: int -> IO[T.Any], cleanEnv: (int, T.Any) -> IO[T.Any],
-    runRepeatedly: (T.Any, int) -> IO[T.Any], perRun: bool = False,
+    allocEnv: int -> IO[T.Any],
+    cleanEnv: (int, T.Any) -> IO[T.Any],
+    runRepeatedly: (T.Any, int) -> IO[T.Any],
+    perRun: bool = False,
 ):
     """
     data Benchmarkable = forall a. NFData a => Benchmarkable
@@ -89,7 +91,9 @@ def nfAppIO[A](func: A -> IO[T.Any], x: A) -> Benchmarkable =
 
 
 def perBatchEnvWithCleanup[A](
-    alloc: int -> IO[A], clean: (int, A) -> IO[T.Any], work: A -> IO[T.Any]
+    alloc: int -> IO[A],
+    clean: (int, A) -> IO[T.Any],
+    work: A -> IO[T.Any],
 ) -> Benchmarkable =
     """
     perBatchEnvWithCleanup :: (NFData env, NFData b)
@@ -108,7 +112,11 @@ def perBatchEnv[A](alloc: int -> IO[A], work: A -> IO[T.Any]) -> Benchmarkable =
     perBatchEnvWithCleanup(alloc, _nothing_to_do, work)
 
 
-def perRunEnvWithCleanup[A](alloc: IO[A], clean: A -> IO[T.Any], work: A -> IO[T.Any]) -> Benchmarkable =
+def perRunEnvWithCleanup[A](
+    alloc: IO[A],
+    clean: A -> IO[T.Any],
+    work: A -> IO[T.Any],
+) -> Benchmarkable =
     """
     perRunEnvWithCleanup :: (NFData env, NFData b)
       => IO env -> (env -> IO ()) -> (env -> IO b) -> Benchmarkable
@@ -147,7 +155,9 @@ class FakeEnvironment:
             + " where they're used, with e[0] or e.name"
         )
 
-    def __repr__(self) -> str = "Criterion attempted to retrieve a non-existent environment!"
+    def __repr__(self) -> str = (
+        "Criterion attempted to retrieve a non-existent environment!"
+    )
 
 
 fakeEnvironment: T.Any = FakeEnvironment()
@@ -161,14 +171,20 @@ union Benchmark:
       BenchGroup :: String -> [Benchmark] -> Benchmark
     -- one or more of them (whose second kind is called Bench here)
     """
-    data Environment(setup: IO[T.Any], cleanup: T.Any -> IO[T.Any], func: T.Any -> Benchmark)
+    data Environment(
+        setup: IO[T.Any],
+        cleanup: T.Any -> IO[T.Any],
+        func: T.Any -> Benchmark,
+    )
     data Bench(name: str, run: Benchmarkable)
     data BenchGroup(name: str, benchmarks: T.Tuple[Benchmark, ...])
 
     with:
         case def __show__:
             type(self) -> str
-            case(Environment(_, _, func)) = "Environment _ _" + func(fakeEnvironment).__show__()
+            case(Environment(_, _, func)) = (
+                "Environment _ _" + func(fakeEnvironment).__show__()
+            )
             case(Bench(name, _)) = f'Benchmark "{name}"'
             case(BenchGroup(name, _)) = f'BenchGroup "{name}"'
 
@@ -187,7 +203,11 @@ def bgroup(name: str, benchmarks: Benchmark$[]) -> Benchmark =
     BenchGroup(name, tuple(benchmarks))
 
 
-def envWithCleanup[A](setup: IO[A], cleanup: A -> IO[T.Any], func: A -> Benchmark) -> Benchmark =
+def envWithCleanup[A](
+    setup: IO[A],
+    cleanup: A -> IO[T.Any],
+    func: A -> Benchmark,
+) -> Benchmark =
     """
     envWithCleanup :: NFData env => IO env -> (env -> IO a) -> (env -> Benchmark) -> Benchmark
     """
@@ -227,7 +247,9 @@ case def benchNames:
     type(benchmark: Benchmark) -> T.List[str]
     case(Environment(_, _, func)) = benchNames(func(fakeEnvironment))
     case(Bench(name, _)) = [name]
-    case(BenchGroup(name, benchmarks)) = [addPrefix(name, x) for b in benchmarks for x in benchNames(b)]
+    case(BenchGroup(name, benchmarks)) = [
+        addPrefix(name, x) for b in benchmarks for x in benchNames(b)
+    ]
 
 
 # Measurements:

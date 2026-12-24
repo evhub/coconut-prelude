@@ -16,7 +16,14 @@ repeatedly, and unfoldPlan make machines from plans.
 
 import typing as T
 
-from prelude.base.classes import Monadic, Pure as _PurePlaceholder, asTypeOf, bind, \fmap, liftIO
+from prelude.base.classes import (
+    Monadic,
+    Pure as _PurePlaceholder,
+    asTypeOf,
+    bind,
+    \fmap,
+    liftIO,
+)
 from prelude.base.types import Just, Left, Maybe, Right, Unit, maybe, nothing
 from prelude.Data.Machine.Is import Refl
 from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Stop, Yield, force
@@ -53,11 +60,19 @@ union PlanT[K, O, A] from Monadic[A]:
         @staticmethod
         def __empty__() -> PlanT[T.Any, T.Any, T.Any] = _Fail()
 
-        def __fmap__[B](self, func: A -> B) -> PlanT[K, O, B] = _Bind(self, func ..> _Done)
+        def __fmap__[B](self, func: A -> B) -> PlanT[K, O, B] = _Bind(
+            self, func ..> _Done
+        )
 
-        def __bind__[B](self, func: A -> PlanT[K, O, B]) -> PlanT[K, O, B] = _Bind(self, func)
+        def __bind__[B](
+            self,
+            func: A -> PlanT[K, O, B],
+        ) -> PlanT[K, O, B] = _Bind(self, func)
 
-        def __alt__[B](self, other: PlanT[K, O, B]) -> PlanT[K, O, A | B] = _Alt(self, other)
+        def __alt__[B](
+            self,
+            other: PlanT[K, O, B],
+        ) -> PlanT[K, O, A | B] = _Alt(self, other)
 
         def __repr__(self) -> str = "<PlanT>"
 
@@ -87,7 +102,9 @@ def machineOf(plan: T.Any, frames: T.Any, end: T.Any -> _M) -> _M:
         case _Yield(x):
             return Yield(x, Later(() => _return((), frames, end)))
         case _Await(request):
-            return Await(x => _return(x, frames, end), request, Later(() => _give_up(frames, end)))
+            return Await(
+                x => _return(x, frames, end), request, Later(() => _give_up(frames, end))
+            )
         case _Lift(_PurePlaceholder(x)):
             return _return(x, frames, end)
         case _Lift(action):
@@ -163,8 +180,11 @@ data _Result(x: T.Any):
 
 
 def runPlan(
-    plan: T.Any, done: T.Any -> T.Any, yielded: (T.Any, T.Any) -> T.Any,
-    awaited: (T.Any -> T.Any, T.Any, T.Any) -> T.Any, failed: T.Any
+    plan: T.Any,
+    done: T.Any -> T.Any,
+    yielded: (T.Any, T.Any) -> T.Any,
+    awaited: (T.Any -> T.Any, T.Any, T.Any) -> T.Any,
+    failed: T.Any,
 ) -> T.Any =
     """
     runPlan :: PlanT k o Identity a -> (a -> r) -> (o -> r -> r) -> (forall z. (z -> r) -> k z -> r -> r) -> r -> r
@@ -238,7 +258,9 @@ def deconstruct(m: MachineT[T.Any, T.Any]) -> PlanT[T.Any, T.Any, T.Any]:
         case Yield(Right(x), rest):
             return _Bind(_Yield(x), _ => deconstruct(rest))
         case Yield(other, _):
-            raise TypeError(f"deconstruct needs a machine of Lefts and Rights, but this gave {other!r}")
+            raise TypeError(
+                f"deconstruct needs a machine of Lefts and Rights, but this gave {other!r}"
+            )
         case Await(func, request, otherwise):
             return _Bind(_Alt(_Bind(_Await(request), Just ..> _Done), _Done(nothing)), maybe$(
                 _Bind(_done, _ => deconstruct(otherwise)), func ..> deconstruct

@@ -70,7 +70,12 @@ def size(m: Bimap[T.Any, T.Any]) -> STM[int] =
 
 case def _update_other:
     """Makes the change to a left key's right key in the map from right keys."""
-    type(m: Bimap[T.Any, T.Any], left: T.Any, old: Maybe[T.Any], change: _F.Change[T.Any]) -> STM[T.Any]
+    type(
+        m: Bimap[T.Any, T.Any],
+        left: T.Any,
+        old: Maybe[T.Any],
+        change: _F.Change[T.Any],
+    ) -> STM[T.Any]
     case(_, _, _, _F.Leave()) = pure(())
     case(m, _, Just(right), _F.Remove()) = _Map.delete(right, m._lefts)
     case(m, left, Just(right), _F.Set(new_right) if right != new_right) =

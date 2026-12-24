@@ -29,7 +29,17 @@ from prelude.Data.Char import (
     toTitle,
     toUpper,
 )
-from prelude.Text.Megaparsec import Parsec, chunk, choice, label, satisfy, single, takeWhileP, takeWhile1P, \tokens
+from prelude.Text.Megaparsec import (
+    Parsec,
+    chunk,
+    choice,
+    label,
+    satisfy,
+    single,
+    takeWhileP,
+    takeWhile1P,
+    \tokens,
+)
 
 
 def char(c: str) -> Parsec[str] =

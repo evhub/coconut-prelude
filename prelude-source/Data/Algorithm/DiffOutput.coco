@@ -37,13 +37,29 @@ case def _operations:
         DiffOperation[LineRange]
     ]
     case(_, _, [], done) = done
-    case(left, right, [Both(xs, _)] + rest, done) = _operations(left + len(xs), right + len(xs), rest, done)
-    case(left, right, [First(xs), Second(ys)] + rest, done) = _change(left, right, xs, ys, rest, done)
-    case(left, right, [Second(ys), First(xs)] + rest, done) = _change(left, right, xs, ys, rest, done)
+    case(left, right, [Both(xs, _)] + rest, done) = _operations(
+        left + len(xs), right + len(xs), rest, done
+    )
+    case(
+        left,
+        right,
+        [First(xs), Second(ys)] + rest,
+        done,
+    ) = _change(left, right, xs, ys, rest, done)
+    case(
+        left,
+        right,
+        [Second(ys), First(xs)] + rest,
+        done,
+    ) = _change(left, right, xs, ys, rest, done)
     case(left, right, [Second(ys)] + rest, done) =
-        _operations(left, right + len(ys), rest, done + [Addition(_range(right, ys), left - 1)])
+        _operations(
+            left, right + len(ys), rest, done + [Addition(_range(right, ys), left - 1)]
+        )
     case(left, right, [First(xs)] + rest, done) =
-        _operations(left + len(xs), right, rest, done + [Deletion(_range(left, xs), right - 1)])
+        _operations(
+            left + len(xs), right, rest, done + [Deletion(_range(left, xs), right - 1)]
+        )
 
 
 def _change(
@@ -54,7 +70,12 @@ def _change(
     rest: T.List[Diff[T.List[str]]],
     done: T.List[DiffOperation[LineRange]],
 ) -> T.List[DiffOperation[LineRange]] =
-    _operations(left + len(xs), right + len(ys), rest, done + [Change(_range(left, xs), _range(right, ys))])
+    _operations(
+        left + len(xs),
+        right + len(ys),
+        rest,
+        done + [Change(_range(left, xs), _range(right, ys))],
+    )
 
 
 def diffToLineRanges(diffs: Diff[T.List[str]]$[]) -> T.List[DiffOperation[LineRange]] =
@@ -70,7 +91,9 @@ case def _shown_range:
     case((start, end)) = f"{start},{end}"
 
 
-def _shown_lines(mark: str, lines: str[]) -> T.List[str] = [f"{mark} {line}" for line in lines]
+def _shown_lines(mark: str, lines: str[]) -> T.List[str] = [
+    f"{mark} {line}" for line in lines
+]
 
 
 case def _shown_operation:
@@ -80,7 +103,12 @@ case def _shown_operation:
     case(Addition(LineRange(numbers, contents), line)) =
         [f"{line}a{_shown_range(numbers)}"] + _shown_lines(">", contents)
     case(Change(LineRange(olds, old), LineRange(news, new))) =
-        [f"{_shown_range(olds)}c{_shown_range(news)}"] + _shown_lines("<", old) + ["---"] + _shown_lines(">", new)
+        (
+            [f"{_shown_range(olds)}c{_shown_range(news)}"]
+            + _shown_lines("<", old)
+            + ["---"]
+            + _shown_lines(">", new)
+        )
 
 
 def prettyDiffs(ops: DiffOperation[LineRange]$[]) -> str =
@@ -105,7 +133,9 @@ _header = _re.compile(r"(\d+)(?:,(\d+))?([adc])(\d+)(?:,(\d+))?")
 def _spanned(mark: str, lines: str[]) -> (T.List[str]; str[]) =
     """The contents of the lines at the start that have mark, and the other lines."""
     ([line[2:] for line in lines[:n]], lines[n:]) where:
-        n = next((i for i, line in enumerate(lines) if not line.startswith(mark)), len(lines))
+        n = next(
+            (i for i, line in enumerate(lines) if not line.startswith(mark)), len(lines)
+        )
 
 
 def _parse_operation(op: T.Any, rest: str[]) -> (T.List[DiffOperation[LineRange]]; str[]):
@@ -126,7 +156,10 @@ def _parse_operation(op: T.Any, rest: str[]) -> (T.List[DiffOperation[LineRange]
             return ([], after_olds)
 
 
-def _parse_diffs(lines: str[], done: T.List[DiffOperation[LineRange]]) -> T.List[DiffOperation[LineRange]]:
+def _parse_diffs(
+    lines: str[],
+    done: T.List[DiffOperation[LineRange]],
+) -> T.List[DiffOperation[LineRange]]:
     if not lines:
         return done
     op = _header.match(lines[0])

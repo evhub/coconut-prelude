@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4d4aa960
+# __coconut_hash__ = 0xb2c6a75c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Statistics/ConfidenceInt.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -101,80 +101,81 @@ from prelude.Statistics.Types import estimateNormErr  #12 (line in Coconut sourc
 from prelude.Statistics.Types import significanceLevel  #12 (line in Coconut source)
 
 
-@_coconut_tco  #17 (line in Coconut source)
-def poissonNormalCI(n: int) -> Estimate[NormalErr[float], float]:  #17 (line in Coconut source)
+@_coconut_tco  #23 (line in Coconut source)
+def poissonNormalCI(n: int) -> Estimate[NormalErr[float], float]:  #23 (line in Coconut source)
     """
     poissonNormalCI :: Int -> Estimate NormalErr Double
     -- of how many times something happens on average, if it happened n times,
     --  as a normal distribution
-    """  #22 (line in Coconut source)
-    if n >= 0:  #23 (line in Coconut source)
-        return _coconut_tail_call_of(estimateNormErr)(float(n), _math.sqrt(n))  #23 (line in Coconut source)
-    return _coconut_tail_call_of(error)("poissonNormalCI: negative number of trials")  #23 (line in Coconut source)
+    """  #28 (line in Coconut source)
+    if n >= 0:  #31 (line in Coconut source)
+        return _coconut_tail_call_of(estimateNormErr)(float(n), _math.sqrt(n))  #30 (line in Coconut source)
+    return _coconut_tail_call_of(error)("poissonNormalCI: negative number of trials")  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(poissonNormalCI)  #17 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(poissonNormalCI)  #23 (line in Coconut source)
 
 
-@_coconut_tco  #26 (line in Coconut source)
-def poissonCI(cl: CL[float], n: int) -> Estimate[ConfInt[float], float]:  #26 (line in Coconut source)
+@_coconut_tco  #36 (line in Coconut source)
+def poissonCI(cl: CL[float], n: int) -> Estimate[ConfInt[float], float]:  #36 (line in Coconut source)
     """
     poissonCI :: CL Double -> Int -> Estimate ConfInt Double
-    """  #29 (line in Coconut source)
-    if n < 0:  #30 (line in Coconut source)
-        return _coconut_tail_call_of(error)("poissonCI: negative number of trials")  #31 (line in Coconut source)
-    p = significanceLevel(cl) / 2  #32 (line in Coconut source)
-    low = 0.5 * quantile(chiSquared(2 * n), p) if n > 0 else 0.0  #33 (line in Coconut source)
-    return _coconut_tail_call_of(estimateFromInterval)(float(n), (low, 0.5 * complQuantile(chiSquared(2 * n + 2), p)), cl)  #34 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    if n < 0:  #40 (line in Coconut source)
+        return _coconut_tail_call_of(error)("poissonCI: negative number of trials")  #41 (line in Coconut source)
+    p = significanceLevel(cl) / 2  #42 (line in Coconut source)
+    low = 0.5 * quantile(chiSquared(2 * n), p) if n > 0 else 0.0  #43 (line in Coconut source)
+    return _coconut_tail_call_of(estimateFromInterval)(  #44 (line in Coconut source)
+        float(n), (low, 0.5 * complQuantile(chiSquared(2 * n + 2), p)), cl)  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(poissonCI)  #26 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(poissonCI)  #36 (line in Coconut source)
 
 
-@_coconut_tco  #37 (line in Coconut source)
-def _checked(name: str, n: int, k: int) -> None:  #37 (line in Coconut source)
-    if n <= 0 or k < 0:  #38 (line in Coconut source)
-        return _coconut_tail_call_of(error)(f"{name}: negative number of events")  #39 (line in Coconut source)
-    elif k > n:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(error)(f"{name}: more successes than trials")  #41 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def _checked(name: str, n: int, k: int) -> None:  #49 (line in Coconut source)
+    if n <= 0 or k < 0:  #50 (line in Coconut source)
+        return _coconut_tail_call_of(error)(f"{name}: negative number of events")  #51 (line in Coconut source)
+    elif k > n:  #52 (line in Coconut source)
+        return _coconut_tail_call_of(error)(f"{name}: more successes than trials")  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #49 (line in Coconut source)
 
 
-@_coconut_tco  #44 (line in Coconut source)
-def naiveBinomialCI(n: int, k: int) -> Estimate[NormalErr[float], float]:  #44 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def naiveBinomialCI(n: int, k: int) -> Estimate[NormalErr[float], float]:  #56 (line in Coconut source)
     """
     naiveBinomialCI :: Int -> Int -> Estimate NormalErr Double
     -- of the probability of what happened in k of n trials, as a normal
     --  distribution
-    """  #49 (line in Coconut source)
-    _checked("naiveBinomialCI", n, k)  #50 (line in Coconut source)
-    p = k / n  #51 (line in Coconut source)
-    return _coconut_tail_call_of(estimateNormErr)(p, _math.sqrt(p * (1 - p) / n))  #52 (line in Coconut source)
+    """  #61 (line in Coconut source)
+    _checked("naiveBinomialCI", n, k)  #62 (line in Coconut source)
+    p = k / n  #63 (line in Coconut source)
+    return _coconut_tail_call_of(estimateNormErr)(p, _math.sqrt(p * (1 - p) / n))  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(naiveBinomialCI)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(naiveBinomialCI)  #56 (line in Coconut source)
 
 
-@_coconut_tco  #55 (line in Coconut source)
-def binomialCI(cl: CL[float], n: int, k: int) -> Estimate[ConfInt[float], float]:  #55 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def binomialCI(cl: CL[float], n: int, k: int) -> Estimate[ConfInt[float], float]:  #67 (line in Coconut source)
     """
     binomialCI :: CL Double -> Int -> Int -> Estimate ConfInt Double
     -- Clopper and Pearson's
-    """  #59 (line in Coconut source)
-    _checked("binomialCI", n, k)  #60 (line in Coconut source)
-    p = significanceLevel(cl) / 2  #61 (line in Coconut source)
-    low = quantile(betaDistr(k, n - k + 1), p) if k > 0 else 0.0  #62 (line in Coconut source)
-    high = complQuantile(betaDistr(k + 1, n - k), p) if k < n else 1.0  #63 (line in Coconut source)
-    return _coconut_tail_call_of(estimateFromInterval)(k / n, (low, high), cl)  #64 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    _checked("binomialCI", n, k)  #72 (line in Coconut source)
+    p = significanceLevel(cl) / 2  #73 (line in Coconut source)
+    low = quantile(betaDistr(k, n - k + 1), p) if k > 0 else 0.0  #74 (line in Coconut source)
+    high = complQuantile(betaDistr(k + 1, n - k), p) if k < n else 1.0  #75 (line in Coconut source)
+    return _coconut_tail_call_of(estimateFromInterval)(k / n, (low, high), cl)  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(binomialCI)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(binomialCI)  #67 (line in Coconut source)
 
 
-__all__ = [  #67 (line in Coconut source)
-    "poissonNormalCI",  #68 (line in Coconut source)
-    "poissonCI",  #69 (line in Coconut source)
-    "naiveBinomialCI",  #70 (line in Coconut source)
-    "binomialCI"]  #71 (line in Coconut source)
+__all__ = [  #79 (line in Coconut source)
+    "poissonNormalCI",  #80 (line in Coconut source)
+    "poissonCI",  #81 (line in Coconut source)
+    "naiveBinomialCI",  #82 (line in Coconut source)
+    "binomialCI"]  #83 (line in Coconut source)

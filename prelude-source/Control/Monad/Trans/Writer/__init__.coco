@@ -5,7 +5,17 @@ accumulated Monoid output to an inner monad.
 
 import typing as T
 
-from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asActionOf, mappend, mempty, Pure
+from prelude.base.classes import (
+    \fmap,
+    Monadic,
+    pure,
+    bind,
+    liftIO,
+    asActionOf,
+    mappend,
+    mempty,
+    Pure,
+)
 from prelude.base.trampoline import Bind
 from prelude.base.types import Maybe, Just, Unit
 from prelude.Data.Functor.Identity import runIdentity
@@ -22,9 +32,14 @@ data WriterT[W, M, A](action: T.Any) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> WriterT[T.Any, T.Any, B] = WriterT(pure((x, mempty)))
 
-    def __fmap__[B](self, func: A -> B) -> WriterT[W, M, B] = self.__bind__(a => WriterT(pure((func(a), mempty))))
+    def __fmap__[B](self, func: A -> B) -> WriterT[W, M, B] = self.__bind__(
+        a => WriterT(pure((func(a), mempty)))
+    )
 
-    def __bind__[B](self, func: A -> WriterT[W, M, B]) -> WriterT[W, M, B] = WriterT(Bind(self, func))
+    def __bind__[B](
+        self,
+        func: A -> WriterT[W, M, B],
+    ) -> WriterT[W, M, B] = WriterT(Bind(self, func))
 
     @staticmethod
     def __fail__(msg: str) -> WriterT =

@@ -5,7 +5,16 @@ read-only environment to an inner monad.
 
 import typing as T
 
-from prelude.base.classes import Monadic, pure, bind, liftIO, asActionOf, empty, alt, Pure
+from prelude.base.classes import (
+    Monadic,
+    pure,
+    bind,
+    liftIO,
+    asActionOf,
+    empty,
+    alt,
+    Pure,
+)
 from prelude.base.trampoline import Bind
 from prelude.base.types import Maybe, Just
 from prelude.Data.Functor.Identity import runIdentity
@@ -21,9 +30,14 @@ data ReaderT[R, M, A](action: T.Any) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> ReaderT[T.Any, T.Any, B] = ReaderT(_ => pure(x))
 
-    def __fmap__[B](self, func: A -> B) -> ReaderT[R, M, B] = self.__bind__(a => ReaderT(_ => pure(func(a))))
+    def __fmap__[B](self, func: A -> B) -> ReaderT[R, M, B] = self.__bind__(
+        a => ReaderT(_ => pure(func(a)))
+    )
 
-    def __bind__[B](self, func: A -> ReaderT[R, M, B]) -> ReaderT[R, M, B] = ReaderT(Bind(self, func))
+    def __bind__[B](
+        self,
+        func: A -> ReaderT[R, M, B],
+    ) -> ReaderT[R, M, B] = ReaderT(Bind(self, func))
 
     @staticmethod
     def __fail__(msg: str) -> ReaderT =

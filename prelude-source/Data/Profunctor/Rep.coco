@@ -32,11 +32,20 @@ case def tabulate:
     --  your own, the __tabulateP__(self, func) method)
     """
     type(like: T.Any, func: T.Any -> T.Any) -> T.Any
-    case(like, func if like `defines` "__tabulateP__") = method(like, "__tabulateP__")(func)
+    case(
+        like,
+        func if like `defines` "__tabulateP__"
+    ) = method(like, "__tabulateP__")(func)
     case(like, func if _is_like(like, Star)) = Star(func)
     case(like, func if _is_like(like, Kleisli)) = Kleisli(func)
     case(like, func if _is_like(like, Forget)) = Forget(func ..> .getConst)
-    case(like, func if callable(like) and not like `isinstance` type and not like `defines` "__dimap__") =
+    case(
+        like,
+        func
+        if callable(like)
+        and not like `isinstance` type
+        and not like `defines` "__dimap__"
+    ) =
         func ..> .runIdentity
     case(like, _) = noInstance("Representable", like)
 
@@ -48,11 +57,20 @@ case def cotabulate:
     --  your own, the __cotabulate__(self, func) method)
     """
     type(like: T.Any, func: T.Any -> T.Any) -> T.Any
-    case(like, func if like `defines` "__cotabulate__") = method(like, "__cotabulate__")(func)
+    case(
+        like,
+        func if like `defines` "__cotabulate__"
+    ) = method(like, "__cotabulate__")(func)
     case(like, func if _is_like(like, Costar)) = Costar(func)
     case(like, func if _is_like(like, Cokleisli)) = Cokleisli(func)
     case(like, func if _is_like(like, Tagged)) = Tagged(func(Proxy()))
-    case(like, func if callable(like) and not like `isinstance` type and not like `defines` "__dimap__") =
+    case(
+        like,
+        func
+        if callable(like)
+        and not like `isinstance` type
+        and not like `defines` "__dimap__"
+    ) =
         Identity ..> func
     case(like, _) = noInstance("Corepresentable", like)
 
@@ -115,7 +133,9 @@ data Prep(input: T.Any, inner: T.Any) from Monadic[T.Any]:
     --  from Prep p to g and from p to Star g
     """
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Prep = Prep(self.input, rmap(func, self.inner))
+    def __fmap__(self, func: T.Any -> T.Any) -> Prep = Prep(
+        self.input, rmap(func, self.inner)
+    )
 
     # (every Representable profunctor is the same as a Star)
 
@@ -126,7 +146,14 @@ data Prep(input: T.Any, inner: T.Any) from Monadic[T.Any]:
         Prep((self.input, other.input), Star(def ((x, y)) => ap(sieve(self.inner, x), sieve(other.inner, y))))
 
     def __bind__(self, func: T.Any -> Prep) -> Prep =
-        Prep(self.input, Star(x => bind(sieve(self.inner, x), y => _prep_result(func(y) `asTypeOf` self))))
+        Prep(
+            self.input,
+            Star(
+                x => bind(
+                    sieve(self.inner, x), y => _prep_result(func(y) `asTypeOf` self)
+                )
+            ),
+        )
 
 
 def _prep_result(m: Prep) -> T.Any = sieve(m.inner, m.input)
@@ -165,7 +192,9 @@ data Coprep(runCoprep: T.Any -> T.Any) from Wrapper:
     newtype Coprep p a = Coprep {runCoprep :: forall r. p a r -> r}
     """
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Coprep = Coprep(p => self.runCoprep(lmap(func, p)))
+    def __fmap__(self, func: T.Any -> T.Any) -> Coprep = Coprep(
+        p => self.runCoprep(lmap(func, p))
+    )
 
 
 runCoprep = .runCoprep

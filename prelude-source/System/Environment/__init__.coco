@@ -102,7 +102,9 @@ getExecutablePath: IO[str] = IO(() => _sys.executable)
 
 #: executablePath :: Maybe (IO (Maybe FilePath))
 #: -- Just(an action that gives the path, or Nothing if Python doesn't know it)
-executablePath: Maybe[IO[Maybe[str]]] = Just(IO(() => Just(_sys.executable) if _sys.executable else nothing))
+executablePath: Maybe[IO[Maybe[str]]] = Just(
+    IO(() => Just(_sys.executable) if _sys.executable else nothing)
+)
 
 
 __all__ = [

@@ -5,7 +5,13 @@ System.Console.Terminfo.Cursor: moving the cursor.
 from prelude.base.classes import alt
 from prelude.base.do_notation import do
 from prelude.base.classes import pure
-from prelude.System.Console.Terminfo.Base import Capability, tiGetFlag, tiGetNum, tiGetOutput, tiGetOutput1
+from prelude.System.Console.Terminfo.Base import (
+    Capability,
+    tiGetFlag,
+    tiGetNum,
+    tiGetOutput,
+    tiGetOutput1,
+)
 
 #: termLines, termColumns :: Capability Int -- the size of the screen, unless it can be changed
 termLines: Capability[int] = tiGetNum("lines")
@@ -49,7 +55,10 @@ cursorHome: Capability[str] = tiGetOutput1("home")
 cursorToLL: Capability[str] = tiGetOutput1("ll")
 
 
-def _move(single: Capability[str], several: Capability[int -> str]) -> Capability[int -> str]:
+def _move(
+    single: Capability[str],
+    several: Capability[int -> str],
+) -> Capability[int -> str]:
     @do
     async def both() -> Capability[int -> str]:
         one = await single
@@ -60,7 +69,9 @@ def _move(single: Capability[str], several: Capability[int -> str]) -> Capabilit
 
 
 # (a newline may also go to the start of the next line)
-_down1: Capability[str] = cursorDown1.__bind__(s => cursorDown1 if s != "\n" else Capability.__empty__())
+_down1: Capability[str] = cursorDown1.__bind__(
+    s => cursorDown1 if s != "\n" else Capability.__empty__()
+)
 
 #: moveDown, moveLeft, moveRight, moveUp :: TermStr s => Capability (Int -> s) -- in as little as it takes
 moveDown: Capability[int -> str] = _move(_down1, cursorDown)
@@ -74,7 +85,9 @@ data Point(row: int, col: int):
 
 
 #: cursorAddress :: TermStr s => Capability (Point -> s) -- to anywhere, from (0, 0) at the upper left
-cursorAddress: Capability[Point -> str] = tiGetOutput("cup").__fmap__(go => p => go(p.row, p.col))
+cursorAddress: Capability[Point -> str] = tiGetOutput("cup").__fmap__(
+    go => p => go(p.row, p.col)
+)
 
 #: columnAddress, rowAddress :: TermStr s => Capability (Int -> s)
 columnAddress: Capability[int -> str] = tiGetOutput("hpa")

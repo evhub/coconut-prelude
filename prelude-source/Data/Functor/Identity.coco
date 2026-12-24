@@ -21,7 +21,9 @@ data Identity[A](runIdentity: A) from Newtype:
 
     def __extract__(self) -> A = self.runIdentity
 
-    def __duplicate__(self) -> Identity[Identity[A]] = Identity(Identity(self.runIdentity))
+    def __duplicate__(self) -> Identity[Identity[A]] = Identity(
+        Identity(self.runIdentity)
+    )
 
 
 def runIdentity[A](m: Identity[A]) -> A =

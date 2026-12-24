@@ -28,7 +28,9 @@ case def _width:
     case(c if ord(c) < 32 or 0x7F <= ord(c) < 0xA0) = -1
     case("\xad") = 1
     case(c if (
-        _unicodedata.category(c) in ("Mn", "Me", "Cf") or 0x1160 <= ord(c) <= 0x11FF or c == "\u200b"
+        _unicodedata.category(c) in ("Mn", "Me", "Cf")
+        or 0x1160 <= ord(c) <= 0x11FF
+        or c == "\u200b"
     )) = 0
     case(c) = 2 if any(
         first <= ord(c) <= last for first, last in _wide

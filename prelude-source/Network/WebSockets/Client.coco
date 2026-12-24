@@ -13,7 +13,10 @@ from prelude.base.types import Unit
 import prelude.base.http1 as _H
 from prelude.Control.Exception import bracket
 from prelude.Network.WebSockets.Connection import Connection, _connection
-from prelude.Network.WebSockets.Connection.Options import ConnectionOptions, defaultConnectionOptions
+from prelude.Network.WebSockets.Connection.Options import (
+    ConnectionOptions,
+    defaultConnectionOptions,
+)
 from prelude.Network.WebSockets.Http import (
     ConnectionTimeout,
     Headers,
@@ -40,7 +43,12 @@ def runClient[A](host: str, port: int, path: str, app: ClientApp[A]) -> IO[A] =
 
 
 def runClientWith[A](
-    host: str, port: int, path: str, options: ConnectionOptions, headers: Headers, app: ClientApp[A]
+    host: str,
+    port: int,
+    path: str,
+    options: ConnectionOptions,
+    headers: Headers,
+    app: ClientApp[A],
 ) -> IO[A] =
     """
     runClientWith :: String -> Int -> String -> ConnectionOptions -> Headers -> ClientApp a -> IO a
@@ -49,7 +57,12 @@ def runClientWith[A](
         IO(() => _connect(host, port, options.connectionTimeout)),
         sock => IO(sock.close),
         sock => runClientWithSocket(
-            sock, host if port == 80 else f"{host}:{port}", path or "/", options, headers, app
+            sock,
+            host if port == 80 else f"{host}:{port}",
+            path or "/",
+            options,
+            headers,
+            app,
         ),
     )
 
@@ -62,7 +75,12 @@ def _connect(host: str, port: int, seconds: int) -> T.Any:
 
 
 def runClientWithSocket[A](
-    sock: T.Any, host: str, path: str, options: ConnectionOptions, headers: Headers, app: ClientApp[A]
+    sock: T.Any,
+    host: str,
+    path: str,
+    options: ConnectionOptions,
+    headers: Headers,
+    app: ClientApp[A],
 ) -> IO[A] =
     """
     runClientWithSocket :: Socket -> String -> String -> ConnectionOptions -> Headers -> ClientApp a -> IO a
@@ -75,7 +93,12 @@ def runClientWithSocket[A](
 
 
 def runClientWithStream[A](
-    stream: Stream, host: str, path: str, options: ConnectionOptions, headers: Headers, app: ClientApp[A]
+    stream: Stream,
+    host: str,
+    path: str,
+    options: ConnectionOptions,
+    headers: Headers,
+    app: ClientApp[A],
 ) -> IO[A]:
     """
     runClientWithStream :: Stream -> String -> String -> ConnectionOptions -> Headers -> ClientApp a -> IO a
@@ -85,7 +108,11 @@ def runClientWithStream[A](
 
 @do
 async def newClientConnection(
-    stream: Stream, host: str, path: str, options: ConnectionOptions, headers: Headers
+    stream: Stream,
+    host: str,
+    path: str,
+    options: ConnectionOptions,
+    headers: Headers,
 ) -> IO[Connection]:
     """
     newClientConnection :: Stream -> String -> String -> ConnectionOptions -> Headers -> IO Connection
@@ -115,7 +142,10 @@ def _check_response(stream: Stream, request: RequestHead) -> None:
     finishResponse(request, response)
 
 
-def streamToClientConnection(stream: Stream, options: ConnectionOptions) -> IO[Connection] =
+def streamToClientConnection(
+    stream: Stream,
+    options: ConnectionOptions,
+) -> IO[Connection] =
     """
     streamToClientConnection :: Stream -> ConnectionOptions -> IO Connection
     -- a connection that the server has agreed to already

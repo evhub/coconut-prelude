@@ -17,11 +17,25 @@ from prelude.Diagrams.Core.Envelope import Envelope
 from prelude.Diagrams.Core.HasOrigin import moveOriginTo
 from prelude.Diagrams.Core.Points import origin
 from prelude.Diagrams.Core.Trace import Trace
-from prelude.Diagrams.Core.Transform import Transformation, Vector, scaling, transform, translation
+from prelude.Diagrams.Core.Transform import (
+    Transformation,
+    Vector,
+    scaling,
+    transform,
+    translation,
+)
 from prelude.Diagrams.Core.Types import DelayedLeaf, QDiagram, _down
 from prelude.Diagrams.Located import Located, at
 from prelude.Diagrams.Points import centroid
-from prelude.Diagrams.Segment import Cubic, FCubic, FixedSegment, FLinear, Linear, Segment, fromFixedSeg
+from prelude.Diagrams.Segment import (
+    Cubic,
+    FCubic,
+    FixedSegment,
+    FLinear,
+    Linear,
+    Segment,
+    fromFixedSeg,
+)
 from prelude.Diagrams.Trail import (
     Line,
     Loop,
@@ -50,22 +64,37 @@ data Path(trails: T.Tuple[Located[Trail], ...]):
     @staticmethod
     def __mempty__() -> Path = Path(())
 
-    def __moveOriginTo__(self, o: Point) -> Path = Path(tuple(moveOriginTo(o, t) for t in self.trails))
+    def __moveOriginTo__(self, o: Point) -> Path = Path(
+        tuple(moveOriginTo(o, t) for t in self.trails)
+    )
 
-    def __transform__(self, t: Transformation) -> Path = Path(tuple(x.__transform__(t) for x in self.trails))
+    def __transform__(self, t: Transformation) -> Path = Path(
+        tuple(x.__transform__(t) for x in self.trails)
+    )
 
     def __getEnvelope__(self) -> Envelope =
-        Envelope(tuple(reach for t in self.trails for reach in t.__getEnvelope__().reaches))
+        Envelope(
+            tuple(reach for t in self.trails for reach in t.__getEnvelope__().reaches)
+        )
 
     def __getTrace__(self) -> Trace =
-        Trace(tuple(hits for t in self.trails for x in fixTrail(t) for hits in x.__getTrace__().hits))
+        Trace(
+            tuple(
+                hits
+                for t in self.trails
+                for x in fixTrail(t)
+                for hits in x.__getTrace__().hits
+            )
+        )
 
     def __toPath__(self) -> Path = self
 
     def __toLocTrail__(self) -> Located[Trail]:
         """Its only trail."""
         if len(self.trails) > 1:
-            raise ValueError(f"there are {len(self.trails)} trails here, so pathTrails should be used for all of them")
+            raise ValueError(
+                f"there are {len(self.trails)} trails here, so pathTrails should be used for all of them"
+            )
         return self.trails[0] if self.trails else at(emptyTrail, origin)
 
 
@@ -81,7 +110,9 @@ case def toPath:
     """
     type(x: T.Any) -> Path
     case(x `defines` "__toPath__") = method(x, "__toPath__")()
-    case(Located(p, x) if x `isinstance` (Linear, Cubic)) = Path((at(trailFromSegments([x]), p),))
+    case(
+        Located(p, x) if x `isinstance` (Linear, Cubic)
+    ) = Path((at(trailFromSegments([x]), p),))
     case(Located(p, xs) if xs `isinstance` list) = Path((at(trailFromSegments(xs), p),))
     case(x if x `isinstance` (Located, Line, Loop)) = Path((toLocTrail(x),))
     case(x if x `isinstance` (FLinear, FCubic)) = toPath(fromFixedSeg(x))
@@ -97,7 +128,9 @@ def _drawn_path(d: QDiagram) -> Path =
         for x, done in reversed(\flatten(d.tree))
         for trail in (
             transform(_down(done).transformation, x).trails if x `isinstance` Path
-            else _drawn_path(x.make(_down(done), 1, 1)).trails if x `isinstance` DelayedLeaf
+            else _drawn_path(
+                x.make(_down(done), 1, 1)
+            ).trails if x `isinstance` DelayedLeaf
             else ()
         )
     ))
@@ -124,16 +157,22 @@ class _DiagramPath:
 
     def __splitAtParam__(self, t: float) -> (Located[Trail]; Located[Trail]) = _drawn_trail(self).__splitAtParam__(t)
 
-    def __section__(self, t1: float, t2: float) -> Located[Trail] = _drawn_trail(self).__section__(t1, t2)
+    def __section__(self, t1: float, t2: float) -> Located[Trail] = _drawn_trail(
+        self
+    ).__section__(t1, t2)
 
-    def __reverseDomain__(self) -> Located[Trail] = _drawn_trail(self).__reverseDomain__()
+    def __reverseDomain__(self) -> Located[Trail] = _drawn_trail(
+        self
+    ).__reverseDomain__()
 
     def __arcLengthBounded__(self, eps: float) -> (float; float) = _drawn_trail(self).__arcLengthBounded__(eps)
 
     def __arcLengthToParam__(self, eps: float, length: float) -> float =
         _drawn_trail(self).__arcLengthToParam__(eps, length)
 
-    def __tangentAtParam__(self, t: float) -> Vector = _drawn_trail(self).__tangentAtParam__(t)
+    def __tangentAtParam__(self, t: float) -> Vector = _drawn_trail(
+        self
+    ).__tangentAtParam__(t)
 
     def __tangentAtStart__(self) -> Vector = _drawn_trail(self).__tangentAtStart__()
 
@@ -226,7 +265,10 @@ def partitionPath(func: Located[Trail] -> bool, path: T.Any) -> (Path; Path):
     -- the trails that func is true of, and the others
     """
     trails = pathTrails(path)
-    return (Path(tuple(t for t in trails if func(t))), Path(tuple(t for t in trails if not func(t))))
+    return (
+        Path(tuple(t for t in trails if func(t))),
+        Path(tuple(t for t in trails if not func(t))),
+    )
 
 
 def scalePath(s: float, path: T.Any) -> Path:
@@ -236,7 +278,9 @@ def scalePath(s: float, path: T.Any) -> Path:
     """
     p = toPath(path)
     middle = pathCentroid(p).unP
-    return p.__transform__(translation(middle).__mappend__(scaling(s)).__mappend__(translation(-middle)))
+    return p.__transform__(
+        translation(middle).__mappend__(scaling(s)).__mappend__(translation(-middle))
+    )
 
 
 def reversePath(path: T.Any) -> Path =

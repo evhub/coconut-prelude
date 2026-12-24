@@ -10,15 +10,28 @@ import typing as T
 
 from prelude.base.classes import mempty
 from prelude.base.enum import minBound, maxBound
-from prelude.base.foldable import foldl, foldr, foldl1, foldr1, find, maximumBy, minimumBy, toList
+from prelude.base.foldable import (
+    foldl,
+    foldr,
+    foldl1,
+    foldr1,
+    find,
+    maximumBy,
+    minimumBy,
+    toList,
+)
 from prelude.base.types import Maybe, Just, Nothing, nothing, compare, error
 from prelude.Data.Maybe import fromJust, fromMaybe
 
 
-def _def(may: (...) -> Maybe[T.Any]) -> (...) -> T.Any = (default, *args) => fromMaybe(default, may(*args))
+def _def(may: (...) -> Maybe[T.Any]) -> (...) -> T.Any = (default, *args) => fromMaybe(
+    default, may(*args)
+)
 
 
-def _note(name: str, may: (...) -> Maybe[T.Any]) -> (...) -> T.Any = (note, *args) => _noted(name, note, may(*args))
+def _note(name: str, may: (...) -> Maybe[T.Any]) -> (...) -> T.Any = (
+    (note, *args) => _noted(name, note, may(*args))
+)
 
 
 case def _noted:

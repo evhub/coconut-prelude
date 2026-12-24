@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb8de0bcf
+# __coconut_hash__ = 0xb73dfed5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Formatting/Buildable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -133,20 +133,20 @@ if TYPE_CHECKING:  #19 (line in Coconut source)
             return f"{_coconut_case_x_3.numerator}/{_coconut_case_x_3.denominator}"  #28 (line in Coconut source)
         _coconut_case_item_0 = x  #29 (line in Coconut source)
         _coconut_case_instance_2 = _coconut.instance_of(_datetime.date, _coconut.typing.cast(_datetime.date, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #29 (line in Coconut source)
-        if _coconut.bool():  #29 (line in Coconut source)
+        if _coconut.bool():  #30 (line in Coconut source)
             _coconut_case_x_4 = _coconut_sentinel  #29 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_0, _coconut_case_instance_2)  #29 (line in Coconut source)
-            if not (isinstance)(_coconut_case_x_4, _datetime.datetime):  #29 (line in Coconut source)
-                return _coconut_case_x_4.isoformat()  #29 (line in Coconut source)
-        if _coconut.isinstance(x, list):  #30 (line in Coconut source)
-            _coconut_case_x_5 = _coconut_sentinel  #30 (line in Coconut source)
-            return "[" + ",".join(map(build, _coconut_case_x_5)) + "]"  #30 (line in Coconut source)
-        _coconut_case_item_1 = x  #31 (line in Coconut source)
-        if _coconut.bool():  #31 (line in Coconut source)
-            _coconut_case_x_6 = _coconut_sentinel  #31 (line in Coconut source)
-            return show(_coconut_case_x_6)  #31 (line in Coconut source)
-        _coconut_case_x_7 = _coconut_sentinel  #32 (line in Coconut source)
-        return show(_coconut_case_x_7) if (defines)(_coconut_case_x_7, "__show__") else str(_coconut_case_x_7)  #32 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_0, _coconut_case_instance_2)  #30 (line in Coconut source)
+            if not (isinstance)(_coconut_case_x_4, _datetime.datetime):  #30 (line in Coconut source)
+                return _coconut_case_x_4.isoformat()  #31 (line in Coconut source)
+        if _coconut.isinstance(x, list):  #32 (line in Coconut source)
+            _coconut_case_x_5 = _coconut_sentinel  #32 (line in Coconut source)
+            return "[" + ",".join(map(build, _coconut_case_x_5)) + "]"  #32 (line in Coconut source)
+        _coconut_case_item_1 = x  #33 (line in Coconut source)
+        if _coconut.bool():  #33 (line in Coconut source)
+            _coconut_case_x_6 = _coconut_sentinel  #33 (line in Coconut source)
+            return show(_coconut_case_x_6)  #33 (line in Coconut source)
+        _coconut_case_x_7 = _coconut_sentinel  #34 (line in Coconut source)
+        return show(_coconut_case_x_7) if (defines)(_coconut_case_x_7, "__show__") else str(_coconut_case_x_7)  #34 (line in Coconut source)
 
 
 else:  #19 (line in Coconut source)
@@ -253,51 +253,51 @@ else:  #19 (line in Coconut source)
                             _coconut_match_check_0 = True  #29 (line in Coconut source)
                 if _coconut_match_check_0:  #29 (line in Coconut source)
                     x = _coconut_match_set_name_x  #29 (line in Coconut source)
-                    if not (isinstance)(x, _datetime.datetime):  #29 (line in Coconut source)
+                    if not (isinstance)(x, _datetime.datetime):  #30 (line in Coconut source)
 
-                        return _coconut_tail_call_of(x.isoformat)()  #29 (line in Coconut source)
-                    else:  #29 (line in Coconut source)
+                        return _coconut_tail_call_of(x.isoformat)()  #31 (line in Coconut source)
+                    else:  #30 (line in Coconut source)
                         _coconut_match_check_0 = False  #29 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #30 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #30 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #30 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #30 (line in Coconut source)
-                    if (isinstance)(_coconut_match_temp_8, list):  #30 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_8  #30 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #30 (line in Coconut source)
-                            _coconut_match_check_0 = True  #30 (line in Coconut source)
-                if _coconut_match_check_0:  #30 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #30 (line in Coconut source)
-
-                    return "[" + ",".join(map(build, x)) + "]"  #30 (line in Coconut source)
-
-            if not _coconut_match_check_0:  #31 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #31 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #31 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #31 (line in Coconut source)
-                    if (isinstance)(_coconut_match_temp_9, (int, float)):  #31 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_9  #31 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #31 (line in Coconut source)
-                            _coconut_match_check_0 = True  #31 (line in Coconut source)
-                if _coconut_match_check_0:  #31 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #31 (line in Coconut source)
-
-                    return _coconut_tail_call_of(show)(x)  #31 (line in Coconut source)
-
             if not _coconut_match_check_0:  #32 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #32 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #32 (line in Coconut source)
                 if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #32 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #32 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_10  #32 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #32 (line in Coconut source)
-                        _coconut_match_check_0 = True  #32 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #32 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_8, list):  #32 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_8  #32 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #32 (line in Coconut source)
+                            _coconut_match_check_0 = True  #32 (line in Coconut source)
                 if _coconut_match_check_0:  #32 (line in Coconut source)
                     x = _coconut_match_set_name_x  #32 (line in Coconut source)
 
-                    if (defines)(x, "__show__"):  #32 (line in Coconut source)
-                        return _coconut_tail_call_of(show)(x)  #32 (line in Coconut source)
-                    return str(x)  #32 (line in Coconut source)
+                    return "[" + ",".join(map(build, x)) + "]"  #32 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #33 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #33 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #33 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #33 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_9, (int, float)):  #33 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_9  #33 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #33 (line in Coconut source)
+                            _coconut_match_check_0 = True  #33 (line in Coconut source)
+                if _coconut_match_check_0:  #33 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #33 (line in Coconut source)
+
+                    return _coconut_tail_call_of(show)(x)  #33 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #34 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #34 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #34 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #34 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_10  #34 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #34 (line in Coconut source)
+                        _coconut_match_check_0 = True  #34 (line in Coconut source)
+                if _coconut_match_check_0:  #34 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #34 (line in Coconut source)
+
+                    if (defines)(x, "__show__"):  #34 (line in Coconut source)
+                        return _coconut_tail_call_of(show)(x)  #34 (line in Coconut source)
+                    return str(x)  #34 (line in Coconut source)
 
 
 
@@ -309,5 +309,5 @@ else:  #19 (line in Coconut source)
 
 
 
-__all__ = [  #35 (line in Coconut source)
-    "build",]  #36 (line in Coconut source)
+__all__ = [  #37 (line in Coconut source)
+    "build",]  #38 (line in Coconut source)

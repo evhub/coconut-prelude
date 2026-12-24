@@ -21,7 +21,9 @@ data In(out) from Wrapper:
     -- In((In((..., 2)), 1)), or with something else than pairs
     """
 
-    def __fmap__(self, func: T.Any -> T.Any) -> In = In(bimap(fmap$(func), func, self.out))
+    def __fmap__(self, func: T.Any -> T.Any) -> In = In(
+        bimap(fmap$(func), func, self.out)
+    )
 
     def __ap__(self, other: In) -> In = In(biliftA2(ap, (<|), self.out, other.out))
 

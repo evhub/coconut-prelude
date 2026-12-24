@@ -58,7 +58,9 @@ from prelude.Dhall.Syntax import (
     With,
 )
 
-_OPERATORS = ("||", "&&", "==", "!=", "+", "*", "++", "#", "/\\", "//", "//\\\\", "?", "===", "::")
+_OPERATORS = (
+    "||", "&&", "==", "!=", "+", "*", "++", "#", "/\\", "//", "//\\\\", "?", "===", "::"
+)
 _MODES = ("Code", "Text", "Location", "Bytes")
 _PREFIXES = ("", ".", "..", "~")
 
@@ -117,7 +119,10 @@ def _term(e: Expr) -> Term:
         case ProjectByType(record, tp):
             return [10, _term(record), [_term(tp)]]
         case Union(alternatives):
-            return [11, {name: _optional(alternatives[name]) for name in sorted(alternatives)}]
+            return [
+                11,
+                {name: _optional(alternatives[name]) for name in sorted(alternatives)},
+            ]
         case BoolLit(x):
             return x
         case BoolIf(condition, yes, no):
@@ -136,17 +141,35 @@ def _term(e: Expr) -> Term:
             return _import_term(x)
         case Let(*_):
             bindings, inner = _with_bindings(e, ())
-            return [25, *(part for name, tp, x in bindings for part in (name, _optional(tp), _term(x))), _term(inner)]
+            return [
+                25,
+                *(
+                    part
+                    for name, tp, x in bindings
+                    for part in (name, _optional(tp), _term(x))
+                ),
+                _term(inner),
+            ]
         case Annot(x, tp):
             return [26, _term(x), _term(tp)]
         case ToMap(x, tp):
             return [27, _term(x), *_if_any(tp)]
         case With(x, path, value):
-            return [29, _term(x), [0 if label is None else label for label in path], _term(value)]
+            return [
+                29,
+                _term(x),
+                [0 if label is None else label for label in path],
+                _term(value),
+            ]
         case DateLiteral(year, month, day):
             return [30, year, month, day]
         case TimeLiteral(hour, minute, second, fraction):
-            return [31, hour, minute, TTagged(4, [-len(fraction), int(f"{second}{fraction}")])]
+            return [
+                31,
+                hour,
+                minute,
+                TTagged(4, [-len(fraction), int(f"{second}{fraction}")]),
+            ]
         case TimeZoneLiteral(minutes):
             return [32, minutes >= 0, *divmod(\abs(minutes), 60)]
         case BytesLit(x):
@@ -177,7 +200,9 @@ case def _with_arguments:
 
 case def _with_bindings:
     type(e: Expr, bindings: T.Tuple[(str; Expr?; Expr), ...]) -> (T.Tuple[(str; Expr?; Expr), ...]; Expr)
-    case(Let(name, tp, x, body), bindings) = _with_bindings(body, (*bindings, (name, tp, x)))
+    case(Let(name, tp, x, body), bindings) = _with_bindings(
+        body, (*bindings, (name, tp, x))
+    )
     case(Note(_, Let(*_) as e), bindings) = _with_bindings(e, bindings)
     case(e, bindings) = (bindings, e)
 
@@ -186,7 +211,10 @@ def _import_term(x: T.Any) -> Term:
     match x:
         case Import(tp, hash_, mode):
             return [
-                24, b"\x12\x20" + hash_ if hash_ is not None else None, _MODES.index(mode), *_import_type_terms(tp)
+                24,
+                b"\x12\x20" + hash_ if hash_ is not None else None,
+                _MODES.index(mode),
+                *_import_type_terms(tp),
             ]
         case _:
             raise TypeError(f"can't encode {x}, which isn't an import")
@@ -213,7 +241,9 @@ def decodeExpression(encoded: bytes) -> Either[str, Expr]:
             return Left(f"this isn't CBOR: {err}")
         case Right(term):
             try:
-                return Right(_expr(_untagged(term) if _SELF_DESCRIBED in encoded else term))
+                return Right(
+                    _expr(_untagged(term) if _SELF_DESCRIBED in encoded else term)
+                )
             except (ValueError, IndexError) as exc:
                 return Left(f"this isn't a Dhall expression: {exc}")
 
@@ -226,7 +256,9 @@ case def _untagged:
     type(term: Term) -> Term
     case(TTagged(55799, term)) = _untagged(term)
     case(terms `isinstance` list) = [*map(_untagged, terms)]
-    case(terms `isinstance` dict) = {_untagged(key): _untagged(x) for key, x in terms.items()}
+    case(terms `isinstance` dict) = {
+        _untagged(key): _untagged(x) for key, x in terms.items()
+    }
     case(term) = term
 
 
@@ -276,7 +308,12 @@ def _labelled(label: int, parts: T.List[Term]) -> Expr:
         case (10, [record, [tp]]):
             return ProjectByType(_expr(record), _expr(tp))
         case (11, [dict(alternatives)]) if _are_labels(alternatives):
-            return Union({name: _expr(tp) if tp is not None else None for name, tp in alternatives.items()})
+            return Union(
+                {
+                    name: _expr(tp) if tp is not None else None
+                    for name, tp in alternatives.items()
+                }
+            )
         case (14, [condition, yes, no]):
             return BoolIf(_expr(condition), _expr(yes), _expr(no))
         case (15, [int(n)]) if n >= 0:
@@ -293,7 +330,9 @@ def _labelled(label: int, parts: T.List[Term]) -> Expr:
             return reduce(
                 (inner, binding) => Let(*binding, inner),
                 zip(
-                    bindings[::3], map(_optional_expr, bindings[1::3]), map(_expr, bindings[2::3])
+                    bindings[::3],
+                    map(_optional_expr, bindings[1::3]),
+                    map(_expr, bindings[2::3]),
                 ) |> list |> reversed,
                 _expr(body),
             )
@@ -309,7 +348,9 @@ def _labelled(label: int, parts: T.List[Term]) -> Expr:
             return DateLiteral(year, month, day)
         case (31, [int(hour), int(minute), TTagged(4, [int(exponent), int(mantissa)])]) if exponent <= 0:
             digits = str(mantissa).zfill(-exponent + 1)
-            whole, fraction = digits[: len(digits) + exponent], digits[len(digits) + exponent :]
+            whole, fraction = (
+                digits[: len(digits) + exponent], digits[len(digits) + exponent :]
+            )
             return TimeLiteral(hour, minute, int(whole), fraction)
         case (32, [bool(positive), int(hours), int(minutes)]):
             return TimeZoneLiteral((hours * 60 + minutes) * (1 if positive else -1))
@@ -324,10 +365,14 @@ def _labelled(label: int, parts: T.List[Term]) -> Expr:
 def _optional_expr(term: Term) -> Expr? = _expr(term) if term is not None else None
 
 
-def _is_name(name: Term[]) -> bool = not name or len(name) == 1 and name[0] `isinstance` str and name[0] != "_"
+def _is_name(name: Term[]) -> bool = (
+    not name or len(name) == 1 and name[0] `isinstance` str and name[0] != "_"
+)
 
 
-def _are_labels(labels: Term$[]) -> bool = all(label `isinstance` str for label in labels)
+def _are_labels(labels: Term$[]) -> bool = all(
+    label `isinstance` str for label in labels
+)
 
 
 case def _component:
@@ -349,8 +394,16 @@ case def _hash:
 case def _import_type:
     type(kind: int, parts: T.List[Term]) -> ImportType
     case((0 or 1) as kind, [headers, str(authority), first, *others, query]) =
-        Remote("https" if kind else "http", authority, _path([first, *others]), query, _optional_expr(headers))
-    case(kind, [first, *others] if 2 <= kind <= 5) = Local(_PREFIXES[kind - 2], _path([first, *others]))
+        Remote(
+            "https" if kind else "http",
+            authority,
+            _path([first, *others]),
+            query,
+            _optional_expr(headers),
+        )
+    case(kind, [first, *others] if 2 <= kind <= 5) = Local(
+        _PREFIXES[kind - 2], _path([first, *others])
+    )
     case(6, [str(name)]) = Env(name)
     case(7, []) = Missing()
     case(kind, parts):

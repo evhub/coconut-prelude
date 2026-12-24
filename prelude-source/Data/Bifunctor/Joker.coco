@@ -17,17 +17,30 @@ data Joker(runJoker) from Bifunctorial, Wrapper:
     newtype Joker g a b = Joker {runJoker :: g b}
     """
 
-    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Joker = Joker(fmap(g, self.runJoker))
+    def __bimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Joker = Joker(fmap(g, self.runJoker))
 
     @staticmethod
     def __bipure__(a: T.Any, b: T.Any) -> Joker = Joker(pure(b))
 
-    def __biliftA2__(self, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, other: Joker) -> Joker =
+    def __biliftA2__(
+        self,
+        f: (T.Any, T.Any) -> T.Any,
+        g: (T.Any, T.Any) -> T.Any,
+        other: Joker,
+    ) -> Joker =
         Joker(liftA2(g, self.runJoker, other.runJoker))
 
     def __bitoList__(self) -> T.Any$[] = map(Right, toList(self.runJoker))
 
-    def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any = fmap(Joker, traverse(g, self.runJoker))
+    def __bitraverse__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> T.Any = fmap(Joker, traverse(g, self.runJoker))
 
     __dimap__ = __bimap__
 

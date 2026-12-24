@@ -7,7 +7,17 @@ import typing as T
 from prelude.base.types import Just, Left, Maybe, Right, maybe, nothing
 from prelude.Data.Machine.Is import Refl
 from prelude.Data.Machine.Process import feedTo
-from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, force, starve, stopped
+from prelude.Data.Machine.Type import (
+    Acting,
+    Await,
+    Later,
+    MachineT,
+    Yield,
+    acting,
+    force,
+    starve,
+    stopped,
+)
 
 type _P = MachineT[T.Any, T.Any]
 
@@ -57,7 +67,11 @@ def taggedM(func: T.Any -> T.Any) -> _P =
     """
     taggedM :: Monad m => (a -> m (Maybe i)) -> ProcessT m a (Either i a)
     """
-    Await(x => acting(func(x), tag => _tagging(tag, x, Later(() => taggedM(func)))), Refl, stopped)
+    Await(
+        x => acting(func(x), tag => _tagging(tag, x, Later(() => taggedM(func)))),
+        Refl,
+        stopped,
+    )
 
 
 def taggedOn(func: (T.Any, T.Any) -> Maybe[T.Any]) -> _P =
@@ -65,7 +79,11 @@ def taggedOn(func: (T.Any, T.Any) -> Maybe[T.Any]) -> _P =
     taggedOn :: Monad m => (a -> a -> Maybe i) -> ProcessT m a (Either i a)
     -- gives a Left between two inputs that func gives Just something for
     """
-    Await(x => Yield(Right(x), taggedState(x, (y, before) => (func(before, y), y))), Refl, stopped)
+    Await(
+        x => Yield(Right(x), taggedState(x, (y, before) => (func(before, y), y))),
+        Refl,
+        stopped,
+    )
 
 
 def taggedOnM(func: (T.Any, T.Any) -> T.Any) -> _P =
@@ -74,7 +92,13 @@ def taggedOnM(func: (T.Any, T.Any) -> T.Any) -> _P =
     """
     Await(on_input, Refl, stopped) where:
         def on_input(x: T.Any) -> _P = Yield(Right(x), Await(
-            y => acting(func(x, y), maybe$(Later(() => on_input(y)), i => Yield(Left(i), Later(() => on_input(y))))),
+            y => acting(
+                func(x, y),
+                maybe$(
+                    Later(() => on_input(y)),
+                    i => Yield(Left(i), Later(() => on_input(y))),
+                ),
+            ),
             Refl, stopped
         ))
 
@@ -133,7 +157,11 @@ def partitioning(i: T.Any, p: T.Any -> _P) -> _P =
                     return Yield(x, Later(() => go(rest)))
                 case Await(func, _, otherwise):
                     return Await(
-                        (x => go(func(x.x)) if x `isinstance` Right else starve(otherwise, Later(() => go(p(x.x))))),
+                        (
+                            x => go(func(x.x)) if x `isinstance` Right else starve(
+                                otherwise, Later(() => go(p(x.x)))
+                            )
+                        ),
                         Refl, Later(() => starve(otherwise, stopped))
                     )
                 case Acting(action):

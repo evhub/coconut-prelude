@@ -76,18 +76,39 @@ from prelude.Graphics.Vty import (
     defaultConfig,
 )
 from prelude.Graphics.Vty import operator <|>, operator <->
-from prelude.Graphics.Vty.Attributes.Color240 import color240CodeToRGB, rgbColorToColor240
+from prelude.Graphics.Vty.Attributes.Color240 import (
+    color240CodeToRGB,
+    rgbColorToColor240,
+)
 from prelude.Graphics.Vty.Config import runParseConfig
-from prelude.Graphics.Vty.Inline import applyStyle, defaultAll, foreColor, putAttrChange, removeStyle
+from prelude.Graphics.Vty.Inline import (
+    applyStyle,
+    defaultAll,
+    foreColor,
+    putAttrChange,
+    removeStyle,
+)
 from prelude.Graphics.Vty.Output.Mock import mockTerminal
 from prelude.Graphics.Vty.PictureToSpans import displayOpsForPic
 from prelude.Graphics.Vty.Platform.Unix import mkVtyWithSettings
-from prelude.Graphics.Vty.Platform.Unix.Input.Classify import classify, classifyBlock, nothingRead
+from prelude.Graphics.Vty.Platform.Unix.Input.Classify import (
+    classify,
+    classifyBlock,
+    nothingRead,
+)
 from prelude.Graphics.Vty.Platform.Unix.Input.Terminfo import classifyMapForTerm
 from prelude.Graphics.Vty.Platform.Unix.Settings import UnixSettings
 from prelude.Graphics.Vty.Span import RowEnd, Skip, TextSpan
 from prelude.System.Console.Terminfo import (
-    getCapability, keyUp, setupTerm, termColors, tiGetFlag, tiGetNum, tiGetStr, tParm, withBold
+    getCapability,
+    keyUp,
+    setupTerm,
+    termColors,
+    tiGetFlag,
+    tiGetNum,
+    tiGetStr,
+    tParm,
+    withBold,
 )
 
 
@@ -97,12 +118,41 @@ _folders = ("/usr/share/terminfo", "/lib/terminfo", "/etc/terminfo")
 
 _known = [
     term
-    for term in ("xterm", "xterm-256color", "linux", "screen", "tmux-256color", "vt100", "vt220", "rxvt", "ansi")
+    for term in (
+        "xterm",
+        "xterm-256color",
+        "linux",
+        "screen",
+        "tmux-256color",
+        "vt100",
+        "vt220",
+        "rxvt",
+        "ansi",
+    )
     if any(_os.path.exists(_os.path.join(folder, term[0], term)) for folder in _folders)
 ]
 
-_strings = ("smcup", "rmcup", "cup", "setaf", "setab", "sgr", "sgr0", "kcuu1", "clear", "el", "bold", "acsc")
-_parameters = (("cup", (5, 7)), ("setaf", (3,)), ("setaf", (11,)), ("setaf", (200,)), ("sgr", (1, 0, 1, 0, 0, 1)))
+_strings = (
+    "smcup",
+    "rmcup",
+    "cup",
+    "setaf",
+    "setab",
+    "sgr",
+    "sgr0",
+    "kcuu1",
+    "clear",
+    "el",
+    "bold",
+    "acsc",
+)
+_parameters = (
+    ("cup", (5, 7)),
+    ("setaf", (3,)),
+    ("setaf", (11,)),
+    ("setaf", (200,)),
+    ("sgr", (1, 0, 1, 0, 0, 1)),
+)
 
 # curses can only set up one terminal in each process
 _curses = """
@@ -125,7 +175,14 @@ print(json.dumps([
 def test_terminfo_is_like_curses(term: str):
     pytest.importorskip("curses")
     expected = _json.loads(_subprocess.run(
-        [_sys.executable, "-c", _curses, term, _json.dumps(_strings), _json.dumps(_parameters)],
+        [
+            _sys.executable,
+            "-c",
+            _curses,
+            term,
+            _json.dumps(_strings),
+            _json.dumps(_parameters),
+        ],
         stdout=_subprocess.PIPE,
         check=True,
     ).stdout)
@@ -133,8 +190,14 @@ def test_terminfo_is_like_curses(term: str):
     text = name => fromMaybe(None, getCapability(terminal, tiGetStr(name)))
     assert [
         [text(name) for name in _strings],
-        [fromMaybe(-1, getCapability(terminal, tiGetNum(name))) for name in ("colors", "it")],
-        [fromMaybe(False, getCapability(terminal, tiGetFlag(name))) for name in ("am", "bce")],
+        [
+            fromMaybe(-1, getCapability(terminal, tiGetNum(name)))
+            for name in ("colors", "it")
+        ],
+        [
+            fromMaybe(False, getCapability(terminal, tiGetFlag(name)))
+            for name in ("am", "bce")
+        ],
         [tParm(text(name) or "", *ps) for name, ps in _parameters],
     ] == expected
 
@@ -145,7 +208,10 @@ def test_terminfo():
     assert getCapability(terminal, withBold) |> isJust
     assert getCapability(terminal, keyUp) |> isJust
     assert getCapability(terminal, tiGetStr("nonsense")) == nothing
-    assert getCapability(terminal, tiGetStr("nonsense").__alt__(tiGetStr("bold"))) == Just("\x1b[1m")
+    assert (
+        getCapability(terminal, tiGetStr("nonsense").__alt__(tiGetStr("bold")))
+        == Just("\x1b[1m")
+    )
 
 
 # Colors:
@@ -162,7 +228,9 @@ def test_colors():
 
 def test_styles():
     attr = ((defAttr `withStyle` bold) `withStyle` underline) `withForeColor` green
-    assert (hasStyle(styleMask(attr), bold), hasStyle(styleMask(attr), italic)) == (True, False)
+    assert (hasStyle(styleMask(attr), bold), hasStyle(styleMask(attr), italic)) == (
+        True, False
+    )
 
 
 # Images:
@@ -180,10 +248,14 @@ def _lines(picture: Picture, width: int, height: int) -> T.List[str]:
             case Skip(n) = "." * n
             case RowEnd(_) = ""
 
-    return ["".join(map(shown, row)) for row in displayOpsForPic(picture, (width, height))]
+    return [
+        "".join(map(shown, row)) for row in displayOpsForPic(picture, (width, height))
+    ]
 
 
-def _shown(image: Image, width: int, height: int) -> T.List[str] = _lines(picForImage(image), width, height)
+def _shown(image: Image, width: int, height: int) -> T.List[str] = _lines(
+    picForImage(image), width, height
+)
 
 
 def test_images():
@@ -192,7 +264,9 @@ def test_images():
     assert (imageWidth(both), imageHeight(both)) == (3, 1)
     assert _shown(both <-> text("defg"), 5, 3) == ["abc ", "defg", ""]
     assert _shown(vertCat([text("a"), text("b")]) <|> text("c"), 3, 2) == ["ac", "b "]
-    assert _shown(horizCat([text("a"), backgroundFill(2, 1), text("b")]), 5, 1) == ["a  b"]
+    assert _shown(horizCat([text("a"), backgroundFill(2, 1), text("b")]), 5, 1) == [
+        "a  b"
+    ]
     assert _shown(charFill(defAttr, "x", 2, 2), 3, 3) == ["xx", "xx", ""]
     assert imageWidth(emptyImage) == 0
     assert _shown(pad(1, 1, 0, 0, text("a")), 3, 2) == ["  ", " a"]
@@ -217,7 +291,9 @@ def test_layers():
     back = string(defAttr, "-----") <-> string(defAttr, "=====")
     assert _lines(picForLayers([front, back]), 6, 2) == ["--XX-", "====="]
     assert _lines(addToTop(picForImage(back), front), 6, 2) == ["--XX-", "====="]
-    filled = picForImage(string(defAttr, "a"))._replace(picBackground=FilledBackground(".", defAttr))
+    filled = picForImage(string(defAttr, "a"))._replace(
+        picBackground=FilledBackground(".", defAttr)
+    )
     assert _lines(filled, 3, 2) == ["a..", "..."]
 
 
@@ -242,7 +318,11 @@ def test_output():
 def _events(*blocks: bytes) -> T.List[Event]:
     table = classifyMapForTerm("xterm", unIO(setupTerm("xterm")))
 
-    def go(before: T.Any, rest: T.Tuple[bytes, ...], done: T.List[Event]) -> T.List[Event]:
+    def go(
+        before: T.Any,
+        rest: T.Tuple[bytes, ...],
+        done: T.List[Event],
+    ) -> T.List[Event]:
         if not rest:
             return done
         events, after = classifyBlock(classify(table), before, rest[0])
@@ -253,17 +333,30 @@ def _events(*blocks: bytes) -> T.List[Event]:
 
 def test_keys():
     assert _events(b"a", b"\xc3\xa9", b"\n", b"\t", b"\x7f") == [
-        EvKey(KChar("a"), ()), EvKey(KChar("é"), ()), EvKey(KEnter(), ()), EvKey(KChar("\t"), ()), EvKey(KBS(), ())
+        EvKey(KChar("a"), ()),
+        EvKey(KChar("é"), ()),
+        EvKey(KEnter(), ()),
+        EvKey(KChar("\t"), ()),
+        EvKey(KBS(), ()),
     ]
-    assert _events(b"\x01", b"\x1bx") == [EvKey(KChar("a"), (MCtrl(),)), EvKey(KChar("x"), (MMeta(),))]
+    assert _events(b"\x01", b"\x1bx") == [
+        EvKey(KChar("a"), (MCtrl(),)), EvKey(KChar("x"), (MMeta(),))
+    ]
     assert _events(b"\x1b[A", b"\x1bOA", b"\x1b[1;5D", b"\x1b[Z", b"\x1b[3~", b"\x1b[6~", b"\x1b[H") == [
-        EvKey(KUp(), ()), EvKey(KUp(), ()), EvKey(KLeft(), (MCtrl(),)), EvKey(KBackTab(), ()), EvKey(KDel(), ()),
+        EvKey(KUp(), ()),
+        EvKey(KUp(), ()),
+        EvKey(KLeft(), (MCtrl(),)),
+        EvKey(KBackTab(), ()),
+        EvKey(KDel(), ()),
         EvKey(KPageDown(), ()), EvKey(KHome(), ()),
     ]
     assert _events(b"\x1bOP", b"\x1b[15~") == [EvKey(KFun(1), ()), EvKey(KFun(5), ())]
     # several can come at once, and one in several parts
     assert _events(b"ab\x1b[Ac") == [
-        EvKey(KChar("a"), ()), EvKey(KChar("b"), ()), EvKey(KUp(), ()), EvKey(KChar("c"), ())
+        EvKey(KChar("a"), ()),
+        EvKey(KChar("b"), ()),
+        EvKey(KUp(), ()),
+        EvKey(KChar("c"), ()),
     ]
     assert _events(b"\xe7\x95", b"\x8c") == [EvKey(KChar("界"), ())]
 
@@ -279,12 +372,18 @@ def test_mouse():
         EvMouseDown(0, 0, BScrollDown(), ()),
         EvMouseDown(0, 1, BRight(), (MCtrl(),)),
     ]
-    assert _events(b"\x1b[M #$", b"\x1b[M##$") == [EvMouseDown(2, 3, BLeft(), ()), EvMouseUp(2, 3, nothing)]
+    assert _events(b"\x1b[M #$", b"\x1b[M##$") == [
+        EvMouseDown(2, 3, BLeft(), ()), EvMouseUp(2, 3, nothing)
+    ]
 
 
 def test_pastes_and_focus():
-    assert _events(b"\x1b[200~some\ntext\x1b[201~z") == [EvPaste(b"some\ntext"), EvKey(KChar("z"), ())]
-    assert _events(b"\x1b[200~in ", b"three ", b"parts\x1b[20", b"1~") == [EvPaste(b"in three parts")]
+    assert _events(b"\x1b[200~some\ntext\x1b[201~z") == [
+        EvPaste(b"some\ntext"), EvKey(KChar("z"), ())
+    ]
+    assert _events(b"\x1b[200~in ", b"three ", b"parts\x1b[20", b"1~") == [
+        EvPaste(b"in three parts")
+    ]
     assert _events(b"\x1b[I\x1b[O") == [EvGainedFocus(), EvLostFocus()]
 
 
@@ -300,9 +399,12 @@ colorMode "FullColor"
 debugLog "/tmp/log"
 """)
     assert config.configInputMap == (
-        (nothing, b"\x1b[B", EvKey(KUp(), ())), (Just("xterm"), b"\x1b[D", EvKey(KLeft(), (MShift(),)))
+        (nothing, b"\x1b[B", EvKey(KUp(), ())),
+        (Just("xterm"), b"\x1b[D", EvKey(KLeft(), (MShift(),))),
     )
-    assert (config.configPreferredColorMode, config.configDebugLog) == (Just(FullColor()), Just("/tmp/log"))
+    assert (config.configPreferredColorMode, config.configDebugLog) == (
+        Just(FullColor()), Just("/tmp/log")
+    )
 
 
 # A whole terminal:
@@ -314,7 +416,9 @@ def _read(fd: int, until: bytes, before: bytes = b"") -> bytes:
     return _read(fd, until, before + _os.read(fd, 65536))
 
 
-@pytest.mark.skipif(not hasattr(_os, "openpty"), reason="there are no pseudoterminals here")
+@pytest.mark.skipif(
+    not hasattr(_os, "openpty"), reason="there are no pseudoterminals here"
+)
 def test_vty():
     import fcntl
     import struct
@@ -326,16 +430,27 @@ def test_vty():
     vty = unIO(mkVtyWithSettings(config, UnixSettings(inside, inside, "xterm")))
     try:
         assert unIO(vty.outputIface.displayBounds) == (20, 4)
-        image = string(defAttr `withForeColor` red, "stop") <-> string(defAttr `withStyle` bold, "go")
+        image = string(defAttr `withForeColor` red, "stop") <-> string(
+            defAttr `withStyle` bold, "go"
+        )
         unIO(vty.update(picForImage(image)))
         first = _read(outside, b"go")
         assert b"\x1b[31mstop" in first and b"\x1b[?1049h" in first
         # only what has changed is written
-        unIO(vty.update(picForImage(string(defAttr `withForeColor` red, "stop") <-> string(defAttr, "went"))))
+        unIO(
+            vty.update(
+                picForImage(
+                    string(defAttr `withForeColor` red, "stop")
+                    <-> string(defAttr, "went")
+                )
+            )
+        )
         second = _read(outside, b"went")
         assert b"stop" not in second
         _os.write(outside, b"q\x1b[A")
-        assert [unIO(vty.nextEvent), unIO(vty.nextEvent)] == [EvKey(KChar("q"), ()), EvKey(KUp(), ())]
+        assert [unIO(vty.nextEvent), unIO(vty.nextEvent)] == [
+            EvKey(KChar("q"), ()), EvKey(KUp(), ())
+        ]
         assert unIO(vty.nextEventNonblocking) == nothing
         assert not unIO(vty.isShutdown)
     finally:

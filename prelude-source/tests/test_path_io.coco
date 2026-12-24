@@ -8,17 +8,70 @@ import typing as T
 import pytest
 
 from prelude import IO, Just, nothing, operator >>>=
-from prelude.Path import Abs, Dir, Path, SomeAbs, SomeRel, absdir, dirname, filename, parent, reldir, relfile
+from prelude.Path import (
+    Abs,
+    Dir,
+    Path,
+    SomeAbs,
+    SomeRel,
+    absdir,
+    dirname,
+    filename,
+    parent,
+    reldir,
+    relfile,
+)
 from prelude.Path import operator </>
 from prelude.Path.IO import (
-    WalkExclude, WalkFinish, copyDirRecur, copyDirRecur_, copyFile, createDirLink, createTempDir, doesDirExist,
-    doesFileExist, ensureDir, findFile, findFiles, forgivingAbsence, getCurrentDir, getFileSize, getHomeDir,
-    getPermissions, getSymlinkTarget, getTempDir, getXdgDir, ignoringAbsence, isSymlink, listDir, listDirRecur,
-    listDirRecurRel, listDirRel, makeAbsolute, makeRelative, openTempFile, removeDirLink, removeDirRecur, removeFile,
-    renameDir, resolveDir, resolveFile, setCurrentDir, setPermissions, walkDir, walkDirAccum, walkDirRel,
+    WalkExclude,
+    WalkFinish,
+    copyDirRecur,
+    copyDirRecur_,
+    copyFile,
+    createDirLink,
+    createTempDir,
+    doesDirExist,
+    doesFileExist,
+    ensureDir,
+    findFile,
+    findFiles,
+    forgivingAbsence,
+    getCurrentDir,
+    getFileSize,
+    getHomeDir,
+    getPermissions,
+    getSymlinkTarget,
+    getTempDir,
+    getXdgDir,
+    ignoringAbsence,
+    isSymlink,
+    listDir,
+    listDirRecur,
+    listDirRecurRel,
+    listDirRel,
+    makeAbsolute,
+    makeRelative,
+    openTempFile,
+    removeDirLink,
+    removeDirRecur,
+    removeFile,
+    renameDir,
+    resolveDir,
+    resolveFile,
+    setCurrentDir,
+    setPermissions,
+    walkDir,
+    walkDirAccum,
+    walkDirRel,
     withCurrentDir, withSystemTempDir, withTempFile,
 )
-from prelude.System.Directory import XdgCache, XdgConfig, XdgData, setOwnerWritable, writable
+from prelude.System.Directory import (
+    XdgCache,
+    XdgConfig,
+    XdgData,
+    setOwnerWritable,
+    writable,
+)
 from prelude.System.IO import hClose, hPutStr
 from prelude.base.classes import asTypeOf, pure
 from prelude.base.do_notation import do
@@ -73,14 +126,19 @@ _top = (_dirs("a", "b", "readonly-dir"), _files("one.txt"))
 
 
 def test_listing(populated):
-    assert _relative(populated, run(listDir(populated))) == _top == _sorted(run(listDirRel(populated)))
+    assert (
+        _relative(populated, run(listDir(populated)))
+        == _top
+        == _sorted(run(listDirRel(populated)))
+    )
     assert _relative(populated, run(listDirRecur(populated))) == _structure
     assert _sorted(run(listDirRecurRel(populated))) == _structure
 
 
 def test_walking_with_predicates(populated):
     writer = (_, dirs, files) => pure((
-        [d for d in dirs if dirname(d) != reldir("c")], [f for f in files if filename(f) != relfile("two.txt")]
+        [d for d in dirs if dirname(d) != reldir("c")],
+        [f for f in files if filename(f) != relfile("two.txt")],
     ))
     assert _relative(populated, run(walkDirAccum(nothing, writer, populated))) == (
         _top[0], _files("a/c/three.txt", "b/c/three.txt", "one.txt")
@@ -88,8 +146,12 @@ def test_walking_with_predicates(populated):
 
 
 def test_walk_finishes(populated):
-    handler = (path, _, _files) => IO(() => WalkFinish() if dirname(path) == reldir("c") else WalkExclude([]))
-    dirs, _ = run(walkDirAccum(Just(handler), (_, dirs, files) => pure((dirs, files)), populated))
+    handler = (path, _, _files) => IO(
+        () => WalkFinish() if dirname(path) == reldir("c") else WalkExclude([])
+    )
+    dirs, _ = run(
+        walkDirAccum(Just(handler), (_, dirs, files) => pure((dirs, files)), populated)
+    )
     assert reldir("c") in map(dirname, dirs)
 
 
@@ -104,7 +166,14 @@ def test_walk_excludes(populated):
 
 def test_walk_relative(root):
     seen: T.List[T.Any] = []
-    run(walkDirRel((path, dirs, files) => IO(() => seen.append((path, dirs, files)) or WalkFinish()), root))
+    run(
+        walkDirRel(
+            (path, dirs, files) => IO(
+                () => seen.append((path, dirs, files)) or WalkFinish()
+            ),
+            root,
+        )
+    )
     assert seen == [(reldir("."), [], [])]
 
 
@@ -115,7 +184,9 @@ def test_cycles(cyclic):
     )
 
 
-@pytest.mark.parametrize("copy, stays_writable", [(copyDirRecur, False), (copyDirRecur_, True)])
+@pytest.mark.parametrize(
+    "copy, stays_writable", [(copyDirRecur, False), (copyDirRecur_, True)]
+)
 def test_copying(populated, copy, stays_writable):
     dest = parent(populated) </> reldir("copied-dir")
     permissions = run(getPermissions(populated)) |> setOwnerWritable$(False)
@@ -174,14 +245,21 @@ def test_places(root, monkeypatch):
     assert run(getHomeDir) == run(getTempDir) == root
     kinds = [XdgData(), XdgConfig(), XdgCache()]
     assert [run(getXdgDir(kind)) for kind in kinds] == [root] * 3
-    assert [run(getXdgDir(kind, Just(reldir("test")))) for kind in kinds] == [root </> reldir("test")] * 3
+    assert (
+        [run(getXdgDir(kind, Just(reldir("test")))) for kind in kinds]
+        == [root </> reldir("test")] * 3
+    )
 
 
 def test_resolving(root, populated):
     assert run(resolveFile(root, "pdir/../x.txt")) == root </> relfile("x.txt")
     assert run(resolveDir(root, "./pdir/b/..")) == populated
     here = run(getCurrentDir)
-    assert run(makeAbsolute(relfile("a/b"))) == here </> relfile("a/b") == run(makeAbsolute(SomeRel(relfile("a/b"))))
+    assert (
+        run(makeAbsolute(relfile("a/b")))
+        == here </> relfile("a/b")
+        == run(makeAbsolute(SomeRel(relfile("a/b"))))
+    )
     assert run(makeAbsolute(SomeAbs(root))) == root
 
 

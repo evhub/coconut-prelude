@@ -22,23 +22,58 @@ from prelude.base.types import Just
 from prelude.Data.Colour import black
 from prelude.Data.Maybe import fromMaybe
 from prelude.Diagrams.Angle import Angle, _get_theta, rotate
-from prelude.Diagrams.Attributes import LineWidth, Opacity, lwO, medium, none, normal, opacity
+from prelude.Diagrams.Attributes import (
+    LineWidth,
+    Opacity,
+    lwO,
+    medium,
+    none,
+    normal,
+    opacity,
+)
 from prelude.Diagrams.Core.Envelope import getEnvelope
 from prelude.Diagrams.Core.HasOrigin import moveOriginBy, moveTo
 from prelude.Diagrams.Core.Measure import Measure, fromMeasured, scaleLocal
 from prelude.Diagrams.Core.Points import origin
 from prelude.Diagrams.Core.Style import Style, applyStyle, getAttr, unmeasureAttrs
 from prelude.Diagrams.Core.Trace import maxTraceP, traceP, traceV
-from prelude.Diagrams.Core.Transform import Vector, avgScale, isReflection, papply, scale, transform
-from prelude.Diagrams.Core.Types import DelayedLeaf, DownAnnots, QDiagram, atop, location, mkQD, withName
+from prelude.Diagrams.Core.Transform import (
+    Vector,
+    avgScale,
+    isReflection,
+    papply,
+    scale,
+    transform,
+)
+from prelude.Diagrams.Core.Types import (
+    DelayedLeaf,
+    DownAnnots,
+    QDiagram,
+    atop,
+    location,
+    mkQD,
+    withName,
+)
 from prelude.Diagrams.Located import at
 from prelude.Diagrams.Parametric import atEnd, atStart
 from prelude.Diagrams.Path import Path
 from prelude.Diagrams.Solve.Polynomial import quadForm
 from prelude.Diagrams.Tangent import tangentAtEnd, tangentAtStart
-from prelude.Diagrams.Trail import Trail, toLocTrail, toTrail, trailFromOffsets, trailOffset
+from prelude.Diagrams.Trail import (
+    Trail,
+    toLocTrail,
+    toTrail,
+    trailFromOffsets,
+    trailOffset,
+)
 from prelude.Diagrams.TwoD.Arrowheads import ArrowHT, dart, noTail
-from prelude.Diagrams.TwoD.Attributes import LineTexture, _fillTexture, _lineTexture, fc, fillTexture
+from prelude.Diagrams.TwoD.Attributes import (
+    LineTexture,
+    _fillTexture,
+    _lineTexture,
+    fc,
+    fillTexture,
+)
 from prelude.Diagrams.TwoD.Path import stroke
 from prelude.Diagrams.TwoD.Transform import reflectY
 from prelude.Diagrams.TwoD.Vector import angleV, unit_X, unitX
@@ -72,7 +107,9 @@ data ArrowOpts(
     """
 
 
-def _field(name: str) -> T.Any = lens(opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x}))
+def _field(name: str) -> T.Any = lens(
+    opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x})
+)
 
 
 arrowHead = _field("arrowHead")
@@ -88,7 +125,9 @@ shaftStyle = _field("shaftStyle")
 
 
 def _pair(head: str, tail: str) -> Traversal = plain$((k, opts) => liftA2(
-    (x, y) => opts._replace(**{head: x, tail: y}), k(getattr(opts, head)), k(getattr(opts, tail))
+    (x, y) => opts._replace(**{head: x, tail: y}),
+    k(getattr(opts, head)),
+    k(getattr(opts, tail)),
 ))
 
 
@@ -111,7 +150,11 @@ def _width(path: Path) -> float =
 def _joint_style(shaft: Style) -> Style:
     """The shaft's colour, for what's filled."""
     line = getAttr(LineTexture, shaft)
-    filled = fillTexture(line.x.getLineTexture, Style()) if line `isinstance` Just else fc(black, Style())
+    filled = (
+        fillTexture(line.x.getLineTexture, Style())
+        if line `isinstance` Just
+        else fc(black, Style())
+    )
     match getAttr(Opacity, shaft):
         case Just(Opacity(o)):
             return opacity(o, filled)
@@ -125,9 +168,13 @@ def _end(
     """A head or a tail, whose joint starts at the origin, and how much of the arrow it takes up."""
     end, joint = make(length, width)
     joint_width = _width(joint)
-    drawn = applyStyle(_joint_style(shaft), stroke(joint)) <> applyStyle(fc(black, style), stroke(end))
+    drawn = applyStyle(_joint_style(shaft), stroke(joint)) <> applyStyle(
+        fc(black, style), stroke(end)
+    )
     return (
-        (reflectY(drawn) if mirrored else drawn) |> moveOriginBy$(outwards * joint_width) |> lwO$(0),
+        (reflectY(drawn) if mirrored else drawn) |> moveOriginBy$(
+            outwards * joint_width
+        ) |> lwO$(0),
         _width(end) + joint_width,
     )
 
@@ -141,12 +188,22 @@ def _spine(shaft: Trail, tailWidth: float, headWidth: float, size: float) -> Vec
     )
 
 
-def _scale_factor(shaft: Trail, tailWidth: float, headWidth: float, length: float) -> float:
+def _scale_factor(
+    shaft: Trail,
+    tailWidth: float,
+    headWidth: float,
+    length: float,
+) -> float:
     """How much to scale the shaft by, so that all of the arrow has a length."""
-    ends = signorm(tangentAtStart(shaft)) * tailWidth + signorm(tangentAtEnd(shaft)) * headWidth
+    ends = (
+        signorm(tangentAtStart(shaft)) * tailWidth
+        + signorm(tangentAtEnd(shaft)) * headWidth
+    )
     v = trailOffset(shaft)
     return max(quadForm(
-        v.x * v.x + v.y * v.y, 2 * (v.x * ends.x + v.y * ends.y), ends.x * ends.x + ends.y * ends.y - length * length
+        v.x * v.x + v.y * v.y,
+        2 * (v.x * ends.x + v.y * ends.y),
+        ends.x * ends.x + ends.y * ends.y - length * length,
     ), default=1)
 
 
@@ -167,41 +224,72 @@ def arrow_(opts: ArrowOpts, length: float) -> QDiagram:
     level = rotate(-_get_theta(along), shaft)
     # (its head and tail aren't part of the envelope, since it's not known yet how large they are)
     return mkQD(
-        DelayedLeaf(_drawn_arrow$(opts, level, length)), getEnvelope(at(scale(length / norm(along), level), origin))
+        DelayedLeaf(_drawn_arrow$(opts, level, length)),
+        getEnvelope(at(scale(length / norm(along), level), origin)),
     )
 
 
 def _drawn_arrow(
-    opts: ArrowOpts, level: Trail, length: float, done: DownAnnots, globalUnit: float, normalUnit: float
+    opts: ArrowOpts,
+    level: Trail,
+    length: float,
+    done: DownAnnots,
+    globalUnit: float,
+    normalUnit: float,
 ) -> QDiagram:
     t, style = done.transformation, done.style
     start, end = papply(t, origin), papply(t, P(V2(length, 0)))
-    from_measure = (m) => fromMeasured(globalUnit, normalUnit, scaleLocal(avgScale(t), m))
+    from_measure = (m) => fromMeasured(
+        globalUnit, normalUnit, scaleLocal(avgScale(t), m)
+    )
     shaft_style = opts.shaftStyle.__transform__(t) |> applyStyle$(style)
     line = getAttr(LineTexture, style)
-    coloured = (own) => fillTexture(line.x.getLineTexture, own) if line `isinstance` Just else own
+    coloured = (own) => fillTexture(
+        line.x.getLineTexture, own
+    ) if line `isinstance` Just else own
     width = (
-        getAttr(LineWidth, unmeasureAttrs(globalUnit, normalUnit, shaft_style)).__fmap__(.getLineWidth)
+        getAttr(LineWidth, unmeasureAttrs(globalUnit, normalUnit, shaft_style)).__fmap__(
+            .getLineWidth
+        )
         |> fromMaybe$(fromMeasured(globalUnit, normalUnit, medium))
     )
     shaft = transform(t, level)
     mirrored = isReflection(t)
     head, head_width = _end(
-        opts.arrowHead, from_measure(opts.headLength), width, unit_X, coloured(opts.headStyle), shaft_style, mirrored
+        opts.arrowHead,
+        from_measure(opts.headLength),
+        width,
+        unit_X,
+        coloured(opts.headStyle),
+        shaft_style,
+        mirrored,
     )
     tail, tail_width = _end(
-        opts.arrowTail, from_measure(opts.tailLength), width, unitX, coloured(opts.tailStyle), shaft_style, mirrored
+        opts.arrowTail,
+        from_measure(opts.tailLength),
+        width,
+        unitX,
+        coloured(opts.tailStyle),
+        shaft_style,
+        mirrored,
     )
-    before, after = tail_width + from_measure(opts.tailGap), head_width + from_measure(opts.headGap)
+    before, after = (
+        tail_width + from_measure(opts.tailGap), head_width + from_measure(opts.headGap)
+    )
     size = _scale_factor(shaft, before, after, norm(end.unP - start.unP))
     scaled = scale(size, shaft)
-    start_angle, end_angle = _get_theta(tangentAtStart(shaft)), _get_theta(tangentAtEnd(shaft))
+    start_angle, end_angle = (
+        _get_theta(tangentAtStart(shaft)), _get_theta(tangentAtEnd(shaft))
+    )
     return (
         (head |> rotate$(end_angle) |> moveTo$(P(trailOffset(scaled))))
         <> rotate(start_angle, tail)
         <> applyStyle(shaft_style, stroke(at(scaled, origin)))
         |> moveOriginBy$(angleV(start_angle) * -before)
-        |> rotate$(_get_theta(end.unP - start.unP) - _get_theta(_spine(shaft, before, after, size)))
+        |> rotate$(
+            _get_theta(end.unP - start.unP)
+            - _get_theta(_spine(shaft, before, after, size))
+        )
         |> moveTo$(start)
     )
 
@@ -269,7 +357,9 @@ def arrowFromLocatedTrail_(opts: ArrowOpts, trail: T.Any) -> QDiagram:
     arrowFromLocatedTrail' :: ArrowOpts n -> Located (Trail V2 n) -> QDiagram b V2 n Any
     """
     located = toLocTrail(trail)
-    return arrowBetween_(opts._replace(arrowShaft=located.unLoc), atStart(located), atEnd(located))
+    return arrowBetween_(
+        opts._replace(arrowShaft=located.unLoc), atStart(located), atEnd(located)
+    )
 
 
 # between names:
@@ -282,7 +372,13 @@ def _connected(
     n2: T.Any,
     d: QDiagram,
 ) -> QDiagram =
-    withName(n1, (sub1, d1) => withName(n2, (sub2, d2) => atop(arrowBetween_(opts, *ends(sub1, sub2)), d2), d1), d)
+    withName(
+        n1,
+        (sub1, d1) => withName(
+            n2, (sub2, d2) => atop(arrowBetween_(opts, *ends(sub1, sub2)), d2), d1
+        ),
+        d,
+    )
 
 
 def connect(n1: T.Any, n2: T.Any, d: QDiagram) -> QDiagram =
@@ -310,7 +406,14 @@ def connectPerim(n1: T.Any, n2: T.Any, a1: Angle, a2: Angle, d: QDiagram) -> QDi
     connectPerim_(ArrowOpts(), n1, n2, a1, a2, d)
 
 
-def connectPerim_(opts: ArrowOpts, n1: T.Any, n2: T.Any, a1: Angle, a2: Angle, d: QDiagram) -> QDiagram:
+def connectPerim_(
+    opts: ArrowOpts,
+    n1: T.Any,
+    n2: T.Any,
+    a1: Angle,
+    a2: Angle,
+    d: QDiagram,
+) -> QDiagram:
     """
     connectPerim'
         :: (IsName n1, IsName n2)
@@ -338,7 +441,9 @@ def connectOutside_(opts: ArrowOpts, n1: T.Any, n2: T.Any, d: QDiagram) -> QDiag
         start, end = location(x), location(y)
         v = end.unP - start.unP
         middle = P(start.unP + v * 0.5)
-        return (fromMaybe(start, traceP(middle, -v, x)), fromMaybe(end, traceP(middle, v, y)))
+        return (
+            fromMaybe(start, traceP(middle, -v, x)), fromMaybe(end, traceP(middle, v, y))
+        )
 
     return _connected(opts, ends, n1, n2, d)
 

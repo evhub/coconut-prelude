@@ -21,20 +21,27 @@ def _advance(gen: T.Any, value: T.Any) -> (bool; T.Any):
         return (False, err.value)
     except MatchError as err:
         # (the pattern of an await in the block itself, and not one in what it calls)
-        if not _binding.search(err.pattern or "") or err.__traceback__?.tb_next?.tb_next is not None:
+        if (
+            not _binding.search(err.pattern or "")
+            or err.__traceback__?.tb_next?.tb_next is not None
+        ):
             raise
         return (True, err)
     except TypeError as err:
         found = _bad_await.fullmatch(str(err))
         if found is None:
             raise
-        raise TypeError(f"{err} in a do block{_await_hint(found[1] or found[2])}") from err
+        raise TypeError(
+            f"{err} in a do block{_await_hint(found[1] or found[2])}"
+        ) from err
 
 
 _binding = _re.compile(r"=\s*\(*(await|yield)\b")
 
 # (3.14 changed the message)
-_bad_await = _re.compile(r"object (\S+) can't be used in 'await' expression|'(\S+)' object can't be awaited")
+_bad_await = _re.compile(
+    r"object (\S+) can't be used in 'await' expression|'(\S+)' object can't be awaited"
+)
 
 
 case def _await_hint:
@@ -64,7 +71,10 @@ data _Block(start: () -> T.Any, finish: T.Any -> T.Any):
         """
         gen = self.start()
         results = [*unfold(rest => rest or None, history)]
-        return (gen, reduce((_, x) => _advance(gen, x), reversed(results), _advance(gen, None)))
+        return (
+            gen,
+            reduce((_, x) => _advance(gen, x), reversed(results), _advance(gen, None)),
+        )
 
     def run(self) -> T.Any =
         """The block as a single action."""
@@ -75,7 +85,9 @@ data _Block(start: () -> T.Any, finish: T.Any -> T.Any):
 def _check_ending(last: T.Any, val: T.Any) -> None:
     """Explain the mistake of ending a block with a plain value (which can't be recognized in every monad)."""
     if last `isinstance` Monadic and not (
-        last `isinstance` Polymorphic or val `isinstance` Monadic or val `defines` "__bind__"
+        last `isinstance` Polymorphic
+        or val `isinstance` Monadic
+        or val `defines` "__bind__"
     ):
         raise TypeError(
             f"a do block has to end in an action, like the {type(last).__name__} before it, but this one returned "
@@ -86,7 +98,13 @@ def _check_ending(last: T.Any, val: T.Any) -> None:
 case def _unmatched:
     """What a block does if the result of the action last doesn't match its pattern, which is to fail."""
     type(err: MatchError, last: T.Any) -> T.Any
-    case(err, last if last `isinstance` Polymorphic or type(last) in (list, tuple) or last `defines` "__fail__") =
+    case(
+        err,
+        last
+        if last `isinstance` Polymorphic
+        or type(last) in (list, tuple)
+        or last `defines` "__fail__"
+    ) =
         fail(f"Pattern match failure in a do block: {err}") `asTypeOf` last
     case(err, _):
         raise err
@@ -114,7 +132,13 @@ def _continue(block: _Block, history: T.Tuple[T.Any, ...], gen: T.Any, step: (bo
     return val `bind` (x => _resume(block, (x, history), gen, resumed, val))
 
 
-def _resume(block: _Block, history: T.Tuple[T.Any, ...], gen: T.Any, resumed: T.List[bool], last: T.Any) -> T.Any:
+def _resume(
+    block: _Block,
+    history: T.Tuple[T.Any, ...],
+    gen: T.Any,
+    resumed: T.List[bool],
+    last: T.Any,
+) -> T.Any:
     """
     What a block does after the action last, with its result at the front of
     history. The first time, gen can just go on; if a monad uses its
@@ -174,12 +198,18 @@ case def do[M, **P]:
     type(block: (**P) -> T.Generator[T.Any, T.Any, T.Any]) -> (**P) -> T.Any
     type(block: T.Any$[], func: (...) -> T.Any) -> T.Any
     case(block if _inspect.iscoroutinefunction(block)) =
-        _functools.wraps(block)((*args, **kwargs) => _Block(block$(*args, **kwargs), ident).run())
+        _functools.wraps(block)(
+            (*args, **kwargs) => _Block(block$(*args, **kwargs), ident).run()
+        )
     case(block if _inspect.isgeneratorfunction(block)) =
-        _functools.wraps(block)((*args, **kwargs) => _Block(block$(*args, **kwargs), pure).run())
+        _functools.wraps(block)(
+            (*args, **kwargs) => _Block(block$(*args, **kwargs), pure).run()
+        )
     case(monads, func) = _do_binds(list(monads), func)
     case(*_):
-        raise TypeError("do takes an async function, a generator function, or a list of monads and a function")
+        raise TypeError(
+            "do takes an async function, a generator function, or a list of monads and a function"
+        )
 
 
 data _Among(monad: T.Any):

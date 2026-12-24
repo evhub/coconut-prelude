@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6f6fc051
+# __coconut_hash__ = 0x8364a2db
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Points.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -135,15 +135,30 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(relative2)  #31 (line in Coconu
 
 
 @_coconut_tco  #39 (line in Coconut source)
-def relative3(p: Point, func: _coconut.typing.Callable[[Vector, Vector, Vector], Vector], x: Point, y: Point, z: Point) -> Point:  #39 (line in Coconut source)
+def relative3(  #39 (line in Coconut source)
+    p: Point,  #40 (line in Coconut source)
+    func: _coconut.typing.Callable[[Vector, Vector, Vector], Vector],  #41 (line in Coconut source)
+    x: Point,  #42 (line in Coconut source)
+    y: Point,  #43 (line in Coconut source)
+    z: Point  #44 (line in Coconut source)
+    ) -> Point:  #45 (line in Coconut source)
     """
     relative3
         :: Point v n -> (v n -> v n -> v n -> v n) -> Point v n -> Point v n -> Point v n -> Point v n
-    """  #43 (line in Coconut source)
-    return _coconut_tail_call_of(P)(p.unP + func(x.unP - p.unP, y.unP - p.unP, z.unP - p.unP))  #44 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return _coconut_tail_call_of(P)(p.unP + func(x.unP - p.unP, y.unP - p.unP, z.unP - p.unP))  #50 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(relative3)  #39 (line in Coconut source)
 
 
-__all__ = ["Point", "P", "_Point", "origin", "relative", "reflectThrough", "mirror", "relative2", "relative3"]  #47 (line in Coconut source)
+__all__ = [  #53 (line in Coconut source)
+    "Point",  #54 (line in Coconut source)
+    "P",  #55 (line in Coconut source)
+    "_Point",  #56 (line in Coconut source)
+    "origin",  #57 (line in Coconut source)
+    "relative",  #58 (line in Coconut source)
+    "reflectThrough",  #59 (line in Coconut source)
+    "mirror",  #60 (line in Coconut source)
+    "relative2",  #61 (line in Coconut source)
+    "relative3"]  #62 (line in Coconut source)

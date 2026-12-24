@@ -42,7 +42,12 @@ union ImageData:
     data ImageNative(value: T.Any)
 
 
-data DImage(image: ImageData, width: int, height: int, transformation: Transformation = identity):
+data DImage(
+    image: ImageData,
+    width: int,
+    height: int,
+    transformation: Transformation = identity,
+):
     """
     data DImage n t = DImage (ImageData t) Int Int (Transformation V2 n)
     """
@@ -59,7 +64,10 @@ def image(img: DImage) -> QDiagram:
     box = rect(img.width, img.height)
     w, h = img.width / 2, img.height / 2
     return mkQD(
-        img, getEnvelope(box), getTrace(box), q=Query(p => Any(abs(p.unP.x) <= w and abs(p.unP.y) <= h))
+        img,
+        getEnvelope(box),
+        getTrace(box),
+        q=Query(p => Any(abs(p.unP.x) <= w and abs(p.unP.y) <= h)),
     )
 
 
@@ -90,7 +98,10 @@ def _jpeg_size(contents: bytes, at: int) -> (int; int):
 
 case def _webp_size:
     type(kind: bytes, chunk: bytes) -> (int; int)
-    case(b"VP8X", chunk) = (1 + int.from_bytes(chunk[4:7], "little"), 1 + int.from_bytes(chunk[7:10], "little"))
+    case(b"VP8X", chunk) = (
+        1 + int.from_bytes(chunk[4:7], "little"),
+        1 + int.from_bytes(chunk[7:10], "little"),
+    )
     case(b"VP8L", chunk):
         bits = int.from_bytes(chunk[1:5], "little")
         return (1 + (bits & 0x3FFF), 1 + (bits >> 14 & 0x3FFF))
@@ -120,7 +131,12 @@ def loadImageExt(path: str) -> IO[Either[str, DImage]] =
     loadImageExt :: FilePath -> IO (Either String (DImage n External))
     -- which has to be there, to find how large it is
     """
-    _loaded(contents => loadImageEmbBS(contents).__fmap__(img => img._replace(image=ImageRef(path))), path)
+    _loaded(
+        contents => loadImageEmbBS(contents).__fmap__(
+            img => img._replace(image=ImageRef(path))
+        ),
+        path,
+    )
 
 
 def _loaded(func: bytes -> Either[str, DImage], path: str) -> IO[Either[str, DImage]] =
@@ -141,7 +157,9 @@ def raster(func: (int, int) -> AlphaColour | Colour, w: int, h: int) -> DImage:
     -- from a function of a pixel's column and row, from the top left
     """
     pixels = b"".join(
-        b"\x00" + bytes(round(255 * part) for x in range(w) for part in colorToSRGBA(func(x, y))) for y in range(h)
+        b"\x00"
+        + bytes(round(255 * part) for x in range(w) for part in colorToSRGBA(func(x, y)))
+        for y in range(h)
     )
     contents = b"".join((
         b"\x89PNG\r\n\x1a\n",
@@ -153,7 +171,12 @@ def raster(func: (int, int) -> AlphaColour | Colour, w: int, h: int) -> DImage:
 
 
 def _chunk(kind: bytes, data_: bytes) -> bytes =
-    _struct.pack(">I", len(data_)) + kind + data_ + _struct.pack(">I", _zlib.crc32(kind + data_))
+    (
+        _struct.pack(">I", len(data_))
+        + kind
+        + data_
+        + _struct.pack(">I", _zlib.crc32(kind + data_))
+    )
 
 
 def rasterDia(func: (int, int) -> AlphaColour | Colour, w: int, h: int) -> QDiagram =

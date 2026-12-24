@@ -33,7 +33,10 @@ from prelude.base.types import Unit
 type _Found[A] = (A; int)
 
 
-data Pattern[A](run: (str, int, int) -> _Found[A]$[], single: (str -> bool)? = None) from Monadic[A]:
+data Pattern[A](
+    run: (str, int, int) -> _Found[A]$[],
+    single: (str -> bool)? = None,
+) from Monadic[A]:
     """
     newtype Pattern a = Pattern {runPattern :: StateT Text [] a}
     -- run takes a text, and the positions where to start and where the text
@@ -50,7 +53,9 @@ data Pattern[A](run: (str, int, int) -> _Found[A]$[], single: (str -> bool)? = N
     )
 
     def __bind__[B](self, func: A -> Pattern[B]) -> Pattern[B] = Pattern((text, start, end) => (
-        found for x, at in self.run(text, start, end) for found in asPattern(func(x)).run(text, at, end)
+        found
+        for x, at in self.run(text, start, end)
+        for found in asPattern(func(x)).run(text, at, end)
     ))
 
     @staticmethod
@@ -66,15 +71,24 @@ data Pattern[A](run: (str, int, int) -> _Found[A]$[], single: (str -> bool)? = N
     @staticmethod
     def __mempty__() -> Pattern[T.Any] = Pattern.__pure__(mempty)
 
-    def __mappend__(self, other: Pattern[T.Any] | str) -> Pattern[T.Any] = liftA2(mappend, self, asPattern(other))
+    def __mappend__(self, other: Pattern[T.Any] | str) -> Pattern[T.Any] = liftA2(
+        mappend, self, asPattern(other)
+    )
 
     def __add__[B](self, other: Pattern[B] | str) -> Pattern[A | B] = self.__alt__(other)
 
-    def __radd__[B](self, other: Pattern[B] | str) -> Pattern[A | B] = asPattern(other).__alt__(self)
+    def __radd__[B](self, other: Pattern[B] | str) -> Pattern[A | B] = asPattern(
+        other
+    ).__alt__(self)
 
-    def __mul__(self, other: Pattern[T.Any] | str) -> Pattern[T.Any] = self.__mappend__(other)
+    def __mul__(
+        self,
+        other: Pattern[T.Any] | str,
+    ) -> Pattern[T.Any] = self.__mappend__(other)
 
-    def __rmul__(self, other: Pattern[T.Any] | str) -> Pattern[T.Any] = asPattern(other).__mappend__(self)
+    def __rmul__(self, other: Pattern[T.Any] | str) -> Pattern[T.Any] = asPattern(
+        other
+    ).__mappend__(self)
 
     def __repr__(self) -> str = "<Pattern>"
 
@@ -111,7 +125,12 @@ def matches(p: Pattern[T.Any] | str, t: str) -> bool =
 
 def satisfy(pred: str -> bool) -> Pattern[str] =
     """satisfy :: (Char -> Bool) -> Pattern Char"""
-    Pattern((t, start, end) => ((t[start], start + 1),) if start < end and pred(t[start]) else (), pred)
+    Pattern(
+        (t, start, end) => ((t[start], start + 1),) if start < end and pred(
+            t[start]
+        ) else (),
+        pred,
+    )
 
 
 #: anyChar :: Pattern Char
@@ -139,7 +158,9 @@ def notChar(c: str) -> Pattern[str] =
 def text(t: str) -> Pattern[str] =
     """text :: Text -> Pattern Text"""
     Pattern((whole, start, end) =>
-        ((t, start + len(t)),) if start + len(t) <= end and whole.startswith(t, start) else ()
+        ((t, start + len(t)),) if start + len(t) <= end and whole.startswith(
+            t, start
+        ) else ()
     )
 
 
@@ -150,7 +171,9 @@ def asciiCI(t: str) -> Pattern[str] =
     """asciiCI :: Text -> Pattern Text -- in either case, for ASCII letters"""
     Pattern((whole, start, end) =>
         ((whole[start : start + len(t)], start + len(t)),)
-        if start + len(t) <= end and _lower_ascii(whole[start : start + len(t)]) == _lower_ascii(t) else ()
+        if start + len(t) <= end and _lower_ascii(
+            whole[start : start + len(t)]
+        ) == _lower_ascii(t) else ()
     )
 
 
@@ -220,7 +243,9 @@ def _repeated[A](p: Pattern[A] | str, least: int, most: int?) -> Pattern[T.List[
         here, below = stack
         found = next(here.ways, None)
         if found is None:
-            return ((_unchained(here.chain), here.at) if here.count >= least else None, below)
+            return (
+                (_unchained(here.chain), here.at) if here.count >= least else None, below
+            )
         x, at = found
         # (matching nothing again and again would never end)
         if at == here.at and here.count >= least:
@@ -228,7 +253,8 @@ def _repeated[A](p: Pattern[A] | str, least: int, most: int?) -> Pattern[T.List[
         return (None, (level(t, end, (here.chain, x), here.count + 1, at), stack))
 
     return Pattern((t, start, end) => (
-        unfold(advance$(t, end), (level(t, end, (), 0, start), ())) |> filter$(. is not None)
+        unfold(advance$(t, end), (level(t, end, (), 0, start), ()))
+        |> filter$(. is not None)
     ))
 
 
@@ -253,7 +279,8 @@ def _joined(p: Pattern[str] | str, least: int) -> Pattern[str]:
     if pred is None:
         return _repeated(chars_, least, None).__fmap__("".join)
     return Pattern((t, start, end) => (
-        (t[start : start + n], start + n) for n in range(_run_length(pred, t, start, end), least - 1, -1)
+        (t[start : start + n], start + n)
+        for n in range(_run_length(pred, t, start, end), least - 1, -1)
     ))
 
 
@@ -263,15 +290,21 @@ spaces: Pattern[str] = star(space)
 spaces1: Pattern[str] = plus(space)
 
 #: chars :: Pattern Text -- any text, the longest first
-chars: Pattern[str] = Pattern((t, start, end) => ((t[start:at], at) for at in range(end, start - 1, -1)))
+chars: Pattern[str] = Pattern(
+    (t, start, end) => ((t[start:at], at) for at in range(end, start - 1, -1))
+)
 #: chars1 :: Pattern Text -- any text but the empty one
-chars1: Pattern[str] = Pattern((t, start, end) => ((t[start:at], at) for at in range(end, start, -1)))
+chars1: Pattern[str] = Pattern(
+    (t, start, end) => ((t[start:at], at) for at in range(end, start, -1))
+)
 
 #: decimal :: Num n => Pattern n
 decimal: Pattern[int] = plus(digit).__fmap__(int)
 
 
-def _negated(p: Pattern[T.Any]) -> Pattern[T.Any] = char("-").__bind__(_ => p.__fmap__((-)))
+def _negated(p: Pattern[T.Any]) -> Pattern[T.Any] = char("-").__bind__(
+    _ => p.__fmap__((-))
+)
 
 
 def signed(p: Pattern[T.Any]) -> Pattern[T.Any] =
@@ -315,7 +348,9 @@ def bounded[A](m: int, n: int, p: Pattern[A] | str) -> Pattern[T.List[A]] =
 def invert(p: Pattern[T.Any] | str) -> Pattern[Unit] =
     """invert :: Pattern a -> Pattern () -- matches the rest of the text if p doesn't"""
     Pattern((t, start, end) =>
-        () if any(at == end for _, at in asPattern(p).run(t, start, end)) else (((), end),)
+        () if any(at == end for _, at in asPattern(p).run(t, start, end)) else (
+            ((), end),
+        )
     )
 
 
@@ -370,9 +405,15 @@ def option[A](p: Pattern[A] | str) -> Pattern[A] =
     asPattern(p).__alt__(pure(mempty))
 
 
-def between[A](open_: Pattern[T.Any] | str, close: Pattern[T.Any] | str, p: Pattern[A] | str) -> Pattern[A] =
+def between[A](
+    open_: Pattern[T.Any] | str,
+    close: Pattern[T.Any] | str,
+    p: Pattern[A] | str,
+) -> Pattern[A] =
     """between :: Pattern a -> Pattern b -> Pattern c -> Pattern c"""
-    asPattern(open_).__bind__(_ => asPattern(p).__bind__(x => asPattern(close).__fmap__(const(x))))
+    asPattern(open_).__bind__(
+        _ => asPattern(p).__bind__(x => asPattern(close).__fmap__(const(x)))
+    )
 
 
 def skip(p: Pattern[T.Any] | str) -> Pattern[Unit] =
@@ -394,7 +435,9 @@ def fixed[A](n: int, p: Pattern[A] | str) -> Pattern[A] =
 
 def sepBy1[A](p: Pattern[A] | str, sep: Pattern[T.Any] | str) -> Pattern[T.List[A]] =
     """sepBy1 :: Pattern a -> Pattern b -> Pattern [a]"""
-    asPattern(p).__bind__(x => \many(asPattern(sep).__bind__(_ => asPattern(p))).__fmap__(xs => [x, *xs]))
+    asPattern(p).__bind__(
+        x => \many(asPattern(sep).__bind__(_ => asPattern(p))).__fmap__(xs => [x, *xs])
+    )
 
 
 def sepBy[A](p: Pattern[A] | str, sep: Pattern[T.Any] | str) -> Pattern[T.List[A]] =

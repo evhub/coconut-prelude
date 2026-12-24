@@ -37,7 +37,12 @@ class Weak[A]:
     """
     __slots__ = ("_finalizer",)
 
-    def __init__(self, key: T.Any, value: T.Any -> A, finalizer: Maybe[IO[T.Any]]) -> None:
+    def __init__(
+        self,
+        key: T.Any,
+        value: T.Any -> A,
+        finalizer: Maybe[IO[T.Any]],
+    ) -> None:
         self._finalizer = _weakref.finalize(key, _finalize, value, finalizer)  # NOQA (initialization)
         self._finalizer.atexit = False  # NOQA (initialization)
 
@@ -57,7 +62,11 @@ case def _finalize:
     case(_, _) = None
 
 
-def mkWeak[A](key: T.Any, value: A, finalizer: Maybe[IO[T.Any]] = nothing) -> IO[Weak[A]] =
+def mkWeak[A](
+    key: T.Any,
+    value: A,
+    finalizer: Maybe[IO[T.Any]] = nothing,
+) -> IO[Weak[A]] =
     """
     mkWeak :: k -> v -> Maybe (IO ()) -> IO (Weak v)
     -- a weak pointer to value, which it keeps alive for as long as key is;
@@ -127,12 +136,16 @@ def setFinalizerExceptionHandler(func: BaseException -> IO[T.Any]) -> IO[Unit] =
 getFinalizerExceptionHandler: IO[BaseException -> IO[T.Any]] = IO(() => _handler.x)
 
 
-def printToHandleFinalizerExceptionHandler(handle: T.Any) -> (BaseException -> IO[Unit]) =
+def printToHandleFinalizerExceptionHandler(
+    handle: T.Any,
+) -> (BaseException -> IO[Unit]) =
     """
     printToHandleFinalizerExceptionHandler :: Handle -> SomeException -> IO ()
     """
     (err => IO(() => _write(
-        handle, f"Exception during weak pointer finalization (ignored): {err}\n", "hPutStrLn"
+        handle,
+        f"Exception during weak pointer finalization (ignored): {err}\n",
+        "hPutStrLn",
     )))
 
 

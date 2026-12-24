@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x16db8614
+# __coconut_hash__ = 0x305878e4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/Mustache/Parser.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -350,681 +350,703 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parse)  #93 (line in Coconut so
 
 
 @_coconut_tco  #101 (line in Coconut source)
-def parseWithConf(conf: MustacheConf, name: str, text: str) -> Either[ParseError, STree]:  #101 (line in Coconut source)
+def parseWithConf(  #101 (line in Coconut source)
+    conf: MustacheConf,  #102 (line in Coconut source)
+    name: str,  #103 (line in Coconut source)
+    text: str  #104 (line in Coconut source)
+    ) -> Either[ParseError, STree]:  #105 (line in Coconut source)
     """
     parseWithConf :: MustacheConf -> FilePath -> Text -> Either ParseError STree
-    """  #104 (line in Coconut source)
-    return _coconut_tail_call_of(runParser)(_text(), MustacheState(conf.delimiters), name, text)  #105 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_tail_call_of(runParser)(_text(), MustacheState(conf.delimiters), name, text)  #109 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseWithConf)  #101 (line in Coconut source)
 
 
-@_coconut_tco  #108 (line in Coconut source)
-def _set(**changes: T.Any) -> Parser[Unit]:  #108 (line in Coconut source)
-    @_coconut_tco  #108 (line in Coconut source)
-    def _coconut_lambda_0(s: MustacheState):  #108 (line in Coconut source)
-        return _coconut_tail_call_of(s._replace)(**changes)  #108 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"MustacheState": lambda: MustacheState})  #108 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def _set(**changes: T.Any) -> Parser[Unit]:  #112 (line in Coconut source)
+    @_coconut_tco  #112 (line in Coconut source)
+    def _coconut_lambda_0(s: MustacheState):  #113 (line in Coconut source)
+        return _coconut_tail_call_of(s._replace)(**changes)  #113 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #112 (line in Coconut source)
+        lambda: {"MustacheState": lambda: MustacheState})  #113 (line in Coconut source)
 
 
 
-    return _coconut_tail_call_of(modifyState)(_coconut_lambda_0)  #108 (line in Coconut source)
+    return _coconut_tail_call_of(modifyState)(_coconut_lambda_0)  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set)  #112 (line in Coconut source)
 
 
-@_coconut_tco  #111 (line in Coconut source)
-def _push(text: str) -> Parser[Unit]:  #111 (line in Coconut source)
-    @_coconut_tco  #111 (line in Coconut source)
-    def _coconut_lambda_1(s: MustacheState):  #111 (line in Coconut source)
-        return _coconut_tail_call_of(s._replace)(text=s.text + text)  #111 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"MustacheState": lambda: MustacheState})  #111 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def _push(text: str) -> Parser[Unit]:  #117 (line in Coconut source)
+    @_coconut_tco  #117 (line in Coconut source)
+    def _coconut_lambda_1(s: MustacheState):  #118 (line in Coconut source)
+        return _coconut_tail_call_of(s._replace)(text=s.text + text)  #118 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None,  #117 (line in Coconut source)
+        lambda: {"MustacheState": lambda: MustacheState})  #118 (line in Coconut source)
 
 
 
-    return _coconut_tail_call_of(modifyState)(_coconut_lambda_1)  #111 (line in Coconut source)
+    return _coconut_tail_call_of(modifyState)(_coconut_lambda_1)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_push)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_push)  #117 (line in Coconut source)
 
 
-_end_of_line: Parser[str] = try_((_coconut_op_U3e_U3e_U3e_U3d)(option("", string("\r")), (lambda r: (_coconut_op_U3c_U24_U3e)((_coconut_left_section(_coconut.operator.add, r)), string("\n")))))  #114 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #114 (line in Coconut source)
-_blanks: Parser[T.List[str]] = many(oneOf(" \t"))  #115 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #115 (line in Coconut source)
+_end_of_line: Parser[str] = try_((_coconut_op_U3e_U3e_U3e_U3d)(  #122 (line in Coconut source)
+    option("", string("\r")), (lambda r: (_coconut_op_U3c_U24_U3e)((_coconut_left_section(_coconut.operator.add, r)), string("\n")))))  #123 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #122 (line in Coconut source)
+_blanks: Parser[T.List[str]] = many(oneOf(" \t"))  #125 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #125 (line in Coconut source)
 
 
-@do  #118 (line in Coconut source)
-async def _text() -> Parser[STree]:  #119 (line in Coconut source)
-    state: MustacheState = await getState  #120 (line in Coconut source)
-    return _line() if state.at_beginning else _rest_of_line()  #121 (line in Coconut source)
+@do  #128 (line in Coconut source)
+async def _text() -> Parser[STree]:  #129 (line in Coconut source)
+    state: MustacheState = await getState  #130 (line in Coconut source)
+    return _line() if state.at_beginning else _rest_of_line()  #131 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_text)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_text)  #128 (line in Coconut source)
 
 
-@do  #124 (line in Coconut source)
-async def _rest_of_line() -> Parser[STree]:  #125 (line in Coconut source)
-    state: MustacheState = await getState  #126 (line in Coconut source)
-    start, _ = state.delimiters  #127 (line in Coconut source)
-    text = await many(noneOf(start[0] + "\n\r"))  #128 (line in Coconut source)
-    await _push("".join(text))  #129 (line in Coconut source)
-    return choice([(_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e_U3d)(  #130 (line in Coconut source)
-        _end_of_line, _push), _set(at_beginning=True)), _text()), (_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(  #131 (line in Coconut source)
-        try_(string(start)), _tag()), _after_tag), (_coconut_op_U3e_U3e_U3e)(  #132 (line in Coconut source)
-        eof, _finish()), (_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e_U3d)(  #133 (line in Coconut source)
-        anyChar, _push), _text())])  #134 (line in Coconut source)
+@do  #134 (line in Coconut source)
+async def _rest_of_line() -> Parser[STree]:  #135 (line in Coconut source)
+    state: MustacheState = await getState  #136 (line in Coconut source)
+    start, _ = state.delimiters  #137 (line in Coconut source)
+    text = await many(noneOf(start[0] + "\n\r"))  #138 (line in Coconut source)
+    await _push("".join(text))  #139 (line in Coconut source)
+    return choice([(_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e_U3d)(  #140 (line in Coconut source)
+        _end_of_line, _push), _set(at_beginning=True)), _text()), (_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(  #141 (line in Coconut source)
+        try_(string(start)), _tag()), _after_tag), (_coconut_op_U3e_U3e_U3e)(  #142 (line in Coconut source)
+        eof, _finish()), (_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e_U3d)(  #143 (line in Coconut source)
+        anyChar, _push), _text())])  #144 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rest_of_line)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rest_of_line)  #134 (line in Coconut source)
 
 
-@do  #138 (line in Coconut source)
-async def _line() -> Parser[STree]:  #139 (line in Coconut source)
-    state: MustacheState = await getState  #140 (line in Coconut source)
-    start, _ = state.delimiters  #141 (line in Coconut source)
-    indentation = "".join(await _blanks)  #142 (line in Coconut source)
-    return choice([(_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(  #143 (line in Coconut source)
-        try_(string(start)), _tag()), (lambda tag: (_coconut_op_U3c_U7c_U3e)(_alone(indentation, tag), _not_alone(indentation, tag)))), (_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(  #144 (line in Coconut source)
-        eof, _push(indentation)), _finish()), (_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(  #145 (line in Coconut source)
-        _push(indentation), _set(at_beginning=False)), _text())])  #146 (line in Coconut source)
+@do  #148 (line in Coconut source)
+async def _line() -> Parser[STree]:  #149 (line in Coconut source)
+    state: MustacheState = await getState  #150 (line in Coconut source)
+    start, _ = state.delimiters  #151 (line in Coconut source)
+    indentation = "".join(await _blanks)  #152 (line in Coconut source)
+    return choice([(_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(  #153 (line in Coconut source)
+        try_(string(start)), _tag()),  #154 (line in Coconut source)
+            (lambda tag: (_coconut_op_U3c_U7c_U3e)(_alone(indentation, tag), _not_alone(indentation, tag))))  #155 (line in Coconut source)
+        , (_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(  #156 (line in Coconut source)
+        eof, _push(indentation)), _finish()), (_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(  #157 (line in Coconut source)
+        _push(indentation), _set(at_beginning=False)), _text())])  #158 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line)  #138 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line)  #148 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #150 (line in Coconut source)
-    @_coconut_tco  #150 (line in Coconut source)
-    def _alone(indentation: str, tag: _Tag) -> Parser[STree]:  #150 (line in Coconut source)
-        """What comes after a tag that has a line of its own, which leaves nothing of that line."""  #150 (line in Coconut source)
+if TYPE_CHECKING:  #162 (line in Coconut source)
+    @_coconut_tco  #162 (line in Coconut source)
+    def _alone(indentation: str, tag: _Tag) -> Parser[STree]:  #162 (line in Coconut source)
+        """What comes after a tag that has a line of its own, which leaves nothing of that line."""  #162 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, Partial, 'Partial', 2)  # type: _coconut_matched_fields  #153 (line in Coconut source)
-        if _coconut.isinstance(tag, _Tagged) and _coconut.isinstance(tag.node, Partial) and _coconut.bool():  #153 (line in Coconut source)
-            name = _coconut.fields_of(Partial)(tag.node)[1]  #153 (line in Coconut source)
-            return (_coconut_op_U3e_U3e_U3e)(_nothing_else, _after_tag(_Tagged(Partial(Just(indentation), name))))  #154 (line in Coconut source)
-        if _coconut.isinstance(tag, _Tagged):  #155 (line in Coconut source)
-            return parserFail("not alone")  #155 (line in Coconut source)
-        return (_coconut_op_U3e_U3e_U3e)(_nothing_else, _after_tag(tag))  #156 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Partial, 'Partial', 2)  # type: _coconut_matched_fields  #165 (line in Coconut source)
+        if _coconut.isinstance(tag, _Tagged) and _coconut.isinstance(tag.node, Partial) and _coconut.bool():  #165 (line in Coconut source)
+            name = _coconut.fields_of(Partial)(tag.node)[1]  #165 (line in Coconut source)
+            return (_coconut_op_U3e_U3e_U3e)(_nothing_else, _after_tag(_Tagged(Partial(Just(indentation), name))))  #166 (line in Coconut source)
+        if _coconut.isinstance(tag, _Tagged):  #167 (line in Coconut source)
+            return parserFail("not alone")  #167 (line in Coconut source)
+        return (_coconut_op_U3e_U3e_U3e)(_nothing_else, _after_tag(tag))  #168 (line in Coconut source)
 
 
-else:  #150 (line in Coconut source)
-    @_coconut_tco  #150 (line in Coconut source)
-    @_coconut_match_params('0 indentation, tag', {"indentation": 'str', "tag": '_Tag', "return": 'Parser[STree]'})  #151 (line in Coconut source)
-    def _alone(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #150 (line in Coconut source)
-        """What comes after a tag that has a line of its own, which leaves nothing of that line."""  #150 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #150 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #150 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #150 (line in Coconut source)
-        if not _coconut_match_check_0:  #153 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("indentation" not in _coconut_match_kwargs):  #153 (line in Coconut source)
-                _coconut_match_set_name_indentation = _coconut_match_args[0]  #153 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1]  #153 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, _Tagged):  #153 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is _Tagged and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, _Tagged, '_Tagged', 1)  #153 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #153 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_temp_1[0]  #153 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_2, Partial):  #153 (line in Coconut source)
-                            _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Partial, 'Partial', 2)  # type: _coconut_matched_fields  #153 (line in Coconut source)
-                            if _coconut_match_temp_3 is not None:  #153 (line in Coconut source)
-                                _coconut_match_set_name_name = _coconut_match_temp_3[1]  #153 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #153 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #153 (line in Coconut source)
-            if _coconut_match_check_0:  #153 (line in Coconut source)
-                indentation = _coconut_match_set_name_indentation  #153 (line in Coconut source)
-                name = _coconut_match_set_name_name  #153 (line in Coconut source)
-
-                return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e))(_nothing_else, _after_tag(_Tagged(Partial(Just(indentation), name))))  #154 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #155 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #155 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1]  #155 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, _Tagged):  #155 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is _Tagged and _coconut.len(_coconut_match_temp_4) == 1 else _coconut_match_data_fields(_coconut_match_temp_4, _Tagged, '_Tagged', 1)  #155 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #155 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #155 (line in Coconut source)
-                            _coconut_match_check_0 = True  #155 (line in Coconut source)
-            if _coconut_match_check_0:  #155 (line in Coconut source)
-
-                return _coconut_tail_call_of(parserFail)("not alone")  #155 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #156 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("tag" in _coconut_match_kwargs)):  #156 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("tag")  #156 (line in Coconut source)
-                _coconut_match_set_name_tag = _coconut_match_temp_6  #156 (line in Coconut source)
-                if not _coconut_match_kwargs:  #156 (line in Coconut source)
-                    _coconut_match_check_0 = True  #156 (line in Coconut source)
-            if _coconut_match_check_0:  #156 (line in Coconut source)
-                tag = _coconut_match_set_name_tag  #156 (line in Coconut source)
-
-                return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e))(_nothing_else, _after_tag(tag))  #156 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #150 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _alone:', _coconut_match_args, _coconut_match_kwargs)  #150 (line in Coconut source)
-
-
-
-
-@_coconut_tco  #159 (line in Coconut source)
-def _not_alone(indentation: str, tag: _Tag) -> Parser[STree]:  #159 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e))((_coconut_op_U3e_U3e_U3e)(_push(indentation), _set(at_beginning=False)), _after_tag(tag))  #160 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_not_alone)  #159 (line in Coconut source)
-
-
-_nothing_else: Parser[Unit] = (_coconut_op_U3e_U3e_U3e)(try_((_coconut_op_U3e_U3e_U3e)(skipMany(oneOf(" \t")), ((_coconut_op_U3c_U7c_U3e)(eof, void(_end_of_line))))), _set(  #163 (line in Coconut source)
-    at_beginning=True))  #164 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #163 (line in Coconut source)
-
-
-@do  #168 (line in Coconut source)
-async def _flush() -> Parser[STree]:  #169 (line in Coconut source)
-    """The text since the last tag."""  #170 (line in Coconut source)
-    state: MustacheState = await getState  #171 (line in Coconut source)
-    await _set(text="")  #172 (line in Coconut source)
-    return pure([TextBlock(state.text),] if state.text else [])  #173 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_flush)  #168 (line in Coconut source)
-
-
-@do  #176 (line in Coconut source)
-async def _finish() -> Parser[STree]:  #177 (line in Coconut source)
-    state: MustacheState = await getState  #178 (line in Coconut source)
-    _coconut_case_match_to_0 = state.section  #179 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #180 (line in Coconut source)
-    if TYPE_CHECKING:  #180 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #180 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #180 (line in Coconut source)
-        _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #180 (line in Coconut source)
-        if _coconut_match_temp_7 is not None:  #180 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #180 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #180 (line in Coconut source)
-        return _flush()  #181 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #182 (line in Coconut source)
-        if TYPE_CHECKING:  #182 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #182 (line in Coconut source)
-            _coconut_match_set_name_name = _coconut_sentinel  #182 (line in Coconut source)
-            name = _coconut_sentinel  #182 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #182 (line in Coconut source)
-            _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #182 (line in Coconut source)
-            if _coconut_match_temp_8 is not None:  #182 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_temp_8[0]  #182 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #182 (line in Coconut source)
-        if _coconut_case_match_check_0:  #182 (line in Coconut source)
-            name = _coconut_match_set_name_name  #182 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #182 (line in Coconut source)
-            return parserFail(f"Unclosed section {_named(name)}")  #183 (line in Coconut source)
-
-
-    if _coconut_case_match_check_0 is False:  #179 (line in Coconut source)
-        if TYPE_CHECKING:  #179 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #179 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #179 (line in Coconut source)
-                _coconut.match_already_handled()  #179 (line in Coconut source)
-            else:  #179 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #179 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #179 (line in Coconut source)
-            try: assert not _coconut.isinstance(state.section, (_coconut.unhandled_data_type(Nothing, 0)[0] or Nothing, _coconut.unhandled_data_type(Just, 1)[0] or Just))  #179 (line in Coconut source)
-            finally: pass  #179 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_finish)  #176 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #186 (line in Coconut source)
-    def _named(name: DataIdentifier) -> str:  #186 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #186 (line in Coconut source)
-            if _coconut.isinstance(name, _coconut.unhandled_data_type(NamedData, 1)[0] or NamedData) or _coconut.isinstance(name, _coconut.unhandled_data_type(Implicit, 0)[0] or Implicit):  #186 (line in Coconut source)
-                pass  #186 (line in Coconut source)
-            else:  #186 (line in Coconut source)
-                _coconut.match_must_be_total(name)  #186 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, NamedData, 'NamedData', 1)  # type: _coconut_matched_fields  #188 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, Implicit, 'Implicit', 0)  # type: _coconut_matched_fields  #189 (line in Coconut source)
-        if _coconut.isinstance(name, NamedData):  #188 (line in Coconut source)
-            keys = _coconut.fields_of(NamedData)(name)[0]  #188 (line in Coconut source)
-            return '"' + nestingSeparator.join(keys) + '"'  #188 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Implicit, _coconut.typing.cast(Implicit, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #189 (line in Coconut source)
-        if _coconut.is_instance(name, _coconut_case_instance_0):  #189 (line in Coconut source)
-            return f'"{nestingSeparator}"'  #189 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #186 (line in Coconut source)
-else:  #186 (line in Coconut source)
-    @_coconut_match_params('1 name', {"name": 'DataIdentifier', "return": 'str'})  #186 (line in Coconut source)
-    def _named(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #186 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #186 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #186 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #186 (line in Coconut source)
-        if not _coconut_match_check_1:  #188 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #188 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[0]  #188 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_9, NamedData):  #188 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_9, NamedData, 'NamedData', 1)  # type: _coconut_matched_fields  #188 (line in Coconut source)
-                    if _coconut_match_temp_10 is not None:  #188 (line in Coconut source)
-                        _coconut_match_set_name_keys = _coconut_match_temp_10[0]  #188 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #188 (line in Coconut source)
-                            _coconut_match_check_1 = True  #188 (line in Coconut source)
-            if _coconut_match_check_1:  #188 (line in Coconut source)
-                keys = _coconut_match_set_name_keys  #188 (line in Coconut source)
-
-                return '"' + nestingSeparator.join(keys) + '"'  #188 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #189 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #189 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[0]  #189 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_11, Implicit):  #189 (line in Coconut source)
-                    _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_11, Implicit, 'Implicit', 0)  # type: _coconut_matched_fields  #189 (line in Coconut source)
-                    if _coconut_match_temp_12 is not None:  #189 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #189 (line in Coconut source)
-                            _coconut_match_check_1 = True  #189 (line in Coconut source)
-            if _coconut_match_check_1:  #189 (line in Coconut source)
-
-                return f'"{nestingSeparator}"'  #189 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #186 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _named:', _coconut_match_args, _coconut_match_kwargs)  #186 (line in Coconut source)
-
-
-
-
-if TYPE_CHECKING:  #192 (line in Coconut source)
-    @_coconut_tco  #192 (line in Coconut source)
-    def _after_tag(tag: _Tag) -> Parser[STree]:  #192 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #192 (line in Coconut source)
-            if _coconut.isinstance(tag, _Begin) or _coconut.isinstance(tag, _End) or _coconut.isinstance(tag, _Tagged) or _coconut.isinstance(tag, _Handled):  #192 (line in Coconut source)
-                pass  #192 (line in Coconut source)
-            else:  #192 (line in Coconut source)
-                _coconut.match_must_be_total(tag)  #192 (line in Coconut source)
-        if _coconut.isinstance(tag, _Begin):  #194 (line in Coconut source)
-            inverted = tag.inverted  #194 (line in Coconut source)
-            _coconut_case_name_0 = tag.name  #194 (line in Coconut source)
-            return _section(InvertedSection if inverted else Section, _coconut_case_name_0)  #194 (line in Coconut source)
-        if _coconut.isinstance(tag, _End):  #195 (line in Coconut source)
-            _coconut_case_name_1 = tag.name  #195 (line in Coconut source)
-            @_coconut_tco  #196 (line in Coconut source)
-            def _coconut_lambda_2(s: MustacheState):  #196 (line in Coconut source)
-                return _coconut_tail_call_of(_end_section)(_coconut_case_name_1, s.section)  #196 (line in Coconut source)
-            if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"MustacheState": lambda: MustacheState})  #195 (line in Coconut source)
-
-
-
-            return (_coconut_op_U3e_U3e_U3e_U3d)(getState, (_coconut_lambda_2))  #195 (line in Coconut source)
-        if _coconut.isinstance(tag, _Tagged):  #196 (line in Coconut source)
-            node = tag.node  #196 (line in Coconut source)
-            return _with_node(node)  #196 (line in Coconut source)
-        if _coconut.isinstance(tag, _Handled):  #197 (line in Coconut source)
-            return _text()  #197 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #192 (line in Coconut source)
-else:  #192 (line in Coconut source)
-    @_coconut_tco  #192 (line in Coconut source)
-    @_coconut_match_params('1 tag', {"tag": '_Tag', "return": 'Parser[STree]'})  #193 (line in Coconut source)
-    def _after_tag(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #192 (line in Coconut source)
-
-        _coconut_match_check_2 = False  # type: _coconut.bool  #192 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #192 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #192 (line in Coconut source)
-        if not _coconut_match_check_2:  #194 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #194 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[0]  #194 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_13, _Begin):  #194 (line in Coconut source)
-                    _coconut_match_temp_14 = _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is _Begin and _coconut.len(_coconut_match_temp_13) == 2 else _coconut_match_data_fields(_coconut_match_temp_13, _Begin, '_Begin', 2)  #194 (line in Coconut source)
-                    if _coconut_match_temp_14 is not None:  #194 (line in Coconut source)
-                        _coconut_match_set_name_inverted = _coconut_match_temp_14[0]  #194 (line in Coconut source)
-                        _coconut_match_set_name_name = _coconut_match_temp_14[1]  #194 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #194 (line in Coconut source)
-                            _coconut_match_check_2 = True  #194 (line in Coconut source)
-            if _coconut_match_check_2:  #194 (line in Coconut source)
-                inverted = _coconut_match_set_name_inverted  #194 (line in Coconut source)
-                name = _coconut_match_set_name_name  #194 (line in Coconut source)
-
-                return _coconut_tail_call_of(_section)(InvertedSection if inverted else Section, name)  #194 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #195 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #195 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[0]  #195 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_15, _End):  #195 (line in Coconut source)
-                    _coconut_match_temp_16 = _coconut_match_temp_15 if _coconut_type(_coconut_match_temp_15) is _End and _coconut.len(_coconut_match_temp_15) == 1 else _coconut_match_data_fields(_coconut_match_temp_15, _End, '_End', 1)  #195 (line in Coconut source)
-                    if _coconut_match_temp_16 is not None:  #195 (line in Coconut source)
-                        _coconut_match_set_name_name = _coconut_match_temp_16[0]  #195 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #195 (line in Coconut source)
-                            _coconut_match_check_2 = True  #195 (line in Coconut source)
-            if _coconut_match_check_2:  #195 (line in Coconut source)
-                name = _coconut_match_set_name_name  #195 (line in Coconut source)
-
-                @_coconut_tco  #196 (line in Coconut source)
-                def _coconut_lambda_2(s: MustacheState):  #196 (line in Coconut source)
-                    return _coconut_tail_call_of(_end_section)(name, s.section)  #196 (line in Coconut source)
-                if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"MustacheState": lambda: MustacheState})  #195 (line in Coconut source)
-
-
-
-                return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e_U3d))(getState, (_coconut_lambda_2))  #195 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #196 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #196 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[0]  #196 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_17, _Tagged):  #196 (line in Coconut source)
-                    _coconut_match_temp_18 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is _Tagged and _coconut.len(_coconut_match_temp_17) == 1 else _coconut_match_data_fields(_coconut_match_temp_17, _Tagged, '_Tagged', 1)  #196 (line in Coconut source)
-                    if _coconut_match_temp_18 is not None:  #196 (line in Coconut source)
-                        _coconut_match_set_name_node = _coconut_match_temp_18[0]  #196 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #196 (line in Coconut source)
-                            _coconut_match_check_2 = True  #196 (line in Coconut source)
-            if _coconut_match_check_2:  #196 (line in Coconut source)
-                node = _coconut_match_set_name_node  #196 (line in Coconut source)
-
-                return _coconut_tail_call_of(_with_node)(node)  #196 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #197 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #197 (line in Coconut source)
-                _coconut_match_temp_19 = _coconut_match_args[0]  #197 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_19, _Handled):  #197 (line in Coconut source)
-                    _coconut_match_temp_20 = _coconut_match_temp_19 if _coconut_type(_coconut_match_temp_19) is _Handled and _coconut.len(_coconut_match_temp_19) == 0 else _coconut_match_data_fields(_coconut_match_temp_19, _Handled, '_Handled', 0)  #197 (line in Coconut source)
-                    if _coconut_match_temp_20 is not None:  #197 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #197 (line in Coconut source)
-                            _coconut_match_check_2 = True  #197 (line in Coconut source)
-            if _coconut_match_check_2:  #197 (line in Coconut source)
-
-                return _coconut_tail_call_of(_text)()  #197 (line in Coconut source)
-
-
-
-        if _coconut_match_check_2 is False:  #192 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _after_tag:', _coconut_match_args, _coconut_match_kwargs)  #192 (line in Coconut source)
-
-
-
-
-@do  #200 (line in Coconut source)
-async def _with_node(node: Node) -> Parser[STree]:  #201 (line in Coconut source)
-    before = await _flush()  #202 (line in Coconut source)
-    after = await _text()  #203 (line in Coconut source)
-    return pure([*before, node, *after])  #204 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_node)  #200 (line in Coconut source)
-
-
-@do  #207 (line in Coconut source)
-async def _section(make: T.Any, name: DataIdentifier) -> Parser[STree]:  #208 (line in Coconut source)
-    before = await _flush()  #209 (line in Coconut source)
-    state: MustacheState = await getState  #210 (line in Coconut source)
-    await _set(section=Just(name))  #211 (line in Coconut source)
-    inside = await _text()  #212 (line in Coconut source)
-    await _set(section=state.section)  #213 (line in Coconut source)
-    after = await _text()  #214 (line in Coconut source)
-    return pure([*before, make(name, inside), *after])  #215 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_section)  #207 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #218 (line in Coconut source)
-    @_coconut_tco  #218 (line in Coconut source)
-    def _end_section(name: DataIdentifier, expected: Maybe[DataIdentifier]) -> Parser[STree]:  #218 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #218 (line in Coconut source)
-            if _coconut.isinstance(expected, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(expected, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #218 (line in Coconut source)
-                pass  #218 (line in Coconut source)
-            else:  #218 (line in Coconut source)
-                _coconut.match_must_be_total(expected)  #218 (line in Coconut source)
-        _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #220 (line in Coconut source)
-        _coconut_case_fields_4 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #221 (line in Coconut source)
-        _coconut_case_fields_5 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #223 (line in Coconut source)
-        if _coconut.isinstance(expected, Just):  #220 (line in Coconut source)
-            _coconut_case_expected_0 = _coconut.fields_of(Just)(expected)[0]  #220 (line in Coconut source)
-            if name == _coconut_case_expected_0:  #220 (line in Coconut source)
-                return _flush()  #220 (line in Coconut source)
-        if _coconut.isinstance(expected, Just):  #221 (line in Coconut source)
-            _coconut_case_expected_1 = _coconut.fields_of(Just)(expected)[0]  #221 (line in Coconut source)
-            return parserFail(f"Expected closing sequence for {_named(_coconut_case_expected_1)} got {_named(name)}.")  #222 (line in Coconut source)
-        _coconut_case_instance_1 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #223 (line in Coconut source)
-        if _coconut.is_instance(expected, _coconut_case_instance_1):  #223 (line in Coconut source)
-            return parserFail(f"Encountered closing sequence for {_named(name)} which has never been opened.")  #224 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #218 (line in Coconut source)
-else:  #218 (line in Coconut source)
-    @_coconut_tco  #218 (line in Coconut source)
-    @_coconut_match_params('2 name, expected', {"name": 'DataIdentifier', "expected": 'Maybe[DataIdentifier]', "return": 'Parser[STree]'})  #219 (line in Coconut source)
-    def _end_section(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #218 (line in Coconut source)
-
-        _coconut_match_check_3 = False  # type: _coconut.bool  #218 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #218 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #218 (line in Coconut source)
-        if not _coconut_match_check_3:  #220 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("name" not in _coconut_match_kwargs):  #220 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_args[0]  #220 (line in Coconut source)
-                _coconut_match_temp_21 = _coconut_match_args[1]  #220 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_21, Just):  #220 (line in Coconut source)
-                    _coconut_match_temp_22 = _coconut_match_fields(_coconut_match_temp_21, Just, 'Just', 1)  # type: _coconut_matched_fields  #220 (line in Coconut source)
-                    if _coconut_match_temp_22 is not None:  #220 (line in Coconut source)
-                        _coconut_match_set_name_expected = _coconut_match_temp_22[0]  #220 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #220 (line in Coconut source)
-                            _coconut_match_check_3 = True  #220 (line in Coconut source)
-            if _coconut_match_check_3:  #220 (line in Coconut source)
-                name = _coconut_match_set_name_name  #220 (line in Coconut source)
-                expected = _coconut_match_set_name_expected  #220 (line in Coconut source)
-                if name == expected:  #220 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_flush)()  #220 (line in Coconut source)
-                else:  #220 (line in Coconut source)
-                    _coconut_match_check_3 = False  #220 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #221 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("name" not in _coconut_match_kwargs):  #221 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_args[0]  #221 (line in Coconut source)
-                _coconut_match_temp_23 = _coconut_match_args[1]  #221 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_23, Just):  #221 (line in Coconut source)
-                    _coconut_match_temp_24 = _coconut_match_fields(_coconut_match_temp_23, Just, 'Just', 1)  # type: _coconut_matched_fields  #221 (line in Coconut source)
-                    if _coconut_match_temp_24 is not None:  #221 (line in Coconut source)
-                        _coconut_match_set_name_expected = _coconut_match_temp_24[0]  #221 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #221 (line in Coconut source)
-                            _coconut_match_check_3 = True  #221 (line in Coconut source)
-            if _coconut_match_check_3:  #221 (line in Coconut source)
-                name = _coconut_match_set_name_name  #221 (line in Coconut source)
-                expected = _coconut_match_set_name_expected  #221 (line in Coconut source)
-
-                return _coconut_tail_call_of(parserFail)(f"Expected closing sequence for {_named(expected)} got {_named(name)}.")  #222 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #223 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("name" not in _coconut_match_kwargs):  #223 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_args[0]  #223 (line in Coconut source)
-                _coconut_match_temp_25 = _coconut_match_args[1]  #223 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_25, Nothing):  #223 (line in Coconut source)
-                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #223 (line in Coconut source)
-                    if _coconut_match_temp_26 is not None:  #223 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #223 (line in Coconut source)
-                            _coconut_match_check_3 = True  #223 (line in Coconut source)
-            if _coconut_match_check_3:  #223 (line in Coconut source)
-                name = _coconut_match_set_name_name  #223 (line in Coconut source)
-
-                return _coconut_tail_call_of(parserFail)(f"Encountered closing sequence for {_named(name)} which has never been opened.")  #224 (line in Coconut source)
-
-
-
-        if _coconut_match_check_3 is False:  #218 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _end_section:', _coconut_match_args, _coconut_match_kwargs)  #218 (line in Coconut source)
-
-
-
-
-@do  #227 (line in Coconut source)
-async def _tag() -> Parser[_Tag]:  #228 (line in Coconut source)
-    """The rest of a tag, after its start."""  #229 (line in Coconut source)
-    state: MustacheState = await getState  #230 (line in Coconut source)
-    _, end = state.delimiters  #231 (line in Coconut source)
-    tagged = lambda escaped: lambda name: _Tagged(Variable(escaped, name))  #232 (line in Coconut source)
-    tags: T.List[Parsec[T.Any]] = [(_coconut_op_U3e_U3e_U3e)(  #233 (line in Coconut source)
-        char(sectionBegin), ((_coconut_op_U3c_U24_U3e)(_coconut_partial(_Begin, False), _identifier()))), (_coconut_op_U3e_U3e_U3e)(  #234 (line in Coconut source)
-        char(sectionEnd), ((_coconut_op_U3c_U24_U3e)(_End, _identifier()))), (_coconut_op_U3e_U3e_U3e)(  #235 (line in Coconut source)
-        char(unescape1), ((_coconut_op_U3c_U24_U3e)(tagged(False), _identifier()))), (_coconut_op_U3e_U3e_U3e)(  #236 (line in Coconut source)
-        char(unescape2[0]), ((_coconut_op_U3c_U24_U3e)(tagged(False), _identifier(unescape2[1])))), (_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(  #237 (line in Coconut source)
-        char(">"), spaces), ((_coconut_op_U3c_U24_U3e)(_partial, manyTill(noneOf(end), try_((_coconut_op_U3e_U3e_U3e)(spaces, string(end))))))), (_coconut_op_U3e_U3e_U3e)(  #238 (line in Coconut source)
-        char(delimiterChange), _change_delimiters(end)), (_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(  #239 (line in Coconut source)
-        char(invertedSectionBegin), _identifier()), _inverted), (_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(  #240 (line in Coconut source)
-        char("!"), manyTill(anyChar, try_(string(end)))), pure(_Handled())), (_coconut_op_U3c_U24_U3e)(  #241 (line in Coconut source)
-        tagged(True), _identifier())]  #242 (line in Coconut source)
-    return choice(tags)  #244 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tag)  #227 (line in Coconut source)
-
-
-def _partial(name: _coconut.typing.Sequence[str]) -> _Tag:  #247 (line in Coconut source)
-    return _Tagged(Partial(nothing, "".join(name)))  #247 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_partial)  #247 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #250 (line in Coconut source)
-    @_coconut_tco  #250 (line in Coconut source)
-    def _inverted(name: DataIdentifier) -> Parser[_Tag]:  #250 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #250 (line in Coconut source)
-            if _coconut.isinstance(name, _coconut.unhandled_data_type(NamedData, 1)[0] or NamedData) or _coconut.isinstance(name, _coconut.unhandled_data_type(Implicit, 0)[0] or Implicit):  #250 (line in Coconut source)
-                pass  #250 (line in Coconut source)
-            else:  #250 (line in Coconut source)
-                _coconut.match_must_be_total(name)  #250 (line in Coconut source)
-        _coconut_case_fields_6 = _coconut_match_fields(None, NamedData, 'NamedData', 1)  # type: _coconut_matched_fields  #252 (line in Coconut source)
-        _coconut_case_fields_7 = _coconut_match_fields(None, Implicit, 'Implicit', 0)  # type: _coconut_matched_fields  #253 (line in Coconut source)
-        if _coconut.isinstance(name, NamedData):  #252 (line in Coconut source)
-            _coconut_case_name_2 = name  #252 (line in Coconut source)
-            return pure(_Begin(True, _coconut_case_name_2))  #252 (line in Coconut source)
-        _coconut_case_instance_2 = _coconut.instance_of(Implicit, _coconut.typing.cast(Implicit, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #253 (line in Coconut source)
-        if _coconut.is_instance(name, _coconut_case_instance_2):  #253 (line in Coconut source)
-            return parserFail("Inverted Sections can not be implicit.")  #253 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #250 (line in Coconut source)
-else:  #250 (line in Coconut source)
-    @_coconut_tco  #250 (line in Coconut source)
-    @_coconut_match_params('0 name', {"name": 'DataIdentifier', "return": 'Parser[_Tag]'})  #251 (line in Coconut source)
-    def _inverted(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #250 (line in Coconut source)
-
-        _coconut_match_check_4 = False  # type: _coconut.bool  #250 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #250 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #250 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #250 (line in Coconut source)
-        if not _coconut_match_check_4:  #252 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #252 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)):  #252 (line in Coconut source)
-                _coconut_match_temp_27 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #252 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_27, NamedData):  #252 (line in Coconut source)
-                    _coconut_match_set_name_name = _coconut_match_temp_27  #252 (line in Coconut source)
-                    _coconut_match_temp_28 = _coconut_match_fields(_coconut_match_temp_27, NamedData, 'NamedData', 1)  # type: _coconut_matched_fields  #252 (line in Coconut source)
-                    if _coconut_match_temp_28 is not None:  #252 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #252 (line in Coconut source)
-                            _coconut_match_check_4 = True  #252 (line in Coconut source)
-            if _coconut_match_check_4:  #252 (line in Coconut source)
-                name = _coconut_match_set_name_name  #252 (line in Coconut source)
-
-                return _coconut_tail_call_of(pure)(_Begin(True, name))  #252 (line in Coconut source)
-
-        if not _coconut_match_check_4:  #253 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #253 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #253 (line in Coconut source)
-                _coconut_match_temp_29 = _coconut_match_args[0]  #253 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_29, Implicit):  #253 (line in Coconut source)
-                    _coconut_match_temp_30 = _coconut_match_fields(_coconut_match_temp_29, Implicit, 'Implicit', 0)  # type: _coconut_matched_fields  #253 (line in Coconut source)
-                    if _coconut_match_temp_30 is not None:  #253 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #253 (line in Coconut source)
-                            _coconut_match_check_4 = True  #253 (line in Coconut source)
-            if _coconut_match_check_4:  #253 (line in Coconut source)
-
-                return _coconut_tail_call_of(parserFail)("Inverted Sections can not be implicit.")  #253 (line in Coconut source)
-
-
-
-        if _coconut_match_check_4 is False:  #250 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _inverted:', _coconut_match_args, _coconut_match_kwargs)  #250 (line in Coconut source)
-
-
-
-
-_delimiter_char: Parser[str] = satisfy(lambda c: not (isSpace(c) or isAlphaNum(c) or c == nestingSeparator))  #256 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #256 (line in Coconut source)
-
-
-@do  #259 (line in Coconut source)
-async def _change_delimiters(end: str) -> Parser[_Tag]:  #260 (line in Coconut source)
-    await spaces  #261 (line in Coconut source)
-    start = await manyTill(_delimiter_char, space)  #262 (line in Coconut source)
-    await spaces  #263 (line in Coconut source)
-    new_end = await manyTill(_delimiter_char, try_((_coconut_op_U3e_U3e_U3e)(spaces, string(delimiterChange + end))))  #264 (line in Coconut source)
-    if not (start and new_end):  #265 (line in Coconut source)
-        return parserFail("Tags must contain more than 0 characters")  #266 (line in Coconut source)
-    await _set(delimiters=("".join(start), "".join(new_end)))  #267 (line in Coconut source)
-    return pure(_Handled())  #268 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_change_delimiters)  #259 (line in Coconut source)
-
-
-@do  #271 (line in Coconut source)
-async def _identifier(before_end: str="") -> Parser[DataIdentifier]:  #272 (line in Coconut source)
-    """What a tag is about, up to its end."""  #273 (line in Coconut source)
-    state: MustacheState = await getState  #274 (line in Coconut source)
-    start, end = state.delimiters  #275 (line in Coconut source)
-    finish = (_coconut_op_U3e_U3e_U3e)(spaces, string(before_end + end))  #276 (line in Coconut source)
-    await spaces  #277 (line in Coconut source)
-    return (_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3e_U3e_U3e)(try_((_coconut_op_U3e_U3e_U3e)(char(nestingSeparator), finish)), pure(Implicit()))), ((_coconut_op_U3c_U24_U3e)(  #278 (line in Coconut source)
-        NamedData, _keys(noneOf(nestingSeparator + start + end), finish))))  #279 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_identifier)  #271 (line in Coconut source)
+else:  #162 (line in Coconut source)
+    @_coconut_tco  #162 (line in Coconut source)
+    @_coconut_match_params('0 indentation, tag', {"indentation": 'str', "tag": '_Tag', "return": 'Parser[STree]'})  #163 (line in Coconut source)
+    def _alone(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #162 (line in Coconut source)
+        """What comes after a tag that has a line of its own, which leaves nothing of that line."""  #162 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #162 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #162 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #162 (line in Coconut source)
+        if not _coconut_match_check_0:  #165 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("indentation" not in _coconut_match_kwargs):  #165 (line in Coconut source)
+                _coconut_match_set_name_indentation = _coconut_match_args[0]  #165 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1]  #165 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, _Tagged):  #165 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is _Tagged and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, _Tagged, '_Tagged', 1)  #165 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #165 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_temp_1[0]  #165 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_2, Partial):  #165 (line in Coconut source)
+                            _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Partial, 'Partial', 2)  # type: _coconut_matched_fields  #165 (line in Coconut source)
+                            if _coconut_match_temp_3 is not None:  #165 (line in Coconut source)
+                                _coconut_match_set_name_name = _coconut_match_temp_3[1]  #165 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #165 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #165 (line in Coconut source)
+            if _coconut_match_check_0:  #165 (line in Coconut source)
+                indentation = _coconut_match_set_name_indentation  #165 (line in Coconut source)
+                name = _coconut_match_set_name_name  #165 (line in Coconut source)
+
+                return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e))(_nothing_else, _after_tag(_Tagged(Partial(Just(indentation), name))))  #166 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #167 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #167 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1]  #167 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, _Tagged):  #167 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is _Tagged and _coconut.len(_coconut_match_temp_4) == 1 else _coconut_match_data_fields(_coconut_match_temp_4, _Tagged, '_Tagged', 1)  #167 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #167 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #167 (line in Coconut source)
+                            _coconut_match_check_0 = True  #167 (line in Coconut source)
+            if _coconut_match_check_0:  #167 (line in Coconut source)
+
+                return _coconut_tail_call_of(parserFail)("not alone")  #167 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #168 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("tag" in _coconut_match_kwargs)):  #168 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("tag")  #168 (line in Coconut source)
+                _coconut_match_set_name_tag = _coconut_match_temp_6  #168 (line in Coconut source)
+                if not _coconut_match_kwargs:  #168 (line in Coconut source)
+                    _coconut_match_check_0 = True  #168 (line in Coconut source)
+            if _coconut_match_check_0:  #168 (line in Coconut source)
+                tag = _coconut_match_set_name_tag  #168 (line in Coconut source)
+
+                return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e))(_nothing_else, _after_tag(tag))  #168 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #162 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _alone:', _coconut_match_args, _coconut_match_kwargs)  #162 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #171 (line in Coconut source)
+def _not_alone(indentation: str, tag: _Tag) -> Parser[STree]:  #171 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e))((_coconut_op_U3e_U3e_U3e)(_push(indentation), _set(at_beginning=False)), _after_tag(tag))  #172 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_not_alone)  #171 (line in Coconut source)
+
+
+_nothing_else: Parser[Unit] = (_coconut_op_U3e_U3e_U3e)(try_((_coconut_op_U3e_U3e_U3e)(skipMany(oneOf(" \t")), ((_coconut_op_U3c_U7c_U3e)(eof, void(_end_of_line))))), _set(  #175 (line in Coconut source)
+    at_beginning=True))  #176 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #175 (line in Coconut source)
+
+
+@do  #180 (line in Coconut source)
+async def _flush() -> Parser[STree]:  #181 (line in Coconut source)
+    """The text since the last tag."""  #182 (line in Coconut source)
+    state: MustacheState = await getState  #183 (line in Coconut source)
+    await _set(text="")  #184 (line in Coconut source)
+    return pure([TextBlock(state.text),] if state.text else [])  #185 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_flush)  #180 (line in Coconut source)
+
+
+@do  #188 (line in Coconut source)
+async def _finish() -> Parser[STree]:  #189 (line in Coconut source)
+    state: MustacheState = await getState  #190 (line in Coconut source)
+    _coconut_case_match_to_0 = state.section  #191 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #192 (line in Coconut source)
+    if TYPE_CHECKING:  #192 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #192 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #192 (line in Coconut source)
+        _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #192 (line in Coconut source)
+        if _coconut_match_temp_7 is not None:  #192 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #192 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #192 (line in Coconut source)
+        return _flush()  #193 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #194 (line in Coconut source)
+        if TYPE_CHECKING:  #194 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #194 (line in Coconut source)
+            _coconut_match_set_name_name = _coconut_sentinel  #194 (line in Coconut source)
+            name = _coconut_sentinel  #194 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #194 (line in Coconut source)
+            _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #194 (line in Coconut source)
+            if _coconut_match_temp_8 is not None:  #194 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_temp_8[0]  #194 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #194 (line in Coconut source)
+        if _coconut_case_match_check_0:  #194 (line in Coconut source)
+            name = _coconut_match_set_name_name  #194 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #194 (line in Coconut source)
+            return parserFail(f"Unclosed section {_named(name)}")  #195 (line in Coconut source)
+
+
+    if _coconut_case_match_check_0 is False:  #191 (line in Coconut source)
+        if TYPE_CHECKING:  #191 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #191 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #191 (line in Coconut source)
+                _coconut.match_already_handled()  #191 (line in Coconut source)
+            else:  #191 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #191 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #191 (line in Coconut source)
+            try: assert not _coconut.isinstance(state.section, (_coconut.unhandled_data_type(Nothing, 0)[0] or Nothing, _coconut.unhandled_data_type(Just, 1)[0] or Just))  #191 (line in Coconut source)
+            finally: pass  #191 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_finish)  #188 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #198 (line in Coconut source)
+    def _named(name: DataIdentifier) -> str:  #198 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #198 (line in Coconut source)
+            if _coconut.isinstance(name, _coconut.unhandled_data_type(NamedData, 1)[0] or NamedData) or _coconut.isinstance(name, _coconut.unhandled_data_type(Implicit, 0)[0] or Implicit):  #198 (line in Coconut source)
+                pass  #198 (line in Coconut source)
+            else:  #198 (line in Coconut source)
+                _coconut.match_must_be_total(name)  #198 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, NamedData, 'NamedData', 1)  # type: _coconut_matched_fields  #200 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, Implicit, 'Implicit', 0)  # type: _coconut_matched_fields  #201 (line in Coconut source)
+        if _coconut.isinstance(name, NamedData):  #200 (line in Coconut source)
+            keys = _coconut.fields_of(NamedData)(name)[0]  #200 (line in Coconut source)
+            return '"' + nestingSeparator.join(keys) + '"'  #200 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Implicit, _coconut.typing.cast(Implicit, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #201 (line in Coconut source)
+        if _coconut.is_instance(name, _coconut_case_instance_0):  #201 (line in Coconut source)
+            return f'"{nestingSeparator}"'  #201 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #198 (line in Coconut source)
+else:  #198 (line in Coconut source)
+    @_coconut_match_params('1 name', {"name": 'DataIdentifier', "return": 'str'})  #198 (line in Coconut source)
+    def _named(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #198 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #198 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #198 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #198 (line in Coconut source)
+        if not _coconut_match_check_1:  #200 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #200 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[0]  #200 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_9, NamedData):  #200 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_9, NamedData, 'NamedData', 1)  # type: _coconut_matched_fields  #200 (line in Coconut source)
+                    if _coconut_match_temp_10 is not None:  #200 (line in Coconut source)
+                        _coconut_match_set_name_keys = _coconut_match_temp_10[0]  #200 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #200 (line in Coconut source)
+                            _coconut_match_check_1 = True  #200 (line in Coconut source)
+            if _coconut_match_check_1:  #200 (line in Coconut source)
+                keys = _coconut_match_set_name_keys  #200 (line in Coconut source)
+
+                return '"' + nestingSeparator.join(keys) + '"'  #200 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #201 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #201 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[0]  #201 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_11, Implicit):  #201 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_11, Implicit, 'Implicit', 0)  # type: _coconut_matched_fields  #201 (line in Coconut source)
+                    if _coconut_match_temp_12 is not None:  #201 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #201 (line in Coconut source)
+                            _coconut_match_check_1 = True  #201 (line in Coconut source)
+            if _coconut_match_check_1:  #201 (line in Coconut source)
+
+                return f'"{nestingSeparator}"'  #201 (line in Coconut source)
+
+
+
+        if _coconut_match_check_1 is False:  #198 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _named:', _coconut_match_args, _coconut_match_kwargs)  #198 (line in Coconut source)
+
+
+
+
+if TYPE_CHECKING:  #204 (line in Coconut source)
+    @_coconut_tco  #204 (line in Coconut source)
+    def _after_tag(tag: _Tag) -> Parser[STree]:  #204 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #204 (line in Coconut source)
+            if _coconut.isinstance(tag, _Begin) or _coconut.isinstance(tag, _End) or _coconut.isinstance(tag, _Tagged) or _coconut.isinstance(tag, _Handled):  #204 (line in Coconut source)
+                pass  #204 (line in Coconut source)
+            else:  #204 (line in Coconut source)
+                _coconut.match_must_be_total(tag)  #204 (line in Coconut source)
+        if _coconut.isinstance(tag, _Begin):  #206 (line in Coconut source)
+            inverted = tag.inverted  #206 (line in Coconut source)
+            _coconut_case_name_0 = tag.name  #206 (line in Coconut source)
+            return _section(  #206 (line in Coconut source)
+                InvertedSection if inverted else Section, _coconut_case_name_0)  #207 (line in Coconut source)
+        if _coconut.isinstance(tag, _End):  #209 (line in Coconut source)
+            _coconut_case_name_1 = tag.name  #209 (line in Coconut source)
+            @_coconut_tco  #212 (line in Coconut source)
+            def _coconut_lambda_2(s: MustacheState):  #212 (line in Coconut source)
+                return _coconut_tail_call_of(_end_section)(_coconut_case_name_1, s.section)  #212 (line in Coconut source)
+            if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None,  #209 (line in Coconut source)
+                lambda: {"MustacheState": lambda: MustacheState})  #210 (line in Coconut source)
+
+
+
+            return (_coconut_op_U3e_U3e_U3e_U3d)(getState, (_coconut_lambda_2))  #209 (line in Coconut source)
+        if _coconut.isinstance(tag, _Tagged):  #212 (line in Coconut source)
+            node = tag.node  #212 (line in Coconut source)
+            return _with_node(node)  #212 (line in Coconut source)
+        if _coconut.isinstance(tag, _Handled):  #213 (line in Coconut source)
+            return _text()  #213 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #204 (line in Coconut source)
+else:  #204 (line in Coconut source)
+    @_coconut_tco  #204 (line in Coconut source)
+    @_coconut_match_params('1 tag', {"tag": '_Tag', "return": 'Parser[STree]'})  #205 (line in Coconut source)
+    def _after_tag(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #204 (line in Coconut source)
+
+        _coconut_match_check_2 = False  # type: _coconut.bool  #204 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #204 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #204 (line in Coconut source)
+        if not _coconut_match_check_2:  #206 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #206 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[0]  #206 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_13, _Begin):  #206 (line in Coconut source)
+                    _coconut_match_temp_14 = _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is _Begin and _coconut.len(_coconut_match_temp_13) == 2 else _coconut_match_data_fields(_coconut_match_temp_13, _Begin, '_Begin', 2)  #206 (line in Coconut source)
+                    if _coconut_match_temp_14 is not None:  #206 (line in Coconut source)
+                        _coconut_match_set_name_inverted = _coconut_match_temp_14[0]  #206 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_14[1]  #206 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #206 (line in Coconut source)
+                            _coconut_match_check_2 = True  #206 (line in Coconut source)
+            if _coconut_match_check_2:  #206 (line in Coconut source)
+                inverted = _coconut_match_set_name_inverted  #206 (line in Coconut source)
+                name = _coconut_match_set_name_name  #206 (line in Coconut source)
+
+                return _coconut_tail_call_of(_section)(  #206 (line in Coconut source)
+                    InvertedSection if inverted else Section, name)  #207 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #209 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #209 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[0]  #209 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_15, _End):  #209 (line in Coconut source)
+                    _coconut_match_temp_16 = _coconut_match_temp_15 if _coconut_type(_coconut_match_temp_15) is _End and _coconut.len(_coconut_match_temp_15) == 1 else _coconut_match_data_fields(_coconut_match_temp_15, _End, '_End', 1)  #209 (line in Coconut source)
+                    if _coconut_match_temp_16 is not None:  #209 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_16[0]  #209 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #209 (line in Coconut source)
+                            _coconut_match_check_2 = True  #209 (line in Coconut source)
+            if _coconut_match_check_2:  #209 (line in Coconut source)
+                name = _coconut_match_set_name_name  #209 (line in Coconut source)
+
+                @_coconut_tco  #212 (line in Coconut source)
+                def _coconut_lambda_2(s: MustacheState):  #212 (line in Coconut source)
+                    return _coconut_tail_call_of(_end_section)(name, s.section)  #212 (line in Coconut source)
+                if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None,  #209 (line in Coconut source)
+                    lambda: {"MustacheState": lambda: MustacheState})  #210 (line in Coconut source)
+
+
+
+                return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e_U3d))(getState, (_coconut_lambda_2))  #209 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #212 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #212 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[0]  #212 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_17, _Tagged):  #212 (line in Coconut source)
+                    _coconut_match_temp_18 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is _Tagged and _coconut.len(_coconut_match_temp_17) == 1 else _coconut_match_data_fields(_coconut_match_temp_17, _Tagged, '_Tagged', 1)  #212 (line in Coconut source)
+                    if _coconut_match_temp_18 is not None:  #212 (line in Coconut source)
+                        _coconut_match_set_name_node = _coconut_match_temp_18[0]  #212 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #212 (line in Coconut source)
+                            _coconut_match_check_2 = True  #212 (line in Coconut source)
+            if _coconut_match_check_2:  #212 (line in Coconut source)
+                node = _coconut_match_set_name_node  #212 (line in Coconut source)
+
+                return _coconut_tail_call_of(_with_node)(node)  #212 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #213 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #213 (line in Coconut source)
+                _coconut_match_temp_19 = _coconut_match_args[0]  #213 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_19, _Handled):  #213 (line in Coconut source)
+                    _coconut_match_temp_20 = _coconut_match_temp_19 if _coconut_type(_coconut_match_temp_19) is _Handled and _coconut.len(_coconut_match_temp_19) == 0 else _coconut_match_data_fields(_coconut_match_temp_19, _Handled, '_Handled', 0)  #213 (line in Coconut source)
+                    if _coconut_match_temp_20 is not None:  #213 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #213 (line in Coconut source)
+                            _coconut_match_check_2 = True  #213 (line in Coconut source)
+            if _coconut_match_check_2:  #213 (line in Coconut source)
+
+                return _coconut_tail_call_of(_text)()  #213 (line in Coconut source)
+
+
+
+        if _coconut_match_check_2 is False:  #204 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _after_tag:', _coconut_match_args, _coconut_match_kwargs)  #204 (line in Coconut source)
+
+
+
+
+@do  #216 (line in Coconut source)
+async def _with_node(node: Node) -> Parser[STree]:  #217 (line in Coconut source)
+    before = await _flush()  #218 (line in Coconut source)
+    after = await _text()  #219 (line in Coconut source)
+    return pure([*before, node, *after])  #220 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_node)  #216 (line in Coconut source)
+
+
+@do  #223 (line in Coconut source)
+async def _section(make: T.Any, name: DataIdentifier) -> Parser[STree]:  #224 (line in Coconut source)
+    before = await _flush()  #225 (line in Coconut source)
+    state: MustacheState = await getState  #226 (line in Coconut source)
+    await _set(section=Just(name))  #227 (line in Coconut source)
+    inside = await _text()  #228 (line in Coconut source)
+    await _set(section=state.section)  #229 (line in Coconut source)
+    after = await _text()  #230 (line in Coconut source)
+    return pure([*before, make(name, inside), *after])  #231 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_section)  #223 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #234 (line in Coconut source)
+    @_coconut_tco  #234 (line in Coconut source)
+    def _end_section(name: DataIdentifier, expected: Maybe[DataIdentifier]) -> Parser[STree]:  #234 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #234 (line in Coconut source)
+            if _coconut.isinstance(expected, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(expected, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #234 (line in Coconut source)
+                pass  #234 (line in Coconut source)
+            else:  #234 (line in Coconut source)
+                _coconut.match_must_be_total(expected)  #234 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #236 (line in Coconut source)
+        _coconut_case_fields_4 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #237 (line in Coconut source)
+        _coconut_case_fields_5 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #241 (line in Coconut source)
+        if _coconut.isinstance(expected, Just):  #236 (line in Coconut source)
+            _coconut_case_expected_0 = _coconut.fields_of(Just)(expected)[0]  #236 (line in Coconut source)
+            if name == _coconut_case_expected_0:  #236 (line in Coconut source)
+                return _flush()  #236 (line in Coconut source)
+        if _coconut.isinstance(expected, Just):  #237 (line in Coconut source)
+            _coconut_case_expected_1 = _coconut.fields_of(Just)(expected)[0]  #237 (line in Coconut source)
+            return parserFail(  #238 (line in Coconut source)
+                f"Expected closing sequence for {_named(_coconut_case_expected_1)} got {_named(name)}.")  #239 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #241 (line in Coconut source)
+        if _coconut.is_instance(expected, _coconut_case_instance_1):  #241 (line in Coconut source)
+            return parserFail(  #242 (line in Coconut source)
+                f"Encountered closing sequence for {_named(name)} which has never been opened.")  #243 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #234 (line in Coconut source)
+else:  #234 (line in Coconut source)
+    @_coconut_tco  #234 (line in Coconut source)
+    @_coconut_match_params('2 name, expected', {"name": 'DataIdentifier', "expected": 'Maybe[DataIdentifier]', "return": 'Parser[STree]'})  #235 (line in Coconut source)
+    def _end_section(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #234 (line in Coconut source)
+
+        _coconut_match_check_3 = False  # type: _coconut.bool  #234 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #234 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #234 (line in Coconut source)
+        if not _coconut_match_check_3:  #236 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("name" not in _coconut_match_kwargs):  #236 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_args[0]  #236 (line in Coconut source)
+                _coconut_match_temp_21 = _coconut_match_args[1]  #236 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_21, Just):  #236 (line in Coconut source)
+                    _coconut_match_temp_22 = _coconut_match_fields(_coconut_match_temp_21, Just, 'Just', 1)  # type: _coconut_matched_fields  #236 (line in Coconut source)
+                    if _coconut_match_temp_22 is not None:  #236 (line in Coconut source)
+                        _coconut_match_set_name_expected = _coconut_match_temp_22[0]  #236 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #236 (line in Coconut source)
+                            _coconut_match_check_3 = True  #236 (line in Coconut source)
+            if _coconut_match_check_3:  #236 (line in Coconut source)
+                name = _coconut_match_set_name_name  #236 (line in Coconut source)
+                expected = _coconut_match_set_name_expected  #236 (line in Coconut source)
+                if name == expected:  #236 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_flush)()  #236 (line in Coconut source)
+                else:  #236 (line in Coconut source)
+                    _coconut_match_check_3 = False  #236 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #237 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("name" not in _coconut_match_kwargs):  #237 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_args[0]  #237 (line in Coconut source)
+                _coconut_match_temp_23 = _coconut_match_args[1]  #237 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_23, Just):  #237 (line in Coconut source)
+                    _coconut_match_temp_24 = _coconut_match_fields(_coconut_match_temp_23, Just, 'Just', 1)  # type: _coconut_matched_fields  #237 (line in Coconut source)
+                    if _coconut_match_temp_24 is not None:  #237 (line in Coconut source)
+                        _coconut_match_set_name_expected = _coconut_match_temp_24[0]  #237 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #237 (line in Coconut source)
+                            _coconut_match_check_3 = True  #237 (line in Coconut source)
+            if _coconut_match_check_3:  #237 (line in Coconut source)
+                name = _coconut_match_set_name_name  #237 (line in Coconut source)
+                expected = _coconut_match_set_name_expected  #237 (line in Coconut source)
+
+                return _coconut_tail_call_of(parserFail)(  #238 (line in Coconut source)
+                    f"Expected closing sequence for {_named(expected)} got {_named(name)}.")  #239 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #241 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("name" not in _coconut_match_kwargs):  #241 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_args[0]  #241 (line in Coconut source)
+                _coconut_match_temp_25 = _coconut_match_args[1]  #241 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_25, Nothing):  #241 (line in Coconut source)
+                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #241 (line in Coconut source)
+                    if _coconut_match_temp_26 is not None:  #241 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #241 (line in Coconut source)
+                            _coconut_match_check_3 = True  #241 (line in Coconut source)
+            if _coconut_match_check_3:  #241 (line in Coconut source)
+                name = _coconut_match_set_name_name  #241 (line in Coconut source)
+
+                return _coconut_tail_call_of(parserFail)(  #242 (line in Coconut source)
+                    f"Encountered closing sequence for {_named(name)} which has never been opened.")  #243 (line in Coconut source)
+
+
+
+        if _coconut_match_check_3 is False:  #234 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _end_section:', _coconut_match_args, _coconut_match_kwargs)  #234 (line in Coconut source)
+
+
+
+
+@do  #247 (line in Coconut source)
+async def _tag() -> Parser[_Tag]:  #248 (line in Coconut source)
+    """The rest of a tag, after its start."""  #249 (line in Coconut source)
+    state: MustacheState = await getState  #250 (line in Coconut source)
+    _, end = state.delimiters  #251 (line in Coconut source)
+    tagged = lambda escaped: lambda name: _Tagged(Variable(escaped, name))  #252 (line in Coconut source)
+    tags: T.List[Parsec[T.Any]] = [(_coconut_op_U3e_U3e_U3e)(  #253 (line in Coconut source)
+        char(sectionBegin), ((_coconut_op_U3c_U24_U3e)(_coconut_partial(_Begin, False), _identifier()))), (_coconut_op_U3e_U3e_U3e)(  #254 (line in Coconut source)
+        char(sectionEnd), ((_coconut_op_U3c_U24_U3e)(_End, _identifier()))), (_coconut_op_U3e_U3e_U3e)(  #255 (line in Coconut source)
+        char(unescape1), ((_coconut_op_U3c_U24_U3e)(tagged(False), _identifier()))), (_coconut_op_U3e_U3e_U3e)(  #256 (line in Coconut source)
+        char(unescape2[0]), ((_coconut_op_U3c_U24_U3e)(tagged(False), _identifier(unescape2[1])))), (_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(  #257 (line in Coconut source)
+        char(">"), spaces), ((_coconut_op_U3c_U24_U3e)(  #258 (line in Coconut source)
+            _partial, manyTill(noneOf(end), try_((_coconut_op_U3e_U3e_U3e)(spaces, string(end)))))))  #259 (line in Coconut source)
+        , (_coconut_op_U3e_U3e_U3e)(  #260 (line in Coconut source)
+        char(delimiterChange), _change_delimiters(end)), (_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(  #261 (line in Coconut source)
+        char(invertedSectionBegin), _identifier()), _inverted), (_coconut_op_U3e_U3e_U3e)((_coconut_op_U3e_U3e_U3e)(  #262 (line in Coconut source)
+        char("!"), manyTill(anyChar, try_(string(end)))), pure(_Handled())), (_coconut_op_U3c_U24_U3e)(  #263 (line in Coconut source)
+        tagged(True), _identifier())]  #264 (line in Coconut source)
+    return choice(tags)  #266 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tag)  #247 (line in Coconut source)
+
+
+def _partial(name: _coconut.typing.Sequence[str]) -> _Tag:  #269 (line in Coconut source)
+    return _Tagged(Partial(nothing, "".join(name)))  #269 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_partial)  #269 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #272 (line in Coconut source)
+    @_coconut_tco  #272 (line in Coconut source)
+    def _inverted(name: DataIdentifier) -> Parser[_Tag]:  #272 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #272 (line in Coconut source)
+            if _coconut.isinstance(name, _coconut.unhandled_data_type(NamedData, 1)[0] or NamedData) or _coconut.isinstance(name, _coconut.unhandled_data_type(Implicit, 0)[0] or Implicit):  #272 (line in Coconut source)
+                pass  #272 (line in Coconut source)
+            else:  #272 (line in Coconut source)
+                _coconut.match_must_be_total(name)  #272 (line in Coconut source)
+        _coconut_case_fields_6 = _coconut_match_fields(None, NamedData, 'NamedData', 1)  # type: _coconut_matched_fields  #274 (line in Coconut source)
+        _coconut_case_fields_7 = _coconut_match_fields(None, Implicit, 'Implicit', 0)  # type: _coconut_matched_fields  #275 (line in Coconut source)
+        if _coconut.isinstance(name, NamedData):  #274 (line in Coconut source)
+            _coconut_case_name_2 = name  #274 (line in Coconut source)
+            return pure(_Begin(True, _coconut_case_name_2))  #274 (line in Coconut source)
+        _coconut_case_instance_2 = _coconut.instance_of(Implicit, _coconut.typing.cast(Implicit, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #275 (line in Coconut source)
+        if _coconut.is_instance(name, _coconut_case_instance_2):  #275 (line in Coconut source)
+            return parserFail("Inverted Sections can not be implicit.")  #275 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #272 (line in Coconut source)
+else:  #272 (line in Coconut source)
+    @_coconut_tco  #272 (line in Coconut source)
+    @_coconut_match_params('0 name', {"name": 'DataIdentifier', "return": 'Parser[_Tag]'})  #273 (line in Coconut source)
+    def _inverted(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #272 (line in Coconut source)
+
+        _coconut_match_check_4 = False  # type: _coconut.bool  #272 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #272 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #272 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #272 (line in Coconut source)
+        if not _coconut_match_check_4:  #274 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #274 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("name" in _coconut_match_kwargs)):  #274 (line in Coconut source)
+                _coconut_match_temp_27 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("name")  #274 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_27, NamedData):  #274 (line in Coconut source)
+                    _coconut_match_set_name_name = _coconut_match_temp_27  #274 (line in Coconut source)
+                    _coconut_match_temp_28 = _coconut_match_fields(_coconut_match_temp_27, NamedData, 'NamedData', 1)  # type: _coconut_matched_fields  #274 (line in Coconut source)
+                    if _coconut_match_temp_28 is not None:  #274 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #274 (line in Coconut source)
+                            _coconut_match_check_4 = True  #274 (line in Coconut source)
+            if _coconut_match_check_4:  #274 (line in Coconut source)
+                name = _coconut_match_set_name_name  #274 (line in Coconut source)
+
+                return _coconut_tail_call_of(pure)(_Begin(True, name))  #274 (line in Coconut source)
+
+        if not _coconut_match_check_4:  #275 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #275 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #275 (line in Coconut source)
+                _coconut_match_temp_29 = _coconut_match_args[0]  #275 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_29, Implicit):  #275 (line in Coconut source)
+                    _coconut_match_temp_30 = _coconut_match_fields(_coconut_match_temp_29, Implicit, 'Implicit', 0)  # type: _coconut_matched_fields  #275 (line in Coconut source)
+                    if _coconut_match_temp_30 is not None:  #275 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #275 (line in Coconut source)
+                            _coconut_match_check_4 = True  #275 (line in Coconut source)
+            if _coconut_match_check_4:  #275 (line in Coconut source)
+
+                return _coconut_tail_call_of(parserFail)("Inverted Sections can not be implicit.")  #275 (line in Coconut source)
+
+
+
+        if _coconut_match_check_4 is False:  #272 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _inverted:', _coconut_match_args, _coconut_match_kwargs)  #272 (line in Coconut source)
+
+
+
+
+_delimiter_char: Parser[str] = satisfy(  #278 (line in Coconut source)
+    lambda c: not (isSpace(c) or isAlphaNum(c) or c == nestingSeparator))  #279 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #278 (line in Coconut source)
 
 
 @do  #283 (line in Coconut source)
-async def _keys(key_char: Parser[str], finish: Parser[str]) -> Parser[T.List[str]]:  #284 (line in Coconut source)
-    stop = (_coconut_op_U3c_U7c_U3e)(try_(void(finish)), void(char(nestingSeparator)))  #285 (line in Coconut source)
-    key = await manyTill(key_char, lookAhead(stop))  #286 (line in Coconut source)
-    others = await ((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3e_U3e_U3e)(char(nestingSeparator), _keys(key_char, finish))), ((_coconut_op_U3e_U3e_U3e)(finish, pure([])))))  #287 (line in Coconut source)
-    return pure(["".join(key), *others])  #288 (line in Coconut source)
+async def _change_delimiters(end: str) -> Parser[_Tag]:  #284 (line in Coconut source)
+    await spaces  #285 (line in Coconut source)
+    start = await manyTill(_delimiter_char, space)  #286 (line in Coconut source)
+    await spaces  #287 (line in Coconut source)
+    new_end = await manyTill(  #288 (line in Coconut source)
+        _delimiter_char, try_((_coconut_op_U3e_U3e_U3e)(spaces, string(delimiterChange + end))))  #289 (line in Coconut source)
+    if not (start and new_end):  #291 (line in Coconut source)
+        return parserFail("Tags must contain more than 0 characters")  #292 (line in Coconut source)
+    await _set(delimiters=("".join(start), "".join(new_end)))  #293 (line in Coconut source)
+    return pure(_Handled())  #294 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_keys)  #283 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_change_delimiters)  #283 (line in Coconut source)
 
 
-__all__ = [  #291 (line in Coconut source)
-    "sectionBegin",  #292 (line in Coconut source)
-    "sectionEnd",  #293 (line in Coconut source)
-    "invertedSectionBegin",  #294 (line in Coconut source)
-    "unescape2",  #295 (line in Coconut source)
-    "unescape1",  #296 (line in Coconut source)
-    "delimiterChange",  #297 (line in Coconut source)
-    "nestingSeparator",  #298 (line in Coconut source)
-    "MustacheConf",  #299 (line in Coconut source)
-    "defaultConf",  #300 (line in Coconut source)
-    "MustacheState",  #301 (line in Coconut source)
-    "parse",  #302 (line in Coconut source)
-    "parseWithConf",  #303 (line in Coconut source)
-    "Parser"]  #304 (line in Coconut source)
+@do  #297 (line in Coconut source)
+async def _identifier(before_end: str="") -> Parser[DataIdentifier]:  #298 (line in Coconut source)
+    """What a tag is about, up to its end."""  #299 (line in Coconut source)
+    state: MustacheState = await getState  #300 (line in Coconut source)
+    start, end = state.delimiters  #301 (line in Coconut source)
+    finish = (_coconut_op_U3e_U3e_U3e)(spaces, string(before_end + end))  #302 (line in Coconut source)
+    await spaces  #303 (line in Coconut source)
+    return (_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3e_U3e_U3e)(try_((_coconut_op_U3e_U3e_U3e)(char(nestingSeparator), finish)), pure(Implicit()))), ((_coconut_op_U3c_U24_U3e)(  #304 (line in Coconut source)
+        NamedData, _keys(noneOf(nestingSeparator + start + end), finish))))  #305 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_identifier)  #297 (line in Coconut source)
+
+
+@do  #309 (line in Coconut source)
+async def _keys(key_char: Parser[str], finish: Parser[str]) -> Parser[T.List[str]]:  #310 (line in Coconut source)
+    stop = (_coconut_op_U3c_U7c_U3e)(try_(void(finish)), void(char(nestingSeparator)))  #311 (line in Coconut source)
+    key = await manyTill(key_char, lookAhead(stop))  #312 (line in Coconut source)
+    others = await (  #313 (line in Coconut source)
+        (_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3e_U3e_U3e)(char(nestingSeparator), _keys(key_char, finish))), ((_coconut_op_U3e_U3e_U3e)(finish, pure([])))))  #314 (line in Coconut source)
+    return pure(["".join(key), *others])  #316 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_keys)  #309 (line in Coconut source)
+
+
+__all__ = [  #319 (line in Coconut source)
+    "sectionBegin",  #320 (line in Coconut source)
+    "sectionEnd",  #321 (line in Coconut source)
+    "invertedSectionBegin",  #322 (line in Coconut source)
+    "unescape2",  #323 (line in Coconut source)
+    "unescape1",  #324 (line in Coconut source)
+    "delimiterChange",  #325 (line in Coconut source)
+    "nestingSeparator",  #326 (line in Coconut source)
+    "MustacheConf",  #327 (line in Coconut source)
+    "defaultConf",  #328 (line in Coconut source)
+    "MustacheState",  #329 (line in Coconut source)
+    "parse",  #330 (line in Coconut source)
+    "parseWithConf",  #331 (line in Coconut source)
+    "Parser"]  #332 (line in Coconut source)

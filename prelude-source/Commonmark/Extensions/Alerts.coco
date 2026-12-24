@@ -20,10 +20,23 @@ from prelude.Commonmark.Blocks import (
     _quote_marker,
     _render_all,
 )
-from prelude.Commonmark.Html import Html, addAttribute, htmlBlock, htmlRaw, htmlText, renderHtml
+from prelude.Commonmark.Html import (
+    Html,
+    addAttribute,
+    htmlBlock,
+    htmlRaw,
+    htmlText,
+    renderHtml,
+)
 from prelude.Commonmark.Syntax import SyntaxSpec
 from prelude.Commonmark.Tokens import Symbol
-from prelude.Commonmark.TokParsers import atLineEnd, gobbleSpaces, satisfyWord, skipSpaces, symbol
+from prelude.Commonmark.TokParsers import (
+    atLineEnd,
+    gobbleSpaces,
+    satisfyWord,
+    skipSpaces,
+    symbol,
+)
 from prelude.Commonmark.Types import addAttributes
 from prelude.Text.Parsec import lazy, option, try_
 
@@ -97,8 +110,19 @@ case def _svg_path:
 
 def _svg(kind: AlertType) -> Html =
     addAttributes(
-        [("viewBox", "0 0 16 16"), ("width", "16"), ("height", "16"), ("aria-hidden", "true")],
-        htmlBlock("svg", mappend(htmlRaw("\n"), addAttribute(("d", _svg_path(kind)), htmlBlock("path", htmlRaw(""))))),
+        [
+            ("viewBox", "0 0 16 16"),
+            ("width", "16"),
+            ("height", "16"),
+            ("aria-hidden", "true"),
+        ],
+        htmlBlock(
+            "svg",
+            mappend(
+                htmlRaw("\n"),
+                addAttribute(("d", _svg_path(kind)), htmlBlock("path", htmlRaw(""))),
+            ),
+        ),
     )
 
 
@@ -133,7 +157,9 @@ class _HtmlAlerts:
 
 _kinds: T.Dict[str, AlertType] = {
     alertName(kind).upper(): kind
-    for kind in [NoteAlert(), TipAlert(), ImportantAlert(), WarningAlert(), CautionAlert()]
+    for kind in [
+        NoteAlert(), TipAlert(), ImportantAlert(), WarningAlert(), CautionAlert()
+    ]
 }
 
 _marker = _quote_marker(option(0, gobbleSpaces(1)))
@@ -149,7 +175,9 @@ async def _start() -> BlockParser[BlockStartResult]:
     await symbol("]")
     await skipSpaces
     await atLineEnd
-    await addNodeToStack(_new_node(alertBlockSpec, pos, blockData=_kinds[kind.tokContents.upper()]))
+    await addNodeToStack(
+        _new_node(alertBlockSpec, pos, blockData=_kinds[kind.tokContents.upper()])
+    )
     return pure(BlockStartMatch())
 
 

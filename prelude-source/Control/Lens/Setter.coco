@@ -6,7 +6,13 @@ import typing as T
 
 from prelude.base.classes import \fmap, mempty
 from prelude.base.types import Just
-from prelude.Control.Lens.Internal import Indexed, applied, plain, withIndices, run_identity
+from prelude.Control.Lens.Internal import (
+    Indexed,
+    applied,
+    plain,
+    withIndices,
+    run_identity,
+)
 from prelude.Control.Lens.Type import Setter, IndexedSetter
 from prelude.Control.Monad.Reader.Class import \local
 from prelude.Control.Monad.State.Class import modify

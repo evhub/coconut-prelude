@@ -44,9 +44,14 @@ data Measure[A](action: T.Any) from Monadic[A], Generalizable:
     @staticmethod
     def __pure__[B](x: B) -> Measure[B] = Measure(Pure(x))
 
-    def __fmap__[B](self, func: A -> B) -> Measure[B] = Measure(Bind(self, x => Measure(Pure(func(x)))))
+    def __fmap__[B](self, func: A -> B) -> Measure[B] = Measure(
+        Bind(self, x => Measure(Pure(func(x))))
+    )
 
-    def __bind__[B](self, func: A -> Measure[B]) -> Measure[B] = Measure(Bind(self, func))
+    def __bind__[B](
+        self,
+        func: A -> Measure[B],
+    ) -> Measure[B] = Measure(Bind(self, func))
 
     @staticmethod
     def __liftIO__[B](io: Monadic[B]) -> Measure[B] = Measure(Lift(io))
@@ -69,7 +74,9 @@ type Distribution[A] = Measure[A]
 _done: Measure[Unit] = Measure(Pure(()))
 
 
-def asMeasure(m: T.Any) -> Measure[T.Any] = m if m `isinstance` Measure else m `asActionOf` _done
+def asMeasure(m: T.Any) -> Measure[T.Any] = (
+    m if m `isinstance` Measure else m `asActionOf` _done
+)
 
 
 type Conts = T.Tuple[T.Any, ...] | None
@@ -84,7 +91,9 @@ union Step:
 data _Rest(conts: Conts):
     """What's left of a model, as what's to be done after its next instruction."""
 
-    def __call__(self, x: T.Any) -> Measure[T.Any] = Measure(Bind(Measure(Pure(x)), self))
+    def __call__(self, x: T.Any) -> Measure[T.Any] = Measure(
+        Bind(Measure(Pure(x)), self)
+    )
 
 
 def start(m: T.Any) -> Step = _advance(asMeasure(m).action, None)
@@ -106,7 +115,11 @@ def _advance(action: T.Any, conts: Conts) -> Step:
             # (one after another, they'd be a stack of continuations that only call the next)
             inner = func.conts
             return _advance(action, (
-                others if inner is None else inner if others is None else (inner[0], (_Rest(inner[1]), others))
+                others
+                if inner is None
+                else inner
+                if others is None
+                else (inner[0], (_Rest(inner[1]), others))
             ))
         case _:
             return At(action, conts)
@@ -121,7 +134,11 @@ def remaining(step: Step) -> Measure[T.Any]:
             return Measure(Bind(Measure(instruction), _Rest(conts)))
 
 
-def again(instruction: T.Any, conts: Conts, func: Step -> Measure[T.Any]) -> Measure[T.Any] =
+def again(
+    instruction: T.Any,
+    conts: Conts,
+    func: Step -> Measure[T.Any],
+) -> Measure[T.Any] =
     """Leaves an instruction to whatever runs the result, and goes on with func."""
     Measure(Bind(Measure(instruction), x => func(resume(x, conts))))
 
@@ -147,7 +164,11 @@ _negligible = 1e-15
 
 def _discrete_quantile(dist: T.Any, u: float, n: int, before: float) -> int:
     upto = before + probability(dist, n)
-    return n if u < upto or upto > 1 - _negligible else _discrete_quantile(dist, u, n + 1, upto)
+    return (
+        n
+        if u < upto or upto > 1 - _negligible
+        else _discrete_quantile(dist, u, n + 1, upto)
+    )
 
 
 def outcomes(dist: T.Any) -> (int; float)$[]:

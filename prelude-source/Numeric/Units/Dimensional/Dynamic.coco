@@ -46,9 +46,13 @@ class DynQuantity[A](FloatingNumber):
     def __dynamicDimension__(self) -> DynamicDimension =
         NoDimension() if self.quantity is None else dynamicDimension(self.quantity)
 
-    def __repr__(self) -> str = "invalidQuantity" if self.quantity is None else repr(self.quantity)
+    def __repr__(self) -> str = (
+        "invalidQuantity" if self.quantity is None else repr(self.quantity)
+    )
 
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` DynQuantity and self.quantity == other.quantity
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` DynQuantity and self.quantity == other.quantity
+    )
 
     def __hash__(self) -> int = hash(self.quantity)
 
@@ -134,7 +138,10 @@ def demoteQuantity[A](x: Quantity[T.Any, A]) -> DynQuantity[A] =
     DynQuantity(x)
 
 
-def promoteQuantity[Q](tp: TypeForm[Q], x: Quantity[T.Any, T.Any] | DynQuantity[T.Any]) -> Maybe[Q]:
+def promoteQuantity[Q](
+    tp: TypeForm[Q],
+    x: Quantity[T.Any, T.Any] | DynQuantity[T.Any],
+) -> Maybe[Q]:
     """
     promoteQuantity :: (Promotable q, KnownDimension d) => q a -> Maybe (Quantity d a)
     -- as a quantity of this type, if that's its dimension
@@ -175,7 +182,11 @@ def howMany[A](x: Quantity[T.Any, A] | DynQuantity[A], unit: AnyUnit) -> Maybe[A
     -- how many of the unit it is, if they have the same dimension
     """
     quantity = x.quantity if x `isinstance` DynQuantity else x
-    return Just(numberOf(quantity, unit)) if quantity is not None and quantity `isCompatibleWith` unit.dim else nothing
+    return (
+        Just(numberOf(quantity, unit))
+        if quantity is not None and quantity `isCompatibleWith` unit.dim
+        else nothing
+    )
 
 
 __all__ = [

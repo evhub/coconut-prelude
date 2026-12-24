@@ -28,7 +28,9 @@ data Version(versionBranch: T.List[int], versionTags: T.List[str]):
             sorted(other.versionTags),
         )
 
-    def __hash__(self) -> int = hash((tuple(self.versionBranch), tuple(sorted(self.versionTags))))
+    def __hash__(self) -> int = hash(
+        (tuple(self.versionBranch), tuple(sorted(self.versionTags)))
+    )
 
     def __lt__(self, other: Version) -> bool = self.versionBranch < other.versionBranch  # type: ignore
     def __le__(self, other: Version) -> bool = self.versionBranch <= other.versionBranch  # type: ignore

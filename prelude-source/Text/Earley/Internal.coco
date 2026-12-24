@@ -14,7 +14,17 @@ import itertools as _itertools
 import typing as T
 
 from prelude.base.types import NonTermination
-from prelude.Text.Earley.Grammar import Alts, Named, NonTerminal, Prod, Terminal, _Ap, _Map, _Pure, asProd
+from prelude.Text.Earley.Grammar import (
+    Alts,
+    Named,
+    NonTerminal,
+    Prod,
+    Terminal,
+    _Ap,
+    _Map,
+    _Pure,
+    asProd,
+)
 
 
 # Grammars, as tables:
@@ -72,13 +82,18 @@ def _flat(p: Prod) -> (T.List[Prod]; T.Tuple[_Op, ...]):
         return ((prod, op), reduce((after, x) => (x, after), reversed(more), rest))
 
     parts = list(unfold(step, (p, None)))
-    return ([prod for prod, _ in parts if prod is not None], tuple(op for _, op in parts if op is not None))
+    return (
+        [prod for prod, _ in parts if prod is not None],
+        tuple(op for _, op in parts if op is not None),
+    )
 
 
 case def _lines_of:
     """The lines of a rule."""
     type(p: Prod) -> Prod$[]
-    case(NonTerminal(production)) = _lines_of(production()) if production() `isinstance` Alts else [production()]
+    case(NonTerminal(production)) = (
+        _lines_of(production()) if production() `isinstance` Alts else [production()]
+    )
     case(Alts(options)) = options
     case(p) = [p]
 
@@ -102,7 +117,10 @@ def tableOf(p: T.Any) -> Table:
         case(prod) = _Use(number(prod))
 
     # (this goes on to the rules that it adds)
-    lines = [[_Line(tuple(map(step_of, steps)), ops) for steps, ops in options] for _, options in rules]
+    lines = [
+        [_Line(tuple(map(step_of, steps)), ops) for steps, ops in options]
+        for _, options in rules
+    ]
     nullable = _nullable(lines)
     nulls = _nulls$(lines, nullable, {}, frozenset())
     return [_Rule(options, nulls(i)[0]) for i, options in enumerate(lines)]
@@ -114,7 +132,9 @@ def _nullable(lines: T.List[T.List[_Line]]) -> frozenset[int]:
     def more(known: frozenset[int]) -> frozenset[int] =
         frozenset(
             i for i, options in enumerate(lines)
-            if i in known or any(all(_is_null(known, step) for step in line.steps) for line in options)
+            if i in known or any(
+                all(_is_null(known, step) for step in line.steps) for line in options
+            )
         )
 
     return _settled(more, frozenset())
@@ -154,7 +174,9 @@ def _nulls(
         for line in lines[number] if all(_is_null(nullable, step) for step in line.steps)
     ]
     found = [
-        madeOf(line, xs) for line, parts in options for xs in _itertools.product(*(values for values, _ in parts))
+        madeOf(line, xs)
+        for line, parts in options
+        for xs in _itertools.product(*(values for values, _ in parts))
     ]
     every = all(whole for _, parts in options for _, whole in parts)
     return (known.setdefault(number, found) if every else found, every)
@@ -182,20 +204,29 @@ type _Got = T.Any  # a linked list of the results of a line's steps so far, the 
 union Results:
     """Results that are only worked out when they're needed, and then kept in found."""
     data _Parts(parts: T.List[(_Line; _Got)], found: T.List[T.List[T.Any]], begun: T.List[bool])
-    data _Around(inner: Results, around: T.Any, found: T.List[T.List[T.Any]], begun: T.List[bool])
+    data _Around(
+        inner: Results,
+        around: T.Any,
+        found: T.List[T.List[T.Any]],
+        begun: T.List[bool],
+    )
 
 
 def _items(links: T.Any) -> T.Any$[] = unfold(ident, links)
 
 
-def _delayed(got: _Got) -> T.List[Results] = [x for x in _items(got) if x `isinstance` Results]
+def _delayed(got: _Got) -> T.List[Results] = [
+    x for x in _items(got) if x `isinstance` Results
+]
 
 
 case def _needs:
     """What results are made of."""
     type(results: Results) -> T.List[Results]
     case(_Parts(parts, _, _)) = [x for _, got in parts for x in _delayed(got)]
-    case(_Around(inner, around, _, _)) = [inner, *(x for _, got in _items(around) for x in _delayed(got))]
+    case(_Around(inner, around, _, _)) = [
+        inner, *(x for _, got in _items(around) for x in _delayed(got))
+    ]
 
 
 type Build = (_Line, T.Any$[]) -> T.Any
@@ -210,7 +241,9 @@ def _line_results(build: Build, line: _Line, got: _Got) -> T.List[T.Any] =
 case def _results:
     """The results, when what they need is there."""
     type(build: Build, results: Results) -> T.List[T.Any]
-    case(build, _Parts(parts, _, _)) = [x for line, got in reversed(parts) for x in _line_results(build, line, got)]
+    case(build, _Parts(parts, _, _)) = [
+        x for line, got in reversed(parts) for x in _line_results(build, line, got)
+    ]
     case(build, _Around(inner, around, _, _)) = reduce(
         (def (xs, (line, got)) => _line_results(build, line, (xs, got))), _items(around), inner.found[0]
     )
@@ -285,7 +318,12 @@ def startOf(table: Table) -> T.List[State] =
     [State(line, 0, None, [_Done()], False) for line in table[0].options]
 
 
-def position(table: Table, look: T.Any -> T.List[T.Any], plain: T.Any -> T.Any, states: T.List[State]) -> Here:
+def position(
+    table: Table,
+    look: T.Any -> T.List[T.Any],
+    plain: T.Any -> T.Any,
+    states: T.List[State],
+) -> Here:
     """Work through a position. plain makes a result that's without input."""
     here = Here(look, list(states), [], [], [], {}, {})
     while here.todo:
@@ -315,9 +353,13 @@ def _advance(table: Table, plain: T.Any -> T.Any, here: Here, st: State) -> None
                 here.waiting[number].append(cont)
             else:
                 begun: _Conts = here.waiting.setdefault(number, [cont])
-                here.todo.extend(State(option, 0, None, begun, True) for option in reversed(options))
+                here.todo.extend(
+                    State(option, 0, None, begun, True) for option in reversed(options)
+                )
             if nulls:
-                here.todo.append(State(line, at + 1, (list(map(plain, nulls)), got), conts, is_new))
+                here.todo.append(
+                    State(line, at + 1, (list(map(plain, nulls)), got), conts, is_new)
+                )
 
 
 def _end(here: Here, line: _Line, got: _Got, conts: _Conts) -> None:
@@ -326,7 +368,9 @@ def _end(here: Here, line: _Line, got: _Got, conts: _Conts) -> None:
         here.followed[id(conts)][1].parts.append((line, got))
         return
     # (conts is kept too, so that nothing else can have its id)
-    _, results = here.followed.setdefault(id(conts), (conts, _Parts([(line, got)], [], [])))
+    _, results = here.followed.setdefault(
+        id(conts), (conts, _Parts([(line, got)], [], []))
+    )
     _shorten(conts, None)
     consume(map(_go_on$(here, results), conts))
 
@@ -357,7 +401,9 @@ def _shorten(conts: _Conts, chain: T.Any) -> None:
 def _replaced(outer: _Conts, conts: _Conts) -> _Conts:
     """Have what waits for the only one of conts, which is outer, wait for conts' results instead."""
     only = T.cast(_Cont, conts.pop())
-    conts.extend(cont._replace(around=((only.line, only.got), cont.around)) for cont in outer)
+    conts.extend(
+        cont._replace(around=((only.line, only.got), cont.around)) for cont in outer
+    )
     return conts
 
 

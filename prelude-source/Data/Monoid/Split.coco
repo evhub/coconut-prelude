@@ -27,7 +27,9 @@ union Split[A]:
             case(M(x), M(y)) = M(mappend(x, y))
             case(M(x), Splits(before, after)) = Splits(mappend(x, before), after)
             case(Splits(before, after), M(y)) = Splits(before, mappend(after, y))
-            case(Splits(x, y), Splits(before, after)) = Splits(mappend(mappend(x, y), before), after)
+            case(Splits(x, y), Splits(before, after)) = Splits(
+                mappend(mappend(x, y), before), after
+            )
 
         @staticmethod
         def __mempty__() -> Split = M(mempty)

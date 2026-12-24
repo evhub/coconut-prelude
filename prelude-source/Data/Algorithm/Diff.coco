@@ -24,7 +24,9 @@ union PolyDiff[A, B]:
     data Second(second: B)
     data Both(first: A, second: B)
     with:
-        def __fmap__(self, func: T.Any) -> PolyDiff[T.Any, T.Any] = self.__bimap__(ident, func)
+        def __fmap__(self, func: T.Any) -> PolyDiff[T.Any, T.Any] = self.__bimap__(
+            ident, func
+        )
 
         case def __bimap__:
             type(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> PolyDiff[T.Any, T.Any]
@@ -80,7 +82,9 @@ def getDiffBy[A, B](eq: (A, B) -> bool, xs: A$[], ys: B$[]) -> T.List[PolyDiff[A
     def same(i: int, j: int) -> bool = i < n and j < m and eq(firsts[i], seconds[j])
 
     fronts = iterate(_next_front$(same), [_snake(same, _Path(0, 0))])
-    shortest = next(path for front in fronts for path in front if path.i == n and path.j == m)
+    shortest = next(
+        path for front in fronts for path in front if path.i == n and path.j == m
+    )
 
     def along(i: int, j: int, edits: T.Iterator[bool], done: T.Any) -> T.Any:
         if same(i, j):
@@ -111,7 +115,11 @@ case def _grouped:
     case(run) = Both([d.first for d in run], [d.second for d in run])
 
 
-def getGroupedDiffBy[A, B](eq: (A, B) -> bool, xs: A$[], ys: B$[]) -> T.List[PolyDiff[T.List[A], T.List[B]]] =
+def getGroupedDiffBy[A, B](
+    eq: (A, B) -> bool,
+    xs: A$[],
+    ys: B$[],
+) -> T.List[PolyDiff[T.List[A], T.List[B]]] =
     """
     getGroupedDiffBy :: (a -> b -> Bool) -> [a] -> [b] -> [PolyDiff [a] [b]]
     """

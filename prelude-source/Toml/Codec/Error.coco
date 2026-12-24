@@ -39,13 +39,17 @@ def prettyTomlDecodeError(e: TomlDecodeError) -> str =
 
 case def _pretty:
     type(e: TomlDecodeError) -> str
-    case(BiMapError(k, e)) = f"BiMap error in key '{prettyKey(k)}' : {prettyBiMapError(e)}"
+    case(BiMapError(k, e)) = (
+        f"BiMap error in key '{prettyKey(k)}' : {prettyBiMapError(e)}"
+    )
     case(KeyNotFound(k)) = f"Key {prettyKey(k)} is not found"
     case(TableNotFound(k)) = f"Table [{prettyKey(k)}] is not found"
     case(TableArrayNotFound(k)) = f"Table array [[{prettyKey(k)}]] is not found"
     case(ParseError(TomlParseError(message))) =
         f"Parse error during conversion from TOML to custom user type:\n  {message}"
-    case(NotExactDecode(toml)) = f"The following fields are present in TOML but not used:\n{pretty(toml)}"
+    case(NotExactDecode(toml)) = (
+        f"The following fields are present in TOML but not used:\n{pretty(toml)}"
+    )
 
 
 class LoadTomlException(Exception):

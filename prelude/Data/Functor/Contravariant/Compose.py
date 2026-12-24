@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x33b86fb8
+# __coconut_hash__ = 0x7adb7fbd
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Functor/Contravariant/Compose.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -132,129 +132,134 @@ class Compose(_coconut.collections.namedtuple("Compose", ('getCompose',)), Wrapp
         __reduce__ = _coconut_data_reduce  #14 (line in Coconut source)
 
     def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Compose:  #21 (line in Coconut source)
-        return Compose(contramap(_coconut_partial(contramap, func), self.getCompose))  #21 (line in Coconut source)
+        return Compose(  #21 (line in Coconut source)
+            contramap(_coconut_partial(contramap, func), self.getCompose))  #22 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getCompose',))  #21 (line in Coconut source)
 
-class ComposeFC(_coconut.collections.namedtuple("ComposeFC", ('getComposeFC',)), Wrapper):  #24 (line in Coconut source)
+class ComposeFC(_coconut.collections.namedtuple("ComposeFC", ('getComposeFC',)), Wrapper):  #26 (line in Coconut source)
     """
     newtype ComposeFC f g a = ComposeFC {getComposeFC :: f (g a)}
     -- a Contravariant g in a Functor f
-    """  #28 (line in Coconut source)
+    """  #30 (line in Coconut source)
 
-    __slots__ = ()  #24 (line in Coconut source)
-    _coconut_is_data = True  #24 (line in Coconut source)
-    __match_args__ = ('getComposeFC',)  #24 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #24 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #24 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #24 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #24 (line in Coconut source)
-    def __eq__(self, other):  #24 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #24 (line in Coconut source)
-    def __hash__(self):  #24 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #24 (line in Coconut source)
-    if not TYPE_CHECKING:  #24 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #24 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #24 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #24 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #24 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #24 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getComposeFC,) = _coconut.data_field_getters(1)  #24 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
+    __slots__ = ()  #26 (line in Coconut source)
+    _coconut_is_data = True  #26 (line in Coconut source)
+    __match_args__ = ('getComposeFC',)  #26 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #26 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #26 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #26 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #26 (line in Coconut source)
+    def __eq__(self, other):  #26 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
+    def __hash__(self):  #26 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #26 (line in Coconut source)
+    if not TYPE_CHECKING:  #26 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #26 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getComposeFC,) = _coconut.data_field_getters(1)  #26 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
 
-    def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> ComposeFC:  #30 (line in Coconut source)
-        return ComposeFC(fmap(_coconut_partial(contramap, func), self.getComposeFC))  #30 (line in Coconut source)
-
-
-    def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> ComposeFC:  #32 (line in Coconut source)
-        return ComposeFC(fmap(_coconut_partial(fmap, func), self.getComposeFC))  #32 (line in Coconut source)
+    def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> ComposeFC:  #32 (line in Coconut source)
+        return ComposeFC(  #32 (line in Coconut source)
+            fmap(_coconut_partial(contramap, func), self.getComposeFC))  #33 (line in Coconut source)
 
 
-    @staticmethod  #34 (line in Coconut source)
-    def __conquer__() -> ComposeFC:  #35 (line in Coconut source)
-        return ComposeFC(pure(conquer))  #35 (line in Coconut source)
-
-
-    def __divide__(self, func: _coconut.typing.Callable[[T.Any], T.Any], other: ComposeFC) -> ComposeFC:  #37 (line in Coconut source)
-        return ComposeFC(liftA2(_coconut_partial(divide, func), self.getComposeFC, other.getComposeFC))  #38 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> ComposeFC:  #36 (line in Coconut source)
+        return ComposeFC(  #36 (line in Coconut source)
+            fmap(_coconut_partial(fmap, func), self.getComposeFC))  #37 (line in Coconut source)
 
 
     @staticmethod  #40 (line in Coconut source)
-    def __lose__(func: _coconut.typing.Callable[[T.Any], T.Any]) -> ComposeFC:  #41 (line in Coconut source)
-        return ComposeFC(pure(lose(func)))  #41 (line in Coconut source)
+    def __conquer__() -> ComposeFC:  #41 (line in Coconut source)
+        return ComposeFC(pure(conquer))  #41 (line in Coconut source)
 
 
-    def __choose__(self, func: _coconut.typing.Callable[[T.Any], T.Any], other: ComposeFC) -> ComposeFC:  #43 (line in Coconut source)
-        return ComposeFC(liftA2(_coconut_partial(choose, func), self.getComposeFC, other.getComposeFC))  #44 (line in Coconut source)
+    def __divide__(self, func: _coconut.typing.Callable[[T.Any], T.Any], other: ComposeFC) -> ComposeFC:  #43 (line in Coconut source)
+        return ComposeFC(liftA2(_coconut_partial(divide, func), self.getComposeFC, other.getComposeFC))  #44 (line in Coconut source)
+
+
+    @staticmethod  #46 (line in Coconut source)
+    def __lose__(func: _coconut.typing.Callable[[T.Any], T.Any]) -> ComposeFC:  #47 (line in Coconut source)
+        return ComposeFC(pure(lose(func)))  #47 (line in Coconut source)
+
+
+    def __choose__(self, func: _coconut.typing.Callable[[T.Any], T.Any], other: ComposeFC) -> ComposeFC:  #49 (line in Coconut source)
+        return ComposeFC(liftA2(_coconut_partial(choose, func), self.getComposeFC, other.getComposeFC))  #50 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getComposeFC',))  #44 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getComposeFC',))  #50 (line in Coconut source)
 
-class ComposeCF(_coconut.collections.namedtuple("ComposeCF", ('getComposeCF',)), Wrapper):  #47 (line in Coconut source)
+class ComposeCF(_coconut.collections.namedtuple("ComposeCF", ('getComposeCF',)), Wrapper):  #53 (line in Coconut source)
     """
     newtype ComposeCF f g a = ComposeCF {getComposeCF :: f (g a)}
     -- a Functor g in a Contravariant f
-    """  #51 (line in Coconut source)
+    """  #57 (line in Coconut source)
 
-    __slots__ = ()  #47 (line in Coconut source)
-    _coconut_is_data = True  #47 (line in Coconut source)
-    __match_args__ = ('getComposeCF',)  #47 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #47 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #47 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #47 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #47 (line in Coconut source)
-    def __eq__(self, other):  #47 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
-    def __hash__(self):  #47 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #47 (line in Coconut source)
-    if not TYPE_CHECKING:  #47 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #47 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #47 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #47 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #47 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #47 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getComposeCF,) = _coconut.data_field_getters(1)  #47 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
+    __slots__ = ()  #53 (line in Coconut source)
+    _coconut_is_data = True  #53 (line in Coconut source)
+    __match_args__ = ('getComposeCF',)  #53 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #53 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #53 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #53 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #53 (line in Coconut source)
+    def __eq__(self, other):  #53 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #53 (line in Coconut source)
+    def __hash__(self):  #53 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #53 (line in Coconut source)
+    if not TYPE_CHECKING:  #53 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #53 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #53 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #53 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #53 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #53 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getComposeCF,) = _coconut.data_field_getters(1)  #53 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #53 (line in Coconut source)
 
-    def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> ComposeCF:  #53 (line in Coconut source)
-        return ComposeCF(contramap(_coconut_partial(fmap, func), self.getComposeCF))  #54 (line in Coconut source)
-
-
-    def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> ComposeCF:  #56 (line in Coconut source)
-        return ComposeCF(fmap(_coconut_partial(fmap, func), self.getComposeCF))  #56 (line in Coconut source)
+    def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> ComposeCF:  #59 (line in Coconut source)
+        return ComposeCF(contramap(_coconut_partial(fmap, func), self.getComposeCF))  #60 (line in Coconut source)
 
 
-    @staticmethod  #58 (line in Coconut source)
-    def __conquer__() -> ComposeCF:  #59 (line in Coconut source)
-        return ComposeCF(conquer)  #59 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> ComposeCF:  #62 (line in Coconut source)
+        return ComposeCF(  #62 (line in Coconut source)
+            fmap(_coconut_partial(fmap, func), self.getComposeCF))  #63 (line in Coconut source)
 
 
-    def __divide__(self, func: _coconut.typing.Callable[[T.Any], T.Any], other: ComposeCF) -> ComposeCF:  #61 (line in Coconut source)
-        return ComposeCF(divide(_coconut_base_compose(_coconut_partial(fmap, func), (_unzipped, 0, False)), self.getComposeCF, other.getComposeCF))  #62 (line in Coconut source)
+    @staticmethod  #66 (line in Coconut source)
+    def __conquer__() -> ComposeCF:  #67 (line in Coconut source)
+        return ComposeCF(conquer)  #67 (line in Coconut source)
+
+
+    def __divide__(self, func: _coconut.typing.Callable[[T.Any], T.Any], other: ComposeCF) -> ComposeCF:  #69 (line in Coconut source)
+        return ComposeCF(  #70 (line in Coconut source)
+            divide(_coconut_base_compose(_coconut_partial(fmap, func), (_unzipped, 0, False)), self.getComposeCF, other.getComposeCF))  #71 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getComposeCF',))  #62 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getComposeCF',))  #70 (line in Coconut source)
 
-def _unzipped(pairs: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #65 (line in Coconut source)
-    return (fmap(_coconut.operator.itemgetter((0)), pairs), fmap(_coconut.operator.itemgetter((1)), pairs))  #65 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unzipped)  #65 (line in Coconut source)
+def _unzipped(pairs: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #75 (line in Coconut source)
+    return (fmap(_coconut.operator.itemgetter((0)), pairs), fmap(_coconut.operator.itemgetter((1)), pairs))  #75 (line in Coconut source)
 
 
-getCompose = ((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose"))  #68 (line in Coconut source)
-getComposeFC = ((lambda _coconut_obj: _coconut_obj.getComposeFC) if TYPE_CHECKING else _coconut.operator.attrgetter("getComposeFC"))  #69 (line in Coconut source)
-getComposeCF = ((lambda _coconut_obj: _coconut_obj.getComposeCF) if TYPE_CHECKING else _coconut.operator.attrgetter("getComposeCF"))  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unzipped)  #75 (line in Coconut source)
 
 
-__all__ = [  #73 (line in Coconut source)
-    "Compose",  #74 (line in Coconut source)
-    "getCompose",  #75 (line in Coconut source)
-    "ComposeFC",  #76 (line in Coconut source)
-    "getComposeFC",  #77 (line in Coconut source)
-    "ComposeCF",  #78 (line in Coconut source)
-    "getComposeCF"]  #79 (line in Coconut source)
+getCompose = ((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose"))  #78 (line in Coconut source)
+getComposeFC = ((lambda _coconut_obj: _coconut_obj.getComposeFC) if TYPE_CHECKING else _coconut.operator.attrgetter("getComposeFC"))  #79 (line in Coconut source)
+getComposeCF = ((lambda _coconut_obj: _coconut_obj.getComposeCF) if TYPE_CHECKING else _coconut.operator.attrgetter("getComposeCF"))  #80 (line in Coconut source)
+
+
+__all__ = [  #83 (line in Coconut source)
+    "Compose",  #84 (line in Coconut source)
+    "getCompose",  #85 (line in Coconut source)
+    "ComposeFC",  #86 (line in Coconut source)
+    "getComposeFC",  #87 (line in Coconut source)
+    "ComposeCF",  #88 (line in Coconut source)
+    "getComposeCF"]  #89 (line in Coconut source)

@@ -167,7 +167,9 @@ def takeWhileEnd(pred: T.Any -> bool, xs: T.Any) -> T.Any =
     spanEnd(pred, xs)[1]
 
 
-def _like(xs: T.Any, items: T.Any$[]) -> T.Any = rebuild(xs if xs `isinstance` _Sequence else [], items)
+def _like(xs: T.Any, items: T.Any$[]) -> T.Any = rebuild(
+    xs if xs `isinstance` _Sequence else [], items
+)
 
 
 def _find(needle: T.Any, xs: T.Any, starts: int$[]) -> Maybe[int]:
@@ -382,14 +384,22 @@ def zipFrom(start: T.Any, xs: T.Any$[]) -> T.List[(T.Any; T.Any)] =
     zipWithFrom((,), start, xs)
 
 
-def zipWithFrom(func: (T.Any, T.Any) -> T.Any, start: T.Any, xs: T.Any$[]) -> T.List[T.Any] =
+def zipWithFrom(
+    func: (T.Any, T.Any) -> T.Any,
+    start: T.Any,
+    xs: T.Any$[],
+) -> T.List[T.Any] =
     """
     zipWithFrom :: Enum a => (a -> b -> c) -> a -> [b] -> [c]
     """
     _map(func, enumFrom(start), xs) |> list
 
 
-def zipWithLongest(func: (Maybe, Maybe) -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> T.List[T.Any] =
+def zipWithLongest(
+    func: (Maybe, Maybe) -> T.Any,
+    xs: T.Any$[],
+    ys: T.Any$[],
+) -> T.List[T.Any] =
     """
     zipWithLongest :: (Maybe a -> Maybe b -> c) -> [a] -> [b] -> [c]
     """
@@ -426,7 +436,10 @@ def groupSort(pairs: (T.Any; T.Any)$[]) -> T.List[(T.Any; T.List[T.Any])] =
     groupSort :: Ord k => [(k, v)] -> [(k, [v])]
     -- the values with each key, sorted by key
     """
-    [(group_[0][0], [val for _, val in group_]) for group_ in groupOn((.[0]), sortOn((.[0]), pairs))]
+    [
+        (group_[0][0], [val for _, val in group_])
+        for group_ in groupOn((.[0]), sortOn((.[0]), pairs))
+    ]
 
 
 def groupSortOn(key: T.Any -> T.Any, xs: T.Any$[]) -> T.List[T.Any] =

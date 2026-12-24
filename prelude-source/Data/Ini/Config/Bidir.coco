@@ -22,9 +22,21 @@ from prelude.Control.Lens.Getter import view
 from prelude.Control.Lens.Lens import field as lens_field
 from prelude.Control.Lens.Setter import \set
 from prelude.Control.Lens.Type import Lens
-from prelude.Data.Ini.Config import flag as _parse_flag, listWithSeparator as _parse_list, readable as _parse_readable
+from prelude.Data.Ini.Config import (
+    flag as _parse_flag,
+    listWithSeparator as _parse_list,
+    readable as _parse_readable,
+)
 from prelude.Data.Ini.Config.Raw import (
-    BlankLine, CommentLine, IniSection, IniValue, NormalizedText, RawIni, normalize, parseRawIni, printRawIni
+    BlankLine,
+    CommentLine,
+    IniSection,
+    IniValue,
+    NormalizedText,
+    RawIni,
+    normalize,
+    parseRawIni,
+    printRawIni,
 )
 from prelude.Text.Show import show
 
@@ -87,7 +99,11 @@ def section(name: str, fields: Field$[]) -> Section =
 
 def allOptional(part: Section) -> Section =
     """allOptional :: (SectionSpec s () -> IniSpec s ()) -> SectionSpec s () -> IniSpec s ()"""
-    Section(part.name, [f._replace(description=optional(f.description)) for f in part.fields], True)
+    Section(
+        part.name,
+        [f._replace(description=optional(f.description)) for f in part.fields],
+        True,
+    )
 
 
 def comment[A](lines: str$[], description: FieldDescription[A]) -> FieldDescription[A] =
@@ -95,7 +111,10 @@ def comment[A](lines: str$[], description: FieldDescription[A]) -> FieldDescript
     description._replace(fdComment=tuple(lines))
 
 
-def placeholderValue[A](value: str, description: FieldDescription[A]) -> FieldDescription[A] =
+def placeholderValue[A](
+    value: str,
+    description: FieldDescription[A],
+) -> FieldDescription[A] =
     """placeholderValue :: Text -> FieldDescription t -> FieldDescription t -- to be written if it hasn't been read"""
     description._replace(fdDummy=Just(value))
 
@@ -129,14 +148,18 @@ number = readable
 
 def listWithSeparator[A](separator: str, item: FieldValue[A]) -> FieldValue[T.List[A]] =
     """listWithSeparator :: IsList l => Text -> FieldValue (Item l) -> FieldValue l"""
-    FieldValue(_parse_list$(separator, item.fvParse), xs => separator.join(map(item.fvEmit, xs)))
+    FieldValue(
+        _parse_list$(separator, item.fvParse), xs => separator.join(map(item.fvEmit, xs))
+    )
 
 
 def pairWithSeparator[A, B](left: FieldValue[A], separator: str, right: FieldValue[B]) -> FieldValue[(A; B)] =
     """pairWithSeparator :: FieldValue l -> Text -> FieldValue r -> FieldValue (l, r)"""
     FieldValue(
         whole => left.fvParse(whole.partition(separator)[0].strip()).__bind__(
-            x => right.fvParse(whole.partition(separator)[2].strip()).__fmap__(y => (x, y))
+            x => right.fvParse(whole.partition(separator)[2].strip()).__fmap__(
+                y => (x, y)
+            )
         ),
         pair => left.fvEmit(pair[0]) + separator + right.fvEmit(pair[1]),
     )
@@ -173,7 +196,11 @@ defaultUpdatePolicy = UpdatePolicy()
 
 
 data Ini[S](
-    spec: T.List[Section], current: S, default: S, last: Maybe[RawIni], policy: UpdatePolicy
+    spec: T.List[Section],
+    current: S,
+    default: S,
+    last: Maybe[RawIni],
+    policy: UpdatePolicy,
 ):
     """data Ini s -- a value, its description, and the file that it was read from"""
 
@@ -215,16 +242,26 @@ def _written(f: Field, value: T.Any) -> (NormalizedText; IniValue):
         case (_, Just(x)) = " " + x
         case _ = " "
     return description.fdName, IniValue(
-        0, description.fdName.actualText, shown, _comments(description.fdComment), f.isMaybe
+        0,
+        description.fdName.actualText,
+        shown,
+        _comments(description.fdComment),
+        f.isMaybe,
     )
 
 
 def _emitted(f: Field, value: T.Any) -> Maybe[str]:
     found = view(f.fieldLens, value)
-    return found.__fmap__(f.description.fdValue.fvEmit) if f.isMaybe else Just(f.description.fdValue.fvEmit(found))
+    return (
+        found.__fmap__(f.description.fdValue.fvEmit)
+        if f.isMaybe
+        else Just(f.description.fdValue.fvEmit(found))
+    )
 
 
-def _comments(lines: str[]) -> T.List[BlankLine] = [CommentLine("#", " " + line) for line in lines]
+def _comments(lines: str[]) -> T.List[BlankLine] = [
+    CommentLine("#", " " + line) for line in lines
+]
 
 
 def serializeIni(file: Ini[T.Any]) -> str =
@@ -235,7 +272,9 @@ def serializeIni(file: Ini[T.Any]) -> str =
 def parseIni[S](contents: str, file: Ini[S]) -> Either[str, Ini[S]] =
     """parseIni :: Text -> Ini s -> Either String (Ini s)"""
     parseRawIni(contents).__bind__(raw => reduce(
-        (so_far, part) => so_far.__bind__(_parse_section$(part, raw)), file.spec, Right(file.current)
+        (so_far, part) => so_far.__bind__(_parse_section$(part, raw)),
+        file.spec,
+        Right(file.current),
     ).__fmap__(value => file._replace(current=value, last=Just(raw))))
 
 
@@ -249,7 +288,11 @@ def _parse_section(part: Section, raw: RawIni, value: T.Any) -> Either[str, T.An
         )
 
 
-def _parse_field(f: Field, values: T.Dict[NormalizedText, IniValue], value: T.Any) -> Either[str, T.Any]:
+def _parse_field(
+    f: Field,
+    values: T.Dict[NormalizedText, IniValue],
+    value: T.Any,
+) -> Either[str, T.Any]:
     name, reader = f.description.fdName, f.description.fdValue
     if name in values:
         return reader.fvParse(values[name].vValue.strip()).__fmap__(
@@ -284,7 +327,8 @@ def updateIni[S](value: S, file: Ini[S]) -> Ini[S]:
         if new
     ]
     return file._replace(current=value, last=Just(RawIni([
-        (name, found._replace(isVals=_updated(parts[name], found, value, file.policy))) for name, found in raw
+        (name, found._replace(isVals=_updated(parts[name], found, value, file.policy)))
+        for name, found in raw
     ] + added)))
 
 
@@ -304,7 +348,9 @@ def _new_value(f: Field, emitted: str, policy: UpdatePolicy) -> (NormalizedText;
         case CommentPolicyAddFieldComment() = f.description.fdComment
         case CommentPolicyAddDefaultComment(default) = default
     name = f.description.fdName
-    return name, IniValue(0, name.actualText, " " + emitted, _comments(lines), False, "=")
+    return (
+        name, IniValue(0, name.actualText, " " + emitted, _comments(lines), False, "=")
+    )
 
 
 def _updated(
@@ -322,14 +368,17 @@ def _updated(
         parsed = f.description.fdValue.fvParse(old.vValue.strip())
         if (parsed.__fmap__(Just) if f.isMaybe else parsed) == Right(now):
             return [(name, old)]
-        return _emitted(f, value) |> maybe$([], x => [(name, old._replace(vValue=" " + x))])
+        return _emitted(f, value) |> maybe$(
+            [], x => [(name, old._replace(vValue=" " + x))]
+        )
 
     present = {name for name, _ in found.isVals}
     return [entry for name, old in found.isVals for entry in kept(name, old)] + [
         _new_value(f, x, policy)
         for name, f in fields.items()
         if name not in present and (
-            policy.updateAddOptionalFields or (f.isMaybe and not f.description.fdSkipIfMissing)
+            policy.updateAddOptionalFields
+            or (f.isMaybe and not f.description.fdSkipIfMissing)
         )
         for x in _emitted(f, value) |> maybe$([], x => [x])
     ]

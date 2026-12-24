@@ -32,7 +32,9 @@ data Task[A, B, C](unTask: (C -> SF[A, T.Any]) -> SF[A, T.Any]) from Monadic[C]:
     @staticmethod
     def __pure__[X](x: X) -> Task[T.Any, T.Any, X] = Task(k => k(x))
 
-    def __fmap__[X](self, func: C -> X) -> Task[A, B, X] = Task(k => self.unTask(x => k(func(x))))
+    def __fmap__[X](self, func: C -> X) -> Task[A, B, X] = Task(
+        k => self.unTask(x => k(func(x)))
+    )
 
     def __bind__[X](self, func: C -> Task[A, B, X]) -> Task[A, B, X] =
         Task(k => self.unTask(x => func(x).unTask(k)))
@@ -113,14 +115,22 @@ def timeOut[A, B, C](task: Task[A, B, C], wait: float) -> Task[A, B, Maybe[C]] =
     _until_either(task, after(wait, ()), Just, const(nothing))
 
 
-def abortWhen[A, B, C, D](task: Task[A, B, C], events: AnySF[A, MaybeEvent[D]]) -> Task[A, B, Either[C, D]] =
+def abortWhen[A, B, C, D](
+    task: Task[A, B, C],
+    events: AnySF[A, MaybeEvent[D]],
+) -> Task[A, B, Either[C, D]] =
     """
     abortWhen :: Task a b c -> SF a (Event d) -> Task a b (Either c d)
     """
     _until_either(task, events, Left, Right)
 
 
-def _until_either(task: T.Any, events: T.Any, ended: T.Any, stopped: T.Any) -> Task[T.Any, T.Any, T.Any] =
+def _until_either(
+    task: T.Any,
+    events: T.Any,
+    ended: T.Any,
+    stopped: T.Any,
+) -> Task[T.Any, T.Any, T.Any] =
     mkTask(fanout(taskToSF(task), events) `andThen` (
         def (((y, end), event_)) => (y, end.__fmap__(ended) `lMerge` event_.__fmap__(stopped))
     ))

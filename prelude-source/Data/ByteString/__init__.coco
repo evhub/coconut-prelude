@@ -314,7 +314,9 @@ def mapAccumL[A](func: (A, int) -> (A; int), acc: A, bs: bytes) -> (A; bytes) =
     mapAccumL :: (acc -> Word8 -> (acc, Word8)) -> acc -> ByteString -> (acc, ByteString)
     """
     (steps[-1][0], bytes(w for _, w in steps[1:])) where:
-        steps: T.List[T.Any] = list(_accumulate(bs, (state, w) => func(state[0], w), initial=(acc, 0)))
+        steps: T.List[T.Any] = list(
+            _accumulate(bs, (state, w) => func(state[0], w), initial=(acc, 0))
+        )
 
 
 def mapAccumR[A](func: (A, int) -> (A; int), acc: A, bs: bytes) -> (A; bytes) =
@@ -350,7 +352,10 @@ def unfoldrN[B](n: int, func: B -> Maybe[(int; B)], seed: B) -> (bytes; Maybe[B]
         Just(seed) if n <= 0 else Just(steps[-1].x[1]) if len(steps) == n else nothing,
     ) where:
         steps: T.List[T.Any] = (
-            iterate(step => func(step.x[1]) if step `isinstance` Just else step, Just((0, seed)))$[1 : max(n, 0) + 1]
+            iterate(
+                step => func(step.x[1]) if step `isinstance` Just else step,
+                Just((0, seed)),
+            )$[1 : max(n, 0) + 1]
             |> takewhile$(=> _ `isinstance` Just)
             |> list
         )
@@ -620,7 +625,11 @@ def index(bs: bytes, n: int) -> int =
     """
     index :: ByteString -> Int -> Word8
     """
-    bs[n] if 0 <= n < len(bs) else error(f"Data.ByteString.index: index {n} out of range")
+    (
+        bs[n]
+        if 0 <= n < len(bs)
+        else error(f"Data.ByteString.index: index {n} out of range")
+    )
 
 
 def indexMaybe(bs: bytes, n: int) -> Maybe[int] =
@@ -825,7 +834,11 @@ def putStr(bs: bytes) -> IO[Unit] =
     """
     putStr :: ByteString -> IO ()
     """
-    IO(() => ident((), side_effect=_ => _sys.stdout.flush() ?? _sys.stdout.buffer.write(bs)))
+    IO(
+        () => ident(
+            (), side_effect=_ => _sys.stdout.flush() ?? _sys.stdout.buffer.write(bs)
+        )
+    )
 
 
 #: getLine :: IO ByteString

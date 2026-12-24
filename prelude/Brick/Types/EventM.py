@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6bc33392
+# __coconut_hash__ = 0x58a5f380
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Brick/Types/EventM.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -195,109 +195,111 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(asksEvent)  #49 (line in Coconu
 
 
 @do  #54 (line in Coconut source)
-async def modifyEventState(func: _coconut.typing.Callable[[EventState[T.Any]], EventState[T.Any]]) -> EventM[T.Any, T.Any, Unit]:  #55 (line in Coconut source)
-    """EventM (lift (lift (modify func)))"""  #56 (line in Coconut source)
-    environment: EventRO[T.Any] = await ask  #57 (line in Coconut source)
-    return liftIO(modifyIORef(environment.eventState, func))  #58 (line in Coconut source)
+async def modifyEventState(  #55 (line in Coconut source)
+    func: _coconut.typing.Callable[[EventState[T.Any]], EventState[T.Any]]  #56 (line in Coconut source)
+    ) -> EventM[T.Any, T.Any, Unit]:  #57 (line in Coconut source)
+    """EventM (lift (lift (modify func)))"""  #58 (line in Coconut source)
+    environment: EventRO[T.Any] = await ask  #59 (line in Coconut source)
+    return liftIO(modifyIORef(environment.eventState, func))  #60 (line in Coconut source)
 
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyEventState)  #54 (line in Coconut source)
 
 
-@do  #61 (line in Coconut source)
-async def _get_vty_context() -> EventM[T.Any, T.Any, VtyContext]:  #62 (line in Coconut source)
-    environment: EventRO[T.Any] = await ask  #63 (line in Coconut source)
-    return liftIO(readIORef(environment.eventState).__fmap__(((lambda _coconut_obj: _coconut_obj.vtyContext) if TYPE_CHECKING else _coconut.operator.attrgetter("vtyContext"))))  #64 (line in Coconut source)
+@do  #63 (line in Coconut source)
+async def _get_vty_context() -> EventM[T.Any, T.Any, VtyContext]:  #64 (line in Coconut source)
+    environment: EventRO[T.Any] = await ask  #65 (line in Coconut source)
+    return liftIO(readIORef(environment.eventState).__fmap__(((lambda _coconut_obj: _coconut_obj.vtyContext) if TYPE_CHECKING else _coconut.operator.attrgetter("vtyContext"))))  #66 (line in Coconut source)
 
 
 #: getVtyContext :: EventM n s VtyContext
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_vty_context)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_vty_context)  #63 (line in Coconut source)
 
 
-getVtyContext: EventM[T.Any, T.Any, VtyContext] = _get_vty_context()  #68 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #68 (line in Coconut source)
+getVtyContext: EventM[T.Any, T.Any, VtyContext] = _get_vty_context()  #70 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #70 (line in Coconut source)
 
 
-_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #71 (line in Coconut source)
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #71 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #71 (line in Coconut source)
+_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #73 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #73 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #73 (line in Coconut source)
 
-@_coconut_tco  #71 (line in Coconut source)
-def nestEventM(state: _coconut_typevar_A_5, m: EventM[_coconut_typevar_N_2, _coconut_typevar_A_5, _coconut_typevar_B_0]) -> EventM[_coconut_typevar_N_2, T.Any, (_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_B_0])]:  #71 (line in Coconut source)
+@_coconut_tco  #73 (line in Coconut source)
+def nestEventM(state: _coconut_typevar_A_5, m: EventM[_coconut_typevar_N_2, _coconut_typevar_A_5, _coconut_typevar_B_0]) -> EventM[_coconut_typevar_N_2, T.Any, (_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_B_0])]:  #73 (line in Coconut source)
     """
     nestEventM :: a -> EventM n a b -> EventM n s (a, b)
     -- runs it with a state of its own; for part of this one, use zoom
-    """  #75 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #76 (line in Coconut source)
-        if TYPE_CHECKING:  #76 (line in Coconut source)
-            environment = outer = _coconut.typing.cast(_coconut.typing.Any, None)  #76 (line in Coconut source)
-        else:  #76 (line in Coconut source)
-            try: environment = _coconut_lambda_locals_0['environment'] if 'environment' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #76 (line in Coconut source)
-            except _coconut.NameError: pass  #76 (line in Coconut source)
-            try: outer = _coconut_lambda_locals_0['outer'] if 'outer' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #76 (line in Coconut source)
-            except _coconut.NameError: pass  #76 (line in Coconut source)
-        if TYPE_CHECKING:  #76 (line in Coconut source)
-            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(((after, result), outer)) for [result, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #77 (line in Coconut source)
-        else:  #76 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #76 (line in Coconut source)
-            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #76 (line in Coconut source)
-                _coconut_match_check_0 = False  #76 (line in Coconut source)
-                if TYPE_CHECKING:  #76 (line in Coconut source)
-                    _coconut_match_set_name_result = _coconut_sentinel  #76 (line in Coconut source)
-                    _coconut_match_set_name_after = _coconut_sentinel  #76 (line in Coconut source)
-                    result = _coconut_sentinel  #76 (line in Coconut source)
-                    after = _coconut_sentinel  #76 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #77 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #78 (line in Coconut source)
+        if TYPE_CHECKING:  #78 (line in Coconut source)
+            environment = outer = _coconut.typing.cast(_coconut.typing.Any, None)  #78 (line in Coconut source)
+        else:  #78 (line in Coconut source)
+            try: environment = _coconut_lambda_locals_0['environment'] if 'environment' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #78 (line in Coconut source)
+            except _coconut.NameError: pass  #78 (line in Coconut source)
+            try: outer = _coconut_lambda_locals_0['outer'] if 'outer' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #78 (line in Coconut source)
+            except _coconut.NameError: pass  #78 (line in Coconut source)
+        if TYPE_CHECKING:  #78 (line in Coconut source)
+            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(((after, result), outer)) for [result, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #79 (line in Coconut source)
+        else:  #78 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #78 (line in Coconut source)
+            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #78 (line in Coconut source)
+                _coconut_match_check_0 = False  #78 (line in Coconut source)
+                if TYPE_CHECKING:  #78 (line in Coconut source)
+                    _coconut_match_set_name_result = _coconut_sentinel  #78 (line in Coconut source)
+                    _coconut_match_set_name_after = _coconut_sentinel  #78 (line in Coconut source)
+                    result = _coconut_sentinel  #78 (line in Coconut source)
+                    after = _coconut_sentinel  #78 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #79 (line in Coconut source)
 
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #76 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #76 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[0]  #76 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #76 (line in Coconut source)
-                        _coconut_match_set_name_result = _coconut_match_temp_0[0]  #76 (line in Coconut source)
-                        _coconut_match_set_name_after = _coconut_match_temp_0[1]  #76 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #76 (line in Coconut source)
-                            _coconut_match_check_0 = True  #76 (line in Coconut source)
-                if _coconut_match_check_0:  #76 (line in Coconut source)
-                    result = _coconut_match_set_name_result  #76 (line in Coconut source)
-                    after = _coconut_match_set_name_after  #76 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #76 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((result, after)) => ((after, result), outer))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #76 (line in Coconut source)
-                if _coconut_match_check_0 is False:  #76 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('(def ((result, after)) => ((after, result), outer))', _coconut_match_args, _coconut_match_kwargs)  #76 (line in Coconut source)
-                return ((after, result), outer)  #77 (line in Coconut source)
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #78 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #78 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[0]  #78 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #78 (line in Coconut source)
+                        _coconut_match_set_name_result = _coconut_match_temp_0[0]  #78 (line in Coconut source)
+                        _coconut_match_set_name_after = _coconut_match_temp_0[1]  #78 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #78 (line in Coconut source)
+                            _coconut_match_check_0 = True  #78 (line in Coconut source)
+                if _coconut_match_check_0:  #78 (line in Coconut source)
+                    result = _coconut_match_set_name_result  #78 (line in Coconut source)
+                    after = _coconut_match_set_name_after  #78 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #78 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((result, after)) => ((after, result), outer))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #78 (line in Coconut source)
+                if _coconut_match_check_0 is False:  #78 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('(def ((result, after)) => ((after, result), outer))', _coconut_match_args, _coconut_match_kwargs)  #78 (line in Coconut source)
+                return ((after, result), outer)  #79 (line in Coconut source)
 
-        return _coconut_lambda_0  #76 (line in Coconut source)
-    return _coconut_tail_call_of(ReaderT)(lambda environment: StateT(lambda outer: runEventM(m, environment, state).__fmap__(  #76 (line in Coconut source)
-        (((lambda _coconut_lambda_arg_0: ([(((after, result), outer)) for [result, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #77 (line in Coconut source)
-        (lambda: (lambda: environment, lambda: outer, ))))))))  #76 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nestEventM)  #71 (line in Coconut source)
+        return _coconut_lambda_0  #78 (line in Coconut source)
+    return _coconut_tail_call_of(ReaderT)(lambda environment: StateT(lambda outer: runEventM(m, environment, state).__fmap__(  #78 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([(((after, result), outer)) for [result, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #79 (line in Coconut source)
+        (lambda: (lambda: environment, lambda: outer, ))))))))  #78 (line in Coconut source)
 
 
-_coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #81 (line in Coconut source)
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #81 (line in Coconut source)
-
-@_coconut_tco  #81 (line in Coconut source)
-def nestEventM_(state: _coconut_typevar_A_6, m: EventM[_coconut_typevar_N_3, _coconut_typevar_A_6, T.Any]) -> EventM[_coconut_typevar_N_3, T.Any, _coconut_typevar_A_6]:  #81 (line in Coconut source)
-    """nestEventM' :: a -> EventM n a b -> EventM n s a"""  #82 (line in Coconut source)
-    return _coconut_tail_call_of(nestEventM(state, m).__fmap__)(_coconut.operator.itemgetter((0)))  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nestEventM)  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nestEventM_)  #81 (line in Coconut source)
+_coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #83 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #83 (line in Coconut source)
+
+@_coconut_tco  #83 (line in Coconut source)
+def nestEventM_(state: _coconut_typevar_A_6, m: EventM[_coconut_typevar_N_3, _coconut_typevar_A_6, T.Any]) -> EventM[_coconut_typevar_N_3, T.Any, _coconut_typevar_A_6]:  #83 (line in Coconut source)
+    """nestEventM' :: a -> EventM n a b -> EventM n s a"""  #84 (line in Coconut source)
+    return _coconut_tail_call_of(nestEventM(state, m).__fmap__)(_coconut.operator.itemgetter((0)))  #85 (line in Coconut source)
 
 
-__all__ = [  #86 (line in Coconut source)
-    "gets",  #87 (line in Coconut source)
-    "put",  #88 (line in Coconut source)
-    "modify",  #89 (line in Coconut source)
-    "get",  #90 (line in Coconut source)
-    "runEventM",  #91 (line in Coconut source)
-    "asksEvent",  #92 (line in Coconut source)
-    "modifyEventState",  #93 (line in Coconut source)
-    "getVtyContext",  #94 (line in Coconut source)
-    "nestEventM",  #95 (line in Coconut source)
-    "nestEventM_",  #96 (line in Coconut source)
-    "EventM"]  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nestEventM_)  #83 (line in Coconut source)
+
+
+__all__ = [  #88 (line in Coconut source)
+    "gets",  #89 (line in Coconut source)
+    "put",  #90 (line in Coconut source)
+    "modify",  #91 (line in Coconut source)
+    "get",  #92 (line in Coconut source)
+    "runEventM",  #93 (line in Coconut source)
+    "asksEvent",  #94 (line in Coconut source)
+    "modifyEventState",  #95 (line in Coconut source)
+    "getVtyContext",  #96 (line in Coconut source)
+    "nestEventM",  #97 (line in Coconut source)
+    "nestEventM_",  #98 (line in Coconut source)
+    "EventM"]  #99 (line in Coconut source)

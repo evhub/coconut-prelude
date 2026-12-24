@@ -12,16 +12,30 @@ from prelude.Data.Vector.Algorithms.Common import _rearrange, sort  # NOQA (re-e
 from prelude.Data.Vector.Mutable import MVector
 
 
-def sortBy(passes: int, size: int, radix: (int, T.Any) -> int, mv: MVector[T.Any]) -> IO[Unit] =
+def sortBy(
+    passes: int,
+    size: int,
+    radix: (int, T.Any) -> int,
+    mv: MVector[T.Any],
+) -> IO[Unit] =
     """
     sortBy :: (PrimMonad m, MVector v e) => Int -> Int -> (Int -> e -> Int) -> v (PrimState m) e -> m ()
     -- radix(i, x) is x's digit i, below size, counting from the last of passes
     --  digits: sortBy(4, 256, (i, x) => x >> 8 * i & 255) is for Word32s
     """
-    IO(() => _rearrange("sortBy", _by_digits$(passes, size, radix), mv, (0, len(mv))) ?? ())
+    IO(
+        () => _rearrange(
+            "sortBy", _by_digits$(passes, size, radix), mv, (0, len(mv))
+        ) ?? ()
+    )
 
 
-def _by_digits(passes: int, size: int, radix: (int, T.Any) -> int, xs: T.List[T.Any]) -> T.List[T.Any] =
+def _by_digits(
+    passes: int,
+    size: int,
+    radix: (int, T.Any) -> int,
+    xs: T.List[T.Any],
+) -> T.List[T.Any] =
     reduce((ys, i) => _by_digit(size, radix$(i), ys), range(passes), xs)
 
 

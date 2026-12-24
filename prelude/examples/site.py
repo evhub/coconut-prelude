@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbe959b55
+# __coconut_hash__ = 0x42ccc127
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/examples/site.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -185,90 +185,95 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(body)  #59 (line in Coconut sou
 
 @_coconut_tco  #67 (line in Coconut source)
 def compiled(path: str) -> Action[Template]:  #67 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda text: (either)(lambda err: error(str(err)), ident, compileTemplate(path, text)), readFile_(path))  #68 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(  #68 (line in Coconut source)
+        lambda text: (either)(lambda err: error(str(err)), ident, compileTemplate(path, text)),  #69 (line in Coconut source)
+        readFile_(path))  #68 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(compiled)  #67 (line in Coconut source)
 
 
-@do  #71 (line in Coconut source)
-async def rules() -> Rules[Unit]:  #72 (line in Coconut source)
-    await want(["public/index.html", "public/style.css"])  #73 (line in Coconut source)
-    await addOracleCache(Title, title)  #74 (line in Coconut source)
+@do  #73 (line in Coconut source)
+async def rules() -> Rules[Unit]:  #74 (line in Coconut source)
+    await want(["public/index.html", "public/style.css"])  #75 (line in Coconut source)
+    await addOracleCache(Title, title)  #76 (line in Coconut source)
 # (which is read and compiled once in each build, however many pages use it)
-    template = await newCache(compiled)  #76 (line in Coconut source)
+    template = await newCache(compiled)  #78 (line in Coconut source)
 
-    @do  #78 (line in Coconut source)
-    async def page(out: str) -> Action[Unit]:  #79 (line in Coconut source)
-        note = f"pages/{takeBaseName(out)}.md"  #80 (line in Coconut source)
-        name = await askOracle(Title(note))  #81 (line in Coconut source)
-        layout = await template("template.html")  #82 (line in Coconut source)
-        text = await readFile_(note)  #83 (line in Coconut source)
-        return writeFileChanged(out, substitute(layout, {"title": name, "body": body(note, text)}))  #84 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(page, None, lambda: {"str": lambda: str, "Action": lambda: Action, "Unit": lambda: Unit})  #78 (line in Coconut source)
+    @do  #80 (line in Coconut source)
+    async def page(out: str) -> Action[Unit]:  #81 (line in Coconut source)
+        note = f"pages/{takeBaseName(out)}.md"  #82 (line in Coconut source)
+        name = await askOracle(Title(note))  #83 (line in Coconut source)
+        layout = await template("template.html")  #84 (line in Coconut source)
+        text = await readFile_(note)  #85 (line in Coconut source)
+        return writeFileChanged(  #86 (line in Coconut source)
+            out, substitute(layout, {"title": name, "body": body(note, text)}))  #87 (line in Coconut source)
 
 
-    @do  #86 (line in Coconut source)
-    async def index(out: str) -> Action[Unit]:  #87 (line in Coconut source)
-        notes = await getDirectoryFiles("pages", ["*.md",])  #88 (line in Coconut source)
-        pages = [takeBaseName(note) + ".html" for note in notes]  #89 (line in Coconut source)
-        await need(["public/" + page_ for page_ in pages])  #90 (line in Coconut source)
-        titles = await askOracles([Title("pages/" + note) for note in notes])  #91 (line in Coconut source)
-        layout = await template("template.html")  #92 (line in Coconut source)
-        if TYPE_CHECKING:  #93 (line in Coconut source)
-            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(li_(a_([href_(path),], name))) for [path, name] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #93 (line in Coconut source)
-        else:  #93 (line in Coconut source)
-            @_coconut_tco  #93 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #93 (line in Coconut source)
-            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #93 (line in Coconut source)
-                _coconut_match_check_0 = False  #93 (line in Coconut source)
-                if TYPE_CHECKING:  #93 (line in Coconut source)
-                    _coconut_match_set_name_path = _coconut_sentinel  #93 (line in Coconut source)
-                    _coconut_match_set_name_name = _coconut_sentinel  #93 (line in Coconut source)
-                    path = _coconut_sentinel  #93 (line in Coconut source)
-                    name = _coconut_sentinel  #93 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #93 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(page, None, lambda: {"str": lambda: str, "Action": lambda: Action, "Unit": lambda: Unit})  #80 (line in Coconut source)
 
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #93 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #93 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[0]  #93 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #93 (line in Coconut source)
-                        _coconut_match_set_name_path = _coconut_match_temp_0[0]  #93 (line in Coconut source)
-                        _coconut_match_set_name_name = _coconut_match_temp_0[1]  #93 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #93 (line in Coconut source)
-                            _coconut_match_check_0 = True  #93 (line in Coconut source)
-                if _coconut_match_check_0:  #93 (line in Coconut source)
-                    path = _coconut_match_set_name_path  #93 (line in Coconut source)
-                    name = _coconut_match_set_name_name  #93 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #93 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'links = ul_(foldMap((def ((path, name)) => li_(a_([href_(path)], name))), list(zip(pages, titles))))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #93 (line in Coconut source)
-                if _coconut_match_check_0 is False:  #93 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('links = ul_(foldMap((def ((path, name)) => li_(a_([href_(path)], name))), list(zip(pages, titles))))', _coconut_match_args, _coconut_match_kwargs)  #93 (line in Coconut source)
-                return _coconut_tail_call_of(li_)(a_([href_(path),], name))  #93 (line in Coconut source)
 
-        links = ul_(foldMap((((lambda _coconut_lambda_arg_0: ([(li_(a_([href_(path),], name))) for [path, name] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), list(zip(pages, titles))))  #93 (line in Coconut source)
-        return writeFileChanged(out, substitute(layout, {"title": "Notes", "body": renderText(links)}))  #94 (line in Coconut source)
+    @do  #90 (line in Coconut source)
+    async def index(out: str) -> Action[Unit]:  #91 (line in Coconut source)
+        notes = await getDirectoryFiles("pages", ["*.md",])  #92 (line in Coconut source)
+        pages = [takeBaseName(note) + ".html" for note in notes]  #93 (line in Coconut source)
+        await need(["public/" + page_ for page_ in pages])  #94 (line in Coconut source)
+        titles = await askOracles([Title("pages/" + note) for note in notes])  #95 (line in Coconut source)
+        layout = await template("template.html")  #96 (line in Coconut source)
+        if TYPE_CHECKING:  #97 (line in Coconut source)
+            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(li_(a_([href_(path),], name))) for [path, name] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #97 (line in Coconut source)
+        else:  #97 (line in Coconut source)
+            @_coconut_tco  #97 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #97 (line in Coconut source)
+            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #97 (line in Coconut source)
+                _coconut_match_check_0 = False  #97 (line in Coconut source)
+                if TYPE_CHECKING:  #97 (line in Coconut source)
+                    _coconut_match_set_name_path = _coconut_sentinel  #97 (line in Coconut source)
+                    _coconut_match_set_name_name = _coconut_sentinel  #97 (line in Coconut source)
+                    path = _coconut_sentinel  #97 (line in Coconut source)
+                    name = _coconut_sentinel  #97 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #97 (line in Coconut source)
+
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #97 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #97 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[0]  #97 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #97 (line in Coconut source)
+                        _coconut_match_set_name_path = _coconut_match_temp_0[0]  #97 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_0[1]  #97 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #97 (line in Coconut source)
+                            _coconut_match_check_0 = True  #97 (line in Coconut source)
+                if _coconut_match_check_0:  #97 (line in Coconut source)
+                    path = _coconut_match_set_name_path  #97 (line in Coconut source)
+                    name = _coconut_match_set_name_name  #97 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #97 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'links = ul_(foldMap((def ((path, name)) => li_(a_([href_(path)], name))), list(zip(pages, titles))))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #97 (line in Coconut source)
+                if _coconut_match_check_0 is False:  #97 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('links = ul_(foldMap((def ((path, name)) => li_(a_([href_(path)], name))), list(zip(pages, titles))))', _coconut_match_args, _coconut_match_kwargs)  #97 (line in Coconut source)
+                return _coconut_tail_call_of(li_)(a_([href_(path),], name))  #97 (line in Coconut source)
+
+        links = ul_(foldMap((((lambda _coconut_lambda_arg_0: ([(li_(a_([href_(path),], name))) for [path, name] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), list(zip(pages, titles))))  #97 (line in Coconut source)
+        return writeFileChanged(  #98 (line in Coconut source)
+            out, substitute(layout, {"title": "Notes", "body": renderText(links)}))  #99 (line in Coconut source)
 
 # (a file's own rule goes before a pattern's)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(index, None, lambda: {"str": lambda: str, "Action": lambda: Action, "Unit": lambda: Unit})  #86 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(index, None, lambda: {"str": lambda: str, "Action": lambda: Action, "Unit": lambda: Unit})  #90 (line in Coconut source)
 
 
-    await ((_coconut_op_U25_U3e)("public/index.html", index))  #97 (line in Coconut source)
-    await ((_coconut_op_U25_U3e)("public/*.html", page))  #98 (line in Coconut source)
-    await ((_coconut_op_U25_U3e)("public/style.css", _coconut_partial(copyFileChanged, "style.css")))  #99 (line in Coconut source)
-    return withTargetDocs("Removes the website", (_coconut_op_U7e_U3e)("clean", removeFilesAfter("public", ["//*",])))  #100 (line in Coconut source)
+    await ((_coconut_op_U25_U3e)("public/index.html", index))  #103 (line in Coconut source)
+    await ((_coconut_op_U25_U3e)("public/*.html", page))  #104 (line in Coconut source)
+    await ((_coconut_op_U25_U3e)("public/style.css", _coconut_partial(copyFileChanged, "style.css")))  #105 (line in Coconut source)
+    return withTargetDocs(  #106 (line in Coconut source)
+        "Removes the website", (_coconut_op_U7e_U3e)("clean", removeFilesAfter("public", ["//*",])))  #107 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rules)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rules)  #73 (line in Coconut source)
 
 
-main: IO[Unit] = shakeArgs(shakeOptions, rules())  #103 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #103 (line in Coconut source)
+main: IO[Unit] = shakeArgs(shakeOptions, rules())  #111 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #111 (line in Coconut source)
 
 
-if __name__ == "__main__":  #106 (line in Coconut source)
-    unIO(main)  #107 (line in Coconut source)
+if __name__ == "__main__":  #114 (line in Coconut source)
+    unIO(main)  #115 (line in Coconut source)

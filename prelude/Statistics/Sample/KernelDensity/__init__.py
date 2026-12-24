@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9d319b9d
+# __coconut_hash__ = 0xda53aa05
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Statistics/Sample/KernelDensity/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -148,35 +148,43 @@ def _bandwidth(count_: int, waves: _coconut.typing.Sequence[float]) -> float:  #
 
     def roughness(q: int, t: float) -> float:  #53 (line in Coconut source)
         """The norm of the density's qth derivative, once it's smoothed."""  #54 (line in Coconut source)
-        return 2 * _math.pi**(2 * q) * sum((i**q * a2 * _math.exp(-i * _math.pi**2 * t) for i, a2 in squares))  #55 (line in Coconut source)
+        return (  #55 (line in Coconut source)
+            2  #56 (line in Coconut source)
+            * _math.pi**(2 * q)  #57 (line in Coconut source)
+            * sum((i**q * a2 * _math.exp(-i * _math.pi**2 * t) for i, a2 in squares)))  #58 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(roughness, None, lambda: {"int": lambda: int, "float": lambda: float})  #53 (line in Coconut source)
 
 
-    @_coconut_tco  #57 (line in Coconut source)
-    def next_roughness(h: float, s: int) -> float:  #57 (line in Coconut source)
-        _coconut_where_c_0 = (1 + 0.5**(s + 0.5)) / 3  #59 (line in Coconut source)
-        _coconut_where_k0_0 = _math.prod(range(1, 2 * s, 2)) / m_sqrt_2_pi  #60 (line in Coconut source)
+    @_coconut_tco  #61 (line in Coconut source)
+    def next_roughness(h: float, s: int) -> float:  #61 (line in Coconut source)
+        _coconut_where_c_0 = (1 + 0.5**(s + 0.5)) / 3  #63 (line in Coconut source)
+        _coconut_where_k0_0 = _math.prod(range(1, 2 * s, 2)) / m_sqrt_2_pi  #64 (line in Coconut source)
 
-        return _coconut_tail_call_of(roughness)(s, (2 * _coconut_where_c_0 * _coconut_where_k0_0 / count_ / h)**(2 / (3 + 2 * s)))  #58 (line in Coconut source)
+        return _coconut_tail_call_of(roughness)(s, (2 * _coconut_where_c_0 * _coconut_where_k0_0 / count_ / h)**(2 / (3 + 2 * s)))  #62 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(next_roughness, None, lambda: {"float": lambda: float, "int": lambda: int})  #57 (line in Coconut source)
-
-
-    def error_at(t: float) -> float:  #62 (line in Coconut source)
-        _coconut_where_h_0 = reduce(lambda h1, s: next_roughness(h1, s) if h1 > 0 else 0.0, range(6, 1, -1), roughness(7, t))  #64 (line in Coconut source)
-
-        return t - (count_ * 2 * _math.sqrt(_math.pi) * _coconut_where_h_0)**(-0.4) if _coconut_where_h_0 > 0 else -_math.inf  #63 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(error_at, None, lambda: {"float": lambda: float})  #62 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(next_roughness, None, lambda: {"float": lambda: float, "int": lambda: int})  #61 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(fromRoot)(0.28 * count_**(-0.4), ridders(RiddersParam(riddersTol=AbsTol(1e-14)), (0, 0.1), error_at))  #66 (line in Coconut source)
+    def error_at(t: float) -> float:  #66 (line in Coconut source)
+        _coconut_where_h_0 = reduce(  #68 (line in Coconut source)
+            lambda h1, s: next_roughness(h1, s) if h1 > 0 else 0.0,  #69 (line in Coconut source)
+            range(6, 1, -1),  #70 (line in Coconut source)
+            roughness(7, t))  #71 (line in Coconut source)
+
+        return t - (count_ * 2 * _math.sqrt(_math.pi) * _coconut_where_h_0)**(-0.4) if _coconut_where_h_0 > 0 else -_math.inf  #67 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(error_at, None, lambda: {"float": lambda: float})  #66 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(fromRoot)(  #74 (line in Coconut source)
+        0.28 * count_**(-0.4),  #75 (line in Coconut source)
+        ridders(RiddersParam(riddersTol=AbsTol(1e-14)), (0, 0.1), error_at))  #76 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bandwidth)  #49 (line in Coconut source)
 
 
-__all__ = [  #69 (line in Coconut source)
-    "kde",  #70 (line in Coconut source)
-    "kde_"]  #71 (line in Coconut source)
+__all__ = [  #80 (line in Coconut source)
+    "kde",  #81 (line in Coconut source)
+    "kde_"]  #82 (line in Coconut source)

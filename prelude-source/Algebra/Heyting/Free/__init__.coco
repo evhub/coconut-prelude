@@ -11,7 +11,16 @@ which are equal if each can be proved from the other (in constructive logic).
 import typing as T
 
 from prelude.Algebra.Heyting import iff, implies
-from prelude.Algebra.Heyting.Free.Expr import And, Bottom, Expr, Implies, Or, Top, Var, proofSearch
+from prelude.Algebra.Heyting.Free.Expr import (
+    And,
+    Bottom,
+    Expr,
+    Implies,
+    Or,
+    Top,
+    Var,
+    proofSearch,
+)
 from prelude.Algebra.Lattice import bottom, join, meet, top
 from prelude.base.classes import Monadic, asTypeOf
 
@@ -26,15 +35,23 @@ data Free[A](toExpr: Expr[A]) from Monadic[A]:
     @staticmethod
     def __pure__(x: T.Any) -> Free[T.Any] = Free(Var(x))
 
-    def __fmap__[B](self, func: A -> B) -> Free[B] = Free(self.toExpr.__bind__(func ..> Var))
+    def __fmap__[B](self, func: A -> B) -> Free[B] = Free(
+        self.toExpr.__bind__(func ..> Var)
+    )
 
     def __bind__[B](self, func: A -> Free[B]) -> Free[B] = substFree(self, func)
 
-    def __and__[B](self, other: Free[B]) -> Free[A | B] = Free(_and(self.toExpr, other.toExpr))
+    def __and__[B](self, other: Free[B]) -> Free[A | B] = Free(
+        _and(self.toExpr, other.toExpr)
+    )
 
-    def __or__[B](self, other: Free[B]) -> Free[A | B] = Free(_or(self.toExpr, other.toExpr))
+    def __or__[B](self, other: Free[B]) -> Free[A | B] = Free(
+        _or(self.toExpr, other.toExpr)
+    )
 
-    def __implies__(self, other: Free[A]) -> Free[A] = Free(_implies(self.toExpr, other.toExpr))
+    def __implies__(self, other: Free[A]) -> Free[A] = Free(
+        _implies(self.toExpr, other.toExpr)
+    )
 
     @staticmethod
     def __bottom__() -> Free[T.Any] = Free(Bottom())
@@ -44,7 +61,9 @@ data Free[A](toExpr: Expr[A]) from Monadic[A]:
 
     def __leq__(self, other: Free[A]) -> bool = isProvable(implies(self, other))
 
-    def __eq__(self, other: object) -> bool = other `isinstance` Free and isProvable(iff(self, other))
+    def __eq__(self, other: object) -> bool = other `isinstance` Free and isProvable(
+        iff(self, other)
+    )
 
     def __ne__(self, other: object) -> bool = not self == other
 

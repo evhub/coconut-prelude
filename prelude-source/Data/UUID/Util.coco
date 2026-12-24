@@ -7,8 +7,17 @@ from prelude.Data.UUID import UUID, fromByteString, toByteString
 
 
 data UnpackedUUID(
-    time_low: int, time_mid: int, time_hi_and_version: int, clock_seq_hi_res: int, clock_seq_low: int,
-    node_0: int, node_1: int, node_2: int, node_3: int, node_4: int, node_5: int,
+    time_low: int,
+    time_mid: int,
+    time_hi_and_version: int,
+    clock_seq_hi_res: int,
+    clock_seq_low: int,
+    node_0: int,
+    node_1: int,
+    node_2: int,
+    node_3: int,
+    node_4: int,
+    node_5: int,
 ):
     """
     data UnpackedUUID = UnpackedUUID
@@ -30,7 +39,11 @@ def pack(u: UnpackedUUID) -> UUID =
     pack :: UnpackedUUID -> UUID
     """
     uuid where:
-        bs = u.time_low.to_bytes(4, "big") + u.time_mid.to_bytes(2, "big") + u.time_hi_and_version.to_bytes(2, "big")
+        bs = (
+            u.time_low.to_bytes(4, "big")
+            + u.time_mid.to_bytes(2, "big")
+            + u.time_hi_and_version.to_bytes(2, "big")
+        )
         Just(uuid) = fromByteString(bs + bytes(tuple(u)[3:]))
 
 
@@ -75,7 +88,10 @@ def setTime(uuid: UUID, time: int) -> Maybe[UUID] =
     """
     Just(pack(changed)) if version(uuid) == 1 else nothing where:
         changed = UnpackedUUID(
-            time & 0xFFFFFFFF, time >> 32 & 0xFFFF, 0x1000 | time >> 48 & 0x0FFF, *tuple(unpack(uuid))[3:]
+            time & 0xFFFFFFFF,
+            time >> 32 & 0xFFFF,
+            0x1000 | time >> 48 & 0x0FFF,
+            *tuple(unpack(uuid))[3:],
         )
 
 

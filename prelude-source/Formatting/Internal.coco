@@ -31,12 +31,17 @@ data Format(arity: int, runFormat: (...) -> str):
     def __radd__(self, other: Format | str) -> Format = _format(other) % self
 
     def __mappend__(self, other: Format) -> Format =
-        Format(max(self.arity, other.arity), (*xs) => self.runFormat(*xs) + other.runFormat(*xs))
+        Format(
+            max(self.arity, other.arity),
+            (*xs) => self.runFormat(*xs) + other.runFormat(*xs),
+        )
 
     @staticmethod
     def __mempty__() -> Format = Format(0, (*xs) => "")
 
-    def __repr__(self) -> str = f"<Format of {self.arity} argument{'' if self.arity == 1 else 's'}>"
+    def __repr__(self) -> str = (
+        f"<Format of {self.arity} argument{'' if self.arity == 1 else 's'}>"
+    )
 
 
 #: a format, or text that's always the same
@@ -52,7 +57,9 @@ case def _format:
 
 def _along(between: str, first: Format, second: Format) -> Format =
     Format(first.arity + second.arity, (*xs) => (
-        first.runFormat(*xs[: first.arity]) + between + second.runFormat(*xs[first.arity :])
+        first.runFormat(*xs[: first.arity])
+        + between
+        + second.runFormat(*xs[first.arity :])
     ))
 
 
@@ -98,7 +105,10 @@ def (<%+>)(first: Format, second: Format) -> Format =
     (<%+>) :: Format r (a -> r) -> Format r (a -> r) -> Format r (a -> r)
     -- the same argument twice, with a space between them
     """
-    Format(max(first.arity, second.arity), (*xs) => first.runFormat(*xs) + " " + second.runFormat(*xs))
+    Format(
+        max(first.arity, second.arity),
+        (*xs) => first.runFormat(*xs) + " " + second.runFormat(*xs),
+    )
 
 
 def (%.)(outer: Format, inner: Format) -> Format =

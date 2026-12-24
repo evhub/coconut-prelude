@@ -43,7 +43,10 @@ people = [Person("Ada", 36, Just("ada@example.com")), Person("Alan", 41, nothing
 
 
 def test_records() -> None:
-    assert C.encode([("a", 1), ("b,c", 2), ('say "hi"', 3)]) == b'a,1\r\n"b,c",2\r\n"say ""hi""",3\r\n'
+    assert (
+        C.encode([("a", 1), ("b,c", 2), ('say "hi"', 3)])
+        == b'a,1\r\n"b,c",2\r\n"say ""hi""",3\r\n'
+    )
     assert C.decode(Row, C.NoHeader(), "a,1\nb,2\n") == Right([("a", 1), ("b", 2)])
     assert C.decode(Row, C.HasHeader(), b"name,n\r\na,1\r\n") == Right([("a", 1)])
     assert C.decode(Row, C.NoHeader(), "a,1\nb,x\n") == Left(
@@ -51,7 +54,9 @@ def test_records() -> None:
     )
     assert "3 fields" in C.decode(Row, C.NoHeader(), "a,1,2").x
     assert C.decode(Person, C.NoHeader(), "Alan,41,") == Right([people[1]])
-    assert C.decode(T.List[float], C.NoHeader(), "1,2.5\n\n3\n") == Right([[1.0, 2.5], [3.0]])
+    assert C.decode(T.List[float], C.NoHeader(), "1,2.5\n\n3\n") == Right(
+        [[1.0, 2.5], [3.0]]
+    )
     assert C.decode(T.Tuple[int, ...], C.NoHeader(), "1,2") == Right([(1, 2)])
     assert C.decode(C.Only[int], C.NoHeader(), "1\n2") == Right([C.Only(1), C.Only(2)])
     assert (C.decode(T.Any, C.NoHeader(), '"a\nb",c'), C.decode(T.Any, C.NoHeader(), "")) == (
@@ -65,33 +70,70 @@ def test_named_records() -> None:
     text = b"name,age,email\r\nAda,36,ada@example.com\r\nAlan,41,\r\n"
     assert C.encodeDefaultOrderedByName(people) == text
     assert C.decodeByName(Person, text) == Right((["name", "age", "email"], people))
-    assert C.encodeByName(["age", "name"], people) == b"age,name\r\n36,Ada\r\n41,Alan\r\n"
-    assert C.decodeByName(Person, "name,age\nAda,1") == Left('conversion error in record 1: no field named "email"')
+    assert (
+        C.encodeByName(["age", "name"], people) == b"age,name\r\n36,Ada\r\n41,Alan\r\n"
+    )
+    assert C.decodeByName(Person, "name,age\nAda,1") == Left(
+        'conversion error in record 1: no field named "email"'
+    )
     assert C.decodeByName(Person, "name,age,email\nAda,x,") == Left(
         'conversion error in record 1: field "age": expected Int, got "x"'
     )
-    assert C.decodeByName(T.Dict[str, int], "a,b\n1,2") == Right((["a", "b"], [{"a": 1, "b": 2}]))
+    assert C.decodeByName(T.Dict[str, int], "a,b\n1,2") == Right(
+        (["a", "b"], [{"a": 1, "b": 2}])
+    )
     assert C.encodeByName(["b"], [{"a": 1, "b": 2}]) == b"b\r\n2\r\n"
-    assert (C.decodeByName(Person, "") `isinstance` Left, C.encodeDefaultOrderedByName([])) == (True, b"")
+    assert (
+        (C.decodeByName(Person, "") `isinstance` Left, C.encodeDefaultOrderedByName([]))
+        == (True, b"")
+    )
     assert C.encodeDefaultOrderedByName([], Person) == b"name,age,email\r\n"
     assert raised(() => C.encodeByName(["z"], people)) `isinstance` KeyError
 
 
 def test_options() -> None:
-    assert C.encodeDefaultOrderedByName([City("Oslo", 5)]) == b"Name,People\r\nOslo,5\r\n"
+    assert (
+        C.encodeDefaultOrderedByName([City("Oslo", 5)]) == b"Name,People\r\nOslo,5\r\n"
+    )
     assert C.decodeByName(City, "Name\nOslo") == Right((["Name"], [City("Oslo", 0)]))
     assert C.headerOrder(City) == C.headerOrder(City("Oslo")) == ["Name", "People"]
     tabs = C.defaultEncodeOptions._replace(encDelimiter="\t", encUseCrLf=False)
     assert C.encodeWith(tabs, [("a,b", "c\td")]) == b'a,b\t"c\td"\n'
-    assert C.decodeWith(C.DecodeOptions("\t"), T.Any, C.NoHeader(), "a,b\tc") == Right([["a,b", "c"]])
-    assert C.encodeWith(tabs._replace(encQuoting=C.QuoteAll()), [("a", 1)]) == b'"a"\t"1"\n'
-    assert C.encodeWith(tabs._replace(encQuoting=C.QuoteNone()), [('a"', 1)]) == b'a"\t1\n'
-    assert C.encodeDefaultOrderedByNameWith(tabs._replace(encIncludeHeader=False), [City("Oslo", 5)]) == b"Oslo\t5\n"
-    assert C.decode(T.Any, C.NoHeader(), C.encode([[""], ["", ""]])) == Right([[""], ["", ""]])
+    assert C.decodeWith(C.DecodeOptions("\t"), T.Any, C.NoHeader(), "a,b\tc") == Right(
+        [["a,b", "c"]]
+    )
+    assert (
+        C.encodeWith(tabs._replace(encQuoting=C.QuoteAll()), [("a", 1)]) == b'"a"\t"1"\n'
+    )
+    assert (
+        C.encodeWith(tabs._replace(encQuoting=C.QuoteNone()), [('a"', 1)]) == b'a"\t1\n'
+    )
+    assert (
+        C.encodeDefaultOrderedByNameWith(
+            tabs._replace(encIncludeHeader=False), [City("Oslo", 5)]
+        )
+        == b"Oslo\t5\n"
+    )
+    assert C.decode(T.Any, C.NoHeader(), C.encode([[""], ["", ""]])) == Right(
+        [[""], ["", ""]]
+    )
 
 
 def test_fields() -> None:
-    values = ["a", b"b", 1, 2.5, True, nothing, Just(3), Sum(4), Red(), Celsius(5.0), Left("x"), None]
+    values = [
+        "a",
+        b"b",
+        1,
+        2.5,
+        True,
+        nothing,
+        Just(3),
+        Sum(4),
+        Red(),
+        Celsius(5.0),
+        Left("x"),
+        None,
+    ]
     types = [
         str,
         bytes,
@@ -108,7 +150,9 @@ def test_fields() -> None:
     ]
     fields = list(map(C.toField, values))
     assert fields == ["a", "b", "1", "2.5", "true", "", "3", "4", "Red", "5.0C", "x", ""]
-    assert [C.parseField(tp, s) for tp, s in zip(types, fields)] == [Right(x) for x in values]
+    assert [C.parseField(tp, s) for tp, s in zip(types, fields)] == [
+        Right(x) for x in values
+    ]
     assert C.parseField(Either[str, int], "7") == Right(Right(7))
     assert (C.parseField(Color, "Blue"), C.parseField(Celsius, "5")) == (
         Left('expected Color, got "Blue"'), Left("no unit")
@@ -122,7 +166,12 @@ def test_manual() -> None:
     assert (C.field(rec, "x", int), C.lookup(rec, "z"), C.index(["5"], 0, int), C.index([], 0)) == (
         Right(1), Left('no field named "z"'), Right(5), Left("invalid field index 0")
     )
-    assert C.decodeWithP(rec => C.index(rec, 1, int), C.defaultDecodeOptions, C.NoHeader(), "a,1") == Right([1])
+    assert (
+        C.decodeWithP(
+            rec => C.index(rec, 1, int), C.defaultDecodeOptions, C.NoHeader(), "a,1"
+        )
+        == Right([1])
+    )
     assert C.decodeByNameWithP(rec => C.field(rec, "b", int), C.defaultDecodeOptions, "a,b\n1,2") == Right(
         (["a", "b"], [2])
     )
@@ -131,15 +180,24 @@ def test_manual() -> None:
 def test_streaming_and_building() -> None:
     lines = ["a,1\n", "b,x\n", "c,3\n"]
     assert list(S.decode(Row, S.NoHeader(), lines)) == [
-        Right(("a", 1)), Left('conversion error in record 2: field 2: expected Int, got "x"'), Right(("c", 3))
+        Right(("a", 1)),
+        Left('conversion error in record 2: field 2: expected Int, got "x"'),
+        Right(("c", 3)),
     ]
     endless = (f"{i},{i}\n" for i in count())
-    assert list(S.decode(Row, S.HasHeader(), endless)$[:2]) == [Right(("1", 1)), Right(("2", 2))]
+    assert list(S.decode(Row, S.HasHeader(), endless)$[:2]) == [
+        Right(("1", 1)), Right(("2", 2))
+    ]
     names, rows = S.decodeByName(City, io.StringIO("Name,People\nOslo,5\n"))
     assert (names, list(rows)) == (["Name", "People"], [Right(City("Oslo", 5))])
     assert [r `isinstance` Left for r in S.decodeByName(City, [])[1]] == [True]
     built = (
-        B.encodeHeader(["name", "age"]) <> B.encodeNamedRecord(["name", "age"], people[0]) <> B.encodeRecord(("x", 1))
+        B.encodeHeader(["name", "age"])
+        <> B.encodeNamedRecord(["name", "age"], people[0])
+        <> B.encodeRecord(("x", 1))
     )
     assert toLazyByteString(built) == b"name,age\r\nAda,36\r\nx,1\r\n"
-    assert toLazyByteString(B.encodeDefaultOrderedNamedRecord(City("Oslo", 5))) == b"Oslo,5\r\n"
+    assert (
+        toLazyByteString(B.encodeDefaultOrderedNamedRecord(City("Oslo", 5)))
+        == b"Oslo,5\r\n"
+    )

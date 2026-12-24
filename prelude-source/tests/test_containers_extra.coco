@@ -49,7 +49,10 @@ def _binary(n: int) -> Node[int] =
 def test_Tree() -> None:
     t = _binary(7)
     assert t == Node(1, [Node(2, [Node(4), Node(5)]), Node(3, [Node(6), Node(7)])])
-    assert show(Node(1, [Node(2)])) == "Node {rootLabel = 1, subForest = [Node {rootLabel = 2, subForest = []}]}"
+    assert (
+        show(Node(1, [Node(2)]))
+        == "Node {rootLabel = 1, subForest = [Node {rootLabel = 2, subForest = []}]}"
+    )
     assert read(show(t)) == t
     assert flatten(t) == [1, 2, 4, 5, 3, 6, 7] == toList(t)
     assert [n.rootLabel for n in postorder(t)] == [4, 5, 2, 6, 7, 3, 1]
@@ -64,10 +67,14 @@ def test_Tree() -> None:
     assert drawTree(fmap(show, Node(1, [Node(2, [Node(4)]), Node(3)]))) == (
         "1\n|\n+- 2\n|  |\n|  `- 4\n|\n`- 3\n"
     )
-    assert unfoldTreeM(n => Just((n, [n - 1] if n > 0 else [])), 2) == Just(Node(2, [Node(1, [Node(0)])]))
+    assert unfoldTreeM(n => Just((n, [n - 1] if n > 0 else [])), 2) == Just(
+        Node(2, [Node(1, [Node(0)])])
+    )
     # deep trees don't overflow the stack
     deep = reduce((acc, i) => Node(i, [acc]), range(1, 20000), Node(0))
-    assert len(flatten(deep)) == 20000 and foldTree((x, ys) => x + sum(ys), deep) == sum(range(20000))
+    assert len(flatten(deep)) == 20000 and foldTree((x, ys) => x + sum(ys), deep) == sum(
+        range(20000)
+    )
     assert length(fmap(str, deep)) == 20000
 
 
@@ -104,9 +111,13 @@ def test_Array() -> None:
 
 def test_Graph() -> None:
     g = buildG((0, 4), [(0, 1), (1, 2), (2, 0), (3, 4)])
-    assert vertices(g) == [0, 1, 2, 3, 4] and edges(g) == [(0, 1), (1, 2), (2, 0), (3, 4)]
+    assert vertices(g) == [0, 1, 2, 3, 4] and edges(g) == [
+        (0, 1), (1, 2), (2, 0), (3, 4)
+    ]
     assert edges(transposeG(g)) == [(0, 2), (1, 0), (2, 1), (4, 3)]
-    assert A.elems(outdegree(g)) == [1, 1, 1, 1, 0] and A.elems(indegree(g)) == [1, 1, 1, 0, 1]
+    assert A.elems(outdegree(g)) == [1, 1, 1, 1, 0] and A.elems(indegree(g)) == [
+        1, 1, 1, 0, 1
+    ]
     assert [flatten(t) for t in dfs(g, [3, 0])] == [[3, 4], [0, 1, 2]]
     # dfs doesn't grow Python's stack, however deep the graph
     chain = buildG((0, 50000), [(i, i + 1) for i in range(50000)])
@@ -116,8 +127,14 @@ def test_Graph() -> None:
     assert sorted(sorted(flatten(t)) for t in scc(g)) == [[0, 1, 2], [3], [4]]
     assert sorted(sorted(flatten(t)) for t in components(g)) == [[0, 1, 2], [3, 4]]
     assert reachable(g, 3) == [3, 4] and path(g, 0, 2) and not path(g, 0, 3)
-    graph, node_from_vertex, vertex_from_key = graphFromEdges([("b", 2, [1]), ("a", 1, [])])
-    assert edges(graph) == [(1, 0)] and node_from_vertex(0) == ("a", 1, []) and vertex_from_key(2) == Just(1)
+    graph, node_from_vertex, vertex_from_key = graphFromEdges(
+        [("b", 2, [1]), ("a", 1, [])]
+    )
+    assert (
+        edges(graph) == [(1, 0)]
+        and node_from_vertex(0) == ("a", 1, [])
+        and vertex_from_key(2) == Just(1)
+    )
     assert vertex_from_key(9) == nothing
     sccs = stronglyConnComp([("a", 1, [2]), ("b", 2, [1]), ("c", 3, [3]), ("d", 4, [1])])
     assert sccs == [CyclicSCC(["c"]), CyclicSCC(["a", "b"]), AcyclicSCC("d")]
@@ -139,31 +156,51 @@ def test_Sequence() -> None:
     assert Q.cons(0, s) == Q.Seq(0, 3, 1, 2) and Q.snoc(s, 9) == Q.Seq(3, 1, 2, 9)
     assert Q.append(s, s) == (s <> s) == Q.Seq(3, 1, 2, 3, 1, 2)
     assert (s <> mempty) == s
-    assert Q.viewl(s) == Q.ConsL(3, Q.Seq(1, 2)) and Q.viewr(s) == Q.SnocR(Q.Seq(3, 1), 2)
+    assert Q.viewl(s) == Q.ConsL(3, Q.Seq(1, 2)) and Q.viewr(s) == Q.SnocR(
+        Q.Seq(3, 1), 2
+    )
     assert Q.viewl(Q.empty) == Q.EmptyL() and Q.viewr(Q.empty) == Q.EmptyR()
     assert Q.lookup(1, s) == Just(1) and Q.lookup(3, s) == nothing and Q.index(s, 2) == 2
-    assert Q.adjust(x => x * 10, 2, s) == Q.Seq(3, 1, 20) and Q.update(0, 7, s) == Q.Seq(7, 1, 2)
+    assert Q.adjust(x => x * 10, 2, s) == Q.Seq(3, 1, 20) and Q.update(0, 7, s) == Q.Seq(
+        7, 1, 2
+    )
     assert Q.insertAt(1, 9, s) == Q.Seq(3, 9, 1, 2) and Q.deleteAt(0, s) == Q.Seq(1, 2)
     assert Q.splitAt(1, s) == (Q.Seq(3), Q.Seq(1, 2)) and Q.reverse(s) == Q.Seq(2, 1, 3)
     assert Q.sort(s) == Q.Seq(1, 2, 3) and Q.sortBy(flip(compare), s) == Q.Seq(3, 2, 1)
     assert Q.sortOn(negate, s) == Q.Seq(3, 2, 1)
     assert Q.chunksOf(2, s) == Q.Seq(Q.Seq(3, 1), Q.Seq(2))
     assert Q.mapWithIndex((i, x) => i * x, s) == Q.Seq(0, 1, 4)
-    assert Q.foldlWithIndex((acc, i, x) => acc + [(i, x)], [], s) == [(0, 3), (1, 1), (2, 2)]
-    assert Q.foldrWithIndex((i, x, acc) => acc + [(i, x)], [], s) == [(2, 2), (1, 1), (0, 3)]
-    assert Q.scanl((+), 0, s) == Q.Seq(0, 3, 4, 6) and Q.intersperse(0, s) == Q.Seq(3, 0, 1, 0, 2)
+    assert Q.foldlWithIndex((acc, i, x) => acc + [(i, x)], [], s) == [
+        (0, 3), (1, 1), (2, 2)
+    ]
+    assert Q.foldrWithIndex((i, x, acc) => acc + [(i, x)], [], s) == [
+        (2, 2), (1, 1), (0, 3)
+    ]
+    assert Q.scanl((+), 0, s) == Q.Seq(0, 3, 4, 6) and Q.intersperse(0, s) == Q.Seq(
+        3, 0, 1, 0, 2
+    )
     assert Q.tails(Q.Seq(1, 2)) == Q.Seq(Q.Seq(1, 2), Q.Seq(2), Q.Seq())
     assert Q.inits(Q.Seq(1, 2)) == Q.Seq(Q.Seq(), Q.Seq(1), Q.Seq(1, 2))
-    assert Q.spanl(x => x > 2, s) == (Q.Seq(3), Q.Seq(1, 2)) and Q.takeWhileR(x => x < 3, s) == Q.Seq(2, 1)
-    assert Q.dropWhileR(x => x < 3, s) == Q.Seq(3) and Q.findIndexL(x => x < 3, s) == Just(1)
+    assert (
+        Q.spanl(x => x > 2, s) == (Q.Seq(3), Q.Seq(1, 2))
+        and Q.takeWhileR(x => x < 3, s) == Q.Seq(2, 1)
+    )
+    assert (
+        Q.dropWhileR(x => x < 3, s) == Q.Seq(3)
+        and Q.findIndexL(x => x < 3, s) == Just(1)
+    )
     assert Q.elemIndexL(2, s) == Just(2) and Q.elemIndicesL(1, s) == [1]
     assert Q.zip_(s, Q.fromList("abc")) == Q.Seq((3, "a"), (1, "b"), (2, "c"))
     assert Q.unzip(Q.Seq((1, "a"), (2, "b"))) == (Q.Seq(1, 2), Q.Seq("a", "b"))
-    assert Q.replicate(2, "x") == Q.Seq("x", "x") and Q.iterateN(4, (.*2), 1) == Q.Seq(1, 2, 4, 8)
+    assert Q.replicate(2, "x") == Q.Seq("x", "x") and Q.iterateN(4, (.*2), 1) == Q.Seq(
+        1, 2, 4, 8
+    )
     assert Q.fromFunction(3, (.**2)) == Q.Seq(0, 1, 4)
     assert Q.unfoldr(n => Just((n, n - 1)) if n else nothing, 3) == Q.Seq(3, 2, 1)
     # class instances
-    assert fmap(str, s) == Q.Seq("3", "1", "2") and sum(s) == 6 and toList(s) == [3, 1, 2]
+    assert (
+        fmap(str, s) == Q.Seq("3", "1", "2") and sum(s) == 6 and toList(s) == [3, 1, 2]
+    )
     assert traverse(Just, s) == Just(s) and (s >>>= (x => Q.replicate(x, x))) == Q.Seq(3, 3, 3, 1, 2, 2)  # type: ignore
     assert Q.traverseWithIndex((i, x) => Just(i + x), s) == Just(Q.Seq(3, 2, 4))
     assert (Q.empty <|> s) == s  # type: ignore
@@ -180,6 +217,11 @@ def test_Version() -> None:
     assert showVersion(v) == "1.2.3-beta" and showVersion(makeVersion([2, 0])) == "2.0"
     assert show(v) == 'Version {versionBranch = [1,2,3], versionTags = ["beta"]}'
     assert read(show(v)) == v
-    assert makeVersion([1, 2]) < makeVersion([1, 10]) and Version([1], ["a", "b"]) == Version([1], ["b", "a"])
+    assert (
+        makeVersion([1, 2]) < makeVersion([1, 10])
+        and Version([1], ["a", "b"]) == Version([1], ["b", "a"])
+    )
     assert readP_to_S(parseVersion <* eof, "10.0.1-rc1") == [(Version([10, 0, 1], ["rc1"]), "")]  # type: ignore
-    assert [v for v, rest in readP_to_S(parseVersion, "1.2")] == [makeVersion([1]), makeVersion([1, 2])]
+    assert [v for v, rest in readP_to_S(parseVersion, "1.2")] == [
+        makeVersion([1]), makeVersion([1, 2])
+    ]

@@ -71,21 +71,41 @@ def _lines(text: str) -> T.List[str] =
 
 def _wrap_line(settings: WrapSettings, width: int, line: str) -> T.List[str]:
     words = line.lstrip()
-    indent = line[: len(line) - len(words)][: max(0, width - 1)] if settings.preserveIndentation else ""
+    indent = (
+        line[: len(line) - len(words)][: max(0, width - 1)]
+        if settings.preserveIndentation
+        else ""
+    )
     fill = _fill(settings.fillStrategy)
     first_fill = fill if settings.fillScope == FillAll() else ""
     limits = [width - len(indent) - len(f) for f in (first_fill, fill)]
-    tokens = ["".join(run) for _, run in groupby(words if settings.preserveIndentation else line, str.isspace)]
+    tokens = [
+        "".join(run)
+        for _,
+        run in groupby(words if settings.preserveIndentation else line, str.isspace)
+    ]
     wrapped = _wrap(settings.breakLongWords, limits[0], limits[1], tokens, [])
-    return [indent + (fill if n else first_fill) + text for n, text in enumerate(wrapped)]
+    return [
+        indent + (fill if n else first_fill) + text for n, text in enumerate(wrapped)
+    ]
 
 
-def _wrap(break_words: bool, limit: int, rest_limit: int, tokens: T.List[str], done: T.List[str]) -> T.List[str]:
+def _wrap(
+    break_words: bool,
+    limit: int,
+    rest_limit: int,
+    tokens: T.List[str],
+    done: T.List[str],
+) -> T.List[str]:
     if not tokens or len(tokens) == 1 and tokens[0].isspace():
         return done + [""]
     line, rest = _break(break_words, limit, tokens)
     text = "".join(line).rstrip()
-    return _wrap(break_words, rest_limit, rest_limit, rest, done + [text]) if rest else done + [text]
+    return (
+        _wrap(break_words, rest_limit, rest_limit, rest, done + [text])
+        if rest
+        else done + [text]
+    )
 
 
 def _break(break_words: bool, limit: int, tokens: T.List[str]) -> (T.List[str]; T.List[str]):
@@ -104,7 +124,11 @@ def _break(break_words: bool, limit: int, tokens: T.List[str]) -> (T.List[str]; 
         return line, rest
     # (a word that's too long by itself)
     first, after = rest[0], rest[1:]
-    line_, rest_ = ([first[:limit]], [first[limit:], *after]) if break_words and limit > 0 else ([first], after)
+    line_, rest_ = (
+        ([first[:limit]], [first[limit:], *after])
+        if break_words and limit > 0
+        else ([first], after)
+    )
     return line + line_, rest_[1:] if rest_ and rest_[0].isspace() else rest_
 
 

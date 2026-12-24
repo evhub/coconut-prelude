@@ -3,10 +3,21 @@ Text.HTML.TagSoup.Match (from the tagsoup package): checks of tags, made out of 
 their parts. (See also (~==), in Text.HTML.TagSoup, which is often shorter.)
 """
 
-from prelude.Text.HTML.TagSoup.Type import Attribute, Tag, TagClose, TagComment, TagOpen, TagText
+from prelude.Text.HTML.TagSoup.Type import (
+    Attribute,
+    Tag,
+    TagClose,
+    TagComment,
+    TagOpen,
+    TagText,
+)
 
 
-def tagOpen[S](name: S -> bool, attributes: (Attribute[S][]) -> bool, tag: Tag[S]) -> bool =
+def tagOpen[S](
+    name: S -> bool,
+    attributes: (Attribute[S][]) -> bool,
+    tag: Tag[S],
+) -> bool =
     """
     tagOpen :: (str -> Bool) -> ([Attribute str] -> Bool) -> Tag str -> Bool
     """
@@ -59,7 +70,11 @@ def tagOpenAttrNameLit[S](name: S, attribute: S, value: S -> bool, tag: Tag[S]) 
     """
     tagOpenAttrNameLit :: Eq str => str -> str -> (str -> Bool) -> Tag str -> Bool
     """
-    tagOpenLit(name, attributes => any(key == attribute and value(x) for key, x in attributes), tag)
+    tagOpenLit(
+        name,
+        attributes => any(key == attribute and value(x) for key, x in attributes),
+        tag,
+    )
 
 
 def tagOpenNameLit[S](name: S, tag: Tag[S]) -> bool =
@@ -118,7 +133,11 @@ def anyAttrValueLit[S](value: S, attributes: Attribute[S][]) -> bool =
     anyAttrValue((.==value), attributes)
 
 
-def getTagContent[S](name: S, attributes: (Attribute[S][]) -> bool, tags: Tag[S][]) -> Tag[S][]:
+def getTagContent[S](
+    name: S,
+    attributes: (Attribute[S][]) -> bool,
+    tags: Tag[S][],
+) -> Tag[S][]:
     """
     getTagContent :: Eq str => str -> ([Attribute str] -> Bool) -> [Tag str] -> [Tag str]
     -- what's between the first of these elements' tags (nothing, if it's not there)

@@ -100,7 +100,9 @@ class ExecutableNotFound(ProcessException):
 
 class ExecutableNotFoundAt(ProcessException):
     """ExecutableNotFoundAt :: FilePath -> ProcessException"""
-    def __str__(self) -> str = f"Did not find executable at specified path: {self.args[0]}"
+    def __str__(self) -> str = (
+        f"Did not find executable at specified path: {self.args[0]}"
+    )
 
 
 class PathsInvalidInPath(ProcessException):
@@ -159,7 +161,9 @@ def mkProcessContext(env: EnvVars) -> IO[ProcessContext] =
 
 #: mkDefaultProcessContext :: MonadIO m => m ProcessContext
 #: -- with this program's own variables
-mkDefaultProcessContext: T.Any = liftIO(IO(() => dict(_os.environ)).__bind__(env => asIO(mkProcessContext(env))))
+mkDefaultProcessContext: T.Any = liftIO(
+    IO(() => dict(_os.environ)).__bind__(env => asIO(mkProcessContext(env)))
+)
 
 #: class HasProcessContext env where
 #:     processContextL :: Lens' env ProcessContext
@@ -185,7 +189,9 @@ exeExtensions: T.Any = view(processContextL .. to(.pcExeExtensions))
 
 #: resetExeCache :: (MonadIO m, MonadReader env m, HasProcessContext env) => m ()
 #: -- forgets where programs are, for when some have been installed
-resetExeCache: T.Any = view(processContextL).__bind__(pc => liftIO(writeIORef(pc.pcExeCache, fd{})))
+resetExeCache: T.Any = view(processContextL).__bind__(
+    pc => liftIO(writeIORef(pc.pcExeCache, fd{}))
+)
 
 
 @lifted
@@ -193,7 +199,9 @@ def modifyEnvVars(pc: ProcessContext, func: EnvVars -> EnvVars) -> IO[ProcessCon
     """
     modifyEnvVars :: MonadIO m => ProcessContext -> (EnvVars -> EnvVars) -> m ProcessContext
     """
-    asIO(mkProcessContext(func(pc.pcEnvVars))).__fmap__(._replace(pcWorkingDir=pc.pcWorkingDir))
+    asIO(mkProcessContext(func(pc.pcEnvVars))).__fmap__(
+        ._replace(pcWorkingDir=pc.pcWorkingDir)
+    )
 
 
 @do
@@ -230,13 +238,18 @@ def _is_executable(path: str) -> bool =
 def _executables(pc: ProcessContext, path: str) -> str$[] =
     """The absolute paths of the executables that a path could mean."""
     (
-        ([path] if _windows and _os.path.splitext(path)[1] else []) :: map((path+.), pc.pcExeExtensions)
+        ([path] if _windows and _os.path.splitext(path)[1] else []) :: map(
+            (path+.), pc.pcExeExtensions
+        )
         |> filter$(_is_executable)
         |> map$(_os.path.abspath)
     )
 
 
-def _found_at(paths: str$[], otherwise: ProcessException) -> Either[ProcessException, str] =
+def _found_at(
+    paths: str$[],
+    otherwise: ProcessException,
+) -> Either[ProcessException, str] =
     next((Right(path) for path in paths), Left(otherwise))
 
 
@@ -247,7 +260,11 @@ def _find_in(pc: ProcessContext, name: str) -> Either[ProcessException, str]:
     if _is_path(name):
         return _found_at(_executables(pc, name), ExecutableNotFoundAt(name))
     return _found_at(
-        (path for directory in pc.pcPath for path in _executables(pc, _os.path.join(directory, name))),
+        (
+            path
+            for directory in pc.pcPath
+            for path in _executables(pc, _os.path.join(directory, name))
+        ),
         ExecutableNotFound(name, tuple(pc.pcPath)),
     )
 
@@ -259,7 +276,9 @@ async def _find(pc: ProcessContext, name: str) -> IO[Either[ProcessException, st
         return pure(known[name])
     found = await IO(() => _find_in(pc, name))
     if not _is_path(name):
-        await atomicModifyIORef(pc.pcExeCache, cache => (frozendict({**cache, name: found}), ()))
+        await atomicModifyIORef(
+            pc.pcExeCache, cache => (frozendict({**cache, name: found}), ())
+        )
     return pure(found)
 
 
@@ -290,7 +309,11 @@ def augmentPath(dirs: str[], path: Maybe[str]) -> Either[ProcessException, str] 
         illegal = [d for d in dirs if _os.pathsep in d]
 
 
-def augmentPathMap_(name: str, dirs: str[], env: EnvVars) -> Either[ProcessException, EnvVars] =
+def augmentPathMap_(
+    name: str,
+    dirs: str[],
+    env: EnvVars,
+) -> Either[ProcessException, EnvVars] =
     """
     augmentPathMap' :: Text -> [FilePath] -> EnvVars -> Either ProcessException EnvVars
     """
@@ -325,32 +348,46 @@ async def _prepare(pc: ProcessContext, name: str) -> IO[str]:
         case Left(e):
             return throwIO(e)
         case Right(path):
-            await IO(() => _os.makedirs(pc.pcWorkingDir.x, exist_ok=True) if pc.pcWorkingDir `isinstance` Just else ())
+            await IO(
+                () => _os.makedirs(
+                    pc.pcWorkingDir.x, exist_ok=True
+                ) if pc.pcWorkingDir `isinstance` Just else ()
+            )
             return pure(path)
 
 
 @do
 async def _timed(directory: Maybe[str], command: str, inner: T.Any) -> T.Any:
     """Logs a command, and how long it takes to do inner, which runs it."""
-    await logDebug(f"Run process{f' within {directory.x}' if directory `isinstance` Just else ''}: {command}")
+    await logDebug(
+        f"Run process{f' within {directory.x}' if directory `isinstance` Just else ''}: {command}"
+    )
     start = await getMonotonicTime
     result = await inner
     end = await getMonotonicTime
     use_color = await view(logFuncUseColorL)
     accent = await view(logFuncAccentColorsL)
     took = f"{round((end - start) * 1000)}ms"
-    await logDebug(f"Process finished in {accent(0) + took + _reset if use_color else took}: {command}")
+    await logDebug(
+        f"Process finished in {accent(0) + took + _reset if use_color else took}: {command}"
+    )
     return pure(result)
 
 
 _reset = "\x1b[0m"
 
 
-def _command(path: str, args: str[]) -> str = " ".join([path, *map(showProcessArgDebug, args)])
+def _command(path: str, args: str[]) -> str = " ".join(
+    [path, *map(showProcessArgDebug, args)]
+)
 
 
 @do
-async def proc(name: str, args: str[], inner: ProcessConfig[Unit, Unit, Unit] -> T.Any) -> T.Any:
+async def proc(
+    name: str,
+    args: str[],
+    inner: ProcessConfig[Unit, Unit, Unit] -> T.Any,
+) -> T.Any:
     """
     proc :: (HasProcessContext env, HasLogFunc env, MonadReader env m, MonadIO m, HasCallStack) => FilePath -> [String] -> (ProcessConfig () () () -> m a) -> m a
     -- gives a function the configuration that runs a program with arguments,
@@ -362,7 +399,11 @@ async def proc(name: str, args: str[], inner: ProcessConfig[Unit, Unit, Unit] ->
     return _timed(
         pc.pcWorkingDir,
         _command(path, args),
-        inner(_P.setWorkingDir(pc.pcWorkingDir.x, config) if pc.pcWorkingDir `isinstance` Just else config),
+        inner(
+            _P.setWorkingDir(pc.pcWorkingDir.x, config)
+            if pc.pcWorkingDir `isinstance` Just
+            else config
+        ),
     )
 
 
@@ -396,7 +437,12 @@ def execSpawn(name: str, args: str[]) -> T.Any =
     proc(name, args, setStdin$(inherit) ..> runProcess).__bind__(exitWith ..> liftIO)
 
 
-def _replace_with(directory: Maybe[str], path: str, args: str[], env: EnvVars) -> T.NoReturn:
+def _replace_with(
+    directory: Maybe[str],
+    path: str,
+    args: str[],
+    env: EnvVars,
+) -> T.NoReturn:
     if directory `isinstance` Just:
         _os.chdir(directory.x)
     _sys.stdout.flush()
@@ -430,7 +476,9 @@ def withProcessContextNoLogging(inner: RIO[LoggedProcessContext, T.Any]) -> T.An
     """
     withProcessContextNoLogging :: MonadIO m => RIO LoggedProcessContext a -> m a
     """
-    mkDefaultProcessContext.__bind__(pc => liftIO(runRIO(LoggedProcessContext(pc, LogFunc.__mempty__()), inner)))
+    mkDefaultProcessContext.__bind__(
+        pc => liftIO(runRIO(LoggedProcessContext(pc, LogFunc.__mempty__()), inner))
+    )
 
 
 __all__ = [

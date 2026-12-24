@@ -13,7 +13,14 @@ from prelude.Diagrams.Located import Located
 from prelude.Diagrams.Parametric import atParam, splitAtParam
 from prelude.Diagrams.Path import Path, toPath
 from prelude.Diagrams.Segment import FCubic, FixedSegment, FLinear
-from prelude.Diagrams.Trail import Trail, fixTrail, glueTrail, isLoop, trailVertices, unfixTrail
+from prelude.Diagrams.Trail import (
+    Trail,
+    fixTrail,
+    glueTrail,
+    isLoop,
+    trailVertices,
+    unfixTrail,
+)
 from prelude.Linear.Affine import Point
 from prelude.Linear.Metric import distance
 
@@ -24,7 +31,9 @@ data Deformation(func: Point -> Point):
     -- a Monoid, in which the second one of a <> b comes first
     """
 
-    def __mappend__(self, other: Deformation) -> Deformation = Deformation(self.func `dot` other.func)
+    def __mappend__(self, other: Deformation) -> Deformation = Deformation(
+        self.func `dot` other.func
+    )
 
     @staticmethod
     def __mempty__() -> Deformation = Deformation(ident)
@@ -61,15 +70,27 @@ case def _deformed:
     case(None, d, Located(start, class Trail() as trail) as x) =
         _deformed(0.01 * max(distance(p.unP, start.unP) for p in trailVertices(x)), d, x)
     case(eps, d, Located(_, class Trail() as trail) as x):
-        line = unfixTrail([piece for segment in fixTrail(x) for piece in _pieces(eps, d.func, 100, segment)])
+        line = unfixTrail(
+            [
+                piece
+                for segment in fixTrail(x)
+                for piece in _pieces(eps, d.func, 100, segment)
+            ]
+        )
         return line._replace(unLoc=glueTrail(line.unLoc)) if isLoop(trail) else line
     case(eps, d, x) = Path(tuple(_deformed(eps, d, trail) for trail in toPath(x).trails))
 
 
-def _pieces(eps: float, func: Point -> Point, tries: int, segment: FixedSegment) -> T.List[FixedSegment]:
+def _pieces(
+    eps: float,
+    func: Point -> Point,
+    tries: int,
+    segment: FixedSegment,
+) -> T.List[FixedSegment]:
     changed = _changed(func, segment)
     if not tries or all(
-        distance(func(atParam(segment, t)).unP, atParam(changed, t).unP) < eps for t in (0.25, 0.5, 0.75)
+        distance(func(atParam(segment, t)).unP, atParam(changed, t).unP) < eps
+        for t in (0.25, 0.5, 0.75)
     ):
         return [changed]
     before, after = splitAtParam(segment, 0.5)

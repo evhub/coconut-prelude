@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x53fa45d4
+# __coconut_hash__ = 0xf6566570
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Commonmark/TokParsers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -101,503 +101,511 @@ from prelude.Commonmark.Tokens import Tok  #9 (line in Coconut source)
 from prelude.Commonmark.Tokens import TokType  #9 (line in Coconut source)
 from prelude.Commonmark.Tokens import WordChars  #9 (line in Coconut source)
 from prelude.Commonmark.Tokens import posLT  #9 (line in Coconut source)
-from prelude.Text.Parsec import Parsec  #10 (line in Coconut source)
-from prelude.Text.Parsec import SourcePos  #10 (line in Coconut source)
-from prelude.Text.Parsec import _Err  #10 (line in Coconut source)
-from prelude.Text.Parsec import _Error  #10 (line in Coconut source)
-from prelude.Text.Parsec import _Ok  #10 (line in Coconut source)
-from prelude.Text.Parsec import _Prim  #10 (line in Coconut source)
-from prelude.Text.Parsec import _State  #10 (line in Coconut source)
-from prelude.Text.Parsec import _unknown  #10 (line in Coconut source)
-from prelude.Text.Parsec import incSourceColumn  #10 (line in Coconut source)
-from prelude.Text.Parsec import updatePosString  #10 (line in Coconut source)
+from prelude.Text.Parsec import Parsec  #18 (line in Coconut source)
+from prelude.Text.Parsec import SourcePos  #18 (line in Coconut source)
+from prelude.Text.Parsec import _Err  #18 (line in Coconut source)
+from prelude.Text.Parsec import _Error  #18 (line in Coconut source)
+from prelude.Text.Parsec import _Ok  #18 (line in Coconut source)
+from prelude.Text.Parsec import _Prim  #18 (line in Coconut source)
+from prelude.Text.Parsec import _State  #18 (line in Coconut source)
+from prelude.Text.Parsec import _unknown  #18 (line in Coconut source)
+from prelude.Text.Parsec import incSourceColumn  #18 (line in Coconut source)
+from prelude.Text.Parsec import updatePosString  #18 (line in Coconut source)
 
 
 # These are written as functions of the parser's state, rather than with
 # Parsec's combinators, since they're most of what happens to each token.
 
 
-@_coconut_tco  #28 (line in Coconut source)
-def _next_pos(st: _State, at: int) -> SourcePos:  #28 (line in Coconut source)
-    """Where the token after the one at an index is."""  #29 (line in Coconut source)
-    if at + 1 < len(st.inp):  #30 (line in Coconut source)
-        return st.inp[at + 1].tokPos  #30 (line in Coconut source)
-    return _coconut_tail_call_of(updatePosString)(st.inp[at].tokPos, st.inp[at].tokContents)  #30 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_pos)  #28 (line in Coconut source)
-
-
-@_coconut_tco  #33 (line in Coconut source)
-def _failed(st: _State, idx: int, consumed: bool=False) -> _Error:  #33 (line in Coconut source)
-    return _coconut_tail_call_of(_Error)(_Err(idx, (), st), consumed)  #33 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failed)  #33 (line in Coconut source)
-
-
 @_coconut_tco  #36 (line in Coconut source)
-def _moved(x: T.Any, st: _State, start: int, end: int) -> _Ok:  #36 (line in Coconut source)
-    """That a parser went on from start to end, with the result x."""  #37 (line in Coconut source)
-    if start == end:  #38 (line in Coconut source)
-        return _coconut_tail_call_of(_Ok)(x, end, st, _unknown(end, st))  #39 (line in Coconut source)
-    there = st._replace(pos=_next_pos(st, end - 1 - st.base), start=end)  #40 (line in Coconut source)
-    return _coconut_tail_call_of(_Ok)(x, end, there, _unknown(end, there))  #41 (line in Coconut source)
+def _next_pos(st: _State, at: int) -> SourcePos:  #36 (line in Coconut source)
+    """Where the token after the one at an index is."""  #37 (line in Coconut source)
+    if at + 1 < len(st.inp):  #40 (line in Coconut source)
+        return st.inp[at + 1].tokPos  #39 (line in Coconut source)
+    return _coconut_tail_call_of(updatePosString)(st.inp[at].tokPos, st.inp[at].tokContents)  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_moved)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_pos)  #36 (line in Coconut source)
 
 
-@_coconut_tco  #44 (line in Coconut source)
-def _satisfy(test: _coconut.typing.Callable[[Tok], bool], st: _State, idx: int) -> _coconut.typing.Union[_Ok, _Error]:  #44 (line in Coconut source)
-    at = idx - st.base  #45 (line in Coconut source)
-    if at < len(st.inp) and test(st.inp[at]):  #46 (line in Coconut source)
-        return _coconut_tail_call_of(_moved)(st.inp[at], st, idx, idx + 1)  #47 (line in Coconut source)
-    return _coconut_tail_call_of(_failed)(st, idx)  #48 (line in Coconut source)
+@_coconut_tco  #45 (line in Coconut source)
+def _failed(  #45 (line in Coconut source)
+    st: _State,  #46 (line in Coconut source)
+    idx: int,  #47 (line in Coconut source)
+    consumed: bool=False) -> _Error:  #48 (line in Coconut source)
+    return _coconut_tail_call_of(_Error)(_Err(idx, (), st), consumed)  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_satisfy)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failed)  #45 (line in Coconut source)
 
 
-@_coconut_tco  #51 (line in Coconut source)
-def satisfyTok(test: _coconut.typing.Callable[[Tok], bool]) -> Parsec[Tok]:  #51 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def _moved(x: T.Any, st: _State, start: int, end: int) -> _Ok:  #52 (line in Coconut source)
+    """That a parser went on from start to end, with the result x."""  #53 (line in Coconut source)
+    if start == end:  #54 (line in Coconut source)
+        return _coconut_tail_call_of(_Ok)(x, end, st, _unknown(end, st))  #55 (line in Coconut source)
+    there = st._replace(pos=_next_pos(st, end - 1 - st.base), start=end)  #56 (line in Coconut source)
+    return _coconut_tail_call_of(_Ok)(x, end, there, _unknown(end, there))  #57 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_moved)  #52 (line in Coconut source)
+
+
+@_coconut_tco  #60 (line in Coconut source)
+def _satisfy(test: _coconut.typing.Callable[[Tok], bool], st: _State, idx: int) -> _coconut.typing.Union[_Ok, _Error]:  #60 (line in Coconut source)
+    at = idx - st.base  #61 (line in Coconut source)
+    if at < len(st.inp) and test(st.inp[at]):  #62 (line in Coconut source)
+        return _coconut_tail_call_of(_moved)(st.inp[at], st, idx, idx + 1)  #63 (line in Coconut source)
+    return _coconut_tail_call_of(_failed)(st, idx)  #64 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_satisfy)  #60 (line in Coconut source)
+
+
+@_coconut_tco  #67 (line in Coconut source)
+def satisfyTok(test: _coconut.typing.Callable[[Tok], bool]) -> Parsec[Tok]:  #67 (line in Coconut source)
     """
     satisfyTok :: (Tok -> Bool) -> ParsecT [Tok] s m Tok
-    """  #54 (line in Coconut source)
-    return _coconut_tail_call_of(_Prim)(_coconut_partial(_satisfy, test))  #55 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return _coconut_tail_call_of(_Prim)(_coconut_partial(_satisfy, test))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(satisfyTok)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(satisfyTok)  #67 (line in Coconut source)
 
 
-def _run_of(test: _coconut.typing.Callable[[Tok], bool], st: _State, idx: int) -> int:  #58 (line in Coconut source)
-    """The index after the tokens from idx on that satisfy test."""  #59 (line in Coconut source)
-    return next((i for i in range(idx - st.base, len(st.inp)) if not test(st.inp[i])), len(st.inp)) + st.base  #60 (line in Coconut source)
+def _run_of(test: _coconut.typing.Callable[[Tok], bool], st: _State, idx: int) -> int:  #74 (line in Coconut source)
+    """The index after the tokens from idx on that satisfy test."""  #75 (line in Coconut source)
+    return (  #76 (line in Coconut source)
+        next(  #77 (line in Coconut source)
+            (i for i in range(idx - st.base, len(st.inp)) if not test(st.inp[i])),  #78 (line in Coconut source)
+            len(st.inp))  #79 (line in Coconut source)
+        + st.base)  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_of)  #58 (line in Coconut source)
-
-
-@_coconut_tco  #63 (line in Coconut source)
-def takeWhileTok(test: _coconut.typing.Callable[[Tok], bool]) -> Parsec[T.List[Tok]]:  #63 (line in Coconut source)
-    """
-    takeWhileTok :: (Tok -> Bool) -> ParsecT [Tok] s m [Tok]
-    -- many(satisfyTok(test)), but faster (this one isn't in Haskell's)
-    """  #67 (line in Coconut source)
-    return _coconut_tail_call_of(_Prim)(lambda st, idx: _taken(st, idx, _run_of(test, st, idx)))  #68 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhileTok)  #63 (line in Coconut source)
-
-
-@_coconut_tco  #71 (line in Coconut source)
-def _taken(st: _State, start: int, end: int) -> _Ok:  #71 (line in Coconut source)
-    return _coconut_tail_call_of(_moved)(list(st.inp[start - st.base:end - st.base]), st, start, end)  #72 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_taken)  #71 (line in Coconut source)
-
-
-def hasType(kind: TokType, tok: Tok) -> bool:  #75 (line in Coconut source)
-    """
-    hasType :: TokType -> Tok -> Bool
-    """  #78 (line in Coconut source)
-    return tok.tokType == kind  #79 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasType)  #75 (line in Coconut source)
-
-
-def isSymbol(char: str, tok: Tok) -> bool:  #82 (line in Coconut source)
-    return tok.tokContents == char and (isinstance)(tok.tokType, Symbol)  #82 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSymbol)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_of)  #74 (line in Coconut source)
 
 
 @_coconut_tco  #85 (line in Coconut source)
-def textIs(test: _coconut.typing.Callable[[str], bool], tok: Tok) -> bool:  #85 (line in Coconut source)
+def takeWhileTok(test: _coconut.typing.Callable[[Tok], bool]) -> Parsec[T.List[Tok]]:  #85 (line in Coconut source)
+    """
+    takeWhileTok :: (Tok -> Bool) -> ParsecT [Tok] s m [Tok]
+    -- many(satisfyTok(test)), but faster (this one isn't in Haskell's)
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call_of(_Prim)(lambda st, idx: _taken(st, idx, _run_of(test, st, idx)))  #90 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhileTok)  #85 (line in Coconut source)
+
+
+@_coconut_tco  #93 (line in Coconut source)
+def _taken(st: _State, start: int, end: int) -> _Ok:  #93 (line in Coconut source)
+    return _coconut_tail_call_of(_moved)(list(st.inp[start - st.base:end - st.base]), st, start, end)  #94 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_taken)  #93 (line in Coconut source)
+
+
+def hasType(kind: TokType, tok: Tok) -> bool:  #97 (line in Coconut source)
+    """
+    hasType :: TokType -> Tok -> Bool
+    """  #100 (line in Coconut source)
+    return tok.tokType == kind  #101 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasType)  #97 (line in Coconut source)
+
+
+def isSymbol(char: str, tok: Tok) -> bool:  #104 (line in Coconut source)
+    return (tok.tokContents == char and (isinstance)(tok.tokType, Symbol))  #105 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSymbol)  #104 (line in Coconut source)
+
+
+@_coconut_tco  #109 (line in Coconut source)
+def textIs(test: _coconut.typing.Callable[[str], bool], tok: Tok) -> bool:  #109 (line in Coconut source)
     """
     textIs :: (Text -> Bool) -> Tok -> Bool
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of(test)(tok.tokContents)  #89 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return _coconut_tail_call_of(test)(tok.tokContents)  #113 (line in Coconut source)
 
 
 #: anyTok :: ParsecT [Tok] s m Tok
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(textIs)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(textIs)  #109 (line in Coconut source)
 
 
-anyTok: Parsec[Tok] = satisfyTok(const(True))  #93 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #93 (line in Coconut source)
+anyTok: Parsec[Tok] = satisfyTok(const(True))  #117 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #117 (line in Coconut source)
 
 #: anySymbol :: ParsecT [Tok] s m Tok
-anySymbol: Parsec[Tok] = satisfyTok(lambda tok: (isinstance)(tok.tokType, Symbol))  #96 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #96 (line in Coconut source)
+anySymbol: Parsec[Tok] = satisfyTok(lambda tok: (isinstance)(tok.tokType, Symbol))  #120 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #120 (line in Coconut source)
 
 #: lineEnd :: ParsecT [Tok] s m Tok
-lineEnd: Parsec[Tok] = satisfyTok(lambda tok: (isinstance)(tok.tokType, LineEnd))  #99 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #99 (line in Coconut source)
+lineEnd: Parsec[Tok] = satisfyTok(lambda tok: (isinstance)(tok.tokType, LineEnd))  #123 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #123 (line in Coconut source)
 
 #: spaceTok :: ParsecT [Tok] s m Tok
-spaceTok: Parsec[Tok] = satisfyTok(lambda tok: (isinstance)(tok.tokType, Spaces))  #102 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #102 (line in Coconut source)
+spaceTok: Parsec[Tok] = satisfyTok(lambda tok: (isinstance)(tok.tokType, Spaces))  #126 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #126 (line in Coconut source)
 
 
-@_coconut_tco  #105 (line in Coconut source)
-def symbol(char: str) -> Parsec[Tok]:  #105 (line in Coconut source)
+@_coconut_tco  #129 (line in Coconut source)
+def symbol(char: str) -> Parsec[Tok]:  #129 (line in Coconut source)
     """
     symbol :: Char -> ParsecT [Tok] s m Tok
-    """  #108 (line in Coconut source)
-    return _coconut_tail_call_of(satisfyTok)(_coconut_partial(isSymbol, char))  #109 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return _coconut_tail_call_of(satisfyTok)(_coconut_partial(isSymbol, char))  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(symbol)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(symbol)  #129 (line in Coconut source)
 
 
-@_coconut_tco  #112 (line in Coconut source)
-def symbols(char: str) -> Parsec[T.List[Tok]]:  #112 (line in Coconut source)
+@_coconut_tco  #136 (line in Coconut source)
+def symbols(char: str) -> Parsec[T.List[Tok]]:  #136 (line in Coconut source)
     """
     symbols :: Char -> ParsecT [Tok] s m [Tok]
     -- many(symbol(char)) (this one isn't in Haskell's)
-    """  #116 (line in Coconut source)
-    return _coconut_tail_call_of(takeWhileTok)(_coconut_partial(isSymbol, char))  #117 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(takeWhileTok)(_coconut_partial(isSymbol, char))  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(symbols)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(symbols)  #136 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
-def oneOfToks(kinds: _coconut.typing.Iterable[TokType]) -> Parsec[Tok]:  #120 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def oneOfToks(kinds: _coconut.typing.Iterable[TokType]) -> Parsec[Tok]:  #144 (line in Coconut source)
     """
     oneOfToks :: [TokType] -> ParsecT [Tok] s m Tok
-    """  #123 (line in Coconut source)
-    _coconut_where_found_0 = frozenset(kinds)  #125 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    _coconut_where_found_0 = frozenset(kinds)  #149 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(satisfyTok)(lambda tok: tok.tokType in _coconut_where_found_0)  #124 (line in Coconut source)
+    return _coconut_tail_call_of(satisfyTok)(lambda tok: tok.tokType in _coconut_where_found_0)  #148 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(oneOfToks)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(oneOfToks)  #144 (line in Coconut source)
 
 
-@_coconut_tco  #128 (line in Coconut source)
-def noneOfToks(kinds: _coconut.typing.Iterable[TokType]) -> Parsec[Tok]:  #128 (line in Coconut source)
+@_coconut_tco  #152 (line in Coconut source)
+def noneOfToks(kinds: _coconut.typing.Iterable[TokType]) -> Parsec[Tok]:  #152 (line in Coconut source)
     """
     noneOfToks :: [TokType] -> ParsecT [Tok] s m Tok
-    """  #131 (line in Coconut source)
-    _coconut_where_found_1 = frozenset(kinds)  #133 (line in Coconut source)
+    """  #155 (line in Coconut source)
+    _coconut_where_found_1 = frozenset(kinds)  #157 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(satisfyTok)(lambda tok: tok.tokType not in _coconut_where_found_1)  #132 (line in Coconut source)
+    return _coconut_tail_call_of(satisfyTok)(lambda tok: tok.tokType not in _coconut_where_found_1)  #156 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(noneOfToks)  #128 (line in Coconut source)
-
-
-def _is_white(tok: Tok) -> bool:  #136 (line in Coconut source)
-    return (isinstance)(tok.tokType, (Spaces, LineEnd))  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(noneOfToks)  #152 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_white)  #136 (line in Coconut source)
+def _is_white(tok: Tok) -> bool:  #160 (line in Coconut source)
+    return (isinstance)(tok.tokType, (Spaces, LineEnd))  #160 (line in Coconut source)
 
 
-@_coconut_tco  #139 (line in Coconut source)
-def _whitespace(st: _State, idx: int) -> _coconut.typing.Union[_Ok, _Error]:  #139 (line in Coconut source)
-    end = _run_of(_is_white, st, idx)  #140 (line in Coconut source)
-    if end > idx:  #141 (line in Coconut source)
-        return _coconut_tail_call_of(_taken)(st, idx, end)  #141 (line in Coconut source)
-    return _coconut_tail_call_of(_failed)(st, idx)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_white)  #160 (line in Coconut source)
+
+
+@_coconut_tco  #163 (line in Coconut source)
+def _whitespace(st: _State, idx: int) -> _coconut.typing.Union[_Ok, _Error]:  #163 (line in Coconut source)
+    end = _run_of(_is_white, st, idx)  #164 (line in Coconut source)
+    if end > idx:  #165 (line in Coconut source)
+        return _coconut_tail_call_of(_taken)(st, idx, end)  #165 (line in Coconut source)
+    return _coconut_tail_call_of(_failed)(st, idx)  #165 (line in Coconut source)
 
 
 #: whitespace :: ParsecT [Tok] s m [Tok]
 #: -- one or more spaces and line endings
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_whitespace)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_whitespace)  #163 (line in Coconut source)
 
 
-whitespace: Parsec[T.List[Tok]] = _Prim(_whitespace)  #146 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #146 (line in Coconut source)
+whitespace: Parsec[T.List[Tok]] = _Prim(_whitespace)  #170 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #170 (line in Coconut source)
 
 
-@_coconut_tco  #149 (line in Coconut source)
-def satisfyWord(test: _coconut.typing.Callable[[str], bool]) -> Parsec[Tok]:  #149 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
+def satisfyWord(test: _coconut.typing.Callable[[str], bool]) -> Parsec[Tok]:  #173 (line in Coconut source)
     """
     satisfyWord :: (Text -> Bool) -> ParsecT [Tok] s m Tok
-    """  #152 (line in Coconut source)
-    return _coconut_tail_call_of(satisfyTok)(lambda tok: (isinstance)(tok.tokType, WordChars) and test(tok.tokContents))  #153 (line in Coconut source)
+    """  #176 (line in Coconut source)
+    return _coconut_tail_call_of(satisfyTok)(lambda tok: (isinstance)(tok.tokType, WordChars) and test(tok.tokContents))  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(satisfyWord)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(satisfyWord)  #173 (line in Coconut source)
 
 
-@_coconut_tco  #156 (line in Coconut source)
-def skipWhile(test: _coconut.typing.Callable[[Tok], bool]) -> Parsec[Unit]:  #156 (line in Coconut source)
+@_coconut_tco  #180 (line in Coconut source)
+def skipWhile(test: _coconut.typing.Callable[[Tok], bool]) -> Parsec[Unit]:  #180 (line in Coconut source)
     """
     skipWhile :: (Tok -> Bool) -> ParsecT [Tok] u m ()
-    """  #159 (line in Coconut source)
-    return _coconut_tail_call_of(_Prim)(lambda st, idx: _moved((), st, idx, _run_of(test, st, idx)))  #160 (line in Coconut source)
+    """  #183 (line in Coconut source)
+    return _coconut_tail_call_of(_Prim)(lambda st, idx: _moved((), st, idx, _run_of(test, st, idx)))  #184 (line in Coconut source)
 
 
 #: skipSpaces :: ParsecT [Tok] u m ()
 #: -- skipWhile(hasType$(Spaces())) (this one isn't in Haskell's)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipWhile)  #156 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipWhile)  #180 (line in Coconut source)
 
 
-skipSpaces: Parsec[Unit] = skipWhile(lambda tok: (isinstance)(tok.tokType, Spaces))  #165 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #165 (line in Coconut source)
+skipSpaces: Parsec[Unit] = skipWhile(lambda tok: (isinstance)(tok.tokType, Spaces))  #189 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #189 (line in Coconut source)
 
 
 # Columns of spaces, some of which can be part of a tab:
 
 
-@_coconut_tco  #171 (line in Coconut source)
-def _gobble(need_all: bool, columns: int, st: _State, idx: int) -> _coconut.typing.Union[_Ok, _Error]:  #171 (line in Coconut source)
-    end = _run_of(lambda tok: (isinstance)(tok.tokType, Spaces), st, idx)  #172 (line in Coconut source)
-    before = _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (0,), lambda: scan((_coconut.operator.add), (_width(st, i - st.base) for i in range(idx, end))))))  #173 (line in Coconut source)
+@_coconut_tco  #195 (line in Coconut source)
+def _gobble(need_all: bool, columns: int, st: _State, idx: int) -> _coconut.typing.Union[_Ok, _Error]:  #195 (line in Coconut source)
+    end = _run_of(lambda tok: (isinstance)(tok.tokType, Spaces), st, idx)  #196 (line in Coconut source)
+    before = _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (0,), lambda: scan((_coconut.operator.add), (_width(st, i - st.base) for i in range(idx, end))))))  #197 (line in Coconut source)
 # how many tokens are used whole, and how many columns those have
-    whole, used = [(i, n) for i, n in enumerate(before) if n <= columns][-1]  #175 (line in Coconut source)
-    stop = idx + whole  #176 (line in Coconut source)
-    if used == columns or stop == end:  #177 (line in Coconut source)
-        if need_all and used < columns:  #178 (line in Coconut source)
-            return _coconut_tail_call_of(_failed)(st, idx)  #178 (line in Coconut source)
-        return _coconut_tail_call_of(_moved)(used, st, idx, stop)  #178 (line in Coconut source)
-    at = stop - st.base  #179 (line in Coconut source)
-    tok = st.inp[at]  #180 (line in Coconut source)
-    pos = incSourceColumn(tok.tokPos, columns - used)  #181 (line in Coconut source)
-    split = Tok(Spaces(), pos, " " * (_width(st, at) - (columns - used)))  #182 (line in Coconut source)
+    whole, used = [(i, n) for i, n in enumerate(before) if n <= columns][-1]  #199 (line in Coconut source)
+    stop = idx + whole  #200 (line in Coconut source)
+    if used == columns or stop == end:  #201 (line in Coconut source)
+        if need_all and used < columns:  #204 (line in Coconut source)
+            return _coconut_tail_call_of(_failed)(st, idx)  #203 (line in Coconut source)
+        return _coconut_tail_call_of(_moved)(used, st, idx, stop)  #205 (line in Coconut source)
+    at = stop - st.base  #207 (line in Coconut source)
+    tok = st.inp[at]  #208 (line in Coconut source)
+    pos = incSourceColumn(tok.tokPos, columns - used)  #209 (line in Coconut source)
+    split = Tok(Spaces(), pos, " " * (_width(st, at) - (columns - used)))  #210 (line in Coconut source)
 # (the index goes up, since part of a token was used)
-    there = _State([split, *st.inp[at + 1:]], stop + 1, pos, stop + 1, st.user)  #184 (line in Coconut source)
-    return _coconut_tail_call_of(_Ok)(columns, stop + 1, there, _unknown(stop + 1, there))  #185 (line in Coconut source)
+    there = _State([split, *st.inp[at + 1:]], stop + 1, pos, stop + 1, st.user)  #212 (line in Coconut source)
+    return _coconut_tail_call_of(_Ok)(columns, stop + 1, there, _unknown(stop + 1, there))  #213 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gobble)  #171 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gobble)  #195 (line in Coconut source)
 
 
-def _width(st: _State, at: int) -> int:  #188 (line in Coconut source)
-    return _next_pos(st, at).sourceColumn - st.inp[at].tokPos.sourceColumn  #188 (line in Coconut source)
+def _width(st: _State, at: int) -> int:  #216 (line in Coconut source)
+    return (_next_pos(st, at).sourceColumn - st.inp[at].tokPos.sourceColumn)  #217 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_width)  #188 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_width)  #216 (line in Coconut source)
 
 
-@_coconut_tco  #191 (line in Coconut source)
-def gobbleSpaces(columns: int) -> Parsec[int]:  #191 (line in Coconut source)
+@_coconut_tco  #221 (line in Coconut source)
+def gobbleSpaces(columns: int) -> Parsec[int]:  #221 (line in Coconut source)
     """
     gobbleSpaces :: Int -> ParsecT [Tok] u m Int
     -- exactly this many columns of spaces, which can be part of a tab
-    """  #195 (line in Coconut source)
-    return _coconut_tail_call_of(_Prim)(_coconut_partial(_gobble, True, columns))  #196 (line in Coconut source)
+    """  #225 (line in Coconut source)
+    return _coconut_tail_call_of(_Prim)(_coconut_partial(_gobble, True, columns))  #226 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gobbleSpaces)  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gobbleSpaces)  #221 (line in Coconut source)
 
 
-@_coconut_tco  #199 (line in Coconut source)
-def gobbleUpToSpaces(columns: int) -> Parsec[int]:  #199 (line in Coconut source)
+@_coconut_tco  #229 (line in Coconut source)
+def gobbleUpToSpaces(columns: int) -> Parsec[int]:  #229 (line in Coconut source)
     """
     gobbleUpToSpaces :: Int -> ParsecT [Tok] u m Int
     -- this many columns of spaces at most, and how many there were
-    """  #203 (line in Coconut source)
-    return _coconut_tail_call_of(_Prim)(_coconut_partial(_gobble, False, columns))  #204 (line in Coconut source)
+    """  #233 (line in Coconut source)
+    return _coconut_tail_call_of(_Prim)(_coconut_partial(_gobble, False, columns))  #234 (line in Coconut source)
 
 
 #: nonindentSpaces :: ParsecT [Tok] u m ()
 #: -- up to three
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gobbleUpToSpaces)  #199 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gobbleUpToSpaces)  #229 (line in Coconut source)
 
 
-nonindentSpaces: Parsec[Unit] = gobbleUpToSpaces(3).__fmap__(const(()))  #209 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #209 (line in Coconut source)
+nonindentSpaces: Parsec[Unit] = gobbleUpToSpaces(3).__fmap__(const(()))  #239 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #239 (line in Coconut source)
 
 
 # What a parser went over:
 
 
-_here: Parsec[(_coconut.typing.Tuple[_State, int])] = _Prim(lambda st, idx: _Ok((st, idx), idx, st, _unknown(idx, st)))  #215 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #215 (line in Coconut source)
+_here: Parsec[(_coconut.typing.Tuple[_State, int])] = _Prim(lambda st, idx: _Ok((st, idx), idx, st, _unknown(idx, st)))  #245 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #245 (line in Coconut source)
 
 
-def _between(start: _State, start_idx: int, end: _State) -> T.List[Tok]:  #218 (line in Coconut source)
+def _between(start: _State, start_idx: int, end: _State) -> T.List[Tok]:  #248 (line in Coconut source)
 # (which can be part of a token, if that was a tab, so the end is a position)
-    return list(_itertools.takewhile(  #220 (line in Coconut source)
-        lambda tok: posLT(tok.tokPos, end.pos), (start.inp[i] for i in range(start_idx - start.base, len(start.inp)))))  #221 (line in Coconut source)
+    return list(_itertools.takewhile(  #250 (line in Coconut source)
+        lambda tok: posLT(tok.tokPos, end.pos),  #251 (line in Coconut source)
+        (start.inp[i] for i in range(start_idx - start.base, len(start.inp)))))  #252 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #218 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #248 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #225 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #256 (line in Coconut source)
 
-@_coconut_tco  #225 (line in Coconut source)
-def withRaw(p: Parsec[_coconut_typevar_A_0]) -> Parsec[(_coconut.typing.Tuple[_coconut_typevar_A_0, T.List[Tok]])]:  #225 (line in Coconut source)
+@_coconut_tco  #256 (line in Coconut source)
+def withRaw(p: Parsec[_coconut_typevar_A_0]) -> Parsec[(_coconut.typing.Tuple[_coconut_typevar_A_0, T.List[Tok]])]:  #256 (line in Coconut source)
     """
     withRaw :: ParsecT [Tok] s m a -> ParsecT [Tok] s m (a, [Tok])
     -- p's result, and the tokens that it went over
-    """  #229 (line in Coconut source)
-    @_coconut_tco  #230 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #230 (line in Coconut source)
-    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #230 (line in Coconut source)
-        _coconut_match_check_0 = False  #230 (line in Coconut source)
-        if TYPE_CHECKING:  #230 (line in Coconut source)
-            _coconut_match_set_name_start = _coconut_sentinel  #230 (line in Coconut source)
-            _coconut_match_set_name_idx = _coconut_sentinel  #230 (line in Coconut source)
-            start = _coconut_sentinel  #230 (line in Coconut source)
-            idx = _coconut_sentinel  #230 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #230 (line in Coconut source)
+    """  #260 (line in Coconut source)
+    @_coconut_tco  #261 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #261 (line in Coconut source)
+    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #261 (line in Coconut source)
+        _coconut_match_check_0 = False  #261 (line in Coconut source)
+        if TYPE_CHECKING:  #261 (line in Coconut source)
+            _coconut_match_set_name_start = _coconut_sentinel  #261 (line in Coconut source)
+            _coconut_match_set_name_idx = _coconut_sentinel  #261 (line in Coconut source)
+            start = _coconut_sentinel  #261 (line in Coconut source)
+            idx = _coconut_sentinel  #261 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #261 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #230 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #230 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_args[0]  #230 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #230 (line in Coconut source)
-                _coconut_match_set_name_start = _coconut_match_temp_0[0]  #230 (line in Coconut source)
-                _coconut_match_set_name_idx = _coconut_match_temp_0[1]  #230 (line in Coconut source)
-                if not _coconut_match_kwargs:  #230 (line in Coconut source)
-                    _coconut_match_check_0 = True  #230 (line in Coconut source)
-        if _coconut_match_check_0:  #230 (line in Coconut source)
-            start = _coconut_match_set_name_start  #230 (line in Coconut source)
-            idx = _coconut_match_set_name_idx  #230 (line in Coconut source)
-        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #230 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_here.__bind__(def ((start, idx)) => p.__bind__(\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #230 (line in Coconut source)
-        if _coconut_match_check_0 is False:  #230 (line in Coconut source)
-            raise _coconut_FunctionMatchError('_here.__bind__(def ((start, idx)) => p.__bind__(', _coconut_match_args, _coconut_match_kwargs)  #230 (line in Coconut source)
-        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #230 (line in Coconut source)
-            if TYPE_CHECKING:  #230 (line in Coconut source)
-                x = _coconut.typing.cast(_coconut.typing.Any, None)  #231 (line in Coconut source)
-            else:  #230 (line in Coconut source)
-                try: x = _coconut_lambda_locals_0['x'] if 'x' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #230 (line in Coconut source)
-                except _coconut.NameError: pass  #230 (line in Coconut source)
-            if TYPE_CHECKING:  #230 (line in Coconut source)
-                _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((x, _between(start, idx, end))) for [end, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #231 (line in Coconut source)
-            else:  #230 (line in Coconut source)
-                @_coconut_match_params('1 _coconut_match_arg_0')  #230 (line in Coconut source)
-                def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #230 (line in Coconut source)
-                    _coconut_match_check_1 = False  #230 (line in Coconut source)
-                    if TYPE_CHECKING:  #230 (line in Coconut source)
-                        _coconut_match_set_name_end = _coconut_sentinel  #230 (line in Coconut source)
-                        end = _coconut_sentinel  #230 (line in Coconut source)
-                    _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #231 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #261 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #261 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #261 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #261 (line in Coconut source)
+                _coconut_match_set_name_start = _coconut_match_temp_0[0]  #261 (line in Coconut source)
+                _coconut_match_set_name_idx = _coconut_match_temp_0[1]  #261 (line in Coconut source)
+                if not _coconut_match_kwargs:  #261 (line in Coconut source)
+                    _coconut_match_check_0 = True  #261 (line in Coconut source)
+        if _coconut_match_check_0:  #261 (line in Coconut source)
+            start = _coconut_match_set_name_start  #261 (line in Coconut source)
+            idx = _coconut_match_set_name_idx  #261 (line in Coconut source)
+        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #261 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_here.__bind__(def ((start, idx)) => p.__bind__(\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #261 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #261 (line in Coconut source)
+            raise _coconut_FunctionMatchError('_here.__bind__(def ((start, idx)) => p.__bind__(', _coconut_match_args, _coconut_match_kwargs)  #261 (line in Coconut source)
+        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #261 (line in Coconut source)
+            if TYPE_CHECKING:  #261 (line in Coconut source)
+                x = _coconut.typing.cast(_coconut.typing.Any, None)  #262 (line in Coconut source)
+            else:  #261 (line in Coconut source)
+                try: x = _coconut_lambda_locals_0['x'] if 'x' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #261 (line in Coconut source)
+                except _coconut.NameError: pass  #261 (line in Coconut source)
+            if TYPE_CHECKING:  #261 (line in Coconut source)
+                _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((x, _between(start, idx, end))) for [end, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #262 (line in Coconut source)
+            else:  #261 (line in Coconut source)
+                @_coconut_match_params('1 _coconut_match_arg_0')  #261 (line in Coconut source)
+                def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #261 (line in Coconut source)
+                    _coconut_match_check_1 = False  #261 (line in Coconut source)
+                    if TYPE_CHECKING:  #261 (line in Coconut source)
+                        _coconut_match_set_name_end = _coconut_sentinel  #261 (line in Coconut source)
+                        end = _coconut_sentinel  #261 (line in Coconut source)
+                    _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #262 (line in Coconut source)
 
-                    _coconut_match_args_len = _coconut.len(_coconut_match_args)  #230 (line in Coconut source)
-                    if _coconut_match_args_len == 1:  #230 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_args[0]  #230 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #230 (line in Coconut source)
-                            _coconut_match_set_name_end = _coconut_match_temp_1[0]  #230 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #230 (line in Coconut source)
-                                _coconut_match_check_1 = True  #230 (line in Coconut source)
-                    if _coconut_match_check_1:  #230 (line in Coconut source)
-                        end = _coconut_match_set_name_end  #230 (line in Coconut source)
-                    if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #230 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'x => _here.__fmap__(def ((end, _)) => (x, _between(start, idx, end)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #230 (line in Coconut source)
-                    if _coconut_match_check_1 is False:  #230 (line in Coconut source)
-                        raise _coconut_FunctionMatchError('x => _here.__fmap__(def ((end, _)) => (x, _between(start, idx, end)))', _coconut_match_args, _coconut_match_kwargs)  #230 (line in Coconut source)
-                    return (x, _between(start, idx, end))  #231 (line in Coconut source)
+                    _coconut_match_args_len = _coconut.len(_coconut_match_args)  #261 (line in Coconut source)
+                    if _coconut_match_args_len == 1:  #261 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_args[0]  #261 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #261 (line in Coconut source)
+                            _coconut_match_set_name_end = _coconut_match_temp_1[0]  #261 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #261 (line in Coconut source)
+                                _coconut_match_check_1 = True  #261 (line in Coconut source)
+                    if _coconut_match_check_1:  #261 (line in Coconut source)
+                        end = _coconut_match_set_name_end  #261 (line in Coconut source)
+                    if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #261 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'x => _here.__fmap__(def ((end, _)) => (x, _between(start, idx, end)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #261 (line in Coconut source)
+                    if _coconut_match_check_1 is False:  #261 (line in Coconut source)
+                        raise _coconut_FunctionMatchError('x => _here.__fmap__(def ((end, _)) => (x, _between(start, idx, end)))', _coconut_match_args, _coconut_match_kwargs)  #261 (line in Coconut source)
+                    return (x, _between(start, idx, end))  #262 (line in Coconut source)
 
-            return _coconut_lambda_1  #230 (line in Coconut source)
-        return _coconut_tail_call_of(p.__bind__)(  #230 (line in Coconut source)
-            lambda x: _here.__fmap__(((lambda _coconut_lambda_arg_0: ([((x, _between(start, idx, end))) for [end, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: x, ))))))  #231 (line in Coconut source)
+            return _coconut_lambda_1  #261 (line in Coconut source)
+        return _coconut_tail_call_of(p.__bind__)(  #261 (line in Coconut source)
+            lambda x: _here.__fmap__(((lambda _coconut_lambda_arg_0: ([((x, _between(start, idx, end))) for [end, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: x, ))))))  #262 (line in Coconut source)
 
-    return _coconut_tail_call_of(_here.__bind__)(_coconut_lambda_0)  #230 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withRaw)  #225 (line in Coconut source)
+    return _coconut_tail_call_of(_here.__bind__)(_coconut_lambda_0)  #261 (line in Coconut source)
 
 
-def isOneOfCI(words: _coconut.typing.Iterable[str], word: str) -> bool:  #235 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withRaw)  #256 (line in Coconut source)
+
+
+def isOneOfCI(words: _coconut.typing.Iterable[str], word: str) -> bool:  #266 (line in Coconut source)
     """
     isOneOfCI :: [Text] -> Text -> Bool
     -- whether one of words (in lowercase) is this one, whatever its case
-    """  #239 (line in Coconut source)
-    return word.lower() in words  #240 (line in Coconut source)
+    """  #270 (line in Coconut source)
+    return word.lower() in words  #271 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isOneOfCI)  #235 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isOneOfCI)  #266 (line in Coconut source)
 
 
-@_coconut_tco  #243 (line in Coconut source)
-def skipManyTill(p: Parsec[T.Any], stop: Parsec[T.Any]) -> Parsec[Unit]:  #243 (line in Coconut source)
+@_coconut_tco  #274 (line in Coconut source)
+def skipManyTill(p: Parsec[T.Any], stop: Parsec[T.Any]) -> Parsec[Unit]:  #274 (line in Coconut source)
     """
     skipManyTill :: ParsecT s u m a -> ParsecT s u m b -> ParsecT s u m ()
-    """  #246 (line in Coconut source)
-    return _coconut_tail_call_of(stop.__fmap__(const(())).__alt__)(p.__bind__(lambda _: skipManyTill(p, stop)))  #247 (line in Coconut source)
+    """  #277 (line in Coconut source)
+    return _coconut_tail_call_of(stop.__fmap__(const(())).__alt__)(p.__bind__(lambda _: skipManyTill(p, stop)))  #278 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipManyTill)  #243 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipManyTill)  #274 (line in Coconut source)
 
 
-@_coconut_tco  #250 (line in Coconut source)
-def _blank_line(st: _State, idx: int) -> _coconut.typing.Union[_Ok, _Error]:  #250 (line in Coconut source)
-    at = _run_of(lambda tok: (isinstance)(tok.tokType, Spaces), st, idx) - st.base  #251 (line in Coconut source)
-    ends = at < len(st.inp) and (isinstance)(st.inp[at].tokType, LineEnd)  #252 (line in Coconut source)
-    if ends:  #253 (line in Coconut source)
-        return _coconut_tail_call_of(_moved)((), st, idx, at + st.base + 1)  #253 (line in Coconut source)
-    return _coconut_tail_call_of(_failed)(st, idx)  #253 (line in Coconut source)
+@_coconut_tco  #281 (line in Coconut source)
+def _blank_line(st: _State, idx: int) -> _coconut.typing.Union[_Ok, _Error]:  #281 (line in Coconut source)
+    at = _run_of(lambda tok: (isinstance)(tok.tokType, Spaces), st, idx) - st.base  #282 (line in Coconut source)
+    ends = at < len(st.inp) and (isinstance)(st.inp[at].tokType, LineEnd)  #283 (line in Coconut source)
+    if ends:  #284 (line in Coconut source)
+        return _coconut_tail_call_of(_moved)((), st, idx, at + st.base + 1)  #284 (line in Coconut source)
+    return _coconut_tail_call_of(_failed)(st, idx)  #284 (line in Coconut source)
 
 
 #: blankLine :: ParsecT [Tok] s m ()
 #: -- spaces, and the end of the line
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_blank_line)  #250 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_blank_line)  #281 (line in Coconut source)
 
 
-blankLine: Parsec[Unit] = _Prim(_blank_line)  #258 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #258 (line in Coconut source)
+blankLine: Parsec[Unit] = _Prim(_blank_line)  #289 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #289 (line in Coconut source)
 
 
-@_coconut_tco  #261 (line in Coconut source)
-def _rest_of_line(st: _State, idx: int) -> _Ok:  #261 (line in Coconut source)
-    _coconut_where_end_0 = _run_of(lambda tok: not (isinstance)(tok.tokType, LineEnd), st, idx)  #263 (line in Coconut source)
+@_coconut_tco  #292 (line in Coconut source)
+def _rest_of_line(st: _State, idx: int) -> _Ok:  #292 (line in Coconut source)
+    _coconut_where_end_0 = _run_of(lambda tok: not (isinstance)(tok.tokType, LineEnd), st, idx)  #294 (line in Coconut source)
 
 
 #: restOfLine :: ParsecT [Tok] s m [Tok]
 #: -- with its ending
-    return _coconut_tail_call_of(_taken)(st, idx, min(_coconut_where_end_0 + 1, st.base + len(st.inp)))  #262 (line in Coconut source)
+    return _coconut_tail_call_of(_taken)(st, idx, min(_coconut_where_end_0 + 1, st.base + len(st.inp)))  #293 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rest_of_line)  #261 (line in Coconut source)
-
-
-restOfLine: Parsec[T.List[Tok]] = _Prim(_rest_of_line)  #268 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #268 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rest_of_line)  #292 (line in Coconut source)
 
 
-@_coconut_tco  #271 (line in Coconut source)
-def guard_(ok: T.Any) -> Parsec[Unit]:  #271 (line in Coconut source)
-    """guard, for these parsers."""  #272 (line in Coconut source)
-    return _coconut_tail_call_of(_Prim)(lambda st, idx: _Ok((), idx, st, _unknown(idx, st)) if ok else _failed(st, idx))  #273 (line in Coconut source)
+restOfLine: Parsec[T.List[Tok]] = _Prim(_rest_of_line)  #299 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #299 (line in Coconut source)
+
+
+@_coconut_tco  #302 (line in Coconut source)
+def guard_(ok: T.Any) -> Parsec[Unit]:  #302 (line in Coconut source)
+    """guard, for these parsers."""  #303 (line in Coconut source)
+    return _coconut_tail_call_of(_Prim)(lambda st, idx: _Ok((), idx, st, _unknown(idx, st)) if ok else _failed(st, idx))  #304 (line in Coconut source)
 
 
 #: atLineEnd :: ParsecT [Tok] s m ()
 #: -- whether the line, or the input, ends here (this one isn't in Haskell's)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(guard_)  #271 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(guard_)  #302 (line in Coconut source)
 
 
-atLineEnd: Parsec[Unit] = _Prim(lambda st, idx: (  #278 (line in Coconut source)
-    _Ok((), idx, st, _unknown(idx, st))  #279 (line in Coconut source)
-    if idx - st.base >= len(st.inp) or (isinstance)(st.inp[idx - st.base].tokType, LineEnd)  #280 (line in Coconut source)
-    else _failed(st, idx)))  #281 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #278 (line in Coconut source)
+atLineEnd: Parsec[Unit] = _Prim(lambda st, idx: (  #309 (line in Coconut source)
+    _Ok((), idx, st, _unknown(idx, st))  #310 (line in Coconut source)
+    if idx - st.base >= len(st.inp) or (isinstance)(st.inp[idx - st.base].tokType, LineEnd)  #311 (line in Coconut source)
+    else _failed(st, idx)))  #312 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #309 (line in Coconut source)
 
 
-__all__ = [  #285 (line in Coconut source)
-    "satisfyTok",  #286 (line in Coconut source)
-    "takeWhileTok",  #287 (line in Coconut source)
-    "hasType",  #288 (line in Coconut source)
-    "isSymbol",  #289 (line in Coconut source)
-    "textIs",  #290 (line in Coconut source)
-    "anyTok",  #291 (line in Coconut source)
-    "anySymbol",  #292 (line in Coconut source)
-    "lineEnd",  #293 (line in Coconut source)
-    "spaceTok",  #294 (line in Coconut source)
-    "symbol",  #295 (line in Coconut source)
-    "symbols",  #296 (line in Coconut source)
-    "oneOfToks",  #297 (line in Coconut source)
-    "noneOfToks",  #298 (line in Coconut source)
-    "whitespace",  #299 (line in Coconut source)
-    "satisfyWord",  #300 (line in Coconut source)
-    "skipWhile",  #301 (line in Coconut source)
-    "skipSpaces",  #302 (line in Coconut source)
-    "gobbleSpaces",  #303 (line in Coconut source)
-    "gobbleUpToSpaces",  #304 (line in Coconut source)
-    "nonindentSpaces",  #305 (line in Coconut source)
-    "withRaw",  #306 (line in Coconut source)
-    "isOneOfCI",  #307 (line in Coconut source)
-    "skipManyTill",  #308 (line in Coconut source)
-    "blankLine",  #309 (line in Coconut source)
-    "restOfLine",  #310 (line in Coconut source)
-    "guard_",  #311 (line in Coconut source)
-    "atLineEnd"]  #312 (line in Coconut source)
+__all__ = [  #316 (line in Coconut source)
+    "satisfyTok",  #317 (line in Coconut source)
+    "takeWhileTok",  #318 (line in Coconut source)
+    "hasType",  #319 (line in Coconut source)
+    "isSymbol",  #320 (line in Coconut source)
+    "textIs",  #321 (line in Coconut source)
+    "anyTok",  #322 (line in Coconut source)
+    "anySymbol",  #323 (line in Coconut source)
+    "lineEnd",  #324 (line in Coconut source)
+    "spaceTok",  #325 (line in Coconut source)
+    "symbol",  #326 (line in Coconut source)
+    "symbols",  #327 (line in Coconut source)
+    "oneOfToks",  #328 (line in Coconut source)
+    "noneOfToks",  #329 (line in Coconut source)
+    "whitespace",  #330 (line in Coconut source)
+    "satisfyWord",  #331 (line in Coconut source)
+    "skipWhile",  #332 (line in Coconut source)
+    "skipSpaces",  #333 (line in Coconut source)
+    "gobbleSpaces",  #334 (line in Coconut source)
+    "gobbleUpToSpaces",  #335 (line in Coconut source)
+    "nonindentSpaces",  #336 (line in Coconut source)
+    "withRaw",  #337 (line in Coconut source)
+    "isOneOfCI",  #338 (line in Coconut source)
+    "skipManyTill",  #339 (line in Coconut source)
+    "blankLine",  #340 (line in Coconut source)
+    "restOfLine",  #341 (line in Coconut source)
+    "guard_",  #342 (line in Coconut source)
+    "atLineEnd"]  #343 (line in Coconut source)

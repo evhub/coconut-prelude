@@ -2,7 +2,19 @@
 
 import typing as T
 
-from prelude import \fmap, EQ, Just, Left, Maybe, Ordering, Right, fst, nothing, show, snd
+from prelude import (
+    \fmap,
+    EQ,
+    Just,
+    Left,
+    Maybe,
+    Ordering,
+    Right,
+    fst,
+    nothing,
+    show,
+    snd,
+)
 from prelude.base.instances import instance
 import prelude.Data.IntMap.NonEmpty as NEI
 import prelude.Data.IntSet.NonEmpty as NEIS
@@ -25,7 +37,9 @@ _plus_one: T.Any -> T.Any = (.+1)
 
 
 def test_nemap_is_a_map() -> None:
-    assert (counts, counts `isinstance` frozendict, M.lookup("a", counts)) == ({"a": 4, "b": 2}, True, Just(4))
+    assert (counts, counts `isinstance` frozendict, M.lookup("a", counts)) == (
+        {"a": 4, "b": 2}, True, Just(4)
+    )
     assert (sum(counts.values()), fmap(_plus_one, counts)) == (6, {"a": 5, "b": 3})
     assert type(fmap(_plus_one, counts)) is NEMap
     assert NEM.delete("a", NEM.delete("b", counts)) == {}
@@ -33,9 +47,21 @@ def test_nemap_is_a_map() -> None:
 
 
 def test_nemap_from_maps() -> None:
-    assert (NEM.nonEmptyMap({}), NEM.nonEmptyMap({"a": 1})) == (nothing, Just(NEMap({"a": 1})))
-    assert (NEM.withNonEmpty(0, NEM.findMax ..> snd, counts), NEM.withNonEmpty(0, NEM.findMax ..> snd, {})) == (2, 0)
-    assert NEM.insertMap("x", 1, {}) == NEM.singleton("x", 1) == NEM.fromList(NonEmpty(("x", 1)))
+    assert (NEM.nonEmptyMap({}), NEM.nonEmptyMap({"a": 1})) == (
+        nothing, Just(NEMap({"a": 1}))
+    )
+    assert (
+        (
+            NEM.withNonEmpty(0, NEM.findMax ..> snd, counts),
+            NEM.withNonEmpty(0, NEM.findMax ..> snd, {}),
+        )
+        == (2, 0)
+    )
+    assert (
+        NEM.insertMap("x", 1, {})
+        == NEM.singleton("x", 1)
+        == NEM.fromList(NonEmpty(("x", 1)))
+    )
     assert type(NEM.toMap(counts)) is frozendict
     results: T.Any[] = [
         NEM.insert("c", 1, counts),
@@ -62,7 +88,9 @@ def test_nemap_from_maps() -> None:
 
 
 def test_nemap_to_lists() -> None:
-    assert (NEM.elems(counts), NEM.keys(counts)) == (NonEmpty(4, [2]), NonEmpty("a", ["b"]))
+    assert (NEM.elems(counts), NEM.keys(counts)) == (
+        NonEmpty(4, [2]), NonEmpty("a", ["b"])
+    )
     assert (NEM.toList(counts), NEM.toDescList(counts)) == (
         NonEmpty(("a", 4), [("b", 2)]), NonEmpty(("b", 2), [("a", 4)])
     )
@@ -70,18 +98,26 @@ def test_nemap_to_lists() -> None:
         NESet("ab"), (4, {"b": 2}), (2, {"a": 4})
     )
     assert NEM.mapAccum((acc, x) => (acc + x, acc), 0, counts) == (6, {"a": 0, "b": 4})
-    assert NEM.traverseWithKey((_, v) => Just(v) if v > 1 else nothing, counts) == Just(counts)
+    assert NEM.traverseWithKey((_, v) => Just(v) if v > 1 else nothing, counts) == Just(
+        counts
+    )
 
 
 def test_nemap_split() -> None:
     a, b = NEMap({"a": 4}), NEMap({"b": 2})
-    assert [NEM.partition(pred, counts) for pred in [(.>3), (.>9), (.>0)]] == [These(a, b), That(counts), This(counts)]
-    assert [NEM.splitAt(n, counts) for n in range(3)] == [That(counts), These(a, b), This(counts)]
+    assert [NEM.partition(pred, counts) for pred in [(.>3), (.>9), (.>0)]] == [
+        These(a, b), That(counts), This(counts)
+    ]
+    assert [NEM.splitAt(n, counts) for n in range(3)] == [
+        That(counts), These(a, b), This(counts)
+    ]
     assert [NEM.split(k, counts) for k in "ab"] == [Just(That(b)), Just(This(a))]
     assert NEM.split("a", a) == nothing
     assert [NEM.splitLookup(k, a) for k in ("a", "b")] == [This(4), That(This(a))]
     assert NEM.splitLookup("a", counts) == These(4, That(b))
-    assert NEM.mapEither((x) => Left(x) if x > 3 else Right(str(x)), counts) == These({"a": 4}, {"b": "2"})
+    assert NEM.mapEither((x) => Left(x) if x > 3 else Right(str(x)), counts) == These(
+        {"a": 4}, {"b": "2"}
+    )
     assert M.unions(NEM.splitRoot(counts)) == counts
     assert type(NEI.fromList([(1, 2)])) is NEI.NEIntMap
 
@@ -91,12 +127,22 @@ def test_neset() -> None:
     assert (letters, NES.findMin(letters), NES.toList(letters)) == (
         frozenset("helo"), "e", NonEmpty("e", ["h", "l", "o"])
     )
-    assert (NES.insertSet("x", frozenset()), NES.nonEmptySet(frozenset())) == (NES.singleton("x"), nothing)
+    assert (NES.insertSet("x", frozenset()), NES.nonEmptySet(frozenset())) == (
+        NES.singleton("x"), nothing
+    )
     assert NES.partition((.>"k"), letters) == These(NESet("lo"), NESet("eh"))
     assert NES.splitMember("h", letters) == (True, Just(These(NESet("e"), NESet("lo"))))
-    assert (NES.deleteMaybe("a", NESet("ab")), NES.deleteMaybe("a", NESet("a"))) == (Just(NESet("b")), nothing)
-    assert NES.unionSetLeft(frozenset(), NESet("a")) == NES.unionSetRight(NESet("a"), frozenset()) == NESet("a")
-    assert NES.powerSet(NESet([1, 2])) == frozenset([frozenset([1]), frozenset([2]), frozenset([1, 2])])
+    assert (NES.deleteMaybe("a", NESet("ab")), NES.deleteMaybe("a", NESet("a"))) == (
+        Just(NESet("b")), nothing
+    )
+    assert (
+        NES.unionSetLeft(frozenset(), NESet("a"))
+        == NES.unionSetRight(NESet("a"), frozenset())
+        == NESet("a")
+    )
+    assert NES.powerSet(NESet([1, 2])) == frozenset(
+        [frozenset([1]), frozenset([2]), frozenset([1, 2])]
+    )
     results: T.Any[] = [
         NES.insert("z", letters),
         NES.union(letters, frozenset()),
@@ -105,7 +151,9 @@ def test_neset() -> None:
         NES.unions([letters]), NES.disjointUnion(letters, letters),
     ]
     assert [type(s) for s in results] == [NESet] * len(results)
-    assert (NES.delete("a", NESet("a")), type(NEIS.fromList([1])) is NEIS.NEIntSet) == (frozenset(), True)
+    assert (NES.delete("a", NESet("a")), type(NEIS.fromList([1])) is NEIS.NEIntSet) == (
+        frozenset(), True
+    )
     assert raised(() => NESet([])) is not None
 
 
@@ -135,13 +183,28 @@ type Pair = (int; str[])
 
 
 def test_default() -> None:
-    types: T.List[T.Any] = [int, float, str, bool, bytes, Ordering, Maybe[int], T.List[int], Centi, Product[int]]
-    assert [def_(tp) for tp in types] == [0, 0.0, "", False, b"", EQ(), nothing, [], Centi(0), Product(1)]
+    types: T.List[T.Any] = [
+        int,
+        float,
+        str,
+        bool,
+        bytes,
+        Ordering,
+        Maybe[int],
+        T.List[int],
+        Centi,
+        Product[int],
+    ]
+    assert [def_(tp) for tp in types] == [
+        0, 0.0, "", False, b"", EQ(), nothing, [], Centi(0), Product(1)
+    ]
     assert (def_(Pair), def_(type int -> Maybe[int])(3), def_(type int?), def_(T.Mapping[str, int])) == (
         (0, []), nothing, None, {}
     )
     assert def_(Options) == Options(0, nothing, [], True)
     assert def_(Options)._replace(width=80).width == 80
-    assert (def_(Box[str]), def_(Port), def_(Celsius).degrees) == (Box("", []), Port(80), 20)
+    assert (def_(Box[str]), def_(Port), def_(Celsius).degrees) == (
+        Box("", []), Port(80), 20
+    )
     assert str(raised(() => def_(object))) == "no Default instance for object"
     assert fst(def_(Pair)) == 0

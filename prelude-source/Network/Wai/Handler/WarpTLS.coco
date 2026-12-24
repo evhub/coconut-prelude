@@ -35,14 +35,22 @@ def _context(tls: TLSSettings) -> _ssl.SSLContext:
     return context
 
 
-def runTLSSocket(tls: TLSSettings, settings: Settings, sock: T.Any, app: Application) -> IO[Unit] =
+def runTLSSocket(
+    tls: TLSSettings,
+    settings: Settings,
+    sock: T.Any,
+    app: Application,
+) -> IO[Unit] =
     """
     runTLSSocket :: TLSSettings -> Settings -> Socket -> Application -> IO ()
     """
     IO(() => _context(tls)).__bind__(context => _run_with(
         settings,
         sock,
-        client => (context.wrap_socket(client, server_side=True, do_handshake_on_connect=False), True),
+        client => (
+            context.wrap_socket(client, server_side=True, do_handshake_on_connect=False),
+            True,
+        ),
         app,
     ))
 

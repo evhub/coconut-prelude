@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc2b80307
+# __coconut_hash__ = 0xdcfb0ba
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Set/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -697,264 +697,269 @@ def alterF(func: _coconut.typing.Callable[[bool], T.Any], x: A, s: T.AbstractSet
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(alterF)  #390 (line in Coconut source)
 
 
-def disjointUnion(s1: T.AbstractSet[A], s2: T.AbstractSet[B]) -> T.FrozenSet[Either[A, B]]:  #399 (line in Coconut source)
+def disjointUnion(  #399 (line in Coconut source)
+    s1: T.AbstractSet[A],  #400 (line in Coconut source)
+    s2: T.AbstractSet[B]  #401 (line in Coconut source)
+    ) -> T.FrozenSet[Either[A, B]]:  #402 (line in Coconut source)
     """
     disjointUnion :: Set a -> Set b -> Set (Either a b)
-    """  #402 (line in Coconut source)
-    return frozenset(map(Left, s1)) | frozenset(map(Right, s2))  #403 (line in Coconut source)
+    """  #405 (line in Coconut source)
+    return frozenset(map(Left, s1)) | frozenset(map(Right, s2))  #406 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(disjointUnion)  #399 (line in Coconut source)
 
 
-mapMonotonic = map  #406 (line in Coconut source)
+mapMonotonic = map  #409 (line in Coconut source)
 
 
-def valid(s: T.AbstractSet[T.Any]) -> bool:  #409 (line in Coconut source)
+def valid(s: T.AbstractSet[T.Any]) -> bool:  #412 (line in Coconut source)
     """
     valid :: Ord a => Set a -> Bool
     -- (a frozenset has no structure that could be wrong)
-    """  #413 (line in Coconut source)
-    return True  #414 (line in Coconut source)
+    """  #416 (line in Coconut source)
+    return True  #417 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(valid)  #409 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(valid)  #412 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #417 (line in Coconut source)
-if TYPE_CHECKING:  #417 (line in Coconut source)
-    class _coconut_data_fields_Intersection(_coconut.typing.Tuple['T.AbstractSet[_coconut_typevar_A_1]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_1]):  #417 (line in Coconut source)
-        __match_args__ = ('getIntersection',)  #417 (line in Coconut source)
-        def __new__(cls, getIntersection: 'T.AbstractSet[_coconut_typevar_A_1]'):  #417 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #417 (line in Coconut source)
-        @_coconut.property  #417 (line in Coconut source)
-        def getIntersection(self) -> 'T.AbstractSet[_coconut_typevar_A_1]':  #417 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #417 (line in Coconut source)
-else:  #417 (line in Coconut source)
-    class _coconut_data_fields_Intersection(_coconut.typing.NamedTuple("Intersection", [("getIntersection", 'T.AbstractSet[_coconut_typevar_A_1]')]), _coconut.typing.Generic[_coconut_typevar_A_1]):  #417 (line in Coconut source)
-        __slots__ = ()  #417 (line in Coconut source)
-class Intersection(_coconut_data_fields_Intersection[_coconut_typevar_A_1], Wrapper, _coconut.typing.Generic[_coconut_typevar_A_1]):  #417 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #420 (line in Coconut source)
+if TYPE_CHECKING:  #420 (line in Coconut source)
+    class _coconut_data_fields_Intersection(_coconut.typing.Tuple['T.AbstractSet[_coconut_typevar_A_1]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_1]):  #420 (line in Coconut source)
+        __match_args__ = ('getIntersection',)  #420 (line in Coconut source)
+        def __new__(cls, getIntersection: 'T.AbstractSet[_coconut_typevar_A_1]'):  #420 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #420 (line in Coconut source)
+        @_coconut.property  #420 (line in Coconut source)
+        def getIntersection(self) -> 'T.AbstractSet[_coconut_typevar_A_1]':  #420 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #420 (line in Coconut source)
+else:  #420 (line in Coconut source)
+    class _coconut_data_fields_Intersection(_coconut.typing.NamedTuple("Intersection", [("getIntersection", 'T.AbstractSet[_coconut_typevar_A_1]')]), _coconut.typing.Generic[_coconut_typevar_A_1]):  #420 (line in Coconut source)
+        __slots__ = ()  #420 (line in Coconut source)
+class Intersection(_coconut_data_fields_Intersection[_coconut_typevar_A_1], Wrapper, _coconut.typing.Generic[_coconut_typevar_A_1]):  #420 (line in Coconut source)
     """
     newtype Intersection a = Intersection {getIntersection :: Set a}
     -- the Semigroup of sets under intersection
-    """  #421 (line in Coconut source)
+    """  #424 (line in Coconut source)
 
-    __slots__ = ()  #417 (line in Coconut source)
-    _coconut_is_data = True  #417 (line in Coconut source)
-    __match_args__ = ('getIntersection',)  #417 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #417 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #417 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #417 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #417 (line in Coconut source)
-    def __eq__(self, other):  #417 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #417 (line in Coconut source)
-    def __hash__(self):  #417 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #417 (line in Coconut source)
-    if not TYPE_CHECKING:  #417 (line in Coconut source)
-        getIntersection: T.AbstractSet[_coconut_typevar_A_1]  #417 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #417 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #417 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #417 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #417 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #417 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getIntersection,) = _coconut.data_field_getters(1)  #417 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #417 (line in Coconut source)
+    __slots__ = ()  #420 (line in Coconut source)
+    _coconut_is_data = True  #420 (line in Coconut source)
+    __match_args__ = ('getIntersection',)  #420 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #420 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #420 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #420 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #420 (line in Coconut source)
+    def __eq__(self, other):  #420 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #420 (line in Coconut source)
+    def __hash__(self):  #420 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #420 (line in Coconut source)
+    if not TYPE_CHECKING:  #420 (line in Coconut source)
+        getIntersection: T.AbstractSet[_coconut_typevar_A_1]  #420 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #420 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #420 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #420 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #420 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #420 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getIntersection,) = _coconut.data_field_getters(1)  #420 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #420 (line in Coconut source)
 
-    def __mappend__(self, other: Intersection[_coconut_typevar_A_1]) -> Intersection[_coconut_typevar_A_1]:  #423 (line in Coconut source)
-        return Intersection(intersection(self.getIntersection, other.getIntersection))  #424 (line in Coconut source)
+    def __mappend__(self, other: Intersection[_coconut_typevar_A_1]) -> Intersection[_coconut_typevar_A_1]:  #426 (line in Coconut source)
+        return Intersection(intersection(self.getIntersection, other.getIntersection))  #427 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getIntersection',))  #424 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getIntersection',))  #427 (line in Coconut source)
 
-def spanAntitone(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[T.FrozenSet[A], T.FrozenSet[A]]):  #427 (line in Coconut source)
+def spanAntitone(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[T.FrozenSet[A], T.FrozenSet[A]]):  #430 (line in Coconut source)
     """
     spanAntitone :: (a -> Bool) -> Set a -> (Set a, Set a)
     -- splits where pred (true for a prefix of the elements) becomes false
-    """  #431 (line in Coconut source)
-    _coconut_where_n_0 = (  #433 (line in Coconut source)
-        (len)(  #437 (line in Coconut source)
-        (tuple)(  #436 (line in Coconut source)
-        (takewhile)(pred,  #435 (line in Coconut source)
-        _sorted(s)))))  #434 (line in Coconut source)
+    """  #434 (line in Coconut source)
+    _coconut_where_n_0 = (  #436 (line in Coconut source)
+        (len)(  #440 (line in Coconut source)
+        (tuple)(  #439 (line in Coconut source)
+        (takewhile)(pred,  #438 (line in Coconut source)
+        _sorted(s)))))  #437 (line in Coconut source)
 
 
-    return (lambda xs: (frozenset(xs[:_coconut_where_n_0]), frozenset(xs[_coconut_where_n_0:])))(_sorted(s))  #432 (line in Coconut source)
+    return (lambda xs: (frozenset(xs[:_coconut_where_n_0]), frozenset(xs[_coconut_where_n_0:])))(_sorted(s))  #435 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanAntitone)  #427 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanAntitone)  #430 (line in Coconut source)
 
 
-def takeWhileAntitone(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #441 (line in Coconut source)
+def takeWhileAntitone(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #444 (line in Coconut source)
     """
     takeWhileAntitone :: (a -> Bool) -> Set a -> Set a
-    """  #444 (line in Coconut source)
-    return spanAntitone(pred, s)[0]  #445 (line in Coconut source)
+    """  #447 (line in Coconut source)
+    return spanAntitone(pred, s)[0]  #448 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhileAntitone)  #441 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhileAntitone)  #444 (line in Coconut source)
 
 
-def dropWhileAntitone(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #448 (line in Coconut source)
+def dropWhileAntitone(pred: _coconut.typing.Callable[[A], bool], s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #451 (line in Coconut source)
     """
     dropWhileAntitone :: (a -> Bool) -> Set a -> Set a
-    """  #451 (line in Coconut source)
-    return spanAntitone(pred, s)[1]  #452 (line in Coconut source)
+    """  #454 (line in Coconut source)
+    return spanAntitone(pred, s)[1]  #455 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropWhileAntitone)  #448 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropWhileAntitone)  #451 (line in Coconut source)
 
 
-def take(n: int, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #455 (line in Coconut source)
+def take(n: int, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #458 (line in Coconut source)
     """
     take :: Int -> Set a -> Set a
     -- the n smallest elements
-    """  #459 (line in Coconut source)
-    return frozenset(_sorted(s)[:max(n, 0)])  #460 (line in Coconut source)
+    """  #462 (line in Coconut source)
+    return frozenset(_sorted(s)[:max(n, 0)])  #463 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(take)  #455 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(take)  #458 (line in Coconut source)
 
 
-def drop(n: int, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #463 (line in Coconut source)
+def drop(n: int, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #466 (line in Coconut source)
     """
     drop :: Int -> Set a -> Set a
-    """  #466 (line in Coconut source)
-    return frozenset(_sorted(s)[max(n, 0):])  #467 (line in Coconut source)
+    """  #469 (line in Coconut source)
+    return frozenset(_sorted(s)[max(n, 0):])  #470 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(drop)  #463 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(drop)  #466 (line in Coconut source)
 
 
-def splitAt(n: int, s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[T.FrozenSet[A], T.FrozenSet[A]]):  #470 (line in Coconut source)
+def splitAt(n: int, s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[T.FrozenSet[A], T.FrozenSet[A]]):  #473 (line in Coconut source)
     """
     splitAt :: Int -> Set a -> (Set a, Set a)
-    """  #473 (line in Coconut source)
-    return (take(n, s), drop(n, s))  #474 (line in Coconut source)
+    """  #476 (line in Coconut source)
+    return (take(n, s), drop(n, s))  #477 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #470 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #473 (line in Coconut source)
 
 
-def splitRoot(s: T.AbstractSet[A]) -> T.List[T.FrozenSet[A]]:  #477 (line in Coconut source)
+def splitRoot(s: T.AbstractSet[A]) -> T.List[T.FrozenSet[A]]:  #480 (line in Coconut source)
     """
     splitRoot :: Set a -> [Set a]
     -- the set split around its middle element (no pieces if it's empty)
-    """  #481 (line in Coconut source)
-    _coconut_where_n_1 = len(s) // 2  #483 (line in Coconut source)
+    """  #484 (line in Coconut source)
+    _coconut_where_n_1 = len(s) // 2  #486 (line in Coconut source)
 
 
-    return [take(_coconut_where_n_1, s), take(1, drop(_coconut_where_n_1, s)), drop(_coconut_where_n_1 + 1, s)] if s else []  #482 (line in Coconut source)
+    return [take(_coconut_where_n_1, s), take(1, drop(_coconut_where_n_1, s)), drop(_coconut_where_n_1 + 1, s)] if s else []  #485 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitRoot)  #477 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitRoot)  #480 (line in Coconut source)
 
 
-@_coconut_tco  #486 (line in Coconut source)
-def deleteAt(i: int, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #486 (line in Coconut source)
+@_coconut_tco  #489 (line in Coconut source)
+def deleteAt(i: int, s: T.AbstractSet[A]) -> T.FrozenSet[A]:  #489 (line in Coconut source)
     """
     deleteAt :: Int -> Set a -> Set a
-    """  #489 (line in Coconut source)
-    return _coconut_tail_call_of(delete)(elemAt(i, s), s)  #490 (line in Coconut source)
+    """  #492 (line in Coconut source)
+    return _coconut_tail_call_of(delete)(elemAt(i, s), s)  #493 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteAt)  #486 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteAt)  #489 (line in Coconut source)
 
 
-@_coconut_tco  #493 (line in Coconut source)
-def deleteFindMin(s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[A, T.FrozenSet[A]]):  #493 (line in Coconut source)
+@_coconut_tco  #496 (line in Coconut source)
+def deleteFindMin(s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[A, T.FrozenSet[A]]):  #496 (line in Coconut source)
     """
     deleteFindMin :: Set a -> (a, Set a)
-    """  #496 (line in Coconut source)
-    if s:  #497 (line in Coconut source)
-        return (findMin(s), deleteMin(s))  #497 (line in Coconut source)
-    return _coconut_tail_call_of(error)("Set.deleteFindMin: can not return the minimal element of an empty set")  #497 (line in Coconut source)
+    """  #499 (line in Coconut source)
+    if s:  #502 (line in Coconut source)
+        return (findMin(s), deleteMin(s))  #501 (line in Coconut source)
+    return _coconut_tail_call_of(error)(  #503 (line in Coconut source)
+            "Set.deleteFindMin: can not return the minimal element of an empty set")  #504 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMin)  #493 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMin)  #496 (line in Coconut source)
 
 
-@_coconut_tco  #500 (line in Coconut source)
-def deleteFindMax(s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[A, T.FrozenSet[A]]):  #500 (line in Coconut source)
+@_coconut_tco  #509 (line in Coconut source)
+def deleteFindMax(s: T.AbstractSet[A]) -> (_coconut.typing.Tuple[A, T.FrozenSet[A]]):  #509 (line in Coconut source)
     """
     deleteFindMax :: Set a -> (a, Set a)
-    """  #503 (line in Coconut source)
-    if s:  #504 (line in Coconut source)
-        return (findMax(s), deleteMax(s))  #504 (line in Coconut source)
-    return _coconut_tail_call_of(error)("Set.deleteFindMax: can not return the maximal element of an empty set")  #504 (line in Coconut source)
+    """  #512 (line in Coconut source)
+    if s:  #515 (line in Coconut source)
+        return (findMax(s), deleteMax(s))  #514 (line in Coconut source)
+    return _coconut_tail_call_of(error)(  #516 (line in Coconut source)
+            "Set.deleteFindMax: can not return the maximal element of an empty set")  #517 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMax)  #500 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMax)  #509 (line in Coconut source)
 
 
-__all__ = [  #507 (line in Coconut source)
-    "Set",  #508 (line in Coconut source)
-    "empty",  #509 (line in Coconut source)
-    "singleton",  #510 (line in Coconut source)
-    "fromList",  #511 (line in Coconut source)
-    "fromAscList",  #512 (line in Coconut source)
-    "fromDistinctAscList",  #513 (line in Coconut source)
-    "insert",  #514 (line in Coconut source)
-    "delete",  #515 (line in Coconut source)
-    "member",  #516 (line in Coconut source)
-    "notMember",  #517 (line in Coconut source)
-    "size",  #518 (line in Coconut source)
-    "null",  #519 (line in Coconut source)
-    "isSubsetOf",  #520 (line in Coconut source)
-    "isProperSubsetOf",  #521 (line in Coconut source)
-    "disjoint",  #522 (line in Coconut source)
-    "union",  #523 (line in Coconut source)
-    "unions",  #524 (line in Coconut source)
-    "difference",  #525 (line in Coconut source)
-    "intersection",  #526 (line in Coconut source)
-    "cartesianProduct",  #527 (line in Coconut source)
-    "powerSet",  #528 (line in Coconut source)
-    "filter",  #529 (line in Coconut source)
-    "partition",  #530 (line in Coconut source)
-    "split",  #531 (line in Coconut source)
-    "splitMember",  #532 (line in Coconut source)
-    "map",  #533 (line in Coconut source)
-    "foldr",  #534 (line in Coconut source)
-    "foldl",  #535 (line in Coconut source)
-    "toList",  #536 (line in Coconut source)
-    "elems",  #537 (line in Coconut source)
-    "toAscList",  #538 (line in Coconut source)
-    "toDescList",  #539 (line in Coconut source)
-    "lookupMin",  #540 (line in Coconut source)
-    "lookupMax",  #541 (line in Coconut source)
-    "findMin",  #542 (line in Coconut source)
-    "findMax",  #543 (line in Coconut source)
-    "deleteMin",  #544 (line in Coconut source)
-    "deleteMax",  #545 (line in Coconut source)
-    "minView",  #546 (line in Coconut source)
-    "maxView",  #547 (line in Coconut source)
-    "lookupLT",  #548 (line in Coconut source)
-    "lookupGT",  #549 (line in Coconut source)
-    "lookupLE",  #550 (line in Coconut source)
-    "lookupGE",  #551 (line in Coconut source)
-    "elemAt",  #552 (line in Coconut source)
-    "findIndex",  #553 (line in Coconut source)
-    "lookupIndex",  #554 (line in Coconut source)
-    "alterF",  #555 (line in Coconut source)
-    "disjointUnion",  #556 (line in Coconut source)
-    "mapMonotonic",  #557 (line in Coconut source)
-    "spanAntitone",  #558 (line in Coconut source)
-    "takeWhileAntitone",  #559 (line in Coconut source)
-    "dropWhileAntitone",  #560 (line in Coconut source)
-    "take",  #561 (line in Coconut source)
-    "drop",  #562 (line in Coconut source)
-    "splitAt",  #563 (line in Coconut source)
-    "splitRoot",  #564 (line in Coconut source)
-    "deleteAt",  #565 (line in Coconut source)
-    "deleteFindMin",  #566 (line in Coconut source)
-    "deleteFindMax",  #567 (line in Coconut source)
-    "fromDescList",  #568 (line in Coconut source)
-    "fromDistinctDescList",  #569 (line in Coconut source)
-    "pop",  #570 (line in Coconut source)
-    "intersections",  #571 (line in Coconut source)
-    "symmetricDifference",  #572 (line in Coconut source)
-    "filterA",  #573 (line in Coconut source)
-    "mapMaybe",  #574 (line in Coconut source)
-    "foldr_",  #575 (line in Coconut source)
-    "foldl_",  #576 (line in Coconut source)
-    "fold",  #577 (line in Coconut source)
-    "valid",  #578 (line in Coconut source)
-    "Intersection"]  #579 (line in Coconut source)
+__all__ = [  #522 (line in Coconut source)
+    "Set",  #523 (line in Coconut source)
+    "empty",  #524 (line in Coconut source)
+    "singleton",  #525 (line in Coconut source)
+    "fromList",  #526 (line in Coconut source)
+    "fromAscList",  #527 (line in Coconut source)
+    "fromDistinctAscList",  #528 (line in Coconut source)
+    "insert",  #529 (line in Coconut source)
+    "delete",  #530 (line in Coconut source)
+    "member",  #531 (line in Coconut source)
+    "notMember",  #532 (line in Coconut source)
+    "size",  #533 (line in Coconut source)
+    "null",  #534 (line in Coconut source)
+    "isSubsetOf",  #535 (line in Coconut source)
+    "isProperSubsetOf",  #536 (line in Coconut source)
+    "disjoint",  #537 (line in Coconut source)
+    "union",  #538 (line in Coconut source)
+    "unions",  #539 (line in Coconut source)
+    "difference",  #540 (line in Coconut source)
+    "intersection",  #541 (line in Coconut source)
+    "cartesianProduct",  #542 (line in Coconut source)
+    "powerSet",  #543 (line in Coconut source)
+    "filter",  #544 (line in Coconut source)
+    "partition",  #545 (line in Coconut source)
+    "split",  #546 (line in Coconut source)
+    "splitMember",  #547 (line in Coconut source)
+    "map",  #548 (line in Coconut source)
+    "foldr",  #549 (line in Coconut source)
+    "foldl",  #550 (line in Coconut source)
+    "toList",  #551 (line in Coconut source)
+    "elems",  #552 (line in Coconut source)
+    "toAscList",  #553 (line in Coconut source)
+    "toDescList",  #554 (line in Coconut source)
+    "lookupMin",  #555 (line in Coconut source)
+    "lookupMax",  #556 (line in Coconut source)
+    "findMin",  #557 (line in Coconut source)
+    "findMax",  #558 (line in Coconut source)
+    "deleteMin",  #559 (line in Coconut source)
+    "deleteMax",  #560 (line in Coconut source)
+    "minView",  #561 (line in Coconut source)
+    "maxView",  #562 (line in Coconut source)
+    "lookupLT",  #563 (line in Coconut source)
+    "lookupGT",  #564 (line in Coconut source)
+    "lookupLE",  #565 (line in Coconut source)
+    "lookupGE",  #566 (line in Coconut source)
+    "elemAt",  #567 (line in Coconut source)
+    "findIndex",  #568 (line in Coconut source)
+    "lookupIndex",  #569 (line in Coconut source)
+    "alterF",  #570 (line in Coconut source)
+    "disjointUnion",  #571 (line in Coconut source)
+    "mapMonotonic",  #572 (line in Coconut source)
+    "spanAntitone",  #573 (line in Coconut source)
+    "takeWhileAntitone",  #574 (line in Coconut source)
+    "dropWhileAntitone",  #575 (line in Coconut source)
+    "take",  #576 (line in Coconut source)
+    "drop",  #577 (line in Coconut source)
+    "splitAt",  #578 (line in Coconut source)
+    "splitRoot",  #579 (line in Coconut source)
+    "deleteAt",  #580 (line in Coconut source)
+    "deleteFindMin",  #581 (line in Coconut source)
+    "deleteFindMax",  #582 (line in Coconut source)
+    "fromDescList",  #583 (line in Coconut source)
+    "fromDistinctDescList",  #584 (line in Coconut source)
+    "pop",  #585 (line in Coconut source)
+    "intersections",  #586 (line in Coconut source)
+    "symmetricDifference",  #587 (line in Coconut source)
+    "filterA",  #588 (line in Coconut source)
+    "mapMaybe",  #589 (line in Coconut source)
+    "foldr_",  #590 (line in Coconut source)
+    "foldl_",  #591 (line in Coconut source)
+    "fold",  #592 (line in Coconut source)
+    "valid",  #593 (line in Coconut source)
+    "Intersection"]  #594 (line in Coconut source)

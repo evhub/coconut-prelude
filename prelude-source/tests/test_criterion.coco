@@ -10,21 +10,54 @@ from prelude.base.io import unIO
 from prelude.Control.Monad.Trans.Class import \lift
 from prelude.Control.Monad.Trans.Except import runExceptT
 from prelude.Criterion import benchmarkWith_
-from prelude.Criterion.Analysis import classifyOutliers, countOutliers, outlierVariance, regress, validateAccessors
+from prelude.Criterion.Analysis import (
+    classifyOutliers,
+    countOutliers,
+    outlierVariance,
+    regress,
+    validateAccessors,
+)
 import prelude.Criterion.Analysis as Analysis
-from prelude.Criterion.IO import readJSONReports, readRecords, writeJSONReports, writeRecords
+from prelude.Criterion.IO import (
+    readJSONReports,
+    readRecords,
+    writeJSONReports,
+    writeRecords,
+)
 from prelude.Criterion.Main import defaultConfig, defaultMainWith, makeMatcher
 from prelude.Criterion.Main.Options import (
     Glob, IPattern, List, Pattern, Prefix, Run, RunIters, Version, describe,
 )
 from prelude.Criterion.Measurement import (
-    measure as measureOnce, runBenchmark, runBenchmarkable, runBenchmarkable_, secs, threshold,
+    measure as measureOnce,
+    runBenchmark,
+    runBenchmarkable,
+    runBenchmarkable_,
+    secs,
+    threshold,
 )
 from prelude.Criterion.Measurement.Types import Measured, measureKeys, rescale
 from prelude.Criterion.Monad import getGen, withConfig
-from prelude.Criterion.Report import TemplateNotFound, formatReport, loadTemplate, tidyTails
+from prelude.Criterion.Report import (
+    TemplateNotFound,
+    formatReport,
+    loadTemplate,
+    tidyTails,
+)
 from prelude.Criterion.Types import (
-    KDE, Benchmarkable, Config, Outliers, Quiet, Report, Severe, Unaffected, Verbose, bench, benchNames, bgroup, env,
+    KDE,
+    Benchmarkable,
+    Config,
+    Outliers,
+    Quiet,
+    Report,
+    Severe,
+    Unaffected,
+    Verbose,
+    bench,
+    benchNames,
+    bgroup,
+    env,
     envWithCleanup,
     nf,
     nfAppIO,
@@ -39,7 +72,12 @@ from prelude.Criterion.Types import (
 from prelude.Data.Aeson import eitherDecode, encode
 from prelude.Data.Maybe import fromJust
 from prelude.Data.IORef import IORef, modifyIORef, readIORef
-from prelude.Options.Applicative import defaultPrefs, execParserPure, getParseResult, renderFailure
+from prelude.Options.Applicative import (
+    defaultPrefs,
+    execParserPure,
+    getParseResult,
+    renderFailure,
+)
 from prelude.Options.Applicative.Types import Failure
 from prelude.Statistics.Types import cl95, estimateFromErr, mkCL
 from prelude.System.Environment import withArgs, withProgName
@@ -51,10 +89,17 @@ quick = defaultConfig._replace(timeLimit=0.1, resamples=50, verbosity=Quiet())
 def example(name: str = "a/b", exact: bool = False) -> Report:
     """The report of made-up measurements, of 2 ms for each iteration and 1 ms besides."""
     measured = [
-        Measured(0.002 * n + 0.001 + (0 if exact else (n * 7 % 5) * 1e-4), 0.002 * n, Nothing(), n)
+        Measured(
+            0.002 * n + 0.001 + (0 if exact else (n * 7 % 5) * 1e-4),
+            0.002 * n,
+            Nothing(),
+            n,
+        )
         for n in range(1, 60)
     ]
-    found: Either[str, Report] = unIO(withConfig(quick, runExceptT(Analysis.analyseSample(3, name, measured))))
+    found: Either[str, Report] = unIO(
+        withConfig(quick, runExceptT(Analysis.analyseSample(3, name, measured)))
+    )
     match found:
         case Right(report):
             return report
@@ -64,7 +109,14 @@ def example(name: str = "a/b", exact: bool = False) -> Report:
 
 def test_secs() -> None:
     assert [secs(t) for t in (0, 1.5, 12.346, 0.00123, 4.56e-5, 1.234e-7, 9.8e-10, -0.25, 12345, 5e-21)] == [
-        "0 s", "1.500 s", "12.35 s", "1.230 ms", "45.60 μs", "123.4 ns", "980.0 ps", "-250.0 ms",
+        "0 s",
+        "1.500 s",
+        "12.35 s",
+        "1.230 ms",
+        "45.60 μs",
+        "123.4 ns",
+        "980.0 ps",
+        "-250.0 ms",
         "12345 s", "5e-21 s",
     ]
 
@@ -108,20 +160,34 @@ def test_environments() -> None:
         unIO(io)
         return unIO(readIORef(log))[before:]
 
-    batch = perBatchEnvWithCleanup(n => note(("make", n)), (n, _) => note(("clean", n)), _ => note("run"))
-    assert logged(runBenchmarkable_(batch, 2)) == [("make", 2), "run", "run", ("clean", 2)]
+    batch = perBatchEnvWithCleanup(
+        n => note(("make", n)), (n, _) => note(("clean", n)), _ => note("run")
+    )
+    assert logged(runBenchmarkable_(batch, 2)) == [
+        ("make", 2), "run", "run", ("clean", 2)
+    ]
     each = perRunEnvWithCleanup(note("make"), _ => note("clean"), _ => note("run"))
     assert logged(runBenchmarkable_(each, 2)) == ["make", "run", "clean"] * 2
     # the results are combined:
-    assert unIO(runBenchmarkable(each, 3, (+), (n, act) => act `bind` (_ => pure(n)))) == 3
+    assert (
+        unIO(runBenchmarkable(each, 3, (+), (n, act) => act `bind` (_ => pure(n)))) == 3
+    )
     # what goes wrong is still cleaned up after:
-    failing = perRunEnvWithCleanup(note("make"), _ => note("clean"), _ => ioError(userError("no")))
-    assert logged(IO(() => raised(() => unIO(runBenchmarkable_(failing, 1))))) == ["make", "clean"]
+    failing = perRunEnvWithCleanup(
+        note("make"), _ => note("clean"), _ => ioError(userError("no"))
+    )
+    assert logged(IO(() => raised(() => unIO(runBenchmarkable_(failing, 1))))) == [
+        "make", "clean"
+    ]
 
 
 def test_measuring() -> None:
     measured, _ = unIO(measureOnce(whnf(sorted, range(1000)), 100))
-    assert measured.measIters == 100 and 0 < measured.measTime < 5 and measured.measCycles == Nothing()
+    assert (
+        measured.measIters == 100
+        and 0 < measured.measTime < 5
+        and measured.measCycles == Nothing()
+    )
     collecting, _ = unIO(measureOnce(nfIO(IO(() => __import__("gc").collect())), 3))
     assert fromJust(collecting.measNumGcs) >= 3
     assert 0 < fromJust(collecting.measGcWallSeconds) <= collecting.measTime
@@ -138,12 +204,17 @@ def test_names() -> None:
         bench("one", whnf(abs, 1)),
         env(
             pure({"xs": [3, 1]}),
-            e => bgroup("h", [bench("two", nf(sorted, e["xs"][:1])), bench("three", nf(len, e.xs))]),
+            e => bgroup(
+                "h",
+                [bench("two", nf(sorted, e["xs"][:1])), bench("three", nf(len, e.xs))],
+            ),
         ),
     ])
     assert benchNames(group) == ["g/one", "g/h/two", "g/h/three"]
     assert show(group) == 'BenchGroup "g"'
-    assert "can't be taken apart" in str(raised(() => benchNames(env(pure([1, 2]), xs => bench("", nf(max, [*xs]))))))
+    assert "can't be taken apart" in str(
+        raised(() => benchNames(env(pure([1, 2]), xs => bench("", nf(max, [*xs])))))
+    )
 
 
 def matching(kind: T.Any, *names: str) -> T.List[str]:
@@ -174,7 +245,9 @@ def parsed(*args: str) -> T.Any:
 def test_options() -> None:
     assert parsed() == Run(defaultConfig, Prefix(), [])
     assert parsed("--list") == List() and parsed("--version") == Version()
-    assert parsed("-n", "10", "-m", "glob", "fib/*", "x") == RunIters(defaultConfig, 10, Glob(), ["fib/*", "x"])
+    assert parsed("-n", "10", "-m", "glob", "fib/*", "x") == RunIters(
+        defaultConfig, 10, Glob(), ["fib/*", "x"]
+    )
     given = parsed(
         "--ci",
         "0.9",
@@ -194,11 +267,15 @@ def test_options() -> None:
         reportFile=Just("a.html"), jsonFile=Just("b.json"), verbosity=Verbose(),
     ), Prefix(), [])
     assert [parsed("--regress", x).splitlines()[0] for x in ("time", ":iters", "time:", "time:nope", "time:time")] == [
-        "option --regress: no predictors specified", "option --regress: no responder specified",
-        "option --regress: no predictors specified", 'option --regress: unknown metric "nope"',
+        "option --regress: no predictors specified",
+        "option --regress: no responder specified",
+        "option --regress: no predictors specified",
+        'option --regress: unknown metric "nope"',
         'option --regress: duplicated metric "time"',
     ]
-    assert "outside range" in parsed("--ci", "2") and "not a number" in parsed("-L", "soon")
+    assert "outside range" in parsed("--ci", "2") and "not a number" in parsed(
+        "-L", "soon"
+    )
     assert "peak megabytes allocated" in parsed("--help")
 
 
@@ -209,12 +286,20 @@ def test_outliers() -> None:
     assert classifyOutliers([]) == mempty `asTypeOf` found
 
     def variance_of(mean_: float, stdev: float) -> T.Any =
-        outlierVariance(estimateFromErr(mean_, (0.0, 0.0), cl95), estimateFromErr(stdev, (0.0, 0.0), cl95), 50.0)
+        outlierVariance(
+            estimateFromErr(mean_, (0.0, 0.0), cl95),
+            estimateFromErr(stdev, (0.0, 0.0), cl95),
+            50.0,
+        )
 
     # (computed with the formula of Haskell's Criterion.Analysis)
     assert variance_of(1.0, 0.0).ovEffect == Unaffected()
     small, large = variance_of(1.0, 0.0001), variance_of(1.0, 0.5)
-    assert small.ovFraction == pytest.approx(0.0196) and large.ovEffect == Severe() and 0.9 < large.ovFraction < 1
+    assert (
+        small.ovFraction == pytest.approx(0.0196)
+        and large.ovEffect == Severe()
+        and 0.9 < large.ovFraction < 1
+    )
 
 
 def test_analysis() -> None:
@@ -225,7 +310,9 @@ def test_analysis() -> None:
     )
     assert fit.regRSquare.estPoint == pytest.approx(1)
     # those shorter than the threshold aren't in the samples
-    assert report.reportOutliers.samplesSeen == len([n for n in range(1, 60) if 0.002 * n + 0.001 >= threshold])
+    assert report.reportOutliers.samplesSeen == len(
+        [n for n in range(1, 60) if 0.002 * n + 0.001 >= threshold]
+    )
     def regression(predictors: str[], responder: str) -> T.Any = unIO(withConfig(quick, runExceptT(
         getGen_then(gen => regress(gen, predictors, responder, report.reportMeasured))
     )))
@@ -244,26 +331,45 @@ def test_json(tmp_path) -> None:
     unIO(writeJSONReports(path, [report]))
     assert unIO(readJSONReports(path)) == Right(("criterion", "1.6.5.0", [report]))
     root = json.loads((tmp_path / "x.json").read_text())
-    assert root[2][0]["reportMeasured"][0][:4] == [report.reportMeasured[0].measTime, 0.002, None, 1]
+    assert root[2][0]["reportMeasured"][0][:4] == [
+        report.reportMeasured[0].measTime, 0.002, None, 1
+    ]
     assert root[2][0]["reportKeys"] == measureKeys
     raw = str(tmp_path / "x.raw")
     unIO(writeRecords(raw, [report, report]))
     assert unIO(readRecords(Report, raw)) == Right([report, report])
     (tmp_path / "x.raw").write_bytes(b"other")
-    assert unIO(readRecords(Report, raw)) == Left("unexpected header, expected criterion version: 1.6.5.0")
+    assert unIO(readRecords(Report, raw)) == Left(
+        "unexpected header, expected criterion version: 1.6.5.0"
+    )
 
 
 def test_report(tmp_path) -> None:
     report = example("</script><b>&")
-    page = unIO(loadTemplate([str(tmp_path)], "default") `bind` (formatReport$([report])))
-    assert "</script><b>" not in page and "\\u003c/script\\u003e\\u003cb\\u003e\\u0026" in page
+    page = unIO(
+        loadTemplate([str(tmp_path)], "default") `bind` (formatReport$([report]))
+    )
+    assert (
+        "</script><b>" not in page
+        and "\\u003c/script\\u003e\\u003cb\\u003e\\u0026" in page
+    )
     data = page.partition('id="report-data">')[2].partition("</script>")[0]
     assert json.loads(data)[0]["reportName"] == "</script><b>&"
-    (tmp_path / "mine.tpl").write_text("<{{#include}}" + str(tmp_path / "part") + "{{/include}}>{{{json}}}")
+    (tmp_path / "mine.tpl").write_text(
+        "<{{#include}}" + str(tmp_path / "part") + "{{/include}}>{{{json}}}"
+    )
     (tmp_path / "part").write_text("{{x}}part")
-    assert unIO(loadTemplate([str(tmp_path)], "mine") `bind` (formatReport$([]))) == "<part>[]"
-    assert raised(() => unIO(loadTemplate([str(tmp_path)], "other"))) `isinstance` TemplateNotFound
-    assert tidyTails(KDE("time", [1, 2, 3, 4], [0, 5, 6, 0.01])) == KDE("time", [2, 3], [5, 6])
+    assert (
+        unIO(loadTemplate([str(tmp_path)], "mine") `bind` (formatReport$([])))
+        == "<part>[]"
+    )
+    assert (
+        raised(() => unIO(loadTemplate([str(tmp_path)], "other")))
+        `isinstance` TemplateNotFound
+    )
+    assert tidyTails(KDE("time", [1, 2, 3, 4], [0, 5, 6, 0.01])) == KDE(
+        "time", [2, 3], [5, 6]
+    )
 
 
 def _fastest(report: Report) -> float =
@@ -275,21 +381,46 @@ def test_program(tmp_path, capsys) -> None:
     cleaned = IORef(0)
     benchmarks = [
         bgroup("sums", [bench(str(n), nf(sum, range(n))) for n in (10, 1000)]),
-        envWithCleanup(pure([3, 1, 2]), _ => modifyIORef(cleaned, (.+1)), xs => bench("sort", nf(sorted, xs))),
+        envWithCleanup(
+            pure([3, 1, 2]),
+            _ => modifyIORef(cleaned, (.+1)),
+            xs => bench("sort", nf(sorted, xs)),
+        ),
     ]
 
     def main(*args: str, config: Config = quick) -> str:
-        unIO(withArgs(list(args), withProgName("bench", defaultMainWith(config, benchmarks))))
+        unIO(
+            withArgs(
+                list(args), withProgName("bench", defaultMainWith(config, benchmarks))
+            )
+        )
         return capsys.readouterr().out
 
     assert main("--list") == "sort\nsums/10\nsums/1000\n"
-    files = {name: str(tmp_path / name) for name in ("a.html", "a.csv", "a.json", "a.xml", "a.raw")}
+    files = {
+        name: str(tmp_path / name)
+        for name in ("a.html", "a.csv", "a.json", "a.xml", "a.raw")
+    }
     out = main(
-        "-v1", "sums", "--output", files["a.html"], "--csv", files["a.csv"], "--json", files["a.json"],
+        "-v1",
+        "sums",
+        "--output",
+        files["a.html"],
+        "--csv",
+        files["a.csv"],
+        "--json",
+        files["a.json"],
         "--junit", files["a.xml"], "--raw", files["a.raw"], "--regress", "cpuTime:iters",
     )
     assert [line.split()[0] for line in out.splitlines()[:8]] == [
-        "benchmarking", "time", line_start(out, 2), "mean", "std", "cpuTime:", "iters", "y",
+        "benchmarking",
+        "time",
+        line_start(out, 2),
+        "mean",
+        "std",
+        "cpuTime:",
+        "iters",
+        "y",
     ]
     assert unIO(readIORef(cleaned)) == 0
     rows = (tmp_path / "a.csv").read_text().splitlines()
@@ -306,7 +437,10 @@ def test_program(tmp_path, capsys) -> None:
     assert '<testcase name="sums/10" time="0.000' in (tmp_path / "a.xml").read_text()
     assert "sums/1000" in (tmp_path / "a.html").read_text()
     # only running them:
-    assert main("-n", "5", "-v1", "sort") == "benchmarking sort\n" and unIO(readIORef(cleaned)) == 1
+    assert (
+        main("-n", "5", "-v1", "sort") == "benchmarking sort\n"
+        and unIO(readIORef(cleaned)) == 1
+    )
     failed = raised(() => main("nothing"))
     assert failed `isinstance` SystemExit and failed.code == 64
     assert "none of the specified names matches" in capsys.readouterr().err
@@ -317,7 +451,10 @@ def line_start(out: str, i: int) -> str = out.splitlines()[i].split()[0]
 
 def test_interactively(capsys) -> None:
     report = unIO(benchmarkWith_(quick, whnf(abs, 1)))
-    assert report.reportName == "function" and 0 < report.reportAnalysis.anMean.estPoint < 1e-3
+    assert (
+        report.reportName == "function"
+        and 0 < report.reportAnalysis.anMean.estPoint < 1e-3
+    )
     assert capsys.readouterr().out == ""
 
 
@@ -326,13 +463,28 @@ def test_constant_responses() -> None:
     report = example()
     fit = unIO(withConfig(quick, runExceptT(
         getGen_then(
-            gen => regress(gen, ["iters"], "cpuTime", [m._replace(measCpuTime=0.0) for m in report.reportMeasured])
+            gen => regress(
+                gen,
+                ["iters"],
+                "cpuTime",
+                [m._replace(measCpuTime=0.0) for m in report.reportMeasured],
+            )
         )
     ))) |> either$(error, ident)
-    assert fit.regRSquare.estPoint != fit.regRSquare.estPoint and fit.regCoeffs["iters"].estPoint == 0
+    assert (
+        fit.regRSquare.estPoint != fit.regRSquare.estPoint
+        and fit.regCoeffs["iters"].estPoint == 0
+    )
     decoded = eitherDecode(
-        Report, encode(report._replace(reportAnalysis=report.reportAnalysis._replace(anRegress=[fit])))
+        Report,
+        encode(
+            report._replace(
+                reportAnalysis=report.reportAnalysis._replace(anRegress=[fit])
+            )
+        ),
     )
     assert decoded `isinstance` Right and b'"regRSquare":{"estPoint":null' in encode(fit)
     assert encode([float("inf"), -float("inf")]) == b'["+inf","-inf"]'
-    assert eitherDecode(list[float], b'["+inf","-inf",1]') == Right([float("inf"), -float("inf"), 1])
+    assert eitherDecode(list[float], b'["+inf","-inf",1]') == Right(
+        [float("inf"), -float("inf"), 1]
+    )

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8acc148f
+# __coconut_hash__ = 0x4fb22f1b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Web/Scotty/Session.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -125,352 +125,385 @@ from prelude.Control.Concurrent.STM import atomically  #26 (line in Coconut sour
 from prelude.Control.Concurrent.STM import modifyTVar  #26 (line in Coconut source)
 from prelude.Control.Concurrent.STM import newTVarIO  #26 (line in Coconut source)
 from prelude.Control.Concurrent.STM import readTVarIO  #26 (line in Coconut source)
-from prelude.Control.Monad import forever  #27 (line in Coconut source)
-from prelude.Data.Time.Clock import NominalDiffTime  #28 (line in Coconut source)
-from prelude.Data.Time.Clock import UTCTime  #28 (line in Coconut source)
-from prelude.Data.Time.Clock import addUTCTime  #28 (line in Coconut source)
-from prelude.Data.Time.Clock import getCurrentTime  #28 (line in Coconut source)
-from prelude.Data.Time.Clock import secondsToNominalDiffTime  #28 (line in Coconut source)
-from prelude.Web.Cookie import sameSiteLax  #29 (line in Coconut source)
-from prelude.Web.Scotty import ActionM  #30 (line in Coconut source)
-from prelude.Web.Scotty.Cookie import getCookie  #31 (line in Coconut source)
-from prelude.Web.Scotty.Cookie import makeSimpleCookie  #31 (line in Coconut source)
-from prelude.Web.Scotty.Cookie import setCookie  #31 (line in Coconut source)
-from prelude.base.do_notation import do  #32 (line in Coconut source)
+from prelude.Control.Monad import forever  #33 (line in Coconut source)
+from prelude.Data.Time.Clock import NominalDiffTime  #34 (line in Coconut source)
+from prelude.Data.Time.Clock import UTCTime  #34 (line in Coconut source)
+from prelude.Data.Time.Clock import addUTCTime  #34 (line in Coconut source)
+from prelude.Data.Time.Clock import getCurrentTime  #34 (line in Coconut source)
+from prelude.Data.Time.Clock import secondsToNominalDiffTime  #34 (line in Coconut source)
+from prelude.Web.Cookie import sameSiteLax  #41 (line in Coconut source)
+from prelude.Web.Scotty import ActionM  #42 (line in Coconut source)
+from prelude.Web.Scotty.Cookie import getCookie  #43 (line in Coconut source)
+from prelude.Web.Scotty.Cookie import makeSimpleCookie  #43 (line in Coconut source)
+from prelude.Web.Scotty.Cookie import setCookie  #43 (line in Coconut source)
+from prelude.base.do_notation import do  #44 (line in Coconut source)
 
 
 #: type SessionId = Text
-if TYPE_CHECKING:  #36 (line in Coconut source)
-    SessionId = _coconut.TypeAliasType("SessionId", 'str')  # type: _coconut.typing.TypeAlias  #36 (line in Coconut source)
-else:  #36 (line in Coconut source)
-    SessionId = _coconut_type_alias('SessionId', 'str', _coconut.globals())  #36 (line in Coconut source)
+if TYPE_CHECKING:  #48 (line in Coconut source)
+    SessionId = _coconut.TypeAliasType("SessionId", 'str')  # type: _coconut.typing.TypeAlias  #48 (line in Coconut source)
+else:  #48 (line in Coconut source)
+    SessionId = _coconut_type_alias('SessionId', 'str', _coconut.globals())  #48 (line in Coconut source)
 
 
 
-class _coconut_union_SessionStatus(_coconut.union_base):  #39 (line in Coconut source)
+class _coconut_union_SessionStatus(_coconut.union_base):  #51 (line in Coconut source)
     """
     data SessionStatus = SessionNotFound | SessionExpired
-    """  #42 (line in Coconut source)
-    __slots__ = ()  #39 (line in Coconut source)
-    if TYPE_CHECKING:  #39 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[SessionNotFound], _coconut.typing.Type[SessionExpired]], ...]]'  #39 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_SessionStatus]]'  #39 (line in Coconut source)
-    else:  #39 (line in Coconut source)
-        _coconut_union_variants = ('SessionNotFound', 'SessionExpired')  #39 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('SessionStatus'))(_coconut_union_SessionStatus)  #39 (line in Coconut source)
-class SessionNotFound(_coconut_union_SessionStatus, _coconut.collections.namedtuple("SessionNotFound", ()), _coconut.union_variant):  #43 (line in Coconut source)
-    __slots__ = ()  #43 (line in Coconut source)
-    _coconut_is_data = True  #43 (line in Coconut source)
-    __match_args__ = ()  #43 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #43 (line in Coconut source)
-    def __eq__(self, other):  #43 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #43 (line in Coconut source)
-    def __hash__(self):  #43 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #43 (line in Coconut source)
-    if not TYPE_CHECKING:  #43 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #43 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #43 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #43 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #43 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #43 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
+    """  #54 (line in Coconut source)
+    __slots__ = ()  #51 (line in Coconut source)
+    if TYPE_CHECKING:  #51 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[SessionNotFound], _coconut.typing.Type[SessionExpired]], ...]]'  #51 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_SessionStatus]]'  #51 (line in Coconut source)
+    else:  #51 (line in Coconut source)
+        _coconut_union_variants = ('SessionNotFound', 'SessionExpired')  #51 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('SessionStatus'))(_coconut_union_SessionStatus)  #51 (line in Coconut source)
+class SessionNotFound(_coconut_union_SessionStatus, _coconut.collections.namedtuple("SessionNotFound", ()), _coconut.union_variant):  #55 (line in Coconut source)
+    __slots__ = ()  #55 (line in Coconut source)
+    _coconut_is_data = True  #55 (line in Coconut source)
+    __match_args__ = ()  #55 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #55 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #55 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #55 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #55 (line in Coconut source)
+    def __eq__(self, other):  #55 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #55 (line in Coconut source)
+    def __hash__(self):  #55 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #55 (line in Coconut source)
+    if not TYPE_CHECKING:  #55 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #55 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #55 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #55 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #55 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #55 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #55 (line in Coconut source)
 
-class SessionExpired(_coconut_union_SessionStatus, _coconut.collections.namedtuple("SessionExpired", ()), _coconut.union_variant):  #44 (line in Coconut source)
-    __slots__ = ()  #44 (line in Coconut source)
-    _coconut_is_data = True  #44 (line in Coconut source)
-    __match_args__ = ()  #44 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #44 (line in Coconut source)
-    def __eq__(self, other):  #44 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #44 (line in Coconut source)
-    def __hash__(self):  #44 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #44 (line in Coconut source)
-    if not TYPE_CHECKING:  #44 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #44 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #44 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #44 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #44 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #44 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #44 (line in Coconut source)
+class SessionExpired(_coconut_union_SessionStatus, _coconut.collections.namedtuple("SessionExpired", ()), _coconut.union_variant):  #56 (line in Coconut source)
+    __slots__ = ()  #56 (line in Coconut source)
+    _coconut_is_data = True  #56 (line in Coconut source)
+    __match_args__ = ()  #56 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #56 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #56 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #56 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #56 (line in Coconut source)
+    def __eq__(self, other):  #56 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #56 (line in Coconut source)
+    def __hash__(self):  #56 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #56 (line in Coconut source)
+    if not TYPE_CHECKING:  #56 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #56 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #56 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #56 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #56 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #56 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #56 (line in Coconut source)
 
 
 
-if TYPE_CHECKING:  #39 (line in Coconut source)
-    SessionStatus = SessionNotFound | SessionExpired  #39 (line in Coconut source)
-else:  #39 (line in Coconut source)
-    _coconut_union_SessionStatus.__union_variants__ = (SessionNotFound, SessionExpired)  #39 (line in Coconut source)
-    _coconut_union_SessionStatus.__union__ = _coconut_union_SessionStatus  #39 (line in Coconut source)
-    SessionStatus = _coconut_union_SessionStatus  #39 (line in Coconut source)
+if TYPE_CHECKING:  #51 (line in Coconut source)
+    SessionStatus = SessionNotFound | SessionExpired  #51 (line in Coconut source)
+else:  #51 (line in Coconut source)
+    _coconut_union_SessionStatus.__union_variants__ = (SessionNotFound, SessionExpired)  #51 (line in Coconut source)
+    _coconut_union_SessionStatus.__union__ = _coconut_union_SessionStatus  #51 (line in Coconut source)
+    SessionStatus = _coconut_union_SessionStatus  #51 (line in Coconut source)
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #47 (line in Coconut source)
-if TYPE_CHECKING:  #47 (line in Coconut source)
-    class _coconut_data_fields_Session(_coconut.typing.Tuple['SessionId', 'UTCTime', '_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #47 (line in Coconut source)
-        __match_args__ = ('sessId', 'sessExpiresAt', 'sessContent')  #47 (line in Coconut source)
-        def __new__(cls, sessId: 'SessionId', sessExpiresAt: 'UTCTime', sessContent: '_coconut_typevar_A_0'):  #47 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #47 (line in Coconut source)
-        @_coconut.property  #47 (line in Coconut source)
-        def sessId(self) -> 'SessionId':  #47 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #47 (line in Coconut source)
-        @_coconut.property  #47 (line in Coconut source)
-        def sessExpiresAt(self) -> 'UTCTime':  #47 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #47 (line in Coconut source)
-        @_coconut.property  #47 (line in Coconut source)
-        def sessContent(self) -> '_coconut_typevar_A_0':  #47 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #47 (line in Coconut source)
-else:  #47 (line in Coconut source)
-    class _coconut_data_fields_Session(_coconut.typing.NamedTuple("Session", [("sessId", 'SessionId'), ("sessExpiresAt", 'UTCTime'), ("sessContent", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #47 (line in Coconut source)
-        __slots__ = ()  #47 (line in Coconut source)
-class Session(_coconut_data_fields_Session[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #47 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #59 (line in Coconut source)
+if TYPE_CHECKING:  #59 (line in Coconut source)
+    class _coconut_data_fields_Session(_coconut.typing.Tuple['SessionId', 'UTCTime', '_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #59 (line in Coconut source)
+        __match_args__ = ('sessId', 'sessExpiresAt', 'sessContent')  #59 (line in Coconut source)
+        def __new__(cls, sessId: 'SessionId', sessExpiresAt: 'UTCTime', sessContent: '_coconut_typevar_A_0'):  #59 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #59 (line in Coconut source)
+        @_coconut.property  #59 (line in Coconut source)
+        def sessId(self) -> 'SessionId':  #59 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #59 (line in Coconut source)
+        @_coconut.property  #59 (line in Coconut source)
+        def sessExpiresAt(self) -> 'UTCTime':  #59 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #59 (line in Coconut source)
+        @_coconut.property  #59 (line in Coconut source)
+        def sessContent(self) -> '_coconut_typevar_A_0':  #59 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #59 (line in Coconut source)
+else:  #59 (line in Coconut source)
+    class _coconut_data_fields_Session(_coconut.typing.NamedTuple("Session", [("sessId", 'SessionId'), ("sessExpiresAt", 'UTCTime'), ("sessContent", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #59 (line in Coconut source)
+        __slots__ = ()  #59 (line in Coconut source)
+class Session(_coconut_data_fields_Session[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #59 (line in Coconut source)
     """
     data Session a = Session {sessId :: SessionId, sessExpiresAt :: UTCTime, sessContent :: a}
-    """  #50 (line in Coconut source)
+    """  #62 (line in Coconut source)
 
 
 #: type SessionJar a = TVar (HashMap SessionId (Session a))
-    __slots__ = ()  #47 (line in Coconut source)
-    _coconut_is_data = True  #47 (line in Coconut source)
-    __match_args__ = ('sessId', 'sessExpiresAt', 'sessContent')  #47 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #47 (line in Coconut source)
-    def __eq__(self, other):  #47 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
-    def __hash__(self):  #47 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #47 (line in Coconut source)
-    if not TYPE_CHECKING:  #47 (line in Coconut source)
-        sessId: SessionId  #47 (line in Coconut source)
-        sessExpiresAt: UTCTime  #47 (line in Coconut source)
-        sessContent: _coconut_typevar_A_0  #47 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #47 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #47 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #47 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #47 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #47 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (sessId, sessExpiresAt, sessContent,) = _coconut.data_field_getters(3)  #47 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('sessId', 'sessExpiresAt', 'sessContent'))  #47 (line in Coconut source)
+    __slots__ = ()  #59 (line in Coconut source)
+    _coconut_is_data = True  #59 (line in Coconut source)
+    __match_args__ = ('sessId', 'sessExpiresAt', 'sessContent')  #59 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #59 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #59 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #59 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #59 (line in Coconut source)
+    def __eq__(self, other):  #59 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #59 (line in Coconut source)
+    def __hash__(self):  #59 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #59 (line in Coconut source)
+    if not TYPE_CHECKING:  #59 (line in Coconut source)
+        sessId: SessionId  #59 (line in Coconut source)
+        sessExpiresAt: UTCTime  #59 (line in Coconut source)
+        sessContent: _coconut_typevar_A_0  #59 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #59 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #59 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #59 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #59 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #59 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (sessId, sessExpiresAt, sessContent,) = _coconut.data_field_getters(3)  #59 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #59 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('sessId', 'sessExpiresAt', 'sessContent'))  #59 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #54 (line in Coconut source)
-if TYPE_CHECKING:  #54 (line in Coconut source)
-    SessionJar = _coconut.TypeAliasType("SessionJar", 'TVar[T.Mapping[SessionId, Session[_coconut_typevar_A_1]]]', type_params=(_coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #54 (line in Coconut source)
-else:  #54 (line in Coconut source)
-    SessionJar = _coconut_type_alias('SessionJar', 'TVar[T.Mapping[SessionId, Session[_coconut_typevar_A_1]]]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #54 (line in Coconut source)
-
-
-_COOKIE = "sess_id"  #56 (line in Coconut source)
-_TIME_TO_LIVE: NominalDiffTime = secondsToNominalDiffTime(36000)  #57 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #57 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #66 (line in Coconut source)
+if TYPE_CHECKING:  #66 (line in Coconut source)
+    SessionJar = _coconut.TypeAliasType("SessionJar", 'TVar[T.Mapping[SessionId, Session[_coconut_typevar_A_1]]]', type_params=(_coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #66 (line in Coconut source)
+else:  #66 (line in Coconut source)
+    SessionJar = _coconut_type_alias('SessionJar', 'TVar[T.Mapping[SessionId, Session[_coconut_typevar_A_1]]]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #66 (line in Coconut source)
 
 
-@_coconut_tco  #60 (line in Coconut source)
-def createSessionJar() -> IO[SessionJar[T.Any]]:  #60 (line in Coconut source)
+_COOKIE = "sess_id"  #68 (line in Coconut source)
+_TIME_TO_LIVE: NominalDiffTime = secondsToNominalDiffTime(36000)  #69 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #69 (line in Coconut source)
+
+
+@_coconut_tco  #72 (line in Coconut source)
+def createSessionJar() -> IO[SessionJar[T.Any]]:  #72 (line in Coconut source)
     """
     createSessionJar :: IO (SessionJar a)
     -- sessions that have expired are removed as others are added, rather than
     --  by a thread, which would keep the prelude from ever noticing that all
     --  the other threads are deadlocked
-    """  #66 (line in Coconut source)
-    return _coconut_tail_call_of(newTVarIO)(frozendict())  #67 (line in Coconut source)
+    """  #78 (line in Coconut source)
+    return _coconut_tail_call_of(newTVarIO)(frozendict())  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(createSessionJar)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(createSessionJar)  #72 (line in Coconut source)
 
 
-@_coconut_tco  #70 (line in Coconut source)
-def maintainSessions(jar: SessionJar[T.Any]) -> IO[Unit]:  #70 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
+def maintainSessions(jar: SessionJar[T.Any]) -> IO[Unit]:  #82 (line in Coconut source)
     """
     maintainSessions :: SessionJar a -> IO ()
     -- keeps removing the sessions that have expired, every second
-    """  #74 (line in Coconut source)
-    return _coconut_tail_call_of(forever)((seqM)(_remove_expired(jar), threadDelay(10**6)))  #75 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return _coconut_tail_call_of(forever)((seqM)(_remove_expired(jar), threadDelay(10**6)))  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maintainSessions)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maintainSessions)  #82 (line in Coconut source)
 
 
-@do  #78 (line in Coconut source)
-async def _remove_expired(jar: SessionJar[T.Any]) -> IO[Unit]:  #79 (line in Coconut source)
-    now = await getCurrentTime  #80 (line in Coconut source)
-    return atomically(modifyTVar(jar, _coconut_partial(_unexpired, now)))  #81 (line in Coconut source)
+@do  #90 (line in Coconut source)
+async def _remove_expired(jar: SessionJar[T.Any]) -> IO[Unit]:  #91 (line in Coconut source)
+    now = await getCurrentTime  #92 (line in Coconut source)
+    return atomically(modifyTVar(jar, _coconut_partial(_unexpired, now)))  #93 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove_expired)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove_expired)  #90 (line in Coconut source)
 
 
-@_coconut_tco  #84 (line in Coconut source)
-def _unexpired(now: UTCTime, sessions: T.Mapping[SessionId, Session[T.Any]]) -> T.Mapping[SessionId, Session[T.Any]]:  #84 (line in Coconut source)
-    return _coconut_tail_call_of(frozendict)({key: sess for key, sess in sessions.items() if sess.sessExpiresAt > now})  #85 (line in Coconut source)
+@_coconut_tco  #96 (line in Coconut source)
+def _unexpired(  #96 (line in Coconut source)
+    now: UTCTime,  #97 (line in Coconut source)
+    sessions: T.Mapping[SessionId, Session[T.Any]]  #98 (line in Coconut source)
+    ) -> T.Mapping[SessionId, Session[T.Any]]:  #99 (line in Coconut source)
+    return _coconut_tail_call_of(frozendict)({key: sess for key, sess in sessions.items() if sess.sessExpiresAt > now})  #100 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unexpired)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unexpired)  #96 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #88 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #103 (line in Coconut source)
 
-@do  #88 (line in Coconut source)
-async def addSession(jar: SessionJar[_coconut_typevar_A_2], sess: Session[_coconut_typevar_A_2]) -> IO[Unit]:  #89 (line in Coconut source)
+@do  #103 (line in Coconut source)
+async def addSession(jar: SessionJar[_coconut_typevar_A_2], sess: Session[_coconut_typevar_A_2]) -> IO[Unit]:  #104 (line in Coconut source)
     """
     addSession :: SessionJar a -> Session a -> IO ()
-    """  #92 (line in Coconut source)
-    now = await getCurrentTime  #93 (line in Coconut source)
-    return atomically(modifyTVar(jar, lambda sessions: frozendict({**_unexpired(now, sessions), sess.sessId: sess})))  #94 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    now = await getCurrentTime  #108 (line in Coconut source)
+    return atomically(  #109 (line in Coconut source)
+        modifyTVar(  #110 (line in Coconut source)
+            jar, lambda sessions: frozendict({**_unexpired(now, sessions), sess.sessId: sess})))  #111 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addSession)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addSession)  #103 (line in Coconut source)
 
 
-@_coconut_tco  #97 (line in Coconut source)
-def deleteSession(jar: SessionJar[T.Any], key: SessionId) -> ActionM[Unit]:  #97 (line in Coconut source)
+@_coconut_tco  #116 (line in Coconut source)
+def deleteSession(jar: SessionJar[T.Any], key: SessionId) -> ActionM[Unit]:  #116 (line in Coconut source)
     """
     deleteSession :: MonadIO m => SessionJar a -> SessionId -> ActionT m ()
-    """  #100 (line in Coconut source)
-    return _coconut_tail_call_of(liftIO)(_delete(jar, key))  #101 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)(_delete(jar, key))  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteSession)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteSession)  #116 (line in Coconut source)
 
 
-@_coconut_tco  #104 (line in Coconut source)
-def _delete(jar: SessionJar[T.Any], key: SessionId) -> IO[Unit]:  #104 (line in Coconut source)
-    return _coconut_tail_call_of(atomically)(modifyTVar(jar, lambda sessions: frozendict({k: sess for k, sess in sessions.items() if k != key})))  #105 (line in Coconut source)
+@_coconut_tco  #123 (line in Coconut source)
+def _delete(jar: SessionJar[T.Any], key: SessionId) -> IO[Unit]:  #123 (line in Coconut source)
+    return _coconut_tail_call_of(atomically)(  #124 (line in Coconut source)
+        modifyTVar(  #125 (line in Coconut source)
+            jar,  #126 (line in Coconut source)
+            lambda sessions: frozendict(  #127 (line in Coconut source)
+                {k: sess for k, sess in sessions.items() if k != key})))  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_delete)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_delete)  #123 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #108 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #134 (line in Coconut source)
 
-@do  #108 (line in Coconut source)
-async def createSession(jar: SessionJar[_coconut_typevar_A_3], seconds: Maybe[int], content: _coconut_typevar_A_3) -> IO[Session[_coconut_typevar_A_3]]:  #109 (line in Coconut source)
+@do  #134 (line in Coconut source)
+async def createSession(  #135 (line in Coconut source)
+    jar: SessionJar[_coconut_typevar_A_3],  #136 (line in Coconut source)
+    seconds: Maybe[int],  #137 (line in Coconut source)
+    content:  #138 (line in Coconut source)
+    _coconut_typevar_A_3) -> IO[Session[_coconut_typevar_A_3]]:  #139 (line in Coconut source)
     """
     createSession :: SessionJar a -> Maybe Int -> a -> IO (Session a)
     -- one that lasts for this many seconds, or 10 hours. Its id can't be
     --  guessed.
-    """  #114 (line in Coconut source)
-    key = await IO(_secrets.token_urlsafe)  #115 (line in Coconut source)
-    now = await getCurrentTime  #116 (line in Coconut source)
-    sess = Session(key, addUTCTime(maybe(_TIME_TO_LIVE, secondsToNominalDiffTime, seconds), now), content)  #117 (line in Coconut source)
-    await addSession(jar, sess)  #118 (line in Coconut source)
-    return IO.__pure__(sess)  #119 (line in Coconut source)
+    """  #144 (line in Coconut source)
+    key = await IO(_secrets.token_urlsafe)  #145 (line in Coconut source)
+    now = await getCurrentTime  #146 (line in Coconut source)
+    sess = Session(  #147 (line in Coconut source)
+        key,  #148 (line in Coconut source)
+        addUTCTime(maybe(_TIME_TO_LIVE, secondsToNominalDiffTime, seconds), now),  #149 (line in Coconut source)
+        content)  #150 (line in Coconut source)
+    await addSession(jar, sess)  #152 (line in Coconut source)
+    return IO.__pure__(sess)  #153 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(createSession)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(createSession)  #134 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #122 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #156 (line in Coconut source)
 
-@do  #122 (line in Coconut source)
-async def createUserSession(jar: SessionJar[_coconut_typevar_A_4], seconds: Maybe[int], content: _coconut_typevar_A_4) -> ActionM[Session[_coconut_typevar_A_4]]:  #123 (line in Coconut source)
+@do  #156 (line in Coconut source)
+async def createUserSession(  #157 (line in Coconut source)
+    jar: SessionJar[_coconut_typevar_A_4],  #158 (line in Coconut source)
+    seconds: Maybe[int],  #159 (line in Coconut source)
+    content:  #160 (line in Coconut source)
+    _coconut_typevar_A_4) -> ActionM[Session[_coconut_typevar_A_4]]:  #161 (line in Coconut source)
     """
     createUserSession :: MonadIO m => SessionJar a -> Maybe Int -> a -> ActionT m (Session a)
     -- one that the browser is given a cookie for, which scripts can't read
-    """  #127 (line in Coconut source)
-    sess = await liftIO(createSession(jar, seconds, content))  #128 (line in Coconut source)
-    await setCookie(makeSimpleCookie(_COOKIE, sess.sessId)._replace(  #129 (line in Coconut source)
-        setCookiePath=Just(b"/"), setCookieHttpOnly=True, setCookieSameSite=Just(sameSiteLax)))  #130 (line in Coconut source)
-    return pure(sess)  #132 (line in Coconut source)
+    """  #165 (line in Coconut source)
+    sess = await liftIO(createSession(jar, seconds, content))  #166 (line in Coconut source)
+    await setCookie(makeSimpleCookie(_COOKIE, sess.sessId)._replace(  #167 (line in Coconut source)
+        setCookiePath=Just(b"/"),  #168 (line in Coconut source)
+        setCookieHttpOnly=True,  #169 (line in Coconut source)
+        setCookieSameSite=Just(sameSiteLax)))  #170 (line in Coconut source)
+    return pure(sess)  #172 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(createUserSession)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(createUserSession)  #156 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #135 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #175 (line in Coconut source)
 
-@_coconut_tco  #135 (line in Coconut source)
-def getSession(jar: SessionJar[_coconut_typevar_A_5], key: SessionId) -> ActionM[Either[SessionStatus, Session[_coconut_typevar_A_5]]]:  #135 (line in Coconut source)
+@_coconut_tco  #175 (line in Coconut source)
+def getSession(  #175 (line in Coconut source)
+    jar: SessionJar[_coconut_typevar_A_5],  #176 (line in Coconut source)
+    key: SessionId  #177 (line in Coconut source)
+    ) -> ActionM[Either[SessionStatus, Session[_coconut_typevar_A_5]]]:  #178 (line in Coconut source)
     """
     getSession :: MonadIO m => SessionJar a -> SessionId -> ActionT m (Either SessionStatus (Session a))
-    """  #138 (line in Coconut source)
-    return _coconut_tail_call_of(liftIO)(_find(jar, key))  #139 (line in Coconut source)
+    """  #181 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)(_find(jar, key))  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSession)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSession)  #175 (line in Coconut source)
 
 
-@do  #142 (line in Coconut source)
-async def _find(jar: SessionJar[T.Any], key: SessionId) -> IO[Either[SessionStatus, Session[T.Any]]]:  #143 (line in Coconut source)
-    sessions = await readTVarIO(jar)  #144 (line in Coconut source)
-    now = await getCurrentTime  #145 (line in Coconut source)
-    sess = sessions.get(key)  #146 (line in Coconut source)
-    if sess is None:  #147 (line in Coconut source)
-        return IO.__pure__(Left(SessionNotFound()))  #148 (line in Coconut source)
-    elif sess.sessExpiresAt <= now:  #149 (line in Coconut source)
-        await _delete(jar, key)  #150 (line in Coconut source)
-        return IO.__pure__(Left(SessionExpired()))  #151 (line in Coconut source)
-    else:  #152 (line in Coconut source)
-        return IO.__pure__(Right(sess))  #153 (line in Coconut source)
+@do  #185 (line in Coconut source)
+async def _find(  #186 (line in Coconut source)
+    jar: SessionJar[T.Any],  #187 (line in Coconut source)
+    key: SessionId  #188 (line in Coconut source)
+    ) -> IO[Either[SessionStatus, Session[T.Any]]]:  #189 (line in Coconut source)
+    sessions = await readTVarIO(jar)  #190 (line in Coconut source)
+    now = await getCurrentTime  #191 (line in Coconut source)
+    sess = sessions.get(key)  #192 (line in Coconut source)
+    if sess is None:  #193 (line in Coconut source)
+        return IO.__pure__(Left(SessionNotFound()))  #194 (line in Coconut source)
+    elif sess.sessExpiresAt <= now:  #195 (line in Coconut source)
+        await _delete(jar, key)  #196 (line in Coconut source)
+        return IO.__pure__(Left(SessionExpired()))  #197 (line in Coconut source)
+    else:  #198 (line in Coconut source)
+        return IO.__pure__(Right(sess))  #199 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_find)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_find)  #185 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #156 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #202 (line in Coconut source)
 
-@do  #156 (line in Coconut source)
-async def getUserSession(jar: SessionJar[_coconut_typevar_A_6]) -> ActionM[Either[SessionStatus, Session[_coconut_typevar_A_6]]]:  #157 (line in Coconut source)
+@do  #202 (line in Coconut source)
+async def getUserSession(  #203 (line in Coconut source)
+    jar: SessionJar[_coconut_typevar_A_6]  #204 (line in Coconut source)
+    ) -> ActionM[Either[SessionStatus, Session[_coconut_typevar_A_6]]]:  #205 (line in Coconut source)
     """
     getUserSession :: MonadIO m => SessionJar a -> ActionT m (Either SessionStatus (Session a))
     -- the one that the browser has a cookie for
-    """  #161 (line in Coconut source)
-    key = await getCookie(_COOKIE)  #162 (line in Coconut source)
-    return maybe(pure(Left(SessionNotFound())), _coconut_partial(getSession, jar), key)  #163 (line in Coconut source)
+    """  #209 (line in Coconut source)
+    key = await getCookie(_COOKIE)  #210 (line in Coconut source)
+    return maybe(pure(Left(SessionNotFound())), _coconut_partial(getSession, jar), key)  #211 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getUserSession)  #156 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getUserSession)  #202 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #166 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #214 (line in Coconut source)
 
-@_coconut_tco  #166 (line in Coconut source)
-def readSession(jar: SessionJar[_coconut_typevar_A_7], key: SessionId) -> ActionM[Either[SessionStatus, _coconut_typevar_A_7]]:  #166 (line in Coconut source)
+@_coconut_tco  #214 (line in Coconut source)
+def readSession(  #214 (line in Coconut source)
+    jar: SessionJar[_coconut_typevar_A_7],  #215 (line in Coconut source)
+    key: SessionId  #216 (line in Coconut source)
+    ) -> ActionM[Either[SessionStatus, _coconut_typevar_A_7]]:  #217 (line in Coconut source)
     """
     readSession :: MonadIO m => SessionJar a -> SessionId -> ActionT m (Either SessionStatus a)
-    """  #169 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(_coconut_lambda_partial(fmap, ((lambda _coconut_obj: _coconut_obj.sessContent) if TYPE_CHECKING else _coconut.operator.attrgetter("sessContent"))), getSession(jar, key))  #170 (line in Coconut source)
+    """  #220 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(_coconut_lambda_partial(fmap, ((lambda _coconut_obj: _coconut_obj.sessContent) if TYPE_CHECKING else _coconut.operator.attrgetter("sessContent"))), getSession(jar, key))  #221 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readSession)  #166 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readSession)  #214 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #173 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #224 (line in Coconut source)
 
-@_coconut_tco  #173 (line in Coconut source)
-def readUserSession(jar: SessionJar[_coconut_typevar_A_8]) -> ActionM[Either[SessionStatus, _coconut_typevar_A_8]]:  #173 (line in Coconut source)
+@_coconut_tco  #224 (line in Coconut source)
+def readUserSession(jar: SessionJar[_coconut_typevar_A_8]) -> ActionM[Either[SessionStatus, _coconut_typevar_A_8]]:  #224 (line in Coconut source)
     """
     readUserSession :: MonadIO m => SessionJar a -> ActionT m (Either SessionStatus a)
-    """  #176 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(_coconut_lambda_partial(fmap, ((lambda _coconut_obj: _coconut_obj.sessContent) if TYPE_CHECKING else _coconut.operator.attrgetter("sessContent"))), getUserSession(jar))  #177 (line in Coconut source)
+    """  #227 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(_coconut_lambda_partial(fmap, ((lambda _coconut_obj: _coconut_obj.sessContent) if TYPE_CHECKING else _coconut.operator.attrgetter("sessContent"))), getUserSession(jar))  #228 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readUserSession)  #173 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readUserSession)  #224 (line in Coconut source)
 
 
-__all__ = [  #180 (line in Coconut source)
-    "SessionStatus",  #181 (line in Coconut source)
-    "Session",  #182 (line in Coconut source)
-    "maintainSessions",  #183 (line in Coconut source)
-    "addSession",  #184 (line in Coconut source)
-    "deleteSession",  #185 (line in Coconut source)
-    "getSession",  #186 (line in Coconut source)
-    "readSession",  #187 (line in Coconut source)
-    "readUserSession",  #188 (line in Coconut source)
-    "SessionId",  #189 (line in Coconut source)
-    "SessionJar",  #190 (line in Coconut source)
-    "SessionNotFound",  #191 (line in Coconut source)
-    "SessionExpired",  #192 (line in Coconut source)
-    "createSessionJar",  #193 (line in Coconut source)
-    "createSession",  #194 (line in Coconut source)
-    "createUserSession",  #195 (line in Coconut source)
-    "getUserSession"]  #196 (line in Coconut source)
+__all__ = [  #231 (line in Coconut source)
+    "SessionStatus",  #232 (line in Coconut source)
+    "Session",  #233 (line in Coconut source)
+    "maintainSessions",  #234 (line in Coconut source)
+    "addSession",  #235 (line in Coconut source)
+    "deleteSession",  #236 (line in Coconut source)
+    "getSession",  #237 (line in Coconut source)
+    "readSession",  #238 (line in Coconut source)
+    "readUserSession",  #239 (line in Coconut source)
+    "SessionId",  #240 (line in Coconut source)
+    "SessionJar",  #241 (line in Coconut source)
+    "SessionNotFound",  #242 (line in Coconut source)
+    "SessionExpired",  #243 (line in Coconut source)
+    "createSessionJar",  #244 (line in Coconut source)
+    "createSession",  #245 (line in Coconut source)
+    "createUserSession",  #246 (line in Coconut source)
+    "getUserSession"]  #247 (line in Coconut source)

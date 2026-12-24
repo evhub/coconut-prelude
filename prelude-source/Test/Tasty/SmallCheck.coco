@@ -21,10 +21,30 @@ from prelude.base.io import IO, unIO
 from prelude.base.types import Just, Maybe, Nothing
 from prelude.Options.Applicative import Parser, metavar
 from prelude.Test.SmallCheck import *  # type: ignore  # NOQA (re-exported)
-from prelude.Test.SmallCheck.Drivers import BadTest, PropertyFailure, TestQuality, ppFailure, smallCheckWithHook
-from prelude.Test.Tasty.Options import IsOption, Option, OptionSet, lookupOption, mkOptionCLParser, safeRead
+from prelude.Test.SmallCheck.Drivers import (
+    BadTest,
+    PropertyFailure,
+    TestQuality,
+    ppFailure,
+    smallCheckWithHook,
+)
+from prelude.Test.Tasty.Options import (
+    IsOption,
+    Option,
+    OptionSet,
+    lookupOption,
+    mkOptionCLParser,
+    safeRead,
+)
 from prelude.Test.Tasty.Providers import (
-    IsTest, Progress, Result as TestResult, TestName, TestTree, singleTest, testFailed, testPassed,
+    IsTest,
+    Progress,
+    Result as TestResult,
+    TestName,
+    TestTree,
+    singleTest,
+    testFailed,
+    testPassed,
 )
 
 
@@ -40,7 +60,9 @@ data SmallCheckDepth(getDepth: int) from IsOption:
     def __defaultValue__() -> SmallCheckDepth = SmallCheckDepth(5)
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[SmallCheckDepth] = safeRead(int, text) |> fmap$(SmallCheckDepth)
+    def __parseValue__(text: str) -> Maybe[SmallCheckDepth] = (
+        safeRead(int, text) |> fmap$(SmallCheckDepth)
+    )
 
     @staticmethod
     def __showDefaultValue__(x: SmallCheckDepth) -> Maybe[str] = Just(str(x.getDepth))
@@ -61,7 +83,9 @@ data SmallCheckMaxCount(getMaxCount: int) from IsOption:
     def __defaultValue__() -> SmallCheckMaxCount = SmallCheckMaxCount(_sys.maxsize)
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[SmallCheckMaxCount] = safeRead(int, text) |> fmap$(SmallCheckMaxCount)
+    def __parseValue__(text: str) -> Maybe[SmallCheckMaxCount] = (
+        safeRead(int, text) |> fmap$(SmallCheckMaxCount)
+    )
 
     @classmethod
     def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
@@ -78,7 +102,11 @@ data SC(prop: T.Any) from IsTest:
     """
     __testOptions__ = [Option(SmallCheckDepth), Option(SmallCheckMaxCount)]
 
-    def __run__(self, options: OptionSet, report: Progress -> IO[T.Any]) -> IO[TestResult] =
+    def __run__(
+        self,
+        options: OptionSet,
+        report: Progress -> IO[T.Any],
+    ) -> IO[TestResult] =
         IO(() => _run(
             lookupOption(SmallCheckDepth, options).getDepth,
             lookupOption(SmallCheckMaxCount, options).getMaxCount,
@@ -87,7 +115,12 @@ data SC(prop: T.Any) from IsTest:
         ))
 
 
-def _run(depth: int, most: int, report: Progress -> IO[T.Any], prop: T.Any) -> TestResult:
+def _run(
+    depth: int,
+    most: int,
+    report: Progress -> IO[T.Any],
+    prop: T.Any,
+) -> TestResult:
     tests, bad = _itertools.count(1), _itertools.count(1)
 
     def hook(quality: TestQuality) -> IO[T.Any]:
@@ -109,7 +142,9 @@ def _run(depth: int, most: int, report: Progress -> IO[T.Any], prop: T.Any) -> T
 
 
 def _description(tests: int, bad: int) -> str =
-    f"{tests} tests completed" + (f" (but {bad} did not meet the condition)" if bad else "")
+    f"{tests} tests completed" + (
+        f" (but {bad} did not meet the condition)" if bad else ""
+    )
 
 
 case def _outcome:

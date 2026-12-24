@@ -19,7 +19,9 @@ case def index:
     """
     type(xs: T.Any, i: T.Any) -> T.Any
     case(xs, i if xs `defines` "__at__") = method(xs, "__at__")(i)
-    case(m `isinstance` _abc.Mapping, k) = m[k] if k in m else error("Map.!: given key is not an element in the map")
+    case(m `isinstance` _abc.Mapping, k) = (
+        m[k] if k in m else error("Map.!: given key is not an element in the map")
+    )
     case(xs, i if i < 0):
         raise IndexError("Prelude.!!: negative index")
     case(xs, i) = xs$[i]

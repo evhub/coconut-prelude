@@ -19,7 +19,11 @@ from prelude.Statistics.Types import (
 type _Result = (Estimator; Bootstrap[Vector[float], float])
 
 
-def bootstrapBCA(cl: CL[float], xs: float[], results: _Result[]) -> T.List[Estimate[ConfInt[float], float]] =
+def bootstrapBCA(
+    cl: CL[float],
+    xs: float[],
+    results: _Result[],
+) -> T.List[Estimate[ConfInt[float], float]] =
     """
     bootstrapBCA :: CL Double -> Sample -> [(Estimator, Bootstrap Vector Double)] -> [Estimate ConfInt Double]
     -- bias-corrected and accelerated, which is better for statistics whose
@@ -29,7 +33,10 @@ def bootstrapBCA(cl: CL[float], xs: float[], results: _Result[]) -> T.List[Estim
 
 
 def _corrected(
-    cl: CL[float], xs: float[], est: Estimator, b: Bootstrap[Vector[float], float]
+    cl: CL[float],
+    xs: float[],
+    est: Estimator,
+    b: Bootstrap[Vector[float], float],
 ) -> Estimate[ConfInt[float], float]:
     n = len(b.resamples)
     bias = quantile(standard, sum(1 for x in b.resamples if x < b.fullSample) / n)
@@ -48,7 +55,10 @@ def _corrected(
     return estimateFromInterval(b.fullSample, (bound(bias + z), bound(bias - z)), cl)
 
 
-def basicBootstrap(cl: CL[float], b: Bootstrap[Vector[float], float]) -> Estimate[ConfInt[float], float] =
+def basicBootstrap(
+    cl: CL[float],
+    b: Bootstrap[Vector[float], float],
+) -> Estimate[ConfInt[float], float] =
     """
     basicBootstrap :: (Vector v a, Ord a, Num a) => CL Double -> Bootstrap v a -> Estimate ConfInt a
     -- the quantiles of the results

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x31047128
+# __coconut_hash__ = 0xe434c255
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/WebSockets/Connection/PingPong.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -119,7 +119,7 @@ class PingPongOptions(_coconut.typing.NamedTuple("PingPongOptions", [("pingInter
     data PingPongOptions = PingPongOptions {pingInterval :: Int, pongTimeout :: Int, pingAction :: IO ()}
     -- how often to send a ping, and how long to go without an answer, in
     --  seconds; and what to do after each ping
-    """  #31 (line in Coconut source)
+    """  #35 (line in Coconut source)
 
 
 #: defaultPingPongOptions :: PingPongOptions
@@ -145,45 +145,58 @@ class PingPongOptions(_coconut.typing.NamedTuple("PingPongOptions", [("pingInter
         __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (pingInterval, pongTimeout, pingAction,) = _coconut.data_field_getters(3)  #26 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
-    def __new__(cls, pingInterval: int=15, pongTimeout: int=30, pingAction: IO[T.Any]=IO.__pure__(())):  #26 (line in Coconut source)
+    def __new__(cls,  #26 (line in Coconut source)
+        pingInterval: int=15,  #27 (line in Coconut source)
+        pongTimeout: int=30,  #28 (line in Coconut source)
+        pingAction: IO[T.Any]=IO.__pure__(())):  #29 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (pingInterval, pongTimeout, pingAction))  #26 (line in Coconut source)
     if not TYPE_CHECKING:  #26 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #26 (line in Coconut source)
         _field_defaults = {"pingInterval": __new__.__defaults__[0], "pongTimeout": __new__.__defaults__[1], "pingAction": __new__.__defaults__[2]}  #26 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('pingInterval', 'pongTimeout', 'pingAction'))  #26 (line in Coconut source)
 
-defaultPingPongOptions: PingPongOptions = PingPongOptions()  #35 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #35 (line in Coconut source)
+defaultPingPongOptions: PingPongOptions = PingPongOptions()  #39 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #39 (line in Coconut source)
 
 
-@_coconut_tco  #38 (line in Coconut source)
-def withPingPong(options: PingPongOptions, connection: Connection, app: _coconut.typing.Callable[[Connection], IO[T.Any]]) -> IO[Unit]:  #38 (line in Coconut source)
+@_coconut_tco  #42 (line in Coconut source)
+def withPingPong(  #42 (line in Coconut source)
+    options: PingPongOptions,  #43 (line in Coconut source)
+    connection: Connection,  #44 (line in Coconut source)
+    app: _coconut.typing.Callable[[Connection], IO[T.Any]]  #45 (line in Coconut source)
+    ) -> IO[Unit]:  #46 (line in Coconut source)
     """
     withPingPong :: PingPongOptions -> Connection -> (Connection -> IO ()) -> IO ()
     -- runs the application, which has to be receiving for pongs to be
     --  noticed, and sends pings, until it ends or there's a PongTimeout
-    """  #43 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(withAsync(app(connection), lambda running: (  #44 (line in Coconut source)
-        withAsync(pingThread(connection, options.pingInterval, options.pingAction), lambda pinging: (  #45 (line in Coconut source)
-            withAsync(_heartbeat(options, connection), lambda beating: waitAnyCancel([running, pinging, beating])))))),  #46 (line in Coconut source)
-        IO.__pure__(()))  #48 (line in Coconut source)
+    """  #51 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(withAsync(app(connection), lambda running: (  #52 (line in Coconut source)
+        withAsync(pingThread(connection, options.pingInterval, options.pingAction), lambda pinging: (  #53 (line in Coconut source)
+            withAsync(  #54 (line in Coconut source)
+                _heartbeat(options, connection),  #55 (line in Coconut source)
+                lambda beating: waitAnyCancel([running, pinging, beating])))))),  #56 (line in Coconut source)
+        IO.__pure__(()))  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withPingPong)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withPingPong)  #42 (line in Coconut source)
 
 
-@do  #51 (line in Coconut source)
-async def _heartbeat(options: PingPongOptions, connection: Connection) -> IO[Unit]:  #52 (line in Coconut source)
-    answered = await timeout(options.pongTimeout * 1000000, takeMVar(connection.connectionHeartbeat))  #53 (line in Coconut source)
-    return _heartbeat(options, connection) if (isinstance)(answered, Just) else throwIO(PongTimeout())  #54 (line in Coconut source)
+@do  #62 (line in Coconut source)
+async def _heartbeat(options: PingPongOptions, connection: Connection) -> IO[Unit]:  #63 (line in Coconut source)
+    answered = await timeout(  #64 (line in Coconut source)
+        options.pongTimeout * 1000000, takeMVar(connection.connectionHeartbeat))  #65 (line in Coconut source)
+    return (  #67 (line in Coconut source)
+        _heartbeat(options, connection)  #68 (line in Coconut source)
+        if (isinstance)(answered, Just)  #69 (line in Coconut source)
+        else throwIO(PongTimeout()))  #70 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_heartbeat)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_heartbeat)  #62 (line in Coconut source)
 
 
-__all__ = [  #57 (line in Coconut source)
-    "PongTimeout",  #58 (line in Coconut source)
-    "PingPongOptions",  #59 (line in Coconut source)
-    "defaultPingPongOptions",  #60 (line in Coconut source)
-    "withPingPong"]  #61 (line in Coconut source)
+__all__ = [  #74 (line in Coconut source)
+    "PongTimeout",  #75 (line in Coconut source)
+    "PingPongOptions",  #76 (line in Coconut source)
+    "defaultPingPongOptions",  #77 (line in Coconut source)
+    "withPingPong"]  #78 (line in Coconut source)

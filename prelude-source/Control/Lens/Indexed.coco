@@ -55,7 +55,11 @@ def icompose(combine: (T.Any, T.Any) -> T.Any, l: Optic, r: Optic) -> Optic =
     icompose :: (i -> j -> p) -> IndexedTraversal i s t a b -> IndexedTraversal j a b c d -> IndexedTraversal p s t c d
     -- l .. r with the indices of both, combined
     """
-    k => l(Indexed((i, s) => run_at(r(Indexed((j, x) => run_at(k, combine(i, j), x))), i, s)))
+    k => l(
+        Indexed(
+            (i, s) => run_at(r(Indexed((j, x) => run_at(k, combine(i, j), x))), i, s)
+        )
+    )
 
 
 def indexBy(l: Optic, r: Optic) -> Optic =

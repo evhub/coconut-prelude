@@ -4,7 +4,12 @@ System.Console.Terminfo.Color: the colors of text.
 
 from prelude.base.do_notation import do
 from prelude.base.classes import alt, pure
-from prelude.System.Console.Terminfo.Base import Capability, tiGetNum, tiGetOutput, tiGetOutput1
+from prelude.System.Console.Terminfo.Base import (
+    Capability,
+    tiGetNum,
+    tiGetOutput,
+    tiGetOutput1,
+)
 
 #: termColors :: Capability Int -- the most colors that can be shown
 termColors: Capability[int] = tiGetNum("colors")

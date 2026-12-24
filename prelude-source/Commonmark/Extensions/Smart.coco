@@ -10,7 +10,12 @@ from prelude.base.do_notation import do
 from prelude.base.instances import instance, noInstance, overloaded
 from prelude.base.types import Just, nothing
 from prelude.Commonmark.Html import Html, htmlText
-from prelude.Commonmark.Inlines import FormattingSpec, InlineParser, getOutput, startsWith
+from prelude.Commonmark.Inlines import (
+    FormattingSpec,
+    InlineParser,
+    getOutput,
+    startsWith,
+)
 from prelude.Commonmark.Syntax import SyntaxSpec
 from prelude.Commonmark.Tokens import Symbol
 from prelude.Commonmark.TokParsers import guard_, symbol, symbols
@@ -43,11 +48,15 @@ class _HtmlQuoted:
     def __doubleQuoted__(self: T.Any) -> Html = _between("“", self, "”")
 
 
-def _between(opening: str, x: Html, closing: str) -> Html = mappend(mappend(htmlText(opening), x), htmlText(closing))
+def _between(opening: str, x: Html, closing: str) -> Html = mappend(
+    mappend(htmlText(opening), x), htmlText(closing)
+)
 
 
 #: pEllipses :: (Monad m, IsInline a) => InlineParser m a
-pEllipses: InlineParser[T.Any] = try_(\count(3, symbol(".")).__bind__(_ => getOutput.__fmap__(str_$(?, "…"))))
+pEllipses: InlineParser[T.Any] = try_(
+    \count(3, symbol(".")).__bind__(_ => getOutput.__fmap__(str_$(?, "…")))
+)
 
 
 case def _dashes:
@@ -78,7 +87,9 @@ smartPunctuationSpec = SyntaxSpec(
         FormattingSpec("'", False, False, Just(singleQuoted), nothing, "’"),
         FormattingSpec('"', False, False, Just(doubleQuoted), nothing, "“"),
     ],
-    syntaxInlineParsers=[startsWith([Symbol(".")], pEllipses), startsWith([Symbol("-")], pDash)],
+    syntaxInlineParsers=[
+        startsWith([Symbol(".")], pEllipses), startsWith([Symbol("-")], pDash)
+    ],
 )
 
 

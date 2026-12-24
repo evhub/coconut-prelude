@@ -135,7 +135,12 @@ def liftW2(func: (T.Any, T.Any) -> T.Any, w1: T.Any, w2: T.Any) -> T.Any =
     capply(fmap(x => func$(x), w1), w2)
 
 
-def liftW3(func: (T.Any, T.Any, T.Any) -> T.Any, w1: T.Any, w2: T.Any, w3: T.Any) -> T.Any =
+def liftW3(
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    w1: T.Any,
+    w2: T.Any,
+    w3: T.Any,
+) -> T.Any =
     """
     liftW3 :: ComonadApply w => (a -> b -> c -> d) -> w a -> w b -> w c -> w d
     """
@@ -184,7 +189,9 @@ data Cokleisli(runCokleisli: T.Any -> T.Any) from Monadic[T.Any], Wrapper:
     @staticmethod
     def __arr__(func: T.Any -> T.Any) -> Cokleisli = Cokleisli(extract ..> func)
 
-    def __andThen__(self, other: Cokleisli) -> Cokleisli = Cokleisli(cokleisli(self.runCokleisli, other.runCokleisli))
+    def __andThen__(self, other: Cokleisli) -> Cokleisli = Cokleisli(
+        cokleisli(self.runCokleisli, other.runCokleisli)
+    )
 
     def __first__(self) -> Cokleisli =
         Cokleisli(w => (self.runCokleisli(fmap(.[0], w)), extract(w)[1]))

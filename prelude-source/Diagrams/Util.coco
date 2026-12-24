@@ -34,7 +34,11 @@ def foldB[A](func: (A, A) -> A, empty: A, xs: A$[]) -> A:
     items = list(xs)
     if len(items) <= 1:
         return items[0] if items else empty
-    return foldB(func, empty, [func(*pair) if len(pair) == 2 else pair[0] for pair in groupsof(2, items)])
+    return foldB(
+        func,
+        empty,
+        [func(*pair) if len(pair) == 2 else pair[0] for pair in groupsof(2, items)],
+    )
 
 
 __all__ = ["applyAll", "iterateN", "tau", "foldB"]

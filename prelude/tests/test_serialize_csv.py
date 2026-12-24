@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75b345c5
+# __coconut_hash__ = 0x4640ddfd
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_serialize_csv.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -239,235 +239,266 @@ _coconut_type_expr_0 = lambda: not TYPE_CHECKING and _coconut.typing.Sequence[Ma
     (Int, 7)])  #64 (line in Coconut source)
 def test_cereal_round_trips(tp: T.Any, x: T.Any) -> None:  #66 (line in Coconut source)
     assert S.decode(tp, S.encode(x, tp)) == Right(x)  #67 (line in Coconut source)
-    assert S.runGetState(S.get(tp), b"!" + S.encode(x, tp) + b"rest", 1) == Right((x, b"rest"))  #68 (line in Coconut source)
+    assert S.runGetState(S.get(tp), b"!" + S.encode(x, tp) + b"rest", 1) == Right(  #68 (line in Coconut source)
+        (x, b"rest"))  #69 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cereal_round_trips)  #57 (line in Coconut source)
 
 
-def test_cereal_errors() -> None:  #71 (line in Coconut source)
+def test_cereal_errors() -> None:  #73 (line in Coconut source)
 # what cereal says
-    assert S.decode(int, b"") == Left("too few bytes\nFrom:\tdemandInput\n\n")  #73 (line in Coconut source)
-    assert S.runGet(S.label("a", S.label("b", S.getWord8)), b"") == Left(  #74 (line in Coconut source)
-        "too few bytes\nFrom:\tdemandInput\n\tb\n\ta\n\n")  #75 (line in Coconut source)
-    assert S.runGet(S.Get.__fail__("oh"), b"") == Left("Failed reading: oh\nEmpty call stack\n")  #77 (line in Coconut source)
-    assert T.cast(T.Any, S.decode(T.List[Celsius], size(1) + b"\x78")).x[0].degrees == 20  #78 (line in Coconut source)
-    assert S.runGet(S.expect(5), S.encode(5)) == Right(5)  #79 (line in Coconut source)
-    assert S.runGet((alt)(S.expect(5), S.expect(6)), S.encode(6)) == Right(6)  #80 (line in Coconut source)
-    assert (isinstance)(S.runGet(S.expect(5), S.encode(6)), Left)  #81 (line in Coconut source)
+    assert S.decode(int, b"") == Left("too few bytes\nFrom:\tdemandInput\n\n")  #75 (line in Coconut source)
+    assert S.runGet(S.label("a", S.label("b", S.getWord8)), b"") == Left(  #76 (line in Coconut source)
+        "too few bytes\nFrom:\tdemandInput\n\tb\n\ta\n\n")  #77 (line in Coconut source)
+    assert S.runGet(S.Get.__fail__("oh"), b"") == Left(  #79 (line in Coconut source)
+        "Failed reading: oh\nEmpty call stack\n")  #80 (line in Coconut source)
+    assert T.cast(T.Any, S.decode(T.List[Celsius], size(1) + b"\x78")).x[0].degrees == 20  #82 (line in Coconut source)
+    assert S.runGet(S.expect(5), S.encode(5)) == Right(5)  #83 (line in Coconut source)
+    assert S.runGet((alt)(S.expect(5), S.expect(6)), S.encode(6)) == Right(6)  #84 (line in Coconut source)
+    assert (isinstance)(S.runGet(S.expect(5), S.encode(6)), Left)  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cereal_errors)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cereal_errors)  #73 (line in Coconut source)
 
 
-def test_cereal_partial() -> None:  #84 (line in Coconut source)
-    first = T.cast(T.Any, S.runGetPartial(S.get(T.List[float]), b""))  #85 (line in Coconut source)
-    data_ = S.encode([1.0, 2.0]) + b"rest"  #86 (line in Coconut source)
-    pieces = [data_[i:i + 3] for i in range(0, len(data_), 3)]  #87 (line in Coconut source)
+def test_cereal_partial() -> None:  #88 (line in Coconut source)
+    first = T.cast(T.Any, S.runGetPartial(S.get(T.List[float]), b""))  #89 (line in Coconut source)
+    data_ = S.encode([1.0, 2.0]) + b"rest"  #90 (line in Coconut source)
+    pieces = [data_[i:i + 3] for i in range(0, len(data_), 3)]  #91 (line in Coconut source)
 
-    @_coconut_tco  #89 (line in Coconut source)
-    def fed(result: T.Any, piece: bytes) -> T.Any:  #89 (line in Coconut source)
-        if (isinstance)(result, S.Partial):  #90 (line in Coconut source)
-            return _coconut_tail_call_of(result.resume)(piece)  #90 (line in Coconut source)
-        return _coconut_tail_call_of(S.Done)(result.value, result.rest + piece)  #90 (line in Coconut source)
+    @_coconut_tco  #93 (line in Coconut source)
+    def fed(result: T.Any, piece: bytes) -> T.Any:  #93 (line in Coconut source)
+        if (isinstance)(result, S.Partial):  #96 (line in Coconut source)
+            return _coconut_tail_call_of(result.resume)(piece)  #95 (line in Coconut source)
+        return _coconut_tail_call_of(S.Done)(result.value, result.rest + piece)  #97 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(fed, None, lambda: {"T": lambda: T, "bytes": lambda: bytes})  #89 (line in Coconut source)
-
-
-    assert reduce(fed, pieces, first) == S.Done([1.0, 2.0], b"rest")  #92 (line in Coconut source)
-    assert reduce(fed, pieces, first.__fmap__(sum)) == S.Done(3.0, b"rest")  #93 (line in Coconut source)
-    assert first.resume(b"") == S.Fail("too few bytes\nFrom:\tdemandInput\n\n", b"")  #94 (line in Coconut source)
-    assert S.runGetLazyState(S.getWord16be, [b"\x01", b"\x02", b"\x03"]) == Right((258, b"\x03"))  #95 (line in Coconut source)
-    assert S.runGet((bind)(S.ensure(2), (lambda bs: S.uncheckedSkip(9).__fmap__(const(bs)))), b"abc") == Right(b"abc")  #96 (line in Coconut source)
-    assert (isinstance)(S.runGet(S.ensure(4), b"abc"), Left)  #97 (line in Coconut source)
-    assert S.runGet((bind)(S.uncheckedLookAhead(2), (lambda bs: S.getBytes(3).__fmap__(lambda more: (bs, more)))), b"abc") == Right(  #98 (line in Coconut source)
-        (b"ab", b"abc"))  #99 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(fed, None, lambda: {"T": lambda: T, "bytes": lambda: bytes})  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cereal_partial)  #84 (line in Coconut source)
+    assert reduce(fed, pieces, first) == S.Done([1.0, 2.0], b"rest")  #100 (line in Coconut source)
+    assert reduce(fed, pieces, first.__fmap__(sum)) == S.Done(3.0, b"rest")  #101 (line in Coconut source)
+    assert first.resume(b"") == S.Fail("too few bytes\nFrom:\tdemandInput\n\n", b"")  #102 (line in Coconut source)
+    assert S.runGetLazyState(S.getWord16be, [b"\x01", b"\x02", b"\x03"]) == Right(  #103 (line in Coconut source)
+        (258, b"\x03"))  #104 (line in Coconut source)
+    assert (  #106 (line in Coconut source)
+        S.runGet(  #107 (line in Coconut source)
+            (bind)(S.ensure(2), (lambda bs: S.uncheckedSkip(9).__fmap__(const(bs)))), b"abc")  #108 (line in Coconut source)
+        == Right(b"abc"))  #110 (line in Coconut source)
+    assert (isinstance)(S.runGet(S.ensure(4), b"abc"), Left)  #112 (line in Coconut source)
+    assert S.runGet((bind)(S.uncheckedLookAhead(2), (lambda bs: S.getBytes(3).__fmap__(lambda more: (bs, more)))), b"abc") == Right(  #113 (line in Coconut source)
+        (b"ab", b"abc"))  #114 (line in Coconut source)
 
 
-@pytest.mark.parametrize("putter, getter, x", [  #103 (line in Coconut source)
-    (S.putTwoOf(S.putWord8, S.putFloat32le), S.getTwoOf(S.getWord8, S.getFloat32le), (1, 0.5)),  #104 (line in Coconut source)
-    (S.putListOf(S.putWord16be), S.getListOf(S.getWord16be), [1, 2, 3]),  #105 (line in Coconut source)
-    (S.putSeqOf(S.putWord8), S.getSeqOf(S.getWord8), Seq(1, 2)),  #106 (line in Coconut source)
-    (S.putIArrayOf(S.putWord8, S.putInt8), S.getIArrayOf(S.getWord8, S.getInt8), listArray((1, 3), [-1, 0, 1])),  #107 (line in Coconut source)
-    (S.putTreeOf(S.putWord8), S.getTreeOf(S.getWord8), Node(1, [Node(2, []), Node(3, [Node(4, []),])])),  #108 (line in Coconut source)
-    (S.putMapOf(S.putWord8, S.putWord8), S.getMapOf(S.getWord8, S.getWord8), {2: 3, 1: 4}),  #109 (line in Coconut source)
-    (S.putSetOf(S.putWord8), S.getSetOf(S.getWord8), frozenset((3, 1))),  #110 (line in Coconut source)
-    (S.putMaybeOf(S.putWord8), S.getMaybeOf(S.getWord8), Just(1)),  #111 (line in Coconut source)
-    (S.putMaybeOf(S.putWord8), S.getMaybeOf(S.getWord8), nothing),  #112 (line in Coconut source)
-    (S.putEitherOf(S.putWord8, S.putInt8), S.getEitherOf(S.getWord8, S.getInt8), Left(1)),  #113 (line in Coconut source)
-    (S.putEitherOf(S.putWord8, S.putInt8), S.getEitherOf(S.getWord8, S.getInt8), Right(-1))])  #114 (line in Coconut source)
-def test_cereal_containers(putter: T.Any, getter: T.Any, x: T.Any) -> None:  #116 (line in Coconut source)
-    assert S.runGet(getter, S.runPut(putter(x))) == Right(x)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cereal_partial)  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cereal_containers)  #103 (line in Coconut source)
+@pytest.mark.parametrize("putter, getter, x", [(  #118 (line in Coconut source)
+        S.putTwoOf(S.putWord8, S.putFloat32le),  #120 (line in Coconut source)
+        S.getTwoOf(S.getWord8, S.getFloat32le),  #121 (line in Coconut source)
+        (1, 0.5)),  #122 (line in Coconut source)
+    (S.putListOf(S.putWord16be), S.getListOf(S.getWord16be), [1, 2, 3]),  #124 (line in Coconut source)
+    (S.putSeqOf(S.putWord8), S.getSeqOf(S.getWord8), Seq(1, 2)), (  #125 (line in Coconut source)
+        S.putIArrayOf(S.putWord8, S.putInt8),  #127 (line in Coconut source)
+        S.getIArrayOf(S.getWord8, S.getInt8),  #128 (line in Coconut source)
+        listArray((1, 3), [-1, 0, 1])), (  #129 (line in Coconut source)
+        S.putTreeOf(S.putWord8),  #132 (line in Coconut source)
+        S.getTreeOf(S.getWord8),  #133 (line in Coconut source)
+        Node(1, [Node(2, []), Node(3, [Node(4, []),])])), (  #134 (line in Coconut source)
+        S.putMapOf(S.putWord8, S.putWord8),  #137 (line in Coconut source)
+        S.getMapOf(S.getWord8, S.getWord8),  #138 (line in Coconut source)
+        {2: 3, 1: 4}),  #139 (line in Coconut source)
+    (S.putSetOf(S.putWord8), S.getSetOf(S.getWord8), frozenset((3, 1))),  #141 (line in Coconut source)
+    (S.putMaybeOf(S.putWord8), S.getMaybeOf(S.getWord8), Just(1)),  #142 (line in Coconut source)
+    (S.putMaybeOf(S.putWord8), S.getMaybeOf(S.getWord8), nothing), (  #143 (line in Coconut source)
+        S.putEitherOf(S.putWord8, S.putInt8),  #145 (line in Coconut source)
+        S.getEitherOf(S.getWord8, S.getInt8),  #146 (line in Coconut source)
+        Left(1)), (  #147 (line in Coconut source)
+        S.putEitherOf(S.putWord8, S.putInt8),  #150 (line in Coconut source)
+        S.getEitherOf(S.getWord8, S.getInt8),  #151 (line in Coconut source)
+        Right(-1))])  #152 (line in Coconut source)
+def test_cereal_containers(putter: T.Any, getter: T.Any, x: T.Any) -> None:  #155 (line in Coconut source)
+    assert S.runGet(getter, S.runPut(putter(x))) == Right(x)  #156 (line in Coconut source)
 
 
-def test_cereal_nested() -> None:  #120 (line in Coconut source)
-    nested = S.putNested(S.putWord8, S.putWord16be(258))  #121 (line in Coconut source)
-    assert S.runPut(nested) == b"\x02\x01\x02"  #122 (line in Coconut source)
-    assert S.runGet(S.getNested(S.getWord8, S.getWord16be), b"\x02\x01\x02") == Right(258)  #123 (line in Coconut source)
-    assert (isinstance)(S.runGet(S.getNested(S.getWord8, S.getWord8), b"\x02\x01\x02"), Left)  #124 (line in Coconut source)
-    assert S.runPut(S.putMapOf(S.putWord8, S.putWord8)({2: 3, 1: 4})) == size(2) + b"\x01\x04\x02\x03"  #125 (line in Coconut source)
-    assert S.runPutMBuilder(S.putWord8(1).__fmap__(const("x")))[1].build() == b"\x01"  #126 (line in Coconut source)
-    many = [*range(20000),]  #127 (line in Coconut source)
-    assert S.runGet(S.getListOf(S.getWord16be), S.runPut(S.putListOf(S.putWord16be)(many))) == Right(many)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cereal_containers)  #118 (line in Coconut source)
+
+
+def test_cereal_nested() -> None:  #159 (line in Coconut source)
+    nested = S.putNested(S.putWord8, S.putWord16be(258))  #160 (line in Coconut source)
+    assert S.runPut(nested) == b"\x02\x01\x02"  #161 (line in Coconut source)
+    assert S.runGet(S.getNested(S.getWord8, S.getWord16be), b"\x02\x01\x02") == Right(  #162 (line in Coconut source)
+        258)  #163 (line in Coconut source)
+    assert (  #165 (line in Coconut source)
+        (isinstance)(S.runGet(S.getNested(S.getWord8, S.getWord8), b"\x02\x01\x02"), Left))  #166 (line in Coconut source)
+    assert (  #168 (line in Coconut source)
+        S.runPut(S.putMapOf(S.putWord8, S.putWord8)({2: 3, 1: 4}))  #169 (line in Coconut source)
+        == size(2) + b"\x01\x04\x02\x03")  #170 (line in Coconut source)
+    assert S.runPutMBuilder(S.putWord8(1).__fmap__(const("x")))[1].build() == b"\x01"  #172 (line in Coconut source)
+    many = [*range(20000),]  #173 (line in Coconut source)
+    assert (  #174 (line in Coconut source)
+        S.runGet(S.getListOf(S.getWord16be), S.runPut(S.putListOf(S.putWord16be)(many)))  #175 (line in Coconut source)
+        == Right(many))  #176 (line in Coconut source)
 
 
 # cassava:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cereal_nested)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cereal_nested)  #159 (line in Coconut source)
 
 
-class Person(_coconut.typing.NamedTuple("Person", [("name", 'str'), ("age", 'int')])):  #134 (line in Coconut source)
-    __slots__ = ()  #134 (line in Coconut source)
-    _coconut_is_data = True  #134 (line in Coconut source)
-    __match_args__ = ('name', 'age')  #134 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #134 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #134 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #134 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #134 (line in Coconut source)
-    def __eq__(self, other):  #134 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #134 (line in Coconut source)
-    def __hash__(self):  #134 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #134 (line in Coconut source)
-    if not TYPE_CHECKING:  #134 (line in Coconut source)
-        name: str  #134 (line in Coconut source)
-        age: int  #134 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #134 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #134 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #134 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #134 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #134 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (name, age,) = _coconut.data_field_getters(2)  #134 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #134 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'age'))  #134 (line in Coconut source)
+class Person(_coconut.typing.NamedTuple("Person", [("name", 'str'), ("age", 'int')])):  #183 (line in Coconut source)
+    __slots__ = ()  #183 (line in Coconut source)
+    _coconut_is_data = True  #183 (line in Coconut source)
+    __match_args__ = ('name', 'age')  #183 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #183 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #183 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #183 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #183 (line in Coconut source)
+    def __eq__(self, other):  #183 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #183 (line in Coconut source)
+    def __hash__(self):  #183 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #183 (line in Coconut source)
+    if not TYPE_CHECKING:  #183 (line in Coconut source)
+        name: str  #183 (line in Coconut source)
+        age: int  #183 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #183 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #183 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #183 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #183 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #183 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (name, age,) = _coconut.data_field_getters(2)  #183 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #183 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'age'))  #183 (line in Coconut source)
 
-if TYPE_CHECKING:  #136 (line in Coconut source)
-    Row = _coconut.TypeAliasType("Row", '(_coconut.typing.Tuple[str, int])')  # type: _coconut.typing.TypeAlias  #136 (line in Coconut source)
-else:  #136 (line in Coconut source)
-    Row = _coconut_type_alias('Row', '(_coconut.typing.Tuple[str, int])', _coconut.globals())  #136 (line in Coconut source)
-
-
-
-def fed(parser: T.Any, pieces: _coconut.typing.Iterable[T.Any]) -> (_coconut.typing.Tuple[T.List[T.Any], T.Any]):  #139 (line in Coconut source)
-    """All of the records that a Parser gives, and what it ends as."""  #140 (line in Coconut source)
-    return reduce(_fed_one, pieces, (parser.records, parser))  #141 (line in Coconut source)
+if TYPE_CHECKING:  #185 (line in Coconut source)
+    Row = _coconut.TypeAliasType("Row", '(_coconut.typing.Tuple[str, int])')  # type: _coconut.typing.TypeAlias  #185 (line in Coconut source)
+else:  #185 (line in Coconut source)
+    Row = _coconut_type_alias('Row', '(_coconut.typing.Tuple[str, int])', _coconut.globals())  #185 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fed)  #139 (line in Coconut source)
+
+def fed(parser: T.Any, pieces: _coconut.typing.Iterable[T.Any]) -> (_coconut.typing.Tuple[T.List[T.Any], T.Any]):  #188 (line in Coconut source)
+    """All of the records that a Parser gives, and what it ends as."""  #189 (line in Coconut source)
+    return reduce(_fed_one, pieces, (parser.records, parser))  #190 (line in Coconut source)
 
 
-def _fed_one(sofar: (_coconut.typing.Tuple[T.List[T.Any], T.Any]), piece: T.Any) -> (_coconut.typing.Tuple[T.List[T.Any], T.Any]):  #144 (line in Coconut source)
-    _coconut_where_after_0 = sofar[1].feed(piece)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fed)  #188 (line in Coconut source)
 
 
-    return (sofar[0] + getattr(_coconut_where_after_0, "records", []), _coconut_where_after_0)  #145 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fed_one)  #144 (line in Coconut source)
-
-
-def split(n: int, xs: T.Any) -> T.List[T.Any]:  #149 (line in Coconut source)
-    return [xs[i:i + n] for i in range(0, len(xs), n)] + [xs[:0],]  #149 (line in Coconut source)
+def _fed_one(sofar: (_coconut.typing.Tuple[T.List[T.Any], T.Any]), piece: T.Any) -> (_coconut.typing.Tuple[T.List[T.Any], T.Any]):  #193 (line in Coconut source)
+    _coconut_where_after_0 = sofar[1].feed(piece)  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #149 (line in Coconut source)
+    return (sofar[0] + getattr(_coconut_where_after_0, "records", []), _coconut_where_after_0)  #194 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fed_one)  #193 (line in Coconut source)
 
 
-TEXT = 'name,age\r\n"Ada ""L"", x",36\r\n\r\n"two\r\nlines",41\nZo\xeb,5\rlast,6'  #152 (line in Coconut source)
-PEOPLE = [("Ada \"L\", x", 36), ("two\r\nlines", 41), ("Zo\xeb", 5), ("last", 6)]  #153 (line in Coconut source)
+def split(n: int, xs: T.Any) -> T.List[T.Any]:  #198 (line in Coconut source)
+    return ([xs[i:i + n] for i in range(0, len(xs), n)] + [xs[:0],])  #199 (line in Coconut source)
 
 
-@pytest.mark.parametrize("n", [1, 2, 3, 5, 7, 11, 1000])  #156 (line in Coconut source)
-@pytest.mark.parametrize("text", [TEXT, TEXT.encode(), TEXT + "\n"])  #157 (line in Coconut source)
-def test_csv_incremental(n: int, text: T.Any) -> None:  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #198 (line in Coconut source)
+
+
+TEXT = 'name,age\r\n"Ada ""L"", x",36\r\n\r\n"two\r\nlines",41\nZo\xeb,5\rlast,6'  #203 (line in Coconut source)
+PEOPLE = [("Ada \"L\", x", 36), ("two\r\nlines", 41), ("Zo\xeb", 5), ("last", 6)]  #204 (line in Coconut source)
+
+
+@pytest.mark.parametrize("n", [1, 2, 3, 5, 7, 11, 1000])  #207 (line in Coconut source)
+@pytest.mark.parametrize("text", [TEXT, TEXT.encode(), TEXT + "\n"])  #208 (line in Coconut source)
+def test_csv_incremental(n: int, text: T.Any) -> None:  #209 (line in Coconut source)
 # wherever the input is split
-    recs, end = fed(I.decode(Row, I.HasHeader()), split(n, text))  #160 (line in Coconut source)
-    assert recs == [Right(row) for row in PEOPLE] and (isinstance)(end, I.Done)  #161 (line in Coconut source)
-    with_header = fed(I.decode(T.List[str], I.NoHeader()), split(n, text))[0]  #162 (line in Coconut source)
-    assert with_header[0] == Right(["name", "age"]) and len(with_header) == 5  #163 (line in Coconut source)
-    assert Csv.decode(Row, I.HasHeader(), text) == Right(PEOPLE)  #164 (line in Coconut source)
+    recs, end = fed(I.decode(Row, I.HasHeader()), split(n, text))  #211 (line in Coconut source)
+    assert recs == [Right(row) for row in PEOPLE] and (isinstance)(end, I.Done)  #212 (line in Coconut source)
+    with_header = fed(I.decode(T.List[str], I.NoHeader()), split(n, text))[0]  #213 (line in Coconut source)
+    assert with_header[0] == Right(["name", "age"]) and len(with_header) == 5  #214 (line in Coconut source)
+    assert Csv.decode(Row, I.HasHeader(), text) == Right(PEOPLE)  #215 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_csv_incremental)  #156 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_csv_incremental)  #207 (line in Coconut source)
 
 
-@_coconut_tco  #167 (line in Coconut source)
-def after_header(parser: T.Any, pieces: T.List[T.Any]) -> (_coconut.typing.Tuple[T.Any, T.List[T.Any]]):  #167 (line in Coconut source)
-    while True:  #167 (line in Coconut source)
-        if not (isinstance)(parser, I.PartialH):  #168 (line in Coconut source)
-            return (parser, pieces)  #168 (line in Coconut source)
-        try:  #168 (line in Coconut source)
-            _coconut_tre_check_0 = after_header is _coconut_recursive_func_0  #168 (line in Coconut source)
-        except _coconut.NameError:  #168 (line in Coconut source)
-            _coconut_tre_check_0 = False  #168 (line in Coconut source)
-        if _coconut_tre_check_0:  #168 (line in Coconut source)
-            (parser, pieces,) = (parser.feed(pieces[0]), pieces[1:],)  #168 (line in Coconut source)
-            continue  #168 (line in Coconut source)
-        else:  #168 (line in Coconut source)
-            return _coconut_tail_call_of(after_header)(parser.feed(pieces[0]), pieces[1:])  #168 (line in Coconut source)
-        return None  #167 (line in Coconut source)
+@_coconut_tco  #218 (line in Coconut source)
+def after_header(parser: T.Any, pieces: T.List[T.Any]) -> (_coconut.typing.Tuple[T.Any, T.List[T.Any]]):  #218 (line in Coconut source)
+    while True:  #218 (line in Coconut source)
+        if not (isinstance)(parser, I.PartialH):  #221 (line in Coconut source)
+            return (parser, pieces)  #220 (line in Coconut source)
+        try:  #222 (line in Coconut source)
+            _coconut_tre_check_0 = after_header is _coconut_recursive_func_0  #222 (line in Coconut source)
+        except _coconut.NameError:  #222 (line in Coconut source)
+            _coconut_tre_check_0 = False  #222 (line in Coconut source)
+        if _coconut_tre_check_0:  #222 (line in Coconut source)
+            (parser, pieces,) = (parser.feed(pieces[0]), pieces[1:],)  #222 (line in Coconut source)
+            continue  #222 (line in Coconut source)
+        else:  #222 (line in Coconut source)
+            return _coconut_tail_call_of(after_header)(parser.feed(pieces[0]), pieces[1:])  #222 (line in Coconut source)
+        return None  #218 (line in Coconut source)
 
 
-_coconut_recursive_func_0 = after_header  #167 (line in Coconut source)
+_coconut_recursive_func_0 = after_header  #218 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(after_header)  #167 (line in Coconut source)
-
-
-@pytest.mark.parametrize("n", [1, 4, 1000])  #171 (line in Coconut source)
-def test_csv_incremental_by_name(n: int) -> None:  #172 (line in Coconut source)
-    done, rest = after_header(I.decodeByName(Person), split(n, TEXT))  #173 (line in Coconut source)
-    assert (isinstance)(done, I.DoneH) and done.header == ["name", "age"]  #174 (line in Coconut source)
-    assert fed(done.value, rest)[0] == [Right(Person(*row)) for row in PEOPLE]  #175 (line in Coconut source)
-    ages = T.cast(T.Any, done.__fmap__(_coconut.operator.methodcaller("__fmap__", ((lambda _coconut_obj: _coconut_obj.age) if TYPE_CHECKING else _coconut.operator.attrgetter("age"))))).value  #176 (line in Coconut source)
-    assert fed(ages, rest)[0] == [Right(age) for _, age in PEOPLE]  #177 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(after_header)  #218 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_csv_incremental_by_name)  #171 (line in Coconut source)
+@pytest.mark.parametrize("n", [1, 4, 1000])  #226 (line in Coconut source)
+def test_csv_incremental_by_name(n: int) -> None:  #227 (line in Coconut source)
+    done, rest = after_header(I.decodeByName(Person), split(n, TEXT))  #228 (line in Coconut source)
+    assert (isinstance)(done, I.DoneH) and done.header == ["name", "age"]  #229 (line in Coconut source)
+    assert fed(done.value, rest)[0] == [Right(Person(*row)) for row in PEOPLE]  #230 (line in Coconut source)
+    ages = T.cast(T.Any, done.__fmap__(_coconut.operator.methodcaller("__fmap__", ((lambda _coconut_obj: _coconut_obj.age) if TYPE_CHECKING else _coconut.operator.attrgetter("age"))))).value  #231 (line in Coconut source)
+    assert fed(ages, rest)[0] == [Right(age) for _, age in PEOPLE]  #232 (line in Coconut source)
 
 
-def test_csv_incremental_gives_records_early() -> None:  #180 (line in Coconut source)
-    parser = T.cast(T.Any, I.decode(Row, I.NoHeader()))  #181 (line in Coconut source)
-    one = parser.feed("a,1\nb")  #182 (line in Coconut source)
-    two = one.feed(",x\r")  #183 (line in Coconut source)
-    three = two.feed("\nc,3\n")  #184 (line in Coconut source)
-    assert (one.records, two.records) == ([Right(("a", 1)),], [])  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_csv_incremental_by_name)  #226 (line in Coconut source)
+
+
+def test_csv_incremental_gives_records_early() -> None:  #235 (line in Coconut source)
+    parser = T.cast(T.Any, I.decode(Row, I.NoHeader()))  #236 (line in Coconut source)
+    one = parser.feed("a,1\nb")  #237 (line in Coconut source)
+    two = one.feed(",x\r")  #238 (line in Coconut source)
+    three = two.feed("\nc,3\n")  #239 (line in Coconut source)
+    assert (one.records, two.records) == ([Right(("a", 1)),], [])  #240 (line in Coconut source)
 # a record that can't be converted doesn't stop the ones after it
-    assert three.records == [Left('field 2: expected Int, got "x"'), Right(("c", 3))]  #187 (line in Coconut source)
-    assert three.feed("") == I.Done([])  #188 (line in Coconut source)
+    assert three.records == [Left('field 2: expected Int, got "x"'), Right(("c", 3))]  #242 (line in Coconut source)
+    assert three.feed("") == I.Done([])  #243 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_csv_incremental_gives_records_early)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_csv_incremental_gives_records_early)  #235 (line in Coconut source)
 
 
-def test_csv_incremental_errors() -> None:  #191 (line in Coconut source)
-    bad = fed(I.decode(Row, I.NoHeader()), ['a,1\n"b', ",2\n", ""])  #192 (line in Coconut source)
-    assert bad[0] == [Right(("a", 1)),] and (isinstance)(bad[1], I.Fail) and bad[1].msg.startswith("parse error")  #193 (line in Coconut source)
-    header_ = T.cast(T.Any, I.decodeHeader())  #194 (line in Coconut source)
-    assert header_.feed("a;b\nrest") == I.DoneH(["a;b",], b"rest")  #195 (line in Coconut source)
-    semicolons = T.cast(T.Any, I.decodeHeaderWith(Csv.DecodeOptions(";")))  #196 (line in Coconut source)
-    assert (isinstance)(semicolons.feed("a;").feed("b"), I.PartialH)  #197 (line in Coconut source)
-    assert semicolons.feed("a;").feed("b").feed("") == I.DoneH(["a", "b"], b"")  #198 (line in Coconut source)
-    assert header_.feed("") == I.FailH(b"", "parse error: there is no header")  #199 (line in Coconut source)
-    assert (isinstance)(T.cast(T.Any, I.decode(Row, I.HasHeader())).feed(""), I.Fail)  #200 (line in Coconut source)
+def test_csv_incremental_errors() -> None:  #246 (line in Coconut source)
+    bad = fed(I.decode(Row, I.NoHeader()), ['a,1\n"b', ",2\n", ""])  #247 (line in Coconut source)
+    assert (  #248 (line in Coconut source)
+        bad[0] == [Right(("a", 1)),] and  #249 (line in Coconut source)
+        (isinstance)(bad[1], I.Fail)  #250 (line in Coconut source)
+        and bad[1].msg.startswith("parse error"))  #251 (line in Coconut source)
+    header_ = T.cast(T.Any, I.decodeHeader())  #253 (line in Coconut source)
+    assert header_.feed("a;b\nrest") == I.DoneH(["a;b",], b"rest")  #254 (line in Coconut source)
+    semicolons = T.cast(T.Any, I.decodeHeaderWith(Csv.DecodeOptions(";")))  #255 (line in Coconut source)
+    assert (isinstance)(semicolons.feed("a;").feed("b"), I.PartialH)  #256 (line in Coconut source)
+    assert semicolons.feed("a;").feed("b").feed("") == I.DoneH(["a", "b"], b"")  #257 (line in Coconut source)
+    assert header_.feed("") == I.FailH(b"", "parse error: there is no header")  #258 (line in Coconut source)
+    assert (isinstance)(T.cast(T.Any, I.decode(Row, I.HasHeader())).feed(""), I.Fail)  #259 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_csv_incremental_errors)  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_csv_incremental_errors)  #246 (line in Coconut source)
 
 
-def test_csv_incremental_encoding() -> None:  #203 (line in Coconut source)
-    rows = [("a", 1), ("b,", 2)]  #204 (line in Coconut source)
-    assert I.encode(mconcat(map(I.encodeRecord, rows))) == Csv.encode(rows) == b'a,1\r\n"b,",2\r\n'  #205 (line in Coconut source)
-    people = [Person("a", 1), Person("b", 2)]  #206 (line in Coconut source)
-    named = (_coconut_op_U3c_U3e)(I.encodeNamedRecord(people[0]), I.encodeNamedRecord(people[1]))  #207 (line in Coconut source)
-    assert I.encodeByName(["age", "name"], named) == b"age,name\r\n1,a\r\n2,b\r\n"  #208 (line in Coconut source)
-    assert I.encodeDefaultOrderedByName(named) == b"name,age\r\na,1\r\nb,2\r\n"  #209 (line in Coconut source)
-    assert named == I.NamedBuilder(tuple(people)) and hash(named) == hash(I.NamedBuilder(tuple(people)))  #210 (line in Coconut source)
-    many = reduce(lambda b, i: (_coconut_op_U3c_U3e)(b, I.encodeRecord([i,])), range(20000), I.Builder(()))  #211 (line in Coconut source)
-    assert I.encode(many).count(b"\n") == 20000  #212 (line in Coconut source)
+def test_csv_incremental_encoding() -> None:  #262 (line in Coconut source)
+    rows = [("a", 1), ("b,", 2)]  #263 (line in Coconut source)
+    assert (  #264 (line in Coconut source)
+        I.encode(mconcat(map(I.encodeRecord, rows)))  #265 (line in Coconut source)
+        == Csv.encode(rows)  #266 (line in Coconut source)
+        == b'a,1\r\n"b,",2\r\n')  #267 (line in Coconut source)
+    people = [Person("a", 1), Person("b", 2)]  #269 (line in Coconut source)
+    named = (_coconut_op_U3c_U3e)(I.encodeNamedRecord(people[0]), I.encodeNamedRecord(people[1]))  #270 (line in Coconut source)
+    assert I.encodeByName(["age", "name"], named) == b"age,name\r\n1,a\r\n2,b\r\n"  #271 (line in Coconut source)
+    assert I.encodeDefaultOrderedByName(named) == b"name,age\r\na,1\r\nb,2\r\n"  #272 (line in Coconut source)
+    assert named == I.NamedBuilder(tuple(people)) and hash(named) == hash(  #273 (line in Coconut source)
+        I.NamedBuilder(tuple(people)))  #274 (line in Coconut source)
+    many = reduce(lambda b, i: (_coconut_op_U3c_U3e)(b, I.encodeRecord([i,])), range(20000), I.Builder(()))  #276 (line in Coconut source)
+    assert I.encode(many).count(b"\n") == 20000  #277 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_csv_incremental_encoding)  #203 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_csv_incremental_encoding)  #262 (line in Coconut source)

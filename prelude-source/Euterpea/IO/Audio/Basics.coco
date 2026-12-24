@@ -42,7 +42,10 @@ def upsample[X, Y](sf: SigFun[X, Y], rate: float = CtrRate) -> SigFun[X, Y]:
             raise ValueError("Cannot upsample a signal of higher rate to lower rate")
         size = _math.ceil(outer / rate)
         now, some = _itertools.tee(xs)
-        held = flatten(_itertools.repeat(y, size) for y in sf.run(rate, _itertools.islice(some, 0, None, size)))
+        held = flatten(
+            _itertools.repeat(y, size)
+            for y in sf.run(rate, _itertools.islice(some, 0, None, size))
+        )
         return iter(map((_, y) => y, now, held))
 
     return SigFun(run)

@@ -11,7 +11,11 @@ from prelude.Data.Vector.Algorithms.Common import Comparison, _sort
 from prelude.Data.Vector.Mutable import MVector, _get, _put
 
 
-def _sort_at(cmp: Comparison[T.Any], mv: MVector[T.Any], at: T.Tuple[int, ...]) -> IO[Unit]:
+def _sort_at(
+    cmp: Comparison[T.Any],
+    mv: MVector[T.Any],
+    at: T.Tuple[int, ...],
+) -> IO[Unit]:
     def run() -> Unit:
         xs = _sort(cmp, [_get(mv, i) for i in at])
         consume(starmap(_put$(mv), zip(at, xs)))
@@ -20,7 +24,12 @@ def _sort_at(cmp: Comparison[T.Any], mv: MVector[T.Any], at: T.Tuple[int, ...]) 
     return IO(run)
 
 
-def sort2ByIndex(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int, j: int) -> IO[Unit] =
+def sort2ByIndex(
+    cmp: Comparison[T.Any],
+    mv: MVector[T.Any],
+    i: int,
+    j: int,
+) -> IO[Unit] =
     """
     sort2ByIndex :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> m ()
     -- sorts the elements at two indices, with the lower one to go at i
@@ -36,7 +45,13 @@ def sort2ByOffset(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int) -> IO[Unit
     _sort_at(cmp, mv, (i, i + 1))
 
 
-def sort3ByIndex(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int, j: int, k: int) -> IO[Unit] =
+def sort3ByIndex(
+    cmp: Comparison[T.Any],
+    mv: MVector[T.Any],
+    i: int,
+    j: int,
+    k: int,
+) -> IO[Unit] =
     """
     sort3ByIndex :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
     """
@@ -50,7 +65,14 @@ def sort3ByOffset(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int) -> IO[Unit
     _sort_at(cmp, mv, (i, i + 1, i + 2))
 
 
-def sort4ByIndex(cmp: Comparison[T.Any], mv: MVector[T.Any], i: int, j: int, k: int, l: int) -> IO[Unit] =
+def sort4ByIndex(
+    cmp: Comparison[T.Any],
+    mv: MVector[T.Any],
+    i: int,
+    j: int,
+    k: int,
+    l: int,
+) -> IO[Unit] =
     """
     sort4ByIndex :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> Int -> m ()
     """

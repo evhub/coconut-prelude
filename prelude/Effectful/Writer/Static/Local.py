@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb3711ce
+# __coconut_hash__ = 0xcecf3647
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Effectful/Writer/Static/Local.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -110,122 +110,122 @@ from prelude.Effectful.Internal import runStaticRep  #12 (line in Coconut source
 from prelude.Effectful.Internal import stateStaticRep  #12 (line in Coconut source)
 
 
-class Writer(Effect[T.Any]):  #15 (line in Coconut source)
+class Writer(Effect[T.Any]):  #24 (line in Coconut source)
     """
     data Writer (w :: Type) :: Effect
-    """  #18 (line in Coconut source)
+    """  #27 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #21 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #30 (line in Coconut source)
 
-@_coconut_tco  #21 (line in Coconut source)
-def runWriter(m: Action[_coconut_typevar_A_0]) -> Eff[(_coconut.typing.Tuple[_coconut_typevar_A_0, T.Any])]:  #21 (line in Coconut source)
+@_coconut_tco  #30 (line in Coconut source)
+def runWriter(m: Action[_coconut_typevar_A_0]) -> Eff[(_coconut.typing.Tuple[_coconut_typevar_A_0, T.Any])]:  #30 (line in Coconut source)
     """
     runWriter :: (HasCallStack, Monoid w) => Eff (Writer w : es) a -> Eff es (a, w)
-    """  #24 (line in Coconut source)
-    return _coconut_tail_call_of(runStaticRep)(Writer, mempty, m)  #25 (line in Coconut source)
+    """  #33 (line in Coconut source)
+    return _coconut_tail_call_of(runStaticRep)(Writer, mempty, m)  #34 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWriter)  #21 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWriter)  #30 (line in Coconut source)
 
 
-@_coconut_tco  #28 (line in Coconut source)
-def execWriter(m: Action[T.Any]) -> Eff[T.Any]:  #28 (line in Coconut source)
+@_coconut_tco  #37 (line in Coconut source)
+def execWriter(m: Action[T.Any]) -> Eff[T.Any]:  #37 (line in Coconut source)
     """
     execWriter :: (HasCallStack, Monoid w) => Eff (Writer w : es) a -> Eff es w
-    """  #31 (line in Coconut source)
-    return _coconut_tail_call_of(execStaticRep)(Writer, mempty, m)  #32 (line in Coconut source)
+    """  #40 (line in Coconut source)
+    return _coconut_tail_call_of(execStaticRep)(Writer, mempty, m)  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(execWriter)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(execWriter)  #37 (line in Coconut source)
 
 
-@_coconut_tco  #35 (line in Coconut source)
-def tell(w: T.Any) -> Eff[Unit]:  #35 (line in Coconut source)
+@_coconut_tco  #44 (line in Coconut source)
+def tell(w: T.Any) -> Eff[Unit]:  #44 (line in Coconut source)
     """
     tell :: (HasCallStack, Writer w :> es, Monoid w) => w -> Eff es ()
-    """  #38 (line in Coconut source)
-    return _coconut_tail_call_of(stateStaticRep)(Writer, lambda told: ((), mappend(told, w)))  #39 (line in Coconut source)
+    """  #47 (line in Coconut source)
+    return _coconut_tail_call_of(stateStaticRep)(Writer, lambda told: ((), mappend(told, w)))  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tell)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tell)  #44 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #42 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #51 (line in Coconut source)
 
-@_coconut_tco  #42 (line in Coconut source)
-def listen(m: Action[_coconut_typevar_A_1]) -> Eff[(_coconut.typing.Tuple[_coconut_typevar_A_1, T.Any])]:  #42 (line in Coconut source)
+@_coconut_tco  #51 (line in Coconut source)
+def listen(m: Action[_coconut_typevar_A_1]) -> Eff[(_coconut.typing.Tuple[_coconut_typevar_A_1, T.Any])]:  #51 (line in Coconut source)
     """
     listen :: (HasCallStack, Writer w :> es, Monoid w) => Eff es a -> Eff es (a, w)
     -- also results in what m tells
-    """  #46 (line in Coconut source)
+    """  #55 (line in Coconut source)
 
-    def listening(env: Env) -> T.Any:  #48 (line in Coconut source)
-        told: IORef[T.Any] = unIO(newIORef(mempty))  #49 (line in Coconut source)
-        try:  #50 (line in Coconut source)
-            result = runIn(_coconut_frozendict({**env, Writer: told}), m)  #51 (line in Coconut source)
-        finally:  #52 (line in Coconut source)
+    def listening(env: Env) -> T.Any:  #57 (line in Coconut source)
+        told: IORef[T.Any] = unIO(newIORef(mempty))  #58 (line in Coconut source)
+        try:  #59 (line in Coconut source)
+            result = runIn(_coconut_frozendict({**env, Writer: told}), m)  #60 (line in Coconut source)
+        finally:  #61 (line in Coconut source)
 # (it's still told if there's an exception)
-            all_told = unIO(readIORef(told))  #54 (line in Coconut source)
-            runIn(env, tell(all_told))  #55 (line in Coconut source)
-        return (result, all_told)  #56 (line in Coconut source)
+            all_told = unIO(readIORef(told))  #63 (line in Coconut source)
+            runIn(env, tell(all_told))  #64 (line in Coconut source)
+        return (result, all_told)  #65 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(listening, None, lambda: {"Env": lambda: Env, "T": lambda: T})  #48 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(Eff)(listening)  #58 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(listening, None, lambda: {"Env": lambda: Env, "T": lambda: T})  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listen)  #42 (line in Coconut source)
+    return _coconut_tail_call_of(Eff)(listening)  #67 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #61 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listen)  #51 (line in Coconut source)
 
-def listens(func: _coconut.typing.Callable[[T.Any], _coconut_typevar_B_0], m: Action[_coconut_typevar_A_2]) -> Eff[(_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_B_0])]:  #61 (line in Coconut source)
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #70 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #70 (line in Coconut source)
+
+def listens(func: _coconut.typing.Callable[[T.Any], _coconut_typevar_B_0], m: Action[_coconut_typevar_A_2]) -> Eff[(_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_B_0])]:  #70 (line in Coconut source)
     """
     listens :: (HasCallStack, Writer w :> es, Monoid w) => (w -> b) -> Eff es a -> Eff es (a, b)
-    """  #64 (line in Coconut source)
-    if TYPE_CHECKING:  #65 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((result, func(told))) for [result, told] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #65 (line in Coconut source)
-    else:  #65 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #65 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #65 (line in Coconut source)
-            _coconut_match_check_0 = False  #65 (line in Coconut source)
-            if TYPE_CHECKING:  #65 (line in Coconut source)
-                _coconut_match_set_name_result = _coconut_sentinel  #65 (line in Coconut source)
-                _coconut_match_set_name_told = _coconut_sentinel  #65 (line in Coconut source)
-                result = _coconut_sentinel  #65 (line in Coconut source)
-                told = _coconut_sentinel  #65 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #65 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    if TYPE_CHECKING:  #74 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((result, func(told))) for [result, told] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #74 (line in Coconut source)
+    else:  #74 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #74 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #74 (line in Coconut source)
+            _coconut_match_check_0 = False  #74 (line in Coconut source)
+            if TYPE_CHECKING:  #74 (line in Coconut source)
+                _coconut_match_set_name_result = _coconut_sentinel  #74 (line in Coconut source)
+                _coconut_match_set_name_told = _coconut_sentinel  #74 (line in Coconut source)
+                result = _coconut_sentinel  #74 (line in Coconut source)
+                told = _coconut_sentinel  #74 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #74 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #65 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #65 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #65 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #65 (line in Coconut source)
-                    _coconut_match_set_name_result = _coconut_match_temp_0[0]  #65 (line in Coconut source)
-                    _coconut_match_set_name_told = _coconut_match_temp_0[1]  #65 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #65 (line in Coconut source)
-                        _coconut_match_check_0 = True  #65 (line in Coconut source)
-            if _coconut_match_check_0:  #65 (line in Coconut source)
-                result = _coconut_match_set_name_result  #65 (line in Coconut source)
-                told = _coconut_match_set_name_told  #65 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #65 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'listen(m) |> fmap$(def ((result, told)) => (result, func(told)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #65 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #65 (line in Coconut source)
-                raise _coconut_FunctionMatchError('listen(m) |> fmap$(def ((result, told)) => (result, func(told)))', _coconut_match_args, _coconut_match_kwargs)  #65 (line in Coconut source)
-            return (result, func(told))  #65 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #74 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #74 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #74 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #74 (line in Coconut source)
+                    _coconut_match_set_name_result = _coconut_match_temp_0[0]  #74 (line in Coconut source)
+                    _coconut_match_set_name_told = _coconut_match_temp_0[1]  #74 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #74 (line in Coconut source)
+                        _coconut_match_check_0 = True  #74 (line in Coconut source)
+            if _coconut_match_check_0:  #74 (line in Coconut source)
+                result = _coconut_match_set_name_result  #74 (line in Coconut source)
+                told = _coconut_match_set_name_told  #74 (line in Coconut source)
+            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #74 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'listen(m) |> fmap$(def ((result, told)) => (result, func(told)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #74 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #74 (line in Coconut source)
+                raise _coconut_FunctionMatchError('listen(m) |> fmap$(def ((result, told)) => (result, func(told)))', _coconut_match_args, _coconut_match_kwargs)  #74 (line in Coconut source)
+            return (result, func(told))  #74 (line in Coconut source)
 
-    return (fmap)(((lambda _coconut_lambda_arg_0: ([((result, func(told))) for [result, told] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0), listen(m))  #65 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listens)  #61 (line in Coconut source)
+    return (fmap)(((lambda _coconut_lambda_arg_0: ([((result, func(told))) for [result, told] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0), listen(m))  #74 (line in Coconut source)
 
 
-__all__ = [  #68 (line in Coconut source)
-    "Writer",  #69 (line in Coconut source)
-    "runWriter",  #70 (line in Coconut source)
-    "execWriter",  #71 (line in Coconut source)
-    "tell",  #72 (line in Coconut source)
-    "listen",  #73 (line in Coconut source)
-    "listens"]  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listens)  #70 (line in Coconut source)
+
+
+__all__ = [  #77 (line in Coconut source)
+    "Writer",  #78 (line in Coconut source)
+    "runWriter",  #79 (line in Coconut source)
+    "execWriter",  #80 (line in Coconut source)
+    "tell",  #81 (line in Coconut source)
+    "listen",  #82 (line in Coconut source)
+    "listens"]  #83 (line in Coconut source)

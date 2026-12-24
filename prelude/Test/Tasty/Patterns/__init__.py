@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf4ee4aa4
+# __coconut_hash__ = 0xf570b497
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Patterns/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -156,77 +156,79 @@ class TestPattern(_coconut.typing.NamedTuple("TestPattern", [("expr", 'Maybe[Exp
     @classmethod  #36 (line in Coconut source)
     @_coconut_tco  #37 (line in Coconut source)
     def __optionCLParser__(cls) -> Parser:  #37 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(_all_of, some(mkOptionCLParser(cls, (mappend)(short("p"), metavar("PATTERN")))))  #38 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(  #38 (line in Coconut source)
+            _all_of,  #39 (line in Coconut source)
+            some(mkOptionCLParser(cls, (mappend)(short("p"), metavar("PATTERN")))))  #38 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('expr',))  #38 (line in Coconut source)
 
-def _all_of(patterns: _coconut.typing.Sequence[TestPattern]) -> TestPattern:  #41 (line in Coconut source)
-    """What matches all of some patterns."""  #42 (line in Coconut source)
-    _coconut_where_exprs_0 = [e for p in patterns for e in p.expr]  #44 (line in Coconut source)
+def _all_of(patterns: _coconut.typing.Sequence[TestPattern]) -> TestPattern:  #43 (line in Coconut source)
+    """What matches all of some patterns."""  #44 (line in Coconut source)
+    _coconut_where_exprs_0 = [e for p in patterns for e in p.expr]  #46 (line in Coconut source)
 
 
 #: noPattern :: TestPattern
-    return TestPattern(Just(foldr1(And, _coconut_where_exprs_0)) if _coconut_where_exprs_0 else nothing)  #43 (line in Coconut source)
+    return TestPattern(Just(foldr1(And, _coconut_where_exprs_0)) if _coconut_where_exprs_0 else nothing)  #45 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_of)  #41 (line in Coconut source)
-
-
-noPattern = TestPattern(nothing)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_of)  #43 (line in Coconut source)
 
 
-@_coconut_tco  #51 (line in Coconut source)
-def parseExpr(text: str) -> Maybe[Expr]:  #51 (line in Coconut source)
+noPattern = TestPattern(nothing)  #50 (line in Coconut source)
+
+
+@_coconut_tco  #53 (line in Coconut source)
+def parseExpr(text: str) -> Maybe[Expr]:  #53 (line in Coconut source)
     """
     parseExpr :: String -> Maybe Expr
-    """  #54 (line in Coconut source)
-    if _re.fullmatch(r"[\w. -]*", text):  #55 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(ERE(text))  #55 (line in Coconut source)
-    return _coconut_tail_call_of(parseAwkExpr)(text)  #55 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    if _re.fullmatch(r"[\w. -]*", text):  #57 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(ERE(text))  #57 (line in Coconut source)
+    return _coconut_tail_call_of(parseAwkExpr)(text)  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseExpr)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseExpr)  #53 (line in Coconut source)
 
 
-@_coconut_tco  #58 (line in Coconut source)
-def parseTestPattern(text: str) -> Maybe[TestPattern]:  #58 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def parseTestPattern(text: str) -> Maybe[TestPattern]:  #60 (line in Coconut source)
     """
     parseTestPattern :: String -> Maybe TestPattern
-    """  #61 (line in Coconut source)
-    if text:  #62 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(lambda e: TestPattern(Just(e)), parseExpr(text))  #62 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(noPattern)  #62 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    if text:  #64 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(lambda e: TestPattern(Just(e)), parseExpr(text))  #64 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(noPattern)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseTestPattern)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseTestPattern)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def exprMatches(e: Expr, path: Path) -> bool:  #65 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def exprMatches(e: Expr, path: Path) -> bool:  #67 (line in Coconut source)
     """
     exprMatches :: Expr -> Path -> Bool
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(either)(error, asB, withFields(path, eval_(e)))  #69 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return _coconut_tail_call_of(either)(error, asB, withFields(path, eval_(e)))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exprMatches)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exprMatches)  #67 (line in Coconut source)
 
 
-def testPatternMatches(pattern: TestPattern, path: Path) -> bool:  #72 (line in Coconut source)
+def testPatternMatches(pattern: TestPattern, path: Path) -> bool:  #74 (line in Coconut source)
     """
     testPatternMatches :: TestPattern -> Path -> Bool
-    """  #75 (line in Coconut source)
-    return all((exprMatches(e, path) for e in pattern.expr))  #76 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return all((exprMatches(e, path) for e in pattern.expr))  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(testPatternMatches)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(testPatternMatches)  #74 (line in Coconut source)
 
 
-__all__ = [  #79 (line in Coconut source)
-    "TestPattern",  #80 (line in Coconut source)
-    "noPattern",  #81 (line in Coconut source)
-    "parseExpr",  #82 (line in Coconut source)
-    "parseTestPattern",  #83 (line in Coconut source)
-    "exprMatches",  #84 (line in Coconut source)
-    "testPatternMatches"]  #85 (line in Coconut source)
+__all__ = [  #81 (line in Coconut source)
+    "TestPattern",  #82 (line in Coconut source)
+    "noPattern",  #83 (line in Coconut source)
+    "parseExpr",  #84 (line in Coconut source)
+    "parseTestPattern",  #85 (line in Coconut source)
+    "exprMatches",  #86 (line in Coconut source)
+    "testPatternMatches"]  #87 (line in Coconut source)

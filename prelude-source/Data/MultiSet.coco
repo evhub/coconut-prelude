@@ -36,7 +36,9 @@ data MultiSet[A](occurs: T.Any):
     -- a Data.Map of how many times each element occurs
     """
 
-    def __iter__(self) -> T.Iterator[A] = (x for x, n in self.occurs.items() for _ in range(n))
+    def __iter__(self) -> T.Iterator[A] = (
+        x for x, n in self.occurs.items() for _ in range(n)
+    )
 
     def __len__(self) -> int = sum(self.occurs.values())
 
@@ -46,7 +48,9 @@ data MultiSet[A](occurs: T.Any):
 
     def __contains__(self, x: T.Any) -> bool = x in self.occurs
 
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` MultiSet and self.occurs == other.occurs
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` MultiSet and self.occurs == other.occurs
+    )
 
     def __ne__(self, other: T.Any) -> bool = not self == other
 
@@ -66,7 +70,9 @@ data MultiSet[A](occurs: T.Any):
     def __repr__(self) -> str = f"fromOccurList({toOccurList(self)!r})"
 
     def __showsPrec__(self, d: int) -> ShowS =
-        showParen(d > 10, showsPrec(11, toOccurList(self)) ..> showString("fromOccurList "))
+        showParen(
+            d > 10, showsPrec(11, toOccurList(self)) ..> showString("fromOccurList ")
+        )
 
     def __toList__(self) -> A[] = list(self)
 
@@ -291,7 +297,9 @@ def mapMaybe[A, B](func: A -> Maybe[B], ms: MultiSet[A]) -> MultiSet[B] =
     """
     mapMaybe :: Ord b => (a -> Maybe b) -> MultiSet a -> MultiSet b
     """
-    fromOccurList((y.x, n) for x, n in ms.occurs.items() for y in (func(x),) if y `isinstance` Just)
+    fromOccurList(
+        (y.x, n) for x, n in ms.occurs.items() for y in (func(x),) if y `isinstance` Just
+    )
 
 
 def mapEither[A, B, C](func: A -> Either[B, C], ms: MultiSet[A]) -> (MultiSet[B]; MultiSet[C]) =
@@ -316,7 +324,9 @@ def unionsMap[A, B](func: A -> MultiSet[B], ms: MultiSet[A]) -> MultiSet[B] =
     """
     unionsMap :: Ord b => (a -> MultiSet b) -> MultiSet a -> MultiSet b
     """
-    fromOccurList((y, n * m) for x, n in ms.occurs.items() for y, m in func(x).occurs.items())
+    fromOccurList(
+        (y, n * m) for x, n in ms.occurs.items() for y, m in func(x).occurs.items()
+    )
 
 
 def bind[A, B](ms: MultiSet[A], func: A -> MultiSet[B]) -> MultiSet[B] =
@@ -360,14 +370,22 @@ def findMin[A](ms: MultiSet[A]) -> A =
     """
     findMin :: MultiSet a -> a
     """
-    _Map.findMin(ms.occurs)[0] if ms else error("MultiSet.findMin: empty multiset has no minimal element")
+    (
+        _Map.findMin(ms.occurs)[0]
+        if ms
+        else error("MultiSet.findMin: empty multiset has no minimal element")
+    )
 
 
 def findMax[A](ms: MultiSet[A]) -> A =
     """
     findMax :: MultiSet a -> a
     """
-    _Map.findMax(ms.occurs)[0] if ms else error("MultiSet.findMax: empty multiset has no maximal element")
+    (
+        _Map.findMax(ms.occurs)[0]
+        if ms
+        else error("MultiSet.findMax: empty multiset has no maximal element")
+    )
 
 
 def deleteMin[A](ms: MultiSet[A]) -> MultiSet[A] =

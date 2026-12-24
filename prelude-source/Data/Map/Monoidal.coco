@@ -66,7 +66,9 @@ class MonoidalMap[K, V](frozendict[K, V]):
     -- a Monoid if its values are a Semigroup
     """
 
-    def __mappend__(self, other: T.Any, /) -> MonoidalMap[K, V] = MonoidalMap(_Map.unionWith(mappend, self, other))
+    def __mappend__(self, other: T.Any, /) -> MonoidalMap[K, V] = MonoidalMap(
+        _Map.unionWith(mappend, self, other)
+    )
 
     @staticmethod
     def __mempty__() -> MonoidalMap[T.Any, T.Any] = MonoidalMap()
@@ -84,7 +86,9 @@ def getMonoidalMap[K, V](m: MonoidalMap[K, V]) -> T.Mapping[K, V] =
 
 def _kept[**P, K, V](func: (**P) -> T.Mapping[K, V]) -> (**P) -> MonoidalMap[K, V]:
     @wraps(func)
-    def with_monoidal(*args: P.args, **kwargs: P.kwargs) -> MonoidalMap[K, V] = MonoidalMap(func(*args, **kwargs))
+    def with_monoidal(*args: P.args, **kwargs: P.kwargs) -> MonoidalMap[K, V] = (
+        MonoidalMap(func(*args, **kwargs))
+    )
     return with_monoidal
 
 
@@ -281,7 +285,10 @@ def traverseWithKey(func: (T.Any, T.Any) -> T.Any, m: T.Mapping[T.Any, T.Any]) -
     \fmap(MonoidalMap, _Map.traverseWithKey(func, m))
 
 
-def traverseMaybeWithKey(func: (T.Any, T.Any) -> T.Any, m: T.Mapping[T.Any, T.Any]) -> T.Any =
+def traverseMaybeWithKey(
+    func: (T.Any, T.Any) -> T.Any,
+    m: T.Mapping[T.Any, T.Any],
+) -> T.Any =
     """
     traverseMaybeWithKey :: Applicative f => (k -> a -> f (Maybe b)) -> MonoidalMap k a -> f (MonoidalMap k b)
     """

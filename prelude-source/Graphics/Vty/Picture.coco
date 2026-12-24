@@ -31,7 +31,11 @@ union Background:
     data ClearBackground()
 
 
-data Picture(picCursor: Cursor, picLayers: T.Tuple[Image, ...], picBackground: Background):
+data Picture(
+    picCursor: Cursor,
+    picLayers: T.Tuple[Image, ...],
+    picBackground: Background,
+):
     """data Picture = Picture {picCursor :: Cursor, picLayers :: [Image], picBackground :: Background}"""
 
 

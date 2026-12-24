@@ -14,7 +14,15 @@ from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
 from prelude.Brick.AttrMap import attrName
 from prelude.Brick.Main import lookupViewport
 from prelude.Brick.Types.EventM import EventM, get, modify
-from prelude.Brick.Types.Internal import Context, Greedy, RenderM, RenderState, Result, Vertical, Widget
+from prelude.Brick.Types.Internal import (
+    Context,
+    Greedy,
+    RenderM,
+    RenderState,
+    Result,
+    Vertical,
+    Widget,
+)
 from prelude.Brick.Util import clamp
 from prelude.Brick.Widgets.Core import Pad, padTop, vBox, viewport, visible, withDefAttr
 from prelude.Control.Lens.At import ix
@@ -42,7 +50,9 @@ data List[N, E](
 
     def __getName__(self) -> N = self.listName
 
-    def __fmap__[B](self, func: E -> B) -> List[N, B] = List(tuple(map(func, self.listElements)), *self[1:])
+    def __fmap__[B](self, func: E -> B) -> List[N, B] = List(
+        tuple(map(func, self.listElements)), *self[1:]
+    )
 
     def __toList__(self) -> E[] = self.listElements
 
@@ -72,7 +82,9 @@ def list_[N, E](name: N, elements: E$[], item_height: int) -> List[N, E] =
 # Events:
 
 
-def _modified(func: List[T.Any, T.Any] -> List[T.Any, T.Any]) -> EventM[T.Any, List[T.Any, T.Any], Unit] = modify(func)
+def _modified(
+    func: List[T.Any, T.Any] -> List[T.Any, T.Any],
+) -> EventM[T.Any, List[T.Any, T.Any], Unit] = modify(func)
 
 
 def handleListEvent(event: Event) -> EventM[T.Any, List[T.Any, T.Any], Unit] =
@@ -91,7 +103,8 @@ def handleListEvent(event: Event) -> EventM[T.Any, List[T.Any, T.Any], Unit] =
 
 
 def handleListEventVi(
-    fallback: Event -> EventM[T.Any, List[T.Any, T.Any], Unit], event: Event
+    fallback: Event -> EventM[T.Any, List[T.Any, T.Any], Unit],
+    event: Event,
 ) -> EventM[T.Any, List[T.Any, T.Any], Unit] =
     """
     handleListEventVi :: (Foldable t, Splittable t, Ord n) =>
@@ -116,7 +129,9 @@ async def listMoveByPages(pages: float) -> EventM[T.Any, List[T.Any, T.Any], Uni
     entries: List[T.Any, T.Any] = await get
     match await lookupViewport(entries.listName):
         case Just(vp):
-            return _modified(listMoveBy$(round(pages * vp.vpSize[1] / entries.listItemHeight)))
+            return _modified(
+                listMoveBy$(round(pages * vp.vpSize[1] / entries.listItemHeight))
+            )
         case Nothing():
             return pure(())
 
@@ -240,10 +255,16 @@ def listRemove[N, E](position: int, entries: List[N, E]) -> List[N, E]:
     selected = fromMaybe(0, entries.listSelected.__fmap__(
         i => 0 if position == 0 else i - 1 if position <= i else i
     ))
-    return entries._replace(listElements=rest, listSelected=Just(selected) if rest else nothing)
+    return entries._replace(
+        listElements=rest, listSelected=Just(selected) if rest else nothing
+    )
 
 
-def listReplace[N, E, F](elements: F$[], selected: Maybe[int], entries: List[N, E]) -> List[N, F] =
+def listReplace[N, E, F](
+    elements: F$[],
+    selected: Maybe[int],
+    entries: List[N, E],
+) -> List[N, F] =
     """
     listReplace :: t e -> Maybe Int -> GenericList n t e -> GenericList n t e
     -- all of them, and which is selected; the first, if there isn't one there
@@ -267,7 +288,9 @@ def listReverse[N, E](entries: List[N, E]) -> List[N, E] =
     """listReverse :: Reversible t => GenericList n t e -> GenericList n t e -- what was selected still is"""
     entries._replace(
         listElements=entries.listElements[::-1],
-        listSelected=entries.listSelected.__fmap__(i => len(entries.listElements) - 1 - i),
+        listSelected=entries.listSelected.__fmap__(
+            i => len(entries.listElements) - 1 - i
+        ),
     )
 
 
@@ -284,7 +307,11 @@ def getScrollWrap(entries: List[T.Any, T.Any]) -> bool =
 # Drawing:
 
 
-def renderList[N, E](draw: (bool, E) -> Widget[N], focused: bool, entries: List[N, E]) -> Widget[N] =
+def renderList[N, E](
+    draw: (bool, E) -> Widget[N],
+    focused: bool,
+    entries: List[N, E],
+) -> Widget[N] =
     """
     renderList :: (Traversable t, Splittable t, Ord n, Show n) =>
         (Bool -> e -> Widget n) -> Bool -> GenericList n t e -> Widget n
@@ -295,7 +322,9 @@ def renderList[N, E](draw: (bool, E) -> Widget[N], focused: bool, entries: List[
 
 
 def renderListWithIndex[N, E](
-    draw: (int, bool, E) -> Widget[N], focused: bool, entries: List[N, E]
+    draw: (int, bool, E) -> Widget[N],
+    focused: bool,
+    entries: List[N, E],
 ) -> Widget[N]:
     """renderListWithIndex :: (Int -> Bool -> e -> Widget n) -> Bool -> GenericList n t e -> Widget n"""
     height = entries.listItemHeight
@@ -303,12 +332,19 @@ def renderListWithIndex[N, E](
     chosen_attr = listSelectedFocusedAttr if focused else listSelectedAttr
 
     def draw_one(n: int, x: E) -> Widget[N] =
-        visible(withDefAttr(chosen_attr, draw(n, True, x))) if n == selected else draw(n, False, x)
+        (
+            visible(withDefAttr(chosen_attr, draw(n, True, x)))
+            if n == selected
+            else draw(n, False, x)
+        )
 
     def draw_all(context: Context[N], state: RenderState[N]) -> (Result[N]; RenderState[N]):
         fits = -(-context.availHeight // height)
         start = max(0, max(0, selected) - fits + 1)
-        shown = [draw_one(start + k, x) for k, x in enumerate(entries.listElements[start : start + fits * 2])]
+        shown = [
+            draw_one(start + k, x)
+            for k, x in enumerate(entries.listElements[start : start + fits * 2])
+        ]
         return viewport(entries.listName, Vertical(), padTop(Pad(start * height), vBox(shown))).render.run(
             context, state
         )

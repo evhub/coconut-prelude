@@ -67,19 +67,33 @@ def filterAMatched(pred: T.Any -> T.Any) -> WhenMatched =
     WhenMatched((x, *_) => fmap(keep => Just(x) if keep else nothing, pred(x)), True)
 
 
-def merge(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, s1: _Set, s2: _Set) -> T.FrozenSet[T.Any] =
+def merge(
+    only1: WhenMissing,
+    only2: WhenMissing,
+    both: WhenMatched,
+    s1: _Set,
+    s2: _Set,
+) -> T.FrozenSet[T.Any] =
     """
     merge :: Ord a => SimpleWhenMissing a -> SimpleWhenMissing a -> SimpleWhenMatched a -> Set a -> Set a -> Set a
     """
     _M.merge(only1, only2, both, fromSet(ident, s1), fromSet(ident, s2)) |> keysSet
 
 
-def mergeA(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, s1: _Set, s2: _Set) -> T.Any =
+def mergeA(
+    only1: WhenMissing,
+    only2: WhenMissing,
+    both: WhenMatched,
+    s1: _Set,
+    s2: _Set,
+) -> T.Any =
     """
     mergeA :: (Applicative f, Ord a) => WhenMissing f a -> WhenMissing f a -> WhenMatched f a -> Set a -> Set a -> f (Set a)
     -- merge with Applicative tactics, run in ascending order
     """
-    _M.mergeA(only1, only2, both, fromSet(ident, s1), fromSet(ident, s2)) |> fmap$(keysSet)
+    _M.mergeA(only1, only2, both, fromSet(ident, s1), fromSet(ident, s2)) |> fmap$(
+        keysSet
+    )
 
 
 def runWhenMissing(tactic: WhenMissing, x: T.Any) -> T.Any =

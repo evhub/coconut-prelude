@@ -52,7 +52,15 @@ def secs(t: float) -> str:
             return f"{t:g} s"
 
 
-_units = [(1, "s"), (1e-3, "ms"), (1e-6, "μs"), (1e-9, "ns"), (1e-12, "ps"), (1e-15, "fs"), (1e-18, "as")]
+_units = [
+    (1, "s"),
+    (1e-3, "ms"),
+    (1e-6, "μs"),
+    (1e-9, "ns"),
+    (1e-12, "ps"),
+    (1e-15, "fs"),
+    (1e-18, "as"),
+]
 
 
 case def _digits:
@@ -111,17 +119,26 @@ def _timed(n: int, act: IO[T.Any], times: T.List[(float; float)]) -> Measured:
     unIO(act)
     end, end_cpu = _time.perf_counter(), _time.process_time()
     wall, cpu = max(0.0, end - start), max(0.0, end_cpu - start_cpu)
-    gc_wall, gc_cpu = [sum(done[i] - began[i] for began, done in zip(times[::2], times[1::2])) for i in range(2)]
+    gc_wall, gc_cpu = [
+        sum(done[i] - began[i] for began, done in zip(times[::2], times[1::2]))
+        for i in range(2)
+    ]
     return Measured(
         measTime=wall, measCpuTime=cpu, measCycles=nothing, measIters=n,
         measPeakMbAllocated=_peak_megabytes(), measNumGcs=Just(_num_gcs() - gcs),
-        measMutatorWallSeconds=Just(max(0.0, wall - gc_wall)), measMutatorCpuSeconds=Just(max(0.0, cpu - gc_cpu)),
+        measMutatorWallSeconds=Just(max(0.0, wall - gc_wall)),
+        measMutatorCpuSeconds=Just(max(0.0, cpu - gc_cpu)),
         measGcWallSeconds=Just(gc_wall), measGcCpuSeconds=Just(gc_cpu),
     )
 
 
 def _add_measured(x: (Measured; float), y: (Measured; float)) -> (Measured; float) =
-    (Measured(*[_combined(name, a, b) for name, a, b in zip(Measured._fields, x[0], y[0])]), y[1])
+    (
+        Measured(
+            *[_combined(name, a, b) for name, a, b in zip(Measured._fields, x[0], y[0])]
+        ),
+        y[1],
+    )
 
 
 case def _combined:
@@ -139,7 +156,10 @@ threshold = 0.03
 
 @do
 async def runBenchmarkable[A](
-    bm: Benchmarkable, iters: int, comb: (A, A) -> A, func: (int, IO[T.Any]) -> IO[A]
+    bm: Benchmarkable,
+    iters: int,
+    comb: (A, A) -> A,
+    func: (int, IO[T.Any]) -> IO[A],
 ) -> IO[A]:
     """
     runBenchmarkable :: Benchmarkable -> Int64 -> (a -> a -> a) -> (Int64 -> IO () -> IO a) -> IO a
@@ -152,10 +172,16 @@ async def runBenchmarkable[A](
     async def work() -> IO[A]:
         environment = await bm.allocEnv(size)
         await evaluate(rnf(environment))
-        return func(size, bm.runRepeatedly(environment, size)) `finally_` bm.cleanEnv(size, environment)
+        return func(size, bm.runRepeatedly(environment, size)) `finally_` bm.cleanEnv(
+            size, environment
+        )
 
     first = await work()
-    return foldM((so_far, _) => \fmap(comb$(so_far), work()), first, range(iters - 1 if bm.perRun else 0))
+    return foldM(
+        (so_far, _) => \fmap(comb$(so_far), work()),
+        first,
+        range(iters - 1 if bm.perRun else 0),
+    )
 
 
 def runBenchmarkable_(bm: Benchmarkable, iters: int) -> IO[Unit] =

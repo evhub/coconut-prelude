@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd4a64417
+# __coconut_hash__ = 0x9adefe9d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/System/Exit/Lens.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -106,8 +106,9 @@ if TYPE_CHECKING:  #12 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(SystemExit, _coconut.typing.cast(SystemExit, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #14 (line in Coconut source)
         if _coconut.is_instance(exc, _coconut_case_instance_0):  #14 (line in Coconut source)
             _coconut_case_exc_0 = exc  #14 (line in Coconut source)
-            return Just(_coconut_case_exc_0.code if (isinstance)(_coconut_case_exc_0.code, int) else 0 if _coconut_case_exc_0.code is None else 1)  #14 (line in Coconut source)
-        return nothing  #15 (line in Coconut source)
+            return Just(  #14 (line in Coconut source)
+                _coconut_case_exc_0.code if (isinstance)(_coconut_case_exc_0.code, int) else 0 if _coconut_case_exc_0.code is None else 1)  #15 (line in Coconut source)
+        return nothing  #17 (line in Coconut source)
 
 
 #: _ExitFailure :: AsExitCode t => Prism' t Int
@@ -133,16 +134,17 @@ else:  #12 (line in Coconut source)
             if _coconut_match_check_0:  #14 (line in Coconut source)
                 exc = _coconut_match_set_name_exc  #14 (line in Coconut source)
 
-                return _coconut_tail_call_of(Just)(exc.code if (isinstance)(exc.code, int) else 0 if exc.code is None else 1)  #14 (line in Coconut source)
+                return _coconut_tail_call_of(Just)(  #14 (line in Coconut source)
+                    exc.code if (isinstance)(exc.code, int) else 0 if exc.code is None else 1)  #15 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #15 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #15 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #15 (line in Coconut source)
-                if not _coconut_match_kwargs:  #15 (line in Coconut source)
-                    _coconut_match_check_0 = True  #15 (line in Coconut source)
-            if _coconut_match_check_0:  #15 (line in Coconut source)
+        if not _coconut_match_check_0:  #17 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #17 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #17 (line in Coconut source)
+                if not _coconut_match_kwargs:  #17 (line in Coconut source)
+                    _coconut_match_check_0 = True  #17 (line in Coconut source)
+            if _coconut_match_check_0:  #17 (line in Coconut source)
 
-                return nothing  #15 (line in Coconut source)
+                return nothing  #17 (line in Coconut source)
 
 
 
@@ -154,14 +156,16 @@ else:  #12 (line in Coconut source)
 
 
 
-_ExitFailure: Prism = prism_(SystemExit, lambda exc: ((lambda m: m if m != Just(0) else nothing))(_exit_status(exc)))  #20 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #20 (line in Coconut source)
+_ExitFailure: Prism = prism_(  #22 (line in Coconut source)
+    SystemExit, lambda exc: ((lambda m: m if m != Just(0) else nothing))(_exit_status(exc)))  #23 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #22 (line in Coconut source)
 
 #: _ExitSuccess :: AsExitCode t => Prism' t ()
-_ExitSuccess: Prism = prism_(lambda _: SystemExit(0), lambda exc: Just(()) if _exit_status(exc) == Just(0) else nothing)  #23 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #23 (line in Coconut source)
+_ExitSuccess: Prism = prism_(  #27 (line in Coconut source)
+    lambda _: SystemExit(0), lambda exc: Just(()) if _exit_status(exc) == Just(0) else nothing)  #28 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #27 (line in Coconut source)
 
 
-__all__ = [  #26 (line in Coconut source)
-    "_ExitFailure",  #27 (line in Coconut source)
-    "_ExitSuccess"]  #28 (line in Coconut source)
+__all__ = [  #32 (line in Coconut source)
+    "_ExitFailure",  #33 (line in Coconut source)
+    "_ExitSuccess"]  #34 (line in Coconut source)

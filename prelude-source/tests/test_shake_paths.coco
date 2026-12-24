@@ -19,39 +19,124 @@ from prelude.Development.Shake.FilePath import (
     operator <.>
 )
 from prelude.Development.Shake.Internal.FilePattern import (
-    Walk, compatible, extract, filePattern, simple, substitute, walk, operator ?==, operator <//>
+    Walk,
+    compatible,
+    extract,
+    filePattern,
+    simple,
+    substitute,
+    walk,
+    operator ?==,
+    operator <//>,
 )
 
 
 matching = [
-    ("//*.c", "foo/bar/baz.c"), ("**/*.c", "foo/bar/baz.c"), ("*.c", "baz.c"), ("//*.c", "baz.c"),
-    ("**/*.c", "baz.c"), ("test.c", "test.c"), ("foo//bar", "foo/bar"), ("foo/**/bar", "foo/bar"), ("//*", "/bar"),
-    ("/bob//foo", "/bob/this/test/foo"), ("/bob/**/foo", "/bob/this/test/foo"), ("bob//foo/", "bob/this/test/foo/"),
-    ("bob/**/foo/", "bob/this/test/foo/"), ("a//", "a"), ("a/**", "a"), ("/a//", "/a"), ("/a/**", "/a"),
-    ("///a//", "/a"), ("///", "/"), ("/**", "/"), ("///", "a/"), ("**/", "a/"), ("////", ""), ("**/**", ""),
-    ("x///y", "x/y"), ("x/**/y", "x/y"), ("x///", "x/"), ("x/**/", "x/"), ("x///", "x/foo/"), ("x/**/", "x/foo/"),
-    ("x///", "x/foo/bar/"), ("x/**/", "x/foo/bar/"), ("x///y", "x/z/y"), ("x/**/*/y", "x/z/y"), ("", ""),
-    ("*/*", "x/y"), ("//*", "x"), ("**/*", "x"), ("//*", ""), ("**/*", ""), ("*//", "x"), ("*/**", "x"),
-    ("*//", ""), ("*/**", ""), ("*//*", "x/y"), ("*/**/*", "x/y"), ("//*/", "/"), ("*/////", "/"),
-    ("*/**/**/", "/"), ("**", "x/"), ("./file", "file"), ("foo/./bar", "foo/bar"), ("foo/./bar", "foo/./bar"),
+    ("//*.c", "foo/bar/baz.c"),
+    ("**/*.c", "foo/bar/baz.c"),
+    ("*.c", "baz.c"),
+    ("//*.c", "baz.c"),
+    ("**/*.c", "baz.c"),
+    ("test.c", "test.c"),
+    ("foo//bar", "foo/bar"),
+    ("foo/**/bar", "foo/bar"),
+    ("//*", "/bar"),
+    ("/bob//foo", "/bob/this/test/foo"),
+    ("/bob/**/foo", "/bob/this/test/foo"),
+    ("bob//foo/", "bob/this/test/foo/"),
+    ("bob/**/foo/", "bob/this/test/foo/"),
+    ("a//", "a"),
+    ("a/**", "a"),
+    ("/a//", "/a"),
+    ("/a/**", "/a"),
+    ("///a//", "/a"),
+    ("///", "/"),
+    ("/**", "/"),
+    ("///", "a/"),
+    ("**/", "a/"),
+    ("////", ""),
+    ("**/**", ""),
+    ("x///y", "x/y"),
+    ("x/**/y", "x/y"),
+    ("x///", "x/"),
+    ("x/**/", "x/"),
+    ("x///", "x/foo/"),
+    ("x/**/", "x/foo/"),
+    ("x///", "x/foo/bar/"),
+    ("x/**/", "x/foo/bar/"),
+    ("x///y", "x/z/y"),
+    ("x/**/*/y", "x/z/y"),
+    ("", ""),
+    ("*/*", "x/y"),
+    ("//*", "x"),
+    ("**/*", "x"),
+    ("//*", ""),
+    ("**/*", ""),
+    ("*//", "x"),
+    ("*/**", "x"),
+    ("*//", ""),
+    ("*/**", ""),
+    ("*//*", "x/y"),
+    ("*/**/*", "x/y"),
+    ("//*/", "/"),
+    ("*/////", "/"),
+    ("*/**/**/", "/"),
+    ("**", "x/"),
+    ("./file", "file"),
+    ("foo/./bar", "foo/bar"),
+    ("foo/./bar", "foo/./bar"),
 ]
 
 not_matching = [
-    ("*.c", "foor/bar.c"), ("*/*.c", "foo/bar/baz.c"), ("foo//bar", "foobar"), ("foo/**/bar", "foobar"),
+    ("*.c", "foor/bar.c"),
+    ("*/*.c", "foo/bar/baz.c"),
+    ("foo//bar", "foobar"),
+    ("foo/**/bar", "foobar"),
     ("foo//bar", "foobar/bar"), ("foo/**/bar", "foobar/bar"), ("foo//bar", "foo/foobar"),
     ("foo/**/bar", "foo/foobar"), ("**/*", "/bar"), ("/bob//foo", "bob/this/test/foo"),
-    ("/bob/**/foo", "bob/this/test/foo"), ("bob//foo/", "bob/this/test/foo"), ("bob/**/foo/", "bob/this/test/foo"),
-    ("**/a/**", "/a"), ("///", ""), ("x///", "x"), ("x/**/", "x"), ("x///", "x/foo/bar"), ("x/**/", "x/foo/bar"),
-    ("", "y"), ("", "/"), ("*/*", "x"), ("*//*", ""), ("*/**/*", ""), ("*//*", "x"), ("*/**/*", "x"),
-    ("*//*//*", "x/y"), ("*/**/*/**/*", "x/y"), ("**/*/", "/"), ("b*b*b*//", "bb"), ("b*b*b*/**", "bb"),
+    ("/bob/**/foo", "bob/this/test/foo"),
+    ("bob//foo/", "bob/this/test/foo"),
+    ("bob/**/foo/", "bob/this/test/foo"),
+    ("**/a/**", "/a"),
+    ("///", ""),
+    ("x///", "x"),
+    ("x/**/", "x"),
+    ("x///", "x/foo/bar"),
+    ("x/**/", "x/foo/bar"),
+    ("", "y"),
+    ("", "/"),
+    ("*/*", "x"),
+    ("*//*", ""),
+    ("*/**/*", ""),
+    ("*//*", "x"),
+    ("*/**/*", "x"),
+    ("*//*//*", "x/y"),
+    ("*/**/*/**/*", "x/y"),
+    ("**/*/", "/"),
+    ("b*b*b*//", "bb"),
+    ("b*b*b*/**", "bb"),
     ("**", "/"), ("**/x", "/x"), ("foo/./bar", "foo/bob"),
 ]
 
 normalised = [
-    ("", "."), (".", "."), ("/", "/"), ("./", "./"), ("/.", "/."), ("/./", "/"), ("a/.", "a"), ("./a", "a"),
-    ("./a/.", "a"), ("./a/./", "a/"), ("a/..", "."), ("a/./..", "."), ("a/../", "./"), ("/a/../", "/"),
+    ("", "."),
+    (".", "."),
+    ("/", "/"),
+    ("./", "./"),
+    ("/.", "/."),
+    ("/./", "/"),
+    ("a/.", "a"),
+    ("./a", "a"),
+    ("./a/.", "a"),
+    ("./a/./", "a/"),
+    ("a/..", "."),
+    ("a/./..", "."),
+    ("a/../", "./"),
+    ("/a/../", "/"),
     ("/a/./../", "/"), ("../a", "../a"), ("/../a/", "/../a/"),
-    ("neil//./test/moo/../bar/bob/../foo", "neil/test/bar/foo"), ("bar/foo", "bar/foo"), ("bar/foo/", "bar/foo/"),
+    ("neil//./test/moo/../bar/bob/../foo", "neil/test/bar/foo"),
+    ("bar/foo", "bar/foo"),
+    ("bar/foo/", "bar/foo/"),
     ("../../foo", "../../foo"), ("foo/../..///", "../"), ("foo/bar/../../neil", "neil"),
     ("foo/../bar/../neil", "neil"), ("/foo/bar", "/foo/bar"),
 ]
@@ -89,7 +174,9 @@ def test_walk() -> None:
 
 
 def test_extract() -> None:
-    def norm(path: str) -> T.List[str] = [part for part in path.split("/") if part != "."]
+    def norm(path: str) -> T.List[str] = [
+        part for part in path.split("/") if part != "."
+    ]
     changed = [
         (pattern, path) for pattern, path in matching
         if norm(substitute(extract(pattern, path), pattern)) != norm(path)
@@ -121,7 +208,9 @@ def test_extract() -> None:
 
 
 def test_kinds_of_patterns() -> None:
-    assert list(map(simple, ["a*b", "a//b", "a/**/b", "/a/b/cccc_", "a///b"])) == [False, False, False, True, False]
+    assert list(map(simple, ["a*b", "a//b", "a/**/b", "/a/b/cccc_", "a///b"])) == [
+        False, False, False, True, False
+    ]
     assert compatible([]) and compatible(["//*a.txt", "foo/**/a*.txt"])
     assert not compatible(["//*a.txt", "foo//a*.*txt"])
     assert ("a" <//> "/b/c", "a" </> "b" <//> "*" <.> "exe") == ("a//b/c", "a/b//*.exe")
@@ -129,9 +218,14 @@ def test_kinds_of_patterns() -> None:
 
 def test_paths(tmp_path) -> None:
     assert [(path, normaliseEx(path)) for path, _ in normalised] == normalised
-    assert list(map(dropDirectory1, ["aaa/bbb", "aaa/", "aaa", ""])) == ["bbb", "", "", ""]
+    assert list(map(dropDirectory1, ["aaa/bbb", "aaa/", "aaa", ""])) == [
+        "bbb", "", "", ""
+    ]
     assert list(map(takeDirectory1, ["aaa/bbb", "aaa/", "aaa"])) == ["aaa"] * 3
-    assert replaceDirectory1("root/foo/bar/file.ext", "directory") == "directory/foo/bar/file.ext"
+    assert (
+        replaceDirectory1("root/foo/bar/file.ext", "directory")
+        == "directory/foo/bar/file.ext"
+    )
     assert isPathSeparator("/")
     root = str(tmp_path)
     assert unIO(makeRelativeEx(root, root + "/a/b")) == Just("a/b")

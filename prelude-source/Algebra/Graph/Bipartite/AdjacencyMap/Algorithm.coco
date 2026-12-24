@@ -16,7 +16,13 @@ from prelude.base.show import showParen, showsPrec
 from prelude.base.types import Either, Left, Right
 from prelude.Algebra.Graph.AdjacencyMap.Algorithm import _is_new, _unlinked
 from prelude.Algebra.Graph.Bipartite.AdjacencyMap import (
-    AdjacencyMap, edgeList, hasEdge, leftVertexList, leftVertexSet, rightVertexSet, toBipartiteWith,
+    AdjacencyMap,
+    edgeList,
+    hasEdge,
+    leftVertexList,
+    leftVertexSet,
+    rightVertexSet,
+    toBipartiteWith,
 )
 from prelude.Algebra.Graph.Internal import ordered
 import prelude.Algebra.Graph.AdjacencyMap as _AM
@@ -49,7 +55,9 @@ def detectParts[A](g: _AM.AdjacencyMap[A]) -> Either[T.List[A], AdjacencyMap[A, 
         ))
 
     # (a vertex that's a root has no way there, and starts a part unless it's been reached already)
-    def search(x: A) -> T.Any = () if x in on_left else next(filter(None, unfold(step, ((x, True, ()), ()))), ())
+    def search(x: A) -> T.Any = (
+        () if x in on_left else next(filter(None, unfold(step, ((x, True, ()), ()))), ())
+    )
 
     wrong = next(filter(None, map(search, _AM.vertexList(both))), ())
     if not wrong:
@@ -122,10 +130,17 @@ def _improved[A, B](g: AdjacencyMap[A, B], m: Matching[A, B]) -> Matching[A, B]:
         return m
 
     def way_to(end: B) -> (A; B)$[] =
-        unfold(y => None if y is None else ((reached_from[y], y), m.pairOfLeft.get(reached_from[y])), end)
+        unfold(
+            y => None if y is None else (
+                (reached_from[y], y), m.pairOfLeft.get(reached_from[y])
+            ),
+            end,
+        )
 
     pairs = m.pairOfLeft | dict(flatten(map(way_to, ends.values())))
-    return _improved(g, Matching(frozendict(pairs), frozendict({y: x for x, y in pairs.items()})))
+    return _improved(
+        g, Matching(frozendict(pairs), frozendict({y: x for x, y in pairs.items()}))
+    )
 
 
 #: type VertexCover a b = (Set a, Set b)
@@ -138,7 +153,11 @@ type IndependentSet[A, B] = (T.FrozenSet[A]; T.FrozenSet[B])
 def isVertexCoverOf[A, B](cover: (T.AbstractSet[A]; T.AbstractSet[B]), g: AdjacencyMap[A, B]) -> bool:
     """isVertexCoverOf :: (Ord a, Ord b) => (Set a, Set b) -> AdjacencyMap a b -> Bool -- whether every edge is at one of these"""
     xs, ys = cover
-    return xs <= leftVertexSet(g) and ys <= rightVertexSet(g) and all(x in xs or y in ys for x, y in edgeList(g))
+    return (
+        xs <= leftVertexSet(g)
+        and ys <= rightVertexSet(g)
+        and all(x in xs or y in ys for x, y in edgeList(g))
+    )
 
 
 def vertexCoverSize(cover: (T.AbstractSet[T.Any]; T.AbstractSet[T.Any])) -> int =
@@ -154,7 +173,11 @@ def minVertexCover[A, B](g: AdjacencyMap[A, B]) -> (T.FrozenSet[A]; T.FrozenSet[
 def isIndependentSetOf[A, B](chosen: (T.AbstractSet[A]; T.AbstractSet[B]), g: AdjacencyMap[A, B]) -> bool:
     """isIndependentSetOf :: (Ord a, Ord b) => (Set a, Set b) -> AdjacencyMap a b -> Bool -- whether there's no edge between these"""
     xs, ys = chosen
-    return xs <= leftVertexSet(g) and ys <= rightVertexSet(g) and not any(x in xs and y in ys for x, y in edgeList(g))
+    return (
+        xs <= leftVertexSet(g)
+        and ys <= rightVertexSet(g)
+        and not any(x in xs and y in ys for x, y in edgeList(g))
+    )
 
 
 def independentSetSize(chosen: (T.AbstractSet[T.Any]; T.AbstractSet[T.Any])) -> int =
@@ -199,8 +222,17 @@ def augmentingPath[A, B](
 
     def search(x: A) -> T.Any = next(filter(None, unfold(step, visit(x, (), ()))), ())
 
-    found = next(filter(None, map(search, (x for x in leftVertexList(g) if x not in m.pairOfLeft))), ())
-    return Right(_unlinked(found)) if found else Left((leftVertexSet(g) - seen_left, frozenset(seen_right)))
+    found = next(
+        filter(
+            None, map(search, (x for x in leftVertexList(g) if x not in m.pairOfLeft))
+        ),
+        (),
+    )
+    return (
+        Right(_unlinked(found))
+        if found
+        else Left((leftVertexSet(g) - seen_left, frozenset(seen_right)))
+    )
 
 
 def consistentMatching(m: Matching[T.Any, T.Any]) -> bool =

@@ -6,7 +6,19 @@ from threading import Thread
 
 import pytest
 
-from prelude import Just, IO, do, enumFrom, mconcat, minBound, nothing, unIO, mempty, mappend, \fmap
+from prelude import (
+    Just,
+    IO,
+    do,
+    enumFrom,
+    mconcat,
+    minBound,
+    nothing,
+    unIO,
+    mempty,
+    mappend,
+    \fmap,
+)
 from prelude.Data.Colour import (
     AlphaColour,
     alphaChannel,
@@ -23,12 +35,35 @@ from prelude.Data.Colour.Names import black, blue, lime, readColourName, red, wh
 from prelude.Data.Colour.RGBSpace import RGB, curryRGB, uncurryRGB
 from prelude.Data.Colour.RGBSpace.HSL import hsl, hslView
 from prelude.Data.Colour.RGBSpace.HSV import hsv, hsvView
-from prelude.Data.Colour.SRGB import sRGB, sRGB24, sRGB24read, sRGB24reads, sRGB24show, toSRGB, toSRGB24
+from prelude.Data.Colour.SRGB import (
+    sRGB,
+    sRGB24,
+    sRGB24read,
+    sRGB24reads,
+    sRGB24show,
+    toSRGB,
+    toSRGB24,
+)
 from prelude.Data.Colour.SRGB.Linear import rgb, toRGB
 import prelude.System.Console.ANSI as A
 from prelude.System.Console.ANSI import (
-    Background, BoldIntensity, Color, CurlyUnderline, Dull, Foreground, Red, Reset, SetColor, SetConsoleIntensity,
-    SetDefaultColor, SetItalicized, SetPaletteColor, SetRGBColor, SetUnderlining, Underlining, Vivid,
+    Background,
+    BoldIntensity,
+    Color,
+    CurlyUnderline,
+    Dull,
+    Foreground,
+    Red,
+    Reset,
+    SetColor,
+    SetConsoleIntensity,
+    SetDefaultColor,
+    SetItalicized,
+    SetPaletteColor,
+    SetRGBColor,
+    SetUnderlining,
+    Underlining,
+    Vivid,
 )
 from prelude.tests.helpers import raised
 
@@ -44,7 +79,10 @@ def test_srgb() -> None:
     )
     assert sRGB24reads("#000000!") == [(black, "!")] and sRGB24reads("#12") == []
     assert raised(() => sRGB24read("red"))
-    assert near(toSRGB(sRGB(0.2, 0.5, 0.9)), (0.2, 0.5, 0.9)) and tuple(toRGB(rgb(0.1, 0.2, 0.3))) == (0.1, 0.2, 0.3)
+    assert (
+        near(toSRGB(sRGB(0.2, 0.5, 0.9)), (0.2, 0.5, 0.9))
+        and tuple(toRGB(rgb(0.1, 0.2, 0.3))) == (0.1, 0.2, 0.3)
+    )
     assert tuple(toSRGB24(rgb(2, -1, 0))) == (255, 0, 0)
     assert readColourName("red") == Just(red) and readColourName("rouge") == nothing
 
@@ -56,22 +94,40 @@ def test_blending() -> None:
     assert (red `mappend` lime `mappend` blue) == white == mconcat([red, lime, blue])
     assert (red `mappend` mempty) == red and darken(0.0, red) == black
     half: AlphaColour = red `withOpacity` 0.5
-    assert near(half `over` white, blend(0.5, red, white)) and (transparent `over` red) == red
+    assert (
+        near(half `over` white, blend(0.5, red, white))
+        and (transparent `over` red) == red
+    )
     assert (opaque(red) `over` blue) == red and alphaChannel(dissolve(0.5, half)) == 0.25
     assert alphaChannel(half `over` half) == 0.75 == alphaChannel(half `mappend` half)
-    assert (half `atop` opaque(blue)) == opaque(half `over` blue) and alphaChannel(half `atop` transparent) == 0
+    assert (
+        (half `atop` opaque(blue)) == opaque(half `over` blue)
+        and alphaChannel(half `atop` transparent) == 0
+    )
     assert alphaChannel(blend(0.5, opaque(red), transparent)) == 0.5
 
 
 def test_other_spaces() -> None:
-    samples = [(0.2, 0.5, 0.9), (0.9, 0.1, 0.4), (0.3, 0.8, 0.1), (0.5, 0.5, 0.5), (0.0, 0.0, 0.0), (1.0, 0.0, 0.2)]
-    assert all(near(hsl(*hslView(RGB(*x))), x) and near(hsv(*hsvView(RGB(*x))), x) for x in samples)
+    samples = [
+        (0.2, 0.5, 0.9),
+        (0.9, 0.1, 0.4),
+        (0.3, 0.8, 0.1),
+        (0.5, 0.5, 0.5),
+        (0.0, 0.0, 0.0),
+        (1.0, 0.0, 0.2),
+    ]
+    assert all(
+        near(hsl(*hslView(RGB(*x))), x) and near(hsv(*hsvView(RGB(*x))), x)
+        for x in samples
+    )
     assert (
         near(hsl(120, 1, 0.5), (0, 1, 0))
         and near(hsv(240, 1, 1), (0, 0, 1))
         and near(hslView(RGB(1, 0, 0)), (0, 1, 0.5))
     )
-    assert uncurryRGB((r, g, b) => r + g * b, RGB(1, 2, 3)) == 7 == curryRGB(sum)(1, 2, 4)
+    assert (
+        uncurryRGB((r, g, b) => r + g * b, RGB(1, 2, 3)) == 7 == curryRGB(sum)(1, 2, 4)
+    )
     assert fmap((.+1), RGB(1, 2, 3)) == RGB(2, 3, 4)
 
 
@@ -83,17 +139,29 @@ def test_sgr() -> None:
         ([SetPaletteColor(Foreground(), 200)], "38;5;200"), ([SetRGBColor(Background(), sRGB24(1, 2, 3))], "48;2;1;2;3"),
         ([SetRGBColor(Underlining(), sRGB24(1, 2, 3))], "58:2::1:2:3"), ([SetDefaultColor(Underlining())], "59"),
     ]
-    assert [A.setSGRCode(sgrs) for sgrs, _ in codes] == [f"\x1b[{code}m" for _, code in codes]
-    assert len(list(enumFrom(minBound(Color)))) == 8 and A.xtermSystem(Vivid(), Red()) == 9
-    assert A.xterm6LevelRGB(5, 5, 5) == 231 and A.xterm24LevelGray(23) == 255 and raised(() => A.xterm24LevelGray(24))
+    assert [A.setSGRCode(sgrs) for sgrs, _ in codes] == [
+        f"\x1b[{code}m" for _, code in codes
+    ]
+    assert (
+        len(list(enumFrom(minBound(Color)))) == 8 and A.xtermSystem(Vivid(), Red()) == 9
+    )
+    assert (
+        A.xterm6LevelRGB(5, 5, 5) == 231
+        and A.xterm24LevelGray(23) == 255
+        and raised(() => A.xterm24LevelGray(24))
+    )
 
 
 def test_codes(capsys: T.Any) -> None:
     assert [A.cursorUpCode(2), A.cursorUpCode(0), A.setCursorPositionCode(0, 4), A.clearScreenCode] == [
         "\x1b[2A", "", "\x1b[1;5H", "\x1b[2J",
     ]
-    assert A.hyperlinkCode("http://x", "here") == "\x1b]8;;http://x\x1b\\here\x1b]8;;\x1b\\"
-    assert A.hyperlinkWithIdCode("a", "http://x", "here").startswith("\x1b]8;id=a;http://x\x1b\\")
+    assert (
+        A.hyperlinkCode("http://x", "here") == "\x1b]8;;http://x\x1b\\here\x1b]8;;\x1b\\"
+    )
+    assert A.hyperlinkWithIdCode("a", "http://x", "here").startswith(
+        "\x1b]8;id=a;http://x\x1b\\"
+    )
     assert A.setTitleCode("a\x07b") == "\x1b]0;ab\x1b\\"
 
     @do
@@ -105,20 +173,34 @@ def test_codes(capsys: T.Any) -> None:
         return A.clearLine
 
     unIO(go())
-    assert capsys.readouterr().out == "\x1b[0m\x1b[?25l\x1b[1E\x1b]8;;u\x1b\\t\x1b]8;;\x1b\\\x1b[2K"
+    assert (
+        capsys.readouterr().out
+        == "\x1b[0m\x1b[?25l\x1b[1E\x1b]8;;u\x1b\\t\x1b]8;;\x1b\\\x1b[2K"
+    )
 
 
 def test_not_a_terminal(tmp_path: T.Any) -> None:
     with open(tmp_path / "x", "w") as f:
-        assert unIO(A.hSupportsANSI(f)) is False and unIO(A.hGetTerminalSize(f)) == nothing
-        assert unIO(A.hGetCursorPosition(f)) == nothing == unIO(A.hGetLayerColor(f, Foreground()))
+        assert (
+            unIO(A.hSupportsANSI(f)) is False and unIO(A.hGetTerminalSize(f)) == nothing
+        )
+        assert (
+            unIO(A.hGetCursorPosition(f))
+            == nothing
+            == unIO(A.hGetLayerColor(f, Foreground()))
+        )
         unIO(A.hCursorUp(f, 3))
     assert (tmp_path / "x").read_text() == "\x1b[3A"
 
 
 def test_answers() -> None:
-    assert A.cursorPosition("\x1b[12;40R") == Just((11, 39)) and A.cursorPosition("") == nothing
-    assert A.layerColor("\x1b]11;rgb:ffff/0000/8080\x1b\\") == Just(RGB(65535, 0, 0x8080))
+    assert (
+        A.cursorPosition("\x1b[12;40R") == Just((11, 39))
+        and A.cursorPosition("") == nothing
+    )
+    assert A.layerColor("\x1b]11;rgb:ffff/0000/8080\x1b\\") == Just(
+        RGB(65535, 0, 0x8080)
+    )
     assert A.layerColor("\x1b]10;rgb:ff/00/80\x07") == Just(RGB(65535, 0, 0x8080))
 
 
@@ -131,8 +213,15 @@ def test_a_terminal(monkeypatch: T.Any) -> None:
         with os.fdopen(os.dup(theirs)) as typed:
             monkeypatch.setattr(sys, "stdin", typed)
             monkeypatch.setenv("TERM", "xterm")
-            assert unIO(A.hSupportsANSI(out)) is True and unIO(A.hGetTerminalSize(out)) `isinstance` Just
-            answering = Thread(target=() => os.write(ours, b"\x1b[3;7R") if b"\x1b[6n" in os.read(ours, 100) else None)
+            assert (
+                unIO(A.hSupportsANSI(out)) is True
+                and unIO(A.hGetTerminalSize(out)) `isinstance` Just
+            )
+            answering = Thread(
+                target=() => os.write(ours, b"\x1b[3;7R") if b"\x1b[6n" in os.read(
+                    ours, 100
+                ) else None
+            )
             answering.start()
             assert unIO(A.hGetCursorPosition(out)) == Just((2, 6))
             answering.join()

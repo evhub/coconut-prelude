@@ -36,7 +36,9 @@ def _split_pair(s: bytes) -> (bytes; bytes) =
         name, _equals, value = s.partition(b"=")
 
 
-def _unquoted(s: bytes) -> bytes = s[1:-1] if len(s) >= 2 and s[:1] == b'"' == s[-1:] else s
+def _unquoted(s: bytes) -> bytes = (
+    s[1:-1] if len(s) >= 2 and s[:1] == b'"' == s[-1:] else s
+)
 
 
 def _without_last(s: bytes) -> bytes = s[:-1] if s.endswith(b";") else s
@@ -47,14 +49,24 @@ def parseCookies(header: bytes) -> Cookies =
     parseCookies :: ByteString -> Cookies
     -- from the value of a Cookie header
     """
-    [(name, _unquoted(value)) for name, value in map(_split_pair, _without_last(header).split(b";"))] if header else []
+    (
+        [
+            (name, _unquoted(value))
+            for name, value in map(_split_pair, _without_last(header).split(b";"))
+        ]
+        if header
+        else []
+    )
 
 
 def parseCookiesText(header: bytes) -> CookiesText =
     """
     parseCookiesText :: ByteString -> CookiesText
     """
-    [(name.decode("utf-8", "replace"), value.decode("utf-8", "replace")) for name, value in parseCookies(header)]
+    [
+        (name.decode("utf-8", "replace"), value.decode("utf-8", "replace"))
+        for name, value in parseCookies(header)
+    ]
 
 
 def renderCookiesBS(cookies: Cookies) -> bytes =
@@ -155,10 +167,14 @@ def parseCookieExpires(s: bytes) -> Maybe[UTCTime] =
     """
     \fmap(_full_year, parsed) where:
         dashed = re.sub(r"(\d+) (\w+) (\d+)", r"\1-\2-\3", s.decode("latin-1"), count=1)
-        parsed: Maybe[UTCTime] = asTypeOf(parseTimeM(UTCTime, True, defaultTimeLocale, expiresFormat, dashed), nothing)
+        parsed: Maybe[UTCTime] = asTypeOf(
+            parseTimeM(UTCTime, True, defaultTimeLocale, expiresFormat, dashed), nothing
+        )
 
 
-def _parse_max_age(s: bytes) -> Maybe[DiffTime] = Just(secondsToDiffTime(int(s))) if s.isdigit() else nothing
+def _parse_max_age(s: bytes) -> Maybe[DiffTime] = (
+    Just(secondsToDiffTime(int(s))) if s.isdigit() else nothing
+)
 
 
 def renderSetCookieBS(cookie: SetCookie) -> bytes =
@@ -174,7 +190,11 @@ def renderSetCookieBS(cookie: SetCookie) -> bytes =
         maybe(b"", (b"; Domain="+.), cookie.setCookieDomain),
         b"; HttpOnly" if cookie.setCookieHttpOnly else b"",
         b"; Secure" if cookie.setCookieSecure else b"",
-        maybe(b"", option => b"; SameSite=" + _same_site_name(option), cookie.setCookieSameSite),
+        maybe(
+            b"",
+            option => b"; SameSite=" + _same_site_name(option),
+            cookie.setCookieSameSite,
+        ),
     ))
 
 

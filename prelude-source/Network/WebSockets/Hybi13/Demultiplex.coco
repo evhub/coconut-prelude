@@ -36,7 +36,12 @@ union FrameType:
 
 
 data Frame(
-    frameFin: bool, frameRsv1: bool, frameRsv2: bool, frameRsv3: bool, frameType: FrameType, framePayload: bytes
+    frameFin: bool,
+    frameRsv1: bool,
+    frameRsv2: bool,
+    frameRsv3: bool,
+    frameType: FrameType,
+    framePayload: bytes,
 ):
     """
     data Frame = Frame {frameFin :: Bool, frameRsv1 :: Bool, frameRsv2 :: Bool, frameRsv3 :: Bool, frameType :: FrameType, framePayload :: ByteString}
@@ -69,7 +74,9 @@ union DemultiplexResult:
 type _Step = (DemultiplexResult; DemultiplexState)
 
 
-_protocol_error: _Step = (DemultiplexError(CloseRequest(1002, b"Protocol Error")), emptyDemultiplexState)
+_protocol_error: _Step = (
+    DemultiplexError(CloseRequest(1002, b"Protocol Error")), emptyDemultiplexState
+)
 
 
 # Codes that the other side can't close a connection with:
@@ -97,9 +104,17 @@ case def demultiplex:
         (DemultiplexSuccess(Control(Pong(payload))), state)
     case(_, _, Frame(True, False, False, False, CloseFrame(), payload)) =
         (DemultiplexSuccess(Control(_parse_close(payload))), emptyDemultiplexState)
-    case(limit, NoMessage(), Frame(_, _, _, _, TextFrame() or BinaryFrame(), _) as first) =
+    case(
+        limit,
+        NoMessage(),
+        Frame(_, _, _, _, TextFrame() or BinaryFrame(), _) as first,
+    ) =
         _joined(limit, Partial(0, (), first), first)
-    case(limit, Partial(_, _, _) as state, Frame(_, False, False, False, ContinuationFrame(), _) as frame) =
+    case(
+        limit,
+        Partial(_, _, _) as state,
+        Frame(_, False, False, False, ContinuationFrame(), _) as frame,
+    ) =
         _joined(limit, state, frame)
     case(_, _, _) = _protocol_error
 
@@ -108,15 +123,23 @@ def _joined(limit: SizeLimit, state: Partial, frame: Frame) -> _Step:
     size = state.size + len(frame.framePayload)
     pieces = (*state.pieces, frame.framePayload)
     if not atMostSizeLimit(size, limit):
-        return (DemultiplexError(ParseException(f"Message of size {size} exceeded limit")), emptyDemultiplexState)
+        return (
+            DemultiplexError(ParseException(f"Message of size {size} exceeded limit")),
+            emptyDemultiplexState,
+        )
     if not frame.frameFin:
         return (DemultiplexContinue(), Partial(size, pieces, state.first))
-    return (DemultiplexSuccess(_message(state.first, b"".join(pieces))), emptyDemultiplexState)
+    return (
+        DemultiplexSuccess(_message(state.first, b"".join(pieces))),
+        emptyDemultiplexState,
+    )
 
 
 def _message(first: Frame, payload: bytes) -> Message =
     Data(data, first.frameRsv1, first.frameRsv2, first.frameRsv3) where:
-        data: DataMessage = Text(payload, nothing) if first.frameType == TextFrame() else Binary(payload)
+        data: DataMessage = (
+            Text(payload, nothing) if first.frameType == TextFrame() else Binary(payload)
+        )
 
 
 __all__ = [

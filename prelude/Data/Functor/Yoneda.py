@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3d4ab947
+# __coconut_hash__ = 0x48785012
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Functor/Yoneda.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -138,197 +138,202 @@ class Yoneda(_coconut.typing.NamedTuple("Yoneda", [("runYoneda", '_coconut.typin
         __reduce__ = _coconut_data_reduce  #18 (line in Coconut source)
 
     def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Yoneda:  #24 (line in Coconut source)
-        return Yoneda(lambda k: self.runYoneda(_coconut_base_compose(func, (k, 0, False))))  #24 (line in Coconut source)
+        return Yoneda(  #24 (line in Coconut source)
+            lambda k: self.runYoneda(_coconut_base_compose(func, (k, 0, False))))  #25 (line in Coconut source)
 
 
-    @staticmethod  #26 (line in Coconut source)
-    def __pure__(x: T.Any) -> Yoneda:  #27 (line in Coconut source)
-        return Yoneda(lambda k: pure(k(x)))  #27 (line in Coconut source)
+    @staticmethod  #28 (line in Coconut source)
+    def __pure__(x: T.Any) -> Yoneda:  #29 (line in Coconut source)
+        return Yoneda(lambda k: pure(k(x)))  #29 (line in Coconut source)
 
 
-    def __ap__(self, other: Yoneda) -> Yoneda:  #29 (line in Coconut source)
-        return Yoneda(lambda k: ap(self.runYoneda(lambda f: _coconut_base_compose(f, (k, 0, False))), lowerYoneda(other)))  #30 (line in Coconut source)
+    def __ap__(self, other: Yoneda) -> Yoneda:  #31 (line in Coconut source)
+        return Yoneda(lambda k: ap(self.runYoneda(lambda f: _coconut_base_compose(f, (k, 0, False))), lowerYoneda(other)))  #32 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[T.Any], Yoneda]) -> Yoneda:  #32 (line in Coconut source)
-        return Yoneda(lambda k: bind(lowerYoneda(self), lambda x: ((asTypeOf)(func(x), self)).runYoneda(k)))  #33 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[T.Any], Yoneda]) -> Yoneda:  #34 (line in Coconut source)
+        return Yoneda(lambda k: bind(lowerYoneda(self), lambda x: ((asTypeOf)(func(x), self)).runYoneda(k)))  #35 (line in Coconut source)
 
 
-    @staticmethod  #35 (line in Coconut source)
-    def __empty__() -> Yoneda:  #36 (line in Coconut source)
-        return Yoneda(const(empty))  #36 (line in Coconut source)
+    @staticmethod  #37 (line in Coconut source)
+    def __empty__() -> Yoneda:  #38 (line in Coconut source)
+        return Yoneda(const(empty))  #38 (line in Coconut source)
 
 
-    def __alt__(self, other: Yoneda) -> Yoneda:  #38 (line in Coconut source)
-        return Yoneda(lambda k: alt(self.runYoneda(k), other.runYoneda(k)))  #38 (line in Coconut source)
+    def __alt__(self, other: Yoneda) -> Yoneda:  #40 (line in Coconut source)
+        return Yoneda(  #40 (line in Coconut source)
+            lambda k: alt(self.runYoneda(k), other.runYoneda(k)))  #41 (line in Coconut source)
 
 
-    @staticmethod  #40 (line in Coconut source)
-    @_coconut_tco  #41 (line in Coconut source)
-    def __lift__(m: T.Any) -> Yoneda:  #41 (line in Coconut source)
-        return _coconut_tail_call_of(liftYoneda)(m)  #41 (line in Coconut source)
-
-
-    @_coconut_tco  #43 (line in Coconut source)
-    def __extract__(self) -> T.Any:  #43 (line in Coconut source)
-        return _coconut_tail_call_of(extract)(lowerYoneda(self))  #43 (line in Coconut source)
-
-
+    @staticmethod  #44 (line in Coconut source)
     @_coconut_tco  #45 (line in Coconut source)
-    def __extend__(self, func: _coconut.typing.Callable[[Yoneda], T.Any]) -> Yoneda:  #45 (line in Coconut source)
-        return _coconut_tail_call_of(liftYoneda)(extend(_coconut_base_compose(liftYoneda, (func, 0, False)), lowerYoneda(self)))  #45 (line in Coconut source)
+    def __lift__(m: T.Any) -> Yoneda:  #45 (line in Coconut source)
+        return _coconut_tail_call_of(liftYoneda)(m)  #45 (line in Coconut source)
 
 
     @_coconut_tco  #47 (line in Coconut source)
-    def __lower__(self) -> T.Any:  #47 (line in Coconut source)
-        return _coconut_tail_call_of(lowerYoneda)(self)  #47 (line in Coconut source)
+    def __extract__(self) -> T.Any:  #47 (line in Coconut source)
+        return _coconut_tail_call_of(extract)(lowerYoneda(self))  #47 (line in Coconut source)
 
 
     @_coconut_tco  #49 (line in Coconut source)
-    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #49 (line in Coconut source)
-        return _coconut_tail_call_of(toList)(lowerYoneda(self))  #49 (line in Coconut source)
-
-
-    @_coconut_tco  #51 (line in Coconut source)
-    def __traverse__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #51 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(liftYoneda, traverse(func, lowerYoneda(self)))  #51 (line in Coconut source)
+    def __extend__(self, func: _coconut.typing.Callable[[Yoneda], T.Any]) -> Yoneda:  #49 (line in Coconut source)
+        return _coconut_tail_call_of(liftYoneda)(  #49 (line in Coconut source)
+            extend(_coconut_base_compose(liftYoneda, (func, 0, False)), lowerYoneda(self)))  #50 (line in Coconut source)
 
 
     @_coconut_tco  #53 (line in Coconut source)
-    def __indexRep__(self, position: T.Any) -> T.Any:  #53 (line in Coconut source)
-        return _coconut_tail_call_of(index)(lowerYoneda(self), position)  #53 (line in Coconut source)
+    def __lower__(self) -> T.Any:  #53 (line in Coconut source)
+        return _coconut_tail_call_of(lowerYoneda)(self)  #53 (line in Coconut source)
 
 
     @_coconut_tco  #55 (line in Coconut source)
-    def __tabulate__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Yoneda:  #55 (line in Coconut source)
-        return _coconut_tail_call_of(liftYoneda)(tabulate(lowerYoneda(self), func))  #55 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #55 (line in Coconut source)
+        return _coconut_tail_call_of(toList)(lowerYoneda(self))  #55 (line in Coconut source)
 
 
-    def __eq__(self, other: object) -> bool:  #57 (line in Coconut source)
-        return (isinstance)(other, Yoneda) and lowerYoneda(self) == lowerYoneda(other)  #57 (line in Coconut source)
+    @_coconut_tco  #57 (line in Coconut source)
+    def __traverse__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #57 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(  #57 (line in Coconut source)
+            liftYoneda, traverse(func, lowerYoneda(self)))  #58 (line in Coconut source)
 
 
-    def __lt__(self, other: T.Any) -> bool:  #59 (line in Coconut source)
-        return lowerYoneda(self) < lowerYoneda(other)  #59 (line in Coconut source)
+    @_coconut_tco  #61 (line in Coconut source)
+    def __indexRep__(self, position: T.Any) -> T.Any:  #61 (line in Coconut source)
+        return _coconut_tail_call_of(index)(lowerYoneda(self), position)  #61 (line in Coconut source)
 
 
-    def __le__(self, other: T.Any) -> bool:  #61 (line in Coconut source)
-        return lowerYoneda(self) <= lowerYoneda(other)  #61 (line in Coconut source)
+    @_coconut_tco  #63 (line in Coconut source)
+    def __tabulate__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Yoneda:  #63 (line in Coconut source)
+        return _coconut_tail_call_of(liftYoneda)(  #63 (line in Coconut source)
+            tabulate(lowerYoneda(self), func))  #64 (line in Coconut source)
 
 
-    def __gt__(self, other: T.Any) -> bool:  #63 (line in Coconut source)
-        return lowerYoneda(self) > lowerYoneda(other)  #63 (line in Coconut source)
+    def __eq__(self, other: object) -> bool:  #67 (line in Coconut source)
+        return ((isinstance)(other, Yoneda) and lowerYoneda(self) == lowerYoneda(other))  #68 (line in Coconut source)
 
 
-    def __ge__(self, other: T.Any) -> bool:  #65 (line in Coconut source)
-        return lowerYoneda(self) >= lowerYoneda(other)  #65 (line in Coconut source)
+    def __lt__(self, other: T.Any) -> bool:  #71 (line in Coconut source)
+        return lowerYoneda(self) < lowerYoneda(other)  #71 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #67 (line in Coconut source)
-        return hash((Yoneda, lowerYoneda(self)))  #67 (line in Coconut source)
+    def __le__(self, other: T.Any) -> bool:  #73 (line in Coconut source)
+        return lowerYoneda(self) <= lowerYoneda(other)  #73 (line in Coconut source)
 
 
-    def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #69 (line in Coconut source)
-        _coconut_where_shown_0 = "liftYoneda " + showsPrec(11, lowerYoneda(self))("")  #71 (line in Coconut source)
-
-        return lambda s: (f"({_coconut_where_shown_0})" if d > 10 else _coconut_where_shown_0) + s  #70 (line in Coconut source)
+    def __gt__(self, other: T.Any) -> bool:  #75 (line in Coconut source)
+        return lowerYoneda(self) > lowerYoneda(other)  #75 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #73 (line in Coconut source)
-        return f"liftYoneda({lowerYoneda(self)!r})"  #73 (line in Coconut source)
+    def __ge__(self, other: T.Any) -> bool:  #77 (line in Coconut source)
+        return lowerYoneda(self) >= lowerYoneda(other)  #77 (line in Coconut source)
+
+
+    def __hash__(self) -> int:  #79 (line in Coconut source)
+        return hash((Yoneda, lowerYoneda(self)))  #79 (line in Coconut source)
+
+
+    def __showsPrec__(self, d: int) -> _coconut.typing.Callable[[str], str]:  #81 (line in Coconut source)
+        _coconut_where_shown_0 = "liftYoneda " + showsPrec(11, lowerYoneda(self))("")  #83 (line in Coconut source)
+
+        return lambda s: (f"({_coconut_where_shown_0})" if d > 10 else _coconut_where_shown_0) + s  #82 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #85 (line in Coconut source)
+        return f"liftYoneda({lowerYoneda(self)!r})"  #85 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runYoneda',))  #73 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runYoneda',))  #85 (line in Coconut source)
 
-@_coconut_tco  #76 (line in Coconut source)
-def runYoneda(m: Yoneda, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #76 (line in Coconut source)
+@_coconut_tco  #88 (line in Coconut source)
+def runYoneda(m: Yoneda, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #88 (line in Coconut source)
     """
     runYoneda :: Yoneda f a -> (a -> b) -> f b
-    """  #79 (line in Coconut source)
-    return _coconut_tail_call_of(m.runYoneda)(func)  #80 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    return _coconut_tail_call_of(m.runYoneda)(func)  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runYoneda)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runYoneda)  #88 (line in Coconut source)
 
 
-def liftYoneda(xs: T.Any) -> Yoneda:  #83 (line in Coconut source)
+def liftYoneda(xs: T.Any) -> Yoneda:  #95 (line in Coconut source)
     """
     liftYoneda :: Functor f => f a -> Yoneda f a
-    """  #86 (line in Coconut source)
-    return Yoneda(lambda k: fmap(k, xs))  #87 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    return Yoneda(lambda k: fmap(k, xs))  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftYoneda)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftYoneda)  #95 (line in Coconut source)
 
 
-@_coconut_tco  #90 (line in Coconut source)
-def lowerYoneda(m: Yoneda) -> T.Any:  #90 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
+def lowerYoneda(m: Yoneda) -> T.Any:  #102 (line in Coconut source)
     """
     lowerYoneda :: Yoneda f a -> f a
     -- does the fmaps
-    """  #94 (line in Coconut source)
-    return _coconut_tail_call_of(m.runYoneda)(ident)  #95 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    return _coconut_tail_call_of(m.runYoneda)(ident)  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerYoneda)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerYoneda)  #102 (line in Coconut source)
 
 
-@_coconut_tco  #98 (line in Coconut source)
-def maxF(x: Yoneda, y: Yoneda) -> Yoneda:  #98 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def maxF(x: Yoneda, y: Yoneda) -> Yoneda:  #110 (line in Coconut source)
     """
     maxF :: (Functor f, Ord (f a)) => Yoneda f a -> Yoneda f a -> Yoneda f a
-    """  #101 (line in Coconut source)
-    return _coconut_tail_call_of(liftYoneda)(maximum([lowerYoneda(x), lowerYoneda(y)]))  #102 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    return _coconut_tail_call_of(liftYoneda)(maximum([lowerYoneda(x), lowerYoneda(y)]))  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxF)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxF)  #110 (line in Coconut source)
 
 
-@_coconut_tco  #105 (line in Coconut source)
-def minF(x: Yoneda, y: Yoneda) -> Yoneda:  #105 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def minF(x: Yoneda, y: Yoneda) -> Yoneda:  #117 (line in Coconut source)
     """
     minF :: (Functor f, Ord (f a)) => Yoneda f a -> Yoneda f a -> Yoneda f a
-    """  #108 (line in Coconut source)
-    return _coconut_tail_call_of(liftYoneda)(minimum([lowerYoneda(x), lowerYoneda(y)]))  #109 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    return _coconut_tail_call_of(liftYoneda)(minimum([lowerYoneda(x), lowerYoneda(y)]))  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minF)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minF)  #117 (line in Coconut source)
 
 
-maxM = maxF  #112 (line in Coconut source)
-minM = minF  #113 (line in Coconut source)
+maxM = maxF  #124 (line in Coconut source)
+minM = minF  #125 (line in Coconut source)
 
 
-@_coconut_tco  #116 (line in Coconut source)
-def yonedaToRan(m: Yoneda) -> Ran:  #116 (line in Coconut source)
+@_coconut_tco  #128 (line in Coconut source)
+def yonedaToRan(m: Yoneda) -> Ran:  #128 (line in Coconut source)
     """
     yonedaToRan :: Yoneda f a -> Ran Identity f a
-    """  #119 (line in Coconut source)
-    return _coconut_tail_call_of(Ran)(lambda k: m.runYoneda(_coconut_base_compose(k, (((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity")), 0, False))))  #120 (line in Coconut source)
+    """  #131 (line in Coconut source)
+    return _coconut_tail_call_of(Ran)(lambda k: m.runYoneda(_coconut_base_compose(k, (((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity")), 0, False))))  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(yonedaToRan)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(yonedaToRan)  #128 (line in Coconut source)
 
 
-def ranToYoneda(m: Ran) -> Yoneda:  #123 (line in Coconut source)
+def ranToYoneda(m: Ran) -> Yoneda:  #135 (line in Coconut source)
     """
     ranToYoneda :: Ran Identity f a -> Yoneda f a
-    """  #126 (line in Coconut source)
-    return Yoneda(lambda k: m.runRan(_coconut_base_compose(k, (Identity, 0, False))))  #127 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return Yoneda(lambda k: m.runRan(_coconut_base_compose(k, (Identity, 0, False))))  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ranToYoneda)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ranToYoneda)  #135 (line in Coconut source)
 
 
-__all__ = [  #130 (line in Coconut source)
-    "Yoneda",  #131 (line in Coconut source)
-    "runYoneda",  #132 (line in Coconut source)
-    "liftYoneda",  #133 (line in Coconut source)
-    "lowerYoneda",  #134 (line in Coconut source)
-    "yonedaToRan",  #135 (line in Coconut source)
-    "ranToYoneda",  #136 (line in Coconut source)
-    "maxF",  #137 (line in Coconut source)
-    "minF",  #138 (line in Coconut source)
-    "maxM",  #139 (line in Coconut source)
-    "minM"]  #140 (line in Coconut source)
+__all__ = [  #142 (line in Coconut source)
+    "Yoneda",  #143 (line in Coconut source)
+    "runYoneda",  #144 (line in Coconut source)
+    "liftYoneda",  #145 (line in Coconut source)
+    "lowerYoneda",  #146 (line in Coconut source)
+    "yonedaToRan",  #147 (line in Coconut source)
+    "ranToYoneda",  #148 (line in Coconut source)
+    "maxF",  #149 (line in Coconut source)
+    "minF",  #150 (line in Coconut source)
+    "maxM",  #151 (line in Coconut source)
+    "minM"]  #152 (line in Coconut source)

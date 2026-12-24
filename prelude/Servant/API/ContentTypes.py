@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc68f5126
+# __coconut_hash__ = 0x2cf9d1df
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Servant/API/ContentTypes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -121,11 +121,11 @@ from prelude.Network.HTTP.Media import mapContentMedia  #25 (line in Coconut sou
 from prelude.Network.HTTP.Media import matchAccept  #25 (line in Coconut source)
 from prelude.Network.HTTP.Media import mediaType  #25 (line in Coconut source)
 from prelude.Network.HTTP.Media import renderHeader  #25 (line in Coconut source)
-from prelude.Web.FormUrlEncoded import urlDecodeAsForm  #26 (line in Coconut source)
-from prelude.Web.FormUrlEncoded import urlEncodeAsForm  #26 (line in Coconut source)
+from prelude.Web.FormUrlEncoded import urlDecodeAsForm  #33 (line in Coconut source)
+from prelude.Web.FormUrlEncoded import urlEncodeAsForm  #33 (line in Coconut source)
 
 
-class Accept():  #29 (line in Coconut source)
+class Accept():  #36 (line in Coconut source)
     """
     class Accept ctype where
         contentTypes :: Proxy ctype -> NonEmpty MediaType
@@ -135,305 +135,319 @@ class Accept():  #29 (line in Coconut source)
         mimeUnrender :: Proxy ctype -> ByteString -> Either String a
     -- the first of the contentTypes is what it's sent as, and any of them will
     --  do to ask for it. mimeUnrender's first argument is the type to read.
-    """  #39 (line in Coconut source)
-
-    @staticmethod  #41 (line in Coconut source)
-    def contentTypes() -> _coconut.typing.Sequence[MediaType]:  #42 (line in Coconut source)
-        ...  #42 (line in Coconut source)
-
-
-    @staticmethod  #44 (line in Coconut source)
-    def mimeRender(x: T.Any) -> bytes:  #45 (line in Coconut source)
-        raise TypeError(f"no way to write a {type(x).__name__} in this content type")  #46 (line in Coconut source)
-
+    """  #46 (line in Coconut source)
 
     @staticmethod  #48 (line in Coconut source)
-    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any]:  #49 (line in Coconut source)
-        raise TypeError(f"no way to read a {tp} in this content type")  #50 (line in Coconut source)
+    def contentTypes() -> _coconut.typing.Sequence[MediaType]:  #49 (line in Coconut source)
+        ...  #49 (line in Coconut source)
+
+
+    @staticmethod  #51 (line in Coconut source)
+    def mimeRender(x: T.Any) -> bytes:  #52 (line in Coconut source)
+        raise TypeError(f"no way to write a {type(x).__name__} in this content type")  #53 (line in Coconut source)
+
+
+    @staticmethod  #55 (line in Coconut source)
+    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any]:  #56 (line in Coconut source)
+        raise TypeError(f"no way to read a {tp} in this content type")  #57 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #50 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #57 (line in Coconut source)
 
-class JSON(Accept):  #53 (line in Coconut source)
+class JSON(Accept):  #60 (line in Coconut source)
     """
     data JSON
     -- application/json, by way of Data.Aeson
-    """  #57 (line in Coconut source)
+    """  #64 (line in Coconut source)
 
-    @staticmethod  #59 (line in Coconut source)
-    def contentTypes() -> _coconut.typing.Sequence[MediaType]:  #60 (line in Coconut source)
-        return [mediaType("application/json;charset=utf-8"), mediaType("application/json")]  #60 (line in Coconut source)
-
-
-    @staticmethod  #62 (line in Coconut source)
-    @_coconut_tco  #63 (line in Coconut source)
-    def mimeRender(x: T.Any) -> bytes:  #63 (line in Coconut source)
-        return _coconut_tail_call_of(encode)(x)  #63 (line in Coconut source)
+    @staticmethod  #66 (line in Coconut source)
+    def contentTypes() -> _coconut.typing.Sequence[MediaType]:  #67 (line in Coconut source)
+        return [mediaType("application/json;charset=utf-8"), mediaType("application/json")]  #68 (line in Coconut source)
 
 
-    @staticmethod  #65 (line in Coconut source)
-    @_coconut_tco  #66 (line in Coconut source)
-    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any]:  #66 (line in Coconut source)
-        return _coconut_tail_call_of(eitherDecode)(tp, body)  #66 (line in Coconut source)
+    @staticmethod  #71 (line in Coconut source)
+    @_coconut_tco  #72 (line in Coconut source)
+    def mimeRender(x: T.Any) -> bytes:  #72 (line in Coconut source)
+        return _coconut_tail_call_of(encode)(x)  #72 (line in Coconut source)
+
+
+    @staticmethod  #74 (line in Coconut source)
+    @_coconut_tco  #75 (line in Coconut source)
+    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any]:  #75 (line in Coconut source)
+        return _coconut_tail_call_of(eitherDecode)(  #75 (line in Coconut source)
+            tp, body)  #76 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #66 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #66 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #75 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #75 (line in Coconut source)
 
-class PlainText(Accept):  #69 (line in Coconut source)
+class PlainText(Accept):  #80 (line in Coconut source)
     """
     data PlainText
     -- text/plain, for strs
-    """  #73 (line in Coconut source)
+    """  #84 (line in Coconut source)
 
-    @staticmethod  #75 (line in Coconut source)
-    def contentTypes() -> _coconut.typing.Sequence[MediaType]:  #76 (line in Coconut source)
-        return [mediaType("text/plain;charset=utf-8"),]  #76 (line in Coconut source)
-
-
-    @staticmethod  #78 (line in Coconut source)
-    @_coconut_tco  #79 (line in Coconut source)
-    def mimeRender(x: str) -> bytes:  #79 (line in Coconut source)
-        return _coconut_tail_call_of(x.encode)()  #79 (line in Coconut source)
+    @staticmethod  #86 (line in Coconut source)
+    def contentTypes() -> _coconut.typing.Sequence[MediaType]:  #87 (line in Coconut source)
+        return [mediaType("text/plain;charset=utf-8"),]  #87 (line in Coconut source)
 
 
-    @staticmethod  #81 (line in Coconut source)
-    @_coconut_tco  #82 (line in Coconut source)
-    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any]:  #82 (line in Coconut source)
-        return _coconut_tail_call_of(_decode)(body)  #82 (line in Coconut source)
+    @staticmethod  #89 (line in Coconut source)
+    @_coconut_tco  #90 (line in Coconut source)
+    def mimeRender(x: str) -> bytes:  #90 (line in Coconut source)
+        return _coconut_tail_call_of(x.encode)()  #90 (line in Coconut source)
+
+
+    @staticmethod  #92 (line in Coconut source)
+    @_coconut_tco  #93 (line in Coconut source)
+    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any]:  #93 (line in Coconut source)
+        return _coconut_tail_call_of(_decode)(body)  #93 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #82 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #82 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #93 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #93 (line in Coconut source)
 
-@_coconut_tco  #85 (line in Coconut source)
-def _decode(body: bytes) -> Either[str, str]:  #85 (line in Coconut source)
-    _coconut_case_match_to_0 = safe_call(body.decode)  #86 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #87 (line in Coconut source)
-    if TYPE_CHECKING:  #87 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #87 (line in Coconut source)
-        _coconut_match_set_name_text = _coconut_sentinel  #87 (line in Coconut source)
-        text = _coconut_sentinel  #87 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #87 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 0, ('result',))  #87 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #87 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut.getattr(_coconut_case_match_to_0, 'result', _coconut_sentinel)  #87 (line in Coconut source)
-            if _coconut_match_temp_1 is not _coconut_sentinel:  #87 (line in Coconut source)
-                _coconut_match_set_name_text = _coconut_match_temp_1  #87 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #87 (line in Coconut source)
-    if _coconut_case_match_check_0:  #87 (line in Coconut source)
-        text = _coconut_match_set_name_text  #87 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #87 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(text)  #88 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #89 (line in Coconut source)
-        if TYPE_CHECKING:  #89 (line in Coconut source)
-            failed = _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #89 (line in Coconut source)
-            try: assert not _coconut.isinstance(_coconut_case_match_to_0, Expected)  #89 (line in Coconut source)
-            finally: pass  #89 (line in Coconut source)
-        failed = _coconut_case_match_to_0  #89 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(str(failed.error))  #90 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decode)  #85 (line in Coconut source)
+@_coconut_tco  #96 (line in Coconut source)
+def _decode(body: bytes) -> Either[str, str]:  #96 (line in Coconut source)
+    _coconut_case_match_to_0 = safe_call(body.decode)  #97 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #98 (line in Coconut source)
+    if TYPE_CHECKING:  #98 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #98 (line in Coconut source)
+        _coconut_match_set_name_text = _coconut_sentinel  #98 (line in Coconut source)
+        text = _coconut_sentinel  #98 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #98 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 0, ('result',))  #98 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #98 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut.getattr(_coconut_case_match_to_0, 'result', _coconut_sentinel)  #98 (line in Coconut source)
+            if _coconut_match_temp_1 is not _coconut_sentinel:  #98 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut_match_temp_1  #98 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #98 (line in Coconut source)
+    if _coconut_case_match_check_0:  #98 (line in Coconut source)
+        text = _coconut_match_set_name_text  #98 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #98 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(text)  #99 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #100 (line in Coconut source)
+        if TYPE_CHECKING:  #100 (line in Coconut source)
+            failed = _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #100 (line in Coconut source)
+            try: assert not _coconut.isinstance(_coconut_case_match_to_0, Expected)  #100 (line in Coconut source)
+            finally: pass  #100 (line in Coconut source)
+        failed = _coconut_case_match_to_0  #100 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(str(failed.error))  #101 (line in Coconut source)
 
 
-class FormUrlEncoded(Accept):  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decode)  #96 (line in Coconut source)
+
+
+class FormUrlEncoded(Accept):  #104 (line in Coconut source)
     """
     data FormUrlEncoded
     -- application/x-www-form-urlencoded, by way of Web.FormUrlEncoded
-    """  #97 (line in Coconut source)
+    """  #108 (line in Coconut source)
 
-    @staticmethod  #99 (line in Coconut source)
-    def contentTypes() -> _coconut.typing.Sequence[MediaType]:  #100 (line in Coconut source)
-        return [mediaType("application/x-www-form-urlencoded"),]  #100 (line in Coconut source)
-
-
-    @staticmethod  #102 (line in Coconut source)
-    @_coconut_tco  #103 (line in Coconut source)
-    def mimeRender(x: T.Any) -> bytes:  #103 (line in Coconut source)
-        return _coconut_tail_call_of(urlEncodeAsForm)(x)  #103 (line in Coconut source)
+    @staticmethod  #110 (line in Coconut source)
+    def contentTypes() -> _coconut.typing.Sequence[MediaType]:  #111 (line in Coconut source)
+        return [mediaType("application/x-www-form-urlencoded"),]  #111 (line in Coconut source)
 
 
-    @staticmethod  #105 (line in Coconut source)
-    @_coconut_tco  #106 (line in Coconut source)
-    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any]:  #106 (line in Coconut source)
-        return _coconut_tail_call_of(urlDecodeAsForm)(tp, body)  #106 (line in Coconut source)
+    @staticmethod  #113 (line in Coconut source)
+    @_coconut_tco  #114 (line in Coconut source)
+    def mimeRender(x: T.Any) -> bytes:  #114 (line in Coconut source)
+        return _coconut_tail_call_of(urlEncodeAsForm)(x)  #114 (line in Coconut source)
+
+
+    @staticmethod  #116 (line in Coconut source)
+    @_coconut_tco  #117 (line in Coconut source)
+    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any]:  #117 (line in Coconut source)
+        return _coconut_tail_call_of(urlDecodeAsForm)(  #117 (line in Coconut source)
+            tp, body)  #118 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #106 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #106 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #117 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #117 (line in Coconut source)
 
-class OctetStream(Accept):  #109 (line in Coconut source)
+class OctetStream(Accept):  #122 (line in Coconut source)
     """
     data OctetStream
     -- application/octet-stream, for bytes
-    """  #113 (line in Coconut source)
+    """  #126 (line in Coconut source)
 
-    @staticmethod  #115 (line in Coconut source)
-    def contentTypes() -> _coconut.typing.Sequence[MediaType]:  #116 (line in Coconut source)
-        return [mediaType("application/octet-stream"),]  #116 (line in Coconut source)
-
-
-    @staticmethod  #118 (line in Coconut source)
-    def mimeRender(x: bytes) -> bytes:  #119 (line in Coconut source)
-        return x  #119 (line in Coconut source)
+    @staticmethod  #128 (line in Coconut source)
+    def contentTypes() -> _coconut.typing.Sequence[MediaType]:  #129 (line in Coconut source)
+        return [mediaType("application/octet-stream"),]  #129 (line in Coconut source)
 
 
-    @staticmethod  #121 (line in Coconut source)
-    @_coconut_tco  #122 (line in Coconut source)
-    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any]:  #122 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(body)  #122 (line in Coconut source)
+    @staticmethod  #131 (line in Coconut source)
+    def mimeRender(x: bytes) -> bytes:  #132 (line in Coconut source)
+        return x  #132 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #122 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #122 (line in Coconut source)
-
-if TYPE_CHECKING:  #125 (line in Coconut source)
-    ContentTypes = _coconut.TypeAliasType("ContentTypes", '_coconut.typing.Sequence[T.Type[Accept]]')  # type: _coconut.typing.TypeAlias  #125 (line in Coconut source)
-else:  #125 (line in Coconut source)
-    ContentTypes = _coconut_type_alias('ContentTypes', '_coconut.typing.Sequence[T.Type[Accept]]', _coconut.globals())  #125 (line in Coconut source)
+    @staticmethod  #134 (line in Coconut source)
+    @_coconut_tco  #135 (line in Coconut source)
+    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any]:  #135 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(body)  #135 (line in Coconut source)
 
 
 
-class NoContent(_coconut.collections.namedtuple("NoContent", ())):  #128 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #135 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #135 (line in Coconut source)
+
+if TYPE_CHECKING:  #138 (line in Coconut source)
+    ContentTypes = _coconut.TypeAliasType("ContentTypes", '_coconut.typing.Sequence[T.Type[Accept]]')  # type: _coconut.typing.TypeAlias  #138 (line in Coconut source)
+else:  #138 (line in Coconut source)
+    ContentTypes = _coconut_type_alias('ContentTypes', '_coconut.typing.Sequence[T.Type[Accept]]', _coconut.globals())  #138 (line in Coconut source)
+
+
+
+class NoContent(_coconut.collections.namedtuple("NoContent", ())):  #141 (line in Coconut source)
     """
     data NoContent = NoContent
-    """  #131 (line in Coconut source)
+    """  #144 (line in Coconut source)
 
 
-    __slots__ = ()  #128 (line in Coconut source)
-    _coconut_is_data = True  #128 (line in Coconut source)
-    __match_args__ = ()  #128 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #128 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #128 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #128 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #128 (line in Coconut source)
-    def __eq__(self, other):  #128 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #128 (line in Coconut source)
-    def __hash__(self):  #128 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #128 (line in Coconut source)
-    if not TYPE_CHECKING:  #128 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #128 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #128 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #128 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #128 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #128 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #128 (line in Coconut source)
+    __slots__ = ()  #141 (line in Coconut source)
+    _coconut_is_data = True  #141 (line in Coconut source)
+    __match_args__ = ()  #141 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #141 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #141 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #141 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #141 (line in Coconut source)
+    def __eq__(self, other):  #141 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #141 (line in Coconut source)
+    def __hash__(self):  #141 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #141 (line in Coconut source)
+    if not TYPE_CHECKING:  #141 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #141 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #141 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #141 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #141 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #141 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #141 (line in Coconut source)
 
-def contentType(ctype: T.Type[Accept]) -> MediaType:  #134 (line in Coconut source)
+def contentType(ctype: T.Type[Accept]) -> MediaType:  #147 (line in Coconut source)
     """
     contentType :: Accept ctype => Proxy ctype -> MediaType
-    """  #137 (line in Coconut source)
-    return ctype.contentTypes()[0]  #138 (line in Coconut source)
+    """  #150 (line in Coconut source)
+    return ctype.contentTypes()[0]  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(contentType)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(contentType)  #147 (line in Coconut source)
 
 
-def allMime(ctypes: ContentTypes) -> _coconut.typing.Sequence[MediaType]:  #141 (line in Coconut source)
+def allMime(ctypes: ContentTypes) -> _coconut.typing.Sequence[MediaType]:  #154 (line in Coconut source)
     """
     allMime :: AllMime list => Proxy list -> [MediaType]
-    """  #144 (line in Coconut source)
-    return [media for ctype in ctypes for media in ctype.contentTypes()]  #145 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return [media for ctype in ctypes for media in ctype.contentTypes()]  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(allMime)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(allMime)  #154 (line in Coconut source)
 
 
-def canHandleAcceptH(ctypes: ContentTypes, accept: bytes) -> bool:  #148 (line in Coconut source)
+def canHandleAcceptH(ctypes: ContentTypes, accept: bytes) -> bool:  #161 (line in Coconut source)
     """
     canHandleAcceptH :: AllMime list => Proxy list -> AcceptHeader -> Bool
-    """  #151 (line in Coconut source)
-    return (isinstance)(matchAccept(allMime(ctypes), accept), Just)  #152 (line in Coconut source)
+    """  #164 (line in Coconut source)
+    return (isinstance)(matchAccept(allMime(ctypes), accept), Just)  #165 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(canHandleAcceptH)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(canHandleAcceptH)  #161 (line in Coconut source)
 
 
-@_coconut_tco  #155 (line in Coconut source)
-def handleAcceptH(ctypes: ContentTypes, accept: bytes, x: T.Any) -> Maybe[(_coconut.typing.Tuple[bytes, bytes])]:  #155 (line in Coconut source)
+@_coconut_tco  #168 (line in Coconut source)
+def handleAcceptH(ctypes: ContentTypes, accept: bytes, x: T.Any) -> Maybe[(_coconut.typing.Tuple[bytes, bytes])]:  #168 (line in Coconut source)
     """
     handleAcceptH :: AllCTRender list a => Proxy list -> AcceptHeader -> a -> Maybe (ByteString, ByteString)
     -- the content type that's wanted the most, and the value in it
-    """  #159 (line in Coconut source)
-    if TYPE_CHECKING:  #160 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((renderHeader(media), b"" if (isinstance)(x, NoContent) else ctype.mimeRender(x))) for [media, ctype] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #161 (line in Coconut source)
-    else:  #160 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #160 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #160 (line in Coconut source)
-            _coconut_match_check_0 = False  #160 (line in Coconut source)
-            if TYPE_CHECKING:  #160 (line in Coconut source)
-                _coconut_match_set_name_media = _coconut_sentinel  #160 (line in Coconut source)
-                _coconut_match_set_name_ctype = _coconut_sentinel  #160 (line in Coconut source)
-                media = _coconut_sentinel  #160 (line in Coconut source)
-                ctype = _coconut_sentinel  #160 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #161 (line in Coconut source)
+    """  #172 (line in Coconut source)
+    if TYPE_CHECKING:  #173 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((renderHeader(media), b"" if (isinstance)(x, NoContent) else ctype.mimeRender(x))) for [media, ctype] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #174 (line in Coconut source)
+    else:  #173 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #173 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #173 (line in Coconut source)
+            _coconut_match_check_0 = False  #173 (line in Coconut source)
+            if TYPE_CHECKING:  #173 (line in Coconut source)
+                _coconut_match_set_name_media = _coconut_sentinel  #173 (line in Coconut source)
+                _coconut_match_set_name_ctype = _coconut_sentinel  #173 (line in Coconut source)
+                media = _coconut_sentinel  #173 (line in Coconut source)
+                ctype = _coconut_sentinel  #173 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #174 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #160 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #160 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #160 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #160 (line in Coconut source)
-                    _coconut_match_set_name_media = _coconut_match_temp_2[0]  #160 (line in Coconut source)
-                    _coconut_match_set_name_ctype = _coconut_match_temp_2[1]  #160 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #160 (line in Coconut source)
-                        _coconut_match_check_0 = True  #160 (line in Coconut source)
-            if _coconut_match_check_0:  #160 (line in Coconut source)
-                media = _coconut_match_set_name_media  #160 (line in Coconut source)
-                ctype = _coconut_match_set_name_ctype  #160 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #160 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((media, ctype)) => (renderHeader(media), b"" if x `isinstance` NoContent else ctype.mimeRender(x))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #160 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #160 (line in Coconut source)
-                raise _coconut_FunctionMatchError('(def ((media, ctype)) => (renderHeader(media), b"" if x `isinstance` NoContent else ctype.mimeRender(x))),', _coconut_match_args, _coconut_match_kwargs)  #160 (line in Coconut source)
-            return (renderHeader(media), b"" if (isinstance)(x, NoContent) else ctype.mimeRender(x))  #161 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #173 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #173 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #173 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #173 (line in Coconut source)
+                    _coconut_match_set_name_media = _coconut_match_temp_2[0]  #173 (line in Coconut source)
+                    _coconut_match_set_name_ctype = _coconut_match_temp_2[1]  #173 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #173 (line in Coconut source)
+                        _coconut_match_check_0 = True  #173 (line in Coconut source)
+            if _coconut_match_check_0:  #173 (line in Coconut source)
+                media = _coconut_match_set_name_media  #173 (line in Coconut source)
+                ctype = _coconut_match_set_name_ctype  #173 (line in Coconut source)
+            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #173 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((media, ctype)) => (renderHeader(media), b"" if x `isinstance` NoContent else ctype.mimeRender(x))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #173 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #173 (line in Coconut source)
+                raise _coconut_FunctionMatchError('(def ((media, ctype)) => (renderHeader(media), b"" if x `isinstance` NoContent else ctype.mimeRender(x))),', _coconut_match_args, _coconut_match_kwargs)  #173 (line in Coconut source)
+            return (renderHeader(media), b"" if (isinstance)(x, NoContent) else ctype.mimeRender(x))  #174 (line in Coconut source)
 
-    return _coconut_tail_call_of(fmap)(  #160 (line in Coconut source)
-        (((lambda _coconut_lambda_arg_0: ([((renderHeader(media), b"" if (isinstance)(x, NoContent) else ctype.mimeRender(x))) for [media, ctype] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #161 (line in Coconut source)
-        mapAcceptMedia([(media, (media, ctype)) for ctype in ctypes for media in ctype.contentTypes()], accept))  #162 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleAcceptH)  #155 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(  #173 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([((renderHeader(media), b"" if (isinstance)(x, NoContent) else ctype.mimeRender(x))) for [media, ctype] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #174 (line in Coconut source)
+        mapAcceptMedia([(media, (media, ctype)) for ctype in ctypes for media in ctype.contentTypes()], accept))  #175 (line in Coconut source)
 
 
-@_coconut_tco  #166 (line in Coconut source)
-def canHandleCTypeH(ctypes: ContentTypes, tp: T.Any, content_type: bytes) -> Maybe[_coconut.typing.Callable[[bytes], Either[str, T.Any]]]:  #166 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleAcceptH)  #168 (line in Coconut source)
+
+
+@_coconut_tco  #179 (line in Coconut source)
+def canHandleCTypeH(  #179 (line in Coconut source)
+    ctypes: ContentTypes,  #180 (line in Coconut source)
+    tp: T.Any,  #181 (line in Coconut source)
+    content_type: bytes  #182 (line in Coconut source)
+    ) -> Maybe[_coconut.typing.Callable[[bytes], Either[str, T.Any]]]:  #183 (line in Coconut source)
     """
     canHandleCTypeH :: AllCTUnrender list a => Proxy list -> ByteString -> Maybe (ByteString -> Either String a)
     -- what reads a body that has this Content-Type
-    """  #170 (line in Coconut source)
-    return _coconut_tail_call_of(mapContentMedia)(  #171 (line in Coconut source)
-        [(media, _coconut_partial(ctype.mimeUnrender, tp)) for ctype in ctypes for media in ctype.contentTypes()], content_type)  #172 (line in Coconut source)
+    """  #187 (line in Coconut source)
+    return _coconut_tail_call_of(mapContentMedia)([  #188 (line in Coconut source)
+            (media, _coconut_partial(ctype.mimeUnrender, tp))  #190 (line in Coconut source)
+            for ctype in ctypes  #191 (line in Coconut source)
+            for media in ctype.contentTypes()],  #192 (line in Coconut source)
+        content_type)  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(canHandleCTypeH)  #166 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(canHandleCTypeH)  #179 (line in Coconut source)
 
 
-@_coconut_tco  #176 (line in Coconut source)
-def handleCTypeH(ctypes: ContentTypes, tp: T.Any, content_type: bytes, body: bytes) -> Maybe[Either[str, T.Any]]:  #176 (line in Coconut source)
+@_coconut_tco  #198 (line in Coconut source)
+def handleCTypeH(  #198 (line in Coconut source)
+    ctypes: ContentTypes,  #199 (line in Coconut source)
+    tp: T.Any,  #200 (line in Coconut source)
+    content_type: bytes,  #201 (line in Coconut source)
+    body: bytes  #202 (line in Coconut source)
+    ) -> Maybe[Either[str, T.Any]]:  #203 (line in Coconut source)
     """
     handleCTypeH :: AllCTUnrender list a => Proxy list -> ByteString -> ByteString -> Maybe (Either String a)
-    """  #179 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(lambda parse: parse(body), canHandleCTypeH(ctypes, tp, content_type))  #180 (line in Coconut source)
+    """  #206 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(lambda parse: parse(body), canHandleCTypeH(ctypes, tp, content_type))  #207 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleCTypeH)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleCTypeH)  #198 (line in Coconut source)
 
 
-__all__ = [  #183 (line in Coconut source)
-    "Accept",  #184 (line in Coconut source)
-    "JSON",  #185 (line in Coconut source)
-    "PlainText",  #186 (line in Coconut source)
-    "FormUrlEncoded",  #187 (line in Coconut source)
-    "OctetStream",  #188 (line in Coconut source)
-    "NoContent",  #189 (line in Coconut source)
-    "contentType",  #190 (line in Coconut source)
-    "allMime",  #191 (line in Coconut source)
-    "canHandleAcceptH",  #192 (line in Coconut source)
-    "handleAcceptH",  #193 (line in Coconut source)
-    "canHandleCTypeH",  #194 (line in Coconut source)
-    "handleCTypeH",  #195 (line in Coconut source)
-    "ContentTypes"]  #196 (line in Coconut source)
+__all__ = [  #210 (line in Coconut source)
+    "Accept",  #211 (line in Coconut source)
+    "JSON",  #212 (line in Coconut source)
+    "PlainText",  #213 (line in Coconut source)
+    "FormUrlEncoded",  #214 (line in Coconut source)
+    "OctetStream",  #215 (line in Coconut source)
+    "NoContent",  #216 (line in Coconut source)
+    "contentType",  #217 (line in Coconut source)
+    "allMime",  #218 (line in Coconut source)
+    "canHandleAcceptH",  #219 (line in Coconut source)
+    "handleAcceptH",  #220 (line in Coconut source)
+    "canHandleCTypeH",  #221 (line in Coconut source)
+    "handleCTypeH",  #222 (line in Coconut source)
+    "ContentTypes"]  #223 (line in Coconut source)

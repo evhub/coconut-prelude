@@ -23,9 +23,21 @@ from prelude.base.classes import \fmap, liftIO, pure, seqM
 from prelude.base.io import IO
 from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, maybe
 from prelude.Control.Concurrent import threadDelay
-from prelude.Control.Concurrent.STM import TVar, atomically, modifyTVar, newTVarIO, readTVarIO
+from prelude.Control.Concurrent.STM import (
+    TVar,
+    atomically,
+    modifyTVar,
+    newTVarIO,
+    readTVarIO,
+)
 from prelude.Control.Monad import forever
-from prelude.Data.Time.Clock import NominalDiffTime, UTCTime, addUTCTime, getCurrentTime, secondsToNominalDiffTime
+from prelude.Data.Time.Clock import (
+    NominalDiffTime,
+    UTCTime,
+    addUTCTime,
+    getCurrentTime,
+    secondsToNominalDiffTime,
+)
 from prelude.Web.Cookie import sameSiteLax
 from prelude.Web.Scotty import ActionM
 from prelude.Web.Scotty.Cookie import getCookie, makeSimpleCookie, setCookie
@@ -81,7 +93,10 @@ async def _remove_expired(jar: SessionJar[T.Any]) -> IO[Unit]:
     return atomically(modifyTVar(jar, _unexpired$(now)))
 
 
-def _unexpired(now: UTCTime, sessions: T.Mapping[SessionId, Session[T.Any]]) -> T.Mapping[SessionId, Session[T.Any]] =
+def _unexpired(
+    now: UTCTime,
+    sessions: T.Mapping[SessionId, Session[T.Any]],
+) -> T.Mapping[SessionId, Session[T.Any]] =
     frozendict({key: sess for key, sess in sessions.items() if sess.sessExpiresAt > now})
 
 
@@ -91,7 +106,11 @@ async def addSession[A](jar: SessionJar[A], sess: Session[A]) -> IO[Unit]:
     addSession :: SessionJar a -> Session a -> IO ()
     """
     now = await getCurrentTime
-    return atomically(modifyTVar(jar, sessions => frozendict({**_unexpired(now, sessions), sess.sessId: sess})))
+    return atomically(
+        modifyTVar(
+            jar, sessions => frozendict({**_unexpired(now, sessions), sess.sessId: sess})
+        )
+    )
 
 
 def deleteSession(jar: SessionJar[T.Any], key: SessionId) -> ActionM[Unit] =
@@ -102,11 +121,22 @@ def deleteSession(jar: SessionJar[T.Any], key: SessionId) -> ActionM[Unit] =
 
 
 def _delete(jar: SessionJar[T.Any], key: SessionId) -> IO[Unit] =
-    atomically(modifyTVar(jar, sessions => frozendict({k: sess for k, sess in sessions.items() if k != key})))
+    atomically(
+        modifyTVar(
+            jar,
+            sessions => frozendict(
+                {k: sess for k, sess in sessions.items() if k != key}
+            ),
+        )
+    )
 
 
 @do
-async def createSession[A](jar: SessionJar[A], seconds: Maybe[int], content: A) -> IO[Session[A]]:
+async def createSession[A](
+    jar: SessionJar[A],
+    seconds: Maybe[int],
+    content: A,
+) -> IO[Session[A]]:
     """
     createSession :: SessionJar a -> Maybe Int -> a -> IO (Session a)
     -- one that lasts for this many seconds, or 10 hours. Its id can't be
@@ -114,25 +144,38 @@ async def createSession[A](jar: SessionJar[A], seconds: Maybe[int], content: A) 
     """
     key = await IO(_secrets.token_urlsafe)
     now = await getCurrentTime
-    sess = Session(key, addUTCTime(maybe(_TIME_TO_LIVE, secondsToNominalDiffTime, seconds), now), content)
+    sess = Session(
+        key,
+        addUTCTime(maybe(_TIME_TO_LIVE, secondsToNominalDiffTime, seconds), now),
+        content,
+    )
     await addSession(jar, sess)
     return IO.__pure__(sess)
 
 
 @do
-async def createUserSession[A](jar: SessionJar[A], seconds: Maybe[int], content: A) -> ActionM[Session[A]]:
+async def createUserSession[A](
+    jar: SessionJar[A],
+    seconds: Maybe[int],
+    content: A,
+) -> ActionM[Session[A]]:
     """
     createUserSession :: MonadIO m => SessionJar a -> Maybe Int -> a -> ActionT m (Session a)
     -- one that the browser is given a cookie for, which scripts can't read
     """
     sess = await liftIO(createSession(jar, seconds, content))
     await setCookie(makeSimpleCookie(_COOKIE, sess.sessId)._replace(
-        setCookiePath=Just(b"/"), setCookieHttpOnly=True, setCookieSameSite=Just(sameSiteLax)
+        setCookiePath=Just(b"/"),
+        setCookieHttpOnly=True,
+        setCookieSameSite=Just(sameSiteLax),
     ))
     return pure(sess)
 
 
-def getSession[A](jar: SessionJar[A], key: SessionId) -> ActionM[Either[SessionStatus, Session[A]]] =
+def getSession[A](
+    jar: SessionJar[A],
+    key: SessionId,
+) -> ActionM[Either[SessionStatus, Session[A]]] =
     """
     getSession :: MonadIO m => SessionJar a -> SessionId -> ActionT m (Either SessionStatus (Session a))
     """
@@ -140,7 +183,10 @@ def getSession[A](jar: SessionJar[A], key: SessionId) -> ActionM[Either[SessionS
 
 
 @do
-async def _find(jar: SessionJar[T.Any], key: SessionId) -> IO[Either[SessionStatus, Session[T.Any]]]:
+async def _find(
+    jar: SessionJar[T.Any],
+    key: SessionId,
+) -> IO[Either[SessionStatus, Session[T.Any]]]:
     sessions = await readTVarIO(jar)
     now = await getCurrentTime
     sess = sessions.get(key)
@@ -154,7 +200,9 @@ async def _find(jar: SessionJar[T.Any], key: SessionId) -> IO[Either[SessionStat
 
 
 @do
-async def getUserSession[A](jar: SessionJar[A]) -> ActionM[Either[SessionStatus, Session[A]]]:
+async def getUserSession[A](
+    jar: SessionJar[A],
+) -> ActionM[Either[SessionStatus, Session[A]]]:
     """
     getUserSession :: MonadIO m => SessionJar a -> ActionT m (Either SessionStatus (Session a))
     -- the one that the browser has a cookie for
@@ -163,7 +211,10 @@ async def getUserSession[A](jar: SessionJar[A]) -> ActionM[Either[SessionStatus,
     return maybe(pure(Left(SessionNotFound())), getSession$(jar), key)
 
 
-def readSession[A](jar: SessionJar[A], key: SessionId) -> ActionM[Either[SessionStatus, A]] =
+def readSession[A](
+    jar: SessionJar[A],
+    key: SessionId,
+) -> ActionM[Either[SessionStatus, A]] =
     """
     readSession :: MonadIO m => SessionJar a -> SessionId -> ActionT m (Either SessionStatus a)
     """

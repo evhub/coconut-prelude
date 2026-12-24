@@ -7,18 +7,30 @@ import typing as T
 
 from prelude.base.types import Maybe, Just, nothing
 from prelude.Data.Graph.Inductive.Graph import Gr, LPath, Path
-from prelude.Data.Graph.Inductive.Internal.Heap import Heap, isEmpty, mergeAll, splitMin, unit
+from prelude.Data.Graph.Inductive.Internal.Heap import (
+    Heap,
+    isEmpty,
+    mergeAll,
+    splitMin,
+    unit,
+)
 from prelude.Data.Graph.Inductive.Internal.RootPath import LRTree  # NOQA (re-exported)
 from prelude.Data.Graph.Inductive.Internal.Thread import unvisited
 
 
-def _nested(path: T.List[T.Any]) -> T.Any = reduce((rest, x) => (x, rest), reversed(path), None)
+def _nested(path: T.List[T.Any]) -> T.Any = reduce(
+    (rest, x) => (x, rest), reversed(path), None
+)
 
 
 def _labeled_path[B](p: T.Any) -> LPath[B] = LPath(unfold(ident, p) |> list)
 
 
-def _best_first(key: (T.Any, T.Any) -> T.Any, heap: Heap[T.Any, T.Any], g: Gr[T.Any, T.Any]) -> T.Any$[]:
+def _best_first(
+    key: (T.Any, T.Any) -> T.Any,
+    heap: Heap[T.Any, T.Any],
+    g: Gr[T.Any, T.Any],
+) -> T.Any$[]:
     """
     Visit nodes in the order of a heap of paths to them, as nested pairs
     (labeled node, rest), adding the paths that go on from each one, whose
@@ -55,7 +67,9 @@ case def _nest_paths:
         mergeAll([unit(k, _nested(p.unLPath)), _nest_paths(rest)])
 
 
-def _shortest[B](v: int, g: Gr[T.Any, B]) -> T.Any$[] = _best_first((+), unit(0, ((v, 0), None)), g)
+def _shortest[B](v: int, g: Gr[T.Any, B]) -> T.Any$[] = _best_first(
+    (+), unit(0, ((v, 0), None)), g
+)
 
 
 def spTree[B](v: int, g: Gr[T.Any, B]) -> LRTree[B] =
@@ -80,7 +94,14 @@ def sp(s: int, t: int, g: Gr[T.Any, T.Any]) -> Maybe[Path] =
     sp :: (Graph gr, Real b) => Node -> Node -> gr a b -> Maybe Path
     -- the shortest path from s to t, if there's one
     """
-    next((Just([v for v, _ in _labeled_path(p).unLPath][::-1]) for p in _shortest(s, g) if p[0][0] == t), nothing)
+    next(
+        (
+            Just([v for v, _ in _labeled_path(p).unLPath][::-1])
+            for p in _shortest(s, g)
+            if p[0][0] == t
+        ),
+        nothing,
+    )
 
 
 __all__ = [

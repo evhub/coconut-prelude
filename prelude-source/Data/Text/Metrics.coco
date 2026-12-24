@@ -43,7 +43,11 @@ def _within(limit: int, a: str, b: str, rows: _Row$[]) -> Maybe[int]:
     if abs(len(a) - len(b)) > limit:
         return nothing
     kept = takewhile((row) => min(row) <= limit, rows) |> list
-    return Just(kept[-1][-1]) if len(kept) == len(a) + 1 and kept[-1][-1] <= limit else nothing
+    return (
+        Just(kept[-1][-1])
+        if len(kept) == len(a) + 1 and kept[-1][-1] <= limit
+        else nothing
+    )
 
 
 def _levenshtein_rows(a: str, b: str) -> _Row$[] =
@@ -161,7 +165,10 @@ data _Read(rows: T.List[_Row], seen: T.Dict[str, int]):
 
 
 def _unrestricted_rows(a: str, b: str) -> _Row$[] =
-    scan((so_far, x) => _unrestricted_row(so_far, x, b), a, _Read([_start(b)], {})) |> map$(.rows[-1])
+    (
+        scan((so_far, x) => _unrestricted_row(so_far, x, b), a, _Read([_start(b)], {}))
+        |> map$(.rows[-1])
+    )
 
 
 def _unrestricted_row(so_far: _Read, x: str, b: str) -> _Read:
@@ -216,7 +223,9 @@ def hamming(a: str, b: str) -> Maybe[int] =
 def _norm(distance: int, longest: int) -> Fraction = 1 - _ratio(distance, longest, 0)
 
 
-def _ratio(n: int, d: int, default: int = 1) -> Fraction = Fraction(n, d) if d else Fraction(default)
+def _ratio(n: int, d: int, default: int = 1) -> Fraction = (
+    Fraction(n, d) if d else Fraction(default)
+)
 
 
 # Similarities of the multisets of the characters in both, or of their q-grams: every q characters in a row, once there are
@@ -224,7 +233,9 @@ def _ratio(n: int, d: int, default: int = 1) -> Fraction = Fraction(n, d) if d e
 
 
 def _grams(q: int, a: str) -> multiset[T.Any] =
-    multiset(windowsof(max(1, q), [None] * (q - 1) :: a :: [None] * (q - 1)) if a else ())
+    multiset(
+        windowsof(max(1, q), [None] * (q - 1) :: a :: [None] * (q - 1)) if a else ()
+    )
 
 
 def _overlap(xs: multiset[T.Any], ys: multiset[T.Any]) -> Fraction =
@@ -303,7 +314,11 @@ def jaro(a: str, b: str) -> Fraction:
         [
             *places,
             next(
-                (j for j in range(max(0, i - reach), min(len(b), i + reach + 1)) if b[j] == x and j not in places),
+                (
+                    j
+                    for j in range(max(0, i - reach), min(len(b), i + reach + 1))
+                    if b[j] == x and j not in places
+                ),
                 None,
             ),
         ]
@@ -311,8 +326,15 @@ def jaro(a: str, b: str) -> Fraction:
     places = reduce(match_one, enumerate(a), [])
     matched = [x for x, j in zip(a, places) if j is not None]
     m = len(matched)
-    out_of_order = sum(x != b[j] for x, j in zip(matched, sorted(j for j in places if j is not None)))
-    return Fraction(0) if m == 0 else (_ratio(m, len(a)) + _ratio(m, len(b)) + _ratio(m - out_of_order // 2, m)) / 3
+    out_of_order = sum(
+        x != b[j] for x, j in zip(matched, sorted(j for j in places if j is not None))
+    )
+    return (
+        Fraction(0)
+        if m == 0
+        else (_ratio(m, len(a)) + _ratio(m, len(b)) + _ratio(m - out_of_order // 2, m))
+        / 3
+    )
 
 
 def jaroWinkler(a: str, b: str) -> Fraction:

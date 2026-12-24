@@ -8,7 +8,9 @@ def \local(other: Response) -> Middleware =
     local :: Response -> Middleware
     -- answers anyone on another computer with this response
     """
-    app => (req, respond) => app(req, respond) if req.remoteHost.host in _HERE else respond(other)
+    app => (req, respond) => app(
+        req, respond
+    ) if req.remoteHost.host in _HERE else respond(other)
 
 
 _HERE = ("127.0.0.1", "::1", "::ffff:127.0.0.1")

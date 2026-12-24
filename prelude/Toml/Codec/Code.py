@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x93990adc
+# __coconut_hash__ = 0x29c4aacb
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Toml/Codec/Code.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -110,207 +110,213 @@ from prelude.Toml.Codec.Error import NotExactDecode  #12 (line in Coconut source
 from prelude.Toml.Codec.Error import ParseError  #12 (line in Coconut source)
 from prelude.Toml.Codec.Error import TomlDecodeError  #12 (line in Coconut source)
 from prelude.Toml.Codec.Error import prettyTomlDecodeErrors  #12 (line in Coconut source)
-from prelude.Toml.Codec.Types import Codec  #15 (line in Coconut source)
-from prelude.Toml.Codec.Types import TomlState  #15 (line in Coconut source)
-from prelude.Toml.Codec.Types import _read  #15 (line in Coconut source)
-from prelude.Toml.Parser import parse  #16 (line in Coconut source)
-from prelude.Toml.Type.Printer import pretty  #17 (line in Coconut source)
-from prelude.Toml.Type.TOML import TOML  #18 (line in Coconut source)
-from prelude.Toml.Type.TOML import nested  #18 (line in Coconut source)
-from prelude.Toml.Type.TOML import tomlDiff  #18 (line in Coconut source)
-from prelude.Validation import Failure  #19 (line in Coconut source)
-from prelude.Validation import Validation  #19 (line in Coconut source)
-from prelude.Validation import validationToEither  #19 (line in Coconut source)
+from prelude.Toml.Codec.Types import Codec  #19 (line in Coconut source)
+from prelude.Toml.Codec.Types import TomlState  #19 (line in Coconut source)
+from prelude.Toml.Codec.Types import _read  #19 (line in Coconut source)
+from prelude.Toml.Parser import parse  #20 (line in Coconut source)
+from prelude.Toml.Type.Printer import pretty  #21 (line in Coconut source)
+from prelude.Toml.Type.TOML import TOML  #22 (line in Coconut source)
+from prelude.Toml.Type.TOML import nested  #22 (line in Coconut source)
+from prelude.Toml.Type.TOML import tomlDiff  #22 (line in Coconut source)
+from prelude.Validation import Failure  #23 (line in Coconut source)
+from prelude.Validation import Validation  #23 (line in Coconut source)
+from prelude.Validation import validationToEither  #23 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #22 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #26 (line in Coconut source)
 
-@_coconut_tco  #22 (line in Coconut source)
-def runTomlCodec(codec: Codec[T.Any, _coconut_typevar_A_0], toml: TOML) -> Validation[T.List[TomlDecodeError], _coconut_typevar_A_0]:  #22 (line in Coconut source)
+@_coconut_tco  #26 (line in Coconut source)
+def runTomlCodec(  #26 (line in Coconut source)
+    codec: Codec[T.Any, _coconut_typevar_A_0],  #27 (line in Coconut source)
+    toml: TOML  #28 (line in Coconut source)
+    ) -> Validation[T.List[TomlDecodeError], _coconut_typevar_A_0]:  #29 (line in Coconut source)
     """
     runTomlCodec :: TomlCodec a -> TOML -> Validation [TomlDecodeError] a
-    """  #25 (line in Coconut source)
-    return _coconut_tail_call_of(_read)(codec, nested(toml))  #26 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    return _coconut_tail_call_of(_read)(codec, nested(toml))  #33 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTomlCodec)  #22 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTomlCodec)  #26 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #29 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #36 (line in Coconut source)
 
-def execTomlCodec(codec: Codec[_coconut_typevar_A_1, T.Any], x: _coconut_typevar_A_1) -> TOML:  #29 (line in Coconut source)
+def execTomlCodec(codec: Codec[_coconut_typevar_A_1, T.Any], x: _coconut_typevar_A_1) -> TOML:  #36 (line in Coconut source)
     """
     execTomlCodec :: TomlCodec a -> a -> TOML
-    """  #32 (line in Coconut source)
-    return asTypeOf(codec.codecWrite(x), TomlState.__pure__(())).unTomlState(TOML())[1]  #33 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(execTomlCodec)  #29 (line in Coconut source)
-
-
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #36 (line in Coconut source)
-
-@_coconut_tco  #36 (line in Coconut source)
-def decodeValidation(codec: Codec[T.Any, _coconut_typevar_A_2], text: str) -> Validation[T.List[TomlDecodeError], _coconut_typevar_A_2]:  #36 (line in Coconut source)
-    """
-    decodeValidation :: TomlCodec a -> Text -> Validation [TomlDecodeError] a
     """  #39 (line in Coconut source)
-    return _coconut_tail_call_of(either)(lambda e: Failure([ParseError(e),]), _coconut_partial(runTomlCodec, codec), parse(text))  #40 (line in Coconut source)
+    return asTypeOf(codec.codecWrite(x), TomlState.__pure__(())).unTomlState(TOML())[1]  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeValidation)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(execTomlCodec)  #36 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #43 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #43 (line in Coconut source)
 
 @_coconut_tco  #43 (line in Coconut source)
-def decode(codec: Codec[T.Any, _coconut_typevar_A_3], text: str) -> Either[T.List[TomlDecodeError], _coconut_typevar_A_3]:  #43 (line in Coconut source)
+def decodeValidation(  #43 (line in Coconut source)
+    codec: Codec[T.Any, _coconut_typevar_A_2],  #44 (line in Coconut source)
+    text: str  #45 (line in Coconut source)
+    ) -> Validation[T.List[TomlDecodeError], _coconut_typevar_A_2]:  #46 (line in Coconut source)
+    """
+    decodeValidation :: TomlCodec a -> Text -> Validation [TomlDecodeError] a
+    """  #49 (line in Coconut source)
+    return _coconut_tail_call_of(either)(lambda e: Failure([ParseError(e),]), _coconut_partial(runTomlCodec, codec), parse(text))  #50 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeValidation)  #43 (line in Coconut source)
+
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #53 (line in Coconut source)
+
+@_coconut_tco  #53 (line in Coconut source)
+def decode(codec: Codec[T.Any, _coconut_typevar_A_3], text: str) -> Either[T.List[TomlDecodeError], _coconut_typevar_A_3]:  #53 (line in Coconut source)
     """
     decode :: TomlCodec a -> Text -> Either [TomlDecodeError] a
     -- with everything that's wrong, not only the first thing
-    """  #47 (line in Coconut source)
-    return _coconut_tail_call_of(validationToEither)(decodeValidation(codec, text))  #48 (line in Coconut source)
+    """  #57 (line in Coconut source)
+    return _coconut_tail_call_of(validationToEither)(decodeValidation(codec, text))  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #53 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #51 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #61 (line in Coconut source)
 
-@_coconut_tco  #51 (line in Coconut source)
-def decodeExact(codec: Codec[_coconut_typevar_A_4, _coconut_typevar_A_4], text: str) -> Either[T.List[TomlDecodeError], _coconut_typevar_A_4]:  #51 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def decodeExact(codec: Codec[_coconut_typevar_A_4, _coconut_typevar_A_4], text: str) -> Either[T.List[TomlDecodeError], _coconut_typevar_A_4]:  #61 (line in Coconut source)
     """
     decodeExact :: TomlCodec a -> Text -> Either [TomlDecodeError] a
     -- decode, but anything in the document that the codec doesn't use is an error
-    """  #55 (line in Coconut source)
-    _coconut_case_match_to_0 = parse(text)  #56 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #57 (line in Coconut source)
-    if TYPE_CHECKING:  #57 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #57 (line in Coconut source)
-        _coconut_match_set_name_e = _coconut_sentinel  #57 (line in Coconut source)
-        e = _coconut_sentinel  #57 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Left):  #57 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #57 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #57 (line in Coconut source)
-            _coconut_match_set_name_e = _coconut_match_temp_0[0]  #57 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #57 (line in Coconut source)
-    if _coconut_case_match_check_0:  #57 (line in Coconut source)
-        e = _coconut_match_set_name_e  #57 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #57 (line in Coconut source)
-        return _coconut_tail_call_of(Left)([ParseError(e),])  #57 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #58 (line in Coconut source)
-        if TYPE_CHECKING:  #58 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #58 (line in Coconut source)
-            _coconut_match_set_name_toml = _coconut_sentinel  #58 (line in Coconut source)
-            toml = _coconut_sentinel  #58 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Right):  #58 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #58 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #58 (line in Coconut source)
-                _coconut_match_set_name_toml = _coconut_match_temp_1[0]  #58 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #58 (line in Coconut source)
-        if _coconut_case_match_check_0:  #58 (line in Coconut source)
-            toml = _coconut_match_set_name_toml  #58 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #58 (line in Coconut source)
-            return _coconut_tail_call_of((bind))(decode(codec, text), (lambda x: _exactly(x, tomlDiff(nested(toml), nested(execTomlCodec(codec, x))))))  #58 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    _coconut_case_match_to_0 = parse(text)  #66 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #67 (line in Coconut source)
+    if TYPE_CHECKING:  #67 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #67 (line in Coconut source)
+        _coconut_match_set_name_e = _coconut_sentinel  #67 (line in Coconut source)
+        e = _coconut_sentinel  #67 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Left):  #67 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #67 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #67 (line in Coconut source)
+            _coconut_match_set_name_e = _coconut_match_temp_0[0]  #67 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #67 (line in Coconut source)
+    if _coconut_case_match_check_0:  #67 (line in Coconut source)
+        e = _coconut_match_set_name_e  #67 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #67 (line in Coconut source)
+        return _coconut_tail_call_of(Left)([ParseError(e),])  #67 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #68 (line in Coconut source)
+        if TYPE_CHECKING:  #68 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #68 (line in Coconut source)
+            _coconut_match_set_name_toml = _coconut_sentinel  #68 (line in Coconut source)
+            toml = _coconut_sentinel  #68 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Right):  #68 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #68 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #68 (line in Coconut source)
+                _coconut_match_set_name_toml = _coconut_match_temp_1[0]  #68 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #68 (line in Coconut source)
+        if _coconut_case_match_check_0:  #68 (line in Coconut source)
+            toml = _coconut_match_set_name_toml  #68 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #68 (line in Coconut source)
+            return _coconut_tail_call_of((bind))(decode(codec, text), (lambda x: _exactly(x, tomlDiff(nested(toml), nested(execTomlCodec(codec, x))))))  #68 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #56 (line in Coconut source)
-        if TYPE_CHECKING:  #56 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #56 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #56 (line in Coconut source)
-                _coconut.match_already_handled()  #56 (line in Coconut source)
-            else:  #56 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #56 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #56 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #66 (line in Coconut source)
+        if TYPE_CHECKING:  #66 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #66 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #66 (line in Coconut source)
+                _coconut.match_already_handled()  #66 (line in Coconut source)
+            else:  #66 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #66 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #66 (line in Coconut source)
 
-    raise _coconut_MatchError('match parse(text):', _coconut_case_match_to_0)  #56 (line in Coconut source)
+    raise _coconut_MatchError('match parse(text):', _coconut_case_match_to_0)  #66 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeExact)  #51 (line in Coconut source)
-
-
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #61 (line in Coconut source)
-
-@_coconut_tco  #61 (line in Coconut source)
-def _exactly(x: _coconut_typevar_A_5, unused: TOML) -> Either[T.List[TomlDecodeError], _coconut_typevar_A_5]:  #61 (line in Coconut source)
-    if unused == TOML():  #62 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(x)  #62 (line in Coconut source)
-    return _coconut_tail_call_of(Left)([NotExactDecode(unused),])  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeExact)  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_exactly)  #61 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #71 (line in Coconut source)
+
+@_coconut_tco  #71 (line in Coconut source)
+def _exactly(x: _coconut_typevar_A_5, unused: TOML) -> Either[T.List[TomlDecodeError], _coconut_typevar_A_5]:  #71 (line in Coconut source)
+    if unused == TOML():  #72 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(x)  #72 (line in Coconut source)
+    return _coconut_tail_call_of(Left)([NotExactDecode(unused),])  #72 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def decodeFileEither(codec: Codec[T.Any, T.Any], path: FilePath) -> T.Any:  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_exactly)  #71 (line in Coconut source)
+
+
+@_coconut_tco  #75 (line in Coconut source)
+def decodeFileEither(codec: Codec[T.Any, T.Any], path: FilePath) -> T.Any:  #75 (line in Coconut source)
     """
     decodeFileEither :: MonadIO m => TomlCodec a -> FilePath -> m (Either [TomlDecodeError] a)
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(liftIO)((fmap)(_coconut_partial(decode, codec), readFileUTF8(path)))  #69 (line in Coconut source)
+    """  #78 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)((fmap)(_coconut_partial(decode, codec), readFileUTF8(path)))  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileEither)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileEither)  #75 (line in Coconut source)
 
 
-@_coconut_tco  #72 (line in Coconut source)
-def decodeFileExact(codec: Codec[T.Any, T.Any], path: FilePath) -> T.Any:  #72 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
+def decodeFileExact(codec: Codec[T.Any, T.Any], path: FilePath) -> T.Any:  #82 (line in Coconut source)
     """
     decodeFileExact :: MonadIO m => TomlCodec a -> FilePath -> m (Either [TomlDecodeError] a)
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(liftIO)((fmap)(_coconut_partial(decodeExact, codec), readFileUTF8(path)))  #76 (line in Coconut source)
+    """  #85 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)((fmap)(_coconut_partial(decodeExact, codec), readFileUTF8(path)))  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileExact)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileExact)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #79 (line in Coconut source)
-def decodeFile(codec: Codec[T.Any, T.Any], path: FilePath) -> T.Any:  #79 (line in Coconut source)
+@_coconut_tco  #89 (line in Coconut source)
+def decodeFile(codec: Codec[T.Any, T.Any], path: FilePath) -> T.Any:  #89 (line in Coconut source)
     """
     decodeFile :: MonadIO m => TomlCodec a -> FilePath -> m a
     -- a LoadTomlException if it isn't one
-    """  #83 (line in Coconut source)
-    return _coconut_tail_call_of(liftIO)((bind)(readFileUTF8(path), (_coconut_base_compose(_coconut_partial(decode, codec), (_coconut_lambda_partial(either,  #84 (line in Coconut source)
-        lambda errors: throwIO(LoadTomlException(path, prettyTomlDecodeErrors(errors))), pure), 0, False)))))  #85 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)((bind)(readFileUTF8(path), (_coconut_base_compose(_coconut_partial(decode, codec), (_coconut_lambda_partial(either,  #94 (line in Coconut source)
+        lambda errors: throwIO(LoadTomlException(path, prettyTomlDecodeErrors(errors))), pure), 0, False)))))  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFile)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFile)  #89 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #89 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #99 (line in Coconut source)
 
-@_coconut_tco  #89 (line in Coconut source)
-def encode(codec: Codec[_coconut_typevar_A_6, T.Any], x: _coconut_typevar_A_6) -> str:  #89 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
+def encode(codec: Codec[_coconut_typevar_A_6, T.Any], x: _coconut_typevar_A_6) -> str:  #99 (line in Coconut source)
     """
     encode :: TomlCodec a -> a -> Text
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(pretty)(execTomlCodec(codec, x))  #93 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return _coconut_tail_call_of(pretty)(execTomlCodec(codec, x))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encode)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encode)  #99 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #96 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #106 (line in Coconut source)
 
-@_coconut_tco  #96 (line in Coconut source)
-def encodeToFile(codec: Codec[_coconut_typevar_A_7, T.Any], path: FilePath, x: _coconut_typevar_A_7) -> T.Any:  #96 (line in Coconut source)
+@_coconut_tco  #106 (line in Coconut source)
+def encodeToFile(codec: Codec[_coconut_typevar_A_7, T.Any], path: FilePath, x: _coconut_typevar_A_7) -> T.Any:  #106 (line in Coconut source)
     """
     encodeToFile :: MonadIO m => TomlCodec a -> FilePath -> a -> m Text
-    """  #99 (line in Coconut source)
-    _coconut_where_text_0 = encode(codec, x)  #101 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    _coconut_where_text_0 = encode(codec, x)  #111 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(liftIO)((fmap)(const(_coconut_where_text_0), writeFileUTF8(path, _coconut_where_text_0)))  #100 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)((fmap)(const(_coconut_where_text_0), writeFileUTF8(path, _coconut_where_text_0)))  #110 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeToFile)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeToFile)  #106 (line in Coconut source)
 
 
-__all__ = [  #104 (line in Coconut source)
-    "runTomlCodec",  #105 (line in Coconut source)
-    "execTomlCodec",  #106 (line in Coconut source)
-    "decodeValidation",  #107 (line in Coconut source)
-    "decode",  #108 (line in Coconut source)
-    "decodeExact",  #109 (line in Coconut source)
-    "decodeFileEither",  #110 (line in Coconut source)
-    "decodeFileExact",  #111 (line in Coconut source)
-    "decodeFile",  #112 (line in Coconut source)
-    "encode",  #113 (line in Coconut source)
-    "encodeToFile"]  #114 (line in Coconut source)
+__all__ = [  #114 (line in Coconut source)
+    "runTomlCodec",  #115 (line in Coconut source)
+    "execTomlCodec",  #116 (line in Coconut source)
+    "decodeValidation",  #117 (line in Coconut source)
+    "decode",  #118 (line in Coconut source)
+    "decodeExact",  #119 (line in Coconut source)
+    "decodeFileEither",  #120 (line in Coconut source)
+    "decodeFileExact",  #121 (line in Coconut source)
+    "decodeFile",  #122 (line in Coconut source)
+    "encode",  #123 (line in Coconut source)
+    "encodeToFile"]  #124 (line in Coconut source)

@@ -6,7 +6,15 @@ that have things in them.
 import typing as T
 import dataclasses as _dataclasses
 
-from prelude.base.classes import Monadic, asActionOf, liftA2, liftIO, mappend, mempty, noInstance
+from prelude.base.classes import (
+    Monadic,
+    asActionOf,
+    liftA2,
+    liftIO,
+    mappend,
+    mempty,
+    noInstance,
+)
 from prelude.base.instances import defines, method
 from prelude.base.io import IO
 from prelude.base.types import Just, Maybe, Unit
@@ -121,7 +129,10 @@ def liftRIO(m: RIO[T.Any, T.Any]) -> T.Any =
     ask.__bind__(env => liftIO(runRIO(env, m)))
 
 
-def mapRIO[Outer, Inner, A](func: Outer -> Inner, m: RIO[Inner, A] | T.Any) -> RIO[Outer, A] =
+def mapRIO[Outer, Inner, A](
+    func: Outer -> Inner,
+    m: RIO[Inner, A] | T.Any,
+) -> RIO[Outer, A] =
     """
     mapRIO :: (outer -> inner) -> RIO inner a -> RIO outer a
     -- m, with the environment that func gets from the one there is
@@ -251,7 +262,10 @@ stateRefL: Lens = has(SomeRef, "HasStateRef", "__stateRefL__")
 writeRefL: Lens = has(SomeRef, "HasWriteRef", "__writeRefL__")
 
 
-def _with_ref(l: Lens, func: SomeRef[T.Any] -> IO[T.Any]) -> RIO = rio(env => func(_view(l, env)))
+def _with_ref(
+    l: Lens,
+    func: SomeRef[T.Any] -> IO[T.Any],
+) -> RIO = rio(env => func(_view(l, env)))
 
 
 __all__ = [

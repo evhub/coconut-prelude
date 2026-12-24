@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3f9fa23d
+# __coconut_hash__ = 0xff2657c3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Web/Scotty/Cookie.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -157,43 +157,46 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(setSimpleCookie)  #47 (line in 
 
 
 getCookies: ActionM[T.Mapping[str, str]] = fmap(  #57 (line in Coconut source)
-    lambda found: maybe(frozendict(), lambda s: frozendict(dict(parseCookiesText(s.encode()))), found), header("Cookie"))  #58 (line in Coconut source)
+    lambda found: maybe(  #58 (line in Coconut source)
+        frozendict(), lambda s: frozendict(dict(parseCookiesText(s.encode()))), found),  #59 (line in Coconut source)
+    header("Cookie"))  #61 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #57 (line in Coconut source)
 
 
-@_coconut_tco  #62 (line in Coconut source)
-def getCookie(name: str) -> ActionM[Maybe[str]]:  #62 (line in Coconut source)
+@_coconut_tco  #65 (line in Coconut source)
+def getCookie(name: str) -> ActionM[Maybe[str]]:  #65 (line in Coconut source)
     """
     getCookie :: Monad m => Text -> ActionT m (Maybe Text)
-    """  #65 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(lambda cookies: lookup(name, list(cookies.items())), getCookies)  #66 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(lambda cookies: lookup(name, list(cookies.items())), getCookies)  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getCookie)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getCookie)  #65 (line in Coconut source)
 
 
-@_coconut_tco  #69 (line in Coconut source)
-def deleteCookie(name: str) -> ActionM[Unit]:  #69 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def deleteCookie(name: str) -> ActionM[Unit]:  #72 (line in Coconut source)
     """
     deleteCookie :: MonadIO m => Text -> ActionT m ()
-    """  #72 (line in Coconut source)
-    return _coconut_tail_call_of(setCookie)(  #73 (line in Coconut source)
-        makeSimpleCookie(name, "")._replace(setCookieExpires=Just(posixSecondsToUTCTime(secondsToNominalDiffTime(0)))))  #74 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return _coconut_tail_call_of(setCookie)(  #76 (line in Coconut source)
+        makeSimpleCookie(name, "")._replace(  #77 (line in Coconut source)
+            setCookieExpires=Just(posixSecondsToUTCTime(secondsToNominalDiffTime(0)))))  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteCookie)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteCookie)  #72 (line in Coconut source)
 
 
-__all__ = [  #78 (line in Coconut source)
-    "setCookie",  #79 (line in Coconut source)
-    "makeSimpleCookie",  #80 (line in Coconut source)
-    "setSimpleCookie",  #81 (line in Coconut source)
-    "getCookies",  #82 (line in Coconut source)
-    "getCookie",  #83 (line in Coconut source)
-    "deleteCookie",  #84 (line in Coconut source)
-    "SetCookie",  #85 (line in Coconut source)
-    "defaultSetCookie",  #86 (line in Coconut source)
-    "SameSiteOption",  #87 (line in Coconut source)
-    "sameSiteLax",  #88 (line in Coconut source)
-    "sameSiteNone",  #89 (line in Coconut source)
-    "sameSiteStrict"]  #90 (line in Coconut source)
+__all__ = [  #83 (line in Coconut source)
+    "setCookie",  #84 (line in Coconut source)
+    "makeSimpleCookie",  #85 (line in Coconut source)
+    "setSimpleCookie",  #86 (line in Coconut source)
+    "getCookies",  #87 (line in Coconut source)
+    "getCookie",  #88 (line in Coconut source)
+    "deleteCookie",  #89 (line in Coconut source)
+    "SetCookie",  #90 (line in Coconut source)
+    "defaultSetCookie",  #91 (line in Coconut source)
+    "SameSiteOption",  #92 (line in Coconut source)
+    "sameSiteLax",  #93 (line in Coconut source)
+    "sameSiteNone",  #94 (line in Coconut source)
+    "sameSiteStrict"]  #95 (line in Coconut source)

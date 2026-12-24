@@ -72,9 +72,14 @@ union Proxy[A, B, R] from Monadic[R]:
             from prelude.base.classes import fail
             _Action(fail(msg))
 
-        def __fmap__[C](self, func: R -> C) -> Proxy[A, B, C] = _Under(self, _Then(func ..> _Return))
+        def __fmap__[C](self, func: R -> C) -> Proxy[A, B, C] = _Under(
+            self, _Then(func ..> _Return)
+        )
 
-        def __bind__[C](self, func: R -> Proxy[T.Any, T.Any, C]) -> Proxy[A, B, C] = _Under(self, _Then(func))
+        def __bind__[C](
+            self,
+            func: R -> Proxy[T.Any, T.Any, C],
+        ) -> Proxy[A, B, C] = _Under(self, _Then(func))
 
         def after[X, S](self, source: Proxy[X, A, S]) -> Proxy[X, B, R | S] =
             """p.after(source) = source >-> p"""
@@ -152,7 +157,9 @@ def _run(p: Proxy[T.Any, T.Any, T.Any], frames: T.Any) -> T.Any:
             return _respond(sent, frames, ())
 
         case _:
-            raise TypeError(f"not a proxy (use lift(m) for an action of the inner monad): {p!r}")
+            raise TypeError(
+                f"not a proxy (use lift(m) for an action of the inner monad): {p!r}"
+            )
 
 
 def _return(x: T.Any, frames: T.Any) -> T.Any:
@@ -194,7 +201,10 @@ def _request(x: T.Any, frames: T.Any, captured: T.Any) -> T.Any:
         case _Upstream(serve):
             return _run(asProxy(serve(x)), (_Downstream(_Resume$(captured)), rest))
         case _Feed(source):
-            return _run(asProxy(source(x)), (_Then(y => _Under(_Resume(captured, y), frame)), rest))
+            return _run(
+                asProxy(source(x)),
+                (_Then(y => _Under(_Resume(captured, y), frame)), rest),
+            )
 
         case class _Step():
             return _return(Awaited(x, _Resume$(captured)), rest)
@@ -214,13 +224,20 @@ def _respond(x: T.Any, frames: T.Any, captured: T.Any) -> T.Any:
         case _Downstream(receive):
             return _run(asProxy(receive(x)), (_Upstream(_Resume$(captured)), rest))
         case _For(body):
-            return _run(asProxy(body(x)), (_Then(y => _Under(_Resume(captured, y), frame)), rest))
+            return _run(
+                asProxy(body(x)), (_Then(y => _Under(_Resume(captured, y), frame)), rest)
+            )
         case _Fold(func, acc):
             return _reinstate((), captured, (_Fold(func, func(acc, x)), rest))
         case _FoldM(funcM, accM):
             return _run(
                 _Action(funcM(accM, x)),
-                (_Then(new_acc => _Under(_Resume(captured, ()), _FoldM(funcM, new_acc))), rest),
+                (
+                    _Then(
+                        new_acc => _Under(_Resume(captured, ()), _FoldM(funcM, new_acc))
+                    ),
+                    rest,
+                ),
             )
 
         case class _Step():
@@ -247,7 +264,11 @@ def step[A, B, R](p: Proxy[A, B, R]) -> Proxy[T.Any, T.Any, Stepped[A, B, R]] =
     _Under(p, _Step())
 
 
-def through(run: T.Any -> T.Any, go_on: T.Any -> T.Any, p: T.Any) -> Proxy[T.Any, T.Any, T.Any] =
+def through(
+    run: T.Any -> T.Any,
+    go_on: T.Any -> T.Any,
+    p: T.Any,
+) -> Proxy[T.Any, T.Any, T.Any] =
     """
     through(run, go_on, p) changes the monad that p runs in: p goes up to its
     next await or yield as one action of its own monad, which run turns into
@@ -264,7 +285,9 @@ case def proceed:
     going on with again(the rest of the proxy).
     """
     type(
-        done: T.Any -> T.Any, again: T.Any -> Proxy[T.Any, T.Any, T.Any], stepped: Stepped[T.Any, T.Any, T.Any]
+        done: T.Any -> T.Any,
+        again: T.Any -> Proxy[T.Any, T.Any, T.Any],
+        stepped: Stepped[T.Any, T.Any, T.Any],
     ) -> Proxy[T.Any, T.Any, T.Any]
     case(done, _, Finished(result)) = _Return(done(result))
     case(_, again, Awaited(x, resume)) = _Request(x) `bind` (y => again(resume(y)))
@@ -347,7 +370,10 @@ cat: Pipe[T.Any, T.Any, T.Never] = forever(await_ `bind` yield_)
 # Connecting proxies:
 
 
-def connect[A, B, C, R, S](source: Proxy[A, B, R], sink: Proxy[B, C, S]) -> Proxy[A, C, R | S] =
+def connect[A, B, C, R, S](
+    source: Proxy[A, B, R],
+    sink: Proxy[B, C, S],
+) -> Proxy[A, C, R | S] =
     """
     (>->) :: Monad m => Proxy a' a () b m r -> Proxy () b c' c m r -> Proxy a' a c' c m r
     connect = (>->)
@@ -357,7 +383,10 @@ def connect[A, B, C, R, S](source: Proxy[A, B, R], sink: Proxy[B, C, S]) -> Prox
     asProxy(sink).after(source)
 
 
-def connectFrom[A, B, C, R, S](sink: Proxy[B, C, R], source: Proxy[A, B, S]) -> Proxy[A, C, R | S] =
+def connectFrom[A, B, C, R, S](
+    sink: Proxy[B, C, R],
+    source: Proxy[A, B, S],
+) -> Proxy[A, C, R | S] =
     """
     (<-<) :: Monad m => Proxy () b c' c m r -> Proxy a' a () b m r -> Proxy a' a c' c m r
     connectFrom = (<-<)
@@ -365,7 +394,10 @@ def connectFrom[A, B, C, R, S](sink: Proxy[B, C, R], source: Proxy[A, B, S]) -> 
     connect(source, sink)
 
 
-def for_[A, B, C, R](p: Proxy[A, B, R], body: B -> Proxy[A, C, T.Any]) -> Proxy[A, C, R] =
+def for_[A, B, C, R](
+    p: Proxy[A, B, R],
+    body: B -> Proxy[A, C, T.Any],
+) -> Proxy[A, C, R] =
     """
     for :: Monad m => Proxy x' x b' b m a' -> (b -> Proxy x' x c' c m b') -> Proxy x' x c' c m a'
     for_ = (//>)
@@ -374,7 +406,10 @@ def for_[A, B, C, R](p: Proxy[A, B, R], body: B -> Proxy[A, C, T.Any]) -> Proxy[
     _Under(p, _For(body))
 
 
-def yielding[A, B, C, D](func: A -> Proxy[D, B, T.Any], body: B -> Proxy[D, C, T.Any]) -> A -> Proxy[D, C, T.Any] =
+def yielding[A, B, C, D](
+    func: A -> Proxy[D, B, T.Any],
+    body: B -> Proxy[D, C, T.Any],
+) -> A -> Proxy[D, C, T.Any] =
     """
     (~>) :: Monad m => (a -> Producer b m r) -> (b -> Producer c m ()) -> a -> Producer c m r
     yielding = (~>)
@@ -392,7 +427,10 @@ def feed[A, B, C, R](source: Proxy[A, C, B], p: Proxy[B, C, R]) -> Proxy[A, C, R
     _Under(p, _Feed(const(source)))
 
 
-def pull(serve: T.Any -> Proxy[T.Any, T.Any, T.Any], client: T.Any) -> Proxy[T.Any, T.Any, T.Any] =
+def pull(
+    serve: T.Any -> Proxy[T.Any, T.Any, T.Any],
+    client: T.Any,
+) -> Proxy[T.Any, T.Any, T.Any] =
     """
     (+>>) :: Monad m => (b' -> Proxy a' a b' b m r) -> Proxy b' b c' c m r -> Proxy a' a c' c m r
     pull = (+>>)
@@ -402,7 +440,10 @@ def pull(serve: T.Any -> Proxy[T.Any, T.Any, T.Any], client: T.Any) -> Proxy[T.A
     _Under(client, _Upstream(serve))
 
 
-def push(server: T.Any, receive: T.Any -> Proxy[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any] =
+def push(
+    server: T.Any,
+    receive: T.Any -> Proxy[T.Any, T.Any, T.Any],
+) -> Proxy[T.Any, T.Any, T.Any] =
     """
     (>>~) :: Monad m => Proxy a' a b' b m r -> (b -> Proxy b' b c' c m r) -> Proxy a' a c' c m r
     push = (>>~)
@@ -412,7 +453,8 @@ def push(server: T.Any, receive: T.Any -> Proxy[T.Any, T.Any, T.Any]) -> Proxy[T
 
 
 def yieldingFrom[A, B, C, D](
-    body: B -> Proxy[D, C, T.Any], func: A -> Proxy[D, B, T.Any]
+    body: B -> Proxy[D, C, T.Any],
+    func: A -> Proxy[D, B, T.Any],
 ) -> A -> Proxy[D, C, T.Any] =
     """
     (<~) :: Monad m => (b -> Producer c m ()) -> (a -> Producer b m r) -> a -> Producer c m r
@@ -477,7 +519,9 @@ data ListT[A](enumerate: Producer[A, T.Any]) from Monadic[A]:
     @staticmethod
     def __fail__(msg: str) -> ListT[T.Any] = ListT.__empty__()
 
-    def __fmap__[B](self, func: A -> B) -> ListT[B] = ListT(for_(self.enumerate, func ..> yield_))
+    def __fmap__[B](self, func: A -> B) -> ListT[B] = ListT(
+        for_(self.enumerate, func ..> yield_)
+    )
 
     def __bind__[B](self, func: A -> ListT[B]) -> ListT[B] =
         ListT(for_(self.enumerate, x => (func(x) `asTypeOf` _emptyListT).enumerate))
@@ -487,7 +531,9 @@ data ListT[A](enumerate: Producer[A, T.Any]) from Monadic[A]:
 
     def __mappend__[B](self, other: ListT[B]) -> ListT[A | B] = self.__alt__(other)
 
-    def __hoist__(self, nat: T.Any -> T.Any) -> ListT[A] = ListT(hoist(nat, self.enumerate))
+    def __hoist__(self, nat: T.Any -> T.Any) -> ListT[A] = ListT(
+        hoist(nat, self.enumerate)
+    )
 
     def __repr__(self) -> str = "<ListT>"
 

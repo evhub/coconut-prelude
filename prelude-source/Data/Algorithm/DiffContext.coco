@@ -16,7 +16,9 @@ data Numbered[A](number: int, value: A):
     data Numbered a = Numbered Int a
     -- an element and where it was, counting from 1; it's compared by value
     """
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` Numbered and self.value == other.value
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` Numbered and self.value == other.value
+    )
 
     def __hash__(self) -> int = hash(self.value)
 
@@ -49,7 +51,12 @@ case def _pieces:
     or after it.
     """
     type(context: Maybe[int], first: bool, last: bool, run: T.Any) -> T.List[T.Any]
-    case(Just(n), first, last, Both(xs, ys) if len(xs) > (n if first or last else 2 * n)) =
+    case(
+        Just(n),
+        first,
+        last,
+        Both(xs, ys) if len(xs) > (n if first or last else 2 * n)
+    ) =
         ([] if first else [Both(xs[:n], ys[:n])]) + ([] if first or last else [None]) + (
             [] if last else [Both(xs[len(xs) - n :], ys[len(ys) - n :])]
         )
@@ -65,7 +72,11 @@ def _hunks(pieces: T.List[T.Any]) -> T.List[T.Any] =
         breaks = [i for i, piece in enumerate(pieces) if piece is None]
 
 
-def getContextDiffNumbered[A](context: Maybe[int], xs: Numbered[A][], ys: Numbered[A][]) -> ContextDiff[Numbered[A]]:
+def getContextDiffNumbered[A](
+    context: Maybe[int],
+    xs: Numbered[A][],
+    ys: Numbered[A][],
+) -> ContextDiff[Numbered[A]]:
     """
     getContextDiffNumbered :: Eq a => Maybe Int -> [Numbered a] -> [Numbered a] -> ContextDiff (Numbered a)
     """
@@ -73,11 +84,17 @@ def getContextDiffNumbered[A](context: Maybe[int], xs: Numbered[A][], ys: Number
     if all(map(_is_both, runs)):
         return []
     return _hunks([
-        piece for i, run in enumerate(runs) for piece in _pieces(context, i == 0, i == len(runs) - 1, run)
+        piece
+        for i, run in enumerate(runs)
+        for piece in _pieces(context, i == 0, i == len(runs) - 1, run)
     ])
 
 
-def getContextDiff[A](context: Maybe[int], xs: A$[], ys: A$[]) -> ContextDiff[Numbered[A]] =
+def getContextDiff[A](
+    context: Maybe[int],
+    xs: A$[],
+    ys: A$[],
+) -> ContextDiff[Numbered[A]] =
     """
     getContextDiff :: Eq a => Maybe Int -> [a] -> [a] -> ContextDiff (Numbered a)
     -- context is how many elements to show around each difference (or
@@ -113,11 +130,20 @@ case def _shown_span:
 
 def _hunk_lines(pretty: T.Any -> str, hunk: T.Any) -> T.List[str] =
     [f"@@ -{_shown_span(olds)} +{_shown_span(news)} @@"] + [line for run in hunk for line in _shown_run(pretty, run)] where:
-        olds = [x.number for run in hunk if not run `isinstance` Second for x in run.first]
-        news = [y.number for run in hunk if not run `isinstance` First for y in run.second]
+        olds = [
+            x.number for run in hunk if not run `isinstance` Second for x in run.first
+        ]
+        news = [
+            y.number for run in hunk if not run `isinstance` First for y in run.second
+        ]
 
 
-def prettyContextDiff[A](old: str, new: str, diff: ContextDiff[Numbered[A]], pretty: A -> str = str) -> str =
+def prettyContextDiff[A](
+    old: str,
+    new: str,
+    diff: ContextDiff[Numbered[A]],
+    pretty: A -> str = str,
+) -> str =
     """
     prettyContextDiff :: Doc -> Doc -> (Numbered c -> Doc) -> ContextDiff (Numbered c) -> Doc
     -- as strs, in the format of diff -u; old and new are the names of the
@@ -125,7 +151,9 @@ def prettyContextDiff[A](old: str, new: str, diff: ContextDiff[Numbered[A]], pre
     """
     "".join(
         line + "\n"
-        for line in [f"--- {old}", f"+++ {new}"] + [line for hunk in diff for line in _hunk_lines(pretty, hunk)]
+        for line in [f"--- {old}", f"+++ {new}"] + [
+            line for hunk in diff for line in _hunk_lines(pretty, hunk)
+        ]
     ) if diff else ""
 
 

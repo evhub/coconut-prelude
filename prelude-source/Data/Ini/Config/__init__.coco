@@ -17,7 +17,14 @@ import typing as T
 
 from prelude.base.classes import Monadic
 from prelude.base.types import Either, Just, Left, Maybe, Right, maybe, nothing
-from prelude.Data.Ini.Config.Raw import IniSection, IniValue, RawIni, lookupSection, lookupValue, parseRawIni
+from prelude.Data.Ini.Config.Raw import (
+    IniSection,
+    IniValue,
+    RawIni,
+    lookupSection,
+    lookupValue,
+    parseRawIni,
+)
 from prelude.Text.Read import readMaybe
 from prelude.util import unalias
 
@@ -28,7 +35,9 @@ data IniParser[A](run: RawIni -> Either[str, A]) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> IniParser[B] = IniParser(const(Right(x)))
 
-    def __fmap__[B](self, func: A -> B) -> IniParser[B] = IniParser(raw => self.run(raw).__fmap__(func))
+    def __fmap__[B](self, func: A -> B) -> IniParser[B] = IniParser(
+        raw => self.run(raw).__fmap__(func)
+    )
 
     def __bind__[B](self, func: A -> IniParser[B]) -> IniParser[B] =
         IniParser(raw => self.run(raw).__bind__(x => func(x).run(raw)))
@@ -52,7 +61,9 @@ data SectionParser[A](run: IniSection -> Either[str, A]) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> SectionParser[B] = SectionParser(const(Right(x)))
 
-    def __fmap__[B](self, func: A -> B) -> SectionParser[B] = SectionParser(part => self.run(part).__fmap__(func))
+    def __fmap__[B](self, func: A -> B) -> SectionParser[B] = SectionParser(
+        part => self.run(part).__fmap__(func)
+    )
 
     def __bind__[B](self, func: A -> SectionParser[B]) -> SectionParser[B] =
         SectionParser(part => self.run(part).__bind__(x => func(x).run(part)))
@@ -64,12 +75,18 @@ data SectionParser[A](run: IniSection -> Either[str, A]) from Monadic[A]:
         SectionParser(part => _first(self.run(part), other.run, part))
 
     @staticmethod
-    def __fail__(message: str) -> SectionParser[T.Any] = SectionParser(const(Left(message)))
+    def __fail__(message: str) -> SectionParser[T.Any] = SectionParser(
+        const(Left(message))
+    )
 
     def __repr__(self) -> str = "<SectionParser>"
 
 
-def _first(found: Either[str, T.Any], other: T.Any -> Either[str, T.Any], source: T.Any) -> Either[str, T.Any] =
+def _first(
+    found: Either[str, T.Any],
+    other: T.Any -> Either[str, T.Any],
+    source: T.Any,
+) -> Either[str, T.Any] =
     """The other, if the first failed; and both messages, if they both did."""
     match found:
         case Left(message) = match other(source):
@@ -83,7 +100,9 @@ def parseIniFile[A](text: str, parser: IniParser[A]) -> Either[str, A] =
     parseRawIni(text).__bind__(parser.run)
 
 
-def _quoted(text: str) -> str = '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+def _quoted(text: str) -> str = (
+    '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+)
 
 
 # Sections:
@@ -92,7 +111,8 @@ def _quoted(text: str) -> str = '"' + text.replace("\\", "\\\\").replace('"', '\
 def section[A](name: str, parser: SectionParser[A]) -> IniParser[A] =
     """section :: Text -> SectionParser a -> IniParser a -- the first with this name; there has to be one"""
     sectionMb(name, parser).__bind__(maybe$(
-        IniParser.__fail__(f"No top-level section named {_quoted(name)}"), IniParser.__pure__
+        IniParser.__fail__(f"No top-level section named {_quoted(name)}"),
+        IniParser.__pure__,
     ))
 
 
@@ -101,21 +121,33 @@ def sections[A](name: str, parser: SectionParser[A]) -> IniParser[T.List[A]] =
     IniParser(raw => _all([parser.run(part) for part in lookupSection(name, raw)]))
 
 
-def sectionOf[A, B](choose: str -> Maybe[B], parser: B -> SectionParser[A]) -> IniParser[A] =
+def sectionOf[A, B](
+    choose: str -> Maybe[B],
+    parser: B -> SectionParser[A],
+) -> IniParser[A] =
     """
     sectionOf :: (Text -> Maybe b) -> (b -> SectionParser a) -> IniParser a
     -- the first whose name this gives something for
     """
-    IniParser(raw => next(_matching(choose, parser, raw), Left("No matching top-level section")))
+    IniParser(
+        raw => next(
+            _matching(choose, parser, raw), Left("No matching top-level section")
+        )
+    )
 
 
-def sectionsOf[A, B](choose: str -> Maybe[B], parser: B -> SectionParser[A]) -> IniParser[T.List[A]] =
+def sectionsOf[A, B](
+    choose: str -> Maybe[B],
+    parser: B -> SectionParser[A],
+) -> IniParser[T.List[A]] =
     """sectionsOf :: (Text -> Maybe b) -> (b -> SectionParser a) -> IniParser (Seq a) -- all of them"""
     IniParser(raw => _all(list(_matching(choose, parser, raw))))
 
 
 def _matching(
-    choose: str -> Maybe[T.Any], parser: T.Any -> SectionParser[T.Any], raw: RawIni
+    choose: str -> Maybe[T.Any],
+    parser: T.Any -> SectionParser[T.Any],
+    raw: RawIni,
 ) -> T.Iterator[Either[str, T.Any]] = (
     parser(found.x).run(part)
     for name, part in raw.fromRawIni
@@ -125,7 +157,10 @@ def _matching(
 
 
 def _all(results: T.List[Either[str, T.Any]]) -> Either[str, T.List[T.Any]] =
-    next((result for result in results if result `isinstance` Left), Right([result.x for result in results]))
+    next(
+        (result for result in results if result `isinstance` Left),
+        Right([result.x for result in results]),
+    )
 
 
 def sectionMb[A](name: str, parser: SectionParser[A]) -> IniParser[Maybe[A]] =
@@ -164,11 +199,16 @@ def fieldMb(name: str) -> SectionParser[Maybe[str]] =
 def fieldMbOf[A](name: str, parse: str -> Either[str, A]) -> SectionParser[Maybe[A]] =
     """fieldMbOf :: Text -> (Text -> Either String a) -> SectionParser (Maybe a)"""
     SectionParser(part => next((
-        _located(part, value, parse(value.vValue.strip())) for value in lookupValue(name, part)
+        _located(part, value, parse(value.vValue.strip()))
+        for value in lookupValue(name, part)
     ), Right(nothing)))
 
 
-def _located(part: IniSection, value: IniValue, result: Either[str, T.Any]) -> Either[str, Maybe[T.Any]] =
+def _located(
+    part: IniSection,
+    value: IniValue,
+    result: Either[str, T.Any],
+) -> Either[str, Maybe[T.Any]] =
     match result:
         case Left(message) = Left(f"Line {value.vLineNo}, in section {_quoted(part.isName)}: {message}")
         case Right(x) = Right(Just(x))
@@ -179,7 +219,11 @@ def fieldDef(name: str, default: str) -> SectionParser[str] =
     fieldDefOf(name, Right, default)
 
 
-def fieldDefOf[A](name: str, parse: str -> Either[str, A], default: A) -> SectionParser[A] =
+def fieldDefOf[A](
+    name: str,
+    parse: str -> Either[str, A],
+    default: A,
+) -> SectionParser[A] =
     """fieldDefOf :: Text -> (Text -> Either String a) -> a -> SectionParser a"""
     fieldMbOf(name, parse).__fmap__(maybe$(default, ident))
 
@@ -200,7 +244,9 @@ def fieldFlagDef(name: str, default: bool) -> SectionParser[bool] =
 def readable(typ: T.Any) -> str -> Either[str, T.Any] =
     """readable :: (Read a, Typeable a) => Text -> Either String a -- readable(typ)(text), as read reads it"""
     text => maybe(
-        Left(f"Unable to parse {_quoted(text)} as a value of type {getattr(unalias(typ), '__name__', typ)}"),
+        Left(
+            f"Unable to parse {_quoted(text)} as a value of type {getattr(unalias(typ), '__name__', typ)}"
+        ),
         Right,
         readMaybe(text, typ),
     )
@@ -223,7 +269,11 @@ def flag(text: str) -> Either[str, bool] =
         case _ = Left(f"Unable to parse {_quoted(text)} as a boolean")
 
 
-def listWithSeparator[A](separator: str, parse: str -> Either[str, A], text: str) -> Either[str, T.List[A]] =
+def listWithSeparator[A](
+    separator: str,
+    parse: str -> Either[str, A],
+    text: str,
+) -> Either[str, T.List[A]] =
     """listWithSeparator :: IsList l => Text -> (Text -> Either String (Item l)) -> Text -> Either String l"""
     _all([parse(item.strip()) for item in text.split(separator)])
 

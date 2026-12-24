@@ -63,14 +63,18 @@ class FixedInt(_IntBase):
 
     def __new__(cls, x: T.SupportsInt = 0) -> T.Self:
         n = int(x) % (1 << cls._bits)
-        wrapped = n - (1 << cls._bits) if cls._signed and n >= 1 << (cls._bits - 1) else n
+        wrapped = (
+            n - (1 << cls._bits) if cls._signed and n >= 1 << (cls._bits - 1) else n
+        )
         return int.__new__(cls, wrapped)
 
     @classmethod
     def __minBound__(cls) -> T.Self = cls(-(1 << (cls._bits - 1)) if cls._signed else 0)
 
     @classmethod
-    def __maxBound__(cls) -> T.Self = cls((1 << (cls._bits - 1)) - 1 if cls._signed else (1 << cls._bits) - 1)
+    def __maxBound__(cls) -> T.Self = cls(
+        (1 << (cls._bits - 1)) - 1 if cls._signed else (1 << cls._bits) - 1
+    )
 
     @classmethod
     def __toEnum__(cls, n: int) -> T.Self:

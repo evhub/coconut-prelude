@@ -6,8 +6,24 @@ Bound.TH (the bound package): the Monad of a language's terms, from their types.
 import typing as T
 
 from prelude.base.classes import asTypeOf, bind, \fmap
-from prelude.base.deriving import _set_attr, constructors_of, deriving, Foldable, Functor, Traversable
-from prelude.base.fields import Constant, Element, Inside, Parts, Perhaps, Result, Shape, shapes_of
+from prelude.base.deriving import (
+    _set_attr,
+    constructors_of,
+    deriving,
+    Foldable,
+    Functor,
+    Traversable,
+)
+from prelude.base.fields import (
+    Constant,
+    Element,
+    Inside,
+    Parts,
+    Perhaps,
+    Result,
+    Shape,
+    shapes_of,
+)
 from prelude.base.instances import defines
 from prelude.Bound.Class import boundBind
 
@@ -26,13 +42,21 @@ def makeBound(tp: T.Any) -> None:
     shapes = {con: shapes_of(con) for con in constructors}
     variables = [con for con in constructors if shapes[con] == (Element(),)]
     if len(variables) != 1:
-        raise TypeError(f"makeBound: {tp.__name__} needs one constructor for its variables, such as data V(name: A)")
+        raise TypeError(
+            f"makeBound: {tp.__name__} needs one constructor for its variables, such as data V(name: A)"
+        )
     variable = variables[0]
 
     def set_methods(con: T.Any) -> None:
         def bound(self: T.Any, func: T.Any -> T.Any) -> T.Any = (
             func(*tuple.__iter__(self)) `asTypeOf` self if con is variable
-            else con(*map((shape, x) => _bind_in(shape, func, x), shapes[con], tuple.__iter__(self)))
+            else con(
+                *map(
+                    (shape, x) => _bind_in(shape, func, x),
+                    shapes[con],
+                    tuple.__iter__(self),
+                )
+            )
         )
 
         _set_attr(con, "__bind__", bound)
@@ -56,7 +80,9 @@ case def _bind_in:
     case(Inside(Element()), func, x if x `defines` "__boundBind__") = boundBind(x, func)
     case(Inside(Element()), func, x) = x `bind` func
     case(Inside(shape), func, xs) = \fmap(_bind_in$(shape, func), xs)
-    case(Parts(shapes), func, xs) = tuple(map((shape, x) => _bind_in(shape, func, x), shapes, xs))
+    case(Parts(shapes), func, xs) = tuple(
+        map((shape, x) => _bind_in(shape, func, x), shapes, xs)
+    )
     case(Perhaps(_), _, None) = None
     case(Perhaps(shape), func, x) = _bind_in(shape, func, x)
     case(Result(_, shape), func, f) = f ..> _bind_in$(shape, func)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x507b1bc0
+# __coconut_hash__ = 0xe51a06e5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Yoneda.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -102,10 +102,11 @@ from prelude.Data.Profunctor.Internal import Rmapped  #12 (line in Coconut sourc
 from prelude.Data.Profunctor.Internal import Within  #12 (line in Coconut source)
 
 
-class Yoneda(_coconut.typing.NamedTuple("Yoneda", [("runYoneda", '_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], _coconut.typing.Callable[[T.Any], T.Any]], T.Any]')]), Within, Rmapped, Wrapper):  #15 (line in Coconut source)
+class Yoneda(_coconut.typing.NamedTuple("Yoneda", [("runYoneda", '_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], _coconut.typing.Callable[[T.Any], T.Any]], T.Any]')]),  #15 (line in Coconut source)
+    Within, Rmapped, Wrapper):  #17 (line in Coconut source)
     """
     newtype Yoneda p a b = Yoneda {runYoneda :: forall x y. (x -> a) -> (b -> y) -> p x y}
-    """  #18 (line in Coconut source)
+    """  #20 (line in Coconut source)
 
     __slots__ = ()  #15 (line in Coconut source)
     _coconut_is_data = True  #15 (line in Coconut source)
@@ -128,178 +129,191 @@ class Yoneda(_coconut.typing.NamedTuple("Yoneda", [("runYoneda", '_coconut.typin
         if _coconut.namedtuple_fields_use_overrides: (runYoneda,) = _coconut.data_field_getters(1)  #15 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
 
-    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Yoneda:  #20 (line in Coconut source)
-        return Yoneda(lambda l, r: self.runYoneda(_coconut_base_compose(l, (f, 0, False)), _coconut_base_compose(g, (r, 0, False))))  #21 (line in Coconut source)
+    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Yoneda:  #22 (line in Coconut source)
+        return Yoneda(lambda l, r: self.runYoneda(_coconut_base_compose(l, (f, 0, False)), _coconut_base_compose(g, (r, 0, False))))  #23 (line in Coconut source)
 
 
-    @_coconut_tco  #23 (line in Coconut source)
-    def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Yoneda:  #23 (line in Coconut source)
-        return _coconut_tail_call_of(Yoneda.__bireturn__)(func(self.__biextract__()))  #23 (line in Coconut source)
+    @_coconut_tco  #25 (line in Coconut source)
+    def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Yoneda:  #25 (line in Coconut source)
+        return _coconut_tail_call_of(Yoneda.__bireturn__)(  #25 (line in Coconut source)
+            func(self.__biextract__()))  #26 (line in Coconut source)
 
 
-    @staticmethod  #25 (line in Coconut source)
-    @_coconut_tco  #26 (line in Coconut source)
-    def __arr__(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Yoneda:  #26 (line in Coconut source)
-        return _coconut_tail_call_of(Yoneda.__bireturn__)(func)  #26 (line in Coconut source)
+    @staticmethod  #29 (line in Coconut source)
+    @_coconut_tco  #30 (line in Coconut source)
+    def __arr__(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Yoneda:  #30 (line in Coconut source)
+        return _coconut_tail_call_of(Yoneda.__bireturn__)(func)  #30 (line in Coconut source)
 
 
-    def __andThen__(self, other: Yoneda) -> Yoneda:  #28 (line in Coconut source)
-        return Yoneda(lambda l, r: (andThen)(self.runYoneda(l, ident), other.runYoneda(ident, r)))  #29 (line in Coconut source)
+    def __andThen__(self, other: Yoneda) -> Yoneda:  #32 (line in Coconut source)
+        return Yoneda(lambda l, r: (andThen)(self.runYoneda(l, ident), other.runYoneda(ident, r)))  #33 (line in Coconut source)
 
 
-    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> Yoneda:  #31 (line in Coconut source)
-        return Yoneda(lambda l, r: nat(self.runYoneda(l, r)))  #31 (line in Coconut source)
+    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> Yoneda:  #35 (line in Coconut source)
+        return Yoneda(  #35 (line in Coconut source)
+            lambda l, r: nat(self.runYoneda(l, r)))  #36 (line in Coconut source)
 
 
-    @_coconut_tco  #33 (line in Coconut source)
-    def __biextract__(self) -> T.Any:  #33 (line in Coconut source)
-        return _coconut_tail_call_of(self.runYoneda)(ident, ident)  #33 (line in Coconut source)
+    @_coconut_tco  #39 (line in Coconut source)
+    def __biextract__(self) -> T.Any:  #39 (line in Coconut source)
+        return _coconut_tail_call_of(self.runYoneda)(ident, ident)  #39 (line in Coconut source)
 
 
-    def __biextend__(self, func: _coconut.typing.Callable[[Yoneda], T.Any]) -> Yoneda:  #35 (line in Coconut source)
-        return Yoneda(lambda l, r: func(dimap(l, r, self)))  #35 (line in Coconut source)
+    def __biextend__(self, func: _coconut.typing.Callable[[Yoneda], T.Any]) -> Yoneda:  #41 (line in Coconut source)
+        return Yoneda(  #41 (line in Coconut source)
+            lambda l, r: func(dimap(l, r, self)))  #42 (line in Coconut source)
 
 
-    @staticmethod  #37 (line in Coconut source)
-    def __bireturn__(p: T.Any) -> Yoneda:  #38 (line in Coconut source)
-        return Yoneda(lambda l, r: dimap(l, r, p))  #38 (line in Coconut source)
+    @staticmethod  #45 (line in Coconut source)
+    def __bireturn__(p: T.Any) -> Yoneda:  #46 (line in Coconut source)
+        return Yoneda(lambda l, r: dimap(l, r, p))  #46 (line in Coconut source)
 
 
-    @_coconut_tco  #40 (line in Coconut source)
-    def __bibind__(self, func: _coconut.typing.Callable[[T.Any], Yoneda]) -> Yoneda:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(func)(self.__biextract__())  #40 (line in Coconut source)
+    @_coconut_tco  #48 (line in Coconut source)
+    def __bibind__(self, func: _coconut.typing.Callable[[T.Any], Yoneda]) -> Yoneda:  #48 (line in Coconut source)
+        return _coconut_tail_call_of(func)(self.__biextract__())  #48 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runYoneda',))  #40 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runYoneda',))  #48 (line in Coconut source)
 
-runYoneda = ((lambda _coconut_obj: _coconut_obj.runYoneda) if TYPE_CHECKING else _coconut.operator.attrgetter("runYoneda"))  #43 (line in Coconut source)
+runYoneda = ((lambda _coconut_obj: _coconut_obj.runYoneda) if TYPE_CHECKING else _coconut.operator.attrgetter("runYoneda"))  #51 (line in Coconut source)
 
 
-@_coconut_tco  #46 (line in Coconut source)
-def extractYoneda(m: Yoneda) -> T.Any:  #46 (line in Coconut source)
+@_coconut_tco  #54 (line in Coconut source)
+def extractYoneda(m: Yoneda) -> T.Any:  #54 (line in Coconut source)
     """
     extractYoneda :: Yoneda p a b -> p a b
-    """  #49 (line in Coconut source)
-    return _coconut_tail_call_of(m.__biextract__)()  #50 (line in Coconut source)
+    """  #57 (line in Coconut source)
+    return _coconut_tail_call_of(m.__biextract__)()  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractYoneda)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractYoneda)  #54 (line in Coconut source)
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def duplicateYoneda(m: Yoneda) -> Yoneda:  #53 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def duplicateYoneda(m: Yoneda) -> Yoneda:  #61 (line in Coconut source)
     """
     duplicateYoneda :: Yoneda p a b -> Yoneda (Yoneda p) a b
-    """  #56 (line in Coconut source)
-    return _coconut_tail_call_of(Yoneda.__bireturn__)(m)  #57 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return _coconut_tail_call_of(Yoneda.__bireturn__)(m)  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(duplicateYoneda)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(duplicateYoneda)  #61 (line in Coconut source)
 
 
-class Coyoneda(_coconut.typing.NamedTuple("Coyoneda", [("before", '_coconut.typing.Callable[[T.Any], T.Any]'), ("after", '_coconut.typing.Callable[[T.Any], T.Any]'), ("inner", 'T.Any')]), Within, Rmapped):  #60 (line in Coconut source)
+class Coyoneda(_coconut.typing.NamedTuple("Coyoneda", [("before", '_coconut.typing.Callable[[T.Any], T.Any]'), ("after", '_coconut.typing.Callable[[T.Any], T.Any]'), ("inner", 'T.Any')]),  #68 (line in Coconut source)
+    Within, Rmapped):  #72 (line in Coconut source)
     """
     data Coyoneda p a b = forall x y. Coyoneda (a -> x) (y -> b) (p x y)
-    """  #63 (line in Coconut source)
+    """  #75 (line in Coconut source)
 
-    __slots__ = ()  #60 (line in Coconut source)
-    _coconut_is_data = True  #60 (line in Coconut source)
-    __match_args__ = ('before', 'after', 'inner')  #60 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #60 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #60 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #60 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #60 (line in Coconut source)
-    def __eq__(self, other):  #60 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #60 (line in Coconut source)
-    def __hash__(self):  #60 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #60 (line in Coconut source)
-    if not TYPE_CHECKING:  #60 (line in Coconut source)
-        before: _coconut.typing.Callable[[T.Any], T.Any]  #60 (line in Coconut source)
-        after: _coconut.typing.Callable[[T.Any], T.Any]  #60 (line in Coconut source)
-        inner: T.Any  #60 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #60 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #60 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #60 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #60 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #60 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (before, after, inner,) = _coconut.data_field_getters(3)  #60 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #60 (line in Coconut source)
+    __slots__ = ()  #68 (line in Coconut source)
+    _coconut_is_data = True  #68 (line in Coconut source)
+    __match_args__ = ('before', 'after', 'inner')  #68 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #68 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #68 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #68 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #68 (line in Coconut source)
+    def __eq__(self, other):  #68 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #68 (line in Coconut source)
+    def __hash__(self):  #68 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #68 (line in Coconut source)
+    if not TYPE_CHECKING:  #68 (line in Coconut source)
+        before: _coconut.typing.Callable[[T.Any], T.Any]  #68 (line in Coconut source)
+        after: _coconut.typing.Callable[[T.Any], T.Any]  #68 (line in Coconut source)
+        inner: T.Any  #68 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #68 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #68 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #68 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #68 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #68 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (before, after, inner,) = _coconut.data_field_getters(3)  #68 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #68 (line in Coconut source)
 
-    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Coyoneda:  #65 (line in Coconut source)
-        return Coyoneda(_coconut_base_compose(f, (self.before, 0, False)), _coconut_base_compose(self.after, (g, 0, False)), self.inner)  #66 (line in Coconut source)
-
-
-    @_coconut_tco  #68 (line in Coconut source)
-    def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Coyoneda:  #68 (line in Coconut source)
-        return _coconut_tail_call_of(returnCoyoneda)(func(self.__biextract__()))  #68 (line in Coconut source)
-
-
-    @staticmethod  #70 (line in Coconut source)
-    @_coconut_tco  #71 (line in Coconut source)
-    def __arr__(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Coyoneda:  #71 (line in Coconut source)
-        return _coconut_tail_call_of(returnCoyoneda)(func)  #71 (line in Coconut source)
-
-
-    def __andThen__(self, other: Coyoneda) -> Coyoneda:  #73 (line in Coconut source)
-        return Coyoneda(self.before, other.after, (andThen)(rmap(_coconut_base_compose(self.after, (other.before, 0, False)), self.inner), other.inner))  #74 (line in Coconut source)
-
-
-    @_coconut_tco  #76 (line in Coconut source)
-    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> Coyoneda:  #76 (line in Coconut source)
-        return _coconut_tail_call_of((self)._replace)(inner=nat(self.inner))  #76 (line in Coconut source)
-
-
-    @_coconut_tco  #78 (line in Coconut source)
-    def __biextract__(self) -> T.Any:  #78 (line in Coconut source)
-        return _coconut_tail_call_of(dimap)(self.before, self.after, self.inner)  #78 (line in Coconut source)
+    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Coyoneda:  #77 (line in Coconut source)
+        return Coyoneda(_coconut_base_compose(f, (self.before, 0, False)), _coconut_base_compose(self.after, (g, 0, False)), self.inner)  #78 (line in Coconut source)
 
 
     @_coconut_tco  #80 (line in Coconut source)
-    def __biextend__(self, func: _coconut.typing.Callable[[Coyoneda], T.Any]) -> Coyoneda:  #80 (line in Coconut source)
-        return _coconut_tail_call_of(returnCoyoneda)(func(self))  #80 (line in Coconut source)
+    def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Coyoneda:  #80 (line in Coconut source)
+        return _coconut_tail_call_of(returnCoyoneda)(  #80 (line in Coconut source)
+            func(self.__biextract__()))  #81 (line in Coconut source)
 
 
-    @staticmethod  #82 (line in Coconut source)
-    @_coconut_tco  #83 (line in Coconut source)
-    def __bireturn__(p: T.Any) -> Coyoneda:  #83 (line in Coconut source)
-        return _coconut_tail_call_of(returnCoyoneda)(p)  #83 (line in Coconut source)
-
-
+    @staticmethod  #84 (line in Coconut source)
     @_coconut_tco  #85 (line in Coconut source)
-    def __bibind__(self, func: _coconut.typing.Callable[[T.Any], Coyoneda]) -> Coyoneda:  #85 (line in Coconut source)
-        return _coconut_tail_call_of(dimap)(self.before, self.after, func(self.inner))  #85 (line in Coconut source)
+    def __arr__(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Coyoneda:  #85 (line in Coconut source)
+        return _coconut_tail_call_of(returnCoyoneda)(func)  #85 (line in Coconut source)
+
+
+    def __andThen__(self, other: Coyoneda) -> Coyoneda:  #87 (line in Coconut source)
+        return Coyoneda(  #88 (line in Coconut source)
+            self.before,  #89 (line in Coconut source)
+            other.after,  #90 (line in Coconut source)
+            (andThen)(rmap(_coconut_base_compose(self.after, (other.before, 0, False)), self.inner), other.inner))  #91 (line in Coconut source)
+
+
+    @_coconut_tco  #94 (line in Coconut source)
+    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> Coyoneda:  #94 (line in Coconut source)
+        return _coconut_tail_call_of((self)._replace)(  #94 (line in Coconut source)
+            inner=nat(self.inner))  #95 (line in Coconut source)
+
+
+    @_coconut_tco  #98 (line in Coconut source)
+    def __biextract__(self) -> T.Any:  #98 (line in Coconut source)
+        return _coconut_tail_call_of(dimap)(self.before, self.after, self.inner)  #98 (line in Coconut source)
+
+
+    @_coconut_tco  #100 (line in Coconut source)
+    def __biextend__(  #100 (line in Coconut source)
+        self,  #101 (line in Coconut source)
+        func: _coconut.typing.Callable[[Coyoneda], T.Any]  #102 (line in Coconut source)
+        ) -> Coyoneda:  #103 (line in Coconut source)
+        return _coconut_tail_call_of(returnCoyoneda)(func(self))  #103 (line in Coconut source)
+
+
+    @staticmethod  #105 (line in Coconut source)
+    @_coconut_tco  #106 (line in Coconut source)
+    def __bireturn__(p: T.Any) -> Coyoneda:  #106 (line in Coconut source)
+        return _coconut_tail_call_of(returnCoyoneda)(p)  #106 (line in Coconut source)
+
+
+    @_coconut_tco  #108 (line in Coconut source)
+    def __bibind__(self, func: _coconut.typing.Callable[[T.Any], Coyoneda]) -> Coyoneda:  #108 (line in Coconut source)
+        return _coconut_tail_call_of(dimap)(  #108 (line in Coconut source)
+            self.before, self.after, func(self.inner))  #109 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('before', 'after', 'inner'))  #85 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('before', 'after', 'inner'))  #108 (line in Coconut source)
 
-def returnCoyoneda(p: T.Any) -> Coyoneda:  #88 (line in Coconut source)
+def returnCoyoneda(p: T.Any) -> Coyoneda:  #113 (line in Coconut source)
     """
     returnCoyoneda :: p a b -> Coyoneda p a b
-    """  #91 (line in Coconut source)
-    return Coyoneda(ident, ident, p)  #92 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    return Coyoneda(ident, ident, p)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(returnCoyoneda)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(returnCoyoneda)  #113 (line in Coconut source)
 
 
-@_coconut_tco  #95 (line in Coconut source)
-def joinCoyoneda(m: Coyoneda) -> Coyoneda:  #95 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def joinCoyoneda(m: Coyoneda) -> Coyoneda:  #120 (line in Coconut source)
     """
     joinCoyoneda :: Coyoneda (Coyoneda p) a b -> Coyoneda p a b
-    """  #98 (line in Coconut source)
-    return _coconut_tail_call_of(m.__biextract__)()  #99 (line in Coconut source)
+    """  #123 (line in Coconut source)
+    return _coconut_tail_call_of(m.__biextract__)()  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(joinCoyoneda)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(joinCoyoneda)  #120 (line in Coconut source)
 
 
-__all__ = [  #102 (line in Coconut source)
-    "Yoneda",  #103 (line in Coconut source)
-    "runYoneda",  #104 (line in Coconut source)
-    "extractYoneda",  #105 (line in Coconut source)
-    "duplicateYoneda",  #106 (line in Coconut source)
-    "Coyoneda",  #107 (line in Coconut source)
-    "returnCoyoneda",  #108 (line in Coconut source)
-    "joinCoyoneda"]  #109 (line in Coconut source)
+__all__ = [  #127 (line in Coconut source)
+    "Yoneda",  #128 (line in Coconut source)
+    "runYoneda",  #129 (line in Coconut source)
+    "extractYoneda",  #130 (line in Coconut source)
+    "duplicateYoneda",  #131 (line in Coconut source)
+    "Coyoneda",  #132 (line in Coconut source)
+    "returnCoyoneda",  #133 (line in Coconut source)
+    "joinCoyoneda"]  #134 (line in Coconut source)

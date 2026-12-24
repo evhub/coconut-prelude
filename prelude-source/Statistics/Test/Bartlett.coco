@@ -30,7 +30,9 @@ def bartlettTest(groups: float[][]) -> Either[str, Test[ChiSquared]]:
     ndf = sum(n for _, n in variances)
     pooled = sum(v * n for v, n in variances) / ndf
     difference = ndf * _math.log(pooled) - sum(n * _math.log(v) for v, n in variances)
-    correction = 1 + (sum(1 / n for _, n in variances) - 1 / ndf) / (3 * (len(groups) - 1))
+    correction = 1 + (sum(1 / n for _, n in variances) - 1 / ndf) / (
+        3 * (len(groups) - 1)
+    )
     t, d = max(0.0, difference / correction), chiSquared(len(groups) - 1)
     return Right(Test(mkPValue(complCumulative(d, t)), t, d))
 

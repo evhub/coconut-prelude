@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc2dd9679
+# __coconut_hash__ = 0x697f86f9
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/CauchyLorentz.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -97,10 +97,11 @@ from prelude.Statistics.Internal import required  #12 (line in Coconut source)
 from prelude.Statistics.Internal import shown  #12 (line in Coconut source)
 
 
-class CauchyDistribution(_coconut.typing.NamedTuple("CauchyDistribution", [("cauchyDistribMedian", 'float'), ("cauchyDistribScale", 'float')]), ContDistr):  #15 (line in Coconut source)
+class CauchyDistribution(_coconut.typing.NamedTuple("CauchyDistribution", [("cauchyDistribMedian", 'float'), ("cauchyDistribScale", 'float')]),  #15 (line in Coconut source)
+    ContDistr):  #18 (line in Coconut source)
     """
     data CauchyDistribution = CD {cauchyDistribMedian :: Double, cauchyDistribScale :: Double}
-    """  #18 (line in Coconut source)
+    """  #21 (line in Coconut source)
     __slots__ = ()  #15 (line in Coconut source)
     _coconut_is_data = True  #15 (line in Coconut source)
     __match_args__ = ('cauchyDistribMedian', 'cauchyDistribScale')  #15 (line in Coconut source)
@@ -123,98 +124,99 @@ class CauchyDistribution(_coconut.typing.NamedTuple("CauchyDistribution", [("cau
         if _coconut.namedtuple_fields_use_overrides: (cauchyDistribMedian, cauchyDistribScale,) = _coconut.data_field_getters(2)  #15 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
 
-    def _standardized(self, x: float) -> float:  #19 (line in Coconut source)
-        return (x - self.cauchyDistribMedian) / self.cauchyDistribScale  #19 (line in Coconut source)
+    def _standardized(self, x: float) -> float:  #22 (line in Coconut source)
+        return ((x - self.cauchyDistribMedian) / self.cauchyDistribScale)  #23 (line in Coconut source)
 
 
-    def __cumulative__(self, x: float) -> float:  #21 (line in Coconut source)
-        _coconut_where_y_0 = self._standardized(x)  #23 (line in Coconut source)
+    def __cumulative__(self, x: float) -> float:  #26 (line in Coconut source)
+        _coconut_where_y_0 = self._standardized(x)  #28 (line in Coconut source)
 
-        return _math.atan(-1 / _coconut_where_y_0) / _math.pi if _coconut_where_y_0 < -1 else 0.5 + _math.atan(_coconut_where_y_0) / _math.pi  #22 (line in Coconut source)
-
-
-    def __complCumulative__(self, x: float) -> float:  #25 (line in Coconut source)
-        _coconut_where_y_1 = self._standardized(x)  #27 (line in Coconut source)
-
-        return _math.atan(1 / _coconut_where_y_1) / _math.pi if _coconut_where_y_1 > 1 else 0.5 - _math.atan(_coconut_where_y_1) / _math.pi  #26 (line in Coconut source)
+        return _math.atan(-1 / _coconut_where_y_0) / _math.pi if _coconut_where_y_0 < -1 else 0.5 + _math.atan(_coconut_where_y_0) / _math.pi  #27 (line in Coconut source)
 
 
-    def __density__(self, x: float) -> float:  #29 (line in Coconut source)
-        _coconut_where_y_2 = self._standardized(x)  #31 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #30 (line in Coconut source)
+        _coconut_where_y_1 = self._standardized(x)  #32 (line in Coconut source)
 
-        return 1 / _math.pi / (self.cauchyDistribScale * (1 + _coconut_where_y_2 * _coconut_where_y_2))  #30 (line in Coconut source)
-
-
-    def __quantile__(self, p: float) -> float:  #33 (line in Coconut source)
-        _coconut_where_m_0, _coconut_where_s_0 = self.cauchyDistribMedian, self.cauchyDistribScale  #41 (line in Coconut source)
-
-        return (  #34 (line in Coconut source)
-            -_math.inf if p == 0  #35 (line in Coconut source)
-            else _math.inf if p == 1  #36 (line in Coconut source)
-            else _coconut_where_m_0 if p == 0.5  #37 (line in Coconut source)
-            else _coconut_where_m_0 - _coconut_where_s_0 / _math.tan(_math.pi * p) if p < 0.5  #38 (line in Coconut source)
-            else _coconut_where_m_0 + _coconut_where_s_0 / _math.tan(_math.pi * (1 - p)))  #39 (line in Coconut source)
+        return _math.atan(1 / _coconut_where_y_1) / _math.pi if _coconut_where_y_1 > 1 else 0.5 - _math.atan(_coconut_where_y_1) / _math.pi  #31 (line in Coconut source)
 
 
-    def __complQuantile__(self, p: float) -> float:  #43 (line in Coconut source)
-        return 2 * self.cauchyDistribMedian - self.__quantile__(p)  #44 (line in Coconut source)
+    def __density__(self, x: float) -> float:  #34 (line in Coconut source)
+        _coconut_where_y_2 = self._standardized(x)  #36 (line in Coconut source)
+
+        return 1 / _math.pi / (self.cauchyDistribScale * (1 + _coconut_where_y_2 * _coconut_where_y_2))  #35 (line in Coconut source)
 
 
-    def __maybeMean__(self) -> Maybe[float]:  #46 (line in Coconut source)
-        return nothing  #46 (line in Coconut source)
+    def __quantile__(self, p: float) -> float:  #38 (line in Coconut source)
+        _coconut_where_m_0, _coconut_where_s_0 = self.cauchyDistribMedian, self.cauchyDistribScale  #46 (line in Coconut source)
+
+        return (  #39 (line in Coconut source)
+            -_math.inf if p == 0  #40 (line in Coconut source)
+            else _math.inf if p == 1  #41 (line in Coconut source)
+            else _coconut_where_m_0 if p == 0.5  #42 (line in Coconut source)
+            else _coconut_where_m_0 - _coconut_where_s_0 / _math.tan(_math.pi * p) if p < 0.5  #43 (line in Coconut source)
+            else _coconut_where_m_0 + _coconut_where_s_0 / _math.tan(_math.pi * (1 - p)))  #44 (line in Coconut source)
 
 
-    def __maybeVariance__(self) -> Maybe[float]:  #48 (line in Coconut source)
-        return nothing  #48 (line in Coconut source)
+    def __complQuantile__(self, p: float) -> float:  #48 (line in Coconut source)
+        return 2 * self.cauchyDistribMedian - self.__quantile__(p)  #49 (line in Coconut source)
 
 
-    @_coconut_tco  #50 (line in Coconut source)
-    def __entropy__(self) -> float:  #50 (line in Coconut source)
-        return _coconut_tail_call_of(_math.log)(4 * _math.pi * self.cauchyDistribScale)  #50 (line in Coconut source)
+    def __maybeMean__(self) -> Maybe[float]:  #51 (line in Coconut source)
+        return nothing  #51 (line in Coconut source)
 
 
-    @_coconut_tco  #52 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #52 (line in Coconut source)
-        return _coconut_tail_call_of(shown("cauchyDistribution", *self))(d)  #52 (line in Coconut source)
+    def __maybeVariance__(self) -> Maybe[float]:  #53 (line in Coconut source)
+        return nothing  #53 (line in Coconut source)
+
+
+    @_coconut_tco  #55 (line in Coconut source)
+    def __entropy__(self) -> float:  #55 (line in Coconut source)
+        return _coconut_tail_call_of(_math.log)(4 * _math.pi * self.cauchyDistribScale)  #55 (line in Coconut source)
+
+
+    @_coconut_tco  #57 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #57 (line in Coconut source)
+        return _coconut_tail_call_of(shown("cauchyDistribution", *self))(d)  #57 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('cauchyDistribMedian', 'cauchyDistribScale'))  #52 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('cauchyDistribMedian', 'cauchyDistribScale'))  #57 (line in Coconut source)
 
-@_coconut_tco  #55 (line in Coconut source)
-def cauchyDistribution(m: float, s: float) -> CauchyDistribution:  #55 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def cauchyDistribution(m: float, s: float) -> CauchyDistribution:  #60 (line in Coconut source)
     """
     cauchyDistribution :: Double -> Double -> CauchyDistribution
     -- its median and scale
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call_of(required)(f"cauchyDistribution: FWHM must be positive. Got {s}", cauchyDistributionE(m, s))  #60 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return _coconut_tail_call_of(required)(  #65 (line in Coconut source)
+        f"cauchyDistribution: FWHM must be positive. Got {s}", cauchyDistributionE(m, s))  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cauchyDistribution)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cauchyDistribution)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
-def cauchyDistributionE(m: float, s: float) -> Maybe[CauchyDistribution]:  #63 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def cauchyDistributionE(m: float, s: float) -> Maybe[CauchyDistribution]:  #70 (line in Coconut source)
     """
     cauchyDistributionE :: Double -> Double -> Maybe CauchyDistribution
-    """  #66 (line in Coconut source)
-    if s > 0:  #67 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(CauchyDistribution(float(m), float(s)))  #67 (line in Coconut source)
-    return nothing  #67 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    if s > 0:  #74 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(CauchyDistribution(float(m), float(s)))  #74 (line in Coconut source)
+    return nothing  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cauchyDistributionE)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cauchyDistributionE)  #70 (line in Coconut source)
 
 
-readable_function(cauchyDistribution, 2)  #70 (line in Coconut source)
+readable_function(cauchyDistribution, 2)  #77 (line in Coconut source)
 
 
 #: standardCauchy :: CauchyDistribution
-standardCauchy = cauchyDistribution(0, 1)  #74 (line in Coconut source)
+standardCauchy = cauchyDistribution(0, 1)  #81 (line in Coconut source)
 
 
-__all__ = [  #77 (line in Coconut source)
-    "CauchyDistribution",  #78 (line in Coconut source)
-    "cauchyDistribution",  #79 (line in Coconut source)
-    "cauchyDistributionE",  #80 (line in Coconut source)
-    "standardCauchy"]  #81 (line in Coconut source)
+__all__ = [  #84 (line in Coconut source)
+    "CauchyDistribution",  #85 (line in Coconut source)
+    "cauchyDistribution",  #86 (line in Coconut source)
+    "cauchyDistributionE",  #87 (line in Coconut source)
+    "standardCauchy"]  #88 (line in Coconut source)

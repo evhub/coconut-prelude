@@ -54,7 +54,9 @@ def mergeAll[A, B](heaps: Heap[A, B]$[]) -> Heap[A, B] =
     """
     reduce((rest, h) => merge(h, rest), pairs[::-1], empty) where:
         hs = tuple(heaps)
-        pairs = [merge(h, i) for h, i in zip(hs[::2], hs[1::2])] + ([hs[-1]] if len(hs) % 2 else [])
+        pairs = [merge(h, i) for h, i in zip(hs[::2], hs[1::2])] + (
+            [hs[-1]] if len(hs) % 2 else []
+        )
 
 
 def isEmpty(heap: Heap[T.Any, T.Any]) -> bool =

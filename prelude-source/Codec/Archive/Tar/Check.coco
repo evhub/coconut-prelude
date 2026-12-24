@@ -35,7 +35,9 @@ from prelude.Codec.Archive.Tar.Types import (
 #: an entry whose whole paths are known, as checks get it
 type CheckedEntry = GenEntry[bytes, str, str]
 
-type _Checked[E, F] = GenEntries[CheckedEntry, Either[Either[E, DecodeLongNamesError], F]]
+type _Checked[E, F] = GenEntries[
+    CheckedEntry, Either[Either[E, DecodeLongNamesError], F]
+]
 
 
 class _SameArgs(Exception):
@@ -52,7 +54,9 @@ def _check_entries[E, F](
     check: CheckedEntry -> Maybe[F],
     entries: GenEntries[Entry, E],
 ) -> _Checked[E, F] =
-    mapEntries(entry => maybe(Right(entry), Left, check(entry)), decodeLongNames(entries))
+    mapEntries(
+        entry => maybe(Right(entry), Left, check(entry)), decodeLongNames(entries)
+    )
 
 
 def raiseProblem[X](check: X -> Maybe[BaseException], entry: X) -> X:
@@ -81,7 +85,9 @@ def _is_windows_absolute(path: str) -> bool:
     return bool(_ntpath.splitdrive(path)[0]) or path.startswith(("\\\\", "//"))
 
 
-_DEVICES = _re.compile(r"(?i)(?:CON|PRN|AUX|NUL|CLOCK\$|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9])(?: *|\..*)")
+_DEVICES = _re.compile(
+    r"(?i)(?:CON|PRN|AUX|NUL|CLOCK\$|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9])(?: *|\..*)"
+)
 
 
 def _is_windows_valid(path: str) -> bool:
@@ -145,7 +151,9 @@ def _check_windows(path: str) -> Maybe[FileNameError]:
         return Just(AbsoluteFileName(path))
     if not _is_windows_valid(path):
         return Just(InvalidFileName(path))
-    return Just(UnsafeLinkTarget(path)) if _goes_outside(_windows_parts(path)) else nothing
+    return (
+        Just(UnsafeLinkTarget(path)) if _goes_outside(_windows_parts(path)) else nothing
+    )
 
 
 def _check_path(path: str) -> Maybe[FileNameError]:
@@ -155,14 +163,18 @@ def _check_path(path: str) -> Maybe[FileNameError]:
         return Just(InvalidFileName(path))
     if _goes_outside(_posix_parts(path)):
         return Just(UnsafeLinkTarget(path))
-    return _check_windows(fromFilePathToWindowsPath(path)) if _os.name == "nt" else nothing
+    return (
+        _check_windows(fromFilePathToWindowsPath(path)) if _os.name == "nt" else nothing
+    )
 
 
 case def _link_of:
     """Where an entry at a path links to, from the top of the archive."""
     type(path: str, content: GenEntryContent[T.Any, str]) -> Maybe[str]
     case(_, HardLink(target)) = Just(target)
-    case(path, SymbolicLink(target)) = Just(_posixpath.join(_posixpath.dirname(path), target))
+    case(path, SymbolicLink(target)) = Just(
+        _posixpath.join(_posixpath.dirname(path), target)
+    )
     case(_, _) = nothing
 
 
@@ -172,7 +184,11 @@ def checkEntrySecurity(entry: CheckedEntry) -> Maybe[FileNameError]:
     -- a problem if the entry, or what it links to, is outside of the archive
     """
     own = _check_path(entry.entryTarPath)
-    return maybe(nothing, _check_path, _link_of(entry.entryTarPath, entry.entryContent)) if own == nothing else own
+    return (
+        maybe(nothing, _check_path, _link_of(entry.entryTarPath, entry.entryContent))
+        if own == nothing
+        else own
+    )
 
 
 def checkSecurity[E](entries: GenEntries[Entry, E]) -> _Checked[E, FileNameError] =
@@ -195,7 +211,10 @@ class TarBombError(_SameArgs):
         f"File in tar archive, {self.args[1]!r}, is not in the expected directory {self.args[0]!r}"
 
 
-def checkEntryTarbomb(expected: str, entry: GenEntry[bytes, str, T.Any]) -> Maybe[TarBombError]:
+def checkEntryTarbomb(
+    expected: str,
+    entry: GenEntry[bytes, str, T.Any],
+) -> Maybe[TarBombError]:
     """
     checkEntryTarbomb :: FilePath -> GenEntry ByteString FilePath linkTarget -> Maybe TarBombError
     """
@@ -204,10 +223,17 @@ def checkEntryTarbomb(expected: str, entry: GenEntry[bytes, str, T.Any]) -> Mayb
             return nothing
         case _:
             top = _posix_parts(entry.entryTarPath)[:1]
-            return nothing if top == [expected] else Just(TarBombError(expected, entry.entryTarPath))
+            return (
+                nothing
+                if top == [expected]
+                else Just(TarBombError(expected, entry.entryTarPath))
+            )
 
 
-def checkTarbomb[E](expected: str, entries: GenEntries[Entry, E]) -> _Checked[E, TarBombError] =
+def checkTarbomb[E](
+    expected: str,
+    entries: GenEntries[Entry, E],
+) -> _Checked[E, TarBombError] =
     """
     checkTarbomb :: FilePath -> Entries e -> GenEntries ByteString FilePath FilePath (Either (Either e DecodeLongNamesError) TarBombError)
     -- checks that everything is in the directory with that name
@@ -253,7 +279,9 @@ class NonPortableFileType(PortabilityError):
 class NonPortableEntryNameChar(PortabilityError):
     """NonPortableEntryNameChar :: FilePath -> PortabilityError"""
 
-    def __str__(self) -> str = f"Non-portable character in archive entry name: {self.args[0]!r}"
+    def __str__(self) -> str = (
+        f"Non-portable character in archive entry name: {self.args[0]!r}"
+    )
 
 
 class NonPortableFileName(PortabilityError):
@@ -286,7 +314,9 @@ def checkEntryPortability(entry: GenEntry[bytes, str, T.Any]) -> Maybe[Portabili
     """
     if entry.entryFormat != UstarFormat():
         return Just(NonPortableFormat(entry.entryFormat))
-    if not entry.entryContent `isinstance` (NormalFile, HardLink, SymbolicLink, Directory):
+    if not entry.entryContent `isinstance` (
+        NormalFile, HardLink, SymbolicLink, Directory
+    ):
         return Just(NonPortableFileType())
     if not entry.entryTarPath.isascii():
         return Just(NonPortableEntryNameChar(entry.entryTarPath))

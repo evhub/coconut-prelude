@@ -41,10 +41,15 @@ class MonadUnliftIO(T.Protocol):
 
 case def _with_run_at:
     type(inner: _Inner, example: T.Any) -> T.Any
-    case(inner, example if example `defines` "__withRunInIO__") = method(example, "__withRunInIO__")(inner)
+    case(
+        inner,
+        example if example `defines` "__withRunInIO__"
+    ) = method(example, "__withRunInIO__")(inner)
     case(inner, _ `isinstance` IO) = asIO(inner(asIO))
     case(inner, example `isinstance` (ReaderT, IdentityT, ResourceT)) =
-        method(example, "__controlT__")(run => withRunInIO(run_io => inner(run ..> run_io)))
+        method(example, "__controlT__")(
+            run => withRunInIO(run_io => inner(run ..> run_io))
+        )
     case(_, example) = noInstance("MonadUnliftIO", example)
 
 
@@ -86,7 +91,11 @@ def toIO(m: T.Any) -> T.Any =
     withRunInIO(run => pure(run(m)))
 
 
-def wrappedWithRunInIO(wrap: T.Any -> T.Any, unwrap: T.Any -> T.Any, inner: _Inner) -> T.Any =
+def wrappedWithRunInIO(
+    wrap: T.Any -> T.Any,
+    unwrap: T.Any -> T.Any,
+    inner: _Inner,
+) -> T.Any =
     """
     wrappedWithRunInIO :: MonadUnliftIO n => (n b -> m b) -> (forall a. m a -> n a) -> ((forall a. m a -> IO a) -> IO b) -> m b
     -- withRunInIO for a monad m that's a wrapper around another n, for

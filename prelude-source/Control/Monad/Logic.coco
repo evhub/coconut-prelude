@@ -198,7 +198,9 @@ def _answer(x: T.Any, rest: Logic, stack: _Stack) -> (T.Any; Logic):
             return _pull(_alt(asLogic(func(x)), _Bind(rest, func)), above)
         case _FairBindK(fair_func):
             # (a <|> m') >>- f = interleave (f a) (m' >>- f)
-            return _pull(_interleave(asLogic(fair_func(x)), _FairBind(rest, fair_func)), above)
+            return _pull(
+                _interleave(asLogic(fair_func(x)), _FairBind(rest, fair_func)), above
+            )
         case _SplitK():
             return _answer(Just((x, rest)), _Empty(), above)
     raise TypeError(f"not a Logic frame: {frame!r}")
@@ -222,7 +224,9 @@ def _split(m: T.Any) -> (T.Any; Logic):
     """_pull, for a Logic with no lifted actions."""
     x, rest = _pull(asLogic(m), ())
     if x `isinstance` _Lifted:
-        raise TypeError("a Logic with lifted actions must be run with observeT, observeManyT, or observeAllT")
+        raise TypeError(
+            "a Logic with lifted actions must be run with observeT, observeManyT, or observeAllT"
+        )
     return (x, rest)
 
 
@@ -380,7 +384,9 @@ def observeT(m: Logic[T.Any]) -> T.Any =
     observeT :: MonadFail m => LogicT m a -> m a
     -- the first result, running only the lifted actions that come before it
     """
-    _pull_t(_pull(asLogic(m), ()), (x, _) => fail("No answer.") if x is _end else pure(x))
+    _pull_t(
+        _pull(asLogic(m), ()), (x, _) => fail("No answer.") if x is _end else pure(x)
+    )
 
 
 case def _observe_t:
@@ -396,7 +402,9 @@ case def _observe_pulled:
         y => _observe_pulled(n, _answer(y, _Empty(), stack), seen)
     )
     case(_, (x, _), seen if x is _end) = pure(seen)
-    case(n, (x, rest), seen) = _observe_t(n - 1 if n is not None else None, rest, (x, seen))
+    case(n, (x, rest), seen) = _observe_t(
+        n - 1 if n is not None else None, rest, (x, seen)
+    )
 
 
 def _from_seen(seen: T.Any) -> T.List[T.Any] = (
@@ -428,7 +436,9 @@ def runLogicT(m: Logic[T.Any], func: (T.Any, T.Any) -> T.Any, end: T.Any) -> T.A
     """
     _pull_t(
         _pull(asLogic(m), ()),
-        (x, rest) => end if x is _end else func(x, pure(()) `bind` (_ => runLogicT(rest, func, end)))
+        (x, rest) => end if x is _end else func(
+            x, pure(()) `bind` (_ => runLogicT(rest, func, end))
+        )
     )
 
 
@@ -450,7 +460,9 @@ def hoistLogicT(nat: T.Any -> T.Any, m: Logic[T.Any]) -> Logic[T.Any] =
 
 case def _hoist:
     type(nat: T.Any -> T.Any, pulled: (T.Any; Logic)) -> Logic[T.Any]
-    case(nat, (_Lifted(action, stack), _)) = _Bind(_Lift(nat(action)), y => _hoist(nat, _answer(y, _Empty(), stack)))
+    case(nat, (_Lifted(action, stack), _)) = _Bind(
+        _Lift(nat(action)), y => _hoist(nat, _answer(y, _Empty(), stack))
+    )
     case(_, (x, _) if x is _end) = _Empty()
     case(nat, (x, rest)) = _Alt(_Pure(x), hoistLogicT(nat, rest))
 

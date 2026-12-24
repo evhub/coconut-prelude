@@ -28,7 +28,9 @@ data Fold1[A, B](start: A -> Fold[A, B]) from LiftedNum:
     -- the fold to go on with after the first element
     """
 
-    def __fmap__(self, func: B -> T.Any) -> Fold1[A, T.Any] = Fold1(self.start ..> fmap$(func))
+    def __fmap__(self, func: B -> T.Any) -> Fold1[A, T.Any] = Fold1(
+        self.start ..> fmap$(func)
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> Fold1[T.Any, T.Any] = Fold1(_ => Fold.__pure__(x))
@@ -37,15 +39,25 @@ data Fold1[A, B](start: A -> Fold[A, B]) from LiftedNum:
         x => self.start(x).__ap__(other.start(x))
     )
 
-    def __mappend__(self, other: Fold1[A, B]) -> Fold1[A, B] = liftA2(mappend, self, other)
+    def __mappend__(self, other: Fold1[A, B]) -> Fold1[A, B] = liftA2(
+        mappend, self, other
+    )
 
     @staticmethod
     def __mempty__() -> Fold1[T.Any, T.Any] = Fold1.__pure__(mempty)
 
-    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Fold1[T.Any, T.Any] = premap(f, \fmap(g, self))
+    def __dimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Fold1[T.Any, T.Any] = premap(f, \fmap(g, self))
 
 
-def Fold1_[A](begin: A -> T.Any, step: (T.Any, A) -> T.Any, done: T.Any -> T.Any) -> Fold1[A, T.Any] =
+def Fold1_[A](
+    begin: A -> T.Any,
+    step: (T.Any, A) -> T.Any,
+    done: T.Any -> T.Any,
+) -> Fold1[A, T.Any] =
     """
     Fold1_ :: (a -> x) -> (x -> a -> x) -> (x -> b) -> Fold1 a b
     -- a fold whose accumulator starts as a function of the first element
@@ -81,13 +93,17 @@ def toFold(f: Fold1[T.Any, T.Any]) -> Fold[T.Any, T.Any] =
     )
 
 
-def _advance[A, B](f: Fold[A, B], x: A) -> Fold[A, B] = Fold(f.step, f.step(f.begin, x), f.done)
+def _advance[A, B](f: Fold[A, B], x: A) -> Fold[A, B] = Fold(
+    f.step, f.step(f.begin, x), f.done
+)
 
 
 def _result[A, B](f: Fold[A, B]) -> B = f.done(f.begin)
 
 
-def _picking(step: (T.Any, T.Any) -> T.Any) -> Fold1[T.Any, T.Any] = Fold1_(ident, step, ident)
+def _picking(
+    step: (T.Any, T.Any) -> T.Any,
+) -> Fold1[T.Any, T.Any] = Fold1_(ident, step, ident)
 
 
 #: sconcat :: Semigroup a => Fold1 a a

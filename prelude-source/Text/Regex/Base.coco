@@ -104,7 +104,13 @@ def matchOnceText(regex: RegexLike, source: T.Any) -> Maybe[(T.Any; T.Any; T.Any
     match next(iter(regex.__spans__(source)), None):
         case None = nothing
         case [(start, end), *_] as spans =
-            Just((before(start, source), _texts(source, _match_array(spans)), after(end, source)))
+            Just(
+                (
+                    before(start, source),
+                    _texts(source, _match_array(spans)),
+                    after(end, source),
+                )
+            )
 
 
 # Extract:
@@ -168,13 +174,19 @@ class MatchResult:
     @property
     def mrSubs(self) -> Array[T.Any] = _array(self._texts())
 
-    def _texts(self) -> T.List[T.Any] = [text for text, _ in elems(self._part(1, _array([])))]
+    def _texts(self) -> T.List[T.Any] = [
+        text for text, _ in elems(self._part(1, _array([])))
+    ]
 
     def __bool__(self) -> bool = self._found != nothing
 
-    def __iter__(self) -> T.Iterator[T.Any] = iter((self.mrBefore, self.mrMatch, self.mrAfter, self.mrSubList))
+    def __iter__(self) -> T.Iterator[T.Any] = iter(
+        (self.mrBefore, self.mrMatch, self.mrAfter, self.mrSubList)
+    )
 
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` MatchResult and tuple(self) == tuple(other)
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` MatchResult and tuple(self) == tuple(other)
+    )
 
     def __hash__(self) -> int = hash((self.mrBefore, self.mrMatch, self.mrAfter))
 
@@ -197,7 +209,11 @@ def matchM(regex: RegexLike, source: T.Any, tp: T.Any = MatchResult) -> T.Any =
     matchM :: (RegexContext regex source target, MonadFail m) => regex -> source -> m target
     -- match, but it fails if there's no match
     """
-    pure(\match(regex, source, tp)) if matchTest(regex, source) else fail("regex failed to match")
+    (
+        pure(\match(regex, source, tp))
+        if matchTest(regex, source)
+        else fail("regex failed to match")
+    )
 
 
 case def _as:
@@ -252,7 +268,10 @@ def _operators(make: T.Any -> RegexLike) -> ((T.Any, T.Any) -> MatchResult; (T.A
     """(=~) and (=~~), given what makes a regular expression from a string."""
     made = memoize(256)(make)
     regex_of = regex => made(regex) if regex `isinstance` (str, bytes) else regex
-    return (source, regex) => MatchResult(regex_of(regex), source), (source, regex) => matchM(regex_of(regex), source)
+    return (
+        (source, regex) => MatchResult(regex_of(regex), source),
+        (source, regex) => matchM(regex_of(regex), source),
+    )
 
 
 __all__ = [

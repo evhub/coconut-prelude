@@ -58,7 +58,10 @@ data Kleisli[A, B](runKleisli: A -> T.Any):
             run: T.Any = self.runKleisli
 
     # (for Data.Profunctor's wander)
-    def __wander__(self, trav: (T.Any -> T.Any) -> T.Any -> T.Any) -> Kleisli[T.Any, T.Any] =
+    def __wander__(
+        self,
+        trav: (T.Any -> T.Any) -> T.Any -> T.Any,
+    ) -> Kleisli[T.Any, T.Any] =
         Kleisli(trav(self.runKleisli))
 
     @staticmethod
@@ -114,7 +117,9 @@ case def split[A, B, C, D]:
     type(f: SupportsAndThen, g: T.Any) -> T.Any
     type(f: T.Any, g: SupportsAndThen) -> T.Any
     type(f: A -> B, g: C -> D) -> (A; C) -> (B; D)
-    case(f, g if _is_arrow(f) or _is_arrow(g)) = first(liftArrow(f, g)) `andThen` second(liftArrow(g, f))
+    case(f, g if _is_arrow(f) or _is_arrow(g)) = first(liftArrow(f, g)) `andThen` second(
+        liftArrow(g, f)
+    )
     case(f, g) = pair => pair |*> lift_apart((,), f, g)
 
 
@@ -170,7 +175,9 @@ case def choose[A, B, C, D]:
     type(f: SupportsAndThen, g: T.Any) -> T.Any
     type(f: T.Any, g: SupportsAndThen) -> T.Any
     type(f: A -> B, g: C -> D) -> Either[A, C] -> Either[B, D]
-    case(f, g if _is_arrow(f) or _is_arrow(g)) = left(liftArrow(f, g)) `andThen` right(liftArrow(g, f))
+    case(f, g if _is_arrow(f) or _is_arrow(g)) = left(liftArrow(f, g)) `andThen` right(
+        liftArrow(g, f)
+    )
     case(f, g) = either$(f ..> Left, g ..> Right)
 
 
@@ -181,7 +188,9 @@ case def fanin[A, B, C]:
     type(f: SupportsAndThen, g: T.Any) -> T.Any
     type(f: T.Any, g: SupportsAndThen) -> T.Any
     type(f: A -> C, g: B -> C) -> Either[A, B] -> C
-    case(f, g if _is_arrow(f) or _is_arrow(g)) = choose(f, g) `andThen` either$(ident, ident)
+    case(f, g if _is_arrow(f) or _is_arrow(g)) = choose(f, g) `andThen` either$(
+        ident, ident
+    )
     case(f, g) = either$(f, g)
 
 
@@ -206,10 +215,16 @@ data ArrowMonad[B](runArrowMonad: T.Any) from Monadic[B]:
     @staticmethod
     def __pure__[C](x: C) -> ArrowMonad[C] = ArrowMonad(const(x))
 
-    def __fmap__[C](self, func: B -> C) -> ArrowMonad[C] = ArrowMonad(self.runArrowMonad `andThen` func)
+    def __fmap__[C](self, func: B -> C) -> ArrowMonad[C] = ArrowMonad(
+        self.runArrowMonad `andThen` func
+    )
 
     def __bind__[C](self, func: B -> ArrowMonad[C]) -> ArrowMonad[C] =
-        ArrowMonad(self.runArrowMonad `andThen` (x => (_unit_arrow(func(x), self), ())) `andThen` app)
+        ArrowMonad(
+            self.runArrowMonad
+            `andThen` (x => (_unit_arrow(func(x), self), ()))
+            `andThen` app
+        )
 
     @staticmethod
     def __empty__() -> ArrowMonad[T.Any] = ArrowMonad(empty)

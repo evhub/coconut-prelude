@@ -87,7 +87,9 @@ def strut(v: Vector) -> QDiagram =
     strut :: v n -> QDiagram b v n m
     -- an empty diagram that's as long as v, and in the middle of the origin
     """
-    QDiagram(leafU(UpAnnots(toDeletable(Envelope(((x, y) => abs(x * v.x + y * v.y) / 2,))))))
+    QDiagram(
+        leafU(UpAnnots(toDeletable(Envelope(((x, y) => abs(x * v.x + y * v.y) / 2,)))))
+    )
 
 
 def extrudeEnvelope(v: Vector, d: QDiagram) -> QDiagram =
@@ -151,7 +153,11 @@ def _balanced(func: (T.Any, T.Any) -> T.Any, xs: T.Any$[]) -> T.Any:
         func(*pair) if len(pair) == 2 else pair[0] for pair in groupsof(2, ys)
     ]
     items = list(xs)
-    return (items |> iterate$(halves) |> dropwhile$(ys => len(ys) > 1) |> next)[0] if items else mempty
+    return (
+        (items |> iterate$(halves) |> dropwhile$(ys => len(ys) > 1) |> next)[0]
+        if items
+        else mempty
+    )
 
 
 def position[A](placed: (Point; A)$[]) -> A =
@@ -211,11 +217,15 @@ case def cat_[A]:
         return position((P(step * i), x) for i, x in enumerate(xs))
     case(v, CatOpts(_, s), xs):
         back = signorm(v) * -s
-        return _balanced((x, y) => mappend(x, moveOriginBy(back, juxtapose(v, x, y))), xs)
+        return _balanced(
+            (x, y) => mappend(x, moveOriginBy(back, juxtapose(v, x, y))), xs
+        )
 
 
 def composeAligned(
-    aligned: QDiagram -> QDiagram, compose: T.List[QDiagram] -> QDiagram, ds: QDiagram$[]
+    aligned: QDiagram -> QDiagram,
+    compose: T.List[QDiagram] -> QDiagram,
+    ds: QDiagram$[],
 ) -> QDiagram:
     """
     composeAligned

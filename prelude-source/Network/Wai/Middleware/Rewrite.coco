@@ -31,28 +31,40 @@ def _with_paths(req: Request, paths: PathsAndQueries) -> Request:
     )
 
 
-def rewriteRequestPure(convert: (PathsAndQueries, RequestHeaders) -> PathsAndQueries, req: Request) -> Request =
+def rewriteRequestPure(
+    convert: (PathsAndQueries, RequestHeaders) -> PathsAndQueries,
+    req: Request,
+) -> Request =
     """
     rewriteRequestPure :: (PathsAndQueries -> RequestHeaders -> PathsAndQueries) -> Request -> Request
     """
     _with_paths(req, convert((req.pathInfo, req.queryString), req.requestHeaders))
 
 
-def rewriteRequest(convert: (PathsAndQueries, RequestHeaders) -> IO[PathsAndQueries], req: Request) -> IO[Request] =
+def rewriteRequest(
+    convert: (PathsAndQueries, RequestHeaders) -> IO[PathsAndQueries],
+    req: Request,
+) -> IO[Request] =
     """
     rewriteRequest :: (PathsAndQueries -> RequestHeaders -> IO PathsAndQueries) -> Request -> IO Request
     """
-    convert((req.pathInfo, req.queryString), req.requestHeaders) `bind` (paths => IO.__pure__(_with_paths(req, paths)))
+    convert((req.pathInfo, req.queryString), req.requestHeaders) `bind` (
+        paths => IO.__pure__(_with_paths(req, paths))
+    )
 
 
-def rewriteWithQueries(convert: (PathsAndQueries, RequestHeaders) -> IO[PathsAndQueries]) -> Middleware =
+def rewriteWithQueries(
+    convert: (PathsAndQueries, RequestHeaders) -> IO[PathsAndQueries],
+) -> Middleware =
     """
     rewriteWithQueries :: (PathsAndQueries -> RequestHeaders -> IO PathsAndQueries) -> Middleware
     """
     app => (req, respond) => rewriteRequest(convert, req) `bind` app$(?, respond)
 
 
-def rewritePureWithQueries(convert: (PathsAndQueries, RequestHeaders) -> PathsAndQueries) -> Middleware =
+def rewritePureWithQueries(
+    convert: (PathsAndQueries, RequestHeaders) -> PathsAndQueries,
+) -> Middleware =
     """
     rewritePureWithQueries :: (PathsAndQueries -> RequestHeaders -> PathsAndQueries) -> Middleware
     """
@@ -64,7 +76,9 @@ def rewriteRoot(path: str) -> Middleware =
     rewriteRoot :: Text -> Middleware
     -- has / be path, such as "index.html"
     """
-    rewritePureWithQueries((paths, _headers) => ([path], paths[1]) if not any(paths[0]) else paths)
+    rewritePureWithQueries(
+        (paths, _headers) => ([path], paths[1]) if not any(paths[0]) else paths
+    )
 
 
 __all__ = [

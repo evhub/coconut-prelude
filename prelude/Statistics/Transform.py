@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x96d5d01a
+# __coconut_hash__ = 0xc3d79424
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Statistics/Transform.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -137,67 +137,75 @@ def ifft(xs: _coconut.typing.Sequence[CD]) -> Vector[complex]:  #35 (line in Coc
     ifft :: Vector v CD => v CD -> v CD
     -- fft's inverse
     """  #39 (line in Coconut source)
-    return tuple((y.conjugate() / len(xs) for y in fft([complex(x).conjugate() for x in _checked("ifft", xs)])))  #40 (line in Coconut source)
+    return tuple(  #40 (line in Coconut source)
+        (y.conjugate() / len(xs)  #41 (line in Coconut source)
+        for y in fft([complex(x).conjugate() for x in _checked("ifft", xs)])))  #42 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifft)  #35 (line in Coconut source)
 
 
-def dct(xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #43 (line in Coconut source)
+def dct(xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #46 (line in Coconut source)
     """
     dct :: (Vector v CD, Vector v Double, Vector v Int) => v Double -> v Double
     -- the second one, without scaling: twice the sum of x_n * cos(pi * k *
     --  (2n + 1) / 2N)
-    """  #48 (line in Coconut source)
-    n = len(_checked("dct", xs))  #49 (line in Coconut source)
-    ys = fft([*xs[::2], *xs[::-2]] if n > 1 else xs)  #50 (line in Coconut source)
-    return (2 * ys[0].real, *((2 * _cmath.rect(1.0, -k * _math.pi / (2 * n)) * y).real for k, y in enumerate(ys) if k))  #51 (line in Coconut source)
+    """  #51 (line in Coconut source)
+    n = len(_checked("dct", xs))  #52 (line in Coconut source)
+    ys = fft([*xs[::2], *xs[::-2]] if n > 1 else xs)  #53 (line in Coconut source)
+    return (  #54 (line in Coconut source)
+        2 * ys[0].real, *(  #55 (line in Coconut source)
+            (2 * _cmath.rect(1.0, -k * _math.pi / (2 * n)) * y).real  #57 (line in Coconut source)
+            for k, y in enumerate(ys)  #58 (line in Coconut source)
+            if k))  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dct)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dct)  #46 (line in Coconut source)
 
 
-def idct(xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #54 (line in Coconut source)
+def idct(xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #64 (line in Coconut source)
     """
     idct :: (Vector v CD, Vector v Double) => v Double -> v Double
     -- 2N times dct's inverse
-    """  #58 (line in Coconut source)
-    n = len(_checked("idct", xs))  #59 (line in Coconut source)
-    ys = ifft([(n if k == 0 else 2 * n) * _cmath.rect(1.0, k * _math.pi / (2 * n)) * x for k, x in enumerate(xs)])  #60 (line in Coconut source)
-    return tuple((ys[k // 2 if k % 2 == 0 else n - k // 2 - 1].real for k in range(n)))  #61 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    n = len(_checked("idct", xs))  #69 (line in Coconut source)
+    ys = ifft([  #70 (line in Coconut source)
+            (n if k == 0 else 2 * n) * _cmath.rect(1.0, k * _math.pi / (2 * n)) * x  #72 (line in Coconut source)
+            for k, x in enumerate(xs)])  #73 (line in Coconut source)
+    return tuple((ys[k // 2 if k % 2 == 0 else n - k // 2 - 1].real for k in range(n)))  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(idct)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(idct)  #64 (line in Coconut source)
 
 
-@_coconut_tco  #64 (line in Coconut source)
-def dct_(xs: _coconut.typing.Sequence[CD]) -> Vector[float]:  #64 (line in Coconut source)
+@_coconut_tco  #79 (line in Coconut source)
+def dct_(xs: _coconut.typing.Sequence[CD]) -> Vector[float]:  #79 (line in Coconut source)
     """
     dct_ :: (Vector v CD, Vector v Double, Vector v Int) => v CD -> v Double
     -- of the real parts
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(dct)([complex(x).real for x in xs])  #69 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return _coconut_tail_call_of(dct)([complex(x).real for x in xs])  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dct_)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dct_)  #79 (line in Coconut source)
 
 
-@_coconut_tco  #72 (line in Coconut source)
-def idct_(xs: _coconut.typing.Sequence[CD]) -> Vector[float]:  #72 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
+def idct_(xs: _coconut.typing.Sequence[CD]) -> Vector[float]:  #87 (line in Coconut source)
     """
     idct_ :: (Vector v CD, Vector v Double) => v CD -> v Double
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(idct)([complex(x).real for x in xs])  #76 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return _coconut_tail_call_of(idct)([complex(x).real for x in xs])  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(idct_)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(idct_)  #87 (line in Coconut source)
 
 
-__all__ = [  #79 (line in Coconut source)
-    "fft",  #80 (line in Coconut source)
-    "ifft",  #81 (line in Coconut source)
-    "dct",  #82 (line in Coconut source)
-    "idct",  #83 (line in Coconut source)
-    "dct_",  #84 (line in Coconut source)
-    "idct_",  #85 (line in Coconut source)
-    "CD"]  #86 (line in Coconut source)
+__all__ = [  #94 (line in Coconut source)
+    "fft",  #95 (line in Coconut source)
+    "ifft",  #96 (line in Coconut source)
+    "dct",  #97 (line in Coconut source)
+    "idct",  #98 (line in Coconut source)
+    "dct_",  #99 (line in Coconut source)
+    "idct_",  #100 (line in Coconut source)
+    "CD"]  #101 (line in Coconut source)

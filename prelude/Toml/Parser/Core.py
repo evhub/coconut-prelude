@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5662c514
+# __coconut_hash__ = 0x461963fe
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Toml/Parser/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -96,50 +96,53 @@ from prelude.Text.Megaparsec.Char import Lexer  #8 (line in Coconut source)
 #: sc :: Parser ()
 #: -- skips spaces, new lines, and comments
 sc: Parsec[Unit] = Lexer.space(  #13 (line in Coconut source)
-    takeWhile1P(Just("white space"), lambda c: c in " \t\r\n").__fmap__(const(())), Lexer.skipLineComment("#"), empty)  #14 (line in Coconut source)
+    takeWhile1P(Just("white space"), lambda c: c in " \t\r\n").__fmap__(const(())),  #14 (line in Coconut source)
+    Lexer.skipLineComment("#"),  #15 (line in Coconut source)
+    empty)  #16 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #13 (line in Coconut source)
 
 #: Skips only spaces and tabs.
-_line_space: Parsec[Unit] = takeWhileP(Just("white space"), lambda c: c in " \t").__fmap__(const(()))  #18 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #18 (line in Coconut source)
+_line_space: Parsec[Unit] = takeWhileP(Just("white space"), lambda c: c in " \t").__fmap__(  #20 (line in Coconut source)
+    const(()))  #21 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #20 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #21 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #25 (line in Coconut source)
 
-@_coconut_tco  #21 (line in Coconut source)
-def lexeme(p: Parsec[_coconut_typevar_A_0]) -> Parsec[_coconut_typevar_A_0]:  #21 (line in Coconut source)
+@_coconut_tco  #25 (line in Coconut source)
+def lexeme(p: Parsec[_coconut_typevar_A_0]) -> Parsec[_coconut_typevar_A_0]:  #25 (line in Coconut source)
     """
     lexeme :: Parser a -> Parser a
-    """  #24 (line in Coconut source)
-    return _coconut_tail_call_of(Lexer.lexeme)(sc, p)  #25 (line in Coconut source)
+    """  #28 (line in Coconut source)
+    return _coconut_tail_call_of(Lexer.lexeme)(sc, p)  #29 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lexeme)  #21 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lexeme)  #25 (line in Coconut source)
 
 
-@_coconut_tco  #28 (line in Coconut source)
-def text(s: str) -> Parsec[str]:  #28 (line in Coconut source)
+@_coconut_tco  #32 (line in Coconut source)
+def text(s: str) -> Parsec[str]:  #32 (line in Coconut source)
     """
     text :: Text -> Parser Text
-    """  #31 (line in Coconut source)
-    return _coconut_tail_call_of(Lexer.symbol)(sc, s)  #32 (line in Coconut source)
+    """  #35 (line in Coconut source)
+    return _coconut_tail_call_of(Lexer.symbol)(sc, s)  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(text)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(text)  #32 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #35 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #39 (line in Coconut source)
 
-@_coconut_tco  #35 (line in Coconut source)
-def _inline(p: Parsec[_coconut_typevar_A_1]) -> Parsec[_coconut_typevar_A_1]:  #35 (line in Coconut source)
-    """A lexeme that nothing on the next line can go on from."""  #36 (line in Coconut source)
-    return _coconut_tail_call_of(Lexer.lexeme)(_line_space, p)  #37 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inline)  #35 (line in Coconut source)
+@_coconut_tco  #39 (line in Coconut source)
+def _inline(p: Parsec[_coconut_typevar_A_1]) -> Parsec[_coconut_typevar_A_1]:  #39 (line in Coconut source)
+    """A lexeme that nothing on the next line can go on from."""  #40 (line in Coconut source)
+    return _coconut_tail_call_of(Lexer.lexeme)(_line_space, p)  #41 (line in Coconut source)
 
 
-__all__ = [  #40 (line in Coconut source)
-    "sc",  #41 (line in Coconut source)
-    "lexeme",  #42 (line in Coconut source)
-    "text"]  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inline)  #39 (line in Coconut source)
+
+
+__all__ = [  #44 (line in Coconut source)
+    "sc",  #45 (line in Coconut source)
+    "lexeme",  #46 (line in Coconut source)
+    "text"]  #47 (line in Coconut source)

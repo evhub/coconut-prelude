@@ -14,7 +14,17 @@ from prelude.Data.Machine.Is import Is, Refl
 from prelude.Data.Machine.Plan import PlanT, awaits, repeatedly, yield_
 from prelude.Data.Machine.Process import echo
 from prelude.Data.Machine.Source import plug
-from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, fit, force, stopped
+from prelude.Data.Machine.Type import (
+    Acting,
+    Await,
+    Later,
+    MachineT,
+    Yield,
+    acting,
+    fit,
+    force,
+    stopped,
+)
 
 
 union T_[A, B]:
@@ -65,16 +75,31 @@ def _joined(ma: _M, mb: _M, m: _M, sides: bool) -> _M:
             return acting(action, _joined$(ma, mb, ?, sides))
         case Await(func, side, otherwise) as waiting:
             on_left = side == L
-            again = (new => _joined(new, mb, waiting, sides)) if on_left else (new => _joined(ma, new, waiting, sides))
+            again = (
+                (new => _joined(new, mb, waiting, sides))
+                if on_left
+                else (new => _joined(ma, new, waiting, sides))
+            )
             match force(ma if on_left else mb):
                 case Yield(y, more):
-                    return _joined(more if on_left else ma, mb if on_left else more, func(y), sides)
+                    return _joined(
+                        more if on_left else ma, mb if on_left else more, func(y), sides
+                    )
                 case Await(use, request, or_else):
-                    return Await(x => again(use(x)), side if sides else request, Later(() => again(or_else)))
+                    return Await(
+                        x => again(use(x)),
+                        side if sides else request,
+                        Later(() => again(or_else)),
+                    )
                 case Acting(input_action):
                     return acting(input_action, again)
                 case _:
-                    return _joined(stopped if on_left else ma, mb if on_left else stopped, otherwise, sides)
+                    return _joined(
+                        stopped if on_left else ma,
+                        mb if on_left else stopped,
+                        otherwise,
+                        sides,
+                    )
         case _:
             return stopped
 
@@ -93,7 +118,10 @@ def addR(p: _M, m: _M) -> _M =
     \tee(echo, p, m)
 
 
-def capL[A, B, C](s: MachineT[T.Any, A], m: MachineT[T_[A, B], C]) -> MachineT[Is[B], C] =
+def capL[A, B, C](
+    s: MachineT[T.Any, A],
+    m: MachineT[T_[A, B], C],
+) -> MachineT[Is[B], C] =
     """
     capL :: Monad m => SourceT m a -> TeeT m a b c -> ProcessT m b c
     -- a process, from a Tee whose left inputs come from a source
@@ -101,7 +129,10 @@ def capL[A, B, C](s: MachineT[T.Any, A], m: MachineT[T_[A, B], C]) -> MachineT[I
     fit(const(Refl), addL(s, m))
 
 
-def capR[A, B, C](s: MachineT[T.Any, B], m: MachineT[T_[A, B], C]) -> MachineT[Is[A], C] =
+def capR[A, B, C](
+    s: MachineT[T.Any, B],
+    m: MachineT[T_[A, B], C],
+) -> MachineT[Is[A], C] =
     """
     capR :: Monad m => SourceT m b -> TeeT m a b c -> ProcessT m a c
     """
@@ -109,7 +140,9 @@ def capR[A, B, C](s: MachineT[T.Any, B], m: MachineT[T_[A, B], C]) -> MachineT[I
 
 
 def capT[A, B, C](
-    left: MachineT[T.Any, A], right: MachineT[T.Any, B], m: MachineT[T_[A, B], C]
+    left: MachineT[T.Any, A],
+    right: MachineT[T.Any, B],
+    m: MachineT[T_[A, B], C],
 ) -> MachineT[T.Any, C] =
     """
     capT :: Monad m => SourceT m a -> SourceT m b -> TeeT m a b c -> SourceT m c

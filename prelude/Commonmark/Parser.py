@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb087454b
+# __coconut_hash__ = 0xb8c7ede4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Commonmark/Parser.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -116,44 +116,53 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(commonmark)  #15 (line in Cocon
 
 
 @_coconut_tco  #24 (line in Coconut source)
-def commonmarkWith(output: T.Any, syntax: SyntaxSpec, name: str, text: str) -> Either[ParseError, T.Any]:  #24 (line in Coconut source)
+def commonmarkWith(  #24 (line in Coconut source)
+    output: T.Any,  #25 (line in Coconut source)
+    syntax: SyntaxSpec,  #26 (line in Coconut source)
+    name: str,  #27 (line in Coconut source)
+    text: str  #28 (line in Coconut source)
+    ) -> Either[ParseError, T.Any]:  #29 (line in Coconut source)
     """
     commonmarkWith :: (Monad m, IsBlock il bl, IsInline il) =>
       SyntaxSpec m il bl -> String -> Text -> m (Either ParseError bl)
     -- with extensions: commonmarkWith(Html, gfmExtensions <> defaultSyntaxSpec, …)
-    """  #29 (line in Coconut source)
-    return _coconut_tail_call_of(parseCommonmarkWith)(output, syntax, tokenize(name, text))  #30 (line in Coconut source)
+    """  #34 (line in Coconut source)
+    return _coconut_tail_call_of(parseCommonmarkWith)(output, syntax, tokenize(name, text))  #35 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(commonmarkWith)  #24 (line in Coconut source)
 
 
-@_coconut_tco  #33 (line in Coconut source)
-def parseCommonmarkWith(output: T.Any, syntax: SyntaxSpec, toks: T.List[Tok]) -> Either[ParseError, T.Any]:  #33 (line in Coconut source)
+@_coconut_tco  #38 (line in Coconut source)
+def parseCommonmarkWith(  #38 (line in Coconut source)
+    output: T.Any,  #39 (line in Coconut source)
+    syntax: SyntaxSpec,  #40 (line in Coconut source)
+    toks: T.List[Tok]  #41 (line in Coconut source)
+    ) -> Either[ParseError, T.Any]:  #42 (line in Coconut source)
     """
     parseCommonmarkWith :: (Monad m, IsBlock il bl, IsInline il) =>
       SyntaxSpec m il bl -> [Tok] -> m (Either ParseError bl)
     -- from the tokens of a document, which can come from several sources
-    """  #38 (line in Coconut source)
-    return _coconut_tail_call_of(mkBlockParser)(  #39 (line in Coconut source)
-        output,  #40 (line in Coconut source)
-        syntax.syntaxBlockSpecs,  #41 (line in Coconut source)
-        syntax.syntaxFinalParsers,  #42 (line in Coconut source)
-        mkInlineParser(  #43 (line in Coconut source)
-            output,  #44 (line in Coconut source)
-            syntax.syntaxBracketedSpecs,  #45 (line in Coconut source)
-            syntax.syntaxFormattingSpecs,  #46 (line in Coconut source)
-            syntax.syntaxInlineParsers,  #47 (line in Coconut source)
-            syntax.syntaxAttributeParsers),  #48 (line in Coconut source)
-        syntax.syntaxAttributeParsers,  #50 (line in Coconut source)
-        toks)  #51 (line in Coconut source)
+    """  #47 (line in Coconut source)
+    return _coconut_tail_call_of(mkBlockParser)(  #48 (line in Coconut source)
+        output,  #49 (line in Coconut source)
+        syntax.syntaxBlockSpecs,  #50 (line in Coconut source)
+        syntax.syntaxFinalParsers,  #51 (line in Coconut source)
+        mkInlineParser(  #52 (line in Coconut source)
+            output,  #53 (line in Coconut source)
+            syntax.syntaxBracketedSpecs,  #54 (line in Coconut source)
+            syntax.syntaxFormattingSpecs,  #55 (line in Coconut source)
+            syntax.syntaxInlineParsers,  #56 (line in Coconut source)
+            syntax.syntaxAttributeParsers),  #57 (line in Coconut source)
+        syntax.syntaxAttributeParsers,  #59 (line in Coconut source)
+        toks)  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseCommonmarkWith)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseCommonmarkWith)  #38 (line in Coconut source)
 
 
-__all__ = [  #55 (line in Coconut source)
-    "ParseError",  #56 (line in Coconut source)
-    "commonmark",  #57 (line in Coconut source)
-    "commonmarkWith",  #58 (line in Coconut source)
-    "parseCommonmarkWith"]  #59 (line in Coconut source)
+__all__ = [  #64 (line in Coconut source)
+    "ParseError",  #65 (line in Coconut source)
+    "commonmark",  #66 (line in Coconut source)
+    "commonmarkWith",  #67 (line in Coconut source)
+    "parseCommonmarkWith"]  #68 (line in Coconut source)

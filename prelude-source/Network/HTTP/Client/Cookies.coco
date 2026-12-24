@@ -18,7 +18,13 @@ from prelude.Data.CaseInsensitive import foldCase
 from prelude.Data.Maybe import isJust
 from prelude.Data.Time.Calendar import addDays
 from prelude.Data.Time.Clock import DiffTime, UTCTime, addUTCTime, secondsToDiffTime
-from prelude.Network.HTTP.Client.Types import Cookie, CookieJar, Request, Response, equivCookie
+from prelude.Network.HTTP.Client.Types import (
+    Cookie,
+    CookieJar,
+    Request,
+    Response,
+    equivCookie,
+)
 from prelude.Network.HTTP.Types.Header import hCookie, hSetCookie
 from prelude.Web.Cookie import SetCookie, parseSetCookie, renderCookiesBS
 
@@ -153,7 +159,10 @@ def _is_for(req: Request, is_http_api: bool, cookie: Cookie) -> bool = (
         foldCase(req.host) == foldCase(cookie.cookie_domain) if cookie.cookie_host_only
         else domainMatches(req.host, cookie.cookie_domain)
     ) and pathMatches(req.path, cookie.cookie_path)
-    and (not cookie.cookie_secure_only or isPotentiallyTrustworthyOrigin(req.secure, req.host))
+    and (
+        not cookie.cookie_secure_only
+        or isPotentiallyTrustworthyOrigin(req.secure, req.host)
+    )
     and (not cookie.cookie_http_only or is_http_api)
 )
 
@@ -164,9 +173,14 @@ def computeCookieString(req: Request, jar: CookieJar, now: UTCTime, is_http_api:
     -- the Cookie header to send, and the jar, with when they were last used
     """
     (renderCookiesBS([(cookie.cookie_name, cookie.cookie_value) for cookie in sent]), CookieJar(used)) where:
-        sent = sorted((cookie for cookie in jar.expose if _is_for(req, is_http_api, cookie)), key=_sending_order)
+        sent = sorted(
+            (cookie for cookie in jar.expose if _is_for(req, is_http_api, cookie)),
+            key=_sending_order,
+        )
         used = [
-            cookie._replace(cookie_last_access_time=now) if _is_for(req, is_http_api, cookie) else cookie
+            cookie._replace(cookie_last_access_time=now) if _is_for(
+                req, is_http_api, cookie
+            ) else cookie
             for cookie in jar.expose
         ]
 
@@ -189,21 +203,35 @@ def updateCookieJar[B](res: Response[B], req: Request, now: UTCTime, jar: Cookie
     -- with the cookies that the response sets, whose headers are taken out
     """
     (reduce(receive, set_cookies, jar), res._replace(responseHeaders=others)) where:
-        set_cookies = [parseSetCookie(value) for name, value in res.responseHeaders if name == hSetCookie]
-        others = [(name, value) for name, value in res.responseHeaders if name != hSetCookie]
+        set_cookies = [
+            parseSetCookie(value)
+            for name, value in res.responseHeaders
+            if name == hSetCookie
+        ]
+        others = [
+            (name, value) for name, value in res.responseHeaders if name != hSetCookie
+        ]
 
         def receive(so_far: CookieJar, set_cookie: SetCookie) -> CookieJar =
             receiveSetCookie(set_cookie, req, now, True, so_far)
 
 
 def receiveSetCookie(
-    set_cookie: SetCookie, req: Request, now: UTCTime, is_http_api: bool, jar: CookieJar
+    set_cookie: SetCookie,
+    req: Request,
+    now: UTCTime,
+    is_http_api: bool,
+    jar: CookieJar,
 ) -> CookieJar =
     """
     receiveSetCookie :: SetCookie -> Request -> UTCTime -> Bool -> CookieJar -> CookieJar
     -- the same jar if the cookie isn't one that the server can set
     """
-    maybe(jar, insertCheckedCookie$(?, jar, is_http_api), generateCookie(set_cookie, req, now, is_http_api))
+    maybe(
+        jar,
+        insertCheckedCookie$(?, jar, is_http_api),
+        generateCookie(set_cookie, req, now, is_http_api),
+    )
 
 
 def insertCheckedCookie(cookie: Cookie, jar: CookieJar, is_http_api: bool) -> CookieJar =
@@ -223,8 +251,12 @@ case def _cookie_domain:
     case(host, b"") = Just((host, True))
     case(_, domain if domain.endswith(b".")) = nothing
     case(host, domain if domain.startswith(b".")) = _cookie_domain(host, domain[1:])
-    case(host, domain if isPublicSuffix(domain)) = Just((host, True)) if domain == host else nothing
-    case(host, domain) = Just((domain, False)) if domainMatches(host, domain) else nothing
+    case(host, domain if isPublicSuffix(domain)) = (
+        Just((host, True)) if domain == host else nothing
+    )
+    case(host, domain) = (
+        Just((domain, False)) if domainMatches(host, domain) else nothing
+    )
 
 
 case def _expiry:
@@ -232,10 +264,17 @@ case def _expiry:
     case(_, Just(age), now) = addUTCTime(age.seconds(), now)
     case(Just(t), Nothing(), _) = t
     # (a thousand years from now)
-    case(Nothing(), Nothing(), now) = UTCTime(addDays(365000, now.utctDay), secondsToDiffTime(0))
+    case(Nothing(), Nothing(), now) = UTCTime(
+        addDays(365000, now.utctDay), secondsToDiffTime(0)
+    )
 
 
-def generateCookie(set_cookie: SetCookie, req: Request, now: UTCTime, is_http_api: bool) -> Maybe[Cookie] =
+def generateCookie(
+    set_cookie: SetCookie,
+    req: Request,
+    now: UTCTime,
+    is_http_api: bool,
+) -> Maybe[Cookie] =
     """
     generateCookie :: SetCookie -> Request -> UTCTime -> Bool -> Maybe Cookie
     """

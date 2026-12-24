@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3ea10ed6
+# __coconut_hash__ = 0x7dded738
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Reactive/Banana/Combinators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -184,484 +184,499 @@ _coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_var
 
 @_coconut_tco  #60 (line in Coconut source)
 def mergeWith(  #60 (line in Coconut source)
-    this: _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut_typevar_C_0], that: _coconut.typing.Callable[[_coconut_typevar_B_0], _coconut_typevar_C_0], these: _coconut.typing.Callable[[_coconut_typevar_A_3, _coconut_typevar_B_0], _coconut_typevar_C_0], one: Event[_coconut_typevar_A_3], other: Event[_coconut_typevar_B_0],  #61 (line in Coconut source)
-    ) -> Event[_coconut_typevar_C_0]:  #62 (line in Coconut source)
+    this: _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut_typevar_C_0],  #61 (line in Coconut source)
+    that: _coconut.typing.Callable[[_coconut_typevar_B_0], _coconut_typevar_C_0],  #62 (line in Coconut source)
+    these: _coconut.typing.Callable[[_coconut_typevar_A_3, _coconut_typevar_B_0], _coconut_typevar_C_0],  #63 (line in Coconut source)
+    one: Event[_coconut_typevar_A_3],  #64 (line in Coconut source)
+    other: Event[_coconut_typevar_B_0]  #65 (line in Coconut source)
+    ) -> Event[_coconut_typevar_C_0]:  #66 (line in Coconut source)
     """
     mergeWith :: (a -> c) -> (b -> c) -> (a -> b -> c) -> Event a -> Event b -> Event c
     -- both events, with a function for when only the first occurs, only the second, and both
-    """  #66 (line in Coconut source)
-    return _coconut_tail_call_of(Event)(lambda step: _merging(this, that, these, one.at(step), other.at(step)))  #67 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return _coconut_tail_call_of(Event)(lambda step: _merging(this, that, these, one.at(step), other.at(step)))  #71 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeWith)  #60 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #70 (line in Coconut source)
-    _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #70 (line in Coconut source)
-    _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #70 (line in Coconut source)
-    _coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #70 (line in Coconut source)
-    @_coconut_tco  #70 (line in Coconut source)
-    def _merging(this: _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut_typevar_C_1], that: _coconut.typing.Callable[[_coconut_typevar_B_1], _coconut_typevar_C_1], these: _coconut.typing.Callable[[_coconut_typevar_A_4, _coconut_typevar_B_1], _coconut_typevar_C_1], x: Maybe[_coconut_typevar_A_4], y: Maybe[_coconut_typevar_B_1]) -> Maybe[_coconut_typevar_C_1]:  #70 (line in Coconut source)
+if TYPE_CHECKING:  #74 (line in Coconut source)
+    _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #74 (line in Coconut source)
+    _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #74 (line in Coconut source)
+    _coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #74 (line in Coconut source)
+    @_coconut_tco  #74 (line in Coconut source)
+    def _merging(this: _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut_typevar_C_1], that: _coconut.typing.Callable[[_coconut_typevar_B_1], _coconut_typevar_C_1], these: _coconut.typing.Callable[[_coconut_typevar_A_4, _coconut_typevar_B_1], _coconut_typevar_C_1], x: Maybe[_coconut_typevar_A_4], y: Maybe[_coconut_typevar_B_1]) -> Maybe[_coconut_typevar_C_1]:  #74 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #72 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #73 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #74 (line in Coconut source)
-        if _coconut.isinstance(x, Just) and _coconut.isinstance(y, Just):  #72 (line in Coconut source)
-            _coconut_case_x_0 = _coconut.fields_of(Just)(x)[0]  #72 (line in Coconut source)
-            _coconut_case_y_0 = _coconut.fields_of(Just)(y)[0]  #72 (line in Coconut source)
-            return Just(these(_coconut_case_x_0, _coconut_case_y_0))  #72 (line in Coconut source)
-        if _coconut.isinstance(x, Just):  #73 (line in Coconut source)
-            _coconut_case_x_1 = _coconut.fields_of(Just)(x)[0]  #73 (line in Coconut source)
-            return Just(this(_coconut_case_x_1))  #73 (line in Coconut source)
-        if _coconut.isinstance(y, Just):  #74 (line in Coconut source)
-            _coconut_case_y_1 = _coconut.fields_of(Just)(y)[0]  #74 (line in Coconut source)
-            return Just(that(_coconut_case_y_1))  #74 (line in Coconut source)
-        return nothing  #75 (line in Coconut source)
-
-
-else:  #70 (line in Coconut source)
-    @_coconut_tco  #70 (line in Coconut source)
-    @_coconut_match_params('5 this, that, these, x, y')  #71 (line in Coconut source)
-    def _merging(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #70 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #70 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #70 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #70 (line in Coconut source)
-        if not _coconut_match_check_0:  #72 (line in Coconut source)
-            if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len == 5) and ("these" not in _coconut_match_kwargs):  #72 (line in Coconut source)
-                _coconut_match_set_name_these = _coconut_match_args[2]  #72 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[3]  #72 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[4]  #72 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_0, Just)) and (_coconut.isinstance(_coconut_match_temp_1, Just)):  #72 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #72 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #72 (line in Coconut source)
-                    if (_coconut_match_temp_2 is not None) and (_coconut_match_temp_3 is not None):  #72 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_2[0]  #72 (line in Coconut source)
-                        _coconut_match_set_name_y = _coconut_match_temp_3[0]  #72 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #72 (line in Coconut source)
-                            _coconut_match_check_0 = True  #72 (line in Coconut source)
-            if _coconut_match_check_0:  #72 (line in Coconut source)
-                these = _coconut_match_set_name_these  #72 (line in Coconut source)
-                x = _coconut_match_set_name_x  #72 (line in Coconut source)
-                y = _coconut_match_set_name_y  #72 (line in Coconut source)
-
-                return _coconut_tail_call_of(Just)(these(x, y))  #72 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #73 (line in Coconut source)
-            if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len == 5) and ("this" not in _coconut_match_kwargs):  #73 (line in Coconut source)
-                _coconut_match_set_name_this = _coconut_match_args[0]  #73 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[3]  #73 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, Just):  #73 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Just, 'Just', 1)  # type: _coconut_matched_fields  #73 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #73 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_5[0]  #73 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #73 (line in Coconut source)
-                            _coconut_match_check_0 = True  #73 (line in Coconut source)
-            if _coconut_match_check_0:  #73 (line in Coconut source)
-                this = _coconut_match_set_name_this  #73 (line in Coconut source)
-                x = _coconut_match_set_name_x  #73 (line in Coconut source)
-
-                return _coconut_tail_call_of(Just)(this(x))  #73 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #74 (line in Coconut source)
-            if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len == 5) and ("that" not in _coconut_match_kwargs):  #74 (line in Coconut source)
-                _coconut_match_set_name_that = _coconut_match_args[1]  #74 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[4]  #74 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, Just):  #74 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, Just, 'Just', 1)  # type: _coconut_matched_fields  #74 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #74 (line in Coconut source)
-                        _coconut_match_set_name_y = _coconut_match_temp_7[0]  #74 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #74 (line in Coconut source)
-                            _coconut_match_check_0 = True  #74 (line in Coconut source)
-            if _coconut_match_check_0:  #74 (line in Coconut source)
-                that = _coconut_match_set_name_that  #74 (line in Coconut source)
-                y = _coconut_match_set_name_y  #74 (line in Coconut source)
-
-                return _coconut_tail_call_of(Just)(that(y))  #74 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #75 (line in Coconut source)
-            if _coconut_match_args_len == 5:  #75 (line in Coconut source)
-                if not _coconut_match_kwargs:  #75 (line in Coconut source)
-                    _coconut_match_check_0 = True  #75 (line in Coconut source)
-            if _coconut_match_check_0:  #75 (line in Coconut source)
-
-                return nothing  #75 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #82 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #83 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #84 (line in Coconut source)
+        if _coconut.isinstance(x, Just) and _coconut.isinstance(y, Just):  #82 (line in Coconut source)
+            _coconut_case_x_0 = _coconut.fields_of(Just)(x)[0]  #82 (line in Coconut source)
+            _coconut_case_y_0 = _coconut.fields_of(Just)(y)[0]  #82 (line in Coconut source)
+            return Just(these(_coconut_case_x_0, _coconut_case_y_0))  #82 (line in Coconut source)
+        if _coconut.isinstance(x, Just):  #83 (line in Coconut source)
+            _coconut_case_x_1 = _coconut.fields_of(Just)(x)[0]  #83 (line in Coconut source)
+            return Just(this(_coconut_case_x_1))  #83 (line in Coconut source)
+        if _coconut.isinstance(y, Just):  #84 (line in Coconut source)
+            _coconut_case_y_1 = _coconut.fields_of(Just)(y)[0]  #84 (line in Coconut source)
+            return Just(that(_coconut_case_y_1))  #84 (line in Coconut source)
+        return nothing  #85 (line in Coconut source)
 
 
+else:  #74 (line in Coconut source)
+    @_coconut_tco  #74 (line in Coconut source)
+    @_coconut_match_params('5 this, that, these, x, y')  #75 (line in Coconut source)
+    def _merging(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #74 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #70 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _merging[A, B, C]:', _coconut_match_args, _coconut_match_kwargs)  #70 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #74 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #74 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #74 (line in Coconut source)
+        if not _coconut_match_check_0:  #82 (line in Coconut source)
+            if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len == 5) and ("these" not in _coconut_match_kwargs):  #82 (line in Coconut source)
+                _coconut_match_set_name_these = _coconut_match_args[2]  #82 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[3]  #82 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[4]  #82 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_0, Just)) and (_coconut.isinstance(_coconut_match_temp_1, Just)):  #82 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #82 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #82 (line in Coconut source)
+                    if (_coconut_match_temp_2 is not None) and (_coconut_match_temp_3 is not None):  #82 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_2[0]  #82 (line in Coconut source)
+                        _coconut_match_set_name_y = _coconut_match_temp_3[0]  #82 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #82 (line in Coconut source)
+                            _coconut_match_check_0 = True  #82 (line in Coconut source)
+            if _coconut_match_check_0:  #82 (line in Coconut source)
+                these = _coconut_match_set_name_these  #82 (line in Coconut source)
+                x = _coconut_match_set_name_x  #82 (line in Coconut source)
+                y = _coconut_match_set_name_y  #82 (line in Coconut source)
+
+                return _coconut_tail_call_of(Just)(these(x, y))  #82 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #83 (line in Coconut source)
+            if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len == 5) and ("this" not in _coconut_match_kwargs):  #83 (line in Coconut source)
+                _coconut_match_set_name_this = _coconut_match_args[0]  #83 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[3]  #83 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, Just):  #83 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Just, 'Just', 1)  # type: _coconut_matched_fields  #83 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #83 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_5[0]  #83 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #83 (line in Coconut source)
+                            _coconut_match_check_0 = True  #83 (line in Coconut source)
+            if _coconut_match_check_0:  #83 (line in Coconut source)
+                this = _coconut_match_set_name_this  #83 (line in Coconut source)
+                x = _coconut_match_set_name_x  #83 (line in Coconut source)
+
+                return _coconut_tail_call_of(Just)(this(x))  #83 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #84 (line in Coconut source)
+            if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len == 5) and ("that" not in _coconut_match_kwargs):  #84 (line in Coconut source)
+                _coconut_match_set_name_that = _coconut_match_args[1]  #84 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[4]  #84 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, Just):  #84 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, Just, 'Just', 1)  # type: _coconut_matched_fields  #84 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #84 (line in Coconut source)
+                        _coconut_match_set_name_y = _coconut_match_temp_7[0]  #84 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #84 (line in Coconut source)
+                            _coconut_match_check_0 = True  #84 (line in Coconut source)
+            if _coconut_match_check_0:  #84 (line in Coconut source)
+                that = _coconut_match_set_name_that  #84 (line in Coconut source)
+                y = _coconut_match_set_name_y  #84 (line in Coconut source)
+
+                return _coconut_tail_call_of(Just)(that(y))  #84 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #85 (line in Coconut source)
+            if _coconut_match_args_len == 5:  #85 (line in Coconut source)
+                if not _coconut_match_kwargs:  #85 (line in Coconut source)
+                    _coconut_match_check_0 = True  #85 (line in Coconut source)
+            if _coconut_match_check_0:  #85 (line in Coconut source)
+
+                return nothing  #85 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #74 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _merging[A, B, C]:', _coconut_match_args, _coconut_match_kwargs)  #74 (line in Coconut source)
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #78 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #78 (line in Coconut source)
 
-@_coconut_tco  #78 (line in Coconut source)
-def merge(one: Event[_coconut_typevar_A_5], other: Event[_coconut_typevar_B_2]) -> Event[These[_coconut_typevar_A_5, _coconut_typevar_B_2]]:  #78 (line in Coconut source)
+
+
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #88 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #88 (line in Coconut source)
+
+@_coconut_tco  #88 (line in Coconut source)
+def merge(one: Event[_coconut_typevar_A_5], other: Event[_coconut_typevar_B_2]) -> Event[These[_coconut_typevar_A_5, _coconut_typevar_B_2]]:  #88 (line in Coconut source)
     """
     merge :: Event a -> Event b -> Event (These a b)
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call_of(mergeWith)(This, That, These, one, other)  # type: ignore  #82 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    return _coconut_tail_call_of(mergeWith)(This, That, These, one, other)  # type: ignore  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(merge)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(merge)  #88 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #85 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #95 (line in Coconut source)
 
-@_coconut_tco  #85 (line in Coconut source)
-def filterJust(event: Event[Maybe[_coconut_typevar_A_6]]) -> Event[_coconut_typevar_A_6]:  #85 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def filterJust(event: Event[Maybe[_coconut_typevar_A_6]]) -> Event[_coconut_typevar_A_6]:  #95 (line in Coconut source)
     """
     filterJust :: Event (Maybe a) -> Event a
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of(Event)(lambda step: event.at(step).__bind__(ident))  #89 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    return _coconut_tail_call_of(Event)(lambda step: event.at(step).__bind__(ident))  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterJust)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterJust)  #95 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #92 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #102 (line in Coconut source)
 
-@_coconut_tco  #92 (line in Coconut source)
-def filterE(keep: _coconut.typing.Callable[[_coconut_typevar_A_7], bool], event: Event[_coconut_typevar_A_7]) -> Event[_coconut_typevar_A_7]:  #92 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
+def filterE(keep: _coconut.typing.Callable[[_coconut_typevar_A_7], bool], event: Event[_coconut_typevar_A_7]) -> Event[_coconut_typevar_A_7]:  #102 (line in Coconut source)
     """
     filterE :: (a -> Bool) -> Event a -> Event a
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of(filterJust)(event.__fmap__(lambda x: Just(x) if keep(x) else nothing))  #96 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_tail_call_of(filterJust)(event.__fmap__(lambda x: Just(x) if keep(x) else nothing))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterE)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterE)  #102 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #99 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #99 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #109 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #109 (line in Coconut source)
 
-@_coconut_tco  #99 (line in Coconut source)
-def apply(behavior: Behavior[_coconut.typing.Callable[[_coconut_typevar_A_8], _coconut_typevar_B_3]], event: Event[_coconut_typevar_A_8]) -> Event[_coconut_typevar_B_3]:  #99 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def apply(behavior: Behavior[_coconut.typing.Callable[[_coconut_typevar_A_8], _coconut_typevar_B_3]], event: Event[_coconut_typevar_A_8]) -> Event[_coconut_typevar_B_3]:  #109 (line in Coconut source)
     """
     apply :: Behavior (a -> b) -> Event a -> Event b
     -- the event's values, changed by the function that the behavior is then
-    """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(Event)(lambda step: event.at(step).__fmap__(lambda x: behavior.at(step)(x)))  #104 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    return _coconut_tail_call_of(Event)(lambda step: event.at(step).__fmap__(lambda x: behavior.at(step)(x)))  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(apply)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(apply)  #109 (line in Coconut source)
 
 
-@_coconut_tco  #107 (line in Coconut source)
-def _coconut_op_U3c_U40_U3e(behavior: Behavior[T.Any], event: Event[T.Any]) -> Event[T.Any]:  #107 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def _coconut_op_U3c_U40_U3e(behavior: Behavior[T.Any], event: Event[T.Any]) -> Event[T.Any]:  #117 (line in Coconut source)
     """
     (<@>) :: Behavior (a -> b) -> Event a -> Event b
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(apply)(behavior, event)  #111 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    return _coconut_tail_call_of(apply)(behavior, event)  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U40_U3e)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U40_U3e)  #117 (line in Coconut source)
 
 
-@_coconut_tco  #114 (line in Coconut source)
-def _coconut_op_U3c_U40(behavior: Behavior[T.Any], event: Event[T.Any]) -> Event[T.Any]:  #114 (line in Coconut source)
+@_coconut_tco  #124 (line in Coconut source)
+def _coconut_op_U3c_U40(behavior: Behavior[T.Any], event: Event[T.Any]) -> Event[T.Any]:  #124 (line in Coconut source)
     """
     (<@) :: Behavior b -> Event a -> Event b
     -- what the behavior is, whenever the event occurs
-    """  #118 (line in Coconut source)
-    return _coconut_tail_call_of(Event)(lambda step: event.at(step).__fmap__(lambda _: behavior.at(step)))  #119 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of(Event)(lambda step: event.at(step).__fmap__(lambda _: behavior.at(step)))  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U40)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U40)  #124 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
-def _coconut_op_U40_U3e(event: Event[T.Any], behavior: Behavior[T.Any]) -> Event[T.Any]:  #122 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def _coconut_op_U40_U3e(event: Event[T.Any], behavior: Behavior[T.Any]) -> Event[T.Any]:  #132 (line in Coconut source)
     """
     (@>) :: Event a -> Behavior b -> Event b
-    """  #125 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3c_U40))(behavior, event)  #126 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3c_U40))(behavior, event)  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U40_U3e)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U40_U3e)  #132 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #129 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #139 (line in Coconut source)
 
-@_coconut_tco  #129 (line in Coconut source)
-def filterApply(keep: Behavior[_coconut.typing.Callable[[_coconut_typevar_A_9], bool]], event: Event[_coconut_typevar_A_9]) -> Event[_coconut_typevar_A_9]:  #129 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def filterApply(keep: Behavior[_coconut.typing.Callable[[_coconut_typevar_A_9], bool]], event: Event[_coconut_typevar_A_9]) -> Event[_coconut_typevar_A_9]:  #139 (line in Coconut source)
     """
     filterApply :: Behavior (a -> Bool) -> Event a -> Event a
-    """  #132 (line in Coconut source)
-    return _coconut_tail_call_of(filterJust)(apply(keep.__fmap__(lambda ok: lambda x: Just(x) if ok(x) else nothing), event))  #133 (line in Coconut source)
+    """  #142 (line in Coconut source)
+    return _coconut_tail_call_of(filterJust)(apply(keep.__fmap__(lambda ok: lambda x: Just(x) if ok(x) else nothing), event))  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterApply)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterApply)  #139 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #136 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #146 (line in Coconut source)
 
-@_coconut_tco  #136 (line in Coconut source)
-def whenE(on: Behavior[bool], event: Event[_coconut_typevar_A_10]) -> Event[_coconut_typevar_A_10]:  #136 (line in Coconut source)
+@_coconut_tco  #146 (line in Coconut source)
+def whenE(on: Behavior[bool], event: Event[_coconut_typevar_A_10]) -> Event[_coconut_typevar_A_10]:  #146 (line in Coconut source)
     """
     whenE :: Behavior Bool -> Event a -> Event a
     -- the event, but only while the behavior is True
-    """  #140 (line in Coconut source)
-    return _coconut_tail_call_of(filterApply)(on.__fmap__(const), event)  #141 (line in Coconut source)
+    """  #150 (line in Coconut source)
+    return _coconut_tail_call_of(filterApply)(on.__fmap__(const), event)  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(whenE)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(whenE)  #146 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #144 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #144 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #154 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #154 (line in Coconut source)
 
-def split(event: Event[Either[_coconut_typevar_A_11, _coconut_typevar_B_4]]) -> (_coconut.typing.Tuple[Event[_coconut_typevar_A_11], Event[_coconut_typevar_B_4]]):  #144 (line in Coconut source)
+def split(event: Event[Either[_coconut_typevar_A_11, _coconut_typevar_B_4]]) -> (_coconut.typing.Tuple[Event[_coconut_typevar_A_11], Event[_coconut_typevar_B_4]]):  #154 (line in Coconut source)
     """
     split :: Event (Either a b) -> (Event a, Event b)
-    """  #147 (line in Coconut source)
-    return (  #148 (line in Coconut source)
-        filterJust(event.__fmap__(lambda x: Just(x.x) if (isinstance)(x, Left) else nothing)),  #149 (line in Coconut source)
-        filterJust(event.__fmap__(lambda x: Just(x.x) if (isinstance)(x, Right) else nothing)))  #150 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return (  #158 (line in Coconut source)
+        filterJust(event.__fmap__(lambda x: Just(x.x) if (isinstance)(x, Left) else nothing)),  #159 (line in Coconut source)
+        filterJust(event.__fmap__(lambda x: Just(x.x) if (isinstance)(x, Right) else nothing)))  #160 (line in Coconut source)
 
 
 # Accumulation:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #154 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #157 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #167 (line in Coconut source)
 
-@_coconut_tco  #157 (line in Coconut source)
-def stepper(initial: _coconut_typevar_A_12, event: Event[_coconut_typevar_A_12]) -> Moment[Behavior[_coconut_typevar_A_12]]:  #157 (line in Coconut source)
+@_coconut_tco  #167 (line in Coconut source)
+def stepper(initial: _coconut_typevar_A_12, event: Event[_coconut_typevar_A_12]) -> Moment[Behavior[_coconut_typevar_A_12]]:  #167 (line in Coconut source)
     """
     stepper :: MonadMoment m => a -> Event a -> m (Behavior a)
     -- the last value of the event; when it occurs, the behavior is still the value from before
-    """  #161 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda latch: Behavior(lambda _: latch.value, event), newLatch(initial, event.at))  #162 (line in Coconut source)
+    """  #171 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda latch: Behavior(lambda _: latch.value, event), newLatch(initial, event.at))  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stepper)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stepper)  #167 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #165 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #175 (line in Coconut source)
 
-@_coconut_tco  #165 (line in Coconut source)
-def accumE(initial: _coconut_typevar_A_13, event: Event[_coconut.typing.Callable[[_coconut_typevar_A_13], _coconut_typevar_A_13]]) -> Moment[Event[_coconut_typevar_A_13]]:  #165 (line in Coconut source)
+@_coconut_tco  #175 (line in Coconut source)
+def accumE(initial: _coconut_typevar_A_13, event: Event[_coconut.typing.Callable[[_coconut_typevar_A_13], _coconut_typevar_A_13]]) -> Moment[Event[_coconut_typevar_A_13]]:  #175 (line in Coconut source)
     """
     accumE :: MonadMoment m => a -> Event (a -> a) -> m (Event a)
     -- the event's functions, applied to the value from the last time
-    """  #169 (line in Coconut source)
+    """  #179 (line in Coconut source)
 
-    def accumulating(step: Step) -> Event[_coconut_typevar_A_13]:  #171 (line in Coconut source)
-        accumulated: Event[_coconut_typevar_A_13] = Event(lambda now: event.at(now).__fmap__(lambda func: func(latch.value)))  #172 (line in Coconut source)
-        latch = Latch(initial, accumulated.at)  #173 (line in Coconut source)
-        step.network.remember(latch)  #174 (line in Coconut source)
-        return accumulated  #175 (line in Coconut source)
+    def accumulating(step: Step) -> Event[_coconut_typevar_A_13]:  #181 (line in Coconut source)
+        accumulated: Event[_coconut_typevar_A_13] = Event(  #182 (line in Coconut source)
+            lambda now: event.at(now).__fmap__(lambda func: func(latch.value)))  #183 (line in Coconut source)
+        latch = Latch(initial, accumulated.at)  #185 (line in Coconut source)
+        step.network.remember(latch)  #186 (line in Coconut source)
+        return accumulated  #187 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(accumulating, None, lambda: {"Step": lambda: Step, "Event": lambda: Event, "_coconut_typevar_A_13": lambda: _coconut_typevar_A_13})  #171 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(atStep)(accumulating)  #177 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(accumulating, None, lambda: {"Step": lambda: Step, "Event": lambda: Event, "_coconut_typevar_A_13": lambda: _coconut_typevar_A_13})  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(accumE)  #165 (line in Coconut source)
+    return _coconut_tail_call_of(atStep)(accumulating)  #189 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(accumE)  #175 (line in Coconut source)
 
-@do  #180 (line in Coconut source)
-async def accumB(initial: _coconut_typevar_A_14, event: Event[_coconut.typing.Callable[[_coconut_typevar_A_14], _coconut_typevar_A_14]]) -> Moment[Behavior[_coconut_typevar_A_14]]:  #181 (line in Coconut source)
+
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #192 (line in Coconut source)
+
+@do  #192 (line in Coconut source)
+async def accumB(initial: _coconut_typevar_A_14, event: Event[_coconut.typing.Callable[[_coconut_typevar_A_14], _coconut_typevar_A_14]]) -> Moment[Behavior[_coconut_typevar_A_14]]:  #193 (line in Coconut source)
     """
     accumB :: MonadMoment m => a -> Event (a -> a) -> m (Behavior a)
     -- accumB(0, fmap(const((.+1)), e)) is how often e has occurred
-    """  #185 (line in Coconut source)
-    accumulated = await accumE(initial, event)  #186 (line in Coconut source)
-    return stepper(initial, accumulated)  #187 (line in Coconut source)
+    """  #197 (line in Coconut source)
+    accumulated = await accumE(initial, event)  #198 (line in Coconut source)
+    return stepper(initial, accumulated)  #199 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(accumB)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(accumB)  #192 (line in Coconut source)
 
 
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #190 (line in Coconut source)
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #190 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #202 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #202 (line in Coconut source)
 
-@do  #190 (line in Coconut source)
-async def mapAccum(initial: _coconut_typevar_S_0, event: Event[_coconut.typing.Callable[[_coconut_typevar_S_0], (_coconut.typing.Tuple[_coconut_typevar_A_15, _coconut_typevar_S_0])]]) -> Moment[(_coconut.typing.Tuple[Event[_coconut_typevar_A_15], Behavior[_coconut_typevar_S_0]])]:  #191 (line in Coconut source)
+@do  #202 (line in Coconut source)
+async def mapAccum(initial: _coconut_typevar_S_0, event: Event[_coconut.typing.Callable[[_coconut_typevar_S_0], (_coconut.typing.Tuple[_coconut_typevar_A_15, _coconut_typevar_S_0])]]) -> Moment[(_coconut.typing.Tuple[Event[_coconut_typevar_A_15], Behavior[_coconut_typevar_S_0]])]:  #203 (line in Coconut source)
     """
     mapAccum :: MonadMoment m => acc -> Event (acc -> (x, acc)) -> m (Event x, Behavior acc)
-    """  #194 (line in Coconut source)
-    pairs = await accumE((T.cast(T.Any, None), initial), event.__fmap__(lambda func: lambda pair: func(pair[1])))  #195 (line in Coconut source)
-    state = await stepper(initial, pairs.__fmap__(lambda pair: pair[1]))  #196 (line in Coconut source)
-    return Moment.__pure__((pairs.__fmap__(lambda pair: pair[0]), state))  #197 (line in Coconut source)
+    """  #206 (line in Coconut source)
+    pairs = await accumE(  #207 (line in Coconut source)
+        (T.cast(T.Any, None), initial), event.__fmap__(lambda func: lambda pair: func(pair[1])))  #208 (line in Coconut source)
+    state = await stepper(initial, pairs.__fmap__(lambda pair: pair[1]))  #210 (line in Coconut source)
+    return Moment.__pure__((pairs.__fmap__(lambda pair: pair[0]), state))  #211 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccum)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccum)  #202 (line in Coconut source)
 
 
-_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #200 (line in Coconut source)
+_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #214 (line in Coconut source)
 
-def unions(events: _coconut.typing.Sequence[Event[_coconut.typing.Callable[[_coconut_typevar_A_16], _coconut_typevar_A_16]]]) -> Event[_coconut.typing.Callable[[_coconut_typevar_A_16], _coconut_typevar_A_16]]:  #200 (line in Coconut source)
+def unions(events: _coconut.typing.Sequence[Event[_coconut.typing.Callable[[_coconut_typevar_A_16], _coconut_typevar_A_16]]]) -> Event[_coconut.typing.Callable[[_coconut_typevar_A_16], _coconut_typevar_A_16]]:  #214 (line in Coconut source)
     """
     unions :: [Event (a -> a)] -> Event (a -> a)
     -- for accumE and accumB; of those that occur at once, the last one's function is applied first
-    """  #204 (line in Coconut source)
-    return reduce(_coconut_lambda_partial(unionWith, lambda f, g: _coconut_forward_compose(g, f)), events) if events else never  #205 (line in Coconut source)
+    """  #218 (line in Coconut source)
+    return reduce(_coconut_lambda_partial(unionWith, lambda f, g: _coconut_forward_compose(g, f)), events) if events else never  #219 (line in Coconut source)
 
 
 # Higher-order:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #200 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #214 (line in Coconut source)
 
 
-_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #211 (line in Coconut source)
+_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #225 (line in Coconut source)
 
-@_coconut_tco  #211 (line in Coconut source)
-def valueB(behavior: Behavior[_coconut_typevar_A_17]) -> Moment[_coconut_typevar_A_17]:  #211 (line in Coconut source)
+@_coconut_tco  #225 (line in Coconut source)
+def valueB(behavior: Behavior[_coconut_typevar_A_17]) -> Moment[_coconut_typevar_A_17]:  #225 (line in Coconut source)
     """
     valueB :: MonadMoment m => Behavior a -> m a
     -- what the behavior is right now
-    """  #215 (line in Coconut source)
-    return _coconut_tail_call_of(atStep)(behavior.at)  #216 (line in Coconut source)
+    """  #229 (line in Coconut source)
+    return _coconut_tail_call_of(atStep)(behavior.at)  #230 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(valueB)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(valueB)  #225 (line in Coconut source)
 
 
-_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #219 (line in Coconut source)
+_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #233 (line in Coconut source)
 
-@_coconut_tco  #219 (line in Coconut source)
-def valueBLater(behavior: Behavior[_coconut_typevar_A_18]) -> Moment[_coconut.typing.Callable[[], _coconut_typevar_A_18]]:  #219 (line in Coconut source)
+@_coconut_tco  #233 (line in Coconut source)
+def valueBLater(behavior: Behavior[_coconut_typevar_A_18]) -> Moment[_coconut.typing.Callable[[], _coconut_typevar_A_18]]:  #233 (line in Coconut source)
     """
     valueBLater :: MonadMoment m => Behavior a -> m a
     -- what the behavior is right now, but only worked out when it's called,
     --  for behaviors that aren't defined yet
-    """  #224 (line in Coconut source)
-    return _coconut_tail_call_of(atStep)(lambda step: lambda: behavior.at(step))  #225 (line in Coconut source)
+    """  #238 (line in Coconut source)
+    return _coconut_tail_call_of(atStep)(lambda step: lambda: behavior.at(step))  #239 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(valueBLater)  #219 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(valueBLater)  #233 (line in Coconut source)
 
 
-_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #228 (line in Coconut source)
+_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #242 (line in Coconut source)
 
-@_coconut_tco  #228 (line in Coconut source)
-def observeE(event: Event[Moment[_coconut_typevar_A_19]]) -> Event[_coconut_typevar_A_19]:  #228 (line in Coconut source)
+@_coconut_tco  #242 (line in Coconut source)
+def observeE(event: Event[Moment[_coconut_typevar_A_19]]) -> Event[_coconut_typevar_A_19]:  #242 (line in Coconut source)
     """
     observeE :: Event (Moment a) -> Event a
     -- the results of doing the event's values when they occur
-    """  #232 (line in Coconut source)
-    return _coconut_tail_call_of(Event)(lambda step: event.at(step).__fmap__(lambda m: unIO(runMoment(m, step))))  #233 (line in Coconut source)
+    """  #246 (line in Coconut source)
+    return _coconut_tail_call_of(Event)(lambda step: event.at(step).__fmap__(lambda m: unIO(runMoment(m, step))))  #247 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(observeE)  #228 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(observeE)  #242 (line in Coconut source)
 
 
-_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #236 (line in Coconut source)
+_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #250 (line in Coconut source)
 
-@_coconut_tco  #236 (line in Coconut source)
-def switchE(event: Event[_coconut_typevar_A_20], events: Event[Event[_coconut_typevar_A_20]]) -> Moment[Event[_coconut_typevar_A_20]]:  #236 (line in Coconut source)
+@_coconut_tco  #250 (line in Coconut source)
+def switchE(event: Event[_coconut_typevar_A_20], events: Event[Event[_coconut_typevar_A_20]]) -> Moment[Event[_coconut_typevar_A_20]]:  #250 (line in Coconut source)
     """
     switchE :: MonadMoment m => Event a -> Event (Event a) -> m (Event a)
     -- event until events first occurs, and from then on the last of its values
-    """  #240 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda latch: Event(lambda step: latch.value.at(step)), newLatch(event, events.at))  #241 (line in Coconut source)
+    """  #254 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda latch: Event(lambda step: latch.value.at(step)), newLatch(event, events.at))  #255 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(switchE)  #236 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(switchE)  #250 (line in Coconut source)
 
 
-_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #244 (line in Coconut source)
+_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #258 (line in Coconut source)
 
-@_coconut_tco  #244 (line in Coconut source)
-def switchB(behavior: Behavior[_coconut_typevar_A_21], event: Event[Behavior[_coconut_typevar_A_21]]) -> Moment[Behavior[_coconut_typevar_A_21]]:  #244 (line in Coconut source)
+@_coconut_tco  #258 (line in Coconut source)
+def switchB(behavior: Behavior[_coconut_typevar_A_21], event: Event[Behavior[_coconut_typevar_A_21]]) -> Moment[Behavior[_coconut_typevar_A_21]]:  #258 (line in Coconut source)
     """
     switchB :: MonadMoment m => Behavior a -> Event (Behavior a) -> m (Behavior a)
     -- behavior until event first occurs, and from then on the last of its values
-    """  #248 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda latch: Behavior(  #249 (line in Coconut source)
-        lambda step: latch.value.at(step), unionWith(lambda new, _: new, event, Event(lambda step: latch.value.changed.at(step)))),  #250 (line in Coconut source)
-        newLatch(behavior, event.at))  #249 (line in Coconut source)
+    """  #262 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda latch: Behavior(  #263 (line in Coconut source)
+        lambda step: latch.value.at(step),  #264 (line in Coconut source)
+        unionWith(lambda new, _: new, event, Event(lambda step: latch.value.changed.at(step)))),  #265 (line in Coconut source)
+        newLatch(behavior, event.at))  #263 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(switchB)  #244 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(switchB)  #258 (line in Coconut source)
 
 
-_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #254 (line in Coconut source)
+_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #269 (line in Coconut source)
 
-@do  #254 (line in Coconut source)
-async def once(event: Event[_coconut_typevar_A_22]) -> Moment[Event[_coconut_typevar_A_22]]:  #255 (line in Coconut source)
+@do  #269 (line in Coconut source)
+async def once(event: Event[_coconut_typevar_A_22]) -> Moment[Event[_coconut_typevar_A_22]]:  #270 (line in Coconut source)
     """
     once :: MonadMoment m => Event a -> m (Event a)
     -- only the next time that the event occurs
-    """  #259 (line in Coconut source)
-    waiting = await stepper(True, event.__fmap__(const(False)))  #260 (line in Coconut source)
-    return Moment.__pure__(whenE(waiting, event))  #261 (line in Coconut source)
+    """  #274 (line in Coconut source)
+    waiting = await stepper(True, event.__fmap__(const(False)))  #275 (line in Coconut source)
+    return Moment.__pure__(whenE(waiting, event))  #276 (line in Coconut source)
 
 
 # Running:
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(once)  #254 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(once)  #269 (line in Coconut source)
 
 
-_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #267 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #267 (line in Coconut source)
+_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #282 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #282 (line in Coconut source)
 
-@_coconut_tco  #267 (line in Coconut source)
-def interpret(func: _coconut.typing.Callable[[Event[_coconut_typevar_A_23]], Moment[Event[_coconut_typevar_B_5]]], inputs: _coconut.typing.Sequence[Maybe[_coconut_typevar_A_23]]) -> IO[T.List[Maybe[_coconut_typevar_B_5]]]:  #267 (line in Coconut source)
+@_coconut_tco  #282 (line in Coconut source)
+def interpret(  #282 (line in Coconut source)
+    func: _coconut.typing.Callable[[Event[_coconut_typevar_A_23]], Moment[Event[_coconut_typevar_B_5]]],  #283 (line in Coconut source)
+    inputs: _coconut.typing.Sequence[Maybe[_coconut_typevar_A_23]]  #284 (line in Coconut source)
+    ) -> IO[T.List[Maybe[_coconut_typevar_B_5]]]:  #285 (line in Coconut source)
     """
     interpret :: (Event a -> Moment (Event b)) -> [Maybe a] -> IO [Maybe b]
     -- what comes out of an event for each thing that comes in (or doesn't), for testing
-    """  #271 (line in Coconut source)
+    """  #289 (line in Coconut source)
 
-    def interpreting() -> T.List[Maybe[_coconut_typevar_B_5]]:  #273 (line in Coconut source)
-        network = Network()  #274 (line in Coconut source)
-        source = object()  #275 (line in Coconut source)
-        incoming: Event[_coconut_typevar_A_23] = Event(lambda step: Just(step.inputs[source]) if source in step.inputs else nothing)  #276 (line in Coconut source)
-        result, _ = network.advance({}, lambda step: unIO(runMoment(asMoment(func(incoming)), step)))  #277 (line in Coconut source)
-        return [  #278 (line in Coconut source)
-            network.advance({source: x.x}, result.at)[0] if (isinstance)(x, Just) else nothing for x in inputs]  #279 (line in Coconut source)
+    def interpreting() -> T.List[Maybe[_coconut_typevar_B_5]]:  #291 (line in Coconut source)
+        network = Network()  #292 (line in Coconut source)
+        source = object()  #293 (line in Coconut source)
+        incoming: Event[_coconut_typevar_A_23] = Event(  #294 (line in Coconut source)
+            lambda step: Just(step.inputs[source]) if source in step.inputs else nothing)  #295 (line in Coconut source)
+        result, _ = network.advance(  #297 (line in Coconut source)
+            {}, lambda step: unIO(runMoment(asMoment(func(incoming)), step)))  #298 (line in Coconut source)
+        return [  #300 (line in Coconut source)
+            network.advance({source: x.x}, result.at)[0]  #301 (line in Coconut source)
+            if (isinstance)(x, Just)  #302 (line in Coconut source)
+            else nothing  #303 (line in Coconut source)
+            for x in inputs]  #304 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpreting, None, lambda: {"T": lambda: T, "Maybe": lambda: Maybe, "_coconut_typevar_B_5": lambda: _coconut_typevar_B_5})  #273 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpreting, None, lambda: {"T": lambda: T, "Maybe": lambda: Maybe, "_coconut_typevar_B_5": lambda: _coconut_typevar_B_5})  #291 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(IO)(interpreting)  #282 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(interpreting)  #307 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpret)  #267 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(interpret)  #282 (line in Coconut source)
 
 
-__all__ = [  #285 (line in Coconut source)
-    "Event",  #286 (line in Coconut source)
-    "Behavior",  #287 (line in Coconut source)
-    "Moment",  #288 (line in Coconut source)
-    "liftMoment",  #289 (line in Coconut source)
-    "never", "_coconut_op_U3c_U40_U3e", "_coconut_op_U3c_U40", "_coconut_op_U40_U3e",  #290 (line in Coconut source)
-    "laterE",  #294 (line in Coconut source)
-    "laterB",  #295 (line in Coconut source)
-    "unionWith",  #296 (line in Coconut source)
-    "mergeWith",  #297 (line in Coconut source)
-    "merge",  #298 (line in Coconut source)
-    "filterJust",  #299 (line in Coconut source)
-    "filterE",  #300 (line in Coconut source)
-    "apply",  #301 (line in Coconut source)
-    "filterApply",  #302 (line in Coconut source)
-    "whenE",  #303 (line in Coconut source)
-    "split",  #304 (line in Coconut source)
-    "stepper",  #305 (line in Coconut source)
-    "accumE",  #306 (line in Coconut source)
-    "accumB",  #307 (line in Coconut source)
-    "mapAccum",  #308 (line in Coconut source)
-    "unions",  #309 (line in Coconut source)
-    "valueB",  #310 (line in Coconut source)
-    "valueBLater",  #311 (line in Coconut source)
-    "observeE",  #312 (line in Coconut source)
-    "switchE",  #313 (line in Coconut source)
-    "switchB",  #314 (line in Coconut source)
-    "once",  #315 (line in Coconut source)
-    "interpret"]  #316 (line in Coconut source)
+__all__ = [  #310 (line in Coconut source)
+    "Event",  #311 (line in Coconut source)
+    "Behavior",  #312 (line in Coconut source)
+    "Moment",  #313 (line in Coconut source)
+    "liftMoment",  #314 (line in Coconut source)
+    "never", "_coconut_op_U3c_U40_U3e", "_coconut_op_U3c_U40", "_coconut_op_U40_U3e",  #315 (line in Coconut source)
+    "laterE",  #319 (line in Coconut source)
+    "laterB",  #320 (line in Coconut source)
+    "unionWith",  #321 (line in Coconut source)
+    "mergeWith",  #322 (line in Coconut source)
+    "merge",  #323 (line in Coconut source)
+    "filterJust",  #324 (line in Coconut source)
+    "filterE",  #325 (line in Coconut source)
+    "apply",  #326 (line in Coconut source)
+    "filterApply",  #327 (line in Coconut source)
+    "whenE",  #328 (line in Coconut source)
+    "split",  #329 (line in Coconut source)
+    "stepper",  #330 (line in Coconut source)
+    "accumE",  #331 (line in Coconut source)
+    "accumB",  #332 (line in Coconut source)
+    "mapAccum",  #333 (line in Coconut source)
+    "unions",  #334 (line in Coconut source)
+    "valueB",  #335 (line in Coconut source)
+    "valueBLater",  #336 (line in Coconut source)
+    "observeE",  #337 (line in Coconut source)
+    "switchE",  #338 (line in Coconut source)
+    "switchB",  #339 (line in Coconut source)
+    "once",  #340 (line in Coconut source)
+    "interpret"]  #341 (line in Coconut source)

@@ -19,7 +19,12 @@ from prelude.Network.Run.TCP import (
     runTCPClientWithSettings,
     runTCPServerWithSocketAndSettings,
 )
-from prelude.Network.Run.UDP import openServerSocket, runUDPClient, runUDPServer, runUDPServerFork
+from prelude.Network.Run.UDP import (
+    openServerSocket,
+    runUDPClient,
+    runUDPServer,
+    runUDPServerFork,
+)
 from prelude.Network.Socket import (
     AI_PASSIVE,
     Datagram,
@@ -31,7 +36,13 @@ from prelude.Network.Socket import (
     openSocket,
     socketPort,
 )
-from prelude.Network.Socket.ByteString import getContents, recv, recvFrom, sendAll, sendTo
+from prelude.Network.Socket.ByteString import (
+    getContents,
+    recv,
+    recvFrom,
+    sendAll,
+    sendTo,
+)
 from prelude.System.Timeout import timeout
 
 HOST = "127.0.0.1"
@@ -44,16 +55,29 @@ async def echo(s: Socket) -> IO[Unit]:
 
 
 def serving[A](
-    settings: ServerSettings, server: Socket -> IO[T.Any], use: (str, T.Any) -> IO[A],
+    settings: ServerSettings,
+    server: Socket -> IO[T.Any],
+    use: (str, T.Any) -> IO[A],
 ) -> A:
     """The result of an action that's given the port of a server, and the Async that runs it."""
 
     @do
     async def ran(s: Socket) -> IO[A]:
         port = await socketPort(s)
-        return withAsync(runTCPServerWithSocketAndSettings(settings, s, server), running => use(str(port), running))
+        return withAsync(
+            runTCPServerWithSocketAndSettings(settings, s, server),
+            running => use(str(port), running),
+        )
 
-    return unIO(bracket(resolve(Stream, Just(HOST), "0", [AI_PASSIVE()]).__bind__(openTCPServerSocket), close, ran))
+    return unIO(
+        bracket(
+            resolve(Stream, Just(HOST), "0", [AI_PASSIVE()]).__bind__(
+                openTCPServerSocket
+            ),
+            close,
+            ran,
+        )
+    )
 
 
 def ask(port: str, message: bytes) -> IO[bytes] =
@@ -62,13 +86,20 @@ def ask(port: str, message: bytes) -> IO[bytes] =
 
 def test_tcp() -> None:
     questions = [b"one", b"two", b"three"]
-    assert serving(ServerSettings(), echo, (port, _) => mapConcurrently(ask$(port), questions)) == questions
+    assert (
+        serving(
+            ServerSettings(), echo, (port, _) => mapConcurrently(ask$(port), questions)
+        )
+        == questions
+    )
 
 
 def test_exceptions_of_connections() -> None:
     errors: IORef[T.List[(bool; str)]] = unIO(newIORef([]))
 
-    def failing(s: Socket) -> IO[int] = recv(s, 10).__bind__(message => IO(() => int(message)))
+    def failing(s: Socket) -> IO[int] = recv(s, 10).__bind__(
+        message => IO(() => int(message))
+    )
 
     @do
     async def asked(port: str, _: T.Any) -> IO[bytes]:
@@ -76,7 +107,9 @@ def test_exceptions_of_connections() -> None:
         # the server goes on
         return runTCPClient(HOST, port, s => sendAll(s, b"3") `seqM` getContents(s))
 
-    note = (peer, err) => modifyIORef(errors, seen => [*seen, (peer != nothing, type(err).__name__)])
+    note = (peer, err) => modifyIORef(
+        errors, seen => [*seen, (peer != nothing, type(err).__name__)]
+    )
     assert serving(ServerSettings(settingsOnException=note), failing, asked) == b""
     assert unIO(readIORef(errors)) == [(True, "ValueError")]
 
@@ -100,7 +133,14 @@ def test_stopping() -> None:
         await wait(running)
         return pure(answer)
 
-    assert serving(ServerSettings(settingsInstallShutdownHandler=writeIORef$(stop)), echo, stopped) == b"ab"
+    assert (
+        serving(
+            ServerSettings(settingsInstallShutdownHandler=writeIORef$(stop)),
+            echo,
+            stopped,
+        )
+        == b"ab"
+    )
 
     # with a limit, connections that don't end are stopped
     @do
@@ -115,7 +155,10 @@ def test_stopping() -> None:
         await wait(running)
         return pure(rest)
 
-    limited = ServerSettings(settingsInstallShutdownHandler=writeIORef$(stop), settingsGracefulShutdownTimeout=Just(0))
+    limited = ServerSettings(
+        settingsInstallShutdownHandler=writeIORef$(stop),
+        settingsGracefulShutdownTimeout=Just(0),
+    )
     assert serving(limited, echo, given_up_on) == b""
 
 
@@ -149,7 +192,16 @@ def test_client_settings() -> None:
 
 
 def _free_port() -> str =
-    unIO(bracket(resolve(Datagram, Just(HOST), "0", []).__bind__(openServerSocket), close, socketPort)) |> str
+    (
+        unIO(
+            bracket(
+                resolve(Datagram, Just(HOST), "0", []).__bind__(openServerSocket),
+                close,
+                socketPort,
+            )
+        )
+        |> str
+    )
 
 
 def _asked_until_answered(message: bytes) -> (Socket, SockAddr) -> IO[bytes]:
@@ -173,11 +225,17 @@ def test_udp() -> None:
 
     port = _free_port()
     client = runUDPClient(HOST, port, _asked_until_answered(b"hello"))
-    assert unIO(withAsync(runUDPServer(Just(HOST), port, server), _ => client)) == b"HELLO"
+    assert (
+        unIO(withAsync(runUDPServer(Just(HOST), port, server), _ => client)) == b"HELLO"
+    )
 
 
 def test_udp_fork() -> None:
     port = _free_port()
     server = (s, message) => sendAll(s, message + b"!")
-    clients = mapConcurrently(message => runUDPClient(HOST, port, _asked_until_answered(message)), [b"a", b"b"])
-    assert unIO(withAsync(runUDPServerFork([HOST], port, server), _ => clients)) == [b"a!", b"b!"]
+    clients = mapConcurrently(
+        message => runUDPClient(HOST, port, _asked_until_answered(message)), [b"a", b"b"]
+    )
+    assert unIO(withAsync(runUDPServerFork([HOST], port, server), _ => clients)) == [
+        b"a!", b"b!"
+    ]

@@ -15,18 +15,47 @@ from prelude.Data.IORef import IORef, modifyIORef, readIORef, writeIORef
 from prelude.Hedgehog.Internal import Seed as _Seed
 from prelude.Hedgehog.Internal.Program import Halted, Program, evaluate
 from prelude.Hedgehog.Internal.Property import (
-    Coverage, EarlyTermination, Failure, Group, NoConfidenceTermination, Property, PropertyConfig, PropertyName,
-    PropertyT, Skip, SkipNothing, SkipToShrink, combineCoverage, confidenceFailure, confidenceSuccess, coverageSuccess,
+    Coverage,
+    EarlyTermination,
+    Failure,
+    Group,
+    NoConfidenceTermination,
+    Property,
+    PropertyConfig,
+    PropertyName,
+    PropertyT,
+    Skip,
+    SkipNothing,
+    SkipToShrink,
+    combineCoverage,
+    confidenceFailure,
+    confidenceSuccess,
+    coverageSuccess,
     journalCoverage, toSkip, withSkip, withTests,
 )
 from prelude.Hedgehog.Internal.Report import (
-    Failed, GaveUp, OK, Paint, Progress, Report, Result, Running, Shrinking, Summary, fromResult, journalLogs,
+    Failed,
+    GaveUp,
+    OK,
+    Paint,
+    Progress,
+    Report,
+    Result,
+    Running,
+    Shrinking,
+    Summary,
+    fromResult,
+    journalLogs,
     mkFailure, paintColor, paintNothing, renderProgress, renderResult, renderSummary,
 )
 from prelude.Hedgehog.Internal.Seed import Seed
 from prelude.Hedgehog.Internal.Tree import Effect, Node, Step
 from prelude.Hedgehog.Range import Size
-from prelude.System.Console.ANSI import clearFromCursorToScreenEndCode, cursorUpLineCode, hSupportsANSI
+from prelude.System.Console.ANSI import (
+    clearFromCursorToScreenEndCode,
+    cursorUpLineCode,
+    hSupportsANSI,
+)
 
 
 # Running one test. (These run in IO's place, as plain functions.)
@@ -36,17 +65,24 @@ def _forced(step: Step[T.Any]) -> Node[T.Any]? =
     unIO(step.action) if step `isinstance` Effect else step
 
 
-def _is_failure(node: Node[T.Any]?) -> bool = node is not None and node.value `isinstance` Halted
+def _is_failure(node: Node[T.Any]?) -> bool = (
+    node is not None and node.value `isinstance` Halted
+)
 
 
 def _run_retrying(retries: int, tree: () -> Step[T.Any]) -> Node[T.Any]?:
     """Runs a test until it fails, up to so many more times."""
     node = _forced(tree())
-    return node if retries <= 0 or _is_failure(node) else _run_retrying(retries - 1, tree)
+    return (
+        node if retries <= 0 or _is_failure(node) else _run_retrying(retries - 1, tree)
+    )
 
 
 def _smallest(
-    config: PropertyConfig, update: Progress -> None, path: T.Tuple[int, ...], node: Node[T.Any]
+    config: PropertyConfig,
+    update: Progress -> None,
+    path: T.Tuple[int, ...],
+    node: Node[T.Any],
 ) -> Result:
     """takeSmallest: goes to the first shrink that fails too, for as long as there is one."""
     failed = mkFailure(len(path), path, None, node.value.failure, node.journal)
@@ -66,13 +102,18 @@ def _smallest(
     return _smallest(config, update, path + (i,), T.cast(Node[T.Any], child))
 
 
-def _shrunk_to(path: T.Tuple[int, ...], left: T.Tuple[int, ...], node: Node[T.Any]?) -> Result:
+def _shrunk_to(
+    path: T.Tuple[int, ...],
+    left: T.Tuple[int, ...],
+    node: Node[T.Any]?,
+) -> Result:
     """skipToShrink: takes the shrinks in a path, without looking for others."""
     if node is None:
         return GaveUp()
     if not left:
         return (
-            Failed(mkFailure(len(path), path, None, node.value.failure, node.journal)) if _is_failure(node)
+            Failed(mkFailure(len(path), path, None, node.value.failure, node.journal))
+            if _is_failure(node)
             else OK()
         )
     tree = next(iter(node.children()$[left[0] :]), None)
@@ -82,12 +123,22 @@ def _shrunk_to(path: T.Tuple[int, ...], left: T.Tuple[int, ...], node: Node[T.An
 # Running a property:
 
 
-data _Run(config: PropertyConfig, seed: Seed, program: Program, skip: Skip, update: Report[Progress] -> None):
+data _Run(
+    config: PropertyConfig,
+    seed: Seed,
+    program: Program,
+    skip: Skip,
+    update: Report[Progress] -> None,
+):
     """What stays the same while a property runs."""
 
 
 def checkReport(
-    config: PropertyConfig, size: Size, seed: Seed, m: PropertyT[IO, T.Any], update: Report[Progress] -> None
+    config: PropertyConfig,
+    size: Size,
+    seed: Seed,
+    m: PropertyT[IO, T.Any],
+    update: Report[Progress] -> None,
 ) -> IO[Report[Result]] =
     """
     checkReport
@@ -96,7 +147,11 @@ def checkReport(
     """
     IO(() => _tests(
         _Run(
-            config, seed, m.program, _detected_skip() if config.propertySkip is None else config.propertySkip, update
+            config,
+            seed,
+            m.program,
+            _detected_skip() if config.propertySkip is None else config.propertySkip,
+            update,
         ),
         0, 0, size, seed, {},
     ))
@@ -105,7 +160,14 @@ def checkReport(
 def _detected_skip() -> Skip = toSkip(_os.environ.get("HEDGEHOG_SKIP", ""))
 
 
-def _tests(run: _Run, tests: int, discards: int, size: Size, seed: Seed, coverage: Coverage[int]) -> Report[Result]:
+def _tests(
+    run: _Run,
+    tests: int,
+    discards: int,
+    size: Size,
+    seed: Seed,
+    coverage: Coverage[int],
+) -> Report[Result]:
     """Runs the rest of a property's tests, after so many."""
     run.update(Report(tests, discards, coverage, run.seed, Running()))
     ending = _ending(run, tests, coverage)
@@ -115,13 +177,17 @@ def _tests(run: _Run, tests: int, discards: int, size: Size, seed: Seed, coverag
         return Report(tests, discards, coverage, run.seed, GaveUp())
     s0, s1 = _Seed.split(seed)
     now = size % 100
-    skipped_tests, skipped_discards = (0, 0) if run.skip `isinstance` SkipNothing else run.skip[:2]
+    skipped_tests, skipped_discards = (
+        (0, 0) if run.skip `isinstance` SkipNothing else run.skip[:2]
+    )
     if skipped_tests > tests + 1:
         return _tests(run, tests + 1, discards, now + 1, s1, coverage)
     if skipped_discards > discards:
         return _tests(run, tests, discards + 1, now + 1, s1, coverage)
     node = _forced(evaluate(run.program, now, s0))
-    result = _outcome(run, node, status => Report(tests + 1, discards, coverage, run.seed, status))
+    result = _outcome(
+        run, node, status => Report(tests + 1, discards, coverage, run.seed, status)
+    )
     if result is not None:
         return Report(tests + 1, discards, coverage, run.seed, result)
     if node is None:
@@ -130,11 +196,19 @@ def _tests(run: _Run, tests: int, discards: int, size: Size, seed: Seed, coverag
     return _tests(run, tests + 1, discards, now + 1, s1, covered)
 
 
-def _outcome(run: _Run, node: Node[T.Any]?, report: Progress -> Report[Progress]) -> Result?:
+def _outcome(
+    run: _Run,
+    node: Node[T.Any]?,
+    report: Progress -> Report[Progress],
+) -> Result?:
     """How the property ends with this test, or None if it goes on."""
     match SkipToShrink(_, _, path) in run.skip:
         return _shrunk_to(path, path, node)
-    return _smallest(run.config, report ..> run.update, (), node) if node is not None and _is_failure(node) else None
+    return (
+        _smallest(run.config, report ..> run.update, (), node)
+        if node is not None and _is_failure(node)
+        else None
+    )
 
 
 def _ending(run: _Run, tests: int, coverage: Coverage[int]) -> Result?:
@@ -146,7 +220,8 @@ def _ending(run: _Run, tests: int, coverage: Coverage[int]) -> Result?:
     reached = is_checkpoint and confidenceSuccess(tests, confidence or 1, coverage)
     unreachable = is_checkpoint and confidenceFailure(tests, confidence or 1, coverage)
     is_enough = (
-        tests >= 100 and (reached or unreachable) if criteria `isinstance` EarlyTermination
+        tests >= 100 and (reached or unreachable)
+        if criteria `isinstance` EarlyTermination
         else tests >= criteria.tests
     )
     if not is_enough:
@@ -157,29 +232,47 @@ def _ending(run: _Run, tests: int, coverage: Coverage[int]) -> Result?:
         or is_covered and (criteria `isinstance` NoConfidenceTermination or reached)
     )
     problem = (
-        "Labels not sufficiently covered after" if criteria `isinstance` NoConfidenceTermination
+        "Labels not sufficiently covered after"
+        if criteria `isinstance` NoConfidenceTermination
         else "Test coverage cannot be reached after"
     )
-    return OK() if is_ok else Failed(mkFailure(0, (), coverage, Failure(None, f"{problem} {tests} tests"), ()))
+    return (
+        OK()
+        if is_ok
+        else Failed(
+            mkFailure(0, (), coverage, Failure(None, f"{problem} {tests} tests"), ())
+        )
+    )
 
 
 # Showing progress. What's still changing is kept below what's finished, if
 #  it's going to a terminal.
 
 
-data _Display(paint: Paint, is_live: bool, live: IORef[str], drawn_at: IORef[float], lock: T.Any):
+data _Display(
+    paint: Paint,
+    is_live: bool,
+    live: IORef[str],
+    drawn_at: IORef[float],
+    lock: T.Any,
+):
     """Where reports go."""
 
     def draw(self, finished: str?, live: () -> str, is_urgent: bool = False) -> None:
         """Prints something that's finished, and replaces what's live."""
         with self.lock:
             now = _time.monotonic()
-            if finished is None and not (self.is_live and (is_urgent or now - unIO(readIORef(self.drawn_at)) > 0.05)):
+            if finished is None and not (
+                self.is_live
+                and (is_urgent or now - unIO(readIORef(self.drawn_at)) > 0.05)
+            ):
                 return
             old = unIO(readIORef(self.live))
             new = live() if self.is_live else ""
             _sys.stdout.write("".join([
-                cursorUpLineCode(old.count("\n")) + clearFromCursorToScreenEndCode if old else "",
+                cursorUpLineCode(
+                    old.count("\n")
+                ) + clearFromCursorToScreenEndCode if old else "",
                 "" if finished is None else finished + "\n",
                 new,
             ]))
@@ -190,13 +283,18 @@ data _Display(paint: Paint, is_live: bool, live: IORef[str], drawn_at: IORef[flo
 
 def _new_display(color: bool) -> _Display =
     _Display(
-        paintColor if color else paintNothing, unIO(hSupportsANSI(_sys.stdout)), IORef(""), IORef(0.0),
+        paintColor if color else paintNothing,
+        unIO(hSupportsANSI(_sys.stdout)),
+        IORef(""),
+        IORef(0.0),
         _threading.Lock(),
     )
 
 
 def _lookup_bool(name: str) -> bool? =
-    {"0": False, "no": False, "false": False, "1": True, "yes": True, "true": True}.get(_os.environ.get(name, ""))
+    {"0": False, "no": False, "false": False, "1": True, "yes": True, "true": True}.get(
+        _os.environ.get(name, "")
+    )
 
 
 def _detected_color() -> bool = unIO(hSupportsANSI(_sys.stdout)) if chosen is None else chosen where:
@@ -219,7 +317,9 @@ def _check_alone(size: Size, seed: Seed, prop: Property) -> Report[Result]:
     display = _new_display(_detected_color())
     report = unIO(checkReport(
         prop.propertyConfig, size, seed, prop.propertyTest,
-        progress => display.draw(None, () => renderProgress(display.paint, None, progress) + "\n"),
+        progress => display.draw(
+            None, () => renderProgress(display.paint, None, progress) + "\n"
+        ),
     ))
     display.draw(renderResult(display.paint, None, report), const(""))
     return report
@@ -254,7 +354,10 @@ def recheckAt(seed: Seed, skip: Skip | str, prop: Property) -> IO[Unit] =
 
 
 data RunnerConfig(
-    runnerWorkers: int? = None, runnerColor: bool? = None, runnerSeed: Seed? = None, runnerVerbosity: int? = None
+    runnerWorkers: int? = None,
+    runnerColor: bool? = None,
+    runnerSeed: Seed? = None,
+    runnerVerbosity: int? = None,
 ):
     """
     data RunnerConfig = RunnerConfig
@@ -276,7 +379,9 @@ def checkGroup(config: RunnerConfig, group: Group) -> IO[bool] =
 def _checked_group(config: RunnerConfig, group: Group) -> bool:
     color = _detected_color() if config.runnerColor is None else config.runnerColor
     seed = _detected_seed() if config.runnerSeed is None else config.runnerSeed
-    workers = _detected_workers() if config.runnerWorkers is None else config.runnerWorkers
+    workers = (
+        _detected_workers() if config.runnerWorkers is None else config.runnerWorkers
+    )
     is_quiet = (
         _os.environ.get("HEDGEHOG_VERBOSITY") == "0" if config.runnerVerbosity is None
         else config.runnerVerbosity == 0
@@ -306,12 +411,18 @@ def _checked_group(config: RunnerConfig, group: Group) -> bool:
     def check_one(item: (int; (PropertyName; Property))) -> Result:
         i, (name, prop) = item
         changed(Summary(summaryWaiting=-1, summaryRunning=1))
-        report = unIO(checkReport(prop.propertyConfig, 0, seed, prop.propertyTest, update$(i)))
+        report = unIO(
+            checkReport(prop.propertyConfig, 0, seed, prop.propertyTest, update$(i))
+        )
         changed(Summary(summaryRunning=-1) `mappend` fromResult(report.reportStatus))
         with display.lock:
             unIO(modifyIORef(running, d => {k: v for k, v in d.items() if k != i}))
         display.draw(
-            None if is_quiet and report.reportStatus == OK() else renderResult(display.paint, name, report), live, True
+            None if is_quiet and report.reportStatus == OK() else renderResult(
+                display.paint, name, report
+            ),
+            live,
+            True,
         )
         return report.reportStatus
 

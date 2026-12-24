@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6a3c80af
+# __coconut_hash__ = 0x49c2356
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Codec/Picture/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -181,74 +181,79 @@ def interleaved(planes: _coconut.typing.Iterable[T.Any]) -> bytes:  #58 (line in
     """The first byte of each plane, then the second of each, and so on, as they are in an image."""  #59 (line in Coconut source)
     given = [plane if (isinstance)(plane, bytes) else bytes(plane) for plane in planes]  #60 (line in Coconut source)
     whole = bytearray(sum(map(len, given)))  #61 (line in Coconut source)
-    consume((whole.__setitem__(slice(i, None, len(given)), plane) for i, plane in enumerate(given)))  #62 (line in Coconut source)
-    return bytes(whole)  #63 (line in Coconut source)
+    consume(  #62 (line in Coconut source)
+        (whole.__setitem__(slice(i, None, len(given)), plane)  #63 (line in Coconut source)
+        for i, plane in enumerate(given)))  #64 (line in Coconut source)
+    return bytes(whole)  #66 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(interleaved)  #58 (line in Coconut source)
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def reordered(contents: bytes, size: int, order: _coconut.typing.Sequence[int]) -> bytes:  #66 (line in Coconut source)
-    """Bytes in groups of size, with the bytes at these positions in each: BGRA is RGB in the order [2, 1, 0]."""  #67 (line in Coconut source)
-    return _coconut_tail_call_of(interleaved)((contents[i::size] for i in order))  #68 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def reordered(contents: bytes, size: int, order: _coconut.typing.Sequence[int]) -> bytes:  #69 (line in Coconut source)
+    """Bytes in groups of size, with the bytes at these positions in each: BGRA is RGB in the order [2, 1, 0]."""  #70 (line in Coconut source)
+    return _coconut_tail_call_of(interleaved)((contents[i::size] for i in order))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reordered)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reordered)  #69 (line in Coconut source)
 
 
-def row_size(width: int, bits: int) -> int:  #71 (line in Coconut source)
-    """How many bytes a row of pixels with that many bits takes."""  #72 (line in Coconut source)
-    return (width * bits + 7) // 8  #73 (line in Coconut source)
+def row_size(width: int, bits: int) -> int:  #74 (line in Coconut source)
+    """How many bytes a row of pixels with that many bits takes."""  #75 (line in Coconut source)
+    return (width * bits + 7) // 8  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(row_size)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(row_size)  #74 (line in Coconut source)
 
 
-def unpacked(line: bytes, width: int, depth: int) -> bytes:  #76 (line in Coconut source)
-    """The numbers of 1, 2, 4, or 8 bits that a row starts with, one per byte."""  #77 (line in Coconut source)
-    return line if depth == 8 else ((b"".join)((map)(_SPLIT[depth].__getitem__, line)))[:width]  #78 (line in Coconut source)
+def unpacked(line: bytes, width: int, depth: int) -> bytes:  #79 (line in Coconut source)
+    """The numbers of 1, 2, 4, or 8 bits that a row starts with, one per byte."""  #80 (line in Coconut source)
+    return line if depth == 8 else ((b"".join)((map)(_SPLIT[depth].__getitem__, line)))[:width]  #81 (line in Coconut source)
 
 
 # for each depth less than 8, the numbers in each byte
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unpacked)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unpacked)  #79 (line in Coconut source)
 
 
-_SPLIT: T.Mapping[int, T.List[bytes]] = frozendict({  #82 (line in Coconut source)
-    depth: [  #83 (line in Coconut source)
-        bytes(((byte >> shift) & ((1 << depth) - 1) for shift in range(8 - depth, -1, -depth))) for byte in range(256)]  #84 (line in Coconut source)
-    for depth in (1, 2, 4)})  #86 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #82 (line in Coconut source)
+_SPLIT: T.Mapping[int, T.List[bytes]] = frozendict({  #85 (line in Coconut source)
+    depth: [  #86 (line in Coconut source)
+        bytes(  #87 (line in Coconut source)
+            ((byte >> shift) & ((1 << depth) - 1)  #88 (line in Coconut source)
+            for shift in range(8 - depth, -1, -depth)))  #89 (line in Coconut source)
+        for byte in range(256)]  #91 (line in Coconut source)
+    for depth in (1, 2, 4)})  #93 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #85 (line in Coconut source)
 
 
-def written(size: int, runs: _coconut.typing.Iterable[(_coconut.typing.Tuple[int, bytes])]) -> bytes:  #90 (line in Coconut source)
-    """size bytes, with each run at its position (what's outside is left out), and zeros where there aren't any."""  #91 (line in Coconut source)
-    whole = bytearray(size)  #92 (line in Coconut source)
+def written(size: int, runs: _coconut.typing.Iterable[(_coconut.typing.Tuple[int, bytes])]) -> bytes:  #97 (line in Coconut source)
+    """size bytes, with each run at its position (what's outside is left out), and zeros where there aren't any."""  #98 (line in Coconut source)
+    whole = bytearray(size)  #99 (line in Coconut source)
 
-    def write(start: int, run: bytes) -> None:  #94 (line in Coconut source)
-        inside = run[:max(0, size - start)]  #95 (line in Coconut source)
-        whole[start:start + len(inside)] = inside  # NOQA (only while it's being made)  #96 (line in Coconut source)
+    def write(start: int, run: bytes) -> None:  #101 (line in Coconut source)
+        inside = run[:max(0, size - start)]  #102 (line in Coconut source)
+        whole[start:start + len(inside)] = inside  # NOQA (only while it's being made)  #103 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write, None, lambda: {"int": lambda: int, "bytes": lambda: bytes})  #94 (line in Coconut source)
-
-
-    consume(starmap(write, runs))  #98 (line in Coconut source)
-    return bytes(whole)  #99 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write, None, lambda: {"int": lambda: int, "bytes": lambda: bytes})  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(written)  #90 (line in Coconut source)
+    consume(starmap(write, runs))  #105 (line in Coconut source)
+    return bytes(whole)  #106 (line in Coconut source)
 
 
-__all__ = [  #102 (line in Coconut source)
-    "ImageError",  #103 (line in Coconut source)
-    "decoding",  #104 (line in Coconut source)
-    "big_endian",  #105 (line in Coconut source)
-    "little_endian",  #106 (line in Coconut source)
-    "take_bytes",  #107 (line in Coconut source)
-    "encoded_bytes",  #108 (line in Coconut source)
-    "decoded_array",  #109 (line in Coconut source)
-    "interleaved",  #110 (line in Coconut source)
-    "reordered",  #111 (line in Coconut source)
-    "row_size",  #112 (line in Coconut source)
-    "unpacked",  #113 (line in Coconut source)
-    "written"]  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(written)  #97 (line in Coconut source)
+
+
+__all__ = [  #109 (line in Coconut source)
+    "ImageError",  #110 (line in Coconut source)
+    "decoding",  #111 (line in Coconut source)
+    "big_endian",  #112 (line in Coconut source)
+    "little_endian",  #113 (line in Coconut source)
+    "take_bytes",  #114 (line in Coconut source)
+    "encoded_bytes",  #115 (line in Coconut source)
+    "decoded_array",  #116 (line in Coconut source)
+    "interleaved",  #117 (line in Coconut source)
+    "reordered",  #118 (line in Coconut source)
+    "row_size",  #119 (line in Coconut source)
+    "unpacked",  #120 (line in Coconut source)
+    "written"]  #121 (line in Coconut source)

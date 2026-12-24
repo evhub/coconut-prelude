@@ -77,7 +77,15 @@ from prelude.Diagrams.TwoD.Attributes import (
     Texture,
     getFillTexture,
 )
-from prelude.Diagrams.TwoD.Image import DImage, ImageData, ImageNative, ImageRaster, ImageRef, image, loadImageEmb
+from prelude.Diagrams.TwoD.Image import (
+    DImage,
+    ImageData,
+    ImageNative,
+    ImageRaster,
+    ImageRef,
+    image,
+    loadImageEmb,
+)
 from prelude.Diagrams.TwoD.Path import Clip, EvenOdd, _fillRule
 from prelude.Diagrams.TwoD.Text import (
     BaselineText,
@@ -150,7 +158,14 @@ from prelude.Graphics.Svg.Attributes import (
 )
 from prelude.Graphics.Svg.Attributes import operator <<-
 from prelude.Graphics.Svg import prettyText
-from prelude.Graphics.Svg.Core import Attribute, Element, makeAttribute, renderBS, toElement, with_
+from prelude.Graphics.Svg.Core import (
+    Attribute,
+    Element,
+    makeAttribute,
+    renderBS,
+    toElement,
+    with_,
+)
 from prelude.Graphics.Svg.Elements import (
     a_,
     clipPath_,
@@ -211,7 +226,9 @@ def _number(x: float) -> str:
 def _numbers(xs: float$[]) -> str = ",".join(map(_number, xs))
 
 
-def _matrix(t: Transformation) -> str = f"matrix({_numbers((t.xx, t.yx, t.xy, t.yy, t.dx, t.dy))})"
+def _matrix(t: Transformation) -> str = (
+    f"matrix({_numbers((t.xx, t.yx, t.xy, t.yy, t.dx, t.dy))})"
+)
 
 
 def _rgb(c: AnyColour) -> (str; float):
@@ -255,7 +272,13 @@ case def _spread:
 
 def _stop(stop: GradientStop) -> Element:
     colour, alpha = _rgb(stop.color)
-    return stop_([Stop_color_ <<- colour, Offset_ <<- _number(stop.fraction), Stop_opacity_ <<- _number(alpha)])
+    return stop_(
+        [
+            Stop_color_ <<- colour,
+            Offset_ <<- _number(stop.fraction),
+            Stop_opacity_ <<- _number(alpha),
+        ]
+    )
 
 
 case def _gradient:
@@ -284,7 +307,10 @@ case def _gradient:
         # an SVG gradient starts in the middle of the inner circle, which gets the first colour
     ], *map(_stop, [
         *(stop._replace(fraction=r0 / r1) for stop in stops[:1]),
-        *(stop._replace(fraction=(r0 + stop.fraction * (r1 - r0)) / r1) for stop in stops),
+        *(
+            stop._replace(fraction=(r0 + stop.fraction * (r1 - r0)) / r1)
+            for stop in stops
+        ),
     ]))
     case(_, _) = mempty
 
@@ -304,12 +330,17 @@ def _part(style: Style, kind: type, func: T.Any -> T.Any, default: T.Any) -> T.A
             return default
 
 
-def _faded(opacity: float, tag: AttrTag) -> T.List[Attribute] = [tag <<- _number(opacity)] if opacity != 1 else []
+def _faded(opacity: float, tag: AttrTag) -> T.List[Attribute] = (
+    [tag <<- _number(opacity)] if opacity != 1 else []
+)
 
 
 def _fill_attributes(key: str, style: Style, texture: Texture) -> T.List[Attribute]:
     paint, alpha = _paint(key, texture)
-    return [Fill_ <<- paint, *_faded(alpha * _part(style, FillOpacity, .getFillOpacity, 1), Fill_opacity_)]
+    return [
+        Fill_ <<- paint,
+        *_faded(alpha * _part(style, FillOpacity, .getFillOpacity, 1), Fill_opacity_),
+    ]
 
 
 case def _cap:
@@ -330,18 +361,31 @@ def _line_attributes(key: str, style: Style) -> T.List[Attribute]:
     width = _part(style, LineWidth, .getLineWidth, 0)
     if not width:
         return [Stroke_ <<- "none"]
-    paint, alpha = _part(style, LineTexture, x => _paint(key, x.getLineTexture), ("rgb(0,0,0)", 1))
+    paint, alpha = _part(
+        style, LineTexture, x => _paint(key, x.getLineTexture), ("rgb(0,0,0)", 1)
+    )
     lengths, offset = _part(style, Dashing, x => (x.lengths, x.offset), ((), 0))
     return [
         *([Stroke_ <<- paint] if paint != "rgb(0,0,0)" else []),
-        *_faded(alpha * _part(style, StrokeOpacity, .getStrokeOpacity, 1), Stroke_opacity_),
+        *_faded(
+            alpha * _part(style, StrokeOpacity, .getStrokeOpacity, 1), Stroke_opacity_
+        ),
         Stroke_width_ <<- _number(width),
         *_cap(style |> view$(_lineCap)),
         *_join(style |> view$(_lineJoin)),
         *_part(style, LineMiterLimit, x => (
-            [Stroke_miterlimit_ <<- _number(x.getLineMiterLimit)] if x.getLineMiterLimit != 10 else []
+            [Stroke_miterlimit_ <<- _number(x.getLineMiterLimit)]
+            if x.getLineMiterLimit != 10
+            else []
         ), []),
-        *([Stroke_dasharray_ <<- _numbers(lengths), Stroke_dashoffset_ <<- _number(offset)] if lengths else []),
+        *(
+            [
+                Stroke_dasharray_ <<- _numbers(lengths),
+                Stroke_dashoffset_ <<- _number(offset),
+            ]
+            if lengths
+            else []
+        ),
     ]
 
 
@@ -366,7 +410,11 @@ def _font_attributes(style: Style) -> T.List[Attribute]:
         Font_size_ <<- _part(style, FontSize, getFontSize ..> _number, "1") + "px",
         *([Font_style_ <<- "italic"] if slant `isinstance` FontSlantItalic else []),
         *([Font_style_ <<- "oblique"] if slant `isinstance` FontSlantOblique else []),
-        *([] if weight `isinstance` FontWeightNormal else [Font_weight_ <<- _weight(weight)]),
+        *(
+            []
+            if weight `isinstance` FontWeightNormal
+            else [Font_weight_ <<- _weight(weight)]
+        ),
         *_part(style, Font, x => [Font_family_ <<- x.getFont], []),
     ]
 
@@ -400,21 +448,40 @@ case def _drawn_prim:
     case(prefix, style, used, class Path() as path):
         fill_id, line_id = f"{prefix}gradient{used + 1}", f"{prefix}gradient{used + 2}"
         # only loops have an inside
-        fill = _part(style, FillTexture, getFillTexture, None) if all(map(isLoop, path.trails)) else None
+        fill = (
+            _part(style, FillTexture, getFillTexture, None)
+            if all(map(isLoop, path.trails))
+            else None
+        )
         line = _part(style, LineTexture, .getLineTexture, None)
         element = path_([
             D_ <<- _path_text(path),
-            *([Fill_ <<- "none"] if fill is None else _fill_attributes(fill_id, style, fill)),
-            *([Fill_rule_ <<- "evenodd"] if style |> view$(_fillRule) |> (. `isinstance` EvenOdd) else []),
+            *(
+                [Fill_ <<- "none"]
+                if fill is None
+                else _fill_attributes(fill_id, style, fill)
+            ),
+            *(
+                [Fill_rule_ <<- "evenodd"]
+                if style |> view$(_fillRule) |> (. `isinstance` EvenOdd)
+                else []
+            ),
             *_line_attributes(line_id, style),
             *_faded(_part(style, Opacity, .getOpacity, 1), Opacity_),
         ])
         after, clipped_element = _clipped(prefix, style, used + 2, element)
-        return (after, _defined(_gradient(fill_id, fill), _gradient(line_id, line)) <> clipped_element)
+        return (
+            after,
+            _defined(
+                _gradient(fill_id, fill), _gradient(line_id, line)
+            ) <> clipped_element,
+        )
     case(prefix, style, used, Text(t, alignment, s)):
         fill_id = f"{prefix}gradient{used + 1}"
         upright = t.__mappend__(reflectionY)
-        fill = _part(style, FillTexture, getFillTexture ..> .__transform__(inv(upright)), None)
+        fill = _part(
+            style, FillTexture, getFillTexture ..> .__transform__(inv(upright)), None
+        )
         across, down = _text_alignment(alignment)
         element = text_([
             Transform_ <<- _matrix(upright),
@@ -428,13 +495,22 @@ case def _drawn_prim:
         after, clipped_element = _clipped(prefix, style, used + 1, element)
         return (after, _defined(_gradient(fill_id, fill)) <> clipped_element)
     case(prefix, style, used, DImage(contents, w, h, t)) = _clipped(prefix, style, used, image_([
-        Transform_ <<- _matrix(t.__mappend__(reflectionY).__mappend__(Transformation(1, 0, 0, 1, -w / 2, -h / 2))),
+        Transform_ <<- _matrix(
+            t.__mappend__(reflectionY).__mappend__(
+                Transformation(1, 0, 0, 1, -w / 2, -h / 2)
+            )
+        ),
         Width_ <<- w,
         Height_ <<- h,
         XlinkHref_ <<- _image_link(contents),
         *_faded(_part(style, Opacity, .getOpacity, 1), Opacity_),
     ]))
-    case(prefix, style, used, element `isinstance` Element) = _clipped(prefix, style, used, element)
+    case(
+        prefix,
+        style,
+        used,
+        element `isinstance` Element,
+    ) = _clipped(prefix, style, used, element)
     case(prefix, style, used, x if x `defines` "__render__") =
         _drawn_prim(prefix, style, used, method(x, "__render__")(SVG()))
     case(_, _, _, x) = noInstance("Renderable", x)
@@ -466,7 +542,9 @@ def dataUri(mime: str, contents: bytes) -> str =
 
 def _drawn(prefix: str, style: Style, used: int, tree: RTree) -> _Rendered:
     def below(inner: Style) -> _Rendered:
-        after, elements = mapAccumL((n, t) => _drawn(prefix, inner, n, t), used, tree.subForest)
+        after, elements = mapAccumL(
+            (n, t) => _drawn(prefix, inner, n, t), used, tree.subForest
+        )
         return (after, reduce((<>), elements, toElement("")))
 
     def around(func: Element -> Element) -> _Rendered:
@@ -504,7 +582,14 @@ class SVG(Backend):
         w, h = specToSize(100, options.size)
         _, drawn = _drawn(options.idPrefix, Style(), 0, tree)
         page = with_(
-            svg11_(*([defs_([], options.definitions)] if options.definitions is not None else []), drawn),
+            svg11_(
+                *(
+                    [defs_([], options.definitions)]
+                    if options.definitions is not None
+                    else []
+                ),
+                drawn,
+            ),
             [
                 Width_ <<- _number(w),
                 Height_ <<- _number(h),

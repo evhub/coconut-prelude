@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x45557e11
+# __coconut_hash__ = 0x46b9a875
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_dlist_ordered.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -104,159 +104,175 @@ from prelude import fmap  #7 (line in Coconut source)
 from prelude import bind  #7 (line in Coconut source)
 from prelude import foldr  #7 (line in Coconut source)
 from prelude import toList  #7 (line in Coconut source)
-from prelude.Control.Monad.Writer import execWriter  #8 (line in Coconut source)
-from prelude.Control.Monad.Writer import tell  #8 (line in Coconut source)
-from prelude.Control.Monad import mapM_  #9 (line in Coconut source)
-import prelude.Data.DList as D  #10 (line in Coconut source)
-import prelude.Data.List.Ordered as O  #11 (line in Coconut source)
-from prelude.Test.QuickCheck import quickCheckResult  #12 (line in Coconut source)
-from prelude.Test.QuickCheck import isSuccess  #12 (line in Coconut source)
-from prelude import unIO  #13 (line in Coconut source)
+from prelude.Control.Monad.Writer import execWriter  #21 (line in Coconut source)
+from prelude.Control.Monad.Writer import tell  #21 (line in Coconut source)
+from prelude.Control.Monad import mapM_  #22 (line in Coconut source)
+import prelude.Data.DList as D  #23 (line in Coconut source)
+import prelude.Data.List.Ordered as O  #24 (line in Coconut source)
+from prelude.Test.QuickCheck import quickCheckResult  #25 (line in Coconut source)
+from prelude.Test.QuickCheck import isSuccess  #25 (line in Coconut source)
+from prelude import unIO  #26 (line in Coconut source)
 
 
-@_coconut_tco  #16 (line in Coconut source)
-def holds(prop: T.Any) -> bool:  #16 (line in Coconut source)
-    return _coconut_tail_call_of(isSuccess)(unIO(quickCheckResult(prop)))  #16 (line in Coconut source)
+@_coconut_tco  #29 (line in Coconut source)
+def holds(prop: T.Any) -> bool:  #29 (line in Coconut source)
+    return _coconut_tail_call_of(isSuccess)(unIO(quickCheckResult(prop)))  #29 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(holds)  #16 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(holds)  #29 (line in Coconut source)
 
 
-def test_dlist() -> None:  #19 (line in Coconut source)
-    xs = D.fromList([1, 2, 3])  #20 (line in Coconut source)
-    assert D.toList(D.cons(0, D.snoc(xs, 4))) == [0, 1, 2, 3, 4] == toList(D.cons(0, D.snoc(xs, 4)))  #21 (line in Coconut source)
-    assert D.toList((mappend)((mappend)(xs, D.empty), xs)) == [1, 2, 3] * 2  #22 (line in Coconut source)
-    assert D.toList(mconcat([D.singleton(i) for i in range(5)])) == list(range(5))  #23 (line in Coconut source)
-    assert D.toList(D.concat([])) == [] and D.toList((mappend)(mempty, xs)) == [1, 2, 3]  #24 (line in Coconut source)
-    assert (D.head(xs), D.tail(xs), D.apply(xs, [9,])) == (1, [2, 3], [1, 2, 3, 9])  #25 (line in Coconut source)
-    assert D.toList(D.replicate(3, "a")) == ["a",] * 3  #26 (line in Coconut source)
-    assert D.unfoldr(lambda n: Just((n, n - 1)) if n else nothing, 3) == D.fromList([3, 2, 1])  #27 (line in Coconut source)
-    assert D.foldr((_coconut_minus), 0, xs) == 2 == foldr((_coconut_minus), 0, xs)  #28 (line in Coconut source)
-    assert D.intercalate(D.fromList([0, 0]), [xs, D.singleton(7), xs]) == D.fromList([1, 2, 3, 0, 0, 7, 0, 0, 1, 2, 3])  #29 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_dlist)  #19 (line in Coconut source)
-
-
-def test_dlist_instances() -> None:  #32 (line in Coconut source)
+def test_dlist() -> None:  #32 (line in Coconut source)
     xs = D.fromList([1, 2, 3])  #33 (line in Coconut source)
-    assert show(xs) == "fromList [1,2,3]" and show(Just(xs)) == "Just (fromList [1,2,3])"  #34 (line in Coconut source)
-    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), xs) == D.fromList([2, 3, 4]) == D.map((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), xs)  #35 (line in Coconut source)
-    assert D.toList((bind)(xs, (lambda x: D.replicate(x, x)))) == [1, 2, 2, 3, 3, 3]  #36 (line in Coconut source)
-    assert traverse(lambda x: Just(x * 2) if x else nothing, xs) == Just(D.fromList([2, 4, 6]))  #37 (line in Coconut source)
-    assert xs < D.fromList([1, 3]) and not D.empty and xs  #38 (line in Coconut source)
-    assert len({xs, D.cons(1, D.fromList([2, 3]))}) == 1  #39 (line in Coconut source)
+    assert (  #34 (line in Coconut source)
+        D.toList(D.cons(0, D.snoc(xs, 4)))  #35 (line in Coconut source)
+        == [0, 1, 2, 3, 4]  #36 (line in Coconut source)
+        == toList(D.cons(0, D.snoc(xs, 4))))  #37 (line in Coconut source)
+    assert D.toList((mappend)((mappend)(xs, D.empty), xs)) == [1, 2, 3] * 2  #39 (line in Coconut source)
+    assert D.toList(mconcat([D.singleton(i) for i in range(5)])) == list(range(5))  #40 (line in Coconut source)
+    assert D.toList(D.concat([])) == [] and D.toList((mappend)(mempty, xs)) == [1, 2, 3]  #41 (line in Coconut source)
+    assert (D.head(xs), D.tail(xs), D.apply(xs, [9,])) == (1, [2, 3], [1, 2, 3, 9])  #42 (line in Coconut source)
+    assert D.toList(D.replicate(3, "a")) == ["a",] * 3  #43 (line in Coconut source)
+    assert D.unfoldr(lambda n: Just((n, n - 1)) if n else nothing, 3) == D.fromList([3, 2, 1])  #44 (line in Coconut source)
+    assert D.foldr((_coconut_minus), 0, xs) == 2 == foldr((_coconut_minus), 0, xs)  #45 (line in Coconut source)
+    assert D.intercalate(D.fromList([0, 0]), [xs, D.singleton(7), xs]) == D.fromList(  #46 (line in Coconut source)
+        [1, 2, 3, 0, 0, 7, 0, 0, 1, 2, 3])  #47 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_dlist)  #32 (line in Coconut source)
+
+
+def test_dlist_instances() -> None:  #51 (line in Coconut source)
+    xs = D.fromList([1, 2, 3])  #52 (line in Coconut source)
+    assert show(xs) == "fromList [1,2,3]" and show(Just(xs)) == "Just (fromList [1,2,3])"  #53 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), xs) == D.fromList([2, 3, 4]) == D.map((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), xs)  #54 (line in Coconut source)
+    assert D.toList((bind)(xs, (lambda x: D.replicate(x, x)))) == [1, 2, 2, 3, 3, 3]  #55 (line in Coconut source)
+    assert traverse(lambda x: Just(x * 2) if x else nothing, xs) == Just(  #56 (line in Coconut source)
+        D.fromList([2, 4, 6]))  #57 (line in Coconut source)
+    assert xs < D.fromList([1, 3]) and not D.empty and xs  #59 (line in Coconut source)
+    assert len({xs, D.cons(1, D.fromList([2, 3]))}) == 1  #60 (line in Coconut source)
 # however long it is, and whichever way it's nested
-    assert D.toList(reduce(D.snoc, range(50000), D.empty)) == list(range(50000))  #41 (line in Coconut source)
-    assert D.toList(reduce(lambda acc, x: D.cons(x, acc), range(50000), D.empty)) == list(range(50000))[::-1]  #42 (line in Coconut source)
-    out: T.Any = execWriter(mapM_(lambda x: tell(D.singleton(x)), range(1000)))  #43 (line in Coconut source)
-    assert D.toList(out) == list(range(1000))  #44 (line in Coconut source)
+    assert D.toList(reduce(D.snoc, range(50000), D.empty)) == list(range(50000))  #62 (line in Coconut source)
+    assert (  #63 (line in Coconut source)
+        D.toList(reduce(lambda acc, x: D.cons(x, acc), range(50000), D.empty))  #64 (line in Coconut source)
+        == list(range(50000))[::-1])  #65 (line in Coconut source)
+    out: T.Any = execWriter(mapM_(lambda x: tell(D.singleton(x)), range(1000)))  #67 (line in Coconut source)
+    assert D.toList(out) == list(range(1000))  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_dlist_instances)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_dlist_instances)  #51 (line in Coconut source)
 
 
-def test_ordered_sets_and_bags() -> None:  #47 (line in Coconut source)
-    cases = [  #48 (line in Coconut source)
-        (O.isect, [3, 4], [1, 2, 2]),  #49 (line in Coconut source)
-        (O.union, [1, 2, 3, 4, 5, 6], [1, 1, 1, 2, 2, 2]),  #50 (line in Coconut source)
-        (O.minus, [1, 2], [2,]),  #51 (line in Coconut source)
-        (O.minus_, [1, 2], []),  #52 (line in Coconut source)
-        (O.xunion, [1, 2, 5, 6], [1, 1, 2]),  #53 (line in Coconut source)
-        (O.merge, [1, 2, 3, 3, 4, 4, 5, 6], [1, 1, 1, 1, 2, 2, 2, 2, 2])]  #54 (line in Coconut source)
-    assert [list(func([1, 2, 3, 4], [3, 4, 5, 6])) for func, _, _ in cases] == [sets for _, sets, _ in cases]  #56 (line in Coconut source)
-    assert [list(func([1, 2, 2, 2], [1, 1, 1, 2, 2])) for func, _, _ in cases if func is not O.isect] == [  #57 (line in Coconut source)
-        bags for func, _, bags in cases if func is not O.isect]  #58 (line in Coconut source)
-    assert list(O.isect([1, 2, 2, 2], [1, 1, 1, 2, 2])) == [1, 2, 2]  #60 (line in Coconut source)
+def test_ordered_sets_and_bags() -> None:  #71 (line in Coconut source)
+    cases = [  #72 (line in Coconut source)
+        (O.isect, [3, 4], [1, 2, 2]),  #73 (line in Coconut source)
+        (O.union, [1, 2, 3, 4, 5, 6], [1, 1, 1, 2, 2, 2]),  #74 (line in Coconut source)
+        (O.minus, [1, 2], [2,]),  #75 (line in Coconut source)
+        (O.minus_, [1, 2], []),  #76 (line in Coconut source)
+        (O.xunion, [1, 2, 5, 6], [1, 1, 2]),  #77 (line in Coconut source)
+        (O.merge, [1, 2, 3, 3, 4, 4, 5, 6], [1, 1, 1, 1, 2, 2, 2, 2, 2])]  #78 (line in Coconut source)
+    assert [list(func([1, 2, 3, 4], [3, 4, 5, 6])) for func, _, _ in cases] == [sets for _, sets, _ in cases]  #80 (line in Coconut source)
+    assert [list(func([1, 2, 2, 2], [1, 1, 1, 2, 2])) for func, _, _ in cases if func is not O.isect] == [  #81 (line in Coconut source)
+        bags for func, _, bags in cases if func is not O.isect]  #82 (line in Coconut source)
+    assert list(O.isect([1, 2, 2, 2], [1, 1, 1, 2, 2])) == [1, 2, 2]  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ordered_sets_and_bags)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ordered_sets_and_bags)  #71 (line in Coconut source)
 
 
-def test_ordered_against_counters() -> None:  #63 (line in Coconut source)
-    def agree(xs: T.List[int], ys: T.List[int]) -> bool:  #64 (line in Coconut source)
-        a, b = sorted(xs), sorted(ys)  #65 (line in Coconut source)
-        c, d = Counter(xs), Counter(ys)  #66 (line in Coconut source)
-        return (  #67 (line in Coconut source)
-            list(O.isect(a, b)) == sorted((c & d).elements())  #68 (line in Coconut source)
-            and list(O.union(a, b)) == sorted((c | d).elements())  #69 (line in Coconut source)
-            and list(O.minus(a, b)) == sorted((c - d).elements())  #70 (line in Coconut source)
-            and list(O.merge(a, b)) == sorted(xs + ys)  #71 (line in Coconut source)
-            and list(O.xunion(a, b)) == sorted(((c - d) + (d - c)).elements())  #72 (line in Coconut source)
-            and O.subset(a, b) == (not c - d)  #73 (line in Coconut source)
-            and O.nubSort(xs) == sorted(set(xs)) == list(O.nub(a)))  #74 (line in Coconut source)
+def test_ordered_against_counters() -> None:  #87 (line in Coconut source)
+    def agree(xs: T.List[int], ys: T.List[int]) -> bool:  #88 (line in Coconut source)
+        a, b = sorted(xs), sorted(ys)  #89 (line in Coconut source)
+        c, d = Counter(xs), Counter(ys)  #90 (line in Coconut source)
+        return (  #91 (line in Coconut source)
+            list(O.isect(a, b)) == sorted((c & d).elements())  #92 (line in Coconut source)
+            and list(O.union(a, b)) == sorted((c | d).elements())  #93 (line in Coconut source)
+            and list(O.minus(a, b)) == sorted((c - d).elements())  #94 (line in Coconut source)
+            and list(O.merge(a, b)) == sorted(xs + ys)  #95 (line in Coconut source)
+            and list(O.xunion(a, b)) == sorted(((c - d) + (d - c)).elements())  #96 (line in Coconut source)
+            and O.subset(a, b) == (not c - d)  #97 (line in Coconut source)
+            and O.nubSort(xs) == sorted(set(xs)) == list(O.nub(a)))  #98 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(agree, None, lambda: {"T": lambda: T, "int": lambda: int, "bool": lambda: bool})  #64 (line in Coconut source)
-
-
-    def all_agree(xss: T.List[T.List[int]]) -> bool:  #77 (line in Coconut source)
-        lists = sorted((sorted(xs) for xs in xss if xs))  #78 (line in Coconut source)
-        most = reduce((_coconut.operator.or_), (Counter(xs) for xs in lists), Counter())  #79 (line in Coconut source)
-        return (  #80 (line in Coconut source)
-            list(O.mergeAll(lists)) == sorted(flatten(lists))  #81 (line in Coconut source)
-            and list(O.unionAll(lists)) == sorted(most.elements()))  #82 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(all_agree, None, lambda: {"T": lambda: T, "int": lambda: int, "bool": lambda: bool})  #77 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(agree, None, lambda: {"T": lambda: T, "int": lambda: int, "bool": lambda: bool})  #88 (line in Coconut source)
 
 
-    assert holds(agree) and holds(all_agree)  #85 (line in Coconut source)
+    def all_agree(xss: T.List[T.List[int]]) -> bool:  #101 (line in Coconut source)
+        lists = sorted((sorted(xs) for xs in xss if xs))  #102 (line in Coconut source)
+        most = reduce((_coconut.operator.or_), (Counter(xs) for xs in lists), Counter())  #103 (line in Coconut source)
+        return (  #104 (line in Coconut source)
+            list(O.mergeAll(lists)) == sorted(flatten(lists))  #105 (line in Coconut source)
+            and list(O.unionAll(lists)) == sorted(most.elements()))  #106 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(all_agree, None, lambda: {"T": lambda: T, "int": lambda: int, "bool": lambda: bool})  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ordered_against_counters)  #63 (line in Coconut source)
+    assert holds(agree) and holds(all_agree)  #109 (line in Coconut source)
 
 
-def test_ordered_infinite_lists() -> None:  #88 (line in Coconut source)
-    evens, odds = count(0, 2), count(1, 2)  #89 (line in Coconut source)
-    assert list(_coconut_iter_getitem(O.merge(evens, odds), _coconut.slice(None, 5))) == [0, 1, 2, 3, 4]  #90 (line in Coconut source)
-    composites = O.unionAll((count(n * n, n) for n in count(2)))  #91 (line in Coconut source)
-    primes = O.minus(count(2), composites)  #92 (line in Coconut source)
-    assert list(_coconut_iter_getitem(primes, _coconut.slice(None, 10))) == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ordered_against_counters)  #87 (line in Coconut source)
+
+
+def test_ordered_infinite_lists() -> None:  #112 (line in Coconut source)
+    evens, odds = count(0, 2), count(1, 2)  #113 (line in Coconut source)
+    assert list(_coconut_iter_getitem(O.merge(evens, odds), _coconut.slice(None, 5))) == [0, 1, 2, 3, 4]  #114 (line in Coconut source)
+    composites = O.unionAll((count(n * n, n) for n in count(2)))  #115 (line in Coconut source)
+    primes = O.minus(count(2), composites)  #116 (line in Coconut source)
+    assert list(_coconut_iter_getitem(primes, _coconut.slice(None, 10))) == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]  #117 (line in Coconut source)
 # (they can be gone through again)
-    assert list(_coconut_iter_getitem(primes, _coconut.slice(None, 3))) == [2, 3, 5]  #95 (line in Coconut source)
-    assert list(_coconut_iter_getitem(O.mergeAll((count(n, 3) for n in count(1))), _coconut.slice(None, 6))) == [1, 2, 3, 4, 4, 5]  #96 (line in Coconut source)
-    assert O.member(7, odds) and not O.member(8, odds) and O.has(evens, 8)  #97 (line in Coconut source)
+    assert list(_coconut_iter_getitem(primes, _coconut.slice(None, 3))) == [2, 3, 5]  #119 (line in Coconut source)
+    assert list(_coconut_iter_getitem(O.mergeAll((count(n, 3) for n in count(1))), _coconut.slice(None, 6))) == [1, 2, 3, 4, 4, 5]  #120 (line in Coconut source)
+    assert O.member(7, odds) and not O.member(8, odds) and O.has(evens, 8)  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ordered_infinite_lists)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ordered_infinite_lists)  #112 (line in Coconut source)
 
 
-def test_a_list_in_terms_of_itself() -> None:  #100 (line in Coconut source)
+def test_a_list_in_terms_of_itself() -> None:  #124 (line in Coconut source)
 # (Hamming's numbers, whose only factors are 2, 3, and 5)
-    hamming: T.Any = reiterable(hammings(lambda: hamming))  #102 (line in Coconut source)
-    assert list(_coconut_iter_getitem(hamming, _coconut.slice(None, 12))) == [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16]  #103 (line in Coconut source)
+    hamming: T.Any = reiterable(hammings(lambda: hamming))  #126 (line in Coconut source)
+    assert list(_coconut_iter_getitem(hamming, _coconut.slice(None, 12))) == [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16]  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_a_list_in_terms_of_itself)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_a_list_in_terms_of_itself)  #124 (line in Coconut source)
 
 
-def hammings(again: _coconut.typing.Callable[[], T.Any]) -> T.Any:  #106 (line in Coconut source)
-    yield 1  #107 (line in Coconut source)
-    yield from O.unionAll([map((_coconut_complex_partial(_coconut.operator.mul, {1: k}, 2, ())), again()) for k in (2, 3, 5)])  #108 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hammings)  #106 (line in Coconut source)
-
-
-def test_ordered_the_rest() -> None:  #111 (line in Coconut source)
-    by_first = lambda a, b: compare(a[0], b[0])  #112 (line in Coconut source)
-    assert O.insertBag(2, [1, 2, 3]) == [1, 2, 2, 3] and O.insertSet(2, [1, 2, 3]) == [1, 2, 3]  #113 (line in Coconut source)
-    assert O.insertSetBy(by_first, (2, "new"), [(1, "a"), (2, "b")]) == [(1, "a"), (2, "new")]  #114 (line in Coconut source)
-    assert O.insertBagBy(by_first, (2, "new"), [(1, "a"), (2, "b")]) == [(1, "a"), (2, "new"), (2, "b")]  #115 (line in Coconut source)
-    assert O.isSorted([1, 1, 2]) and not O.isSorted([2, 1]) and O.isSorted([]) and not O.isSortedBy((_coconut.operator.lt), [1, 1])  #116 (line in Coconut source)
-    assert list(O.nub([2, 0, 1, 3, 3])) == [2, 3]  #117 (line in Coconut source)
-    assert O.nubSortOn(lambda x: x % 3, [5, 1, 4, 3, 2]) == [3, 1, 5] and O.sortOn_((_coconut_minus), [1, 3, 2]) == [3, 2, 1]  #118 (line in Coconut source)
-    assert O.nubSortBy(lambda a, b: compare(b, a), [1, 2, 2]) == [2, 1]  #119 (line in Coconut source)
-    assert O.foldt(lambda a, b: f"({a}{b})", "", "abcde") == "(((ab)(cd))e)"  #120 (line in Coconut source)
-    assert O.foldt_((_coconut.operator.add), 0, []) == 0  #121 (line in Coconut source)
-    @_coconut_tco  #122 (line in Coconut source)
-    def _coconut_lambda_0(a: T.Any, b: T.Any):  #122 (line in Coconut source)
-        return _coconut_tail_call_of(compare)(len(a), b)  #122 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"T": lambda: T})  #122 (line in Coconut source)
+def hammings(again: _coconut.typing.Callable[[], T.Any]) -> T.Any:  #130 (line in Coconut source)
+    yield 1  #131 (line in Coconut source)
+    yield from O.unionAll([map((_coconut_complex_partial(_coconut.operator.mul, {1: k}, 2, ())), again()) for k in (2, 3, 5)])  #132 (line in Coconut source)
 
 
 
-    assert O.memberBy((_coconut_lambda_0), "ab", T.cast(T.Any, [1, 2])) and O.hasBy(  #122 (line in Coconut source)
-        compare, [1, 2], 1)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hammings)  #130 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ordered_the_rest)  #111 (line in Coconut source)
+
+def test_ordered_the_rest() -> None:  #135 (line in Coconut source)
+    by_first = lambda a, b: compare(a[0], b[0])  #136 (line in Coconut source)
+    assert O.insertBag(2, [1, 2, 3]) == [1, 2, 2, 3] and O.insertSet(2, [1, 2, 3]) == [  #137 (line in Coconut source)
+        1, 2, 3]  #138 (line in Coconut source)
+    assert O.insertSetBy(by_first, (2, "new"), [(1, "a"), (2, "b")]) == [  #140 (line in Coconut source)
+        (1, "a"), (2, "new")]  #141 (line in Coconut source)
+    assert O.insertBagBy(by_first, (2, "new"), [(1, "a"), (2, "b")]) == [  #143 (line in Coconut source)
+        (1, "a"), (2, "new"), (2, "b")]  #144 (line in Coconut source)
+    assert (  #146 (line in Coconut source)
+        O.isSorted([1, 1, 2])  #147 (line in Coconut source)
+        and not O.isSorted([2, 1])  #148 (line in Coconut source)
+        and O.isSorted([])  #149 (line in Coconut source)
+        and not O.isSortedBy((_coconut.operator.lt), [1, 1]))  #150 (line in Coconut source)
+    assert list(O.nub([2, 0, 1, 3, 3])) == [2, 3]  #152 (line in Coconut source)
+    assert (  #153 (line in Coconut source)
+        O.nubSortOn(lambda x: x % 3, [5, 1, 4, 3, 2]) == [3, 1, 5]  #154 (line in Coconut source)
+        and O.sortOn_((_coconut_minus), [1, 3, 2]) == [3, 2, 1])  #155 (line in Coconut source)
+    assert O.nubSortBy(lambda a, b: compare(b, a), [1, 2, 2]) == [2, 1]  #157 (line in Coconut source)
+    assert O.foldt(lambda a, b: f"({a}{b})", "", "abcde") == "(((ab)(cd))e)"  #158 (line in Coconut source)
+    assert O.foldt_((_coconut.operator.add), 0, []) == 0  #159 (line in Coconut source)
+    @_coconut_tco  #160 (line in Coconut source)
+    def _coconut_lambda_0(a: T.Any, b: T.Any):  #160 (line in Coconut source)
+        return _coconut_tail_call_of(compare)(len(a), b)  #160 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"T": lambda: T})  #160 (line in Coconut source)
+
+
+
+    assert O.memberBy((_coconut_lambda_0), "ab", T.cast(T.Any, [1, 2])) and O.hasBy(  #160 (line in Coconut source)
+        compare, [1, 2], 1)  #161 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ordered_the_rest)  #135 (line in Coconut source)

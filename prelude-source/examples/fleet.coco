@@ -48,7 +48,12 @@ union Image:
 
 
 data Service(
-    name: str, image: Image, replicas: Natural, port: int?, variables: dict[str, str], needs: list[str],
+    name: str,
+    image: Image,
+    replicas: Natural,
+    port: int?,
+    variables: dict[str, str],
+    needs: list[str],
 )
 
 

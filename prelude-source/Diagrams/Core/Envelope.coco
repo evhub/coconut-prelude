@@ -36,14 +36,20 @@ data Envelope(reaches: T.Tuple[_Reach, ...]):
     --  empty envelope
     """
 
-    def __mappend__(self, other: Envelope) -> Envelope = Envelope(self.reaches + other.reaches)
+    def __mappend__(self, other: Envelope) -> Envelope = Envelope(
+        self.reaches + other.reaches
+    )
 
     @staticmethod
     def __mempty__() -> Envelope = emptyEnvelope
 
-    def _changed(self, func: _Reach -> _Reach) -> Envelope = Envelope((func(self._reach),)) if self.reaches else self
+    def _changed(self, func: _Reach -> _Reach) -> Envelope = (
+        Envelope((func(self._reach),)) if self.reaches else self
+    )
 
-    def _reach(self, x: float, y: float) -> float = max(reach(x, y) for reach in self.reaches)
+    def _reach(self, x: float, y: float) -> float = max(
+        reach(x, y) for reach in self.reaches
+    )
 
     def __moveOriginTo__(self, p: Point) -> Envelope:
         dx, dy = p.unP
@@ -51,7 +57,9 @@ data Envelope(reaches: T.Tuple[_Reach, ...]):
 
     def __transform__(self, t: Transformation) -> Envelope =
         self._changed(
-            reach => (x, y) => reach(t.xx * x + t.yx * y, t.xy * x + t.yy * y) + x * t.dx + y * t.dy
+            reach => (x, y) => reach(
+                t.xx * x + t.yx * y, t.xy * x + t.yy * y
+            ) + x * t.dx + y * t.dy
         )
 
     def __getEnvelope__(self) -> Envelope = self
@@ -102,7 +110,11 @@ def pointsEnvelope(ps: Point$[]) -> Envelope:
     -- of everything between some points (an addition of the prelude)
     """
     at = [(p.unP.x, p.unP.y) for p in ps]
-    return Envelope(((x, y) => max(x * px + y * py for px, py in at),)) if at else emptyEnvelope
+    return (
+        Envelope(((x, y) => max(x * px + y * py for px, py in at),))
+        if at
+        else emptyEnvelope
+    )
 
 
 case def getEnvelope:

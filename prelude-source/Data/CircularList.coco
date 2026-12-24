@@ -30,7 +30,8 @@ data CList[A](items: T.Tuple[A, ...]):
             text = "fromList " + show(list(self.items))
 
     def __eq__(self, other: T.Any) -> bool = other `isinstance` CList and (
-        self.items == other.items or any(self.items == turned for turned in _turned(other.items))
+        self.items == other.items
+        or any(self.items == turned for turned in _turned(other.items))
     )
 
     def __hash__(self) -> int = hash(frozenset(self.items))
@@ -39,7 +40,9 @@ data CList[A](items: T.Tuple[A, ...]):
 
     def __toList__(self) -> A[] = self.items
 
-    def __traverse__(self, func: A -> T.Any) -> T.Any = traverse(func, self.items) |> fmap$(CList)
+    def __traverse__(self, func: A -> T.Any) -> T.Any = (
+        traverse(func, self.items) |> fmap$(CList)
+    )
 
 
 def _turned[A](items: T.Tuple[A, ...]) -> T.List[T.Tuple[A, ...]] =

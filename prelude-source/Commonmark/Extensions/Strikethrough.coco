@@ -27,7 +27,9 @@ class _HtmlStrikethrough:
 
 #: strikethroughSpec :: (Monad m, IsBlock il bl, IsInline il, HasStrikethrough il) => SyntaxSpec m il bl
 strikethroughSpec = SyntaxSpec(
-    syntaxFormattingSpecs=[FormattingSpec("~", True, True, nothing, Just(strikethrough), "~")]
+    syntaxFormattingSpecs=[
+        FormattingSpec("~", True, True, nothing, Just(strikethrough), "~")
+    ]
 )
 
 

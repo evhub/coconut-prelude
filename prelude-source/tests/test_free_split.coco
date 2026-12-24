@@ -87,7 +87,9 @@ def to_state(instr: T.Any) -> State:
 
 
 def test_Free_interpreters() -> None:
-    assert runState(foldFree(to_state, greeter()), (["ann", "bob"], [])) == (3, ([], ["hello ann", "bye bob"]))
+    assert runState(foldFree(to_state, greeter()), (["ann", "bob"], [])) == (
+        3, ([], ["hello ann", "bye bob"])
+    )
 
     # iter folds with a pure algebra: count the instructions
     def count_instrs(instr: T.Any) -> int:
@@ -115,8 +117,12 @@ def test_Free_interpreters() -> None:
     assert unIO(retract(fmap(x => x + 1, liftF(IO(() => 41))))) == 42
 
     # hoistFree translates instructions
-    shout = hoistFree(i => Say(i.msg.upper(), i.next) if i `isinstance` Say else i, greeter())
-    assert runState(foldFree(to_state, shout), (["a", "b"], []))[1][1] == ["HELLO A", "BYE B"]
+    shout = hoistFree(
+        i => Say(i.msg.upper(), i.next) if i `isinstance` Say else i, greeter()
+    )
+    assert runState(foldFree(to_state, shout), (["a", "b"], []))[1][1] == [
+        "HELLO A", "BYE B"
+    ]
 
 
 def test_Free_structure() -> None:
@@ -137,10 +143,16 @@ def test_Free_is_stack_safe() -> None:
 def test_split_combinators() -> None:
     assert split(oneOf(",;"), "a,b;c") == ["a", ",", "b", ";", "c"]
     assert split(condense(oneOf(" ")), "a  b") == ["a", "  ", "b"]
-    assert split(keepDelimsL(oneOf("xyz")), "aazbxyzcxd") == ["aa", "zb", "x", "y", "zc", "xd"]
-    assert split(keepDelimsR(oneOf("xyz")), "aazbxyzcxd") == ["aaz", "bx", "y", "z", "cx", "d"]
+    assert split(keepDelimsL(oneOf("xyz")), "aazbxyzcxd") == [
+        "aa", "zb", "x", "y", "zc", "xd"
+    ]
+    assert split(keepDelimsR(oneOf("xyz")), "aazbxyzcxd") == [
+        "aaz", "bx", "y", "z", "cx", "d"
+    ]
     assert split(onSublist("xyz"), "aazbxyzcxd") == ["aazb", "xyz", "cxd"]
-    assert split(whenElt(x => x < 0), [2, 4, -3, 6, -9, 1]) == [[2, 4], [-3], [6], [-9], [1]]
+    assert split(whenElt(x => x < 0), [2, 4, -3, 6, -9, 1]) == [
+        [2, 4], [-3], [6], [-9], [1]
+    ]
     assert split(dropDelims(oneOf(":")), "::b:::a") == ["", "", "b", "", "", "a"]
     assert split(condense(dropDelims(oneOf(":"))), "::b:::a") == ["", "b", "a"]
     assert split(dropInnerBlanks(dropDelims(oneOf(":"))), "::b:::a") == ["", "b", "a"]
@@ -161,11 +173,21 @@ def test_split_functions() -> None:
     assert endBy(";", "foo;bar;baz;") == ["foo", "bar", "baz"]
     assert endByOneOf(";,", "foo;bar,baz;") == ["foo", "bar", "baz"]
     assert wordsBy(c => c == "x", "dogxxxcatxbirdxx") == ["dog", "cat", "bird"]
-    assert linesBy(c => c == "x", "dogxxxcatxbirdxx") == ["dog", "", "", "cat", "bird", ""]
-    assert chunksOf(3, "abcdefgh") == ["abc", "def", "gh"] and chunksOf(2, range(5)) == [[0, 1], [2, 3], [4]]
+    assert linesBy(c => c == "x", "dogxxxcatxbirdxx") == [
+        "dog", "", "", "cat", "bird", ""
+    ]
+    assert chunksOf(3, "abcdefgh") == ["abc", "def", "gh"] and chunksOf(2, range(5)) == [
+        [0, 1], [2, 3], [4]
+    ]
     assert splitPlaces([2, 3, 4], range(1, 21)) == [[1, 2], [3, 4, 5], [6, 7, 8, 9]]
     assert splitPlaces([4, 9], range(1, 11)) == [[1, 2, 3, 4], [5, 6, 7, 8, 9, 10]]
     assert splitPlaces([4, 9, 3], range(1, 11)) == [[1, 2, 3, 4], [5, 6, 7, 8, 9, 10]]
-    assert splitPlacesBlanks([4, 9, 3], range(1, 11)) == [[1, 2, 3, 4], [5, 6, 7, 8, 9, 10], []]
-    assert divvy(5, 5, range(1, 21)) == [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13, 14, 15], [16, 17, 18, 19, 20]]
-    assert divvy(5, 2, range(1, 11)) == [[1, 2, 3, 4, 5], [3, 4, 5, 6, 7], [5, 6, 7, 8, 9]]
+    assert splitPlacesBlanks([4, 9, 3], range(1, 11)) == [
+        [1, 2, 3, 4], [5, 6, 7, 8, 9, 10], []
+    ]
+    assert divvy(5, 5, range(1, 21)) == [
+        [1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13, 14, 15], [16, 17, 18, 19, 20]
+    ]
+    assert divvy(5, 2, range(1, 11)) == [
+        [1, 2, 3, 4, 5], [3, 4, 5, 6, 7], [5, 6, 7, 8, 9]
+    ]

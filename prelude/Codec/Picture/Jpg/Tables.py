@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x630247bd
+# __coconut_hash__ = 0xe55e7910
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Codec/Picture/Jpg/Tables.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -163,86 +163,88 @@ def written_codes(sizes: _coconut.typing.Sequence[int], symbols: bytes) -> T.Map
 
     after = _coconut_lambda_0  #39 (line in Coconut source)
     codes = _coconut_iter_getitem(scan(after, lengths, (-1, lengths[0])), _coconut.slice(1, None))  #40 (line in Coconut source)
-    return {symbol: f"{code:0{length}b}" for symbol, (code, length) in zip(symbols, codes)}  #41 (line in Coconut source)
+    return {  #41 (line in Coconut source)
+        symbol: f"{code:0{length}b}" for symbol, (code, length) in zip(symbols, codes)}  #42 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(written_codes)  #35 (line in Coconut source)
 
 
-def at_quality(quality: int, table: _coconut.typing.Sequence[int]) -> T.List[int]:  #44 (line in Coconut source)
-    """What coefficients are divided by, for a quality up to 100. 50 is the table as it is."""  #45 (line in Coconut source)
-    percent = 10000 if quality <= 0 else 5000 // quality if quality < 50 else 200 - 2 * quality  #46 (line in Coconut source)
-    return [max(1, min(255, n * percent // 100)) for n in table]  #47 (line in Coconut source)
+def at_quality(quality: int, table: _coconut.typing.Sequence[int]) -> T.List[int]:  #46 (line in Coconut source)
+    """What coefficients are divided by, for a quality up to 100. 50 is the table as it is."""  #47 (line in Coconut source)
+    percent = (  #48 (line in Coconut source)
+        10000 if quality <= 0 else 5000 // quality if quality < 50 else 200 - 2 * quality)  #49 (line in Coconut source)
+    return [max(1, min(255, n * percent // 100)) for n in table]  #51 (line in Coconut source)
 
 
 # The tables that files are written with, which are the standard's:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(at_quality)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(at_quality)  #46 (line in Coconut source)
 
 
-LUMA = [  #53 (line in Coconut source)
-    16, 11, 10, 16, 24, 40, 51, 61,  #54 (line in Coconut source)
-    12, 12, 14, 19, 26, 58, 60, 55,  #55 (line in Coconut source)
-    14, 13, 16, 24, 40, 57, 69, 56,  #56 (line in Coconut source)
-    14, 17, 22, 29, 51, 87, 80, 62,  #57 (line in Coconut source)
-    18, 22, 37, 56, 68, 109, 103, 77,  #58 (line in Coconut source)
-    24, 35, 55, 64, 81, 104, 113, 92,  #59 (line in Coconut source)
-    49, 64, 78, 87, 103, 121, 120, 101,  #60 (line in Coconut source)
-    72, 92, 95, 98, 112, 100, 103, 99]  #61 (line in Coconut source)
-CHROMA = [  #63 (line in Coconut source)
-    17, 18, 24, 47, 99, 99, 99, 99,  #64 (line in Coconut source)
-    18, 21, 26, 66, 99, 99, 99, 99,  #65 (line in Coconut source)
-    24, 26, 56, 99, 99, 99, 99, 99,  #66 (line in Coconut source)
-    47, 66, 99, 99, 99, 99, 99, 99,  #67 (line in Coconut source)
-    99, 99, 99, 99, 99, 99, 99, 99,  #68 (line in Coconut source)
-    99, 99, 99, 99, 99, 99, 99, 99,  #69 (line in Coconut source)
-    99, 99, 99, 99, 99, 99, 99, 99,  #70 (line in Coconut source)
-    99, 99, 99, 99, 99, 99, 99, 99]  #71 (line in Coconut source)
+LUMA = [  #57 (line in Coconut source)
+    16, 11, 10, 16, 24, 40, 51, 61,  #58 (line in Coconut source)
+    12, 12, 14, 19, 26, 58, 60, 55,  #59 (line in Coconut source)
+    14, 13, 16, 24, 40, 57, 69, 56,  #60 (line in Coconut source)
+    14, 17, 22, 29, 51, 87, 80, 62,  #61 (line in Coconut source)
+    18, 22, 37, 56, 68, 109, 103, 77,  #62 (line in Coconut source)
+    24, 35, 55, 64, 81, 104, 113, 92,  #63 (line in Coconut source)
+    49, 64, 78, 87, 103, 121, 120, 101,  #64 (line in Coconut source)
+    72, 92, 95, 98, 112, 100, 103, 99]  #65 (line in Coconut source)
+CHROMA = [  #67 (line in Coconut source)
+    17, 18, 24, 47, 99, 99, 99, 99,  #68 (line in Coconut source)
+    18, 21, 26, 66, 99, 99, 99, 99,  #69 (line in Coconut source)
+    24, 26, 56, 99, 99, 99, 99, 99,  #70 (line in Coconut source)
+    47, 66, 99, 99, 99, 99, 99, 99,  #71 (line in Coconut source)
+    99, 99, 99, 99, 99, 99, 99, 99,  #72 (line in Coconut source)
+    99, 99, 99, 99, 99, 99, 99, 99,  #73 (line in Coconut source)
+    99, 99, 99, 99, 99, 99, 99, 99,  #74 (line in Coconut source)
+    99, 99, 99, 99, 99, 99, 99, 99]  #75 (line in Coconut source)
 
-if TYPE_CHECKING:  #74 (line in Coconut source)
-    CodeSpec = _coconut.TypeAliasType("CodeSpec", '(_coconut.typing.Tuple[_coconut.typing.Sequence[int], bytes])')  # type: _coconut.typing.TypeAlias  #74 (line in Coconut source)
-else:  #74 (line in Coconut source)
-    CodeSpec = _coconut_type_alias('CodeSpec', '(_coconut.typing.Tuple[_coconut.typing.Sequence[int], bytes])', _coconut.globals())  #74 (line in Coconut source)
+if TYPE_CHECKING:  #78 (line in Coconut source)
+    CodeSpec = _coconut.TypeAliasType("CodeSpec", '(_coconut.typing.Tuple[_coconut.typing.Sequence[int], bytes])')  # type: _coconut.typing.TypeAlias  #78 (line in Coconut source)
+else:  #78 (line in Coconut source)
+    CodeSpec = _coconut_type_alias('CodeSpec', '(_coconut.typing.Tuple[_coconut.typing.Sequence[int], bytes])', _coconut.globals())  #78 (line in Coconut source)
 
 
 # how many codes there are of each length, and what they stand for, for the first coefficients and for the others
-LUMA_CODES: (_coconut.typing.Tuple[CodeSpec, CodeSpec]) = ((  #77 (line in Coconut source)
-        [0, 1, 5, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0],  #79 (line in Coconut source)
+LUMA_CODES: (_coconut.typing.Tuple[CodeSpec, CodeSpec]) = ((  #81 (line in Coconut source)
+        [0, 1, 5, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0],  #83 (line in Coconut source)
         bytes.fromhex("""
             000102030405060708090a0b
-        """)), (  #82 (line in Coconut source)
-        [0, 2, 1, 3, 3, 2, 4, 3, 5, 5, 4, 4, 0, 0, 1, 125],  #85 (line in Coconut source)
+        """)), (  #86 (line in Coconut source)
+        [0, 2, 1, 3, 3, 2, 4, 3, 5, 5, 4, 4, 0, 0, 1, 125],  #89 (line in Coconut source)
         bytes.fromhex("""
             01020300041105122131410613516107227114328191a1082342b1c11552d1f02433627282090a161718191a25262728
             292a3435363738393a434445464748494a535455565758595a636465666768696a737475767778797a83848586878889
             8a92939495969798999aa2a3a4a5a6a7a8a9aab2b3b4b5b6b7b8b9bac2c3c4c5c6c7c8c9cad2d3d4d5d6d7d8d9dae1e2
             e3e4e5e6e7e8e9eaf1f2f3f4f5f6f7f8f9fa
-        """)))  #91 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #77 (line in Coconut source)
-CHROMA_CODES: (_coconut.typing.Tuple[CodeSpec, CodeSpec]) = ((  #94 (line in Coconut source)
-        [0, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0],  #96 (line in Coconut source)
+        """)))  #95 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #81 (line in Coconut source)
+CHROMA_CODES: (_coconut.typing.Tuple[CodeSpec, CodeSpec]) = ((  #98 (line in Coconut source)
+        [0, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0],  #100 (line in Coconut source)
         bytes.fromhex("""
             000102030405060708090a0b
-        """)), (  #99 (line in Coconut source)
-        [0, 2, 1, 2, 4, 4, 3, 4, 7, 5, 4, 4, 0, 1, 2, 119],  #102 (line in Coconut source)
+        """)), (  #103 (line in Coconut source)
+        [0, 2, 1, 2, 4, 4, 3, 4, 7, 5, 4, 4, 0, 1, 2, 119],  #106 (line in Coconut source)
         bytes.fromhex("""
             000102031104052131061241510761711322328108144291a1b1c109233352f0156272d10a162434e125f11718191a26
             2728292a35363738393a434445464748494a535455565758595a636465666768696a737475767778797a828384858687
             88898a92939495969798999aa2a3a4a5a6a7a8a9aab2b3b4b5b6b7b8b9bac2c3c4c5c6c7c8c9cad2d3d4d5d6d7d8d9da
             e2e3e4e5e6e7e8e9eaf2f3f4f5f6f7f8f9fa
-        """)))  #108 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #94 (line in Coconut source)
+        """)))  #112 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #98 (line in Coconut source)
 
 
-__all__ = [  #113 (line in Coconut source)
-    "Lookup",  #114 (line in Coconut source)
-    "CodeSpec",  #115 (line in Coconut source)
-    "ZIGZAG",  #116 (line in Coconut source)
-    "lookup_table",  #117 (line in Coconut source)
-    "written_codes",  #118 (line in Coconut source)
-    "at_quality",  #119 (line in Coconut source)
-    "LUMA",  #120 (line in Coconut source)
-    "CHROMA",  #121 (line in Coconut source)
-    "LUMA_CODES",  #122 (line in Coconut source)
-    "CHROMA_CODES"]  #123 (line in Coconut source)
+__all__ = [  #117 (line in Coconut source)
+    "Lookup",  #118 (line in Coconut source)
+    "CodeSpec",  #119 (line in Coconut source)
+    "ZIGZAG",  #120 (line in Coconut source)
+    "lookup_table",  #121 (line in Coconut source)
+    "written_codes",  #122 (line in Coconut source)
+    "at_quality",  #123 (line in Coconut source)
+    "LUMA",  #124 (line in Coconut source)
+    "CHROMA",  #125 (line in Coconut source)
+    "LUMA_CODES",  #126 (line in Coconut source)
+    "CHROMA_CODES"]  #127 (line in Coconut source)

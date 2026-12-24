@@ -82,7 +82,12 @@ case def liftShowsPrec[A]:
     case(sp, _, d, xs) = showsPrec(d, fmap(_ShowSide$(sp), xs))
 
 
-def liftEq2[A, B, C, D](rel1: (A, B) -> bool, rel2: (C, D) -> bool, x: T.Any, y: T.Any) -> bool =
+def liftEq2[A, B, C, D](
+    rel1: (A, B) -> bool,
+    rel2: (C, D) -> bool,
+    x: T.Any,
+    y: T.Any,
+) -> bool =
     """
     liftEq2 :: Eq2 f => (a -> b -> Bool) -> (c -> d -> Bool) -> f a c -> f b d -> Bool
     """
@@ -91,7 +96,12 @@ def liftEq2[A, B, C, D](rel1: (A, B) -> bool, rel2: (C, D) -> bool, x: T.Any, y:
     )
 
 
-def liftCompare2[A, B, C, D](cmp1: (A, B) -> Ordering, cmp2: (C, D) -> Ordering, x: T.Any, y: T.Any) -> Ordering =
+def liftCompare2[A, B, C, D](
+    cmp1: (A, B) -> Ordering,
+    cmp2: (C, D) -> Ordering,
+    x: T.Any,
+    y: T.Any,
+) -> Ordering =
     """
     liftCompare2 :: Ord2 f => (a -> b -> Ordering) -> (c -> d -> Ordering) -> f a c -> f b d -> Ordering
     """
@@ -101,7 +111,12 @@ def liftCompare2[A, B, C, D](cmp1: (A, B) -> Ordering, cmp2: (C, D) -> Ordering,
     )
 
 
-def liftShowsPrec2[A, B](sp1: (int, A) -> ShowS, sp2: (int, B) -> ShowS, d: int, x: T.Any) -> ShowS =
+def liftShowsPrec2[A, B](
+    sp1: (int, A) -> ShowS,
+    sp2: (int, B) -> ShowS,
+    d: int,
+    x: T.Any,
+) -> ShowS =
     """
     liftShowsPrec2 :: Show2 f => (Int -> a -> ShowS) -> … -> (Int -> b -> ShowS) -> … -> Int -> f a b -> ShowS
     -- (without the showList arguments, which only lists need)
@@ -159,11 +174,21 @@ def showsUnaryWith[A](sp: (int, A) -> ShowS, name: str, d: int, x: A) -> ShowS =
     showParen(d > 10, showString(name) .. showChar(" ") .. sp(11, x))
 
 
-def showsBinaryWith[A, B](sp1: (int, A) -> ShowS, sp2: (int, B) -> ShowS, name: str, d: int, x: A, y: B) -> ShowS =
+def showsBinaryWith[A, B](
+    sp1: (int, A) -> ShowS,
+    sp2: (int, B) -> ShowS,
+    name: str,
+    d: int,
+    x: A,
+    y: B,
+) -> ShowS =
     """
     showsBinaryWith :: (Int -> a -> ShowS) -> (Int -> b -> ShowS) -> String -> Int -> a -> b -> ShowS
     """
-    showParen(d > 10, showString(name) .. showChar(" ") .. sp1(11, x) .. showChar(" ") .. sp2(11, y))
+    showParen(
+        d > 10,
+        showString(name) .. showChar(" ") .. sp1(11, x) .. showChar(" ") .. sp2(11, y),
+    )
 
 
 # Reading:
@@ -183,7 +208,9 @@ def readsData[A](reader: str -> ReadS[A], d: int, s: str) -> (A; str)[] =
     --          [*readsUnaryWith(readsPrec, "A", A, name, s), *readsUnaryWith(readsPrec, "B", B, name, s)]
     --      ), d, s)
     """
-    readParen(d > 10, r => [result for name, rest in lex(r) for result in reader(name)(rest)])(s)
+    readParen(
+        d > 10, r => [result for name, rest in lex(r) for result in reader(name)(rest)]
+    )(s)
 
 
 def readsUnaryWith[A, R](rp: (int, str) -> (A; str)[], name: str, cons: A -> R, found: str, s: str) -> (R; str)[] =
@@ -206,7 +233,11 @@ def readsBinaryWith[A, B, R](
     """
     readsBinaryWith :: (Int -> ReadS a) -> (Int -> ReadS b) -> String -> (a -> b -> t) -> String -> ReadS t
     """
-    [(cons(x, y), rest2) for x, rest1 in rp1(11, s) for y, rest2 in rp2(11, rest1)] if found == name else []
+    (
+        [(cons(x, y), rest2) for x, rest1 in rp1(11, s) for y, rest2 in rp2(11, rest1)]
+        if found == name
+        else []
+    )
 
 
 def readData[A](reader: ReadPrec[A]) -> ReadPrec[A] =
@@ -224,11 +255,18 @@ def readUnaryWith[A, R](rp: ReadPrec[A], name: str, cons: A -> R) -> ReadPrec[R]
     expectP(Ident(name)).__bind__(_ => step(rp).__fmap__(cons))
 
 
-def readBinaryWith[A, B, R](rp1: ReadPrec[A], rp2: ReadPrec[B], name: str, cons: (A, B) -> R) -> ReadPrec[R] =
+def readBinaryWith[A, B, R](
+    rp1: ReadPrec[A],
+    rp2: ReadPrec[B],
+    name: str,
+    cons: (A, B) -> R,
+) -> ReadPrec[R] =
     """
     readBinaryWith :: ReadPrec a -> ReadPrec b -> String -> (a -> b -> t) -> ReadPrec t
     """
-    expectP(Ident(name)).__bind__(_ => step(rp1).__bind__(x => step(rp2).__fmap__(y => cons(x, y))))
+    expectP(Ident(name)).__bind__(
+        _ => step(rp1).__bind__(x => step(rp2).__fmap__(y => cons(x, y)))
+    )
 
 
 __all__ = [

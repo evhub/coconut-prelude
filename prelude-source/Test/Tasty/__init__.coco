@@ -39,7 +39,11 @@ from prelude.Test.Tasty.Core import (
     AllFinish, AllSucceed, AskOptions, DependencyType, PlusTestOptions, ResourceSpec, TestName, TestTree,
     WithResource, after, after_, dependentTestGroup, inOrderTestGroup, sequentialTestGroup, testGroup,
 )  # NOQA (re-exported)
-from prelude.Test.Tasty.Ingredients.Basic import consoleTestReporter, includingOptions, listingTests
+from prelude.Test.Tasty.Ingredients.Basic import (
+    consoleTestReporter,
+    includingOptions,
+    listingTests,
+)
 from prelude.Test.Tasty.Options import changeOption, lookupOption, setOption, IsOption
 from prelude.Test.Tasty.Options.Core import NoTimeout, Timeout, TimeoutAfter, mkTimeout  # NOQA (re-exported)
 from prelude.typevars import TypeForm
@@ -81,7 +85,11 @@ def askOption[A](tp: TypeForm[A], func: A -> TestTree) -> TestTree =
     AskOptions(options => func(lookupOption(tp, options)))
 
 
-def withResource(acquire: IO[T.Any], release: T.Any -> IO[T.Any], tree: IO[T.Any] -> TestTree) -> TestTree =
+def withResource(
+    acquire: IO[T.Any],
+    release: T.Any -> IO[T.Any],
+    tree: IO[T.Any] -> TestTree,
+) -> TestTree =
     """
     withResource :: IO a -> (a -> IO ()) -> (IO a -> TestTree) -> TestTree
     -- a resource that the tests in a tree share, which is acquired before the

@@ -40,7 +40,8 @@ type AttributeName = str | AnyAttribute
 
 def _any_attribute(name: AttributeName, matches: str -> bool) -> AttributePredicate =
     AttributePredicate(attributes => any(
-        (name `isinstance` AnyAttribute or name.lower() == key) and matches(value) for key, value in attributes
+        (name `isinstance` AnyAttribute or name.lower() == key) and matches(value)
+        for key, value in attributes
     ))
 
 
@@ -103,17 +104,23 @@ union SelectNode:
         case def constrained:
             """The same, with more predicates."""
             type(self, predicates: AttributePredicate[]) -> SelectNode
-            case(SelectNamed(name, before), predicates) = SelectNamed(name, (*before, *predicates))
+            case(SelectNamed(name, before), predicates) = SelectNamed(
+                name, (*before, *predicates)
+            )
             case(SelectAny(before), predicates) = SelectAny((*before, *predicates))
             case(SelectText(), _) = error("Scalpel: text doesn't have attributes")
 
         case def matches:
             type(self, tag: Tag[str]) -> bool
             case(
-                SelectNamed(name, predicates), TagOpen(==name, attributes)
+                SelectNamed(name, predicates),
+                TagOpen(==name, attributes),
             ) = all(p.check(attributes) for p in predicates)
             case(SelectAny(()), TagText(_)) = True
-            case(SelectAny(predicates), TagOpen(_, attributes)) = all(p.check(attributes) for p in predicates)
+            case(
+                SelectAny(predicates),
+                TagOpen(_, attributes),
+            ) = all(p.check(attributes) for p in predicates)
             case(SelectText(), TagText(_)) = True
             case(_, _) = False
 
@@ -126,13 +133,22 @@ data Selector(steps: Step[]):
     newtype Selector
     -- what to find, inside of what, …, and how deep each has to be, if it matters
     """
-    def __floordiv__(self, other: Selector | str) -> Selector = Selector((*self.steps, *toSelector(other).steps))
+    def __floordiv__(self, other: Selector | str) -> Selector = Selector(
+        (*self.steps, *toSelector(other).steps)
+    )
 
     def __rfloordiv__(self, other: str) -> Selector = toSelector(other) // self
 
-    def __matmul__(self, predicates: AttributePredicate | AttributePredicate[]) -> Selector =
+    def __matmul__(
+        self,
+        predicates: AttributePredicate | AttributePredicate[],
+    ) -> Selector =
         self._with_last((node, depth) => (node.constrained(more), depth)) where:
-            more = (predicates,) if predicates `isinstance` AttributePredicate else predicates
+            more = (
+                (predicates,)
+                if predicates `isinstance` AttributePredicate
+                else predicates
+            )
 
     def _with_last(self, func: (SelectNode, int?) -> Step) -> Selector =
         Selector((*self.steps[:-1], func(*self.steps[-1])))
@@ -184,7 +200,9 @@ data Node(start: int, end: int, inside: T.Any, nested: bool):
     inside of it. If all of those were closed before what they're in was, it's
     nested.
     """
-    def holds(self, other: Node) -> bool = self.start < other.start and other.end < self.end
+    def holds(self, other: Node) -> bool = (
+        self.start < other.start and other.end < self.end
+    )
 
 
 data TagSpec(tags: Tag[str][], forest: Node[], nested: bool, place: int, inChroot: bool):
@@ -200,7 +218,11 @@ def tagsToSpec(tags: Tag[str][]) -> TagSpec =
     tagsToSpec :: StringLike str => [Tag str] -> TagSpec str
     """
     TagSpec(tags, forest, all(map(.nested, forest)), 0, False) where:
-        forest = tuple(_unlinked(reduce(_enclosed$(tags, _ends(tags)), reversed(range(len(tags))), ())))
+        forest = tuple(
+            _unlinked(
+                reduce(_enclosed$(tags, _ends(tags)), reversed(range(len(tags))), ())
+            )
+        )
 
 
 case def _name_of:
@@ -233,7 +255,12 @@ case def _closing:
 #  (where Haskell would then find what's in them, but not in it, twice).
 
 
-def _enclosed(tags: Tag[str][], ends: T.Mapping[int, int], after: T.Any, i: int) -> T.Any:
+def _enclosed(
+    tags: Tag[str][],
+    ends: T.Mapping[int, int],
+    after: T.Any,
+    i: int,
+) -> T.Any:
     if not tags[i] `isinstance` (TagOpen, TagText):
         return after
     end = ends.get(i, i)
@@ -290,11 +317,15 @@ def _searched(spec: TagSpec, searches: T.Any) -> (Node[]; T.Any)?:
     node = here.forest[here.i]
     (wanted, limit), *later = here.steps
     beyond = (here._replace(i=here.i + 1), others)
-    depth = 0 if limit is None else here.depth if spec.nested else _depth(node, here.root)
+    depth = (
+        0 if limit is None else here.depth if spec.nested else _depth(node, here.root)
+    )
     if limit is not None and depth > limit:
         return ((), beyond)
     inside = (Search(here.steps, node.inside, 0, here.root, here.depth + 1), beyond)
-    if (limit is not None and depth < limit) or not wanted.matches(spec.tags[node.start]):
+    if (limit is not None and depth < limit) or not wanted.matches(
+        spec.tags[node.start]
+    ):
         return ((), inside)
     if not later:
         return ((node,), inside)

@@ -62,7 +62,14 @@ data Attributes(
 defaultAttributes: Attributes = Attributes()
 
 _each: Capability[str][] = (
-    enterStandoutMode, enterUnderlineMode, reverseOn, blinkOn, dimOn, boldOn, invisibleOn, protectedOn
+    enterStandoutMode,
+    enterUnderlineMode,
+    reverseOn,
+    blinkOn,
+    dimOn,
+    boldOn,
+    invisibleOn,
+    protectedOn,
 )
 
 #: setAttributes :: TermStr s => Capability (Attributes -> s)

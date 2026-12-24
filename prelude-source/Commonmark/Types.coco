@@ -263,7 +263,12 @@ def referenceLinkDefinition(tp: T.Any, name: str, target: (str; str)) -> T.Any =
     _of_type("IsBlock", "__referenceLinkDefinition__", tp)(name, target)
 
 
-def list_(tp: T.Any, listType: ListType, spacing: ListSpacing, items: T.List[T.Any]) -> T.Any =
+def list_(
+    tp: T.Any,
+    listType: ListType,
+    spacing: ListSpacing,
+    items: T.List[T.Any],
+) -> T.Any =
     """
     list :: IsBlock il b => ListType -> ListSpacing -> [b] -> b
     """
@@ -273,8 +278,15 @@ def list_(tp: T.Any, listType: ListType, spacing: ListSpacing, items: T.List[T.A
 # Where things are:
 
 
-def _consolidate(xs: T.Tuple[T.Any, ...], ys: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...] =
-    (*xs[:-1], (xs[-1][0], ys[0][1]), *ys[1:]) if xs and ys and xs[-1][1] == ys[0][0] else xs + ys
+def _consolidate(
+    xs: T.Tuple[T.Any, ...],
+    ys: T.Tuple[T.Any, ...],
+) -> T.Tuple[T.Any, ...] =
+    (
+        (*xs[:-1], (xs[-1][0], ys[0][1]), *ys[1:])
+        if xs and ys and xs[-1][1] == ys[0][0]
+        else xs + ys
+    )
 
 
 data SourceRange(unSourceRange: T.Tuple[(SourcePos; SourcePos), ...]):
@@ -303,7 +315,8 @@ def _pretty_ranges(ranges: (SourcePos; SourcePos)$[], name: str) -> str$[]:
 
     return (
         shown(before, start) + "-" + shown(start.sourceName, end)
-        for before, (start, end) in zip([name] :: (end.sourceName for _, end in places), places)
+        for before,
+        (start, end) in zip([name] :: (end.sourceName for _, end in places), places)
     )
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x116a6f3a
+# __coconut_hash__ = 0xb1a5ba2b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Diagrams/Path.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -113,561 +113,581 @@ from prelude.Diagrams.Core.Transform import Vector  #20 (line in Coconut source)
 from prelude.Diagrams.Core.Transform import scaling  #20 (line in Coconut source)
 from prelude.Diagrams.Core.Transform import transform  #20 (line in Coconut source)
 from prelude.Diagrams.Core.Transform import translation  #20 (line in Coconut source)
-from prelude.Diagrams.Core.Types import DelayedLeaf  #21 (line in Coconut source)
-from prelude.Diagrams.Core.Types import QDiagram  #21 (line in Coconut source)
-from prelude.Diagrams.Core.Types import _down  #21 (line in Coconut source)
-from prelude.Diagrams.Located import Located  #22 (line in Coconut source)
-from prelude.Diagrams.Located import at  #22 (line in Coconut source)
-from prelude.Diagrams.Points import centroid  #23 (line in Coconut source)
-from prelude.Diagrams.Segment import Cubic  #24 (line in Coconut source)
-from prelude.Diagrams.Segment import FCubic  #24 (line in Coconut source)
-from prelude.Diagrams.Segment import FixedSegment  #24 (line in Coconut source)
-from prelude.Diagrams.Segment import FLinear  #24 (line in Coconut source)
-from prelude.Diagrams.Segment import Linear  #24 (line in Coconut source)
-from prelude.Diagrams.Segment import Segment  #24 (line in Coconut source)
-from prelude.Diagrams.Segment import fromFixedSeg  #24 (line in Coconut source)
-from prelude.Diagrams.Trail import Line  #25 (line in Coconut source)
-from prelude.Diagrams.Trail import Loop  #25 (line in Coconut source)
-from prelude.Diagrams.Trail import Trail  #25 (line in Coconut source)
-from prelude.Diagrams.Trail import emptyTrail  #25 (line in Coconut source)
-from prelude.Diagrams.Trail import fixTrail  #25 (line in Coconut source)
-from prelude.Diagrams.Trail import reverseLocTrail  #25 (line in Coconut source)
-from prelude.Diagrams.Trail import toLocTrail  #25 (line in Coconut source)
-from prelude.Diagrams.Trail import trailFromSegments  #25 (line in Coconut source)
-from prelude.Diagrams.Trail import trailLocSegments  #25 (line in Coconut source)
-from prelude.Diagrams.Trail import trailOffset  #25 (line in Coconut source)
-from prelude.Diagrams.Trail import trailPoints  #25 (line in Coconut source)
-from prelude.Diagrams.Trail import trailVertices  #25 (line in Coconut source)
-from prelude.Diagrams.Trail import trailVertices_  #25 (line in Coconut source)
-from prelude.Linear.Affine import Point  #40 (line in Coconut source)
+from prelude.Diagrams.Core.Types import DelayedLeaf  #27 (line in Coconut source)
+from prelude.Diagrams.Core.Types import QDiagram  #27 (line in Coconut source)
+from prelude.Diagrams.Core.Types import _down  #27 (line in Coconut source)
+from prelude.Diagrams.Located import Located  #28 (line in Coconut source)
+from prelude.Diagrams.Located import at  #28 (line in Coconut source)
+from prelude.Diagrams.Points import centroid  #29 (line in Coconut source)
+from prelude.Diagrams.Segment import Cubic  #30 (line in Coconut source)
+from prelude.Diagrams.Segment import FCubic  #30 (line in Coconut source)
+from prelude.Diagrams.Segment import FixedSegment  #30 (line in Coconut source)
+from prelude.Diagrams.Segment import FLinear  #30 (line in Coconut source)
+from prelude.Diagrams.Segment import Linear  #30 (line in Coconut source)
+from prelude.Diagrams.Segment import Segment  #30 (line in Coconut source)
+from prelude.Diagrams.Segment import fromFixedSeg  #30 (line in Coconut source)
+from prelude.Diagrams.Trail import Line  #39 (line in Coconut source)
+from prelude.Diagrams.Trail import Loop  #39 (line in Coconut source)
+from prelude.Diagrams.Trail import Trail  #39 (line in Coconut source)
+from prelude.Diagrams.Trail import emptyTrail  #39 (line in Coconut source)
+from prelude.Diagrams.Trail import fixTrail  #39 (line in Coconut source)
+from prelude.Diagrams.Trail import reverseLocTrail  #39 (line in Coconut source)
+from prelude.Diagrams.Trail import toLocTrail  #39 (line in Coconut source)
+from prelude.Diagrams.Trail import trailFromSegments  #39 (line in Coconut source)
+from prelude.Diagrams.Trail import trailLocSegments  #39 (line in Coconut source)
+from prelude.Diagrams.Trail import trailOffset  #39 (line in Coconut source)
+from prelude.Diagrams.Trail import trailPoints  #39 (line in Coconut source)
+from prelude.Diagrams.Trail import trailVertices  #39 (line in Coconut source)
+from prelude.Diagrams.Trail import trailVertices_  #39 (line in Coconut source)
+from prelude.Linear.Affine import Point  #54 (line in Coconut source)
 
 
-class Path(_coconut.typing.NamedTuple("Path", [("trails", 'T.Tuple[Located[Trail], ...]')])):  #43 (line in Coconut source)
+class Path(_coconut.typing.NamedTuple("Path", [("trails", 'T.Tuple[Located[Trail], ...]')])):  #57 (line in Coconut source)
     """
     newtype Path v n = Path [Located (Trail v n)]
-    """  #46 (line in Coconut source)
+    """  #60 (line in Coconut source)
 
-    __slots__ = ()  #43 (line in Coconut source)
-    _coconut_is_data = True  #43 (line in Coconut source)
-    __match_args__ = ('trails',)  #43 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #43 (line in Coconut source)
-    def __eq__(self, other):  #43 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #43 (line in Coconut source)
-    def __hash__(self):  #43 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #43 (line in Coconut source)
-    if not TYPE_CHECKING:  #43 (line in Coconut source)
-        trails: T.Tuple[Located[Trail], ...]  #43 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #43 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #43 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #43 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #43 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #43 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (trails,) = _coconut.data_field_getters(1)  #43 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
+    __slots__ = ()  #57 (line in Coconut source)
+    _coconut_is_data = True  #57 (line in Coconut source)
+    __match_args__ = ('trails',)  #57 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #57 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #57 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #57 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #57 (line in Coconut source)
+    def __eq__(self, other):  #57 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #57 (line in Coconut source)
+    def __hash__(self):  #57 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #57 (line in Coconut source)
+    if not TYPE_CHECKING:  #57 (line in Coconut source)
+        trails: T.Tuple[Located[Trail], ...]  #57 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #57 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #57 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #57 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #57 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #57 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (trails,) = _coconut.data_field_getters(1)  #57 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #57 (line in Coconut source)
 
-    def __mappend__(self, other: Path) -> Path:  #48 (line in Coconut source)
-        return Path(self.trails + other.trails)  #48 (line in Coconut source)
-
-
-    @staticmethod  #50 (line in Coconut source)
-    def __mempty__() -> Path:  #51 (line in Coconut source)
-        return Path(())  #51 (line in Coconut source)
+    def __mappend__(self, other: Path) -> Path:  #62 (line in Coconut source)
+        return Path(self.trails + other.trails)  #62 (line in Coconut source)
 
 
-    def __moveOriginTo__(self, o: Point) -> Path:  #53 (line in Coconut source)
-        return Path(tuple((moveOriginTo(o, t) for t in self.trails)))  #53 (line in Coconut source)
+    @staticmethod  #64 (line in Coconut source)
+    def __mempty__() -> Path:  #65 (line in Coconut source)
+        return Path(())  #65 (line in Coconut source)
 
 
-    def __transform__(self, t: Transformation) -> Path:  #55 (line in Coconut source)
-        return Path(tuple((x.__transform__(t) for x in self.trails)))  #55 (line in Coconut source)
+    def __moveOriginTo__(self, o: Point) -> Path:  #67 (line in Coconut source)
+        return Path(  #67 (line in Coconut source)
+            tuple((moveOriginTo(o, t) for t in self.trails)))  #68 (line in Coconut source)
 
 
-    @_coconut_tco  #57 (line in Coconut source)
-    def __getEnvelope__(self) -> Envelope:  #57 (line in Coconut source)
-        return _coconut_tail_call_of(Envelope)(tuple((reach for t in self.trails for reach in t.__getEnvelope__().reaches)))  #58 (line in Coconut source)
+    def __transform__(self, t: Transformation) -> Path:  #71 (line in Coconut source)
+        return Path(  #71 (line in Coconut source)
+            tuple((x.__transform__(t) for x in self.trails)))  #72 (line in Coconut source)
 
 
-    @_coconut_tco  #60 (line in Coconut source)
-    def __getTrace__(self) -> Trace:  #60 (line in Coconut source)
-        return _coconut_tail_call_of(Trace)(tuple((hits for t in self.trails for x in fixTrail(t) for hits in x.__getTrace__().hits)))  #61 (line in Coconut source)
+    @_coconut_tco  #75 (line in Coconut source)
+    def __getEnvelope__(self) -> Envelope:  #75 (line in Coconut source)
+        return _coconut_tail_call_of(Envelope)(  #76 (line in Coconut source)
+            tuple((reach for t in self.trails for reach in t.__getEnvelope__().reaches)))  #77 (line in Coconut source)
 
 
-    def __toPath__(self) -> Path:  #63 (line in Coconut source)
-        return self  #63 (line in Coconut source)
+    @_coconut_tco  #80 (line in Coconut source)
+    def __getTrace__(self) -> Trace:  #80 (line in Coconut source)
+        return _coconut_tail_call_of(Trace)(  #81 (line in Coconut source)
+            tuple(  #82 (line in Coconut source)
+                (hits  #83 (line in Coconut source)
+                for t in self.trails  #84 (line in Coconut source)
+                for x in fixTrail(t)  #85 (line in Coconut source)
+                for hits in x.__getTrace__().hits)))  #86 (line in Coconut source)
 
 
-    @_coconut_tco  #65 (line in Coconut source)
-    def __toLocTrail__(self) -> Located[Trail]:  #65 (line in Coconut source)
-        """Its only trail."""  #66 (line in Coconut source)
-        if len(self.trails) > 1:  #67 (line in Coconut source)
-            raise ValueError(f"there are {len(self.trails)} trails here, so pathTrails should be used for all of them")  #68 (line in Coconut source)
-        if self.trails:  #69 (line in Coconut source)
-            return self.trails[0]  #69 (line in Coconut source)
-        return _coconut_tail_call_of(at)(emptyTrail, origin)  #69 (line in Coconut source)
+    def __toPath__(self) -> Path:  #90 (line in Coconut source)
+        return self  #90 (line in Coconut source)
+
+
+    @_coconut_tco  #92 (line in Coconut source)
+    def __toLocTrail__(self) -> Located[Trail]:  #92 (line in Coconut source)
+        """Its only trail."""  #93 (line in Coconut source)
+        if len(self.trails) > 1:  #94 (line in Coconut source)
+            raise ValueError(  #95 (line in Coconut source)
+                f"there are {len(self.trails)} trails here, so pathTrails should be used for all of them")  #96 (line in Coconut source)
+        if self.trails:  #98 (line in Coconut source)
+            return self.trails[0]  #98 (line in Coconut source)
+        return _coconut_tail_call_of(at)(emptyTrail, origin)  #98 (line in Coconut source)
 
 
 #: _Path :: Iso' (Path v n) [Located (Trail v n)]
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('trails',))  #69 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('trails',))  #98 (line in Coconut source)
 
-_Path = iso(lambda p: list(p.trails), lambda ts: Path(tuple(ts)))  #73 (line in Coconut source)
+_Path = iso(lambda p: list(p.trails), lambda ts: Path(tuple(ts)))  #102 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #76 (line in Coconut source)
-    @_coconut_tco  #76 (line in Coconut source)
-    def toPath(x: T.Any) -> Path:  #76 (line in Coconut source)
+if TYPE_CHECKING:  #105 (line in Coconut source)
+    @_coconut_tco  #105 (line in Coconut source)
+    def toPath(x: T.Any) -> Path:  #105 (line in Coconut source)
         """
     toPath :: ToPath t => t -> Path (V t) (N t)
     -- from trails, segments (both located or not), lists of them, and
     --  diagrams, of which it's everything that's been stroked
-    """  #76 (line in Coconut source)
+    """  #105 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, Located, 'Located', 2)  # type: _coconut_matched_fields  #84 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Located, 'Located', 2)  # type: _coconut_matched_fields  #85 (line in Coconut source)
-        _coconut_case_item_0 = x  #83 (line in Coconut source)
-        if _coconut.bool():  #83 (line in Coconut source)
-            _coconut_case_x_0 = _coconut_sentinel  #83 (line in Coconut source)
-            return method(_coconut_case_x_0, "__toPath__")()  #83 (line in Coconut source)
-        _coconut_case_item_1 = x  #84 (line in Coconut source)
-        if _coconut.bool():  #84 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_1, Located)  #84 (line in Coconut source)
-            _coconut_case_p_0 = _coconut.fields_of(Located)(_coconut_case_item_1)[0]  #84 (line in Coconut source)
-            _coconut_case_x_1 = _coconut.fields_of(Located)(_coconut_case_item_1)[1]  #84 (line in Coconut source)
-            if (isinstance)(_coconut_case_x_1, (Linear, Cubic)):  #84 (line in Coconut source)
-                return Path((at(trailFromSegments([_coconut_case_x_1,]), _coconut_case_p_0),))  #84 (line in Coconut source)
-        _coconut_case_item_2 = x  #85 (line in Coconut source)
-        if _coconut.bool():  #85 (line in Coconut source)
-            _coconut_case_xs_0 = _coconut_sentinel  #85 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_2, Located)  #85 (line in Coconut source)
-            _coconut_case_p_1 = _coconut.fields_of(Located)(_coconut_case_item_2)[0]  #85 (line in Coconut source)
-            if (isinstance)(_coconut_case_xs_0, list):  #85 (line in Coconut source)
-                return Path((at(trailFromSegments(_coconut_case_xs_0), _coconut_case_p_1),))  #85 (line in Coconut source)
-        _coconut_case_x_2 = _coconut_sentinel  #86 (line in Coconut source)
-        if (isinstance)(_coconut_case_x_2, (Located, Line, Loop)):  #86 (line in Coconut source)
-            return Path((toLocTrail(_coconut_case_x_2),))  #86 (line in Coconut source)
-        _coconut_case_x_3 = _coconut_sentinel  #87 (line in Coconut source)
-        if (isinstance)(_coconut_case_x_3, (FLinear, FCubic)):  #87 (line in Coconut source)
-            return toPath(fromFixedSeg(_coconut_case_x_3))  #87 (line in Coconut source)
-        _coconut_case_xs_1 = _coconut_sentinel  #88 (line in Coconut source)
-        if (isinstance)(_coconut_case_xs_1, list) or _is_plain_tuple(_coconut_case_xs_1):  #88 (line in Coconut source)
-            return Path(tuple((trail for x in _coconut_case_xs_1 for trail in toPath(x).trails)))  #89 (line in Coconut source)
-        _coconut_case_x_4 = _coconut_sentinel  #90 (line in Coconut source)
-        return noInstance("ToPath", _coconut_case_x_4)  #90 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Located, 'Located', 2)  # type: _coconut_matched_fields  #113 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Located, 'Located', 2)  # type: _coconut_matched_fields  #116 (line in Coconut source)
+        _coconut_case_item_0 = x  #112 (line in Coconut source)
+        if _coconut.bool():  #112 (line in Coconut source)
+            _coconut_case_x_0 = _coconut_sentinel  #112 (line in Coconut source)
+            return method(_coconut_case_x_0, "__toPath__")()  #112 (line in Coconut source)
+        _coconut_case_item_1 = x  #113 (line in Coconut source)
+        if _coconut.bool():  #114 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_1, Located)  #114 (line in Coconut source)
+            _coconut_case_p_0 = _coconut.fields_of(Located)(_coconut_case_item_1)[0]  #114 (line in Coconut source)
+            _coconut_case_x_1 = _coconut.fields_of(Located)(_coconut_case_item_1)[1]  #114 (line in Coconut source)
+            if (isinstance)(_coconut_case_x_1, (Linear, Cubic)):  #114 (line in Coconut source)
+                return Path((at(trailFromSegments([_coconut_case_x_1,]), _coconut_case_p_0),))  #115 (line in Coconut source)
+        _coconut_case_item_2 = x  #116 (line in Coconut source)
+        if _coconut.bool():  #116 (line in Coconut source)
+            _coconut_case_xs_0 = _coconut_sentinel  #116 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_2, Located)  #116 (line in Coconut source)
+            _coconut_case_p_1 = _coconut.fields_of(Located)(_coconut_case_item_2)[0]  #116 (line in Coconut source)
+            if (isinstance)(_coconut_case_xs_0, list):  #116 (line in Coconut source)
+                return Path((at(trailFromSegments(_coconut_case_xs_0), _coconut_case_p_1),))  #116 (line in Coconut source)
+        _coconut_case_x_2 = _coconut_sentinel  #117 (line in Coconut source)
+        if (isinstance)(_coconut_case_x_2, (Located, Line, Loop)):  #117 (line in Coconut source)
+            return Path((toLocTrail(_coconut_case_x_2),))  #117 (line in Coconut source)
+        _coconut_case_x_3 = _coconut_sentinel  #118 (line in Coconut source)
+        if (isinstance)(_coconut_case_x_3, (FLinear, FCubic)):  #118 (line in Coconut source)
+            return toPath(fromFixedSeg(_coconut_case_x_3))  #118 (line in Coconut source)
+        _coconut_case_xs_1 = _coconut_sentinel  #119 (line in Coconut source)
+        if (isinstance)(_coconut_case_xs_1, list) or _is_plain_tuple(_coconut_case_xs_1):  #119 (line in Coconut source)
+            return Path(tuple((trail for x in _coconut_case_xs_1 for trail in toPath(x).trails)))  #120 (line in Coconut source)
+        _coconut_case_x_4 = _coconut_sentinel  #121 (line in Coconut source)
+        return noInstance("ToPath", _coconut_case_x_4)  #121 (line in Coconut source)
 
 
-else:  #76 (line in Coconut source)
-    @_coconut_tco  #76 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'Path'})  #81 (line in Coconut source)
-    def toPath(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #76 (line in Coconut source)
+else:  #105 (line in Coconut source)
+    @_coconut_tco  #105 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'Path'})  #110 (line in Coconut source)
+    def toPath(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #105 (line in Coconut source)
         """
     toPath :: ToPath t => t -> Path (V t) (N t)
     -- from trails, segments (both located or not), lists of them, and
     --  diagrams, of which it's everything that's been stroked
-    """  #76 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #76 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #76 (line in Coconut source)
-        while True:  #76 (line in Coconut source)
+    """  #105 (line in Coconut source)
+        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #105 (line in Coconut source)
+            return (_coconut_match_args, _coconut_match_kwargs,)  #105 (line in Coconut source)
+        while True:  #105 (line in Coconut source)
 
-            _coconut_match_check_0 = False  # type: _coconut.bool  #76 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #76 (line in Coconut source)
+            _coconut_match_check_0 = False  # type: _coconut.bool  #105 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #105 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #76 (line in Coconut source)
-            _coconut_match_kwargs_store = _coconut_match_kwargs  #76 (line in Coconut source)
-            if not _coconut_match_check_0:  #83 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #83 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #83 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #83 (line in Coconut source)
-                    if (defines)(_coconut_match_temp_0, "__toPath__"):  #83 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_0  #83 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #83 (line in Coconut source)
-                            _coconut_match_check_0 = True  #83 (line in Coconut source)
-                if _coconut_match_check_0:  #83 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #83 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #105 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #105 (line in Coconut source)
+            if not _coconut_match_check_0:  #112 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #112 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #112 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #112 (line in Coconut source)
+                    if (defines)(_coconut_match_temp_0, "__toPath__"):  #112 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_0  #112 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #112 (line in Coconut source)
+                            _coconut_match_check_0 = True  #112 (line in Coconut source)
+                if _coconut_match_check_0:  #112 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #112 (line in Coconut source)
 
-                    return _coconut_tail_call_of(method(x, "__toPath__"))()  #83 (line in Coconut source)
+                    return _coconut_tail_call_of(method(x, "__toPath__"))()  #112 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #84 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #84 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #84 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[0]  #84 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_1, Located):  #84 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Located, 'Located', 2)  # type: _coconut_matched_fields  #84 (line in Coconut source)
-                        if _coconut_match_temp_2 is not None:  #84 (line in Coconut source)
-                            _coconut_match_set_name_p = _coconut_match_temp_2[0]  #84 (line in Coconut source)
-                            _coconut_match_set_name_x = _coconut_match_temp_2[1]  #84 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #84 (line in Coconut source)
-                                _coconut_match_check_0 = True  #84 (line in Coconut source)
-                if _coconut_match_check_0:  #84 (line in Coconut source)
-                    p = _coconut_match_set_name_p  #84 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #84 (line in Coconut source)
-                    if (isinstance)(x, (Linear, Cubic)):  #84 (line in Coconut source)
+            if not _coconut_match_check_0:  #113 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #113 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #113 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[0]  #113 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_1, Located):  #113 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Located, 'Located', 2)  # type: _coconut_matched_fields  #113 (line in Coconut source)
+                        if _coconut_match_temp_2 is not None:  #113 (line in Coconut source)
+                            _coconut_match_set_name_p = _coconut_match_temp_2[0]  #113 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_match_temp_2[1]  #113 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #113 (line in Coconut source)
+                                _coconut_match_check_0 = True  #113 (line in Coconut source)
+                if _coconut_match_check_0:  #113 (line in Coconut source)
+                    p = _coconut_match_set_name_p  #113 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #113 (line in Coconut source)
+                    if (isinstance)(x, (Linear, Cubic)):  #114 (line in Coconut source)
 
-                        return Path((at(trailFromSegments([x,]), p),))  #84 (line in Coconut source)
-                    else:  #84 (line in Coconut source)
-                        _coconut_match_check_0 = False  #84 (line in Coconut source)
+                        return Path((at(trailFromSegments([x,]), p),))  #115 (line in Coconut source)
+                    else:  #114 (line in Coconut source)
+                        _coconut_match_check_0 = False  #113 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #85 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #85 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #85 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_args[0]  #85 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_3, Located):  #85 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Located, 'Located', 2)  # type: _coconut_matched_fields  #85 (line in Coconut source)
-                        if _coconut_match_temp_4 is not None:  #85 (line in Coconut source)
-                            _coconut_match_set_name_p = _coconut_match_temp_4[0]  #85 (line in Coconut source)
-                            _coconut_match_set_name_xs = _coconut_match_temp_4[1]  #85 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #85 (line in Coconut source)
-                                _coconut_match_check_0 = True  #85 (line in Coconut source)
-                if _coconut_match_check_0:  #85 (line in Coconut source)
-                    p = _coconut_match_set_name_p  #85 (line in Coconut source)
-                    xs = _coconut_match_set_name_xs  #85 (line in Coconut source)
-                    if (isinstance)(xs, list):  #85 (line in Coconut source)
+            if not _coconut_match_check_0:  #116 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #116 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #116 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_args[0]  #116 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_3, Located):  #116 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Located, 'Located', 2)  # type: _coconut_matched_fields  #116 (line in Coconut source)
+                        if _coconut_match_temp_4 is not None:  #116 (line in Coconut source)
+                            _coconut_match_set_name_p = _coconut_match_temp_4[0]  #116 (line in Coconut source)
+                            _coconut_match_set_name_xs = _coconut_match_temp_4[1]  #116 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #116 (line in Coconut source)
+                                _coconut_match_check_0 = True  #116 (line in Coconut source)
+                if _coconut_match_check_0:  #116 (line in Coconut source)
+                    p = _coconut_match_set_name_p  #116 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #116 (line in Coconut source)
+                    if (isinstance)(xs, list):  #116 (line in Coconut source)
 
-                        return Path((at(trailFromSegments(xs), p),))  #85 (line in Coconut source)
-                    else:  #85 (line in Coconut source)
-                        _coconut_match_check_0 = False  #85 (line in Coconut source)
+                        return Path((at(trailFromSegments(xs), p),))  #116 (line in Coconut source)
+                    else:  #116 (line in Coconut source)
+                        _coconut_match_check_0 = False  #116 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #86 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #86 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #86 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #86 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_5  #86 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #86 (line in Coconut source)
-                        _coconut_match_check_0 = True  #86 (line in Coconut source)
-                if _coconut_match_check_0:  #86 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #86 (line in Coconut source)
-                    if (isinstance)(x, (Located, Line, Loop)):  #86 (line in Coconut source)
+            if not _coconut_match_check_0:  #117 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #117 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #117 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #117 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_5  #117 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #117 (line in Coconut source)
+                        _coconut_match_check_0 = True  #117 (line in Coconut source)
+                if _coconut_match_check_0:  #117 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #117 (line in Coconut source)
+                    if (isinstance)(x, (Located, Line, Loop)):  #117 (line in Coconut source)
 
-                        return Path((toLocTrail(x),))  #86 (line in Coconut source)
-                    else:  #86 (line in Coconut source)
-                        _coconut_match_check_0 = False  #86 (line in Coconut source)
+                        return Path((toLocTrail(x),))  #117 (line in Coconut source)
+                    else:  #117 (line in Coconut source)
+                        _coconut_match_check_0 = False  #117 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #87 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #87 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #87 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #87 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_6  #87 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #87 (line in Coconut source)
-                        _coconut_match_check_0 = True  #87 (line in Coconut source)
-                if _coconut_match_check_0:  #87 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #87 (line in Coconut source)
-                    if (isinstance)(x, (FLinear, FCubic)):  #87 (line in Coconut source)
+            if not _coconut_match_check_0:  #118 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #118 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #118 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #118 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_6  #118 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #118 (line in Coconut source)
+                        _coconut_match_check_0 = True  #118 (line in Coconut source)
+                if _coconut_match_check_0:  #118 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #118 (line in Coconut source)
+                    if (isinstance)(x, (FLinear, FCubic)):  #118 (line in Coconut source)
 
-                        try:  #87 (line in Coconut source)
-                            _coconut_tre_check_0 = toPath is _coconut_recursive_func_0  #87 (line in Coconut source)
-                        except _coconut.NameError:  #87 (line in Coconut source)
-                            _coconut_tre_check_0 = False  #87 (line in Coconut source)
-                        if _coconut_tre_check_0:  #87 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(fromFixedSeg(x))  #87 (line in Coconut source)
-                            continue  #87 (line in Coconut source)
-                        else:  #87 (line in Coconut source)
-                            return _coconut_tail_call_of(toPath)(fromFixedSeg(x))  #87 (line in Coconut source)
+                        try:  #118 (line in Coconut source)
+                            _coconut_tre_check_0 = toPath is _coconut_recursive_func_0  #118 (line in Coconut source)
+                        except _coconut.NameError:  #118 (line in Coconut source)
+                            _coconut_tre_check_0 = False  #118 (line in Coconut source)
+                        if _coconut_tre_check_0:  #118 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(fromFixedSeg(x))  #118 (line in Coconut source)
+                            continue  #118 (line in Coconut source)
+                        else:  #118 (line in Coconut source)
+                            return _coconut_tail_call_of(toPath)(fromFixedSeg(x))  #118 (line in Coconut source)
 
-                    else:  #87 (line in Coconut source)
-                        _coconut_match_check_0 = False  #87 (line in Coconut source)
+                    else:  #118 (line in Coconut source)
+                        _coconut_match_check_0 = False  #118 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #88 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #88 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("xs" in _coconut_match_kwargs)):  #88 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #88 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_7  #88 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #88 (line in Coconut source)
-                        _coconut_match_check_0 = True  #88 (line in Coconut source)
-                if _coconut_match_check_0:  #88 (line in Coconut source)
-                    xs = _coconut_match_set_name_xs  #88 (line in Coconut source)
-                    if (isinstance)(xs, list) or _is_plain_tuple(xs):  #88 (line in Coconut source)
+            if not _coconut_match_check_0:  #119 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #119 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("xs" in _coconut_match_kwargs)):  #119 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #119 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_7  #119 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #119 (line in Coconut source)
+                        _coconut_match_check_0 = True  #119 (line in Coconut source)
+                if _coconut_match_check_0:  #119 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #119 (line in Coconut source)
+                    if (isinstance)(xs, list) or _is_plain_tuple(xs):  #119 (line in Coconut source)
 
-                        return Path(tuple((trail for x in xs for trail in toPath(x).trails)))  #89 (line in Coconut source)
-                    else:  #88 (line in Coconut source)
-                        _coconut_match_check_0 = False  #88 (line in Coconut source)
+                        return Path(tuple((trail for x in xs for trail in toPath(x).trails)))  #120 (line in Coconut source)
+                    else:  #119 (line in Coconut source)
+                        _coconut_match_check_0 = False  #119 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #90 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #90 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #90 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #90 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_8  #90 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #90 (line in Coconut source)
-                        _coconut_match_check_0 = True  #90 (line in Coconut source)
-                if _coconut_match_check_0:  #90 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #90 (line in Coconut source)
+            if not _coconut_match_check_0:  #121 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #121 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #121 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #121 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_8  #121 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #121 (line in Coconut source)
+                        _coconut_match_check_0 = True  #121 (line in Coconut source)
+                if _coconut_match_check_0:  #121 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #121 (line in Coconut source)
 
-                    return _coconut_tail_call_of(noInstance)("ToPath", x)  #90 (line in Coconut source)
-
-
-
-            if _coconut_match_check_0 is False:  #76 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def toPath:', _coconut_match_args, _coconut_match_kwargs)  #76 (line in Coconut source)
-            return None  #76 (line in Coconut source)
-
-    _coconut_recursive_func_0 = toPath  #76 (line in Coconut source)
+                    return _coconut_tail_call_of(noInstance)("ToPath", x)  #121 (line in Coconut source)
 
 
 
-def _drawn_path(d: QDiagram) -> Path:  #93 (line in Coconut source)
-    """All of the paths in a diagram, with the ones on top first."""  #94 (line in Coconut source)
-    return Path(tuple(  #95 (line in Coconut source)
-        (trail  #96 (line in Coconut source)
-        for x, done in reversed(flatten(d.tree))  #97 (line in Coconut source)
-        for trail in (  #98 (line in Coconut source)
-            transform(_down(done).transformation, x).trails if (isinstance)(x, Path)  #99 (line in Coconut source)
-            else _drawn_path(x.make(_down(done), 1, 1)).trails if (isinstance)(x, DelayedLeaf)  #100 (line in Coconut source)
-            else ()))))  #101 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #105 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def toPath:', _coconut_match_args, _coconut_match_kwargs)  #105 (line in Coconut source)
+            return None  #105 (line in Coconut source)
+
+    _coconut_recursive_func_0 = toPath  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_drawn_path)  #93 (line in Coconut source)
+
+def _drawn_path(d: QDiagram) -> Path:  #124 (line in Coconut source)
+    """All of the paths in a diagram, with the ones on top first."""  #125 (line in Coconut source)
+    return Path(tuple(  #126 (line in Coconut source)
+        (trail  #127 (line in Coconut source)
+        for x, done in reversed(flatten(d.tree))  #128 (line in Coconut source)
+        for trail in (  #129 (line in Coconut source)
+            transform(_down(done).transformation, x).trails if (isinstance)(x, Path)  #130 (line in Coconut source)
+            else _drawn_path(  #131 (line in Coconut source)
+                x.make(_down(done), 1, 1)  #132 (line in Coconut source)
+            ).trails if (isinstance)(x, DelayedLeaf)  #133 (line in Coconut source)
+            else ()))))  #134 (line in Coconut source)
 
 
-@_coconut_tco  #106 (line in Coconut source)
-def _drawn_trail(d: T.Any) -> Located[Trail]:  #106 (line in Coconut source)
-    return _coconut_tail_call_of(_drawn_path(d).__toLocTrail__)()  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_drawn_path)  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_drawn_trail)  #106 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def _drawn_trail(d: T.Any) -> Located[Trail]:  #139 (line in Coconut source)
+    return _coconut_tail_call_of(_drawn_path(d).__toLocTrail__)()  #139 (line in Coconut source)
 
 
-@instance(QDiagram)  #109 (line in Coconut source)
-class _DiagramPath():  #110 (line in Coconut source)
-    """A diagram as a path, or the only trail of one."""  #111 (line in Coconut source)
-
-    @_coconut_tco  #113 (line in Coconut source)
-    def __toPath__(self) -> Path:  #113 (line in Coconut source)
-        return _coconut_tail_call_of(_drawn_path)(T.cast(QDiagram, self))  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_drawn_trail)  #139 (line in Coconut source)
 
 
-    @_coconut_tco  #115 (line in Coconut source)
-    def __toLocTrail__(self) -> Located[Trail]:  #115 (line in Coconut source)
-        return _coconut_tail_call_of(_drawn_trail)(self)  #115 (line in Coconut source)
+@instance(QDiagram)  #142 (line in Coconut source)
+class _DiagramPath():  #143 (line in Coconut source)
+    """A diagram as a path, or the only trail of one."""  #144 (line in Coconut source)
+
+    @_coconut_tco  #146 (line in Coconut source)
+    def __toPath__(self) -> Path:  #146 (line in Coconut source)
+        return _coconut_tail_call_of(_drawn_path)(T.cast(QDiagram, self))  #146 (line in Coconut source)
+
+
+    @_coconut_tco  #148 (line in Coconut source)
+    def __toLocTrail__(self) -> Located[Trail]:  #148 (line in Coconut source)
+        return _coconut_tail_call_of(_drawn_trail)(self)  #148 (line in Coconut source)
 
 # what's along that trail, which Haskell's circle(1) would be if that's what was asked for:
 
 
-    @_coconut_tco  #119 (line in Coconut source)
-    def __atParam__(self, t: float) -> Point:  #119 (line in Coconut source)
-        return _coconut_tail_call_of(_drawn_trail(self).__atParam__)(t)  #119 (line in Coconut source)
+    @_coconut_tco  #152 (line in Coconut source)
+    def __atParam__(self, t: float) -> Point:  #152 (line in Coconut source)
+        return _coconut_tail_call_of(_drawn_trail(self).__atParam__)(t)  #152 (line in Coconut source)
 
 
-    @_coconut_tco  #121 (line in Coconut source)
-    def __atStart__(self) -> Point:  #121 (line in Coconut source)
-        return _coconut_tail_call_of(_drawn_trail(self).__atStart__)()  #121 (line in Coconut source)
+    @_coconut_tco  #154 (line in Coconut source)
+    def __atStart__(self) -> Point:  #154 (line in Coconut source)
+        return _coconut_tail_call_of(_drawn_trail(self).__atStart__)()  #154 (line in Coconut source)
 
 
-    @_coconut_tco  #123 (line in Coconut source)
-    def __atEnd__(self) -> Point:  #123 (line in Coconut source)
-        return _coconut_tail_call_of(_drawn_trail(self).__atEnd__)()  #123 (line in Coconut source)
+    @_coconut_tco  #156 (line in Coconut source)
+    def __atEnd__(self) -> Point:  #156 (line in Coconut source)
+        return _coconut_tail_call_of(_drawn_trail(self).__atEnd__)()  #156 (line in Coconut source)
 
 
-    @_coconut_tco  #125 (line in Coconut source)
-    def __splitAtParam__(self, t: float) -> (_coconut.typing.Tuple[Located[Trail], Located[Trail]]):  #125 (line in Coconut source)
-        return _coconut_tail_call_of(_drawn_trail(self).__splitAtParam__)(t)  #125 (line in Coconut source)
+    @_coconut_tco  #158 (line in Coconut source)
+    def __splitAtParam__(self, t: float) -> (_coconut.typing.Tuple[Located[Trail], Located[Trail]]):  #158 (line in Coconut source)
+        return _coconut_tail_call_of(_drawn_trail(self).__splitAtParam__)(t)  #158 (line in Coconut source)
 
 
-    @_coconut_tco  #127 (line in Coconut source)
-    def __section__(self, t1: float, t2: float) -> Located[Trail]:  #127 (line in Coconut source)
-        return _coconut_tail_call_of(_drawn_trail(self).__section__)(t1, t2)  #127 (line in Coconut source)
+    @_coconut_tco  #160 (line in Coconut source)
+    def __section__(self, t1: float, t2: float) -> Located[Trail]:  #160 (line in Coconut source)
+        return _coconut_tail_call_of(_drawn_trail(  #160 (line in Coconut source)
+            self  #161 (line in Coconut source)
+            ).__section__)(t1, t2)  #162 (line in Coconut source)
 
 
-    @_coconut_tco  #129 (line in Coconut source)
-    def __reverseDomain__(self) -> Located[Trail]:  #129 (line in Coconut source)
-        return _coconut_tail_call_of(_drawn_trail(self).__reverseDomain__)()  #129 (line in Coconut source)
+    @_coconut_tco  #164 (line in Coconut source)
+    def __reverseDomain__(self) -> Located[Trail]:  #164 (line in Coconut source)
+        return _coconut_tail_call_of(_drawn_trail(  #164 (line in Coconut source)
+            self  #165 (line in Coconut source)
+            ).__reverseDomain__)()  #166 (line in Coconut source)
 
 
-    @_coconut_tco  #131 (line in Coconut source)
-    def __arcLengthBounded__(self, eps: float) -> (_coconut.typing.Tuple[float, float]):  #131 (line in Coconut source)
-        return _coconut_tail_call_of(_drawn_trail(self).__arcLengthBounded__)(eps)  #131 (line in Coconut source)
+    @_coconut_tco  #168 (line in Coconut source)
+    def __arcLengthBounded__(self, eps: float) -> (_coconut.typing.Tuple[float, float]):  #168 (line in Coconut source)
+        return _coconut_tail_call_of(_drawn_trail(self).__arcLengthBounded__)(eps)  #168 (line in Coconut source)
 
 
-    @_coconut_tco  #133 (line in Coconut source)
-    def __arcLengthToParam__(self, eps: float, length: float) -> float:  #133 (line in Coconut source)
-        return _coconut_tail_call_of(_drawn_trail(self).__arcLengthToParam__)(eps, length)  #134 (line in Coconut source)
+    @_coconut_tco  #170 (line in Coconut source)
+    def __arcLengthToParam__(self, eps: float, length: float) -> float:  #170 (line in Coconut source)
+        return _coconut_tail_call_of(_drawn_trail(self).__arcLengthToParam__)(eps, length)  #171 (line in Coconut source)
 
 
-    @_coconut_tco  #136 (line in Coconut source)
-    def __tangentAtParam__(self, t: float) -> Vector:  #136 (line in Coconut source)
-        return _coconut_tail_call_of(_drawn_trail(self).__tangentAtParam__)(t)  #136 (line in Coconut source)
+    @_coconut_tco  #173 (line in Coconut source)
+    def __tangentAtParam__(self, t: float) -> Vector:  #173 (line in Coconut source)
+        return _coconut_tail_call_of(_drawn_trail(  #173 (line in Coconut source)
+            self  #174 (line in Coconut source)
+            ).__tangentAtParam__)(t)  #175 (line in Coconut source)
 
 
-    @_coconut_tco  #138 (line in Coconut source)
-    def __tangentAtStart__(self) -> Vector:  #138 (line in Coconut source)
-        return _coconut_tail_call_of(_drawn_trail(self).__tangentAtStart__)()  #138 (line in Coconut source)
+    @_coconut_tco  #177 (line in Coconut source)
+    def __tangentAtStart__(self) -> Vector:  #177 (line in Coconut source)
+        return _coconut_tail_call_of(_drawn_trail(self).__tangentAtStart__)()  #177 (line in Coconut source)
 
 
-    @_coconut_tco  #140 (line in Coconut source)
-    def __tangentAtEnd__(self) -> Vector:  #140 (line in Coconut source)
-        return _coconut_tail_call_of(_drawn_trail(self).__tangentAtEnd__)()  #140 (line in Coconut source)
+    @_coconut_tco  #179 (line in Coconut source)
+    def __tangentAtEnd__(self) -> Vector:  #179 (line in Coconut source)
+        return _coconut_tail_call_of(_drawn_trail(self).__tangentAtEnd__)()  #179 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #140 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #179 (line in Coconut source)
 
-def pathTrails(path: T.Any) -> T.List[Located[Trail]]:  #143 (line in Coconut source)
+def pathTrails(path: T.Any) -> T.List[Located[Trail]]:  #182 (line in Coconut source)
     """
     pathTrails :: Path v n -> [Located (Trail v n)]
-    """  #146 (line in Coconut source)
-    return list(toPath(path).trails)  #147 (line in Coconut source)
+    """  #185 (line in Coconut source)
+    return list(toPath(path).trails)  #186 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathTrails)  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathTrails)  #182 (line in Coconut source)
 
 
-@_coconut_tco  #150 (line in Coconut source)
-def pathFromTrail(trail: T.Any) -> Path:  #150 (line in Coconut source)
+@_coconut_tco  #189 (line in Coconut source)
+def pathFromTrail(trail: T.Any) -> Path:  #189 (line in Coconut source)
     """
     pathFromTrail :: Trail v n -> Path v n
     -- from the origin
-    """  #154 (line in Coconut source)
-    return _coconut_tail_call_of(toPath)(trail)  #155 (line in Coconut source)
+    """  #193 (line in Coconut source)
+    return _coconut_tail_call_of(toPath)(trail)  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathFromTrail)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathFromTrail)  #189 (line in Coconut source)
 
 
-def pathFromTrailAt(trail: Trail, p: Point) -> Path:  #158 (line in Coconut source)
+def pathFromTrailAt(trail: Trail, p: Point) -> Path:  #197 (line in Coconut source)
     """
     pathFromTrailAt :: Trail v n -> Point v n -> Path v n
-    """  #161 (line in Coconut source)
-    return Path((at(trail, p),))  #162 (line in Coconut source)
+    """  #200 (line in Coconut source)
+    return Path((at(trail, p),))  #201 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathFromTrailAt)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathFromTrailAt)  #197 (line in Coconut source)
 
 
-def pathFromLocTrail(trail: T.Any) -> Path:  #165 (line in Coconut source)
+def pathFromLocTrail(trail: T.Any) -> Path:  #204 (line in Coconut source)
     """
     pathFromLocTrail :: Located (Trail v n) -> Path v n
-    """  #168 (line in Coconut source)
-    return Path((toLocTrail(trail),))  #169 (line in Coconut source)
+    """  #207 (line in Coconut source)
+    return Path((toLocTrail(trail),))  #208 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathFromLocTrail)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathFromLocTrail)  #204 (line in Coconut source)
 
 
-def pathVertices_(tolerance: float, path: T.Any) -> T.List[T.List[Point]]:  #172 (line in Coconut source)
+def pathVertices_(tolerance: float, path: T.Any) -> T.List[T.List[Point]]:  #211 (line in Coconut source)
     """
     pathVertices' :: n -> Path v n -> [[Point v n]]
-    """  #175 (line in Coconut source)
-    return (list)(map(_coconut_partial(trailVertices_, tolerance), pathTrails(path)))  #176 (line in Coconut source)
+    """  #214 (line in Coconut source)
+    return (list)(map(_coconut_partial(trailVertices_, tolerance), pathTrails(path)))  #215 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathVertices_)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathVertices_)  #211 (line in Coconut source)
 
 
-def pathVertices(path: T.Any) -> T.List[T.List[Point]]:  #179 (line in Coconut source)
+def pathVertices(path: T.Any) -> T.List[T.List[Point]]:  #218 (line in Coconut source)
     """
     pathVertices :: Path v n -> [[Point v n]]
     -- each trail's
-    """  #183 (line in Coconut source)
-    return (list)(map(trailVertices, pathTrails(path)))  #184 (line in Coconut source)
+    """  #222 (line in Coconut source)
+    return (list)(map(trailVertices, pathTrails(path)))  #223 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathVertices)  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathVertices)  #218 (line in Coconut source)
 
 
-def pathPoints(path: T.Any) -> T.List[T.List[Point]]:  #187 (line in Coconut source)
+def pathPoints(path: T.Any) -> T.List[T.List[Point]]:  #226 (line in Coconut source)
     """
     pathPoints :: Path v n -> [[Point v n]]
-    """  #190 (line in Coconut source)
-    return (list)(map(trailPoints, pathTrails(path)))  #191 (line in Coconut source)
+    """  #229 (line in Coconut source)
+    return (list)(map(trailPoints, pathTrails(path)))  #230 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathPoints)  #187 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathPoints)  #226 (line in Coconut source)
 
 
-def pathOffsets(path: T.Any) -> T.List[T.Any]:  #194 (line in Coconut source)
+def pathOffsets(path: T.Any) -> T.List[T.Any]:  #233 (line in Coconut source)
     """
     pathOffsets :: Path v n -> [v n]
-    """  #197 (line in Coconut source)
-    return (list)(map(trailOffset, pathTrails(path)))  #198 (line in Coconut source)
+    """  #236 (line in Coconut source)
+    return (list)(map(trailOffset, pathTrails(path)))  #237 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathOffsets)  #194 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathOffsets)  #233 (line in Coconut source)
 
 
-@_coconut_tco  #201 (line in Coconut source)
-def pathCentroid(path: T.Any) -> Point:  #201 (line in Coconut source)
+@_coconut_tco  #240 (line in Coconut source)
+def pathCentroid(path: T.Any) -> Point:  #240 (line in Coconut source)
     """
     pathCentroid :: Path v n -> Point v n
     -- the average of all of its vertices
-    """  #205 (line in Coconut source)
-    return _coconut_tail_call_of(centroid)((p for ps in pathVertices(path) for p in ps))  #206 (line in Coconut source)
+    """  #244 (line in Coconut source)
+    return _coconut_tail_call_of(centroid)((p for ps in pathVertices(path) for p in ps))  #245 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathCentroid)  #201 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathCentroid)  #240 (line in Coconut source)
 
 
-def pathLocSegments(path: T.Any) -> T.List[T.List[Located[Segment]]]:  #209 (line in Coconut source)
+def pathLocSegments(path: T.Any) -> T.List[T.List[Located[Segment]]]:  #248 (line in Coconut source)
     """
     pathLocSegments :: Path v n -> [[Located (Segment Closed v n)]]
-    """  #212 (line in Coconut source)
-    return (list)(map(trailLocSegments, pathTrails(path)))  #213 (line in Coconut source)
+    """  #251 (line in Coconut source)
+    return (list)(map(trailLocSegments, pathTrails(path)))  #252 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathLocSegments)  #209 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathLocSegments)  #248 (line in Coconut source)
 
 
-def fixPath(path: T.Any) -> T.List[T.List[FixedSegment]]:  #216 (line in Coconut source)
+def fixPath(path: T.Any) -> T.List[T.List[FixedSegment]]:  #255 (line in Coconut source)
     """
     fixPath :: Path v n -> [[FixedSegment v n]]
-    """  #219 (line in Coconut source)
-    return (list)(map(fixTrail, pathTrails(path)))  #220 (line in Coconut source)
+    """  #258 (line in Coconut source)
+    return (list)(map(fixTrail, pathTrails(path)))  #259 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fixPath)  #216 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fixPath)  #255 (line in Coconut source)
 
 
-def partitionPath(func: _coconut.typing.Callable[[Located[Trail]], bool], path: T.Any) -> (_coconut.typing.Tuple[Path, Path]):  #223 (line in Coconut source)
+def partitionPath(func: _coconut.typing.Callable[[Located[Trail]], bool], path: T.Any) -> (_coconut.typing.Tuple[Path, Path]):  #262 (line in Coconut source)
     """
     partitionPath :: (Located (Trail v n) -> Bool) -> Path v n -> (Path v n, Path v n)
     -- the trails that func is true of, and the others
-    """  #227 (line in Coconut source)
-    trails = pathTrails(path)  #228 (line in Coconut source)
-    return (Path(tuple((t for t in trails if func(t)))), Path(tuple((t for t in trails if not func(t)))))  #229 (line in Coconut source)
+    """  #266 (line in Coconut source)
+    trails = pathTrails(path)  #267 (line in Coconut source)
+    return (  #268 (line in Coconut source)
+        Path(tuple((t for t in trails if func(t)))),  #269 (line in Coconut source)
+        Path(tuple((t for t in trails if not func(t)))))  #270 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(partitionPath)  #223 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(partitionPath)  #262 (line in Coconut source)
 
 
-@_coconut_tco  #232 (line in Coconut source)
-def scalePath(s: float, path: T.Any) -> Path:  #232 (line in Coconut source)
+@_coconut_tco  #274 (line in Coconut source)
+def scalePath(s: float, path: T.Any) -> Path:  #274 (line in Coconut source)
     """
     scalePath :: n -> Path v n -> Path v n
     -- without moving its centroid
-    """  #236 (line in Coconut source)
-    p = toPath(path)  #237 (line in Coconut source)
-    middle = pathCentroid(p).unP  #238 (line in Coconut source)
-    return _coconut_tail_call_of(p.__transform__)(translation(middle).__mappend__(scaling(s)).__mappend__(translation(-middle)))  #239 (line in Coconut source)
+    """  #278 (line in Coconut source)
+    p = toPath(path)  #279 (line in Coconut source)
+    middle = pathCentroid(p).unP  #280 (line in Coconut source)
+    return _coconut_tail_call_of(p.__transform__)(  #281 (line in Coconut source)
+        translation(middle).__mappend__(scaling(s)).__mappend__(translation(-middle)))  #282 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scalePath)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scalePath)  #274 (line in Coconut source)
 
 
-def reversePath(path: T.Any) -> Path:  #242 (line in Coconut source)
+def reversePath(path: T.Any) -> Path:  #286 (line in Coconut source)
     """
     reversePath :: Path v n -> Path v n
     -- with each of its trails going the other way
-    """  #246 (line in Coconut source)
-    return Path(tuple(map(reverseLocTrail, pathTrails(path))))  #247 (line in Coconut source)
+    """  #290 (line in Coconut source)
+    return Path(tuple(map(reverseLocTrail, pathTrails(path))))  #291 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reversePath)  #242 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reversePath)  #286 (line in Coconut source)
 
 
-__all__ = [  #250 (line in Coconut source)
-    "Path",  #251 (line in Coconut source)
-    "_Path",  #252 (line in Coconut source)
-    "toPath",  #253 (line in Coconut source)
-    "pathTrails",  #254 (line in Coconut source)
-    "pathFromTrail",  #255 (line in Coconut source)
-    "pathFromTrailAt",  #256 (line in Coconut source)
-    "pathFromLocTrail",  #257 (line in Coconut source)
-    "pathVertices_",  #258 (line in Coconut source)
-    "pathVertices",  #259 (line in Coconut source)
-    "pathPoints",  #260 (line in Coconut source)
-    "pathOffsets",  #261 (line in Coconut source)
-    "pathCentroid",  #262 (line in Coconut source)
-    "pathLocSegments",  #263 (line in Coconut source)
-    "fixPath",  #264 (line in Coconut source)
-    "partitionPath",  #265 (line in Coconut source)
-    "scalePath",  #266 (line in Coconut source)
-    "reversePath"]  #267 (line in Coconut source)
+__all__ = [  #294 (line in Coconut source)
+    "Path",  #295 (line in Coconut source)
+    "_Path",  #296 (line in Coconut source)
+    "toPath",  #297 (line in Coconut source)
+    "pathTrails",  #298 (line in Coconut source)
+    "pathFromTrail",  #299 (line in Coconut source)
+    "pathFromTrailAt",  #300 (line in Coconut source)
+    "pathFromLocTrail",  #301 (line in Coconut source)
+    "pathVertices_",  #302 (line in Coconut source)
+    "pathVertices",  #303 (line in Coconut source)
+    "pathPoints",  #304 (line in Coconut source)
+    "pathOffsets",  #305 (line in Coconut source)
+    "pathCentroid",  #306 (line in Coconut source)
+    "pathLocSegments",  #307 (line in Coconut source)
+    "fixPath",  #308 (line in Coconut source)
+    "partitionPath",  #309 (line in Coconut source)
+    "scalePath",  #310 (line in Coconut source)
+    "reversePath"]  #311 (line in Coconut source)

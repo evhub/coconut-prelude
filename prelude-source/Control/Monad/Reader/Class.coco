@@ -14,7 +14,14 @@ Control.Monad.Trans.Control).
 import typing as T
 
 from prelude.base.instances import defines, method
-from prelude.base.classes import Generalizable, \fmap, Polymorphic, Pure, Deferred, DeferredBind
+from prelude.base.classes import (
+    Generalizable,
+    \fmap,
+    Polymorphic,
+    Pure,
+    Deferred,
+    DeferredBind,
+)
 from prelude.Control.Monad.Trans.Control import _lift_op
 
 
@@ -42,8 +49,14 @@ data ReaderOp(func) from Polymorphic:
 
     case def resolve_as:
         type(self, example: T.Any) -> T.Any
-        case(self, example if example `defines` "__reader__") = method(example, "__reader__")(self.func)
-        case(self, example if example `defines` "__lift__") = method(example, "__lift__")(self)
+        case(
+            self,
+            example if example `defines` "__reader__"
+        ) = method(example, "__reader__")(self.func)
+        case(
+            self,
+            example if example `defines` "__lift__"
+        ) = method(example, "__lift__")(self)
         case(self, example `_is_function`) = self.func
         case(_, example):
             raise TypeError(f"no MonadReader instance for {type(example).__name__}")

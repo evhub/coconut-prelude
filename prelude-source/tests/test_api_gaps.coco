@@ -3,7 +3,20 @@
 import pytest
 
 from prelude import (
-    IO, Just, nothing, Left, Right, \fmap, mapM, mappend, mconcat, mempty, minimum, maximum, traverse, unIO,
+    IO,
+    Just,
+    nothing,
+    Left,
+    Right,
+    \fmap,
+    mapM,
+    mappend,
+    mconcat,
+    mempty,
+    minimum,
+    maximum,
+    traverse,
+    unIO,
 )
 from prelude.base.types import Maybe, NonTermination
 from prelude.Control.Applicative import some, many
@@ -14,7 +27,16 @@ import prelude.Data.Map as M
 import prelude.Data.IntMap as IM
 import prelude.Data.Set as S
 import prelude.Data.Sequence as Seq
-from prelude.Data.Semigroup import Arg, Min, Max, WrapMonoid, unwrapMonoid, cycle1, stimesMonoid, stimesIdempotent
+from prelude.Data.Semigroup import (
+    Arg,
+    Min,
+    Max,
+    WrapMonoid,
+    unwrapMonoid,
+    cycle1,
+    stimesMonoid,
+    stimesIdempotent,
+)
 from prelude.Data.Monoid import Sum
 import prelude.Data.Bits as B
 from prelude.Data.Bits import operator .^., operator .>>., operator .<<.
@@ -45,7 +67,9 @@ def test_nonempty_additions() -> None:
     assert NE.append(ne, NE.singleton(4)) |> NE.toList == [3, 1, 2, 4]
     assert NE.appendList(ne, [5]) |> NE.toList == [3, 1, 2, 5]
     assert NE.prependList([0], ne) |> NE.toList == [0, 3, 1, 2]
-    assert NE.unfoldr(n => (n, Just(n - 1) if n > 1 else nothing), 3) |> NE.toList == [3, 2, 1]
+    assert NE.unfoldr(n => (n, Just(n - 1) if n > 1 else nothing), 3) |> NE.toList == [
+        3, 2, 1
+    ]
     assert NE.intersperse(0, ne) |> NE.toList == [3, 0, 1, 0, 2]
     assert NE.scanl((+), 0, [1, 2, 3]) |> NE.toList == [0, 1, 3, 6]
     assert NE.scanr((+), 0, [1, 2, 3]) |> NE.toList == [6, 5, 3, 0]
@@ -53,8 +77,12 @@ def test_nonempty_additions() -> None:
     assert NE.scanr1((+), ne) |> NE.toList == [6, 3, 2]
     assert NE.inits([1, 2]) |> NE.toList == [[], [1], [1, 2]]
     assert NE.tails([1, 2]) |> NE.toList == [[1, 2], [2], []]
-    assert NE.inits1(NE.fromList([1, 2])) |> NE.map$(NE.toList) |> NE.toList == [[1], [1, 2]]
-    assert NE.tails1(NE.fromList([1, 2])) |> NE.map$(NE.toList) |> NE.toList == [[1, 2], [2]]
+    assert NE.inits1(NE.fromList([1, 2])) |> NE.map$(NE.toList) |> NE.toList == [
+        [1], [1, 2]
+    ]
+    assert NE.tails1(NE.fromList([1, 2])) |> NE.map$(NE.toList) |> NE.toList == [
+        [1, 2], [2]
+    ]
     assert NE.insert(2, [1, 3]) |> NE.toList == [1, 2, 3]
     assert NE.take(2, ne) == [3, 1]
     assert NE.drop(2, ne) == [2]
@@ -75,10 +103,14 @@ def test_nonempty_additions() -> None:
         |> NE.toList
     )
     assert groups == [["a", "a"], ["b"]]
-    assert NE.groupAllWith1(x => x % 2, ne) |> NE.map$(NE.toList) |> NE.toList == [[2], [3, 1]]
+    assert NE.groupAllWith1(x => x % 2, ne) |> NE.map$(NE.toList) |> NE.toList == [
+        [2], [3, 1]
+    ]
     assert NE.permutations([1, 2]) |> NE.toList |> len == 2
     assert (
-        NE.transpose(NE.fromList([NE.fromList([1, 2]), NE.fromList([3, 4])])) |> NE.map$(NE.toList) |> NE.toList
+        NE.transpose(NE.fromList([NE.fromList([1, 2]), NE.fromList([3, 4])])) |> NE.map$(
+            NE.toList
+        ) |> NE.toList
         == [[1, 3], [2, 4]]
     )
     assert NE.xor(NE.fromList([True, True, True]))
@@ -89,8 +121,12 @@ def test_map_additions() -> None:
     m = M.fromList([(1, "a"), (2, "b"), (3, "c")])
     assert M.updateWithKey((k, v) => Just(v * k), 2, m)[2] == "bb"
     assert 2 not in M.updateWithKey((k, v) => nothing, 2, m)
-    assert M.intersectionWithKey((k, a, b) => (k, a, b), m, {2: "x"}) == {2: (2, "b", "x")}
-    assert M.mapAccumRWithKey((acc, k, v) => (acc + v, k), "", m) == ("cba", {1: 1, 2: 2, 3: 3})
+    assert M.intersectionWithKey((k, a, b) => (k, a, b), m, {2: "x"}) == {
+        2: (2, "b", "x")
+    }
+    assert M.mapAccumRWithKey((acc, k, v) => (acc + v, k), "", m) == (
+        "cba", {1: 1, 2: 2, 3: 3}
+    )
     assert M.isSubmapOfBy((a, b) => a.upper() == b, {1: "a"}, {1: "A", 2: "B"})
     assert M.isProperSubmapOf({1: "a"}, m)
     assert not M.isProperSubmapOf(m, m)
@@ -125,7 +161,9 @@ def test_set_additions() -> None:
 def test_sequence_additions() -> None:
     s = Seq.fromList([1, 2, 3, 1])
     assert Seq.cycleTaking(5, Seq.fromList([1, 2])) == Seq.fromList([1, 2, 1, 2, 1])
-    assert Seq.unfoldl(n => Just((n - 1, n)) if n > 0 else nothing, 3) == Seq.fromList([1, 2, 3])
+    assert Seq.unfoldl(n => Just((n - 1, n)) if n > 0 else nothing, 3) == Seq.fromList(
+        [1, 2, 3]
+    )
     assert Seq.scanl1((+), s) == Seq.fromList([1, 3, 6, 7])
     assert Seq.scanr((+), 0, Seq.fromList([1, 2])) == Seq.fromList([3, 2, 0])
     assert Seq.spanr(x => x < 3, s) == (Seq.fromList([1]), Seq.fromList([1, 2, 3]))
@@ -135,7 +173,9 @@ def test_sequence_additions() -> None:
     assert Seq.elemIndexR(5, s) == nothing
     assert Seq.foldMapWithIndex((i, x) => [i * x], s) == [0, 2, 6, 3]
     assert Seq.zipWith3((a, b, c) => a + b + c, s, s, s) == Seq.fromList([3, 6, 9, 3])
-    assert Seq.unzipWith(x => (x, -x), Seq.fromList([1, 2])) == (Seq.fromList([1, 2]), Seq.fromList([-1, -2]))
+    assert Seq.unzipWith(x => (x, -x), Seq.fromList([1, 2])) == (
+        Seq.fromList([1, 2]), Seq.fromList([-1, -2])
+    )
     assert Seq.replicateA(2, Just(1)) == Just(Seq.fromList([1, 1]))
 
 
@@ -206,7 +246,12 @@ def test_char_case_and_echo() -> None:
     import io
     from prelude.Data.Char import isLowerCase, isUpperCase
     from prelude.System.IO import hGetEcho, hSetEcho
-    assert isLowerCase("a") and not isLowerCase("A") and isUpperCase("\u01c5") and not isUpperCase("1")
+    assert (
+        isLowerCase("a")
+        and not isLowerCase("A")
+        and isUpperCase("\u01c5")
+        and not isUpperCase("1")
+    )
     # a handle that isn't a terminal always "echoes", and setting echo does nothing
     handle = io.StringIO()
     assert unIO(hSetEcho(handle, False)) == () and unIO(hGetEcho(handle)) is True
@@ -243,9 +288,14 @@ def test_map_merge() -> None:
         2: "b", 3: "c", 4: "D"
     }
     check = zipWithAMatched((k, x, y) => Left(k) if k >= 2 else Right(y))
-    assert mergeA(traverseMissing((k, x) => Right(x)), dropMissing, check, m1, m2) == Left(2)
+    assert (
+        mergeA(traverseMissing((k, x) => Right(x)), dropMissing, check, m1, m2)
+        == Left(2)
+    )
     ok = zipWithAMatched((k, x, y) => Right(y))
-    assert mergeA(traverseMissing((k, x) => Right(x)), dropMissing, ok, m1, m2) == Right({1: "a", 2: "B", 3: "C"})
+    assert mergeA(traverseMissing((k, x) => Right(x)), dropMissing, ok, m1, m2) == Right(
+        {1: "a", 2: "B", 3: "C"}
+    )
     assert runWhenMatched(ok, 1, "x", "y") == Right(Just("y"))
     with pytest.raises(TypeError):
         merge(traverseMissing((k, x) => Right(x)), dropMissing, ok, m1, m2)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x99a30607
+# __coconut_hash__ = 0xecc69bb3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Conduit/Foldl.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -119,16 +119,20 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(sinkFold)  #14 (line in Coconut
 
 
 @_coconut_tco  #21 (line in Coconut source)
-def sinkFoldM(step: _coconut.typing.Callable[[T.Any, T.Any], T.Any], begin: T.Any, done: _coconut.typing.Callable[[T.Any], T.Any]) -> Sink[T.Any, T.Any]:  #21 (line in Coconut source)
+def sinkFoldM(  #21 (line in Coconut source)
+    step: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #22 (line in Coconut source)
+    begin: T.Any,  #23 (line in Coconut source)
+    done: _coconut.typing.Callable[[T.Any], T.Any]  #24 (line in Coconut source)
+    ) -> Sink[T.Any, T.Any]:  #25 (line in Coconut source)
     """
     sinkFoldM :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> ConduitT a o m b
-    """  #24 (line in Coconut source)
-    return _coconut_tail_call_of(_Under)(_Action(begin), _Then(lambda x: _Under(foldM(step, x), _Then(_coconut_base_compose(done, (_Action, 0, False))))))  #25 (line in Coconut source)
+    """  #28 (line in Coconut source)
+    return _coconut_tail_call_of(_Under)(_Action(begin), _Then(lambda x: _Under(foldM(step, x), _Then(_coconut_base_compose(done, (_Action, 0, False))))))  #29 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sinkFoldM)  #21 (line in Coconut source)
 
 
-__all__ = [  #28 (line in Coconut source)
-    "sinkFold",  #29 (line in Coconut source)
-    "sinkFoldM"]  #30 (line in Coconut source)
+__all__ = [  #32 (line in Coconut source)
+    "sinkFold",  #33 (line in Coconut source)
+    "sinkFoldM"]  #34 (line in Coconut source)

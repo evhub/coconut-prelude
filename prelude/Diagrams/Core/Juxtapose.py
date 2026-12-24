@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc0e90c2d
+# __coconut_hash__ = 0x651c2065
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Juxtapose.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -125,9 +125,10 @@ if TYPE_CHECKING:  #17 (line in Coconut source)
         f = _coconut_sentinel  #27 (line in Coconut source)
         if callable(f) and callable(y):  #27 (line in Coconut source)
             g = y  #27 (line in Coconut source)
-            return T.cast(T.Any, lambda x: juxtapose(v, f(x), g(x)))  #27 (line in Coconut source)
-        _coconut_case_x_2 = _coconut_sentinel  #28 (line in Coconut source)
-        return juxtaposeDefault(v, _coconut_case_x_2, y)  #28 (line in Coconut source)
+            return T.cast(  #27 (line in Coconut source)
+                T.Any, lambda x: juxtapose(v, f(x), g(x)))  #28 (line in Coconut source)
+        _coconut_case_x_2 = _coconut_sentinel  #30 (line in Coconut source)
+        return juxtaposeDefault(v, _coconut_case_x_2, y)  #30 (line in Coconut source)
 
 
 else:  #17 (line in Coconut source)
@@ -201,27 +202,28 @@ else:  #17 (line in Coconut source)
                 g = _coconut_match_set_name_g  #27 (line in Coconut source)
                 if callable(f) and callable(g):  #27 (line in Coconut source)
 
-                    return _coconut_tail_call_of(T.cast)(T.Any, lambda x: juxtapose(v, f(x), g(x)))  #27 (line in Coconut source)
+                    return _coconut_tail_call_of(T.cast)(  #27 (line in Coconut source)
+                        T.Any, lambda x: juxtapose(v, f(x), g(x)))  #28 (line in Coconut source)
                 else:  #27 (line in Coconut source)
                     _coconut_match_check_0 = False  #27 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #28 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #28 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("v" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("y" in _coconut_match_kwargs)):  #28 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("v")  #28 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #28 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("y")  #28 (line in Coconut source)
-                _coconut_match_set_name_v = _coconut_match_temp_9  #28 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_10  #28 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_11  #28 (line in Coconut source)
-                if not _coconut_match_kwargs:  #28 (line in Coconut source)
-                    _coconut_match_check_0 = True  #28 (line in Coconut source)
-            if _coconut_match_check_0:  #28 (line in Coconut source)
-                v = _coconut_match_set_name_v  #28 (line in Coconut source)
-                x = _coconut_match_set_name_x  #28 (line in Coconut source)
-                y = _coconut_match_set_name_y  #28 (line in Coconut source)
+        if not _coconut_match_check_0:  #30 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #30 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("v" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("y" in _coconut_match_kwargs)):  #30 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("v")  #30 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #30 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("y")  #30 (line in Coconut source)
+                _coconut_match_set_name_v = _coconut_match_temp_9  #30 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_10  #30 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_11  #30 (line in Coconut source)
+                if not _coconut_match_kwargs:  #30 (line in Coconut source)
+                    _coconut_match_check_0 = True  #30 (line in Coconut source)
+            if _coconut_match_check_0:  #30 (line in Coconut source)
+                v = _coconut_match_set_name_v  #30 (line in Coconut source)
+                x = _coconut_match_set_name_x  #30 (line in Coconut source)
+                y = _coconut_match_set_name_y  #30 (line in Coconut source)
 
-                return _coconut_tail_call_of(juxtaposeDefault)(v, x, y)  #28 (line in Coconut source)
+                return _coconut_tail_call_of(juxtaposeDefault)(v, x, y)  #30 (line in Coconut source)
 
 
 
@@ -231,41 +233,41 @@ else:  #17 (line in Coconut source)
 
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #31 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #33 (line in Coconut source)
 
-@_coconut_tco  #31 (line in Coconut source)
-def juxtaposeDefault(v: Vector, x: T.Any, y: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #31 (line in Coconut source)
+@_coconut_tco  #33 (line in Coconut source)
+def juxtaposeDefault(v: Vector, x: T.Any, y: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #33 (line in Coconut source)
     """
     juxtaposeDefault :: (Enveloped a, HasOrigin a) => v n -> a -> a -> a
-    """  #34 (line in Coconut source)
-    _coconut_case_match_to_0 = (envelopeVMay(v, x), envelopeVMay(-v, y))  #35 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #36 (line in Coconut source)
-    if TYPE_CHECKING:  #36 (line in Coconut source)
-        _coconut_match_set_name_v1 = _coconut_sentinel  #36 (line in Coconut source)
-        _coconut_match_set_name_v2 = _coconut_sentinel  #36 (line in Coconut source)
-        v1 = _coconut_sentinel  #36 (line in Coconut source)
-        v2 = _coconut_sentinel  #36 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #36 (line in Coconut source)
-        _coconut_match_temp_12 = _coconut_case_match_to_0[0]  #36 (line in Coconut source)
-        _coconut_match_temp_13 = _coconut_case_match_to_0[1]  #36 (line in Coconut source)
-        if (_coconut.isinstance(_coconut_match_temp_12, Just)) and (_coconut.isinstance(_coconut_match_temp_13, Just)):  #36 (line in Coconut source)
-            _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_12, Just, 'Just', 1)  # type: _coconut_matched_fields  #36 (line in Coconut source)
-            _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_13, Just, 'Just', 1)  # type: _coconut_matched_fields  #36 (line in Coconut source)
-            if (_coconut_match_temp_14 is not None) and (_coconut_match_temp_15 is not None):  #36 (line in Coconut source)
-                _coconut_match_set_name_v1 = _coconut_match_temp_14[0]  #36 (line in Coconut source)
-                _coconut_match_set_name_v2 = _coconut_match_temp_15[0]  #36 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #36 (line in Coconut source)
-    if _coconut_case_match_check_0:  #36 (line in Coconut source)
-        v1 = _coconut_match_set_name_v1  #36 (line in Coconut source)
-        v2 = _coconut_match_set_name_v2  #36 (line in Coconut source)
-    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #36 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Just(v1), Just(v2)) = moveOriginBy(v2 - v1, y)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #36 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #36 (line in Coconut source)
-        return _coconut_tail_call_of(moveOriginBy)(v2 - v1, y)  #36 (line in Coconut source)
-    return y  #37 (line in Coconut source)
+    """  #36 (line in Coconut source)
+    _coconut_case_match_to_0 = (envelopeVMay(v, x), envelopeVMay(-v, y))  #37 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #38 (line in Coconut source)
+    if TYPE_CHECKING:  #38 (line in Coconut source)
+        _coconut_match_set_name_v1 = _coconut_sentinel  #38 (line in Coconut source)
+        _coconut_match_set_name_v2 = _coconut_sentinel  #38 (line in Coconut source)
+        v1 = _coconut_sentinel  #38 (line in Coconut source)
+        v2 = _coconut_sentinel  #38 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #38 (line in Coconut source)
+        _coconut_match_temp_12 = _coconut_case_match_to_0[0]  #38 (line in Coconut source)
+        _coconut_match_temp_13 = _coconut_case_match_to_0[1]  #38 (line in Coconut source)
+        if (_coconut.isinstance(_coconut_match_temp_12, Just)) and (_coconut.isinstance(_coconut_match_temp_13, Just)):  #38 (line in Coconut source)
+            _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_12, Just, 'Just', 1)  # type: _coconut_matched_fields  #38 (line in Coconut source)
+            _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_13, Just, 'Just', 1)  # type: _coconut_matched_fields  #38 (line in Coconut source)
+            if (_coconut_match_temp_14 is not None) and (_coconut_match_temp_15 is not None):  #38 (line in Coconut source)
+                _coconut_match_set_name_v1 = _coconut_match_temp_14[0]  #38 (line in Coconut source)
+                _coconut_match_set_name_v2 = _coconut_match_temp_15[0]  #38 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #38 (line in Coconut source)
+    if _coconut_case_match_check_0:  #38 (line in Coconut source)
+        v1 = _coconut_match_set_name_v1  #38 (line in Coconut source)
+        v2 = _coconut_match_set_name_v2  #38 (line in Coconut source)
+    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #38 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Just(v1), Just(v2)) = moveOriginBy(v2 - v1, y)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #38 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #38 (line in Coconut source)
+        return _coconut_tail_call_of(moveOriginBy)(v2 - v1, y)  #38 (line in Coconut source)
+    return y  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(juxtaposeDefault)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(juxtaposeDefault)  #33 (line in Coconut source)
 
 
-__all__ = ["juxtapose", "juxtaposeDefault"]  #40 (line in Coconut source)
+__all__ = ["juxtapose", "juxtaposeDefault"]  #42 (line in Coconut source)

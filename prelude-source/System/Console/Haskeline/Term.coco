@@ -51,8 +51,19 @@ from prelude.System.Console.Haskeline.Key import (
     simpleChar,
     simpleKey,
 )
-from prelude.System.Console.Haskeline.LineState import Graphemes, LineChars, Prefix, graphemeWidth, graphemesToString
-from prelude.System.Console.Haskeline.Prefs import AudibleBell, Prefs, VisualBell, lookupKeyBinding
+from prelude.System.Console.Haskeline.LineState import (
+    Graphemes,
+    LineChars,
+    Prefix,
+    graphemeWidth,
+    graphemesToString,
+)
+from prelude.System.Console.Haskeline.Prefs import (
+    AudibleBell,
+    Prefs,
+    VisualBell,
+    lookupKeyBinding,
+)
 
 try:
     import termios as \_termios
@@ -82,17 +93,29 @@ def _advance(width: int, position: _Position, grapheme: str) -> _Position:
     row, column = position
     size = graphemeWidth(grapheme)
     after = column + size
-    return (row + 1, size) if after > width else (row + 1, 0) if after == width and size else (row, after)
+    return (
+        (row + 1, size)
+        if after > width
+        else (row + 1, 0)
+        if after == width and size
+        else (row, after)
+    )
 
 
-def _position(width: int, graphemes: str$[]) -> _Position = reduce(_advance$(width), graphemes, (0, 0))
+def _position(width: int, graphemes: str$[]) -> _Position = reduce(
+    _advance$(width), graphemes, (0, 0)
+)
 
 
 def _move(start: _Position, end: _Position) -> str:
     down, right = end[0] - start[0], end[1] - start[1]
     if not down:
         return f"\x1b[{right}C" if right > 0 else f"\x1b[{-right}D" if right else ""
-    return "\r" + (f"\x1b[{-down}A" if down < 0 else "\n" * down) + (f"\x1b[{end[1]}C" if end[1] else "")
+    return (
+        "\r"
+        + (f"\x1b[{-down}A" if down < 0 else "\n" * down)
+        + (f"\x1b[{end[1]}C" if end[1] else "")
+    )
 
 
 def _written(width: int, before: Graphemes, graphemes: Graphemes) -> str:
@@ -129,7 +152,9 @@ _no_line: LineChars = ((), ())
 
 def _next_line(width: int, shown: LineChars) -> str =
     """What moves the cursor to the row after the line."""
-    "\r" + "\n" * (_position(width, shown[0] + shown[1])[0] - _position(width, shown[0])[0] + 1)
+    "\r" + "\n" * (
+        _position(width, shown[0] + shown[1])[0] - _position(width, shown[0])[0] + 1
+    )
 
 
 # Keys:
@@ -140,14 +165,30 @@ _sequences: T.Dict[str, Key] = {
         start + end: simpleKey(key)
         for start in ("\x1b[", "\x1bO")
         for end, key in {
-            "A": UpKey(), "B": DownKey(), "C": RightKey(), "D": LeftKey(), "H": Home(), "F": End(),
+            "A": UpKey(),
+            "B": DownKey(),
+            "C": RightKey(),
+            "D": LeftKey(),
+            "H": Home(),
+            "F": End(),
         }.items()
     },
     **{
         f"\x1b[{n}~": simpleKey(key)
         for n, key in {
-            1: Home(), 3: Delete(), 4: End(), 5: PageUp(), 6: PageDown(), 7: Home(), 8: End(),
-            **dict(zip((11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 24), map(FunKey, count(1)))),
+            1: Home(),
+            3: Delete(),
+            4: End(),
+            5: PageUp(),
+            6: PageDown(),
+            7: Home(),
+            8: End(),
+            **dict(
+                zip(
+                    (11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 24),
+                    map(FunKey, count(1)),
+                )
+            ),
         }.items()
     },
     **{f"\x1bO{c}": simpleKey(FunKey(i)) for i, c in enumerate("PQRS", 1)},
@@ -175,13 +216,21 @@ def _peel(sequences: T.Mapping[str, Key], text: str) -> Maybe[(Key; str)] =
 
 
 def _is_partial(sequences: T.Mapping[str, Key], text: str) -> bool =
-    any(len(sequence) > len(text) and sequence.startswith(text) for sequence in sequences)
+    any(
+        len(sequence) > len(text) and sequence.startswith(text) for sequence in sequences
+    )
 
 
-def _with_meta(keys: T.Tuple[Key, ...]) -> T.Tuple[Key, ...] = (metaKey(keys[0]), *keys[1:])
+def _with_meta(keys: T.Tuple[Key, ...]) -> T.Tuple[Key, ...] = (
+    metaKey(keys[0]), *keys[1:]
+)
 
 
-def lexKeys(sequences: T.Mapping[str, Key], text: str, keys: T.Tuple[Key, ...] = ()) -> T.Tuple[Key, ...] =
+def lexKeys(
+    sequences: T.Mapping[str, Key],
+    text: str,
+    keys: T.Tuple[Key, ...] = (),
+) -> T.Tuple[Key, ...] =
     """
     lexKeys :: TreeMap Char Key -> [Char] -> [Key]
     -- (escape and then a key is what terminals send for the meta key and it)
@@ -243,7 +292,9 @@ class Terminal:
     def _ready(self, timeout: float?) -> T.List[int] =
         _select.select([self.source.fileno(), self._wake[0]], [], [], timeout)[0]
 
-    def _has_input(self, timeout: float) -> bool = self.source.fileno() in self._ready(timeout)
+    def _has_input(self, timeout: float) -> bool = self.source.fileno() in self._ready(
+        timeout
+    )
 
     def _read(self) -> str:
         data = _os.read(self.source.fileno(), 4096)
@@ -264,7 +315,9 @@ class Terminal:
         return lexKeys(self.sequences, text)
 
     def _is_unfinished(self, text: str) -> bool =
-        not text or any(_is_partial(self.sequences, text[i:]) for i in [text.rfind("\x1b")] if i >= 0)
+        not text or any(
+            _is_partial(self.sequences, text[i:]) for i in [text.rfind("\x1b")] if i >= 0
+        )
 
     def next_event(self, prefs: Prefs) -> _Event | T.Tuple[Key, ...]:
         """The next keys, or the next event."""
@@ -276,7 +329,9 @@ class Terminal:
             return self.events.get()
         self._wait()
         return tuple(
-            key for pressed in self._keys_from(self._read(), prefs.keyseqTimeoutMs / 1000)
+            key for pressed in self._keys_from(
+                self._read(), prefs.keyseqTimeoutMs / 1000
+            )
             for key in lookupKeyBinding(pressed, prefs)
         ) if self.events.empty() and self._has_input(0) else self.next_event(prefs)
 
@@ -297,9 +352,17 @@ class Terminal:
         before = _termios.tcgetattr(fd)
         iflag, oflag, cflag, lflag, ispeed, ospeed, chars = _termios.tcgetattr(fd)
         local = lflag & ~(_termios.ECHO | _termios.ICANON | _termios.IEXTEN)
-        special = [{_termios.VMIN: 1, _termios.VTIME: 0}.get(i, c) for i, c in enumerate(chars)]
+        special = [
+            {_termios.VMIN: 1, _termios.VTIME: 0}.get(i, c) for i, c in enumerate(chars)
+        ]
         _termios.tcsetattr(fd, _termios.TCSADRAIN, T.cast(T.Any, [
-            (iflag | _termios.ICRNL) & ~_termios.IXON, oflag, cflag, local, ispeed, ospeed, special,
+            (iflag | _termios.ICRNL) & ~_termios.IXON,
+            oflag,
+            cflag,
+            local,
+            ispeed,
+            ospeed,
+            special,
         ]))
         self.sequences = {  # NOQA (a terminal's state)
             **_sequences,
@@ -373,7 +436,10 @@ case def _handle:
     case(_Resize(), terminal, shown, editor):
         size = terminal.size()
         if size != editor.size:
-            terminal.write(drawLineDiff(editor.size[0], shown, _no_line) + drawLineDiff(size[0], _no_line, shown))
+            terminal.write(
+                drawLineDiff(editor.size[0], shown, _no_line)
+                + drawLineDiff(size[0], _no_line, shown)
+            )
         return editor._replace(size=size)
 
 
@@ -391,7 +457,12 @@ def runCommand(
     line if it's done before it uses them.
     """
 
-    def go_on(next_: CmdM[T.Any], now: LineChars, then: Editor, left: T.Tuple[Key, ...]) -> Done | Waiting =
+    def go_on(
+        next_: CmdM[T.Any],
+        now: LineChars,
+        then: Editor,
+        left: T.Tuple[Key, ...],
+    ) -> Done | Waiting =
         runCommand(terminal, prefix, now, next_, then, left)
 
     match command:
@@ -411,7 +482,12 @@ def runCommand(
         case Complete(partly, cont):
             return Waiting(shown, editor, partly, cont, keys)
         case GetKey(actions) if keys:
-            return _press(actions, keys, command, (action, left) => go_on(action, shown, editor, left))
+            return _press(
+                actions,
+                keys,
+                command,
+                (action, left) => go_on(action, shown, editor, left),
+            )
         case GetKey(_):
             event = _next_event(terminal, shown, editor)
             return go_on(command, shown, editor, event) if event `isinstance` tuple and not event `isinstance` _Event else (

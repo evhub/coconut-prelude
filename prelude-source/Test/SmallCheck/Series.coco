@@ -31,7 +31,15 @@ from prelude.base.instances import defines, instance, method
 from prelude.base.newtype import Newtype
 from prelude.base.show import show
 from prelude.Control.Monad.Logic import (
-    Logic, choose, delay, fairBind, interleave, msplit, observeAll, observeAllT, observeMany,
+    Logic,
+    choose,
+    delay,
+    fairBind,
+    interleave,
+    msplit,
+    observeAll,
+    observeAllT,
+    observeMany,
     operator >>-,
 )
 from prelude.Data.Int import FixedInt
@@ -80,7 +88,9 @@ data Series[A](unSeries: int -> Logic[A]) from Monadic[A]:
     @staticmethod
     def __liftIO__(io: T.Any) -> Series = Series(_ => _mzero.__liftIO__(io))
 
-    def __fmap__[B](self, func: A -> B) -> Series[B] = Series(d => self.unSeries(d) |> fmap$(func))
+    def __fmap__[B](self, func: A -> B) -> Series[B] = Series(
+        d => self.unSeries(d) |> fmap$(func)
+    )
 
     def __bind__[B](self, func: A -> Series[B]) -> Series[B] =
         Series(d => self.unSeries(d) `bind` (x => runSeries(d, func(x))))
@@ -206,7 +216,9 @@ def _limit(n: int, m: Logic) -> Logic =
 
 case def _limited:
     type(n: int, split: T.Any) -> Logic
-    case(n, split if split) = _done(split.x[0]).__alt__(delay(() => _limit(n - 1, split.x[1])))
+    case(n, split if split) = _done(split.x[0]).__alt__(
+        delay(() => _limit(n - 1, split.x[1]))
+    )
     case(_, _) = _mzero
 
 
@@ -345,10 +357,14 @@ class Char(str):
     """
 
     @staticmethod
-    def __series__() -> Series[str] = generate(d => (chr(97 + i) for i in range(min(d + 1, 26))))
+    def __series__() -> Series[str] = generate(
+        d => (chr(97 + i) for i in range(min(d + 1, 26)))
+    )
 
     @staticmethod
-    def __coseries__(rs: Series) -> Series = coseries(Natural, rs) |> fmap$(func => c => func(ord(c) - 97))
+    def __coseries__(rs: Series) -> Series = coseries(Natural, rs) |> fmap$(
+        func => c => func(ord(c) - 97)
+    )
 
 
 type _Ratio = (int; Positive[int])
@@ -399,7 +415,11 @@ def _constructor(cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any) -> Series 
 case def _series_as:
     """series, given tp's origin and args."""
     type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> Series
-    case(origin, args, _ if origin `defines` "__series__") = method(origin, "__series__")(*args)
+    case(
+        origin,
+        args,
+        _ if origin `defines` "__series__"
+    ) = method(origin, "__series__")(*args)
     case(origin, _, _ if origin is T.Any or origin is int) =
         generate(d => range(0, -d - 1, -1)) | generate(d => range(1, d + 1))
     case(==bool, _, _) = cons0(True) | cons0(False)
@@ -427,10 +447,16 @@ case def _series_as:
         _functions(params, series(result)) |> fmap$(func => Fn(func, params)) where:
             params, result = _signature(args)
     case(origin, args, _ if origin `hasattr` "_fields" and issubclass(origin, Newtype)) =
-        newtypeCons(origin, field_types(origin, args, origin).values() |> _builtins.list |> .[0])
+        newtypeCons(
+            origin, field_types(origin, args, origin).values() |> _builtins.list |> .[0]
+        )
     case(origin, args, _ if origin `isinstance` type and _union_variants(origin)) =
         _either_of(_constructor(cls, args, origin) for cls in _union_variants(origin))
-    case(origin, args, _ if origin `hasattr` "_fields") = _constructor(origin, args, origin)
+    case(
+        origin,
+        args,
+        _ if origin `hasattr` "_fields"
+    ) = _constructor(origin, args, origin)
     case(_, _, tp):
         raise TypeError("no Serial instance for " + repr(tp))
 
@@ -467,7 +493,9 @@ class Fn:
         self._func = func  # NOQA (setting a field)
         self._params = params  # NOQA (setting a field)
 
-    def __call__(self, *args: T.Any) -> T.Any = _call(self._func, args[: len(self._params)])
+    def __call__(self, *args: T.Any) -> T.Any = _call(
+        self._func, args[: len(self._params)]
+    )
 
     def __show__(self) -> str = _show_function(self._func, self._params)
 
@@ -483,7 +511,8 @@ case def _show_function:
         else "".join(f"{x}->\n" + "".join(f"  {line}\n" for line in y.splitlines()) for x, y in rows)
     ) where:
         rows = [
-            (show(x), _show_function(func(x), rest)) for x in observeMany(20, runSeries(3, series(param)))
+            (show(x), _show_function(func(x), rest))
+            for x in observeMany(20, runSeries(3, series(param)))
         ]
         flat = not any("\n" in x + y for x, y in rows)
         short = flat and sum(len(x) + len(y) + 3 for x, y in rows) < 80
@@ -544,37 +573,67 @@ def _list_cases(elem_tp: T.Any) -> (_Case; _Case) = (
 case def _coseries_as:
     """coseries, given tp's origin and args."""
     type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any, rs: Series) -> Series
-    case(origin, args, _, rs if origin `defines` "__coseries__") = method(origin, "__coseries__")(rs, *args)
+    case(
+        origin,
+        args,
+        _,
+        rs if origin `defines` "__coseries__"
+    ) = method(origin, "__coseries__")(rs, *args)
     case(origin, _, _, rs if origin is T.Any or origin is int) = _by_case(
         rs,
         _Case((.==0), _ => (), ()),
         _Case((.>0), n => (n - 1,), (Natural,)),
         _Case((.<0), n => (-n - 1,), (Natural,)),
     )
-    case(==bool, _, _, rs) = _by_case(rs, _Case(bool, _ => (), ()), _Case((not), _ => (), ()))
+    case(==bool, _, _, rs) = _by_case(
+        rs, _Case(bool, _ => (), ()), _Case((not), _ => (), ())
+    )
     case(==float, _, _, rs) = _via(rs, _FloatParts, _float_parts)
     case(==str, _, _, rs) = _by_case(rs, *_list_cases(Char))
     case(origin, _, tp, rs if origin is type(None) or tp is None) = constM(rs)
     case(==Void, _, _, _) = pure_(absurd)
-    case(==T.Union, args, _, rs) = _by_case(rs, *(_Case(_matches$(arg), x => (x,), (arg,)) for arg in args))
+    case(==T.Union, args, _, rs) = _by_case(
+        rs, *(_Case(_matches$(arg), x => (x,), (arg,)) for arg in args)
+    )
     case(==tuple, (elem_tp, ==Ellipsis), _, rs) = _by_case(rs, *_list_cases(elem_tp))
     case(==tuple, args, _, rs) = _product(rs, ident, args)
-    case(origin, args, _, rs if origin in (_builtins.list, _abc.Sequence, _abc.Iterable)) =
+    case(
+        origin,
+        args,
+        _,
+        rs if origin in (_builtins.list, _abc.Sequence, _abc.Iterable)
+    ) =
         _by_case(rs, *_list_cases(args[0] if args else int))
     case(origin, args, _, rs if origin in (frozenset, set, _abc.Set)) =
         _via(rs, T.List[args[0] if args else int], sorted$(key=show))
     case(origin, args, _, rs if origin in (dict, _abc.Mapping)) =
-        _via(rs, T.List[T.Tuple[args if args else (int, int)]], .items() ..> sorted$(key=show))
+        _via(
+            rs,
+            T.List[T.Tuple[args if args else (int, int)]],
+            .items() ..> sorted$(key=show),
+        )
     case(==_abc.Callable, args, _, rs) =
         _unwound(_values(params)) >>- (xs => _of_results(rs, result, len(xs)) |> fmap$(
             func => f => _call(func, [f(*x) for x in xs])
         )) where:
             params, result = _signature(args)
-    case(origin, args, _, rs if origin `hasattr` "_fields" and issubclass(origin, Newtype)) =
-        _via(rs, _builtins.list(field_types(origin, args, origin).values())[0], .unwrap())
+    case(
+        origin,
+        args,
+        _,
+        rs if origin `hasattr` "_fields" and issubclass(origin, Newtype)
+    ) =
+        _via(
+            rs, _builtins.list(field_types(origin, args, origin).values())[0], .unwrap()
+        )
     case(origin, args, _, rs if origin `isinstance` type and _union_variants(origin)) =
-        _by_case(rs, *(_constructor_case(cls, args, origin) for cls in _union_variants(origin)))
-    case(origin, args, _, rs if origin `hasattr` "_fields") = _by_case(rs, _constructor_case(origin, args, origin))
+        _by_case(
+            rs,
+            *(_constructor_case(cls, args, origin) for cls in _union_variants(origin)),
+        )
+    case(origin, args, _, rs if origin `hasattr` "_fields") = _by_case(
+        rs, _constructor_case(origin, args, origin)
+    )
     case(_, _, tp, _):
         raise TypeError("no CoSerial instance for " + repr(tp))
 
@@ -599,11 +658,18 @@ def _of_results(rs: Series, tp: T.Any, n: int) -> Series =
 # and lists they hold (which are QuickCheck's):
 
 
-def _wrapping(tp: T.Any, wrap: T.Any -> T.Any, pred: T.Any -> bool, get: T.Any -> T.Any) -> None:
+def _wrapping(
+    tp: T.Any,
+    wrap: T.Any -> T.Any,
+    pred: T.Any -> bool,
+    get: T.Any -> T.Any,
+) -> None:
     @instance(tp)
     class _Wrapping:
         @staticmethod
-        def __series__(inner: T.Any = int) -> Series = suchThat(series(inner), pred) |> fmap$(wrap)
+        def __series__(inner: T.Any = int) -> Series = (
+            suchThat(series(inner), pred) |> fmap$(wrap)
+        )
 
         @staticmethod
         def __coseries__(rs: Series, inner: T.Any = int) -> Series = _via(rs, inner, get)
@@ -621,7 +687,9 @@ class _NonEmptyListSerial:
         cons((x, xs) => NonEmptyList([x, *xs]), inner, T.List[inner])
 
     @staticmethod
-    def __coseries__(rs: Series, inner: T.Any = int) -> Series = _via(rs, T.List[inner], .getNonEmpty)
+    def __coseries__(rs: Series, inner: T.Any = int) -> Series = _via(
+        rs, T.List[inner], .getNonEmpty
+    )
 
 
 #: newtype NonEmpty a = NonEmpty { getNonEmpty :: [a] }
@@ -643,11 +711,14 @@ class _FixedIntSerial(FixedInt):
     @classmethod
     def __series__(cls) -> Series =
         suchThat(
-            series(int if cls._signed else Natural), n => int(cls.__minBound__()) <= n <= int(cls.__maxBound__())
+            series(int if cls._signed else Natural),
+            n => int(cls.__minBound__()) <= n <= int(cls.__maxBound__()),
         ) |> fmap$(cls)
 
     @classmethod
-    def __coseries__(cls, rs: Series) -> Series = _via(rs, int if cls._signed else Natural, int)
+    def __coseries__(cls, rs: Series) -> Series = _via(
+        rs, int if cls._signed else Natural, int
+    )
 
 
 @instance(_Fraction)
@@ -656,7 +727,9 @@ class _FractionSerial(_Fraction):
     def __series__() -> Series = series(_Ratio) |> fmap$(def ((n, d)) => _Fraction(n, d.getPositive))
 
     @staticmethod
-    def __coseries__(rs: Series) -> Series = _via(rs, _Ratio, q => (q.numerator, Positive(q.denominator)))
+    def __coseries__(rs: Series) -> Series = _via(
+        rs, _Ratio, q => (q.numerator, Positive(q.denominator))
+    )
 
 
 @instance(complex)
@@ -665,7 +738,9 @@ class _ComplexSerial(complex):
     def __series__() -> Series = series(_ComplexParts) |> fmap$(def ((x, y)) => complex(x, y))
 
     @staticmethod
-    def __coseries__(rs: Series) -> Series = _via(rs, _ComplexParts, z => (z.real, z.imag))
+    def __coseries__(rs: Series) -> Series = _via(
+        rs, _ComplexParts, z => (z.real, z.imag)
+    )
 
 
 __all__ = [

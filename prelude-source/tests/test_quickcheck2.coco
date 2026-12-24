@@ -10,13 +10,20 @@ from prelude.base.io import unIO
 from prelude.Control.Monad.State import get, modify, evalState
 from prelude.Data.Int import Int8
 from prelude.Data.IORef import newIORef, readIORef, modifyIORef
-from prelude.Test.QuickCheck import operator =/=, operator .&., operator .&&., operator .||.
+from prelude.Test.QuickCheck import (
+    operator =/=,
+    operator .&.,
+    operator .&&.,
+    operator .||.,
+)
 
 
 quiet: Q.Args = Q.stdArgs._replace(chatty=False, seed=0)
 
 
-def check(prop: T.Any, args: Q.Args = quiet) -> T.Any = unIO(Q.quickCheckWithResult(args, prop))
+def check(prop: T.Any, args: Q.Args = quiet) -> T.Any = unIO(
+    Q.quickCheckWithResult(args, prop)
+)
 
 
 def run_gen(g: Q.Gen[T.Any], seed: int = 1) -> T.Any =
@@ -37,7 +44,9 @@ def test_random_functions() -> None:
 
 
 def test_random_functions_shrink() -> None:
-    def prop_constant(f: Q.Fun[str, int]) -> bool = f("banana") == f("monkey") or f("banana") == f("elephant")
+    def prop_constant(f: Q.Fun[str, int]) -> bool = (
+        f("banana") == f("monkey") or f("banana") == f("elephant")
+    )
     failure = check(prop_constant)
     assert failure.failingTestCase[0].endswith("_->0}")
     assert failure.failingTestCase[0].count("->") <= 3
@@ -89,10 +98,17 @@ def test_shrinking() -> None:
 
 def test_options() -> None:
     assert check(Q.withMaxSuccess(7, True)).numTests == 7
-    assert check(Q.forAll(Q.arbitrary(int), _ => Q.withMaxSuccess(5, True))).numTests == 5
+    assert (
+        check(Q.forAll(Q.arbitrary(int), _ => Q.withMaxSuccess(5, True))).numTests == 5
+    )
     assert check(Q.again(Q.once(True))).numTests == 100
     assert check(Q.withDiscardRatio(1, Q.implies(False, True))).numDiscarded == 100
-    assert check(Q.withMaxShrinks(0, Q.forAllShrink(Q.arbitrary(int), Q.shrink$(int), (.<5)))).numShrinks == 0
+    assert (
+        check(
+            Q.withMaxShrinks(0, Q.forAllShrink(Q.arbitrary(int), Q.shrink$(int), (.<5)))
+        ).numShrinks
+        == 0
+    )
     small = Q.withMaxSize(3, Q.forAll(Q.arbitrary(int), x => abs(x) <= 3))
     assert Q.isSuccess(check(small))
 
@@ -108,7 +124,8 @@ def test_replay() -> None:
     def prop_small(xs: list[int]) -> bool = sum(xs) < 100
     failure = check(Q.noShrinking(prop_small))
     again = check(
-        Q.noShrinking(prop_small), quiet._replace(replay=(failure.usedSeed, failure.usedSize), maxSuccess=1)
+        Q.noShrinking(prop_small),
+        quiet._replace(replay=(failure.usedSeed, failure.usedSize), maxSuccess=1),
     )
     assert again.failingTestCase == failure.failingTestCase
 
@@ -127,20 +144,27 @@ def test_timeouts() -> None:
     late = check(Q.within(10000, slow))
     assert late.reason == "Timeout of 10000 microseconds exceeded."
     assert Q.isSuccess(check(Q.withMaxSuccess(3, Q.within(10**6, True))))
-    assert check(Q.withMaxSuccess(1, Q.withDiscardRatio(1, Q.discardAfter(1000, slow)))) `isinstance` Q.GaveUp
+    assert (
+        check(Q.withMaxSuccess(1, Q.withDiscardRatio(1, Q.discardAfter(1000, slow))))
+        `isinstance` Q.GaveUp
+    )
 
 
 def test_io() -> None:
     ref = unIO(newIORef([]))
     note = (x => modifyIORef(ref, (. + [x])))
-    failure = check(Q.ioProperty(note(1) `bind` (_ => pure(Q.whenFail(note("failed"), False)))))
+    failure = check(
+        Q.ioProperty(note(1) `bind` (_ => pure(Q.whenFail(note("failed"), False))))
+    )
     assert not Q.isSuccess(failure)
     assert unIO(readIORef(ref))[-1] == "failed"
     assert unIO(readIORef(ref)).count("failed") == 1
 
 
 def test_tables() -> None:
-    def prop_table(xs: list[int]) -> Q.Property = Q.tabulate("Signs", ["neg" if x < 0 else "pos" for x in xs], True)
+    def prop_table(xs: list[int]) -> Q.Property = Q.tabulate(
+        "Signs", ["neg" if x < 0 else "pos" for x in xs], True
+    )
     result = check(prop_table)
     assert set(result.tables["Signs"]) == {"neg", "pos"}
     assert f"Signs ({sum(result.tables['Signs'].values())} in total):" in result.output
@@ -155,7 +179,9 @@ def test_coverage() -> None:
     enough = check(Q.checkCoverage(prop_enough))
     assert Q.isSuccess(enough)
     assert enough.numTests > 100
-    def prop_coin(b: bool) -> Q.Property = Q.tabulate("Coin", [str(b)], Q.coverTable("Coin", [("True", 40)], True))
+    def prop_coin(b: bool) -> Q.Property = Q.tabulate(
+        "Coin", [str(b)], Q.coverTable("Coin", [("True", 40)], True)
+    )
     assert Q.isSuccess(check(Q.checkCoverage(prop_coin)))
 
 
@@ -167,7 +193,9 @@ def test_property_operators() -> None:
 
 
 def test_verbose_and_examples(capsys: T.Any) -> None:
-    def prop_size(xs: list[int]) -> Q.Property = Q.label("long" if len(xs) > 2 else "short", True)
+    def prop_size(xs: list[int]) -> Q.Property = Q.label(
+        "long" if len(xs) > 2 else "short", True
+    )
     unIO(Q.verboseCheckWithResult(quiet, Q.once(prop_size)))
     assert capsys.readouterr().out == "Passed:\n[]\n\n"
     unIO(Q.labelledExamplesWith(quiet, prop_size))

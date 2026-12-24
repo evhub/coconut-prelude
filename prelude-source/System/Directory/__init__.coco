@@ -167,14 +167,20 @@ def withCurrentDirectory[A](path: str, action: IO[A]) -> IO[A] =
     withCurrentDirectory :: FilePath -> IO a -> IO a
     -- runs action in path, then changes back (even if action raises)
     """
-    bracket(getCurrentDirectory, setCurrentDirectory, _ => setCurrentDirectory(path) `seqM` action)
+    bracket(
+        getCurrentDirectory,
+        setCurrentDirectory,
+        _ => setCurrentDirectory(path) `seqM` action,
+    )
 
 
 #: getHomeDirectory :: IO FilePath
 getHomeDirectory: IO[str] = IO(() => _os.path.expanduser("~"))
 
 #: getTemporaryDirectory :: IO FilePath
-getTemporaryDirectory: IO[str] = IO(() => _os.environ.get("TMPDIR") or _tempfile.gettempdir())
+getTemporaryDirectory: IO[str] = IO(
+    () => _os.environ.get("TMPDIR") or _tempfile.gettempdir()
+)
 
 
 def getAppUserDataDirectory(app: str) -> IO[str] =
@@ -250,7 +256,9 @@ case def getXdgDirectoryList:
     getXdgDirectoryList :: XdgDirectoryList -> IO [FilePath]
     """
     type(kind: XdgDirectoryList) -> IO[T.List[str]]
-    case(XdgDataDirs()) = _xdg_list("XDG_DATA_DIRS", ["/usr/local/share/", "/usr/share/"])
+    case(XdgDataDirs()) = _xdg_list(
+        "XDG_DATA_DIRS", ["/usr/local/share/", "/usr/share/"]
+    )
     case(XdgConfigDirs()) = _xdg_list("XDG_CONFIG_DIRS", ["/etc/xdg"])
 
 
@@ -265,7 +273,9 @@ def _xdg_list(var: str, posix: T.List[str]) -> IO[T.List[str]] =
 #: getUserDocumentsDirectory :: IO FilePath
 #: -- the home directory, except on Windows
 getUserDocumentsDirectory: IO[str] = IO(
-    () => _os.path.join(_os.path.expanduser("~"), "Documents") if _os.name == "nt" else _os.path.expanduser("~")
+    () => _os.path.join(
+        _os.path.expanduser("~"), "Documents"
+    ) if _os.name == "nt" else _os.path.expanduser("~")
 )
 
 #: getExecSearchPath :: IO [FilePath]
@@ -423,7 +433,11 @@ def getAccessTime(path: str) -> IO[_datetime.datetime] =
     IO(() => _utc(_os.path.getatime(path)))
 
 
-def _set_times(path: str, atime: _datetime.datetime?, mtime: _datetime.datetime?) -> None =
+def _set_times(
+    path: str,
+    atime: _datetime.datetime?,
+    mtime: _datetime.datetime?,
+) -> None =
     _os.utime(path, ns=(_nanoseconds(atime) ?? now.st_atime_ns, _nanoseconds(mtime) ?? now.st_mtime_ns)) where:
         now = _os.stat(path)
 
@@ -512,7 +526,9 @@ def _set_permissions(path: str, p: Permissions) -> None =
             (p.writable, _stat.S_IWUSR),
             (p.executable or p.searchable, _stat.S_IXUSR),
         ]
-        others = _os.stat(path).st_mode & ~(_stat.S_IRUSR | _stat.S_IWUSR | _stat.S_IXUSR)
+        others = _os.stat(path).st_mode & ~(
+            _stat.S_IRUSR | _stat.S_IWUSR | _stat.S_IXUSR
+        )
         mode = reduce((|), (bit for on, bit in bits if on), others)
 
 

@@ -35,7 +35,9 @@ def _answer_type(tp: type) -> T.Any =
     """The A of the RuleResult[A] that a type of questions is made from."""
     next((
         T.get_args(base)[0]
-        for cls in tp.__mro__ for base in getattr(cls, "__orig_bases__", ()) if T.get_origin(base) is RuleResult
+        for cls in tp.__mro__ for base in getattr(
+            cls, "__orig_bases__", ()
+        ) if T.get_origin(base) is RuleResult
     ), T.Any)
 
 
@@ -45,7 +47,11 @@ union _Flavor:
     data _Hash()
 
 
-def _add[Q, A](flavor: _Flavor, tp: type[Q], act: Q -> Action[A]) -> Rules[Q -> Action[A]] =
+def _add[Q, A](
+    flavor: _Flavor,
+    tp: type[Q],
+    act: Q -> Action[A],
+) -> Rules[Q -> Action[A]] =
     getShakeOptionsRules `bind` (opts => addBuiltinRuleAt(
         location,
         tp,
@@ -68,11 +74,16 @@ case def _run:
         mode: RunMode,
     ) -> Action[RunResult[T.Any]]
     case(flavor, tp, _, later, _, Just(old), mode if (
-        later and flavor != _Hash() or flavor == _Cache() and mode == RunDependenciesSame()
+        later
+        and flavor != _Hash()
+        or flavor == _Cache()
+        and mode == RunDependenciesSame()
     )) = \pure(RunResult(ChangedNothing(), old, decode(tp, old)))
     case(_Cache(), tp, act, _, question, old, _) = historyLoad(0) `bind` maybe$(
         act(question) `bind` (
-            answer => historySave(0, encode(answer)) |> fmap$(_ => _answered(old, encode(answer), answer))
+            answer => historySave(0, encode(answer)) |> fmap$(
+                _ => _answered(old, encode(answer), answer)
+            )
         ),
         kept => \pure(_answered(old, kept, decode(tp, kept))),
     )
@@ -85,10 +96,17 @@ def _hashed(answer: T.Any) -> bytes = encode(hash(answer))
 
 
 def _answered(old: Maybe[bytes], kept: bytes, answer: T.Any) -> RunResult[T.Any] =
-    RunResult(ChangedRecomputeSame() if old == Just(kept) else ChangedRecomputeDiff(), kept, answer)
+    RunResult(
+        ChangedRecomputeSame() if old == Just(kept) else ChangedRecomputeDiff(),
+        kept,
+        answer,
+    )
 
 
-def addOracle[A](tp: type[RuleResult[A]], act: T.Any -> Action[A]) -> Rules[T.Any -> Action[A]] =
+def addOracle[A](
+    tp: type[RuleResult[A]],
+    act: T.Any -> Action[A],
+) -> Rules[T.Any -> Action[A]] =
     """
     addOracle :: (RuleResult q ~ a, ShakeValue q, ShakeValue a) => (q -> Action a) -> Rules (q -> Action a)
     -- a question for things that aren't files, such as a compiler's version:
@@ -102,7 +120,10 @@ def addOracle[A](tp: type[RuleResult[A]], act: T.Any -> Action[A]) -> Rules[T.An
     _add(_Norm(), tp, act)
 
 
-def addOracleCache[A](tp: type[RuleResult[A]], act: T.Any -> Action[A]) -> Rules[T.Any -> Action[A]] =
+def addOracleCache[A](
+    tp: type[RuleResult[A]],
+    act: T.Any -> Action[A],
+) -> Rules[T.Any -> Action[A]] =
     """
     addOracleCache :: (RuleResult q ~ a, ShakeValue q, ShakeValue a) => (q -> Action a) -> Rules (q -> Action a)
     -- addOracle, for something that only has to be done again if what act
@@ -111,7 +132,10 @@ def addOracleCache[A](tp: type[RuleResult[A]], act: T.Any -> Action[A]) -> Rules
     _add(_Cache(), tp, act)
 
 
-def addOracleHash[A](tp: type[RuleResult[A]], act: T.Any -> Action[A]) -> Rules[T.Any -> Action[A]] =
+def addOracleHash[A](
+    tp: type[RuleResult[A]],
+    act: T.Any -> Action[A],
+) -> Rules[T.Any -> Action[A]] =
     """
     addOracleHash :: (RuleResult q ~ a, ShakeValue q, ShakeValue a) => (q -> Action a) -> Rules (q -> Action a)
     -- addOracle, but only a hash of the answer is kept, for ones that are large

@@ -38,7 +38,9 @@ data Form(unForm: T.Mapping[str, str[]]):
 
     def __toList__(self) -> T.List[(str; str)] = [(key, value) for key, values in self.unForm.items() for value in values]
 
-    def __mappend__(self, other: Form) -> Form = Form.fromList(self.__toList__() + other.__toList__())
+    def __mappend__(self, other: Form) -> Form = Form.fromList(
+        self.__toList__() + other.__toList__()
+    )
 
     @staticmethod
     def __mempty__() -> Form = Form(frozendict())
@@ -71,10 +73,15 @@ def urlDecodeParams(s: bytes) -> Either[str, T.List[(str; str)]]:
     urlDecodeParams :: ByteString -> Either Text [(Text, Text)]
     """
     pairs = [
-        [urlDecode(True, part).decode("utf-8", "replace") for part in piece.split(b"=")] for piece in s.split(b"&")
+        [urlDecode(True, part).decode("utf-8", "replace") for part in piece.split(b"=")]
+        for piece in s.split(b"&")
     ]
     wrong = ["=".join(pair) for pair in pairs if len(pair) > 2]
-    return Left(f"not a valid pair: {wrong[0]}") if wrong else Right([(pair[0], "".join(pair[1:])) for pair in pairs])
+    return (
+        Left(f"not a valid pair: {wrong[0]}")
+        if wrong
+        else Right([(pair[0], "".join(pair[1:])) for pair in pairs])
+    )
 
 
 def urlEncodeForm(form: Form) -> bytes =
@@ -191,14 +198,20 @@ case def toForm:
     case(x if x `defines` "__toForm__") = method(x, "__toForm__")()
     case(x `isinstance` _abc.Mapping) = fromEntriesByKey(x.items())
     case(x if x `hasattr` "_fields") = genericToForm(defaultFormOptions, x)
-    case(pairs) = Form.fromList((toQueryParam(key), toQueryParam(value)) for key, value in pairs)
+    case(pairs) = Form.fromList(
+        (toQueryParam(key), toQueryParam(value)) for key, value in pairs
+    )
 
 
 def fromEntriesByKey(entries: (T.Any; T.Any$[])$[]) -> Form =
     """
     fromEntriesByKey :: (ToFormKey k, ToHttpApiData v) => [(k, [v])] -> Form
     """
-    Form.fromList((toQueryParam(key), toQueryParam(value)) for key, values in entries for value in values)
+    Form.fromList(
+        (toQueryParam(key), toQueryParam(value))
+        for key, values in entries
+        for value in values
+    )
 
 
 def genericToForm(opts: FormOptions, x: T.Any) -> Form =
@@ -207,7 +220,9 @@ def genericToForm(opts: FormOptions, x: T.Any) -> Form =
     -- fields that are Nothing (or None) aren't there, and those that are lists
     --  are there several times
     """
-    fromEntriesByKey((opts.fieldLabelModifier(name), _values(getattr(x, name))) for name in x._fields)
+    fromEntriesByKey(
+        (opts.fieldLabelModifier(name), _values(getattr(x, name))) for name in x._fields
+    )
 
 
 case def _values:
@@ -234,7 +249,11 @@ def fromForm[A](tp: TypeForm[A], form: Form) -> Either[str, A] =
 case def _from_form:
     type(origin: T.Any, args: T.Tuple[T.Any, ...], form: Form) -> Either[str, T.Any]
     case(==Form, _, form) = Right(form)
-    case(origin, args, form if origin `defines` "__fromForm__") = method(origin, "__fromForm__")(form, *args)
+    case(
+        origin,
+        args,
+        form if origin `defines` "__fromForm__"
+    ) = method(origin, "__fromForm__")(form, *args)
     case(origin, args, form if origin in (dict, _abc.Mapping)) =
         \fmap(dict, toEntriesByKey(args[0], type_parts(args[1])[1][0], form))
     case(origin, args, form if origin in (list, _abc.Sequence, _abc.Iterable)) =
@@ -245,7 +264,9 @@ case def _from_form:
     case(origin, args, form if origin `hasattr` "_fields") =
         genericFromForm(defaultFormOptions, origin[args] if args else origin, form)
     case(origin, _, _):
-        raise TypeError(f"no FromForm instance for {getattr(origin, '__name__', origin)}")
+        raise TypeError(
+            f"no FromForm instance for {getattr(origin, '__name__', origin)}"
+        )
 
 
 def toEntriesByKey(key_type: T.Any, value_type: T.Any, form: Form) -> Either[str, T.List[(T.Any; T.Any[])]] =
@@ -253,7 +274,9 @@ def toEntriesByKey(key_type: T.Any, value_type: T.Any, form: Form) -> Either[str
     toEntriesByKey :: (FromFormKey k, FromHttpApiData v) => Form -> Either Text [(k, [v])]
     """
     _all_right([
-        parseQueryParam(key_type, key) `bind` (k => \fmap(vs => (k, vs), parseQueryParams(value_type, values)))
+        parseQueryParam(key_type, key) `bind` (
+            k => \fmap(vs => (k, vs), parseQueryParams(value_type, values))
+        )
         for key, values in form.unForm.items()
     ])
 
@@ -263,10 +286,16 @@ def toEntriesByKeyStable(key_type: T.Any, value_type: T.Any, form: Form) -> Eith
     toEntriesByKeyStable :: (Ord k, FromFormKey k, FromHttpApiData v) => Form -> Either Text [(k, [v])]
     -- in order of the keys
     """
-    \fmap(entries => sorted(entries, key=.[0]), toEntriesByKey(key_type, value_type, form))
+    \fmap(
+        entries => sorted(entries, key=.[0]), toEntriesByKey(key_type, value_type, form)
+    )
 
 
-def genericFromForm[A](opts: FormOptions, tp: TypeForm[A], form: Form) -> Either[str, A] =
+def genericFromForm[A](
+    opts: FormOptions,
+    tp: TypeForm[A],
+    form: Form,
+) -> Either[str, A] =
     """
     genericFromForm :: (Generic a, GFromForm a (Rep a)) => FormOptions -> Form -> Either Text a
     -- a field that has a default needn't be there, unlike in Haskell
@@ -279,15 +308,35 @@ def genericFromForm[A](opts: FormOptions, tp: TypeForm[A], form: Form) -> Either
         origin, args = type_parts(tp)
 
 
-def _all_right(results: Either[str, T.Any][]) -> Either[str, T.Any] = asTypeOf(traverse(ident, results), Right([]))
+def _all_right(results: Either[str, T.Any][]) -> Either[str, T.Any] = asTypeOf(
+    traverse(ident, results), Right([])
+)
 
 
 case def _from_values:
-    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any, key: str, form: Form) -> Either[str, T.Any]
-    case(origin, args, _, key, form if origin is Maybe or origin is Just) = parseMaybe(args[0], key, form)
+    type(
+        origin: T.Any,
+        args: T.Tuple[T.Any, ...],
+        tp: T.Any,
+        key: str,
+        form: Form,
+    ) -> Either[str, T.Any]
+    case(
+        origin,
+        args,
+        _,
+        key,
+        form if origin is Maybe or origin is Just
+    ) = parseMaybe(args[0], key, form)
     case(==T.Union, args, _, key, form if type(None) in args) =
         \fmap(maybe$(None, ident), parseMaybe(T.Union[tuple(tp for tp in args if tp is not type(None))], key, form))  # type: ignore
-    case(origin, args, _, key, form if origin in (list, _abc.Sequence, _abc.Iterable)) = parseAll(args[0], key, form)
+    case(
+        origin,
+        args,
+        _,
+        key,
+        form if origin in (list, _abc.Sequence, _abc.Iterable)
+    ) = parseAll(args[0], key, form)
     case(_, _, tp, key, form) = parseUnique(tp, key, form)
 
 

@@ -20,7 +20,9 @@ data DiscreteUniform(rangeFrom: int, rangeTo: int) from DiscreteDistr:
     """
     def _size(self) -> int = self.rangeTo - self.rangeFrom + 1
 
-    def __probability__(self, n: int) -> float = 1 / self._size() if self.rangeFrom <= n <= self.rangeTo else 0.0
+    def __probability__(self, n: int) -> float = (
+        1 / self._size() if self.rangeFrom <= n <= self.rangeTo else 0.0
+    )
 
     def __cumulative__(self, x: float) -> float =
         (
@@ -35,7 +37,9 @@ data DiscreteUniform(rangeFrom: int, rangeTo: int) from DiscreteDistr:
 
     def __entropy__(self) -> float = _math.log(self._size())
 
-    def __genDiscreteVar__(self, gen: T.Any) -> T.Any = uniformRM((self.rangeFrom, self.rangeTo), gen)
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any = uniformRM(
+        (self.rangeFrom, self.rangeTo), gen
+    )
 
     def __showsPrec__(self, d: int) -> ShowS = shown("discreteUniformAB", *self)(d)
 
@@ -45,7 +49,11 @@ def discreteUniform(n: int) -> DiscreteUniform =
     discreteUniform :: Int -> DiscreteUniform
     -- from 1 to n
     """
-    DiscreteUniform(1, n) if n >= 1 else error(f"discreteUniform: range must be > 0. Got {n}")
+    (
+        DiscreteUniform(1, n)
+        if n >= 1
+        else error(f"discreteUniform: range must be > 0. Got {n}")
+    )
 
 
 def discreteUniformAB(a: int, b: int) -> DiscreteUniform =

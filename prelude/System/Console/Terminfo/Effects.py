@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3704682f
+# __coconut_hash__ = 0x2b504e68
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/System/Console/Terminfo/Effects.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -201,51 +201,58 @@ defaultAttributes: Attributes = Attributes()  #62 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #62 (line in Coconut source)
 
 _each: _coconut.typing.Sequence[Capability[str]] = (  #64 (line in Coconut source)
-    enterStandoutMode, enterUnderlineMode, reverseOn, blinkOn, dimOn, boldOn, invisibleOn, protectedOn)  #65 (line in Coconut source)
+    enterStandoutMode,  #65 (line in Coconut source)
+    enterUnderlineMode,  #66 (line in Coconut source)
+    reverseOn,  #67 (line in Coconut source)
+    blinkOn,  #68 (line in Coconut source)
+    dimOn,  #69 (line in Coconut source)
+    boldOn,  #70 (line in Coconut source)
+    invisibleOn,  #71 (line in Coconut source)
+    protectedOn)  #72 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #64 (line in Coconut source)
 
 #: setAttributes :: TermStr s => Capability (Attributes -> s)
-setAttributes: Capability[_coconut.typing.Callable[[Attributes], str]] = (alt)(tiGetOutput("sgr").__fmap__(  #69 (line in Coconut source)
-    lambda set_: lambda attrs: set_(*map(int, attrs), 0)),  #70 (line in Coconut source)
-    mapM((_coconut_complex_partial(alt, {1: Capability.__pure__("")}, 2, ())), _each).__fmap__(  #71 (line in Coconut source)
-    lambda starts: lambda attrs: "".join((start for start, on in zip(starts, attrs) if on))))  #72 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #69 (line in Coconut source)
+setAttributes: Capability[_coconut.typing.Callable[[Attributes], str]] = (alt)(tiGetOutput("sgr").__fmap__(  #76 (line in Coconut source)
+    lambda set_: lambda attrs: set_(*map(int, attrs), 0)),  #77 (line in Coconut source)
+    mapM((_coconut_complex_partial(alt, {1: Capability.__pure__("")}, 2, ())), _each).__fmap__(  #78 (line in Coconut source)
+    lambda starts: lambda attrs: "".join((start for start, on in zip(starts, attrs) if on))))  #79 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #76 (line in Coconut source)
 
 
-@do  #76 (line in Coconut source)
-async def _with_attributes() -> Capability[_coconut.typing.Callable[[Attributes, str], str]]:  #77 (line in Coconut source)
-    set_ = await setAttributes  #78 (line in Coconut source)
-    off = await allAttributesOff  #79 (line in Coconut source)
-    return pure(lambda attrs, text: set_(attrs) + text + off)  #80 (line in Coconut source)
+@do  #83 (line in Coconut source)
+async def _with_attributes() -> Capability[_coconut.typing.Callable[[Attributes, str], str]]:  #84 (line in Coconut source)
+    set_ = await setAttributes  #85 (line in Coconut source)
+    off = await allAttributesOff  #86 (line in Coconut source)
+    return pure(lambda attrs, text: set_(attrs) + text + off)  #87 (line in Coconut source)
 
 
 #: withAttributes :: TermStr s => Capability (Attributes -> s -> s)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_attributes)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_attributes)  #83 (line in Coconut source)
 
 
-withAttributes: Capability[_coconut.typing.Callable[[Attributes, str], str]] = _with_attributes()  #84 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #84 (line in Coconut source)
+withAttributes: Capability[_coconut.typing.Callable[[Attributes, str], str]] = _with_attributes()  #91 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #91 (line in Coconut source)
 
 
-__all__ = [  #87 (line in Coconut source)
-    "bell",  #88 (line in Coconut source)
-    "visualBell",  #89 (line in Coconut source)
-    "enterStandoutMode",  #90 (line in Coconut source)
-    "exitStandoutMode",  #91 (line in Coconut source)
-    "enterUnderlineMode",  #92 (line in Coconut source)
-    "exitUnderlineMode",  #93 (line in Coconut source)
-    "reverseOn",  #94 (line in Coconut source)
-    "blinkOn",  #95 (line in Coconut source)
-    "boldOn",  #96 (line in Coconut source)
-    "dimOn",  #97 (line in Coconut source)
-    "invisibleOn",  #98 (line in Coconut source)
-    "protectedOn",  #99 (line in Coconut source)
-    "allAttributesOff",  #100 (line in Coconut source)
-    "withStandout",  #101 (line in Coconut source)
-    "withUnderline",  #102 (line in Coconut source)
-    "withBold",  #103 (line in Coconut source)
-    "Attributes",  #104 (line in Coconut source)
-    "defaultAttributes",  #105 (line in Coconut source)
-    "setAttributes",  #106 (line in Coconut source)
-    "withAttributes"]  #107 (line in Coconut source)
+__all__ = [  #94 (line in Coconut source)
+    "bell",  #95 (line in Coconut source)
+    "visualBell",  #96 (line in Coconut source)
+    "enterStandoutMode",  #97 (line in Coconut source)
+    "exitStandoutMode",  #98 (line in Coconut source)
+    "enterUnderlineMode",  #99 (line in Coconut source)
+    "exitUnderlineMode",  #100 (line in Coconut source)
+    "reverseOn",  #101 (line in Coconut source)
+    "blinkOn",  #102 (line in Coconut source)
+    "boldOn",  #103 (line in Coconut source)
+    "dimOn",  #104 (line in Coconut source)
+    "invisibleOn",  #105 (line in Coconut source)
+    "protectedOn",  #106 (line in Coconut source)
+    "allAttributesOff",  #107 (line in Coconut source)
+    "withStandout",  #108 (line in Coconut source)
+    "withUnderline",  #109 (line in Coconut source)
+    "withBold",  #110 (line in Coconut source)
+    "Attributes",  #111 (line in Coconut source)
+    "defaultAttributes",  #112 (line in Coconut source)
+    "setAttributes",  #113 (line in Coconut source)
+    "withAttributes"]  #114 (line in Coconut source)

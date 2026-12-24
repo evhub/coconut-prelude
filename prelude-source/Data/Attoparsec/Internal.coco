@@ -28,7 +28,9 @@ data Parser[A](action: T.Any) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> Parser[B] = Parser(_Return(x))
 
-    def __fmap__[B](self, func: A -> B) -> Parser[B] = Parser(Bind(self, x => Parser(_Return(func(x)))))
+    def __fmap__[B](self, func: A -> B) -> Parser[B] = Parser(
+        Bind(self, x => Parser(_Return(func(x))))
+    )
 
     def __bind__[B](self, func: A -> Parser[B]) -> Parser[B] = Parser(Bind(self, func))
 
@@ -40,7 +42,9 @@ data Parser[A](action: T.Any) from Monadic[A]:
 
     def __alt__[B](self, other: Parser[B]) -> Parser[A | B] = Parser(_Alt(self, other))
 
-    def __mappend__[B](self, other: Parser[B]) -> Parser[A | B] = Parser(_Alt(self, other))
+    def __mappend__[B](self, other: Parser[B]) -> Parser[A | B] = Parser(
+        _Alt(self, other)
+    )
 
     @staticmethod
     def __mempty__() -> Parser[T.Any] = Parser.__fail__("mempty")
@@ -79,7 +83,9 @@ union IResult:
             type(self, d: int) -> ShowS
             case(Partial(_), d) = showParen(d > 10, showString("Partial _"))
             case(result, d) = showParen(d > 10, showString(shown)) where:
-                shown = " ".join([type(result).__name__, *(showsPrec(11, x)("") for x in result)])
+                shown = " ".join(
+                    [type(result).__name__, *(showsPrec(11, x)("") for x in result)]
+                )
 
 
 # What a Parser can hold (besides a Bind), for _run to interpret:
@@ -179,7 +185,16 @@ def _step(step: T.Any, inp: _Input, pos: int, frames: T.Any) -> IResult:
             return _give_up([], "not enough input", inp, pos, frames)
         case _Wait(size, later):
             waiting = _trimmed(inp, pos, frames)
-            return Partial(_gather$(later, waiting, pos, frames, size - len(waiting.buf) + pos - waiting.base, ()))
+            return Partial(
+                _gather$(
+                    later,
+                    waiting,
+                    pos,
+                    frames,
+                    size - len(waiting.buf) + pos - waiting.base,
+                    (),
+                )
+            )
         case more:
             return Partial(_resume$(more, _trimmed(inp, pos, frames), pos, frames))
 
@@ -199,16 +214,30 @@ def _goes_back(frames: T.Any) -> bool:
             return False
 
 
-def _resume(step: T.Any, inp: _Input, pos: int, frames: T.Any, chunk: str | bytes) -> IResult =
+def _resume(
+    step: T.Any,
+    inp: _Input,
+    pos: int,
+    frames: T.Any,
+    chunk: str | bytes,
+) -> IResult =
     _step(step, _Input(inp.buf + chunk, inp.base, not chunk), pos, frames)
 
 
 def _gather(
-    step: T.Any, inp: _Input, pos: int, frames: T.Any, missing: float, pieces: T.Any, chunk: T.Any
+    step: T.Any,
+    inp: _Input,
+    pos: int,
+    frames: T.Any,
+    missing: float,
+    pieces: T.Any,
+    chunk: T.Any,
 ) -> IResult:
     """Collects pieces (a linked list, last one first) until none are missing."""
     if chunk and len(chunk) < missing:
-        return Partial(_gather$(step, inp, pos, frames, missing - len(chunk), (chunk, pieces)))
+        return Partial(
+            _gather$(step, inp, pos, frames, missing - len(chunk), (chunk, pieces))
+        )
     arrived = [inp.buf, *reversed(list(unfold(cell => cell or None, pieces))), chunk]
     return _step(step, _Input(chunk[:0].join(arrived), inp.base, not chunk), pos, frames)
 
@@ -220,14 +249,22 @@ def _succeed(x: T.Any, inp: _Input, pos: int, frames: T.Any) -> IResult:
         case (_Back(start), rest):
             return _succeed(x, inp, start, rest)
         case (_Matched(start), rest):
-            return _succeed((inp.buf[start - inp.base : pos - inp.base], x), inp, pos, rest)
+            return _succeed(
+                (inp.buf[start - inp.base : pos - inp.base], x), inp, pos, rest
+            )
         case (func, rest):
             return _run(asParser(func(x)), inp, pos, rest)
         case _:
             return Done(inp.buf[pos - inp.base :], x)
 
 
-def _give_up(contexts: T.List[str], msg: str, inp: _Input, pos: int, frames: T.Any) -> IResult:
+def _give_up(
+    contexts: T.List[str],
+    msg: str,
+    inp: _Input,
+    pos: int,
+    frames: T.Any,
+) -> IResult:
     match frames:
         case (_Or(second, start), rest):
             return _run(asParser(second), inp, start, rest)
@@ -336,14 +373,25 @@ case def compareResults:
 def _reader[A](step: T.Any) -> Parser[A] = Parser(_Read(step))
 
 
-def _take_if(pred: T.Any -> bool, msg: str, convert: T.Any -> T.Any, buf: T.Any, start: int, done: bool) -> T.Any:
+def _take_if(
+    pred: T.Any -> bool,
+    msg: str,
+    convert: T.Any -> T.Any,
+    buf: T.Any,
+    start: int,
+    done: bool,
+) -> T.Any:
     if start >= len(buf):
         return _take_if$(pred, msg, convert)
     x = convert(buf[start])
     return Right((x, start + 1)) if pred(x) else Left(msg)
 
 
-def _element(pred: T.Any -> bool, name: str, convert: T.Any -> T.Any = ident) -> Parser[T.Any] =
+def _element(
+    pred: T.Any -> bool,
+    name: str,
+    convert: T.Any -> T.Any = ident,
+) -> Parser[T.Any] =
     """The next character or byte, if pred holds for what convert makes of it."""
     _reader(_take_if$(pred, "Failed reading: " + name, convert))
 
@@ -369,7 +417,11 @@ def _peek_now(convert: T.Any -> T.Any, buf: T.Any, start: int, done: bool) -> T.
 
 
 def _take_step(n: int, buf: T.Any, start: int, done: bool) -> T.Any =
-    Right((buf[start : start + n], start + n)) if start + n <= len(buf) else _Wait(n, _take_step$(n))
+    (
+        Right((buf[start : start + n], start + n))
+        if start + n <= len(buf)
+        else _Wait(n, _take_step$(n))
+    )
 
 
 def \take(n: int) -> Parser[T.Any] =
@@ -384,7 +436,11 @@ def _string_step(s: T.Any, buf: T.Any, start: int, done: bool) -> T.Any:
     found = buf[start : start + len(s)]
     if found == s:
         return Right((found, start + len(s)))
-    return _string_step$(s) if len(found) < len(s) and s.startswith(found) else Left("string")
+    return (
+        _string_step$(s)
+        if len(found) < len(s) and s.startswith(found)
+        else Left("string")
+    )
 
 
 def string[S: (str, bytes)](s: S) -> Parser[S] =
@@ -401,7 +457,15 @@ def _span_end(pred: T.Any -> bool, buf: T.Any, i: int) -> int:
     return _span_end(pred, buf, i + 1)
 
 
-def _span(pred: T.Any -> bool, least: int, msg: str, seen: int, buf: T.Any, start: int, done: bool) -> T.Any:
+def _span(
+    pred: T.Any -> bool,
+    least: int,
+    msg: str,
+    seen: int,
+    buf: T.Any,
+    start: int,
+    done: bool,
+) -> T.Any:
     """The longest run for which pred holds, the first seen elements of which are known to be in it."""
     end = _span_end(pred, buf, start + seen)
     if end == len(buf) and not done:
@@ -414,19 +478,42 @@ def _span(pred: T.Any -> bool, least: int, msg: str, seen: int, buf: T.Any, star
 def _take_while(pred: T.Any -> bool) -> Parser[T.Any] = _reader(_span$(pred, 0, "", 0))
 
 
-def _take_while1(pred: T.Any -> bool) -> Parser[T.Any] = _reader(_span$(pred, 1, "Failed reading: takeWhile1", 0))
+def _take_while1(pred: T.Any -> bool) -> Parser[T.Any] = _reader(
+    _span$(pred, 1, "Failed reading: takeWhile1", 0)
+)
 
 
-def _including(pred: T.Any -> bool, seen: int, buf: T.Any, start: int, done: bool) -> T.Any:
+def _including(
+    pred: T.Any -> bool,
+    seen: int,
+    buf: T.Any,
+    start: int,
+    done: bool,
+) -> T.Any:
     end = _span_end(pred, buf, start + seen)
     if end < len(buf):
         return Right((buf[start : end + 1], end + 1))
-    return Left("Failed reading: takeWhileIncluding reached end of input") if done else _including$(pred, end - start)
+    return (
+        Left("Failed reading: takeWhileIncluding reached end of input")
+        if done
+        else _including$(pred, end - start)
+    )
 
 
-def _scan(func: (T.Any, T.Any) -> Maybe[T.Any], state: T.Any, seen: int, buf: T.Any, start: int, done: bool) -> T.Any:
+def _scan(
+    func: (T.Any, T.Any) -> Maybe[T.Any],
+    state: T.Any,
+    seen: int,
+    buf: T.Any,
+    start: int,
+    done: bool,
+) -> T.Any:
     if start + seen == len(buf):
-        return Right(((buf[start:], state), len(buf))) if done else _scan$(func, state, seen)
+        return (
+            Right(((buf[start:], state), len(buf)))
+            if done
+            else _scan$(func, state, seen)
+        )
     match func(state, buf[start + seen]):
         case Just(new_state):
             return _scan(func, new_state, seen + 1, buf, start, done)
@@ -444,7 +531,13 @@ def _rest(buf: T.Any, start: int, done: bool) -> T.Any = (
 
 
 def _chunk(buf: T.Any, start: int, done: bool) -> T.Any =
-    Right((Just(buf[start:]), start)) if start < len(buf) else Right((nothing, start)) if done else _chunk
+    (
+        Right((Just(buf[start:]), start))
+        if start < len(buf)
+        else Right((nothing, start))
+        if done
+        else _chunk
+    )
 
 
 def _end(buf: T.Any, start: int, done: bool) -> T.Any =
@@ -510,7 +603,9 @@ def _class_members(spec: str) -> T.FrozenSet[str] = frozenset(_expanded(spec, ()
 
 def _expanded(spec: str, chars: T.Tuple[str, ...]) -> T.Tuple[str, ...]:
     if len(spec) >= 3 and spec[1] == "-":
-        return _expanded(spec[3:], (*chars, *map(chr, range(ord(spec[0]), ord(spec[2]) + 1))))
+        return _expanded(
+            spec[3:], (*chars, *map(chr, range(ord(spec[0]), ord(spec[2]) + 1)))
+        )
     return _expanded(spec[1:], (*chars, spec[0])) if spec else chars
 
 
@@ -518,12 +613,20 @@ def _expanded(spec: str, chars: T.Tuple[str, ...]) -> T.Tuple[str, ...]:
 #  input is the same as the one for a number, but any part of it can be missing.
 
 
-def _number_step(syntax: T.Any, unfinished: T.Any, buf: T.Any, start: int, done: bool) -> T.Any:
+def _number_step(
+    syntax: T.Any,
+    unfinished: T.Any,
+    buf: T.Any,
+    start: int,
+    done: bool,
+) -> T.Any:
     if not done and unfinished.match(buf, start):
         return _number_step$(syntax, unfinished)
     m = syntax.match(buf, start)
     if m is None:
-        return Left("not enough input" if start == len(buf) else "Failed reading: takeWhile1")
+        return Left(
+            "not enough input" if start == len(buf) else "Failed reading: takeWhile1"
+        )
     return Right((m.groups(""), m.end()))
 
 
@@ -536,18 +639,31 @@ _unsigned_bytes = _reader(_number_step$(_re.compile(_syntax.encode()), _re.compi
 )
 
 
-def _number_parser(unsigned: Parser[T.Any], convert: T.Any -> T.Any) -> Parser[Scientific] =
+def _number_parser(
+    unsigned: Parser[T.Any],
+    convert: T.Any -> T.Any,
+) -> Parser[Scientific] =
     """scientific, given a parser of a number's parts, and how to make a str of an element of the input."""
     sign.__bind__(s => unsigned.__fmap__(parts => _number(s, *parts))) where:
-        sign = _element((. in ("+", "-")), "satisfy", convert).__alt__(Parser.__pure__(""))
+        sign = _element((. in ("+", "-")), "satisfy", convert).__alt__(
+            Parser.__pure__("")
+        )
 
 
 def _int_or_float(x: Scientific) -> int | float =
     int(x) if x.base10Exponent >= 0 else float(x)
 
 
-def _signed(minus: Parser[T.Any], plus: Parser[T.Any], p: Parser[T.Any]) -> Parser[T.Any] =
-    minus.__bind__(_ => asParser(p).__fmap__((-))).__alt__(plus.__bind__(_ => p)).__alt__(p)
+def _signed(
+    minus: Parser[T.Any],
+    plus: Parser[T.Any],
+    p: Parser[T.Any],
+) -> Parser[T.Any] =
+    (
+        minus.__bind__(_ => asParser(p).__fmap__((-)))
+        .__alt__(plus.__bind__(_ => p))
+        .__alt__(p)
+    )
 
 
 # Input that's an iterable of pieces:

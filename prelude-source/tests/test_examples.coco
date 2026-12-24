@@ -13,7 +13,12 @@ from prelude.Graphics.Vty import KDown, KEnter, KEsc
 from prelude.base.do_notation import do
 from prelude.base.io import unIO
 from prelude.Codec.Midi import importFile, Midi, NoteOn
-from prelude.Codec.Picture import decodeGifImages, LoopingForever, pixels, writeGifAnimation
+from prelude.Codec.Picture import (
+    decodeGifImages,
+    LoopingForever,
+    pixels,
+    writeGifAnimation,
+)
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import withAsync
 from prelude.examples import (
@@ -41,8 +46,17 @@ from prelude.Database.Persist.Sqlite import runSqlite
 from prelude.Database.SQLite.Simple import withConnection
 from prelude.FRP.Yampa import deltaEncode, embed
 from prelude.System.Environment import withArgs
-from prelude.Network.Wai.Handler.Warp import openFreePort, testWithApplication as withApplication
-from prelude.Network.WebSockets import Connection, receiveData, runClient, runServer, sendTextData
+from prelude.Network.Wai.Handler.Warp import (
+    openFreePort,
+    testWithApplication as withApplication,
+)
+from prelude.Network.WebSockets import (
+    Connection,
+    receiveData,
+    runClient,
+    runServer,
+    sendTextData,
+)
 import prelude.Test.Hspec.Wai as W
 from prelude.Control.Monad.State import evalState
 from prelude.tests.brick_helpers import press
@@ -66,8 +80,13 @@ def test_language() -> None:
     ]
 
 
-def test_language_lines(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    monkeypatch.setattr("sys.stdin", io.StringIO("double = \\x -> x * 2\n\ndouble 4\nit == 8\nnope\n"))
+def test_language_lines(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(
+        "sys.stdin", io.StringIO("double = \\x -> x * 2\n\ndouble 4\nit == 8\nnope\n")
+    )
     unIO(language.interactive)
     assert capsys.readouterr().out == (
         "> double = a function, in 1 steps\n> > it = 8, in 6 steps\n> it = 1, in 3 steps\n> no variable nope\n> "
@@ -78,9 +97,17 @@ def test_language_lines(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureF
 
 def test_jobs() -> None:
     reports, log, finished = unIO(jobs.run_all(
-        [jobs.Job("a", 1), jobs.Job("b", 60_000), jobs.Job("c", 1, fails=True), jobs.Job("d", 2)], limit=1000
+        [
+            jobs.Job("a", 1),
+            jobs.Job("b", 60_000),
+            jobs.Job("c", 1, fails=True),
+            jobs.Job("d", 2),
+        ],
+        limit=1000,
     ))
-    assert reports == ["a took 1 ms", "b ran out of time", "c failed: c went wrong", "d took 2 ms"]
+    assert reports == [
+        "a took 1 ms", "b ran out of time", "c failed: c went wrong", "d took 2 ms"
+    ]
     assert sorted(log) == ["a: started", "b: started", "c: started", "d: started"]
     assert finished == 2
 
@@ -94,24 +121,36 @@ def test_report(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
     sales.write_text("region,product,amount\nNorth,Tea,2.5\nR&D,Tea,10\nNorth,Milk,3\n")
     unIO(withArgs([str(sales), "--title", "Q1"], report_main))
     page = capsys.readouterr().out
-    assert "<title>Q1</title>" in page and "<td>R&amp;D</td><td>10.00</td></tr><tr><td>North</td><td>5.50</td>" in page
+    assert (
+        "<title>Q1</title>" in page
+        and "<td>R&amp;D</td><td>10.00</td></tr><tr><td>North</td><td>5.50</td>" in page
+    )
     unIO(withArgs([str(sales), "-o", str(tmp_path / "out.html")], report_main))
     assert "<h1>Report</h1>" in (tmp_path / "out.html").read_text()
     sales.write_text("region,product,amount\nNorth,Tea,lots\n")
-    assert raised(() => unIO(withArgs([str(sales)], report_main))) `isinstance` SystemExit
+    assert (
+        raised(() => unIO(withArgs([str(sales)], report_main))) `isinstance` SystemExit
+    )
     assert "expected Double" in capsys.readouterr().err
 
 
 def test_weather(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
     days = tmp_path / "weather.csv"
-    days.write_text("day,low,high,rain\n" + "".join(f"2025-03-{d:02},{d / 2},{d + 3},{d % 4}\n" for d in range(1, 29)))
+    days.write_text(
+        "day,low,high,rain\n"
+        + "".join(f"2025-03-{d:02},{d / 2},{d + 3},{d % 4}\n" for d in range(1, 29))
+    )
     drawn = tmp_path / "weather.svg"
     unIO(withArgs([str(days), "-o", str(drawn)], weather.main))
     texts = re.findall(r"<text[^>]*>([^<]*)<", drawn.read_text())
-    assert {"Temperature", "Rain", "each day", "mean of the week", "°C", "mm"} <= {*texts}
+    assert {"Temperature", "Rain", "each day", "mean of the week", "°C", "mm"} <= {
+        *texts
+    }
     assert "Mar-25" in texts or "2025" in texts, texts
     days.write_text("day,low\n2025-03-01,3\n")
-    assert raised(() => unIO(withArgs([str(days)], weather.main))) `isinstance` SystemExit
+    assert (
+        raised(() => unIO(withArgs([str(days)], weather.main))) `isinstance` SystemExit
+    )
     assert "high" in capsys.readouterr().err
 
 
@@ -120,7 +159,10 @@ def test_canon(tmp_path: T.Any) -> None:
     unIO(canon.write(str(path), 1))
     match unIO(importFile(str(path))):
         case Right(Midi(_, _, tracks)):
-            notes = [[(m.channel, m.key) for _, m in track if m `isinstance` NoteOn] for track in tracks]
+            notes = [
+                [(m.channel, m.key) for _, m in track if m `isinstance` NoteOn]
+                for track in tracks
+            ]
             assert [len(track) for track in notes] == [32] * 4
             assert [track[0][1] for track in notes] == [72, 60, 60, 48]
             assert len({channel for track in notes for channel, _ in track}) == 4
@@ -134,11 +176,20 @@ def test_canon(tmp_path: T.Any) -> None:
 
 
 def test_pendulum(capsys: pytest.CaptureFixture[str]) -> None:
-    unIO(withArgs(["25 cm, 10.05 s", "0.5 m, 14.2 s", "1000 mm, 0.3345 min"], pendulum.main()))
-    said = re.fullmatch(r"g is (\S+) m/s\^2, give or take (\S+)\n", capsys.readouterr().out)
+    unIO(
+        withArgs(
+            ["25 cm, 10.05 s", "0.5 m, 14.2 s", "1000 mm, 0.3345 min"], pendulum.main()
+        )
+    )
+    said = re.fullmatch(
+        r"g is (\S+) m/s\^2, give or take (\S+)\n", capsys.readouterr().out
+    )
     assert said is not None
     assert float(said[1]) == pytest.approx(9.8, abs=0.3) and 0.01 < float(said[2]) < 0.5
-    assert raised(() => unIO(withArgs(["25 s, 10 cm"], pendulum.main()))) `isinstance` SystemExit
+    assert (
+        raised(() => unIO(withArgs(["25 s, 10 cm"], pendulum.main())))
+        `isinstance` SystemExit
+    )
     assert "unexpected \"s,\"" in capsys.readouterr().err
 
 
@@ -190,7 +241,10 @@ services:
     assert capsys.readouterr().err == "web needs cache, which isn't there\n"
     path.write_text(FLEET.replace("replicas = 1\n", 'replicas = "1"\n'))
     assert raised(() => unIO(fleet.main(["Staging", str(path)]))) `isinstance` SystemExit
-    assert "List elements should all have the same type\n\n{ replicas : - Text" in capsys.readouterr().err
+    assert (
+        "List elements should all have the same type\n\n{ replicas : - Text"
+        in capsys.readouterr().err
+    )
     assert raised(() => unIO(fleet.main(["Testing", str(path)]))) `isinstance` SystemExit
 
 
@@ -210,22 +264,45 @@ def test_checks(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
 
 @pytest.mark.parametrize("request_, response", [
     (W.get("/"), W.ResponseMatcher(200, [("Content-Type", "text/html; charset=utf-8")], W.MatchBody((_, body) => (
-        nothing if b'<li><a href=\"/1\">https://example.com/?a&amp;b</a> (1 visits)</li>' in body else Just("no link")
+        nothing
+        if b'<li><a href=\"/1\">https://example.com/?a&amp;b</a> (1 visits)</li>' in body
+        else Just("no link")
     )))),
     (W.get("/1"), W.ResponseMatcher(302, [("Location", "https://example.com/?a&b")])),
-    (W.get("/2"), W.ResponseMatcher(404, [], "<h1>404 Not Found</h1>There's no such link.")),
-    (W.get("/links"), W.jsonBody([{"id": 1, "url": "https://example.com/?a&b", "visits": 1}])),
+    (
+        W.get("/2"),
+        W.ResponseMatcher(404, [], "<h1>404 Not Found</h1>There's no such link."),
+    ),
+    (
+        W.get("/links"),
+        W.jsonBody([{"id": 1, "url": "https://example.com/?a&b", "visits": 1}]),
+    ),
     (
         W.post("/links", '{"url": "http://b"}'),
-        W.ResponseMatcher(201, [], W.jsonBody({"id": 2, "url": "http://b", "visits": 0})),
+        W.ResponseMatcher(
+            201, [], W.jsonBody({"id": 2, "url": "http://b", "visits": 0})
+        ),
     ),
     (W.post("/links", '{"url": "javascript:alert(1)"}'), 400),
-    (W.postHtmlForm("/", [("url", "http://b")]), W.ResponseMatcher(302, [("Location", "/")])),
+    (
+        W.postHtmlForm("/", [("url", "http://b")]),
+        W.ResponseMatcher(302, [("Location", "/")]),
+    ),
 ])
 def test_links(request_: T.Any, response: T.Any) -> None:
-    prepared = W.postHtmlForm("/", [("url", "https://example.com/?a&b")]) `seqM` W.get("/1")
+    prepared = W.postHtmlForm("/", [("url", "https://example.com/?a&b")]) `seqM` W.get(
+        "/1"
+    )
     checked = prepared `seqM` (request_ `W.shouldRespondWith` response)
-    assert unIO(withConnection(":memory:", conn => links.application(conn) `bind` W.runWaiSession$(checked))) == ()
+    assert (
+        unIO(
+            withConnection(
+                ":memory:",
+                conn => links.application(conn) `bind` W.runWaiSession$(checked),
+            )
+        )
+        == ()
+    )
 
 
 def test_todo() -> None:
@@ -239,10 +316,14 @@ def test_todo() -> None:
         ["what"]
     ]
     answers = unIO(withApplication(
-        todo.newStore.__fmap__(todo.app), port => mapM(args => todo.ask(args, port), commands)
+        todo.newStore.__fmap__(todo.app),
+        port => mapM(args => todo.ask(args, port), commands),
     ))
     assert answers[:5] == [
-        "1. [ ] Write a server", "2. [ ] Write a client", "Done", "2. [ ] Write a client",
+        "1. [ ] Write a server",
+        "2. [ ] Write a client",
+        "Done",
+        "2. [ ] Write a client",
         "1. [x] Write a server\n2. [ ] Write a client"
     ]
     assert "404" in answers[5]
@@ -279,7 +360,10 @@ def test_chat() -> None:
     sock.close()
     room = unIO(chat.newRoom)
     said = unIO(
-        withAsync(runServer("127.0.0.1", port, chat.app$(room)), _ => threadDelay(200000) `seqM` _chatting(port))
+        withAsync(
+            runServer("127.0.0.1", port, chat.app$(room)),
+            _ => threadDelay(200000) `seqM` _chatting(port),
+        )
     )
     assert said == [
         "Here: ann",
@@ -304,12 +388,21 @@ def test_site(tmp_path: T.Any, monkeypatch: pytest.MonkeyPatch) -> None:
         """Which pages it wrote."""
         before = {name: os.stat("public/" + name).st_mtime_ns for name in _public()}
         build(site.rules(), "--lint", "-j3", *args)
-        return {name for name in _public() if before.get(name) != os.stat("public/" + name).st_mtime_ns}
+        return {
+            name
+            for name in _public()
+            if before.get(name) != os.stat("public/" + name).st_mtime_ns
+        }
 
-    def _public() -> T.List[str] = os.listdir("public") if os.path.exists("public") else []
+    def _public() -> T.List[str] = (
+        os.listdir("public") if os.path.exists("public") else []
+    )
 
     assert built() == {"index.html", "one.html", "two.html", "style.css"}
-    assert read("public/one.html") == "<title>First</title><p><em>Hello</em>, “you”</p>\n<p>x &lt; y</p>\n"
+    assert (
+        read("public/one.html")
+        == "<title>First</title><p><em>Hello</em>, “you”</p>\n<p>x &lt; y</p>\n"
+    )
     assert read("public/index.html") == (
         '<title>Notes</title><ul><li><a href="one.html">First</a></li>'
         + '<li><a href="two.html">Second &amp; last</a></li></ul>'
@@ -335,15 +428,35 @@ def test_site(tmp_path: T.Any, monkeypatch: pytest.MonkeyPatch) -> None:
 def test_board() -> None:
     app = board.boardApp([]) |> either$(error, ident)
     start = board.newBoard({"To do": ["write", "test"], "Done": ["plan"]})
-    end = press(app, start, KDown(), ">", ">", "a", *"rest", KEnter(), "\t", "a", *"no", KEsc(), "?", "d", "q")
-    assert board.tasksOf(end) == {"To do": ["write", "rest"], "Doing": [], "Done": ["plan", "test"]}
+    end = press(
+        app,
+        start,
+        KDown(),
+        ">",
+        ">",
+        "a",
+        *"rest",
+        KEnter(),
+        "\t",
+        "a",
+        *"no",
+        KEsc(),
+        "?",
+        "d",
+        "q",
+    )
+    assert board.tasksOf(end) == {
+        "To do": ["write", "rest"], "Doing": [], "Done": ["plan", "test"]
+    }
     deleted = press(app, start, "d", "d", "q", size=(60, 8))
     assert board.tasksOf(deleted)["To do"] == []
 
 
 def test_board_keys(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
     (tmp_path / "keys.ini").write_text("[keys]\nquit = C-x, a\n")
-    main = withArgs([str(tmp_path / "tasks.json"), str(tmp_path / "keys.ini")], board.main())
+    main = withArgs(
+        [str(tmp_path / "tasks.json"), str(tmp_path / "keys.ini")], board.main()
+    )
     assert raised(() => unIO(main)) `isinstance` SystemExit
     assert "These keys do several things: a" in capsys.readouterr().err
 
@@ -357,7 +470,10 @@ def test_library(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
         out, err = capsys.readouterr()
         return (out + err).splitlines()
 
-    assert [said("add", "Emma", "Jane Austen"), said("add", "Dracula", "Bram Stoker")] == [[], []]
+    assert (
+        [said("add", "Emma", "Jane Austen"), said("add", "Dracula", "Bram Stoker")]
+        == [[], []]
+    )
     assert said("add", "Emma", "Someone") == ["there's already a book called Emma"]
     assert [line[:4] for line in said("lend", "Emma", "Ann")] == ["due "]
     assert said("lend", "Emma", "Bob") == ["Emma is already lent to Ann"]
@@ -366,15 +482,22 @@ def test_library(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
     assert listed[0] == "Dracula (Bram Stoker), lent 0 times"
     assert listed[1].startswith("Emma (Jane Austen), lent 1 times, due ")
     assert said("late") == []
-    assert [said("return", "Emma"), said("return", "Emma")] == [[], ["Emma isn't lent to anyone"]]
+    assert [said("return", "Emma"), said("return", "Emma")] == [
+        [], ["Emma isn't lent to anyone"]
+    ]
     assert said("books")[1] == "Emma (Jane Austen), lent 1 times"
-    long_ago = unIO(runSqlite(database, library.lend("Emma", "Bob", fromGregorian(2020, 1, 31))))
+    long_ago = unIO(
+        runSqlite(database, library.lend("Emma", "Bob", fromGregorian(2020, 1, 31)))
+    )
     assert (long_ago, said("late")) == (Right(()), ["Bob: Emma, due 2020-01-31"])
 
 
 def test_bouncing(tmp_path: T.Any) -> None:
     pictures = list(bouncing.frames(0.4, 8))
-    assert len(pictures) == 10 and {(img.imageWidth, img.imageHeight) for img in pictures} == {(32, 24)}
+    assert (
+        len(pictures) == 10
+        and {(img.imageWidth, img.imageHeight) for img in pictures} == {(32, 24)}
+    )
     # each ball is in every picture
     assert all(set(bouncing.COLORS) < set(pixels(img)) for img in pictures)
     path = tmp_path / "balls.gif"
@@ -397,6 +520,10 @@ def test_drawing(tmp_path: T.Any) -> None:
 
     # 11 nodes, each of which but the first has an arrow to it (a shaft, a head, and their joint)
     tree = drawn("tree")
-    assert tree.count("<text") == 11 and tree.count("<path") == 11 + 10 * 3 and ">5 2 8 1 9 3<" in tree
+    assert (
+        tree.count("<text") == 11
+        and tree.count("<path") == 11 + 10 * 3
+        and ">5 2 8 1 9 3<" in tree
+    )
     # 3 sides, whose lines are divided into 4, 4 times
     assert len(re.findall(" [lhv] ", drawn("snowflake"))) + 1 == 3 * 4**4

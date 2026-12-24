@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdcf1f5f0
+# __coconut_hash__ = 0x763c53c1
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Toml/Parser/String.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -159,83 +159,95 @@ async def _escape() -> Parsec[str]:  #32 (line in Coconut source)
             try: assert c is not None  #35 (line in Coconut source)
             finally: pass  #35 (line in Coconut source)
         digits = await takeP(Just("hexadecimal digits"), 4 if c == "u" else 8)  #36 (line in Coconut source)
-        code = int(digits, 16) if all((d in "0123456789abcdefABCDEF" for d in digits)) else -1  #37 (line in Coconut source)
-        valid = 0 <= code <= 0xD7FF or 0xE000 <= code <= 0x10FFFF  #38 (line in Coconut source)
-        return pure(chr(code)) if valid else fail(f"Invalid unicode character: \\{c}{digits}")  #39 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #40 (line in Coconut source)
-        if TYPE_CHECKING:  #40 (line in Coconut source)
-            try: assert c not in ("u", "U")  #40 (line in Coconut source)
-            finally: pass  #40 (line in Coconut source)
-        return pure(_escapes[c]) if c in _escapes else fail(f"Invalid escape sequence: \\{c}")  #41 (line in Coconut source)
+        code = (  #37 (line in Coconut source)
+            int(digits, 16)  #38 (line in Coconut source)
+            if all((d in "0123456789abcdefABCDEF" for d in digits))  #39 (line in Coconut source)
+            else -1)  #40 (line in Coconut source)
+        valid = 0 <= code <= 0xD7FF or 0xE000 <= code <= 0x10FFFF  #42 (line in Coconut source)
+        return (  #43 (line in Coconut source)
+            pure(chr(code))  #44 (line in Coconut source)
+            if valid  #45 (line in Coconut source)
+            else fail(f"Invalid unicode character: \\{c}{digits}"))  #46 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #48 (line in Coconut source)
+        if TYPE_CHECKING:  #48 (line in Coconut source)
+            try: assert c not in ("u", "U")  #48 (line in Coconut source)
+            finally: pass  #48 (line in Coconut source)
+        return (  #49 (line in Coconut source)
+            pure(_escapes[c])  #50 (line in Coconut source)
+            if c in _escapes  #51 (line in Coconut source)
+            else fail(f"Invalid escape sequence: \\{c}"))  #52 (line in Coconut source)
 
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_escape)  #31 (line in Coconut source)
 
 
-@_coconut_tco  #44 (line in Coconut source)
-def _joined(p: Parsec[T.List[str]]) -> Parsec[str]:  #44 (line in Coconut source)
-    return _coconut_tail_call_of(p.__fmap__)("".join)  #44 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def _joined(p: Parsec[T.List[str]]) -> Parsec[str]:  #56 (line in Coconut source)
+    return _coconut_tail_call_of(p.__fmap__)("".join)  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #56 (line in Coconut source)
 
 
-_basic: Parsec[str] = _joined((_coconut_op_U2a_U3e)(char('"'), manyTill((_coconut_op_U3c_U7c_U3e)(_plain("\"\\"), _escape()), char('"'))))  #47 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #47 (line in Coconut source)
-_literal: Parsec[str] = _joined((_coconut_op_U2a_U3e)(char("'"), manyTill(_plain("'"), char("'"))))  #48 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #48 (line in Coconut source)
+_basic: Parsec[str] = _joined((_coconut_op_U2a_U3e)(  #59 (line in Coconut source)
+    char('"'), manyTill((_coconut_op_U3c_U7c_U3e)(_plain("\"\\"), _escape()), char('"'))))  #60 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #59 (line in Coconut source)
+_literal: Parsec[str] = _joined((_coconut_op_U2a_U3e)(char("'"), manyTill(_plain("'"), char("'"))))  #62 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #62 (line in Coconut source)
 
 #: basicStringP :: Parser Text
-basicStringP: Parsec[str] = lexeme(_basic)  #51 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
+basicStringP: Parsec[str] = lexeme(_basic)  #65 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #65 (line in Coconut source)
 
 #: literalStringP :: Parser Text
-literalStringP: Parsec[str] = lexeme(_literal)  #54 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #54 (line in Coconut source)
+literalStringP: Parsec[str] = lexeme(_literal)  #68 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #68 (line in Coconut source)
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def _multiline(quote: str, part: Parsec[str]) -> Parsec[str]:  #57 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def _multiline(quote: str, part: Parsec[str]) -> Parsec[str]:  #71 (line in Coconut source)
     """
     A string between three of a quote on each side, which can have one or two
     of them in it, even at the end.
-    """  #61 (line in Coconut source)
-    _coconut_where_parts_0 = manyTill((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(part, eol), string(quote)), try_(string(quote * 3)))  #63 (line in Coconut source)
-    _coconut_where__with_last_quotes_0 = lambda xs: (bind)(many(char(quote)),  #64 (line in Coconut source)
-        (lambda qs: pure(xs + qs) if len(qs) < 3 else fail("too many quotes")))  #65 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    _coconut_where_parts_0 = manyTill((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(part, eol), string(quote)), try_(string(quote * 3)))  #77 (line in Coconut source)
+    _coconut_where__with_last_quotes_0 = lambda xs: (bind)(many(char(quote)),  #78 (line in Coconut source)
+        (lambda qs: pure(xs + qs) if len(qs) < 3 else fail("too many quotes")))  #79 (line in Coconut source)
 
 
 #: A backslash at the end of a line, which skips the white space after it.
-    return _coconut_tail_call_of(lexeme)(_joined((_coconut_op_U2a_U3e)((_coconut_op_U2a_U3e)(string(quote * 3), optional(eol)), ((bind)(_coconut_where_parts_0, _coconut_where__with_last_quotes_0)))))  #62 (line in Coconut source)
+    return _coconut_tail_call_of(lexeme)(_joined((_coconut_op_U2a_U3e)((_coconut_op_U2a_U3e)(string(quote * 3), optional(eol)), ((bind)(_coconut_where_parts_0, _coconut_where__with_last_quotes_0)))))  #76 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_multiline)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_multiline)  #71 (line in Coconut source)
 
 
-_line_ending: Parsec[str] = (_coconut_op_U3c_U24)("", ((_coconut_op_U2a_U3e)(try_((_coconut_op_U2a_U3e)((_coconut_op_U2a_U3e)(char("\\"), hspace), eol)), space)))  #70 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #70 (line in Coconut source)
+_line_ending: Parsec[str] = (_coconut_op_U3c_U24)("", ((_coconut_op_U2a_U3e)(try_((_coconut_op_U2a_U3e)((_coconut_op_U2a_U3e)(char("\\"), hspace), eol)), space)))  #84 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #84 (line in Coconut source)
 
 #: multilineBasicStringP :: Parser Text
-multilineBasicStringP: Parsec[str] = _multiline('"', (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(_plain("\"\\"), _line_ending), _escape()))  #73 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #73 (line in Coconut source)
+multilineBasicStringP: Parsec[str] = _multiline(  #87 (line in Coconut source)
+    '"', (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(_plain("\"\\"), _line_ending), _escape()))  #88 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(),  #87 (line in Coconut source)
+    _coconut.globals())  #88 (line in Coconut source)
 
 #: multilineLiteralStringP :: Parser Text
-multilineLiteralStringP: Parsec[str] = _multiline("'", _plain("'"))  #76 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #76 (line in Coconut source)
+multilineLiteralStringP: Parsec[str] = _multiline("'", _plain("'"))  #92 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #92 (line in Coconut source)
 
 #: textP :: Parser Text
-textP: Parsec[str] = (  #79 (line in Coconut source)
-    (_coconut_op_U3c_U3f_U3e)((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3c_U3f_U3e)(multilineBasicStringP, "multiline basic string")), ((_coconut_op_U3c_U3f_U3e)(  #80 (line in Coconut source)
-    multilineLiteralStringP, "multiline literal string"))), ((_coconut_op_U3c_U3f_U3e)(  #81 (line in Coconut source)
-    literalStringP, "literal string"))), ((_coconut_op_U3c_U3f_U3e)(  #82 (line in Coconut source)
-    basicStringP, "basic string"))),  #83 (line in Coconut source)
-    "text"))  #84 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #79 (line in Coconut source)
+textP: Parsec[str] = (  #95 (line in Coconut source)
+    (_coconut_op_U3c_U3f_U3e)((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3c_U3f_U3e)(multilineBasicStringP, "multiline basic string")), ((_coconut_op_U3c_U3f_U3e)(  #96 (line in Coconut source)
+    multilineLiteralStringP, "multiline literal string"))), ((_coconut_op_U3c_U3f_U3e)(  #97 (line in Coconut source)
+    literalStringP, "literal string"))), ((_coconut_op_U3c_U3f_U3e)(  #98 (line in Coconut source)
+    basicStringP, "basic string"))),  #99 (line in Coconut source)
+    "text"))  #100 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #95 (line in Coconut source)
 
 
-__all__ = [  #88 (line in Coconut source)
-    "basicStringP",  #89 (line in Coconut source)
-    "literalStringP",  #90 (line in Coconut source)
-    "multilineBasicStringP",  #91 (line in Coconut source)
-    "multilineLiteralStringP",  #92 (line in Coconut source)
-    "textP"]  #93 (line in Coconut source)
+__all__ = [  #104 (line in Coconut source)
+    "basicStringP",  #105 (line in Coconut source)
+    "literalStringP",  #106 (line in Coconut source)
+    "multilineBasicStringP",  #107 (line in Coconut source)
+    "multilineLiteralStringP",  #108 (line in Coconut source)
+    "textP"]  #109 (line in Coconut source)

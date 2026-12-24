@@ -185,7 +185,9 @@ def parseSimpleQuery(s: bytes) -> SimpleQuery =
 
 
 def _render_partial_item(key: bytes, values: EscapeItem[]) -> bytes =
-    urlEncode(True, key) + (b"=" + b"".join(map(_render_escape_item, values)) if values else b"")
+    urlEncode(True, key) + (
+        b"=" + b"".join(map(_render_escape_item, values)) if values else b""
+    )
 
 
 case def _render_escape_item:
@@ -210,7 +212,9 @@ def renderQueryBuilderPartialEscape(qmark: bool, query: PartialEscapeQuery) -> B
 
 # Paths:
 
-def _encode_segments(segments: str$[]) -> bytes$[] = map(.encode() ..> urlEncode$(False), segments)
+def _encode_segments(segments: str$[]) -> bytes$[] = map(
+    .encode() ..> urlEncode$(False), segments
+)
 
 
 def encodePathSegments(segments: str$[]) -> Builder =

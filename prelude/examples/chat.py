@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd9fc6b77
+# __coconut_hash__ = 0x306319aa
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/examples/chat.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -110,132 +110,137 @@ from prelude.Control.Concurrent.STM import newTVarIO  #18 (line in Coconut sourc
 from prelude.Control.Concurrent.STM import readTVar  #18 (line in Coconut source)
 from prelude.Control.Concurrent.STM import readTVarIO  #18 (line in Coconut source)
 from prelude.Control.Concurrent.STM import writeTVar  #18 (line in Coconut source)
-from prelude.Control.Exception import finally_  #19 (line in Coconut source)
-from prelude.Control.Exception import handle  #19 (line in Coconut source)
-from prelude.Control.Monad import forever  #20 (line in Coconut source)
-from prelude.Network.WebSockets import Connection  #21 (line in Coconut source)
-from prelude.Network.WebSockets import ConnectionException  #21 (line in Coconut source)
-from prelude.Network.WebSockets import PendingConnection  #21 (line in Coconut source)
-from prelude.Network.WebSockets import acceptRequest  #21 (line in Coconut source)
-from prelude.Network.WebSockets import receiveData  #21 (line in Coconut source)
-from prelude.Network.WebSockets import runServer  #21 (line in Coconut source)
-from prelude.Network.WebSockets import sendTextData  #21 (line in Coconut source)
-from prelude.Network.WebSockets import withPingThread  #21 (line in Coconut source)
-from prelude.System.Environment import getArgs  #25 (line in Coconut source)
+from prelude.Control.Exception import finally_  #27 (line in Coconut source)
+from prelude.Control.Exception import handle  #27 (line in Coconut source)
+from prelude.Control.Monad import forever  #28 (line in Coconut source)
+from prelude.Network.WebSockets import Connection  #29 (line in Coconut source)
+from prelude.Network.WebSockets import ConnectionException  #29 (line in Coconut source)
+from prelude.Network.WebSockets import PendingConnection  #29 (line in Coconut source)
+from prelude.Network.WebSockets import acceptRequest  #29 (line in Coconut source)
+from prelude.Network.WebSockets import receiveData  #29 (line in Coconut source)
+from prelude.Network.WebSockets import runServer  #29 (line in Coconut source)
+from prelude.Network.WebSockets import sendTextData  #29 (line in Coconut source)
+from prelude.Network.WebSockets import withPingThread  #29 (line in Coconut source)
+from prelude.System.Environment import getArgs  #39 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #28 (line in Coconut source)
-    Room = _coconut.TypeAliasType("Room", 'TVar[T.Mapping[str, Connection]]')  # type: _coconut.typing.TypeAlias  #28 (line in Coconut source)
-else:  #28 (line in Coconut source)
-    Room = _coconut_type_alias('Room', 'TVar[T.Mapping[str, Connection]]', _coconut.globals())  #28 (line in Coconut source)
+if TYPE_CHECKING:  #42 (line in Coconut source)
+    Room = _coconut.TypeAliasType("Room", 'TVar[T.Mapping[str, Connection]]')  # type: _coconut.typing.TypeAlias  #42 (line in Coconut source)
+else:  #42 (line in Coconut source)
+    Room = _coconut_type_alias('Room', 'TVar[T.Mapping[str, Connection]]', _coconut.globals())  #42 (line in Coconut source)
 
 
 #: newRoom :: IO Room
-newRoom: IO[Room] = newTVarIO(frozendict())  #31 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #31 (line in Coconut source)
+newRoom: IO[Room] = newTVarIO(frozendict())  #45 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #45 (line in Coconut source)
 
 
-@do  #34 (line in Coconut source)
-async def enter(room: Room, name: str, connection: Connection) -> STM[bool]:  #35 (line in Coconut source)
-    """Adds someone to the room, unless their name is taken."""  #36 (line in Coconut source)
-    present = await readTVar(room)  #37 (line in Coconut source)
-    if name in present:  #38 (line in Coconut source)
-        return pure(False)  #39 (line in Coconut source)
-    await writeTVar(room, frozendict({**present, name: connection}))  #40 (line in Coconut source)
-    return pure(True)  #41 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(enter)  #34 (line in Coconut source)
-
-
-@do  #44 (line in Coconut source)
-async def leave(room: Room, name: str) -> STM[Unit]:  #45 (line in Coconut source)
-    present = await readTVar(room)  #46 (line in Coconut source)
-    return writeTVar(room, frozendict({other: c for other, c in present.items() if other != name}))  #47 (line in Coconut source)
+@do  #48 (line in Coconut source)
+async def enter(room: Room, name: str, connection: Connection) -> STM[bool]:  #49 (line in Coconut source)
+    """Adds someone to the room, unless their name is taken."""  #50 (line in Coconut source)
+    present = await readTVar(room)  #51 (line in Coconut source)
+    if name in present:  #52 (line in Coconut source)
+        return pure(False)  #53 (line in Coconut source)
+    await writeTVar(room, frozendict({**present, name: connection}))  #54 (line in Coconut source)
+    return pure(True)  #55 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(leave)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(enter)  #48 (line in Coconut source)
 
 
-@do  #50 (line in Coconut source)
-async def tellEveryone(room: Room, text: str) -> IO[Unit]:  #51 (line in Coconut source)
-    present = await readTVarIO(room)  #52 (line in Coconut source)
+@do  #58 (line in Coconut source)
+async def leave(room: Room, name: str) -> STM[Unit]:  #59 (line in Coconut source)
+    present = await readTVar(room)  #60 (line in Coconut source)
+    return writeTVar(  #61 (line in Coconut source)
+        room, frozendict({other: c for other, c in present.items() if other != name}))  #62 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(leave)  #58 (line in Coconut source)
+
+
+@do  #66 (line in Coconut source)
+async def tellEveryone(room: Room, text: str) -> IO[Unit]:  #67 (line in Coconut source)
+    present = await readTVarIO(room)  #68 (line in Coconut source)
 # (someone whose connection is gone is about to leave)
-    return mapM_(lambda connection: ignoringGone(sendTextData(connection, text)), present.values())  #54 (line in Coconut source)
+    return mapM_(  #70 (line in Coconut source)
+        lambda connection: ignoringGone(sendTextData(connection, text)), present.values())  #71 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tellEveryone)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tellEveryone)  #66 (line in Coconut source)
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def ignoringGone(action: IO[Unit]) -> IO[Unit]:  #57 (line in Coconut source)
-    @_coconut_tco  #58 (line in Coconut source)
-    def gone(err: ConnectionException) -> IO[Unit]:  #58 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(())  #58 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def ignoringGone(action: IO[Unit]) -> IO[Unit]:  #75 (line in Coconut source)
+    @_coconut_tco  #76 (line in Coconut source)
+    def gone(err: ConnectionException) -> IO[Unit]:  #76 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(())  #76 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(gone, None, lambda: {"ConnectionException": lambda: ConnectionException, "IO": lambda: IO, "Unit": lambda: Unit})  #58 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(handle)(gone, action)  #60 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(gone, None, lambda: {"ConnectionException": lambda: ConnectionException, "IO": lambda: IO, "Unit": lambda: Unit})  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ignoringGone)  #57 (line in Coconut source)
+    return _coconut_tail_call_of(handle)(gone, action)  #78 (line in Coconut source)
 
 
-@do  #63 (line in Coconut source)
-async def talk(room: Room, name: str, connection: Connection) -> IO[Unit]:  #64 (line in Coconut source)
-    present = await readTVarIO(room)  #65 (line in Coconut source)
-    await sendTextData(connection, f"Here: {', '.join(sorted(present))}")  #66 (line in Coconut source)
-    await tellEveryone(room, f"{name} joined")  #67 (line in Coconut source)
-    return forever((bind)(receiveData(str, connection), (lambda text: tellEveryone(room, f"{name}: {text}"))))  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ignoringGone)  #75 (line in Coconut source)
 
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk)  #63 (line in Coconut source)
-
-
-@do  #71 (line in Coconut source)
-async def meet(room: Room, connection: Connection) -> IO[Unit]:  #72 (line in Coconut source)
-    """Asks for a name until there's one that isn't taken."""  #73 (line in Coconut source)
-    name = await receiveData(str, connection)  #74 (line in Coconut source)
-    joined = await atomically(enter(room, name, connection))  #75 (line in Coconut source)
-    if not joined:  #76 (line in Coconut source)
-        await sendTextData(connection, f"There's already a {name} here")  #77 (line in Coconut source)
-        return meet(room, connection)  #78 (line in Coconut source)
-    left = (seqM)(atomically(leave(room, name)), tellEveryone(room, f"{name} left"))  #79 (line in Coconut source)
-    return (finally_)(ignoringGone(talk(room, name, connection)), left)  #80 (line in Coconut source)
+@do  #81 (line in Coconut source)
+async def talk(room: Room, name: str, connection: Connection) -> IO[Unit]:  #82 (line in Coconut source)
+    present = await readTVarIO(room)  #83 (line in Coconut source)
+    await sendTextData(connection, f"Here: {', '.join(sorted(present))}")  #84 (line in Coconut source)
+    await tellEveryone(room, f"{name} joined")  #85 (line in Coconut source)
+    return forever(  #86 (line in Coconut source)
+        (bind)(  #88 (line in Coconut source)
+        receiveData(str, connection),  #87 (line in Coconut source)
+        (lambda text: tellEveryone(room, f"{name}: {text}"))))  #88 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(meet)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk)  #81 (line in Coconut source)
 
 
-@do  #83 (line in Coconut source)
-async def app(room: Room, pending: PendingConnection) -> IO[Unit]:  #84 (line in Coconut source)
-    connection = await acceptRequest(pending)  #85 (line in Coconut source)
+@do  #92 (line in Coconut source)
+async def meet(room: Room, connection: Connection) -> IO[Unit]:  #93 (line in Coconut source)
+    """Asks for a name until there's one that isn't taken."""  #94 (line in Coconut source)
+    name = await receiveData(str, connection)  #95 (line in Coconut source)
+    joined = await atomically(enter(room, name, connection))  #96 (line in Coconut source)
+    if not joined:  #97 (line in Coconut source)
+        await sendTextData(connection, f"There's already a {name} here")  #98 (line in Coconut source)
+        return meet(room, connection)  #99 (line in Coconut source)
+    left = (seqM)(atomically(leave(room, name)), tellEveryone(room, f"{name} left"))  #100 (line in Coconut source)
+    return (finally_)(ignoringGone(talk(room, name, connection)), left)  #101 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(meet)  #92 (line in Coconut source)
+
+
+@do  #104 (line in Coconut source)
+async def app(room: Room, pending: PendingConnection) -> IO[Unit]:  #105 (line in Coconut source)
+    connection = await acceptRequest(pending)  #106 (line in Coconut source)
 # (without anything to send for a while, some networks would close the connection)
-    return ignoringGone(withPingThread(connection, 30, pure(()), meet(room, connection)))  #87 (line in Coconut source)
+    return ignoringGone(withPingThread(connection, 30, pure(()), meet(room, connection)))  #108 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(app)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(app)  #104 (line in Coconut source)
 
 
-@do  #90 (line in Coconut source)
-async def main() -> IO[Unit]:  #91 (line in Coconut source)
-    args = await getArgs  #92 (line in Coconut source)
-    port = int(args[0]) if args else 9160  #93 (line in Coconut source)
-    room = await newRoom  #94 (line in Coconut source)
-    await putStrLn(f"Listening on port {port}")  #95 (line in Coconut source)
-    return runServer("127.0.0.1", port, _coconut_partial(app, room))  #96 (line in Coconut source)
+@do  #111 (line in Coconut source)
+async def main() -> IO[Unit]:  #112 (line in Coconut source)
+    args = await getArgs  #113 (line in Coconut source)
+    port = int(args[0]) if args else 9160  #114 (line in Coconut source)
+    room = await newRoom  #115 (line in Coconut source)
+    await putStrLn(f"Listening on port {port}")  #116 (line in Coconut source)
+    return runServer("127.0.0.1", port, _coconut_partial(app, room))  #117 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #111 (line in Coconut source)
 
 
-if __name__ == "__main__":  #99 (line in Coconut source)
-    unIO(main())  #100 (line in Coconut source)
+if __name__ == "__main__":  #120 (line in Coconut source)
+    unIO(main())  #121 (line in Coconut source)

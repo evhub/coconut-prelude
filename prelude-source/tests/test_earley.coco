@@ -81,11 +81,15 @@ def total() -> Prod = Add$ <$> total <* sign("+") <*> product_ <|> product_
 
 def test_expressions():
     parse = parser(total)
-    assert fullParses(parse, "1 + x*(2+3) + 4")[0] == [Add(Add(1, Mul("x", Add(2, 3))), 4)]
+    assert fullParses(parse, "1 + x*(2+3) + 4")[0] == [
+        Add(Add(1, Mul("x", Add(2, 3))), 4)
+    ]
     found, ending = fullParses(parse, "1 +")
     assert found == [] and ending.position == 3 and ending.unconsumed == ""
     assert set(ending.expected) == {"number", "name", "("}
-    assert allParses(parse, "1+2*3")[0] == [(1, 1), (Add(1, 2), 3), (Add(1, Mul(2, 3)), 5)]
+    assert allParses(parse, "1+2*3")[0] == [
+        (1, 1), (Add(1, 2), 3), (Add(1, Mul(2, 3)), 5)
+    ]
     assert report(parse, "1+2 3") == Report(4, [], "3")
     # (the results are only made when they're needed)
     assert report(parser((_ => 1 / 0) <$> total), "1+2").position == 3
@@ -97,7 +101,9 @@ def test_all_ways():
         return Add$ <$> expr <* namedToken("+") <*> expr <|> token("x")
 
     found, ending = fullParses(parser(expr), "x+x+x")
-    assert sorted(map(str, found)) == sorted(map(str, [Add("x", Add("x", "x")), Add(Add("x", "x"), "x")]))
+    assert sorted(map(str, found)) == sorted(
+        map(str, [Add("x", Add("x", "x")), Add(Add("x", "x"), "x")])
+    )
     assert ending == Report(5, ["+"], "")
     # Catalan's numbers
     counts = [len(fullParses(parser(expr), "+".join("x" * n))[0]) for n in range(1, 8)]
@@ -129,10 +135,14 @@ in_a_row: Prod = (,)$ <$> optional(namedToken("a")) <*> namedToken("b")
 def test_optional(prod):
     assert fullParses(parser(prod), "b") == ([(nothing, "b")], Report(1, [], ""))
     assert fullParses(parser(prod), "ab") == ([(Just("a"), "b")], Report(2, [], ""))
-    assert list(language(generator(prod, "ab"))) == [((nothing, "b"), ["b"]), ((Just("a"), "b"), ["a", "b"])]
+    assert list(language(generator(prod, "ab"))) == [
+        ((nothing, "b"), ["b"]), ((Just("a"), "b"), ["a", "b"])
+    ]
 
 
-@pytest.mark.parametrize("prod", [optional(namedToken("a")), rule(optional(namedToken("a")))])
+@pytest.mark.parametrize(
+    "prod", [optional(namedToken("a")), rule(optional(namedToken("a")))]
+)
 def test_only_optional(prod):
     assert fullParses(parser(prod), "") == ([nothing], Report(0, ["a"], ""))
     assert fullParses(parser(prod), "a") == ([Just("a")], Report(1, [], ""))
@@ -144,8 +154,14 @@ def test_nothing():
     assert list(language(generator(T.cast(Prod, empty), "abc"))) == []
     no_items = many(T.cast(Prod, token("a") *> empty)) <* pure("blah")
     assert allParses(parser(no_items), "bc") == ([([], 0)], Report(0, [], "bc"))
-    assert upTo(0, generator(rule(() => pure(1)), "")) == upTo(1, generator(pure(1), "")) == [(1, [])]
-    assert exactly(1, generator(pure(1), "")) == exactly(-1, generator(pure(1), "")) == []
+    assert (
+        upTo(0, generator(rule(() => pure(1)), ""))
+        == upTo(1, generator(pure(1), ""))
+        == [(1, [])]
+    )
+    assert (
+        exactly(1, generator(pure(1), "")) == exactly(-1, generator(pure(1), "")) == []
+    )
 
 
 def test_empty_rules():
@@ -162,7 +178,9 @@ def test_empty_rules():
 
 
 def test_no_end():
-    maybes = nonterminal(() => ((x, xs) => [x, *xs])$ <$> optional(token("a")) <*> maybes <|> pure([]))
+    maybes = nonterminal(
+        () => ((x, xs) => [x, *xs])$ <$> optional(token("a")) <*> maybes <|> pure([])
+    )
     assert report(parser(maybes), "aaa") == Report(3, [], "")
     with pytest.raises(NonTermination):
         fullParses(parser(maybes), "aaa")
@@ -171,12 +189,17 @@ def test_no_end():
 def test_input():
     # any sequence of tokens, or an iterable without an end
     words = some(satisfy(.isalpha())) <* token(".")
-    assert fullParses(parser(words), "to be .".split()) == ([["to", "be"]], Report(3, [], []))
+    assert fullParses(parser(words), "to be .".split()) == (
+        [["to", "be"]], Report(3, [], [])
+    )
     endless = itertools.chain("ab", itertools.repeat("."))
     found, ending = allParses(parser(words), endless)
     assert found == [(["a", "b"], 3)] and ending.position == 3
     assert list(ending.unconsumed$[:2]) == [".", "."]
-    assert fullParses(parser(terminal(t => Just(t * 2) if t > 2 else nothing)), (3,)) == ([6], Report(1, [], ()))
+    assert (
+        fullParses(parser(terminal(t => Just(t * 2) if t > 2 else nothing)), (3,))
+        == ([6], Report(1, [], ()))
+    )
     assert fullParses(parser(list_("abc") <> list_("de")), "abcde")[0] == ["abcde"]
 
 
@@ -195,20 +218,26 @@ def test_grammar():
     @do
     async def lists() -> Grammar[Prod[T.List[str]]]:
         item = await rule(namedToken("a") <|> namedToken("b"))
-        items = await mfix(xs => rule(() => ((x, rest) => [x, *rest])$ <$> item <*> xs() <|> pure([])))
+        items = await mfix(
+            xs => rule(() => ((x, rest) => [x, *rest])$ <$> item <*> xs() <|> pure([]))
+        )
         return pure(named(items, "items"))
 
     text = "ababbbaaabaa"
     assert fullParses(parser(lists()), text)[0] == [list(text)]
     assert len(upTo(4, generator(lists(), "ab"))) == 31
-    found = [("".join(x), "".join(ts)) for x, ts in language(generator(lists(), "ab"))$[:1000]]
+    found = [
+        ("".join(x), "".join(ts)) for x, ts in language(generator(lists(), "ab"))$[:1000]
+    ]
     assert len(set(found)) == 1000 and all(x == ts for x, ts in found)
 
 
 def test_long():
     xs = nonterminal(() => ((_, n) => n + 1)$ <$> token("a") <*> xs <|> pure(0))
     assert fullParses(parser(xs), "a" * 5000)[0] == [5000]
-    ends = nonterminal(() => ((_, n) => n + 1)$ <$> token("a") <*> ends <|> (0 <$ token("b")))
+    ends = nonterminal(
+        () => ((_, n) => n + 1)$ <$> token("a") <*> ends <|> (0 <$ token("b"))
+    )
     assert fullParses(parser(ends), "a" * 5000 + "b")[0] == [5000]
     assert fullParses(parser(many(token("a"))), "a" * 5000)[0] == [["a"] * 5000]
     assert fullParses(parser(list_("ab" * 3000)), "ab" * 3000)[0] == ["ab" * 3000]
@@ -223,7 +252,10 @@ def ways(text, rules, line):
     first, *rest = line
     if first.islower():
         return ways(text[1:], rules, rest) if text[:1] == first else 0
-    begin = [sum(ways(text[:i], rules, option) for option in rules[first]) for i in range(len(text) + 1)]
+    begin = [
+        sum(ways(text[:i], rules, option) for option in rules[first])
+        for i in range(len(text) + 1)
+    ]
     return sum(n * ways(text[i:], rules, rest) for i, n in enumerate(begin) if n)
 
 
@@ -238,16 +270,24 @@ def ways(text, rules, line):
     ],
 )
 def test_against_trying_everything(rules):
-    def line_of(line) = reduce((q, c) => q <* (prods[c] if c.isupper() else token(c)), line, pure(line))
+    def line_of(line) = reduce(
+        (q, c) => q <* (prods[c] if c.isupper() else token(c)), line, pure(line)
+    )
 
     def options_of(key) = reduce((p, line) => p <|> line_of(line), rules[key], empty)
 
     prods = {key: nonterminal(options_of$(key)) for key in rules}
     for_all = [
-        (text, len(fullParses(parser(prods["S"]), text)[0]), sum(ways(text, rules, line) for line in rules["S"]))
+        (
+            text,
+            len(fullParses(parser(prods["S"]), text)[0]),
+            sum(ways(text, rules, line) for line in rules["S"]),
+        )
         for n in range(6) for text in map("".join, itertools.product("abc", repeat=n))
     ]
-    assert [(text, found) for text, found, _ in for_all] == [(text, every) for text, _, every in for_all]
+    assert [(text, found) for text, found, _ in for_all] == [
+        (text, every) for text, _, every in for_all
+    ]
     assert any(every > 1 for _, _, every in for_all)
 
 
@@ -274,7 +314,9 @@ rows = [
 def tokens_of(holey) = [part.__fmap__(token) for part in holey]
 
 
-mixfix = mixfixExpression([[(tokens_of(x), assoc) for x, assoc in row] for row in rows], namedToken("x"), App)
+mixfix = mixfixExpression(
+    [[(tokens_of(x), assoc) for x, assoc in row] for row in rows], namedToken("x"), App
+)
 
 
 @pytest.mark.parametrize(
@@ -307,5 +349,7 @@ def test_mixfix(text, expected):
 )
 def test_holes_in_a_row(assoc, text, expected):
     plus = [Just(token("+")), nothing, nothing]
-    grammar = mixfixExpressionSeparate([[(plus, assoc, (_, xs) => Add(*xs))]], satisfy((!=)$("+")))
+    grammar = mixfixExpressionSeparate(
+        [[(plus, assoc, (_, xs) => Add(*xs))]], satisfy((!=)$("+"))
+    )
     assert fullParses(parser(grammar), text.split())[0] == expected

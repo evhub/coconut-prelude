@@ -3,7 +3,14 @@
 import typing as T
 
 from prelude.Network.HTTP.Types.Header import _header_name
-from prelude.Network.Wai import Middleware, Request, Response, ifRequest, mapResponseHeaders, modifyResponse
+from prelude.Network.Wai import (
+    Middleware,
+    Request,
+    Response,
+    ifRequest,
+    mapResponseHeaders,
+    modifyResponse,
+)
 
 
 def stripHeaders(names: T.Any$[]) -> Response -> Response =

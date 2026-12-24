@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x916e4f80
+# __coconut_hash__ = 0x963d2e06
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Text/HTML/TagSoup/Options.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -144,41 +144,45 @@ class ParseOptions(_coconut.typing.NamedTuple("ParseOptions", [("optTagPosition"
 def _entity_attrib(lookup: _coconut.typing.Callable[[str], Maybe[str]], name: str, ended: bool) -> (_coconut.typing.Tuple[str, _coconut.typing.Sequence[Tag[str]]]):  #29 (line in Coconut source)
     whole = name + (";" if ended else "")  #30 (line in Coconut source)
     found = lookup(whole)  #31 (line in Coconut source)
-    return (found.x, []) if (isinstance)(found, Just) else ("&" + whole, [TagWarning("Unknown entity: " + name),])  #32 (line in Coconut source)
+    return (  #32 (line in Coconut source)
+        (found.x, [])  #33 (line in Coconut source)
+        if (isinstance)(found, Just)  #34 (line in Coconut source)
+        else ("&" + whole, [TagWarning("Unknown entity: " + name),]))  #35 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entity_attrib)  #29 (line in Coconut source)
 
 
-def _entity_data(lookup: _coconut.typing.Callable[[str], Maybe[str]], name: str, ended: bool) -> _coconut.typing.Sequence[Tag[str]]:  #35 (line in Coconut source)
-    text, warnings = _entity_attrib(lookup, name, ended)  #36 (line in Coconut source)
-    return [TagText(text), *warnings]  #37 (line in Coconut source)
+def _entity_data(lookup: _coconut.typing.Callable[[str], Maybe[str]], name: str, ended: bool) -> _coconut.typing.Sequence[Tag[str]]:  #39 (line in Coconut source)
+    text, warnings = _entity_attrib(lookup, name, ended)  #40 (line in Coconut source)
+    return [TagText(text), *warnings]  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entity_data)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entity_data)  #39 (line in Coconut source)
 
 
-def parseOptionsEntities(lookup: _coconut.typing.Callable[[str], Maybe[str]]) -> ParseOptions:  #40 (line in Coconut source)
+def parseOptionsEntities(lookup: _coconut.typing.Callable[[str], Maybe[str]]) -> ParseOptions:  #44 (line in Coconut source)
     """
     parseOptionsEntities :: StringLike str => (str -> Maybe str) -> ParseOptions str
     -- entities stand for what a function says, given their names with the ; if there is one
-    """  #44 (line in Coconut source)
-    return ParseOptions(optEntityData=_coconut_partial(_entity_data, lookup), optEntityAttrib=_coconut_partial(_entity_attrib, lookup))  #45 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return ParseOptions(  #49 (line in Coconut source)
+        optEntityData=_coconut_partial(_entity_data, lookup), optEntityAttrib=_coconut_partial(_entity_attrib, lookup))  #50 (line in Coconut source)
 
 
 #: parseOptions :: StringLike str => ParseOptions str
 #: -- the entities of HTML
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseOptionsEntities)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseOptionsEntities)  #44 (line in Coconut source)
 
 
-parseOptions = ParseOptions()  #50 (line in Coconut source)
+parseOptions = ParseOptions()  #56 (line in Coconut source)
 
 #: parseOptionsFast :: StringLike str => ParseOptions str
-parseOptionsFast = ParseOptions(optTagTextMerge=False)  #53 (line in Coconut source)
+parseOptionsFast = ParseOptions(optTagTextMerge=False)  #59 (line in Coconut source)
 
 
-__all__ = [  #56 (line in Coconut source)
-    "ParseOptions",  #57 (line in Coconut source)
-    "parseOptionsEntities",  #58 (line in Coconut source)
-    "parseOptions",  #59 (line in Coconut source)
-    "parseOptionsFast"]  #60 (line in Coconut source)
+__all__ = [  #62 (line in Coconut source)
+    "ParseOptions",  #63 (line in Coconut source)
+    "parseOptionsEntities",  #64 (line in Coconut source)
+    "parseOptions",  #65 (line in Coconut source)
+    "parseOptionsFast"]  #66 (line in Coconut source)

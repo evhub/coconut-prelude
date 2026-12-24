@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7c9ded84
+# __coconut_hash__ = 0x53497b93
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Matrix/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -147,333 +147,337 @@ def fromVector(r: int, c: int, xs: _coconut.typing.Sequence[float]) -> Matrix:  
     fromVector :: Int -> Int -> Vector Double -> Matrix
     -- how many rows and columns there are, and all of it, row by row
     """  #28 (line in Coconut source)
-    if r * c == len(xs):  #29 (line in Coconut source)
-        return Matrix(r, c, tuple((float(x) for x in xs)))  #29 (line in Coconut source)
-    return _coconut_tail_call_of(error)("fromVector: input size mismatch")  #29 (line in Coconut source)
+    if r * c == len(xs):  #31 (line in Coconut source)
+        return Matrix(r, c, tuple((float(x) for x in xs)))  #30 (line in Coconut source)
+    return _coconut_tail_call_of(error)("fromVector: input size mismatch")  #32 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromVector)  #24 (line in Coconut source)
 
 
-fromList = fromVector  #32 (line in Coconut source)
+fromList = fromVector  #36 (line in Coconut source)
 
 
-@_coconut_tco  #35 (line in Coconut source)
-def fromRows(xss: _coconut.typing.Sequence[_coconut.typing.Sequence[float]]) -> Matrix:  #35 (line in Coconut source)
+@_coconut_tco  #39 (line in Coconut source)
+def fromRows(xss: _coconut.typing.Sequence[_coconut.typing.Sequence[float]]) -> Matrix:  #39 (line in Coconut source)
     """
     fromRows :: [Vector] -> Matrix
-    """  #38 (line in Coconut source)
-    if not xss:  #39 (line in Coconut source)
-        return _coconut_tail_call_of(error)("fromRows: empty list of rows!")  #40 (line in Coconut source)
-    elif any((len(xs) != len(xss[0]) for xs in xss)):  #41 (line in Coconut source)
-        return _coconut_tail_call_of(error)("fromRows: row sizes do not match")  #42 (line in Coconut source)
-    elif not xss[0]:  #43 (line in Coconut source)
-        return _coconut_tail_call_of(error)("fromRows: zero columns in matrix")  #44 (line in Coconut source)
-    return _coconut_tail_call_of(fromVector)(len(xss), len(xss[0]), (list)((flatten)(xss)))  #45 (line in Coconut source)
+    """  #42 (line in Coconut source)
+    if not xss:  #43 (line in Coconut source)
+        return _coconut_tail_call_of(error)("fromRows: empty list of rows!")  #44 (line in Coconut source)
+    elif any((len(xs) != len(xss[0]) for xs in xss)):  #45 (line in Coconut source)
+        return _coconut_tail_call_of(error)("fromRows: row sizes do not match")  #46 (line in Coconut source)
+    elif not xss[0]:  #47 (line in Coconut source)
+        return _coconut_tail_call_of(error)("fromRows: zero columns in matrix")  #48 (line in Coconut source)
+    return _coconut_tail_call_of(fromVector)(len(xss), len(xss[0]), (list)((flatten)(xss)))  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRows)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRows)  #39 (line in Coconut source)
 
 
-fromRowLists = fromRows  #48 (line in Coconut source)
+fromRowLists = fromRows  #52 (line in Coconut source)
 
 
-@_coconut_tco  #51 (line in Coconut source)
-def fromColumns(xss: _coconut.typing.Sequence[_coconut.typing.Sequence[float]]) -> Matrix:  #51 (line in Coconut source)
+@_coconut_tco  #55 (line in Coconut source)
+def fromColumns(xss: _coconut.typing.Sequence[_coconut.typing.Sequence[float]]) -> Matrix:  #55 (line in Coconut source)
     """
     fromColumns :: [Vector] -> Matrix
-    """  #54 (line in Coconut source)
-    return _coconut_tail_call_of(transpose)(fromRows(xss))  #55 (line in Coconut source)
+    """  #58 (line in Coconut source)
+    return _coconut_tail_call_of(transpose)(fromRows(xss))  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromColumns)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromColumns)  #55 (line in Coconut source)
 
 
-def toVector(m: Matrix) -> _Vector[float]:  #58 (line in Coconut source)
+def toVector(m: Matrix) -> _Vector[float]:  #62 (line in Coconut source)
     """
     toVector :: Matrix -> Vector Double
-    """  #61 (line in Coconut source)
-    return m.vector  #62 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return m.vector  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toVector)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toVector)  #62 (line in Coconut source)
 
 
-def toList(m: Matrix) -> T.List[float]:  #65 (line in Coconut source)
+def toList(m: Matrix) -> T.List[float]:  #69 (line in Coconut source)
     """
     toList :: Matrix -> [Double]
-    """  #68 (line in Coconut source)
-    return list(m.vector)  #69 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return list(m.vector)  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #69 (line in Coconut source)
 
 
-def toRows(m: Matrix) -> T.List[_Vector[float]]:  #72 (line in Coconut source)
+def toRows(m: Matrix) -> T.List[_Vector[float]]:  #76 (line in Coconut source)
     """
     toRows :: Matrix -> [Vector]
-    """  #75 (line in Coconut source)
-    return [row(m, i) for i in range(m.rows)]  #76 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return [row(m, i) for i in range(m.rows)]  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toRows)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toRows)  #76 (line in Coconut source)
 
 
-def toRowLists(m: Matrix) -> T.List[T.List[float]]:  #79 (line in Coconut source)
+def toRowLists(m: Matrix) -> T.List[T.List[float]]:  #83 (line in Coconut source)
     """
     toRowLists :: Matrix -> [[Double]]
-    """  #82 (line in Coconut source)
-    return [list(r) for r in toRows(m)]  #83 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return [list(r) for r in toRows(m)]  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toRowLists)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toRowLists)  #83 (line in Coconut source)
 
 
-def toColumns(m: Matrix) -> T.List[_Vector[float]]:  #86 (line in Coconut source)
+def toColumns(m: Matrix) -> T.List[_Vector[float]]:  #90 (line in Coconut source)
     """
     toColumns :: Matrix -> [Vector]
-    """  #89 (line in Coconut source)
-    return [column(m, j) for j in range(m.cols)]  #90 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return [column(m, j) for j in range(m.cols)]  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toColumns)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toColumns)  #90 (line in Coconut source)
 
 
-def generate(r: int, c: int, func: _coconut.typing.Callable[[int, int], float]) -> Matrix:  #93 (line in Coconut source)
+def generate(r: int, c: int, func: _coconut.typing.Callable[[int, int], float]) -> Matrix:  #97 (line in Coconut source)
     """
     generate :: Int -> Int -> (Int -> Int -> Double) -> Matrix
-    """  #96 (line in Coconut source)
-    return Matrix(r, c, tuple((func(i, j) for i, j in cartesian_product(range(r), range(c)))))  #97 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return Matrix(r, c, tuple((func(i, j) for i, j in cartesian_product(range(r), range(c)))))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(generate)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(generate)  #97 (line in Coconut source)
 
 
-@_coconut_tco  #100 (line in Coconut source)
-def generateSym(n: int, func: _coconut.typing.Callable[[int, int], float]) -> Matrix:  #100 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def generateSym(n: int, func: _coconut.typing.Callable[[int, int], float]) -> Matrix:  #104 (line in Coconut source)
     """
     generateSym :: Int -> (Int -> Int -> Double) -> Matrix
     -- a symmetric one, calling func only for j >= i
-    """  #104 (line in Coconut source)
-    _coconut_where_half_0 = [[func(i, j) for j in range(i, n)] for i in range(n)]  #106 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    _coconut_where_half_0 = [[func(i, j) for j in range(i, n)] for i in range(n)]  #110 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(generate)(n, n, lambda i, j: _coconut_where_half_0[min(i, j)][abs(i - j)])  #105 (line in Coconut source)
+    return _coconut_tail_call_of(generate)(n, n, lambda i, j: _coconut_where_half_0[min(i, j)][abs(i - j)])  #109 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(generateSym)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(generateSym)  #104 (line in Coconut source)
 
 
-@_coconut_tco  #109 (line in Coconut source)
-def ident(n: int) -> Matrix:  #109 (line in Coconut source)
+@_coconut_tco  #113 (line in Coconut source)
+def ident(n: int) -> Matrix:  #113 (line in Coconut source)
     """
     ident :: Int -> Matrix
-    """  #112 (line in Coconut source)
-    return _coconut_tail_call_of(diag)((1.0,) * n)  #113 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    return _coconut_tail_call_of(diag)((1.0,) * n)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ident)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ident)  #113 (line in Coconut source)
 
 
-@_coconut_tco  #116 (line in Coconut source)
-def diag(xs: _coconut.typing.Sequence[float]) -> Matrix:  #116 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def diag(xs: _coconut.typing.Sequence[float]) -> Matrix:  #120 (line in Coconut source)
     """
     diag :: Vector -> Matrix
-    """  #119 (line in Coconut source)
-    return _coconut_tail_call_of(generate)(len(xs), len(xs), lambda i, j: xs[i] if i == j else 0.0)  #120 (line in Coconut source)
+    """  #123 (line in Coconut source)
+    return _coconut_tail_call_of(generate)(len(xs), len(xs), lambda i, j: xs[i] if i == j else 0.0)  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(diag)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(diag)  #120 (line in Coconut source)
 
 
-def dimension(m: Matrix) -> (_coconut.typing.Tuple[int, int]):  #123 (line in Coconut source)
+def dimension(m: Matrix) -> (_coconut.typing.Tuple[int, int]):  #127 (line in Coconut source)
     """
     dimension :: Matrix -> (Int, Int)
-    """  #126 (line in Coconut source)
-    return (m.rows, m.cols)  #127 (line in Coconut source)
+    """  #130 (line in Coconut source)
+    return (m.rows, m.cols)  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dimension)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dimension)  #127 (line in Coconut source)
 
 
-@_coconut_tco  #130 (line in Coconut source)
-def center(m: Matrix) -> float:  #130 (line in Coconut source)
+@_coconut_tco  #134 (line in Coconut source)
+def center(m: Matrix) -> float:  #134 (line in Coconut source)
     """
     center :: Matrix -> Double
     -- the element in the middle
-    """  #134 (line in Coconut source)
-    return _coconut_tail_call_of(unsafeIndex)(m, m.rows // 2, m.cols // 2)  #135 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return _coconut_tail_call_of(unsafeIndex)(m, m.rows // 2, m.cols // 2)  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(center)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(center)  #134 (line in Coconut source)
 
 
-@_coconut_tco  #138 (line in Coconut source)
-def _dot(xs: _coconut.typing.Sequence[float], ys: _coconut.typing.Sequence[float]) -> float:  #138 (line in Coconut source)
-    return _coconut_tail_call_of(_total)([x * y for x, y in zip(xs, ys)])  #138 (line in Coconut source)
+@_coconut_tco  #142 (line in Coconut source)
+def _dot(xs: _coconut.typing.Sequence[float], ys: _coconut.typing.Sequence[float]) -> float:  #142 (line in Coconut source)
+    return _coconut_tail_call_of(_total)([x * y for x, y in zip(xs, ys)])  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dot)  #138 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dot)  #142 (line in Coconut source)
 
 
-@_coconut_tco  #141 (line in Coconut source)
-def multiply(m1: Matrix, m2: Matrix) -> Matrix:  #141 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
+def multiply(m1: Matrix, m2: Matrix) -> Matrix:  #145 (line in Coconut source)
     """
     multiply :: Matrix -> Matrix -> Matrix
-    """  #144 (line in Coconut source)
-    if m1.cols == m2.rows:  #147 (line in Coconut source)
-        return Matrix(m1.rows, m2.cols, tuple((_dot(xs, ys) for xs, ys in cartesian_product(toRows(m1), toColumns(m2)))))  #146 (line in Coconut source)
-    return _coconut_tail_call_of(error)(f"multiply: matrices unconformable {(m1.cols, m2.rows)}")  #148 (line in Coconut source)
+    """  #148 (line in Coconut source)
+    if m1.cols == m2.rows:  #157 (line in Coconut source)
+        return Matrix(  #150 (line in Coconut source)
+                m1.rows,  #151 (line in Coconut source)
+                m2.cols,  #152 (line in Coconut source)
+                tuple(  #153 (line in Coconut source)
+                    (_dot(xs, ys) for xs, ys in cartesian_product(toRows(m1), toColumns(m2)))))  #154 (line in Coconut source)
+    return _coconut_tail_call_of(error)(f"multiply: matrices unconformable {(m1.cols, m2.rows)}")  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(multiply)  #141 (line in Coconut source)
-
-
-@_coconut_tco  #152 (line in Coconut source)
-def multiplyV(m: Matrix, xs: _coconut.typing.Sequence[float]) -> _Vector[float]:  #152 (line in Coconut source)
-    """
-    multiplyV :: Matrix -> Vector -> Vector
-    """  #155 (line in Coconut source)
-    if m.cols == len(xs):  #157 (line in Coconut source)
-        return tuple((_dot(xs, ys) for ys in toRows(m)))  #157 (line in Coconut source)
-    return _coconut_tail_call_of(error)(f"multiplyV: matrix/vector unconformable {(m.cols, len(xs))}")  #158 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(multiplyV)  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(multiply)  #145 (line in Coconut source)
 
 
 @_coconut_tco  #162 (line in Coconut source)
-def transpose(m: Matrix) -> Matrix:  #162 (line in Coconut source)
+def multiplyV(m: Matrix, xs: _coconut.typing.Sequence[float]) -> _Vector[float]:  #162 (line in Coconut source)
+    """
+    multiplyV :: Matrix -> Vector -> Vector
+    """  #165 (line in Coconut source)
+    if m.cols == len(xs):  #167 (line in Coconut source)
+        return tuple((_dot(xs, ys) for ys in toRows(m)))  #167 (line in Coconut source)
+    return _coconut_tail_call_of(error)(f"multiplyV: matrix/vector unconformable {(m.cols, len(xs))}")  #168 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(multiplyV)  #162 (line in Coconut source)
+
+
+@_coconut_tco  #172 (line in Coconut source)
+def transpose(m: Matrix) -> Matrix:  #172 (line in Coconut source)
     """
     transpose :: Matrix -> Matrix
-    """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(generate)(m.cols, m.rows, lambda i, j: unsafeIndex(m, j, i))  #166 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    return _coconut_tail_call_of(generate)(m.cols, m.rows, lambda i, j: unsafeIndex(m, j, i))  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transpose)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transpose)  #172 (line in Coconut source)
 
 
-def power(m: Matrix, n: int) -> Matrix:  #169 (line in Coconut source)
+def power(m: Matrix, n: int) -> Matrix:  #179 (line in Coconut source)
     """
     power :: Matrix -> Int -> Matrix
     -- for a positive n
-    """  #173 (line in Coconut source)
-    if n == 1:  #174 (line in Coconut source)
-        return m  #175 (line in Coconut source)
-    half = power(m, n // 2)  #176 (line in Coconut source)
-    return half @ half @ m if n % 2 else half @ half  #177 (line in Coconut source)
+    """  #183 (line in Coconut source)
+    if n == 1:  #184 (line in Coconut source)
+        return m  #185 (line in Coconut source)
+    half = power(m, n // 2)  #186 (line in Coconut source)
+    return half @ half @ m if n % 2 else half @ half  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(power)  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(power)  #179 (line in Coconut source)
 
 
-@_coconut_tco  #180 (line in Coconut source)
-def norm(xs: _coconut.typing.Sequence[float]) -> float:  #180 (line in Coconut source)
+@_coconut_tco  #190 (line in Coconut source)
+def norm(xs: _coconut.typing.Sequence[float]) -> float:  #190 (line in Coconut source)
     """
     norm :: Vector -> Double
     -- the length of a vector
-    """  #184 (line in Coconut source)
-    return _coconut_tail_call_of((_math.sqrt))(_dot(xs, xs))  #185 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of((_math.sqrt))(_dot(xs, xs))  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(norm)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(norm)  #190 (line in Coconut source)
 
 
-def column(m: Matrix, j: int) -> _Vector[float]:  #188 (line in Coconut source)
+def column(m: Matrix, j: int) -> _Vector[float]:  #198 (line in Coconut source)
     """
     column :: Matrix -> Int -> Vector
-    """  #191 (line in Coconut source)
-    return m.vector[j::m.cols]  #192 (line in Coconut source)
+    """  #201 (line in Coconut source)
+    return m.vector[j::m.cols]  #202 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(column)  #188 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(column)  #198 (line in Coconut source)
 
 
-def row(m: Matrix, i: int) -> _Vector[float]:  #195 (line in Coconut source)
+def row(m: Matrix, i: int) -> _Vector[float]:  #205 (line in Coconut source)
     """
     row :: Matrix -> Int -> Vector
-    """  #198 (line in Coconut source)
-    return m.vector[i * m.cols:(i + 1) * m.cols]  #199 (line in Coconut source)
+    """  #208 (line in Coconut source)
+    return m.vector[i * m.cols:(i + 1) * m.cols]  #209 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(row)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(row)  #205 (line in Coconut source)
 
 
-def unsafeIndex(m: Matrix, i: int, j: int) -> float:  #202 (line in Coconut source)
+def unsafeIndex(m: Matrix, i: int, j: int) -> float:  #212 (line in Coconut source)
     """
     unsafeIndex :: Matrix -> Int -> Int -> Double
     -- the element in a row and a column
-    """  #206 (line in Coconut source)
-    return m.vector[i * m.cols + j]  #207 (line in Coconut source)
+    """  #216 (line in Coconut source)
+    return m.vector[i * m.cols + j]  #217 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeIndex)  #202 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeIndex)  #212 (line in Coconut source)
 
 
-def map(func: _coconut.typing.Callable[[float], float], m: Matrix) -> Matrix:  #210 (line in Coconut source)
+def map(func: _coconut.typing.Callable[[float], float], m: Matrix) -> Matrix:  #220 (line in Coconut source)
     """
     map :: (Double -> Double) -> Matrix -> Matrix
-    """  #213 (line in Coconut source)
-    return Matrix(m.rows, m.cols, tuple((func(x) for x in m.vector)))  #214 (line in Coconut source)
+    """  #223 (line in Coconut source)
+    return Matrix(m.rows, m.cols, tuple((func(x) for x in m.vector)))  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #210 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #220 (line in Coconut source)
 
 
-def hasNaN(m: Matrix) -> bool:  #217 (line in Coconut source)
+def hasNaN(m: Matrix) -> bool:  #227 (line in Coconut source)
     """
     hasNaN :: Matrix -> Bool
-    """  #220 (line in Coconut source)
-    return any((_math.isnan(x) for x in m.vector))  #221 (line in Coconut source)
+    """  #230 (line in Coconut source)
+    return any((_math.isnan(x) for x in m.vector))  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasNaN)  #217 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasNaN)  #227 (line in Coconut source)
 
 
-_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #224 (line in Coconut source)
+_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #234 (line in Coconut source)
 
-@_coconut_tco  #224 (line in Coconut source)
-def bounds(func: _coconut.typing.Callable[[_Vector[float], int], _coconut_typevar_R_0], m: Matrix, i: int, j: int) -> _coconut_typevar_R_0:  #224 (line in Coconut source)
+@_coconut_tco  #234 (line in Coconut source)
+def bounds(func: _coconut.typing.Callable[[_Vector[float], int], _coconut_typevar_R_0], m: Matrix, i: int, j: int) -> _coconut_typevar_R_0:  #234 (line in Coconut source)
     """
     bounds :: (Vector -> Int -> r) -> Matrix -> Int -> Int -> r
     -- func with the vector and where the element of a row and a column is in it
-    """  #228 (line in Coconut source)
-    if not 0 <= i < m.rows:  #230 (line in Coconut source)
-        return _coconut_tail_call_of(error)("bounds: row out of bounds")  #230 (line in Coconut source)
-    if not 0 <= j < m.cols:  #231 (line in Coconut source)
-        return _coconut_tail_call_of(error)("bounds: column out of bounds")  #231 (line in Coconut source)
-    return _coconut_tail_call_of(func)(m.vector, i * m.cols + j)  #232 (line in Coconut source)
+    """  #238 (line in Coconut source)
+    if not 0 <= i < m.rows:  #240 (line in Coconut source)
+        return _coconut_tail_call_of(error)("bounds: row out of bounds")  #240 (line in Coconut source)
+    if not 0 <= j < m.cols:  #241 (line in Coconut source)
+        return _coconut_tail_call_of(error)("bounds: column out of bounds")  #241 (line in Coconut source)
+    return _coconut_tail_call_of(func)(m.vector, i * m.cols + j)  #242 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bounds)  #224 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bounds)  #234 (line in Coconut source)
 
 
-__all__ = [  #236 (line in Coconut source)
-    "Matrix",  #237 (line in Coconut source)
-    "fromVector",  #238 (line in Coconut source)
-    "fromList",  #239 (line in Coconut source)
-    "fromRows",  #240 (line in Coconut source)
-    "fromRowLists",  #241 (line in Coconut source)
-    "fromColumns",  #242 (line in Coconut source)
-    "toVector",  #243 (line in Coconut source)
-    "toList",  #244 (line in Coconut source)
-    "toRows",  #245 (line in Coconut source)
-    "toRowLists",  #246 (line in Coconut source)
-    "toColumns",  #247 (line in Coconut source)
-    "generate",  #248 (line in Coconut source)
-    "generateSym",  #249 (line in Coconut source)
-    "ident",  #250 (line in Coconut source)
-    "diag",  #251 (line in Coconut source)
-    "dimension",  #252 (line in Coconut source)
-    "center",  #253 (line in Coconut source)
-    "multiply",  #254 (line in Coconut source)
-    "multiplyV",  #255 (line in Coconut source)
-    "transpose",  #256 (line in Coconut source)
-    "power",  #257 (line in Coconut source)
-    "norm",  #258 (line in Coconut source)
-    "column",  #259 (line in Coconut source)
-    "row",  #260 (line in Coconut source)
-    "unsafeIndex",  #261 (line in Coconut source)
-    "map",  #262 (line in Coconut source)
-    "hasNaN",  #263 (line in Coconut source)
-    "bounds",  #264 (line in Coconut source)
-    "Vector"]  #265 (line in Coconut source)
+__all__ = [  #246 (line in Coconut source)
+    "Matrix",  #247 (line in Coconut source)
+    "fromVector",  #248 (line in Coconut source)
+    "fromList",  #249 (line in Coconut source)
+    "fromRows",  #250 (line in Coconut source)
+    "fromRowLists",  #251 (line in Coconut source)
+    "fromColumns",  #252 (line in Coconut source)
+    "toVector",  #253 (line in Coconut source)
+    "toList",  #254 (line in Coconut source)
+    "toRows",  #255 (line in Coconut source)
+    "toRowLists",  #256 (line in Coconut source)
+    "toColumns",  #257 (line in Coconut source)
+    "generate",  #258 (line in Coconut source)
+    "generateSym",  #259 (line in Coconut source)
+    "ident",  #260 (line in Coconut source)
+    "diag",  #261 (line in Coconut source)
+    "dimension",  #262 (line in Coconut source)
+    "center",  #263 (line in Coconut source)
+    "multiply",  #264 (line in Coconut source)
+    "multiplyV",  #265 (line in Coconut source)
+    "transpose",  #266 (line in Coconut source)
+    "power",  #267 (line in Coconut source)
+    "norm",  #268 (line in Coconut source)
+    "column",  #269 (line in Coconut source)
+    "row",  #270 (line in Coconut source)
+    "unsafeIndex",  #271 (line in Coconut source)
+    "map",  #272 (line in Coconut source)
+    "hasNaN",  #273 (line in Coconut source)
+    "bounds",  #274 (line in Coconut source)
+    "Vector"]  #275 (line in Coconut source)

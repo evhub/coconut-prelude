@@ -12,8 +12,25 @@ from prelude.base.types import Just, Left, Maybe, Nothing, Right, nothing
 from prelude.Control.Monad.Logic import ifte, lnot, msplit, observeManyT, once
 from prelude.Data.Maybe import listToMaybe
 from prelude.Test.QuickCheck import _param_types
-from prelude.Test.SmallCheck.Series import Depth, Series, asSeries, localDepth, pure_, runSeries, series
-from prelude.Text.PrettyPrint import Doc, hsep, nest, render, text, operator $+$, operator <+>, empty as _blank
+from prelude.Test.SmallCheck.Series import (
+    Depth,
+    Series,
+    asSeries,
+    localDepth,
+    pure_,
+    runSeries,
+    series,
+)
+from prelude.Text.PrettyPrint import (
+    Doc,
+    hsep,
+    nest,
+    render,
+    text,
+    operator $+$,
+    operator <+>,
+    empty as _blank,
+)
 
 
 #: type Argument = String
@@ -55,7 +72,10 @@ union PropertyFailure:
     """
     data NotExist()
     data AtLeastTwo(
-        first: T.List[Argument], because1: PropertySuccess, second: T.List[Argument], because2: PropertySuccess
+        first: T.List[Argument],
+        because1: PropertySuccess,
+        second: T.List[Argument],
+        because2: PropertySuccess,
     )
     data CounterExample(arguments: T.List[Argument], because: PropertyFailure)
     data PropertyFalse(reason: Maybe[Reason])
@@ -94,9 +114,13 @@ case def _pretty:
     case(PropertyTrue(Just(reason)) or PropertyFalse(Just(reason))) = text(reason)
     case(PropertyTrue(_)) = text("condition is true")
     case(PropertyFalse(_)) = text("condition is false")
-    case(Exist(args, because) or CounterExample(args, because)) = _exists(args, "", because)
+    case(
+        Exist(args, because) or CounterExample(args, because),
+    ) = _exists(args, "", because)
     case(ExistUnique(args, because)) = _exists(args, "unique", because)
-    case(Vacuously(failure)) = text("property is vacuously true because") </> _pretty(failure)
+    case(Vacuously(failure)) = text("property is vacuously true because") </> _pretty(
+        failure
+    )
     case(NotExist()) = text("argument does not exist")
     case(AtLeastTwo(args1, because1, args2, because2)) = (
         text("there are at least two")
@@ -154,7 +178,9 @@ data Property(run: _Env -> _PropertySeries):
 def _atomic(examples: Series, counter_examples: Series) -> _PropertySeries =
     prop where:
         prop = _PropertySeries(
-            examples, counter_examples, pure_((Property(_ => _atomic(examples, counter_examples)), []))
+            examples,
+            counter_examples,
+            pure_((Property(_ => _atomic(examples, counter_examples)), [])),
         )
 
 
@@ -165,8 +191,12 @@ def _always(examples: _Env -> Series, counter_examples: _Env -> Series) -> Prope
 def _decided(ok: bool, reason: Maybe[Reason] = nothing) -> Property =
     """A property that's just true or false, perhaps with a reason."""
     _always(
-        env => env.tested(GoodTest()) `bind` (_ => pure_(PropertyTrue(reason)) if ok else _nothing_found),
-        env => env.tested(GoodTest()) `bind` (_ => _nothing_found if ok else pure_(PropertyFalse(reason))),
+        env => env.tested(GoodTest()) `bind` (
+            _ => pure_(PropertyTrue(reason)) if ok else _nothing_found
+        ),
+        env => env.tested(GoodTest()) `bind` (
+            _ => _nothing_found if ok else pure_(PropertyFalse(reason))
+        ),
     )
 
 
@@ -178,7 +208,10 @@ def _called(func: (...) -> T.Any, *args: T.Any) -> Property:
     try:
         result = func(*args)
     except Exception as err:
-        return _decided(False, Just(": ".join(part for part in (type(err).__name__, str(err)) if part)))
+        return _decided(
+            False,
+            Just(": ".join(part for part in (type(err).__name__, str(err)) if part)),
+        )
     return test(result)
 
 
@@ -212,9 +245,15 @@ case def test:
 
 case def _of_function:
     """A function as a property, given the types of its parameters after args."""
-    type(func: (...) -> T.Any, types: T.List[T.Any], args: T.Tuple[T.Any, ...]) -> Property
+    type(
+        func: (...) -> T.Any,
+        types: T.List[T.Any],
+        args: T.Tuple[T.Any, ...],
+    ) -> Property
     case(func, [], args) = _later(() => _called(func, *args))
-    case(func, [tp] + rest, args) = over(series(tp), x => _of_function(func, rest, (*args, x)))
+    case(func, [tp] + rest, args) = over(
+        series(tp), x => _of_function(func, rest, (*args, x))
+    )
 
 
 def over[A](s: Series[A], func: A -> T.Any) -> Property =
@@ -223,7 +262,11 @@ def over[A](s: Series[A], func: A -> T.Any) -> Property =
     -- a property of the values of a series, instead of those of the
     --  parameter's type
     """
-    Property(env => _quantified(env.quantifier, env, asSeries(s), x => _called(func, x).run(env)))
+    Property(
+        env => _quantified(
+            env.quantifier, env, asSeries(s), x => _called(func, x).run(env)
+        )
+    )
 
 
 type _Tested = T.Any -> _PropertySeries
@@ -234,11 +277,18 @@ def _closest(s: Series, tested: _Tested) -> Series =
 
 
 case def _quantified:
-    type(quantifier: _Quantifier, env: _Env, s: Series, tested: _Tested) -> _PropertySeries
+    type(
+        quantifier: _Quantifier,
+        env: _Env,
+        s: Series,
+        tested: _Tested,
+    ) -> _PropertySeries
     case(_ForAll(), _, s, tested) = _PropertySeries(
         lnot(failure) |> fmap$(_ => PropertyTrue(nothing)), failure, _closest(s, tested)
     ) where:
-        failure = s `bind` (x => tested(x).counterExamples |> fmap$(_with_counterexample$(show(x))))
+        failure = s `bind` (
+            x => tested(x).counterExamples |> fmap$(_with_counterexample$(show(x)))
+        )
     case(_Exists(), _, s, tested) = _PropertySeries(
         success, lnot(success) |> fmap$(_ => NotExist()), _closest(s, tested)
     ) where:
@@ -276,7 +326,9 @@ case def _only_one:
 case def _not_one:
     type(found: T.List[_Example]) -> Series[PropertyFailure]
     case([]) = pure_(NotExist())
-    case([(args1, because1), (args2, because2)]) = pure_(AtLeastTwo(args1, because1, args2, because2))
+    case([(args1, because1), (args2, because2)]) = pure_(
+        AtLeastTwo(args1, because1, args2, because2)
+    )
     case(_) = _nothing_found
 
 
@@ -287,7 +339,9 @@ def _at_most(n: int, s: Series) -> Series[T.List[T.Any]] =
 
 case def _at_most_split:
     type(n: int, split: T.Any) -> Series[T.List[T.Any]]
-    case(n, split if split) = _at_most(n - 1, split.x[1]) |> fmap$(xs => [split.x[0], *xs])
+    case(n, split if split) = _at_most(n - 1, split.x[1]) |> fmap$(
+        xs => [split.x[0], *xs]
+    )
     case(_, _) = pure_([])
 
 
@@ -341,7 +395,9 @@ def implies(cond: T.Any, prop: T.Any) -> Property =
         env => ifte(against(env), _ => env.tested(BadTest()) `bind` (_ => _nothing_found), then.run(env).counterExamples),
     ) where:
         then = forAll(prop)
-        against = def (env: _Env) => once(forAll(cond).run(env._replace(hook=None)).counterExamples)
+        against = def (env: _Env) => once(
+            forAll(cond).run(env._replace(hook=None)).counterExamples
+        )
 
 
 operator ==>
@@ -387,7 +443,12 @@ def runProperty(depth: Depth, hook: (TestQuality -> T.Any)?, prop: Property) -> 
     """
     runProperty :: Monad m => Depth -> (TestQuality -> m ()) -> Property m -> m (Maybe PropertyFailure)
     """
-    observeManyT(1, runSeries(depth, prop.run(_Env(_ForAll(), hook)).counterExamples)) |> fmap$(listToMaybe)
+    (
+        observeManyT(
+            1, runSeries(depth, prop.run(_Env(_ForAll(), hook)).counterExamples)
+        )
+        |> fmap$(listToMaybe)
+    )
 
 
 def assertProperty(depth: Depth, prop: T.Any) -> None:

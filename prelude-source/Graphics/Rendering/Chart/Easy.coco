@@ -722,7 +722,11 @@ async def points(title: str, values: (T.Any; T.Any)[]) -> EC[T.Any, PlotPoints[T
     color = await takeColor
     shape = await takeShape
     filled = shape `isinstance` (PointShapeCircle, PointShapePolygon)
-    return pure(PlotPoints(title, values, PointStyle(color, color, 0 if filled else 1.5, 3, shape)))
+    return pure(
+        PlotPoints(
+            title, values, PointStyle(color, color, 0 if filled else 1.5, 3, shape)
+        )
+    )
 
 
 @do

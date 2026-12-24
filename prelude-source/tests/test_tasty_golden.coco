@@ -22,7 +22,9 @@ def run(capsys: T.Any, tree: Tree, *args: str) -> (int; str):
     return (T.cast(T.Any, exited).code or 0, out)
 
 
-def writing(path: T.Any, text: str) -> IO[T.Any] = IO(() => path.write_bytes(text.encode()))
+def writing(path: T.Any, text: str) -> IO[T.Any] = IO(
+    () => path.write_bytes(text.encode())
+)
 
 
 diff = (ref, new) => ["diff", "-u", "--label", "golden", "--label", "new", ref, new]
@@ -36,14 +38,28 @@ def check(capsys: T.Any, tree: Tree, args: str[], code: int, *words: str) -> Non
 
 def test_file(capsys: T.Any, tmp_path: T.Any) -> None:
     golden, actual = tmp_path / "inside" / "x.golden", tmp_path / "x.actual"
-    test = text => G.goldenVsFile("file", str(golden), str(actual), writing(actual, text))
-    check(capsys, test("a\r\n"), ["--no-create"], 1, "Golden file does not exist; --no-create flag specified")
+    test = text => G.goldenVsFile(
+        "file", str(golden), str(actual), writing(actual, text)
+    )
+    check(
+        capsys,
+        test("a\r\n"),
+        ["--no-create"],
+        1,
+        "Golden file does not exist; --no-create flag specified",
+    )
     assert not golden.exists()
     check(capsys, test("a\r\n"), [], 0, "Golden file did not exist; created")
     assert golden.read_bytes() == b"a\r\n"
     check(capsys, test("a\r\n"), ["--delete-output", "onpass"], 0)
     assert not actual.exists()
-    check(capsys, test("b"), ["--delete-output", "OnPass"], 1, f"Files '{golden}' and '{actual}' differ")
+    check(
+        capsys,
+        test("b"),
+        ["--delete-output", "OnPass"],
+        1,
+        f"Files '{golden}' and '{actual}' differ",
+    )
     assert actual.exists()
     check(capsys, test("b"), ["--delete-output", "always"], 1)
     assert not actual.exists()
@@ -57,23 +73,50 @@ def test_string(capsys: T.Any, tmp_path: T.Any) -> None:
     test = text => G.goldenVsString("string", str(golden), IO.__pure__(text))
     check(capsys, test("é"), [], 0)
     check(capsys, test("é".encode()), [], 0)
-    check(capsys, test("e"), [], 1, f"Test output was different from '{golden}'. It was:")
-    check(capsys, test("abcdefgh"), ["--size-cutoff", "5"], 1, "abcde<truncated>", "increase --size-cutoff")
+    check(
+        capsys, test("e"), [], 1, f"Test output was different from '{golden}'. It was:"
+    )
+    check(
+        capsys,
+        test("abcdefgh"),
+        ["--size-cutoff", "5"],
+        1,
+        "abcde<truncated>",
+        "increase --size-cutoff",
+    )
     failing: IO[str] = IO(() => str(1 // 0))
-    check(capsys, G.goldenVsString("fails", str(golden), failing), ["--accept"], 1, "division")
+    check(
+        capsys,
+        G.goldenVsString("fails", str(golden), failing),
+        ["--accept"],
+        1,
+        "division",
+    )
     assert golden.read_text(encoding="utf-8") == "é"
 
 
 def test_diffs(capsys: T.Any, tmp_path: T.Any) -> None:
     golden, actual = tmp_path / "x.golden", tmp_path / "x.actual"
-    in_file = text => G.goldenVsFileDiff("file", diff, str(golden), str(actual), writing(actual, text))
+    in_file = text => G.goldenVsFileDiff(
+        "file", diff, str(golden), str(actual), writing(actual, text)
+    )
     check(capsys, in_file("a\nb\n"), [], 0, "did not exist; created")
     assert golden.read_text() == "a\nb\n"
     check(capsys, in_file("a\nb\n"), [], 0)
     check(capsys, in_file("a\nc\n"), [], 1, "-b", "+c")
-    in_string = text => G.goldenVsStringDiff("string", diff, str(golden), IO.__pure__(text))
+    in_string = text => G.goldenVsStringDiff(
+        "string", diff, str(golden), IO.__pure__(text)
+    )
     check(capsys, in_string("a\nb\n"), [], 0)
-    check(capsys, in_string("a\nc\n"), [], 1, "Test output was different from", "Output of ['diff', '-u'", "+c")
+    check(
+        capsys,
+        in_string("a\nc\n"),
+        [],
+        1,
+        "Test output was different from",
+        "Output of ['diff', '-u'",
+        "+c",
+    )
     check(capsys, in_string("a\nc\n"), ["--accept"], 0)
     assert golden.read_text() == "a\nc\n"
 
@@ -82,7 +125,11 @@ def test_any_value(capsys: T.Any) -> None:
     seen: T.List[int] = []
 
     def tested(golden: IO[int]) -> Tree = G.goldenTest(
-        "number", golden, IO.__pure__(3), (x, y) => IO.__pure__(Just(f"{x} isn't {y}")), x => IO(() => seen.append(x))
+        "number",
+        golden,
+        IO.__pure__(3),
+        (x, y) => IO.__pure__(Just(f"{x} isn't {y}")),
+        x => IO(() => seen.append(x)),
     )
 
     check(capsys, tested(IO.__pure__(2)), [], 1, "2 isn't 3")
@@ -111,6 +158,9 @@ def test_find(tmp_path: T.Any) -> None:
     assert (tmp_path / "x").read_bytes() == b"a\n\xff"
 
 
-@pytest.mark.parametrize("text, expected", [("never", G.Never()), ("ONPASS", G.OnPass()), ("always", G.Always())])
+@pytest.mark.parametrize(
+    "text, expected",
+    [("never", G.Never()), ("ONPASS", G.OnPass()), ("always", G.Always())],
+)
 def test_options(text: str, expected: T.Any) -> None:
     assert T.cast(T.Any, DeleteOutputFile).__parseValue__(text) == Just(expected)

@@ -202,7 +202,9 @@ def exceptP(p: _P) -> _P =
     """
     exceptP :: Monad m => Proxy a' a b' b m (Either e r) -> Proxy a' a b' b (ExceptT e m) r
     """
-    _lifted(p) `bind` (r => _Return(r.x) if r `isinstance` Right else _Action(throwError(r.x)))
+    _lifted(p) `bind` (
+        r => _Return(r.x) if r `isinstance` Right else _Action(throwError(r.x))
+    )
 
 
 def catchError(p: _P, handler: T.Any -> _P) -> _P =
@@ -211,7 +213,9 @@ def catchError(p: _P, handler: T.Any -> _P) -> _P =
     -- handles an error anywhere in p, including after it has yielded
     """
     through(
-        m => _catchError(m `bind` (stepped => pure(Right(stepped))), err => pure(Left(err))),
+        m => _catchError(
+            m `bind` (stepped => pure(Right(stepped))), err => pure(Left(err))
+        ),
         (
             def (r) => handler(r.x) if r `isinstance` Left
             else proceed(ident, catchError$(?, handler), r.x)

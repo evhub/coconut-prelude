@@ -8,7 +8,17 @@ the end evalParser reads the tree back, with defaults for what wasn't given.
 import typing as T
 
 from prelude.base.classes import \fmap, bind, ap, alt
-from prelude.base.types import Maybe, Just, Nothing, nothing, maybe, Either, Left, Right, either
+from prelude.base.types import (
+    Maybe,
+    Just,
+    Nothing,
+    nothing,
+    maybe,
+    Either,
+    Left,
+    Right,
+    either,
+)
 from prelude.Options.Applicative.Types import (
     ParseError,
     ErrorMsg,
@@ -63,8 +73,12 @@ case def evalParser:
     case(Mapped(func, q)) = fmap(func, evalParser(q))
     case(Mult(funcs, q)) = evalParser(funcs) `ap` evalParser(q)
     case(Alt(a, b)) = evalParser(a) `alt` evalParser(b)
-    case(Many(_, values, at_least_one, None)) = nothing if at_least_one and not values else Just(_in_order(values))
-    case(Many(_, values, _, current)) = fmap(x => _in_order((x, values)), evalParser(current))
+    case(Many(_, values, at_least_one, None)) = (
+        nothing if at_least_one and not values else Just(_in_order(values))
+    )
+    case(Many(_, values, _, current)) = fmap(
+        x => _in_order((x, values)), evalParser(current)
+    )
 
 
 def _in_order(values: T.Any) -> T.List[T.Any] =
@@ -87,10 +101,16 @@ case def _has_arg:
 
 case def _tree:
     type(func: (bool, Option) -> T.Any, unreachable: bool, p: Parser) -> OptTree
-    case(func, unreachable, Opt(o) if not o.optProps.propVisibility `isinstance` Internal) = Leaf(func(unreachable, o))
+    case(
+        func,
+        unreachable,
+        Opt(o) if not o.optProps.propVisibility `isinstance` Internal
+    ) = Leaf(func(unreachable, o))
     case(func, unreachable, Mapped(_, q)) = _tree(func, unreachable, q)
     case(func, unreachable, Mult(a, b)) =
-        MultNode((_tree(func, unreachable, a), _tree(func, unreachable or _has_arg(a), b)))
+        MultNode(
+            (_tree(func, unreachable, a), _tree(func, unreachable or _has_arg(a), b))
+        )
     case(func, unreachable, Alt(a, b)) =
         AltNode(
             evalParser(a) `isinstance` Just or evalParser(b) `isinstance` Just,
@@ -257,7 +277,9 @@ def _fail(env: Env, err: ParseError) -> Either = Left(Failed(err, env.contexts))
 
 
 # (arguments are cons lists, so that taking one off takes constant time)
-def _cons_list(args: str[]) -> T.Any = reduce((rest, arg) => (arg, rest), reversed(args), ())
+def _cons_list(args: str[]) -> T.Any = reduce(
+    (rest, arg) => (arg, rest), reversed(args), ()
+)
 
 
 case def _run:
@@ -268,14 +290,17 @@ case def _run:
     )
     case(env, p, (), _ if env.completing) = Left(CompletesOptions(p, env.policy))
     case(env, p, (), started) = evalParser(p) |> maybe$(
-        _fail(env, MissingError(CmdCont() if started else CmdStart(), p)), x => Right((x, (), p))
+        _fail(env, MissingError(CmdCont() if started else CmdStart(), p)),
+        x => Right((x, (), p)),
     )
     case(env, p, (arg, rest) as args, _):
         match _search(env, p, arg):
             case Just((o, put, word)):
                 return _take(_after(env, arg), o.optMain, put, word, arg, rest)
             case Nothing():
-                return evalParser(p) |> maybe$(_unexpected(env, arg, p), x => Right((x, args, _all_tried(env, p))))
+                return evalParser(p) |> maybe$(
+                    _unexpected(env, arg, p), x => Right((x, args, _all_tried(env, p)))
+                )
 
 
 def _all_tried(env: Env, p: Parser) -> Parser =
@@ -283,7 +308,9 @@ def _all_tried(env: Env, p: Parser) -> Parser =
     reduce(Mult, env.tried, p)
 
 
-def _unexpected(env: Env, arg: str, p: Parser) -> Either = _fail(env, UnexpectedError(arg, _all_tried(env, p)))
+def _unexpected(env: Env, arg: str, p: Parser) -> Either = _fail(
+    env, UnexpectedError(arg, _all_tried(env, p))
+)
 
 
 def _after(env: Env, arg: str) -> Env =
@@ -318,7 +345,11 @@ def _search_opt(env: Env, p: Parser, word: (str; Maybe[str])) -> _Found =
         def accepts(o: Option) -> bool = (
             full in optionNames(o)
             # a flag can only be followed by other short ones, not by =value
-            and (o.optMain `isinstance` OptionReader or val == nothing or not full.startswith("--"))
+            and (
+                o.optMain `isinstance` OptionReader
+                or val == nothing
+                or not full.startswith("--")
+            )
         )
 
 
@@ -329,33 +360,83 @@ def _search_arg(env: Env, p: Parser, arg: str) -> _Found =
             _closest(arg, flatten(mapParser((_, o) => _command_names(o), p))) ?? arg
         )
 
-        def accepts(o: Option) -> bool = o.optMain `isinstance` ArgReader or name in _command_names(o)
+        def accepts(o: Option) -> bool = (
+            o.optMain `isinstance` ArgReader or name in _command_names(o)
+        )
 
 
 def _command_names(o: Option) -> T.Tuple[str, ...] =
-    tuple(name for name, _ in o.optMain.commands) if o.optMain `isinstance` CmdReader else ()
+    (
+        tuple(name for name, _ in o.optMain.commands)
+        if o.optMain `isinstance` CmdReader
+        else ()
+    )
 
 
 case def _take:
     """Uses the option that arg matched, given the name and value in it, and goes on with the rest of the arguments."""
     type(env: Env, reader: OptReader, put: _Rebuild, word: (str; Maybe[str]), arg: str, rest: T.Any) -> Either
     case(
-        env, OptionReader(_, reader, _, _), put, (name, Just(val)), _, rest
+        env,
+        OptionReader(_, reader, _, _),
+        put,
+        (name, Just(val)),
+        _,
+        rest,
     ) = _read(env, reader, name, val, put, rest)
-    case(env, OptionReader(_, reader, _, _), put, (name, _), _, (val, rest)) = _read(env, reader, name, val, put, rest)
+    case(
+        env,
+        OptionReader(_, reader, _, _),
+        put,
+        (name, _),
+        _,
+        (val, rest),
+    ) = _read(env, reader, name, val, put, rest)
     case(env, OptionReader(_, _, completer, no_arg_error), _, (name, _), _, ()) =
-        Left(CompletesArg(completer)) if env.completing else _fail(env, no_arg_error(name))
+        (
+            Left(CompletesArg(completer))
+            if env.completing
+            else _fail(env, no_arg_error(name))
+        )
     # the rest of a bundle of short flags (-abc) is the next argument
     case(
-        env, FlagReader(_, active), put, (_, Just(more)), _, rest
+        env,
+        FlagReader(_, active),
+        put,
+        (_, Just(more)),
+        _,
+        rest,
     ) = _run(env, put(Nil(active)), (f"-{more}", rest), True)
-    case(env, FlagReader(_, active), put, _, _, rest) = _run(env, put(Nil(active)), rest, True)
-    case(env, ArgReader(reader, _), put, _, arg, rest) = _read(env, reader, None, arg, put, rest)
+    case(
+        env,
+        FlagReader(_, active),
+        put,
+        _,
+        _,
+        rest,
+    ) = _run(env, put(Nil(active)), rest, True)
+    case(
+        env,
+        ArgReader(reader, _),
+        put,
+        _,
+        arg,
+        rest,
+    ) = _read(env, reader, None, arg, put, rest)
     case(env, CmdReader(_, commands), put, (name, _), _, rest) =
-        _take_command(env.prefs.prefBacktrack, env, Context(name, dict(commands)[name]), put, rest)
+        _take_command(
+            env.prefs.prefBacktrack, env, Context(name, dict(commands)[name]), put, rest
+        )
 
 
-def _read(env: Env, reader: ReadM, name: str?, val: str, put: _Rebuild, rest: T.Any) -> Either:
+def _read(
+    env: Env,
+    reader: ReadM,
+    name: str?,
+    val: str,
+    put: _Rebuild,
+    rest: T.Any,
+) -> Either:
     """Reads val, and puts it in the parser (going on to the next argument as a tail call)."""
     match reader.run(val):
         case Right(x):
@@ -370,9 +451,16 @@ case def _take_command:
     """Parses the arguments of a command, by itself or as a part of the parser that it's in."""
     type(backtrack: T.Any, env: Env, ctx: Context, put: _Rebuild, rest: T.Any) -> Either
     case(SubparserInline(), env, ctx, put, rest) =
-        _run(env._replace(contexts=(ctx,) + env.contexts), put(ctx.info.infoParser), rest, False)
+        _run(
+            env._replace(contexts=(ctx,) + env.contexts),
+            put(ctx.info.infoParser),
+            rest,
+            False,
+        )
     case(NoBacktrack(), env, ctx, put, rest) =
-        _run_all(_inside(env, ctx), ctx.info.infoParser, rest) |> either$(Left, x => _run(env, put(Nil(x)), (), True))
+        _run_all(_inside(env, ctx), ctx.info.infoParser, rest) |> either$(
+            Left, x => _run(env, put(Nil(x)), (), True)
+        )
     case(Backtrack(), env, ctx, put, rest) =
         _run(_inside(env, ctx), ctx.info.infoParser, rest, False) |> either$(
             Left,
@@ -392,13 +480,18 @@ def _run_all(env: Env, p: Parser, args: T.Any) -> Either[Stopped, T.Any] =
 
 
 def runParserInfo(
-    prefs: ParserPrefs, parser_info: ParserInfo, args: str$[], completing: bool = False
+    prefs: ParserPrefs,
+    parser_info: ParserInfo,
+    args: str$[],
+    completing: bool = False,
 ) -> Either[Stopped, T.Any] =
     """
     runParserInfo :: MonadP m => ParserInfo a -> Args -> m a
     """
     _run_all(
-        Env(prefs, parser_info.infoPolicy, completing=completing), parser_info.infoParser, _cons_list(tuple(args))
+        Env(prefs, parser_info.infoPolicy, completing=completing),
+        parser_info.infoParser,
+        _cons_list(tuple(args)),
     )
 
 

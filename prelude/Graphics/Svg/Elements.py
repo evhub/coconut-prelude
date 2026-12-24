@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb8eae2e0
+# __coconut_hash__ = 0x7a43eb32
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Graphics/Svg/Elements.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -94,987 +94,999 @@ from prelude.Graphics.Svg.Core import term  #6 (line in Coconut source)
 
 #: doctype :: Element
 #: -- which goes before the svg element
-doctype = makeElementDoctype(  #11 (line in Coconut source)
-    '?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"\n'  #12 (line in Coconut source)
-    + '    "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"')  #13 (line in Coconut source)
+doctype = makeElementDoctype(  #17 (line in Coconut source)
+    '?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"\n'  #18 (line in Coconut source)
+    + '    "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"')  #19 (line in Coconut source)
 
 
-@_coconut_tco  #17 (line in Coconut source)
-def svg11_(*inside: _coconut.typing.Union[str, Element]) -> Element:  #17 (line in Coconut source)
+@_coconut_tco  #23 (line in Coconut source)
+def svg11_(*inside: _coconut.typing.Union[str, Element]) -> Element:  #23 (line in Coconut source)
     """
     svg11_ :: Element -> Element
     -- an svg element, with the attributes that a document has to have
-    """  #21 (line in Coconut source)
-    return _coconut_tail_call_of(svg_)([  #22 (line in Coconut source)
-        makeAttribute("xmlns", "http://www.w3.org/2000/svg"),  #23 (line in Coconut source)
-        makeAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink"),  #24 (line in Coconut source)
-        makeAttribute("version", "1.1")]  #25 (line in Coconut source)
-        , *inside)  #26 (line in Coconut source)
+    """  #27 (line in Coconut source)
+    return _coconut_tail_call_of(svg_)([  #28 (line in Coconut source)
+        makeAttribute("xmlns", "http://www.w3.org/2000/svg"),  #29 (line in Coconut source)
+        makeAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink"),  #30 (line in Coconut source)
+        makeAttribute("version", "1.1")]  #31 (line in Coconut source)
+        , *inside)  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(svg11_)  #17 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(svg11_)  #23 (line in Coconut source)
 
 
-@_coconut_tco  #29 (line in Coconut source)
-def a_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #29 (line in Coconut source)
+@_coconut_tco  #35 (line in Coconut source)
+def a_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #35 (line in Coconut source)
     """
     a_ :: Term result => [Attribute] -> result
-    """  #32 (line in Coconut source)
-    return _coconut_tail_call_of(term)("a", attributes, *inside)  #33 (line in Coconut source)
+    """  #38 (line in Coconut source)
+    return _coconut_tail_call_of(term)("a", attributes, *inside)  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(a_)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(a_)  #35 (line in Coconut source)
 
 
-@_coconut_tco  #36 (line in Coconut source)
-def altGlyph_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #36 (line in Coconut source)
+@_coconut_tco  #42 (line in Coconut source)
+def altGlyph_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #42 (line in Coconut source)
     """
     altGlyph_ :: Term result => [Attribute] -> result
-    """  #39 (line in Coconut source)
-    return _coconut_tail_call_of(term)("altGlyph", attributes, *inside)  #40 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return _coconut_tail_call_of(term)("altGlyph", attributes, *inside)  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(altGlyph_)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(altGlyph_)  #42 (line in Coconut source)
 
 
-@_coconut_tco  #43 (line in Coconut source)
-def altGlyphDef_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #43 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def altGlyphDef_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #49 (line in Coconut source)
     """
     altGlyphDef_ :: Term result => [Attribute] -> result
-    """  #46 (line in Coconut source)
-    return _coconut_tail_call_of(term)("altGlyphDef", attributes, *inside)  #47 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return _coconut_tail_call_of(term)("altGlyphDef", attributes, *inside)  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(altGlyphDef_)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(altGlyphDef_)  #49 (line in Coconut source)
 
 
-@_coconut_tco  #50 (line in Coconut source)
-def altGlyphItem_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #50 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def altGlyphItem_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #56 (line in Coconut source)
     """
     altGlyphItem_ :: Term result => [Attribute] -> result
-    """  #53 (line in Coconut source)
-    return _coconut_tail_call_of(term)("altGlyphItem", attributes, *inside)  #54 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    return _coconut_tail_call_of(term)("altGlyphItem", attributes, *inside)  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(altGlyphItem_)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(altGlyphItem_)  #56 (line in Coconut source)
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def animate_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #57 (line in Coconut source)
+@_coconut_tco  #63 (line in Coconut source)
+def animate_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #63 (line in Coconut source)
     """
     animate_ :: Term result => [Attribute] -> result
-    """  #60 (line in Coconut source)
-    return _coconut_tail_call_of(term)("animate", attributes, *inside)  #61 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of(term)("animate", attributes, *inside)  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(animate_)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(animate_)  #63 (line in Coconut source)
 
 
-@_coconut_tco  #64 (line in Coconut source)
-def animateColor_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #64 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def animateColor_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #70 (line in Coconut source)
     """
     animateColor_ :: Term result => [Attribute] -> result
-    """  #67 (line in Coconut source)
-    return _coconut_tail_call_of(term)("animateColor", attributes, *inside)  #68 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return _coconut_tail_call_of(term)("animateColor", attributes, *inside)  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(animateColor_)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(animateColor_)  #70 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def animateMotion_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #71 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def animateMotion_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #77 (line in Coconut source)
     """
     animateMotion_ :: Term result => [Attribute] -> result
-    """  #74 (line in Coconut source)
-    return _coconut_tail_call_of(term)("animateMotion", attributes, *inside)  #75 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(term)("animateMotion", attributes, *inside)  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(animateMotion_)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(animateMotion_)  #77 (line in Coconut source)
 
 
-@_coconut_tco  #78 (line in Coconut source)
-def animateTransform_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #78 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def animateTransform_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #84 (line in Coconut source)
     """
     animateTransform_ :: Term result => [Attribute] -> result
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call_of(term)("animateTransform", attributes, *inside)  #82 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return _coconut_tail_call_of(term)("animateTransform", attributes, *inside)  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(animateTransform_)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(animateTransform_)  #84 (line in Coconut source)
 
 
-@_coconut_tco  #85 (line in Coconut source)
-def circle_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #85 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def circle_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #91 (line in Coconut source)
     """
     circle_ :: Term result => [Attribute] -> result
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of(term)("circle", attributes, *inside)  #89 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return _coconut_tail_call_of(term)("circle", attributes, *inside)  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(circle_)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(circle_)  #91 (line in Coconut source)
 
 
-@_coconut_tco  #92 (line in Coconut source)
-def clipPath_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #92 (line in Coconut source)
+@_coconut_tco  #98 (line in Coconut source)
+def clipPath_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #98 (line in Coconut source)
     """
     clipPath_ :: Term result => [Attribute] -> result
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of(term)("clipPath", attributes, *inside)  #96 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    return _coconut_tail_call_of(term)("clipPath", attributes, *inside)  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(clipPath_)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(clipPath_)  #98 (line in Coconut source)
 
 
-@_coconut_tco  #99 (line in Coconut source)
-def colorProfile_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #99 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def colorProfile_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #105 (line in Coconut source)
     """
     colorProfile_ :: Term result => [Attribute] -> result
-    """  #102 (line in Coconut source)
-    return _coconut_tail_call_of(term)("color-profile", attributes, *inside)  #103 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_tail_call_of(term)("color-profile", attributes, *inside)  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(colorProfile_)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(colorProfile_)  #105 (line in Coconut source)
 
 
-@_coconut_tco  #106 (line in Coconut source)
-def cursor_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #106 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def cursor_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #112 (line in Coconut source)
     """
     cursor_ :: Term result => [Attribute] -> result
-    """  #109 (line in Coconut source)
-    return _coconut_tail_call_of(term)("cursor", attributes, *inside)  #110 (line in Coconut source)
+    """  #115 (line in Coconut source)
+    return _coconut_tail_call_of(term)("cursor", attributes, *inside)  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cursor_)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cursor_)  #112 (line in Coconut source)
 
 
-@_coconut_tco  #113 (line in Coconut source)
-def defs_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #113 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
+def defs_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #119 (line in Coconut source)
     """
     defs_ :: Term result => [Attribute] -> result
-    """  #116 (line in Coconut source)
-    return _coconut_tail_call_of(term)("defs", attributes, *inside)  #117 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return _coconut_tail_call_of(term)("defs", attributes, *inside)  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(defs_)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(defs_)  #119 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
-def desc_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #120 (line in Coconut source)
+@_coconut_tco  #126 (line in Coconut source)
+def desc_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #126 (line in Coconut source)
     """
     desc_ :: Term result => [Attribute] -> result
-    """  #123 (line in Coconut source)
-    return _coconut_tail_call_of(term)("desc", attributes, *inside)  #124 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return _coconut_tail_call_of(term)("desc", attributes, *inside)  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(desc_)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(desc_)  #126 (line in Coconut source)
 
 
-@_coconut_tco  #127 (line in Coconut source)
-def ellipse_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #127 (line in Coconut source)
+@_coconut_tco  #133 (line in Coconut source)
+def ellipse_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #133 (line in Coconut source)
     """
     ellipse_ :: Term result => [Attribute] -> result
-    """  #130 (line in Coconut source)
-    return _coconut_tail_call_of(term)("ellipse", attributes, *inside)  #131 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return _coconut_tail_call_of(term)("ellipse", attributes, *inside)  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ellipse_)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ellipse_)  #133 (line in Coconut source)
 
 
-@_coconut_tco  #134 (line in Coconut source)
-def feBlend_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #134 (line in Coconut source)
+@_coconut_tco  #140 (line in Coconut source)
+def feBlend_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #140 (line in Coconut source)
     """
     feBlend_ :: Term result => [Attribute] -> result
-    """  #137 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feBlend", attributes, *inside)  #138 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feBlend", attributes, *inside)  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feBlend_)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feBlend_)  #140 (line in Coconut source)
 
 
-@_coconut_tco  #141 (line in Coconut source)
-def feColorMatrix_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #141 (line in Coconut source)
+@_coconut_tco  #147 (line in Coconut source)
+def feColorMatrix_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #147 (line in Coconut source)
     """
     feColorMatrix_ :: Term result => [Attribute] -> result
-    """  #144 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feColorMatrix", attributes, *inside)  #145 (line in Coconut source)
+    """  #150 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feColorMatrix", attributes, *inside)  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feColorMatrix_)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feColorMatrix_)  #147 (line in Coconut source)
 
 
-@_coconut_tco  #148 (line in Coconut source)
-def feComponentTransfer_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #148 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def feComponentTransfer_(  #154 (line in Coconut source)
+    attributes: _coconut.typing.Iterable[Attribute]=(),  #155 (line in Coconut source)
+    *inside: _coconut.typing.Union[str, Element]  #156 (line in Coconut source)
+    ) -> Element:  #157 (line in Coconut source)
     """
     feComponentTransfer_ :: Term result => [Attribute] -> result
-    """  #151 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feComponentTransfer", attributes, *inside)  #152 (line in Coconut source)
+    """  #160 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feComponentTransfer", attributes, *inside)  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feComponentTransfer_)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feComponentTransfer_)  #154 (line in Coconut source)
 
 
-@_coconut_tco  #155 (line in Coconut source)
-def feComposite_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #155 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
+def feComposite_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #164 (line in Coconut source)
     """
     feComposite_ :: Term result => [Attribute] -> result
-    """  #158 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feComposite", attributes, *inside)  #159 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feComposite", attributes, *inside)  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feComposite_)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feComposite_)  #164 (line in Coconut source)
 
 
-@_coconut_tco  #162 (line in Coconut source)
-def feConvolveMatrix_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #162 (line in Coconut source)
+@_coconut_tco  #171 (line in Coconut source)
+def feConvolveMatrix_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #171 (line in Coconut source)
     """
     feConvolveMatrix_ :: Term result => [Attribute] -> result
-    """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feConvolveMatrix", attributes, *inside)  #166 (line in Coconut source)
+    """  #174 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feConvolveMatrix", attributes, *inside)  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feConvolveMatrix_)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feConvolveMatrix_)  #171 (line in Coconut source)
 
 
-@_coconut_tco  #169 (line in Coconut source)
-def feDiffuseLighting_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #169 (line in Coconut source)
+@_coconut_tco  #178 (line in Coconut source)
+def feDiffuseLighting_(  #178 (line in Coconut source)
+    attributes: _coconut.typing.Iterable[Attribute]=(),  #179 (line in Coconut source)
+    *inside: _coconut.typing.Union[str, Element]  #180 (line in Coconut source)
+    ) -> Element:  #181 (line in Coconut source)
     """
     feDiffuseLighting_ :: Term result => [Attribute] -> result
-    """  #172 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feDiffuseLighting", attributes, *inside)  #173 (line in Coconut source)
+    """  #184 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feDiffuseLighting", attributes, *inside)  #185 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feDiffuseLighting_)  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feDiffuseLighting_)  #178 (line in Coconut source)
 
 
-@_coconut_tco  #176 (line in Coconut source)
-def feDisplacementMap_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #176 (line in Coconut source)
+@_coconut_tco  #188 (line in Coconut source)
+def feDisplacementMap_(  #188 (line in Coconut source)
+    attributes: _coconut.typing.Iterable[Attribute]=(),  #189 (line in Coconut source)
+    *inside: _coconut.typing.Union[str, Element]  #190 (line in Coconut source)
+    ) -> Element:  #191 (line in Coconut source)
     """
     feDisplacementMap_ :: Term result => [Attribute] -> result
-    """  #179 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feDisplacementMap", attributes, *inside)  #180 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feDisplacementMap", attributes, *inside)  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feDisplacementMap_)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feDisplacementMap_)  #188 (line in Coconut source)
 
 
-@_coconut_tco  #183 (line in Coconut source)
-def feDistantLight_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #183 (line in Coconut source)
+@_coconut_tco  #198 (line in Coconut source)
+def feDistantLight_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #198 (line in Coconut source)
     """
     feDistantLight_ :: Term result => [Attribute] -> result
-    """  #186 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feDistantLight", attributes, *inside)  #187 (line in Coconut source)
+    """  #201 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feDistantLight", attributes, *inside)  #202 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feDistantLight_)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feDistantLight_)  #198 (line in Coconut source)
 
 
-@_coconut_tco  #190 (line in Coconut source)
-def feFlood_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #190 (line in Coconut source)
+@_coconut_tco  #205 (line in Coconut source)
+def feFlood_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #205 (line in Coconut source)
     """
     feFlood_ :: Term result => [Attribute] -> result
-    """  #193 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feFlood", attributes, *inside)  #194 (line in Coconut source)
+    """  #208 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feFlood", attributes, *inside)  #209 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feFlood_)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feFlood_)  #205 (line in Coconut source)
 
 
-@_coconut_tco  #197 (line in Coconut source)
-def feFuncA_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #197 (line in Coconut source)
+@_coconut_tco  #212 (line in Coconut source)
+def feFuncA_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #212 (line in Coconut source)
     """
     feFuncA_ :: Term result => [Attribute] -> result
-    """  #200 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feFuncA", attributes, *inside)  #201 (line in Coconut source)
+    """  #215 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feFuncA", attributes, *inside)  #216 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feFuncA_)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feFuncA_)  #212 (line in Coconut source)
 
 
-@_coconut_tco  #204 (line in Coconut source)
-def feFuncB_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #204 (line in Coconut source)
+@_coconut_tco  #219 (line in Coconut source)
+def feFuncB_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #219 (line in Coconut source)
     """
     feFuncB_ :: Term result => [Attribute] -> result
-    """  #207 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feFuncB", attributes, *inside)  #208 (line in Coconut source)
+    """  #222 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feFuncB", attributes, *inside)  #223 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feFuncB_)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feFuncB_)  #219 (line in Coconut source)
 
 
-@_coconut_tco  #211 (line in Coconut source)
-def feFuncG_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #211 (line in Coconut source)
+@_coconut_tco  #226 (line in Coconut source)
+def feFuncG_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #226 (line in Coconut source)
     """
     feFuncG_ :: Term result => [Attribute] -> result
-    """  #214 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feFuncG", attributes, *inside)  #215 (line in Coconut source)
+    """  #229 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feFuncG", attributes, *inside)  #230 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feFuncG_)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feFuncG_)  #226 (line in Coconut source)
 
 
-@_coconut_tco  #218 (line in Coconut source)
-def feFuncR_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #218 (line in Coconut source)
+@_coconut_tco  #233 (line in Coconut source)
+def feFuncR_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #233 (line in Coconut source)
     """
     feFuncR_ :: Term result => [Attribute] -> result
-    """  #221 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feFuncR", attributes, *inside)  #222 (line in Coconut source)
+    """  #236 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feFuncR", attributes, *inside)  #237 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feFuncR_)  #218 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feFuncR_)  #233 (line in Coconut source)
 
 
-@_coconut_tco  #225 (line in Coconut source)
-def feGaussianBlur_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #225 (line in Coconut source)
+@_coconut_tco  #240 (line in Coconut source)
+def feGaussianBlur_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #240 (line in Coconut source)
     """
     feGaussianBlur_ :: Term result => [Attribute] -> result
-    """  #228 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feGaussianBlur", attributes, *inside)  #229 (line in Coconut source)
+    """  #243 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feGaussianBlur", attributes, *inside)  #244 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feGaussianBlur_)  #225 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feGaussianBlur_)  #240 (line in Coconut source)
 
 
-@_coconut_tco  #232 (line in Coconut source)
-def feImage_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #232 (line in Coconut source)
+@_coconut_tco  #247 (line in Coconut source)
+def feImage_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #247 (line in Coconut source)
     """
     feImage_ :: Term result => [Attribute] -> result
-    """  #235 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feImage", attributes, *inside)  #236 (line in Coconut source)
+    """  #250 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feImage", attributes, *inside)  #251 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feImage_)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feImage_)  #247 (line in Coconut source)
 
 
-@_coconut_tco  #239 (line in Coconut source)
-def feMerge_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #239 (line in Coconut source)
+@_coconut_tco  #254 (line in Coconut source)
+def feMerge_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #254 (line in Coconut source)
     """
     feMerge_ :: Term result => [Attribute] -> result
-    """  #242 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feMerge", attributes, *inside)  #243 (line in Coconut source)
+    """  #257 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feMerge", attributes, *inside)  #258 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feMerge_)  #239 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feMerge_)  #254 (line in Coconut source)
 
 
-@_coconut_tco  #246 (line in Coconut source)
-def feMergeNode_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #246 (line in Coconut source)
+@_coconut_tco  #261 (line in Coconut source)
+def feMergeNode_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #261 (line in Coconut source)
     """
     feMergeNode_ :: Term result => [Attribute] -> result
-    """  #249 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feMergeNode", attributes, *inside)  #250 (line in Coconut source)
+    """  #264 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feMergeNode", attributes, *inside)  #265 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feMergeNode_)  #246 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feMergeNode_)  #261 (line in Coconut source)
 
 
-@_coconut_tco  #253 (line in Coconut source)
-def feMorphology_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #253 (line in Coconut source)
+@_coconut_tco  #268 (line in Coconut source)
+def feMorphology_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #268 (line in Coconut source)
     """
     feMorphology_ :: Term result => [Attribute] -> result
-    """  #256 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feMorphology", attributes, *inside)  #257 (line in Coconut source)
+    """  #271 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feMorphology", attributes, *inside)  #272 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feMorphology_)  #253 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feMorphology_)  #268 (line in Coconut source)
 
 
-@_coconut_tco  #260 (line in Coconut source)
-def feOffset_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #260 (line in Coconut source)
+@_coconut_tco  #275 (line in Coconut source)
+def feOffset_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #275 (line in Coconut source)
     """
     feOffset_ :: Term result => [Attribute] -> result
-    """  #263 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feOffset", attributes, *inside)  #264 (line in Coconut source)
+    """  #278 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feOffset", attributes, *inside)  #279 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feOffset_)  #260 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feOffset_)  #275 (line in Coconut source)
 
 
-@_coconut_tco  #267 (line in Coconut source)
-def fePointLight_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #267 (line in Coconut source)
+@_coconut_tco  #282 (line in Coconut source)
+def fePointLight_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #282 (line in Coconut source)
     """
     fePointLight_ :: Term result => [Attribute] -> result
-    """  #270 (line in Coconut source)
-    return _coconut_tail_call_of(term)("fePointLight", attributes, *inside)  #271 (line in Coconut source)
+    """  #285 (line in Coconut source)
+    return _coconut_tail_call_of(term)("fePointLight", attributes, *inside)  #286 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fePointLight_)  #267 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fePointLight_)  #282 (line in Coconut source)
 
 
-@_coconut_tco  #274 (line in Coconut source)
-def feSpecularLighting_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #274 (line in Coconut source)
+@_coconut_tco  #289 (line in Coconut source)
+def feSpecularLighting_(  #289 (line in Coconut source)
+    attributes: _coconut.typing.Iterable[Attribute]=(),  #290 (line in Coconut source)
+    *inside: _coconut.typing.Union[str, Element]  #291 (line in Coconut source)
+    ) -> Element:  #292 (line in Coconut source)
     """
     feSpecularLighting_ :: Term result => [Attribute] -> result
-    """  #277 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feSpecularLighting", attributes, *inside)  #278 (line in Coconut source)
+    """  #295 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feSpecularLighting", attributes, *inside)  #296 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feSpecularLighting_)  #274 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feSpecularLighting_)  #289 (line in Coconut source)
 
 
-@_coconut_tco  #281 (line in Coconut source)
-def feSpotLight_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #281 (line in Coconut source)
+@_coconut_tco  #299 (line in Coconut source)
+def feSpotLight_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #299 (line in Coconut source)
     """
     feSpotLight_ :: Term result => [Attribute] -> result
-    """  #284 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feSpotLight", attributes, *inside)  #285 (line in Coconut source)
+    """  #302 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feSpotLight", attributes, *inside)  #303 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feSpotLight_)  #281 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feSpotLight_)  #299 (line in Coconut source)
 
 
-@_coconut_tco  #288 (line in Coconut source)
-def feTile_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #288 (line in Coconut source)
+@_coconut_tco  #306 (line in Coconut source)
+def feTile_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #306 (line in Coconut source)
     """
     feTile_ :: Term result => [Attribute] -> result
-    """  #291 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feTile", attributes, *inside)  #292 (line in Coconut source)
+    """  #309 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feTile", attributes, *inside)  #310 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feTile_)  #288 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feTile_)  #306 (line in Coconut source)
 
 
-@_coconut_tco  #295 (line in Coconut source)
-def feTurbulence_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #295 (line in Coconut source)
+@_coconut_tco  #313 (line in Coconut source)
+def feTurbulence_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #313 (line in Coconut source)
     """
     feTurbulence_ :: Term result => [Attribute] -> result
-    """  #298 (line in Coconut source)
-    return _coconut_tail_call_of(term)("feTurbulence", attributes, *inside)  #299 (line in Coconut source)
+    """  #316 (line in Coconut source)
+    return _coconut_tail_call_of(term)("feTurbulence", attributes, *inside)  #317 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feTurbulence_)  #295 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feTurbulence_)  #313 (line in Coconut source)
 
 
-@_coconut_tco  #302 (line in Coconut source)
-def filter_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #302 (line in Coconut source)
+@_coconut_tco  #320 (line in Coconut source)
+def filter_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #320 (line in Coconut source)
     """
     filter_ :: Term result => [Attribute] -> result
-    """  #305 (line in Coconut source)
-    return _coconut_tail_call_of(term)("filter", attributes, *inside)  #306 (line in Coconut source)
+    """  #323 (line in Coconut source)
+    return _coconut_tail_call_of(term)("filter", attributes, *inside)  #324 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter_)  #302 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter_)  #320 (line in Coconut source)
 
 
-@_coconut_tco  #309 (line in Coconut source)
-def font_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #309 (line in Coconut source)
+@_coconut_tco  #327 (line in Coconut source)
+def font_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #327 (line in Coconut source)
     """
     font_ :: Term result => [Attribute] -> result
-    """  #312 (line in Coconut source)
-    return _coconut_tail_call_of(term)("font", attributes, *inside)  #313 (line in Coconut source)
+    """  #330 (line in Coconut source)
+    return _coconut_tail_call_of(term)("font", attributes, *inside)  #331 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(font_)  #309 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(font_)  #327 (line in Coconut source)
 
 
-@_coconut_tco  #316 (line in Coconut source)
-def fontFace_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #316 (line in Coconut source)
+@_coconut_tco  #334 (line in Coconut source)
+def fontFace_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #334 (line in Coconut source)
     """
     fontFace_ :: Term result => [Attribute] -> result
-    """  #319 (line in Coconut source)
-    return _coconut_tail_call_of(term)("font-face", attributes, *inside)  #320 (line in Coconut source)
+    """  #337 (line in Coconut source)
+    return _coconut_tail_call_of(term)("font-face", attributes, *inside)  #338 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontFace_)  #316 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontFace_)  #334 (line in Coconut source)
 
 
-@_coconut_tco  #323 (line in Coconut source)
-def fontFaceFormat_(attributes: _coconut.typing.Iterable[Attribute]=()) -> Element:  #323 (line in Coconut source)
+@_coconut_tco  #341 (line in Coconut source)
+def fontFaceFormat_(attributes: _coconut.typing.Iterable[Attribute]=()) -> Element:  #341 (line in Coconut source)
     """
     fontFaceFormat_ :: [Attribute] -> Element
-    """  #326 (line in Coconut source)
-    return _coconut_tail_call_of(term)("font-face-format", attributes)  #327 (line in Coconut source)
+    """  #344 (line in Coconut source)
+    return _coconut_tail_call_of(term)("font-face-format", attributes)  #345 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontFaceFormat_)  #323 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontFaceFormat_)  #341 (line in Coconut source)
 
 
-@_coconut_tco  #330 (line in Coconut source)
-def fontFaceName_(attributes: _coconut.typing.Iterable[Attribute]=()) -> Element:  #330 (line in Coconut source)
+@_coconut_tco  #348 (line in Coconut source)
+def fontFaceName_(attributes: _coconut.typing.Iterable[Attribute]=()) -> Element:  #348 (line in Coconut source)
     """
     fontFaceName_ :: [Attribute] -> Element
-    """  #333 (line in Coconut source)
-    return _coconut_tail_call_of(term)("font-face-name", attributes)  #334 (line in Coconut source)
+    """  #351 (line in Coconut source)
+    return _coconut_tail_call_of(term)("font-face-name", attributes)  #352 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontFaceName_)  #330 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontFaceName_)  #348 (line in Coconut source)
 
 
-@_coconut_tco  #337 (line in Coconut source)
-def fontFaceSrc_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #337 (line in Coconut source)
+@_coconut_tco  #355 (line in Coconut source)
+def fontFaceSrc_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #355 (line in Coconut source)
     """
     fontFaceSrc_ :: Term result => [Attribute] -> result
-    """  #340 (line in Coconut source)
-    return _coconut_tail_call_of(term)("font-face-src", attributes, *inside)  #341 (line in Coconut source)
+    """  #358 (line in Coconut source)
+    return _coconut_tail_call_of(term)("font-face-src", attributes, *inside)  #359 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontFaceSrc_)  #337 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontFaceSrc_)  #355 (line in Coconut source)
 
 
-@_coconut_tco  #344 (line in Coconut source)
-def fontFaceUri_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #344 (line in Coconut source)
+@_coconut_tco  #362 (line in Coconut source)
+def fontFaceUri_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #362 (line in Coconut source)
     """
     fontFaceUri_ :: Term result => [Attribute] -> result
-    """  #347 (line in Coconut source)
-    return _coconut_tail_call_of(term)("font-face-uri", attributes, *inside)  #348 (line in Coconut source)
+    """  #365 (line in Coconut source)
+    return _coconut_tail_call_of(term)("font-face-uri", attributes, *inside)  #366 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontFaceUri_)  #344 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontFaceUri_)  #362 (line in Coconut source)
 
 
-@_coconut_tco  #351 (line in Coconut source)
-def foreignObject_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #351 (line in Coconut source)
+@_coconut_tco  #369 (line in Coconut source)
+def foreignObject_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #369 (line in Coconut source)
     """
     foreignObject_ :: Term result => [Attribute] -> result
-    """  #354 (line in Coconut source)
-    return _coconut_tail_call_of(term)("foreignObject", attributes, *inside)  #355 (line in Coconut source)
+    """  #372 (line in Coconut source)
+    return _coconut_tail_call_of(term)("foreignObject", attributes, *inside)  #373 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foreignObject_)  #351 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foreignObject_)  #369 (line in Coconut source)
 
 
-@_coconut_tco  #358 (line in Coconut source)
-def g_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #358 (line in Coconut source)
+@_coconut_tco  #376 (line in Coconut source)
+def g_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #376 (line in Coconut source)
     """
     g_ :: Term result => [Attribute] -> result
-    """  #361 (line in Coconut source)
-    return _coconut_tail_call_of(term)("g", attributes, *inside)  #362 (line in Coconut source)
+    """  #379 (line in Coconut source)
+    return _coconut_tail_call_of(term)("g", attributes, *inside)  #380 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(g_)  #358 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(g_)  #376 (line in Coconut source)
 
 
-@_coconut_tco  #365 (line in Coconut source)
-def glyph_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #365 (line in Coconut source)
+@_coconut_tco  #383 (line in Coconut source)
+def glyph_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #383 (line in Coconut source)
     """
     glyph_ :: Term result => [Attribute] -> result
-    """  #368 (line in Coconut source)
-    return _coconut_tail_call_of(term)("glyph", attributes, *inside)  #369 (line in Coconut source)
+    """  #386 (line in Coconut source)
+    return _coconut_tail_call_of(term)("glyph", attributes, *inside)  #387 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(glyph_)  #365 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(glyph_)  #383 (line in Coconut source)
 
 
-@_coconut_tco  #372 (line in Coconut source)
-def glyphRef_(attributes: _coconut.typing.Iterable[Attribute]=()) -> Element:  #372 (line in Coconut source)
+@_coconut_tco  #390 (line in Coconut source)
+def glyphRef_(attributes: _coconut.typing.Iterable[Attribute]=()) -> Element:  #390 (line in Coconut source)
     """
     glyphRef_ :: [Attribute] -> Element
-    """  #375 (line in Coconut source)
-    return _coconut_tail_call_of(term)("glyphRef", attributes)  #376 (line in Coconut source)
+    """  #393 (line in Coconut source)
+    return _coconut_tail_call_of(term)("glyphRef", attributes)  #394 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(glyphRef_)  #372 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(glyphRef_)  #390 (line in Coconut source)
 
 
-@_coconut_tco  #379 (line in Coconut source)
-def hkern_(attributes: _coconut.typing.Iterable[Attribute]=()) -> Element:  #379 (line in Coconut source)
+@_coconut_tco  #397 (line in Coconut source)
+def hkern_(attributes: _coconut.typing.Iterable[Attribute]=()) -> Element:  #397 (line in Coconut source)
     """
     hkern_ :: [Attribute] -> Element
-    """  #382 (line in Coconut source)
-    return _coconut_tail_call_of(term)("hkern", attributes)  #383 (line in Coconut source)
+    """  #400 (line in Coconut source)
+    return _coconut_tail_call_of(term)("hkern", attributes)  #401 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hkern_)  #379 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hkern_)  #397 (line in Coconut source)
 
 
-@_coconut_tco  #386 (line in Coconut source)
-def image_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #386 (line in Coconut source)
+@_coconut_tco  #404 (line in Coconut source)
+def image_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #404 (line in Coconut source)
     """
     image_ :: Term result => [Attribute] -> result
-    """  #389 (line in Coconut source)
-    return _coconut_tail_call_of(term)("image", attributes, *inside)  #390 (line in Coconut source)
+    """  #407 (line in Coconut source)
+    return _coconut_tail_call_of(term)("image", attributes, *inside)  #408 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(image_)  #386 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(image_)  #404 (line in Coconut source)
 
 
-@_coconut_tco  #393 (line in Coconut source)
-def line_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #393 (line in Coconut source)
+@_coconut_tco  #411 (line in Coconut source)
+def line_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #411 (line in Coconut source)
     """
     line_ :: Term result => [Attribute] -> result
-    """  #396 (line in Coconut source)
-    return _coconut_tail_call_of(term)("line", attributes, *inside)  #397 (line in Coconut source)
+    """  #414 (line in Coconut source)
+    return _coconut_tail_call_of(term)("line", attributes, *inside)  #415 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(line_)  #393 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(line_)  #411 (line in Coconut source)
 
 
-@_coconut_tco  #400 (line in Coconut source)
-def linearGradient_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #400 (line in Coconut source)
+@_coconut_tco  #418 (line in Coconut source)
+def linearGradient_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #418 (line in Coconut source)
     """
     linearGradient_ :: Term result => [Attribute] -> result
-    """  #403 (line in Coconut source)
-    return _coconut_tail_call_of(term)("linearGradient", attributes, *inside)  #404 (line in Coconut source)
+    """  #421 (line in Coconut source)
+    return _coconut_tail_call_of(term)("linearGradient", attributes, *inside)  #422 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(linearGradient_)  #400 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(linearGradient_)  #418 (line in Coconut source)
 
 
-@_coconut_tco  #407 (line in Coconut source)
-def marker_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #407 (line in Coconut source)
+@_coconut_tco  #425 (line in Coconut source)
+def marker_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #425 (line in Coconut source)
     """
     marker_ :: Term result => [Attribute] -> result
-    """  #410 (line in Coconut source)
-    return _coconut_tail_call_of(term)("marker", attributes, *inside)  #411 (line in Coconut source)
+    """  #428 (line in Coconut source)
+    return _coconut_tail_call_of(term)("marker", attributes, *inside)  #429 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(marker_)  #407 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(marker_)  #425 (line in Coconut source)
 
 
-@_coconut_tco  #414 (line in Coconut source)
-def mask_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #414 (line in Coconut source)
+@_coconut_tco  #432 (line in Coconut source)
+def mask_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #432 (line in Coconut source)
     """
     mask_ :: Term result => [Attribute] -> result
-    """  #417 (line in Coconut source)
-    return _coconut_tail_call_of(term)("mask", attributes, *inside)  #418 (line in Coconut source)
+    """  #435 (line in Coconut source)
+    return _coconut_tail_call_of(term)("mask", attributes, *inside)  #436 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mask_)  #414 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mask_)  #432 (line in Coconut source)
 
 
-@_coconut_tco  #421 (line in Coconut source)
-def metadata_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #421 (line in Coconut source)
+@_coconut_tco  #439 (line in Coconut source)
+def metadata_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #439 (line in Coconut source)
     """
     metadata_ :: Term result => [Attribute] -> result
-    """  #424 (line in Coconut source)
-    return _coconut_tail_call_of(term)("metadata", attributes, *inside)  #425 (line in Coconut source)
+    """  #442 (line in Coconut source)
+    return _coconut_tail_call_of(term)("metadata", attributes, *inside)  #443 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(metadata_)  #421 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(metadata_)  #439 (line in Coconut source)
 
 
-@_coconut_tco  #428 (line in Coconut source)
-def missingGlyph_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #428 (line in Coconut source)
+@_coconut_tco  #446 (line in Coconut source)
+def missingGlyph_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #446 (line in Coconut source)
     """
     missingGlyph_ :: Term result => [Attribute] -> result
-    """  #431 (line in Coconut source)
-    return _coconut_tail_call_of(term)("missing-glyph", attributes, *inside)  #432 (line in Coconut source)
+    """  #449 (line in Coconut source)
+    return _coconut_tail_call_of(term)("missing-glyph", attributes, *inside)  #450 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(missingGlyph_)  #428 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(missingGlyph_)  #446 (line in Coconut source)
 
 
-@_coconut_tco  #435 (line in Coconut source)
-def mpath_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #435 (line in Coconut source)
+@_coconut_tco  #453 (line in Coconut source)
+def mpath_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #453 (line in Coconut source)
     """
     mpath_ :: Term result => [Attribute] -> result
-    """  #438 (line in Coconut source)
-    return _coconut_tail_call_of(term)("mpath", attributes, *inside)  #439 (line in Coconut source)
+    """  #456 (line in Coconut source)
+    return _coconut_tail_call_of(term)("mpath", attributes, *inside)  #457 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mpath_)  #435 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mpath_)  #453 (line in Coconut source)
 
 
-@_coconut_tco  #442 (line in Coconut source)
-def path_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #442 (line in Coconut source)
+@_coconut_tco  #460 (line in Coconut source)
+def path_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #460 (line in Coconut source)
     """
     path_ :: Term result => [Attribute] -> result
-    """  #445 (line in Coconut source)
-    return _coconut_tail_call_of(term)("path", attributes, *inside)  #446 (line in Coconut source)
+    """  #463 (line in Coconut source)
+    return _coconut_tail_call_of(term)("path", attributes, *inside)  #464 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(path_)  #442 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(path_)  #460 (line in Coconut source)
 
 
-@_coconut_tco  #449 (line in Coconut source)
-def pattern_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #449 (line in Coconut source)
+@_coconut_tco  #467 (line in Coconut source)
+def pattern_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #467 (line in Coconut source)
     """
     pattern_ :: Term result => [Attribute] -> result
-    """  #452 (line in Coconut source)
-    return _coconut_tail_call_of(term)("pattern", attributes, *inside)  #453 (line in Coconut source)
+    """  #470 (line in Coconut source)
+    return _coconut_tail_call_of(term)("pattern", attributes, *inside)  #471 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pattern_)  #449 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pattern_)  #467 (line in Coconut source)
 
 
-@_coconut_tco  #456 (line in Coconut source)
-def polygon_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #456 (line in Coconut source)
+@_coconut_tco  #474 (line in Coconut source)
+def polygon_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #474 (line in Coconut source)
     """
     polygon_ :: Term result => [Attribute] -> result
-    """  #459 (line in Coconut source)
-    return _coconut_tail_call_of(term)("polygon", attributes, *inside)  #460 (line in Coconut source)
+    """  #477 (line in Coconut source)
+    return _coconut_tail_call_of(term)("polygon", attributes, *inside)  #478 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(polygon_)  #456 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(polygon_)  #474 (line in Coconut source)
 
 
-@_coconut_tco  #463 (line in Coconut source)
-def polyline_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #463 (line in Coconut source)
+@_coconut_tco  #481 (line in Coconut source)
+def polyline_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #481 (line in Coconut source)
     """
     polyline_ :: Term result => [Attribute] -> result
-    """  #466 (line in Coconut source)
-    return _coconut_tail_call_of(term)("polyline", attributes, *inside)  #467 (line in Coconut source)
+    """  #484 (line in Coconut source)
+    return _coconut_tail_call_of(term)("polyline", attributes, *inside)  #485 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(polyline_)  #463 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(polyline_)  #481 (line in Coconut source)
 
 
-@_coconut_tco  #470 (line in Coconut source)
-def radialGradient_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #470 (line in Coconut source)
+@_coconut_tco  #488 (line in Coconut source)
+def radialGradient_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #488 (line in Coconut source)
     """
     radialGradient_ :: Term result => [Attribute] -> result
-    """  #473 (line in Coconut source)
-    return _coconut_tail_call_of(term)("radialGradient", attributes, *inside)  #474 (line in Coconut source)
+    """  #491 (line in Coconut source)
+    return _coconut_tail_call_of(term)("radialGradient", attributes, *inside)  #492 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(radialGradient_)  #470 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(radialGradient_)  #488 (line in Coconut source)
 
 
-@_coconut_tco  #477 (line in Coconut source)
-def rect_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #477 (line in Coconut source)
+@_coconut_tco  #495 (line in Coconut source)
+def rect_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #495 (line in Coconut source)
     """
     rect_ :: Term result => [Attribute] -> result
-    """  #480 (line in Coconut source)
-    return _coconut_tail_call_of(term)("rect", attributes, *inside)  #481 (line in Coconut source)
+    """  #498 (line in Coconut source)
+    return _coconut_tail_call_of(term)("rect", attributes, *inside)  #499 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rect_)  #477 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rect_)  #495 (line in Coconut source)
 
 
-@_coconut_tco  #484 (line in Coconut source)
-def script_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #484 (line in Coconut source)
+@_coconut_tco  #502 (line in Coconut source)
+def script_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #502 (line in Coconut source)
     """
     script_ :: Term result => [Attribute] -> result
-    """  #487 (line in Coconut source)
-    return _coconut_tail_call_of(term)("script", attributes, *inside)  #488 (line in Coconut source)
+    """  #505 (line in Coconut source)
+    return _coconut_tail_call_of(term)("script", attributes, *inside)  #506 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(script_)  #484 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(script_)  #502 (line in Coconut source)
 
 
-@_coconut_tco  #491 (line in Coconut source)
-def set_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #491 (line in Coconut source)
+@_coconut_tco  #509 (line in Coconut source)
+def set_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #509 (line in Coconut source)
     """
     set_ :: Term result => [Attribute] -> result
-    """  #494 (line in Coconut source)
-    return _coconut_tail_call_of(term)("set", attributes, *inside)  #495 (line in Coconut source)
+    """  #512 (line in Coconut source)
+    return _coconut_tail_call_of(term)("set", attributes, *inside)  #513 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(set_)  #491 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(set_)  #509 (line in Coconut source)
 
 
-@_coconut_tco  #498 (line in Coconut source)
-def stop_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #498 (line in Coconut source)
+@_coconut_tco  #516 (line in Coconut source)
+def stop_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #516 (line in Coconut source)
     """
     stop_ :: Term result => [Attribute] -> result
-    """  #501 (line in Coconut source)
-    return _coconut_tail_call_of(term)("stop", attributes, *inside)  #502 (line in Coconut source)
+    """  #519 (line in Coconut source)
+    return _coconut_tail_call_of(term)("stop", attributes, *inside)  #520 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stop_)  #498 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stop_)  #516 (line in Coconut source)
 
 
-@_coconut_tco  #505 (line in Coconut source)
-def style_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #505 (line in Coconut source)
+@_coconut_tco  #523 (line in Coconut source)
+def style_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #523 (line in Coconut source)
     """
     style_ :: Term result => [Attribute] -> result
-    """  #508 (line in Coconut source)
-    return _coconut_tail_call_of(term)("style", attributes, *inside)  #509 (line in Coconut source)
+    """  #526 (line in Coconut source)
+    return _coconut_tail_call_of(term)("style", attributes, *inside)  #527 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(style_)  #505 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(style_)  #523 (line in Coconut source)
 
 
-@_coconut_tco  #512 (line in Coconut source)
-def svg_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #512 (line in Coconut source)
+@_coconut_tco  #530 (line in Coconut source)
+def svg_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #530 (line in Coconut source)
     """
     svg_ :: Term result => [Attribute] -> result
-    """  #515 (line in Coconut source)
-    return _coconut_tail_call_of(term)("svg", attributes, *inside)  #516 (line in Coconut source)
+    """  #533 (line in Coconut source)
+    return _coconut_tail_call_of(term)("svg", attributes, *inside)  #534 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(svg_)  #512 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(svg_)  #530 (line in Coconut source)
 
 
-@_coconut_tco  #519 (line in Coconut source)
-def switch_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #519 (line in Coconut source)
+@_coconut_tco  #537 (line in Coconut source)
+def switch_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #537 (line in Coconut source)
     """
     switch_ :: Term result => [Attribute] -> result
-    """  #522 (line in Coconut source)
-    return _coconut_tail_call_of(term)("switch", attributes, *inside)  #523 (line in Coconut source)
+    """  #540 (line in Coconut source)
+    return _coconut_tail_call_of(term)("switch", attributes, *inside)  #541 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(switch_)  #519 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(switch_)  #537 (line in Coconut source)
 
 
-@_coconut_tco  #526 (line in Coconut source)
-def symbol_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #526 (line in Coconut source)
+@_coconut_tco  #544 (line in Coconut source)
+def symbol_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #544 (line in Coconut source)
     """
     symbol_ :: Term result => [Attribute] -> result
-    """  #529 (line in Coconut source)
-    return _coconut_tail_call_of(term)("symbol", attributes, *inside)  #530 (line in Coconut source)
+    """  #547 (line in Coconut source)
+    return _coconut_tail_call_of(term)("symbol", attributes, *inside)  #548 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(symbol_)  #526 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(symbol_)  #544 (line in Coconut source)
 
 
-@_coconut_tco  #533 (line in Coconut source)
-def text_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #533 (line in Coconut source)
+@_coconut_tco  #551 (line in Coconut source)
+def text_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #551 (line in Coconut source)
     """
     text_ :: Term result => [Attribute] -> result
-    """  #536 (line in Coconut source)
-    return _coconut_tail_call_of(term)("text", attributes, *inside)  #537 (line in Coconut source)
+    """  #554 (line in Coconut source)
+    return _coconut_tail_call_of(term)("text", attributes, *inside)  #555 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(text_)  #533 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(text_)  #551 (line in Coconut source)
 
 
-@_coconut_tco  #540 (line in Coconut source)
-def textPath_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #540 (line in Coconut source)
+@_coconut_tco  #558 (line in Coconut source)
+def textPath_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #558 (line in Coconut source)
     """
     textPath_ :: Term result => [Attribute] -> result
-    """  #543 (line in Coconut source)
-    return _coconut_tail_call_of(term)("textPath", attributes, *inside)  #544 (line in Coconut source)
+    """  #561 (line in Coconut source)
+    return _coconut_tail_call_of(term)("textPath", attributes, *inside)  #562 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(textPath_)  #540 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(textPath_)  #558 (line in Coconut source)
 
 
-@_coconut_tco  #547 (line in Coconut source)
-def title_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #547 (line in Coconut source)
+@_coconut_tco  #565 (line in Coconut source)
+def title_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #565 (line in Coconut source)
     """
     title_ :: Term result => [Attribute] -> result
-    """  #550 (line in Coconut source)
-    return _coconut_tail_call_of(term)("title", attributes, *inside)  #551 (line in Coconut source)
+    """  #568 (line in Coconut source)
+    return _coconut_tail_call_of(term)("title", attributes, *inside)  #569 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(title_)  #547 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(title_)  #565 (line in Coconut source)
 
 
-@_coconut_tco  #554 (line in Coconut source)
-def tref_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #554 (line in Coconut source)
+@_coconut_tco  #572 (line in Coconut source)
+def tref_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #572 (line in Coconut source)
     """
     tref_ :: Term result => [Attribute] -> result
-    """  #557 (line in Coconut source)
-    return _coconut_tail_call_of(term)("tref", attributes, *inside)  #558 (line in Coconut source)
+    """  #575 (line in Coconut source)
+    return _coconut_tail_call_of(term)("tref", attributes, *inside)  #576 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tref_)  #554 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tref_)  #572 (line in Coconut source)
 
 
-@_coconut_tco  #561 (line in Coconut source)
-def tspan_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #561 (line in Coconut source)
+@_coconut_tco  #579 (line in Coconut source)
+def tspan_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #579 (line in Coconut source)
     """
     tspan_ :: Term result => [Attribute] -> result
-    """  #564 (line in Coconut source)
-    return _coconut_tail_call_of(term)("tspan", attributes, *inside)  #565 (line in Coconut source)
+    """  #582 (line in Coconut source)
+    return _coconut_tail_call_of(term)("tspan", attributes, *inside)  #583 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tspan_)  #561 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tspan_)  #579 (line in Coconut source)
 
 
-@_coconut_tco  #568 (line in Coconut source)
-def use_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #568 (line in Coconut source)
+@_coconut_tco  #586 (line in Coconut source)
+def use_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #586 (line in Coconut source)
     """
     use_ :: Term result => [Attribute] -> result
-    """  #571 (line in Coconut source)
-    return _coconut_tail_call_of(term)("use", attributes, *inside)  #572 (line in Coconut source)
+    """  #589 (line in Coconut source)
+    return _coconut_tail_call_of(term)("use", attributes, *inside)  #590 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(use_)  #568 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(use_)  #586 (line in Coconut source)
 
 
-@_coconut_tco  #575 (line in Coconut source)
-def view_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #575 (line in Coconut source)
+@_coconut_tco  #593 (line in Coconut source)
+def view_(attributes: _coconut.typing.Iterable[Attribute]=(), *inside: _coconut.typing.Union[str, Element]) -> Element:  #593 (line in Coconut source)
     """
     view_ :: Term result => [Attribute] -> result
-    """  #578 (line in Coconut source)
-    return _coconut_tail_call_of(term)("view", attributes, *inside)  #579 (line in Coconut source)
+    """  #596 (line in Coconut source)
+    return _coconut_tail_call_of(term)("view", attributes, *inside)  #597 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(view_)  #575 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(view_)  #593 (line in Coconut source)
 
 
-@_coconut_tco  #582 (line in Coconut source)
-def vkern_(attributes: _coconut.typing.Iterable[Attribute]=()) -> Element:  #582 (line in Coconut source)
+@_coconut_tco  #600 (line in Coconut source)
+def vkern_(attributes: _coconut.typing.Iterable[Attribute]=()) -> Element:  #600 (line in Coconut source)
     """
     vkern_ :: [Attribute] -> Element
-    """  #585 (line in Coconut source)
-    return _coconut_tail_call_of(term)("vkern", attributes)  #586 (line in Coconut source)
+    """  #603 (line in Coconut source)
+    return _coconut_tail_call_of(term)("vkern", attributes)  #604 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(vkern_)  #582 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(vkern_)  #600 (line in Coconut source)
 
 
-__all__ = [  #589 (line in Coconut source)
-    "doctype",  #590 (line in Coconut source)
-    "svg11_",  #591 (line in Coconut source)
-    "a_",  #592 (line in Coconut source)
-    "altGlyph_",  #593 (line in Coconut source)
-    "altGlyphDef_",  #594 (line in Coconut source)
-    "altGlyphItem_",  #595 (line in Coconut source)
-    "animate_",  #596 (line in Coconut source)
-    "animateColor_",  #597 (line in Coconut source)
-    "animateMotion_",  #598 (line in Coconut source)
-    "animateTransform_",  #599 (line in Coconut source)
-    "circle_",  #600 (line in Coconut source)
-    "clipPath_",  #601 (line in Coconut source)
-    "colorProfile_",  #602 (line in Coconut source)
-    "cursor_",  #603 (line in Coconut source)
-    "defs_",  #604 (line in Coconut source)
-    "desc_",  #605 (line in Coconut source)
-    "ellipse_",  #606 (line in Coconut source)
-    "feBlend_",  #607 (line in Coconut source)
-    "feColorMatrix_",  #608 (line in Coconut source)
-    "feComponentTransfer_",  #609 (line in Coconut source)
-    "feComposite_",  #610 (line in Coconut source)
-    "feConvolveMatrix_",  #611 (line in Coconut source)
-    "feDiffuseLighting_",  #612 (line in Coconut source)
-    "feDisplacementMap_",  #613 (line in Coconut source)
-    "feDistantLight_",  #614 (line in Coconut source)
-    "feFlood_",  #615 (line in Coconut source)
-    "feFuncA_",  #616 (line in Coconut source)
-    "feFuncB_",  #617 (line in Coconut source)
-    "feFuncG_",  #618 (line in Coconut source)
-    "feFuncR_",  #619 (line in Coconut source)
-    "feGaussianBlur_",  #620 (line in Coconut source)
-    "feImage_",  #621 (line in Coconut source)
-    "feMerge_",  #622 (line in Coconut source)
-    "feMergeNode_",  #623 (line in Coconut source)
-    "feMorphology_",  #624 (line in Coconut source)
-    "feOffset_",  #625 (line in Coconut source)
-    "fePointLight_",  #626 (line in Coconut source)
-    "feSpecularLighting_",  #627 (line in Coconut source)
-    "feSpotLight_",  #628 (line in Coconut source)
-    "feTile_",  #629 (line in Coconut source)
-    "feTurbulence_",  #630 (line in Coconut source)
-    "filter_",  #631 (line in Coconut source)
-    "font_",  #632 (line in Coconut source)
-    "fontFace_",  #633 (line in Coconut source)
-    "fontFaceFormat_",  #634 (line in Coconut source)
-    "fontFaceName_",  #635 (line in Coconut source)
-    "fontFaceSrc_",  #636 (line in Coconut source)
-    "fontFaceUri_",  #637 (line in Coconut source)
-    "foreignObject_",  #638 (line in Coconut source)
-    "g_",  #639 (line in Coconut source)
-    "glyph_",  #640 (line in Coconut source)
-    "glyphRef_",  #641 (line in Coconut source)
-    "hkern_",  #642 (line in Coconut source)
-    "image_",  #643 (line in Coconut source)
-    "line_",  #644 (line in Coconut source)
-    "linearGradient_",  #645 (line in Coconut source)
-    "marker_",  #646 (line in Coconut source)
-    "mask_",  #647 (line in Coconut source)
-    "metadata_",  #648 (line in Coconut source)
-    "missingGlyph_",  #649 (line in Coconut source)
-    "mpath_",  #650 (line in Coconut source)
-    "path_",  #651 (line in Coconut source)
-    "pattern_",  #652 (line in Coconut source)
-    "polygon_",  #653 (line in Coconut source)
-    "polyline_",  #654 (line in Coconut source)
-    "radialGradient_",  #655 (line in Coconut source)
-    "rect_",  #656 (line in Coconut source)
-    "script_",  #657 (line in Coconut source)
-    "set_",  #658 (line in Coconut source)
-    "stop_",  #659 (line in Coconut source)
-    "style_",  #660 (line in Coconut source)
-    "svg_",  #661 (line in Coconut source)
-    "switch_",  #662 (line in Coconut source)
-    "symbol_",  #663 (line in Coconut source)
-    "text_",  #664 (line in Coconut source)
-    "textPath_",  #665 (line in Coconut source)
-    "title_",  #666 (line in Coconut source)
-    "tref_",  #667 (line in Coconut source)
-    "tspan_",  #668 (line in Coconut source)
-    "use_",  #669 (line in Coconut source)
-    "view_",  #670 (line in Coconut source)
-    "vkern_"]  #671 (line in Coconut source)
+__all__ = [  #607 (line in Coconut source)
+    "doctype",  #608 (line in Coconut source)
+    "svg11_",  #609 (line in Coconut source)
+    "a_",  #610 (line in Coconut source)
+    "altGlyph_",  #611 (line in Coconut source)
+    "altGlyphDef_",  #612 (line in Coconut source)
+    "altGlyphItem_",  #613 (line in Coconut source)
+    "animate_",  #614 (line in Coconut source)
+    "animateColor_",  #615 (line in Coconut source)
+    "animateMotion_",  #616 (line in Coconut source)
+    "animateTransform_",  #617 (line in Coconut source)
+    "circle_",  #618 (line in Coconut source)
+    "clipPath_",  #619 (line in Coconut source)
+    "colorProfile_",  #620 (line in Coconut source)
+    "cursor_",  #621 (line in Coconut source)
+    "defs_",  #622 (line in Coconut source)
+    "desc_",  #623 (line in Coconut source)
+    "ellipse_",  #624 (line in Coconut source)
+    "feBlend_",  #625 (line in Coconut source)
+    "feColorMatrix_",  #626 (line in Coconut source)
+    "feComponentTransfer_",  #627 (line in Coconut source)
+    "feComposite_",  #628 (line in Coconut source)
+    "feConvolveMatrix_",  #629 (line in Coconut source)
+    "feDiffuseLighting_",  #630 (line in Coconut source)
+    "feDisplacementMap_",  #631 (line in Coconut source)
+    "feDistantLight_",  #632 (line in Coconut source)
+    "feFlood_",  #633 (line in Coconut source)
+    "feFuncA_",  #634 (line in Coconut source)
+    "feFuncB_",  #635 (line in Coconut source)
+    "feFuncG_",  #636 (line in Coconut source)
+    "feFuncR_",  #637 (line in Coconut source)
+    "feGaussianBlur_",  #638 (line in Coconut source)
+    "feImage_",  #639 (line in Coconut source)
+    "feMerge_",  #640 (line in Coconut source)
+    "feMergeNode_",  #641 (line in Coconut source)
+    "feMorphology_",  #642 (line in Coconut source)
+    "feOffset_",  #643 (line in Coconut source)
+    "fePointLight_",  #644 (line in Coconut source)
+    "feSpecularLighting_",  #645 (line in Coconut source)
+    "feSpotLight_",  #646 (line in Coconut source)
+    "feTile_",  #647 (line in Coconut source)
+    "feTurbulence_",  #648 (line in Coconut source)
+    "filter_",  #649 (line in Coconut source)
+    "font_",  #650 (line in Coconut source)
+    "fontFace_",  #651 (line in Coconut source)
+    "fontFaceFormat_",  #652 (line in Coconut source)
+    "fontFaceName_",  #653 (line in Coconut source)
+    "fontFaceSrc_",  #654 (line in Coconut source)
+    "fontFaceUri_",  #655 (line in Coconut source)
+    "foreignObject_",  #656 (line in Coconut source)
+    "g_",  #657 (line in Coconut source)
+    "glyph_",  #658 (line in Coconut source)
+    "glyphRef_",  #659 (line in Coconut source)
+    "hkern_",  #660 (line in Coconut source)
+    "image_",  #661 (line in Coconut source)
+    "line_",  #662 (line in Coconut source)
+    "linearGradient_",  #663 (line in Coconut source)
+    "marker_",  #664 (line in Coconut source)
+    "mask_",  #665 (line in Coconut source)
+    "metadata_",  #666 (line in Coconut source)
+    "missingGlyph_",  #667 (line in Coconut source)
+    "mpath_",  #668 (line in Coconut source)
+    "path_",  #669 (line in Coconut source)
+    "pattern_",  #670 (line in Coconut source)
+    "polygon_",  #671 (line in Coconut source)
+    "polyline_",  #672 (line in Coconut source)
+    "radialGradient_",  #673 (line in Coconut source)
+    "rect_",  #674 (line in Coconut source)
+    "script_",  #675 (line in Coconut source)
+    "set_",  #676 (line in Coconut source)
+    "stop_",  #677 (line in Coconut source)
+    "style_",  #678 (line in Coconut source)
+    "svg_",  #679 (line in Coconut source)
+    "switch_",  #680 (line in Coconut source)
+    "symbol_",  #681 (line in Coconut source)
+    "text_",  #682 (line in Coconut source)
+    "textPath_",  #683 (line in Coconut source)
+    "title_",  #684 (line in Coconut source)
+    "tref_",  #685 (line in Coconut source)
+    "tspan_",  #686 (line in Coconut source)
+    "use_",  #687 (line in Coconut source)
+    "view_",  #688 (line in Coconut source)
+    "vkern_"]  #689 (line in Coconut source)

@@ -186,7 +186,14 @@ def shakeRebuildApply(opts: ShakeOptions, path: str) -> Rebuild =
     shakeRebuildApply :: ShakeOptions -> (FilePath -> Rebuild)
     -- the last pattern that matches decides
     """
-    next((rebuild for rebuild, pattern in reversed(opts.shakeRebuild) if pattern ?== path), RebuildNormal())
+    next(
+        (
+            rebuild
+            for rebuild, pattern in reversed(opts.shakeRebuild)
+            if pattern ?== path
+        ),
+        RebuildNormal(),
+    )
 
 
 def shakeAbbreviationsApply(opts: ShakeOptions, msg: str) -> str =

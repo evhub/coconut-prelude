@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9006115d
+# __coconut_hash__ = 0x1afe8a9d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/System/Log/FastLogger/File.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -194,51 +194,55 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(check)  #52 (line in Coconut so
 def _rotate(path: str, kept: int) -> Unit:  #60 (line in Coconut source)
     backup = lambda i: f"{path}.{i}"  #61 (line in Coconut source)
     missing = next((i for i in range(kept - 1) if not _path.exists(backup(i))), kept - 1)  #62 (line in Coconut source)
-    moves = [(backup(i - 1), backup(i)) for i in range(missing, 0, -1)] + [(path, backup(0)),]  #63 (line in Coconut source)
-    consume(starmap(_move, moves))  #64 (line in Coconut source)
-    return ()  #65 (line in Coconut source)
+    moves = [(backup(i - 1), backup(i)) for i in range(missing, 0, -1)] + [  #63 (line in Coconut source)
+        (path, backup(0)),]  #64 (line in Coconut source)
+    consume(starmap(_move, moves))  #66 (line in Coconut source)
+    return ()  #67 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rotate)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #68 (line in Coconut source)
-def _move(old: str, new: str) -> None:  #68 (line in Coconut source)
-    if _path.exists(old):  #68 (line in Coconut source)
-        return _coconut_tail_call_of(_os.replace)(old, new)  #68 (line in Coconut source)
-    return None  #68 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def _move(old: str, new: str) -> None:  #70 (line in Coconut source)
+    if _path.exists(old):  #71 (line in Coconut source)
+        return _coconut_tail_call_of(_os.replace)(old, new)  #71 (line in Coconut source)
+    return None  #70 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_move)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_move)  #70 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def rotate(spec: FileLogSpec) -> IO[Unit]:  #71 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def rotate(spec: FileLogSpec) -> IO[Unit]:  #75 (line in Coconut source)
     """
     rotate :: FileLogSpec -> IO ()
     -- renames a log file to its first backup, after renaming that to the second, and so on
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _rotate(spec.log_file, spec.log_backup_number) if spec.log_backup_number > 0 else ())  #76 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #80 (line in Coconut source)
+        lambda: _rotate(  #81 (line in Coconut source)
+            spec.log_file, spec.log_backup_number  #82 (line in Coconut source)
+        ) if spec.log_backup_number > 0 else ())  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotate)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotate)  #75 (line in Coconut source)
 
 
-@_coconut_tco  #79 (line in Coconut source)
-def prefixTime(time: FormattedTime, path: str) -> str:  #79 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
+def prefixTime(time: FormattedTime, path: str) -> str:  #87 (line in Coconut source)
     """
     prefixTime :: FormattedTime -> FilePath -> FilePath
     -- prefixTime("23-Dec-2026", "logs/app.log") is "logs/23-Dec-2026-app.log"
-    """  #83 (line in Coconut source)
-    return _coconut_tail_call_of(_path.join)(_path.dirname(path), f"{time}-{_path.basename(path)}")  #84 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    return _coconut_tail_call_of(_path.join)(_path.dirname(path), f"{time}-{_path.basename(path)}")  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prefixTime)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prefixTime)  #87 (line in Coconut source)
 
 
-__all__ = [  #87 (line in Coconut source)
-    "FileLogSpec",  #88 (line in Coconut source)
-    "TimedFileLogSpec",  #89 (line in Coconut source)
-    "check",  #90 (line in Coconut source)
-    "rotate",  #91 (line in Coconut source)
-    "prefixTime"]  #92 (line in Coconut source)
+__all__ = [  #95 (line in Coconut source)
+    "FileLogSpec",  #96 (line in Coconut source)
+    "TimedFileLogSpec",  #97 (line in Coconut source)
+    "check",  #98 (line in Coconut source)
+    "rotate",  #99 (line in Coconut source)
+    "prefixTime"]  #100 (line in Coconut source)

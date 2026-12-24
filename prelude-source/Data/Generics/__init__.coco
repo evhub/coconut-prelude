@@ -189,7 +189,10 @@ def something(query: T.Any -> Maybe, x: T.Any) -> Maybe =
 
 
 def _first(query: T.Any -> Maybe, xs: T.Any$[]) -> Maybe =
-    next((r for r in (something(query, child) for child in xs) if r `isinstance` Just), nothing)
+    next(
+        (r for r in (something(query, child) for child in xs) if r `isinstance` Just),
+        nothing,
+    )
 
 
 def synthesize[S, R](init: S, op: (R, S) -> S, func: (T.Any, S) -> R, x: T.Any) -> R =

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x322d4d30
+# __coconut_hash__ = 0xc739fb5c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/MaxFlow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -103,173 +103,178 @@ from prelude.Data.Graph.Inductive.Graph import edges  #10 (line in Coconut sourc
 from prelude.Data.Graph.Inductive.Graph import emap  #10 (line in Coconut source)
 from prelude.Data.Graph.Inductive.Graph import insEdges  #10 (line in Coconut source)
 from prelude.Data.Graph.Inductive.Graph import out  #10 (line in Coconut source)
-from prelude.Data.Graph.Inductive.PatriciaTree import _change_edge  #11 (line in Coconut source)
-from prelude.Data.Graph.Inductive.Query.BFS import _lesp  #12 (line in Coconut source)
+from prelude.Data.Graph.Inductive.PatriciaTree import _change_edge  #20 (line in Coconut source)
+from prelude.Data.Graph.Inductive.Query.BFS import _lesp  #21 (line in Coconut source)
 
 
 #: an edge's capacity, its flow, and how much more could go through it
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #16 (line in Coconut source)
-if TYPE_CHECKING:  #16 (line in Coconut source)
-    Flow = _coconut.TypeAliasType("Flow", '(_coconut.typing.Tuple[_coconut_typevar_B_0, _coconut_typevar_B_0, _coconut_typevar_B_0])', type_params=(_coconut_typevar_B_0,))  # type: _coconut.typing.TypeAlias  #16 (line in Coconut source)
-else:  #16 (line in Coconut source)
-    Flow = _coconut_type_alias('Flow', '(_coconut.typing.Tuple[_coconut_typevar_B_0, _coconut_typevar_B_0, _coconut_typevar_B_0])', _coconut.globals(), None, None, (_coconut_typevar_B_0,))  #16 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #25 (line in Coconut source)
+if TYPE_CHECKING:  #25 (line in Coconut source)
+    Flow = _coconut.TypeAliasType("Flow", '(_coconut.typing.Tuple[_coconut_typevar_B_0, _coconut_typevar_B_0, _coconut_typevar_B_0])', type_params=(_coconut_typevar_B_0,))  # type: _coconut.typing.TypeAlias  #25 (line in Coconut source)
+else:  #25 (line in Coconut source)
+    Flow = _coconut_type_alias('Flow', '(_coconut.typing.Tuple[_coconut_typevar_B_0, _coconut_typevar_B_0, _coconut_typevar_B_0])', _coconut.globals(), None, None, (_coconut_typevar_B_0,))  #25 (line in Coconut source)
 
 
 
-def getRevEdges(es: _coconut.typing.Iterable[Edge]) -> T.List[LEdge[int]]:  #19 (line in Coconut source)
+def getRevEdges(es: _coconut.typing.Iterable[Edge]) -> T.List[LEdge[int]]:  #28 (line in Coconut source)
     """
     getRevEdges :: Num b => [Edge] -> [LEdge b]
     -- edges with no capacity in the other direction of those that only go in
     --  one, through which a flow can be taken back
-    """  #24 (line in Coconut source)
-    _coconut_where_there_0 = dict.fromkeys(es)  #26 (line in Coconut source)
+    """  #33 (line in Coconut source)
+    _coconut_where_there_0 = dict.fromkeys(es)  #35 (line in Coconut source)
 
 
-    return [(w, v, 0) for v, w in _coconut_where_there_0 if (w, v) not in _coconut_where_there_0]  #25 (line in Coconut source)
+    return [(w, v, 0) for v, w in _coconut_where_there_0 if (w, v) not in _coconut_where_there_0]  #34 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRevEdges)  #19 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRevEdges)  #28 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #29 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #38 (line in Coconut source)
 
-@_coconut_tco  #29 (line in Coconut source)
-def augmentGraph(g: Gr[_coconut_typevar_A_0, T.Any]) -> Gr[_coconut_typevar_A_0, Flow[T.Any]]:  #29 (line in Coconut source)
+@_coconut_tco  #38 (line in Coconut source)
+def augmentGraph(g: Gr[_coconut_typevar_A_0, T.Any]) -> Gr[_coconut_typevar_A_0, Flow[T.Any]]:  #38 (line in Coconut source)
     """
     augmentGraph :: (DynGraph gr, Num b) => gr a b -> gr a (b, b, b)
-    """  #32 (line in Coconut source)
-    return _coconut_tail_call_of(emap)(lambda c: (c, 0, c), insEdges(getRevEdges(edges(g)), g))  #33 (line in Coconut source)
+    """  #41 (line in Coconut source)
+    return _coconut_tail_call_of(emap)(lambda c: (c, 0, c), insEdges(getRevEdges(edges(g)), g))  #42 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(augmentGraph)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(augmentGraph)  #38 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #36 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #36 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #45 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #45 (line in Coconut source)
 
-def updateFlow(path: Path, amount: _coconut_typevar_B_1, g: Gr[_coconut_typevar_A_1, Flow[_coconut_typevar_B_1]]) -> Gr[_coconut_typevar_A_1, Flow[_coconut_typevar_B_1]]:  #36 (line in Coconut source)
+def updateFlow(path: Path, amount: _coconut_typevar_B_1, g: Gr[_coconut_typevar_A_1, Flow[_coconut_typevar_B_1]]) -> Gr[_coconut_typevar_A_1, Flow[_coconut_typevar_B_1]]:  #45 (line in Coconut source)
     """
     updateFlow :: (DynGraph gr, Num b) => Path -> b -> gr a (b, b, b) -> gr a (b, b, b)
     -- sends more along a path
-    """  #40 (line in Coconut source)
-    return reduce(lambda h, vw: _send(amount, h, *vw), zip(path, path[1:]), g)  #41 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return reduce(lambda h, vw: _send(amount, h, *vw), zip(path, path[1:]), g)  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateFlow)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateFlow)  #45 (line in Coconut source)
 
 
-@_coconut_tco  #44 (line in Coconut source)
-def _send(amount: T.Any, g: Gr[T.Any, Flow[T.Any]], v: int, w: int) -> Gr[T.Any, Flow[T.Any]]:  #44 (line in Coconut source)
+@_coconut_tco  #53 (line in Coconut source)
+def _send(  #53 (line in Coconut source)
+    amount: T.Any,  #54 (line in Coconut source)
+    g: Gr[T.Any, Flow[T.Any]],  #55 (line in Coconut source)
+    v: int,  #56 (line in Coconut source)
+    w: int  #57 (line in Coconut source)
+    ) -> Gr[T.Any, Flow[T.Any]]:  #58 (line in Coconut source)
 # (there might be several edges from v to w, but one of them has enough left)
-    return _coconut_tail_call_of((_change_edge))(w, v, const(True), _coconut_partial(_add, -amount),  #46 (line in Coconut source)
-        (_change_edge)(v, w, lambda l: l[2] >= amount, _coconut_partial(_add, amount), g))  #48 (line in Coconut source)
+    return _coconut_tail_call_of((_change_edge))(w, v, const(True), _coconut_partial(_add, -amount),  #60 (line in Coconut source)
+        (_change_edge)(v, w, lambda l: l[2] >= amount, _coconut_partial(_add, amount), g))  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_send)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_send)  #53 (line in Coconut source)
 
 
-def _add(amount: T.Any, label: Flow[T.Any]) -> Flow[T.Any]:  #53 (line in Coconut source)
-    _coconut_where_capacity_0, _coconut_where_flow_0, _coconut_where_left_0 = label  #55 (line in Coconut source)
+def _add(amount: T.Any, label: Flow[T.Any]) -> Flow[T.Any]:  #67 (line in Coconut source)
+    _coconut_where_capacity_0, _coconut_where_flow_0, _coconut_where_left_0 = label  #69 (line in Coconut source)
 
 
-    return (_coconut_where_capacity_0, _coconut_where_flow_0 + amount, _coconut_where_left_0 - amount)  #54 (line in Coconut source)
+    return (_coconut_where_capacity_0, _coconut_where_flow_0 + amount, _coconut_where_left_0 - amount)  #68 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add)  #67 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #58 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #72 (line in Coconut source)
 
-@_coconut_tco  #58 (line in Coconut source)
-def mfmg(g: Gr[_coconut_typevar_A_2, Flow[T.Any]], s: int, t: int) -> Gr[_coconut_typevar_A_2, Flow[T.Any]]:  #58 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def mfmg(g: Gr[_coconut_typevar_A_2, Flow[T.Any]], s: int, t: int) -> Gr[_coconut_typevar_A_2, Flow[T.Any]]:  #72 (line in Coconut source)
     """
     mfmg :: (DynGraph gr, Num b, Ord b) => gr a (b, b, b) -> Node -> Node -> gr a (b, b, b)
     -- increases the flow as much as it can be
-    """  #62 (line in Coconut source)
-    path = _lesp(s, t, g, lambda e: e[2][2] != 0).unLPath  #63 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    path = _lesp(s, t, g, lambda e: e[2][2] != 0).unLPath  #77 (line in Coconut source)
 # (the label of the first node isn't one of an edge)
-    if len(path) > 1:  #65 (line in Coconut source)
-        return _coconut_tail_call_of(mfmg)(updateFlow([v for v, _ in path], min((l[2] for _, l in path[1:])), g), s, t)  #65 (line in Coconut source)
-    return g  #65 (line in Coconut source)
+    if len(path) > 1:  #81 (line in Coconut source)
+        return _coconut_tail_call_of(mfmg)(updateFlow([v for v, _ in path], min((l[2] for _, l in path[1:])), g), s, t)  #80 (line in Coconut source)
+    return g  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mfmg)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mfmg)  #72 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #68 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #68 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #86 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #86 (line in Coconut source)
 
-@_coconut_tco  #68 (line in Coconut source)
-def mf(g: Gr[_coconut_typevar_A_3, _coconut_typevar_B_2], s: int, t: int) -> Gr[_coconut_typevar_A_3, Flow[_coconut_typevar_B_2]]:  #68 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def mf(g: Gr[_coconut_typevar_A_3, _coconut_typevar_B_2], s: int, t: int) -> Gr[_coconut_typevar_A_3, Flow[_coconut_typevar_B_2]]:  #86 (line in Coconut source)
     """
     mf :: (DynGraph gr, Num b, Ord b) => gr a b -> Node -> Node -> gr a (b, b, b)
-    """  #71 (line in Coconut source)
-    return _coconut_tail_call_of(mfmg)(augmentGraph(g), s, t)  #72 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call_of(mfmg)(augmentGraph(g), s, t)  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mf)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mf)  #86 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #75 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #75 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #93 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #93 (line in Coconut source)
 
-@_coconut_tco  #75 (line in Coconut source)
-def maxFlowgraph(g: Gr[_coconut_typevar_A_4, _coconut_typevar_B_3], s: int, t: int) -> Gr[_coconut_typevar_A_4, (_coconut.typing.Tuple[_coconut_typevar_B_3, _coconut_typevar_B_3])]:  #75 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def maxFlowgraph(g: Gr[_coconut_typevar_A_4, _coconut_typevar_B_3], s: int, t: int) -> Gr[_coconut_typevar_A_4, (_coconut.typing.Tuple[_coconut_typevar_B_3, _coconut_typevar_B_3])]:  #93 (line in Coconut source)
     """
     maxFlowgraph :: (DynGraph gr, Num b, Ord b) => gr a b -> Node -> Node -> gr a (b, b)
     -- the edges labeled with their flows and capacities
-    """  #79 (line in Coconut source)
-    if TYPE_CHECKING:  #80 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((flow, capacity)) for [capacity, flow, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #80 (line in Coconut source)
-    else:  #80 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #80 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #80 (line in Coconut source)
-            _coconut_match_check_0 = False  #80 (line in Coconut source)
-            if TYPE_CHECKING:  #80 (line in Coconut source)
-                _coconut_match_set_name_capacity = _coconut_sentinel  #80 (line in Coconut source)
-                _coconut_match_set_name_flow = _coconut_sentinel  #80 (line in Coconut source)
-                capacity = _coconut_sentinel  #80 (line in Coconut source)
-                flow = _coconut_sentinel  #80 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #80 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    if TYPE_CHECKING:  #98 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((flow, capacity)) for [capacity, flow, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #98 (line in Coconut source)
+    else:  #98 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #98 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #98 (line in Coconut source)
+            _coconut_match_check_0 = False  #98 (line in Coconut source)
+            if TYPE_CHECKING:  #98 (line in Coconut source)
+                _coconut_match_set_name_capacity = _coconut_sentinel  #98 (line in Coconut source)
+                _coconut_match_set_name_flow = _coconut_sentinel  #98 (line in Coconut source)
+                capacity = _coconut_sentinel  #98 (line in Coconut source)
+                flow = _coconut_sentinel  #98 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #98 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #80 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #80 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #80 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 3):  #80 (line in Coconut source)
-                    _coconut_match_set_name_capacity = _coconut_match_temp_0[0]  #80 (line in Coconut source)
-                    _coconut_match_set_name_flow = _coconut_match_temp_0[1]  #80 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #80 (line in Coconut source)
-                        _coconut_match_check_0 = True  #80 (line in Coconut source)
-            if _coconut_match_check_0:  #80 (line in Coconut source)
-                capacity = _coconut_match_set_name_capacity  #80 (line in Coconut source)
-                flow = _coconut_match_set_name_flow  #80 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #80 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'emap((def ((capacity, flow, _)) => (flow, capacity)), elfilter(l => l[0] != 0, mf(g, s, t)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #80 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #80 (line in Coconut source)
-                raise _coconut_FunctionMatchError('emap((def ((capacity, flow, _)) => (flow, capacity)), elfilter(l => l[0] != 0, mf(g, s, t)))', _coconut_match_args, _coconut_match_kwargs)  #80 (line in Coconut source)
-            return (flow, capacity)  #80 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #98 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #98 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #98 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 3):  #98 (line in Coconut source)
+                    _coconut_match_set_name_capacity = _coconut_match_temp_0[0]  #98 (line in Coconut source)
+                    _coconut_match_set_name_flow = _coconut_match_temp_0[1]  #98 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #98 (line in Coconut source)
+                        _coconut_match_check_0 = True  #98 (line in Coconut source)
+            if _coconut_match_check_0:  #98 (line in Coconut source)
+                capacity = _coconut_match_set_name_capacity  #98 (line in Coconut source)
+                flow = _coconut_match_set_name_flow  #98 (line in Coconut source)
+            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #98 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'emap((def ((capacity, flow, _)) => (flow, capacity)), elfilter(l => l[0] != 0, mf(g, s, t)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #98 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #98 (line in Coconut source)
+                raise _coconut_FunctionMatchError('emap((def ((capacity, flow, _)) => (flow, capacity)), elfilter(l => l[0] != 0, mf(g, s, t)))', _coconut_match_args, _coconut_match_kwargs)  #98 (line in Coconut source)
+            return (flow, capacity)  #98 (line in Coconut source)
 
-    return _coconut_tail_call_of(emap)((((lambda _coconut_lambda_arg_0: ([((flow, capacity)) for [capacity, flow, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), elfilter(lambda l: l[0] != 0, mf(g, s, t)))  #80 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxFlowgraph)  #75 (line in Coconut source)
+    return _coconut_tail_call_of(emap)((((lambda _coconut_lambda_arg_0: ([((flow, capacity)) for [capacity, flow, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), elfilter(lambda l: l[0] != 0, mf(g, s, t)))  #98 (line in Coconut source)
 
 
-def maxFlow(g: Gr[T.Any, T.Any], s: int, t: int) -> T.Any:  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxFlowgraph)  #93 (line in Coconut source)
+
+
+def maxFlow(g: Gr[T.Any, T.Any], s: int, t: int) -> T.Any:  #101 (line in Coconut source)
     """
     maxFlow :: (DynGraph gr, Num b, Ord b) => gr a b -> Node -> Node -> b
     -- how much can flow from s to t
-    """  #87 (line in Coconut source)
-    return sum((flow for _, _, (flow, _) in out(maxFlowgraph(g, s, t), s)))  #88 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return sum((flow for _, _, (flow, _) in out(maxFlowgraph(g, s, t), s)))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxFlow)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxFlow)  #101 (line in Coconut source)
 
 
-__all__ = [  #91 (line in Coconut source)
-    "Flow",  #92 (line in Coconut source)
-    "getRevEdges",  #93 (line in Coconut source)
-    "augmentGraph",  #94 (line in Coconut source)
-    "updateFlow",  #95 (line in Coconut source)
-    "mfmg",  #96 (line in Coconut source)
-    "mf",  #97 (line in Coconut source)
-    "maxFlowgraph",  #98 (line in Coconut source)
-    "maxFlow"]  #99 (line in Coconut source)
+__all__ = [  #109 (line in Coconut source)
+    "Flow",  #110 (line in Coconut source)
+    "getRevEdges",  #111 (line in Coconut source)
+    "augmentGraph",  #112 (line in Coconut source)
+    "updateFlow",  #113 (line in Coconut source)
+    "mfmg",  #114 (line in Coconut source)
+    "mf",  #115 (line in Coconut source)
+    "maxFlowgraph",  #116 (line in Coconut source)
+    "maxFlow"]  #117 (line in Coconut source)

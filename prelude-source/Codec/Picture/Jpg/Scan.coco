@@ -16,7 +16,14 @@ type Block = T.List[int]
 
 
 data Component(
-    name: int, across: int, down: int, table: int, width: int, height: int, columns: int, blocks: T.List[Block]
+    name: int,
+    across: int,
+    down: int,
+    table: int,
+    width: int,
+    height: int,
+    columns: int,
+    blocks: T.List[Block],
 ):
     """
     What a file has of one component: its blocks, row by row, with columns in
@@ -49,18 +56,28 @@ def read_scan(it: Scan, contents: bytes, groups: (int; int), restart: int) -> No
         return
     # (what's between these marks can be read without what's before it)
     parts = re.split(rb"\xff+[\xd0-\xd7]", contents)
-    consume(_read_part(it, part, order[i * restart : (i + 1) * restart]) for i, part in enumerate(parts))
+    consume(
+        _read_part(it, part, order[i * restart : (i + 1) * restart])
+        for i, part in enumerate(parts)
+    )
 
 
 case def _in_turn:
     """The groups of blocks that a scan has, with which of its components each block is of."""
     type(parts: Component[], groups: (int; int)) -> T.List[T.List[(int; Block)]]
     case([part], _) = [
-        [(0, part.blocks[y * part.columns + x])] for y in range(part.height) for x in range(part.width)
+        [(0, part.blocks[y * part.columns + x])]
+        for y in range(part.height)
+        for x in range(part.width)
     ]
     case(parts, (columns, rows)) = [
         [
-            (i, part.blocks[(row * part.down + y) * part.columns + column * part.across + x])
+            (
+                i,
+                part.blocks[
+                    (row * part.down + y) * part.columns + column * part.across + x
+                ],
+            )
             for i, part in enumerate(parts)
             for y in range(part.down)
             for x in range(part.across)
@@ -92,7 +109,9 @@ case def _reader:
             change, after = _number(bits, firsts, at)
             before[i] += change  # NOQA (only while a scan is being read)
             block[0] = before[i] << low  # NOQA (only while the scans are being read)
-            return _others(bits, others, block, after, 1, last, low) if last else (after, 0)
+            return (
+                _others(bits, others, block, after, 1, last, low) if last else (after, 0)
+            )
 
         return read
     case(Scan(_, 0, _, _, low)):

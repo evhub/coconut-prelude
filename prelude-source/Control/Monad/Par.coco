@@ -23,10 +23,26 @@ import typing as T
 from prelude.base.classes import Monadic, asTypeOf, \fmap, bind, liftA2, pure
 from prelude.base.io import IO, unIO
 from prelude.base.foldable import foldlM, traverse
-from prelude.base.types import Either, Left, Maybe, Just, Unit, either, maybe, nothing, Right
+from prelude.base.types import (
+    Either,
+    Left,
+    Maybe,
+    Just,
+    Unit,
+    either,
+    maybe,
+    nothing,
+    Right,
+)
 from prelude.base.operators import operator <|>
 from prelude.Control.Concurrent.Async import Async, async_, waitCatch
-from prelude.Control.Concurrent.STM.TMVar import TMVar, newEmptyTMVarIO, newTMVarIO, readTMVar, tryPutTMVar
+from prelude.Control.Concurrent.STM.TMVar import (
+    TMVar,
+    newEmptyTMVarIO,
+    newTMVarIO,
+    readTMVar,
+    tryPutTMVar,
+)
 from prelude.Control.Exception import mask, throwIO, try_
 from prelude.Control.Monad.STM import (
     STM,
@@ -53,7 +69,9 @@ data Par[A](run: Forks -> IO[A]) from Monadic[A]:
     -- run gets what all of the threads share
     """
 
-    def __fmap__[B](self, func: A -> B) -> Par[B] = Par(forks => self.run(forks) |> fmap$(func))
+    def __fmap__[B](self, func: A -> B) -> Par[B] = Par(
+        forks => self.run(forks) |> fmap$(func)
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> Par[T.Any] = Par(_ => IO(() => x))
@@ -95,7 +113,9 @@ def runParIO[A](p: Par[A]) -> IO[A] =
 def _noting[A](forks: Forks, p: Par[A]) -> IO[Either[Exception, A]] =
     """What p gives, or the exception that it raises, which is noted if it's the first."""
     try_(p.run(forks)) `bind` either$(
-        err => atomically(modifyTVar(forks.failure, first => first <|> Just(err))) |> fmap$(const(Left(err))),
+        err => atomically(
+            modifyTVar(forks.failure, first => first <|> Just(err))
+        ) |> fmap$(const(Left(err))),
         Right ..> pure,
     )
 
@@ -103,9 +123,14 @@ def _noting[A](forks: Forks, p: Par[A]) -> IO[Either[Exception, A]] =
 def _finish[A](forks: Forks, result: Either[Exception, A]) -> IO[Either[Exception, A]] =
     # (waits for all of the forks, and any that they start in the meantime)
     atomicModifyIORef(forks.started, started => ([], started)) `bind` (
-        started => traverse(waitCatch, started) `bind` (_ => _finish(forks, result)) if started
+        started => traverse(waitCatch, started) `bind` (_ => _finish(forks, result))
+        if started
         else readTVarIO(forks.failure) |> fmap$(
-            (def (first: Maybe[Exception]) -> Either[Exception, A] => maybe(result, Left, first))
+            (
+                def (first: Maybe[Exception]) -> Either[Exception, A] => maybe(
+                    result, Left, first
+                )
+            )
         )
     )
 
@@ -115,7 +140,9 @@ def fork(p: Par[T.Any]) -> Par[Unit] =
     fork :: Par () -> Par ()
     """
     Par(forks => mask(
-        _ => async_(_noting(forks, p)) `bind` (a => atomicModifyIORef(forks.started, others => (others + [a], ())))
+        _ => async_(_noting(forks, p)) `bind` (
+            a => atomicModifyIORef(forks.started, others => (others + [a], ()))
+        )
     ))
 
 
@@ -149,7 +176,9 @@ def put[A](ivar: IVar[A], x: A) -> Par[Unit] =
     -- an error if ivar is full already
     """
     _lift(atomically(tryPutTMVar(ivar.var, x)) `bind` (def (ok: bool) =>
-        pure(()) if ok else throwIO(ValueError("Control.Monad.Par.put: the IVar is already full"))
+        pure(()) if ok else throwIO(
+            ValueError("Control.Monad.Par.put: the IVar is already full")
+        )
     ))
 
 
@@ -205,10 +234,19 @@ def parMapReduceRange(
     go(*bounds) where:
         def go(low: int, high: int) -> Par[T.Any]:
             if high - low < threshold:
-                return foldlM((acc, i) => func(i) `bind` combine$(acc), init, range(low, high + 1)) `asTypeOf` _none
+                return (
+                    foldlM(
+                        (acc, i) => func(i) `bind` combine$(acc),
+                        init,
+                        range(low, high + 1),
+                    )
+                    `asTypeOf` _none
+                )
             middle = (low + high) // 2
             return spawn(go(low, middle)) `bind` (
-                left => go(middle + 1, high) `bind` (y => get(left) `bind` (x => combine(x, y)))
+                left => go(middle + 1, high) `bind` (
+                    y => get(left) `bind` (x => combine(x, y))
+                )
             )
 
 

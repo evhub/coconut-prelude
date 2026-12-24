@@ -21,7 +21,15 @@ from prelude.base.io import IO
 from prelude.base.types import Maybe, Just, Either, Left, Right, Unit, nothing
 from prelude.Control.Concurrent import forkFinally
 from prelude.Control.Concurrent.MVar import (
-    MVar, newMVar, newEmptyMVar, takeMVar, putMVar, readMVar, tryPutMVar, isEmptyMVar, modifyMVar,
+    MVar,
+    newMVar,
+    newEmptyMVar,
+    takeMVar,
+    putMVar,
+    readMVar,
+    tryPutMVar,
+    isEmptyMVar,
+    modifyMVar,
 )
 from prelude.Control.Exception import finally_, throwIO, try_
 from prelude.Test.Hspec.Core.Spec import (
@@ -38,7 +46,12 @@ def aroundWith(action: ActionWith -> ActionWith, *specs: Spec) -> Spec =
     aroundWith :: (ActionWith a -> ActionWith b) -> SpecWith a -> SpecWith b
     -- wraps every example in something that can change its argument
     """
-    mapSpecItem_(item => item._replace(itemExample=(ps, hook) => item.itemExample(ps, action ..> hook)), *specs)
+    mapSpecItem_(
+        item => item._replace(
+            itemExample=(ps, hook) => item.itemExample(ps, action ..> hook)
+        ),
+        *specs,
+    )
 
 
 def around(action: ActionWith -> IO[T.Any], *specs: Spec) -> Spec =
@@ -116,7 +129,9 @@ case def _get:
 case def _run_once:
     type(name: str, action: IO[T.Any], memo: _Memo) -> IO[(_Memo; Either[BaseException, T.Any])]
     case(name, _, Just(Left(_))) = throwIO(
-        PendingException(nothing, Just(f"exception in {name}-hook (see previous failure)"))
+        PendingException(
+            nothing, Just(f"exception in {name}-hook (see previous failure)")
+        )
     )
     case(_, _, memo and Just(result)) = IO.__pure__((memo, result))
     case(_, action, _) = try_(action) `bind` (result => pure((Just(result), result)))
@@ -138,14 +153,18 @@ def beforeAll_(action: IO[T.Any], *specs: Spec) -> Spec =
     """
     beforeAll_ :: HasCallStack => IO () -> SpecWith a -> SpecWith a
     """
-    runIO(_new_memo) `bind` (memo => before_(_memoize("beforeAll_", memo, action), *specs))
+    runIO(_new_memo) `bind` (
+        memo => before_(_memoize("beforeAll_", memo, action), *specs)
+    )
 
 
 def beforeAllWith(action: T.Any -> IO[T.Any], *specs: Spec) -> Spec =
     """
     beforeAllWith :: HasCallStack => (b -> IO a) -> SpecWith a -> SpecWith b
     """
-    runIO(_new_memo) `bind` (memo => beforeWith(x => _memoize("beforeAllWith", memo, action(x)), *specs))
+    runIO(_new_memo) `bind` (
+        memo => beforeWith(x => _memoize("beforeAllWith", memo, action(x)), *specs)
+    )
 
 
 def afterAll(action: ActionWith, *specs: Spec) -> Spec =
@@ -217,18 +236,24 @@ async def decompose(action: ActionWith -> ActionWith) -> IO[(ActionWith; IO[Unit
     case def notify:
         type(result: Either[BaseException, T.Any]) -> IO[T.Any]
         case(Left(err)) = tryPutMVar(acquired, Left(err)) `bind` (
-            while_acquiring => putMVar(released, Right(()) if while_acquiring else Left(err))
+            while_acquiring => putMVar(
+                released, Right(()) if while_acquiring else Left(err)
+            )
         )
         case(_) = putMVar(released, Right(()))
 
-    def hold(x: T.Any) -> IO[Unit] = putMVar(acquired, Right(x)) `seqM` takeMVar(do_cleanup)
+    def hold(x: T.Any) -> IO[Unit] = putMVar(acquired, Right(x)) `seqM` takeMVar(
+        do_cleanup
+    )
 
     def acquire(x: T.Any) -> IO[T.Any] =
         forkFinally(action(hold)(x), notify) `seqM` readMVar(acquired) `bind` _get
 
     # (acquire was never called if a beforeAll further out failed)
     release: IO[T.Any] = isEmptyMVar(acquired) `bind` (
-        never => pure(()) if never else putMVar(do_cleanup, ()) `seqM` takeMVar(released) `bind` _get
+        never => pure(()) if never else putMVar(do_cleanup, ()) `seqM` takeMVar(
+            released
+        ) `bind` _get
     )
     return pure((acquire, release))
 

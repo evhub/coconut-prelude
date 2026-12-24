@@ -52,7 +52,10 @@ def curvesOf(prims: Primitive$[]) -> T.List[Curve] =
 
 def primitivesOf(curves: Curve$[]) -> T.List[Primitive] =
     """curvesOf, backwards."""
-    [_PRIMITIVES[len(curve)](*(V2(point.real, point.imag) for point in curve)) for curve in curves]
+    [
+        _PRIMITIVES[len(curve)](*(V2(point.real, point.imag) for point in curve))
+        for curve in curves
+    ]
 
 
 _PRIMITIVES: T.Mapping[int, T.Any] = frozendict({2: Line, 3: Bezier, 4: CubicBezier})
@@ -61,8 +64,16 @@ _PRIMITIVES: T.Mapping[int, T.Any] = frozendict({2: Line, 3: Bezier, 4: CubicBez
 def subpaths(curves: Curve$[]) -> T.List[T.List[Curve]]:
     """The runs of curves that each start where the one before them ends."""
     all_ = list(curves)
-    breaks = [i for i, (one, other) in enumerate(zip(all_, all_[1:]), 1) if abs(other[0] - one[-1]) > _NEAR]
-    return [all_[start:end] for start, end in zip([0, *breaks], [*breaks, len(all_)]) if start < end]
+    breaks = [
+        i
+        for i, (one, other) in enumerate(zip(all_, all_[1:]), 1)
+        if abs(other[0] - one[-1]) > _NEAR
+    ]
+    return [
+        all_[start:end]
+        for start, end in zip([0, *breaks], [*breaks, len(all_)])
+        if start < end
+    ]
 
 
 # From curves to lines:
@@ -73,7 +84,9 @@ case def pointAt:
     type(curve: Curve, t: float) -> complex
     case((a, b), t) = a + (b - a) * t
     case((a, b, c), t) = a + t * (2 * (b - a) + t * (a - 2 * b + c))
-    case((a, b, c, d), t) = a + t * (3 * (b - a) + t * (3 * (a - 2 * b + c) + t * (d - 3 * c + 3 * b - a)))
+    case((a, b, c, d), t) = a + t * (
+        3 * (b - a) + t * (3 * (a - 2 * b + c) + t * (d - 3 * c + 3 * b - a))
+    )
     case(curve, _):
         raise ValueError(f"not a curve: {curve!r}")
 
@@ -101,7 +114,9 @@ def sampled(curve: Curve, radius: float, tolerance: float) -> Samples:
     if len(curve) == 2:
         return [(curve[0], directions[0]), (curve[1], directions[0])]
     # (the outline of a curve that turns a lot is longer than the curve is)
-    turn = sum(abs(phase(after / before)) for before, after in zip(directions, directions[1:]))
+    turn = sum(
+        abs(phase(after / before)) for before, after in zip(directions, directions[1:])
+    )
     steps = max(_steps(curve, tolerance), _arc_steps(turn, radius, tolerance))
     points = [curve[0], *(pointAt(curve, i / steps) for i in range(1, steps)), curve[-1]]
     middles = [
@@ -144,7 +159,10 @@ def _outline(
     there = [group for group in groups if group]
     if not there:
         return []
-    back = [[(place, -direction) for place, direction in reversed(group)] for group in reversed(there)]
+    back = [
+        [(place, -direction) for place, direction in reversed(group)]
+        for group in reversed(there)
+    ]
     side = _side$(radius, join, tolerance)
     if is_closed:
         return _loop(side(there, True)) + _loop(side(back, True))
@@ -157,14 +175,25 @@ def _outline(
     ])
 
 
-def _loop(points: complex[]) -> T.List[Curve] = list(zip(points, [*points[1:], points[0]]))
+def _loop(points: complex[]) -> T.List[Curve] = list(
+    zip(points, [*points[1:], points[0]])
+)
 
 
-def _side(radius: float, join: Join, tolerance: float, groups: T.List[Samples], is_closed: bool) -> T.List[complex]:
+def _side(
+    radius: float,
+    join: Join,
+    tolerance: float,
+    groups: T.List[Samples],
+    is_closed: bool,
+) -> T.List[complex]:
     """The points on the left of curves (as seen with y going down), and at the corners between them."""
     out = -1j * radius
     nexts = [*groups[1:], *([groups[0]] if is_closed else [])]
-    corners = [_corner(join, radius, tolerance, *before[-1], after[0][1]) for before, after in zip(groups, nexts)]
+    corners = [
+        _corner(join, radius, tolerance, *before[-1], after[0][1])
+        for before, after in zip(groups, nexts)
+    ]
     return [
         point
         for group, corner in zip_longest(groups, corners, fillvalue=[])
@@ -179,17 +208,34 @@ case def _corner:
     ]
     case(_, _, _, _, before, after if (before.conjugate() * after).real > 0.9999) = []
     # (it's inside of the corner)
-    case(_, _, _, place, before, after if (before.conjugate() * after).imag < 0) = [place]
+    case(
+        _,
+        _,
+        _,
+        place,
+        before,
+        after if (before.conjugate() * after).imag < 0
+    ) = [place]
     case(JoinRound(), radius, tolerance, place, before, after) =
         _arc(place, -1j * radius * before, abs(phase(after / before)), radius, tolerance)
     case(JoinMiter(limit), radius, _, place, before, after):
         middle = (before + after) / 2
         # (the cosine of half of the angle)
         narrow = abs(middle)
-        return [place - 1j * radius * middle / narrow**2] if narrow > max(limit / max(1, limit), 0.01) else []
+        return (
+            [place - 1j * radius * middle / narrow**2]
+            if narrow > max(limit / max(1, limit), 0.01)
+            else []
+        )
 
 
-def _arc(center: complex, start: complex, angle: float, radius: float, tolerance: float) -> T.List[complex]:
+def _arc(
+    center: complex,
+    start: complex,
+    angle: float,
+    radius: float,
+    tolerance: float,
+) -> T.List[complex]:
     """The points that are between the ends of an arc."""
     steps = _arc_steps(angle, radius, tolerance)
     return [center + start * rect(1, angle * i / steps) for i in range(1, steps)]
@@ -197,12 +243,22 @@ def _arc(center: complex, start: complex, angle: float, radius: float, tolerance
 
 case def _cap:
     """What's at the end of a line that goes in a direction, from its left to its right."""
-    type(cap: Cap, radius: float, tolerance: float, place: complex, direction: complex) -> T.List[complex]
+    type(
+        cap: Cap,
+        radius: float,
+        tolerance: float,
+        place: complex,
+        direction: complex,
+    ) -> T.List[complex]
     case(CapRound(), radius, tolerance, place, direction) =
         _arc(place, -1j * radius * direction, 3.141592653589793, radius, tolerance)
     case(CapStraight(length), radius, _, place, direction):
         ahead = place + direction * radius * length
-        return [ahead - 1j * radius * direction, ahead + 1j * radius * direction] if length else []
+        return (
+            [ahead - 1j * radius * direction, ahead + 1j * radius * direction]
+            if length
+            else []
+        )
 
 
 # Dashes:
@@ -229,11 +285,20 @@ def dashCurves(
 
 def _polyline(run: Curve[], tolerance: float) -> T.List[complex]:
     """The points of lines that are near to joined curves, without any that are in the same place."""
-    points = [run[0][0], *(point for curve in run for point in flattened(curve, tolerance)[1:])]
-    return [points[0], *(after for before, after in zip(points, points[1:]) if after != before)]
+    points = [
+        run[0][0], *(point for curve in run for point in flattened(curve, tolerance)[1:])
+    ]
+    return [
+        points[0],
+        *(after for before, after in zip(points, points[1:]) if after != before),
+    ]
 
 
-def _dashes(offset: float, pattern: DashPattern, points: T.List[complex]) -> T.List[T.List[Samples]]:
+def _dashes(
+    offset: float,
+    pattern: DashPattern,
+    points: T.List[complex],
+) -> T.List[T.List[Samples]]:
     """The parts of lines that are drawn: each is a list of the lines in it."""
     lengths = [abs(after - before) for before, after in zip(points, points[1:])]
     if not lengths:
@@ -252,7 +317,12 @@ def _dashes(offset: float, pattern: DashPattern, points: T.List[complex]) -> T.L
     ]
 
 
-def _between(points: T.List[complex], along: T.List[float], start: float, end: float) -> T.List[Samples]:
+def _between(
+    points: T.List[complex],
+    along: T.List[float],
+    start: float,
+    end: float,
+) -> T.List[Samples]:
     """The part of some lines that's between two distances."""
     first = max(0, min(bisect_right(along, start) - 1, len(points) - 2))
     last = max(first, min(bisect_left(along, end) - 1, len(points) - 2))
@@ -289,7 +359,12 @@ def dashedStrokize(
         => Float -> DashPattern -> StrokeWidth -> Join -> (Cap, Cap) -> geom -> [[Primitive]]
     -- what's around each dash. The pattern starts at an offset
     """
-    [primitivesOf(dash) for dash in dashCurves(offset, pattern, width, join, caps, curvesOf(toPrimitives(shape)))]
+    [
+        primitivesOf(dash)
+        for dash in dashCurves(
+            offset, pattern, width, join, caps, curvesOf(toPrimitives(shape))
+        )
+    ]
 
 
 def approximatePathLength(path: Path) -> float =

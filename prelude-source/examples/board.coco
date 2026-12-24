@@ -16,28 +16,85 @@ import typing as T
 from prelude import *  # NOQA (everything in the Prelude)
 from prelude.base.do_notation import do
 from prelude.Brick import (
-    App, AttrMap, BrickEvent, EventM, VtyEvent, Widget, attrMap, defaultMain, fg, get, hBox, halt, modify,
+    App,
+    AttrMap,
+    BrickEvent,
+    EventM,
+    VtyEvent,
+    Widget,
+    attrMap,
+    defaultMain,
+    fg,
+    get,
+    hBox,
+    halt,
+    modify,
     padLeftRight, showFirstCursor, str_, vBox, vLimit, withBorderStyle, zoom,
 )
 from prelude.Brick import operator <+>
-from prelude.Brick.Focus import FocusRing, focusGetCurrent, focusNext, focusPrev, focusRing, withFocusRing
+from prelude.Brick.Focus import (
+    FocusRing,
+    focusGetCurrent,
+    focusNext,
+    focusPrev,
+    focusRing,
+    withFocusRing,
+)
 from prelude.Brick.Keybindings import (
-    BindingState, KeyConfig, KeyDispatcher, KeyEventHandler, ctrl, eventNameAttr, handleKey, keyDispatcher, keyEvents,
-    keybindingAttr, keybindingHelpWidget, keybindingsFromFile, newKeyConfig, onEvent, ppBinding, toBinding,
+    BindingState,
+    KeyConfig,
+    KeyDispatcher,
+    KeyEventHandler,
+    ctrl,
+    eventNameAttr,
+    handleKey,
+    keyDispatcher,
+    keyEvents,
+    keybindingAttr,
+    keybindingHelpWidget,
+    keybindingsFromFile,
+    newKeyConfig,
+    onEvent,
+    ppBinding,
+    toBinding,
 )
 from prelude.Brick.Widgets.Border import borderAttr, borderWithLabel
 from prelude.Brick.Widgets.Border.Style import unicodeBold, unicodeRounded
 from prelude.Brick.Widgets.Center import centerLayer
-from prelude.Brick.Widgets.Edit import Editor, editor, getEditContents, handleEditorEvent, renderEditor
+from prelude.Brick.Widgets.Edit import (
+    Editor,
+    editor,
+    getEditContents,
+    handleEditorEvent,
+    renderEditor,
+)
 from prelude.Brick.Widgets.List import (
-    List, handleListEvent, list_, listInsert, listMoveTo, listRemove, listSelectedElement, listSelectedFocusedAttr,
+    List,
+    handleListEvent,
+    list_,
+    listInsert,
+    listMoveTo,
+    listRemove,
+    listSelectedElement,
+    listSelectedFocusedAttr,
     renderList,
 )
 from prelude.Control.Lens import _Just, field, ix, over, \set
 from prelude.Data.Aeson import eitherDecodeFileStrict, encodeFile
 from prelude.Data.Maybe import fromMaybe
 from prelude.Graphics.Vty import (
-    EvKey, KBackTab, KEnter, KEsc, KLeft, KRight, bold, brightBlack, cyan, defAttr, withStyle, yellow
+    EvKey,
+    KBackTab,
+    KEnter,
+    KEsc,
+    KLeft,
+    KRight,
+    bold,
+    brightBlack,
+    cyan,
+    defAttr,
+    withStyle,
+    yellow,
 )
 from prelude.System.Directory import doesFileExist
 from prelude.System.Environment import getArgs
@@ -72,10 +129,15 @@ type Handler = KeyEventHandler[Command]
 
 
 def newBoard(tasks: Tasks) -> Board =
-    Board(tuple(list_(stage, tasks.get(stage, []), 1) for stage in STAGES), focusRing(STAGES))
+    Board(
+        tuple(list_(stage, tasks.get(stage, []), 1) for stage in STAGES),
+        focusRing(STAGES),
+    )
 
 
-def tasksOf(board: Board) -> Tasks = {column.listName: list(column.listElements) for column in board.columns}
+def tasksOf(board: Board) -> Tasks = {
+    column.listName: list(column.listElements) for column in board.columns
+}
 
 
 # What happens:
@@ -117,17 +179,27 @@ def delete(board: Board) -> Board:
 
 HANDLERS: T.List[Handler] = [
     onEvent(Next(), "Go to the next column", modify(over$(field("focus"), focusNext))),
-    onEvent(Previous(), "Go to the column before", modify(over$(field("focus"), focusPrev))),
+    onEvent(
+        Previous(), "Go to the column before", modify(over$(field("focus"), focusPrev))
+    ),
     onEvent(Forward(), "Take a task to the next stage", modify(move$(1))),
     onEvent(Back(), "Take a task back a stage", modify(move$(-1))),
-    onEvent(Add(), "Write a new task", modify(set$(field("adding"), Just(editor("new", Just(1), ""))))),
+    onEvent(
+        Add(),
+        "Write a new task",
+        modify(set$(field("adding"), Just(editor("new", Just(1), "")))),
+    ),
     onEvent(Delete(), "Delete a task", modify(delete)),
     onEvent(Help(), "Show what the keys do", modify(set$(field("help"), True))),
     onEvent(Quit(), "Save, and quit", halt),
 ]
 
 EVENTS = keyEvents([
-    ("next", Next()), ("previous", Previous()), ("forward", Forward()), ("back", Back()), ("add", Add()),
+    ("next", Next()),
+    ("previous", Previous()),
+    ("forward", Forward()),
+    ("back", Back()),
+    ("add", Add()),
     ("delete", Delete()), ("help", Help()), ("quit", Quit()),
 ])
 
@@ -144,7 +216,10 @@ DEFAULTS = [
 
 
 @do
-async def handleEvent(dispatcher: KeyDispatcher[Command], event: BrickEvent[str, T.Any]) -> EventM[str, Board, Unit]:
+async def handleEvent(
+    dispatcher: KeyDispatcher[Command],
+    event: BrickEvent[str, T.Any],
+) -> EventM[str, Board, Unit]:
     board: Board = await get
     match (event, board):
         # any key puts the help away
@@ -158,7 +233,13 @@ async def handleEvent(dispatcher: KeyDispatcher[Command], event: BrickEvent[str,
             return zoom(field("adding") .. _Just, handleEditorEvent(event))
         case (VtyEvent(EvKey(key, modifiers) as pressed), _):
             known = await handleKey(dispatcher, key, modifiers)
-            return pure(()) if known else zoom(field("columns") .. ix(focused(board)), handleListEvent(pressed))
+            return (
+                pure(())
+                if known
+                else zoom(
+                    field("columns") .. ix(focused(board)), handleListEvent(pressed)
+                )
+            )
         case _:
             return pure(())
 
@@ -190,7 +271,11 @@ def drawBottom(adding: Maybe[Editor[str]]) -> Widget[str] =
 def drawColumn(is_focused: bool, column: List[str, str]) -> Widget[str] =
     withBorderStyle(unicodeBold if is_focused else unicodeRounded, borderWithLabel(
         str_(f" {column.listName} ({len(column.listElements)}) "),
-        renderList((chosen, task) => str_(("> " if chosen and is_focused else "  ") + task), is_focused, column),
+        renderList(
+            (chosen, task) => str_(("> " if chosen and is_focused else "  ") + task),
+            is_focused,
+            column,
+        ),
     ))
 
 
@@ -207,10 +292,16 @@ def boardApp(custom: (Command; BindingState)$[]) -> Either[str, App[Board, T.Any
     config = newKeyConfig(EVENTS, DEFAULTS, custom)
     match keyDispatcher(config, HANDLERS):
         case Left(clashes):
-            return Left("These keys do several things: " + ", ".join(ppBinding(key) for key, _ in clashes))
+            return Left(
+                "These keys do several things: "
+                + ", ".join(ppBinding(key) for key, _ in clashes)
+            )
         case Right(dispatcher):
             return Right(App(
-                draw$(config), handleEvent$(dispatcher), appChooseCursor=showFirstCursor, appAttrMap=const(COLORS)
+                draw$(config),
+                handleEvent$(dispatcher),
+                appChooseCursor=showFirstCursor,
+                appAttrMap=const(COLORS),
             ))
 
 
@@ -221,7 +312,11 @@ def boardApp(custom: (Command; BindingState)$[]) -> Either[str, App[Board, T.Any
 async def main() -> IO[Unit]:
     args = await getArgs
     path = args[0] if args else "tasks.json"
-    custom = (await keybindingsFromFile(EVENTS, "keys", args[1])) if len(args) > 1 else Right(nothing)
+    custom = (
+        (await keybindingsFromFile(EVENTS, "keys", args[1]))
+        if len(args) > 1
+        else Right(nothing)
+    )
     exists = await doesFileExist(path)
     tasks = (await eitherDecodeFileStrict(Tasks, path)) if exists else Right({})
     match (tasks, custom.__bind__(keys => boardApp(fromMaybe([], keys)))):

@@ -10,10 +10,38 @@ from prelude.Control.Monad.Combinators.Expr import (
     makeExprParser, InfixL, InfixN, Prefix, Postfix, TernR, Operator,
 )
 from prelude.Text.ParserCombinators.ReadP import (
-    ReadP, between, char, choice, many, munch1, option, readP_to_S, satisfy, skipSpaces, string,
+    ReadP,
+    between,
+    char,
+    choice,
+    many,
+    munch1,
+    option,
+    readP_to_S,
+    satisfy,
+    skipSpaces,
+    string,
 )
 from prelude.Test.Tasty.Patterns.Types import (
-    Expr, IntLit, NF, Add, Sub, Neg, Not, And, LT, GT, LE, GE, EQ, NE, Or, Concat, Match, NoMatch, Field,
+    Expr,
+    IntLit,
+    NF,
+    Add,
+    Sub,
+    Neg,
+    Not,
+    And,
+    LT,
+    GT,
+    LE,
+    GE,
+    EQ,
+    NE,
+    Or,
+    Concat,
+    Match,
+    NoMatch,
+    Field,
     StringLit, If, ERE, ToUpperFn, ToLowerFn, LengthFn, MatchFn, SubstrFn,
 )
 
@@ -30,7 +58,9 @@ union ParseResult[A]:
     data Ambiguous(values: T.List[A])
 
 
-def _token(p: ReadP[T.Any]) -> ReadP[T.Any] = p `bind` (x => skipSpaces |> fmap$(const(x)))
+def _token(p: ReadP[T.Any]) -> ReadP[T.Any] = p `bind` (
+    x => skipSpaces |> fmap$(const(x))
+)
 
 
 def _sym(text: str) -> ReadP[T.Any] = _token(string(text))
@@ -72,7 +102,9 @@ def _inner() -> ReadP[Expr] =
     pure(()) `asTypeOf` skipSpaces `bind` (_ => expr)
 
 
-def _call(name: str, args: ReadP[T.Any]) -> ReadP[T.Any] = _then(_sym(name), _between_parens(args))
+def _call(name: str, args: ReadP[T.Any]) -> ReadP[T.Any] = _then(
+    _sym(name), _between_parens(args)
+)
 
 
 def _between_parens(p: ReadP[T.Any]) -> ReadP[T.Any] = between(_sym("("), _sym(")"), p)
@@ -85,9 +117,15 @@ _functions: T.List[ReadP[Expr]] = [
     _call("length", option(None, _inner()) |> fmap$(LengthFn)),
     _call("toupper", _inner() |> fmap$(ToUpperFn)),
     _call("tolower", _inner() |> fmap$(ToLowerFn)),
-    _call("match", _inner() `bind` (x => _after_comma(_pattern) |> fmap$(pattern => MatchFn(x, pattern)))),
+    _call(
+        "match",
+        _inner() `bind` (
+            x => _after_comma(_pattern) |> fmap$(pattern => MatchFn(x, pattern))
+        ),
+    ),
     _call("substr", _inner() `bind` (x => _after_comma(_inner()) `bind` (start => (
-        option(None, _after_comma(_inner())) |> fmap$(length => SubstrFn(x, start, length))
+        option(None, _after_comma(_inner()))
+        |> fmap$(length => SubstrFn(x, start, length))
     )))),
 ]
 
@@ -101,7 +139,10 @@ _atom: ReadP[Expr] = choice([
 ])
 
 
-def _infix(make: T.Any -> Operator, operators: T.Mapping[str, (Expr, Expr) -> Expr]) -> T.List[Operator] =
+def _infix(
+    make: T.Any -> Operator,
+    operators: T.Mapping[str, (Expr, Expr) -> Expr],
+) -> T.List[Operator] =
     [make(_sym(text) |> fmap$(const(f))) for text, f in operators.items()]
 
 
@@ -125,12 +166,18 @@ def _concatenated() -> ReadP[Expr] =
 
 #: expr :: Parser Expr
 expr: ReadP[Expr] = makeExprParser(
-    pure(()) `asTypeOf` skipSpaces `bind` (_ => _concatenated()) `alt` _sum([Prefix(_sym("-") |> fmap$(const(Neg)))]),
+    pure(()) `asTypeOf` skipSpaces `bind` (_ => _concatenated()) `alt` _sum(
+        [Prefix(_sym("-") |> fmap$(const(Neg)))]
+    ),
     [
         _infix(InfixN, {"<": LT, ">": GT, "<=": LE, ">=": GE, "==": EQ, "!=": NE}),
         [
-            Postfix(_then(_sym("~"), _pattern) |> fmap$(pattern => x => Match(x, pattern))),
-            Postfix(_then(_sym("!~"), _pattern) |> fmap$(pattern => x => NoMatch(x, pattern))),
+            Postfix(
+                _then(_sym("~"), _pattern) |> fmap$(pattern => x => Match(x, pattern))
+            ),
+            Postfix(
+                _then(_sym("!~"), _pattern) |> fmap$(pattern => x => NoMatch(x, pattern))
+            ),
         ],
         _infix(InfixL, {"&&": And}),
         _infix(InfixL, {"||": Or}),

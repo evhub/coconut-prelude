@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7af2d6b0
+# __coconut_hash__ = 0x7f4fc85d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/Wreq/Internal/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -151,7 +151,8 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #54 (l
 
 @_coconut_tco  #60 (line in Coconut source)
 def _add_query(params: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, str])], req: Request) -> Request:  #60 (line in Coconut source)
-    _coconut_where_added_0 = renderSimpleQuery(False, [(name.encode(), value.encode()) for name, value in params])  #62 (line in Coconut source)
+    _coconut_where_added_0 = renderSimpleQuery(  #62 (line in Coconut source)
+        False, [(name.encode(), value.encode()) for name, value in params])  #63 (line in Coconut source)
 
 
     if params:  #61 (line in Coconut source)
@@ -161,494 +162,523 @@ def _add_query(params: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, str]
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_query)  #60 (line in Coconut source)
 
 
-_hSecurityToken: HeaderName = mk(b"X-Amz-Security-Token")  #65 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #65 (line in Coconut source)
+_hSecurityToken: HeaderName = mk(b"X-Amz-Security-Token")  #67 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #67 (line in Coconut source)
 
 
-@_coconut_tco  #68 (line in Coconut source)
-def _add_session(token: Maybe[bytes], req: Request) -> Request:  #68 (line in Coconut source)
-    return _coconut_tail_call_of(maybe)(req, lambda value: _replace_header(_hSecurityToken, value, req), token)  #69 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def _add_session(token: Maybe[bytes], req: Request) -> Request:  #70 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(req, lambda value: _replace_header(_hSecurityToken, value, req), token)  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_session)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_session)  #70 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #72 (line in Coconut source)
-    @_coconut_tco  #72 (line in Coconut source)
-    def _authenticate(auth: Auth, req: Request) -> IO[Request]:  #72 (line in Coconut source)
-        """The request with a header that says who it's from, which can depend on everything else in it."""  #72 (line in Coconut source)
+if TYPE_CHECKING:  #74 (line in Coconut source)
+    @_coconut_tco  #74 (line in Coconut source)
+    def _authenticate(auth: Auth, req: Request) -> IO[Request]:  #74 (line in Coconut source)
+        """The request with a header that says who it's from, which can depend on everything else in it."""  #74 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #72 (line in Coconut source)
-            if _coconut.isinstance(auth, _coconut.unhandled_data_type(BasicAuth, 2)[0] or BasicAuth) or _coconut.isinstance(auth, _coconut.unhandled_data_type(OAuth2Bearer, 1)[0] or OAuth2Bearer) or _coconut.isinstance(auth, _coconut.unhandled_data_type(OAuth2Token, 1)[0] or OAuth2Token) or _coconut.isinstance(auth, _coconut.unhandled_data_type(AWSAuth, 4)[0] or AWSAuth) or _coconut.isinstance(auth, _coconut.unhandled_data_type(AWSFullAuth, 5)[0] or AWSFullAuth) or _coconut.isinstance(auth, _coconut.unhandled_data_type(OAuth1, 4)[0] or OAuth1):  #72 (line in Coconut source)
-                pass  #72 (line in Coconut source)
-            else:  #72 (line in Coconut source)
-                _coconut.match_must_be_total(auth)  #72 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, BasicAuth, 'BasicAuth', 2)  # type: _coconut_matched_fields  #75 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, OAuth2Bearer, 'OAuth2Bearer', 1)  # type: _coconut_matched_fields  #76 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, OAuth2Token, 'OAuth2Token', 1)  # type: _coconut_matched_fields  #77 (line in Coconut source)
-        _coconut_case_fields_3 = _coconut_match_fields(None, AWSAuth, 'AWSAuth', 4)  # type: _coconut_matched_fields  #78 (line in Coconut source)
-        _coconut_case_fields_4 = _coconut_match_fields(None, AWSFullAuth, 'AWSFullAuth', 5)  # type: _coconut_matched_fields  #80 (line in Coconut source)
-        _coconut_case_fields_5 = _coconut_match_fields(None, OAuth1, 'OAuth1', 4)  # type: _coconut_matched_fields  #82 (line in Coconut source)
-        if _coconut.isinstance(auth, BasicAuth):  #75 (line in Coconut source)
-            user = _coconut.fields_of(BasicAuth)(auth)[0]  #75 (line in Coconut source)
-            password = _coconut.fields_of(BasicAuth)(auth)[1]  #75 (line in Coconut source)
-            return IO.__pure__(applyBasicAuth(user, password, req))  #75 (line in Coconut source)
-        if _coconut.isinstance(auth, OAuth2Bearer):  #76 (line in Coconut source)
-            _coconut_case_token_0 = _coconut.fields_of(OAuth2Bearer)(auth)[0]  #76 (line in Coconut source)
-            return IO.__pure__(_replace_header(hAuthorization, b"Bearer " + _coconut_case_token_0, req))  #76 (line in Coconut source)
-        if _coconut.isinstance(auth, OAuth2Token):  #77 (line in Coconut source)
-            _coconut_case_token_1 = _coconut.fields_of(OAuth2Token)(auth)[0]  #77 (line in Coconut source)
-            return IO.__pure__(_replace_header(hAuthorization, b"token " + _coconut_case_token_1, req))  #77 (line in Coconut source)
-        if _coconut.isinstance(auth, AWSAuth):  #78 (line in Coconut source)
-            _coconut_case_version_0 = _coconut.fields_of(AWSAuth)(auth)[0]  #78 (line in Coconut source)
-            _coconut_case_key_0 = _coconut.fields_of(AWSAuth)(auth)[1]  #78 (line in Coconut source)
-            _coconut_case_secret_0 = _coconut.fields_of(AWSAuth)(auth)[2]  #78 (line in Coconut source)
-            _coconut_case_session_0 = _coconut.fields_of(AWSAuth)(auth)[3]  #78 (line in Coconut source)
-            return _AWS.signRequest(_coconut_case_version_0, _coconut_case_key_0, _coconut_case_secret_0, _add_session(_coconut_case_session_0, req))  #79 (line in Coconut source)
-        if _coconut.isinstance(auth, AWSFullAuth):  #80 (line in Coconut source)
-            _coconut_case_version_1 = _coconut.fields_of(AWSFullAuth)(auth)[0]  #80 (line in Coconut source)
-            _coconut_case_key_1 = _coconut.fields_of(AWSFullAuth)(auth)[1]  #80 (line in Coconut source)
-            _coconut_case_secret_1 = _coconut.fields_of(AWSFullAuth)(auth)[2]  #80 (line in Coconut source)
-            _coconut_case_session_1 = _coconut.fields_of(AWSFullAuth)(auth)[3]  #80 (line in Coconut source)
-            where_ = _coconut.fields_of(AWSFullAuth)(auth)[4]  #80 (line in Coconut source)
-            return _AWS.signRequestFull(_coconut_case_version_1, _coconut_case_key_1, _coconut_case_secret_1, where_, _add_session(_coconut_case_session_1, req))  #81 (line in Coconut source)
-        if _coconut.isinstance(auth, OAuth1):  #82 (line in Coconut source)
-            consumer = _coconut.fields_of(OAuth1)(auth)[0]  #82 (line in Coconut source)
-            consumer_secret = _coconut.fields_of(OAuth1)(auth)[1]  #82 (line in Coconut source)
-            _coconut_case_token_2 = _coconut.fields_of(OAuth1)(auth)[2]  #82 (line in Coconut source)
-            _coconut_case_secret_2 = _coconut.fields_of(OAuth1)(auth)[3]  #82 (line in Coconut source)
-            app = _OAuth.newOAuth._replace(oauthConsumerKey=consumer, oauthConsumerSecret=consumer_secret)  #83 (line in Coconut source)
-            return _OAuth.signOAuth(app, _OAuth.newCredential(_coconut_case_token_2, _coconut_case_secret_2), req)  #84 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #74 (line in Coconut source)
+            if _coconut.isinstance(auth, _coconut.unhandled_data_type(BasicAuth, 2)[0] or BasicAuth) or _coconut.isinstance(auth, _coconut.unhandled_data_type(OAuth2Bearer, 1)[0] or OAuth2Bearer) or _coconut.isinstance(auth, _coconut.unhandled_data_type(OAuth2Token, 1)[0] or OAuth2Token) or _coconut.isinstance(auth, _coconut.unhandled_data_type(AWSAuth, 4)[0] or AWSAuth) or _coconut.isinstance(auth, _coconut.unhandled_data_type(AWSFullAuth, 5)[0] or AWSFullAuth) or _coconut.isinstance(auth, _coconut.unhandled_data_type(OAuth1, 4)[0] or OAuth1):  #74 (line in Coconut source)
+                pass  #74 (line in Coconut source)
+            else:  #74 (line in Coconut source)
+                _coconut.match_must_be_total(auth)  #74 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, BasicAuth, 'BasicAuth', 2)  # type: _coconut_matched_fields  #77 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, OAuth2Bearer, 'OAuth2Bearer', 1)  # type: _coconut_matched_fields  #80 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, OAuth2Token, 'OAuth2Token', 1)  # type: _coconut_matched_fields  #83 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, AWSAuth, 'AWSAuth', 4)  # type: _coconut_matched_fields  #86 (line in Coconut source)
+        _coconut_case_fields_4 = _coconut_match_fields(None, AWSFullAuth, 'AWSFullAuth', 5)  # type: _coconut_matched_fields  #88 (line in Coconut source)
+        _coconut_case_fields_5 = _coconut_match_fields(None, OAuth1, 'OAuth1', 4)  # type: _coconut_matched_fields  #90 (line in Coconut source)
+        if _coconut.isinstance(auth, BasicAuth):  #77 (line in Coconut source)
+            user = _coconut.fields_of(BasicAuth)(auth)[0]  #77 (line in Coconut source)
+            password = _coconut.fields_of(BasicAuth)(auth)[1]  #77 (line in Coconut source)
+            return IO.__pure__(  #77 (line in Coconut source)
+                applyBasicAuth(user, password, req))  #78 (line in Coconut source)
+        if _coconut.isinstance(auth, OAuth2Bearer):  #80 (line in Coconut source)
+            _coconut_case_token_0 = _coconut.fields_of(OAuth2Bearer)(auth)[0]  #80 (line in Coconut source)
+            return IO.__pure__(  #80 (line in Coconut source)
+                _replace_header(hAuthorization, b"Bearer " + _coconut_case_token_0, req))  #81 (line in Coconut source)
+        if _coconut.isinstance(auth, OAuth2Token):  #83 (line in Coconut source)
+            _coconut_case_token_1 = _coconut.fields_of(OAuth2Token)(auth)[0]  #83 (line in Coconut source)
+            return IO.__pure__(  #83 (line in Coconut source)
+                _replace_header(hAuthorization, b"token " + _coconut_case_token_1, req))  #84 (line in Coconut source)
+        if _coconut.isinstance(auth, AWSAuth):  #86 (line in Coconut source)
+            _coconut_case_version_0 = _coconut.fields_of(AWSAuth)(auth)[0]  #86 (line in Coconut source)
+            _coconut_case_key_0 = _coconut.fields_of(AWSAuth)(auth)[1]  #86 (line in Coconut source)
+            _coconut_case_secret_0 = _coconut.fields_of(AWSAuth)(auth)[2]  #86 (line in Coconut source)
+            _coconut_case_session_0 = _coconut.fields_of(AWSAuth)(auth)[3]  #86 (line in Coconut source)
+            return _AWS.signRequest(_coconut_case_version_0, _coconut_case_key_0, _coconut_case_secret_0, _add_session(_coconut_case_session_0, req))  #87 (line in Coconut source)
+        if _coconut.isinstance(auth, AWSFullAuth):  #88 (line in Coconut source)
+            _coconut_case_version_1 = _coconut.fields_of(AWSFullAuth)(auth)[0]  #88 (line in Coconut source)
+            _coconut_case_key_1 = _coconut.fields_of(AWSFullAuth)(auth)[1]  #88 (line in Coconut source)
+            _coconut_case_secret_1 = _coconut.fields_of(AWSFullAuth)(auth)[2]  #88 (line in Coconut source)
+            _coconut_case_session_1 = _coconut.fields_of(AWSFullAuth)(auth)[3]  #88 (line in Coconut source)
+            where_ = _coconut.fields_of(AWSFullAuth)(auth)[4]  #88 (line in Coconut source)
+            return _AWS.signRequestFull(_coconut_case_version_1, _coconut_case_key_1, _coconut_case_secret_1, where_, _add_session(_coconut_case_session_1, req))  #89 (line in Coconut source)
+        if _coconut.isinstance(auth, OAuth1):  #90 (line in Coconut source)
+            consumer = _coconut.fields_of(OAuth1)(auth)[0]  #90 (line in Coconut source)
+            consumer_secret = _coconut.fields_of(OAuth1)(auth)[1]  #90 (line in Coconut source)
+            _coconut_case_token_2 = _coconut.fields_of(OAuth1)(auth)[2]  #90 (line in Coconut source)
+            _coconut_case_secret_2 = _coconut.fields_of(OAuth1)(auth)[3]  #90 (line in Coconut source)
+            app = _OAuth.newOAuth._replace(  #91 (line in Coconut source)
+                oauthConsumerKey=consumer, oauthConsumerSecret=consumer_secret)  #92 (line in Coconut source)
+            return _OAuth.signOAuth(app, _OAuth.newCredential(_coconut_case_token_2, _coconut_case_secret_2), req)  #94 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #72 (line in Coconut source)
-else:  #72 (line in Coconut source)
-    @_coconut_tco  #72 (line in Coconut source)
-    @_coconut_match_params('1 auth, req', {"auth": 'Auth', "req": 'Request', "return": 'IO[Request]'})  #73 (line in Coconut source)
-    def _authenticate(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #72 (line in Coconut source)
-        """The request with a header that says who it's from, which can depend on everything else in it."""  #72 (line in Coconut source)
+        raise _coconut.NotImplementedError  #74 (line in Coconut source)
+else:  #74 (line in Coconut source)
+    @_coconut_tco  #74 (line in Coconut source)
+    @_coconut_match_params('1 auth, req', {"auth": 'Auth', "req": 'Request', "return": 'IO[Request]'})  #75 (line in Coconut source)
+    def _authenticate(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #74 (line in Coconut source)
+        """The request with a header that says who it's from, which can depend on everything else in it."""  #74 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #72 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #72 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #74 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #74 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #72 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #72 (line in Coconut source)
-        if not _coconut_match_check_0:  #75 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #75 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("req" in _coconut_match_kwargs)):  #75 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #75 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("req")  #75 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, BasicAuth):  #75 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, BasicAuth, 'BasicAuth', 2)  # type: _coconut_matched_fields  #75 (line in Coconut source)
-                    _coconut_match_set_name_req = _coconut_match_temp_1  #75 (line in Coconut source)
-                    if _coconut_match_temp_2 is not None:  #75 (line in Coconut source)
-                        _coconut_match_set_name_user = _coconut_match_temp_2[0]  #75 (line in Coconut source)
-                        _coconut_match_set_name_password = _coconut_match_temp_2[1]  #75 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #75 (line in Coconut source)
-                            _coconut_match_check_0 = True  #75 (line in Coconut source)
-            if _coconut_match_check_0:  #75 (line in Coconut source)
-                user = _coconut_match_set_name_user  #75 (line in Coconut source)
-                password = _coconut_match_set_name_password  #75 (line in Coconut source)
-                req = _coconut_match_set_name_req  #75 (line in Coconut source)
-
-                return _coconut_tail_call_of(IO.__pure__)(applyBasicAuth(user, password, req))  #75 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #76 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #76 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("req" in _coconut_match_kwargs)):  #76 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0]  #76 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("req")  #76 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_3, OAuth2Bearer):  #76 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_3, OAuth2Bearer, 'OAuth2Bearer', 1)  # type: _coconut_matched_fields  #76 (line in Coconut source)
-                    _coconut_match_set_name_req = _coconut_match_temp_4  #76 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #76 (line in Coconut source)
-                        _coconut_match_set_name_token = _coconut_match_temp_5[0]  #76 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #76 (line in Coconut source)
-                            _coconut_match_check_0 = True  #76 (line in Coconut source)
-            if _coconut_match_check_0:  #76 (line in Coconut source)
-                token = _coconut_match_set_name_token  #76 (line in Coconut source)
-                req = _coconut_match_set_name_req  #76 (line in Coconut source)
-
-                return _coconut_tail_call_of(IO.__pure__)(_replace_header(hAuthorization, b"Bearer " + token, req))  #76 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #74 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #74 (line in Coconut source)
         if not _coconut_match_check_0:  #77 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #77 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("req" in _coconut_match_kwargs)):  #77 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #77 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("req")  #77 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, OAuth2Token):  #77 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_6, OAuth2Token, 'OAuth2Token', 1)  # type: _coconut_matched_fields  #77 (line in Coconut source)
-                    _coconut_match_set_name_req = _coconut_match_temp_7  #77 (line in Coconut source)
-                    if _coconut_match_temp_8 is not None:  #77 (line in Coconut source)
-                        _coconut_match_set_name_token = _coconut_match_temp_8[0]  #77 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #77 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("req")  #77 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, BasicAuth):  #77 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, BasicAuth, 'BasicAuth', 2)  # type: _coconut_matched_fields  #77 (line in Coconut source)
+                    _coconut_match_set_name_req = _coconut_match_temp_1  #77 (line in Coconut source)
+                    if _coconut_match_temp_2 is not None:  #77 (line in Coconut source)
+                        _coconut_match_set_name_user = _coconut_match_temp_2[0]  #77 (line in Coconut source)
+                        _coconut_match_set_name_password = _coconut_match_temp_2[1]  #77 (line in Coconut source)
                         if not _coconut_match_kwargs:  #77 (line in Coconut source)
                             _coconut_match_check_0 = True  #77 (line in Coconut source)
             if _coconut_match_check_0:  #77 (line in Coconut source)
-                token = _coconut_match_set_name_token  #77 (line in Coconut source)
+                user = _coconut_match_set_name_user  #77 (line in Coconut source)
+                password = _coconut_match_set_name_password  #77 (line in Coconut source)
                 req = _coconut_match_set_name_req  #77 (line in Coconut source)
 
-                return _coconut_tail_call_of(IO.__pure__)(_replace_header(hAuthorization, b"token " + token, req))  #77 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #78 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #78 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("req" in _coconut_match_kwargs)):  #78 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[0]  #78 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("req")  #78 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_9, AWSAuth):  #78 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_9, AWSAuth, 'AWSAuth', 4)  # type: _coconut_matched_fields  #78 (line in Coconut source)
-                    _coconut_match_set_name_req = _coconut_match_temp_10  #78 (line in Coconut source)
-                    if _coconut_match_temp_11 is not None:  #78 (line in Coconut source)
-                        _coconut_match_set_name_version = _coconut_match_temp_11[0]  #78 (line in Coconut source)
-                        _coconut_match_set_name_key = _coconut_match_temp_11[1]  #78 (line in Coconut source)
-                        _coconut_match_set_name_secret = _coconut_match_temp_11[2]  #78 (line in Coconut source)
-                        _coconut_match_set_name_session = _coconut_match_temp_11[3]  #78 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #78 (line in Coconut source)
-                            _coconut_match_check_0 = True  #78 (line in Coconut source)
-            if _coconut_match_check_0:  #78 (line in Coconut source)
-                version = _coconut_match_set_name_version  #78 (line in Coconut source)
-                key = _coconut_match_set_name_key  #78 (line in Coconut source)
-                secret = _coconut_match_set_name_secret  #78 (line in Coconut source)
-                session = _coconut_match_set_name_session  #78 (line in Coconut source)
-                req = _coconut_match_set_name_req  #78 (line in Coconut source)
-
-                return _coconut_tail_call_of(_AWS.signRequest)(version, key, secret, _add_session(session, req))  #79 (line in Coconut source)
+                return _coconut_tail_call_of(IO.__pure__)(  #77 (line in Coconut source)
+                    applyBasicAuth(user, password, req))  #78 (line in Coconut source)
 
         if not _coconut_match_check_0:  #80 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #80 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("req" in _coconut_match_kwargs)):  #80 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[0]  #80 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("req")  #80 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_12, AWSFullAuth):  #80 (line in Coconut source)
-                    _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_12, AWSFullAuth, 'AWSFullAuth', 5)  # type: _coconut_matched_fields  #80 (line in Coconut source)
-                    _coconut_match_set_name_req = _coconut_match_temp_13  #80 (line in Coconut source)
-                    if _coconut_match_temp_14 is not None:  #80 (line in Coconut source)
-                        _coconut_match_set_name_version = _coconut_match_temp_14[0]  #80 (line in Coconut source)
-                        _coconut_match_set_name_key = _coconut_match_temp_14[1]  #80 (line in Coconut source)
-                        _coconut_match_set_name_secret = _coconut_match_temp_14[2]  #80 (line in Coconut source)
-                        _coconut_match_set_name_session = _coconut_match_temp_14[3]  #80 (line in Coconut source)
-                        _coconut_match_set_name_where_ = _coconut_match_temp_14[4]  #80 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0]  #80 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("req")  #80 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_3, OAuth2Bearer):  #80 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_3, OAuth2Bearer, 'OAuth2Bearer', 1)  # type: _coconut_matched_fields  #80 (line in Coconut source)
+                    _coconut_match_set_name_req = _coconut_match_temp_4  #80 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #80 (line in Coconut source)
+                        _coconut_match_set_name_token = _coconut_match_temp_5[0]  #80 (line in Coconut source)
                         if not _coconut_match_kwargs:  #80 (line in Coconut source)
                             _coconut_match_check_0 = True  #80 (line in Coconut source)
             if _coconut_match_check_0:  #80 (line in Coconut source)
-                version = _coconut_match_set_name_version  #80 (line in Coconut source)
-                key = _coconut_match_set_name_key  #80 (line in Coconut source)
-                secret = _coconut_match_set_name_secret  #80 (line in Coconut source)
-                session = _coconut_match_set_name_session  #80 (line in Coconut source)
-                where_ = _coconut_match_set_name_where_  #80 (line in Coconut source)
+                token = _coconut_match_set_name_token  #80 (line in Coconut source)
                 req = _coconut_match_set_name_req  #80 (line in Coconut source)
 
-                return _coconut_tail_call_of(_AWS.signRequestFull)(version, key, secret, where_, _add_session(session, req))  #81 (line in Coconut source)
+                return _coconut_tail_call_of(IO.__pure__)(  #80 (line in Coconut source)
+                    _replace_header(hAuthorization, b"Bearer " + token, req))  #81 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #82 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #82 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("req" in _coconut_match_kwargs)):  #82 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[0]  #82 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("req")  #82 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_15, OAuth1):  #82 (line in Coconut source)
-                    _coconut_match_temp_17 = _coconut_match_fields(_coconut_match_temp_15, OAuth1, 'OAuth1', 4)  # type: _coconut_matched_fields  #82 (line in Coconut source)
-                    _coconut_match_set_name_req = _coconut_match_temp_16  #82 (line in Coconut source)
-                    if _coconut_match_temp_17 is not None:  #82 (line in Coconut source)
-                        _coconut_match_set_name_consumer = _coconut_match_temp_17[0]  #82 (line in Coconut source)
-                        _coconut_match_set_name_consumer_secret = _coconut_match_temp_17[1]  #82 (line in Coconut source)
-                        _coconut_match_set_name_token = _coconut_match_temp_17[2]  #82 (line in Coconut source)
-                        _coconut_match_set_name_secret = _coconut_match_temp_17[3]  #82 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #82 (line in Coconut source)
-                            _coconut_match_check_0 = True  #82 (line in Coconut source)
-            if _coconut_match_check_0:  #82 (line in Coconut source)
-                consumer = _coconut_match_set_name_consumer  #82 (line in Coconut source)
-                consumer_secret = _coconut_match_set_name_consumer_secret  #82 (line in Coconut source)
-                token = _coconut_match_set_name_token  #82 (line in Coconut source)
-                secret = _coconut_match_set_name_secret  #82 (line in Coconut source)
-                req = _coconut_match_set_name_req  #82 (line in Coconut source)
+        if not _coconut_match_check_0:  #83 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #83 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("req" in _coconut_match_kwargs)):  #83 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0]  #83 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("req")  #83 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, OAuth2Token):  #83 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_6, OAuth2Token, 'OAuth2Token', 1)  # type: _coconut_matched_fields  #83 (line in Coconut source)
+                    _coconut_match_set_name_req = _coconut_match_temp_7  #83 (line in Coconut source)
+                    if _coconut_match_temp_8 is not None:  #83 (line in Coconut source)
+                        _coconut_match_set_name_token = _coconut_match_temp_8[0]  #83 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #83 (line in Coconut source)
+                            _coconut_match_check_0 = True  #83 (line in Coconut source)
+            if _coconut_match_check_0:  #83 (line in Coconut source)
+                token = _coconut_match_set_name_token  #83 (line in Coconut source)
+                req = _coconut_match_set_name_req  #83 (line in Coconut source)
 
-                app = _OAuth.newOAuth._replace(oauthConsumerKey=consumer, oauthConsumerSecret=consumer_secret)  #83 (line in Coconut source)
-                return _coconut_tail_call_of(_OAuth.signOAuth)(app, _OAuth.newCredential(token, secret), req)  #84 (line in Coconut source)
+                return _coconut_tail_call_of(IO.__pure__)(  #83 (line in Coconut source)
+                    _replace_header(hAuthorization, b"token " + token, req))  #84 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #86 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #86 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("req" in _coconut_match_kwargs)):  #86 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[0]  #86 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("req")  #86 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_9, AWSAuth):  #86 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_9, AWSAuth, 'AWSAuth', 4)  # type: _coconut_matched_fields  #86 (line in Coconut source)
+                    _coconut_match_set_name_req = _coconut_match_temp_10  #86 (line in Coconut source)
+                    if _coconut_match_temp_11 is not None:  #86 (line in Coconut source)
+                        _coconut_match_set_name_version = _coconut_match_temp_11[0]  #86 (line in Coconut source)
+                        _coconut_match_set_name_key = _coconut_match_temp_11[1]  #86 (line in Coconut source)
+                        _coconut_match_set_name_secret = _coconut_match_temp_11[2]  #86 (line in Coconut source)
+                        _coconut_match_set_name_session = _coconut_match_temp_11[3]  #86 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #86 (line in Coconut source)
+                            _coconut_match_check_0 = True  #86 (line in Coconut source)
+            if _coconut_match_check_0:  #86 (line in Coconut source)
+                version = _coconut_match_set_name_version  #86 (line in Coconut source)
+                key = _coconut_match_set_name_key  #86 (line in Coconut source)
+                secret = _coconut_match_set_name_secret  #86 (line in Coconut source)
+                session = _coconut_match_set_name_session  #86 (line in Coconut source)
+                req = _coconut_match_set_name_req  #86 (line in Coconut source)
+
+                return _coconut_tail_call_of(_AWS.signRequest)(version, key, secret, _add_session(session, req))  #87 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #88 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #88 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("req" in _coconut_match_kwargs)):  #88 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[0]  #88 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("req")  #88 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_12, AWSFullAuth):  #88 (line in Coconut source)
+                    _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_12, AWSFullAuth, 'AWSFullAuth', 5)  # type: _coconut_matched_fields  #88 (line in Coconut source)
+                    _coconut_match_set_name_req = _coconut_match_temp_13  #88 (line in Coconut source)
+                    if _coconut_match_temp_14 is not None:  #88 (line in Coconut source)
+                        _coconut_match_set_name_version = _coconut_match_temp_14[0]  #88 (line in Coconut source)
+                        _coconut_match_set_name_key = _coconut_match_temp_14[1]  #88 (line in Coconut source)
+                        _coconut_match_set_name_secret = _coconut_match_temp_14[2]  #88 (line in Coconut source)
+                        _coconut_match_set_name_session = _coconut_match_temp_14[3]  #88 (line in Coconut source)
+                        _coconut_match_set_name_where_ = _coconut_match_temp_14[4]  #88 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #88 (line in Coconut source)
+                            _coconut_match_check_0 = True  #88 (line in Coconut source)
+            if _coconut_match_check_0:  #88 (line in Coconut source)
+                version = _coconut_match_set_name_version  #88 (line in Coconut source)
+                key = _coconut_match_set_name_key  #88 (line in Coconut source)
+                secret = _coconut_match_set_name_secret  #88 (line in Coconut source)
+                session = _coconut_match_set_name_session  #88 (line in Coconut source)
+                where_ = _coconut_match_set_name_where_  #88 (line in Coconut source)
+                req = _coconut_match_set_name_req  #88 (line in Coconut source)
+
+                return _coconut_tail_call_of(_AWS.signRequestFull)(version, key, secret, where_, _add_session(session, req))  #89 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #90 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #90 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("req" in _coconut_match_kwargs)):  #90 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[0]  #90 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("req")  #90 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_15, OAuth1):  #90 (line in Coconut source)
+                    _coconut_match_temp_17 = _coconut_match_fields(_coconut_match_temp_15, OAuth1, 'OAuth1', 4)  # type: _coconut_matched_fields  #90 (line in Coconut source)
+                    _coconut_match_set_name_req = _coconut_match_temp_16  #90 (line in Coconut source)
+                    if _coconut_match_temp_17 is not None:  #90 (line in Coconut source)
+                        _coconut_match_set_name_consumer = _coconut_match_temp_17[0]  #90 (line in Coconut source)
+                        _coconut_match_set_name_consumer_secret = _coconut_match_temp_17[1]  #90 (line in Coconut source)
+                        _coconut_match_set_name_token = _coconut_match_temp_17[2]  #90 (line in Coconut source)
+                        _coconut_match_set_name_secret = _coconut_match_temp_17[3]  #90 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #90 (line in Coconut source)
+                            _coconut_match_check_0 = True  #90 (line in Coconut source)
+            if _coconut_match_check_0:  #90 (line in Coconut source)
+                consumer = _coconut_match_set_name_consumer  #90 (line in Coconut source)
+                consumer_secret = _coconut_match_set_name_consumer_secret  #90 (line in Coconut source)
+                token = _coconut_match_set_name_token  #90 (line in Coconut source)
+                secret = _coconut_match_set_name_secret  #90 (line in Coconut source)
+                req = _coconut_match_set_name_req  #90 (line in Coconut source)
+
+                app = _OAuth.newOAuth._replace(  #91 (line in Coconut source)
+                    oauthConsumerKey=consumer, oauthConsumerSecret=consumer_secret)  #92 (line in Coconut source)
+                return _coconut_tail_call_of(_OAuth.signOAuth)(app, _OAuth.newCredential(token, secret), req)  #94 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #72 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _authenticate:', _coconut_match_args, _coconut_match_kwargs)  #72 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #74 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _authenticate:', _coconut_match_args, _coconut_match_kwargs)  #74 (line in Coconut source)
 
 
 
 
-@do  #87 (line in Coconut source)
-async def prepare(modify: _coconut.typing.Callable[[Request], IO[Request]], opts: Options, url: str) -> IO[Request]:  #88 (line in Coconut source)
-    req = await asIO(parseUrlThrow(url))  #89 (line in Coconut source)
-    with_options = _add_query(opts.params, req._replace(  #90 (line in Coconut source)
-        requestHeaders=[*map(_to_header, opts.headers), *req.requestHeaders],  #91 (line in Coconut source)
-        proxy=opts.proxy,  #92 (line in Coconut source)
-        checkResponse=maybe(req.checkResponse, ident, opts.checkResponse),  #93 (line in Coconut source)
-        redirectCount=opts.redirects,  #94 (line in Coconut source)
-        cookieJar=opts.cookies))  #95 (line in Coconut source)
-    modified = await modify(with_options)  #97 (line in Coconut source)
-    return maybe(IO.__pure__(modified), _coconut_complex_partial(_authenticate, {1: modified}, 2, ()), opts.auth)  #98 (line in Coconut source)
+@do  #97 (line in Coconut source)
+async def prepare(  #98 (line in Coconut source)
+    modify: _coconut.typing.Callable[[Request], IO[Request]],  #99 (line in Coconut source)
+    opts: Options,  #100 (line in Coconut source)
+    url: str  #101 (line in Coconut source)
+    ) -> IO[Request]:  #102 (line in Coconut source)
+    req = await asIO(parseUrlThrow(url))  #103 (line in Coconut source)
+    with_options = _add_query(opts.params, req._replace(  #104 (line in Coconut source)
+        requestHeaders=[*map(_to_header, opts.headers), *req.requestHeaders],  #105 (line in Coconut source)
+        proxy=opts.proxy,  #106 (line in Coconut source)
+        checkResponse=maybe(req.checkResponse, ident, opts.checkResponse),  #107 (line in Coconut source)
+        redirectCount=opts.redirects,  #108 (line in Coconut source)
+        cookieJar=opts.cookies))  #109 (line in Coconut source)
+    modified = await modify(with_options)  #111 (line in Coconut source)
+    return maybe(IO.__pure__(modified), _coconut_complex_partial(_authenticate, {1: modified}, 2, ()), opts.auth)  #112 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prepare)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prepare)  #97 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
-def _prepared(modify: _coconut.typing.Callable[[Request], IO[Request]], opts: Options, url: str) -> IO[Req]:  #101 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(_coconut_partial(Req, opts.manager), prepare(modify, opts, url))  #102 (line in Coconut source)
+@_coconut_tco  #115 (line in Coconut source)
+def _prepared(modify: _coconut.typing.Callable[[Request], IO[Request]], opts: Options, url: str) -> IO[Req]:  #115 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut_partial(Req, opts.manager), prepare(modify, opts, url))  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_prepared)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_prepared)  #115 (line in Coconut source)
 
 
-@_coconut_tco  #105 (line in Coconut source)
-def prepareMethod(name: bytes, opts: Options, url: str) -> IO[Req]:  #105 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
+def prepareMethod(name: bytes, opts: Options, url: str) -> IO[Req]:  #119 (line in Coconut source)
     """
     prepareMethod :: Method -> Options -> String -> IO Req
-    """  #108 (line in Coconut source)
-    return _coconut_tail_call_of(_prepared)(_coconut_base_compose(_coconut.operator.methodcaller("_replace", method=name), (IO.__pure__, 0, False)), opts, url)  #109 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return _coconut_tail_call_of(_prepared)(_coconut_base_compose(_coconut.operator.methodcaller("_replace", method=name), (IO.__pure__, 0, False)), opts, url)  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prepareMethod)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prepareMethod)  #119 (line in Coconut source)
 
 
-prepareGet: _coconut.typing.Callable[[Options, str], IO[Req]] = _coconut_partial(prepareMethod, b"GET")  #112 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #112 (line in Coconut source)
-prepareHead: _coconut.typing.Callable[[Options, str], IO[Req]] = _coconut_partial(prepareMethod, b"HEAD")  #113 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #113 (line in Coconut source)
-prepareOptions: _coconut.typing.Callable[[Options, str], IO[Req]] = _coconut_partial(prepareMethod, b"OPTIONS")  #114 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #114 (line in Coconut source)
-prepareDelete: _coconut.typing.Callable[[Options, str], IO[Req]] = _coconut_partial(prepareMethod, b"DELETE")  #115 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #115 (line in Coconut source)
+prepareGet: _coconut.typing.Callable[[Options, str], IO[Req]] = _coconut_partial(prepareMethod, b"GET")  #126 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #126 (line in Coconut source)
+prepareHead: _coconut.typing.Callable[[Options, str], IO[Req]] = _coconut_partial(prepareMethod, b"HEAD")  #127 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #127 (line in Coconut source)
+prepareOptions: _coconut.typing.Callable[[Options, str], IO[Req]] = _coconut_partial(prepareMethod, b"OPTIONS")  #128 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #128 (line in Coconut source)
+prepareDelete: _coconut.typing.Callable[[Options, str], IO[Req]] = _coconut_partial(prepareMethod, b"DELETE")  #129 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #129 (line in Coconut source)
 
 
-@_coconut_tco  #118 (line in Coconut source)
-def preparePayloadMethod(name: bytes, opts: Options, url: str, payload: T.Any) -> IO[Req]:  #118 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def preparePayloadMethod(  #132 (line in Coconut source)
+    name: bytes,  #133 (line in Coconut source)
+    opts: Options,  #134 (line in Coconut source)
+    url: str,  #135 (line in Coconut source)
+    payload: T.Any  #136 (line in Coconut source)
+    ) -> IO[Req]:  #137 (line in Coconut source)
     """
     preparePayloadMethod :: Postable a => Method -> Options -> String -> a -> IO Req
-    """  #121 (line in Coconut source)
-    return _coconut_tail_call_of(_prepared)(_coconut_base_compose(_coconut.operator.methodcaller("_replace", method=name), (_coconut_partial(postPayload, payload), 0, False)), opts, url)  #122 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(_prepared)(_coconut_base_compose(_coconut.operator.methodcaller("_replace", method=name), (_coconut_partial(postPayload, payload), 0, False)), opts, url)  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(preparePayloadMethod)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(preparePayloadMethod)  #132 (line in Coconut source)
 
 
-preparePost: _coconut.typing.Callable[[Options, str, T.Any], IO[Req]] = _coconut_partial(preparePayloadMethod, b"POST")  #125 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #125 (line in Coconut source)
+preparePost: _coconut.typing.Callable[[Options, str, T.Any], IO[Req]] = _coconut_partial(preparePayloadMethod, b"POST")  #144 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #144 (line in Coconut source)
 
 
-@_coconut_tco  #128 (line in Coconut source)
-def preparePut(opts: Options, url: str, payload: T.Any) -> IO[Req]:  #128 (line in Coconut source)
+@_coconut_tco  #147 (line in Coconut source)
+def preparePut(opts: Options, url: str, payload: T.Any) -> IO[Req]:  #147 (line in Coconut source)
     """
     preparePut :: Putable a => Options -> String -> a -> IO Req
-    """  #131 (line in Coconut source)
-    return _coconut_tail_call_of(_prepared)(_coconut_base_compose(_coconut.operator.methodcaller("_replace", method=b"PUT"), (_coconut_partial(putPayload, payload), 0, False)), opts, url)  #132 (line in Coconut source)
+    """  #150 (line in Coconut source)
+    return _coconut_tail_call_of(_prepared)(_coconut_base_compose(_coconut.operator.methodcaller("_replace", method=b"PUT"), (_coconut_partial(putPayload, payload), 0, False)), opts, url)  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(preparePut)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(preparePut)  #147 (line in Coconut source)
 
 
-@_coconut_tco  #135 (line in Coconut source)
-def preparePatch(opts: Options, url: str, payload: T.Any) -> IO[Req]:  #135 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def preparePatch(opts: Options, url: str, payload: T.Any) -> IO[Req]:  #154 (line in Coconut source)
     """
     preparePatch :: Patchable a => Options -> String -> a -> IO Req
-    """  #138 (line in Coconut source)
-    return _coconut_tail_call_of(_prepared)(_coconut_base_compose(_coconut.operator.methodcaller("_replace", method=b"PATCH"), (_coconut_partial(patchPayload, payload), 0, False)), opts, url)  #139 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return _coconut_tail_call_of(_prepared)(_coconut_base_compose(_coconut.operator.methodcaller("_replace", method=b"PATCH"), (_coconut_partial(patchPayload, payload), 0, False)), opts, url)  #158 (line in Coconut source)
 
 
 # Running them:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(preparePatch)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(preparePatch)  #154 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #145 (line in Coconut source)
-    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #145 (line in Coconut source)
-    @_coconut_tco  #145 (line in Coconut source)
-    def _with_manager(mgr: Mgr, use: _coconut.typing.Callable[[Manager], IO[_coconut_typevar_A_0]]) -> IO[_coconut_typevar_A_0]:  #145 (line in Coconut source)
+if TYPE_CHECKING:  #164 (line in Coconut source)
+    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #164 (line in Coconut source)
+    @_coconut_tco  #164 (line in Coconut source)
+    def _with_manager(mgr: Mgr, use: _coconut.typing.Callable[[Manager], IO[_coconut_typevar_A_0]]) -> IO[_coconut_typevar_A_0]:  #164 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #145 (line in Coconut source)
-            if _coconut.isinstance(mgr, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(mgr, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #145 (line in Coconut source)
-                pass  #145 (line in Coconut source)
-            else:  #145 (line in Coconut source)
-                _coconut.match_must_be_total(mgr)  #145 (line in Coconut source)
-        _coconut_case_fields_6 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #147 (line in Coconut source)
-        _coconut_case_fields_7 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #148 (line in Coconut source)
-        if _coconut.isinstance(mgr, Left):  #147 (line in Coconut source)
-            settings = _coconut.fields_of(Left)(mgr)[0]  #147 (line in Coconut source)
-            return withManager(settings, use)  #147 (line in Coconut source)
-        if _coconut.isinstance(mgr, Right):  #148 (line in Coconut source)
-            manager = _coconut.fields_of(Right)(mgr)[0]  #148 (line in Coconut source)
-            return use(manager)  #148 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #145 (line in Coconut source)
-else:  #145 (line in Coconut source)
-    @_coconut_tco  #145 (line in Coconut source)
-    @_coconut_match_params('1 mgr, use', {"mgr": 'Mgr'})  #146 (line in Coconut source)
-    def _with_manager(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #145 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #145 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #145 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #145 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #145 (line in Coconut source)
-        if not _coconut_match_check_1:  #147 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #147 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("use" in _coconut_match_kwargs)):  #147 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[0]  #147 (line in Coconut source)
-                _coconut_match_temp_19 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("use")  #147 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_18, Left):  #147 (line in Coconut source)
-                    _coconut_match_temp_20 = _coconut_match_fields(_coconut_match_temp_18, Left, 'Left', 1)  # type: _coconut_matched_fields  #147 (line in Coconut source)
-                    _coconut_match_set_name_use = _coconut_match_temp_19  #147 (line in Coconut source)
-                    if _coconut_match_temp_20 is not None:  #147 (line in Coconut source)
-                        _coconut_match_set_name_settings = _coconut_match_temp_20[0]  #147 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #147 (line in Coconut source)
-                            _coconut_match_check_1 = True  #147 (line in Coconut source)
-            if _coconut_match_check_1:  #147 (line in Coconut source)
-                settings = _coconut_match_set_name_settings  #147 (line in Coconut source)
-                use = _coconut_match_set_name_use  #147 (line in Coconut source)
-
-                return _coconut_tail_call_of(withManager)(settings, use)  #147 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #148 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #148 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("use" in _coconut_match_kwargs)):  #148 (line in Coconut source)
-                _coconut_match_temp_21 = _coconut_match_args[0]  #148 (line in Coconut source)
-                _coconut_match_temp_22 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("use")  #148 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_21, Right):  #148 (line in Coconut source)
-                    _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_21, Right, 'Right', 1)  # type: _coconut_matched_fields  #148 (line in Coconut source)
-                    _coconut_match_set_name_use = _coconut_match_temp_22  #148 (line in Coconut source)
-                    if _coconut_match_temp_23 is not None:  #148 (line in Coconut source)
-                        _coconut_match_set_name_manager = _coconut_match_temp_23[0]  #148 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #148 (line in Coconut source)
-                            _coconut_match_check_1 = True  #148 (line in Coconut source)
-            if _coconut_match_check_1:  #148 (line in Coconut source)
-                manager = _coconut_match_set_name_manager  #148 (line in Coconut source)
-                use = _coconut_match_set_name_use  #148 (line in Coconut source)
-
-                return _coconut_tail_call_of(use)(manager)  #148 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #164 (line in Coconut source)
+            if _coconut.isinstance(mgr, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(mgr, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #164 (line in Coconut source)
+                pass  #164 (line in Coconut source)
+            else:  #164 (line in Coconut source)
+                _coconut.match_must_be_total(mgr)  #164 (line in Coconut source)
+        _coconut_case_fields_6 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #166 (line in Coconut source)
+        _coconut_case_fields_7 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #167 (line in Coconut source)
+        if _coconut.isinstance(mgr, Left):  #166 (line in Coconut source)
+            settings = _coconut.fields_of(Left)(mgr)[0]  #166 (line in Coconut source)
+            return withManager(settings, use)  #166 (line in Coconut source)
+        if _coconut.isinstance(mgr, Right):  #167 (line in Coconut source)
+            manager = _coconut.fields_of(Right)(mgr)[0]  #167 (line in Coconut source)
+            return use(manager)  #167 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #164 (line in Coconut source)
+else:  #164 (line in Coconut source)
+    @_coconut_tco  #164 (line in Coconut source)
+    @_coconut_match_params('1 mgr, use', {"mgr": 'Mgr'})  #165 (line in Coconut source)
+    def _with_manager(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #164 (line in Coconut source)
 
-        if _coconut_match_check_1 is False:  #145 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _with_manager[A]:', _coconut_match_args, _coconut_match_kwargs)  #145 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #164 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #164 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #164 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #164 (line in Coconut source)
+        if not _coconut_match_check_1:  #166 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #166 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("use" in _coconut_match_kwargs)):  #166 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[0]  #166 (line in Coconut source)
+                _coconut_match_temp_19 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("use")  #166 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_18, Left):  #166 (line in Coconut source)
+                    _coconut_match_temp_20 = _coconut_match_fields(_coconut_match_temp_18, Left, 'Left', 1)  # type: _coconut_matched_fields  #166 (line in Coconut source)
+                    _coconut_match_set_name_use = _coconut_match_temp_19  #166 (line in Coconut source)
+                    if _coconut_match_temp_20 is not None:  #166 (line in Coconut source)
+                        _coconut_match_set_name_settings = _coconut_match_temp_20[0]  #166 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #166 (line in Coconut source)
+                            _coconut_match_check_1 = True  #166 (line in Coconut source)
+            if _coconut_match_check_1:  #166 (line in Coconut source)
+                settings = _coconut_match_set_name_settings  #166 (line in Coconut source)
+                use = _coconut_match_set_name_use  #166 (line in Coconut source)
+
+                return _coconut_tail_call_of(withManager)(settings, use)  #166 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #167 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #167 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("use" in _coconut_match_kwargs)):  #167 (line in Coconut source)
+                _coconut_match_temp_21 = _coconut_match_args[0]  #167 (line in Coconut source)
+                _coconut_match_temp_22 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("use")  #167 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_21, Right):  #167 (line in Coconut source)
+                    _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_21, Right, 'Right', 1)  # type: _coconut_matched_fields  #167 (line in Coconut source)
+                    _coconut_match_set_name_use = _coconut_match_temp_22  #167 (line in Coconut source)
+                    if _coconut_match_temp_23 is not None:  #167 (line in Coconut source)
+                        _coconut_match_set_name_manager = _coconut_match_temp_23[0]  #167 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #167 (line in Coconut source)
+                            _coconut_match_check_1 = True  #167 (line in Coconut source)
+            if _coconut_match_check_1:  #167 (line in Coconut source)
+                manager = _coconut_match_set_name_manager  #167 (line in Coconut source)
+                use = _coconut_match_set_name_use  #167 (line in Coconut source)
+
+                return _coconut_tail_call_of(use)(manager)  #167 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #164 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _with_manager[A]:', _coconut_match_args, _coconut_match_kwargs)  #164 (line in Coconut source)
 
-@_coconut_tco  #151 (line in Coconut source)
-def readResponse(res: Response[BodyReader]) -> IO[Response[bytes]]:  #151 (line in Coconut source)
+
+
+
+@_coconut_tco  #170 (line in Coconut source)
+def readResponse(res: Response[BodyReader]) -> IO[Response[bytes]]:  #170 (line in Coconut source)
     """
     readResponse :: Response BodyReader -> IO (Response ByteString)
-    """  #154 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda pieces: fmap(const(b"".join(pieces)), res), brConsume(res.responseBody))  #155 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda pieces: fmap(const(b"".join(pieces)), res), brConsume(res.responseBody))  #174 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readResponse)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readResponse)  #170 (line in Coconut source)
 
 
-@_coconut_tco  #158 (line in Coconut source)
-def ignoreResponse(res: Response[BodyReader]) -> IO[Response[Unit]]:  #158 (line in Coconut source)
+@_coconut_tco  #177 (line in Coconut source)
+def ignoreResponse(res: Response[BodyReader]) -> IO[Response[Unit]]:  #177 (line in Coconut source)
     """
     ignoreResponse :: Response BodyReader -> IO (Response ())
-    """  #161 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(_coconut.operator.methodcaller("__fmap__", const(())), readResponse(res))  #162 (line in Coconut source)
+    """  #180 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut.operator.methodcaller("__fmap__", const(())), readResponse(res))  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ignoreResponse)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ignoreResponse)  #177 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #165 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #184 (line in Coconut source)
 
-@_coconut_tco  #165 (line in Coconut source)
-def _run(use: _coconut.typing.Callable[[Response[BodyReader]], IO[_coconut_typevar_A_1]], req: Req) -> IO[_coconut_typevar_A_1]:  #165 (line in Coconut source)
-    return _coconut_tail_call_of(_with_manager)(req.reqManager, lambda manager: withResponse(req.reqRequest, manager, use))  #166 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #165 (line in Coconut source)
+@_coconut_tco  #184 (line in Coconut source)
+def _run(use: _coconut.typing.Callable[[Response[BodyReader]], IO[_coconut_typevar_A_1]], req: Req) -> IO[_coconut_typevar_A_1]:  #184 (line in Coconut source)
+    return _coconut_tail_call_of(_with_manager)(req.reqManager, lambda manager: withResponse(req.reqRequest, manager, use))  #185 (line in Coconut source)
 
 
-@_coconut_tco  #169 (line in Coconut source)
-def runRead(req: Req) -> IO[Response[bytes]]:  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #184 (line in Coconut source)
+
+
+@_coconut_tco  #188 (line in Coconut source)
+def runRead(req: Req) -> IO[Response[bytes]]:  #188 (line in Coconut source)
     """
     runRead :: Run ByteString
-    """  #172 (line in Coconut source)
-    return _coconut_tail_call_of(_run)(readResponse, req)  #173 (line in Coconut source)
+    """  #191 (line in Coconut source)
+    return _coconut_tail_call_of(_run)(readResponse, req)  #192 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runRead)  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runRead)  #188 (line in Coconut source)
 
-
-@_coconut_tco  #176 (line in Coconut source)
-def runIgnore(req: Req) -> IO[Response[Unit]]:  #176 (line in Coconut source)
-    """
-    runIgnore :: Run ()
-    """  #179 (line in Coconut source)
-    return _coconut_tail_call_of(_run)(ignoreResponse, req)  #180 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runIgnore)  #176 (line in Coconut source)
-
-
-@_coconut_tco  #183 (line in Coconut source)
-def runReadHistory(req: Req) -> IO[HistoriedResponse[bytes]]:  #183 (line in Coconut source)
-    """
-    runReadHistory :: RunHistory ByteString
-    """  #186 (line in Coconut source)
-    return _coconut_tail_call_of(_with_manager)(req.reqManager, lambda manager: withResponseHistory(req.reqRequest, manager, _read_final))  #187 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runReadHistory)  #183 (line in Coconut source)
-
-
-@_coconut_tco  #190 (line in Coconut source)
-def _read_final(res: HistoriedResponse[BodyReader]) -> IO[HistoriedResponse[bytes]]:  #190 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda pieces: fmap(const(b"".join(pieces)), res),  #192 (line in Coconut source)
-        brConsume(  #190 (line in Coconut source)
-        res.hrFinalResponse.responseBody))  #191 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_final)  #190 (line in Coconut source)
-
-
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #195 (line in Coconut source)
 
 @_coconut_tco  #195 (line in Coconut source)
-def foldResponseBody(func: _coconut.typing.Callable[[_coconut_typevar_A_2, bytes], IO[_coconut_typevar_A_2]], acc: _coconut_typevar_A_2, res: Response[BodyReader]) -> IO[_coconut_typevar_A_2]:  #195 (line in Coconut source)
+def runIgnore(req: Req) -> IO[Response[Unit]]:  #195 (line in Coconut source)
+    """
+    runIgnore :: Run ()
+    """  #198 (line in Coconut source)
+    return _coconut_tail_call_of(_run)(ignoreResponse, req)  #199 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runIgnore)  #195 (line in Coconut source)
+
+
+@_coconut_tco  #202 (line in Coconut source)
+def runReadHistory(req: Req) -> IO[HistoriedResponse[bytes]]:  #202 (line in Coconut source)
+    """
+    runReadHistory :: RunHistory ByteString
+    """  #205 (line in Coconut source)
+    return _coconut_tail_call_of(_with_manager)(  #206 (line in Coconut source)
+        req.reqManager,  #207 (line in Coconut source)
+        lambda manager: withResponseHistory(req.reqRequest, manager, _read_final))  #208 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runReadHistory)  #202 (line in Coconut source)
+
+
+@_coconut_tco  #212 (line in Coconut source)
+def _read_final(res: HistoriedResponse[BodyReader]) -> IO[HistoriedResponse[bytes]]:  #212 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda pieces: fmap(const(b"".join(pieces)), res),  #214 (line in Coconut source)
+        brConsume(  #212 (line in Coconut source)
+        res.hrFinalResponse.responseBody))  #213 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_final)  #212 (line in Coconut source)
+
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #217 (line in Coconut source)
+
+@_coconut_tco  #217 (line in Coconut source)
+def foldResponseBody(  #217 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_2, bytes], IO[_coconut_typevar_A_2]],  #218 (line in Coconut source)
+    acc: _coconut_typevar_A_2,  #219 (line in Coconut source)
+    res: Response[BodyReader]  #220 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_2]:  #221 (line in Coconut source)
     """
     foldResponseBody :: (a -> ByteString -> IO a) -> a -> Response BodyReader -> IO a
-    """  #198 (line in Coconut source)
-    return _coconut_tail_call_of(brRead(res.responseBody).__bind__)(lambda piece: (  #199 (line in Coconut source)
-        func(acc, piece).__bind__(lambda new: foldResponseBody(func, new, res)) if piece else IO.__pure__(acc)))  #200 (line in Coconut source)
+    """  #224 (line in Coconut source)
+    return _coconut_tail_call_of(brRead(res.responseBody).__bind__)(lambda piece: (  #225 (line in Coconut source)
+        func(acc, piece).__bind__(lambda new: foldResponseBody(func, new, res))  #226 (line in Coconut source)
+        if piece  #227 (line in Coconut source)
+        else IO.__pure__(acc)))  #228 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldResponseBody)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldResponseBody)  #217 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #204 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #232 (line in Coconut source)
 
-@_coconut_tco  #204 (line in Coconut source)
-def foldRequest(func: _coconut.typing.Callable[[_coconut_typevar_A_3, bytes], IO[_coconut_typevar_A_3]], init: _coconut_typevar_A_3, req: Req) -> IO[_coconut_typevar_A_3]:  #204 (line in Coconut source)
-    return _coconut_tail_call_of(_run)(_coconut_partial(foldResponseBody, func, init), req)  #204 (line in Coconut source)
+@_coconut_tco  #232 (line in Coconut source)
+def foldRequest(func:  #232 (line in Coconut source)
+    _coconut.typing.Callable[[_coconut_typevar_A_3, bytes], IO[_coconut_typevar_A_3]],  #233 (line in Coconut source)
+    init: _coconut_typevar_A_3,  #234 (line in Coconut source)
+    req: Req  #235 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_3]:  #236 (line in Coconut source)
+    return _coconut_tail_call_of(_run)(_coconut_partial(foldResponseBody, func, init), req)  #236 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldRequest)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldRequest)  #232 (line in Coconut source)
 
 
-__all__ = [  #207 (line in Coconut source)
-    "defaultManagerSettings",  #208 (line in Coconut source)
-    "defaults",  #209 (line in Coconut source)
-    "prepare",  #210 (line in Coconut source)
-    "prepareMethod",  #211 (line in Coconut source)
-    "prepareGet",  #212 (line in Coconut source)
-    "prepareHead",  #213 (line in Coconut source)
-    "prepareOptions",  #214 (line in Coconut source)
-    "prepareDelete",  #215 (line in Coconut source)
-    "preparePayloadMethod",  #216 (line in Coconut source)
-    "preparePost",  #217 (line in Coconut source)
-    "preparePut",  #218 (line in Coconut source)
-    "preparePatch",  #219 (line in Coconut source)
-    "readResponse",  #220 (line in Coconut source)
-    "ignoreResponse",  #221 (line in Coconut source)
-    "runRead",  #222 (line in Coconut source)
-    "runIgnore",  #223 (line in Coconut source)
-    "runReadHistory",  #224 (line in Coconut source)
-    "foldResponseBody",  #225 (line in Coconut source)
-    "foldRequest"]  #226 (line in Coconut source)
+__all__ = [  #239 (line in Coconut source)
+    "defaultManagerSettings",  #240 (line in Coconut source)
+    "defaults",  #241 (line in Coconut source)
+    "prepare",  #242 (line in Coconut source)
+    "prepareMethod",  #243 (line in Coconut source)
+    "prepareGet",  #244 (line in Coconut source)
+    "prepareHead",  #245 (line in Coconut source)
+    "prepareOptions",  #246 (line in Coconut source)
+    "prepareDelete",  #247 (line in Coconut source)
+    "preparePayloadMethod",  #248 (line in Coconut source)
+    "preparePost",  #249 (line in Coconut source)
+    "preparePut",  #250 (line in Coconut source)
+    "preparePatch",  #251 (line in Coconut source)
+    "readResponse",  #252 (line in Coconut source)
+    "ignoreResponse",  #253 (line in Coconut source)
+    "runRead",  #254 (line in Coconut source)
+    "runIgnore",  #255 (line in Coconut source)
+    "runReadHistory",  #256 (line in Coconut source)
+    "foldResponseBody",  #257 (line in Coconut source)
+    "foldRequest"]  #258 (line in Coconut source)

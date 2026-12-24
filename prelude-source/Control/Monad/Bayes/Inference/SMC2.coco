@@ -8,12 +8,22 @@ from prelude.Control.Monad.Bayes.Inference.MCMC import MCMCConfig
 from prelude.Control.Monad.Bayes.Inference.RMSMC import rmsmc
 from prelude.Control.Monad.Bayes.Inference.SMC import SMCConfig, smcPush
 from prelude.Control.Monad.Bayes.Internal import Measure
-from prelude.Control.Monad.Bayes.Population import Particles, PopulationT, resampleMultinomial, runPopulationT
+from prelude.Control.Monad.Bayes.Population import (
+    Particles,
+    PopulationT,
+    resampleMultinomial,
+    runPopulationT,
+)
 from prelude.Control.Monad.Bayes.Weighted import untraced
 
 
 def smc2[A, B](
-    k: int, n: int, p: int, t: int, param: Measure[B], model: B -> Measure[A]
+    k: int,
+    n: int,
+    p: int,
+    t: int,
+    param: Measure[B],
+    model: B -> Measure[A],
 ) -> PopulationT[Particles[A]] =
     """
     smc2
@@ -28,7 +38,12 @@ def smc2[A, B](
         SMCConfig(resampleMultinomial, numSteps=k, numParticles=p),
         param.__bind__(
             x => untraced(
-                runPopulationT(smcPush(SMCConfig(resampleMultinomial, numSteps=k, numParticles=n), model(x)))
+                runPopulationT(
+                    smcPush(
+                        SMCConfig(resampleMultinomial, numSteps=k, numParticles=n),
+                        model(x),
+                    )
+                )
             )
         ),
     )

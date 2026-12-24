@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4c9672d6
+# __coconut_hash__ = 0x1b08512f
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Functor/Bind.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -113,8 +113,9 @@ if TYPE_CHECKING:  #16 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(_Mapping, _coconut.typing.cast(_Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #21 (line in Coconut source)
         if _coconut.is_instance(m, _coconut_case_instance_0):  #21 (line in Coconut source)
             _coconut_case_m_0 = m  #21 (line in Coconut source)
-            return rebuild(_coconut_case_m_0, ((k, ys[k]) for k, ys in ((k, func(x)) for k, x in _coconut_case_m_0.items()) if k in ys))  #22 (line in Coconut source)
-        return bind(m, func)  #23 (line in Coconut source)
+            return rebuild(  #22 (line in Coconut source)
+                _coconut_case_m_0, ((k, ys[k]) for k, ys in ((k, func(x)) for k, x in _coconut_case_m_0.items()) if k in ys))  #23 (line in Coconut source)
+        return bind(m, func)  #25 (line in Coconut source)
 
 
 else:  #16 (line in Coconut source)
@@ -144,22 +145,23 @@ else:  #16 (line in Coconut source)
                 m = _coconut_match_set_name_m  #21 (line in Coconut source)
                 func = _coconut_match_set_name_func  #21 (line in Coconut source)
 
-                return _coconut_tail_call_of(rebuild)(m, ((k, ys[k]) for k, ys in ((k, func(x)) for k, x in m.items()) if k in ys))  #22 (line in Coconut source)
+                return _coconut_tail_call_of(rebuild)(  #22 (line in Coconut source)
+                    m, ((k, ys[k]) for k, ys in ((k, func(x)) for k, x in m.items()) if k in ys))  #23 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #23 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #23 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #23 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #23 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #23 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_match_temp_2  #23 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_temp_3  #23 (line in Coconut source)
-                if not _coconut_match_kwargs:  #23 (line in Coconut source)
-                    _coconut_match_check_0 = True  #23 (line in Coconut source)
-            if _coconut_match_check_0:  #23 (line in Coconut source)
-                m = _coconut_match_set_name_m  #23 (line in Coconut source)
-                func = _coconut_match_set_name_func  #23 (line in Coconut source)
+        if not _coconut_match_check_0:  #25 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #25 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #25 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #25 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #25 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_temp_2  #25 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_3  #25 (line in Coconut source)
+                if not _coconut_match_kwargs:  #25 (line in Coconut source)
+                    _coconut_match_check_0 = True  #25 (line in Coconut source)
+            if _coconut_match_check_0:  #25 (line in Coconut source)
+                m = _coconut_match_set_name_m  #25 (line in Coconut source)
+                func = _coconut_match_set_name_func  #25 (line in Coconut source)
 
-                return _coconut_tail_call_of(bind)(m, func)  #23 (line in Coconut source)
+                return _coconut_tail_call_of(bind)(m, func)  #25 (line in Coconut source)
 
 
 
@@ -169,83 +171,83 @@ else:  #16 (line in Coconut source)
 
 
 
-@_coconut_tco  #26 (line in Coconut source)
-def join1(m: T.Any) -> T.Any:  #26 (line in Coconut source)
+@_coconut_tco  #28 (line in Coconut source)
+def join1(m: T.Any) -> T.Any:  #28 (line in Coconut source)
     """
     join :: Bind m => m (m a) -> m a
-    """  #29 (line in Coconut source)
-    return _coconut_tail_call_of(bind1)(m, ident)  #30 (line in Coconut source)
+    """  #31 (line in Coconut source)
+    return _coconut_tail_call_of(bind1)(m, ident)  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(join1)  #26 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(join1)  #28 (line in Coconut source)
 
 
-@_coconut_tco  #33 (line in Coconut source)
-def bind1Flipped(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #33 (line in Coconut source)
+@_coconut_tco  #35 (line in Coconut source)
+def bind1Flipped(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #35 (line in Coconut source)
     """
     (-<<) :: Bind m => (a -> m b) -> m a -> m b
-    """  #36 (line in Coconut source)
-    return _coconut_tail_call_of(bind1)(m, func)  #37 (line in Coconut source)
+    """  #38 (line in Coconut source)
+    return _coconut_tail_call_of(bind1)(m, func)  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bind1Flipped)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bind1Flipped)  #35 (line in Coconut source)
 
 
-def kleisli1(f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #40 (line in Coconut source)
+def kleisli1(f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #42 (line in Coconut source)
     """
     (->-) :: Bind m => (a -> m b) -> (b -> m c) -> a -> m c
-    """  #43 (line in Coconut source)
-    return lambda x: bind1(f(x), g)  #44 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return lambda x: bind1(f(x), g)  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kleisli1)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kleisli1)  #42 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def kleisli1Flipped(g: _coconut.typing.Callable[[T.Any], T.Any], f: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #47 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def kleisli1Flipped(g: _coconut.typing.Callable[[T.Any], T.Any], f: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #49 (line in Coconut source)
     """
     (-<-) :: Bind m => (b -> m c) -> (a -> m b) -> a -> m c
-    """  #50 (line in Coconut source)
-    return _coconut_tail_call_of(kleisli1)(f, g)  #51 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return _coconut_tail_call_of(kleisli1)(f, g)  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kleisli1Flipped)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kleisli1Flipped)  #49 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def apDefault(fs: T.Any, xs: T.Any) -> T.Any:  #54 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def apDefault(fs: T.Any, xs: T.Any) -> T.Any:  #56 (line in Coconut source)
     """
     apDefault :: Bind f => f (a -> b) -> f a -> f b
     -- ap1, from bind1
-    """  #58 (line in Coconut source)
-    return _coconut_tail_call_of(bind1)(fs, lambda func: fmap(func, xs))  #59 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    return _coconut_tail_call_of(bind1)(fs, lambda func: fmap(func, xs))  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(apDefault)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(apDefault)  #56 (line in Coconut source)
 
 
-@_coconut_tco  #62 (line in Coconut source)
-def returning(xs: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #62 (line in Coconut source)
+@_coconut_tco  #64 (line in Coconut source)
+def returning(xs: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #64 (line in Coconut source)
     """
     returning :: Functor f => f a -> (a -> b) -> f b
-    """  #65 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(func, xs)  #66 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(func, xs)  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(returning)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(returning)  #64 (line in Coconut source)
 
 
-_coconut_op_U3e_U3e_U2d = bind1  #73 (line in Coconut source)
-_coconut_op_U2d_U3c_U3c = bind1Flipped  #74 (line in Coconut source)
-_coconut_op_U2d_U3e_U2d = kleisli1  #75 (line in Coconut source)
-_coconut_op_U2d_U3c_U2d = kleisli1Flipped  #76 (line in Coconut source)
+_coconut_op_U3e_U3e_U2d = bind1  #75 (line in Coconut source)
+_coconut_op_U2d_U3c_U3c = bind1Flipped  #76 (line in Coconut source)
+_coconut_op_U2d_U3e_U2d = kleisli1  #77 (line in Coconut source)
+_coconut_op_U2d_U3c_U2d = kleisli1Flipped  #78 (line in Coconut source)
 
 
-__all__ = [  #79 (line in Coconut source)
-    "bind1",  #80 (line in Coconut source)
-    "join1",  #81 (line in Coconut source)
-    "bind1Flipped",  #82 (line in Coconut source)
-    "kleisli1",  #83 (line in Coconut source)
-    "kleisli1Flipped",  #84 (line in Coconut source)
-    "apDefault",  #85 (line in Coconut source)
-    "returning", "_coconut_op_U3e_U3e_U2d", "_coconut_op_U2d_U3c_U3c", "_coconut_op_U2d_U3e_U2d", "_coconut_op_U2d_U3c_U2d"]  #86 (line in Coconut source)
+__all__ = [  #81 (line in Coconut source)
+    "bind1",  #82 (line in Coconut source)
+    "join1",  #83 (line in Coconut source)
+    "bind1Flipped",  #84 (line in Coconut source)
+    "kleisli1",  #85 (line in Coconut source)
+    "kleisli1Flipped",  #86 (line in Coconut source)
+    "apDefault",  #87 (line in Coconut source)
+    "returning", "_coconut_op_U3e_U3e_U2d", "_coconut_op_U2d_U3c_U3c", "_coconut_op_U2d_U3e_U2d", "_coconut_op_U2d_U3c_U2d"]  #88 (line in Coconut source)

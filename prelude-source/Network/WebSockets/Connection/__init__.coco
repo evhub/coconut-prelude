@@ -7,10 +7,26 @@ import typing as T
 from prelude.base.classes import bind, seqM
 from prelude.base.do_notation import do
 from prelude.base.io import IO
-from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, maybe, nothing
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    Unit,
+    maybe,
+    nothing,
+)
 from prelude.Control.Concurrent import forkIO, threadDelay
 from prelude.Control.Concurrent.Async import withAsync
-from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, newMVar, tryPutMVar, withMVar
+from prelude.Control.Concurrent.MVar import (
+    MVar,
+    newEmptyMVar,
+    newMVar,
+    tryPutMVar,
+    withMVar,
+)
 from prelude.Control.Exception import throwIO, try_
 from prelude.Control.Monad import foldM, when
 from prelude.Data.CaseInsensitive import mk
@@ -21,7 +37,10 @@ from prelude.Network.WebSockets.Connection.Options import (
     PermessageDeflateCompression,
 )
 from prelude.Network.WebSockets.Extensions import Extension
-from prelude.Network.WebSockets.Extensions.Description import ExtensionDescriptions, parseExtensionDescriptions
+from prelude.Network.WebSockets.Extensions.Description import (
+    ExtensionDescriptions,
+    parseExtensionDescriptions,
+)
 from prelude.Network.WebSockets.Extensions.PermessageDeflate import negotiateDeflate
 from prelude.Network.WebSockets.Extensions.StrictUnicode import strictUnicode
 from prelude.Network.WebSockets.Http import (
@@ -94,14 +113,25 @@ data PendingConnection(
 
 @do
 async def _connection(
-    side: ConnectionType, options: ConnectionOptions, extensions: Extension[], stream: Stream
+    side: ConnectionType,
+    options: ConnectionOptions,
+    extensions: Extension[],
+    stream: Stream,
 ) -> IO[Connection]:
     """A connection over a stream, once both sides have agreed to it."""
     read = await decodeMessages(
-        options.connectionFramePayloadSizeLimit, options.connectionMessageDataSizeLimit, stream
+        options.connectionFramePayloadSizeLimit,
+        options.connectionMessageDataSizeLimit,
+        stream,
     )
-    reading = await foldM((action, extension) => extension.extParse(action), read, extensions)
-    writing = await foldM((action, extension) => extension.extWrite(action), encodeMessages(side, stream), extensions)
+    reading = await foldM(
+        (action, extension) => extension.extParse(action), read, extensions
+    )
+    writing = await foldM(
+        (action, extension) => extension.extWrite(action),
+        encodeMessages(side, stream),
+        extensions,
+    )
     # (a message has to be compressed in the same order as it's sent, so nothing else can come in between)
     turn: MVar[Unit] = await newMVar(())
     heartbeat: MVar[Unit] = await newEmptyMVar
@@ -119,7 +149,10 @@ async def _connection(
 # Opening one:
 
 
-data AcceptRequest(acceptSubprotocol: Maybe[bytes] = nothing, acceptHeaders: Headers = ()):
+data AcceptRequest(
+    acceptSubprotocol: Maybe[bytes] = nothing,
+    acceptHeaders: Headers = (),
+):
     """
     data AcceptRequest = AcceptRequest {acceptSubprotocol :: Maybe ByteString, acceptHeaders :: Headers}
     -- which of the protocols that the client asked for to use
@@ -142,37 +175,61 @@ def acceptRequest(pending: PendingConnection) -> IO[Connection] =
     acceptRequestWith(pending, defaultAcceptRequest)
 
 
-def _requested_extensions(request: RequestHead) -> Either[Exception, ExtensionDescriptions] =
+def _requested_extensions(
+    request: RequestHead,
+) -> Either[Exception, ExtensionDescriptions] =
     match lookup(mk(b"Sec-WebSocket-Extensions"), request.requestHeaders):
         case Nothing() = Right([])
         case Just(header) = _requested(request, parseExtensionDescriptions(header))
 
 
 case def _requested:
-    type(request: RequestHead, parsed: Either[str, ExtensionDescriptions]) -> Either[Exception, ExtensionDescriptions]
+    type(
+        request: RequestHead,
+        parsed: Either[str, ExtensionDescriptions],
+    ) -> Either[Exception, ExtensionDescriptions]
     case(_, Right(offers)) = Right(offers)
-    case(request, Left(err)) = Left(MalformedRequest(request, f"Malformed Sec-WebSockets-Extensions: {err}"))
+    case(request, Left(err)) = Left(
+        MalformedRequest(request, f"Malformed Sec-WebSockets-Extensions: {err}")
+    )
 
 
 @do
-async def acceptRequestWith(pending: PendingConnection, accept: AcceptRequest) -> IO[Connection]:
+async def acceptRequestWith(
+    pending: PendingConnection,
+    accept: AcceptRequest,
+) -> IO[Connection]:
     """
     acceptRequestWith :: PendingConnection -> AcceptRequest -> IO Connection
     """
     options, request = pending.pendingOptions, pending.pendingRequest
-    if maybe(False, version => version not in headerVersions, getRequestSecWebSocketVersion(request)):
+    if maybe(
+        False,
+        version => version not in headerVersions,
+        getRequestSecWebSocketVersion(request),
+    ):
         versions = (mk(b"Sec-WebSocket-Version"), b", ".join(headerVersions))
-        return _respond(pending, response400([versions], b"")) `seqM` throwIO(NotSupported())
+        return _respond(pending, response400([versions], b"")) `seqM` throwIO(
+            NotSupported()
+        )
     offers = await _or_throw(_requested_extensions(request))
     deflate = await _agreed(pending, offers)
-    extensions = [*deflate, *([strictUnicode] if options.connectionStrictUnicode else [])]
-    protocol = maybe([], name => [(mk(b"Sec-WebSocket-Protocol"), name)], accept.acceptSubprotocol)
+    extensions = [
+        *deflate, *([strictUnicode] if options.connectionStrictUnicode else [])
+    ]
+    protocol = maybe(
+        [], name => [(mk(b"Sec-WebSocket-Protocol"), name)], accept.acceptSubprotocol
+    )
     headers = [
-        *protocol, *accept.acceptHeaders, *(header for extension in extensions for header in extension.extHeaders)
+        *protocol,
+        *accept.acceptHeaders,
+        *(header for extension in extensions for header in extension.extHeaders),
     ]
     response = await IO(() => finishRequest(request, headers))
     await _respond(pending, response)
-    connection = await _connection(ServerConnection(), options, extensions, pending.pendingStream)
+    connection = await _connection(
+        ServerConnection(), options, extensions, pending.pendingStream
+    )
     await pending.pendingOnAccept(connection)
     return IO.__pure__(connection)
 
@@ -183,17 +240,28 @@ case def _or_throw[A]:
     case(Left(err)) = throwIO(err)
 
 
-def _agreed(pending: PendingConnection, offers: ExtensionDescriptions) -> IO[T.List[Extension]] =
+def _agreed(
+    pending: PendingConnection,
+    offers: ExtensionDescriptions,
+) -> IO[T.List[Extension]] =
     match pending.pendingOptions.connectionCompressionOptions:
         case NoCompression() = IO.__pure__([])
         case PermessageDeflateCompression(ours) =
             _agreed_or_reject(
-                pending, negotiateDeflate(pending.pendingOptions.connectionMessageDataSizeLimit, Just(ours), offers)
+                pending,
+                negotiateDeflate(
+                    pending.pendingOptions.connectionMessageDataSizeLimit,
+                    Just(ours),
+                    offers,
+                ),
             )
 
 
 case def _agreed_or_reject:
-    type(pending: PendingConnection, negotiated: Either[str, Extension]) -> IO[T.List[Extension]]
+    type(
+        pending: PendingConnection,
+        negotiated: Either[str, Extension],
+    ) -> IO[T.List[Extension]]
     case(_, Right(extension)) = IO.__pure__([extension])
     case(pending, Left(err)) =
         rejectRequestWith(pending, defaultRejectRequest._replace(rejectMessage=err.encode())) `seqM` throwIO(
@@ -222,7 +290,10 @@ def rejectRequestWith(pending: PendingConnection, reject: RejectRequest) -> IO[U
     """
     _respond(
         pending,
-        Response(ResponseHead(reject.rejectCode, reject.rejectMessage, reject.rejectHeaders), reject.rejectBody),
+        Response(
+            ResponseHead(reject.rejectCode, reject.rejectMessage, reject.rejectHeaders),
+            reject.rejectBody,
+        ),
     )
 
 
@@ -265,7 +336,8 @@ case def _on_control:
     type(connection: Connection, message: ControlMessage) -> IO[DataMessage]
     case(connection, Close(code, reason) as message) =
         readIORef(connection.connectionSentClose) `bind` (sent => (
-            when(not sent, send(connection, Control(message))) `seqM` throwIO(CloseRequest(code, reason))
+            when(not sent, send(connection, Control(message)))
+            `seqM` throwIO(CloseRequest(code, reason))
         ))
     case(connection, Pong(_)) =
         (
@@ -283,7 +355,9 @@ def receiveData[A](tp: type[A], connection: Connection) -> IO[A]:
     -- given the type to receive: str, bytes, or one of your own (see
     --  Network.WebSockets.Types)
     """
-    return receiveDataMessage(connection).__bind__(message => IO(() => fromDataMessage(tp, message)))
+    return receiveDataMessage(connection).__bind__(
+        message => IO(() => fromDataMessage(tp, message))
+    )
 
 
 # Sending:
@@ -304,7 +378,10 @@ case def _is_close:
 
 def _send_all(connection: Connection, messages: Message[]) -> IO[Unit] =
     (
-        when(any(map(_is_close, messages)), writeIORef(connection.connectionSentClose, True))
+        when(
+            any(map(_is_close, messages)),
+            writeIORef(connection.connectionSentClose, True),
+        )
         `seqM` when(bool(messages), connection.connectionWrite(messages))
     )
 
@@ -386,7 +463,12 @@ def sendPong(connection: Connection, x: T.Any) -> IO[Unit] =
 # Pings, which keep whatever's between the two sides from closing a connection that's quiet:
 
 
-def withPingThread[A](connection: Connection, seconds: int, action: IO[T.Any], app: IO[A]) -> IO[A] =
+def withPingThread[A](
+    connection: Connection,
+    seconds: int,
+    action: IO[T.Any],
+    app: IO[A],
+) -> IO[A] =
     """
     withPingThread :: Connection -> Int -> IO () -> IO a -> IO a
     -- sends a ping every so many seconds, and does the action after each,
@@ -408,11 +490,20 @@ def pingThread(connection: Connection, seconds: int, action: IO[T.Any]) -> IO[Un
     pingThread :: Connection -> Int -> IO () -> IO ()
     -- what the two above run in a thread, which ends once it can't send
     """
-    IO.__pure__(()) if seconds <= 0 else try_(_ping_from(connection, seconds, action, 1)) `seqM` IO.__pure__(())
+    (
+        IO.__pure__(())
+        if seconds <= 0
+        else try_(_ping_from(connection, seconds, action, 1)) `seqM` IO.__pure__(())
+    )
 
 
 @do
-async def _ping_from(connection: Connection, seconds: int, action: IO[T.Any], n: int) -> IO[Unit]:
+async def _ping_from(
+    connection: Connection,
+    seconds: int,
+    action: IO[T.Any],
+    n: int,
+) -> IO[Unit]:
     await threadDelay(seconds * 1000000)
     await sendPing(connection, str(n))
     await action

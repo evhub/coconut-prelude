@@ -33,24 +33,38 @@ def isWebSocketsReq(req: Request) -> bool =
     isWebSocketsReq :: Request -> Bool
     -- whether a request asks for a WebSocket
     """
-    lookup(mk(b"Upgrade"), req.requestHeaders) |> maybe$(False, value => mk(value) == mk(b"websocket"))
+    lookup(mk(b"Upgrade"), req.requestHeaders) |> maybe$(
+        False, value => mk(value) == mk(b"websocket")
+    )
 
 
-def websocketsOr(options: ConnectionOptions, app: ServerApp, backup: Application) -> Application =
+def websocketsOr(
+    options: ConnectionOptions,
+    app: ServerApp,
+    backup: Application,
+) -> Application =
     """
     websocketsOr :: ConnectionOptions -> ServerApp -> Application -> Application
     -- the first for requests for a WebSocket, and the second for all others
     """
-    (req, respond) => maybe(backup(req, respond), respond, websocketsApp(options, app, req))
+    (req, respond) => maybe(
+        backup(req, respond), respond, websocketsApp(options, app, req)
+    )
 
 
-def websocketsApp(options: ConnectionOptions, app: ServerApp, req: Request) -> Maybe[Response] =
+def websocketsApp(
+    options: ConnectionOptions,
+    app: ServerApp,
+    req: Request,
+) -> Maybe[Response] =
     """
     websocketsApp :: ConnectionOptions -> ServerApp -> Request -> Maybe Response
     -- Nothing for a request that isn't for a WebSocket
     """
     Just(responseRaw(
-        (receive, send) => runWebSockets(options, getRequestHead(req), app, receive, send),
+        (receive, send) => runWebSockets(
+            options, getRequestHead(req), app, receive, send
+        ),
         responseLBS(
             status500,
             [(hContentType, b"text/plain")],
@@ -83,7 +97,9 @@ def runWebSockets[A](
             maybe$(IO.__pure__(()), send),
         )),
         close,
-        stream => app(PendingConnection(options, request, const(IO.__pure__(())), stream)),
+        stream => app(
+            PendingConnection(options, request, const(IO.__pure__(())), stream)
+        ),
     )
 
 

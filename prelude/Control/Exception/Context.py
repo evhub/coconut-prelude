@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4208efe4
+# __coconut_hash__ = 0x9f2f40f3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Exception/Context.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -127,481 +127,489 @@ def displayExceptionAnnotation(ann: T.Any) -> str:  #27 (line in Coconut source)
     --  overrides how it's displayed (by default, a str as it is and other
     --  values with show)
     """  #34 (line in Coconut source)
-    if (defines)(ann, "__displayExceptionAnnotation__"):  #36 (line in Coconut source)
+    if (defines)(ann, "__displayExceptionAnnotation__"):  #37 (line in Coconut source)
         return _coconut_tail_call_of(method(ann, "__displayExceptionAnnotation__"))()  #36 (line in Coconut source)
-    if (isinstance)(ann, str):  #37 (line in Coconut source)
-        return ann  #37 (line in Coconut source)
-    return _coconut_tail_call_of(show)(ann)  #38 (line in Coconut source)
+    if (isinstance)(ann, str):  #38 (line in Coconut source)
+        return ann  #38 (line in Coconut source)
+    return _coconut_tail_call_of(show)(ann)  #39 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(displayExceptionAnnotation)  #27 (line in Coconut source)
 
 
-class ErrorAnnotation(_coconut.typing.NamedTuple("ErrorAnnotation", [("message", 'str')])):  #42 (line in Coconut source)
-    """An annotation that's a message."""  #43 (line in Coconut source)
-    __slots__ = ()  #42 (line in Coconut source)
-    _coconut_is_data = True  #42 (line in Coconut source)
-    __match_args__ = ('message',)  #42 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #42 (line in Coconut source)
-    def __eq__(self, other):  #42 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #42 (line in Coconut source)
-    def __hash__(self):  #42 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #42 (line in Coconut source)
-    if not TYPE_CHECKING:  #42 (line in Coconut source)
-        message: str  #42 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #42 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #42 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #42 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #42 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #42 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (message,) = _coconut.data_field_getters(1)  #42 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #42 (line in Coconut source)
+class ErrorAnnotation(_coconut.typing.NamedTuple("ErrorAnnotation", [("message", 'str')])):  #43 (line in Coconut source)
+    """An annotation that's a message."""  #44 (line in Coconut source)
+    __slots__ = ()  #43 (line in Coconut source)
+    _coconut_is_data = True  #43 (line in Coconut source)
+    __match_args__ = ('message',)  #43 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #43 (line in Coconut source)
+    def __eq__(self, other):  #43 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #43 (line in Coconut source)
+    def __hash__(self):  #43 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #43 (line in Coconut source)
+    if not TYPE_CHECKING:  #43 (line in Coconut source)
+        message: str  #43 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #43 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #43 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #43 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #43 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #43 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (message,) = _coconut.data_field_getters(1)  #43 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
 
-    def __displayExceptionAnnotation__(self) -> str:  #44 (line in Coconut source)
-        return self.message  #44 (line in Coconut source)
+    def __displayExceptionAnnotation__(self) -> str:  #45 (line in Coconut source)
+        return self.message  #45 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('message',))  #44 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('message',))  #45 (line in Coconut source)
 
-class ExceptionContext(_coconut.typing.NamedTuple("ExceptionContext", [("annotations", 'T.Tuple[T.Any, ...]')])):  #47 (line in Coconut source)
+class ExceptionContext(_coconut.typing.NamedTuple("ExceptionContext", [("annotations", 'T.Tuple[T.Any, ...]')])):  #48 (line in Coconut source)
     """
     data ExceptionContext
     -- the annotations on an exception, newest first; a Monoid
-    """  #51 (line in Coconut source)
+    """  #52 (line in Coconut source)
 
-    __slots__ = ()  #47 (line in Coconut source)
-    _coconut_is_data = True  #47 (line in Coconut source)
-    __match_args__ = ('annotations',)  #47 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #47 (line in Coconut source)
-    def __eq__(self, other):  #47 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
-    def __hash__(self):  #47 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #47 (line in Coconut source)
-    if not TYPE_CHECKING:  #47 (line in Coconut source)
-        annotations: T.Tuple[T.Any, ...]  #47 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #47 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #47 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #47 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #47 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #47 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (annotations,) = _coconut.data_field_getters(1)  #47 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
-    def __new__(cls, annotations: T.Tuple[T.Any, ...]=()):  #47 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (annotations,))  #47 (line in Coconut source)
-    if not TYPE_CHECKING:  #47 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0]}  #47 (line in Coconut source)
-        _field_defaults = {"annotations": __new__.__defaults__[0]}  #47 (line in Coconut source)
+    __slots__ = ()  #48 (line in Coconut source)
+    _coconut_is_data = True  #48 (line in Coconut source)
+    __match_args__ = ('annotations',)  #48 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #48 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #48 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #48 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #48 (line in Coconut source)
+    def __eq__(self, other):  #48 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #48 (line in Coconut source)
+    def __hash__(self):  #48 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #48 (line in Coconut source)
+    if not TYPE_CHECKING:  #48 (line in Coconut source)
+        annotations: T.Tuple[T.Any, ...]  #48 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #48 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #48 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #48 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #48 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #48 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (annotations,) = _coconut.data_field_getters(1)  #48 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
+    def __new__(cls, annotations: T.Tuple[T.Any, ...]=()):  #48 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (annotations,))  #48 (line in Coconut source)
+    if not TYPE_CHECKING:  #48 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0]}  #48 (line in Coconut source)
+        _field_defaults = {"annotations": __new__.__defaults__[0]}  #48 (line in Coconut source)
 
-    def __mappend__(self, other: ExceptionContext) -> ExceptionContext:  #53 (line in Coconut source)
-        return ExceptionContext(self.annotations + other.annotations)  #54 (line in Coconut source)
+    def __mappend__(self, other: ExceptionContext) -> ExceptionContext:  #54 (line in Coconut source)
+        return ExceptionContext(self.annotations + other.annotations)  #55 (line in Coconut source)
 
 
-    @staticmethod  #56 (line in Coconut source)
-    def __mempty__() -> ExceptionContext:  #57 (line in Coconut source)
-        return ExceptionContext()  #57 (line in Coconut source)
+    @staticmethod  #57 (line in Coconut source)
+    def __mempty__() -> ExceptionContext:  #58 (line in Coconut source)
+        return ExceptionContext()  #58 (line in Coconut source)
 
 
 #: emptyExceptionContext :: ExceptionContext
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('annotations',))  #57 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('annotations',))  #58 (line in Coconut source)
 
-emptyExceptionContext = ExceptionContext()  #61 (line in Coconut source)
+emptyExceptionContext = ExceptionContext()  #62 (line in Coconut source)
 
 
-def addExceptionAnnotation(ann: T.Any, context: ExceptionContext) -> ExceptionContext:  #64 (line in Coconut source)
+def addExceptionAnnotation(ann: T.Any, context: ExceptionContext) -> ExceptionContext:  #65 (line in Coconut source)
     """
     addExceptionAnnotation :: ExceptionAnnotation a => a -> ExceptionContext -> ExceptionContext
-    """  #67 (line in Coconut source)
-    return ExceptionContext((ann,) + context.annotations)  #68 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    return ExceptionContext((ann,) + context.annotations)  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addExceptionAnnotation)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addExceptionAnnotation)  #65 (line in Coconut source)
 
 
-def getExceptionAnnotations(tp: type, context: ExceptionContext) -> T.List[T.Any]:  #71 (line in Coconut source)
+def getExceptionAnnotations(tp: type, context: ExceptionContext) -> T.List[T.Any]:  #72 (line in Coconut source)
     """
     getExceptionAnnotations :: ExceptionAnnotation a => ExceptionContext -> [a]
     -- the annotations of type tp
-    """  #75 (line in Coconut source)
-    return [ann for ann in context.annotations if (isinstance)(ann, tp)]  #76 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    return [ann for ann in context.annotations if (isinstance)(ann, tp)]  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getExceptionAnnotations)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getExceptionAnnotations)  #72 (line in Coconut source)
 
 
-def getAllExceptionAnnotations(context: ExceptionContext) -> T.List[T.Any]:  #79 (line in Coconut source)
+def getAllExceptionAnnotations(context: ExceptionContext) -> T.List[T.Any]:  #80 (line in Coconut source)
     """
     getAllExceptionAnnotations :: ExceptionContext -> [SomeExceptionAnnotation]
-    """  #82 (line in Coconut source)
-    return list(context.annotations)  #83 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return list(context.annotations)  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAllExceptionAnnotations)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAllExceptionAnnotations)  #80 (line in Coconut source)
 
 
-@_coconut_tco  #86 (line in Coconut source)
-def mergeExceptionContext(x: ExceptionContext, y: ExceptionContext) -> ExceptionContext:  #86 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
+def mergeExceptionContext(x: ExceptionContext, y: ExceptionContext) -> ExceptionContext:  #87 (line in Coconut source)
     """
     mergeExceptionContext :: ExceptionContext -> ExceptionContext -> ExceptionContext
-    """  #89 (line in Coconut source)
-    return _coconut_tail_call_of(x.__mappend__)(y)  #90 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return _coconut_tail_call_of(x.__mappend__)(y)  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeExceptionContext)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeExceptionContext)  #87 (line in Coconut source)
 
 
-def displayExceptionContext(context: ExceptionContext) -> str:  #93 (line in Coconut source)
+def displayExceptionContext(context: ExceptionContext) -> str:  #94 (line in Coconut source)
     """
     displayExceptionContext :: ExceptionContext -> String
-    """  #96 (line in Coconut source)
-    return "\n".join((displayExceptionAnnotation(ann) for ann in context.annotations))  #97 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return "\n".join((displayExceptionAnnotation(ann) for ann in context.annotations))  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(displayExceptionContext)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(displayExceptionContext)  #94 (line in Coconut source)
 
 
-def someExceptionContext(exc: BaseException) -> ExceptionContext:  #100 (line in Coconut source)
+def someExceptionContext(exc: BaseException) -> ExceptionContext:  #101 (line in Coconut source)
     """
     someExceptionContext :: SomeException -> ExceptionContext
     -- notes that were added with Python's add_note count as annotations
-    """  #104 (line in Coconut source)
-    return (lambda attrs: ExceptionContext(  #105 (line in Coconut source)
-        attrs.get("_annotations", ()) + tuple(  #106 (line in Coconut source)
-            (note for note in reversed(attrs.get("__notes__", ())) if note not in attrs.get("_annotation_notes", ())))))(  #107 (line in Coconut source)
-        vars(exc))  #105 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return (lambda attrs: ExceptionContext(  #106 (line in Coconut source)
+        attrs.get("_annotations", ()) + tuple(  #107 (line in Coconut source)
+            (note  #108 (line in Coconut source)
+            for note in reversed(attrs.get("__notes__", ()))  #109 (line in Coconut source)
+            if note not in attrs.get("_annotation_notes", ())))))(  #110 (line in Coconut source)
+        vars(exc))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(someExceptionContext)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(someExceptionContext)  #101 (line in Coconut source)
 
 
-_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", bound='BaseException', infer_variance=True)  #112 (line in Coconut source)
+_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", bound='BaseException', infer_variance=True)  #115 (line in Coconut source)
 
-def addExceptionContext(ann: T.Any, exc: _coconut_typevar_E_0) -> _coconut_typevar_E_0:  #112 (line in Coconut source)
+def addExceptionContext(ann: T.Any, exc: _coconut_typevar_E_0) -> _coconut_typevar_E_0:  #115 (line in Coconut source)
     """
     addExceptionContext :: ExceptionAnnotation a => a -> SomeException -> SomeException
     -- adds ann to exc itself, and returns it
-    """  #116 (line in Coconut source)
-    attrs = vars(exc)  #117 (line in Coconut source)
-    note = displayExceptionAnnotation(ann)  #118 (line in Coconut source)
-    attrs.update(_annotations=(ann,) + attrs.get("_annotations", ()), _annotation_notes=(note,) + attrs.get("_annotation_notes", ()), __notes__=attrs.get("__notes__", []) + [note,])  # NOQA (an exception's context is part of the exception)  #119 (line in Coconut source)
-    return exc  #124 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    attrs = vars(exc)  #120 (line in Coconut source)
+    note = displayExceptionAnnotation(ann)  #121 (line in Coconut source)
+    attrs.update(_annotations=(ann,) + attrs.get("_annotations", ()), _annotation_notes=(note,) + attrs.get("_annotation_notes", ()), __notes__=attrs.get("__notes__", []) + [note,])  # NOQA (an exception's context is part of the exception)  #122 (line in Coconut source)
+    return exc  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addExceptionContext)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addExceptionContext)  #115 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #127 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #130 (line in Coconut source)
 
-@_coconut_tco  #127 (line in Coconut source)
-def annotateIO(ann: T.Any, io: IO[_coconut_typevar_A_0]) -> IO[_coconut_typevar_A_0]:  #127 (line in Coconut source)
+@_coconut_tco  #130 (line in Coconut source)
+def annotateIO(ann: T.Any, io: IO[_coconut_typevar_A_0]) -> IO[_coconut_typevar_A_0]:  #130 (line in Coconut source)
     """
     annotateIO :: ExceptionAnnotation e => e -> IO a -> IO a
     -- adds ann to any exception that io raises
-    """  #131 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (((lambda r: r if r else Expected(error=addExceptionContext(ann, r.error))))(_attempt(io))).unwrap())  #132 (line in Coconut source)
+    """  #134 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #135 (line in Coconut source)
+            lambda: (((lambda r: r if r else Expected(error=addExceptionContext(ann, r.error))))(  #137 (line in Coconut source)
+        _attempt(io)))  #136 (line in Coconut source)
+        .unwrap())  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(annotateIO)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(annotateIO)  #130 (line in Coconut source)
 
 
-_coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #135 (line in Coconut source)
-if TYPE_CHECKING:  #135 (line in Coconut source)
-    class _coconut_data_fields_ExceptionWithContext(_coconut.typing.Tuple['ExceptionContext', '_coconut_typevar_E_1'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_E_1]):  #135 (line in Coconut source)
-        __match_args__ = ('context', 'exception')  #135 (line in Coconut source)
-        def __new__(cls, context: 'ExceptionContext', exception: '_coconut_typevar_E_1'):  #135 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #135 (line in Coconut source)
-        @_coconut.property  #135 (line in Coconut source)
-        def context(self) -> 'ExceptionContext':  #135 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #135 (line in Coconut source)
-        @_coconut.property  #135 (line in Coconut source)
-        def exception(self) -> '_coconut_typevar_E_1':  #135 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #135 (line in Coconut source)
-else:  #135 (line in Coconut source)
-    class _coconut_data_fields_ExceptionWithContext(_coconut.typing.NamedTuple("ExceptionWithContext", [("context", 'ExceptionContext'), ("exception", '_coconut_typevar_E_1')]), _coconut.typing.Generic[_coconut_typevar_E_1]):  #135 (line in Coconut source)
-        __slots__ = ()  #135 (line in Coconut source)
-class ExceptionWithContext(_coconut_data_fields_ExceptionWithContext[_coconut_typevar_E_1], _coconut.typing.Generic[_coconut_typevar_E_1]):  #135 (line in Coconut source)
+_coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #142 (line in Coconut source)
+if TYPE_CHECKING:  #142 (line in Coconut source)
+    class _coconut_data_fields_ExceptionWithContext(_coconut.typing.Tuple['ExceptionContext', '_coconut_typevar_E_1'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_E_1]):  #142 (line in Coconut source)
+        __match_args__ = ('context', 'exception')  #142 (line in Coconut source)
+        def __new__(cls, context: 'ExceptionContext', exception: '_coconut_typevar_E_1'):  #142 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #142 (line in Coconut source)
+        @_coconut.property  #142 (line in Coconut source)
+        def context(self) -> 'ExceptionContext':  #142 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #142 (line in Coconut source)
+        @_coconut.property  #142 (line in Coconut source)
+        def exception(self) -> '_coconut_typevar_E_1':  #142 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #142 (line in Coconut source)
+else:  #142 (line in Coconut source)
+    class _coconut_data_fields_ExceptionWithContext(_coconut.typing.NamedTuple("ExceptionWithContext", [("context", 'ExceptionContext'), ("exception", '_coconut_typevar_E_1')]), _coconut.typing.Generic[_coconut_typevar_E_1]):  #142 (line in Coconut source)
+        __slots__ = ()  #142 (line in Coconut source)
+class ExceptionWithContext(_coconut_data_fields_ExceptionWithContext[_coconut_typevar_E_1], _coconut.typing.Generic[_coconut_typevar_E_1]):  #142 (line in Coconut source)
     """
     data ExceptionWithContext a = ExceptionWithContext ExceptionContext a
-    """  #138 (line in Coconut source)
+    """  #145 (line in Coconut source)
 
 
-    __slots__ = ()  #135 (line in Coconut source)
-    _coconut_is_data = True  #135 (line in Coconut source)
-    __match_args__ = ('context', 'exception')  #135 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #135 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #135 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #135 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #135 (line in Coconut source)
-    def __eq__(self, other):  #135 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #135 (line in Coconut source)
-    def __hash__(self):  #135 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #135 (line in Coconut source)
-    if not TYPE_CHECKING:  #135 (line in Coconut source)
-        context: ExceptionContext  #135 (line in Coconut source)
-        exception: _coconut_typevar_E_1  #135 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #135 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #135 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #135 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #135 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #135 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (context, exception,) = _coconut.data_field_getters(2)  #135 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #135 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('context', 'exception'))  #135 (line in Coconut source)
+    __slots__ = ()  #142 (line in Coconut source)
+    _coconut_is_data = True  #142 (line in Coconut source)
+    __match_args__ = ('context', 'exception')  #142 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #142 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #142 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #142 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #142 (line in Coconut source)
+    def __eq__(self, other):  #142 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #142 (line in Coconut source)
+    def __hash__(self):  #142 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #142 (line in Coconut source)
+    if not TYPE_CHECKING:  #142 (line in Coconut source)
+        context: ExceptionContext  #142 (line in Coconut source)
+        exception: _coconut_typevar_E_1  #142 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #142 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #142 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #142 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #142 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #142 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (context, exception,) = _coconut.data_field_getters(2)  #142 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #142 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('context', 'exception'))  #142 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #141 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #148 (line in Coconut source)
 
-@_coconut_tco  #141 (line in Coconut source)
-def tryWithContext(  #141 (line in Coconut source)
-    action: IO[_coconut_typevar_A_1], exc_type: T.Any=SomeException  #142 (line in Coconut source)
-    ) -> IO[Either[ExceptionWithContext[T.Any], _coconut_typevar_A_1]]:  #143 (line in Coconut source)
+@_coconut_tco  #148 (line in Coconut source)
+def tryWithContext(  #148 (line in Coconut source)
+    action: IO[_coconut_typevar_A_1],  #149 (line in Coconut source)
+    exc_type: T.Any=SomeException  #150 (line in Coconut source)
+    ) -> IO[Either[ExceptionWithContext[T.Any], _coconut_typevar_A_1]]:  #151 (line in Coconut source)
     """
     tryWithContext :: Exception e => IO a -> IO (Either (ExceptionWithContext e) a)
     -- try, which also returns the context of the exception
-    """  #147 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (_add_context)((fromExpected)(_attempt(action).expect_error(exc_type))))  #148 (line in Coconut source)
+    """  #155 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (_add_context)((fromExpected)(_attempt(action).expect_error(exc_type))))  #156 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryWithContext)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryWithContext)  #148 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #151 (line in Coconut source)
-    @_coconut_tco  #151 (line in Coconut source)
-    def _add_context(result: Either[T.Any, T.Any]) -> Either[T.Any, T.Any]:  #151 (line in Coconut source)
+if TYPE_CHECKING:  #159 (line in Coconut source)
+    @_coconut_tco  #159 (line in Coconut source)
+    def _add_context(result: Either[T.Any, T.Any]) -> Either[T.Any, T.Any]:  #159 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #153 (line in Coconut source)
-        if _coconut.isinstance(result, Left):  #153 (line in Coconut source)
-            e = _coconut.fields_of(Left)(result)[0]  #153 (line in Coconut source)
-            return Left(ExceptionWithContext(someExceptionContext(e), e))  #153 (line in Coconut source)
-        return result  #154 (line in Coconut source)
-
-
-else:  #151 (line in Coconut source)
-    @_coconut_tco  #151 (line in Coconut source)
-    @_coconut_match_params('0 result', {"result": 'Either[T.Any, T.Any]', "return": 'Either[T.Any, T.Any]'})  #152 (line in Coconut source)
-    def _add_context(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #151 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #151 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #151 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #151 (line in Coconut source)
-        if not _coconut_match_check_0:  #153 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #153 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #153 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Left):  #153 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #153 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #153 (line in Coconut source)
-                        _coconut_match_set_name_e = _coconut_match_temp_1[0]  #153 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #153 (line in Coconut source)
-                            _coconut_match_check_0 = True  #153 (line in Coconut source)
-            if _coconut_match_check_0:  #153 (line in Coconut source)
-                e = _coconut_match_set_name_e  #153 (line in Coconut source)
-
-                return _coconut_tail_call_of(Left)(ExceptionWithContext(someExceptionContext(e), e))  #153 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #154 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("result" in _coconut_match_kwargs)):  #154 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("result")  #154 (line in Coconut source)
-                _coconut_match_set_name_result = _coconut_match_temp_2  #154 (line in Coconut source)
-                if not _coconut_match_kwargs:  #154 (line in Coconut source)
-                    _coconut_match_check_0 = True  #154 (line in Coconut source)
-            if _coconut_match_check_0:  #154 (line in Coconut source)
-                result = _coconut_match_set_name_result  #154 (line in Coconut source)
-
-                return result  #154 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #161 (line in Coconut source)
+        if _coconut.isinstance(result, Left):  #161 (line in Coconut source)
+            e = _coconut.fields_of(Left)(result)[0]  #161 (line in Coconut source)
+            return Left(ExceptionWithContext(someExceptionContext(e), e))  #161 (line in Coconut source)
+        return result  #162 (line in Coconut source)
 
 
+else:  #159 (line in Coconut source)
+    @_coconut_tco  #159 (line in Coconut source)
+    @_coconut_match_params('0 result', {"result": 'Either[T.Any, T.Any]', "return": 'Either[T.Any, T.Any]'})  #160 (line in Coconut source)
+    def _add_context(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #159 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #151 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _add_context:', _coconut_match_args, _coconut_match_kwargs)  #151 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #159 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #159 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #159 (line in Coconut source)
+        if not _coconut_match_check_0:  #161 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #161 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #161 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Left):  #161 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #161 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #161 (line in Coconut source)
+                        _coconut_match_set_name_e = _coconut_match_temp_1[0]  #161 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #161 (line in Coconut source)
+                            _coconut_match_check_0 = True  #161 (line in Coconut source)
+            if _coconut_match_check_0:  #161 (line in Coconut source)
+                e = _coconut_match_set_name_e  #161 (line in Coconut source)
+
+                return _coconut_tail_call_of(Left)(ExceptionWithContext(someExceptionContext(e), e))  #161 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #162 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("result" in _coconut_match_kwargs)):  #162 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("result")  #162 (line in Coconut source)
+                _coconut_match_set_name_result = _coconut_match_temp_2  #162 (line in Coconut source)
+                if not _coconut_match_kwargs:  #162 (line in Coconut source)
+                    _coconut_match_check_0 = True  #162 (line in Coconut source)
+            if _coconut_match_check_0:  #162 (line in Coconut source)
+                result = _coconut_match_set_name_result  #162 (line in Coconut source)
+
+                return result  #162 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #159 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _add_context:', _coconut_match_args, _coconut_match_kwargs)  #159 (line in Coconut source)
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #157 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #157 (line in Coconut source)
 
-@_coconut_tco  #157 (line in Coconut source)
-def catchNoPropagate(  #157 (line in Coconut source)
-    action: IO[_coconut_typevar_A_2],  #158 (line in Coconut source)
-    handler: _coconut.typing.Callable[[ExceptionWithContext[T.Any]], IO[_coconut_typevar_B_0]],  #159 (line in Coconut source)
-    exc_type: T.Any=SomeException,  #160 (line in Coconut source)
-    ) -> IO[_coconut.typing.Union[_coconut_typevar_A_2, _coconut_typevar_B_0]]:  #161 (line in Coconut source)
+
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #165 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #165 (line in Coconut source)
+
+@_coconut_tco  #165 (line in Coconut source)
+def catchNoPropagate(  #165 (line in Coconut source)
+    action: IO[_coconut_typevar_A_2],  #166 (line in Coconut source)
+    handler: _coconut.typing.Callable[[ExceptionWithContext[T.Any]], IO[_coconut_typevar_B_0]],  #167 (line in Coconut source)
+    exc_type: T.Any=SomeException  #168 (line in Coconut source)
+    ) -> IO[_coconut.typing.Union[_coconut_typevar_A_2, _coconut_typevar_B_0]]:  #169 (line in Coconut source)
     """
     catchNoPropagate :: Exception e => IO a -> (ExceptionWithContext e -> IO a) -> IO a
     -- catch, which also gives handler the context, and doesn't chain an
     --  exception that handler raises to the one that it's handling
-    """  #166 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _attempt(action).handle(  #167 (line in Coconut source)
-        exc_type, lambda e: unIO(handler(ExceptionWithContext(someExceptionContext(e), e)))  #168 (line in Coconut source)
-        ).unwrap())  #169 (line in Coconut source)
+    """  #174 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _attempt(action).handle(  #175 (line in Coconut source)
+        exc_type, lambda e: unIO(handler(ExceptionWithContext(someExceptionContext(e), e)))  #176 (line in Coconut source)
+        ).unwrap())  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchNoPropagate)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchNoPropagate)  #165 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #172 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #172 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #180 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #180 (line in Coconut source)
 
-@_coconut_tco  #172 (line in Coconut source)
-def handleNoPropagate(  #172 (line in Coconut source)
-    handler: _coconut.typing.Callable[[ExceptionWithContext[T.Any]], IO[_coconut_typevar_B_1]],  #173 (line in Coconut source)
-    action: IO[_coconut_typevar_A_3],  #174 (line in Coconut source)
-    exc_type: T.Any=SomeException,  #175 (line in Coconut source)
-    ) -> IO[_coconut.typing.Union[_coconut_typevar_A_3, _coconut_typevar_B_1]]:  #176 (line in Coconut source)
+@_coconut_tco  #180 (line in Coconut source)
+def handleNoPropagate(  #180 (line in Coconut source)
+    handler: _coconut.typing.Callable[[ExceptionWithContext[T.Any]], IO[_coconut_typevar_B_1]],  #181 (line in Coconut source)
+    action: IO[_coconut_typevar_A_3],  #182 (line in Coconut source)
+    exc_type: T.Any=SomeException  #183 (line in Coconut source)
+    ) -> IO[_coconut.typing.Union[_coconut_typevar_A_3, _coconut_typevar_B_1]]:  #184 (line in Coconut source)
     """
     handleNoPropagate :: Exception e => (ExceptionWithContext e -> IO a) -> IO a -> IO a
-    """  #179 (line in Coconut source)
-    return _coconut_tail_call_of(catchNoPropagate)(action, handler, exc_type)  #180 (line in Coconut source)
+    """  #187 (line in Coconut source)
+    return _coconut_tail_call_of(catchNoPropagate)(action, handler, exc_type)  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleNoPropagate)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleNoPropagate)  #180 (line in Coconut source)
 
 
-@_coconut_tco  #183 (line in Coconut source)
-def rethrowIO(exc: ExceptionWithContext[T.Any]) -> IO[T.Any]:  #183 (line in Coconut source)
+@_coconut_tco  #191 (line in Coconut source)
+def rethrowIO(exc: ExceptionWithContext[T.Any]) -> IO[T.Any]:  #191 (line in Coconut source)
     """
     rethrowIO :: Exception e => ExceptionWithContext e -> IO a
-    """  #186 (line in Coconut source)
-    return _coconut_tail_call_of(throwIO)(exc.exception)  #187 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of(throwIO)(exc.exception)  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rethrowIO)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rethrowIO)  #191 (line in Coconut source)
 
 
-class WhileHandling(_coconut.typing.NamedTuple("WhileHandling", [("exception", 'BaseException')])):  #190 (line in Coconut source)
+class WhileHandling(_coconut.typing.NamedTuple("WhileHandling", [("exception", 'BaseException')])):  #198 (line in Coconut source)
     """
     data WhileHandling = WhileHandling SomeException
     -- the exception that was being handled when another was raised
-    """  #194 (line in Coconut source)
+    """  #202 (line in Coconut source)
 
-    __slots__ = ()  #190 (line in Coconut source)
-    _coconut_is_data = True  #190 (line in Coconut source)
-    __match_args__ = ('exception',)  #190 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #190 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #190 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #190 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #190 (line in Coconut source)
-    def __eq__(self, other):  #190 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #190 (line in Coconut source)
-    def __hash__(self):  #190 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #190 (line in Coconut source)
-    if not TYPE_CHECKING:  #190 (line in Coconut source)
-        exception: BaseException  #190 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #190 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #190 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #190 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #190 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #190 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (exception,) = _coconut.data_field_getters(1)  #190 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #190 (line in Coconut source)
+    __slots__ = ()  #198 (line in Coconut source)
+    _coconut_is_data = True  #198 (line in Coconut source)
+    __match_args__ = ('exception',)  #198 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #198 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #198 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #198 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #198 (line in Coconut source)
+    def __eq__(self, other):  #198 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #198 (line in Coconut source)
+    def __hash__(self):  #198 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #198 (line in Coconut source)
+    if not TYPE_CHECKING:  #198 (line in Coconut source)
+        exception: BaseException  #198 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #198 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #198 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #198 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #198 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #198 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (exception,) = _coconut.data_field_getters(1)  #198 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #198 (line in Coconut source)
 
-    def __displayExceptionAnnotation__(self) -> str:  #196 (line in Coconut source)
-        return "While handling " + displayException(self.exception).replace("\n", "\n  | ")  #197 (line in Coconut source)
+    def __displayExceptionAnnotation__(self) -> str:  #204 (line in Coconut source)
+        return "While handling " + displayException(self.exception).replace("\n", "\n  | ")  #205 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('exception',))  #197 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('exception',))  #205 (line in Coconut source)
 
-_coconut_typevar_E_2 = _coconut.typing.TypeVar("_coconut_typevar_E_2", infer_variance=True)  #200 (line in Coconut source)
-if TYPE_CHECKING:  #200 (line in Coconut source)
-    class _coconut_data_fields_NoBacktrace(_coconut.typing.Tuple['_coconut_typevar_E_2'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_E_2]):  #200 (line in Coconut source)
-        __match_args__ = ('exception',)  #200 (line in Coconut source)
-        def __new__(cls, exception: '_coconut_typevar_E_2'):  #200 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #200 (line in Coconut source)
-        @_coconut.property  #200 (line in Coconut source)
-        def exception(self) -> '_coconut_typevar_E_2':  #200 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #200 (line in Coconut source)
-else:  #200 (line in Coconut source)
-    class _coconut_data_fields_NoBacktrace(_coconut.typing.NamedTuple("NoBacktrace", [("exception", '_coconut_typevar_E_2')]), _coconut.typing.Generic[_coconut_typevar_E_2]):  #200 (line in Coconut source)
-        __slots__ = ()  #200 (line in Coconut source)
-class NoBacktrace(_coconut_data_fields_NoBacktrace[_coconut_typevar_E_2], _coconut.typing.Generic[_coconut_typevar_E_2]):  #200 (line in Coconut source)
+_coconut_typevar_E_2 = _coconut.typing.TypeVar("_coconut_typevar_E_2", infer_variance=True)  #208 (line in Coconut source)
+if TYPE_CHECKING:  #208 (line in Coconut source)
+    class _coconut_data_fields_NoBacktrace(_coconut.typing.Tuple['_coconut_typevar_E_2'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_E_2]):  #208 (line in Coconut source)
+        __match_args__ = ('exception',)  #208 (line in Coconut source)
+        def __new__(cls, exception: '_coconut_typevar_E_2'):  #208 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #208 (line in Coconut source)
+        @_coconut.property  #208 (line in Coconut source)
+        def exception(self) -> '_coconut_typevar_E_2':  #208 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #208 (line in Coconut source)
+else:  #208 (line in Coconut source)
+    class _coconut_data_fields_NoBacktrace(_coconut.typing.NamedTuple("NoBacktrace", [("exception", '_coconut_typevar_E_2')]), _coconut.typing.Generic[_coconut_typevar_E_2]):  #208 (line in Coconut source)
+        __slots__ = ()  #208 (line in Coconut source)
+class NoBacktrace(_coconut_data_fields_NoBacktrace[_coconut_typevar_E_2], _coconut.typing.Generic[_coconut_typevar_E_2]):  #208 (line in Coconut source)
     """
     newtype NoBacktrace e = NoBacktrace e
-    """  #203 (line in Coconut source)
+    """  #211 (line in Coconut source)
 
 
-    __slots__ = ()  #200 (line in Coconut source)
-    _coconut_is_data = True  #200 (line in Coconut source)
-    __match_args__ = ('exception',)  #200 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #200 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #200 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #200 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #200 (line in Coconut source)
-    def __eq__(self, other):  #200 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #200 (line in Coconut source)
-    def __hash__(self):  #200 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #200 (line in Coconut source)
-    if not TYPE_CHECKING:  #200 (line in Coconut source)
-        exception: _coconut_typevar_E_2  #200 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #200 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #200 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #200 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #200 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #200 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (exception,) = _coconut.data_field_getters(1)  #200 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #200 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('exception',))  #200 (line in Coconut source)
+    __slots__ = ()  #208 (line in Coconut source)
+    _coconut_is_data = True  #208 (line in Coconut source)
+    __match_args__ = ('exception',)  #208 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #208 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #208 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #208 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #208 (line in Coconut source)
+    def __eq__(self, other):  #208 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #208 (line in Coconut source)
+    def __hash__(self):  #208 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #208 (line in Coconut source)
+    if not TYPE_CHECKING:  #208 (line in Coconut source)
+        exception: _coconut_typevar_E_2  #208 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #208 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #208 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #208 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #208 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #208 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (exception,) = _coconut.data_field_getters(1)  #208 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #208 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('exception',))  #208 (line in Coconut source)
 
-def whileHandling(exc: BaseException) -> T.List[WhileHandling]:  #206 (line in Coconut source)
+def whileHandling(exc: BaseException) -> T.List[WhileHandling]:  #214 (line in Coconut source)
     """
     the exceptions that were being handled when exc was raised, the latest
     first (GHC has these in exc's context; Python records them itself)
-    """  #210 (line in Coconut source)
-    return [WhileHandling(e) for e in unfold(_handled_while, exc)]  #211 (line in Coconut source)
+    """  #218 (line in Coconut source)
+    return [WhileHandling(e) for e in unfold(_handled_while, exc)]  #219 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(whileHandling)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(whileHandling)  #214 (line in Coconut source)
 
 
-def _handled_while(exc: BaseException) -> _coconut.typing.Optional[(_coconut.typing.Tuple[BaseException, BaseException])]:  #214 (line in Coconut source)
-    """The exception that was being handled when exc was raised, twice, for unfold."""  #215 (line in Coconut source)
-    return (exc.__context__, exc.__context__) if exc.__context__ is not None else None  #216 (line in Coconut source)
+def _handled_while(exc: BaseException) -> _coconut.typing.Optional[(_coconut.typing.Tuple[BaseException, BaseException])]:  #222 (line in Coconut source)
+    """The exception that was being handled when exc was raised, twice, for unfold."""  #223 (line in Coconut source)
+    return (exc.__context__, exc.__context__) if exc.__context__ is not None else None  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_handled_while)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_handled_while)  #222 (line in Coconut source)
 
 
-def displayExceptionWithInfo(exc: BaseException) -> str:  #219 (line in Coconut source)
+def displayExceptionWithInfo(exc: BaseException) -> str:  #227 (line in Coconut source)
     """
     displayExceptionWithInfo :: SomeException -> String
     -- the exception's type, its message, and its context
-    """  #223 (line in Coconut source)
-    _coconut_where_shown_0 = displayExceptionContext(  #225 (line in Coconut source)
-        (mappend)(ExceptionContext(tuple(whileHandling(exc))), someExceptionContext(exc)))  #226 (line in Coconut source)
-    _coconut_where_context_0 = ["", _coconut_where_shown_0] if _coconut_where_shown_0 else []  #228 (line in Coconut source)
+    """  #231 (line in Coconut source)
+    _coconut_where_shown_0 = displayExceptionContext(  #233 (line in Coconut source)
+        (mappend)(  #235 (line in Coconut source)
+        ExceptionContext(tuple(whileHandling(exc))),  #234 (line in Coconut source)
+        someExceptionContext(exc)))  #235 (line in Coconut source)
+    _coconut_where_context_0 = ["", _coconut_where_shown_0] if _coconut_where_shown_0 else []  #237 (line in Coconut source)
 
 
-    return "\n".join([f"{type(exc).__module__}.{type(exc).__qualname__}:", "", displayException(exc), *_coconut_where_context_0])  #224 (line in Coconut source)
+    return "\n".join([f"{type(exc).__module__}.{type(exc).__qualname__}:", "", displayException(exc), *_coconut_where_context_0])  #232 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(displayExceptionWithInfo)  #219 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(displayExceptionWithInfo)  #227 (line in Coconut source)
 
 
-__all__ = [  #231 (line in Coconut source)
-    "displayExceptionAnnotation",  #232 (line in Coconut source)
-    "ErrorAnnotation",  #233 (line in Coconut source)
-    "ExceptionContext",  #234 (line in Coconut source)
-    "emptyExceptionContext",  #235 (line in Coconut source)
-    "addExceptionAnnotation",  #236 (line in Coconut source)
-    "getExceptionAnnotations",  #237 (line in Coconut source)
-    "getAllExceptionAnnotations",  #238 (line in Coconut source)
-    "mergeExceptionContext",  #239 (line in Coconut source)
-    "displayExceptionContext",  #240 (line in Coconut source)
-    "someExceptionContext",  #241 (line in Coconut source)
-    "addExceptionContext",  #242 (line in Coconut source)
-    "annotateIO",  #243 (line in Coconut source)
-    "ExceptionWithContext",  #244 (line in Coconut source)
-    "tryWithContext",  #245 (line in Coconut source)
-    "catchNoPropagate",  #246 (line in Coconut source)
-    "handleNoPropagate",  #247 (line in Coconut source)
-    "rethrowIO",  #248 (line in Coconut source)
-    "WhileHandling",  #249 (line in Coconut source)
-    "NoBacktrace",  #250 (line in Coconut source)
-    "whileHandling",  #251 (line in Coconut source)
-    "displayExceptionWithInfo"]  #252 (line in Coconut source)
+__all__ = [  #240 (line in Coconut source)
+    "displayExceptionAnnotation",  #241 (line in Coconut source)
+    "ErrorAnnotation",  #242 (line in Coconut source)
+    "ExceptionContext",  #243 (line in Coconut source)
+    "emptyExceptionContext",  #244 (line in Coconut source)
+    "addExceptionAnnotation",  #245 (line in Coconut source)
+    "getExceptionAnnotations",  #246 (line in Coconut source)
+    "getAllExceptionAnnotations",  #247 (line in Coconut source)
+    "mergeExceptionContext",  #248 (line in Coconut source)
+    "displayExceptionContext",  #249 (line in Coconut source)
+    "someExceptionContext",  #250 (line in Coconut source)
+    "addExceptionContext",  #251 (line in Coconut source)
+    "annotateIO",  #252 (line in Coconut source)
+    "ExceptionWithContext",  #253 (line in Coconut source)
+    "tryWithContext",  #254 (line in Coconut source)
+    "catchNoPropagate",  #255 (line in Coconut source)
+    "handleNoPropagate",  #256 (line in Coconut source)
+    "rethrowIO",  #257 (line in Coconut source)
+    "WhileHandling",  #258 (line in Coconut source)
+    "NoBacktrace",  #259 (line in Coconut source)
+    "whileHandling",  #260 (line in Coconut source)
+    "displayExceptionWithInfo"]  #261 (line in Coconut source)

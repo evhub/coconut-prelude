@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfe37b5fd
+# __coconut_hash__ = 0xbf5785
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Bifunctor/Functor.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -104,119 +104,119 @@ def bifmap(nat: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #
     bifmap :: BifunctorFunctor t => (p :-> q) -> t p :-> t q
     -- the __bifmap__(nat) method
     """  #15 (line in Coconut source)
-    if (defines)(t, "__bifmap__"):  #16 (line in Coconut source)
-        return _coconut_tail_call_of(method(t, "__bifmap__"))(nat)  #16 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("BifunctorFunctor", t)  #16 (line in Coconut source)
+    if (defines)(t, "__bifmap__"):  #18 (line in Coconut source)
+        return _coconut_tail_call_of(method(t, "__bifmap__"))(nat)  #17 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("BifunctorFunctor", t)  #19 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bifmap)  #11 (line in Coconut source)
 
 
-@_coconut_tco  #19 (line in Coconut source)
-def bireturn(cls: type, p: T.Any) -> T.Any:  #19 (line in Coconut source)
+@_coconut_tco  #23 (line in Coconut source)
+def bireturn(cls: type, p: T.Any) -> T.Any:  #23 (line in Coconut source)
     """
     bireturn :: BifunctorMonad t => p :-> t p
     -- takes the type first: bireturn(Tannen, p). The static __bireturn__ method.
-    """  #23 (line in Coconut source)
-    return _coconut_tail_call_of(method(cls, "__bireturn__"))(p)  #24 (line in Coconut source)
+    """  #27 (line in Coconut source)
+    return _coconut_tail_call_of(method(cls, "__bireturn__"))(p)  #28 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bireturn)  #19 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bireturn)  #23 (line in Coconut source)
 
 
-@_coconut_tco  #27 (line in Coconut source)
-def bibind(func: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #27 (line in Coconut source)
+@_coconut_tco  #31 (line in Coconut source)
+def bibind(func: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #31 (line in Coconut source)
     """
     bibind :: BifunctorMonad t => (p :-> t q) -> t p :-> t q
     -- the __bibind__(func) method
-    """  #31 (line in Coconut source)
-    if (defines)(t, "__bibind__"):  #32 (line in Coconut source)
-        return _coconut_tail_call_of(method(t, "__bibind__"))(func)  #32 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("BifunctorMonad", t)  #32 (line in Coconut source)
+    """  #35 (line in Coconut source)
+    if (defines)(t, "__bibind__"):  #38 (line in Coconut source)
+        return _coconut_tail_call_of(method(t, "__bibind__"))(func)  #37 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("BifunctorMonad", t)  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bibind)  #27 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bibind)  #31 (line in Coconut source)
 
 
-@_coconut_tco  #35 (line in Coconut source)
-def bijoin(t: T.Any) -> T.Any:  #35 (line in Coconut source)
+@_coconut_tco  #43 (line in Coconut source)
+def bijoin(t: T.Any) -> T.Any:  #43 (line in Coconut source)
     """
     bijoin :: BifunctorMonad t => t (t p) :-> t p
-    """  #38 (line in Coconut source)
-    return _coconut_tail_call_of(bibind)(ident, t)  #39 (line in Coconut source)
+    """  #46 (line in Coconut source)
+    return _coconut_tail_call_of(bibind)(ident, t)  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bijoin)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bijoin)  #43 (line in Coconut source)
 
 
-@_coconut_tco  #42 (line in Coconut source)
-def biliftM(nat: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #42 (line in Coconut source)
+@_coconut_tco  #50 (line in Coconut source)
+def biliftM(nat: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #50 (line in Coconut source)
     """
     biliftM :: BifunctorMonad t => (p :-> q) -> t p :-> t q
-    """  #45 (line in Coconut source)
-    return _coconut_tail_call_of(bifmap)(nat, t)  #46 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(biliftM)  #42 (line in Coconut source)
-
-
-@_coconut_tco  #49 (line in Coconut source)
-def biextract(t: T.Any) -> T.Any:  #49 (line in Coconut source)
-    """
-    biextract :: BifunctorComonad t => t p :-> p
-    -- the __biextract__() method
     """  #53 (line in Coconut source)
-    if (defines)(t, "__biextract__"):  #54 (line in Coconut source)
-        return _coconut_tail_call_of(method(t, "__biextract__"))()  #54 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("BifunctorComonad", t)  #54 (line in Coconut source)
+    return _coconut_tail_call_of(bifmap)(nat, t)  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(biextract)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(biliftM)  #50 (line in Coconut source)
 
 
 @_coconut_tco  #57 (line in Coconut source)
-def biextend(func: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #57 (line in Coconut source)
+def biextract(t: T.Any) -> T.Any:  #57 (line in Coconut source)
+    """
+    biextract :: BifunctorComonad t => t p :-> p
+    -- the __biextract__() method
+    """  #61 (line in Coconut source)
+    if (defines)(t, "__biextract__"):  #64 (line in Coconut source)
+        return _coconut_tail_call_of(method(t, "__biextract__"))()  #63 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("BifunctorComonad", t)  #65 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(biextract)  #57 (line in Coconut source)
+
+
+@_coconut_tco  #69 (line in Coconut source)
+def biextend(func: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #69 (line in Coconut source)
     """
     biextend :: BifunctorComonad t => (t p :-> q) -> t p :-> t q
     -- the __biextend__(func) method
-    """  #61 (line in Coconut source)
-    if (defines)(t, "__biextend__"):  #62 (line in Coconut source)
-        return _coconut_tail_call_of(method(t, "__biextend__"))(func)  #62 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("BifunctorComonad", t)  #62 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    if (defines)(t, "__biextend__"):  #76 (line in Coconut source)
+        return _coconut_tail_call_of(method(t, "__biextend__"))(func)  #75 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("BifunctorComonad", t)  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(biextend)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(biextend)  #69 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def biduplicate(t: T.Any) -> T.Any:  #65 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
+def biduplicate(t: T.Any) -> T.Any:  #81 (line in Coconut source)
     """
     biduplicate :: BifunctorComonad t => t p :-> t (t p)
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(biextend)(ident, t)  #69 (line in Coconut source)
+    """  #84 (line in Coconut source)
+    return _coconut_tail_call_of(biextend)(ident, t)  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(biduplicate)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(biduplicate)  #81 (line in Coconut source)
 
 
-@_coconut_tco  #72 (line in Coconut source)
-def biliftW(nat: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #72 (line in Coconut source)
+@_coconut_tco  #88 (line in Coconut source)
+def biliftW(nat: _coconut.typing.Callable[[T.Any], T.Any], t: T.Any) -> T.Any:  #88 (line in Coconut source)
     """
     biliftW :: BifunctorComonad t => (p :-> q) -> t p :-> t q
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(biextend)(_coconut_base_compose(biextract, (nat, 0, False)), t)  #76 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    return _coconut_tail_call_of(biextend)(_coconut_base_compose(biextract, (nat, 0, False)), t)  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(biliftW)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(biliftW)  #88 (line in Coconut source)
 
 
-__all__ = [  #79 (line in Coconut source)
-    "bifmap",  #80 (line in Coconut source)
-    "bireturn",  #81 (line in Coconut source)
-    "bibind",  #82 (line in Coconut source)
-    "bijoin",  #83 (line in Coconut source)
-    "biliftM",  #84 (line in Coconut source)
-    "biextract",  #85 (line in Coconut source)
-    "biextend",  #86 (line in Coconut source)
-    "biduplicate",  #87 (line in Coconut source)
-    "biliftW"]  #88 (line in Coconut source)
+__all__ = [  #95 (line in Coconut source)
+    "bifmap",  #96 (line in Coconut source)
+    "bireturn",  #97 (line in Coconut source)
+    "bibind",  #98 (line in Coconut source)
+    "bijoin",  #99 (line in Coconut source)
+    "biliftM",  #100 (line in Coconut source)
+    "biextract",  #101 (line in Coconut source)
+    "biextend",  #102 (line in Coconut source)
+    "biduplicate",  #103 (line in Coconut source)
+    "biliftW"]  #104 (line in Coconut source)

@@ -83,7 +83,10 @@ data Attr(
 
 
 data FixedAttr(
-    fixedStyle: Style, fixedForeColor: Maybe[Color], fixedBackColor: Maybe[Color], fixedURL: Maybe[str]
+    fixedStyle: Style,
+    fixedForeColor: Maybe[Color],
+    fixedBackColor: Maybe[Color],
+    fixedURL: Maybe[str],
 ):
     """
     data FixedAttr = FixedAttr {fixedStyle :: Style, fixedForeColor, fixedBackColor :: Maybe Color,

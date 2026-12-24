@@ -36,7 +36,9 @@ data RequestSizeLimitSettings(
 case def _described:
     type(size: RequestBodyLength) -> bytes
     case(KnownLength(n)) = b"%d bytes." % n
-    case(ChunkedBody()) = b"split into chunks, whose total size is unknown, but exceeded the limit."
+    case(ChunkedBody()) = (
+        b"split into chunks, whose total size is unknown, but exceeded the limit."
+    )
 
 
 def _too_large(limit: int, size: RequestBodyLength) -> Response =
@@ -50,12 +52,15 @@ def _too_large(limit: int, size: RequestBodyLength) -> Response =
 #: -- 2 MB
 defaultRequestSizeLimitSettings: RequestSizeLimitSettings = RequestSizeLimitSettings(
     const(IO.__pure__(Just(2 * 1024 * 1024))),
-    limit => (_app) => (req, respond) => respond(_too_large(limit, req.requestBodyLength)),
+    limit => (_app) => (req, respond) => respond(
+        _too_large(limit, req.requestBodyLength)
+    ),
 )
 
 
 def setMaxLengthForRequest(
-    func: Request -> IO[Maybe[int]], settings: RequestSizeLimitSettings
+    func: Request -> IO[Maybe[int]],
+    settings: RequestSizeLimitSettings,
 ) -> RequestSizeLimitSettings =
     """
     setMaxLengthForRequest :: (Request -> IO (Maybe Word64)) -> RequestSizeLimitSettings -> RequestSizeLimitSettings
@@ -63,7 +68,10 @@ def setMaxLengthForRequest(
     settings._replace(maxLengthForRequest=func)
 
 
-def setOnLengthExceeded(func: int -> Middleware, settings: RequestSizeLimitSettings) -> RequestSizeLimitSettings =
+def setOnLengthExceeded(
+    func: int -> Middleware,
+    settings: RequestSizeLimitSettings,
+) -> RequestSizeLimitSettings =
     """
     setOnLengthExceeded :: (Word64 -> Middleware) -> RequestSizeLimitSettings -> RequestSizeLimitSettings
     """
@@ -75,7 +83,9 @@ def requestSizeLimitMiddleware(settings: RequestSizeLimitSettings) -> Middleware
     requestSizeLimitMiddleware :: RequestSizeLimitSettings -> Middleware
     -- if a body turns out to be too big as it's read, reading it throws
     """
-    app => (req, respond) => settings.maxLengthForRequest(req) `bind` _limited$(settings, app, req, respond)
+    app => (req, respond) => settings.maxLengthForRequest(req) `bind` _limited$(
+        settings, app, req, respond
+    )
 
 
 case def _limited:
@@ -92,7 +102,11 @@ case def _limited:
         settings.onLengthExceeded(limit)(app)(req, respond)
     case(settings, app, req, respond, Just(limit)) = catch(
         requestSizeCheck(limit, req) `bind` (checked => app(checked, respond)),
-        (def (_exc: RequestSizeException) => settings.onLengthExceeded(limit)(app)(req, respond)),
+        (
+            def (_exc: RequestSizeException) => settings.onLengthExceeded(limit)(app)(
+                req, respond
+            )
+        ),
     )
 
 

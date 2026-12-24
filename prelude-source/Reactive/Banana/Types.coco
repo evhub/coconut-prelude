@@ -28,7 +28,12 @@ import prelude.base.num as _num
 class Step:
     """A step of a network: what comes in, and what has been worked out already."""
 
-    def __init__(self, network: Network, inputs: T.Any, polled: T.Dict[T.Any, T.Any]? = None) -> None:
+    def __init__(
+        self,
+        network: Network,
+        inputs: T.Any,
+        polled: T.Dict[T.Any, T.Any]? = None,
+    ) -> None:
         self.network = network  # NOQA (setting the fields of a new object)
         self.inputs = inputs  # NOQA (setting the fields of a new object)
         self.found: T.Dict[T.Any, T.Any] = {}  # NOQA (setting the fields of a new object)
@@ -45,7 +50,9 @@ class Step:
                 raise
         found = self.found[node]
         if found is _finding:
-            raise RecursionError("an event or behavior depends on itself, without a stepper or accumE in between")
+            raise RecursionError(
+                "an event or behavior depends on itself, without a stepper or accumE in between"
+            )
         return found
 
     def after(self) -> Step =
@@ -72,9 +79,13 @@ class Event[A]:
 
     def at(self, step: Step) -> Maybe[A] = step.once(self, self._occurrence)
 
-    def __fmap__[B](self, func: A -> B) -> Event[B] = Event(step => self.at(step).__fmap__(func))
+    def __fmap__[B](self, func: A -> B) -> Event[B] = Event(
+        step => self.at(step).__fmap__(func)
+    )
 
-    def __mappend__(self, other: Event[T.Any]) -> Event[T.Any] = _merged(mappend, self, other)
+    def __mappend__(self, other: Event[T.Any]) -> Event[T.Any] = _merged(
+        mappend, self, other
+    )
 
     @staticmethod
     def __mempty__() -> Event[T.Any] = never
@@ -91,7 +102,11 @@ never: Event[T.Any] = Event(const(nothing))
 always: Event[Unit] = Event(const(Just(())))
 
 
-def _merged(func: (T.Any, T.Any) -> T.Any, one: Event[T.Any], other: Event[T.Any]) -> Event[T.Any] =
+def _merged(
+    func: (T.Any, T.Any) -> T.Any,
+    one: Event[T.Any],
+    other: Event[T.Any],
+) -> Event[T.Any] =
     Event(step => _both(func, one.at(step), other.at(step)))
 
 
@@ -115,16 +130,21 @@ class Behavior[A](LiftedNum, _num.FloatingNumber):
 
     def at(self, step: Step) -> A = step.once(self, self._value)
 
-    def __fmap__[B](self, func: A -> B) -> Behavior[B] = Behavior(step => func(self.at(step)), self.changed)
+    def __fmap__[B](self, func: A -> B) -> Behavior[B] = Behavior(
+        step => func(self.at(step)), self.changed
+    )
 
     @staticmethod
     def __pure__[B](x: B) -> Behavior[B] = Behavior(const(x))
 
     def __ap__(self, other: Behavior[T.Any]) -> Behavior[T.Any] = Behavior(
-        step => T.cast(T.Any, self.at(step))(other.at(step)), _merged((x, _) => x, self.changed, other.changed)
+        step => T.cast(T.Any, self.at(step))(other.at(step)),
+        _merged((x, _) => x, self.changed, other.changed),
     )
 
-    def __mappend__(self, other: Behavior[T.Any]) -> Behavior[T.Any] = liftA2(mappend, self, other)
+    def __mappend__(self, other: Behavior[T.Any]) -> Behavior[T.Any] = liftA2(
+        mappend, self, other
+    )
 
     @staticmethod
     def __mempty__() -> Behavior[T.Any] = Behavior.__pure__(mempty)
@@ -224,7 +244,10 @@ class Network:
             started = starting(step)
             consume(effect.at(step) for effect in list(self.effects))
             futures = [
-                action.x for output in list(self.outputs) for action in [output.at(step)] if action `isinstance` Just
+                action.x
+                for output in list(self.outputs)
+                for action in [output.at(step)]
+                if action `isinstance` Just
             ]
             (
                 _changes(step, (), ())
@@ -252,10 +275,19 @@ class Network:
 
 def _changes(step: Step, seen: Latch[T.Any][], changes: (Latch[T.Any]; T.Any)[]) -> (Latch[T.Any]; T.Any)[]:
     """What each latch changes to, also those that are made while that's worked out."""
-    latches = [latch for latch in list(step.network.latches) if all(latch is not known for known in seen)]
+    latches = [
+        latch
+        for latch in list(step.network.latches)
+        if all(latch is not known for known in seen)
+    ]
     if not latches:
         return changes
-    found = [(latch, change.x) for latch in latches for change in [latch.change(step)] if change `isinstance` Just]
+    found = [
+        (latch, change.x)
+        for latch in latches
+        for change in [latch.change(step)]
+        if change `isinstance` Just
+    ]
     return _changes(step, (*seen, *latches), (*changes, *found))
 
 
@@ -273,7 +305,9 @@ data Moment[A](unMoment: ReaderT) from Monadic[A]:
     @staticmethod
     def __pure__[B](x: B) -> Moment[B] = Moment(ReaderT.__pure__(x))
 
-    def __fmap__[B](self, func: A -> B) -> Moment[B] = Moment(self.unMoment.__fmap__(func))
+    def __fmap__[B](self, func: A -> B) -> Moment[B] = Moment(
+        self.unMoment.__fmap__(func)
+    )
 
     def __bind__[B](self, func: A -> Moment[B]) -> Moment[B] = Moment(
         self.unMoment.__bind__(x => asMoment(func(x)).unMoment)
@@ -290,7 +324,9 @@ data Moment[A](unMoment: ReaderT) from Monadic[A]:
     @staticmethod
     def __mempty__() -> Moment[T.Any] = Moment.__pure__(mempty)
 
-    def __mappend__(self, other: Moment[T.Any]) -> Moment[T.Any] = liftA2(mappend, self, other)
+    def __mappend__(self, other: Moment[T.Any]) -> Moment[T.Any] = liftA2(
+        mappend, self, other
+    )
 
     def __repr__(self) -> str = "<Moment>"
 
@@ -312,7 +348,9 @@ def atStep[A](func: Step -> A) -> Moment[A] =
     Moment(ReaderT(step => IO(() => func(step))))
 
 
-def runMoment[A](m: Moment[A], step: Step) -> IO[A] = runReaderT(asMoment(m).unMoment, step)
+def runMoment[A](m: Moment[A], step: Step) -> IO[A] = runReaderT(
+    asMoment(m).unMoment, step
+)
 
 
 def newLatch[A](value: A, change: Step -> Maybe[A]) -> Moment[Latch[A]] =

@@ -19,7 +19,13 @@ from prelude.Data.Vector.Algorithms.Common import (
 from prelude.Data.Vector.Mutable import MVector
 
 
-def sortByBounds_(cmp: Comparison[T.Any], mv: MVector[T.Any], low: int, middle: int, high: int) -> IO[Unit] =
+def sortByBounds_(
+    cmp: Comparison[T.Any],
+    mv: MVector[T.Any],
+    low: int,
+    middle: int,
+    high: int,
+) -> IO[Unit] =
     """
     sortByBounds' :: (PrimMonad m, MVector v e) => Comparison e -> v (PrimState m) e -> Int -> Int -> Int -> m ()
     -- sorts the elements from low up to high, those up to middle being sorted

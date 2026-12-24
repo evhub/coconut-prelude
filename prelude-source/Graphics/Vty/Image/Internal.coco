@@ -35,10 +35,21 @@ union Image:
     instance Monoid Image -- (<>) puts one above another, and (<|>) beside
     """
     data HorizText(attr: Attr, displayText: str, outputWidth: int, charWidth: int)
-    data HorizJoin(partLeft: Image, partRight: Image, outputWidth: int, outputHeight: int)
+    data HorizJoin(
+        partLeft: Image,
+        partRight: Image,
+        outputWidth: int,
+        outputHeight: int,
+    )
     data VertJoin(partTop: Image, partBottom: Image, outputWidth: int, outputHeight: int)
     data BGFill(outputWidth: int, outputHeight: int)
-    data Crop(croppedImage: Image, leftSkip: int, topSkip: int, outputWidth: int, outputHeight: int)
+    data Crop(
+        croppedImage: Image,
+        leftSkip: int,
+        topSkip: int,
+        outputWidth: int,
+        outputHeight: int,
+    )
     data EmptyImage()
     with:
         def __alt__(self, other: Image) -> Image = horizJoin(self, other)
@@ -74,11 +85,17 @@ case def horizJoin:
     type(left: Image, right: Image) -> Image
     case(EmptyImage(), right) = right
     case(left, EmptyImage()) = left
-    case(HorizText(attr, t1, w1, c1), HorizText(==attr, t2, w2, c2)) = HorizText(attr, t1 + t2, w1 + w2, c1 + c2)
+    case(
+        HorizText(attr, t1, w1, c1),
+        HorizText(==attr, t2, w2, c2),
+    ) = HorizText(attr, t1 + t2, w1 + w2, c1 + c2)
     case(left, right):
         height = max(imageHeight(left), imageHeight(right))
         return HorizJoin(
-            _to_height(height, left), _to_height(height, right), imageWidth(left) + imageWidth(right), height
+            _to_height(height, left),
+            _to_height(height, right),
+            imageWidth(left) + imageWidth(right),
+            height,
         )
 
 
@@ -93,7 +110,10 @@ case def vertJoin:
     case(top, bottom):
         width = max(imageWidth(top), imageWidth(bottom))
         return VertJoin(
-            _to_width(width, top), _to_width(width, bottom), width, imageHeight(top) + imageHeight(bottom)
+            _to_width(width, top),
+            _to_width(width, bottom),
+            width,
+            imageHeight(top) + imageHeight(bottom),
         )
 
 
@@ -113,8 +133,12 @@ case def rewriteAttrs:
     """rewriteAttrs :: (Attr -> Attr) -> Image -> Image"""
     type(func: Attr -> Attr, image: Image) -> Image
     case(func, HorizText(attr, text, w, c)) = HorizText(func(attr), text, w, c)
-    case(func, HorizJoin(l, r, w, h)) = HorizJoin(rewriteAttrs(func, l), rewriteAttrs(func, r), w, h)
-    case(func, VertJoin(t, b, w, h)) = VertJoin(rewriteAttrs(func, t), rewriteAttrs(func, b), w, h)
+    case(func, HorizJoin(l, r, w, h)) = HorizJoin(
+        rewriteAttrs(func, l), rewriteAttrs(func, r), w, h
+    )
+    case(func, VertJoin(t, b, w, h)) = VertJoin(
+        rewriteAttrs(func, t), rewriteAttrs(func, b), w, h
+    )
     case(func, Crop(inside, l, t, w, h)) = Crop(rewriteAttrs(func, inside), l, t, w, h)
     case(_, image) = image
 

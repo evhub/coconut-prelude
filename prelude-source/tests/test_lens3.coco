@@ -35,7 +35,10 @@ def test_singular():
 
 def test_head1_last1():
     xs = NonEmpty(2, [3, 4])
-    assert xs |> L.head1 +~ 10 == NonEmpty(12, [3, 4]) and xs |> L.last1 +~ 10 == NonEmpty(2, [3, 14])
+    assert (
+        xs |> L.head1 +~ 10 == NonEmpty(12, [3, 4])
+        and xs |> L.last1 +~ 10 == NonEmpty(2, [3, 14])
+    )
     assert xs ^. L.head1 == 2 and xs ^. L.last1 == 4 and [7] ^. L.last1 == 7
     assert L.first1Of(L.traverse1, xs) == 2 and L.maximum1Of(L.traverse1, xs) == 4
 
@@ -43,8 +46,14 @@ def test_head1_last1():
 def test_matching_():
     assert L.matching_(_2 .. _Just, ("x", Just(True))) == Right(True)
     assert L.matching_(_2 .. _Just, ("x", nothing)) == Left(("x", nothing))
-    assert L.matching_(traversed, "") == Left("") and L.matching_(traversed, "xyz") == Right("x")
-    assert L.matching_(_Just, Just(1)) == Right(1) and L.matching(_Just, nothing) == Left(nothing)
+    assert (
+        L.matching_(traversed, "") == Left("")
+        and L.matching_(traversed, "xyz") == Right("x")
+    )
+    assert (
+        L.matching_(_Just, Just(1)) == Right(1)
+        and L.matching(_Just, nothing) == Left(nothing)
+    )
 
 
 def test_operators():
@@ -57,7 +66,10 @@ def test_operators():
 
 
 def test_types():
-    assert range(2, 41, 2) |> tuple |> L.toListOf$(ordinals([1, 3, 2, 5, 9, 10, 1, 99])) == [4, 8, 6, 12, 20, 22]
+    assert (
+        range(2, 41, 2) |> tuple |> L.toListOf$(ordinals([1, 3, 2, 5, 9, 10, 1, 99]))
+        == [4, 8, 6, 12, 20, 22]
+    )
     assert tuple(range(5)) |> ordinals([3, 0]) *~ 10 == (0, 1, 2, 30, 4)
     assert complex(10, 20) |> _magnitude *~ 2 == complex(20, 40)
     assert 0j |> _magnitude .~ 2 == 2
@@ -87,7 +99,9 @@ def test_indexed():
     getter = IndexedGetter(L.ito(xs => (len(xs), xs[0]))) |> fmap$(str)
     assert L.iview(getter.runIndexedGetter, [5, 6]) == (2, "5")
     fold = IndexedFold(L.ifolded) |> fmap$((.*2))
-    assert L.itoListOf((fold `mappend` fold).runIndexedFold, [1, 2]) == [(0, 2), (1, 4)] * 2
+    assert (
+        L.itoListOf((fold `mappend` fold).runIndexedFold, [1, 2]) == [(0, 2), (1, 4)] * 2
+    )
 
 
 def test_Unsound():

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4b4b5c81
+# __coconut_hash__ = 0x725d63ae
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/UUID/Named.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -95,12 +95,18 @@ from prelude.Data.UUID import toByteString  #8 (line in Coconut source)
 
 
 @_coconut_tco  #11 (line in Coconut source)
-def generateNamed(hash_: _coconut.typing.Callable[[bytes], bytes], version: int, namespace: UUID, name: _coconut.typing.Union[bytes, _coconut.typing.Iterable[int]]) -> UUID:  #11 (line in Coconut source)
+def generateNamed(  #11 (line in Coconut source)
+    hash_: _coconut.typing.Callable[[bytes], bytes],  #12 (line in Coconut source)
+    version: int,  #13 (line in Coconut source)
+    namespace: UUID,  #14 (line in Coconut source)
+    name: _coconut.typing.Union[bytes, _coconut.typing.Iterable[int]]  #15 (line in Coconut source)
+    ) -> UUID:  #16 (line in Coconut source)
     """
     generateNamed :: (ByteString -> ByteString) -> Word8 -> UUID -> [Word8] -> UUID
     -- given a hash function, and the version that goes with it
-    """  #15 (line in Coconut source)
-    return _coconut_tail_call_of(_versioned)(version, _from_bytes(hash_(toByteString(namespace) + bytes(name))[:16]).number)  #16 (line in Coconut source)
+    """  #20 (line in Coconut source)
+    return _coconut_tail_call_of(_versioned)(  #21 (line in Coconut source)
+        version, _from_bytes(hash_(toByteString(namespace) + bytes(name))[:16]).number)  #22 (line in Coconut source)
 
 
 #: namespaceDNS :: UUID
@@ -108,19 +114,20 @@ def generateNamed(hash_: _coconut.typing.Callable[[bytes], bytes], version: int,
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(generateNamed)  #11 (line in Coconut source)
 
 
-namespaceDNS: UUID = fromJust(fromString("6ba7b810-9dad-11d1-80b4-00c04fd430c8"))  #21 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #21 (line in Coconut source)
+namespaceDNS: UUID = fromJust(fromString("6ba7b810-9dad-11d1-80b4-00c04fd430c8"))  #28 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #28 (line in Coconut source)
 #: namespaceURL :: UUID
-namespaceURL: UUID = fromJust(fromString("6ba7b811-9dad-11d1-80b4-00c04fd430c8"))  #23 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #23 (line in Coconut source)
+namespaceURL: UUID = fromJust(fromString("6ba7b811-9dad-11d1-80b4-00c04fd430c8"))  #30 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #30 (line in Coconut source)
 #: namespaceOID :: UUID
 #: -- for ISO object identifiers
-namespaceOID: UUID = fromJust(fromString("6ba7b812-9dad-11d1-80b4-00c04fd430c8"))  #26 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #26 (line in Coconut source)
+namespaceOID: UUID = fromJust(fromString("6ba7b812-9dad-11d1-80b4-00c04fd430c8"))  #33 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #33 (line in Coconut source)
 #: namespaceX500 :: UUID
 #: -- for X.500 distinguished names
-namespaceX500: UUID = fromJust(fromString("6ba7b814-9dad-11d1-80b4-00c04fd430c8"))  #29 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #29 (line in Coconut source)
+namespaceX500: UUID = fromJust(fromString("6ba7b814-9dad-11d1-80b4-00c04fd430c8"))  #36 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #36 (line in Coconut source)
 
 
-__all__ = ["generateNamed", "namespaceDNS", "namespaceURL", "namespaceOID", "namespaceX500"]  #32 (line in Coconut source)
+__all__ = [  #39 (line in Coconut source)
+    "generateNamed", "namespaceDNS", "namespaceURL", "namespaceOID", "namespaceX500"]  #40 (line in Coconut source)

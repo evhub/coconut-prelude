@@ -4,7 +4,11 @@ import typing as T
 
 
 def lzw_decode(
-    contents: bytes, key_size: int, size: int, order: T.Literal["little", "big"] = "little", early: int = 0
+    contents: bytes,
+    key_size: int,
+    size: int,
+    order: T.Literal["little", "big"] = "little",
+    early: int = 0,
 ) -> bytes:
     """Up to size bytes. TIFF files have their bits in the other order, and codes get longer one early."""
     clear, end = 1 << key_size, (1 << key_size) + 1
@@ -15,7 +19,10 @@ def lzw_decode(
 
     def code_at(at: int, width: int) -> int:
         word = int.from_bytes(padded[at >> 3 : (at >> 3) + 3], order)
-        return (word >> (at & 7) if order == "little" else word >> (24 - width - (at & 7))) & ((1 << width) - 1)
+        return (
+            (word >> (at & 7) if order == "little" else word >> (24 - width - (at & 7)))
+            & ((1 << width) - 1)
+        )
 
     def next_run((at, width, previous, left)):
         if left <= 0 or at + width > bits:
@@ -60,9 +67,14 @@ def lzw_encode(contents: bytes, key_size: int) -> bytes:
             return ([(code, width), (clear, 12)], (until, key_size + 1, end + 1))
         if until < total:
             seen[code, contents[until]] = free  # NOQA (only while it's being written)
-        return ([(code, width)], (until, width + 1 if free == 1 << width else width, free + 1))
+        return (
+            [(code, width)],
+            (until, width + 1 if free == 1 << width else width, free + 1),
+        )
 
-    codes = [(clear, key_size + 1), *flatten(unfold(next_code, (0, key_size + 1, end + 1)))]
+    codes = [
+        (clear, key_size + 1), *flatten(unfold(next_code, (0, key_size + 1, end + 1)))
+    ]
     # (the first code is in the lowest bits)
     digits = "".join(f"{code:0{width}b}" for code, width in codes[::-1])
     return int(digits, 2).to_bytes((len(digits) + 7) // 8, "little")

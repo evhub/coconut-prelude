@@ -17,11 +17,15 @@ data MealyT[A, B](runMealyT: A -> T.Any):
     """
 
     @staticmethod
-    def __pure__[C](x: C) -> MealyT[T.Any, C] = MealyT(_ => pure((x, MealyT.__pure__(x))))
+    def __pure__[C](x: C) -> MealyT[T.Any, C] = MealyT(
+        _ => pure((x, MealyT.__pure__(x)))
+    )
 
     def __fmap__[C](self, func: B -> C) -> MealyT[A, C] = self.__dimap__(ident, func)
 
-    def __ap__(self, other: MealyT[A, T.Any]) -> MealyT[A, T.Any] = self._with(((f, x) => f(x)), other)
+    def __ap__(self, other: MealyT[A, T.Any]) -> MealyT[A, T.Any] = self._with(
+        ((f, x) => f(x)), other
+    )
 
     def _with(self, func: (T.Any, T.Any) -> T.Any, other: MealyT[A, T.Any]) -> MealyT[A, T.Any] = MealyT(x => liftA2(
         (def ((y, rest), (z, other_rest)) => (func(y, z), rest._with(func, other_rest))),
@@ -41,7 +45,9 @@ data MealyT[A, B](runMealyT: A -> T.Any):
     def __first__(self) -> MealyT[(A; T.Any), (B; T.Any)] =
         MealyT(def ((x, z)) => \fmap((def ((y, rest)) => ((y, z), rest.__first__())), self.runMealyT(x)))
 
-    def __mappend__(self, other: MealyT[A, B]) -> MealyT[A, B] = self._with(mappend, other)
+    def __mappend__(self, other: MealyT[A, B]) -> MealyT[A, B] = self._with(
+        mappend, other
+    )
 
     @staticmethod
     def __mempty__() -> MealyT[T.Any, T.Any] = MealyT.__pure__(mempty)

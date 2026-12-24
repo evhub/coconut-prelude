@@ -3,7 +3,25 @@ Test.Tasty.Patterns.Printer: writing patterns, in awk's syntax.
 """
 
 from prelude.Test.Tasty.Patterns.Types import (
-    Expr, IntLit, NF, Add, Sub, Neg, Not, And, LT, GT, LE, GE, EQ, NE, Or, Concat, Match, NoMatch, Field,
+    Expr,
+    IntLit,
+    NF,
+    Add,
+    Sub,
+    Neg,
+    Not,
+    And,
+    LT,
+    GT,
+    LE,
+    GE,
+    EQ,
+    NE,
+    Or,
+    Concat,
+    Match,
+    NoMatch,
+    Field,
     StringLit, If, ERE, ToUpperFn, ToLowerFn, LengthFn, MatchFn, SubstrFn,
 )
 
@@ -23,10 +41,14 @@ def _infix(p: int, level: int, x: Expr, op: str, y: Expr) -> str =
     _parens(p >= level, _print(level, x) + op + _print(level, y))
 
 
-def _call(name: str, *args: Expr?) -> str = f"{name}({','.join(_print(0, x) for x in args if x is not None)})"
+def _call(name: str, *args: Expr?) -> str = (
+    f"{name}({','.join(_print(0, x) for x in args if x is not None)})"
+)
 
 
-def _escaped(end: str, text: str) -> str = text.replace("\\", "\\\\").replace(end, "\\" + end)
+def _escaped(end: str, text: str) -> str = text.replace("\\", "\\\\").replace(
+    end, "\\" + end
+)
 
 
 case def _print:

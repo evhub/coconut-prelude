@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbd292774
+# __coconut_hash__ = 0x5e9fc920
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Map/Merge/Strict.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -278,13 +278,16 @@ def filterAMissing(pred: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> Whe
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterAMissing)  #95 (line in Coconut source)
 
 
-def whenMissing(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], func_all: _coconut.typing.Callable[[_Map], T.Any]=ident) -> WhenMissing:  #102 (line in Coconut source)
+def whenMissing(  #102 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #103 (line in Coconut source)
+    func_all: _coconut.typing.Callable[[_Map], T.Any]=ident  #104 (line in Coconut source)
+    ) -> WhenMissing:  #105 (line in Coconut source)
     """
     whenMissing :: (k -> x -> f (Maybe y)) -> (Map k x -> f (Map k y)) -> WhenMissing f k x y
     -- traverseMaybeMissing(func) (func_all is supposed to be a faster way
     --  to run func on a whole map, but isn't used here)
-    """  #107 (line in Coconut source)
-    return WhenMissing(func, True)  #108 (line in Coconut source)
+    """  #110 (line in Coconut source)
+    return WhenMissing(func, True)  #111 (line in Coconut source)
 
 
 # Tactics for keys in both maps:
@@ -293,397 +296,423 @@ def whenMissing(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], func_all:
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(whenMissing)  #102 (line in Coconut source)
 
 
-dropMatched: WhenMatched = WhenMatched(lambda k, x, y: nothing, False)  #114 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #114 (line in Coconut source)
+dropMatched: WhenMatched = WhenMatched(lambda k, x, y: nothing, False)  #117 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #117 (line in Coconut source)
 
 
-def zipWithMatched(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any]) -> WhenMatched:  #117 (line in Coconut source)
+def zipWithMatched(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any]) -> WhenMatched:  #120 (line in Coconut source)
     """
     zipWithMatched :: Applicative f => (k -> x -> y -> z) -> WhenMatched f k x y z
-    """  #120 (line in Coconut source)
-    return WhenMatched(lambda k, x, y: Just(func(k, x, y)), False)  #121 (line in Coconut source)
+    """  #123 (line in Coconut source)
+    return WhenMatched(lambda k, x, y: Just(func(k, x, y)), False)  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithMatched)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithMatched)  #120 (line in Coconut source)
 
 
-def zipWithMaybeMatched(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], Maybe]) -> WhenMatched:  #124 (line in Coconut source)
+def zipWithMaybeMatched(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], Maybe]) -> WhenMatched:  #127 (line in Coconut source)
     """
     zipWithMaybeMatched :: Applicative f => (k -> x -> y -> Maybe z) -> WhenMatched f k x y z
-    """  #127 (line in Coconut source)
-    return WhenMatched(func, False)  #128 (line in Coconut source)
+    """  #130 (line in Coconut source)
+    return WhenMatched(func, False)  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithMaybeMatched)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithMaybeMatched)  #127 (line in Coconut source)
 
 
-def zipWithAMatched(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any]) -> WhenMatched:  #131 (line in Coconut source)
+def zipWithAMatched(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any]) -> WhenMatched:  #134 (line in Coconut source)
     """
     zipWithAMatched :: Applicative f => (k -> x -> y -> f z) -> WhenMatched f k x y z
-    """  #134 (line in Coconut source)
-    return WhenMatched(lambda k, x, y: fmap(Just, func(k, x, y)), True)  #135 (line in Coconut source)
+    """  #137 (line in Coconut source)
+    return WhenMatched(lambda k, x, y: fmap(Just, func(k, x, y)), True)  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithAMatched)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithAMatched)  #134 (line in Coconut source)
 
 
-def zipWithMaybeAMatched(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any]) -> WhenMatched:  #138 (line in Coconut source)
+def zipWithMaybeAMatched(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any]) -> WhenMatched:  #141 (line in Coconut source)
     """
     zipWithMaybeAMatched :: (k -> x -> y -> f (Maybe z)) -> WhenMatched f k x y z
-    """  #141 (line in Coconut source)
-    return WhenMatched(func, True)  #142 (line in Coconut source)
+    """  #144 (line in Coconut source)
+    return WhenMatched(func, True)  #145 (line in Coconut source)
 
 
 # Mapping over what tactics take and give:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithMaybeAMatched)  #138 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithMaybeAMatched)  #141 (line in Coconut source)
 
 
-def _mapping(func: _coconut.typing.Callable[[T.Any], T.Any], applicative: bool) -> _coconut.typing.Callable[[T.Any], T.Any]:  #148 (line in Coconut source)
-    """Maps func over a tactic's results."""  #149 (line in Coconut source)
-    return _coconut_partial(fmap, _coconut_partial(fmap, func)) if applicative else _coconut_partial(fmap, func)  #150 (line in Coconut source)
+def _mapping(func: _coconut.typing.Callable[[T.Any], T.Any], applicative: bool) -> _coconut.typing.Callable[[T.Any], T.Any]:  #151 (line in Coconut source)
+    """Maps func over a tactic's results."""  #152 (line in Coconut source)
+    return _coconut_partial(fmap, _coconut_partial(fmap, func)) if applicative else _coconut_partial(fmap, func)  #153 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mapping)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mapping)  #151 (line in Coconut source)
 
 
-def mapWhenMissing(func: _coconut.typing.Callable[[T.Any], T.Any], tactic: WhenMissing) -> WhenMissing:  #153 (line in Coconut source)
+def mapWhenMissing(func: _coconut.typing.Callable[[T.Any], T.Any], tactic: WhenMissing) -> WhenMissing:  #156 (line in Coconut source)
     """
     mapWhenMissing :: Monad f => (a -> b) -> WhenMissing f k x a -> WhenMissing f k x b
-    """  #156 (line in Coconut source)
-    return WhenMissing(_coconut_base_compose(tactic.run, (_mapping(func, tactic.applicative), 0, False)), tactic.applicative)  #157 (line in Coconut source)
+    """  #159 (line in Coconut source)
+    return WhenMissing(_coconut_base_compose(tactic.run, (_mapping(func, tactic.applicative), 0, False)), tactic.applicative)  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapWhenMissing)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapWhenMissing)  #156 (line in Coconut source)
 
 
-def mapWhenMatched(func: _coconut.typing.Callable[[T.Any], T.Any], tactic: WhenMatched) -> WhenMatched:  #160 (line in Coconut source)
+def mapWhenMatched(func: _coconut.typing.Callable[[T.Any], T.Any], tactic: WhenMatched) -> WhenMatched:  #163 (line in Coconut source)
     """
     mapWhenMatched :: Functor f => (a -> b) -> WhenMatched f k x y a -> WhenMatched f k x y b
-    """  #163 (line in Coconut source)
-    return WhenMatched(_coconut_base_compose(tactic.run, (_mapping(func, tactic.applicative), 0, False)), tactic.applicative)  #164 (line in Coconut source)
+    """  #166 (line in Coconut source)
+    return WhenMatched(_coconut_base_compose(tactic.run, (_mapping(func, tactic.applicative), 0, False)), tactic.applicative)  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapWhenMatched)  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapWhenMatched)  #163 (line in Coconut source)
 
 
-def lmapWhenMissing(func: _coconut.typing.Callable[[T.Any], T.Any], tactic: WhenMissing) -> WhenMissing:  #167 (line in Coconut source)
+def lmapWhenMissing(func: _coconut.typing.Callable[[T.Any], T.Any], tactic: WhenMissing) -> WhenMissing:  #170 (line in Coconut source)
     """
     lmapWhenMissing :: (b -> a) -> WhenMissing f k a x -> WhenMissing f k b x
-    """  #170 (line in Coconut source)
-    return WhenMissing(lambda k, x: tactic.run(k, func(x)), tactic.applicative)  #171 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    return WhenMissing(lambda k, x: tactic.run(k, func(x)), tactic.applicative)  #174 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lmapWhenMissing)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lmapWhenMissing)  #170 (line in Coconut source)
 
 
-def contramapFirstWhenMatched(func: _coconut.typing.Callable[[T.Any], T.Any], tactic: WhenMatched) -> WhenMatched:  #174 (line in Coconut source)
+def contramapFirstWhenMatched(func: _coconut.typing.Callable[[T.Any], T.Any], tactic: WhenMatched) -> WhenMatched:  #177 (line in Coconut source)
     """
     contramapFirstWhenMatched :: (b -> a) -> WhenMatched f k a y z -> WhenMatched f k b y z
-    """  #177 (line in Coconut source)
-    return WhenMatched(lambda k, x, y: tactic.run(k, func(x), y), tactic.applicative)  #178 (line in Coconut source)
+    """  #180 (line in Coconut source)
+    return WhenMatched(lambda k, x, y: tactic.run(k, func(x), y), tactic.applicative)  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(contramapFirstWhenMatched)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(contramapFirstWhenMatched)  #177 (line in Coconut source)
 
 
-def contramapSecondWhenMatched(func: _coconut.typing.Callable[[T.Any], T.Any], tactic: WhenMatched) -> WhenMatched:  #181 (line in Coconut source)
+def contramapSecondWhenMatched(  #184 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any], T.Any],  #185 (line in Coconut source)
+    tactic: WhenMatched  #186 (line in Coconut source)
+    ) -> WhenMatched:  #187 (line in Coconut source)
     """
     contramapSecondWhenMatched :: (b -> a) -> WhenMatched f k x a z -> WhenMatched f k x b z
-    """  #184 (line in Coconut source)
-    return WhenMatched(lambda k, x, y: tactic.run(k, x, func(y)), tactic.applicative)  #185 (line in Coconut source)
+    """  #190 (line in Coconut source)
+    return WhenMatched(lambda k, x, y: tactic.run(k, x, func(y)), tactic.applicative)  #191 (line in Coconut source)
 
 
 # Running merges:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(contramapSecondWhenMatched)  #181 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(contramapSecondWhenMatched)  #184 (line in Coconut source)
 
 
-def _steps(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, m2: _Map) -> T.List[T.Any]:  #191 (line in Coconut source)
-    """Each key, in ascending order, with its tactic and the arguments to run it on."""  #192 (line in Coconut source)
-    return [(k, _step(only1, only2, both, m1, m2, k)) for k in sorted({*m1, *m2})]  #193 (line in Coconut source)
+def _steps(  #197 (line in Coconut source)
+    only1: WhenMissing,  #198 (line in Coconut source)
+    only2: WhenMissing,  #199 (line in Coconut source)
+    both: WhenMatched,  #200 (line in Coconut source)
+    m1: _Map,  #201 (line in Coconut source)
+    m2: _Map  #202 (line in Coconut source)
+    ) -> T.List[T.Any]:  #203 (line in Coconut source)
+    """Each key, in ascending order, with its tactic and the arguments to run it on."""  #204 (line in Coconut source)
+    return [(k, _step(only1, only2, both, m1, m2, k)) for k in sorted({*m1, *m2})]  #205 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_steps)  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_steps)  #197 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #196 (line in Coconut source)
-    def _step(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, m2: _Map, k: T.Any) -> T.Any:  #196 (line in Coconut source)
+if TYPE_CHECKING:  #208 (line in Coconut source)
+    def _step(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, m2: _Map, k: T.Any) -> T.Any:  #208 (line in Coconut source)
 
-        _coconut_case_k_0 = k  #198 (line in Coconut source)
-        if _coconut_case_k_0 in m1 and _coconut_case_k_0 in m2:  #198 (line in Coconut source)
-            return (both, (_coconut_case_k_0, m1[_coconut_case_k_0], m2[_coconut_case_k_0]))  #198 (line in Coconut source)
-        _coconut_case_k_1 = k  #199 (line in Coconut source)
-        if _coconut_case_k_1 in m1:  #199 (line in Coconut source)
-            return (only1, (_coconut_case_k_1, m1[_coconut_case_k_1]))  #199 (line in Coconut source)
-        return (only2, (k, m2[k]))  #200 (line in Coconut source)
-
-
-else:  #196 (line in Coconut source)
-    @_coconut_match_params('0 only1, only2, both, m1, m2, k', {"only1": 'WhenMissing', "only2": 'WhenMissing', "both": 'WhenMatched', "m1": '_Map', "m2": '_Map', "k": 'T.Any', "return": 'T.Any'})  #196 (line in Coconut source)
-    def _step(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #196 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #196 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #196 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #196 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #196 (line in Coconut source)
-        if not _coconut_match_check_0:  #198 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #198 (line in Coconut source)
-            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 6) and ((_coconut_match_args_len > 2) != ("both" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("m1" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 4) != ("m2" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 5) != ("k" in _coconut_match_kwargs)):  #198 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("both")  #198 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("m1")  #198 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("m2")  #198 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[5] if _coconut_match_args_len > 5 else _coconut_match_kwargs.pop("k")  #198 (line in Coconut source)
-                _coconut_match_set_name_both = _coconut_match_temp_0  #198 (line in Coconut source)
-                _coconut_match_set_name_m1 = _coconut_match_temp_1  #198 (line in Coconut source)
-                _coconut_match_set_name_m2 = _coconut_match_temp_2  #198 (line in Coconut source)
-                _coconut_match_set_name_k = _coconut_match_temp_3  #198 (line in Coconut source)
-                if not _coconut_match_kwargs:  #198 (line in Coconut source)
-                    _coconut_match_check_0 = True  #198 (line in Coconut source)
-            if _coconut_match_check_0:  #198 (line in Coconut source)
-                both = _coconut_match_set_name_both  #198 (line in Coconut source)
-                m1 = _coconut_match_set_name_m1  #198 (line in Coconut source)
-                m2 = _coconut_match_set_name_m2  #198 (line in Coconut source)
-                k = _coconut_match_set_name_k  #198 (line in Coconut source)
-                if k in m1 and k in m2:  #198 (line in Coconut source)
-
-                    return (both, (k, m1[k], m2[k]))  #198 (line in Coconut source)
-                else:  #198 (line in Coconut source)
-                    _coconut_match_check_0 = False  #198 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #199 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #199 (line in Coconut source)
-            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (5 <= _coconut_match_args_len <= 6) and ("only1" not in _coconut_match_kwargs) and ("m1" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 5) != ("k" in _coconut_match_kwargs)):  #199 (line in Coconut source)
-                _coconut_match_set_name_only1 = _coconut_match_args[0]  #199 (line in Coconut source)
-                _coconut_match_set_name_m1 = _coconut_match_args[3]  #199 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[5] if _coconut_match_args_len > 5 else _coconut_match_kwargs.pop("k")  #199 (line in Coconut source)
-                _coconut_match_set_name_k = _coconut_match_temp_4  #199 (line in Coconut source)
-                if not _coconut_match_kwargs:  #199 (line in Coconut source)
-                    _coconut_match_check_0 = True  #199 (line in Coconut source)
-            if _coconut_match_check_0:  #199 (line in Coconut source)
-                only1 = _coconut_match_set_name_only1  #199 (line in Coconut source)
-                m1 = _coconut_match_set_name_m1  #199 (line in Coconut source)
-                k = _coconut_match_set_name_k  #199 (line in Coconut source)
-                if k in m1:  #199 (line in Coconut source)
-
-                    return (only1, (k, m1[k]))  #199 (line in Coconut source)
-                else:  #199 (line in Coconut source)
-                    _coconut_match_check_0 = False  #199 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #200 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #200 (line in Coconut source)
-            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (4 <= _coconut_match_args_len <= 6) and ("only2" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 4) != ("m2" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 5) != ("k" in _coconut_match_kwargs)):  #200 (line in Coconut source)
-                _coconut_match_set_name_only2 = _coconut_match_args[1]  #200 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("m2")  #200 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[5] if _coconut_match_args_len > 5 else _coconut_match_kwargs.pop("k")  #200 (line in Coconut source)
-                _coconut_match_set_name_m2 = _coconut_match_temp_5  #200 (line in Coconut source)
-                _coconut_match_set_name_k = _coconut_match_temp_6  #200 (line in Coconut source)
-                if not _coconut_match_kwargs:  #200 (line in Coconut source)
-                    _coconut_match_check_0 = True  #200 (line in Coconut source)
-            if _coconut_match_check_0:  #200 (line in Coconut source)
-                only2 = _coconut_match_set_name_only2  #200 (line in Coconut source)
-                m2 = _coconut_match_set_name_m2  #200 (line in Coconut source)
-                k = _coconut_match_set_name_k  #200 (line in Coconut source)
-
-                return (only2, (k, m2[k]))  #200 (line in Coconut source)
+        _coconut_case_k_0 = k  #217 (line in Coconut source)
+        if _coconut_case_k_0 in m1 and _coconut_case_k_0 in m2:  #217 (line in Coconut source)
+            return (both, (_coconut_case_k_0, m1[_coconut_case_k_0], m2[_coconut_case_k_0]))  #217 (line in Coconut source)
+        _coconut_case_k_1 = k  #218 (line in Coconut source)
+        if _coconut_case_k_1 in m1:  #218 (line in Coconut source)
+            return (only1, (_coconut_case_k_1, m1[_coconut_case_k_1]))  #218 (line in Coconut source)
+        return (only2, (k, m2[k]))  #219 (line in Coconut source)
 
 
+else:  #208 (line in Coconut source)
+    @_coconut_match_params('0 only1, only2, both, m1, m2, k', {"only1": 'WhenMissing', "only2": 'WhenMissing', "both": 'WhenMatched', "m1": '_Map', "m2": '_Map', "k": 'T.Any', "return": 'T.Any'})  #208 (line in Coconut source)
+    def _step(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #208 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #196 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _step:', _coconut_match_args, _coconut_match_kwargs)  #196 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #208 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #208 (line in Coconut source)
 
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #208 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #208 (line in Coconut source)
+        if not _coconut_match_check_0:  #217 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #217 (line in Coconut source)
+            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 6) and ((_coconut_match_args_len > 2) != ("both" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("m1" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 4) != ("m2" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 5) != ("k" in _coconut_match_kwargs)):  #217 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("both")  #217 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("m1")  #217 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("m2")  #217 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[5] if _coconut_match_args_len > 5 else _coconut_match_kwargs.pop("k")  #217 (line in Coconut source)
+                _coconut_match_set_name_both = _coconut_match_temp_0  #217 (line in Coconut source)
+                _coconut_match_set_name_m1 = _coconut_match_temp_1  #217 (line in Coconut source)
+                _coconut_match_set_name_m2 = _coconut_match_temp_2  #217 (line in Coconut source)
+                _coconut_match_set_name_k = _coconut_match_temp_3  #217 (line in Coconut source)
+                if not _coconut_match_kwargs:  #217 (line in Coconut source)
+                    _coconut_match_check_0 = True  #217 (line in Coconut source)
+            if _coconut_match_check_0:  #217 (line in Coconut source)
+                both = _coconut_match_set_name_both  #217 (line in Coconut source)
+                m1 = _coconut_match_set_name_m1  #217 (line in Coconut source)
+                m2 = _coconut_match_set_name_m2  #217 (line in Coconut source)
+                k = _coconut_match_set_name_k  #217 (line in Coconut source)
+                if k in m1 and k in m2:  #217 (line in Coconut source)
 
+                    return (both, (k, m1[k], m2[k]))  #217 (line in Coconut source)
+                else:  #217 (line in Coconut source)
+                    _coconut_match_check_0 = False  #217 (line in Coconut source)
 
+        if not _coconut_match_check_0:  #218 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #218 (line in Coconut source)
+            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (5 <= _coconut_match_args_len <= 6) and ("only1" not in _coconut_match_kwargs) and ("m1" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 5) != ("k" in _coconut_match_kwargs)):  #218 (line in Coconut source)
+                _coconut_match_set_name_only1 = _coconut_match_args[0]  #218 (line in Coconut source)
+                _coconut_match_set_name_m1 = _coconut_match_args[3]  #218 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[5] if _coconut_match_args_len > 5 else _coconut_match_kwargs.pop("k")  #218 (line in Coconut source)
+                _coconut_match_set_name_k = _coconut_match_temp_4  #218 (line in Coconut source)
+                if not _coconut_match_kwargs:  #218 (line in Coconut source)
+                    _coconut_match_check_0 = True  #218 (line in Coconut source)
+            if _coconut_match_check_0:  #218 (line in Coconut source)
+                only1 = _coconut_match_set_name_only1  #218 (line in Coconut source)
+                m1 = _coconut_match_set_name_m1  #218 (line in Coconut source)
+                k = _coconut_match_set_name_k  #218 (line in Coconut source)
+                if k in m1:  #218 (line in Coconut source)
 
-def _collect(results: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, Maybe])]) -> _Map:  #203 (line in Coconut source)
-    return _coconut_frozendict({k: r.x for k, r in results if (isinstance)(r, Just)})  #204 (line in Coconut source)
+                    return (only1, (k, m1[k]))  #218 (line in Coconut source)
+                else:  #218 (line in Coconut source)
+                    _coconut_match_check_0 = False  #218 (line in Coconut source)
 
+        if not _coconut_match_check_0:  #219 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #219 (line in Coconut source)
+            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (4 <= _coconut_match_args_len <= 6) and ("only2" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 4) != ("m2" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 5) != ("k" in _coconut_match_kwargs)):  #219 (line in Coconut source)
+                _coconut_match_set_name_only2 = _coconut_match_args[1]  #219 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("m2")  #219 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[5] if _coconut_match_args_len > 5 else _coconut_match_kwargs.pop("k")  #219 (line in Coconut source)
+                _coconut_match_set_name_m2 = _coconut_match_temp_5  #219 (line in Coconut source)
+                _coconut_match_set_name_k = _coconut_match_temp_6  #219 (line in Coconut source)
+                if not _coconut_match_kwargs:  #219 (line in Coconut source)
+                    _coconut_match_check_0 = True  #219 (line in Coconut source)
+            if _coconut_match_check_0:  #219 (line in Coconut source)
+                only2 = _coconut_match_set_name_only2  #219 (line in Coconut source)
+                m2 = _coconut_match_set_name_m2  #219 (line in Coconut source)
+                k = _coconut_match_set_name_k  #219 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_collect)  #203 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #207 (line in Coconut source)
-    @_coconut_tco  #207 (line in Coconut source)
-    def _run_pure(tactic: _coconut.typing.Union[WhenMissing, WhenMatched], args: T.Tuple[T.Any, ...]) -> Maybe:  #207 (line in Coconut source)
-
-        if not tactic.applicative:  #209 (line in Coconut source)
-            return tactic.run(*args)  #209 (line in Coconut source)
-        raise TypeError(  #211 (line in Coconut source)
-            "merge needs pure tactics; use mergeA for Applicative ones (traverseMissing, zipWithAMatched, ...)")  #212 (line in Coconut source)
-
-
-else:  #207 (line in Coconut source)
-    @_coconut_tco  #207 (line in Coconut source)
-    @_coconut_match_params('0 tactic, args', {"tactic": '_coconut.typing.Union[WhenMissing, WhenMatched]', "args": 'T.Tuple[T.Any, ...]', "return": 'Maybe'})  #208 (line in Coconut source)
-    def _run_pure(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #207 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #207 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #207 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #207 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #207 (line in Coconut source)
-        if not _coconut_match_check_1:  #209 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #209 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tactic" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)):  #209 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tactic")  #209 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #209 (line in Coconut source)
-                _coconut_match_set_name_tactic = _coconut_match_temp_7  #209 (line in Coconut source)
-                _coconut_match_set_name_args = _coconut_match_temp_8  #209 (line in Coconut source)
-                if not _coconut_match_kwargs:  #209 (line in Coconut source)
-                    _coconut_match_check_1 = True  #209 (line in Coconut source)
-            if _coconut_match_check_1:  #209 (line in Coconut source)
-                tactic = _coconut_match_set_name_tactic  #209 (line in Coconut source)
-                args = _coconut_match_set_name_args  #209 (line in Coconut source)
-                if not tactic.applicative:  #209 (line in Coconut source)
-
-                    return _coconut_tail_call_of(tactic.run)(*args)  #209 (line in Coconut source)
-                else:  #209 (line in Coconut source)
-                    _coconut_match_check_1 = False  #209 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #210 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #210 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #210 (line in Coconut source)
-                if not _coconut_match_kwargs:  #210 (line in Coconut source)
-                    _coconut_match_check_1 = True  #210 (line in Coconut source)
-            if _coconut_match_check_1:  #210 (line in Coconut source)
-
-                raise TypeError(  #211 (line in Coconut source)
-                    "merge needs pure tactics; use mergeA for Applicative ones (traverseMissing, zipWithAMatched, ...)")  #212 (line in Coconut source)
+                return (only2, (k, m2[k]))  #219 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #207 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _run_pure:', _coconut_match_args, _coconut_match_kwargs)  #207 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #208 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _step:', _coconut_match_args, _coconut_match_kwargs)  #208 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #216 (line in Coconut source)
-def merge(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, m2: _Map) -> _Map:  #216 (line in Coconut source)
+def _collect(results: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, Maybe])]) -> _Map:  #222 (line in Coconut source)
+    return _coconut_frozendict({k: r.x for k, r in results if (isinstance)(r, Just)})  #223 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_collect)  #222 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #226 (line in Coconut source)
+    @_coconut_tco  #226 (line in Coconut source)
+    def _run_pure(tactic: _coconut.typing.Union[WhenMissing, WhenMatched], args: T.Tuple[T.Any, ...]) -> Maybe:  #226 (line in Coconut source)
+
+        if not tactic.applicative:  #228 (line in Coconut source)
+            return tactic.run(*args)  #228 (line in Coconut source)
+        raise TypeError(  #230 (line in Coconut source)
+            "merge needs pure tactics; use mergeA for Applicative ones (traverseMissing, zipWithAMatched, ...)")  #231 (line in Coconut source)
+
+
+else:  #226 (line in Coconut source)
+    @_coconut_tco  #226 (line in Coconut source)
+    @_coconut_match_params('0 tactic, args', {"tactic": '_coconut.typing.Union[WhenMissing, WhenMatched]', "args": 'T.Tuple[T.Any, ...]', "return": 'Maybe'})  #227 (line in Coconut source)
+    def _run_pure(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #226 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #226 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #226 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #226 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #226 (line in Coconut source)
+        if not _coconut_match_check_1:  #228 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #228 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tactic" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)):  #228 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tactic")  #228 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #228 (line in Coconut source)
+                _coconut_match_set_name_tactic = _coconut_match_temp_7  #228 (line in Coconut source)
+                _coconut_match_set_name_args = _coconut_match_temp_8  #228 (line in Coconut source)
+                if not _coconut_match_kwargs:  #228 (line in Coconut source)
+                    _coconut_match_check_1 = True  #228 (line in Coconut source)
+            if _coconut_match_check_1:  #228 (line in Coconut source)
+                tactic = _coconut_match_set_name_tactic  #228 (line in Coconut source)
+                args = _coconut_match_set_name_args  #228 (line in Coconut source)
+                if not tactic.applicative:  #228 (line in Coconut source)
+
+                    return _coconut_tail_call_of(tactic.run)(*args)  #228 (line in Coconut source)
+                else:  #228 (line in Coconut source)
+                    _coconut_match_check_1 = False  #228 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #229 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #229 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #229 (line in Coconut source)
+                if not _coconut_match_kwargs:  #229 (line in Coconut source)
+                    _coconut_match_check_1 = True  #229 (line in Coconut source)
+            if _coconut_match_check_1:  #229 (line in Coconut source)
+
+                raise TypeError(  #230 (line in Coconut source)
+                    "merge needs pure tactics; use mergeA for Applicative ones (traverseMissing, zipWithAMatched, ...)")  #231 (line in Coconut source)
+
+
+
+        if _coconut_match_check_1 is False:  #226 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _run_pure:', _coconut_match_args, _coconut_match_kwargs)  #226 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #235 (line in Coconut source)
+def merge(  #235 (line in Coconut source)
+    only1: WhenMissing,  #236 (line in Coconut source)
+    only2: WhenMissing,  #237 (line in Coconut source)
+    both: WhenMatched,  #238 (line in Coconut source)
+    m1: _Map,  #239 (line in Coconut source)
+    m2: _Map  #240 (line in Coconut source)
+    ) -> _Map:  #241 (line in Coconut source)
     """
     merge :: Ord k => SimpleWhenMissing k a c -> SimpleWhenMissing k b c -> SimpleWhenMatched k a b c -> Map k a -> Map k b -> Map k c
     -- runs only1 on the keys only in m1, only2 on those only in m2, and both
     --  on those in both
-    """  #221 (line in Coconut source)
-    return _coconut_tail_call_of(_collect)(((k, _run_pure(tactic, args)) for k, (tactic, args) in _steps(only1, only2, both, m1, m2)))  #222 (line in Coconut source)
+    """  #246 (line in Coconut source)
+    return _coconut_tail_call_of(_collect)(  #247 (line in Coconut source)
+        ((k, _run_pure(tactic, args))  #248 (line in Coconut source)
+        for k, (tactic, args) in _steps(only1, only2, both, m1, m2)))  #249 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(merge)  #216 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(merge)  #235 (line in Coconut source)
 
 
-@_coconut_tco  #225 (line in Coconut source)
-def _run_applicative(tactic: _coconut.typing.Union[WhenMissing, WhenMatched], args: T.Tuple[T.Any, ...]) -> T.Any:  #225 (line in Coconut source)
-    if tactic.applicative:  #226 (line in Coconut source)
-        return _coconut_tail_call_of(tactic.run)(*args)  #226 (line in Coconut source)
-    return _coconut_tail_call_of(pure)(tactic.run(*args))  #226 (line in Coconut source)
+@_coconut_tco  #253 (line in Coconut source)
+def _run_applicative(  #253 (line in Coconut source)
+    tactic: _coconut.typing.Union[WhenMissing, WhenMatched],  #254 (line in Coconut source)
+    args: T.Tuple[T.Any, ...]  #255 (line in Coconut source)
+    ) -> T.Any:  #256 (line in Coconut source)
+    if tactic.applicative:  #257 (line in Coconut source)
+        return _coconut_tail_call_of(tactic.run)(*args)  #257 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(tactic.run(*args))  #257 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_applicative)  #225 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_applicative)  #253 (line in Coconut source)
 
 
-@_coconut_tco  #229 (line in Coconut source)
-def mergeA(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, m2: _Map) -> T.Any:  #229 (line in Coconut source)
+@_coconut_tco  #260 (line in Coconut source)
+def mergeA(  #260 (line in Coconut source)
+    only1: WhenMissing,  #261 (line in Coconut source)
+    only2: WhenMissing,  #262 (line in Coconut source)
+    both: WhenMatched,  #263 (line in Coconut source)
+    m1: _Map,  #264 (line in Coconut source)
+    m2: _Map  #265 (line in Coconut source)
+    ) -> T.Any:  #266 (line in Coconut source)
     """
     mergeA :: (Applicative f, Ord k) => WhenMissing f k a c -> WhenMissing f k b c -> WhenMatched f k a b c -> Map k a -> Map k b -> f (Map k c)
     -- merge with Applicative tactics, run in ascending key order
-    """  #233 (line in Coconut source)
-    if TYPE_CHECKING:  #234 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(fmap(lambda r: (k, r), _run_applicative(tactic, args))) for [k, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [tactic, args] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0]))  #235 (line in Coconut source)
-    else:  #234 (line in Coconut source)
-        @_coconut_tco  #234 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #234 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #234 (line in Coconut source)
-            _coconut_match_check_2 = False  #234 (line in Coconut source)
-            if TYPE_CHECKING:  #234 (line in Coconut source)
-                _coconut_match_set_name_k = _coconut_sentinel  #234 (line in Coconut source)
-                _coconut_match_set_name_tactic = _coconut_sentinel  #234 (line in Coconut source)
-                _coconut_match_set_name_args = _coconut_sentinel  #234 (line in Coconut source)
-                k = _coconut_sentinel  #234 (line in Coconut source)
-                tactic = _coconut_sentinel  #234 (line in Coconut source)
-                args = _coconut_sentinel  #234 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #234 (line in Coconut source)
+    """  #270 (line in Coconut source)
+    if TYPE_CHECKING:  #271 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(fmap(lambda r: (k, r), _run_applicative(tactic, args))) for [k, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [tactic, args] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0]))  #272 (line in Coconut source)
+    else:  #271 (line in Coconut source)
+        @_coconut_tco  #271 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #271 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #271 (line in Coconut source)
+            _coconut_match_check_2 = False  #271 (line in Coconut source)
+            if TYPE_CHECKING:  #271 (line in Coconut source)
+                _coconut_match_set_name_k = _coconut_sentinel  #271 (line in Coconut source)
+                _coconut_match_set_name_tactic = _coconut_sentinel  #271 (line in Coconut source)
+                _coconut_match_set_name_args = _coconut_sentinel  #271 (line in Coconut source)
+                k = _coconut_sentinel  #271 (line in Coconut source)
+                tactic = _coconut_sentinel  #271 (line in Coconut source)
+                args = _coconut_sentinel  #271 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #271 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #234 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #234 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[0]  #234 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_9) == 2):  #234 (line in Coconut source)
-                    _coconut_match_set_name_k = _coconut_match_temp_9[0]  #234 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_temp_9[1]  #234 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list) or _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_10) == 2):  #234 (line in Coconut source)
-                        _coconut_match_set_name_tactic = _coconut_match_temp_10[0]  #234 (line in Coconut source)
-                        _coconut_match_set_name_args = _coconut_match_temp_10[1]  #234 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #234 (line in Coconut source)
-                            _coconut_match_check_2 = True  #234 (line in Coconut source)
-            if _coconut_match_check_2:  #234 (line in Coconut source)
-                k = _coconut_match_set_name_k  #234 (line in Coconut source)
-                tactic = _coconut_match_set_name_tactic  #234 (line in Coconut source)
-                args = _coconut_match_set_name_args  #234 (line in Coconut source)
-            if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_9, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_10, _coconut.str_like_types)):  #234 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((k, (tactic, args))) => fmap(r => (k, r), _run_applicative(tactic, args)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #234 (line in Coconut source)
-            if _coconut_match_check_2 is False:  #234 (line in Coconut source)
-                raise _coconut_FunctionMatchError('(def ((k, (tactic, args))) => fmap(r => (k, r), _run_applicative(tactic, args)))', _coconut_match_args, _coconut_match_kwargs)  #234 (line in Coconut source)
-            return _coconut_tail_call_of(fmap)(lambda r: (k, r), _run_applicative(tactic, args))  #235 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #271 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #271 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[0]  #271 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_9) == 2):  #271 (line in Coconut source)
+                    _coconut_match_set_name_k = _coconut_match_temp_9[0]  #271 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_temp_9[1]  #271 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list) or _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_10) == 2):  #271 (line in Coconut source)
+                        _coconut_match_set_name_tactic = _coconut_match_temp_10[0]  #271 (line in Coconut source)
+                        _coconut_match_set_name_args = _coconut_match_temp_10[1]  #271 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #271 (line in Coconut source)
+                            _coconut_match_check_2 = True  #271 (line in Coconut source)
+            if _coconut_match_check_2:  #271 (line in Coconut source)
+                k = _coconut_match_set_name_k  #271 (line in Coconut source)
+                tactic = _coconut_match_set_name_tactic  #271 (line in Coconut source)
+                args = _coconut_match_set_name_args  #271 (line in Coconut source)
+            if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_9, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_10, _coconut.str_like_types)):  #271 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((k, (tactic, args))) => fmap(r => (k, r), _run_applicative(tactic, args)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #271 (line in Coconut source)
+            if _coconut_match_check_2 is False:  #271 (line in Coconut source)
+                raise _coconut_FunctionMatchError('(def ((k, (tactic, args))) => fmap(r => (k, r), _run_applicative(tactic, args)))', _coconut_match_args, _coconut_match_kwargs)  #271 (line in Coconut source)
+            return _coconut_tail_call_of(fmap)(lambda r: (k, r), _run_applicative(tactic, args))  #272 (line in Coconut source)
 
-    return _coconut_tail_call_of((fmap))(_collect,  #236 (line in Coconut source)
-        (traverse)(  #234 (line in Coconut source)
-        (((lambda _coconut_lambda_arg_0: ([(fmap(lambda r: (k, r), _run_applicative(tactic, args))) for [k, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [tactic, args] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #235 (line in Coconut source)
-        _steps(only1, only2, both, m1, m2)))  #234 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeA)  #229 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_collect,  #273 (line in Coconut source)
+        (traverse)(  #271 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([(fmap(lambda r: (k, r), _run_applicative(tactic, args))) for [k, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [tactic, args] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #272 (line in Coconut source)
+        _steps(only1, only2, both, m1, m2)))  #271 (line in Coconut source)
 
 
-@_coconut_tco  #239 (line in Coconut source)
-def runWhenMissing(tactic: WhenMissing, k: T.Any, x: T.Any) -> T.Any:  #239 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mergeA)  #260 (line in Coconut source)
+
+
+@_coconut_tco  #276 (line in Coconut source)
+def runWhenMissing(tactic: WhenMissing, k: T.Any, x: T.Any) -> T.Any:  #276 (line in Coconut source)
     """
     runWhenMissing :: WhenMissing f k x y -> k -> x -> f (Maybe y)
-    """  #242 (line in Coconut source)
-    return _coconut_tail_call_of(_run_applicative)(tactic, (k, x))  #243 (line in Coconut source)
+    """  #279 (line in Coconut source)
+    return _coconut_tail_call_of(_run_applicative)(tactic, (k, x))  #280 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWhenMissing)  #239 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWhenMissing)  #276 (line in Coconut source)
 
 
-@_coconut_tco  #246 (line in Coconut source)
-def runWhenMatched(tactic: WhenMatched, k: T.Any, x: T.Any, y: T.Any) -> T.Any:  #246 (line in Coconut source)
+@_coconut_tco  #283 (line in Coconut source)
+def runWhenMatched(tactic: WhenMatched, k: T.Any, x: T.Any, y: T.Any) -> T.Any:  #283 (line in Coconut source)
     """
     runWhenMatched :: WhenMatched f k x y z -> k -> x -> y -> f (Maybe z)
-    """  #249 (line in Coconut source)
-    return _coconut_tail_call_of(_run_applicative)(tactic, (k, x, y))  #250 (line in Coconut source)
+    """  #286 (line in Coconut source)
+    return _coconut_tail_call_of(_run_applicative)(tactic, (k, x, y))  #287 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWhenMatched)  #246 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWhenMatched)  #283 (line in Coconut source)
 
 
-__all__ = [  #253 (line in Coconut source)
-    "WhenMissing",  #254 (line in Coconut source)
-    "WhenMatched",  #255 (line in Coconut source)
-    "SimpleWhenMissing",  #256 (line in Coconut source)
-    "SimpleWhenMatched",  #257 (line in Coconut source)
-    "dropMissing",  #258 (line in Coconut source)
-    "preserveMissing",  #259 (line in Coconut source)
-    "preserveMissing_",  #260 (line in Coconut source)
-    "mapMissing",  #261 (line in Coconut source)
-    "mapMaybeMissing",  #262 (line in Coconut source)
-    "filterMissing",  #263 (line in Coconut source)
-    "traverseMissing",  #264 (line in Coconut source)
-    "traverseMaybeMissing",  #265 (line in Coconut source)
-    "filterAMissing",  #266 (line in Coconut source)
-    "zipWithMatched",  #267 (line in Coconut source)
-    "zipWithMaybeMatched",  #268 (line in Coconut source)
-    "zipWithAMatched",  #269 (line in Coconut source)
-    "zipWithMaybeAMatched",  #270 (line in Coconut source)
-    "merge",  #271 (line in Coconut source)
-    "mergeA",  #272 (line in Coconut source)
-    "runWhenMissing",  #273 (line in Coconut source)
-    "runWhenMatched",  #274 (line in Coconut source)
-    "whenMissing",  #275 (line in Coconut source)
-    "dropMatched",  #276 (line in Coconut source)
-    "mapWhenMissing",  #277 (line in Coconut source)
-    "mapWhenMatched",  #278 (line in Coconut source)
-    "lmapWhenMissing",  #279 (line in Coconut source)
-    "contramapFirstWhenMatched",  #280 (line in Coconut source)
-    "contramapSecondWhenMatched"]  #281 (line in Coconut source)
+__all__ = [  #290 (line in Coconut source)
+    "WhenMissing",  #291 (line in Coconut source)
+    "WhenMatched",  #292 (line in Coconut source)
+    "SimpleWhenMissing",  #293 (line in Coconut source)
+    "SimpleWhenMatched",  #294 (line in Coconut source)
+    "dropMissing",  #295 (line in Coconut source)
+    "preserveMissing",  #296 (line in Coconut source)
+    "preserveMissing_",  #297 (line in Coconut source)
+    "mapMissing",  #298 (line in Coconut source)
+    "mapMaybeMissing",  #299 (line in Coconut source)
+    "filterMissing",  #300 (line in Coconut source)
+    "traverseMissing",  #301 (line in Coconut source)
+    "traverseMaybeMissing",  #302 (line in Coconut source)
+    "filterAMissing",  #303 (line in Coconut source)
+    "zipWithMatched",  #304 (line in Coconut source)
+    "zipWithMaybeMatched",  #305 (line in Coconut source)
+    "zipWithAMatched",  #306 (line in Coconut source)
+    "zipWithMaybeAMatched",  #307 (line in Coconut source)
+    "merge",  #308 (line in Coconut source)
+    "mergeA",  #309 (line in Coconut source)
+    "runWhenMissing",  #310 (line in Coconut source)
+    "runWhenMatched",  #311 (line in Coconut source)
+    "whenMissing",  #312 (line in Coconut source)
+    "dropMatched",  #313 (line in Coconut source)
+    "mapWhenMissing",  #314 (line in Coconut source)
+    "mapWhenMatched",  #315 (line in Coconut source)
+    "lmapWhenMissing",  #316 (line in Coconut source)
+    "contramapFirstWhenMatched",  #317 (line in Coconut source)
+    "contramapSecondWhenMatched"]  #318 (line in Coconut source)

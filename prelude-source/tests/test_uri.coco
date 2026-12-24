@@ -207,7 +207,11 @@ _both_ways = [
     ("http://ex/x/y?pp/qq", "http://ex/x/y?pp/rr", "?pp/rr"),
     ("http://ex/x/y?pp/qq", "http://ex/x/y/z", "y/z"),
     ("mailto:local", "mailto:local/qual@domain.org#frag", "local/qual@domain.org#frag"),
-    ("mailto:local/qual1@domain1.org", "mailto:local/more/qual2@domain2.org#frag", "more/qual2@domain2.org#frag"),
+    (
+        "mailto:local/qual1@domain1.org",
+        "mailto:local/more/qual2@domain2.org#frag",
+        "more/qual2@domain2.org#frag",
+    ),
     ("http://ex/x/z?q", "http://ex/x/y?q", "y?q"),
     ("http://ex?p", "http://ex/x/y?q", "/x/y?q"),
     ("foo:a/b", "foo:a/c/d", "c/d"),
@@ -225,13 +229,21 @@ _both_ways = [
     ("http://example/x/y%2Fz", "http://example/x%2Fabc", "/x%2Fabc"),
     ("mailto:local1@domain1?query1", "mailto:local2@domain2", "local2@domain2"),
     ("mailto:local1@domain1", "mailto:local2@domain2?query2", "local2@domain2?query2"),
-    ("mailto:local1@domain1?query1", "mailto:local2@domain2?query2", "local2@domain2?query2"),
+    (
+        "mailto:local1@domain1?query1",
+        "mailto:local2@domain2?query2",
+        "local2@domain2?query2",
+    ),
     ("mailto:local@domain?query1", "mailto:local@domain?query2", "?query2"),
     ("mailto:?query1", "mailto:local@domain?query2", "local@domain?query2"),
     ("mailto:local@domain?query1", "mailto:local@domain?query2", "?query2"),
     ("foo:bar", "http://example/a/b?c/../d", "http://example/a/b?c/../d"),
     ("foo:bar", "http://example/a/b#c/../d", "http://example/a/b#c/../d"),
-    ("http://www.example.com/data/limit/..", "http://www.example.com/data/limit/test.xml", "test.xml"),
+    (
+        "http://www.example.com/data/limit/..",
+        "http://www.example.com/data/limit/test.xml",
+        "test.xml",
+    ),
     ("file:/some/dir/foo", "file:/some/dir/#blort", "./#blort"),
     ("file:/some/dir/foo", "file:/some/dir/#", "./#"),
     ("file:/some/dir/..", "file:/some/dir/#blort", "./#blort"),
@@ -321,13 +333,37 @@ _only_to = [
     ("http://ex#f", "x/y?q", "http://ex/x/y?q"),
     ("http://ex?p", "x/y#g", "http://ex/x/y#g"),
     ("http://ex", "./", "http://ex/"),
-    ("mailto:local/option@domain.org?notaquery#frag", "more@domain", "mailto:local/more@domain"),
-    ("mailto:local/option@domain.org?notaquery#frag", "#newfrag", "mailto:local/option@domain.org?notaquery#newfrag"),
-    ("mailto:local/option@domain.org?notaquery#frag", "l1/q1@domain", "mailto:local/l1/q1@domain"),
+    (
+        "mailto:local/option@domain.org?notaquery#frag",
+        "more@domain",
+        "mailto:local/more@domain",
+    ),
+    (
+        "mailto:local/option@domain.org?notaquery#frag",
+        "#newfrag",
+        "mailto:local/option@domain.org?notaquery#newfrag",
+    ),
+    (
+        "mailto:local/option@domain.org?notaquery#frag",
+        "l1/q1@domain",
+        "mailto:local/l1/q1@domain",
+    ),
     ("mailto:local1@domain1?query1", "mailto:local2@domain2", "mailto:local2@domain2"),
-    ("mailto:local1@domain1", "mailto:local2@domain2?query2", "mailto:local2@domain2?query2"),
-    ("mailto:local1@domain1?query1", "mailto:local2@domain2?query2", "mailto:local2@domain2?query2"),
-    ("mailto:local@domain?query1", "mailto:local@domain?query2", "mailto:local@domain?query2"),
+    (
+        "mailto:local1@domain1",
+        "mailto:local2@domain2?query2",
+        "mailto:local2@domain2?query2",
+    ),
+    (
+        "mailto:local1@domain1?query1",
+        "mailto:local2@domain2?query2",
+        "mailto:local2@domain2?query2",
+    ),
+    (
+        "mailto:local@domain?query1",
+        "mailto:local@domain?query2",
+        "mailto:local@domain?query2",
+    ),
     ("mailto:?query1", "mailto:local@domain?query2", "mailto:local@domain?query2"),
     ("mailto:local@domain?query1", "?query2", "mailto:local@domain?query2"),
     ("info:name/1234/../567", "name/9876/../543", "info:name/name/543"),
@@ -346,11 +382,26 @@ def test_kinds() -> None:
     assert [s for s in _with_fragments if kinds(s) != (False, True, False, True)] == []
     assert [s for s in _relative if kinds(s) != (False, False, True, True)] == []
     assert [s for s in _invalid if any(kinds(s))] == []
-    assert [s for s in _absolute + _with_fragments + _relative if uriToString(ident, _uri(s))("") != s] == []
+    assert (
+        [
+            s
+            for s in _absolute + _with_fragments + _relative
+            if uriToString(ident, _uri(s))("") != s
+        ]
+        == []
+    )
 
 
 def test_addresses() -> None:
-    good = ["::", "::1", "1::", "1:2:3:4:5:6:7:8", "1:2:3:4:5:6:7::", "::ffff:1.2.3.4", "1:2:3:4:5:6:1.2.3.4"]
+    good = [
+        "::",
+        "::1",
+        "1::",
+        "1:2:3:4:5:6:7:8",
+        "1:2:3:4:5:6:7::",
+        "::ffff:1.2.3.4",
+        "1:2:3:4:5:6:1.2.3.4",
+    ]
     bad = [
         "",
         ":",
@@ -363,7 +414,11 @@ def test_addresses() -> None:
         "::1.2.3.256",
         "1:2:3:4:5:6:7::8",
     ]
-    assert [s for s in good if not isIPv6address(s)] == [] == [s for s in bad if isIPv6address(s)]
+    assert (
+        [s for s in good if not isIPv6address(s)]
+        == []
+        == [s for s in bad if isIPv6address(s)]
+    )
     assert isIPv4address("192.168.0.1") and not any(
         map(isIPv4address, ["1.2.3", "1.2.3.256", "1.2.3.4.5", "1.2.3.4a"])
     )
@@ -402,7 +457,10 @@ def test_relative() -> None:
     to = def ((base, ref, uri)) => show(_uri(ref) `relativeTo` _uri(base)) == uri
     from_ = def ((base, uri, ref)) => show(_uri(uri) `relativeFrom` _uri(base)) == ref
     assert [c for c in _both_ways if not from_(c)] == []
-    assert [(base, ref, uri) for base, uri, ref in _both_ways if not to((base, ref, uri))] == []
+    assert (
+        [(base, ref, uri) for base, uri, ref in _both_ways if not to((base, ref, uri))]
+        == []
+    )
     assert [c for c in _only_to if not to(c)] == []
     base = _uri("http://bar.org/")
     assert show(_uri("http:foo") `relativeTo` base) == "http:foo"
@@ -410,9 +468,13 @@ def test_relative() -> None:
 
 
 def test_normalize() -> None:
-    assert normalizeCase("HTTP://EXAMPLE.com/Root/%2a?%2b#%2c") == "http://EXAMPLE.com/Root/%2A?%2B#%2C"
     assert (
-        normalizeEscape("foo:%40%41%5a%5b%60%61%7a%7b%2f%30%39%3a%2d%2e%5f%7e") == "foo:%40AZ%5b%60az%7b%2f09%3a-._~"
+        normalizeCase("HTTP://EXAMPLE.com/Root/%2a?%2b#%2c")
+        == "http://EXAMPLE.com/Root/%2A?%2B#%2C"
+    )
+    assert (
+        normalizeEscape("foo:%40%41%5a%5b%60%61%7a%7b%2f%30%39%3a%2d%2e%5f%7e")
+        == "foo:%40AZ%5b%60az%7b%2f09%3a-._~"
     )
     paths = [
         ("http://example/a/b/../../c", "http://example/c"),
@@ -426,7 +488,9 @@ def test_normalize() -> None:
         ("file:x/..//y/", "file:/y/"),
         ("not a uri", "not a uri"),
     ]
-    assert [normalizePathSegments(s) for s, _ in paths] == [expected for _, expected in paths]
+    assert [normalizePathSegments(s) for s, _ in paths] == [
+        expected for _, expected in paths
+    ]
 
 
 def test_escape() -> None:
@@ -435,7 +499,10 @@ def test_escape() -> None:
     assert escapeURIString(isUnescapedInURIComponent, s) == (
         "http%3A%2F%2Fexample.org%2Faz%2F09-_%2F.~%3A%2F%3F%23%5B%5D%40%21%24%26%27%28%29%2A%2B%2C%3B%3D"
     )
-    assert escapeURIString(isUnescapedInURIComponent, "helloø©日本") == "hello%C3%B8%C2%A9%E6%97%A5%E6%9C%AC"
+    assert (
+        escapeURIString(isUnescapedInURIComponent, "helloø©日本")
+        == "hello%C3%B8%C2%A9%E6%97%A5%E6%9C%AC"
+    )
     texts = [" 䡥汬漬⁗潲汤", "Москва", "a%b", "\U0001f965", ""]
     assert [unEscapeString(escapeURIString(_ => False, text)) for text in texts] == texts
     assert unEscapeString("%FFa%zz%41") == "\ufffda%zzA"
@@ -444,14 +511,33 @@ def test_escape() -> None:
 def test_show() -> None:
     assert (
         show(nullURI) == ""
-        and show(Just(_uri("http://user:anonymous@example.org/a"))) == "Just http://user:...@example.org/a"
+        and show(
+            Just(_uri("http://user:anonymous@example.org/a"))
+        ) == "Just http://user:...@example.org/a"
     )
     assert [show(_uri(f"http://{info}@a/")) for info in ["u", "u:", ""]] == [
         "http://u@a/", "http://u:@a/", "http://@a/"
     ]
-    loose = URI("http", Just(URIAuth("ezra", "www.google.com", "80")), "/foo/bar", "foo=bar&baz=quz", "chap10")
-    assert show(rectify(loose)) == "http://ezra@www.google.com:80/foo/bar?foo=bar&baz=quz#chap10"
-    uris = ["", "/", "//", "foo//bar/", "/foo//bar/", "http://example.org//", "http://ex.ca/foo//bar/"]
+    loose = URI(
+        "http",
+        Just(URIAuth("ezra", "www.google.com", "80")),
+        "/foo/bar",
+        "foo=bar&baz=quz",
+        "chap10",
+    )
+    assert (
+        show(rectify(loose))
+        == "http://ezra@www.google.com:80/foo/bar?foo=bar&baz=quz#chap10"
+    )
+    uris = [
+        "",
+        "/",
+        "//",
+        "foo//bar/",
+        "/foo//bar/",
+        "http://example.org//",
+        "http://ex.ca/foo//bar/",
+    ]
     assert [pathSegments(_uri(s)) for s in uris] == [
         [], [], [], ["foo", "", "bar"], ["foo", "", "bar"], [""], ["foo", "", "bar"]
     ]

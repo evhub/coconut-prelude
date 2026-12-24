@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7e5d6a66
+# __coconut_hash__ = 0x26ce9f31
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Network/HTTP/Simple.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -265,512 +265,528 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_json)  #134 (line in Coco
 
 @_coconut_tco  #141 (line in Coconut source)
 def _converted(  #141 (line in Coconut source)
-    tp: T.Any, value: _Aeson.Value, req: Request, res: Response[_Aeson.Value]  #142 (line in Coconut source)
-    ) -> Either[JSONException, T.Any]:  #143 (line in Coconut source)
-    _coconut_case_match_to_0 = fromJSON(tp, value)  #144 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #145 (line in Coconut source)
-    if TYPE_CHECKING:  #145 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #145 (line in Coconut source)
-        _coconut_match_set_name_reason = _coconut_sentinel  #145 (line in Coconut source)
-        reason = _coconut_sentinel  #145 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Error):  #145 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Error, 'Error', 1)  # type: _coconut_matched_fields  #145 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #145 (line in Coconut source)
-            _coconut_match_set_name_reason = _coconut_match_temp_0[0]  #145 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #145 (line in Coconut source)
-    if _coconut_case_match_check_0:  #145 (line in Coconut source)
-        reason = _coconut_match_set_name_reason  #145 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #145 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(JSONConversionException(req, res, reason))  #145 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #146 (line in Coconut source)
-        if TYPE_CHECKING:  #146 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #146 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #146 (line in Coconut source)
-            x = _coconut_sentinel  #146 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Success):  #146 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Success, 'Success', 1)  # type: _coconut_matched_fields  #146 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #146 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_1[0]  #146 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #146 (line in Coconut source)
-        if _coconut_case_match_check_0:  #146 (line in Coconut source)
-            x = _coconut_match_set_name_x  #146 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #146 (line in Coconut source)
-            return _coconut_tail_call_of(Right)(x)  #146 (line in Coconut source)
+    tp: T.Any,  #142 (line in Coconut source)
+    value: _Aeson.Value,  #143 (line in Coconut source)
+    req: Request,  #144 (line in Coconut source)
+    res: Response[_Aeson.Value]  #145 (line in Coconut source)
+    ) -> Either[JSONException, T.Any]:  #146 (line in Coconut source)
+    _coconut_case_match_to_0 = fromJSON(tp, value)  #147 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #148 (line in Coconut source)
+    if TYPE_CHECKING:  #148 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #148 (line in Coconut source)
+        _coconut_match_set_name_reason = _coconut_sentinel  #148 (line in Coconut source)
+        reason = _coconut_sentinel  #148 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Error):  #148 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Error, 'Error', 1)  # type: _coconut_matched_fields  #148 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #148 (line in Coconut source)
+            _coconut_match_set_name_reason = _coconut_match_temp_0[0]  #148 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #148 (line in Coconut source)
+    if _coconut_case_match_check_0:  #148 (line in Coconut source)
+        reason = _coconut_match_set_name_reason  #148 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #148 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(JSONConversionException(req, res, reason))  #148 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #149 (line in Coconut source)
+        if TYPE_CHECKING:  #149 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #149 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #149 (line in Coconut source)
+            x = _coconut_sentinel  #149 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Success):  #149 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Success, 'Success', 1)  # type: _coconut_matched_fields  #149 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #149 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_1[0]  #149 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #149 (line in Coconut source)
+        if _coconut_case_match_check_0:  #149 (line in Coconut source)
+            x = _coconut_match_set_name_x  #149 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #149 (line in Coconut source)
+            return _coconut_tail_call_of(Right)(x)  #149 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #144 (line in Coconut source)
-        if TYPE_CHECKING:  #144 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #144 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Error, 1)[0] or Error) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Success, 1)[0] or Success):  #144 (line in Coconut source)
-                _coconut.match_already_handled()  #144 (line in Coconut source)
-            else:  #144 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #144 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #144 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #147 (line in Coconut source)
+        if TYPE_CHECKING:  #147 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #147 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Error, 1)[0] or Error) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Success, 1)[0] or Success):  #147 (line in Coconut source)
+                _coconut.match_already_handled()  #147 (line in Coconut source)
+            else:  #147 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #147 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #147 (line in Coconut source)
 
-    raise _coconut_MatchError('match fromJSON(tp, value):', _coconut_case_match_to_0)  #144 (line in Coconut source)
+    raise _coconut_MatchError('match fromJSON(tp, value):', _coconut_case_match_to_0)  #147 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_converted)  #141 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #149 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #152 (line in Coconut source)
 
-@_coconut_tco  #149 (line in Coconut source)
-def httpJSONEither(tp: TypeForm[_coconut_typevar_A_0], req: Request) -> IO[Response[Either[JSONException, _coconut_typevar_A_0]]]:  #149 (line in Coconut source)
+@_coconut_tco  #152 (line in Coconut source)
+def httpJSONEither(  #152 (line in Coconut source)
+    tp: TypeForm[_coconut_typevar_A_0],  #153 (line in Coconut source)
+    req: Request  #154 (line in Coconut source)
+    ) -> IO[Response[Either[JSONException, _coconut_typevar_A_0]]]:  #155 (line in Coconut source)
     """
     httpJSONEither :: (MonadIO m, FromJSON a) => Request -> m (Response (Either JSONException a))
     -- takes the type to read, as decode does
-    """  #153 (line in Coconut source)
-    _coconut_where_accepting_0 = addRequestHeader(hAccept, b"application/json", req)  #155 (line in Coconut source)
+    """  #159 (line in Coconut source)
+    _coconut_where_accepting_0 = addRequestHeader(hAccept, b"application/json", req)  #161 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(fmap)(lambda res: fmap(const(_from_json(tp, _coconut_where_accepting_0, res)), res), httpBS(_coconut_where_accepting_0))  #154 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(lambda res: fmap(const(_from_json(tp, _coconut_where_accepting_0, res)), res), httpBS(_coconut_where_accepting_0))  #160 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(httpJSONEither)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(httpJSONEither)  #152 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #158 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #164 (line in Coconut source)
 
-@_coconut_tco  #158 (line in Coconut source)
-def httpJSON(tp: TypeForm[_coconut_typevar_A_1], req: Request) -> IO[Response[_coconut_typevar_A_1]]:  #158 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
+def httpJSON(tp: TypeForm[_coconut_typevar_A_1], req: Request) -> IO[Response[_coconut_typevar_A_1]]:  #164 (line in Coconut source)
     """
     httpJSON :: (MonadIO m, FromJSON a) => Request -> m (Response a)
     -- takes the type to read, and throws a JSONException if it isn't one
-    """  #162 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(httpJSONEither(tp, req), (lambda res: (  #163 (line in Coconut source)
-        either(throwIO, lambda x: IO.__pure__(fmap(const(x), res)), res.responseBody))))  #164 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(httpJSONEither(tp, req), (lambda res: (  #169 (line in Coconut source)
+        either(throwIO, lambda x: IO.__pure__(fmap(const(x), res)), res.responseBody))))  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(httpJSON)  #158 (line in Coconut source)
-
-
-@_coconut_tco  #168 (line in Coconut source)
-def _with_source(res: Response[T.Any]) -> Response[Source[bytes]]:  #168 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(bodyReaderSource, res)  #168 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_source)  #168 (line in Coconut source)
-
-
-_open: _coconut.typing.Callable[[Request], IO[Response[T.Any]]] = lambda req: (bind)(getGlobalManager, (lambda manager: responseOpen(req, manager)))  #171 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #171 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(httpJSON)  #164 (line in Coconut source)
 
 
 @_coconut_tco  #174 (line in Coconut source)
-def withResponse(req: Request, use: _coconut.typing.Callable[[Response[Source[bytes]]], T.Any]) -> T.Any:  #174 (line in Coconut source)
+def _with_source(res: Response[T.Any]) -> Response[Source[bytes]]:  #174 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(  #174 (line in Coconut source)
+        bodyReaderSource, res)  #175 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_source)  #174 (line in Coconut source)
+
+
+_open: _coconut.typing.Callable[[Request], IO[Response[T.Any]]] = lambda req: (bind)(getGlobalManager,  #179 (line in Coconut source)
+    (lambda manager: responseOpen(req, manager)))  #180 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #179 (line in Coconut source)
+
+
+@_coconut_tco  #184 (line in Coconut source)
+def withResponse(req: Request, use: _coconut.typing.Callable[[Response[Source[bytes]]], T.Any]) -> T.Any:  #184 (line in Coconut source)
     """
     withResponse :: (MonadUnliftIO m, MonadIO n) => Request -> (Response (ConduitM i ByteString n ()) -> m a) -> m a
     -- with the body as a conduit
-    """  #178 (line in Coconut source)
-    return _coconut_tail_call_of(withRunInIO)(lambda run: bracket(_open(req), responseClose, _coconut_base_compose(_with_source, (use, 0, False), (run, 0, False))))  #179 (line in Coconut source)
+    """  #188 (line in Coconut source)
+    return _coconut_tail_call_of(withRunInIO)(lambda run: bracket(_open(req), responseClose, _coconut_base_compose(_with_source, (use, 0, False), (run, 0, False))))  #189 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withResponse)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withResponse)  #184 (line in Coconut source)
 
 
-@_coconut_tco  #182 (line in Coconut source)
-def httpSink(req: Request, sink: _coconut.typing.Callable[[Response[Unit]], ConduitT[bytes, T.Any, T.Any]]) -> T.Any:  #182 (line in Coconut source)
+@_coconut_tco  #192 (line in Coconut source)
+def httpSink(  #192 (line in Coconut source)
+    req: Request,  #193 (line in Coconut source)
+    sink: _coconut.typing.Callable[[Response[Unit]], ConduitT[bytes, T.Any, T.Any]]  #194 (line in Coconut source)
+    ) -> T.Any:  #195 (line in Coconut source)
     """
     httpSink :: MonadUnliftIO m => Request -> (Response () -> ConduitM ByteString Void m a) -> m a
     -- runs a conduit on the body, chosen by the rest of the response
-    """  #186 (line in Coconut source)
-    return _coconut_tail_call_of(withResponse)(req, lambda res: runConduit((fuse)(res.responseBody, sink(fmap(const(()), res)))))  #187 (line in Coconut source)
+    """  #199 (line in Coconut source)
+    return _coconut_tail_call_of(withResponse)(  #200 (line in Coconut source)
+        req, lambda res: runConduit((fuse)(res.responseBody, sink(fmap(const(()), res)))))  #201 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(httpSink)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(httpSink)  #192 (line in Coconut source)
 
 
-@_coconut_tco  #190 (line in Coconut source)
-def httpSource(  #190 (line in Coconut source)
-    req: Request, use: _coconut.typing.Callable[[Response[Source[bytes]]], ConduitT[T.Any, T.Any, T.Any]]  #191 (line in Coconut source)
-    ) -> ConduitT[T.Any, T.Any, T.Any]:  #192 (line in Coconut source)
+@_coconut_tco  #205 (line in Coconut source)
+def httpSource(  #205 (line in Coconut source)
+    req: Request,  #206 (line in Coconut source)
+    use: _coconut.typing.Callable[[Response[Source[bytes]]], ConduitT[T.Any, T.Any, T.Any]]  #207 (line in Coconut source)
+    ) -> ConduitT[T.Any, T.Any, T.Any]:  #208 (line in Coconut source)
     """
     httpSource :: (MonadResource m, MonadIO n) =>
         Request -> (Response (ConduitM i ByteString n ()) -> ConduitM i o m r) -> ConduitM i o m r
     -- the response in a conduit, such as
     --  httpSource(req, getResponseBody) .| ...
-    """  #198 (line in Coconut source)
-    return _coconut_tail_call_of(bracketP)(_open(req), responseClose, _coconut_base_compose(_with_source, (use, 0, False)))  #199 (line in Coconut source)
+    """  #214 (line in Coconut source)
+    return _coconut_tail_call_of(bracketP)(_open(req), responseClose, _coconut_base_compose(_with_source, (use, 0, False)))  #215 (line in Coconut source)
 
 
 # Requests:
 
 #: parseRequestThrow :: MonadThrow m => String -> m Request
 #: -- for a request that throws unless the status is one of success
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(httpSource)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(httpSource)  #205 (line in Coconut source)
 
 
-parseRequestThrow = parseUrlThrow  #206 (line in Coconut source)
+parseRequestThrow = parseUrlThrow  #222 (line in Coconut source)
 
 
-@_coconut_tco  #209 (line in Coconut source)
-def parseRequestThrow_(url: str) -> Request:  #209 (line in Coconut source)
+@_coconut_tco  #225 (line in Coconut source)
+def parseRequestThrow_(url: str) -> Request:  #225 (line in Coconut source)
     """
     parseRequestThrow_ :: String -> Request
-    """  #212 (line in Coconut source)
-    return _coconut_tail_call_of((setRequestCheckStatus))(  #213 (line in Coconut source)
-        (parseRequest_)(url))  #215 (line in Coconut source)
+    """  #228 (line in Coconut source)
+    return _coconut_tail_call_of((setRequestCheckStatus))(  #229 (line in Coconut source)
+        (parseRequest_)(url))  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseRequestThrow_)  #209 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseRequestThrow_)  #225 (line in Coconut source)
 
 
-@_coconut_tco  #220 (line in Coconut source)
-def setRequestMethod(method: _coconut.typing.Union[bytes, str], req: Request) -> Request:  #220 (line in Coconut source)
+@_coconut_tco  #236 (line in Coconut source)
+def setRequestMethod(method: _coconut.typing.Union[bytes, str], req: Request) -> Request:  #236 (line in Coconut source)
     """
     setRequestMethod :: ByteString -> Request -> Request
-    """  #223 (line in Coconut source)
-    return _coconut_tail_call_of(req._replace)(method=_to_bytes(method))  #224 (line in Coconut source)
+    """  #239 (line in Coconut source)
+    return _coconut_tail_call_of(req._replace)(method=_to_bytes(method))  #240 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestMethod)  #220 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestMethod)  #236 (line in Coconut source)
 
 
-@_coconut_tco  #227 (line in Coconut source)
-def setRequestSecure(secure: bool, req: Request) -> Request:  #227 (line in Coconut source)
+@_coconut_tco  #243 (line in Coconut source)
+def setRequestSecure(secure: bool, req: Request) -> Request:  #243 (line in Coconut source)
     """
     setRequestSecure :: Bool -> Request -> Request
     -- whether to use https (which doesn't change the port)
-    """  #231 (line in Coconut source)
-    return _coconut_tail_call_of(req._replace)(secure=secure)  #232 (line in Coconut source)
+    """  #247 (line in Coconut source)
+    return _coconut_tail_call_of(req._replace)(secure=secure)  #248 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestSecure)  #227 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestSecure)  #243 (line in Coconut source)
 
 
-@_coconut_tco  #235 (line in Coconut source)
-def setRequestHost(host: _coconut.typing.Union[bytes, str], req: Request) -> Request:  #235 (line in Coconut source)
+@_coconut_tco  #251 (line in Coconut source)
+def setRequestHost(host: _coconut.typing.Union[bytes, str], req: Request) -> Request:  #251 (line in Coconut source)
     """
     setRequestHost :: ByteString -> Request -> Request
-    """  #238 (line in Coconut source)
-    return _coconut_tail_call_of(req._replace)(host=_to_bytes(host))  #239 (line in Coconut source)
+    """  #254 (line in Coconut source)
+    return _coconut_tail_call_of(req._replace)(host=_to_bytes(host))  #255 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestHost)  #235 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestHost)  #251 (line in Coconut source)
 
 
-@_coconut_tco  #242 (line in Coconut source)
-def setRequestPort(port: int, req: Request) -> Request:  #242 (line in Coconut source)
+@_coconut_tco  #258 (line in Coconut source)
+def setRequestPort(port: int, req: Request) -> Request:  #258 (line in Coconut source)
     """
     setRequestPort :: Int -> Request -> Request
-    """  #245 (line in Coconut source)
-    return _coconut_tail_call_of(req._replace)(port=port)  #246 (line in Coconut source)
+    """  #261 (line in Coconut source)
+    return _coconut_tail_call_of(req._replace)(port=port)  #262 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestPort)  #242 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestPort)  #258 (line in Coconut source)
 
 
-@_coconut_tco  #249 (line in Coconut source)
-def setRequestPath(path: _coconut.typing.Union[bytes, str], req: Request) -> Request:  #249 (line in Coconut source)
+@_coconut_tco  #265 (line in Coconut source)
+def setRequestPath(path: _coconut.typing.Union[bytes, str], req: Request) -> Request:  #265 (line in Coconut source)
     """
     setRequestPath :: ByteString -> Request -> Request
-    """  #252 (line in Coconut source)
-    return _coconut_tail_call_of(req._replace)(path=_to_bytes(path))  #253 (line in Coconut source)
+    """  #268 (line in Coconut source)
+    return _coconut_tail_call_of(req._replace)(path=_to_bytes(path))  #269 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestPath)  #249 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestPath)  #265 (line in Coconut source)
 
 
-def _values(name: _Name, headers: _coconut.typing.Sequence[Header]) -> _coconut.typing.Sequence[bytes]:  #256 (line in Coconut source)
-    _coconut_where_wanted_0 = _header_name(name)  #258 (line in Coconut source)
+def _values(name: _Name, headers: _coconut.typing.Sequence[Header]) -> _coconut.typing.Sequence[bytes]:  #272 (line in Coconut source)
+    _coconut_where_wanted_0 = _header_name(name)  #274 (line in Coconut source)
 
 
-    return [value for other, value in map(_to_header, headers) if other == _coconut_where_wanted_0]  #257 (line in Coconut source)
+    return [value for other, value in map(_to_header, headers) if other == _coconut_where_wanted_0]  #273 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_values)  #256 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_values)  #272 (line in Coconut source)
 
 
-@_coconut_tco  #261 (line in Coconut source)
-def addRequestHeader(name: _Name, value: _coconut.typing.Union[bytes, str], req: Request) -> Request:  #261 (line in Coconut source)
+@_coconut_tco  #277 (line in Coconut source)
+def addRequestHeader(name: _Name, value: _coconut.typing.Union[bytes, str], req: Request) -> Request:  #277 (line in Coconut source)
     """
     addRequestHeader :: HeaderName -> ByteString -> Request -> Request
     -- as well as any that it has already
-    """  #265 (line in Coconut source)
-    return _coconut_tail_call_of(req._replace)(requestHeaders=[_to_header((name, value)), *req.requestHeaders])  #266 (line in Coconut source)
+    """  #281 (line in Coconut source)
+    return _coconut_tail_call_of(req._replace)(requestHeaders=[_to_header((name, value)), *req.requestHeaders])  #282 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addRequestHeader)  #261 (line in Coconut source)
-
-
-@_coconut_tco  #269 (line in Coconut source)
-def getRequestHeader(name: _Name, req: Request) -> _coconut.typing.Sequence[bytes]:  #269 (line in Coconut source)
-    """
-    getRequestHeader :: HeaderName -> Request -> [ByteString]
-    """  #272 (line in Coconut source)
-    return _coconut_tail_call_of(_values)(name, req.requestHeaders)  #273 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRequestHeader)  #269 (line in Coconut source)
-
-
-@_coconut_tco  #276 (line in Coconut source)
-def setRequestHeader(name: _Name, values: _coconut.typing.Sequence[(_coconut.typing.Union[bytes, str])], req: Request) -> Request:  #276 (line in Coconut source)
-    """
-    setRequestHeader :: HeaderName -> [ByteString] -> Request -> Request
-    -- in place of any that it has already
-    """  #280 (line in Coconut source)
-    _coconut_where_others_0 = [header for header in map(_to_header, req.requestHeaders) if header[0] != _header_name(name)]  #282 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(req._replace)(requestHeaders=[*_coconut_where_others_0, *(_to_header((name, value)) for value in values)])  #281 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestHeader)  #276 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addRequestHeader)  #277 (line in Coconut source)
 
 
 @_coconut_tco  #285 (line in Coconut source)
-def setRequestHeaders(headers: _coconut.typing.Sequence[(_coconut.typing.Tuple[_Name, _coconut.typing.Union[bytes, str]])], req: Request) -> Request:  #285 (line in Coconut source)
+def getRequestHeader(name: _Name, req: Request) -> _coconut.typing.Sequence[bytes]:  #285 (line in Coconut source)
+    """
+    getRequestHeader :: HeaderName -> Request -> [ByteString]
+    """  #288 (line in Coconut source)
+    return _coconut_tail_call_of(_values)(name, req.requestHeaders)  #289 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRequestHeader)  #285 (line in Coconut source)
+
+
+@_coconut_tco  #292 (line in Coconut source)
+def setRequestHeader(name: _Name, values: _coconut.typing.Sequence[(_coconut.typing.Union[bytes, str])], req: Request) -> Request:  #292 (line in Coconut source)
+    """
+    setRequestHeader :: HeaderName -> [ByteString] -> Request -> Request
+    -- in place of any that it has already
+    """  #296 (line in Coconut source)
+    _coconut_where_others_0 = [  #298 (line in Coconut source)
+        header  #299 (line in Coconut source)
+        for header in map(_to_header, req.requestHeaders)  #300 (line in Coconut source)
+        if header[0] != _header_name(name)]  #301 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(req._replace)(requestHeaders=[*_coconut_where_others_0, *(_to_header((name, value)) for value in values)])  #297 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestHeader)  #292 (line in Coconut source)
+
+
+@_coconut_tco  #305 (line in Coconut source)
+def setRequestHeaders(headers: _coconut.typing.Sequence[(_coconut.typing.Tuple[_Name, _coconut.typing.Union[bytes, str]])], req: Request) -> Request:  #305 (line in Coconut source)
     """
     setRequestHeaders :: RequestHeaders -> Request -> Request
     -- in place of all of them
-    """  #289 (line in Coconut source)
-    return _coconut_tail_call_of(req._replace)(requestHeaders=(list)((map)(_to_header, headers)))  #290 (line in Coconut source)
+    """  #309 (line in Coconut source)
+    return _coconut_tail_call_of(req._replace)(requestHeaders=(list)((map)(_to_header, headers)))  #310 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestHeaders)  #285 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestHeaders)  #305 (line in Coconut source)
 
 
-@_coconut_tco  #293 (line in Coconut source)
-def getRequestQueryString(req: Request) -> Query:  #293 (line in Coconut source)
+@_coconut_tco  #313 (line in Coconut source)
+def getRequestQueryString(req: Request) -> Query:  #313 (line in Coconut source)
     """
     getRequestQueryString :: Request -> Query
-    """  #296 (line in Coconut source)
-    return _coconut_tail_call_of(parseQuery)(req.queryString)  #297 (line in Coconut source)
+    """  #316 (line in Coconut source)
+    return _coconut_tail_call_of(parseQuery)(req.queryString)  #317 (line in Coconut source)
 
 
 #: setRequestQueryString :: Query -> Request -> Request
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRequestQueryString)  #293 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRequestQueryString)  #313 (line in Coconut source)
 
 
-setRequestQueryString = setQueryString  #301 (line in Coconut source)
+setRequestQueryString = setQueryString  #321 (line in Coconut source)
 
 
-@_coconut_tco  #304 (line in Coconut source)
-def addToRequestQueryString(query: Query, req: Request) -> Request:  #304 (line in Coconut source)
+@_coconut_tco  #324 (line in Coconut source)
+def addToRequestQueryString(query: Query, req: Request) -> Request:  #324 (line in Coconut source)
     """
     addToRequestQueryString :: Query -> Request -> Request
     -- before what's there already
-    """  #308 (line in Coconut source)
-    return _coconut_tail_call_of(setQueryString)([*query, *getRequestQueryString(req)], req)  #309 (line in Coconut source)
+    """  #328 (line in Coconut source)
+    return _coconut_tail_call_of(setQueryString)([*query, *getRequestQueryString(req)], req)  #329 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addToRequestQueryString)  #304 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addToRequestQueryString)  #324 (line in Coconut source)
 
 
-@_coconut_tco  #312 (line in Coconut source)
-def setRequestBody(body: RequestBody, req: Request) -> Request:  #312 (line in Coconut source)
+@_coconut_tco  #332 (line in Coconut source)
+def setRequestBody(body: RequestBody, req: Request) -> Request:  #332 (line in Coconut source)
     """
     setRequestBody :: RequestBody -> Request -> Request
-    """  #315 (line in Coconut source)
-    return _coconut_tail_call_of(req._replace)(requestBody=body)  #316 (line in Coconut source)
+    """  #335 (line in Coconut source)
+    return _coconut_tail_call_of(req._replace)(requestBody=body)  #336 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestBody)  #312 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestBody)  #332 (line in Coconut source)
 
 
-@_coconut_tco  #319 (line in Coconut source)
-def setRequestBodyJSON(x: T.Any, req: Request) -> Request:  #319 (line in Coconut source)
+@_coconut_tco  #339 (line in Coconut source)
+def setRequestBodyJSON(x: T.Any, req: Request) -> Request:  #339 (line in Coconut source)
     """
     setRequestBodyJSON :: ToJSON a => a -> Request -> Request
     -- (this doesn't change the method, which is probably GET, to POST)
-    """  #323 (line in Coconut source)
-    return _coconut_tail_call_of((setRequestBody))(RequestBodyLBS(encode(x)),  #324 (line in Coconut source)
-        (setRequestHeader)(hContentType, [b"application/json; charset=utf-8",], req))  #326 (line in Coconut source)
+    """  #343 (line in Coconut source)
+    return _coconut_tail_call_of((setRequestBody))(RequestBodyLBS(encode(x)),  #344 (line in Coconut source)
+        (setRequestHeader)(hContentType, [b"application/json; charset=utf-8",], req))  #346 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestBodyJSON)  #319 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestBodyJSON)  #339 (line in Coconut source)
 
 
-@_coconut_tco  #331 (line in Coconut source)
-def setRequestBodyLBS(contents: bytes, req: Request) -> Request:  #331 (line in Coconut source)
+@_coconut_tco  #351 (line in Coconut source)
+def setRequestBodyLBS(contents: bytes, req: Request) -> Request:  #351 (line in Coconut source)
     """
     setRequestBodyLBS :: ByteString -> Request -> Request
-    """  #334 (line in Coconut source)
-    return _coconut_tail_call_of(setRequestBody)(RequestBodyLBS(contents), req)  #335 (line in Coconut source)
+    """  #354 (line in Coconut source)
+    return _coconut_tail_call_of(setRequestBody)(RequestBodyLBS(contents), req)  #355 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestBodyLBS)  #331 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestBodyLBS)  #351 (line in Coconut source)
 
 
-@_coconut_tco  #338 (line in Coconut source)
-def setRequestBodySource(size: int, source: Source[bytes], req: Request) -> Request:  #338 (line in Coconut source)
+@_coconut_tco  #358 (line in Coconut source)
+def setRequestBodySource(size: int, source: Source[bytes], req: Request) -> Request:  #358 (line in Coconut source)
     """
     setRequestBodySource :: Int64 -> ConduitM () ByteString IO () -> Request -> Request
     -- given how long it is
-    """  #342 (line in Coconut source)
-    return _coconut_tail_call_of(setRequestBody)(requestBodySource(size, source), req)  #343 (line in Coconut source)
+    """  #362 (line in Coconut source)
+    return _coconut_tail_call_of(setRequestBody)(requestBodySource(size, source), req)  #363 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestBodySource)  #338 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestBodySource)  #358 (line in Coconut source)
 
 
-@_coconut_tco  #346 (line in Coconut source)
-def setRequestBodyFile(path: str, req: Request) -> Request:  #346 (line in Coconut source)
+@_coconut_tco  #366 (line in Coconut source)
+def setRequestBodyFile(path: str, req: Request) -> Request:  #366 (line in Coconut source)
     """
     setRequestBodyFile :: FilePath -> Request -> Request
-    """  #349 (line in Coconut source)
-    return _coconut_tail_call_of(setRequestBody)(RequestBodyIO(streamFile(path)), req)  #350 (line in Coconut source)
+    """  #369 (line in Coconut source)
+    return _coconut_tail_call_of(setRequestBody)(RequestBodyIO(streamFile(path)), req)  #370 (line in Coconut source)
 
 
 #: setRequestBodyURLEncoded :: [(ByteString, ByteString)] -> Request -> Request
 #: -- what's in a form, with the method set to POST
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestBodyFile)  #346 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestBodyFile)  #366 (line in Coconut source)
 
 
-setRequestBodyURLEncoded = urlEncodedBody  #355 (line in Coconut source)
+setRequestBodyURLEncoded = urlEncodedBody  #375 (line in Coconut source)
 
 #: setRequestBasicAuth :: ByteString -> ByteString -> Request -> Request
-setRequestBasicAuth = applyBasicAuth  #358 (line in Coconut source)
+setRequestBasicAuth = applyBasicAuth  #378 (line in Coconut source)
 
 #: setRequestBearerAuth :: ByteString -> Request -> Request
-setRequestBearerAuth = applyBearerAuth  #361 (line in Coconut source)
+setRequestBearerAuth = applyBearerAuth  #381 (line in Coconut source)
 
 
-@_coconut_tco  #364 (line in Coconut source)
-def setRequestManager(manager: Manager, req: Request) -> Request:  #364 (line in Coconut source)
+@_coconut_tco  #384 (line in Coconut source)
+def setRequestManager(manager: Manager, req: Request) -> Request:  #384 (line in Coconut source)
     """
     setRequestManager :: Manager -> Request -> Request
     -- instead of the one that they all share
-    """  #368 (line in Coconut source)
-    return _coconut_tail_call_of(req._replace)(requestManagerOverride=Just(manager))  #369 (line in Coconut source)
+    """  #388 (line in Coconut source)
+    return _coconut_tail_call_of(req._replace)(requestManagerOverride=Just(manager))  #389 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestManager)  #364 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestManager)  #384 (line in Coconut source)
 
 
-@_coconut_tco  #372 (line in Coconut source)
-def setRequestProxy(proxy: Maybe[Proxy], req: Request) -> Request:  #372 (line in Coconut source)
+@_coconut_tco  #392 (line in Coconut source)
+def setRequestProxy(proxy: Maybe[Proxy], req: Request) -> Request:  #392 (line in Coconut source)
     """
     setRequestProxy :: Maybe Proxy -> Request -> Request
-    """  #375 (line in Coconut source)
-    return _coconut_tail_call_of(req._replace)(proxy=proxy)  #376 (line in Coconut source)
+    """  #395 (line in Coconut source)
+    return _coconut_tail_call_of(req._replace)(proxy=proxy)  #396 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestProxy)  #372 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestProxy)  #392 (line in Coconut source)
 
 
-@_coconut_tco  #379 (line in Coconut source)
-def setRequestResponseTimeout(timeout: ResponseTimeout, req: Request) -> Request:  #379 (line in Coconut source)
+@_coconut_tco  #399 (line in Coconut source)
+def setRequestResponseTimeout(timeout: ResponseTimeout, req: Request) -> Request:  #399 (line in Coconut source)
     """
     setRequestResponseTimeout :: ResponseTimeout -> Request -> Request
     -- such as responseTimeoutMicro(5 * 10**6), from Network.HTTP.Client
-    """  #383 (line in Coconut source)
-    return _coconut_tail_call_of(req._replace)(responseTimeout=timeout)  #384 (line in Coconut source)
+    """  #403 (line in Coconut source)
+    return _coconut_tail_call_of(req._replace)(responseTimeout=timeout)  #404 (line in Coconut source)
 
 
 # Responses:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestResponseTimeout)  #379 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setRequestResponseTimeout)  #399 (line in Coconut source)
 
 
-def getResponseStatus(res: Response[T.Any]) -> Status:  #390 (line in Coconut source)
+def getResponseStatus(res: Response[T.Any]) -> Status:  #410 (line in Coconut source)
     """
     getResponseStatus :: Response a -> Status
-    """  #393 (line in Coconut source)
-    return res.responseStatus  #394 (line in Coconut source)
+    """  #413 (line in Coconut source)
+    return res.responseStatus  #414 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getResponseStatus)  #390 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getResponseStatus)  #410 (line in Coconut source)
 
 
-def getResponseStatusCode(res: Response[T.Any]) -> int:  #397 (line in Coconut source)
+def getResponseStatusCode(res: Response[T.Any]) -> int:  #417 (line in Coconut source)
     """
     getResponseStatusCode :: Response a -> Int
-    """  #400 (line in Coconut source)
-    return res.responseStatus.statusCode  #401 (line in Coconut source)
+    """  #420 (line in Coconut source)
+    return res.responseStatus.statusCode  #421 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getResponseStatusCode)  #397 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getResponseStatusCode)  #417 (line in Coconut source)
 
 
-@_coconut_tco  #404 (line in Coconut source)
-def getResponseHeader(name: _Name, res: Response[T.Any]) -> _coconut.typing.Sequence[bytes]:  #404 (line in Coconut source)
+@_coconut_tco  #424 (line in Coconut source)
+def getResponseHeader(name: _Name, res: Response[T.Any]) -> _coconut.typing.Sequence[bytes]:  #424 (line in Coconut source)
     """
     getResponseHeader :: HeaderName -> Response a -> [ByteString]
-    """  #407 (line in Coconut source)
-    return _coconut_tail_call_of(_values)(name, res.responseHeaders)  #408 (line in Coconut source)
+    """  #427 (line in Coconut source)
+    return _coconut_tail_call_of(_values)(name, res.responseHeaders)  #428 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getResponseHeader)  #404 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getResponseHeader)  #424 (line in Coconut source)
 
 
-def getResponseHeaders(res: Response[T.Any]) -> ResponseHeaders:  #411 (line in Coconut source)
+def getResponseHeaders(res: Response[T.Any]) -> ResponseHeaders:  #431 (line in Coconut source)
     """
     getResponseHeaders :: Response a -> [(HeaderName, ByteString)]
-    """  #414 (line in Coconut source)
-    return res.responseHeaders  #415 (line in Coconut source)
+    """  #434 (line in Coconut source)
+    return res.responseHeaders  #435 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getResponseHeaders)  #411 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getResponseHeaders)  #431 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #418 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #438 (line in Coconut source)
 
-def getResponseBody(res: Response[_coconut_typevar_A_2]) -> _coconut_typevar_A_2:  #418 (line in Coconut source)
+def getResponseBody(res: Response[_coconut_typevar_A_2]) -> _coconut_typevar_A_2:  #438 (line in Coconut source)
     """
     getResponseBody :: Response a -> a
-    """  #421 (line in Coconut source)
-    return res.responseBody  #422 (line in Coconut source)
+    """  #441 (line in Coconut source)
+    return res.responseBody  #442 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getResponseBody)  #418 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getResponseBody)  #438 (line in Coconut source)
 
 
-__all__ = [  #425 (line in Coconut source)
-    "HttpException",  #426 (line in Coconut source)
-    "HttpExceptionRequest",  #427 (line in Coconut source)
-    "InvalidUrlException",  #428 (line in Coconut source)
-    "Proxy",  #429 (line in Coconut source)
-    "Request",  #430 (line in Coconut source)
-    "Response",  #431 (line in Coconut source)
-    "defaultRequest",  #432 (line in Coconut source)
-    "parseRequest",  #433 (line in Coconut source)
-    "parseRequest_",  #434 (line in Coconut source)
-    "setRequestCheckStatus",  #435 (line in Coconut source)
-    "setRequestIgnoreStatus",  #436 (line in Coconut source)
-    "Header",  #437 (line in Coconut source)
-    "Query",  #438 (line in Coconut source)
-    "QueryItem",  #439 (line in Coconut source)
-    "RequestHeaders",  #440 (line in Coconut source)
-    "ResponseHeaders",  #441 (line in Coconut source)
-    "httpBS",  #442 (line in Coconut source)
-    "httpLBS",  #443 (line in Coconut source)
-    "httpLbs",  #444 (line in Coconut source)
-    "httpNoBody",  #445 (line in Coconut source)
-    "JSONException",  #446 (line in Coconut source)
-    "JSONParseException",  #447 (line in Coconut source)
-    "JSONConversionException",  #448 (line in Coconut source)
-    "httpJSONEither",  #449 (line in Coconut source)
-    "httpJSON",  #450 (line in Coconut source)
-    "withResponse",  #451 (line in Coconut source)
-    "httpSink",  #452 (line in Coconut source)
-    "httpSource",  #453 (line in Coconut source)
-    "parseRequestThrow",  #454 (line in Coconut source)
-    "parseRequestThrow_",  #455 (line in Coconut source)
-    "setRequestMethod",  #456 (line in Coconut source)
-    "setRequestSecure",  #457 (line in Coconut source)
-    "setRequestHost",  #458 (line in Coconut source)
-    "setRequestPort",  #459 (line in Coconut source)
-    "setRequestPath",  #460 (line in Coconut source)
-    "addRequestHeader",  #461 (line in Coconut source)
-    "getRequestHeader",  #462 (line in Coconut source)
-    "setRequestHeader",  #463 (line in Coconut source)
-    "setRequestHeaders",  #464 (line in Coconut source)
-    "getRequestQueryString",  #465 (line in Coconut source)
-    "setRequestQueryString",  #466 (line in Coconut source)
-    "addToRequestQueryString",  #467 (line in Coconut source)
-    "setRequestBody",  #468 (line in Coconut source)
-    "setRequestBodyJSON",  #469 (line in Coconut source)
-    "setRequestBodyLBS",  #470 (line in Coconut source)
-    "setRequestBodySource",  #471 (line in Coconut source)
-    "setRequestBodyFile",  #472 (line in Coconut source)
-    "setRequestBodyURLEncoded",  #473 (line in Coconut source)
-    "setRequestBasicAuth",  #474 (line in Coconut source)
-    "setRequestBearerAuth",  #475 (line in Coconut source)
-    "setRequestManager",  #476 (line in Coconut source)
-    "setRequestProxy",  #477 (line in Coconut source)
-    "setRequestResponseTimeout",  #478 (line in Coconut source)
-    "getResponseStatus",  #479 (line in Coconut source)
-    "getResponseStatusCode",  #480 (line in Coconut source)
-    "getResponseHeader",  #481 (line in Coconut source)
-    "getResponseHeaders",  #482 (line in Coconut source)
-    "getResponseBody"]  #483 (line in Coconut source)
+__all__ = [  #445 (line in Coconut source)
+    "HttpException",  #446 (line in Coconut source)
+    "HttpExceptionRequest",  #447 (line in Coconut source)
+    "InvalidUrlException",  #448 (line in Coconut source)
+    "Proxy",  #449 (line in Coconut source)
+    "Request",  #450 (line in Coconut source)
+    "Response",  #451 (line in Coconut source)
+    "defaultRequest",  #452 (line in Coconut source)
+    "parseRequest",  #453 (line in Coconut source)
+    "parseRequest_",  #454 (line in Coconut source)
+    "setRequestCheckStatus",  #455 (line in Coconut source)
+    "setRequestIgnoreStatus",  #456 (line in Coconut source)
+    "Header",  #457 (line in Coconut source)
+    "Query",  #458 (line in Coconut source)
+    "QueryItem",  #459 (line in Coconut source)
+    "RequestHeaders",  #460 (line in Coconut source)
+    "ResponseHeaders",  #461 (line in Coconut source)
+    "httpBS",  #462 (line in Coconut source)
+    "httpLBS",  #463 (line in Coconut source)
+    "httpLbs",  #464 (line in Coconut source)
+    "httpNoBody",  #465 (line in Coconut source)
+    "JSONException",  #466 (line in Coconut source)
+    "JSONParseException",  #467 (line in Coconut source)
+    "JSONConversionException",  #468 (line in Coconut source)
+    "httpJSONEither",  #469 (line in Coconut source)
+    "httpJSON",  #470 (line in Coconut source)
+    "withResponse",  #471 (line in Coconut source)
+    "httpSink",  #472 (line in Coconut source)
+    "httpSource",  #473 (line in Coconut source)
+    "parseRequestThrow",  #474 (line in Coconut source)
+    "parseRequestThrow_",  #475 (line in Coconut source)
+    "setRequestMethod",  #476 (line in Coconut source)
+    "setRequestSecure",  #477 (line in Coconut source)
+    "setRequestHost",  #478 (line in Coconut source)
+    "setRequestPort",  #479 (line in Coconut source)
+    "setRequestPath",  #480 (line in Coconut source)
+    "addRequestHeader",  #481 (line in Coconut source)
+    "getRequestHeader",  #482 (line in Coconut source)
+    "setRequestHeader",  #483 (line in Coconut source)
+    "setRequestHeaders",  #484 (line in Coconut source)
+    "getRequestQueryString",  #485 (line in Coconut source)
+    "setRequestQueryString",  #486 (line in Coconut source)
+    "addToRequestQueryString",  #487 (line in Coconut source)
+    "setRequestBody",  #488 (line in Coconut source)
+    "setRequestBodyJSON",  #489 (line in Coconut source)
+    "setRequestBodyLBS",  #490 (line in Coconut source)
+    "setRequestBodySource",  #491 (line in Coconut source)
+    "setRequestBodyFile",  #492 (line in Coconut source)
+    "setRequestBodyURLEncoded",  #493 (line in Coconut source)
+    "setRequestBasicAuth",  #494 (line in Coconut source)
+    "setRequestBearerAuth",  #495 (line in Coconut source)
+    "setRequestManager",  #496 (line in Coconut source)
+    "setRequestProxy",  #497 (line in Coconut source)
+    "setRequestResponseTimeout",  #498 (line in Coconut source)
+    "getResponseStatus",  #499 (line in Coconut source)
+    "getResponseStatusCode",  #500 (line in Coconut source)
+    "getResponseHeader",  #501 (line in Coconut source)
+    "getResponseHeaders",  #502 (line in Coconut source)
+    "getResponseBody"]  #503 (line in Coconut source)

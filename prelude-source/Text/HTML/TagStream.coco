@@ -37,15 +37,23 @@ union Token:
 # Entities:
 
 
-_entity = _re.compile("&(#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*)(;|(?![=A-Za-z0-9]))")
+_entity = _re.compile(
+    "&(#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*)(;|(?![=A-Za-z0-9]))"
+)
 
 
 def _decode_entity(found: _re.Match[str]) -> str =
     # (the entities that can go without a ; are in html5 without it as well)
-    _html.unescape(found[0]) if found[1].startswith("#") else _entities.html5.get(found[1] + found[2], found[0])
+    (
+        _html.unescape(found[0])
+        if found[1].startswith("#")
+        else _entities.html5.get(found[1] + found[2], found[0])
+    )
 
 
-def _decode(text: str) -> str = _entity.sub(_decode_entity, text) if "&" in text else text
+def _decode(text: str) -> str = (
+    _entity.sub(_decode_entity, text) if "&" in text else text
+)
 
 
 # Tokens:
@@ -53,7 +61,8 @@ def _decode(text: str) -> str = _entity.sub(_decode_entity, text) if "&" in text
 
 _quoted = r"""(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')"""
 _attribute = _re.compile(
-    rf"""\s*(?!/?>)(?:{_quoted}|([^\s>"'][^/>=\s]*))(?:\s*=\s*(?:{_quoted}|(?!["'])([^>\s]*))|(?!\s*=))""", _re.DOTALL,
+    rf"""\s*(?!/?>)(?:{_quoted}|([^\s>"'][^/>=\s]*))(?:\s*=\s*(?:{_quoted}|(?!["'])([^>\s]*))|(?!\s*=))""",
+    _re.DOTALL,
 )
 _name = _re.compile(r"<([^<>/\s]*)")
 _tag_end = _re.compile(r"\s*(/?)>")
@@ -62,7 +71,9 @@ _comment = _re.compile("<!--(.*?)-->", _re.DOTALL)
 _special = _re.compile(r"<!([^\s>-][^>\s]*)\s*([^>]*)>")
 
 # (everything in these up to their end tag is text, without entities)
-_raw_ends = {name: _re.compile(rf"</{name}\s*>", _re.IGNORECASE) for name in ("script", "style")}
+_raw_ends = {
+    name: _re.compile(rf"</{name}\s*>", _re.IGNORECASE) for name in ("script", "style")
+}
 
 
 def _tokenize(unread: str, chunk: str?) -> (str; Token$[]):
@@ -79,11 +90,19 @@ def _tokens_from(text: str, ended: bool, at: int, found: T.Any) -> (int; T.Any):
     token, after = _token_at(text, ended, at)
     if token is None:
         return (at, found)
-    if token `isinstance` TagOpen and not token.closed and token.name.lower() in _raw_ends:
+    if (
+        token `isinstance` TagOpen
+        and not token.closed
+        and token.name.lower() in _raw_ends
+    ):
         end = _raw_ends[token.name.lower()].search(text, after)
         if end is None and not ended:
             return (at, found)
-        inside, next_at = (text[after:], len(text)) if end is None else (text[after : end.start()], end.end())
+        inside, next_at = (
+            (text[after:], len(text))
+            if end is None
+            else (text[after : end.start()], end.end())
+        )
         with_text = (Text(inside), (token, found)) if inside else (token, found)
         return _tokens_from(text, ended, next_at, (TagClose(token.name), with_text))
     return _tokens_from(text, ended, after, (token, found))
@@ -98,12 +117,15 @@ def _token_at(text: str, ended: bool, at: int) -> (Token?; int):
             else (None, at)
         )
     token, after = (
-        _simple(_close, name => TagClose(name.strip()), text, at) if text.startswith("</", at)
+        _simple(_close, name => TagClose(name.strip()), text, at)
+        if text.startswith("</", at)
         else _simple(_comment, Comment, text, at) if text.startswith("<!--", at)
         else _simple(_special, Special, text, at) if text.startswith("<!", at)
         else _tag(text, at)
     )
-    return (Incomplete(text[at:]), len(text)) if token is None and ended else (token, after)
+    return (
+        (Incomplete(text[at:]), len(text)) if token is None and ended else (token, after)
+    )
 
 
 def _simple(pattern: _re.Pattern[str], make: (...) -> Token, text: str, at: int) -> (Token?; int):
@@ -115,7 +137,11 @@ def _tag(text: str, at: int) -> (Token?; int):
     name = _name.match(text, at)
     assert name is not None
     attributes, end = _attributes(text, name.end(), {})
-    return (None, at) if end is None else (TagOpen(name[1], attributes, end[1] == "/"), end.end())
+    return (
+        (None, at)
+        if end is None
+        else (TagOpen(name[1], attributes, end[1] == "/"), end.end())
+    )
 
 
 def _attributes(text: str, at: int, found: T.Dict[str, str]) -> (T.Dict[str, str]; _re.Match[str]?):
@@ -130,7 +156,9 @@ def _attributes(text: str, at: int, found: T.Dict[str, str]) -> (T.Dict[str, str
     return _attributes(text, attribute.end(), {key: _decode(\value_text)} | found)
 
 
-def _unescaped(double: str?, single: str?) -> str = _re.sub(r"\\(.)", r"\1", double or single or "", flags=_re.DOTALL)
+def _unescaped(double: str?, single: str?) -> str = _re.sub(
+    r"\\(.)", r"\1", double or single or "", flags=_re.DOTALL
+)
 
 
 def tokens(text: str) -> Token$[] =

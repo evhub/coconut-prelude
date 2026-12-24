@@ -103,29 +103,49 @@ def _enter(ctx: Context, focus: Value, *between: Value) -> Context =
 case def _node:
     type(node: Node, ctx: Context, partials: TemplateCache) -> _Pieces
     case(TextBlock(text), _, _) = [text]
-    case(Section(Implicit(), body), Context(_, focus) as ctx, partials) = _implicit_section(focus, body, ctx, partials)
-    case(Section(NamedData(keys), body), ctx, partials) = _section(keys, _search(keys, ctx), body, ctx, partials)
+    case(
+        Section(Implicit(), body),
+        Context(_, focus) as ctx,
+        partials,
+    ) = _implicit_section(focus, body, ctx, partials)
+    case(Section(NamedData(keys), body), ctx, partials) = _section(
+        keys, _search(keys, ctx), body, ctx, partials
+    )
     case(InvertedSection(Implicit(), _), _, _) = [InvertedImplicitSection()]
     case(InvertedSection(NamedData(keys), body), ctx, partials) =
         _render(body, ctx, partials) if _is_empty(_search(keys, ctx)) else []
     # (Haskell doesn't escape these, unlike mustache's specification)
-    case(Variable(escaped, Implicit()), ctx, partials) = _variable([], escaped, Just(ctx.focus), ctx, partials)
+    case(Variable(escaped, Implicit()), ctx, partials) = _variable(
+        [], escaped, Just(ctx.focus), ctx, partials
+    )
     case(Variable(escaped, NamedData(keys)), ctx, partials) =
         _variable(keys, escaped, _search(keys, ctx), ctx, partials)
     case(Partial(_, name), _, partials if name not in partials) = [PartialNotFound(name)]
     case(Partial(indentation, name), ctx, partials) =
-        _render(_indented(indentation, partials[name].ast), ctx, {**partials, **partials[name].partials})
+        _render(
+            _indented(indentation, partials[name].ast),
+            ctx,
+            {**partials, **partials[name].partials},
+        )
 
 
 case def _implicit_section:
     type(focus: Value, body: STree, ctx: Context, partials: TemplateCache) -> _Pieces
-    case(Array(elements), body, ctx, partials) = flatten(_render(body, _enter(ctx, x), partials) for x in elements)
+    case(Array(elements), body, ctx, partials) = flatten(
+        _render(body, _enter(ctx, x), partials) for x in elements
+    )
     case(Object(_), body, ctx, partials) = _render(body, ctx, partials)
     case(focus, _, _, _) = [InvalidImplicitSectionContextType(type(focus).__name__)]
 
 
 case def _section:
-    type(keys: T.List[Key], target: Maybe[Value], body: STree, ctx: Context, partials: TemplateCache) -> _Pieces
+    type(
+        keys: T.List[Key],
+        target: Maybe[Value],
+        body: STree,
+        ctx: Context,
+        partials: TemplateCache,
+    ) -> _Pieces
     case(keys, Nothing(), _, _, _) = [SectionTargetNotFound(keys)]
     case(_, target, _, _, _ if _is_empty(target)) = []
     case(_, Just(Array(elements) as whole), body, ctx, partials) =
@@ -133,7 +153,9 @@ case def _section:
     case(_, Just(Lambda(func)), body, ctx, partials) =
         pieces :: _render(new_body, ctx, partials) where:
             new_body, pieces = func(body).runSubM(ctx, partials)
-    case(_, Just(focus), body, ctx, partials) = _render(body, _enter(ctx, focus), partials)
+    case(_, Just(focus), body, ctx, partials) = _render(
+        body, _enter(ctx, focus), partials
+    )
 
 
 case def _is_empty:
@@ -147,15 +169,26 @@ case def _is_empty:
 
 
 case def _variable:
-    type(keys: T.List[Key], escaped: bool, target: Maybe[Value], ctx: Context, partials: TemplateCache) -> _Pieces
+    type(
+        keys: T.List[Key],
+        escaped: bool,
+        target: Maybe[Value],
+        ctx: Context,
+        partials: TemplateCache,
+    ) -> _Pieces
     case(keys, _, Nothing(), _, _) = [VariableNotFound(keys)]
     case(_, True, Just(value), ctx, partials) =
-        (x.translate(_escapes) if x `isinstance` str else x for x in _text_of(value, ctx, partials))
+        (
+            x.translate(_escapes) if x `isinstance` str else x
+            for x in _text_of(value, ctx, partials)
+        )
     case(_, _, Just(value), ctx, partials) = _text_of(value, ctx, partials)
 
 
 #: what & < > " and ' are in XML
-_escapes = str.maketrans({'"': "&quot;", "'": "&#39;", "&": "&amp;", "<": "&lt;", ">": "&gt;"})
+_escapes = str.maketrans(
+    {'"': "&quot;", "'": "&#39;", "&": "&amp;", "<": "&lt;", ">": "&gt;"}
+)
 
 
 case def _text_of:
@@ -163,7 +196,9 @@ case def _text_of:
     case(String(text), _, _) = [text]
     case(Number(n `isinstance` Scientific), _, _) = [_show(floatingOrInteger(n).x)]
     case(Number(n), _, _) = [_show(int(n) if int(n) == n else n)]
-    case(Lambda(_) as value, ctx, partials) = _section([], Just(value), [], ctx, partials)
+    case(Lambda(_) as value, ctx, partials) = _section(
+        [], Just(value), [], ctx, partials
+    )
     case(value, _, _) = [DirectlyRenderedValue(value), _show(value)]
 
 
@@ -171,7 +206,11 @@ def _search(keys: T.List[Key], ctx: Context) -> Maybe[Value] =
     """The value of the first key in the closest object that has it, and then of the others in that."""
     (Just(found[0].fields[key]) if found else nothing) `bind` innerSearch$(others) where:
         key, *others = keys
-        found = [x for x in [ctx.focus, *ctx.parents] if x `isinstance` Object and key in x.fields][:1]
+        found = [
+            x
+            for x in [ctx.focus, *ctx.parents]
+            if x `isinstance` Object and key in x.fields
+        ][:1]
 
 
 case def innerSearch:
@@ -191,7 +230,9 @@ case def _indented:
     section, and indents a partial at the start of a partial twice.)
     """
     type(indentation: Maybe[str], nodes: STree) -> STree
-    case(Just(indentation), nodes if indentation) = _indent_all(indentation, True, nodes)[1]
+    case(Just(indentation), nodes if indentation) = _indent_all(
+        indentation, True, nodes
+    )[1]
     case(_, nodes) = nodes
 
 
@@ -208,8 +249,12 @@ case def _indent:
         indented = text.replace("\n", "\n" + indentation) |> (
             .removesuffix(indentation) if text.endswith("\n") else ident
         )
-    case(indentation, True, Partial(Just(more), name)) = (True, [Partial(Just(indentation + more), name)])
-    case(indentation, at_start, Section(target, body)) = _indent_section(indentation, at_start, Section$(target), body)
+    case(indentation, True, Partial(Just(more), name)) = (
+        True, [Partial(Just(indentation + more), name)]
+    )
+    case(indentation, at_start, Section(target, body)) = _indent_section(
+        indentation, at_start, Section$(target), body
+    )
     case(indentation, at_start, InvertedSection(target, body)) =
         _indent_section(indentation, at_start, InvertedSection$(target), body)
     case(indentation, True, node) = (False, [TextBlock(indentation), node])
@@ -265,7 +310,9 @@ def toString(value: Value) -> SubM[str] =
     """
     toString :: Value -> SubM Text
     """
-    catchSubstitute(SubM((ctx, partials) => ((), _text_of(value, ctx, partials)))).__fmap__(.[1])
+    catchSubstitute(
+        SubM((ctx, partials) => ((), _text_of(value, ctx, partials)))
+    ).__fmap__(.[1])
 
 
 def overText(func: str -> str) -> Value =

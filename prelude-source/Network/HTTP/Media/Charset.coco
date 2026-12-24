@@ -26,9 +26,15 @@ data Charset(name: CI[bytes]):
 
     @staticmethod
     def __parseAccept__(s: bytes) -> Maybe[Charset] =
-        Just(Charset(mk(s))) if s and all(32 < c < 127 and c not in _separators for c in s) else nothing
+        (
+            Just(Charset(mk(s)))
+            if s and all(32 < c < 127 and c not in _separators for c in s)
+            else nothing
+        )
 
-    def __matches__(self, other: Charset, /) -> bool = other.name == _star or other.name == self.name
+    def __matches__(self, other: Charset, /) -> bool = (
+        other.name == _star or other.name == self.name
+    )
 
     def __moreSpecificThan__(self, other: Charset, /) -> bool = other.name == _star
 

@@ -80,7 +80,10 @@ def test_Ordering() -> None:
     assert lt <> gt == lt
     assert eq <> gt == gt
     assert mconcat([eq, eq, gt, lt]) == gt
-    assert and_(raised(bad) `isinstance` ValueError for bad in (=> succ(gt), => pred(lt), => toEnum(3, Ordering)))
+    assert and_(
+        raised(bad) `isinstance` ValueError
+        for bad in (=> succ(gt), => pred(lt), => toEnum(3, Ordering))
+    )
 
 
 def test_Tuples() -> None:
@@ -109,10 +112,18 @@ def test_Enum() -> None:
     assert enumFromThen(2, 4)$[:3] |> list == [2, 4, 6]
     assert enumFromThen(10, 7)$[:3] |> list == [10, 7, 4]
     assert enumFromTo(2, 4) |> list == [2, 3, 4]
-    assert enumFromThenTo(2, 4, 8) |> list == [2, 4, 6, 8] == enumFromThenTo(2, 4, 9) |> list
+    assert (
+        enumFromThenTo(2, 4, 8) |> list
+        == [2, 4, 6, 8]
+        == enumFromThenTo(2, 4, 9) |> list
+    )
     assert enumFromThenTo(2, 4, 1) |> list == []
     assert enumFromThenTo(4, 3, 1) |> list == [4, 3, 2, 1]
-    assert enumFromThen(1, 1)$[:3] |> list == [1, 1, 1] == enumFromThenTo(1, 1, 1)$[:3] |> list
+    assert (
+        enumFromThen(1, 1)$[:3] |> list
+        == [1, 1, 1]
+        == enumFromThenTo(1, 1, 1)$[:3] |> list
+    )
     assert enumFromTo(1, 1) |> list == [1]
     assert enumFromTo(3, 1) |> list == []
     # Chars enumerate to Strings
@@ -448,7 +459,9 @@ def test_sequence(_sequence: T.Any) -> None:
 @pytest.mark.parametrize("_traverse", [traverse, mapM])
 def test_traverse(_traverse: T.Any) -> None:
     assert _traverse(x => [x], [1, 2, 3]) == [[1, 2, 3]]
-    assert _traverse(Just, [Just(1), nothing, Just(2)]) == Just([Just(1), nothing, Just(2)])
+    assert _traverse(Just, [Just(1), nothing, Just(2)]) == Just(
+        [Just(1), nothing, Just(2)]
+    )
     assert _traverse(x => Just(x) if x > 0 else nothing, [1, 2]) == Just([1, 2])
     assert _traverse(x => Just(x) if x > 0 else nothing, [1, 0]) == nothing
 
@@ -476,7 +489,10 @@ def test_Miscellaneous_functions() -> None:
         def __pure__(x: T.Any) -> Test = Test(x)
 
     assert mempty `asTypeOf` Test(1) == Test(0)
-    errs = [raised(() => raise_error("derp")) for raise_error in [error, errorWithoutStackTrace]]
+    errs = [
+        raised(() => raise_error("derp"))
+        for raise_error in [error, errorWithoutStackTrace]
+    ]
     assert and_(err `isinstance` ErrorCall and str(err) == "derp" for err in errs), errs
     try:
         undefined + 1  # pyright: ignore
@@ -572,7 +588,9 @@ def test_Zipping_and_unzipping_lists() -> None:
     assert zip3([1, 2], [3, 4], [5, 6]) |> list == [(1, 3, 5), (2, 4, 6)]
     assert unzip3([(1, 3, 5), (2, 4, 6)]) == ([1, 2], [3, 4], [5, 6])
     assert zipWith((+), [1, 2], [10, 20]) |> list == [11, 22]
-    assert zipWith3((x, y, z) => x + y + z, [1, 2], [10, 20], [100, 200]) |> list == [111, 222]
+    assert zipWith3((x, y, z) => x + y + z, [1, 2], [10, 20], [100, 200]) |> list == [
+        111, 222
+    ]
 
 
 def test_Functions_on_strings() -> None:
@@ -638,10 +656,15 @@ def test_Read() -> None:
     assert read("1 % 3") == 1 `over` 3
     assert read("1", float) == 1.0
     assert read("1.5e3") == 1500.0
-    xs = [Just([1, 2]), (nothing, "a\nb"), [lt, gt], Left(-1 `over` 2), 1.0e-2, {1: (2, 3)}]
+    xs = [
+        Just([1, 2]), (nothing, "a\nb"), [lt, gt], Left(-1 `over` 2), 1.0e-2, {1: (2, 3)}
+    ]
     assert [read(show(x)) for x in xs] == xs
     bads = ["Just", "[1,", "Foo 1", "1 2"]
-    assert [raised(() => read(bad)) `isinstance` ValueError for bad in bads] == [True] * len(bads)
+    assert (
+        [raised(() => read(bad)) `isinstance` ValueError for bad in bads]
+        == [True] * len(bads)
+    )
     try:
         read("1", str)
     except ValueError:
@@ -674,7 +697,10 @@ def test_IO() -> None:
     assert unIO(three) == 3
     # IO is stack-safe
     assert unIO(mapM_(pure, range(10**5))) == ()
-    assert unIO(foldl((acc, x) => acc >>>= (y => pure(x + y)), pure(0), range(10**4))) == sum(range(10**4))
+    assert (
+        unIO(foldl((acc, x) => acc >>>= (y => pure(x + y)), pure(0), range(10**4)))
+        == sum(range(10**4))
+    )
 
 
 def test_IO_output(capsys: T.Any) -> None:
@@ -780,7 +806,8 @@ def test_derivable() -> None:
     cat: T.Any = Cat("Tom", 9)
     fish: T.Any = Fish()
     assert (
-        cat.described() == "Cat, one of 2, with name, lives" and fish.described() == "Fish, one of 2, with no fields"
+        cat.described() == "Cat, one of 2, with name, lives"
+        and fish.described() == "Fish, one of 2, with no fields"
     )
 
 
@@ -810,7 +837,10 @@ def test_reading_constructors_with_the_same_name() -> None:
     assert read("Bottles 2").n == 2
     # the prelude's own constructors don't get in the way of a program's
     assert type(read("Vivid")) `issubclass` types[0] and read("Dull") == Dull()
-    assert read("Node 5").x == 5 and read("Node {rootLabel = 1, subForest = []}") == Tree.Node(1, [])
+    assert (
+        read("Node 5").x == 5
+        and read("Node {rootLabel = 1, subForest = []}") == Tree.Node(1, [])
+    )
 
 
 def test_definesBind() -> None:

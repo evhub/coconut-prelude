@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x90bc3c8b
+# __coconut_hash__ = 0xf2a89611
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Linear/V3.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -110,7 +110,7 @@ from prelude.base.deriving import Read  #9 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #13 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #18 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #20 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #22 (line in Coconut source)
 if TYPE_CHECKING:  #13 (line in Coconut source)
     class _coconut_data_fields_V3(_coconut.typing.Tuple['_coconut_typevar_A_0', '_coconut_typevar_A_0', '_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #13 (line in Coconut source)
         __match_args__ = ('x', 'y', 'z')  #13 (line in Coconut source)
@@ -158,76 +158,81 @@ class V3(_coconut_data_fields_V3[_coconut_typevar_A_0], Vector[_coconut_typevar_
         __reduce__ = _coconut_data_reduce  #13 (line in Coconut source)
 
     @_coconut_tco  #18 (line in Coconut source)
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> V3[_coconut_typevar_B_0]:  #18 (line in Coconut source)
-        return _coconut_tail_call_of(V3)(func(self.x), func(self.y), func(self.z))  #18 (line in Coconut source)
+    def __fmap__(  #18 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> V3[_coconut_typevar_B_0]:  #19 (line in Coconut source)
+        return _coconut_tail_call_of(V3)(  #18 (line in Coconut source)
+            func(self.x), func(self.y), func(self.z))  #19 (line in Coconut source)
 
 
-    @_coconut_tco  #20 (line in Coconut source)
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], V3[_coconut_typevar_B_1]]) -> V3[_coconut_typevar_B_1]:  #20 (line in Coconut source)
-        return _coconut_tail_call_of(V3)(func(self.x).x, func(self.y).y, func(self.z).z)  #20 (line in Coconut source)
+    @_coconut_tco  #22 (line in Coconut source)
+    def __bind__(  #22 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0],  #23 (line in Coconut source)
+        V3[_coconut_typevar_B_1]]) -> V3[_coconut_typevar_B_1]:  #22 (line in Coconut source)
+        return _coconut_tail_call_of(V3)(  #22 (line in Coconut source)
+            func(self.x).x, func(self.y).y, func(self.z).z)  #23 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x', 'y', 'z'))  #20 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x', 'y', 'z'))  #22 (line in Coconut source)
 
-@_coconut_tco  #23 (line in Coconut source)
-def cross(v: V3[T.Any], u: V3[T.Any]) -> V3[T.Any]:  #23 (line in Coconut source)
+@_coconut_tco  #27 (line in Coconut source)
+def cross(v: V3[T.Any], u: V3[T.Any]) -> V3[T.Any]:  #27 (line in Coconut source)
     """
     cross :: Num a => V3 a -> V3 a -> V3 a
     -- the vector at a right angle to both, as long as the area between them
-    """  #27 (line in Coconut source)
-    return _coconut_tail_call_of(V3)(v.y * u.z - v.z * u.y, v.z * u.x - v.x * u.z, v.x * u.y - v.y * u.x)  #28 (line in Coconut source)
+    """  #31 (line in Coconut source)
+    return _coconut_tail_call_of(V3)(v.y * u.z - v.z * u.y, v.z * u.x - v.x * u.z, v.x * u.y - v.y * u.x)  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cross)  #23 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cross)  #27 (line in Coconut source)
 
 
-def triple(a: V3[T.Any], b: V3[T.Any], c: V3[T.Any]) -> T.Any:  #31 (line in Coconut source)
+def triple(a: V3[T.Any], b: V3[T.Any], c: V3[T.Any]) -> T.Any:  #35 (line in Coconut source)
     """
     triple :: Num a => V3 a -> V3 a -> V3 a -> a
     -- the volume of the box with those sides: a `dot` (b `cross` c)
-    """  #35 (line in Coconut source)
-    return sum(map((_coconut.operator.mul), a._elements(), cross(b, c)._elements()))  #36 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    return sum(map((_coconut.operator.mul), a._elements(), cross(b, c)._elements()))  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(triple)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(triple)  #35 (line in Coconut source)
 
 
-_z = component("z")  #39 (line in Coconut source)
-_xz = components(V2, "xz")  #40 (line in Coconut source)
-_yz = components(V2, "yz")  #41 (line in Coconut source)
-_zx = components(V2, "zx")  #42 (line in Coconut source)
-_zy = components(V2, "zy")  #43 (line in Coconut source)
-_xyz = components(V3, "xyz")  #44 (line in Coconut source)
-_xzy = components(V3, "xzy")  #45 (line in Coconut source)
-_yxz = components(V3, "yxz")  #46 (line in Coconut source)
-_yzx = components(V3, "yzx")  #47 (line in Coconut source)
-_zxy = components(V3, "zxy")  #48 (line in Coconut source)
-_zyx = components(V3, "zyx")  #49 (line in Coconut source)
+_z = component("z")  #43 (line in Coconut source)
+_xz = components(V2, "xz")  #44 (line in Coconut source)
+_yz = components(V2, "yz")  #45 (line in Coconut source)
+_zx = components(V2, "zx")  #46 (line in Coconut source)
+_zy = components(V2, "zy")  #47 (line in Coconut source)
+_xyz = components(V3, "xyz")  #48 (line in Coconut source)
+_xzy = components(V3, "xzy")  #49 (line in Coconut source)
+_yxz = components(V3, "yxz")  #50 (line in Coconut source)
+_yzx = components(V3, "yzx")  #51 (line in Coconut source)
+_zxy = components(V3, "zxy")  #52 (line in Coconut source)
+_zyx = components(V3, "zyx")  #53 (line in Coconut source)
 
-ez: E = E(_z)  #51 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
+ez: E = E(_z)  #55 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #55 (line in Coconut source)
 
 
-__all__ = [  #54 (line in Coconut source)
-    "V3",  #55 (line in Coconut source)
-    "cross",  #56 (line in Coconut source)
-    "triple",  #57 (line in Coconut source)
-    "_x",  #58 (line in Coconut source)
-    "_y",  #59 (line in Coconut source)
-    "_xy",  #60 (line in Coconut source)
-    "_yx",  #61 (line in Coconut source)
-    "_z",  #62 (line in Coconut source)
-    "_xz",  #63 (line in Coconut source)
-    "_yz",  #64 (line in Coconut source)
-    "_zx",  #65 (line in Coconut source)
-    "_zy",  #66 (line in Coconut source)
-    "_xyz",  #67 (line in Coconut source)
-    "_xzy",  #68 (line in Coconut source)
-    "_yxz",  #69 (line in Coconut source)
-    "_yzx",  #70 (line in Coconut source)
-    "_zxy",  #71 (line in Coconut source)
-    "_zyx",  #72 (line in Coconut source)
-    "ex",  #73 (line in Coconut source)
-    "ey",  #74 (line in Coconut source)
-    "ez"]  #75 (line in Coconut source)
+__all__ = [  #58 (line in Coconut source)
+    "V3",  #59 (line in Coconut source)
+    "cross",  #60 (line in Coconut source)
+    "triple",  #61 (line in Coconut source)
+    "_x",  #62 (line in Coconut source)
+    "_y",  #63 (line in Coconut source)
+    "_xy",  #64 (line in Coconut source)
+    "_yx",  #65 (line in Coconut source)
+    "_z",  #66 (line in Coconut source)
+    "_xz",  #67 (line in Coconut source)
+    "_yz",  #68 (line in Coconut source)
+    "_zx",  #69 (line in Coconut source)
+    "_zy",  #70 (line in Coconut source)
+    "_xyz",  #71 (line in Coconut source)
+    "_xzy",  #72 (line in Coconut source)
+    "_yxz",  #73 (line in Coconut source)
+    "_yzx",  #74 (line in Coconut source)
+    "_zxy",  #75 (line in Coconut source)
+    "_zyx",  #76 (line in Coconut source)
+    "ex",  #77 (line in Coconut source)
+    "ey",  #78 (line in Coconut source)
+    "ez"]  #79 (line in Coconut source)

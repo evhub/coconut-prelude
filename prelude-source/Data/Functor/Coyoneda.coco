@@ -25,21 +25,29 @@ data Coyoneda(func: T.Any -> T.Any, value: T.Any) from Monadic[T.Any]:
     -- a Functor for any f, and everything else that f is
     """
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Coyoneda = Coyoneda(self.func ..> func, self.value)
+    def __fmap__(self, func: T.Any -> T.Any) -> Coyoneda = Coyoneda(
+        self.func ..> func, self.value
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> Coyoneda = liftCoyoneda(pure(x))
 
     def __ap__(self, other: Coyoneda) -> Coyoneda =
-        liftCoyoneda(liftA2((f, x) => self.func(f)(other.func(x)), self.value, other.value))
+        liftCoyoneda(
+            liftA2((f, x) => self.func(f)(other.func(x)), self.value, other.value)
+        )
 
     def __bind__(self, func: T.Any -> Coyoneda) -> Coyoneda =
-        liftCoyoneda(bind(self.value, x => lowerCoyoneda(func(self.func(x)) `asTypeOf` self)))
+        liftCoyoneda(
+            bind(self.value, x => lowerCoyoneda(func(self.func(x)) `asTypeOf` self))
+        )
 
     @staticmethod
     def __empty__() -> Coyoneda = liftCoyoneda(empty)
 
-    def __alt__(self, other: Coyoneda) -> Coyoneda = liftCoyoneda(alt(lowerCoyoneda(self), lowerCoyoneda(other)))
+    def __alt__(self, other: Coyoneda) -> Coyoneda = liftCoyoneda(
+        alt(lowerCoyoneda(self), lowerCoyoneda(other))
+    )
 
     @staticmethod
     def __lift__(m: T.Any) -> Coyoneda = liftCoyoneda(m)
@@ -56,14 +64,20 @@ data Coyoneda(func: T.Any -> T.Any, value: T.Any) from Monadic[T.Any]:
     def __traverse__(self, func: T.Any -> T.Any) -> T.Any =
         fmap(liftCoyoneda, traverse(self.func ..> func, self.value))
 
-    def __indexRep__(self, position: T.Any) -> T.Any = self.func(index(self.value, position))
+    def __indexRep__(self, position: T.Any) -> T.Any = self.func(
+        index(self.value, position)
+    )
 
-    def __tabulate__(self, func: T.Any -> T.Any) -> Coyoneda = liftCoyoneda(tabulate(self.value, func))
+    def __tabulate__(self, func: T.Any -> T.Any) -> Coyoneda = liftCoyoneda(
+        tabulate(self.value, func)
+    )
 
     # (without a Functor instance, only the same instruction with the same function is equal)
     def __eq__(self, other: object) -> bool =
         other `isinstance` Coyoneda and (
-            self.value == other.value if self.func is other.func else lowerCoyoneda(self) == lowerCoyoneda(other)
+            self.value == other.value
+            if self.func is other.func
+            else lowerCoyoneda(self) == lowerCoyoneda(other)
         )
 
     def __lt__(self, other: T.Any) -> bool = lowerCoyoneda(self) < lowerCoyoneda(other)

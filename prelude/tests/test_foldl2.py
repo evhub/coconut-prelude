@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x73969be6
+# __coconut_hash__ = 0xdae096ec
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_foldl2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -97,125 +97,141 @@ from prelude import liftA2  #8 (line in Coconut source)
 from prelude import nothing  #8 (line in Coconut source)
 from prelude import pure  #8 (line in Coconut source)
 from prelude import runIO  #8 (line in Coconut source)
-from prelude.Control.Arrow import first  #9 (line in Coconut source)
-from prelude.Control.Arrow import _coconut_op_U26_U26_U26  #9 (line in Coconut source)
-from prelude.Control.Category import andThen  #10 (line in Coconut source)
-from prelude.Control.Lens import both  #11 (line in Coconut source)
-from prelude.Data.Functor.Identity import Identity  #12 (line in Coconut source)
-from prelude.Data.Functor.Identity import runIdentity  #12 (line in Coconut source)
-from prelude.Data.IORef import modifyIORef  #13 (line in Coconut source)
-from prelude.Data.IORef import newIORef  #13 (line in Coconut source)
-from prelude.Data.IORef import readIORef  #13 (line in Coconut source)
-from prelude.Data.List.NonEmpty import NonEmpty  #14 (line in Coconut source)
-from prelude.Data.Monoid import Alt  #15 (line in Coconut source)
-from prelude.Data.Monoid import Ap  #15 (line in Coconut source)
-from prelude.Data.Traversable import mapAccumL  #16 (line in Coconut source)
-from prelude.Data.Traversable import mapAccumR  #16 (line in Coconut source)
-from prelude.Data.Tree import Node  #17 (line in Coconut source)
-from prelude.tests.helpers import raised  #18 (line in Coconut source)
+from prelude.Control.Arrow import first  #20 (line in Coconut source)
+from prelude.Control.Arrow import _coconut_op_U26_U26_U26  #20 (line in Coconut source)
+from prelude.Control.Category import andThen  #21 (line in Coconut source)
+from prelude.Control.Lens import both  #22 (line in Coconut source)
+from prelude.Data.Functor.Identity import Identity  #23 (line in Coconut source)
+from prelude.Data.Functor.Identity import runIdentity  #23 (line in Coconut source)
+from prelude.Data.IORef import modifyIORef  #24 (line in Coconut source)
+from prelude.Data.IORef import newIORef  #24 (line in Coconut source)
+from prelude.Data.IORef import readIORef  #24 (line in Coconut source)
+from prelude.Data.List.NonEmpty import NonEmpty  #25 (line in Coconut source)
+from prelude.Data.Monoid import Alt  #26 (line in Coconut source)
+from prelude.Data.Monoid import Ap  #26 (line in Coconut source)
+from prelude.Data.Traversable import mapAccumL  #27 (line in Coconut source)
+from prelude.Data.Traversable import mapAccumR  #27 (line in Coconut source)
+from prelude.Data.Tree import Node  #28 (line in Coconut source)
+from prelude.tests.helpers import raised  #29 (line in Coconut source)
 
 
-xs = [3, 1, 4, 1, 5]  #21 (line in Coconut source)
+xs = [3, 1, 4, 1, 5]  #32 (line in Coconut source)
 
 
-def test_fold1():  #24 (line in Coconut source)
-    assert L1.fold1(L1.maximum, xs) == 5 and L1.fold1(L1.minimum, xs) == 1  #25 (line in Coconut source)
-    assert L1.fold1(L1.maximum - L1.minimum, xs) == 4  #26 (line in Coconut source)
-    assert L1.fold1(liftA2((_coconut_comma_op), L1.head, L1.last), xs) == (3, 5)  #27 (line in Coconut source)
-    assert L1.fold1(L1.nonEmpty, xs) == NonEmpty(3, [1, 4, 1, 5])  #28 (line in Coconut source)
-    assert L1.fold1(L1.sconcat, ["a", "b", "c"]) == "abc"  #29 (line in Coconut source)
-    assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: L1.fold1(L1.head, []))), ErrorCall)  #30 (line in Coconut source)
-
-
-
-def test_fold1_by():  #33 (line in Coconut source)
-    pairs = [(1, "a"), (0, "b"), (1, "c"), (0, "d")]  #34 (line in Coconut source)
-    on_first = lambda x, y: compare(x[0], y[0])  #35 (line in Coconut source)
-    assert L1.fold1(L1.maximumBy(on_first), pairs) == (1, "c")  #36 (line in Coconut source)
-    assert L1.fold1(L1.minimumBy(on_first), pairs) == (0, "b")  #37 (line in Coconut source)
+def test_fold1():  #35 (line in Coconut source)
+    assert L1.fold1(L1.maximum, xs) == 5 and L1.fold1(L1.minimum, xs) == 1  #36 (line in Coconut source)
+    assert L1.fold1(L1.maximum - L1.minimum, xs) == 4  #37 (line in Coconut source)
+    assert L1.fold1(liftA2((_coconut_comma_op), L1.head, L1.last), xs) == (3, 5)  #38 (line in Coconut source)
+    assert L1.fold1(L1.nonEmpty, xs) == NonEmpty(3, [1, 4, 1, 5])  #39 (line in Coconut source)
+    assert L1.fold1(L1.sconcat, ["a", "b", "c"]) == "abc"  #40 (line in Coconut source)
+    assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: L1.fold1(L1.head, []))), ErrorCall)  #41 (line in Coconut source)
 
 
 
-def test_fold1_conversions():  #40 (line in Coconut source)
-    assert L1.fold1(L1.fromFold(L.sum), xs) == 14  #41 (line in Coconut source)
-    assert L.fold(L1.toFold(L1.maximum), xs) == Just(5) and L.fold(L1.toFold(L1.maximum), []) == nothing  #42 (line in Coconut source)
-    assert L1.fold1(L1.premap((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), L1.maximum), xs) == 10  #43 (line in Coconut source)
-    assert L1.fold1(L1.handles(both, L1.nonEmpty), [(1, 2), (3, 4)]) == NonEmpty(1, [2, 3, 4])  #44 (line in Coconut source)
-    assert L1.foldOver(both, L1.maximum, (7, 2)) == 7  #45 (line in Coconut source)
-    assert L1.purely_(lambda begin, step: reduce(step, [2, 3], begin(1)), L1.fromFold(L.sum)) == 6  #46 (line in Coconut source)
+def test_fold1_by():  #44 (line in Coconut source)
+    pairs = [(1, "a"), (0, "b"), (1, "c"), (0, "d")]  #45 (line in Coconut source)
+    on_first = lambda x, y: compare(x[0], y[0])  #46 (line in Coconut source)
+    assert L1.fold1(L1.maximumBy(on_first), pairs) == (1, "c")  #47 (line in Coconut source)
+    assert L1.fold1(L1.minimumBy(on_first), pairs) == (0, "b")  #48 (line in Coconut source)
 
 
 
-def test_chunks():  #49 (line in Coconut source)
-    chunks = ["ab", "", "cab"]  #50 (line in Coconut source)
-    assert L.fold(LT.length, chunks) == 5 and L.fold(LT.count("a"), chunks) == 2  #51 (line in Coconut source)
-    assert L.fold(LT.head, chunks) == Just("a") and L.fold(LT.last, chunks) == Just("b")  #52 (line in Coconut source)
-    assert L.fold(LT.index(3), chunks) == Just("a") and L.fold(LT.index(9), chunks) == nothing  #53 (line in Coconut source)
-    assert L.fold(LT.findIndex((_coconut_complex_partial(_coconut.operator.eq, {1: "c"}, 2, ()))), chunks) == L.fold(LT.elemIndex("c"), chunks) == Just(2)  #54 (line in Coconut source)
-    assert L.fold(LT.lazy, chunks) == "abcab"  #55 (line in Coconut source)
-    assert LT.fold(LT.null, "") and not L.fold(LT.null, chunks)  #56 (line in Coconut source)
-    assert L.fold(LT.elem("c"), chunks) and L.fold(LT.notElem("z"), chunks)  #57 (line in Coconut source)
-    assert LB.fold(LB.maximum, b"abc") == Just(0x63) and L.fold(LB.length, [b"ab", b"c"]) == 3  #58 (line in Coconut source)
-    assert L.fold(LB.all((_coconut_complex_partial(_coconut.operator.lt, {1: 0x64}, 2, ()))), [b"ab", b"c"]) and L.fold(LB.any((_coconut_complex_partial(_coconut.operator.eq, {1: 0x63}, 2, ()))), [b"ab", b"c"])  #59 (line in Coconut source)
+def test_fold1_conversions():  #51 (line in Coconut source)
+    assert L1.fold1(L1.fromFold(L.sum), xs) == 14  #52 (line in Coconut source)
+    assert (  #53 (line in Coconut source)
+        L.fold(L1.toFold(L1.maximum), xs) == Just(5)  #54 (line in Coconut source)
+        and L.fold(L1.toFold(L1.maximum), []) == nothing)  #55 (line in Coconut source)
+    assert L1.fold1(L1.premap((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), L1.maximum), xs) == 10  #57 (line in Coconut source)
+    assert L1.fold1(L1.handles(both, L1.nonEmpty), [(1, 2), (3, 4)]) == NonEmpty(  #58 (line in Coconut source)
+        1, [2, 3, 4])  #59 (line in Coconut source)
+    assert L1.foldOver(both, L1.maximum, (7, 2)) == 7  #61 (line in Coconut source)
+    assert (  #62 (line in Coconut source)
+        L1.purely_(lambda begin, step: reduce(step, [2, 3], begin(1)), L1.fromFold(L.sum))  #63 (line in Coconut source)
+        == 6)  #64 (line in Coconut source)
 
 
 
-def test_scan():  #62 (line in Coconut source)
-    assert SL.scan(SL.postscan(L.sum), xs) == [3, 4, 8, 9, 14]  #63 (line in Coconut source)
-    assert SL.scan(SL.prescan(L.sum), xs) == [0, 3, 4, 8, 9]  #64 (line in Coconut source)
-    assert SL.scanr(SL.postscan(L.sum), xs) == [14, 11, 10, 6, 5]  #65 (line in Coconut source)
-    assert SL.scan(SL.postscan(L.sum / L.length), [1, 2, 6]) == [1, 1.5, 3]  #66 (line in Coconut source)
-    assert SL.scan(SL.postscan(L.sum) - 1, xs) == [2, 3, 7, 8, 13]  #67 (line in Coconut source)
-    assert SL.scan(SL.postscan(L.sum), {"a": 1, "b": 2}) == {"a": 1, "b": 3}  #68 (line in Coconut source)
-    assert SL.scan(SL.postscan(L.sum), Node(1, [Node(2, []), Node(3, [])])) == Node(1, [Node(3, []), Node(6, [])])  #69 (line in Coconut source)
+def test_chunks():  #68 (line in Coconut source)
+    chunks = ["ab", "", "cab"]  #69 (line in Coconut source)
+    assert L.fold(LT.length, chunks) == 5 and L.fold(LT.count("a"), chunks) == 2  #70 (line in Coconut source)
+    assert L.fold(LT.head, chunks) == Just("a") and L.fold(LT.last, chunks) == Just("b")  #71 (line in Coconut source)
+    assert (  #72 (line in Coconut source)
+        L.fold(LT.index(3), chunks) == Just("a")  #73 (line in Coconut source)
+        and L.fold(LT.index(9), chunks) == nothing)  #74 (line in Coconut source)
+    assert (  #76 (line in Coconut source)
+        L.fold(LT.findIndex((_coconut_complex_partial(_coconut.operator.eq, {1: "c"}, 2, ()))), chunks)  #77 (line in Coconut source)
+        == L.fold(LT.elemIndex("c"), chunks)  #78 (line in Coconut source)
+        == Just(2))  #79 (line in Coconut source)
+    assert L.fold(LT.lazy, chunks) == "abcab"  #81 (line in Coconut source)
+    assert LT.fold(LT.null, "") and not L.fold(LT.null, chunks)  #82 (line in Coconut source)
+    assert L.fold(LT.elem("c"), chunks) and L.fold(LT.notElem("z"), chunks)  #83 (line in Coconut source)
+    assert (  #84 (line in Coconut source)
+        LB.fold(LB.maximum, b"abc") == Just(0x63)  #85 (line in Coconut source)
+        and L.fold(LB.length, [b"ab", b"c"]) == 3)  #86 (line in Coconut source)
+    assert L.fold(LB.all((_coconut_complex_partial(_coconut.operator.lt, {1: 0x64}, 2, ()))), [b"ab", b"c"]) and L.fold(  #88 (line in Coconut source)
+        LB.any((_coconut_complex_partial(_coconut.operator.eq, {1: 0x63}, 2, ()))), [b"ab", b"c"])  #89 (line in Coconut source)
 
 
 
-def test_scan_arrows():  #72 (line in Coconut source)
-    total = SL.postscan(L.sum)  #73 (line in Coconut source)
-    assert SL.scan((andThen)(total, total), [1, 1, 1]) == [1, 3, 6]  #74 (line in Coconut source)
-    assert SL.scan(first(total), [(1, "a"), (2, "b")]) == [(1, "a"), (3, "b")]  #75 (line in Coconut source)
-    assert SL.scan((_coconut_op_U26_U26_U26)(total, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), [1, 2]) == [(1, 2), (3, 3)]  #76 (line in Coconut source)
-    assert SL.scan((andThen)((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), total), [1, 2]) == [2, 6]  #77 (line in Coconut source)
+def test_scan():  #93 (line in Coconut source)
+    assert SL.scan(SL.postscan(L.sum), xs) == [3, 4, 8, 9, 14]  #94 (line in Coconut source)
+    assert SL.scan(SL.prescan(L.sum), xs) == [0, 3, 4, 8, 9]  #95 (line in Coconut source)
+    assert SL.scanr(SL.postscan(L.sum), xs) == [14, 11, 10, 6, 5]  #96 (line in Coconut source)
+    assert SL.scan(SL.postscan(L.sum / L.length), [1, 2, 6]) == [1, 1.5, 3]  #97 (line in Coconut source)
+    assert SL.scan(SL.postscan(L.sum) - 1, xs) == [2, 3, 7, 8, 13]  #98 (line in Coconut source)
+    assert SL.scan(SL.postscan(L.sum), {"a": 1, "b": 2}) == {"a": 1, "b": 3}  #99 (line in Coconut source)
+    assert SL.scan(SL.postscan(L.sum), Node(1, [Node(2, []), Node(3, [])])) == Node(  #100 (line in Coconut source)
+        1, [Node(3, []), Node(6, [])])  #101 (line in Coconut source)
 
 
 
-@runIO  #80 (line in Coconut source)
-@do  #81 (line in Coconut source)
-async def scan_with_log() -> IO[(_coconut.typing.Tuple[list, list])]:  #82 (line in Coconut source)
-    ref = await newIORef([])  #83 (line in Coconut source)
-    log = SL.arrM(lambda x: (fmap)(lambda _: x * 10, modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: [x,]}, 2, ())))))  #84 (line in Coconut source)
-    total = SL.generalize(SL.postscan(L.sum))  #85 (line in Coconut source)
-    ys = await SL.scanM((andThen)(log, total), [1, 2, 3])  #86 (line in Coconut source)
-    return pure((ys, await readIORef(ref)))  #87 (line in Coconut source)
+def test_scan_arrows():  #105 (line in Coconut source)
+    total = SL.postscan(L.sum)  #106 (line in Coconut source)
+    assert SL.scan((andThen)(total, total), [1, 1, 1]) == [1, 3, 6]  #107 (line in Coconut source)
+    assert SL.scan(first(total), [(1, "a"), (2, "b")]) == [(1, "a"), (3, "b")]  #108 (line in Coconut source)
+    assert SL.scan((_coconut_op_U26_U26_U26)(total, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), [1, 2]) == [(1, 2), (3, 3)]  #109 (line in Coconut source)
+    assert SL.scan((andThen)((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), total), [1, 2]) == [2, 6]  #110 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scan_with_log)  #80 (line in Coconut source)
-
-
-def test_scanM():  #90 (line in Coconut source)
-    assert scan_with_log() == ([10, 30, 60], [1, 2, 3])  #91 (line in Coconut source)
-    total = SL.generalize(SL.postscan(L.sum))  #92 (line in Coconut source)
-    assert SL.scanM(SL.premapM(lambda x: Just(x) if x else nothing, total), [1, 2]) == Just([1, 3])  #93 (line in Coconut source)
-    assert SL.scanM(SL.premapM(lambda x: Just(x) if x else nothing, total), [1, 0]) == nothing  #94 (line in Coconut source)
-    assert SL.scan(SL.simplify(SL.arrM(_coconut_base_compose((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (Identity, 0, False)))), [1, 2]) == [2, 3]  #95 (line in Coconut source)
-    assert SL.scanM(SL.hoists(_coconut_base_compose(runIdentity, (Just, 0, False)), SL.arrM(Identity)), [1,]) == Just([1,])  #96 (line in Coconut source)
-    assert (asTypeOf)(SL.scanM(SL.hoists(ident, total + total), [1, 2]), Just(())) == Just([2, 6])  #97 (line in Coconut source)
+@runIO  #113 (line in Coconut source)
+@do  #114 (line in Coconut source)
+async def scan_with_log() -> IO[(_coconut.typing.Tuple[list, list])]:  #115 (line in Coconut source)
+    ref = await newIORef([])  #116 (line in Coconut source)
+    log = SL.arrM(lambda x: (fmap)(lambda _: x * 10, modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: [x,]}, 2, ())))))  #117 (line in Coconut source)
+    total = SL.generalize(SL.postscan(L.sum))  #118 (line in Coconut source)
+    ys = await SL.scanM((andThen)(log, total), [1, 2, 3])  #119 (line in Coconut source)
+    return pure((ys, await readIORef(ref)))  #120 (line in Coconut source)
 
 
 
-def test_mapAccum_containers():  #100 (line in Coconut source)
-    step = lambda acc, x: (acc + x, acc)  #101 (line in Coconut source)
-    assert mapAccumL(step, 0, {"a": 1, "b": 2}) == (3, {"a": 0, "b": 1})  #102 (line in Coconut source)
-    assert mapAccumR(step, 0, (1, 2, 3)) == (6, (5, 3, 0))  #103 (line in Coconut source)
-    assert mapAccumL(step, 0, NonEmpty(1, [2,])) == (3, NonEmpty(0, [1,]))  #104 (line in Coconut source)
-    assert mapAccumL(lambda n, c: (n + 1, c.upper()), 0, "abc") == (3, "ABC")  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scan_with_log)  #113 (line in Coconut source)
+
+
+def test_scanM():  #123 (line in Coconut source)
+    assert scan_with_log() == ([10, 30, 60], [1, 2, 3])  #124 (line in Coconut source)
+    total = SL.generalize(SL.postscan(L.sum))  #125 (line in Coconut source)
+    assert SL.scanM(SL.premapM(lambda x: Just(x) if x else nothing, total), [1, 2]) == Just(  #126 (line in Coconut source)
+        [1, 3])  #127 (line in Coconut source)
+    assert SL.scanM(SL.premapM(lambda x: Just(x) if x else nothing, total), [1, 0]) == nothing  #129 (line in Coconut source)
+    assert SL.scan(SL.simplify(SL.arrM(_coconut_base_compose((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (Identity, 0, False)))), [1, 2]) == [2, 3]  #130 (line in Coconut source)
+    assert SL.scanM(SL.hoists(_coconut_base_compose(runIdentity, (Just, 0, False)), SL.arrM(Identity)), [1,]) == Just([1,])  #131 (line in Coconut source)
+    assert (asTypeOf)(SL.scanM(SL.hoists(ident, total + total), [1, 2]), Just(())) == Just(  #132 (line in Coconut source)
+        [2, 6])  #133 (line in Coconut source)
 
 
 
-def test_Ap_Alt():  #108 (line in Coconut source)
-    assert Ap([10, 20]) + Ap([1, 2]) == Ap([11, 12, 21, 22])  #109 (line in Coconut source)
-    assert Ap(Just(3)) * 2 - 1 == Ap(Just(5)) and -Ap(Just(1)) == Ap(Just(-1))  #110 (line in Coconut source)
-    assert ((fmap)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Ap(Just(1)))) == Ap(Just(2))  #111 (line in Coconut source)
-    assert sum(((fmap)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Alt([1, 2]))).getAlt) == 5  #112 (line in Coconut source)
+def test_mapAccum_containers():  #137 (line in Coconut source)
+    step = lambda acc, x: (acc + x, acc)  #138 (line in Coconut source)
+    assert mapAccumL(step, 0, {"a": 1, "b": 2}) == (3, {"a": 0, "b": 1})  #139 (line in Coconut source)
+    assert mapAccumR(step, 0, (1, 2, 3)) == (6, (5, 3, 0))  #140 (line in Coconut source)
+    assert mapAccumL(step, 0, NonEmpty(1, [2,])) == (3, NonEmpty(0, [1,]))  #141 (line in Coconut source)
+    assert mapAccumL(lambda n, c: (n + 1, c.upper()), 0, "abc") == (3, "ABC")  #142 (line in Coconut source)
+
+
+
+def test_Ap_Alt():  #145 (line in Coconut source)
+    assert Ap([10, 20]) + Ap([1, 2]) == Ap([11, 12, 21, 22])  #146 (line in Coconut source)
+    assert Ap(Just(3)) * 2 - 1 == Ap(Just(5)) and -Ap(Just(1)) == Ap(Just(-1))  #147 (line in Coconut source)
+    assert ((fmap)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Ap(Just(1)))) == Ap(Just(2))  #148 (line in Coconut source)
+    assert sum(((fmap)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Alt([1, 2]))).getAlt) == 5  #149 (line in Coconut source)

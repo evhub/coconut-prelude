@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2f2d5b8b
+# __coconut_hash__ = 0xb3637b9a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Bayes/Inference/MCMC.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -104,136 +104,140 @@ from prelude.Control.Monad.Bayes.Traced import burnIn  #12 (line in Coconut sour
 from prelude.Control.Monad.Bayes.Traced import mh  #12 (line in Coconut source)
 from prelude.Control.Monad.Bayes.Traced import mhTransWithBool  #12 (line in Coconut source)
 from prelude.Control.Monad.Bayes.Traced import traced  #12 (line in Coconut source)
-from prelude.Control.Monad.Bayes.Weighted import unweighted  #13 (line in Coconut source)
-from prelude.Control.Monad.Trans.Class import lift  #14 (line in Coconut source)
-from prelude.Pipes import Producer  #15 (line in Coconut source)
-from prelude.Pipes import yield_  #15 (line in Coconut source)
+from prelude.Control.Monad.Bayes.Weighted import unweighted  #21 (line in Coconut source)
+from prelude.Control.Monad.Trans.Class import lift  #22 (line in Coconut source)
+from prelude.Pipes import Producer  #23 (line in Coconut source)
+from prelude.Pipes import yield_  #23 (line in Coconut source)
 
 
-class SingleSiteMH(_coconut.collections.namedtuple("SingleSiteMH", ())):  #18 (line in Coconut source)
+class SingleSiteMH(_coconut.collections.namedtuple("SingleSiteMH", ())):  #26 (line in Coconut source)
     """
     data Proposal = SingleSiteMH
     -- each step draws one number again
-    """  #22 (line in Coconut source)
+    """  #30 (line in Coconut source)
 
 
-    __slots__ = ()  #18 (line in Coconut source)
-    _coconut_is_data = True  #18 (line in Coconut source)
-    __match_args__ = ()  #18 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #18 (line in Coconut source)
-    def __eq__(self, other):  #18 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #18 (line in Coconut source)
-    def __hash__(self):  #18 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #18 (line in Coconut source)
-    if not TYPE_CHECKING:  #18 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #18 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #18 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #18 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #18 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #18 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #18 (line in Coconut source)
+    __slots__ = ()  #26 (line in Coconut source)
+    _coconut_is_data = True  #26 (line in Coconut source)
+    __match_args__ = ()  #26 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #26 (line in Coconut source)
+    def __eq__(self, other):  #26 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
+    def __hash__(self):  #26 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #26 (line in Coconut source)
+    if not TYPE_CHECKING:  #26 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #26 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
 
-if TYPE_CHECKING:  #25 (line in Coconut source)
-    Proposal = _coconut.TypeAliasType("Proposal", 'SingleSiteMH')  # type: _coconut.typing.TypeAlias  #25 (line in Coconut source)
-else:  #25 (line in Coconut source)
-    Proposal = _coconut_type_alias('Proposal', 'SingleSiteMH', _coconut.globals())  #25 (line in Coconut source)
+if TYPE_CHECKING:  #33 (line in Coconut source)
+    Proposal = _coconut.TypeAliasType("Proposal", 'SingleSiteMH')  # type: _coconut.typing.TypeAlias  #33 (line in Coconut source)
+else:  #33 (line in Coconut source)
+    Proposal = _coconut_type_alias('Proposal', 'SingleSiteMH', _coconut.globals())  #33 (line in Coconut source)
 
 
 
-class MCMCConfig(_coconut.typing.NamedTuple("MCMCConfig", [("proposal", 'Proposal'), ("numMCMCSteps", 'int'), ("numBurnIn", 'int')])):  #28 (line in Coconut source)
+class MCMCConfig(_coconut.typing.NamedTuple("MCMCConfig", [("proposal", 'Proposal'), ("numMCMCSteps", 'int'), ("numBurnIn", 'int')])):  #36 (line in Coconut source)
     """
     data MCMCConfig = MCMCConfig { proposal :: Proposal, numMCMCSteps :: Int, numBurnIn :: Int }
-    """  #31 (line in Coconut source)
+    """  #43 (line in Coconut source)
 
 
-    __slots__ = ()  #28 (line in Coconut source)
-    _coconut_is_data = True  #28 (line in Coconut source)
-    __match_args__ = ('proposal', 'numMCMCSteps', 'numBurnIn')  #28 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #28 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #28 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #28 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #28 (line in Coconut source)
-    def __eq__(self, other):  #28 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #28 (line in Coconut source)
-    def __hash__(self):  #28 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #28 (line in Coconut source)
-    if not TYPE_CHECKING:  #28 (line in Coconut source)
-        proposal: Proposal  #28 (line in Coconut source)
-        numMCMCSteps: int  #28 (line in Coconut source)
-        numBurnIn: int  #28 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #28 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #28 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #28 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #28 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #28 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (proposal, numMCMCSteps, numBurnIn,) = _coconut.data_field_getters(3)  #28 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #28 (line in Coconut source)
-    def __new__(cls, proposal: Proposal=SingleSiteMH(), numMCMCSteps: int=1, numBurnIn: int=0):  #28 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (proposal, numMCMCSteps, numBurnIn))  #28 (line in Coconut source)
-    if not TYPE_CHECKING:  #28 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #28 (line in Coconut source)
-        _field_defaults = {"proposal": __new__.__defaults__[0], "numMCMCSteps": __new__.__defaults__[1], "numBurnIn": __new__.__defaults__[2]}  #28 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('proposal', 'numMCMCSteps', 'numBurnIn'))  #28 (line in Coconut source)
+    __slots__ = ()  #36 (line in Coconut source)
+    _coconut_is_data = True  #36 (line in Coconut source)
+    __match_args__ = ('proposal', 'numMCMCSteps', 'numBurnIn')  #36 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #36 (line in Coconut source)
+    def __eq__(self, other):  #36 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
+    def __hash__(self):  #36 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #36 (line in Coconut source)
+    if not TYPE_CHECKING:  #36 (line in Coconut source)
+        proposal: Proposal  #36 (line in Coconut source)
+        numMCMCSteps: int  #36 (line in Coconut source)
+        numBurnIn: int  #36 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #36 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #36 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #36 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #36 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (proposal, numMCMCSteps, numBurnIn,) = _coconut.data_field_getters(3)  #36 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
+    def __new__(cls,  #36 (line in Coconut source)
+        proposal: Proposal=SingleSiteMH(),  #37 (line in Coconut source)
+        numMCMCSteps: int=1,  #38 (line in Coconut source)
+        numBurnIn: int=0):  #39 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (proposal, numMCMCSteps, numBurnIn))  #36 (line in Coconut source)
+    if not TYPE_CHECKING:  #36 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #36 (line in Coconut source)
+        _field_defaults = {"proposal": __new__.__defaults__[0], "numMCMCSteps": __new__.__defaults__[1], "numBurnIn": __new__.__defaults__[2]}  #36 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('proposal', 'numMCMCSteps', 'numBurnIn'))  #36 (line in Coconut source)
 
-defaultMCMCConfig = MCMCConfig()  #34 (line in Coconut source)
+defaultMCMCConfig = MCMCConfig()  #46 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #37 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #49 (line in Coconut source)
 
-@_coconut_tco  #37 (line in Coconut source)
-def mcmc(config: MCMCConfig, m: _coconut.typing.Union[TracedT[_coconut_typevar_A_0], Measure[_coconut_typevar_A_0]]) -> Measure[T.List[_coconut_typevar_A_0]]:  #37 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def mcmc(config: MCMCConfig, m: _coconut.typing.Union[TracedT[_coconut_typevar_A_0], Measure[_coconut_typevar_A_0]]) -> Measure[T.List[_coconut_typevar_A_0]]:  #49 (line in Coconut source)
     """
     mcmc :: MonadDistribution m => MCMCConfig -> TracedT (WeightedT m) a -> m [a]
     -- the results of the steps after the first numBurnIn, last first
-    """  #41 (line in Coconut source)
-    return _coconut_tail_call_of(burnIn)(config.numBurnIn, unweighted(mh(config.numMCMCSteps, m)))  #42 (line in Coconut source)
+    """  #53 (line in Coconut source)
+    return _coconut_tail_call_of(burnIn)(config.numBurnIn, unweighted(mh(config.numMCMCSteps, m)))  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mcmc)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mcmc)  #49 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #45 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #57 (line in Coconut source)
 
-@_coconut_tco  #45 (line in Coconut source)
-def mcmcP(config: MCMCConfig, m: Measure[_coconut_typevar_A_1]) -> Producer[MHResult[_coconut_typevar_A_1], T.Any]:  #45 (line in Coconut source)
+@_coconut_tco  #57 (line in Coconut source)
+def mcmcP(config: MCMCConfig, m: Measure[_coconut_typevar_A_1]) -> Producer[MHResult[_coconut_typevar_A_1], T.Any]:  #57 (line in Coconut source)
     """
     mcmcP :: MonadDistribution m => MCMCConfig -> TracedT m a -> Producer (MHResult a) m ()
     -- the same as a pipe, which goes on for as long as it's asked to, and
     --  starts once a run is possible
-    """  #50 (line in Coconut source)
+    """  #62 (line in Coconut source)
 
-    @_coconut_tco  #52 (line in Coconut source)
-    def walk(t: Trace[_coconut_typevar_A_1], skipped: int) -> Producer[MHResult[_coconut_typevar_A_1], T.Any]:  #52 (line in Coconut source)
-        return _coconut_tail_call_of(lift(mhTransWithBool(m, t)).__bind__)(lambda result: (  #53 (line in Coconut source)
-            yield_(result).__bind__(lambda _: walk(result.trace, skipped)) if skipped >= config.numBurnIn  #54 (line in Coconut source)
-            else walk(result.trace, skipped + 1)))  #55 (line in Coconut source)
+    @_coconut_tco  #64 (line in Coconut source)
+    def walk(t: Trace[_coconut_typevar_A_1], skipped: int) -> Producer[MHResult[_coconut_typevar_A_1], T.Any]:  #64 (line in Coconut source)
+        return _coconut_tail_call_of(lift(mhTransWithBool(m, t)).__bind__)(lambda result: (  #65 (line in Coconut source)
+            yield_(result).__bind__(lambda _: walk(result.trace, skipped))  #66 (line in Coconut source)
+            if skipped >= config.numBurnIn  #67 (line in Coconut source)
+            else walk(result.trace, skipped + 1)))  #68 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(walk, None, lambda: {"Trace": lambda: Trace, "_coconut_typevar_A_1": lambda: _coconut_typevar_A_1, "int": lambda: int, "Producer": lambda: Producer, "MHResult": lambda: MHResult, "T": lambda: T})  #52 (line in Coconut source)
-
-
-    @_coconut_tco  #58 (line in Coconut source)
-    def begin(t: Trace[_coconut_typevar_A_1]) -> Producer[MHResult[_coconut_typevar_A_1], T.Any]:  #58 (line in Coconut source)
-        if t.probDensity:  #59 (line in Coconut source)
-            return _coconut_tail_call_of(walk)(t, 0)  #59 (line in Coconut source)
-        return _coconut_tail_call_of(lift(first).__bind__)(begin)  #59 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(begin, None, lambda: {"Trace": lambda: Trace, "_coconut_typevar_A_1": lambda: _coconut_typevar_A_1, "Producer": lambda: Producer, "MHResult": lambda: MHResult, "T": lambda: T})  #58 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(walk, None, lambda: {"Trace": lambda: Trace, "_coconut_typevar_A_1": lambda: _coconut_typevar_A_1, "int": lambda: int, "Producer": lambda: Producer, "MHResult": lambda: MHResult, "T": lambda: T})  #64 (line in Coconut source)
 
 
-    first = unweighted(traced(m).traceDist)  #61 (line in Coconut source)
-    return _coconut_tail_call_of(lift(first).__bind__)(begin)  #62 (line in Coconut source)
+    @_coconut_tco  #71 (line in Coconut source)
+    def begin(t: Trace[_coconut_typevar_A_1]) -> Producer[MHResult[_coconut_typevar_A_1], T.Any]:  #71 (line in Coconut source)
+        if t.probDensity:  #72 (line in Coconut source)
+            return _coconut_tail_call_of(walk)(t, 0)  #72 (line in Coconut source)
+        return _coconut_tail_call_of(lift(first).__bind__)(begin)  #72 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(begin, None, lambda: {"Trace": lambda: Trace, "_coconut_typevar_A_1": lambda: _coconut_typevar_A_1, "Producer": lambda: Producer, "MHResult": lambda: MHResult, "T": lambda: T})  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mcmcP)  #45 (line in Coconut source)
+    first = unweighted(traced(m).traceDist)  #74 (line in Coconut source)
+    return _coconut_tail_call_of(lift(first).__bind__)(begin)  #75 (line in Coconut source)
 
 
-__all__ = [  #65 (line in Coconut source)
-    "SingleSiteMH",  #66 (line in Coconut source)
-    "Proposal",  #67 (line in Coconut source)
-    "MCMCConfig",  #68 (line in Coconut source)
-    "defaultMCMCConfig",  #69 (line in Coconut source)
-    "mcmc",  #70 (line in Coconut source)
-    "mcmcP"]  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mcmcP)  #57 (line in Coconut source)
+
+
+__all__ = [  #78 (line in Coconut source)
+    "SingleSiteMH",  #79 (line in Coconut source)
+    "Proposal",  #80 (line in Coconut source)
+    "MCMCConfig",  #81 (line in Coconut source)
+    "defaultMCMCConfig",  #82 (line in Coconut source)
+    "mcmc",  #83 (line in Coconut source)
+    "mcmcP"]  #84 (line in Coconut source)

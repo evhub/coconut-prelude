@@ -70,13 +70,17 @@ class InvalidEventStream(Exception):
     """
 
 
-def _show_at(positioned: EventPos) -> str = maybe("", position => f"{position.__show__()}: ", positioned[0])
+def _show_at(positioned: EventPos) -> str = maybe(
+    "", position => f"{position.__show__()}: ", positioned[0]
+)
 
 
 class ContentAfterRoot(InvalidEventStream):
     """There's something (this exception's argument) that isn't in the root element."""
 
-    def __str__(self) -> str = f"{_show_at(self.args[0])}Found content after root element: {self.args[0][1]!r}"
+    def __str__(self) -> str = (
+        f"{_show_at(self.args[0])}Found content after root element: {self.args[0][1]!r}"
+    )
 
 
 class MissingRootElement(InvalidEventStream):
@@ -88,7 +92,9 @@ class MissingRootElement(InvalidEventStream):
 class InvalidInlineDoctype(InvalidEventStream):
     """There's something (this exception's argument) in the doctype."""
 
-    def __str__(self) -> str = f"{_show_at(self.args[0])}Invalid content inside doctype: {self.args[0][1]!r}"
+    def __str__(self) -> str = (
+        f"{_show_at(self.args[0])}Invalid content inside doctype: {self.args[0][1]!r}"
+    )
 
 
 class UnterminatedInlineDoctype(InvalidEventStream):
@@ -125,7 +131,11 @@ case def _node_of:
 
 
 def _finished(\open: _Open) -> Element =
-    Element(\open.name, \open.attributes, _compressed(list(unfold(cell => cell or None, \open.nodes))[::-1]))
+    Element(
+        \open.name,
+        \open.attributes,
+        _compressed(list(unfold(cell => cell or None, \open.nodes))[::-1]),
+    )
 
 
 case def _is_text:
@@ -140,7 +150,15 @@ def _compressed(nodes: T.List[Node]) -> T.List[Node] =
         node
         for is_text, run in _groupby(nodes, _is_text)
         for node in (
-            [NodeContent(ContentText("".join(node.content.text for node in T.cast(T.Any, run))))] if is_text else run
+            [
+                NodeContent(
+                    ContentText(
+                        "".join(node.content.text for node in T.cast(T.Any, run))
+                    )
+                )
+            ]
+            if is_text
+            else run
         )
     ]
 
@@ -154,7 +172,11 @@ def _advance(\open: _Open, positioned: EventPos?) -> _Open | Element:
     match positioned:
         case (_, EventEndElement(name)) if name == \open.name:
             element = _finished(\open)
-            return element if \open.outer is None else _within(\open.outer, NodeElement(element))
+            return (
+                element
+                if \open.outer is None
+                else _within(\open.outer, NodeElement(element))
+            )
         case (_, EventBeginElement(name, attributes)):
             return _Open(name, attributes, (), \open)
         case (_, event):
@@ -206,14 +228,20 @@ case def _read_doctype:
 def _document_of(positioned: EventPos$[]) -> Document:
     events = iter(positioned)
     first = next(events, None)
-    starting = iter(([] if first is None or first[1] == EventBeginDocument() else [first]) :: events)
+    starting = iter(
+        ([] if first is None or first[1] == EventBeginDocument() else [first]) :: events
+    )
     before, following = _read_misc(starting, ())
     doctype, after, beginning = _read_doctype(starting, following)
     match beginning:
         case (_, EventBeginElement(name, attributes)):
             root = _read_element(starting, _Open(name, attributes, (), None))
             epilogue, last = _read_misc(starting, ())
-            extra = next(starting, None) if last is not None and last[1] == EventEndDocument() else last
+            extra = (
+                next(starting, None)
+                if last is not None and last[1] == EventEndDocument()
+                else last
+            )
             if extra is not None:
                 raise ContentAfterRoot(extra)
             return Document(Prologue(before, doctype, after), root, epilogue)
@@ -241,7 +269,9 @@ def elementFromEvents() -> ConduitT[EventPos, T.Any, Maybe[Element]] =
 
 case def _on_first:
     type(positioned: Maybe[EventPos]) -> ConduitT[EventPos, T.Any, Maybe[Element]]
-    case(Just((_, EventBeginElement(name, attributes)))) = _await_element(_Open(name, attributes, (), None))
+    case(Just((_, EventBeginElement(name, attributes)))) = _await_element(
+        _Open(name, attributes, (), None)
+    )
     case(Just(positioned)) = leftover(positioned) `seqM` pure(nothing)
     case(Nothing()) = pure(nothing)
 
@@ -255,20 +285,32 @@ async def _await_element(\open: _Open) -> ConduitT[EventPos, T.Any, Maybe[Elemen
 # Changing every node of an element, without a stack frame for each element that's in another:
 
 
-data _Changing(element: T.Any, waiting: T.Iterator[T.Any], done: T.Any, outer: _Changing?)
+data _Changing(
+    element: T.Any,
+    waiting: T.Iterator[T.Any],
+    done: T.Any,
+    outer: _Changing?,
+)
 
 
-def _with(at: _Changing, node: T.Any) -> _Changing = _Changing(at.element, at.waiting, (node, at.done), at.outer)
+def _with(at: _Changing, node: T.Any) -> _Changing = _Changing(
+    at.element, at.waiting, (node, at.done), at.outer
+)
 
 
 def _convert(
-    make: (T.Any, T.List[T.Any]) -> T.Any, wrap: T.Any -> T.Any, on_node: T.Any -> T.Any, element: T.Any
+    make: (T.Any, T.List[T.Any]) -> T.Any,
+    wrap: T.Any -> T.Any,
+    on_node: T.Any -> T.Any,
+    element: T.Any,
 ) -> T.Any =
     """
     An element, given how to make one from the old one and its new nodes, how to
     make a node of that, and what to do to nodes that aren't elements.
     """
-    _convert_from(make, wrap, on_node, _Changing(element, iter(element.elementNodes), (), None))
+    _convert_from(
+        make, wrap, on_node, _Changing(element, iter(element.elementNodes), (), None)
+    )
 
 
 def _convert_from(make: T.Any, wrap: T.Any, on_node: T.Any, at: _Changing) -> T.Any:
@@ -281,7 +323,9 @@ def _convert_from(make: T.Any, wrap: T.Any, on_node: T.Any, at: _Changing) -> T.
     inner = getattr(node, "element", None)
     if inner is None:
         return _convert_from(make, wrap, on_node, _with(at, on_node(node)))
-    return _convert_from(make, wrap, on_node, _Changing(inner, iter(inner.elementNodes), (), at))
+    return _convert_from(
+        make, wrap, on_node, _Changing(inner, iter(inner.elementNodes), (), at)
+    )
 
 
 # Events from documents:
@@ -325,7 +369,11 @@ case def _next_piece:
     case((NodeElement(Element(name, attributes, nodes)), rest)) =
         (
             EventBeginElement(name, attributes),
-            reduce((linked, node) => (node, linked), reversed(nodes), (EventEndElement(name), rest)),
+            reduce(
+                (linked, node) => (node, linked),
+                reversed(nodes),
+                (EventEndElement(name), rest),
+            ),
         )
     case((NodeContent(content), rest)) = (EventContent(content), rest)
     case((NodeComment(text), rest)) = (EventComment(text), rest)
@@ -419,21 +467,30 @@ def writeFile(settings: RenderSettings, path: str, document: Document) -> IO[T.A
     _B.writeFile(path, renderLBS(settings, document))
 
 
-def renderText(settings: RenderSettings, document: Document) -> ConduitT[T.Any, str, T.Any] =
+def renderText(
+    settings: RenderSettings,
+    document: Document,
+) -> ConduitT[T.Any, str, T.Any] =
     """
     renderText :: (MonadThrow m, PrimMonad m) => RenderSettings -> Document -> ConduitT i Text m ()
     """
     fuse(yieldMany(toEvents(document)), _R.renderText(settings))
 
 
-def renderBytes(settings: RenderSettings, document: Document) -> ConduitT[T.Any, bytes, T.Any] =
+def renderBytes(
+    settings: RenderSettings,
+    document: Document,
+) -> ConduitT[T.Any, bytes, T.Any] =
     """
     renderBytes :: PrimMonad m => RenderSettings -> Document -> ConduitT i ByteString m ()
     """
     fuse(yieldMany(toEvents(document)), _R.renderBytes(settings))
 
 
-def renderBuilder(settings: RenderSettings, document: Document) -> ConduitT[T.Any, Builder, T.Any] =
+def renderBuilder(
+    settings: RenderSettings,
+    document: Document,
+) -> ConduitT[T.Any, Builder, T.Any] =
     """
     renderBuilder :: Monad m => RenderSettings -> Document -> ConduitT i Builder m ()
     """

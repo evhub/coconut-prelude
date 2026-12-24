@@ -15,7 +15,9 @@ data Curried(runCurried: T.Any -> T.Any) from Wrapper:
     newtype Curried g h a = Curried {runCurried :: forall r. g (a -> r) -> h r}
     """
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Curried = Curried(gs => self.runCurried(fmap(g => func ..> g, gs)))
+    def __fmap__(self, func: T.Any -> T.Any) -> Curried = Curried(
+        gs => self.runCurried(fmap(g => func ..> g, gs))
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> Curried = Curried(gs => fmap(g => g(x), gs))

@@ -21,12 +21,21 @@ data Biap(getBiap) from Bifunctorial, Wrapper:
     newtype Biap bi a b = Biap {getBiap :: bi a b}
     """
 
-    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Biap = Biap(bimap(f, g, self.getBiap))
+    def __bimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Biap = Biap(bimap(f, g, self.getBiap))
 
     @staticmethod
     def __bipure__(a: T.Any, b: T.Any) -> Biap = Biap(bipure(a, b))
 
-    def __biliftA2__(self, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, other: Biap) -> Biap =
+    def __biliftA2__(
+        self,
+        f: (T.Any, T.Any) -> T.Any,
+        g: (T.Any, T.Any) -> T.Any,
+        other: Biap,
+    ) -> Biap =
         Biap(biliftA2(f, g, self.getBiap, other.getBiap))
 
     def __bitoList__(self) -> T.Any$[] = _bitoList(self.getBiap)
@@ -35,20 +44,28 @@ data Biap(getBiap) from Bifunctorial, Wrapper:
         Biap, bitraverse(f, g, self.getBiap)
     )
 
-    def __mappend__(self, other: Biap) -> Biap = self.__biliftA2__(mappend, mappend, other)
+    def __mappend__(self, other: Biap) -> Biap = self.__biliftA2__(
+        mappend, mappend, other
+    )
 
     @staticmethod
     def __mempty__() -> Biap = Biap(bipure(mempty, mempty))
 
-    def __add__(self, other: T.Any) -> Biap = self.__biliftA2__((+), (+), _as_biap(other))
+    def __add__(self, other: T.Any) -> Biap = self.__biliftA2__(
+        (+), (+), _as_biap(other)
+    )
 
     def __radd__(self, other: T.Any) -> Biap = _as_biap(other) + self
 
-    def __sub__(self, other: T.Any) -> Biap = self.__biliftA2__((-), (-), _as_biap(other))
+    def __sub__(self, other: T.Any) -> Biap = self.__biliftA2__(
+        (-), (-), _as_biap(other)
+    )
 
     def __rsub__(self, other: T.Any) -> Biap = _as_biap(other) - self
 
-    def __mul__(self, other: T.Any) -> Biap = self.__biliftA2__((*), (*), _as_biap(other))
+    def __mul__(self, other: T.Any) -> Biap = self.__biliftA2__(
+        (*), (*), _as_biap(other)
+    )
 
     def __rmul__(self, other: T.Any) -> Biap = _as_biap(other) * self
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x832fb906
+# __coconut_hash__ = 0x9a4b23bd
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Euterpea/IO/Audio/Basics.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -147,44 +147,46 @@ def upsample(sf: SigFun[_coconut_typevar_X_0, _coconut_typevar_Y_0], rate: float
             raise ValueError("Cannot upsample a signal of higher rate to lower rate")  #42 (line in Coconut source)
         size = _math.ceil(outer / rate)  #43 (line in Coconut source)
         now, some = _itertools.tee(xs)  #44 (line in Coconut source)
-        held = flatten((_itertools.repeat(y, size) for y in sf.run(rate, _itertools.islice(some, 0, None, size))))  #45 (line in Coconut source)
-        return iter(map(lambda _, y: y, now, held))  #46 (line in Coconut source)
+        held = flatten(  #45 (line in Coconut source)
+            (_itertools.repeat(y, size)  #46 (line in Coconut source)
+            for y in sf.run(rate, _itertools.islice(some, 0, None, size))))  #47 (line in Coconut source)
+        return iter(map(lambda _, y: y, now, held))  #49 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"float": lambda: float, "T": lambda: T, "_coconut_typevar_X_0": lambda: _coconut_typevar_X_0, "_coconut_typevar_Y_0": lambda: _coconut_typevar_Y_0})  #40 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(SigFun)(run)  #48 (line in Coconut source)
+    return _coconut_tail_call_of(SigFun)(run)  #51 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(upsample)  #33 (line in Coconut source)
 
 
-def apToHz(n: AbsPitch) -> float:  #51 (line in Coconut source)
+def apToHz(n: AbsPitch) -> float:  #54 (line in Coconut source)
     """
     apToHz :: Floating a => AbsPitch -> a
-    """  #54 (line in Coconut source)
-    return 440.0 * 2**((n - absPitch((A, 4))) / 12)  #55 (line in Coconut source)
+    """  #57 (line in Coconut source)
+    return 440.0 * 2**((n - absPitch((A, 4))) / 12)  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(apToHz)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(apToHz)  #54 (line in Coconut source)
 
 
-@_coconut_tco  #58 (line in Coconut source)
-def pchToHz(p: Pitch) -> float:  #58 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def pchToHz(p: Pitch) -> float:  #61 (line in Coconut source)
     """
     pchToHz :: Floating a => Pitch -> a
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(apToHz)(absPitch(p))  #62 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return _coconut_tail_call_of(apToHz)(absPitch(p))  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pchToHz)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pchToHz)  #61 (line in Coconut source)
 
 
-__all__ = [  #65 (line in Coconut source)
-    "outA",  #66 (line in Coconut source)
-    "integral",  #67 (line in Coconut source)
-    "countDown",  #68 (line in Coconut source)
-    "countUp",  #69 (line in Coconut source)
-    "upsample",  #70 (line in Coconut source)
-    "apToHz",  #71 (line in Coconut source)
-    "pchToHz"]  #72 (line in Coconut source)
+__all__ = [  #68 (line in Coconut source)
+    "outA",  #69 (line in Coconut source)
+    "integral",  #70 (line in Coconut source)
+    "countDown",  #71 (line in Coconut source)
+    "countUp",  #72 (line in Coconut source)
+    "upsample",  #73 (line in Coconut source)
+    "apToHz",  #74 (line in Coconut source)
+    "pchToHz"]  #75 (line in Coconut source)

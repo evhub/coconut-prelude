@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x137cfff5
+# __coconut_hash__ = 0xc6799ddc
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/System/Info/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -92,29 +92,32 @@ from prelude.Data.Version import makeVersion  #8 (line in Coconut source)
 
 
 #: os :: String -- the operating system, e.g. "linux", "darwin", or "mingw32"
-os: str = "mingw32" if _sys.platform.startswith("win") else _sys.platform.rstrip("0123456789")  #12 (line in Coconut source)
+os: str = (  #12 (line in Coconut source)
+    "mingw32" if _sys.platform.startswith("win") else _sys.platform.rstrip("0123456789"))  #13 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #12 (line in Coconut source)
 
 #: arch :: String -- the machine architecture, e.g. "x86_64" or "aarch64"
-arch: str = {"amd64": "x86_64", "arm64": "aarch64"}.get(_platform.machine().lower(), _platform.machine().lower())  #15 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #15 (line in Coconut source)
+arch: str = {"amd64": "x86_64", "arm64": "aarch64"}.get(  #17 (line in Coconut source)
+    _platform.machine().lower(), _platform.machine().lower())  #18 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(),  #17 (line in Coconut source)
+    _coconut.globals())  #18 (line in Coconut source)
 
 #: compilerName :: String -- the Python implementation, e.g. "cpython"
-compilerName: str = _sys.implementation.name  #18 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #18 (line in Coconut source)
+compilerName: str = _sys.implementation.name  #22 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #22 (line in Coconut source)
 
 #: compilerVersion :: Version -- the Python version, e.g. makeVersion([3, 13])
-compilerVersion: Version = makeVersion(list(_sys.version_info[:2]))  #21 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #21 (line in Coconut source)
+compilerVersion: Version = makeVersion(list(_sys.version_info[:2]))  #25 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #25 (line in Coconut source)
 
 #: fullCompilerVersion :: Version -- e.g. makeVersion([3, 13, 1])
-fullCompilerVersion: Version = makeVersion(list(_sys.version_info[:3]))  #24 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #24 (line in Coconut source)
+fullCompilerVersion: Version = makeVersion(list(_sys.version_info[:3]))  #28 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #28 (line in Coconut source)
 
 
-__all__ = [  #27 (line in Coconut source)
-    "os",  #28 (line in Coconut source)
-    "arch",  #29 (line in Coconut source)
-    "compilerName",  #30 (line in Coconut source)
-    "compilerVersion",  #31 (line in Coconut source)
-    "fullCompilerVersion"]  #32 (line in Coconut source)
+__all__ = [  #31 (line in Coconut source)
+    "os",  #32 (line in Coconut source)
+    "arch",  #33 (line in Coconut source)
+    "compilerName",  #34 (line in Coconut source)
+    "compilerVersion",  #35 (line in Coconut source)
+    "fullCompilerVersion"]  #36 (line in Coconut source)

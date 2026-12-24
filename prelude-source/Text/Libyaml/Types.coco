@@ -147,7 +147,9 @@ class YamlException(Exception):
         super().__init__(yamlProblem, *rest)
         self.yamlProblem = yamlProblem  # NOQA (initialization)
 
-    def __eq__(self, other: T.Any) -> bool = type(self) is type(other) and self.args == other.args
+    def __eq__(self, other: T.Any) -> bool = (
+        type(self) is type(other) and self.args == other.args
+    )
 
     def __hash__(self) -> int = hash(self.args)
 
@@ -156,7 +158,12 @@ class YamlParseException(YamlException):
     """What's wrong with a document, what was being read, and where."""
     __match_args__ = ("yamlProblem", "yamlContext", "yamlProblemMark")
 
-    def __init__(self, yamlProblem: str, yamlContext: str, yamlProblemMark: YamlMark) -> None:
+    def __init__(
+        self,
+        yamlProblem: str,
+        yamlContext: str,
+        yamlProblemMark: YamlMark,
+    ) -> None:
         super().__init__(yamlProblem, yamlContext, yamlProblemMark)
         self.yamlContext = yamlContext  # NOQA (initialization)
         self.yamlProblemMark = yamlProblemMark  # NOQA (initialization)

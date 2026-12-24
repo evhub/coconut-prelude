@@ -24,4 +24,6 @@ facingX = Deformation(p => P(V2(p.unP.x, p.unP.y / p.unP.x)))
 facingY = Deformation(p => P(V2(p.unP.x / p.unP.y, p.unP.y)))
 
 
-__all__ = ["parallelX0", "perspectiveX1", "parallelY0", "perspectiveY1", "facingX", "facingY"]
+__all__ = [
+    "parallelX0", "perspectiveX1", "parallelY0", "perspectiveY1", "facingX", "facingY"
+]

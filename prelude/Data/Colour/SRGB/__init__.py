@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3ace1c97
+# __coconut_hash__ = 0x4a2b4f0a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Colour/SRGB/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -102,133 +102,138 @@ from prelude.Data.Colour.SRGB.Linear import toRGB  #13 (line in Coconut source)
 
 
 def _transfer(light: float) -> float:  #16 (line in Coconut source)
-    return 1.0 if light == 1 else 12.92 * light if light <= 0.0031308 else 1.055 * light**(1 / 2.4) - 0.055  #17 (line in Coconut source)
+    return (  #17 (line in Coconut source)
+        1.0  #18 (line in Coconut source)
+        if light == 1  #19 (line in Coconut source)
+        else 12.92 * light  #20 (line in Coconut source)
+        if light <= 0.0031308  #21 (line in Coconut source)
+        else 1.055 * light**(1 / 2.4) - 0.055)  #22 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_transfer)  #16 (line in Coconut source)
 
 
-def _from_transfer(x: float) -> float:  #20 (line in Coconut source)
-    return 1.0 if x == 1 else x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055)**2.4  #20 (line in Coconut source)
+def _from_transfer(x: float) -> float:  #26 (line in Coconut source)
+    return (1.0 if x == 1 else x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055)**2.4)  #27 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_transfer)  #20 (line in Coconut source)
-
-
-@_coconut_tco  #23 (line in Coconut source)
-def sRGB(r: float, g: float, b: float) -> Colour:  #23 (line in Coconut source)
-    """
-    sRGB :: b -> b -> b -> Colour b
-    -- from numbers from 0 to 1
-    """  #27 (line in Coconut source)
-    return _coconut_tail_call_of(Colour)(_from_transfer(r), _from_transfer(g), _from_transfer(b))  #28 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sRGB)  #23 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_transfer)  #26 (line in Coconut source)
 
 
 @_coconut_tco  #31 (line in Coconut source)
-def toSRGB(c: Colour) -> RGB[float]:  #31 (line in Coconut source)
+def sRGB(r: float, g: float, b: float) -> Colour:  #31 (line in Coconut source)
+    """
+    sRGB :: b -> b -> b -> Colour b
+    -- from numbers from 0 to 1
+    """  #35 (line in Coconut source)
+    return _coconut_tail_call_of(Colour)(_from_transfer(r), _from_transfer(g), _from_transfer(b))  #36 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sRGB)  #31 (line in Coconut source)
+
+
+@_coconut_tco  #39 (line in Coconut source)
+def toSRGB(c: Colour) -> RGB[float]:  #39 (line in Coconut source)
     """
     toSRGB :: Colour b -> RGB b
-    """  #34 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(_transfer, toRGB(c))  #35 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSRGB)  #31 (line in Coconut source)
-
-
-@_coconut_tco  #38 (line in Coconut source)
-def sRGB24(r: int, g: int, b: int) -> Colour:  #38 (line in Coconut source)
-    """
-    sRGB24 :: Word8 -> Word8 -> Word8 -> Colour b
-    -- from numbers from 0 to 255
     """  #42 (line in Coconut source)
-    return _coconut_tail_call_of(sRGB)(r / 255, g / 255, b / 255)  #43 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_transfer, toRGB(c))  #43 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sRGB24)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSRGB)  #39 (line in Coconut source)
 
 
 @_coconut_tco  #46 (line in Coconut source)
-def toSRGB24(c: Colour) -> RGB[int]:  #46 (line in Coconut source)
+def sRGB24(r: int, g: int, b: int) -> Colour:  #46 (line in Coconut source)
+    """
+    sRGB24 :: Word8 -> Word8 -> Word8 -> Colour b
+    -- from numbers from 0 to 255
+    """  #50 (line in Coconut source)
+    return _coconut_tail_call_of(sRGB)(r / 255, g / 255, b / 255)  #51 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sRGB24)  #46 (line in Coconut source)
+
+
+@_coconut_tco  #54 (line in Coconut source)
+def toSRGB24(c: Colour) -> RGB[int]:  #54 (line in Coconut source)
     """
     toSRGB24 :: Colour b -> RGB Word8
     -- the nearest that there is
-    """  #50 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda x: max(0, min(255, round(255 * x))), toSRGB(c))  #51 (line in Coconut source)
+    """  #58 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda x: max(0, min(255, round(255 * x))), toSRGB(c))  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSRGB24)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSRGB24)  #54 (line in Coconut source)
 
 
-def sRGB24show(c: Colour) -> str:  #54 (line in Coconut source)
+def sRGB24show(c: Colour) -> str:  #62 (line in Coconut source)
     """
     sRGB24show :: Colour b -> String
     -- as "#rrggbb"
-    """  #58 (line in Coconut source)
-    return "#" + "".join((f"{x:02x}" for x in tuple.__iter__(toSRGB24(c))))  #59 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return "#" + "".join((f"{x:02x}" for x in tuple.__iter__(toSRGB24(c))))  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sRGB24show)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sRGB24show)  #62 (line in Coconut source)
 
 
-def sRGB24shows(c: Colour, s: str) -> str:  #62 (line in Coconut source)
+def sRGB24shows(c: Colour, s: str) -> str:  #70 (line in Coconut source)
     """
     sRGB24shows :: Colour b -> ShowS
-    """  #65 (line in Coconut source)
-    return sRGB24show(c) + s  #66 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return sRGB24show(c) + s  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sRGB24shows)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sRGB24shows)  #70 (line in Coconut source)
 
 
-def sRGB24reads(s: str) -> T.List[(_coconut.typing.Tuple[Colour, str])]:  #69 (line in Coconut source)
+def sRGB24reads(s: str) -> T.List[(_coconut.typing.Tuple[Colour, str])]:  #77 (line in Coconut source)
     """
     sRGB24reads :: ReadS (Colour b)
-    """  #72 (line in Coconut source)
-    _coconut_where_m_0 = _re.match("#?" + "([0-9a-fA-F]{2})" * 3, s)  #74 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    _coconut_where_m_0 = _re.match("#?" + "([0-9a-fA-F]{2})" * 3, s)  #82 (line in Coconut source)
 
 
-    return [] if _coconut_where_m_0 is None else [(sRGB24(*[int(pair, 16) for pair in _coconut_where_m_0.groups()]), s[_coconut_where_m_0.end():]),]  #73 (line in Coconut source)
+    return [] if _coconut_where_m_0 is None else [(sRGB24(*[int(pair, 16) for pair in _coconut_where_m_0.groups()]), s[_coconut_where_m_0.end():]),]  #81 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sRGB24reads)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sRGB24reads)  #77 (line in Coconut source)
 
 
-@_coconut_tco  #77 (line in Coconut source)
-def sRGB24read(s: str) -> Colour:  #77 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def sRGB24read(s: str) -> Colour:  #85 (line in Coconut source)
     """
     sRGB24read :: String -> Colour b
     -- of "#rrggbb" or "rrggbb"
-    """  #81 (line in Coconut source)
-    _coconut_case_match_to_0 = sRGB24reads(s)  #82 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #83 (line in Coconut source)
-    if TYPE_CHECKING:  #83 (line in Coconut source)
-        _coconut_match_set_name_c = _coconut_sentinel  #83 (line in Coconut source)
-        c = _coconut_sentinel  #83 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #83 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #83 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2) and (_coconut_match_temp_0[1] == ""):  #83 (line in Coconut source)
-            _coconut_match_set_name_c = _coconut_match_temp_0[0]  #83 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #83 (line in Coconut source)
-    if _coconut_case_match_check_0:  #83 (line in Coconut source)
-        c = _coconut_match_set_name_c  #83 (line in Coconut source)
-    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #83 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [(c, "")] = c\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #83 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #83 (line in Coconut source)
-        return c  #83 (line in Coconut source)
-    return _coconut_tail_call_of(error)("Data.Colour.SRGB.sRGB24read: no parse")  #84 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    _coconut_case_match_to_0 = sRGB24reads(s)  #90 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #91 (line in Coconut source)
+    if TYPE_CHECKING:  #91 (line in Coconut source)
+        _coconut_match_set_name_c = _coconut_sentinel  #91 (line in Coconut source)
+        c = _coconut_sentinel  #91 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #91 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #91 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2) and (_coconut_match_temp_0[1] == ""):  #91 (line in Coconut source)
+            _coconut_match_set_name_c = _coconut_match_temp_0[0]  #91 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #91 (line in Coconut source)
+    if _coconut_case_match_check_0:  #91 (line in Coconut source)
+        c = _coconut_match_set_name_c  #91 (line in Coconut source)
+    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #91 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [(c, "")] = c\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #91 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #91 (line in Coconut source)
+        return c  #91 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Data.Colour.SRGB.sRGB24read: no parse")  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sRGB24read)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sRGB24read)  #85 (line in Coconut source)
 
 
-__all__ = [  #87 (line in Coconut source)
-    "sRGB",  #88 (line in Coconut source)
-    "toSRGB",  #89 (line in Coconut source)
-    "sRGB24",  #90 (line in Coconut source)
-    "toSRGB24",  #91 (line in Coconut source)
-    "sRGB24show",  #92 (line in Coconut source)
-    "sRGB24shows",  #93 (line in Coconut source)
-    "sRGB24reads",  #94 (line in Coconut source)
-    "sRGB24read"]  #95 (line in Coconut source)
+__all__ = [  #95 (line in Coconut source)
+    "sRGB",  #96 (line in Coconut source)
+    "toSRGB",  #97 (line in Coconut source)
+    "sRGB24",  #98 (line in Coconut source)
+    "toSRGB24",  #99 (line in Coconut source)
+    "sRGB24show",  #100 (line in Coconut source)
+    "sRGB24shows",  #101 (line in Coconut source)
+    "sRGB24reads",  #102 (line in Coconut source)
+    "sRGB24read"]  #103 (line in Coconut source)

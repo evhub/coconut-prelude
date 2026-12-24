@@ -60,7 +60,11 @@ def eventually(events: T.List[T.Any], count_: int) -> T.List[T.Any]:
 
 
 def watching(
-    mode: WatchMode, recursive: bool, root: T.Any, act_: () -> T.Any, expected: T.List[T.Any],
+    mode: WatchMode,
+    recursive: bool,
+    root: T.Any,
+    act_: () -> T.Any,
+    expected: T.List[T.Any],
     threads: ThreadingMode = SingleThread(),
 ) -> T.List[T.Any]:
     """What's reported about what a function does."""
@@ -83,10 +87,18 @@ def append(path: T.Any, text: str) -> None:
 
 @pytest.mark.parametrize("mode", MODES, ids=repr)
 @pytest.mark.parametrize("threads, recursive, nested", [
-    (SingleThread(), False, True), (SingleThread(), True, True), (ThreadPerWatch(), False, False),
+    (SingleThread(), False, True),
+    (SingleThread(), True, True),
+    (ThreadPerWatch(), False, False),
     (ThreadPerEvent(), True, False),
 ])
-def test_events(tmp_path, threads: ThreadingMode, mode: WatchMode, recursive: bool, nested: bool):
+def test_events(
+    tmp_path,
+    threads: ThreadingMode,
+    mode: WatchMode,
+    recursive: bool,
+    nested: bool,
+):
     inside = tmp_path / "sub"
     inside.mkdir()
     where_ = inside if nested else tmp_path
@@ -102,17 +114,25 @@ def test_events(tmp_path, threads: ThreadingMode, mode: WatchMode, recursive: bo
         )
 
     polled = mode == POLL
-    check(() => (where_ / "new_directory").mkdir(), [("Added", "new_directory", DIRECTORY)])
+    check(
+        () => (where_ / "new_directory").mkdir(), [("Added", "new_directory", DIRECTORY)]
+    )
     check(() => os.mkfifo(where_ / "new"), [("Added", "new", FILE)])
     check(() => append(where_ / "old", "more"), [("Modified", "old", FILE), *(
         [] if polled else [("CloseWrite", "old", FILE)]
     )])
-    check(() => os.chmod(where_ / "old", 0o600), [] if polled else [("ModifiedAttributes", "old", FILE)])
+    check(
+        () => os.chmod(where_ / "old", 0o600),
+        [] if polled else [("ModifiedAttributes", "old", FILE)],
+    )
     check(() => os.rename(where_ / "old", where_ / "older"), [
         ("Added", "older", FILE), ("Removed", "old", FILE),
     ] if polled else [("Removed", "old", FILE), ("Added", "older", FILE)])
     check(() => (where_ / "older").unlink(), [("Removed", "older", FILE)])
-    check(() => (where_ / "old_directory").rmdir(), [("Removed", "old_directory", DIRECTORY)])
+    check(
+        () => (where_ / "old_directory").rmdir(),
+        [("Removed", "old_directory", DIRECTORY)],
+    )
 
 
 @pytest.mark.parametrize("mode", MODES, ids=repr)
@@ -129,10 +149,13 @@ def test_new_trees(tmp_path, mode: WatchMode):
         os.rename(outside / "moved", root / "moved")
 
     added = [
-        *(("Added", d, DIRECTORY) for d in ("a", "b", "c", "moved", "deep")), ("Added", "file", FILE),
+        *(("Added", d, DIRECTORY) for d in ("a", "b", "c", "moved", "deep")),
+        ("Added", "file", FILE),
         *(("Added", f"f{i}", FILE) for i in range(20)),
     ]
-    assert sorted(map(repr, watching(mode, True, root, make, added))) == sorted(map(repr, added))
+    assert sorted(map(repr, watching(mode, True, root, make, added))) == sorted(
+        map(repr, added)
+    )
 
 
 @native
@@ -168,9 +191,14 @@ def test_watched_directory_removed(tmp_path):
         (root / "sub").rmdir()
         root.rmdir()
 
-    removed = [("Removed", "sub", DIRECTORY), ("WatchedDirectoryRemoved", "root", DIRECTORY)]
+    removed = [
+        ("Removed", "sub", DIRECTORY), ("WatchedDirectoryRemoved", "root", DIRECTORY)
+    ]
     assert watching(WatchModeOS(), True, root, remove, removed) == removed
-    assert raised(() => watching(WatchModeOS(), True, root, () => None, [])) `isinstance` FileNotFoundError
+    assert (
+        raised(() => watching(WatchModeOS(), True, root, () => None, []))
+        `isinstance` FileNotFoundError
+    )
 
 
 @pytest.mark.parametrize("mode", MODES, ids=repr)
@@ -182,7 +210,9 @@ def test_stop(tmp_path, mode: WatchMode):
         one: Chan[Event] = await newChan
         two: Chan[Event] = await newChan
         stop_one = await watchDirChan(manager, str(tmp_path), act, one)
-        await watchTreeChan(manager, str(tmp_path), e => not e.eventPath.endswith("a"), two)
+        await watchTreeChan(
+            manager, str(tmp_path), e => not e.eventPath.endswith("a"), two
+        )
         await IO(() => os.mkfifo(tmp_path / "a"))
         first = await readChan(one)
         await stop_one

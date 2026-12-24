@@ -36,7 +36,11 @@ class Ixed(T.Protocol):
 case def _set_index:
     """s with b at index i."""
     type(s: T.Any, i: int, b: T.Any) -> T.Any
-    case(s, i, b if s `hasattr` "_replace" and not s `defines` "__traverse__") = s._replace(**{s._fields[i]: b})
+    case(
+        s,
+        i,
+        b if s `hasattr` "_replace" and not s `defines` "__traverse__"
+    ) = s._replace(**{s._fields[i]: b})
     case(s, i, b) = rebuild(s, [*xs[:n], b, *xs[n + 1 :]]) where:
         xs = list(toList(s))
         n = i % len(xs)
@@ -45,10 +49,16 @@ case def _set_index:
 case def _ix_at:
     type(key: T.Any, k: T.Any -> T.Any, s: T.Any) -> T.Any
     case(key, k, s if s `defines` "__ix__") = method(s, "__ix__")(key, k)
-    case(key, k, s `isinstance` _Mapping) = k(s[key]) |> fmap$(_with_key$(s, key)) if key in s else pure(s)
+    case(key, k, s `isinstance` _Mapping) = (
+        k(s[key]) |> fmap$(_with_key$(s, key)) if key in s else pure(s)
+    )
     case(key, k, s `isinstance` _Set) = k(()) |> fmap$(const(s)) if key in s else pure(s)
-    case(key, k, s `_is_function`) = k(s(key)) |> fmap$(new => x => new if x == key else s(x))
-    case(key, k, s) = k(s[key]) |> fmap$(_set_index$(s, key)) if -len(s) <= key < len(s) else pure(s)
+    case(key, k, s `_is_function`) = k(s(key)) |> fmap$(
+        new => x => new if x == key else s(x)
+    )
+    case(key, k, s) = (
+        k(s[key]) |> fmap$(_set_index$(s, key)) if -len(s) <= key < len(s) else pure(s)
+    )
 
 
 def _with_key(s: T.Any, key: T.Any, x: T.Any) -> T.Any = type(s)({**s, key: x})
@@ -120,7 +130,10 @@ def icontains(key: T.Any) -> IndexedLens =
     """
     icontains :: Contains m => Index m -> IndexedLens' (Index m) m Bool
     """
-    ilens(s => (key, key in s), (s, there) => _set_at(key, s, Just(()) if there else nothing))
+    ilens(
+        s => (key, key in s),
+        (s, there) => _set_at(key, s, Just(()) if there else nothing),
+    )
 
 
 @instance(Array)
@@ -140,7 +153,9 @@ class _NonEmptyIxed:
 class _TreeIxed:
     case def __ix__:
         type(self: T.Any, key: T.Any, k: T.Any -> T.Any) -> T.Any
-        case(self, key, k if not key) = k(self.rootLabel) |> fmap$(x => Node(x, self.subForest))
+        case(self, key, k if not key) = k(self.rootLabel) |> fmap$(
+            x => Node(x, self.subForest)
+        )
         case(self, key, k) = _ix_at(key[0], st => _ix_at(key[1:], k, st), self.subForest) |> fmap$(
             ts => Node(self.rootLabel, ts)
         )

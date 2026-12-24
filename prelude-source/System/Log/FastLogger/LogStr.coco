@@ -49,7 +49,9 @@ case def toLogStr:
     case(msg if msg `isinstance` (bytes, bytearray)) = LogStr(bytes(msg))
     case(msg if msg `isinstance` Builder) = LogStr(msg.build())
     case(msg if msg `defines` "__toLogStr__") = toLogStr(method(msg, "__toLogStr__")())
-    case(msg if msg `isinstance` (int, float) and not msg `isinstance` bool) = toLogStr(show(msg))
+    case(
+        msg if msg `isinstance` (int, float) and not msg `isinstance` bool
+    ) = toLogStr(show(msg))
     case(msg) = noInstance("ToLogStr", msg)
 
 

@@ -129,7 +129,12 @@ Process: CmdResult[ProcessHandle] = CmdResult("Process", x => ProcessHandle(x.po
 # The arguments:
 
 
-data _Params(name: str, results: T.Tuple[CmdResult[T.Any], ...], opts: T.Tuple[CmdOption, ...], command: T.List[str]):
+data _Params(
+    name: str,
+    results: T.Tuple[CmdResult[T.Any], ...],
+    opts: T.Tuple[CmdOption, ...],
+    command: T.List[str],
+):
     """What to run, and what for."""
 
 
@@ -139,7 +144,9 @@ case def _argument:
     case(Nothing()) = []
     case(Just(arg)) = _argument(arg)
     case(arg `isinstance` CmdOption) = [Left(arg)]
-    case(args) = [Left(arg) if arg `isinstance` CmdOption else Right(arg) for arg in args]
+    case(args) = [
+        Left(arg) if arg `isinstance` CmdOption else Right(arg) for arg in args
+    ]
 
 
 def _params(name: str, results: T.Any, args: T.Tuple[T.Any, ...]) -> _Params:
@@ -154,12 +161,17 @@ def _as_results(results: T.Any) -> T.Tuple[CmdResult[T.Any], ...] =
 
 
 def _results_of(results: T.Any, finished: _Finished) -> T.Any =
-    results.get(finished) if results `isinstance` CmdResult else tuple(result.get(finished) for result in results)
+    (
+        results.get(finished)
+        if results `isinstance` CmdResult
+        else tuple(result.get(finished) for result in results)
+    )
 
 
 def _shown_command(args: T.List[str]) -> str =
     " ".join(
-        arg if arg and not _re.search(r"[\s\"']" if _os.name == "nt" else r"[\s\"'\\]", arg)
+        arg
+        if arg and not _re.search(r"[\s\"']" if _os.name == "nt" else r"[\s\"'\\]", arg)
         else showCommandForUser(arg, [])
         for arg in args
     )
@@ -167,7 +179,10 @@ def _shown_command(args: T.List[str]) -> str =
 
 def _last(tp: type, opts: CmdOption$[], default: T.Any) -> T.Any =
     """What's in the last option of a type."""
-    [T.cast(T.Any, opt)[0] for opt in opts if opt `isinstance` tp] |> found => found[-1] if found else default
+    (
+        [T.cast(T.Any, opt)[0] for opt in opts if opt `isinstance` tp]
+        |> found => found[-1] if found else default
+    )
 
 
 # In an action:
@@ -181,7 +196,11 @@ def _run_action(params: _Params) -> Action[_Finished?] =
 
 case def _run_with:
     type(opts: ShakeOptions, params: _Params, verbosity: Verbosity) -> Action[_Finished?]
-    case(opts, params, _ if not params.results and not opts.shakeRunCommands) = \pure(None)
+    case(
+        opts,
+        params,
+        _ if not params.results and not opts.shakeRunCommands
+    ) = \pure(None)
     case(_, params, verbosity) = putVerbose(directory + _last(UserCommand, params.opts, _shown_command(params.command))) `seqM` (
         quietly(act) if verbosity >= Verbose() else act
     ) where:
@@ -190,7 +209,11 @@ case def _run_with:
         name = _last(Traced, params.opts, takeBaseName(
             params.command[0].split()[0] if Shell() in params.opts else params.command[0]
         ))
-        act = traced(name, _run_command(params)) if name else liftAction(_run_command(params))
+        act = (
+            traced(name, _run_command(params))
+            if name
+            else liftAction(_run_command(params))
+        )
 
 
 # Running a command:
@@ -199,12 +222,28 @@ case def _run_with:
 def _environment(opts: T.Tuple[CmdOption, ...]) -> T.Dict[str, str]?:
     if not any(opt `isinstance` (Env, AddEnv, RemEnv, AddPath) for opt in opts):
         return None
-    given = [variable for opt in opts if opt `isinstance` Env for variable in opt.variables]
+    given = [
+        variable for opt in opts if opt `isinstance` Env for variable in opt.variables
+    ]
     removed = {opt.name for opt in opts if opt `isinstance` RemEnv}
     added = {opt.name: opt.value for opt in opts if opt `isinstance` AddEnv}
-    kept = {name: value for name, value in (given or _os.environ.items()) if name not in removed} | added
+    kept = (
+        {
+            name: value
+            for name, value in (given or _os.environ.items())
+            if name not in removed
+        }
+        | added
+    )
     paths = [opt for opt in opts if opt `isinstance` AddPath]
-    name = next((name for name in kept if (name.upper() if _os.name == "nt" else name) == "PATH"), "PATH")
+    name = next(
+        (
+            name
+            for name in kept
+            if (name.upper() if _os.name == "nt" else name) == "PATH"
+        ),
+        "PATH",
+    )
     return kept if not paths else kept | {name: _os.pathsep.join([
         *(directory for path in reversed(paths) for directory in path.before),
         *filter(None, [kept.get(name)]),
@@ -224,10 +263,16 @@ def _echo(stream: T.TextIO, what: bytes) -> None:
     stream.flush()
 
 
-data _Output(echo: T.TextIO?, files: T.Tuple[T.BinaryIO, ...], buffers: T.Tuple[T.List[bytes], ...]):
+data _Output(
+    echo: T.TextIO?,
+    files: T.Tuple[T.BinaryIO, ...],
+    buffers: T.Tuple[T.List[bytes], ...],
+):
     """Where something that a command prints goes."""
     def sinks(self) -> T.List[_Sink] = [
-        *([_echo$(self.echo)] if self.echo is not None else []), *map(.write, self.files), *map(.append, self.buffers)
+        *([_echo$(self.echo)] if self.echo is not None else []),
+        *map(.write, self.files),
+        *map(.append, self.buffers),
     ]
 
 
@@ -276,7 +321,11 @@ data _Running(
 
 def _pump(pipe: T.IO[bytes], sinks: T.List[_Sink]) -> None:
     with pipe:
-        consume(sink(chunk) for chunk in iter((() => pipe.read(1 << 16)), b"") for sink in sinks)
+        consume(
+            sink(chunk)
+            for chunk in iter((() => pipe.read(1 << 16)), b"")
+            for sink in sinks
+        )
 
 
 def _feed(pipe: T.IO[bytes], opts: CmdOption[]) -> None:
@@ -303,26 +352,47 @@ def _start(params: _Params) -> _Running:
     opts = params.opts
     wanted = {result.name for result in params.results}
     in_background = "Process" in wanted
-    inputs = [opt for opt in opts if opt `isinstance` (Stdin, StdinBS, FileStdin, InheritStdin)]
+    inputs = [
+        opt for opt in opts if opt `isinstance` (Stdin, StdinBS, FileStdin, InheritStdin)
+    ]
     out_paths = [opt.path for opt in opts if opt `isinstance` FileStdout]
     err_paths = [opt.path for opt in opts if opt `isinstance` FileStderr]
-    files = {path: open(path, "wb", buffering=0) for path in dict.fromkeys(out_paths + err_paths)}
+    files = {
+        path: open(path, "wb", buffering=0)
+        for path in dict.fromkeys(out_paths + err_paths)
+    }
     out: T.List[bytes] = []
     err: T.List[bytes] = []
     both: T.List[bytes] = []
     kept: T.List[bytes] = []
 
     def output(own: T.Set[str], stream: T.TextIO, paths: T.List[str], echo: type, keep: bool, buffer: T.List[bytes]) = _Output(
-        stream if _last(echo, opts, not (own | _both_results) & wanted and not paths) else None,
+        stream if _last(
+            echo, opts, not (own | _both_results) & wanted and not paths
+        ) else None,
         tuple(files[path] for path in dict.fromkeys(paths)),
-        (*([buffer] if own & wanted else []), *([both] if _both_results & wanted else []), *([kept] if keep else [])),
+        (
+            *([buffer] if own & wanted else []),
+            *([both] if _both_results & wanted else []),
+            *([kept] if keep else []),
+        ),
     )
 
     out_to = output(
-        _output_results, _sys.stdout, out_paths, EchoStdout, _last(WithStdout, opts, False) and not in_background, out
+        _output_results,
+        _sys.stdout,
+        out_paths,
+        EchoStdout,
+        _last(WithStdout, opts, False) and not in_background,
+        out,
     )
     err_to = output(
-        _error_results, _sys.stderr, err_paths, EchoStderr, _last(WithStderr, opts, True) and not in_background, err
+        _error_results,
+        _sys.stderr,
+        err_paths,
+        EchoStderr,
+        _last(WithStderr, opts, True) and not in_background,
+        err,
     )
     directories = [opt.directory for opt in opts if opt `isinstance` Cwd]
     popen: _subprocess.Popen[bytes] = T.cast(T.Any, _subprocess.Popen)(
@@ -339,9 +409,21 @@ def _start(params: _Params) -> _Running:
     return _Running(
         popen,
         [
-            *([() => _feed(T.cast(T.Any, popen.stdin), inputs)] if popen.stdin is not None else []),
-            *([() => _pump(T.cast(T.Any, popen.stdout), out_to.sinks())] if popen.stdout is not None else []),
-            *([() => _pump(T.cast(T.Any, popen.stderr), err_to.sinks())] if popen.stderr is not None else []),
+            *(
+                [() => _feed(T.cast(T.Any, popen.stdin), inputs)]
+                if popen.stdin is not None
+                else []
+            ),
+            *(
+                [() => _pump(T.cast(T.Any, popen.stdout), out_to.sinks())]
+                if popen.stdout is not None
+                else []
+            ),
+            *(
+                [() => _pump(T.cast(T.Any, popen.stderr), err_to.sinks())]
+                if popen.stderr is not None
+                else []
+            ),
         ],
         list(files.values()),
         _time.monotonic(),
@@ -387,7 +469,9 @@ def _close_all(files: T.List[T.BinaryIO]) -> (;) = consume(map(.close(), files))
 
 def _run_command(params: _Params) -> IO[_Finished] =
     mask(restore => IO(() => _start(params)).__bind__(
-        running => restore(_go_on(params, running)) `onException` IO(() => _abort(params, running.popen))
+        running => restore(_go_on(params, running)) `onException` IO(
+            () => _abort(params, running.popen)
+        )
     )).__bind__(finished => _check(params, finished[0], finished[1]))
 
 
@@ -401,9 +485,18 @@ async def _go_on(params: _Params, running: _Running) -> IO[(_Finished; T.List[by
     # (a thread that waits for a process can't be interrupted, but this one can)
     process = await async_(IO(running.popen.wait))
     seconds = _last(Timeout, params.opts, None)
-    stop = \pure(()) if seconds is None else sleep(seconds) `seqM` IO(() => _abort(params, running.popen))
+    stop = (
+        \pure(())
+        if seconds is None
+        else sleep(seconds) `seqM` IO(() => _abort(params, running.popen))
+    )
     code = await withAsync(stop, _ => done `seqM` wait(process))
-    return \pure((_finished(params, running, ExitFailure(code) if code else ExitSuccess()), running.kept))
+    return \pure(
+        (
+            _finished(params, running, ExitFailure(code) if code else ExitSuccess()),
+            running.kept,
+        )
+    )
 
 
 def _finished(params: _Params, running: _Running, code: ExitCode) -> _Finished = _Finished(
@@ -436,8 +529,16 @@ def _failure(params: _Params, finished: _Finished, kept: T.List[bytes]) -> str:
     return "\n".join([
         f"Development.Shake.{params.name}, system command failed",
         f"Command line: {actual}",
-        *([f"Original command line: {finished.line}"] if finished.line != actual else []),
-        *([f"Current directory: {_os.path.realpath(_os.path.join(*directories))}"] if directories else []),
+        *(
+            [f"Original command line: {finished.line}"]
+            if finished.line != actual
+            else []
+        ),
+        *(
+            [f"Current directory: {_os.path.realpath(_os.path.join(*directories))}"]
+            if directories
+            else []
+        ),
         f"Exit code: {T.cast(T.Any, finished.code).code}",
         "Stderr not captured because WithStderr False was used" if not captured
         else f"{' and '.join(captured)} {'was' if len(captured) == 1 else 'were'} empty" if not text
@@ -462,7 +563,9 @@ case def cmd[A, B, C, D]:
     type(
         results: (CmdResult[A]; CmdResult[B]; CmdResult[C]; CmdResult[D]), *args: T.Any
     ) -> Action[(A; B; C; D)]
-    case(results, *args) = _run_action(_params("cmd", results, args)) |> fmap$(_results_of$(results))
+    case(results, *args) = _run_action(_params("cmd", results, args)) |> fmap$(
+        _results_of$(results)
+    )
 
 
 def cmd_(*args: T.Any) -> Action[Unit] =
@@ -484,7 +587,9 @@ case def cmdIO[A, B, C, D]:
     type(
         results: (CmdResult[A]; CmdResult[B]; CmdResult[C]; CmdResult[D]), *args: T.Any
     ) -> IO[(A; B; C; D)]
-    case(results, *args) = _run_command(_params("cmd", results, args)) |> fmap$(_results_of$(results))
+    case(results, *args) = _run_command(_params("cmd", results, args)) |> fmap$(
+        _results_of$(results)
+    )
 
 
 def cmdIO_(*args: T.Any) -> IO[Unit] =
@@ -494,7 +599,12 @@ def cmdIO_(*args: T.Any) -> IO[Unit] =
     _run_command(_params("cmd_", (), args)) |> fmap$(_ => ())
 
 
-def command(results: T.Any, opts: CmdOption[], program: str, args: str[]) -> Action[T.Any] =
+def command(
+    results: T.Any,
+    opts: CmdOption[],
+    program: str,
+    args: str[],
+) -> Action[T.Any] =
     """
     command :: CmdResult r => [CmdOption] -> String -> [String] -> Action r
     -- cmd, with a program and its arguments, which aren't split
@@ -516,7 +626,13 @@ def addPath(before: str[], after: str[]) -> IO[CmdOption] =
     addPath :: MonadIO m => [String] -> [String] -> m CmdOption
     -- the environment as it is now, with more directories in PATH
     """
-    IO(() => Env(list(T.cast(T.Dict[str, str], _environment((AddPath(before, after),))).items())))
+    IO(
+        () => Env(
+            list(
+                T.cast(T.Dict[str, str], _environment((AddPath(before, after),))).items()
+            )
+        )
+    )
 
 
 def addEnv(variables: (str; str)[]) -> IO[CmdOption] =

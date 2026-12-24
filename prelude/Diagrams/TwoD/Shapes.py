@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe3c289cc
+# __coconut_hash__ = 0x129f5ceb
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Shapes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -98,316 +98,331 @@ from prelude.Diagrams.Trail import closeTrail  #14 (line in Coconut source)
 from prelude.Diagrams.Trail import emptyTrail  #14 (line in Coconut source)
 from prelude.Diagrams.Trail import glueTrail  #14 (line in Coconut source)
 from prelude.Diagrams.Trail import trailFromOffsets  #14 (line in Coconut source)
-from prelude.Diagrams.TrailLike import fromVertices  #15 (line in Coconut source)
-from prelude.Diagrams.TrailLike import trailLike  #15 (line in Coconut source)
-from prelude.Diagrams.TwoD.Arc import arcT  #16 (line in Coconut source)
-from prelude.Diagrams.TwoD.Polygons import PolygonOpts  #17 (line in Coconut source)
-from prelude.Diagrams.TwoD.Polygons import PolyRegular  #17 (line in Coconut source)
-from prelude.Diagrams.TwoD.Polygons import polygon  #17 (line in Coconut source)
-from prelude.Diagrams.TwoD.Types import p2  #18 (line in Coconut source)
-from prelude.Linear.V2 import V2  #19 (line in Coconut source)
+from prelude.Diagrams.TrailLike import fromVertices  #21 (line in Coconut source)
+from prelude.Diagrams.TrailLike import trailLike  #21 (line in Coconut source)
+from prelude.Diagrams.TwoD.Arc import arcT  #22 (line in Coconut source)
+from prelude.Diagrams.TwoD.Polygons import PolygonOpts  #23 (line in Coconut source)
+from prelude.Diagrams.TwoD.Polygons import PolyRegular  #23 (line in Coconut source)
+from prelude.Diagrams.TwoD.Polygons import polygon  #23 (line in Coconut source)
+from prelude.Diagrams.TwoD.Types import p2  #24 (line in Coconut source)
+from prelude.Linear.V2 import V2  #25 (line in Coconut source)
 
 
-@_coconut_tco  #22 (line in Coconut source)
-def hrule(d: float) -> QDiagram:  #22 (line in Coconut source)
+@_coconut_tco  #28 (line in Coconut source)
+def hrule(d: float) -> QDiagram:  #28 (line in Coconut source)
     """
     hrule :: TrailLike t => n -> t
     -- a horizontal line, around the origin
-    """  #26 (line in Coconut source)
-    return _coconut_tail_call_of(fromVertices)([p2(-d / 2, 0), p2(d / 2, 0)])  #27 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    return _coconut_tail_call_of(fromVertices)([p2(-d / 2, 0), p2(d / 2, 0)])  #33 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hrule)  #22 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hrule)  #28 (line in Coconut source)
 
 
-@_coconut_tco  #30 (line in Coconut source)
-def vrule(d: float) -> QDiagram:  #30 (line in Coconut source)
+@_coconut_tco  #36 (line in Coconut source)
+def vrule(d: float) -> QDiagram:  #36 (line in Coconut source)
     """
     vrule :: TrailLike t => n -> t
     -- a vertical line, around the origin, that goes down
-    """  #34 (line in Coconut source)
-    return _coconut_tail_call_of(fromVertices)([p2(0, d / 2), p2(0, -d / 2)])  #35 (line in Coconut source)
+    """  #40 (line in Coconut source)
+    return _coconut_tail_call_of(fromVertices)([p2(0, d / 2), p2(0, -d / 2)])  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(vrule)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(vrule)  #36 (line in Coconut source)
 
 
-@_coconut_tco  #38 (line in Coconut source)
-def rect(w: float, h: float) -> QDiagram:  #38 (line in Coconut source)
+@_coconut_tco  #44 (line in Coconut source)
+def rect(w: float, h: float) -> QDiagram:  #44 (line in Coconut source)
     """
     rect :: TrailLike t => n -> n -> t
     -- a rectangle around the origin, from its width and height
-    """  #42 (line in Coconut source)
-    return _coconut_tail_call_of(trailLike)((at)(closeTrail(trailFromOffsets([V2(0, h), V2(-w, 0), V2(0, -h)])), p2(w / 2, -h / 2)))  #43 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return _coconut_tail_call_of(trailLike)(  #49 (line in Coconut source)
+        (at)  #51 (line in Coconut source)
+        (  #49 (line in Coconut source)
+        closeTrail(trailFromOffsets([V2(0, h), V2(-w, 0), V2(0, -h)])),  #50 (line in Coconut source)
+        p2(w / 2, -h / 2)))  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rect)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rect)  #44 (line in Coconut source)
 
 
-@_coconut_tco  #46 (line in Coconut source)
-def square(d: float) -> QDiagram:  #46 (line in Coconut source)
+@_coconut_tco  #55 (line in Coconut source)
+def square(d: float) -> QDiagram:  #55 (line in Coconut source)
     """
     square :: TrailLike t => n -> t
-    """  #49 (line in Coconut source)
-    return _coconut_tail_call_of(rect)(d, d)  #50 (line in Coconut source)
+    """  #58 (line in Coconut source)
+    return _coconut_tail_call_of(rect)(d, d)  #59 (line in Coconut source)
 
 
 #: unitSquare :: TrailLike t => t
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(square)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(square)  #55 (line in Coconut source)
 
 
-unitSquare = square(1)  #54 (line in Coconut source)
+unitSquare = square(1)  #63 (line in Coconut source)
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def regPoly(n: int, side: float) -> QDiagram:  #57 (line in Coconut source)
+@_coconut_tco  #66 (line in Coconut source)
+def regPoly(n: int, side: float) -> QDiagram:  #66 (line in Coconut source)
     """
     regPoly :: TrailLike t => Int -> n -> t
     -- a regular polygon with n sides, from how long they are
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(polygon)(PolygonOpts(PolyRegular(n, side / (2 * _math.sin(_math.pi / n)))))  #62 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return _coconut_tail_call_of(polygon)(PolygonOpts(PolyRegular(n, side / (2 * _math.sin(_math.pi / n)))))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(regPoly)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(regPoly)  #66 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def triangle(side: float) -> QDiagram:  #65 (line in Coconut source)
+@_coconut_tco  #74 (line in Coconut source)
+def triangle(side: float) -> QDiagram:  #74 (line in Coconut source)
     """
     triangle :: TrailLike t => n -> t
-    """  #68 (line in Coconut source)
-    return _coconut_tail_call_of(regPoly)(3, side)  #69 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return _coconut_tail_call_of(regPoly)(3, side)  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(triangle)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(triangle)  #74 (line in Coconut source)
 
 
-eqTriangle = triangle  #72 (line in Coconut source)
+eqTriangle = triangle  #81 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def pentagon(side: float) -> QDiagram:  #75 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def pentagon(side: float) -> QDiagram:  #84 (line in Coconut source)
     """
     pentagon :: TrailLike t => n -> t
-    """  #78 (line in Coconut source)
-    return _coconut_tail_call_of(regPoly)(5, side)  #79 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return _coconut_tail_call_of(regPoly)(5, side)  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pentagon)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pentagon)  #84 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def hexagon(side: float) -> QDiagram:  #82 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def hexagon(side: float) -> QDiagram:  #91 (line in Coconut source)
     """
     hexagon :: TrailLike t => n -> t
-    """  #85 (line in Coconut source)
-    return _coconut_tail_call_of(regPoly)(6, side)  #86 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return _coconut_tail_call_of(regPoly)(6, side)  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hexagon)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hexagon)  #91 (line in Coconut source)
 
 
-@_coconut_tco  #89 (line in Coconut source)
-def heptagon(side: float) -> QDiagram:  #89 (line in Coconut source)
+@_coconut_tco  #98 (line in Coconut source)
+def heptagon(side: float) -> QDiagram:  #98 (line in Coconut source)
     """
     heptagon :: TrailLike t => n -> t
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(regPoly)(7, side)  #93 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    return _coconut_tail_call_of(regPoly)(7, side)  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(heptagon)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(heptagon)  #98 (line in Coconut source)
 
 
-septagon = heptagon  #96 (line in Coconut source)
+septagon = heptagon  #105 (line in Coconut source)
 
 
-@_coconut_tco  #99 (line in Coconut source)
-def octagon(side: float) -> QDiagram:  #99 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def octagon(side: float) -> QDiagram:  #108 (line in Coconut source)
     """
     octagon :: TrailLike t => n -> t
-    """  #102 (line in Coconut source)
-    return _coconut_tail_call_of(regPoly)(8, side)  #103 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return _coconut_tail_call_of(regPoly)(8, side)  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(octagon)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(octagon)  #108 (line in Coconut source)
 
 
-@_coconut_tco  #106 (line in Coconut source)
-def nonagon(side: float) -> QDiagram:  #106 (line in Coconut source)
+@_coconut_tco  #115 (line in Coconut source)
+def nonagon(side: float) -> QDiagram:  #115 (line in Coconut source)
     """
     nonagon :: TrailLike t => n -> t
-    """  #109 (line in Coconut source)
-    return _coconut_tail_call_of(regPoly)(9, side)  #110 (line in Coconut source)
+    """  #118 (line in Coconut source)
+    return _coconut_tail_call_of(regPoly)(9, side)  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonagon)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonagon)  #115 (line in Coconut source)
 
 
-@_coconut_tco  #113 (line in Coconut source)
-def decagon(side: float) -> QDiagram:  #113 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
+def decagon(side: float) -> QDiagram:  #122 (line in Coconut source)
     """
     decagon :: TrailLike t => n -> t
-    """  #116 (line in Coconut source)
-    return _coconut_tail_call_of(regPoly)(10, side)  #117 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return _coconut_tail_call_of(regPoly)(10, side)  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decagon)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decagon)  #122 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
-def hendecagon(side: float) -> QDiagram:  #120 (line in Coconut source)
+@_coconut_tco  #129 (line in Coconut source)
+def hendecagon(side: float) -> QDiagram:  #129 (line in Coconut source)
     """
     hendecagon :: TrailLike t => n -> t
-    """  #123 (line in Coconut source)
-    return _coconut_tail_call_of(regPoly)(11, side)  #124 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return _coconut_tail_call_of(regPoly)(11, side)  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hendecagon)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hendecagon)  #129 (line in Coconut source)
 
 
-@_coconut_tco  #127 (line in Coconut source)
-def dodecagon(side: float) -> QDiagram:  #127 (line in Coconut source)
+@_coconut_tco  #136 (line in Coconut source)
+def dodecagon(side: float) -> QDiagram:  #136 (line in Coconut source)
     """
     dodecagon :: TrailLike t => n -> t
-    """  #130 (line in Coconut source)
-    return _coconut_tail_call_of(regPoly)(12, side)  #131 (line in Coconut source)
+    """  #139 (line in Coconut source)
+    return _coconut_tail_call_of(regPoly)(12, side)  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dodecagon)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dodecagon)  #136 (line in Coconut source)
 
 
-class RoundedRectOpts(_coconut.typing.NamedTuple("RoundedRectOpts", [("radiusTL", 'float'), ("radiusTR", 'float'), ("radiusBL", 'float'), ("radiusBR", 'float')])):  #134 (line in Coconut source)
+class RoundedRectOpts(_coconut.typing.NamedTuple("RoundedRectOpts", [("radiusTL", 'float'), ("radiusTR", 'float'), ("radiusBL", 'float'), ("radiusBR", 'float')])):  #143 (line in Coconut source)
     """
     data RoundedRectOpts d = RoundedRectOpts {_radiusTL, _radiusTR, _radiusBL, _radiusBR :: d}
-    """  #137 (line in Coconut source)
+    """  #151 (line in Coconut source)
 
 
-    __slots__ = ()  #134 (line in Coconut source)
-    _coconut_is_data = True  #134 (line in Coconut source)
-    __match_args__ = ('radiusTL', 'radiusTR', 'radiusBL', 'radiusBR')  #134 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #134 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #134 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #134 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #134 (line in Coconut source)
-    def __eq__(self, other):  #134 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #134 (line in Coconut source)
-    def __hash__(self):  #134 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #134 (line in Coconut source)
-    if not TYPE_CHECKING:  #134 (line in Coconut source)
-        radiusTL: float  #134 (line in Coconut source)
-        radiusTR: float  #134 (line in Coconut source)
-        radiusBL: float  #134 (line in Coconut source)
-        radiusBR: float  #134 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #134 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #134 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #134 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #134 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #134 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (radiusTL, radiusTR, radiusBL, radiusBR,) = _coconut.data_field_getters(4)  #134 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #134 (line in Coconut source)
-    def __new__(cls, radiusTL: float=0, radiusTR: float=0, radiusBL: float=0, radiusBR: float=0):  #134 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (radiusTL, radiusTR, radiusBL, radiusBR))  #134 (line in Coconut source)
-    if not TYPE_CHECKING:  #134 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3]}  #134 (line in Coconut source)
-        _field_defaults = {"radiusTL": __new__.__defaults__[0], "radiusTR": __new__.__defaults__[1], "radiusBL": __new__.__defaults__[2], "radiusBR": __new__.__defaults__[3]}  #134 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('radiusTL', 'radiusTR', 'radiusBL', 'radiusBR'))  #134 (line in Coconut source)
+    __slots__ = ()  #143 (line in Coconut source)
+    _coconut_is_data = True  #143 (line in Coconut source)
+    __match_args__ = ('radiusTL', 'radiusTR', 'radiusBL', 'radiusBR')  #143 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #143 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #143 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #143 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #143 (line in Coconut source)
+    def __eq__(self, other):  #143 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #143 (line in Coconut source)
+    def __hash__(self):  #143 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #143 (line in Coconut source)
+    if not TYPE_CHECKING:  #143 (line in Coconut source)
+        radiusTL: float  #143 (line in Coconut source)
+        radiusTR: float  #143 (line in Coconut source)
+        radiusBL: float  #143 (line in Coconut source)
+        radiusBR: float  #143 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #143 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #143 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #143 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #143 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #143 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (radiusTL, radiusTR, radiusBL, radiusBR,) = _coconut.data_field_getters(4)  #143 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #143 (line in Coconut source)
+    def __new__(cls,  #143 (line in Coconut source)
+        radiusTL: float=0,  #144 (line in Coconut source)
+        radiusTR: float=0,  #145 (line in Coconut source)
+        radiusBL: float=0,  #146 (line in Coconut source)
+        radiusBR: float=0):  #147 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (radiusTL, radiusTR, radiusBL, radiusBR))  #143 (line in Coconut source)
+    if not TYPE_CHECKING:  #143 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3]}  #143 (line in Coconut source)
+        _field_defaults = {"radiusTL": __new__.__defaults__[0], "radiusTR": __new__.__defaults__[1], "radiusBL": __new__.__defaults__[2], "radiusBR": __new__.__defaults__[3]}  #143 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('radiusTL', 'radiusTR', 'radiusBL', 'radiusBR'))  #143 (line in Coconut source)
 
-@_coconut_tco  #140 (line in Coconut source)
-def roundedRect(w: float, h: float, r: float) -> QDiagram:  #140 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def roundedRect(w: float, h: float, r: float) -> QDiagram:  #154 (line in Coconut source)
     """
     roundedRect :: TrailLike t => n -> n -> n -> t
     -- a rectangle with round corners, which go inwards if the radius is
     --  negative
-    """  #145 (line in Coconut source)
-    return _coconut_tail_call_of(roundedRect_)(w, h, RoundedRectOpts(r, r, r, r))  #146 (line in Coconut source)
+    """  #159 (line in Coconut source)
+    return _coconut_tail_call_of(roundedRect_)(w, h, RoundedRectOpts(r, r, r, r))  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(roundedRect)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(roundedRect)  #154 (line in Coconut source)
 
 
-def _sign(x: float) -> int:  #149 (line in Coconut source)
-    return -1 if x < 0 else 1  #149 (line in Coconut source)
+def _sign(x: float) -> int:  #163 (line in Coconut source)
+    return -1 if x < 0 else 1  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sign)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sign)  #163 (line in Coconut source)
 
 
-@_coconut_tco  #152 (line in Coconut source)
-def roundedRect_(w: float, h: float, opts: RoundedRectOpts) -> QDiagram:  #152 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
+def roundedRect_(w: float, h: float, opts: RoundedRectOpts) -> QDiagram:  #166 (line in Coconut source)
     """
     roundedRect' :: TrailLike t => n -> n -> RoundedRectOpts n -> t
     -- with a radius for each corner, which can't be larger than there's room for
-    """  #156 (line in Coconut source)
-    diagonal = _math.hypot(w, h)  #157 (line in Coconut source)
-    top_left, top_right, bottom_left, bottom_right = opts  #158 (line in Coconut source)
+    """  #170 (line in Coconut source)
+    diagonal = _math.hypot(w, h)  #171 (line in Coconut source)
+    top_left, top_right, bottom_left, bottom_right = opts  #172 (line in Coconut source)
 
-    def beside(length: float, other: float, r: float) -> float:  #160 (line in Coconut source)
-        return _sign(r) * max(length / 2, min(length - abs(other), abs(r))) if abs(r) > length / 2 else r  #161 (line in Coconut source)
+    def beside(length: float, other: float, r: float) -> float:  #174 (line in Coconut source)
+        return (  #175 (line in Coconut source)
+            _sign(r) * max(length / 2, min(length - abs(other), abs(r)))  #176 (line in Coconut source)
+            if abs(r) > length / 2  #177 (line in Coconut source)
+            else r)  #178 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(beside, None, lambda: {"float": lambda: float})  #160 (line in Coconut source)
-
-
-    def opposite(other: float, r: float) -> float:  #163 (line in Coconut source)
-        return _sign(r) * max(diagonal / 2, min(abs(r), diagonal + other)) if r < 0 > other and abs(r) > diagonal / 2 else r  #164 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(opposite, None, lambda: {"float": lambda: float})  #163 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(beside, None, lambda: {"float": lambda: float})  #174 (line in Coconut source)
 
 
-    @_coconut_tco  #166 (line in Coconut source)
-    def clamped(horizontal: float, vertical: float, across: float, r: float) -> float:  #166 (line in Coconut source)
-        return _coconut_tail_call_of(opposite)(across, beside(h, vertical, beside(w, horizontal, r)))  #167 (line in Coconut source)
+    def opposite(other: float, r: float) -> float:  #181 (line in Coconut source)
+        return (  #182 (line in Coconut source)
+            _sign(r) * max(diagonal / 2, min(abs(r), diagonal + other))  #183 (line in Coconut source)
+            if r < 0 > other and abs(r) > diagonal / 2  #184 (line in Coconut source)
+            else r)  #185 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamped, None, lambda: {"float": lambda: float})  #166 (line in Coconut source)
-
-
-    tl = clamped(top_right, bottom_left, bottom_right, top_left)  #169 (line in Coconut source)
-    bl = clamped(bottom_right, top_left, top_right, bottom_left)  #170 (line in Coconut source)
-    tr = clamped(top_left, bottom_right, bottom_left, top_right)  #171 (line in Coconut source)
-    br = clamped(bottom_left, top_right, top_left, bottom_right)  #172 (line in Coconut source)
-
-    @_coconut_tco  #174 (line in Coconut source)
-    def corner(k: int, r: float) -> Trail:  #174 (line in Coconut source)
-        if r == 0:  #175 (line in Coconut source)
-            return emptyTrail  #176 (line in Coconut source)
-        start = (k + (3 if r < 0 else 0)) * _math.pi / 2  #177 (line in Coconut source)
-        sweep = Angle(_sign(r) * _math.pi / 2)  #178 (line in Coconut source)
-        return _coconut_tail_call_of(scale)(abs(r), arcT(Direction(V2(_math.cos(start), _math.sin(start))), sweep))  #179 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(corner, None, lambda: {"int": lambda: int, "float": lambda: float, "Trail": lambda: Trail})  #174 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(opposite, None, lambda: {"float": lambda: float})  #181 (line in Coconut source)
 
 
-    side = lambda x, y: trailFromOffsets([V2(x, y),])  #181 (line in Coconut source)
-    return _coconut_tail_call_of(trailLike)(  #182 (line in Coconut source)
-        (at)  #187 (line in Coconut source)
-        (glueTrail((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #182 (line in Coconut source)
-        side(0, h - abs(tr) - abs(br)), corner(0, tr)),  #183 (line in Coconut source)
-        side(abs(tr) + abs(tl) - w, 0)), corner(1, tl)),  #184 (line in Coconut source)
-        side(0, abs(tl) + abs(bl) - h)), corner(2, bl)),  #185 (line in Coconut source)
-        side(w - abs(bl) - abs(br), 0)), corner(3, br))),  #186 (line in Coconut source)
-        p2(w / 2, abs(br) - h / 2)))  #187 (line in Coconut source)
+    @_coconut_tco  #188 (line in Coconut source)
+    def clamped(horizontal: float, vertical: float, across: float, r: float) -> float:  #188 (line in Coconut source)
+        return _coconut_tail_call_of(opposite)(across, beside(h, vertical, beside(w, horizontal, r)))  #189 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamped, None, lambda: {"float": lambda: float})  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(roundedRect_)  #152 (line in Coconut source)
+    tl = clamped(top_right, bottom_left, bottom_right, top_left)  #191 (line in Coconut source)
+    bl = clamped(bottom_right, top_left, top_right, bottom_left)  #192 (line in Coconut source)
+    tr = clamped(top_left, bottom_right, bottom_left, top_right)  #193 (line in Coconut source)
+    br = clamped(bottom_left, top_right, top_left, bottom_right)  #194 (line in Coconut source)
+
+    @_coconut_tco  #196 (line in Coconut source)
+    def corner(k: int, r: float) -> Trail:  #196 (line in Coconut source)
+        if r == 0:  #197 (line in Coconut source)
+            return emptyTrail  #198 (line in Coconut source)
+        start = (k + (3 if r < 0 else 0)) * _math.pi / 2  #199 (line in Coconut source)
+        sweep = Angle(_sign(r) * _math.pi / 2)  #200 (line in Coconut source)
+        return _coconut_tail_call_of(scale)(  #201 (line in Coconut source)
+            abs(r), arcT(Direction(V2(_math.cos(start), _math.sin(start))), sweep))  #202 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(corner, None, lambda: {"int": lambda: int, "float": lambda: float, "Trail": lambda: Trail})  #196 (line in Coconut source)
 
 
-__all__ = [  #190 (line in Coconut source)
-    "hrule",  #191 (line in Coconut source)
-    "vrule",  #192 (line in Coconut source)
-    "rect",  #193 (line in Coconut source)
-    "square",  #194 (line in Coconut source)
-    "unitSquare",  #195 (line in Coconut source)
-    "regPoly",  #196 (line in Coconut source)
-    "triangle",  #197 (line in Coconut source)
-    "eqTriangle",  #198 (line in Coconut source)
-    "pentagon",  #199 (line in Coconut source)
-    "hexagon",  #200 (line in Coconut source)
-    "heptagon",  #201 (line in Coconut source)
-    "septagon",  #202 (line in Coconut source)
-    "octagon",  #203 (line in Coconut source)
-    "nonagon",  #204 (line in Coconut source)
-    "decagon",  #205 (line in Coconut source)
-    "hendecagon",  #206 (line in Coconut source)
-    "dodecagon",  #207 (line in Coconut source)
-    "RoundedRectOpts",  #208 (line in Coconut source)
-    "roundedRect",  #209 (line in Coconut source)
-    "roundedRect_"]  #210 (line in Coconut source)
+    side = lambda x, y: trailFromOffsets([V2(x, y),])  #205 (line in Coconut source)
+    return _coconut_tail_call_of(trailLike)(  #206 (line in Coconut source)
+        (at)  #211 (line in Coconut source)
+        (glueTrail((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #206 (line in Coconut source)
+        side(0, h - abs(tr) - abs(br)), corner(0, tr)),  #207 (line in Coconut source)
+        side(abs(tr) + abs(tl) - w, 0)), corner(1, tl)),  #208 (line in Coconut source)
+        side(0, abs(tl) + abs(bl) - h)), corner(2, bl)),  #209 (line in Coconut source)
+        side(w - abs(bl) - abs(br), 0)), corner(3, br))),  #210 (line in Coconut source)
+        p2(w / 2, abs(br) - h / 2)))  #211 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(roundedRect_)  #166 (line in Coconut source)
+
+
+__all__ = [  #214 (line in Coconut source)
+    "hrule",  #215 (line in Coconut source)
+    "vrule",  #216 (line in Coconut source)
+    "rect",  #217 (line in Coconut source)
+    "square",  #218 (line in Coconut source)
+    "unitSquare",  #219 (line in Coconut source)
+    "regPoly",  #220 (line in Coconut source)
+    "triangle",  #221 (line in Coconut source)
+    "eqTriangle",  #222 (line in Coconut source)
+    "pentagon",  #223 (line in Coconut source)
+    "hexagon",  #224 (line in Coconut source)
+    "heptagon",  #225 (line in Coconut source)
+    "septagon",  #226 (line in Coconut source)
+    "octagon",  #227 (line in Coconut source)
+    "nonagon",  #228 (line in Coconut source)
+    "decagon",  #229 (line in Coconut source)
+    "hendecagon",  #230 (line in Coconut source)
+    "dodecagon",  #231 (line in Coconut source)
+    "RoundedRectOpts",  #232 (line in Coconut source)
+    "roundedRect",  #233 (line in Coconut source)
+    "roundedRect_"]  #234 (line in Coconut source)

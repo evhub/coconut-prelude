@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x935b6d51
+# __coconut_hash__ = 0x412de940
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Options/Applicative/Help/Levenshtein.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -114,7 +114,9 @@ def _next_row(a: _coconut.typing.Sequence[T.Any], b: _coconut.typing.Sequence[T.
             left + 1,  #23 (line in Coconut source)
             _coconut_where_last_0[j + 1] + 1,  #24 (line in Coconut source)
             _coconut_where_last_0[j] + (a[i] != b[j]),  #25 (line in Coconut source)
-            _coconut_where_before_0[j - 1] + 1 if i and j and a[i] == b[j - 1] and a[i - 1] == b[j] else left + 1)  #26 (line in Coconut source)
+            _coconut_where_before_0[j - 1] + 1 if i and j and a[i] == b[j - 1] and a[i - 1] == b[  #26 (line in Coconut source)
+                j  #27 (line in Coconut source)
+            ] else left + 1)  #28 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_distance_0, None, lambda: {"int": lambda: int})  #22 (line in Coconut source)
@@ -125,5 +127,5 @@ def _next_row(a: _coconut.typing.Sequence[T.Any], b: _coconut.typing.Sequence[T.
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_row)  #17 (line in Coconut source)
 
 
-__all__ = [  #30 (line in Coconut source)
-    "editDistance",]  #31 (line in Coconut source)
+__all__ = [  #32 (line in Coconut source)
+    "editDistance",]  #33 (line in Coconut source)

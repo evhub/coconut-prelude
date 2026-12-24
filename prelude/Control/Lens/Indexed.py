@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf4863d78
+# __coconut_hash__ = 0x1fecbc30
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Lens/Indexed.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -155,115 +155,117 @@ def icompose(combine: _coconut.typing.Callable[[T.Any, T.Any], T.Any], l: Optic,
     icompose :: (i -> j -> p) -> IndexedTraversal i s t a b -> IndexedTraversal j a b c d -> IndexedTraversal p s t c d
     -- l .. r with the indices of both, combined
     """  #57 (line in Coconut source)
-    return lambda k: l(Indexed(lambda i, s: run_at(r(Indexed(lambda j, x: run_at(k, combine(i, j), x))), i, s)))  #58 (line in Coconut source)
+    return lambda k: l(  #58 (line in Coconut source)
+        Indexed(  #59 (line in Coconut source)
+            lambda i, s: run_at(r(Indexed(lambda j, x: run_at(k, combine(i, j), x))), i, s)))  #60 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(icompose)  #53 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def indexBy(l: Optic, r: Optic) -> Optic:  #61 (line in Coconut source)
+@_coconut_tco  #65 (line in Coconut source)
+def indexBy(l: Optic, r: Optic) -> Optic:  #65 (line in Coconut source)
     """
     (<.) :: IndexedTraversal i s t a b -> Traversal a b c d -> IndexedTraversal i s t c d
     -- l .. r with the indices of l, even if r has its own
-    """  #65 (line in Coconut source)
-    return _coconut_tail_call_of(icompose)(lambda i, _: i, l, r)  #66 (line in Coconut source)
+    """  #69 (line in Coconut source)
+    return _coconut_tail_call_of(icompose)(lambda i, _: i, l, r)  #70 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(indexBy)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(indexBy)  #65 (line in Coconut source)
 
 
-def reindexed(func: _coconut.typing.Callable[[T.Any], T.Any], l: Optic) -> Optic:  #69 (line in Coconut source)
+def reindexed(func: _coconut.typing.Callable[[T.Any], T.Any], l: Optic) -> Optic:  #73 (line in Coconut source)
     """
     reindexed :: (i -> j) -> IndexedTraversal i s t a b -> IndexedTraversal j s t a b
-    """  #72 (line in Coconut source)
-    return lambda k: l(Indexed(lambda i, x: run_at(k, func(i), x)))  #73 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    return lambda k: l(Indexed(lambda i, x: run_at(k, func(i), x)))  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reindexed)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reindexed)  #73 (line in Coconut source)
 
 
-def indices(pred: _coconut.typing.Callable[[T.Any], bool]) -> IndexedTraversal:  #76 (line in Coconut source)
+def indices(pred: _coconut.typing.Callable[[T.Any], bool]) -> IndexedTraversal:  #80 (line in Coconut source)
     """
     indices :: (i -> Bool) -> IndexedTraversal' i a a
     -- only the foci whose indices satisfy pred: itraversed .. indices(str.isupper)
-    """  #80 (line in Coconut source)
-    return lambda k: Indexed(lambda i, x: run_at(k, i, x) if pred(i) else pure(x))  #81 (line in Coconut source)
+    """  #84 (line in Coconut source)
+    return lambda k: Indexed(lambda i, x: run_at(k, i, x) if pred(i) else pure(x))  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(indices)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(indices)  #80 (line in Coconut source)
 
 
-@_coconut_tco  #84 (line in Coconut source)
-def index(i: T.Any) -> IndexedTraversal:  #84 (line in Coconut source)
+@_coconut_tco  #88 (line in Coconut source)
+def index(i: T.Any) -> IndexedTraversal:  #88 (line in Coconut source)
     """
     index :: Eq i => i -> IndexedTraversal' i a a
     -- only the foci with this index
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of(indices)((_coconut_complex_partial(_coconut.operator.eq, {1: i}, 2, ())))  #89 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    return _coconut_tail_call_of(indices)((_coconut_complex_partial(_coconut.operator.eq, {1: i}, 2, ())))  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #88 (line in Coconut source)
 
 
-@_coconut_tco  #92 (line in Coconut source)
-def withIndex(k: T.Any) -> Indexed:  #92 (line in Coconut source)
+@_coconut_tco  #96 (line in Coconut source)
+def withIndex(k: T.Any) -> Indexed:  #96 (line in Coconut source)
     """
     withIndex :: IndexedLens i s t (i, s) (j, t)
     -- each focus paired with its index: xs ^.. itraversed .. withIndex
-    """  #96 (line in Coconut source)
-    return _coconut_tail_call_of(Indexed)(lambda i, x: (fmap)(_coconut.operator.itemgetter((1)), run_at(k, i, (i, x))))  #97 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of(Indexed)(lambda i, x: (fmap)(_coconut.operator.itemgetter((1)), run_at(k, i, (i, x))))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withIndex)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withIndex)  #96 (line in Coconut source)
 
 
-@_coconut_tco  #100 (line in Coconut source)
-def asIndex(k: T.Any) -> Indexed:  #100 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def asIndex(k: T.Any) -> Indexed:  #104 (line in Coconut source)
     """
     asIndex :: IndexedGetter i s i
     -- the index of each focus, instead of the focus: xs ^.. itraversed .. asIndex
-    """  #104 (line in Coconut source)
-    return _coconut_tail_call_of(Indexed)(lambda i, _: phantom(run_at(k, i, i)))  #105 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_tail_call_of(Indexed)(lambda i, _: phantom(run_at(k, i, i)))  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asIndex)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asIndex)  #104 (line in Coconut source)
 
 
-__all__ = [  #108 (line in Coconut source)
-    "indexing",  #109 (line in Coconut source)
-    "indexing64",  #110 (line in Coconut source)
-    "imap",  #111 (line in Coconut source)
-    "itraverse",  #112 (line in Coconut source)
-    "ifor",  #113 (line in Coconut source)
-    "imapM",  #114 (line in Coconut source)
-    "iforM",  #115 (line in Coconut source)
-    "imapAccumL",  #116 (line in Coconut source)
-    "imapAccumR",  #117 (line in Coconut source)
-    "itoList",  #118 (line in Coconut source)
-    "ifoldMap",  #119 (line in Coconut source)
-    "ifoldMap_",  #120 (line in Coconut source)
-    "ifoldr",  #121 (line in Coconut source)
-    "ifoldl",  #122 (line in Coconut source)
-    "ifoldr_",  #123 (line in Coconut source)
-    "ifoldl_",  #124 (line in Coconut source)
-    "itraverse_",  #125 (line in Coconut source)
-    "ifor_",  #126 (line in Coconut source)
-    "imapM_",  #127 (line in Coconut source)
-    "iforM_",  #128 (line in Coconut source)
-    "iconcatMap",  #129 (line in Coconut source)
-    "iany",  #130 (line in Coconut source)
-    "iall",  #131 (line in Coconut source)
-    "inone",  #132 (line in Coconut source)
-    "ifind",  #133 (line in Coconut source)
-    "ifoldrM",  #134 (line in Coconut source)
-    "ifoldlM",  #135 (line in Coconut source)
-    "itraversed",  #136 (line in Coconut source)
-    "selfIndex",  #137 (line in Coconut source)
-    "icompose",  #138 (line in Coconut source)
-    "indexBy",  #139 (line in Coconut source)
-    "reindexed",  #140 (line in Coconut source)
-    "indices",  #141 (line in Coconut source)
-    "index",  #142 (line in Coconut source)
-    "withIndex",  #143 (line in Coconut source)
-    "asIndex"]  #144 (line in Coconut source)
+__all__ = [  #112 (line in Coconut source)
+    "indexing",  #113 (line in Coconut source)
+    "indexing64",  #114 (line in Coconut source)
+    "imap",  #115 (line in Coconut source)
+    "itraverse",  #116 (line in Coconut source)
+    "ifor",  #117 (line in Coconut source)
+    "imapM",  #118 (line in Coconut source)
+    "iforM",  #119 (line in Coconut source)
+    "imapAccumL",  #120 (line in Coconut source)
+    "imapAccumR",  #121 (line in Coconut source)
+    "itoList",  #122 (line in Coconut source)
+    "ifoldMap",  #123 (line in Coconut source)
+    "ifoldMap_",  #124 (line in Coconut source)
+    "ifoldr",  #125 (line in Coconut source)
+    "ifoldl",  #126 (line in Coconut source)
+    "ifoldr_",  #127 (line in Coconut source)
+    "ifoldl_",  #128 (line in Coconut source)
+    "itraverse_",  #129 (line in Coconut source)
+    "ifor_",  #130 (line in Coconut source)
+    "imapM_",  #131 (line in Coconut source)
+    "iforM_",  #132 (line in Coconut source)
+    "iconcatMap",  #133 (line in Coconut source)
+    "iany",  #134 (line in Coconut source)
+    "iall",  #135 (line in Coconut source)
+    "inone",  #136 (line in Coconut source)
+    "ifind",  #137 (line in Coconut source)
+    "ifoldrM",  #138 (line in Coconut source)
+    "ifoldlM",  #139 (line in Coconut source)
+    "itraversed",  #140 (line in Coconut source)
+    "selfIndex",  #141 (line in Coconut source)
+    "icompose",  #142 (line in Coconut source)
+    "indexBy",  #143 (line in Coconut source)
+    "reindexed",  #144 (line in Coconut source)
+    "indices",  #145 (line in Coconut source)
+    "index",  #146 (line in Coconut source)
+    "withIndex",  #147 (line in Coconut source)
+    "asIndex"]  #148 (line in Coconut source)

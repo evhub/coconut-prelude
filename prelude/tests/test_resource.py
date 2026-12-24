@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x55a0ff40
+# __coconut_hash__ = 0xef71dc94
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_resource.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -119,166 +119,186 @@ from prelude.Data.Acquire import allocateAcquire  #13 (line in Coconut source)
 from prelude.Data.Acquire import mkAcquire  #13 (line in Coconut source)
 from prelude.Data.Acquire import mkAcquireType  #13 (line in Coconut source)
 from prelude.Data.Acquire import with_  #13 (line in Coconut source)
-from prelude.tests.helpers import raised  #16 (line in Coconut source)
+from prelude.tests.helpers import raised  #23 (line in Coconut source)
 
 
-def logging() -> T.Any:  #19 (line in Coconut source)
-    """A list, and an action that adds to it."""  #20 (line in Coconut source)
-    log: T.List[T.Any] = []  #21 (line in Coconut source)
-    return log, lambda x: IO(lambda: log.append(x))  #22 (line in Coconut source)
+def logging() -> T.Any:  #26 (line in Coconut source)
+    """A list, and an action that adds to it."""  #27 (line in Coconut source)
+    log: T.List[T.Any] = []  #28 (line in Coconut source)
+    return log, lambda x: IO(lambda: log.append(x))  #29 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logging)  #19 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logging)  #26 (line in Coconut source)
 
 
-def test_resources_are_freed() -> None:  #25 (line in Coconut source)
-    log, say = logging()  #26 (line in Coconut source)
+def test_resources_are_freed() -> None:  #32 (line in Coconut source)
+    log, say = logging()  #33 (line in Coconut source)
 
-    @do  #28 (line in Coconut source)
-    async def body() -> ResourceT:  #29 (line in Coconut source)
-        _, a = await allocate((seqM)(say("get a"), pure(1)), lambda x: say(f"free {x}"))  #30 (line in Coconut source)
-        key, _ = await allocate((seqM)(say("get b"), pure(2)), lambda x: say(f"free {x}"))  #31 (line in Coconut source)
-        await register(say("registered"))  #32 (line in Coconut source)
-        await release(key)  #33 (line in Coconut source)
-        await release(key)  #34 (line in Coconut source)
-        await liftIO(say("end"))  #35 (line in Coconut source)
-        return pure(a)  #36 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, lambda: {"ResourceT": lambda: ResourceT})  #28 (line in Coconut source)
+    @do  #35 (line in Coconut source)
+    async def body() -> ResourceT:  #36 (line in Coconut source)
+        _, a = await allocate((seqM)(say("get a"), pure(1)), lambda x: say(f"free {x}"))  #37 (line in Coconut source)
+        key, _ = await allocate((seqM)(say("get b"), pure(2)), lambda x: say(f"free {x}"))  #38 (line in Coconut source)
+        await register(say("registered"))  #39 (line in Coconut source)
+        await release(key)  #40 (line in Coconut source)
+        await release(key)  #41 (line in Coconut source)
+        await liftIO(say("end"))  #42 (line in Coconut source)
+        return pure(a)  #43 (line in Coconut source)
 
 
-    assert unIO(runResourceT(body())) == 1  #38 (line in Coconut source)
-    assert log == ["get a", "get b", "free 2", "end", "registered", "free 1"]  #39 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, lambda: {"ResourceT": lambda: ResourceT})  #35 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_resources_are_freed)  #25 (line in Coconut source)
+    assert unIO(runResourceT(body())) == 1  #45 (line in Coconut source)
+    assert log == ["get a", "get b", "free 2", "end", "registered", "free 1"]  #46 (line in Coconut source)
 
 
-def test_failure() -> None:  #42 (line in Coconut source)
-    log, say = logging()  #43 (line in Coconut source)
-    failing = (seqM)(register(say("freed")), liftIO(throwIO(ValueError("oh no"))))  #44 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(runResourceT(failing))), ValueError) and log == ["freed",]  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_resources_are_freed)  #32 (line in Coconut source)
+
+
+def test_failure() -> None:  #49 (line in Coconut source)
+    log, say = logging()  #50 (line in Coconut source)
+    failing = (seqM)(register(say("freed")), liftIO(throwIO(ValueError("oh no"))))  #51 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unIO(runResourceT(failing))), ValueError) and log == [  #52 (line in Coconut source)
+        "freed",]  #53 (line in Coconut source)
 # freeing goes on after a failure, which is reported at the end
-    bad = (seqM)((seqM)(register(say("last")), register(throwIO(KeyError("a")))), register(throwIO(KeyError("b"))))  #47 (line in Coconut source)
-    e: T.Any = raised(lambda: unIO(runResourceT(bad)))  #48 (line in Coconut source)
-    assert (isinstance)(e, ResourceCleanupException) and log == ["freed", "last"]  #49 (line in Coconut source)
-    assert (e.rceOriginalException, repr(e.rceFirstCleanupException)) == (nothing, "KeyError('b')")  #50 (line in Coconut source)
-    assert [repr(x) for x in e.rceOtherCleanupExceptions] == ["KeyError('a')",]  #51 (line in Coconut source)
-    also: T.Any = raised(lambda: unIO(runResourceT((seqM)(bad, liftIO(throwIO(ValueError("c")))))))  #52 (line in Coconut source)
-    assert repr(also.rceOriginalException) == "Just(x=ValueError('c'))"  #53 (line in Coconut source)
+    bad = (  #56 (line in Coconut source)
+        (seqM)(  #59 (line in Coconut source)
+        (seqM)(  #58 (line in Coconut source)
+        register(say("last")),  #57 (line in Coconut source)
+        register(throwIO(KeyError("a")))),  #58 (line in Coconut source)
+        register(throwIO(KeyError("b")))))  #59 (line in Coconut source)
+    e: T.Any = raised(lambda: unIO(runResourceT(bad)))  #61 (line in Coconut source)
+    assert (isinstance)(e, ResourceCleanupException) and log == ["freed", "last"]  #62 (line in Coconut source)
+    assert (e.rceOriginalException, repr(e.rceFirstCleanupException)) == (  #63 (line in Coconut source)
+        nothing, "KeyError('b')")  #64 (line in Coconut source)
+    assert [repr(x) for x in e.rceOtherCleanupExceptions] == ["KeyError('a')",]  #66 (line in Coconut source)
+    also: T.Any = raised(  #67 (line in Coconut source)
+        lambda: unIO(runResourceT((seqM)(bad, liftIO(throwIO(ValueError("c")))))))  #68 (line in Coconut source)
+    assert repr(also.rceOriginalException) == "Just(x=ValueError('c'))"  #70 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_failure)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_failure)  #49 (line in Coconut source)
 
 
-def test_unprotect() -> None:  #56 (line in Coconut source)
-    log, say = logging()  #57 (line in Coconut source)
-    free = unIO(runResourceT((bind)(register(say("freed")), unprotect)))  #58 (line in Coconut source)
-    assert log == []  #59 (line in Coconut source)
-    unIO(free.x)  #60 (line in Coconut source)
-    assert log == ["freed",] and unIO(runResourceT(pure(3))) == 3  #61 (line in Coconut source)
+def test_unprotect() -> None:  #73 (line in Coconut source)
+    log, say = logging()  #74 (line in Coconut source)
+    free = unIO(runResourceT((bind)(register(say("freed")), unprotect)))  #75 (line in Coconut source)
+    assert log == []  #76 (line in Coconut source)
+    unIO(free.x)  #77 (line in Coconut source)
+    assert log == ["freed",] and unIO(runResourceT(pure(3))) == 3  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unprotect)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unprotect)  #73 (line in Coconut source)
 
 
-def test_in_a_stack() -> None:  #64 (line in Coconut source)
-    log, say = logging()  #65 (line in Coconut source)
+def test_in_a_stack() -> None:  #81 (line in Coconut source)
+    log, say = logging()  #82 (line in Coconut source)
 # over and under another transformer
-    over = (seqM)((seqM)(register(say("freed")), modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), get)  #67 (line in Coconut source)
-    assert unIO(runResourceT(runStateT(over, 1))) == (2, 2) and log == ["freed",]  #68 (line in Coconut source)
-    under = (seqM)(register(say("freed again")), lift(modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))))  #69 (line in Coconut source)
-    assert unIO(runStateT(runResourceT(under), 1))[1] == 2 and log == ["freed", "freed again"]  #70 (line in Coconut source)
-    caught = catch((seqM)(register(say("c")), liftIO(throwIO(ValueError("x")))), lambda e: pure(str(e)))  #71 (line in Coconut source)
-    assert unIO(runResourceT(finally_(caught, liftIO(say("finally"))))) == "x"  #72 (line in Coconut source)
-    assert log == ["freed", "freed again", "finally", "c"]  #73 (line in Coconut source)
+    over = (seqM)((seqM)(register(say("freed")), modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), get)  #84 (line in Coconut source)
+    assert unIO(runResourceT(runStateT(over, 1))) == (2, 2) and log == ["freed",]  #85 (line in Coconut source)
+    under = (seqM)(register(say("freed again")), lift(modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))))  #86 (line in Coconut source)
+    assert unIO(runStateT(runResourceT(under), 1))[1] == 2 and log == [  #87 (line in Coconut source)
+        "freed", "freed again"]  #88 (line in Coconut source)
+    caught = catch(  #90 (line in Coconut source)
+        (seqM)(register(say("c")), liftIO(throwIO(ValueError("x")))), lambda e: pure(str(e)))  #91 (line in Coconut source)
+    assert unIO(runResourceT(finally_(caught, liftIO(say("finally"))))) == "x"  #93 (line in Coconut source)
+    assert log == ["freed", "freed again", "finally", "c"]  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_in_a_stack)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_in_a_stack)  #81 (line in Coconut source)
 
 
-def test_threads() -> None:  #76 (line in Coconut source)
-    log, say = logging()  #77 (line in Coconut source)
-    going = unIO(newEmptyMVar)  #78 (line in Coconut source)
-    done = unIO(newEmptyMVar)  #79 (line in Coconut source)
+def test_threads() -> None:  #97 (line in Coconut source)
+    log, say = logging()  #98 (line in Coconut source)
+    going = unIO(newEmptyMVar)  #99 (line in Coconut source)
+    done = unIO(newEmptyMVar)  #100 (line in Coconut source)
 
-    @do  #81 (line in Coconut source)
-    async def body() -> ResourceT:  #82 (line in Coconut source)
-        await register((seqM)(say("freed"), putMVar(done, ())))  #83 (line in Coconut source)
-        return resourceForkIO(liftIO((seqM)(takeMVar(going), say("thread"))))  #84 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, lambda: {"ResourceT": lambda: ResourceT})  #81 (line in Coconut source)
+    @do  #102 (line in Coconut source)
+    async def body() -> ResourceT:  #103 (line in Coconut source)
+        await register((seqM)(say("freed"), putMVar(done, ())))  #104 (line in Coconut source)
+        return resourceForkIO(liftIO((seqM)(takeMVar(going), say("thread"))))  #105 (line in Coconut source)
 
 
-    unIO(runResourceT(body()))  #86 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, lambda: {"ResourceT": lambda: ResourceT})  #102 (line in Coconut source)
+
+
+    unIO(runResourceT(body()))  #107 (line in Coconut source)
 # the thread still has them
-    assert log == []  #88 (line in Coconut source)
-    unIO((seqM)(putMVar(going, ()), takeMVar(done)))  #89 (line in Coconut source)
-    assert log == ["thread", "freed"]  #90 (line in Coconut source)
+    assert log == []  #109 (line in Coconut source)
+    unIO((seqM)(putMVar(going, ()), takeMVar(done)))  #110 (line in Coconut source)
+    assert log == ["thread", "freed"]  #111 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_threads)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_threads)  #97 (line in Coconut source)
 
 
-def test_internal_state() -> None:  #93 (line in Coconut source)
-    log, say = logging()  #94 (line in Coconut source)
-    state = unIO(createInternalState)  #95 (line in Coconut source)
-    unIO(runInternalState(register(say("freed")), state))  #96 (line in Coconut source)
-    assert log == []  #97 (line in Coconut source)
-    unIO(closeInternalState(state))  #98 (line in Coconut source)
-    assert log == ["freed",]  #99 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(runInternalState(register(say("x")), state))), InvalidAccess)  #100 (line in Coconut source)
-    assert (  #101 (line in Coconut source)
-        unIO(runResourceT(joinResourceT((seqM)(register(say("outer")), lift((seqM)(register(say("inner")), pure(1)))))))  #102 (line in Coconut source)
-        == 1)  #103 (line in Coconut source)
-    assert log == ["freed", "inner", "outer"]  #105 (line in Coconut source)
+def test_internal_state() -> None:  #114 (line in Coconut source)
+    log, say = logging()  #115 (line in Coconut source)
+    state = unIO(createInternalState)  #116 (line in Coconut source)
+    unIO(runInternalState(register(say("freed")), state))  #117 (line in Coconut source)
+    assert log == []  #118 (line in Coconut source)
+    unIO(closeInternalState(state))  #119 (line in Coconut source)
+    assert log == ["freed",]  #120 (line in Coconut source)
+    assert (  #121 (line in Coconut source)
+        (isinstance)(  #123 (line in Coconut source)
+        raised(lambda: unIO(runInternalState(register(say("x")), state))),  #122 (line in Coconut source)
+        InvalidAccess))  #123 (line in Coconut source)
+    assert (  #125 (line in Coconut source)
+        unIO(  #126 (line in Coconut source)
+            runResourceT(  #127 (line in Coconut source)
+                joinResourceT(  #128 (line in Coconut source)
+                    (seqM)(  #130 (line in Coconut source)
+                    register(say("outer")),  #129 (line in Coconut source)
+                    lift((seqM)(register(say("inner")), pure(1)))))))  #130 (line in Coconut source)
+        == 1)  #134 (line in Coconut source)
+    assert log == ["freed", "inner", "outer"]  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_internal_state)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_internal_state)  #114 (line in Coconut source)
 
 
-def test_acquire() -> None:  #108 (line in Coconut source)
-    log, say = logging()  #109 (line in Coconut source)
+def test_acquire() -> None:  #139 (line in Coconut source)
+    log, say = logging()  #140 (line in Coconut source)
 
-    @_coconut_tco  #111 (line in Coconut source)
-    def thing(name: str) -> Acquire[str]:  #111 (line in Coconut source)
-        return _coconut_tail_call_of(mkAcquireType)((seqM)(say(name), IO.__pure__(name)), lambda x, why: say((x, why)))  #112 (line in Coconut source)
+    @_coconut_tco  #142 (line in Coconut source)
+    def thing(name: str) -> Acquire[str]:  #142 (line in Coconut source)
+        return _coconut_tail_call_of(mkAcquireType)((seqM)(say(name), IO.__pure__(name)), lambda x, why: say((x, why)))  #143 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(thing, None, lambda: {"str": lambda: str, "Acquire": lambda: Acquire})  #111 (line in Coconut source)
-
-
-    @do  #114 (line in Coconut source)
-    async def both() -> Acquire[str]:  #115 (line in Coconut source)
-        a = await thing("a")  #116 (line in Coconut source)
-        b = await mkAcquire((seqM)(say("b"), IO.__pure__("b")), lambda x: say("free " + x))  #117 (line in Coconut source)
-        c = await liftIO(IO.__pure__("c"))  #118 (line in Coconut source)
-        return pure(a + b + c)  #119 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(thing, None, lambda: {"str": lambda: str, "Acquire": lambda: Acquire})  #142 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"Acquire": lambda: Acquire, "str": lambda: str})  #114 (line in Coconut source)
+    @do  #145 (line in Coconut source)
+    async def both() -> Acquire[str]:  #146 (line in Coconut source)
+        a = await thing("a")  #147 (line in Coconut source)
+        b = await mkAcquire((seqM)(say("b"), IO.__pure__("b")), lambda x: say("free " + x))  #148 (line in Coconut source)
+        c = await liftIO(IO.__pure__("c"))  #149 (line in Coconut source)
+        return pure(a + b + c)  #150 (line in Coconut source)
 
 
-    assert unIO(with_(both(), lambda x: (seqM)(say(x), pure(len(x))))) == 3  #121 (line in Coconut source)
-    assert log == ["a", "b", "abc", "free b", ("a", ReleaseNormal())]  #122 (line in Coconut source)
-    error = ValueError("oh no")  #123 (line in Coconut source)
-    assert unIO(try_(with_(both(), lambda _: throwIO(error)))) == Left(error)  #124 (line in Coconut source)
-    assert log[-2:] == ["free b", ("a", ReleaseExceptionWith(error))]  #125 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"Acquire": lambda: Acquire, "str": lambda: str})  #145 (line in Coconut source)
+
+
+    assert unIO(with_(both(), lambda x: (seqM)(say(x), pure(len(x))))) == 3  #152 (line in Coconut source)
+    assert log == ["a", "b", "abc", "free b", ("a", ReleaseNormal())]  #153 (line in Coconut source)
+    error = ValueError("oh no")  #154 (line in Coconut source)
+    assert unIO(try_(with_(both(), lambda _: throwIO(error)))) == Left(error)  #155 (line in Coconut source)
+    assert log[-2:] == ["free b", ("a", ReleaseExceptionWith(error))]  #156 (line in Coconut source)
 # what was acquired first is freed if the second one fails
-    assert unIO(try_(with_(thing("a").__bind__(lambda _: liftIO(throwIO(error))), pure))) == Left(error)  #127 (line in Coconut source)
-    assert log[-1] == ("a", ReleaseExceptionWith(error))  #128 (line in Coconut source)
+    assert (  #158 (line in Coconut source)
+        unIO(try_(with_(thing("a").__bind__(lambda _: liftIO(throwIO(error))), pure)))  #159 (line in Coconut source)
+        == Left(error))  #160 (line in Coconut source)
+    assert log[-1] == ("a", ReleaseExceptionWith(error))  #162 (line in Coconut source)
 
-    @do  #130 (line in Coconut source)
-    async def body() -> ResourceT:  #131 (line in Coconut source)
-        key, a = await allocateAcquire(both())  #132 (line in Coconut source)
-        await release(key)  #133 (line in Coconut source)
-        return pure(a)  #134 (line in Coconut source)
+    @do  #164 (line in Coconut source)
+    async def body() -> ResourceT:  #165 (line in Coconut source)
+        key, a = await allocateAcquire(both())  #166 (line in Coconut source)
+        await release(key)  #167 (line in Coconut source)
+        return pure(a)  #168 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, lambda: {"ResourceT": lambda: ResourceT})  #130 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, lambda: {"ResourceT": lambda: ResourceT})  #164 (line in Coconut source)
 
 
-    assert unIO(runResourceT(body())) == "abc" and log[-1] == ("a", ReleaseEarly())  #136 (line in Coconut source)
+    assert unIO(runResourceT(body())) == "abc" and log[-1] == ("a", ReleaseEarly())  #170 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_acquire)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_acquire)  #139 (line in Coconut source)

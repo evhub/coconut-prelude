@@ -15,14 +15,34 @@ import typing as T
 from prelude.Control.Lens.Lens import lens
 from prelude.Data.Monoid.Inf import PosFinite, PosInf
 from prelude.Diagrams.Angle import _get_theta, normalizeAngle
-from prelude.Diagrams.Attributes import LineCap, LineCapButt, LineCapRound, LineJoin, LineJoinMiter, LineJoinRound
+from prelude.Diagrams.Attributes import (
+    LineCap,
+    LineCapButt,
+    LineCapRound,
+    LineJoin,
+    LineJoinMiter,
+    LineJoinRound,
+)
 from prelude.Diagrams.Core.Transform import Vector, scale
 from prelude.Diagrams.Direction import dirBetween
 from prelude.Diagrams.Located import Located, at
-from prelude.Diagrams.Parametric import atEnd, atParam, atStart, reverseDomain, splitAtParam
+from prelude.Diagrams.Parametric import (
+    atEnd,
+    atParam,
+    atStart,
+    reverseDomain,
+    splitAtParam,
+)
 from prelude.Diagrams.Path import Path, toPath
 from prelude.Diagrams.Segment import Cubic, Linear, Segment, bezier3, straight
-from prelude.Diagrams.Trail import Trail, glueTrail, isLoop, toLocTrail, trailFromSegments, trailLocSegments
+from prelude.Diagrams.Trail import (
+    Trail,
+    glueTrail,
+    isLoop,
+    toLocTrail,
+    trailFromSegments,
+    trailLocSegments,
+)
 from prelude.Diagrams.TwoD.Arc import arcT
 from prelude.Diagrams.TwoD.Curvature import radiusOfCurvature
 from prelude.Diagrams.TwoD.Vector import cross2
@@ -31,7 +51,11 @@ from prelude.Linear.Metric import distance, norm, signorm
 from prelude.Linear.V2 import V2, perp
 
 
-data OffsetOpts(offsetJoin: LineJoin = LineJoinMiter(), offsetMiterLimit: float = 10, offsetEpsilon: float = 0.01):
+data OffsetOpts(
+    offsetJoin: LineJoin = LineJoinMiter(),
+    offsetMiterLimit: float = 10,
+    offsetEpsilon: float = 0.01,
+):
     """
     data OffsetOpts d = OffsetOpts { _offsetJoin :: LineJoin, _offsetMiterLimit, _offsetEpsilon :: d }
     -- a curve's offset may be wrong by epsilon times the distance
@@ -50,7 +74,9 @@ data ExpandOpts(
     """
 
 
-def _field(name: str) -> T.Any = lens(opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x}))
+def _field(name: str) -> T.Any = lens(
+    opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x})
+)
 
 
 offsetJoin = _field("offsetJoin")
@@ -88,7 +114,9 @@ case def _offset:
         start, end = _right(a, b, c) * r, _right(c - b, c - a, c) * r
         halves = splitAtParam(segment, 0.5)
         offset = c + end - start
-        single = _factor(r, radiusOfCurvature(segment, 0.5)) |> f => bezier3(a * f, (b - c) * f + offset, offset)
+        single = _factor(r, radiusOfCurvature(segment, 0.5)) |> f => bezier3(
+            a * f, (b - c) * f + offset, offset
+        )
 
         def far(t: float) -> float:
             _, after = splitAtParam(segment, t)
@@ -97,7 +125,14 @@ case def _offset:
 
         if not tries or all(far(t) < epsilon * abs(r) for t in (0.25, 0.5, 0.75)):
             return (start, [single])
-        return (start, [piece for half in halves for piece in _offset(epsilon, r, tries - 1, half)[1]])
+        return (
+            start,
+            [
+                piece
+                for half in halves
+                for piece in _offset(epsilon, r, tries - 1, half)[1]
+            ],
+        )
 
 
 case def _factor:
@@ -110,7 +145,14 @@ case def _factor:
 # trails:
 
 
-def _joined(join: LineJoin, limit: float, r: float, corner: Point, p: Point, q: Point) -> T.List[Segment]:
+def _joined(
+    join: LineJoin,
+    limit: float,
+    r: float,
+    corner: Point,
+    p: Point,
+    q: Point,
+) -> T.List[Segment]:
     """From p to q, which are both at a distance of r from the corner."""
     before, after = p.unP - corner.unP, q.unP - corner.unP
     # (when it goes straight back, both sides are outside)
@@ -121,10 +163,14 @@ def _joined(join: LineJoin, limit: float, r: float, corner: Point, p: Point, q: 
         case LineJoinMiter() if outside:
             # the lines through p and q, which are perpendicular to those from the corner, meet there
             middle = before + after
-            tip = corner.unP + middle * (2 * r * r / (middle.x * middle.x + middle.y * middle.y or 1))
+            tip = corner.unP + middle * (
+                2 * r * r / (middle.x * middle.x + middle.y * middle.y or 1)
+            )
             return (
                 [straight(tip - p.unP), straight(q.unP - tip)]
-                if norm(middle) > 1e-9 * abs(r) and distance(tip, q.unP) <= abs(limit * r)
+                if norm(middle) > 1e-9 * abs(r) and distance(tip, q.unP) <= abs(
+                    limit * r
+                )
                 else [straight(q.unP - p.unP)]
             )
         case _:
@@ -142,13 +188,21 @@ def _arc(r: float, center: Point, p: Point, q: Point) -> T.List[Segment]:
     return list(scale(abs(r), arcT(start, sweep)).segments)
 
 
-def _offset_trail(join: LineJoin, limit: float, epsilon: float, r: float, trail: Located[Trail]) -> Located[Trail]:
+def _offset_trail(
+    join: LineJoin,
+    limit: float,
+    epsilon: float,
+    r: float,
+    trail: Located[Trail],
+) -> Located[Trail]:
     segments = trailLocSegments(trail)
     if not segments:
         return trail
     loop = isLoop(trail)
     parts = [
-        (x.loc, x.loc.unP + start, pieces) for x in segments for start, pieces in [_offset(epsilon, r, 24, x.unLoc)]
+        (x.loc, x.loc.unP + start, pieces)
+        for x in segments
+        for start, pieces in [_offset(epsilon, r, 24, x.unLoc)]
     ]
     _, first, _ = parts[0]
 
@@ -157,7 +211,9 @@ def _offset_trail(join: LineJoin, limit: float, epsilon: float, r: float, trail:
         corner, target, _ = after
         end = start + sum((atEnd(piece) for piece in pieces), V2(0, 0))
         return pieces + (
-            _joined(join, limit, r, corner, P(end), P(target)) if distance(end, target) > epsilon * 1e-3 else []
+            _joined(join, limit, r, corner, P(end), P(target))
+            if distance(end, target) > epsilon * 1e-3
+            else []
         )
 
     followers = [*parts[1:], parts[0]] if loop else parts[1:]
@@ -223,7 +279,10 @@ def expandTrail_(opts: ExpandOpts, r: float, trail: T.Any) -> Path:
     assert r >= 0, "expandTrail_: a negative distance"
     located = toLocTrail(trail)
     sides = [
-        _offset_trail(opts.expandJoin, opts.expandMiterLimit, opts.expandEpsilon, side, located) for side in (r, -r)
+        _offset_trail(
+            opts.expandJoin, opts.expandMiterLimit, opts.expandEpsilon, side, located
+        )
+        for side in (r, -r)
     ]
     right, left = sides
     if isLoop(located):
@@ -248,7 +307,13 @@ def expandPath_(opts: ExpandOpts, r: float, path: T.Any) -> Path =
     """
     expandPath' :: RealFloat n => ExpandOpts n -> n -> Path V2 n -> Path V2 n
     """
-    Path(tuple(x for trail in toPath(path).trails for x in expandTrail_(opts, r, trail).trails))
+    Path(
+        tuple(
+            x
+            for trail in toPath(path).trails
+            for x in expandTrail_(opts, r, trail).trails
+        )
+    )
 
 
 __all__ = [

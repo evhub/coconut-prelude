@@ -33,7 +33,9 @@ class DList[A](Rope, Monadic[A]):
 
     def __bool__(self) -> bool = any(self.chunks())
 
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` DList and toList(self) == toList(other)
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` DList and toList(self) == toList(other)
+    )
 
     def __lt__(self, other: DList[A]) -> bool = toList(self) < toList(other)
 
@@ -59,7 +61,9 @@ class DList[A](Rope, Monadic[A]):
 
     def __fmap__[B](self, func: A -> B) -> DList[B] = fromList(func(x) for x in self)
 
-    def __bind__[B](self, func: A -> DList[B]) -> DList[B] = concat(func(x) `asTypeOf` empty for x in self)
+    def __bind__[B](self, func: A -> DList[B]) -> DList[B] = concat(
+        func(x) `asTypeOf` empty for x in self
+    )
 
     @staticmethod
     def __fail__(msg: str) -> DList[T.Any] = empty
@@ -71,7 +75,9 @@ class DList[A](Rope, Monadic[A]):
 
     def __toList__(self) -> A[] = toList(self)
 
-    def __traverse__(self, func: A -> T.Any) -> T.Any = _F.traverse(func, toList(self)) |> fmap$(fromList)
+    def __traverse__(self, func: A -> T.Any) -> T.Any = (
+        _F.traverse(func, toList(self)) |> fmap$(fromList)
+    )
 
 
 def fromList[A](xs: A$[]) -> DList[A] =

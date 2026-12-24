@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xefe30608
+# __coconut_hash__ = 0xbf9c29e8
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Test/Tasty/CmdLine.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -129,136 +129,150 @@ class BadOption(Exception):  #24 (line in Coconut source)
     """  #27 (line in Coconut source)
 
     def __init__(self, option: str, variable: str, value: str) -> None:  #29 (line in Coconut source)
-        super().__init__(f"Bad environment variable {variable}='{value}' (parsed as option {option})")  #30 (line in Coconut source)
+        super().__init__(  #30 (line in Coconut source)
+            f"Bad environment variable {variable}='{value}' (parsed as option {option})")  #31 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #30 (line in Coconut source)
         _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #30 (line in Coconut source)
 
-def optionParser(options: _coconut.typing.Sequence[Option]) -> Parser[OptionSet]:  #33 (line in Coconut source)
+def optionParser(options: _coconut.typing.Sequence[Option]) -> Parser[OptionSet]:  #35 (line in Coconut source)
     """
     optionParser :: [OptionDescription] -> ([String], Parser OptionSet)
     -- (without the warnings about odd optionCLParsers)
-    """  #37 (line in Coconut source)
-    return reduce(_coconut_partial(liftA2, mappend), map(_option_parser, options), Nil(OptionSet()))  #38 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    return reduce(_coconut_partial(liftA2, mappend), map(_option_parser, options), Nil(OptionSet()))  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(optionParser)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(optionParser)  #35 (line in Coconut source)
 
 
-@_coconut_tco  #41 (line in Coconut source)
-def _option_parser(description: Option) -> Parser[OptionSet]:  #41 (line in Coconut source)
-    _coconut_where_tp_0 = description.optionType  #43 (line in Coconut source)
-    _coconut_where_shown_0 = maybe(None, ident, _coconut_where_tp_0.__showDefaultValue__(_coconut_where_tp_0.__defaultValue__()))  #44 (line in Coconut source)
-    _coconut_where_given_0 = mapParserOptions(  #45 (line in Coconut source)
-        lambda o: o._replace(optProps=o.optProps._replace(propShowDefault=_coconut_where_shown_0)), _coconut_where_tp_0.__optionCLParser__())  #46 (line in Coconut source)
+@_coconut_tco  #43 (line in Coconut source)
+def _option_parser(description: Option) -> Parser[OptionSet]:  #43 (line in Coconut source)
+    _coconut_where_tp_0 = description.optionType  #45 (line in Coconut source)
+    _coconut_where_shown_0 = maybe(None, ident, _coconut_where_tp_0.__showDefaultValue__(_coconut_where_tp_0.__defaultValue__()))  #46 (line in Coconut source)
+    _coconut_where_given_0 = mapParserOptions(  #47 (line in Coconut source)
+        lambda o: o._replace(optProps=o.optProps._replace(propShowDefault=_coconut_where_shown_0)),  #48 (line in Coconut source)
+        _coconut_where_tp_0.__optionCLParser__())  #49 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((alt))(((fmap)(singleOption, _coconut_where_given_0)), Nil(OptionSet()))  #42 (line in Coconut source)
+    return _coconut_tail_call_of((alt))(((fmap)(singleOption, _coconut_where_given_0)), Nil(OptionSet()))  #44 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_option_parser)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_option_parser)  #43 (line in Coconut source)
 
 
-@_coconut_tco  #50 (line in Coconut source)
-def suiteOptionParser(ingredients: _coconut.typing.Sequence[Ingredient], tree: TestTree) -> Parser[OptionSet]:  #50 (line in Coconut source)
+@_coconut_tco  #53 (line in Coconut source)
+def suiteOptionParser(ingredients: _coconut.typing.Sequence[Ingredient], tree: TestTree) -> Parser[OptionSet]:  #53 (line in Coconut source)
     """
     suiteOptionParser :: [Ingredient] -> TestTree -> ([String], Parser OptionSet)
-    """  #53 (line in Coconut source)
-    return _coconut_tail_call_of(optionParser)(suiteOptions(ingredients, tree))  #54 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return _coconut_tail_call_of(optionParser)(suiteOptions(ingredients, tree))  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(suiteOptionParser)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(suiteOptionParser)  #53 (line in Coconut source)
 
 
-@do  #57 (line in Coconut source)
-async def suiteEnvOptions(ingredients: _coconut.typing.Sequence[Ingredient], tree: TestTree) -> IO[OptionSet]:  #58 (line in Coconut source)
+@do  #60 (line in Coconut source)
+async def suiteEnvOptions(ingredients: _coconut.typing.Sequence[Ingredient], tree: TestTree) -> IO[OptionSet]:  #61 (line in Coconut source)
     """
     suiteEnvOptions :: [Ingredient] -> TestTree -> IO OptionSet
     -- the options in environment variables whose names start with TASTY_
-    """  #62 (line in Coconut source)
-    env = dict(await getEnvironment)  #63 (line in Coconut source)
-    found = [  #64 (line in Coconut source)
-        (tp, name, env[name])  #65 (line in Coconut source)
-        for description in suiteOptions(ingredients, tree)  #66 (line in Coconut source)
-        for tp in [description.optionType,]  #67 (line in Coconut source)
-        for name in ["TASTY_" + tp.__optionName__.upper().replace("-", "_"),]  #68 (line in Coconut source)
-        if name in env]  #69 (line in Coconut source)
-    values = [(tp.__parseValue__(text), tp.__optionName__, name, text) for tp, name, text in found]  #71 (line in Coconut source)
-    bad = [BadOption(option, name, text) for value, option, name, text in values if value == nothing]  #72 (line in Coconut source)
-    return throwIO(bad[0]) if bad else IO.__pure__(  #73 (line in Coconut source)
-        reduce(mappend, [singleOption(x) for value, _, _, _ in values for x in value], OptionSet()))  #74 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    env = dict(await getEnvironment)  #66 (line in Coconut source)
+    found = [  #67 (line in Coconut source)
+        (tp, name, env[name])  #68 (line in Coconut source)
+        for description in suiteOptions(ingredients, tree)  #69 (line in Coconut source)
+        for tp in [description.optionType,]  #70 (line in Coconut source)
+        for name in ["TASTY_" + tp.__optionName__.upper().replace("-", "_"),]  #71 (line in Coconut source)
+        if name in env]  #72 (line in Coconut source)
+    values = [  #74 (line in Coconut source)
+        (tp.__parseValue__(text), tp.__optionName__, name, text)  #75 (line in Coconut source)
+        for tp, name, text in found]  #76 (line in Coconut source)
+    bad = [  #78 (line in Coconut source)
+        BadOption(option, name, text)  #79 (line in Coconut source)
+        for value, option, name, text in values  #80 (line in Coconut source)
+        if value == nothing]  #81 (line in Coconut source)
+    return throwIO(bad[0]) if bad else IO.__pure__(  #83 (line in Coconut source)
+        reduce(  #84 (line in Coconut source)
+            mappend,  #85 (line in Coconut source)
+            [singleOption(x) for value, _, _, _ in values for x in value],  #86 (line in Coconut source)
+            OptionSet()))  #87 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(suiteEnvOptions)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(suiteEnvOptions)  #60 (line in Coconut source)
 
 
-@do  #78 (line in Coconut source)
-async def parseOptions(ingredients: _coconut.typing.Sequence[Ingredient], tree: TestTree) -> IO[OptionSet]:  #79 (line in Coconut source)
+@do  #92 (line in Coconut source)
+async def parseOptions(ingredients: _coconut.typing.Sequence[Ingredient], tree: TestTree) -> IO[OptionSet]:  #93 (line in Coconut source)
     """
     parseOptions :: [Ingredient] -> TestTree -> IO OptionSet
-    """  #82 (line in Coconut source)
-    parser = suiteOptionParser(ingredients, tree)  #83 (line in Coconut source)
-    given: OptionSet = await execParser(info((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U2a_U2a_U3e)(Nil(ident), helper), parser), header("Mmm... tasty test suite")))  #84 (line in Coconut source)
-    from_env = await suiteEnvOptions(ingredients, tree)  #85 (line in Coconut source)
-    return pure((mappend)(from_env, given))  #86 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    parser = suiteOptionParser(ingredients, tree)  #97 (line in Coconut source)
+    given: OptionSet = await execParser(  #98 (line in Coconut source)
+        info((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U2a_U2a_U3e)(Nil(ident), helper), parser), header("Mmm... tasty test suite")))  #99 (line in Coconut source)
+    from_env = await suiteEnvOptions(ingredients, tree)  #101 (line in Coconut source)
+    return pure((mappend)(from_env, given))  #102 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseOptions)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseOptions)  #92 (line in Coconut source)
 
 
-@do  #89 (line in Coconut source)
-async def defaultMainWithIngredients(ingredients: _coconut.typing.Sequence[Ingredient], tree: TestTree) -> IO[Unit]:  #90 (line in Coconut source)
+@do  #105 (line in Coconut source)
+async def defaultMainWithIngredients(  #106 (line in Coconut source)
+    ingredients: _coconut.typing.Sequence[Ingredient],  #107 (line in Coconut source)
+    tree: TestTree  #108 (line in Coconut source)
+    ) -> IO[Unit]:  #109 (line in Coconut source)
     """
     defaultMainWithIngredients :: [Ingredient] -> TestTree -> IO ()
     -- runs a test suite, and exits
-    """  #94 (line in Coconut source)
-    options = await parseOptions(ingredients, tree)  #95 (line in Coconut source)
-    _coconut_case_match_to_0 = tryIngredients(ingredients, options, tree)  #96 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #97 (line in Coconut source)
-    if TYPE_CHECKING:  #97 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #97 (line in Coconut source)
-        _coconut_match_set_name_run = _coconut_sentinel  #97 (line in Coconut source)
-        run = _coconut_sentinel  #97 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #97 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #97 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #97 (line in Coconut source)
-            _coconut_match_set_name_run = _coconut_match_temp_0[0]  #97 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #97 (line in Coconut source)
-    if _coconut_case_match_check_0:  #97 (line in Coconut source)
-        run = _coconut_match_set_name_run  #97 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #97 (line in Coconut source)
-        went_well = await run  #98 (line in Coconut source)
-        return exitSuccess if went_well else exitFailure  #99 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #100 (line in Coconut source)
-        if TYPE_CHECKING:  #100 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #100 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #100 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #100 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #100 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #100 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #100 (line in Coconut source)
-            return (seqM)(hPutStrLn(stderr, (  #101 (line in Coconut source)
-                "No ingredients agreed to run. Something is wrong either with your ingredient set or the options.")),  #102 (line in Coconut source)
-                exitFailure)  #103 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    options = await parseOptions(ingredients, tree)  #114 (line in Coconut source)
+    _coconut_case_match_to_0 = tryIngredients(ingredients, options, tree)  #115 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #116 (line in Coconut source)
+    if TYPE_CHECKING:  #116 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #116 (line in Coconut source)
+        _coconut_match_set_name_run = _coconut_sentinel  #116 (line in Coconut source)
+        run = _coconut_sentinel  #116 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #116 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #116 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #116 (line in Coconut source)
+            _coconut_match_set_name_run = _coconut_match_temp_0[0]  #116 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #116 (line in Coconut source)
+    if _coconut_case_match_check_0:  #116 (line in Coconut source)
+        run = _coconut_match_set_name_run  #116 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #116 (line in Coconut source)
+        went_well = await run  #117 (line in Coconut source)
+        return exitSuccess if went_well else exitFailure  #118 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #119 (line in Coconut source)
+        if TYPE_CHECKING:  #119 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #119 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #119 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #119 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #119 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #119 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #119 (line in Coconut source)
+            return (seqM)(hPutStrLn(stderr, (  #120 (line in Coconut source)
+                "No ingredients agreed to run. Something is wrong either with your ingredient set or the options.")),  #121 (line in Coconut source)
+                exitFailure)  #122 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #96 (line in Coconut source)
-        if TYPE_CHECKING:  #96 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #96 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #96 (line in Coconut source)
-                _coconut.match_already_handled()  #96 (line in Coconut source)
-            else:  #96 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #96 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #96 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #115 (line in Coconut source)
+        if TYPE_CHECKING:  #115 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #115 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #115 (line in Coconut source)
+                _coconut.match_already_handled()  #115 (line in Coconut source)
+            else:  #115 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #115 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultMainWithIngredients)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultMainWithIngredients)  #105 (line in Coconut source)
 
 
-__all__ = [  #106 (line in Coconut source)
-    "BadOption",  #107 (line in Coconut source)
-    "optionParser",  #108 (line in Coconut source)
-    "suiteOptionParser"]  #109 (line in Coconut source)
+__all__ = [  #125 (line in Coconut source)
+    "BadOption",  #126 (line in Coconut source)
+    "optionParser",  #127 (line in Coconut source)
+    "suiteOptionParser"]  #128 (line in Coconut source)

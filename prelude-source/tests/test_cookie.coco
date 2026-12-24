@@ -5,8 +5,19 @@ from prelude.Data.ByteString.Builder import toLazyByteString
 from prelude.Data.Time.Calendar import fromGregorian
 from prelude.Data.Time.Clock import UTCTime, secondsToDiffTime
 from prelude.Web.Cookie import (
-    SetCookie, defaultSetCookie, formatCookieExpires, parseCookieExpires, parseCookies, parseCookiesText,
-    parseSetCookie, renderCookies, renderCookiesBS, renderCookiesText, renderSetCookieBS, sameSiteLax, sameSiteNone,
+    SetCookie,
+    defaultSetCookie,
+    formatCookieExpires,
+    parseCookieExpires,
+    parseCookies,
+    parseCookiesText,
+    parseSetCookie,
+    renderCookies,
+    renderCookiesBS,
+    renderCookiesText,
+    renderSetCookieBS,
+    sameSiteLax,
+    sameSiteNone,
     sameSiteStrict,
 )
 
@@ -22,7 +33,11 @@ def test_cookies() -> None:
         and parseCookies(b"a=1;") == [(b"a", b"1")]
         and parseCookies(b"flag") == [(b"flag", b"")]
     )
-    assert renderCookiesBS(cookies) == b"a=1;b=2;c==x" == toLazyByteString(renderCookies(cookies))
+    assert (
+        renderCookiesBS(cookies)
+        == b"a=1;b=2;c==x"
+        == toLazyByteString(renderCookies(cookies))
+    )
     assert parseCookies(renderCookiesBS(cookies)) == cookies
     assert parseCookiesText("k=é".encode()) == [("k", "é")]
     assert renderCookiesText([("k", "é")]) |> toLazyByteString == "k=é".encode()
@@ -31,7 +46,10 @@ def test_cookies() -> None:
 def test_expires() -> None:
     assert formatCookieExpires(NOON) == b"Tue, 03-Feb-2026 12:00:00 GMT"
     assert [parseCookieExpires(s) for s in (
-        b"Tue, 03-Feb-2026 12:00:00 GMT", b"Tue, 03 Feb 2026 12:00:00 GMT", b"Tue, 03-Feb-26 12:00:00 GMT", b"soon",
+        b"Tue, 03-Feb-2026 12:00:00 GMT",
+        b"Tue, 03 Feb 2026 12:00:00 GMT",
+        b"Tue, 03-Feb-26 12:00:00 GMT",
+        b"soon",
     )] == [Just(NOON), Just(NOON), Just(NOON), nothing]
 
 

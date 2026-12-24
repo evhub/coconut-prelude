@@ -57,7 +57,9 @@ data TambaraSum(runTambaraSum: T.Any) from Rmapped, Wrapper:
     def __andThen__(self, other: TambaraSum) -> TambaraSum =
         TambaraSum(self.runTambaraSum `andThen` other.runTambaraSum)
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> TambaraSum = TambaraSum(nat(self.runTambaraSum))
+    def __bifmap__(self, nat: T.Any -> T.Any) -> TambaraSum = TambaraSum(
+        nat(self.runTambaraSum)
+    )
 
     def __biextract__(self) -> T.Any = dimap(Left, _from_either, self.runTambaraSum)
 
@@ -98,7 +100,9 @@ data PastroSum(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any) from
             _on_left(self.before) ..> _to_right,
         )
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> PastroSum = self |> ._replace(inner=nat(self.inner))
+    def __bifmap__(self, nat: T.Any -> T.Any) -> PastroSum = self |> ._replace(
+        inner=nat(self.inner)
+    )
 
     @staticmethod
     def __bireturn__(p: T.Any) -> PastroSum = PastroSum(_from_either, p, Left)
@@ -114,7 +118,9 @@ data PastroSum(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any) from
     @staticmethod
     def __unit__(p: T.Any) -> TambaraSum = TambaraSum(PastroSum(ident, p, ident))
 
-    def __counit__(self) -> T.Any = dimap(self.before, self.after, self.inner.runTambaraSum)
+    def __counit__(self) -> T.Any = dimap(
+        self.before, self.after, self.inner.runTambaraSum
+    )
 
 
 data CotambaraSum(nat: T.Any -> T.Any, inner: T.Any) from Within, Rmapped:
@@ -123,13 +129,20 @@ data CotambaraSum(nat: T.Any -> T.Any, inner: T.Any) from Within, Rmapped:
     -- the cofree Cochoice profunctor
     """
 
-    def __within__(self, func: T.Any -> T.Any) -> CotambaraSum = CotambaraSum(self.nat, func(self.inner))
+    def __within__(self, func: T.Any -> T.Any) -> CotambaraSum = CotambaraSum(
+        self.nat, func(self.inner)
+    )
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> CotambaraSum = CotambaraSum(self.nat ..> nat, self.inner)
+    def __bifmap__(self, nat: T.Any -> T.Any) -> CotambaraSum = CotambaraSum(
+        self.nat ..> nat, self.inner
+    )
 
     def __biextract__(self) -> T.Any = self.nat(self.inner)
 
-    def __biextend__(self, func: CotambaraSum -> T.Any) -> CotambaraSum = CotambaraSum(func, self)
+    def __biextend__(
+        self,
+        func: CotambaraSum -> T.Any,
+    ) -> CotambaraSum = CotambaraSum(func, self)
 
 
 def cotambaraSum(nat: T.Any -> T.Any, p: T.Any) -> CotambaraSum =
@@ -146,15 +159,21 @@ def uncotambaraSum(nat: T.Any -> CotambaraSum, p: T.Any) -> T.Any =
     nat(p).__biextract__()
 
 
-data CopastroSum(runCopastroSum: (T.Any -> T.Any) -> T.Any) from Within, Rmapped, Wrapper:
+data CopastroSum(
+    runCopastroSum: (T.Any -> T.Any) -> T.Any,
+) from Within, Rmapped, Wrapper:
     """
     newtype CopastroSum p a b = CopastroSum {runCopastroSum :: forall r. Cochoice r => (forall x y. p x y -> r x y) -> r a b}
     -- the free Cochoice profunctor
     """
 
-    def __within__(self, func: T.Any -> T.Any) -> CopastroSum = CopastroSum(self.runCopastroSum ..> func)
+    def __within__(self, func: T.Any -> T.Any) -> CopastroSum = CopastroSum(
+        self.runCopastroSum ..> func
+    )
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> CopastroSum = CopastroSum(n => self.runCopastroSum(nat ..> n))
+    def __bifmap__(self, nat: T.Any -> T.Any) -> CopastroSum = CopastroSum(
+        n => self.runCopastroSum(nat ..> n)
+    )
 
     @staticmethod
     def __bireturn__(p: T.Any) -> CopastroSum = CopastroSum(n => n(p))
@@ -163,7 +182,9 @@ data CopastroSum(runCopastroSum: (T.Any -> T.Any) -> T.Any) from Within, Rmapped
         CopastroSum(n => self.runCopastroSum(x => func(x).runCopastroSum(n)))
 
     @staticmethod
-    def __unit__(p: T.Any) -> CotambaraSum = CotambaraSum(ident, CopastroSum.__bireturn__(p))
+    def __unit__(p: T.Any) -> CotambaraSum = CotambaraSum(
+        ident, CopastroSum.__bireturn__(p)
+    )
 
     def __counit__(self) -> T.Any = self.runCopastroSum(ident).__biextract__()
 

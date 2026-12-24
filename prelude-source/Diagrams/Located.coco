@@ -35,7 +35,9 @@ data Located[A](loc: Point, unLoc: A):
     -- which is parametric, enveloped, and so on, if what's in it is
     """
 
-    def __moveOriginTo__(self, o: Point) -> Located[A] = Located(moveOriginTo(o, self.loc), self.unLoc)
+    def __moveOriginTo__(self, o: Point) -> Located[A] = Located(
+        moveOriginTo(o, self.loc), self.unLoc
+    )
 
     def __transform__(self, t: Transformation) -> Located[A] =
         Located(papply(t, self.loc), transform(dropTransl(t), self.unLoc))
@@ -44,7 +46,9 @@ data Located[A](loc: Point, unLoc: A):
 
     def __getTrace__(self) -> Trace = moveTo(self.loc, getTrace(self.unLoc))
 
-    def __qualify__(self, name: Name) -> Located[A] = Located(self.loc, _qualify(name, self.unLoc))
+    def __qualify__(self, name: Name) -> Located[A] = Located(
+        self.loc, _qualify(name, self.unLoc)
+    )
 
     def _moved(self, v: T.Any) -> Point = P(self.loc.unP + v)
 
@@ -65,11 +69,15 @@ data Located[A](loc: Point, unLoc: A):
     def __section__(self, t1: float, t2: float) -> Located[A] =
         Located(self.__atParam__(t1), section(self.unLoc, t1, t2))
 
-    def __reverseDomain__(self) -> Located[A] = Located(self.__atEnd__(), reverseDomain(self.unLoc))
+    def __reverseDomain__(self) -> Located[A] = Located(
+        self.__atEnd__(), reverseDomain(self.unLoc)
+    )
 
     def __arcLengthBounded__(self, eps: float) -> (float; float) = arcLengthBounded(eps, self.unLoc)
 
-    def __arcLengthToParam__(self, eps: float, length: float) -> float = arcLengthToParam(eps, self.unLoc, length)
+    def __arcLengthToParam__(self, eps: float, length: float) -> float = (
+        arcLengthToParam(eps, self.unLoc, length)
+    )
 
     def __tangentAtParam__(self, t: float) -> T.Any = tangentAtParam(self.unLoc, t)
 

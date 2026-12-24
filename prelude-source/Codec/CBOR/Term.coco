@@ -46,14 +46,24 @@ def _encoded(term: Term) -> bytes$[]:
             return (
                 (_head(0, x),) if 0 <= x < 1 << 64
                 else (_head(1, -1 - x),) if -1 << 64 <= x < 0
-                else _encoded(TTagged(2 if x > 0 else 3, _big_endian(x if x > 0 else -1 - x)))
+                else _encoded(
+                    TTagged(2 if x > 0 else 3, _big_endian(x if x > 0 else -1 - x))
+                )
             )
         case x `isinstance` float:
             return (_float(x),)
         case x `isinstance` bytes:
             return (_head(2, len(x)), x)
         case x `isinstance` dict:
-            return (_head(5, len(x)), *(part for key, y in x.items() for z in (key, y) for part in _encoded(z)))
+            return (
+                _head(5, len(x)),
+                *(
+                    part
+                    for key, y in x.items()
+                    for z in (key, y)
+                    for part in _encoded(z)
+                ),
+            )
         case TTagged(tag, inner):
             return (_head(6, tag), *_encoded(inner))
         case TSimple(n):
@@ -73,7 +83,13 @@ def _head(major: int, n: int) -> bytes:
     if n < 24:
         return bytes((kind | n,))
     size, format_ = (
-        (24, "B") if n < 1 << 8 else (25, ">H") if n < 1 << 16 else (26, ">I") if n < 1 << 32 else (27, ">Q")
+        (24, "B")
+        if n < 1 << 8
+        else (25, ">H")
+        if n < 1 << 16
+        else (26, ">I")
+        if n < 1 << 32
+        else (27, ">Q")
     )
     return bytes((kind | size,)) + _struct.pack(format_, n)
 
@@ -84,7 +100,9 @@ _FLOATS: ((bytes; str))[] = [(b"\xf9", ">e"), (b"\xfa", ">f"), (b"\xfb", ">d")]
 def _float(x: float) -> bytes:
     if x != x:
         return b"\xf9\x7e\x00"
-    return next(head + packed for head, format_ in _FLOATS for packed in _packed(format_, x))
+    return next(
+        head + packed for head, format_ in _FLOATS for packed in _packed(format_, x)
+    )
 
 
 def _packed(format_: str, x: float) -> bytes[]:
@@ -107,8 +125,16 @@ def decodeTerm(encoded: bytes) -> Either[str, Term]:
     try:
         term, end = _decoded(encoded, 0)
     except (ValueError, IndexError, _struct.error, TypeError, RecursionError) as err:
-        return Left(str(err) if err `isinstance` ValueError else "the end of the input is missing")
-    return Right(term) if end == len(encoded) else Left(f"there are {len(encoded) - end} bytes left after the term")
+        return Left(
+            str(err)
+            if err `isinstance` ValueError
+            else "the end of the input is missing"
+        )
+    return (
+        Right(term)
+        if end == len(encoded)
+        else Left(f"there are {len(encoded) - end} bytes left after the term")
+    )
 
 
 data _Break()

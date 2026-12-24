@@ -56,7 +56,9 @@ case def _stronger:
 
 def _wait_for_throws(concerning: (int, BaseException) -> bool) -> None:
     """Waits until no throw in progress is one that concerns us (they only take an instant)."""
-    while _throwing and any(concerning(tid, exc) for tid, exc in tuple(_throwing.values())):
+    while _throwing and any(
+        concerning(tid, exc) for tid, exc in tuple(_throwing.values())
+    ):
         _time.sleep(0)
 
 
@@ -255,7 +257,11 @@ def _deadlocked(wait: _Wait) -> bool:
     )
 
 
-def _wait_until(step: () -> T.Any, ready: () -> bool, blocked: () -> BaseException) -> None:
+def _wait_until(
+    step: () -> T.Any,
+    ready: () -> bool,
+    blocked: () -> BaseException,
+) -> None:
     """
     Repeats step, which should wait for a moment, until ready(), as an
     interruptible operation: as in GHC, exceptions thrown to the thread
@@ -285,7 +291,11 @@ def _wait_until(step: () -> T.Any, ready: () -> bool, blocked: () -> BaseExcepti
             _waits[me] = outer  # NOQA (each thread's current wait)
 
 
-def _wait_on(cond: _threading.Condition, ready: () -> bool, blocked: () -> BaseException) -> None =
+def _wait_on(
+    cond: _threading.Condition,
+    ready: () -> bool,
+    blocked: () -> BaseException,
+) -> None =
     """_wait_until for something that's announced on cond, which the caller holds."""
     _wait_until(() => cond.wait(0.05), ready, blocked)
 
@@ -300,8 +310,14 @@ def _async_raise(thread_ident: int, exc: BaseException) -> None:
     else:
         _arriving.pop(getattr(exc, "_thrown_to"), None)  # NOQA (see above)
     setattr(exc, "_thrown_to", thread_ident)  # NOQA (so that _throwing_again can recognize it)
-    carrier = type(type(exc).__name__, (type(exc),), {"__new__": (def (cls, *args, **kwargs) => exc)})
-    _ctypes.pythonapi.PyThreadState_SetAsyncExc(_ctypes.c_ulong(thread_ident), _ctypes.py_object(carrier))
+    carrier = type(
+        type(exc).__name__,
+        (type(exc),),
+        {"__new__": (def (cls, *args, **kwargs) => exc)},
+    )
+    _ctypes.pythonapi.PyThreadState_SetAsyncExc(
+        _ctypes.c_ulong(thread_ident), _ctypes.py_object(carrier)
+    )
 
 
 def _is_running(frame: _types.FrameType, tid: int) -> bool =
@@ -316,7 +332,11 @@ case def _unwind:
     case(frame) = (frame, frame.f_back)
 
 
-def _throw_after(frame: _types.FrameType, thread: _threading.Thread, exc: BaseException) -> None:
+def _throw_after(
+    frame: _types.FrameType,
+    thread: _threading.Thread,
+    exc: BaseException,
+) -> None:
     """Throws exc to thread once it has left frame."""
     while thread.ident is not None and _is_running(frame, thread.ident):
         _time.sleep(0.0005)
@@ -340,7 +360,8 @@ def _throwing_again(hook: T.Any -> T.Any) -> T.Any -> T.Any:
         else:
             _arriving.pop(_threading.get_ident(), None)  # NOQA (it's thrown again below)
             _threading.Thread(
-                target=_throw_after$(_sys._getframe(), _threading.current_thread(), exc), daemon=True
+                target=_throw_after$(_sys._getframe(), _threading.current_thread(), exc),
+                daemon=True,
             ).start()
 
     setattr(throw_again, "_throws_again", True)  # NOQA (initialization)
@@ -357,7 +378,11 @@ def _throw_to(thread: _threading.Thread, exc: BaseException) -> None:
     key = object()
     try:
         _throwing[key] = (tid, exc)  # NOQA (announcing the throw)
-        if getattr(thread, "_finished", False) or getattr(exc, "_withdrawn", False) or not thread.is_alive():
+        if (
+            getattr(thread, "_finished", False)
+            or getattr(exc, "_withdrawn", False)
+            or not thread.is_alive()
+        ):
             pass
         elif _mask_states.get(tid, Unmasked()) `isinstance` Unmasked:
             _async_raise(tid, exc)

@@ -6,7 +6,11 @@ import typing as T
 from prelude.base.types import Just, nothing
 from prelude.Text.HTML.TagSoup import *  # NOQA (every name)
 from prelude.Text.HTML.TagSoup import operator ~==, operator ~/=
-from prelude.Text.HTML.TagSoup.Entity import escapeXML, lookupNamedEntity, lookupNumericEntity
+from prelude.Text.HTML.TagSoup.Entity import (
+    escapeXML,
+    lookupNamedEntity,
+    lookupNumericEntity,
+)
 from prelude.Text.HTML.TagSoup.Match import (
     anyAttrLit,
     anyAttrNameLit,
@@ -101,7 +105,9 @@ def test_parse() -> None:
 
 
 def test_positions() -> None:
-    def tags(page: str) -> T.List[Tag[str]] = parseTagsOptions(ParseOptions(optTagPosition=True), page)
+    def tags(page: str) -> T.List[Tag[str]] = parseTagsOptions(
+        ParseOptions(optTagPosition=True), page
+    )
 
     a = [TagPosition(1, 1), TagOpen("a", [])]
     div = [TagPosition(1, 1), TagOpen("div", [])]
@@ -128,7 +134,10 @@ def test_positions() -> None:
     ]
     assert [tags(page) for page, _ in cases] == [found for _, found in cases]
     assert parseTagsOptions(ParseOptions(True, True), "neil &foo bar") == [
-        TagPosition(1, 1), TagText("neil &foo bar"), TagPosition(1, 6), TagWarning("Unknown entity: foo"),
+        TagPosition(1, 1),
+        TagText("neil &foo bar"),
+        TagPosition(1, 6),
+        TagWarning("Unknown entity: foo"),
         TagPosition(1, 6), TagWarning('Expected ";"'),
     ]
 
@@ -136,10 +145,32 @@ def test_positions() -> None:
 def test_options() -> None:
     generator = random.Random(1)
     pieces = [
-        "<", ">", "/", "&", ";", "#", "x", "'", '"', "=", "?", "!", "-", "--", " ", "a", "amp", "script", "<b", "</b",
+        "<",
+        ">",
+        "/",
+        "&",
+        ";",
+        "#",
+        "x",
+        "'",
+        '"',
+        "=",
+        "?",
+        "!",
+        "-",
+        "--",
+        " ",
+        "a",
+        "amp",
+        "script",
+        "<b",
+        "</b",
         "1", "\n", "[CDATA[", "]]>",
     ]
-    pages = ["".join(generator.choices(pieces, k=generator.randrange(20))) for _ in range(1500)]
+    pages = [
+        "".join(generator.choices(pieces, k=generator.randrange(20)))
+        for _ in range(1500)
+    ]
 
     def is_right(options: ParseOptions, page: str) -> bool:
         tags = parseTagsOptions(options, page)
@@ -150,15 +181,28 @@ def test_options() -> None:
             ))
             and (options.optTagWarning or not any(map(isTagWarning, tags)))
             and (
-                all(isTagPosition(tag) == (i % 2 == 0) for i, tag in enumerate(tags)) and len(tags) % 2 == 0
+                all(
+                    isTagPosition(tag) == (i % 2 == 0) for i, tag in enumerate(tags)
+                ) and len(tags) % 2 == 0
                 if options.optTagPosition else not any(map(isTagPosition, tags))
             )
         )
 
     options = [
-        ParseOptions(p, w, optTagTextMerge=m) for p in (True, False) for w in (True, False) for m in (True, False)
+        ParseOptions(p, w, optTagTextMerge=m)
+        for p in (True, False)
+        for w in (True, False)
+        for m in (True, False)
     ]
-    assert [(page, option) for page in pages for option in options if not is_right(option, page)] == []
+    assert (
+        [
+            (page, option)
+            for page in pages
+            for option in options
+            if not is_right(option, page)
+        ]
+        == []
+    )
     # what's written is read back as the same thing
     rendered = [renderTags(parseTags(page)) for page in pages]
     assert [page for page in rendered if renderTags(parseTags(page)) != page] == []
@@ -180,14 +224,22 @@ def test_render() -> None:
         ('<a test="a&apos;b">', '<a test="a&#39;b">'),
     ]
     assert [renderTags(parseTags(page)) for page, _ in cases] == [html for _, html in cases]
-    assert escapeHTML("this is a &\" <test> '") == "this is a &amp;&quot; &lt;test&gt; &#39;"
-    assert renderTagsOptions(RenderOptions(optMinimize=const(True)), parseTags("<p a></p>")) == "<p a />"
+    assert (
+        escapeHTML("this is a &\" <test> '")
+        == "this is a &amp;&quot; &lt;test&gt; &#39;"
+    )
+    assert (
+        renderTagsOptions(RenderOptions(optMinimize=const(True)), parseTags("<p a></p>"))
+        == "<p a />"
+    )
 
 
 def test_bytes() -> None:
     page = "<p>caf\xe9 &rarr; ".encode() + b"\xff</p>"
     tags = parseTags(page)
-    assert tags == [TagOpen(b"p", []), TagText("caf\xe9 \u2192 ".encode() + b"\xff"), TagClose(b"p")]
+    assert tags == [
+        TagOpen(b"p", []), TagText("caf\xe9 \u2192 ".encode() + b"\xff"), TagClose(b"p")
+    ]
     assert renderTags(tags) == page.replace(b"&rarr;", "\u2192".encode())
     assert tags[0] ~== "<p>" and innerText(tags) == tags[1][0]
     assert (castString(str, b"a"), cons("\xe9", b"a"), uncons("ab"), uncons(b"")) == (
@@ -200,14 +252,22 @@ def test_entities() -> None:
     assert [lookupNumericEntity(x) for x in ("65", "x41", "X4e", "Haskell", "", "89439085908539082")] == [
         Just("A"), Just("A"), Just("N"), nothing, nothing, nothing
     ]
-    assert (lookupNamedEntity("amp"), lookupNamedEntity("haskell")) == (Just("&"), nothing)
+    assert (lookupNamedEntity("amp"), lookupNamedEntity("haskell")) == (
+        Just("&"), nothing
+    )
     assert escapeXML("hello & world") == "hello &amp; world"
     mine = parseOptionsEntities(name => Just("!") if name == "me;" else nothing)
-    assert parseTagsOptions(mine, "<a b='&me;'>&me; &amp;") == [TagOpen("a", [("b", "!")]), TagText("! &amp;")]
+    assert parseTagsOptions(mine, "<a b='&me;'>&me; &amp;") == [
+        TagOpen("a", [("b", "!")]), TagText("! &amp;")
+    ]
 
 
 def test_combinators() -> None:
-    assert TagText("test") ~== TagText("") and TagText("test") ~== TagText("test") and TagText("test") ~== "test"
+    assert (
+        TagText("test") ~== TagText("")
+        and TagText("test") ~== TagText("test")
+        and TagText("test") ~== "test"
+    )
     assert TagText("test") ~/= TagText("soup")
     assert TagOpen("test", []) ~== "<test>" and TagOpen("test", []) ~/= "<soup>"
     assert TagComment("foo") ~== "<!--foo-->" and TagComment("bar") ~/= "<!--foo-->"
@@ -219,18 +279,34 @@ def test_combinators() -> None:
     page = "<ul><li class=new>One <b>1</b></li><li>Two</li><li class=new>Three</li></ul>"
     tags = parseTags(page)
     items = sections((. ~== "<li class=new>"), tags)
-    assert [innerText(list(takewhile(tag => tag ~/= "</li>", item))) for item in items] == ["One 1", "Three"]
-    assert sections((.=="c"), "abcbcde") == ["cbcde", "cde"] and partitions((.=="c"), "abcbcde") == ["cb", "cde"]
-    assert (fromAttrib("href", link), fromAttrib("id", link), fromTagText(TagText("t"))) == ("/", "", "t")
+    assert (
+        [innerText(list(takewhile(tag => tag ~/= "</li>", item))) for item in items]
+        == ["One 1", "Three"]
+    )
+    assert (
+        sections((.=="c"), "abcbcde") == ["cbcde", "cde"]
+        and partitions((.=="c"), "abcbcde") == ["cb", "cde"]
+    )
+    assert (
+        (fromAttrib("href", link), fromAttrib("id", link), fromTagText(TagText("t")))
+        == ("/", "", "t")
+    )
     assert canonicalizeTags(parseTags("<!doctype html><P Class=A>x</P>")) == [
-        TagOpen("!DOCTYPE", [("html", "")]), TagOpen("p", [("class", "A")]), TagText("x"), TagClose("p")
+        TagOpen("!DOCTYPE", [("html", "")]),
+        TagOpen("p", [("class", "A")]),
+        TagText("x"),
+        TagClose("p"),
     ]
-    assert tagText(const(True), TagText("test")) and tagOpenNameLit("table", TagOpen("table", [("id", "name")]))
+    assert tagText(const(True), TagText("test")) and tagOpenNameLit(
+        "table", TagOpen("table", [("id", "name")])
+    )
     table = TagOpen("table", [("id", "name")])
     assert tagOpenLit("table", anyAttrLit$(("id", "name")), table) and tagOpenLit(
         "table", anyAttrNameLit$("id"), table
     )
-    assert getTagContent("li", const(True), tags) == [TagText("One "), TagOpen("b", []), TagText("1"), TagClose("b")]
+    assert getTagContent("li", const(True), tags) == [
+        TagText("One "), TagOpen("b", []), TagText("1"), TagClose("b")
+    ]
 
 
 def test_tree() -> None:
@@ -238,18 +314,28 @@ def test_tree() -> None:
     trees = parseTree(page)
     assert trees == [
         TagBranch("p", [], [
-            TagLeaf(TagText("a")), TagBranch("b", [("c", "1")], [TagLeaf(TagText("d"))]), TagLeaf(TagOpen("br", [])),
+            TagLeaf(TagText("a")),
+            TagBranch("b", [("c", "1")], [TagLeaf(TagText("d"))]),
+            TagLeaf(TagOpen("br", [])),
             TagLeaf(TagText("e")),
         ]),
         TagLeaf(TagClose("i")), TagLeaf(TagText("f")),
     ]
-    assert flattenTree(trees) == parseTags(page) and renderTree(trees) == page.replace("1", '"1"')
+    assert flattenTree(trees) == parseTags(page) and renderTree(trees) == page.replace(
+        "1", '"1"'
+    )
     assert len(universeTree(trees)) == 8
     without_b = transformTree(
-        tree => tree.inside if tree `isinstance` TagBranch and tree.name == "b" else [tree], trees
+        tree => tree.inside if tree `isinstance` TagBranch and tree.name == "b" else [
+            tree
+        ],
+        trees,
     )
     assert renderTree(without_b) == "<p>ad<br>e</p></i>f"
     # an end that nothing began makes leaves of everything before it
     assert parseTree("<a></b></a>") == [TagLeaf(tag) for tag in parseTags("<a></b></a>")]
     assert parseTree("<a><b></a>") == [TagBranch("a", [], [TagLeaf(TagOpen("b", []))])]
-    assert renderTree([tree.__fmap__(str.upper) for tree in trees[:1]]) == '<P>A<B C="1">D</B><BR>E</P>'
+    assert (
+        renderTree([tree.__fmap__(str.upper) for tree in trees[:1]])
+        == '<P>A<B C="1">D</B><BR>E</P>'
+    )

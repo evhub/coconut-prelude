@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x497e780a
+# __coconut_hash__ = 0x7ead9048
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Network/Wreq/Lens.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -153,7 +153,8 @@ def assoc2(key: T.Any) -> Lens:  #45 (line in Coconut source)
     """  #49 (line in Coconut source)
     return _coconut_tail_call_of(lens)(  #50 (line in Coconut source)
         lambda pairs: [x for k, x in pairs if k == key],  #51 (line in Coconut source)
-        lambda pairs, xs: [*((key, x) for x in xs), *((k, x) for k, x in pairs if k != key)])  #52 (line in Coconut source)
+        lambda pairs, xs: [  #52 (line in Coconut source)
+            *((key, x) for x in xs), *((k, x) for k, x in pairs if k != key)])  #53 (line in Coconut source)
 
 
 # Options:
@@ -163,288 +164,295 @@ def assoc2(key: T.Any) -> Lens:  #45 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(assoc2)  #45 (line in Coconut source)
 
 
-manager: Lens = field("manager")  #60 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #60 (line in Coconut source)
-#: proxy :: Lens' Options (Maybe Proxy)
-proxy: Lens = field("proxy")  #62 (line in Coconut source)
+manager: Lens = field("manager")  #62 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #62 (line in Coconut source)
-#: auth :: Lens' Options (Maybe Auth)
-auth: Lens = field("auth")  #64 (line in Coconut source)
+#: proxy :: Lens' Options (Maybe Proxy)
+proxy: Lens = field("proxy")  #64 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #64 (line in Coconut source)
-#: headers :: Lens' Options [Header]
-headers: Lens = field("headers")  #66 (line in Coconut source)
+#: auth :: Lens' Options (Maybe Auth)
+auth: Lens = field("auth")  #66 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #66 (line in Coconut source)
-#: params :: Lens' Options [(Text, Text)]
-params: Lens = field("params")  #68 (line in Coconut source)
+#: headers :: Lens' Options [Header]
+headers: Lens = field("headers")  #68 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #68 (line in Coconut source)
+#: params :: Lens' Options [(Text, Text)]
+params: Lens = field("params")  #70 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #70 (line in Coconut source)
 #: redirects :: Lens' Options Int
 #: -- how many redirects to follow
-redirects: Lens = field("redirects")  #71 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #71 (line in Coconut source)
-#: cookies :: Lens' Options (Maybe CookieJar)
-cookies: Lens = field("cookies")  #73 (line in Coconut source)
+redirects: Lens = field("redirects")  #73 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #73 (line in Coconut source)
+#: cookies :: Lens' Options (Maybe CookieJar)
+cookies: Lens = field("cookies")  #75 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #75 (line in Coconut source)
 #: checkResponse :: Lens' Options (Maybe ResponseChecker)
 #: -- instead of throwing for any response that isn't a success
-checkResponse: Lens = field("checkResponse")  #76 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #76 (line in Coconut source)
+checkResponse: Lens = field("checkResponse")  #78 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #78 (line in Coconut source)
 
 
-def header(name: _coconut.typing.Union[CI[bytes], bytes, str]) -> Lens:  #79 (line in Coconut source)
+def header(name: _coconut.typing.Union[CI[bytes], bytes, str]) -> Lens:  #81 (line in Coconut source)
     """
     header :: HeaderName -> Lens' Options [ByteString]
     -- the values of one header, which can be given as strs
-    """  #83 (line in Coconut source)
-    return _coconut_forward_compose(lens(ident, lambda _, values: [_to_bytes(value) for value in values]), assoc2(_header_name(name)), headers)  #84 (line in Coconut source)
+    """  #85 (line in Coconut source)
+    return (  #86 (line in Coconut source)
+        _coconut_forward_compose(lens(ident, lambda _, values: [_to_bytes(value) for value in values]),  #89 (line in Coconut source)
+        assoc2(_header_name(name)), headers))  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(header)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(header)  #81 (line in Coconut source)
 
 
-def param(name: str) -> Lens:  #87 (line in Coconut source)
+def param(name: str) -> Lens:  #93 (line in Coconut source)
     """
     param :: Text -> Lens' Options [Text]
     -- the values of one parameter of the query
-    """  #91 (line in Coconut source)
-    return _coconut_forward_compose(assoc2(name), params)  #92 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return _coconut_forward_compose(assoc2(name), params)  #98 (line in Coconut source)
 
 
 #: _CookieJar :: Iso' CookieJar [Cookie]
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(param)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(param)  #93 (line in Coconut source)
 
 
-_CookieJar: Iso = iso(destroyCookieJar, createCookieJar)  #96 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #96 (line in Coconut source)
+_CookieJar: Iso = iso(destroyCookieJar, createCookieJar)  #102 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #102 (line in Coconut source)
 
 
-def cookie(name: bytes) -> Traversal:  #99 (line in Coconut source)
+def cookie(name: bytes) -> Traversal:  #105 (line in Coconut source)
     """
     cookie :: ByteString -> Traversal' Options Cookie
-    """  #102 (line in Coconut source)
-    return _coconut_forward_compose(filtered(lambda c: c.cookie_name == name), traversed, _CookieJar, _Just, cookies)  #103 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_forward_compose(filtered(lambda c: c.cookie_name == name), traversed, _CookieJar, _Just, cookies)  #109 (line in Coconut source)
 
 
 # Cookies:
 
 #: cookieName :: Lens' Cookie ByteString
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cookie)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cookie)  #105 (line in Coconut source)
 
 
-cookieName: Lens = field("cookie_name")  #109 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #109 (line in Coconut source)
-#: cookieValue :: Lens' Cookie ByteString
-cookieValue: Lens = field("cookie_value")  #111 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #111 (line in Coconut source)
-#: cookieExpiryTime :: Lens' Cookie UTCTime
-cookieExpiryTime: Lens = field("cookie_expiry_time")  #113 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #113 (line in Coconut source)
-#: cookieDomain :: Lens' Cookie ByteString
-cookieDomain: Lens = field("cookie_domain")  #115 (line in Coconut source)
+cookieName: Lens = field("cookie_name")  #115 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #115 (line in Coconut source)
-#: cookiePath :: Lens' Cookie ByteString
-cookiePath: Lens = field("cookie_path")  #117 (line in Coconut source)
+#: cookieValue :: Lens' Cookie ByteString
+cookieValue: Lens = field("cookie_value")  #117 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #117 (line in Coconut source)
-#: cookieCreationTime :: Lens' Cookie UTCTime
-cookieCreationTime: Lens = field("cookie_creation_time")  #119 (line in Coconut source)
+#: cookieExpiryTime :: Lens' Cookie UTCTime
+cookieExpiryTime: Lens = field("cookie_expiry_time")  #119 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #119 (line in Coconut source)
-#: cookieLastAccessTime :: Lens' Cookie UTCTime
-cookieLastAccessTime: Lens = field("cookie_last_access_time")  #121 (line in Coconut source)
+#: cookieDomain :: Lens' Cookie ByteString
+cookieDomain: Lens = field("cookie_domain")  #121 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #121 (line in Coconut source)
-#: cookiePersistent :: Lens' Cookie Bool
-cookiePersistent: Lens = field("cookie_persistent")  #123 (line in Coconut source)
+#: cookiePath :: Lens' Cookie ByteString
+cookiePath: Lens = field("cookie_path")  #123 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #123 (line in Coconut source)
-#: cookieHostOnly :: Lens' Cookie Bool
-cookieHostOnly: Lens = field("cookie_host_only")  #125 (line in Coconut source)
+#: cookieCreationTime :: Lens' Cookie UTCTime
+cookieCreationTime: Lens = field("cookie_creation_time")  #125 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #125 (line in Coconut source)
-#: cookieSecureOnly :: Lens' Cookie Bool
-cookieSecureOnly: Lens = field("cookie_secure_only")  #127 (line in Coconut source)
+#: cookieLastAccessTime :: Lens' Cookie UTCTime
+cookieLastAccessTime: Lens = field("cookie_last_access_time")  #127 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #127 (line in Coconut source)
-#: cookieHttpOnly :: Lens' Cookie Bool
-cookieHttpOnly: Lens = field("cookie_http_only")  #129 (line in Coconut source)
+#: cookiePersistent :: Lens' Cookie Bool
+cookiePersistent: Lens = field("cookie_persistent")  #129 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #129 (line in Coconut source)
+#: cookieHostOnly :: Lens' Cookie Bool
+cookieHostOnly: Lens = field("cookie_host_only")  #131 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #131 (line in Coconut source)
+#: cookieSecureOnly :: Lens' Cookie Bool
+cookieSecureOnly: Lens = field("cookie_secure_only")  #133 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #133 (line in Coconut source)
+#: cookieHttpOnly :: Lens' Cookie Bool
+cookieHttpOnly: Lens = field("cookie_http_only")  #135 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #135 (line in Coconut source)
 
 
 # Proxies:
 
 #: proxyHost :: Lens' Proxy ByteString
-proxyHost: Lens = field("proxyHost")  #135 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #135 (line in Coconut source)
+proxyHost: Lens = field("proxyHost")  #141 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #141 (line in Coconut source)
 #: proxyPort :: Lens' Proxy Int
-proxyPort: Lens = field("proxyPort")  #137 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #137 (line in Coconut source)
+proxyPort: Lens = field("proxyPort")  #143 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #143 (line in Coconut source)
 
 
 # Responses:
 
 #: responseStatus :: Lens' (Response body) Status
-responseStatus: Lens = field("responseStatus")  #143 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #143 (line in Coconut source)
-#: responseVersion :: Lens' (Response body) HttpVersion
-responseVersion: Lens = field("responseVersion")  #145 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #145 (line in Coconut source)
-#: responseHeaders :: Lens' (Response body) ResponseHeaders
-responseHeaders: Lens = field("responseHeaders")  #147 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #147 (line in Coconut source)
-#: responseBody :: Lens (Response body0) (Response body1) body0 body1
-responseBody: Lens = field("responseBody")  #149 (line in Coconut source)
+responseStatus: Lens = field("responseStatus")  #149 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #149 (line in Coconut source)
-#: responseCookieJar :: Lens' (Response body) CookieJar
-responseCookieJar: Lens = field("responseCookieJar")  #151 (line in Coconut source)
+#: responseVersion :: Lens' (Response body) HttpVersion
+responseVersion: Lens = field("responseVersion")  #151 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #151 (line in Coconut source)
+#: responseHeaders :: Lens' (Response body) ResponseHeaders
+responseHeaders: Lens = field("responseHeaders")  #153 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #153 (line in Coconut source)
+#: responseBody :: Lens (Response body0) (Response body1) body0 body1
+responseBody: Lens = field("responseBody")  #155 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #155 (line in Coconut source)
+#: responseCookieJar :: Lens' (Response body) CookieJar
+responseCookieJar: Lens = field("responseCookieJar")  #157 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #157 (line in Coconut source)
 
 
-def responseHeader(name: _coconut.typing.Union[CI[bytes], bytes, str]) -> Traversal:  #154 (line in Coconut source)
+def responseHeader(name: _coconut.typing.Union[CI[bytes], bytes, str]) -> Traversal:  #160 (line in Coconut source)
     """
     responseHeader :: HeaderName -> Traversal' (Response body) ByteString
-    """  #157 (line in Coconut source)
-    return _coconut_forward_compose(assoc(_header_name(name)), responseHeaders)  #158 (line in Coconut source)
+    """  #163 (line in Coconut source)
+    return _coconut_forward_compose(assoc(_header_name(name)), responseHeaders)  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(responseHeader)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(responseHeader)  #160 (line in Coconut source)
 
 
-def responseCookie(name: bytes) -> Fold:  #161 (line in Coconut source)
+def responseCookie(name: bytes) -> Fold:  #167 (line in Coconut source)
     """
     responseCookie :: ByteString -> Fold (Response body) Cookie
-    """  #164 (line in Coconut source)
-    return _coconut_forward_compose(filtered(lambda c: c.cookie_name == name), folding(destroyCookieJar), responseCookieJar)  #165 (line in Coconut source)
+    """  #170 (line in Coconut source)
+    return (  #171 (line in Coconut source)
+        _coconut_forward_compose(filtered(lambda c: c.cookie_name == name),  #174 (line in Coconut source)
+        folding(destroyCookieJar), responseCookieJar))  #173 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(responseCookie)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(responseCookie)  #167 (line in Coconut source)
 
 
-def responseLink(name: bytes, value: bytes) -> Fold:  #168 (line in Coconut source)
+def responseLink(name: bytes, value: bytes) -> Fold:  #178 (line in Coconut source)
     """
     responseLink :: ByteString -> ByteString -> Fold (Response body) Link
     -- the links with a parameter that has this value, such as rel and next
-    """  #172 (line in Coconut source)
-    return _coconut_forward_compose(filtered(lambda link: (name, value) in link.linkParams), folding(links), responseHeader("Link"))  #173 (line in Coconut source)
+    """  #182 (line in Coconut source)
+    return (  #183 (line in Coconut source)
+        _coconut_forward_compose(filtered(lambda link: (name, value) in link.linkParams),  #186 (line in Coconut source)
+        folding(links),  #185 (line in Coconut source)
+        responseHeader("Link")))  #184 (line in Coconut source)
 
 
 #: statusCode :: Lens' Status Int
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(responseLink)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(responseLink)  #178 (line in Coconut source)
 
 
-statusCode: Lens = field("statusCode")  #177 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #177 (line in Coconut source)
+statusCode: Lens = field("statusCode")  #191 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #191 (line in Coconut source)
 #: statusMessage :: Lens' Status ByteString
-statusMessage: Lens = field("statusMessage")  #179 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #179 (line in Coconut source)
+statusMessage: Lens = field("statusMessage")  #193 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #193 (line in Coconut source)
 
 #: hrFinalRequest :: Lens' (HistoriedResponse body) Request
-hrFinalRequest: Lens = field("hrFinalRequest")  #182 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #182 (line in Coconut source)
+hrFinalRequest: Lens = field("hrFinalRequest")  #196 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #196 (line in Coconut source)
 #: hrFinalResponse :: Lens' (HistoriedResponse body) (Response body)
-hrFinalResponse: Lens = field("hrFinalResponse")  #184 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #184 (line in Coconut source)
+hrFinalResponse: Lens = field("hrFinalResponse")  #198 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #198 (line in Coconut source)
 #: hrRedirects :: Lens' (HistoriedResponse body) [(Request, Response ByteString)]
-hrRedirects: Lens = field("hrRedirects")  #186 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #186 (line in Coconut source)
+hrRedirects: Lens = field("hrRedirects")  #200 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #200 (line in Coconut source)
 
 #: linkURL :: Lens' Link ByteString
-linkURL: Lens = field("linkURL")  #189 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #189 (line in Coconut source)
+linkURL: Lens = field("linkURL")  #203 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #203 (line in Coconut source)
 #: linkParams :: Lens' Link [(ByteString, ByteString)]
-linkParams: Lens = field("linkParams")  #191 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #191 (line in Coconut source)
+linkParams: Lens = field("linkParams")  #205 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #205 (line in Coconut source)
 
 
 # Parts of a form:
 
 #: partName :: Lens' Part Text
-partName: Lens = field("partName")  #197 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #197 (line in Coconut source)
+partName: Lens = field("partName")  #211 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #211 (line in Coconut source)
 #: partFileName :: Lens' Part (Maybe String)
-partFileName: Lens = field("partFilename")  #199 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #199 (line in Coconut source)
+partFileName: Lens = field("partFilename")  #213 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #213 (line in Coconut source)
 #: partContentType :: Lens' Part (Maybe MimeType)
-partContentType: Lens = field("partContentType")  #201 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #201 (line in Coconut source)
+partContentType: Lens = field("partContentType")  #215 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #215 (line in Coconut source)
 #: partGetBody :: Lens' Part (IO RequestBody)
-partGetBody: Lens = field("partGetBody")  #203 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #203 (line in Coconut source)
+partGetBody: Lens = field("partGetBody")  #217 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #217 (line in Coconut source)
 
 
 # Parsing:
 
 
-@_coconut_tco  #209 (line in Coconut source)
-def atto(p: Parser[T.Any]) -> Fold:  #209 (line in Coconut source)
+@_coconut_tco  #223 (line in Coconut source)
+def atto(p: Parser[T.Any]) -> Fold:  #223 (line in Coconut source)
     """
     atto :: Parser a -> Fold ByteString a
     -- what one of Attoparsec's parsers gives, if it succeeds
-    """  #213 (line in Coconut source)
-    return _coconut_tail_call_of(folding)(lambda s: (map)(((lambda _coconut_obj: _coconut_obj.x) if TYPE_CHECKING else _coconut.operator.attrgetter("x")), [x for x in (parseOnly(p, s),) if (isinstance)(x, Right)]))  #214 (line in Coconut source)
+    """  #227 (line in Coconut source)
+    return _coconut_tail_call_of(folding)(lambda s: (map)(((lambda _coconut_obj: _coconut_obj.x) if TYPE_CHECKING else _coconut.operator.attrgetter("x")), [x for x in (parseOnly(p, s),) if (isinstance)(x, Right)]))  #228 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(atto)  #209 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(atto)  #223 (line in Coconut source)
 
 
-@_coconut_tco  #217 (line in Coconut source)
-def atto_(p: Parser[T.Any]) -> Fold:  #217 (line in Coconut source)
+@_coconut_tco  #231 (line in Coconut source)
+def atto_(p: Parser[T.Any]) -> Fold:  #231 (line in Coconut source)
     """
     atto_ :: Parser a -> Fold ByteString a
     -- atto, but only if the parser gets to the end
-    """  #221 (line in Coconut source)
-    return _coconut_tail_call_of(atto)(p.__bind__(lambda x: endOfInput.__fmap__(const(x))))  #222 (line in Coconut source)
+    """  #235 (line in Coconut source)
+    return _coconut_tail_call_of(atto)(p.__bind__(lambda x: endOfInput.__fmap__(const(x))))  #236 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(atto_)  #217 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(atto_)  #231 (line in Coconut source)
 
 
-__all__ = [  #225 (line in Coconut source)
-    "Cookie",  #226 (line in Coconut source)
-    "Proxy",  #227 (line in Coconut source)
-    "Response",  #228 (line in Coconut source)
-    "Part",  #229 (line in Coconut source)
-    "Status",  #230 (line in Coconut source)
-    "Link",  #231 (line in Coconut source)
-    "Options",  #232 (line in Coconut source)
-    "ResponseChecker",  #233 (line in Coconut source)
-    "assoc",  #234 (line in Coconut source)
-    "assoc2",  #235 (line in Coconut source)
-    "manager",  #236 (line in Coconut source)
-    "proxy",  #237 (line in Coconut source)
-    "auth",  #238 (line in Coconut source)
-    "headers",  #239 (line in Coconut source)
-    "params",  #240 (line in Coconut source)
-    "redirects",  #241 (line in Coconut source)
-    "cookies",  #242 (line in Coconut source)
-    "checkResponse",  #243 (line in Coconut source)
-    "header",  #244 (line in Coconut source)
-    "param",  #245 (line in Coconut source)
-    "cookie",  #246 (line in Coconut source)
-    "cookieName",  #247 (line in Coconut source)
-    "cookieValue",  #248 (line in Coconut source)
-    "cookieExpiryTime",  #249 (line in Coconut source)
-    "cookieDomain",  #250 (line in Coconut source)
-    "cookiePath",  #251 (line in Coconut source)
-    "cookieCreationTime",  #252 (line in Coconut source)
-    "cookieLastAccessTime",  #253 (line in Coconut source)
-    "cookiePersistent",  #254 (line in Coconut source)
-    "cookieHostOnly",  #255 (line in Coconut source)
-    "cookieSecureOnly",  #256 (line in Coconut source)
-    "cookieHttpOnly",  #257 (line in Coconut source)
-    "proxyHost",  #258 (line in Coconut source)
-    "proxyPort",  #259 (line in Coconut source)
-    "responseStatus",  #260 (line in Coconut source)
-    "responseVersion",  #261 (line in Coconut source)
-    "responseHeaders",  #262 (line in Coconut source)
-    "responseBody",  #263 (line in Coconut source)
-    "responseCookieJar",  #264 (line in Coconut source)
-    "responseHeader",  #265 (line in Coconut source)
-    "responseCookie",  #266 (line in Coconut source)
-    "responseLink",  #267 (line in Coconut source)
-    "statusCode",  #268 (line in Coconut source)
-    "statusMessage",  #269 (line in Coconut source)
-    "hrFinalRequest",  #270 (line in Coconut source)
-    "hrFinalResponse",  #271 (line in Coconut source)
-    "hrRedirects",  #272 (line in Coconut source)
-    "linkURL",  #273 (line in Coconut source)
-    "linkParams",  #274 (line in Coconut source)
-    "partName",  #275 (line in Coconut source)
-    "partFileName",  #276 (line in Coconut source)
-    "partContentType",  #277 (line in Coconut source)
-    "partGetBody",  #278 (line in Coconut source)
-    "atto",  #279 (line in Coconut source)
-    "atto_"]  #280 (line in Coconut source)
+__all__ = [  #239 (line in Coconut source)
+    "Cookie",  #240 (line in Coconut source)
+    "Proxy",  #241 (line in Coconut source)
+    "Response",  #242 (line in Coconut source)
+    "Part",  #243 (line in Coconut source)
+    "Status",  #244 (line in Coconut source)
+    "Link",  #245 (line in Coconut source)
+    "Options",  #246 (line in Coconut source)
+    "ResponseChecker",  #247 (line in Coconut source)
+    "assoc",  #248 (line in Coconut source)
+    "assoc2",  #249 (line in Coconut source)
+    "manager",  #250 (line in Coconut source)
+    "proxy",  #251 (line in Coconut source)
+    "auth",  #252 (line in Coconut source)
+    "headers",  #253 (line in Coconut source)
+    "params",  #254 (line in Coconut source)
+    "redirects",  #255 (line in Coconut source)
+    "cookies",  #256 (line in Coconut source)
+    "checkResponse",  #257 (line in Coconut source)
+    "header",  #258 (line in Coconut source)
+    "param",  #259 (line in Coconut source)
+    "cookie",  #260 (line in Coconut source)
+    "cookieName",  #261 (line in Coconut source)
+    "cookieValue",  #262 (line in Coconut source)
+    "cookieExpiryTime",  #263 (line in Coconut source)
+    "cookieDomain",  #264 (line in Coconut source)
+    "cookiePath",  #265 (line in Coconut source)
+    "cookieCreationTime",  #266 (line in Coconut source)
+    "cookieLastAccessTime",  #267 (line in Coconut source)
+    "cookiePersistent",  #268 (line in Coconut source)
+    "cookieHostOnly",  #269 (line in Coconut source)
+    "cookieSecureOnly",  #270 (line in Coconut source)
+    "cookieHttpOnly",  #271 (line in Coconut source)
+    "proxyHost",  #272 (line in Coconut source)
+    "proxyPort",  #273 (line in Coconut source)
+    "responseStatus",  #274 (line in Coconut source)
+    "responseVersion",  #275 (line in Coconut source)
+    "responseHeaders",  #276 (line in Coconut source)
+    "responseBody",  #277 (line in Coconut source)
+    "responseCookieJar",  #278 (line in Coconut source)
+    "responseHeader",  #279 (line in Coconut source)
+    "responseCookie",  #280 (line in Coconut source)
+    "responseLink",  #281 (line in Coconut source)
+    "statusCode",  #282 (line in Coconut source)
+    "statusMessage",  #283 (line in Coconut source)
+    "hrFinalRequest",  #284 (line in Coconut source)
+    "hrFinalResponse",  #285 (line in Coconut source)
+    "hrRedirects",  #286 (line in Coconut source)
+    "linkURL",  #287 (line in Coconut source)
+    "linkParams",  #288 (line in Coconut source)
+    "partName",  #289 (line in Coconut source)
+    "partFileName",  #290 (line in Coconut source)
+    "partContentType",  #291 (line in Coconut source)
+    "partGetBody",  #292 (line in Coconut source)
+    "atto",  #293 (line in Coconut source)
+    "atto_"]  #294 (line in Coconut source)

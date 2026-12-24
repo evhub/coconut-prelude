@@ -133,7 +133,9 @@ def elementsOf(l: Traversal, pred: int -> bool) -> IndexedTraversal =
     elementsOf :: Traversal s t a a -> (Int -> Bool) -> IndexedTraversal Int s t a a
     -- the foci of l at the positions that satisfy pred
     """
-    onFoci$(l, (k, xs) => (k(j, x) if pred(j) else pure(x) for j, (_, x) in enumerate(xs)))
+    onFoci$(
+        l, (k, xs) => (k(j, x) if pred(j) else pure(x) for j, (_, x) in enumerate(xs))
+    )
 
 
 def elements(pred: int -> bool) -> IndexedTraversal =
@@ -172,7 +174,11 @@ data _Unfocused(name: str, val: T.Any) from Polymorphic:
     def __fmap__(self, func: T.Any) -> T.Any = _Unfocused(self.name, func(self.val))
 
     def __ap__(self, other: T.Any) -> T.Any =
-        ap(self `asTypeOf` other, other) if not other `isinstance` Polymorphic else other |> fmap$(self.val)
+        (
+            ap(self `asTypeOf` other, other)
+            if not other `isinstance` Polymorphic
+            else other |> fmap$(self.val)
+        )
 
 
 def _one_focus(name: str, n: int, l: Traversal) -> Lens =
@@ -182,7 +188,9 @@ def _one_focus(name: str, n: int, l: Traversal) -> Lens =
 
 def _run_one(name: str, n: int, k: (T.Any, T.Any) -> T.Any, xs: (T.Any; T.Any)$[]) -> T.Any$[] =
     found = list(xs$[:1] if n == 0 else xs)
-    [pure(x) for _, x in found[:-1]] + [k(*found[-1]) if found else _Unfocused(name, None)]
+    [pure(x) for _, x in found[:-1]] + [
+        k(*found[-1]) if found else _Unfocused(name, None)
+    ]
 
 
 def singular(l: Traversal) -> Lens =
@@ -263,7 +271,11 @@ def holesOf(l: Traversal, s: T.Any) -> T.List[Store[T.Any, T.Any]]:
 holes1Of = holesOf
 
 
-def _at_end(choose: (...) -> T.Any, k: (T.Any, T.Any) -> T.Any, s: _Mapping[T.Any, T.Any]) -> T.Any:
+def _at_end(
+    choose: (...) -> T.Any,
+    k: (T.Any, T.Any) -> T.Any,
+    s: _Mapping[T.Any, T.Any],
+) -> T.Any:
     if not s:
         return pure(s)
     key: T.Any = choose(s)
@@ -398,7 +410,11 @@ def failover(l: Traversal, func: T.Any -> T.Any, s: T.Any) -> Maybe[T.Any] =
     Just(over(l, func, s)) if has(l, s) else nothing
 
 
-def ifailover(l: IndexedTraversal, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> Maybe[T.Any] =
+def ifailover(
+    l: IndexedTraversal,
+    func: (T.Any, T.Any) -> T.Any,
+    s: T.Any,
+) -> Maybe[T.Any] =
     """
     ifailover :: Alternative m => IndexedTraversal i s t a b -> (i -> a -> b) -> s -> m t
     """

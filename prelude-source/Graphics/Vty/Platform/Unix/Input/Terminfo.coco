@@ -7,8 +7,35 @@ import typing as T
 
 from prelude.base.types import Just
 from prelude.Graphics.Vty.Input.Events import (
-    ClassifyMap, EvKey, Key, KBS, KBackTab, KBegin, KCenter, KChar, KDel, KDown, KDownLeft, KDownRight, KEnd, KEnter,
-    KEsc, KFun, KHome, KIns, KLeft, KPageDown, KPageUp, KPause, KRight, KUp, KUpLeft, KUpRight, MCtrl, MMeta, MShift,
+    ClassifyMap,
+    EvKey,
+    Key,
+    KBS,
+    KBackTab,
+    KBegin,
+    KCenter,
+    KChar,
+    KDel,
+    KDown,
+    KDownLeft,
+    KDownRight,
+    KEnd,
+    KEnter,
+    KEsc,
+    KFun,
+    KHome,
+    KIns,
+    KLeft,
+    KPageDown,
+    KPageUp,
+    KPause,
+    KRight,
+    KUp,
+    KUpLeft,
+    KUpRight,
+    MCtrl,
+    MMeta,
+    MShift,
     Modifier,
 )
 from prelude.System.Console.Terminfo.Base import Terminal, getCapability, tiGetOutput1
@@ -69,11 +96,15 @@ visibleChars: ClassifyMap = [_key(chr(n), KChar(chr(n))) for n in range(0x20, 0x
 
 # (without control-I and control-H, which are the tab and backspace keys)
 _control = [
-    (chr(n), KChar(c)) for n, c in enumerate("@abcdefghijklmnopqrstuvwxyz[\\]^_") if c not in "ih"
+    (chr(n), KChar(c))
+    for n, c in enumerate("@abcdefghijklmnopqrstuvwxyz[\\]^_")
+    if c not in "ih"
 ]
 
 _ctrl_chars: ClassifyMap = [_key(sent, key, MCtrl()) for sent, key in _control]
-_ctrl_meta_chars: ClassifyMap = [_key("\x1b" + sent, key, MMeta(), MCtrl()) for sent, key in _control]
+_ctrl_meta_chars: ClassifyMap = [
+    _key("\x1b" + sent, key, MMeta(), MCtrl()) for sent, key in _control
+]
 
 #: specialSupportKeys :: ClassifyMap
 specialSupportKeys: ClassifyMap = [
@@ -90,7 +121,9 @@ specialSupportKeys: ClassifyMap = [
 ]
 
 #: universalTable :: ClassifyMap
-universalTable: ClassifyMap = [*visibleChars, *_ctrl_chars, *_ctrl_meta_chars, *specialSupportKeys]
+universalTable: ClassifyMap = [
+    *visibleChars, *_ctrl_chars, *_ctrl_meta_chars, *specialSupportKeys
+]
 
 _arrows: (str; Key)[] = (
     ("A", KUp()), ("B", KDown()), ("C", KRight()), ("D", KLeft()), ("H", KHome()), ("F", KEnd())
@@ -106,7 +139,10 @@ _with_modifiers: (_Modifiers; int)[] = (
 
 #: classifyTable :: [ClassifyMap] -- what nearly every terminal sends
 _ansi: ClassifyMap = [
-    *(_key("\x1b[" + c, key) for c, key in (*_arrows, ("G", KCenter()), ("P", KPause()), ("E", KBegin()))),
+    *(
+        _key("\x1b[" + c, key)
+        for c, key in (*_arrows, ("G", KCenter()), ("P", KPause()), ("E", KBegin()))
+    ),
     *(
         _key(f"\x1b[{prefix}{code}{c}", key, *modifiers)
         for prefix in ("1;", "")
@@ -120,7 +156,11 @@ _ansi: ClassifyMap = [
         for first, codes in ((1, (25, 26)), (3, (28, 29)), (5, (31, 32, 33, 34)))
         for n in codes
     ),
-    *(_key("\x1b" + c, KChar(c), MMeta()) for c in ["\t", *map(chr, range(0x20, 0x7F))] if c != "["),
+    *(
+        _key("\x1b" + c, KChar(c), MMeta())
+        for c in ["\t", *map(chr, range(0x20, 0x7F))]
+        if c != "["
+    ),
 ]
 
 

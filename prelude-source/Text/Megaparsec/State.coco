@@ -8,7 +8,11 @@ from prelude.Text.Megaparsec.Pos import SourcePos, initialPos, defaultTabWidth, 
 
 
 data PosState(
-    pstateInput: T.Any, pstateOffset: int, pstateSourcePos: SourcePos, pstateTabWidth: Pos, pstateLinePrefix: str
+    pstateInput: T.Any,
+    pstateOffset: int,
+    pstateSourcePos: SourcePos,
+    pstateTabWidth: Pos,
+    pstateLinePrefix: str,
 ):
     """
     data PosState s = PosState {pstateInput :: s, pstateOffset :: Int, pstateSourcePos :: SourcePos,
@@ -19,7 +23,12 @@ data PosState(
     """
 
 
-data State(stateInput: T.Any, stateOffset: int, statePosState: PosState, stateParseErrors: T.List[T.Any]):
+data State(
+    stateInput: T.Any,
+    stateOffset: int,
+    statePosState: PosState,
+    stateParseErrors: T.List[T.Any],
+):
     """
     data State s e = State {stateInput :: s, stateOffset :: Int, statePosState :: PosState s,
                             stateParseErrors :: [ParseError s e]}

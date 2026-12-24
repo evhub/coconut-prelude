@@ -13,7 +13,9 @@ class ShakeException(Exception):
     data ShakeException
     -- an exception in a rule, with what the rule was for
     """
-    __match_args__ = ("shakeExceptionTarget", "shakeExceptionStack", "shakeExceptionInner")
+    __match_args__ = (
+        "shakeExceptionTarget", "shakeExceptionStack", "shakeExceptionInner"
+    )
 
     def __init__(self, target: str, stack: str[], inner: BaseException) -> None:
         super().__init__(target, stack, inner)
@@ -23,13 +25,19 @@ class ShakeException(Exception):
         self.__cause__ = inner  # NOQA (initialization)
 
     def __str__(self) -> str = "\n".join([
-        "Error when running Shake build system:", *self.shakeExceptionStack, _described(self.shakeExceptionInner)
+        "Error when running Shake build system:",
+        *self.shakeExceptionStack,
+        _described(self.shakeExceptionInner),
     ])
 
 
 def _described(exc: BaseException) -> str =
     # (the message of an ErrorCall or a user error says it all)
-    str(exc) if exc `isinstance` (ErrorCall, OSError) and str(exc) else f"{type(exc).__name__}: {exc}"
+    (
+        str(exc)
+        if exc `isinstance` (ErrorCall, OSError) and str(exc)
+        else f"{type(exc).__name__}: {exc}"
+    )
 
 
 def errorStructured(msg: str, args: (str; Maybe[str])$[], hint: str) -> ErrorCall =
@@ -62,7 +70,10 @@ def errorNoRuleToBuildType(tp: str, key: str) -> ErrorCall = errorStructured(
 
 def errorRuleDefinedMultipleTimes(tp: str, locations: str[]) -> ErrorCall = errorStructured(
     "Build system error - rule defined twice at one key type",
-    [("Key type", Just(tp)), *((f"Location {i}", Just(loc)) for i, loc in enumerate(locations, 1))],
+    [
+        ("Key type", Just(tp)),
+        *((f"Location {i}", Just(loc)) for i, loc in enumerate(locations, 1)),
+    ],
     "You have called addBuiltinRule (or addOracle) more than once on the same key type",
 )
 
@@ -102,7 +113,9 @@ def errorNoApply(tp: str, key: Maybe[str], reason: str) -> ErrorCall = errorStru
 
 
 #: errorNoHash :: SomeException
-errorNoHash: ErrorCall = errorStructured("Cannot use shakeChange=ChangeModtime with shakeShare", [], "")
+errorNoHash: ErrorCall = errorStructured(
+    "Cannot use shakeChange=ChangeModtime with shakeShare", [], ""
+)
 
 
 __all__ = [

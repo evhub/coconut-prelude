@@ -13,7 +13,9 @@ from prelude.tests.helpers import raised
 
 def test_heap() -> None:
     heap = H.fromList([5, 3, 8])
-    assert (H.minimum(heap), list(heap), len(heap), H.size(H.empty), H.null(heap)) == (3, [3, 5, 8], 3, 0, False)
+    assert (H.minimum(heap), list(heap), len(heap), H.size(H.empty), H.null(heap)) == (
+        3, [3, 5, 8], 3, 0, False
+    )
     assert H.uncons(H.insert(1, heap)) == Just((1, heap))
     assert (H.uncons(H.empty), H.deleteMin(H.empty), H.adjustMin((+)$(10), heap)) == (
         nothing, H.empty, H.fromList([5, 8, 13])
@@ -25,7 +27,10 @@ def test_heap() -> None:
     assert (repr(heap), show(Just(heap)), hash(heap) == hash(H.fromList([8, 5, 3])), heap == H.empty) == (
         "fromList([3, 5, 8])", "Just (fromList [3,5,8])", True, False
     )
-    names = [entry.payload for entry in H.fromList([Entry(2, "World"), Entry(1, "Hello"), Entry(3, "!")])]
+    names = [
+        entry.payload
+        for entry in H.fromList([Entry(2, "World"), Entry(1, "Hello"), Entry(3, "!")])
+    ]
     assert (names, fmap(len, Entry(1, "ab"))) == (["Hello", "World", "!"], Entry(1, 2))
 
 
@@ -35,16 +40,27 @@ def test_heap_transformations() -> None:
         H.fromList([-3, -5, -7, -12, -13, -16]), H.fromList([2, 4])
     )
     assert list(H.map((-), heap)) == [-16, -13, -12, -7, -5, -3]
-    assert H.break_(x => x % 4 == 0, heap) == (H.fromList([3, 5, 7]), H.fromList([12, 13, 16]))
-    assert (H.takeWhile((.<6), heap), H.dropWhile((.<6), heap), H.take(2, heap), H.drop(5, heap)) == (
-        H.fromList([3, 5]), H.fromList([7, 12, 13, 16]), H.fromList([3, 5]), H.fromList([16])
+    assert H.break_(x => x % 4 == 0, heap) == (
+        H.fromList([3, 5, 7]), H.fromList([12, 13, 16])
     )
-    assert H.split("h", H.fromList("hello")) == (H.fromList("e"), H.fromList("h"), H.fromList("llo"))
+    assert (H.takeWhile((.<6), heap), H.dropWhile((.<6), heap), H.take(2, heap), H.drop(5, heap)) == (
+        H.fromList([3, 5]),
+        H.fromList([7, 12, 13, 16]),
+        H.fromList([3, 5]),
+        H.fromList([16]),
+    )
+    assert H.split("h", H.fromList("hello")) == (
+        H.fromList("e"), H.fromList("h"), H.fromList("llo")
+    )
     assert (H.filter((.>5), heap), H.partition((.>5), H.fromList([1, 6]))) == (
         H.fromList([7, 12, 13, 16]), (H.fromList([6]), H.fromList([1]))
     )
-    assert [list(same) for same in H.group(H.fromList("hello"))] == [["e"], ["h"], ["l", "l"], ["o"]]
-    assert (H.nub(H.fromList("hello")), H.replicate("a", 3)) == (H.fromList("helo"), H.fromList("aaa"))
+    assert [list(same) for same in H.group(H.fromList("hello"))] == [
+        ["e"], ["h"], ["l", "l"], ["o"]
+    ]
+    assert (H.nub(H.fromList("hello")), H.replicate("a", 3)) == (
+        H.fromList("helo"), H.fromList("aaa")
+    )
     assert (H.intersect(H.fromList([1, 2, 2, 3]), H.fromList([2, 3, 4])), H.sort([2, 1])) == (
         H.fromList([2, 3]), [1, 2]
     )
@@ -56,7 +72,10 @@ def test_heap_transformations() -> None:
 def test_big_heap() -> None:
     xs = random.Random(0).sample(range(10**6), 20_000)
     assert list(H.fromList(xs)) == sorted(xs)
-    assert list(reduce((heap, x) => H.insert(x, heap), xs, T.cast(Heap[int], H.empty))) == sorted(xs)
+    assert (
+        list(reduce((heap, x) => H.insert(x, heap), xs, T.cast(Heap[int], H.empty)))
+        == sorted(xs)
+    )
     assert len(H.intersect(H.fromList(range(20_000)), H.fromList([19_999]))) == 1
     assert sorted(H.toUnsortedList(H.fromList(xs))) == sorted(xs)
 
@@ -73,19 +92,30 @@ def test_psq() -> None:
         True, False, nothing, ["ada", "alan", "kurt"]
     )
     assert Q.minView(queue) == Just(("alan", 1, "y", Q.delete("alan", queue)))
-    assert Q.atMostView(2, queue) == ([("alan", 1, "y"), ("kurt", 2, "z")], Q.singleton("ada", 3, "x"))
+    assert Q.atMostView(2, queue) == (
+        [("alan", 1, "y"), ("kurt", 2, "z")], Q.singleton("ada", 3, "x")
+    )
     assert Q.atMostView(0, queue) == ([], queue)
     assert (Q.insertView("ada", 5, "w", queue)[0], Q.deleteView("no", queue), Q.deleteView("ada", queue)) == (
         Just((3, "x")), nothing, Just((3, "x", Q.delete("ada", queue)))
     )
-    assert Q.alter(m => (m, nothing), "ada", queue) == (Just((3, "x")), Q.delete("ada", queue))
-    assert Q.alter(m => (1, Just((9, "new"))), "bob", queue)[1] |> Q.lookup$("bob") == Just((9, "new"))
-    assert Q.alterMin(m => (0, Just(("zed", 7, "q"))), queue)[1] |> Q.keys == ["ada", "kurt", "zed"]
+    assert Q.alter(m => (m, nothing), "ada", queue) == (
+        Just((3, "x")), Q.delete("ada", queue)
+    )
+    assert (
+        Q.alter(m => (1, Just((9, "new"))), "bob", queue)[1] |> Q.lookup$("bob")
+        == Just((9, "new"))
+    )
+    assert Q.alterMin(m => (0, Just(("zed", 7, "q"))), queue)[1] |> Q.keys == [
+        "ada", "kurt", "zed"
+    ]
     assert (Q.map((k, p, v) => k[0] + v, queue) |> toList, fmap(str.upper, queue) |> toList) == (
         ["ax", "ay", "kz"], ["X", "Y", "Z"]
     )
     assert traverse(v => Just(v * 2), queue) == Just(fmap((.*2), queue))
-    assert Q.unsafeMapMonotonic((_, p, v) => (-p, v), queue) |> Q.findMin == Just(("ada", -3, "x"))
+    assert Q.unsafeMapMonotonic((_, p, v) => (-p, v), queue) |> Q.findMin == Just(
+        ("ada", -3, "x")
+    )
     assert (Q.fold_((_, p, _v, acc) => p + acc, 0, queue), show(Q.singleton(1, 2, 3)), HashPSQ is Q.OrdPSQ) == (
         6, "fromList [(1,2,3)]", True
     )
@@ -105,6 +135,8 @@ def test_psq_against_a_dict() -> None:
     assert all(Q.valid(queue) for _, queue in states[::50])
     assert all(
         [(k, p) for k, p, _ in queue] == sorted(model.items())
-        and fmap((.[:2]), Q.findMin(queue)) == (Just(min(model.items(), key=item => item[::-1])) if model else nothing)
+        and fmap((.[:2]), Q.findMin(queue)) == (
+            Just(min(model.items(), key=item => item[::-1])) if model else nothing
+        )
         for model, queue in states[::20]
     )

@@ -18,9 +18,24 @@ from prelude.Diagrams.Core.Query import Query
 from prelude.Diagrams.Core.Style import applyAttr, applyTAttr, atAttr, atTAttr
 from prelude.Diagrams.Core.Trace import getTrace, mkTrace
 from prelude.Diagrams.Core.Transform import Transformation, Vector
-from prelude.Diagrams.Core.Types import QDiagram, fromNames, mkQD, query, setEnvelope, setTrace, subPoint
+from prelude.Diagrams.Core.Types import (
+    QDiagram,
+    fromNames,
+    mkQD,
+    query,
+    setEnvelope,
+    setTrace,
+    subPoint,
+)
 from prelude.Diagrams.Located import Located
-from prelude.Diagrams.Path import Path, fixPath, partitionPath, pathTrails, pathVertices, toPath
+from prelude.Diagrams.Path import (
+    Path,
+    fixPath,
+    partitionPath,
+    pathTrails,
+    pathVertices,
+    toPath,
+)
 from prelude.Diagrams.Segment import FCubic, FixedSegment, FLinear
 from prelude.Diagrams.Solve.Polynomial import cubForm
 from prelude.Diagrams.Trail import Trail, fixTrail, isLoop
@@ -76,7 +91,10 @@ case def _crosses:
         def direction(x: float, t: float) -> int:
             s = 1 - t
             slope = (3 * a * t + 2 * b) * t + c
-            if s * s * s * x0 + 3 * s * s * t * x1 + 3 * s * t * t * x2 + t * t * t * x3 <= x:
+            if (
+                s * s * s * x0 + 3 * s * s * t * x1 + 3 * s * t * t * x2 + t * t * t * x3
+                <= x
+            ):
                 return 0
             return 1 if slope > 0 and t < 1 else -1 if slope < 0 and t > 0 else 0
 
@@ -121,14 +139,22 @@ def stroke(path: T.Any) -> QDiagram =
     stroke_(path)
 
 
-def stroke_(path: T.Any, vertexNames: T.Any[][] = (), queryFillRule: FillRule = Winding()) -> QDiagram:
+def stroke_(
+    path: T.Any,
+    vertexNames: T.Any[][] = (),
+    queryFillRule: FillRule = Winding(),
+) -> QDiagram:
     """
     stroke' :: ToPath t => StrokeOpts a -> t -> QDiagram b V2 n Any
     -- with names for the vertices of each trail, and a rule for which points
     --  are inside of the diagram (but it's drawn with fillRule's)
     """
     # what's a diagram already stays one, unless it's to be drawn otherwise
-    if path `isinstance` QDiagram and not vertexNames and queryFillRule `isinstance` Winding:
+    if (
+        path `isinstance` QDiagram
+        and not vertexNames
+        and queryFillRule `isinstance` Winding
+    ):
         return path
     lines, loops = partitionPath(t => not isLoop(t), path)
     drawn = _drawn$(vertexNames, queryFillRule)
@@ -145,7 +171,13 @@ def _drawn(vertexNames: T.Any[][], rule: FillRule, path: Path) -> QDiagram:
         for names, ps in zip(vertexNames, pathVertices(path) if vertexNames else ())
         for name, p in zip(names, ps)
     ]
-    return mkQD(path, getEnvelope(path), getTrace(path), fromNames(named), Query(_inside(rule, path) ..> Any))
+    return mkQD(
+        path,
+        getEnvelope(path),
+        getTrace(path),
+        fromNames(named),
+        Query(_inside(rule, path) ..> Any),
+    )
 
 
 strokeP = stroke
@@ -172,7 +204,9 @@ data Clip(paths: T.Tuple[Path, ...]):
 
     def __mappend__(self, other: Clip) -> Clip = Clip(self.paths + other.paths)
 
-    def __transform__(self, t: Transformation) -> Clip = Clip(tuple(p.__transform__(t) for p in self.paths))
+    def __transform__(self, t: Transformation) -> Clip = Clip(
+        tuple(p.__transform__(t) for p in self.paths)
+    )
 
 
 #: _clip :: Lens' (Style V2 n) [Path V2 n]
@@ -203,7 +237,11 @@ def clipTo(path: T.Any, d: QDiagram) -> QDiagram:
         px, py, vx, vy = *start.unP, *v
         return [
             *(s for s in t2._all_hits(px, py, vx, vy) if in_path(along(s))),
-            *(s for s in t1._all_hits(px, py, vx, vy) if in_diagram.runQuery(along(s)) == Any(True)),
+            *(
+                s
+                for s in t1._all_hits(px, py, vx, vy)
+                if in_diagram.runQuery(along(s)) == Any(True)
+            ),
         ]
 
     clipped_d = clipBy(p, d)

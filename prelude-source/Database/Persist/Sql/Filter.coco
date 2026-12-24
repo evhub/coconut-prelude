@@ -6,7 +6,12 @@ and changes of queries, as SQL.
 import typing as T
 
 from prelude.base.types import Just, Maybe
-from prelude.Database.Persist.PersistValue import PersistList, PersistNull, PersistValue, toPersistValue
+from prelude.Database.Persist.PersistValue import (
+    PersistList,
+    PersistNull,
+    PersistValue,
+    toPersistValue,
+)
 from prelude.Database.Persist.SqlBackend import SqlBackend
 from prelude.Database.Persist.Types import (
     Add,
@@ -51,7 +56,12 @@ union FilterTablePrefix:
     data PrefixExcluded()
 
 
-def _column(conn: SqlBackend, prefix: Maybe[FilterTablePrefix], field: EntityField[T.Any, T.Any], name: str) -> str =
+def _column(
+    conn: SqlBackend,
+    prefix: Maybe[FilterTablePrefix],
+    field: EntityField[T.Any, T.Any],
+    name: str,
+) -> str =
     match prefix:
         case Just(PrefixTableName()) = f"{conn.connEscape(entityDef(field.entity).entityDB)}.{conn.connEscape(name)}"
         case Just(PrefixExcluded()) = f"EXCLUDED.{conn.connEscape(name)}"
@@ -59,10 +69,17 @@ def _column(conn: SqlBackend, prefix: Maybe[FilterTablePrefix], field: EntityFie
 
 
 def _joined(sep: str, clauses: T.List[Clause]) -> Clause =
-    (sep.join(f"({sql})" for sql, _ in clauses), [x for _, values in clauses for x in values])
+    (
+        sep.join(f"({sql})" for sql, _ in clauses),
+        [x for _, values in clauses for x in values],
+    )
 
 
-def filterClause(prefix: Maybe[FilterTablePrefix], conn: SqlBackend, filters: Filter[T.Any][]) -> str =
+def filterClause(
+    prefix: Maybe[FilterTablePrefix],
+    conn: SqlBackend,
+    filters: Filter[T.Any][],
+) -> str =
     """
     filterClause :: PersistEntity val => Maybe FilterTablePrefix -> SqlBackend -> [Filter val] -> Text
     -- " WHERE " and conditions, or nothing if there aren't any
@@ -70,7 +87,11 @@ def filterClause(prefix: Maybe[FilterTablePrefix], conn: SqlBackend, filters: Fi
     filterClauseWithVals(prefix, conn, filters)[0]
 
 
-def filterClauseWithVals(prefix: Maybe[FilterTablePrefix], conn: SqlBackend, filters: Filter[T.Any][]) -> Clause =
+def filterClauseWithVals(
+    prefix: Maybe[FilterTablePrefix],
+    conn: SqlBackend,
+    filters: Filter[T.Any][],
+) -> Clause =
     """
     filterClauseWithVals ::
         PersistEntity val => Maybe FilterTablePrefix -> SqlBackend -> [Filter val] -> (Text, [PersistValue])
@@ -82,17 +103,31 @@ def filterClauseWithVals(prefix: Maybe[FilterTablePrefix], conn: SqlBackend, fil
 case def _condition:
     type(conn: SqlBackend, prefix: Maybe[FilterTablePrefix], f: Filter[T.Any]) -> Clause
     case(_, _, FilterAnd([])) = ("1=1", [])
-    case(conn, prefix, FilterAnd(fs)) = _joined(" AND ", [_condition(conn, prefix, f) for f in fs])
+    case(conn, prefix, FilterAnd(fs)) = _joined(
+        " AND ", [_condition(conn, prefix, f) for f in fs]
+    )
     case(_, _, FilterOr([])) = ("1=0", [])
-    case(conn, prefix, FilterOr(fs)) = _joined(" OR ", [_condition(conn, prefix, f) for f in fs])
+    case(conn, prefix, FilterOr(fs)) = _joined(
+        " OR ", [_condition(conn, prefix, f) for f in fs]
+    )
     case(conn, prefix, FieldFilter(field, value, op)) =
         definition = entityDef(field.entity)
-        values = list(map(toPersistValue, value if op `isinstance` (In, NotIn) else [value]))
+        values = list(
+            map(toPersistValue, value if op `isinstance` (In, NotIn) else [value])
+        )
         if field.name == "Id" and len(definition.entityPrimary) > 1:
-            names = [_column(conn, prefix, field, key.fieldDB) for key in definition.entityPrimary]
-            return _composite(names, op, [list(x.values) if x `isinstance` PersistList else [x] for x in values])
+            names = [
+                _column(conn, prefix, field, key.fieldDB)
+                for key in definition.entityPrimary
+            ]
+            return _composite(
+                names,
+                op,
+                [list(x.values) if x `isinstance` PersistList else [x] for x in values],
+            )
         name = (
-            definition.entityPrimary[0].fieldDB if field.name == "Id" and definition.entityPrimary
+            definition.entityPrimary[0].fieldDB
+            if field.name == "Id" and definition.entityPrimary
             else persistFieldDef(field).fieldDB
         )
         _simple(_column(conn, prefix, field, name), op, values)
@@ -121,7 +156,11 @@ def _simple(name: str, op: PersistFilter, values: T.List[PersistValue]) -> Claus
         present = [x for x in values if x != PersistNull()]
 
 
-def _composite(names: T.List[str], op: PersistFilter, values: T.List[T.List[PersistValue]]) -> Clause =
+def _composite(
+    names: T.List[str],
+    op: PersistFilter,
+    values: T.List[T.List[PersistValue]],
+) -> Clause =
     """A condition about a key that's several columns, in the order of tuples."""
     match op:
         case Eq() = _joined(" AND ", [(f"{name}=?", [x]) for name, x in zip(names, values[0])])
@@ -160,17 +199,32 @@ case def showSqlFilter:
     case(BackendSpecificFilter(op)) = f" {op} "
 
 
-def orderClause(prefix: Maybe[FilterTablePrefix], conn: SqlBackend, orders: SelectOpt[T.Any][]) -> str =
+def orderClause(
+    prefix: Maybe[FilterTablePrefix],
+    conn: SqlBackend,
+    orders: SelectOpt[T.Any][],
+) -> str =
     """
     orderClause :: PersistEntity val => Maybe FilterTablePrefix -> SqlBackend -> [SelectOpt val] -> Text
     """
-    " ORDER BY " + ",".join(clause for order in orders for clause in _order(conn, prefix, order)) if orders else ""
+    (
+        " ORDER BY "
+        + ",".join(clause for order in orders for clause in _order(conn, prefix, order))
+        if orders
+        else ""
+    )
 
 
 case def _order:
-    type(conn: SqlBackend, prefix: Maybe[FilterTablePrefix], order: SelectOpt[T.Any]) -> T.List[str]
+    type(
+        conn: SqlBackend,
+        prefix: Maybe[FilterTablePrefix],
+        order: SelectOpt[T.Any],
+    ) -> T.List[str]
     case(conn, prefix, Asc(field)) = _names(conn, prefix, field)
-    case(conn, prefix, Desc(field)) = [name + " DESC" for name in _names(conn, prefix, field)]
+    case(conn, prefix, Desc(field)) = [
+        name + " DESC" for name in _names(conn, prefix, field)
+    ]
     case(_, _, LimitTo(_)) = _not_order()
     case(_, _, OffsetBy(_)) = _not_order()
 
@@ -179,7 +233,11 @@ def _not_order() -> T.NoReturn:
     raise ValueError("orderClause: expected Asc or Desc, not limit or offset")
 
 
-def _names(conn: SqlBackend, prefix: Maybe[FilterTablePrefix], field: EntityField[T.Any, T.Any]) -> T.List[str] =
+def _names(
+    conn: SqlBackend,
+    prefix: Maybe[FilterTablePrefix],
+    field: EntityField[T.Any, T.Any],
+) -> T.List[str] =
     primary = entityDef(field.entity).entityPrimary
     fields = primary if field.name == "Id" and primary else (persistFieldDef(field),)
     [_column(conn, prefix, field, found.fieldDB) for found in fields]
@@ -190,7 +248,10 @@ def updateClause(conn: SqlBackend, updates: Update[T.Any][]) -> Clause =
     mkUpdateText :: PersistEntity record => SqlBackend -> Update record -> Text
     -- the changes of UPDATE's SET
     """
-    (",".join(_change(conn, update) for update in updates), [toPersistValue(update.updateValue) for update in updates])
+    (
+        ",".join(_change(conn, update) for update in updates),
+        [toPersistValue(update.updateValue) for update in updates],
+    )
 
 
 def _change(conn: SqlBackend, update: Update[T.Any]) -> str =
@@ -209,7 +270,11 @@ def decorateSQLWithLimitOffset(nolimit: str, limit: int, offset: int, sql: str) 
     decorateSQLWithLimitOffset :: Text -> (Int, Int) -> Text -> Text
     -- no limit or offset, if they're 0
     """
-    sql + (f" LIMIT {limit}" if limit else f" {nolimit}" if offset else "") + (f" OFFSET {offset}" if offset else "")
+    (
+        sql
+        + (f" LIMIT {limit}" if limit else f" {nolimit}" if offset else "")
+        + (f" OFFSET {offset}" if offset else "")
+    )
 
 
 __all__ = [

@@ -88,7 +88,9 @@ class _ByTraversing:
 data _Bazaar(runBazaar: (T.Any -> T.Any) -> T.Any) from Monadic[T.Any]:
     """newtype Bazaar a b t = Bazaar {runBazaar :: forall f. Applicative f => (a -> f b) -> f t}"""
 
-    def __fmap__(self, func: T.Any -> T.Any) -> _Bazaar = _Bazaar(k => fmap(func, self.runBazaar(k)))
+    def __fmap__(self, func: T.Any -> T.Any) -> _Bazaar = _Bazaar(
+        k => fmap(func, self.runBazaar(k))
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> _Bazaar = _Bazaar(const(pure(x)))
@@ -105,7 +107,9 @@ data _Baz(runBaz: (T.Any -> T.Any) -> T.Any):
 
     def __fmap__(self, func: T.Any -> T.Any) -> _Baz = _Baz(k => self.runBaz(func ..> k))
 
-    def __toList__(self) -> T.Any$[] = (self.runBaz(x => Const((x,))) `asTypeOf` Const(())).getConst
+    def __toList__(self) -> T.Any$[] = (
+        self.runBaz(x => Const((x,))) `asTypeOf` Const(())
+    ).getConst
 
     def __traverse__(self, func: T.Any -> T.Any) -> T.Any =
         _to_baz(self.runBaz(x => Compose(fmap((y => _Bazaar(k => k(y))), func(x)))))
@@ -119,7 +123,9 @@ case def _to_baz:
     )
 
 
-def sold(baz: _Baz) -> T.Any = (baz.runBaz(Identity) `asTypeOf` Identity(None)).runIdentity
+def sold(baz: _Baz) -> T.Any = (
+    baz.runBaz(Identity) `asTypeOf` Identity(None)
+).runIdentity
 
 
 def wandering(trav: T.Any, within: T.Any -> T.Any, p: T.Any) -> T.Any =
@@ -138,18 +144,28 @@ data CofreeTraversing(runCofreeTraversing: T.Any) from _ByTraversing, Rmapped, W
     def __wander__(self, trav: T.Any) -> T.Any =
         wandering(trav, (_ => self.__biextend__(ident).runCofreeTraversing), self)
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> CofreeTraversing = CofreeTraversing(nat(self.runCofreeTraversing))
+    def __bifmap__(self, nat: T.Any -> T.Any) -> CofreeTraversing = CofreeTraversing(
+        nat(self.runCofreeTraversing)
+    )
 
-    def __biextract__(self) -> T.Any = dimap(Identity, .runIdentity, self.runCofreeTraversing)
+    def __biextract__(self) -> T.Any = dimap(
+        Identity, .runIdentity, self.runCofreeTraversing
+    )
 
     def __biextend__(self, func: CofreeTraversing -> T.Any) -> CofreeTraversing =
-        CofreeTraversing(func(CofreeTraversing(dimap(Compose, .getCompose, self.runCofreeTraversing))))
+        CofreeTraversing(
+            func(CofreeTraversing(dimap(Compose, .getCompose, self.runCofreeTraversing)))
+        )
 
 
 runCofreeTraversing = .runCofreeTraversing
 
 
-data FreeTraversing(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any) from _ByTraversing, Rmapped:
+data FreeTraversing(
+    after: T.Any -> T.Any,
+    inner: T.Any,
+    before: T.Any -> T.Any,
+) from _ByTraversing, Rmapped:
     """
     data FreeTraversing p a b = forall f x y. Traversable f => FreeTraversing (f y -> b) (p x y) (a -> f x)
     """
@@ -161,12 +177,18 @@ data FreeTraversing(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any)
 
     def __through__(self) -> FreeTraversing =
         # traverse'
-        FreeTraversing(.getCompose ..> fmap$(self.after), self.inner, fmap$(self.before) ..> Compose)
+        FreeTraversing(
+            .getCompose ..> fmap$(self.after), self.inner, fmap$(self.before) ..> Compose
+        )
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> FreeTraversing = self |> ._replace(inner=nat(self.inner))
+    def __bifmap__(self, nat: T.Any -> T.Any) -> FreeTraversing = self |> ._replace(
+        inner=nat(self.inner)
+    )
 
     @staticmethod
-    def __bireturn__(p: T.Any) -> FreeTraversing = FreeTraversing(.runIdentity, p, Identity)
+    def __bireturn__(p: T.Any) -> FreeTraversing = FreeTraversing(
+        .runIdentity, p, Identity
+    )
 
     def __bibind__(self, func: T.Any -> FreeTraversing) -> FreeTraversing =
         FreeTraversing(
@@ -177,9 +199,13 @@ data FreeTraversing(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any)
             inside = func(self.inner)
 
     @staticmethod
-    def __unit__(p: T.Any) -> CofreeTraversing = CofreeTraversing(FreeTraversing(ident, p, ident))
+    def __unit__(p: T.Any) -> CofreeTraversing = CofreeTraversing(
+        FreeTraversing(ident, p, ident)
+    )
 
-    def __counit__(self) -> T.Any = dimap(self.before, self.after, self.inner.runCofreeTraversing)
+    def __counit__(self) -> T.Any = dimap(
+        self.before, self.after, self.inner.runCofreeTraversing
+    )
 
 
 __all__ = [

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbf983fbd
+# __coconut_hash__ = 0x741b572b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/FRP/Yampa/EventS.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -559,68 +559,77 @@ def sampleWindow(size: int, period: float) -> SF[_coconut_typevar_A_7, MaybeEven
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampleWindow)  #191 (line in Coconut source)
 
 
-def _windowed(size: int, window: T.Tuple[T.Any, ...], x: T.Any, e: MaybeEvent[T.List[T.Any]]) -> T.Any:  #201 (line in Coconut source)
-    if not (isinstance)(e, Event):  #202 (line in Coconut source)
-        return (window, e)  #203 (line in Coconut source)
-    wider = (*window, *([x,] * len(e.x)))  #204 (line in Coconut source)
-    new = (tuple)(_coconut_iter_getitem(wider, _coconut.slice(max(len(wider) - size, 0), None)))  #205 (line in Coconut source)
-    return (new, Event(list(new)))  #206 (line in Coconut source)
+def _windowed(  #201 (line in Coconut source)
+    size: int,  #202 (line in Coconut source)
+    window: T.Tuple[T.Any, ...],  #203 (line in Coconut source)
+    x: T.Any,  #204 (line in Coconut source)
+    e: MaybeEvent[T.List[T.Any]]  #205 (line in Coconut source)
+    ) -> T.Any:  #206 (line in Coconut source)
+    if not (isinstance)(e, Event):  #207 (line in Coconut source)
+        return (window, e)  #208 (line in Coconut source)
+    wider = (*window, *([x,] * len(e.x)))  #209 (line in Coconut source)
+    new = (tuple)(_coconut_iter_getitem(wider, _coconut.slice(max(len(wider) - size, 0), None)))  #210 (line in Coconut source)
+    return (new, Event(list(new)))  #211 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_windowed)  #201 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #209 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #209 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #214 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #214 (line in Coconut source)
 
-@_coconut_tco  #209 (line in Coconut source)
-def recur(sf: AnySF[_coconut_typevar_A_8, MaybeEvent[_coconut_typevar_B_6]]) -> SF[_coconut_typevar_A_8, MaybeEvent[_coconut_typevar_B_6]]:  #209 (line in Coconut source)
+@_coconut_tco  #214 (line in Coconut source)
+def recur(sf: AnySF[_coconut_typevar_A_8, MaybeEvent[_coconut_typevar_B_6]]) -> SF[_coconut_typevar_A_8, MaybeEvent[_coconut_typevar_B_6]]:  #214 (line in Coconut source)
     """
     recur :: SF a (Event b) -> SF a (Event b)
     -- starts again whenever its event happens
-    """  #213 (line in Coconut source)
-    return _coconut_tail_call_of(switch)(fanout(never, sf), lambda x: startingWith(Event(x), recur(startingWith(noEvent, sf))))  #214 (line in Coconut source)
+    """  #218 (line in Coconut source)
+    return _coconut_tail_call_of(switch)(  #219 (line in Coconut source)
+        fanout(never, sf), lambda x: startingWith(Event(x), recur(startingWith(noEvent, sf))))  #220 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(recur)  #209 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(recur)  #214 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #217 (line in Coconut source)
-_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #217 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #224 (line in Coconut source)
+_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #224 (line in Coconut source)
 
-@_coconut_tco  #217 (line in Coconut source)
-def andThenE(first: AnySF[_coconut_typevar_A_9, MaybeEvent[_coconut_typevar_B_7]], second: AnySF[_coconut_typevar_A_9, MaybeEvent[_coconut_typevar_B_7]]) -> SF[_coconut_typevar_A_9, MaybeEvent[_coconut_typevar_B_7]]:  #217 (line in Coconut source)
+@_coconut_tco  #224 (line in Coconut source)
+def andThenE(  #224 (line in Coconut source)
+    first: AnySF[_coconut_typevar_A_9, MaybeEvent[_coconut_typevar_B_7]],  #225 (line in Coconut source)
+    second: AnySF[_coconut_typevar_A_9, MaybeEvent[_coconut_typevar_B_7]]  #226 (line in Coconut source)
+    ) -> SF[_coconut_typevar_A_9, MaybeEvent[_coconut_typevar_B_7]]:  #227 (line in Coconut source)
     """
     andThen :: SF a (Event b) -> SF a (Event b) -> SF a (Event b)
     -- the first event of one, and then the other's (andThen is (>>>) here)
-    """  #221 (line in Coconut source)
-    return _coconut_tail_call_of(dSwitch)((andThen)(asSF(first), (lambda e: (e, e))), const(second))  #222 (line in Coconut source)
+    """  #231 (line in Coconut source)
+    return _coconut_tail_call_of(dSwitch)((andThen)(asSF(first), (lambda e: (e, e))), const(second))  #232 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(andThenE)  #217 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(andThenE)  #224 (line in Coconut source)
 
 
-__all__ = [  #225 (line in Coconut source)
-    "never",  #226 (line in Coconut source)
-    "now",  #227 (line in Coconut source)
-    "after",  #228 (line in Coconut source)
-    "repeatedly",  #229 (line in Coconut source)
-    "afterEach",  #230 (line in Coconut source)
-    "afterEachCat",  #231 (line in Coconut source)
-    "delayEvent",  #232 (line in Coconut source)
-    "delayEventCat",  #233 (line in Coconut source)
-    "iEdge",  #234 (line in Coconut source)
-    "edge",  #235 (line in Coconut source)
-    "edgeTag",  #236 (line in Coconut source)
-    "edgeBy",  #237 (line in Coconut source)
-    "edgeJust",  #238 (line in Coconut source)
-    "notYet",  #239 (line in Coconut source)
-    "takeEvents",  #240 (line in Coconut source)
-    "dropEvents",  #241 (line in Coconut source)
-    "once",  #242 (line in Coconut source)
-    "snap",  #243 (line in Coconut source)
-    "snapAfter",  #244 (line in Coconut source)
-    "sample",  #245 (line in Coconut source)
-    "sampleWindow",  #246 (line in Coconut source)
-    "recur",  #247 (line in Coconut source)
-    "andThenE"]  #248 (line in Coconut source)
+__all__ = [  #235 (line in Coconut source)
+    "never",  #236 (line in Coconut source)
+    "now",  #237 (line in Coconut source)
+    "after",  #238 (line in Coconut source)
+    "repeatedly",  #239 (line in Coconut source)
+    "afterEach",  #240 (line in Coconut source)
+    "afterEachCat",  #241 (line in Coconut source)
+    "delayEvent",  #242 (line in Coconut source)
+    "delayEventCat",  #243 (line in Coconut source)
+    "iEdge",  #244 (line in Coconut source)
+    "edge",  #245 (line in Coconut source)
+    "edgeTag",  #246 (line in Coconut source)
+    "edgeBy",  #247 (line in Coconut source)
+    "edgeJust",  #248 (line in Coconut source)
+    "notYet",  #249 (line in Coconut source)
+    "takeEvents",  #250 (line in Coconut source)
+    "dropEvents",  #251 (line in Coconut source)
+    "once",  #252 (line in Coconut source)
+    "snap",  #253 (line in Coconut source)
+    "snapAfter",  #254 (line in Coconut source)
+    "sample",  #255 (line in Coconut source)
+    "sampleWindow",  #256 (line in Coconut source)
+    "recur",  #257 (line in Coconut source)
+    "andThenE"]  #258 (line in Coconut source)

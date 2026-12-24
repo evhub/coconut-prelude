@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbcab99aa
+# __coconut_hash__ = 0xb7332763
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Comonad/Trans/Coiter.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -113,7 +113,7 @@ class Later(LazyTail[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typ
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #23 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #28 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #33 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #37 (line in Coconut source)
 if TYPE_CHECKING:  #23 (line in Coconut source)
     class _coconut_data_fields_CoiterT(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_1]):  #23 (line in Coconut source)
         __match_args__ = ('runCoiterT',)  #23 (line in Coconut source)
@@ -151,82 +151,89 @@ class CoiterT(_coconut_data_fields_CoiterT[_coconut_typevar_A_1], _coconut.typin
         __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
 
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_0]) -> CoiterT[_coconut_typevar_B_0]:  #28 (line in Coconut source)
-        return CoiterT(fmap(lambda w: Later.lazy(func(w.head), lambda: fmap(func, w.tail)), self.runCoiterT))  #29 (line in Coconut source)
+        return CoiterT(  #29 (line in Coconut source)
+            fmap(  #30 (line in Coconut source)
+                lambda w: Later.lazy(func(w.head), lambda: fmap(func, w.tail)), self.runCoiterT))  #31 (line in Coconut source)
 
 
-    def __extract__(self) -> _coconut_typevar_A_1:  #31 (line in Coconut source)
-        return extract(self.runCoiterT).head  #31 (line in Coconut source)
+    def __extract__(self) -> _coconut_typevar_A_1:  #35 (line in Coconut source)
+        return extract(self.runCoiterT).head  #35 (line in Coconut source)
 
 
-    def __extend__(  #33 (line in Coconut source)
-        self, func:  #34 (line in Coconut source)
-        _coconut.typing.Callable[[CoiterT[_coconut_typevar_A_1]], _coconut_typevar_B_1]) -> CoiterT[_coconut_typevar_B_1]:  #33 (line in Coconut source)
-        return CoiterT(extend(  #33 (line in Coconut source)
-            (lambda w: Later.lazy(func(CoiterT(w)), lambda: extend(func, extract(w).tail))), self.runCoiterT))  #34 (line in Coconut source)
+    def __extend__(  #37 (line in Coconut source)
+        self, func:  #39 (line in Coconut source)
+        _coconut.typing.Callable[[CoiterT[_coconut_typevar_A_1]], _coconut_typevar_B_1]) -> CoiterT[_coconut_typevar_B_1]:  #37 (line in Coconut source)
+        return CoiterT(extend(  #37 (line in Coconut source)
+            (lambda w: Later.lazy(func(CoiterT(w)), lambda: extend(func, extract(w).tail))),  #38 (line in Coconut source)
+            self.runCoiterT))  #39 (line in Coconut source)
 
 
-    @_coconut_tco  #37 (line in Coconut source)
-    def __unwrap__(self) -> Identity[CoiterT[_coconut_typevar_A_1]]:  #37 (line in Coconut source)
-        return _coconut_tail_call_of(Identity)(extract(self.runCoiterT).tail)  #37 (line in Coconut source)
+    @_coconut_tco  #42 (line in Coconut source)
+    def __unwrap__(self) -> Identity[CoiterT[_coconut_typevar_A_1]]:  #42 (line in Coconut source)
+        return _coconut_tail_call_of(Identity)(  #42 (line in Coconut source)
+            extract(self.runCoiterT).tail)  #43 (line in Coconut source)
 
 
-    @_coconut_tco  #39 (line in Coconut source)
-    def __lower__(self) -> T.Any:  #39 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(((lambda _coconut_obj: _coconut_obj.head) if TYPE_CHECKING else _coconut.operator.attrgetter("head")), self.runCoiterT)  #39 (line in Coconut source)
+    @_coconut_tco  #46 (line in Coconut source)
+    def __lower__(self) -> T.Any:  #46 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(((lambda _coconut_obj: _coconut_obj.head) if TYPE_CHECKING else _coconut.operator.attrgetter("head")), self.runCoiterT)  #46 (line in Coconut source)
 
 
-    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> CoiterT[_coconut_typevar_A_1]:  #41 (line in Coconut source)
-        return CoiterT(fmap(lambda w: Later.lazy(w.head, lambda: cohoist(nat, w.tail)), nat(self.runCoiterT)))  #42 (line in Coconut source)
+    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> CoiterT[_coconut_typevar_A_1]:  #48 (line in Coconut source)
+        return CoiterT(  #49 (line in Coconut source)
+            fmap(  #50 (line in Coconut source)
+                lambda w: Later.lazy(w.head, lambda: cohoist(nat, w.tail)), nat(self.runCoiterT)))  #51 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #44 (line in Coconut source)
-        return "<CoiterT>"  #44 (line in Coconut source)
+    def __repr__(self) -> str:  #55 (line in Coconut source)
+        return "<CoiterT>"  #55 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCoiterT',))  #44 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCoiterT',))  #55 (line in Coconut source)
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #47 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #58 (line in Coconut source)
 
-def coiter(x: _coconut_typevar_A_2, rest: CoiterT[_coconut_typevar_A_2]) -> CoiterT[_coconut_typevar_A_2]:  #47 (line in Coconut source)
+def coiter(x: _coconut_typevar_A_2, rest: CoiterT[_coconut_typevar_A_2]) -> CoiterT[_coconut_typevar_A_2]:  #58 (line in Coconut source)
     """
     coiter :: a -> Coiter a -> Coiter a
-    """  #50 (line in Coconut source)
-    return CoiterT(Identity(Later(x, rest)))  #51 (line in Coconut source)
+    """  #61 (line in Coconut source)
+    return CoiterT(Identity(Later(x, rest)))  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(coiter)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(coiter)  #58 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #54 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #65 (line in Coconut source)
 
-def runCoiter(w: CoiterT[_coconut_typevar_A_3]) -> (_coconut.typing.Tuple[_coconut_typevar_A_3, CoiterT[_coconut_typevar_A_3]]):  #54 (line in Coconut source)
+def runCoiter(w: CoiterT[_coconut_typevar_A_3]) -> (_coconut.typing.Tuple[_coconut_typevar_A_3, CoiterT[_coconut_typevar_A_3]]):  #65 (line in Coconut source)
     """
     runCoiter :: Coiter a -> (a, Coiter a)
-    """  #57 (line in Coconut source)
-    _coconut_where_step_0 = w.runCoiterT.runIdentity  #59 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    _coconut_where_step_0 = w.runCoiterT.runIdentity  #70 (line in Coconut source)
 
 
-    return (_coconut_where_step_0.head, _coconut_where_step_0.tail)  #58 (line in Coconut source)
+    return (_coconut_where_step_0.head, _coconut_where_step_0.tail)  #69 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runCoiter)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runCoiter)  #65 (line in Coconut source)
 
 
-def unfold(func: _coconut.typing.Callable[[T.Any], T.Any], w: T.Any) -> CoiterT[T.Any]:  #62 (line in Coconut source)
+def unfold(func: _coconut.typing.Callable[[T.Any], T.Any], w: T.Any) -> CoiterT[T.Any]:  #73 (line in Coconut source)
     """
     unfold :: Comonad w => (w a -> a) -> w a -> CoiterT w a
     -- w, then what extending it with func gives, and so on
-    """  #66 (line in Coconut source)
-    return CoiterT(extend((lambda v: Later.lazy(extract(v), lambda: unfold(func, extend(func, v)))), w))  #67 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return CoiterT(  #78 (line in Coconut source)
+        extend((lambda v: Later.lazy(extract(v), lambda: unfold(func, extend(func, v)))), w))  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfold)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfold)  #73 (line in Coconut source)
 
 
-__all__ = [  #70 (line in Coconut source)
-    "unwrap",  #71 (line in Coconut source)
-    "Later",  #72 (line in Coconut source)
-    "CoiterT",  #73 (line in Coconut source)
-    "coiter",  #74 (line in Coconut source)
-    "runCoiter",  #75 (line in Coconut source)
-    "unfold"]  #76 (line in Coconut source)
+__all__ = [  #83 (line in Coconut source)
+    "unwrap",  #84 (line in Coconut source)
+    "Later",  #85 (line in Coconut source)
+    "CoiterT",  #86 (line in Coconut source)
+    "coiter",  #87 (line in Coconut source)
+    "runCoiter",  #88 (line in Coconut source)
+    "unfold"]  #89 (line in Coconut source)

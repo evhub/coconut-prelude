@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1f34ca0b
+# __coconut_hash__ = 0xce7b801
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/Math.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -107,133 +107,136 @@ from prelude.Commonmark.Inlines import InlineParser  #11 (line in Coconut source
 from prelude.Commonmark.Inlines import getOutput  #11 (line in Coconut source)
 from prelude.Commonmark.Inlines import startsWith  #11 (line in Coconut source)
 from prelude.Commonmark.Inlines import withAttributes  #11 (line in Coconut source)
-from prelude.Commonmark.Syntax import SyntaxSpec  #12 (line in Coconut source)
-from prelude.Commonmark.Tokens import Symbol  #13 (line in Coconut source)
-from prelude.Commonmark.Tokens import Tok  #13 (line in Coconut source)
-from prelude.Commonmark.Tokens import untokenize  #13 (line in Coconut source)
-from prelude.Commonmark.TokParsers import anyTok  #14 (line in Coconut source)
-from prelude.Commonmark.TokParsers import guard_  #14 (line in Coconut source)
-from prelude.Commonmark.TokParsers import restOfLine  #14 (line in Coconut source)
-from prelude.Commonmark.TokParsers import satisfyWord  #14 (line in Coconut source)
-from prelude.Commonmark.TokParsers import symbol  #14 (line in Coconut source)
-from prelude.Commonmark.TokParsers import whitespace  #14 (line in Coconut source)
-from prelude.Text.Parsec import lazy  #15 (line in Coconut source)
-from prelude.Text.Parsec import notFollowedBy  #15 (line in Coconut source)
-from prelude.Text.Parsec import option  #15 (line in Coconut source)
-from prelude.Text.Parsec import try_  #15 (line in Coconut source)
+from prelude.Commonmark.Syntax import SyntaxSpec  #17 (line in Coconut source)
+from prelude.Commonmark.Tokens import Symbol  #18 (line in Coconut source)
+from prelude.Commonmark.Tokens import Tok  #18 (line in Coconut source)
+from prelude.Commonmark.Tokens import untokenize  #18 (line in Coconut source)
+from prelude.Commonmark.TokParsers import anyTok  #19 (line in Coconut source)
+from prelude.Commonmark.TokParsers import guard_  #19 (line in Coconut source)
+from prelude.Commonmark.TokParsers import restOfLine  #19 (line in Coconut source)
+from prelude.Commonmark.TokParsers import satisfyWord  #19 (line in Coconut source)
+from prelude.Commonmark.TokParsers import symbol  #19 (line in Coconut source)
+from prelude.Commonmark.TokParsers import whitespace  #19 (line in Coconut source)
+from prelude.Text.Parsec import lazy  #27 (line in Coconut source)
+from prelude.Text.Parsec import notFollowedBy  #27 (line in Coconut source)
+from prelude.Text.Parsec import option  #27 (line in Coconut source)
+from prelude.Text.Parsec import try_  #27 (line in Coconut source)
 
 
-@overloaded  #18 (line in Coconut source)
-@_coconut_tco  #19 (line in Coconut source)
-def inlineMath(tp: T.Any, text: str) -> T.Any:  #19 (line in Coconut source)
+@overloaded  #30 (line in Coconut source)
+@_coconut_tco  #31 (line in Coconut source)
+def inlineMath(tp: T.Any, text: str) -> T.Any:  #31 (line in Coconut source)
     """
     inlineMath :: HasMath a => Text -> a
     -- first, it's given the type of the result, which implements this with a
     --  static method __inlineMath__
-    """  #24 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("HasMath", tp)  #25 (line in Coconut source)
+    """  #36 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("HasMath", tp)  #37 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inlineMath)  #18 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inlineMath)  #30 (line in Coconut source)
 
 
-@overloaded  #28 (line in Coconut source)
-@_coconut_tco  #29 (line in Coconut source)
-def displayMath(tp: T.Any, text: str) -> T.Any:  #29 (line in Coconut source)
+@overloaded  #40 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def displayMath(tp: T.Any, text: str) -> T.Any:  #41 (line in Coconut source)
     """
     displayMath :: HasMath a => Text -> a
     -- first, it's given the type of the result, which implements this with a
     --  static method __displayMath__
-    """  #34 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("HasMath", tp)  #35 (line in Coconut source)
+    """  #46 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("HasMath", tp)  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(displayMath)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(displayMath)  #40 (line in Coconut source)
 
 
-@_coconut_tco  #38 (line in Coconut source)
-def _math(kind: str, opening: str, text: str, closing: str) -> Html:  #38 (line in Coconut source)
-    return _coconut_tail_call_of(addAttribute)(  #39 (line in Coconut source)
-        ("class", "math " + kind),  #40 (line in Coconut source)
-        htmlInline("span", mconcat([htmlRaw(opening), htmlText(text), htmlRaw(closing)])))  #41 (line in Coconut source)
+@_coconut_tco  #50 (line in Coconut source)
+def _math(kind: str, opening: str, text: str, closing: str) -> Html:  #50 (line in Coconut source)
+    return _coconut_tail_call_of(addAttribute)(  #51 (line in Coconut source)
+        ("class", "math " + kind),  #52 (line in Coconut source)
+        htmlInline(  #53 (line in Coconut source)
+            "span", mconcat([htmlRaw(opening), htmlText(text), htmlRaw(closing)])))  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_math)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_math)  #50 (line in Coconut source)
 
 
-@instance(Html)  #45 (line in Coconut source)
-class _HtmlMath():  #46 (line in Coconut source)
-    @staticmethod  #47 (line in Coconut source)
-    @_coconut_tco  #48 (line in Coconut source)
-    def __inlineMath__(text: str) -> Html:  #48 (line in Coconut source)
-        return _coconut_tail_call_of(_math)("inline", "\\(", text, "\\)")  #48 (line in Coconut source)
+@instance(Html)  #59 (line in Coconut source)
+class _HtmlMath():  #60 (line in Coconut source)
+    @staticmethod  #61 (line in Coconut source)
+    @_coconut_tco  #62 (line in Coconut source)
+    def __inlineMath__(text: str) -> Html:  #62 (line in Coconut source)
+        return _coconut_tail_call_of(_math)("inline", "\\(", text, "\\)")  #62 (line in Coconut source)
 
 
-    @staticmethod  #50 (line in Coconut source)
-    @_coconut_tco  #51 (line in Coconut source)
-    def __displayMath__(text: str) -> Html:  #51 (line in Coconut source)
-        return _coconut_tail_call_of(_math)("display", "\\[", text, "\\]")  #51 (line in Coconut source)
+    @staticmethod  #64 (line in Coconut source)
+    @_coconut_tco  #65 (line in Coconut source)
+    def __displayMath__(text: str) -> Html:  #65 (line in Coconut source)
+        return _coconut_tail_call_of(_math)("display", "\\[", text, "\\]")  #65 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #51 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #65 (line in Coconut source)
 
-@lazy  #54 (line in Coconut source)
-@do  #55 (line in Coconut source)
-async def _parse_math() -> InlineParser[T.Any]:  #56 (line in Coconut source)
-    await symbol("$")  #57 (line in Coconut source)
-    display = await option(False, symbol("$").__fmap__(const(True)))  #58 (line in Coconut source)
-    if not display:  #59 (line in Coconut source)
-        await notFollowedBy(whitespace)  #60 (line in Coconut source)
-    contents = untokenize(await try_(_dollars(display, 0, ())))  #61 (line in Coconut source)
-    output = await getOutput  #62 (line in Coconut source)
-    if display:  #63 (line in Coconut source)
-        return pure(displayMath(output, contents))  #64 (line in Coconut source)
-    await guard_(contents and contents[-1] not in " \t\r\n")  #65 (line in Coconut source)
+@lazy  #68 (line in Coconut source)
+@do  #69 (line in Coconut source)
+async def _parse_math() -> InlineParser[T.Any]:  #70 (line in Coconut source)
+    await symbol("$")  #71 (line in Coconut source)
+    display = await option(False, symbol("$").__fmap__(const(True)))  #72 (line in Coconut source)
+    if not display:  #73 (line in Coconut source)
+        await notFollowedBy(whitespace)  #74 (line in Coconut source)
+    contents = untokenize(await try_(_dollars(display, 0, ())))  #75 (line in Coconut source)
+    output = await getOutput  #76 (line in Coconut source)
+    if display:  #77 (line in Coconut source)
+        return pure(displayMath(output, contents))  #78 (line in Coconut source)
+    await guard_(contents and contents[-1] not in " \t\r\n")  #79 (line in Coconut source)
 # ("$5 and $6" are only prices)
-    await notFollowedBy(satisfyWord(lambda word: word[0].isdigit()))  #67 (line in Coconut source)
-    return pure(inlineMath(output, contents))  #68 (line in Coconut source)
+    await notFollowedBy(satisfyWord(lambda word: word[0].isdigit()))  #81 (line in Coconut source)
+    return pure(inlineMath(output, contents))  #82 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_math)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_math)  #68 (line in Coconut source)
 
 
-@do  #71 (line in Coconut source)
-async def _dollars(display: bool, depth: int, done: T.Any) -> InlineParser[T.List[Tok]]:  #72 (line in Coconut source)
-    """The rest of the math, inside this many braces. (done has its tokens so far, with the last first.)"""  #73 (line in Coconut source)
+@do  #85 (line in Coconut source)
+async def _dollars(display: bool, depth: int, done: T.Any) -> InlineParser[T.List[Tok]]:  #86 (line in Coconut source)
+    """The rest of the math, inside this many braces. (done has its tokens so far, with the last first.)"""  #87 (line in Coconut source)
 # (something that nobody would write)
-    await guard_(depth <= 1000)  #75 (line in Coconut source)
-    tok = await anyTok  #76 (line in Coconut source)
-    c = tok.tokContents  #77 (line in Coconut source)
-    if c == "$" and depth == 0:  #78 (line in Coconut source)
-        if not display or await option(False, symbol("$").__fmap__(const(True))):  #79 (line in Coconut source)
-            return pure([*unfold(lambda rest: rest or None, done),][::-1])  #80 (line in Coconut source)
-    if c == "\\":  #81 (line in Coconut source)
-        escaped = await anyTok  #82 (line in Coconut source)
-        return _dollars(display, depth, (escaped, (tok, done)))  #83 (line in Coconut source)
-    if c == "%":  #84 (line in Coconut source)
-        comment = await restOfLine  #85 (line in Coconut source)
-        return _dollars(display, depth, reduce(lambda rest, t: (t, rest), comment, (tok, done)))  #86 (line in Coconut source)
-    if c == "}":  #87 (line in Coconut source)
-        await guard_(depth > 0)  #88 (line in Coconut source)
-    return _dollars(display, depth + (c == "{") - (c == "}"), (tok, done))  #89 (line in Coconut source)
+    await guard_(depth <= 1000)  #89 (line in Coconut source)
+    tok = await anyTok  #90 (line in Coconut source)
+    c = tok.tokContents  #91 (line in Coconut source)
+    if c == "$" and depth == 0:  #92 (line in Coconut source)
+        if not display or await option(False, symbol("$").__fmap__(const(True))):  #93 (line in Coconut source)
+            return pure([*unfold(lambda rest: rest or None, done),][::-1])  #94 (line in Coconut source)
+    if c == "\\":  #95 (line in Coconut source)
+        escaped = await anyTok  #96 (line in Coconut source)
+        return _dollars(display, depth, (escaped, (tok, done)))  #97 (line in Coconut source)
+    if c == "%":  #98 (line in Coconut source)
+        comment = await restOfLine  #99 (line in Coconut source)
+        return _dollars(  #100 (line in Coconut source)
+            display, depth, reduce(lambda rest, t: (t, rest), comment, (tok, done)))  #101 (line in Coconut source)
+    if c == "}":  #103 (line in Coconut source)
+        await guard_(depth > 0)  #104 (line in Coconut source)
+    return _dollars(display, depth + (c == "{") - (c == "}"), (tok, done))  #105 (line in Coconut source)
 
 
 #: parseMath :: (Monad m, HasMath a) => InlineParser m a
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dollars)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dollars)  #85 (line in Coconut source)
 
 
-parseMath: InlineParser[T.Any] = try_(_parse_math)  #93 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #93 (line in Coconut source)
+parseMath: InlineParser[T.Any] = try_(_parse_math)  #109 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #109 (line in Coconut source)
 
 #: mathSpec :: (Monad m, IsBlock il bl, IsInline il, HasMath il) => SyntaxSpec m il bl
-mathSpec = SyntaxSpec(syntaxInlineParsers=[startsWith([Symbol("$"),], withAttributes(parseMath)),])  #96 (line in Coconut source)
+mathSpec = SyntaxSpec(  #112 (line in Coconut source)
+    syntaxInlineParsers=[startsWith([Symbol("$"),], withAttributes(parseMath)),])  #113 (line in Coconut source)
 
 
-__all__ = [  #99 (line in Coconut source)
-    "inlineMath",  #100 (line in Coconut source)
-    "displayMath",  #101 (line in Coconut source)
-    "parseMath",  #102 (line in Coconut source)
-    "mathSpec"]  #103 (line in Coconut source)
+__all__ = [  #117 (line in Coconut source)
+    "inlineMath",  #118 (line in Coconut source)
+    "displayMath",  #119 (line in Coconut source)
+    "parseMath",  #120 (line in Coconut source)
+    "mathSpec"]  #121 (line in Coconut source)

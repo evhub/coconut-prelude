@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb403f24
+# __coconut_hash__ = 0x950f538d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Effectful/Reader/Static.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -101,58 +101,58 @@ from prelude.Effectful.Internal import getStaticRep  #8 (line in Coconut source)
 from prelude.Effectful.Internal import localStaticRep  #8 (line in Coconut source)
 
 
-class Reader(Effect[T.Any]):  #11 (line in Coconut source)
+class Reader(Effect[T.Any]):  #18 (line in Coconut source)
     """
     data Reader (r :: Type) :: Effect
-    """  #14 (line in Coconut source)
+    """  #21 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #17 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #24 (line in Coconut source)
 
-@_coconut_tco  #17 (line in Coconut source)
-def runReader(r: T.Any, m: Action[_coconut_typevar_A_0]) -> Eff[_coconut_typevar_A_0]:  #17 (line in Coconut source)
+@_coconut_tco  #24 (line in Coconut source)
+def runReader(r: T.Any, m: Action[_coconut_typevar_A_0]) -> Eff[_coconut_typevar_A_0]:  #24 (line in Coconut source)
     """
     runReader :: HasCallStack => r -> Eff (Reader r : es) a -> Eff es a
-    """  #20 (line in Coconut source)
-    return _coconut_tail_call_of(evalStaticRep)(Reader, r, m)  #21 (line in Coconut source)
+    """  #27 (line in Coconut source)
+    return _coconut_tail_call_of(evalStaticRep)(Reader, r, m)  #28 (line in Coconut source)
 
 
 #: ask :: (HasCallStack, Reader r :> es) => Eff es r
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runReader)  #17 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runReader)  #24 (line in Coconut source)
 
 
-ask: Eff[T.Any] = getStaticRep(Reader)  #25 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #25 (line in Coconut source)
+ask: Eff[T.Any] = getStaticRep(Reader)  #32 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #32 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #28 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #35 (line in Coconut source)
 
-def asks(func: _coconut.typing.Callable[[T.Any], _coconut_typevar_A_1]) -> Eff[_coconut_typevar_A_1]:  #28 (line in Coconut source)
+def asks(func: _coconut.typing.Callable[[T.Any], _coconut_typevar_A_1]) -> Eff[_coconut_typevar_A_1]:  #35 (line in Coconut source)
     """
     asks :: (HasCallStack, Reader r :> es) => (r -> a) -> Eff es a
-    """  #31 (line in Coconut source)
-    return (fmap)(func, ask)  #32 (line in Coconut source)
+    """  #38 (line in Coconut source)
+    return (fmap)(func, ask)  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asks)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asks)  #35 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #35 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #42 (line in Coconut source)
 
-@_coconut_tco  #35 (line in Coconut source)
-def local(func: _coconut.typing.Callable[[T.Any], T.Any], m: Action[_coconut_typevar_A_2]) -> Eff[_coconut_typevar_A_2]:  #35 (line in Coconut source)
+@_coconut_tco  #42 (line in Coconut source)
+def local(func: _coconut.typing.Callable[[T.Any], T.Any], m: Action[_coconut_typevar_A_2]) -> Eff[_coconut_typevar_A_2]:  #42 (line in Coconut source)
     """
     local :: (HasCallStack, Reader r :> es) => (r -> r) -> Eff es a -> Eff es a
-    """  #38 (line in Coconut source)
-    return _coconut_tail_call_of(localStaticRep)(Reader, func, m)  #39 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return _coconut_tail_call_of(localStaticRep)(Reader, func, m)  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #42 (line in Coconut source)
 
 
-__all__ = [  #42 (line in Coconut source)
-    "Reader",  #43 (line in Coconut source)
-    "runReader",  #44 (line in Coconut source)
-    "ask",  #45 (line in Coconut source)
-    "asks",  #46 (line in Coconut source)
-    "local"]  #47 (line in Coconut source)
+__all__ = [  #49 (line in Coconut source)
+    "Reader",  #50 (line in Coconut source)
+    "runReader",  #51 (line in Coconut source)
+    "ask",  #52 (line in Coconut source)
+    "asks",  #53 (line in Coconut source)
+    "local"]  #54 (line in Coconut source)

@@ -61,4 +61,6 @@ _yx = components(V2, "yx")
 ey: E = E(_y)
 
 
-__all__ = ["V2", "_x", "_y", "_xy", "_yx", "ex", "ey", "perp", "angle", "unangle", "crossZ"]
+__all__ = [
+    "V2", "_x", "_y", "_xy", "_yx", "ex", "ey", "perp", "angle", "unangle", "crossZ"
+]

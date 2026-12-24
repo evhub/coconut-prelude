@@ -118,7 +118,10 @@ def cases(absent: (T.Any; Change[T.Any]), present: T.Any -> (T.Any; Change[T.Any
     Focus(pure(absent), present ..> pure)
 
 
-def unitCases(absent: Change[T.Any], present: T.Any -> Change[T.Any]) -> Focus[T.Any, Unit] =
+def unitCases(
+    absent: Change[T.Any],
+    present: T.Any -> Change[T.Any],
+) -> Focus[T.Any, Unit] =
     """
     unitCases :: Monad m => Change a -> (a -> Change a) -> Focus a m ()
     """
@@ -136,7 +139,10 @@ def unitCasesM(absent: T.Any, present: T.Any -> T.Any) -> Focus[T.Any, Unit] =
     """
     unitCasesM :: Monad m => m (Change a) -> (a -> m (Change a)) -> Focus a m ()
     """
-    Focus(absent |> fmap$(change => ((), change)), x => present(x) |> fmap$(change => ((), change)))
+    Focus(
+        absent |> fmap$(change => ((), change)),
+        x => present(x) |> fmap$(change => ((), change)),
+    )
 
 
 _nothing_to_do: Focus[T.Any, Unit] = unitCases(Leave(), const(Leave()))
@@ -171,7 +177,9 @@ def lookupWithDefaultM(default: T.Any) -> Focus[T.Any, T.Any] =
 delete: Focus[T.Any, Unit] = unitCases(Leave(), const(Remove()))
 
 #: lookupAndDelete :: Monad m => Focus a m (Maybe a)
-lookupAndDelete: Focus[T.Any, Maybe[T.Any]] = cases((nothing, Leave()), x => (Just(x), Remove()))
+lookupAndDelete: Focus[T.Any, Maybe[T.Any]] = cases(
+    (nothing, Leave()), x => (Just(x), Remove())
+)
 
 
 def insert[A](x: A) -> Focus[A, Unit] =
@@ -214,7 +222,10 @@ def alterM(func: Maybe[T.Any] -> T.Any) -> Focus[T.Any, Unit] =
     """
     alterM :: Monad m => (Maybe a -> m (Maybe a)) -> Focus a m ()
     """
-    unitCasesM(func(nothing) |> fmap$(maybe$(Leave(), x => Set(x))), x => func(Just(x)) |> fmap$(_put))
+    unitCasesM(
+        func(nothing) |> fmap$(maybe$(Leave(), x => Set(x))),
+        x => func(Just(x)) |> fmap$(_put),
+    )
 
 
 def adjust[A](func: A -> A) -> Focus[A, Unit] =
@@ -269,11 +280,18 @@ def liftStateFn[S, A](func: S -> (A; S)) -> Focus[S, Maybe[A]] =
 # Composition:
 
 
-def mappingInput(there: T.Any -> T.Any, back: T.Any -> T.Any, focus: Focus[T.Any, T.Any]) -> Focus[T.Any, T.Any] =
+def mappingInput(
+    there: T.Any -> T.Any,
+    back: T.Any -> T.Any,
+    focus: Focus[T.Any, T.Any],
+) -> Focus[T.Any, T.Any] =
     """
     mappingInput :: Monad m => (a -> b) -> (b -> a) -> Focus a m x -> Focus b m x
     """
-    _changing((_, x, change) => (x, fmap(there, change)), Focus(focus.absent, back ..> focus.present))
+    _changing(
+        (_, x, change) => (x, fmap(there, change)),
+        Focus(focus.absent, back ..> focus.present),
+    )
 
 
 def extractingInput(focus: Focus[T.Any, T.Any]) -> Focus[T.Any, T.Any] =
@@ -283,7 +301,10 @@ def extractingInput(focus: Focus[T.Any, T.Any]) -> Focus[T.Any, T.Any] =
     _changing((element, x, change) => ((x, element), change), focus)
 
 
-def projectingChange(func: Change[T.Any] -> T.Any, focus: Focus[T.Any, T.Any]) -> Focus[T.Any, T.Any] =
+def projectingChange(
+    func: Change[T.Any] -> T.Any,
+    focus: Focus[T.Any, T.Any],
+) -> Focus[T.Any, T.Any] =
     """
     projectingChange :: Monad m => (Change a -> c) -> Focus a m b -> Focus a m (b, c)
     """
@@ -327,12 +348,22 @@ case def _size_change:
     case((_, same, _), _, _) = same
 
 
-def testingSizeChange(fewer: T.Any, same: T.Any, more: T.Any, focus: Focus[T.Any, T.Any]) -> Focus[T.Any, T.Any] =
+def testingSizeChange(
+    fewer: T.Any,
+    same: T.Any,
+    more: T.Any,
+    focus: Focus[T.Any, T.Any],
+) -> Focus[T.Any, T.Any] =
     """
     testingSizeChange :: Monad m => sizeChange -> sizeChange -> sizeChange -> Focus a m b -> Focus a m (b, sizeChange)
     -- which of these happens to the number of elements
     """
-    _changing((element, x, change) => ((x, _size_change((fewer, same, more), element, change)), change), focus)
+    _changing(
+        (element, x, change) => (
+            (x, _size_change((fewer, same, more), element, change)), change
+        ),
+        focus,
+    )
 
 
 # STM:

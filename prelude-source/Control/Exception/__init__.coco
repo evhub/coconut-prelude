@@ -141,7 +141,10 @@ def toException[E <: BaseException](exc: E) -> E =
 asyncExceptionToException = toException
 
 
-def fromException[E <: BaseException](exc_type: T.Type[E], exc: BaseException) -> Maybe[E] =
+def fromException[E <: BaseException](
+    exc_type: T.Type[E],
+    exc: BaseException,
+) -> Maybe[E] =
     """
     fromException :: Exception e => SomeException -> Maybe e
     -- Just(exc) if it's an exc_type (like cast(tp, x), this takes the type
@@ -172,7 +175,12 @@ def _handled_type(handler: (...) -> T.Any) -> T.Any:
         return Exception
     ann = unalias(hints[params[0]])
     args = T.get_args(ann)
-    return args if args and all(a `isinstance` type and a `issubclass` BaseException for a in args) else ann
+    return (
+        args
+        if args
+        and all(a `isinstance` type and a `issubclass` BaseException for a in args)
+        else ann
+    )
 
 
 def throw(exc: BaseException) -> T.Any:
@@ -244,7 +252,9 @@ def catches[A, B](action: IO[A], handlers: Handler[B]$[]) -> IO[A | B] =
 
 
 def _first_handler(handlers: T.Tuple[Handler, ...], exc: BaseException) -> T.Any:
-    handler = next((h.handler for h in handlers if exc `isinstance` _handled_type(h.handler)), None)
+    handler = next(
+        (h.handler for h in handlers if exc `isinstance` _handled_type(h.handler)), None
+    )
     if handler is None:
         raise exc
     return unIO(T.cast(IO[T.Any], handler(exc)))
@@ -278,7 +288,11 @@ def _catch_just(pred: T.Any -> T.Any, action: T.Any, handler: T.Any -> T.Any) ->
     return result.unwrap()
 
 
-def catchJust[B, A](pred: T.Any -> Maybe[B], action: IO[A], handler: B -> IO[A]) -> IO[A] =
+def catchJust[B, A](
+    pred: T.Any -> Maybe[B],
+    action: IO[A],
+    handler: B -> IO[A],
+) -> IO[A] =
     """
     catchJust :: Exception e => (e -> Maybe b) -> IO a -> (b -> IO a) -> IO a
     -- pred sees every exception, AsyncExceptions included, and lets one
@@ -287,7 +301,11 @@ def catchJust[B, A](pred: T.Any -> Maybe[B], action: IO[A], handler: B -> IO[A])
     IO(() => _catch_just(pred, action, handler))
 
 
-def handleJust[B, A](pred: T.Any -> Maybe[B], handler: B -> IO[A], action: IO[A]) -> IO[A] =
+def handleJust[B, A](
+    pred: T.Any -> Maybe[B],
+    handler: B -> IO[A],
+    action: IO[A],
+) -> IO[A] =
     """
     handleJust :: Exception e => (e -> Maybe b) -> (b -> IO a) -> IO a -> IO a
     """
@@ -308,7 +326,11 @@ def tryJust[B, A](pred: T.Any -> Maybe[B], action: IO[A]) -> IO[Either[B, A]] =
     """
     tryJust :: Exception e => (e -> Maybe b) -> IO a -> IO (Either b a)
     """
-    IO(() => _catch_just(e => fmap(Left, pred(e)), fmap(Right, action), x => IO(() => x)))
+    IO(
+        () => _catch_just(
+            e => fmap(Left, pred(e)), fmap(Right, action), x => IO(() => x)
+        )
+    )
 
 
 def bracket[A, C](acquire: IO[A], release: A -> IO[T.Any], use: A -> IO[C]) -> IO[C] =
@@ -333,12 +355,20 @@ def bracket_[C](before: IO[T.Any], after: IO[T.Any], action: IO[C]) -> IO[C] =
     bracket(before, _ => after, _ => action)
 
 
-def bracketOnError[A, C](acquire: IO[A], release: A -> IO[T.Any], use: A -> IO[C]) -> IO[C] =
+def bracketOnError[A, C](
+    acquire: IO[A],
+    release: A -> IO[T.Any],
+    use: A -> IO[C],
+) -> IO[C] =
     """
     bracketOnError :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
     -- like bracket, but only runs release if use raises an exception
     """
-    mask(restore => acquire `bind` (resource => onException(restore(use(resource)), release(resource))))
+    mask(
+        restore => acquire `bind` (
+            resource => onException(restore(use(resource)), release(resource))
+        )
+    )
 
 
 def finally_[A](action: IO[A], finalizer: IO[T.Any]) -> IO[A] =
@@ -346,7 +376,11 @@ def finally_[A](action: IO[A], finalizer: IO[T.Any]) -> IO[A] =
     finally :: IO a -> IO b -> IO a
     """
     io = asIO(action)
-    mask(restore => onException(restore(io), finalizer) `bind` (result => finalizer `seqM` pure(result)))
+    mask(
+        restore => onException(restore(io), finalizer) `bind` (
+            result => finalizer `seqM` pure(result)
+        )
+    )
 
 
 def onException[A](action: IO[A], handler: IO[T.Any]) -> IO[A]:
@@ -372,7 +406,8 @@ def onException[A](action: IO[A], handler: IO[T.Any]) -> IO[A]:
 def _masking(state: MaskingState, body: (IO -> IO) -> IO) -> T.Any =
     old = _masking_state()
     _with_mask(
-        _stronger(old, state), () => unIO(body(action => IO(() => _with_mask(old, () => unIO(action)))))
+        _stronger(old, state),
+        () => unIO(body(action => IO(() => _with_mask(old, () => unIO(action))))),
     )
 
 
@@ -417,7 +452,8 @@ def interruptible[A](action: IO[A]) -> IO[A] =
     -- runs action unmasked if the thread is masked interruptibly
     """
     IO(() => (
-        _with_mask(Unmasked(), () => unIO(action)) if _masking_state() `isinstance` MaskedInterruptible
+        _with_mask(Unmasked(), () => unIO(action))
+        if _masking_state() `isinstance` MaskedInterruptible
         else unIO(action)
     ))
 
@@ -448,7 +484,11 @@ def throwTo(thread: T.Any, exc: BaseException) -> IO[Unit] =
     --  gets the first); throwing to the current thread raises exc directly,
     --  and throwing to a thread that has finished does nothing
     """
-    IO(() => _throw_to(thread.thread if thread `hasattr` "thread" else thread, exc) or ())
+    IO(
+        () => _throw_to(
+            thread.thread if thread `hasattr` "thread" else thread, exc
+        ) or ()
+    )
 
 
 def assert_[A](cond: bool, x: A) -> A:

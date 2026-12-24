@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfb5d884b
+# __coconut_hash__ = 0x9dab0035
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Toml/Type/Printer.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -242,425 +242,459 @@ def prettyOptions(options: PrintOptions, toml: TOML) -> str:  #57 (line in Cocon
     """
     prettyOptions :: PrintOptions -> TOML -> Text
     """  #60 (line in Coconut source)
-    return "".join((line + "\n" for line in (dropwhile)((_coconut.operator.not_), _toml_lines(options, 0, (), toml))))  #61 (line in Coconut source)
+    return "".join(  #61 (line in Coconut source)
+        (line + "\n" for line in (dropwhile)((_coconut.operator.not_), _toml_lines(options, 0, (), toml))))  #62 (line in Coconut source)
 
 
 #: A piece of a key that doesn't need quotes.
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyOptions)  #57 (line in Coconut source)
 
 
-_bare = _re.compile("[A-Za-z0-9_-]+")  #65 (line in Coconut source)
+_bare = _re.compile("[A-Za-z0-9_-]+")  #67 (line in Coconut source)
 
 
-def prettyKey(key: Key) -> str:  #68 (line in Coconut source)
+def prettyKey(key: Key) -> str:  #70 (line in Coconut source)
     """
     prettyKey :: Key -> Text
     -- with quotes around the pieces that need them
-    """  #72 (line in Coconut source)
-    return ".".join((piece if _bare.fullmatch(piece) else _quoted(piece) for piece in key.unKey))  #73 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyKey)  #68 (line in Coconut source)
-
-
-@_coconut_tco  #76 (line in Coconut source)
-def _quoted(text: str) -> str:  #76 (line in Coconut source)
-    """A basic string. TOML's escapes are JSON's, except that it doesn't allow a DEL."""  #77 (line in Coconut source)
-    return _coconut_tail_call_of(_json.dumps(text, ensure_ascii=False).replace)("\x7f", "\\u007F")  #78 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quoted)  #76 (line in Coconut source)
-
-
-def _toml_lines(options: PrintOptions, depth: int, prefix: T.Tuple[str, ...], toml: TOML) -> T.List[str]:  #81 (line in Coconut source)
-    return [*(  #82 (line in Coconut source)
-            _indented(options, depth, f"{prettyKey(k)} = {_value(options, v)}")  #84 (line in Coconut source)
-            for k, v in _ordered(options, toml.tomlPairs)),  #85 (line in Coconut source)
-        *_tables(options, depth, prefix, toml.tomlTables), *(  #87 (line in Coconut source)
-            line  #89 (line in Coconut source)
-            for k, tables in _ordered(options, toml.tomlTableArrays)  #90 (line in Coconut source)
-            for table in tables  #91 (line in Coconut source)
-            for line in _section(options, depth, "[[{}]]", (*prefix, *k.unKey), table, frozendict()))]  #92 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_toml_lines)  #81 (line in Coconut source)
-
-
-def _tables(options: PrintOptions, depth: int, prefix: T.Tuple[str, ...], trees: PrefixMap[TOML]) -> T.List[str]:  #97 (line in Coconut source)
-    return [  #98 (line in Coconut source)
-        line  #99 (line in Coconut source)
-        for _, tree in _ordered(options, {Key((p,)): t for p, t in trees.items()})  #100 (line in Coconut source)
-        for line in _tree(options, depth, prefix, tree)]  #101 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tables)  #97 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #105 (line in Coconut source)
-    @_coconut_tco  #105 (line in Coconut source)
-    def _tree(options: PrintOptions, depth: int, prefix: T.Tuple[str, ...], tree: PrefixTree[TOML]) -> T.List[str]:  #105 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #105 (line in Coconut source)
-            if _coconut.isinstance(tree, _coconut.unhandled_data_type(Leaf, 2)[0] or Leaf) or _coconut.isinstance(tree, _coconut.unhandled_data_type(Branch, 3)[0] or Branch):  #105 (line in Coconut source)
-                pass  #105 (line in Coconut source)
-            else:  #105 (line in Coconut source)
-                _coconut.match_must_be_total(tree)  #105 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Leaf, 'Leaf', 2)  # type: _coconut_matched_fields  #107 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Branch, 'Branch', 3)  # type: _coconut_matched_fields  #109 (line in Coconut source)
-        if _coconut.isinstance(tree, Leaf):  #107 (line in Coconut source)
-            _coconut_case_k_0 = _coconut.fields_of(Leaf)(tree)[0]  #107 (line in Coconut source)
-            _coconut_case_toml_0 = _coconut.fields_of(Leaf)(tree)[1]  #107 (line in Coconut source)
-            return _section(options, depth, "[{}]", (*prefix, *_coconut_case_k_0.unKey), _coconut_case_toml_0, frozendict())  #108 (line in Coconut source)
-        if _coconut.isinstance(tree, Branch):  #109 (line in Coconut source)
-            _coconut_case_k_1 = _coconut.fields_of(Branch)(tree)[0]  #109 (line in Coconut source)
-            _coconut_case_toml_1 = _coconut.fields_of(Branch)(tree)[1]  #109 (line in Coconut source)
-            children = _coconut.fields_of(Branch)(tree)[2]  #109 (line in Coconut source)
-            return _section(  #110 (line in Coconut source)
-                options, depth, "[{}]", (*prefix, *_coconut_case_k_1.unKey), _coconut_case_toml_1.x if (isinstance)(_coconut_case_toml_1, Just) else TOML(), children)  #111 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #105 (line in Coconut source)
-else:  #105 (line in Coconut source)
-    @_coconut_tco  #105 (line in Coconut source)
-    @_coconut_match_params('4 options, depth, prefix, tree', {"options": 'PrintOptions', "depth": 'int', "prefix": 'T.Tuple[str, ...]', "tree": 'PrefixTree[TOML]', "return": 'T.List[str]'})  #106 (line in Coconut source)
-    def _tree(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #105 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #105 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #105 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #105 (line in Coconut source)
-        if not _coconut_match_check_0:  #107 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("options" not in _coconut_match_kwargs) and ("depth" not in _coconut_match_kwargs) and ("prefix" not in _coconut_match_kwargs):  #107 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_match_args[0]  #107 (line in Coconut source)
-                _coconut_match_set_name_depth = _coconut_match_args[1]  #107 (line in Coconut source)
-                _coconut_match_set_name_prefix = _coconut_match_args[2]  #107 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[3]  #107 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Leaf):  #107 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Leaf, 'Leaf', 2)  # type: _coconut_matched_fields  #107 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #107 (line in Coconut source)
-                        _coconut_match_set_name_k = _coconut_match_temp_1[0]  #107 (line in Coconut source)
-                        _coconut_match_set_name_toml = _coconut_match_temp_1[1]  #107 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #107 (line in Coconut source)
-                            _coconut_match_check_0 = True  #107 (line in Coconut source)
-            if _coconut_match_check_0:  #107 (line in Coconut source)
-                options = _coconut_match_set_name_options  #107 (line in Coconut source)
-                depth = _coconut_match_set_name_depth  #107 (line in Coconut source)
-                prefix = _coconut_match_set_name_prefix  #107 (line in Coconut source)
-                k = _coconut_match_set_name_k  #107 (line in Coconut source)
-                toml = _coconut_match_set_name_toml  #107 (line in Coconut source)
-
-                return _coconut_tail_call_of(_section)(options, depth, "[{}]", (*prefix, *k.unKey), toml, frozendict())  #108 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #109 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("options" not in _coconut_match_kwargs) and ("depth" not in _coconut_match_kwargs) and ("prefix" not in _coconut_match_kwargs):  #109 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_match_args[0]  #109 (line in Coconut source)
-                _coconut_match_set_name_depth = _coconut_match_args[1]  #109 (line in Coconut source)
-                _coconut_match_set_name_prefix = _coconut_match_args[2]  #109 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[3]  #109 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Branch):  #109 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Branch, 'Branch', 3)  # type: _coconut_matched_fields  #109 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #109 (line in Coconut source)
-                        _coconut_match_set_name_k = _coconut_match_temp_3[0]  #109 (line in Coconut source)
-                        _coconut_match_set_name_toml = _coconut_match_temp_3[1]  #109 (line in Coconut source)
-                        _coconut_match_set_name_children = _coconut_match_temp_3[2]  #109 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #109 (line in Coconut source)
-                            _coconut_match_check_0 = True  #109 (line in Coconut source)
-            if _coconut_match_check_0:  #109 (line in Coconut source)
-                options = _coconut_match_set_name_options  #109 (line in Coconut source)
-                depth = _coconut_match_set_name_depth  #109 (line in Coconut source)
-                prefix = _coconut_match_set_name_prefix  #109 (line in Coconut source)
-                k = _coconut_match_set_name_k  #109 (line in Coconut source)
-                toml = _coconut_match_set_name_toml  #109 (line in Coconut source)
-                children = _coconut_match_set_name_children  #109 (line in Coconut source)
-
-                return _coconut_tail_call_of(_section)(  #110 (line in Coconut source)
-                    options, depth, "[{}]", (*prefix, *k.unKey), toml.x if (isinstance)(toml, Just) else TOML(), children)  #111 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #105 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _tree:', _coconut_match_args, _coconut_match_kwargs)  #105 (line in Coconut source)
-
-
-
-
-def _section(  #115 (line in Coconut source)
-    options: PrintOptions, depth: int, heading: str, name: T.Tuple[str, ...], toml: TOML, children: PrefixMap[TOML]  #116 (line in Coconut source)
-    ) -> T.List[str]:  #117 (line in Coconut source)
-    """A table and the tables in it, after a blank line."""  #118 (line in Coconut source)
-    return [  #119 (line in Coconut source)
-        "",  #120 (line in Coconut source)
-        _indented(options, depth, heading.format(prettyKey(Key(name)))), *(  #121 (line in Coconut source)
-            (dropwhile)((_coconut.operator.not_),  #124 (line in Coconut source)
-            _toml_lines(options, depth + 1, name, toml) + _tables(options, depth + 1, name, children)))]  #123 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_section)  #115 (line in Coconut source)
-
-
-def _indented(options: PrintOptions, depth: int, line: str) -> str:  #129 (line in Coconut source)
-    return " " * (depth * options.printOptionsIndent) + line  #129 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_indented)  #129 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #132 (line in Coconut source)
-    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #132 (line in Coconut source)
-    def _ordered(options: PrintOptions, items: T.Mapping[Key, _coconut_typevar_A_0]) -> T.List[(_coconut.typing.Tuple[Key, _coconut_typevar_A_0])]:  #132 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #132 (line in Coconut source)
-            if _coconut.isinstance(options, PrintOptions):  #132 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = options[0]  #132 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #132 (line in Coconut source)
-                    pass  #132 (line in Coconut source)
-                else:  #132 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #132 (line in Coconut source)
-            else:  #132 (line in Coconut source)
-                _coconut.match_must_be_total(options)  #132 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #134 (line in Coconut source)
-        _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #135 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #134 (line in Coconut source)
-        if _coconut.isinstance(options, PrintOptions) and _coconut.is_instance(options.printOptionsSorting, _coconut_case_instance_0) and _coconut.bool():  #134 (line in Coconut source)
-            return list(items.items())  #134 (line in Coconut source)
-        if _coconut.isinstance(options, PrintOptions) and _coconut.isinstance(options.printOptionsSorting, Just) and _coconut.bool():  #135 (line in Coconut source)
-            sorter = _coconut.fields_of(Just)(options.printOptionsSorting)[0]  #135 (line in Coconut source)
-            return list(sortBy(lambda x, y: sorter(x[0], y[0]), items.items()))  #135 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #132 (line in Coconut source)
-else:  #132 (line in Coconut source)
-    @_coconut_match_params('1 options, items', {"options": 'PrintOptions'})  #132 (line in Coconut source)
-    def _ordered(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #132 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #132 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #132 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #132 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #132 (line in Coconut source)
-        if not _coconut_match_check_1:  #134 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #134 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("items" in _coconut_match_kwargs)):  #134 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0]  #134 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("items")  #134 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, PrintOptions):  #134 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is PrintOptions and _coconut.len(_coconut_match_temp_4) == 3 else _coconut_match_data_fields(_coconut_match_temp_4, PrintOptions, 'PrintOptions', 3)  #134 (line in Coconut source)
-                    _coconut_match_set_name_items = _coconut_match_temp_5  #134 (line in Coconut source)
-                    if _coconut_match_temp_6 is not None:  #134 (line in Coconut source)
-                        _coconut_match_temp_7 = _coconut_match_temp_6[0]  #134 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_7, Nothing):  #134 (line in Coconut source)
-                            _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_7, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #134 (line in Coconut source)
-                            if _coconut_match_temp_8 is not None:  #134 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #134 (line in Coconut source)
-                                    _coconut_match_check_1 = True  #134 (line in Coconut source)
-            if _coconut_match_check_1:  #134 (line in Coconut source)
-                items = _coconut_match_set_name_items  #134 (line in Coconut source)
-
-                return list(items.items())  #134 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #135 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #135 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("items" in _coconut_match_kwargs)):  #135 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[0]  #135 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("items")  #135 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_9, PrintOptions):  #135 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_temp_9 if _coconut_type(_coconut_match_temp_9) is PrintOptions and _coconut.len(_coconut_match_temp_9) == 3 else _coconut_match_data_fields(_coconut_match_temp_9, PrintOptions, 'PrintOptions', 3)  #135 (line in Coconut source)
-                    _coconut_match_set_name_items = _coconut_match_temp_10  #135 (line in Coconut source)
-                    if _coconut_match_temp_11 is not None:  #135 (line in Coconut source)
-                        _coconut_match_temp_12 = _coconut_match_temp_11[0]  #135 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_12, Just):  #135 (line in Coconut source)
-                            _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, Just, 'Just', 1)  # type: _coconut_matched_fields  #135 (line in Coconut source)
-                            if _coconut_match_temp_13 is not None:  #135 (line in Coconut source)
-                                _coconut_match_set_name_sorter = _coconut_match_temp_13[0]  #135 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #135 (line in Coconut source)
-                                    _coconut_match_check_1 = True  #135 (line in Coconut source)
-            if _coconut_match_check_1:  #135 (line in Coconut source)
-                sorter = _coconut_match_set_name_sorter  #135 (line in Coconut source)
-                items = _coconut_match_set_name_items  #135 (line in Coconut source)
-
-                return list(sortBy(lambda x, y: sorter(x[0], y[0]), items.items()))  #135 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #132 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _ordered[A]:', _coconut_match_args, _coconut_match_kwargs)  #132 (line in Coconut source)
-
-
-
-
-if TYPE_CHECKING:  #138 (line in Coconut source)
-    @_coconut_tco  #138 (line in Coconut source)
-    def _value(options: PrintOptions, v: AnyValue) -> str:  #138 (line in Coconut source)
-
-        _coconut_case_fields_4 = _coconut_match_fields(None, Bool, 'Bool', 1)  # type: _coconut_matched_fields  #140 (line in Coconut source)
-        _coconut_case_fields_5 = _coconut_match_fields(None, Double, 'Double', 1)  # type: _coconut_matched_fields  #141 (line in Coconut source)
-        _coconut_case_fields_6 = _coconut_match_fields(None, Text, 'Text', 1)  # type: _coconut_matched_fields  #142 (line in Coconut source)
-        _coconut_case_fields_7 = _coconut_match_fields(None, Zoned, 'Zoned', 1)  # type: _coconut_matched_fields  #143 (line in Coconut source)
-        _coconut_case_fields_8 = _coconut_match_fields(None, Array, 'Array', 1)  # type: _coconut_matched_fields  #144 (line in Coconut source)
-        _coconut_case_fields_9 = _coconut_match_fields(None, Array, 'Array', 1)  # type: _coconut_matched_fields  #146 (line in Coconut source)
-        if _coconut.isinstance(v, Bool):  #140 (line in Coconut source)
-            b = _coconut.fields_of(Bool)(v)[0]  #140 (line in Coconut source)
-            return "true" if b else "false"  #140 (line in Coconut source)
-        if _coconut.isinstance(v, Double):  #141 (line in Coconut source)
-            x = _coconut.fields_of(Double)(v)[0]  #141 (line in Coconut source)
-            return "nan" if _math.isnan(x) else ("inf" if x > 0 else "-inf") if _math.isinf(x) else show(x)  #141 (line in Coconut source)
-        if _coconut.isinstance(v, Text):  #142 (line in Coconut source)
-            s = _coconut.fields_of(Text)(v)[0]  #142 (line in Coconut source)
-            return _quoted(s)  #142 (line in Coconut source)
-        if _coconut.isinstance(v, Zoned):  #143 (line in Coconut source)
-            t = _coconut.fields_of(Zoned)(v)[0]  #143 (line in Coconut source)
-            return _zoned(t)  #143 (line in Coconut source)
-        if _coconut.isinstance(v, Array):  #144 (line in Coconut source)
-            _coconut_case_vs_0 = _coconut.fields_of(Array)(v)[0]  #144 (line in Coconut source)
-            if (isinstance)(options.printOptionsLines, OneLine):  #144 (line in Coconut source)
-                return "[" + ", ".join(map(_coconut_partial(_value, options), _coconut_case_vs_0)) + "]"  #145 (line in Coconut source)
-        if _coconut.isinstance(v, Array):  #146 (line in Coconut source)
-            _coconut_case_vs_1 = _coconut.fields_of(Array)(v)[0]  #146 (line in Coconut source)
-            _coconut_where_line_0 = "\n" + " " * options.printOptionsIndent  #147 (line in Coconut source)
-            return f'[ {f"{_coconut_where_line_0}, ".join(map(_coconut_partial(_value, options), _coconut_case_vs_1))}{_coconut_where_line_0}]'  #146 (line in Coconut source)
-
-        return show(v.value)  #148 (line in Coconut source)
-
-
-else:  #138 (line in Coconut source)
-    @_coconut_tco  #138 (line in Coconut source)
-    @_coconut_match_params('0 options, v', {"options": 'PrintOptions', "v": 'AnyValue', "return": 'str'})  #139 (line in Coconut source)
-    def _value(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #138 (line in Coconut source)
-
-        _coconut_match_check_2 = False  # type: _coconut.bool  #138 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #138 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #138 (line in Coconut source)
-        if not _coconut_match_check_2:  #140 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #140 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[1]  #140 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_14, Bool):  #140 (line in Coconut source)
-                    _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_14, Bool, 'Bool', 1)  # type: _coconut_matched_fields  #140 (line in Coconut source)
-                    if _coconut_match_temp_15 is not None:  #140 (line in Coconut source)
-                        _coconut_match_set_name_b = _coconut_match_temp_15[0]  #140 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #140 (line in Coconut source)
-                            _coconut_match_check_2 = True  #140 (line in Coconut source)
-            if _coconut_match_check_2:  #140 (line in Coconut source)
-                b = _coconut_match_set_name_b  #140 (line in Coconut source)
-
-                return "true" if b else "false"  #140 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #141 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #141 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[1]  #141 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_16, Double):  #141 (line in Coconut source)
-                    _coconut_match_temp_17 = _coconut_match_fields(_coconut_match_temp_16, Double, 'Double', 1)  # type: _coconut_matched_fields  #141 (line in Coconut source)
-                    if _coconut_match_temp_17 is not None:  #141 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_17[0]  #141 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #141 (line in Coconut source)
-                            _coconut_match_check_2 = True  #141 (line in Coconut source)
-            if _coconut_match_check_2:  #141 (line in Coconut source)
-                x = _coconut_match_set_name_x  #141 (line in Coconut source)
-
-                if _math.isnan(x):  #141 (line in Coconut source)
-                    return "nan"  #141 (line in Coconut source)
-                if _math.isinf(x):  #141 (line in Coconut source)
-                    return ("inf" if x > 0 else "-inf")  #141 (line in Coconut source)
-                return _coconut_tail_call_of(show)(x)  #141 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #142 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #142 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[1]  #142 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_18, Text):  #142 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_temp_18, Text, 'Text', 1)  # type: _coconut_matched_fields  #142 (line in Coconut source)
-                    if _coconut_match_temp_19 is not None:  #142 (line in Coconut source)
-                        _coconut_match_set_name_s = _coconut_match_temp_19[0]  #142 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #142 (line in Coconut source)
-                            _coconut_match_check_2 = True  #142 (line in Coconut source)
-            if _coconut_match_check_2:  #142 (line in Coconut source)
-                s = _coconut_match_set_name_s  #142 (line in Coconut source)
-
-                return _coconut_tail_call_of(_quoted)(s)  #142 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #143 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #143 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[1]  #143 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_20, Zoned):  #143 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_20, Zoned, 'Zoned', 1)  # type: _coconut_matched_fields  #143 (line in Coconut source)
-                    if _coconut_match_temp_21 is not None:  #143 (line in Coconut source)
-                        _coconut_match_set_name_t = _coconut_match_temp_21[0]  #143 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #143 (line in Coconut source)
-                            _coconut_match_check_2 = True  #143 (line in Coconut source)
-            if _coconut_match_check_2:  #143 (line in Coconut source)
-                t = _coconut_match_set_name_t  #143 (line in Coconut source)
-
-                return _coconut_tail_call_of(_zoned)(t)  #143 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #144 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("options" not in _coconut_match_kwargs):  #144 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_match_args[0]  #144 (line in Coconut source)
-                _coconut_match_temp_22 = _coconut_match_args[1]  #144 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_22, Array):  #144 (line in Coconut source)
-                    _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_22, Array, 'Array', 1)  # type: _coconut_matched_fields  #144 (line in Coconut source)
-                    if _coconut_match_temp_23 is not None:  #144 (line in Coconut source)
-                        _coconut_match_set_name_vs = _coconut_match_temp_23[0]  #144 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #144 (line in Coconut source)
-                            _coconut_match_check_2 = True  #144 (line in Coconut source)
-            if _coconut_match_check_2:  #144 (line in Coconut source)
-                options = _coconut_match_set_name_options  #144 (line in Coconut source)
-                vs = _coconut_match_set_name_vs  #144 (line in Coconut source)
-                if (isinstance)(options.printOptionsLines, OneLine):  #144 (line in Coconut source)
-
-                    return "[" + ", ".join(map(_coconut_partial(_value, options), vs)) + "]"  #145 (line in Coconut source)
-                else:  #144 (line in Coconut source)
-                    _coconut_match_check_2 = False  #144 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #146 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("options" not in _coconut_match_kwargs):  #146 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_match_args[0]  #146 (line in Coconut source)
-                _coconut_match_temp_24 = _coconut_match_args[1]  #146 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_24, Array):  #146 (line in Coconut source)
-                    _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_24, Array, 'Array', 1)  # type: _coconut_matched_fields  #146 (line in Coconut source)
-                    if _coconut_match_temp_25 is not None:  #146 (line in Coconut source)
-                        _coconut_match_set_name_vs = _coconut_match_temp_25[0]  #146 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #146 (line in Coconut source)
-                            _coconut_match_check_2 = True  #146 (line in Coconut source)
-            if _coconut_match_check_2:  #146 (line in Coconut source)
-                options = _coconut_match_set_name_options  #146 (line in Coconut source)
-                vs = _coconut_match_set_name_vs  #146 (line in Coconut source)
-
-                _coconut_where_line_0 = "\n" + " " * options.printOptionsIndent  #147 (line in Coconut source)
-                return f'[ {f"{_coconut_where_line_0}, ".join(map(_coconut_partial(_value, options), vs))}{_coconut_where_line_0}]'  #146 (line in Coconut source)
-
-
-        if not _coconut_match_check_2:  #148 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("v" in _coconut_match_kwargs)):  #148 (line in Coconut source)
-                _coconut_match_temp_26 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("v")  #148 (line in Coconut source)
-                _coconut_match_set_name_v = _coconut_match_temp_26  #148 (line in Coconut source)
-                if not _coconut_match_kwargs:  #148 (line in Coconut source)
-                    _coconut_match_check_2 = True  #148 (line in Coconut source)
-            if _coconut_match_check_2:  #148 (line in Coconut source)
-                v = _coconut_match_set_name_v  #148 (line in Coconut source)
-
-                return _coconut_tail_call_of(show)(v.value)  #148 (line in Coconut source)
-
-
-
-        if _coconut_match_check_2 is False:  #138 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _value:', _coconut_match_args, _coconut_match_kwargs)  #138 (line in Coconut source)
-
-
-
-
-@_coconut_tco  #151 (line in Coconut source)
-def _zoned(t: ZonedTime) -> str:  #151 (line in Coconut source)
-    return _coconut_tail_call_of(formatTime)(defaultTimeLocale, "%FT%T%Q%Ez", t)  #151 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_zoned)  #151 (line in Coconut source)
-
-
-__all__ = [  #154 (line in Coconut source)
-    "Lines",  #155 (line in Coconut source)
-    "PrintOptions",  #156 (line in Coconut source)
-    "defaultOptions",  #157 (line in Coconut source)
-    "pretty",  #158 (line in Coconut source)
-    "prettyOptions",  #159 (line in Coconut source)
-    "prettyKey",  #160 (line in Coconut source)
-    "OneLine",  #161 (line in Coconut source)
-    "MultiLine"]  #162 (line in Coconut source)
+    """  #74 (line in Coconut source)
+    return ".".join((piece if _bare.fullmatch(piece) else _quoted(piece) for piece in key.unKey))  #75 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyKey)  #70 (line in Coconut source)
+
+
+@_coconut_tco  #78 (line in Coconut source)
+def _quoted(text: str) -> str:  #78 (line in Coconut source)
+    """A basic string. TOML's escapes are JSON's, except that it doesn't allow a DEL."""  #79 (line in Coconut source)
+    return _coconut_tail_call_of(_json.dumps(text, ensure_ascii=False).replace)("\x7f", "\\u007F")  #80 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quoted)  #78 (line in Coconut source)
+
+
+def _toml_lines(  #83 (line in Coconut source)
+    options: PrintOptions,  #84 (line in Coconut source)
+    depth: int,  #85 (line in Coconut source)
+    prefix: T.Tuple[str, ...],  #86 (line in Coconut source)
+    toml: TOML  #87 (line in Coconut source)
+    ) -> T.List[str]:  #88 (line in Coconut source)
+    return [*(  #89 (line in Coconut source)
+            _indented(options, depth, f"{prettyKey(k)} = {_value(options, v)}")  #91 (line in Coconut source)
+            for k, v in _ordered(options, toml.tomlPairs)),  #92 (line in Coconut source)
+        *_tables(options, depth, prefix, toml.tomlTables), *(  #94 (line in Coconut source)
+            line  #96 (line in Coconut source)
+            for k, tables in _ordered(options, toml.tomlTableArrays)  #97 (line in Coconut source)
+            for table in tables  #98 (line in Coconut source)
+            for line in _section(  #99 (line in Coconut source)
+                options, depth, "[[{}]]", (*prefix, *k.unKey), table, frozendict()))]  #100 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_toml_lines)  #83 (line in Coconut source)
+
+
+def _tables(  #106 (line in Coconut source)
+    options: PrintOptions,  #107 (line in Coconut source)
+    depth: int,  #108 (line in Coconut source)
+    prefix: T.Tuple[str, ...],  #109 (line in Coconut source)
+    trees: PrefixMap[TOML]  #110 (line in Coconut source)
+    ) -> T.List[str]:  #111 (line in Coconut source)
+    return [  #112 (line in Coconut source)
+        line  #113 (line in Coconut source)
+        for _, tree in _ordered(options, {Key((p,)): t for p, t in trees.items()})  #114 (line in Coconut source)
+        for line in _tree(options, depth, prefix, tree)]  #115 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tables)  #106 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #119 (line in Coconut source)
+    @_coconut_tco  #119 (line in Coconut source)
+    def _tree(options: PrintOptions, depth: int, prefix: T.Tuple[str, ...], tree: PrefixTree[TOML]) -> T.List[str]:  #119 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #119 (line in Coconut source)
+            if _coconut.isinstance(tree, _coconut.unhandled_data_type(Leaf, 2)[0] or Leaf) or _coconut.isinstance(tree, _coconut.unhandled_data_type(Branch, 3)[0] or Branch):  #119 (line in Coconut source)
+                pass  #119 (line in Coconut source)
+            else:  #119 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #119 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Leaf, 'Leaf', 2)  # type: _coconut_matched_fields  #126 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Branch, 'Branch', 3)  # type: _coconut_matched_fields  #128 (line in Coconut source)
+        if _coconut.isinstance(tree, Leaf):  #126 (line in Coconut source)
+            _coconut_case_k_0 = _coconut.fields_of(Leaf)(tree)[0]  #126 (line in Coconut source)
+            _coconut_case_toml_0 = _coconut.fields_of(Leaf)(tree)[1]  #126 (line in Coconut source)
+            return _section(options, depth, "[{}]", (*prefix, *_coconut_case_k_0.unKey), _coconut_case_toml_0, frozendict())  #127 (line in Coconut source)
+        if _coconut.isinstance(tree, Branch):  #128 (line in Coconut source)
+            _coconut_case_k_1 = _coconut.fields_of(Branch)(tree)[0]  #128 (line in Coconut source)
+            _coconut_case_toml_1 = _coconut.fields_of(Branch)(tree)[1]  #128 (line in Coconut source)
+            children = _coconut.fields_of(Branch)(tree)[2]  #128 (line in Coconut source)
+            return _section(  #129 (line in Coconut source)
+                options,  #130 (line in Coconut source)
+                depth,  #131 (line in Coconut source)
+                "[{}]",  #132 (line in Coconut source)
+                (*prefix, *_coconut_case_k_1.unKey),  #133 (line in Coconut source)
+                _coconut_case_toml_1.x if (isinstance)(_coconut_case_toml_1, Just) else TOML(),  #134 (line in Coconut source)
+                children)  #135 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #119 (line in Coconut source)
+else:  #119 (line in Coconut source)
+    @_coconut_tco  #119 (line in Coconut source)
+    @_coconut_match_params('4 options, depth, prefix, tree', {"options": 'PrintOptions', "depth": 'int', "prefix": 'T.Tuple[str, ...]', "tree": 'PrefixTree[TOML]', "return": 'T.List[str]'})  #120 (line in Coconut source)
+    def _tree(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #119 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #119 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #119 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #119 (line in Coconut source)
+        if not _coconut_match_check_0:  #126 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("options" not in _coconut_match_kwargs) and ("depth" not in _coconut_match_kwargs) and ("prefix" not in _coconut_match_kwargs):  #126 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut_match_args[0]  #126 (line in Coconut source)
+                _coconut_match_set_name_depth = _coconut_match_args[1]  #126 (line in Coconut source)
+                _coconut_match_set_name_prefix = _coconut_match_args[2]  #126 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[3]  #126 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Leaf):  #126 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Leaf, 'Leaf', 2)  # type: _coconut_matched_fields  #126 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #126 (line in Coconut source)
+                        _coconut_match_set_name_k = _coconut_match_temp_1[0]  #126 (line in Coconut source)
+                        _coconut_match_set_name_toml = _coconut_match_temp_1[1]  #126 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #126 (line in Coconut source)
+                            _coconut_match_check_0 = True  #126 (line in Coconut source)
+            if _coconut_match_check_0:  #126 (line in Coconut source)
+                options = _coconut_match_set_name_options  #126 (line in Coconut source)
+                depth = _coconut_match_set_name_depth  #126 (line in Coconut source)
+                prefix = _coconut_match_set_name_prefix  #126 (line in Coconut source)
+                k = _coconut_match_set_name_k  #126 (line in Coconut source)
+                toml = _coconut_match_set_name_toml  #126 (line in Coconut source)
+
+                return _coconut_tail_call_of(_section)(options, depth, "[{}]", (*prefix, *k.unKey), toml, frozendict())  #127 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #128 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("options" not in _coconut_match_kwargs) and ("depth" not in _coconut_match_kwargs) and ("prefix" not in _coconut_match_kwargs):  #128 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut_match_args[0]  #128 (line in Coconut source)
+                _coconut_match_set_name_depth = _coconut_match_args[1]  #128 (line in Coconut source)
+                _coconut_match_set_name_prefix = _coconut_match_args[2]  #128 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[3]  #128 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Branch):  #128 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Branch, 'Branch', 3)  # type: _coconut_matched_fields  #128 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #128 (line in Coconut source)
+                        _coconut_match_set_name_k = _coconut_match_temp_3[0]  #128 (line in Coconut source)
+                        _coconut_match_set_name_toml = _coconut_match_temp_3[1]  #128 (line in Coconut source)
+                        _coconut_match_set_name_children = _coconut_match_temp_3[2]  #128 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #128 (line in Coconut source)
+                            _coconut_match_check_0 = True  #128 (line in Coconut source)
+            if _coconut_match_check_0:  #128 (line in Coconut source)
+                options = _coconut_match_set_name_options  #128 (line in Coconut source)
+                depth = _coconut_match_set_name_depth  #128 (line in Coconut source)
+                prefix = _coconut_match_set_name_prefix  #128 (line in Coconut source)
+                k = _coconut_match_set_name_k  #128 (line in Coconut source)
+                toml = _coconut_match_set_name_toml  #128 (line in Coconut source)
+                children = _coconut_match_set_name_children  #128 (line in Coconut source)
+
+                return _coconut_tail_call_of(_section)(  #129 (line in Coconut source)
+                    options,  #130 (line in Coconut source)
+                    depth,  #131 (line in Coconut source)
+                    "[{}]",  #132 (line in Coconut source)
+                    (*prefix, *k.unKey),  #133 (line in Coconut source)
+                    toml.x if (isinstance)(toml, Just) else TOML(),  #134 (line in Coconut source)
+                    children)  #135 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #119 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _tree:', _coconut_match_args, _coconut_match_kwargs)  #119 (line in Coconut source)
+
+
+
+
+def _section(  #139 (line in Coconut source)
+    options: PrintOptions,  #140 (line in Coconut source)
+    depth: int,  #141 (line in Coconut source)
+    heading: str,  #142 (line in Coconut source)
+    name: T.Tuple[str, ...],  #143 (line in Coconut source)
+    toml: TOML,  #144 (line in Coconut source)
+    children: PrefixMap[TOML]  #145 (line in Coconut source)
+    ) -> T.List[str]:  #146 (line in Coconut source)
+    """A table and the tables in it, after a blank line."""  #147 (line in Coconut source)
+    return [  #148 (line in Coconut source)
+        "",  #149 (line in Coconut source)
+        _indented(options, depth, heading.format(prettyKey(Key(name)))), *(  #150 (line in Coconut source)
+            (dropwhile)((_coconut.operator.not_),  #155 (line in Coconut source)
+            _toml_lines(options, depth + 1, name, toml) + _tables(  #152 (line in Coconut source)
+                options, depth + 1, name, children)))]  #153 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_section)  #139 (line in Coconut source)
+
+
+def _indented(options: PrintOptions, depth: int, line: str) -> str:  #160 (line in Coconut source)
+    return (" " * (depth * options.printOptionsIndent) + line)  #161 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_indented)  #160 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #165 (line in Coconut source)
+    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #165 (line in Coconut source)
+    def _ordered(options: PrintOptions, items: T.Mapping[Key, _coconut_typevar_A_0]) -> T.List[(_coconut.typing.Tuple[Key, _coconut_typevar_A_0])]:  #165 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #165 (line in Coconut source)
+            if _coconut.isinstance(options, PrintOptions):  #165 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = options[0]  #165 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #165 (line in Coconut source)
+                    pass  #165 (line in Coconut source)
+                else:  #165 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #165 (line in Coconut source)
+            else:  #165 (line in Coconut source)
+                _coconut.match_must_be_total(options)  #165 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #167 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #168 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #167 (line in Coconut source)
+        if _coconut.isinstance(options, PrintOptions) and _coconut.is_instance(options.printOptionsSorting, _coconut_case_instance_0) and _coconut.bool():  #167 (line in Coconut source)
+            return list(items.items())  #167 (line in Coconut source)
+        if _coconut.isinstance(options, PrintOptions) and _coconut.isinstance(options.printOptionsSorting, Just) and _coconut.bool():  #168 (line in Coconut source)
+            sorter = _coconut.fields_of(Just)(options.printOptionsSorting)[0]  #168 (line in Coconut source)
+            return list(  #168 (line in Coconut source)
+                sortBy(lambda x, y: sorter(x[0], y[0]), items.items()))  #169 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #165 (line in Coconut source)
+else:  #165 (line in Coconut source)
+    @_coconut_match_params('1 options, items', {"options": 'PrintOptions'})  #165 (line in Coconut source)
+    def _ordered(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #165 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #165 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #165 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #165 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #165 (line in Coconut source)
+        if not _coconut_match_check_1:  #167 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #167 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("items" in _coconut_match_kwargs)):  #167 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0]  #167 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("items")  #167 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, PrintOptions):  #167 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is PrintOptions and _coconut.len(_coconut_match_temp_4) == 3 else _coconut_match_data_fields(_coconut_match_temp_4, PrintOptions, 'PrintOptions', 3)  #167 (line in Coconut source)
+                    _coconut_match_set_name_items = _coconut_match_temp_5  #167 (line in Coconut source)
+                    if _coconut_match_temp_6 is not None:  #167 (line in Coconut source)
+                        _coconut_match_temp_7 = _coconut_match_temp_6[0]  #167 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_7, Nothing):  #167 (line in Coconut source)
+                            _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_7, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #167 (line in Coconut source)
+                            if _coconut_match_temp_8 is not None:  #167 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #167 (line in Coconut source)
+                                    _coconut_match_check_1 = True  #167 (line in Coconut source)
+            if _coconut_match_check_1:  #167 (line in Coconut source)
+                items = _coconut_match_set_name_items  #167 (line in Coconut source)
+
+                return list(items.items())  #167 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #168 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #168 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("items" in _coconut_match_kwargs)):  #168 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[0]  #168 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("items")  #168 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_9, PrintOptions):  #168 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_temp_9 if _coconut_type(_coconut_match_temp_9) is PrintOptions and _coconut.len(_coconut_match_temp_9) == 3 else _coconut_match_data_fields(_coconut_match_temp_9, PrintOptions, 'PrintOptions', 3)  #168 (line in Coconut source)
+                    _coconut_match_set_name_items = _coconut_match_temp_10  #168 (line in Coconut source)
+                    if _coconut_match_temp_11 is not None:  #168 (line in Coconut source)
+                        _coconut_match_temp_12 = _coconut_match_temp_11[0]  #168 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_12, Just):  #168 (line in Coconut source)
+                            _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, Just, 'Just', 1)  # type: _coconut_matched_fields  #168 (line in Coconut source)
+                            if _coconut_match_temp_13 is not None:  #168 (line in Coconut source)
+                                _coconut_match_set_name_sorter = _coconut_match_temp_13[0]  #168 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #168 (line in Coconut source)
+                                    _coconut_match_check_1 = True  #168 (line in Coconut source)
+            if _coconut_match_check_1:  #168 (line in Coconut source)
+                sorter = _coconut_match_set_name_sorter  #168 (line in Coconut source)
+                items = _coconut_match_set_name_items  #168 (line in Coconut source)
+
+                return list(  #168 (line in Coconut source)
+                    sortBy(lambda x, y: sorter(x[0], y[0]), items.items()))  #169 (line in Coconut source)
+
+
+
+        if _coconut_match_check_1 is False:  #165 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _ordered[A]:', _coconut_match_args, _coconut_match_kwargs)  #165 (line in Coconut source)
+
+
+
+
+if TYPE_CHECKING:  #173 (line in Coconut source)
+    @_coconut_tco  #173 (line in Coconut source)
+    def _value(options: PrintOptions, v: AnyValue) -> str:  #173 (line in Coconut source)
+
+        _coconut_case_fields_4 = _coconut_match_fields(None, Bool, 'Bool', 1)  # type: _coconut_matched_fields  #175 (line in Coconut source)
+        _coconut_case_fields_5 = _coconut_match_fields(None, Double, 'Double', 1)  # type: _coconut_matched_fields  #176 (line in Coconut source)
+        _coconut_case_fields_6 = _coconut_match_fields(None, Text, 'Text', 1)  # type: _coconut_matched_fields  #183 (line in Coconut source)
+        _coconut_case_fields_7 = _coconut_match_fields(None, Zoned, 'Zoned', 1)  # type: _coconut_matched_fields  #184 (line in Coconut source)
+        _coconut_case_fields_8 = _coconut_match_fields(None, Array, 'Array', 1)  # type: _coconut_matched_fields  #185 (line in Coconut source)
+        _coconut_case_fields_9 = _coconut_match_fields(None, Array, 'Array', 1)  # type: _coconut_matched_fields  #187 (line in Coconut source)
+        if _coconut.isinstance(v, Bool):  #175 (line in Coconut source)
+            b = _coconut.fields_of(Bool)(v)[0]  #175 (line in Coconut source)
+            return "true" if b else "false"  #175 (line in Coconut source)
+        if _coconut.isinstance(v, Double):  #176 (line in Coconut source)
+            x = _coconut.fields_of(Double)(v)[0]  #176 (line in Coconut source)
+            return ("nan"  #177 (line in Coconut source)
+                if _math.isnan(x)  #178 (line in Coconut source)
+                else ("inf" if x > 0 else "-inf")  #179 (line in Coconut source)
+                if _math.isinf(x)  #180 (line in Coconut source)
+                else show(x))  #181 (line in Coconut source)
+        if _coconut.isinstance(v, Text):  #183 (line in Coconut source)
+            s = _coconut.fields_of(Text)(v)[0]  #183 (line in Coconut source)
+            return _quoted(s)  #183 (line in Coconut source)
+        if _coconut.isinstance(v, Zoned):  #184 (line in Coconut source)
+            t = _coconut.fields_of(Zoned)(v)[0]  #184 (line in Coconut source)
+            return _zoned(t)  #184 (line in Coconut source)
+        if _coconut.isinstance(v, Array):  #185 (line in Coconut source)
+            _coconut_case_vs_0 = _coconut.fields_of(Array)(v)[0]  #185 (line in Coconut source)
+            if (isinstance)(options.printOptionsLines, OneLine):  #185 (line in Coconut source)
+                return "[" + ", ".join(map(_coconut_partial(_value, options), _coconut_case_vs_0)) + "]"  #186 (line in Coconut source)
+        if _coconut.isinstance(v, Array):  #187 (line in Coconut source)
+            _coconut_case_vs_1 = _coconut.fields_of(Array)(v)[0]  #187 (line in Coconut source)
+            _coconut_where_line_0 = "\n" + " " * options.printOptionsIndent  #188 (line in Coconut source)
+            return f'[ {f"{_coconut_where_line_0}, ".join(map(_coconut_partial(_value, options), _coconut_case_vs_1))}{_coconut_where_line_0}]'  #187 (line in Coconut source)
+
+        return show(v.value)  #189 (line in Coconut source)
+
+
+else:  #173 (line in Coconut source)
+    @_coconut_tco  #173 (line in Coconut source)
+    @_coconut_match_params('0 options, v', {"options": 'PrintOptions', "v": 'AnyValue', "return": 'str'})  #174 (line in Coconut source)
+    def _value(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #173 (line in Coconut source)
+
+        _coconut_match_check_2 = False  # type: _coconut.bool  #173 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #173 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #173 (line in Coconut source)
+        if not _coconut_match_check_2:  #175 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #175 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[1]  #175 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_14, Bool):  #175 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_14, Bool, 'Bool', 1)  # type: _coconut_matched_fields  #175 (line in Coconut source)
+                    if _coconut_match_temp_15 is not None:  #175 (line in Coconut source)
+                        _coconut_match_set_name_b = _coconut_match_temp_15[0]  #175 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #175 (line in Coconut source)
+                            _coconut_match_check_2 = True  #175 (line in Coconut source)
+            if _coconut_match_check_2:  #175 (line in Coconut source)
+                b = _coconut_match_set_name_b  #175 (line in Coconut source)
+
+                return "true" if b else "false"  #175 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #176 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #176 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[1]  #176 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_16, Double):  #176 (line in Coconut source)
+                    _coconut_match_temp_17 = _coconut_match_fields(_coconut_match_temp_16, Double, 'Double', 1)  # type: _coconut_matched_fields  #176 (line in Coconut source)
+                    if _coconut_match_temp_17 is not None:  #176 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_17[0]  #176 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #176 (line in Coconut source)
+                            _coconut_match_check_2 = True  #176 (line in Coconut source)
+            if _coconut_match_check_2:  #176 (line in Coconut source)
+                x = _coconut_match_set_name_x  #176 (line in Coconut source)
+
+                if _math.isnan(x):  #178 (line in Coconut source)
+                    return "nan"  #177 (line in Coconut source)
+                if _math.isinf(x):  #180 (line in Coconut source)
+                    return ("inf" if x > 0 else "-inf")  #179 (line in Coconut source)
+                return _coconut_tail_call_of(show)(x)  #181 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #183 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #183 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[1]  #183 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_18, Text):  #183 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_temp_18, Text, 'Text', 1)  # type: _coconut_matched_fields  #183 (line in Coconut source)
+                    if _coconut_match_temp_19 is not None:  #183 (line in Coconut source)
+                        _coconut_match_set_name_s = _coconut_match_temp_19[0]  #183 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #183 (line in Coconut source)
+                            _coconut_match_check_2 = True  #183 (line in Coconut source)
+            if _coconut_match_check_2:  #183 (line in Coconut source)
+                s = _coconut_match_set_name_s  #183 (line in Coconut source)
+
+                return _coconut_tail_call_of(_quoted)(s)  #183 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #184 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #184 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[1]  #184 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_20, Zoned):  #184 (line in Coconut source)
+                    _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_20, Zoned, 'Zoned', 1)  # type: _coconut_matched_fields  #184 (line in Coconut source)
+                    if _coconut_match_temp_21 is not None:  #184 (line in Coconut source)
+                        _coconut_match_set_name_t = _coconut_match_temp_21[0]  #184 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #184 (line in Coconut source)
+                            _coconut_match_check_2 = True  #184 (line in Coconut source)
+            if _coconut_match_check_2:  #184 (line in Coconut source)
+                t = _coconut_match_set_name_t  #184 (line in Coconut source)
+
+                return _coconut_tail_call_of(_zoned)(t)  #184 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #185 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("options" not in _coconut_match_kwargs):  #185 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut_match_args[0]  #185 (line in Coconut source)
+                _coconut_match_temp_22 = _coconut_match_args[1]  #185 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_22, Array):  #185 (line in Coconut source)
+                    _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_22, Array, 'Array', 1)  # type: _coconut_matched_fields  #185 (line in Coconut source)
+                    if _coconut_match_temp_23 is not None:  #185 (line in Coconut source)
+                        _coconut_match_set_name_vs = _coconut_match_temp_23[0]  #185 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #185 (line in Coconut source)
+                            _coconut_match_check_2 = True  #185 (line in Coconut source)
+            if _coconut_match_check_2:  #185 (line in Coconut source)
+                options = _coconut_match_set_name_options  #185 (line in Coconut source)
+                vs = _coconut_match_set_name_vs  #185 (line in Coconut source)
+                if (isinstance)(options.printOptionsLines, OneLine):  #185 (line in Coconut source)
+
+                    return "[" + ", ".join(map(_coconut_partial(_value, options), vs)) + "]"  #186 (line in Coconut source)
+                else:  #185 (line in Coconut source)
+                    _coconut_match_check_2 = False  #185 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #187 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("options" not in _coconut_match_kwargs):  #187 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut_match_args[0]  #187 (line in Coconut source)
+                _coconut_match_temp_24 = _coconut_match_args[1]  #187 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_24, Array):  #187 (line in Coconut source)
+                    _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_24, Array, 'Array', 1)  # type: _coconut_matched_fields  #187 (line in Coconut source)
+                    if _coconut_match_temp_25 is not None:  #187 (line in Coconut source)
+                        _coconut_match_set_name_vs = _coconut_match_temp_25[0]  #187 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #187 (line in Coconut source)
+                            _coconut_match_check_2 = True  #187 (line in Coconut source)
+            if _coconut_match_check_2:  #187 (line in Coconut source)
+                options = _coconut_match_set_name_options  #187 (line in Coconut source)
+                vs = _coconut_match_set_name_vs  #187 (line in Coconut source)
+
+                _coconut_where_line_0 = "\n" + " " * options.printOptionsIndent  #188 (line in Coconut source)
+                return f'[ {f"{_coconut_where_line_0}, ".join(map(_coconut_partial(_value, options), vs))}{_coconut_where_line_0}]'  #187 (line in Coconut source)
+
+
+        if not _coconut_match_check_2:  #189 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("v" in _coconut_match_kwargs)):  #189 (line in Coconut source)
+                _coconut_match_temp_26 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("v")  #189 (line in Coconut source)
+                _coconut_match_set_name_v = _coconut_match_temp_26  #189 (line in Coconut source)
+                if not _coconut_match_kwargs:  #189 (line in Coconut source)
+                    _coconut_match_check_2 = True  #189 (line in Coconut source)
+            if _coconut_match_check_2:  #189 (line in Coconut source)
+                v = _coconut_match_set_name_v  #189 (line in Coconut source)
+
+                return _coconut_tail_call_of(show)(v.value)  #189 (line in Coconut source)
+
+
+
+        if _coconut_match_check_2 is False:  #173 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _value:', _coconut_match_args, _coconut_match_kwargs)  #173 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #192 (line in Coconut source)
+def _zoned(t: ZonedTime) -> str:  #192 (line in Coconut source)
+    return _coconut_tail_call_of(formatTime)(defaultTimeLocale, "%FT%T%Q%Ez", t)  #192 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_zoned)  #192 (line in Coconut source)
+
+
+__all__ = [  #195 (line in Coconut source)
+    "Lines",  #196 (line in Coconut source)
+    "PrintOptions",  #197 (line in Coconut source)
+    "defaultOptions",  #198 (line in Coconut source)
+    "pretty",  #199 (line in Coconut source)
+    "prettyOptions",  #200 (line in Coconut source)
+    "prettyKey",  #201 (line in Coconut source)
+    "OneLine",  #202 (line in Coconut source)
+    "MultiLine"]  #203 (line in Coconut source)

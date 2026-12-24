@@ -14,7 +14,15 @@ Control.Monad.Trans.Control).
 import typing as T
 
 from prelude.base.instances import defines, method
-from prelude.base.classes import Generalizable, \fmap, Polymorphic, Pure, Deferred, DeferredBind, mempty
+from prelude.base.classes import (
+    Generalizable,
+    \fmap,
+    Polymorphic,
+    Pure,
+    Deferred,
+    DeferredBind,
+    mempty,
+)
 from prelude.Control.Monad.Trans.Control import _lift_listen, _lift_pass
 
 
@@ -41,8 +49,14 @@ data WriterOp(aw) from Polymorphic:
 
     case def resolve_as:
         type(self, example: T.Any) -> T.Any
-        case(self, example if example `defines` "__writer__") = method(example, "__writer__")(self.aw)
-        case(self, example if example `defines` "__lift__") = method(example, "__lift__")(self)
+        case(
+            self,
+            example if example `defines` "__writer__"
+        ) = method(example, "__writer__")(self.aw)
+        case(
+            self,
+            example if example `defines` "__lift__"
+        ) = method(example, "__lift__")(self)
         case(_, example):
             raise TypeError(f"no MonadWriter instance for {type(example).__name__}")
 

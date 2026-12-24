@@ -15,10 +15,21 @@ from prelude.base.classes import liftA2, liftA3
 from prelude.base.io import IO, putStrLn
 from prelude.base.operators import operator <>
 from prelude.base.types import Just, Left, Maybe, Nothing, Right, Unit
-from prelude.Codec.Picture.Gif import GifLooping, LoopingForever, LoopingNever, LoopingRepeat
+from prelude.Codec.Picture.Gif import (
+    GifLooping,
+    LoopingForever,
+    LoopingNever,
+    LoopingRepeat,
+)
 from prelude.Data.Active import Active
 from prelude.Data.ByteString import writeFile
-from prelude.Diagrams.Backend.CmdLine import DiagramOpts, _options, diagramOpts, mainWithRender, output
+from prelude.Diagrams.Backend.CmdLine import (
+    DiagramOpts,
+    _options,
+    diagramOpts,
+    mainWithRender,
+    output,
+)
 from prelude.Diagrams.Backend.Rasterific import (
     B,
     GifDelay,
@@ -29,14 +40,24 @@ from prelude.Diagrams.Backend.Rasterific import (
 )
 from prelude.Diagrams.Core.Types import QDiagram
 from prelude.Diagrams.TwoD.Size import mkSizeSpec2D
-from prelude.Options.Applicative import Parser, auto, help as help_, long, option, optional, switch
+from prelude.Options.Applicative import (
+    Parser,
+    auto,
+    help as help_,
+    long,
+    option,
+    optional,
+    switch,
+)
 
 
 _no_file: IO[Unit] = putStrLn("No output file given. Specify output file with -o")
 
 
 def _render(options: DiagramOpts, d: QDiagram) -> IO[Unit] = (
-    renderRasterific(options.output, mkSizeSpec2D(options.width, options.height), d) if options.output else _no_file
+    renderRasterific(options.output, mkSizeSpec2D(options.width, options.height), d)
+    if options.output
+    else _no_file
 )
 
 

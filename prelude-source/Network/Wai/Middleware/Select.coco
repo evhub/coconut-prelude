@@ -37,21 +37,30 @@ def selectMiddleware(selection: MiddlewareSelection) -> Middleware =
     )
 
 
-def selectMiddlewareOn(pred: Request -> bool, middleware: Middleware) -> MiddlewareSelection =
+def selectMiddlewareOn(
+    pred: Request -> bool,
+    middleware: Middleware,
+) -> MiddlewareSelection =
     """
     selectMiddlewareOn :: (Request -> Bool) -> Middleware -> MiddlewareSelection
     """
     MiddlewareSelection(req => Just(middleware) if pred(req) else nothing)
 
 
-def selectMiddlewareOnRawPathInfo(path: bytes, middleware: Middleware) -> MiddlewareSelection =
+def selectMiddlewareOnRawPathInfo(
+    path: bytes,
+    middleware: Middleware,
+) -> MiddlewareSelection =
     """
     selectMiddlewareOnRawPathInfo :: ByteString -> Middleware -> MiddlewareSelection
     """
     selectMiddlewareOn(req => req.rawPathInfo == path, middleware)
 
 
-def selectMiddlewareExceptRawPathInfo(path: bytes, middleware: Middleware) -> MiddlewareSelection =
+def selectMiddlewareExceptRawPathInfo(
+    path: bytes,
+    middleware: Middleware,
+) -> MiddlewareSelection =
     """
     selectMiddlewareExceptRawPathInfo :: ByteString -> Middleware -> MiddlewareSelection
     """

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x28c1c497
+# __coconut_hash__ = 0x4a08d721
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Curvature.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -115,7 +115,9 @@ if TYPE_CHECKING:  #12 (line in Coconut source)
             _coconut_case_segment_0 = segment  #16 (line in Coconut source)
             first = tangentAtParam(_coconut_case_segment_0, t)  #17 (line in Coconut source)
             second = b * (6 * (3 * t - 2)) + c * (6 - 18 * t) + d * (6 * t)  #18 (line in Coconut source)
-            return (first.x * second.y - first.y * second.x, (first.x * first.x + first.y * first.y)**3)  #19 (line in Coconut source)
+            return (  #19 (line in Coconut source)
+                first.x * second.y - first.y * second.x,  #20 (line in Coconut source)
+                (first.x * first.x + first.y * first.y)**3)  #21 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #12 (line in Coconut source)
@@ -163,7 +165,8 @@ else:  #12 (line in Coconut source)
 
                 first = tangentAtParam(segment, t)  #17 (line in Coconut source)
                 second = b * (6 * (3 * t - 2)) + c * (6 - 18 * t) + d * (6 * t)  #18 (line in Coconut source)
-                return (first.x * second.y - first.y * second.x, (first.x * first.x + first.y * first.y)**3)  #19 (line in Coconut source)
+                return (first.x * second.y - first.y * second.x,  #20 (line in Coconut source)
+                    (first.x * first.x + first.y * first.y)**3)  #21 (line in Coconut source)
 
 
 
@@ -173,66 +176,67 @@ else:  #12 (line in Coconut source)
 
 
 
-@_coconut_tco  #22 (line in Coconut source)
-def _quotient(p: float, q: float) -> PosInf[float]:  #22 (line in Coconut source)
-    finite = q != 0 and _math.isfinite(p / q)  #23 (line in Coconut source)
-    if finite:  #24 (line in Coconut source)
-        return _coconut_tail_call_of(PosFinite)(p / q)  #24 (line in Coconut source)
-    return _coconut_tail_call_of(PosInfinity)()  #24 (line in Coconut source)
+@_coconut_tco  #25 (line in Coconut source)
+def _quotient(p: float, q: float) -> PosInf[float]:  #25 (line in Coconut source)
+    finite = q != 0 and _math.isfinite(p / q)  #26 (line in Coconut source)
+    if finite:  #27 (line in Coconut source)
+        return _coconut_tail_call_of(PosFinite)(p / q)  #27 (line in Coconut source)
+    return _coconut_tail_call_of(PosInfinity)()  #27 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quotient)  #22 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quotient)  #25 (line in Coconut source)
 
 
-@_coconut_tco  #27 (line in Coconut source)
-def curvature(segment: Segment, t: float) -> PosInf[float]:  #27 (line in Coconut source)
+@_coconut_tco  #30 (line in Coconut source)
+def curvature(segment: Segment, t: float) -> PosInf[float]:  #30 (line in Coconut source)
     """
     curvature :: Segment Closed V2 n -> n -> PosInf n
     -- 1 over the radius of the circle that's closest to the curve there, which
     --  is positive if it bends to the left
-    """  #32 (line in Coconut source)
-    p, q = _parts(segment, t)  #33 (line in Coconut source)
-    return _coconut_tail_call_of(_quotient)(p, _math.sqrt(q))  #34 (line in Coconut source)
+    """  #35 (line in Coconut source)
+    p, q = _parts(segment, t)  #36 (line in Coconut source)
+    return _coconut_tail_call_of(_quotient)(p, _math.sqrt(q))  #37 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(curvature)  #27 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(curvature)  #30 (line in Coconut source)
 
 
-@_coconut_tco  #37 (line in Coconut source)
-def squaredCurvature(segment: Segment, t: float) -> PosInf[float]:  #37 (line in Coconut source)
+@_coconut_tco  #40 (line in Coconut source)
+def squaredCurvature(segment: Segment, t: float) -> PosInf[float]:  #40 (line in Coconut source)
     """
     squaredCurvature :: Segment Closed V2 n -> n -> PosInf n
-    """  #40 (line in Coconut source)
-    p, q = _parts(segment, t)  #41 (line in Coconut source)
-    return _coconut_tail_call_of(_quotient)(p * p, q)  #42 (line in Coconut source)
+    """  #43 (line in Coconut source)
+    p, q = _parts(segment, t)  #44 (line in Coconut source)
+    return _coconut_tail_call_of(_quotient)(p * p, q)  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(squaredCurvature)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(squaredCurvature)  #40 (line in Coconut source)
 
 
-@_coconut_tco  #45 (line in Coconut source)
-def radiusOfCurvature(segment: Segment, t: float) -> PosInf[float]:  #45 (line in Coconut source)
+@_coconut_tco  #48 (line in Coconut source)
+def radiusOfCurvature(segment: Segment, t: float) -> PosInf[float]:  #48 (line in Coconut source)
     """
     radiusOfCurvature :: Segment Closed V2 n -> n -> PosInf n
     -- PosInfinity for something straight
-    """  #49 (line in Coconut source)
-    p, q = _parts(segment, t)  #50 (line in Coconut source)
-    return _coconut_tail_call_of(_quotient)(_math.sqrt(q), p)  #51 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    p, q = _parts(segment, t)  #53 (line in Coconut source)
+    return _coconut_tail_call_of(_quotient)(_math.sqrt(q), p)  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(radiusOfCurvature)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(radiusOfCurvature)  #48 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def squaredRadiusOfCurvature(segment: Segment, t: float) -> PosInf[float]:  #54 (line in Coconut source)
+@_coconut_tco  #57 (line in Coconut source)
+def squaredRadiusOfCurvature(segment: Segment, t: float) -> PosInf[float]:  #57 (line in Coconut source)
     """
     squaredRadiusOfCurvature :: Segment Closed V2 n -> n -> PosInf n
-    """  #57 (line in Coconut source)
-    p, q = _parts(segment, t)  #58 (line in Coconut source)
-    return _coconut_tail_call_of(_quotient)(q, p * p)  #59 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    p, q = _parts(segment, t)  #61 (line in Coconut source)
+    return _coconut_tail_call_of(_quotient)(q, p * p)  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(squaredRadiusOfCurvature)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(squaredRadiusOfCurvature)  #57 (line in Coconut source)
 
 
-__all__ = ["curvature", "radiusOfCurvature", "squaredCurvature", "squaredRadiusOfCurvature"]  #62 (line in Coconut source)
+__all__ = [  #65 (line in Coconut source)
+    "curvature", "radiusOfCurvature", "squaredCurvature", "squaredRadiusOfCurvature"]  #66 (line in Coconut source)

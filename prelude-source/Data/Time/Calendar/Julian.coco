@@ -16,7 +16,11 @@ from prelude.Data.Time.Calendar import (
     _diff_months,
     _show_year,
 )
-from prelude.Data.Time.Calendar.MonthDay import dayOfYearToMonthAndDay, monthAndDayToDayOfYear, monthLength
+from prelude.Data.Time.Calendar.MonthDay import (
+    dayOfYearToMonthAndDay,
+    monthAndDayToDayOfYear,
+    monthLength,
+)
 
 
 def isJulianLeapYear(year: int) -> bool =
@@ -51,7 +55,11 @@ def fromJulianYearAndDayValid(year: int, day_of_year: int) -> Maybe[Day] =
     """
     fromJulianYearAndDayValid :: Year -> DayOfYear -> Maybe Day
     """
-    Just(fromJulianYearAndDay(year, day_of_year)) if 1 <= day_of_year <= _julian_year_length(year) else nothing
+    (
+        Just(fromJulianYearAndDay(year, day_of_year))
+        if 1 <= day_of_year <= _julian_year_length(year)
+        else nothing
+    )
 
 
 def showJulianYearAndDay(day: Day) -> str =
@@ -83,7 +91,9 @@ def fromJulian(year: int, month: int, day: int) -> Day =
     fromJulian :: Year -> MonthOfYear -> DayOfMonth -> Day
     -- clips the month and the day
     """
-    fromJulianYearAndDay(year, monthAndDayToDayOfYear(isJulianLeapYear(year), month, day))
+    fromJulianYearAndDay(
+        year, monthAndDayToDayOfYear(isJulianLeapYear(year), month, day)
+    )
 
 
 JulianYearDay = fromJulianYearAndDay
@@ -94,7 +104,11 @@ def fromJulianValid(year: int, month: int, day: int) -> Maybe[Day] =
     """
     fromJulianValid :: Year -> MonthOfYear -> DayOfMonth -> Maybe Day
     """
-    Just(fromJulian(year, month, day)) if 1 <= month <= 12 and 1 <= day <= julianMonthLength(year, month) else nothing
+    (
+        Just(fromJulian(year, month, day))
+        if 1 <= month <= 12 and 1 <= day <= julianMonthLength(year, month)
+        else nothing
+    )
 
 
 def showJulian(day: Day) -> str =

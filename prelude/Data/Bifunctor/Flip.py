@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8d7c436f
+# __coconut_hash__ = 0xa35ce647
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Bifunctor/Flip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -132,37 +132,47 @@ class Flip(_coconut.collections.namedtuple("Flip", ('runFlip',)), Bifunctorial, 
         if _coconut.namedtuple_fields_use_overrides: (runFlip,) = _coconut.data_field_getters(1)  #20 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
 
-    def __bimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Flip:  #25 (line in Coconut source)
-        return Flip(bimap(g, f, self.runFlip))  #25 (line in Coconut source)
+    def __bimap__(  #25 (line in Coconut source)
+        self,  #26 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any], T.Any],  #27 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any], T.Any]) -> Flip:  #28 (line in Coconut source)
+        return Flip(bimap(g, f, self.runFlip))  #29 (line in Coconut source)
 
 
-    @staticmethod  #27 (line in Coconut source)
-    def __bipure__(a: T.Any, b: T.Any) -> Flip:  #28 (line in Coconut source)
-        return Flip(bipure(b, a))  #28 (line in Coconut source)
+    @staticmethod  #31 (line in Coconut source)
+    def __bipure__(a: T.Any, b: T.Any) -> Flip:  #32 (line in Coconut source)
+        return Flip(bipure(b, a))  #32 (line in Coconut source)
 
 
-    def __biliftA2__(self, f: _coconut.typing.Callable[[T.Any, T.Any], T.Any], g: _coconut.typing.Callable[[T.Any, T.Any], T.Any], other: Flip) -> Flip:  #30 (line in Coconut source)
-        return Flip(biliftA2(g, f, self.runFlip, other.runFlip))  #31 (line in Coconut source)
+    def __biliftA2__(  #34 (line in Coconut source)
+        self,  #35 (line in Coconut source)
+        f: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #36 (line in Coconut source)
+        g: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #37 (line in Coconut source)
+        other: Flip  #38 (line in Coconut source)
+        ) -> Flip:  #39 (line in Coconut source)
+        return Flip(biliftA2(g, f, self.runFlip, other.runFlip))  #40 (line in Coconut source)
 
 
-    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #33 (line in Coconut source)
-        return [Right(e.x) if (isinstance)(e, Left) else Left(e.x) for e in _bitoList(self.runFlip)]  #34 (line in Coconut source)
+    def __bitoList__(self) -> _coconut.typing.Iterable[T.Any]:  #42 (line in Coconut source)
+        return [  #43 (line in Coconut source)
+            Right(e.x) if (isinstance)(e, Left) else Left(e.x)  #44 (line in Coconut source)
+            for e in _bitoList(self.runFlip)]  #45 (line in Coconut source)
 
 
-    @_coconut_tco  #36 (line in Coconut source)
-    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #36 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(  #36 (line in Coconut source)
-            Flip, bitraverse(g, f, self.runFlip))  #37 (line in Coconut source)
+    @_coconut_tco  #48 (line in Coconut source)
+    def __bitraverse__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #48 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(  #48 (line in Coconut source)
+            Flip, bitraverse(g, f, self.runFlip))  #49 (line in Coconut source)
 
 
-    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> Flip:  #40 (line in Coconut source)
-        return Flip(nat(self.runFlip))  #40 (line in Coconut source)
+    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> Flip:  #52 (line in Coconut source)
+        return Flip(nat(self.runFlip))  #52 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runFlip',))  #40 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runFlip',))  #52 (line in Coconut source)
 
-runFlip = ((lambda _coconut_obj: _coconut_obj.runFlip) if TYPE_CHECKING else _coconut.operator.attrgetter("runFlip"))  #43 (line in Coconut source)
+runFlip = ((lambda _coconut_obj: _coconut_obj.runFlip) if TYPE_CHECKING else _coconut.operator.attrgetter("runFlip"))  #55 (line in Coconut source)
 
 
-__all__ = ["Flip", "runFlip"]  #46 (line in Coconut source)
+__all__ = ["Flip", "runFlip"]  #58 (line in Coconut source)

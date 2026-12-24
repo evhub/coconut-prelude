@@ -115,17 +115,28 @@ def _messages(channel: Channel, index: int, event: MEvent) -> (((int; int; int);
     volume = max(0, min(127, event.eVol))
     return [
         ((_ticks(event.eTime), index, 0), NoteOn(channel, event.ePitch, volume)),
-        ((_ticks(event.eTime + event.eDur), index, 1), NoteOff(channel, event.ePitch, volume)),
+        (
+            (_ticks(event.eTime + event.eDur), index, 1),
+            NoteOff(channel, event.ePitch, volume),
+        ),
     ]
 
 
-def mevsToMessages(patches: UserPatchMap, name: InstrumentName, events: Performance) -> Track[Ticks]:
+def mevsToMessages(
+    patches: UserPatchMap,
+    name: InstrumentName,
+    events: Performance,
+) -> Track[Ticks]:
     """
     mevsToMessages :: UserPatchMap -> (InstrumentName, [MEvent]) -> [MidiEvent]
     -- with times from the start
     """
     channel, program = upmLookup(patches, name)
-    notes = [message for i, event in enumerate(events) for message in _messages(channel, i, event)]
+    notes = [
+        message
+        for i, event in enumerate(events)
+        for message in _messages(channel, i, event)
+    ]
     return [
         (0, ProgramChange(channel, program)),
         (0, TempoChange(500_000)),

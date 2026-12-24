@@ -34,7 +34,13 @@ class _Id:
 class _Thrown(Exception):
     """What unwinds the stack to a runError."""
 
-    def __init__(self, handler: _Id, stack: CallStack, problem: T.Any, shown: str) -> None:
+    def __init__(
+        self,
+        handler: _Id,
+        stack: CallStack,
+        problem: T.Any,
+        shown: str,
+    ) -> None:
         super().__init__(shown + "\n" + prettyCallStack(stack))
         self.handler, self.stack, self.problem = handler, stack, problem  # NOQA (initialization)
 
@@ -42,7 +48,9 @@ class _Thrown(Exception):
 
 
 def _handler_for(accepts: _Id -> bool, env: Env) -> _Id =
-    next(filter(accepts, env.get(Error, ())), None) ?? error("There is no handler for this Error in the context")
+    next(filter(accepts, env.get(Error, ())), None) ?? error(
+        "There is no handler for this Error in the context"
+    )
 
 
 def _attempt(find: Env -> (Env; _Id), m: Action[T.Any]) -> Eff[Either[(CallStack; T.Any), T.Any]]:
@@ -75,7 +83,11 @@ def runError[A](m: Action[A], tp: type = object) -> Eff[Either[(CallStack; T.Any
     _attempt(env => _with_handler(_Id(tp), env), m)
 
 
-def runErrorWith[A](handler: (CallStack, T.Any) -> Action[A], m: Action[A], tp: type = object) -> Eff[A] =
+def runErrorWith[A](
+    handler: (CallStack, T.Any) -> Action[A],
+    m: Action[A],
+    tp: type = object,
+) -> Eff[A] =
     """
     runErrorWith :: HasCallStack => (CallStack -> e -> Eff es a) -> Eff (Error e : es) a -> Eff es a
     """
@@ -89,7 +101,11 @@ def runErrorNoCallStack[A](m: Action[A], tp: type = object) -> Eff[Either[T.Any,
     \fmap(either$(.[1] ..> Left, Right), runError(m, tp))
 
 
-def runErrorNoCallStackWith[A](handler: T.Any -> Eff[A], m: Action[A], tp: type = object) -> Eff[A] =
+def runErrorNoCallStackWith[A](
+    handler: T.Any -> Eff[A],
+    m: Action[A],
+    tp: type = object,
+) -> Eff[A] =
     """
     runErrorNoCallStackWith :: HasCallStack => (e -> Eff es a) -> Eff (Error e : es) a -> Eff es a
     """
@@ -101,7 +117,12 @@ def runErrorNoCallStackWith[A](handler: T.Any -> Eff[A], m: Action[A], tp: type 
 
 def _throwing(display: T.Any -> str, stack: CallStack, problem: T.Any) -> Eff[T.Any]:
     def throwing(env: Env) -> T.NoReturn:
-        raise _Thrown(_handler_for(handler => problem `isinstance` handler.tp, env), stack, problem, display(problem))
+        raise _Thrown(
+            _handler_for(handler => problem `isinstance` handler.tp, env),
+            stack,
+            problem,
+            display(problem),
+        )
 
     return Eff(throwing)
 
@@ -129,7 +150,11 @@ def throwError_(problem: T.Any) -> Eff[T.Any] =
     _throwing(const("<opaque>"), callStack(), problem)
 
 
-def rethrowErrorWith(display: T.Any -> str, stack: CallStack, problem: T.Any) -> Eff[T.Any] =
+def rethrowErrorWith(
+    display: T.Any -> str,
+    stack: CallStack,
+    problem: T.Any,
+) -> Eff[T.Any] =
     """
     rethrowErrorWith :: Error e :> es => (e -> String) -> CallStack -> e -> Eff es a
     """
@@ -157,17 +182,27 @@ def tryError[A](m: Action[A], tp: type = object) -> Eff[Either[(CallStack; T.Any
     -- an error of m, if it would go to the innermost handler (for tp, if one
     --  is given)
     """
-    _attempt(env => (env, _handler_for(handler => tp is object or handler.tp is tp, env)), m)
+    _attempt(
+        env => (env, _handler_for(handler => tp is object or handler.tp is tp, env)), m
+    )
 
 
-def catchError[A](m: Action[A], handler: (CallStack, T.Any) -> Action[A], tp: type = object) -> Eff[A] =
+def catchError[A](
+    m: Action[A],
+    handler: (CallStack, T.Any) -> Action[A],
+    tp: type = object,
+) -> Eff[A] =
     """
     catchError :: (HasCallStack, Error e :> es) => Eff es a -> (CallStack -> e -> Eff es a) -> Eff es a
     """
     tryError(m, tp) `bind` either$(thrown => handler(*thrown), pure)
 
 
-def handleError[A](handler: (CallStack, T.Any) -> Action[A], m: Action[A], tp: type = object) -> Eff[A] =
+def handleError[A](
+    handler: (CallStack, T.Any) -> Action[A],
+    m: Action[A],
+    tp: type = object,
+) -> Eff[A] =
     """
     handleError :: (HasCallStack, Error e :> es) => (CallStack -> e -> Eff es a) -> Eff es a -> Eff es a
     """

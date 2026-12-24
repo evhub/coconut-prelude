@@ -46,7 +46,9 @@ def expand(prk: PRK, info: ByteArrayAccess, size: int) -> bytes =
     """
     error(f"HKDF: can't make {size} bytes") if count_ > 255 else b"".join(blocks)[: max(size, 0)] where:
         count_ = -(-size // hashDigestSize(prk.algorithm))
-        after = def (block: bytes, i: int) => convert(hmac(prk.algorithm, prk, block + convert(info) + bytes([i])))
+        after = def (block: bytes, i: int) => convert(
+            hmac(prk.algorithm, prk, block + convert(info) + bytes([i]))
+        )
         blocks = scan(after, range(1, count_ + 1), b"")
 
 

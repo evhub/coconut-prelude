@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9895e386
+# __coconut_hash__ = 0x2801ae2e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Either/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -219,31 +219,34 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(toExpected)  #75 (line in Cocon
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #84 (line in Coconut source)
 
 @_coconut_tco  #84 (line in Coconut source)
-def tryEither(func: _coconut.typing.Callable[[], _coconut_typevar_A_5], exc_type: T.Type[BaseException]=Exception) -> Either[BaseException, _coconut_typevar_A_5]:  #84 (line in Coconut source)
+def tryEither(  #84 (line in Coconut source)
+    func: _coconut.typing.Callable[[], _coconut_typevar_A_5],  #85 (line in Coconut source)
+    exc_type: T.Type[BaseException]=Exception  #86 (line in Coconut source)
+    ) -> Either[BaseException, _coconut_typevar_A_5]:  #87 (line in Coconut source)
     """
     tryEither :: (() -> a) -> Either Exception a
     -- calls func, returning Right of the result or Left of any raised
     --  exception of type exc_type (not in Haskell); this is Coconut's
     --  safe_call, as an Either
-    """  #90 (line in Coconut source)
-    return _coconut_tail_call_of((fromExpected))(safe_call(func).expect_error(exc_type))  #91 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of((fromExpected))(safe_call(func).expect_error(exc_type))  #94 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryEither)  #84 (line in Coconut source)
 
 
-__all__ = [  #94 (line in Coconut source)
-    "Either",  #95 (line in Coconut source)
-    "Left",  #96 (line in Coconut source)
-    "Right",  #97 (line in Coconut source)
-    "either",  #98 (line in Coconut source)
-    "lefts",  #99 (line in Coconut source)
-    "rights",  #100 (line in Coconut source)
-    "partitionEithers",  #101 (line in Coconut source)
-    "isLeft",  #102 (line in Coconut source)
-    "isRight",  #103 (line in Coconut source)
-    "fromLeft",  #104 (line in Coconut source)
-    "fromRight",  #105 (line in Coconut source)
-    "fromExpected",  #106 (line in Coconut source)
-    "toExpected",  #107 (line in Coconut source)
-    "tryEither"]  #108 (line in Coconut source)
+__all__ = [  #97 (line in Coconut source)
+    "Either",  #98 (line in Coconut source)
+    "Left",  #99 (line in Coconut source)
+    "Right",  #100 (line in Coconut source)
+    "either",  #101 (line in Coconut source)
+    "lefts",  #102 (line in Coconut source)
+    "rights",  #103 (line in Coconut source)
+    "partitionEithers",  #104 (line in Coconut source)
+    "isLeft",  #105 (line in Coconut source)
+    "isRight",  #106 (line in Coconut source)
+    "fromLeft",  #107 (line in Coconut source)
+    "fromRight",  #108 (line in Coconut source)
+    "fromExpected",  #109 (line in Coconut source)
+    "toExpected",  #110 (line in Coconut source)
+    "tryEither"]  #111 (line in Coconut source)

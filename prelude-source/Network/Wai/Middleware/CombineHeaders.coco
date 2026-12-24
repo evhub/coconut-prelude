@@ -39,13 +39,35 @@ type HeaderMap = T.Mapping[HeaderName, HandleType]
 #: defaultHeaderMap :: HeaderMap
 defaultHeaderMap: HeaderMap = frozendict({
     **{mk(name): regular for name in [
-        b"Accept", b"Accept-CH", b"Accept-Charset", b"Accept-Encoding", b"Accept-Language", b"Accept-Post",
-        b"Access-Control-Allow-Headers", b"Access-Control-Allow-Methods", b"Access-Control-Expose-Headers",
-        b"Access-Control-Request-Headers", b"Allow", b"Cache-Control", b"Connection", b"Content-Encoding",
-        b"Content-Language", b"Digest", b"If-Match", b"Link", b"Permissions-Policy", b"TE", b"Trailer",
+        b"Accept",
+        b"Accept-CH",
+        b"Accept-Charset",
+        b"Accept-Encoding",
+        b"Accept-Language",
+        b"Accept-Post",
+        b"Access-Control-Allow-Headers",
+        b"Access-Control-Allow-Methods",
+        b"Access-Control-Expose-Headers",
+        b"Access-Control-Request-Headers",
+        b"Allow",
+        b"Cache-Control",
+        b"Connection",
+        b"Content-Encoding",
+        b"Content-Language",
+        b"Digest",
+        b"If-Match",
+        b"Link",
+        b"Permissions-Policy",
+        b"TE",
+        b"Trailer",
         b"Transfer-Encoding", b"Upgrade", b"Via", b"Want-Digest",
     ]},
-    **{mk(name): keepOnly(b"*") for name in [b"Clear-Site-Data", b"If-None-Match", b"Timing-Allow-Origin", b"Vary"]},
+    **{
+        mk(name): keepOnly(b"*")
+        for name in [
+            b"Clear-Site-Data", b"If-None-Match", b"Timing-Allow-Origin", b"Vary"
+        ]
+    },
     mk(b"Alt-Svc"): keepOnly(b"clear"),
 })
 
@@ -85,19 +107,32 @@ def setResponseHeaders(does: bool, settings: CombineSettings) -> CombineSettings
     settings._replace(combineResponseHeaders=does)
 
 
-def setHeader(name: HeaderName | bytes | str, handling: HandleType, settings: CombineSettings) -> CombineSettings =
+def setHeader(
+    name: HeaderName | bytes | str,
+    handling: HandleType,
+    settings: CombineSettings,
+) -> CombineSettings =
     """
     setHeader :: HeaderName -> HandleType -> CombineSettings -> CombineSettings
     """
-    settings._replace(combineHeaderMap=frozendict({**settings.combineHeaderMap, _header_name(name): handling}))
+    settings._replace(
+        combineHeaderMap=frozendict(
+            {**settings.combineHeaderMap, _header_name(name): handling}
+        )
+    )
 
 
-def removeHeader(name: HeaderName | bytes | str, settings: CombineSettings) -> CombineSettings =
+def removeHeader(
+    name: HeaderName | bytes | str,
+    settings: CombineSettings,
+) -> CombineSettings =
     """
     removeHeader :: HeaderName -> CombineSettings -> CombineSettings
     """
     settings._replace(combineHeaderMap=frozendict({
-        other: handling for other, handling in settings.combineHeaderMap.items() if other != _header_name(name)
+        other: handling
+        for other, handling in settings.combineHeaderMap.items()
+        if other != _header_name(name)
     }))
 
 
@@ -107,8 +142,12 @@ def combineHeaders(settings: CombineSettings) -> Middleware:
     """
     combine = _combined$(settings.combineHeaderMap)
     def combining(app: Application) -> Application = (req, respond) => app(
-        req._replace(requestHeaders=combine(req.requestHeaders)) if settings.combineRequestHeaders else req,
-        mapResponseHeaders$(combine) ..> respond if settings.combineResponseHeaders else respond,
+        req._replace(
+            requestHeaders=combine(req.requestHeaders)
+        ) if settings.combineRequestHeaders else req,
+        mapResponseHeaders$(
+            combine
+        ) ..> respond if settings.combineResponseHeaders else respond,
     )
     return combining
 
@@ -116,14 +155,20 @@ def combineHeaders(settings: CombineSettings) -> Middleware:
 def _combined(handlings: HeaderMap, headers: Header[]) -> Header[]:
     """The headers in order of their names, which are each there once if they can be."""
     values: T.Mapping[HeaderName, bytes[]] = headers |> collectby$(.[0], value_func=.[1])
-    return [header for name in sorted(values) for header in _joined(name, handlings.get(name), values[name])]
+    return [
+        header
+        for name in sorted(values)
+        for header in _joined(name, handlings.get(name), values[name])
+    ]
 
 
 case def _joined:
     type(name: HeaderName, handling: HandleType?, values: bytes[]) -> Header[]
     case(name, None, values) = [(name, value) for value in values]
     case(name, KeepOnly(value), values if value in values) = [(name, value)]
-    case(name, _, values) = [(name, b", ".join(value.rstrip(b", \t") for value in values))]
+    case(name, _, values) = [
+        (name, b", ".join(value.rstrip(b", \t") for value in values))
+    ]
 
 
 __all__ = [

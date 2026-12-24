@@ -11,16 +11,33 @@ from prelude.base.io import IO
 from prelude.base.types import Just, Maybe, Nothing, maybe, nothing
 from prelude.Data.ByteString.Builder import byteString
 from prelude.Data.List import lookup
-from prelude.Network.HTTP.Types.Header import Header, HeaderName, hAccept, hContentLength, hContentType
+from prelude.Network.HTTP.Types.Header import (
+    Header,
+    HeaderName,
+    hAccept,
+    hContentLength,
+    hContentType,
+)
 from prelude.Network.Wai import (
-    Application, Middleware, Request, Response, ResponseReceived, StreamingBody, responseStream, responseToStream,
+    Application,
+    Middleware,
+    Request,
+    Response,
+    ResponseReceived,
+    StreamingBody,
+    responseStream,
+    responseToStream,
 )
 
 # (what else might be in it could be a script of someone's own)
 _CALLBACK = _re.compile(rb"[A-Za-z_$][A-Za-z0-9_$.\[\]]*")
 
 
-def _jsonp(app: Application, req: Request, respond: Response -> IO[ResponseReceived]) -> IO[ResponseReceived] =
+def _jsonp(
+    app: Application,
+    req: Request,
+    respond: Response -> IO[ResponseReceived],
+) -> IO[ResponseReceived] =
     match _callback(req):
         case Nothing() = app(req, respond)
         case Just(name) = app(
@@ -42,13 +59,25 @@ def _callback(req: Request) -> Maybe[bytes] =
         accepted = maybe(b"", ident, lookup(hAccept, req.requestHeaders))
 
 
-def _called(name: bytes, res: Response, respond: Response -> IO[ResponseReceived]) -> IO[ResponseReceived]:
+def _called(
+    name: bytes,
+    res: Response,
+    respond: Response -> IO[ResponseReceived],
+) -> IO[ResponseReceived]:
     status, headers, with_body = responseToStream(res)
-    is_json = maybe(b"", ident, lookup(hContentType, headers)).startswith(b"application/json")
+    is_json = maybe(b"", ident, lookup(hContentType, headers)).startswith(
+        b"application/json"
+    )
     # (a script's length isn't that of the JSON)
-    changed = [(k, v) for k, v in _changed(hContentType, b"text/javascript", headers) if k != hContentLength]
+    changed = [
+        (k, v)
+        for k, v in _changed(hContentType, b"text/javascript", headers)
+        if k != hContentLength
+    ]
     def answer(body: StreamingBody) -> IO[ResponseReceived] = respond(responseStream(status, changed, (write, flush) => (
-        write(byteString(name + b"(")) `bind` ((_) => body(write, flush)) `bind` ((_) => write(byteString(b")")))
+        write(byteString(name + b"("))
+        `bind` ((_) => body(write, flush))
+        `bind` ((_) => write(byteString(b")")))
     )))
     return with_body(answer) if is_json else respond(res)
 

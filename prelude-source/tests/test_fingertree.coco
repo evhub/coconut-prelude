@@ -29,13 +29,20 @@ def ok(t, values) -> bool =
     )
 
 
-def leaves(x) = x.items |> map$(leaves) |> flatten |> list if x `isinstance` F._Node else [x]
+def leaves(x) = (
+    x.items |> map$(leaves) |> flatten |> list if x `isinstance` F._Node else [x]
+)
 
 
 case def valid:
     case(F._Deep(total, front, middle, back)) = [
         1 <= len(front) <= 4 and 1 <= len(back) <= 4,
-        total[1] == [x.value for part in (front, F._items(middle), back) for node in part for x in leaves(node)],
+        total[1] == [
+            x.value
+            for part in (front, F._items(middle), back)
+            for node in part
+            for x in leaves(node)
+        ],
         *valid(middle),
     ]
     case(_) = [True]
@@ -47,7 +54,10 @@ sizes = [*range(40), 100, 257]
 def test_ends():
     assert all(ok(tree(*range(n)), range(n)) for n in sizes)
     assert all(ok(reduce(F.snoc, items(*range(n)), F.empty), range(n)) for n in sizes)
-    assert all(ok(reduce((t, x) => F.cons(x, t), items(*range(n)), F.empty), range(n)[::-1]) for n in sizes)
+    assert all(
+        ok(reduce((t, x) => F.cons(x, t), items(*range(n)), F.empty), range(n)[::-1])
+        for n in sizes
+    )
 
     case def view_values:
         case(F.ConsL(x, rest)) = (x.value, ok(rest, [y.value for y in rest])), rest
@@ -62,8 +72,15 @@ def test_ends():
 
 
 def test_append():
-    assert all(ok(tree(*range(m)) `F.append` tree(*range(m, m + n)), range(m + n)) for m in sizes for n in sizes)
-    assert tree(1, 2) `mappend` tree(3) == tree(1, 2, 3) and mempty `mappend` tree(1) == tree(1)
+    assert all(
+        ok(tree(*range(m)) `F.append` tree(*range(m, m + n)), range(m + n))
+        for m in sizes
+        for n in sizes
+    )
+    assert (
+        tree(1, 2) `mappend` tree(3) == tree(1, 2, 3)
+        and mempty `mappend` tree(1) == tree(1)
+    )
 
 
 def test_split_and_search():
@@ -74,29 +91,53 @@ def test_split_and_search():
     )
     t = tree(*range(50))
     assert (
-        F.takeUntil(m => sum(m[1]) > 10, t) == tree(0, 1, 2, 3, 4) and len(F.dropUntil(m => sum(m[1]) > 10, t)) == 45
+        F.takeUntil(m => sum(m[1]) > 10, t) == tree(0, 1, 2, 3, 4)
+        and len(F.dropUntil(m => sum(m[1]) > 10, t)) == 45
     )
 
-    def search_at(k) = F.search((before, after) => before[0].getSum > k and after[0].getSum < 50 - k, t)
+    def search_at(k) = F.search(
+        (before, after) => before[0].getSum > k and after[0].getSum < 50 - k, t
+    )
     assert all(
         ok(left, range(k)) and x == Item(k) and ok(right, range(k + 1, 50))
         for k in range(50) for left, x, right in [T.cast(T.Any, search_at(k))]
     )
-    assert F.search((*_) => True, t) == F.OnLeft() and F.search((*_) => False, t) == F.OnRight()
+    assert (
+        F.search((*_) => True, t) == F.OnLeft()
+        and F.search((*_) => False, t) == F.OnRight()
+    )
 
 
 def test_transforming():
     t = tree(*range(30))
     assert ok(F.reverse(t), range(30)[::-1])
     assert ok(F.fmap_(x => Item(x.value * 2), t), range(0, 60, 2))
-    assert ok(F.fmapWithPos((before, x) => Item(before[0].getSum * 100 + x.value), t), [101 * i for i in range(30)])
     assert ok(
-        F.fmapWithContext((before, x, after) => Item(sum(before[1]) + x.value + sum(after[1])), t),
+        F.fmapWithPos((before, x) => Item(before[0].getSum * 100 + x.value), t),
+        [101 * i for i in range(30)],
+    )
+    assert ok(
+        F.fmapWithContext(
+            (before, x, after) => Item(sum(before[1]) + x.value + sum(after[1])), t
+        ),
         [sum(range(30))] * 30
     )
-    assert list(F.unsafeFmap(.value, t)) == [*range(30)] and F.measure(F.unsafeFmap(.value, t)) == F.measure(t)
-    assert F.foldlWithPos((acc, before, x) => acc + [(before[0].getSum, x.value)], [], tree(5, 6)) == [(0, 5), (1, 6)]
-    assert F.foldrWithPos((before, x, acc) => acc + [(before[0].getSum, x.value)], [], tree(5, 6)) == [(1, 6), (0, 5)]
+    assert (
+        list(F.unsafeFmap(.value, t)) == [*range(30)]
+        and F.measure(F.unsafeFmap(.value, t)) == F.measure(t)
+    )
+    assert (
+        F.foldlWithPos(
+            (acc, before, x) => acc + [(before[0].getSum, x.value)], [], tree(5, 6)
+        )
+        == [(0, 5), (1, 6)]
+    )
+    assert (
+        F.foldrWithPos(
+            (before, x, acc) => acc + [(before[0].getSum, x.value)], [], tree(5, 6)
+        )
+        == [(1, 6), (0, 5)]
+    )
     assert F.foldlWithContext((acc, b, x, a) => acc + [(b[1], x.value, a[1])], [], tree(5, 6)) == [
         ([], 5, [6]), ([5], 6, [])
     ]
@@ -111,7 +152,10 @@ def test_transforming():
     assert F.unsafeTraverse(x => [x.value, -x.value], tree(1, 2)) |> map$(list) |> list == [
         [1, 2], [1, -2], [-1, 2], [-1, -2]
     ]
-    assert show(tree(1)) == "fromList [Item 1]" and repr(tree(1)) == "fromList([Item(value=1)])"
+    assert (
+        show(tree(1)) == "fromList [Item 1]"
+        and repr(tree(1)) == "fromList([Item(value=1)])"
+    )
 
 
 def test_words():
@@ -127,19 +171,33 @@ def test_priority_queue():
     q = Q.fromList([(2, "eat"), (1, "cook"), (2, "wash up")])
     assert Q.minView(q) == Just(("cook", Q.fromList([(2, "eat"), (2, "wash up")])))
     assert list(q) == ["cook", "eat", "wash up"] and len(q) == 3
-    assert list(Q.add(2, "last", Q.insert(2, "first", q))) == ["cook", "first", "eat", "wash up", "last"]
-    assert Q.minViewWithKey(q) |> fmap$(.[0]) == Just((1, "cook")) and Q.minView(Q.empty) == nothing
+    assert list(Q.add(2, "last", Q.insert(2, "first", q))) == [
+        "cook", "first", "eat", "wash up", "last"
+    ]
+    assert (
+        Q.minViewWithKey(q) |> fmap$(.[0]) == Just((1, "cook"))
+        and Q.minView(Q.empty) == nothing
+    )
     assert fmap(.upper(), q) == Q.fromList([(1, "COOK"), (2, "EAT"), (2, "WASH UP")])
-    assert Q.singleton(1, "x") `mappend` q == Q.insert(1, "x", q) and mempty `mappend` q == q
+    assert (
+        Q.singleton(1, "x") `mappend` q == Q.insert(1, "x", q)
+        and mempty `mappend` q == q
+    )
     assert show(Q.singleton(1, "x")) == 'fromList [(1,"x")]' and Q.null(Q.empty)
     entries = [(Random(i).randrange(20), i) for i in range(300)]
     assert Q.fromList(entries).assocs() == sorted(entries, key=.[0])
 
 
 composers = [
-    (I.Interval(1685, 1750), "Bach"), (I.Interval(1685, 1759), "Handel"), (I.Interval(1732, 1809), "Haydn"),
-    (I.Interval(1756, 1791), "Mozart"), (I.Interval(1770, 1827), "Beethoven"), (I.Interval(1782, 1840), "Paganini"),
-    (I.Interval(1797, 1828), "Schubert"), (I.Interval(1803, 1869), "Berlioz"), (I.Interval(1810, 1849), "Chopin"),
+    (I.Interval(1685, 1750), "Bach"),
+    (I.Interval(1685, 1759), "Handel"),
+    (I.Interval(1732, 1809), "Haydn"),
+    (I.Interval(1756, 1791), "Mozart"),
+    (I.Interval(1770, 1827), "Beethoven"),
+    (I.Interval(1782, 1840), "Paganini"),
+    (I.Interval(1797, 1828), "Schubert"),
+    (I.Interval(1803, 1869), "Berlioz"),
+    (I.Interval(1810, 1849), "Chopin"),
     (I.Interval(1833, 1897), "Brahms"), (I.Interval(1838, 1875), "Bizet"),
 ]
 
@@ -151,12 +209,23 @@ def test_interval_map():
     m = I.fromList(composers)
     assert reduce((acc, item) => I.insert(*item, acc), composers, I.empty) == m
     assert names(I.search(1780, m)) == ["Haydn", "Mozart", "Beethoven"]
-    assert names(I.dominators(I.Interval(1800, 1820), m)) == ["Beethoven", "Paganini", "Schubert"]
-    assert names(I.intersections(I.Interval(1755, 1760), m)) == ["Handel", "Haydn", "Mozart"]
+    assert names(I.dominators(I.Interval(1800, 1820), m)) == [
+        "Beethoven", "Paganini", "Schubert"
+    ]
+    assert names(I.intersections(I.Interval(1755, 1760), m)) == [
+        "Handel", "Haydn", "Mozart"
+    ]
     assert I.bounds(m) == Just(I.Interval(1685, 1897)) and I.bounds(I.empty) == nothing
-    assert I.leastView(m) == Just((composers[0], I.fromList(composers[1:]))) and I.leastView(I.empty) == nothing
-    assert I.splitAfter(1770, m) |> map$(list) |> list == [names(composers[:5]), names(composers[5:])]
-    assert I.insert(I.Interval(2, 1), "backwards", m) == m and I.point(3) == I.Interval(3, 3)
+    assert (
+        I.leastView(m) == Just((composers[0], I.fromList(composers[1:])))
+        and I.leastView(I.empty) == nothing
+    )
+    assert I.splitAfter(1770, m) |> map$(list) |> list == [
+        names(composers[:5]), names(composers[5:])
+    ]
+    assert I.insert(I.Interval(2, 1), "backwards", m) == m and I.point(3) == I.Interval(
+        3, 3
+    )
     assert I.low(I.Interval(1, 2)) == 1 and I.high(I.Interval(1, 2)) == 2
     assert list(fmap(len, m)) == [len(name) for _, name in composers]
     assert traverse(name => Just(name) if name else nothing, m) == Just(m)
@@ -174,10 +243,17 @@ def test_interval_map_laws():
     ordered = sorted(entries, key=.[0])
     assert I.toList(m) == ordered
     assert all(
-        I.intersections(i, m) == [(j, x) for j, x in ordered if j.low <= i.high and i.low <= j.high]
-        and I.dominators(i, m) == [(j, x) for j, x in ordered if j.low <= i.low and i.high <= j.high]
+        I.intersections(i, m) == [
+            (j, x) for j, x in ordered if j.low <= i.high and i.low <= j.high
+        ]
+        and I.dominators(i, m) == [
+            (j, x) for j, x in ordered if j.low <= i.low and i.high <= j.high
+        ]
         for i, _ in entries[:50]
     )
     # (in a union, the first map's entries come before the second's for the same interval)
-    assert I.toList(I.union_(I.fromList(entries[:100]), I.fromList(entries[100:]))) == ordered
+    assert (
+        I.toList(I.union_(I.fromList(entries[:100]), I.fromList(entries[100:])))
+        == ordered
+    )
     assert I.fromList(entries[:3]) `mappend` I.empty == I.fromList(entries[:3])

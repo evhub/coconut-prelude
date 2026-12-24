@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x31a34c4a
+# __coconut_hash__ = 0x2936432e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Yaml/Include.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -115,147 +115,152 @@ from prelude.Data.Yaml.Internal import CyclicIncludes  #19 (line in Coconut sour
 from prelude.Data.Yaml.Internal import _Result  #19 (line in Coconut source)
 from prelude.Data.Yaml.Internal import decodeHelper  #19 (line in Coconut source)
 from prelude.Data.Yaml.Internal import decodeHelper_  #19 (line in Coconut source)
-from prelude.System.Directory import canonicalizePath  #20 (line in Coconut source)
-from prelude.Text.Libyaml import decodeFile as _file_events  #21 (line in Coconut source)
-from prelude.Text.Libyaml.Types import Event  #22 (line in Coconut source)
-from prelude.Text.Libyaml.Types import EventDocumentEnd  #22 (line in Coconut source)
-from prelude.Text.Libyaml.Types import EventDocumentStart  #22 (line in Coconut source)
-from prelude.Text.Libyaml.Types import EventScalar  #22 (line in Coconut source)
-from prelude.Text.Libyaml.Types import EventStreamEnd  #22 (line in Coconut source)
-from prelude.Text.Libyaml.Types import EventStreamStart  #22 (line in Coconut source)
-from prelude.Text.Libyaml.Types import UriTag  #22 (line in Coconut source)
-from prelude.base.do_notation import do  #31 (line in Coconut source)
-from prelude.typevars import TypeForm  #32 (line in Coconut source)
+from prelude.System.Directory import canonicalizePath  #25 (line in Coconut source)
+from prelude.Text.Libyaml import decodeFile as _file_events  #26 (line in Coconut source)
+from prelude.Text.Libyaml.Types import Event  #27 (line in Coconut source)
+from prelude.Text.Libyaml.Types import EventDocumentEnd  #27 (line in Coconut source)
+from prelude.Text.Libyaml.Types import EventDocumentStart  #27 (line in Coconut source)
+from prelude.Text.Libyaml.Types import EventScalar  #27 (line in Coconut source)
+from prelude.Text.Libyaml.Types import EventStreamEnd  #27 (line in Coconut source)
+from prelude.Text.Libyaml.Types import EventStreamStart  #27 (line in Coconut source)
+from prelude.Text.Libyaml.Types import UriTag  #27 (line in Coconut source)
+from prelude.base.do_notation import do  #36 (line in Coconut source)
+from prelude.typevars import TypeForm  #37 (line in Coconut source)
 
 
-@_coconut_tco  #35 (line in Coconut source)
-def _events_from(seen: _coconut.typing.Sequence[str], path: str) -> ConduitT[T.Any, Event, T.Any]:  #35 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(liftIO(canonicalizePath(path)), _coconut_partial(_expanded, seen))  #36 (line in Coconut source)
+@_coconut_tco  #40 (line in Coconut source)
+def _events_from(seen: _coconut.typing.Sequence[str], path: str) -> ConduitT[T.Any, Event, T.Any]:  #40 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(liftIO(canonicalizePath(path)), _coconut_partial(_expanded, seen))  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_events_from)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_events_from)  #40 (line in Coconut source)
 
 
-@do  #39 (line in Coconut source)
-async def _expanded(seen: _coconut.typing.Sequence[str], path: str) -> ConduitT[T.Any, Event, T.Any]:  #40 (line in Coconut source)
-    """A file's events, with the ones of the files that it includes in place."""  #41 (line in Coconut source)
-    await when(path in seen, liftIO(throwIO(CyclicIncludes())))  #42 (line in Coconut source)
-    return (_coconut_op_U2e_U7c)(_file_events(path), awaitForever(_coconut_partial(_include, [*seen, path], _path.dirname(path))))  #43 (line in Coconut source)
+@do  #44 (line in Coconut source)
+async def _expanded(seen: _coconut.typing.Sequence[str], path: str) -> ConduitT[T.Any, Event, T.Any]:  #45 (line in Coconut source)
+    """A file's events, with the ones of the files that it includes in place."""  #46 (line in Coconut source)
+    await when(path in seen, liftIO(throwIO(CyclicIncludes())))  #47 (line in Coconut source)
+    return (_coconut_op_U2e_U7c)(_file_events(path), awaitForever(  #48 (line in Coconut source)
+        _coconut_partial(_include, [*seen, path], _path.dirname(path))))  #49 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_expanded)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_expanded)  #44 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #46 (line in Coconut source)
-    @_coconut_tco  #46 (line in Coconut source)
-    def _include(seen: _coconut.typing.Sequence[str], directory: str, event: Event) -> ConduitT[T.Any, Event, T.Any]:  #46 (line in Coconut source)
+if TYPE_CHECKING:  #53 (line in Coconut source)
+    @_coconut_tco  #53 (line in Coconut source)
+    def _include(seen: _coconut.typing.Sequence[str], directory: str, event: Event) -> ConduitT[T.Any, Event, T.Any]:  #53 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, EventScalar, 'EventScalar', 4)  # type: _coconut_matched_fields  #48 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, UriTag, 'UriTag', 1)  # type: _coconut_matched_fields  #48 (line in Coconut source)
-        if _coconut.isinstance(event, EventScalar) and _coconut.bool():  #48 (line in Coconut source)
-            _coconut_case_item_0 = _coconut.fields_of(EventScalar)(event)[1]  #48 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, UriTag)  #48 (line in Coconut source)
-            _coconut_case_item_1 = _coconut.fields_of(UriTag)(_coconut_case_item_0)[0]  #48 (line in Coconut source)
-            assert _coconut_case_item_1 == "!include"  #48 (line in Coconut source)
-            name = _coconut.fields_of(EventScalar)(event)[0]  #48 (line in Coconut source)
-            return (_coconut_op_U2e_U7c)(_events_from(seen, _path.join(directory, name)), filter(lambda event: event not in _around))  #49 (line in Coconut source)
-        return yield_(event)  #50 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, EventScalar, 'EventScalar', 4)  # type: _coconut_matched_fields  #55 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, UriTag, 'UriTag', 1)  # type: _coconut_matched_fields  #55 (line in Coconut source)
+        if _coconut.isinstance(event, EventScalar) and _coconut.bool():  #55 (line in Coconut source)
+            _coconut_case_item_0 = _coconut.fields_of(EventScalar)(event)[1]  #55 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, UriTag)  #55 (line in Coconut source)
+            _coconut_case_item_1 = _coconut.fields_of(UriTag)(_coconut_case_item_0)[0]  #55 (line in Coconut source)
+            assert _coconut_case_item_1 == "!include"  #55 (line in Coconut source)
+            name = _coconut.fields_of(EventScalar)(event)[0]  #55 (line in Coconut source)
+            return (_coconut_op_U2e_U7c)(_events_from(seen, _path.join(directory, name)), filter(  #56 (line in Coconut source)
+                lambda event: event not in _around))  #57 (line in Coconut source)
+        return yield_(event)  #59 (line in Coconut source)
 
 
 # the events around a document's value
-else:  #46 (line in Coconut source)
-    @_coconut_tco  #46 (line in Coconut source)
-    @_coconut_match_params('0 seen, directory, event', {"seen": '_coconut.typing.Sequence[str]', "directory": 'str', "event": 'Event', "return": 'ConduitT[T.Any, Event, T.Any]'})  #47 (line in Coconut source)
-    def _include(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #46 (line in Coconut source)
+else:  #53 (line in Coconut source)
+    @_coconut_tco  #53 (line in Coconut source)
+    @_coconut_match_params('0 seen, directory, event', {"seen": '_coconut.typing.Sequence[str]', "directory": 'str', "event": 'Event', "return": 'ConduitT[T.Any, Event, T.Any]'})  #54 (line in Coconut source)
+    def _include(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #53 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #46 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #46 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #53 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #53 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #46 (line in Coconut source)
-        if not _coconut_match_check_0:  #48 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("seen" not in _coconut_match_kwargs) and ("directory" not in _coconut_match_kwargs):  #48 (line in Coconut source)
-                _coconut_match_set_name_seen = _coconut_match_args[0]  #48 (line in Coconut source)
-                _coconut_match_set_name_directory = _coconut_match_args[1]  #48 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[2]  #48 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, EventScalar):  #48 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, EventScalar, 'EventScalar', 4)  # type: _coconut_matched_fields  #48 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #48 (line in Coconut source)
-                        _coconut_match_set_name_name = _coconut_match_temp_1[0]  #48 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_temp_1[1]  #48 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_2, UriTag):  #48 (line in Coconut source)
-                            _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, UriTag, 'UriTag', 1)  # type: _coconut_matched_fields  #48 (line in Coconut source)
-                            if (_coconut_match_temp_3 is not None) and (_coconut_match_temp_3[0] == "!include"):  #48 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #48 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #48 (line in Coconut source)
-            if _coconut_match_check_0:  #48 (line in Coconut source)
-                seen = _coconut_match_set_name_seen  #48 (line in Coconut source)
-                directory = _coconut_match_set_name_directory  #48 (line in Coconut source)
-                name = _coconut_match_set_name_name  #48 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #53 (line in Coconut source)
+        if not _coconut_match_check_0:  #55 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("seen" not in _coconut_match_kwargs) and ("directory" not in _coconut_match_kwargs):  #55 (line in Coconut source)
+                _coconut_match_set_name_seen = _coconut_match_args[0]  #55 (line in Coconut source)
+                _coconut_match_set_name_directory = _coconut_match_args[1]  #55 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[2]  #55 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, EventScalar):  #55 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, EventScalar, 'EventScalar', 4)  # type: _coconut_matched_fields  #55 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #55 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_1[0]  #55 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_temp_1[1]  #55 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_2, UriTag):  #55 (line in Coconut source)
+                            _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, UriTag, 'UriTag', 1)  # type: _coconut_matched_fields  #55 (line in Coconut source)
+                            if (_coconut_match_temp_3 is not None) and (_coconut_match_temp_3[0] == "!include"):  #55 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #55 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #55 (line in Coconut source)
+            if _coconut_match_check_0:  #55 (line in Coconut source)
+                seen = _coconut_match_set_name_seen  #55 (line in Coconut source)
+                directory = _coconut_match_set_name_directory  #55 (line in Coconut source)
+                name = _coconut_match_set_name_name  #55 (line in Coconut source)
 
-                return _coconut_tail_call_of((_coconut_op_U2e_U7c))(_events_from(seen, _path.join(directory, name)), filter(lambda event: event not in _around))  #49 (line in Coconut source)
+                return _coconut_tail_call_of((_coconut_op_U2e_U7c))(_events_from(seen, _path.join(directory, name)), filter(  #56 (line in Coconut source)
+                    lambda event: event not in _around))  #57 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #50 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("event" in _coconut_match_kwargs)):  #50 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("event")  #50 (line in Coconut source)
-                _coconut_match_set_name_event = _coconut_match_temp_4  #50 (line in Coconut source)
-                if not _coconut_match_kwargs:  #50 (line in Coconut source)
-                    _coconut_match_check_0 = True  #50 (line in Coconut source)
-            if _coconut_match_check_0:  #50 (line in Coconut source)
-                event = _coconut_match_set_name_event  #50 (line in Coconut source)
+        if not _coconut_match_check_0:  #59 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("event" in _coconut_match_kwargs)):  #59 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("event")  #59 (line in Coconut source)
+                _coconut_match_set_name_event = _coconut_match_temp_4  #59 (line in Coconut source)
+                if not _coconut_match_kwargs:  #59 (line in Coconut source)
+                    _coconut_match_check_0 = True  #59 (line in Coconut source)
+            if _coconut_match_check_0:  #59 (line in Coconut source)
+                event = _coconut_match_set_name_event  #59 (line in Coconut source)
 
-                return _coconut_tail_call_of(yield_)(event)  #50 (line in Coconut source)
-
-
-
-
-        if _coconut_match_check_0 is False:  #46 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _include:', _coconut_match_args, _coconut_match_kwargs)  #46 (line in Coconut source)
+                return _coconut_tail_call_of(yield_)(event)  #59 (line in Coconut source)
 
 
 
 
-_around: T.Tuple[Event, ...] = (EventStreamStart(), EventDocumentStart(), EventDocumentEnd(), EventStreamEnd())  #54 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #54 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #53 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _include:', _coconut_match_args, _coconut_match_kwargs)  #53 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #57 (line in Coconut source)
 
-@_coconut_tco  #57 (line in Coconut source)
-def decodeFileWithWarnings(tp: TypeForm[_coconut_typevar_A_0], path: str) -> IO[_Result[_coconut_typevar_A_0]]:  #57 (line in Coconut source)
+
+_around: T.Tuple[Event, ...] = (  #63 (line in Coconut source)
+    EventStreamStart(), EventDocumentStart(), EventDocumentEnd(), EventStreamEnd())  #64 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(),  #63 (line in Coconut source)
+    _coconut.globals())  #64 (line in Coconut source)
+
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #68 (line in Coconut source)
+
+@_coconut_tco  #68 (line in Coconut source)
+def decodeFileWithWarnings(tp: TypeForm[_coconut_typevar_A_0], path: str) -> IO[_Result[_coconut_typevar_A_0]]:  #68 (line in Coconut source)
     """
     decodeFileWithWarnings :: FromJSON a => FilePath -> IO (Either ParseException ([Warning], a))
-    """  #60 (line in Coconut source)
-    return _coconut_tail_call_of(decodeHelper_)(tp, _events_from([], path))  #61 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return _coconut_tail_call_of(decodeHelper_)(tp, _events_from([], path))  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileWithWarnings)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileWithWarnings)  #68 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #64 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #75 (line in Coconut source)
 
-def decodeFileEither(tp: TypeForm[_coconut_typevar_A_1], path: str) -> IO[Either[ParseException, _coconut_typevar_A_1]]:  #64 (line in Coconut source)
+def decodeFileEither(tp: TypeForm[_coconut_typevar_A_1], path: str) -> IO[Either[ParseException, _coconut_typevar_A_1]]:  #75 (line in Coconut source)
     """
     decodeFileEither :: FromJSON a => FilePath -> IO (Either ParseException a)
     -- fails with CyclicIncludes for files that include themselves
-    """  #68 (line in Coconut source)
-    return (fmap)(_without_warnings, decodeFileWithWarnings(tp, path))  #69 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return (fmap)(_without_warnings, decodeFileWithWarnings(tp, path))  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileEither)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFileEither)  #75 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #83 (line in Coconut source)
 
-@_coconut_tco  #72 (line in Coconut source)
-def decodeFile(tp: TypeForm[_coconut_typevar_A_2], path: str) -> IO[Maybe[_coconut_typevar_A_2]]:  #72 (line in Coconut source)
+@_coconut_tco  #83 (line in Coconut source)
+def decodeFile(tp: TypeForm[_coconut_typevar_A_2], path: str) -> IO[Maybe[_coconut_typevar_A_2]]:  #83 (line in Coconut source)
     """
     decodeFile :: FromJSON a => FilePath -> IO (Maybe a)
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(decodeHelper(tp, _events_from([], path)).__bind__)(_file_found)  #76 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return _coconut_tail_call_of(decodeHelper(tp, _events_from([], path)).__bind__)(_file_found)  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFile)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFile)  #83 (line in Coconut source)
 
 
-__all__ = ["decodeFile", "decodeFileEither", "decodeFileWithWarnings"]  #79 (line in Coconut source)
+__all__ = ["decodeFile", "decodeFileEither", "decodeFileWithWarnings"]  #90 (line in Coconut source)

@@ -16,11 +16,17 @@ case def mzipWith:
     mzipWith :: MonadZip m => (a -> b -> c) -> m a -> m b -> m c
     """
     type(func: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any
-    case(func, xs, ys if xs `defines` "__mzipWith__") = method(xs, "__mzipWith__")(func, ys)
+    case(
+        func,
+        xs,
+        ys if xs `defines` "__mzipWith__"
+    ) = method(xs, "__mzipWith__")(func, ys)
     case(func, Just(x), Just(y)) = Just(func(x, y))
     case(_, xs `isinstance` Maybe, _) = nothing
     case(func, Identity(x), Identity(y)) = Identity(func(x, y))
-    case(func, xs `isinstance` (list, tuple, str), ys) = rebuild(xs, (func(x, y) for x, y in zip(xs, ys)))
+    case(func, xs `isinstance` (list, tuple, str), ys) = rebuild(
+        xs, (func(x, y) for x, y in zip(xs, ys))
+    )
     case(func, xs, ys) = map(func, xs, ys)
 
 

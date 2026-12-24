@@ -70,7 +70,9 @@ data LGradient(
     -- along a line
     """
 
-    def __transform__(self, t: Transformation) -> LGradient = self._replace(trans=t.__mappend__(self.trans))
+    def __transform__(self, t: Transformation) -> LGradient = self._replace(
+        trans=t.__mappend__(self.trans)
+    )
 
 
 data RGradient(
@@ -88,10 +90,14 @@ data RGradient(
     -- from one circle to another
     """
 
-    def __transform__(self, t: Transformation) -> RGradient = self._replace(trans=t.__mappend__(self.trans))
+    def __transform__(self, t: Transformation) -> RGradient = self._replace(
+        trans=t.__mappend__(self.trans)
+    )
 
 
-def _field(name: str) -> T.Any = lens(x => getattr(x, name), (x, value) => x._replace(**{name: value}))
+def _field(name: str) -> T.Any = lens(
+    x => getattr(x, name), (x, value) => x._replace(**{name: value})
+)
 
 
 lGradStops = _field("stops")
@@ -145,7 +151,12 @@ defaultLG: Texture = LG(LGradient([]))
 defaultRG: Texture = RG(RGradient([]))
 
 
-def mkLinearGradient(stops: T.List[GradientStop], start: Point, end: Point, spread: SpreadMethod) -> Texture =
+def mkLinearGradient(
+    stops: T.List[GradientStop],
+    start: Point,
+    end: Point,
+    spread: SpreadMethod,
+) -> Texture =
     """
     mkLinearGradient :: [GradientStop n] -> Point V2 n -> Point V2 n -> SpreadMethod -> Texture n
     """
@@ -153,7 +164,12 @@ def mkLinearGradient(stops: T.List[GradientStop], start: Point, end: Point, spre
 
 
 def mkRadialGradient(
-    stops: T.List[GradientStop], c0: Point, r0: float, c1: Point, r1: float, spread: SpreadMethod
+    stops: T.List[GradientStop],
+    c0: Point,
+    r0: float,
+    c1: Point,
+    r1: float,
+    spread: SpreadMethod,
 ) -> Texture =
     """
     mkRadialGradient :: [GradientStop n] -> Point V2 n -> n -> Point V2 n -> n -> SpreadMethod -> Texture n
@@ -169,7 +185,9 @@ data LineTexture(getLineTexture: Texture) from Innermost:
     newtype LineTexture n = LineTexture (Last (Texture n))
     """
 
-    def __transform__(self, t: Transformation) -> LineTexture = LineTexture(self.getLineTexture.__transform__(t))
+    def __transform__(self, t: Transformation) -> LineTexture = LineTexture(
+        self.getLineTexture.__transform__(t)
+    )
 
 
 def lineTexture[A](texture: Texture, x: A) -> A =
@@ -180,7 +198,11 @@ def lineTexture[A](texture: Texture, x: A) -> A =
 
 
 #: _lineTexture :: Lens' (Style V2 n) (Texture n)
-_lineTexture = atTAttr(LineTexture) .. mapping(iso(.getLineTexture, LineTexture)) .. non(solid(black))
+_lineTexture = (
+    atTAttr(LineTexture)
+    .. mapping(iso(.getLineTexture, LineTexture))
+    .. non(solid(black))
+)
 
 
 def lineColor[A](c: AnyColour, x: A) -> A =
@@ -217,7 +239,11 @@ data FillTexture(texture: Recommend_[Texture]):
     """
 
     def __mappend__(self, other: FillTexture) -> FillTexture =
-        self if self.texture `isinstance` Commit and other.texture `isinstance` Recommend else other
+        (
+            self
+            if self.texture `isinstance` Commit and other.texture `isinstance` Recommend
+            else other
+        )
 
     case def __transform__:
         type(self, t: Transformation) -> FillTexture

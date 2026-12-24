@@ -6,7 +6,17 @@ their keys start with only once.
 import typing as T
 
 from prelude.base.types import Just, Maybe, Nothing, error, nothing
-from prelude.Toml.Type.Key import Diff, Equal, FstIsPref, Key, NoPrefix, Piece, Prefix, SndIsPref, keysDiff
+from prelude.Toml.Type.Key import (
+    Diff,
+    Equal,
+    FstIsPref,
+    Key,
+    NoPrefix,
+    Piece,
+    Prefix,
+    SndIsPref,
+    keysDiff,
+)
 
 
 #: type PrefixMap a = HashMap Piece (PrefixTree a)
@@ -131,13 +141,18 @@ def toList[A](trees: PrefixMap[A]) -> T.List[(Key; A)] =
     [item for tree in trees.values() for item in toListT(tree)]
 
 
-def differenceWith[A, B](func: (A, B) -> Maybe[A], xs: PrefixMap[A], ys: PrefixMap[B]) -> PrefixMap[A] =
+def differenceWith[A, B](
+    func: (A, B) -> Maybe[A],
+    xs: PrefixMap[A],
+    ys: PrefixMap[B],
+) -> PrefixMap[A] =
     """
     differenceWith :: (a -> b -> Maybe a) -> PrefixMap a -> PrefixMap b -> PrefixMap a
     -- what's in both is as func says, or nowhere if that's Nothing
     """
     fromList(
-        (k, kept.x) for k, kept in ((k, lookup(k, ys) |> _maybe_with$(func, x)) for k, x in toList(xs))
+        (k, kept.x) for k,
+        kept in ((k, lookup(k, ys) |> _maybe_with$(func, x)) for k, x in toList(xs))
         if kept `isinstance` Just
     )
 
@@ -149,7 +164,9 @@ case def _maybe_with[A, B]:
 
 
 def differenceWithT[A, B](
-    func: (A, B) -> Maybe[A], xs: PrefixTree[A], ys: PrefixTree[B]
+    func: (A, B) -> Maybe[A],
+    xs: PrefixTree[A],
+    ys: PrefixTree[B],
 ) -> Maybe[PrefixTree[A]] =
     """
     differenceWithT :: (a -> b -> Maybe a) -> PrefixTree a -> PrefixTree b -> Maybe (PrefixTree a)
@@ -158,7 +175,9 @@ def differenceWithT[A, B](
         left = differenceWith(func, _by_first(xs), _by_first(ys))
 
 
-def _by_first[A](tree: PrefixTree[A]) -> PrefixMap[A] = frozendict({_own(tree)[0].unKey[0]: tree})
+def _by_first[A](tree: PrefixTree[A]) -> PrefixMap[A] = frozendict(
+    {_own(tree)[0].unKey[0]: tree}
+)
 
 
 __all__ = [

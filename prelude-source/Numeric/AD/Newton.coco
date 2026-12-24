@@ -110,14 +110,27 @@ data _Descent(xs, y, slope, rate: float, steps: int):
 case def _downhill:
     """The next step of a descent, if there's any further to go."""
     type(func: T.Any -> T.Any, at: _Descent) -> (T.Any; _Descent)?
-    case(_, _Descent(_, _, slope, rate, _) if rate == 0 or all(dx == 0 for dx in toList(slope))) = None
+    case(
+        _,
+        _Descent(_, _, slope, rate, _)
+        if rate == 0 or all(dx == 0 for dx in toList(slope))
+    ) = None
     case(func, _Descent(xs, y, slope, rate, steps) as at):
         lower = _zipped(((x, dx) => x - rate * dx), xs, slope)
         lower_y, lower_slope = grad_(func, lower)
         if not lower_y <= y:  # the step was too far
             return _downhill(func, at._replace(rate=rate / 2, steps=0))
         faster = steps == 10
-        return (lower, _Descent(lower, lower_y, lower_slope, rate * 2 if faster else rate, 0 if faster else steps + 1))
+        return (
+            lower,
+            _Descent(
+                lower,
+                lower_y,
+                lower_slope,
+                rate * 2 if faster else rate,
+                0 if faster else steps + 1,
+            ),
+        )
 
 
 def gradientDescent(func: T.Any -> T.Any, xs: T.Any) -> T.Any$[] =
@@ -136,14 +149,20 @@ def gradientAscent(func: T.Any -> T.Any, xs: T.Any) -> T.Any$[] =
     gradientDescent((ys => -func(ys)), xs)
 
 
-def stochasticGradientDescent(error: (T.Any, T.Any) -> T.Any, examples: T.Any$[], xs: T.Any) -> T.Any$[] =
+def stochasticGradientDescent(
+    error: (T.Any, T.Any) -> T.Any,
+    examples: T.Any$[],
+    xs: T.Any,
+) -> T.Any$[] =
     """
     stochasticGradientDescent :: (Traversable f, Fractional a, Ord a) => (forall s. Reifies s Tape => e -> f (Reverse s a) -> Reverse s a) -> [e] -> f a -> [f a]
     -- steps downhill for the error on one example at a time, going around them
     --  forever: error(example, xs) is how wrong xs is about it
     """
     scan(
-        (ys, example) => _zipped(((y, dy) => y - 0.001 * dy), ys, grad(error$(example), ys)),
+        (ys, example) => _zipped(
+            ((y, dy) => y - 0.001 * dy), ys, grad(error$(example), ys)
+        ),
         cycle(examples),
         xs,
     )$[1:]
@@ -178,7 +197,9 @@ def _conjugate_step(func: T.Any -> T.Any, state: (T.Any; T.Any; T.Any)) -> (T.An
     new = _zipped(((x, d) => x + distance * d), xs, direction)
     new_slope = grad(func, new)
     turn = _dot(new_slope, new_slope) / size
-    return (xs, (new, new_slope, _zipped(((r, d) => r + turn * d), new_slope, direction)))
+    return (
+        xs, (new, new_slope, _zipped(((r, d) => r + turn * d), new_slope, direction))
+    )
 
 
 def _dot(xs: T.Any, ys: T.Any) -> T.Any = sum(map((*), toList(xs), toList(ys)))
@@ -222,7 +243,9 @@ case def _descend_within:
 
 data _Slack(slack, rest):
     """Variables, and one more that says how much the constraints on them can be broken."""
-    def __fmap__(self, func: T.Any) -> _Slack = _Slack(func(self.slack), \fmap(func, self.rest))
+    def __fmap__(self, func: T.Any) -> _Slack = _Slack(
+        func(self.slack), \fmap(func, self.rest)
+    )
 
     def __toList__(self) -> T.Any$[] = (self.slack,) :: toList(self.rest)
 
@@ -237,7 +260,11 @@ def _barriers(func: T.Any -> T.Any, constraints: T.List[CC], xs: T.Any) -> (T.An
     """
 
     def walled(steepness: float) -> T.Any -> T.Any =
-        ys => reduce((+), [_wall(steepness, constraint(ys)) for constraint in constraints], func(ys))
+        ys => reduce(
+            (+),
+            [_wall(steepness, constraint(ys)) for constraint in constraints],
+            func(ys),
+        )
 
     def stage(at: (T.List[T.Any]; T.Any), steepness: float) -> (T.List[T.Any]; T.Any) =
         (steps, steps[-1] if steps else at[1]) where:

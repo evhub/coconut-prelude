@@ -5,7 +5,11 @@ from prelude.Network.HTTP.Types.Status import status301
 from prelude.Network.Wai import Application, responseLBS
 
 
-def cleanPath(split: str[] -> Either[bytes, str[]], prefix: bytes, app: str[] -> Application) -> Application =
+def cleanPath(
+    split: str[] -> Either[bytes, str[]],
+    prefix: bytes,
+    app: str[] -> Application,
+) -> Application =
     """
     cleanPath :: ([Text] -> Either ByteString [Text]) -> ByteString -> ([Text] -> Application) -> Application
     -- redirects to prefix + path if split gives Left(path)
@@ -16,7 +20,11 @@ def cleanPath(split: str[] -> Either[bytes, str[]], prefix: bytes, app: str[] ->
 case def _cleaned:
     case(Right(pieces), _, app, req, respond) = app(pieces)(req, respond)
     case(Left(path), prefix, _, req, respond) =
-        respond(responseLBS(status301, [("Location", prefix + path + req.rawQueryString)], b""))
+        respond(
+            responseLBS(
+                status301, [("Location", prefix + path + req.rawQueryString)], b""
+            )
+        )
 
 
 __all__ = [

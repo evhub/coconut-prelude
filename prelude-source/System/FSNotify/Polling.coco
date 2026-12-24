@@ -16,7 +16,15 @@ from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import async_, cancel
 from prelude.Data.Time.Clock import UTCTime, getCurrentTime
 from prelude.System.FSNotify.Types import (
-    Action, Added, Event, EventIsDirectory, IsDirectory, IsFile, Modified, Removed, StopListening,
+    Action,
+    Added,
+    Event,
+    EventIsDirectory,
+    IsDirectory,
+    IsFile,
+    Modified,
+    Removed,
+    StopListening,
 )
 
 #: when each path was last modified, and which kind of thing it is
@@ -50,12 +58,20 @@ def _snapshot(recursive: bool, path: str) -> _Snapshot:
 def _changes(before: _Snapshot, after: _Snapshot, now: UTCTime) -> T.List[Event] =
     """What happened between two snapshots. (That something in a directory changed isn't news about it.)"""
     [
-        *(Added(path, now, kind) for path, (_, kind) in after.items() if path not in before),
+        *(
+            Added(path, now, kind)
+            for path, (_, kind) in after.items()
+            if path not in before
+        ),
         *(
             Modified(path, now, kind) for path, (time, kind) in after.items()
             if kind == IsFile() and path in before and before[path] != (time, kind)
         ),
-        *(Removed(path, now, kind) for path, (_, kind) in before.items() if path not in after),
+        *(
+            Removed(path, now, kind)
+            for path, (_, kind) in before.items()
+            if path not in after
+        ),
     ]
 
 
@@ -68,7 +84,13 @@ def _look(recursive: bool, path: str, before: _Snapshot) -> _Snapshot:
 
 
 @do
-async def _poll(interval: int, recursive: bool, path: str, callback: Action, before: _Snapshot) -> IO[Unit]:
+async def _poll(
+    interval: int,
+    recursive: bool,
+    path: str,
+    callback: Action,
+    before: _Snapshot,
+) -> IO[Unit]:
     await threadDelay(interval)
     after = await IO(() => _look(recursive, path, before))
     now = await getCurrentTime
@@ -77,7 +99,12 @@ async def _poll(interval: int, recursive: bool, path: str, callback: Action, bef
 
 
 @do
-async def listen(interval: int, recursive: bool, path: str, callback: Action) -> IO[StopListening]:
+async def listen(
+    interval: int,
+    recursive: bool,
+    path: str,
+    callback: Action,
+) -> IO[StopListening]:
     """Watches a directory by looking at it every interval microseconds."""
     real = os.path.realpath(path)
     before = await IO(() => _snapshot(recursive, real))

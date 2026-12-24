@@ -21,7 +21,15 @@ from prelude.base.io import IO
 from prelude.base.types import Either, Left, Right, Unit
 from prelude.base.operators import operator <>
 from prelude.Data.ByteString import readFile, writeFile
-from prelude.Data.ByteString.Builder import Builder, byteString, int8, toLazyByteString, word8, word16BE, word32BE
+from prelude.Data.ByteString.Builder import (
+    Builder,
+    byteString,
+    int8,
+    toLazyByteString,
+    word8,
+    word16BE,
+    word32BE,
+)
 
 
 type Ticks = int
@@ -89,7 +97,13 @@ union Message:
     data DeviceName(text: str)
     data TrackEnd()
     data TempoChange(tempo: Tempo)
-    data SMPTEOffset(hours: int, minutes: int, seconds: int, frames: int, hundredths: int)
+    data SMPTEOffset(
+        hours: int,
+        minutes: int,
+        seconds: int,
+        frames: int,
+        hundredths: int,
+    )
     data TimeSignature(numerator: int, power: int, clocks: int, notated: int)
     data KeySignature(sharps: int, minor: int)
     data Reserved(kind: int, contents: bytes)
@@ -124,7 +138,13 @@ isTrackEnd = isinstance$(?, TrackEnd)
 isSysexMessage = isinstance$(?, Sysex)
 #: isChannelMessage :: Message -> Bool
 isChannelMessage = isinstance$(?, (
-    NoteOff, NoteOn, KeyPressure, ControlChange, ProgramChange, ChannelPressure, PitchWheel,
+    NoteOff,
+    NoteOn,
+    KeyPressure,
+    ControlChange,
+    ProgramChange,
+    ChannelPressure,
+    PitchWheel,
 ))
 
 
@@ -150,7 +170,12 @@ def toAbsTime[A](track: Track[A]) -> Track[A] =
     toAbsTime :: Num a => Track a -> Track a
     -- with times from the start of the track
     """
-    list(zip(_itertools.accumulate(T.cast(T.Any, when) for when, _ in track), [message for _, message in track]))
+    list(
+        zip(
+            _itertools.accumulate(T.cast(T.Any, when) for when, _ in track),
+            [message for _, message in track],
+        )
+    )
 
 
 def fromAbsTime[A](track: Track[A]) -> Track[A]:
@@ -183,9 +208,15 @@ case def toSingleTrack:
     """
     type(midi: Midi) -> Midi
     case(Midi(SingleTrack(), _, _) as midi) = midi
-    case(Midi(MultiTrack(), division, tracks)) = Midi(SingleTrack(), division, [reduce(merge, tracks, [])])
+    case(Midi(MultiTrack(), division, tracks)) = Midi(
+        SingleTrack(), division, [reduce(merge, tracks, [])]
+    )
     case(Midi(MultiPattern(), division, tracks)) =
-        Midi(SingleTrack(), division, [[*(tracks |> map$(removeTrackEnds) |> flatten), (0, TrackEnd())]])
+        Midi(
+            SingleTrack(),
+            division,
+            [[*(tracks |> map$(removeTrackEnds) |> flatten), (0, TrackEnd())]],
+        )
 
 
 #: in microseconds per beat, until a message changes it
@@ -195,7 +226,9 @@ _DEFAULT_TEMPO = 500_000
 def _with_tempos[A](track: Track[A]) -> (A; Tempo; Message)$[]:
     """Each time and message, with the tempo at it (where it changes, the time before it is already at the new one)."""
     tempos: Tempo$[] = scan(
-        (tempo, timed) => timed[1].tempo if timed[1] `isinstance` TempoChange else tempo, track, _DEFAULT_TEMPO,
+        (tempo, timed) => timed[1].tempo if timed[1] `isinstance` TempoChange else tempo,
+        track,
+        _DEFAULT_TEMPO,
     )
     return ((when, tempo, message) for (when, message), tempo in zip(track, tempos$[1:]))
 
@@ -207,8 +240,13 @@ case def toRealTime:
     """
     type(division: TimeDiv, track: Track[Ticks]) -> Track[Time]
     case(TicksPerBeat(ticks), track) =
-        [(when / ticks * tempo * 1.0e-6, message) for when, tempo, message in _with_tempos(track)]
-    case(TicksPerSecond(frames, ticks), track) = [(when / (frames * ticks), message) for when, message in track]
+        [
+            (when / ticks * tempo * 1.0e-6, message)
+            for when, tempo, message in _with_tempos(track)
+        ]
+    case(TicksPerSecond(frames, ticks), track) = [
+        (when / (frames * ticks), message) for when, message in track
+    ]
 
 
 case def fromRealTime:
@@ -217,8 +255,13 @@ case def fromRealTime:
     """
     type(division: TimeDiv, track: Track[Time]) -> Track[Ticks]
     case(TicksPerBeat(ticks), track) =
-        [(round(when * ticks / (tempo * 1.0e-6)), message) for when, tempo, message in _with_tempos(track)]
-    case(TicksPerSecond(frames, ticks), track) = [(round(when * frames * ticks), message) for when, message in track]
+        [
+            (round(when * ticks / (tempo * 1.0e-6)), message)
+            for when, tempo, message in _with_tempos(track)
+        ]
+    case(TicksPerSecond(frames, ticks), track) = [
+        (round(when * frames * ticks), message) for when, message in track
+    ]
 
 
 # Writing:
@@ -243,13 +286,25 @@ case def buildMessage:
     buildMessage :: Message -> Builder
     """
     type(message: Message) -> Builder
-    case(NoteOff(channel, key, velocity)) = byteString(bytes([0x80 | channel, key, velocity]))
-    case(NoteOn(channel, key, velocity)) = byteString(bytes([0x90 | channel, key, velocity]))
-    case(KeyPressure(channel, key, pressure)) = byteString(bytes([0xa0 | channel, key, pressure]))
-    case(ControlChange(channel, number, value)) = byteString(bytes([0xb0 | channel, number, value]))
+    case(NoteOff(channel, key, velocity)) = byteString(
+        bytes([0x80 | channel, key, velocity])
+    )
+    case(NoteOn(channel, key, velocity)) = byteString(
+        bytes([0x90 | channel, key, velocity])
+    )
+    case(KeyPressure(channel, key, pressure)) = byteString(
+        bytes([0xa0 | channel, key, pressure])
+    )
+    case(ControlChange(channel, number, value)) = byteString(
+        bytes([0xb0 | channel, number, value])
+    )
     case(ProgramChange(channel, preset)) = byteString(bytes([0xc0 | channel, preset]))
-    case(ChannelPressure(channel, pressure)) = byteString(bytes([0xd0 | channel, pressure]))
-    case(PitchWheel(channel, wheel)) = byteString(bytes([0xe0 | channel, wheel & 0x7f, wheel >> 7]))
+    case(ChannelPressure(channel, pressure)) = byteString(
+        bytes([0xd0 | channel, pressure])
+    )
+    case(PitchWheel(channel, wheel)) = byteString(
+        bytes([0xe0 | channel, wheel & 0x7f, wheel >> 7])
+    )
     case(SequenceNumber(number)) = _meta(0x00, number.to_bytes(2, "big"))
     case(Text(text)) = _meta(0x01, text.encode("latin-1"))
     case(Copyright(text)) = _meta(0x02, text.encode("latin-1"))
@@ -265,10 +320,14 @@ case def buildMessage:
     case(TempoChange(tempo)) = _meta(0x51, tempo.to_bytes(3, "big"))
     case(SMPTEOffset(hours, minutes, seconds, frames, hundredths)) =
         _meta(0x54, bytes([hours, minutes, seconds, frames, hundredths]))
-    case(TimeSignature(numerator, power, clocks, notated)) = _meta(0x58, bytes([numerator, power, clocks, notated]))
+    case(TimeSignature(numerator, power, clocks, notated)) = _meta(
+        0x58, bytes([numerator, power, clocks, notated])
+    )
     case(KeySignature(sharps, minor)) = _meta(0x59, bytes([sharps % 256, minor]))
     case(Reserved(kind, contents)) = _meta(kind, contents)
-    case(Sysex(status, contents)) = word8(status) <> _var_len(len(contents)) <> byteString(contents)
+    case(Sysex(status, contents)) = (
+        word8(status) <> _var_len(len(contents)) <> byteString(contents)
+    )
 
 
 def buildTrack(track: Track[Ticks]) -> Builder:
@@ -358,10 +417,14 @@ case def _meta_message:
     """The message of some kind with those contents (Reserved if it isn't known, or isn't as long as it should be)."""
     type(kind: int, contents: bytes) -> Message
     case(kind, contents if kind in _texts) = _texts[kind](contents.decode("latin-1"))
-    case(0x00, contents if len(contents) == 2) = SequenceNumber(int.from_bytes(contents, "big"))
+    case(0x00, contents if len(contents) == 2) = SequenceNumber(
+        int.from_bytes(contents, "big")
+    )
     case(0x20, contents if len(contents) == 1) = ChannelPrefix(contents[0])
     case(0x2f, _) = TrackEnd()
-    case(0x51, contents if len(contents) == 3) = TempoChange(int.from_bytes(contents, "big"))
+    case(0x51, contents if len(contents) == 3) = TempoChange(
+        int.from_bytes(contents, "big")
+    )
     case(0x54, contents if len(contents) == 5) = SMPTEOffset(*contents)
     case(0x58, contents if len(contents) == 4) = TimeSignature(*contents)
     case(0x59, contents if len(contents) == 2) = KeySignature(
@@ -393,7 +456,11 @@ def _message(data: bytes, at: int, before: int) -> (Message; int; int):
     start = at + 2 if first == 0xff else at + 1
     size, contents_start = _get_var_len(data, start)
     contents = _taken(data, contents_start, size)
-    found = _meta_message(data[at + 1], contents) if first == 0xff else Sysex(first, contents)
+    found = (
+        _meta_message(data[at + 1], contents)
+        if first == 0xff
+        else Sysex(first, contents)
+    )
     return (found, contents_start + size, before)
 
 
@@ -424,7 +491,11 @@ def _chunks(data: bytes, start: int) -> (bytes; bytes)$[]:
 
 
 def _parse_division(two: bytes) -> TimeDiv =
-    TicksPerSecond(256 - two[0], two[1]) if two[0] & 0x80 else TicksPerBeat(int.from_bytes(two, "big"))
+    (
+        TicksPerSecond(256 - two[0], two[1])
+        if two[0] & 0x80
+        else TicksPerBeat(int.from_bytes(two, "big"))
+    )
 
 
 def _parsed(data: bytes) -> Midi:
@@ -433,7 +504,11 @@ def _parsed(data: bytes) -> Midi:
     size = int.from_bytes(_taken(data, 4, 4), "big")
     header = _taken(data, 8, max(size, 6))
     kind, count_ = (int.from_bytes(header[i : i + 2], "big") for i in (0, 2))
-    tracks = [_messages(contents) for name, contents in _chunks(data, 8 + size) if name == b"MTrk"]
+    tracks = [
+        _messages(contents)
+        for name, contents in _chunks(data, 8 + size)
+        if name == b"MTrk"
+    ]
     if kind >= len(_formats) or len(tracks) < count_ or (kind == 0 and count_ != 1):
         raise _Invalid("Invalid Midi file format")
     return Midi(_formats[kind], _parse_division(header[4:6]), tracks[:count_])

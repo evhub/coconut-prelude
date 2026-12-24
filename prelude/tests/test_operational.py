@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9ad6185
+# __coconut_hash__ = 0x16a1dd89
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_operational.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -397,35 +397,37 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_view)  #65 (line in Coconu
 
 
 def test_interpretWithMonad() -> None:  #79 (line in Coconut source)
-    log = interpretWithMonad(lambda instr: (seqM)(modify(lambda xs: [*xs, show(instr)]), pure(1)), add())  #80 (line in Coconut source)
-    assert execState(log, []) == ["Pop", "Pop", "Push 2"]  #81 (line in Coconut source)
+    log = interpretWithMonad(  #80 (line in Coconut source)
+        lambda instr: (seqM)(modify(lambda xs: [*xs, show(instr)]), pure(1)), add())  #81 (line in Coconut source)
+    assert execState(log, []) == ["Pop", "Pop", "Push 2"]  #83 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interpretWithMonad)  #79 (line in Coconut source)
 
 
-def test_programT() -> None:  #84 (line in Coconut source)
-    @do  #85 (line in Coconut source)
-    async def counted() -> ProgramT[StackInstr, T.Any, int]:  #86 (line in Coconut source)
-        await lift(modify(lambda x: x + 1))  #87 (line in Coconut source)
-        x = await pop  #88 (line in Coconut source)
-        await lift(modify(lambda n: n * x))  #89 (line in Coconut source)
-        await liftProgram(add())  #90 (line in Coconut source)
-        return lift(get)  #91 (line in Coconut source)
+def test_programT() -> None:  #86 (line in Coconut source)
+    @do  #87 (line in Coconut source)
+    async def counted() -> ProgramT[StackInstr, T.Any, int]:  #88 (line in Coconut source)
+        await lift(modify(lambda x: x + 1))  #89 (line in Coconut source)
+        x = await pop  #90 (line in Coconut source)
+        await lift(modify(lambda n: n * x))  #91 (line in Coconut source)
+        await liftProgram(add())  #92 (line in Coconut source)
+        return lift(get)  #93 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counted, None, lambda: {"ProgramT": lambda: ProgramT, "StackInstr": lambda: StackInstr, "T": lambda: T, "int": lambda: int})  #85 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counted, None, lambda: {"ProgramT": lambda: ProgramT, "StackInstr": lambda: StackInstr, "T": lambda: T, "int": lambda: int})  #87 (line in Coconut source)
 
 
-    assert runStateT(interpretWithMonadT(lambda _: pure(5), counted()), 1) == pure((10, 10))  #93 (line in Coconut source)
+    assert runStateT(interpretWithMonadT(lambda _: pure(5), counted()), 1) == pure((10, 10))  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_programT)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_programT)  #86 (line in Coconut source)
 
 
-def test_mapInstr() -> None:  #96 (line in Coconut source)
-    doubled = mapInstr(  #97 (line in Coconut source)
-        lambda instr: Push(instr.x * 2) if (isinstance)(instr, Push) else instr, (seqM)((seqM)(push(1), push(2)), add()))  #98 (line in Coconut source)
-    assert interpret(view(doubled), []) == [12,]  #100 (line in Coconut source)
+def test_mapInstr() -> None:  #98 (line in Coconut source)
+    doubled = mapInstr(  #99 (line in Coconut source)
+        lambda instr: Push(instr.x * 2) if (isinstance)(instr, Push) else instr,  #100 (line in Coconut source)
+        (seqM)((seqM)(push(1), push(2)), add()))  #101 (line in Coconut source)
+    assert interpret(view(doubled), []) == [12,]  #103 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mapInstr)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mapInstr)  #98 (line in Coconut source)

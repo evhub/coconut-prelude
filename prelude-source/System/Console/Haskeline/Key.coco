@@ -57,7 +57,11 @@ union BaseKey:
             case(KeyChar(c) if c < " ") = f"ctrl-{chr(ord(c) | _CONTROL_BITS)}"
             case(KeyChar(c)) = repr(c)
             case(FunKey(n)) = f"f{n}"
-            case(key) = type(key).__name__.removesuffix("Key") if key != KillLine() else "KillLine"
+            case(key) = (
+                type(key).__name__.removesuffix("Key")
+                if key != KillLine()
+                else "KillLine"
+            )
 
 
 @deriving(Ord)
@@ -161,7 +165,9 @@ case def _canonical:
     type(key: Key) -> Key
     case(Key(Modifier(True, meta, shift), KeyChar(c))) =
         Key(Modifier(False, meta, shift), KeyChar(setControlBits(c)))
-    case(Key(Modifier(_, meta, True), KeyChar(c))) = Key(Modifier(False, meta, False), KeyChar(c.upper()))
+    case(Key(Modifier(_, meta, True), KeyChar(c))) = Key(
+        Modifier(False, meta, False), KeyChar(c.upper())
+    )
     case(key) = key
 
 
@@ -173,7 +179,14 @@ def parseKey(name: str) -> Maybe[Key]:
     *modifiers, last = name.split("-")
     held = {modifier.lower() for modifier in modifiers}
     return \fmap(
-        base => _canonical(Key(Modifier(bool(held & {"ctrl", "control"}), "meta" in held, "shift" in held), base)),
+        base => _canonical(
+            Key(
+                Modifier(
+                    bool(held & {"ctrl", "control"}), "meta" in held, "shift" in held
+                ),
+                base,
+            )
+        ),
         _base_key(last),
     )
 

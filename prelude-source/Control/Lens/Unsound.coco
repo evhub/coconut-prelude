@@ -31,7 +31,9 @@ def prismSum(p1: Prism, p2: Prism) -> Prism =
     """
     prism(
         either$(review$(p1), review$(p2)),
-        s => preview(p1, s) |> maybe$(preview(p2, s) |> maybe$(Left(s), Right ..> Right), Left ..> Right),
+        s => preview(p1, s) |> maybe$(
+            preview(p2, s) |> maybe$(Left(s), Right ..> Right), Left ..> Right
+        ),
     )
 
 

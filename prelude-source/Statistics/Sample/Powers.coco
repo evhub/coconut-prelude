@@ -29,7 +29,9 @@ def powers(k: int, xs: float$[]) -> Powers =
     (
         error("powers: too few powers") if k < 2
         else Powers(reduce(
-            (sums, x) => tuple(s + x**i for i, s in enumerate(sums)), xs, (0.0,) * (k + 1),
+            (sums, x) => tuple(s + x**i for i, s in enumerate(sums)),
+            xs,
+            (0.0,) * (k + 1),
         ))
     )
 

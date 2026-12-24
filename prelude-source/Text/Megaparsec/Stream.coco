@@ -65,7 +65,9 @@ case def showTokens:
     case(" ") = "space"
     case(toks `isinstance` str) = (
         _char_names.get(toks, f"'{toks}'") if len(toks) == 1
-        else '"' + "".join(f"<{_char_names[c]}>" if c in _char_names else c for c in toks) + '"'
+        else '"' + "".join(
+            f"<{_char_names[c]}>" if c in _char_names else c for c in toks
+        ) + '"'
     )
     case(toks `isinstance` bytes) = showTokens(toks.decode("latin-1"))
     case(toks) = " ".join(map(str, toks))
@@ -120,7 +122,14 @@ def tokensLength(toks: T.Any) -> int =
 # Finding positions:
 
 
-data _Source(inp: T.Any, base: int, offset: int, pos: SourcePos, tab_width: int, prefix: str):
+data _Source(
+    inp: T.Any,
+    base: int,
+    offset: int,
+    pos: SourcePos,
+    tab_width: int,
+    prefix: str,
+):
     """
     A PosState whose input starts at the offset base rather than its own, so
     that moving on to later offsets doesn't copy the rest of the input.
@@ -139,7 +148,9 @@ def _source(pst: PosState) -> _Source =
 
 
 def _pos_state(src: _Source) -> PosState =
-    PosState(src.inp[src.offset - src.base :], src.offset, src.pos, src.tab_width, src.prefix)
+    PosState(
+        src.inp[src.offset - src.base :], src.offset, src.pos, src.tab_width, src.prefix
+    )
 
 
 case def _text:
@@ -151,7 +162,11 @@ case def _text:
 
 
 def _advance(tab_width: int, column: int, c: str) -> int =
-    column + tab_width - (column - 1) % tab_width if c == "\t" else column + charLength(c)
+    (
+        column + tab_width - (column - 1) % tab_width
+        if c == "\t"
+        else column + charLength(c)
+    )
 
 
 def _move_to(offset: int, src: _Source) -> _Source:
@@ -170,7 +185,8 @@ def _move_to(offset: int, src: _Source) -> _Source:
                 pos=SourcePos(
                     src.pos.sourceName,
                     src.pos.sourceLine + newlines,
-                    start + len(last_line) if last_line.isascii() and last_line.isprintable()
+                    start + len(last_line)
+                    if last_line.isascii() and last_line.isprintable()
                     else reduce(_advance$(src.tab_width), last_line, start),
                 ),
                 prefix=last_line if newlines else src.prefix + last_line,
@@ -204,13 +220,22 @@ def _line_at(src: _Source) -> Maybe[str]:
 
 case def _line_end:
     type(inp: T.Any, start: int) -> int
-    case(inp `isinstance` str, start) = inp.find("\n", start) |> end => end if end >= 0 else len(inp)
-    case(inp `isinstance` bytes, start) = inp.find(b"\n", start) |> end => end if end >= 0 else len(inp)
+    case(inp `isinstance` str, start) = (
+        inp.find("\n", start) |> end => end if end >= 0 else len(inp)
+    )
+    case(inp `isinstance` bytes, start) = (
+        inp.find(b"\n", start) |> end => end if end >= 0 else len(inp)
+    )
     case(_, start) = start
 
 
 def _expand_tabs(tab_width: int, s: str) -> str =
-    reduce((line, piece) => line + " " * (tab_width - stringLength(line) % tab_width) + piece, s.split("\t"))
+    reduce(
+        (line, piece) => line + " " * (
+            tab_width - stringLength(line) % tab_width
+        ) + piece,
+        s.split("\t"),
+    )
 
 
 def reachOffset(offset: int, pst: PosState) -> (Maybe[str]; PosState) =

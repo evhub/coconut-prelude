@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x164da78c
+# __coconut_hash__ = 0x6e9330e5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Graphics/Rasterific/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -133,462 +133,503 @@ from prelude.Graphics.Rasterific.Command import WithTransform  #33 (line in Coco
 from prelude.Graphics.Rasterific.Immediate import drawOrdersOfDrawing  #49 (line in Coconut source)
 from prelude.Graphics.Rasterific.Immediate import renderDrawingAtDpi  #49 (line in Coconut source)
 from prelude.Graphics.Rasterific.Immediate import renderOrders  #49 (line in Coconut source)
-from prelude.Graphics.Rasterific.Transformations import scale  #50 (line in Coconut source)
-from prelude.Graphics.Rasterific.Transformations import Transformation  #50 (line in Coconut source)
-from prelude.Graphics.Rasterific.Transformations import translate  #50 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import Bezier  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import bezierFromPath  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import boundHeight  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import boundLowerLeftCorner  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import boundWidth  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import Cap  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import CapRound  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import CapStraight  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import CubicBezier  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import cubicBezierFromPath  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import DashPattern  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import FillEvenOdd  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import FillMethod  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import FillWinding  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import firstPointOf  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import firstTangeantOf  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import foldPoints  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import Join  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import JoinMiter  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import JoinRound  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import lastPointOf  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import lastTangeantOf  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import Line  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import lineFromPath  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import listToPrims  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import Path  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import PathCommand  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import PathCubicBezierCurveTo  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import PathLineTo  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import PathQuadraticBezierCurveTo  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import pathToPrimitives  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import PlaneBound  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import planeBounds  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import Point  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import pointsOf  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import Primitive  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import Sampler  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import SamplerPad  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import SamplerReflect  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import SamplerRepeat  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import Shape  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import toPrim  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import toPrimitives  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import transform  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import transformM  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Rasterific.Types import Vector  # NOQA (re-exported)  #51 (line in Coconut source)
-from prelude.Graphics.Text.TrueType import Dpi  #99 (line in Coconut source)
-from prelude.Graphics.Text.TrueType import Font  #99 (line in Coconut source)
-from prelude.Graphics.Text.TrueType import PointSize  #99 (line in Coconut source)
-from prelude.Linear.V2 import V2  #100 (line in Coconut source)
+from prelude.Graphics.Rasterific.Transformations import scale  #54 (line in Coconut source)
+from prelude.Graphics.Rasterific.Transformations import Transformation  #54 (line in Coconut source)
+from prelude.Graphics.Rasterific.Transformations import translate  #54 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import Bezier  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import bezierFromPath  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import boundHeight  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import boundLowerLeftCorner  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import boundWidth  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import Cap  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import CapRound  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import CapStraight  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import CubicBezier  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import cubicBezierFromPath  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import DashPattern  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import FillEvenOdd  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import FillMethod  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import FillWinding  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import firstPointOf  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import firstTangeantOf  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import foldPoints  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import Join  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import JoinMiter  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import JoinRound  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import lastPointOf  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import lastTangeantOf  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import Line  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import lineFromPath  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import listToPrims  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import Path  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import PathCommand  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import PathCubicBezierCurveTo  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import PathLineTo  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import PathQuadraticBezierCurveTo  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import pathToPrimitives  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import PlaneBound  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import planeBounds  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import Point  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import pointsOf  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import Primitive  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import Sampler  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import SamplerPad  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import SamplerReflect  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import SamplerRepeat  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import Shape  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import toPrim  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import toPrimitives  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import transform  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import transformM  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Rasterific.Types import Vector  # NOQA (re-exported)  #55 (line in Coconut source)
+from prelude.Graphics.Text.TrueType import Dpi  #103 (line in Coconut source)
+from prelude.Graphics.Text.TrueType import Font  #103 (line in Coconut source)
+from prelude.Graphics.Text.TrueType import PointSize  #103 (line in Coconut source)
+from prelude.Linear.V2 import V2  #104 (line in Coconut source)
 
 # Drawing:
 
 
-@_coconut_tco  #105 (line in Coconut source)
-def fill(shape: Shape) -> Drawing[Unit]:  #105 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def fill(shape: Shape) -> Drawing[Unit]:  #109 (line in Coconut source)
     """
     fill :: Geometry geom => geom -> Drawing px ()
     -- everything that a shape goes around. (Haskell's has to be closed)
-    """  #109 (line in Coconut source)
-    return _coconut_tail_call_of(drawCommand)(Fill(FillWinding(), toPrimitives(shape)))  #110 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    return _coconut_tail_call_of(drawCommand)(Fill(FillWinding(), toPrimitives(shape)))  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fill)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fill)  #109 (line in Coconut source)
 
 
-@_coconut_tco  #113 (line in Coconut source)
-def fillWithMethod(method: FillMethod, shape: Shape) -> Drawing[Unit]:  #113 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def fillWithMethod(method: FillMethod, shape: Shape) -> Drawing[Unit]:  #117 (line in Coconut source)
     """
     fillWithMethod :: Geometry geom => FillMethod -> geom -> Drawing px ()
-    """  #116 (line in Coconut source)
-    return _coconut_tail_call_of(drawCommand)(Fill(method, toPrimitives(shape)))  #117 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    return _coconut_tail_call_of(drawCommand)(Fill(method, toPrimitives(shape)))  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fillWithMethod)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fillWithMethod)  #117 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
-def stroke(width: float, join: Join, caps: (_coconut.typing.Tuple[Cap, Cap]), shape: Shape) -> Drawing[Unit]:  #120 (line in Coconut source)
+@_coconut_tco  #124 (line in Coconut source)
+def stroke(width: float, join: Join, caps: (_coconut.typing.Tuple[Cap, Cap]), shape: Shape) -> Drawing[Unit]:  #124 (line in Coconut source)
     """
     stroke :: Geometry geom => Float -> Join -> (Cap, Cap) -> geom -> Drawing px ()
     -- a line along a shape, with these corners, and these at its start and end
-    """  #124 (line in Coconut source)
-    return _coconut_tail_call_of(drawCommand)(Stroke(width, join, caps, toPrimitives(shape)))  #125 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of(drawCommand)(Stroke(width, join, caps, toPrimitives(shape)))  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stroke)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stroke)  #124 (line in Coconut source)
 
 
-@_coconut_tco  #128 (line in Coconut source)
-def dashedStroke(pattern: DashPattern, width: float, join: Join, caps: (_coconut.typing.Tuple[Cap, Cap]), shape: Shape) -> Drawing[Unit]:  #128 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def dashedStroke(pattern: DashPattern, width: float, join: Join, caps: (_coconut.typing.Tuple[Cap, Cap]), shape: Shape) -> Drawing[Unit]:  #132 (line in Coconut source)
     """
     dashedStroke :: Geometry geom => DashPattern -> Float -> Join -> (Cap, Cap) -> geom -> Drawing px ()
     -- with dashes and gaps of some lengths. The caps are on each dash
-    """  #132 (line in Coconut source)
-    return _coconut_tail_call_of(dashedStrokeWithOffset)(0.0, pattern, width, join, caps, shape)  #133 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return _coconut_tail_call_of(dashedStrokeWithOffset)(0.0, pattern, width, join, caps, shape)  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashedStroke)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashedStroke)  #132 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def dashedStrokeWithOffset(  #136 (line in Coconut source)
-    offset: float, pattern: DashPattern, width: float, join: Join, caps: (_coconut.typing.Tuple[Cap, Cap]), shape: Shape  #137 (line in Coconut source)
-    ) -> Drawing[Unit]:  #138 (line in Coconut source)
+@_coconut_tco  #140 (line in Coconut source)
+def dashedStrokeWithOffset(  #140 (line in Coconut source)
+    offset: float, pattern: DashPattern, width: float, join: Join, caps: (_coconut.typing.Tuple[Cap, Cap]), shape: Shape  #141 (line in Coconut source)
+    ) -> Drawing[Unit]:  #142 (line in Coconut source)
     """
     dashedStrokeWithOffset
         :: Geometry geom => Float -> DashPattern -> Float -> Join -> (Cap, Cap) -> geom -> Drawing px ()
     -- which starts somewhere in the pattern
-    """  #143 (line in Coconut source)
-    if pattern:  #145 (line in Coconut source)
-        return _coconut_tail_call_of(drawCommand)(DashedStroke(offset, pattern, width, join, caps, toPrimitives(shape)))  #145 (line in Coconut source)
-    return _coconut_tail_call_of(stroke)(width, join, caps, shape)  #146 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    if pattern:  #152 (line in Coconut source)
+        return _coconut_tail_call_of(drawCommand)(  #149 (line in Coconut source)
+                DashedStroke(offset, pattern, width, join, caps, toPrimitives(shape)))  #150 (line in Coconut source)
+    return _coconut_tail_call_of(stroke)(width, join, caps, shape)  #153 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashedStrokeWithOffset)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashedStrokeWithOffset)  #140 (line in Coconut source)
 
 
-@_coconut_tco  #150 (line in Coconut source)
-def printTextAt(font: Font, size: PointSize, point: Point, text: str) -> Drawing[Unit]:  #150 (line in Coconut source)
+@_coconut_tco  #157 (line in Coconut source)
+def printTextAt(font: Font, size: PointSize, point: Point, text: str) -> Drawing[Unit]:  #157 (line in Coconut source)
     """
     printTextAt :: Font -> PointSize -> Point -> String -> Drawing px ()
     -- text whose baseline starts at a point
-    """  #154 (line in Coconut source)
-    return _coconut_tail_call_of(printTextRanges)(point, [TextRange(font, size, text),])  #155 (line in Coconut source)
+    """  #161 (line in Coconut source)
+    return _coconut_tail_call_of(printTextRanges)(point, [TextRange(font, size, text),])  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(printTextAt)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(printTextAt)  #157 (line in Coconut source)
 
 
-@_coconut_tco  #158 (line in Coconut source)
-def printTextRanges(point: Point, texts: _coconut.typing.Sequence[TextRange]) -> Drawing[Unit]:  #158 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def printTextRanges(point: Point, texts: _coconut.typing.Sequence[TextRange]) -> Drawing[Unit]:  #165 (line in Coconut source)
     """
     printTextRanges :: Point -> [TextRange px] -> Drawing px ()
     -- texts in several fonts, one after another
-    """  #162 (line in Coconut source)
-    return _coconut_tail_call_of(drawCommand)(TextFill(point, texts))  #163 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    return _coconut_tail_call_of(drawCommand)(TextFill(point, texts))  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(printTextRanges)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(printTextRanges)  #165 (line in Coconut source)
 
 
-@_coconut_tco  #166 (line in Coconut source)
-def withTexture(texture: Texture[T.Any], drawing: Drawing[T.Any]) -> Drawing[Unit]:  #166 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
+def withTexture(texture: Texture[T.Any], drawing: Drawing[T.Any]) -> Drawing[Unit]:  #173 (line in Coconut source)
     """
     withTexture :: Texture px -> Drawing px () -> Drawing px ()
     -- draws with a color or another texture. It's black otherwise
-    """  #170 (line in Coconut source)
-    return _coconut_tail_call_of(drawCommand)(SetTexture(texture, drawing))  #171 (line in Coconut source)
+    """  #177 (line in Coconut source)
+    return _coconut_tail_call_of(drawCommand)(SetTexture(texture, drawing))  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTexture)  #166 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTexture)  #173 (line in Coconut source)
 
 
-@_coconut_tco  #174 (line in Coconut source)
-def withClipping(path: Drawing[T.Any], drawing: Drawing[T.Any]) -> Drawing[Unit]:  #174 (line in Coconut source)
+@_coconut_tco  #181 (line in Coconut source)
+def withClipping(path: Drawing[T.Any], drawing: Drawing[T.Any]) -> Drawing[Unit]:  #181 (line in Coconut source)
     """
     withClipping :: (forall innerPixel. Drawing innerPixel ()) -> Drawing px () -> Drawing px ()
     -- only the part of a drawing that's where another one is
-    """  #178 (line in Coconut source)
-    return _coconut_tail_call_of(drawCommand)(WithClipping(path, drawing))  #179 (line in Coconut source)
+    """  #185 (line in Coconut source)
+    return _coconut_tail_call_of(drawCommand)(WithClipping(path, drawing))  #186 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withClipping)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withClipping)  #181 (line in Coconut source)
 
 
-@_coconut_tco  #182 (line in Coconut source)
-def withGroupOpacity(opacity: int, drawing: Drawing[T.Any]) -> Drawing[Unit]:  #182 (line in Coconut source)
+@_coconut_tco  #189 (line in Coconut source)
+def withGroupOpacity(opacity: int, drawing: Drawing[T.Any]) -> Drawing[Unit]:  #189 (line in Coconut source)
     """
     withGroupOpacity :: PixelBaseComponent px -> Drawing px () -> Drawing px ()
     -- a drawing that can be seen through, as one thing. An opacity of 255 is
     --  opaque
-    """  #187 (line in Coconut source)
-    return _coconut_tail_call_of(drawCommand)(WithGlobalOpacity(opacity, drawing))  #188 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of(drawCommand)(WithGlobalOpacity(opacity, drawing))  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withGroupOpacity)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withGroupOpacity)  #189 (line in Coconut source)
 
 
-@_coconut_tco  #191 (line in Coconut source)
-def withTransformation(transformation: Transformation, drawing: Drawing[T.Any]) -> Drawing[Unit]:  #191 (line in Coconut source)
+@_coconut_tco  #198 (line in Coconut source)
+def withTransformation(  #198 (line in Coconut source)
+    transformation: Transformation,  #199 (line in Coconut source)
+    drawing: Drawing[T.Any]  #200 (line in Coconut source)
+    ) -> Drawing[Unit]:  #201 (line in Coconut source)
     """
     withTransformation :: Transformation -> Drawing px () -> Drawing px ()
     -- moves, turns, or scales a drawing, with its textures
-    """  #195 (line in Coconut source)
-    return _coconut_tail_call_of(drawCommand)(WithTransform(transformation, drawing))  #196 (line in Coconut source)
+    """  #205 (line in Coconut source)
+    return _coconut_tail_call_of(drawCommand)(WithTransform(transformation, drawing))  #206 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTransformation)  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTransformation)  #198 (line in Coconut source)
 
 
-@_coconut_tco  #199 (line in Coconut source)
-def withPathOrientation(path: Path, baseline: float, drawing: Drawing[T.Any]) -> Drawing[Unit]:  #199 (line in Coconut source)
+@_coconut_tco  #209 (line in Coconut source)
+def withPathOrientation(  #209 (line in Coconut source)
+    path: Path,  #210 (line in Coconut source)
+    baseline: float,  #211 (line in Coconut source)
+    drawing: Drawing[T.Any]  #212 (line in Coconut source)
+    ) -> Drawing[Unit]:  #213 (line in Coconut source)
     """
     withPathOrientation :: Path -> Float -> Drawing px () -> Drawing px ()
     -- puts each shape, or letter, of a drawing along a path: as far along it
     --  as it was to the right, and with this y on it
-    """  #204 (line in Coconut source)
-    return _coconut_tail_call_of(drawCommand)(WithPathOrientation(path, baseline, drawing))  #205 (line in Coconut source)
+    """  #218 (line in Coconut source)
+    return _coconut_tail_call_of(drawCommand)(WithPathOrientation(path, baseline, drawing))  #219 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withPathOrientation)  #199 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withPathOrientation)  #209 (line in Coconut source)
 
 
-@_coconut_tco  #208 (line in Coconut source)
-def drawImage(img: Image[T.Any], border: float, corner: Point) -> Drawing[Unit]:  #208 (line in Coconut source)
+@_coconut_tco  #222 (line in Coconut source)
+def drawImage(img: Image[T.Any], border: float, corner: Point) -> Drawing[Unit]:  #222 (line in Coconut source)
     """
     drawImage :: Image px -> StrokeWidth -> Point -> Drawing px ()
     -- an image, with its upper left corner at a point, and a border of some
     --  width
-    """  #213 (line in Coconut source)
-    return _coconut_tail_call_of(drawImageAtSize)(img, border, corner, img.imageWidth, img.imageHeight)  #214 (line in Coconut source)
+    """  #227 (line in Coconut source)
+    return _coconut_tail_call_of(drawImageAtSize)(img, border, corner, img.imageWidth, img.imageHeight)  #228 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawImage)  #208 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawImage)  #222 (line in Coconut source)
 
 
-@_coconut_tco  #217 (line in Coconut source)
-def drawImageAtSize(img: Image[T.Any], border: float, corner: Point, width: float, height: float) -> Drawing[Unit]:  #217 (line in Coconut source)
+@_coconut_tco  #231 (line in Coconut source)
+def drawImageAtSize(  #231 (line in Coconut source)
+    img: Image[T.Any],  #232 (line in Coconut source)
+    border: float,  #233 (line in Coconut source)
+    corner: Point,  #234 (line in Coconut source)
+    width: float,  #235 (line in Coconut source)
+    height: float  #236 (line in Coconut source)
+    ) -> Drawing[Unit]:  #237 (line in Coconut source)
     """
     drawImageAtSize :: Image px -> StrokeWidth -> Point -> Float -> Float -> Drawing px ()
-    """  #220 (line in Coconut source)
-    wide, tall = img.imageWidth, img.imageHeight  #221 (line in Coconut source)
+    """  #240 (line in Coconut source)
+    wide, tall = img.imageWidth, img.imageHeight  #241 (line in Coconut source)
 # (a size of 0 is the image's own)
-    larger = scale(width / wide if width else 1, height / tall if height else 1)  #223 (line in Coconut source)
-    drawn = withTransformation(  #224 (line in Coconut source)
-        translate(corner).__mappend__(larger), withTexture(SampledTexture(img), fill(rectangle(V2(0, 0), wide, tall))))  #225 (line in Coconut source)
-    if border <= 0:  #227 (line in Coconut source)
-        return drawn  #228 (line in Coconut source)
-    edge = stroke(  #229 (line in Coconut source)
-        border / 2, JoinMiter(0), (CapStraight(0), CapStraight(0)), rectangle(corner, width or wide, height or tall))  #230 (line in Coconut source)
-    return _coconut_tail_call_of(drawn.__mappend__)(edge)  #232 (line in Coconut source)
+    larger = scale(width / wide if width else 1, height / tall if height else 1)  #243 (line in Coconut source)
+    drawn = withTransformation(  #244 (line in Coconut source)
+        translate(corner).__mappend__(larger),  #245 (line in Coconut source)
+        withTexture(SampledTexture(img), fill(rectangle(V2(0, 0), wide, tall))))  #246 (line in Coconut source)
+    if border <= 0:  #248 (line in Coconut source)
+        return drawn  #249 (line in Coconut source)
+    edge = stroke(  #250 (line in Coconut source)
+        border / 2,  #251 (line in Coconut source)
+        JoinMiter(0),  #252 (line in Coconut source)
+        (CapStraight(0), CapStraight(0)),  #253 (line in Coconut source)
+        rectangle(corner, width or wide, height or tall))  #254 (line in Coconut source)
+    return _coconut_tail_call_of(drawn.__mappend__)(edge)  #256 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawImageAtSize)  #217 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawImageAtSize)  #231 (line in Coconut source)
 
 
-def cacheDrawing(width: int, height: int, dpi: Dpi, drawing: Drawing[T.Any]) -> Drawing[Unit]:  #235 (line in Coconut source)
+def cacheDrawing(  #259 (line in Coconut source)
+    width: int,  #260 (line in Coconut source)
+    height: int,  #261 (line in Coconut source)
+    dpi: Dpi,  #262 (line in Coconut source)
+    drawing: Drawing[T.Any]  #263 (line in Coconut source)
+    ) -> Drawing[Unit]:  #264 (line in Coconut source)
     """
     cacheDrawing :: RenderablePixel px => Int -> Int -> Dpi -> Drawing px () -> Drawing px ()
     -- the same drawing: Haskell's draws it once, on an image that's then used
     --  each time, which here would hardly be faster, and not as sharp
-    """  #240 (line in Coconut source)
-    return drawing  #241 (line in Coconut source)
+    """  #269 (line in Coconut source)
+    return drawing  #270 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cacheDrawing)  #235 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cacheDrawing)  #259 (line in Coconut source)
 
 
-@_coconut_tco  #244 (line in Coconut source)
-def renderDrawing(width: int, height: int, background: T.Any, drawing: Drawing[T.Any]) -> Image[T.Any]:  #244 (line in Coconut source)
+@_coconut_tco  #273 (line in Coconut source)
+def renderDrawing(  #273 (line in Coconut source)
+    width: int,  #274 (line in Coconut source)
+    height: int,  #275 (line in Coconut source)
+    background: T.Any,  #276 (line in Coconut source)
+    drawing: Drawing[T.Any]  #277 (line in Coconut source)
+    ) -> Image[T.Any]:  #278 (line in Coconut source)
     """
     renderDrawing :: RenderablePixel px => Int -> Int -> px -> Drawing px () -> Image px
     -- what a drawing looks like, on a background with some color
-    """  #248 (line in Coconut source)
-    return _coconut_tail_call_of(renderDrawingAtDpi)(width, height, 96, background, drawing)  #249 (line in Coconut source)
+    """  #282 (line in Coconut source)
+    return _coconut_tail_call_of(renderDrawingAtDpi)(width, height, 96, background, drawing)  #283 (line in Coconut source)
 
 
 # Shapes:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderDrawing)  #244 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderDrawing)  #273 (line in Coconut source)
 
 
-def line(start: Point, end: Point) -> T.List[Primitive]:  #255 (line in Coconut source)
+def line(start: Point, end: Point) -> T.List[Primitive]:  #289 (line in Coconut source)
     """
     line :: Point -> Point -> [Primitive]
-    """  #258 (line in Coconut source)
-    return [Line(start, end),]  #259 (line in Coconut source)
+    """  #292 (line in Coconut source)
+    return [Line(start, end),]  #293 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(line)  #255 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(line)  #289 (line in Coconut source)
 
 
-@_coconut_tco  #262 (line in Coconut source)
-def polyline(points: _coconut.typing.Sequence[Point]) -> T.List[Primitive]:  #262 (line in Coconut source)
+@_coconut_tco  #296 (line in Coconut source)
+def polyline(points: _coconut.typing.Sequence[Point]) -> T.List[Primitive]:  #296 (line in Coconut source)
     """
     polyline :: [Point] -> [Primitive]
-    """  #265 (line in Coconut source)
-    return _coconut_tail_call_of(lineFromPath)(points)  #266 (line in Coconut source)
+    """  #299 (line in Coconut source)
+    return _coconut_tail_call_of(lineFromPath)(points)  #300 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(polyline)  #262 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(polyline)  #296 (line in Coconut source)
 
 
-@_coconut_tco  #269 (line in Coconut source)
-def polygon(points: _coconut.typing.Sequence[Point]) -> T.List[Primitive]:  #269 (line in Coconut source)
+@_coconut_tco  #303 (line in Coconut source)
+def polygon(points: _coconut.typing.Sequence[Point]) -> T.List[Primitive]:  #303 (line in Coconut source)
     """
     polygon :: [Point] -> [Primitive]
     -- nothing if there are fewer than three points
-    """  #273 (line in Coconut source)
-    if len(points) > 2:  #274 (line in Coconut source)
-        return _coconut_tail_call_of(lineFromPath)([*points, points[0]])  #274 (line in Coconut source)
-    return []  #274 (line in Coconut source)
+    """  #307 (line in Coconut source)
+    if len(points) > 2:  #308 (line in Coconut source)
+        return _coconut_tail_call_of(lineFromPath)([*points, points[0]])  #308 (line in Coconut source)
+    return []  #308 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(polygon)  #269 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(polygon)  #303 (line in Coconut source)
 
 
-@_coconut_tco  #277 (line in Coconut source)
-def rectangle(corner: Point, width: float, height: float) -> T.List[Primitive]:  #277 (line in Coconut source)
+@_coconut_tco  #311 (line in Coconut source)
+def rectangle(corner: Point, width: float, height: float) -> T.List[Primitive]:  #311 (line in Coconut source)
     """
     rectangle :: Point -> Float -> Float -> [Primitive]
     -- from its upper left corner
-    """  #281 (line in Coconut source)
-    return _coconut_tail_call_of(polygon)([corner, corner + V2(width, 0), corner + V2(width, height), corner + V2(0, height)])  #282 (line in Coconut source)
+    """  #315 (line in Coconut source)
+    return _coconut_tail_call_of(polygon)([  #316 (line in Coconut source)
+            corner,  #318 (line in Coconut source)
+            corner + V2(width, 0),  #319 (line in Coconut source)
+            corner + V2(width, height),  #320 (line in Coconut source)
+            corner + V2(0, height)])  #321 (line in Coconut source)
 
 
 # (how far from the ends of a quarter of a circle its curve bends towards)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rectangle)  #277 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rectangle)  #311 (line in Coconut source)
 
 
-_BEND = 0.551915024494  #286 (line in Coconut source)
+_BEND = 0.551915024494  #327 (line in Coconut source)
 
 
-@_coconut_tco  #289 (line in Coconut source)
-def _quarter(center: Point, start: Vector, end: Vector) -> Primitive:  #289 (line in Coconut source)
-    """A quarter of an ellipse, between the ends of two of its radii."""  #290 (line in Coconut source)
-    return _coconut_tail_call_of(CubicBezier)(center + start, center + start + end * _BEND, center + end + start * _BEND, center + end)  #291 (line in Coconut source)
+@_coconut_tco  #330 (line in Coconut source)
+def _quarter(center: Point, start: Vector, end: Vector) -> Primitive:  #330 (line in Coconut source)
+    """A quarter of an ellipse, between the ends of two of its radii."""  #331 (line in Coconut source)
+    return _coconut_tail_call_of(CubicBezier)(  #332 (line in Coconut source)
+        center + start,  #333 (line in Coconut source)
+        center + start + end * _BEND,  #334 (line in Coconut source)
+        center + end + start * _BEND,  #335 (line in Coconut source)
+        center + end)  #336 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quarter)  #289 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quarter)  #330 (line in Coconut source)
 
 
-@_coconut_tco  #294 (line in Coconut source)
-def circle(center: Point, radius: float) -> T.List[Primitive]:  #294 (line in Coconut source)
+@_coconut_tco  #340 (line in Coconut source)
+def circle(center: Point, radius: float) -> T.List[Primitive]:  #340 (line in Coconut source)
     """
     circle :: Point -> Float -> [Primitive]
-    """  #297 (line in Coconut source)
-    return _coconut_tail_call_of(ellipse)(center, radius, radius)  #298 (line in Coconut source)
+    """  #343 (line in Coconut source)
+    return _coconut_tail_call_of(ellipse)(center, radius, radius)  #344 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(circle)  #294 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(circle)  #340 (line in Coconut source)
 
 
-def ellipse(center: Point, x_radius: float, y_radius: float) -> T.List[Primitive]:  #301 (line in Coconut source)
+def ellipse(center: Point, x_radius: float, y_radius: float) -> T.List[Primitive]:  #347 (line in Coconut source)
     """
     ellipse :: Point -> Float -> Float -> [Primitive]
-    """  #304 (line in Coconut source)
-    ends = [V2(0, y_radius), V2(x_radius, 0), V2(0, -y_radius), V2(-x_radius, 0)]  #305 (line in Coconut source)
-    return [_quarter(center, start, end) for start, end in zip(ends, [*ends[1:], ends[0]])]  #306 (line in Coconut source)
+    """  #350 (line in Coconut source)
+    ends = [V2(0, y_radius), V2(x_radius, 0), V2(0, -y_radius), V2(-x_radius, 0)]  #351 (line in Coconut source)
+    return [  #352 (line in Coconut source)
+        _quarter(center, start, end) for start, end in zip(ends, [*ends[1:], ends[0]])]  #353 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ellipse)  #301 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ellipse)  #347 (line in Coconut source)
 
 
-def roundedRectangle(  #309 (line in Coconut source)
-    corner: Point, width: float, height: float, x_radius: float, y_radius: float  #310 (line in Coconut source)
-    ) -> T.List[Primitive]:  #311 (line in Coconut source)
+def roundedRectangle(  #357 (line in Coconut source)
+    corner: Point,  #358 (line in Coconut source)
+    width: float,  #359 (line in Coconut source)
+    height: float,  #360 (line in Coconut source)
+    x_radius: float,  #361 (line in Coconut source)
+    y_radius: float  #362 (line in Coconut source)
+    ) -> T.List[Primitive]:  #363 (line in Coconut source)
     """
     roundedRectangle :: Point -> Float -> Float -> Float -> Float -> [Primitive]
     -- with corners that are quarters of ellipses
-    """  #315 (line in Coconut source)
-    left, right = corner.x + x_radius, corner.x + width - x_radius  #316 (line in Coconut source)
-    top, bottom = corner.y + y_radius, corner.y + height - y_radius  #317 (line in Coconut source)
-    up, across = V2(0, -y_radius), V2(x_radius, 0)  #318 (line in Coconut source)
-    return [  #319 (line in Coconut source)
-        _quarter(V2(right, top), across, up),  #320 (line in Coconut source)
-        Line(V2(right, corner.y), V2(left, corner.y)),  #321 (line in Coconut source)
-        _quarter(V2(left, top), up, -across),  #322 (line in Coconut source)
-        Line(V2(corner.x, top), V2(corner.x, bottom)),  #323 (line in Coconut source)
-        _quarter(V2(left, bottom), -across, -up),  #324 (line in Coconut source)
-        Line(V2(left, corner.y + height), V2(right, corner.y + height)),  #325 (line in Coconut source)
-        _quarter(V2(right, bottom), -up, across),  #326 (line in Coconut source)
-        Line(V2(corner.x + width, bottom), V2(corner.x + width, top))]  #327 (line in Coconut source)
+    """  #367 (line in Coconut source)
+    left, right = corner.x + x_radius, corner.x + width - x_radius  #368 (line in Coconut source)
+    top, bottom = corner.y + y_radius, corner.y + height - y_radius  #369 (line in Coconut source)
+    up, across = V2(0, -y_radius), V2(x_radius, 0)  #370 (line in Coconut source)
+    return [  #371 (line in Coconut source)
+        _quarter(V2(right, top), across, up),  #372 (line in Coconut source)
+        Line(V2(right, corner.y), V2(left, corner.y)),  #373 (line in Coconut source)
+        _quarter(V2(left, top), up, -across),  #374 (line in Coconut source)
+        Line(V2(corner.x, top), V2(corner.x, bottom)),  #375 (line in Coconut source)
+        _quarter(V2(left, bottom), -across, -up),  #376 (line in Coconut source)
+        Line(V2(left, corner.y + height), V2(right, corner.y + height)),  #377 (line in Coconut source)
+        _quarter(V2(right, bottom), -up, across),  #378 (line in Coconut source)
+        Line(V2(corner.x + width, bottom), V2(corner.x + width, top))]  #379 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(roundedRectangle)  #309 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(roundedRectangle)  #357 (line in Coconut source)
 
 
-__all__ = [  #331 (line in Coconut source)
-    "arcInDirection",  #332 (line in Coconut source)
-    "Backward",  #333 (line in Coconut source)
-    "Direction",  #334 (line in Coconut source)
-    "Forward",  #335 (line in Coconut source)
-    "TextRange",  #336 (line in Coconut source)
-    "Texture",  #337 (line in Coconut source)
-    "Drawing",  #338 (line in Coconut source)
-    "Dpi",  #339 (line in Coconut source)
-    "Font",  #340 (line in Coconut source)
-    "PointSize",  #341 (line in Coconut source)
-    "V2",  #342 (line in Coconut source)
-    "Image",  #343 (line in Coconut source)
-    "Transformation",  #344 (line in Coconut source)
-    "renderDrawingAtDpi",  #345 (line in Coconut source)
-    "drawOrdersOfDrawing",  #346 (line in Coconut source)
-    "renderOrders",  #347 (line in Coconut source)
-    "Bezier",  #348 (line in Coconut source)
-    "bezierFromPath",  #349 (line in Coconut source)
-    "boundHeight",  #350 (line in Coconut source)
-    "boundLowerLeftCorner",  #351 (line in Coconut source)
-    "boundWidth",  #352 (line in Coconut source)
-    "Cap",  #353 (line in Coconut source)
-    "CapRound",  #354 (line in Coconut source)
-    "CapStraight",  #355 (line in Coconut source)
-    "CubicBezier",  #356 (line in Coconut source)
-    "cubicBezierFromPath",  #357 (line in Coconut source)
-    "DashPattern",  #358 (line in Coconut source)
-    "FillEvenOdd",  #359 (line in Coconut source)
-    "FillMethod",  #360 (line in Coconut source)
-    "FillWinding",  #361 (line in Coconut source)
-    "firstPointOf",  #362 (line in Coconut source)
-    "firstTangeantOf",  #363 (line in Coconut source)
-    "foldPoints",  #364 (line in Coconut source)
-    "Join",  #365 (line in Coconut source)
-    "JoinMiter",  #366 (line in Coconut source)
-    "JoinRound",  #367 (line in Coconut source)
-    "lastPointOf",  #368 (line in Coconut source)
-    "lastTangeantOf",  #369 (line in Coconut source)
-    "Line",  #370 (line in Coconut source)
-    "lineFromPath",  #371 (line in Coconut source)
-    "listToPrims",  #372 (line in Coconut source)
-    "Path",  #373 (line in Coconut source)
-    "PathCommand",  #374 (line in Coconut source)
-    "PathCubicBezierCurveTo",  #375 (line in Coconut source)
-    "PathLineTo",  #376 (line in Coconut source)
-    "PathQuadraticBezierCurveTo",  #377 (line in Coconut source)
-    "pathToPrimitives",  #378 (line in Coconut source)
-    "PlaneBound",  #379 (line in Coconut source)
-    "planeBounds",  #380 (line in Coconut source)
-    "Point",  #381 (line in Coconut source)
-    "pointsOf",  #382 (line in Coconut source)
-    "Primitive",  #383 (line in Coconut source)
-    "Sampler",  #384 (line in Coconut source)
-    "SamplerPad",  #385 (line in Coconut source)
-    "SamplerReflect",  #386 (line in Coconut source)
-    "SamplerRepeat",  #387 (line in Coconut source)
-    "Shape",  #388 (line in Coconut source)
-    "toPrim",  #389 (line in Coconut source)
-    "toPrimitives",  #390 (line in Coconut source)
-    "transform",  #391 (line in Coconut source)
-    "transformM",  #392 (line in Coconut source)
-    "Vector",  #393 (line in Coconut source)
-    "fill",  #394 (line in Coconut source)
-    "fillWithMethod",  #395 (line in Coconut source)
-    "stroke",  #396 (line in Coconut source)
-    "dashedStroke",  #397 (line in Coconut source)
-    "dashedStrokeWithOffset",  #398 (line in Coconut source)
-    "printTextAt",  #399 (line in Coconut source)
-    "printTextRanges",  #400 (line in Coconut source)
-    "withTexture",  #401 (line in Coconut source)
-    "withClipping",  #402 (line in Coconut source)
-    "withGroupOpacity",  #403 (line in Coconut source)
-    "withTransformation",  #404 (line in Coconut source)
-    "withPathOrientation",  #405 (line in Coconut source)
-    "drawImage",  #406 (line in Coconut source)
-    "drawImageAtSize",  #407 (line in Coconut source)
-    "cacheDrawing",  #408 (line in Coconut source)
-    "renderDrawing",  #409 (line in Coconut source)
-    "line",  #410 (line in Coconut source)
-    "polyline",  #411 (line in Coconut source)
-    "polygon",  #412 (line in Coconut source)
-    "rectangle",  #413 (line in Coconut source)
-    "circle",  #414 (line in Coconut source)
-    "ellipse",  #415 (line in Coconut source)
-    "roundedRectangle"]  #416 (line in Coconut source)
+__all__ = [  #383 (line in Coconut source)
+    "arcInDirection",  #384 (line in Coconut source)
+    "Backward",  #385 (line in Coconut source)
+    "Direction",  #386 (line in Coconut source)
+    "Forward",  #387 (line in Coconut source)
+    "TextRange",  #388 (line in Coconut source)
+    "Texture",  #389 (line in Coconut source)
+    "Drawing",  #390 (line in Coconut source)
+    "Dpi",  #391 (line in Coconut source)
+    "Font",  #392 (line in Coconut source)
+    "PointSize",  #393 (line in Coconut source)
+    "V2",  #394 (line in Coconut source)
+    "Image",  #395 (line in Coconut source)
+    "Transformation",  #396 (line in Coconut source)
+    "renderDrawingAtDpi",  #397 (line in Coconut source)
+    "drawOrdersOfDrawing",  #398 (line in Coconut source)
+    "renderOrders",  #399 (line in Coconut source)
+    "Bezier",  #400 (line in Coconut source)
+    "bezierFromPath",  #401 (line in Coconut source)
+    "boundHeight",  #402 (line in Coconut source)
+    "boundLowerLeftCorner",  #403 (line in Coconut source)
+    "boundWidth",  #404 (line in Coconut source)
+    "Cap",  #405 (line in Coconut source)
+    "CapRound",  #406 (line in Coconut source)
+    "CapStraight",  #407 (line in Coconut source)
+    "CubicBezier",  #408 (line in Coconut source)
+    "cubicBezierFromPath",  #409 (line in Coconut source)
+    "DashPattern",  #410 (line in Coconut source)
+    "FillEvenOdd",  #411 (line in Coconut source)
+    "FillMethod",  #412 (line in Coconut source)
+    "FillWinding",  #413 (line in Coconut source)
+    "firstPointOf",  #414 (line in Coconut source)
+    "firstTangeantOf",  #415 (line in Coconut source)
+    "foldPoints",  #416 (line in Coconut source)
+    "Join",  #417 (line in Coconut source)
+    "JoinMiter",  #418 (line in Coconut source)
+    "JoinRound",  #419 (line in Coconut source)
+    "lastPointOf",  #420 (line in Coconut source)
+    "lastTangeantOf",  #421 (line in Coconut source)
+    "Line",  #422 (line in Coconut source)
+    "lineFromPath",  #423 (line in Coconut source)
+    "listToPrims",  #424 (line in Coconut source)
+    "Path",  #425 (line in Coconut source)
+    "PathCommand",  #426 (line in Coconut source)
+    "PathCubicBezierCurveTo",  #427 (line in Coconut source)
+    "PathLineTo",  #428 (line in Coconut source)
+    "PathQuadraticBezierCurveTo",  #429 (line in Coconut source)
+    "pathToPrimitives",  #430 (line in Coconut source)
+    "PlaneBound",  #431 (line in Coconut source)
+    "planeBounds",  #432 (line in Coconut source)
+    "Point",  #433 (line in Coconut source)
+    "pointsOf",  #434 (line in Coconut source)
+    "Primitive",  #435 (line in Coconut source)
+    "Sampler",  #436 (line in Coconut source)
+    "SamplerPad",  #437 (line in Coconut source)
+    "SamplerReflect",  #438 (line in Coconut source)
+    "SamplerRepeat",  #439 (line in Coconut source)
+    "Shape",  #440 (line in Coconut source)
+    "toPrim",  #441 (line in Coconut source)
+    "toPrimitives",  #442 (line in Coconut source)
+    "transform",  #443 (line in Coconut source)
+    "transformM",  #444 (line in Coconut source)
+    "Vector",  #445 (line in Coconut source)
+    "fill",  #446 (line in Coconut source)
+    "fillWithMethod",  #447 (line in Coconut source)
+    "stroke",  #448 (line in Coconut source)
+    "dashedStroke",  #449 (line in Coconut source)
+    "dashedStrokeWithOffset",  #450 (line in Coconut source)
+    "printTextAt",  #451 (line in Coconut source)
+    "printTextRanges",  #452 (line in Coconut source)
+    "withTexture",  #453 (line in Coconut source)
+    "withClipping",  #454 (line in Coconut source)
+    "withGroupOpacity",  #455 (line in Coconut source)
+    "withTransformation",  #456 (line in Coconut source)
+    "withPathOrientation",  #457 (line in Coconut source)
+    "drawImage",  #458 (line in Coconut source)
+    "drawImageAtSize",  #459 (line in Coconut source)
+    "cacheDrawing",  #460 (line in Coconut source)
+    "renderDrawing",  #461 (line in Coconut source)
+    "line",  #462 (line in Coconut source)
+    "polyline",  #463 (line in Coconut source)
+    "polygon",  #464 (line in Coconut source)
+    "rectangle",  #465 (line in Coconut source)
+    "circle",  #466 (line in Coconut source)
+    "ellipse",  #467 (line in Coconut source)
+    "roundedRectangle"]  #468 (line in Coconut source)

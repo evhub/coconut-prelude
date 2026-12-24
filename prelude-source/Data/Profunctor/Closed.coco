@@ -37,7 +37,9 @@ data Closure(runClosure: T.Any) from Rmapped, Wrapper:
     @staticmethod
     def __arr__(func: T.Any -> T.Any) -> Closure = Closure(k => k ..> func)
 
-    def __andThen__(self, other: Closure) -> Closure = Closure(self.runClosure `andThen` other.runClosure)
+    def __andThen__(self, other: Closure) -> Closure = Closure(
+        self.runClosure `andThen` other.runClosure
+    )
 
     def __bifmap__(self, nat: T.Any -> T.Any) -> Closure = Closure(nat(self.runClosure))
 
@@ -74,7 +76,11 @@ def unclose(nat: T.Any -> Closure, p: T.Any) -> T.Any =
     nat(p).__biextract__()
 
 
-data Environment(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any -> T.Any) from Rmapped:
+data Environment(
+    after: T.Any -> T.Any,
+    inner: T.Any,
+    before: T.Any -> T.Any -> T.Any,
+) from Rmapped:
     """
     data Environment p a b = forall x y z. Environment ((z -> y) -> b) (p x y) (a -> z -> x)
     -- the free Closed profunctor
@@ -90,7 +96,9 @@ data Environment(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any -> 
             k => (def ((z, x)) => self.before(k(x))(z)),
         )
 
-    def __bifmap__(self, nat: T.Any -> T.Any) -> Environment = self |> ._replace(inner=nat(self.inner))
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Environment = self |> ._replace(
+        inner=nat(self.inner)
+    )
 
     @staticmethod
     def __bireturn__(p: T.Any) -> Environment = Environment(_at_unit, p, const)

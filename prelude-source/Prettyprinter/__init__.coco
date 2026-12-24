@@ -303,8 +303,12 @@ case def _fuse_parts:
     type(depth: FusionDepth, stack: T.Any, out: T.Any) -> T.Any
     case(_, (), out) = out
     case(depth, (_Empty(), rest), out) = _fuse_parts(depth, rest, out)
-    case(depth, (_Cat(left, right), rest), out) = _fuse_parts(depth, (left, (right, rest)), out)
-    case(depth, (_Text(b), rest), (_Text(a), out)) = _fuse_parts(depth, rest, (_Text(a + b), out))
+    case(depth, (_Cat(left, right), rest), out) = _fuse_parts(
+        depth, (left, (right, rest)), out
+    )
+    case(depth, (_Text(b), rest), (_Text(a), out)) = _fuse_parts(
+        depth, rest, (_Text(a + b), out)
+    )
     case(depth, (part, rest), out) = _fuse_parts(
         depth, rest, (_fuse_inside(part) if depth `isinstance` Deep else part, out)
     )
@@ -437,7 +441,9 @@ def encloseSep(l: T.Any, r: T.Any, s: T.Any, docs: T.Any$[]) -> Doc:
     ds = _builtins.list(docs)
     if len(ds) <= 1:
         return _cat(l, hcat(ds), r)
-    return _cat(cat(_cat(sep_, d) for sep_, d in zip((l,) + (s,) * (len(ds) - 1), ds)), r)
+    return _cat(
+        cat(_cat(sep_, d) for sep_, d in zip((l,) + (s,) * (len(ds) - 1), ds)), r
+    )
 
 
 def \list(docs: T.Any$[]) -> Doc =
@@ -471,8 +477,12 @@ def brackets(doc: T.Any) -> Doc = enclose("[", "]", doc)
 def braces(doc: T.Any) -> Doc = enclose("{", "}", doc)
 
 
-lparen, rparen, langle, rangle, lbracket, rbracket, lbrace, rbrace = map(_Text, "()<>[]{}")
-squote, dquote, semi, colon, comma, space, dot, slash, backslash, equals, pipe = map(_Text, "'\";:, ./\\=|")
+lparen, rparen, langle, rangle, lbracket, rbracket, lbrace, rbrace = map(
+    _Text, "()<>[]{}"
+)
+squote, dquote, semi, colon, comma, space, dot, slash, backslash, equals, pipe = map(
+    _Text, "'\";:, ./\\=|"
+)
 
 
 # Annotations:
@@ -573,13 +583,22 @@ def _best(page: _Page?, nl: int, cc: int, stack: T.Any, out: T.Any) -> T.Any:
     return _best_item(page, nl, cc, top, rest, out)
 
 
-def _cons_n(x: T.Any, n: int, out: T.Any) -> T.Any = out if n == 0 else _cons_n(x, n - 1, (x, out))
+def _cons_n(x: T.Any, n: int, out: T.Any) -> T.Any = (
+    out if n == 0 else _cons_n(x, n - 1, (x, out))
+)
 
 
 def _push(item: _Item, doc: T.Any, rest: T.Any) -> T.Any = (item._replace(doc=doc), rest)
 
 
-def _best_item(page: _Page?, nl: int, cc: int, item: _Item, rest: T.Any, out: T.Any) -> T.Any:
+def _best_item(
+    page: _Page?,
+    nl: int,
+    cc: int,
+    item: _Item,
+    rest: T.Any,
+    out: T.Any,
+) -> T.Any:
     i, flat, alter, doc = item
     match doc:
         case _Empty():
@@ -589,40 +608,83 @@ def _best_item(page: _Page?, nl: int, cc: int, item: _Item, rest: T.Any, out: T.
         case _Line() if not flat:
             return _best(page, i, i, rest, (SLine(i), out))
         case _FlatAlt(default, flat_doc):
-            return _best(page, nl, cc, _push(item, flat_doc if flat else default, rest), out)
+            return _best(
+                page, nl, cc, _push(item, flat_doc if flat else default, rest), out
+            )
         case _Cat(left, right):
             return _best(page, nl, cc, _push(item, left, _push(item, right, rest)), out)
         case _Nest(j, nested):
-            return _best(page, nl, cc, (_Item(i if page is None else i + j, flat, alter, nested), rest), out)
+            return _best(
+                page,
+                nl,
+                cc,
+                (_Item(i if page is None else i + j, flat, alter, nested), rest),
+                out,
+            )
         case _Union(x, y):
-            return _best(page, nl, cc, _push(item, x, rest) if flat else _choose(page, nl, cc, item, x, y, rest), out)
+            return _best(
+                page,
+                nl,
+                cc,
+                _push(item, x, rest) if flat else _choose(
+                    page, nl, cc, item, x, y, rest
+                ),
+                out,
+            )
         case _Column(at_column):
             return _best(page, nl, cc, _push(item, at_column(cc), rest), out)
         case _Nesting(at_nesting):
             return _best(page, nl, cc, _push(item, at_nesting(i), rest), out)
         case _WithPageWidth(at_width):
             return _best(
-                page, nl, cc, _push(item, at_width(page.width if page is not None else Unbounded()), rest), out
+                page,
+                nl,
+                cc,
+                _push(
+                    item, at_width(page.width if page is not None else Unbounded()), rest
+                ),
+                out,
             )
         case _Annotated(ann, annotated):
             return _best(page, nl, cc, _push(item, annotated, (_Undo(len(anns)), rest)), reduce((acc, a) => (SAnnPush(a), acc), anns, out)) where:
                 anns = alter(ann)
         case _Alter(func, altered):
             return _best(
-                page, nl, cc, (_Item(i, flat, a => [b for z in func(a) for b in alter(z)], altered), rest), out
+                page,
+                nl,
+                cc,
+                (
+                    _Item(i, flat, a => [b for z in func(a) for b in alter(z)], altered),
+                    rest,
+                ),
+                out,
             )
         case _:
-            raise ValueError("layout: a document that cannot be flattened was laid out flat")
+            raise ValueError(
+                "layout: a document that cannot be flattened was laid out flat"
+            )
 
 
-def _choose(page: _Page?, nl: int, cc: int, item: _Item, x: Doc, y: Doc, rest: T.Any) -> T.Any =
+def _choose(
+    page: _Page?,
+    nl: int,
+    cc: int,
+    item: _Item,
+    x: Doc,
+    y: Doc,
+    rest: T.Any,
+) -> T.Any =
     # x flattened if it (and the rest of its line) fits, else y
     flat_stack if page is not None and _fits(
         page, _limit(page, nl), min_nesting, ((cc, flat_stack), ())
     ) else broken_stack where:
         flat_stack = (_Item(item.indent, True, item.alter, x), rest)
         broken_stack = _push(item, y, rest)
-        min_nesting = min(cc, _first_indent(page, nl, cc, broken_stack) ?? cc) if page and page.smart else None
+        min_nesting = (
+            min(cc, _first_indent(page, nl, cc, broken_stack) ?? cc)
+            if page and page.smart
+            else None
+        )
 
 
 def _first_indent(page: _Page, nl: int, cc: int, stack: T.Any) -> int?:
@@ -640,14 +702,23 @@ def _first_indent(page: _Page, nl: int, cc: int, stack: T.Any) -> int?:
         case _Cat(left, right):
             return _first_indent(page, nl, cc, _push(top, left, _push(top, right, rest)))
         case _Nest(j, nested):
-            return _first_indent(page, nl, cc, (top._replace(indent=top.indent + j, doc=nested), rest))
+            return _first_indent(
+                page, nl, cc, (top._replace(indent=top.indent + j, doc=nested), rest)
+            )
         case _Union(x, y):
             return _first_indent(
-                page, nl, cc, _push(top, x, rest) if top.flat else _choose(page, nl, cc, top, x, y, rest)
+                page,
+                nl,
+                cc,
+                _push(top, x, rest) if top.flat else _choose(
+                    page, nl, cc, top, x, y, rest
+                ),
             )
         case _:
             next_doc = _child(page, cc, top)
-            return _first_indent(page, nl, cc, rest if next_doc is None else _push(top, next_doc, rest))
+            return _first_indent(
+                page, nl, cc, rest if next_doc is None else _push(top, next_doc, rest)
+            )
 
 
 def _fits(page: _Page, limit: float, min_nesting: int?, states: T.Any) -> bool:
@@ -690,10 +761,20 @@ def _child(page: _Page, cc: int, item: _Item) -> T.Any = match item.doc:
         None
 
 
-def _line_length(width: PageWidth) -> float = width.lineLength if width `isinstance` AvailablePerLine else _math.inf
+def _line_length(width: PageWidth) -> float = (
+    width.lineLength if width `isinstance` AvailablePerLine else _math.inf
+)
 
 
-def _fits_item(page: _Page, limit: float, min_nesting: int?, cc: int, item: _Item, rest: T.Any, others: T.Any) -> bool:
+def _fits_item(
+    page: _Page,
+    limit: float,
+    min_nesting: int?,
+    cc: int,
+    item: _Item,
+    rest: T.Any,
+    others: T.Any,
+) -> bool:
     i, flat, _, doc = item
     next_doc: T.Any = _child(page, cc, item)
     match doc:
@@ -709,9 +790,19 @@ def _fits_item(page: _Page, limit: float, min_nesting: int?, cc: int, item: _Ite
         case _Fail():
             return _fits(page, limit, min_nesting, others)
         case _Cat(left, right):
-            return _fits(page, limit, min_nesting, ((cc, _push(item, left, _push(item, right, rest))), others))
+            return _fits(
+                page,
+                limit,
+                min_nesting,
+                ((cc, _push(item, left, _push(item, right, rest))), others),
+            )
         case _Nest(j, _):
-            return _fits(page, limit, min_nesting, ((cc, (item._replace(indent=i + j, doc=next_doc), rest)), others))
+            return _fits(
+                page,
+                limit,
+                min_nesting,
+                ((cc, (item._replace(indent=i + j, doc=next_doc), rest)), others),
+            )
         case _Union(x, y):
             return _fits(
                 page,
@@ -723,7 +814,9 @@ def _fits_item(page: _Page, limit: float, min_nesting: int?, cc: int, item: _Ite
                 ),
             )
         case _ if next_doc is not None:
-            return _fits(page, limit, min_nesting, ((cc, _push(item, next_doc, rest)), others))
+            return _fits(
+                page, limit, min_nesting, ((cc, _push(item, next_doc, rest)), others)
+            )
         case _:
             return _fits(page, limit, min_nesting, ((cc, rest), others))
 
@@ -773,7 +866,10 @@ def _annotation_kept(kept: T.Any, elem: SimpleDoc) -> T.Any =
         case _ = kept
 
 
-def alterAnnotationsS(func: T.Any -> Maybe[T.Any], stream: SimpleDocStream) -> SimpleDocStream =
+def alterAnnotationsS(
+    func: T.Any -> Maybe[T.Any],
+    stream: SimpleDocStream,
+) -> SimpleDocStream =
     """
     alterAnnotationsS :: (ann -> Maybe ann') -> SimpleDocStream ann -> SimpleDocStream ann'
     """
@@ -782,7 +878,10 @@ def alterAnnotationsS(func: T.Any -> Maybe[T.Any], stream: SimpleDocStream) -> S
         for elem, kept in zip(altered, scan(_annotation_kept, altered, ()))
         if (kept[0] if elem `isinstance` SAnnPop else not elem `isinstance` SAnnPush or bool(elem.ann))
     ) where:
-        altered = [SAnnPush(func(elem.ann)) if elem `isinstance` SAnnPush else elem for elem in stream]
+        altered = [
+            SAnnPush(func(elem.ann)) if elem `isinstance` SAnnPush else elem
+            for elem in stream
+        ]
 
 
 def reAnnotateS(func: T.Any -> T.Any, stream: SimpleDocStream) -> SimpleDocStream =
@@ -825,7 +924,11 @@ def _trim(state: (T.Any; bool; int), elem: SimpleDoc) -> (T.Any; bool; int):
     match elem:
         case SText(text) if at_end and depth == 0:
             trimmed = text.rstrip(" ")
-            return ((SText(trimmed), rest), False, depth) if trimmed else (rest, True, depth)
+            return (
+                ((SText(trimmed), rest), False, depth)
+                if trimmed
+                else (rest, True, depth)
+            )
         case SText(_):
             return ((elem, rest), False, depth)
         case SLine(_):

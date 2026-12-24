@@ -6,7 +6,15 @@ released in any amount.
 from prelude.base.types import Unit
 from prelude.base.io import IO, ioError, userError
 from prelude.base.classes import \fmap, bind, seqM
-from prelude.Control.Concurrent.STM import TVar, atomically, check, readTVar, writeTVar, modifyTVar, newTVarIO
+from prelude.Control.Concurrent.STM import (
+    TVar,
+    atomically,
+    check,
+    readTVar,
+    writeTVar,
+    modifyTVar,
+    newTVarIO,
+)
 
 
 data QSemN(quantity: TVar):
@@ -23,7 +31,11 @@ def newQSemN(n: int) -> IO[QSemN] =
     """
     newQSemN :: Int -> IO QSemN
     """
-    fmap(QSemN, newTVarIO(n)) if n >= 0 else ioError(userError("newQSemN: Initial quantity must be non-negative"))
+    (
+        fmap(QSemN, newTVarIO(n))
+        if n >= 0
+        else ioError(userError("newQSemN: Initial quantity must be non-negative"))
+    )
 
 
 def waitQSemN(sem: QSemN, n: int) -> IO[Unit] =
@@ -31,7 +43,10 @@ def waitQSemN(sem: QSemN, n: int) -> IO[Unit] =
     waitQSemN :: QSemN -> Int -> IO ()
     -- waits until n is available, then takes it
     """
-    atomically(readTVar(sem.quantity) `bind` (have => check(have >= n) `seqM` writeTVar(sem.quantity, have - n)))
+    atomically(
+        readTVar(sem.quantity)
+        `bind` (have => check(have >= n) `seqM` writeTVar(sem.quantity, have - n))
+    )
 
 
 def signalQSemN(sem: QSemN, n: int) -> IO[Unit] =

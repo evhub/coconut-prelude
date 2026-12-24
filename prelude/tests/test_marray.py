@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe9c5f3a9
+# __coconut_hash__ = 0x888d46b2
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_marray.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -133,41 +133,56 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(sieve)  #33 (line in Coconut so
 def test_st_arrays() -> None:  #41 (line in Coconut source)
     assert [i for i, p in assocs(sieve(30)) if p] == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]  #42 (line in Coconut source)
     counts = runSTArray(  #43 (line in Coconut source)
-        (bind)(newArray((0, 3), 0), (lambda arr: (seqM)(mapM_(lambda i: modifyArray(arr, i % 4, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), range(10)), pure(arr)))))  #44 (line in Coconut source)
-    assert elems(counts) == [3, 3, 2, 2]  #46 (line in Coconut source)
-    assert STArray is IOArray, _coconut_assert_msg('STArray is IOArray', 'STArray', STArray, 'IOArray', IOArray)  #47 (line in Coconut source)
+        (bind)(  #45 (line in Coconut source)
+        newArray((0, 3), 0),  #44 (line in Coconut source)
+            (lambda arr: (seqM)(mapM_(lambda i: modifyArray(arr, i % 4, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), range(10)), pure(arr)))))  #46 (line in Coconut source)
+    assert elems(counts) == [3, 3, 2, 2]  #49 (line in Coconut source)
+    assert STArray is IOArray, _coconut_assert_msg('STArray is IOArray', 'STArray', STArray, 'IOArray', IOArray)  #50 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_st_arrays)  #41 (line in Coconut source)
 
 
-def test_array_construction_and_queries() -> None:  #50 (line in Coconut source)
-    assert unIO((bind)(newListArray((1, 3), "abc"), getAssocs)) == [(1, "a"), (2, "b"), (3, "c")]  #51 (line in Coconut source)
-    assert unIO((bind)(newGenArray((1, 3), lambda i: pure(i * 10)), getElems)) == [10, 20, 30]  #52 (line in Coconut source)
-    assert unIO((bind)(newArray(((0, 0), (1, 2)), 0), getNumElements)) == 6  #53 (line in Coconut source)
-    assert unIO((bind)(newArray((0, 1), 0), getBounds)) == (0, 1)  #54 (line in Coconut source)
+def test_array_construction_and_queries() -> None:  #53 (line in Coconut source)
+    assert unIO((bind)(newListArray((1, 3), "abc"), getAssocs)) == [  #54 (line in Coconut source)
+        (1, "a"), (2, "b"), (3, "c")]  #55 (line in Coconut source)
+    assert unIO((bind)(newGenArray((1, 3), lambda i: pure(i * 10)), getElems)) == [10, 20, 30]  #57 (line in Coconut source)
+    assert unIO((bind)(newArray(((0, 0), (1, 2)), 0), getNumElements)) == 6  #58 (line in Coconut source)
+    assert unIO((bind)(newArray((0, 1), 0), getBounds)) == (0, 1)  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_array_construction_and_queries)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_array_construction_and_queries)  #53 (line in Coconut source)
 
 
-def test_freeze_thaw_and_maps() -> None:  #57 (line in Coconut source)
-    frozen = unIO((bind)((bind)(thaw(listArray((0, 2), [1, 2, 3])), (lambda m: mapArray(lambda x: -x, m))), freeze))  #58 (line in Coconut source)
-    assert elems(frozen) == [-1, -2, -3]  #59 (line in Coconut source)
-    original = listArray((0, 1), [1, 2])  #60 (line in Coconut source)
-    unIO((bind)(thaw(original), _coconut_complex_partial(writeArray, {1: 0, 2: 9}, 3, ())))  #61 (line in Coconut source)
-    assert elems(original) == [1, 2]  #62 (line in Coconut source)
-    assert unIO((bind)((bind)(newListArray((0, 2), [1, 2, 3]), _coconut_lambda_partial(mapIndices, (0, 2), lambda i: 2 - i)), getElems)) == [3, 2, 1]  #63 (line in Coconut source)
-    assert UArray is Array, _coconut_assert_msg('UArray is Array', 'UArray', UArray, 'Array', Array)  #64 (line in Coconut source)
+def test_freeze_thaw_and_maps() -> None:  #62 (line in Coconut source)
+    frozen = unIO(  #63 (line in Coconut source)
+        (bind)(  #66 (line in Coconut source)
+        (bind)(  #65 (line in Coconut source)
+        thaw(listArray((0, 2), [1, 2, 3])),  #64 (line in Coconut source)
+        (lambda m: mapArray(lambda x: -x, m))),  #65 (line in Coconut source)
+        freeze))  #66 (line in Coconut source)
+    assert elems(frozen) == [-1, -2, -3]  #68 (line in Coconut source)
+    original = listArray((0, 1), [1, 2])  #69 (line in Coconut source)
+    unIO((bind)(thaw(original), _coconut_complex_partial(writeArray, {1: 0, 2: 9}, 3, ())))  #70 (line in Coconut source)
+    assert elems(original) == [1, 2]  #71 (line in Coconut source)
+    assert (  #72 (line in Coconut source)
+        unIO(  #73 (line in Coconut source)
+            (bind)(  #76 (line in Coconut source)
+            (bind)(  #75 (line in Coconut source)
+            newListArray((0, 2), [1, 2, 3]),  #74 (line in Coconut source)
+            _coconut_lambda_partial(mapIndices, (0, 2), lambda i: 2 - i)),  #75 (line in Coconut source)
+            getElems))  #76 (line in Coconut source)
+        == [3, 2, 1])  #78 (line in Coconut source)
+    assert UArray is Array, _coconut_assert_msg('UArray is Array', 'UArray', UArray, 'Array', Array)  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_freeze_thaw_and_maps)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_freeze_thaw_and_maps)  #62 (line in Coconut source)
 
 
-def test_errors() -> None:  #67 (line in Coconut source)
-    with pytest.raises(ErrorCall):  #68 (line in Coconut source)
-        unIO((bind)(newArray_((0, 1)), _coconut_complex_partial(readArray, {1: 0}, 2, ())))  #69 (line in Coconut source)
-    with pytest.raises(IndexError):  #70 (line in Coconut source)
-        unIO((bind)(newArray((0, 1), 0), _coconut_complex_partial(readArray, {1: 5}, 2, ())))  #71 (line in Coconut source)
+def test_errors() -> None:  #83 (line in Coconut source)
+    with pytest.raises(ErrorCall):  #84 (line in Coconut source)
+        unIO((bind)(newArray_((0, 1)), _coconut_complex_partial(readArray, {1: 0}, 2, ())))  #85 (line in Coconut source)
+    with pytest.raises(IndexError):  #86 (line in Coconut source)
+        unIO((bind)(newArray((0, 1), 0), _coconut_complex_partial(readArray, {1: 5}, 2, ())))  #87 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_errors)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_errors)  #83 (line in Coconut source)

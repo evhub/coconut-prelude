@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x44a1d300
+# __coconut_hash__ = 0xdb52b6aa
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/base/ioerror.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -597,11 +597,11 @@ if TYPE_CHECKING:  #115 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, BrokenPipeError, 'BrokenPipeError', 0)  # type: _coconut_matched_fields  #126 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, ConnectionResetError, 'ConnectionResetError', 0)  # type: _coconut_matched_fields  #126 (line in Coconut source)
         _coconut_case_fields_7 = _coconut_match_fields(None, ConnectionAbortedError, 'ConnectionAbortedError', 0)  # type: _coconut_matched_fields  #126 (line in Coconut source)
-        _coconut_case_fields_8 = _coconut_match_fields(None, InterruptedError, 'InterruptedError', 0)  # type: _coconut_matched_fields  #127 (line in Coconut source)
-        _coconut_case_fields_9 = _coconut_match_fields(None, TimeoutError, 'TimeoutError', 0)  # type: _coconut_matched_fields  #128 (line in Coconut source)
-        _coconut_case_fields_10 = _coconut_match_fields(None, IsADirectoryError, 'IsADirectoryError', 0)  # type: _coconut_matched_fields  #129 (line in Coconut source)
-        _coconut_case_fields_11 = _coconut_match_fields(None, NotADirectoryError, 'NotADirectoryError', 0)  # type: _coconut_matched_fields  #129 (line in Coconut source)
-        _coconut_case_fields_12 = _coconut_match_fields(None, OSError, 'OSError', 0)  # type: _coconut_matched_fields  #130 (line in Coconut source)
+        _coconut_case_fields_8 = _coconut_match_fields(None, InterruptedError, 'InterruptedError', 0)  # type: _coconut_matched_fields  #129 (line in Coconut source)
+        _coconut_case_fields_9 = _coconut_match_fields(None, TimeoutError, 'TimeoutError', 0)  # type: _coconut_matched_fields  #130 (line in Coconut source)
+        _coconut_case_fields_10 = _coconut_match_fields(None, IsADirectoryError, 'IsADirectoryError', 0)  # type: _coconut_matched_fields  #131 (line in Coconut source)
+        _coconut_case_fields_11 = _coconut_match_fields(None, NotADirectoryError, 'NotADirectoryError', 0)  # type: _coconut_matched_fields  #131 (line in Coconut source)
+        _coconut_case_fields_12 = _coconut_match_fields(None, OSError, 'OSError', 0)  # type: _coconut_matched_fields  #132 (line in Coconut source)
         if "ioe_type" in vars(e):  #120 (line in Coconut source)
             return vars(e)["ioe_type"]  #120 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(_UserIOError, _coconut.typing.cast(_UserIOError, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #121 (line in Coconut source)
@@ -622,24 +622,24 @@ if TYPE_CHECKING:  #115 (line in Coconut source)
         _coconut_case_instance_5 = _coconut.instance_of(BrokenPipeError, _coconut.typing.cast(BrokenPipeError, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #126 (line in Coconut source)
         _coconut_case_instance_6 = _coconut.instance_of(ConnectionResetError, _coconut.typing.cast(ConnectionResetError, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #126 (line in Coconut source)
         _coconut_case_instance_7 = _coconut.instance_of(ConnectionAbortedError, _coconut.typing.cast(ConnectionAbortedError, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #126 (line in Coconut source)
-        if (_coconut.is_instance(e, _coconut_case_instance_5) or _coconut.is_instance(e, _coconut_case_instance_6) or _coconut.is_instance(e, _coconut_case_instance_7)):  #126 (line in Coconut source)
-            return ResourceVanished()  #126 (line in Coconut source)
-        _coconut_case_instance_8 = _coconut.instance_of(InterruptedError, _coconut.typing.cast(InterruptedError, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #127 (line in Coconut source)
-        if _coconut.is_instance(e, _coconut_case_instance_8):  #127 (line in Coconut source)
-            return Interrupted()  #127 (line in Coconut source)
-        _coconut_case_instance_9 = _coconut.instance_of(TimeoutError, _coconut.typing.cast(TimeoutError, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #128 (line in Coconut source)
-        if _coconut.is_instance(e, _coconut_case_instance_9):  #128 (line in Coconut source)
-            return TimeExpired()  #128 (line in Coconut source)
-        _coconut_case_instance_10 = _coconut.instance_of(IsADirectoryError, _coconut.typing.cast(IsADirectoryError, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #129 (line in Coconut source)
-        _coconut_case_instance_11 = _coconut.instance_of(NotADirectoryError, _coconut.typing.cast(NotADirectoryError, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #129 (line in Coconut source)
-        if (_coconut.is_instance(e, _coconut_case_instance_10) or _coconut.is_instance(e, _coconut_case_instance_11)):  #129 (line in Coconut source)
-            return InappropriateType()  #129 (line in Coconut source)
-        _coconut_case_instance_12 = _coconut.instance_of(OSError, _coconut.typing.cast(OSError, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #130 (line in Coconut source)
-        if _coconut.is_instance(e, _coconut_case_instance_12):  #130 (line in Coconut source)
-            _coconut_case_e_0 = _coconut_sentinel  #130 (line in Coconut source)
-            if _coconut_case_e_0.errno in _errno_types:  #130 (line in Coconut source)
-                return _errno_types[_coconut_case_e_0.errno]  #130 (line in Coconut source)
-        return OtherError()  #131 (line in Coconut source)
+        if (_coconut.is_instance(e, _coconut_case_instance_5) or _coconut.is_instance(e, _coconut_case_instance_6) or _coconut.is_instance(e, _coconut_case_instance_7)):  #128 (line in Coconut source)
+            return ResourceVanished()  #128 (line in Coconut source)
+        _coconut_case_instance_8 = _coconut.instance_of(InterruptedError, _coconut.typing.cast(InterruptedError, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #129 (line in Coconut source)
+        if _coconut.is_instance(e, _coconut_case_instance_8):  #129 (line in Coconut source)
+            return Interrupted()  #129 (line in Coconut source)
+        _coconut_case_instance_9 = _coconut.instance_of(TimeoutError, _coconut.typing.cast(TimeoutError, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #130 (line in Coconut source)
+        if _coconut.is_instance(e, _coconut_case_instance_9):  #130 (line in Coconut source)
+            return TimeExpired()  #130 (line in Coconut source)
+        _coconut_case_instance_10 = _coconut.instance_of(IsADirectoryError, _coconut.typing.cast(IsADirectoryError, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #131 (line in Coconut source)
+        _coconut_case_instance_11 = _coconut.instance_of(NotADirectoryError, _coconut.typing.cast(NotADirectoryError, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #131 (line in Coconut source)
+        if (_coconut.is_instance(e, _coconut_case_instance_10) or _coconut.is_instance(e, _coconut_case_instance_11)):  #131 (line in Coconut source)
+            return InappropriateType()  #131 (line in Coconut source)
+        _coconut_case_instance_12 = _coconut.instance_of(OSError, _coconut.typing.cast(OSError, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #132 (line in Coconut source)
+        if _coconut.is_instance(e, _coconut_case_instance_12):  #132 (line in Coconut source)
+            _coconut_case_e_0 = _coconut_sentinel  #132 (line in Coconut source)
+            if _coconut_case_e_0.errno in _errno_types:  #132 (line in Coconut source)
+                return _errno_types[_coconut_case_e_0.errno]  #132 (line in Coconut source)
+        return OtherError()  #133 (line in Coconut source)
 
 
 else:  #115 (line in Coconut source)
@@ -765,86 +765,86 @@ else:  #115 (line in Coconut source)
 
             if _coconut_match_check_0:  #126 (line in Coconut source)
 
-                return ResourceVanished()  #126 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #127 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #127 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #127 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[0]  #127 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_17, InterruptedError):  #127 (line in Coconut source)
-                    _coconut_match_temp_18 = _coconut_match_fields(_coconut_match_temp_17, InterruptedError, 'InterruptedError', 0)  # type: _coconut_matched_fields  #127 (line in Coconut source)
-                    if _coconut_match_temp_18 is not None:  #127 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #127 (line in Coconut source)
-                            _coconut_match_check_0 = True  #127 (line in Coconut source)
-            if _coconut_match_check_0:  #127 (line in Coconut source)
-
-                return Interrupted()  #127 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #128 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #128 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #128 (line in Coconut source)
-                _coconut_match_temp_19 = _coconut_match_args[0]  #128 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_19, TimeoutError):  #128 (line in Coconut source)
-                    _coconut_match_temp_20 = _coconut_match_fields(_coconut_match_temp_19, TimeoutError, 'TimeoutError', 0)  # type: _coconut_matched_fields  #128 (line in Coconut source)
-                    if _coconut_match_temp_20 is not None:  #128 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #128 (line in Coconut source)
-                            _coconut_match_check_0 = True  #128 (line in Coconut source)
-            if _coconut_match_check_0:  #128 (line in Coconut source)
-
-                return TimeExpired()  #128 (line in Coconut source)
+                return ResourceVanished()  #128 (line in Coconut source)
 
         if not _coconut_match_check_0:  #129 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #129 (line in Coconut source)
             if _coconut_match_args_len == 1:  #129 (line in Coconut source)
-                _coconut_match_temp_21 = _coconut_match_args[0]  #129 (line in Coconut source)
-                if not _coconut_match_kwargs:  #129 (line in Coconut source)
-                    _coconut_match_check_0 = True  #129 (line in Coconut source)
-            if _coconut_match_check_0:  #129 (line in Coconut source)
-                _coconut_match_check_0 = False  #129 (line in Coconut source)
-                if not _coconut_match_check_0:  #129 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_21, IsADirectoryError):  #129 (line in Coconut source)
-                        _coconut_match_temp_22 = _coconut_match_fields(_coconut_match_temp_21, IsADirectoryError, 'IsADirectoryError', 0)  # type: _coconut_matched_fields  #129 (line in Coconut source)
-                        if _coconut_match_temp_22 is not None:  #129 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[0]  #129 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_17, InterruptedError):  #129 (line in Coconut source)
+                    _coconut_match_temp_18 = _coconut_match_fields(_coconut_match_temp_17, InterruptedError, 'InterruptedError', 0)  # type: _coconut_matched_fields  #129 (line in Coconut source)
+                    if _coconut_match_temp_18 is not None:  #129 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #129 (line in Coconut source)
                             _coconut_match_check_0 = True  #129 (line in Coconut source)
-
-                if not _coconut_match_check_0:  #129 (line in Coconut source)
-                    _coconut_match_temp_23 = _coconut_match_temp_21  #129 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_23, NotADirectoryError):  #129 (line in Coconut source)
-                        _coconut_match_temp_24 = _coconut_match_fields(_coconut_match_temp_23, NotADirectoryError, 'NotADirectoryError', 0)  # type: _coconut_matched_fields  #129 (line in Coconut source)
-                        if _coconut_match_temp_24 is not None:  #129 (line in Coconut source)
-                            _coconut_match_check_0 = True  #129 (line in Coconut source)
-
-
             if _coconut_match_check_0:  #129 (line in Coconut source)
 
-                return InappropriateType()  #129 (line in Coconut source)
+                return Interrupted()  #129 (line in Coconut source)
 
         if not _coconut_match_check_0:  #130 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #130 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("e" in _coconut_match_kwargs)):  #130 (line in Coconut source)
-                _coconut_match_temp_25 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("e")  #130 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_25, OSError):  #130 (line in Coconut source)
-                    _coconut_match_set_name_e = _coconut_match_temp_25  #130 (line in Coconut source)
-                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, OSError, 'OSError', 0)  # type: _coconut_matched_fields  #130 (line in Coconut source)
-                    if _coconut_match_temp_26 is not None:  #130 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #130 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #130 (line in Coconut source)
+                _coconut_match_temp_19 = _coconut_match_args[0]  #130 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_19, TimeoutError):  #130 (line in Coconut source)
+                    _coconut_match_temp_20 = _coconut_match_fields(_coconut_match_temp_19, TimeoutError, 'TimeoutError', 0)  # type: _coconut_matched_fields  #130 (line in Coconut source)
+                    if _coconut_match_temp_20 is not None:  #130 (line in Coconut source)
                         if not _coconut_match_kwargs:  #130 (line in Coconut source)
                             _coconut_match_check_0 = True  #130 (line in Coconut source)
             if _coconut_match_check_0:  #130 (line in Coconut source)
-                e = _coconut_match_set_name_e  #130 (line in Coconut source)
-                if e.errno in _errno_types:  #130 (line in Coconut source)
 
-                    return _errno_types[e.errno]  #130 (line in Coconut source)
-                else:  #130 (line in Coconut source)
-                    _coconut_match_check_0 = False  #130 (line in Coconut source)
+                return TimeExpired()  #130 (line in Coconut source)
 
         if not _coconut_match_check_0:  #131 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #131 (line in Coconut source)
             if _coconut_match_args_len == 1:  #131 (line in Coconut source)
+                _coconut_match_temp_21 = _coconut_match_args[0]  #131 (line in Coconut source)
                 if not _coconut_match_kwargs:  #131 (line in Coconut source)
                     _coconut_match_check_0 = True  #131 (line in Coconut source)
             if _coconut_match_check_0:  #131 (line in Coconut source)
+                _coconut_match_check_0 = False  #131 (line in Coconut source)
+                if not _coconut_match_check_0:  #131 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_21, IsADirectoryError):  #131 (line in Coconut source)
+                        _coconut_match_temp_22 = _coconut_match_fields(_coconut_match_temp_21, IsADirectoryError, 'IsADirectoryError', 0)  # type: _coconut_matched_fields  #131 (line in Coconut source)
+                        if _coconut_match_temp_22 is not None:  #131 (line in Coconut source)
+                            _coconut_match_check_0 = True  #131 (line in Coconut source)
 
-                return OtherError()  #131 (line in Coconut source)
+                if not _coconut_match_check_0:  #131 (line in Coconut source)
+                    _coconut_match_temp_23 = _coconut_match_temp_21  #131 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_23, NotADirectoryError):  #131 (line in Coconut source)
+                        _coconut_match_temp_24 = _coconut_match_fields(_coconut_match_temp_23, NotADirectoryError, 'NotADirectoryError', 0)  # type: _coconut_matched_fields  #131 (line in Coconut source)
+                        if _coconut_match_temp_24 is not None:  #131 (line in Coconut source)
+                            _coconut_match_check_0 = True  #131 (line in Coconut source)
+
+
+            if _coconut_match_check_0:  #131 (line in Coconut source)
+
+                return InappropriateType()  #131 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #132 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #132 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("e" in _coconut_match_kwargs)):  #132 (line in Coconut source)
+                _coconut_match_temp_25 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("e")  #132 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_25, OSError):  #132 (line in Coconut source)
+                    _coconut_match_set_name_e = _coconut_match_temp_25  #132 (line in Coconut source)
+                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, OSError, 'OSError', 0)  # type: _coconut_matched_fields  #132 (line in Coconut source)
+                    if _coconut_match_temp_26 is not None:  #132 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #132 (line in Coconut source)
+                            _coconut_match_check_0 = True  #132 (line in Coconut source)
+            if _coconut_match_check_0:  #132 (line in Coconut source)
+                e = _coconut_match_set_name_e  #132 (line in Coconut source)
+                if e.errno in _errno_types:  #132 (line in Coconut source)
+
+                    return _errno_types[e.errno]  #132 (line in Coconut source)
+                else:  #132 (line in Coconut source)
+                    _coconut_match_check_0 = False  #132 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #133 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #133 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #133 (line in Coconut source)
+                if not _coconut_match_kwargs:  #133 (line in Coconut source)
+                    _coconut_match_check_0 = True  #133 (line in Coconut source)
+            if _coconut_match_check_0:  #133 (line in Coconut source)
+
+                return OtherError()  #133 (line in Coconut source)
 
 
 
@@ -854,260 +854,280 @@ else:  #115 (line in Coconut source)
 
 
 
-def _description(e: BaseException) -> str:  #134 (line in Coconut source)
-    """The description of e: its strerror, or the message it was made with."""  #135 (line in Coconut source)
-    return (  #136 (line in Coconut source)
-        e.strerror if (isinstance)(e, OSError) and e.strerror is not None  #137 (line in Coconut source)
-        else str(e.args[0]) if e.args  #138 (line in Coconut source)
-        else "")  #139 (line in Coconut source)
+def _description(e: BaseException) -> str:  #136 (line in Coconut source)
+    """The description of e: its strerror, or the message it was made with."""  #137 (line in Coconut source)
+    return (  #138 (line in Coconut source)
+        e.strerror if (isinstance)(e, OSError) and e.strerror is not None  #139 (line in Coconut source)
+        else str(e.args[0]) if e.args  #140 (line in Coconut source)
+        else "")  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_description)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_description)  #136 (line in Coconut source)
 
 
-@_coconut_tco  #143 (line in Coconut source)
-def ioeGetErrorString(e: BaseException) -> str:  #143 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
+def ioeGetErrorString(e: BaseException) -> str:  #145 (line in Coconut source)
     """
     ioeGetErrorString :: IOError -> String
     -- the description of a user error, or else the error type
-    """  #147 (line in Coconut source)
-    if (isinstance)(ioeGetErrorType(e), UserError):  #148 (line in Coconut source)
-        return _coconut_tail_call_of(_description)(e)  #148 (line in Coconut source)
-    return str(ioeGetErrorType(e))  #148 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    if (isinstance)(ioeGetErrorType(e), UserError):  #152 (line in Coconut source)
+        return _coconut_tail_call_of(_description)(e)  #151 (line in Coconut source)
+    return str(ioeGetErrorType(e))  #153 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeGetErrorString)  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeGetErrorString)  #145 (line in Coconut source)
 
 
-@_coconut_tco  #151 (line in Coconut source)
-def ioeGetLocation(e: BaseException) -> str:  #151 (line in Coconut source)
+@_coconut_tco  #157 (line in Coconut source)
+def ioeGetLocation(e: BaseException) -> str:  #157 (line in Coconut source)
     """
     ioeGetLocation :: IOError -> String
-    """  #154 (line in Coconut source)
-    return _coconut_tail_call_of(vars(e).get)("ioe_location", "")  #155 (line in Coconut source)
+    """  #160 (line in Coconut source)
+    return _coconut_tail_call_of(vars(e).get)("ioe_location", "")  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeGetLocation)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeGetLocation)  #157 (line in Coconut source)
 
 
-@_coconut_tco  #158 (line in Coconut source)
-def ioeGetHandle(e: BaseException) -> Maybe[T.Any]:  #158 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
+def ioeGetHandle(e: BaseException) -> Maybe[T.Any]:  #164 (line in Coconut source)
     """
     ioeGetHandle :: IOError -> Maybe Handle
-    """  #161 (line in Coconut source)
-    if (h := vars(e).get("ioe_handle")) is not None:  #162 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(h)  #162 (line in Coconut source)
-    return nothing  #162 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    if (h := vars(e).get("ioe_handle")) is not None:  #168 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(h)  #168 (line in Coconut source)
+    return nothing  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeGetHandle)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeGetHandle)  #164 (line in Coconut source)
 
 
-@_coconut_tco  #165 (line in Coconut source)
-def ioeGetFileName(e: BaseException) -> Maybe[str]:  #165 (line in Coconut source)
+@_coconut_tco  #171 (line in Coconut source)
+def ioeGetFileName(e: BaseException) -> Maybe[str]:  #171 (line in Coconut source)
     """
     ioeGetFileName :: IOError -> Maybe FilePath
-    """  #168 (line in Coconut source)
-    if (isinstance)(e, OSError) and e.filename is not None:  #169 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(e.filename)  #169 (line in Coconut source)
-    return nothing  #169 (line in Coconut source)
+    """  #174 (line in Coconut source)
+    if (isinstance)(e, OSError) and e.filename is not None:  #175 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(e.filename)  #175 (line in Coconut source)
+    return nothing  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeGetFileName)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeGetFileName)  #171 (line in Coconut source)
 
 
-def _from_maybe(m: Maybe[T.Any]) -> T.Any:  #172 (line in Coconut source)
-    return m.x if (isinstance)(m, Just) else None  #172 (line in Coconut source)
+def _from_maybe(m: Maybe[T.Any]) -> T.Any:  #178 (line in Coconut source)
+    return m.x if (isinstance)(m, Just) else None  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_maybe)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_maybe)  #178 (line in Coconut source)
 
 
-def _make(  #175 (line in Coconut source)
-    t: IOErrorType,  #176 (line in Coconut source)
-    location: str,  #177 (line in Coconut source)
-    description: str,  #178 (line in Coconut source)
-    handle: T.Any,  #179 (line in Coconut source)
-    filename: _coconut.typing.Optional[str],  #180 (line in Coconut source)
-    ) -> OSError:  #181 (line in Coconut source)
-    """A new IOError, of the OSError class that matches t."""  #182 (line in Coconut source)
-    cls = _UserIOError if (isinstance)(t, UserError) else _EOFIOError if (isinstance)(t, EOF) else OSError  #183 (line in Coconut source)
-    code = _errnos.get(type(t).__name__) if cls is OSError else None  #184 (line in Coconut source)
-    err = cls(code, description, filename) if code is not None or filename is not None else cls(description)  #185 (line in Coconut source)
-    vars(err).update(ioe_type=t, ioe_location=location, ioe_handle=handle)  # NOQA (initializing a new exception)  #186 (line in Coconut source)
-    return err  #187 (line in Coconut source)
+def _make(  #181 (line in Coconut source)
+    t: IOErrorType,  #182 (line in Coconut source)
+    location: str,  #183 (line in Coconut source)
+    description: str,  #184 (line in Coconut source)
+    handle: T.Any,  #185 (line in Coconut source)
+    filename: _coconut.typing.Optional[str]  #186 (line in Coconut source)
+    ) -> OSError:  #187 (line in Coconut source)
+    """A new IOError, of the OSError class that matches t."""  #188 (line in Coconut source)
+    cls = (  #189 (line in Coconut source)
+        _UserIOError  #190 (line in Coconut source)
+        if (isinstance)(t, UserError)  #191 (line in Coconut source)
+        else _EOFIOError  #192 (line in Coconut source)
+        if (isinstance)(t, EOF)  #193 (line in Coconut source)
+        else OSError)  #194 (line in Coconut source)
+    code = _errnos.get(type(t).__name__) if cls is OSError else None  #196 (line in Coconut source)
+    err = (  #197 (line in Coconut source)
+        cls(code, description, filename)  #198 (line in Coconut source)
+        if code is not None or filename is not None  #199 (line in Coconut source)
+        else cls(description))  #200 (line in Coconut source)
+    vars(err).update(ioe_type=t, ioe_location=location, ioe_handle=handle)  # NOQA (initializing a new exception)  #202 (line in Coconut source)
+    return err  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_make)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_make)  #181 (line in Coconut source)
 
 
-@_coconut_tco  #190 (line in Coconut source)
-def _eof_error(location: str, handle: T.Any) -> OSError:  #190 (line in Coconut source)
-    """The IOError for reading past the end of handle, as in GHC ("<stdin>: hGetLine: end of file")."""  #191 (line in Coconut source)
-    return _coconut_tail_call_of(_make)(EOF(), location, "", handle, None)  #192 (line in Coconut source)
+@_coconut_tco  #206 (line in Coconut source)
+def _eof_error(location: str, handle: T.Any) -> OSError:  #206 (line in Coconut source)
+    """The IOError for reading past the end of handle, as in GHC ("<stdin>: hGetLine: end of file")."""  #207 (line in Coconut source)
+    return _coconut_tail_call_of(_make)(EOF(), location, "", handle, None)  #208 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_eof_error)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_eof_error)  #206 (line in Coconut source)
 
 
-@_coconut_tco  #195 (line in Coconut source)
-def _closed_error(location: str, handle: T.Any) -> OSError:  #195 (line in Coconut source)
-    """The IOError for using a closed handle."""  #196 (line in Coconut source)
-    return _coconut_tail_call_of(_make)(IllegalOperation(), location, "handle is closed", handle, None)  #197 (line in Coconut source)
+@_coconut_tco  #211 (line in Coconut source)
+def _closed_error(location: str, handle: T.Any) -> OSError:  #211 (line in Coconut source)
+    """The IOError for using a closed handle."""  #212 (line in Coconut source)
+    return _coconut_tail_call_of(_make)(IllegalOperation(), location, "handle is closed", handle, None)  #213 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_closed_error)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_closed_error)  #211 (line in Coconut source)
 
 
-@_coconut_tco  #200 (line in Coconut source)
-def mkIOError(t: IOErrorType, location: str, handle: Maybe[T.Any], filename: Maybe[str]) -> OSError:  #200 (line in Coconut source)
+@_coconut_tco  #216 (line in Coconut source)
+def mkIOError(  #216 (line in Coconut source)
+    t: IOErrorType,  #217 (line in Coconut source)
+    location: str,  #218 (line in Coconut source)
+    handle: Maybe[T.Any],  #219 (line in Coconut source)
+    filename: Maybe[str]  #220 (line in Coconut source)
+    ) -> OSError:  #221 (line in Coconut source)
     """
     mkIOError :: IOErrorType -> String -> Maybe Handle -> Maybe FilePath -> IOError
     -- e.g. mkIOError(doesNotExistErrorType, "loadConfig", nothing, Just("app.cfg"))
     --  is a FileNotFoundError
-    """  #205 (line in Coconut source)
-    return _coconut_tail_call_of(_make)(t, location, "", _from_maybe(handle), _from_maybe(filename))  #206 (line in Coconut source)
+    """  #226 (line in Coconut source)
+    return _coconut_tail_call_of(_make)(t, location, "", _from_maybe(handle), _from_maybe(filename))  #227 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkIOError)  #200 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkIOError)  #216 (line in Coconut source)
 
 
-@_coconut_tco  #209 (line in Coconut source)
-def _rebuilt(e: BaseException, **changes: T.Any) -> OSError:  #209 (line in Coconut source)
-    """A copy of e (as an IOError) with some of its parts changed."""  #210 (line in Coconut source)
-    return _coconut_tail_call_of(_make)(  #211 (line in Coconut source)
-        changes.get("t", ioeGetErrorType(e)),  #212 (line in Coconut source)
-        changes.get("location", ioeGetLocation(e)),  #213 (line in Coconut source)
-        changes.get("description", _description(e)),  #214 (line in Coconut source)
-        changes.get("handle", _from_maybe(ioeGetHandle(e))),  #215 (line in Coconut source)
-        changes.get("filename", _from_maybe(ioeGetFileName(e))))  #216 (line in Coconut source)
+@_coconut_tco  #230 (line in Coconut source)
+def _rebuilt(e: BaseException, **changes: T.Any) -> OSError:  #230 (line in Coconut source)
+    """A copy of e (as an IOError) with some of its parts changed."""  #231 (line in Coconut source)
+    return _coconut_tail_call_of(_make)(  #232 (line in Coconut source)
+        changes.get("t", ioeGetErrorType(e)),  #233 (line in Coconut source)
+        changes.get("location", ioeGetLocation(e)),  #234 (line in Coconut source)
+        changes.get("description", _description(e)),  #235 (line in Coconut source)
+        changes.get("handle", _from_maybe(ioeGetHandle(e))),  #236 (line in Coconut source)
+        changes.get("filename", _from_maybe(ioeGetFileName(e))))  #237 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rebuilt)  #209 (line in Coconut source)
-
-
-@_coconut_tco  #220 (line in Coconut source)
-def ioeSetErrorType(e: BaseException, t: IOErrorType) -> OSError:  #220 (line in Coconut source)
-    """
-    ioeSetErrorType :: IOError -> IOErrorType -> IOError
-    """  #223 (line in Coconut source)
-    return _coconut_tail_call_of(_rebuilt)(e, t=t)  #224 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetErrorType)  #220 (line in Coconut source)
-
-
-@_coconut_tco  #227 (line in Coconut source)
-def ioeSetErrorString(e: BaseException, description: str) -> OSError:  #227 (line in Coconut source)
-    """
-    ioeSetErrorString :: IOError -> String -> IOError
-    """  #230 (line in Coconut source)
-    return _coconut_tail_call_of(_rebuilt)(e, description=description)  #231 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetErrorString)  #227 (line in Coconut source)
-
-
-@_coconut_tco  #234 (line in Coconut source)
-def ioeSetLocation(e: BaseException, location: str) -> OSError:  #234 (line in Coconut source)
-    """
-    ioeSetLocation :: IOError -> String -> IOError
-    """  #237 (line in Coconut source)
-    return _coconut_tail_call_of(_rebuilt)(e, location=location)  #238 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetLocation)  #234 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rebuilt)  #230 (line in Coconut source)
 
 
 @_coconut_tco  #241 (line in Coconut source)
-def ioeSetHandle(e: BaseException, handle: T.Any) -> OSError:  #241 (line in Coconut source)
+def ioeSetErrorType(e: BaseException, t: IOErrorType) -> OSError:  #241 (line in Coconut source)
     """
-    ioeSetHandle :: IOError -> Handle -> IOError
+    ioeSetErrorType :: IOError -> IOErrorType -> IOError
     """  #244 (line in Coconut source)
-    return _coconut_tail_call_of(_rebuilt)(e, handle=handle)  #245 (line in Coconut source)
+    return _coconut_tail_call_of(_rebuilt)(e, t=t)  #245 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetHandle)  #241 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetErrorType)  #241 (line in Coconut source)
 
 
 @_coconut_tco  #248 (line in Coconut source)
-def ioeSetFileName(e: BaseException, filename: str) -> OSError:  #248 (line in Coconut source)
+def ioeSetErrorString(e: BaseException, description: str) -> OSError:  #248 (line in Coconut source)
     """
-    ioeSetFileName :: IOError -> FilePath -> IOError
+    ioeSetErrorString :: IOError -> String -> IOError
     """  #251 (line in Coconut source)
-    return _coconut_tail_call_of(_rebuilt)(e, filename=filename)  #252 (line in Coconut source)
+    return _coconut_tail_call_of(_rebuilt)(e, description=description)  #252 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetFileName)  #248 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetErrorString)  #248 (line in Coconut source)
 
 
 @_coconut_tco  #255 (line in Coconut source)
-def annotateIOError(e: BaseException, location: str, handle: Maybe[T.Any], filename: Maybe[str]) -> OSError:  #255 (line in Coconut source)
+def ioeSetLocation(e: BaseException, location: str) -> OSError:  #255 (line in Coconut source)
+    """
+    ioeSetLocation :: IOError -> String -> IOError
+    """  #258 (line in Coconut source)
+    return _coconut_tail_call_of(_rebuilt)(e, location=location)  #259 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetLocation)  #255 (line in Coconut source)
+
+
+@_coconut_tco  #262 (line in Coconut source)
+def ioeSetHandle(e: BaseException, handle: T.Any) -> OSError:  #262 (line in Coconut source)
+    """
+    ioeSetHandle :: IOError -> Handle -> IOError
+    """  #265 (line in Coconut source)
+    return _coconut_tail_call_of(_rebuilt)(e, handle=handle)  #266 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetHandle)  #262 (line in Coconut source)
+
+
+@_coconut_tco  #269 (line in Coconut source)
+def ioeSetFileName(e: BaseException, filename: str) -> OSError:  #269 (line in Coconut source)
+    """
+    ioeSetFileName :: IOError -> FilePath -> IOError
+    """  #272 (line in Coconut source)
+    return _coconut_tail_call_of(_rebuilt)(e, filename=filename)  #273 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ioeSetFileName)  #269 (line in Coconut source)
+
+
+@_coconut_tco  #276 (line in Coconut source)
+def annotateIOError(  #276 (line in Coconut source)
+    e: BaseException,  #277 (line in Coconut source)
+    location: str,  #278 (line in Coconut source)
+    handle: Maybe[T.Any],  #279 (line in Coconut source)
+    filename: Maybe[str]  #280 (line in Coconut source)
+    ) -> OSError:  #281 (line in Coconut source)
     """
     annotateIOError :: IOError -> String -> Maybe Handle -> Maybe FilePath -> IOError
     -- sets the location, and the handle and file name if e has none
-    """  #259 (line in Coconut source)
-    return _coconut_tail_call_of(_rebuilt)(  #260 (line in Coconut source)
-        e,  #261 (line in Coconut source)
-        location=location,  #262 (line in Coconut source)
-        handle=_from_maybe(ioeGetHandle(e)) or _from_maybe(handle),  #263 (line in Coconut source)
-        filename=_from_maybe(ioeGetFileName(e)) or _from_maybe(filename))  #264 (line in Coconut source)
+    """  #285 (line in Coconut source)
+    return _coconut_tail_call_of(_rebuilt)(  #286 (line in Coconut source)
+        e,  #287 (line in Coconut source)
+        location=location,  #288 (line in Coconut source)
+        handle=_from_maybe(ioeGetHandle(e)) or _from_maybe(handle),  #289 (line in Coconut source)
+        filename=_from_maybe(ioeGetFileName(e)) or _from_maybe(filename))  #290 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(annotateIOError)  #255 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(annotateIOError)  #276 (line in Coconut source)
 
 
-def _show_ioerror(e: BaseException) -> str:  #268 (line in Coconut source)
-    """IOErrors are shown as in GHC: "file: location: error type (description)"."""  #269 (line in Coconut source)
-    return "".join([  #270 (line in Coconut source)
-        f"{name}: " if (name := _from_maybe(ioeGetFileName(e))) is not None  #271 (line in Coconut source)
-        else f"{getattr(handle, 'name', handle)}: " if (handle := _from_maybe(ioeGetHandle(e))) is not None  #272 (line in Coconut source)
-        else "",  #273 (line in Coconut source)
-        f"{loc}: " if (loc := ioeGetLocation(e)) else "",  #274 (line in Coconut source)
-        str(ioeGetErrorType(e)),  #275 (line in Coconut source)
-        f" ({desc})" if (desc := _description(e)) else ""])  #276 (line in Coconut source)
+def _show_ioerror(e: BaseException) -> str:  #294 (line in Coconut source)
+    """IOErrors are shown as in GHC: "file: location: error type (description)"."""  #295 (line in Coconut source)
+    return "".join([  #296 (line in Coconut source)
+        f"{name}: " if (name := _from_maybe(ioeGetFileName(e))) is not None  #297 (line in Coconut source)
+        else f"{getattr(handle, 'name', handle)}: " if (  #298 (line in Coconut source)
+            handle := _from_maybe(ioeGetHandle(e))  #299 (line in Coconut source)
+        ) is not None  #300 (line in Coconut source)
+        else "",  #301 (line in Coconut source)
+        f"{loc}: " if (loc := ioeGetLocation(e)) else "",  #302 (line in Coconut source)
+        str(ioeGetErrorType(e)),  #303 (line in Coconut source)
+        f" ({desc})" if (desc := _description(e)) else ""])  #304 (line in Coconut source)
 
 
 # The error types and their predicates:
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_ioerror)  #268 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_ioerror)  #294 (line in Coconut source)
 
 
-alreadyExistsErrorType: IOErrorType = AlreadyExists()  #282 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #282 (line in Coconut source)
-doesNotExistErrorType: IOErrorType = NoSuchThing()  #283 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #283 (line in Coconut source)
-alreadyInUseErrorType: IOErrorType = ResourceBusy()  #284 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #284 (line in Coconut source)
-fullErrorType: IOErrorType = ResourceExhausted()  #285 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #285 (line in Coconut source)
-eofErrorType: IOErrorType = EOF()  #286 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #286 (line in Coconut source)
-illegalOperationErrorType: IOErrorType = IllegalOperation()  #287 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #287 (line in Coconut source)
-permissionErrorType: IOErrorType = PermissionDenied()  #288 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #288 (line in Coconut source)
-userErrorType: IOErrorType = UserError()  #289 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #289 (line in Coconut source)
-resourceVanishedErrorType: IOErrorType = ResourceVanished()  #290 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #290 (line in Coconut source)
+alreadyExistsErrorType: IOErrorType = AlreadyExists()  #310 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #310 (line in Coconut source)
+doesNotExistErrorType: IOErrorType = NoSuchThing()  #311 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #311 (line in Coconut source)
+alreadyInUseErrorType: IOErrorType = ResourceBusy()  #312 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #312 (line in Coconut source)
+fullErrorType: IOErrorType = ResourceExhausted()  #313 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #313 (line in Coconut source)
+eofErrorType: IOErrorType = EOF()  #314 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #314 (line in Coconut source)
+illegalOperationErrorType: IOErrorType = IllegalOperation()  #315 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #315 (line in Coconut source)
+permissionErrorType: IOErrorType = PermissionDenied()  #316 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #316 (line in Coconut source)
+userErrorType: IOErrorType = UserError()  #317 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #317 (line in Coconut source)
+resourceVanishedErrorType: IOErrorType = ResourceVanished()  #318 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #318 (line in Coconut source)
 
-isAlreadyExistsErrorType = _coconut_complex_partial(isinstance, {1: AlreadyExists}, 2, ())  #292 (line in Coconut source)
-isDoesNotExistErrorType = _coconut_complex_partial(isinstance, {1: NoSuchThing}, 2, ())  #293 (line in Coconut source)
-isAlreadyInUseErrorType = _coconut_complex_partial(isinstance, {1: ResourceBusy}, 2, ())  #294 (line in Coconut source)
-isFullErrorType = _coconut_complex_partial(isinstance, {1: ResourceExhausted}, 2, ())  #295 (line in Coconut source)
-isEOFErrorType = _coconut_complex_partial(isinstance, {1: EOF}, 2, ())  #296 (line in Coconut source)
-isIllegalOperationErrorType = _coconut_complex_partial(isinstance, {1: IllegalOperation}, 2, ())  #297 (line in Coconut source)
-isPermissionErrorType = _coconut_complex_partial(isinstance, {1: PermissionDenied}, 2, ())  #298 (line in Coconut source)
-isUserErrorType = _coconut_complex_partial(isinstance, {1: UserError}, 2, ())  #299 (line in Coconut source)
-isResourceVanishedErrorType = _coconut_complex_partial(isinstance, {1: ResourceVanished}, 2, ())  #300 (line in Coconut source)
+isAlreadyExistsErrorType = _coconut_complex_partial(isinstance, {1: AlreadyExists}, 2, ())  #320 (line in Coconut source)
+isDoesNotExistErrorType = _coconut_complex_partial(isinstance, {1: NoSuchThing}, 2, ())  #321 (line in Coconut source)
+isAlreadyInUseErrorType = _coconut_complex_partial(isinstance, {1: ResourceBusy}, 2, ())  #322 (line in Coconut source)
+isFullErrorType = _coconut_complex_partial(isinstance, {1: ResourceExhausted}, 2, ())  #323 (line in Coconut source)
+isEOFErrorType = _coconut_complex_partial(isinstance, {1: EOF}, 2, ())  #324 (line in Coconut source)
+isIllegalOperationErrorType = _coconut_complex_partial(isinstance, {1: IllegalOperation}, 2, ())  #325 (line in Coconut source)
+isPermissionErrorType = _coconut_complex_partial(isinstance, {1: PermissionDenied}, 2, ())  #326 (line in Coconut source)
+isUserErrorType = _coconut_complex_partial(isinstance, {1: UserError}, 2, ())  #327 (line in Coconut source)
+isResourceVanishedErrorType = _coconut_complex_partial(isinstance, {1: ResourceVanished}, 2, ())  #328 (line in Coconut source)
 
-isAlreadyExistsError = _coconut_base_compose(ioeGetErrorType, (isAlreadyExistsErrorType, 0, False))  #302 (line in Coconut source)
-isDoesNotExistError = _coconut_base_compose(ioeGetErrorType, (isDoesNotExistErrorType, 0, False))  #303 (line in Coconut source)
-isAlreadyInUseError = _coconut_base_compose(ioeGetErrorType, (isAlreadyInUseErrorType, 0, False))  #304 (line in Coconut source)
-isFullError = _coconut_base_compose(ioeGetErrorType, (isFullErrorType, 0, False))  #305 (line in Coconut source)
-isEOFError = _coconut_base_compose(ioeGetErrorType, (isEOFErrorType, 0, False))  #306 (line in Coconut source)
-isIllegalOperation = _coconut_base_compose(ioeGetErrorType, (isIllegalOperationErrorType, 0, False))  #307 (line in Coconut source)
-isPermissionError = _coconut_base_compose(ioeGetErrorType, (isPermissionErrorType, 0, False))  #308 (line in Coconut source)
-isUserError = _coconut_base_compose(ioeGetErrorType, (isUserErrorType, 0, False))  #309 (line in Coconut source)
-isResourceVanishedError = _coconut_base_compose(ioeGetErrorType, (isResourceVanishedErrorType, 0, False))  #310 (line in Coconut source)
+isAlreadyExistsError = _coconut_base_compose(ioeGetErrorType, (isAlreadyExistsErrorType, 0, False))  #330 (line in Coconut source)
+isDoesNotExistError = _coconut_base_compose(ioeGetErrorType, (isDoesNotExistErrorType, 0, False))  #331 (line in Coconut source)
+isAlreadyInUseError = _coconut_base_compose(ioeGetErrorType, (isAlreadyInUseErrorType, 0, False))  #332 (line in Coconut source)
+isFullError = _coconut_base_compose(ioeGetErrorType, (isFullErrorType, 0, False))  #333 (line in Coconut source)
+isEOFError = _coconut_base_compose(ioeGetErrorType, (isEOFErrorType, 0, False))  #334 (line in Coconut source)
+isIllegalOperation = _coconut_base_compose(ioeGetErrorType, (isIllegalOperationErrorType, 0, False))  #335 (line in Coconut source)
+isPermissionError = _coconut_base_compose(ioeGetErrorType, (isPermissionErrorType, 0, False))  #336 (line in Coconut source)
+isUserError = _coconut_base_compose(ioeGetErrorType, (isUserErrorType, 0, False))  #337 (line in Coconut source)
+isResourceVanishedError = _coconut_base_compose(ioeGetErrorType, (isResourceVanishedErrorType, 0, False))  #338 (line in Coconut source)

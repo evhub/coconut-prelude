@@ -100,7 +100,11 @@ def frequency[A](weighted: (int; Gen[A])$[]) -> Gen[A] =
     frequency :: [(Int, Gen a)] -> Gen a
     -- picks a generator with probability proportional to its weight
     """
-    Gen((n, r) => asGen(r.choices([g for _, g in weighted], weights=[w for w, _ in weighted])[0]).run(n, r))
+    Gen(
+        (n, r) => asGen(
+            r.choices([g for _, g in weighted], weights=[w for w, _ in weighted])[0]
+        ).run(n, r)
+    )
 
 
 def sized[A](func: int -> Gen[A]) -> Gen[A] =
@@ -215,7 +219,9 @@ def sample(g: Gen[T.Any]) -> IO[Unit] =
     sample :: Show a => Gen a -> IO ()
     -- prints eleven values, at sizes 0, 2, ..., 20
     """
-    sample_(g) |> fmap$(xs => ident((), side_effect=_ => [_builtins.print(show(x)) for x in xs]))
+    sample_(g) |> fmap$(
+        xs => ident((), side_effect=_ => [_builtins.print(show(x)) for x in xs])
+    )
 
 
 # Arbitrary and shrinking:
@@ -238,7 +244,9 @@ def _arbitrary_data(cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any) -> Gen 
     """A cls, which is owner or a variant of it, with smaller sizes for the fields that are (or contain) owners."""
     Gen((n, r) => cls(*(field(tp).run(n, r) for tp in types))) where:
         types = field_types(cls, args, owner).values() |> tuple
-        field = tp => _arbitrary_inside(*type_parts(tp), tp) if tp `_mentions` owner else arbitrary(tp)
+        field = tp => _arbitrary_inside(
+            *type_parts(tp), tp
+        ) if tp `_mentions` owner else arbitrary(tp)
 
 
 case def _arbitrary_inside:
@@ -248,13 +256,21 @@ case def _arbitrary_inside:
     """
     type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> Gen
     case(==tuple, (elem_tp, ==Ellipsis), _) = _sharing(elem_tp, tuple)
-    case(origin, (elem_tp, *_), _ if origin in (list, _abc.Sequence, _abc.Iterable)) = _sharing(elem_tp, list)
+    case(
+        origin,
+        (elem_tp, *_),
+        _ if origin in (list, _abc.Sequence, _abc.Iterable)
+    ) = _sharing(elem_tp, list)
     case(origin, args, _ if origin in (dict, _abc.Mapping) and args) = _sharing(tuple[args], dict)  # type: ignore
     case(_, _, tp) = Gen((n, r) => arbitrary(tp).run(n // 2, r))
 
 
 def _sharing(elem_tp: T.Any, build: T.Any$[] -> T.Any) -> Gen =
-    Gen((n, r) => (k => build([arbitrary(elem_tp).run((n - 1) // k, r) for _ in range(k)]))(r.randint(0, n)))
+    Gen(
+        (n, r) => (
+            k => build([arbitrary(elem_tp).run((n - 1) // k, r) for _ in range(k)])
+        )(r.randint(0, n))
+    )
 
 
 def _arbitrary_union(union: T.Any, args: T.Tuple[T.Any, ...]) -> Gen =
@@ -264,7 +280,9 @@ def _arbitrary_union(union: T.Any, args: T.Tuple[T.Any, ...]) -> Gen =
         variants = [_arbitrary_data(cls, args, union) for cls in classes]
         simple = [
             gen for cls, gen in zip(classes, variants)
-            if not _builtins.any(tp `_mentions` union for tp in field_types(cls, args, union).values())
+            if not _builtins.any(
+                tp `_mentions` union for tp in field_types(cls, args, union).values()
+            )
         ]
 
 
@@ -291,11 +309,23 @@ def _load_instances() -> None:
 case def _arbitrary_as:
     """arbitrary, given tp's origin and args."""
     type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> Gen
-    case(origin, args, _ if origin `defines` "__arbitrary__") = method(origin, "__arbitrary__")(*args)
-    case(origin, _, _ if origin is T.Any or origin is int) = Gen((n, r) => r.randint(-n, n))
-    case(==float, _, _) = Gen((n, r) => r.uniform(-n, n) if r.random() < 0.8 else float(r.randint(-n, n)))
+    case(
+        origin,
+        args,
+        _ if origin `defines` "__arbitrary__"
+    ) = method(origin, "__arbitrary__")(*args)
+    case(
+        origin,
+        _,
+        _ if origin is T.Any or origin is int
+    ) = Gen((n, r) => r.randint(-n, n))
+    case(==float, _, _) = Gen(
+        (n, r) => r.uniform(-n, n) if r.random() < 0.8 else float(r.randint(-n, n))
+    )
     case(==bool, _, _) = Gen((_, r) => r.random() < 0.5)
-    case(==str, _, _) = Gen((n, r) => "".join(_arbitrary_char(n, r) for _ in range(r.randint(0, n))))
+    case(==str, _, _) = Gen(
+        (n, r) => "".join(_arbitrary_char(n, r) for _ in range(r.randint(0, n)))
+    )
     case(origin, _, tp if origin is type(None) or tp is None) = Gen.__pure__(None)
     case(==T.Union, args, _) = oneof([arbitrary(a) for a in args])
     # a homogeneous tuple, T.Tuple[A, ...]
@@ -311,7 +341,10 @@ case def _arbitrary_as:
         listOf(arbitrary(tuple[args] if args else tuple[int, int])) |> fmap$(dict)  # type: ignore
     )
     case(origin, args, _ if origin is Maybe or origin is Just) = frequency(
-        [(1, Gen.__pure__(nothing)), (3, arbitrary(args[0] if args else int) |> fmap$(Just))]
+        [
+            (1, Gen.__pure__(nothing)),
+            (3, arbitrary(args[0] if args else int) |> fmap$(Just)),
+        ]
     )
     case(==Either, args, _) = oneof(
         [
@@ -320,8 +353,16 @@ case def _arbitrary_as:
         ]
     )
     case(==_abc.Callable, args, _) = Fun.__arbitrary__(*(args or (int, int)))
-    case(origin, args, _ if origin `hasattr` "_fields") = _arbitrary_data(origin, args, origin)
-    case(origin, args, _ if origin `isinstance` type and _union_variants(origin)) = _arbitrary_union(origin, args)
+    case(
+        origin,
+        args,
+        _ if origin `hasattr` "_fields"
+    ) = _arbitrary_data(origin, args, origin)
+    case(
+        origin,
+        args,
+        _ if origin `isinstance` type and _union_variants(origin)
+    ) = _arbitrary_union(origin, args)
     case(_, _, tp):
         raise TypeError("no Arbitrary instance for " + repr(tp))
 
@@ -379,9 +420,14 @@ def shrinkList(shrink_elem: T.Any -> T.Any$[], xs: T.Any) -> T.Any$[] =
 
 
 def _shrink_tuple(
-    shrinkers: (T.Any -> T.Any$[])[], xs: T.Tuple[T.Any, ...]
+    shrinkers: (T.Any -> T.Any$[])[],
+    xs: T.Tuple[T.Any, ...],
 ) -> T.Iterator[T.Any] =
-    (xs[:i] + (y,) + xs[i + 1 :] for i, (x, shr) in enumerate(zip(xs, shrinkers)) for y in shr(x))
+    (
+        xs[:i] + (y,) + xs[i + 1 :]
+        for i, (x, shr) in enumerate(zip(xs, shrinkers))
+        for y in shr(x)
+    )
 
 
 def shrink[A](tp: T.Any, x: A) -> A$[] =
@@ -412,16 +458,22 @@ case def _shrink_as:
         shrink$(args[0] if args else int), x
     )
     case(origin, args, x if origin in (frozenset, set, _abc.Set)) = (
-        shrinkList(shrink$(args[0] if args else int), sorted(x, key=repr)) |> fmap$(type(x))
+        shrinkList(shrink$(args[0] if args else int), sorted(x, key=repr))
+        |> fmap$(type(x))
     )
     case(origin, args, x if origin in (dict, _abc.Mapping)) = (
-        shrinkList(shrink$(tuple[args] if args else tuple[int, int]), list(x.items())) |> fmap$(dict)
+        shrinkList(shrink$(tuple[args] if args else tuple[int, int]), list(x.items()))
+        |> fmap$(dict)
     )
     case(origin, args, Just(y) if origin is Maybe or origin is Just) = [nothing] + [
         Just(z) for z in shrink(args[0] if args else int, y)
     ]
-    case(==Either, args, Left(l)) = [Left(z) for z in shrink(args[0] if args else int, l)]
-    case(==Either, args, Right(r)) = [Right(z) for z in shrink(args[1] if len(args) > 1 else int, r)]
+    case(==Either, args, Left(l)) = [
+        Left(z) for z in shrink(args[0] if args else int, l)
+    ]
+    case(==Either, args, Right(r)) = [
+        Right(z) for z in shrink(args[1] if len(args) > 1 else int, r)
+    ]
     case(origin, args, x if x `hasattr` "_fields" and x `isinstance` origin) = (
         (y for y, tp in zip(fields, types) if type_parts(tp)[0] is origin)
         :: (_shrink_tuple([shrink$(tp) for tp in types], fields) |> _builtins.map$(ys => T.cast(T.Any, type(x))(*ys)))
@@ -462,7 +514,11 @@ data NonNegative[A](getNonNegative: A):
         arbitrary(tp) |> fmap$(abs ..> NonNegative)
 
     def __shrink__(self, tp: T.Any = int) -> NonNegative$[] =
-        (NonNegative(y) for y in shrink(tp, T.cast(T.Any, self.getNonNegative)) if y >= 0)
+        (
+            NonNegative(y)
+            for y in shrink(tp, T.cast(T.Any, self.getNonNegative))
+            if y >= 0
+        )
 
 
 data NonZero[A](getNonZero: A):
@@ -547,12 +603,16 @@ def _param_types(func: (...) -> T.Any) -> T.List[T.Any]:
     return [
         hints.get(p.name, T.Any)
         for p in inspect.signature(func).parameters.values()
-        if p.default is inspect.Parameter.empty and p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
+        if p.default is inspect.Parameter.empty and p.kind in (
+            p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD
+        )
     ]
 
 
 def _function_property(
-    func: (...) -> T.Any, types: T.Any[], args: T.Tuple[T.Any, ...] = ()
+    func: (...) -> T.Any,
+    types: T.Any[],
+    args: T.Tuple[T.Any, ...] = (),
 ) -> Property =
     Property((n, r) => _call_rose(() => func(*args), n, r)) if not types else forAllShrink(
         arbitrary(types[0]),
@@ -614,7 +674,7 @@ def _for_all_rose(
     func: T.Any -> T.Any,
     show_arg: T.Any -> str,
     n: int,
-    r: _random.Random
+    r: _random.Random,
 ) -> _Rose =
     _rose_for(shrinker, func, show_arg, n, r.getrandbits(64), x) where:
         x = gen.run(n, r)
@@ -624,7 +684,7 @@ def forAllShrinkShow(
     gen: Gen,
     shrinker: T.Any -> T.Any$[],
     show_arg: T.Any -> str,
-    func: T.Any -> T.Any
+    func: T.Any -> T.Any,
 ) -> Property =
     """
     forAllShrinkShow :: Testable prop => Gen a -> (a -> [a]) -> (a -> String) -> (a -> prop) -> Property
@@ -633,7 +693,9 @@ def forAllShrinkShow(
 
 
 def forAllShrink(
-    gen: Gen, shrinker: T.Any -> T.Any$[], func: T.Any -> T.Any
+    gen: Gen,
+    shrinker: T.Any -> T.Any$[],
+    func: T.Any -> T.Any,
 ) -> Property =
     """
     forAllShrink :: (Show a, Testable prop) => Gen a -> (a -> [a]) -> (a -> prop) -> Property
@@ -838,7 +900,12 @@ def _first_failing_child(rose: T.Any) -> T.Any =
 
 def _shrink_failure(rose: _Rose, max_shrinks: int) -> (_Rose; int) =
     (steps[-1], len(steps) - 1) where:
-        steps = (iterate(_first_failing_child, rose) |> takewhile$(x => x is not None))$[: max_shrinks + 1] |> list
+        steps = (
+            (iterate(_first_failing_child, rose) |> takewhile$(x => x is not None))$[
+                : max_shrinks + 1
+            ]
+            |> list
+        )
 
 
 def _plural(n: int, word: str) -> str =
@@ -853,7 +920,10 @@ def _by_frequency(counts: T.Mapping[str, int]) -> T.List[(str; int)] =
 
 
 def _label_lines(labels: T.Mapping[str, int], passed: int) -> str =
-    "".join("\n" + str(round(100 * k / passed)) + "% " + name for name, k in _by_frequency(labels))
+    "".join(
+        "\n" + str(round(100 * k / passed)) + "% " + name
+        for name, k in _by_frequency(labels)
+    )
 
 
 def _table_lines(tables: T.Mapping[str, T.Mapping[str, int]]) -> str =
@@ -889,9 +959,15 @@ def _failure(run: _Run, rose: _Rose, seed: int, size: int) -> Result =
     ) where:
         tests = run.passed + 1
         final, shrinks = _shrink_failure(rose, run.options["maxShrinks"])
-        failed = ident(final.outcome, side_effect=o => [unIO(action) for action in o.on_failure])
+        failed = ident(
+            final.outcome, side_effect=o => [unIO(action) for action in o.on_failure]
+        )
         shown = _shown_args(failed)
-        reason = failed.reason ?? ("Falsified" if failed.error is None else "Exception thrown: " + repr(failed.error))
+        reason = failed.reason ?? (
+            "Falsified"
+            if failed.error is None
+            else "Exception thrown: " + repr(failed.error)
+        )
         output = (
             "*** Failed! " + reason + " (after " + _plural(tests, "test")
             + (" and " + _plural(shrinks, "shrink") if shrinks else "") + "):"
@@ -923,7 +999,9 @@ data _Coverage(what: str, count: int, total: int, wanted: float):
             k = self.count / n
             z = _statistics.NormalDist().inv_cdf(p)
 
-    def warning(self) -> str = f"Only {_percent(self.count, self.total)} {self.what}, but expected {self.wanted:.4g}%"
+    def warning(
+        self,
+    ) -> str = f"Only {_percent(self.count, self.total)} {self.what}, but expected {self.wanted:.4g}%"
 
 
 def _coverage(run: _Run) -> T.List[_Coverage] =
@@ -961,14 +1039,21 @@ def _passed(run: _Run) -> Result =
         run.discarded,
         run.tables,
     ) where:
-        warnings = "".join("\n" + c.warning() for c in _coverage(run) if c.count < c.total * c.wanted / 100)
+        warnings = "".join(
+            "\n" + c.warning()
+            for c in _coverage(run)
+            if c.count < c.total * c.wanted / 100
+        )
 
 
 case def _enough_passed:
     """What to do once maxSuccess tests have passed."""
     type(run: _Run) -> _Run
     case(run if not run.options.get("expect", True)) = run.finish(
-        NoExpectedFailure(run.passed, f"*** Failed! Passed {_plural(run.passed, 'test')} (expected failure).")
+        NoExpectedFailure(
+            run.passed,
+            f"*** Failed! Passed {_plural(run.passed, 'test')} (expected failure).",
+        )
     )
     case(run if "checkCoverage" not in run.options) = run.finish(_passed(run))
     case(run if _not_covered(run)) = run.finish(
@@ -978,7 +1063,9 @@ case def _enough_passed:
             [],
             "Insufficient coverage",
             None,
-            f"*** Failed! Insufficient coverage (after {_plural(run.passed, 'test')}):" + _not_covered(run),
+            f"*** Failed! Insufficient coverage (after {_plural(run.passed, 'test')}):" + _not_covered(
+                run
+            ),
         )
     )
     case(run if _surely_covered(run)) = run.finish(_passed(run))
@@ -1001,20 +1088,34 @@ case def _test_once:
     )
     case(rng, p, run) =
         max_size = run.options["maxSize"]
-        size = min(max_size, (run.passed * max_size) // run.options["maxSuccess"] + run.discarded // 10)
+        size = min(
+            max_size,
+            (run.passed * max_size) // run.options["maxSuccess"] + run.discarded // 10,
+        )
         first = run.passed == run.discarded == 0
         used_seed, used_size = (
-            run.options["replay"] if first and run.options["replay"] else (rng.getrandbits(64), size)
+            run.options["replay"]
+            if first and run.options["replay"]
+            else (rng.getrandbits(64), size)
         )
         rose = p.rose(used_size, _random.Random(used_seed))
-        _after_test(rose, used_seed, used_size, run._replace(options=run.options | rose.outcome.options))
+        _after_test(
+            rose,
+            used_seed,
+            used_size,
+            run._replace(options=run.options | rose.outcome.options),
+        )
 
 
 def _after_test(rose: _Rose, seed: int, size: int, run: _Run) -> _Run:
     outcome = rose.outcome
     if run.options.get("verbose"):
-        shown = {None: "Skipped (precondition false)", True: "Passed", False: "Failed"}[outcome.ok]
-        _builtins.print(shown + ":" + "".join("\n" + line for line in _shown_args(outcome)) + "\n")
+        shown = {None: "Skipped (precondition false)", True: "Passed", False: "Failed"}[
+            outcome.ok
+        ]
+        _builtins.print(
+            shown + ":" + "".join("\n" + line for line in _shown_args(outcome)) + "\n"
+        )
     return match outcome.ok:
         case None = run._replace(discarded=run.discarded + 1)
         case True = run._replace(
@@ -1034,7 +1135,10 @@ def _after_test(rose: _Rose, seed: int, size: int, run: _Run) -> _Run:
 
 def _check(args: Args, prop: T.Any) -> Result =
     (
-        iterate(_test_once$(_random.Random(args.seed), property(prop)), _Run(options=args._asdict()))
+        iterate(
+            _test_once$(_random.Random(args.seed), property(prop)),
+            _Run(options=args._asdict()),
+        )
         |> dropwhile$(run => run.result is None)
         |> .$[0]
         |> .result
@@ -1043,7 +1147,9 @@ def _check(args: Args, prop: T.Any) -> Result =
 
 
 def _report(args: Args, result: Result) -> Result =
-    ident(result, side_effect=_ => _builtins.print(result.output) if args.chatty else None)
+    ident(
+        result, side_effect=_ => _builtins.print(result.output) if args.chatty else None
+    )
 
 
 def quickCheckWithResult(args: Args, prop: T.Any) -> IO[Result] =
@@ -1132,7 +1238,9 @@ def suchThatMap[A, B](g: Gen[A], func: A -> Maybe[B]) -> Gen[B] =
     suchThatMap :: Gen a -> (a -> Maybe b) -> Gen b
     -- retries until func gives a Just
     """
-    suchThat(g |> fmap$(func), (def (m: Maybe[B]) => bool(m))) |> fmap$(m => T.cast(T.Any, m).x)
+    suchThat(g |> fmap$(func), (def (m: Maybe[B]) => bool(m))) |> fmap$(
+        m => T.cast(T.Any, m).x
+    )
 
 
 def _apply_arbitrary(func: (...) -> T.Any, *tps: T.Any) -> Gen[T.Any] =
@@ -1147,7 +1255,12 @@ def applyArbitrary2(func: (T.Any, T.Any) -> T.Any, a: T.Any, b: T.Any) -> Gen[T.
     _apply_arbitrary(func, a, b)
 
 
-def applyArbitrary3(func: (T.Any, T.Any, T.Any) -> T.Any, a: T.Any, b: T.Any, c: T.Any) -> Gen[T.Any] =
+def applyArbitrary3(
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    a: T.Any,
+    b: T.Any,
+    c: T.Any,
+) -> Gen[T.Any] =
     """
     applyArbitrary3 :: (Arbitrary a, Arbitrary b, Arbitrary c) => (a -> b -> c -> r) -> Gen r
     """
@@ -1155,7 +1268,11 @@ def applyArbitrary3(func: (T.Any, T.Any, T.Any) -> T.Any, a: T.Any, b: T.Any, c:
 
 
 def applyArbitrary4(
-    func: (T.Any, T.Any, T.Any, T.Any) -> T.Any, a: T.Any, b: T.Any, c: T.Any, d: T.Any
+    func: (T.Any, T.Any, T.Any, T.Any) -> T.Any,
+    a: T.Any,
+    b: T.Any,
+    c: T.Any,
+    d: T.Any,
 ) -> Gen[T.Any] =
     """
     applyArbitrary4 :: (Arbitrary a, Arbitrary b, Arbitrary c, Arbitrary d) => (a -> b -> c -> d -> r) -> Gen r
@@ -1219,7 +1336,9 @@ def _is_surrogate(c: str) -> bool = "\ud800" <= c <= "\udfff"
 
 
 #: arbitraryUnicodeChar :: Gen Char
-arbitraryUnicodeChar: Gen[str] = suchThat(choose((0, 0x10FFFF)) |> fmap$(chr), _is_surrogate ..> (not))
+arbitraryUnicodeChar: Gen[str] = suchThat(
+    choose((0, 0x10FFFF)) |> fmap$(chr), _is_surrogate ..> (not)
+)
 
 #: arbitraryASCIIChar :: Gen Char
 arbitraryASCIIChar: Gen[str] = choose((0, 127)) |> fmap$(chr)
@@ -1326,10 +1445,17 @@ class Fun[A, B]:
                 for key, (args, y) in self._known.items()
                 for z in shrink(self._result_type, y)
             )
-            :: (self._with(self._known, z) for z in shrink(self._result_type, self._default))
+            :: (
+                self._with(self._known, z)
+                for z in shrink(self._result_type, self._default)
+            )
         )
 
-    def _with(self, known: T.Mapping[str, T.Any], default: T.Any) -> Fun[A, B] = Fun(known, default, self._result_type)
+    def _with(
+        self,
+        known: T.Mapping[str, T.Any],
+        default: T.Any,
+    ) -> Fun[A, B] = Fun(known, default, self._result_type)
 
     def __show__(self) -> str =
         "{" + "".join(key + "->" + show(y) + ", " for key, (_, y) in self._known.items()) + "_->" + show(
@@ -1391,7 +1517,11 @@ data NonPositive[A](getNonPositive: A):
         arbitrary(tp) |> fmap$(x => NonPositive(-abs(x)))
 
     def __shrink__(self, tp: T.Any = int) -> NonPositive$[] =
-        (NonPositive(y) for y in shrink(tp, T.cast(T.Any, self.getNonPositive)) if y <= 0)
+        (
+            NonPositive(y)
+            for y in shrink(tp, T.cast(T.Any, self.getNonPositive))
+            if y <= 0
+        )
 
 
 data Blind[A](getBlind: A):
@@ -1426,10 +1556,16 @@ data OrderedList[A](getOrdered: T.List[A]):
     """
 
     @classmethod
-    def __arbitrary__(cls, tp: T.Any = int) -> Gen = orderedList(tp) |> fmap$(OrderedList)
+    def __arbitrary__(cls, tp: T.Any = int) -> Gen = orderedList(tp) |> fmap$(
+        OrderedList
+    )
 
     def __shrink__(self, tp: T.Any = int) -> OrderedList$[] =
-        (OrderedList(ys) for ys in shrinkList(shrink$(tp), self.getOrdered) if ys == sorted(ys))
+        (
+            OrderedList(ys)
+            for ys in shrinkList(shrink$(tp), self.getOrdered)
+            if ys == sorted(ys)
+        )
 
 
 SortedList = OrderedList
@@ -1442,9 +1578,13 @@ data Large[A](getLarge: A):
     """
 
     @classmethod
-    def __arbitrary__(cls, *_: T.Any) -> Gen = choose((-(2**63), 2**63 - 1)) |> fmap$(Large)
+    def __arbitrary__(cls, *_: T.Any) -> Gen = choose((-(2**63), 2**63 - 1)) |> fmap$(
+        Large
+    )
 
-    def __shrink__(self, *_: T.Any) -> Large$[] = shrinkIntegral(T.cast(int, self.getLarge)) |> _builtins.map$(Large)
+    def __shrink__(self, *_: T.Any) -> Large$[] = (
+        shrinkIntegral(T.cast(int, self.getLarge)) |> _builtins.map$(Large)
+    )
 
 
 data Small[A](getSmall: A):
@@ -1456,7 +1596,9 @@ data Small[A](getSmall: A):
     @classmethod
     def __arbitrary__(cls, *_: T.Any) -> Gen = arbitrarySizedIntegral |> fmap$(Small)
 
-    def __shrink__(self, *_: T.Any) -> Small$[] = shrinkIntegral(T.cast(int, self.getSmall)) |> _builtins.map$(Small)
+    def __shrink__(self, *_: T.Any) -> Small$[] = (
+        shrinkIntegral(T.cast(int, self.getSmall)) |> _builtins.map$(Small)
+    )
 
 
 data Shrink2[A](getShrink2: A):
@@ -1479,11 +1621,15 @@ data InfiniteList[A](getInfiniteList: A$[], shown: int = 10):
     """
 
     @classmethod
-    def __arbitrary__(cls, tp: T.Any = int) -> Gen = infiniteList(tp) |> fmap$(InfiniteList)
+    def __arbitrary__(cls, tp: T.Any = int) -> Gen = infiniteList(tp) |> fmap$(
+        InfiniteList
+    )
 
     def __shrink__(self, *_: T.Any) -> InfiniteList$[] = []
 
-    def __show__(self) -> str = show(self.getInfiniteList$[: self.shown] |> list) + " ++ ..."
+    def __show__(self) -> str = (
+        show(self.getInfiniteList$[: self.shown] |> list) + " ++ ..."
+    )
 
 
 data ASCIIString(getASCIIString: str):
@@ -1492,9 +1638,13 @@ data ASCIIString(getASCIIString: str):
     """
 
     @classmethod
-    def __arbitrary__(cls) -> Gen = listOf(arbitraryASCIIChar) |> fmap$("".join ..> ASCIIString)
+    def __arbitrary__(cls) -> Gen = listOf(arbitraryASCIIChar) |> fmap$(
+        "".join ..> ASCIIString
+    )
 
-    def __shrink__(self) -> ASCIIString$[] = shrink(str, self.getASCIIString) |> _builtins.map$(ASCIIString)
+    def __shrink__(self) -> ASCIIString$[] = (
+        shrink(str, self.getASCIIString) |> _builtins.map$(ASCIIString)
+    )
 
 
 data UnicodeString(getUnicodeString: str):
@@ -1503,9 +1653,13 @@ data UnicodeString(getUnicodeString: str):
     """
 
     @classmethod
-    def __arbitrary__(cls) -> Gen = listOf(arbitraryUnicodeChar) |> fmap$("".join ..> UnicodeString)
+    def __arbitrary__(cls) -> Gen = listOf(arbitraryUnicodeChar) |> fmap$(
+        "".join ..> UnicodeString
+    )
 
-    def __shrink__(self) -> UnicodeString$[] = shrink(str, self.getUnicodeString) |> _builtins.map$(UnicodeString)
+    def __shrink__(self) -> UnicodeString$[] = (
+        shrink(str, self.getUnicodeString) |> _builtins.map$(UnicodeString)
+    )
 
 
 data PrintableString(getPrintableString: str):
@@ -1514,7 +1668,9 @@ data PrintableString(getPrintableString: str):
     """
 
     @classmethod
-    def __arbitrary__(cls) -> Gen = listOf(arbitraryPrintableChar) |> fmap$("".join ..> PrintableString)
+    def __arbitrary__(cls) -> Gen = listOf(arbitraryPrintableChar) |> fmap$(
+        "".join ..> PrintableString
+    )
 
     def __shrink__(self) -> PrintableString$[] = shrink(str, self.getPrintableString) |> _builtins.map$(
         PrintableString
@@ -1539,12 +1695,19 @@ def forAllShow(gen: Gen, show_arg: T.Any -> str, func: T.Any -> T.Any) -> Proper
     forAllShrinkShow(gen, shrinkNothing, show_arg, func)
 
 
-def forAllShrinkBlind(gen: Gen, shrinker: T.Any -> T.Any$[], func: T.Any -> T.Any) -> Property =
+def forAllShrinkBlind(
+    gen: Gen,
+    shrinker: T.Any -> T.Any$[],
+    func: T.Any -> T.Any,
+) -> Property =
     """
     forAllShrinkBlind :: Testable prop => Gen a -> (a -> [a]) -> (a -> prop) -> Property
     -- without showing the argument
     """
-    _map_outcome(o => o._replace(args=o.args[1:]), forAllShrinkShow(gen, shrinker, const("(*)"), func))
+    _map_outcome(
+        o => o._replace(args=o.args[1:]),
+        forAllShrinkShow(gen, shrinker, const("(*)"), func),
+    )
 
 
 def forAllBlind(gen: Gen, func: T.Any -> T.Any) -> Property =
@@ -1569,7 +1732,11 @@ def total(thunk: T.Any) -> Property =
     --  doesn't raise
     """
     from prelude.Control.DeepSeq import deepseq
-    Property((n, r) => _call_rose(() => deepseq(thunk() if callable(thunk) else thunk, True), n, r))
+    Property(
+        (n, r) => _call_rose(
+            () => deepseq(thunk() if callable(thunk) else thunk, True), n, r
+        )
+    )
 
 
 def ioProperty(io: IO[T.Any]) -> Property =
@@ -1630,8 +1797,16 @@ def mapSize(func: int -> int, prop: T.Any) -> Property =
     Property((n, r) => property(prop).rose(func(n), r))
 
 
-def _within(microseconds: int, prop: T.Any, late: _Rose, n: int, r: _random.Random) -> _Rose =
-    unIO(_timeout(microseconds, IO(() => property(prop).rose(n, r)))) |> maybe$(late, ident)
+def _within(
+    microseconds: int,
+    prop: T.Any,
+    late: _Rose,
+    n: int,
+    r: _random.Random,
+) -> _Rose =
+    unIO(_timeout(microseconds, IO(() => property(prop).rose(n, r)))) |> maybe$(
+        late, ident
+    )
 
 
 def within(microseconds: int, prop: T.Any) -> Property =
@@ -1678,7 +1853,12 @@ def tabulate(table: str, values: str$[], prop: T.Any) -> Property =
 
 
 def _wanting(wanted: T.Mapping[T.Any, float], prop: T.Any) -> Property =
-    _map_outcome(o => o._replace(options=o.options | {"cover": o.options.get("cover", {}) | wanted}), prop)
+    _map_outcome(
+        o => o._replace(
+            options=o.options | {"cover": o.options.get("cover", {}) | wanted}
+        ),
+        prop,
+    )
 
 
 def cover(percent: float, cond: bool, name: str, prop: T.Any) -> Property =
@@ -1802,7 +1982,15 @@ def labelledExamplesWith(args: Args, prop: T.Any) -> IO[Unit] =
     """
     labelledExamplesWith :: Testable prop => Args -> prop -> IO ()
     """
-    IO(() => ident((), side_effect=_ => [_builtins.print(line) for line in _labelled_examples(args, property(prop))]))
+    IO(
+        () => ident(
+            (),
+            side_effect=_ => [
+                _builtins.print(line)
+                for line in _labelled_examples(args, property(prop))
+            ],
+        )
+    )
 
 
 def _labelled_examples(args: Args, prop: Property) -> T.List[str] =
@@ -1812,8 +2000,16 @@ def _labelled_examples(args: Args, prop: Property) -> T.List[str] =
         for smallest in [_smallest_with(name, rose, args.maxShrinks)]
     ] where:
         rng = _random.Random(args.seed)
-        roses = [prop.rose(i * args.maxSize // args.maxSuccess, rng) for i in range(args.maxSuccess)]
-        examples = {name: rose for rose in reversed(roses) if rose.outcome.ok for name in rose.outcome.labels}
+        roses = [
+            prop.rose(i * args.maxSize // args.maxSuccess, rng)
+            for i in range(args.maxSuccess)
+        ]
+        examples = {
+            name: rose
+            for rose in reversed(roses)
+            if rose.outcome.ok
+            for name in rose.outcome.labels
+        }
 
 
 def _smallest_with(name: str, rose: _Rose, max_shrinks: int) -> _Rose =
@@ -1839,7 +2035,8 @@ def allProperties(module: T.Any) -> T.List[(str; Property)] =
     --  start with prop_
     """
     [
-        (name, property(x)) for name, x in (module if module `isinstance` _abc.Mapping else vars(module)).items()
+        (name, property(x)) for name,
+        x in (module if module `isinstance` _abc.Mapping else vars(module)).items()
         if name.startswith("prop_")
     ]
 
@@ -1850,7 +2047,11 @@ def quickCheckAll(module: T.Any, args: Args = stdArgs) -> IO[bool] =
     -- checks every property in a module (see allProperties), and gives
     --  whether they all passed
     """
-    IO(() => _builtins.all([_check_named(args, name, prop) for name, prop in allProperties(module)]))
+    IO(
+        () => _builtins.all(
+            [_check_named(args, name, prop) for name, prop in allProperties(module)]
+        )
+    )
 
 
 def _check_named(args: Args, name: str, prop: Property) -> bool:
@@ -1862,7 +2063,14 @@ def verboseCheckAll(module: T.Any, args: Args = stdArgs) -> IO[bool] =
     """
     verboseCheckAll :: Q Exp -- :: IO Bool
     """
-    IO(() => _builtins.all([_check_named(args, name, verbose(prop)) for name, prop in allProperties(module)]))
+    IO(
+        () => _builtins.all(
+            [
+                _check_named(args, name, verbose(prop))
+                for name, prop in allProperties(module)
+            ]
+        )
+    )
 
 
 __all__ = [

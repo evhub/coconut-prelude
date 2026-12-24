@@ -106,9 +106,18 @@ def test_seeking(tmp_path: T.Any) -> None:
 
     expected = [12, "world", "w", "o", 6, False, "world\n", True]
     assert unIO(withFile(path, ReadMode(), read_around)) == expected
-    assert error_type(withFile(path, ReadMode(), hSeek$(?, AbsoluteSeek(), -1))) == InvalidArgument()
     assert (
-        unIO(withBinaryFile(path, ReadMode(), h => hSeek(h, SeekFromEnd(), -3).__bind__(_ => hGetContents(h))))
+        error_type(withFile(path, ReadMode(), hSeek$(?, AbsoluteSeek(), -1)))
+        == InvalidArgument()
+    )
+    assert (
+        unIO(
+            withBinaryFile(
+                path,
+                ReadMode(),
+                h => hSeek(h, SeekFromEnd(), -3).__bind__(_ => hGetContents(h)),
+            )
+        )
         == b"ld\n"
     )
 
@@ -119,21 +128,40 @@ def test_file_size(tmp_path: T.Any) -> None:
     unIO(withFile(path, ReadWriteMode(), hSetFileSize$(?, 5)))
     assert unIO(readFile(path)) == "hello"
     # what's been written counts, even if it's still in the buffer
-    assert unIO(withFile(path, WriteMode(), h => hPutStr(h, "abc").__bind__(_ => hFileSize(h)))) == 3
+    assert (
+        unIO(
+            withFile(
+                path, WriteMode(), h => hPutStr(h, "abc").__bind__(_ => hFileSize(h))
+            )
+        )
+        == 3
+    )
 
 
 def test_handle_properties(tmp_path: T.Any) -> None:
     path = str(tmp_path / "f.txt")
     h = unIO(openFile(path, WriteMode()))
-    queries = [hIsOpen, hIsClosed, hIsReadable, hIsWritable, hIsSeekable, hIsTerminalDevice]
-    assert [unIO(query(h)) for query in queries] == [True, False, False, True, True, False]
+    queries = [
+        hIsOpen, hIsClosed, hIsReadable, hIsWritable, hIsSeekable, hIsTerminalDevice
+    ]
+    assert [unIO(query(h)) for query in queries] == [
+        True, False, False, True, True, False
+    ]
     assert unIO(hShow(h)) == f"{{loc={path},type=writable,buffering=block (default)}}"
     unIO(hClose(h))
     assert (unIO(hIsOpen(h)), unIO(hIsClosed(h))) == (False, True)
     assert unIO(hShow(h)) == f"{{loc={path},type=closed}}"
     # closing twice is fine, but nothing else is
     unIO(hClose(h))
-    closed_ops = [hGetLine(h), hGetContents(h), hPutStr(h, "x"), hIsEOF(h), hFlush(h), hTell(h), hIsReadable(h)]
+    closed_ops = [
+        hGetLine(h),
+        hGetContents(h),
+        hPutStr(h, "x"),
+        hIsEOF(h),
+        hFlush(h),
+        hTell(h),
+        hIsReadable(h),
+    ]
     errs = [raised(=> unIO(op)) for op in closed_ops]
     assert all(isIllegalOperation(err) for err in errs)  # type: ignore
 
@@ -156,14 +184,22 @@ def test_buffering(tmp_path: T.Any) -> None:
         mode = await hGetBuffering(h)
         return IO.__pure__([default, blocked, lined >= 4, unbuffered, mode])
 
-    assert unIO(withFile(path, WriteMode(), sizes)) == [BlockBuffering(nothing), 0, True, 7, NoBuffering()]
+    assert unIO(withFile(path, WriteMode(), sizes)) == [
+        BlockBuffering(nothing), 0, True, 7, NoBuffering()
+    ]
 
 
 def test_encodings(tmp_path: T.Any) -> None:
     path = str(tmp_path / "f.txt")
 
     def write_as(encoding: TextEncoding) -> bytes =
-        unIO(withFile(path, WriteMode(), h => hSetEncoding(h, encoding).__bind__(_ => hPutStr(h, "é"))))
+        unIO(
+            withFile(
+                path,
+                WriteMode(),
+                h => hSetEncoding(h, encoding).__bind__(_ => hPutStr(h, "é")),
+            )
+        )
         unIO(withBinaryFile(path, ReadMode(), hGetContents))  # type: ignore
 
     assert [write_as(enc) for enc in (utf8, latin1, utf16le, utf8_bom)] == [
@@ -176,14 +212,23 @@ def test_encodings(tmp_path: T.Any) -> None:
     assert write_as(ascii_ignore) == b""
     assert error_type(mkTextEncoding("no-such-encoding")) == InvalidArgument()
     assert error_type(mkTextEncoding("UTF-8//NOPE")) == InvalidArgument()
-    assert error_type(withBinaryFile(path, ReadMode(), hSetEncoding$(?, utf8))) == UnsupportedOperation()
+    assert (
+        error_type(withBinaryFile(path, ReadMode(), hSetEncoding$(?, utf8)))
+        == UnsupportedOperation()
+    )
 
 
 def test_newlines_and_binary_mode(tmp_path: T.Any) -> None:
     path = str(tmp_path / "f.txt")
 
     def write_with(mode: NewlineMode) -> bytes =
-        unIO(withFile(path, WriteMode(), h => hSetNewlineMode(h, mode).__bind__(_ => hPutStr(h, "a\nb"))))
+        unIO(
+            withFile(
+                path,
+                WriteMode(),
+                h => hSetNewlineMode(h, mode).__bind__(_ => hPutStr(h, "a\nb")),
+            )
+        )
         unIO(withBinaryFile(path, ReadMode(), hGetContents))  # type: ignore
 
     def read_with(setup: T.Any -> IO[Unit]) -> str =
@@ -236,18 +281,57 @@ def test_pipes_can_be_looked_ahead() -> None:
         rest = await hGetContents(reader)
         end = await hIsEOF(reader)
         return IO.__pure__(
-            [nothing_yet, still_nothing, ready, ab, ready2, eof, c, cd, done, newline, blank, r_, rest, end]
+            [
+                nothing_yet,
+                still_nothing,
+                ready,
+                ab,
+                ready2,
+                eof,
+                c,
+                cd,
+                done,
+                newline,
+                blank,
+                r_,
+                rest,
+                end,
+            ]
         )
 
-    assert unIO(talk()) == [False, False, True, "ab", True, False, "c", "cd", False, "\n", "", "r", "est", True]
-    at_end = [raised(=> unIO(op)) for op in (hGetLine(reader), hGetChar(reader), hLookAhead(reader), hReady(reader))]
+    assert unIO(talk()) == [
+        False,
+        False,
+        True,
+        "ab",
+        True,
+        False,
+        "c",
+        "cd",
+        False,
+        "\n",
+        "",
+        "r",
+        "est",
+        True,
+    ]
+    at_end = [
+        raised(=> unIO(op))
+        for op in (
+            hGetLine(reader), hGetChar(reader), hLookAhead(reader), hReady(reader)
+        )
+    ]
     assert all(isEOFError(err) for err in at_end)  # type: ignore
     reader.close()
 
 
 def run_program(body: str, stdin_text: str) -> str =
     subprocess.run(
-        [sys.executable, "-c", "from prelude import *\nfrom prelude.System.IO import *\n" + body],
+        [
+            sys.executable,
+            "-c",
+            "from prelude import *\nfrom prelude.System.IO import *\n" + body,
+        ],
         input=stdin_text,
         capture_output=True,
         text=True,
@@ -269,7 +353,8 @@ unIO(print(unIO(lines_until_eof([]))))
     assert run_program(mixed, "a\nbcd\n") == '("a",False,"b","cd\\n")\n'
     # bytes can be read after isEOF, as long as no text has been
     assert run_program(
-        "import prelude.Data.ByteString as BS\nunIO(print((unIO(isEOF), unIO(BS.getLine))))", "ab\n"
+        "import prelude.Data.ByteString as BS\nunIO(print((unIO(isEOF), unIO(BS.getLine))))",
+        "ab\n",
     ) == '(False,"ab")\n'
 
 

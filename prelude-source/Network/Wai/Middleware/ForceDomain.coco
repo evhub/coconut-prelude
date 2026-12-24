@@ -22,7 +22,11 @@ def forceDomain(check: bytes -> Maybe[bytes]) -> Middleware =
     -- redirects to the domain that check gives for the request's, if any
     """
     app => (req, respond) => app(req, respond) if (domain := req.requestHeaderHost `bind` check) `isinstance` Nothing else (
-        respond(_redirect((b"https://" if appearsSecure(req) else b"http://") + domain.x, req))
+        respond(
+            _redirect(
+                (b"https://" if appearsSecure(req) else b"http://") + domain.x, req
+            )
+        )
     )
 
 

@@ -12,13 +12,40 @@ from prelude.base.classes import alt, seqAl, seqAr
 from prelude.base.do_notation import do
 from prelude.base.types import Either, Just, Maybe
 from prelude.Data.Attoparsec.Text import (
-    Parser, char, choice, decimal, endOfInput, notInClass, parseOnly, sepBy, sepBy1, skipMany, skipSpace, skipWhile,
+    Parser,
+    char,
+    choice,
+    decimal,
+    endOfInput,
+    notInClass,
+    parseOnly,
+    sepBy,
+    sepBy1,
+    skipMany,
+    skipSpace,
+    skipWhile,
     string, takeTill, takeWhile1,
 )
 from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.System.Cron.Types import (
-    BaseField, CommandEntry, CronCommand, CronField, CronSchedule, Crontab, CrontabEntry, EnvVariable, Field,
-    ListField, Star, daily, hourly, mkDayOfMonthSpec, mkDayOfWeekSpec, mkHourSpec, mkMinuteSpec, mkMonthSpec,
+    BaseField,
+    CommandEntry,
+    CronCommand,
+    CronField,
+    CronSchedule,
+    Crontab,
+    CrontabEntry,
+    EnvVariable,
+    Field,
+    ListField,
+    Star,
+    daily,
+    hourly,
+    mkDayOfMonthSpec,
+    mkDayOfWeekSpec,
+    mkHourSpec,
+    mkMinuteSpec,
+    mkMonthSpec,
     mkRangeField, mkSpecificField, mkStepField, monthly, weekly, yearly,
 )
 
@@ -42,7 +69,11 @@ def _field(number: Parser[int]) -> Parser[CronField] =
     async def in_range() -> Parser[BaseField]:
         begin = await number
         await char("-")
-        return _checked(mkRangeField$(begin), "start of range must be less than or equal to end", number)
+        return _checked(
+            mkRangeField$(begin),
+            "start of range must be less than or equal to end",
+            number,
+        )
 
     base: Parser[BaseField] = choice([
         in_range(),
@@ -66,7 +97,9 @@ def _field(number: Parser[int]) -> Parser[CronField] =
     choice([stepped(), several(), base.__fmap__(Field)])
 
 
-_months: Parser[int] = _names("jan feb mar apr may jun jul aug sep oct nov dec") `alt` decimal
+_months: Parser[int] = (
+    _names("jan feb mar apr may jun jul aug sep oct nov dec") `alt` decimal
+)
 _days: Parser[int] = _names("mon tue wed thu fri sat sun") `alt` decimal
 
 
@@ -77,11 +110,15 @@ async def _classic() -> Parser[CronSchedule]:
     await char(" ")
     hour = await _checked(mkHourSpec, "hours out of range", _field(decimal))
     await char(" ")
-    day_of_month = await _checked(mkDayOfMonthSpec, "day of month out of range", _field(decimal))
+    day_of_month = await _checked(
+        mkDayOfMonthSpec, "day of month out of range", _field(decimal)
+    )
     await char(" ")
     month = await _checked(mkMonthSpec, "month out of range", _field(_months))
     await char(" ")
-    day_of_week = await _checked(mkDayOfWeekSpec, "day of week out of range", _field(_days))
+    day_of_week = await _checked(
+        mkDayOfWeekSpec, "day of week out of range", _field(_days)
+    )
     return Parser.__pure__(CronSchedule(minute, hour, day_of_month, month, day_of_week))
 
 
@@ -91,7 +128,11 @@ cronScheduleLoose: Parser[CronSchedule] = choice([
     *(
         string(name).__fmap__(const(schedule))
         for name, schedule in [
-            ("@yearly", yearly), ("@monthly", monthly), ("@weekly", weekly), ("@daily", daily), ("@hourly", hourly),
+            ("@yearly", yearly),
+            ("@monthly", monthly),
+            ("@weekly", weekly),
+            ("@daily", daily),
+            ("@hourly", hourly),
         ]
     ),
     _classic(),
@@ -130,7 +171,9 @@ _comment: Parser[T.Any] = seqAr(seqAr(skipSpace, char("#")), skipWhile((.!="\n")
 
 #: crontab :: Parser Crontab
 #: -- the lines of a crontab, with comments that start with #
-crontab: Parser[Crontab] = sepBy(seqAr(skipMany(_comment), crontabEntry), char("\n")).__fmap__(Crontab)
+crontab: Parser[Crontab] = sepBy(
+    seqAr(skipMany(_comment), crontabEntry), char("\n")
+).__fmap__(Crontab)
 
 
 def parseCronSchedule(s: str) -> Either[str, CronSchedule] =

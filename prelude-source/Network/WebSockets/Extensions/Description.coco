@@ -53,7 +53,8 @@ def encodeExtensionDescriptions(descriptions: ExtensionDescriptions) -> bytes =
 
 def _encode(description: ExtensionDescription) -> bytes =
     description.extName + b"".join(
-        b";" + name + maybe(b"", value => b"=" + value, param) for name, param in description.extParams
+        b";" + name + maybe(b"", value => b"=" + value, param)
+        for name, param in description.extParams
     )
 
 

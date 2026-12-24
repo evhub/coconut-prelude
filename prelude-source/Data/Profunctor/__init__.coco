@@ -24,7 +24,18 @@ since comments start with the # of its operators, (#.) and (.#).
 import typing as T
 
 from prelude.base.instances import defines, method
-from prelude.base.classes import Monadic, alt, ap, asTypeOf, bind, empty, \fmap, mappend, mempty, pure
+from prelude.base.classes import (
+    Monadic,
+    alt,
+    ap,
+    asTypeOf,
+    bind,
+    empty,
+    \fmap,
+    mappend,
+    mempty,
+    pure,
+)
 from prelude.base.types import Either, Left, Right, either
 from prelude.base.foldable import sequenceA, traverse
 from prelude.base.newtype import Wrapper
@@ -120,7 +131,9 @@ case def left_:
     """
     type(p: T.Any) -> T.Any
     case(p if p `defines` "__left__") = method(p, "__left__")()
-    case(p if p `defines` "__right__") = dimap(_mirror, _mirror, method(p, "__right__")())
+    case(p if p `defines` "__right__") = dimap(
+        _mirror, _mirror, method(p, "__right__")()
+    )
     case(p if callable(p)) = e => either(x => Left(p(x)), Right, e)
     case(p):
         raise TypeError(f"left': {type(p).__name__} is not a Choice")
@@ -177,7 +190,9 @@ case def roam:
     """
     type(setter: T.Any, p: T.Any) -> T.Any
     case(setter, p if p `defines` "__roam__") = method(p, "__roam__")(setter)
-    case(setter, p if p `defines` "__map__") = dimap(s => _Bar(func => setter(func)(s)), _lent, map_(p))
+    case(setter, p if p `defines` "__map__") = dimap(
+        s => _Bar(func => setter(func)(s)), _lent, map_(p)
+    )
     case(setter, p if callable(p)) = setter(p)
     case(_, p):
         raise TypeError(f"roam: {type(p).__name__} is not a Mapping")
@@ -200,8 +215,12 @@ case def unfirst:
     """
     type(p: T.Any) -> T.Any
     case(p if p `defines` "__unfirst__") = method(p, "__unfirst__")()
-    case(p if p `defines` "__unsecond__") = method(dimap(_swap, _swap, p), "__unsecond__")()
-    case(p if p `defines` "__loop__" or not p `defines` "__dimap__" and callable(p)) = loop(p)
+    case(p if p `defines` "__unsecond__") = method(
+        dimap(_swap, _swap, p), "__unsecond__"
+    )()
+    case(
+        p if p `defines` "__loop__" or not p `defines` "__dimap__" and callable(p)
+    ) = loop(p)
     case(p):
         raise TypeError(f"unfirst: {type(p).__name__} is not Costrong")
 
@@ -223,7 +242,9 @@ case def unleft:
     """
     type(p: T.Any) -> T.Any
     case(p if p `defines` "__unleft__") = method(p, "__unleft__")()
-    case(p if p `defines` "__unright__") = method(dimap(_mirror, _mirror, p), "__unright__")()
+    case(p if p `defines` "__unright__") = method(
+        dimap(_mirror, _mirror, p), "__unright__"
+    )()
     case(p if not p `defines` "__dimap__" and callable(p)) = Left ..> _until_left$(p)  # type: ignore
     case(p):
         raise TypeError(f"unleft: {type(p).__name__} is not a Cochoice")
@@ -257,7 +278,9 @@ case def wander:
     """
     type(trav: _Traversal, p: T.Any) -> T.Any
     case(trav, p if p `defines` "__wander__") = method(p, "__wander__")(trav)
-    case(trav, p if callable(p)) = s => (trav(p ..> Identity)(s) `asTypeOf` Identity(None)).runIdentity
+    case(trav, p if callable(p)) = s => (
+        trav(p ..> Identity)(s) `asTypeOf` Identity(None)
+    ).runIdentity
     case(_, p):
         raise TypeError(f"wander: {type(p).__name__} is not Traversing")
 
@@ -278,7 +301,11 @@ data Star(runStar: T.Any -> T.Any) from Wrapper, Monadic[T.Any]:
     --  Category if f is a Monad
     """
 
-    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Star = Star(f ..> self.runStar ..> fmap$(g))
+    def __dimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Star = Star(f ..> self.runStar ..> fmap$(g))
 
     def __fmap__(self, g: T.Any -> T.Any) -> Star = Star(self.runStar ..> fmap$(g))
 
@@ -286,9 +313,13 @@ data Star(runStar: T.Any -> T.Any) from Wrapper, Monadic[T.Any]:
 
     def __second__(self) -> Star = Star(def ((x, y)) => fmap(b => (x, b), self.runStar(y)))
 
-    def __left__(self) -> Star = Star(e => either(self.runStar ..> fmap$(Left), Right ..> pure, e))
+    def __left__(self) -> Star = Star(
+        e => either(self.runStar ..> fmap$(Left), Right ..> pure, e)
+    )
 
-    def __right__(self) -> Star = Star(e => either(Left ..> pure, self.runStar ..> fmap$(Right), e))
+    def __right__(self) -> Star = Star(
+        e => either(Left ..> pure, self.runStar ..> fmap$(Right), e)
+    )
 
     def __wander__(self, trav: _Traversal) -> Star = Star(trav(self.runStar))
 
@@ -303,12 +334,16 @@ data Star(runStar: T.Any -> T.Any) from Wrapper, Monadic[T.Any]:
     @staticmethod
     def __arr__(func: T.Any -> T.Any) -> Star = Star(func ..> pure)
 
-    def __andThen__(self, other: Star) -> Star = Star(x => bind(self.runStar(x), other.runStar))
+    def __andThen__(self, other: Star) -> Star = Star(
+        x => bind(self.runStar(x), other.runStar)
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> Star = Star(const(pure(x)))
 
-    def __ap__(self, other: Star) -> Star = Star(x => ap(self.runStar(x), other.runStar(x)))
+    def __ap__(self, other: Star) -> Star = Star(
+        x => ap(self.runStar(x), other.runStar(x))
+    )
 
     def __bind__(self, func: T.Any -> Star) -> Star =
         Star(x => bind(self.runStar(x), y => (func(y) `asTypeOf` self).runStar(x)))
@@ -316,7 +351,9 @@ data Star(runStar: T.Any -> T.Any) from Wrapper, Monadic[T.Any]:
     @staticmethod
     def __empty__() -> Star = Star(const(empty))
 
-    def __alt__(self, other: Star) -> Star = Star(x => alt(self.runStar(x), other.runStar(x)))
+    def __alt__(self, other: Star) -> Star = Star(
+        x => alt(self.runStar(x), other.runStar(x))
+    )
 
     def __call__(self, x: T.Any) -> T.Any = self.runStar(x)
 
@@ -335,21 +372,31 @@ data Costar(runCostar: T.Any -> T.Any) from Wrapper, Monadic[T.Any]:
     -- a co-Kleisli arrow as a profunctor: its inputs are in a Functor
     """
 
-    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Costar = Costar(fmap$(f) ..> self.runCostar ..> g)
+    def __dimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Costar = Costar(fmap$(f) ..> self.runCostar ..> g)
 
     def __fmap__(self, g: T.Any -> T.Any) -> Costar = Costar(self.runCostar ..> g)
 
-    def __closed__(self) -> Costar = Costar(fs => x => self.runCostar(fmap(f => f(x), fs)))
+    def __closed__(self) -> Costar = Costar(
+        fs => x => self.runCostar(fmap(f => f(x), fs))
+    )
 
     def __unfirst__(self) -> Costar =
         Costar(xs => loop(def ((ys, rec)) => self.runCostar(fmap(y => (y, rec), ys)))(xs))
 
-    def __unleft__(self) -> Costar = Costar(xs => _until_left(self.runCostar, fmap(Left, xs), pure))
+    def __unleft__(self) -> Costar = Costar(
+        xs => _until_left(self.runCostar, fmap(Left, xs), pure)
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> Costar = Costar(const(x))
 
-    def __ap__(self, other: Costar) -> Costar = Costar(xs => self.runCostar(xs)(other.runCostar(xs)))
+    def __ap__(self, other: Costar) -> Costar = Costar(
+        xs => self.runCostar(xs)(other.runCostar(xs))
+    )
 
     def __bind__(self, func: T.Any -> Costar) -> Costar =
         Costar(xs => (func(self.runCostar(xs)) `asTypeOf` self).runCostar(xs))
@@ -376,7 +423,11 @@ data Forget(runForget: T.Any -> T.Any) from Wrapper:
 
     def __unright__(self) -> Forget = Forget(Right ..> self.runForget)
 
-    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Forget = Forget(f ..> self.runForget)
+    def __dimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Forget = Forget(f ..> self.runForget)
 
     def __fmap__(self, g: T.Any -> T.Any) -> Forget = self
 
@@ -389,7 +440,9 @@ data Forget(runForget: T.Any -> T.Any) from Wrapper:
     def __right__(self) -> Forget = Forget(e => either(_ => mempty, self.runForget, e))
 
     def __wander__(self, trav: _Traversal) -> Forget =
-        Forget(s => (trav(self.runForget ..> Const)(s) `asTypeOf` Const(mempty)).getConst)
+        Forget(
+            s => (trav(self.runForget ..> Const)(s) `asTypeOf` Const(mempty)).getConst
+        )
 
 
 runStar = .runStar

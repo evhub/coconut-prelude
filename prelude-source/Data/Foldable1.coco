@@ -16,7 +16,11 @@ from prelude.Data.List.NonEmpty import NonEmpty
 
 def _elements[A](name: str, xs: A$[]) -> A[] =
     """The elements of xs, which mustn't be empty."""
-    toList(xs) |> tuple |> ys => ys if ys else error(f"Data.Foldable1.{name}: empty structure")
+    (
+        toList(xs)
+        |> tuple
+        |> ys => ys if ys else error(f"Data.Foldable1.{name}: empty structure")
+    )
 
 
 def foldMap1[A, S](func: A -> S, xs: A$[]) -> S =
@@ -82,7 +86,9 @@ def foldrMap1[A, B](func: A -> B, step: (A, B) -> B, xs: A$[]) -> B =
     -- maps the last element with func, then folds the rest into it from
     --  the right with step
     """
-    _elements("foldrMap1", xs) |> ys => ys[:-1] |> reversed |> reduce$((acc, x) => step(x, acc), ?, func(ys[-1]))
+    _elements("foldrMap1", xs) |> ys => ys[:-1] |> reversed |> reduce$(
+        (acc, x) => step(x, acc), ?, func(ys[-1])
+    )
 
 
 foldrMap1_ = foldrMap1
@@ -144,14 +150,18 @@ def foldrMapM1[A, B](func: A -> T.Any, step: (A, B) -> T.Any, xs: A$[]) -> T.Any
     """
     foldrMapM1 :: (Foldable1 t, Monad m) => (a -> m b) -> (a -> b -> m b) -> t a -> m b
     """
-    _elements("foldrMapM1", xs) |> ys => func(ys[-1]) `bind` (z => foldrM(step, z, ys[:-1]))
+    _elements("foldrMapM1", xs) |> ys => func(ys[-1]) `bind` (
+        z => foldrM(step, z, ys[:-1])
+    )
 
 
 def foldlMapM1[A, B](func: A -> T.Any, step: (B, A) -> T.Any, xs: A$[]) -> T.Any =
     """
     foldlMapM1 :: (Foldable1 t, Monad m) => (a -> m b) -> (b -> a -> m b) -> t a -> m b
     """
-    _elements("foldlMapM1", xs) |> ys => func(ys[0]) `bind` (z => foldlM(step, z, ys[1:]))
+    _elements("foldlMapM1", xs) |> ys => func(ys[0]) `bind` (
+        z => foldlM(step, z, ys[1:])
+    )
 
 
 __all__ = [

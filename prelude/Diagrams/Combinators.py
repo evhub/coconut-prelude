@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x48e0316b
+# __coconut_hash__ = 0xd88771fc
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Diagrams/Combinators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -203,357 +203,365 @@ def strut(v: Vector) -> QDiagram:  #85 (line in Coconut source)
     strut :: v n -> QDiagram b v n m
     -- an empty diagram that's as long as v, and in the middle of the origin
     """  #89 (line in Coconut source)
-    return _coconut_tail_call_of(QDiagram)(leafU(UpAnnots(toDeletable(Envelope((lambda x, y: abs(x * v.x + y * v.y) / 2,))))))  #90 (line in Coconut source)
+    return _coconut_tail_call_of(QDiagram)(  #90 (line in Coconut source)
+        leafU(UpAnnots(toDeletable(Envelope((lambda x, y: abs(x * v.x + y * v.y) / 2,))))))  #91 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(strut)  #85 (line in Coconut source)
 
 
-@_coconut_tco  #93 (line in Coconut source)
-def extrudeEnvelope(v: Vector, d: QDiagram) -> QDiagram:  #93 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def extrudeEnvelope(v: Vector, d: QDiagram) -> QDiagram:  #95 (line in Coconut source)
     """
     extrudeEnvelope :: v n -> QDiagram b v n m -> QDiagram b v n m
     -- makes an envelope longer by v on its side
-    """  #97 (line in Coconut source)
-    return _coconut_tail_call_of(_deformed)(1, v, d)  #98 (line in Coconut source)
+    """  #99 (line in Coconut source)
+    return _coconut_tail_call_of(_deformed)(1, v, d)  #100 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(extrudeEnvelope)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(extrudeEnvelope)  #95 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
-def intrudeEnvelope(v: Vector, d: QDiagram) -> QDiagram:  #101 (line in Coconut source)
+@_coconut_tco  #103 (line in Coconut source)
+def intrudeEnvelope(v: Vector, d: QDiagram) -> QDiagram:  #103 (line in Coconut source)
     """
     intrudeEnvelope :: v n -> QDiagram b v n m -> QDiagram b v n m
     -- makes an envelope shorter by v on its side
-    """  #105 (line in Coconut source)
-    return _coconut_tail_call_of(_deformed)(-1, v, d)  #106 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call_of(_deformed)(-1, v, d)  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intrudeEnvelope)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intrudeEnvelope)  #103 (line in Coconut source)
 
 
-@_coconut_tco  #109 (line in Coconut source)
-def _deformed(sign: int, v: Vector, d: QDiagram) -> QDiagram:  #109 (line in Coconut source)
-    changed = lambda reach: lambda x, y: reach(x, y) + sign * max(0, x * v.x + y * v.y)  #110 (line in Coconut source)
-    return _coconut_tail_call_of(setEnvelope)(getEnvelope(d)._changed(changed), d)  #111 (line in Coconut source)
+@_coconut_tco  #111 (line in Coconut source)
+def _deformed(sign: int, v: Vector, d: QDiagram) -> QDiagram:  #111 (line in Coconut source)
+    changed = lambda reach: lambda x, y: reach(x, y) + sign * max(0, x * v.x + y * v.y)  #112 (line in Coconut source)
+    return _coconut_tail_call_of(setEnvelope)(getEnvelope(d)._changed(changed), d)  #113 (line in Coconut source)
 
 
 # putting things together:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_deformed)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_deformed)  #111 (line in Coconut source)
 
 
-@_coconut_tco  #117 (line in Coconut source)
-def beneath(x: QDiagram, y: QDiagram) -> QDiagram:  #117 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
+def beneath(x: QDiagram, y: QDiagram) -> QDiagram:  #119 (line in Coconut source)
     """
     beneath :: QDiagram b v n m -> QDiagram b v n m -> QDiagram b v n m
     -- x under y
-    """  #121 (line in Coconut source)
-    return _coconut_tail_call_of(atop)(y, x)  #122 (line in Coconut source)
+    """  #123 (line in Coconut source)
+    return _coconut_tail_call_of(atop)(y, x)  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(beneath)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(beneath)  #119 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #125 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #127 (line in Coconut source)
 
-@_coconut_tco  #125 (line in Coconut source)
-def beside(v: Vector, x: _coconut_typevar_A_0, y: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #125 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
+def beside(v: Vector, x: _coconut_typevar_A_0, y: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #127 (line in Coconut source)
     """
     beside :: (Juxtaposable a, Semigroup a) => Vn a -> a -> a -> a
     -- y next to x, in the direction of v, with the origin of x
-    """  #129 (line in Coconut source)
-    return _coconut_tail_call_of(mappend)(x, juxtapose(v, x, y))  #130 (line in Coconut source)
+    """  #131 (line in Coconut source)
+    return _coconut_tail_call_of(mappend)(x, juxtapose(v, x, y))  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(beside)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(beside)  #127 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #133 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #135 (line in Coconut source)
 
-@_coconut_tco  #133 (line in Coconut source)
-def atDirection(d: Direction, x: _coconut_typevar_A_1, y: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #133 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def atDirection(d: Direction, x: _coconut_typevar_A_1, y: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #135 (line in Coconut source)
     """
     atDirection :: (Juxtaposable a, Semigroup a) => Direction v n -> a -> a -> a
-    """  #136 (line in Coconut source)
-    return _coconut_tail_call_of(beside)(fromDirection(d), x, y)  #137 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return _coconut_tail_call_of(beside)(fromDirection(d), x, y)  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(atDirection)  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(atDirection)  #135 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #140 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #142 (line in Coconut source)
 
-@_coconut_tco  #140 (line in Coconut source)
-def appends(x: _coconut_typevar_A_2, others: _coconut.typing.Iterable[(_coconut.typing.Tuple[Vector, _coconut_typevar_A_2])]) -> _coconut_typevar_A_2:  #140 (line in Coconut source)
+@_coconut_tco  #142 (line in Coconut source)
+def appends(x: _coconut_typevar_A_2, others: _coconut.typing.Iterable[(_coconut.typing.Tuple[Vector, _coconut_typevar_A_2])]) -> _coconut_typevar_A_2:  #142 (line in Coconut source)
     """
     appends :: (Juxtaposable a, Monoid a) => a -> [(Vn a, a)] -> a
     -- several things around x, which don't know about each other
-    """  #144 (line in Coconut source)
-    return _coconut_tail_call_of(mappend)(x, _balanced(mappend, [juxtapose(v, x, y) for v, y in others]))  #145 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of(mappend)(x, _balanced(mappend, [juxtapose(v, x, y) for v, y in others]))  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(appends)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(appends)  #142 (line in Coconut source)
 
 
-def _balanced(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #148 (line in Coconut source)
-    """A reduce of an associative function, in which nothing is part of more results than it has to."""  #149 (line in Coconut source)
-    def _coconut_lambda_0(ys: T.List[T.Any]):  #150 (line in Coconut source)
-        return [func(*pair) if len(pair) == 2 else pair[0] for pair in groupsof(2, ys)]  #151 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"T": lambda: T})  #150 (line in Coconut source)
+def _balanced(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #150 (line in Coconut source)
+    """A reduce of an associative function, in which nothing is part of more results than it has to."""  #151 (line in Coconut source)
+    def _coconut_lambda_0(ys: T.List[T.Any]):  #152 (line in Coconut source)
+        return [func(*pair) if len(pair) == 2 else pair[0] for pair in groupsof(2, ys)]  #153 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"T": lambda: T})  #152 (line in Coconut source)
 
 
 
-    halves = _coconut_lambda_0  #150 (line in Coconut source)
-    items = list(xs)  #153 (line in Coconut source)
-    return ((next)((dropwhile)(lambda ys: len(ys) > 1, (iterate)(halves, items))))[0] if items else mempty  #154 (line in Coconut source)
+    halves = _coconut_lambda_0  #152 (line in Coconut source)
+    items = list(xs)  #155 (line in Coconut source)
+    return (  #156 (line in Coconut source)
+        ((next)((dropwhile)(lambda ys: len(ys) > 1, (iterate)(halves, items))))[0]  #157 (line in Coconut source)
+        if items  #158 (line in Coconut source)
+        else mempty)  #159 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_balanced)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_balanced)  #150 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #157 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #163 (line in Coconut source)
 
-@_coconut_tco  #157 (line in Coconut source)
-def position(placed: _coconut.typing.Iterable[(_coconut.typing.Tuple[Point, _coconut_typevar_A_3])]) -> _coconut_typevar_A_3:  #157 (line in Coconut source)
+@_coconut_tco  #163 (line in Coconut source)
+def position(placed: _coconut.typing.Iterable[(_coconut.typing.Tuple[Point, _coconut_typevar_A_3])]) -> _coconut_typevar_A_3:  #163 (line in Coconut source)
     """
     position :: (HasOrigin a, Monoid a) => [(Point v n, a)] -> a
     -- things with their origins at points
-    """  #161 (line in Coconut source)
-    return _coconut_tail_call_of(_balanced)(mappend, (moveTo(p, x) for p, x in placed))  #162 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return _coconut_tail_call_of(_balanced)(mappend, (moveTo(p, x) for p, x in placed))  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(position)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(position)  #163 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #165 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #171 (line in Coconut source)
 
-@_coconut_tco  #165 (line in Coconut source)
-def atPoints(ps: T.Any, xs: _coconut.typing.Iterable[_coconut_typevar_A_4]) -> _coconut_typevar_A_4:  #165 (line in Coconut source)
+@_coconut_tco  #171 (line in Coconut source)
+def atPoints(ps: T.Any, xs: _coconut.typing.Iterable[_coconut_typevar_A_4]) -> _coconut_typevar_A_4:  #171 (line in Coconut source)
     """
     atPoints :: (HasOrigin a, Monoid a) => [Point v n] -> [a] -> a
     -- the points may also be a trail, whose vertices they are
-    """  #169 (line in Coconut source)
-    return _coconut_tail_call_of(position)(zip(toPoints(ps), xs))  #170 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    return _coconut_tail_call_of(position)(zip(toPoints(ps), xs))  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(atPoints)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(atPoints)  #171 (line in Coconut source)
 
 
-class _coconut_union_CatMethod(_coconut.union_base):  #173 (line in Coconut source)
+class _coconut_union_CatMethod(_coconut.union_base):  #179 (line in Coconut source)
     """
     data CatMethod
     -- whether what's between things in a row is measured from their edges, or
     --  from their origins
-    """  #178 (line in Coconut source)
-    __slots__ = ()  #173 (line in Coconut source)
-    if TYPE_CHECKING:  #173 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Cat], _coconut.typing.Type[Distrib]], ...]]'  #173 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_CatMethod]]'  #173 (line in Coconut source)
-    else:  #173 (line in Coconut source)
-        _coconut_union_variants = ('Cat', 'Distrib')  #173 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('CatMethod'))(_coconut_union_CatMethod)  #173 (line in Coconut source)
-class Cat(_coconut_union_CatMethod, _coconut.collections.namedtuple("Cat", ()), _coconut.union_variant):  #179 (line in Coconut source)
+    """  #184 (line in Coconut source)
     __slots__ = ()  #179 (line in Coconut source)
-    _coconut_is_data = True  #179 (line in Coconut source)
-    __match_args__ = ()  #179 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #179 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #179 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #179 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #179 (line in Coconut source)
-    def __eq__(self, other):  #179 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #179 (line in Coconut source)
-    def __hash__(self):  #179 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #179 (line in Coconut source)
-    if not TYPE_CHECKING:  #179 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #179 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #179 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #179 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #179 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #179 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #179 (line in Coconut source)
+    if TYPE_CHECKING:  #179 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Cat], _coconut.typing.Type[Distrib]], ...]]'  #179 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_CatMethod]]'  #179 (line in Coconut source)
+    else:  #179 (line in Coconut source)
+        _coconut_union_variants = ('Cat', 'Distrib')  #179 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('CatMethod'))(_coconut_union_CatMethod)  #179 (line in Coconut source)
+class Cat(_coconut_union_CatMethod, _coconut.collections.namedtuple("Cat", ()), _coconut.union_variant):  #185 (line in Coconut source)
+    __slots__ = ()  #185 (line in Coconut source)
+    _coconut_is_data = True  #185 (line in Coconut source)
+    __match_args__ = ()  #185 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #185 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #185 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #185 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #185 (line in Coconut source)
+    def __eq__(self, other):  #185 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #185 (line in Coconut source)
+    def __hash__(self):  #185 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #185 (line in Coconut source)
+    if not TYPE_CHECKING:  #185 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #185 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #185 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #185 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #185 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #185 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #185 (line in Coconut source)
 
-class Distrib(_coconut_union_CatMethod, _coconut.collections.namedtuple("Distrib", ()), _coconut.union_variant):  #180 (line in Coconut source)
-    __slots__ = ()  #180 (line in Coconut source)
-    _coconut_is_data = True  #180 (line in Coconut source)
-    __match_args__ = ()  #180 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #180 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #180 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #180 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #180 (line in Coconut source)
-    def __eq__(self, other):  #180 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #180 (line in Coconut source)
-    def __hash__(self):  #180 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #180 (line in Coconut source)
-    if not TYPE_CHECKING:  #180 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #180 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #180 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #180 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #180 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #180 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #180 (line in Coconut source)
+class Distrib(_coconut_union_CatMethod, _coconut.collections.namedtuple("Distrib", ()), _coconut.union_variant):  #186 (line in Coconut source)
+    __slots__ = ()  #186 (line in Coconut source)
+    _coconut_is_data = True  #186 (line in Coconut source)
+    __match_args__ = ()  #186 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #186 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #186 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #186 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #186 (line in Coconut source)
+    def __eq__(self, other):  #186 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #186 (line in Coconut source)
+    def __hash__(self):  #186 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #186 (line in Coconut source)
+    if not TYPE_CHECKING:  #186 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #186 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #186 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #186 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #186 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #186 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #186 (line in Coconut source)
 
 
 
-if TYPE_CHECKING:  #173 (line in Coconut source)
-    CatMethod = Cat | Distrib  #173 (line in Coconut source)
-else:  #173 (line in Coconut source)
-    _coconut_union_CatMethod.__union_variants__ = (Cat, Distrib)  #173 (line in Coconut source)
-    _coconut_union_CatMethod.__union__ = _coconut_union_CatMethod  #173 (line in Coconut source)
-    CatMethod = _coconut_union_CatMethod  #173 (line in Coconut source)
+if TYPE_CHECKING:  #179 (line in Coconut source)
+    CatMethod = Cat | Distrib  #179 (line in Coconut source)
+else:  #179 (line in Coconut source)
+    _coconut_union_CatMethod.__union_variants__ = (Cat, Distrib)  #179 (line in Coconut source)
+    _coconut_union_CatMethod.__union__ = _coconut_union_CatMethod  #179 (line in Coconut source)
+    CatMethod = _coconut_union_CatMethod  #179 (line in Coconut source)
 
-class CatOpts(_coconut.typing.NamedTuple("CatOpts", [("catMethod", 'CatMethod'), ("sep", 'float')])):  #183 (line in Coconut source)
+class CatOpts(_coconut.typing.NamedTuple("CatOpts", [("catMethod", 'CatMethod'), ("sep", 'float')])):  #189 (line in Coconut source)
     """
     data CatOpts n = CatOpts {_catMethod :: CatMethod, _sep :: n}
-    """  #186 (line in Coconut source)
+    """  #192 (line in Coconut source)
 
 
 #: catMethod :: Lens' (CatOpts n) CatMethod
-    __slots__ = ()  #183 (line in Coconut source)
-    _coconut_is_data = True  #183 (line in Coconut source)
-    __match_args__ = ('catMethod', 'sep')  #183 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #183 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #183 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #183 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #183 (line in Coconut source)
-    def __eq__(self, other):  #183 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #183 (line in Coconut source)
-    def __hash__(self):  #183 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #183 (line in Coconut source)
-    if not TYPE_CHECKING:  #183 (line in Coconut source)
-        catMethod: CatMethod  #183 (line in Coconut source)
-        sep: float  #183 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #183 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #183 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #183 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #183 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #183 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (catMethod, sep,) = _coconut.data_field_getters(2)  #183 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #183 (line in Coconut source)
-    def __new__(cls, catMethod: CatMethod=Cat(), sep: float=0):  #183 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (catMethod, sep))  #183 (line in Coconut source)
-    if not TYPE_CHECKING:  #183 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1]}  #183 (line in Coconut source)
-        _field_defaults = {"catMethod": __new__.__defaults__[0], "sep": __new__.__defaults__[1]}  #183 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('catMethod', 'sep'))  #183 (line in Coconut source)
+    __slots__ = ()  #189 (line in Coconut source)
+    _coconut_is_data = True  #189 (line in Coconut source)
+    __match_args__ = ('catMethod', 'sep')  #189 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #189 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #189 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #189 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #189 (line in Coconut source)
+    def __eq__(self, other):  #189 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #189 (line in Coconut source)
+    def __hash__(self):  #189 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #189 (line in Coconut source)
+    if not TYPE_CHECKING:  #189 (line in Coconut source)
+        catMethod: CatMethod  #189 (line in Coconut source)
+        sep: float  #189 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #189 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #189 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #189 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #189 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #189 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (catMethod, sep,) = _coconut.data_field_getters(2)  #189 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #189 (line in Coconut source)
+    def __new__(cls, catMethod: CatMethod=Cat(), sep: float=0):  #189 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (catMethod, sep))  #189 (line in Coconut source)
+    if not TYPE_CHECKING:  #189 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1]}  #189 (line in Coconut source)
+        _field_defaults = {"catMethod": __new__.__defaults__[0], "sep": __new__.__defaults__[1]}  #189 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('catMethod', 'sep'))  #189 (line in Coconut source)
 
-catMethod = lens(((lambda _coconut_obj: _coconut_obj.catMethod) if TYPE_CHECKING else _coconut.operator.attrgetter("catMethod")), lambda opts, x: opts._replace(catMethod=x))  #190 (line in Coconut source)
+catMethod = lens(((lambda _coconut_obj: _coconut_obj.catMethod) if TYPE_CHECKING else _coconut.operator.attrgetter("catMethod")), lambda opts, x: opts._replace(catMethod=x))  #196 (line in Coconut source)
 
 #: sep :: Lens' (CatOpts n) n
-sep = lens(((lambda _coconut_obj: _coconut_obj.sep) if TYPE_CHECKING else _coconut.operator.attrgetter("sep")), lambda opts, x: opts._replace(sep=x))  #193 (line in Coconut source)
+sep = lens(((lambda _coconut_obj: _coconut_obj.sep) if TYPE_CHECKING else _coconut.operator.attrgetter("sep")), lambda opts, x: opts._replace(sep=x))  #199 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #196 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #202 (line in Coconut source)
 
-@_coconut_tco  #196 (line in Coconut source)
-def cat(v: Vector, xs: _coconut.typing.Iterable[_coconut_typevar_A_5]) -> _coconut_typevar_A_5:  #196 (line in Coconut source)
+@_coconut_tco  #202 (line in Coconut source)
+def cat(v: Vector, xs: _coconut.typing.Iterable[_coconut_typevar_A_5]) -> _coconut_typevar_A_5:  #202 (line in Coconut source)
     """
     cat :: (HasOrigin a, Juxtaposable a, Monoid a) => v n -> [a] -> a
     -- things in a row in the direction of v, with the origin of the first one
-    """  #200 (line in Coconut source)
-    return _coconut_tail_call_of(cat_)(v, CatOpts(), xs)  #201 (line in Coconut source)
+    """  #206 (line in Coconut source)
+    return _coconut_tail_call_of(cat_)(v, CatOpts(), xs)  #207 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cat)  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cat)  #202 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #204 (line in Coconut source)
-    _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #204 (line in Coconut source)
-    @_coconut_tco  #204 (line in Coconut source)
-    def cat_(v: Vector, opts: CatOpts, xs: _coconut.typing.Iterable[_coconut_typevar_A_6]) -> _coconut_typevar_A_6:  #204 (line in Coconut source)
+if TYPE_CHECKING:  #210 (line in Coconut source)
+    _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #210 (line in Coconut source)
+    @_coconut_tco  #210 (line in Coconut source)
+    def cat_(v: Vector, opts: CatOpts, xs: _coconut.typing.Iterable[_coconut_typevar_A_6]) -> _coconut_typevar_A_6:  #210 (line in Coconut source)
         """
     cat' :: (HasOrigin a, Juxtaposable a, Monoid a) => v n -> CatOpts n -> [a] -> a
-    """  #204 (line in Coconut source)
+    """  #210 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #204 (line in Coconut source)
-            if _coconut.isinstance(opts, CatOpts):  #204 (line in Coconut source)
-                pass  #204 (line in Coconut source)
-            else:  #204 (line in Coconut source)
-                _coconut.match_must_be_total(opts)  #204 (line in Coconut source)
-        if _coconut.isinstance(opts, CatOpts) and _coconut.isinstance(opts.catMethod, Distrib) and _coconut.bool():  #209 (line in Coconut source)
-            _coconut_case_s_0 = opts.sep  #209 (line in Coconut source)
-            step = signorm(v) * _coconut_case_s_0  #210 (line in Coconut source)
-            return position(((P(step * i), x) for i, x in enumerate(xs)))  #211 (line in Coconut source)
-        if _coconut.isinstance(opts, CatOpts):  #212 (line in Coconut source)
-            _coconut_case_s_1 = opts.sep  #212 (line in Coconut source)
-            back = signorm(v) * -_coconut_case_s_1  #213 (line in Coconut source)
-            return _balanced(lambda x, y: mappend(x, moveOriginBy(back, juxtapose(v, x, y))), xs)  #214 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #210 (line in Coconut source)
+            if _coconut.isinstance(opts, CatOpts):  #210 (line in Coconut source)
+                pass  #210 (line in Coconut source)
+            else:  #210 (line in Coconut source)
+                _coconut.match_must_be_total(opts)  #210 (line in Coconut source)
+        if _coconut.isinstance(opts, CatOpts) and _coconut.isinstance(opts.catMethod, Distrib) and _coconut.bool():  #215 (line in Coconut source)
+            _coconut_case_s_0 = opts.sep  #215 (line in Coconut source)
+            step = signorm(v) * _coconut_case_s_0  #216 (line in Coconut source)
+            return position(((P(step * i), x) for i, x in enumerate(xs)))  #217 (line in Coconut source)
+        if _coconut.isinstance(opts, CatOpts):  #218 (line in Coconut source)
+            _coconut_case_s_1 = opts.sep  #218 (line in Coconut source)
+            back = signorm(v) * -_coconut_case_s_1  #219 (line in Coconut source)
+            return _balanced(  #220 (line in Coconut source)
+                lambda x, y: mappend(x, moveOriginBy(back, juxtapose(v, x, y))), xs)  #221 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #204 (line in Coconut source)
-else:  #204 (line in Coconut source)
-    @_coconut_tco  #204 (line in Coconut source)
-    @_coconut_match_params('2 v, opts, xs', {"v": 'Vector', "opts": 'CatOpts'})  #207 (line in Coconut source)
-    def cat_(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #204 (line in Coconut source)
+        raise _coconut.NotImplementedError  #210 (line in Coconut source)
+else:  #210 (line in Coconut source)
+    @_coconut_tco  #210 (line in Coconut source)
+    @_coconut_match_params('2 v, opts, xs', {"v": 'Vector', "opts": 'CatOpts'})  #213 (line in Coconut source)
+    def cat_(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #210 (line in Coconut source)
         """
     cat' :: (HasOrigin a, Juxtaposable a, Monoid a) => v n -> CatOpts n -> [a] -> a
-    """  #204 (line in Coconut source)
+    """  #210 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #204 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #204 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #210 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #210 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #204 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #204 (line in Coconut source)
-        if not _coconut_match_check_0:  #209 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #209 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("v" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("xs" in _coconut_match_kwargs)):  #209 (line in Coconut source)
-                _coconut_match_set_name_v = _coconut_match_args[0]  #209 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1]  #209 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("xs")  #209 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, CatOpts):  #209 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is CatOpts and _coconut.len(_coconut_match_temp_0) == 2 else _coconut_match_data_fields(_coconut_match_temp_0, CatOpts, 'CatOpts', 2)  #209 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_1  #209 (line in Coconut source)
-                    if _coconut_match_temp_2 is not None:  #209 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut_match_temp_2[0]  #209 (line in Coconut source)
-                        _coconut_match_set_name_s = _coconut_match_temp_2[1]  #209 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_3, Distrib):  #209 (line in Coconut source)
-                            _coconut_match_temp_4 = _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is Distrib and _coconut.len(_coconut_match_temp_3) == 0 else _coconut_match_data_fields(_coconut_match_temp_3, Distrib, 'Distrib', 0)  #209 (line in Coconut source)
-                            if _coconut_match_temp_4 is not None:  #209 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #209 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #209 (line in Coconut source)
-            if _coconut_match_check_0:  #209 (line in Coconut source)
-                v = _coconut_match_set_name_v  #209 (line in Coconut source)
-                s = _coconut_match_set_name_s  #209 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #209 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #210 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #210 (line in Coconut source)
+        if not _coconut_match_check_0:  #215 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #215 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("v" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("xs" in _coconut_match_kwargs)):  #215 (line in Coconut source)
+                _coconut_match_set_name_v = _coconut_match_args[0]  #215 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1]  #215 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("xs")  #215 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, CatOpts):  #215 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is CatOpts and _coconut.len(_coconut_match_temp_0) == 2 else _coconut_match_data_fields(_coconut_match_temp_0, CatOpts, 'CatOpts', 2)  #215 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_1  #215 (line in Coconut source)
+                    if _coconut_match_temp_2 is not None:  #215 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_temp_2[0]  #215 (line in Coconut source)
+                        _coconut_match_set_name_s = _coconut_match_temp_2[1]  #215 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_3, Distrib):  #215 (line in Coconut source)
+                            _coconut_match_temp_4 = _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is Distrib and _coconut.len(_coconut_match_temp_3) == 0 else _coconut_match_data_fields(_coconut_match_temp_3, Distrib, 'Distrib', 0)  #215 (line in Coconut source)
+                            if _coconut_match_temp_4 is not None:  #215 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #215 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #215 (line in Coconut source)
+            if _coconut_match_check_0:  #215 (line in Coconut source)
+                v = _coconut_match_set_name_v  #215 (line in Coconut source)
+                s = _coconut_match_set_name_s  #215 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #215 (line in Coconut source)
 
-                step = signorm(v) * s  #210 (line in Coconut source)
-                return _coconut_tail_call_of(position)(((P(step * i), x) for i, x in enumerate(xs)))  #211 (line in Coconut source)
+                step = signorm(v) * s  #216 (line in Coconut source)
+                return _coconut_tail_call_of(position)(((P(step * i), x) for i, x in enumerate(xs)))  #217 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #212 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #212 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("v" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("xs" in _coconut_match_kwargs)):  #212 (line in Coconut source)
-                _coconut_match_set_name_v = _coconut_match_args[0]  #212 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[1]  #212 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("xs")  #212 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_5, CatOpts):  #212 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_temp_5 if _coconut_type(_coconut_match_temp_5) is CatOpts and _coconut.len(_coconut_match_temp_5) == 2 else _coconut_match_data_fields(_coconut_match_temp_5, CatOpts, 'CatOpts', 2)  #212 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_6  #212 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #212 (line in Coconut source)
-                        _coconut_match_set_name_s = _coconut_match_temp_7[1]  #212 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #212 (line in Coconut source)
-                            _coconut_match_check_0 = True  #212 (line in Coconut source)
-            if _coconut_match_check_0:  #212 (line in Coconut source)
-                v = _coconut_match_set_name_v  #212 (line in Coconut source)
-                s = _coconut_match_set_name_s  #212 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #212 (line in Coconut source)
+        if not _coconut_match_check_0:  #218 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #218 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("v" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("xs" in _coconut_match_kwargs)):  #218 (line in Coconut source)
+                _coconut_match_set_name_v = _coconut_match_args[0]  #218 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1]  #218 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("xs")  #218 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_5, CatOpts):  #218 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_temp_5 if _coconut_type(_coconut_match_temp_5) is CatOpts and _coconut.len(_coconut_match_temp_5) == 2 else _coconut_match_data_fields(_coconut_match_temp_5, CatOpts, 'CatOpts', 2)  #218 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_6  #218 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #218 (line in Coconut source)
+                        _coconut_match_set_name_s = _coconut_match_temp_7[1]  #218 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #218 (line in Coconut source)
+                            _coconut_match_check_0 = True  #218 (line in Coconut source)
+            if _coconut_match_check_0:  #218 (line in Coconut source)
+                v = _coconut_match_set_name_v  #218 (line in Coconut source)
+                s = _coconut_match_set_name_s  #218 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #218 (line in Coconut source)
 
-                back = signorm(v) * -s  #213 (line in Coconut source)
-                return _coconut_tail_call_of(_balanced)(lambda x, y: mappend(x, moveOriginBy(back, juxtapose(v, x, y))), xs)  #214 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #204 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def cat_[A]:', _coconut_match_args, _coconut_match_kwargs)  #204 (line in Coconut source)
+                back = signorm(v) * -s  #219 (line in Coconut source)
+                return _coconut_tail_call_of(_balanced)(  #220 (line in Coconut source)
+                    lambda x, y: mappend(x, moveOriginBy(back, juxtapose(v, x, y))), xs)  #221 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #210 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def cat_[A]:', _coconut_match_args, _coconut_match_kwargs)  #210 (line in Coconut source)
 
-@_coconut_tco  #217 (line in Coconut source)
-def composeAligned(  #217 (line in Coconut source)
-    aligned: _coconut.typing.Callable[[QDiagram], QDiagram], compose: _coconut.typing.Callable[[T.List[QDiagram]], QDiagram], ds: _coconut.typing.Iterable[QDiagram]  #218 (line in Coconut source)
-    ) -> QDiagram:  #219 (line in Coconut source)
+
+
+
+@_coconut_tco  #225 (line in Coconut source)
+def composeAligned(  #225 (line in Coconut source)
+    aligned: _coconut.typing.Callable[[QDiagram], QDiagram],  #226 (line in Coconut source)
+    compose: _coconut.typing.Callable[[T.List[QDiagram]], QDiagram],  #227 (line in Coconut source)
+    ds: _coconut.typing.Iterable[QDiagram]  #228 (line in Coconut source)
+    ) -> QDiagram:  #229 (line in Coconut source)
     """
     composeAligned
         :: (QDiagram b v n m -> QDiagram b v n m)
@@ -561,72 +569,72 @@ def composeAligned(  #217 (line in Coconut source)
         -> [QDiagram b v n m] -> QDiagram b v n m
     -- puts diagrams together once they are aligned, and then moves the origin
     --  back to where the first one had it
-    """  #227 (line in Coconut source)
-    items = list(ds)  #228 (line in Coconut source)
-    if not items:  #229 (line in Coconut source)
-        return _coconut_tail_call_of(compose)([])  #230 (line in Coconut source)
-    composed = compose(list(map(aligned, items)))  #231 (line in Coconut source)
+    """  #237 (line in Coconut source)
+    items = list(ds)  #238 (line in Coconut source)
+    if not items:  #239 (line in Coconut source)
+        return _coconut_tail_call_of(compose)([])  #240 (line in Coconut source)
+    composed = compose(list(map(aligned, items)))  #241 (line in Coconut source)
 # an empty name is put on the first origin, which others inside can't be mistaken for
-    _coconut_case_match_to_0 = lookupName((), aligned(named((), (_coconut_op_U2e_U3e_U3e)((), items[0]))))  #233 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #234 (line in Coconut source)
-    if TYPE_CHECKING:  #234 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #234 (line in Coconut source)
-        _coconut_match_set_name_sub = _coconut_sentinel  #234 (line in Coconut source)
-        sub = _coconut_sentinel  #234 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #234 (line in Coconut source)
-        _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #234 (line in Coconut source)
-        if _coconut_match_temp_8 is not None:  #234 (line in Coconut source)
-            _coconut_match_set_name_sub = _coconut_match_temp_8[0]  #234 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #234 (line in Coconut source)
-    if _coconut_case_match_check_0:  #234 (line in Coconut source)
-        sub = _coconut_match_set_name_sub  #234 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #234 (line in Coconut source)
-        return _coconut_tail_call_of(moveOriginTo)(location(sub), composed)  #235 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #236 (line in Coconut source)
-        if TYPE_CHECKING:  #236 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #236 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #236 (line in Coconut source)
-            _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #236 (line in Coconut source)
-            if _coconut_match_temp_9 is not None:  #236 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #236 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #236 (line in Coconut source)
-            return composed  #237 (line in Coconut source)
+    _coconut_case_match_to_0 = lookupName((), aligned(named((), (_coconut_op_U2e_U3e_U3e)((), items[0]))))  #243 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #244 (line in Coconut source)
+    if TYPE_CHECKING:  #244 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #244 (line in Coconut source)
+        _coconut_match_set_name_sub = _coconut_sentinel  #244 (line in Coconut source)
+        sub = _coconut_sentinel  #244 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #244 (line in Coconut source)
+        _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #244 (line in Coconut source)
+        if _coconut_match_temp_8 is not None:  #244 (line in Coconut source)
+            _coconut_match_set_name_sub = _coconut_match_temp_8[0]  #244 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #244 (line in Coconut source)
+    if _coconut_case_match_check_0:  #244 (line in Coconut source)
+        sub = _coconut_match_set_name_sub  #244 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #244 (line in Coconut source)
+        return _coconut_tail_call_of(moveOriginTo)(location(sub), composed)  #245 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #246 (line in Coconut source)
+        if TYPE_CHECKING:  #246 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #246 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #246 (line in Coconut source)
+            _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #246 (line in Coconut source)
+            if _coconut_match_temp_9 is not None:  #246 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #246 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #246 (line in Coconut source)
+            return composed  #247 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #233 (line in Coconut source)
-        if TYPE_CHECKING:  #233 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #233 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #233 (line in Coconut source)
-                _coconut.match_already_handled()  #233 (line in Coconut source)
-            else:  #233 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #233 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #233 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #243 (line in Coconut source)
+        if TYPE_CHECKING:  #243 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #243 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #243 (line in Coconut source)
+                _coconut.match_already_handled()  #243 (line in Coconut source)
+            else:  #243 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #243 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #243 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(composeAligned)  #217 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(composeAligned)  #225 (line in Coconut source)
 
 
-__all__ = [  #240 (line in Coconut source)
-    "withEnvelope",  #241 (line in Coconut source)
-    "withTrace",  #242 (line in Coconut source)
-    "phantom",  #243 (line in Coconut source)
-    "pad",  #244 (line in Coconut source)
-    "frame",  #245 (line in Coconut source)
-    "strut",  #246 (line in Coconut source)
-    "extrudeEnvelope",  #247 (line in Coconut source)
-    "intrudeEnvelope",  #248 (line in Coconut source)
-    "atop",  #249 (line in Coconut source)
-    "beneath",  #250 (line in Coconut source)
-    "beside",  #251 (line in Coconut source)
-    "atDirection",  #252 (line in Coconut source)
-    "appends",  #253 (line in Coconut source)
-    "position",  #254 (line in Coconut source)
-    "atPoints",  #255 (line in Coconut source)
-    "CatMethod",  #256 (line in Coconut source)
-    "Cat",  #257 (line in Coconut source)
-    "Distrib",  #258 (line in Coconut source)
-    "CatOpts",  #259 (line in Coconut source)
-    "catMethod",  #260 (line in Coconut source)
-    "sep",  #261 (line in Coconut source)
-    "cat",  #262 (line in Coconut source)
-    "cat_",  #263 (line in Coconut source)
-    "composeAligned"]  #264 (line in Coconut source)
+__all__ = [  #250 (line in Coconut source)
+    "withEnvelope",  #251 (line in Coconut source)
+    "withTrace",  #252 (line in Coconut source)
+    "phantom",  #253 (line in Coconut source)
+    "pad",  #254 (line in Coconut source)
+    "frame",  #255 (line in Coconut source)
+    "strut",  #256 (line in Coconut source)
+    "extrudeEnvelope",  #257 (line in Coconut source)
+    "intrudeEnvelope",  #258 (line in Coconut source)
+    "atop",  #259 (line in Coconut source)
+    "beneath",  #260 (line in Coconut source)
+    "beside",  #261 (line in Coconut source)
+    "atDirection",  #262 (line in Coconut source)
+    "appends",  #263 (line in Coconut source)
+    "position",  #264 (line in Coconut source)
+    "atPoints",  #265 (line in Coconut source)
+    "CatMethod",  #266 (line in Coconut source)
+    "Cat",  #267 (line in Coconut source)
+    "Distrib",  #268 (line in Coconut source)
+    "CatOpts",  #269 (line in Coconut source)
+    "catMethod",  #270 (line in Coconut source)
+    "sep",  #271 (line in Coconut source)
+    "cat",  #272 (line in Coconut source)
+    "cat_",  #273 (line in Coconut source)
+    "composeAligned"]  #274 (line in Coconut source)

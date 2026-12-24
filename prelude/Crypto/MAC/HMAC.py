@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x81ee992
+# __coconut_hash__ = 0xdd21b5b3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Crypto/MAC/HMAC.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -104,190 +104,197 @@ from prelude.Crypto.Hash import hashInitWith  #13 (line in Coconut source)
 from prelude.Crypto.Hash import hashUpdate  #13 (line in Coconut source)
 from prelude.Crypto.Hash import hashUpdates  #13 (line in Coconut source)
 from prelude.Crypto.Hash import hashWith  #13 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import HashAlgorithm  #14 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import hashBlockSize  #14 (line in Coconut source)
-from prelude.Data.ByteArray import ByteArrayAccess  #15 (line in Coconut source)
-from prelude.Data.ByteArray import constEq  #15 (line in Coconut source)
-from prelude.Data.ByteArray import convert  #15 (line in Coconut source)
-from prelude.Data.ByteArray import xor  #15 (line in Coconut source)
-import prelude.Crypto.Hash as _Hash  #16 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import HashAlgorithm  #21 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import hashBlockSize  #21 (line in Coconut source)
+from prelude.Data.ByteArray import ByteArrayAccess  #22 (line in Coconut source)
+from prelude.Data.ByteArray import constEq  #22 (line in Coconut source)
+from prelude.Data.ByteArray import convert  #22 (line in Coconut source)
+from prelude.Data.ByteArray import xor  #22 (line in Coconut source)
+import prelude.Crypto.Hash as _Hash  #23 (line in Coconut source)
 
 
-class HMAC(_coconut.typing.NamedTuple("HMAC", [("hmacGetDigest", 'Digest')])):  #19 (line in Coconut source)
+class HMAC(_coconut.typing.NamedTuple("HMAC", [("hmacGetDigest", 'Digest')])):  #26 (line in Coconut source)
     """
     newtype HMAC a = HMAC {hmacGetDigest :: Digest a}
-    """  #22 (line in Coconut source)
+    """  #29 (line in Coconut source)
 
-    __slots__ = ()  #19 (line in Coconut source)
-    _coconut_is_data = True  #19 (line in Coconut source)
-    __match_args__ = ('hmacGetDigest',)  #19 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
-    if not TYPE_CHECKING:  #19 (line in Coconut source)
-        hmacGetDigest: Digest  #19 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #19 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #19 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #19 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #19 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #19 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (hmacGetDigest,) = _coconut.data_field_getters(1)  #19 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
+    __slots__ = ()  #26 (line in Coconut source)
+    _coconut_is_data = True  #26 (line in Coconut source)
+    __match_args__ = ('hmacGetDigest',)  #26 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    if not TYPE_CHECKING:  #26 (line in Coconut source)
+        hmacGetDigest: Digest  #26 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #26 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (hmacGetDigest,) = _coconut.data_field_getters(1)  #26 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
 
-    @_coconut_tco  #24 (line in Coconut source)
-    def __eq__(self, other: object) -> bool:  #24 (line in Coconut source)
-        if TYPE_CHECKING:  #25 (line in Coconut source)
-            return (isinstance)(other, HMAC) and constEq(self.hmacGetDigest, T.cast(HMAC, other).hmacGetDigest)  #25 (line in Coconut source)
-        else:  #25 (line in Coconut source)
-            _coconut_tail_operand_0 = (isinstance)(other, HMAC)  #25 (line in Coconut source)
-            if not _coconut_tail_operand_0:  #25 (line in Coconut source)
-                return _coconut_tail_operand_0  #25 (line in Coconut source)
-            return _coconut_tail_call_of(constEq)(self.hmacGetDigest, T.cast(HMAC, other).hmacGetDigest)  #25 (line in Coconut source)
-
-
-
-    def __ne__(self, other: object) -> bool:  #27 (line in Coconut source)
-        return not self == other  #27 (line in Coconut source)
-
-
-    def __hash__(self) -> int:  #29 (line in Coconut source)
-        return hash(self.hmacGetDigest)  #29 (line in Coconut source)
-
-
-    def __bytes__(self) -> bytes:  #31 (line in Coconut source)
-        return self.hmacGetDigest.digest  #31 (line in Coconut source)
+    @_coconut_tco  #31 (line in Coconut source)
+    def __eq__(self, other: object) -> bool:  #31 (line in Coconut source)
+        if TYPE_CHECKING:  #32 (line in Coconut source)
+            return (isinstance)(other, HMAC) and constEq(  #32 (line in Coconut source)
+                self.hmacGetDigest, T.cast(HMAC, other).hmacGetDigest)  #33 (line in Coconut source)
+        else:  #32 (line in Coconut source)
+            _coconut_tail_operand_0 = (isinstance)(other, HMAC)  #32 (line in Coconut source)
+            if not _coconut_tail_operand_0:  #32 (line in Coconut source)
+                return _coconut_tail_operand_0  #32 (line in Coconut source)
+            return _coconut_tail_call_of(constEq)(  #32 (line in Coconut source)
+                self.hmacGetDigest, T.cast(HMAC, other).hmacGetDigest)  #33 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('hmacGetDigest',))  #31 (line in Coconut source)
+    def __ne__(self, other: object) -> bool:  #36 (line in Coconut source)
+        return not self == other  #36 (line in Coconut source)
 
-class Context(_coconut.typing.NamedTuple("Context", [("outer", '_Hash.Context'), ("inner", '_Hash.Context')])):  #34 (line in Coconut source)
+
+    def __hash__(self) -> int:  #38 (line in Coconut source)
+        return hash(self.hmacGetDigest)  #38 (line in Coconut source)
+
+
+    def __bytes__(self) -> bytes:  #40 (line in Coconut source)
+        return self.hmacGetDigest.digest  #40 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('hmacGetDigest',))  #40 (line in Coconut source)
+
+class Context(_coconut.typing.NamedTuple("Context", [("outer", '_Hash.Context'), ("inner", '_Hash.Context')])):  #43 (line in Coconut source)
     """
     data Context hashalg
     -- an HMAC of the bytes so far, which doesn't change: adding more makes a new one
-    """  #38 (line in Coconut source)
+    """  #47 (line in Coconut source)
 
-    __slots__ = ()  #34 (line in Coconut source)
-    _coconut_is_data = True  #34 (line in Coconut source)
-    __match_args__ = ('outer', 'inner')  #34 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #34 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #34 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #34 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #34 (line in Coconut source)
-    def __eq__(self, other):  #34 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #34 (line in Coconut source)
-    def __hash__(self):  #34 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #34 (line in Coconut source)
-    if not TYPE_CHECKING:  #34 (line in Coconut source)
-        outer: _Hash.Context  #34 (line in Coconut source)
-        inner: _Hash.Context  #34 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #34 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #34 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #34 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #34 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (outer, inner,) = _coconut.data_field_getters(2)  #34 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #34 (line in Coconut source)
+    __slots__ = ()  #43 (line in Coconut source)
+    _coconut_is_data = True  #43 (line in Coconut source)
+    __match_args__ = ('outer', 'inner')  #43 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #43 (line in Coconut source)
+    def __eq__(self, other):  #43 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #43 (line in Coconut source)
+    def __hash__(self):  #43 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #43 (line in Coconut source)
+    if not TYPE_CHECKING:  #43 (line in Coconut source)
+        outer: _Hash.Context  #43 (line in Coconut source)
+        inner: _Hash.Context  #43 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #43 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #43 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #43 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #43 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (outer, inner,) = _coconut.data_field_getters(2)  #43 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
 
-    def __repr__(self) -> str:  #40 (line in Coconut source)
-        return "<Context>"  #40 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('outer', 'inner'))  #40 (line in Coconut source)
-
-@_coconut_tco  #43 (line in Coconut source)
-def _fit_key(alg: HashAlgorithm, key: bytes) -> bytes:  #43 (line in Coconut source)
-    """A key that's as long as a block of the hash."""  #44 (line in Coconut source)
-    _coconut_where_size_0 = hashBlockSize(alg)  #46 (line in Coconut source)
-    _coconut_where_fitting_0 = key if len(key) <= _coconut_where_size_0 else convert(hashWith(alg, key))  #47 (line in Coconut source)
+    def __repr__(self) -> str:  #49 (line in Coconut source)
+        return "<Context>"  #49 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_coconut_where_fitting_0.ljust)(_coconut_where_size_0, b"\0")  #45 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fit_key)  #43 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('outer', 'inner'))  #49 (line in Coconut source)
+
+@_coconut_tco  #52 (line in Coconut source)
+def _fit_key(alg: HashAlgorithm, key: bytes) -> bytes:  #52 (line in Coconut source)
+    """A key that's as long as a block of the hash."""  #53 (line in Coconut source)
+    _coconut_where_size_0 = hashBlockSize(alg)  #55 (line in Coconut source)
+    _coconut_where_fitting_0 = key if len(key) <= _coconut_where_size_0 else convert(hashWith(alg, key))  #56 (line in Coconut source)
 
 
-@_coconut_tco  #50 (line in Coconut source)
-def hmac(alg: HashAlgorithm, key: ByteArrayAccess, message: ByteArrayAccess) -> HMAC:  #50 (line in Coconut source)
+    return _coconut_tail_call_of(_coconut_where_fitting_0.ljust)(_coconut_where_size_0, b"\0")  #54 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fit_key)  #52 (line in Coconut source)
+
+
+@_coconut_tco  #59 (line in Coconut source)
+def hmac(alg: HashAlgorithm, key: ByteArrayAccess, message: ByteArrayAccess) -> HMAC:  #59 (line in Coconut source)
     """
     hmac :: (ByteArrayAccess key, ByteArrayAccess message, HashAlgorithm a) => key -> message -> HMAC a
     -- with the algorithm first, which Haskell tells from the type
-    """  #54 (line in Coconut source)
-    return _coconut_tail_call_of(finalize)(update(initialize(alg, key), message))  #55 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call_of(finalize)(update(initialize(alg, key), message))  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hmac)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hmac)  #59 (line in Coconut source)
 
 
-@_coconut_tco  #58 (line in Coconut source)
-def hmacLazy(alg: HashAlgorithm, key: ByteArrayAccess, chunks: _coconut.typing.Iterable[ByteArrayAccess]) -> HMAC:  #58 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def hmacLazy(  #67 (line in Coconut source)
+    alg: HashAlgorithm,  #68 (line in Coconut source)
+    key: ByteArrayAccess,  #69 (line in Coconut source)
+    chunks: _coconut.typing.Iterable[ByteArrayAccess]  #70 (line in Coconut source)
+    ) -> HMAC:  #71 (line in Coconut source)
     """
     hmacLazy :: (ByteArrayAccess key, HashAlgorithm a) => key -> Lazy.ByteString -> HMAC a
     -- of a message in chunks, one at a time
-    """  #62 (line in Coconut source)
-    return _coconut_tail_call_of(finalize)(updates(initialize(alg, key), chunks))  #63 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return _coconut_tail_call_of(finalize)(updates(initialize(alg, key), chunks))  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hmacLazy)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hmacLazy)  #67 (line in Coconut source)
 
 
-def initialize(alg: HashAlgorithm, key: ByteArrayAccess) -> Context:  #66 (line in Coconut source)
+def initialize(alg: HashAlgorithm, key: ByteArrayAccess) -> Context:  #79 (line in Coconut source)
     """
     initialize :: (ByteArrayAccess key, HashAlgorithm a) => key -> Context a
-    """  #69 (line in Coconut source)
-    _coconut_where_fitted_0 = _fit_key(alg, convert(key))  #71 (line in Coconut source)
-    @_coconut_tco  #72 (line in Coconut source)
-    def _coconut_lambda_0(pad: int):  #72 (line in Coconut source)
-        return _coconut_tail_call_of(hashUpdate)(hashInitWith(alg), xor(_coconut_where_fitted_0, bytes([pad,]) * len(_coconut_where_fitted_0)))  #72 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  #72 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    _coconut_where_fitted_0 = _fit_key(alg, convert(key))  #84 (line in Coconut source)
+    @_coconut_tco  #85 (line in Coconut source)
+    def _coconut_lambda_0(pad: int):  #85 (line in Coconut source)
+        return _coconut_tail_call_of(hashUpdate)(  #85 (line in Coconut source)
+            hashInitWith(alg), xor(_coconut_where_fitted_0, bytes([pad,]) * len(_coconut_where_fitted_0)))  #86 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  #85 (line in Coconut source)
 
 
 
-    _coconut_where_start_0 = _coconut_lambda_0  #72 (line in Coconut source)
+    _coconut_where_start_0 = _coconut_lambda_0  #85 (line in Coconut source)
 
 
-    return Context(_coconut_where_start_0(0x5c), _coconut_where_start_0(0x36))  #70 (line in Coconut source)
+    return Context(_coconut_where_start_0(0x5c), _coconut_where_start_0(0x36))  #83 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(initialize)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(initialize)  #79 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def update(ctx: Context, b: ByteArrayAccess) -> Context:  #75 (line in Coconut source)
+@_coconut_tco  #90 (line in Coconut source)
+def update(ctx: Context, b: ByteArrayAccess) -> Context:  #90 (line in Coconut source)
     """
     update :: (ByteArrayAccess message, HashAlgorithm a) => Context a -> message -> Context a
-    """  #78 (line in Coconut source)
-    return _coconut_tail_call_of(updates)(ctx, [b,])  #79 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(updates)(ctx, [b,])  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #90 (line in Coconut source)
 
 
-def updates(ctx: Context, bs: _coconut.typing.Iterable[ByteArrayAccess]) -> Context:  #82 (line in Coconut source)
+def updates(ctx: Context, bs: _coconut.typing.Iterable[ByteArrayAccess]) -> Context:  #97 (line in Coconut source)
     """
     updates :: (ByteArrayAccess message, HashAlgorithm a) => Context a -> [message] -> Context a
-    """  #85 (line in Coconut source)
-    return Context(ctx.outer, hashUpdates(ctx.inner, bs))  #86 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return Context(ctx.outer, hashUpdates(ctx.inner, bs))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(updates)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(updates)  #97 (line in Coconut source)
 
 
-def finalize(ctx: Context) -> HMAC:  #89 (line in Coconut source)
+def finalize(ctx: Context) -> HMAC:  #104 (line in Coconut source)
     """
     finalize :: HashAlgorithm a => Context a -> HMAC a
-    """  #92 (line in Coconut source)
-    return HMAC(hashFinalize(hashUpdate(ctx.outer, hashFinalize(ctx.inner))))  #93 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return HMAC(hashFinalize(hashUpdate(ctx.outer, hashFinalize(ctx.inner))))  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(finalize)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(finalize)  #104 (line in Coconut source)
 
 
-__all__ = [  #96 (line in Coconut source)
-    "HMAC",  #97 (line in Coconut source)
-    "Context",  #98 (line in Coconut source)
-    "hmac",  #99 (line in Coconut source)
-    "hmacLazy",  #100 (line in Coconut source)
-    "initialize",  #101 (line in Coconut source)
-    "update",  #102 (line in Coconut source)
-    "updates",  #103 (line in Coconut source)
-    "finalize"]  #104 (line in Coconut source)
+__all__ = [  #111 (line in Coconut source)
+    "HMAC",  #112 (line in Coconut source)
+    "Context",  #113 (line in Coconut source)
+    "hmac",  #114 (line in Coconut source)
+    "hmacLazy",  #115 (line in Coconut source)
+    "initialize",  #116 (line in Coconut source)
+    "update",  #117 (line in Coconut source)
+    "updates",  #118 (line in Coconut source)
+    "finalize"]  #119 (line in Coconut source)

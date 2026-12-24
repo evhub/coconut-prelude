@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfc873d52
+# __coconut_hash__ = 0xc5b1513d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Toml/Parser/Item.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -299,82 +299,87 @@ def setTableName(name: Key, item: TomlItem) -> TomlItem:  #51 (line in Coconut s
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(setTableName)  #51 (line in Coconut source)
 
 
-inlineTableP: Parsec[Table] = between(text("{"), text("}"), sepEndBy(lazy(lambda: keyValP), text(","))).__fmap__(Table)  #59 (line in Coconut source)
+inlineTableP: Parsec[Table] = between(  #59 (line in Coconut source)
+    text("{"), text("}"), sepEndBy(lazy(lambda: keyValP), text(","))  #60 (line in Coconut source)
+    ).__fmap__(Table)  #61 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #59 (line in Coconut source)
 
 #: inlineTableArrayP :: Parser (NonEmpty Table)
-inlineTableArrayP: Parsec[T.List[Table]] = between(text("["), text("]"), sepEndBy1(inlineTableP, text(",")))  #62 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #62 (line in Coconut source)
+inlineTableArrayP: Parsec[T.List[Table]] = between(  #64 (line in Coconut source)
+    text("["), text("]"), sepEndBy1(inlineTableP, text(",")))  #65 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #64 (line in Coconut source)
 
 
-@do  #65 (line in Coconut source)
-async def _key_val() -> Parsec[TomlItem]:  #66 (line in Coconut source)
-    name = await ((_coconut_op_U3c_U2a)(keyP, _inline(string("="))))  #67 (line in Coconut source)
-    return (  #68 (line in Coconut source)
-        (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3c_U3f_U3e)(inlineTableP.__fmap__(_coconut_partial(InlineTable, name)), "inline table")), ((_coconut_op_U3c_U3f_U3e)(  #69 (line in Coconut source)
-        try_(inlineTableArrayP).__fmap__(_coconut_partial(InlineTableArray, name)), "inline array of tables"))), ((_coconut_op_U3c_U3f_U3e)(  #70 (line in Coconut source)
-        anyValueP.__fmap__(_coconut_partial(KeyVal, name)), "key-value pair"))))  #71 (line in Coconut source)
+@do  #69 (line in Coconut source)
+async def _key_val() -> Parsec[TomlItem]:  #70 (line in Coconut source)
+    name = await ((_coconut_op_U3c_U2a)(keyP, _inline(string("="))))  #71 (line in Coconut source)
+    return (  #72 (line in Coconut source)
+        (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3c_U3f_U3e)(inlineTableP.__fmap__(_coconut_partial(InlineTable, name)), "inline table")), ((_coconut_op_U3c_U3f_U3e)(  #73 (line in Coconut source)
+            try_(inlineTableArrayP).__fmap__(_coconut_partial(InlineTableArray, name)),  #75 (line in Coconut source)
+            "inline array of tables"))), ((_coconut_op_U3c_U3f_U3e)(  #76 (line in Coconut source)
+        anyValueP.__fmap__(_coconut_partial(KeyVal, name)), "key-value pair"))))  #78 (line in Coconut source)
 
 
 #: keyValP :: Parser TomlItem
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_key_val)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_key_val)  #69 (line in Coconut source)
 
 
-keyValP: Parsec[TomlItem] = _key_val()  #76 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #76 (line in Coconut source)
+keyValP: Parsec[TomlItem] = _key_val()  #83 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #83 (line in Coconut source)
 
 #: tomlItemP :: Parser TomlItem
-tomlItemP: Parsec[TomlItem] = (  #79 (line in Coconut source)
-    (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3c_U3f_U3e)(try_(tableNameP).__fmap__(TableName), "table name")), ((_coconut_op_U3c_U3f_U3e)(  #80 (line in Coconut source)
-    tableArrayNameP.__fmap__(TableArrayName), "array of tables name"))),  #81 (line in Coconut source)
-    keyValP))  #82 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #79 (line in Coconut source)
+tomlItemP: Parsec[TomlItem] = (  #86 (line in Coconut source)
+    (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3c_U3f_U3e)(try_(tableNameP).__fmap__(TableName), "table name")), ((_coconut_op_U3c_U3f_U3e)(  #87 (line in Coconut source)
+    tableArrayNameP.__fmap__(TableArrayName), "array of tables name"))),  #88 (line in Coconut source)
+    keyValP))  #89 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #86 (line in Coconut source)
 
 
-@_coconut_tco  #86 (line in Coconut source)
-def _starts_line(document: str, offset: int) -> Parsec[Unit]:  #86 (line in Coconut source)
-    """That nothing comes before this place in its line."""  #87 (line in Coconut source)
-    _coconut_where_before_0 = document[document.rfind("\n", 0, offset) + 1:offset]  #89 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def _starts_line(document: str, offset: int) -> Parsec[Unit]:  #93 (line in Coconut source)
+    """That nothing comes before this place in its line."""  #94 (line in Coconut source)
+    _coconut_where_before_0 = document[document.rfind("\n", 0, offset) + 1:offset]  #96 (line in Coconut source)
 
 
-    if not _coconut_where_before_0.strip():  #88 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(())  #88 (line in Coconut source)
-    return _coconut_tail_call_of(fail)("each key or table name has to start on a new line")  #88 (line in Coconut source)
+    if not _coconut_where_before_0.strip():  #95 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(())  #95 (line in Coconut source)
+    return _coconut_tail_call_of(fail)("each key or table name has to start on a new line")  #95 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_starts_line)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_starts_line)  #93 (line in Coconut source)
 
 
-@do  #92 (line in Coconut source)
-async def _document() -> Parsec[T.List[TomlItem]]:  #93 (line in Coconut source)
-    document = await getInput  #94 (line in Coconut source)
-    start = await getOffset  #95 (line in Coconut source)
-    await sc  #96 (line in Coconut source)
-    items = await many((_coconut_op_U2a_U3e)(getOffset.__bind__(lambda offset: _starts_line(document, offset - start)), tomlItemP))  #97 (line in Coconut source)
-    await eof  #98 (line in Coconut source)
-    return pure(items)  #99 (line in Coconut source)
+@do  #99 (line in Coconut source)
+async def _document() -> Parsec[T.List[TomlItem]]:  #100 (line in Coconut source)
+    document = await getInput  #101 (line in Coconut source)
+    start = await getOffset  #102 (line in Coconut source)
+    await sc  #103 (line in Coconut source)
+    items = await many((_coconut_op_U2a_U3e)(  #104 (line in Coconut source)
+        getOffset.__bind__(lambda offset: _starts_line(document, offset - start)), tomlItemP))  #105 (line in Coconut source)
+    await eof  #107 (line in Coconut source)
+    return pure(items)  #108 (line in Coconut source)
 
 
 #: tomlP :: Parser [TomlItem]
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_document)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_document)  #99 (line in Coconut source)
 
 
-tomlP: Parsec[T.List[TomlItem]] = _document()  #103 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #103 (line in Coconut source)
+tomlP: Parsec[T.List[TomlItem]] = _document()  #112 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #112 (line in Coconut source)
 
 
-__all__ = [  #106 (line in Coconut source)
-    "Table",  #107 (line in Coconut source)
-    "TomlItem",  #108 (line in Coconut source)
-    "setTableName",  #109 (line in Coconut source)
-    "inlineTableP",  #110 (line in Coconut source)
-    "inlineTableArrayP",  #111 (line in Coconut source)
-    "keyValP",  #112 (line in Coconut source)
-    "tomlItemP",  #113 (line in Coconut source)
-    "tomlP",  #114 (line in Coconut source)
-    "TableName",  #115 (line in Coconut source)
-    "TableArrayName",  #116 (line in Coconut source)
-    "KeyVal",  #117 (line in Coconut source)
-    "InlineTable",  #118 (line in Coconut source)
-    "InlineTableArray"]  #119 (line in Coconut source)
+__all__ = [  #115 (line in Coconut source)
+    "Table",  #116 (line in Coconut source)
+    "TomlItem",  #117 (line in Coconut source)
+    "setTableName",  #118 (line in Coconut source)
+    "inlineTableP",  #119 (line in Coconut source)
+    "inlineTableArrayP",  #120 (line in Coconut source)
+    "keyValP",  #121 (line in Coconut source)
+    "tomlItemP",  #122 (line in Coconut source)
+    "tomlP",  #123 (line in Coconut source)
+    "TableName",  #124 (line in Coconut source)
+    "TableArrayName",  #125 (line in Coconut source)
+    "KeyVal",  #126 (line in Coconut source)
+    "InlineTable",  #127 (line in Coconut source)
+    "InlineTableArray"]  #128 (line in Coconut source)

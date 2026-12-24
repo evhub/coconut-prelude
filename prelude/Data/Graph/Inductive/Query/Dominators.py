@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x288e6f4d
+# __coconut_hash__ = 0x63976984
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/Dominators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -113,109 +113,112 @@ def _immediate(g: Gr[T.Any, T.Any], root: int) -> (_coconut.typing.Tuple[T.List[
     [tree] = dff([root,], g)  #22 (line in Coconut source)
     vs = flatten(tree)  #23 (line in Coconut source)
     number = {v: n for n, v in enumerate(vs)}  #24 (line in Coconut source)
-    parents = {number[t.rootLabel]: number[v.rootLabel] for v in preorder(tree) for t in v.subForest}  #25 (line in Coconut source)
-    preds = [[number[w] for w in pre(g, v) if w in number] for v in vs]  #26 (line in Coconut source)
+    parents = {  #25 (line in Coconut source)
+        number[t.rootLabel]: number[v.rootLabel]  #26 (line in Coconut source)
+        for v in preorder(tree)  #27 (line in Coconut source)
+        for t in v.subForest}  #28 (line in Coconut source)
+    preds = [[number[w] for w in pre(g, v) if w in number] for v in vs]  #30 (line in Coconut source)
 # a dominator has a lower number than what it dominates
-    refine = lambda doms: [0,] + [reduce(_coconut_partial(_common, doms), ps) for ps in preds[1:]]  #28 (line in Coconut source)
-    return (vs, _fixed_point(refine, [0,] + [parents[n] for n in range(1, len(vs))]))  #29 (line in Coconut source)
+    refine = lambda doms: [0,] + [reduce(_coconut_partial(_common, doms), ps) for ps in preds[1:]]  #32 (line in Coconut source)
+    return (vs, _fixed_point(refine, [0,] + [parents[n] for n in range(1, len(vs))]))  #33 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_immediate)  #14 (line in Coconut source)
 
 
-@_coconut_tco  #32 (line in Coconut source)
-def _common(doms: T.List[int], a: int, b: int) -> int:  #32 (line in Coconut source)
-    """The nearest dominator of both a and b."""  #33 (line in Coconut source)
-    while True:  #32 (line in Coconut source)
-        if a == b:  #34 (line in Coconut source)
-            return a  #34 (line in Coconut source)
-        if a < b:  #34 (line in Coconut source)
-            try:  #34 (line in Coconut source)
-                _coconut_tre_check_0 = _common is _coconut_recursive_func_0  #34 (line in Coconut source)
-            except _coconut.NameError:  #34 (line in Coconut source)
-                _coconut_tre_check_0 = False  #34 (line in Coconut source)
-            if _coconut_tre_check_0:  #34 (line in Coconut source)
-                (doms, a, b,) = (doms, a, doms[b],)  #34 (line in Coconut source)
-                continue  #34 (line in Coconut source)
-            else:  #34 (line in Coconut source)
-                return _coconut_tail_call_of(_common)(doms, a, doms[b])  #34 (line in Coconut source)
-        try:  #34 (line in Coconut source)
-            _coconut_tre_check_0 = _common is _coconut_recursive_func_0  #34 (line in Coconut source)
-        except _coconut.NameError:  #34 (line in Coconut source)
-            _coconut_tre_check_0 = False  #34 (line in Coconut source)
-        if _coconut_tre_check_0:  #34 (line in Coconut source)
-            (doms, a, b,) = (doms, doms[a], b,)  #34 (line in Coconut source)
-            continue  #34 (line in Coconut source)
-        else:  #34 (line in Coconut source)
-            return _coconut_tail_call_of(_common)(doms, doms[a], b)  #34 (line in Coconut source)
-        return None  #32 (line in Coconut source)
+@_coconut_tco  #36 (line in Coconut source)
+def _common(doms: T.List[int], a: int, b: int) -> int:  #36 (line in Coconut source)
+    """The nearest dominator of both a and b."""  #37 (line in Coconut source)
+    while True:  #36 (line in Coconut source)
+        if a == b:  #38 (line in Coconut source)
+            return a  #38 (line in Coconut source)
+        if a < b:  #38 (line in Coconut source)
+            try:  #38 (line in Coconut source)
+                _coconut_tre_check_0 = _common is _coconut_recursive_func_0  #38 (line in Coconut source)
+            except _coconut.NameError:  #38 (line in Coconut source)
+                _coconut_tre_check_0 = False  #38 (line in Coconut source)
+            if _coconut_tre_check_0:  #38 (line in Coconut source)
+                (doms, a, b,) = (doms, a, doms[b],)  #38 (line in Coconut source)
+                continue  #38 (line in Coconut source)
+            else:  #38 (line in Coconut source)
+                return _coconut_tail_call_of(_common)(doms, a, doms[b])  #38 (line in Coconut source)
+        try:  #38 (line in Coconut source)
+            _coconut_tre_check_0 = _common is _coconut_recursive_func_0  #38 (line in Coconut source)
+        except _coconut.NameError:  #38 (line in Coconut source)
+            _coconut_tre_check_0 = False  #38 (line in Coconut source)
+        if _coconut_tre_check_0:  #38 (line in Coconut source)
+            (doms, a, b,) = (doms, doms[a], b,)  #38 (line in Coconut source)
+            continue  #38 (line in Coconut source)
+        else:  #38 (line in Coconut source)
+            return _coconut_tail_call_of(_common)(doms, doms[a], b)  #38 (line in Coconut source)
+        return None  #36 (line in Coconut source)
 
 
-_coconut_recursive_func_0 = _common  #32 (line in Coconut source)
+_coconut_recursive_func_0 = _common  #36 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_common)  #32 (line in Coconut source)
-
-
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #37 (line in Coconut source)
-
-@_coconut_tco  #37 (line in Coconut source)
-def _fixed_point(func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_A_0], x: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #37 (line in Coconut source)
-    while True:  #37 (line in Coconut source)
-        y = func(x)  #38 (line in Coconut source)
-        if y == x:  #39 (line in Coconut source)
-            return x  #39 (line in Coconut source)
-        try:  #39 (line in Coconut source)
-            _coconut_tre_check_0 = _fixed_point is _coconut_recursive_func_1  #39 (line in Coconut source)
-        except _coconut.NameError:  #39 (line in Coconut source)
-            _coconut_tre_check_0 = False  #39 (line in Coconut source)
-        if _coconut_tre_check_0:  #39 (line in Coconut source)
-            (func, x,) = (func, y,)  #39 (line in Coconut source)
-            continue  #39 (line in Coconut source)
-        else:  #39 (line in Coconut source)
-            return _coconut_tail_call_of(_fixed_point)(func, y)  #39 (line in Coconut source)
-        return None  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_common)  #36 (line in Coconut source)
 
 
-_coconut_recursive_func_1 = _fixed_point  #37 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #41 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fixed_point)  #37 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def _fixed_point(func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_A_0], x: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #41 (line in Coconut source)
+    while True:  #41 (line in Coconut source)
+        y = func(x)  #42 (line in Coconut source)
+        if y == x:  #43 (line in Coconut source)
+            return x  #43 (line in Coconut source)
+        try:  #43 (line in Coconut source)
+            _coconut_tre_check_0 = _fixed_point is _coconut_recursive_func_1  #43 (line in Coconut source)
+        except _coconut.NameError:  #43 (line in Coconut source)
+            _coconut_tre_check_0 = False  #43 (line in Coconut source)
+        if _coconut_tre_check_0:  #43 (line in Coconut source)
+            (func, x,) = (func, y,)  #43 (line in Coconut source)
+            continue  #43 (line in Coconut source)
+        else:  #43 (line in Coconut source)
+            return _coconut_tail_call_of(_fixed_point)(func, y)  #43 (line in Coconut source)
+        return None  #41 (line in Coconut source)
 
 
-def iDom(g: Gr[T.Any, T.Any], root: int) -> T.List[(_coconut.typing.Tuple[int, int])]:  #42 (line in Coconut source)
+_coconut_recursive_func_1 = _fixed_point  #41 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fixed_point)  #41 (line in Coconut source)
+
+
+def iDom(g: Gr[T.Any, T.Any], root: int) -> T.List[(_coconut.typing.Tuple[int, int])]:  #46 (line in Coconut source)
     """
     iDom :: Graph gr => gr a b -> Node -> [(Node, Node)]
     -- the immediate dominator (the nearest one, other than itself) of each
     --  node that root leads to, except for root, which has none
-    """  #47 (line in Coconut source)
-    _coconut_where_vs_0, _coconut_where_doms_0 = _immediate(g, root)  #49 (line in Coconut source)
+    """  #51 (line in Coconut source)
+    _coconut_where_vs_0, _coconut_where_doms_0 = _immediate(g, root)  #53 (line in Coconut source)
 
 
-    return [(v, _coconut_where_vs_0[d]) for v, d in zip(_coconut_where_vs_0[1:], _coconut_where_doms_0[1:])]  #48 (line in Coconut source)
+    return [(v, _coconut_where_vs_0[d]) for v, d in zip(_coconut_where_vs_0[1:], _coconut_where_doms_0[1:])]  #52 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(iDom)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(iDom)  #46 (line in Coconut source)
 
 
-def dom(g: Gr[T.Any, T.Any], root: int) -> T.List[(_coconut.typing.Tuple[int, T.List[int]])]:  #52 (line in Coconut source)
+def dom(g: Gr[T.Any, T.Any], root: int) -> T.List[(_coconut.typing.Tuple[int, T.List[int]])]:  #56 (line in Coconut source)
     """
     dom :: Graph gr => gr a b -> Node -> [(Node, [Node])]
     -- all the dominators of each node that root leads to, from itself to root
-    """  #56 (line in Coconut source)
-    _coconut_where_vs_1, _coconut_where_doms_1 = _immediate(g, root)  #58 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    _coconut_where_vs_1, _coconut_where_doms_1 = _immediate(g, root)  #62 (line in Coconut source)
 
 
-    return [(v, [_coconut_where_vs_1[i] for i in _to_root(_coconut_where_doms_1, n)]) for n, v in enumerate(_coconut_where_vs_1)]  #57 (line in Coconut source)
+    return [(v, [_coconut_where_vs_1[i] for i in _to_root(_coconut_where_doms_1, n)]) for n, v in enumerate(_coconut_where_vs_1)]  #61 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dom)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dom)  #56 (line in Coconut source)
 
 
-def _to_root(doms: T.List[int], n: int) -> T.List[int]:  #61 (line in Coconut source)
+def _to_root(doms: T.List[int], n: int) -> T.List[int]:  #65 (line in Coconut source)
 # (the root is the only one that's its own dominator)
-    return [*takewhile((_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ())), iterate(_coconut_partial(_coconut.operator.getitem, doms), n)), 0]  #63 (line in Coconut source)
+    return [*takewhile((_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ())), iterate(_coconut_partial(_coconut.operator.getitem, doms), n)), 0]  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_to_root)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_to_root)  #65 (line in Coconut source)
 
 
-__all__ = [  #66 (line in Coconut source)
-    "iDom",  #67 (line in Coconut source)
-    "dom"]  #68 (line in Coconut source)
+__all__ = [  #70 (line in Coconut source)
+    "iDom",  #71 (line in Coconut source)
+    "dom"]  #72 (line in Coconut source)

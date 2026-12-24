@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x892748c4
+# __coconut_hash__ = 0x2089b9c3
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_quickcheck_instances.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -119,89 +119,110 @@ from prelude.Data.Time import TimeOfDay  #23 (line in Coconut source)
 from prelude.Data.Time import TimeZone  #23 (line in Coconut source)
 from prelude.Data.Time import UTCTime  #23 (line in Coconut source)
 from prelude.Data.Time import ZonedTime  #23 (line in Coconut source)
-from prelude.Data.UUID import UUID  #24 (line in Coconut source)
-from prelude.Data.Version import Version  #25 (line in Coconut source)
-from prelude.Data.Word import Word8  #26 (line in Coconut source)
-from prelude.Numeric.Natural import Natural  #27 (line in Coconut source)
-from prelude.Test.QuickCheck import arbitrary  #28 (line in Coconut source)
-from prelude.Test.QuickCheck import generate  #28 (line in Coconut source)
-from prelude.Test.QuickCheck import resize  #28 (line in Coconut source)
-from prelude.Test.QuickCheck import shrink  #28 (line in Coconut source)
+from prelude.Data.UUID import UUID  #33 (line in Coconut source)
+from prelude.Data.Version import Version  #34 (line in Coconut source)
+from prelude.Data.Word import Word8  #35 (line in Coconut source)
+from prelude.Numeric.Natural import Natural  #36 (line in Coconut source)
+from prelude.Test.QuickCheck import arbitrary  #37 (line in Coconut source)
+from prelude.Test.QuickCheck import generate  #37 (line in Coconut source)
+from prelude.Test.QuickCheck import resize  #37 (line in Coconut source)
+from prelude.Test.QuickCheck import shrink  #37 (line in Coconut source)
 
 
-def samples(tp: T.Any) -> T.List[T.Any]:  #31 (line in Coconut source)
-    return [unIO(generate(resize(i, arbitrary(tp)))) for i in range(30)]  #31 (line in Coconut source)
+def samples(tp: T.Any) -> T.List[T.Any]:  #40 (line in Coconut source)
+    return [unIO(generate(resize(i, arbitrary(tp)))) for i in range(30)]  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(samples)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(samples)  #40 (line in Coconut source)
 
 
-simple = [  #34 (line in Coconut source)
-    Word8,  #35 (line in Coconut source)
-    Int64,  #36 (line in Coconut source)
-    Natural,  #37 (line in Coconut source)
-    Centi,  #38 (line in Coconut source)
-    Fraction,  #39 (line in Coconut source)
-    complex,  #40 (line in Coconut source)
-    bytes,  #41 (line in Coconut source)
-    Day,  #42 (line in Coconut source)
-    DiffTime,  #43 (line in Coconut source)
-    NominalDiffTime,  #44 (line in Coconut source)
-    UTCTime,  #45 (line in Coconut source)
-    TimeOfDay,  #46 (line in Coconut source)
-    TimeZone,  #47 (line in Coconut source)
-    LocalTime, UUID, Version]  #48 (line in Coconut source)
-applied = [  #50 (line in Coconut source)
-    CI[str], Seq[str], DList[int], MultiSet.MultiSet[int], Heap.Heap[int], Bimap.Bimap[int, str],  #51 (line in Coconut source)
-    OrdPSQ.OrdPSQ[int, int, str], Array[str]]  #52 (line in Coconut source)
+simple = [  #45 (line in Coconut source)
+    Word8,  #46 (line in Coconut source)
+    Int64,  #47 (line in Coconut source)
+    Natural,  #48 (line in Coconut source)
+    Centi,  #49 (line in Coconut source)
+    Fraction,  #50 (line in Coconut source)
+    complex,  #51 (line in Coconut source)
+    bytes,  #52 (line in Coconut source)
+    Day,  #53 (line in Coconut source)
+    DiffTime,  #54 (line in Coconut source)
+    NominalDiffTime,  #55 (line in Coconut source)
+    UTCTime,  #56 (line in Coconut source)
+    TimeOfDay,  #57 (line in Coconut source)
+    TimeZone,  #58 (line in Coconut source)
+    LocalTime, UUID, Version]  #59 (line in Coconut source)
+applied = [  #61 (line in Coconut source)
+    CI[str],  #62 (line in Coconut source)
+    Seq[str],  #63 (line in Coconut source)
+    DList[int],  #64 (line in Coconut source)
+    MultiSet.MultiSet[int],  #65 (line in Coconut source)
+    Heap.Heap[int],  #66 (line in Coconut source)
+    Bimap.Bimap[int, str],  #67 (line in Coconut source)
+    OrdPSQ.OrdPSQ[int, int, str], Array[str]]  #68 (line in Coconut source)
 
 
-@pytest.mark.parametrize("tp", simple + applied)  #56 (line in Coconut source)
-def test_types(tp):  #57 (line in Coconut source)
-    xs = samples(tp)  #58 (line in Coconut source)
-    wanted = T.get_origin(tp) or tp  #59 (line in Coconut source)
-    assert all(((isinstance)(x, wanted) for x in xs))  #60 (line in Coconut source)
-# shrinking gives values of the same type, and ends
-    smaller = (  #62 (line in Coconut source)
-        (list)(  #65 (line in Coconut source)
-        (takewhile)(lambda x: x is not None,  #64 (line in Coconut source)
-        iterate(lambda x: next(iter(shrink(tp, x)), None), xs[-1]))))  #63 (line in Coconut source)
-    assert len(smaller) < 200 and all(((isinstance)(x, wanted) for x in smaller))  #67 (line in Coconut source)
-
-
-
-@pytest.mark.parametrize(  #70 (line in Coconut source)
-    "tp", [A.Value, Word8, Centi, Fraction, UTCTime, TimeOfDay, LocalTime, ZonedTime, UUID, Version, Day, Seq[str]])  #71 (line in Coconut source)
-def test_json_round_trip(tp):  #73 (line in Coconut source)
+@pytest.mark.parametrize("tp", simple + applied)  #72 (line in Coconut source)
+def test_types(tp):  #73 (line in Coconut source)
     xs = samples(tp)  #74 (line in Coconut source)
-    assert [A.eitherDecode(tp, A.encode(x)) for x in xs] == [Right(x) for x in xs]  #75 (line in Coconut source)
+    wanted = T.get_origin(tp) or tp  #75 (line in Coconut source)
+    assert all(((isinstance)(x, wanted) for x in xs))  #76 (line in Coconut source)
+# shrinking gives values of the same type, and ends
+    smaller = (  #78 (line in Coconut source)
+        (list)(  #81 (line in Coconut source)
+        (takewhile)(lambda x: x is not None,  #80 (line in Coconut source)
+        iterate(lambda x: next(iter(shrink(tp, x)), None), xs[-1]))))  #79 (line in Coconut source)
+    assert len(smaller) < 200 and all(((isinstance)(x, wanted) for x in smaller))  #83 (line in Coconut source)
 
 
 
-@pytest.mark.parametrize("tp", [Word8, Int64, Natural, Centi, Fraction, bytes, Day, UTCTime, UUID, Seq[str]])  #78 (line in Coconut source)
-def test_binary_round_trip(tp):  #79 (line in Coconut source)
-    xs = samples(tp)  #80 (line in Coconut source)
-    assert [Binary.decode(tp, Binary.encode(x)) for x in xs] == xs  #81 (line in Coconut source)
-    assert [Serialize.decode(tp, Serialize.encode(x)) for x in xs] == [Right(x) for x in xs]  #82 (line in Coconut source)
+@pytest.mark.parametrize(  #86 (line in Coconut source)
+    "tp", [  #87 (line in Coconut source)
+        A.Value,  #89 (line in Coconut source)
+        Word8,  #90 (line in Coconut source)
+        Centi,  #91 (line in Coconut source)
+        Fraction,  #92 (line in Coconut source)
+        UTCTime,  #93 (line in Coconut source)
+        TimeOfDay,  #94 (line in Coconut source)
+        LocalTime,  #95 (line in Coconut source)
+        ZonedTime,  #96 (line in Coconut source)
+        UUID,  #97 (line in Coconut source)
+        Version,  #98 (line in Coconut source)
+        Day,  #99 (line in Coconut source)
+        Seq[str]])  #100 (line in Coconut source)
+def test_json_round_trip(tp):  #103 (line in Coconut source)
+    xs = samples(tp)  #104 (line in Coconut source)
+    assert [A.eitherDecode(tp, A.encode(x)) for x in xs] == [Right(x) for x in xs]  #105 (line in Coconut source)
 
 
 
-def test_binary_format():  #85 (line in Coconut source)
-    assert Binary.encode(Natural(258)) == b"\0" * 7 + b"\x01\x02"  #86 (line in Coconut source)
-    assert Binary.encode(Natural(2**64)) == b"\x01" + b"\0" * 7 + b"\x09" + b"\0" * 8 + b"\x01"  #87 (line in Coconut source)
-    assert Binary.encode(Centi(1.5)) == Binary.encode(150)  #88 (line in Coconut source)
+@pytest.mark.parametrize(  #108 (line in Coconut source)
+    "tp", [Word8, Int64, Natural, Centi, Fraction, bytes, Day, UTCTime, UUID, Seq[str]])  #109 (line in Coconut source)
+def test_binary_round_trip(tp):  #111 (line in Coconut source)
+    xs = samples(tp)  #112 (line in Coconut source)
+    assert [Binary.decode(tp, Binary.encode(x)) for x in xs] == xs  #113 (line in Coconut source)
+    assert [Serialize.decode(tp, Serialize.encode(x)) for x in xs] == [  #114 (line in Coconut source)
+        Right(x) for x in xs]  #115 (line in Coconut source)
 
 
 
-def test_show_values():  #91 (line in Coconut source)
-    assert show(A.toJSON([1, None])) == "Array [Number 1,Null]"  #92 (line in Coconut source)
-    assert show(Just(Int64(-6))) == "Just (-6)" and show(Just(Int64(6))) == "Just 6"  #93 (line in Coconut source)
+def test_binary_format():  #119 (line in Coconut source)
+    assert Binary.encode(Natural(258)) == b"\0" * 7 + b"\x01\x02"  #120 (line in Coconut source)
+    assert (  #121 (line in Coconut source)
+        Binary.encode(Natural(2**64))  #122 (line in Coconut source)
+        == b"\x01" + b"\0" * 7 + b"\x09" + b"\0" * 8 + b"\x01")  #123 (line in Coconut source)
+    assert Binary.encode(Centi(1.5)) == Binary.encode(150)  #125 (line in Coconut source)
 
 
 
-def test_invariants():  #96 (line in Coconut source)
-    assert all((x == mk(x.original) for x in samples(CI[str])))  #97 (line in Coconut source)
-    assert all((0 <= t.utctDayTime.seconds() < 86400 for t in samples(UTCTime)))  #98 (line in Coconut source)
-    assert all((v.versionBranch for v in samples(Version)))  #99 (line in Coconut source)
-    assert (list)(shrink(CI[str], mk("b"))) == [mk(""), mk("a")]  #100 (line in Coconut source)
-    assert (list)(_coconut_iter_getitem(shrink(bytes, b"\x02"), _coconut.slice(None, 2))) == [b"", b"\x00"]  #101 (line in Coconut source)
+def test_show_values():  #128 (line in Coconut source)
+    assert show(A.toJSON([1, None])) == "Array [Number 1,Null]"  #129 (line in Coconut source)
+    assert show(Just(Int64(-6))) == "Just (-6)" and show(Just(Int64(6))) == "Just 6"  #130 (line in Coconut source)
+
+
+
+def test_invariants():  #133 (line in Coconut source)
+    assert all((x == mk(x.original) for x in samples(CI[str])))  #134 (line in Coconut source)
+    assert all((0 <= t.utctDayTime.seconds() < 86400 for t in samples(UTCTime)))  #135 (line in Coconut source)
+    assert all((v.versionBranch for v in samples(Version)))  #136 (line in Coconut source)
+    assert (list)(shrink(CI[str], mk("b"))) == [mk(""), mk("a")]  #137 (line in Coconut source)
+    assert (list)(_coconut_iter_getitem(shrink(bytes, b"\x02"), _coconut.slice(None, 2))) == [b"", b"\x00"]  #138 (line in Coconut source)

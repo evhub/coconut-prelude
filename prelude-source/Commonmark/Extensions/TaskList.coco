@@ -40,7 +40,15 @@ from prelude.Commonmark.TokParsers import (
     whitespace,
 )
 from prelude.Commonmark.Types import ListSpacing, ListType, addAttributes, list_
-from prelude.Text.Parsec import getPosition, lazy, lookAhead, notFollowedBy, option, parserZero, try_
+from prelude.Text.Parsec import (
+    getPosition,
+    lazy,
+    lookAhead,
+    notFollowedBy,
+    option,
+    parserZero,
+    try_,
+)
 
 
 @overloaded
@@ -55,7 +63,12 @@ def taskList(tp: T.Any, listType: ListType, spacing: ListSpacing, items: T.List[
 
 def _with_checkbox(checked: bool, item: Html) -> Html =
     mappend(addAttributes(
-        [("type", "checkbox"), ("disabled", ""), *([("checked", "")] if checked else [])], htmlInline("input", None)
+        [
+            ("type", "checkbox"),
+            ("disabled", ""),
+            *([("checked", "")] if checked else []),
+        ],
+        htmlInline("input", None),
     ), item)
 
 
@@ -63,7 +76,10 @@ def _with_checkbox(checked: bool, item: Html) -> Html =
 class _HtmlTaskList:
     @staticmethod
     def __taskList__(listType: ListType, spacing: ListSpacing, items: T.List[(bool; Html)]) -> Html =
-        addAttribute(("class", "task-list"), list_(Html, listType, spacing, list(starmap(_with_checkbox, items))))
+        addAttribute(
+            ("class", "task-list"),
+            list_(Html, listType, spacing, list(starmap(_with_checkbox, items))),
+        )
 
 
 data TaskItemData(
@@ -109,7 +125,10 @@ async def _start() -> BlockParser[BlockStartResult]:
     )
     # (a blank line here is only the end of this one, if there's another)
     blank = await option(
-        False, try_(blankLine.__bind__(_ => lookAhead(blankLine))).__alt__(lookAhead(blankLine)).__fmap__(const(True))
+        False,
+        try_(blankLine.__bind__(_ => lookAhead(blankLine))).__alt__(
+            lookAhead(blankLine)
+        ).__fmap__(const(True)),
     )
     if not blank:
         text_pos = await getPosition
@@ -124,7 +143,9 @@ async def _render(node: BlockNode) -> BlockParser[T.Any]:
     items = await renderChildren(node)
     checked = [item.rootLabel.blockData.listItemChecked for item in node.subForest]
     found = node.rootLabel.blockData
-    return pure(taskList(output, found.listType, found.listSpacing, list(zip(checked, items))))
+    return pure(
+        taskList(output, found.listType, found.listSpacing, list(zip(checked, items)))
+    )
 
 
 taskListBlockSpec = BlockSpec(

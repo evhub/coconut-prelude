@@ -256,7 +256,11 @@ def pair[A, B](xs: A[], ys: B[]) -> Vector[(A; B)] =
     pair :: (Vector v a, Vector v b, Vector v (a, b)) => v a -> v b -> v (a, b)
     -- zip, for vectors of the same length
     """
-    tuple(zip(xs, ys)) if len(xs) == len(ys) else error("pair: vector must have same length")
+    (
+        tuple(zip(xs, ys))
+        if len(xs) == len(ys)
+        else error("pair: vector must have same length")
+    )
 
 
 __all__ = [

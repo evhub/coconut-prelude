@@ -56,10 +56,14 @@ def setTableName(name: Key, item: TomlItem) -> TomlItem =
 
 
 #: inlineTableP :: Parser Table
-inlineTableP: Parsec[Table] = between(text("{"), text("}"), sepEndBy(lazy(() => keyValP), text(","))).__fmap__(Table)
+inlineTableP: Parsec[Table] = between(
+    text("{"), text("}"), sepEndBy(lazy(() => keyValP), text(","))
+).__fmap__(Table)
 
 #: inlineTableArrayP :: Parser (NonEmpty Table)
-inlineTableArrayP: Parsec[T.List[Table]] = between(text("["), text("]"), sepEndBy1(inlineTableP, text(",")))
+inlineTableArrayP: Parsec[T.List[Table]] = between(
+    text("["), text("]"), sepEndBy1(inlineTableP, text(","))
+)
 
 
 @do
@@ -67,7 +71,10 @@ async def _key_val() -> Parsec[TomlItem]:
     name = await (keyP <* _inline(string("=")))
     return (
         (inlineTableP.__fmap__(InlineTable$(name)) <?> "inline table")
-        <|> (try_(inlineTableArrayP).__fmap__(InlineTableArray$(name)) <?> "inline array of tables")
+        <|> (
+            try_(inlineTableArrayP).__fmap__(InlineTableArray$(name))
+            <?> "inline array of tables"
+        )
         <|> (anyValueP.__fmap__(KeyVal$(name)) <?> "key-value pair")
     )
 
@@ -94,7 +101,9 @@ async def _document() -> Parsec[T.List[TomlItem]]:
     document = await getInput
     start = await getOffset
     await sc
-    items = await many(getOffset.__bind__(offset => _starts_line(document, offset - start)) *> tomlItemP)
+    items = await many(
+        getOffset.__bind__(offset => _starts_line(document, offset - start)) *> tomlItemP
+    )
     await eof
     return pure(items)
 

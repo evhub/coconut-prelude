@@ -43,7 +43,9 @@ data SockAddr(host: str, port: int):
     -- the address of whoever is on the other end of a connection
     """
 
-    def __show__(self) -> str = f"[{self.host}]:{self.port}" if ":" in self.host else f"{self.host}:{self.port}"
+    def __show__(self) -> str = (
+        f"[{self.host}]:{self.port}" if ":" in self.host else f"{self.host}:{self.port}"
+    )
 
     def __str__(self) -> str = self.__show__()
 
@@ -86,7 +88,10 @@ data Request(
     def __show__(self) -> str =
         "Request {" + ", ".join(f"{name} = {text}" for name, text in shown) + "}" where:
             hidden = {"requestBody": "<IO ByteString>", "vault": "<Vault>"}
-            shown = [(name, hidden[name] if name in hidden else show(x)) for name, x in zip(self._fields, self)]
+            shown = [
+                (name, hidden[name] if name in hidden else show(x))
+                for name, x in zip(self._fields, self)
+            ]
 
     def __repr__(self) -> str = self.__show__()
 
@@ -159,10 +164,18 @@ union Response:
     -- see responseFile, responseBuilder, responseLBS, responseStream, and
     --  responseRaw
     """
-    data ResponseFile(status: Status, headers: ResponseHeaders, path: str, part: Maybe[FilePart])
+    data ResponseFile(
+        status: Status,
+        headers: ResponseHeaders,
+        path: str,
+        part: Maybe[FilePart],
+    )
     data ResponseBuilder(status: Status, headers: ResponseHeaders, builder: Builder)
     data ResponseStream(status: Status, headers: ResponseHeaders, body: StreamingBody)
-    data ResponseRaw(raw: (IO[bytes], bytes -> IO[Unit]) -> IO[T.Any], fallback: Response)
+    data ResponseRaw(
+        raw: (IO[bytes], bytes -> IO[Unit]) -> IO[T.Any],
+        fallback: Response,
+    )
 
 
 data ResponseReceived():
@@ -185,7 +198,12 @@ def _headers(headers: T.Any$[]) -> ResponseHeaders = (
 )
 
 
-def responseFile(status: Status, headers: T.Any$[], path: str, part: Maybe[FilePart] = nothing) -> Response =
+def responseFile(
+    status: Status,
+    headers: T.Any$[],
+    path: str,
+    part: Maybe[FilePart] = nothing,
+) -> Response =
     """
     responseFile :: Status -> ResponseHeaders -> FilePath -> Maybe FilePart -> Response
     -- a file, or part of one. If it's all of it, Warp also deals with
@@ -218,7 +236,10 @@ def responseStream(status: Status, headers: T.Any$[], body: StreamingBody) -> Re
     ResponseStream(status, _headers(headers), body)
 
 
-def responseRaw(raw: (IO[bytes], bytes -> IO[Unit]) -> IO[T.Any], fallback: Response) -> Response =
+def responseRaw(
+    raw: (IO[bytes], bytes -> IO[Unit]) -> IO[T.Any],
+    fallback: Response,
+) -> Response =
     """
     responseRaw :: (IO ByteString -> (ByteString -> IO ()) -> IO ()) -> Response -> Response
     -- takes over the connection, given ways to receive and send bytes. A
@@ -250,8 +271,12 @@ case def mapResponseHeaders:
     mapResponseHeaders :: (ResponseHeaders -> ResponseHeaders) -> Response -> Response
     """
     type(func: ResponseHeaders -> ResponseHeaders, res: Response) -> Response
-    case(func, ResponseRaw(raw, fallback)) = ResponseRaw(raw, mapResponseHeaders(func, fallback))
-    case(func, res) = T.cast(T.Any, res)._replace(headers=_headers(func(responseHeaders(res))))
+    case(func, ResponseRaw(raw, fallback)) = ResponseRaw(
+        raw, mapResponseHeaders(func, fallback)
+    )
+    case(func, res) = T.cast(T.Any, res)._replace(
+        headers=_headers(func(responseHeaders(res)))
+    )
 
 
 case def mapResponseStatus:
@@ -259,7 +284,9 @@ case def mapResponseStatus:
     mapResponseStatus :: (Status -> Status) -> Response -> Response
     """
     type(func: Status -> Status, res: Response) -> Response
-    case(func, ResponseRaw(raw, fallback)) = ResponseRaw(raw, mapResponseStatus(func, fallback))
+    case(func, ResponseRaw(raw, fallback)) = ResponseRaw(
+        raw, mapResponseStatus(func, fallback)
+    )
     case(func, res) = T.cast(T.Any, res)._replace(status=func(responseStatus(res)))
 
 
@@ -272,13 +299,19 @@ def _pieces_of(path: str, part: Maybe[FilePart]) -> bytes$[]:
             case Just(FilePart(offset, size, _)):
                 f.seek(offset)
                 yield from unfold(
-                    left => (piece, left - len(piece)) if left and (piece := f.read(min(left, 65536))) else None, size
+                    left => (piece, left - len(piece)) if left and (
+                        piece := f.read(min(left, 65536))
+                    ) else None,
+                    size,
                 )
 
 
 def _stream_file(path: str, part: Maybe[FilePart]) -> StreamingBody =
     (write, _flush) => IO(
-        () => ident((), side_effect=(_) => _pieces_of(path, part) |> map$(write ..> unIO) |> consume)
+        () => ident(
+            (),
+            side_effect=(_) => _pieces_of(path, part) |> map$(write ..> unIO) |> consume,
+        )
     )
 
 
@@ -293,8 +326,12 @@ case def responseToStream:
     """
     type(res: Response) -> (Status; ResponseHeaders; _WithBody)
     case(ResponseStream(status, headers, body)) = (status, headers, use => use(body))
-    case(ResponseFile(status, headers, path, part)) = (status, headers, use => use(_stream_file(path, part)))
-    case(ResponseBuilder(status, headers, builder)) = (status, headers, use => use((write, _flush) => write(builder)))
+    case(ResponseFile(status, headers, path, part)) = (
+        status, headers, use => use(_stream_file(path, part))
+    )
+    case(ResponseBuilder(status, headers, builder)) = (
+        status, headers, use => use((write, _flush) => write(builder))
+    )
     case(ResponseRaw(_, fallback)) = responseToStream(fallback)
 
 

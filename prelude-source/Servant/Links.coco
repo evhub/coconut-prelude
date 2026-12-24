@@ -41,7 +41,9 @@ union LinkArrayElementStyle:
 
 
 data Link(
-    linkSegments: T.Tuple[str, ...] = (), linkQueryParams: T.Tuple[Param, ...] = (), linkFragment: Maybe[str] = nothing
+    linkSegments: T.Tuple[str, ...] = (),
+    linkQueryParams: T.Tuple[Param, ...] = (),
+    linkFragment: Maybe[str] = nothing,
 ):
     """
     data Link = Link {linkSegments :: [String], linkQueryParams :: [Param], linkFragment :: Maybe String}
@@ -74,7 +76,10 @@ def linkURI_(style: LinkArrayElementStyle, link: Link) -> URI =
 case def _shown_param:
     type(style: LinkArrayElementStyle, param: Param) -> str
     case(_, SingleParam(name, value)) = f"{_escape(name)}={_escape(value)}"
-    case(LinkArrayElementBracket(), ArrayElemParam(name, value)) = f"{_escape(name)}[]={_escape(value)}"
+    case(
+        LinkArrayElementBracket(),
+        ArrayElemParam(name, value),
+    ) = f"{_escape(name)}[]={_escape(value)}"
     case(_, ArrayElemParam(name, value)) = f"{_escape(name)}={_escape(value)}"
     case(_, FlagParam(name)) = _escape(name)
 
@@ -95,10 +100,18 @@ case def addToLink:
     method.
     """
     type(part: T.Any, args: T.Tuple[T.Any, ...], link: Link) -> Link
-    case(part, args, link if part `defines` "__addToLink__") = method(part, "__addToLink__")(link, *args)
+    case(
+        part,
+        args,
+        link if part `defines` "__addToLink__"
+    ) = method(part, "__addToLink__")(link, *args)
     case(name `isinstance` str, _, link) = _with_segments(link, [name])
-    case(_ `isinstance` _A.CaptureOf, (x,), link) = _with_segments(link, [_Data.toUrlPiece(x)])
-    case(_ `isinstance` _A.CaptureAll, (xs,), link) = _with_segments(link, map(_Data.toUrlPiece, xs))
+    case(_ `isinstance` _A.CaptureOf, (x,), link) = _with_segments(
+        link, [_Data.toUrlPiece(x)]
+    )
+    case(_ `isinstance` _A.CaptureAll, (xs,), link) = _with_segments(
+        link, map(_Data.toUrlPiece, xs)
+    )
     case(_A.QueryParamOf(mods, name, _), (x,), link if isRequired(mods)) =
         _with_params(link, [SingleParam(name, toQueryParam(x))])
     case(_A.QueryParamOf(_, name, _), (x,), link) =
@@ -106,15 +119,22 @@ case def addToLink:
     case(_A.QueryParams(name, _), (xs,), link) = _with_params(
         link, [ArrayElemParam(name, toQueryParam(x)) for x in xs]
     )
-    case(_A.QueryFlag(name), (x,), link) = _with_params(link, [FlagParam(name)] if x else [])
-    case(_ `isinstance` _A.Fragment, (x,), link) = link._replace(linkFragment=Just(toQueryParam(x)))
+    case(_A.QueryFlag(name), (x,), link) = _with_params(
+        link, [FlagParam(name)] if x else []
+    )
+    case(_ `isinstance` _A.Fragment, (x,), link) = link._replace(
+        linkFragment=Just(toQueryParam(x))
+    )
     case(_, (), link) = link
     case(part, _, _) = noInstance("HasLink", part)
 
 
 def _in_url(route: _A.Route) -> T.Any =
     """What two routes have to have in common for a link to one to be a link to the other."""
-    ([part for part in route.parts if part `isinstance` str or part.linkArgs], getattr(route.endpoint, "method", None))
+    (
+        [part for part in route.parts if part `isinstance` str or part.linkArgs],
+        getattr(route.endpoint, "method", None),
+    )
 
 
 def safeLink(api: Api[T.Any, T.Any], endpoint: Api[T.Any, T.Any]) -> T.Any =
@@ -126,7 +146,11 @@ def safeLink(api: Api[T.Any, T.Any], endpoint: Api[T.Any, T.Any]) -> T.Any =
     safeLink_(ident, api, endpoint)
 
 
-def safeLink_(toA: Link -> T.Any, api: Api[T.Any, T.Any], endpoint: Api[T.Any, T.Any]) -> T.Any:
+def safeLink_(
+    toA: Link -> T.Any,
+    api: Api[T.Any, T.Any],
+    endpoint: Api[T.Any, T.Any],
+) -> T.Any:
     """
     safeLink' :: (IsElem endpoint api, HasLink endpoint) => (Link -> a) -> Proxy api -> Proxy endpoint -> MkLink endpoint a
     """

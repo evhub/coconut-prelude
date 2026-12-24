@@ -26,7 +26,14 @@ from prelude.Graphics.Rendering.Chart.Drawing import (
     solidFillStyle,
     solidLine,
 )
-from prelude.Graphics.Rendering.Chart.Geometry import LineTo, MoveTo, Path, PointMapFn, polyline, rectPath
+from prelude.Graphics.Rendering.Chart.Geometry import (
+    LineTo,
+    MoveTo,
+    Path,
+    PointMapFn,
+    polyline,
+    rectPath,
+)
 from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
 from prelude.Numeric.Histogram import binBounds, histWithBins
 
@@ -79,7 +86,9 @@ defaultFloatPlotHist: PlotHist[float, float] = PlotHist(norm_func=(_, n) => floa
 
 #: defaultNormedPlotHist :: PlotHist x Double
 #: -- with a total area of one
-defaultNormedPlotHist: PlotHist[float, float] = PlotHist(norm_func=(total, n) => n / total)
+defaultNormedPlotHist: PlotHist[float, float] = PlotHist(
+    norm_func=(total, n) => n / total
+)
 
 
 type _Bin = ((float; float); T.Any)
@@ -91,7 +100,11 @@ def histToBins(h: PlotHist) -> _Bin[]:
     """
     lo, hi = fromMaybe((min(h.values, default=0), max(h.values, default=0)), h.range)
     area = (hi - lo) / h.bins * len(h.values)
-    counted = histWithBins(binBounds(lo, hi, h.bins), ((1, x) for x in h.values)) if h.values else ()
+    counted = (
+        histWithBins(binBounds(lo, hi, h.bins), ((1, x) for x in h.values))
+        if h.values
+        else ()
+    )
     bins = [(ends, h.norm_func(area, n)) for ends, n in counted]
     return [(ends, y) for ends, y in bins if y > 0 or not h.no_zeros]
 
@@ -104,12 +117,19 @@ def histToPlot(h: PlotHist) -> Plot[T.Any, T.Any]:
     return Plot(
         _render$(h, bins),
         [(h.title, r => withFillStyle(h.fill_style, fillPath(rectPath(r))))],
-        ([x for ends, _ in bins for x in ends], [0, *(y for _, y in bins)] if bins else []),
+        (
+            [x for ends, _ in bins for x in ends],
+            [0, *(y for _, y in bins)] if bins else [],
+        ),
     )
 
 
 @do
-async def _render(h: PlotHist, bins: _Bin[], place: PointMapFn[T.Any, T.Any]) -> BackendProgram[Unit]:
+async def _render(
+    h: PlotHist,
+    bins: _Bin[],
+    place: PointMapFn[T.Any, T.Any],
+) -> BackendProgram[Unit]:
     outline = polyline([mapXY(place, x, y) for x, y in [
         *((x, 0) for (x, _), _ in bins[:1]),
         *((x, y) for ends, y in bins for x in ends),
@@ -117,10 +137,14 @@ async def _render(h: PlotHist, bins: _Bin[], place: PointMapFn[T.Any, T.Any]) ->
     ]])
     inside = Path(tuple(
         step for (x, _), y in bins[1:]
-        for step in (MoveTo(mapXY(place, x, 0)), LineTo(mapXY(place, x, y))) if h.drop_lines
+        for step in (
+            MoveTo(mapXY(place, x, 0)), LineTo(mapXY(place, x, y))
+        ) if h.drop_lines
     ))
     await withFillStyle(h.fill_style, alignFillPath(outline).__bind__(fillPath))
-    return withLineStyle(h.line_style, alignStrokePath(outline.__mappend__(inside)).__bind__(strokePath))
+    return withLineStyle(
+        h.line_style, alignStrokePath(outline.__mappend__(inside)).__bind__(strokePath)
+    )
 
 
 __all__ = [

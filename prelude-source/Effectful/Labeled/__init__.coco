@@ -40,7 +40,10 @@ def runLabeled(label: T.Any, run: _Runner, m: Action[T.Any]) -> Eff[T.Any] =
 
 
 def _relabeled(label: T.Any, outside: Env, inside: Env) -> Env =
-    fd{**outside, **{(label, key): x for key, x in inside.items() if outside.get(key) is not x}}
+    fd{
+        **outside,
+        **{(label, key): x for key, x in inside.items() if outside.get(key) is not x},
+    }
 
 
 def labeled(label: T.Any, m: Action[T.Any]) -> Eff[T.Any] =

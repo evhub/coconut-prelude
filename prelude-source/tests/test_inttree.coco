@@ -33,7 +33,9 @@ def test_against_dicts() -> None:
     keys = [-(2**63), -9, -8, -3, -1, 0, 1, 2, 3, 7, 8, 1000, 2**63 - 1, 2**70]
     ops = [(rng.choice(keys), rng.randrange(1000)) for _ in range(400)]
     tree, expected = reduce(_step, ops, (None, {}))
-    assert [inttree.lookup(k, tree, "none") for k in keys] == [expected.get(k, "none") for k in keys]
+    assert [inttree.lookup(k, tree, "none") for k in keys] == [
+        expected.get(k, "none") for k in keys
+    ]
     assert inttree.items(inttree.mapWithKey((k, v) => k + v, tree)) == [
         (k, k + v) for k, v in sorted(expected.items())
     ]

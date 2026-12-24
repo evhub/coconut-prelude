@@ -21,7 +21,9 @@ data Yoneda(runYoneda: (T.Any -> T.Any) -> T.Any) from Wrapper, Monadic[T.Any]:
     -- everything that f is, Yoneda f is too
     """
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Yoneda = Yoneda(k => self.runYoneda(func ..> k))
+    def __fmap__(self, func: T.Any -> T.Any) -> Yoneda = Yoneda(
+        k => self.runYoneda(func ..> k)
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> Yoneda = Yoneda(k => pure(k(x)))
@@ -35,26 +37,36 @@ data Yoneda(runYoneda: (T.Any -> T.Any) -> T.Any) from Wrapper, Monadic[T.Any]:
     @staticmethod
     def __empty__() -> Yoneda = Yoneda(const(empty))
 
-    def __alt__(self, other: Yoneda) -> Yoneda = Yoneda(k => alt(self.runYoneda(k), other.runYoneda(k)))
+    def __alt__(self, other: Yoneda) -> Yoneda = Yoneda(
+        k => alt(self.runYoneda(k), other.runYoneda(k))
+    )
 
     @staticmethod
     def __lift__(m: T.Any) -> Yoneda = liftYoneda(m)
 
     def __extract__(self) -> T.Any = extract(lowerYoneda(self))
 
-    def __extend__(self, func: Yoneda -> T.Any) -> Yoneda = liftYoneda(extend(liftYoneda ..> func, lowerYoneda(self)))
+    def __extend__(self, func: Yoneda -> T.Any) -> Yoneda = liftYoneda(
+        extend(liftYoneda ..> func, lowerYoneda(self))
+    )
 
     def __lower__(self) -> T.Any = lowerYoneda(self)
 
     def __toList__(self) -> T.Any$[] = toList(lowerYoneda(self))
 
-    def __traverse__(self, func: T.Any -> T.Any) -> T.Any = fmap(liftYoneda, traverse(func, lowerYoneda(self)))
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any = fmap(
+        liftYoneda, traverse(func, lowerYoneda(self))
+    )
 
     def __indexRep__(self, position: T.Any) -> T.Any = index(lowerYoneda(self), position)
 
-    def __tabulate__(self, func: T.Any -> T.Any) -> Yoneda = liftYoneda(tabulate(lowerYoneda(self), func))
+    def __tabulate__(self, func: T.Any -> T.Any) -> Yoneda = liftYoneda(
+        tabulate(lowerYoneda(self), func)
+    )
 
-    def __eq__(self, other: object) -> bool = other `isinstance` Yoneda and lowerYoneda(self) == lowerYoneda(other)
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` Yoneda and lowerYoneda(self) == lowerYoneda(other)
+    )
 
     def __lt__(self, other: T.Any) -> bool = lowerYoneda(self) < lowerYoneda(other)
 

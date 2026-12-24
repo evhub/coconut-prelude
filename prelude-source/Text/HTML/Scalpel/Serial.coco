@@ -35,7 +35,9 @@ def inSerial[M, A](scraper: ScraperT[Siblings, M, A]) -> ScraperT[TagSpec, M, A]
     --  chose, or on the outermost nodes of a page, starting before the first
     """
     _scraper(
-        spec => _scraped(scraper, _siblings(spec)) |> fmap$(fmap$(a => (a, spec))) if spec.forest else pure(nothing)
+        spec => _scraped(scraper, _siblings(spec)) |> fmap$(
+            fmap$(a => (a, spec))
+        ) if spec.forest else pure(nothing)
     )
 
 
@@ -50,7 +52,11 @@ def _step[M, A](by: int, scraper: ScraperT[TagSpec, M, A]) -> ScraperT[Siblings,
 
 def _at(here: Siblings, scraper: T.Any) -> T.Any =
     """Runs a scraper at one of the siblings, if there is one."""
-    _scraped(scraper, here.specs[here.i]) |> fmap$(fmap$(a => (a, here))) if here.has(here.i) else pure(nothing)
+    (
+        _scraped(scraper, here.specs[here.i]) |> fmap$(fmap$(a => (a, here)))
+        if here.has(here.i)
+        else pure(nothing)
+    )
 
 
 def stepNext[M, A](scraper: ScraperT[TagSpec, M, A]) -> ScraperT[Siblings, M, A] =
@@ -75,7 +81,9 @@ def _seek[M, A](by: int, scraper: ScraperT[TagSpec, M, A]) -> ScraperT[Siblings,
 def _sought(by: int, here: Siblings, scraper: T.Any) -> T.Any =
     """Runs a scraper at each of the siblings on one side of here until it doesn't fail."""
     firstJustM(i => _at(here.at(i), scraper), others) where:
-        others = range(here.i + 1, len(here.specs)) if by > 0 else range(here.i - 1, -1, -1)
+        others = (
+            range(here.i + 1, len(here.specs)) if by > 0 else range(here.i - 1, -1, -1)
+        )
 
 
 def seekNext[M, A](scraper: ScraperT[TagSpec, M, A]) -> ScraperT[Siblings, M, A] =
@@ -94,20 +102,31 @@ def seekBack[M, A](scraper: ScraperT[TagSpec, M, A]) -> ScraperT[Siblings, M, A]
 
 
 def _until(by: int, stop: T.Any, scraper: T.Any) -> ScraperT[Siblings, T.Any, T.Any] =
-    _scraper(def (here) => _sought(by, here, stop) `bind` (found => _between(by, here, found, scraper)))
+    _scraper(
+        def (here) => _sought(by, here, stop) `bind` (
+            found => _between(by, here, found, scraper)
+        )
+    )
 
 
 def _between(by: int, here: Siblings, found: T.Any, scraper: T.Any) -> T.Any =
     """Runs a scraper on the siblings between here and the one that was found, and goes to the last of those."""
     _run(scraper, inner) |> fmap$(fmap$(def ((a, _)) => (a, here.at(end - by)))) where:
-        end = found.x[1].i if found `isinstance` Just else len(here.specs) if by > 0 else -1
+        end = (
+            found.x[1].i
+            if found `isinstance` Just
+            else len(here.specs)
+            if by > 0
+            else -1
+        )
         inner = Siblings(here.specs[here.i + 1 : end], -1) if by > 0 else (
             Siblings(here.specs[end + 1 : here.i], here.i - end - 1)
         )
 
 
 def untilNext[M, A](
-    stop: ScraperT[TagSpec, M, T.Any], scraper: ScraperT[Siblings, M, A]
+    stop: ScraperT[TagSpec, M, T.Any],
+    scraper: ScraperT[Siblings, M, A],
 ) -> ScraperT[Siblings, M, A] =
     """
     untilNext :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m b -> SerialScraperT str m b
@@ -118,7 +137,8 @@ def untilNext[M, A](
 
 
 def untilBack[M, A](
-    stop: ScraperT[TagSpec, M, T.Any], scraper: ScraperT[Siblings, M, A]
+    stop: ScraperT[TagSpec, M, T.Any],
+    scraper: ScraperT[Siblings, M, A],
 ) -> ScraperT[Siblings, M, A] =
     """
     untilBack :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m b -> SerialScraperT str m b

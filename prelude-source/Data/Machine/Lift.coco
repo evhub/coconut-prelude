@@ -22,7 +22,11 @@ def execStateM(state: T.Any, m: _M) -> _M:
         case Yield(x, rest):
             return Yield(x, Later(() => execStateM(state, rest)))
         case Await(func, request, otherwise):
-            return Await(x => execStateM(state, func(x)), request, Later(() => execStateM(state, otherwise)))
+            return Await(
+                x => execStateM(state, func(x)),
+                request,
+                Later(() => execStateM(state, otherwise)),
+            )
         case Later(get):
             return Later(() => execStateM(state, get()))
         case Acting(action):
@@ -41,7 +45,11 @@ def catchExcept(m: _M, handler: T.Any -> _M) -> _M:
         case Yield(x, rest):
             return Yield(x, Later(() => catchExcept(rest, handler)))
         case Await(func, request, otherwise):
-            return Await(x => catchExcept(func(x), handler), request, Later(() => catchExcept(otherwise, handler)))
+            return Await(
+                x => catchExcept(func(x), handler),
+                request,
+                Later(() => catchExcept(otherwise, handler)),
+            )
         case Later(get):
             return Later(() => catchExcept(get(), handler))
         case Acting(action):

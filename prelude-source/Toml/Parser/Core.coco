@@ -11,11 +11,15 @@ import prelude.Text.Megaparsec.Char.Lexer as Lexer
 #: sc :: Parser ()
 #: -- skips spaces, new lines, and comments
 sc: Parsec[Unit] = Lexer.space(
-    takeWhile1P(Just("white space"), c => c in " \t\r\n").__fmap__(const(())), Lexer.skipLineComment("#"), empty
+    takeWhile1P(Just("white space"), c => c in " \t\r\n").__fmap__(const(())),
+    Lexer.skipLineComment("#"),
+    empty,
 )
 
 #: Skips only spaces and tabs.
-_line_space: Parsec[Unit] = takeWhileP(Just("white space"), c => c in " \t").__fmap__(const(()))
+_line_space: Parsec[Unit] = takeWhileP(Just("white space"), c => c in " \t").__fmap__(
+    const(())
+)
 
 
 def lexeme[A](p: Parsec[A]) -> Parsec[A] =

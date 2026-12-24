@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1fddc9f8
+# __coconut_hash__ = 0xce8b6a75
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Crypto/OTP.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -392,215 +392,233 @@ else:  #39 (line in Coconut source)
 
 _digits: T.Dict[T.Any, int] = {OTP4: 4, OTP5: 5, OTP6: 6, OTP7: 7, OTP8: 8, OTP9: 9}  #51 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
-_steps: T.Dict[T.Any, int] = {NoSkew: 0, OneStep: 1, TwoSteps: 2, ThreeSteps: 3, FourSteps: 4}  #52 (line in Coconut source)
+_steps: T.Dict[T.Any, int] = {  #52 (line in Coconut source)
+    NoSkew: 0, OneStep: 1, TwoSteps: 2, ThreeSteps: 3, FourSteps: 4}  #53 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #52 (line in Coconut source)
 
 
-class TOTPParams(_coconut.typing.NamedTuple("TOTPParams", [("algorithm", 'HashAlgorithm'), ("start", 'OTPTime'), ("step", 'int'), ("digits", 'OTPDigits'), ("skew", 'ClockSkew')])):  #55 (line in Coconut source)
+class TOTPParams(_coconut.typing.NamedTuple("TOTPParams", [("algorithm", 'HashAlgorithm'), ("start", 'OTPTime'), ("step", 'int'), ("digits", 'OTPDigits'), ("skew", 'ClockSkew')])):  #57 (line in Coconut source)
     """
     data TOTPParams h
     -- see mkTOTPParams
-    """  #59 (line in Coconut source)
+    """  #67 (line in Coconut source)
 
 
-    __slots__ = ()  #55 (line in Coconut source)
-    _coconut_is_data = True  #55 (line in Coconut source)
-    __match_args__ = ('algorithm', 'start', 'step', 'digits', 'skew')  #55 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #55 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #55 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #55 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #55 (line in Coconut source)
-    def __eq__(self, other):  #55 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #55 (line in Coconut source)
-    def __hash__(self):  #55 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #55 (line in Coconut source)
-    if not TYPE_CHECKING:  #55 (line in Coconut source)
-        algorithm: HashAlgorithm  #55 (line in Coconut source)
-        start: OTPTime  #55 (line in Coconut source)
-        step: int  #55 (line in Coconut source)
-        digits: OTPDigits  #55 (line in Coconut source)
-        skew: ClockSkew  #55 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #55 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #55 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #55 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #55 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #55 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (algorithm, start, step, digits, skew,) = _coconut.data_field_getters(5)  #55 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #55 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('algorithm', 'start', 'step', 'digits', 'skew'))  #55 (line in Coconut source)
+    __slots__ = ()  #57 (line in Coconut source)
+    _coconut_is_data = True  #57 (line in Coconut source)
+    __match_args__ = ('algorithm', 'start', 'step', 'digits', 'skew')  #57 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #57 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #57 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #57 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #57 (line in Coconut source)
+    def __eq__(self, other):  #57 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #57 (line in Coconut source)
+    def __hash__(self):  #57 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #57 (line in Coconut source)
+    if not TYPE_CHECKING:  #57 (line in Coconut source)
+        algorithm: HashAlgorithm  #57 (line in Coconut source)
+        start: OTPTime  #57 (line in Coconut source)
+        step: int  #57 (line in Coconut source)
+        digits: OTPDigits  #57 (line in Coconut source)
+        skew: ClockSkew  #57 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #57 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #57 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #57 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #57 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #57 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (algorithm, start, step, digits, skew,) = _coconut.data_field_getters(5)  #57 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #57 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('algorithm', 'start', 'step', 'digits', 'skew'))  #57 (line in Coconut source)
 
-def hotp(alg: HashAlgorithm, digits: OTPDigits, key: ByteArrayAccess, counter: int) -> OTP:  #62 (line in Coconut source)
+def hotp(  #70 (line in Coconut source)
+    alg: HashAlgorithm,  #71 (line in Coconut source)
+    digits: OTPDigits,  #72 (line in Coconut source)
+    key: ByteArrayAccess,  #73 (line in Coconut source)
+    counter: int  #74 (line in Coconut source)
+    ) -> OTP:  #75 (line in Coconut source)
     """
     hotp :: (HashAlgorithm hash, ByteArrayAccess key) => hash -> OTPDigits -> key -> Word64 -> OTP
     -- the password for a counter, that both sides have to keep
-    """  #66 (line in Coconut source)
-    _coconut_where_code_0 = convert(hmac(alg, key, (counter % 2**64).to_bytes(8, "big")))  #68 (line in Coconut source)
-    _coconut_where_at_0 = _coconut_where_code_0[-1] & 0xf  #69 (line in Coconut source)
-    _coconut_where_number_0 = int.from_bytes(_coconut_where_code_0[_coconut_where_at_0:_coconut_where_at_0 + 4], "big") & 0x7fffffff  #70 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    _coconut_where_code_0 = convert(hmac(alg, key, (counter % 2**64).to_bytes(8, "big")))  #81 (line in Coconut source)
+    _coconut_where_at_0 = _coconut_where_code_0[-1] & 0xf  #82 (line in Coconut source)
+    _coconut_where_number_0 = int.from_bytes(_coconut_where_code_0[_coconut_where_at_0:_coconut_where_at_0 + 4], "big") & 0x7fffffff  #83 (line in Coconut source)
 
 
-    return _coconut_where_number_0 % 10**_digits[type(digits)]  #67 (line in Coconut source)
+    return _coconut_where_number_0 % 10**_digits[type(digits)]  #80 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hotp)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hotp)  #70 (line in Coconut source)
 
 
-def resynchronize(  #73 (line in Coconut source)
-    alg: HashAlgorithm, digits: OTPDigits, window: int, key: ByteArrayAccess, counter: int, passwords: (_coconut.typing.Tuple[OTP, _coconut.typing.Sequence[OTP]])  #74 (line in Coconut source)
-    ) -> Maybe[int]:  #75 (line in Coconut source)
+def resynchronize(  #86 (line in Coconut source)
+    alg: HashAlgorithm, digits: OTPDigits, window: int, key: ByteArrayAccess, counter: int, passwords: (_coconut.typing.Tuple[OTP, _coconut.typing.Sequence[OTP]])  #87 (line in Coconut source)
+    ) -> Maybe[int]:  #88 (line in Coconut source)
     """
     resynchronize :: (HashAlgorithm hash, ByteArrayAccess key) => hash -> OTPDigits -> Word16 -> key -> Word64 -> (OTP, [OTP]) -> Maybe Word64
     -- the counter after some passwords in a row, the first of which has one
     --  that's at most window after counter
-    """  #80 (line in Coconut source)
-    _coconut_where_at_1 = _coconut_partial(hotp, alg, digits, key)  #82 (line in Coconut source)
-    _coconut_where_first_0, _coconut_where_others_0 = passwords  #83 (line in Coconut source)
-    _coconut_where_starts_0 = [i for i in range(counter, counter + window + 1) if _coconut_where_at_1(i) == _coconut_where_first_0][:1]  #84 (line in Coconut source)
-    _coconut_where_ends_0 = [i + 1 + len(_coconut_where_others_0) for i in _coconut_where_starts_0 if [_coconut_where_at_1(i + 1 + j) for j in range(len(_coconut_where_others_0))] == list(_coconut_where_others_0)]  #85 (line in Coconut source)
-    _coconut_where_found_0 = Just(_coconut_where_ends_0[0]) if _coconut_where_ends_0 else nothing  #86 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    _coconut_where_at_1 = _coconut_partial(hotp, alg, digits, key)  #95 (line in Coconut source)
+    _coconut_where_first_0, _coconut_where_others_0 = passwords  #96 (line in Coconut source)
+    _coconut_where_starts_0 = [i for i in range(counter, counter + window + 1) if _coconut_where_at_1(i) == _coconut_where_first_0][:1]  #97 (line in Coconut source)
+    _coconut_where_ends_0 = [  #98 (line in Coconut source)
+        i + 1 + len(_coconut_where_others_0)  #99 (line in Coconut source)
+        for i in _coconut_where_starts_0 if  #100 (line in Coconut source)
+        [_coconut_where_at_1(i + 1 + j) for j in range(len(_coconut_where_others_0))] == list(_coconut_where_others_0)]  #101 (line in Coconut source)
+    _coconut_where_found_0 = Just(_coconut_where_ends_0[0]) if _coconut_where_ends_0 else nothing  #103 (line in Coconut source)
 
 
-    return _coconut_where_found_0  #81 (line in Coconut source)
+    return _coconut_where_found_0  #94 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resynchronize)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resynchronize)  #86 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #89 (line in Coconut source)
-    @_coconut_tco  #89 (line in Coconut source)
-    def mkTOTPParams(alg: HashAlgorithm, start: OTPTime, step: int, digits: OTPDigits, skew: ClockSkew) -> Either[str, TOTPParams]:  #89 (line in Coconut source)
+if TYPE_CHECKING:  #106 (line in Coconut source)
+    @_coconut_tco  #106 (line in Coconut source)
+    def mkTOTPParams(alg: HashAlgorithm, start: OTPTime, step: int, digits: OTPDigits, skew: ClockSkew) -> Either[str, TOTPParams]:  #106 (line in Coconut source)
         """
     mkTOTPParams :: HashAlgorithm hash => hash -> OTPTime -> Word16 -> OTPDigits -> ClockSkew -> Either String (TOTPParams hash)
     -- a new password every step seconds (30 is usual), counting from start (0)
-    """  #89 (line in Coconut source)
+    """  #106 (line in Coconut source)
 
-        if step <= 0:  #97 (line in Coconut source)
-            return Left("Time step must be greater than zero")  #97 (line in Coconut source)
-        if step > 300:  #98 (line in Coconut source)
-            return Left("Time step cannot be greater than 300 seconds")  #98 (line in Coconut source)
-        return Right(TOTPParams(alg, start, step, digits, skew))  #99 (line in Coconut source)
+        if step <= 0:  #118 (line in Coconut source)
+            return Left("Time step must be greater than zero")  #118 (line in Coconut source)
+        if step > 300:  #119 (line in Coconut source)
+            return Left(  #119 (line in Coconut source)
+                "Time step cannot be greater than 300 seconds")  #120 (line in Coconut source)
+        return Right(  #122 (line in Coconut source)
+            TOTPParams(alg, start, step, digits, skew))  #123 (line in Coconut source)
 
 
 #: defaultTOTPParams :: TOTPParams SHA1
 #: (six digits, that change every 30 seconds, and are good for a minute more or less)
-else:  #89 (line in Coconut source)
-    @_coconut_tco  #89 (line in Coconut source)
-    @_coconut_match_params('0 alg, start, step, digits, skew', {"alg": 'HashAlgorithm', "start": 'OTPTime', "step": 'int', "digits": 'OTPDigits', "skew": 'ClockSkew', "return": 'Either[str, TOTPParams]'})  #93 (line in Coconut source)
-    def mkTOTPParams(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #89 (line in Coconut source)
+else:  #106 (line in Coconut source)
+    @_coconut_tco  #106 (line in Coconut source)
+    @_coconut_match_params('0 alg, start, step, digits, skew', {"alg": 'HashAlgorithm', "start": 'OTPTime', "step": 'int', "digits": 'OTPDigits', "skew": 'ClockSkew', "return": 'Either[str, TOTPParams]'})  #110 (line in Coconut source)
+    def mkTOTPParams(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #106 (line in Coconut source)
         """
     mkTOTPParams :: HashAlgorithm hash => hash -> OTPTime -> Word16 -> OTPDigits -> ClockSkew -> Either String (TOTPParams hash)
     -- a new password every step seconds (30 is usual), counting from start (0)
-    """  #89 (line in Coconut source)
+    """  #106 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #89 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #89 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #106 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #106 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #89 (line in Coconut source)
-        if not _coconut_match_check_0:  #97 (line in Coconut source)
-            if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len == 5) and ("step" not in _coconut_match_kwargs):  #97 (line in Coconut source)
-                _coconut_match_set_name_step = _coconut_match_args[2]  #97 (line in Coconut source)
-                if not _coconut_match_kwargs:  #97 (line in Coconut source)
-                    _coconut_match_check_0 = True  #97 (line in Coconut source)
-            if _coconut_match_check_0:  #97 (line in Coconut source)
-                step = _coconut_match_set_name_step  #97 (line in Coconut source)
-                if step <= 0:  #97 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #106 (line in Coconut source)
+        if not _coconut_match_check_0:  #118 (line in Coconut source)
+            if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len == 5) and ("step" not in _coconut_match_kwargs):  #118 (line in Coconut source)
+                _coconut_match_set_name_step = _coconut_match_args[2]  #118 (line in Coconut source)
+                if not _coconut_match_kwargs:  #118 (line in Coconut source)
+                    _coconut_match_check_0 = True  #118 (line in Coconut source)
+            if _coconut_match_check_0:  #118 (line in Coconut source)
+                step = _coconut_match_set_name_step  #118 (line in Coconut source)
+                if step <= 0:  #118 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Left)("Time step must be greater than zero")  #97 (line in Coconut source)
-                else:  #97 (line in Coconut source)
-                    _coconut_match_check_0 = False  #97 (line in Coconut source)
+                    return _coconut_tail_call_of(Left)("Time step must be greater than zero")  #118 (line in Coconut source)
+                else:  #118 (line in Coconut source)
+                    _coconut_match_check_0 = False  #118 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #98 (line in Coconut source)
-            if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len == 5) and ("step" not in _coconut_match_kwargs):  #98 (line in Coconut source)
-                _coconut_match_set_name_step = _coconut_match_args[2]  #98 (line in Coconut source)
-                if not _coconut_match_kwargs:  #98 (line in Coconut source)
-                    _coconut_match_check_0 = True  #98 (line in Coconut source)
-            if _coconut_match_check_0:  #98 (line in Coconut source)
-                step = _coconut_match_set_name_step  #98 (line in Coconut source)
-                if step > 300:  #98 (line in Coconut source)
+        if not _coconut_match_check_0:  #119 (line in Coconut source)
+            if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len == 5) and ("step" not in _coconut_match_kwargs):  #119 (line in Coconut source)
+                _coconut_match_set_name_step = _coconut_match_args[2]  #119 (line in Coconut source)
+                if not _coconut_match_kwargs:  #119 (line in Coconut source)
+                    _coconut_match_check_0 = True  #119 (line in Coconut source)
+            if _coconut_match_check_0:  #119 (line in Coconut source)
+                step = _coconut_match_set_name_step  #119 (line in Coconut source)
+                if step > 300:  #119 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Left)("Time step cannot be greater than 300 seconds")  #98 (line in Coconut source)
-                else:  #98 (line in Coconut source)
-                    _coconut_match_check_0 = False  #98 (line in Coconut source)
+                    return _coconut_tail_call_of(Left)(  #119 (line in Coconut source)
+                        "Time step cannot be greater than 300 seconds")  #120 (line in Coconut source)
+                else:  #119 (line in Coconut source)
+                    _coconut_match_check_0 = False  #119 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #99 (line in Coconut source)
-            if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len <= 5) and ((_coconut_match_args_len > 0) != ("alg" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("start" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("step" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("digits" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 4) != ("skew" in _coconut_match_kwargs)):  #99 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("alg")  #99 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("start")  #99 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("step")  #99 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("digits")  #99 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("skew")  #99 (line in Coconut source)
-                _coconut_match_set_name_alg = _coconut_match_temp_0  #99 (line in Coconut source)
-                _coconut_match_set_name_start = _coconut_match_temp_1  #99 (line in Coconut source)
-                _coconut_match_set_name_step = _coconut_match_temp_2  #99 (line in Coconut source)
-                _coconut_match_set_name_digits = _coconut_match_temp_3  #99 (line in Coconut source)
-                _coconut_match_set_name_skew = _coconut_match_temp_4  #99 (line in Coconut source)
-                if not _coconut_match_kwargs:  #99 (line in Coconut source)
-                    _coconut_match_check_0 = True  #99 (line in Coconut source)
-            if _coconut_match_check_0:  #99 (line in Coconut source)
-                alg = _coconut_match_set_name_alg  #99 (line in Coconut source)
-                start = _coconut_match_set_name_start  #99 (line in Coconut source)
-                step = _coconut_match_set_name_step  #99 (line in Coconut source)
-                digits = _coconut_match_set_name_digits  #99 (line in Coconut source)
-                skew = _coconut_match_set_name_skew  #99 (line in Coconut source)
+        if not _coconut_match_check_0:  #122 (line in Coconut source)
+            if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len <= 5) and ((_coconut_match_args_len > 0) != ("alg" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("start" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("step" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("digits" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 4) != ("skew" in _coconut_match_kwargs)):  #122 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("alg")  #122 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("start")  #122 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("step")  #122 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("digits")  #122 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("skew")  #122 (line in Coconut source)
+                _coconut_match_set_name_alg = _coconut_match_temp_0  #122 (line in Coconut source)
+                _coconut_match_set_name_start = _coconut_match_temp_1  #122 (line in Coconut source)
+                _coconut_match_set_name_step = _coconut_match_temp_2  #122 (line in Coconut source)
+                _coconut_match_set_name_digits = _coconut_match_temp_3  #122 (line in Coconut source)
+                _coconut_match_set_name_skew = _coconut_match_temp_4  #122 (line in Coconut source)
+                if not _coconut_match_kwargs:  #122 (line in Coconut source)
+                    _coconut_match_check_0 = True  #122 (line in Coconut source)
+            if _coconut_match_check_0:  #122 (line in Coconut source)
+                alg = _coconut_match_set_name_alg  #122 (line in Coconut source)
+                start = _coconut_match_set_name_start  #122 (line in Coconut source)
+                step = _coconut_match_set_name_step  #122 (line in Coconut source)
+                digits = _coconut_match_set_name_digits  #122 (line in Coconut source)
+                skew = _coconut_match_set_name_skew  #122 (line in Coconut source)
 
-                return _coconut_tail_call_of(Right)(TOTPParams(alg, start, step, digits, skew))  #99 (line in Coconut source)
-
-
-
-
-
-        if _coconut_match_check_0 is False:  #89 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def mkTOTPParams:', _coconut_match_args, _coconut_match_kwargs)  #89 (line in Coconut source)
+                return _coconut_tail_call_of(Right)(  #122 (line in Coconut source)
+                    TOTPParams(alg, start, step, digits, skew))  #123 (line in Coconut source)
 
 
 
 
-defaultTOTPParams: TOTPParams = TOTPParams(SHA1(), 0, 30, OTP6(), TwoSteps())  #104 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #104 (line in Coconut source)
+
+        if _coconut_match_check_0 is False:  #106 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def mkTOTPParams:', _coconut_match_args, _coconut_match_kwargs)  #106 (line in Coconut source)
 
 
-@_coconut_tco  #107 (line in Coconut source)
-def totp(params: TOTPParams, key: ByteArrayAccess, now: OTPTime) -> OTP:  #107 (line in Coconut source)
+
+
+defaultTOTPParams: TOTPParams = TOTPParams(SHA1(), 0, 30, OTP6(), TwoSteps())  #129 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #129 (line in Coconut source)
+
+
+@_coconut_tco  #132 (line in Coconut source)
+def totp(params: TOTPParams, key: ByteArrayAccess, now: OTPTime) -> OTP:  #132 (line in Coconut source)
     """
     totp :: (HashAlgorithm hash, ByteArrayAccess key) => TOTPParams hash -> key -> OTPTime -> OTP
     -- the password for a time, in seconds since 1970
-    """  #111 (line in Coconut source)
-    return _coconut_tail_call_of(hotp)(params.algorithm, params.digits, key, (now - params.start) // params.step)  #112 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return _coconut_tail_call_of(hotp)(params.algorithm, params.digits, key, (now - params.start) // params.step)  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(totp)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(totp)  #132 (line in Coconut source)
 
 
-def totpVerify(params: TOTPParams, key: ByteArrayAccess, now: OTPTime, otp: OTP) -> bool:  #115 (line in Coconut source)
+def totpVerify(  #140 (line in Coconut source)
+    params: TOTPParams,  #141 (line in Coconut source)
+    key: ByteArrayAccess,  #142 (line in Coconut source)
+    now: OTPTime,  #143 (line in Coconut source)
+    otp: OTP  #144 (line in Coconut source)
+    ) -> bool:  #145 (line in Coconut source)
     """
     totpVerify :: (HashAlgorithm hash, ByteArrayAccess key) => TOTPParams hash -> key -> OTPTime -> OTP -> Bool
-    """  #118 (line in Coconut source)
-    _coconut_where_skew_0 = _steps[type(params.skew)]  #120 (line in Coconut source)
+    """  #148 (line in Coconut source)
+    _coconut_where_skew_0 = _steps[type(params.skew)]  #150 (line in Coconut source)
 
 
-    return otp in [totp(params, key, now + i * params.step) for i in range(-_coconut_where_skew_0, _coconut_where_skew_0 + 1)]  #119 (line in Coconut source)
+    return otp in [totp(params, key, now + i * params.step) for i in range(-_coconut_where_skew_0, _coconut_where_skew_0 + 1)]  #149 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(totpVerify)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(totpVerify)  #140 (line in Coconut source)
 
 
-__all__ = [  #123 (line in Coconut source)
-    "OTPDigits",  #124 (line in Coconut source)
-    "ClockSkew",  #125 (line in Coconut source)
-    "TOTPParams",  #126 (line in Coconut source)
-    "hotp",  #127 (line in Coconut source)
-    "resynchronize",  #128 (line in Coconut source)
-    "mkTOTPParams",  #129 (line in Coconut source)
-    "defaultTOTPParams",  #130 (line in Coconut source)
-    "totp",  #131 (line in Coconut source)
-    "totpVerify",  #132 (line in Coconut source)
-    "OTP",  #133 (line in Coconut source)
-    "OTPTime",  #134 (line in Coconut source)
-    "OTP4",  #135 (line in Coconut source)
-    "OTP5",  #136 (line in Coconut source)
-    "OTP6",  #137 (line in Coconut source)
-    "OTP7",  #138 (line in Coconut source)
-    "OTP8",  #139 (line in Coconut source)
-    "OTP9",  #140 (line in Coconut source)
-    "NoSkew",  #141 (line in Coconut source)
-    "OneStep",  #142 (line in Coconut source)
-    "TwoSteps",  #143 (line in Coconut source)
-    "ThreeSteps",  #144 (line in Coconut source)
-    "FourSteps"]  #145 (line in Coconut source)
+__all__ = [  #153 (line in Coconut source)
+    "OTPDigits",  #154 (line in Coconut source)
+    "ClockSkew",  #155 (line in Coconut source)
+    "TOTPParams",  #156 (line in Coconut source)
+    "hotp",  #157 (line in Coconut source)
+    "resynchronize",  #158 (line in Coconut source)
+    "mkTOTPParams",  #159 (line in Coconut source)
+    "defaultTOTPParams",  #160 (line in Coconut source)
+    "totp",  #161 (line in Coconut source)
+    "totpVerify",  #162 (line in Coconut source)
+    "OTP",  #163 (line in Coconut source)
+    "OTPTime",  #164 (line in Coconut source)
+    "OTP4",  #165 (line in Coconut source)
+    "OTP5",  #166 (line in Coconut source)
+    "OTP6",  #167 (line in Coconut source)
+    "OTP7",  #168 (line in Coconut source)
+    "OTP8",  #169 (line in Coconut source)
+    "OTP9",  #170 (line in Coconut source)
+    "NoSkew",  #171 (line in Coconut source)
+    "OneStep",  #172 (line in Coconut source)
+    "TwoSteps",  #173 (line in Coconut source)
+    "ThreeSteps",  #174 (line in Coconut source)
+    "FourSteps"]  #175 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xacbfb1bf
+# __coconut_hash__ = 0x434a5b85
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Yaml/Pretty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -201,22 +201,23 @@ if TYPE_CHECKING:  #61 (line in Coconut source)
     """  #61 (line in Coconut source)
 
         _coconut_case_fields_0 = _coconut_match_fields(None, Object, 'Object', 1)  # type: _coconut_matched_fields  #66 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Array, 'Array', 1)  # type: _coconut_matched_fields  #70 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, Null, 'Null', 0)  # type: _coconut_matched_fields  #71 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Array, 'Array', 1)  # type: _coconut_matched_fields  #72 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, Null, 'Null', 0)  # type: _coconut_matched_fields  #73 (line in Coconut source)
         if _coconut.isinstance(v, Object):  #66 (line in Coconut source)
             items = _coconut.fields_of(Object)(v)[0]  #66 (line in Coconut source)
-            kept = [(k, v) for k, v in items.items() if not (config.confDropNull and v == Null())]  #67 (line in Coconut source)
-            ordered = sortBy((lambda x, y: config.confCompare(x[0], y[0])), kept)  #68 (line in Coconut source)
-            return mapping([(k, pretty(config, v)) for k, v in ordered])  #69 (line in Coconut source)
-        if _coconut.isinstance(v, Array):  #70 (line in Coconut source)
-            elems = _coconut.fields_of(Array)(v)[0]  #70 (line in Coconut source)
-            return array([pretty(config, elem) for elem in elems])  #70 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Null, _coconut.typing.cast(Null, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #71 (line in Coconut source)
-        if _coconut.is_instance(v, _coconut_case_instance_0):  #71 (line in Coconut source)
-            return toYaml(None)  #71 (line in Coconut source)
+            kept = [  #67 (line in Coconut source)
+                (k, v) for k, v in items.items() if not (config.confDropNull and v == Null())]  #68 (line in Coconut source)
+            ordered = sortBy((lambda x, y: config.confCompare(x[0], y[0])), kept)  #70 (line in Coconut source)
+            return mapping([(k, pretty(config, v)) for k, v in ordered])  #71 (line in Coconut source)
+        if _coconut.isinstance(v, Array):  #72 (line in Coconut source)
+            elems = _coconut.fields_of(Array)(v)[0]  #72 (line in Coconut source)
+            return array([pretty(config, elem) for elem in elems])  #72 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Null, _coconut.typing.cast(Null, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #73 (line in Coconut source)
+        if _coconut.is_instance(v, _coconut_case_instance_0):  #73 (line in Coconut source)
+            return toYaml(None)  #73 (line in Coconut source)
 # a String, a Number, or a Bool
-        scalar = v  #73 (line in Coconut source)
-        return toYaml(T.cast(T.Any, scalar)[0])  #73 (line in Coconut source)
+        scalar = v  #75 (line in Coconut source)
+        return toYaml(T.cast(T.Any, scalar)[0])  #75 (line in Coconut source)
 
 
 else:  #61 (line in Coconut source)
@@ -245,49 +246,50 @@ else:  #61 (line in Coconut source)
                 config = _coconut_match_set_name_config  #66 (line in Coconut source)
                 items = _coconut_match_set_name_items  #66 (line in Coconut source)
 
-                kept = [(k, v) for k, v in items.items() if not (config.confDropNull and v == Null())]  #67 (line in Coconut source)
-                ordered = sortBy((lambda x, y: config.confCompare(x[0], y[0])), kept)  #68 (line in Coconut source)
-                return _coconut_tail_call_of(mapping)([(k, pretty(config, v)) for k, v in ordered])  #69 (line in Coconut source)
+                kept = [  #67 (line in Coconut source)
+                    (k, v) for k, v in items.items() if not (config.confDropNull and v == Null())]  #68 (line in Coconut source)
+                ordered = sortBy((lambda x, y: config.confCompare(x[0], y[0])), kept)  #70 (line in Coconut source)
+                return _coconut_tail_call_of(mapping)([(k, pretty(config, v)) for k, v in ordered])  #71 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #70 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("config" not in _coconut_match_kwargs):  #70 (line in Coconut source)
-                _coconut_match_set_name_config = _coconut_match_args[0]  #70 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1]  #70 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Array):  #70 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Array, 'Array', 1)  # type: _coconut_matched_fields  #70 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #70 (line in Coconut source)
-                        _coconut_match_set_name_elems = _coconut_match_temp_3[0]  #70 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #70 (line in Coconut source)
-                            _coconut_match_check_0 = True  #70 (line in Coconut source)
-            if _coconut_match_check_0:  #70 (line in Coconut source)
-                config = _coconut_match_set_name_config  #70 (line in Coconut source)
-                elems = _coconut_match_set_name_elems  #70 (line in Coconut source)
+        if not _coconut_match_check_0:  #72 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("config" not in _coconut_match_kwargs):  #72 (line in Coconut source)
+                _coconut_match_set_name_config = _coconut_match_args[0]  #72 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1]  #72 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Array):  #72 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Array, 'Array', 1)  # type: _coconut_matched_fields  #72 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #72 (line in Coconut source)
+                        _coconut_match_set_name_elems = _coconut_match_temp_3[0]  #72 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #72 (line in Coconut source)
+                            _coconut_match_check_0 = True  #72 (line in Coconut source)
+            if _coconut_match_check_0:  #72 (line in Coconut source)
+                config = _coconut_match_set_name_config  #72 (line in Coconut source)
+                elems = _coconut_match_set_name_elems  #72 (line in Coconut source)
 
-                return _coconut_tail_call_of(array)([pretty(config, elem) for elem in elems])  #70 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #71 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #71 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1]  #71 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, Null):  #71 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Null, 'Null', 0)  # type: _coconut_matched_fields  #71 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #71 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #71 (line in Coconut source)
-                            _coconut_match_check_0 = True  #71 (line in Coconut source)
-            if _coconut_match_check_0:  #71 (line in Coconut source)
-
-                return _coconut_tail_call_of(toYaml)(None)  #71 (line in Coconut source)
-
+                return _coconut_tail_call_of(array)([pretty(config, elem) for elem in elems])  #72 (line in Coconut source)
 
         if not _coconut_match_check_0:  #73 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("scalar" in _coconut_match_kwargs)):  #73 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("scalar")  #73 (line in Coconut source)
-                _coconut_match_set_name_scalar = _coconut_match_temp_6  #73 (line in Coconut source)
-                if not _coconut_match_kwargs:  #73 (line in Coconut source)
-                    _coconut_match_check_0 = True  #73 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #73 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1]  #73 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, Null):  #73 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Null, 'Null', 0)  # type: _coconut_matched_fields  #73 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #73 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #73 (line in Coconut source)
+                            _coconut_match_check_0 = True  #73 (line in Coconut source)
             if _coconut_match_check_0:  #73 (line in Coconut source)
-                scalar = _coconut_match_set_name_scalar  #73 (line in Coconut source)
 
-                return _coconut_tail_call_of(toYaml)(T.cast(T.Any, scalar)[0])  #73 (line in Coconut source)
+                return _coconut_tail_call_of(toYaml)(None)  #73 (line in Coconut source)
+
+
+        if not _coconut_match_check_0:  #75 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("scalar" in _coconut_match_kwargs)):  #75 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("scalar")  #75 (line in Coconut source)
+                _coconut_match_set_name_scalar = _coconut_match_temp_6  #75 (line in Coconut source)
+                if not _coconut_match_kwargs:  #75 (line in Coconut source)
+                    _coconut_match_check_0 = True  #75 (line in Coconut source)
+            if _coconut_match_check_0:  #75 (line in Coconut source)
+                scalar = _coconut_match_set_name_scalar  #75 (line in Coconut source)
+
+                return _coconut_tail_call_of(toYaml)(T.cast(T.Any, scalar)[0])  #75 (line in Coconut source)
 
 
 
@@ -297,23 +299,23 @@ else:  #61 (line in Coconut source)
 
 
 
-@_coconut_tco  #76 (line in Coconut source)
-def encodePretty(config: Config, x: T.Any) -> bytes:  #76 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def encodePretty(config: Config, x: T.Any) -> bytes:  #78 (line in Coconut source)
     """
     encodePretty :: ToJSON a => Config -> a -> ByteString
-    """  #79 (line in Coconut source)
-    return _coconut_tail_call_of(toByteString)(pretty(config, toJSON(x)))  #80 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return _coconut_tail_call_of(toByteString)(pretty(config, toJSON(x)))  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodePretty)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodePretty)  #78 (line in Coconut source)
 
 
-__all__ = [  #83 (line in Coconut source)
-    "encodePretty",  #84 (line in Coconut source)
-    "Config",  #85 (line in Coconut source)
-    "getConfCompare",  #86 (line in Coconut source)
-    "setConfCompare",  #87 (line in Coconut source)
-    "getConfDropNull",  #88 (line in Coconut source)
-    "setConfDropNull",  #89 (line in Coconut source)
-    "defConfig",  #90 (line in Coconut source)
-    "pretty"]  #91 (line in Coconut source)
+__all__ = [  #85 (line in Coconut source)
+    "encodePretty",  #86 (line in Coconut source)
+    "Config",  #87 (line in Coconut source)
+    "getConfCompare",  #88 (line in Coconut source)
+    "setConfCompare",  #89 (line in Coconut source)
+    "getConfDropNull",  #90 (line in Coconut source)
+    "setConfDropNull",  #91 (line in Coconut source)
+    "defConfig",  #92 (line in Coconut source)
+    "pretty"]  #93 (line in Coconut source)

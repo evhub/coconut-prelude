@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x73851388
+# __coconut_hash__ = 0x6d7de9f2
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Monad/Free/Church.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -118,7 +118,7 @@ import prelude.Control.Monad.Free as _Free  #21 (line in Coconut source)
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #24 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #31 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #33 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #35 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #37 (line in Coconut source)
 if TYPE_CHECKING:  #24 (line in Coconut source)
     class _coconut_data_fields_F(_coconut.typing.Tuple['_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], _coconut.typing.Callable[[T.Any], T.Any]], T.Any]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #24 (line in Coconut source)
         __match_args__ = ('run',)  #24 (line in Coconut source)
@@ -161,171 +161,175 @@ class F(_coconut_data_fields_F[_coconut_typevar_A_0], Monadic[_coconut_typevar_A
         return F(lambda done, _: done(x))  #31 (line in Coconut source)
 
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> F[_coconut_typevar_B_1]:  #33 (line in Coconut source)
-        return F(lambda done, step: self.run(_coconut_base_compose(func, (done, 0, False)), step))  #33 (line in Coconut source)
+    def __fmap__(  #33 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> F[_coconut_typevar_B_1]:  #34 (line in Coconut source)
+        return F(  #33 (line in Coconut source)
+            lambda done, step: self.run(_coconut_base_compose(func, (done, 0, False)), step))  #34 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], F[_coconut_typevar_B_2]]) -> F[_coconut_typevar_B_2]:  #35 (line in Coconut source)
-        return F(lambda done, step: self.run((lambda x: ((asTypeOf)(func(x), self)).run(done, step)), step))  #36 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], F[_coconut_typevar_B_2]]) -> F[_coconut_typevar_B_2]:  #37 (line in Coconut source)
+        return F(  #38 (line in Coconut source)
+            lambda done, step: self.run(  #39 (line in Coconut source)
+                (lambda x: ((asTypeOf)(func(x), self)).run(done, step)), step))  #40 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #38 (line in Coconut source)
-        return "<F>"  #38 (line in Coconut source)
+    def __repr__(self) -> str:  #44 (line in Coconut source)
+        return "<F>"  #44 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #38 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #44 (line in Coconut source)
 
-@_coconut_tco  #41 (line in Coconut source)
-def runF(m: T.Any, done: _coconut.typing.Callable[[T.Any], T.Any], step: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #41 (line in Coconut source)
+@_coconut_tco  #47 (line in Coconut source)
+def runF(m: T.Any, done: _coconut.typing.Callable[[T.Any], T.Any], step: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #47 (line in Coconut source)
     """
     runF :: F f a -> (a -> r) -> (f r -> r) -> r
-    """  #44 (line in Coconut source)
-    return _coconut_tail_call_of(((asTypeOf)(m, _null)).run)(done, step)  #45 (line in Coconut source)
+    """  #50 (line in Coconut source)
+    return _coconut_tail_call_of(((asTypeOf)(m, _null)).run)(done, step)  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runF)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runF)  #47 (line in Coconut source)
 
 
-_null: F[T.Any] = F.__pure__(())  #48 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #48 (line in Coconut source)
+_null: F[T.Any] = F.__pure__(())  #54 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #54 (line in Coconut source)
 
 
-def liftF(fx: T.Any) -> F[T.Any]:  #51 (line in Coconut source)
+def liftF(fx: T.Any) -> F[T.Any]:  #57 (line in Coconut source)
     """
     liftF :: Functor f => f a -> F f a
     -- the program that runs the single instruction fx
-    """  #55 (line in Coconut source)
-    return F(lambda done, step: step(fmap(done, fx)))  #56 (line in Coconut source)
+    """  #61 (line in Coconut source)
+    return F(lambda done, step: step(fmap(done, fx)))  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftF)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftF)  #57 (line in Coconut source)
 
 
-def wrap(fx: T.Any) -> F[T.Any]:  #59 (line in Coconut source)
+def wrap(fx: T.Any) -> F[T.Any]:  #65 (line in Coconut source)
     """
     wrap :: Functor f => f (F f a) -> F f a
-    """  #62 (line in Coconut source)
-    return F(lambda done, step: step(fmap(_coconut_complex_partial(runF, {1: done, 2: step}, 3, ()), fx)))  #63 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    return F(lambda done, step: step(fmap(_coconut_complex_partial(runF, {1: done, 2: step}, 3, ()), fx)))  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wrap)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wrap)  #65 (line in Coconut source)
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def fromF(m: T.Any) -> FreeMonad[T.Any]:  #66 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def fromF(m: T.Any) -> FreeMonad[T.Any]:  #72 (line in Coconut source)
     """
     fromF :: MonadFree f m => F f a -> m a
     -- as a Control.Monad.Free program
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(runF)(m, Pure, Free)  #71 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    return _coconut_tail_call_of(runF)(m, Pure, Free)  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromF)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromF)  #72 (line in Coconut source)
 
 
-def toF(m: T.Any) -> F[T.Any]:  #74 (line in Coconut source)
+def toF(m: T.Any) -> F[T.Any]:  #80 (line in Coconut source)
     """
     toF :: Functor f => Free f a -> F f a
-    """  #77 (line in Coconut source)
-    return F(lambda done, step: _Free.iter(step, fmap(done, m)))  #78 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return F(lambda done, step: _Free.iter(step, fmap(done, m)))  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toF)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toF)  #80 (line in Coconut source)
 
 
-@_coconut_tco  #81 (line in Coconut source)
-def improve(m: T.Any) -> FreeMonad[T.Any]:  #81 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
+def improve(m: T.Any) -> FreeMonad[T.Any]:  #87 (line in Coconut source)
     """
     improve :: Functor f => (forall m. MonadFree f m => m a) -> Free f a
     -- makes a program that was put together as an F into a FreeMonad
-    """  #85 (line in Coconut source)
-    return _coconut_tail_call_of(fromF)(m)  #86 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    return _coconut_tail_call_of(fromF)(m)  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(improve)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(improve)  #87 (line in Coconut source)
 
 
-@_coconut_tco  #89 (line in Coconut source)
-def iter(alg: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #89 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def iter(alg: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #95 (line in Coconut source)
     """
     iter :: (f a -> a) -> F f a -> a
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(runF)(m, ident, alg)  #93 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    return _coconut_tail_call_of(runF)(m, ident, alg)  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(iter)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(iter)  #95 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
-def iterM(alg: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #96 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
+def iterM(alg: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #102 (line in Coconut source)
     """
     iterM :: Monad m => (f (m a) -> m a) -> F f a -> m a
-    """  #99 (line in Coconut source)
-    return _coconut_tail_call_of(runF)(m, pure, alg)  #100 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_tail_call_of(runF)(m, pure, alg)  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(iterM)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(iterM)  #102 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def foldF(nat: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #103 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def foldF(nat: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #109 (line in Coconut source)
     """
     foldF :: Monad m => (forall x. f x -> m x) -> F f a -> m a
     -- interprets each instruction with nat, as an action of the monad m
-    """  #107 (line in Coconut source)
-    return _coconut_tail_call_of(runF)(m, pure, (lambda fx: (bind)(nat(fx), ident)))  #108 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    return _coconut_tail_call_of(runF)(m, pure, (lambda fx: (bind)(nat(fx), ident)))  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldF)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldF)  #109 (line in Coconut source)
 
 
-@_coconut_tco  #111 (line in Coconut source)
-def retract(m: T.Any) -> T.Any:  #111 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def retract(m: T.Any) -> T.Any:  #117 (line in Coconut source)
     """
     retract :: Monad m => F m a -> m a
     -- runs a program whose instructions are themselves actions of a monad
-    """  #115 (line in Coconut source)
-    return _coconut_tail_call_of(foldF)(ident, m)  #116 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    return _coconut_tail_call_of(foldF)(ident, m)  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(retract)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(retract)  #117 (line in Coconut source)
 
 
-def hoistF(nat: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> F[T.Any]:  #119 (line in Coconut source)
+def hoistF(nat: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> F[T.Any]:  #125 (line in Coconut source)
     """
     hoistF :: (forall x. f x -> g x) -> F f a -> F g a
     -- translates every instruction with nat
-    """  #123 (line in Coconut source)
-    return F(lambda done, step: runF(m, done, (_coconut_base_compose(nat, (step, 0, False)))))  #124 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return F(lambda done, step: runF(m, done, (_coconut_base_compose(nat, (step, 0, False)))))  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistF)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistF)  #125 (line in Coconut source)
 
 
-@_coconut_tco  #127 (line in Coconut source)
-def cutoff(n: int, m: T.Any) -> F[T.Any]:  #127 (line in Coconut source)
+@_coconut_tco  #133 (line in Coconut source)
+def cutoff(n: int, m: T.Any) -> F[T.Any]:  #133 (line in Coconut source)
     """
     cutoff :: Functor f => Integer -> F f a -> F f (Maybe a)
     -- only runs n of its instructions; the result is Nothing if there are more
-    """  #131 (line in Coconut source)
-    return _coconut_tail_call_of(toF)(_Free.cutoff(n, fromF(m)))  #132 (line in Coconut source)
+    """  #137 (line in Coconut source)
+    return _coconut_tail_call_of(toF)(_Free.cutoff(n, fromF(m)))  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cutoff)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cutoff)  #133 (line in Coconut source)
 
 
-__all__ = [  #135 (line in Coconut source)
-    "F",  #136 (line in Coconut source)
-    "runF",  #137 (line in Coconut source)
-    "liftF",  #138 (line in Coconut source)
-    "wrap",  #139 (line in Coconut source)
-    "fromF",  #140 (line in Coconut source)
-    "toF",  #141 (line in Coconut source)
-    "improve",  #142 (line in Coconut source)
-    "iter",  #143 (line in Coconut source)
-    "iterM",  #144 (line in Coconut source)
-    "foldF",  #145 (line in Coconut source)
-    "retract",  #146 (line in Coconut source)
-    "hoistF",  #147 (line in Coconut source)
-    "cutoff"]  #148 (line in Coconut source)
+__all__ = [  #141 (line in Coconut source)
+    "F",  #142 (line in Coconut source)
+    "runF",  #143 (line in Coconut source)
+    "liftF",  #144 (line in Coconut source)
+    "wrap",  #145 (line in Coconut source)
+    "fromF",  #146 (line in Coconut source)
+    "toF",  #147 (line in Coconut source)
+    "improve",  #148 (line in Coconut source)
+    "iter",  #149 (line in Coconut source)
+    "iterM",  #150 (line in Coconut source)
+    "foldF",  #151 (line in Coconut source)
+    "retract",  #152 (line in Coconut source)
+    "hoistF",  #153 (line in Coconut source)
+    "cutoff"]  #154 (line in Coconut source)

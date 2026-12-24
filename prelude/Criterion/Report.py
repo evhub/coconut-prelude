@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x53cb063c
+# __coconut_hash__ = 0xcac23060
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Criterion/Report.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -178,7 +178,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(report)  #47 (line in Coconut s
 @_coconut_tco  #63 (line in Coconut source)
 def _json(reports: _coconut.typing.Sequence[Report]) -> str:  #63 (line in Coconut source)
     """The reports, in a form that can be anywhere on a page."""  #64 (line in Coconut source)
-    _coconut_where_tidy_0 = [r._replace(reportKDEs=[tidyTails(kde) for kde in r.reportKDEs]) for r in reports]  #66 (line in Coconut source)
+    _coconut_where_tidy_0 = [  #66 (line in Coconut source)
+        r._replace(reportKDEs=[tidyTails(kde) for kde in r.reportKDEs])  #67 (line in Coconut source)
+        for r in reports]  #68 (line in Coconut source)
 
 
     return _coconut_tail_call_of(_re.sub)(r"[<>&+\u2028\u2029]", lambda m: f"\\u{ord(m[0]):04x}", encode(_coconut_where_tidy_0).decode())  #65 (line in Coconut source)
@@ -186,124 +188,129 @@ def _json(reports: _coconut.typing.Sequence[Report]) -> str:  #63 (line in Cocon
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_json)  #63 (line in Coconut source)
 
 
-@do  #69 (line in Coconut source)
-async def formatReport(reports: _coconut.typing.Sequence[Report], template: str) -> IO[str]:  #70 (line in Coconut source)
+@do  #72 (line in Coconut source)
+async def formatReport(reports: _coconut.typing.Sequence[Report], template: str) -> IO[str]:  #73 (line in Coconut source)
     """
     formatReport :: [Report] -> Text -> IO Text
     -- fills in a Mustache template
-    """  #74 (line in Coconut source)
-    included = await _including(template)  #75 (line in Coconut source)
-    _coconut_case_match_to_1 = compileTemplate("template", included)  #76 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #77 (line in Coconut source)
-    if TYPE_CHECKING:  #77 (line in Coconut source)
-        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #77 (line in Coconut source)
-        _coconut_match_set_name_err = _coconut_sentinel  #77 (line in Coconut source)
-        err = _coconut_sentinel  #77 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Left):  #77 (line in Coconut source)
-        _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut_matched_fields  #77 (line in Coconut source)
-        if _coconut_match_temp_1 is not None:  #77 (line in Coconut source)
-            _coconut_match_set_name_err = _coconut_match_temp_1[0]  #77 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #77 (line in Coconut source)
-    if _coconut_case_match_check_1:  #77 (line in Coconut source)
-        err = _coconut_match_set_name_err  #77 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #77 (line in Coconut source)
-        return ioError(userError(show(err)))  #78 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    included = await _including(template)  #78 (line in Coconut source)
+    _coconut_case_match_to_1 = compileTemplate("template", included)  #79 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #80 (line in Coconut source)
+    if TYPE_CHECKING:  #80 (line in Coconut source)
+        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #80 (line in Coconut source)
+        _coconut_match_set_name_err = _coconut_sentinel  #80 (line in Coconut source)
+        err = _coconut_sentinel  #80 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Left):  #80 (line in Coconut source)
+        _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut_matched_fields  #80 (line in Coconut source)
+        if _coconut_match_temp_1 is not None:  #80 (line in Coconut source)
+            _coconut_match_set_name_err = _coconut_match_temp_1[0]  #80 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #80 (line in Coconut source)
+    if _coconut_case_match_check_1:  #80 (line in Coconut source)
+        err = _coconut_match_set_name_err  #80 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #80 (line in Coconut source)
+        return ioError(userError(show(err)))  #81 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #82 (line in Coconut source)
+        if TYPE_CHECKING:  #82 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #82 (line in Coconut source)
+            _coconut_match_set_name_compiled = _coconut_sentinel  #82 (line in Coconut source)
+            compiled = _coconut_sentinel  #82 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, Right):  #82 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut_matched_fields  #82 (line in Coconut source)
+            if _coconut_match_temp_2 is not None:  #82 (line in Coconut source)
+                _coconut_match_set_name_compiled = _coconut_match_temp_2[0]  #82 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #82 (line in Coconut source)
+        if _coconut_case_match_check_1:  #82 (line in Coconut source)
+            compiled = _coconut_match_set_name_compiled  #82 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #82 (line in Coconut source)
+            return pure(substitute(compiled, {  #83 (line in Coconut source)
+                "json": _json(reports),  #84 (line in Coconut source)
+                "criterion-css": criterion_css,  #85 (line in Coconut source)
+                "js-criterion": criterion_js}))  #86 (line in Coconut source)
+
+
     if _coconut_case_match_check_1 is False:  #79 (line in Coconut source)
         if TYPE_CHECKING:  #79 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #79 (line in Coconut source)
-            _coconut_match_set_name_compiled = _coconut_sentinel  #79 (line in Coconut source)
-            compiled = _coconut_sentinel  #79 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, Right):  #79 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut_matched_fields  #79 (line in Coconut source)
-            if _coconut_match_temp_2 is not None:  #79 (line in Coconut source)
-                _coconut_match_set_name_compiled = _coconut_match_temp_2[0]  #79 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #79 (line in Coconut source)
-        if _coconut_case_match_check_1:  #79 (line in Coconut source)
-            compiled = _coconut_match_set_name_compiled  #79 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #79 (line in Coconut source)
-            return pure(substitute(compiled, {  #80 (line in Coconut source)
-                "json": _json(reports), "criterion-css": criterion_css, "js-criterion": criterion_js}))  #81 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #79 (line in Coconut source)
+                _coconut.match_already_handled()  #79 (line in Coconut source)
+            else:  #79 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_1)  #79 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_1)  #79 (line in Coconut source)
 
 
-    if _coconut_case_match_check_1 is False:  #76 (line in Coconut source)
-        if TYPE_CHECKING:  #76 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #76 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #76 (line in Coconut source)
-                _coconut.match_already_handled()  #76 (line in Coconut source)
-            else:  #76 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_1)  #76 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_1)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatReport)  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatReport)  #69 (line in Coconut source)
-
-
-@do  #85 (line in Coconut source)
-async def _including(template: str) -> IO[str]:  #86 (line in Coconut source)
-    start, found, rest = template.partition("{{#include}}")  #87 (line in Coconut source)
-    if not found:  #88 (line in Coconut source)
-        return pure(template)  #89 (line in Coconut source)
-    path, _, end = rest.partition("{{/include}}")  #90 (line in Coconut source)
-    contents = await includeFile([".",], path.strip())  #91 (line in Coconut source)
-    others = await _including(end)  #92 (line in Coconut source)
-    return pure(start + contents + others)  #93 (line in Coconut source)
+@do  #90 (line in Coconut source)
+async def _including(template: str) -> IO[str]:  #91 (line in Coconut source)
+    start, found, rest = template.partition("{{#include}}")  #92 (line in Coconut source)
+    if not found:  #93 (line in Coconut source)
+        return pure(template)  #94 (line in Coconut source)
+    path, _, end = rest.partition("{{/include}}")  #95 (line in Coconut source)
+    contents = await includeFile([".",], path.strip())  #96 (line in Coconut source)
+    others = await _including(end)  #97 (line in Coconut source)
+    return pure(start + contents + others)  #98 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_including)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_including)  #90 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
-def includeFile(directories: _coconut.typing.Sequence[str], name: str) -> IO[str]:  #96 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def includeFile(directories: _coconut.typing.Sequence[str], name: str) -> IO[str]:  #101 (line in Coconut source)
     """
     includeFile :: MonadIO m => [FilePath] -> FilePath -> m Text
     -- the first one there is, or nothing
-    """  #100 (line in Coconut source)
-    return _coconut_tail_call_of(_first_file)([_path.join(directory, name) for directory in directories], pure(""))  #101 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_tail_call_of(_first_file)([_path.join(directory, name) for directory in directories], pure(""))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(includeFile)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(includeFile)  #101 (line in Coconut source)
 
 
-@_coconut_tco  #104 (line in Coconut source)
-def loadTemplate(directories: _coconut.typing.Sequence[str], name: str) -> IO[str]:  #104 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def loadTemplate(directories: _coconut.typing.Sequence[str], name: str) -> IO[str]:  #109 (line in Coconut source)
     """
     loadTemplate :: [FilePath] -> FilePath -> IO Text
     -- a file, if it has a slash in it; or name.tpl in one of the directories,
     --  or one of Criterion's, "default" and "json"
-    """  #109 (line in Coconut source)
-    _coconut_where_own_0: IO[str] = pure(templates[name]) if name in templates else ioError(TemplateNotFound(name))  #114 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    _coconut_where_own_0: IO[str] = (  #119 (line in Coconut source)
+        pure(templates[name])  #120 (line in Coconut source)
+        if name in templates  #121 (line in Coconut source)
+        else ioError(TemplateNotFound(name)))  #122 (line in Coconut source)
 
 
-    if any(map(isPathSeparator, name)):  #111 (line in Coconut source)
-        return _coconut_tail_call_of(readFile)(name)  #111 (line in Coconut source)
-    return _coconut_tail_call_of(_first_file)([_path.join(directory, name + ".tpl") for directory in directories], _coconut_where_own_0)  #112 (line in Coconut source)
+    if any(map(isPathSeparator, name)):  #116 (line in Coconut source)
+        return _coconut_tail_call_of(readFile)(name)  #116 (line in Coconut source)
+    return _coconut_tail_call_of(_first_file)([_path.join(directory, name + ".tpl") for directory in directories], _coconut_where_own_0)  #117 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loadTemplate)  #104 (line in Coconut source)
-
-
-@_coconut_tco  #117 (line in Coconut source)
-def _first_file(paths: _coconut.typing.Sequence[str], otherwise: IO[str]) -> IO[str]:  #117 (line in Coconut source)
-    @_coconut_tco  #118 (line in Coconut source)
-    def _coconut_lambda_0(found: _coconut.typing.Sequence[str]):  #118 (line in Coconut source)
-        if found:  #119 (line in Coconut source)
-            return _coconut_tail_call_of(readFile)(found[0])  #119 (line in Coconut source)
-        return otherwise  #119 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"_coconut": lambda: _coconut, "str": lambda: str})  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loadTemplate)  #109 (line in Coconut source)
 
 
+@_coconut_tco  #126 (line in Coconut source)
+def _first_file(paths: _coconut.typing.Sequence[str], otherwise: IO[str]) -> IO[str]:  #126 (line in Coconut source)
+    @_coconut_tco  #127 (line in Coconut source)
+    def _coconut_lambda_0(found: _coconut.typing.Sequence[str]):  #127 (line in Coconut source)
+        if found:  #128 (line in Coconut source)
+            return _coconut_tail_call_of(readFile)(found[0])  #128 (line in Coconut source)
+        return otherwise  #128 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"_coconut": lambda: _coconut, "str": lambda: str})  #127 (line in Coconut source)
 
-    return _coconut_tail_call_of(IO(lambda: [path for path in paths if _path.isfile(path)]).__bind__)(_coconut_lambda_0)  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_file)  #117 (line in Coconut source)
+    return _coconut_tail_call_of(IO(lambda: [path for path in paths if _path.isfile(path)]).__bind__)(_coconut_lambda_0)  #127 (line in Coconut source)
 
 
-__all__ = [  #123 (line in Coconut source)
-    "TemplateException",  #124 (line in Coconut source)
-    "TemplateNotFound",  #125 (line in Coconut source)
-    "tidyTails",  #126 (line in Coconut source)
-    "report",  #127 (line in Coconut source)
-    "formatReport",  #128 (line in Coconut source)
-    "includeFile",  #129 (line in Coconut source)
-    "loadTemplate"]  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_file)  #126 (line in Coconut source)
+
+
+__all__ = [  #132 (line in Coconut source)
+    "TemplateException",  #133 (line in Coconut source)
+    "TemplateNotFound",  #134 (line in Coconut source)
+    "tidyTails",  #135 (line in Coconut source)
+    "report",  #136 (line in Coconut source)
+    "formatReport",  #137 (line in Coconut source)
+    "includeFile",  #138 (line in Coconut source)
+    "loadTemplate"]  #139 (line in Coconut source)

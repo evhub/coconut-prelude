@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd32a8143
+# __coconut_hash__ = 0x2e2d89c7
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Lognormal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -101,155 +101,162 @@ from prelude.Numeric.SpecFunctions import log1p  #13 (line in Coconut source)
 from prelude.Statistics.Distribution.Normal import NormalDistribution  #14 (line in Coconut source)
 from prelude.Statistics.Distribution.Normal import normalDistrErr  #14 (line in Coconut source)
 from prelude.Statistics.Distribution.Normal import standard  #14 (line in Coconut source)
-from prelude.Statistics.Distribution import ContDistr  #15 (line in Coconut source)
-from prelude.Statistics.Distribution import complCumulative  #15 (line in Coconut source)
-from prelude.Statistics.Distribution import cumulative  #15 (line in Coconut source)
-from prelude.Statistics.Distribution import complQuantile  #15 (line in Coconut source)
-from prelude.Statistics.Distribution import entropy  #15 (line in Coconut source)
-from prelude.Statistics.Distribution import logDensity  #15 (line in Coconut source)
-from prelude.Statistics.Distribution import mean  #15 (line in Coconut source)
-from prelude.Statistics.Distribution import quantile  #15 (line in Coconut source)
-from prelude.Statistics.Distribution import variance  #15 (line in Coconut source)
-from prelude.Statistics.Internal import shown  #18 (line in Coconut source)
+from prelude.Statistics.Distribution import ContDistr  #19 (line in Coconut source)
+from prelude.Statistics.Distribution import complCumulative  #19 (line in Coconut source)
+from prelude.Statistics.Distribution import cumulative  #19 (line in Coconut source)
+from prelude.Statistics.Distribution import complQuantile  #19 (line in Coconut source)
+from prelude.Statistics.Distribution import entropy  #19 (line in Coconut source)
+from prelude.Statistics.Distribution import logDensity  #19 (line in Coconut source)
+from prelude.Statistics.Distribution import mean  #19 (line in Coconut source)
+from prelude.Statistics.Distribution import quantile  #19 (line in Coconut source)
+from prelude.Statistics.Distribution import variance  #19 (line in Coconut source)
+from prelude.Statistics.Internal import shown  #30 (line in Coconut source)
 
 
-class LognormalDistribution(_coconut.typing.NamedTuple("LognormalDistribution", [("logarithm", 'NormalDistribution')]), ContDistr):  #21 (line in Coconut source)
+class LognormalDistribution(_coconut.typing.NamedTuple("LognormalDistribution", [("logarithm", 'NormalDistribution')]), ContDistr):  #33 (line in Coconut source)
     """
     newtype LognormalDistribution = LND NormalDistribution
-    """  #24 (line in Coconut source)
-    __slots__ = ()  #21 (line in Coconut source)
-    _coconut_is_data = True  #21 (line in Coconut source)
-    __match_args__ = ('logarithm',)  #21 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #21 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #21 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #21 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
-    def __eq__(self, other):  #21 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
-    def __hash__(self):  #21 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
-    if not TYPE_CHECKING:  #21 (line in Coconut source)
-        logarithm: NormalDistribution  #21 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #21 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (logarithm,) = _coconut.data_field_getters(1)  #21 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
+    """  #36 (line in Coconut source)
+    __slots__ = ()  #33 (line in Coconut source)
+    _coconut_is_data = True  #33 (line in Coconut source)
+    __match_args__ = ('logarithm',)  #33 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #33 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #33 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #33 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #33 (line in Coconut source)
+    def __eq__(self, other):  #33 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #33 (line in Coconut source)
+    def __hash__(self):  #33 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #33 (line in Coconut source)
+    if not TYPE_CHECKING:  #33 (line in Coconut source)
+        logarithm: NormalDistribution  #33 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #33 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #33 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #33 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #33 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #33 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (logarithm,) = _coconut.data_field_getters(1)  #33 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
 
-    @_coconut_tco  #25 (line in Coconut source)
-    def __cumulative__(self, x: float) -> float:  #25 (line in Coconut source)
-        if x > 0:  #25 (line in Coconut source)
-            return _coconut_tail_call_of(cumulative)(self.logarithm, _math.log(x))  #25 (line in Coconut source)
-        return 0.0  #25 (line in Coconut source)
-
-
-    @_coconut_tco  #27 (line in Coconut source)
-    def __complCumulative__(self, x: float) -> float:  #27 (line in Coconut source)
-        if x > 0:  #27 (line in Coconut source)
-            return _coconut_tail_call_of(complCumulative)(self.logarithm, _math.log(x))  #27 (line in Coconut source)
-        return 1.0  #27 (line in Coconut source)
+    @_coconut_tco  #37 (line in Coconut source)
+    def __cumulative__(self, x: float) -> float:  #37 (line in Coconut source)
+        if x > 0:  #38 (line in Coconut source)
+            return _coconut_tail_call_of(cumulative)(self.logarithm, _math.log(x))  #38 (line in Coconut source)
+        return 0.0  #38 (line in Coconut source)
 
 
-    def __logDensity__(self, x: float) -> float:  #29 (line in Coconut source)
-        return logDensity(self.logarithm, _math.log(x)) - _math.log(x) if x > 0 else -_math.inf  #30 (line in Coconut source)
+    @_coconut_tco  #41 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #41 (line in Coconut source)
+        if x > 0:  #42 (line in Coconut source)
+            return _coconut_tail_call_of(complCumulative)(self.logarithm, _math.log(x))  #42 (line in Coconut source)
+        return 1.0  #42 (line in Coconut source)
 
 
-    @_coconut_tco  #32 (line in Coconut source)
-    def __quantile__(self, p: float) -> float:  #32 (line in Coconut source)
-        if p < 1:  #32 (line in Coconut source)
-            return _coconut_tail_call_of(_math.exp)(quantile(self.logarithm, p))  #32 (line in Coconut source)
-        return _math.inf  #32 (line in Coconut source)
+    def __logDensity__(self, x: float) -> float:  #45 (line in Coconut source)
+        return logDensity(self.logarithm, _math.log(x)) - _math.log(x) if x > 0 else -_math.inf  #46 (line in Coconut source)
 
 
-    @_coconut_tco  #34 (line in Coconut source)
-    def __complQuantile__(self, p: float) -> float:  #34 (line in Coconut source)
-        if p > 0:  #35 (line in Coconut source)
-            return _coconut_tail_call_of(_math.exp)(complQuantile(self.logarithm, p))  #35 (line in Coconut source)
-        return _math.inf  #35 (line in Coconut source)
-
-
-    @_coconut_tco  #38 (line in Coconut source)
-    def __mean__(self) -> float:  #38 (line in Coconut source)
-        return _coconut_tail_call_of(_math.exp)(mean(self.logarithm) + variance(self.logarithm) / 2)  #38 (line in Coconut source)
-
-
-    def __variance__(self) -> float:  #40 (line in Coconut source)
-        _coconut_where_v_0 = variance(self.logarithm)  #41 (line in Coconut source)
-
-        return expm1(_coconut_where_v_0) * _math.exp(2 * mean(self.logarithm) + _coconut_where_v_0)  #40 (line in Coconut source)
-
-
-    def __entropy__(self) -> float:  #43 (line in Coconut source)
-        return entropy(self.logarithm) + mean(self.logarithm)  #43 (line in Coconut source)
-
-
-    @staticmethod  #45 (line in Coconut source)
-    def __fromSample__(xs: _coconut.typing.Sequence[float]) -> Maybe[LognormalDistribution]:  #46 (line in Coconut source)
-        return (  #47 (line in Coconut source)
-            nothing if any((x <= 0 for x in xs)) else  #48 (line in Coconut source)
-            (fmap)(LognormalDistribution, NormalDistribution.__fromSample__(list(map(_math.log, xs)))))  #49 (line in Coconut source)
+    @_coconut_tco  #48 (line in Coconut source)
+    def __quantile__(self, p: float) -> float:  #48 (line in Coconut source)
+        if p < 1:  #49 (line in Coconut source)
+            return _coconut_tail_call_of(_math.exp)(quantile(self.logarithm, p))  #49 (line in Coconut source)
+        return _math.inf  #49 (line in Coconut source)
 
 
     @_coconut_tco  #52 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #52 (line in Coconut source)
-        return _coconut_tail_call_of(shown("lognormalDistr", *self.logarithm))(d)  #52 (line in Coconut source)
+    def __complQuantile__(self, p: float) -> float:  #52 (line in Coconut source)
+        if p > 0:  #53 (line in Coconut source)
+            return _coconut_tail_call_of(_math.exp)(complQuantile(self.logarithm, p))  #53 (line in Coconut source)
+        return _math.inf  #53 (line in Coconut source)
+
+
+    @_coconut_tco  #56 (line in Coconut source)
+    def __mean__(self) -> float:  #56 (line in Coconut source)
+        return _coconut_tail_call_of(_math.exp)(  #56 (line in Coconut source)
+            mean(self.logarithm) + variance(self.logarithm) / 2)  #57 (line in Coconut source)
+
+
+    def __variance__(self) -> float:  #60 (line in Coconut source)
+        _coconut_where_v_0 = variance(self.logarithm)  #61 (line in Coconut source)
+
+        return expm1(_coconut_where_v_0) * _math.exp(2 * mean(self.logarithm) + _coconut_where_v_0)  #60 (line in Coconut source)
+
+
+    def __entropy__(self) -> float:  #63 (line in Coconut source)
+        return entropy(self.logarithm) + mean(self.logarithm)  #63 (line in Coconut source)
+
+
+    @staticmethod  #65 (line in Coconut source)
+    def __fromSample__(xs: _coconut.typing.Sequence[float]) -> Maybe[LognormalDistribution]:  #66 (line in Coconut source)
+        return (  #67 (line in Coconut source)
+            nothing if any((x <= 0 for x in xs)) else  #68 (line in Coconut source)
+            (fmap)(  #69 (line in Coconut source)
+                LognormalDistribution,  #70 (line in Coconut source)
+            NormalDistribution.__fromSample__(list(map(_math.log, xs)))))  #69 (line in Coconut source)
+
+
+    @_coconut_tco  #74 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #74 (line in Coconut source)
+        return _coconut_tail_call_of(shown("lognormalDistr", *self.logarithm))(  #74 (line in Coconut source)
+            d)  #75 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('logarithm',))  #52 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('logarithm',))  #74 (line in Coconut source)
 
-@_coconut_tco  #55 (line in Coconut source)
-def lognormalDistr(mu: float, sigma: float) -> LognormalDistribution:  #55 (line in Coconut source)
+@_coconut_tco  #79 (line in Coconut source)
+def lognormalDistr(mu: float, sigma: float) -> LognormalDistribution:  #79 (line in Coconut source)
     """
     lognormalDistr :: Double -> Double -> LognormalDistribution
     -- the mean and standard deviation of its logarithm
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call_of(either)(error, ident, lognormalDistrErr(mu, sigma))  #60 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return _coconut_tail_call_of(either)(error, ident, lognormalDistrErr(mu, sigma))  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lognormalDistr)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lognormalDistr)  #79 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
-def lognormalDistrErr(mu: float, sigma: float) -> Either[str, LognormalDistribution]:  #63 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
+def lognormalDistrErr(mu: float, sigma: float) -> Either[str, LognormalDistribution]:  #87 (line in Coconut source)
     """
     lognormalDistrErr :: Double -> Double -> Either String LognormalDistribution
-    """  #66 (line in Coconut source)
-    _coconut_where_limit_0 = _math.sqrt(max(0.0, m_max_log - 2 * mu))  #71 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    _coconut_where_limit_0 = _math.sqrt(max(0.0, m_max_log - 2 * mu))  #95 (line in Coconut source)
 
 
-    if sigma >= _coconut_where_limit_0:  #68 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(f"lognormalDistr: sigma must be > 0 && < {_coconut_where_limit_0}. Got {sigma}")  #68 (line in Coconut source)
-    return (fmap)(LognormalDistribution, normalDistrErr(mu, sigma))  #69 (line in Coconut source)
+    if sigma >= _coconut_where_limit_0:  #92 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"lognormalDistr: sigma must be > 0 && < {_coconut_where_limit_0}. Got {sigma}")  #92 (line in Coconut source)
+    return (fmap)(LognormalDistribution, normalDistrErr(mu, sigma))  #93 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lognormalDistrErr)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lognormalDistrErr)  #87 (line in Coconut source)
 
 
-def lognormalDistrMeanStddevErr(m: float, s: float) -> Either[str, LognormalDistribution]:  #74 (line in Coconut source)
+def lognormalDistrMeanStddevErr(  #98 (line in Coconut source)
+    m: float,  #99 (line in Coconut source)
+    s: float  #100 (line in Coconut source)
+    ) -> Either[str, LognormalDistribution]:  #101 (line in Coconut source)
     """
     lognormalDistrMeanStddevErr :: Double -> Double -> Either String LognormalDistribution
     -- given its own mean and standard deviation
-    """  #78 (line in Coconut source)
-    _coconut_where_v_1 = log1p((s / m)**2)  #80 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    _coconut_where_v_1 = log1p((s / m)**2)  #107 (line in Coconut source)
 
 
-    return (fmap)(LognormalDistribution, normalDistrErr(_math.log(m) - _coconut_where_v_1 / 2, _math.sqrt(_coconut_where_v_1)))  #79 (line in Coconut source)
+    return (fmap)(LognormalDistribution, normalDistrErr(_math.log(m) - _coconut_where_v_1 / 2, _math.sqrt(_coconut_where_v_1)))  #106 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lognormalDistrMeanStddevErr)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lognormalDistrMeanStddevErr)  #98 (line in Coconut source)
 
 
-readable_function(lognormalDistr, 2)  #83 (line in Coconut source)
+readable_function(lognormalDistr, 2)  #110 (line in Coconut source)
 
 
 #: lognormalStandard :: LognormalDistribution
-lognormalStandard = LognormalDistribution(standard)  #87 (line in Coconut source)
+lognormalStandard = LognormalDistribution(standard)  #114 (line in Coconut source)
 
 
-__all__ = [  #90 (line in Coconut source)
-    "LognormalDistribution",  #91 (line in Coconut source)
-    "lognormalDistr",  #92 (line in Coconut source)
-    "lognormalDistrErr",  #93 (line in Coconut source)
-    "lognormalDistrMeanStddevErr",  #94 (line in Coconut source)
-    "lognormalStandard"]  #95 (line in Coconut source)
+__all__ = [  #117 (line in Coconut source)
+    "LognormalDistribution",  #118 (line in Coconut source)
+    "lognormalDistr",  #119 (line in Coconut source)
+    "lognormalDistrErr",  #120 (line in Coconut source)
+    "lognormalDistrMeanStddevErr",  #121 (line in Coconut source)
+    "lognormalStandard"]  #122 (line in Coconut source)

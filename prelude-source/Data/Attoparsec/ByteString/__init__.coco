@@ -106,7 +106,9 @@ peekWord8: Parser[Maybe[int]] = _reader(_peek$(ident))
 peekWord8_: Parser[int] = _reader(_peek_now$(ident))
 
 
-def _class_bytes(spec: str) -> T.FrozenSet[int] = frozenset(map(ord, _class_members(spec)))
+def _class_bytes(spec: str) -> T.FrozenSet[int] = frozenset(
+    map(ord, _class_members(spec))
+)
 
 
 def inClass(spec: str) -> int -> bool:

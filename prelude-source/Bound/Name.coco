@@ -7,7 +7,14 @@ import typing as T
 
 from prelude.base.classes import \fmap
 from prelude.base.types import Either, Just, Maybe, nothing
-from prelude.Bound.Scope import \abstract, abstractEither, instantiate, instantiate1, instantiateEither, Scope
+from prelude.Bound.Scope import (
+    \abstract,
+    abstractEither,
+    instantiate,
+    instantiate1,
+    instantiateEither,
+    Scope,
+)
 from prelude.Control.Comonad import extract
 from prelude.Control.Lens.Iso import iso
 from prelude.Control.Lens.Type import Iso
@@ -18,7 +25,9 @@ data Name[N, B](name: N, value: B):
     """
     data Name n b = Name n b
     """
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` Name and self.value == other.value
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` Name and self.value == other.value
+    )
 
     def __ne__(self, other: T.Any) -> bool = not self == other
 
@@ -36,9 +45,13 @@ data Name[N, B](name: N, value: B):
 
     def __toList__(self) -> B[] = [self.value]
 
-    def __traverse__(self, func: T.Any) -> T.Any = \fmap(Name$(self.name), func(self.value))
+    def __traverse__(self, func: T.Any) -> T.Any = \fmap(
+        Name$(self.name), func(self.value)
+    )
 
-    def __bimap__(self, on_name: T.Any, on_value: T.Any) -> T.Any = Name(on_name(self.name), on_value(self.value))
+    def __bimap__(self, on_name: T.Any, on_value: T.Any) -> T.Any = Name(
+        on_name(self.name), on_value(self.value)
+    )
 
     def __extract__(self) -> B = self.value
 
@@ -55,7 +68,10 @@ def name[N](x: Name[N, T.Any]) -> N =
     x.name
 
 
-def abstractName(func: T.Any -> Maybe[T.Any], term: T.Any) -> Scope[T.Any, T.Any, T.Any] =
+def abstractName(
+    func: T.Any -> Maybe[T.Any],
+    term: T.Any,
+) -> Scope[T.Any, T.Any, T.Any] =
     """
     abstractName :: Monad f => (a -> Maybe b) -> f a -> Scope (Name a b) f a
     """
@@ -69,7 +85,10 @@ def abstract1Name(a: T.Any, term: T.Any) -> Scope[T.Any, T.Any, T.Any] =
     abstractName(x => Just(()) if x == a else nothing, term)
 
 
-def abstractEitherName(func: T.Any -> Either[T.Any, T.Any], term: T.Any) -> Scope[T.Any, T.Any, T.Any] =
+def abstractEitherName(
+    func: T.Any -> Either[T.Any, T.Any],
+    term: T.Any,
+) -> Scope[T.Any, T.Any, T.Any] =
     """
     abstractEitherName :: Monad f => (a -> Either b c) -> f a -> Scope (Name a b) f c
     """
@@ -90,7 +109,10 @@ def instantiate1Name(term: T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any =
     instantiate1(term, scope)
 
 
-def instantiateEitherName(func: Either[T.Any, T.Any] -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any =
+def instantiateEitherName(
+    func: Either[T.Any, T.Any] -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
+) -> T.Any =
     """
     instantiateEitherName :: (Monad f, Comonad n) => (Either b a -> f c) -> Scope (n b) f a -> f c
     """

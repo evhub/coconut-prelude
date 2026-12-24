@@ -6,7 +6,15 @@ import typing as T
 import itertools as _itertools
 
 from prelude.base.types import Unit
-from prelude.Commonmark.Tokens import LineEnd, Spaces, Symbol, Tok, TokType, WordChars, posLT
+from prelude.Commonmark.Tokens import (
+    LineEnd,
+    Spaces,
+    Symbol,
+    Tok,
+    TokType,
+    WordChars,
+    posLT,
+)
 from prelude.Text.Parsec import (
     Parsec,
     SourcePos,
@@ -27,10 +35,18 @@ from prelude.Text.Parsec import (
 
 def _next_pos(st: _State, at: int) -> SourcePos =
     """Where the token after the one at an index is."""
-    st.inp[at + 1].tokPos if at + 1 < len(st.inp) else updatePosString(st.inp[at].tokPos, st.inp[at].tokContents)
+    (
+        st.inp[at + 1].tokPos
+        if at + 1 < len(st.inp)
+        else updatePosString(st.inp[at].tokPos, st.inp[at].tokContents)
+    )
 
 
-def _failed(st: _State, idx: int, consumed: bool = False) -> _Error = _Error(_Err(idx, (), st), consumed)
+def _failed(
+    st: _State,
+    idx: int,
+    consumed: bool = False,
+) -> _Error = _Error(_Err(idx, (), st), consumed)
 
 
 def _moved(x: T.Any, st: _State, start: int, end: int) -> _Ok:
@@ -57,7 +73,13 @@ def satisfyTok(test: Tok -> bool) -> Parsec[Tok] =
 
 def _run_of(test: Tok -> bool, st: _State, idx: int) -> int =
     """The index after the tokens from idx on that satisfy test."""
-    next((i for i in range(idx - st.base, len(st.inp)) if not test(st.inp[i])), len(st.inp)) + st.base
+    (
+        next(
+            (i for i in range(idx - st.base, len(st.inp)) if not test(st.inp[i])),
+            len(st.inp),
+        )
+        + st.base
+    )
 
 
 def takeWhileTok(test: Tok -> bool) -> Parsec[T.List[Tok]] =
@@ -79,7 +101,9 @@ def hasType(kind: TokType, tok: Tok) -> bool =
     tok.tokType == kind
 
 
-def isSymbol(char: str, tok: Tok) -> bool = tok.tokContents == char and tok.tokType `isinstance` Symbol
+def isSymbol(char: str, tok: Tok) -> bool = (
+    tok.tokContents == char and tok.tokType `isinstance` Symbol
+)
 
 
 def textIs(test: str -> bool, tok: Tok) -> bool =
@@ -175,7 +199,11 @@ def _gobble(need_all: bool, columns: int, st: _State, idx: int) -> _Ok | _Error:
     whole, used = [(i, n) for i, n in enumerate(before) if n <= columns][-1]
     stop = idx + whole
     if used == columns or stop == end:
-        return _failed(st, idx) if need_all and used < columns else _moved(used, st, idx, stop)
+        return (
+            _failed(st, idx)
+            if need_all and used < columns
+            else _moved(used, st, idx, stop)
+        )
     at = stop - st.base
     tok = st.inp[at]
     pos = incSourceColumn(tok.tokPos, columns - used)
@@ -185,7 +213,9 @@ def _gobble(need_all: bool, columns: int, st: _State, idx: int) -> _Ok | _Error:
     return _Ok(columns, stop + 1, there, _unknown(stop + 1, there))
 
 
-def _width(st: _State, at: int) -> int = _next_pos(st, at).sourceColumn - st.inp[at].tokPos.sourceColumn
+def _width(st: _State, at: int) -> int = (
+    _next_pos(st, at).sourceColumn - st.inp[at].tokPos.sourceColumn
+)
 
 
 def gobbleSpaces(columns: int) -> Parsec[int] =
@@ -218,7 +248,8 @@ _here: Parsec[(_State; int)] = _Prim((st, idx) => _Ok((st, idx), idx, st, _unkno
 def _between(start: _State, start_idx: int, end: _State) -> T.List[Tok] =
     # (which can be part of a token, if that was a tab, so the end is a position)
     list(_itertools.takewhile(
-        tok => posLT(tok.tokPos, end.pos), (start.inp[i] for i in range(start_idx - start.base, len(start.inp)))
+        tok => posLT(tok.tokPos, end.pos),
+        (start.inp[i] for i in range(start_idx - start.base, len(start.inp))),
     ))
 
 

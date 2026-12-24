@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x717c400
+# __coconut_hash__ = 0x350205e9
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/System/Timeout.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -103,128 +103,132 @@ from prelude.Control.Exception import handleJust  #10 (line in Coconut source)
 from prelude.Control.Exception import bracket  #10 (line in Coconut source)
 from prelude.Control.Exception import uninterruptibleMask_  #10 (line in Coconut source)
 from prelude.Control.Exception import throwTo  #10 (line in Coconut source)
-from prelude.base.masking import _withdraw  #11 (line in Coconut source)
+from prelude.base.masking import _withdraw  #17 (line in Coconut source)
 
 
-class Timeout(SomeAsyncException):  #14 (line in Coconut source)
+class Timeout(SomeAsyncException):  #20 (line in Coconut source)
     """
     newtype Timeout = Timeout Unique
     -- what timeout throws to the thread it's limiting (each call throws its
     --  own, compared by identity, so nested timeouts don't mix them up)
-    """  #19 (line in Coconut source)
+    """  #25 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #22 (line in Coconut source)
-    @_coconut_tco  #22 (line in Coconut source)
-    def timeout(microseconds: int, io: T.Any) -> IO:  #22 (line in Coconut source)
+if TYPE_CHECKING:  #28 (line in Coconut source)
+    @_coconut_tco  #28 (line in Coconut source)
+    def timeout(microseconds: int, io: T.Any) -> IO:  #28 (line in Coconut source)
         """
     timeout :: Int -> IO a -> IO (Maybe a)
     -- Just(result) if io finishes within the time limit (or the limit is
     --  negative), else Nothing. As in base, io runs in this thread, and a
     --  timer thread throws it a Timeout exception when time runs out, so an
     --  action that times out is stopped rather than left running.
-    """  #22 (line in Coconut source)
+    """  #28 (line in Coconut source)
 
-        _coconut_case_io_0 = io  #31 (line in Coconut source)
-        if microseconds < 0:  #31 (line in Coconut source)
-            _coconut_case_n_0 = microseconds  #31 (line in Coconut source)
-            return fmap(Just, _coconut_case_io_0)  #31 (line in Coconut source)
-        if microseconds == 0:  #32 (line in Coconut source)
-            return IO(lambda: nothing)  #32 (line in Coconut source)
-        _coconut_case_n_1 = microseconds  #33 (line in Coconut source)
-        from prelude.Control.Concurrent import myThreadId  #34 (line in Coconut source)
-        from prelude.Control.Concurrent import forkIOWithUnmask  #34 (line in Coconut source)
-        from prelude.Control.Concurrent import killThread  #34 (line in Coconut source)
-        from prelude.Control.Concurrent import threadDelay  #34 (line in Coconut source)
-        return (bind)(myThreadId, (lambda me: (bind)(IO(Timeout), (lambda ex:  #35 (line in Coconut source)
-            handleJust(  #36 (line in Coconut source)
-                lambda e: Just(()) if e is ex else nothing,  #37 (line in Coconut source)
-                lambda _: IO(lambda: nothing),  #38 (line in Coconut source)
-                bracket(  #39 (line in Coconut source)
-                    forkIOWithUnmask(lambda unmask: unmask((seqM)(threadDelay(_coconut_case_n_1), throwTo(me, ex)))),  #40 (line in Coconut source)
-                    lambda tid: uninterruptibleMask_((seqM)(IO(lambda: _withdraw(ex)), killThread(tid))),  #41 (line in Coconut source)
-                    lambda _: fmap(Just, io)))))))  #42 (line in Coconut source)
+        _coconut_case_io_0 = io  #37 (line in Coconut source)
+        if microseconds < 0:  #37 (line in Coconut source)
+            _coconut_case_n_0 = microseconds  #37 (line in Coconut source)
+            return fmap(Just, _coconut_case_io_0)  #37 (line in Coconut source)
+        if microseconds == 0:  #38 (line in Coconut source)
+            return IO(lambda: nothing)  #38 (line in Coconut source)
+        _coconut_case_n_1 = microseconds  #39 (line in Coconut source)
+        from prelude.Control.Concurrent import myThreadId  #40 (line in Coconut source)
+        from prelude.Control.Concurrent import forkIOWithUnmask  #40 (line in Coconut source)
+        from prelude.Control.Concurrent import killThread  #40 (line in Coconut source)
+        from prelude.Control.Concurrent import threadDelay  #40 (line in Coconut source)
+        return (bind)(myThreadId, (lambda me: (bind)(IO(Timeout), (lambda ex:  #46 (line in Coconut source)
+            handleJust(  #47 (line in Coconut source)
+                lambda e: Just(()) if e is ex else nothing,  #48 (line in Coconut source)
+                lambda _: IO(lambda: nothing),  #49 (line in Coconut source)
+                bracket(  #50 (line in Coconut source)
+                    forkIOWithUnmask(  #51 (line in Coconut source)
+                        lambda unmask: unmask((seqM)(threadDelay(_coconut_case_n_1), throwTo(me, ex)))),  #52 (line in Coconut source)
+                    lambda tid: uninterruptibleMask_(  #54 (line in Coconut source)
+                        (seqM)(IO(lambda: _withdraw(ex)), killThread(tid))),  #55 (line in Coconut source)
+                    lambda _: fmap(Just, io)))))))  #57 (line in Coconut source)
 
 
-else:  #22 (line in Coconut source)
-    @_coconut_tco  #22 (line in Coconut source)
-    @_coconut_match_params('1 microseconds, io', {"microseconds": 'int', "io": 'T.Any', "return": 'IO'})  #29 (line in Coconut source)
-    def timeout(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #22 (line in Coconut source)
+else:  #28 (line in Coconut source)
+    @_coconut_tco  #28 (line in Coconut source)
+    @_coconut_match_params('1 microseconds, io', {"microseconds": 'int', "io": 'T.Any', "return": 'IO'})  #35 (line in Coconut source)
+    def timeout(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #28 (line in Coconut source)
         """
     timeout :: Int -> IO a -> IO (Maybe a)
     -- Just(result) if io finishes within the time limit (or the limit is
     --  negative), else Nothing. As in base, io runs in this thread, and a
     --  timer thread throws it a Timeout exception when time runs out, so an
     --  action that times out is stopped rather than left running.
-    """  #22 (line in Coconut source)
+    """  #28 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #22 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #22 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #28 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #28 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #22 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #22 (line in Coconut source)
-        if not _coconut_match_check_0:  #31 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #31 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("io" in _coconut_match_kwargs)):  #31 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #31 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("io")  #31 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_0  #31 (line in Coconut source)
-                _coconut_match_set_name_io = _coconut_match_temp_1  #31 (line in Coconut source)
-                if not _coconut_match_kwargs:  #31 (line in Coconut source)
-                    _coconut_match_check_0 = True  #31 (line in Coconut source)
-            if _coconut_match_check_0:  #31 (line in Coconut source)
-                n = _coconut_match_set_name_n  #31 (line in Coconut source)
-                io = _coconut_match_set_name_io  #31 (line in Coconut source)
-                if n < 0:  #31 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #28 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #28 (line in Coconut source)
+        if not _coconut_match_check_0:  #37 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #37 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("io" in _coconut_match_kwargs)):  #37 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #37 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("io")  #37 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_0  #37 (line in Coconut source)
+                _coconut_match_set_name_io = _coconut_match_temp_1  #37 (line in Coconut source)
+                if not _coconut_match_kwargs:  #37 (line in Coconut source)
+                    _coconut_match_check_0 = True  #37 (line in Coconut source)
+            if _coconut_match_check_0:  #37 (line in Coconut source)
+                n = _coconut_match_set_name_n  #37 (line in Coconut source)
+                io = _coconut_match_set_name_io  #37 (line in Coconut source)
+                if n < 0:  #37 (line in Coconut source)
 
-                    return _coconut_tail_call_of(fmap)(Just, io)  #31 (line in Coconut source)
-                else:  #31 (line in Coconut source)
-                    _coconut_match_check_0 = False  #31 (line in Coconut source)
+                    return _coconut_tail_call_of(fmap)(Just, io)  #37 (line in Coconut source)
+                else:  #37 (line in Coconut source)
+                    _coconut_match_check_0 = False  #37 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #32 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #32 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #32 (line in Coconut source)
-                if _coconut_match_args[0] == 0:  #32 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #32 (line in Coconut source)
-                        _coconut_match_check_0 = True  #32 (line in Coconut source)
-            if _coconut_match_check_0:  #32 (line in Coconut source)
+        if not _coconut_match_check_0:  #38 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #38 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #38 (line in Coconut source)
+                if _coconut_match_args[0] == 0:  #38 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #38 (line in Coconut source)
+                        _coconut_match_check_0 = True  #38 (line in Coconut source)
+            if _coconut_match_check_0:  #38 (line in Coconut source)
 
-                return _coconut_tail_call_of(IO)(lambda: nothing)  #32 (line in Coconut source)
+                return _coconut_tail_call_of(IO)(lambda: nothing)  #38 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #33 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #33 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("io" in _coconut_match_kwargs)):  #33 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #33 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("io")  #33 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_2  #33 (line in Coconut source)
-                _coconut_match_set_name_io = _coconut_match_temp_3  #33 (line in Coconut source)
-                if not _coconut_match_kwargs:  #33 (line in Coconut source)
-                    _coconut_match_check_0 = True  #33 (line in Coconut source)
-            if _coconut_match_check_0:  #33 (line in Coconut source)
-                n = _coconut_match_set_name_n  #33 (line in Coconut source)
-                io = _coconut_match_set_name_io  #33 (line in Coconut source)
+        if not _coconut_match_check_0:  #39 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #39 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("io" in _coconut_match_kwargs)):  #39 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #39 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("io")  #39 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_2  #39 (line in Coconut source)
+                _coconut_match_set_name_io = _coconut_match_temp_3  #39 (line in Coconut source)
+                if not _coconut_match_kwargs:  #39 (line in Coconut source)
+                    _coconut_match_check_0 = True  #39 (line in Coconut source)
+            if _coconut_match_check_0:  #39 (line in Coconut source)
+                n = _coconut_match_set_name_n  #39 (line in Coconut source)
+                io = _coconut_match_set_name_io  #39 (line in Coconut source)
 
-                from prelude.Control.Concurrent import myThreadId  #34 (line in Coconut source)
-                from prelude.Control.Concurrent import forkIOWithUnmask  #34 (line in Coconut source)
-                from prelude.Control.Concurrent import killThread  #34 (line in Coconut source)
-                from prelude.Control.Concurrent import threadDelay  #34 (line in Coconut source)
-                return _coconut_tail_call_of((bind))(myThreadId, (lambda me: (bind)(IO(Timeout), (lambda ex:  #35 (line in Coconut source)
-                    handleJust(  #36 (line in Coconut source)
-                        lambda e: Just(()) if e is ex else nothing,  #37 (line in Coconut source)
-                        lambda _: IO(lambda: nothing),  #38 (line in Coconut source)
-                        bracket(  #39 (line in Coconut source)
-                            forkIOWithUnmask(lambda unmask: unmask((seqM)(threadDelay(n), throwTo(me, ex)))),  #40 (line in Coconut source)
-                            lambda tid: uninterruptibleMask_((seqM)(IO(lambda: _withdraw(ex)), killThread(tid))),  #41 (line in Coconut source)
-                            lambda _: fmap(Just, io)))))))  #42 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #22 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def timeout:', _coconut_match_args, _coconut_match_kwargs)  #22 (line in Coconut source)
+                from prelude.Control.Concurrent import myThreadId  #40 (line in Coconut source)
+                from prelude.Control.Concurrent import forkIOWithUnmask  #40 (line in Coconut source)
+                from prelude.Control.Concurrent import killThread  #40 (line in Coconut source)
+                from prelude.Control.Concurrent import threadDelay  #40 (line in Coconut source)
+                return _coconut_tail_call_of((bind))(myThreadId, (lambda me: (bind)(IO(Timeout), (lambda ex:  #46 (line in Coconut source)
+                    handleJust(  #47 (line in Coconut source)
+                        lambda e: Just(()) if e is ex else nothing,  #48 (line in Coconut source)
+                        lambda _: IO(lambda: nothing),  #49 (line in Coconut source)
+                        bracket(  #50 (line in Coconut source)
+                            forkIOWithUnmask(  #51 (line in Coconut source)
+                                lambda unmask: unmask((seqM)(threadDelay(n), throwTo(me, ex)))),  #52 (line in Coconut source)
+                            lambda tid: uninterruptibleMask_(  #54 (line in Coconut source)
+                                (seqM)(IO(lambda: _withdraw(ex)), killThread(tid))),  #55 (line in Coconut source)
+                            lambda _: fmap(Just, io)))))))  #57 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #28 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def timeout:', _coconut_match_args, _coconut_match_kwargs)  #28 (line in Coconut source)
 
-__all__ = [  #48 (line in Coconut source)
-    "Timeout",  #49 (line in Coconut source)
-    "timeout"]  #50 (line in Coconut source)
+
+
+
+__all__ = [  #63 (line in Coconut source)
+    "Timeout",  #64 (line in Coconut source)
+    "timeout"]  #65 (line in Coconut source)

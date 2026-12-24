@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe44a61b6
+# __coconut_hash__ = 0xa668bbdd
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/Vi.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -354,832 +354,849 @@ def _isnt_other(c: str) -> bool:  #163 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_isnt_other)  #163 (line in Coconut source)
 
 
-def _either(edge: _coconut.typing.Callable[[_coconut.typing.Callable[[str], bool], InsertMode], bool], first: _coconut.typing.Callable[[str], bool], second: _coconut.typing.Callable[[str], bool]) -> (_coconut.typing.Callable[[InsertMode], bool]):  #166 (line in Coconut source)
-    return lambda im: edge(first, im) or edge(second, im)  #167 (line in Coconut source)
+def _either(  #166 (line in Coconut source)
+    edge: _coconut.typing.Callable[[_coconut.typing.Callable[[str], bool], InsertMode], bool],  #167 (line in Coconut source)
+    first: _coconut.typing.Callable[[str], bool],  #168 (line in Coconut source)
+    second: _coconut.typing.Callable[[str], bool]) -> (  #169 (line in Coconut source)
+    _coconut.typing.Callable[[InsertMode], bool]):  #170 (line in Coconut source)
+    return lambda im: edge(first, im) or edge(second, im)  #171 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_either)  #166 (line in Coconut source)
 
 
-goToWordDelEnd = _coconut_partial(goRightUntil, _either(atStart, _isnt_word, _isnt_other))  #170 (line in Coconut source)
-goToBigWordDelEnd = _coconut_partial(goRightUntil, _coconut_partial(atStart, _isnt_big_word))  #171 (line in Coconut source)
-wordErase = SimpleMove(_coconut_partial(goLeftUntil, _coconut_partial(atStart, _is_big_word)))  #172 (line in Coconut source)
+goToWordDelEnd = _coconut_partial(goRightUntil, _either(atStart, _isnt_word, _isnt_other))  #174 (line in Coconut source)
+goToBigWordDelEnd = _coconut_partial(goRightUntil, _coconut_partial(atStart, _isnt_big_word))  #175 (line in Coconut source)
+wordErase = SimpleMove(_coconut_partial(goLeftUntil, _coconut_partial(atStart, _is_big_word)))  #176 (line in Coconut source)
 
-_closing = {"(": ")", "[": "]", "{": "}"}  #174 (line in Coconut source)
-_opening = {closing: opening for opening, closing in _closing.items()}  #175 (line in Coconut source)
-
-
-def _distance(brace: str, other: str, graphemes: Graphemes) -> Maybe[int]:  #178 (line in Coconut source)
-    """How many graphemes there are up to, and including, the brace that matches one."""  #179 (line in Coconut source)
-    depths = scan((_coconut.operator.add), ((baseChar(x) == brace) - (baseChar(x) == other) for x in graphemes), 1)  #180 (line in Coconut source)
-    return next((Just(i) for i, depth in enumerate(depths) if not depth), Nothing())  #181 (line in Coconut source)
+_closing = {"(": ")", "[": "]", "{": "}"}  #178 (line in Coconut source)
+_opening = {closing: opening for opening, closing in _closing.items()}  #179 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_distance)  #178 (line in Coconut source)
+def _distance(brace: str, other: str, graphemes: Graphemes) -> Maybe[int]:  #182 (line in Coconut source)
+    """How many graphemes there are up to, and including, the brace that matches one."""  #183 (line in Coconut source)
+    depths = scan(  #184 (line in Coconut source)
+        (_coconut.operator.add), ((baseChar(x) == brace) - (baseChar(x) == other) for x in graphemes), 1)  #185 (line in Coconut source)
+    return next((Just(i) for i, depth in enumerate(depths) if not depth), Nothing())  #187 (line in Coconut source)
 
 
-@_coconut_tco  #184 (line in Coconut source)
-def _matching_brace(im: InsertMode) -> Maybe[int]:  #184 (line in Coconut source)
-    """Where the brace is that matches the one that the cursor is on."""  #185 (line in Coconut source)
-    brace, n = "".join(map(baseChar, im.after[:1])), len(im.before)  #186 (line in Coconut source)
-    if brace in _closing:  #187 (line in Coconut source)
-        return _coconut_tail_call_of(_distance(brace, _closing[brace], im.after[1:]).__fmap__)(_coconut_left_section(_coconut.operator.add, n))  #188 (line in Coconut source)
-    if brace in _opening:  #189 (line in Coconut source)
-        return _coconut_tail_call_of(_distance(brace, _opening[brace], im.before[::-1]).__fmap__)(_coconut_left_section(_coconut_minus, n))  #190 (line in Coconut source)
-    return _coconut_tail_call_of(Nothing)()  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_distance)  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_matching_brace)  #184 (line in Coconut source)
+@_coconut_tco  #190 (line in Coconut source)
+def _matching_brace(im: InsertMode) -> Maybe[int]:  #190 (line in Coconut source)
+    """Where the brace is that matches the one that the cursor is on."""  #191 (line in Coconut source)
+    brace, n = "".join(map(baseChar, im.after[:1])), len(im.before)  #192 (line in Coconut source)
+    if brace in _closing:  #193 (line in Coconut source)
+        return _coconut_tail_call_of(_distance(brace, _closing[brace], im.after[1:]).__fmap__)(_coconut_left_section(_coconut.operator.add, n))  #194 (line in Coconut source)
+    if brace in _opening:  #195 (line in Coconut source)
+        return _coconut_tail_call_of(_distance(brace, _opening[brace], im.before[::-1]).__fmap__)(_coconut_left_section(_coconut_minus, n))  #196 (line in Coconut source)
+    return _coconut_tail_call_of(Nothing)()  #197 (line in Coconut source)
 
 
-@_coconut_tco  #194 (line in Coconut source)
-def findMatchingBrace(im: InsertMode) -> InsertMode:  #194 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_matching_brace)  #190 (line in Coconut source)
+
+
+@_coconut_tco  #200 (line in Coconut source)
+def findMatchingBrace(im: InsertMode) -> InsertMode:  #200 (line in Coconut source)
     """
     findMatchingBrace :: InsertMode -> InsertMode
     -- if the cursor is on a brace, move it to the one that matches
-    """  #198 (line in Coconut source)
-    _coconut_where_line_0 = im.before + im.after  #200 (line in Coconut source)
+    """  #204 (line in Coconut source)
+    _coconut_where_line_0 = im.before + im.after  #206 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(maybe)(im, lambda i: InsertMode(_coconut_where_line_0[:i], _coconut_where_line_0[i:]), _matching_brace(im))  #199 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(im, lambda i: InsertMode(_coconut_where_line_0[:i], _coconut_where_line_0[i:]), _matching_brace(im))  #205 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMatchingBrace)  #194 (line in Coconut source)
-
-
-def _cut(line: Graphemes, start: int, end: int) -> (_coconut.typing.Tuple[Graphemes, InsertMode]):  #203 (line in Coconut source)
-    return (line[start:end], InsertMode(line[:start], line[end:]))  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMatchingBrace)  #200 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cut)  #203 (line in Coconut source)
+def _cut(line: Graphemes, start: int, end: int) -> (_coconut.typing.Tuple[Graphemes, InsertMode]):  #209 (line in Coconut source)
+    return (line[start:end], InsertMode(line[:start], line[end:]))  #210 (line in Coconut source)
 
 
-@_coconut_tco  #207 (line in Coconut source)
-def deleteMatchingBrace(im: InsertMode) -> (_coconut.typing.Tuple[Graphemes, InsertMode]):  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cut)  #209 (line in Coconut source)
+
+
+@_coconut_tco  #213 (line in Coconut source)
+def deleteMatchingBrace(im: InsertMode) -> (_coconut.typing.Tuple[Graphemes, InsertMode]):  #213 (line in Coconut source)
     """
     deleteMatchingBrace :: InsertMode -> ([Grapheme], InsertMode)
     -- both of them, and what's between them
-    """  #211 (line in Coconut source)
-    return _coconut_tail_call_of(maybe)(  #212 (line in Coconut source)
-        ((), im),  #213 (line in Coconut source)
-        lambda i: _cut(im.before + im.after, min(i, len(im.before)), max(i, len(im.before)) + 1),  #214 (line in Coconut source)
-        _matching_brace(im))  #215 (line in Coconut source)
+    """  #217 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(  #218 (line in Coconut source)
+        ((), im),  #219 (line in Coconut source)
+        lambda i: _cut(  #220 (line in Coconut source)
+            im.before + im.after, min(i, len(im.before)), max(i, len(im.before)) + 1),  #221 (line in Coconut source)
+        _matching_brace(im))  #223 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMatchingBrace)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMatchingBrace)  #213 (line in Coconut source)
 
 
-@_coconut_tco  #219 (line in Coconut source)
-def _coconut_lambda_0(im: InsertMode):  #227 (line in Coconut source)
-    return _coconut_tail_call_of(skipRight)(((lambda _coconut_obj: _coconut_obj.isspace()) if TYPE_CHECKING else _coconut.operator.methodcaller("isspace")), moveToStart(im))  #227 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0)  #219 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
+def _coconut_lambda_0(im: InsertMode):  #235 (line in Coconut source)
+    return _coconut_tail_call_of(skipRight)(((lambda _coconut_obj: _coconut_obj.isspace()) if TYPE_CHECKING else _coconut.operator.methodcaller("isspace")), moveToStart(im))  #235 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0)  #227 (line in Coconut source)
 
 
 
-movements: T.Dict[Key, _coconut.typing.Callable[[InsertMode], InsertMode]] = {simpleChar("h"): goLeft, simpleChar("l"): goRight, simpleChar(" "): goRight, simpleKey(LeftKey()): goLeft, simpleKey(RightKey()): goRight, simpleChar("0"): moveToStart, simpleChar("$"): moveToEnd, simpleChar("^"): (_coconut_lambda_0), simpleChar("%"): findMatchingBrace, simpleChar("w"): _coconut_partial(goRightUntil, _either(atStart, _is_word, _is_other)), simpleChar("W"): _coconut_partial(goRightUntil, _coconut_partial(atStart, _is_big_word)), simpleChar("b"): _coconut_partial(goLeftUntil, _either(atStart, _is_word, _is_other)), simpleChar("B"): _coconut_partial(goLeftUntil, _coconut_partial(atStart, _is_big_word)), simpleChar("e"): _coconut_partial(goRightUntil, _either(atEnd, _is_word, _is_other)), simpleChar("E"): _coconut_partial(goRightUntil, _coconut_partial(atEnd, _is_big_word))}  #236 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #219 (line in Coconut source)
+movements: T.Dict[Key, _coconut.typing.Callable[[InsertMode], InsertMode]] = {simpleChar("h"): goLeft, simpleChar("l"): goRight, simpleChar(" "): goRight, simpleKey(LeftKey()): goLeft, simpleKey(RightKey()): goRight, simpleChar("0"): moveToStart, simpleChar("$"): moveToEnd, simpleChar("^"): (_coconut_lambda_0), simpleChar("%"): findMatchingBrace, simpleChar("w"): _coconut_partial(goRightUntil, _either(atStart, _is_word, _is_other)), simpleChar("W"): _coconut_partial(goRightUntil, _coconut_partial(atStart, _is_big_word)), simpleChar("b"): _coconut_partial(goLeftUntil, _either(atStart, _is_word, _is_other)), simpleChar("B"): _coconut_partial(goLeftUntil, _coconut_partial(atStart, _is_big_word)), simpleChar("e"): _coconut_partial(goRightUntil, _either(atEnd, _is_word, _is_other)), simpleChar("E"): _coconut_partial(goRightUntil, _coconut_partial(atEnd, _is_big_word))}  #244 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #227 (line in Coconut source)
 
-pureMovements: KeyMap[_coconut.typing.Callable[[Counted], CmdM[CommandMode]]] = keyMap({  #237 (line in Coconut source)
-    key: change(_coconut_partial(applyCmdArg, move)) for key, move in movements.items()})  #238 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #237 (line in Coconut source)
+pureMovements: KeyMap[_coconut.typing.Callable[[Counted], CmdM[CommandMode]]] = keyMap({  #245 (line in Coconut source)
+    key: change(_coconut_partial(applyCmdArg, move)) for key, move in movements.items()})  #246 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #245 (line in Coconut source)
 
 
 # Searching the line:
 
 
-def _is_char(c: str) -> (_coconut.typing.Callable[[str], bool]):  #245 (line in Coconut source)
-    return lambda x: x == c  #245 (line in Coconut source)
+def _is_char(c: str) -> (_coconut.typing.Callable[[str], bool]):  #253 (line in Coconut source)
+    return lambda x: x == c  #253 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_char)  #245 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_char)  #253 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #248 (line in Coconut source)
-    def _to_char(search: InlineSearch) -> (_coconut.typing.Callable[[InsertMode], InsertMode]):  #248 (line in Coconut source)
-        """The movement to where a search ends."""  #248 (line in Coconut source)
+if TYPE_CHECKING:  #256 (line in Coconut source)
+    def _to_char(search: InlineSearch) -> (_coconut.typing.Callable[[InsertMode], InsertMode]):  #256 (line in Coconut source)
+        """The movement to where a search ends."""  #256 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #248 (line in Coconut source)
-            if _coconut.isinstance(search, InlineSearch):  #248 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = search[1]  #248 (line in Coconut source)
-                _coconut_exhaustiveness_field_1 = search[2]  #248 (line in Coconut source)
-                if _coconut_exhaustiveness_field_0 is False:  #248 (line in Coconut source)
-                    if _coconut_exhaustiveness_field_1 is True or _coconut_exhaustiveness_field_1 is False:  #248 (line in Coconut source)
-                        pass  #248 (line in Coconut source)
-                    else:  #248 (line in Coconut source)
-                        _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #248 (line in Coconut source)
-                elif _coconut_exhaustiveness_field_0 is True:  #248 (line in Coconut source)
-                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #248 (line in Coconut source)
-                    if _coconut_exhaustiveness_field_1 is True or _coconut_exhaustiveness_field_1 is False:  #248 (line in Coconut source)
-                        pass  #248 (line in Coconut source)
-                    else:  #248 (line in Coconut source)
-                        _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #248 (line in Coconut source)
-                else:  #248 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #248 (line in Coconut source)
-            else:  #248 (line in Coconut source)
-                _coconut.match_must_be_total(search)  #248 (line in Coconut source)
-        if _coconut.isinstance(search, InlineSearch) and _coconut.isinstance(search.till, _coconut.bool) and search.till is False and _coconut.isinstance(search.forward, _coconut.bool) and search.forward is True:  #251 (line in Coconut source)
-            _coconut_case_c_0 = search.char  #251 (line in Coconut source)
-            return _coconut_partial(goRightUntil, _coconut_partial(overChar, _is_char(_coconut_case_c_0)))  #251 (line in Coconut source)
-        if _coconut.isinstance(search, InlineSearch) and _coconut.isinstance(search.till, _coconut.bool) and search.till is False and _coconut.isinstance(search.forward, _coconut.bool) and search.forward is False:  #252 (line in Coconut source)
-            _coconut_case_c_1 = search.char  #252 (line in Coconut source)
-            return _coconut_partial(goLeftUntil, _coconut_partial(overChar, _is_char(_coconut_case_c_1)))  #252 (line in Coconut source)
-        if _coconut.isinstance(search, InlineSearch) and _coconut.isinstance(search.till, _coconut.bool) and search.till is True and _coconut.isinstance(search.forward, _coconut.bool) and search.forward is True:  #253 (line in Coconut source)
-            _coconut_case_c_2 = search.char  #253 (line in Coconut source)
-            return _coconut_partial(goRightUntil, _coconut_partial(beforeChar, _is_char(_coconut_case_c_2)))  #253 (line in Coconut source)
-        if _coconut.isinstance(search, InlineSearch) and _coconut.isinstance(search.till, _coconut.bool) and search.till is True and _coconut.isinstance(search.forward, _coconut.bool) and search.forward is False:  #254 (line in Coconut source)
-            _coconut_case_c_3 = search.char  #254 (line in Coconut source)
-            return _coconut_partial(goLeftUntil, _coconut_partial(afterChar, _is_char(_coconut_case_c_3)))  #254 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #248 (line in Coconut source)
-else:  #248 (line in Coconut source)
-    @_coconut_match_params('1 search', {"search": 'InlineSearch', "return": '(_coconut.typing.Callable[[InsertMode], InsertMode])'})  #248 (line in Coconut source)
-    def _to_char(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #248 (line in Coconut source)
-        """The movement to where a search ends."""  #248 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #248 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #248 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #248 (line in Coconut source)
-        if not _coconut_match_check_0:  #251 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #251 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #251 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, InlineSearch):  #251 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is InlineSearch and _coconut.len(_coconut_match_temp_0) == 3 else _coconut_match_data_fields(_coconut_match_temp_0, InlineSearch, 'InlineSearch', 3)  #251 (line in Coconut source)
-                    if (_coconut_match_temp_1 is not None) and (_coconut_match_temp_1[1] is False) and (_coconut_match_temp_1[2] is True):  #251 (line in Coconut source)
-                        _coconut_match_set_name_c = _coconut_match_temp_1[0]  #251 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #251 (line in Coconut source)
-                            _coconut_match_check_0 = True  #251 (line in Coconut source)
-            if _coconut_match_check_0:  #251 (line in Coconut source)
-                c = _coconut_match_set_name_c  #251 (line in Coconut source)
-
-                return _coconut_partial(goRightUntil, _coconut_partial(overChar, _is_char(c)))  #251 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #252 (line in Coconut source)
-            if not TYPE_CHECKING:  #252 (line in Coconut source)
-                _coconut_case_fact_0 = (_coconut.isinstance(_coconut_match_args[0], InlineSearch)) if _coconut_match_args_len == 1 else False  #252 (line in Coconut source)
-            if TYPE_CHECKING or _coconut_case_fact_0:  #252 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #252 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[0]  #252 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_2, InlineSearch):  #252 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is InlineSearch and _coconut.len(_coconut_match_temp_2) == 3 else _coconut_match_data_fields(_coconut_match_temp_2, InlineSearch, 'InlineSearch', 3)  #252 (line in Coconut source)
-                        if (_coconut_match_temp_3 is not None) and (_coconut_match_temp_3[1] is False) and (_coconut_match_temp_3[2] is False):  #252 (line in Coconut source)
-                            _coconut_match_set_name_c = _coconut_match_temp_3[0]  #252 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #252 (line in Coconut source)
-                                _coconut_match_check_0 = True  #252 (line in Coconut source)
-                if _coconut_match_check_0:  #252 (line in Coconut source)
-                    c = _coconut_match_set_name_c  #252 (line in Coconut source)
-
-                    return _coconut_partial(goLeftUntil, _coconut_partial(overChar, _is_char(c)))  #252 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #253 (line in Coconut source)
-            if TYPE_CHECKING or _coconut_case_fact_0:  #253 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #253 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_args[0]  #253 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_4, InlineSearch):  #253 (line in Coconut source)
-                        _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is InlineSearch and _coconut.len(_coconut_match_temp_4) == 3 else _coconut_match_data_fields(_coconut_match_temp_4, InlineSearch, 'InlineSearch', 3)  #253 (line in Coconut source)
-                        if (_coconut_match_temp_5 is not None) and (_coconut_match_temp_5[1] is True) and (_coconut_match_temp_5[2] is True):  #253 (line in Coconut source)
-                            _coconut_match_set_name_c = _coconut_match_temp_5[0]  #253 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #253 (line in Coconut source)
-                                _coconut_match_check_0 = True  #253 (line in Coconut source)
-                if _coconut_match_check_0:  #253 (line in Coconut source)
-                    c = _coconut_match_set_name_c  #253 (line in Coconut source)
-
-                    return _coconut_partial(goRightUntil, _coconut_partial(beforeChar, _is_char(c)))  #253 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #254 (line in Coconut source)
-            if TYPE_CHECKING or _coconut_case_fact_0:  #254 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #254 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_match_args[0]  #254 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_6, InlineSearch):  #254 (line in Coconut source)
-                        _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is InlineSearch and _coconut.len(_coconut_match_temp_6) == 3 else _coconut_match_data_fields(_coconut_match_temp_6, InlineSearch, 'InlineSearch', 3)  #254 (line in Coconut source)
-                        if (_coconut_match_temp_7 is not None) and (_coconut_match_temp_7[1] is True) and (_coconut_match_temp_7[2] is False):  #254 (line in Coconut source)
-                            _coconut_match_set_name_c = _coconut_match_temp_7[0]  #254 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #254 (line in Coconut source)
-                                _coconut_match_check_0 = True  #254 (line in Coconut source)
-                if _coconut_match_check_0:  #254 (line in Coconut source)
-                    c = _coconut_match_set_name_c  #254 (line in Coconut source)
-
-                    return _coconut_partial(goLeftUntil, _coconut_partial(afterChar, _is_char(c)))  #254 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #248 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _to_char:', _coconut_match_args, _coconut_match_kwargs)  #248 (line in Coconut source)
-
-
-
-
-if TYPE_CHECKING:  #257 (line in Coconut source)
-    @_coconut_tco  #257 (line in Coconut source)
-    def _past_char(search: InlineSearch) -> (_coconut.typing.Callable[[InsertMode], InsertMode]):  #257 (line in Coconut source)
-        """The movement to the end of what a search is for deleting."""  #257 (line in Coconut source)
-
-        if _coconut.isinstance(search, InlineSearch) and _coconut.isinstance(search.till, _coconut.bool) and search.till is False and _coconut.isinstance(search.forward, _coconut.bool) and search.forward is True:  #260 (line in Coconut source)
-            _coconut_case_c_4 = search.char  #260 (line in Coconut source)
-            return _coconut_partial(goRightUntil, _coconut_partial(afterChar, _is_char(_coconut_case_c_4)))  #260 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #256 (line in Coconut source)
+            if _coconut.isinstance(search, InlineSearch):  #256 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = search[1]  #256 (line in Coconut source)
+                _coconut_exhaustiveness_field_1 = search[2]  #256 (line in Coconut source)
+                if _coconut_exhaustiveness_field_0 is False:  #256 (line in Coconut source)
+                    if _coconut_exhaustiveness_field_1 is True or _coconut_exhaustiveness_field_1 is False:  #256 (line in Coconut source)
+                        pass  #256 (line in Coconut source)
+                    else:  #256 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #256 (line in Coconut source)
+                elif _coconut_exhaustiveness_field_0 is True:  #256 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #256 (line in Coconut source)
+                    if _coconut_exhaustiveness_field_1 is True or _coconut_exhaustiveness_field_1 is False:  #256 (line in Coconut source)
+                        pass  #256 (line in Coconut source)
+                    else:  #256 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #256 (line in Coconut source)
+                else:  #256 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #256 (line in Coconut source)
+            else:  #256 (line in Coconut source)
+                _coconut.match_must_be_total(search)  #256 (line in Coconut source)
+        if _coconut.isinstance(search, InlineSearch) and _coconut.isinstance(search.till, _coconut.bool) and search.till is False and _coconut.isinstance(search.forward, _coconut.bool) and search.forward is True:  #259 (line in Coconut source)
+            _coconut_case_c_0 = search.char  #259 (line in Coconut source)
+            return _coconut_partial(goRightUntil, _coconut_partial(overChar, _is_char(_coconut_case_c_0)))  #259 (line in Coconut source)
+        if _coconut.isinstance(search, InlineSearch) and _coconut.isinstance(search.till, _coconut.bool) and search.till is False and _coconut.isinstance(search.forward, _coconut.bool) and search.forward is False:  #260 (line in Coconut source)
+            _coconut_case_c_1 = search.char  #260 (line in Coconut source)
+            return _coconut_partial(goLeftUntil, _coconut_partial(overChar, _is_char(_coconut_case_c_1)))  #260 (line in Coconut source)
         if _coconut.isinstance(search, InlineSearch) and _coconut.isinstance(search.till, _coconut.bool) and search.till is True and _coconut.isinstance(search.forward, _coconut.bool) and search.forward is True:  #261 (line in Coconut source)
-            _coconut_case_c_5 = search.char  #261 (line in Coconut source)
-            return _coconut_partial(goRightUntil, _coconut_partial(overChar, _is_char(_coconut_case_c_5)))  #261 (line in Coconut source)
-        return _to_char(search)  #262 (line in Coconut source)
+            _coconut_case_c_2 = search.char  #261 (line in Coconut source)
+            return _coconut_partial(goRightUntil, _coconut_partial(beforeChar, _is_char(_coconut_case_c_2)))  #261 (line in Coconut source)
+        if _coconut.isinstance(search, InlineSearch) and _coconut.isinstance(search.till, _coconut.bool) and search.till is True and _coconut.isinstance(search.forward, _coconut.bool) and search.forward is False:  #262 (line in Coconut source)
+            _coconut_case_c_3 = search.char  #262 (line in Coconut source)
+            return _coconut_partial(goLeftUntil, _coconut_partial(afterChar, _is_char(_coconut_case_c_3)))  #262 (line in Coconut source)
 
 
-else:  #257 (line in Coconut source)
-    @_coconut_tco  #257 (line in Coconut source)
-    @_coconut_match_params('0 search', {"search": 'InlineSearch', "return": '(_coconut.typing.Callable[[InsertMode], InsertMode])'})  #258 (line in Coconut source)
-    def _past_char(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #257 (line in Coconut source)
-        """The movement to the end of what a search is for deleting."""  #257 (line in Coconut source)
+        raise _coconut.NotImplementedError  #256 (line in Coconut source)
+else:  #256 (line in Coconut source)
+    @_coconut_match_params('1 search', {"search": 'InlineSearch', "return": '(_coconut.typing.Callable[[InsertMode], InsertMode])'})  #256 (line in Coconut source)
+    def _to_char(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #256 (line in Coconut source)
+        """The movement to where a search ends."""  #256 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #257 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #257 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #256 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #256 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #257 (line in Coconut source)
-        if not _coconut_match_check_1:  #260 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #260 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0]  #260 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, InlineSearch):  #260 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is InlineSearch and _coconut.len(_coconut_match_temp_8) == 3 else _coconut_match_data_fields(_coconut_match_temp_8, InlineSearch, 'InlineSearch', 3)  #260 (line in Coconut source)
-                    if (_coconut_match_temp_9 is not None) and (_coconut_match_temp_9[1] is False) and (_coconut_match_temp_9[2] is True):  #260 (line in Coconut source)
-                        _coconut_match_set_name_c = _coconut_match_temp_9[0]  #260 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #260 (line in Coconut source)
-                            _coconut_match_check_1 = True  #260 (line in Coconut source)
-            if _coconut_match_check_1:  #260 (line in Coconut source)
-                c = _coconut_match_set_name_c  #260 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #256 (line in Coconut source)
+        if not _coconut_match_check_0:  #259 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #259 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #259 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, InlineSearch):  #259 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is InlineSearch and _coconut.len(_coconut_match_temp_0) == 3 else _coconut_match_data_fields(_coconut_match_temp_0, InlineSearch, 'InlineSearch', 3)  #259 (line in Coconut source)
+                    if (_coconut_match_temp_1 is not None) and (_coconut_match_temp_1[1] is False) and (_coconut_match_temp_1[2] is True):  #259 (line in Coconut source)
+                        _coconut_match_set_name_c = _coconut_match_temp_1[0]  #259 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #259 (line in Coconut source)
+                            _coconut_match_check_0 = True  #259 (line in Coconut source)
+            if _coconut_match_check_0:  #259 (line in Coconut source)
+                c = _coconut_match_set_name_c  #259 (line in Coconut source)
 
-                return _coconut_partial(goRightUntil, _coconut_partial(afterChar, _is_char(c)))  #260 (line in Coconut source)
+                return _coconut_partial(goRightUntil, _coconut_partial(overChar, _is_char(c)))  #259 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #261 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #261 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0]  #261 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_10, InlineSearch):  #261 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is InlineSearch and _coconut.len(_coconut_match_temp_10) == 3 else _coconut_match_data_fields(_coconut_match_temp_10, InlineSearch, 'InlineSearch', 3)  #261 (line in Coconut source)
-                    if (_coconut_match_temp_11 is not None) and (_coconut_match_temp_11[1] is True) and (_coconut_match_temp_11[2] is True):  #261 (line in Coconut source)
-                        _coconut_match_set_name_c = _coconut_match_temp_11[0]  #261 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #261 (line in Coconut source)
-                            _coconut_match_check_1 = True  #261 (line in Coconut source)
-            if _coconut_match_check_1:  #261 (line in Coconut source)
-                c = _coconut_match_set_name_c  #261 (line in Coconut source)
+        if not _coconut_match_check_0:  #260 (line in Coconut source)
+            if not TYPE_CHECKING:  #260 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.isinstance(_coconut_match_args[0], InlineSearch)) if _coconut_match_args_len == 1 else False  #260 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #260 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #260 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0]  #260 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_2, InlineSearch):  #260 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is InlineSearch and _coconut.len(_coconut_match_temp_2) == 3 else _coconut_match_data_fields(_coconut_match_temp_2, InlineSearch, 'InlineSearch', 3)  #260 (line in Coconut source)
+                        if (_coconut_match_temp_3 is not None) and (_coconut_match_temp_3[1] is False) and (_coconut_match_temp_3[2] is False):  #260 (line in Coconut source)
+                            _coconut_match_set_name_c = _coconut_match_temp_3[0]  #260 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #260 (line in Coconut source)
+                                _coconut_match_check_0 = True  #260 (line in Coconut source)
+                if _coconut_match_check_0:  #260 (line in Coconut source)
+                    c = _coconut_match_set_name_c  #260 (line in Coconut source)
 
-                return _coconut_partial(goRightUntil, _coconut_partial(overChar, _is_char(c)))  #261 (line in Coconut source)
+                    return _coconut_partial(goLeftUntil, _coconut_partial(overChar, _is_char(c)))  #260 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #262 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("search" in _coconut_match_kwargs)):  #262 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("search")  #262 (line in Coconut source)
-                _coconut_match_set_name_search = _coconut_match_temp_12  #262 (line in Coconut source)
-                if not _coconut_match_kwargs:  #262 (line in Coconut source)
-                    _coconut_match_check_1 = True  #262 (line in Coconut source)
-            if _coconut_match_check_1:  #262 (line in Coconut source)
-                search = _coconut_match_set_name_search  #262 (line in Coconut source)
+        if not _coconut_match_check_0:  #261 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #261 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #261 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_args[0]  #261 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_4, InlineSearch):  #261 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is InlineSearch and _coconut.len(_coconut_match_temp_4) == 3 else _coconut_match_data_fields(_coconut_match_temp_4, InlineSearch, 'InlineSearch', 3)  #261 (line in Coconut source)
+                        if (_coconut_match_temp_5 is not None) and (_coconut_match_temp_5[1] is True) and (_coconut_match_temp_5[2] is True):  #261 (line in Coconut source)
+                            _coconut_match_set_name_c = _coconut_match_temp_5[0]  #261 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #261 (line in Coconut source)
+                                _coconut_match_check_0 = True  #261 (line in Coconut source)
+                if _coconut_match_check_0:  #261 (line in Coconut source)
+                    c = _coconut_match_set_name_c  #261 (line in Coconut source)
 
-                return _coconut_tail_call_of(_to_char)(search)  #262 (line in Coconut source)
+                    return _coconut_partial(goRightUntil, _coconut_partial(beforeChar, _is_char(c)))  #261 (line in Coconut source)
 
+        if not _coconut_match_check_0:  #262 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #262 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #262 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_args[0]  #262 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_6, InlineSearch):  #262 (line in Coconut source)
+                        _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is InlineSearch and _coconut.len(_coconut_match_temp_6) == 3 else _coconut_match_data_fields(_coconut_match_temp_6, InlineSearch, 'InlineSearch', 3)  #262 (line in Coconut source)
+                        if (_coconut_match_temp_7 is not None) and (_coconut_match_temp_7[1] is True) and (_coconut_match_temp_7[2] is False):  #262 (line in Coconut source)
+                            _coconut_match_set_name_c = _coconut_match_temp_7[0]  #262 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #262 (line in Coconut source)
+                                _coconut_match_check_0 = True  #262 (line in Coconut source)
+                if _coconut_match_check_0:  #262 (line in Coconut source)
+                    c = _coconut_match_set_name_c  #262 (line in Coconut source)
 
-
-        if _coconut_match_check_1 is False:  #257 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _past_char:', _coconut_match_args, _coconut_match_kwargs)  #257 (line in Coconut source)
-
-
-
-
-@_coconut_tco  #265 (line in Coconut source)
-def _flipped(search: InlineSearch) -> InlineSearch:  #265 (line in Coconut source)
-    return _coconut_tail_call_of(search._replace)(forward=not search.forward)  #265 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_flipped)  #265 (line in Coconut source)
-
-
-_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #268 (line in Coconut source)
-
-@_coconut_tco  #268 (line in Coconut source)
-def _inline_searches(  #268 (line in Coconut source)
-    use: _coconut.typing.Callable[[InlineSearch, Counted], CmdM[_coconut_typevar_S_2]], otherwise: _coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_2]]  #269 (line in Coconut source)
-    ) -> KeyMap[_coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_2]]]:  #270 (line in Coconut source)
-    """f, F, t, and T, and ; and ,, which repeat the last one of those."""  #271 (line in Coconut source)
-
-    @_coconut_tco  #273 (line in Coconut source)
-    def found(search: InlineSearch, state: Counted) -> CmdM[_coconut_typevar_S_2]:  #273 (line in Coconut source)
-        return _coconut_tail_call_of(_remember(lastInlineSearch=Just(search)).__bind__)(lambda _: use(search, state))  #274 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(found, None, lambda: {"InlineSearch": lambda: InlineSearch, "Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #273 (line in Coconut source)
+                    return _coconut_partial(goLeftUntil, _coconut_partial(afterChar, _is_char(c)))  #262 (line in Coconut source)
 
 
-    @_coconut_tco  #276 (line in Coconut source)
-    def new(till: bool, forward: bool) -> (_coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_2]]):  #276 (line in Coconut source)
-        return _coconut_tail_call_of(keyCommand)(useChar(lambda c: _coconut_partial(found, InlineSearch(c, till, forward))))  #277 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(new, None, lambda: {"bool": lambda: bool, "_coconut": lambda: _coconut, "Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #276 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #256 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _to_char:', _coconut_match_args, _coconut_match_kwargs)  #256 (line in Coconut source)
 
 
-    def last(turn: _coconut.typing.Callable[[InlineSearch], InlineSearch]) -> (_coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_2]]):  #279 (line in Coconut source)
-        return lambda state: gets(((lambda _coconut_obj: _coconut_obj.vi.lastInlineSearch) if TYPE_CHECKING else _coconut.operator.attrgetter("vi.lastInlineSearch"))).__bind__(  #280 (line in Coconut source)
-            lambda latest: maybe(otherwise(state), lambda search: use(turn(search), state), latest))  #281 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(last, None, lambda: {"_coconut": lambda: _coconut, "InlineSearch": lambda: InlineSearch, "Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #279 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(keyMap)({  #284 (line in Coconut source)
-        simpleChar("f"): new(False, True),  #285 (line in Coconut source)
-        simpleChar("F"): new(False, False),  #286 (line in Coconut source)
-        simpleChar("t"): new(True, True),  #287 (line in Coconut source)
-        simpleChar("T"): new(True, False),  #288 (line in Coconut source)
-        simpleChar(";"): last(ident),  #289 (line in Coconut source)
-        simpleChar(","): last(_flipped)})  #290 (line in Coconut source)
+if TYPE_CHECKING:  #265 (line in Coconut source)
+    @_coconut_tco  #265 (line in Coconut source)
+    def _past_char(search: InlineSearch) -> (_coconut.typing.Callable[[InsertMode], InsertMode]):  #265 (line in Coconut source)
+        """The movement to the end of what a search is for deleting."""  #265 (line in Coconut source)
+
+        if _coconut.isinstance(search, InlineSearch) and _coconut.isinstance(search.till, _coconut.bool) and search.till is False and _coconut.isinstance(search.forward, _coconut.bool) and search.forward is True:  #268 (line in Coconut source)
+            _coconut_case_c_4 = search.char  #268 (line in Coconut source)
+            return _coconut_partial(goRightUntil, _coconut_partial(afterChar, _is_char(_coconut_case_c_4)))  #268 (line in Coconut source)
+        if _coconut.isinstance(search, InlineSearch) and _coconut.isinstance(search.till, _coconut.bool) and search.till is True and _coconut.isinstance(search.forward, _coconut.bool) and search.forward is True:  #269 (line in Coconut source)
+            _coconut_case_c_5 = search.char  #269 (line in Coconut source)
+            return _coconut_partial(goRightUntil, _coconut_partial(overChar, _is_char(_coconut_case_c_5)))  #269 (line in Coconut source)
+        return _to_char(search)  #270 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inline_searches)  #268 (line in Coconut source)
+else:  #265 (line in Coconut source)
+    @_coconut_tco  #265 (line in Coconut source)
+    @_coconut_match_params('0 search', {"search": 'InlineSearch', "return": '(_coconut.typing.Callable[[InsertMode], InsertMode])'})  #266 (line in Coconut source)
+    def _past_char(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #265 (line in Coconut source)
+        """The movement to the end of what a search is for deleting."""  #265 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #265 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #265 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #265 (line in Coconut source)
+        if not _coconut_match_check_1:  #268 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #268 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0]  #268 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, InlineSearch):  #268 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is InlineSearch and _coconut.len(_coconut_match_temp_8) == 3 else _coconut_match_data_fields(_coconut_match_temp_8, InlineSearch, 'InlineSearch', 3)  #268 (line in Coconut source)
+                    if (_coconut_match_temp_9 is not None) and (_coconut_match_temp_9[1] is False) and (_coconut_match_temp_9[2] is True):  #268 (line in Coconut source)
+                        _coconut_match_set_name_c = _coconut_match_temp_9[0]  #268 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #268 (line in Coconut source)
+                            _coconut_match_check_1 = True  #268 (line in Coconut source)
+            if _coconut_match_check_1:  #268 (line in Coconut source)
+                c = _coconut_match_set_name_c  #268 (line in Coconut source)
+
+                return _coconut_partial(goRightUntil, _coconut_partial(afterChar, _is_char(c)))  #268 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #269 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #269 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0]  #269 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_10, InlineSearch):  #269 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is InlineSearch and _coconut.len(_coconut_match_temp_10) == 3 else _coconut_match_data_fields(_coconut_match_temp_10, InlineSearch, 'InlineSearch', 3)  #269 (line in Coconut source)
+                    if (_coconut_match_temp_11 is not None) and (_coconut_match_temp_11[1] is True) and (_coconut_match_temp_11[2] is True):  #269 (line in Coconut source)
+                        _coconut_match_set_name_c = _coconut_match_temp_11[0]  #269 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #269 (line in Coconut source)
+                            _coconut_match_check_1 = True  #269 (line in Coconut source)
+            if _coconut_match_check_1:  #269 (line in Coconut source)
+                c = _coconut_match_set_name_c  #269 (line in Coconut source)
+
+                return _coconut_partial(goRightUntil, _coconut_partial(overChar, _is_char(c)))  #269 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #270 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("search" in _coconut_match_kwargs)):  #270 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("search")  #270 (line in Coconut source)
+                _coconut_match_set_name_search = _coconut_match_temp_12  #270 (line in Coconut source)
+                if not _coconut_match_kwargs:  #270 (line in Coconut source)
+                    _coconut_match_check_1 = True  #270 (line in Coconut source)
+            if _coconut_match_check_1:  #270 (line in Coconut source)
+                search = _coconut_match_set_name_search  #270 (line in Coconut source)
+
+                return _coconut_tail_call_of(_to_char)(search)  #270 (line in Coconut source)
 
 
-inlineSearchActions: KeyMap[_coconut.typing.Callable[[Counted], CmdM[CommandMode]]] = _inline_searches(  #294 (line in Coconut source)
-    lambda search, state: setState(applyCmdArg(_to_char(search), state)),  #295 (line in Coconut source)
-    lambda state: Result(state.argState))  #296 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #294 (line in Coconut source)
+
+        if _coconut_match_check_1 is False:  #265 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _past_char:', _coconut_match_args, _coconut_match_kwargs)  #265 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #273 (line in Coconut source)
+def _flipped(search: InlineSearch) -> InlineSearch:  #273 (line in Coconut source)
+    return _coconut_tail_call_of(search._replace)(  #273 (line in Coconut source)
+        forward=not search.forward)  #274 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_flipped)  #273 (line in Coconut source)
+
+
+_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #278 (line in Coconut source)
+
+@_coconut_tco  #278 (line in Coconut source)
+def _inline_searches(  #278 (line in Coconut source)
+    use: _coconut.typing.Callable[[InlineSearch, Counted], CmdM[_coconut_typevar_S_2]],  #279 (line in Coconut source)
+    otherwise: _coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_2]]  #280 (line in Coconut source)
+    ) -> KeyMap[_coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_2]]]:  #281 (line in Coconut source)
+    """f, F, t, and T, and ; and ,, which repeat the last one of those."""  #282 (line in Coconut source)
+
+    @_coconut_tco  #284 (line in Coconut source)
+    def found(search: InlineSearch, state: Counted) -> CmdM[_coconut_typevar_S_2]:  #284 (line in Coconut source)
+        return _coconut_tail_call_of(_remember(lastInlineSearch=Just(search)).__bind__)(lambda _: use(search, state))  #285 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(found, None, lambda: {"InlineSearch": lambda: InlineSearch, "Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #284 (line in Coconut source)
+
+
+    @_coconut_tco  #287 (line in Coconut source)
+    def new(till: bool, forward: bool) -> (_coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_2]]):  #287 (line in Coconut source)
+        return _coconut_tail_call_of(keyCommand)(useChar(lambda c: _coconut_partial(found, InlineSearch(c, till, forward))))  #288 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(new, None, lambda: {"bool": lambda: bool, "_coconut": lambda: _coconut, "Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #287 (line in Coconut source)
+
+
+    def last(turn: _coconut.typing.Callable[[InlineSearch], InlineSearch]) -> (_coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_2]]):  #290 (line in Coconut source)
+        return lambda state: gets(((lambda _coconut_obj: _coconut_obj.vi.lastInlineSearch) if TYPE_CHECKING else _coconut.operator.attrgetter("vi.lastInlineSearch"))).__bind__(  #291 (line in Coconut source)
+            lambda latest: maybe(otherwise(state), lambda search: use(turn(search), state), latest))  #292 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(last, None, lambda: {"_coconut": lambda: _coconut, "InlineSearch": lambda: InlineSearch, "Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #290 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(keyMap)({  #295 (line in Coconut source)
+        simpleChar("f"): new(False, True),  #296 (line in Coconut source)
+        simpleChar("F"): new(False, False),  #297 (line in Coconut source)
+        simpleChar("t"): new(True, True),  #298 (line in Coconut source)
+        simpleChar("T"): new(True, False),  #299 (line in Coconut source)
+        simpleChar(";"): last(ident),  #300 (line in Coconut source)
+        simpleChar(","): last(_flipped)})  #301 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inline_searches)  #278 (line in Coconut source)
+
+
+inlineSearchActions: KeyMap[_coconut.typing.Callable[[Counted], CmdM[CommandMode]]] = _inline_searches(  #305 (line in Coconut source)
+    lambda search, state: setState(applyCmdArg(_to_char(search), state)),  #306 (line in Coconut source)
+    lambda state: Result(state.argState))  #307 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #305 (line in Coconut source)
 
 
 # Counts:
 
 
-_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #303 (line in Coconut source)
+_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #314 (line in Coconut source)
 
-@_coconut_tco  #303 (line in Coconut source)
-def _digits(func: _coconut.typing.Callable[[int, _coconut_typevar_S_3], T.Any], digits: str) -> KeyMap[_coconut.typing.Callable[[_coconut_typevar_S_3], CmdM[T.Any]]]:  #303 (line in Coconut source)
-    return _coconut_tail_call_of(keyMap)({simpleChar(digit): change(partial(func, int(digit))) for digit in digits})  #304 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_digits)  #303 (line in Coconut source)
+@_coconut_tco  #314 (line in Coconut source)
+def _digits(func: _coconut.typing.Callable[[int, _coconut_typevar_S_3], T.Any], digits: str) -> KeyMap[_coconut.typing.Callable[[_coconut_typevar_S_3], CmdM[T.Any]]]:  #314 (line in Coconut source)
+    return _coconut_tail_call_of(keyMap)({simpleChar(digit): change(partial(func, int(digit))) for digit in digits})  #315 (line in Coconut source)
 
 
-@_coconut_tco  #307 (line in Coconut source)
-def _more_digits(state: Counted) -> CmdM[Counted]:  #307 (line in Coconut source)
-    return _coconut_tail_call_of(keyChoiceCmd([  #307 (line in Coconut source)
-        doAfter(_digits(addNum, "0123456789"), _more_digits),  #308 (line in Coconut source)
-        withoutConsuming(Result)])  #309 (line in Coconut source)
-        )(state)  #310 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_digits)  #314 (line in Coconut source)
+
+
+@_coconut_tco  #318 (line in Coconut source)
+def _more_digits(state: Counted) -> CmdM[Counted]:  #318 (line in Coconut source)
+    return _coconut_tail_call_of(keyChoiceCmd([  #318 (line in Coconut source)
+        doAfter(_digits(addNum, "0123456789"), _more_digits),  #319 (line in Coconut source)
+        withoutConsuming(Result)])  #320 (line in Coconut source)
+        )(state)  #321 (line in Coconut source)
 
 
 #: reinputArg :: LineState s => InputKeyCmd (ArgMode s) (ArgMode s)
 #: -- a count between a command and its movement, as in d3w
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_more_digits)  #307 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_more_digits)  #318 (line in Coconut source)
 
 
-reinputArg: KeyMap[_coconut.typing.Callable[[Counted], CmdM[Counted]]] = doAfter(  #315 (line in Coconut source)
-    _digits(lambda n, state: startArg(n, state.argState), "123456789"), _more_digits)  #316 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #315 (line in Coconut source)
+reinputArg: KeyMap[_coconut.typing.Callable[[Counted], CmdM[Counted]]] = doAfter(  #326 (line in Coconut source)
+    _digits(lambda n, state: startArg(n, state.argState), "123456789"), _more_digits)  #327 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #326 (line in Coconut source)
 
 
 # Deleting, changing, and copying:
 
 
-@_coconut_tco  #323 (line in Coconut source)
-def _killed(helper: KillHelper, state: Counted) -> CmdM[InsertMode]:  #323 (line in Coconut source)
-    _coconut_where_killed_0, _coconut_where_im_0 = applyArgHelper(helper, ArgMode(state.arg, state.save()))  #325 (line in Coconut source)
+@_coconut_tco  #334 (line in Coconut source)
+def _killed(helper: KillHelper, state: Counted) -> CmdM[InsertMode]:  #334 (line in Coconut source)
+    _coconut_where_killed_0, _coconut_where_im_0 = applyArgHelper(helper, ArgMode(state.arg, state.save()))  #336 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(saveForUndo(state).__bind__)(lambda _: push(_coconut_where_killed_0).__bind__(lambda _: Result(_coconut_where_im_0)))  #324 (line in Coconut source)
+    return _coconut_tail_call_of(saveForUndo(state).__bind__)(lambda _: push(_coconut_where_killed_0).__bind__(lambda _: Result(_coconut_where_im_0)))  #335 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_killed)  #323 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_killed)  #334 (line in Coconut source)
 
 
-@_coconut_tco  #328 (line in Coconut source)
-def killAndStoreC(helper: KillHelper) -> (_coconut.typing.Callable[[Counted], CmdM[CommandMode]]):  #328 (line in Coconut source)
+@_coconut_tco  #339 (line in Coconut source)
+def killAndStoreC(helper: KillHelper) -> (_coconut.typing.Callable[[Counted], CmdM[CommandMode]]):  #339 (line in Coconut source)
     """
     killAndStoreC :: MonadIO m => KillHelper -> Command (ViT m) (ArgMode CommandMode) CommandMode
-    """  #331 (line in Coconut source)
-    return _coconut_tail_call_of(_stored)((_coconut_op_U3e_U3d_U3e)(_coconut_partial(_killed, helper), change(enterCommandModeRight)))  #332 (line in Coconut source)
+    """  #342 (line in Coconut source)
+    return _coconut_tail_call_of(_stored)((_coconut_op_U3e_U3d_U3e)(_coconut_partial(_killed, helper), change(enterCommandModeRight)))  #343 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(killAndStoreC)  #328 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(killAndStoreC)  #339 (line in Coconut source)
 
 
-@_coconut_tco  #335 (line in Coconut source)
-def killAndStoreI(helper: KillHelper) -> (_coconut.typing.Callable[[Counted], CmdM[InsertMode]]):  #335 (line in Coconut source)
+@_coconut_tco  #346 (line in Coconut source)
+def killAndStoreI(helper: KillHelper) -> (_coconut.typing.Callable[[Counted], CmdM[InsertMode]]):  #346 (line in Coconut source)
     """
     killAndStoreI :: MonadIO m => KillHelper -> Command (ViT m) (ArgMode CommandMode) InsertMode
-    """  #338 (line in Coconut source)
-    return _coconut_tail_call_of(_stored)((_coconut_op_U3e_U3d_U3e)(_coconut_partial(_killed, helper), setState))  #339 (line in Coconut source)
+    """  #349 (line in Coconut source)
+    return _coconut_tail_call_of(_stored)((_coconut_op_U3e_U3d_U3e)(_coconut_partial(_killed, helper), setState))  #350 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(killAndStoreI)  #335 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(killAndStoreI)  #346 (line in Coconut source)
 
 
-@_coconut_tco  #342 (line in Coconut source)
-def _copied(helper: KillHelper, state: Counted) -> CmdM[CommandMode]:  #342 (line in Coconut source)
-    _coconut_where_copied_0, _coconut_where___0 = applyArgHelper(helper, ArgMode(state.arg, state.save()))  #344 (line in Coconut source)
+@_coconut_tco  #353 (line in Coconut source)
+def _copied(helper: KillHelper, state: Counted) -> CmdM[CommandMode]:  #353 (line in Coconut source)
+    _coconut_where_copied_0, _coconut_where___0 = applyArgHelper(helper, ArgMode(state.arg, state.save()))  #355 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(push(_coconut_where_copied_0).__bind__)(lambda _: setState(state.argState))  #343 (line in Coconut source)
+    return _coconut_tail_call_of(push(_coconut_where_copied_0).__bind__)(lambda _: setState(state.argState))  #354 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_copied)  #342 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_copied)  #353 (line in Coconut source)
 
 
-@_coconut_tco  #347 (line in Coconut source)
-def copyAndStore(helper: KillHelper) -> (_coconut.typing.Callable[[Counted], CmdM[CommandMode]]):  #347 (line in Coconut source)
+@_coconut_tco  #358 (line in Coconut source)
+def copyAndStore(helper: KillHelper) -> (_coconut.typing.Callable[[Counted], CmdM[CommandMode]]):  #358 (line in Coconut source)
     """
     copyAndStore :: MonadIO m => KillHelper -> Command (ViT m) (ArgMode CommandMode) CommandMode
-    """  #350 (line in Coconut source)
-    return _coconut_tail_call_of(_stored)(_coconut_partial(_copied, helper))  #351 (line in Coconut source)
+    """  #361 (line in Coconut source)
+    return _coconut_tail_call_of(_stored)(_coconut_partial(_copied, helper))  #362 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyAndStore)  #347 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyAndStore)  #358 (line in Coconut source)
 
 
-_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #354 (line in Coconut source)
+_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #365 (line in Coconut source)
 
-def _with_movement(  #354 (line in Coconut source)
-    key: str,  #355 (line in Coconut source)
-    use: _coconut.typing.Callable[[KillHelper], (_coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_4]])],  #356 (line in Coconut source)
-    otherwise: _coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_4]],  #357 (line in Coconut source)
-    special: T.Dict[Key, KillHelper],  #358 (line in Coconut source)
-    ) -> (_coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_4]]):  #359 (line in Coconut source)
-    """What follows d, c, or y: that key again, for the whole line, or a movement."""  #360 (line in Coconut source)
-    helpers: T.Dict[Key, KillHelper] = {  #361 (line in Coconut source)
-        **{movement: SimpleMove(move) for movement, move in movements.items()},  #362 (line in Coconut source)
-        simpleChar("e"): SimpleMove(goToWordDelEnd),  #363 (line in Coconut source)
-        simpleChar("E"): SimpleMove(goToBigWordDelEnd),  #364 (line in Coconut source)
-        simpleChar("%"): GenericKill(deleteMatchingBrace),  #365 (line in Coconut source)
-        simpleChar(key): killAll,  #366 (line in Coconut source)
-        **special}  #367 (line in Coconut source)
-    @_coconut_tco  #369 (line in Coconut source)
-    def command(state: Counted) -> CmdM[_coconut_typevar_S_4]:  #369 (line in Coconut source)
-        return _coconut_tail_call_of(keyChoiceCmd([  #369 (line in Coconut source)
-            doAfter(reinputArg, command),  #370 (line in Coconut source)
-            keyMap({movement: use(helper) for movement, helper in helpers.items()}),  #371 (line in Coconut source)
-            _inline_searches(lambda search, state_: use(SimpleMove(_past_char(search)))(state_), otherwise),  #372 (line in Coconut source)
-            withoutConsuming(otherwise)])  #373 (line in Coconut source)
-            )(state)  #374 (line in Coconut source)
+def _with_movement(  #365 (line in Coconut source)
+    key: str,  #366 (line in Coconut source)
+    use: _coconut.typing.Callable[[KillHelper], (_coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_4]])],  #367 (line in Coconut source)
+    otherwise: _coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_4]],  #368 (line in Coconut source)
+    special: T.Dict[Key, KillHelper]) -> (  #369 (line in Coconut source)
+    _coconut.typing.Callable[[Counted], CmdM[_coconut_typevar_S_4]]):  #370 (line in Coconut source)
+    """What follows d, c, or y: that key again, for the whole line, or a movement."""  #371 (line in Coconut source)
+    helpers: T.Dict[Key, KillHelper] = {  #372 (line in Coconut source)
+        **{movement: SimpleMove(move) for movement, move in movements.items()},  #373 (line in Coconut source)
+        simpleChar("e"): SimpleMove(goToWordDelEnd),  #374 (line in Coconut source)
+        simpleChar("E"): SimpleMove(goToBigWordDelEnd),  #375 (line in Coconut source)
+        simpleChar("%"): GenericKill(deleteMatchingBrace),  #376 (line in Coconut source)
+        simpleChar(key): killAll,  #377 (line in Coconut source)
+        **special}  #378 (line in Coconut source)
+    @_coconut_tco  #380 (line in Coconut source)
+    def command(state: Counted) -> CmdM[_coconut_typevar_S_4]:  #380 (line in Coconut source)
+        return _coconut_tail_call_of(keyChoiceCmd([  #380 (line in Coconut source)
+            doAfter(reinputArg, command),  #381 (line in Coconut source)
+            keyMap({movement: use(helper) for movement, helper in helpers.items()}),  #382 (line in Coconut source)
+            _inline_searches(  #383 (line in Coconut source)
+                lambda search, state_: use(SimpleMove(_past_char(search)))(state_), otherwise),  #384 (line in Coconut source)
+            withoutConsuming(otherwise)])  #386 (line in Coconut source)
+            )(state)  #387 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(command, None, lambda: {"Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_4": lambda: _coconut_typevar_S_4})  #369 (line in Coconut source)
-
-
-    return command  #375 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(command, None, lambda: {"Counted": lambda: Counted, "CmdM": lambda: CmdM, "_coconut_typevar_S_4": lambda: _coconut_typevar_S_4})  #380 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_movement)  #354 (line in Coconut source)
+    return command  #388 (line in Coconut source)
 
 
-deletionCmd = _with_movement("d", killAndStoreC, change(((lambda _coconut_obj: _coconut_obj.argState) if TYPE_CHECKING else _coconut.operator.attrgetter("argState"))), {})  #378 (line in Coconut source)
-yankCommand = _with_movement("y", copyAndStore, change(((lambda _coconut_obj: _coconut_obj.argState) if TYPE_CHECKING else _coconut.operator.attrgetter("argState"))), {})  #379 (line in Coconut source)
-deletionToInsertCmd: _coconut.typing.Callable[[Counted], CmdM[EitherMode]] = _with_movement("c", T.cast(T.Any, killAndStoreI), _nothing_yet, {  #380 (line in Coconut source)
-    simpleChar("w"): SimpleMove(goToWordDelEnd),  #381 (line in Coconut source)
-    simpleChar("W"): SimpleMove(goToBigWordDelEnd)})  #382 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #380 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_movement)  #365 (line in Coconut source)
+
+
+deletionCmd = _with_movement("d", killAndStoreC, change(((lambda _coconut_obj: _coconut_obj.argState) if TYPE_CHECKING else _coconut.operator.attrgetter("argState"))), {})  #391 (line in Coconut source)
+yankCommand = _with_movement("y", copyAndStore, change(((lambda _coconut_obj: _coconut_obj.argState) if TYPE_CHECKING else _coconut.operator.attrgetter("argState"))), {})  #392 (line in Coconut source)
+deletionToInsertCmd: _coconut.typing.Callable[[Counted], CmdM[EitherMode]] = _with_movement("c", T.cast(T.Any, killAndStoreI), _nothing_yet, {  #393 (line in Coconut source)
+    simpleChar("w"): SimpleMove(goToWordDelEnd),  #394 (line in Coconut source)
+    simpleChar("W"): SimpleMove(goToBigWordDelEnd)})  #395 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #393 (line in Coconut source)
 
 
 # Commands that . repeats, and that take a count:
 
 
-@_coconut_tco  #389 (line in Coconut source)
-def _change_each(func: _coconut.typing.Callable[[CommandMode], CommandMode]) -> (_coconut.typing.Callable[[Counted], CmdM[CommandMode]]):  #389 (line in Coconut source)
-    return _coconut_tail_call_of(_stored)((_coconut_op_U3e_U3d_U3e)(saveForUndo, change(_coconut_partial(applyArg, func))))  #390 (line in Coconut source)
+@_coconut_tco  #402 (line in Coconut source)
+def _change_each(func: _coconut.typing.Callable[[CommandMode], CommandMode]) -> (_coconut.typing.Callable[[Counted], CmdM[CommandMode]]):  #402 (line in Coconut source)
+    return _coconut_tail_call_of(_stored)((_coconut_op_U3e_U3d_U3e)(saveForUndo, change(_coconut_partial(applyArg, func))))  #403 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_change_each)  #389 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_change_each)  #402 (line in Coconut source)
 
 
-@_coconut_tco  #393 (line in Coconut source)
-def flipCase(cm: CommandMode) -> CommandMode:  #393 (line in Coconut source)
+@_coconut_tco  #406 (line in Coconut source)
+def flipCase(cm: CommandMode) -> CommandMode:  #406 (line in Coconut source)
     """
     flipCase :: CommandMode -> CommandMode
-    """  #396 (line in Coconut source)
-    return _coconut_tail_call_of(CommandMode)(cm.before, mapBaseChars(((lambda _coconut_obj: _coconut_obj.swapcase()) if TYPE_CHECKING else _coconut.operator.methodcaller("swapcase")), cm.after[:1]) + cm.after[1:])  #397 (line in Coconut source)
+    """  #409 (line in Coconut source)
+    return _coconut_tail_call_of(CommandMode)(cm.before, mapBaseChars(((lambda _coconut_obj: _coconut_obj.swapcase()) if TYPE_CHECKING else _coconut.operator.methodcaller("swapcase")), cm.after[:1]) + cm.after[1:])  #410 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(flipCase)  #393 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(flipCase)  #406 (line in Coconut source)
 
 
-@_coconut_tco  #400 (line in Coconut source)
-def _run_last(state: Counted) -> CmdM[EitherMode]:  #400 (line in Coconut source)
-    return _coconut_tail_call_of(gets(((lambda _coconut_obj: _coconut_obj.vi.lastCommand) if TYPE_CHECKING else _coconut.operator.attrgetter("vi.lastCommand"))).__bind__)(lambda command: command(state))  #400 (line in Coconut source)
+@_coconut_tco  #413 (line in Coconut source)
+def _run_last(state: Counted) -> CmdM[EitherMode]:  #413 (line in Coconut source)
+    return _coconut_tail_call_of(gets(((lambda _coconut_obj: _coconut_obj.vi.lastCommand) if TYPE_CHECKING else _coconut.operator.attrgetter("vi.lastCommand"))).__bind__)(  #413 (line in Coconut source)
+        lambda command: command(state))  #414 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_last)  #400 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_last)  #413 (line in Coconut source)
 
 
-repeatableCommands: KeyMap[_coconut.typing.Callable[[Counted], CmdM[EitherMode]]] = T.cast(T.Any, choiceCmd([  #403 (line in Coconut source)
-    keyMap({  #404 (line in Coconut source)
-        simpleChar("c"): T.cast(T.Any, deletionToInsertCmd),  #405 (line in Coconut source)
-        simpleChar("x"): _change_each(deleteChar),  #406 (line in Coconut source)
-        simpleChar("X"): _change_each(_coconut_partial(withCommandMode, deletePrev)),  #407 (line in Coconut source)
-        simpleChar("~"): _change_each(_coconut_base_compose(flipCase, (goRight, 0, False))),  #408 (line in Coconut source)
-        simpleChar("p"): _stored(pasteCommand(pasteGraphemesAfter)),  #409 (line in Coconut source)
-        simpleChar("P"): _stored(pasteCommand(pasteGraphemesBefore)),  #410 (line in Coconut source)
-        simpleChar("d"): deletionCmd,  #411 (line in Coconut source)
-        simpleChar("y"): yankCommand,  #412 (line in Coconut source)
-        ctrlChar("w"): killAndStoreC(wordErase),  #413 (line in Coconut source)
-        simpleChar("."): (_coconut_op_U3e_U3d_U3e)(saveForUndo, _run_last)}),  #414 (line in Coconut source)
-    inlineSearchActions,  #416 (line in Coconut source)
-    pureMovements]))  #417 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #403 (line in Coconut source)
+repeatableCommands: KeyMap[_coconut.typing.Callable[[Counted], CmdM[EitherMode]]] = T.cast(T.Any, choiceCmd([  #418 (line in Coconut source)
+    keyMap({  #419 (line in Coconut source)
+        simpleChar("c"): T.cast(T.Any, deletionToInsertCmd),  #420 (line in Coconut source)
+        simpleChar("x"): _change_each(deleteChar),  #421 (line in Coconut source)
+        simpleChar("X"): _change_each(_coconut_partial(withCommandMode, deletePrev)),  #422 (line in Coconut source)
+        simpleChar("~"): _change_each(_coconut_base_compose(flipCase, (goRight, 0, False))),  #423 (line in Coconut source)
+        simpleChar("p"): _stored(pasteCommand(pasteGraphemesAfter)),  #424 (line in Coconut source)
+        simpleChar("P"): _stored(pasteCommand(pasteGraphemesBefore)),  #425 (line in Coconut source)
+        simpleChar("d"): deletionCmd,  #426 (line in Coconut source)
+        simpleChar("y"): yankCommand,  #427 (line in Coconut source)
+        ctrlChar("w"): killAndStoreC(wordErase),  #428 (line in Coconut source)
+        simpleChar("."): (_coconut_op_U3e_U3d_U3e)(saveForUndo, _run_last)}),  #429 (line in Coconut source)
+    inlineSearchActions,  #431 (line in Coconut source)
+    pureMovements]))  #432 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #418 (line in Coconut source)
 
 
-@_coconut_tco  #421 (line in Coconut source)
-def _counting(state: Counted) -> CmdM[EitherMode]:  #421 (line in Coconut source)
-    return _coconut_tail_call_of(keyChoiceCmd([  #421 (line in Coconut source)
-        doAfter(_digits(addNum, "0123456789"), _counting),  #422 (line in Coconut source)
-        repeatableCommands,  #423 (line in Coconut source)
-        withoutConsuming(change(((lambda _coconut_obj: _coconut_obj.argState) if TYPE_CHECKING else _coconut.operator.attrgetter("argState"))))])  #424 (line in Coconut source)
-        )(state)  #425 (line in Coconut source)
+@_coconut_tco  #436 (line in Coconut source)
+def _counting(state: Counted) -> CmdM[EitherMode]:  #436 (line in Coconut source)
+    return _coconut_tail_call_of(keyChoiceCmd([  #436 (line in Coconut source)
+        doAfter(_digits(addNum, "0123456789"), _counting),  #437 (line in Coconut source)
+        repeatableCommands,  #438 (line in Coconut source)
+        withoutConsuming(change(((lambda _coconut_obj: _coconut_obj.argState) if TYPE_CHECKING else _coconut.operator.attrgetter("argState"))))])  #439 (line in Coconut source)
+        )(state)  #440 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_counting)  #421 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_counting)  #436 (line in Coconut source)
 
 
-repeatedCommands: KeyMap[_coconut.typing.Callable[[CommandMode], CmdM[EitherMode]]] = choiceCmd([  #428 (line in Coconut source)
-    doAfter(_digits(startArg, "123456789"), _counting),  #429 (line in Coconut source)
-    doBefore(_no_arg, repeatableCommands)])  #430 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #428 (line in Coconut source)
+repeatedCommands: KeyMap[_coconut.typing.Callable[[CommandMode], CmdM[EitherMode]]] = choiceCmd([  #443 (line in Coconut source)
+    doAfter(_digits(startArg, "123456789"), _counting),  #444 (line in Coconut source)
+    doBefore(_no_arg, repeatableCommands)])  #445 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #443 (line in Coconut source)
 
 
 # Replacing:
 
 
-@_coconut_tco  #437 (line in Coconut source)
-def _replacing(im: InsertMode) -> CmdM[InsertMode]:  #437 (line in Coconut source)
-    return _coconut_tail_call_of(try_(doAfter(choiceCmd([  #437 (line in Coconut source)
-        keyMap({  #438 (line in Coconut source)
-            simpleKey(LeftKey()): change(goLeft),  #439 (line in Coconut source)
-            simpleKey(RightKey()): change(goRight)}),  #440 (line in Coconut source)
-        changeFromChar(replaceCharIM)]),  #442 (line in Coconut source)
-        _replacing)))(im)  #443 (line in Coconut source)
+@_coconut_tco  #452 (line in Coconut source)
+def _replacing(im: InsertMode) -> CmdM[InsertMode]:  #452 (line in Coconut source)
+    return _coconut_tail_call_of(try_(doAfter(choiceCmd([  #452 (line in Coconut source)
+        keyMap({  #453 (line in Coconut source)
+            simpleKey(LeftKey()): change(goLeft),  #454 (line in Coconut source)
+            simpleKey(RightKey()): change(goRight)}),  #455 (line in Coconut source)
+        changeFromChar(replaceCharIM)]),  #457 (line in Coconut source)
+        _replacing)))(im)  #458 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_replacing)  #437 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_replacing)  #452 (line in Coconut source)
 
 
-replaceLoop: _coconut.typing.Callable[[CommandMode], CmdM[CommandMode]] = ((_coconut_op_U3e_U3d_U3e)((_coconut_op_U3e_U3d_U3e)((_coconut_op_U3e_U3d_U3e)(  #446 (line in Coconut source)
-    saveForUndo, change(insertFromCommandMode)), _replacing), change(enterCommandModeRight)))  #447 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #446 (line in Coconut source)
+replaceLoop: _coconut.typing.Callable[[CommandMode], CmdM[CommandMode]] = ((_coconut_op_U3e_U3d_U3e)((_coconut_op_U3e_U3d_U3e)((_coconut_op_U3e_U3d_U3e)(  #461 (line in Coconut source)
+    saveForUndo,  #462 (line in Coconut source)
+    change(insertFromCommandMode)),  #463 (line in Coconut source)
+    _replacing),  #464 (line in Coconut source)
+    change(enterCommandModeRight)))  #465 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #461 (line in Coconut source)
 
 
 # Searching the history:
 
 
-class SearchEntry(_coconut.typing.NamedTuple("SearchEntry", [("entryState", 'InsertMode'), ("searchChar", 'str')])):  #454 (line in Coconut source)
+class SearchEntry(_coconut.typing.NamedTuple("SearchEntry", [("entryState", 'InsertMode'), ("searchChar", 'str')])):  #472 (line in Coconut source)
     """
     data SearchEntry = SearchEntry {entryState :: InsertMode, searchChar :: Char}
-    """  #457 (line in Coconut source)
-    __slots__ = ()  #454 (line in Coconut source)
-    _coconut_is_data = True  #454 (line in Coconut source)
-    __match_args__ = ('entryState', 'searchChar')  #454 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #454 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #454 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #454 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #454 (line in Coconut source)
-    def __eq__(self, other):  #454 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #454 (line in Coconut source)
-    def __hash__(self):  #454 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #454 (line in Coconut source)
-    if not TYPE_CHECKING:  #454 (line in Coconut source)
-        entryState: InsertMode  #454 (line in Coconut source)
-        searchChar: str  #454 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #454 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #454 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #454 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #454 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #454 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (entryState, searchChar,) = _coconut.data_field_getters(2)  #454 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #454 (line in Coconut source)
+    """  #475 (line in Coconut source)
+    __slots__ = ()  #472 (line in Coconut source)
+    _coconut_is_data = True  #472 (line in Coconut source)
+    __match_args__ = ('entryState', 'searchChar')  #472 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #472 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #472 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #472 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #472 (line in Coconut source)
+    def __eq__(self, other):  #472 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #472 (line in Coconut source)
+    def __hash__(self):  #472 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #472 (line in Coconut source)
+    if not TYPE_CHECKING:  #472 (line in Coconut source)
+        entryState: InsertMode  #472 (line in Coconut source)
+        searchChar: str  #472 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #472 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #472 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #472 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #472 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #472 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (entryState, searchChar,) = _coconut.data_field_getters(2)  #472 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #472 (line in Coconut source)
 
-    @_coconut_tco  #458 (line in Coconut source)
-    def beforeCursor(self, prefix: Prefix) -> Graphemes:  #458 (line in Coconut source)
-        return _coconut_tail_call_of(self.entryState.beforeCursor)((*prefix, self.searchChar))  #458 (line in Coconut source)
-
-
-    @_coconut_tco  #460 (line in Coconut source)
-    def afterCursor(self) -> Graphemes:  #460 (line in Coconut source)
-        return _coconut_tail_call_of(self.entryState.afterCursor)()  #460 (line in Coconut source)
+    @_coconut_tco  #476 (line in Coconut source)
+    def beforeCursor(self, prefix: Prefix) -> Graphemes:  #476 (line in Coconut source)
+        return _coconut_tail_call_of(self.entryState.beforeCursor)(  #476 (line in Coconut source)
+            (*prefix, self.searchChar))  #477 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('entryState', 'searchChar'))  #460 (line in Coconut source)
-
-@_coconut_tco  #463 (line in Coconut source)
-def _edit_entry(func: _coconut.typing.Callable[[InsertMode], InsertMode]) -> (_coconut.typing.Callable[[SearchEntry], CmdM[SearchEntry]]):  #463 (line in Coconut source)
-    return _coconut_tail_call_of(change)(lambda entry: entry._replace(entryState=func(entry.entryState)))  #464 (line in Coconut source)
+    @_coconut_tco  #480 (line in Coconut source)
+    def afterCursor(self) -> Graphemes:  #480 (line in Coconut source)
+        return _coconut_tail_call_of(self.entryState.afterCursor)()  #480 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_edit_entry)  #463 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('entryState', 'searchChar'))  #480 (line in Coconut source)
+
+@_coconut_tco  #483 (line in Coconut source)
+def _edit_entry(func: _coconut.typing.Callable[[InsertMode], InsertMode]) -> (_coconut.typing.Callable[[SearchEntry], CmdM[SearchEntry]]):  #483 (line in Coconut source)
+    return _coconut_tail_call_of(change)(lambda entry: entry._replace(entryState=func(entry.entryState)))  #484 (line in Coconut source)
 
 
-@_coconut_tco  #467 (line in Coconut source)
-def viEnterSearch(c: str, forward: bool, cm: CommandMode) -> CmdM[CommandMode]:  #467 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_edit_entry)  #483 (line in Coconut source)
+
+
+@_coconut_tco  #487 (line in Coconut source)
+def viEnterSearch(c: str, forward: bool, cm: CommandMode) -> CmdM[CommandMode]:  #487 (line in Coconut source)
     """
     viEnterSearch :: Monad m => Char -> Direction -> Command (ViT m) CommandMode CommandMode
     -- type what to look for in the history
-    """  #471 (line in Coconut source)
-    @_coconut_tco  #472 (line in Coconut source)
-    def loop(entry: SearchEntry) -> CmdM[CommandMode]:  #472 (line in Coconut source)
-        @_coconut_tco  #472 (line in Coconut source)
-        def _coconut_lambda_1(e: SearchEntry):  #484 (line in Coconut source)
-            return _coconut_tail_call_of(viSearchHist)(forward, e.entryState.before + e.entryState.after, cm)  #484 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"SearchEntry": lambda: SearchEntry})  #472 (line in Coconut source)
+    """  #491 (line in Coconut source)
+    @_coconut_tco  #492 (line in Coconut source)
+    def loop(entry: SearchEntry) -> CmdM[CommandMode]:  #492 (line in Coconut source)
+        @_coconut_tco  #492 (line in Coconut source)
+        def _coconut_lambda_1(e: SearchEntry):  #504 (line in Coconut source)
+            return _coconut_tail_call_of(viSearchHist)(  #504 (line in Coconut source)
+                            forward, e.entryState.before + e.entryState.after, cm)  #505 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"SearchEntry": lambda: SearchEntry})  #492 (line in Coconut source)
 
 
 
-        def _coconut_lambda_2(_: SearchEntry):  #489 (line in Coconut source)
-            return cm  #489 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"SearchEntry": lambda: SearchEntry})  #472 (line in Coconut source)
+        def _coconut_lambda_2(_: SearchEntry):  #511 (line in Coconut source)
+            return cm  #511 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"SearchEntry": lambda: SearchEntry})  #492 (line in Coconut source)
 
 
 
-        return _coconut_tail_call_of(keyChoiceCmd([  #472 (line in Coconut source)
-            doAfter(choiceCmd([  #473 (line in Coconut source)
-                useChar(lambda typed: _edit_entry(_coconut_partial(insertChar, typed))),  #474 (line in Coconut source)
-                keyMap({  #475 (line in Coconut source)
-                    simpleKey(LeftKey()): _edit_entry(goLeft),  #476 (line in Coconut source)
-                    simpleKey(RightKey()): _edit_entry(goRight),  #477 (line in Coconut source)
-                    simpleKey(Backspace()): _edit_entry(deletePrev),  #478 (line in Coconut source)
-                    simpleKey(Delete()): _edit_entry(deleteNext)})]),  #479 (line in Coconut source)
-            loop),  #481 (line in Coconut source)
-            keyMap({  #482 (line in Coconut source)
-                simpleChar("\n"): (_coconut_lambda_1)}),  #483 (line in Coconut source)
-            withoutConsuming(change(_coconut_lambda_2))])  #487 (line in Coconut source)
-            )(entry)  #488 (line in Coconut source)
+        return _coconut_tail_call_of(keyChoiceCmd([  #492 (line in Coconut source)
+            doAfter(choiceCmd([  #493 (line in Coconut source)
+                useChar(lambda typed: _edit_entry(_coconut_partial(insertChar, typed))),  #494 (line in Coconut source)
+                keyMap({  #495 (line in Coconut source)
+                    simpleKey(LeftKey()): _edit_entry(goLeft),  #496 (line in Coconut source)
+                    simpleKey(RightKey()): _edit_entry(goRight),  #497 (line in Coconut source)
+                    simpleKey(Backspace()): _edit_entry(deletePrev),  #498 (line in Coconut source)
+                    simpleKey(Delete()): _edit_entry(deleteNext)})]),  #499 (line in Coconut source)
+            loop),  #501 (line in Coconut source)
+            keyMap({  #502 (line in Coconut source)
+                simpleChar("\n"): (_coconut_lambda_1)}),  #503 (line in Coconut source)
+            withoutConsuming(change(_coconut_lambda_2))])  #509 (line in Coconut source)
+            )(entry)  #510 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(loop, None, lambda: {"SearchEntry": lambda: SearchEntry, "CmdM": lambda: CmdM, "CommandMode": lambda: CommandMode})  #472 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(setState(SearchEntry(emptyIM, c)).__bind__)(loop)  #489 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(loop, None, lambda: {"SearchEntry": lambda: SearchEntry, "CmdM": lambda: CmdM, "CommandMode": lambda: CommandMode})  #492 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(viEnterSearch)  #467 (line in Coconut source)
+    return _coconut_tail_call_of(setState(SearchEntry(emptyIM, c)).__bind__)(loop)  #511 (line in Coconut source)
 
 
-@_coconut_tco  #492 (line in Coconut source)
-def viSearchHist(forward: bool, term: Graphemes, cm: CommandMode) -> CmdM[CommandMode]:  #492 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(viEnterSearch)  #487 (line in Coconut source)
+
+
+@_coconut_tco  #514 (line in Coconut source)
+def viSearchHist(forward: bool, term: Graphemes, cm: CommandMode) -> CmdM[CommandMode]:  #514 (line in Coconut source)
     """
     viSearchHist :: Monad m => Direction -> [Grapheme] -> Command (ViT m) CommandMode CommandMode
     -- look for a term, or the last one if it's empty
-    """  #496 (line in Coconut source)
+    """  #518 (line in Coconut source)
 
-    @_coconut_tco  #498 (line in Coconut source)
-    def look(wanted: Graphemes) -> CmdM[CommandMode]:  #498 (line in Coconut source)
-        return _coconut_tail_call_of(searchHistories(False, SearchMode(wanted, cm.save(), forward)).__bind__)(lambda found: maybe(  #499 (line in Coconut source)
-            effect(RingBell()).__bind__(lambda _: setState(cm)),  #500 (line in Coconut source)
-            lambda result: _remember(lastSearch=wanted).__bind__(  #501 (line in Coconut source)
-                lambda _: setState(enterCommandModeRight(result.foundHistory))),  #502 (line in Coconut source)
-            found))  #504 (line in Coconut source)
+    @_coconut_tco  #520 (line in Coconut source)
+    def look(wanted: Graphemes) -> CmdM[CommandMode]:  #520 (line in Coconut source)
+        return _coconut_tail_call_of(searchHistories(False, SearchMode(wanted, cm.save(), forward)).__bind__)(lambda found: maybe(  #521 (line in Coconut source)
+            effect(RingBell()).__bind__(lambda _: setState(cm)),  #522 (line in Coconut source)
+            lambda result: _remember(lastSearch=wanted).__bind__(  #523 (line in Coconut source)
+                lambda _: setState(enterCommandModeRight(result.foundHistory))),  #524 (line in Coconut source)
+            found))  #526 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(look, None, lambda: {"Graphemes": lambda: Graphemes, "CmdM": lambda: CmdM, "CommandMode": lambda: CommandMode})  #498 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(look, None, lambda: {"Graphemes": lambda: Graphemes, "CmdM": lambda: CmdM, "CommandMode": lambda: CommandMode})  #520 (line in Coconut source)
 
 
-    if term:  #507 (line in Coconut source)
-        return _coconut_tail_call_of(look)(term)  #507 (line in Coconut source)
-    return _coconut_tail_call_of(gets(((lambda _coconut_obj: _coconut_obj.vi.lastSearch) if TYPE_CHECKING else _coconut.operator.attrgetter("vi.lastSearch"))).__bind__)(look)  #507 (line in Coconut source)
+    if term:  #529 (line in Coconut source)
+        return _coconut_tail_call_of(look)(term)  #529 (line in Coconut source)
+    return _coconut_tail_call_of(gets(((lambda _coconut_obj: _coconut_obj.vi.lastSearch) if TYPE_CHECKING else _coconut.operator.attrgetter("vi.lastSearch"))).__bind__)(look)  #529 (line in Coconut source)
 
 
 # The two modes:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(viSearchHist)  #492 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(viSearchHist)  #514 (line in Coconut source)
 
 
-_simple_insertions: KeyMap[_coconut.typing.Callable[[InsertMode], CmdM[InsertMode]]] = choiceCmd([  #513 (line in Coconut source)
-    keyMap({  #514 (line in Coconut source)
-        simpleKey(LeftKey()): change(goLeft),  #515 (line in Coconut source)
-        simpleKey(RightKey()): change(goRight),  #516 (line in Coconut source)
-        simpleKey(Backspace()): change(deletePrev),  #517 (line in Coconut source)
-        simpleKey(Delete()): change(deleteNext),  #518 (line in Coconut source)
-        simpleKey(Home()): change(moveToStart),  #519 (line in Coconut source)
-        simpleKey(End()): change(moveToEnd),  #520 (line in Coconut source)
-        ctrlChar("l"): clearScreenCmd,  #521 (line in Coconut source)
-        simpleKey(UpKey()): historyBack,  #522 (line in Coconut source)
-        simpleKey(DownKey()): historyForward,  #523 (line in Coconut source)
-        simpleKey(SearchReverse()): _coconut_partial(searchForPrefix, False),  #524 (line in Coconut source)
-        simpleKey(SearchForward()): _coconut_partial(searchForPrefix, True),  #525 (line in Coconut source)
-        simpleKey(KillLine()): killFromHelper(SimpleMove(moveToStart)),  #526 (line in Coconut source)
-        ctrlChar("w"): killFromHelper(wordErase)}),  #527 (line in Coconut source)
-    useChar(lambda c: _coconut_partial(_insert_chars, "", c)),  #529 (line in Coconut source)
-    searchHistory,  #530 (line in Coconut source)
-    completionCmd(simpleChar("\t"))])  #531 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #513 (line in Coconut source)
+_simple_insertions: KeyMap[_coconut.typing.Callable[[InsertMode], CmdM[InsertMode]]] = choiceCmd([  #535 (line in Coconut source)
+    keyMap({  #536 (line in Coconut source)
+        simpleKey(LeftKey()): change(goLeft),  #537 (line in Coconut source)
+        simpleKey(RightKey()): change(goRight),  #538 (line in Coconut source)
+        simpleKey(Backspace()): change(deletePrev),  #539 (line in Coconut source)
+        simpleKey(Delete()): change(deleteNext),  #540 (line in Coconut source)
+        simpleKey(Home()): change(moveToStart),  #541 (line in Coconut source)
+        simpleKey(End()): change(moveToEnd),  #542 (line in Coconut source)
+        ctrlChar("l"): clearScreenCmd,  #543 (line in Coconut source)
+        simpleKey(UpKey()): historyBack,  #544 (line in Coconut source)
+        simpleKey(DownKey()): historyForward,  #545 (line in Coconut source)
+        simpleKey(SearchReverse()): _coconut_partial(searchForPrefix, False),  #546 (line in Coconut source)
+        simpleKey(SearchForward()): _coconut_partial(searchForPrefix, True),  #547 (line in Coconut source)
+        simpleKey(KillLine()): killFromHelper(SimpleMove(moveToStart)),  #548 (line in Coconut source)
+        ctrlChar("w"): killFromHelper(wordErase)}),  #549 (line in Coconut source)
+    useChar(lambda c: _coconut_partial(_insert_chars, "", c)),  #551 (line in Coconut source)
+    searchHistory,  #552 (line in Coconut source)
+    completionCmd(simpleChar("\t"))])  #553 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #535 (line in Coconut source)
 
 
-@_coconut_tco  #535 (line in Coconut source)
-def _insert_chars(typed: str, c: str, im: InsertMode) -> CmdM[InsertMode]:  #535 (line in Coconut source)
-    """Insert characters for as long as they're typed, and have . insert them again."""  #536 (line in Coconut source)
-    inserted = typed + c  #537 (line in Coconut source)
-    again: _coconut.typing.Callable[[Counted], CmdM[EitherMode]] = change(_coconut_partial(applyArg, _coconut_partial(withCommandMode, _coconut_partial(insertString, inserted))))  #538 (line in Coconut source)
-    return _coconut_tail_call_of(change(_coconut_partial(insertChar, c))(im).__bind__)(keyChoiceCmd([  #539 (line in Coconut source)
-        useChar(lambda following: _coconut_partial(_insert_chars, inserted, following)),  #540 (line in Coconut source)
-        withoutConsuming(lambda state: _remember(lastCommand=again).__bind__(lambda _: Result(state)))]))  #541 (line in Coconut source)
+@_coconut_tco  #557 (line in Coconut source)
+def _insert_chars(typed: str, c: str, im: InsertMode) -> CmdM[InsertMode]:  #557 (line in Coconut source)
+    """Insert characters for as long as they're typed, and have . insert them again."""  #558 (line in Coconut source)
+    inserted = typed + c  #559 (line in Coconut source)
+    again: _coconut.typing.Callable[[Counted], CmdM[EitherMode]] = change(  #560 (line in Coconut source)
+        _coconut_partial(applyArg, _coconut_partial(withCommandMode, _coconut_partial(insertString, inserted))))  #561 (line in Coconut source)
+    return _coconut_tail_call_of(change(_coconut_partial(insertChar, c))(im).__bind__)(keyChoiceCmd([  #563 (line in Coconut source)
+        useChar(lambda following: _coconut_partial(_insert_chars, inserted, following)),  #564 (line in Coconut source)
+        withoutConsuming(  #565 (line in Coconut source)
+            lambda state: _remember(lastCommand=again).__bind__(lambda _: Result(state)))]))  #566 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_insert_chars)  #535 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_insert_chars)  #557 (line in Coconut source)
 
 
-@_coconut_tco  #545 (line in Coconut source)
-def _end_if_empty(state: _coconut.typing.Union[InsertMode, CommandMode]) -> CmdM[Maybe[str]]:  #545 (line in Coconut source)
-    if state.save() == emptyIM:  #546 (line in Coconut source)
-        return _coconut_tail_call_of(Result)(Nothing())  #546 (line in Coconut source)
-    return _coconut_tail_call_of(finish)(state)  #546 (line in Coconut source)
+@_coconut_tco  #571 (line in Coconut source)
+def _end_if_empty(state: _coconut.typing.Union[InsertMode, CommandMode]) -> CmdM[Maybe[str]]:  #571 (line in Coconut source)
+    if state.save() == emptyIM:  #572 (line in Coconut source)
+        return _coconut_tail_call_of(Result)(Nothing())  #572 (line in Coconut source)
+    return _coconut_tail_call_of(finish)(state)  #572 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_end_if_empty)  #545 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_end_if_empty)  #571 (line in Coconut source)
 
 
-@_coconut_tco  #549 (line in Coconut source)
-def viCommands(im: InsertMode) -> CmdM[Maybe[str]]:  #549 (line in Coconut source)
+@_coconut_tco  #575 (line in Coconut source)
+def viCommands(im: InsertMode) -> CmdM[Maybe[str]]:  #575 (line in Coconut source)
     """
     viKeyCommands :: InputKeyCmd InsertMode (Maybe String)
     -- insert mode, which is what a line starts in
-    """  #553 (line in Coconut source)
-    return _coconut_tail_call_of(keyChoiceCmd([  #554 (line in Coconut source)
-        keyMap({  #555 (line in Coconut source)
-            simpleChar("\n"): finish,  #556 (line in Coconut source)
-            ctrlChar("d"): _end_if_empty,  #557 (line in Coconut source)
-            simpleChar("\x1b"): (_coconut_op_U3e_U3d_U3e)(change(enterCommandMode), viCommandActions)}),  #558 (line in Coconut source)
-        doAfter(_simple_insertions, viCommands)])  #560 (line in Coconut source)
-        )(im)  #561 (line in Coconut source)
+    """  #579 (line in Coconut source)
+    return _coconut_tail_call_of(keyChoiceCmd([  #580 (line in Coconut source)
+        keyMap({  #581 (line in Coconut source)
+            simpleChar("\n"): finish,  #582 (line in Coconut source)
+            ctrlChar("d"): _end_if_empty,  #583 (line in Coconut source)
+            simpleChar("\x1b"): (_coconut_op_U3e_U3d_U3e)(change(enterCommandMode), viCommandActions)}),  #584 (line in Coconut source)
+        doAfter(_simple_insertions, viCommands)])  #586 (line in Coconut source)
+        )(im)  #587 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(viCommands)  #549 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(viCommands)  #575 (line in Coconut source)
 
 
-_simple_actions: KeyMap[_coconut.typing.Callable[[CommandMode], CmdM[CommandMode]]] = keyMap({  #564 (line in Coconut source)
-    simpleChar("\x1b"): setState,  #565 (line in Coconut source)
-    simpleChar("r"): try_(changeFromChar(replaceChar)),  #566 (line in Coconut source)
-    simpleChar("R"): replaceLoop,  #567 (line in Coconut source)
-    simpleChar("D"): (_coconut_op_U3e_U3d_U3e)(_no_arg, killAndStoreC(SimpleMove(moveToEnd))),  #568 (line in Coconut source)
-    ctrlChar("l"): clearScreenCmd,  #569 (line in Coconut source)
-    simpleChar("u"): commandUndo,  #570 (line in Coconut source)
-    ctrlChar("r"): commandRedo,  #571 (line in Coconut source)
-    simpleChar("j"): (_coconut_op_U3e_U3d_U3e)(historyForward, change(moveToStart)),  #572 (line in Coconut source)
-    simpleChar("k"): (_coconut_op_U3e_U3d_U3e)(historyBack, change(moveToStart)),  #573 (line in Coconut source)
-    simpleKey(DownKey()): (_coconut_op_U3e_U3d_U3e)(historyForward, change(moveToStart)),  #574 (line in Coconut source)
-    simpleKey(UpKey()): (_coconut_op_U3e_U3d_U3e)(historyBack, change(moveToStart)),  #575 (line in Coconut source)
-    simpleChar("/"): _coconut_partial(viEnterSearch, "/", False),  #576 (line in Coconut source)
-    simpleChar("?"): _coconut_partial(viEnterSearch, "?", True),  #577 (line in Coconut source)
-    simpleChar("n"): _coconut_partial(viSearchHist, False, ()),  #578 (line in Coconut source)
-    simpleChar("N"): _coconut_partial(viSearchHist, True, ()),  #579 (line in Coconut source)
-    simpleKey(KillLine()): (_coconut_op_U3e_U3d_U3e)(_no_arg, killAndStoreC(SimpleMove(moveToStart)))})  #580 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #564 (line in Coconut source)
+_simple_actions: KeyMap[_coconut.typing.Callable[[CommandMode], CmdM[CommandMode]]] = keyMap({  #590 (line in Coconut source)
+    simpleChar("\x1b"): setState,  #591 (line in Coconut source)
+    simpleChar("r"): try_(changeFromChar(replaceChar)),  #592 (line in Coconut source)
+    simpleChar("R"): replaceLoop,  #593 (line in Coconut source)
+    simpleChar("D"): (_coconut_op_U3e_U3d_U3e)(_no_arg, killAndStoreC(SimpleMove(moveToEnd))),  #594 (line in Coconut source)
+    ctrlChar("l"): clearScreenCmd,  #595 (line in Coconut source)
+    simpleChar("u"): commandUndo,  #596 (line in Coconut source)
+    ctrlChar("r"): commandRedo,  #597 (line in Coconut source)
+    simpleChar("j"): (_coconut_op_U3e_U3d_U3e)(historyForward, change(moveToStart)),  #598 (line in Coconut source)
+    simpleChar("k"): (_coconut_op_U3e_U3d_U3e)(historyBack, change(moveToStart)),  #599 (line in Coconut source)
+    simpleKey(DownKey()): (_coconut_op_U3e_U3d_U3e)(historyForward, change(moveToStart)),  #600 (line in Coconut source)
+    simpleKey(UpKey()): (_coconut_op_U3e_U3d_U3e)(historyBack, change(moveToStart)),  #601 (line in Coconut source)
+    simpleChar("/"): _coconut_partial(viEnterSearch, "/", False),  #602 (line in Coconut source)
+    simpleChar("?"): _coconut_partial(viEnterSearch, "?", True),  #603 (line in Coconut source)
+    simpleChar("n"): _coconut_partial(viSearchHist, False, ()),  #604 (line in Coconut source)
+    simpleChar("N"): _coconut_partial(viSearchHist, True, ()),  #605 (line in Coconut source)
+    simpleKey(KillLine()): (_coconut_op_U3e_U3d_U3e)(_no_arg, killAndStoreC(SimpleMove(moveToStart)))})  #606 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #590 (line in Coconut source)
 
-_exiting_commands: KeyMap[_coconut.typing.Callable[[CommandMode], CmdM[InsertMode]]] = keyMap({  #583 (line in Coconut source)
-    simpleChar("i"): change(insertFromCommandMode),  #584 (line in Coconut source)
-    simpleChar("I"): change(_coconut_base_compose(insertFromCommandMode, (moveToStart, 0, False))),  #585 (line in Coconut source)
-    simpleKey(Home()): change(_coconut_base_compose(insertFromCommandMode, (moveToStart, 0, False))),  #586 (line in Coconut source)
-    simpleChar("a"): change(appendFromCommandMode),  #587 (line in Coconut source)
-    simpleChar("A"): change(_coconut_base_compose(appendFromCommandMode, (moveToEnd, 0, False))),  #588 (line in Coconut source)
-    simpleKey(End()): change(_coconut_base_compose(appendFromCommandMode, (moveToEnd, 0, False))),  #589 (line in Coconut source)
-    simpleChar("s"): change(_coconut_base_compose(insertFromCommandMode, (deleteNext, 0, False))),  #590 (line in Coconut source)
-    simpleChar("S"): (_coconut_op_U3e_U3d_U3e)(_no_arg, killAndStoreI(killAll)),  #591 (line in Coconut source)
-    simpleChar("C"): (_coconut_op_U3e_U3d_U3e)(_no_arg, killAndStoreI(SimpleMove(moveToEnd)))})  #592 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #583 (line in Coconut source)
-
-
-@_coconut_tco  #596 (line in Coconut source)
-def _go_on(state: EitherMode) -> CmdM[Maybe[str]]:  #596 (line in Coconut source)
-    if (isinstance)(state, InsertMode):  #597 (line in Coconut source)
-        return _coconut_tail_call_of(viCommands)(state)  #597 (line in Coconut source)
-    return _coconut_tail_call_of(viCommandActions)(state)  #597 (line in Coconut source)
+_exiting_commands: KeyMap[_coconut.typing.Callable[[CommandMode], CmdM[InsertMode]]] = keyMap({  #609 (line in Coconut source)
+    simpleChar("i"): change(insertFromCommandMode),  #610 (line in Coconut source)
+    simpleChar("I"): change(_coconut_base_compose(insertFromCommandMode, (moveToStart, 0, False))),  #611 (line in Coconut source)
+    simpleKey(Home()): change(_coconut_base_compose(insertFromCommandMode, (moveToStart, 0, False))),  #612 (line in Coconut source)
+    simpleChar("a"): change(appendFromCommandMode),  #613 (line in Coconut source)
+    simpleChar("A"): change(_coconut_base_compose(appendFromCommandMode, (moveToEnd, 0, False))),  #614 (line in Coconut source)
+    simpleKey(End()): change(_coconut_base_compose(appendFromCommandMode, (moveToEnd, 0, False))),  #615 (line in Coconut source)
+    simpleChar("s"): change(_coconut_base_compose(insertFromCommandMode, (deleteNext, 0, False))),  #616 (line in Coconut source)
+    simpleChar("S"): (_coconut_op_U3e_U3d_U3e)(_no_arg, killAndStoreI(killAll)),  #617 (line in Coconut source)
+    simpleChar("C"): (_coconut_op_U3e_U3d_U3e)(_no_arg, killAndStoreI(SimpleMove(moveToEnd)))})  #618 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #609 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_go_on)  #596 (line in Coconut source)
+@_coconut_tco  #622 (line in Coconut source)
+def _go_on(state: EitherMode) -> CmdM[Maybe[str]]:  #622 (line in Coconut source)
+    if (isinstance)(state, InsertMode):  #623 (line in Coconut source)
+        return _coconut_tail_call_of(viCommands)(state)  #623 (line in Coconut source)
+    return _coconut_tail_call_of(viCommandActions)(state)  #623 (line in Coconut source)
 
 
-@_coconut_tco  #600 (line in Coconut source)
-def viCommandActions(cm: CommandMode) -> CmdM[Maybe[str]]:  #600 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_go_on)  #622 (line in Coconut source)
+
+
+@_coconut_tco  #626 (line in Coconut source)
+def viCommandActions(cm: CommandMode) -> CmdM[Maybe[str]]:  #626 (line in Coconut source)
     """
     viCommandActions :: InputCmd CommandMode (Maybe String)
-    """  #603 (line in Coconut source)
-    return _coconut_tail_call_of(keyChoiceCmd([  #604 (line in Coconut source)
-        keyMap({simpleChar("\n"): finish, ctrlChar("d"): _end_if_empty}),  #605 (line in Coconut source)
-        doAfter(_simple_actions, viCommandActions),  #606 (line in Coconut source)
-        doAfter(_exiting_commands, viCommands),  #607 (line in Coconut source)
-        doAfter(repeatedCommands, _go_on)])  #608 (line in Coconut source)
-        )(cm)  #609 (line in Coconut source)
+    """  #629 (line in Coconut source)
+    return _coconut_tail_call_of(keyChoiceCmd([  #630 (line in Coconut source)
+        keyMap({simpleChar("\n"): finish, ctrlChar("d"): _end_if_empty}),  #631 (line in Coconut source)
+        doAfter(_simple_actions, viCommandActions),  #632 (line in Coconut source)
+        doAfter(_exiting_commands, viCommands),  #633 (line in Coconut source)
+        doAfter(repeatedCommands, _go_on)])  #634 (line in Coconut source)
+        )(cm)  #635 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(viCommandActions)  #600 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(viCommandActions)  #626 (line in Coconut source)
 
 
-__all__ = [  #612 (line in Coconut source)
-    "InlineSearch",  #613 (line in Coconut source)
-    "ViState",  #614 (line in Coconut source)
-    "emptyViState",  #615 (line in Coconut source)
-    "goToWordDelEnd",  #616 (line in Coconut source)
-    "goToBigWordDelEnd",  #617 (line in Coconut source)
-    "wordErase",  #618 (line in Coconut source)
-    "findMatchingBrace",  #619 (line in Coconut source)
-    "deleteMatchingBrace",  #620 (line in Coconut source)
-    "movements",  #621 (line in Coconut source)
-    "pureMovements",  #622 (line in Coconut source)
-    "inlineSearchActions",  #623 (line in Coconut source)
-    "reinputArg",  #624 (line in Coconut source)
-    "killAndStoreC",  #625 (line in Coconut source)
-    "killAndStoreI",  #626 (line in Coconut source)
-    "copyAndStore",  #627 (line in Coconut source)
-    "deletionCmd",  #628 (line in Coconut source)
-    "yankCommand",  #629 (line in Coconut source)
-    "deletionToInsertCmd",  #630 (line in Coconut source)
-    "flipCase",  #631 (line in Coconut source)
-    "repeatableCommands",  #632 (line in Coconut source)
-    "repeatedCommands",  #633 (line in Coconut source)
-    "replaceLoop",  #634 (line in Coconut source)
-    "SearchEntry",  #635 (line in Coconut source)
-    "viEnterSearch",  #636 (line in Coconut source)
-    "viSearchHist",  #637 (line in Coconut source)
-    "viCommands",  #638 (line in Coconut source)
-    "viCommandActions",  #639 (line in Coconut source)
-    "EitherMode",  #640 (line in Coconut source)
-    "Counted"]  #641 (line in Coconut source)
+__all__ = [  #638 (line in Coconut source)
+    "InlineSearch",  #639 (line in Coconut source)
+    "ViState",  #640 (line in Coconut source)
+    "emptyViState",  #641 (line in Coconut source)
+    "goToWordDelEnd",  #642 (line in Coconut source)
+    "goToBigWordDelEnd",  #643 (line in Coconut source)
+    "wordErase",  #644 (line in Coconut source)
+    "findMatchingBrace",  #645 (line in Coconut source)
+    "deleteMatchingBrace",  #646 (line in Coconut source)
+    "movements",  #647 (line in Coconut source)
+    "pureMovements",  #648 (line in Coconut source)
+    "inlineSearchActions",  #649 (line in Coconut source)
+    "reinputArg",  #650 (line in Coconut source)
+    "killAndStoreC",  #651 (line in Coconut source)
+    "killAndStoreI",  #652 (line in Coconut source)
+    "copyAndStore",  #653 (line in Coconut source)
+    "deletionCmd",  #654 (line in Coconut source)
+    "yankCommand",  #655 (line in Coconut source)
+    "deletionToInsertCmd",  #656 (line in Coconut source)
+    "flipCase",  #657 (line in Coconut source)
+    "repeatableCommands",  #658 (line in Coconut source)
+    "repeatedCommands",  #659 (line in Coconut source)
+    "replaceLoop",  #660 (line in Coconut source)
+    "SearchEntry",  #661 (line in Coconut source)
+    "viEnterSearch",  #662 (line in Coconut source)
+    "viSearchHist",  #663 (line in Coconut source)
+    "viCommands",  #664 (line in Coconut source)
+    "viCommandActions",  #665 (line in Coconut source)
+    "EitherMode",  #666 (line in Coconut source)
+    "Counted"]  #667 (line in Coconut source)

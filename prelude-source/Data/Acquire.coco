@@ -75,7 +75,9 @@ def _nothing_to_free(_: ReleaseType) -> IO[Unit] = IO.__pure__(())
 
 def _freeing[A](free: _Free, action: IO[A]) -> IO[A] =
     """action, but frees the resource if it fails."""
-    catch(action, def (e: BaseException) => free(ReleaseExceptionWith(e)) `seqM` throwIO(e))
+    catch(
+        action, def (e: BaseException) => free(ReleaseExceptionWith(e)) `seqM` throwIO(e)
+    )
 
 
 _nullAcquire: Acquire[None] = Acquire.__pure__(None)

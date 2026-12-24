@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd3d4d364
+# __coconut_hash__ = 0xa248ca28
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Algebra/Graph/Relation/Preorder.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -145,80 +145,82 @@ class PreorderRelation(_coconut_data_fields_PreorderRelation[_coconut_typevar_A_
 
     @_coconut_tco  #25 (line in Coconut source)
     def __overlay__(self, other: T.Any) -> PreorderRelation[_coconut_typevar_A_0]:  #25 (line in Coconut source)
-        return _coconut_tail_call_of(PreorderRelation)(overlay(self.related, other.related))  #25 (line in Coconut source)
+        return _coconut_tail_call_of(PreorderRelation)(  #25 (line in Coconut source)
+            overlay(self.related, other.related))  #26 (line in Coconut source)
 
 
-    @_coconut_tco  #27 (line in Coconut source)
-    def __connect__(self, other: T.Any) -> PreorderRelation[_coconut_typevar_A_0]:  #27 (line in Coconut source)
-        return _coconut_tail_call_of(PreorderRelation)(connect(self.related, other.related))  #27 (line in Coconut source)
+    @_coconut_tco  #29 (line in Coconut source)
+    def __connect__(self, other: T.Any) -> PreorderRelation[_coconut_typevar_A_0]:  #29 (line in Coconut source)
+        return _coconut_tail_call_of(PreorderRelation)(  #29 (line in Coconut source)
+            connect(self.related, other.related))  #30 (line in Coconut source)
 
 
-    @staticmethod  #29 (line in Coconut source)
-    @_coconut_tco  #30 (line in Coconut source)
-    def __vertex__(x: T.Any) -> PreorderRelation[T.Any]:  #30 (line in Coconut source)
-        return _coconut_tail_call_of(PreorderRelation)(vertex(x))  #30 (line in Coconut source)
+    @staticmethod  #33 (line in Coconut source)
+    @_coconut_tco  #34 (line in Coconut source)
+    def __vertex__(x: T.Any) -> PreorderRelation[T.Any]:  #34 (line in Coconut source)
+        return _coconut_tail_call_of(PreorderRelation)(vertex(x))  #34 (line in Coconut source)
 
 
-    @staticmethod  #32 (line in Coconut source)
-    @_coconut_tco  #33 (line in Coconut source)
-    def __mempty__() -> PreorderRelation[T.Any]:  #33 (line in Coconut source)
-        return _coconut_tail_call_of(PreorderRelation)(empty)  #33 (line in Coconut source)
+    @staticmethod  #36 (line in Coconut source)
+    @_coconut_tco  #37 (line in Coconut source)
+    def __mempty__() -> PreorderRelation[T.Any]:  #37 (line in Coconut source)
+        return _coconut_tail_call_of(PreorderRelation)(empty)  #37 (line in Coconut source)
 
 
-    @_coconut_tco  #35 (line in Coconut source)
-    def __toAdjacencyMap__(self) -> T.Any:  #35 (line in Coconut source)
-        return _coconut_tail_call_of(toRelation(self).__toAdjacencyMap__)()  #35 (line in Coconut source)
+    @_coconut_tco  #39 (line in Coconut source)
+    def __toAdjacencyMap__(self) -> T.Any:  #39 (line in Coconut source)
+        return _coconut_tail_call_of(toRelation(self).__toAdjacencyMap__)()  #39 (line in Coconut source)
 
 
-    def __eq__(self, other: object) -> bool:  #37 (line in Coconut source)
-        return (isinstance)(other, PreorderRelation) and toRelation(self) == toRelation(  #37 (line in Coconut source)
-            other)  #38 (line in Coconut source)
+    def __eq__(self, other: object) -> bool:  #41 (line in Coconut source)
+        return (isinstance)(other, PreorderRelation) and toRelation(self) == toRelation(  #41 (line in Coconut source)
+            other)  #42 (line in Coconut source)
 
 
-    def __ne__(self, other: object) -> bool:  #41 (line in Coconut source)
-        return not self == other  #41 (line in Coconut source)
+    def __ne__(self, other: object) -> bool:  #45 (line in Coconut source)
+        return not self == other  #45 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #43 (line in Coconut source)
-        return hash(toRelation(self))  #43 (line in Coconut source)
+    def __hash__(self) -> int:  #47 (line in Coconut source)
+        return hash(toRelation(self))  #47 (line in Coconut source)
 
 
-    @_coconut_tco  #45 (line in Coconut source)
-    def __orderKey__(self) -> T.Any:  #45 (line in Coconut source)
-        return _coconut_tail_call_of(toRelation(self).__orderKey__)()  #45 (line in Coconut source)
+    @_coconut_tco  #49 (line in Coconut source)
+    def __orderKey__(self) -> T.Any:  #49 (line in Coconut source)
+        return _coconut_tail_call_of(toRelation(self).__orderKey__)()  #49 (line in Coconut source)
 
 
-    @_coconut_tco  #47 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> (_coconut.typing.Callable[[str], str]):  #47 (line in Coconut source)
-        return _coconut_tail_call_of(showsPrec)(d, toRelation(self))  #47 (line in Coconut source)
+    @_coconut_tco  #51 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> (_coconut.typing.Callable[[str], str]):  #51 (line in Coconut source)
+        return _coconut_tail_call_of(showsPrec)(d, toRelation(self))  #51 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('related',))  #47 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('related',))  #51 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #50 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #54 (line in Coconut source)
 
-@_coconut_tco  #50 (line in Coconut source)
-def fromRelation(r: Relation[_coconut_typevar_A_1]) -> PreorderRelation[_coconut_typevar_A_1]:  #50 (line in Coconut source)
-    """fromRelation :: Relation a -> PreorderRelation a"""  #51 (line in Coconut source)
-    return _coconut_tail_call_of(PreorderRelation)(r)  #52 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRelation)  #50 (line in Coconut source)
+@_coconut_tco  #54 (line in Coconut source)
+def fromRelation(r: Relation[_coconut_typevar_A_1]) -> PreorderRelation[_coconut_typevar_A_1]:  #54 (line in Coconut source)
+    """fromRelation :: Relation a -> PreorderRelation a"""  #55 (line in Coconut source)
+    return _coconut_tail_call_of(PreorderRelation)(r)  #56 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #55 (line in Coconut source)
-
-@_coconut_tco  #55 (line in Coconut source)
-def toRelation(r: PreorderRelation[_coconut_typevar_A_2]) -> Relation[_coconut_typevar_A_2]:  #55 (line in Coconut source)
-    """toRelation :: Ord a => PreorderRelation a -> Relation a"""  #56 (line in Coconut source)
-    return _coconut_tail_call_of(closure)(r.related)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRelation)  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toRelation)  #55 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #59 (line in Coconut source)
+
+@_coconut_tco  #59 (line in Coconut source)
+def toRelation(r: PreorderRelation[_coconut_typevar_A_2]) -> Relation[_coconut_typevar_A_2]:  #59 (line in Coconut source)
+    """toRelation :: Ord a => PreorderRelation a -> Relation a"""  #60 (line in Coconut source)
+    return _coconut_tail_call_of(closure)(r.related)  #61 (line in Coconut source)
 
 
-__all__ = [  #60 (line in Coconut source)
-    "PreorderRelation",  #61 (line in Coconut source)
-    "fromRelation",  #62 (line in Coconut source)
-    "toRelation"]  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toRelation)  #59 (line in Coconut source)
+
+
+__all__ = [  #64 (line in Coconut source)
+    "PreorderRelation",  #65 (line in Coconut source)
+    "fromRelation",  #66 (line in Coconut source)
+    "toRelation"]  #67 (line in Coconut source)

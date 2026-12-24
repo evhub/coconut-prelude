@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa82104a6
+# __coconut_hash__ = 0x68a9ec1e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TMChan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -105,245 +105,248 @@ from prelude.base.types import Unit  #14 (line in Coconut source)
 from prelude.Control.Concurrent.STM.TMQueue import _nothing_if_closed  #15 (line in Coconut source)
 from prelude.Control.Concurrent.STM.TMQueue import _retry_unless_closed  #15 (line in Coconut source)
 from prelude.Control.Concurrent.STM.TMQueue import _unless_closed  #15 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TChan import TChan  #16 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TChan import newTChan  #16 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TChan import newTChanIO  #16 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TChan import writeTChan  #16 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TChan import tryReadTChan  #16 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TChan import tryPeekTChan  #16 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TChan import unGetTChan  #16 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TChan import isEmptyTChan  #16 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TChan import dupTChan  #16 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TChan import newBroadcastTChan  #16 (line in Coconut source)
-from prelude.Control.Concurrent.STM.TChan import newBroadcastTChanIO  #16 (line in Coconut source)
-from prelude.Control.Monad.STM import STM  #29 (line in Coconut source)
-from prelude.Control.Monad.STM import TVar  #29 (line in Coconut source)
-from prelude.Control.Monad.STM import newTVar  #29 (line in Coconut source)
-from prelude.Control.Monad.STM import readTVar  #29 (line in Coconut source)
-from prelude.Control.Monad.STM import readTVarIO  #29 (line in Coconut source)
-from prelude.Control.Monad.STM import writeTVar  #29 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TChan import TChan  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TChan import newTChan  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TChan import newTChanIO  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TChan import writeTChan  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TChan import tryReadTChan  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TChan import tryPeekTChan  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TChan import unGetTChan  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TChan import isEmptyTChan  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TChan import dupTChan  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TChan import newBroadcastTChan  #20 (line in Coconut source)
+from prelude.Control.Concurrent.STM.TChan import newBroadcastTChanIO  #20 (line in Coconut source)
+from prelude.Control.Monad.STM import STM  #33 (line in Coconut source)
+from prelude.Control.Monad.STM import TVar  #33 (line in Coconut source)
+from prelude.Control.Monad.STM import newTVar  #33 (line in Coconut source)
+from prelude.Control.Monad.STM import readTVar  #33 (line in Coconut source)
+from prelude.Control.Monad.STM import readTVarIO  #33 (line in Coconut source)
+from prelude.Control.Monad.STM import writeTVar  #33 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #32 (line in Coconut source)
-if TYPE_CHECKING:  #32 (line in Coconut source)
-    class _coconut_data_fields_TMChan(_coconut.typing.Tuple['TChan', 'TVar'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #32 (line in Coconut source)
-        __match_args__ = ('chan', 'closed')  #32 (line in Coconut source)
-        def __new__(cls, chan: 'TChan', closed: 'TVar') -> 'TMChan[_coconut.typing.Any]':  #32 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #32 (line in Coconut source)
-        @_coconut.property  #32 (line in Coconut source)
-        def chan(self) -> 'TChan':  #32 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #32 (line in Coconut source)
-        @_coconut.property  #32 (line in Coconut source)
-        def closed(self) -> 'TVar':  #32 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #32 (line in Coconut source)
-else:  #32 (line in Coconut source)
-    class _coconut_data_fields_TMChan(_coconut.typing.NamedTuple("TMChan", [("chan", 'TChan'), ("closed", 'TVar')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #32 (line in Coconut source)
-        __slots__ = ()  #32 (line in Coconut source)
-class TMChan(_coconut_data_fields_TMChan[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #32 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #36 (line in Coconut source)
+if TYPE_CHECKING:  #36 (line in Coconut source)
+    class _coconut_data_fields_TMChan(_coconut.typing.Tuple['TChan', 'TVar'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #36 (line in Coconut source)
+        __match_args__ = ('chan', 'closed')  #36 (line in Coconut source)
+        def __new__(cls, chan: 'TChan', closed: 'TVar') -> 'TMChan[_coconut.typing.Any]':  #36 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #36 (line in Coconut source)
+        @_coconut.property  #36 (line in Coconut source)
+        def chan(self) -> 'TChan':  #36 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #36 (line in Coconut source)
+        @_coconut.property  #36 (line in Coconut source)
+        def closed(self) -> 'TVar':  #36 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #36 (line in Coconut source)
+else:  #36 (line in Coconut source)
+    class _coconut_data_fields_TMChan(_coconut.typing.NamedTuple("TMChan", [("chan", 'TChan'), ("closed", 'TVar')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #36 (line in Coconut source)
+        __slots__ = ()  #36 (line in Coconut source)
+class TMChan(_coconut_data_fields_TMChan[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #36 (line in Coconut source)
     """
     data TMChan a
-    """  #35 (line in Coconut source)
-    __slots__ = ()  #32 (line in Coconut source)
-    _coconut_is_data = True  #32 (line in Coconut source)
-    __match_args__ = ('chan', 'closed')  #32 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #32 (line in Coconut source)
-    def __eq__(self, other):  #32 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #32 (line in Coconut source)
-    def __hash__(self):  #32 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #32 (line in Coconut source)
-    if not TYPE_CHECKING:  #32 (line in Coconut source)
-        chan: TChan  #32 (line in Coconut source)
-        closed: TVar  #32 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #32 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #32 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #32 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #32 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (chan, closed,) = _coconut.data_field_getters(2)  #32 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    __slots__ = ()  #36 (line in Coconut source)
+    _coconut_is_data = True  #36 (line in Coconut source)
+    __match_args__ = ('chan', 'closed')  #36 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #36 (line in Coconut source)
+    def __eq__(self, other):  #36 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
+    def __hash__(self):  #36 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #36 (line in Coconut source)
+    if not TYPE_CHECKING:  #36 (line in Coconut source)
+        chan: TChan  #36 (line in Coconut source)
+        closed: TVar  #36 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #36 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #36 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #36 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (chan, closed,) = _coconut.data_field_getters(2)  #36 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
 
-    def __repr__(self) -> str:  #36 (line in Coconut source)
-        return "<TMChan>"  #36 (line in Coconut source)
+    def __repr__(self) -> str:  #40 (line in Coconut source)
+        return "<TMChan>"  #40 (line in Coconut source)
 
 
 #: newTMChan :: STM (TMChan a)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('chan', 'closed'))  #36 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('chan', 'closed'))  #40 (line in Coconut source)
 
-newTMChan: STM[TMChan[T.Any]] = (bind)(newTChan, (lambda q: (fmap)(_coconut_partial(TMChan, q), newTVar(False))))  #40 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #40 (line in Coconut source)
+newTMChan: STM[TMChan[T.Any]] = (bind)(newTChan,  #44 (line in Coconut source)
+    (lambda q: (fmap)(_coconut_partial(TMChan, q), newTVar(False))))  #45 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #44 (line in Coconut source)
 
 #: newTMChanIO :: IO (TMChan a)
-newTMChanIO: IO[TMChan[T.Any]] = (fmap)(lambda q: TMChan(q, TVar(False)), newTChanIO)  #43 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #43 (line in Coconut source)
+newTMChanIO: IO[TMChan[T.Any]] = (fmap)(lambda q: TMChan(q, TVar(False)), newTChanIO)  #49 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #49 (line in Coconut source)
 
 
 #: newBroadcastTMChan :: STM (TMChan a)
 #: -- write-only: only its duplicates (dupTMChan) can be read
-newBroadcastTMChan: STM[TMChan[T.Any]] = (bind)(newBroadcastTChan, (lambda q: (fmap)(_coconut_partial(TMChan, q), newTVar(False))))  #48 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #48 (line in Coconut source)
+newBroadcastTMChan: STM[TMChan[T.Any]] = (bind)(newBroadcastTChan,  #54 (line in Coconut source)
+    (lambda q: (fmap)(_coconut_partial(TMChan, q), newTVar(False))))  #55 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #54 (line in Coconut source)
 
 #: newBroadcastTMChanIO :: IO (TMChan a)
-newBroadcastTMChanIO: IO[TMChan[T.Any]] = (fmap)(lambda q: TMChan(q, TVar(False)), newBroadcastTChanIO)  #51 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
+newBroadcastTMChanIO: IO[TMChan[T.Any]] = (fmap)(  #59 (line in Coconut source)
+    lambda q: TMChan(q, TVar(False)), newBroadcastTChanIO)  #60 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #59 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #54 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #64 (line in Coconut source)
 
-@_coconut_tco  #54 (line in Coconut source)
-def dupTMChan(chan: TMChan[_coconut_typevar_A_1]) -> STM[TMChan[_coconut_typevar_A_1]]:  #54 (line in Coconut source)
+@_coconut_tco  #64 (line in Coconut source)
+def dupTMChan(chan: TMChan[_coconut_typevar_A_1]) -> STM[TMChan[_coconut_typevar_A_1]]:  #64 (line in Coconut source)
     """
     dupTMChan :: TMChan a -> STM (TMChan a)
     -- a new reader of what's written from now on, which closes along with it
-    """  #58 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(_coconut_complex_partial(TMChan, {1: chan.closed}, 2, ()), dupTChan(chan.chan))  #59 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut_complex_partial(TMChan, {1: chan.closed}, 2, ()), dupTChan(chan.chan))  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dupTMChan)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dupTMChan)  #64 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #62 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #72 (line in Coconut source)
 
-@_coconut_tco  #62 (line in Coconut source)
-def readTMChan(chan: TMChan[_coconut_typevar_A_2]) -> STM[Maybe[_coconut_typevar_A_2]]:  #62 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def readTMChan(chan: TMChan[_coconut_typevar_A_2]) -> STM[Maybe[_coconut_typevar_A_2]]:  #72 (line in Coconut source)
     """
     readTMChan :: TMChan a -> STM (Maybe a)
     -- waits for an item, or for the channel to be closed
-    """  #66 (line in Coconut source)
-    return _coconut_tail_call_of(_retry_unless_closed)(chan.closed, tryReadTChan(chan.chan))  #67 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    return _coconut_tail_call_of(_retry_unless_closed)(chan.closed, tryReadTChan(chan.chan))  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readTMChan)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readTMChan)  #72 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #70 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #80 (line in Coconut source)
 
-@_coconut_tco  #70 (line in Coconut source)
-def peekTMChan(chan: TMChan[_coconut_typevar_A_3]) -> STM[Maybe[_coconut_typevar_A_3]]:  #70 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
+def peekTMChan(chan: TMChan[_coconut_typevar_A_3]) -> STM[Maybe[_coconut_typevar_A_3]]:  #80 (line in Coconut source)
     """
     peekTMChan :: TMChan a -> STM (Maybe a)
-    """  #73 (line in Coconut source)
-    return _coconut_tail_call_of(_retry_unless_closed)(chan.closed, tryPeekTChan(chan.chan))  #74 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return _coconut_tail_call_of(_retry_unless_closed)(chan.closed, tryPeekTChan(chan.chan))  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(peekTMChan)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(peekTMChan)  #80 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #87 (line in Coconut source)
 
-@_coconut_tco  #77 (line in Coconut source)
-def tryReadTMChan(chan: TMChan[_coconut_typevar_A_4]) -> STM[Maybe[Maybe[_coconut_typevar_A_4]]]:  #77 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
+def tryReadTMChan(chan: TMChan[_coconut_typevar_A_4]) -> STM[Maybe[Maybe[_coconut_typevar_A_4]]]:  #87 (line in Coconut source)
     """
     tryReadTMChan :: TMChan a -> STM (Maybe (Maybe a))
-    """  #80 (line in Coconut source)
-    return _coconut_tail_call_of(_nothing_if_closed)(chan.closed, tryReadTChan(chan.chan))  #81 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return _coconut_tail_call_of(_nothing_if_closed)(chan.closed, tryReadTChan(chan.chan))  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadTMChan)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadTMChan)  #87 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #84 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #94 (line in Coconut source)
 
-@_coconut_tco  #84 (line in Coconut source)
-def tryPeekTMChan(chan: TMChan[_coconut_typevar_A_5]) -> STM[Maybe[Maybe[_coconut_typevar_A_5]]]:  #84 (line in Coconut source)
+@_coconut_tco  #94 (line in Coconut source)
+def tryPeekTMChan(chan: TMChan[_coconut_typevar_A_5]) -> STM[Maybe[Maybe[_coconut_typevar_A_5]]]:  #94 (line in Coconut source)
     """
     tryPeekTMChan :: TMChan a -> STM (Maybe (Maybe a))
-    """  #87 (line in Coconut source)
-    return _coconut_tail_call_of(_nothing_if_closed)(chan.closed, tryPeekTChan(chan.chan))  #88 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return _coconut_tail_call_of(_nothing_if_closed)(chan.closed, tryPeekTChan(chan.chan))  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPeekTMChan)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPeekTMChan)  #94 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #91 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #101 (line in Coconut source)
 
-@_coconut_tco  #91 (line in Coconut source)
-def writeTMChan(chan: TMChan[_coconut_typevar_A_6], x: _coconut_typevar_A_6) -> STM[Unit]:  #91 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def writeTMChan(chan: TMChan[_coconut_typevar_A_6], x: _coconut_typevar_A_6) -> STM[Unit]:  #101 (line in Coconut source)
     """
     writeTMChan :: TMChan a -> a -> STM ()
     -- (writing to one that's closed does nothing)
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of(_unless_closed)(chan.closed, (), writeTChan(chan.chan, x))  #96 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_tail_call_of(_unless_closed)(chan.closed, (), writeTChan(chan.chan, x))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTMChan)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTMChan)  #101 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #99 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #109 (line in Coconut source)
 
-@_coconut_tco  #99 (line in Coconut source)
-def unGetTMChan(chan: TMChan[_coconut_typevar_A_7], x: _coconut_typevar_A_7) -> STM[Unit]:  #99 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def unGetTMChan(chan: TMChan[_coconut_typevar_A_7], x: _coconut_typevar_A_7) -> STM[Unit]:  #109 (line in Coconut source)
     """
     unGetTMChan :: TMChan a -> a -> STM ()
     -- puts an item back at the front
-    """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(_unless_closed)(chan.closed, (), unGetTChan(chan.chan, x))  #104 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    return _coconut_tail_call_of(_unless_closed)(chan.closed, (), unGetTChan(chan.chan, x))  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unGetTMChan)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unGetTMChan)  #109 (line in Coconut source)
 
 
-@_coconut_tco  #107 (line in Coconut source)
-def closeTMChan(chan: TMChan[T.Any]) -> STM[Unit]:  #107 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def closeTMChan(chan: TMChan[T.Any]) -> STM[Unit]:  #117 (line in Coconut source)
     """
     closeTMChan :: TMChan a -> STM ()
     -- what's already in it can still be read
-    """  #111 (line in Coconut source)
-    return _coconut_tail_call_of(writeTVar)(chan.closed, True)  #112 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    return _coconut_tail_call_of(writeTVar)(chan.closed, True)  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(closeTMChan)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(closeTMChan)  #117 (line in Coconut source)
 
 
-@_coconut_tco  #115 (line in Coconut source)
-def isClosedTMChan(chan: TMChan[T.Any]) -> STM[bool]:  #115 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def isClosedTMChan(chan: TMChan[T.Any]) -> STM[bool]:  #125 (line in Coconut source)
     """
     isClosedTMChan :: TMChan a -> STM Bool
-    """  #118 (line in Coconut source)
-    return _coconut_tail_call_of(readTVar)(chan.closed)  #119 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of(readTVar)(chan.closed)  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isClosedTMChan)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isClosedTMChan)  #125 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
-def isClosedTMChanIO(chan: TMChan[T.Any]) -> IO[bool]:  #122 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def isClosedTMChanIO(chan: TMChan[T.Any]) -> IO[bool]:  #132 (line in Coconut source)
     """
     isClosedTMChanIO :: TMChan a -> IO Bool
-    """  #125 (line in Coconut source)
-    return _coconut_tail_call_of(readTVarIO)(chan.closed)  #126 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    return _coconut_tail_call_of(readTVarIO)(chan.closed)  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isClosedTMChanIO)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isClosedTMChanIO)  #132 (line in Coconut source)
 
 
-@_coconut_tco  #129 (line in Coconut source)
-def isEmptyTMChan(chan: TMChan[T.Any]) -> STM[bool]:  #129 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def isEmptyTMChan(chan: TMChan[T.Any]) -> STM[bool]:  #139 (line in Coconut source)
     """
     isEmptyTMChan :: TMChan a -> STM Bool
-    """  #132 (line in Coconut source)
-    return _coconut_tail_call_of(isEmptyTChan)(chan.chan)  #133 (line in Coconut source)
+    """  #142 (line in Coconut source)
+    return _coconut_tail_call_of(isEmptyTChan)(chan.chan)  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTMChan)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTMChan)  #139 (line in Coconut source)
 
 
-__all__ = [  #136 (line in Coconut source)
-    "TMChan",  #137 (line in Coconut source)
-    "newTMChan",  #138 (line in Coconut source)
-    "newTMChanIO",  #139 (line in Coconut source)
-    "newBroadcastTMChan",  #140 (line in Coconut source)
-    "newBroadcastTMChanIO",  #141 (line in Coconut source)
-    "dupTMChan",  #142 (line in Coconut source)
-    "readTMChan",  #143 (line in Coconut source)
-    "peekTMChan",  #144 (line in Coconut source)
-    "tryReadTMChan",  #145 (line in Coconut source)
-    "tryPeekTMChan",  #146 (line in Coconut source)
-    "writeTMChan",  #147 (line in Coconut source)
-    "unGetTMChan",  #148 (line in Coconut source)
-    "closeTMChan",  #149 (line in Coconut source)
-    "isClosedTMChan",  #150 (line in Coconut source)
-    "isClosedTMChanIO",  #151 (line in Coconut source)
-    "isEmptyTMChan"]  #152 (line in Coconut source)
+__all__ = [  #146 (line in Coconut source)
+    "TMChan",  #147 (line in Coconut source)
+    "newTMChan",  #148 (line in Coconut source)
+    "newTMChanIO",  #149 (line in Coconut source)
+    "newBroadcastTMChan",  #150 (line in Coconut source)
+    "newBroadcastTMChanIO",  #151 (line in Coconut source)
+    "dupTMChan",  #152 (line in Coconut source)
+    "readTMChan",  #153 (line in Coconut source)
+    "peekTMChan",  #154 (line in Coconut source)
+    "tryReadTMChan",  #155 (line in Coconut source)
+    "tryPeekTMChan",  #156 (line in Coconut source)
+    "writeTMChan",  #157 (line in Coconut source)
+    "unGetTMChan",  #158 (line in Coconut source)
+    "closeTMChan",  #159 (line in Coconut source)
+    "isClosedTMChan",  #160 (line in Coconut source)
+    "isClosedTMChanIO",  #161 (line in Coconut source)
+    "isEmptyTMChan"]  #162 (line in Coconut source)

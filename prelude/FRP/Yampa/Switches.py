@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1c560773
+# __coconut_hash__ = 0x7b7ce73e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/FRP/Yampa/Switches.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -158,342 +158,360 @@ def _starting(sf: T.Any) -> Step:  #43 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_starting)  #43 (line in Coconut source)
 
 
-def _switching(delayed: bool, step: Step, func: _coconut.typing.Callable[[T.Any], T.Any], dt: float, x: T.Any) -> T.Any:  #48 (line in Coconut source)
-    (y, happened), after = step(dt, x)  #49 (line in Coconut source)
-    if not (isinstance)(happened, Event):  #50 (line in Coconut source)
-        return (y, _coconut_partial(_switching, delayed, after, func))  #51 (line in Coconut source)
-    started = asSF(func(happened.x)).sfTF(x)  #52 (line in Coconut source)
-    return (y, started[1]) if delayed else started  #53 (line in Coconut source)
+def _switching(  #48 (line in Coconut source)
+    delayed: bool,  #49 (line in Coconut source)
+    step: Step,  #50 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any], T.Any],  #51 (line in Coconut source)
+    dt: float,  #52 (line in Coconut source)
+    x: T.Any  #53 (line in Coconut source)
+    ) -> T.Any:  #54 (line in Coconut source)
+    (y, happened), after = step(dt, x)  #55 (line in Coconut source)
+    if not (isinstance)(happened, Event):  #56 (line in Coconut source)
+        return (y, _coconut_partial(_switching, delayed, after, func))  #57 (line in Coconut source)
+    started = asSF(func(happened.x)).sfTF(x)  #58 (line in Coconut source)
+    return (y, started[1]) if delayed else started  #59 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_switching)  #48 (line in Coconut source)
 
 
-@_coconut_tco  #56 (line in Coconut source)
-def _first(sf: T.Any) -> T.Any:  #56 (line in Coconut source)
-    return _coconut_tail_call_of(asSF(sf).__first__)()  #56 (line in Coconut source)
+@_coconut_tco  #62 (line in Coconut source)
+def _first(sf: T.Any) -> T.Any:  #62 (line in Coconut source)
+    return _coconut_tail_call_of(asSF(sf).__first__)()  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first)  #62 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #59 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #59 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #65 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #65 (line in Coconut source)
 
-@_coconut_tco  #59 (line in Coconut source)
-def rSwitch(sf: AnySF[_coconut_typevar_A_2, _coconut_typevar_B_2]) -> SF[(_coconut.typing.Tuple[_coconut_typevar_A_2, MaybeEvent[SF[_coconut_typevar_A_2, _coconut_typevar_B_2]]]), _coconut_typevar_B_2]:  #59 (line in Coconut source)
+@_coconut_tco  #65 (line in Coconut source)
+def rSwitch(sf: AnySF[_coconut_typevar_A_2, _coconut_typevar_B_2]) -> SF[(_coconut.typing.Tuple[_coconut_typevar_A_2, MaybeEvent[SF[_coconut_typevar_A_2, _coconut_typevar_B_2]]]), _coconut_typevar_B_2]:  #65 (line in Coconut source)
     """
     rSwitch :: SF a b -> SF (a, Event (SF a b)) b
     -- a signal function that can be replaced by one from an event
-    """  #63 (line in Coconut source)
-    return _coconut_tail_call_of(switch)(_first(sf), lambda new: changingFirstInput(noEventSnd, rSwitch(new)))  #64 (line in Coconut source)
+    """  #69 (line in Coconut source)
+    return _coconut_tail_call_of(switch)(_first(sf), lambda new: changingFirstInput(noEventSnd, rSwitch(new)))  #70 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rSwitch)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rSwitch)  #65 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #67 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #67 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #73 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #73 (line in Coconut source)
 
-@_coconut_tco  #67 (line in Coconut source)
-def drSwitch(sf: AnySF[_coconut_typevar_A_3, _coconut_typevar_B_3]) -> SF[(_coconut.typing.Tuple[_coconut_typevar_A_3, MaybeEvent[SF[_coconut_typevar_A_3, _coconut_typevar_B_3]]]), _coconut_typevar_B_3]:  #67 (line in Coconut source)
+@_coconut_tco  #73 (line in Coconut source)
+def drSwitch(sf: AnySF[_coconut_typevar_A_3, _coconut_typevar_B_3]) -> SF[(_coconut.typing.Tuple[_coconut_typevar_A_3, MaybeEvent[SF[_coconut_typevar_A_3, _coconut_typevar_B_3]]]), _coconut_typevar_B_3]:  #73 (line in Coconut source)
     """
     drSwitch :: SF a b -> SF (a, Event (SF a b)) b
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(dSwitch)(_first(sf), lambda new: changingFirstInput(noEventSnd, drSwitch(new)))  #71 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    return _coconut_tail_call_of(dSwitch)(_first(sf), lambda new: changingFirstInput(noEventSnd, drSwitch(new)))  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(drSwitch)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(drSwitch)  #73 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #74 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #74 (line in Coconut source)
-_coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #74 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #80 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #80 (line in Coconut source)
+_coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #80 (line in Coconut source)
 
-@_coconut_tco  #74 (line in Coconut source)
-def kSwitch(  #74 (line in Coconut source)
-    sf: AnySF[_coconut_typevar_A_4, _coconut_typevar_B_4], events: AnySF[(_coconut.typing.Tuple[_coconut_typevar_A_4, _coconut_typevar_B_4]), MaybeEvent[_coconut_typevar_C_2]], func: _coconut.typing.Callable[[SF[_coconut_typevar_A_4, _coconut_typevar_B_4], _coconut_typevar_C_2], SF[_coconut_typevar_A_4, _coconut_typevar_B_4]]  #75 (line in Coconut source)
-    ) -> SF[_coconut_typevar_A_4, _coconut_typevar_B_4]:  #76 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
+def kSwitch(  #80 (line in Coconut source)
+    sf: AnySF[_coconut_typevar_A_4, _coconut_typevar_B_4], events: AnySF[(_coconut.typing.Tuple[_coconut_typevar_A_4, _coconut_typevar_B_4]), MaybeEvent[_coconut_typevar_C_2]], func: _coconut.typing.Callable[[SF[_coconut_typevar_A_4, _coconut_typevar_B_4], _coconut_typevar_C_2], SF[_coconut_typevar_A_4, _coconut_typevar_B_4]]  #81 (line in Coconut source)
+    ) -> SF[_coconut_typevar_A_4, _coconut_typevar_B_4]:  #82 (line in Coconut source)
     """
     kSwitch :: SF a b -> SF (a, b) (Event c) -> (SF a b -> c -> SF a b) -> SF a b
     -- events sees sf's input and output, and func gets sf as it is by then,
     --  to go on with
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call_of(SF)(_coconut_partial(_continuing, False, _starting(sf), _starting(events), func, 0))  #82 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return _coconut_tail_call_of(SF)(_coconut_partial(_continuing, False, _starting(sf), _starting(events), func, 0))  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kSwitch)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kSwitch)  #80 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #85 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #85 (line in Coconut source)
-_coconut_typevar_C_3 = _coconut.typing.TypeVar("_coconut_typevar_C_3", infer_variance=True)  #85 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #91 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #91 (line in Coconut source)
+_coconut_typevar_C_3 = _coconut.typing.TypeVar("_coconut_typevar_C_3", infer_variance=True)  #91 (line in Coconut source)
 
-@_coconut_tco  #85 (line in Coconut source)
-def dkSwitch(  #85 (line in Coconut source)
-    sf: AnySF[_coconut_typevar_A_5, _coconut_typevar_B_5], events: AnySF[(_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_B_5]), MaybeEvent[_coconut_typevar_C_3]], func: _coconut.typing.Callable[[SF[_coconut_typevar_A_5, _coconut_typevar_B_5], _coconut_typevar_C_3], SF[_coconut_typevar_A_5, _coconut_typevar_B_5]]  #86 (line in Coconut source)
-    ) -> SF[_coconut_typevar_A_5, _coconut_typevar_B_5]:  #87 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def dkSwitch(  #91 (line in Coconut source)
+    sf: AnySF[_coconut_typevar_A_5, _coconut_typevar_B_5], events: AnySF[(_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_B_5]), MaybeEvent[_coconut_typevar_C_3]], func: _coconut.typing.Callable[[SF[_coconut_typevar_A_5, _coconut_typevar_B_5], _coconut_typevar_C_3], SF[_coconut_typevar_A_5, _coconut_typevar_B_5]]  #92 (line in Coconut source)
+    ) -> SF[_coconut_typevar_A_5, _coconut_typevar_B_5]:  #93 (line in Coconut source)
     """
     dkSwitch :: SF a b -> SF (a, b) (Event c) -> (SF a b -> c -> SF a b) -> SF a b
-    """  #90 (line in Coconut source)
-    return _coconut_tail_call_of(SF)(_coconut_partial(_continuing, True, _starting(sf), _starting(events), func, 0))  #91 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    return _coconut_tail_call_of(SF)(_coconut_partial(_continuing, True, _starting(sf), _starting(events), func, 0))  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dkSwitch)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dkSwitch)  #91 (line in Coconut source)
 
 
-def _continuing(  #94 (line in Coconut source)
-    delayed: bool, step: Step, events: Step, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], dt: float, x: T.Any  #95 (line in Coconut source)
-    ) -> T.Any:  #96 (line in Coconut source)
-    y, after = step(dt, x)  #97 (line in Coconut source)
-    happened, events_after = events(dt, (x, y))  #98 (line in Coconut source)
-    if not (isinstance)(happened, Event):  #99 (line in Coconut source)
-        return (y, _coconut_partial(_continuing, delayed, after, events_after, func))  #100 (line in Coconut source)
-    started = asSF(func(frozen(step, dt), happened.x)).sfTF(x)  #101 (line in Coconut source)
-    return (y, started[1]) if delayed else started  #102 (line in Coconut source)
+def _continuing(  #100 (line in Coconut source)
+    delayed: bool,  #101 (line in Coconut source)
+    step: Step,  #102 (line in Coconut source)
+    events: Step,  #103 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #104 (line in Coconut source)
+    dt: float,  #105 (line in Coconut source)
+    x: T.Any  #106 (line in Coconut source)
+    ) -> T.Any:  #107 (line in Coconut source)
+    y, after = step(dt, x)  #108 (line in Coconut source)
+    happened, events_after = events(dt, (x, y))  #109 (line in Coconut source)
+    if not (isinstance)(happened, Event):  #110 (line in Coconut source)
+        return (y, _coconut_partial(_continuing, delayed, after, events_after, func))  #111 (line in Coconut source)
+    started = asSF(func(frozen(step, dt), happened.x)).sfTF(x)  #112 (line in Coconut source)
+    return (y, started[1]) if delayed else started  #113 (line in Coconut source)
 
 
 # many at once:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_continuing)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_continuing)  #100 (line in Coconut source)
 
 
-@_coconut_tco  #108 (line in Coconut source)
-def _broadcast(x: T.Any, sfs: T.Any) -> T.Any:  #108 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(lambda sf: (x, sf), sfs)  #108 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
+def _broadcast(x: T.Any, sfs: T.Any) -> T.Any:  #119 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(lambda sf: (x, sf), sfs)  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_broadcast)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_broadcast)  #119 (line in Coconut source)
 
 
-def _zipped(xs: T.Any, sfs: T.Any) -> T.Any:  #111 (line in Coconut source)
-    if len(xs) < len(sfs):  #112 (line in Coconut source)
-        raise ValueError(f"Input list too short: {len(sfs)} signal functions, but {len(xs)} inputs.")  #113 (line in Coconut source)
-    return list(zip(xs, sfs))  #114 (line in Coconut source)
+def _zipped(xs: T.Any, sfs: T.Any) -> T.Any:  #122 (line in Coconut source)
+    if len(xs) < len(sfs):  #123 (line in Coconut source)
+        raise ValueError(  #124 (line in Coconut source)
+            f"Input list too short: {len(sfs)} signal functions, but {len(xs)} inputs.")  #125 (line in Coconut source)
+    return list(zip(xs, sfs))  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_zipped)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_zipped)  #122 (line in Coconut source)
 
 
-def _run_all(route: _coconut.typing.Callable[[T.Any, T.Any], T.Any], steps: T.Any, dt: float, x: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #117 (line in Coconut source)
-    """The outputs, and the next steps, of a collection of steps, each with the input that route gives it."""  #118 (line in Coconut source)
-    if TYPE_CHECKING:  #119 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(step(dt, y)) for [y, step] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #119 (line in Coconut source)
-    else:  #119 (line in Coconut source)
-        @_coconut_tco  #119 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #119 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #119 (line in Coconut source)
-            _coconut_match_check_0 = False  #119 (line in Coconut source)
-            if TYPE_CHECKING:  #119 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_sentinel  #119 (line in Coconut source)
-                _coconut_match_set_name_step = _coconut_sentinel  #119 (line in Coconut source)
-                y = _coconut_sentinel  #119 (line in Coconut source)
-                step = _coconut_sentinel  #119 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #119 (line in Coconut source)
+def _run_all(route: _coconut.typing.Callable[[T.Any, T.Any], T.Any], steps: T.Any, dt: float, x: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #130 (line in Coconut source)
+    """The outputs, and the next steps, of a collection of steps, each with the input that route gives it."""  #131 (line in Coconut source)
+    if TYPE_CHECKING:  #132 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(step(dt, y)) for [y, step] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #132 (line in Coconut source)
+    else:  #132 (line in Coconut source)
+        @_coconut_tco  #132 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #132 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #132 (line in Coconut source)
+            _coconut_match_check_0 = False  #132 (line in Coconut source)
+            if TYPE_CHECKING:  #132 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_sentinel  #132 (line in Coconut source)
+                _coconut_match_set_name_step = _coconut_sentinel  #132 (line in Coconut source)
+                y = _coconut_sentinel  #132 (line in Coconut source)
+                step = _coconut_sentinel  #132 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #132 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #119 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #119 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #119 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #119 (line in Coconut source)
-                    _coconut_match_set_name_y = _coconut_match_temp_0[0]  #119 (line in Coconut source)
-                    _coconut_match_set_name_step = _coconut_match_temp_0[1]  #119 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #119 (line in Coconut source)
-                        _coconut_match_check_0 = True  #119 (line in Coconut source)
-            if _coconut_match_check_0:  #119 (line in Coconut source)
-                y = _coconut_match_set_name_y  #119 (line in Coconut source)
-                step = _coconut_match_set_name_step  #119 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #119 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'results = \\fmap((def ((y, step),) => step(dt, y)), route(x, steps))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #119 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #119 (line in Coconut source)
-                raise _coconut_FunctionMatchError('results = \\fmap((def ((y, step),) => step(dt, y)), route(x, steps))', _coconut_match_args, _coconut_match_kwargs)  #119 (line in Coconut source)
-            return _coconut_tail_call_of(step)(dt, y)  #119 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #132 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #132 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #132 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #132 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_match_temp_0[0]  #132 (line in Coconut source)
+                    _coconut_match_set_name_step = _coconut_match_temp_0[1]  #132 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #132 (line in Coconut source)
+                        _coconut_match_check_0 = True  #132 (line in Coconut source)
+            if _coconut_match_check_0:  #132 (line in Coconut source)
+                y = _coconut_match_set_name_y  #132 (line in Coconut source)
+                step = _coconut_match_set_name_step  #132 (line in Coconut source)
+            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #132 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'results = \\fmap((def ((y, step),) => step(dt, y)), route(x, steps))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #132 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #132 (line in Coconut source)
+                raise _coconut_FunctionMatchError('results = \\fmap((def ((y, step),) => step(dt, y)), route(x, steps))', _coconut_match_args, _coconut_match_kwargs)  #132 (line in Coconut source)
+            return _coconut_tail_call_of(step)(dt, y)  #132 (line in Coconut source)
 
-    results = fmap((((lambda _coconut_lambda_arg_0: ([(step(dt, y)) for [y, step] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), route(x, steps))  #119 (line in Coconut source)
-    return (fmap(_coconut.operator.itemgetter((0)), results), fmap(_coconut.operator.itemgetter((1)), results))  #120 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_all)  #117 (line in Coconut source)
+    results = fmap((((lambda _coconut_lambda_arg_0: ([(step(dt, y)) for [y, step] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), route(x, steps))  #132 (line in Coconut source)
+    return (fmap(_coconut.operator.itemgetter((0)), results), fmap(_coconut.operator.itemgetter((1)), results))  #133 (line in Coconut source)
 
 
-@_coconut_tco  #123 (line in Coconut source)
-def par(route: _coconut.typing.Callable[[T.Any, T.Any], T.Any], sfs: T.Any) -> SF[T.Any, T.Any]:  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_all)  #130 (line in Coconut source)
+
+
+@_coconut_tco  #136 (line in Coconut source)
+def par(route: _coconut.typing.Callable[[T.Any, T.Any], T.Any], sfs: T.Any) -> SF[T.Any, T.Any]:  #136 (line in Coconut source)
     """
     par :: Functor col => (forall sf. a -> col sf -> col (b, sf)) -> col (SF b c) -> SF a (col c)
     -- all of the signal functions in a collection, where route puts an input
     --  beside each one
-    """  #128 (line in Coconut source)
-    return _coconut_tail_call_of(SF)(_coconut_partial(_all_of, route, fmap(_starting, sfs), 0))  #129 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return _coconut_tail_call_of(SF)(_coconut_partial(_all_of, route, fmap(_starting, sfs), 0))  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(par)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(par)  #136 (line in Coconut source)
 
 
-def _all_of(route: _coconut.typing.Callable[[T.Any, T.Any], T.Any], steps: T.Any, dt: float, x: T.Any) -> T.Any:  #132 (line in Coconut source)
-    ys, after = _run_all(route, steps, dt, x)  #133 (line in Coconut source)
-    return (ys, _coconut_partial(_all_of, route, after))  #134 (line in Coconut source)
+def _all_of(route: _coconut.typing.Callable[[T.Any, T.Any], T.Any], steps: T.Any, dt: float, x: T.Any) -> T.Any:  #145 (line in Coconut source)
+    ys, after = _run_all(route, steps, dt, x)  #146 (line in Coconut source)
+    return (ys, _coconut_partial(_all_of, route, after))  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_of)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_of)  #145 (line in Coconut source)
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def pSwitch(  #137 (line in Coconut source)
-    route: _coconut.typing.Callable[[T.Any, T.Any], T.Any], sfs: T.Any, events: AnySF[T.Any, T.Any], func: _coconut.typing.Callable[[T.Any, T.Any], SF[T.Any, T.Any]]  #138 (line in Coconut source)
-    ) -> SF[T.Any, T.Any]:  #139 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
+def pSwitch(  #150 (line in Coconut source)
+    route: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #151 (line in Coconut source)
+    sfs: T.Any,  #152 (line in Coconut source)
+    events: AnySF[T.Any, T.Any],  #153 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], SF[T.Any, T.Any]]  #154 (line in Coconut source)
+    ) -> SF[T.Any, T.Any]:  #155 (line in Coconut source)
     """
     pSwitch
         :: Functor col => (forall sf. a -> col sf -> col (b, sf)) -> col (SF b c) -> SF (a, col c) (Event d)
         -> (col (SF b c) -> d -> SF a (col c)) -> SF a (col c)
     -- par, until an event. func gets the signal functions as they are by
     --  then, so it can add some, or take some out
-    """  #146 (line in Coconut source)
-    return _coconut_tail_call_of(SF)(_coconut_partial(_all_until, False, route, fmap(_starting, sfs), _starting(events), func, 0))  #147 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    return _coconut_tail_call_of(SF)(_coconut_partial(_all_until, False, route, fmap(_starting, sfs), _starting(events), func, 0))  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pSwitch)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pSwitch)  #150 (line in Coconut source)
 
 
-@_coconut_tco  #150 (line in Coconut source)
-def dpSwitch(  #150 (line in Coconut source)
-    route: _coconut.typing.Callable[[T.Any, T.Any], T.Any], sfs: T.Any, events: AnySF[T.Any, T.Any], func: _coconut.typing.Callable[[T.Any, T.Any], SF[T.Any, T.Any]]  #151 (line in Coconut source)
-    ) -> SF[T.Any, T.Any]:  #152 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
+def dpSwitch(  #166 (line in Coconut source)
+    route: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #167 (line in Coconut source)
+    sfs: T.Any,  #168 (line in Coconut source)
+    events: AnySF[T.Any, T.Any],  #169 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], SF[T.Any, T.Any]]  #170 (line in Coconut source)
+    ) -> SF[T.Any, T.Any]:  #171 (line in Coconut source)
     """
     dpSwitch
         :: Functor col => (forall sf. a -> col sf -> col (b, sf)) -> col (SF b c) -> SF (a, col c) (Event d)
         -> (col (SF b c) -> d -> SF a (col c)) -> SF a (col c)
-    """  #157 (line in Coconut source)
-    return _coconut_tail_call_of(SF)(_coconut_partial(_all_until, True, route, fmap(_starting, sfs), _starting(events), func, 0))  #158 (line in Coconut source)
+    """  #176 (line in Coconut source)
+    return _coconut_tail_call_of(SF)(_coconut_partial(_all_until, True, route, fmap(_starting, sfs), _starting(events), func, 0))  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dpSwitch)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dpSwitch)  #166 (line in Coconut source)
 
 
-def _all_until(  #161 (line in Coconut source)
-    delayed: bool,  #162 (line in Coconut source)
-    route: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #163 (line in Coconut source)
-    steps: T.Any,  #164 (line in Coconut source)
-    events: Step,  #165 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #166 (line in Coconut source)
-    dt: float,  #167 (line in Coconut source)
-    x: T.Any,  #168 (line in Coconut source)
-    ) -> T.Any:  #169 (line in Coconut source)
-    ys, after = _run_all(route, steps, dt, x)  #170 (line in Coconut source)
-    happened, events_after = events(dt, (x, ys))  #171 (line in Coconut source)
-    if not (isinstance)(happened, Event):  #172 (line in Coconut source)
-        return (ys, _coconut_partial(_all_until, delayed, route, after, events_after, func))  #173 (line in Coconut source)
-    started = asSF(func(fmap(_coconut_complex_partial(frozen, {1: dt}, 2, ()), steps), happened.x)).sfTF(x)  #174 (line in Coconut source)
-    return (ys, started[1]) if delayed else started  #175 (line in Coconut source)
+def _all_until(  #180 (line in Coconut source)
+    delayed: bool,  #181 (line in Coconut source)
+    route: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #182 (line in Coconut source)
+    steps: T.Any,  #183 (line in Coconut source)
+    events: Step,  #184 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #185 (line in Coconut source)
+    dt: float,  #186 (line in Coconut source)
+    x: T.Any  #187 (line in Coconut source)
+    ) -> T.Any:  #188 (line in Coconut source)
+    ys, after = _run_all(route, steps, dt, x)  #189 (line in Coconut source)
+    happened, events_after = events(dt, (x, ys))  #190 (line in Coconut source)
+    if not (isinstance)(happened, Event):  #191 (line in Coconut source)
+        return (ys, _coconut_partial(_all_until, delayed, route, after, events_after, func))  #192 (line in Coconut source)
+    started = asSF(func(fmap(_coconut_complex_partial(frozen, {1: dt}, 2, ()), steps), happened.x)).sfTF(x)  #193 (line in Coconut source)
+    return (ys, started[1]) if delayed else started  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_until)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_until)  #180 (line in Coconut source)
 
 
-@_coconut_tco  #178 (line in Coconut source)
-def rpSwitch(route: _coconut.typing.Callable[[T.Any, T.Any], T.Any], sfs: T.Any) -> SF[T.Any, T.Any]:  #178 (line in Coconut source)
+@_coconut_tco  #197 (line in Coconut source)
+def rpSwitch(route: _coconut.typing.Callable[[T.Any, T.Any], T.Any], sfs: T.Any) -> SF[T.Any, T.Any]:  #197 (line in Coconut source)
     """
     rpSwitch
         :: Functor col => (forall sf. a -> col sf -> col (b, sf)) -> col (SF b c)
         -> SF (a, Event (col (SF b c) -> col (SF b c))) (col c)
     -- par, where the input can have an event with a function that changes
     --  the collection
-    """  #185 (line in Coconut source)
-    return _coconut_tail_call_of(pSwitch)((lambda pair, now: route(pair[0], now)), sfs, _changes, lambda now, change:  #186 (line in Coconut source)
-        changingFirstInput(noEventSnd, rpSwitch(route, change(now))))  #187 (line in Coconut source)
+    """  #204 (line in Coconut source)
+    return _coconut_tail_call_of(pSwitch)((lambda pair, now: route(pair[0], now)), sfs, _changes, lambda now, change:  #205 (line in Coconut source)
+        changingFirstInput(noEventSnd, rpSwitch(route, change(now))))  #206 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rpSwitch)  #178 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rpSwitch)  #197 (line in Coconut source)
 
 
-@_coconut_tco  #190 (line in Coconut source)
-def drpSwitch(route: _coconut.typing.Callable[[T.Any, T.Any], T.Any], sfs: T.Any) -> SF[T.Any, T.Any]:  #190 (line in Coconut source)
+@_coconut_tco  #209 (line in Coconut source)
+def drpSwitch(route: _coconut.typing.Callable[[T.Any, T.Any], T.Any], sfs: T.Any) -> SF[T.Any, T.Any]:  #209 (line in Coconut source)
     """
     drpSwitch
         :: Functor col => (forall sf. a -> col sf -> col (b, sf)) -> col (SF b c)
         -> SF (a, Event (col (SF b c) -> col (SF b c))) (col c)
-    """  #195 (line in Coconut source)
-    return _coconut_tail_call_of(dpSwitch)((lambda pair, now: route(pair[0], now)), sfs, _changes, lambda now, change:  #196 (line in Coconut source)
-        changingFirstInput(noEventSnd, drpSwitch(route, change(now))))  #197 (line in Coconut source)
+    """  #214 (line in Coconut source)
+    return _coconut_tail_call_of(dpSwitch)((lambda pair, now: route(pair[0], now)), sfs, _changes, lambda now, change:  #215 (line in Coconut source)
+        changingFirstInput(noEventSnd, drpSwitch(route, change(now))))  #216 (line in Coconut source)
 
 
 # (the event in the input, from the input and the output)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(drpSwitch)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(drpSwitch)  #209 (line in Coconut source)
 
 
-_changes: SF[T.Any, T.Any] = SF.__arr__(lambda pair: pair[0][1])  #201 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #201 (line in Coconut source)
+_changes: SF[T.Any, T.Any] = SF.__arr__(lambda pair: pair[0][1])  #220 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #220 (line in Coconut source)
 
 
 #: parB :: Functor col => col (SF a b) -> SF a (col b)
 #: -- all of them, with the same input
-parB: _coconut.typing.Callable[[T.Any], SF[T.Any, T.Any]] = _coconut_partial(par, _broadcast)  #206 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #206 (line in Coconut source)
+parB: _coconut.typing.Callable[[T.Any], SF[T.Any, T.Any]] = _coconut_partial(par, _broadcast)  #225 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #225 (line in Coconut source)
 
 #: pSwitchB :: Functor col => col (SF a b) -> SF (a, col b) (Event c) -> (col (SF a b) -> c -> SF a (col b)) -> SF a (col b)
-pSwitchB = _coconut_partial(pSwitch, _broadcast)  #209 (line in Coconut source)
+pSwitchB = _coconut_partial(pSwitch, _broadcast)  #228 (line in Coconut source)
 
 #: dpSwitchB :: Functor col => col (SF a b) -> SF (a, col b) (Event c) -> (col (SF a b) -> c -> SF a (col b)) -> SF a (col b)
-dpSwitchB = _coconut_partial(dpSwitch, _broadcast)  #212 (line in Coconut source)
+dpSwitchB = _coconut_partial(dpSwitch, _broadcast)  #231 (line in Coconut source)
 
 #: rpSwitchB :: Functor col => col (SF a b) -> SF (a, Event (col (SF a b) -> col (SF a b))) (col b)
-rpSwitchB = _coconut_partial(rpSwitch, _broadcast)  #215 (line in Coconut source)
+rpSwitchB = _coconut_partial(rpSwitch, _broadcast)  #234 (line in Coconut source)
 
 #: drpSwitchB :: Functor col => col (SF a b) -> SF (a, Event (col (SF a b) -> col (SF a b))) (col b)
-drpSwitchB = _coconut_partial(drpSwitch, _broadcast)  #218 (line in Coconut source)
+drpSwitchB = _coconut_partial(drpSwitch, _broadcast)  #237 (line in Coconut source)
 
 #: parZ :: [SF a b] -> SF [a] [b]
 #: -- each with its own input
-parZ: _coconut.typing.Callable[[T.Any], SF[T.Any, T.Any]] = _coconut_partial(par, _zipped)  #222 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #222 (line in Coconut source)
+parZ: _coconut.typing.Callable[[T.Any], SF[T.Any, T.Any]] = _coconut_partial(par, _zipped)  #241 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #241 (line in Coconut source)
 
 #: pSwitchZ :: [SF a b] -> SF ([a], [b]) (Event c) -> ([SF a b] -> c -> SF [a] [b]) -> SF [a] [b]
-pSwitchZ = _coconut_partial(pSwitch, _zipped)  #225 (line in Coconut source)
+pSwitchZ = _coconut_partial(pSwitch, _zipped)  #244 (line in Coconut source)
 
 #: dpSwitchZ :: [SF a b] -> SF ([a], [b]) (Event c) -> ([SF a b] -> c -> SF [a] [b]) -> SF [a] [b]
-dpSwitchZ = _coconut_partial(dpSwitch, _zipped)  #228 (line in Coconut source)
+dpSwitchZ = _coconut_partial(dpSwitch, _zipped)  #247 (line in Coconut source)
 
 #: rpSwitchZ :: [SF a b] -> SF ([a], Event ([SF a b] -> [SF a b])) [b]
-rpSwitchZ = _coconut_partial(rpSwitch, _zipped)  #231 (line in Coconut source)
+rpSwitchZ = _coconut_partial(rpSwitch, _zipped)  #250 (line in Coconut source)
 
 #: drpSwitchZ :: [SF a b] -> SF ([a], Event ([SF a b] -> [SF a b])) [b]
-drpSwitchZ = _coconut_partial(drpSwitch, _zipped)  #234 (line in Coconut source)
+drpSwitchZ = _coconut_partial(drpSwitch, _zipped)  #253 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #237 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #237 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #256 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #256 (line in Coconut source)
 
-@_coconut_tco  #237 (line in Coconut source)
-def parC(sf: AnySF[_coconut_typevar_A_6, _coconut_typevar_B_6]) -> SF[_coconut.typing.Sequence[_coconut_typevar_A_6], T.List[_coconut_typevar_B_6]]:  #237 (line in Coconut source)
+@_coconut_tco  #256 (line in Coconut source)
+def parC(sf: AnySF[_coconut_typevar_A_6, _coconut_typevar_B_6]) -> SF[_coconut.typing.Sequence[_coconut_typevar_A_6], T.List[_coconut_typevar_B_6]]:  #256 (line in Coconut source)
     """
     parC :: SF a b -> SF [a] [b]
     -- a copy of sf for each element of the first input
-    """  #241 (line in Coconut source)
-    return _coconut_tail_call_of(SF)(lambda xs: parZ([sf,] * len(xs)).sfTF(xs))  #242 (line in Coconut source)
+    """  #260 (line in Coconut source)
+    return _coconut_tail_call_of(SF)(lambda xs: parZ([sf,] * len(xs)).sfTF(xs))  #261 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parC)  #237 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parC)  #256 (line in Coconut source)
 
 
-__all__ = [  #245 (line in Coconut source)
-    "switch",  #246 (line in Coconut source)
-    "dSwitch",  #247 (line in Coconut source)
-    "rSwitch",  #248 (line in Coconut source)
-    "drSwitch",  #249 (line in Coconut source)
-    "kSwitch",  #250 (line in Coconut source)
-    "dkSwitch",  #251 (line in Coconut source)
-    "par",  #252 (line in Coconut source)
-    "pSwitch",  #253 (line in Coconut source)
-    "dpSwitch",  #254 (line in Coconut source)
-    "rpSwitch",  #255 (line in Coconut source)
-    "drpSwitch",  #256 (line in Coconut source)
-    "parB",  #257 (line in Coconut source)
-    "pSwitchB",  #258 (line in Coconut source)
-    "dpSwitchB",  #259 (line in Coconut source)
-    "rpSwitchB",  #260 (line in Coconut source)
-    "drpSwitchB",  #261 (line in Coconut source)
-    "parZ",  #262 (line in Coconut source)
-    "pSwitchZ",  #263 (line in Coconut source)
-    "dpSwitchZ",  #264 (line in Coconut source)
-    "rpSwitchZ",  #265 (line in Coconut source)
-    "drpSwitchZ",  #266 (line in Coconut source)
-    "parC"]  #267 (line in Coconut source)
+__all__ = [  #264 (line in Coconut source)
+    "switch",  #265 (line in Coconut source)
+    "dSwitch",  #266 (line in Coconut source)
+    "rSwitch",  #267 (line in Coconut source)
+    "drSwitch",  #268 (line in Coconut source)
+    "kSwitch",  #269 (line in Coconut source)
+    "dkSwitch",  #270 (line in Coconut source)
+    "par",  #271 (line in Coconut source)
+    "pSwitch",  #272 (line in Coconut source)
+    "dpSwitch",  #273 (line in Coconut source)
+    "rpSwitch",  #274 (line in Coconut source)
+    "drpSwitch",  #275 (line in Coconut source)
+    "parB",  #276 (line in Coconut source)
+    "pSwitchB",  #277 (line in Coconut source)
+    "dpSwitchB",  #278 (line in Coconut source)
+    "rpSwitchB",  #279 (line in Coconut source)
+    "drpSwitchB",  #280 (line in Coconut source)
+    "parZ",  #281 (line in Coconut source)
+    "pSwitchZ",  #282 (line in Coconut source)
+    "dpSwitchZ",  #283 (line in Coconut source)
+    "rpSwitchZ",  #284 (line in Coconut source)
+    "drpSwitchZ",  #285 (line in Coconut source)
+    "parC"]  #286 (line in Coconut source)

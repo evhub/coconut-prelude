@@ -64,7 +64,11 @@ case def _error:
     type(before: float, change: float, err: float) -> float
     case(before, change, err if not before or not change) = err
     # (once each step has twice as many digits as the last)
-    case(before, change, _ if before < 1 and 1.99 < _math.log(change, before) < 2.01) = change**2
+    case(
+        before,
+        change,
+        _ if before < 1 and 1.99 < _math.log(change, before) < 2.01
+    ) = change**2
     case(_, change, _) = change
 
 
@@ -72,7 +76,9 @@ def _integrated(simpsons: bool, func: float -> float, a: float, b: float) -> Res
     scale, middle = (b - a) / 2, (a + b) / 2
 
     def weighed(nodes: _Nodes) -> float =
-        _math.fsum(w * (func(middle + scale * x) + func(middle - scale * x)) for x, w in nodes)
+        _math.fsum(
+            w * (func(middle + scale * x) + func(middle - scale * x)) for x, w in nodes
+        )
 
     first = _middle * func(middle) + weighed(_first)
     second = weighed(_second)
@@ -89,7 +95,8 @@ def _integrated(simpsons: bool, func: float -> float, a: float, b: float) -> Res
     begin = (whole, whole * 4 / 3 if simpsons else whole, abs(second - first), _math.inf)
     return (
         Result(estimate * scale, err * abs(scale), 1 + 12 * 2**level)
-        for level, (_, estimate, _, err) in enumerate(scan(refine, range(_levels), begin))
+        for level,
+        (_, estimate, _, err) in enumerate(scan(refine, range(_levels), begin))
     )
 
 
@@ -148,7 +155,10 @@ def confidence(r: Result) -> (float; float) =
     (r.result - r.errorEstimate, r.result + r.errorEstimate)
 
 
-def nonNegative[R](method: (float -> float, float, float) -> R, func: float -> float) -> R =
+def nonNegative[R](
+    method: (float -> float, float, float) -> R,
+    func: float -> float,
+) -> R =
     """
     nonNegative :: ((Double -> Double) -> Double -> Double -> r) -> (Double -> Double) -> r
     -- integrates a function from 0 to infinity, as in nonNegative(trap, func)
@@ -156,12 +166,17 @@ def nonNegative[R](method: (float -> float, float, float) -> R, func: float -> f
     method(t => func(t / (1 - t)) / (1 - t) ** 2, 0, 1)
 
 
-def everywhere[R](method: (float -> float, float, float) -> R, func: float -> float) -> R =
+def everywhere[R](
+    method: (float -> float, float, float) -> R,
+    func: float -> float,
+) -> R =
     """
     everywhere :: ((Double -> Double) -> Double -> Double -> r) -> (Double -> Double) -> r
     -- integrates a function from minus infinity to infinity
     """
-    method(t => func(_math.tan(t)) * (1 + _math.tan(t) ** 2), -_math.pi / 2, _math.pi / 2)
+    method(
+        t => func(_math.tan(t)) * (1 + _math.tan(t) ** 2), -_math.pi / 2, _math.pi / 2
+    )
 
 
 __all__ = [

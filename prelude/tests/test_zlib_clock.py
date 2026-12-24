@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x38098132
+# __coconut_hash__ = 0xc937b70e
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_zlib_clock.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -104,139 +104,168 @@ from prelude.Codec.Compression.Zlib.Internal import CompressionStrategy  #11 (li
 from prelude.Codec.Compression.Zlib.Internal import decompress  #11 (line in Coconut source)
 from prelude.Codec.Compression.Zlib.Internal import defaultDecompressParams as anyParams  #11 (line in Coconut source)
 from prelude.Codec.Compression.Zlib.Internal import gzipOrZlibFormat  #11 (line in Coconut source)
-from prelude.System.Clock import Clock  #14 (line in Coconut source)
-from prelude.System.Clock import Monotonic  #14 (line in Coconut source)
-from prelude.System.Clock import ProcessCPUTime  #14 (line in Coconut source)
-from prelude.System.Clock import Realtime  #14 (line in Coconut source)
-from prelude.System.Clock import ThreadCPUTime  #14 (line in Coconut source)
-from prelude.System.Clock import TimeSpec  #14 (line in Coconut source)
-from prelude.System.Clock import diffTimeSpec  #14 (line in Coconut source)
-from prelude.System.Clock import fromNanoSecs  #14 (line in Coconut source)
-from prelude.System.Clock import getRes  #14 (line in Coconut source)
-from prelude.System.Clock import getTime  #14 (line in Coconut source)
-from prelude.System.Clock import normalize  #14 (line in Coconut source)
-from prelude.System.Clock import toNanoSecs  #14 (line in Coconut source)
-from prelude.System.Clock.Seconds import Seconds  #28 (line in Coconut source)
-from prelude.System.Clock import Seconds as S  #29 (line in Coconut source)
-from prelude.tests.helpers import raised  #30 (line in Coconut source)
+from prelude.System.Clock import Clock  #17 (line in Coconut source)
+from prelude.System.Clock import Monotonic  #17 (line in Coconut source)
+from prelude.System.Clock import ProcessCPUTime  #17 (line in Coconut source)
+from prelude.System.Clock import Realtime  #17 (line in Coconut source)
+from prelude.System.Clock import ThreadCPUTime  #17 (line in Coconut source)
+from prelude.System.Clock import TimeSpec  #17 (line in Coconut source)
+from prelude.System.Clock import diffTimeSpec  #17 (line in Coconut source)
+from prelude.System.Clock import fromNanoSecs  #17 (line in Coconut source)
+from prelude.System.Clock import getRes  #17 (line in Coconut source)
+from prelude.System.Clock import getTime  #17 (line in Coconut source)
+from prelude.System.Clock import normalize  #17 (line in Coconut source)
+from prelude.System.Clock import toNanoSecs  #17 (line in Coconut source)
+from prelude.System.Clock.Seconds import Seconds  #31 (line in Coconut source)
+from prelude.System.Clock import Seconds as S  #32 (line in Coconut source)
+from prelude.tests.helpers import raised  #33 (line in Coconut source)
 
-contents = b"the same words, " * 100  #32 (line in Coconut source)
-
-
-def test_formats() -> None:  #35 (line in Coconut source)
-    assert [m.decompress(m.compress(contents)) for m in (GZip, Zlib, Raw)] == [contents,] * 3  #36 (line in Coconut source)
-    assert (gzip.decompress(GZip.compress(contents)), zlib.decompress(Zlib.compress(contents))) == (contents, contents)  #37 (line in Coconut source)
-    assert zlib.decompress(Raw.compress(contents), -15) == contents  #38 (line in Coconut source)
-    assert [m.decompress(m.compress(b"")) for m in (GZip, Zlib, Raw)] == [b"",] * 3  #39 (line in Coconut source)
-    assert [decompress(gzipOrZlibFormat, anyParams, m.compress(contents)) for m in (GZip, Zlib)] == [contents,] * 2  #40 (line in Coconut source)
+contents = b"the same words, " * 100  #35 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_formats)  #35 (line in Coconut source)
+def test_formats() -> None:  #38 (line in Coconut source)
+    assert (  #39 (line in Coconut source)
+        [m.decompress(m.compress(contents)) for m in (GZip, Zlib, Raw)] == [contents,] * 3)  #40 (line in Coconut source)
+    assert ((  #42 (line in Coconut source)
+            gzip.decompress(GZip.compress(contents)),  #44 (line in Coconut source)
+            zlib.decompress(Zlib.compress(contents)))  #45 (line in Coconut source)
+        == (contents, contents))  #47 (line in Coconut source)
+    assert zlib.decompress(Raw.compress(contents), -15) == contents  #49 (line in Coconut source)
+    assert [m.decompress(m.compress(b"")) for m in (GZip, Zlib, Raw)] == [b"",] * 3  #50 (line in Coconut source)
+    assert ([  #51 (line in Coconut source)
+            decompress(gzipOrZlibFormat, anyParams, m.compress(contents))  #53 (line in Coconut source)
+            for m in (GZip, Zlib)]  #54 (line in Coconut source)
+        == [contents,] * 2)  #56 (line in Coconut source)
 
 
-def test_gzip_members() -> None:  #43 (line in Coconut source)
-    joined = GZip.compress(b"one ") + GZip.compress(b"two")  #44 (line in Coconut source)
-    assert GZip.decompress(joined) == b"one two"  #45 (line in Coconut source)
-    assert GZip.decompress(joined + b"\0\0") == b"one two"  #46 (line in Coconut source)
-    assert GZip.decompressWith(GZip.defaultDecompressParams._replace(decompressAllMembers=False), joined) == b"one "  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_formats)  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_gzip_members)  #43 (line in Coconut source)
+def test_gzip_members() -> None:  #60 (line in Coconut source)
+    joined = GZip.compress(b"one ") + GZip.compress(b"two")  #61 (line in Coconut source)
+    assert GZip.decompress(joined) == b"one two"  #62 (line in Coconut source)
+    assert GZip.decompress(joined + b"\0\0") == b"one two"  #63 (line in Coconut source)
+    assert (  #64 (line in Coconut source)
+        GZip.decompressWith(  #65 (line in Coconut source)
+            GZip.defaultDecompressParams._replace(decompressAllMembers=False), joined)  #66 (line in Coconut source)
+        == b"one ")  #68 (line in Coconut source)
 
 
-def test_parameters() -> None:  #50 (line in Coconut source)
-    params = GZip.defaultCompressParams  #51 (line in Coconut source)
-    sizes = [  #52 (line in Coconut source)
-        len(Zlib.compressWith(params._replace(compressLevel=level), contents))  #53 (line in Coconut source)
-        for level in (Zlib.noCompression, Zlib.bestCompression)]  #54 (line in Coconut source)
-    assert sizes[0] > len(contents) > sizes[1]  #56 (line in Coconut source)
-    strategies: _coconut.typing.Sequence[CompressionStrategy] = [  #57 (line in Coconut source)
-        GZip.defaultStrategy, GZip.filteredStrategy, GZip.huffmanOnlyStrategy, GZip.rleStrategy, GZip.fixedStrategy]  #58 (line in Coconut source)
-    assert (  #60 (line in Coconut source)
-        [Raw.decompress(Raw.compressWith(params._replace(compressStrategy=s), contents)) for s in strategies]  #61 (line in Coconut source)
-        == [contents,] * 5)  #62 (line in Coconut source)
-    small = params._replace(compressWindowBits=GZip.windowBits(9), compressMemoryLevel=GZip.minMemoryLevel)  #64 (line in Coconut source)
-    assert GZip.decompress(GZip.compressWith(small, contents)) == contents  #65 (line in Coconut source)
-    assert [type(raised(thunk)).__name__ for thunk in (  #66 (line in Coconut source)
-        lambda: GZip.compressionLevel(10), lambda: GZip.windowBits(8), lambda: GZip.memoryLevel(0)  #67 (line in Coconut source)
-        )] == ["ErrorCall",] * 3  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_gzip_members)  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_parameters)  #50 (line in Coconut source)
+def test_parameters() -> None:  #72 (line in Coconut source)
+    params = GZip.defaultCompressParams  #73 (line in Coconut source)
+    sizes = [  #74 (line in Coconut source)
+        len(Zlib.compressWith(params._replace(compressLevel=level), contents))  #75 (line in Coconut source)
+        for level in (Zlib.noCompression, Zlib.bestCompression)]  #76 (line in Coconut source)
+    assert sizes[0] > len(contents) > sizes[1]  #78 (line in Coconut source)
+    strategies: _coconut.typing.Sequence[CompressionStrategy] = [  #79 (line in Coconut source)
+        GZip.defaultStrategy,  #80 (line in Coconut source)
+        GZip.filteredStrategy,  #81 (line in Coconut source)
+        GZip.huffmanOnlyStrategy,  #82 (line in Coconut source)
+        GZip.rleStrategy,  #83 (line in Coconut source)
+        GZip.fixedStrategy]  #84 (line in Coconut source)
+    assert ([  #86 (line in Coconut source)
+            Raw.decompress(  #88 (line in Coconut source)
+                Raw.compressWith(params._replace(compressStrategy=s), contents))  #89 (line in Coconut source)
+            for s in strategies]  #91 (line in Coconut source)
+        == [contents,] * 5)  #93 (line in Coconut source)
+    small = params._replace(  #95 (line in Coconut source)
+        compressWindowBits=GZip.windowBits(9), compressMemoryLevel=GZip.minMemoryLevel)  #96 (line in Coconut source)
+    assert GZip.decompress(GZip.compressWith(small, contents)) == contents  #98 (line in Coconut source)
+    assert [type(raised(thunk)).__name__ for thunk in (  #99 (line in Coconut source)
+        lambda: GZip.compressionLevel(10),  #100 (line in Coconut source)
+        lambda: GZip.windowBits(8),  #101 (line in Coconut source)
+        lambda: GZip.memoryLevel(0)  #102 (line in Coconut source)
+        )] == ["ErrorCall",] * 3  #103 (line in Coconut source)
 
 
-def test_dictionaries() -> None:  #71 (line in Coconut source)
-    compressed = Zlib.compressWith(  #72 (line in Coconut source)
-        Zlib.defaultCompressParams._replace(compressDictionary=Just(b"the same words")), contents)  #73 (line in Coconut source)
-    given = lambda d: Zlib.decompressWith(Zlib.defaultDecompressParams._replace(decompressDictionary=Just(d)), compressed)  #75 (line in Coconut source)
-    assert given(b"the same words") == contents  #76 (line in Coconut source)
-    assert (isinstance)(raised(lambda: given(b"others")), Zlib.DictionaryMismatch)  #77 (line in Coconut source)
-    assert (isinstance)(raised(lambda: Zlib.decompress(compressed)), Zlib.DictionaryRequired)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_parameters)  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_dictionaries)  #71 (line in Coconut source)
+def test_dictionaries() -> None:  #106 (line in Coconut source)
+    compressed = Zlib.compressWith(  #107 (line in Coconut source)
+        Zlib.defaultCompressParams._replace(compressDictionary=Just(b"the same words")),  #108 (line in Coconut source)
+        contents)  #109 (line in Coconut source)
+    given = lambda d: Zlib.decompressWith(  #111 (line in Coconut source)
+        Zlib.defaultDecompressParams._replace(decompressDictionary=Just(d)), compressed)  #112 (line in Coconut source)
+    assert given(b"the same words") == contents  #114 (line in Coconut source)
+    assert (isinstance)(raised(lambda: given(b"others")), Zlib.DictionaryMismatch)  #115 (line in Coconut source)
+    assert (isinstance)(raised(lambda: Zlib.decompress(compressed)), Zlib.DictionaryRequired)  #116 (line in Coconut source)
 
 
-def test_decompress_errors() -> None:  #81 (line in Coconut source)
-    assert (  #82 (line in Coconut source)
-        str(raised(lambda: GZip.decompress(GZip.compress(contents)[:-3])))  #83 (line in Coconut source)
-        == "Codec.Compression.Zlib: premature end of compressed data stream")  #84 (line in Coconut source)
-    assert str(raised(lambda: GZip.decompress(b"not compressed"))) == (  #86 (line in Coconut source)
-        "Codec.Compression.Zlib: compressed data stream format error (incorrect header check)")  #87 (line in Coconut source)
-    with pytest.raises(GZip.TruncatedInput):  #89 (line in Coconut source)
-        GZip.decompress(b"")  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_dictionaries)  #106 (line in Coconut source)
+
+
+def test_decompress_errors() -> None:  #119 (line in Coconut source)
+    assert (  #120 (line in Coconut source)
+        str(raised(lambda: GZip.decompress(GZip.compress(contents)[:-3])))  #121 (line in Coconut source)
+        == "Codec.Compression.Zlib: premature end of compressed data stream")  #122 (line in Coconut source)
+    assert str(raised(lambda: GZip.decompress(b"not compressed"))) == (  #124 (line in Coconut source)
+        "Codec.Compression.Zlib: compressed data stream format error (incorrect header check)")  #125 (line in Coconut source)
+    with pytest.raises(GZip.TruncatedInput):  #127 (line in Coconut source)
+        GZip.decompress(b"")  #128 (line in Coconut source)
 
 
 # System.Clock:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_decompress_errors)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_decompress_errors)  #119 (line in Coconut source)
 
 
-def test_timespec() -> None:  #96 (line in Coconut source)
-    assert (fromNanoSecs(1500000000), toNanoSecs(TimeSpec(1, 5))) == (TimeSpec(1, 500000000), 1000000005)  #97 (line in Coconut source)
-    assert tuple(normalize(TimeSpec(1, -1))) == (0, 999999999)  #98 (line in Coconut source)
-    assert TimeSpec(0, 1000000000) == TimeSpec(1, 0) and hash(TimeSpec(0, 1000000000)) == hash(TimeSpec(1, 0))  #99 (line in Coconut source)
-    assert (TimeSpec(1, 5) + 10, TimeSpec(1, 0) - TimeSpec(2, 1), 2 * TimeSpec(1, 1)) == (  #100 (line in Coconut source)
-        TimeSpec(1, 15), TimeSpec(-2, 999999999), TimeSpec(2, 2))  #101 (line in Coconut source)
-    assert (diffTimeSpec(TimeSpec(1, 0), TimeSpec(2, 1)), abs(TimeSpec(-1, 0))) == (TimeSpec(1, 1), TimeSpec(1, 0))  #103 (line in Coconut source)
-    assert TimeSpec(0, 2000000000) > TimeSpec(1, 5) >= TimeSpec(1, 5)  #104 (line in Coconut source)
-    assert (fromEnum(TimeSpec(1, 1)), toEnum(5, TimeSpec)) == (1000000001, TimeSpec(0, 5))  #105 (line in Coconut source)
-    assert show(TimeSpec(1, 5)) == "TimeSpec 1 5"  #106 (line in Coconut source)
-    assert (minBound(Clock), fromEnum(maxBound(Clock))) == (Monotonic(), 5)  #107 (line in Coconut source)
+def test_timespec() -> None:  #134 (line in Coconut source)
+    assert (fromNanoSecs(1500000000), toNanoSecs(TimeSpec(1, 5))) == (  #135 (line in Coconut source)
+        TimeSpec(1, 500000000), 1000000005)  #136 (line in Coconut source)
+    assert tuple(normalize(TimeSpec(1, -1))) == (0, 999999999)  #138 (line in Coconut source)
+    assert (  #139 (line in Coconut source)
+        TimeSpec(0, 1000000000) == TimeSpec(1, 0)  #140 (line in Coconut source)
+        and hash(TimeSpec(0, 1000000000)) == hash(TimeSpec(1, 0)))  #141 (line in Coconut source)
+    assert (TimeSpec(1, 5) + 10, TimeSpec(1, 0) - TimeSpec(2, 1), 2 * TimeSpec(1, 1)) == (  #143 (line in Coconut source)
+        TimeSpec(1, 15), TimeSpec(-2, 999999999), TimeSpec(2, 2))  #144 (line in Coconut source)
+    assert (diffTimeSpec(TimeSpec(1, 0), TimeSpec(2, 1)), abs(TimeSpec(-1, 0))) == (  #146 (line in Coconut source)
+        TimeSpec(1, 1), TimeSpec(1, 0))  #147 (line in Coconut source)
+    assert TimeSpec(0, 2000000000) > TimeSpec(1, 5) >= TimeSpec(1, 5)  #149 (line in Coconut source)
+    assert (fromEnum(TimeSpec(1, 1)), toEnum(5, TimeSpec)) == (1000000001  #150 (line in Coconut source)
+        , TimeSpec(0, 5))  #151 (line in Coconut source)
+    assert show(TimeSpec(1, 5)) == "TimeSpec 1 5"  #153 (line in Coconut source)
+    assert (minBound(Clock), fromEnum(maxBound(Clock))) == (Monotonic(), 5)  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_timespec)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_timespec)  #134 (line in Coconut source)
 
 
-def test_clocks() -> None:  #110 (line in Coconut source)
-    clocks: _coconut.typing.Sequence[Clock] = [Monotonic(), Realtime(), ProcessCPUTime(), ThreadCPUTime()]  #111 (line in Coconut source)
+def test_clocks() -> None:  #157 (line in Coconut source)
+    clocks: _coconut.typing.Sequence[Clock] = [Monotonic(), Realtime(), ProcessCPUTime(), ThreadCPUTime()]  #158 (line in Coconut source)
 
-    @do  #113 (line in Coconut source)
-    async def twice(clock: Clock) -> IO[(_coconut.typing.Tuple[TimeSpec, TimeSpec, TimeSpec])]:  #114 (line in Coconut source)
-        first = await getTime(clock)  #115 (line in Coconut source)
-        second = await getTime(clock)  #116 (line in Coconut source)
-        res = await getRes(clock)  #117 (line in Coconut source)
-        return pure((first, second, res))  #118 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(twice, None, lambda: {"Clock": lambda: Clock, "IO": lambda: IO, "_coconut": lambda: _coconut, "TimeSpec": lambda: TimeSpec})  #113 (line in Coconut source)
+    @do  #160 (line in Coconut source)
+    async def twice(clock: Clock) -> IO[(_coconut.typing.Tuple[TimeSpec, TimeSpec, TimeSpec])]:  #161 (line in Coconut source)
+        first = await getTime(clock)  #162 (line in Coconut source)
+        second = await getTime(clock)  #163 (line in Coconut source)
+        res = await getRes(clock)  #164 (line in Coconut source)
+        return pure((first, second, res))  #165 (line in Coconut source)
 
 
-    times = [unIO(twice(clock)) for clock in clocks]  #120 (line in Coconut source)
-    assert all((first <= second and 0 < toNanoSecs(res) <= 10**9 for first, second, res in times))  #121 (line in Coconut source)
-    assert unIO(getTime(Realtime())).sec > 1600000000  #122 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(twice, None, lambda: {"Clock": lambda: Clock, "IO": lambda: IO, "_coconut": lambda: _coconut, "TimeSpec": lambda: TimeSpec})  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_clocks)  #110 (line in Coconut source)
+    times = [unIO(twice(clock)) for clock in clocks]  #167 (line in Coconut source)
+    assert all(  #168 (line in Coconut source)
+        (first <= second and 0 < toNanoSecs(res) <= 10**9 for first, second, res in times))  #169 (line in Coconut source)
+    assert unIO(getTime(Realtime())).sec > 1600000000  #171 (line in Coconut source)
 
 
-def test_seconds() -> None:  #125 (line in Coconut source)
-    half = S.fromNanoSecs(1500000000)  #126 (line in Coconut source)
-    assert (half, half * 2, half / 3) == (Seconds("1.5"), 3, Seconds("0.5"))  #127 (line in Coconut source)
-    assert (half.toTimeSpec, S.fromTimeSpec(TimeSpec(1, 5)), S.toNanoSecs(half)) == (  #128 (line in Coconut source)
-        TimeSpec(1, 500000000), Seconds("1.000000005"), 1500000000)  #129 (line in Coconut source)
-    assert (S.diffTimeSpec(Seconds(1), half), show(half)) == (Seconds("0.5"), "1.500000000")  #131 (line in Coconut source)
-    assert unIO(S.getTime(Realtime())) > 1600000000 and unIO(S.getRes(Monotonic())) < 1  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_clocks)  #157 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_seconds)  #125 (line in Coconut source)
+
+def test_seconds() -> None:  #174 (line in Coconut source)
+    half = S.fromNanoSecs(1500000000)  #175 (line in Coconut source)
+    assert (half, half * 2, half / 3) == (Seconds("1.5"), 3, Seconds("0.5"))  #176 (line in Coconut source)
+    assert (half.toTimeSpec, S.fromTimeSpec(TimeSpec(1, 5)), S.toNanoSecs(half)) == (  #177 (line in Coconut source)
+        TimeSpec(1, 500000000), Seconds("1.000000005"), 1500000000)  #178 (line in Coconut source)
+    assert (S.diffTimeSpec(Seconds(1), half), show(half)) == (  #180 (line in Coconut source)
+        Seconds("0.5"), "1.500000000")  #181 (line in Coconut source)
+    assert (  #183 (line in Coconut source)
+        unIO(S.getTime(Realtime())) > 1600000000 and unIO(S.getRes(Monotonic())) < 1)  #184 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_seconds)  #174 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5704e456
+# __coconut_hash__ = 0xe158e2b7
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Ellipse.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -123,24 +123,25 @@ def ellipse(e: float) -> QDiagram:  #32 (line in Coconut source)
     -- 2 high, with an eccentricity from 0, which is a circle, to less than 1
     """  #36 (line in Coconut source)
     if not 0 <= e < 1:  #37 (line in Coconut source)
-        raise ValueError(f"ellipse: an eccentricity is at least 0 and less than 1, not {e!r}")  #38 (line in Coconut source)
-    return _coconut_tail_call_of(scaleX)(_math.sqrt(1 - e * e), unitCircle)  #39 (line in Coconut source)
+        raise ValueError(  #38 (line in Coconut source)
+            f"ellipse: an eccentricity is at least 0 and less than 1, not {e!r}")  #39 (line in Coconut source)
+    return _coconut_tail_call_of(scaleX)(_math.sqrt(1 - e * e), unitCircle)  #41 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ellipse)  #32 (line in Coconut source)
 
 
-@_coconut_tco  #42 (line in Coconut source)
-def ellipseXY(x: float, y: float) -> QDiagram:  #42 (line in Coconut source)
+@_coconut_tco  #44 (line in Coconut source)
+def ellipseXY(x: float, y: float) -> QDiagram:  #44 (line in Coconut source)
     """
     ellipseXY :: TrailLike t => n -> n -> t
     -- from its radius along each of the axes
-    """  #46 (line in Coconut source)
-    return _coconut_tail_call_of((scaleY))(y,  #47 (line in Coconut source)
-        (scaleX)(x, unitCircle))  #49 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return _coconut_tail_call_of((scaleY))(y,  #49 (line in Coconut source)
+        (scaleX)(x, unitCircle))  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ellipseXY)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ellipseXY)  #44 (line in Coconut source)
 
 
-__all__ = ["unitCircle", "circle", "ellipse", "ellipseXY"]  #54 (line in Coconut source)
+__all__ = ["unitCircle", "circle", "ellipse", "ellipseXY"]  #56 (line in Coconut source)

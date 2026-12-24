@@ -10,7 +10,15 @@ from prelude.base.types import Just, Maybe, nothing
 from prelude.base.io import IO
 from prelude.base.classes import liftIO
 from prelude.Data.List import stripPrefix as _strip_prefix
-from prelude.System.FilePath import isAbsolute, isRelative, joinPath, normalise, splitDrive, splitPath, takeFileName
+from prelude.System.FilePath import (
+    isAbsolute,
+    isRelative,
+    joinPath,
+    normalise,
+    splitDrive,
+    splitPath,
+    takeFileName,
+)
 from prelude.System.IO import readFile, writeFile
 import prelude.System.FilePath as _F
 
@@ -109,7 +117,9 @@ def directory(path: str) -> str:
         return "../"
     ends_up = _path.basename(path) == ".."
     before = _F.takeDirectory(path[:-2] if ends_up else path)
-    return (before if before.endswith("/") else before + "/") + ("../" if ends_up else "")
+    return (before if before.endswith("/") else before + "/") + (
+        "../" if ends_up else ""
+    )
 
 
 def filename(path: str) -> str =

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5e6bd6a8
+# __coconut_hash__ = 0xa533cffe
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../prelude-source/Wuss.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
     _coconut_pop_path = False
@@ -106,167 +106,185 @@ from prelude.Network.WebSockets.Client import _connect  #16 (line in Coconut sou
 from prelude.Network.WebSockets.Client import runClientWithStream  #16 (line in Coconut source)
 from prelude.Network.WebSockets.Connection.Options import ConnectionOptions  #17 (line in Coconut source)
 from prelude.Network.WebSockets.Connection.Options import defaultConnectionOptions  #17 (line in Coconut source)
-from prelude.Network.WebSockets.Http import Headers  #18 (line in Coconut source)
-from prelude.Network.WebSockets.Stream import Stream  #19 (line in Coconut source)
-from prelude.Network.WebSockets.Stream import close  #19 (line in Coconut source)
-from prelude.Network.WebSockets.Stream import makeSocketStream  #19 (line in Coconut source)
-import prelude.base.http1 as _H  #20 (line in Coconut source)
+from prelude.Network.WebSockets.Http import Headers  #21 (line in Coconut source)
+from prelude.Network.WebSockets.Stream import Stream  #22 (line in Coconut source)
+from prelude.Network.WebSockets.Stream import close  #22 (line in Coconut source)
+from prelude.Network.WebSockets.Stream import makeSocketStream  #22 (line in Coconut source)
+import prelude.base.http1 as _H  #23 (line in Coconut source)
 
 
-class Config(_coconut.typing.NamedTuple("Config", [("tlsContext", '_coconut.typing.Callable[[], _ssl.SSLContext]')])):  #23 (line in Coconut source)
+class Config(_coconut.typing.NamedTuple("Config", [("tlsContext", '_coconut.typing.Callable[[], _ssl.SSLContext]')])):  #26 (line in Coconut source)
     """
     data Config = Config {connectionGet :: Connection -> IO ByteString}
     -- here, it's what makes the ssl.SSLContext to connect with, which by
     --  default checks that the server is the one it says it is
-    """  #28 (line in Coconut source)
+    """  #31 (line in Coconut source)
 
 
 #: defaultConfig :: Config
-    __slots__ = ()  #23 (line in Coconut source)
-    _coconut_is_data = True  #23 (line in Coconut source)
-    __match_args__ = ('tlsContext',)  #23 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #23 (line in Coconut source)
-    def __eq__(self, other):  #23 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #23 (line in Coconut source)
-    def __hash__(self):  #23 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #23 (line in Coconut source)
-    if not TYPE_CHECKING:  #23 (line in Coconut source)
-        tlsContext: _coconut.typing.Callable[[], _ssl.SSLContext]  #23 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #23 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #23 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #23 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #23 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (tlsContext,) = _coconut.data_field_getters(1)  #23 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
-    def __new__(cls, tlsContext: _coconut.typing.Callable[[], _ssl.SSLContext]=_ssl.create_default_context):  #23 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (tlsContext,))  #23 (line in Coconut source)
-    if not TYPE_CHECKING:  #23 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0]}  #23 (line in Coconut source)
-        _field_defaults = {"tlsContext": __new__.__defaults__[0]}  #23 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tlsContext',))  #23 (line in Coconut source)
+    __slots__ = ()  #26 (line in Coconut source)
+    _coconut_is_data = True  #26 (line in Coconut source)
+    __match_args__ = ('tlsContext',)  #26 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #26 (line in Coconut source)
+    def __eq__(self, other):  #26 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
+    def __hash__(self):  #26 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #26 (line in Coconut source)
+    if not TYPE_CHECKING:  #26 (line in Coconut source)
+        tlsContext: _coconut.typing.Callable[[], _ssl.SSLContext]  #26 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #26 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (tlsContext,) = _coconut.data_field_getters(1)  #26 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
+    def __new__(cls, tlsContext: _coconut.typing.Callable[[], _ssl.SSLContext]=_ssl.create_default_context):  #26 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (tlsContext,))  #26 (line in Coconut source)
+    if not TYPE_CHECKING:  #26 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0]}  #26 (line in Coconut source)
+        _field_defaults = {"tlsContext": __new__.__defaults__[0]}  #26 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tlsContext',))  #26 (line in Coconut source)
 
-defaultConfig: Config = Config()  #32 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #32 (line in Coconut source)
+defaultConfig: Config = Config()  #35 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #35 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #45 (line in Coconut source)
-class _Shared():  #35 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #48 (line in Coconut source)
+class _Shared():  #38 (line in Coconut source)
     """
     A TLS socket that one thread can read from while another writes to it, which
     has to be done in turns. (Neither waits while it's its turn.)
-    """  #39 (line in Coconut source)
+    """  #42 (line in Coconut source)
 
-    def __init__(self, sock: T.Any) -> None:  #41 (line in Coconut source)
-        self._sock = sock  # NOQA (what it shares)  #42 (line in Coconut source)
-        self._lock = _threading.Lock()  # NOQA (which it needs for that)  #43 (line in Coconut source)
-
-
-    @_coconut_tco  #45 (line in Coconut source)
-    def _in_turn(self, func: _coconut.typing.Callable[[], _coconut_typevar_A_0]) -> _coconut_typevar_A_0:  #45 (line in Coconut source)
-        def locked() -> _coconut_typevar_A_0:  #46 (line in Coconut source)
-            with self._lock:  #47 (line in Coconut source)
-                return func()  #48 (line in Coconut source)
-
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(locked, None, lambda: {"_coconut_typevar_A_0": lambda: _coconut_typevar_A_0})  #46 (line in Coconut source)
+    def __init__(self, sock: T.Any) -> None:  #44 (line in Coconut source)
+        self._sock = sock  # NOQA (what it shares)  #45 (line in Coconut source)
+        self._lock = _threading.Lock()  # NOQA (which it needs for that)  #46 (line in Coconut source)
 
 
-        return _coconut_tail_call_of(_masked)(locked)  #50 (line in Coconut source)
+    @_coconut_tco  #48 (line in Coconut source)
+    def _in_turn(self, func: _coconut.typing.Callable[[], _coconut_typevar_A_0]) -> _coconut_typevar_A_0:  #48 (line in Coconut source)
+        def locked() -> _coconut_typevar_A_0:  #49 (line in Coconut source)
+            with self._lock:  #50 (line in Coconut source)
+                return func()  #51 (line in Coconut source)
+
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(locked, None, lambda: {"_coconut_typevar_A_0": lambda: _coconut_typevar_A_0})  #49 (line in Coconut source)
 
 
-    @_coconut_tco  #52 (line in Coconut source)
-    def recv_into(self, buffer: T.Any) -> int:  #52 (line in Coconut source)
-        return _coconut_tail_call_of(self._in_turn)(lambda: self._sock.recv_into(buffer))  #52 (line in Coconut source)
+        return _coconut_tail_call_of(_masked)(locked)  #53 (line in Coconut source)
 
 
-    @_coconut_tco  #54 (line in Coconut source)
-    def send(self, data: T.Any) -> int:  #54 (line in Coconut source)
-        return _coconut_tail_call_of(self._in_turn)(lambda: self._sock.send(data))  #54 (line in Coconut source)
+    @_coconut_tco  #55 (line in Coconut source)
+    def recv_into(self, buffer: T.Any) -> int:  #55 (line in Coconut source)
+        return _coconut_tail_call_of(self._in_turn)(  #55 (line in Coconut source)
+            lambda: self._sock.recv_into(buffer))  #56 (line in Coconut source)
 
 
-    @_coconut_tco  #56 (line in Coconut source)
-    def __getattr__(self, name: str) -> T.Any:  #56 (line in Coconut source)
-        return _coconut_tail_call_of(getattr)(self._sock, name)  #56 (line in Coconut source)
+    @_coconut_tco  #59 (line in Coconut source)
+    def send(self, data: T.Any) -> int:  #59 (line in Coconut source)
+        return _coconut_tail_call_of(self._in_turn)(lambda: self._sock.send(data))  #59 (line in Coconut source)
+
+
+    @_coconut_tco  #61 (line in Coconut source)
+    def __getattr__(self, name: str) -> T.Any:  #61 (line in Coconut source)
+        return _coconut_tail_call_of(getattr)(self._sock, name)  #61 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #56 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #61 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #59 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #64 (line in Coconut source)
 
-@_coconut_tco  #59 (line in Coconut source)
-def runSecureClient(host: str, port: int, path: str, app: ClientApp[_coconut_typevar_A_1]) -> IO[_coconut_typevar_A_1]:  #59 (line in Coconut source)
+@_coconut_tco  #64 (line in Coconut source)
+def runSecureClient(host: str, port: int, path: str, app: ClientApp[_coconut_typevar_A_1]) -> IO[_coconut_typevar_A_1]:  #64 (line in Coconut source)
     """
     runSecureClient :: MonadIO m => HostName -> PortNumber -> Path -> ClientApp a -> m a
-    """  #62 (line in Coconut source)
-    return _coconut_tail_call_of(runSecureClientWith)(host, port, path, defaultConnectionOptions, [], app)  #63 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    return _coconut_tail_call_of(runSecureClientWith)(host, port, path, defaultConnectionOptions, [], app)  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSecureClient)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSecureClient)  #64 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #66 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #71 (line in Coconut source)
 
-@_coconut_tco  #66 (line in Coconut source)
-def runSecureClientWith(  #66 (line in Coconut source)
-    host: str, port: int, path: str, options: ConnectionOptions, headers: Headers, app: ClientApp[_coconut_typevar_A_2]  #67 (line in Coconut source)
-    ) -> IO[_coconut_typevar_A_2]:  #68 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def runSecureClientWith(  #71 (line in Coconut source)
+    host: str,  #72 (line in Coconut source)
+    port: int,  #73 (line in Coconut source)
+    path: str,  #74 (line in Coconut source)
+    options: ConnectionOptions,  #75 (line in Coconut source)
+    headers: Headers,  #76 (line in Coconut source)
+    app: ClientApp[_coconut_typevar_A_2]  #77 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_2]:  #78 (line in Coconut source)
     """
     runSecureClientWith :: MonadIO m => HostName -> PortNumber -> Path -> ConnectionOptions -> Headers -> ClientApp a -> m a
-    """  #71 (line in Coconut source)
-    return _coconut_tail_call_of(runSecureClientWithConfig)(host, port, path, defaultConfig, options, headers, app)  #72 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return _coconut_tail_call_of(runSecureClientWithConfig)(host, port, path, defaultConfig, options, headers, app)  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSecureClientWith)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSecureClientWith)  #71 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #75 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #85 (line in Coconut source)
 
-@_coconut_tco  #75 (line in Coconut source)
-def runSecureClientWithConfig(  #75 (line in Coconut source)
-    host: str,  #76 (line in Coconut source)
-    port: int,  #77 (line in Coconut source)
-    path: str,  #78 (line in Coconut source)
-    config: Config,  #79 (line in Coconut source)
-    options: ConnectionOptions,  #80 (line in Coconut source)
-    headers: Headers,  #81 (line in Coconut source)
-    app: ClientApp[_coconut_typevar_A_3],  #82 (line in Coconut source)
-    ) -> IO[_coconut_typevar_A_3]:  #83 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def runSecureClientWithConfig(  #85 (line in Coconut source)
+    host: str,  #86 (line in Coconut source)
+    port: int,  #87 (line in Coconut source)
+    path: str,  #88 (line in Coconut source)
+    config: Config,  #89 (line in Coconut source)
+    options: ConnectionOptions,  #90 (line in Coconut source)
+    headers: Headers,  #91 (line in Coconut source)
+    app: ClientApp[_coconut_typevar_A_3]  #92 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_3]:  #93 (line in Coconut source)
     """
     runSecureClientWithConfig :: MonadIO m => HostName -> PortNumber -> Path -> Config -> ConnectionOptions -> Headers -> ClientApp a -> m a
-    """  #86 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(  #87 (line in Coconut source)
-        IO(lambda: _secure_stream(host, port, config, options)),  #88 (line in Coconut source)
-        close,  #89 (line in Coconut source)
-        lambda stream: (  #90 (line in Coconut source)
-            runClientWithStream(stream, host if port == 443 else f"{host}:{port}", path or "/", options, headers, app)))  #91 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(  #97 (line in Coconut source)
+        IO(lambda: _secure_stream(host, port, config, options)),  #98 (line in Coconut source)
+        close,  #99 (line in Coconut source)
+        lambda stream: (  #100 (line in Coconut source)
+            runClientWithStream(  #101 (line in Coconut source)
+                stream,  #102 (line in Coconut source)
+                host if port == 443 else f"{host}:{port}",  #103 (line in Coconut source)
+                path or "/",  #104 (line in Coconut source)
+                options,  #105 (line in Coconut source)
+                headers,  #106 (line in Coconut source)
+                app)))  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSecureClientWithConfig)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSecureClientWithConfig)  #85 (line in Coconut source)
 
 
-def _secure_stream(host: str, port: int, config: Config, options: ConnectionOptions) -> Stream:  #96 (line in Coconut source)
-    sock = _connect(host, port, options.connectionTimeout)  #97 (line in Coconut source)
-    try:  #98 (line in Coconut source)
-        secure = config.tlsContext().wrap_socket(sock, server_hostname=host, do_handshake_on_connect=False)  #99 (line in Coconut source)
-        connection = _H.Connection(secure)  #100 (line in Coconut source)
-        connection.set_timeout(options.connectionTimeout)  #101 (line in Coconut source)
-        connection.handshake()  #102 (line in Coconut source)
-        return makeSocketStream(_Shared(secure))  #103 (line in Coconut source)
-    except BaseException:  #104 (line in Coconut source)
-        sock.close()  #105 (line in Coconut source)
-        raise  #106 (line in Coconut source)
+def _secure_stream(  #113 (line in Coconut source)
+    host: str,  #114 (line in Coconut source)
+    port: int,  #115 (line in Coconut source)
+    config: Config,  #116 (line in Coconut source)
+    options: ConnectionOptions  #117 (line in Coconut source)
+    ) -> Stream:  #118 (line in Coconut source)
+    sock = _connect(host, port, options.connectionTimeout)  #119 (line in Coconut source)
+    try:  #120 (line in Coconut source)
+        secure = config.tlsContext().wrap_socket(  #121 (line in Coconut source)
+            sock, server_hostname=host, do_handshake_on_connect=False)  #122 (line in Coconut source)
+        connection = _H.Connection(secure)  #124 (line in Coconut source)
+        connection.set_timeout(options.connectionTimeout)  #125 (line in Coconut source)
+        connection.handshake()  #126 (line in Coconut source)
+        return makeSocketStream(_Shared(secure))  #127 (line in Coconut source)
+    except BaseException:  #128 (line in Coconut source)
+        sock.close()  #129 (line in Coconut source)
+        raise  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_secure_stream)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_secure_stream)  #113 (line in Coconut source)
 
 
-__all__ = [  #109 (line in Coconut source)
-    "Config",  #110 (line in Coconut source)
-    "defaultConfig",  #111 (line in Coconut source)
-    "runSecureClient",  #112 (line in Coconut source)
-    "runSecureClientWith",  #113 (line in Coconut source)
-    "runSecureClientWithConfig"]  #114 (line in Coconut source)
+__all__ = [  #133 (line in Coconut source)
+    "Config",  #134 (line in Coconut source)
+    "defaultConfig",  #135 (line in Coconut source)
+    "runSecureClient",  #136 (line in Coconut source)
+    "runSecureClientWith",  #137 (line in Coconut source)
+    "runSecureClientWithConfig"]  #138 (line in Coconut source)

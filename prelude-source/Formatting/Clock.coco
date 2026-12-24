@@ -19,7 +19,11 @@ _units: (int; str)[] = (
 
 def _taken(start: TimeSpec, end: TimeSpec) -> str:
     nanoseconds = toNanoSecs(end) - toNanoSecs(start)
-    fitting = [format(fixed(2) % " " % unit, nanoseconds / size) for size, unit in _units if nanoseconds >= size]
+    fitting = [
+        format(fixed(2) % " " % unit, nanoseconds / size)
+        for size, unit in _units
+        if nanoseconds >= size
+    ]
     return fitting[0] if fitting else f"{nanoseconds} ns"
 
 

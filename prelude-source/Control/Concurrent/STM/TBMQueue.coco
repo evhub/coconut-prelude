@@ -14,7 +14,11 @@ import typing as T
 from prelude.base.classes import bind, \fmap, pure, seqM
 from prelude.base.io import IO
 from prelude.base.types import Just, Maybe, Unit, maybe, nothing
-from prelude.Control.Concurrent.STM.TMQueue import _nothing_if_closed, _retry_unless_closed, _unless_closed
+from prelude.Control.Concurrent.STM.TMQueue import (
+    _nothing_if_closed,
+    _retry_unless_closed,
+    _unless_closed,
+)
 from prelude.Control.Concurrent.STM.TQueue import (
     TQueue,
     newTQueue,
@@ -51,7 +55,10 @@ def newTBMQueueIO(capacity: int) -> IO[TBMQueue[T.Any]] =
 
 def _freed(queue: TBMQueue, x: Maybe[T.Any]) -> STM[Maybe[T.Any]] =
     """What was read, once its slot counts as free."""
-    maybe(pure(x), _ => modifyTVar(queue.free, (.+1)) `seqM` pure(x), x) `bind` STM.__pure__
+    (
+        maybe(pure(x), _ => modifyTVar(queue.free, (.+1)) `seqM` pure(x), x)
+        `bind` STM.__pure__
+    )
 
 
 def readTBMQueue[A](queue: TBMQueue[A]) -> STM[Maybe[A]] =
@@ -121,7 +128,11 @@ def unGetTBMQueue[A](queue: TBMQueue[A], x: A) -> STM[Unit] =
     unGetTBMQueue :: TBMQueue a -> a -> STM ()
     -- puts an item back at the front, even if that makes it more than full
     """
-    _unless_closed(queue.closed, (), modifyTVar(queue.free, (.-1)) `seqM` unGetTQueue(queue.queue, x))
+    _unless_closed(
+        queue.closed,
+        (),
+        modifyTVar(queue.free, (.-1)) `seqM` unGetTQueue(queue.queue, x),
+    )
 
 
 def closeTBMQueue(queue: TBMQueue[T.Any]) -> STM[Unit] =

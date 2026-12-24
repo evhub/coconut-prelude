@@ -52,7 +52,11 @@ def _bandwidth(count_: int, waves: float[]) -> float:
 
     def roughness(q: int, t: float) -> float =
         """The norm of the density's qth derivative, once it's smoothed."""
-        2 * _math.pi ** (2 * q) * sum(i**q * a2 * _math.exp(-i * _math.pi**2 * t) for i, a2 in squares)
+        (
+            2
+            * _math.pi ** (2 * q)
+            * sum(i**q * a2 * _math.exp(-i * _math.pi**2 * t) for i, a2 in squares)
+        )
 
     def next_roughness(h: float, s: int) -> float =
         roughness(s, (2 * c * k0 / count_ / h) ** (2 / (3 + 2 * s))) where:
@@ -61,9 +65,16 @@ def _bandwidth(count_: int, waves: float[]) -> float:
 
     def error_at(t: float) -> float =
         t - (count_ * 2 * _math.sqrt(_math.pi) * h) ** (-0.4) if h > 0 else -_math.inf where:
-            h = reduce((h1, s) => next_roughness(h1, s) if h1 > 0 else 0.0, range(6, 1, -1), roughness(7, t))
+            h = reduce(
+                (h1, s) => next_roughness(h1, s) if h1 > 0 else 0.0,
+                range(6, 1, -1),
+                roughness(7, t),
+            )
 
-    return fromRoot(0.28 * count_ ** (-0.4), ridders(RiddersParam(riddersTol=AbsTol(1e-14)), (0, 0.1), error_at))
+    return fromRoot(
+        0.28 * count_ ** (-0.4),
+        ridders(RiddersParam(riddersTol=AbsTol(1e-14)), (0, 0.1), error_at),
+    )
 
 
 __all__ = [

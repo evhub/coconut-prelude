@@ -18,11 +18,15 @@ data MooreT[A, B](runMooreT: T.Any):
     """
 
     @staticmethod
-    def __pure__[C](x: C) -> MooreT[T.Any, C] = MooreT(pure((x, _ => MooreT.__pure__(x))))
+    def __pure__[C](x: C) -> MooreT[T.Any, C] = MooreT(
+        pure((x, _ => MooreT.__pure__(x)))
+    )
 
     def __fmap__[C](self, func: B -> C) -> MooreT[A, C] = self.__dimap__(ident, func)
 
-    def __ap__(self, other: MooreT[A, T.Any]) -> MooreT[A, T.Any] = self._with(((f, x) => f(x)), other)
+    def __ap__(self, other: MooreT[A, T.Any]) -> MooreT[A, T.Any] = self._with(
+        ((f, x) => f(x)), other
+    )
 
     def _with(self, func: (T.Any, T.Any) -> T.Any, other: MooreT[A, T.Any]) -> MooreT[A, T.Any] = MooreT(liftA2(
         (def ((x, step), (y, other_step)) => (func(x, y), z => step(z)._with(func, other_step(z)))),
@@ -32,7 +36,9 @@ data MooreT[A, B](runMooreT: T.Any):
     def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> MooreT[T.Any, T.Any] =
         MooreT(\fmap((def ((x, step)) => (g(x), y => step(f(y)).__dimap__(f, g))), self.runMooreT))
 
-    def __mappend__(self, other: MooreT[A, B]) -> MooreT[A, B] = self._with(mappend, other)
+    def __mappend__(self, other: MooreT[A, B]) -> MooreT[A, B] = self._with(
+        mappend, other
+    )
 
     @staticmethod
     def __mempty__() -> MooreT[T.Any, T.Any] = MooreT.__pure__(mempty)
@@ -63,7 +69,9 @@ def firstM(func: T.Any -> T.Any, m: MooreT[T.Any, T.Any]) -> MooreT[T.Any, T.Any
     -- does an action to each input
     """
     MooreT(\fmap((def ((x, step)) => (x, after(step))), m.runMooreT)) where:
-        def after(step: T.Any) -> T.Any = y => MooreT(func(y) `bind` (z => firstM(func, step(z)).runMooreT))
+        def after(step: T.Any) -> T.Any = y => MooreT(
+            func(y) `bind` (z => firstM(func, step(z)).runMooreT)
+        )
 
 
 def secondM(func: T.Any -> T.Any, m: MooreT[T.Any, T.Any]) -> MooreT[T.Any, T.Any] =

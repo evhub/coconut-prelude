@@ -15,9 +15,13 @@ data V3[A](x: A, y: A, z: A) from Vector[A]:
     data V3 a = V3 !a !a !a
     """
 
-    def __fmap__[B](self, func: A -> B) -> V3[B] = V3(func(self.x), func(self.y), func(self.z))
+    def __fmap__[B](self, func: A -> B) -> V3[B] = V3(
+        func(self.x), func(self.y), func(self.z)
+    )
 
-    def __bind__[B](self, func: A -> V3[B]) -> V3[B] = V3(func(self.x).x, func(self.y).y, func(self.z).z)
+    def __bind__[B](self, func: A -> V3[B]) -> V3[B] = V3(
+        func(self.x).x, func(self.y).y, func(self.z).z
+    )
 
 
 def cross(v: V3[T.Any], u: V3[T.Any]) -> V3[T.Any] =

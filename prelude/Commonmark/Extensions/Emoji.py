@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x705c70b8
+# __coconut_hash__ = 0x9044379
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/Emoji.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -106,67 +106,74 @@ from prelude.Commonmark.Inlines import InlineParser  #12 (line in Coconut source
 from prelude.Commonmark.Inlines import getOutput  #12 (line in Coconut source)
 from prelude.Commonmark.Inlines import startsWith  #12 (line in Coconut source)
 from prelude.Commonmark.Inlines import withAttributes  #12 (line in Coconut source)
-from prelude.Commonmark.Syntax import SyntaxSpec  #13 (line in Coconut source)
-from prelude.Commonmark.Tokens import Symbol  #14 (line in Coconut source)
-from prelude.Commonmark.Tokens import WordChars  #14 (line in Coconut source)
-from prelude.Commonmark.Tokens import untokenize  #14 (line in Coconut source)
-from prelude.Commonmark.TokParsers import symbol  #15 (line in Coconut source)
-from prelude.Commonmark.TokParsers import takeWhileTok  #15 (line in Coconut source)
-from prelude.Text.Emoji import emojiFromAlias  #16 (line in Coconut source)
-from prelude.Text.Parsec import lazy  #17 (line in Coconut source)
-from prelude.Text.Parsec import parserFail  #17 (line in Coconut source)
-from prelude.Text.Parsec import try_  #17 (line in Coconut source)
+from prelude.Commonmark.Syntax import SyntaxSpec  #18 (line in Coconut source)
+from prelude.Commonmark.Tokens import Symbol  #19 (line in Coconut source)
+from prelude.Commonmark.Tokens import WordChars  #19 (line in Coconut source)
+from prelude.Commonmark.Tokens import untokenize  #19 (line in Coconut source)
+from prelude.Commonmark.TokParsers import symbol  #20 (line in Coconut source)
+from prelude.Commonmark.TokParsers import takeWhileTok  #20 (line in Coconut source)
+from prelude.Text.Emoji import emojiFromAlias  #21 (line in Coconut source)
+from prelude.Text.Parsec import lazy  #22 (line in Coconut source)
+from prelude.Text.Parsec import parserFail  #22 (line in Coconut source)
+from prelude.Text.Parsec import try_  #22 (line in Coconut source)
 
 
-@overloaded  #20 (line in Coconut source)
-@_coconut_tco  #21 (line in Coconut source)
-def emoji(tp: T.Any, name: str, text: str) -> T.Any:  #21 (line in Coconut source)
+@overloaded  #25 (line in Coconut source)
+@_coconut_tco  #26 (line in Coconut source)
+def emoji(tp: T.Any, name: str, text: str) -> T.Any:  #26 (line in Coconut source)
     """
     emoji :: HasEmoji a => Text -> Text -> a
     -- from its name, and the emoji itself. First, it's given the type of the
     --  result, which implements this with a static method __emoji__
-    """  #26 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("HasEmoji", tp)  #27 (line in Coconut source)
+    """  #31 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("HasEmoji", tp)  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(emoji)  #20 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(emoji)  #25 (line in Coconut source)
 
 
-@instance(Html)  #30 (line in Coconut source)
-class _HtmlEmoji():  #31 (line in Coconut source)
-    @staticmethod  #32 (line in Coconut source)
-    @_coconut_tco  #33 (line in Coconut source)
-    def __emoji__(name: str, text: str) -> Html:  #33 (line in Coconut source)
-        return _coconut_tail_call_of(addAttribute)(("class", "emoji"), addAttribute(("data-emoji", name), htmlInline("span", htmlText(text))))  #34 (line in Coconut source)
+@instance(Html)  #35 (line in Coconut source)
+class _HtmlEmoji():  #36 (line in Coconut source)
+    @staticmethod  #37 (line in Coconut source)
+    @_coconut_tco  #38 (line in Coconut source)
+    def __emoji__(name: str, text: str) -> Html:  #38 (line in Coconut source)
+        return _coconut_tail_call_of(addAttribute)(  #39 (line in Coconut source)
+            ("class", "emoji"),  #40 (line in Coconut source)
+            addAttribute(("data-emoji", name), htmlInline("span", htmlText(text))))  #41 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #34 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #39 (line in Coconut source)
 
-@lazy  #37 (line in Coconut source)
-@do  #38 (line in Coconut source)
-async def _parse_emoji() -> InlineParser[T.Any]:  #39 (line in Coconut source)
-    await symbol(":")  #40 (line in Coconut source)
-    toks = await takeWhileTok(lambda tok: (isinstance)(tok.tokType, WordChars) or tok.tokContents in ("_", "+", "-"))  #41 (line in Coconut source)
-    await symbol(":")  #42 (line in Coconut source)
-    output = await getOutput  #43 (line in Coconut source)
-    name = untokenize(toks)  #44 (line in Coconut source)
-    return maybe(parserFail("emoji not found"), lambda found: pure(emoji(output, name, found)), emojiFromAlias(name))  #45 (line in Coconut source)
+@lazy  #45 (line in Coconut source)
+@do  #46 (line in Coconut source)
+async def _parse_emoji() -> InlineParser[T.Any]:  #47 (line in Coconut source)
+    await symbol(":")  #48 (line in Coconut source)
+    toks = await takeWhileTok(  #49 (line in Coconut source)
+        lambda tok: (isinstance)(tok.tokType, WordChars) or tok.tokContents in ("_", "+", "-"))  #50 (line in Coconut source)
+    await symbol(":")  #52 (line in Coconut source)
+    output = await getOutput  #53 (line in Coconut source)
+    name = untokenize(toks)  #54 (line in Coconut source)
+    return maybe(  #55 (line in Coconut source)
+        parserFail("emoji not found"),  #56 (line in Coconut source)
+        lambda found: pure(emoji(output, name, found)),  #57 (line in Coconut source)
+        emojiFromAlias(name))  #58 (line in Coconut source)
 
 
 #: parseEmoji :: (Monad m, HasEmoji a) => InlineParser m a
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_emoji)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_emoji)  #45 (line in Coconut source)
 
 
-parseEmoji: InlineParser[T.Any] = try_(_parse_emoji)  #49 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #49 (line in Coconut source)
+parseEmoji: InlineParser[T.Any] = try_(_parse_emoji)  #63 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #63 (line in Coconut source)
 
 #: emojiSpec :: (Monad m, IsBlock il bl, IsInline il, HasEmoji il) => SyntaxSpec m il bl
-emojiSpec = SyntaxSpec(syntaxInlineParsers=[startsWith([Symbol(":"),], withAttributes(parseEmoji)),])  #52 (line in Coconut source)
+emojiSpec = SyntaxSpec(  #66 (line in Coconut source)
+    syntaxInlineParsers=[startsWith([Symbol(":"),], withAttributes(parseEmoji)),])  #67 (line in Coconut source)
 
 
-__all__ = [  #55 (line in Coconut source)
-    "emoji",  #56 (line in Coconut source)
-    "parseEmoji",  #57 (line in Coconut source)
-    "emojiSpec"]  #58 (line in Coconut source)
+__all__ = [  #71 (line in Coconut source)
+    "emoji",  #72 (line in Coconut source)
+    "parseEmoji",  #73 (line in Coconut source)
+    "emojiSpec"]  #74 (line in Coconut source)

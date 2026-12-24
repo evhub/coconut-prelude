@@ -103,8 +103,12 @@ _AFTER_SCAN = re.compile(rb"\xff+[^\x00\xd0-\xd7\xff]")
 case def _step:
     """What's known after a mark."""
     type(state: _State, mark: _Mark) -> _State
-    case(state, (0xDB, inside, _)) = state |> (.tables = {**state.tables, **_quantization_tables(inside)})
-    case(state, (0xC4, inside, _)) = state |> (.codes = {**state.codes, **_code_tables(inside)})
+    case(state, (0xDB, inside, _)) = state |> (
+        .tables = {**state.tables, **_quantization_tables(inside)}
+    )
+    case(state, (0xC4, inside, _)) = state |> (
+        .codes = {**state.codes, **_code_tables(inside)}
+    )
     case(state, (0xDD, inside, _)) = state |> (.restart = unpack_from(">H", inside)[0])
     case(state, (0xC0 or 0xC1 or 0xC2, inside, _)) = state |> (.frame = _frame(inside))
     case(_, (kind, _, _) if 0xC3 <= kind <= 0xCF):
@@ -113,10 +117,15 @@ case def _step:
         _scan(state, inside, contents)
         return state
     case(state, (0xE0, inside, _) if inside[:5] == b"JFIF\0" and len(inside) >= 12) =
-        state |> (.metas = mappend(state.metas, _resolution(*unpack_from(">BHH", inside, 7))))
+        state |> (
+            .metas = mappend(state.metas, _resolution(*unpack_from(">BHH", inside, 7)))
+        )
     case(state, (0xE1, inside, _) if inside[:6] == b"Exif\0\0") =
         state |> (.metas = mappend(state.metas, _exif(inside[6:])))
-    case(state, (0xEE, inside, _) if inside[:5] == b"Adobe" and len(inside) >= 12) = state |> (.adobe = inside[11])
+    case(
+        state,
+        (0xEE, inside, _) if inside[:5] == b"Adobe" and len(inside) >= 12
+    ) = state |> (.adobe = inside[11])
     case(state, _) = state
 
 
@@ -161,7 +170,10 @@ def _code_tables(inside: bytes) -> T.Mapping[(int; int), Lookup]:
             return None
         kind, sizes = inside[at], take_bytes(inside, at + 1, 16)
         symbols = take_bytes(inside, at + 17, sum(sizes))
-        return (((kind >> 4, kind & 15), lookup_table(sizes, symbols)), at + 17 + len(symbols))
+        return (
+            ((kind >> 4, kind & 15), lookup_table(sizes, symbols)),
+            at + 17 + len(symbols),
+        )
 
     return dict(unfold(next_table, 0))
 
@@ -173,9 +185,14 @@ def _frame(inside: bytes) -> _Frame:
     given = [(name, both >> 4, both & 15, table) for name, both, table in (
         take_bytes(inside, 6 + 3 * i, 3) for i in range(how_many)
     )]
-    if not all(0 < across <= 4 and 0 < down <= 4 for _, across, down, _ in given) or not given:
+    if (
+        not all(0 < across <= 4 and 0 < down <= 4 for _, across, down, _ in given)
+        or not given
+    ):
         raise ImageError("Invalid sampling factor")
-    most_across, most_down = max(across for _, across, _, _ in given), max(down for _, _, down, _ in given)
+    most_across, most_down = (
+        max(across for _, across, _, _ in given), max(down for _, _, down, _ in given)
+    )
     columns, rows = _up(width, 8 * most_across), _up(height, 8 * most_down)
     components = [
         Component(
@@ -217,7 +234,9 @@ def _scan(state: _State, inside: bytes, contents: bytes) -> None:
     if not parts or last > 63 or first > last:
         raise ImageError("Invalid scan")
     groups = (_up(frame.width, 8 * frame.across), _up(frame.height, 8 * frame.down))
-    read_scan(Scan(parts, first, last, both >> 4, both & 15), contents, groups, state.restart)
+    read_scan(
+        Scan(parts, first, last, both >> 4, both & 15), contents, groups, state.restart
+    )
 
 
 _NO_CODES: Lookup = [(16, 0, 0)] * 65536
@@ -246,20 +265,37 @@ def _widened(line: bytes, frame: _Frame, part: Component) -> bytes:
 
 case def _colored:
     """An image from its planes, by the names of its components and what Adobe's programs say."""
-    type(names: T.Tuple[int, ...], adobe: int?, width: int, height: int, planes: T.List[bytes]) -> Image[T.Any]
+    type(
+        names: T.Tuple[int, ...],
+        adobe: int?,
+        width: int,
+        height: int,
+        planes: T.List[bytes],
+    ) -> Image[T.Any]
     case((_,), _, width, height, planes) = Image(width, height, planes[0], Pixel8)
-    case((_, _), _, width, height, planes) = Image(width, height, interleaved(planes), PixelYA8)
+    case((_, _), _, width, height, planes) = Image(
+        width, height, interleaved(planes), PixelYA8
+    )
     case(names, adobe, width, height, planes if len(names) == 3) =
-        Image(width, height, interleaved(planes), PixelRGB8 if adobe == 0 or bytes(names) == b"RGB" else PixelYCbCr8)
+        Image(
+            width,
+            height,
+            interleaved(planes),
+            PixelRGB8 if adobe == 0 or bytes(names) == b"RGB" else PixelYCbCr8,
+        )
     case(_, 2, width, height, [*colors, key]):
         # (these are the opposite of what they should be)
-        rgb = convertImage(PixelRGB8, Image(width, height, interleaved(colors), PixelYCbCr8)).imageData
+        rgb = convertImage(
+            PixelRGB8, Image(width, height, interleaved(colors), PixelYCbCr8)
+        ).imageData
         planes = [rgb[0::3], rgb[1::3], rgb[2::3], key.translate(_OPPOSITE)]
         return Image(width, height, interleaved(planes), PixelCMYK8)
     case(names, adobe, width, height, planes if len(names) == 4) = Image(
         width,
         height,
-        interleaved(planes if adobe is None else [plane.translate(_OPPOSITE) for plane in planes]),
+        interleaved(
+            planes if adobe is None else [plane.translate(_OPPOSITE) for plane in planes]
+        ),
         PixelCMYK8
     )
     case(_, _, _, _, _):
@@ -277,7 +313,11 @@ def _decode(contents: bytes) -> (Image[T.Any]; Metadatas):
     if not state.tables:
         raise ImageError("Invalid JPG file, no quantization table")
     planes = [
-        _plane(frame, part, state.tables.get(part.table) ?? next(iter(state.tables.values())))
+        _plane(
+            frame,
+            part,
+            state.tables.get(part.table) ?? next(iter(state.tables.values())),
+        )
         for part in frame.components
     ]
     names = tuple(part.name for part in frame.components)
@@ -320,8 +360,13 @@ def _written(tp: T.Any, quality: int) -> T.List[_Written]:
             _Written(3, 1, chroma, CHROMA_CODES, 1),
         ]
     if tp is PixelRGB8 or tp is PixelCMYK8:
-        return [_Written(name, 1, luma, LUMA_CODES, 0) for name in (b"RGB" if tp is PixelRGB8 else b"CMYK")]
-    raise TypeError(f"JPEG files can't have {tp.__name__}s (convertImage changes their type)")
+        return [
+            _Written(name, 1, luma, LUMA_CODES, 0)
+            for name in (b"RGB" if tp is PixelRGB8 else b"CMYK")
+        ]
+    raise TypeError(
+        f"JPEG files can't have {tp.__name__}s (convertImage changes their type)"
+    )
 
 
 def _blocks(img: Image[T.Any], i: int, shrunk: int) -> (int, int) -> T.List[int]:
@@ -335,20 +380,36 @@ def _blocks(img: Image[T.Any], i: int, shrunk: int) -> (int, int) -> T.List[int]
         for line in (plane[y * wide : (y + 1) * wide] for y in range(high))
     ]
     lines = padded if shrunk == 1 else [
-        [a + b + c + d >> 2 for a, b, c, d in zip(top[0::2], top[1::2], under[0::2], under[1::2])]
+        [
+            a + b + c + d >> 2
+            for a, b, c, d in zip(top[0::2], top[1::2], under[0::2], under[1::2])
+        ]
         for top, under in zip(padded[0::2], padded[1::2] + padded[-1:])
     ]
     return (x, y) => [
-        n - 128 for row in range(y * 8, y * 8 + 8) for n in lines[min(row, len(lines) - 1)][x * 8 : x * 8 + 8]
+        n - 128
+        for row in range(y * 8, y * 8 + 8)
+        for n in lines[min(row, len(lines) - 1)][x * 8 : x * 8 + 8]
     ]
 
 
 def _bits_of(n: int) -> str =
     """The bits of a number. Those of negative ones are the opposite, so that they start with a 0."""
-    "" if not n else f"{n:b}" if n > 0 else f"{(1 << (-n).bit_length()) - 1 + n:0{(-n).bit_length()}b}"
+    (
+        ""
+        if not n
+        else f"{n:b}"
+        if n > 0
+        else f"{(1 << (-n).bit_length()) - 1 + n:0{(-n).bit_length()}b}"
+    )
 
 
-def _coded(coefficients: T.List[int], before: int, firsts: T.Mapping[int, str], others: T.Mapping[int, str]) -> str:
+def _coded(
+    coefficients: T.List[int],
+    before: int,
+    firsts: T.Mapping[int, str],
+    others: T.Mapping[int, str],
+) -> str:
     """The bits of a block, whose coefficients are in the order that they're stored in."""
     change = _bits_of(coefficients[0] - before)
     kept = [(i, n) for i, n in enumerate(coefficients) if n and i]
@@ -360,11 +421,18 @@ def _coded(coefficients: T.List[int], before: int, firsts: T.Mapping[int, str], 
     places = zip([0, *(i for i, _ in kept)], (i for i, _ in kept))
     ended = kept and kept[-1][0] == 63
     return "".join(
-        [firsts[len(change)], change, *map(coded, places, (n for _, n in kept)), "" if ended else others[0]]
+        [
+            firsts[len(change)],
+            change,
+            *map(coded, places, (n for _, n in kept)),
+            "" if ended else others[0],
+        ]
     )
 
 
-def _divided(n: int, by: int) -> int = (n + by // 2) // by if n >= 0 else -((by // 2 - n) // by)
+def _divided(n: int, by: int) -> int = (
+    (n + by // 2) // by if n >= 0 else -((by // 2 - n) // by)
+)
 
 
 def _scan_contents(img: Image[T.Any], parts: T.List[_Written]) -> bytes:
@@ -384,7 +452,9 @@ def _scan_contents(img: Image[T.Any], parts: T.List[_Written]) -> bytes:
         )
 
         def coefficients(x: int, y: int) -> T.List[int]:
-            found = [_divided(n, by * 8) for n, by in zip(forward(block_at(x, y)), part.table)]
+            found = [
+                _divided(n, by * 8) for n, by in zip(forward(block_at(x, y)), part.table)
+            ]
             return [found[at] for at in ZIGZAG[:64]]
 
         blocks = [coefficients(x, y) for x, y in places]
@@ -397,13 +467,23 @@ def _scan_contents(img: Image[T.Any], parts: T.List[_Written]) -> bytes:
 
     bits = "".join(flatten(zip(*starmap(coded_part, enumerate(parts)))))
     whole = bits + "1" * (-len(bits) % 8)
-    return int("1" + whole, 2).to_bytes(len(whole) // 8 + 1, "big")[1:].replace(b"\xff", b"\xff\0")
+    return (
+        int("1" + whole, 2)
+        .to_bytes(len(whole) // 8 + 1, "big")[1:]
+        .replace(b"\xff", b"\xff\0")
+    )
 
 
-def _mark(kind: int, inside: bytes) -> bytes = pack(">BBH", 0xFF, kind, len(inside) + 2) + inside
+def _mark(kind: int, inside: bytes) -> bytes = (
+    pack(">BBH", 0xFF, kind, len(inside) + 2) + inside
+)
 
 
-def encodeDirectJpegAtQualityWithMetadata(quality: int, metas: Metadatas, img: Image[T.Any]) -> bytes:
+def encodeDirectJpegAtQualityWithMetadata(
+    quality: int,
+    metas: Metadatas,
+    img: Image[T.Any],
+) -> bytes:
     """
     encodeDirectJpegAtQualityWithMetadata :: JpgEncodable px => Word8 -> Metadatas -> Image px -> ByteString
     -- of Pixel8s, PixelYCbCr8s, PixelRGB8s, or PixelCMYK8s, at a quality up to 100
@@ -420,23 +500,56 @@ def encodeDirectJpegAtQualityWithMetadata(quality: int, metas: Metadatas, img: I
     return b"".join([
         b"\xff\xd8",
         *(
-            [_mark(0xE0, b"JFIF\0\x01\x02\x01" + pack(">HHBB", metas[DpiX()], metas[DpiY()], 0, 0))]
+            [
+                _mark(
+                    0xE0,
+                    b"JFIF\0\x01\x02\x01" + pack(
+                        ">HHBB", metas[DpiX()], metas[DpiY()], 0, 0
+                    ),
+                )
+            ]
             if is_jfif and DpiX() in metas and DpiY() in metas
             else []
         ),
-        *([_mark(0xE1, b"Exif\0\0II\x2a\0\x08\0\0\0" + write_directory(exif, 8))] if exif else []),
+        *(
+            [_mark(0xE1, b"Exif\0\0II\x2a\0\x08\0\0\0" + write_directory(exif, 8))]
+            if exif
+            else []
+        ),
         *([] if is_jfif else [_mark(0xEE, b"Adobe\0\x64\0\0\0\0\0")]),
         _mark(0xDB, b"".join(
-            bytes([number, *(part.table[at] for at in ZIGZAG[:64])]) for number, part in tables.items()
+            bytes([number, *(part.table[at] for at in ZIGZAG[:64])])
+            for number, part in tables.items()
         )),
-        _mark(0xC0, frame + b"".join(bytes([part.name, part.detail * 17, part.number]) for part in parts)),
+        _mark(
+            0xC0,
+            frame + b"".join(
+                bytes([part.name, part.detail * 17, part.number]) for part in parts
+            ),
+        ),
         _mark(0xC4, b"".join(
             bytes([kind << 4 | number, *sizes]) + symbols
             for number, part in tables.items()
             for kind, (sizes, symbols) in enumerate(part.codes)
         )),
-        _mark(0xDA, bytes([len(parts), *flatten((part.name, part.number * 17) for part in parts), 0, 63, 0])),
-        _scan_contents(img |> (.imageData = img.imageData.translate(_OPPOSITE)) if is_opposite else img, parts),
+        _mark(
+            0xDA,
+            bytes(
+                [
+                    len(parts),
+                    *flatten((part.name, part.number * 17) for part in parts),
+                    0,
+                    63,
+                    0,
+                ]
+            ),
+        ),
+        _scan_contents(
+            img |> (
+                .imageData = img.imageData.translate(_OPPOSITE)
+            ) if is_opposite else img,
+            parts,
+        ),
         b"\xff\xd9",
     ])
 
@@ -456,7 +569,11 @@ def encodeJpegAtQuality(quality: int, img: Image[PixelYCbCr8]) -> bytes =
     encodeJpegAtQualityWithMetadata(quality, Metadatas(), img)
 
 
-def encodeJpegAtQualityWithMetadata(quality: int, metas: Metadatas, img: Image[PixelYCbCr8]) -> bytes =
+def encodeJpegAtQualityWithMetadata(
+    quality: int,
+    metas: Metadatas,
+    img: Image[PixelYCbCr8],
+) -> bytes =
     """
     encodeJpegAtQualityWithMetadata :: Word8 -> Metadatas -> Image PixelYCbCr8 -> ByteString
     """

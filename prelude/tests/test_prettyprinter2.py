@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x26c7398c
+# __coconut_hash__ = 0x31ebe1b0
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_prettyprinter2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -143,87 +143,103 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_layout_smart)  #23 (line i
 def test_layout_smart_agrees_when_all_fits() -> None:  #37 (line in Coconut source)
     items = P.align(P.list([P.pretty("x" * (i % 9)) for i in range(300)]))  #38 (line in Coconut source)
     assert at_width(80, items, P.layoutSmart) == at_width(80, items)  #39 (line in Coconut source)
-    nested = reduce(lambda doc, _: P.group(P.hang(1, P.vsep(["a", doc]))), range(200), P.pretty("end"))  #40 (line in Coconut source)
-    assert at_width(40, nested, P.layoutSmart).splitlines()[-1].strip().endswith("end")  #41 (line in Coconut source)
+    nested = reduce(  #40 (line in Coconut source)
+        lambda doc, _: P.group(P.hang(1, P.vsep(["a", doc]))), range(200), P.pretty("end"))  #41 (line in Coconut source)
+    assert at_width(40, nested, P.layoutSmart).splitlines()[-1].strip().endswith("end")  #43 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_layout_smart_agrees_when_all_fits)  #37 (line in Coconut source)
 
 
-def test_fuse() -> None:  #44 (line in Coconut source)
-    doc = P.hcat(["a", "b", P.nest(2, P.hcat(["c", "d", P.line, "e"]))])  #45 (line in Coconut source)
-    deep = P.fuse(P.Deep(), doc)  #46 (line in Coconut source)
-    assert str(deep) == str(doc) == "abcd\n  e"  #47 (line in Coconut source)
-    assert P.layoutPretty(P.defaultLayoutOptions, deep) == (P.SText("ab"), P.SText("cd"), P.SLine(2), P.SText("e"))  #48 (line in Coconut source)
-    assert P.fuse(P.Shallow(), P.hcat(["a",] * 20000)) == P.pretty("a" * 20000)  #49 (line in Coconut source)
+def test_fuse() -> None:  #46 (line in Coconut source)
+    doc = P.hcat(["a", "b", P.nest(2, P.hcat(["c", "d", P.line, "e"]))])  #47 (line in Coconut source)
+    deep = P.fuse(P.Deep(), doc)  #48 (line in Coconut source)
+    assert str(deep) == str(doc) == "abcd\n  e"  #49 (line in Coconut source)
+    assert P.layoutPretty(P.defaultLayoutOptions, deep) == (  #50 (line in Coconut source)
+        P.SText("ab"), P.SText("cd"), P.SLine(2), P.SText("e"))  #51 (line in Coconut source)
+    assert P.fuse(P.Shallow(), P.hcat(["a",] * 20000)) == P.pretty("a" * 20000)  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_fuse)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_fuse)  #46 (line in Coconut source)
 
 
-annotated = (_coconut_op_U3c_U2b_U3e)(P.pretty("hello"), P.annotate("b", P.hcat(["wor", P.annotate("i", "ld")])) + "!")  #52 (line in Coconut source)
-stream = P.layoutPretty(P.defaultLayoutOptions, annotated)  #53 (line in Coconut source)
+annotated = ((_coconut_op_U3c_U2b_U3e)(  #56 (line in Coconut source)
+    P.pretty("hello"), P.annotate("b", P.hcat(["wor", P.annotate("i", "ld")])) + "!"))  #57 (line in Coconut source)
+stream = P.layoutPretty(P.defaultLayoutOptions, annotated)  #59 (line in Coconut source)
 
 
-def test_stream_annotations() -> None:  #56 (line in Coconut source)
-    assert P.unAnnotateS(stream) == P.layoutPretty(P.defaultLayoutOptions, P.unAnnotate(annotated))  #57 (line in Coconut source)
-    assert P.reAnnotateS(str.upper, stream) == P.layoutPretty(  #58 (line in Coconut source)
-        P.defaultLayoutOptions, P.reAnnotate(str.upper, annotated))  #59 (line in Coconut source)
-    only_i = P.alterAnnotationsS(lambda a: Just(a) if a == "i" else nothing, stream)  #61 (line in Coconut source)
-    assert Stack.renderSimplyDecorated(ident, const("<"), const(">"), only_i) == "hello wor<ld>!"  #62 (line in Coconut source)
+def test_stream_annotations() -> None:  #62 (line in Coconut source)
+    assert P.unAnnotateS(stream) == P.layoutPretty(  #63 (line in Coconut source)
+        P.defaultLayoutOptions, P.unAnnotate(annotated))  #64 (line in Coconut source)
+    assert P.reAnnotateS(str.upper, stream) == P.layoutPretty(  #66 (line in Coconut source)
+        P.defaultLayoutOptions, P.reAnnotate(str.upper, annotated))  #67 (line in Coconut source)
+    only_i = P.alterAnnotationsS(lambda a: Just(a) if a == "i" else nothing, stream)  #69 (line in Coconut source)
+    assert (  #70 (line in Coconut source)
+        Stack.renderSimplyDecorated(ident, const("<"), const(">"), only_i)  #71 (line in Coconut source)
+        == "hello wor<ld>!")  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stream_annotations)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stream_annotations)  #62 (line in Coconut source)
 
 
-def test_remove_trailing_whitespace() -> None:  #65 (line in Coconut source)
-    doc = P.vsep(["a  ", P.hcat(["b", " ", " "]), P.annotate("x", "c  "), "d"])  #66 (line in Coconut source)
-    trimmed = P.removeTrailingWhitespace(P.layoutPretty(P.defaultLayoutOptions, doc))  #67 (line in Coconut source)
-    assert P.renderString(trimmed) == "a\nb\nc  \nd"  #68 (line in Coconut source)
+def test_remove_trailing_whitespace() -> None:  #76 (line in Coconut source)
+    doc = P.vsep(["a  ", P.hcat(["b", " ", " "]), P.annotate("x", "c  "), "d"])  #77 (line in Coconut source)
+    trimmed = P.removeTrailingWhitespace(P.layoutPretty(P.defaultLayoutOptions, doc))  #78 (line in Coconut source)
+    assert P.renderString(trimmed) == "a\nb\nc  \nd"  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_remove_trailing_whitespace)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_remove_trailing_whitespace)  #76 (line in Coconut source)
 
 
-def test_decorated() -> None:  #71 (line in Coconut source)
-    assert Stack.renderSimplyDecorated(ident, lambda a: f"<{a}>", lambda a: f"</{a}>", stream) == "hello <b>wor<i>ld</i></b>!"  #72 (line in Coconut source)
-    tree = Tree.treeForm(stream)  #73 (line in Coconut source)
-    html = lambda tag, inside: f"<{tag}>{inside}</{tag}>"  #74 (line in Coconut source)
-    assert Tree.renderSimplyDecorated(ident, html, tree) == "hello <b>wor<i>ld</i></b>!"  #75 (line in Coconut source)
-    assert Tree.renderSimplyDecorated(ident, html, Tree.unAnnotateST(tree)) == "hello world!"  #76 (line in Coconut source)
-    twice = Tree.alterAnnotationsST(lambda a: [a, "u"], tree)  #77 (line in Coconut source)
-    assert Tree.renderSimplyDecorated(ident, html, twice) == "hello <b><u>wor<i><u>ld</u></i></u></b>!"  #78 (line in Coconut source)
-    assert Tree.treeForm(()) == Tree.STEmpty()  #79 (line in Coconut source)
+def test_decorated() -> None:  #82 (line in Coconut source)
+    assert (  #83 (line in Coconut source)
+        Stack.renderSimplyDecorated(ident, lambda a: f"<{a}>", lambda a: f"</{a}>", stream)  #84 (line in Coconut source)
+        == "hello <b>wor<i>ld</i></b>!")  #85 (line in Coconut source)
+    tree = Tree.treeForm(stream)  #87 (line in Coconut source)
+    html = lambda tag, inside: f"<{tag}>{inside}</{tag}>"  #88 (line in Coconut source)
+    assert Tree.renderSimplyDecorated(ident, html, tree) == "hello <b>wor<i>ld</i></b>!"  #89 (line in Coconut source)
+    assert (  #90 (line in Coconut source)
+        Tree.renderSimplyDecorated(ident, html, Tree.unAnnotateST(tree))  #91 (line in Coconut source)
+        == "hello world!")  #92 (line in Coconut source)
+    twice = Tree.alterAnnotationsST(lambda a: [a, "u"], tree)  #94 (line in Coconut source)
+    assert (  #95 (line in Coconut source)
+        Tree.renderSimplyDecorated(ident, html, twice)  #96 (line in Coconut source)
+        == "hello <b><u>wor<i><u>ld</u></i></u></b>!")  #97 (line in Coconut source)
+    assert Tree.treeForm(()) == Tree.STEmpty()  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_decorated)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_decorated)  #82 (line in Coconut source)
 
 
-def test_decorated_with_effects() -> None:  #82 (line in Coconut source)
-    tick = (lambda _: modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))  #83 (line in Coconut source)
-    assert execState(Stack.renderSimplyDecoratedA(tick, tick, tick, stream), 0) == len(stream)  #84 (line in Coconut source)
+def test_decorated_with_effects() -> None:  #102 (line in Coconut source)
+    tick = (lambda _: modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))  #103 (line in Coconut source)
+    assert execState(Stack.renderSimplyDecoratedA(tick, tick, tick, stream), 0) == len(  #104 (line in Coconut source)
+        stream)  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_decorated_with_effects)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_decorated_with_effects)  #102 (line in Coconut source)
 
 
-def test_terminal() -> None:  #87 (line in Coconut source)
-    style = (mappend)(Term.color(Term.Red()), Term.bold)  #88 (line in Coconut source)
-    doc = P.annotate(style, P.hcat(["a", P.annotate(Term.underlined, "b"), "c"])) + "d"  #89 (line in Coconut source)
-    rendered = Term.renderStrict(P.layoutPretty(P.defaultLayoutOptions, doc))  #90 (line in Coconut source)
-    assert rendered == "\x1b[0;1;91ma\x1b[0;4;1;91mb\x1b[0;1;91mc\x1b[0md", _coconut_assert_msg('rendered == "\\x1b[0;1;91ma\\x1b[0;4;1;91mb\\x1b[0;1;91mc\\x1b[0md"', 'rendered', rendered)  #91 (line in Coconut source)
-    assert (mappend)(Term.color(Term.Red()), Term.colorDull(Term.Blue())) == Term.color(Term.Red())  #92 (line in Coconut source)
+def test_terminal() -> None:  #109 (line in Coconut source)
+    style = (mappend)(Term.color(Term.Red()), Term.bold)  #110 (line in Coconut source)
+    doc = P.annotate(style, P.hcat(["a", P.annotate(Term.underlined, "b"), "c"])) + "d"  #111 (line in Coconut source)
+    rendered = Term.renderStrict(P.layoutPretty(P.defaultLayoutOptions, doc))  #112 (line in Coconut source)
+    assert rendered == "\x1b[0;1;91ma\x1b[0;4;1;91mb\x1b[0;1;91mc\x1b[0md", _coconut_assert_msg('rendered == "\\x1b[0;1;91ma\\x1b[0;4;1;91mb\\x1b[0;1;91mc\\x1b[0md"', 'rendered', rendered)  #113 (line in Coconut source)
+    assert (mappend)(Term.color(Term.Red()), Term.colorDull(Term.Blue())) == Term.color(  #114 (line in Coconut source)
+        Term.Red())  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_terminal)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_terminal)  #109 (line in Coconut source)
 
 
-def test_text(capsys: T.Any) -> None:  #95 (line in Coconut source)
-    lorem = "Lorem ipsum dolor sit amet, consectetur adipisicing elit"  #96 (line in Coconut source)
-    assert at_width(20, reflow(lorem)) == "Lorem ipsum dolor\nsit amet,\nconsectetur\nadipisicing elit"  #97 (line in Coconut source)
-    assert str(P.tupled(words("a b"))) == "(a, b)"  #98 (line in Coconut source)
-    unIO(putDocW(5, reflow("ab cd ef")))  #99 (line in Coconut source)
-    assert capsys.readouterr().out == "ab cd\nef"  #100 (line in Coconut source)
-    assert str((_coconut_op_U3c_U2b_U3e)(bullet, d6699quotes("x"))) == "• “x”"  #101 (line in Coconut source)
+def test_text(capsys: T.Any) -> None:  #119 (line in Coconut source)
+    lorem = "Lorem ipsum dolor sit amet, consectetur adipisicing elit"  #120 (line in Coconut source)
+    assert (  #121 (line in Coconut source)
+        at_width(20, reflow(lorem))  #122 (line in Coconut source)
+        == "Lorem ipsum dolor\nsit amet,\nconsectetur\nadipisicing elit")  #123 (line in Coconut source)
+    assert str(P.tupled(words("a b"))) == "(a, b)"  #125 (line in Coconut source)
+    unIO(putDocW(5, reflow("ab cd ef")))  #126 (line in Coconut source)
+    assert capsys.readouterr().out == "ab cd\nef"  #127 (line in Coconut source)
+    assert str((_coconut_op_U3c_U2b_U3e)(bullet, d6699quotes("x"))) == "• “x”"  #128 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_text)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_text)  #119 (line in Coconut source)

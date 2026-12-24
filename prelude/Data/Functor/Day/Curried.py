@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x703534e
+# __coconut_hash__ = 0x31d59af
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Functor/Day/Curried.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -127,113 +127,114 @@ class Curried(_coconut.typing.NamedTuple("Curried", [("runCurried", '_coconut.ty
         __reduce__ = _coconut_data_reduce  #13 (line in Coconut source)
 
     def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Curried:  #18 (line in Coconut source)
-        return Curried(lambda gs: self.runCurried(fmap(lambda g: _coconut_base_compose(func, (g, 0, False)), gs)))  #18 (line in Coconut source)
+        return Curried(  #18 (line in Coconut source)
+            lambda gs: self.runCurried(fmap(lambda g: _coconut_base_compose(func, (g, 0, False)), gs)))  #19 (line in Coconut source)
 
 
-    @staticmethod  #20 (line in Coconut source)
-    def __pure__(x: T.Any) -> Curried:  #21 (line in Coconut source)
-        return Curried(lambda gs: fmap(lambda g: g(x), gs))  #21 (line in Coconut source)
+    @staticmethod  #22 (line in Coconut source)
+    def __pure__(x: T.Any) -> Curried:  #23 (line in Coconut source)
+        return Curried(lambda gs: fmap(lambda g: g(x), gs))  #23 (line in Coconut source)
 
 
-    @_coconut_tco  #23 (line in Coconut source)
-    def __ap__(self, other: Curried) -> Curried:  #23 (line in Coconut source)
-        return _coconut_tail_call_of(rap)(self, other)  #23 (line in Coconut source)
+    @_coconut_tco  #25 (line in Coconut source)
+    def __ap__(self, other: Curried) -> Curried:  #25 (line in Coconut source)
+        return _coconut_tail_call_of(rap)(self, other)  #25 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCurried',))  #23 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCurried',))  #25 (line in Coconut source)
 
-@_coconut_tco  #26 (line in Coconut source)
-def runCurried(c: Curried, gs: T.Any) -> T.Any:  #26 (line in Coconut source)
+@_coconut_tco  #28 (line in Coconut source)
+def runCurried(c: Curried, gs: T.Any) -> T.Any:  #28 (line in Coconut source)
     """
     runCurried :: Curried g h a -> g (a -> r) -> h r
-    """  #29 (line in Coconut source)
-    return _coconut_tail_call_of(c.runCurried)(gs)  #30 (line in Coconut source)
+    """  #31 (line in Coconut source)
+    return _coconut_tail_call_of(c.runCurried)(gs)  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runCurried)  #26 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runCurried)  #28 (line in Coconut source)
 
 
-def rap(fs: Curried, xs: Curried) -> Curried:  #33 (line in Coconut source)
+def rap(fs: Curried, xs: Curried) -> Curried:  #35 (line in Coconut source)
     """
     rap :: Functor f => Curried f g (a -> b) -> Curried g h a -> Curried f h b
-    """  #36 (line in Coconut source)
-    return Curried(lambda gs: xs.runCurried(fs.runCurried(fmap((lambda g: lambda f: _coconut_base_compose(f, (g, 0, False))), gs))))  #37 (line in Coconut source)
+    """  #38 (line in Coconut source)
+    return Curried(lambda gs: xs.runCurried(fs.runCurried(fmap((lambda g: lambda f: _coconut_base_compose(f, (g, 0, False))), gs))))  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rap)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rap)  #35 (line in Coconut source)
 
 
-def liftCurried(xs: T.Any) -> Curried:  #40 (line in Coconut source)
+def liftCurried(xs: T.Any) -> Curried:  #42 (line in Coconut source)
     """
     liftCurried :: Applicative f => f a -> Curried f f a
-    """  #43 (line in Coconut source)
-    return Curried(lambda gs: ap(gs, xs))  #44 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return Curried(lambda gs: ap(gs, xs))  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftCurried)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftCurried)  #42 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def lowerCurried(c: Curried) -> T.Any:  #47 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def lowerCurried(c: Curried) -> T.Any:  #49 (line in Coconut source)
     """
     lowerCurried :: Applicative f => Curried f g a -> g a
-    """  #50 (line in Coconut source)
-    return _coconut_tail_call_of(c.runCurried)(pure(ident))  #51 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return _coconut_tail_call_of(c.runCurried)(pure(ident))  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerCurried)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lowerCurried)  #49 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def applied(d: Day) -> T.Any:  #54 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def applied(d: Day) -> T.Any:  #56 (line in Coconut source)
     """
     applied :: Functor f => Day f (Curried f g) a -> g a
-    """  #57 (line in Coconut source)
-    return _coconut_tail_call_of(d.right.runCurried)(fmap(lambda x: lambda y: d.func(x, y), d.left))  #58 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    return _coconut_tail_call_of(d.right.runCurried)(fmap(lambda x: lambda y: d.func(x, y), d.left))  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(applied)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(applied)  #56 (line in Coconut source)
 
 
-def unapplied(xs: T.Any) -> Curried:  #61 (line in Coconut source)
+def unapplied(xs: T.Any) -> Curried:  #63 (line in Coconut source)
     """
     unapplied :: g a -> Curried f (Day f g) a
-    """  #64 (line in Coconut source)
-    return Curried(lambda fs: Day(fs, xs, (_coconut_back_pipe)))  #65 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return Curried(lambda fs: Day(fs, xs, (_coconut_back_pipe)))  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unapplied)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unapplied)  #63 (line in Coconut source)
 
 
-def toCurried(nat: _coconut.typing.Callable[[Day], T.Any], xs: T.Any) -> Curried:  #68 (line in Coconut source)
+def toCurried(nat: _coconut.typing.Callable[[Day], T.Any], xs: T.Any) -> Curried:  #70 (line in Coconut source)
     """
     toCurried :: (forall x. Day g k x -> h x) -> k a -> Curried g h a
-    """  #71 (line in Coconut source)
-    return Curried(lambda gs: nat(Day(gs, xs, (_coconut_back_pipe))))  #72 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return Curried(lambda gs: nat(Day(gs, xs, (_coconut_back_pipe))))  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toCurried)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toCurried)  #70 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def fromCurried(nat: _coconut.typing.Callable[[T.Any], Curried], d: Day) -> T.Any:  #75 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def fromCurried(nat: _coconut.typing.Callable[[T.Any], Curried], d: Day) -> T.Any:  #77 (line in Coconut source)
     """
     fromCurried :: Functor f => (forall a. k a -> Curried f h a) -> Day f k b -> h b
-    """  #78 (line in Coconut source)
-    return _coconut_tail_call_of(nat(d.right).runCurried)(fmap(lambda x: lambda y: d.func(x, y), d.left))  #79 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(nat(d.right).runCurried)(fmap(lambda x: lambda y: d.func(x, y), d.left))  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromCurried)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromCurried)  #77 (line in Coconut source)
 
 
-__all__ = [  #82 (line in Coconut source)
-    "Curried",  #83 (line in Coconut source)
-    "runCurried",  #84 (line in Coconut source)
-    "rap",  #85 (line in Coconut source)
-    "liftCurried",  #86 (line in Coconut source)
-    "lowerCurried",  #87 (line in Coconut source)
-    "applied",  #88 (line in Coconut source)
-    "unapplied",  #89 (line in Coconut source)
-    "toCurried",  #90 (line in Coconut source)
-    "fromCurried"]  #91 (line in Coconut source)
+__all__ = [  #84 (line in Coconut source)
+    "Curried",  #85 (line in Coconut source)
+    "runCurried",  #86 (line in Coconut source)
+    "rap",  #87 (line in Coconut source)
+    "liftCurried",  #88 (line in Coconut source)
+    "lowerCurried",  #89 (line in Coconut source)
+    "applied",  #90 (line in Coconut source)
+    "unapplied",  #91 (line in Coconut source)
+    "toCurried",  #92 (line in Coconut source)
+    "fromCurried"]  #93 (line in Coconut source)

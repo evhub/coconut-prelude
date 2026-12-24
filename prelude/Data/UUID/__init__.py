@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x43b30754
+# __coconut_hash__ = 0x1e14c850
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/UUID/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -197,210 +197,212 @@ class UUID(_coconut.typing.NamedTuple("UUID", [("number", 'int')])):  #22 (line 
     @staticmethod  #64 (line in Coconut source)
     @_coconut_tco  #65 (line in Coconut source)
     def __parseJSONKey__(text: str) -> Either[str, UUID]:  #65 (line in Coconut source)
-        return _coconut_tail_call_of(maybe)(Left("Invalid UUID"), Right, fromString(text))  #65 (line in Coconut source)
+        return _coconut_tail_call_of(maybe)(  #65 (line in Coconut source)
+            Left("Invalid UUID"), Right, fromString(text))  #66 (line in Coconut source)
 
 
-    @_coconut_tco  #67 (line in Coconut source)
-    def __hashWithSalt__(self, salt: int) -> int:  #67 (line in Coconut source)
-        return _coconut_tail_call_of(hashUsing)(toByteString, salt, self)  #67 (line in Coconut source)
+    @_coconut_tco  #69 (line in Coconut source)
+    def __hashWithSalt__(self, salt: int) -> int:  #69 (line in Coconut source)
+        return _coconut_tail_call_of(hashUsing)(toByteString, salt, self)  #69 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('number',))  #67 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('number',))  #69 (line in Coconut source)
 
-def _versioned(version: int, number: int) -> UUID:  #70 (line in Coconut source)
-    """A UUID with the bits of a number, other than those that say what kind it is."""  #71 (line in Coconut source)
-    return UUID(number & ~(0xF000 << 64 | 0xC000 << 48) | version << 76 | 0x8000 << 48)  #72 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_versioned)  #70 (line in Coconut source)
+def _versioned(version: int, number: int) -> UUID:  #72 (line in Coconut source)
+    """A UUID with the bits of a number, other than those that say what kind it is."""  #73 (line in Coconut source)
+    return UUID(number & ~(0xF000 << 64 | 0xC000 << 48) | version << 76 | 0x8000 << 48)  #74 (line in Coconut source)
 
 
-def _from_bytes(bs: bytes) -> UUID:  #75 (line in Coconut source)
-    return UUID(int.from_bytes(bs, "big"))  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_versioned)  #72 (line in Coconut source)
+
+
+def _from_bytes(bs: bytes) -> UUID:  #77 (line in Coconut source)
+    return UUID(int.from_bytes(bs, "big"))  #77 (line in Coconut source)
 
 
 #: nil :: UUID
 #: -- the one that's all zeros
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_bytes)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_bytes)  #77 (line in Coconut source)
 
 
-nil: UUID = UUID(0)  #80 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #80 (line in Coconut source)
+nil: UUID = UUID(0)  #82 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #82 (line in Coconut source)
 
 
-def null(uuid: UUID) -> bool:  #83 (line in Coconut source)
+def null(uuid: UUID) -> bool:  #85 (line in Coconut source)
     """
     null :: UUID -> Bool
     -- whether it's nil
-    """  #87 (line in Coconut source)
-    return uuid == nil  #88 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return uuid == nil  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #85 (line in Coconut source)
 
 
-def toString(uuid: UUID) -> str:  #91 (line in Coconut source)
+def toString(uuid: UUID) -> str:  #93 (line in Coconut source)
     """
     toString :: UUID -> String
     -- in lower case, with hyphens
-    """  #95 (line in Coconut source)
-    _coconut_where_digits_0 = f"{uuid.number:032x}"  #97 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    _coconut_where_digits_0 = f"{uuid.number:032x}"  #99 (line in Coconut source)
 
 
-    return "-".join((_coconut_where_digits_0[:8], _coconut_where_digits_0[8:12], _coconut_where_digits_0[12:16], _coconut_where_digits_0[16:20], _coconut_where_digits_0[20:]))  #96 (line in Coconut source)
+    return "-".join((_coconut_where_digits_0[:8], _coconut_where_digits_0[8:12], _coconut_where_digits_0[12:16], _coconut_where_digits_0[16:20], _coconut_where_digits_0[20:]))  #98 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toString)  #91 (line in Coconut source)
-
-
-_text = re.compile("-".join((f"[0-9a-fA-F]{{{n}}}" for n in (8, 4, 4, 4, 12))))  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toString)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def fromString(s: str) -> Maybe[UUID]:  #103 (line in Coconut source)
+_text = re.compile("-".join((f"[0-9a-fA-F]{{{n}}}" for n in (8, 4, 4, 4, 12))))  #102 (line in Coconut source)
+
+
+@_coconut_tco  #105 (line in Coconut source)
+def fromString(s: str) -> Maybe[UUID]:  #105 (line in Coconut source)
     """
     fromString :: String -> Maybe UUID
     -- in upper or lower case; the hyphens are needed
-    """  #107 (line in Coconut source)
-    if _text.fullmatch(s):  #108 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(UUID(int(s.replace("-", ""), 16)))  #108 (line in Coconut source)
-    return nothing  #108 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    if _text.fullmatch(s):  #110 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(UUID(int(s.replace("-", ""), 16)))  #110 (line in Coconut source)
+    return nothing  #110 (line in Coconut source)
 
 
 #: toText :: UUID -> Text
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromString)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromString)  #105 (line in Coconut source)
 
 
-toText = toString  #112 (line in Coconut source)
+toText = toString  #114 (line in Coconut source)
 #: fromText :: Text -> Maybe UUID
-fromText = fromString  #114 (line in Coconut source)
+fromText = fromString  #116 (line in Coconut source)
 
 
-@_coconut_tco  #117 (line in Coconut source)
-def toASCIIBytes(uuid: UUID) -> bytes:  #117 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
+def toASCIIBytes(uuid: UUID) -> bytes:  #119 (line in Coconut source)
     """
     toASCIIBytes :: UUID -> ByteString
-    """  #120 (line in Coconut source)
-    return _coconut_tail_call_of(toString(uuid).encode)()  #121 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return _coconut_tail_call_of(toString(uuid).encode)()  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toASCIIBytes)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toASCIIBytes)  #119 (line in Coconut source)
 
 
-@_coconut_tco  #124 (line in Coconut source)
-def fromASCIIBytes(bs: bytes) -> Maybe[UUID]:  #124 (line in Coconut source)
+@_coconut_tco  #126 (line in Coconut source)
+def fromASCIIBytes(bs: bytes) -> Maybe[UUID]:  #126 (line in Coconut source)
     """
     fromASCIIBytes :: ByteString -> Maybe UUID
-    """  #127 (line in Coconut source)
-    return _coconut_tail_call_of(fromString)(bs.decode("latin-1"))  #128 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return _coconut_tail_call_of(fromString)(bs.decode("latin-1"))  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromASCIIBytes)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromASCIIBytes)  #126 (line in Coconut source)
 
 
-toLazyASCIIBytes = toASCIIBytes  #131 (line in Coconut source)
-fromLazyASCIIBytes = fromASCIIBytes  #132 (line in Coconut source)
+toLazyASCIIBytes = toASCIIBytes  #133 (line in Coconut source)
+fromLazyASCIIBytes = fromASCIIBytes  #134 (line in Coconut source)
 
 
-@_coconut_tco  #135 (line in Coconut source)
-def toByteString(uuid: UUID) -> bytes:  #135 (line in Coconut source)
+@_coconut_tco  #137 (line in Coconut source)
+def toByteString(uuid: UUID) -> bytes:  #137 (line in Coconut source)
     """
     toByteString :: UUID -> ByteString
     -- its 16 bytes
-    """  #139 (line in Coconut source)
-    return _coconut_tail_call_of(uuid.number.to_bytes)(16, "big")  #140 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return _coconut_tail_call_of(uuid.number.to_bytes)(16, "big")  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toByteString)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toByteString)  #137 (line in Coconut source)
 
 
-@_coconut_tco  #143 (line in Coconut source)
-def fromByteString(bs: bytes) -> Maybe[UUID]:  #143 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
+def fromByteString(bs: bytes) -> Maybe[UUID]:  #145 (line in Coconut source)
     """
     fromByteString :: ByteString -> Maybe UUID
     -- for 16 bytes
-    """  #147 (line in Coconut source)
-    if len(bs) == 16:  #148 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(_from_bytes(bs))  #148 (line in Coconut source)
-    return nothing  #148 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    if len(bs) == 16:  #150 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_from_bytes(bs))  #150 (line in Coconut source)
+    return nothing  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromByteString)  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromByteString)  #145 (line in Coconut source)
 
 
-@_coconut_tco  #151 (line in Coconut source)
-def toWords(uuid: UUID) -> (_coconut.typing.Tuple[int, int, int, int]):  #151 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def toWords(uuid: UUID) -> (_coconut.typing.Tuple[int, int, int, int]):  #153 (line in Coconut source)
     """
     toWords :: UUID -> (Word32, Word32, Word32, Word32)
-    """  #154 (line in Coconut source)
-    return _coconut_tail_call_of(T.cast)(T.Any, _parts(uuid, 4, 32))  #155 (line in Coconut source)
+    """  #156 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast)(T.Any, _parts(uuid, 4, 32))  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toWords)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toWords)  #153 (line in Coconut source)
 
 
-@_coconut_tco  #158 (line in Coconut source)
-def fromWords(w0: int, w1: int, w2: int, w3: int) -> UUID:  #158 (line in Coconut source)
+@_coconut_tco  #160 (line in Coconut source)
+def fromWords(w0: int, w1: int, w2: int, w3: int) -> UUID:  #160 (line in Coconut source)
     """
     fromWords :: Word32 -> Word32 -> Word32 -> Word32 -> UUID
-    """  #161 (line in Coconut source)
-    return _coconut_tail_call_of(_joined)(32, (w0, w1, w2, w3))  #162 (line in Coconut source)
+    """  #163 (line in Coconut source)
+    return _coconut_tail_call_of(_joined)(32, (w0, w1, w2, w3))  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWords)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWords)  #160 (line in Coconut source)
 
 
-@_coconut_tco  #165 (line in Coconut source)
-def toWords64(uuid: UUID) -> (_coconut.typing.Tuple[int, int]):  #165 (line in Coconut source)
+@_coconut_tco  #167 (line in Coconut source)
+def toWords64(uuid: UUID) -> (_coconut.typing.Tuple[int, int]):  #167 (line in Coconut source)
     """
     toWords64 :: UUID -> (Word64, Word64)
-    """  #168 (line in Coconut source)
-    return _coconut_tail_call_of(T.cast)(T.Any, _parts(uuid, 2, 64))  #169 (line in Coconut source)
+    """  #170 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast)(T.Any, _parts(uuid, 2, 64))  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toWords64)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toWords64)  #167 (line in Coconut source)
 
 
-@_coconut_tco  #172 (line in Coconut source)
-def fromWords64(w0: int, w1: int) -> UUID:  #172 (line in Coconut source)
+@_coconut_tco  #174 (line in Coconut source)
+def fromWords64(w0: int, w1: int) -> UUID:  #174 (line in Coconut source)
     """
     fromWords64 :: Word64 -> Word64 -> UUID
-    """  #175 (line in Coconut source)
-    return _coconut_tail_call_of(_joined)(64, (w0, w1))  #176 (line in Coconut source)
+    """  #177 (line in Coconut source)
+    return _coconut_tail_call_of(_joined)(64, (w0, w1))  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWords64)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWords64)  #174 (line in Coconut source)
 
 
-def _parts(uuid: UUID, n: int, bits: int) -> T.Tuple[int, ...]:  #179 (line in Coconut source)
-    return tuple((uuid.number >> bits * i & (1 << bits) - 1 for i in reversed(range(n))))  #180 (line in Coconut source)
+def _parts(uuid: UUID, n: int, bits: int) -> T.Tuple[int, ...]:  #181 (line in Coconut source)
+    return tuple((uuid.number >> bits * i & (1 << bits) - 1 for i in reversed(range(n))))  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parts)  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parts)  #181 (line in Coconut source)
 
 
-def _joined(bits: int, parts: _coconut.typing.Iterable[int]) -> UUID:  #183 (line in Coconut source)
-    return UUID(reduce(lambda number, part: number << bits | int(part) & (1 << bits) - 1, parts, 0))  #184 (line in Coconut source)
+def _joined(bits: int, parts: _coconut.typing.Iterable[int]) -> UUID:  #185 (line in Coconut source)
+    return UUID(  #186 (line in Coconut source)
+        reduce(lambda number, part: number << bits | int(part) & (1 << bits) - 1, parts, 0))  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #185 (line in Coconut source)
 
 
-__all__ = [  #187 (line in Coconut source)
-    "UUID",  #188 (line in Coconut source)
-    "nil",  #189 (line in Coconut source)
-    "null",  #190 (line in Coconut source)
-    "toString",  #191 (line in Coconut source)
-    "fromString",  #192 (line in Coconut source)
-    "toText",  #193 (line in Coconut source)
-    "fromText",  #194 (line in Coconut source)
-    "toASCIIBytes",  #195 (line in Coconut source)
-    "fromASCIIBytes",  #196 (line in Coconut source)
-    "toLazyASCIIBytes",  #197 (line in Coconut source)
-    "fromLazyASCIIBytes",  #198 (line in Coconut source)
-    "toByteString",  #199 (line in Coconut source)
-    "fromByteString",  #200 (line in Coconut source)
-    "toWords",  #201 (line in Coconut source)
-    "fromWords",  #202 (line in Coconut source)
-    "toWords64",  #203 (line in Coconut source)
-    "fromWords64"]  #204 (line in Coconut source)
+__all__ = [  #191 (line in Coconut source)
+    "UUID",  #192 (line in Coconut source)
+    "nil",  #193 (line in Coconut source)
+    "null",  #194 (line in Coconut source)
+    "toString",  #195 (line in Coconut source)
+    "fromString",  #196 (line in Coconut source)
+    "toText",  #197 (line in Coconut source)
+    "fromText",  #198 (line in Coconut source)
+    "toASCIIBytes",  #199 (line in Coconut source)
+    "fromASCIIBytes",  #200 (line in Coconut source)
+    "toLazyASCIIBytes",  #201 (line in Coconut source)
+    "fromLazyASCIIBytes",  #202 (line in Coconut source)
+    "toByteString",  #203 (line in Coconut source)
+    "fromByteString",  #204 (line in Coconut source)
+    "toWords",  #205 (line in Coconut source)
+    "fromWords",  #206 (line in Coconut source)
+    "toWords64",  #207 (line in Coconut source)
+    "fromWords64"]  #208 (line in Coconut source)

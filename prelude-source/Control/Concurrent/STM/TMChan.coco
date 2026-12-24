@@ -12,7 +12,11 @@ import typing as T
 from prelude.base.classes import bind, \fmap
 from prelude.base.io import IO
 from prelude.base.types import Maybe, Unit
-from prelude.Control.Concurrent.STM.TMQueue import _nothing_if_closed, _retry_unless_closed, _unless_closed
+from prelude.Control.Concurrent.STM.TMQueue import (
+    _nothing_if_closed,
+    _retry_unless_closed,
+    _unless_closed,
+)
 from prelude.Control.Concurrent.STM.TChan import (
     TChan,
     newTChan,
@@ -37,7 +41,9 @@ data TMChan[A](chan: TChan, closed: TVar):
 
 
 #: newTMChan :: STM (TMChan a)
-newTMChan: STM[TMChan[T.Any]] = newTChan `bind` (q => newTVar(False) |> fmap$(TMChan$(q)))
+newTMChan: STM[TMChan[T.Any]] = newTChan `bind` (
+    q => newTVar(False) |> fmap$(TMChan$(q))
+)
 
 #: newTMChanIO :: IO (TMChan a)
 newTMChanIO: IO[TMChan[T.Any]] = newTChanIO |> fmap$(q => TMChan(q, TVar(False)))
@@ -45,10 +51,14 @@ newTMChanIO: IO[TMChan[T.Any]] = newTChanIO |> fmap$(q => TMChan(q, TVar(False))
 
 #: newBroadcastTMChan :: STM (TMChan a)
 #: -- write-only: only its duplicates (dupTMChan) can be read
-newBroadcastTMChan: STM[TMChan[T.Any]] = newBroadcastTChan `bind` (q => newTVar(False) |> fmap$(TMChan$(q)))
+newBroadcastTMChan: STM[TMChan[T.Any]] = newBroadcastTChan `bind` (
+    q => newTVar(False) |> fmap$(TMChan$(q))
+)
 
 #: newBroadcastTMChanIO :: IO (TMChan a)
-newBroadcastTMChanIO: IO[TMChan[T.Any]] = newBroadcastTChanIO |> fmap$(q => TMChan(q, TVar(False)))
+newBroadcastTMChanIO: IO[TMChan[T.Any]] = newBroadcastTChanIO |> fmap$(
+    q => TMChan(q, TVar(False))
+)
 
 
 def dupTMChan[A](chan: TMChan[A]) -> STM[TMChan[A]] =

@@ -75,7 +75,9 @@ def splitDrive(p: str) -> (str; str) =
     """
     (p[:end], p[end:]) where:
         drive, rest = _path.splitdrive(p)
-        end = len(p) - len(rest.lstrip(pathSeparators)) if drive or _os.name != "nt" else 0
+        end = (
+            len(p) - len(rest.lstrip(pathSeparators)) if drive or _os.name != "nt" else 0
+        )
 
 
 def takeDrive(p: str) -> str =
@@ -246,7 +248,11 @@ def splitFileName(p: str) -> (str; str) =
     --  directory of a bare file name is "./"
     """
     (directory or "." + pathSeparator, name) where:
-        name = p.rstrip(pathSeparators) |> _path.basename if p and not isPathSeparator(p[-1]) else ""
+        name = (
+            p.rstrip(pathSeparators) |> _path.basename
+            if p and not isPathSeparator(p[-1])
+            else ""
+        )
         directory = p[: len(p) - len(name)]
 
 
@@ -343,7 +349,10 @@ def splitDirectories(p: str) -> T.List[str] =
     splitDirectories :: FilePath -> [FilePath]
     -- splitDirectories("/dir/file.txt") == ["/", "dir", "file.txt"]
     """
-    [part if part == pathSeparator else part.rstrip(pathSeparators) for part in splitPath(p)]
+    [
+        part if part == pathSeparator else part.rstrip(pathSeparators)
+        for part in splitPath(p)
+    ]
 
 
 def joinPath(parts: str$[]) -> str =
@@ -361,9 +370,13 @@ def normalise(p: str) -> str =
     """
     core + pathSeparator if body and ends_with_separator else core or ("." + pathSeparator if ends_with_separator else ".") where:
         root = pathSeparator if p.startswith(pathSeparator) else ""
-        body = pathSeparator.join(part for part in p.split(pathSeparator) if part not in ("", "."))
+        body = pathSeparator.join(
+            part for part in p.split(pathSeparator) if part not in ("", ".")
+        )
         core = root + body
-        ends_with_separator = p.endswith(pathSeparator) or p.endswith(pathSeparator + ".")
+        ends_with_separator = p.endswith(pathSeparator) or p.endswith(
+            pathSeparator + "."
+        )
 
 
 def makeRelative(root: str, p: str) -> str =
@@ -372,7 +385,11 @@ def makeRelative(root: str, p: str) -> str =
     -- p relative to root, if p is inside root (otherwise p)
     """
     rel + pathSeparator if inside and rel != "." and hasTrailingPathSeparator(p) else rel if inside else p where:
-        inside = bool(root) and _path.commonpath([_path.abspath(root), _path.abspath(p)]) == _path.abspath(root)
+        inside = (
+            bool(root)
+            and _path.commonpath([_path.abspath(root), _path.abspath(p)])
+            == _path.abspath(root)
+        )
         rel = _path.relpath(p, root) if inside else p
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xecdb1012
+# __coconut_hash__ = 0xc82fe0a9
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/BFS.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -234,98 +234,101 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_path)  #88 (line in Coconut so
 
 
 def _bft(v: int, g: _Graph) -> _coconut.typing.Iterable[T.Any]:  #91 (line in Coconut source)
-    return (p for p, _ in breadthFirst(_coconut.operator.itemgetter((0)), lambda p, c: ((w, p) for w in suc_(c)), [(v, None),], g))  #92 (line in Coconut source)
+    return (  #92 (line in Coconut source)
+        p  #93 (line in Coconut source)
+        for p,  #94 (line in Coconut source)
+        _ in breadthFirst(_coconut.operator.itemgetter((0)), lambda p, c: ((w, p) for w in suc_(c)), [(v, None),], g))  #95 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bft)  #91 (line in Coconut source)
 
 
-def bft(v: int, g: _Graph) -> RTree:  #95 (line in Coconut source)
+def bft(v: int, g: _Graph) -> RTree:  #99 (line in Coconut source)
     """
     bft :: Graph gr => Node -> gr a b -> RTree
     -- the paths of fewest edges from each node back to v
-    """  #99 (line in Coconut source)
-    return [_path(p) for p in _bft(v, g)]  #100 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return [_path(p) for p in _bft(v, g)]  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bft)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bft)  #99 (line in Coconut source)
 
 
-def esp(s: int, t: int, g: _Graph) -> Path:  #103 (line in Coconut source)
+def esp(s: int, t: int, g: _Graph) -> Path:  #107 (line in Coconut source)
     """
     esp :: Graph gr => Node -> Node -> gr a b -> Path
     -- the path of fewest edges from s to t, or [] if there's none
-    """  #107 (line in Coconut source)
-    return next((_path(p) for p in _bft(s, g) if p[0] == t), [])[::-1]  #108 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return next((_path(p) for p in _bft(s, g) if p[0] == t), [])[::-1]  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(esp)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(esp)  #107 (line in Coconut source)
 
 
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #111 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #115 (line in Coconut source)
 
-def _lbft(v: int, g: Gr[T.Any, _coconut_typevar_B_2], keep: _coconut.typing.Callable[[LEdge[_coconut_typevar_B_2]], bool]) -> _coconut.typing.Iterable[T.Any]:  #111 (line in Coconut source)
-    """The paths of labeled nodes to v along the edges that satisfy keep."""  #112 (line in Coconut source)
-    first = next((l for _, _, l in out(g, v)), None)  #113 (line in Coconut source)
-    following = lambda p, c: (((w, l), p) for w, l in lsuc_(c) if keep((c[1], w, l)))  #114 (line in Coconut source)
-    return (p for p, _ in breadthFirst(lambda p: p[0][0], following, [((v, first), None),], g))  #115 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lbft)  #111 (line in Coconut source)
+def _lbft(v: int, g: Gr[T.Any, _coconut_typevar_B_2], keep: _coconut.typing.Callable[[LEdge[_coconut_typevar_B_2]], bool]) -> _coconut.typing.Iterable[T.Any]:  #115 (line in Coconut source)
+    """The paths of labeled nodes to v along the edges that satisfy keep."""  #116 (line in Coconut source)
+    first = next((l for _, _, l in out(g, v)), None)  #117 (line in Coconut source)
+    following = lambda p, c: (((w, l), p) for w, l in lsuc_(c) if keep((c[1], w, l)))  #118 (line in Coconut source)
+    return (p for p, _ in breadthFirst(lambda p: p[0][0], following, [((v, first), None),], g))  #119 (line in Coconut source)
 
 
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lbft)  #115 (line in Coconut source)
 
-def lbft(v: int, g: Gr[T.Any, _coconut_typevar_B_3]) -> LRTree[_coconut_typevar_B_3]:  #118 (line in Coconut source)
+
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #122 (line in Coconut source)
+
+def lbft(v: int, g: Gr[T.Any, _coconut_typevar_B_3]) -> LRTree[_coconut_typevar_B_3]:  #122 (line in Coconut source)
     """
     lbft :: Graph gr => Node -> gr a b -> LRTree b
     -- like bft, with each node labeled with that of the edge to it (which for
     --  v doesn't mean anything)
-    """  #123 (line in Coconut source)
-    return [LPath(_path(p)) for p in _lbft(v, g, const(True))] if out(g, v) else [LPath([]),]  #124 (line in Coconut source)
+    """  #127 (line in Coconut source)
+    return [LPath(_path(p)) for p in _lbft(v, g, const(True))] if out(g, v) else [LPath([]),]  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lbft)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lbft)  #122 (line in Coconut source)
 
 
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #127 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #131 (line in Coconut source)
 
-@_coconut_tco  #127 (line in Coconut source)
-def lesp(s: int, t: int, g: Gr[T.Any, _coconut_typevar_B_4]) -> LPath[_coconut_typevar_B_4]:  #127 (line in Coconut source)
+@_coconut_tco  #131 (line in Coconut source)
+def lesp(s: int, t: int, g: Gr[T.Any, _coconut_typevar_B_4]) -> LPath[_coconut_typevar_B_4]:  #131 (line in Coconut source)
     """
     lesp :: Graph gr => Node -> Node -> gr a b -> LPath b
     -- like esp, with labels
-    """  #131 (line in Coconut source)
-    if out(g, s):  #132 (line in Coconut source)
-        return _coconut_tail_call_of(_lesp)(s, t, g, const(True))  #132 (line in Coconut source)
-    return _coconut_tail_call_of(LPath)([])  #132 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    if out(g, s):  #136 (line in Coconut source)
+        return _coconut_tail_call_of(_lesp)(s, t, g, const(True))  #136 (line in Coconut source)
+    return _coconut_tail_call_of(LPath)([])  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lesp)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lesp)  #131 (line in Coconut source)
 
 
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #135 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #139 (line in Coconut source)
 
-@_coconut_tco  #135 (line in Coconut source)
-def _lesp(s: int, t: int, g: Gr[T.Any, _coconut_typevar_B_5], keep: _coconut.typing.Callable[[LEdge[_coconut_typevar_B_5]], bool]) -> LPath[_coconut_typevar_B_5]:  #135 (line in Coconut source)
-    return _coconut_tail_call_of(LPath)(next((_path(p) for p in _lbft(s, g, keep) if p[0][0] == t), [])[::-1])  #136 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lesp)  #135 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def _lesp(s: int, t: int, g: Gr[T.Any, _coconut_typevar_B_5], keep: _coconut.typing.Callable[[LEdge[_coconut_typevar_B_5]], bool]) -> LPath[_coconut_typevar_B_5]:  #139 (line in Coconut source)
+    return _coconut_tail_call_of(LPath)(next((_path(p) for p in _lbft(s, g, keep) if p[0][0] == t), [])[::-1])  #140 (line in Coconut source)
 
 
-__all__ = [  #139 (line in Coconut source)
-    "RTree",  #140 (line in Coconut source)
-    "LRTree",  #141 (line in Coconut source)
-    "bfsnWith",  #142 (line in Coconut source)
-    "bfsWith",  #143 (line in Coconut source)
-    "bfsn",  #144 (line in Coconut source)
-    "bfs",  #145 (line in Coconut source)
-    "leveln",  #146 (line in Coconut source)
-    "level",  #147 (line in Coconut source)
-    "bfen",  #148 (line in Coconut source)
-    "bfe",  #149 (line in Coconut source)
-    "bft",  #150 (line in Coconut source)
-    "esp",  #151 (line in Coconut source)
-    "lbft",  #152 (line in Coconut source)
-    "lesp"]  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lesp)  #139 (line in Coconut source)
+
+
+__all__ = [  #143 (line in Coconut source)
+    "RTree",  #144 (line in Coconut source)
+    "LRTree",  #145 (line in Coconut source)
+    "bfsnWith",  #146 (line in Coconut source)
+    "bfsWith",  #147 (line in Coconut source)
+    "bfsn",  #148 (line in Coconut source)
+    "bfs",  #149 (line in Coconut source)
+    "leveln",  #150 (line in Coconut source)
+    "level",  #151 (line in Coconut source)
+    "bfen",  #152 (line in Coconut source)
+    "bfe",  #153 (line in Coconut source)
+    "bft",  #154 (line in Coconut source)
+    "esp",  #155 (line in Coconut source)
+    "lbft",  #156 (line in Coconut source)
+    "lesp"]  #157 (line in Coconut source)

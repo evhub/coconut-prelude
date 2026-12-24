@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5f3f28d2
+# __coconut_hash__ = 0xe2864961
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Development/Shake/Config.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -375,73 +375,74 @@ class ConfigKeysQ(_coconut.collections.namedtuple("ConfigKeysQ", ()), RuleResult
 @_coconut_tco  #79 (line in Coconut source)
 def _using(get: _coconut.typing.Callable[[], Action[frozendict[str, str]]]) -> Rules[Unit]:  #79 (line in Coconut source)
     return _coconut_tail_call_of((seqM))(  #80 (line in Coconut source)
-        (seqM)(  #82 (line in Coconut source)
-        addOracle(ConfigQ, lambda question: (fmap)(lambda config: _lookup(config, question.name), get())),  #81 (line in Coconut source)
-        addOracle(ConfigKeysQ, lambda _: (fmap)(sorted, get()))),  #82 (line in Coconut source)
-        pure(()))  #83 (line in Coconut source)
+        (seqM)(  #84 (line in Coconut source)
+        addOracle(  #81 (line in Coconut source)
+            ConfigQ, lambda question: (fmap)(lambda config: _lookup(config, question.name), get())),  #82 (line in Coconut source)
+        addOracle(ConfigKeysQ, lambda _: (fmap)(sorted, get()))),  #84 (line in Coconut source)
+        pure(()))  #85 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_using)  #79 (line in Coconut source)
 
 
-@_coconut_tco  #87 (line in Coconut source)
-def _lookup(config: frozendict[str, str], name: str) -> Maybe[str]:  #87 (line in Coconut source)
-    if name in config:  #88 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(config[name])  #88 (line in Coconut source)
-    return nothing  #88 (line in Coconut source)
+@_coconut_tco  #89 (line in Coconut source)
+def _lookup(config: frozendict[str, str], name: str) -> Maybe[str]:  #89 (line in Coconut source)
+    if name in config:  #90 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(config[name])  #90 (line in Coconut source)
+    return nothing  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lookup)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lookup)  #89 (line in Coconut source)
 
 
-@_coconut_tco  #91 (line in Coconut source)
-def usingConfigFile(path: str) -> Rules[Unit]:  #91 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def usingConfigFile(path: str) -> Rules[Unit]:  #93 (line in Coconut source)
     """
     usingConfigFile :: FilePath -> Rules ()
     -- where getConfig gets settings from
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(newCache(lambda _: (seqM)(need([path,]), liftAction(readConfigFile(path)))),  #96 (line in Coconut source)
-        (lambda get: _using(lambda: get(()))))  #97 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(newCache(lambda _: (seqM)(need([path,]), liftAction(readConfigFile(path)))),  #98 (line in Coconut source)
+        (lambda get: _using(lambda: get(()))))  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(usingConfigFile)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(usingConfigFile)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
-def usingConfig(config: T.Mapping[str, str]) -> Rules[Unit]:  #101 (line in Coconut source)
+@_coconut_tco  #103 (line in Coconut source)
+def usingConfig(config: T.Mapping[str, str]) -> Rules[Unit]:  #103 (line in Coconut source)
     """
     usingConfig :: HashMap String String -> Rules ()
-    """  #104 (line in Coconut source)
-    return _coconut_tail_call_of(_using)(lambda: pure(frozendict(config)))  #105 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    return _coconut_tail_call_of(_using)(lambda: pure(frozendict(config)))  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(usingConfig)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(usingConfig)  #103 (line in Coconut source)
 
 
-@_coconut_tco  #108 (line in Coconut source)
-def getConfig(name: str) -> Action[Maybe[str]]:  #108 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def getConfig(name: str) -> Action[Maybe[str]]:  #110 (line in Coconut source)
     """
     getConfig :: String -> Action (Maybe String)
     -- a setting; the rule runs again if it changes
-    """  #112 (line in Coconut source)
-    return _coconut_tail_call_of(askOracle)(ConfigQ(name))  #113 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of(askOracle)(ConfigQ(name))  #115 (line in Coconut source)
 
 
 #: getConfigKeys :: Action [String]
 #: -- the names of all of the settings, sorted
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getConfig)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getConfig)  #110 (line in Coconut source)
 
 
-getConfigKeys: Action[T.List[str]] = askOracle(ConfigKeysQ())  #118 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #118 (line in Coconut source)
+getConfigKeys: Action[T.List[str]] = askOracle(ConfigKeysQ())  #120 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #120 (line in Coconut source)
 
 
-__all__ = [  #121 (line in Coconut source)
-    "readConfigFile",  #122 (line in Coconut source)
-    "readConfigFileWithEnv",  #123 (line in Coconut source)
-    "ConfigQ",  #124 (line in Coconut source)
-    "ConfigKeysQ",  #125 (line in Coconut source)
-    "usingConfigFile",  #126 (line in Coconut source)
-    "usingConfig",  #127 (line in Coconut source)
-    "getConfig",  #128 (line in Coconut source)
-    "getConfigKeys"]  #129 (line in Coconut source)
+__all__ = [  #123 (line in Coconut source)
+    "readConfigFile",  #124 (line in Coconut source)
+    "readConfigFileWithEnv",  #125 (line in Coconut source)
+    "ConfigQ",  #126 (line in Coconut source)
+    "ConfigKeysQ",  #127 (line in Coconut source)
+    "usingConfigFile",  #128 (line in Coconut source)
+    "usingConfig",  #129 (line in Coconut source)
+    "getConfig",  #130 (line in Coconut source)
+    "getConfigKeys"]  #131 (line in Coconut source)

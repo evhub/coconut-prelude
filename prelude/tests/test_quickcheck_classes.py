@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x58df8b43
+# __coconut_hash__ = 0xd2b012c5
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_quickcheck_classes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -110,324 +110,365 @@ from prelude import nothing  #14 (line in Coconut source)
 from prelude import read  #14 (line in Coconut source)
 from prelude import show  #14 (line in Coconut source)
 from prelude import traverse  #14 (line in Coconut source)
-from prelude.Control.Monad.Free import liftF  #15 (line in Coconut source)
-from prelude.Control.Monad.Logic import Logic  #16 (line in Coconut source)
-from prelude.Control.Monad.Logic import observeAll  #16 (line in Coconut source)
-from prelude.Control.Monad.State import runState  #17 (line in Coconut source)
-from prelude.Control.Monad.State import state  #17 (line in Coconut source)
-from prelude.Control.Monad.Trans.Maybe import MaybeT  #18 (line in Coconut source)
-from prelude.Control.Monad.Trans.Maybe import runMaybeT  #18 (line in Coconut source)
-from prelude.Data.Functor.Const import Const  #19 (line in Coconut source)
-from prelude.Data.Functor.Identity import Identity  #20 (line in Coconut source)
-from prelude.Data.Functor.Reverse import Reverse  #21 (line in Coconut source)
-from prelude.Data.Int import Int8  #22 (line in Coconut source)
-from prelude.Data.List.NonEmpty import NonEmpty  #23 (line in Coconut source)
-from prelude.Data.Monoid import All  #24 (line in Coconut source)
-from prelude.Data.Monoid import Any  #24 (line in Coconut source)
-from prelude.Data.Monoid import First  #24 (line in Coconut source)
-from prelude.Data.Monoid import Sum  #24 (line in Coconut source)
-from prelude.Data.Proxy import Proxy  #25 (line in Coconut source)
-from prelude.Data.Semigroup import Max  #26 (line in Coconut source)
-from prelude.Data.Semigroup import Min  #26 (line in Coconut source)
-from prelude.Data.Traversable import fmapDefault  #27 (line in Coconut source)
-from prelude.Data.Traversable import foldMapDefault  #27 (line in Coconut source)
-from prelude.Data.These import These  #28 (line in Coconut source)
-from prelude.Data.Tree import Tree  #29 (line in Coconut source)
-from prelude.Data.Word import Word8  #30 (line in Coconut source)
-from prelude.Numeric.Natural import Natural  #31 (line in Coconut source)
-from prelude.Test.QuickCheck import arbitrary  #32 (line in Coconut source)
-from prelude.Test.QuickCheck import forAll  #32 (line in Coconut source)
-from prelude.Test.QuickCheck import isSuccess  #32 (line in Coconut source)
-from prelude.Test.QuickCheck import quickCheckWithResult  #32 (line in Coconut source)
-from prelude.Test.QuickCheck import resize  #32 (line in Coconut source)
-from prelude.Test.QuickCheck import stdArgs  #32 (line in Coconut source)
-from prelude.Test.QuickCheck.Classes import *  #33 (line in Coconut source)
-from prelude.Text.Read import readMaybe  #34 (line in Coconut source)
-from prelude.Validation import Validation  #35 (line in Coconut source)
-from prelude.base.io import unIO  #36 (line in Coconut source)
+from prelude.Control.Monad.Free import liftF  #27 (line in Coconut source)
+from prelude.Control.Monad.Logic import Logic  #28 (line in Coconut source)
+from prelude.Control.Monad.Logic import observeAll  #28 (line in Coconut source)
+from prelude.Control.Monad.State import runState  #29 (line in Coconut source)
+from prelude.Control.Monad.State import state  #29 (line in Coconut source)
+from prelude.Control.Monad.Trans.Maybe import MaybeT  #30 (line in Coconut source)
+from prelude.Control.Monad.Trans.Maybe import runMaybeT  #30 (line in Coconut source)
+from prelude.Data.Functor.Const import Const  #31 (line in Coconut source)
+from prelude.Data.Functor.Identity import Identity  #32 (line in Coconut source)
+from prelude.Data.Functor.Reverse import Reverse  #33 (line in Coconut source)
+from prelude.Data.Int import Int8  #34 (line in Coconut source)
+from prelude.Data.List.NonEmpty import NonEmpty  #35 (line in Coconut source)
+from prelude.Data.Monoid import All  #36 (line in Coconut source)
+from prelude.Data.Monoid import Any  #36 (line in Coconut source)
+from prelude.Data.Monoid import First  #36 (line in Coconut source)
+from prelude.Data.Monoid import Sum  #36 (line in Coconut source)
+from prelude.Data.Proxy import Proxy  #37 (line in Coconut source)
+from prelude.Data.Semigroup import Max  #38 (line in Coconut source)
+from prelude.Data.Semigroup import Min  #38 (line in Coconut source)
+from prelude.Data.Traversable import fmapDefault  #39 (line in Coconut source)
+from prelude.Data.Traversable import foldMapDefault  #39 (line in Coconut source)
+from prelude.Data.These import These  #40 (line in Coconut source)
+from prelude.Data.Tree import Tree  #41 (line in Coconut source)
+from prelude.Data.Word import Word8  #42 (line in Coconut source)
+from prelude.Numeric.Natural import Natural  #43 (line in Coconut source)
+from prelude.Test.QuickCheck import arbitrary  #44 (line in Coconut source)
+from prelude.Test.QuickCheck import forAll  #44 (line in Coconut source)
+from prelude.Test.QuickCheck import isSuccess  #44 (line in Coconut source)
+from prelude.Test.QuickCheck import quickCheckWithResult  #44 (line in Coconut source)
+from prelude.Test.QuickCheck import resize  #44 (line in Coconut source)
+from prelude.Test.QuickCheck import stdArgs  #44 (line in Coconut source)
+from prelude.Test.QuickCheck.Classes import *  #52 (line in Coconut source)
+from prelude.Text.Read import readMaybe  #53 (line in Coconut source)
+from prelude.Validation import Validation  #54 (line in Coconut source)
+from prelude.base.io import unIO  #55 (line in Coconut source)
 
-_args = stdArgs._replace(chatty=False, maxSuccess=20)  #38 (line in Coconut source)
-
-
-def _holds(*laws: Laws) -> None:  #41 (line in Coconut source)
-    assertLaws(*laws, args=_args)  #42 (line in Coconut source)
+_args = stdArgs._replace(chatty=False, maxSuccess=20)  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_holds)  #41 (line in Coconut source)
+def _holds(*laws: Laws) -> None:  #60 (line in Coconut source)
+    assertLaws(*laws, args=_args)  #61 (line in Coconut source)
 
 
-def _failing(laws: Laws) -> _coconut.typing.Sequence[str]:  #45 (line in Coconut source)
-    return [name for name, law in laws.lawsProperties if not isSuccess(unIO(quickCheckWithResult(_args, law)))]  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_holds)  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failing)  #45 (line in Coconut source)
+def _failing(laws: Laws) -> _coconut.typing.Sequence[str]:  #64 (line in Coconut source)
+    return [  #65 (line in Coconut source)
+        name  #66 (line in Coconut source)
+        for name, law in laws.lawsProperties  #67 (line in Coconut source)
+        if not isSuccess(unIO(quickCheckWithResult(_args, law)))]  #68 (line in Coconut source)
 
 
-@pytest.mark.parametrize("tp", [Maybe, Tree, NonEmpty, Identity, Either[str, int]])  #49 (line in Coconut source)
-@_coconut_tco  #50 (line in Coconut source)
-def test_functors(tp: T.Any) -> None:  #50 (line in Coconut source)
-    return _coconut_tail_call_of(_holds)(functorLaws(tp), applicativeLaws(tp), monadLaws(tp), foldableLaws(tp), traversableLaws(tp))  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failing)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functors)  #49 (line in Coconut source)
+@pytest.mark.parametrize("tp", [Maybe, Tree, NonEmpty, Identity, Either[str, int]])  #72 (line in Coconut source)
+@_coconut_tco  #73 (line in Coconut source)
+def test_functors(tp: T.Any) -> None:  #73 (line in Coconut source)
+    return _coconut_tail_call_of(_holds)(  #74 (line in Coconut source)
+        functorLaws(tp),  #75 (line in Coconut source)
+        applicativeLaws(tp),  #76 (line in Coconut source)
+        monadLaws(tp),  #77 (line in Coconut source)
+        foldableLaws(tp),  #78 (line in Coconut source)
+        traversableLaws(tp))  #79 (line in Coconut source)
 
 
-@pytest.mark.parametrize("tp", [T.List[int], Seq.Seq[int], DList.DList[int], Proxy])  #54 (line in Coconut source)
-@_coconut_tco  #55 (line in Coconut source)
-def test_alternatives(tp: T.Any) -> None:  #55 (line in Coconut source)
-    return _coconut_tail_call_of(_holds)(  #56 (line in Coconut source)
-        functorLaws(tp), applicativeLaws(tp), monadLaws(tp), alternativeLaws(tp), foldableLaws(tp), traversableLaws(tp))  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functors)  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_alternatives)  #54 (line in Coconut source)
+@pytest.mark.parametrize("tp", [T.List[int], Seq.Seq[int], DList.DList[int], Proxy])  #83 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def test_alternatives(tp: T.Any) -> None:  #84 (line in Coconut source)
+    return _coconut_tail_call_of(_holds)(  #85 (line in Coconut source)
+        functorLaws(tp),  #86 (line in Coconut source)
+        applicativeLaws(tp),  #87 (line in Coconut source)
+        monadLaws(tp),  #88 (line in Coconut source)
+        alternativeLaws(tp),  #89 (line in Coconut source)
+        foldableLaws(tp),  #90 (line in Coconut source)
+        traversableLaws(tp))  #91 (line in Coconut source)
 
 
-@pytest.mark.parametrize("tp", [T.Dict[int, int], Const[str, int]])  #61 (line in Coconut source)
-@_coconut_tco  #62 (line in Coconut source)
-def test_traversables(tp: T.Any) -> None:  #62 (line in Coconut source)
-    return _coconut_tail_call_of(_holds)(functorLaws(tp), foldableLaws(tp), traversableLaws(tp))  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_alternatives)  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_traversables)  #61 (line in Coconut source)
+@pytest.mark.parametrize("tp", [T.Dict[int, int], Const[str, int]])  #95 (line in Coconut source)
+@_coconut_tco  #96 (line in Coconut source)
+def test_traversables(tp: T.Any) -> None:  #96 (line in Coconut source)
+    return _coconut_tail_call_of(_holds)(  #96 (line in Coconut source)
+        functorLaws(tp), foldableLaws(tp), traversableLaws(tp))  #97 (line in Coconut source)
 
 
-@pytest.mark.parametrize("tp", [Either, Validation, These])  #65 (line in Coconut source)
-@_coconut_tco  #66 (line in Coconut source)
-def test_bifunctors(tp: T.Any) -> None:  #66 (line in Coconut source)
-    return _coconut_tail_call_of(_holds)(bifunctorLaws(tp), bifoldableLaws(tp), bitraversableLaws(tp))  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_traversables)  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bifunctors)  #65 (line in Coconut source)
-
-
-@_coconut_tco  #69 (line in Coconut source)
-def test_reverse() -> None:  #69 (line in Coconut source)
-    _coconut_where_backwards_0 = _on(T.List[int], Reverse)  #71 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(_holds)(monadLaws(_coconut_where_backwards_0), alternativeLaws(_coconut_where_backwards_0), foldableLaws(_coconut_where_backwards_0), traversableLaws(_coconut_where_backwards_0))  #70 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reverse)  #69 (line in Coconut source)
-
-
-@_coconut_tco  #74 (line in Coconut source)
-def test_validation_alternative() -> None:  #74 (line in Coconut source)
-    return _coconut_tail_call_of(_holds)(alternativeLaws(EV.Validation[str, int]))  #74 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_validation_alternative)  #74 (line in Coconut source)
-
-
-@_coconut_tco  #77 (line in Coconut source)
-def test_applicatives() -> None:  #77 (line in Coconut source)
-    return _coconut_tail_call_of(_holds)(applicativeLaws(Const[str, int]), applyLaws(Const[str, int]), applicativeLaws(Validation[str, int]))  #78 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_applicatives)  #77 (line in Coconut source)
-
-
-@pytest.mark.parametrize("tp", [str, T.List[int], Ordering, All, Any, Sum[int], T.Dict[int, str]])  #81 (line in Coconut source)
-@_coconut_tco  #82 (line in Coconut source)
-def test_monoids(tp: T.Any) -> None:  #82 (line in Coconut source)
-    return _coconut_tail_call_of(_holds)(eqLaws(tp), semigroupLaws(tp), monoidLaws(tp))  #82 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_monoids)  #81 (line in Coconut source)
-
-
-@pytest.mark.parametrize("tp", [Max[int], Min[int]])  #85 (line in Coconut source)
-@_coconut_tco  #86 (line in Coconut source)
-def test_semigroups(tp: T.Any) -> None:  #86 (line in Coconut source)
-    return _coconut_tail_call_of(_holds)(semigroupLaws(tp), idempotentSemigroupLaws(tp))  #86 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_semigroups)  #85 (line in Coconut source)
-
-
-@pytest.mark.parametrize("tp", [int, Fraction, Word8, Int8])  #89 (line in Coconut source)
-@_coconut_tco  #90 (line in Coconut source)
-def test_numbers(tp: T.Any) -> None:  #90 (line in Coconut source)
-    return _coconut_tail_call_of(_holds)(ordLaws(tp), numLaws(tp), semiringLaws(tp), showReadLaws(tp))  #90 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_numbers)  #89 (line in Coconut source)
-
-
-@pytest.mark.parametrize("tp", [int, Word8, Int8])  #93 (line in Coconut source)
-@_coconut_tco  #94 (line in Coconut source)
-def test_integers(tp: T.Any) -> None:  #94 (line in Coconut source)
-    return _coconut_tail_call_of(_holds)(integralLaws(tp), bitsLaws(tp))  #94 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_integers)  #93 (line in Coconut source)
-
-
-@pytest.mark.parametrize("tp", [bool, Ordering, Word8])  #97 (line in Coconut source)
-@_coconut_tco  #98 (line in Coconut source)
-def test_enums(tp: T.Any) -> None:  #98 (line in Coconut source)
-    return _coconut_tail_call_of(_holds)(boundedEnumLaws(tp), showReadLaws(tp), ixLaws(tp))  #98 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_enums)  #97 (line in Coconut source)
-
-
-@pytest.mark.parametrize("tp", [Seq.Seq[int], DList.DList[int], Heap.Heap[int], T.List[int]])  #101 (line in Coconut source)
+@pytest.mark.parametrize("tp", [Either, Validation, These])  #101 (line in Coconut source)
 @_coconut_tco  #102 (line in Coconut source)
-def test_lists(tp: T.Any) -> None:  #102 (line in Coconut source)
-    return _coconut_tail_call_of(_holds)(isListLaws(tp), showLaws(tp), showReadLaws(tp), semigroupMonoidLaws(tp))  #102 (line in Coconut source)
+def test_bifunctors(tp: T.Any) -> None:  #102 (line in Coconut source)
+    return _coconut_tail_call_of(_holds)(  #102 (line in Coconut source)
+        bifunctorLaws(tp), bifoldableLaws(tp), bitraversableLaws(tp))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lists)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bifunctors)  #101 (line in Coconut source)
 
 
-@_coconut_tco  #105 (line in Coconut source)
-def test_categories() -> None:  #105 (line in Coconut source)
-    return _coconut_tail_call_of(_holds)(categoryLaws(_on(int, lambda k: (_coconut_complex_partial(_coconut.operator.add, {1: k}, 2, ()))), lambda f: f(3)), commutativeCategoryLaws(_on(int, lambda k: (_coconut_complex_partial(_coconut.operator.add, {1: k}, 2, ()))), lambda f: f(3)))  #106 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def test_reverse() -> None:  #107 (line in Coconut source)
+    _coconut_where_backwards_0 = _on(T.List[int], Reverse)  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_categories)  #105 (line in Coconut source)
+    return _coconut_tail_call_of(_holds)(monadLaws(_coconut_where_backwards_0), alternativeLaws(_coconut_where_backwards_0), foldableLaws(_coconut_where_backwards_0), traversableLaws(_coconut_where_backwards_0))  #108 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reverse)  #107 (line in Coconut source)
 
 
-@_coconut_tco  #109 (line in Coconut source)
-def _on(tp: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #109 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(func, resize(3, arbitrary(tp)))  #109 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def test_validation_alternative() -> None:  #112 (line in Coconut source)
+    return _coconut_tail_call_of(_holds)(  #112 (line in Coconut source)
+        alternativeLaws(EV.Validation[str, int]))  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_on)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_validation_alternative)  #112 (line in Coconut source)
 
 
-def test_monads_that_have_to_be_run() -> None:  #112 (line in Coconut source)
-    stateful = _on(int, lambda k: state(lambda s: (s * k, s + k)))  #113 (line in Coconut source)
-    _holds(functorLaws(stateful, lambda m: runState(m, 3)), applicativeLaws(stateful, lambda m: runState(m, 3)))  #114 (line in Coconut source)
-    _holds(monadLaws(stateful, lambda m: runState(m, 3)))  #115 (line in Coconut source)
-    logics = T.cast(T.Any, Logic)  #116 (line in Coconut source)
-    searches = _on(T.List[int], lambda xs: reduce(lambda a, b: a.__alt__(b), map(logics.__pure__, xs), logics.__empty__()))  #117 (line in Coconut source)
-    _holds(monadLaws(searches, observeAll), alternativeLaws(searches, observeAll))  #118 (line in Coconut source)
-    partial_ = _on(T.List[Maybe[int]], MaybeT)  #119 (line in Coconut source)
-    _holds(monadLaws(partial_, runMaybeT), alternativeLaws(partial_, runMaybeT))  #120 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def test_applicatives() -> None:  #117 (line in Coconut source)
+    return _coconut_tail_call_of(_holds)(  #118 (line in Coconut source)
+        applicativeLaws(Const[str, int]),  #119 (line in Coconut source)
+        applyLaws(Const[str, int]),  #120 (line in Coconut source)
+        applicativeLaws(Validation[str, int]))  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_monads_that_have_to_be_run)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_applicatives)  #117 (line in Coconut source)
 
 
-def test_parsers() -> None:  #123 (line in Coconut source)
-    parsers = _on(int, lambda k: (fmap)(len, P.count(abs(k), P.char("a"))))  #124 (line in Coconut source)
-    run = lambda p: show(P.parse(p, "", "aaaaa"))  #125 (line in Coconut source)
-    _holds(monadLaws(parsers, run), alternativeLaws(parsers, run))  #126 (line in Coconut source)
-    others = _on(int, lambda k: (fmap)(len, R.count(abs(k), R.char("a"))))  #127 (line in Coconut source)
-    _holds(monadLaws(others, lambda p: list(R.readP_to_S(p, "aaaaa"))))  #128 (line in Coconut source)
+@pytest.mark.parametrize(  #125 (line in Coconut source)
+    "tp", [str, T.List[int], Ordering, All, Any, Sum[int], T.Dict[int, str]])  #126 (line in Coconut source)
+@_coconut_tco  #128 (line in Coconut source)
+def test_monoids(tp: T.Any) -> None:  #128 (line in Coconut source)
+    return _coconut_tail_call_of(_holds)(  #128 (line in Coconut source)
+        eqLaws(tp), semigroupLaws(tp), monoidLaws(tp))  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_parsers)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_monoids)  #125 (line in Coconut source)
 
 
-def test_free() -> None:  #131 (line in Coconut source)
-    programs = _on(Maybe[int], lambda m: (fmap)(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()), liftF(m)))  #132 (line in Coconut source)
-    _holds(monadLaws(programs), foldableLaws(programs), traversableLaws(programs))  #133 (line in Coconut source)
-    assert liftF(Just(1)) == liftF(Just(1)) != liftF(nothing)  #134 (line in Coconut source)
+@pytest.mark.parametrize("tp", [Max[int], Min[int]])  #133 (line in Coconut source)
+@_coconut_tco  #134 (line in Coconut source)
+def test_semigroups(tp: T.Any) -> None:  #134 (line in Coconut source)
+    return _coconut_tail_call_of(_holds)(  #134 (line in Coconut source)
+        semigroupLaws(tp), idempotentSemigroupLaws(tp))  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_free)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_semigroups)  #133 (line in Coconut source)
 
 
-class Backwards(_coconut.typing.NamedTuple("Backwards", [("items", 'T.List[int]')])):  #137 (line in Coconut source)
-    """A list whose instances are wrong."""  #138 (line in Coconut source)
-
-    __slots__ = ()  #137 (line in Coconut source)
-    _coconut_is_data = True  #137 (line in Coconut source)
-    __match_args__ = ('items',)  #137 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #137 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #137 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #137 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #137 (line in Coconut source)
-    def __eq__(self, other):  #137 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #137 (line in Coconut source)
-    def __hash__(self):  #137 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #137 (line in Coconut source)
-    if not TYPE_CHECKING:  #137 (line in Coconut source)
-        items: T.List[int]  #137 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #137 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #137 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #137 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #137 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #137 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (items,) = _coconut.data_field_getters(1)  #137 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #137 (line in Coconut source)
-
-    def __fmap__(self, func: T.Any) -> Backwards:  #140 (line in Coconut source)
-        return Backwards([func(x) for x in self.items][::-1])  #140 (line in Coconut source)
+@pytest.mark.parametrize("tp", [int, Fraction, Word8, Int8])  #139 (line in Coconut source)
+@_coconut_tco  #140 (line in Coconut source)
+def test_numbers(tp: T.Any) -> None:  #140 (line in Coconut source)
+    return _coconut_tail_call_of(_holds)(  #140 (line in Coconut source)
+        ordLaws(tp), numLaws(tp), semiringLaws(tp), showReadLaws(tp))  #141 (line in Coconut source)
 
 
-    def __mappend__(self, other: Backwards) -> Backwards:  #142 (line in Coconut source)
-        return Backwards(other.items[1:] + self.items)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_numbers)  #139 (line in Coconut source)
 
 
-    @staticmethod  #144 (line in Coconut source)
-    def __mempty__() -> Backwards:  #145 (line in Coconut source)
-        return Backwards([])  #145 (line in Coconut source)
+@pytest.mark.parametrize("tp", [int, Word8, Int8])  #145 (line in Coconut source)
+@_coconut_tco  #146 (line in Coconut source)
+def test_integers(tp: T.Any) -> None:  #146 (line in Coconut source)
+    return _coconut_tail_call_of(_holds)(integralLaws(tp), bitsLaws(tp))  #146 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_integers)  #145 (line in Coconut source)
+
+
+@pytest.mark.parametrize("tp", [bool, Ordering, Word8])  #149 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
+def test_enums(tp: T.Any) -> None:  #150 (line in Coconut source)
+    return _coconut_tail_call_of(_holds)(  #150 (line in Coconut source)
+        boundedEnumLaws(tp), showReadLaws(tp), ixLaws(tp))  #151 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_enums)  #149 (line in Coconut source)
+
+
+@pytest.mark.parametrize(  #155 (line in Coconut source)
+    "tp", [Seq.Seq[int], DList.DList[int], Heap.Heap[int], T.List[int]])  #156 (line in Coconut source)
+@_coconut_tco  #158 (line in Coconut source)
+def test_lists(tp: T.Any) -> None:  #158 (line in Coconut source)
+    return _coconut_tail_call_of(_holds)(  #158 (line in Coconut source)
+        isListLaws(tp), showLaws(tp), showReadLaws(tp), semigroupMonoidLaws(tp))  #159 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lists)  #155 (line in Coconut source)
+
+
+@_coconut_tco  #163 (line in Coconut source)
+def test_categories() -> None:  #163 (line in Coconut source)
+    return _coconut_tail_call_of(_holds)(  #164 (line in Coconut source)
+        categoryLaws(_on(int, lambda k: (_coconut_complex_partial(_coconut.operator.add, {1: k}, 2, ()))), lambda f: f(3)),  #165 (line in Coconut source)
+        commutativeCategoryLaws(_on(int, lambda k: (_coconut_complex_partial(_coconut.operator.add, {1: k}, 2, ()))), lambda f: f(3)))  #166 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_categories)  #163 (line in Coconut source)
+
+
+@_coconut_tco  #170 (line in Coconut source)
+def _on(tp: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #170 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(  #170 (line in Coconut source)
+        func,  #171 (line in Coconut source)
+        resize(3, arbitrary(tp)))  #170 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_on)  #170 (line in Coconut source)
+
+
+def test_monads_that_have_to_be_run() -> None:  #175 (line in Coconut source)
+    stateful = _on(int, lambda k: state(lambda s: (s * k, s + k)))  #176 (line in Coconut source)
+    _holds(  #177 (line in Coconut source)
+        functorLaws(stateful, lambda m: runState(m, 3)),  #178 (line in Coconut source)
+        applicativeLaws(stateful, lambda m: runState(m, 3)))  #179 (line in Coconut source)
+    _holds(monadLaws(stateful, lambda m: runState(m, 3)))  #181 (line in Coconut source)
+    logics = T.cast(T.Any, Logic)  #182 (line in Coconut source)
+    searches = _on(  #183 (line in Coconut source)
+        T.List[int],  #184 (line in Coconut source)
+        lambda xs: reduce(  #185 (line in Coconut source)
+            lambda a, b: a.__alt__(b), map(logics.__pure__, xs), logics.__empty__()))  #186 (line in Coconut source)
+    _holds(monadLaws(searches, observeAll), alternativeLaws(searches, observeAll))  #189 (line in Coconut source)
+    partial_ = _on(T.List[Maybe[int]], MaybeT)  #190 (line in Coconut source)
+    _holds(monadLaws(partial_, runMaybeT), alternativeLaws(partial_, runMaybeT))  #191 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_monads_that_have_to_be_run)  #175 (line in Coconut source)
+
+
+def test_parsers() -> None:  #194 (line in Coconut source)
+    parsers = _on(int, lambda k: (fmap)(len, P.count(abs(k), P.char("a"))))  #195 (line in Coconut source)
+    run = lambda p: show(P.parse(p, "", "aaaaa"))  #196 (line in Coconut source)
+    _holds(monadLaws(parsers, run), alternativeLaws(parsers, run))  #197 (line in Coconut source)
+    others = _on(int, lambda k: (fmap)(len, R.count(abs(k), R.char("a"))))  #198 (line in Coconut source)
+    _holds(monadLaws(others, lambda p: list(R.readP_to_S(p, "aaaaa"))))  #199 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_parsers)  #194 (line in Coconut source)
+
+
+def test_free() -> None:  #202 (line in Coconut source)
+    programs = _on(Maybe[int], lambda m: (fmap)(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()), liftF(m)))  #203 (line in Coconut source)
+    _holds(monadLaws(programs), foldableLaws(programs), traversableLaws(programs))  #204 (line in Coconut source)
+    assert liftF(Just(1)) == liftF(Just(1)) != liftF(nothing)  #205 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_free)  #202 (line in Coconut source)
+
+
+class Backwards(_coconut.typing.NamedTuple("Backwards", [("items", 'T.List[int]')])):  #208 (line in Coconut source)
+    """A list whose instances are wrong."""  #209 (line in Coconut source)
+
+    __slots__ = ()  #208 (line in Coconut source)
+    _coconut_is_data = True  #208 (line in Coconut source)
+    __match_args__ = ('items',)  #208 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #208 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #208 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #208 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #208 (line in Coconut source)
+    def __eq__(self, other):  #208 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #208 (line in Coconut source)
+    def __hash__(self):  #208 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #208 (line in Coconut source)
+    if not TYPE_CHECKING:  #208 (line in Coconut source)
+        items: T.List[int]  #208 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #208 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #208 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #208 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #208 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #208 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (items,) = _coconut.data_field_getters(1)  #208 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #208 (line in Coconut source)
+
+    def __fmap__(self, func: T.Any) -> Backwards:  #211 (line in Coconut source)
+        return Backwards(  #211 (line in Coconut source)
+            [func(x) for x in self.items][::-1])  #212 (line in Coconut source)
+
+
+    def __mappend__(self, other: Backwards) -> Backwards:  #215 (line in Coconut source)
+        return Backwards(  #215 (line in Coconut source)
+            other.items[1:] + self.items)  #216 (line in Coconut source)
+
+
+    @staticmethod  #219 (line in Coconut source)
+    def __mempty__() -> Backwards:  #220 (line in Coconut source)
+        return Backwards([])  #220 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('items',))  #145 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('items',))  #220 (line in Coconut source)
 
-def test_broken_laws_are_found() -> None:  #148 (line in Coconut source)
-    assert _failing(functorLaws(Backwards)) == ["Identity", "Composition"]  #149 (line in Coconut source)
-    assert "Left Identity" in _failing(monoidLaws(Backwards))  #150 (line in Coconut source)
-    with pytest.raises(AssertionError, match="Identity"):  #151 (line in Coconut source)
-        _holds(functorLaws(Backwards))  #152 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_broken_laws_are_found)  #148 (line in Coconut source)
+def test_broken_laws_are_found() -> None:  #223 (line in Coconut source)
+    assert _failing(functorLaws(Backwards)) == ["Identity", "Composition"]  #224 (line in Coconut source)
+    assert "Left Identity" in _failing(monoidLaws(Backwards))  #225 (line in Coconut source)
+    with pytest.raises(AssertionError, match="Identity"):  #226 (line in Coconut source)
+        _holds(functorLaws(Backwards))  #227 (line in Coconut source)
 
 
-def test_own_laws() -> None:  #155 (line in Coconut source)
-    laws = Laws("Even", [("Doubles", forAll(arbitrary(int), lambda x: 2 * x % 2 == 0)),])  #156 (line in Coconut source)
-    _holds(laws)  #157 (line in Coconut source)
-    assert unIO(lawsCheck(laws)) == ()  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_broken_laws_are_found)  #223 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_own_laws)  #155 (line in Coconut source)
+def test_own_laws() -> None:  #230 (line in Coconut source)
+    laws = Laws("Even", [("Doubles", forAll(arbitrary(int), lambda x: 2 * x % 2 == 0)),])  #231 (line in Coconut source)
+    _holds(laws)  #232 (line in Coconut source)
+    assert unIO(lawsCheck(laws)) == ()  #233 (line in Coconut source)
 
 
-def test_reading_types() -> None:  #161 (line in Coconut source)
-    _coconut_type_expr_0 = lambda: not TYPE_CHECKING and Seq.Seq[(_coconut.typing.Tuple[int,  #162 (line in Coconut source)
-        str])]  #165 (line in Coconut source)
-    _coconut_type_expr_1 = lambda: not TYPE_CHECKING and T.FrozenSet[(_coconut.typing.Tuple[int, int])]  #162 (line in Coconut source)
-    cases = [  #162 (line in Coconut source)
-        ("fromList [2,1,2]", Seq.Seq[int], Seq.fromList([2, 1, 2])),  #163 (line in Coconut source)
-        ("fromList [2,1,2]", DList.DList[int], DList.fromList([2, 1, 2])),  #164 (line in Coconut source)
-        ("fromList [(1,'a')]", _coconut.Annotated['Seq.Seq[(_coconut.tuple[int, str])]', _coconut_type_expr_0], Seq.fromList([(1, "a"),])),  #165 (line in Coconut source)
-        ("Just (fromList [1.5,1.5])", Maybe[Seq.Seq[float]], Just(Seq.fromList([1.5, 1.5]))),  #166 (line in Coconut source)
-        ("fromList [[1],[1]]", Seq.Seq[T.List[int]], Seq.fromList([[1,], [1,]])),  #167 (line in Coconut source)
-        ("fromList [(1,2),(1,3)]", _coconut.Annotated['T.FrozenSet[(_coconut.tuple[int, int])]', _coconut_type_expr_1], frozenset([(1, 2), (1, 3)])),  #168 (line in Coconut source)
-        ("fromList [(1,fromList [3,3])]", T.Dict[int, Seq.Seq[int]], {1: Seq.fromList([3, 3])}),  #169 (line in Coconut source)
-        ("3", Natural, Natural(3)),  #170 (line in Coconut source)
-        ("255", Word8, Word8(255)),  #171 (line in Coconut source)
-        ("[1,2]", T.List[Int8], [Int8(1), Int8(2)])]  #172 (line in Coconut source)
-    assert [read(s, tp) for s, tp, _ in cases] == [x for _, _, x in cases]  #174 (line in Coconut source)
-    assert type(read("7", Word8)) is Word8 and type(read("7", Natural)) is Natural  #175 (line in Coconut source)
-    assert readMaybe("-1", Natural) == nothing  #176 (line in Coconut source)
-    assert type(read("fromList [1]")) is set and type(read("Just (fromList [(1,2)])").x) is dict  #177 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_own_laws)  #230 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reading_types)  #161 (line in Coconut source)
+def test_reading_types() -> None:  #236 (line in Coconut source)
+    _coconut_type_expr_0 = lambda: not TYPE_CHECKING and Seq.Seq[(_coconut.typing.Tuple[int,  #237 (line in Coconut source)
+        str])]  #240 (line in Coconut source)
+    _coconut_type_expr_1 = lambda: not TYPE_CHECKING and T.FrozenSet[(_coconut.typing.Tuple[int, int])]  #237 (line in Coconut source)
+    cases = [  #237 (line in Coconut source)
+        ("fromList [2,1,2]", Seq.Seq[int], Seq.fromList([2, 1, 2])),  #238 (line in Coconut source)
+        ("fromList [2,1,2]", DList.DList[int], DList.fromList([2, 1, 2])),  #239 (line in Coconut source)
+        ("fromList [(1,'a')]", _coconut.Annotated['Seq.Seq[(_coconut.tuple[int, str])]', _coconut_type_expr_0], Seq.fromList([(1, "a"),])),  #240 (line in Coconut source)
+        ("Just (fromList [1.5,1.5])", Maybe[Seq.Seq[float]], Just(Seq.fromList([1.5, 1.5]))),  #241 (line in Coconut source)
+        ("fromList [[1],[1]]", Seq.Seq[T.List[int]], Seq.fromList([[1,], [1,]])),  #242 (line in Coconut source)
+        ("fromList [(1,2),(1,3)]", _coconut.Annotated['T.FrozenSet[(_coconut.tuple[int, int])]', _coconut_type_expr_1], frozenset([(1, 2), (1, 3)])),  #243 (line in Coconut source)
+        ("fromList [(1,fromList [3,3])]", T.Dict[int, Seq.Seq[int]], {1: Seq.fromList([3, 3])}),  #244 (line in Coconut source)
+        ("3", Natural, Natural(3)),  #245 (line in Coconut source)
+        ("255", Word8, Word8(255)),  #246 (line in Coconut source)
+        ("[1,2]", T.List[Int8], [Int8(1), Int8(2)])]  #247 (line in Coconut source)
+    assert [read(s, tp) for s, tp, _ in cases] == [x for _, _, x in cases]  #249 (line in Coconut source)
+    assert type(read("7", Word8)) is Word8 and type(read("7", Natural)) is Natural  #250 (line in Coconut source)
+    assert readMaybe("-1", Natural) == nothing  #251 (line in Coconut source)
+    assert (  #252 (line in Coconut source)
+        type(read("fromList [1]")) is set  #253 (line in Coconut source)
+        and type(read("Just (fromList [(1,2)])").x) is dict)  #254 (line in Coconut source)
 
 
-def test_defaults_on_empty_containers() -> None:  #180 (line in Coconut source)
-    assert fmapDefault((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), []) == []  #181 (line in Coconut source)
-    assert fmapDefault((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), nothing) == nothing  #182 (line in Coconut source)
-    assert foldMapDefault(lambda x: [x,], nothing) == mempty  #183 (line in Coconut source)
-    assert asTypeOf(traverse(Just, Proxy()), nothing) == Just(Proxy())  #184 (line in Coconut source)
-    assert traverse(lambda x: [x, x + 1], First(Just(1))) == [First(Just(1)), First(Just(2))]  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reading_types)  #236 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_defaults_on_empty_containers)  #180 (line in Coconut source)
+def test_defaults_on_empty_containers() -> None:  #258 (line in Coconut source)
+    assert fmapDefault((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), []) == []  #259 (line in Coconut source)
+    assert fmapDefault((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), nothing) == nothing  #260 (line in Coconut source)
+    assert foldMapDefault(lambda x: [x,], nothing) == mempty  #261 (line in Coconut source)
+    assert asTypeOf(traverse(Just, Proxy()), nothing) == Just(Proxy())  #262 (line in Coconut source)
+    assert traverse(lambda x: [x, x + 1], First(Just(1))) == [First(Just(1)), First(Just(2))]  #263 (line in Coconut source)
 
 
-def test_random_trees_are_small() -> None:  #188 (line in Coconut source)
-    import random  #189 (line in Coconut source)
-    sizes = [  #190 (line in Coconut source)
-        sum((1 for _ in tree)) for seed in range(20) for tree in [arbitrary(Tree[int]).run(100, random.Random(seed)),]]  #191 (line in Coconut source)
-    assert max(sizes) < 2000  #193 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_defaults_on_empty_containers)  #258 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_random_trees_are_small)  #188 (line in Coconut source)
+
+def test_random_trees_are_small() -> None:  #266 (line in Coconut source)
+    import random  #267 (line in Coconut source)
+    sizes = [  #268 (line in Coconut source)
+        sum((1 for _ in tree))  #269 (line in Coconut source)
+        for seed in range(20)  #270 (line in Coconut source)
+        for tree in [arbitrary(Tree[int]).run(100, random.Random(seed)),]]  #271 (line in Coconut source)
+    assert max(sizes) < 2000  #273 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_random_trees_are_small)  #266 (line in Coconut source)

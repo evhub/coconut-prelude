@@ -59,7 +59,9 @@ def ordered[C <: type](cls: C) -> C:
 
 
 def _comparing(op: (T.Any, T.Any) -> bool) -> ((T.Any, T.Any) -> bool) =
-    (x, y) => op(x.__orderKey__(), y.__orderKey__()) if y `defines` "__orderKey__" else NotImplemented
+    (x, y) => op(
+        x.__orderKey__(), y.__orderKey__()
+    ) if y `defines` "__orderKey__" else NotImplemented
 
 
 def postorder(children: T.Any -> T.Any[], root: T.Any) -> T.Any$[]:
@@ -78,7 +80,11 @@ def postorder(children: T.Any -> T.Any[], root: T.Any) -> T.Any$[]:
     return reversed(list(unfold(visit, (root, ()))))
 
 
-def foldNodes(children: T.Any -> T.Any[], combine: (T.Any, T.Any[]) -> T.Any, root: T.Any) -> T.Any:
+def foldNodes(
+    children: T.Any -> T.Any[],
+    combine: (T.Any, T.Any[]) -> T.Any,
+    root: T.Any,
+) -> T.Any:
     """Folds an expression, whose nodes have either no children or two of them, from its leaves up."""
 
     def build(values: T.Any, node: T.Any) -> T.Any:
@@ -119,7 +125,12 @@ def showGraph(d: int, names: (str; str; str; str), graph: (T.List[T.Any]; T.List
     if not alone:
         return showParen(d > 10, shown(edge, edges, es))
     return showParen(d > 10, s => (
-        "overlay (" + shown(vertex, vertices, alone)("") + ") (" + shown(edge, edges, es)("") + ")" + s
+        "overlay ("
+        + shown(vertex, vertices, alone)("")
+        + ") ("
+        + shown(edge, edges, es)("")
+        + ")"
+        + s
     ))
 
 

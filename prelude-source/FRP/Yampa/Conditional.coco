@@ -14,10 +14,19 @@ def provided[A, B](pred: A -> bool, yes: AnySF[A, B], no: AnySF[A, B]) -> SF[A, 
     SF(_provided$(pred, yes, no, None, 0))
 
 
-def _provided(pred: T.Any -> bool, yes: T.Any, no: T.Any, running: T.Any, dt: float, x: T.Any) -> T.Any:
+def _provided(
+    pred: T.Any -> bool,
+    yes: T.Any,
+    no: T.Any,
+    running: T.Any,
+    dt: float,
+    x: T.Any,
+) -> T.Any:
     holds = bool(pred(x))
     (y, step) = (
-        running[1](dt, x) if running is not None and running[0] is holds else asSF(yes if holds else no).sfTF(x)
+        running[1](dt, x)
+        if running is not None and running[0] is holds
+        else asSF(yes if holds else no).sfTF(x)
     )
     return (y, _provided$(pred, yes, no, (holds, step)))
 

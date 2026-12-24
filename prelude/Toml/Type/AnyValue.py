@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaf06cda
+# __coconut_hash__ = 0x2e15b94c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Toml/Type/AnyValue.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -268,44 +268,47 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchHours)  #100 (line in Coco
 
 
 @_coconut_tco  #107 (line in Coconut source)
-def matchArray(func: _coconut.typing.Callable[[AnyValue], Either[TomlMatchError, T.Any]], v: Value) -> Either[TomlMatchError, T.List[T.Any]]:  #107 (line in Coconut source)
+def matchArray(  #107 (line in Coconut source)
+    func: _coconut.typing.Callable[[AnyValue], Either[TomlMatchError, T.Any]],  #108 (line in Coconut source)
+    v: Value  #109 (line in Coconut source)
+    ) -> Either[TomlMatchError, T.List[T.Any]]:  #110 (line in Coconut source)
     """
     matchArray :: (AnyValue -> Either MatchError a) -> Value t -> Either MatchError [a]
-    """  #110 (line in Coconut source)
-    if (isinstance)(v, Array):  #111 (line in Coconut source)
-        return _coconut_tail_call_of((asTypeOf))(traverse(func, list(v.value)), Right([]))  #111 (line in Coconut source)
-    return _coconut_tail_call_of(mkMatchError)(TArray(), v)  #111 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    if (isinstance)(v, Array):  #116 (line in Coconut source)
+        return _coconut_tail_call_of((asTypeOf))(traverse(func, list(v.value)), Right([]))  #115 (line in Coconut source)
+    return _coconut_tail_call_of(mkMatchError)(TArray(), v)  #117 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchArray)  #107 (line in Coconut source)
 
 
-@_coconut_tco  #114 (line in Coconut source)
-def toMArray(values: _coconut.typing.Iterable[AnyValue]) -> Either[TomlMatchError, Value]:  #114 (line in Coconut source)
+@_coconut_tco  #121 (line in Coconut source)
+def toMArray(values: _coconut.typing.Iterable[AnyValue]) -> Either[TomlMatchError, Value]:  #121 (line in Coconut source)
     """
     toMArray :: [AnyValue] -> Either MatchError (Value 'TArray)
     -- they have to have the same type
-    """  #118 (line in Coconut source)
-    items = tuple(values)  #119 (line in Coconut source)
-    others = [v for v in items if type(v) is not type(items[0])]  #120 (line in Coconut source)
-    if others:  #121 (line in Coconut source)
-        return _coconut_tail_call_of(mkMatchError)(valueType(items[0]), others[0])  #121 (line in Coconut source)
-    return _coconut_tail_call_of(Right)(Array(items))  #121 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    items = tuple(values)  #126 (line in Coconut source)
+    others = [v for v in items if type(v) is not type(items[0])]  #127 (line in Coconut source)
+    if others:  #129 (line in Coconut source)
+        return _coconut_tail_call_of(mkMatchError)(valueType(items[0]), others[0])  #129 (line in Coconut source)
+    return _coconut_tail_call_of(Right)(Array(items))  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMArray)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMArray)  #121 (line in Coconut source)
 
 
-__all__ = [  #124 (line in Coconut source)
-    "TomlMatchError",  #125 (line in Coconut source)
-    "mkMatchError",  #126 (line in Coconut source)
-    "matchBool",  #127 (line in Coconut source)
-    "matchInteger",  #128 (line in Coconut source)
-    "matchDouble",  #129 (line in Coconut source)
-    "matchText",  #130 (line in Coconut source)
-    "matchZoned",  #131 (line in Coconut source)
-    "matchLocal",  #132 (line in Coconut source)
-    "matchDay",  #133 (line in Coconut source)
-    "matchHours",  #134 (line in Coconut source)
-    "matchArray",  #135 (line in Coconut source)
-    "toMArray"]  #136 (line in Coconut source)
+__all__ = [  #133 (line in Coconut source)
+    "TomlMatchError",  #134 (line in Coconut source)
+    "mkMatchError",  #135 (line in Coconut source)
+    "matchBool",  #136 (line in Coconut source)
+    "matchInteger",  #137 (line in Coconut source)
+    "matchDouble",  #138 (line in Coconut source)
+    "matchText",  #139 (line in Coconut source)
+    "matchZoned",  #140 (line in Coconut source)
+    "matchLocal",  #141 (line in Coconut source)
+    "matchDay",  #142 (line in Coconut source)
+    "matchHours",  #143 (line in Coconut source)
+    "matchArray",  #144 (line in Coconut source)
+    "toMArray"]  #145 (line in Coconut source)

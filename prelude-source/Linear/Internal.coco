@@ -73,7 +73,9 @@ class Vector[A](Monadic[A], FloatingNumber):
 
     def _same(self, other: T.Any) -> T.Any:
         """A vector like this one, from one that has to be."""
-        if type(other) is not type(self) or len(other._elements()) != len(self._elements()):
+        if type(other) is not type(self) or len(other._elements()) != len(
+            self._elements()
+        ):
             raise TypeError(f"{other!r} isn't the same kind of vector as {self!r}")
         return other
 
@@ -89,7 +91,9 @@ class Vector[A](Monadic[A], FloatingNumber):
             else self._zip(func, self._coerce(other))
         )
 
-    def _over(self, func: T.Any -> T.Any) -> T.Any = self._with(map(func, self._elements()))
+    def _over(self, func: T.Any -> T.Any) -> T.Any = self._with(
+        map(func, self._elements())
+    )
 
     @classmethod
     def __pure__(cls, x: T.Any) -> T.Any = cls._of([x] * len(cls._positions()))
@@ -99,26 +103,39 @@ class Vector[A](Monadic[A], FloatingNumber):
     def __ap__(self, other: T.Any) -> T.Any = self._zip(((f, x) => f(x)), other)
 
     def __bind__(self, func: T.Any) -> T.Any =
-        self._with(self._same(func(x))._elements()[i] for i, x in enumerate(self._elements()))
+        self._with(
+            self._same(func(x))._elements()[i] for i, x in enumerate(self._elements())
+        )
 
     def __toList__(self) -> T.Any$[] = self._elements()
 
-    def __traverse__(self, func: T.Any) -> T.Any = \fmap(self._with, sequenceA([func(x) for x in self._elements()]))
+    def __traverse__(self, func: T.Any) -> T.Any = \fmap(
+        self._with, sequenceA([func(x) for x in self._elements()])
+    )
 
     def __mappend__(self, other: T.Any) -> T.Any = self._zip(mappend, other)
 
     def __indexRep__(self, position: T.Any) -> T.Any =
-        view(position.el, self) if position `isinstance` E else self._elements()[self._positions().index(position)]
+        (
+            view(position.el, self)
+            if position `isinstance` E
+            else self._elements()[self._positions().index(position)]
+        )
 
     @classmethod
-    def __tabulate__(cls, func: str -> T.Any) -> T.Any = cls._of(map(func, cls._positions()))
+    def __tabulate__(cls, func: str -> T.Any) -> T.Any = cls._of(
+        map(func, cls._positions())
+    )
 
     def _component(self, name: str) -> T.Any =
         """The element that _x, _y, _z, or _w is about."""
         self._elements()[self._positions().index(name)]
 
     def _with_component(self, name: str, x: T.Any) -> T.Any =
-        self._with(x if other == name else y for other, y in zip(self._positions(), self._elements()))
+        self._with(
+            x if other == name else y
+            for other, y in zip(self._positions(), self._elements())
+        )
 
     def __add__(self, other: T.Any) -> T.Self = self._arithmetic((+), other)  # type: ignore[override]
 
@@ -126,7 +143,9 @@ class Vector[A](Monadic[A], FloatingNumber):
 
     def __sub__(self, other: T.Any) -> T.Self = self._arithmetic((-), other)
 
-    def __rsub__(self, other: T.Any) -> T.Self = self._arithmetic(((x, y) => y - x), other)
+    def __rsub__(self, other: T.Any) -> T.Self = self._arithmetic(
+        ((x, y) => y - x), other
+    )
 
     def __mul__(self, other: T.Any) -> T.Self = self._arithmetic((*), other)  # type: ignore[override]
 
@@ -134,11 +153,15 @@ class Vector[A](Monadic[A], FloatingNumber):
 
     def __truediv__(self, other: T.Any) -> T.Self = self._arithmetic((/), other)
 
-    def __rtruediv__(self, other: T.Any) -> T.Self = self._arithmetic(((x, y) => y / x), other)
+    def __rtruediv__(self, other: T.Any) -> T.Self = self._arithmetic(
+        ((x, y) => y / x), other
+    )
 
     def __pow__(self, other: T.Any) -> T.Self = self._arithmetic((**), other)
 
-    def __rpow__(self, other: T.Any) -> T.Self = self._arithmetic(((x, y) => y**x), other)
+    def __rpow__(self, other: T.Any) -> T.Self = self._arithmetic(
+        ((x, y) => y**x), other
+    )
 
     def __neg__(self) -> T.Self = self._over((-))
 

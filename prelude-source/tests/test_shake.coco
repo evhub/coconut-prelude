@@ -64,7 +64,18 @@ from prelude.Development.Shake import (
 )
 
 from prelude.tests.helpers import raised
-from prelude.tests.shake_helpers import all_of, append, attempt, build, crash, do_io, log, logged, read, write
+from prelude.tests.shake_helpers import (
+    all_of,
+    append,
+    attempt,
+    build,
+    crash,
+    do_io,
+    log,
+    logged,
+    read,
+    write,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -105,7 +116,9 @@ def test_rebuilds_what_changed() -> None:
 
 def test_chains() -> None:
     rules = all_of(
-        "twice.txt" %> (out => need(["once.txt", "once.txt"]) `seqM` copyFile_("once.txt", out)),
+        "twice.txt" %> (
+            out => need(["once.txt", "once.txt"]) `seqM` copyFile_("once.txt", out)
+        ),
         "once.txt" %> copyFile_$("zero.txt"),
     )
     write("zero.txt", "xxx")
@@ -131,7 +144,9 @@ async def _needs_listed(out: str) -> Action[Unit]:
 def test_dependencies_are_checked_in_order() -> None:
     rules = all_of(
         "ids/out" %> _needs_listed,
-        "ids/item_*" %> (out => alwaysRerun `seqM` log(out[-1]) `seqM` writeFile_(out, out)),
+        "ids/item_*" %> (
+            out => alwaysRerun `seqM` log(out[-1]) `seqM` writeFile_(out, out)
+        ),
     )
     write("ids/source", "ids/item_a")
     build(rules, "ids/out")
@@ -161,7 +176,9 @@ def test_phony() -> None:
 
 
 def test_phony_actions_run_in_order_when_dependencies_change() -> None:
-    rules = all_of(phony("child", log("X")), phony("parent", log("Y") `seqM` need(["child"])))
+    rules = all_of(
+        phony("child", log("X")), phony("parent", log("Y") `seqM` need(["child"]))
+    )
     build(rules, "parent")
     build(rules, "parent")
     assert logged() == "YXYX"
@@ -169,7 +186,9 @@ def test_phony_actions_run_in_order_when_dependencies_change() -> None:
 
 def test_always_rerun() -> None:
     rules = all_of(
-        "often" %> (out => alwaysRerun `seqM` log("o") `seqM` writeFileChanged(out, "same")),
+        "often" %> (
+            out => alwaysRerun `seqM` log("o") `seqM` writeFileChanged(out, "same")
+        ),
         "seldom" %> (out => need(["often"]) `seqM` log("s") `seqM` writeFile_(out, "")),
     )
     build(rules, "seldom")
@@ -204,21 +223,27 @@ def test_several_files() -> None:
     rules = all_of(
         want(["even.txt", "odd.txt"]),
         ["even.txt", "odd.txt"] &%> (outs => log("!") `seqM` _even_and_odd(outs)),
-        ["dir1/out.txt", "dir2/out.txt"] &%> (outs => writeFile_(outs[0], "a") `seqM` writeFile_(outs[1], "b")),
+        ["dir1/out.txt", "dir2/out.txt"] &%> (
+            outs => writeFile_(outs[0], "a") `seqM` writeFile_(outs[1], "b")
+        ),
         ["or1.txt", "or2.txt", "or*.txt"] |%> (out => writeFile_(out, out)),
         (path => Just([os.path.join(os.path.dirname(path), name) for name in ("a.txt", "b.txt")])
             if os.path.basename(os.path.dirname(path)) == "pred" else nothing) &?> mapM_$(out => writeFile_(out, "")),
     )
     write("numbers.txt", "1\n2\n4\n5\n2\n3\n1\n")
     build(rules)
-    assert (read("even.txt"), read("odd.txt"), logged()) == ("2\n4\n2\n", "1\n5\n3\n1\n", "!")
+    assert (read("even.txt"), read("odd.txt"), logged()) == (
+        "2\n4\n2\n", "1\n5\n3\n1\n", "!"
+    )
     build(rules)
     assert logged() == ""
     os.remove("odd.txt")
     build(rules, "even.txt")
     assert (read("odd.txt"), logged()) == ("1\n5\n3\n1\n", "!")
     build(rules, "dir1/out.txt", "pred/a.txt", "or2.txt", "or4.txt")
-    assert (read("dir2/out.txt"), read("pred/b.txt"), read("or4.txt")) == ("b", "", "or4.txt")
+    assert (read("dir2/out.txt"), read("pred/b.txt"), read("or4.txt")) == (
+        "b", "", "or4.txt"
+    )
 
 
 def test_removing_something_made_with_a_dependency() -> None:
@@ -248,7 +273,15 @@ def test_priorities() -> None:
         )),
         (name => name.startswith("predicate")) ?> (out => writeFile_(out, "?")),
     )
-    names = ["overlap.foo", "overlap.txt", "high.high", "high.x", "alternative.txt", "alternative.foo", "predicate"]
+    names = [
+        "overlap.foo",
+        "overlap.txt",
+        "high.high",
+        "high.x",
+        "alternative.txt",
+        "alternative.foo",
+        "predicate",
+    ]
     build(rules, *names)
     assert [read(name) for name in names] == [
         "overlap.*", "whole name", "8", "4", "alternative.t*", "alternative.*", "?"
@@ -260,7 +293,10 @@ def test_priorities() -> None:
 
 def test_versions() -> None:
     def rules(version: int) = all_of(
-        versioned(version, "foo.*" %> (out => log(str(version)) `seqM` writeFile_(out, str(version)))),
+        versioned(
+            version,
+            "foo.*" %> (out => log(str(version)) `seqM` writeFile_(out, str(version))),
+        ),
         "other" %> (out => log("o") `seqM` writeFile_(out, "")),
     )
     build(rules(1), "foo.txt", "other")
@@ -269,7 +305,11 @@ def test_versions() -> None:
     build(rules(2), "foo.txt", "other")
     assert (logged(), read("foo.txt")) == ("1o2", "2")
     build(rules(2), "foo.txt", opts=shakeOptions._replace(shakeVersion="new"))
-    build(rules(2), "foo.txt", opts=shakeOptions._replace(shakeVersion="newer", shakeVersionIgnore=True))
+    build(
+        rules(2),
+        "foo.txt",
+        opts=shakeOptions._replace(shakeVersion="newer", shakeVersionIgnore=True),
+    )
     assert logged() == "2"
 
 
@@ -322,7 +362,9 @@ def test_digests() -> None:
 
 def test_outputs_that_are_the_same_with_digests() -> None:
     rules = all_of(
-        "middle" %> (out => readFile_("source") `bind` (text => writeFile_(out, text[:1]))),
+        "middle" %> (
+            out => readFile_("source") `bind` (text => writeFile_(out, text[:1]))
+        ),
         "last" %> (out => need(["middle"]) `seqM` log("!") `seqM` writeFile_(out, "")),
     )
     opts = shakeOptions._replace(shakeChange=ChangeModtimeAndDigest())
@@ -348,9 +390,16 @@ def _listing(kind: str, name: str) -> Action[str[]] = match kind:
 
 def test_directories() -> None:
     def listed(kind: str, name: str) -> str:
-        target = f"out/{kind}{name.replace('*', '+').replace('/', '-')}{len(os.listdir('.'))}"
+        target = (
+            f"out/{kind}{name.replace('*', '+').replace('/', '-')}{len(os.listdir('.'))}"
+        )
         build(
-            target %> (out => _listing(kind, name) `bind` (found => writeFile_(out, " ".join(sorted(found))))), target
+            target %> (
+                out => _listing(kind, name) `bind` (
+                    found => writeFile_(out, " ".join(sorted(found)))
+                )
+            ),
+            target,
         )
         return read(target)
 
@@ -401,11 +450,17 @@ def test_existence_is_checked_again() -> None:
     write("A", "")
     second = runs()
     os.mkdir("B")
-    assert [first, second, runs(), runs()] == [("0000", "!"), ("1000", "!"), ("1001", "!"), ("1001", "")]
+    assert [first, second, runs(), runs()] == [
+        ("0000", "!"), ("1000", "!"), ("1001", "!"), ("1001", "")
+    ]
 
 
 def test_environment(monkeypatch: T.Any) -> None:
-    rules = "out" %> (out => getEnvWithDefault("none", "SHAKE_TEST") `bind` (x => log("!") `seqM` writeFile_(out, x)))
+    rules = "out" %> (
+        out => getEnvWithDefault("none", "SHAKE_TEST") `bind` (
+            x => log("!") `seqM` writeFile_(out, x)
+        )
+    )
     monkeypatch.delenv("SHAKE_TEST", raising=False)
     build(rules, "out")
     assert read("out") == "none"
@@ -426,7 +481,10 @@ def test_environment(monkeypatch: T.Any) -> None:
 def test_remove_files(pattern: str, removed: T.List[str], kept: T.List[str]) -> None:
     consume(write(path, "") for path in removed + kept)
     unIO(removeFiles(".", [pattern]))
-    assert [os.path.exists(path) for path in removed + kept] == [False] * len(removed) + [True] * len(kept)
+    assert (
+        [os.path.exists(path) for path in removed + kept]
+        == [False] * len(removed) + [True] * len(kept)
+    )
 
 
 # Oracles:
@@ -440,23 +498,38 @@ data Contents(path: str) from RuleResult[str]
 def test_oracles() -> None:
     def rules(name: str) = all_of(
         addOracle(Name, _ => \pure(name)),
-        "out" %> (out => askOracle(Name()) `bind` (x => log("!") `seqM` writeFile_(out, x))),
+        "out" %> (
+            out => askOracle(Name()) `bind` (x => log("!") `seqM` writeFile_(out, x))
+        ),
     )
     build(rules("one"), "out")
     build(rules("one"), "out")
     build(rules("two"), "out")
     assert (read("out"), logged()) == ("two", "!!")
-    assert "(or addOracle)" in crash("out" %> (_ => askOracle(Name()) `seqM` \pure(())), "out")
+    assert "(or addOracle)" in crash(
+        "out" %> (_ => askOracle(Name()) `seqM` \pure(())), "out"
+    )
     twice = crash(all_of(rules("one"), addOracle(Name, _ => \pure(""))), "out")
     assert "defined twice" in twice and twice.count("test_shake.coco") == 2
 
 
 def test_oracles_that_are_cached_or_hashed() -> None:
     def rules() = all_of(
-        addOracleCache(Length, q => log("#") `seqM` readFile_(q.path) `bind` (text => \pure(len(text)))),
+        addOracleCache(
+            Length,
+            q => log("#") `seqM` readFile_(q.path) `bind` (text => \pure(len(text))),
+        ),
         addOracleHash(Contents, q => log("%") `seqM` readFile_(q.path)),
-        "length" %> (out => askOracle(Length("in")) `bind` (n => log("!") `seqM` writeFile_(out, str(n)))),
-        "contents" %> (out => askOracle(Contents("in")) `bind` (text => log("!") `seqM` writeFile_(out, text))),
+        "length" %> (
+            out => askOracle(Length("in")) `bind` (
+                n => log("!") `seqM` writeFile_(out, str(n))
+            )
+        ),
+        "contents" %> (
+            out => askOracle(Contents("in")) `bind` (
+                text => log("!") `seqM` writeFile_(out, text)
+            )
+        ),
     )
 
     def runs(text: str, target: str) -> str:
@@ -465,9 +538,13 @@ def test_oracles_that_are_cached_or_hashed() -> None:
         build(rules(), target)
         return logged()
 
-    assert [runs("aaa", "length"), runs("zzz", "length"), runs("zzzz", "length")] == ["#!", "#", "#!"]
+    assert [runs("aaa", "length"), runs("zzz", "length"), runs("zzzz", "length")] == [
+        "#!", "#", "#!"
+    ]
     # (the question is asked in every build)
-    assert [runs("a", "contents"), runs("a", "contents"), runs("b", "contents")] == ["%!%", "%%", "%!%"]
+    assert [runs("a", "contents"), runs("a", "contents"), runs("b", "contents")] == [
+        "%!%", "%%", "%!%"
+    ]
 
 
 # What isn't a dependency:
@@ -477,7 +554,9 @@ def test_order_only() -> None:
     rules = all_of(
         "bar" %> (out => copyFile_("bar.in", out)),
         "foo" %> (
-            out => orderOnly(["bar"]) `seqM` log("f") `seqM` do_io(() => write(out, read("bar"))) `seqM` need(["bar"])
+            out => orderOnly(["bar"]) `seqM` log("f") `seqM` do_io(
+                () => write(out, read("bar"))
+            ) `seqM` need(["bar"])
         ),
         "baz" %> (out => orderOnly(["bar"]) `seqM` log("z") `seqM` writeFile_(out, "")),
     )
@@ -519,8 +598,12 @@ def test_what_has_changed() -> None:
 def test_rebuild_and_skip() -> None:
     def rules(stamp: str) = all_of(
         want(["a.txt"]),
-        "a.txt" %> (out => readFile_("b.txt") `bind` (text => writeFile_(out, text + stamp))),
-        "b.txt" %> (out => readFile_("c.txt") `bind` (text => writeFile_(out, text + stamp))),
+        "a.txt" %> (
+            out => readFile_("b.txt") `bind` (text => writeFile_(out, text + stamp))
+        ),
+        "b.txt" %> (
+            out => readFile_("c.txt") `bind` (text => writeFile_(out, text + stamp))
+        ),
     )
 
     def runs(stamp: str, text: str, *flags: str) -> str:
@@ -566,9 +649,15 @@ def test_errors() -> None:
         "stack2" %> (_ => need(["stack3"])),
         "stack3" %> (_ => do_io(() => 1 // 0)),
         "fresh_dir" %> (out => do_io(() => os.mkdir(out))),
-        "need_dir" %> (_ => do_io(() => os.makedirs("existing", exist_ok=True)) `seqM` need(["existing"])),
+        "need_dir" %> (
+            _ => do_io(() => os.makedirs("existing", exist_ok=True)) `seqM` need(
+                ["existing"]
+            )
+        ),
         "produces1" %> (
-            out => produces([out + ".also"]) `seqM` writeFile_(out + ".also", "") `seqM` writeFile_(out, "")
+            out => produces([out + ".also"]) `seqM` writeFile_(
+                out + ".also", ""
+            ) `seqM` writeFile_(out, "")
         ),
         "produces2" %> (out => produces([out + ".also"]) `seqM` writeFile_(out, "")),
     )
@@ -577,13 +666,19 @@ def test_errors() -> None:
         "failcreate": ["failcreate", "did not produce"],
         "failcreates": ["failed to produce 1 file (out of 2)", "failcreates2 - MISSING"],
         "recursive": ["recursive", "intermediate"],
-        "stack1": ["Depends on: stack1", "Depends on: stack2", "Depends on: stack3", "ZeroDivisionError"],
+        "stack1": [
+            "Depends on: stack1",
+            "Depends on: stack2",
+            "Depends on: stack3",
+            "ZeroDivisionError",
+        ],
         "fresh_dir": ["expected a file, got a directory", "fresh_dir"],
         "need_dir": ["expected a file, got a directory", "existing"],
         "produces2": ["produces", "produces2.also"],
     }
     assert {
-        target: [part for part in parts if part not in crash(rules, target)] for target, parts in expected.items()
+        target: [part for part in parts if part not in crash(rules, target)]
+        for target, parts in expected.items()
     } == {target: [] for target in expected}
     build(rules, "produces1")
 
@@ -596,7 +691,9 @@ def test_errors_do_not_persist() -> None:
         return writeFileChanged(out, text)
 
     rules = all_of("middle" %> middle, "out" %> (
-        out => log("<") `seqM` need(["middle"]) `seqM` log(">") `seqM` writeFile_(out, "")
+        out => log("<") `seqM` need(["middle"]) `seqM` log(">") `seqM` writeFile_(
+            out, ""
+        )
     ))
 
     def runs(text: str) -> str:
@@ -604,12 +701,16 @@ def test_errors_do_not_persist() -> None:
         raised(() => build(rules, "out"))
         return logged()
 
-    assert [runs("test"), runs("die"), runs("test"), runs("more")] == ["<>", "E<", "", "<>"]
+    assert [runs("test"), runs("die"), runs("test"), runs("more")] == [
+        "<>", "E<", "", "<>"
+    ]
 
 
 def test_keep_going() -> None:
     rules = all_of(
-        "good" %> (out => writeFile_(out, "")), phony("bad", do_io(() => 1 // 0)), phony("worse", do_io(() => [][0]))
+        "good" %> (out => writeFile_(out, "")),
+        phony("bad", do_io(() => 1 // 0)),
+        phony("worse", do_io(() => [][0])),
     )
     crash(rules, "bad", "good")
     assert not os.path.exists("good")
@@ -628,27 +729,50 @@ def _lint(rules: T.Any, *targets: str) -> str =
 
 def test_lint() -> None:
     rules = all_of(
-        addOracle(Name, _ => do_io(() => (os.mkdir("dir"), os.chdir("dir"))) `seqM` \pure("")),
+        addOracle(
+            Name, _ => do_io(() => (os.mkdir("dir"), os.chdir("dir"))) `seqM` \pure("")
+        ),
         "changedir" %> (out => askOracle(Name()) `seqM` writeFile_(out, "")),
-        "existence" %> (out => doesFileExist("exists") `seqM` writeFile_("exists", "") `seqM` writeFile_(out, "")),
+        "existence" %> (
+            out => doesFileExist("exists") `seqM` writeFile_(
+                "exists", ""
+            ) `seqM` writeFile_(out, "")
+        ),
         "createonce" %> (out => writeFile_(out, "X")),
         "createtwice" %> (
-            out => need(["createonce"]) `seqM` do_io(() => write("createonce", "Y")) `seqM` writeFile_(out, "")
+            out => need(["createonce"]) `seqM` do_io(
+                () => write("createonce", "Y")
+            ) `seqM` writeFile_(out, "")
         ),
         "copy" %> (out => copyFile_("source", out)),
         "gen*" %> (out => writeFile_(out, out)),
         "needed1" %> (out => needed(["gen1"]) `seqM` writeFile_(out, "")),
-        "needed2" %> (out => orderOnly(["gen2"]) `seqM` needed(["gen2"]) `seqM` writeFile_(out, "")),
-        "write1" %> (out => trackWrite([out, "gen3"]) `seqM` need(["gen3"]) `seqM` writeFile_(out, "")),
+        "needed2" %> (
+            out => orderOnly(["gen2"]) `seqM` needed(["gen2"]) `seqM` writeFile_(out, "")
+        ),
+        "write1" %> (
+            out => trackWrite([out, "gen3"]) `seqM` need(["gen3"]) `seqM` writeFile_(
+                out, ""
+            )
+        ),
         "read1" %> (out => trackRead(["source"]) `seqM` writeFile_(out, "")),
-        "read2" %> (out => trackRead(["source"]) `seqM` need(["source"]) `seqM` writeFile_(out, "")),
-        "read3" %> (out => trackRead(["copy"]) `seqM` need(["copy"]) `seqM` writeFile_(out, "")),
+        "read2" %> (
+            out => trackRead(["source"]) `seqM` need(["source"]) `seqM` writeFile_(
+                out, ""
+            )
+        ),
+        "read3" %> (
+            out => trackRead(["copy"]) `seqM` need(["copy"]) `seqM` writeFile_(out, "")
+        ),
     )
     write("source", "")
     where = os.getcwd()
     assert "current directory has changed" in _lint(rules, "changedir")
     os.chdir(where)
-    assert [_lint(rules, target) for target in ["createonce", "needed2", "read2"]] == ["None"] * 3
+    assert (
+        [_lint(rules, target) for target in ["createonce", "needed2", "read2"]]
+        == ["None"] * 3
+    )
     expected = {
         "existence": "changed since being depended upon",
         "createtwice": "changed since being depended upon",
@@ -667,7 +791,12 @@ def test_lint() -> None:
 
 
 def test_options() -> None:
-    rules = phony("threads", getShakeOptions `bind` (opts => writeFile_("threads.txt", str(opts.shakeThreads))))
+    rules = phony(
+        "threads",
+        getShakeOptions `bind` (
+            opts => writeFile_("threads.txt", str(opts.shakeThreads))
+        ),
+    )
     build(rules, "threads", "-j3")
     assert read("threads.txt") == "3"
     build(rules, "threads", "-j")

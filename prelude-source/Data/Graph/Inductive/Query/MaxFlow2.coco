@@ -21,7 +21,11 @@ type _Step = (int; int; float; bool)
 
 
 def _steps(c: Context[T.Any, T.Any]) -> T.List[T.Any] = [
-    *((w, c[1], capacity - flow, True) for (capacity, flow), w in c[3] if capacity > flow),
+    *(
+        (w, c[1], capacity - flow, True)
+        for (capacity, flow), w in c[3]
+        if capacity > flow
+    ),
     *((w, c[1], flow, False) for (_, flow), w in c[0] if flow > 0),
 ]
 
@@ -30,14 +34,18 @@ def _path_to(t: int, g: Network, s: int) -> T.List[_Step] =
     """The steps of the shortest path with capacity left, from its end to its start, or [] if there's none."""
     next((list(unfold(ident, p)) for p, _ in visited if p and p[0][0] == t), []) where:
         visited = breadthFirst(
-            p => p[0][0] if p else s, (p, c) => ((step, p) for step in _steps(c)), [None], g
+            p => p[0][0] if p else s,
+            (p, c) => ((step, p) for step in _steps(c)),
+            [None],
+            g,
         )
 
 
 def _send(amount: float, g: Network, step: _Step) -> Network:
     w, v, _, forwards = step
     return (
-        _change_edge(v, w, l => l[0] - l[1] >= amount, l => (l[0], l[1] + amount), g) if forwards
+        _change_edge(v, w, l => l[0] - l[1] >= amount, l => (l[0], l[1] + amount), g)
+        if forwards
         else _change_edge(w, v, l => l[1] >= amount, l => (l[0], l[1] - amount), g)
     )
 

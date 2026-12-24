@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x96ea224a
+# __coconut_hash__ = 0xc4015a4b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Serialize/Get.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -611,302 +611,308 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(runGetLazyState)  #133 (line in
 
 
 def _joined(chunks: _coconut.typing.Union[bytes, _coconut.typing.Iterable[bytes]]) -> bytes:  #140 (line in Coconut source)
-    return chunks if (isinstance)(chunks, bytes) else b"".join(chunks)  #140 (line in Coconut source)
+    return (chunks if (isinstance)(chunks, bytes) else b"".join(chunks))  #141 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #140 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #143 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #145 (line in Coconut source)
 
-@_coconut_tco  #143 (line in Coconut source)
-def runGetPartial(m: Get[_coconut_typevar_A_5], bs: bytes) -> Result[_coconut_typevar_A_5]:  #143 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
+def runGetPartial(m: Get[_coconut_typevar_A_5], bs: bytes) -> Result[_coconut_typevar_A_5]:  #145 (line in Coconut source)
     """
     runGetPartial :: Get a -> ByteString -> Result a
     -- decodes as much as it can of the first piece of the input
-    """  #147 (line in Coconut source)
-    return _coconut_tail_call_of(_result)(pushChunk(runGetIncremental(m), bs))  #148 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return _coconut_tail_call_of(_result)(pushChunk(runGetIncremental(m), bs))  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runGetPartial)  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runGetPartial)  #145 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #151 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #153 (line in Coconut source)
 
-@_coconut_tco  #151 (line in Coconut source)
-def runGetChunk(m: Get[_coconut_typevar_A_6], _size: Maybe[int], bs: bytes) -> Result[_coconut_typevar_A_6]:  #151 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def runGetChunk(m: Get[_coconut_typevar_A_6], _size: Maybe[int], bs: bytes) -> Result[_coconut_typevar_A_6]:  #153 (line in Coconut source)
     """
     runGetChunk :: Get a -> Maybe Int -> ByteString -> Result a
     -- runGetPartial; the size of the rest of the input, which tells cereal's
     --  remaining what to return, isn't needed here
-    """  #156 (line in Coconut source)
-    return _coconut_tail_call_of(runGetPartial)(m, bs)  #157 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    return _coconut_tail_call_of(runGetPartial)(m, bs)  #159 (line in Coconut source)
 
 
 # Reading bytes:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runGetChunk)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runGetChunk)  #153 (line in Coconut source)
 
 
-@_coconut_tco  #163 (line in Coconut source)
-def ensure(n: int) -> Get[bytes]:  #163 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def ensure(n: int) -> Get[bytes]:  #165 (line in Coconut source)
     """
     ensure :: Int -> Get ByteString
     -- the input that there is so far, without consuming it, which is at
     --  least n bytes; fails if there aren't that many
-    """  #168 (line in Coconut source)
-    return _coconut_tail_call_of(Get)(_Read(lambda buf, start, end, _: Right((buf[start:end], start)) if end - start >= n else None))  #169 (line in Coconut source)
+    """  #170 (line in Coconut source)
+    return _coconut_tail_call_of(Get)(  #171 (line in Coconut source)
+        _Read(  #172 (line in Coconut source)
+            lambda buf, start, end, _: Right(  #173 (line in Coconut source)
+                (buf[start:end], start)  #174 (line in Coconut source)
+            ) if end - start >= n else None))  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ensure)  #163 (line in Coconut source)
-
-
-@_coconut_tco  #172 (line in Coconut source)
-def uncheckedLookAhead(n: int) -> Get[bytes]:  #172 (line in Coconut source)
-    """
-    uncheckedLookAhead :: Int -> Get ByteString
-    -- up to n of the next bytes that there are so far, without consuming them
-    """  #176 (line in Coconut source)
-    return _coconut_tail_call_of(Get)(_Read(lambda buf, start, end, _: Right((buf[start:min(start + n, end)], start))))  #177 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(uncheckedLookAhead)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ensure)  #165 (line in Coconut source)
 
 
 @_coconut_tco  #180 (line in Coconut source)
-def uncheckedSkip(n: int) -> Get[Unit]:  #180 (line in Coconut source)
+def uncheckedLookAhead(n: int) -> Get[bytes]:  #180 (line in Coconut source)
     """
-    uncheckedSkip :: Int -> Get ()
-    -- skips up to n bytes of what there is so far
+    uncheckedLookAhead :: Int -> Get ByteString
+    -- up to n of the next bytes that there are so far, without consuming them
     """  #184 (line in Coconut source)
-    return _coconut_tail_call_of(Get)(_Read(lambda _, start, end, _done: Right(((), min(start + n, end)))))  #185 (line in Coconut source)
+    return _coconut_tail_call_of(Get)(_Read(lambda buf, start, end, _: Right((buf[start:min(start + n, end)], start))))  #185 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(uncheckedSkip)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(uncheckedLookAhead)  #180 (line in Coconut source)
 
 
 @_coconut_tco  #188 (line in Coconut source)
-def getBytes(n: int) -> Get[bytes]:  #188 (line in Coconut source)
+def uncheckedSkip(n: int) -> Get[Unit]:  #188 (line in Coconut source)
+    """
+    uncheckedSkip :: Int -> Get ()
+    -- skips up to n bytes of what there is so far
+    """  #192 (line in Coconut source)
+    return _coconut_tail_call_of(Get)(_Read(lambda _, start, end, _done: Right(((), min(start + n, end)))))  #193 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(uncheckedSkip)  #188 (line in Coconut source)
+
+
+@_coconut_tco  #196 (line in Coconut source)
+def getBytes(n: int) -> Get[bytes]:  #196 (line in Coconut source)
     """
     getBytes :: Int -> Get ByteString
     -- the next n bytes; fails if there aren't that many
-    """  #192 (line in Coconut source)
-    if n >= 0:  #193 (line in Coconut source)
-        return _coconut_tail_call_of(Get)(_Read(_coconut_partial(_take, n)))  #193 (line in Coconut source)
-    return _coconut_tail_call_of(Get.__fail__)("getBytes: negative length requested")  #193 (line in Coconut source)
+    """  #200 (line in Coconut source)
+    if n >= 0:  #203 (line in Coconut source)
+        return _coconut_tail_call_of(Get)(_Read(_coconut_partial(_take, n)))  #202 (line in Coconut source)
+    return _coconut_tail_call_of(Get.__fail__)("getBytes: negative length requested")  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getBytes)  #188 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getBytes)  #196 (line in Coconut source)
 
 
-getByteString = getBytes  #196 (line in Coconut source)
-getLazyByteString = getBytes  #197 (line in Coconut source)
-getShortByteString = getBytes  #198 (line in Coconut source)
+getByteString = getBytes  #208 (line in Coconut source)
+getLazyByteString = getBytes  #209 (line in Coconut source)
+getShortByteString = getBytes  #210 (line in Coconut source)
 
 
 # Containers:
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #204 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #204 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #216 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #216 (line in Coconut source)
 
-@_coconut_tco  #204 (line in Coconut source)
-def getTwoOf(first: Get[_coconut_typevar_A_7], second: Get[_coconut_typevar_B_1]) -> Get[(_coconut.typing.Tuple[_coconut_typevar_A_7, _coconut_typevar_B_1])]:  #204 (line in Coconut source)
+@_coconut_tco  #216 (line in Coconut source)
+def getTwoOf(first: Get[_coconut_typevar_A_7], second: Get[_coconut_typevar_B_1]) -> Get[(_coconut.typing.Tuple[_coconut_typevar_A_7, _coconut_typevar_B_1])]:  #216 (line in Coconut source)
     """
     getTwoOf :: Get a -> Get b -> Get (a, b)
-    """  #207 (line in Coconut source)
-    return _coconut_tail_call_of(first.__bind__)(lambda x: second.__fmap__(lambda y: (x, y)))  #208 (line in Coconut source)
+    """  #219 (line in Coconut source)
+    return _coconut_tail_call_of(first.__bind__)(lambda x: second.__fmap__(lambda y: (x, y)))  #220 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTwoOf)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTwoOf)  #216 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #211 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #223 (line in Coconut source)
 
-@_coconut_tco  #211 (line in Coconut source)
-def getListOf(m: Get[_coconut_typevar_A_8]) -> Get[T.List[_coconut_typevar_A_8]]:  #211 (line in Coconut source)
+@_coconut_tco  #223 (line in Coconut source)
+def getListOf(m: Get[_coconut_typevar_A_8]) -> Get[T.List[_coconut_typevar_A_8]]:  #223 (line in Coconut source)
     """
     getListOf :: Get a -> Get [a]
     -- how many there are, as a Word64, and then each one
-    """  #215 (line in Coconut source)
-    return _coconut_tail_call_of(getWord64be.__bind__)(lambda n: _get_many(n, asGet(m), None))  #216 (line in Coconut source)
+    """  #227 (line in Coconut source)
+    return _coconut_tail_call_of(getWord64be.__bind__)(lambda n: _get_many(n, asGet(m), None))  #228 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getListOf)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getListOf)  #223 (line in Coconut source)
 
 
-_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #219 (line in Coconut source)
+_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #231 (line in Coconut source)
 
-@_coconut_tco  #219 (line in Coconut source)
-def getIArrayOf(index: Get[T.Any], elem: Get[_coconut_typevar_E_0]) -> Get[Array[_coconut_typevar_E_0]]:  #219 (line in Coconut source)
+@_coconut_tco  #231 (line in Coconut source)
+def getIArrayOf(index: Get[T.Any], elem: Get[_coconut_typevar_E_0]) -> Get[Array[_coconut_typevar_E_0]]:  #231 (line in Coconut source)
     """
     getIArrayOf :: (Ix i, IArray a e) => Get i -> Get e -> Get (a i e)
     -- the bounds, and then a list
-    """  #223 (line in Coconut source)
-    return _coconut_tail_call_of(getTwoOf(index, index).__bind__)(lambda bnds: getListOf(elem).__fmap__(_coconut_partial(listArray, bnds)))  #224 (line in Coconut source)
+    """  #235 (line in Coconut source)
+    return _coconut_tail_call_of(getTwoOf(index, index).__bind__)(lambda bnds: getListOf(elem).__fmap__(_coconut_partial(listArray, bnds)))  #236 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getIArrayOf)  #219 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getIArrayOf)  #231 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #227 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #239 (line in Coconut source)
 
-@_coconut_tco  #227 (line in Coconut source)
-def getTreeOf(m: Get[_coconut_typevar_A_9]) -> Get[Tree[_coconut_typevar_A_9]]:  #227 (line in Coconut source)
+@_coconut_tco  #239 (line in Coconut source)
+def getTreeOf(m: Get[_coconut_typevar_A_9]) -> Get[Tree[_coconut_typevar_A_9]]:  #239 (line in Coconut source)
     """
     getTreeOf :: Get a -> Get (Tree a)
-    """  #230 (line in Coconut source)
-    return _coconut_tail_call_of(m.__bind__)(lambda x: getListOf(getTreeOf(m)).__fmap__(lambda children: Node(x, children)))  #231 (line in Coconut source)
+    """  #242 (line in Coconut source)
+    return _coconut_tail_call_of(m.__bind__)(lambda x: getListOf(getTreeOf(m)).__fmap__(lambda children: Node(x, children)))  #243 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTreeOf)  #227 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTreeOf)  #239 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #234 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #246 (line in Coconut source)
 
-@_coconut_tco  #234 (line in Coconut source)
-def getSeqOf(m: Get[_coconut_typevar_A_10]) -> Get[Seq[_coconut_typevar_A_10]]:  #234 (line in Coconut source)
+@_coconut_tco  #246 (line in Coconut source)
+def getSeqOf(m: Get[_coconut_typevar_A_10]) -> Get[Seq[_coconut_typevar_A_10]]:  #246 (line in Coconut source)
     """
     getSeqOf :: Get a -> Get (Seq a)
-    """  #237 (line in Coconut source)
-    return _coconut_tail_call_of(getListOf(m).__fmap__)(lambda xs: Seq(*xs))  #238 (line in Coconut source)
+    """  #249 (line in Coconut source)
+    return _coconut_tail_call_of(getListOf(m).__fmap__)(lambda xs: Seq(*xs))  #250 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSeqOf)  #234 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSeqOf)  #246 (line in Coconut source)
 
 
-_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #241 (line in Coconut source)
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #241 (line in Coconut source)
+_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #253 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #253 (line in Coconut source)
 
-@_coconut_tco  #241 (line in Coconut source)
-def getMapOf(key: Get[_coconut_typevar_K_0], value: Get[_coconut_typevar_A_11]) -> Get[T.Mapping[_coconut_typevar_K_0, _coconut_typevar_A_11]]:  #241 (line in Coconut source)
+@_coconut_tco  #253 (line in Coconut source)
+def getMapOf(key: Get[_coconut_typevar_K_0], value: Get[_coconut_typevar_A_11]) -> Get[T.Mapping[_coconut_typevar_K_0, _coconut_typevar_A_11]]:  #253 (line in Coconut source)
     """
     getMapOf :: Ord k => Get k -> Get a -> Get (Map k a)
-    """  #244 (line in Coconut source)
-    return _coconut_tail_call_of(getListOf(getTwoOf(key, value)).__fmap__)(frozendict)  #245 (line in Coconut source)
+    """  #256 (line in Coconut source)
+    return _coconut_tail_call_of(getListOf(getTwoOf(key, value)).__fmap__)(frozendict)  #257 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMapOf)  #241 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMapOf)  #253 (line in Coconut source)
 
 
-getIntMapOf = getMapOf  #248 (line in Coconut source)
+getIntMapOf = getMapOf  #260 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #251 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #263 (line in Coconut source)
 
-@_coconut_tco  #251 (line in Coconut source)
-def getSetOf(m: Get[_coconut_typevar_A_12]) -> Get[T.FrozenSet[_coconut_typevar_A_12]]:  #251 (line in Coconut source)
+@_coconut_tco  #263 (line in Coconut source)
+def getSetOf(m: Get[_coconut_typevar_A_12]) -> Get[T.FrozenSet[_coconut_typevar_A_12]]:  #263 (line in Coconut source)
     """
     getSetOf :: Ord a => Get a -> Get (Set a)
-    """  #254 (line in Coconut source)
-    return _coconut_tail_call_of(getListOf(m).__fmap__)(frozenset)  #255 (line in Coconut source)
+    """  #266 (line in Coconut source)
+    return _coconut_tail_call_of(getListOf(m).__fmap__)(frozenset)  #267 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSetOf)  #251 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSetOf)  #263 (line in Coconut source)
 
 
-getIntSetOf = getSetOf  #258 (line in Coconut source)
+getIntSetOf = getSetOf  #270 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #261 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #273 (line in Coconut source)
 
-@_coconut_tco  #261 (line in Coconut source)
-def getMaybeOf(m: Get[_coconut_typevar_A_13]) -> Get[Maybe[_coconut_typevar_A_13]]:  #261 (line in Coconut source)
+@_coconut_tco  #273 (line in Coconut source)
+def getMaybeOf(m: Get[_coconut_typevar_A_13]) -> Get[Maybe[_coconut_typevar_A_13]]:  #273 (line in Coconut source)
     """
     getMaybeOf :: Get a -> Get (Maybe a)
     -- a byte that's 0 for Nothing, and otherwise the value after it
-    """  #265 (line in Coconut source)
-    return _coconut_tail_call_of(getWord8.__bind__)(lambda tag: Get.__pure__(nothing) if tag == 0 else asGet(m).__fmap__(Just))  #266 (line in Coconut source)
+    """  #277 (line in Coconut source)
+    return _coconut_tail_call_of(getWord8.__bind__)(  #278 (line in Coconut source)
+        lambda tag: Get.__pure__(nothing) if tag == 0 else asGet(m).__fmap__(Just))  #279 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMaybeOf)  #261 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMaybeOf)  #273 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #269 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #269 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #283 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #283 (line in Coconut source)
 
-@_coconut_tco  #269 (line in Coconut source)
-def getEitherOf(left: Get[_coconut_typevar_A_14], right: Get[_coconut_typevar_B_2]) -> Get[Either[_coconut_typevar_A_14, _coconut_typevar_B_2]]:  #269 (line in Coconut source)
+@_coconut_tco  #283 (line in Coconut source)
+def getEitherOf(left: Get[_coconut_typevar_A_14], right: Get[_coconut_typevar_B_2]) -> Get[Either[_coconut_typevar_A_14, _coconut_typevar_B_2]]:  #283 (line in Coconut source)
     """
     getEitherOf :: Get a -> Get b -> Get (Either a b)
     -- a byte that's 0 for a Left, and then the value
-    """  #273 (line in Coconut source)
-    return _coconut_tail_call_of(getWord8.__bind__)(lambda tag: asGet(left).__fmap__(Left) if tag == 0 else asGet(right).__fmap__(Right))  #274 (line in Coconut source)
+    """  #287 (line in Coconut source)
+    return _coconut_tail_call_of(getWord8.__bind__)(  #288 (line in Coconut source)
+        lambda tag: asGet(left).__fmap__(Left) if tag == 0 else asGet(right).__fmap__(Right))  #289 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getEitherOf)  #269 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getEitherOf)  #283 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #277 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #293 (line in Coconut source)
 
-@_coconut_tco  #277 (line in Coconut source)
-def getNested(size: Get[int], m: Get[_coconut_typevar_A_15]) -> Get[_coconut_typevar_A_15]:  #277 (line in Coconut source)
+@_coconut_tco  #293 (line in Coconut source)
+def getNested(size: Get[int], m: Get[_coconut_typevar_A_15]) -> Get[_coconut_typevar_A_15]:  #293 (line in Coconut source)
     """
     getNested :: Get Int -> Get a -> Get a
     -- reads a size, and then runs m on exactly that many bytes
-    """  #281 (line in Coconut source)
-    return _coconut_tail_call_of(size.__bind__)(lambda n: isolate(n, m))  #282 (line in Coconut source)
+    """  #297 (line in Coconut source)
+    return _coconut_tail_call_of(size.__bind__)(lambda n: isolate(n, m))  #298 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getNested)  #277 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getNested)  #293 (line in Coconut source)
 
 
-__all__ = [  #285 (line in Coconut source)
-    "Get",  #286 (line in Coconut source)
-    "runGet",  #287 (line in Coconut source)
-    "runGetLazy",  #288 (line in Coconut source)
-    "runGetState",  #289 (line in Coconut source)
-    "runGetLazyState",  #290 (line in Coconut source)
-    "Result",  #291 (line in Coconut source)
-    "Fail",  #292 (line in Coconut source)
-    "Partial",  #293 (line in Coconut source)
-    "Done",  #294 (line in Coconut source)
-    "runGetPartial",  #295 (line in Coconut source)
-    "runGetChunk",  #296 (line in Coconut source)
-    "ensure",  #297 (line in Coconut source)
-    "isolate",  #298 (line in Coconut source)
-    "label",  #299 (line in Coconut source)
-    "skip",  #300 (line in Coconut source)
-    "uncheckedSkip",  #301 (line in Coconut source)
-    "lookAhead",  #302 (line in Coconut source)
-    "lookAheadM",  #303 (line in Coconut source)
-    "lookAheadE",  #304 (line in Coconut source)
-    "uncheckedLookAhead",  #305 (line in Coconut source)
-    "bytesRead",  #306 (line in Coconut source)
-    "getBytes",  #307 (line in Coconut source)
-    "remaining",  #308 (line in Coconut source)
-    "isEmpty",  #309 (line in Coconut source)
-    "getWord8",  #310 (line in Coconut source)
-    "getInt8",  #311 (line in Coconut source)
-    "getByteString",  #312 (line in Coconut source)
-    "getLazyByteString",  #313 (line in Coconut source)
-    "getShortByteString",  #314 (line in Coconut source)
-    "getWord16be",  #315 (line in Coconut source)
-    "getWord32be",  #316 (line in Coconut source)
-    "getWord64be",  #317 (line in Coconut source)
-    "getInt16be",  #318 (line in Coconut source)
-    "getInt32be",  #319 (line in Coconut source)
-    "getInt64be",  #320 (line in Coconut source)
-    "getWord16le",  #321 (line in Coconut source)
-    "getWord32le",  #322 (line in Coconut source)
-    "getWord64le",  #323 (line in Coconut source)
-    "getInt16le",  #324 (line in Coconut source)
-    "getInt32le",  #325 (line in Coconut source)
-    "getInt64le",  #326 (line in Coconut source)
-    "getWordhost",  #327 (line in Coconut source)
-    "getWord16host",  #328 (line in Coconut source)
-    "getWord32host",  #329 (line in Coconut source)
-    "getWord64host",  #330 (line in Coconut source)
-    "getTwoOf",  #331 (line in Coconut source)
-    "getListOf",  #332 (line in Coconut source)
-    "getIArrayOf",  #333 (line in Coconut source)
-    "getTreeOf",  #334 (line in Coconut source)
-    "getSeqOf",  #335 (line in Coconut source)
-    "getMapOf",  #336 (line in Coconut source)
-    "getIntMapOf",  #337 (line in Coconut source)
-    "getSetOf",  #338 (line in Coconut source)
-    "getIntSetOf",  #339 (line in Coconut source)
-    "getMaybeOf",  #340 (line in Coconut source)
-    "getEitherOf",  #341 (line in Coconut source)
-    "getNested"]  #342 (line in Coconut source)
+__all__ = [  #301 (line in Coconut source)
+    "Get",  #302 (line in Coconut source)
+    "runGet",  #303 (line in Coconut source)
+    "runGetLazy",  #304 (line in Coconut source)
+    "runGetState",  #305 (line in Coconut source)
+    "runGetLazyState",  #306 (line in Coconut source)
+    "Result",  #307 (line in Coconut source)
+    "Fail",  #308 (line in Coconut source)
+    "Partial",  #309 (line in Coconut source)
+    "Done",  #310 (line in Coconut source)
+    "runGetPartial",  #311 (line in Coconut source)
+    "runGetChunk",  #312 (line in Coconut source)
+    "ensure",  #313 (line in Coconut source)
+    "isolate",  #314 (line in Coconut source)
+    "label",  #315 (line in Coconut source)
+    "skip",  #316 (line in Coconut source)
+    "uncheckedSkip",  #317 (line in Coconut source)
+    "lookAhead",  #318 (line in Coconut source)
+    "lookAheadM",  #319 (line in Coconut source)
+    "lookAheadE",  #320 (line in Coconut source)
+    "uncheckedLookAhead",  #321 (line in Coconut source)
+    "bytesRead",  #322 (line in Coconut source)
+    "getBytes",  #323 (line in Coconut source)
+    "remaining",  #324 (line in Coconut source)
+    "isEmpty",  #325 (line in Coconut source)
+    "getWord8",  #326 (line in Coconut source)
+    "getInt8",  #327 (line in Coconut source)
+    "getByteString",  #328 (line in Coconut source)
+    "getLazyByteString",  #329 (line in Coconut source)
+    "getShortByteString",  #330 (line in Coconut source)
+    "getWord16be",  #331 (line in Coconut source)
+    "getWord32be",  #332 (line in Coconut source)
+    "getWord64be",  #333 (line in Coconut source)
+    "getInt16be",  #334 (line in Coconut source)
+    "getInt32be",  #335 (line in Coconut source)
+    "getInt64be",  #336 (line in Coconut source)
+    "getWord16le",  #337 (line in Coconut source)
+    "getWord32le",  #338 (line in Coconut source)
+    "getWord64le",  #339 (line in Coconut source)
+    "getInt16le",  #340 (line in Coconut source)
+    "getInt32le",  #341 (line in Coconut source)
+    "getInt64le",  #342 (line in Coconut source)
+    "getWordhost",  #343 (line in Coconut source)
+    "getWord16host",  #344 (line in Coconut source)
+    "getWord32host",  #345 (line in Coconut source)
+    "getWord64host",  #346 (line in Coconut source)
+    "getTwoOf",  #347 (line in Coconut source)
+    "getListOf",  #348 (line in Coconut source)
+    "getIArrayOf",  #349 (line in Coconut source)
+    "getTreeOf",  #350 (line in Coconut source)
+    "getSeqOf",  #351 (line in Coconut source)
+    "getMapOf",  #352 (line in Coconut source)
+    "getIntMapOf",  #353 (line in Coconut source)
+    "getSetOf",  #354 (line in Coconut source)
+    "getIntSetOf",  #355 (line in Coconut source)
+    "getMaybeOf",  #356 (line in Coconut source)
+    "getEitherOf",  #357 (line in Coconut source)
+    "getNested"]  #358 (line in Coconut source)

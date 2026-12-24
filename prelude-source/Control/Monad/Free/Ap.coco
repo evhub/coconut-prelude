@@ -40,7 +40,11 @@ data FreeAp[A](program: FreeMonad[A]) from Monadic[A]:
         FreeAp(self.program.__bind__(x => (func(x) `asTypeOf` self).program))
 
     def __ap__(self, other: T.Any) -> FreeAp[T.Any] =
-        FreeAp(_together(_Free.resume(self.program), _Free.resume((other `asTypeOf` self).program)))
+        FreeAp(
+            _together(
+                _Free.resume(self.program), _Free.resume((other `asTypeOf` self).program)
+            )
+        )
 
     def __repr__(self) -> str = "<FreeAp>"
 
@@ -50,7 +54,9 @@ case def _together:
     case(Right(func), Right(x)) = Pure(func(x))
     case(Right(func), Left(fx)) = Free(\fmap(\fmap$(func), fx))
     case(Left(fx), Right(x)) = Free(\fmap(\fmap$(func => func(x)), fx))
-    case(Left(fx), Left(fy)) = Free(\fmap((f => x => (FreeAp(f).__ap__(FreeAp(x))).program), fx) `ap` fy)
+    case(Left(fx), Left(fy)) = Free(
+        \fmap((f => x => (FreeAp(f).__ap__(FreeAp(x))).program), fx) `ap` fy
+    )
 
 
 def liftF(fx: T.Any) -> FreeAp[T.Any] =

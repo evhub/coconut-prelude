@@ -68,7 +68,12 @@ ralf = Employee(Person("Ralf", "Amsterdam"), Salary(8000.0))
 joost = Employee(Person("Joost", "Amsterdam"), Salary(1000.0))
 marlow = Employee(Person("Marlow", "Cambridge"), Salary(2000.0))
 blair = Employee(Person("Blair", "London"), Salary(100000.0))
-company = Company([Dept("Research", ralf, [PersonUnit(joost), PersonUnit(marlow)]), Dept("Strategy", blair, [])])
+company = Company(
+    [
+        Dept("Research", ralf, [PersonUnit(joost), PersonUnit(marlow)]),
+        Dept("Strategy", blair, []),
+    ]
+)
 
 
 def double_salary(s: Salary) -> Salary = Salary(s.amount * 2)
@@ -84,7 +89,9 @@ def test_company() -> None:
     doubled = everywhere(mkT(double_salary), company)
     assert everything((+), mkQ(0.0, bill), company) == 111000
     assert everything((+), mkQ(0.0, bill), doubled) == 222000
-    assert doubled.depts[0].units[1].employee == Employee(Person("Marlow", "Cambridge"), Salary(4000.0))
+    assert doubled.depts[0].units[1].employee == Employee(
+        Person("Marlow", "Cambridge"), Salary(4000.0)
+    )
     # what didn't change is shared, and types are kept
     assert doubled.depts[0].manager.person is ralf.person
     assert everywhere(mkT(ident), company) is company
@@ -107,8 +114,12 @@ def test_constructors() -> None:
     assert readConstr(maybe, "Nothing").x |> fromConstr == nothing  # type: ignore
     assert readConstr(maybe, "Other") == nothing
     assert fromConstrB(() => 3, toConstr(Just(1))) == Just(3)
-    assert [fromConstr(toConstr(x)) for x in (True, 5, "hi", None, [])] == [True, 5, "hi", None, []]
-    assert constrFixity(toConstr([1])) == Infix() and constrFixity(toConstr([])) == Prefix()
+    assert [fromConstr(toConstr(x)) for x in (True, 5, "hi", None, [])] == [
+        True, 5, "hi", None, []
+    ]
+    assert (
+        constrFixity(toConstr([1])) == Infix() and constrFixity(toConstr([])) == Prefix()
+    )
     assert show(toConstr((1, 2, 3))) == "(,,)"
     assert isAlgType(maybe) and not isAlgType(dataTypeOf(5))
 
@@ -128,11 +139,17 @@ def test_children() -> None:
 
 def test_transformations() -> None:
     inc = mkT(def (n: int) -> int => n + 1)
-    assert everywhere(inc, [Just(1), nothing, (2, "a", 3.0)]) == [Just(2), nothing, (3, "a", 3.0)]
+    assert everywhere(inc, [Just(1), nothing, (2, "a", 3.0)]) == [
+        Just(2), nothing, (3, "a", 3.0)
+    ]
     # Bools aren't Ints
     assert everywhere(inc, (True, 1)) == (True, 2)
     # bottom up, a function sees what's already been transformed; top down, it's applied inside its result
-    unwrap = mkT(def (m: Maybe) => m.x if m `isinstance` Just and m.x `isinstance` (Just, Nothing) else m)
+    unwrap = mkT(
+        def (m: Maybe) => m.x if m `isinstance` Just and m.x `isinstance` (
+            Just, Nothing
+        ) else m
+    )
     assert everywhere(unwrap, Just(Just(Just(1)))) == Just(1)
     assert everywhere_(mkT(def (xs: list) => xs[:1]), [[1, 2], [3]]) == [[1]]
     both = extT(inc, def (s: str) => s.upper())
@@ -156,9 +173,13 @@ def test_queries() -> None:
     assert something(first_even, tree) == Just(2)
     assert something(first_even, [1, 3]) == nothing
     # stopping at tuples
-    outside = extQ(x => (0, False), def (n: int) => (n, False)) `extQ` (def (_: tuple) => (0, True))
+    outside = extQ(x => (0, False), def (n: int) => (n, False)) `extQ` (
+        def (_: tuple) => (0, True)
+    )
     assert everythingBut((+), outside, [1, (2, 3), [4]]) == 5
     size = synthesize$(0, (+), (_, below) => below + 1)
     assert size([1, [2]]) == 4
     assert gshow(Just((1, nothing))) == "(Just ((,) (1) (Nothing)))"
-    assert geq(Left([1]), Left([1])) and not geq(Left(1), Right(1)) and not geq([1], [1, 2])
+    assert (
+        geq(Left([1]), Left([1])) and not geq(Left(1), Right(1)) and not geq([1], [1, 2])
+    )

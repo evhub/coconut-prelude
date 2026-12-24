@@ -17,7 +17,9 @@ def redirectTo(location: bytes | str) -> Response =
     """
     redirectTo :: ByteString -> Response
     """
-    responseLBS(status301, [("Content-Type", "text/plain"), ("Location", location)], b"Redirect")
+    responseLBS(
+        status301, [("Content-Type", "text/plain"), ("Location", location)], b"Redirect"
+    )
 
 
 def redirectWWW(home: bytes | str, app: Application) -> Application =

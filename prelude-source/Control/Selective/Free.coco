@@ -22,14 +22,20 @@ data Select(run: (T.Any -> T.Any) -> T.Any):
     newtype Select f a = Select (forall g. Selective g => (forall x. f x -> g x) -> g a)
     """
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Select = Select(k => self.run(k) |> fmap$(func))
+    def __fmap__(self, func: T.Any -> T.Any) -> Select = Select(
+        k => self.run(k) |> fmap$(func)
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> Select = Select(_ => pure(x))
 
-    def __ap__(self, other: Select) -> Select = Select(k => self.run(k) `ap` _run(other, k))
+    def __ap__(self, other: Select) -> Select = Select(
+        k => self.run(k) `ap` _run(other, k)
+    )
 
-    def __select__(self, other: Select) -> Select = Select(k => select(self.run(k), _run(other, k)))
+    def __select__(self, other: Select) -> Select = Select(
+        k => select(self.run(k), _run(other, k))
+    )
 
 
 def _run(m: T.Any, func: T.Any -> T.Any) -> T.Any =

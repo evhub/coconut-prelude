@@ -6,7 +6,16 @@ import typing as T
 
 from prelude.base.classes import mappend, mconcat
 from prelude.Data.Machine.Is import Is, Refl
-from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, force, stopped
+from prelude.Data.Machine.Type import (
+    Acting,
+    Await,
+    Later,
+    MachineT,
+    Yield,
+    acting,
+    force,
+    stopped,
+)
 
 type _P = MachineT[T.Any, T.Any]
 
@@ -28,7 +37,12 @@ def fanoutSteps(ps: MachineT[Is[T.Any], T.Any][]) -> MachineT[Is[T.Any], T.Any] 
     _gather(tuple(ps), (), (), True)
 
 
-def _gather(ps: T.Tuple[_P, ...], waiting: T.Tuple[T.Any, ...], given: T.Tuple[T.Any, ...], always: bool) -> _P:
+def _gather(
+    ps: T.Tuple[_P, ...],
+    waiting: T.Tuple[T.Any, ...],
+    given: T.Tuple[T.Any, ...],
+    always: bool,
+) -> _P:
     """Gets every process to where it waits for an input, collecting what they give."""
     if not ps:
         after = _wait(waiting, always)

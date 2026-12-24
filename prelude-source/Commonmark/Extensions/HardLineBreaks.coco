@@ -12,7 +12,9 @@ from prelude.Commonmark.Types import lineBreak
 
 #: hardLineBreaksSpec :: (Monad m, IsBlock il bl, IsInline il) => SyntaxSpec m il bl
 hardLineBreaksSpec = SyntaxSpec(
-    syntaxInlineParsers=[startsWith([LineEnd()], lineEnd.__bind__(_ => getOutput.__fmap__(lineBreak)))]
+    syntaxInlineParsers=[
+        startsWith([LineEnd()], lineEnd.__bind__(_ => getOutput.__fmap__(lineBreak)))
+    ]
 )
 
 

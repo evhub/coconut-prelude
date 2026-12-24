@@ -56,12 +56,22 @@ from prelude.Data.Time import (
     iso8601Show,
     iso8601ParseM,
 )
-from prelude.Data.Time.Calendar.OrdinalDate import toOrdinalDate, sundayStartWeek, mondayStartWeek
+from prelude.Data.Time.Calendar.OrdinalDate import (
+    toOrdinalDate,
+    sundayStartWeek,
+    mondayStartWeek,
+)
 from prelude.Data.Time.Calendar.WeekDate import toWeekDate, fromWeekDate
-from prelude.Data.Time.Clock.POSIX import posixSecondsToUTCTime, utcTimeToPOSIXSeconds, getPOSIXTime
+from prelude.Data.Time.Clock.POSIX import (
+    posixSecondsToUTCTime,
+    utcTimeToPOSIXSeconds,
+    getPOSIXTime,
+)
 
 
-def _t() -> UTCTime = UTCTime(fromGregorian(2024, 1, 5), secondsToDiffTime(13 * 3600 + 4 * 60 + 5) + Fraction(1, 4))
+def _t() -> UTCTime = UTCTime(
+    fromGregorian(2024, 1, 5), secondsToDiffTime(13 * 3600 + 4 * 60 + 5) + Fraction(1, 4)
+)
 
 
 def _check_calendar(d: datetime.date) -> None:
@@ -69,7 +79,10 @@ def _check_calendar(d: datetime.date) -> None:
     assert day.toModifiedJulianDay == d.toordinal() - 678576
     assert toGregorian(day) == (d.year, d.month, d.day)
     assert toOrdinalDate(day) == (d.year, d.timetuple().tm_yday)
-    assert toWeekDate(day) == tuple(d.isocalendar()) and fromWeekDate(*d.isocalendar()) == day
+    assert (
+        toWeekDate(day) == tuple(d.isocalendar())
+        and fromWeekDate(*d.isocalendar()) == day
+    )
     assert sundayStartWeek(day) == (int(d.strftime("%U")), int(d.strftime("%w")))
     assert mondayStartWeek(day) == (int(d.strftime("%W")), d.isoweekday())
     assert formatTime(defaultTimeLocale, "%a %A %b %B %d %e %j %m %u %U %V %w %W %y %Y %G %D %F", day) == d.strftime(
@@ -90,13 +103,18 @@ def test_calendar_matches_python() -> None:
 def test_calendar_arithmetic() -> None:
     assert show(fromGregorian(2024, 2, 30)) == "2024-02-29"
     assert fromGregorianValid(2023, 2, 29) == nothing
-    assert show(fromGregorian(-5, 3, 1)) == "-0005-03-01" and toGregorian(fromGregorian(-5, 3, 1)) == (-5, 3, 1)
+    assert (
+        show(fromGregorian(-5, 3, 1)) == "-0005-03-01"
+        and toGregorian(fromGregorian(-5, 3, 1)) == (-5, 3, 1)
+    )
     jan31 = fromGregorian(2024, 1, 31)
     assert show(addGregorianMonthsClip(1, jan31)) == "2024-02-29"
     assert show(addGregorianMonthsRollOver(1, jan31)) == "2024-03-02"
     assert show(addGregorianYearsClip(1, fromGregorian(2024, 2, 29))) == "2025-02-28"
     assert diffDays(addDays(100, jan31), jan31) == 100
-    assert gregorianMonthLength(1900, 2) == 28 and isLeapYear(2000) and not isLeapYear(1900)
+    assert (
+        gregorianMonthLength(1900, 2) == 28 and isLeapYear(2000) and not isLeapYear(1900)
+    )
     assert [show(d) for d in enumFromTo(fromGregorian(2024, 2, 28), fromGregorian(2024, 3, 1))] == [
         "2024-02-28", "2024-02-29", "2024-03-01"
     ]
@@ -106,7 +124,9 @@ def test_calendar_arithmetic() -> None:
 def test_day_of_week() -> None:
     assert dayOfWeek(fromGregorian(2024, 1, 1)) == Monday()
     assert succ(Sunday()) == Monday()
-    assert show(firstDayOfWeekOnAfter(Friday(), fromGregorian(2024, 1, 1))) == "2024-01-05"
+    assert (
+        show(firstDayOfWeekOnAfter(Friday(), fromGregorian(2024, 1, 1))) == "2024-01-05"
+    )
     assert read("Friday", DayOfWeek) == Friday() and Monday() < Sunday()
 
 
@@ -114,13 +134,31 @@ def test_clock() -> None:
     t = _t()
     assert show(t) == "2024-01-05 13:04:05.25 UTC"
     assert show(addUTCTime(nominalDay, t)) == "2024-01-06 13:04:05.25 UTC"
-    assert diffUTCTime(addUTCTime(90, t), t) == 90 and show(diffUTCTime(addUTCTime(90, t), t)) == "90s"
-    assert show(secondsToNominalDiffTime(1.5) * 2) == "3s" and show(nominalDay / 3) == "28800s"
+    assert (
+        diffUTCTime(addUTCTime(90, t), t) == 90
+        and show(diffUTCTime(addUTCTime(90, t), t)) == "90s"
+    )
+    assert (
+        show(secondsToNominalDiffTime(1.5) * 2) == "3s"
+        and show(nominalDay / 3) == "28800s"
+    )
     assert show(-secondsToDiffTime(1) / 3) == "-0.333333333334s"
-    assert nominalDiffTimeToSeconds(secondsToNominalDiffTime(Fraction(3, 2))) == Fraction(3, 2)
-    assert float(secondsToNominalDiffTime(Fraction(3, 2))) == 1.5 and abs(-secondsToDiffTime(2)) == 2
-    assert show(UTCTime(fromGregorian(2016, 12, 31), secondsToDiffTime(86400))) == "2016-12-31 23:59:60 UTC"
-    assert utcTimeToPOSIXSeconds(UTCTime(fromGregorian(2000, 1, 1), secondsToDiffTime(0))) == 946684800
+    assert (
+        nominalDiffTimeToSeconds(secondsToNominalDiffTime(Fraction(3, 2)))
+        == Fraction(3, 2)
+    )
+    assert (
+        float(secondsToNominalDiffTime(Fraction(3, 2))) == 1.5
+        and abs(-secondsToDiffTime(2)) == 2
+    )
+    assert (
+        show(UTCTime(fromGregorian(2016, 12, 31), secondsToDiffTime(86400)))
+        == "2016-12-31 23:59:60 UTC"
+    )
+    assert (
+        utcTimeToPOSIXSeconds(UTCTime(fromGregorian(2000, 1, 1), secondsToDiffTime(0)))
+        == 946684800
+    )
     assert posixSecondsToUTCTime(secondsToNominalDiffTime(0)) == UTCTime(
         fromGregorian(1970, 1, 1), secondsToDiffTime(0)
     )
@@ -135,11 +173,18 @@ def test_local_time() -> None:
     local = utcToLocalTime(tz, t)
     assert show(local) == "2024-01-05 08:04:05.25" and localTimeToUTC(tz, local) == t
     assert show(utcToZonedTime(tz, t)) == "2024-01-05 08:04:05.25 -0500"
-    assert show(utcToZonedTime(TimeZone(330, False, "IST"), t)) == "2024-01-05 18:34:05.25 IST"
+    assert (
+        show(utcToZonedTime(TimeZone(330, False, "IST"), t))
+        == "2024-01-05 18:34:05.25 IST"
+    )
     assert zonedTimeToUTC(utcToZonedTime(tz, t)) == t
     assert show(timeToTimeOfDay(secondsToDiffTime(3661))) == "01:01:01"
     assert timeOfDayToTime(TimeOfDay(1, 1, 1.5)) == 3661.5
-    assert show(midday) == "12:00:00" and show(utc) == "UTC" and show(hoursToTimeZone(5)) == "+0500"
+    assert (
+        show(midday) == "12:00:00"
+        and show(utc) == "UTC"
+        and show(hoursToTimeZone(5)) == "+0500"
+    )
     assert unIO(getZonedTime) `isinstance` ZonedTime
 
 
@@ -154,32 +199,78 @@ def test_format() -> None:
     assert formatTime(defaultTimeLocale, "%H:%M %Ez", zt) == "08:04 -05:00"
     assert iso8601Show(t) == "2024-01-05T13:04:05.25Z"
     assert iso8601Show(zt) == "2024-01-05T08:04:05.25-05:00"
-    assert iso8601Show(fromGregorian(2024, 1, 5)) == "2024-01-05" and iso8601Show(midday) == "12:00:00"
+    assert (
+        iso8601Show(fromGregorian(2024, 1, 5)) == "2024-01-05"
+        and iso8601Show(midday) == "12:00:00"
+    )
 
 
 def test_parse() -> None:
     L = defaultTimeLocale
-    assert (parseTimeM(Day, True, L, "%Y-%m-%d", " 2024-01-05 ") `asTypeOf` nothing) == Just(fromGregorian(2024, 1, 5))
-    assert (parseTimeM(Day, True, L, "%Y-%m-%d", "2024-02-30") `asTypeOf` nothing) == nothing
-    assert (parseTimeM(Day, False, L, "%Y-%m-%d", " 2024-01-05") `asTypeOf` nothing) == nothing
-    assert parseTimeOrError(UTCTime, True, L, "%Y-%m-%dT%H:%M:%S%Q%z", "2024-01-05T08:04:05.25-0500") == _t()
     assert (
-        show(parseTimeOrError(ZonedTime, True, L, "%a %b %e %H:%M:%S %Z %Y", "Fri Jan  5 13:04:05 EST 2024"))
+        (parseTimeM(Day, True, L, "%Y-%m-%d", " 2024-01-05 ") `asTypeOf` nothing)
+        == Just(fromGregorian(2024, 1, 5))
+    )
+    assert (
+        (parseTimeM(Day, True, L, "%Y-%m-%d", "2024-02-30") `asTypeOf` nothing)
+        == nothing
+    )
+    assert (
+        (parseTimeM(Day, False, L, "%Y-%m-%d", " 2024-01-05") `asTypeOf` nothing)
+        == nothing
+    )
+    assert (
+        parseTimeOrError(
+            UTCTime, True, L, "%Y-%m-%dT%H:%M:%S%Q%z", "2024-01-05T08:04:05.25-0500"
+        )
+        == _t()
+    )
+    assert (
+        show(
+            parseTimeOrError(
+                ZonedTime,
+                True,
+                L,
+                "%a %b %e %H:%M:%S %Z %Y",
+                "Fri Jan  5 13:04:05 EST 2024",
+            )
+        )
         == "2024-01-05 13:04:05 EST"
     )
     assert (
-        show(parseTimeOrError(LocalTime, True, L, "%d/%m/%Y %I:%M %p", "05/01/2024 01:04 pm")) == "2024-01-05 13:04:00"
+        show(
+            parseTimeOrError(
+                LocalTime, True, L, "%d/%m/%Y %I:%M %p", "05/01/2024 01:04 pm"
+            )
+        )
+        == "2024-01-05 13:04:00"
     )
     assert show(parseTimeOrError(TimeOfDay, True, L, "%T", "23:59:60")) == "23:59:60"
-    assert show(parseTimeOrError(UTCTime, True, L, "%s", "1704459845")) == "2024-01-05 13:04:05 UTC"
-    assert show(parseTimeOrError(Day, True, L, "%G-W%V-%u", "2024-W01-5")) == "2024-01-05"
+    assert (
+        show(parseTimeOrError(UTCTime, True, L, "%s", "1704459845"))
+        == "2024-01-05 13:04:05 UTC"
+    )
+    assert (
+        show(parseTimeOrError(Day, True, L, "%G-W%V-%u", "2024-W01-5")) == "2024-01-05"
+    )
     assert show(parseTimeOrError(Day, True, L, "%Y %j", "2024 366")) == "2024-12-31"
-    assert show(parseTimeOrError(Day, True, L, "%B %d, %Y", "february 29, 2024")) == "2024-02-29"
+    assert (
+        show(parseTimeOrError(Day, True, L, "%B %d, %Y", "february 29, 2024"))
+        == "2024-02-29"
+    )
     assert show(parseTimeOrError(Day, True, L, "%y-%m-%d", "69-01-01")) == "1969-01-01"
     assert show(parseTimeOrError(Day, True, L, "%y-%m-%d", "68-01-01")) == "2068-01-01"
-    assert (iso8601ParseM(UTCTime, "2024-01-05T13:04:05.25Z") `asTypeOf` nothing) == Just(_t())
-    assert (iso8601ParseM(TimeZone, "+05:30") `asTypeOf` nothing) == Just(TimeZone(330, False, ""))
+    assert (
+        (iso8601ParseM(UTCTime, "2024-01-05T13:04:05.25Z") `asTypeOf` nothing)
+        == Just(_t())
+    )
+    assert (iso8601ParseM(TimeZone, "+05:30") `asTypeOf` nothing) == Just(
+        TimeZone(330, False, "")
+    )
     with pytest.raises(ValueError):
         parseTimeOrError(Day, True, L, "%Y-%m-%d", "yesterday")
     times = [_t(), fromGregorian(1999, 12, 31), utcToZonedTime(hoursToTimeZone(3), _t())]
-    assert [iso8601ParseM(type(t), iso8601Show(t)) `asTypeOf` nothing for t in times] == [Just(t) for t in times]
+    assert (
+        [iso8601ParseM(type(t), iso8601Show(t)) `asTypeOf` nothing for t in times]
+        == [Just(t) for t in times]
+    )

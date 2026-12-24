@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc50a66de
+# __coconut_hash__ = 0x53119cd4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Data/Yaml/Builder.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -210,18 +210,19 @@ if TYPE_CHECKING:  #57 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(T.Mapping, _coconut.typing.cast(T.Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #72 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_0):  #72 (line in Coconut source)
             _coconut_case_x_7 = _coconut_sentinel  #72 (line in Coconut source)
-            return mappingComplex([(toYaml(k), toYaml(v)) for k, v in _coconut_case_x_7.items()])  #72 (line in Coconut source)
-        _coconut_case_item_1 = x  #73 (line in Coconut source)
-        if _coconut.bool():  #73 (line in Coconut source)
-            _coconut_case_x_8 = _coconut_sentinel  #73 (line in Coconut source)
-            if _coconut_case_x_8 and all((_is_plain_tuple(p) and len(p) == 2 for p in _coconut_case_x_8)):  #73 (line in Coconut source)
-                return mappingComplex([(toYaml(k), toYaml(v)) for k, v in _coconut_case_x_8])  #74 (line in Coconut source)
-        _coconut_case_item_2 = x  #75 (line in Coconut source)
-        if _coconut.bool():  #75 (line in Coconut source)
-            _coconut_case_x_9 = _coconut_sentinel  #75 (line in Coconut source)
-            return array([toYaml(y) for y in _coconut_case_x_9])  #75 (line in Coconut source)
-        _coconut_case_x_10 = _coconut_sentinel  #76 (line in Coconut source)
-        raise TypeError(f"no instance ToYaml {type(_coconut_case_x_10).__name__}: {show(_coconut_case_x_10)}")  #77 (line in Coconut source)
+            return mappingComplex(  #72 (line in Coconut source)
+                [(toYaml(k), toYaml(v)) for k, v in _coconut_case_x_7.items()])  #73 (line in Coconut source)
+        _coconut_case_item_1 = x  #75 (line in Coconut source)
+        if _coconut.bool():  #77 (line in Coconut source)
+            _coconut_case_x_8 = _coconut_sentinel  #75 (line in Coconut source)
+            if _coconut_case_x_8 and all((_is_plain_tuple(p) and len(p) == 2 for p in _coconut_case_x_8)):  #77 (line in Coconut source)
+                return mappingComplex([(toYaml(k), toYaml(v)) for k, v in _coconut_case_x_8])  #79 (line in Coconut source)
+        _coconut_case_item_2 = x  #80 (line in Coconut source)
+        if _coconut.bool():  #80 (line in Coconut source)
+            _coconut_case_x_9 = _coconut_sentinel  #80 (line in Coconut source)
+            return array([toYaml(y) for y in _coconut_case_x_9])  #80 (line in Coconut source)
+        _coconut_case_x_10 = _coconut_sentinel  #81 (line in Coconut source)
+        raise TypeError(f"no instance ToYaml {type(_coconut_case_x_10).__name__}: {show(_coconut_case_x_10)}")  #82 (line in Coconut source)
 
 
 else:  #57 (line in Coconut source)
@@ -362,48 +363,49 @@ else:  #57 (line in Coconut source)
                 if _coconut_match_check_0:  #72 (line in Coconut source)
                     x = _coconut_match_set_name_x  #72 (line in Coconut source)
 
-                    return _coconut_tail_call_of(mappingComplex)([(toYaml(k), toYaml(v)) for k, v in x.items()])  #72 (line in Coconut source)
-
-            if not _coconut_match_check_0:  #73 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #73 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #73 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #73 (line in Coconut source)
-                    if (isinstance)(_coconut_match_temp_9, (list, tuple)):  #73 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_9  #73 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #73 (line in Coconut source)
-                            _coconut_match_check_0 = True  #73 (line in Coconut source)
-                if _coconut_match_check_0:  #73 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #73 (line in Coconut source)
-                    if x and all((_is_plain_tuple(p) and len(p) == 2 for p in x)):  #73 (line in Coconut source)
-
-                        return _coconut_tail_call_of(mappingComplex)([(toYaml(k), toYaml(v)) for k, v in x])  #74 (line in Coconut source)
-                    else:  #73 (line in Coconut source)
-                        _coconut_match_check_0 = False  #73 (line in Coconut source)
+                    return _coconut_tail_call_of(mappingComplex)(  #72 (line in Coconut source)
+                        [(toYaml(k), toYaml(v)) for k, v in x.items()])  #73 (line in Coconut source)
 
             if not _coconut_match_check_0:  #75 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #75 (line in Coconut source)
                 if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #75 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #75 (line in Coconut source)
-                    if (isinstance)(_coconut_match_temp_10, (list, tuple)):  #75 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_10  #75 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #75 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_9, (list, tuple)):  #75 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_9  #75 (line in Coconut source)
                         if not _coconut_match_kwargs:  #75 (line in Coconut source)
                             _coconut_match_check_0 = True  #75 (line in Coconut source)
                 if _coconut_match_check_0:  #75 (line in Coconut source)
                     x = _coconut_match_set_name_x  #75 (line in Coconut source)
+                    if x and all((_is_plain_tuple(p) and len(p) == 2 for p in x)):  #77 (line in Coconut source)
 
-                    return _coconut_tail_call_of(array)([toYaml(y) for y in x])  #75 (line in Coconut source)
+                        return _coconut_tail_call_of(mappingComplex)([(toYaml(k), toYaml(v)) for k, v in x])  #79 (line in Coconut source)
+                    else:  #77 (line in Coconut source)
+                        _coconut_match_check_0 = False  #75 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #76 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #76 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #76 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #76 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_11  #76 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #76 (line in Coconut source)
-                        _coconut_match_check_0 = True  #76 (line in Coconut source)
-                if _coconut_match_check_0:  #76 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #76 (line in Coconut source)
+            if not _coconut_match_check_0:  #80 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #80 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #80 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #80 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_10, (list, tuple)):  #80 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_10  #80 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #80 (line in Coconut source)
+                            _coconut_match_check_0 = True  #80 (line in Coconut source)
+                if _coconut_match_check_0:  #80 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #80 (line in Coconut source)
 
-                    raise TypeError(f"no instance ToYaml {type(x).__name__}: {show(x)}")  #77 (line in Coconut source)
+                    return _coconut_tail_call_of(array)([toYaml(y) for y in x])  #80 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #81 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #81 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #81 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #81 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_11  #81 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #81 (line in Coconut source)
+                        _coconut_match_check_0 = True  #81 (line in Coconut source)
+                if _coconut_match_check_0:  #81 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #81 (line in Coconut source)
+
+                    raise TypeError(f"no instance ToYaml {type(x).__name__}: {show(x)}")  #82 (line in Coconut source)
 
 
 
@@ -415,346 +417,350 @@ else:  #57 (line in Coconut source)
 
 
 
-def pair(key: str, x: T.Any) -> (_coconut.typing.Tuple[str, YamlBuilder]):  #80 (line in Coconut source)
+def pair(key: str, x: T.Any) -> (_coconut.typing.Tuple[str, YamlBuilder]):  #85 (line in Coconut source)
     """
     (.=) :: ToYaml a => Text -> a -> (Text, YamlBuilder)
-    """  #83 (line in Coconut source)
-    return (key, toYaml(x))  #84 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    return (key, toYaml(x))  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair)  #85 (line in Coconut source)
 
 
-def maybeNamedMappingComplex(anchor: Anchor, pairs: _coconut.typing.Sequence[(_coconut.typing.Tuple[YamlBuilder, YamlBuilder])]) -> YamlBuilder:  #87 (line in Coconut source)
+def maybeNamedMappingComplex(anchor: Anchor, pairs: _coconut.typing.Sequence[(_coconut.typing.Tuple[YamlBuilder, YamlBuilder])]) -> YamlBuilder:  #92 (line in Coconut source)
     """
     maybeNamedMappingComplex :: Maybe Text -> [(YamlBuilder, YamlBuilder)] -> YamlBuilder
-    """  #90 (line in Coconut source)
-    return YamlBuilder((  #91 (line in Coconut source)
-        EventMappingStart(NoTag(), AnyMapping(), anchor),  #92 (line in Coconut source)
-        *(event for key, value in pairs for event in key.events + value.events),  #93 (line in Coconut source)
-        EventMappingEnd()))  #94 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return YamlBuilder((  #96 (line in Coconut source)
+        EventMappingStart(NoTag(), AnyMapping(), anchor),  #97 (line in Coconut source)
+        *(event for key, value in pairs for event in key.events + value.events),  #98 (line in Coconut source)
+        EventMappingEnd()))  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeNamedMappingComplex)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeNamedMappingComplex)  #92 (line in Coconut source)
 
 
-@_coconut_tco  #98 (line in Coconut source)
-def mappingComplex(pairs: _coconut.typing.Sequence[(_coconut.typing.Tuple[YamlBuilder, YamlBuilder])]) -> YamlBuilder:  #98 (line in Coconut source)
+@_coconut_tco  #103 (line in Coconut source)
+def mappingComplex(pairs: _coconut.typing.Sequence[(_coconut.typing.Tuple[YamlBuilder, YamlBuilder])]) -> YamlBuilder:  #103 (line in Coconut source)
     """
     mappingComplex :: [(YamlBuilder, YamlBuilder)] -> YamlBuilder
     -- a mapping with any nodes as its keys
-    """  #102 (line in Coconut source)
-    return _coconut_tail_call_of(maybeNamedMappingComplex)(nothing, pairs)  #103 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call_of(maybeNamedMappingComplex)(nothing, pairs)  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mappingComplex)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mappingComplex)  #103 (line in Coconut source)
 
 
-@_coconut_tco  #106 (line in Coconut source)
-def namedMappingComplex(name: str, pairs: _coconut.typing.Sequence[(_coconut.typing.Tuple[YamlBuilder, YamlBuilder])]) -> YamlBuilder:  #106 (line in Coconut source)
+@_coconut_tco  #111 (line in Coconut source)
+def namedMappingComplex(name: str, pairs: _coconut.typing.Sequence[(_coconut.typing.Tuple[YamlBuilder, YamlBuilder])]) -> YamlBuilder:  #111 (line in Coconut source)
     """
     namedMappingComplex :: Text -> [(YamlBuilder, YamlBuilder)] -> YamlBuilder
-    """  #109 (line in Coconut source)
-    return _coconut_tail_call_of(maybeNamedMappingComplex)(Just(name), pairs)  #110 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of(maybeNamedMappingComplex)(Just(name), pairs)  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedMappingComplex)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedMappingComplex)  #111 (line in Coconut source)
 
 
-@_coconut_tco  #113 (line in Coconut source)
-def maybeNamedMapping(anchor: Anchor, pairs: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, YamlBuilder])]) -> YamlBuilder:  #113 (line in Coconut source)
+@_coconut_tco  #118 (line in Coconut source)
+def maybeNamedMapping(anchor: Anchor, pairs: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, YamlBuilder])]) -> YamlBuilder:  #118 (line in Coconut source)
     """
     maybeNamedMapping :: Maybe Text -> [(Text, YamlBuilder)] -> YamlBuilder
-    """  #116 (line in Coconut source)
-    return _coconut_tail_call_of(maybeNamedMappingComplex)(anchor, [(string(key), value) for key, value in pairs])  #117 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    return _coconut_tail_call_of(maybeNamedMappingComplex)(anchor, [(string(key), value) for key, value in pairs])  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeNamedMapping)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeNamedMapping)  #118 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
-def mapping(pairs: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, YamlBuilder])]) -> YamlBuilder:  #120 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def mapping(pairs: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, YamlBuilder])]) -> YamlBuilder:  #125 (line in Coconut source)
     """
     mapping :: [(Text, YamlBuilder)] -> YamlBuilder
-    """  #123 (line in Coconut source)
-    return _coconut_tail_call_of(maybeNamedMapping)(nothing, pairs)  #124 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of(maybeNamedMapping)(nothing, pairs)  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapping)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapping)  #125 (line in Coconut source)
 
 
-@_coconut_tco  #127 (line in Coconut source)
-def namedMapping(name: str, pairs: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, YamlBuilder])]) -> YamlBuilder:  #127 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def namedMapping(name: str, pairs: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, YamlBuilder])]) -> YamlBuilder:  #132 (line in Coconut source)
     """
     namedMapping :: Text -> [(Text, YamlBuilder)] -> YamlBuilder
     -- with an anchor, for an alias
-    """  #131 (line in Coconut source)
-    return _coconut_tail_call_of(maybeNamedMapping)(Just(name), pairs)  #132 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return _coconut_tail_call_of(maybeNamedMapping)(Just(name), pairs)  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedMapping)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedMapping)  #132 (line in Coconut source)
 
 
-def maybeNamedArray(anchor: Anchor, items: _coconut.typing.Sequence[YamlBuilder]) -> YamlBuilder:  #135 (line in Coconut source)
+def maybeNamedArray(anchor: Anchor, items: _coconut.typing.Sequence[YamlBuilder]) -> YamlBuilder:  #140 (line in Coconut source)
     """
     maybeNamedArray :: Maybe Text -> [YamlBuilder] -> YamlBuilder
-    """  #138 (line in Coconut source)
-    return YamlBuilder((  #139 (line in Coconut source)
-        EventSequenceStart(NoTag(), AnySequence(), anchor),  #140 (line in Coconut source)
-        *(event for item in items for event in item.events),  #141 (line in Coconut source)
-        EventSequenceEnd()))  #142 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    return YamlBuilder((  #144 (line in Coconut source)
+        EventSequenceStart(NoTag(), AnySequence(), anchor),  #145 (line in Coconut source)
+        *(event for item in items for event in item.events),  #146 (line in Coconut source)
+        EventSequenceEnd()))  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeNamedArray)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeNamedArray)  #140 (line in Coconut source)
 
 
-@_coconut_tco  #146 (line in Coconut source)
-def array(items: _coconut.typing.Sequence[YamlBuilder]) -> YamlBuilder:  #146 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
+def array(items: _coconut.typing.Sequence[YamlBuilder]) -> YamlBuilder:  #151 (line in Coconut source)
     """
     array :: [YamlBuilder] -> YamlBuilder
-    """  #149 (line in Coconut source)
-    return _coconut_tail_call_of(maybeNamedArray)(nothing, items)  #150 (line in Coconut source)
+    """  #154 (line in Coconut source)
+    return _coconut_tail_call_of(maybeNamedArray)(nothing, items)  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(array)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(array)  #151 (line in Coconut source)
 
 
-@_coconut_tco  #153 (line in Coconut source)
-def namedArray(name: str, items: _coconut.typing.Sequence[YamlBuilder]) -> YamlBuilder:  #153 (line in Coconut source)
+@_coconut_tco  #158 (line in Coconut source)
+def namedArray(name: str, items: _coconut.typing.Sequence[YamlBuilder]) -> YamlBuilder:  #158 (line in Coconut source)
     """
     namedArray :: Text -> [YamlBuilder] -> YamlBuilder
-    """  #156 (line in Coconut source)
-    return _coconut_tail_call_of(maybeNamedArray)(Just(name), items)  #157 (line in Coconut source)
+    """  #161 (line in Coconut source)
+    return _coconut_tail_call_of(maybeNamedArray)(Just(name), items)  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedArray)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedArray)  #158 (line in Coconut source)
 
 
-def maybeNamedString(anchor: Anchor, text: str) -> YamlBuilder:  #160 (line in Coconut source)
+def maybeNamedString(anchor: Anchor, text: str) -> YamlBuilder:  #165 (line in Coconut source)
     """
     maybeNamedString :: Maybe Text -> Text -> YamlBuilder
-    """  #163 (line in Coconut source)
-    return YamlBuilder((stringScalar(defaultStringStyle, anchor, text),))  #164 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    return YamlBuilder((stringScalar(defaultStringStyle, anchor, text),))  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeNamedString)  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeNamedString)  #165 (line in Coconut source)
 
 
-@_coconut_tco  #167 (line in Coconut source)
-def string(text: str) -> YamlBuilder:  #167 (line in Coconut source)
+@_coconut_tco  #172 (line in Coconut source)
+def string(text: str) -> YamlBuilder:  #172 (line in Coconut source)
     """
     string :: Text -> YamlBuilder
-    """  #170 (line in Coconut source)
-    return _coconut_tail_call_of(maybeNamedString)(nothing, text)  #171 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    return _coconut_tail_call_of(maybeNamedString)(nothing, text)  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(string)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(string)  #172 (line in Coconut source)
 
 
-@_coconut_tco  #174 (line in Coconut source)
-def namedString(name: str, text: str) -> YamlBuilder:  #174 (line in Coconut source)
+@_coconut_tco  #179 (line in Coconut source)
+def namedString(name: str, text: str) -> YamlBuilder:  #179 (line in Coconut source)
     """
     namedString :: Text -> Text -> YamlBuilder
-    """  #177 (line in Coconut source)
-    return _coconut_tail_call_of(maybeNamedString)(Just(name), text)  #178 (line in Coconut source)
+    """  #182 (line in Coconut source)
+    return _coconut_tail_call_of(maybeNamedString)(Just(name), text)  #183 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedString)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedString)  #179 (line in Coconut source)
 
 
-def _plain(anchor: Maybe[str], text: str) -> YamlBuilder:  #181 (line in Coconut source)
-    return YamlBuilder((EventScalar(text, NoTag(), PlainNoTag(), anchor),))  #182 (line in Coconut source)
+def _plain(anchor: Maybe[str], text: str) -> YamlBuilder:  #186 (line in Coconut source)
+    return YamlBuilder((EventScalar(text, NoTag(), PlainNoTag(), anchor),))  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plain)  #181 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plain)  #186 (line in Coconut source)
 
 
-@_coconut_tco  #185 (line in Coconut source)
-def maybeNamedScientific(anchor: Anchor, n: _coconut.typing.Union[int, float, Scientific]) -> YamlBuilder:  #185 (line in Coconut source)
+@_coconut_tco  #190 (line in Coconut source)
+def maybeNamedScientific(anchor: Anchor, n: _coconut.typing.Union[int, float, Scientific]) -> YamlBuilder:  #190 (line in Coconut source)
     """
     maybeNamedScientific :: Maybe Text -> Scientific -> YamlBuilder
-    """  #188 (line in Coconut source)
-    return _coconut_tail_call_of(_plain)(anchor, _written(None, "", Number(n)))  #189 (line in Coconut source)
+    """  #193 (line in Coconut source)
+    return _coconut_tail_call_of(_plain)(anchor, _written(None, "", Number(n)))  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeNamedScientific)  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeNamedScientific)  #190 (line in Coconut source)
 
 
-@_coconut_tco  #192 (line in Coconut source)
-def scientific(n: _coconut.typing.Union[int, float, Scientific]) -> YamlBuilder:  #192 (line in Coconut source)
+@_coconut_tco  #197 (line in Coconut source)
+def scientific(n: _coconut.typing.Union[int, float, Scientific]) -> YamlBuilder:  #197 (line in Coconut source)
     """
     scientific :: Scientific -> YamlBuilder
-    """  #195 (line in Coconut source)
-    return _coconut_tail_call_of(maybeNamedScientific)(nothing, n)  #196 (line in Coconut source)
+    """  #200 (line in Coconut source)
+    return _coconut_tail_call_of(maybeNamedScientific)(nothing, n)  #201 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scientific)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scientific)  #197 (line in Coconut source)
 
 
-@_coconut_tco  #199 (line in Coconut source)
-def namedScientific(name: str, n: _coconut.typing.Union[int, float, Scientific]) -> YamlBuilder:  #199 (line in Coconut source)
+@_coconut_tco  #204 (line in Coconut source)
+def namedScientific(name: str, n: _coconut.typing.Union[int, float, Scientific]) -> YamlBuilder:  #204 (line in Coconut source)
     """
     namedScientific :: Text -> Scientific -> YamlBuilder
-    """  #202 (line in Coconut source)
-    return _coconut_tail_call_of(maybeNamedScientific)(Just(name), n)  #203 (line in Coconut source)
+    """  #207 (line in Coconut source)
+    return _coconut_tail_call_of(maybeNamedScientific)(Just(name), n)  #208 (line in Coconut source)
 
 
 #: number :: Scientific -> YamlBuilder
 #: -- deprecated in Haskell, for scientific
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedScientific)  #199 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedScientific)  #204 (line in Coconut source)
 
 
-number = scientific  #208 (line in Coconut source)
+number = scientific  #213 (line in Coconut source)
 
 
-@_coconut_tco  #211 (line in Coconut source)
-def maybeNamedBool(anchor: Anchor, b: T.Any) -> YamlBuilder:  #211 (line in Coconut source)
+@_coconut_tco  #216 (line in Coconut source)
+def maybeNamedBool(anchor: Anchor, b: T.Any) -> YamlBuilder:  #216 (line in Coconut source)
     """
     maybeNamedBool :: Maybe Text -> Bool -> YamlBuilder
-    """  #214 (line in Coconut source)
-    return _coconut_tail_call_of(_plain)(anchor, "true" if b else "false")  #215 (line in Coconut source)
+    """  #219 (line in Coconut source)
+    return _coconut_tail_call_of(_plain)(anchor, "true" if b else "false")  #220 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeNamedBool)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeNamedBool)  #216 (line in Coconut source)
 
 
-@_coconut_tco  #218 (line in Coconut source)
-def bool(b: T.Any) -> YamlBuilder:  #218 (line in Coconut source)
+@_coconut_tco  #223 (line in Coconut source)
+def bool(b: T.Any) -> YamlBuilder:  #223 (line in Coconut source)
     """
     bool :: Bool -> YamlBuilder
-    """  #221 (line in Coconut source)
-    return _coconut_tail_call_of(maybeNamedBool)(nothing, b)  #222 (line in Coconut source)
+    """  #226 (line in Coconut source)
+    return _coconut_tail_call_of(maybeNamedBool)(nothing, b)  #227 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bool)  #218 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bool)  #223 (line in Coconut source)
 
 
-@_coconut_tco  #225 (line in Coconut source)
-def namedBool(name: str, b: T.Any) -> YamlBuilder:  #225 (line in Coconut source)
+@_coconut_tco  #230 (line in Coconut source)
+def namedBool(name: str, b: T.Any) -> YamlBuilder:  #230 (line in Coconut source)
     """
     namedBool :: Text -> Bool -> YamlBuilder
-    """  #228 (line in Coconut source)
-    return _coconut_tail_call_of(maybeNamedBool)(Just(name), b)  #229 (line in Coconut source)
+    """  #233 (line in Coconut source)
+    return _coconut_tail_call_of(maybeNamedBool)(Just(name), b)  #234 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedBool)  #225 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedBool)  #230 (line in Coconut source)
 
 
-@_coconut_tco  #232 (line in Coconut source)
-def maybeNamedNull(anchor: Anchor) -> YamlBuilder:  #232 (line in Coconut source)
+@_coconut_tco  #237 (line in Coconut source)
+def maybeNamedNull(anchor: Anchor) -> YamlBuilder:  #237 (line in Coconut source)
     """
     maybeNamedNull :: Maybe Text -> YamlBuilder
-    """  #235 (line in Coconut source)
-    return _coconut_tail_call_of(_plain)(anchor, "null")  #236 (line in Coconut source)
+    """  #240 (line in Coconut source)
+    return _coconut_tail_call_of(_plain)(anchor, "null")  #241 (line in Coconut source)
 
 
 #: null :: YamlBuilder
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeNamedNull)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybeNamedNull)  #237 (line in Coconut source)
 
 
-null: YamlBuilder = maybeNamedNull(nothing)  #240 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #240 (line in Coconut source)
+null: YamlBuilder = maybeNamedNull(nothing)  #245 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #245 (line in Coconut source)
 
 
-@_coconut_tco  #243 (line in Coconut source)
-def namedNull(name: str) -> YamlBuilder:  #243 (line in Coconut source)
+@_coconut_tco  #248 (line in Coconut source)
+def namedNull(name: str) -> YamlBuilder:  #248 (line in Coconut source)
     """
     namedNull :: Text -> YamlBuilder
-    """  #246 (line in Coconut source)
-    return _coconut_tail_call_of(maybeNamedNull)(Just(name))  #247 (line in Coconut source)
+    """  #251 (line in Coconut source)
+    return _coconut_tail_call_of(maybeNamedNull)(Just(name))  #252 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedNull)  #243 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedNull)  #248 (line in Coconut source)
 
 
-def alias(name: str) -> YamlBuilder:  #250 (line in Coconut source)
+def alias(name: str) -> YamlBuilder:  #255 (line in Coconut source)
     """
     alias :: Text -> YamlBuilder
     -- the node with this name again
-    """  #254 (line in Coconut source)
-    return YamlBuilder((EventAlias(name),))  #255 (line in Coconut source)
+    """  #259 (line in Coconut source)
+    return YamlBuilder((EventAlias(name),))  #260 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(alias)  #250 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(alias)  #255 (line in Coconut source)
 
 
-@_coconut_tco  #258 (line in Coconut source)
-def toByteStringWith(options: FormatOptions, x: T.Any) -> bytes:  #258 (line in Coconut source)
+@_coconut_tco  #263 (line in Coconut source)
+def toByteStringWith(options: FormatOptions, x: T.Any) -> bytes:  #263 (line in Coconut source)
     """
     toByteStringWith :: ToYaml a => FormatOptions -> a -> ByteString
-    """  #261 (line in Coconut source)
-    return _coconut_tail_call_of(emit(  #262 (line in Coconut source)
-        options,  #263 (line in Coconut source)
-        [EventStreamStart(), EventDocumentStart(), *toYaml(x).events, EventDocumentEnd(), EventStreamEnd()]  #264 (line in Coconut source)
-        ).encode)()  #265 (line in Coconut source)
+    """  #266 (line in Coconut source)
+    return _coconut_tail_call_of(emit(  #267 (line in Coconut source)
+        options, [  #268 (line in Coconut source)
+            EventStreamStart(),  #270 (line in Coconut source)
+            EventDocumentStart(),  #271 (line in Coconut source)
+            *toYaml(x).events,  #272 (line in Coconut source)
+            EventDocumentEnd(),  #273 (line in Coconut source)
+            EventStreamEnd()]  #274 (line in Coconut source)
+        ).encode)()  #276 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toByteStringWith)  #258 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toByteStringWith)  #263 (line in Coconut source)
 
 
-@_coconut_tco  #268 (line in Coconut source)
-def toByteString(x: T.Any) -> bytes:  #268 (line in Coconut source)
+@_coconut_tco  #279 (line in Coconut source)
+def toByteString(x: T.Any) -> bytes:  #279 (line in Coconut source)
     """
     toByteString :: ToYaml a => a -> ByteString
-    """  #271 (line in Coconut source)
-    return _coconut_tail_call_of(toByteStringWith)(defaultFormatOptions, x)  #272 (line in Coconut source)
+    """  #282 (line in Coconut source)
+    return _coconut_tail_call_of(toByteStringWith)(defaultFormatOptions, x)  #283 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toByteString)  #268 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toByteString)  #279 (line in Coconut source)
 
 
-@_coconut_tco  #275 (line in Coconut source)
-def writeYamlFileWith(options: FormatOptions, path: str, x: T.Any) -> IO[Unit]:  #275 (line in Coconut source)
+@_coconut_tco  #286 (line in Coconut source)
+def writeYamlFileWith(options: FormatOptions, path: str, x: T.Any) -> IO[Unit]:  #286 (line in Coconut source)
     """
     writeYamlFileWith :: ToYaml a => FormatOptions -> FilePath -> a -> IO ()
-    """  #278 (line in Coconut source)
-    return _coconut_tail_call_of(_write_file)(path, toByteStringWith(options, x))  #279 (line in Coconut source)
+    """  #289 (line in Coconut source)
+    return _coconut_tail_call_of(_write_file)(path, toByteStringWith(options, x))  #290 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeYamlFileWith)  #275 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeYamlFileWith)  #286 (line in Coconut source)
 
 
-@_coconut_tco  #282 (line in Coconut source)
-def writeYamlFile(path: str, x: T.Any) -> IO[Unit]:  #282 (line in Coconut source)
+@_coconut_tco  #293 (line in Coconut source)
+def writeYamlFile(path: str, x: T.Any) -> IO[Unit]:  #293 (line in Coconut source)
     """
     writeYamlFile :: ToYaml a => FilePath -> a -> IO ()
-    """  #285 (line in Coconut source)
-    return _coconut_tail_call_of(writeYamlFileWith)(defaultFormatOptions, path, x)  #286 (line in Coconut source)
+    """  #296 (line in Coconut source)
+    return _coconut_tail_call_of(writeYamlFileWith)(defaultFormatOptions, path, x)  #297 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeYamlFile)  #282 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeYamlFile)  #293 (line in Coconut source)
 
 
-__all__ = [  #289 (line in Coconut source)
-    "setWidth",  #290 (line in Coconut source)
-    "FormatOptions",  #291 (line in Coconut source)
-    "YamlBuilder",  #292 (line in Coconut source)
-    "toYaml",  #293 (line in Coconut source)
-    "pair",  #294 (line in Coconut source)
-    "maybeNamedMappingComplex",  #295 (line in Coconut source)
-    "mappingComplex",  #296 (line in Coconut source)
-    "namedMappingComplex",  #297 (line in Coconut source)
-    "maybeNamedMapping",  #298 (line in Coconut source)
-    "mapping",  #299 (line in Coconut source)
-    "namedMapping",  #300 (line in Coconut source)
-    "maybeNamedArray",  #301 (line in Coconut source)
-    "array",  #302 (line in Coconut source)
-    "namedArray",  #303 (line in Coconut source)
-    "maybeNamedString",  #304 (line in Coconut source)
-    "string",  #305 (line in Coconut source)
-    "namedString",  #306 (line in Coconut source)
-    "maybeNamedScientific",  #307 (line in Coconut source)
-    "scientific",  #308 (line in Coconut source)
-    "namedScientific",  #309 (line in Coconut source)
-    "number",  #310 (line in Coconut source)
-    "maybeNamedBool",  #311 (line in Coconut source)
-    "bool",  #312 (line in Coconut source)
-    "namedBool",  #313 (line in Coconut source)
-    "maybeNamedNull",  #314 (line in Coconut source)
-    "null",  #315 (line in Coconut source)
-    "namedNull",  #316 (line in Coconut source)
-    "alias",  #317 (line in Coconut source)
-    "toByteStringWith",  #318 (line in Coconut source)
-    "toByteString",  #319 (line in Coconut source)
-    "writeYamlFileWith",  #320 (line in Coconut source)
-    "writeYamlFile"]  #321 (line in Coconut source)
+__all__ = [  #300 (line in Coconut source)
+    "setWidth",  #301 (line in Coconut source)
+    "FormatOptions",  #302 (line in Coconut source)
+    "YamlBuilder",  #303 (line in Coconut source)
+    "toYaml",  #304 (line in Coconut source)
+    "pair",  #305 (line in Coconut source)
+    "maybeNamedMappingComplex",  #306 (line in Coconut source)
+    "mappingComplex",  #307 (line in Coconut source)
+    "namedMappingComplex",  #308 (line in Coconut source)
+    "maybeNamedMapping",  #309 (line in Coconut source)
+    "mapping",  #310 (line in Coconut source)
+    "namedMapping",  #311 (line in Coconut source)
+    "maybeNamedArray",  #312 (line in Coconut source)
+    "array",  #313 (line in Coconut source)
+    "namedArray",  #314 (line in Coconut source)
+    "maybeNamedString",  #315 (line in Coconut source)
+    "string",  #316 (line in Coconut source)
+    "namedString",  #317 (line in Coconut source)
+    "maybeNamedScientific",  #318 (line in Coconut source)
+    "scientific",  #319 (line in Coconut source)
+    "namedScientific",  #320 (line in Coconut source)
+    "number",  #321 (line in Coconut source)
+    "maybeNamedBool",  #322 (line in Coconut source)
+    "bool",  #323 (line in Coconut source)
+    "namedBool",  #324 (line in Coconut source)
+    "maybeNamedNull",  #325 (line in Coconut source)
+    "null",  #326 (line in Coconut source)
+    "namedNull",  #327 (line in Coconut source)
+    "alias",  #328 (line in Coconut source)
+    "toByteStringWith",  #329 (line in Coconut source)
+    "toByteString",  #330 (line in Coconut source)
+    "writeYamlFileWith",  #331 (line in Coconut source)
+    "writeYamlFile"]  #332 (line in Coconut source)

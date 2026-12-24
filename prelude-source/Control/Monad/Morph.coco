@@ -31,7 +31,9 @@ case def hoist:
     """
     type(nat: T.Any -> T.Any, t: T.Any) -> T.Any
     case(nat, t if t `defines` "__hoist__") = method(t, "__hoist__")(nat)
-    case(nat, t `isinstance` Polymorphic) = ByType("hoist", example => hoist(nat, t `asTypeOf` example))
+    case(nat, t `isinstance` Polymorphic) = ByType(
+        "hoist", example => hoist(nat, t `asTypeOf` example)
+    )
     case(_, t) = noInstance("MFunctor", t)
 
 
@@ -75,7 +77,9 @@ class _FreeTMorph:
 
 @instance(Logic)
 class _LogicTMorph:
-    def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = hoistLogicT(nat, T.cast(T.Any, self))
+    def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = hoistLogicT(
+        nat, T.cast(T.Any, self)
+    )
 
 
 @instance(WriterT)
@@ -85,7 +89,9 @@ class _WriterTMorph:
 
 @instance(IdentityT)
 class _IdentityTMorph:
-    def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = IdentityT(nat(runIdentityT(self)))
+    def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = IdentityT(
+        nat(runIdentityT(self))
+    )
 
     def __embed__(self, func: T.Any -> T.Any) -> T.Any = func(runIdentityT(self))
 
@@ -94,7 +100,9 @@ class _IdentityTMorph:
 class _ReaderTMorph:
     def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = mapReaderT(nat, self)
 
-    def __embed__(self, func: T.Any -> T.Any) -> T.Any = ReaderT(env => runReaderT(func(runReaderT(self, env)), env))
+    def __embed__(self, func: T.Any -> T.Any) -> T.Any = ReaderT(
+        env => runReaderT(func(runReaderT(self, env)), env)
+    )
 
 
 @instance(MaybeT)
@@ -102,7 +110,10 @@ class _MaybeTMorph:
     def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = mapMaybeT(nat, self)
 
     def __embed__(self, func: T.Any -> T.Any) -> T.Any =
-        MaybeT(runMaybeT(func(runMaybeT(self))) `bind` (m => pure(m.x if m `isinstance` Just else nothing)))
+        MaybeT(
+            runMaybeT(func(runMaybeT(self)))
+            `bind` (m => pure(m.x if m `isinstance` Just else nothing))
+        )
 
 
 @instance(ExceptT)
@@ -110,7 +121,10 @@ class _ExceptTMorph:
     def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = mapExceptT(nat, self)
 
     def __embed__(self, func: T.Any -> T.Any) -> T.Any =
-        ExceptT(runExceptT(func(runExceptT(self))) `bind` (r => pure(r if r `isinstance` Left else r.x)))
+        ExceptT(
+            runExceptT(func(runExceptT(self)))
+            `bind` (r => pure(r if r `isinstance` Left else r.x))
+        )
 
 
 __all__ = [

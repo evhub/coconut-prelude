@@ -57,7 +57,11 @@ data Options(file: str, output: str)
 
 
 options: Parser = curried(Options) <$> strArgument(metavar("FILE")) <*> strOption(
-    long("output") <> short("o") <> metavar("FILE") <> value("weather.svg") <> showDefault
+    long("output")
+    <> short("o")
+    <> metavar("FILE")
+    <> value("weather.svg")
+    <> showDefault
 )
 
 warm, wet = defaultColorSeq$[1], defaultColorSeq$[0]
@@ -77,7 +81,9 @@ def temperatures(days: Weather[]) -> Layout[date, float] = Layout(
     y_axis=LayoutAxis("°C"),
     plots=[
         PlotFillBetween(
-            "each day", [(d.date, (d.low, d.high)) for d in days], solidFillStyle(withOpacity(warm, 0.25))
+            "each day",
+            [(d.date, (d.low, d.high)) for d in days],
+            solidFillStyle(withOpacity(warm, 0.25)),
         ),
         PlotLines("mean of the week", [weekly(days)], solidLine(2, warm)),
     ],
@@ -107,7 +113,9 @@ async def weather(opts: Options) -> IO[Unit]:
             return die(f"{opts.file}: {err}")
         case Right((_, days)):
             return toFile(
-                FileOptions(), opts.output, StackedLayouts([temperatures(days), rain(days)], compress_legend=False)
+                FileOptions(),
+                opts.output,
+                StackedLayouts([temperatures(days), rain(days)], compress_legend=False),
             )
 
 

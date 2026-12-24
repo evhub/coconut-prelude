@@ -36,7 +36,12 @@ union Message:
     -- the bools are bits that are reserved for extensions of the protocol
     """
     data Control(message: ControlMessage)
-    data Data(message: DataMessage, rsv1: bool = False, rsv2: bool = False, rsv3: bool = False)
+    data Data(
+        message: DataMessage,
+        rsv1: bool = False,
+        rsv2: bool = False,
+        rsv3: bool = False,
+    )
 
 
 @deriving(Ord, Enum, Bounded, Read)
@@ -68,7 +73,9 @@ class CloseRequest(ConnectionException):
         self.code = code  # NOQA (an exception's fields)
         self.reason = reason  # NOQA (an exception's fields)
 
-    def __eq__(self, other: object) -> bool = other `isinstance` CloseRequest and self.args == other.args
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` CloseRequest and self.args == other.args
+    )
 
     def __hash__(self) -> int = hash((CloseRequest, self.args))
 

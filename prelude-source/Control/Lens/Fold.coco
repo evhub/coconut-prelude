@@ -75,7 +75,11 @@ def unfolded(func: T.Any -> Maybe[(T.Any; T.Any)]) -> Fold =
     """
     unfolded :: (b -> Maybe (a, b)) -> Fold b a
     """
-    folding(s => unfold(state => func(state) |> (m => m.x if m `isinstance` Just else None), s) |> iter)
+    folding(
+        s => unfold(
+            state => func(state) |> (m => m.x if m `isinstance` Just else None), s
+        ) |> iter
+    )
 
 
 def iterated(func: T.Any -> T.Any) -> Fold =
@@ -122,7 +126,9 @@ def filteredBy(l: Fold) -> IndexedTraversal =
     filteredBy :: Fold a i -> IndexedTraversal' i a a
     -- focuses on its input only if l has a focus in it, which is the index
     """
-    withIndices$((k, x) => preview(l, x) |> (m => k(m.x, x) if m `isinstance` Just else pure(x)))
+    withIndices$(
+        (k, x) => preview(l, x) |> (m => k(m.x, x) if m `isinstance` Just else pure(x))
+    )
 
 
 def backwards(l: Traversal) -> Traversal =
@@ -165,7 +171,10 @@ def _drop_while(
         dropping = scan((drop, ix) => drop and pred(*ix), shared, True)$[1:]
 
 
-def idroppingWhile(pred: (T.Any, T.Any) -> bool, l: IndexedTraversal) -> IndexedTraversal =
+def idroppingWhile(
+    pred: (T.Any, T.Any) -> bool,
+    l: IndexedTraversal,
+) -> IndexedTraversal =
     """
     idroppingWhile :: (i -> a -> Bool) -> IndexedTraversal i s t a a -> IndexedTraversal i s t a a
     """
@@ -180,7 +189,12 @@ def ifiltered(pred: (T.Any, T.Any) -> bool) -> IndexedTraversal =
     k => Indexed((i, x) => run_at(k, i, x) if pred(i, x) else pure(x))
 
 
-def _split_by(split: str -> T.List[str], sep: str, k: (T.Any, T.Any) -> T.Any, s: str) -> T.Any =
+def _split_by(
+    split: str -> T.List[str],
+    sep: str,
+    k: (T.Any, T.Any) -> T.Any,
+    s: str,
+) -> T.Any =
     in_sequence(starmap(k, enumerate(split(s)))) |> fmap$(sep.join)
 
 
@@ -615,7 +629,13 @@ def foldByOf(l: Fold, op: (T.Any, T.Any) -> T.Any, unit: T.Any, s: T.Any) -> T.A
     reduce(op, foci(l, s), unit)
 
 
-def foldMapByOf(l: Fold, op: (T.Any, T.Any) -> T.Any, unit: T.Any, func: T.Any -> T.Any, s: T.Any) -> T.Any =
+def foldMapByOf(
+    l: Fold,
+    op: (T.Any, T.Any) -> T.Any,
+    unit: T.Any,
+    func: T.Any -> T.Any,
+    s: T.Any,
+) -> T.Any =
     """
     foldMapByOf :: Fold s a -> (r -> r -> r) -> r -> (a -> r) -> s -> r
     """
@@ -652,14 +672,24 @@ def ifoldMapOf(l: IndexedFold, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any
     )
 
 
-def ifoldrOf(l: IndexedFold, func: (T.Any, T.Any, T.Any) -> T.Any, init: T.Any, s: T.Any) -> T.Any =
+def ifoldrOf(
+    l: IndexedFold,
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    init: T.Any,
+    s: T.Any,
+) -> T.Any =
     """
     ifoldrOf :: IndexedFold i s a -> (i -> a -> r -> r) -> r -> s -> r
     """
     reduce((def (acc, (i, x)) => func(i, x, acc)), itoListOf(l, s)[::-1], init)
 
 
-def ifoldlOf(l: IndexedFold, func: (T.Any, T.Any, T.Any) -> T.Any, init: T.Any, s: T.Any) -> T.Any =
+def ifoldlOf(
+    l: IndexedFold,
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    init: T.Any,
+    s: T.Any,
+) -> T.Any =
     """
     ifoldlOf :: IndexedFold i s a -> (i -> r -> a -> r) -> r -> s -> r
     """
@@ -670,14 +700,24 @@ ifoldrOf_ = ifoldrOf
 ifoldlOf_ = ifoldlOf
 
 
-def ifoldrMOf(l: IndexedFold, func: (T.Any, T.Any, T.Any) -> T.Any, init: T.Any, s: T.Any) -> T.Any =
+def ifoldrMOf(
+    l: IndexedFold,
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    init: T.Any,
+    s: T.Any,
+) -> T.Any =
     """
     ifoldrMOf :: Monad m => IndexedFold i s a -> (i -> a -> r -> m r) -> r -> s -> m r
     """
     foldrM((def ((i, x), acc) => func(i, x, acc)), init, itoListOf(l, s))
 
 
-def ifoldlMOf(l: IndexedFold, func: (T.Any, T.Any, T.Any) -> T.Any, init: T.Any, s: T.Any) -> T.Any =
+def ifoldlMOf(
+    l: IndexedFold,
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    init: T.Any,
+    s: T.Any,
+) -> T.Any =
     """
     ifoldlMOf :: Monad m => IndexedFold i s a -> (i -> r -> a -> m r) -> r -> s -> m r
     """
@@ -731,7 +771,11 @@ imapMOf_ = itraverseOf_
 iforMOf_ = iforOf_
 
 
-def iconcatMapOf(l: IndexedFold, func: (T.Any, T.Any) -> T.Any$[], s: T.Any) -> T.List[T.Any] =
+def iconcatMapOf(
+    l: IndexedFold,
+    func: (T.Any, T.Any) -> T.Any$[],
+    s: T.Any,
+) -> T.List[T.Any] =
     """
     iconcatMapOf :: IndexedFold i s a -> (i -> a -> [r]) -> s -> [r]
     """
@@ -753,7 +797,9 @@ def ifindOf(l: IndexedFold, pred: (T.Any, T.Any) -> bool, s: T.Any) -> Maybe[T.A
 case def _find_in:
     type(pred: (T.Any, T.Any) -> T.Any, xs: T.Tuple[T.Any, ...]) -> T.Any
     case(_, ()) = pure(nothing)
-    case(pred, ((i, x),) + rest) = pred(i, x) `bind` (found => pure(Just((i, x))) if found else _find_in(pred, rest))
+    case(pred, ((i, x),) + rest) = pred(i, x) `bind` (
+        found => pure(Just((i, x))) if found else _find_in(pred, rest)
+    )
 
 
 def ifindMOf(l: IndexedFold, pred: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =

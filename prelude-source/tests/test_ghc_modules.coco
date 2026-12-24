@@ -21,7 +21,14 @@ from prelude.Control.Concurrent import (
     mkWeakThreadId,
     getNumCapabilities,
 )
-from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, newMVar, takeMVar, putMVar, mkWeakMVar
+from prelude.Control.Concurrent.MVar import (
+    MVar,
+    newEmptyMVar,
+    newMVar,
+    takeMVar,
+    putMVar,
+    mkWeakMVar,
+)
 from prelude.Control.Monad.ST import fixST, runST
 from prelude.Control.Monad.ST.Lazy import strictToLazyST
 from prelude.Control.Monad.ST.Unsafe import unsafeIOToST
@@ -38,7 +45,14 @@ from prelude.Data.Type.Equality import Refl, castWith, testEquality as equality
 from prelude.Data.Typeable import gcast, mkFunTy, typeRep, tyConPackage, typeRepTyCon
 from prelude.Data.Word import Word8, bitReverse8, bitReverse32
 from prelude.Debug.Trace import traceEvent, traceStack
-from prelude.GHC.Conc import threadStatus, labelThread, threadLabel, ThreadBlocked, ThreadFinished, BlockedOnMVar
+from prelude.GHC.Conc import (
+    threadStatus,
+    labelThread,
+    threadLabel,
+    ThreadBlocked,
+    ThreadFinished,
+    BlockedOnMVar,
+)
 from prelude.GHC.Exts import the, sortWith, groupWith, fromList
 from prelude.GHC.Float import (
     castDoubleToWord64,
@@ -48,7 +62,14 @@ from prelude.GHC.Float import (
     double2Float,
 )
 from prelude.GHC.Records import getField, hasField
-from prelude.GHC.Stack import callStack, getCallStack, prettyCallStack, popCallStack, emptyCallStack, CallStack
+from prelude.GHC.Stack import (
+    callStack,
+    getCallStack,
+    prettyCallStack,
+    popCallStack,
+    emptyCallStack,
+    CallStack,
+)
 from prelude.Numeric import log1p, expm1, log1pexp, log1mexp
 from prelude.System.Environment import withProgName, getProgName, getExecutablePath
 from prelude.System.Mem.StableName import makeStableName, eqStableName, hashStableName
@@ -111,13 +132,17 @@ def test_call_stacks(capsys: T.Any) -> None:
     names = [name for name, _ in getCallStack(stack)]
     assert names[:3] == ["stack_here", "outer_call", "test_call_stacks"]
     loc = getCallStack(stack)[0][1]
-    assert loc.srcLocModule.endswith("test_ghc_modules") and loc.srcLocFile.endswith("test_ghc_modules.coco")
+    assert loc.srcLocModule.endswith("test_ghc_modules") and loc.srcLocFile.endswith(
+        "test_ghc_modules.coco"
+    )
     assert prettyCallStack(stack).splitlines()[0] == "CallStack (from HasCallStack):"
     assert "  stack_here, called at " in prettyCallStack(stack)
     assert len(getCallStack(popCallStack(stack))) == len(names) - 1
     assert prettyCallStack(emptyCallStack) == ""
     assert traceStack("here", 5) == 5
-    assert capsys.readouterr().err.startswith("here\nCallStack (from HasCallStack):\n  test_call_stacks, called at")
+    assert capsys.readouterr().err.startswith(
+        "here\nCallStack (from HasCallStack):\n  test_call_stacks, called at"
+    )
 
 
 def test_threads() -> None:
@@ -136,7 +161,9 @@ def test_threads() -> None:
         finished = await threadStatus(tid)
         return IO.__pure__([label, blocked, same == Just(tid), finished])
 
-    assert unIO(statuses()) == [Just("waiter"), ThreadBlocked(BlockedOnMVar()), True, ThreadFinished()]
+    assert unIO(statuses()) == [
+        Just("waiter"), ThreadBlocked(BlockedOnMVar()), True, ThreadFinished()
+    ]
     r, w = os.pipe()
     os.write(w, b"x")
     assert unIO(threadWaitRead(r)) == ()
@@ -156,7 +183,11 @@ def test_exts_and_records() -> None:
     assert sortWith((-), [1, 3, 2]) == [3, 2, 1]
     assert groupWith((.%2), [1, 2, 3, 4]) == [[2, 4], [1, 3]]
     assert fromList(frozenset, [1, 1]) == frozenset([1])
-    assert getField("x", Just(3)) == 3 and hasField("x", Just(3)) and not hasField("y", Just(3))
+    assert (
+        getField("x", Just(3)) == 3
+        and hasField("x", Just(3))
+        and not hasField("y", Just(3))
+    )
 
 
 def test_numeric() -> None:
@@ -225,18 +256,26 @@ def test_wrapped_applicatives() -> None:
     both = liftA2((,), WrappedArrow((.+1)), WrappedArrow((.*2)))
     assert both.unwrapArrow(5) == (6, 10)
     safe = Kleisli(def (x: int) => Just(x) if x > 0 else nothing)
-    assert liftA2((+), WrappedArrow(safe), WrappedArrow(safe)).unwrapArrow.runKleisli(2) == Just(4)
+    assert (
+        liftA2((+), WrappedArrow(safe), WrappedArrow(safe)).unwrapArrow.runKleisli(2)
+        == Just(4)
+    )
 
 
 data Money(cents: int):
-    def __formatArg__(self, fmt: FieldFormat) -> str = formatArg(f"${self.cents / 100:.2f}", vFmt("s", fmt))
+    def __formatArg__(self, fmt: FieldFormat) -> str = formatArg(
+        f"${self.cents / 100:.2f}", vFmt("s", fmt)
+    )
 
 
 def test_printf_and_lexing(caplog: T.Any) -> None:
     assert printfString("[%8v|%-8v]", Money(250), Money(5)) == "[   $2.50|$0.05   ]"
     assert formatArg(5, FieldFormat(Just(4), nothing, "0", "d")) == "0005"
     assert numberToFixed(3, Number(12.5)) == Just((12, 500))
-    assert numberToFixed(2, Number(7)) == Just((7, 0)) and numberToFixed(0, Number(7.5)) == Just((7, 0))
+    assert (
+        numberToFixed(2, Number(7)) == Just((7, 0))
+        and numberToFixed(0, Number(7.5)) == Just((7, 0))
+    )
     assert numberToFixed(2, Number(1e30)) == nothing
     assert numberToRangedRational((-5, 5), Number(1e30)) == nothing
     assert numberToRangedRational((-5, 5), Number(0.5)) == Just(1 / 2)

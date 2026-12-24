@@ -111,15 +111,24 @@ def _map(to: T.Any -> Maybe, from_: T.Any -> T.Any, fmt: Format) -> Format =
 case def _show_parts:
     type(parts: T.Any[], xs: T.Any[]) -> Maybe[str]
     case([], _) = Just("")
-    case([text] + rest, xs if text `isinstance` str) = _show_parts(rest, xs) |> fmap$(text+.)
-    case([fmt] + rest, [x] + others) = fmt.formatShowM(x) `bind` (s => _show_parts(rest, others) |> fmap$(s+.))
+    case(
+        [text] + rest,
+        xs if text `isinstance` str
+    ) = _show_parts(rest, xs) |> fmap$(text+.)
+    case([fmt] + rest, [x] + others) = fmt.formatShowM(x) `bind` (
+        s => _show_parts(rest, others) |> fmap$(s+.)
+    )
 
 
 case def _read_parts:
     type(parts: T.Any[]) -> ReadP
     case([]) = ReadP.__pure__(())
-    case([text] + rest if text `isinstance` str) = string(text) `bind` (_ => _read_parts(rest))
-    case([fmt] + rest) = fmt.formatReadP `bind` (x => _read_parts(rest) |> fmap$(xs => (x, *xs)))
+    case([text] + rest if text `isinstance` str) = string(text) `bind` (
+        _ => _read_parts(rest)
+    )
+    case([fmt] + rest) = fmt.formatReadP `bind` (
+        x => _read_parts(rest) |> fmap$(xs => (x, *xs))
+    )
 
 
 def _sequence(*parts: str | Format) -> Format =
@@ -133,7 +142,10 @@ def _around(before: str, fmt: Format, after: str) -> Format =
 
 def _omitting(default: T.Any, fmt: Format) -> Format =
     """fmt, except that default is shown as nothing at all."""
-    Format(x => Just("") if x == default else fmt.formatShowM(x), option(default, fmt.formatReadP))
+    Format(
+        x => Just("") if x == default else fmt.formatShowM(x),
+        option(default, fmt.formatReadP),
+    )
 
 
 _digit: ReadP[str] = satisfy(c => c in "0123456789")
@@ -141,7 +153,11 @@ _digit: ReadP[str] = satisfy(c => c in "0123456789")
 
 def _read_digits(digits: int?) -> ReadP[str] =
     """Exactly that many digits, or at least one if it's None."""
-    count(digits, _digit) |> fmap$("".join) if digits is not None else munch1(c => c in "0123456789")
+    (
+        count(digits, _digit) |> fmap$("".join)
+        if digits is not None
+        else munch1(c => c in "0123456789")
+    )
 
 
 def _read_sign(signs: str) -> ReadP[int] =
@@ -160,12 +176,18 @@ def _number(signs: str, digits: int?, fraction: bool = False) -> Format =
             whole, pico = divmod(_to_pico(abs(x)), _PICO)
             decimals = f".{pico:012d}".rstrip("0") if pico else ""
             sign = "-" if x < 0 else "+" if "+" in signs else ""
-            nothing if x < 0 and "-" not in signs else Just(sign + str(whole).zfill(digits or 1) + decimals)
+            (
+                nothing
+                if x < 0 and "-" not in signs
+                else Just(sign + str(whole).zfill(digits or 1) + decimals)
+            )
 
         decimals_ = option(
             "", satisfy(c => c in ".,") `bind` (_ => munch1(c => c in "0123456789"))
         ) if fraction else ReadP.__pure__("")
-        unsigned = _read_digits(digits) `bind` (whole => decimals_ |> fmap$(_to_number$(whole)))
+        unsigned = _read_digits(digits) `bind` (
+            whole => decimals_ |> fmap$(_to_number$(whole))
+        )
         read = _read_sign(signs) `bind` (sign => unsigned |> fmap$(n => sign * n))
 
 
@@ -199,7 +221,11 @@ def formatReadPExtension(fmt: FormatExtension -> Format[T.Any]) -> ReadP =
     formatReadPExtension :: (FormatExtension -> Format t) -> ReadP t
     -- parses either the extended or the basic format
     """
-    ReadP((s, i) => fmt(ExtendedFormat()).formatReadP.run(s, i) + fmt(BasicFormat()).formatReadP.run(s, i))
+    ReadP(
+        (s, i) => fmt(ExtendedFormat()).formatReadP.run(s, i) + fmt(
+            BasicFormat()
+        ).formatReadP.run(s, i)
+    )
 
 
 def parseFormatExtension(fmt: FormatExtension -> Format[T.Any], s: str) -> T.Any =
@@ -220,7 +246,11 @@ def _calendar(year: Format, ext: FormatExtension) -> Format =
 
 
 def _ordinal(year: Format, ext: FormatExtension) -> Format =
-    _map(yd => fromOrdinalDateValid(*yd), toOrdinalDate, _sequence(year, _if_extended(ext, "-"), _number("", 3)))
+    _map(
+        yd => fromOrdinalDateValid(*yd),
+        toOrdinalDate,
+        _sequence(year, _if_extended(ext, "-"), _number("", 3)),
+    )
 
 
 def _week_date(year: Format, ext: FormatExtension) -> Format =
@@ -335,11 +365,17 @@ def isoMakeTimeOfDayValid(hour: int, minute: int, sec: T.Any) -> Maybe[TimeOfDay
     isoMakeTimeOfDayValid :: Int -> Int -> Pico -> Maybe TimeOfDay
     -- like makeTimeOfDayValid, but allows 24:00:00
     """
-    Just(TimeOfDay(24, 0, 0)) if (hour, minute, sec) == (24, 0, 0) else makeTimeOfDayValid(hour, minute, sec)
+    (
+        Just(TimeOfDay(24, 0, 0))
+        if (hour, minute, sec) == (24, 0, 0)
+        else makeTimeOfDayValid(hour, minute, sec)
+    )
 
 
 def _time_from_minutes(hour: int, minutes: T.Any) -> Maybe[TimeOfDay] =
-    isoMakeTimeOfDayValid(hour, _math.floor(minutes), _whole(_Fraction(minutes) % 1 * 60))
+    isoMakeTimeOfDayValid(
+        hour, _math.floor(minutes), _whole(_Fraction(minutes) % 1 * 60)
+    )
 
 
 def timeOfDayFormat(ext: FormatExtension) -> Format[TimeOfDay] =
@@ -434,10 +470,18 @@ def localTimeFormat(day: Format[Day], time: Format[TimeOfDay]) -> Format[LocalTi
     localTimeFormat :: Format Day -> Format TimeOfDay -> Format LocalTime
     -- xTy
     """
-    _map(dt => Just(LocalTime(*dt)), t => (t.localDay, t.localTimeOfDay), _sequence(day, "T", time))
+    _map(
+        dt => Just(LocalTime(*dt)),
+        t => (t.localDay, t.localTimeOfDay),
+        _sequence(day, "T", time),
+    )
 
 
-def zonedTimeFormat(day: Format[Day], time: Format[TimeOfDay], ext: FormatExtension) -> Format[ZonedTime] =
+def zonedTimeFormat(
+    day: Format[Day],
+    time: Format[TimeOfDay],
+    ext: FormatExtension,
+) -> Format[ZonedTime] =
     """
     zonedTimeFormat :: Format Day -> Format TimeOfDay -> FormatExtension -> Format ZonedTime
     -- xTy+hh:mm, or xTy+hhmm
@@ -455,7 +499,9 @@ def utcTimeFormat(day: Format[Day], time: Format[TimeOfDay]) -> Format[UTCTime] 
     -- xTyZ
     """
     _map(
-        t => Just(localTimeToUTC(utc, t)), utcToLocalTime$(utc), withUTCDesignator(localTimeFormat(day, time))
+        t => Just(localTimeToUTC(utc, t)),
+        utcToLocalTime$(utc),
+        withUTCDesignator(localTimeFormat(day, time)),
     )
 
 
@@ -472,7 +518,10 @@ _days_parts: T.List[Format] = [_designated(_integer, letter) for letter in "YMWD
 _time_part: Format = _omitting(
     (0, 0, 0),
     _sequence(
-        "T", _designated(_integer, "H"), _designated(_integer, "M"), _designated(_number("-", None, True), "S")
+        "T",
+        _designated(_integer, "H"),
+        _designated(_integer, "M"),
+        _designated(_number("-", None, True), "S"),
     ),
 )
 
@@ -481,7 +530,10 @@ def _duration(to: T.Any -> T.Any, from_: T.Any -> T.Any, fmt: Format) -> Format 
     """P and then fmt, or 0D if fmt has nothing to show."""
     _around(
         "P",
-        Format(x => fmt.formatShowM(from_(x)) |> fmap$(. or "0D"), fmt.formatReadP |> fmap$(to)),
+        Format(
+            x => fmt.formatShowM(from_(x)) |> fmap$(. or "0D"),
+            fmt.formatReadP |> fmap$(to),
+        ),
         "",
     )
 
@@ -495,7 +547,9 @@ def _split_time(t: NominalDiffTime) -> (int; (int; int; _Fraction)) =
 
 
 def _join_time(days: int, hours: int, minutes: int, seconds: T.Any) -> NominalDiffTime =
-    NominalDiffTime(((days * 24 + hours) * 60 + minutes) * 60 * _PICO + _to_pico(seconds))
+    NominalDiffTime(
+        ((days * 24 + hours) * 60 + minutes) * 60 * _PICO + _to_pico(seconds)
+    )
 
 
 def _days_and_time[A](months: int, days: int, hms: A) -> (CalendarDiffDays; A) = (CalendarDiffDays(months, days), hms)
@@ -512,7 +566,9 @@ durationDaysFormat: Format[CalendarDiffDays] = _duration(
 #: durationTimeFormat :: Format CalendarDiffTime
 #: -- PyYmMdDThHmMs[.ss]S (leaving out what's 0)
 durationTimeFormat: Format[CalendarDiffTime] = _duration(
-    parts => CalendarDiffTime(parts[0] * 12 + parts[1], _join_time(parts[2] * 7 + parts[3], *parts[4])),
+    parts => CalendarDiffTime(
+        parts[0] * 12 + parts[1], _join_time(parts[2] * 7 + parts[3], *parts[4])
+    ),
     d => (*quotRem(d.ctMonths, 12), 0, *_split_time(d.ctTime)),
     _sequence(*(_days_parts + [_time_part])),
 )
@@ -542,7 +598,9 @@ def alternativeDurationTimeFormat(ext: FormatExtension) -> Format[CalendarDiffTi
         _sequence(alternativeDurationDaysFormat(ext), "T", hms_format),
     ) where:
         colon = _if_extended(ext, ":")
-        hms_format = _sequence(_number("", 2), colon, _number("", 2), colon, _number("", 2, True))
+        hms_format = _sequence(
+            _number("", 2), colon, _number("", 2), colon, _number("", 2, True)
+        )
 
 
 def intervalFormat[A, B](start: Format[A], end: Format[B]) -> Format[(A; B)] =
@@ -568,7 +626,9 @@ _iso_formats: T.Dict[T.Any, Format[T.Any]] = {
     Day: calendarFormat(_extended),
     TimeOfDay: timeOfDayFormat(_extended),
     LocalTime: localTimeFormat(calendarFormat(_extended), timeOfDayFormat(_extended)),
-    ZonedTime: zonedTimeFormat(calendarFormat(_extended), timeOfDayFormat(_extended), _extended),
+    ZonedTime: zonedTimeFormat(
+        calendarFormat(_extended), timeOfDayFormat(_extended), _extended
+    ),
     UTCTime: utcTimeFormat(calendarFormat(_extended), timeOfDayFormat(_extended)),
     TimeZone: timeOffsetFormat(_extended),
     CalendarDiffDays: durationDaysFormat,

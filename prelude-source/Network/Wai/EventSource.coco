@@ -24,7 +24,11 @@ union ServerEvent:
         | CloseEvent
     -- here, with bytes in place of the Builders
     """
-    data ServerEvent_(eventName: Maybe[bytes] = nothing, eventId: Maybe[bytes] = nothing, eventData: bytes[] = [])
+    data ServerEvent_(
+        eventName: Maybe[bytes] = nothing,
+        eventId: Maybe[bytes] = nothing,
+        eventData: bytes[] = [],
+    )
     data CommentEvent(eventComment: bytes)
     data RetryEvent(eventRetry: int)
     data CloseEvent()
@@ -60,19 +64,36 @@ def eventSourceAppIO(source: IO[ServerEvent]) -> Application =
     )))
 
 
-_HEADERS = [("Content-Type", "text/event-stream"), ("Cache-Control", "no-cache"), ("X-Accel-Buffering", "no")]
+_HEADERS = [
+    ("Content-Type", "text/event-stream"),
+    ("Cache-Control", "no-cache"),
+    ("X-Accel-Buffering", "no"),
+]
 
 
-def _send_events(source: IO[ServerEvent], write: T.Any -> IO[Unit], flush: IO[Unit]) -> IO[Unit] =
+def _send_events(
+    source: IO[ServerEvent],
+    write: T.Any -> IO[Unit],
+    flush: IO[Unit],
+) -> IO[Unit] =
     source `bind` (event => _send_event(eventToBuilder(event), source, write, flush))
 
 
 case def _send_event:
     """Send an event, and those after it unless it's the end."""
-    type(data: bytes?, source: IO[ServerEvent], write: T.Any -> IO[Unit], flush: IO[Unit]) -> IO[Unit]
+    type(
+        data: bytes?,
+        source: IO[ServerEvent],
+        write: T.Any -> IO[Unit],
+        flush: IO[Unit],
+    ) -> IO[Unit]
     case(None, _, _, _) = IO.__pure__(())
     case(data, source, write, flush) =
-        write(data) `bind` ((_) => flush) `bind` ((_) => _send_events(source, write, flush))
+        (
+            write(data)
+            `bind` ((_) => flush)
+            `bind` ((_) => _send_events(source, write, flush))
+        )
 
 
 def eventSourceAppChan(chan: Chan[ServerEvent]) -> Application =
@@ -80,7 +101,9 @@ def eventSourceAppChan(chan: Chan[ServerEvent]) -> Application =
     eventSourceAppChan :: Chan ServerEvent -> Application
     -- sends everyone what's written to the Chan from now on
     """
-    (req, respond) => dupChan(chan) `bind` (own => eventSourceAppIO(readChan(own))(req, respond))
+    (req, respond) => dupChan(chan) `bind` (
+        own => eventSourceAppIO(readChan(own))(req, respond)
+    )
 
 
 __all__ = [

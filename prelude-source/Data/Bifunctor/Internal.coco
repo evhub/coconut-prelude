@@ -27,7 +27,9 @@ class Bifunctorial:
 
     def __fmap__(self, g: T.Any -> T.Any) -> T.Any = self.__bimap__(ident, g)
 
-    def __toList__(self) -> T.Any$[] = [e.x for e in self.__bitoList__() if e `isinstance` Right]
+    def __toList__(self) -> T.Any$[] = [
+        e.x for e in self.__bitoList__() if e `isinstance` Right
+    ]
 
     def __traverse__(self, g: T.Any -> T.Any) -> T.Any = self.__bitraverse__(pure, g)
 

@@ -7,7 +7,16 @@ as long as there's a path with capacity left, use up what the shortest has.
 import typing as T
 
 from prelude.Data.Graph.Inductive.Basic import elfilter
-from prelude.Data.Graph.Inductive.Graph import Gr, LEdge, Edge, Path, edges, emap, insEdges, out
+from prelude.Data.Graph.Inductive.Graph import (
+    Gr,
+    LEdge,
+    Edge,
+    Path,
+    edges,
+    emap,
+    insEdges,
+    out,
+)
 from prelude.Data.Graph.Inductive.PatriciaTree import _change_edge
 from prelude.Data.Graph.Inductive.Query.BFS import _lesp
 
@@ -41,7 +50,12 @@ def updateFlow[A, B](path: Path, amount: B, g: Gr[A, Flow[B]]) -> Gr[A, Flow[B]]
     reduce((h, vw) => _send(amount, h, *vw), zip(path, path[1:]), g)
 
 
-def _send(amount: T.Any, g: Gr[T.Any, Flow[T.Any]], v: int, w: int) -> Gr[T.Any, Flow[T.Any]] =
+def _send(
+    amount: T.Any,
+    g: Gr[T.Any, Flow[T.Any]],
+    v: int,
+    w: int,
+) -> Gr[T.Any, Flow[T.Any]] =
     # (there might be several edges from v to w, but one of them has enough left)
     (
         g
@@ -62,7 +76,11 @@ def mfmg[A](g: Gr[A, Flow[T.Any]], s: int, t: int) -> Gr[A, Flow[T.Any]]:
     """
     path = _lesp(s, t, g, e => e[2][2] != 0).unLPath
     # (the label of the first node isn't one of an edge)
-    return mfmg(updateFlow([v for v, _ in path], min(l[2] for _, l in path[1:]), g), s, t) if len(path) > 1 else g
+    return (
+        mfmg(updateFlow([v for v, _ in path], min(l[2] for _, l in path[1:]), g), s, t)
+        if len(path) > 1
+        else g
+    )
 
 
 def mf[A, B](g: Gr[A, B], s: int, t: int) -> Gr[A, Flow[B]] =

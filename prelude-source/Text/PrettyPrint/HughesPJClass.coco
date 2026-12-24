@@ -62,11 +62,17 @@ case def pPrintPrec:
     pPrintPrec :: Pretty a => PrettyLevel -> Rational -> a -> Doc
     """
     type(level: PrettyLevel, prec: int | _Fraction, x: T.Any) -> _H.Doc
-    case(level, prec, x if x `defines` "__pPrintPrec__") = method(x, "__pPrintPrec__")(level, prec)
+    case(
+        level,
+        prec,
+        x if x `defines` "__pPrintPrec__"
+    ) = method(x, "__pPrintPrec__")(level, prec)
     case(_, _, x if x `defines` "__pPrint__") = method(x, "__pPrint__")()
     case(_, _, x if x is None or x == ()) = text("()")
     case(
-        _, prec, x `isinstance` (int, float) if not x `isinstance` bool
+        _,
+        prec,
+        x `isinstance` (int, float) if not x `isinstance` bool
     ) = maybeParens(prec > 6 and x < 0, text(show(x)))
     case(_, _, x if x `isinstance` (bool, str, Ordering, Nothing)) = text(show(x))
     case(level, prec, Just(x)) = _apply(level, prec, "Just", x)

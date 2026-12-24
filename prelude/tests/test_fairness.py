@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfb734504
+# __coconut_hash__ = 0x41480a92
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_fairness.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -108,146 +108,165 @@ from prelude.Control.Concurrent.Async import mapConcurrently  #10 (line in Cocon
 from prelude.Control.Concurrent.Async import mapConcurrently_  #10 (line in Coconut source)
 from prelude.Control.Concurrent.Async import race  #10 (line in Coconut source)
 from prelude.Control.Concurrent.Async import withAsync  #10 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import newEmptyMVar  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import newMVar  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import putMVar  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import readMVar  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import takeMVar  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import tryPutMVar  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import tryReadMVar  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import tryTakeMVar  #11 (line in Coconut source)
-from prelude.Control.Concurrent.MVar import withMVar  #11 (line in Coconut source)
-from prelude.Control.Concurrent.STM import atomically  #14 (line in Coconut source)
-from prelude.Control.Concurrent.STM import check  #14 (line in Coconut source)
-from prelude.Control.Concurrent.STM import modifyTVar  #14 (line in Coconut source)
-from prelude.Control.Concurrent.STM import newTVarIO  #14 (line in Coconut source)
-from prelude.Control.Concurrent.STM import readTVar  #14 (line in Coconut source)
-from prelude.Control.Concurrent.STM import readTVarIO  #14 (line in Coconut source)
-from prelude.Control.Concurrent.STM import writeTVar  #14 (line in Coconut source)
-from prelude.Control.Exception import onException  #15 (line in Coconut source)
-from prelude.Control.Monad import forever  #16 (line in Coconut source)
-from prelude.tests.helpers import raised  #17 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import newEmptyMVar  #16 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import newMVar  #16 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import putMVar  #16 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import readMVar  #16 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import takeMVar  #16 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import tryPutMVar  #16 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import tryReadMVar  #16 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import tryTakeMVar  #16 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import withMVar  #16 (line in Coconut source)
+from prelude.Control.Concurrent.STM import atomically  #27 (line in Coconut source)
+from prelude.Control.Concurrent.STM import check  #27 (line in Coconut source)
+from prelude.Control.Concurrent.STM import modifyTVar  #27 (line in Coconut source)
+from prelude.Control.Concurrent.STM import newTVarIO  #27 (line in Coconut source)
+from prelude.Control.Concurrent.STM import readTVar  #27 (line in Coconut source)
+from prelude.Control.Concurrent.STM import readTVarIO  #27 (line in Coconut source)
+from prelude.Control.Concurrent.STM import writeTVar  #27 (line in Coconut source)
+from prelude.Control.Exception import onException  #36 (line in Coconut source)
+from prelude.Control.Monad import forever  #37 (line in Coconut source)
+from prelude.tests.helpers import raised  #38 (line in Coconut source)
 
 
-def _while_busy(hog: IO[T.Any], action: IO[T.Any]) -> float:  #20 (line in Coconut source)
-    """How long action takes while another thread does hog over and over."""  #21 (line in Coconut source)
-    thread = unIO(forkIO(forever(hog)))  #22 (line in Coconut source)
-    time.sleep(0.05)  #23 (line in Coconut source)
-    start = time.time()  #24 (line in Coconut source)
-    consume((unIO(action) for _ in range(20)))  #25 (line in Coconut source)
-    elapsed = time.time() - start  #26 (line in Coconut source)
-    unIO(killThread(thread))  #27 (line in Coconut source)
-    return elapsed  #28 (line in Coconut source)
+def _while_busy(hog: IO[T.Any], action: IO[T.Any]) -> float:  #41 (line in Coconut source)
+    """How long action takes while another thread does hog over and over."""  #42 (line in Coconut source)
+    thread = unIO(forkIO(forever(hog)))  #43 (line in Coconut source)
+    time.sleep(0.05)  #44 (line in Coconut source)
+    start = time.time()  #45 (line in Coconut source)
+    consume((unIO(action) for _ in range(20)))  #46 (line in Coconut source)
+    elapsed = time.time() - start  #47 (line in Coconut source)
+    unIO(killThread(thread))  #48 (line in Coconut source)
+    return elapsed  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_while_busy)  #20 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_while_busy)  #41 (line in Coconut source)
 
 
-def test_no_starvation() -> None:  #31 (line in Coconut source)
-    work = IO(lambda: sum(range(500)))  #32 (line in Coconut source)
-    mvar = unIO(newMVar(0))  #33 (line in Coconut source)
-    assert _while_busy(withMVar(mvar, lambda _: work), withMVar(mvar, lambda _: work)) < 5  #34 (line in Coconut source)
-    tvar = unIO(newTVarIO(0))  #35 (line in Coconut source)
-    assert _while_busy(atomically(readTVar(tvar)), atomically(modifyTVar(tvar, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))) < 5  #36 (line in Coconut source)
-    assert unIO(atomically(readTVar(tvar))) == 20  #37 (line in Coconut source)
+def test_no_starvation() -> None:  #52 (line in Coconut source)
+    work = IO(lambda: sum(range(500)))  #53 (line in Coconut source)
+    mvar = unIO(newMVar(0))  #54 (line in Coconut source)
+    assert _while_busy(withMVar(mvar, lambda _: work), withMVar(mvar, lambda _: work)) < 5  #55 (line in Coconut source)
+    tvar = unIO(newTVarIO(0))  #56 (line in Coconut source)
+    assert (  #57 (line in Coconut source)
+        _while_busy(atomically(readTVar(tvar)), atomically(modifyTVar(tvar, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))) < 5)  #58 (line in Coconut source)
+    assert unIO(atomically(readTVar(tvar))) == 20  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_no_starvation)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_no_starvation)  #52 (line in Coconut source)
 
 
-def test_waking_while_busy() -> None:  #40 (line in Coconut source)
+def test_waking_while_busy() -> None:  #63 (line in Coconut source)
 # a thread that has to be woken up by a transaction also gets its turn
-    tvar = unIO(newTVarIO(False))  #42 (line in Coconut source)
-    done = unIO(newEmptyMVar)  #43 (line in Coconut source)
-    unIO(forkIO((seqM)(atomically((bind)(readTVar(tvar), check)), putMVar(done, "woken"))))  #44 (line in Coconut source)
-    hog = unIO(forkIO(forever(atomically(readTVar(tvar)))))  #45 (line in Coconut source)
-    unIO(atomically(writeTVar(tvar, True)))  #46 (line in Coconut source)
-    assert unIO(takeMVar(done)) == "woken"  #47 (line in Coconut source)
-    unIO(killThread(hog))  #48 (line in Coconut source)
+    tvar = unIO(newTVarIO(False))  #65 (line in Coconut source)
+    done = unIO(newEmptyMVar)  #66 (line in Coconut source)
+    unIO(forkIO((seqM)(atomically((bind)(readTVar(tvar), check)), putMVar(done, "woken"))))  #67 (line in Coconut source)
+    hog = unIO(forkIO(forever(atomically(readTVar(tvar)))))  #68 (line in Coconut source)
+    unIO(atomically(writeTVar(tvar, True)))  #69 (line in Coconut source)
+    assert unIO(takeMVar(done)) == "woken"  #70 (line in Coconut source)
+    unIO(killThread(hog))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_waking_while_busy)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_waking_while_busy)  #63 (line in Coconut source)
 
 
-def _in_order(actions: _coconut.typing.Sequence[IO[T.Any]]) -> T.List[T.Any]:  #51 (line in Coconut source)
-    """Threads that do each of the actions, started in order."""  #52 (line in Coconut source)
-    return [(unIO(forkIO(action)), time.sleep(0.02))[0] for action in actions]  #53 (line in Coconut source)
+def _in_order(actions: _coconut.typing.Sequence[IO[T.Any]]) -> T.List[T.Any]:  #74 (line in Coconut source)
+    """Threads that do each of the actions, started in order."""  #75 (line in Coconut source)
+    return [(unIO(forkIO(action)), time.sleep(0.02))[0] for action in actions]  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_order)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_order)  #74 (line in Coconut source)
 
 
-def test_mvar_order() -> None:  #56 (line in Coconut source)
-    mvar = unIO(newEmptyMVar)  #57 (line in Coconut source)
-    results = unIO(newEmptyMVar)  #58 (line in Coconut source)
-    takers = _in_order([*map(lambda n: (bind)(takeMVar(mvar), (lambda x: putMVar(results, (n, x)))), range(4)),])  #59 (line in Coconut source)
-    unIO(killThread(takers[1]))  #60 (line in Coconut source)
-    consume((unIO(putMVar(mvar, x)) for x in "abc"))  #61 (line in Coconut source)
-    assert sorted((unIO(takeMVar(results)) for _ in range(3))) == [(0, "a"), (2, "b"), (3, "c")]  #62 (line in Coconut source)
+def test_mvar_order() -> None:  #79 (line in Coconut source)
+    mvar = unIO(newEmptyMVar)  #80 (line in Coconut source)
+    results = unIO(newEmptyMVar)  #81 (line in Coconut source)
+    takers = _in_order(  #82 (line in Coconut source)
+        [*map(lambda n: (bind)(takeMVar(mvar), (lambda x: putMVar(results, (n, x)))), range(4)),])  #83 (line in Coconut source)
+    unIO(killThread(takers[1]))  #85 (line in Coconut source)
+    consume((unIO(putMVar(mvar, x)) for x in "abc"))  #86 (line in Coconut source)
+    assert sorted((unIO(takeMVar(results)) for _ in range(3))) == [  #87 (line in Coconut source)
+        (0, "a"), (2, "b"), (3, "c")]  #88 (line in Coconut source)
 # putMVars wait in order too
-    _in_order([putMVar(mvar, n) for n in range(4)])  #64 (line in Coconut source)
-    assert [unIO(takeMVar(mvar)) for _ in range(4)] == [0, 1, 2, 3] and unIO(tryTakeMVar(mvar)) == nothing  #65 (line in Coconut source)
+    _in_order([putMVar(mvar, n) for n in range(4)])  #91 (line in Coconut source)
+    assert (  #92 (line in Coconut source)
+        [unIO(takeMVar(mvar)) for _ in range(4)] == [0, 1, 2, 3]  #93 (line in Coconut source)
+        and unIO(tryTakeMVar(mvar)) == nothing)  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mvar_order)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mvar_order)  #79 (line in Coconut source)
 
 
-def test_mvar_readers() -> None:  #68 (line in Coconut source)
+def test_mvar_readers() -> None:  #98 (line in Coconut source)
 # as in GHC, everyone who's reading sees the next value, even if someone was already waiting to take it
-    mvar = unIO(newEmptyMVar)  #70 (line in Coconut source)
-    results = unIO(newEmptyMVar)  #71 (line in Coconut source)
-    report = lambda name, action: (bind)(action, (lambda x: putMVar(results, (name, x))))  #72 (line in Coconut source)
-    threads = _in_order([  #73 (line in Coconut source)
-            report("take", takeMVar(mvar)),  #75 (line in Coconut source)
-            report("read", readMVar(mvar)),  #76 (line in Coconut source)
-            report("read", readMVar(mvar)),  #77 (line in Coconut source)
-            readMVar(mvar)])  #78 (line in Coconut source)
-    unIO(killThread(threads[3]))  #81 (line in Coconut source)
-    assert unIO(tryPutMVar(mvar, 1))  #82 (line in Coconut source)
-    assert sorted((unIO(takeMVar(results)) for _ in range(3))) == [("read", 1), ("read", 1), ("take", 1)]  #83 (line in Coconut source)
-    assert unIO(tryReadMVar(mvar)) == nothing and unIO(tryPutMVar(mvar, 2)) and not unIO(tryPutMVar(mvar, 3))  #84 (line in Coconut source)
-    assert unIO(tryReadMVar(mvar)) == Just(2)  #85 (line in Coconut source)
+    mvar = unIO(newEmptyMVar)  #100 (line in Coconut source)
+    results = unIO(newEmptyMVar)  #101 (line in Coconut source)
+    report = lambda name, action: (bind)(action, (lambda x: putMVar(results, (name, x))))  #102 (line in Coconut source)
+    threads = _in_order([  #103 (line in Coconut source)
+            report("take", takeMVar(mvar)),  #105 (line in Coconut source)
+            report("read", readMVar(mvar)),  #106 (line in Coconut source)
+            report("read", readMVar(mvar)),  #107 (line in Coconut source)
+            readMVar(mvar)])  #108 (line in Coconut source)
+    unIO(killThread(threads[3]))  #111 (line in Coconut source)
+    assert unIO(tryPutMVar(mvar, 1))  #112 (line in Coconut source)
+    assert sorted((unIO(takeMVar(results)) for _ in range(3))) == [  #113 (line in Coconut source)
+        ("read", 1), ("read", 1), ("take", 1)]  #114 (line in Coconut source)
+    assert (  #116 (line in Coconut source)
+        unIO(tryReadMVar(mvar)) == nothing  #117 (line in Coconut source)
+        and unIO(tryPutMVar(mvar, 2))  #118 (line in Coconut source)
+        and not unIO(tryPutMVar(mvar, 3)))  #119 (line in Coconut source)
+    assert unIO(tryReadMVar(mvar)) == Just(2)  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mvar_readers)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mvar_readers)  #98 (line in Coconut source)
 
 
-def test_with_async_unmasks() -> None:  #88 (line in Coconut source)
+def test_with_async_unmasks() -> None:  #124 (line in Coconut source)
 # an action that never blocks can only be cancelled if it isn't masked
-    assert unIO(withAsync(forever((seqM)(pure(()), IO(lambda: ()))), lambda _: pure(1))) == 1  #90 (line in Coconut source)
-    assert unIO(race(forever(IO(lambda: ())), (seqM)(threadDelay(10000), pure("done")))) == Right("done")  #91 (line in Coconut source)
+    assert unIO(withAsync(forever((seqM)(pure(()), IO(lambda: ()))), lambda _: pure(1))) == 1  #126 (line in Coconut source)
+    assert (  #127 (line in Coconut source)
+        unIO(race(forever(IO(lambda: ())), (seqM)(threadDelay(10000), pure("done"))))  #128 (line in Coconut source)
+        == Right("done"))  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_with_async_unmasks)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_with_async_unmasks)  #124 (line in Coconut source)
 
 
-def test_map_concurrently() -> None:  #94 (line in Coconut source)
+def test_map_concurrently() -> None:  #133 (line in Coconut source)
 # every action has its own thread, however many there are, so they can all wait for each other
-    n = 100  #96 (line in Coconut source)
-    arrived = unIO(newTVarIO(0))  #97 (line in Coconut source)
-    meet = lambda _: (seqM)(atomically(modifyTVar(arrived, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), atomically((bind)(readTVar(arrived), (lambda k: check(k == n)))))  #98 (line in Coconut source)
-    unIO(mapConcurrently_(meet, range(n)))  #99 (line in Coconut source)
-    assert unIO(mapConcurrently(lambda x: IO(lambda: x * 2), {"a": 1, "b": 2})) == {"a": 2, "b": 4}  #100 (line in Coconut source)
-    assert (  #101 (line in Coconut source)
-        unIO(mapConcurrently(lambda x: IO(lambda: x * 2), Just(3))) == Just(6)  #102 (line in Coconut source)
-        and unIO(mapConcurrently(IO.__pure__, [])) == [])  #103 (line in Coconut source)
+    n = 100  #135 (line in Coconut source)
+    arrived = unIO(newTVarIO(0))  #136 (line in Coconut source)
+    meet = lambda _: (seqM)(atomically(modifyTVar(arrived, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))), atomically(  #137 (line in Coconut source)
+        (bind)(readTVar(arrived), (lambda k: check(k == n)))))  #138 (line in Coconut source)
+    unIO(mapConcurrently_(meet, range(n)))  #140 (line in Coconut source)
+    assert unIO(mapConcurrently(lambda x: IO(lambda: x * 2), {"a": 1, "b": 2})) == {  #141 (line in Coconut source)
+        "a": 2, "b": 4}  #142 (line in Coconut source)
+    assert (  #144 (line in Coconut source)
+        unIO(mapConcurrently(lambda x: IO(lambda: x * 2), Just(3))) == Just(6)  #145 (line in Coconut source)
+        and unIO(mapConcurrently(IO.__pure__, [])) == [])  #146 (line in Coconut source)
 # if one raises, the rest are cancelled before the exception goes on
-    cancelled = unIO(newTVarIO(0))  #106 (line in Coconut source)
-    sleep = (onException)(threadDelay(10**7), atomically(modifyTVar(cancelled, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))))  #107 (line in Coconut source)
-    actions = [sleep, sleep, (seqM)(threadDelay(20000), ioError(userError("oh no")))]  #108 (line in Coconut source)
-    assert "oh no" in str(raised(lambda: unIO(mapConcurrently(ident, actions)))) and unIO(readTVarIO(cancelled)) == 2  #109 (line in Coconut source)
+    cancelled = unIO(newTVarIO(0))  #149 (line in Coconut source)
+    sleep = (onException)(threadDelay(10**7), atomically(modifyTVar(cancelled, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))))  #150 (line in Coconut source)
+    actions = [sleep, sleep, (seqM)(threadDelay(20000), ioError(userError("oh no")))]  #151 (line in Coconut source)
+    assert (  #152 (line in Coconut source)
+        "oh no" in str(raised(lambda: unIO(mapConcurrently(ident, actions))))  #153 (line in Coconut source)
+        and unIO(readTVarIO(cancelled)) == 2)  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_map_concurrently)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_map_concurrently)  #133 (line in Coconut source)
 
 
-def test_kill_comes_first() -> None:  #112 (line in Coconut source)
+def test_kill_comes_first() -> None:  #158 (line in Coconut source)
 # a thread that's killed while it waits doesn't take what comes later
-    mvar = unIO(newEmptyMVar)  #114 (line in Coconut source)
-    for_each = lambda _: (  #115 (line in Coconut source)
-        (bind)(  #117 (line in Coconut source)
-        forkIO(takeMVar(mvar)),  #116 (line in Coconut source)
-        (lambda tid: (seqM)((seqM)((seqM)(threadDelay(2000), killThread(tid)), putMVar(mvar, 1)), takeMVar(mvar)))))  #117 (line in Coconut source)
-    assert [unIO(for_each(n)) for n in range(30)] == [1,] * 30  #119 (line in Coconut source)
+    mvar = unIO(newEmptyMVar)  #160 (line in Coconut source)
+    for_each = lambda _: (  #161 (line in Coconut source)
+        (bind)(  #163 (line in Coconut source)
+        forkIO(takeMVar(mvar)),  #162 (line in Coconut source)
+            (lambda tid: (seqM)((seqM)(  #164 (line in Coconut source)
+            (seqM)(  #166 (line in Coconut source)
+            threadDelay(2000), killThread(tid)), putMVar(  #164 (line in Coconut source)
+                mvar, 1)),  #165 (line in Coconut source)
+            takeMVar(mvar)))))  #166 (line in Coconut source)
+    assert [unIO(for_each(n)) for n in range(30)] == [1,] * 30  #169 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_kill_comes_first)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_kill_comes_first)  #158 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x46c0fad4
+# __coconut_hash__ = 0x367a7b5d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Formatting/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -156,253 +156,259 @@ class Format(_coconut_data_fields_Format):  #18 (line in Coconut source)
 
 
     def __mappend__(self, other: Format) -> Format:  #33 (line in Coconut source)
-        return Format(max(self.arity, other.arity), lambda *xs: self.runFormat(*xs) + other.runFormat(*xs))  #34 (line in Coconut source)
+        return Format(  #34 (line in Coconut source)
+            max(self.arity, other.arity),  #35 (line in Coconut source)
+            lambda *xs: self.runFormat(*xs) + other.runFormat(*xs))  #36 (line in Coconut source)
 
 
-    @staticmethod  #36 (line in Coconut source)
-    def __mempty__() -> Format:  #37 (line in Coconut source)
-        return Format(0, lambda *xs: "")  #37 (line in Coconut source)
+    @staticmethod  #39 (line in Coconut source)
+    def __mempty__() -> Format:  #40 (line in Coconut source)
+        return Format(0, lambda *xs: "")  #40 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #39 (line in Coconut source)
-        return f"<Format of {self.arity} argument{('' if self.arity == 1 else 's')}>"  #39 (line in Coconut source)
+    def __repr__(self) -> str:  #42 (line in Coconut source)
+        return (f"<Format of {self.arity} argument{('' if self.arity == 1 else 's')}>")  #43 (line in Coconut source)
 
 
 #: a format, or text that's always the same
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('arity', 'runFormat'))  #39 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('arity', 'runFormat'))  #42 (line in Coconut source)
 
-if TYPE_CHECKING:  #43 (line in Coconut source)
-    AsFormat = _coconut.TypeAliasType("AsFormat", '_coconut.typing.Union[Format, str]')  # type: _coconut.typing.TypeAlias  #43 (line in Coconut source)
-else:  #43 (line in Coconut source)
-    AsFormat = _coconut_type_alias('AsFormat', '_coconut.typing.Union[Format, str]', _coconut.globals())  #43 (line in Coconut source)
-
-
-
-if TYPE_CHECKING:  #46 (line in Coconut source)
-    @_coconut_tco  #46 (line in Coconut source)
-    def _format(fmt: AsFormat) -> Format:  #46 (line in Coconut source)
-        """The format that a value is."""  #46 (line in Coconut source)
-
-        if _coconut.isinstance(fmt, Format):  #49 (line in Coconut source)
-            _coconut_case_fmt_0 = fmt  #49 (line in Coconut source)
-            return _coconut_case_fmt_0  #49 (line in Coconut source)
-        return now(fmt)  #50 (line in Coconut source)
-
-
-else:  #46 (line in Coconut source)
-    @_coconut_tco  #46 (line in Coconut source)
-    @_coconut_match_params('0 fmt', {"fmt": 'AsFormat', "return": 'Format'})  #47 (line in Coconut source)
-    def _format(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #46 (line in Coconut source)
-        """The format that a value is."""  #46 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #46 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #46 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #46 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #46 (line in Coconut source)
-        if not _coconut_match_check_0:  #49 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #49 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("fmt" in _coconut_match_kwargs)):  #49 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("fmt")  #49 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_0, Format):  #49 (line in Coconut source)
-                    _coconut_match_set_name_fmt = _coconut_match_temp_0  #49 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #49 (line in Coconut source)
-                        _coconut_match_check_0 = True  #49 (line in Coconut source)
-            if _coconut_match_check_0:  #49 (line in Coconut source)
-                fmt = _coconut_match_set_name_fmt  #49 (line in Coconut source)
-
-                return fmt  #49 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #50 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #50 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("fmt" in _coconut_match_kwargs)):  #50 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("fmt")  #50 (line in Coconut source)
-                _coconut_match_set_name_fmt = _coconut_match_temp_1  #50 (line in Coconut source)
-                if not _coconut_match_kwargs:  #50 (line in Coconut source)
-                    _coconut_match_check_0 = True  #50 (line in Coconut source)
-            if _coconut_match_check_0:  #50 (line in Coconut source)
-                fmt = _coconut_match_set_name_fmt  #50 (line in Coconut source)
-
-                return _coconut_tail_call_of(now)(fmt)  #50 (line in Coconut source)
+if TYPE_CHECKING:  #48 (line in Coconut source)
+    AsFormat = _coconut.TypeAliasType("AsFormat", '_coconut.typing.Union[Format, str]')  # type: _coconut.typing.TypeAlias  #48 (line in Coconut source)
+else:  #48 (line in Coconut source)
+    AsFormat = _coconut_type_alias('AsFormat', '_coconut.typing.Union[Format, str]', _coconut.globals())  #48 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #46 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _format:', _coconut_match_args, _coconut_match_kwargs)  #46 (line in Coconut source)
+if TYPE_CHECKING:  #51 (line in Coconut source)
+    @_coconut_tco  #51 (line in Coconut source)
+    def _format(fmt: AsFormat) -> Format:  #51 (line in Coconut source)
+        """The format that a value is."""  #51 (line in Coconut source)
+
+        if _coconut.isinstance(fmt, Format):  #54 (line in Coconut source)
+            _coconut_case_fmt_0 = fmt  #54 (line in Coconut source)
+            return _coconut_case_fmt_0  #54 (line in Coconut source)
+        return now(fmt)  #55 (line in Coconut source)
+
+
+else:  #51 (line in Coconut source)
+    @_coconut_tco  #51 (line in Coconut source)
+    @_coconut_match_params('0 fmt', {"fmt": 'AsFormat', "return": 'Format'})  #52 (line in Coconut source)
+    def _format(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #51 (line in Coconut source)
+        """The format that a value is."""  #51 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #51 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #51 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #51 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #51 (line in Coconut source)
+        if not _coconut_match_check_0:  #54 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #54 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("fmt" in _coconut_match_kwargs)):  #54 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("fmt")  #54 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_0, Format):  #54 (line in Coconut source)
+                    _coconut_match_set_name_fmt = _coconut_match_temp_0  #54 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #54 (line in Coconut source)
+                        _coconut_match_check_0 = True  #54 (line in Coconut source)
+            if _coconut_match_check_0:  #54 (line in Coconut source)
+                fmt = _coconut_match_set_name_fmt  #54 (line in Coconut source)
+
+                return fmt  #54 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #55 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #55 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("fmt" in _coconut_match_kwargs)):  #55 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("fmt")  #55 (line in Coconut source)
+                _coconut_match_set_name_fmt = _coconut_match_temp_1  #55 (line in Coconut source)
+                if not _coconut_match_kwargs:  #55 (line in Coconut source)
+                    _coconut_match_check_0 = True  #55 (line in Coconut source)
+            if _coconut_match_check_0:  #55 (line in Coconut source)
+                fmt = _coconut_match_set_name_fmt  #55 (line in Coconut source)
+
+                return _coconut_tail_call_of(now)(fmt)  #55 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #51 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _format:', _coconut_match_args, _coconut_match_kwargs)  #51 (line in Coconut source)
 
 
 
 
-def _along(between: str, first: Format, second: Format) -> Format:  #53 (line in Coconut source)
-    return Format(first.arity + second.arity, lambda *xs: (  #54 (line in Coconut source)
-        first.runFormat(*xs[:first.arity]) + between + second.runFormat(*xs[first.arity:])))  #55 (line in Coconut source)
+def _along(between: str, first: Format, second: Format) -> Format:  #58 (line in Coconut source)
+    return Format(first.arity + second.arity, lambda *xs: (  #59 (line in Coconut source)
+        first.runFormat(*xs[:first.arity])  #60 (line in Coconut source)
+        + between  #61 (line in Coconut source)
+        + second.runFormat(*xs[first.arity:])))  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_along)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_along)  #58 (line in Coconut source)
 
 
-def now(text: str) -> Format:  #59 (line in Coconut source)
+def now(text: str) -> Format:  #66 (line in Coconut source)
     """
     now :: Builder -> Format r r
     -- text that's always the same
-    """  #63 (line in Coconut source)
-    return Format(0, lambda: text)  #64 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return Format(0, lambda: text)  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(now)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(now)  #66 (line in Coconut source)
 
 
-def later(func: _coconut.typing.Callable[[T.Any], str]) -> Format:  #67 (line in Coconut source)
+def later(func: _coconut.typing.Callable[[T.Any], str]) -> Format:  #74 (line in Coconut source)
     """
     later :: (a -> Builder) -> Format r (a -> r)
     -- a format for one argument
-    """  #71 (line in Coconut source)
-    return Format(1, func)  #72 (line in Coconut source)
+    """  #78 (line in Coconut source)
+    return Format(1, func)  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(later)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(later)  #74 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def mapf(func: _coconut.typing.Callable[[T.Any], T.Any], fmt: Format) -> Format:  #75 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
+def mapf(func: _coconut.typing.Callable[[T.Any], T.Any], fmt: Format) -> Format:  #82 (line in Coconut source)
     """
     mapf :: (a -> b) -> Format r (b -> t) -> Format r (a -> t)
     -- what's done to the first argument before it's written
-    """  #79 (line in Coconut source)
-    return _coconut_tail_call_of(fmt._replace)(runFormat=lambda x, *rest: fmt.runFormat(func(x), *rest))  #80 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return _coconut_tail_call_of(fmt._replace)(runFormat=lambda x, *rest: fmt.runFormat(func(x), *rest))  #87 (line in Coconut source)
 
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapf)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapf)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #88 (line in Coconut source)
-def _coconut_op_U25_U2b(first: AsFormat, second: AsFormat) -> Format:  #88 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def _coconut_op_U25_U2b(first: AsFormat, second: AsFormat) -> Format:  #95 (line in Coconut source)
     """
     (%+) :: Format r a -> Format r' r -> Format r' a
     -- with a space between them
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(_along)(" ", _format(first), _format(second))  #93 (line in Coconut source)
+    """  #99 (line in Coconut source)
+    return _coconut_tail_call_of(_along)(" ", _format(first), _format(second))  #100 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U2b)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U2b)  #95 (line in Coconut source)
 
 
-def _coconut_op_U3c_U25_U2b_U3e(first: Format, second: Format) -> Format:  #96 (line in Coconut source)
+def _coconut_op_U3c_U25_U2b_U3e(first: Format, second: Format) -> Format:  #103 (line in Coconut source)
     """
     (<%+>) :: Format r (a -> r) -> Format r (a -> r) -> Format r (a -> r)
     -- the same argument twice, with a space between them
-    """  #100 (line in Coconut source)
-    return Format(max(first.arity, second.arity), lambda *xs: first.runFormat(*xs) + " " + second.runFormat(*xs))  #101 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return Format(  #108 (line in Coconut source)
+        max(first.arity, second.arity),  #109 (line in Coconut source)
+        lambda *xs: first.runFormat(*xs) + " " + second.runFormat(*xs))  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U25_U2b_U3e)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U25_U2b_U3e)  #103 (line in Coconut source)
 
 
-@_coconut_tco  #104 (line in Coconut source)
-def _coconut_op_U25_U2e(outer: Format, inner: Format) -> Format:  #104 (line in Coconut source)
+@_coconut_tco  #114 (line in Coconut source)
+def _coconut_op_U25_U2e(outer: Format, inner: Format) -> Format:  #114 (line in Coconut source)
     """
     (%.) :: Format r (Builder -> r') -> Format r' a -> Format r a
     -- writes with the first what the second wrote
-    """  #108 (line in Coconut source)
-    return _coconut_tail_call_of(inner._replace)(runFormat=lambda *xs: outer.runFormat(inner.runFormat(*xs)))  #109 (line in Coconut source)
+    """  #118 (line in Coconut source)
+    return _coconut_tail_call_of(inner._replace)(runFormat=lambda *xs: outer.runFormat(inner.runFormat(*xs)))  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U2e)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U25_U2e)  #114 (line in Coconut source)
 
 
-@_coconut_tco  #112 (line in Coconut source)
-def format(fmt: AsFormat, *args: T.Any) -> str:  #112 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
+def format(fmt: AsFormat, *args: T.Any) -> str:  #122 (line in Coconut source)
     """
     format :: Format Text a -> a
     -- the text of a format and all of its arguments (to give only some of
     --  them, or none, use Coconut's format$(fmt, ...))
-    """  #117 (line in Coconut source)
-    made = _format(fmt)  #118 (line in Coconut source)
-    if len(args) != made.arity:  #119 (line in Coconut source)
-        error(f"format: given {len(args)} of the format's {made.arity} arguments")  #120 (line in Coconut source)
-    return _coconut_tail_call_of(made.runFormat)(*args)  #121 (line in Coconut source)
+    """  #127 (line in Coconut source)
+    made = _format(fmt)  #128 (line in Coconut source)
+    if len(args) != made.arity:  #129 (line in Coconut source)
+        error(f"format: given {len(args)} of the format's {made.arity} arguments")  #130 (line in Coconut source)
+    return _coconut_tail_call_of(made.runFormat)(*args)  #131 (line in Coconut source)
 
 
 #: sformat :: Format Strict.Text a -> a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(format)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(format)  #122 (line in Coconut source)
 
 
-sformat = format  #125 (line in Coconut source)
+sformat = format  #135 (line in Coconut source)
 
 #: bprint :: Format Builder a -> a
-bprint = format  #128 (line in Coconut source)
+bprint = format  #138 (line in Coconut source)
 
 #: bformat :: Format Builder a -> a
-bformat = format  #131 (line in Coconut source)
+bformat = format  #141 (line in Coconut source)
 
 #: formatToString :: Format String a -> a
-formatToString = format  #134 (line in Coconut source)
+formatToString = format  #144 (line in Coconut source)
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def formatted(func: _coconut.typing.Callable[[str], T.Any], fmt: AsFormat, *args: T.Any) -> T.Any:  #137 (line in Coconut source)
+@_coconut_tco  #147 (line in Coconut source)
+def formatted(func: _coconut.typing.Callable[[str], T.Any], fmt: AsFormat, *args: T.Any) -> T.Any:  #147 (line in Coconut source)
     """
     formatted :: FromBuilder t => (t -> o) -> Format o a -> a
     -- gives the text to a function
-    """  #141 (line in Coconut source)
-    return _coconut_tail_call_of(func)(format(fmt, *args))  #142 (line in Coconut source)
+    """  #151 (line in Coconut source)
+    return _coconut_tail_call_of(func)(format(fmt, *args))  #152 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatted)  #137 (line in Coconut source)
-
-
-@_coconut_tco  #145 (line in Coconut source)
-def fprint(fmt: AsFormat, *args: T.Any) -> T.Any:  #145 (line in Coconut source)
-    """fprint :: MonadIO m => Format (m ()) a -> a"""  #146 (line in Coconut source)
-    return _coconut_tail_call_of(hprint)(_stdout, fmt, *args)  #147 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fprint)  #145 (line in Coconut source)
-
-
-@_coconut_tco  #150 (line in Coconut source)
-def fprintLn(fmt: AsFormat, *args: T.Any) -> T.Any:  #150 (line in Coconut source)
-    """fprintLn :: MonadIO m => Format (m ()) a -> a"""  #151 (line in Coconut source)
-    return _coconut_tail_call_of(hprintLn)(_stdout, fmt, *args)  #152 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fprintLn)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatted)  #147 (line in Coconut source)
 
 
 @_coconut_tco  #155 (line in Coconut source)
-def hprint(handle: T.Any, fmt: AsFormat, *args: T.Any) -> T.Any:  #155 (line in Coconut source)
-    """hprint :: MonadIO m => Handle -> Format (m ()) a -> a"""  #156 (line in Coconut source)
-    return _coconut_tail_call_of(liftIO)(hPutStr(handle, format(fmt, *args)))  #157 (line in Coconut source)
+def fprint(fmt: AsFormat, *args: T.Any) -> T.Any:  #155 (line in Coconut source)
+    """fprint :: MonadIO m => Format (m ()) a -> a"""  #156 (line in Coconut source)
+    return _coconut_tail_call_of(hprint)(_stdout, fmt, *args)  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hprint)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fprint)  #155 (line in Coconut source)
 
 
 @_coconut_tco  #160 (line in Coconut source)
-def hprintLn(handle: T.Any, fmt: AsFormat, *args: T.Any) -> T.Any:  #160 (line in Coconut source)
-    """hprintLn :: MonadIO m => Handle -> Format (m ()) a -> a"""  #161 (line in Coconut source)
-    return _coconut_tail_call_of(liftIO)(hPutStrLn(handle, format(fmt, *args)))  #162 (line in Coconut source)
+def fprintLn(fmt: AsFormat, *args: T.Any) -> T.Any:  #160 (line in Coconut source)
+    """fprintLn :: MonadIO m => Format (m ()) a -> a"""  #161 (line in Coconut source)
+    return _coconut_tail_call_of(hprintLn)(_stdout, fmt, *args)  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hprintLn)  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fprintLn)  #160 (line in Coconut source)
 
 
-__all__ = [  #165 (line in Coconut source)
-    "Format",  #166 (line in Coconut source)
-    "now",  #167 (line in Coconut source)
-    "later",  #168 (line in Coconut source)
-    "mapf",  #169 (line in Coconut source)
-    "format",  #170 (line in Coconut source)
-    "sformat",  #171 (line in Coconut source)
-    "bprint",  #172 (line in Coconut source)
-    "bformat",  #173 (line in Coconut source)
-    "formatToString",  #174 (line in Coconut source)
-    "formatted",  #175 (line in Coconut source)
-    "fprint",  #176 (line in Coconut source)
-    "fprintLn",  #177 (line in Coconut source)
-    "hprint",  #178 (line in Coconut source)
-    "hprintLn",  #179 (line in Coconut source)
-    "AsFormat", "_coconut_op_U25_U2b", "_coconut_op_U3c_U25_U2b_U3e", "_coconut_op_U25_U2e"]  #180 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def hprint(handle: T.Any, fmt: AsFormat, *args: T.Any) -> T.Any:  #165 (line in Coconut source)
+    """hprint :: MonadIO m => Handle -> Format (m ()) a -> a"""  #166 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)(hPutStr(handle, format(fmt, *args)))  #167 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hprint)  #165 (line in Coconut source)
+
+
+@_coconut_tco  #170 (line in Coconut source)
+def hprintLn(handle: T.Any, fmt: AsFormat, *args: T.Any) -> T.Any:  #170 (line in Coconut source)
+    """hprintLn :: MonadIO m => Handle -> Format (m ()) a -> a"""  #171 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)(hPutStrLn(handle, format(fmt, *args)))  #172 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hprintLn)  #170 (line in Coconut source)
+
+
+__all__ = [  #175 (line in Coconut source)
+    "Format",  #176 (line in Coconut source)
+    "now",  #177 (line in Coconut source)
+    "later",  #178 (line in Coconut source)
+    "mapf",  #179 (line in Coconut source)
+    "format",  #180 (line in Coconut source)
+    "sformat",  #181 (line in Coconut source)
+    "bprint",  #182 (line in Coconut source)
+    "bformat",  #183 (line in Coconut source)
+    "formatToString",  #184 (line in Coconut source)
+    "formatted",  #185 (line in Coconut source)
+    "fprint",  #186 (line in Coconut source)
+    "fprintLn",  #187 (line in Coconut source)
+    "hprint",  #188 (line in Coconut source)
+    "hprintLn",  #189 (line in Coconut source)
+    "AsFormat", "_coconut_op_U25_U2b", "_coconut_op_U3c_U25_U2b_U3e", "_coconut_op_U25_U2e"]  #190 (line in Coconut source)

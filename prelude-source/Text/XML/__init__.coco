@@ -54,9 +54,15 @@ class Attributes(dict[Name, str]):
     -- the attributes of an element, that can be looked up by strs too
     """
 
-    def __getitem__(self, name: Name | str) -> str = dict.__getitem__(self, T.cast(Name, name))
+    def __getitem__(self, name: Name | str) -> str = dict.__getitem__(
+        self, T.cast(Name, name)
+    )
 
-    def get(self, name: Name | str, default: T.Any = None) -> T.Any = dict.get(self, T.cast(Name, name), default)
+    def get(
+        self,
+        name: Name | str,
+        default: T.Any = None,
+    ) -> T.Any = dict.get(self, T.cast(Name, name), default)
 
 
 data Element(elementName: Name, elementAttributes: Attributes, elementNodes: Node[]):
@@ -100,7 +106,11 @@ case def toNode:
     case(node) = node
 
 
-data Document(documentPrologue: Prologue, documentRoot: Element, documentEpilogue: Miscellaneous[] = ()):
+data Document(
+    documentPrologue: Prologue,
+    documentRoot: Element,
+    documentEpilogue: Miscellaneous[] = (),
+):
     """
     data Document = Document {documentPrologue :: Prologue, documentRoot :: Element, documentEpilogue :: [Miscellaneous]}
     """
@@ -144,7 +154,11 @@ def toXMLDocument(document: Document) -> _X.Document =
 
 
 def _to_document(settings: RenderSettings, document: Document) -> _X.Document =
-    _X.Document(document.documentPrologue, _to_element(settings, document.documentRoot), document.documentEpilogue)
+    _X.Document(
+        document.documentPrologue,
+        _to_element(settings, document.documentRoot),
+        document.documentEpilogue,
+    )
 
 
 def toXMLElement(element: Element) -> _X.Element =
@@ -160,7 +174,10 @@ def _to_element(settings: RenderSettings, element: Element) -> _X.Element =
             element.elementName,
             [
                 (name, [ContentText(value)])
-                for name, value in settings.rsAttrOrder(element.elementName, element.elementAttributes)
+                for name,
+                value in settings.rsAttrOrder(
+                    element.elementName, element.elementAttributes
+                )
             ],
             nodes,
         )
@@ -190,7 +207,9 @@ def _unresolved(element: _X.Element) -> T.FrozenSet[str] =
 case def _contents_of:
     type(event: _X.Event) -> Content$[]
     case(_X.EventContent(content)) = [content]
-    case(_X.EventBeginElement(_, attributes)) = [content for _, contents in attributes for content in contents]
+    case(_X.EventBeginElement(_, attributes)) = [
+        content for _, contents in attributes for content in contents
+    ]
     case(_) = []
 
 
@@ -216,12 +235,16 @@ def fromXMLElement(element: _X.Element) -> Either[T.FrozenSet[str], Element] =
 def _from_element(element: _X.Element, nodes: T.List[Node]) -> Element =
     # (makedata, since the names and nodes don't need to be made into what they are already)
     makedata(Element, element.elementName, attributes, nodes) where:
-        attributes = Attributes({name: _X._flat(contents) for name, contents in element.elementAttributes})
+        attributes = Attributes(
+            {name: _X._flat(contents) for name, contents in element.elementAttributes}
+        )
 
 
 case def _from_node:
     type(node: _X.Node) -> Node
-    case(_X.NodeElement(element)) = NodeElement(_from_element(element, list(map(_from_node, element.elementNodes))))
+    case(_X.NodeElement(element)) = NodeElement(
+        _from_element(element, list(map(_from_node, element.elementNodes)))
+    )
     case(_X.NodeInstruction(instruction)) = NodeInstruction(instruction)
     case(_X.NodeContent(content)) = NodeContent(_X._flat([content]))
     case(_X.NodeComment(text)) = NodeComment(text)
@@ -285,7 +308,9 @@ def readFile(settings: ParseSettings, path: str) -> IO[Document] =
     -- throws an XMLException if it isn't one
     """
     _B.readFile(path) `bind` (
-        bs => either(err => throwIO(XMLException(path, err)), IO.__pure__, parseLBS(settings, bs))
+        bs => either(
+            err => throwIO(XMLException(path, err)), IO.__pure__, parseLBS(settings, bs)
+        )
     )
 
 
@@ -327,7 +352,10 @@ def renderLBS(settings: RenderSettings, document: Document) -> bytes =
     renderText(settings, document).encode()
 
 
-def renderBytes(settings: RenderSettings, document: Document) -> ConduitT[T.Any, bytes, T.Any] =
+def renderBytes(
+    settings: RenderSettings,
+    document: Document,
+) -> ConduitT[T.Any, bytes, T.Any] =
     """
     renderBytes :: PrimMonad m => RenderSettings -> Document -> ConduitT i ByteString m ()
     """

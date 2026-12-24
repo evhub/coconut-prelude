@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd27568e5
+# __coconut_hash__ = 0x301fb2da
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Diagrams/Tangent.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -111,81 +111,87 @@ def tangentAtParam(x: T.Any, t: float) -> Vector:  #18 (line in Coconut source)
     """
     tangentAtParam :: Parametric (Tangent t) => t -> N t -> Vn t
     """  #21 (line in Coconut source)
-    if (defines)(x, "__tangentAtParam__"):  #22 (line in Coconut source)
-        return _coconut_tail_call_of(method(x, "__tangentAtParam__"))(t)  #22 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("Parametric (Tangent t)", x)  #22 (line in Coconut source)
+    if (defines)(x, "__tangentAtParam__"):  #24 (line in Coconut source)
+        return _coconut_tail_call_of(method(x, "__tangentAtParam__"))(t)  #23 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("Parametric (Tangent t)", x)  #25 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tangentAtParam)  #18 (line in Coconut source)
 
 
-@_coconut_tco  #25 (line in Coconut source)
-def tangentAtStart(x: T.Any) -> Vector:  #25 (line in Coconut source)
+@_coconut_tco  #29 (line in Coconut source)
+def tangentAtStart(x: T.Any) -> Vector:  #29 (line in Coconut source)
     """
     tangentAtStart :: EndValues (Tangent t) => t -> Vn t
-    """  #28 (line in Coconut source)
-    if (defines)(x, "__tangentAtStart__"):  #30 (line in Coconut source)
-        return _coconut_tail_call_of(method(x, "__tangentAtStart__"))()  #30 (line in Coconut source)
-    return _coconut_tail_call_of(tangentAtParam)(x, domainLower(x))  #31 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    if (defines)(x, "__tangentAtStart__"):  #34 (line in Coconut source)
+        return _coconut_tail_call_of(method(x, "__tangentAtStart__"))()  #34 (line in Coconut source)
+    return _coconut_tail_call_of(tangentAtParam)(x, domainLower(x))  #35 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tangentAtStart)  #25 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tangentAtStart)  #29 (line in Coconut source)
 
 
-@_coconut_tco  #35 (line in Coconut source)
-def tangentAtEnd(x: T.Any) -> Vector:  #35 (line in Coconut source)
+@_coconut_tco  #39 (line in Coconut source)
+def tangentAtEnd(x: T.Any) -> Vector:  #39 (line in Coconut source)
     """
     tangentAtEnd :: EndValues (Tangent t) => t -> Vn t
-    """  #38 (line in Coconut source)
-    if (defines)(x, "__tangentAtEnd__"):  #39 (line in Coconut source)
-        return _coconut_tail_call_of(method(x, "__tangentAtEnd__"))()  #39 (line in Coconut source)
-    return _coconut_tail_call_of(tangentAtParam)(x, domainUpper(x))  #39 (line in Coconut source)
+    """  #42 (line in Coconut source)
+    if (defines)(x, "__tangentAtEnd__"):  #45 (line in Coconut source)
+        return _coconut_tail_call_of(method(x, "__tangentAtEnd__"))()  #44 (line in Coconut source)
+    return _coconut_tail_call_of(tangentAtParam)(x, domainUpper(x))  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tangentAtEnd)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tangentAtEnd)  #39 (line in Coconut source)
 
 
-@_coconut_tco  #42 (line in Coconut source)
-def _normal(v: Vector) -> Vector:  #42 (line in Coconut source)
-    unit = signorm(v)  #43 (line in Coconut source)
-    return _coconut_tail_call_of(V2)(unit.y, -unit.x)  #44 (line in Coconut source)
+@_coconut_tco  #50 (line in Coconut source)
+def _normal(v: Vector) -> Vector:  #50 (line in Coconut source)
+    unit = signorm(v)  #51 (line in Coconut source)
+    return _coconut_tail_call_of(V2)(unit.y, -unit.x)  #52 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_normal)  #42 (line in Coconut source)
-
-
-@_coconut_tco  #47 (line in Coconut source)
-def normalAtParam(x: T.Any, t: float) -> Vector:  #47 (line in Coconut source)
-    """
-    normalAtParam :: Parametric (Tangent t) => t -> n -> V2 n
-    -- to the right, with a length of 1
-    """  #51 (line in Coconut source)
-    return _coconut_tail_call_of(_normal)(tangentAtParam(x, t))  #52 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalAtParam)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_normal)  #50 (line in Coconut source)
 
 
 @_coconut_tco  #55 (line in Coconut source)
-def normalAtStart(x: T.Any) -> Vector:  #55 (line in Coconut source)
+def normalAtParam(x: T.Any, t: float) -> Vector:  #55 (line in Coconut source)
+    """
+    normalAtParam :: Parametric (Tangent t) => t -> n -> V2 n
+    -- to the right, with a length of 1
+    """  #59 (line in Coconut source)
+    return _coconut_tail_call_of(_normal)(tangentAtParam(x, t))  #60 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalAtParam)  #55 (line in Coconut source)
+
+
+@_coconut_tco  #63 (line in Coconut source)
+def normalAtStart(x: T.Any) -> Vector:  #63 (line in Coconut source)
     """
     normalAtStart :: EndValues (Tangent t) => t -> V2 n
-    """  #58 (line in Coconut source)
-    return _coconut_tail_call_of(_normal)(tangentAtStart(x))  #59 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of(_normal)(tangentAtStart(x))  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalAtStart)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalAtStart)  #63 (line in Coconut source)
 
 
-@_coconut_tco  #62 (line in Coconut source)
-def normalAtEnd(x: T.Any) -> Vector:  #62 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def normalAtEnd(x: T.Any) -> Vector:  #70 (line in Coconut source)
     """
     normalAtEnd :: EndValues (Tangent t) => t -> V2 n
-    """  #65 (line in Coconut source)
-    return _coconut_tail_call_of(_normal)(tangentAtEnd(x))  #66 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return _coconut_tail_call_of(_normal)(tangentAtEnd(x))  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalAtEnd)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalAtEnd)  #70 (line in Coconut source)
 
 
-__all__ = ["tangentAtParam", "tangentAtStart", "tangentAtEnd", "normalAtParam", "normalAtStart", "normalAtEnd"]  #69 (line in Coconut source)
+__all__ = [  #77 (line in Coconut source)
+    "tangentAtParam",  #78 (line in Coconut source)
+    "tangentAtStart",  #79 (line in Coconut source)
+    "tangentAtEnd",  #80 (line in Coconut source)
+    "normalAtParam",  #81 (line in Coconut source)
+    "normalAtStart",  #82 (line in Coconut source)
+    "normalAtEnd"]  #83 (line in Coconut source)

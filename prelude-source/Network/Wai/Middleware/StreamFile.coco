@@ -4,7 +4,14 @@ import os as _os
 
 from prelude.base.types import Nothing
 from prelude.Network.HTTP.Types.Header import hContentLength
-from prelude.Network.Wai import Middleware, Response, ResponseFile, modifyResponse, responseToStream, responseStream
+from prelude.Network.Wai import (
+    Middleware,
+    Response,
+    ResponseFile,
+    modifyResponse,
+    responseToStream,
+    responseStream,
+)
 
 
 case def _streamed:

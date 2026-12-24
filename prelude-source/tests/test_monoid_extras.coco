@@ -26,9 +26,23 @@ from prelude import (
 from prelude.Control.Monad.ST import ST, runST
 from prelude.Data.Monoid import Endo, First, Product, Sum
 from prelude.Data.Monoid.Action import Regular, act
-from prelude.Data.Monoid.Coproduct import Coproduct, inL, inR, killL, killR, toAltList, untangle
+from prelude.Data.Monoid.Coproduct import (
+    Coproduct,
+    inL,
+    inR,
+    killL,
+    killR,
+    toAltList,
+    untangle,
+)
 from prelude.Data.Monoid.Cut import Cut, Cuts, Uncut, cut
-from prelude.Data.Monoid.Deletable import Deletable, deleteL, deleteR, toDeletable, unDelete
+from prelude.Data.Monoid.Deletable import (
+    Deletable,
+    deleteL,
+    deleteR,
+    toDeletable,
+    unDelete,
+)
 from prelude.Data.Monoid.Endomorphism import Endomorphism
 from prelude.Data.Monoid.Inf import (
     NegFinite,
@@ -54,14 +68,28 @@ from prelude.Data.Tree.DUAL import (
     leafU,
     mapU,
 )
-from prelude.Data.UnionFind.IO import descriptor, equivalent, fresh, modifyDescriptor, redundant, \repr, union, union_
+from prelude.Data.UnionFind.IO import (
+    descriptor,
+    equivalent,
+    fresh,
+    modifyDescriptor,
+    redundant,
+    \repr,
+    union,
+    union_,
+)
 
 
 def test_act() -> None:
     assert act(Endo((+)$(1)), 2) == 3
     assert act([Endo((.*2)), Endo((.+1))], 5) == 12
     assert act(3, Sum(4)) == Sum(7) and act(3, Product(4)) == Product(12)
-    assert act(Just(3), Sum(4)) == Sum(7) and act(nothing, 4) == 4 and act((), 4) == 4 and act(mempty, 4) == 4
+    assert (
+        act(Just(3), Sum(4)) == Sum(7)
+        and act(nothing, 4) == 4
+        and act((), 4) == 4
+        and act(mempty, 4) == 4
+    )
     assert act(First(Just(1)), 2) == 1 and act(First(nothing), 2) == 2
     assert act([1], Regular([2])) == Regular([1, 2])
     with pytest.raises(TypeError):
@@ -72,7 +100,11 @@ CUTS = [Uncut("a"), Uncut(""), Cuts("b", "c"), cut, Cuts("", "d")]
 SPLITS = [M("a"), M(""), Splits("b", "c"), split, Splits("", "d")]
 DELETABLES = [toDeletable("a"), toDeletable("b"), deleteL, deleteR, Deletable(2, "c", 1)]
 RECOMMENDED = [Recommend("a"), Commit("b"), Recommend("c"), Commit("d")]
-SEMIS = [tag([1, 2], Endo(map$((.*2)) ..> list)), inject([5]), embed(Endo(map$((.+1)) ..> list))]
+SEMIS = [
+    tag([1, 2], Endo(map$((.*2)) ..> list)),
+    inject([5]),
+    embed(Endo(map$((.+1)) ..> list)),
+]
 
 
 @pytest.mark.parametrize("xs", [CUTS, SPLITS, DELETABLES, RECOMMENDED])
@@ -89,12 +121,20 @@ def test_cut_split_deletable_recommend() -> None:
     assert act(Splits(Endo((.*2)), Endo((.+1))), 5) == 12
     parts = (toDeletable("a"), deleteL, toDeletable("b"), deleteR, toDeletable("c"))
     assert unDelete(mconcat(parts)) == "ac"
-    assert getRecommend(Recommend([1]) <> Commit([2]) <> Recommend([3]) <> Commit([4])) == [2, 4]
+    assert (
+        getRecommend(Recommend([1]) <> Commit([2]) <> Recommend([3]) <> Commit([4]))
+        == [2, 4]
+    )
 
 
 def test_semi() -> None:
     def flat(x: Semi) -> T.Any = (x.value, act(x.action, [10]))
-    assert all(flat((x <> y) <> z) == flat(x <> (y <> z)) for x in SEMIS for y in SEMIS for z in SEMIS)
+    assert all(
+        flat((x <> y) <> z) == flat(x <> (y <> z))
+        for x in SEMIS
+        for y in SEMIS
+        for z in SEMIS
+    )
     assert flat(SEMIS[0] <> SEMIS[1]) == ([1, 2, 10], [20])
 
 
@@ -127,17 +167,30 @@ def double(x: Sum) -> Sum = Sum(x.getSum * 2)
 
 
 def test_dual() -> None:
-    t = applyD(Endo(double), leaf(Sum(1), "a") <> leaf(Sum(2), "b")) <> leaf(Sum(10), "c")
+    t = applyD(Endo(double), leaf(Sum(1), "a") <> leaf(Sum(2), "b")) <> leaf(
+        Sum(10), "c"
+    )
     assert getU(t) == Just(Sum(16)) and getU(empty) == nothing
-    assert [(x, act(d, Sum(1))) for x, d in \flatten(t)] == [("a", Sum(2)), ("b", Sum(2)), ("c", Sum(1))]
-    assert getU(applyUpre(Sum(5), t) <> leafU(Sum(1))) == Just(Sum(22)) == getU(applyUpost(Sum(6), t))
+    assert [(x, act(d, Sum(1))) for x, d in \flatten(t)] == [
+        ("a", Sum(2)), ("b", Sum(2)), ("c", Sum(1))
+    ]
+    assert (
+        getU(applyUpre(Sum(5), t) <> leafU(Sum(1)))
+        == Just(Sum(22))
+        == getU(applyUpost(Sum(6), t))
+    )
     assert getU(applyD(Endo(double), applyD(Endo(double), t))) == Just(Sum(64))
     assert getU(mapU((x => (x, "u")), t)) == Just((Sum(16), "u"))
     assert [x for x, _ in \flatten(t |> fmap$(str.upper))] == ["A", "B", "C"]
 
 
 def test_fold_dual() -> None:
-    t = annot("top", applyD("x", leaf((), 1) <> applyD("y", annot("in", leaf((), 2)) <> leafU(()))) <> leaf((), 3))
+    t = annot(
+        "top",
+        applyD(
+            "x", leaf((), 1) <> applyD("y", annot("in", leaf((), 2)) <> leafU(()))
+        ) <> leaf((), 3),
+    )
     # (annotations that go up are all (), which anything can act on)
     folded = foldDUAL(
         ((d, x) => f"{x}:" + (d <> "")),
@@ -148,14 +201,22 @@ def test_fold_dual() -> None:
         t,
     )
     assert folded == Just("top<[x([1:x y([in<2:xy> -])]) 3:]>")
-    assert foldDUAL(((_, x) => x), 0, (rs => sum(rs)), ((_, r) => r), ((_, r) => r), empty) == nothing
+    assert (
+        foldDUAL(((_, x) => x), 0, (rs => sum(rs)), ((_, r) => r), ((_, r) => r), empty)
+        == nothing
+    )
 
 
 def test_deep_dual() -> None:
     # neither a long row of trees nor a deep one runs out of stack
     row = reduce((<>), (leaf(Sum(1), i) for i in range(3000)), empty)
     deep = reduce((t, i) => annot(i, t), range(3000), row)
-    assert foldDUAL(((_, _x) => 1), 0, (rs => sum(rs)), ((_, r) => r), ((_, r) => r + 1), deep) == Just(6000)
+    assert (
+        foldDUAL(
+            ((_, _x) => 1), 0, (rs => sum(rs)), ((_, r) => r), ((_, r) => r + 1), deep
+        )
+        == Just(6000)
+    )
 
 
 @do
@@ -174,7 +235,9 @@ async def example() -> IO[T.Any]:
     names = await mapM(descriptor, [a, b, c])
     one = await mapM(\repr, [a, b, c])
     extra = await mapM(redundant, [a, b, c])
-    return pure((before, after, apart, name, names, len({id(p.link) for p in one}), sum(extra)))
+    return pure(
+        (before, after, apart, name, names, len({id(p.link) for p in one}), sum(extra))
+    )
 
 
 def test_union_find() -> None:
@@ -193,14 +256,22 @@ def components(size: int, edges: (int; int)[]) -> T.List[int]:
 
 def test_components() -> None:
     found = components(7, [(0, 1), (2, 3), (1, 3), (5, 6)])
-    assert [found[0]] * 4 == found[:4] and len({*found}) == 3 and found[5] == found[6] == 6
+    assert (
+        [found[0]] * 4 == found[:4] and len({*found}) == 3 and found[5] == found[6] == 6
+    )
 
 
 def test_pure_union_find() -> None:
     supply, (a, b, c) = Pure.freshes(Pure.newPointSupply(), "abc")
     joined = Pure.union(supply, a, b)
-    assert Pure.equivalent(joined, a, b) and not Pure.equivalent(supply, a, b) and not Pure.equivalent(joined, a, c)
-    assert Pure.descriptor(joined, a) == "b" and Pure.repr(joined, a) == Pure.repr(joined, b)
+    assert (
+        Pure.equivalent(joined, a, b)
+        and not Pure.equivalent(supply, a, b)
+        and not Pure.equivalent(joined, a, c)
+    )
+    assert Pure.descriptor(joined, a) == "b" and Pure.repr(joined, a) == Pure.repr(
+        joined, b
+    )
     everything = Pure.union(joined, c, a)
     assert Pure.equivalent(everything, b, c) and Pure.descriptor(everything, c) == "b"
     assert Pure.union(everything, a, c) is everything

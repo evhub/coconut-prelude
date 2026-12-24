@@ -20,7 +20,12 @@ from prelude.base.classes import \fmap, bind, liftIO, pure
 from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.io import IO
 from prelude.base.types import Maybe, Just, Nothing
-from prelude.System.FilePath import addTrailingPathSeparator, isPathSeparator, replaceFileName, splitFileName
+from prelude.System.FilePath import (
+    addTrailingPathSeparator,
+    isPathSeparator,
+    replaceFileName,
+    splitFileName,
+)
 
 
 @deriving(Ord, Read)
@@ -64,7 +69,12 @@ def fallbackCompletion(first: CompletionFunc, second: CompletionFunc) -> Complet
 case def _escaped_break:
     """The word that the reversed line starts with, still reversed, without its escapes, and the rest of the line."""
     type(esc: Maybe[str], is_space: str -> bool, line: str, found: str = ...) -> (str; str)
-    case(Just(e), is_space, line, found="" if line[1:2] == e and (line[0] == e or is_space(line[0]))) =
+    case(
+        Just(e),
+        is_space,
+        line,
+        found="" if line[1:2] == e and (line[0] == e or is_space(line[0]))
+    ) =
         _escaped_break(Just(e), is_space, line[2:], found + line[0])
     case(esc, is_space, line, found="" if line and not is_space(line[0])) =
         _escaped_break(esc, is_space, line[1:], found + line[0])
@@ -74,12 +84,18 @@ case def _escaped_break:
 case def _escape:
     type(esc: Maybe[str], is_special: str -> bool, completion: Completion) -> Completion
     case(Just(e), is_special, completion) = completion._replace(
-        replacement="".join(e + c if c == e or is_special(c) else c for c in completion.replacement),
+        replacement="".join(
+            e + c if c == e or is_special(c) else c for c in completion.replacement
+        ),
     )
     case(_, _, completion) = completion
 
 
-def completeWordWithPrev_(esc: Maybe[str], isSpace: str -> bool, func: (str, str) -> T.Any) -> CompletionFunc:
+def completeWordWithPrev_(
+    esc: Maybe[str],
+    isSpace: str -> bool,
+    func: (str, str) -> T.Any,
+) -> CompletionFunc:
     """
     completeWordWithPrev' :: Monad m => Maybe Char -> (Char -> Bool) -> (String -> String -> m [Completion]) -> CompletionFunc m
     -- completeWord_, but func also gets what's before the word, reversed
@@ -87,19 +103,30 @@ def completeWordWithPrev_(esc: Maybe[str], isSpace: str -> bool, func: (str, str
 
     def complete(line: (str; str)) -> T.Any:
         word, rest = _escaped_break(esc, isSpace, line[0])
-        return \fmap(found => (rest, [_escape(esc, isSpace, x) for x in found]), func(rest, word[::-1]))
+        return \fmap(
+            found => (rest, [_escape(esc, isSpace, x) for x in found]),
+            func(rest, word[::-1]),
+        )
 
     return complete
 
 
-def completeWordWithPrev(esc: Maybe[str], spaces: str, func: (str, str) -> T.Any) -> CompletionFunc =
+def completeWordWithPrev(
+    esc: Maybe[str],
+    spaces: str,
+    func: (str, str) -> T.Any,
+) -> CompletionFunc =
     """
     completeWordWithPrev :: Monad m => Maybe Char -> [Char] -> (String -> String -> m [Completion]) -> CompletionFunc m
     """
     completeWordWithPrev_(esc, (. in spaces), func)
 
 
-def completeWord_(esc: Maybe[str], isSpace: str -> bool, func: str -> T.Any) -> CompletionFunc =
+def completeWord_(
+    esc: Maybe[str],
+    isSpace: str -> bool,
+    func: str -> T.Any,
+) -> CompletionFunc =
     """
     completeWord' :: Monad m => Maybe Char -> (Char -> Bool) -> (String -> m [Completion]) -> CompletionFunc m
     """
@@ -125,7 +152,11 @@ case def _split_at_quote:
         _split_at_quote(Just(e), quotes, line[2:], found + line[0])
     case(_, _, "", found="") = Nothing()
     case(esc, quotes, line, found="") =
-        Just((found, line[1:])) if line[0] in quotes else _split_at_quote(esc, quotes, line[1:], found + line[0])
+        (
+            Just((found, line[1:]))
+            if line[0] in quotes
+            else _split_at_quote(esc, quotes, line[1:], found + line[0])
+        )
 
 
 def _is_unquoted(esc: Maybe[str], quotes: str, line: str) -> bool =
@@ -135,11 +166,16 @@ def _is_unquoted(esc: Maybe[str], quotes: str, line: str) -> bool =
 
 
 def _add_quotes(completion: Completion) -> Completion =
-    completion._replace(replacement='"' + completion.replacement + ('"' if completion.isFinished else ""))
+    completion._replace(
+        replacement='"' + completion.replacement + ('"' if completion.isFinished else "")
+    )
 
 
 def completeQuotedWord(
-    esc: Maybe[str], quotes: str, func: str -> T.Any, alternative: CompletionFunc,
+    esc: Maybe[str],
+    quotes: str,
+    func: str -> T.Any,
+    alternative: CompletionFunc,
 ) -> CompletionFunc:
     """
     completeQuotedWord :: Monad m => Maybe Char -> [Char] -> (String -> m [Completion]) -> CompletionFunc m -> CompletionFunc m
@@ -150,7 +186,9 @@ def completeQuotedWord(
     case def complete:
         type(line: (str; str), split: Maybe[(str; str)]) -> T.Any
         case(_, Just((word, rest)) if _is_unquoted(esc, quotes, rest)) = \fmap(
-            found => (rest, [_add_quotes(_escape(esc, (. in quotes), x)) for x in found]),
+            found => (
+                rest, [_add_quotes(_escape(esc, (. in quotes), x)) for x in found]
+            ),
             func(word[::-1]),
         )
         case(line, _) = alternative(line)
@@ -164,7 +202,9 @@ def completeQuotedWord(
 case def _fixed:
     type(directory: str) -> str
     case("") = "."
-    case("~" + rest if rest and isPathSeparator(rest[0])) = _os.path.expanduser("~") + rest
+    case(
+        "~" + rest if rest and isPathSeparator(rest[0])
+    ) = _os.path.expanduser("~") + rest
     case(directory) = directory
 
 
@@ -172,10 +212,17 @@ def _list_files(path: str) -> T.List[Completion]:
     directory, start = splitFileName(path)
     place = _fixed(directory)
     return [
-        Completion(addTrailingPathSeparator(full) if is_directory else full, name, not is_directory)
+        Completion(
+            addTrailingPathSeparator(full) if is_directory else full,
+            name,
+            not is_directory,
+        )
         for name in sorted(_os.listdir(place) if _os.path.isdir(place) else [])
         if name.startswith(start)
-        for full, is_directory in [(replaceFileName(path, name), _os.path.isdir(_os.path.join(place, name)))]
+        for full,
+        is_directory in [
+            (replaceFileName(path, name), _os.path.isdir(_os.path.join(place, name)))
+        ]
     ]
 
 

@@ -19,7 +19,9 @@ class StableName[A]:
     def __init__(self, obj: A) -> None:
         self._obj = obj  # NOQA (initialization)
 
-    def __eq__(self, other: object) -> bool = other `isinstance` StableName and self._obj is other._obj
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` StableName and self._obj is other._obj
+    )
 
     def __hash__(self) -> int = id(self._obj)
 

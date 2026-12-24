@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3975334d
+# __coconut_hash__ = 0x3678ab94
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Brick/Util.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -91,58 +91,58 @@ from prelude.Graphics.Vty.Attributes import defAttr  #6 (line in Coconut source)
 from prelude.Graphics.Vty.Attributes import withBackColor  #6 (line in Coconut source)
 from prelude.Graphics.Vty.Attributes import withForeColor  #6 (line in Coconut source)
 from prelude.Graphics.Vty.Attributes import withStyle  #6 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import Color  #7 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import Color  #14 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #10 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #17 (line in Coconut source)
 
-def clamp(low: _coconut_typevar_A_0, high: _coconut_typevar_A_0, x: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #10 (line in Coconut source)
-    """clamp :: Ord a => a -> a -> a -> a"""  #11 (line in Coconut source)
-    return max(low, min(x, high))  # type: ignore  #12 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamp)  #10 (line in Coconut source)
+def clamp(low: _coconut_typevar_A_0, high: _coconut_typevar_A_0, x: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #17 (line in Coconut source)
+    """clamp :: Ord a => a -> a -> a -> a"""  #18 (line in Coconut source)
+    return max(low, min(x, high))  # type: ignore  #19 (line in Coconut source)
 
 
-@_coconut_tco  #15 (line in Coconut source)
-def on(foreground: Color, background: Color) -> Attr:  #15 (line in Coconut source)
-    """on :: Color -> Color -> Attr -- white `on` blue"""  #16 (line in Coconut source)
-    return _coconut_tail_call_of((withBackColor))((withForeColor)(defAttr, foreground), background)  #17 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamp)  #17 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(on)  #15 (line in Coconut source)
+@_coconut_tco  #22 (line in Coconut source)
+def on(foreground: Color, background: Color) -> Attr:  #22 (line in Coconut source)
+    """on :: Color -> Color -> Attr -- white `on` blue"""  #23 (line in Coconut source)
+    return _coconut_tail_call_of((withBackColor))((withForeColor)(defAttr, foreground), background)  #24 (line in Coconut source)
 
 
-@_coconut_tco  #20 (line in Coconut source)
-def fg(color: Color) -> Attr:  #20 (line in Coconut source)
-    """fg :: Color -> Attr"""  #21 (line in Coconut source)
-    return _coconut_tail_call_of((withForeColor))(defAttr, color)  #22 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(on)  #22 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fg)  #20 (line in Coconut source)
+@_coconut_tco  #27 (line in Coconut source)
+def fg(color: Color) -> Attr:  #27 (line in Coconut source)
+    """fg :: Color -> Attr"""  #28 (line in Coconut source)
+    return _coconut_tail_call_of((withForeColor))(defAttr, color)  #29 (line in Coconut source)
 
 
-@_coconut_tco  #25 (line in Coconut source)
-def bg(color: Color) -> Attr:  #25 (line in Coconut source)
-    """bg :: Color -> Attr"""  #26 (line in Coconut source)
-    return _coconut_tail_call_of((withBackColor))(defAttr, color)  #27 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fg)  #27 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bg)  #25 (line in Coconut source)
+@_coconut_tco  #32 (line in Coconut source)
+def bg(color: Color) -> Attr:  #32 (line in Coconut source)
+    """bg :: Color -> Attr"""  #33 (line in Coconut source)
+    return _coconut_tail_call_of((withBackColor))(defAttr, color)  #34 (line in Coconut source)
 
 
-@_coconut_tco  #30 (line in Coconut source)
-def style(s: Style) -> Attr:  #30 (line in Coconut source)
-    """style :: Style -> Attr"""  #31 (line in Coconut source)
-    return _coconut_tail_call_of((withStyle))(defAttr, s)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bg)  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(style)  #30 (line in Coconut source)
+@_coconut_tco  #37 (line in Coconut source)
+def style(s: Style) -> Attr:  #37 (line in Coconut source)
+    """style :: Style -> Attr"""  #38 (line in Coconut source)
+    return _coconut_tail_call_of((withStyle))(defAttr, s)  #39 (line in Coconut source)
 
 
-__all__ = [  #35 (line in Coconut source)
-    "clamp",  #36 (line in Coconut source)
-    "on",  #37 (line in Coconut source)
-    "fg",  #38 (line in Coconut source)
-    "bg",  #39 (line in Coconut source)
-    "style"]  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(style)  #37 (line in Coconut source)
+
+
+__all__ = [  #42 (line in Coconut source)
+    "clamp",  #43 (line in Coconut source)
+    "on",  #44 (line in Coconut source)
+    "fg",  #45 (line in Coconut source)
+    "bg",  #46 (line in Coconut source)
+    "style"]  #47 (line in Coconut source)

@@ -47,17 +47,30 @@ def makeFreeCon(con: T.Any, \lift: T.Any -> T.Any = liftF) -> T.Any:
     if not con `defines` "__fmap__":
         deriving(Functor)(con)
     shapes = shapes_of(con)
-    rest = [_continuation(con, shape) for shape in shapes if not shape `isinstance` Constant]
+    rest = [
+        _continuation(con, shape) for shape in shapes if not shape `isinstance` Constant
+    ]
     if len(rest) > 1:
-        raise TypeError(f"makeFree: {con.__name__} has more than one field for the rest of the program")
-    named = [name for name, shape in zip(con._fields, shapes) if shape `isinstance` Constant]
+        raise TypeError(
+            f"makeFree: {con.__name__} has more than one field for the rest of the program"
+        )
+    named = [
+        name for name, shape in zip(con._fields, shapes) if shape `isinstance` Constant
+    ]
 
     def instruction(*args: T.Any, **kwargs: T.Any) -> T.Any:
         given = {**dict(zip(named, args)), **kwargs}
         if len(args) > len(named) or set(given) != set(named):
-            raise TypeError(f"{con.__name__} takes {', '.join(named) or 'no arguments'}, but it was given {given}")
+            raise TypeError(
+                f"{con.__name__} takes {', '.join(named) or 'no arguments'}, but it was given {given}"
+            )
         return lift(
-            con(*(given[name] if shape `isinstance` Constant else rest[0] for name, shape in zip(con._fields, shapes)))
+            con(
+                *(
+                    given[name] if shape `isinstance` Constant else rest[0]
+                    for name, shape in zip(con._fields, shapes)
+                )
+            )
         )
 
     return instruction if named else instruction()
@@ -71,7 +84,9 @@ case def _continuation:
     case(_, Result(1 or None, Element())) = ident
     case(_, Result(_, Element())) = (*args) => args
     case(con, _):
-        raise TypeError(f"makeFree: {con.__name__} has the rest of the program inside of something else")
+        raise TypeError(
+            f"makeFree: {con.__name__} has the rest of the program inside of something else"
+        )
 
 
 __all__ = ["makeFree", "makeFreeCon"]

@@ -15,11 +15,15 @@ data Density(func: T.Any -> T.Any, value: T.Any):
     data Density k a = forall b. Density (k b -> a) (k b)
     """
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Density = Density(self.func ..> func, self.value)
+    def __fmap__(self, func: T.Any -> T.Any) -> Density = Density(
+        self.func ..> func, self.value
+    )
 
     def __extract__(self) -> T.Any = self.func(self.value)
 
-    def __extend__(self, func: Density -> T.Any) -> Density = Density(w => func(Density(self.func, w)), self.value)
+    def __extend__(self, func: Density -> T.Any) -> Density = Density(
+        w => func(Density(self.func, w)), self.value
+    )
 
     def __lower__(self) -> T.Any = extend(self.func, self.value)
 

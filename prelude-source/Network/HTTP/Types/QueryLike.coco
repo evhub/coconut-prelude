@@ -34,7 +34,9 @@ case def toQueryValue:
     toQueryValue :: QueryValueLike a => a -> Maybe ByteString
     """
     type(value: T.Any) -> Maybe[bytes]
-    case(value if value `defines` "__toQueryValue__") = method(value, "__toQueryValue__")()
+    case(
+        value if value `defines` "__toQueryValue__"
+    ) = method(value, "__toQueryValue__")()
     case(Just(value)) = toQueryValue(value)
     case(Nothing() as value) = value
     case(value `isinstance` bytes) = Just(value)

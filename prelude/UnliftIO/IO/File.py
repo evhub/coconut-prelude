@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x22b3bc0f
+# __coconut_hash__ = 0xc2e6b2a9
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/UnliftIO/IO/File.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -120,246 +120,252 @@ from prelude.System.IO import openBinaryFile  #23 (line in Coconut source)
 from prelude.System.IO import openBinaryTempFileWithDefaultPermissions  #23 (line in Coconut source)
 from prelude.System.IO import withBinaryFile  #23 (line in Coconut source)
 
-if TYPE_CHECKING:  #28 (line in Coconut source)
-    _Action = _coconut.TypeAliasType("_Action", '_coconut.typing.Callable[[Handle], IO[T.Any]]')  # type: _coconut.typing.TypeAlias  #28 (line in Coconut source)
-else:  #28 (line in Coconut source)
-    _Action = _coconut_type_alias('_Action', '_coconut.typing.Callable[[Handle], IO[T.Any]]', _coconut.globals())  #28 (line in Coconut source)
+if TYPE_CHECKING:  #35 (line in Coconut source)
+    _Action = _coconut.TypeAliasType("_Action", '_coconut.typing.Callable[[Handle], IO[T.Any]]')  # type: _coconut.typing.TypeAlias  #35 (line in Coconut source)
+else:  #35 (line in Coconut source)
+    _Action = _coconut_type_alias('_Action', '_coconut.typing.Callable[[Handle], IO[T.Any]]', _coconut.globals())  #35 (line in Coconut source)
 
 
 
-def _sync_handle(h: Handle) -> (_coconut.typing.Tuple[()]):  #31 (line in Coconut source)
-    h.flush()  #32 (line in Coconut source)
-    _os.fsync(h.fileno())  #33 (line in Coconut source)
-    return ()  #34 (line in Coconut source)
+def _sync_handle(h: Handle) -> (_coconut.typing.Tuple[()]):  #38 (line in Coconut source)
+    h.flush()  #39 (line in Coconut source)
+    _os.fsync(h.fileno())  #40 (line in Coconut source)
+    return ()  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sync_handle)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sync_handle)  #38 (line in Coconut source)
 
 
-def _directory(path: str) -> str:  #37 (line in Coconut source)
-    return _os.path.dirname(path) or "."  #37 (line in Coconut source)
+def _directory(path: str) -> str:  #44 (line in Coconut source)
+    return _os.path.dirname(path) or "."  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_directory)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_directory)  #44 (line in Coconut source)
 
 
-def _sync_directory(path: str) -> (_coconut.typing.Tuple[()]):  #40 (line in Coconut source)
-    """Syncs a directory: what files there are in it, and not what's in them."""  #41 (line in Coconut source)
-    if _os.name == "posix":  #42 (line in Coconut source)
-        fd = _os.open(path, _os.O_RDONLY)  #43 (line in Coconut source)
-        try:  #44 (line in Coconut source)
-            _os.fsync(fd)  #45 (line in Coconut source)
-        finally:  #46 (line in Coconut source)
-            _os.close(fd)  #47 (line in Coconut source)
-    return ()  #48 (line in Coconut source)
+def _sync_directory(path: str) -> (_coconut.typing.Tuple[()]):  #47 (line in Coconut source)
+    """Syncs a directory: what files there are in it, and not what's in them."""  #48 (line in Coconut source)
+    if _os.name == "posix":  #49 (line in Coconut source)
+        fd = _os.open(path, _os.O_RDONLY)  #50 (line in Coconut source)
+        try:  #51 (line in Coconut source)
+            _os.fsync(fd)  #52 (line in Coconut source)
+        finally:  #53 (line in Coconut source)
+            _os.close(fd)  #54 (line in Coconut source)
+    return ()  #55 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sync_directory)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sync_directory)  #47 (line in Coconut source)
 
 
-@_coconut_tco  #51 (line in Coconut source)
-def _sync(path: str, h: Handle) -> IO[Unit]:  #51 (line in Coconut source)
-    return _coconut_tail_call_of(IO(lambda: _sync_handle(h)).__bind__)(lambda _: IO(lambda: _sync_directory(_directory(path))))  #52 (line in Coconut source)
+@_coconut_tco  #58 (line in Coconut source)
+def _sync(path: str, h: Handle) -> IO[Unit]:  #58 (line in Coconut source)
+    return _coconut_tail_call_of(IO(lambda: _sync_handle(h)).__bind__)(lambda _: IO(lambda: _sync_directory(_directory(path))))  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sync)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sync)  #58 (line in Coconut source)
 
 
-@lifted  #55 (line in Coconut source)
-@_coconut_tco  #56 (line in Coconut source)
-def ensureFileDurable(path: str) -> IO[Unit]:  #56 (line in Coconut source)
+@lifted  #62 (line in Coconut source)
+@_coconut_tco  #63 (line in Coconut source)
+def ensureFileDurable(path: str) -> IO[Unit]:  #63 (line in Coconut source)
     """
     ensureFileDurable :: MonadIO m => FilePath -> m ()
     -- makes sure that a file is on the disk
-    """  #60 (line in Coconut source)
-    return _coconut_tail_call_of(withBinaryFile)(path, AppendMode(), lambda h: _sync(path, h))  #61 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    return _coconut_tail_call_of(withBinaryFile)(path, AppendMode(), lambda h: _sync(path, h))  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ensureFileDurable)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ensureFileDurable)  #62 (line in Coconut source)
 
 
-@_coconut_tco  #64 (line in Coconut source)
-def _durably(path: str, mode: IOMode, action: _Action) -> IO[T.Any]:  #64 (line in Coconut source)
-    return _coconut_tail_call_of(withBinaryFile)(path, mode, action if mode == ReadMode() else lambda h: (  #65 (line in Coconut source)
-        action(h).__bind__(lambda result: _sync(path, h).__fmap__(lambda _: result))))  #66 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def _durably(path: str, mode: IOMode, action: _Action) -> IO[T.Any]:  #71 (line in Coconut source)
+    return _coconut_tail_call_of(withBinaryFile)(path, mode, action if mode == ReadMode() else lambda h: (  #72 (line in Coconut source)
+        action(h).__bind__(lambda result: _sync(path, h).__fmap__(lambda _: result))))  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_durably)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_durably)  #71 (line in Coconut source)
 
 
-@_coconut_tco  #70 (line in Coconut source)
-def withBinaryFileDurable(path: str, mode: IOMode, action: _coconut.typing.Callable[[Handle], T.Any]) -> T.Any:  #70 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def withBinaryFileDurable(path: str, mode: IOMode, action: _coconut.typing.Callable[[Handle], T.Any]) -> T.Any:  #77 (line in Coconut source)
     """
     withBinaryFileDurable :: MonadUnliftIO m => FilePath -> IOMode -> (Handle -> m r) -> m r
-    """  #73 (line in Coconut source)
-    return _coconut_tail_call_of(unlifted(_durably, 2))(path, mode, action)  #74 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(unlifted(_durably, 2))(path, mode, action)  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withBinaryFileDurable)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withBinaryFileDurable)  #77 (line in Coconut source)
 
 
-def _fill(path: str, temp: str, mode: IOMode) -> (_coconut.typing.Tuple[()]):  #77 (line in Coconut source)
-    """Gives the file that will replace another its permissions, and its contents if they matter."""  #78 (line in Coconut source)
-    if _os.path.exists(path):  #79 (line in Coconut source)
-        _shutil.copymode(path, temp)  #80 (line in Coconut source)
-        if mode != WriteMode():  #81 (line in Coconut source)
-            _shutil.copyfile(path, temp)  #82 (line in Coconut source)
-    return ()  #83 (line in Coconut source)
+def _fill(path: str, temp: str, mode: IOMode) -> (_coconut.typing.Tuple[()]):  #84 (line in Coconut source)
+    """Gives the file that will replace another its permissions, and its contents if they matter."""  #85 (line in Coconut source)
+    if _os.path.exists(path):  #86 (line in Coconut source)
+        _shutil.copymode(path, temp)  #87 (line in Coconut source)
+        if mode != WriteMode():  #88 (line in Coconut source)
+            _shutil.copyfile(path, temp)  #89 (line in Coconut source)
+    return ()  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fill)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fill)  #84 (line in Coconut source)
 
 
-def _remove(temp: str) -> (_coconut.typing.Tuple[()]):  #86 (line in Coconut source)
-    if _os.path.exists(temp):  #87 (line in Coconut source)
-        _os.remove(temp)  #88 (line in Coconut source)
-    return ()  #89 (line in Coconut source)
+def _remove(temp: str) -> (_coconut.typing.Tuple[()]):  #93 (line in Coconut source)
+    if _os.path.exists(temp):  #94 (line in Coconut source)
+        _os.remove(temp)  #95 (line in Coconut source)
+    return ()  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #92 (line in Coconut source)
-def _atomically(durable: bool, path: str, mode: IOMode, action: _Action) -> IO[T.Any]:  #92 (line in Coconut source)
-    _coconut_where_directory_0, _coconut_where_name_0 = splitFileName(path)  #107 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
+def _atomically(durable: bool, path: str, mode: IOMode, action: _Action) -> IO[T.Any]:  #99 (line in Coconut source)
+    _coconut_where_directory_0, _coconut_where_name_0 = splitFileName(path)  #114 (line in Coconut source)
 
-    @_coconut_tco  #109 (line in Coconut source)
-    def _coconut_where_inner_0(h: Handle) -> IO[T.Any]:  #109 (line in Coconut source)
-        return _coconut_tail_call_of(action(h).__bind__)(lambda result: IO(lambda: (_sync_handle(h) if durable else (), result)[1]))  #110 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_inner_0, None, lambda: {"Handle": lambda: Handle, "IO": lambda: IO, "T": lambda: T})  #109 (line in Coconut source)
+    @_coconut_tco  #116 (line in Coconut source)
+    def _coconut_where_inner_0(h: Handle) -> IO[T.Any]:  #116 (line in Coconut source)
+        return _coconut_tail_call_of(action(h).__bind__)(  #117 (line in Coconut source)
+            lambda result: IO(lambda: (_sync_handle(h) if durable else (), result)[1]))  #118 (line in Coconut source)
 
 
-    if TYPE_CHECKING:  #113 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(hClose(h).__bind__(lambda _: IO(lambda: _remove(temp)))) for [temp, h] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #113 (line in Coconut source)
-    else:  #113 (line in Coconut source)
-        @_coconut_tco  #113 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #113 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #113 (line in Coconut source)
-            _coconut_match_check_0 = False  #113 (line in Coconut source)
-            if TYPE_CHECKING:  #113 (line in Coconut source)
-                _coconut_match_set_name_temp = _coconut_sentinel  #113 (line in Coconut source)
-                _coconut_match_set_name_h = _coconut_sentinel  #113 (line in Coconut source)
-                temp = _coconut_sentinel  #113 (line in Coconut source)
-                h = _coconut_sentinel  #113 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #113 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #113 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #113 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #113 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #113 (line in Coconut source)
-                    _coconut_match_set_name_temp = _coconut_match_temp_0[0]  #113 (line in Coconut source)
-                    _coconut_match_set_name_h = _coconut_match_temp_0[1]  #113 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #113 (line in Coconut source)
-                        _coconut_match_check_0 = True  #113 (line in Coconut source)
-            if _coconut_match_check_0:  #113 (line in Coconut source)
-                temp = _coconut_match_set_name_temp  #113 (line in Coconut source)
-                h = _coconut_match_set_name_h  #113 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #113 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((temp, h)) => hClose(h).__bind__(_ => IO(() => _remove(temp)))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #113 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #113 (line in Coconut source)
-                raise _coconut_FunctionMatchError('(def ((temp, h)) => hClose(h).__bind__(_ => IO(() => _remove(temp)))),', _coconut_match_args, _coconut_match_kwargs)  #113 (line in Coconut source)
-            return _coconut_tail_call_of(hClose(h).__bind__)(lambda _: IO(lambda: _remove(temp)))  #113 (line in Coconut source)
-
-    if TYPE_CHECKING:  #113 (line in Coconut source)
-        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((hClose(h).__bind__(lambda _: IO(lambda: _fill(path, temp, mode))).__bind__(lambda _: bracket(openBinaryFile(temp, mode), hClose, _coconut_where_inner_0)).__bind__(lambda result: (IO(lambda: _os.replace(temp, path)).__bind__(lambda _: unless(not durable, IO(lambda: _sync_directory(_directory(path))))).__fmap__(lambda _: result))))) for [temp, h] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #113 (line in Coconut source)
-    else:  #113 (line in Coconut source)
-        @_coconut_tco  #113 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #113 (line in Coconut source)
-        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #113 (line in Coconut source)
-            _coconut_match_check_1 = False  #113 (line in Coconut source)
-            if TYPE_CHECKING:  #113 (line in Coconut source)
-                _coconut_match_set_name_temp = _coconut_sentinel  #113 (line in Coconut source)
-                _coconut_match_set_name_h = _coconut_sentinel  #113 (line in Coconut source)
-                temp = _coconut_sentinel  #113 (line in Coconut source)
-                h = _coconut_sentinel  #113 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #113 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #113 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #113 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0]  #113 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #113 (line in Coconut source)
-                    _coconut_match_set_name_temp = _coconut_match_temp_1[0]  #113 (line in Coconut source)
-                    _coconut_match_set_name_h = _coconut_match_temp_1[1]  #113 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #113 (line in Coconut source)
-                        _coconut_match_check_1 = True  #113 (line in Coconut source)
-            if _coconut_match_check_1:  #113 (line in Coconut source)
-                temp = _coconut_match_set_name_temp  #113 (line in Coconut source)
-                h = _coconut_match_set_name_h  #113 (line in Coconut source)
-            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #113 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((temp, h)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #113 (line in Coconut source)
-            if _coconut_match_check_1 is False:  #113 (line in Coconut source)
-                raise _coconut_FunctionMatchError('(def ((temp, h)) => (', _coconut_match_args, _coconut_match_kwargs)  #113 (line in Coconut source)
-            return _coconut_tail_call_of(hClose(h).__bind__(lambda _: IO(lambda: _fill(path, temp, mode))).__bind__(lambda _: bracket(openBinaryFile(temp, mode), hClose, _coconut_where_inner_0)).__bind__)(lambda result: (IO(lambda: _os.replace(temp, path)).__bind__(lambda _: unless(not durable, IO(lambda: _sync_directory(_directory(path))))).__fmap__(lambda _: result)))  #113 (line in Coconut source)
-
-    if mode == ReadMode():  #93 (line in Coconut source)
-        return _coconut_tail_call_of(withBinaryFile)(path, mode, action)  #93 (line in Coconut source)
-    return _coconut_tail_call_of(bracketOnError)(  #93 (line in Coconut source)
-        openBinaryTempFileWithDefaultPermissions(_coconut_where_directory_0 or ".", f".{_coconut_where_name_0}.tmp"),  #94 (line in Coconut source)
-        (((lambda _coconut_lambda_arg_0: ([(hClose(h).__bind__(lambda _: IO(lambda: _remove(temp)))) for [temp, h] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #95 (line in Coconut source)
-        (((lambda _coconut_lambda_arg_0: ([((  #96 (line in Coconut source)
-            hClose(h)  #97 (line in Coconut source)
-            .__bind__(lambda _: IO(lambda: _fill(path, temp, mode)))  #98 (line in Coconut source)
-            .__bind__(lambda _: bracket(openBinaryFile(temp, mode), hClose, _coconut_where_inner_0))  #99 (line in Coconut source)
-            .__bind__(lambda result: (  #100 (line in Coconut source)
-                IO(lambda: _os.replace(temp, path))  #101 (line in Coconut source)
-                .__bind__(lambda _: unless(not durable, IO(lambda: _sync_directory(_directory(path)))))  #102 (line in Coconut source)
-                .__fmap__(lambda _: result))))) for  #103 (line in Coconut source)
-        [temp, h] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)))  #96 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_atomically)  #92 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_inner_0, None, lambda: {"Handle": lambda: Handle, "IO": lambda: IO, "T": lambda: T})  #116 (line in Coconut source)
 
 
-@_coconut_tco  #113 (line in Coconut source)
-def withBinaryFileAtomic(path: str, mode: IOMode, action: _coconut.typing.Callable[[Handle], T.Any]) -> T.Any:  #113 (line in Coconut source)
+    if TYPE_CHECKING:  #122 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(hClose(h).__bind__(lambda _: IO(lambda: _remove(temp)))) for [temp, h] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #122 (line in Coconut source)
+    else:  #122 (line in Coconut source)
+        @_coconut_tco  #122 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #122 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #122 (line in Coconut source)
+            _coconut_match_check_0 = False  #122 (line in Coconut source)
+            if TYPE_CHECKING:  #122 (line in Coconut source)
+                _coconut_match_set_name_temp = _coconut_sentinel  #122 (line in Coconut source)
+                _coconut_match_set_name_h = _coconut_sentinel  #122 (line in Coconut source)
+                temp = _coconut_sentinel  #122 (line in Coconut source)
+                h = _coconut_sentinel  #122 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #122 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #122 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #122 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #122 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #122 (line in Coconut source)
+                    _coconut_match_set_name_temp = _coconut_match_temp_0[0]  #122 (line in Coconut source)
+                    _coconut_match_set_name_h = _coconut_match_temp_0[1]  #122 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #122 (line in Coconut source)
+                        _coconut_match_check_0 = True  #122 (line in Coconut source)
+            if _coconut_match_check_0:  #122 (line in Coconut source)
+                temp = _coconut_match_set_name_temp  #122 (line in Coconut source)
+                h = _coconut_match_set_name_h  #122 (line in Coconut source)
+            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #122 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((temp, h)) => hClose(h).__bind__(_ => IO(() => _remove(temp)))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #122 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #122 (line in Coconut source)
+                raise _coconut_FunctionMatchError('(def ((temp, h)) => hClose(h).__bind__(_ => IO(() => _remove(temp)))),', _coconut_match_args, _coconut_match_kwargs)  #122 (line in Coconut source)
+            return _coconut_tail_call_of(hClose(h).__bind__)(lambda _: IO(lambda: _remove(temp)))  #122 (line in Coconut source)
+
+    if TYPE_CHECKING:  #122 (line in Coconut source)
+        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((hClose(h).__bind__(lambda _: IO(lambda: _fill(path, temp, mode))).__bind__(lambda _: bracket(openBinaryFile(temp, mode), hClose, _coconut_where_inner_0)).__bind__(lambda result: (IO(lambda: _os.replace(temp, path)).__bind__(lambda _: unless(not durable, IO(lambda: _sync_directory(_directory(path))))).__fmap__(lambda _: result))))) for [temp, h] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #122 (line in Coconut source)
+    else:  #122 (line in Coconut source)
+        @_coconut_tco  #122 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #122 (line in Coconut source)
+        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #122 (line in Coconut source)
+            _coconut_match_check_1 = False  #122 (line in Coconut source)
+            if TYPE_CHECKING:  #122 (line in Coconut source)
+                _coconut_match_set_name_temp = _coconut_sentinel  #122 (line in Coconut source)
+                _coconut_match_set_name_h = _coconut_sentinel  #122 (line in Coconut source)
+                temp = _coconut_sentinel  #122 (line in Coconut source)
+                h = _coconut_sentinel  #122 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #122 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #122 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #122 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0]  #122 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #122 (line in Coconut source)
+                    _coconut_match_set_name_temp = _coconut_match_temp_1[0]  #122 (line in Coconut source)
+                    _coconut_match_set_name_h = _coconut_match_temp_1[1]  #122 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #122 (line in Coconut source)
+                        _coconut_match_check_1 = True  #122 (line in Coconut source)
+            if _coconut_match_check_1:  #122 (line in Coconut source)
+                temp = _coconut_match_set_name_temp  #122 (line in Coconut source)
+                h = _coconut_match_set_name_h  #122 (line in Coconut source)
+            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #122 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((temp, h)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #122 (line in Coconut source)
+            if _coconut_match_check_1 is False:  #122 (line in Coconut source)
+                raise _coconut_FunctionMatchError('(def ((temp, h)) => (', _coconut_match_args, _coconut_match_kwargs)  #122 (line in Coconut source)
+            return _coconut_tail_call_of(hClose(h).__bind__(lambda _: IO(lambda: _fill(path, temp, mode))).__bind__(lambda _: bracket(openBinaryFile(temp, mode), hClose, _coconut_where_inner_0)).__bind__)(lambda result: (IO(lambda: _os.replace(temp, path)).__bind__(lambda _: unless(not durable, IO(lambda: _sync_directory(_directory(path))))).__fmap__(lambda _: result)))  #122 (line in Coconut source)
+
+    if mode == ReadMode():  #100 (line in Coconut source)
+        return _coconut_tail_call_of(withBinaryFile)(path, mode, action)  #100 (line in Coconut source)
+    return _coconut_tail_call_of(bracketOnError)(  #100 (line in Coconut source)
+        openBinaryTempFileWithDefaultPermissions(_coconut_where_directory_0 or ".", f".{_coconut_where_name_0}.tmp"),  #101 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([(hClose(h).__bind__(lambda _: IO(lambda: _remove(temp)))) for [temp, h] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #102 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([((  #103 (line in Coconut source)
+            hClose(h)  #104 (line in Coconut source)
+            .__bind__(lambda _: IO(lambda: _fill(path, temp, mode)))  #105 (line in Coconut source)
+            .__bind__(lambda _: bracket(openBinaryFile(temp, mode), hClose, _coconut_where_inner_0))  #106 (line in Coconut source)
+            .__bind__(lambda result: (  #107 (line in Coconut source)
+                IO(lambda: _os.replace(temp, path))  #108 (line in Coconut source)
+                .__bind__(lambda _: unless(not durable, IO(lambda: _sync_directory(_directory(path)))))  #109 (line in Coconut source)
+                .__fmap__(lambda _: result))))) for  #110 (line in Coconut source)
+        [temp, h] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)))  #103 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_atomically)  #99 (line in Coconut source)
+
+
+@_coconut_tco  #122 (line in Coconut source)
+def withBinaryFileAtomic(path: str, mode: IOMode, action: _coconut.typing.Callable[[Handle], T.Any]) -> T.Any:  #122 (line in Coconut source)
     """
     withBinaryFileAtomic :: MonadUnliftIO m => FilePath -> IOMode -> (Handle -> m r) -> m r
-    """  #116 (line in Coconut source)
-    return _coconut_tail_call_of(unlifted(_coconut_partial(_atomically, False), 2))(path, mode, action)  #117 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return _coconut_tail_call_of(unlifted(_coconut_partial(_atomically, False), 2))(path, mode, action)  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withBinaryFileAtomic)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withBinaryFileAtomic)  #122 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
-def withBinaryFileDurableAtomic(path: str, mode: IOMode, action: _coconut.typing.Callable[[Handle], T.Any]) -> T.Any:  #120 (line in Coconut source)
+@_coconut_tco  #129 (line in Coconut source)
+def withBinaryFileDurableAtomic(  #129 (line in Coconut source)
+    path: str,  #130 (line in Coconut source)
+    mode: IOMode,  #131 (line in Coconut source)
+    action: _coconut.typing.Callable[[Handle], T.Any]  #132 (line in Coconut source)
+    ) -> T.Any:  #133 (line in Coconut source)
     """
     withBinaryFileDurableAtomic :: MonadUnliftIO m => FilePath -> IOMode -> (Handle -> m r) -> m r
-    """  #123 (line in Coconut source)
-    return _coconut_tail_call_of(unlifted(_coconut_partial(_atomically, True), 2))(path, mode, action)  #124 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return _coconut_tail_call_of(unlifted(_coconut_partial(_atomically, True), 2))(path, mode, action)  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withBinaryFileDurableAtomic)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withBinaryFileDurableAtomic)  #129 (line in Coconut source)
 
 
-@_coconut_tco  #127 (line in Coconut source)
-def _writing(with_file: _coconut.typing.Callable[[str, IOMode, _Action], IO[T.Any]]) -> _coconut.typing.Callable[[str, bytes], T.Any]:  #127 (line in Coconut source)
-    return _coconut_tail_call_of(lifted)(lambda path, bs: with_file(path, WriteMode(), lambda h: IO(lambda: (h.write(bs), ())[1])))  #128 (line in Coconut source)
+@_coconut_tco  #140 (line in Coconut source)
+def _writing(with_file: _coconut.typing.Callable[[str, IOMode, _Action], IO[T.Any]]) -> _coconut.typing.Callable[[str, bytes], T.Any]:  #140 (line in Coconut source)
+    return _coconut_tail_call_of(lifted)(  #141 (line in Coconut source)
+        lambda path, bs: with_file(path, WriteMode(), lambda h: IO(lambda: (h.write(bs), ())[1])))  #142 (line in Coconut source)
 
 
 #: writeBinaryFile :: MonadIO m => FilePath -> ByteString -> m ()
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_writing)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_writing)  #140 (line in Coconut source)
 
 
-writeBinaryFile = _writing(withBinaryFile)  #132 (line in Coconut source)
+writeBinaryFile = _writing(withBinaryFile)  #147 (line in Coconut source)
 
 #: writeBinaryFileAtomic :: MonadIO m => FilePath -> ByteString -> m ()
-writeBinaryFileAtomic = _writing(_coconut_partial(_atomically, False))  #135 (line in Coconut source)
+writeBinaryFileAtomic = _writing(_coconut_partial(_atomically, False))  #150 (line in Coconut source)
 
 #: writeBinaryFileDurable :: MonadIO m => FilePath -> ByteString -> m ()
-writeBinaryFileDurable = _writing(_durably)  #138 (line in Coconut source)
+writeBinaryFileDurable = _writing(_durably)  #153 (line in Coconut source)
 
 #: writeBinaryFileDurableAtomic :: MonadIO m => FilePath -> ByteString -> m ()
-writeBinaryFileDurableAtomic = _writing(_coconut_partial(_atomically, True))  #141 (line in Coconut source)
+writeBinaryFileDurableAtomic = _writing(_coconut_partial(_atomically, True))  #156 (line in Coconut source)
 
 
-__all__ = [  #144 (line in Coconut source)
-    "ensureFileDurable",  #145 (line in Coconut source)
-    "withBinaryFileDurable",  #146 (line in Coconut source)
-    "withBinaryFileAtomic",  #147 (line in Coconut source)
-    "withBinaryFileDurableAtomic",  #148 (line in Coconut source)
-    "writeBinaryFile",  #149 (line in Coconut source)
-    "writeBinaryFileAtomic",  #150 (line in Coconut source)
-    "writeBinaryFileDurable",  #151 (line in Coconut source)
-    "writeBinaryFileDurableAtomic"]  #152 (line in Coconut source)
+__all__ = [  #159 (line in Coconut source)
+    "ensureFileDurable",  #160 (line in Coconut source)
+    "withBinaryFileDurable",  #161 (line in Coconut source)
+    "withBinaryFileAtomic",  #162 (line in Coconut source)
+    "withBinaryFileDurableAtomic",  #163 (line in Coconut source)
+    "writeBinaryFile",  #164 (line in Coconut source)
+    "writeBinaryFileAtomic",  #165 (line in Coconut source)
+    "writeBinaryFileDurable",  #166 (line in Coconut source)
+    "writeBinaryFileDurableAtomic"]  #167 (line in Coconut source)

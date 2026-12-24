@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1813a6b9
+# __coconut_hash__ = 0x1d8bee40
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Numeric/Units/Dimensional/Dynamic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -152,295 +152,298 @@ class DynQuantity(FloatingNumber, _coconut.typing.Generic[_coconut_typevar_A_1])
 
 
     def __repr__(self) -> str:  #49 (line in Coconut source)
-        return "invalidQuantity" if self.quantity is None else repr(self.quantity)  #49 (line in Coconut source)
+        return ("invalidQuantity" if self.quantity is None else repr(self.quantity))  #50 (line in Coconut source)
 
 
-    def __eq__(self, other: T.Any) -> bool:  #51 (line in Coconut source)
-        return (isinstance)(other, DynQuantity) and self.quantity == other.quantity  #51 (line in Coconut source)
+    def __eq__(self, other: T.Any) -> bool:  #53 (line in Coconut source)
+        return ((isinstance)(other, DynQuantity) and self.quantity == other.quantity)  #54 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #53 (line in Coconut source)
-        return hash(self.quantity)  #53 (line in Coconut source)
-
-
-    @_coconut_tco  #55 (line in Coconut source)
-    def __add__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #55 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)((_coconut.operator.add), self, other)  #55 (line in Coconut source)
-
-
-    @_coconut_tco  #57 (line in Coconut source)
-    def __radd__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #57 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)((_coconut.operator.add), other, self)  #57 (line in Coconut source)
+    def __hash__(self) -> int:  #57 (line in Coconut source)
+        return hash(self.quantity)  #57 (line in Coconut source)
 
 
     @_coconut_tco  #59 (line in Coconut source)
-    def __sub__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #59 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)((_coconut_minus), self, other)  #59 (line in Coconut source)
+    def __add__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #59 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)((_coconut.operator.add), self, other)  #59 (line in Coconut source)
 
 
     @_coconut_tco  #61 (line in Coconut source)
-    def __rsub__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #61 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)((_coconut_minus), other, self)  #61 (line in Coconut source)
+    def __radd__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #61 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)((_coconut.operator.add), other, self)  #61 (line in Coconut source)
 
 
     @_coconut_tco  #63 (line in Coconut source)
-    def __mul__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #63 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)((_coconut.operator.mul), self, other)  #63 (line in Coconut source)
+    def __sub__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #63 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)((_coconut_minus), self, other)  #63 (line in Coconut source)
 
 
     @_coconut_tco  #65 (line in Coconut source)
-    def __rmul__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #65 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)((_coconut.operator.mul), other, self)  #65 (line in Coconut source)
+    def __rsub__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #65 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)((_coconut_minus), other, self)  #65 (line in Coconut source)
 
 
     @_coconut_tco  #67 (line in Coconut source)
-    def __truediv__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #67 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)((_coconut.operator.truediv), self, other)  #67 (line in Coconut source)
+    def __mul__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #67 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)((_coconut.operator.mul), self, other)  #67 (line in Coconut source)
 
 
     @_coconut_tco  #69 (line in Coconut source)
-    def __rtruediv__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #69 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)((_coconut.operator.truediv), other, self)  #69 (line in Coconut source)
+    def __rmul__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #69 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)((_coconut.operator.mul), other, self)  #69 (line in Coconut source)
 
 
     @_coconut_tco  #71 (line in Coconut source)
-    def __pow__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #71 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)((_coconut.operator.pow), self, other)  #71 (line in Coconut source)
+    def __truediv__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #71 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)((_coconut.operator.truediv), self, other)  #71 (line in Coconut source)
 
 
     @_coconut_tco  #73 (line in Coconut source)
-    def __rpow__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #73 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)((_coconut.operator.pow), other, self)  #73 (line in Coconut source)
+    def __rtruediv__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #73 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)((_coconut.operator.truediv), other, self)  #73 (line in Coconut source)
 
 
     @_coconut_tco  #75 (line in Coconut source)
-    def __neg__(self) -> DynQuantity[_coconut_typevar_A_1]:  #75 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)((_coconut_minus), self)  #75 (line in Coconut source)
+    def __pow__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #75 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)((_coconut.operator.pow), self, other)  #75 (line in Coconut source)
 
 
     @_coconut_tco  #77 (line in Coconut source)
-    def __abs__(self) -> DynQuantity[_coconut_typevar_A_1]:  #77 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(abs, self)  #77 (line in Coconut source)
+    def __rpow__(self, other: T.Any) -> DynQuantity[_coconut_typevar_A_1]:  #77 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)((_coconut.operator.pow), other, self)  #77 (line in Coconut source)
 
 
     @_coconut_tco  #79 (line in Coconut source)
-    def __signum__(self) -> DynQuantity[_coconut_typevar_A_1]:  #79 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.signum, self)  #79 (line in Coconut source)
+    def __neg__(self) -> DynQuantity[_coconut_typevar_A_1]:  #79 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)((_coconut_minus), self)  #79 (line in Coconut source)
 
 
-    def __mappend__(self, other: DynQuantity[_coconut_typevar_A_1]) -> DynQuantity[_coconut_typevar_A_1]:  #81 (line in Coconut source)
-        return self * other  #81 (line in Coconut source)
+    @_coconut_tco  #81 (line in Coconut source)
+    def __abs__(self) -> DynQuantity[_coconut_typevar_A_1]:  #81 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(abs, self)  #81 (line in Coconut source)
 
 
-    @staticmethod  #83 (line in Coconut source)
-    def __mempty__() -> DynQuantity[T.Any]:  #84 (line in Coconut source)
-        return DynQuantity(Quantity(1))  #84 (line in Coconut source)
+    @_coconut_tco  #83 (line in Coconut source)
+    def __signum__(self) -> DynQuantity[_coconut_typevar_A_1]:  #83 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.signum, self)  #83 (line in Coconut source)
 
 
-    @_coconut_tco  #86 (line in Coconut source)
-    def __sqrt__(self) -> DynQuantity[_coconut_typevar_A_1]:  #86 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.sqrt, self)  #86 (line in Coconut source)
+    def __mappend__(self, other: DynQuantity[_coconut_typevar_A_1]) -> DynQuantity[_coconut_typevar_A_1]:  #85 (line in Coconut source)
+        return self * other  #85 (line in Coconut source)
 
 
-    @_coconut_tco  #88 (line in Coconut source)
-    def __exp__(self) -> DynQuantity[_coconut_typevar_A_1]:  #88 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.exp, self)  #88 (line in Coconut source)
+    @staticmethod  #87 (line in Coconut source)
+    def __mempty__() -> DynQuantity[T.Any]:  #88 (line in Coconut source)
+        return DynQuantity(Quantity(1))  #88 (line in Coconut source)
 
 
     @_coconut_tco  #90 (line in Coconut source)
-    def __log__(self) -> DynQuantity[_coconut_typevar_A_1]:  #90 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.log, self)  #90 (line in Coconut source)
+    def __sqrt__(self) -> DynQuantity[_coconut_typevar_A_1]:  #90 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.sqrt, self)  #90 (line in Coconut source)
 
 
     @_coconut_tco  #92 (line in Coconut source)
-    def __sin__(self) -> DynQuantity[_coconut_typevar_A_1]:  #92 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.sin, self)  #92 (line in Coconut source)
+    def __exp__(self) -> DynQuantity[_coconut_typevar_A_1]:  #92 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.exp, self)  #92 (line in Coconut source)
 
 
     @_coconut_tco  #94 (line in Coconut source)
-    def __cos__(self) -> DynQuantity[_coconut_typevar_A_1]:  #94 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.cos, self)  #94 (line in Coconut source)
+    def __log__(self) -> DynQuantity[_coconut_typevar_A_1]:  #94 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.log, self)  #94 (line in Coconut source)
 
 
     @_coconut_tco  #96 (line in Coconut source)
-    def __tan__(self) -> DynQuantity[_coconut_typevar_A_1]:  #96 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.tan, self)  #96 (line in Coconut source)
+    def __sin__(self) -> DynQuantity[_coconut_typevar_A_1]:  #96 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.sin, self)  #96 (line in Coconut source)
 
 
     @_coconut_tco  #98 (line in Coconut source)
-    def __asin__(self) -> DynQuantity[_coconut_typevar_A_1]:  #98 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.asin, self)  #98 (line in Coconut source)
+    def __cos__(self) -> DynQuantity[_coconut_typevar_A_1]:  #98 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.cos, self)  #98 (line in Coconut source)
 
 
     @_coconut_tco  #100 (line in Coconut source)
-    def __acos__(self) -> DynQuantity[_coconut_typevar_A_1]:  #100 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.acos, self)  #100 (line in Coconut source)
+    def __tan__(self) -> DynQuantity[_coconut_typevar_A_1]:  #100 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.tan, self)  #100 (line in Coconut source)
 
 
     @_coconut_tco  #102 (line in Coconut source)
-    def __atan__(self) -> DynQuantity[_coconut_typevar_A_1]:  #102 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.atan, self)  #102 (line in Coconut source)
+    def __asin__(self) -> DynQuantity[_coconut_typevar_A_1]:  #102 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.asin, self)  #102 (line in Coconut source)
 
 
     @_coconut_tco  #104 (line in Coconut source)
-    def __sinh__(self) -> DynQuantity[_coconut_typevar_A_1]:  #104 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.sinh, self)  #104 (line in Coconut source)
+    def __acos__(self) -> DynQuantity[_coconut_typevar_A_1]:  #104 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.acos, self)  #104 (line in Coconut source)
 
 
     @_coconut_tco  #106 (line in Coconut source)
-    def __cosh__(self) -> DynQuantity[_coconut_typevar_A_1]:  #106 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.cosh, self)  #106 (line in Coconut source)
+    def __atan__(self) -> DynQuantity[_coconut_typevar_A_1]:  #106 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.atan, self)  #106 (line in Coconut source)
 
 
     @_coconut_tco  #108 (line in Coconut source)
-    def __tanh__(self) -> DynQuantity[_coconut_typevar_A_1]:  #108 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.tanh, self)  #108 (line in Coconut source)
+    def __sinh__(self) -> DynQuantity[_coconut_typevar_A_1]:  #108 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.sinh, self)  #108 (line in Coconut source)
 
 
     @_coconut_tco  #110 (line in Coconut source)
-    def __asinh__(self) -> DynQuantity[_coconut_typevar_A_1]:  #110 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.asinh, self)  #110 (line in Coconut source)
+    def __cosh__(self) -> DynQuantity[_coconut_typevar_A_1]:  #110 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.cosh, self)  #110 (line in Coconut source)
 
 
     @_coconut_tco  #112 (line in Coconut source)
-    def __acosh__(self) -> DynQuantity[_coconut_typevar_A_1]:  #112 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.acosh, self)  #112 (line in Coconut source)
+    def __tanh__(self) -> DynQuantity[_coconut_typevar_A_1]:  #112 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.tanh, self)  #112 (line in Coconut source)
 
 
     @_coconut_tco  #114 (line in Coconut source)
-    def __atanh__(self) -> DynQuantity[_coconut_typevar_A_1]:  #114 (line in Coconut source)
-        return _coconut_tail_call_of(_attempted)(_num.atanh, self)  #114 (line in Coconut source)
+    def __asinh__(self) -> DynQuantity[_coconut_typevar_A_1]:  #114 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.asinh, self)  #114 (line in Coconut source)
+
+
+    @_coconut_tco  #116 (line in Coconut source)
+    def __acosh__(self) -> DynQuantity[_coconut_typevar_A_1]:  #116 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.acosh, self)  #116 (line in Coconut source)
+
+
+    @_coconut_tco  #118 (line in Coconut source)
+    def __atanh__(self) -> DynQuantity[_coconut_typevar_A_1]:  #118 (line in Coconut source)
+        return _coconut_tail_call_of(_attempted)(_num.atanh, self)  #118 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #114 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #114 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #118 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #118 (line in Coconut source)
 
-def _attempted(func: T.Any, *args: T.Any) -> DynQuantity[T.Any]:  #117 (line in Coconut source)
-    """func of these quantities, or an invalid one if there's no such thing."""  #118 (line in Coconut source)
-    quantities = [x.quantity if (isinstance)(x, DynQuantity) else x for x in args]  #119 (line in Coconut source)
-    return invalidQuantity if None in quantities else DynQuantity(  #120 (line in Coconut source)
-        safe_call(func, *quantities).handle(DimensionError, lambda _: None).unwrap())  #121 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attempted)  #117 (line in Coconut source)
+def _attempted(func: T.Any, *args: T.Any) -> DynQuantity[T.Any]:  #121 (line in Coconut source)
+    """func of these quantities, or an invalid one if there's no such thing."""  #122 (line in Coconut source)
+    quantities = [x.quantity if (isinstance)(x, DynQuantity) else x for x in args]  #123 (line in Coconut source)
+    return invalidQuantity if None in quantities else DynQuantity(  #124 (line in Coconut source)
+        safe_call(func, *quantities).handle(DimensionError, lambda _: None).unwrap())  #125 (line in Coconut source)
 
 
-invalidQuantity: DynQuantity[T.Any] = DynQuantity(None)  #125 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #125 (line in Coconut source)
-polydimensionalZero: DynQuantity[T.Any] = DynQuantity(Quantity(0, None))  #126 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attempted)  #121 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #129 (line in Coconut source)
+invalidQuantity: DynQuantity[T.Any] = DynQuantity(None)  #129 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #129 (line in Coconut source)
+polydimensionalZero: DynQuantity[T.Any] = DynQuantity(Quantity(0, None))  #130 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #130 (line in Coconut source)
 
-def demoteQuantity(x: Quantity[T.Any, _coconut_typevar_A_2]) -> DynQuantity[_coconut_typevar_A_2]:  #129 (line in Coconut source)
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #133 (line in Coconut source)
+
+def demoteQuantity(x: Quantity[T.Any, _coconut_typevar_A_2]) -> DynQuantity[_coconut_typevar_A_2]:  #133 (line in Coconut source)
     """
     demoteQuantity :: (Demotable q, Promotable d) => q a -> d a
     -- as a DynQuantity
-    """  #133 (line in Coconut source)
-    return DynQuantity(x)  #134 (line in Coconut source)
+    """  #137 (line in Coconut source)
+    return DynQuantity(x)  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(demoteQuantity)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(demoteQuantity)  #133 (line in Coconut source)
 
 
-_coconut_typevar_Q_0 = _coconut.typing.TypeVar("_coconut_typevar_Q_0", infer_variance=True)  #137 (line in Coconut source)
+_coconut_typevar_Q_0 = _coconut.typing.TypeVar("_coconut_typevar_Q_0", infer_variance=True)  #141 (line in Coconut source)
 
-@_coconut_tco  #137 (line in Coconut source)
-def promoteQuantity(tp: TypeForm[_coconut_typevar_Q_0], x: _coconut.typing.Union[Quantity[T.Any, T.Any], DynQuantity[T.Any]]) -> Maybe[_coconut_typevar_Q_0]:  #137 (line in Coconut source)
+@_coconut_tco  #141 (line in Coconut source)
+def promoteQuantity(  #141 (line in Coconut source)
+    tp: TypeForm[_coconut_typevar_Q_0],  #142 (line in Coconut source)
+    x: _coconut.typing.Union[Quantity[T.Any, T.Any], DynQuantity[T.Any]]  #143 (line in Coconut source)
+    ) -> Maybe[_coconut_typevar_Q_0]:  #144 (line in Coconut source)
     """
     promoteQuantity :: (Promotable q, KnownDimension d) => q a -> Maybe (Quantity d a)
     -- as a quantity of this type, if that's its dimension
-    """  #141 (line in Coconut source)
-    quantity = x.quantity if (isinstance)(x, DynQuantity) else x  #142 (line in Coconut source)
-    _coconut_case_match_to_0 = dynamicDimension(tp)  #143 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #144 (line in Coconut source)
-    if TYPE_CHECKING:  #144 (line in Coconut source)
-        _coconut_match_set_name_dim = _coconut_sentinel  #144 (line in Coconut source)
-        dim = _coconut_sentinel  #144 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, SomeDimension):  #144 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, SomeDimension, 'SomeDimension', 1)  # type: _coconut_matched_fields  #144 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #144 (line in Coconut source)
-            _coconut_match_set_name_dim = _coconut_match_temp_0[0]  #144 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #144 (line in Coconut source)
-    if _coconut_case_match_check_0:  #144 (line in Coconut source)
-        dim = _coconut_match_set_name_dim  #144 (line in Coconut source)
-    if _coconut_case_match_check_0 and not (quantity is not None and (isCompatibleWith)(quantity, dim)):  #144 (line in Coconut source)
-        _coconut_case_match_check_0 = False  #144 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #144 (line in Coconut source)
-        if TYPE_CHECKING:  #144 (line in Coconut source)
-            assert quantity is not None and (isCompatibleWith)(quantity, dim)  #144 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(T.cast(_coconut_typevar_Q_0, Quantity(quantity.value, dim)))  #145 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #146 (line in Coconut source)
-        return nothing  #147 (line in Coconut source)
+    """  #148 (line in Coconut source)
+    quantity = x.quantity if (isinstance)(x, DynQuantity) else x  #149 (line in Coconut source)
+    _coconut_case_match_to_0 = dynamicDimension(tp)  #150 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #151 (line in Coconut source)
+    if TYPE_CHECKING:  #151 (line in Coconut source)
+        _coconut_match_set_name_dim = _coconut_sentinel  #151 (line in Coconut source)
+        dim = _coconut_sentinel  #151 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, SomeDimension):  #151 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, SomeDimension, 'SomeDimension', 1)  # type: _coconut_matched_fields  #151 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #151 (line in Coconut source)
+            _coconut_match_set_name_dim = _coconut_match_temp_0[0]  #151 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #151 (line in Coconut source)
+    if _coconut_case_match_check_0:  #151 (line in Coconut source)
+        dim = _coconut_match_set_name_dim  #151 (line in Coconut source)
+    if _coconut_case_match_check_0 and not (quantity is not None and (isCompatibleWith)(quantity, dim)):  #151 (line in Coconut source)
+        _coconut_case_match_check_0 = False  #151 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #151 (line in Coconut source)
+        if TYPE_CHECKING:  #151 (line in Coconut source)
+            assert quantity is not None and (isCompatibleWith)(quantity, dim)  #151 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(T.cast(_coconut_typevar_Q_0, Quantity(quantity.value, dim)))  #152 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #153 (line in Coconut source)
+        return nothing  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(promoteQuantity)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(promoteQuantity)  #141 (line in Coconut source)
 
 
-def demoteUnit(unit: Unit[T.Any]) -> AnyUnit:  #150 (line in Coconut source)
+def demoteUnit(unit: Unit[T.Any]) -> AnyUnit:  #157 (line in Coconut source)
     """
     demoteUnit :: KnownDimension d => Unit m d a -> AnyUnit
-    """  #153 (line in Coconut source)
-    return unit  #154 (line in Coconut source)
+    """  #160 (line in Coconut source)
+    return unit  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(demoteUnit)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(demoteUnit)  #157 (line in Coconut source)
 
 
-_coconut_typevar_U_0 = _coconut.typing.TypeVar("_coconut_typevar_U_0", infer_variance=True)  #157 (line in Coconut source)
+_coconut_typevar_U_0 = _coconut.typing.TypeVar("_coconut_typevar_U_0", infer_variance=True)  #164 (line in Coconut source)
 
-@_coconut_tco  #157 (line in Coconut source)
-def promoteUnit(tp: TypeForm[_coconut_typevar_U_0], unit: AnyUnit) -> Maybe[_coconut_typevar_U_0]:  #157 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
+def promoteUnit(tp: TypeForm[_coconut_typevar_U_0], unit: AnyUnit) -> Maybe[_coconut_typevar_U_0]:  #164 (line in Coconut source)
     """
     promoteUnit :: KnownDimension d => AnyUnit -> Maybe (Unit NonMetric d ExactPi)
     -- as a unit of this type (such as Unit[DLength]), if that's its dimension
-    """  #161 (line in Coconut source)
-    if dynamicDimension(tp) == dynamicDimension(unit):  #162 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(T.cast(_coconut_typevar_U_0, unit))  #162 (line in Coconut source)
-    return nothing  #162 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    if dynamicDimension(tp) == dynamicDimension(unit):  #169 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(T.cast(_coconut_typevar_U_0, unit))  #169 (line in Coconut source)
+    return nothing  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(promoteUnit)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(promoteUnit)  #164 (line in Coconut source)
 
 
-def anyUnitName(unit: AnyUnit) -> UnitName:  #165 (line in Coconut source)
+def anyUnitName(unit: AnyUnit) -> UnitName:  #172 (line in Coconut source)
     """
     anyUnitName :: AnyUnit -> UnitName NonMetric
-    """  #168 (line in Coconut source)
-    return unit.name  #169 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    return unit.name  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyUnitName)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyUnitName)  #172 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #172 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #179 (line in Coconut source)
 
-@_coconut_tco  #172 (line in Coconut source)
-def howMany(x: _coconut.typing.Union[Quantity[T.Any, _coconut_typevar_A_3], DynQuantity[_coconut_typevar_A_3]], unit: AnyUnit) -> Maybe[_coconut_typevar_A_3]:  #172 (line in Coconut source)
+@_coconut_tco  #179 (line in Coconut source)
+def howMany(x: _coconut.typing.Union[Quantity[T.Any, _coconut_typevar_A_3], DynQuantity[_coconut_typevar_A_3]], unit: AnyUnit) -> Maybe[_coconut_typevar_A_3]:  #179 (line in Coconut source)
     """
     (/~) :: (Floating a, Promotable q) => q a -> AnyUnit -> Maybe a
     -- how many of the unit it is, if they have the same dimension
-    """  #176 (line in Coconut source)
-    quantity = x.quantity if (isinstance)(x, DynQuantity) else x  #177 (line in Coconut source)
-    if quantity is not None and (isCompatibleWith)(quantity, unit.dim):  #178 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(numberOf(quantity, unit))  #178 (line in Coconut source)
-    return nothing  #178 (line in Coconut source)
+    """  #183 (line in Coconut source)
+    quantity = x.quantity if (isinstance)(x, DynQuantity) else x  #184 (line in Coconut source)
+    if quantity is not None and (isCompatibleWith)(quantity, unit.dim):  #187 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(numberOf(quantity, unit))  #186 (line in Coconut source)
+    return nothing  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(howMany)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(howMany)  #179 (line in Coconut source)
 
 
-__all__ = [  #181 (line in Coconut source)
-    "AnyQuantity",  #182 (line in Coconut source)
-    "AnyUnit",  #183 (line in Coconut source)
-    "DynQuantity",  #184 (line in Coconut source)
-    "invalidQuantity",  #185 (line in Coconut source)
-    "polydimensionalZero",  #186 (line in Coconut source)
-    "demoteQuantity",  #187 (line in Coconut source)
-    "promoteQuantity",  #188 (line in Coconut source)
-    "demoteUnit",  #189 (line in Coconut source)
-    "promoteUnit",  #190 (line in Coconut source)
-    "anyUnitName",  #191 (line in Coconut source)
-    "howMany"]  #192 (line in Coconut source)
+__all__ = [  #192 (line in Coconut source)
+    "AnyQuantity",  #193 (line in Coconut source)
+    "AnyUnit",  #194 (line in Coconut source)
+    "DynQuantity",  #195 (line in Coconut source)
+    "invalidQuantity",  #196 (line in Coconut source)
+    "polydimensionalZero",  #197 (line in Coconut source)
+    "demoteQuantity",  #198 (line in Coconut source)
+    "promoteQuantity",  #199 (line in Coconut source)
+    "demoteUnit",  #200 (line in Coconut source)
+    "promoteUnit",  #201 (line in Coconut source)
+    "anyUnitName",  #202 (line in Coconut source)
+    "howMany"]  #203 (line in Coconut source)

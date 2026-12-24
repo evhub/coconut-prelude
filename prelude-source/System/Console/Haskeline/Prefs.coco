@@ -17,7 +17,12 @@ from prelude.base.types import Maybe, Just, Nothing, maybe
 from prelude.base.classes import pure
 from prelude.base.deriving import deriving, Read
 from prelude.Control.Exception import handle
-from prelude.System.Directory import XdgConfig, doesFileExist, getHomeDirectory, getXdgDirectory
+from prelude.System.Directory import (
+    XdgConfig,
+    doesFileExist,
+    getHomeDirectory,
+    getXdgDirectory,
+)
 from prelude.System.Console.Haskeline.Key import Key, parseKey
 from prelude.Text.Read import readMaybe
 
@@ -112,7 +117,9 @@ def _all_keys(names: str[]) -> Key[] =
 def _key_sequence(term: Maybe[str], shown: str, name: str, prefs: Prefs) -> Prefs =
     match (readMaybe(shown, str), parseKey(name)):
         case (Just(sequence), Just(key)) =
-            prefs._replace(customKeySequences=((term, sequence, key), *prefs.customKeySequences))
+            prefs._replace(
+                customKeySequences=((term, sequence, key), *prefs.customKeySequences)
+            )
         case _ = prefs
 
 
@@ -125,7 +132,9 @@ case def _set_field:
         names = value.split()
         keys = _all_keys(names)
         return prefs if len(keys) < len(names) or len(keys) < 2 else prefs._replace(
-            customBindings=frozendict({**prefs.customBindings, keys[0]: tuple(keys[1:])}),
+            customBindings=frozendict(
+                {**prefs.customBindings, keys[0]: tuple(keys[1:])}
+            ),
         )
     case("keyseq", value, prefs) =
         match value.split():

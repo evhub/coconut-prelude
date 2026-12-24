@@ -10,17 +10,53 @@ from prelude.Control.Monad import mapM_
 from prelude.Control.Monad.STM import atomically
 from prelude.System.IO import hClose, hGetContents, hPutStr
 from prelude.System.Process.Typed import (
-    ExitCodeException, ExitFailure, ExitSuccess, ProcessConfig, byteStringInput, byteStringOutput, checkExitCode,
-    createPipe, exitCodeExceptionWithOutput, getExitCode, getPid, getStderr, getStdin, getStdout, inherit, nullStream,
-    proc, readProcess, readProcess_, readProcessInterleaved_, readProcessStderr, readProcessStderr_, readProcessStdout,
-    readProcessStdout_, runProcess, runProcess_, setEnv, setEnvInherit, setStderr, setStdin, setStdout, setWorkingDir,
-    startProcess, stopProcess, useHandleClose, waitExitCode, withProcessTerm, withProcessTerm_, withProcessWait,
+    ExitCodeException,
+    ExitFailure,
+    ExitSuccess,
+    ProcessConfig,
+    byteStringInput,
+    byteStringOutput,
+    checkExitCode,
+    createPipe,
+    exitCodeExceptionWithOutput,
+    getExitCode,
+    getPid,
+    getStderr,
+    getStdin,
+    getStdout,
+    inherit,
+    nullStream,
+    proc,
+    readProcess,
+    readProcess_,
+    readProcessInterleaved_,
+    readProcessStderr,
+    readProcessStderr_,
+    readProcessStdout,
+    readProcessStdout_,
+    runProcess,
+    runProcess_,
+    setEnv,
+    setEnvInherit,
+    setStderr,
+    setStdin,
+    setStdout,
+    setWorkingDir,
+    startProcess,
+    stopProcess,
+    useHandleClose,
+    waitExitCode,
+    withProcessTerm,
+    withProcessTerm_,
+    withProcessWait,
     withProcessWait_,
 )
 from prelude.tests.helpers import raised
 
 
-def py(code: str) -> ProcessConfig[T.Any, T.Any, T.Any] = proc(sys.executable, ["-c", code])
+def py(code: str) -> ProcessConfig[T.Any, T.Any, T.Any] = proc(
+    sys.executable, ["-c", code]
+)
 
 
 #: copies its input to its output
@@ -45,7 +81,10 @@ def test_reading() -> None:
     assert (for_out[0], lines(for_out[1])) == (ExitSuccess(), ["out"])
     for_err = unIO(readProcessStderr(quiet))
     assert (for_err[0], lines(for_err[1])) == (ExitSuccess(), ["err"])
-    assert lines(unIO(readProcessStdout_(quiet))) == ["out"] and lines(unIO(readProcessStderr_(quiet))) == ["err"]
+    assert (
+        lines(unIO(readProcessStdout_(quiet))) == ["out"]
+        and lines(unIO(readProcessStderr_(quiet))) == ["err"]
+    )
     assert lines(unIO(readProcessInterleaved_(quiet))) == ["out", "err"]
     assert unIO(runProcess(quiet)) == ExitSuccess() and unIO(runProcess_(quiet)) == ()
 
@@ -60,14 +99,26 @@ def test_input() -> None:
 
 
 def test_failing() -> None:
-    exc: T.Any = raised(() => unIO(readProcess_(py(BOTH.format(2)) |> setEnv$({"SECRET": "hunter2"}))))
+    exc: T.Any = raised(
+        () => unIO(readProcess_(py(BOTH.format(2)) |> setEnv$({"SECRET": "hunter2"})))
+    )
     assert exc `isinstance` ExitCodeException and exc.eceExitCode == ExitFailure(2)
     assert (lines(exc.eceStdout), lines(exc.eceStderr)) == (["out"], ["err"])
-    assert "Received ExitFailure 2 when running" in str(exc) and "Raw command: " in str(exc) and "out" in str(exc)
+    assert (
+        "Received ExitFailure 2 when running" in str(exc)
+        and "Raw command: " in str(exc)
+        and "out" in str(exc)
+    )
     assert "hunter2" not in str(exc)
     assert raised(() => unIO(runProcess_(py("exit(1)")))) `isinstance` ExitCodeException
-    assert raised(() => unIO(withProcessWait_(py("exit(1)"), _ => pure(1)))) `isinstance` ExitCodeException
-    assert raised(() => unIO(runProcess(proc("no-such-program-as-this", [])))) `isinstance` FileNotFoundError
+    assert (
+        raised(() => unIO(withProcessWait_(py("exit(1)"), _ => pure(1))))
+        `isinstance` ExitCodeException
+    )
+    assert (
+        raised(() => unIO(runProcess(proc("no-such-program-as-this", []))))
+        `isinstance` FileNotFoundError
+    )
     config = (
         py(BOTH.format(2))
         |> setStdout$(byteStringOutput)
@@ -93,8 +144,17 @@ def test_interacting() -> None:
         |> setStdout$(byteStringOutput)
     )
     assert unIO(withProcessWait_(config, go)) == b"hello there"
-    assert unIO(withProcessWait(py("print(5)") |> setStdout$(createPipe), p => hGetContents(getStdout(p)))) == "5\n"
-    assert unIO(withProcessWait(py("pass"), p => pure((getStdin(p), getStderr(p))))) == ((), ())
+    assert (
+        unIO(
+            withProcessWait(
+                py("print(5)") |> setStdout$(createPipe), p => hGetContents(getStdout(p))
+            )
+        )
+        == "5\n"
+    )
+    assert unIO(withProcessWait(py("pass"), p => pure((getStdin(p), getStderr(p))))) == (
+        (), ()
+    )
 
 
 SLEEP = "import time; time.sleep(60)"
@@ -104,9 +164,17 @@ def test_terminating() -> None:
     start = time.monotonic()
     code: T.Any = unIO(withProcessTerm(py(SLEEP), pure) `bind` waitExitCode)
     assert code != ExitSuccess()
-    assert raised(() => unIO(withProcessTerm_(py(SLEEP), _ => pure(())))) `isinstance` ExitCodeException
+    assert (
+        raised(() => unIO(withProcessTerm_(py(SLEEP), _ => pure(()))))
+        `isinstance` ExitCodeException
+    )
     # even with lots of input that it's never going to read
-    unIO(withProcessTerm(py(SLEEP) |> setStdin$(b"x" * 10**6) |> setStdout$(byteStringOutput), _ => pure(())))
+    unIO(
+        withProcessTerm(
+            py(SLEEP) |> setStdin$(b"x" * 10**6) |> setStdout$(byteStringOutput),
+            _ => pure(()),
+        )
+    )
 
     @do
     async def go() -> IO[T.Any]:
@@ -122,7 +190,9 @@ def test_killing_the_thread() -> None:
     async def go() -> IO[T.Any]:
         started = await startProcess(py(SLEEP))
         # (which is stopped by the thread that's killed)
-        thread = await forkIO(withProcessTerm(py(SLEEP), p => waitExitCode(p)) |> fmap$(const(())))
+        thread = await forkIO(
+            withProcessTerm(py(SLEEP), p => waitExitCode(p)) |> fmap$(const(()))
+        )
         await threadDelay(50_000)
         await killThread(thread)
         await stopProcess(started)
@@ -141,7 +211,9 @@ def test_configs(tmp_path: T.Any) -> None:
     )
     assert repr(config) == "Raw command: a\nRun from: /x\nModified environment:\nK=v\n"
     assert repr(setEnvInherit(config)) == "Raw command: a\nRun from: /x\n"
-    here = py("import os; print(os.path.basename(os.getcwd()))") |> setWorkingDir$(str(tmp_path))
+    here = py("import os; print(os.path.basename(os.getcwd()))") |> setWorkingDir$(
+        str(tmp_path)
+    )
     assert lines(unIO(readProcessStdout_(here))) == [tmp_path.name]
     # a str is a config, and it's a command for the shell if there's a space
     assert (
@@ -150,11 +222,21 @@ def test_configs(tmp_path: T.Any) -> None:
     )
     assert lines(unIO(readProcessStdout_("echo hi"))) == ["hi"]
     with open(tmp_path / "out", "w") as f:
-        unIO(runProcess_(py("print('to a file')") |> setStdout$(useHandleClose(f))) `seqM` pure(()))
+        unIO(
+            runProcess_(py("print('to a file')") |> setStdout$(useHandleClose(f)))
+            `seqM` pure(())
+        )
         assert f.closed
     assert (tmp_path / "out").read_text() == "to a file\n"
 
 
 def test_mapping_streams() -> None:
     counted = fmap(stm => fmap(len, stm), byteStringOutput)
-    assert unIO(withProcessWait(py("print('abc')") |> setStdout$(counted), p => atomically(getStdout(p)))) in (4, 5)
+    assert (
+        unIO(
+            withProcessWait(
+                py("print('abc')") |> setStdout$(counted), p => atomically(getStdout(p))
+            )
+        )
+        in (4, 5)
+    )

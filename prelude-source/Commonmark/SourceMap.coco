@@ -12,7 +12,14 @@ from prelude.base.foldable import sequence
 from prelude.base.instances import method
 from prelude.base.types import Unit
 from prelude.Commonmark.Tokens import SourcePos
-from prelude.Commonmark.Types import Attributes, ListSpacing, ListType, SourceRange, noContent, toPlainText
+from prelude.Commonmark.Types import (
+    Attributes,
+    ListSpacing,
+    ListType,
+    SourceRange,
+    noContent,
+    toPlainText,
+)
 from prelude.Control.Monad.State import State, evalState, modify, runState, state
 
 
@@ -31,7 +38,8 @@ data SourceMap(unSourceMap: frozendict[SourcePos, (_Names; _Names)] = frozendict
 
     def __mappend__(self, other: SourceMap) -> SourceMap =
         SourceMap(self.unSourceMap | {
-            pos: _joined(self.unSourceMap.get(pos, ((), ())), names) for pos, names in other.unSourceMap.items()
+            pos: _joined(self.unSourceMap.get(pos, ((), ())), names)
+            for pos, names in other.unSourceMap.items()
         })
 
     @staticmethod
@@ -52,12 +60,16 @@ def _list_of(actions: T.List[WithSourceMap]) -> State[_State, T.List[T.Any]] =
 
 def _made(name: str, dunder: str) -> T.Any =
     """A class method that makes something, from nothing that's made of other things."""
-    T.cast(T.Any, classmethod)((cls, *args) => cls(_constant(method(cls._inner, dunder)(*args)))._named(name))
+    T.cast(T.Any, classmethod)(
+        (cls, *args) => cls(_constant(method(cls._inner, dunder)(*args)))._named(name)
+    )
 
 
 def _around(name: str, dunder: str) -> T.Any =
     """A method that makes something out of this."""
-    (self, *args) => type(self)(self.unWithSourceMap.__fmap__(x => method(x, dunder)(*args)))._named(name)
+    (self, *args) => type(self)(
+        self.unWithSourceMap.__fmap__(x => method(x, dunder)(*args))
+    )._named(name)
 
 
 class WithSourceMap:
@@ -71,20 +83,28 @@ class WithSourceMap:
     def __init__(self, action: State[_State, T.Any]) -> None:
         self.unWithSourceMap = action  # NOQA (this is where it's defined)
 
-    def __repr__(self) -> str = repr(evalState(self.unWithSourceMap, (None, SourceMap())))
+    def __repr__(self) -> str = repr(
+        evalState(self.unWithSourceMap, (None, SourceMap()))
+    )
 
     def _named(self, name: str) -> WithSourceMap =
         type(self)(self.unWithSourceMap.__bind__(x => addName(name).__fmap__(const(x))))
 
     def __mappend__(self, other: WithSourceMap) -> WithSourceMap =
-        type(self)(self.unWithSourceMap.__bind__(x => other.unWithSourceMap.__fmap__(y => mappend(x, y))))
+        type(self)(
+            self.unWithSourceMap.__bind__(
+                x => other.unWithSourceMap.__fmap__(y => mappend(x, y))
+            )
+        )
 
     @classmethod
     def __mempty__(cls) -> WithSourceMap = cls(_constant(noContent(cls._inner)))
 
     def __addAttributes__(self, _attributes: Attributes) -> WithSourceMap = self
 
-    def __toPlainText__(self) -> str = toPlainText(evalState(self.unWithSourceMap, (None, SourceMap())))
+    def __toPlainText__(self) -> str = toPlainText(
+        evalState(self.unWithSourceMap, (None, SourceMap()))
+    )
 
     @classmethod
     def __ranged__(cls, positions: SourceRange, x: WithSourceMap) -> WithSourceMap:
@@ -95,7 +115,13 @@ class WithSourceMap:
             starts = {start: ((name,), ()) for start, _ in positions.unSourceRange}
             ends = {end: ((), (name,)) for _, end in positions.unSourceRange}
             # (what's outside of something comes after it here)
-            return (None, mappend(mappend(SourceMap(frozendict(starts)), found), SourceMap(frozendict(ends))))
+            return (
+                None,
+                mappend(
+                    mappend(SourceMap(frozendict(starts)), found),
+                    SourceMap(frozendict(ends)),
+                ),
+            )
 
         return cls(x.unWithSourceMap.__bind__(y => modify(added).__fmap__(const(y))))
 
@@ -112,15 +138,25 @@ class WithSourceMap:
     __image__ = _around("image", "__image__")
 
     @classmethod
-    def _of_inlines(cls, name: str, dunder: str, inlines: WithSourceMap, *args: T.Any) -> WithSourceMap =
-        cls(inlines.unWithSourceMap.__fmap__(x => method(cls._inner, dunder)(*args, x)))._named(name)
+    def _of_inlines(
+        cls,
+        name: str,
+        dunder: str,
+        inlines: WithSourceMap,
+        *args: T.Any,
+    ) -> WithSourceMap =
+        cls(
+            inlines.unWithSourceMap.__fmap__(x => method(cls._inner, dunder)(*args, x))
+        )._named(name)
 
     @classmethod
     def __paragraph__(cls, inlines: WithSourceMap) -> WithSourceMap =
         cls._of_inlines("paragraph", "__paragraph__", inlines)
 
     @classmethod
-    def __plain__(cls, inlines: WithSourceMap) -> WithSourceMap = cls._of_inlines("plain", "__plain__", inlines)
+    def __plain__(cls, inlines: WithSourceMap) -> WithSourceMap = cls._of_inlines(
+        "plain", "__plain__", inlines
+    )
 
     @classmethod
     def __heading__(cls, level: int, inlines: WithSourceMap) -> WithSourceMap =
@@ -130,11 +166,22 @@ class WithSourceMap:
     __blockQuote__ = _around("blockQuote", "__blockQuote__")
     __codeBlock__ = _made("codeBlock", "__codeBlock__")
     __rawBlock__ = _made("rawBlock", "__rawBlock__")
-    __referenceLinkDefinition__ = _made("referenceLinkDefinition", "__referenceLinkDefinition__")
+    __referenceLinkDefinition__ = _made(
+        "referenceLinkDefinition", "__referenceLinkDefinition__"
+    )
 
     @classmethod
-    def __listOf__(cls, listType: ListType, spacing: ListSpacing, items: T.List[WithSourceMap]) -> WithSourceMap =
-        cls(_list_of(items).__fmap__(method(cls._inner, "__listOf__")$(listType, spacing)))._named("list")
+    def __listOf__(
+        cls,
+        listType: ListType,
+        spacing: ListSpacing,
+        items: T.List[WithSourceMap],
+    ) -> WithSourceMap =
+        cls(
+            _list_of(items).__fmap__(
+                method(cls._inner, "__listOf__")$(listType, spacing)
+            )
+        )._named("list")
 
     # What the extensions have:
 
@@ -162,7 +209,9 @@ class WithSourceMap:
         cls, listType: ListType, spacing: ListSpacing, items: T.List[(bool; WithSourceMap)]
     ) -> WithSourceMap =
         cls(_list_of([item for _, item in items]).__fmap__(xs => (
-            method(cls._inner, "__taskList__")(listType, spacing, [(checked, x) for (checked, _), x in zip(items, xs)])
+            method(cls._inner, "__taskList__")(
+                listType, spacing, [(checked, x) for (checked, _), x in zip(items, xs)]
+            )
         )))._named("taskList")
 
     @classmethod
@@ -171,20 +220,29 @@ class WithSourceMap:
     ) -> WithSourceMap =
         cls(_list_of([term for term, _ in items]).__bind__(terms => (
             _table_of([definitions for _, definitions in items]).__fmap__(
-                found => method(cls._inner, "__definitionList__")(spacing, list(zip(terms, found)))
+                found => method(cls._inner, "__definitionList__")(
+                    spacing, list(zip(terms, found))
+                )
             )
         )))._named("definitionList")
 
     @classmethod
     def __pipeTable__(
-        cls, alignments: T.Any, headers: T.List[WithSourceMap], rows: T.List[T.List[WithSourceMap]]
+        cls,
+        alignments: T.Any,
+        headers: T.List[WithSourceMap],
+        rows: T.List[T.List[WithSourceMap]],
     ) -> WithSourceMap =
         cls(_list_of(headers).__bind__(cells => (
-            _table_of(rows).__fmap__(method(cls._inner, "__pipeTable__")$(alignments, cells))
+            _table_of(rows).__fmap__(
+                method(cls._inner, "__pipeTable__")$(alignments, cells)
+            )
         )))._named("pipeTable")
 
 
-def _table_of(rows: T.List[T.List[WithSourceMap]]) -> State[_State, T.List[T.List[T.Any]]] =
+def _table_of(
+    rows: T.List[T.List[WithSourceMap]],
+) -> State[_State, T.List[T.List[T.Any]]] =
     sequence(list(map(_list_of, rows))) if rows else _constant([])
 
 

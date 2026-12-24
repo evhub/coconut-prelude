@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xccc457c6
+# __coconut_hash__ = 0xcb722329
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Byte/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -108,158 +108,159 @@ from prelude.Text.Megaparsec import takeWhile1P  #19 (line in Coconut source)
 from prelude.Text.Megaparsec import tokens  #19 (line in Coconut source)
 
 
-@_coconut_tco  #22 (line in Coconut source)
-def char(c: int) -> Parsec[int]:  #22 (line in Coconut source)
+@_coconut_tco  #32 (line in Coconut source)
+def char(c: int) -> Parsec[int]:  #32 (line in Coconut source)
     """
     char :: MonadParsec e s m => Word8 -> m Word8
-    """  #25 (line in Coconut source)
-    return _coconut_tail_call_of(single)(c)  #26 (line in Coconut source)
+    """  #35 (line in Coconut source)
+    return _coconut_tail_call_of(single)(c)  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(char)  #22 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(char)  #32 (line in Coconut source)
 
 
-@_coconut_tco  #29 (line in Coconut source)
-def char_(c: int) -> Parsec[int]:  #29 (line in Coconut source)
+@_coconut_tco  #39 (line in Coconut source)
+def char_(c: int) -> Parsec[int]:  #39 (line in Coconut source)
     """
     char' :: MonadParsec e s m => Word8 -> m Word8
     -- c in any case; gives the byte that was there
-    """  #33 (line in Coconut source)
-    return _coconut_tail_call_of(choice)(map(char, (_convert(str.lower, c), _convert(str.upper, c))))  #34 (line in Coconut source)
+    """  #43 (line in Coconut source)
+    return _coconut_tail_call_of(choice)(map(char, (_convert(str.lower, c), _convert(str.upper, c))))  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(char_)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(char_)  #39 (line in Coconut source)
 
 
-def _convert(func: _coconut.typing.Callable[[str], str], c: int) -> int:  #37 (line in Coconut source)
-    """func on a Latin-1 character, if the result is one too."""  #38 (line in Coconut source)
-    _coconut_where_new_0 = func(chr(c))  #40 (line in Coconut source)
+def _convert(func: _coconut.typing.Callable[[str], str], c: int) -> int:  #47 (line in Coconut source)
+    """func on a Latin-1 character, if the result is one too."""  #48 (line in Coconut source)
+    _coconut_where_new_0 = func(chr(c))  #50 (line in Coconut source)
 
 
-    return ord(_coconut_where_new_0) if len(_coconut_where_new_0) == 1 and ord(_coconut_where_new_0) < 256 else c  #39 (line in Coconut source)
+    return ord(_coconut_where_new_0) if len(_coconut_where_new_0) == 1 and ord(_coconut_where_new_0) < 256 else c  #49 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_convert)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_convert)  #47 (line in Coconut source)
 
 
-@_coconut_tco  #43 (line in Coconut source)
-def string(s: bytes) -> Parsec[bytes]:  #43 (line in Coconut source)
+@_coconut_tco  #53 (line in Coconut source)
+def string(s: bytes) -> Parsec[bytes]:  #53 (line in Coconut source)
     """
     string :: MonadParsec e s m => ByteString -> m ByteString
     -- never consumes input if it fails, so it doesn't need try_ (it's chunk)
-    """  #47 (line in Coconut source)
-    return _coconut_tail_call_of(chunk)(s)  #48 (line in Coconut source)
+    """  #57 (line in Coconut source)
+    return _coconut_tail_call_of(chunk)(s)  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(string)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(string)  #53 (line in Coconut source)
 
 
-@_coconut_tco  #51 (line in Coconut source)
-def string_(s: bytes) -> Parsec[bytes]:  #51 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def string_(s: bytes) -> Parsec[bytes]:  #61 (line in Coconut source)
     """
     string' :: MonadParsec e s m => ByteString -> m ByteString
     -- s in any case; gives the bytes that were there
-    """  #55 (line in Coconut source)
-    return _coconut_tail_call_of(tokens)(lambda x, y: x.lower() == y.lower(), s)  #56 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return _coconut_tail_call_of(tokens)(lambda x, y: x.lower() == y.lower(), s)  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(string_)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(string_)  #61 (line in Coconut source)
 
 
-newline: Parsec[int] = char(10)  #59 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #59 (line in Coconut source)
-crlf: Parsec[bytes] = string(b"\r\n")  #60 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #60 (line in Coconut source)
+newline: Parsec[int] = char(10)  #69 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #69 (line in Coconut source)
+crlf: Parsec[bytes] = string(b"\r\n")  #70 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #70 (line in Coconut source)
 
 #: eol :: MonadParsec e s m => m ByteString
 #: -- either of them
-eol: Parsec[bytes] = label("end of line", string(b"\n").__alt__(crlf))  #64 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #64 (line in Coconut source)
-tab: Parsec[int] = char(9)  #65 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #65 (line in Coconut source)
+eol: Parsec[bytes] = label("end of line", string(b"\n").__alt__(crlf))  #74 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #74 (line in Coconut source)
+tab: Parsec[int] = char(9)  #75 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #75 (line in Coconut source)
 
 
-def _isSpace(c: int) -> bool:  #68 (line in Coconut source)
-    return c in b"\t\n\v\f\r \xa0"  #68 (line in Coconut source)
+def _isSpace(c: int) -> bool:  #78 (line in Coconut source)
+    return c in b"\t\n\v\f\r \xa0"  #78 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_isSpace)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_isSpace)  #78 (line in Coconut source)
 
 
-def _isHSpace(c: int) -> bool:  #69 (line in Coconut source)
-    return c in b"\t\v\f \xa0"  #69 (line in Coconut source)
+def _isHSpace(c: int) -> bool:  #79 (line in Coconut source)
+    return c in b"\t\v\f \xa0"  #79 (line in Coconut source)
 
 
 #: space :: MonadParsec e s m => m ()
 #: -- skips zero or more white space characters (space1 needs at least one,
 #: --  and hspace and hspace1 stay on the same line)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_isHSpace)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_isHSpace)  #79 (line in Coconut source)
 
 
-space: Parsec[Unit] = takeWhileP(Just("white space"), _isSpace).__fmap__(const(()))  #75 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #75 (line in Coconut source)
-hspace: Parsec[Unit] = takeWhileP(Just("white space"), _isHSpace).__fmap__(const(()))  #76 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #76 (line in Coconut source)
-space1: Parsec[Unit] = takeWhile1P(Just("white space"), _isSpace).__fmap__(const(()))  #77 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #77 (line in Coconut source)
-hspace1: Parsec[Unit] = takeWhile1P(Just("white space"), _isHSpace).__fmap__(const(()))  #78 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #78 (line in Coconut source)
-
-
-@_coconut_tco  #81 (line in Coconut source)
-def _char_that(name: str, pred: _coconut.typing.Callable[[str], bool]) -> Parsec[int]:  #81 (line in Coconut source)
-    return _coconut_tail_call_of(label)(name, satisfy(_coconut_base_compose(chr, (pred, 0, False))))  #81 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_char_that)  #81 (line in Coconut source)
-
-
-controlChar: Parsec[int] = _char_that("control character", isControl)  #84 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #84 (line in Coconut source)
-spaceChar: Parsec[int] = label("white space", satisfy(_isSpace))  #85 (line in Coconut source)
+space: Parsec[Unit] = takeWhileP(Just("white space"), _isSpace).__fmap__(const(()))  #85 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #85 (line in Coconut source)
-upperChar: Parsec[int] = _char_that("uppercase letter", isUpper)  #86 (line in Coconut source)
+hspace: Parsec[Unit] = takeWhileP(Just("white space"), _isHSpace).__fmap__(const(()))  #86 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #86 (line in Coconut source)
-lowerChar: Parsec[int] = _char_that("lowercase letter", isLower)  #87 (line in Coconut source)
+space1: Parsec[Unit] = takeWhile1P(Just("white space"), _isSpace).__fmap__(const(()))  #87 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #87 (line in Coconut source)
-letterChar: Parsec[int] = _char_that("letter", isAlpha)  #88 (line in Coconut source)
+hspace1: Parsec[Unit] = takeWhile1P(Just("white space"), _isHSpace).__fmap__(const(()))  #88 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #88 (line in Coconut source)
-alphaNumChar: Parsec[int] = _char_that("alphanumeric character", isAlphaNum)  #89 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #89 (line in Coconut source)
-printChar: Parsec[int] = _char_that("printable character", isPrint)  #90 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #90 (line in Coconut source)
-digitChar: Parsec[int] = _char_that("digit", isDigit)  #91 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #91 (line in Coconut source)
-binDigitChar: Parsec[int] = _char_that("binary digit", ((lambda _: _ in "01") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ in "01")))  #92 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #92 (line in Coconut source)
-octDigitChar: Parsec[int] = _char_that("octal digit", isOctDigit)  #93 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #93 (line in Coconut source)
-hexDigitChar: Parsec[int] = _char_that("hexadecimal digit", isHexDigit)  #94 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #94 (line in Coconut source)
-asciiChar: Parsec[int] = label("ASCII character", satisfy((_coconut_complex_partial(_coconut.operator.lt, {1: 128}, 2, ()))))  #95 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #95 (line in Coconut source)
 
 
-__all__ = [  #98 (line in Coconut source)
-    "char",  #99 (line in Coconut source)
-    "char_",  #100 (line in Coconut source)
-    "string",  #101 (line in Coconut source)
-    "string_",  #102 (line in Coconut source)
-    "newline",  #103 (line in Coconut source)
-    "crlf",  #104 (line in Coconut source)
-    "eol",  #105 (line in Coconut source)
-    "tab",  #106 (line in Coconut source)
-    "space",  #107 (line in Coconut source)
-    "hspace",  #108 (line in Coconut source)
-    "space1",  #109 (line in Coconut source)
-    "hspace1",  #110 (line in Coconut source)
-    "controlChar",  #111 (line in Coconut source)
-    "spaceChar",  #112 (line in Coconut source)
-    "upperChar",  #113 (line in Coconut source)
-    "lowerChar",  #114 (line in Coconut source)
-    "letterChar",  #115 (line in Coconut source)
-    "alphaNumChar",  #116 (line in Coconut source)
-    "printChar",  #117 (line in Coconut source)
-    "digitChar",  #118 (line in Coconut source)
-    "binDigitChar",  #119 (line in Coconut source)
-    "octDigitChar",  #120 (line in Coconut source)
-    "hexDigitChar",  #121 (line in Coconut source)
-    "asciiChar"]  #122 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def _char_that(name: str, pred: _coconut.typing.Callable[[str], bool]) -> Parsec[int]:  #91 (line in Coconut source)
+    return _coconut_tail_call_of(label)(  #91 (line in Coconut source)
+        name, satisfy(_coconut_base_compose(chr, (pred, 0, False))))  #92 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_char_that)  #91 (line in Coconut source)
+
+
+controlChar: Parsec[int] = _char_that("control character", isControl)  #96 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #96 (line in Coconut source)
+spaceChar: Parsec[int] = label("white space", satisfy(_isSpace))  #97 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #97 (line in Coconut source)
+upperChar: Parsec[int] = _char_that("uppercase letter", isUpper)  #98 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #98 (line in Coconut source)
+lowerChar: Parsec[int] = _char_that("lowercase letter", isLower)  #99 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #99 (line in Coconut source)
+letterChar: Parsec[int] = _char_that("letter", isAlpha)  #100 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #100 (line in Coconut source)
+alphaNumChar: Parsec[int] = _char_that("alphanumeric character", isAlphaNum)  #101 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #101 (line in Coconut source)
+printChar: Parsec[int] = _char_that("printable character", isPrint)  #102 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #102 (line in Coconut source)
+digitChar: Parsec[int] = _char_that("digit", isDigit)  #103 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #103 (line in Coconut source)
+binDigitChar: Parsec[int] = _char_that("binary digit", ((lambda _: _ in "01") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ in "01")))  #104 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #104 (line in Coconut source)
+octDigitChar: Parsec[int] = _char_that("octal digit", isOctDigit)  #105 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #105 (line in Coconut source)
+hexDigitChar: Parsec[int] = _char_that("hexadecimal digit", isHexDigit)  #106 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #106 (line in Coconut source)
+asciiChar: Parsec[int] = label("ASCII character", satisfy((_coconut_complex_partial(_coconut.operator.lt, {1: 128}, 2, ()))))  #107 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #107 (line in Coconut source)
+
+
+__all__ = [  #110 (line in Coconut source)
+    "char",  #111 (line in Coconut source)
+    "char_",  #112 (line in Coconut source)
+    "string",  #113 (line in Coconut source)
+    "string_",  #114 (line in Coconut source)
+    "newline",  #115 (line in Coconut source)
+    "crlf",  #116 (line in Coconut source)
+    "eol",  #117 (line in Coconut source)
+    "tab",  #118 (line in Coconut source)
+    "space",  #119 (line in Coconut source)
+    "hspace",  #120 (line in Coconut source)
+    "space1",  #121 (line in Coconut source)
+    "hspace1",  #122 (line in Coconut source)
+    "controlChar",  #123 (line in Coconut source)
+    "spaceChar",  #124 (line in Coconut source)
+    "upperChar",  #125 (line in Coconut source)
+    "lowerChar",  #126 (line in Coconut source)
+    "letterChar",  #127 (line in Coconut source)
+    "alphaNumChar",  #128 (line in Coconut source)
+    "printChar",  #129 (line in Coconut source)
+    "digitChar",  #130 (line in Coconut source)
+    "binDigitChar",  #131 (line in Coconut source)
+    "octDigitChar",  #132 (line in Coconut source)
+    "hexDigitChar",  #133 (line in Coconut source)
+    "asciiChar"]  #134 (line in Coconut source)

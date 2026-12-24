@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x94080ca
+# __coconut_hash__ = 0x6792aefe
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Media/Accept.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -298,9 +298,9 @@ if TYPE_CHECKING:  #54 (line in Coconut source)
 
         _coconut_case_x_2 = x  #59 (line in Coconut source)
         _coconut_case_other_0 = other  #59 (line in Coconut source)
-        if (defines)(_coconut_case_x_2, "__moreSpecificThan__"):  #59 (line in Coconut source)
-            return method(_coconut_case_x_2, "__moreSpecificThan__")(_coconut_case_other_0)  #59 (line in Coconut source)
-        return False  #60 (line in Coconut source)
+        if (defines)(_coconut_case_x_2, "__moreSpecificThan__"):  #61 (line in Coconut source)
+            return method(_coconut_case_x_2, "__moreSpecificThan__")(_coconut_case_other_0)  #62 (line in Coconut source)
+        return False  #63 (line in Coconut source)
 
 
 else:  #54 (line in Coconut source)
@@ -328,20 +328,20 @@ else:  #54 (line in Coconut source)
             if _coconut_match_check_2:  #59 (line in Coconut source)
                 x = _coconut_match_set_name_x  #59 (line in Coconut source)
                 other = _coconut_match_set_name_other  #59 (line in Coconut source)
-                if (defines)(x, "__moreSpecificThan__"):  #59 (line in Coconut source)
+                if (defines)(x, "__moreSpecificThan__"):  #61 (line in Coconut source)
 
-                    return _coconut_tail_call_of(method(x, "__moreSpecificThan__"))(other)  #59 (line in Coconut source)
-                else:  #59 (line in Coconut source)
+                    return _coconut_tail_call_of(method(x, "__moreSpecificThan__"))(other)  #62 (line in Coconut source)
+                else:  #61 (line in Coconut source)
                     _coconut_match_check_2 = False  #59 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #60 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #60 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #60 (line in Coconut source)
-                if not _coconut_match_kwargs:  #60 (line in Coconut source)
-                    _coconut_match_check_2 = True  #60 (line in Coconut source)
-            if _coconut_match_check_2:  #60 (line in Coconut source)
+        if not _coconut_match_check_2:  #63 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #63 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #63 (line in Coconut source)
+                if not _coconut_match_kwargs:  #63 (line in Coconut source)
+                    _coconut_match_check_2 = True  #63 (line in Coconut source)
+            if _coconut_match_check_2:  #63 (line in Coconut source)
 
-                return False  #60 (line in Coconut source)
+                return False  #63 (line in Coconut source)
 
 
 
@@ -351,67 +351,67 @@ else:  #54 (line in Coconut source)
 
 
 
-if TYPE_CHECKING:  #63 (line in Coconut source)
-    @_coconut_tco  #63 (line in Coconut source)
-    def hasExtensionParameters(tp: T.Any) -> bool:  #63 (line in Coconut source)
+if TYPE_CHECKING:  #66 (line in Coconut source)
+    @_coconut_tco  #66 (line in Coconut source)
+    def hasExtensionParameters(tp: T.Any) -> bool:  #66 (line in Coconut source)
         """
     hasExtensionParameters :: Accept a => Proxy a -> Bool
-    """  #63 (line in Coconut source)
+    """  #66 (line in Coconut source)
 
-        _coconut_case_tp_2 = tp  #68 (line in Coconut source)
-        if (defines)(_coconut_case_tp_2, "__hasExtensionParameters__"):  #68 (line in Coconut source)
-            return method(_coconut_case_tp_2, "__hasExtensionParameters__")()  #68 (line in Coconut source)
-        return False  #69 (line in Coconut source)
+        _coconut_case_tp_2 = tp  #71 (line in Coconut source)
+        if (defines)(_coconut_case_tp_2, "__hasExtensionParameters__"):  #72 (line in Coconut source)
+            return method(_coconut_case_tp_2, "__hasExtensionParameters__")()  #73 (line in Coconut source)
+        return False  #74 (line in Coconut source)
 
 
-else:  #63 (line in Coconut source)
-    @_coconut_tco  #63 (line in Coconut source)
-    @_coconut_match_params('0 tp', {"tp": 'T.Any', "return": 'bool'})  #66 (line in Coconut source)
-    def hasExtensionParameters(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #63 (line in Coconut source)
+else:  #66 (line in Coconut source)
+    @_coconut_tco  #66 (line in Coconut source)
+    @_coconut_match_params('0 tp', {"tp": 'T.Any', "return": 'bool'})  #69 (line in Coconut source)
+    def hasExtensionParameters(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #66 (line in Coconut source)
         """
     hasExtensionParameters :: Accept a => Proxy a -> Bool
-    """  #63 (line in Coconut source)
+    """  #66 (line in Coconut source)
 
-        _coconut_match_check_3 = False  # type: _coconut.bool  #63 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #63 (line in Coconut source)
+        _coconut_match_check_3 = False  # type: _coconut.bool  #66 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #66 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #63 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #63 (line in Coconut source)
-        if not _coconut_match_check_3:  #68 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #68 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #68 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #68 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_10  #68 (line in Coconut source)
-                if not _coconut_match_kwargs:  #68 (line in Coconut source)
-                    _coconut_match_check_3 = True  #68 (line in Coconut source)
-            if _coconut_match_check_3:  #68 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #68 (line in Coconut source)
-                if (defines)(tp, "__hasExtensionParameters__"):  #68 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #66 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #66 (line in Coconut source)
+        if not _coconut_match_check_3:  #71 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #71 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #71 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #71 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_10  #71 (line in Coconut source)
+                if not _coconut_match_kwargs:  #71 (line in Coconut source)
+                    _coconut_match_check_3 = True  #71 (line in Coconut source)
+            if _coconut_match_check_3:  #71 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #71 (line in Coconut source)
+                if (defines)(tp, "__hasExtensionParameters__"):  #72 (line in Coconut source)
 
-                    return _coconut_tail_call_of(method(tp, "__hasExtensionParameters__"))()  #68 (line in Coconut source)
-                else:  #68 (line in Coconut source)
-                    _coconut_match_check_3 = False  #68 (line in Coconut source)
+                    return _coconut_tail_call_of(method(tp, "__hasExtensionParameters__"))()  #73 (line in Coconut source)
+                else:  #72 (line in Coconut source)
+                    _coconut_match_check_3 = False  #71 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #69 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #69 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #69 (line in Coconut source)
-                if not _coconut_match_kwargs:  #69 (line in Coconut source)
-                    _coconut_match_check_3 = True  #69 (line in Coconut source)
-            if _coconut_match_check_3:  #69 (line in Coconut source)
+        if not _coconut_match_check_3:  #74 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #74 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #74 (line in Coconut source)
+                if not _coconut_match_kwargs:  #74 (line in Coconut source)
+                    _coconut_match_check_3 = True  #74 (line in Coconut source)
+            if _coconut_match_check_3:  #74 (line in Coconut source)
 
-                return False  #69 (line in Coconut source)
-
-
-
-        if _coconut_match_check_3 is False:  #63 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def hasExtensionParameters:', _coconut_match_args, _coconut_match_kwargs)  #63 (line in Coconut source)
+                return False  #74 (line in Coconut source)
 
 
 
+        if _coconut_match_check_3 is False:  #66 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def hasExtensionParameters:', _coconut_match_args, _coconut_match_kwargs)  #66 (line in Coconut source)
 
-__all__ = [  #72 (line in Coconut source)
-    "Accept",  #73 (line in Coconut source)
-    "parseAccept",  #74 (line in Coconut source)
-    "matches",  #75 (line in Coconut source)
-    "moreSpecificThan",  #76 (line in Coconut source)
-    "hasExtensionParameters"]  #77 (line in Coconut source)
+
+
+
+__all__ = [  #77 (line in Coconut source)
+    "Accept",  #78 (line in Coconut source)
+    "parseAccept",  #79 (line in Coconut source)
+    "matches",  #80 (line in Coconut source)
+    "moreSpecificThan",  #81 (line in Coconut source)
+    "hasExtensionParameters"]  #82 (line in Coconut source)

@@ -70,30 +70,48 @@ case def _proves:
     case(_, [Bottom(), *_], _) = True
     case(known, [], Var(a) if a in known.atoms) = True
     case(_, [x, *_], goal if x == goal) = True
-    case(known, [Var(a), *rest], goal) = _proves(known._replace(atoms=known.atoms | {a}), rest, goal)
+    case(known, [Var(a), *rest], goal) = _proves(
+        known._replace(atoms=known.atoms | {a}), rest, goal
+    )
     case(known, hypotheses, Implies(x, y)) = _proves(known, [x, *hypotheses], y)
     case(known, [And(x, y), *rest], goal) = _proves(known, [x, y, *rest], goal)
     case(known, [Implies(Top(), z), *rest], goal) = _proves(known, [z, *rest], goal)
     case(known, [Implies(Bottom(), _), *rest], goal) = _proves(known, rest, goal)
-    case(known, [Implies(And(x, y), z), *rest], goal) = _proves(known, [Implies(x, Implies(y, z)), *rest], goal)
+    case(known, [Implies(And(x, y), z), *rest], goal) = _proves(
+        known, [Implies(x, Implies(y, z)), *rest], goal
+    )
     case(known, [Implies(Or(x, y), z), *rest], goal) =
         # (a new variable, so that z isn't written twice)
         either_ = Var(Left(known.fresh))
         smaller = [Implies(either_, z), Implies(x, either_), Implies(y, either_)]
         _proves(known._replace(fresh=known.fresh + 1), [*smaller, *rest], goal)
     case(known, [Implies(Implies(x, y), z), *rest], goal) =
-        _proves(known._replace(from_implications=_adding((x, y, z), known.from_implications)), rest, goal)
+        _proves(
+            known._replace(
+                from_implications=_adding((x, y, z), known.from_implications)
+            ),
+            rest,
+            goal,
+        )
     case(known, [Implies(Var(a), z), *rest], goal) =
         _proves(known._replace(from_atoms=_adding((a, z), known.from_atoms)), rest, goal)
     # (these two have two things to prove, so they're tried after the others)
-    case(known, [Or(x, y), *rest], goal) = _proves(known, [x, *rest], goal) and _proves(known, [y, *rest], goal)
-    case(known, hypotheses, And(x, y)) = _proves(known, hypotheses, x) and _proves(known, hypotheses, y)
+    case(known, [Or(x, y), *rest], goal) = _proves(known, [x, *rest], goal) and _proves(
+        known, [y, *rest], goal
+    )
+    case(known, hypotheses, And(x, y)) = _proves(known, hypotheses, x) and _proves(
+        known, hypotheses, y
+    )
     case(known, _, goal):
         following = [(a, z) for a, z in known.from_atoms if a in known.atoms]
         if following:
             a, z = following[0]
-            return _proves(known._replace(from_atoms=_without((a, z), known.from_atoms)), [z], goal)
-        return _proves_side(known, goal) or any(_proves_by(known, entry, goal) for entry in known.from_implications)
+            return _proves(
+                known._replace(from_atoms=_without((a, z), known.from_atoms)), [z], goal
+            )
+        return _proves_side(known, goal) or any(
+            _proves_by(known, entry, goal) for entry in known.from_implications
+        )
 
 
 case def _proves_side:

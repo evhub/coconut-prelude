@@ -5,7 +5,13 @@ are transformed the same way as Bifunctors are, so these are
 Data.Bifunctor.Functor's functions, and use the same methods.
 """
 
-from prelude.Data.Bifunctor.Functor import biduplicate, biextract, bifmap, bijoin, bireturn
+from prelude.Data.Bifunctor.Functor import (
+    biduplicate,
+    biextract,
+    bifmap,
+    bijoin,
+    bireturn,
+)
 
 #: promap :: (ProfunctorFunctor t, Profunctor p) => (p :-> q) -> t p :-> t q
 promap = bifmap

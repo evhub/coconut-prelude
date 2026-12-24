@@ -30,7 +30,11 @@ def tripping[A, B](x: A, encode: A -> B, decode: B -> T.Any) -> PropertyT[T.Any,
         title = ("━━━ ", "- Original", ") (", "+ Roundtrip", " ━━━")
         return _fail_at(site, "\n".join(intermediate), Diff(*title, found))
     return _fail_at(site, "\n".join([
-        "━━━ Original ━━━", showPretty(expected), *intermediate, "━━━ Roundtrip ━━━", showPretty(decoded),
+        "━━━ Original ━━━",
+        showPretty(expected),
+        *intermediate,
+        "━━━ Roundtrip ━━━",
+        showPretty(decoded),
     ]))
 
 

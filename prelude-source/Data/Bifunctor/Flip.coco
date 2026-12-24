@@ -22,16 +22,28 @@ data Flip(runFlip) from Bifunctorial, Wrapper:
     newtype Flip p a b = Flip {runFlip :: p b a}
     """
 
-    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Flip = Flip(bimap(g, f, self.runFlip))
+    def __bimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Flip = Flip(bimap(g, f, self.runFlip))
 
     @staticmethod
     def __bipure__(a: T.Any, b: T.Any) -> Flip = Flip(bipure(b, a))
 
-    def __biliftA2__(self, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, other: Flip) -> Flip =
+    def __biliftA2__(
+        self,
+        f: (T.Any, T.Any) -> T.Any,
+        g: (T.Any, T.Any) -> T.Any,
+        other: Flip,
+    ) -> Flip =
         Flip(biliftA2(g, f, self.runFlip, other.runFlip))
 
     def __bitoList__(self) -> T.Any$[] =
-        [Right(e.x) if e `isinstance` Left else Left(e.x) for e in _bitoList(self.runFlip)]
+        [
+            Right(e.x) if e `isinstance` Left else Left(e.x)
+            for e in _bitoList(self.runFlip)
+        ]
 
     def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any = fmap(
         Flip, bitraverse(g, f, self.runFlip)

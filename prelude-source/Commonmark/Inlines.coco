@@ -130,7 +130,10 @@ data BracketedSpec(
     """
 
 
-data InlineParserSpec(inlineParserStartsWith: Maybe[T.Tuple[TokType, ...]], inlineParserParser: InlineParser[T.Any]):
+data InlineParserSpec(
+    inlineParserStartsWith: Maybe[T.Tuple[TokType, ...]],
+    inlineParserParser: InlineParser[T.Any],
+):
     """
     data InlineParserSpec m a = InlineParserSpec
       { inlineParserStartsWith :: Maybe [TokType], inlineParserParser :: InlineParser m a }
@@ -232,7 +235,10 @@ def mkInlineParser(
     delimiters = frozenset("[]").union(
         formats,
         *(
-            (spec.bracketedPrefix |> maybe$("", ident), spec.bracketedSuffixEnd |> maybe$("", ident))
+            (
+                spec.bracketedPrefix |> maybe$("", ident),
+                spec.bracketedSuffixEnd |> maybe$("", ident),
+            )
             for spec in bracketedSpecs
         )
     )
@@ -255,16 +261,26 @@ def mkInlineParser(
             toks,
         )
 
-    def go(refs: ReferenceMap, before: Chunks, toks: T.List[Tok], bottoms: _Bottoms) -> Either[ParseError, Chunks]:
+    def go(
+        refs: ReferenceMap,
+        before: Chunks,
+        toks: T.List[Tok],
+        bottoms: _Bottoms,
+    ) -> Either[ParseError, Chunks]:
         match chunks(refs, toks):
             case Right(found):
                 match processBrackets(output, bracketedSpecs, refs, before + found, bottoms):
                     case Left(st):
                         # (a link ended in the middle of a chunk, so what's after it is parsed again)
                         right: Cursor = st.rightCursor
-                        rest = ([] if right.center is None else [right.center]) + _items(right.afters)
+                        rest = ([] if right.center is None else [right.center]) + _items(
+                            right.afters
+                        )
                         return go(
-                            refs, _items(right.befores)[::-1], [t for c in rest for t in c.chunkToks], st.stackBottoms
+                            refs,
+                            _items(right.befores)[::-1],
+                            [t for c in rest for t in c.chunkToks],
+                            st.stackBottoms,
                         )
                     case done:
                         return T.cast(T.Any, done)
@@ -282,7 +298,14 @@ def _is_white(tok: Tok) -> bool = tok.tokType `isinstance` (Spaces, LineEnd)
 def _stripped(toks: T.List[Tok]) -> T.List[Tok] =
     toks[start:end] where:
         start = next((i for i, tok in enumerate(toks) if not _is_white(tok)), len(toks))
-        end = next((i + 1 for i in range(len(toks) - 1, start - 1, -1) if not _is_white(toks[i])), start)
+        end = next(
+            (
+                i + 1
+                for i in range(len(toks) - 1, start - 1, -1)
+                if not _is_white(toks[i])
+            ),
+            start,
+        )
 
 
 def _formats(specs: FormattingSpec[]) -> T.Dict[str, FormattingSpec]:
@@ -299,7 +322,10 @@ def _formats(specs: FormattingSpec[]) -> T.Dict[str, FormattingSpec]:
         )
 
     return reduce(
-        (found, spec) => {**found, spec.formattingDelimChar: joined(found.get(spec.formattingDelimChar), spec)},
+        (found, spec) => {
+            **found,
+            spec.formattingDelimChar: joined(found.get(spec.formattingDelimChar), spec),
+        },
         reversed(specs),
         {},
     )
@@ -307,15 +333,30 @@ def _formats(specs: FormattingSpec[]) -> T.Dict[str, FormattingSpec]:
 
 def _dispatch(specs: InlineParserSpec[]) -> (TokType -> InlineParser[T.Any]; T.Container[TokType]):
     """The parsers to try at each kind of token, and the kinds that have any."""
-    kinds = {kind for spec in specs for kind in maybe((), ident, spec.inlineParserStartsWith)}
-    always = choice([spec.inlineParserParser for spec in specs if not isJust(spec.inlineParserStartsWith)])
+    kinds = {
+        kind for spec in specs for kind in maybe((), ident, spec.inlineParserStartsWith)
+    }
+    always = choice(
+        [
+            spec.inlineParserParser
+            for spec in specs
+            if not isJust(spec.inlineParserStartsWith)
+        ]
+    )
     table = {
         kind: choice(
-            [spec.inlineParserParser for spec in specs if maybe(True, (kind in .), spec.inlineParserStartsWith)]
+            [
+                spec.inlineParserParser
+                for spec in specs
+                if maybe(True, (kind in .), spec.inlineParserStartsWith)
+            ]
         )
         for kind in kinds
     }
-    return (kind => table.get(kind, always), frozenset(kinds) if always is parserZero else _Everything())
+    return (
+        kind => table.get(kind, always),
+        frozenset(kinds) if always is parserZero else _Everything(),
+    )
 
 
 class _Everything:
@@ -325,15 +366,23 @@ class _Everything:
 def _plain_kinds(specs: InlineParserSpec[]) -> TokType -> bool:
     """Whether tokens of a kind are only text, for parsers with CommonMark's own."""
     others = [spec for spec in specs if spec is not defaultInlineParserSpec]
-    special = {Symbol(c) for c in "\\`&<"}.union(*(maybe((), ident, spec.inlineParserStartsWith) for spec in others))
-    ours = len(others) < len(specs) and all(isJust(spec.inlineParserStartsWith) for spec in others)
+    special = {Symbol(c) for c in "\\`&<"}.union(
+        *(maybe((), ident, spec.inlineParserStartsWith) for spec in others)
+    )
+    ours = len(others) < len(specs) and all(
+        isJust(spec.inlineParserStartsWith) for spec in others
+    )
     return kind => ours and kind not in special
 
 
-def _preceding_types(delimiters: frozenset[str], toks: T.List[Tok]) -> T.Dict[SourcePos, TokType] =
+def _preceding_types(
+    delimiters: frozenset[str],
+    toks: T.List[Tok],
+) -> T.Dict[SourcePos, TokType] =
     # (what's before each delimiter, and before each word that comes after a symbol)
     {
-        tok.tokPos: before for tok, before in zip(toks, [LineEnd()] :: map(.tokType, toks))
+        tok.tokPos: before for tok,
+        before in zip(toks, [LineEnd()] :: map(.tokType, toks))
         if tok.tokContents in delimiters or tok.tokType `isinstance` WordChars and before `isinstance` Symbol
     }
 
@@ -350,7 +399,10 @@ def _backticks(toks: T.List[Tok]) -> frozendict[int, T.Tuple[SourcePos, ...]]:
 
 def _run_length(c: str, toks: Tok[], start: int) -> int =
     """How many of this character there are in a row."""
-    next((i for i in range(start, len(toks)) if toks[i].tokContents != c), len(toks)) - start
+    (
+        next((i for i in range(start, len(toks)) if toks[i].tokContents != c), len(toks))
+        - start
+    )
 
 
 # Parsing chunks:
@@ -379,7 +431,10 @@ def _chunk(
 
 
 def _delimiter(
-    formats: T.Dict[str, FormattingSpec], delimiters: frozenset[str], st: _State, idx: int
+    formats: T.Dict[str, FormattingSpec],
+    delimiters: frozenset[str],
+    st: _State,
+    idx: int,
 ) -> _Ok | _Error:
     start = idx - st.base
     if start >= len(st.inp) or st.inp[start].tokContents not in delimiters:
@@ -416,11 +471,15 @@ async def withAttributes[A](p: InlineParser[A]) -> InlineParser[A]:
     """
     x = await p
     st = await getState
-    return option(x, st.attributeParser.__fmap__(attributes => addAttributes(attributes, x)))
+    return option(
+        x, st.attributeParser.__fmap__(attributes => addAttributes(attributes, x))
+    )
 
 
 def _inlines(
-    parsers: TokType -> InlineParser[T.Any], delimiters: frozenset[str], is_plain: TokType -> bool
+    parsers: TokType -> InlineParser[T.Any],
+    delimiters: frozenset[str],
+    is_plain: TokType -> bool,
 ) -> InlineParser[T.Any]:
     """One or more inlines, up to a delimiter."""
 
@@ -437,14 +496,23 @@ def _inlines(
         tok = await satisfyTok(tok => tok.tokContents not in delimiters)
         end = await getPosition
         output = await getOutput
-        return pure(ranged(output, SourceRange(((tok.tokPos, end),)), str_(output, tok.tokContents)))
+        return pure(
+            ranged(
+                output, SourceRange(((tok.tokPos, end),)), str_(output, tok.tokContents)
+            )
+        )
 
     return many1(_Prim(_plain_run$(delimiters, is_plain)).__alt__(withAttributes(parsed().__alt__(fallback())))).__bind__(
         found => getOutput.__fmap__(output => _joined(output, found))
     )
 
 
-def _plain_run(delimiters: frozenset[str], is_plain: TokType -> bool, st: _State, idx: int) -> _Ok | _Error:
+def _plain_run(
+    delimiters: frozenset[str],
+    is_plain: TokType -> bool,
+    st: _State,
+    idx: int,
+) -> _Ok | _Error:
     """The tokens from here that are only text, which most are, in one step."""
     toks = st.inp
     start = idx - st.base
@@ -456,7 +524,11 @@ def _plain_run(delimiters: frozenset[str], is_plain: TokType -> bool, st: _State
             tok.tokContents not in delimiters
             and is_plain(tok.tokType)
             # (which can be a hard line break)
-            and not (tok.tokType `isinstance` Spaces and after is not None and after.tokType `isinstance` LineEnd)
+            and not (
+                tok.tokType `isinstance` Spaces
+                and after is not None
+                and after.tokType `isinstance` LineEnd
+            )
             # (which can be attributes of this token)
             and (after is None or after.tokContents != "{")
         )
@@ -467,18 +539,27 @@ def _plain_run(delimiters: frozenset[str], is_plain: TokType -> bool, st: _State
     output = st.user.ipOutput
     done = _moved(None, st, idx, end + st.base)
     if not output `defines` "__ranged__":
-        return done._replace(value=_joined(output, map(_plain$(output), toks[start:end])))
+        return done._replace(
+            value=_joined(output, map(_plain$(output), toks[start:end]))
+        )
     ends = [tok.tokPos for tok in toks[start + 1 : end]] :: [done.state.pos]
     return done._replace(value=_joined(output, (
-        ranged(output, _range([tok], pos), _plain(output, tok)) for tok, pos in zip(toks[start:end], ends)
+        ranged(output, _range([tok], pos), _plain(output, tok))
+        for tok, pos in zip(toks[start:end], ends)
     )))
 
 
 def _plain(output: T.Any, tok: Tok) -> T.Any =
-    softBreak(output) if tok.tokType `isinstance` LineEnd else str_(output, tok.tokContents)
+    (
+        softBreak(output)
+        if tok.tokType `isinstance` LineEnd
+        else str_(output, tok.tokContents)
+    )
 
 
-def _joined(output: T.Any, xs: T.Any$[]) -> T.Any = reduce(mappend, xs, noContent(output))
+def _joined(output: T.Any, xs: T.Any$[]) -> T.Any = reduce(
+    mappend, xs, noContent(output)
+)
 
 
 def _range(toks: T.List[Tok], end: SourcePos) -> SourceRange =
@@ -489,7 +570,9 @@ def _range(toks: T.List[Tok], end: SourcePos) -> SourceRange =
 
 
 def _line_ranges(toks: T.List[Tok], end: SourcePos) -> (SourcePos; SourcePos)$[]:
-    n = next((i for i, tok in enumerate(toks) if tok.tokType `isinstance` LineEnd), len(toks))
+    n = next(
+        (i for i, tok in enumerate(toks) if tok.tokType `isinstance` LineEnd), len(toks)
+    )
     if n == len(toks):
         return [(toks[0].tokPos, end)] if toks else []
     if n == 0:
@@ -516,12 +599,16 @@ def _is_escapable(tok: Tok) -> bool =
     tok.tokType `isinstance` LineEnd or _is_ascii_symbol(tok)
 
 
-def _is_ascii_symbol(tok: Tok) -> bool = tok.tokType `isinstance` Symbol and tok.tokContents.isascii()
+def _is_ascii_symbol(tok: Tok) -> bool = (
+    tok.tokType `isinstance` Symbol and tok.tokContents.isascii()
+)
 
 
 def _escape(output: T.Any) -> InlineParser[T.Any] =
     satisfyTok(_is_escapable).__fmap__(tok => (
-        lineBreak(output) if tok.tokType `isinstance` LineEnd else escapedChar(output, tok.tokContents)
+        lineBreak(output)
+        if tok.tokType `isinstance` LineEnd
+        else escapedChar(output, tok.tokContents)
     ))
 
 
@@ -542,18 +629,26 @@ async def _html_inline(output: T.Any, tok: Tok) -> InlineParser[T.Any]:
 case def _default_at:
     """What a token starts, when that can be something other than itself."""
     type(output: T.Any, tok: Tok) -> InlineParser[T.Any]
-    case(output, Tok(Spaces(), _, text) as tok) = option(str_(output, text), _break(output, tok))
+    case(output, Tok(Spaces(), _, text) as tok) = option(
+        str_(output, text), _break(output, tok)
+    )
     case(output, Tok(_, _, "\\")) = option(str_(output, "\\"), _escape(output))
     case(output, Tok(_, _, "`") as tok) =
         pBacktickSpan(tok).__fmap__(either$(
-            toks => str_(output, untokenize(toks)), toks => code(output, normalizeCodeSpan(untokenize(toks)))
+            toks => str_(output, untokenize(toks)),
+            toks => code(output, normalizeCodeSpan(untokenize(toks))),
         ))
     case(output, Tok(_, _, "&")) =
         option(
-            str_(output, "&"), numEntity.__alt__(charEntity).__fmap__(toks => entity(output, "&" + untokenize(toks)))
+            str_(output, "&"),
+            numEntity.__alt__(charEntity).__fmap__(
+                toks => entity(output, "&" + untokenize(toks))
+            ),
         )
     case(output, Tok(_, _, "<") as tok) =
-        option(str_(output, "<"), try_(_autolink(output)).__alt__(_html_inline(output, tok)))
+        option(
+            str_(output, "<"), try_(_autolink(output)).__alt__(_html_inline(output, tok))
+        )
     case(_, _) = parserZero
 
 
@@ -573,7 +668,16 @@ defaultInlineParser: InlineParser[T.Any] = try_(_default_parser())
 
 #: defaultInlineParserSpec :: (Monad m, IsInline a) => InlineParserSpec m a
 defaultInlineParserSpec: InlineParserSpec = startsWith(
-    [WordChars(), LineEnd(), Spaces(), UnicodeSpace(), Symbol("\\"), Symbol("`"), Symbol("&"), Symbol("<")],
+    [
+        WordChars(),
+        LineEnd(),
+        Spaces(),
+        UnicodeSpace(),
+        Symbol("\\"),
+        Symbol("`"),
+        Symbol("&"),
+        Symbol("<"),
+    ],
     defaultInlineParser,
 )
 
@@ -616,7 +720,9 @@ def _is_in_uri(tok: Tok) -> bool = match tok.tokType:
 @do
 async def _uri_() -> InlineParser[(str; str)]:
     first = await satisfyWord(word => word.isascii() and word[0].isalpha())
-    rest = await takeWhileTok(tok => tok.tokType `isinstance` WordChars or tok.tokContents in ("+", ".", "-"))
+    rest = await takeWhileTok(
+        tok => tok.tokType `isinstance` WordChars or tok.tokContents in ("+", ".", "-")
+    )
     scheme = untokenize([first, *rest])
     await guard_(2 <= len(scheme) <= 32)
     await symbol(":")
@@ -630,14 +736,20 @@ _email_symbols = frozenset(".!#$%&'*+/=?^_`{|}~-]")
 
 
 def _is_in_email(tok: Tok) -> bool =
-    tok.tokContents in _email_symbols or tok.tokType `isinstance` WordChars and tok.tokContents.isascii()
+    (
+        tok.tokContents in _email_symbols
+        or tok.tokType `isinstance` WordChars
+        and tok.tokContents.isascii()
+    )
 
 
 @lazy
 @do
 async def _domain_part() -> InlineParser[str]:
     first = await satisfyWord(str.isascii)
-    hyphen = symbol("-").__bind__(tok => lookAhead(satisfyTok(tok => tok.tokContents != ".")).__fmap__(const(tok)))
+    hyphen = symbol("-").__bind__(
+        tok => lookAhead(satisfyTok(tok => tok.tokContents != ".")).__fmap__(const(tok))
+    )
     rest = await many(hyphen.__alt__(satisfyWord(str.isascii)))
     return pure(untokenize([first, *rest]))
 
@@ -676,12 +788,20 @@ def _linked(chunks: Chunk$[], rest: T.Any = ()) -> T.Any =
 
 def _skip_to(pos: SourcePos, chunks: T.Any) -> T.Any =
     """The chunks from the first that isn't before pos."""
-    next(rest for rest in iterate(.[1], chunks) if not rest or not posLT(rest[0].chunkPos, pos))
+    next(
+        rest
+        for rest in iterate(.[1], chunks)
+        if not rest or not posLT(rest[0].chunkPos, pos)
+    )
 
 
 def _up_to(pos: SourcePos, chunks: T.Any) -> Chunks =
     """The chunks before the one at pos."""
-    list(takewhile(chunk => not posEq(chunk.chunkPos, pos), unfold(rest => rest or None, chunks)))
+    list(
+        takewhile(
+            chunk => not posEq(chunk.chunkPos, pos), unfold(rest => rest or None, chunks)
+        )
+    )
 
 
 type _Bottoms = frozendict[str, SourcePos]
@@ -699,14 +819,20 @@ data DState(
 
 def _starting(chunks: Chunks, i: int, bottoms: _Bottoms) -> DState =
     DState(cursor, cursor, bottoms, chunks[i].chunkPos) where:
-        cursor = Cursor(chunks[i], _linked(reversed(chunks[:i])), _linked(chunks[i + 1 :]))
+        cursor = Cursor(
+            chunks[i], _linked(reversed(chunks[:i])), _linked(chunks[i + 1 :])
+        )
 
 
 def _finished(st: DState) -> Chunks = _items(st.rightCursor.befores)[::-1]
 
 
 def _is_delim(c: str, chunk: Chunk?) -> bool =
-    chunk is not None and chunk.chunkType `isinstance` Delim and T.cast(Delim, chunk.chunkType).delimType == c
+    (
+        chunk is not None
+        and chunk.chunkType `isinstance` Delim
+        and T.cast(Delim, chunk.chunkType).delimType == c
+    )
 
 
 # Emphasis:
@@ -720,11 +846,17 @@ def processEmphasis(output: T.Any, chunks: Chunks) -> Chunks:
         (
             i
             for i, chunk in enumerate(chunks)
-            if chunk.chunkType `isinstance` Delim and T.cast(Delim, chunk.chunkType).delimCanOpen
+            if chunk.chunkType `isinstance` Delim and T.cast(
+                Delim, chunk.chunkType
+            ).delimCanOpen
         ),
         None,
     )
-    return chunks if start is None else _process_emphasis(output, _starting(chunks, start, frozendict()))
+    return (
+        chunks
+        if start is None
+        else _process_emphasis(output, _starting(chunks, start, frozendict()))
+    )
 
 
 def _process_emphasis(output: T.Any, st: DState) -> Chunks:
@@ -743,18 +875,35 @@ def _process_emphasis(output: T.Any, st: DState) -> Chunks:
     bottom_key = f"{kind.delimType}{int(kind.delimCanOpen)}{n % 3}"
     opener = left.center
     if opener is not None and kind.delimSpec is not None and delimsMatch(opener, closer):
-        return _process_emphasis(output, _emphasized(output, st, opener, closer, kind.delimSpec))
+        return _process_emphasis(
+            output, _emphasized(output, st, opener, closer, kind.delimSpec)
+        )
     bottom = st.stackBottoms.get(bottom_key)
-    if opener is None or kind.delimSpec is not None and bottom is not None and posLE(opener.chunkPos, bottom):
+    if (
+        opener is None
+        or kind.delimSpec is not None
+        and bottom is not None
+        and posLE(opener.chunkPos, bottom)
+    ):
         return _process_emphasis(output, st._replace(
-            leftCursor=right, rightCursor=right.right(), stackBottoms=st.stackBottoms | {bottom_key: closer.chunkPos}
+            leftCursor=right,
+            rightCursor=right.right(),
+            stackBottoms=st.stackBottoms | {bottom_key: closer.chunkPos},
         ))
     if kind.delimSpec is not None:
         return _process_emphasis(output, st._replace(leftCursor=left.left()))
-    return _process_emphasis(output, st._replace(leftCursor=right, rightCursor=right.right()))
+    return _process_emphasis(
+        output, st._replace(leftCursor=right, rightCursor=right.right())
+    )
 
 
-def _emphasized(output: T.Any, st: DState, opener: Chunk, closer: Chunk, spec: FormattingSpec) -> DState:
+def _emphasized(
+    output: T.Any,
+    st: DState,
+    opener: Chunk,
+    closer: Chunk,
+    spec: FormattingSpec,
+) -> DState:
     """The state after what's between two delimiters has been put together."""
     left = st.leftCursor
     right = st.rightCursor
@@ -762,14 +911,24 @@ def _emphasized(output: T.Any, st: DState, opener: Chunk, closer: Chunk, spec: F
     both = min(len(opener.chunkToks), len(closer.chunkToks))
     construct, n = _constructor(output, spec, both)
     at = len(opener.chunkToks) - n
-    toks = opener.chunkToks[at:] + [tok for chunk in inside for tok in chunk.chunkToks] + closer.chunkToks[:n]
+    toks = (
+        opener.chunkToks[at:]
+        + [tok for chunk in inside for tok in chunk.chunkToks]
+        + closer.chunkToks[:n]
+    )
     made = ranged(
-        output, _range(toks, incSourceColumn(closer.chunkPos, n)), construct(unChunks(output, inside))
+        output,
+        _range(toks, incSourceColumn(closer.chunkPos, n)),
+        construct(unChunks(output, inside)),
     )
     cursor = Cursor(
         Chunk(Parsed(made), opener.chunkPos, toks),
-        (opener._replace(chunkToks=opener.chunkToks[:at]), left.befores) if at else left.befores,
-        (closer._replace(chunkToks=closer.chunkToks[n:]), right.afters) if n < len(closer.chunkToks) else right.afters,
+        (
+            opener._replace(chunkToks=opener.chunkToks[:at]), left.befores
+        ) if at else left.befores,
+        (closer._replace(chunkToks=closer.chunkToks[n:]), right.afters) if n < len(
+            closer.chunkToks
+        ) else right.afters,
     )
     return st._replace(leftCursor=cursor, rightCursor=cursor.right())
 
@@ -777,7 +936,11 @@ def _emphasized(output: T.Any, st: DState, opener: Chunk, closer: Chunk, spec: F
 case def _constructor:
     """What to do with emphasized text, and how many delimiters that uses."""
     type(output: T.Any, spec: FormattingSpec, both: int) -> (T.Any -> T.Any; int)
-    case(_, FormattingSpec(formattingDoubleMatch=Just(func), **_), both if both >= 2) = (func, 2)
+    case(
+        _,
+        FormattingSpec(formattingDoubleMatch=Just(func), **_),
+        both if both >= 2
+    ) = (func, 2)
     case(_, FormattingSpec(formattingSingleMatch=Just(func), **_), _) = (func, 1)
     case(output, spec, _) = (x => _joined(output, [c, x, c]), 1) where:
         c = str_(output, spec.formattingDelimChar)
@@ -794,11 +957,17 @@ def delimsMatch(opening: Chunk, closing: Chunk) -> bool:
         a.delimCanOpen
         and b.delimCanClose
         and a.delimType == b.delimType
-        and (not ambiguous or b.delimLength % 3 == 0 or (a.delimLength + b.delimLength) % 3 != 0)
+        and (
+            not ambiguous
+            or b.delimLength % 3 == 0
+            or (a.delimLength + b.delimLength) % 3 != 0
+        )
         and (
             b.delimSpec is None
             or isJust(b.delimSpec.formattingSingleMatch)
-            or isJust(b.delimSpec.formattingDoubleMatch) and min(len(opening.chunkToks), len(closing.chunkToks)) >= 2
+            or isJust(b.delimSpec.formattingDoubleMatch) and min(
+                len(opening.chunkToks), len(closing.chunkToks)
+            ) >= 2
         )
         and opening.chunkToks != closing.chunkToks
     )
@@ -807,7 +976,8 @@ def delimsMatch(opening: Chunk, closing: Chunk) -> bool:
 def unChunks(output: T.Any, chunks: Chunks) -> T.Any =
     """What chunks are, all together: delimiters that are left over are only text."""
     _joined(output, (
-        _with_added(chunks, i, _unchunked(output, chunk)) for i, chunk in enumerate(chunks)
+        _with_added(chunks, i, _unchunked(output, chunk)) for i,
+        chunk in enumerate(chunks)
         if not chunk.chunkType `isinstance` AddAttributes
     ))
 
@@ -824,7 +994,9 @@ case def _unchunked:
     case(output, Chunk(Delim(c, _, _, _, spec), pos, toks)) =
         ranged(output, SourceRange(((pos, incSourceColumn(pos, len(text))),)), str_(output, text)) where:
             unmatched = c if spec is None else spec.formattingWhenUnmatched
-            text = untokenize(toks) if unmatched == c else unmatched * len(untokenize(toks))
+            text = (
+                untokenize(toks) if unmatched == c else unmatched * len(untokenize(toks))
+            )
     case(output, _) = noContent(output)
 
 
@@ -832,7 +1004,11 @@ case def _unchunked:
 
 
 def processBrackets(
-    output: T.Any, specs: BracketedSpec[], refs: ReferenceMap, chunks: Chunks, bottoms: _Bottoms
+    output: T.Any,
+    specs: BracketedSpec[],
+    refs: ReferenceMap,
+    chunks: Chunks,
+    bottoms: _Bottoms,
 ) -> Either[DState, Chunks]:
     """
     processBrackets :: IsInline a =>
@@ -844,7 +1020,9 @@ def processBrackets(
         return Right(chunks)
     toks = [tok for chunk in chunks for tok in chunk.chunkToks]
     source = _Source(toks, {tok.tokPos: i for i, tok in enumerate(toks)})
-    return _process_brackets(output, specs, refs, source, _starting(chunks, start, bottoms))
+    return _process_brackets(
+        output, specs, refs, source, _starting(chunks, start, bottoms)
+    )
 
 
 data _Source(sourceToks: T.List[Tok], sourceIndex: T.Dict[SourcePos, int]):
@@ -856,7 +1034,11 @@ def _bracket_number(chunk: Chunk?) -> int =
 
 
 def _process_brackets(
-    output: T.Any, specs: BracketedSpec[], refs: ReferenceMap, source: _Source, st: DState
+    output: T.Any,
+    specs: BracketedSpec[],
+    refs: ReferenceMap,
+    source: _Source,
+    st: DState,
 ) -> Either[DState, Chunks]:
     left = st.leftCursor
     right = st.rightCursor
@@ -866,7 +1048,13 @@ def _process_brackets(
         return Right(_finished(st))
     if opener is None or posLT(opener.chunkPos, st.absoluteBottom):
         after = right.right()
-        return _process_brackets(output, specs, refs, source, DState(after, after, st.stackBottoms, closer.chunkPos))
+        return _process_brackets(
+            output,
+            specs,
+            refs,
+            source,
+            DState(after, after, st.stackBottoms, closer.chunkPos),
+        )
     if _is_delim("]", closer):
         if not _is_delim("[", opener):
             return _process_brackets(output, specs, refs, source, st._replace(
@@ -876,7 +1064,9 @@ def _process_brackets(
             ))
         if st.middleBalance != 0:
             return _process_brackets(output, specs, refs, source, st._replace(
-                leftCursor=left.left(), middleBalance=st.middleBalance + 1, middleHasBracket=True
+                leftCursor=left.left(),
+                middleBalance=st.middleBalance + 1,
+                middleHasBracket=True,
             ))
         match _bracketed(output, specs, refs, source, st, opener, closer):
             case Just((new, True)):
@@ -886,13 +1076,20 @@ def _process_brackets(
             case _:
                 # (brackets that aren't anything)
                 return _process_brackets(output, specs, refs, source, st._replace(
-                    leftCursor=left.left(), rightCursor=_fix_single_quote(right.right()), middleHasBracket=True
+                    leftCursor=left.left(),
+                    rightCursor=_fix_single_quote(right.right()),
+                    middleHasBracket=True,
                 ))
     if _is_delim("[", closer):
         return _process_brackets(output, specs, refs, source, st._replace(
-            leftCursor=right, rightCursor=right.right(), middleBalance=0, middleHasBracket=False
+            leftCursor=right,
+            rightCursor=right.right(),
+            middleBalance=0,
+            middleHasBracket=False,
         ))
-    return _process_brackets(output, specs, refs, source, st._replace(rightCursor=right.right()))
+    return _process_brackets(
+        output, specs, refs, source, st._replace(rightCursor=right.right())
+    )
 
 
 def _bracketed(
@@ -907,13 +1104,21 @@ def _bracketed(
     toks = source.sourceToks
     open_at = source.sourceIndex[opener.chunkPos]
     close_at = source.sourceIndex[closer.chunkPos]
-    text = "" if st.middleHasBracket or close_at - open_at > 1000 else untokenize(toks[open_at + 1 : close_at])
+    text = (
+        ""
+        if st.middleHasBracket or close_at - open_at > 1000
+        else untokenize(toks[open_at + 1 : close_at])
+    )
     before: Chunk? = left.befores[0] if left.befores else None
 
     def is_possible(spec: BracketedSpec) -> bool:
         bottom = st.stackBottoms.get(spec.bracketedName)
         return (bottom is None or posLT(bottom, opener.chunkPos)) and (
-            maybe(True, c => _is_delim(c, before) and len(T.cast(Chunk, before).chunkToks) == 1, spec.bracketedPrefix)
+            maybe(
+                True,
+                c => _is_delim(c, before) and len(T.cast(Chunk, before).chunkToks) == 1,
+                spec.bracketedPrefix,
+            )
         )
 
     ending: Parsec[(BracketedSpec; T.Any -> T.Any)] = choice([
@@ -931,19 +1136,39 @@ def _bracketed(
             made = ranged(
                 output,
                 _range(used, end),
-                construct(unChunks(output, processEmphasis(output, _up_to(closer.chunkPos, left.afters)))),
+                construct(
+                    unChunks(
+                        output,
+                        processEmphasis(output, _up_to(closer.chunkPos, left.afters)),
+                    )
+                ),
             )
             made_chunk = Chunk(Parsed(made), first.chunkPos, used)
             rest = _skip_to(end, right.afters)
             # (the rest of a chunk that the link ended in)
-            missing = toks[stop : source.sourceIndex[rest[0].chunkPos] if rest else len(toks)]
-            to_come = (Chunk(Parsed(noContent(output)), end, missing), rest) if missing else rest
+            missing = toks[
+                stop : source.sourceIndex[rest[0].chunkPos] if rest else len(toks)
+            ]
+            to_come = (
+                (Chunk(Parsed(noContent(output)), end, missing), rest)
+                if missing
+                else rest
+            )
             inside_done = st._replace(middleBalance=0, middleHasBracket=False)
             if not to_come:
-                return Just((inside_done._replace(rightCursor=Cursor(None, (made_chunk, start.befores), ())), False))
+                return Just(
+                    (
+                        inside_done._replace(
+                            rightCursor=Cursor(None, (made_chunk, start.befores), ())
+                        ),
+                        False,
+                    )
+                )
             return Just((inside_done._replace(
                 leftCursor=Cursor(made_chunk, start.befores, to_come),
-                rightCursor=_fix_single_quote(Cursor(to_come[0], (made_chunk, start.befores), to_come[1])),
+                rightCursor=_fix_single_quote(
+                    Cursor(to_come[0], (made_chunk, start.befores), to_come[1])
+                ),
                 stackBottoms=(
                     st.stackBottoms if spec.bracketedNests
                     else st.stackBottoms | {spec.bracketedName: opener.chunkPos}
@@ -971,9 +1196,15 @@ defaultFormattingSpecs: T.List[FormattingSpec] = [
 ]
 
 
-def _suffix(make: (str, str, T.Any) -> T.Any, refs: ReferenceMap, text: str) -> Parsec[T.Any -> T.Any] =
+def _suffix(
+    make: (str, str, T.Any) -> T.Any,
+    refs: ReferenceMap,
+    text: str,
+) -> Parsec[T.Any -> T.Any] =
     pLink(refs, text).__fmap__(info => (
-        x => addAttributes(info.linkAttributes, make(info.linkDestination, info.linkTitle, x))
+        x => addAttributes(
+            info.linkAttributes, make(info.linkDestination, info.linkTitle, x)
+        )
     ))
 
 
@@ -1002,7 +1233,9 @@ async def _inline_link_() -> Parsec[LinkInfo]:
     await symbol("(")
     await optional(whitespace)
     target = await pLinkDestination
-    title = await option("", try_(whitespace.__bind__(_ => pLinkTitle)).__fmap__(unEntity))
+    title = await option(
+        "", try_(whitespace.__bind__(_ => pLinkTitle)).__fmap__(unEntity)
+    )
     await optional(whitespace)
     await symbol(")")
     return pure(LinkInfo(untokenize(target), title))
@@ -1020,11 +1253,15 @@ async def _reference_link(refs: ReferenceMap, text: str) -> Parsec[LinkInfo]:
 
 #: pEscapedSymbol :: Monad m => ParsecT [Tok] s m Tok
 #: -- a backslash and a symbol of ASCII's are that symbol
-pEscapedSymbol: Parsec[Tok] = symbol("\\").__bind__(tok => option(tok, satisfyTok(_is_ascii_symbol)))
+pEscapedSymbol: Parsec[Tok] = symbol("\\").__bind__(
+    tok => option(tok, satisfyTok(_is_ascii_symbol))
+)
 
 #: pEscaped :: Monad m => ParsecT [Tok] s m Tok
 #: -- also with the end of a line
-pEscaped: Parsec[Tok] = symbol("\\").__bind__(tok => option(tok, satisfyTok(_is_escapable)))
+pEscaped: Parsec[Tok] = symbol("\\").__bind__(
+    tok => option(tok, satisfyTok(_is_escapable))
+)
 
 
 @lazy
@@ -1032,7 +1269,11 @@ pEscaped: Parsec[Tok] = symbol("\\").__bind__(tok => option(tok, satisfyTok(_is_
 async def _angle_destination() -> Parsec[T.List[Tok]]:
     await symbol("<")
     toks = await many(choice([
-        satisfyTok(tok => tok.tokContents not in ("<", ">", "\\", "&") and not tok.tokType `isinstance` LineEnd),
+        satisfyTok(
+            tok => tok.tokContents not in (
+                "<", ">", "\\", "&"
+            ) and not tok.tokType `isinstance` LineEnd
+        ),
         pEscaped,
         pEntity,
         symbol("&"),
@@ -1062,7 +1303,9 @@ async def _destination(parens: int, done: T.Any) -> Parsec[T.List[Tok]]:
     if tok.tokContents == "\\":
         escaped = await option(tok, satisfyTok(_is_ascii_symbol))
         return _destination(parens, (escaped, done))
-    return _destination(parens + (tok.tokContents == "(") - (tok.tokContents == ")"), (tok, done))
+    return _destination(
+        parens + (tok.tokContents == "(") - (tok.tokContents == ")"), (tok, done)
+    )
 
 
 @lazy
@@ -1082,7 +1325,11 @@ def _in_between(opening: str, closing: str) -> Parsec[T.List[Tok]]:
     @do
     async def inside() -> Parsec[T.List[Tok]]:
         await symbol(opening)
-        toks = await many(pEscapedSymbol.__alt__(satisfyTok(tok => tok.tokContents not in (opening, closing))))
+        toks = await many(
+            pEscapedSymbol.__alt__(
+                satisfyTok(tok => tok.tokContents not in (opening, closing))
+            )
+        )
         await symbol(closing)
         return pure(toks)
 
@@ -1090,14 +1337,18 @@ def _in_between(opening: str, closing: str) -> Parsec[T.List[Tok]]:
 
 
 #: pLinkTitle :: Monad m => ParsecT [Tok] s m [Tok]
-pLinkTitle: Parsec[T.List[Tok]] = choice([_in_between('"', '"'), _in_between("'", "'"), _in_between("(", ")")])
+pLinkTitle: Parsec[T.List[Tok]] = choice(
+    [_in_between('"', '"'), _in_between("'", "'"), _in_between("(", ")")]
+)
 
 
 @lazy
 @do
 async def _label() -> Parsec[str]:
     await symbol("[")
-    _, toks = await withRaw(many(pEscaped.__alt__(satisfyTok(tok => tok.tokContents not in ("]", "[")))))
+    _, toks = await withRaw(
+        many(pEscaped.__alt__(satisfyTok(tok => tok.tokContents not in ("]", "["))))
+    )
     await symbol("]")
     text = untokenize(toks)
     await guard_(len(text) <= 999)

@@ -172,7 +172,10 @@ def _fill(value: int -> T.Any, layer: T.Any) -> T.Any =
     )
 
 
-def _fold_table(layers: T.List[T.Any], combine: (int, T.Any, int -> T.Any) -> T.Any) -> T.Any:
+def _fold_table(
+    layers: T.List[T.Any],
+    combine: (int, T.Any, int -> T.Any) -> T.Any,
+) -> T.Any:
     results: T.List[T.Any] = [None] * len(layers)
 
     def fill(i: int) -> None:
@@ -229,7 +232,10 @@ def histo(alg: T.Any -> T.Any, t: T.Any) -> T.Any =
     -- like cata, but alg sees the whole history of results below each
     --  layer, as Cofree values (head is a child's result, tail its layer)
     """
-    _fold_table(_unroll(project, t)[1], (i, layer, result) => _histo_step(alg, _fill(result, layer))).head
+    _fold_table(
+        _unroll(project, t)[1],
+        (i, layer, result) => _histo_step(alg, _fill(result, layer)),
+    ).head
 
 
 def _histo_step(alg: T.Any -> T.Any, filled: T.Any) -> Cofree =
@@ -267,7 +273,9 @@ def apo(coalg: T.Any -> T.Any, seed: T.Any) -> T.Any =
     --  (and continue it with Right(seed))
     """
     _fold_table(layers, (i, layer, result) => embed(_fill(result, layer))) where:
-        layers = _unroll(coalg ..> fmap$(_unwrap_apo), seed, child => not (child `isinstance` _Done))[1]
+        layers = _unroll(
+            coalg ..> fmap$(_unwrap_apo), seed, child => not (child `isinstance` _Done)
+        )[1]
 
 
 def _unwrap_apo(e: T.Any) -> T.Any =
@@ -335,7 +343,9 @@ def elgot(alg: T.Any -> T.Any, coalg: T.Any -> T.Any, seed: T.Any) -> T.Any =
     """
     _fold_table(
         _unroll(coalg ..> either$(_Done, ident), seed)[1],
-        (i, layer, result) => layer.value if layer `isinstance` _Done else alg(_fill(result, layer)),
+        (i, layer, result) => layer.value if layer `isinstance` _Done else alg(
+            _fill(result, layer)
+        ),
     )
 
 
@@ -399,7 +409,11 @@ def mhisto(alg: (T.Any -> T.Any, T.Any -> T.Any, T.Any) -> T.Any, t: T.Any) -> T
     alg(mhisto$(alg), project, project(t))
 
 
-def mzygo(helper: T.Any -> T.Any, alg: (T.Any -> T.Any, T.Any -> T.Any, T.Any) -> T.Any, t: T.Any) -> T.Any =
+def mzygo(
+    helper: T.Any -> T.Any,
+    alg: (T.Any -> T.Any, T.Any -> T.Any, T.Any) -> T.Any,
+    t: T.Any,
+) -> T.Any =
     """
     mzygo :: (forall y. f b -> b) -> (forall y. (y -> c) -> (y -> b) -> f y -> c) -> Fix f -> c
     """

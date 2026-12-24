@@ -48,10 +48,14 @@ type DayOfMonth = int
 type DayOfYear = int
 type WeekOfYear = int
 
-January, February, March, April, May, June, July, August, September, October, November, December = range(1, 13)
+January, February, March, April, May, June, July, August, September, October, November, December = (
+    range(1, 13)
+)
 
 
-def _month_lengths(leap: bool) -> T.List[int] = [31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+def _month_lengths(leap: bool) -> T.List[int] = [
+    31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
+]
 
 
 def _clip(lo: int, hi: int, x: int) -> int = max(lo, min(hi, x))
@@ -90,7 +94,11 @@ def fromOrdinalDateValid(year: int, day_of_year: int) -> Maybe =
     import Data.Time.Calendar.OrdinalDate
     fromOrdinalDateValid :: Year -> DayOfYear -> Maybe Day
     """
-    Just(fromOrdinalDate(year, day_of_year)) if 1 <= day_of_year <= _year_length(year) else nothing
+    (
+        Just(fromOrdinalDate(year, day_of_year))
+        if 1 <= day_of_year <= _year_length(year)
+        else nothing
+    )
 
 
 # Gregorian dates:
@@ -286,7 +294,9 @@ union DayOfWeek:
         def __toEnum__(n: int) -> DayOfWeek = _days_of_week[(n - 1) % 7]
 
 
-_days_of_week: T.Tuple[DayOfWeek, ...] = (Monday(), Tuesday(), Wednesday(), Thursday(), Friday(), Saturday(), Sunday())
+_days_of_week: T.Tuple[DayOfWeek, ...] = (
+    Monday(), Tuesday(), Wednesday(), Thursday(), Friday(), Saturday(), Sunday()
+)
 
 
 def dayOfWeek(day: Day) -> DayOfWeek =
@@ -404,10 +414,16 @@ def addGregorianDurationRollOver(d: CalendarDiffDays, day: Day) -> Day =
     addDays(d.cdDays, addGregorianMonthsRollOver(d.cdMonths, day))
 
 
-def _whole_months(add_months: (int, T.Any) -> T.Any, most: int, later: T.Any, earlier: T.Any) -> int =
+def _whole_months(
+    add_months: (int, T.Any) -> T.Any,
+    most: int,
+    later: T.Any,
+    earlier: T.Any,
+) -> int =
     """The most whole months from earlier that don't go past later, given that it's most or a little less."""
     (
-        next(n for n in range(most, -1, -1) if add_months(n, earlier) <= later) if later >= earlier
+        next(n for n in range(most, -1, -1) if add_months(n, earlier) <= later)
+        if later >= earlier
         else next(n for n in range(most, 1) if add_months(n, earlier) >= later)
     )
 

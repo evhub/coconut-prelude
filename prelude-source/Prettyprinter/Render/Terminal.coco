@@ -53,7 +53,9 @@ data AnsiStyle(foreground: int?, background: int?, styles: T.Tuple[int, ...]):
         AnsiStyle(
             self.foreground ?? other.foreground,
             self.background ?? other.background,
-            self.styles + tuple(code for code in other.styles if code not in self.styles),
+            self.styles + tuple(
+                code for code in other.styles if code not in self.styles
+            ),
         )
 
 
@@ -97,7 +99,11 @@ underlined = AnsiStyle(None, None, (4,))
 def _escape(style: AnsiStyle) -> str =
     """The escape sequence that sets a style (and nothing else)."""
     "\x1b[" + ";".join(map(str, codes)) + "m" where:
-        codes = [code for code in (0, *style.styles, style.foreground, style.background) if code is not None]
+        codes = [
+            code
+            for code in (0, *style.styles, style.foreground, style.background)
+            if code is not None
+        ]
 
 
 def _style_after(styles: T.Any, elem: SimpleDoc) -> T.Any =

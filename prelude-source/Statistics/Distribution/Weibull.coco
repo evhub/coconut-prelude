@@ -21,7 +21,9 @@ data WeibullDistribution(wdShape: float, wdLambda: float) from ContDistr:
     """
     data WeibullDistribution = WD {wdShape :: Double, wdLambda :: Double}
     """
-    def __cumulative__(self, x: float) -> float = 0.0 if x < 0 else -expm1(-(x / self.wdLambda) ** self.wdShape)
+    def __cumulative__(self, x: float) -> float = (
+        0.0 if x < 0 else -expm1(-(x / self.wdLambda) ** self.wdShape)
+    )
 
     def __complCumulative__(self, x: float) -> float =
         1.0 if x < 0 else _math.exp(-(x / self.wdLambda) ** self.wdShape)
@@ -43,10 +45,16 @@ data WeibullDistribution(wdShape: float, wdLambda: float) from ContDistr:
     def __mean__(self) -> float = self.wdLambda * _math.gamma(1 + 1 / self.wdShape)
 
     def __variance__(self) -> float =
-        self.wdLambda**2 * (_math.gamma(1 + 2 / self.wdShape) - _math.gamma(1 + 1 / self.wdShape) ** 2)
+        self.wdLambda**2 * (
+            _math.gamma(1 + 2 / self.wdShape) - _math.gamma(1 + 1 / self.wdShape) ** 2
+        )
 
     def __entropy__(self) -> float =
-        m_eulerMascheroni * (1 - 1 / self.wdShape) + _math.log(self.wdLambda / self.wdShape) + 1
+        (
+            m_eulerMascheroni * (1 - 1 / self.wdShape)
+            + _math.log(self.wdLambda / self.wdShape)
+            + 1
+        )
 
     @staticmethod
     def __fromSample__(xs: float[]) -> Maybe[WeibullDistribution] =
@@ -69,7 +77,9 @@ def weibullDistrErr(shape: float, scale: float) -> Either[str, WeibullDistributi
     """
     (
         Right(WeibullDistribution(float(shape), float(scale))) if shape > 0 and scale > 0
-        else Left(f"weibullDistr: both shape and lambda must be positive. Got shape {shape} and lambda {scale}")
+        else Left(
+            f"weibullDistr: both shape and lambda must be positive. Got shape {shape} and lambda {scale}"
+        )
     )
 
 
@@ -81,7 +91,10 @@ def weibullStandard(shape: float) -> WeibullDistribution =
     weibullDistr(shape, 1.0)
 
 
-def weibullDistrApproxMeanStddevErr(m: float, s: float) -> Either[str, WeibullDistribution] =
+def weibullDistrApproxMeanStddevErr(
+    m: float,
+    s: float,
+) -> Either[str, WeibullDistribution] =
     """
     weibullDistrApproxMeanStddevErr :: Double -> Double -> Either String WeibullDistribution
     -- about what has this mean and standard deviation, if they aren't too far

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x153895ff
+# __coconut_hash__ = 0xc6b79d22
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/RebaseRelativePaths.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -182,12 +182,14 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(rebasePath)  #59 (line in Cocon
 
 @do  #70 (line in Coconut source)
 async def _suffix(  #71 (line in Coconut source)
-    make: _coconut.typing.Callable[[str, str, T.Any], T.Any], refs: ReferenceMap, name: str  #72 (line in Coconut source)
-    ) -> Parsec[_coconut.typing.Callable[[T.Any], T.Any]]:  #73 (line in Coconut source)
-    pos = await getPosition  #74 (line in Coconut source)
-    info = await pLink(refs, name)  #75 (line in Coconut source)
-    target = rebasePath(fromMaybe(pos, info.linkPos), info.linkDestination)  #76 (line in Coconut source)
-    return pure(lambda x: addAttributes(info.linkAttributes, make(target, info.linkTitle, x)))  #77 (line in Coconut source)
+    make: _coconut.typing.Callable[[str, str, T.Any], T.Any],  #72 (line in Coconut source)
+    refs: ReferenceMap,  #73 (line in Coconut source)
+    name: str  #74 (line in Coconut source)
+    ) -> Parsec[_coconut.typing.Callable[[T.Any], T.Any]]:  #75 (line in Coconut source)
+    pos = await getPosition  #76 (line in Coconut source)
+    info = await pLink(refs, name)  #77 (line in Coconut source)
+    target = rebasePath(fromMaybe(pos, info.linkPos), info.linkDestination)  #78 (line in Coconut source)
+    return pure(lambda x: addAttributes(info.linkAttributes, make(target, info.linkTitle, x)))  #79 (line in Coconut source)
 
 
 #: rebaseRelativePathsSpec :: (Monad m, IsInline il, IsBlock il bl) => SyntaxSpec m il bl
@@ -195,10 +197,11 @@ async def _suffix(  #71 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_suffix)  #70 (line in Coconut source)
 
 
-rebaseRelativePathsSpec = SyntaxSpec(syntaxBracketedSpecs=[  #81 (line in Coconut source)
-    imageSpec._replace(bracketedSuffix=_coconut_partial(_suffix, image)), linkSpec._replace(bracketedSuffix=_coconut_partial(_suffix, link))])  #82 (line in Coconut source)
+rebaseRelativePathsSpec = SyntaxSpec(syntaxBracketedSpecs=[  #83 (line in Coconut source)
+    imageSpec._replace(bracketedSuffix=_coconut_partial(_suffix, image)),  #84 (line in Coconut source)
+    linkSpec._replace(bracketedSuffix=_coconut_partial(_suffix, link))])  #85 (line in Coconut source)
 
 
-__all__ = [  #86 (line in Coconut source)
-    "rebasePath",  #87 (line in Coconut source)
-    "rebaseRelativePathsSpec"]  #88 (line in Coconut source)
+__all__ = [  #89 (line in Coconut source)
+    "rebasePath",  #90 (line in Coconut source)
+    "rebaseRelativePathsSpec"]  #91 (line in Coconut source)

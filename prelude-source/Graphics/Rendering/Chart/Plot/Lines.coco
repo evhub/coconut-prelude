@@ -11,15 +11,32 @@ from prelude.base.types import Unit
 from prelude.Control.Lens.Lens import field
 from prelude.Control.Lens.Type import Lens
 from prelude.Graphics.Rendering.Chart.Backend.Impl import BackendProgram, withLineStyle
-from prelude.Graphics.Rendering.Chart.Backend.Types import LineCapRound, LineJoinRound, LineStyle
-from prelude.Graphics.Rendering.Chart.Drawing import alignStrokePoints, defaultColorSeq, strokePointPath
-from prelude.Graphics.Rendering.Chart.Geometry import Limit, LMax, LMin, LValue, Point, Rect
+from prelude.Graphics.Rendering.Chart.Backend.Types import (
+    LineCapRound,
+    LineJoinRound,
+    LineStyle,
+)
+from prelude.Graphics.Rendering.Chart.Drawing import (
+    alignStrokePoints,
+    defaultColorSeq,
+    strokePointPath,
+)
+from prelude.Graphics.Rendering.Chart.Geometry import (
+    Limit,
+    LMax,
+    LMin,
+    LValue,
+    Point,
+    Rect,
+)
 from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, toPlot
 
 
 #: defaultPlotLineStyle :: LineStyle
 #: -- lines of a width of 2 (1 in Haskell)
-defaultPlotLineStyle: LineStyle = LineStyle(2, defaultColorSeq$[0], (), LineCapRound(), LineJoinRound())
+defaultPlotLineStyle: LineStyle = LineStyle(
+    2, defaultColorSeq$[0], (), LineCapRound(), LineJoinRound()
+)
 
 
 data PlotLines[X, Y](
@@ -37,13 +54,20 @@ data PlotLines[X, Y](
         limits = [p for line in self.limit_values for p in line]
         return Plot(
             place => withLineStyle(self.style, _drawn([
-                *([place(LValue(x), LValue(y)) for x, y in line] for line in self.values),
+                *(
+                    [place(LValue(x), LValue(y)) for x, y in line]
+                    for line in self.values
+                ),
                 *([place(x, y) for x, y in line] for line in self.limit_values),
             ])),
             [(self.title, _in_legend$(self.style))],
             (
-                [x for line in self.values for x, _ in line] + [x.value for x, _ in limits if x `isinstance` LValue],
-                [y for line in self.values for _, y in line] + [y.value for _, y in limits if y `isinstance` LValue],
+                [x for line in self.values for x, _ in line] + [
+                    x.value for x, _ in limits if x `isinstance` LValue
+                ],
+                [y for line in self.values for _, y in line] + [
+                    y.value for _, y in limits if y `isinstance` LValue
+                ],
             ),
         )
 
@@ -67,13 +91,16 @@ def _line(points: Point[]) -> BackendProgram[Unit] =
     uneven (Haskell does that to every line, in pictures made of pixels).
     """
     alignStrokePoints(points).__bind__(strokePointPath) if points and (
-        all(p.x == points[0].x for p in points) or all(p.y == points[0].y for p in points)
+        all(p.x == points[0].x for p in points)
+        or all(p.y == points[0].y for p in points)
     ) else strokePointPath(points)
 
 
 def _in_legend(style: LineStyle, r: Rect) -> BackendProgram[Unit]:
     middle = (r.start.y + r.end.y) / 2
-    return withLineStyle(style, _line([Point(r.start.x, middle), Point(r.end.x, middle)]))
+    return withLineStyle(
+        style, _line([Point(r.start.x, middle), Point(r.end.x, middle)])
+    )
 
 
 def hlinePlot(title: str, style: LineStyle, y: T.Any) -> Plot[T.Any, T.Any] =
@@ -81,14 +108,22 @@ def hlinePlot(title: str, style: LineStyle, y: T.Any) -> Plot[T.Any, T.Any] =
     hlinePlot :: String -> LineStyle -> b -> Plot a b
     -- a horizontal line all the way across
     """
-    toPlot(PlotLines(title, style=style, limit_values=[[(LMin(), LValue(y)), (LMax(), LValue(y))]]))
+    toPlot(
+        PlotLines(
+            title, style=style, limit_values=[[(LMin(), LValue(y)), (LMax(), LValue(y))]]
+        )
+    )
 
 
 def vlinePlot(title: str, style: LineStyle, x: T.Any) -> Plot[T.Any, T.Any] =
     """
     vlinePlot :: String -> LineStyle -> a -> Plot a b
     """
-    toPlot(PlotLines(title, style=style, limit_values=[[(LValue(x), LMin()), (LValue(x), LMax())]]))
+    toPlot(
+        PlotLines(
+            title, style=style, limit_values=[[(LValue(x), LMin()), (LValue(x), LMax())]]
+        )
+    )
 
 
 __all__ = [

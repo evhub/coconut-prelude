@@ -14,7 +14,20 @@ import cmath as _cmath
 import typing as T
 
 from prelude.base.deriving import deriving, Ord, Read
-from prelude.base.num import acos, atan2, cos, cosh, exp, log, pi, sin, sinh, sqrt, tan, tanh
+from prelude.base.num import (
+    acos,
+    atan2,
+    cos,
+    cosh,
+    exp,
+    log,
+    pi,
+    sin,
+    sinh,
+    sqrt,
+    tan,
+    tanh,
+)
 from prelude.Control.Lens.Lens import lens
 from prelude.Linear.Internal import E, Vector, component
 from prelude.Linear.Metric import dot, norm, normalize, quadrance
@@ -44,12 +57,20 @@ data Quaternion[A](e: A, v: V3[A]) from Vector[A]:
 
     def _coerce(self, x: T.Any) -> Quaternion[T.Any] = Quaternion(x, V3(0, 0, 0))
 
-    def _component(self, name: str) -> T.Any = self.e if name == "w" else self.v._component(name)
+    def _component(self, name: str) -> T.Any = (
+        self.e if name == "w" else self.v._component(name)
+    )
 
     def _with_component(self, name: str, x: T.Any) -> Quaternion[T.Any] =
-        Quaternion(x, self.v) if name == "w" else Quaternion(self.e, self.v._with_component(name, x))
+        (
+            Quaternion(x, self.v)
+            if name == "w"
+            else Quaternion(self.e, self.v._with_component(name, x))
+        )
 
-    def __fmap__[B](self, func: A -> B) -> Quaternion[B] = Quaternion(func(self.e), self.v.__fmap__(func))
+    def __fmap__[B](self, func: A -> B) -> Quaternion[B] = Quaternion(
+        func(self.e), self.v.__fmap__(func)
+    )
 
     def __mul__(self, other: T.Any) -> T.Any = self._times(other, self, other)  # type: ignore[override]
 
@@ -84,27 +105,53 @@ data Quaternion[A](e: A, v: V3[A]) from Vector[A]:
     def __signum__(self) -> T.Any = (self if m == 0 else self / sqrt(m)) where:
         m = quadrance(self)
 
-    def __exp__(self) -> T.Any = _parts(self, exp, (e, ai) => (exp(e) * cos(ai), exp(e) * sin(ai)))
+    def __exp__(self) -> T.Any = _parts(
+        self, exp, (e, ai) => (exp(e) * cos(ai), exp(e) * sin(ai))
+    )
 
     def __log__(self) -> T.Any =
         _parts(self, _log_real, (e, ai) => (log(_size(e, ai)), atan2(ai, e)))
 
     def __sqrt__(self) -> T.Any =
-        _parts(self, _sqrt_real, (e, ai) => (sqrt((_size(e, ai) + e) / 2), sqrt((_size(e, ai) - e) / 2)))
+        _parts(
+            self,
+            _sqrt_real,
+            (e, ai) => (sqrt((_size(e, ai) + e) / 2), sqrt((_size(e, ai) - e) / 2)),
+        )
 
-    def __sin__(self) -> T.Any = _parts(self, sin, (e, ai) => (sin(e) * cosh(ai), cos(e) * sinh(ai)))
+    def __sin__(self) -> T.Any = _parts(
+        self, sin, (e, ai) => (sin(e) * cosh(ai), cos(e) * sinh(ai))
+    )
 
-    def __cos__(self) -> T.Any = _parts(self, cos, (e, ai) => (cos(e) * cosh(ai), -sin(e) * sinh(ai)))
+    def __cos__(self) -> T.Any = _parts(
+        self, cos, (e, ai) => (cos(e) * cosh(ai), -sin(e) * sinh(ai))
+    )
 
     def __tan__(self) -> T.Any =
-        _parts(self, tan, (e, ai) => _scaled_down(cos(e) ** 2 + sinh(ai) ** 2, sin(e) * cos(e), sinh(ai) * cosh(ai)))
+        _parts(
+            self,
+            tan,
+            (e, ai) => _scaled_down(
+                cos(e) ** 2 + sinh(ai) ** 2, sin(e) * cos(e), sinh(ai) * cosh(ai)
+            ),
+        )
 
-    def __sinh__(self) -> T.Any = _parts(self, sinh, (e, ai) => (sinh(e) * cos(ai), cosh(e) * sin(ai)))
+    def __sinh__(self) -> T.Any = _parts(
+        self, sinh, (e, ai) => (sinh(e) * cos(ai), cosh(e) * sin(ai))
+    )
 
-    def __cosh__(self) -> T.Any = _parts(self, cosh, (e, ai) => (cosh(e) * cos(ai), sinh(e) * sin(ai)))
+    def __cosh__(self) -> T.Any = _parts(
+        self, cosh, (e, ai) => (cosh(e) * cos(ai), sinh(e) * sin(ai))
+    )
 
     def __tanh__(self) -> T.Any =
-        _parts(self, tanh, (e, ai) => _scaled_down(sinh(e) ** 2 + cos(ai) ** 2, sinh(e) * cosh(e), sin(ai) * cos(ai)))
+        _parts(
+            self,
+            tanh,
+            (e, ai) => _scaled_down(
+                sinh(e) ** 2 + cos(ai) ** 2, sinh(e) * cosh(e), sin(ai) * cos(ai)
+            ),
+        )
 
     def __asin__(self) -> T.Any = _by_complex(_cmath.asin, self, _first_axis)
 
@@ -176,14 +223,22 @@ def _sqrt_real(x: T.Any) -> T.Any =
 _first_axis: V3[T.Any] = V3(1.0, 0.0, 0.0)
 
 
-def _by_complex(func: complex -> complex, q: Quaternion[T.Any], axis: V3[T.Any]) -> Quaternion[T.Any]:
+def _by_complex(
+    func: complex -> complex,
+    q: Quaternion[T.Any],
+    axis: V3[T.Any],
+) -> Quaternion[T.Any]:
     """A function of complex numbers, whose imaginary part is along an axis if q doesn't have one."""
     length = sqrt(quadrance(q.v))
     z = func(complex(q.e, length))
     return Quaternion(z.real, (q.v / length if length else axis) * z.imag)
 
 
-def _cut(func: complex -> complex, q: Quaternion[T.Any], u: Quaternion[T.Any]) -> Quaternion[T.Any] =
+def _cut(
+    func: complex -> complex,
+    q: Quaternion[T.Any],
+    u: Quaternion[T.Any],
+) -> Quaternion[T.Any] =
     _by_complex(func, q, normalize(u.v))
 
 
@@ -290,7 +345,9 @@ _e = lens(
 )
 _i = lens(
     x => x.imag if x `isinstance` complex else x.v.x,
-    (x, i) => complex(x.real, i) if x `isinstance` complex else Quaternion(x.e, x.v._with_component("x", i)),
+    (x, i) => complex(x.real, i) if x `isinstance` complex else Quaternion(
+        x.e, x.v._with_component("x", i)
+    ),
 )
 _j = component("y")
 _k = component("z")

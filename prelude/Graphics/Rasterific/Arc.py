@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe889b19c
+# __coconut_hash__ = 0x44ae1bbf
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Graphics/Rasterific/Arc.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -165,35 +165,51 @@ else:  #12 (line in Coconut source)
     Direction = _coconut_union_Direction  #12 (line in Coconut source)
 
 def arcInDirection(  #21 (line in Coconut source)
-    center: Point, radius: float, direction: Direction, tolerance: float, start: float, end: float  #22 (line in Coconut source)
-    ) -> T.List[PathCommand]:  #23 (line in Coconut source)
+    center: Point,  #22 (line in Coconut source)
+    radius: float,  #23 (line in Coconut source)
+    direction: Direction,  #24 (line in Coconut source)
+    tolerance: float,  #25 (line in Coconut source)
+    start: float,  #26 (line in Coconut source)
+    end: float  #27 (line in Coconut source)
+    ) -> T.List[PathCommand]:  #28 (line in Coconut source)
     """
     arcInDirection :: Point -> Float -> Direction -> Float -> Float -> Float -> [PathCommand]
     -- an arc between two angles, in radians, that isn't further from a
     --  circle than the tolerance. A path that has it should already be at its
     --  start, which is where the larger angle is if it's Backward
-    """  #29 (line in Coconut source)
-    angle = end - start - max(0, ceil((end - start) / (4 * pi)) - 1) * 2 * pi if end - start > 4 * pi else end - start  #30 (line in Coconut source)
+    """  #34 (line in Coconut source)
+    angle = (  #35 (line in Coconut source)
+        end - start - max(0, ceil((end - start) / (4 * pi)) - 1) * 2 * pi  #36 (line in Coconut source)
+        if end - start > 4 * pi  #37 (line in Coconut source)
+        else end - start)  #38 (line in Coconut source)
 # (a curve for an angle a isn't right by about 2 / 27 * (a / 4) ** 6 of the radius)
-    widest = min(pi / 2, 4 * (max(tolerance, 1e-9) * 13.5 / max(abs(radius), 1e-9))**(1 / 6))  #32 (line in Coconut source)
-    amount = max(1, ceil(abs(angle) / widest))  #33 (line in Coconut source)
-    first, step = (start, angle / amount) if direction == Forward() else (start + angle, -angle / amount)  #34 (line in Coconut source)
-    handle = 4 / 3 * tan(step / 4)  #35 (line in Coconut source)
+    widest = min(  #41 (line in Coconut source)
+        pi / 2, 4 * (max(tolerance, 1e-9) * 13.5 / max(abs(radius), 1e-9))**(1 / 6))  #42 (line in Coconut source)
+    amount = max(1, ceil(abs(angle) / widest))  #44 (line in Coconut source)
+    first, step = (  #45 (line in Coconut source)
+        (start, angle / amount)  #46 (line in Coconut source)
+        if direction == Forward()  #47 (line in Coconut source)
+        else (start + angle, -angle / amount))  #48 (line in Coconut source)
+    handle = 4 / 3 * tan(step / 4)  #50 (line in Coconut source)
 
-    @_coconut_tco  #37 (line in Coconut source)
-    def segment(before: float, after: float) -> PathCommand:  #37 (line in Coconut source)
-        return _coconut_tail_call_of(PathCubicBezierCurveTo)(  #37 (line in Coconut source)
-            center + V2(cos(before) - handle * sin(before), sin(before) + handle * cos(before)) * radius,  #38 (line in Coconut source)
-            center + V2(cos(after) + handle * sin(after), sin(after) - handle * cos(after)) * radius,  #39 (line in Coconut source)
-            center + V2(cos(after), sin(after)) * radius)  #40 (line in Coconut source)
+    @_coconut_tco  #52 (line in Coconut source)
+    def segment(before: float, after: float) -> PathCommand:  #52 (line in Coconut source)
+        return _coconut_tail_call_of(PathCubicBezierCurveTo)(  #52 (line in Coconut source)
+            center + V2(  #53 (line in Coconut source)
+                cos(before) - handle * sin(before), sin(before) + handle * cos(before)  #54 (line in Coconut source)
+            ) * radius,  #55 (line in Coconut source)
+            center + V2(  #56 (line in Coconut source)
+                cos(after) + handle * sin(after), sin(after) - handle * cos(after)  #57 (line in Coconut source)
+            ) * radius,  #58 (line in Coconut source)
+            center + V2(cos(after), sin(after)) * radius)  #59 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(segment, None, lambda: {"float": lambda: float, "PathCommand": lambda: PathCommand})  #37 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(segment, None, lambda: {"float": lambda: float, "PathCommand": lambda: PathCommand})  #52 (line in Coconut source)
 
 
-    return [segment(first + i * step, first + (i + 1) * step) for i in range(amount)]  #43 (line in Coconut source)
+    return [segment(first + i * step, first + (i + 1) * step) for i in range(amount)]  #62 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(arcInDirection)  #21 (line in Coconut source)
 
 
-__all__ = ["Direction", "Forward", "Backward", "arcInDirection"]  #46 (line in Coconut source)
+__all__ = ["Direction", "Forward", "Backward", "arcInDirection"]  #65 (line in Coconut source)

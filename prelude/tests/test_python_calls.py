@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8f262331
+# __coconut_hash__ = 0xda264902
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_python_calls.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -103,33 +103,41 @@ from prelude import min  #5 (line in Coconut source)
 from prelude import round  #5 (line in Coconut source)
 from prelude import sum  #5 (line in Coconut source)
 from prelude import zip  #5 (line in Coconut source)
-from prelude.util import curried  #6 (line in Coconut source)
+from prelude.util import curried  #20 (line in Coconut source)
 
 
-def test_min_max():  #9 (line in Coconut source)
-    assert max(1, 2) == 2 and min(1, 2) == 1  #10 (line in Coconut source)
-    assert max([1, 3, 2]) == max(1, 3, 2) == 3 and min(["aa", "b"], key=len) == "b"  #11 (line in Coconut source)
-    assert min([], default=0) == 0  #12 (line in Coconut source)
-    assert reduce(max, [1, 3, 2]) == 3 and _coconut_partial(max, 3)(1) == 3  #13 (line in Coconut source)
-    assert of(of(max, 1), 2) == curried(max)(1)(2) == 2  #14 (line in Coconut source)
-
-
-
-def test_sum_any_all():  #17 (line in Coconut source)
-    assert sum([1, 2]) == 3 and sum([1, 2], 3) == 6 and sum(Just(3)) == 3  #18 (line in Coconut source)
-    assert sum([[1,], [2,]], []) == [1, 2]  #19 (line in Coconut source)
-    assert any((x > 1 for x in [1, 2])) and not all([1, 0]) and any((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), [1, 2]) and all((_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ())), Just(1))  #20 (line in Coconut source)
-    assert of(any, (_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())))([1, 2]) and of(all, (_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), []) and of(sum, [1, 2]) == 3  #21 (line in Coconut source)
+def test_min_max():  #23 (line in Coconut source)
+    assert max(1, 2) == 2 and min(1, 2) == 1  #24 (line in Coconut source)
+    assert max([1, 3, 2]) == max(1, 3, 2) == 3 and min(["aa", "b"], key=len) == "b"  #25 (line in Coconut source)
+    assert min([], default=0) == 0  #26 (line in Coconut source)
+    assert reduce(max, [1, 3, 2]) == 3 and _coconut_partial(max, 3)(1) == 3  #27 (line in Coconut source)
+    assert of(of(max, 1), 2) == curried(max)(1)(2) == 2  #28 (line in Coconut source)
 
 
 
-def test_round_abs():  #24 (line in Coconut source)
-    assert round(2.5) == 2 and round(1.26, 1) == 1.3  #25 (line in Coconut source)
-    assert abs(-2) == 2 and abs(3 + 4j) == 5 and signum(T.cast(T.Any, 3 + 4j)) == 0.6 + 0.8j and signum(-2) == -1  #26 (line in Coconut source)
+def test_sum_any_all():  #31 (line in Coconut source)
+    assert sum([1, 2]) == 3 and sum([1, 2], 3) == 6 and sum(Just(3)) == 3  #32 (line in Coconut source)
+    assert sum([[1,], [2,]], []) == [1, 2]  #33 (line in Coconut source)
+    assert (  #34 (line in Coconut source)
+        any((x > 1 for x in [1, 2]))  #35 (line in Coconut source)
+        and not all([1, 0])  #36 (line in Coconut source)
+        and any((_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), [1, 2])  #37 (line in Coconut source)
+        and all((_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ())), Just(1)))  #38 (line in Coconut source)
+    assert of(any, (_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())))([1, 2]) and of(all, (_coconut_complex_partial(_coconut.operator.gt, {1: 1}, 2, ())), []) and of(sum, [1, 2]) == 3  #40 (line in Coconut source)
 
 
 
-def test_zip_map_filter():  #29 (line in Coconut source)
-    assert (list)(zip([1,], [2,], [3,])) == [(1, 2, 3),]  #30 (line in Coconut source)
-    assert (list)(map((_coconut.operator.add), [1, 2], [3, 4])) == [4, 6]  #31 (line in Coconut source)
-    assert (list)(filter(None, [1, 0])) == [1,]  #32 (line in Coconut source)
+def test_round_abs():  #43 (line in Coconut source)
+    assert round(2.5) == 2 and round(1.26, 1) == 1.3  #44 (line in Coconut source)
+    assert (  #45 (line in Coconut source)
+        abs(-2) == 2  #46 (line in Coconut source)
+        and abs(3 + 4j) == 5  #47 (line in Coconut source)
+        and signum(T.cast(T.Any, 3 + 4j)) == 0.6 + 0.8j  #48 (line in Coconut source)
+        and signum(-2) == -1)  #49 (line in Coconut source)
+
+
+
+def test_zip_map_filter():  #53 (line in Coconut source)
+    assert (list)(zip([1,], [2,], [3,])) == [(1, 2, 3),]  #54 (line in Coconut source)
+    assert (list)(map((_coconut.operator.add), [1, 2], [3, 4])) == [4, 6]  #55 (line in Coconut source)
+    assert (list)(filter(None, [1, 0])) == [1,]  #56 (line in Coconut source)

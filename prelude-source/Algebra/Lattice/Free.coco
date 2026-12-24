@@ -23,7 +23,9 @@ data Free[A](toExpr: Expr[A]) from Monadic[A]:
     @staticmethod
     def __pure__(x: T.Any) -> Free[T.Any] = Free(Var(x))
 
-    def __fmap__[B](self, func: A -> B) -> Free[B] = Free(self.toExpr.__bind__(func ..> Var))
+    def __fmap__[B](self, func: A -> B) -> Free[B] = Free(
+        self.toExpr.__bind__(func ..> Var)
+    )
 
     def __bind__[B](self, func: A -> Free[B]) -> Free[B] = substFree(self, func)
 
@@ -31,7 +33,9 @@ data Free[A](toExpr: Expr[A]) from Monadic[A]:
 
     def __or__[B](self, other: Free[B]) -> Free[A | B] = _both(Or, self, other)
 
-    def __leq__(self, other: Free[A]) -> bool = proofSearch(Implies(self.toExpr, other.toExpr))
+    def __leq__(self, other: Free[A]) -> bool = proofSearch(
+        Implies(self.toExpr, other.toExpr)
+    )
 
     def __eq__(self, other: object) -> bool =
         other `isinstance` Free and self.__leq__(other) and other.__leq__(self)
@@ -39,7 +43,11 @@ data Free[A](toExpr: Expr[A]) from Monadic[A]:
     def __ne__(self, other: object) -> bool = not self == other
 
 
-def _both(node: (T.Any, T.Any) -> Expr[T.Any], x: Free[T.Any], y: Free[T.Any]) -> Free[T.Any] =
+def _both(
+    node: (T.Any, T.Any) -> Expr[T.Any],
+    x: Free[T.Any],
+    y: Free[T.Any],
+) -> Free[T.Any] =
     Free(node(x.toExpr, y.toExpr))
 
 

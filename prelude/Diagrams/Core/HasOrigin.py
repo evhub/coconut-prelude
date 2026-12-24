@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd130831b
+# __coconut_hash__ = 0x5769ecca
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/Core/HasOrigin.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -116,28 +116,30 @@ if TYPE_CHECKING:  #19 (line in Coconut source)
     moveOriginTo :: HasOrigin t => Point v n -> t -> t
     """  #19 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, Point, 'Point', 1)  # type: _coconut_matched_fields  #28 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, V2, 'V2', 2)  # type: _coconut_matched_fields  #28 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Point, 'Point', 1)  # type: _coconut_matched_fields  #32 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, V2, 'V2', 2)  # type: _coconut_matched_fields  #32 (line in Coconut source)
         if _coconut.bool():  #24 (line in Coconut source)
             _coconut_case_x_0 = _coconut_sentinel  #24 (line in Coconut source)
             return method(_coconut_case_x_0, "__moveOriginTo__")(p)  #24 (line in Coconut source)
         if _coconut.bool():  #25 (line in Coconut source)
             _coconut_case_xs_0 = _coconut_sentinel  #25 (line in Coconut source)
-            return rebuild(_coconut_case_xs_0, (moveOriginTo(p, x) for x in _coconut_case_xs_0))  #25 (line in Coconut source)
-        if _coconut.bool():  #26 (line in Coconut source)
-            _coconut_case_xs_1 = _coconut_sentinel  #26 (line in Coconut source)
-            return T.cast(T.Any, tuple((moveOriginTo(p, x) for x in _coconut_case_xs_1)))  #26 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(T.Mapping, _coconut.typing.cast(T.Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #27 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_0):  #27 (line in Coconut source)
-            _coconut_case_xs_2 = _coconut_sentinel  #27 (line in Coconut source)
-            return T.cast(T.Any, rebuild(_coconut_case_xs_2, ((k, moveOriginTo(p, x)) for k, x in _coconut_case_xs_2.items())))  #27 (line in Coconut source)
-        if _coconut.isinstance(p, Point) and _coconut.bool():  #28 (line in Coconut source)
-            a = _coconut_sentinel  #28 (line in Coconut source)
-            _coconut_case_item_0 = _coconut.fields_of(Point)(p)[0]  #28 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, V2)  #28 (line in Coconut source)
-            _coconut_case_x_1 = _coconut.fields_of(V2)(_coconut_case_item_0)[0]  #28 (line in Coconut source)
-            y = _coconut.fields_of(V2)(_coconut_case_item_0)[1]  #28 (line in Coconut source)
-            return translate(V2(-_coconut_case_x_1, -y), a)  #28 (line in Coconut source)
+            return rebuild(  #25 (line in Coconut source)
+                _coconut_case_xs_0, (moveOriginTo(p, x) for x in _coconut_case_xs_0))  #26 (line in Coconut source)
+        if _coconut.bool():  #28 (line in Coconut source)
+            _coconut_case_xs_1 = _coconut_sentinel  #28 (line in Coconut source)
+            return T.cast(T.Any, tuple((moveOriginTo(p, x) for x in _coconut_case_xs_1)))  #28 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(T.Mapping, _coconut.typing.cast(T.Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #29 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_0):  #30 (line in Coconut source)
+            _coconut_case_xs_2 = _coconut_sentinel  #29 (line in Coconut source)
+            return T.cast(  #29 (line in Coconut source)
+                T.Any, rebuild(_coconut_case_xs_2, ((k, moveOriginTo(p, x)) for k, x in _coconut_case_xs_2.items())))  #30 (line in Coconut source)
+        if _coconut.isinstance(p, Point) and _coconut.bool():  #32 (line in Coconut source)
+            a = _coconut_sentinel  #32 (line in Coconut source)
+            _coconut_case_item_0 = _coconut.fields_of(Point)(p)[0]  #32 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, V2)  #32 (line in Coconut source)
+            _coconut_case_x_1 = _coconut.fields_of(V2)(_coconut_case_item_0)[0]  #32 (line in Coconut source)
+            y = _coconut.fields_of(V2)(_coconut_case_item_0)[1]  #32 (line in Coconut source)
+            return translate(V2(-_coconut_case_x_1, -y), a)  #32 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #19 (line in Coconut source)
@@ -184,63 +186,65 @@ else:  #19 (line in Coconut source)
                 p = _coconut_match_set_name_p  #25 (line in Coconut source)
                 xs = _coconut_match_set_name_xs  #25 (line in Coconut source)
 
-                return _coconut_tail_call_of(rebuild)(xs, (moveOriginTo(p, x) for x in xs))  #25 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #26 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #26 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #26 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #26 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #26 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_4  #26 (line in Coconut source)
-                if (_is_plain_tuple)(_coconut_match_temp_5):  #26 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_5  #26 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #26 (line in Coconut source)
-                        _coconut_match_check_0 = True  #26 (line in Coconut source)
-            if _coconut_match_check_0:  #26 (line in Coconut source)
-                p = _coconut_match_set_name_p  #26 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #26 (line in Coconut source)
-
-                return _coconut_tail_call_of(T.cast)(T.Any, tuple((moveOriginTo(p, x) for x in xs)))  #26 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #27 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #27 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #27 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #27 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #27 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_6  #27 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_7, T.Mapping):  #27 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_7  #27 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #27 (line in Coconut source)
-                        _coconut_match_check_0 = True  #27 (line in Coconut source)
-            if _coconut_match_check_0:  #27 (line in Coconut source)
-                p = _coconut_match_set_name_p  #27 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #27 (line in Coconut source)
-
-                return _coconut_tail_call_of(T.cast)(T.Any, rebuild(xs, ((k, moveOriginTo(p, x)) for k, x in xs.items())))  #27 (line in Coconut source)
+                return _coconut_tail_call_of(rebuild)(  #25 (line in Coconut source)
+                    xs, (moveOriginTo(p, x) for x in xs))  #26 (line in Coconut source)
 
         if not _coconut_match_check_0:  #28 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #28 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("a" in _coconut_match_kwargs)):  #28 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0]  #28 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("a")  #28 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, Point):  #28 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, Point, 'Point', 1)  # type: _coconut_matched_fields  #28 (line in Coconut source)
-                    _coconut_match_set_name_a = _coconut_match_temp_9  #28 (line in Coconut source)
-                    if _coconut_match_temp_10 is not None:  #28 (line in Coconut source)
-                        _coconut_match_temp_11 = _coconut_match_temp_10[0]  #28 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_11, V2):  #28 (line in Coconut source)
-                            _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_11, V2, 'V2', 2)  # type: _coconut_matched_fields  #28 (line in Coconut source)
-                            if _coconut_match_temp_12 is not None:  #28 (line in Coconut source)
-                                _coconut_match_set_name_x = _coconut_match_temp_12[0]  #28 (line in Coconut source)
-                                _coconut_match_set_name_y = _coconut_match_temp_12[1]  #28 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #28 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #28 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #28 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #28 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #28 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #28 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_4  #28 (line in Coconut source)
+                if (_is_plain_tuple)(_coconut_match_temp_5):  #28 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_5  #28 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #28 (line in Coconut source)
+                        _coconut_match_check_0 = True  #28 (line in Coconut source)
             if _coconut_match_check_0:  #28 (line in Coconut source)
-                x = _coconut_match_set_name_x  #28 (line in Coconut source)
-                y = _coconut_match_set_name_y  #28 (line in Coconut source)
-                a = _coconut_match_set_name_a  #28 (line in Coconut source)
+                p = _coconut_match_set_name_p  #28 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #28 (line in Coconut source)
 
-                return _coconut_tail_call_of(translate)(V2(-x, -y), a)  #28 (line in Coconut source)
+                return _coconut_tail_call_of(T.cast)(T.Any, tuple((moveOriginTo(p, x) for x in xs)))  #28 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #29 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #29 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #29 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #29 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #29 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_6  #29 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_7, T.Mapping):  #29 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_7  #29 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #29 (line in Coconut source)
+                        _coconut_match_check_0 = True  #29 (line in Coconut source)
+            if _coconut_match_check_0:  #29 (line in Coconut source)
+                p = _coconut_match_set_name_p  #29 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #29 (line in Coconut source)
+
+                return _coconut_tail_call_of(T.cast)(  #29 (line in Coconut source)
+                    T.Any, rebuild(xs, ((k, moveOriginTo(p, x)) for k, x in xs.items())))  #30 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #32 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #32 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("a" in _coconut_match_kwargs)):  #32 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0]  #32 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("a")  #32 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, Point):  #32 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, Point, 'Point', 1)  # type: _coconut_matched_fields  #32 (line in Coconut source)
+                    _coconut_match_set_name_a = _coconut_match_temp_9  #32 (line in Coconut source)
+                    if _coconut_match_temp_10 is not None:  #32 (line in Coconut source)
+                        _coconut_match_temp_11 = _coconut_match_temp_10[0]  #32 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_11, V2):  #32 (line in Coconut source)
+                            _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_11, V2, 'V2', 2)  # type: _coconut_matched_fields  #32 (line in Coconut source)
+                            if _coconut_match_temp_12 is not None:  #32 (line in Coconut source)
+                                _coconut_match_set_name_x = _coconut_match_temp_12[0]  #32 (line in Coconut source)
+                                _coconut_match_set_name_y = _coconut_match_temp_12[1]  #32 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #32 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #32 (line in Coconut source)
+            if _coconut_match_check_0:  #32 (line in Coconut source)
+                x = _coconut_match_set_name_x  #32 (line in Coconut source)
+                y = _coconut_match_set_name_y  #32 (line in Coconut source)
+                a = _coconut_match_set_name_a  #32 (line in Coconut source)
+
+                return _coconut_tail_call_of(translate)(V2(-x, -y), a)  #32 (line in Coconut source)
 
 
 
@@ -250,44 +254,44 @@ else:  #19 (line in Coconut source)
 
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #31 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #35 (line in Coconut source)
 
-@_coconut_tco  #31 (line in Coconut source)
-def moveOriginBy(v: Vector, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #31 (line in Coconut source)
+@_coconut_tco  #35 (line in Coconut source)
+def moveOriginBy(v: Vector, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #35 (line in Coconut source)
     """
     moveOriginBy :: HasOrigin t => v n -> t -> t
-    """  #34 (line in Coconut source)
-    return _coconut_tail_call_of(moveOriginTo)(P(v), x)  #35 (line in Coconut source)
+    """  #38 (line in Coconut source)
+    return _coconut_tail_call_of(moveOriginTo)(P(v), x)  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveOriginBy)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveOriginBy)  #35 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #38 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #42 (line in Coconut source)
 
-@_coconut_tco  #38 (line in Coconut source)
-def moveTo(p: Point, x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #38 (line in Coconut source)
+@_coconut_tco  #42 (line in Coconut source)
+def moveTo(p: Point, x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #42 (line in Coconut source)
     """
     moveTo :: HasOrigin t => Point v n -> t -> t
     -- moves something so that its origin is at p
-    """  #42 (line in Coconut source)
-    return _coconut_tail_call_of(moveOriginTo)(P(V2(-p.unP.x, -p.unP.y)), x)  #43 (line in Coconut source)
+    """  #46 (line in Coconut source)
+    return _coconut_tail_call_of(moveOriginTo)(P(V2(-p.unP.x, -p.unP.y)), x)  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveTo)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveTo)  #42 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #46 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #50 (line in Coconut source)
 
-@_coconut_tco  #46 (line in Coconut source)
-def place(x: _coconut_typevar_A_3, p: Point) -> _coconut_typevar_A_3:  #46 (line in Coconut source)
+@_coconut_tco  #50 (line in Coconut source)
+def place(x: _coconut_typevar_A_3, p: Point) -> _coconut_typevar_A_3:  #50 (line in Coconut source)
     """
     place :: HasOrigin t => t -> Point v n -> t
-    """  #49 (line in Coconut source)
-    return _coconut_tail_call_of(moveTo)(p, x)  #50 (line in Coconut source)
+    """  #53 (line in Coconut source)
+    return _coconut_tail_call_of(moveTo)(p, x)  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(place)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(place)  #50 (line in Coconut source)
 
 
-__all__ = ["moveOriginTo", "moveOriginBy", "moveTo", "place"]  #53 (line in Coconut source)
+__all__ = ["moveOriginTo", "moveOriginBy", "moveTo", "place"]  #57 (line in Coconut source)

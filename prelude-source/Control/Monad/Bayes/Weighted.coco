@@ -7,7 +7,17 @@ the products of its factors.
 
 import typing as T
 
-from prelude.Control.Monad.Bayes.Internal import At, Done, Lift, Measure, Score, Step, again, resume, start
+from prelude.Control.Monad.Bayes.Internal import (
+    At,
+    Done,
+    Lift,
+    Measure,
+    Score,
+    Step,
+    again,
+    resume,
+    start,
+)
 from prelude.Numeric.Log import Log
 
 

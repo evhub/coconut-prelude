@@ -31,10 +31,19 @@ def _dependency_order(results: T.Dict[Entry, Result]) -> T.List[Entry] =
 
 case def _put_in_order:
     # (an entry stays on the stack until everything that it needs is done)
-    type(results: T.Dict[Entry, Result], done: T.Dict[Entry, None], stack: T.List[Entry]) -> T.Dict[Entry, None]
+    type(
+        results: T.Dict[Entry, Result],
+        done: T.Dict[Entry, None],
+        stack: T.List[Entry],
+    ) -> T.Dict[Entry, None]
     case(_, done, []) = done
     case(results, done, stack) =
-        waiting = [e for group in results[stack[-1]].depends for e in group if e in results and e not in done]
+        waiting = [
+            e
+            for group in results[stack[-1]].depends
+            for e in group
+            if e in results and e not in done
+        ]
         stack.extend(waiting) if waiting else done.setdefault(stack.pop())
         _put_in_order(results, done, stack)
 
@@ -52,7 +61,8 @@ def profileOf(results: T.Dict[Entry, Result]) -> T.List[ProfileEntry] =
         order = _dependency_order(results)
         number = {entry: i for i, entry in enumerate(order)}
         steps = {step: i for i, step in enumerate(sorted(
-            {step for r in results.values() for step in (r.built, r.changed)}, reverse=True
+            {step for r in results.values() for step in (r.built, r.changed)},
+            reverse=True,
         ))}
 
 
@@ -69,7 +79,12 @@ def _as_json(profile: T.List[ProfileEntry]) -> str =
         [e.prfName, round(e.prfExecution, 4), e.prfBuilt, e.prfChanged]
         + ([e.prfDepends] if e.prfDepends or e.prfTraces else [])
         + (
-            [[[t.traceMessage, round(t.traceStart, 4), round(t.traceEnd, 4)] for t in e.prfTraces]]
+            [
+                [
+                    [t.traceMessage, round(t.traceStart, 4), round(t.traceEnd, 4)]
+                    for t in e.prfTraces
+                ]
+            ]
             if e.prfTraces
             else []
         )
@@ -81,7 +96,9 @@ case def _allocate:
     # (each goes on the first line where the one before it has ended)
     type(lines: T.Tuple[float, ...], trace: Trace) -> (T.Tuple[float, ...]; int)
     case(lines, trace) = ((*lines[:line], trace.traceEnd, *lines[line + 1 :]), line) where:
-        line = next((i for i, end in enumerate(lines) if end <= trace.traceStart), len(lines))
+        line = next(
+            (i for i, end in enumerate(lines) if end <= trace.traceStart), len(lines)
+        )
 
 
 def _trace_events(process: int, traces: T.List[Trace]) -> T.Any$[] = map(
@@ -115,7 +132,9 @@ def _longest(xs: (float; str)$[]) -> str = max(xs, default=None) |> found => (
 )
 
 
-def _time(traces: Trace$[]) -> float = sum(trace.traceEnd - trace.traceStart for trace in traces)
+def _time(traces: Trace$[]) -> float = sum(
+    trace.traceEnd - trace.traceStart for trace in traces
+)
 
 
 def _summary(profile: T.List[ProfileEntry]) -> T.List[str] =

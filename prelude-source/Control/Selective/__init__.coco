@@ -15,7 +15,16 @@ define __select__ for a type to do something else.
 
 import typing as T
 
-from prelude.base.classes import \fmap, asTypeOf, bind, liftA2, mappend, mempty, pure, Polymorphic
+from prelude.base.classes import (
+    \fmap,
+    asTypeOf,
+    bind,
+    liftA2,
+    mappend,
+    mempty,
+    pure,
+    Polymorphic,
+)
 from prelude.base.enum import enumFromTo, minBound, maxBound
 from prelude.base.foldable import foldr
 from prelude.base.instances import defines, method
@@ -43,9 +52,17 @@ case def select:
     --  if possible) for a Right
     """
     type(x: T.Any, y: T.Any) -> T.Any
-    case(x `isinstance` Polymorphic, y if not (y `isinstance` Polymorphic)) = select(x `asTypeOf` y, y)
+    case(
+        x `isinstance` Polymorphic,
+        y if not (y `isinstance` Polymorphic)
+    ) = select(x `asTypeOf` y, y)
     case(x, y if x `defines` "__select__") = method(x, "__select__")(y `asTypeOf` x)
-    case(x, y if x `defines` "__ap__" and not (x `defines` "__bind__" or x `defines` "__join__")) = selectA(x, y)
+    case(
+        x,
+        y
+        if x `defines` "__ap__"
+        and not (x `defines` "__bind__" or x `defines` "__join__")
+    ) = selectA(x, y)
     case(x, y) = selectM(x, y)
 
 
@@ -92,14 +109,23 @@ def branch(x: T.Any, left: T.Any, right: T.Any) -> T.Any =
     """
     branch :: Selective f => f (Either a b) -> f (a -> c) -> f (b -> c) -> f c
     """
-    select(select(x |> fmap$(either$(Left, Left ..> Right)), left |> fmap$(f => f ..> Right)), right)
+    select(
+        select(
+            x |> fmap$(either$(Left, Left ..> Right)), left |> fmap$(f => f ..> Right)
+        ),
+        right,
+    )
 
 
 def ifS(cond: T.Any, m1: T.Any, m2: T.Any) -> T.Any =
     """
     ifS :: Selective f => f Bool -> f a -> f a -> f a
     """
-    branch(cond |> fmap$(c => Left(()) if c else Right(())), m1 |> fmap$(const), m2 |> fmap$(const))
+    branch(
+        cond |> fmap$(c => Left(()) if c else Right(())),
+        m1 |> fmap$(const),
+        m2 |> fmap$(const),
+    )
 
 
 def whenS(cond: T.Any, m: T.Any) -> T.Any =
@@ -152,7 +178,11 @@ def orElse(m1: T.Any, m2: T.Any) -> T.Any =
     orElse :: (Selective f, Semigroup e) => f (Either e a) -> f (Either e a) -> f (Either e a)
     -- the first Right, or the errors of both
     """
-    branch(m1, m2 |> fmap$(e2 => e1 => either(x => Left(e1 `mappend` x), Right, e2)), pure(Right))
+    branch(
+        m1,
+        m2 |> fmap$(e2 => e1 => either(x => Left(e1 `mappend` x), Right, e2)),
+        pure(Right),
+    )
 
 
 def andAlso(m1: T.Any, m2: T.Any) -> T.Any =
@@ -188,7 +218,10 @@ def untilRight(m: T.Any) -> T.Any =
     untilRight :: (Monoid a, Selective f) => f (Either a b) -> f (a, b)
     -- runs m until it gives a Right, combining the Lefts (f has to be a Monad)
     """
-    loopM(acc => m |> fmap$(either$(x => Left(acc `mappend` x), y => Right((acc, y)))), mempty)
+    loopM(
+        acc => m |> fmap$(either$(x => Left(acc `mappend` x), y => Right((acc, y)))),
+        mempty,
+    )
 
 
 # Choosing by value:
@@ -244,9 +277,13 @@ data Over[M](getOver: M) from Wrapper:
     @classmethod
     def __pure__(cls, x: T.Any) -> Over[T.Any] = Over(mempty)
 
-    def __ap__(self, other: Over[M]) -> Over[M] = Over(self.getOver `mappend` other.getOver)
+    def __ap__(self, other: Over[M]) -> Over[M] = Over(
+        self.getOver `mappend` other.getOver
+    )
 
-    def __select__(self, other: Over[M]) -> Over[M] = Over(self.getOver `mappend` other.getOver)
+    def __select__(self, other: Over[M]) -> Over[M] = Over(
+        self.getOver `mappend` other.getOver
+    )
 
 
 data Under[M](getUnder: M) from Wrapper:
@@ -260,7 +297,9 @@ data Under[M](getUnder: M) from Wrapper:
     @classmethod
     def __pure__(cls, x: T.Any) -> Under[T.Any] = Under(mempty)
 
-    def __ap__(self, other: Under[M]) -> Under[M] = Under(self.getUnder `mappend` other.getUnder)
+    def __ap__(self, other: Under[M]) -> Under[M] = Under(
+        self.getUnder `mappend` other.getUnder
+    )
 
     def __select__(self, other: Under[M]) -> Under[M] = self
 

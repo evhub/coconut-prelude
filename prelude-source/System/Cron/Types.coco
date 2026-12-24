@@ -132,13 +132,22 @@ case def _within:
     type(least: int, most: int, field: BaseField | CronField) -> bool
     case(_, _, Star()) = True
     case(least, most, SpecificField(n)) = least <= n <= most
-    case(least, most, RangeField(begin, end)) = least <= begin <= most and least <= end <= most
+    case(least, most, RangeField(begin, end)) = (
+        least <= begin <= most and least <= end <= most
+    )
     case(least, most, Field(f)) = _within(least, most, f)
     case(least, most, ListField(fs)) = all(map(_within$(least, most), toList(fs)))
-    case(least, most, StepField(f, step)) = _within(least, most, f) and least <= step <= most
+    case(least, most, StepField(f, step)) = (
+        _within(least, most, f) and least <= step <= most
+    )
 
 
-def _checked[Spec](make: CronField -> Spec, least: int, most: int, field: CronField) -> Maybe[Spec] =
+def _checked[Spec](
+    make: CronField -> Spec,
+    least: int,
+    most: int,
+    field: CronField,
+) -> Maybe[Spec] =
     Just(make(field)) if _within(least, most, field) else nothing
 
 
@@ -203,7 +212,10 @@ data CronSchedule(
 #: everyMinute :: CronSchedule
 #: -- * * * * *
 everyMinute = CronSchedule(
-    Minutes(Field(Star())), Hours(Field(Star())), DaysOfMonth(Field(Star())), Months(Field(Star())),
+    Minutes(Field(Star())),
+    Hours(Field(Star())),
+    DaysOfMonth(Field(Star())),
+    Months(Field(Star())),
     DaysOfWeek(Field(Star())),
 )
 

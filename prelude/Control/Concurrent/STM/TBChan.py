@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6adac079
+# __coconut_hash__ = 0xe3ec1ada
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TBChan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -191,161 +191,164 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTBChanIO)  #41 (line in Coco
 @_coconut_tco  #48 (line in Coconut source)
 def _freed(chan: TBChan, x: Maybe[T.Any]) -> STM[Maybe[T.Any]]:  #48 (line in Coconut source)
     """What was read, once its slot counts as free."""  #49 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(maybe(pure(x), lambda _: (seqM)(modifyTVar(chan.free, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), pure(x)), x), STM.__pure__)  #50 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(  #50 (line in Coconut source)
+        maybe(pure(x), lambda _: (seqM)(modifyTVar(chan.free, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), pure(x)), x),  #51 (line in Coconut source)
+        STM.__pure__)  #52 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_freed)  #48 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #53 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #56 (line in Coconut source)
 
-@_coconut_tco  #53 (line in Coconut source)
-def readTBChan(chan: TBChan[_coconut_typevar_A_1]) -> STM[_coconut_typevar_A_1]:  #53 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def readTBChan(chan: TBChan[_coconut_typevar_A_1]) -> STM[_coconut_typevar_A_1]:  #56 (line in Coconut source)
     """
     readTBChan :: TBChan a -> STM a
-    """  #56 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTChan(chan.chan), (lambda x: (seqM)(modifyTVar(chan.free, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), STM.__pure__(x))))  #57 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTChan(chan.chan),  #60 (line in Coconut source)
+        (lambda x: (seqM)(modifyTVar(chan.free, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), STM.__pure__(x))))  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readTBChan)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readTBChan)  #56 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #60 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #65 (line in Coconut source)
 
-@_coconut_tco  #60 (line in Coconut source)
-def tryReadTBChan(chan: TBChan[_coconut_typevar_A_2]) -> STM[Maybe[_coconut_typevar_A_2]]:  #60 (line in Coconut source)
+@_coconut_tco  #65 (line in Coconut source)
+def tryReadTBChan(chan: TBChan[_coconut_typevar_A_2]) -> STM[Maybe[_coconut_typevar_A_2]]:  #65 (line in Coconut source)
     """
     tryReadTBChan :: TBChan a -> STM (Maybe a)
-    """  #63 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(tryReadTChan(chan.chan), _coconut_partial(_freed, chan))  #64 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(tryReadTChan(chan.chan), _coconut_partial(_freed, chan))  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadTBChan)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadTBChan)  #65 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #67 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #72 (line in Coconut source)
 
-@_coconut_tco  #67 (line in Coconut source)
-def peekTBChan(chan: TBChan[_coconut_typevar_A_3]) -> STM[_coconut_typevar_A_3]:  #67 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def peekTBChan(chan: TBChan[_coconut_typevar_A_3]) -> STM[_coconut_typevar_A_3]:  #72 (line in Coconut source)
     """
     peekTBChan :: TBChan a -> STM a
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(peekTChan)(chan.chan)  #71 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return _coconut_tail_call_of(peekTChan)(chan.chan)  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(peekTBChan)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(peekTBChan)  #72 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #74 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #79 (line in Coconut source)
 
-@_coconut_tco  #74 (line in Coconut source)
-def tryPeekTBChan(chan: TBChan[_coconut_typevar_A_4]) -> STM[Maybe[_coconut_typevar_A_4]]:  #74 (line in Coconut source)
+@_coconut_tco  #79 (line in Coconut source)
+def tryPeekTBChan(chan: TBChan[_coconut_typevar_A_4]) -> STM[Maybe[_coconut_typevar_A_4]]:  #79 (line in Coconut source)
     """
     tryPeekTBChan :: TBChan a -> STM (Maybe a)
-    """  #77 (line in Coconut source)
-    return _coconut_tail_call_of(tryPeekTChan)(chan.chan)  #78 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of(tryPeekTChan)(chan.chan)  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPeekTBChan)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPeekTBChan)  #79 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #81 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #86 (line in Coconut source)
 
-@_coconut_tco  #81 (line in Coconut source)
-def writeTBChan(chan: TBChan[_coconut_typevar_A_5], x: _coconut_typevar_A_5) -> STM[Unit]:  #81 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def writeTBChan(chan: TBChan[_coconut_typevar_A_5], x: _coconut_typevar_A_5) -> STM[Unit]:  #86 (line in Coconut source)
     """
     writeTBChan :: TBChan a -> a -> STM ()
-    """  #84 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))((seqM)(((bind)(readTVar(chan.free), (lambda n: check(n > 0)))), modifyTVar(chan.free, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ())))), writeTChan(  #85 (line in Coconut source)
-        chan.chan, x))  #86 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))((seqM)(((bind)(readTVar(chan.free), (lambda n: check(n > 0)))), modifyTVar(chan.free, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ())))), writeTChan(  #90 (line in Coconut source)
+        chan.chan, x))  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTBChan)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTBChan)  #86 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #90 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #95 (line in Coconut source)
 
-@_coconut_tco  #90 (line in Coconut source)
-def tryWriteTBChan(chan: TBChan[_coconut_typevar_A_6], x: _coconut_typevar_A_6) -> STM[bool]:  #90 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def tryWriteTBChan(chan: TBChan[_coconut_typevar_A_6], x: _coconut_typevar_A_6) -> STM[bool]:  #95 (line in Coconut source)
     """
     tryWriteTBChan :: TBChan a -> a -> STM Bool
     -- False if it's full
-    """  #94 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(((bind)(  #95 (line in Coconut source)
-        readTVar(chan.free),  #96 (line in Coconut source)
-            (lambda n: (seqM)((seqM)(modifyTVar(chan.free, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ()))), writeTChan(chan.chan, x)), pure(True)) if n > 0 else pure(  #98 (line in Coconut source)
-                False)))),  #99 (line in Coconut source)
-        STM.__pure__)  #102 (line in Coconut source)
+    """  #99 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(((bind)(  #100 (line in Coconut source)
+        readTVar(chan.free),  #101 (line in Coconut source)
+            (lambda n: (seqM)((seqM)(modifyTVar(chan.free, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ()))), writeTChan(chan.chan, x)), pure(True)) if n > 0 else pure(  #103 (line in Coconut source)
+                False)))),  #104 (line in Coconut source)
+        STM.__pure__)  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryWriteTBChan)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryWriteTBChan)  #95 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #105 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #110 (line in Coconut source)
 
-@_coconut_tco  #105 (line in Coconut source)
-def unGetTBChan(chan: TBChan[_coconut_typevar_A_7], x: _coconut_typevar_A_7) -> STM[Unit]:  #105 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def unGetTBChan(chan: TBChan[_coconut_typevar_A_7], x: _coconut_typevar_A_7) -> STM[Unit]:  #110 (line in Coconut source)
     """
     unGetTBChan :: TBChan a -> a -> STM ()
     -- puts an item back at the front, even if that makes it more than full
-    """  #109 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(modifyTVar(chan.free, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ()))), unGetTChan(chan.chan, x))  #110 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(modifyTVar(chan.free, (_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ()))), unGetTChan(chan.chan, x))  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unGetTBChan)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unGetTBChan)  #110 (line in Coconut source)
 
 
-@_coconut_tco  #113 (line in Coconut source)
-def isEmptyTBChan(chan: TBChan[T.Any]) -> STM[bool]:  #113 (line in Coconut source)
+@_coconut_tco  #118 (line in Coconut source)
+def isEmptyTBChan(chan: TBChan[T.Any]) -> STM[bool]:  #118 (line in Coconut source)
     """
     isEmptyTBChan :: TBChan a -> STM Bool
-    """  #116 (line in Coconut source)
-    return _coconut_tail_call_of(isEmptyTChan)(chan.chan)  #117 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    return _coconut_tail_call_of(isEmptyTChan)(chan.chan)  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTBChan)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTBChan)  #118 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
-def isFullTBChan(chan: TBChan[T.Any]) -> STM[bool]:  #120 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def isFullTBChan(chan: TBChan[T.Any]) -> STM[bool]:  #125 (line in Coconut source)
     """
     isFullTBChan :: TBChan a -> STM Bool
-    """  #123 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))((_coconut_complex_partial(_coconut.operator.le, {1: 0}, 2, ())), readTVar(chan.free))  #124 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))((_coconut_complex_partial(_coconut.operator.le, {1: 0}, 2, ())), readTVar(chan.free))  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isFullTBChan)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isFullTBChan)  #125 (line in Coconut source)
 
 
-@_coconut_tco  #127 (line in Coconut source)
-def freeSlotsTBChan(chan: TBChan[T.Any]) -> STM[int]:  #127 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def freeSlotsTBChan(chan: TBChan[T.Any]) -> STM[int]:  #132 (line in Coconut source)
     """
     freeSlotsTBChan :: TBChan a -> STM Int
     -- (less than none, if unGetTBChan put in too many)
-    """  #131 (line in Coconut source)
-    return _coconut_tail_call_of(readTVar)(chan.free)  #132 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return _coconut_tail_call_of(readTVar)(chan.free)  #137 (line in Coconut source)
 
 
 #: estimateFreeSlotsTBChan :: TBChan a -> STM Int
 #: -- (exact, here)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(freeSlotsTBChan)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(freeSlotsTBChan)  #132 (line in Coconut source)
 
 
-estimateFreeSlotsTBChan = freeSlotsTBChan  #137 (line in Coconut source)
+estimateFreeSlotsTBChan = freeSlotsTBChan  #142 (line in Coconut source)
 
 
-__all__ = [  #140 (line in Coconut source)
-    "TBChan",  #141 (line in Coconut source)
-    "newTBChan",  #142 (line in Coconut source)
-    "newTBChanIO",  #143 (line in Coconut source)
-    "readTBChan",  #144 (line in Coconut source)
-    "tryReadTBChan",  #145 (line in Coconut source)
-    "peekTBChan",  #146 (line in Coconut source)
-    "tryPeekTBChan",  #147 (line in Coconut source)
-    "writeTBChan",  #148 (line in Coconut source)
-    "tryWriteTBChan",  #149 (line in Coconut source)
-    "unGetTBChan",  #150 (line in Coconut source)
-    "isEmptyTBChan",  #151 (line in Coconut source)
-    "isFullTBChan",  #152 (line in Coconut source)
-    "freeSlotsTBChan",  #153 (line in Coconut source)
-    "estimateFreeSlotsTBChan"]  #154 (line in Coconut source)
+__all__ = [  #145 (line in Coconut source)
+    "TBChan",  #146 (line in Coconut source)
+    "newTBChan",  #147 (line in Coconut source)
+    "newTBChanIO",  #148 (line in Coconut source)
+    "readTBChan",  #149 (line in Coconut source)
+    "tryReadTBChan",  #150 (line in Coconut source)
+    "peekTBChan",  #151 (line in Coconut source)
+    "tryPeekTBChan",  #152 (line in Coconut source)
+    "writeTBChan",  #153 (line in Coconut source)
+    "tryWriteTBChan",  #154 (line in Coconut source)
+    "unGetTBChan",  #155 (line in Coconut source)
+    "isEmptyTBChan",  #156 (line in Coconut source)
+    "isFullTBChan",  #157 (line in Coconut source)
+    "freeSlotsTBChan",  #158 (line in Coconut source)
+    "estimateFreeSlotsTBChan"]  #159 (line in Coconut source)

@@ -31,7 +31,9 @@ class Relation[A](_R.Relation[A]):
     """
     __slots__ = ()
 
-    def __connect__(self, other: T.Any) -> T.Any = _symmetric(_AM.connect(_directed(self), _directed(other)))
+    def __connect__(self, other: T.Any) -> T.Any = _symmetric(
+        _AM.connect(_directed(self), _directed(other))
+    )
 
     @staticmethod
     def __vertex__[B](x: B) -> Relation[B] = vertex(x)
@@ -39,18 +41,26 @@ class Relation[A](_R.Relation[A]):
     @staticmethod
     def __mempty__() -> Relation[T.Any] = empty
 
-    def __orderKey__(self) -> T.Any = (_AM.vertexCount(self), _AM.vertexList(self), edgeCount(self), edgeList(self))
+    def __orderKey__(self) -> T.Any = (
+        _AM.vertexCount(self), _AM.vertexList(self), edgeCount(self), edgeList(self)
+    )
 
     def __showsPrec__(self, d: int) -> (str -> str) =
         showGraph(
-            d, ("vertex", "vertices", "edge", "edges"), (_AM.vertexList(self), edgeList(self), _AM._in_edges(self))
+            d,
+            ("vertex", "vertices", "edge", "edges"),
+            (_AM.vertexList(self), edgeList(self), _AM._in_edges(self)),
         )
 
 
-def _symmetric[A](g: _AM.AdjacencyMap[A]) -> Relation[A] = Relation(_AM.symmetricClosure(g).adjacencyMap)
+def _symmetric[A](g: _AM.AdjacencyMap[A]) -> Relation[A] = Relation(
+    _AM.symmetricClosure(g).adjacencyMap
+)
 
 
-def _directed[A](g: _AM.AdjacencyMap[A]) -> _AM.AdjacencyMap[A] = _AM.AdjacencyMap(g.adjacencyMap)
+def _directed[A](g: _AM.AdjacencyMap[A]) -> _AM.AdjacencyMap[A] = _AM.AdjacencyMap(
+    g.adjacencyMap
+)
 
 
 def toSymmetric[A](r: _R.Relation[A]) -> Relation[A] =

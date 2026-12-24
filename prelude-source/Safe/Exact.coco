@@ -97,7 +97,11 @@ zipExactNote = _note("Safe.Exact.zipExactNote", zipExactMay)
 zipExact = zipExactNote$("the lists have different lengths")
 
 
-def zipWithExactMay(func: (T.Any, T.Any) -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> Maybe[T.Any] =
+def zipWithExactMay(
+    func: (T.Any, T.Any) -> T.Any,
+    xs: T.Any$[],
+    ys: T.Any$[],
+) -> Maybe[T.Any] =
     """
     zipWithExactMay :: (a -> b -> c) -> [a] -> [b] -> Maybe [c]
     """
@@ -131,7 +135,12 @@ zip3ExactNote = _note("Safe.Exact.zip3ExactNote", zip3ExactMay)
 zip3Exact = zip3ExactNote$("the lists have different lengths")
 
 
-def zipWith3ExactMay(func: (T.Any, T.Any, T.Any) -> T.Any, xs: T.Any$[], ys: T.Any$[], zs: T.Any$[]) -> Maybe[T.Any] =
+def zipWith3ExactMay(
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    xs: T.Any$[],
+    ys: T.Any$[],
+    zs: T.Any$[],
+) -> Maybe[T.Any] =
     """
     zipWith3ExactMay :: (a -> b -> c -> d) -> [a] -> [b] -> [c] -> Maybe [d]
     """

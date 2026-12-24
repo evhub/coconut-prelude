@@ -62,10 +62,15 @@ def _search(next_to: T.Any -> T.Any$[], roots: T.Any$[]) -> _Step$[]:
     return unfold(step, pushed(roots, ()))
 
 
-def _next_to(g: AdjacencyMap[T.Any]) -> (T.Any -> T.List[T.Any]) = x => sorted(postSet(x, g))
+def _next_to(g: AdjacencyMap[T.Any]) -> (T.Any -> T.List[T.Any]) = x => sorted(
+    postSet(x, g)
+)
 
 
-def _in(g: AdjacencyMap[T.Any], xs: T.Any$[]) -> T.List[T.Any] = [x for x in xs if hasVertex(x, g)]
+def _in(
+    g: AdjacencyMap[T.Any],
+    xs: T.Any$[],
+) -> T.List[T.Any] = [x for x in xs if hasVertex(x, g)]
 
 
 def _grown(forest_: T.Any, step: _Step) -> T.Any:
@@ -91,7 +96,9 @@ def bfsForest[A](g: AdjacencyMap[A], xs: A$[]) -> T.List[Node[A]] =
 
 def _planted(levels: T.List[T.List[(T.Any; T.List[T.Any])]]) -> T.List[Node[T.Any]]:
     below = reduce(
-        (trees, level) => {x: Node(x, [trees[y] for y in ys]) for x, ys in level}, reversed(levels), {}
+        (trees, level) => {x: Node(x, [trees[y] for y in ys]) for x, ys in level},
+        reversed(levels),
+        {},
     )
     return list(below.values())
 
@@ -105,7 +112,15 @@ def _levels(g: AdjacencyMap[T.Any], xs: T.Any$[]) -> T.List[T.List[(T.Any; T.Lis
 
     def spread(ys: T.Any$[]) -> T.List[(T.Any; T.List[T.Any])] = [(y, found(next_to(y))) for y in ys]
 
-    return list(takewhile(bool, iterate(level => spread(flatten(ys for _, ys in level)), spread(found(_in(g, xs))))))
+    return list(
+        takewhile(
+            bool,
+            iterate(
+                level => spread(flatten(ys for _, ys in level)),
+                spread(found(_in(g, xs))),
+            ),
+        )
+    )
 
 
 def bfs[A](g: AdjacencyMap[A], xs: A$[]) -> T.List[T.List[A]] =
@@ -142,10 +157,21 @@ def topSort[A](g: AdjacencyMap[A]) -> Either[NonEmpty[A], T.List[A]]:
     steps = list(_search(x => reversed(_next_to(g)(x)), reversed(vertexList(g))))
     left_at = {step.x: i for i, step in enumerate(steps) if step `isinstance` _Exit}
     # an edge to a vertex that hasn't been left yet goes back to it
-    back = next((i for i, step in enumerate(steps) if step `isinstance` _Again and left_at[step.x] > i), None)
+    back = next(
+        (
+            i
+            for i, step in enumerate(steps)
+            if step `isinstance` _Again and left_at[step.x] > i
+        ),
+        None,
+    )
     if back is None:
         return Right(list(left_at)[::-1])
-    way = [step.x for step in steps$[:back] if step `isinstance` _Enter and left_at[step.x] > back]
+    way = [
+        step.x
+        for step in steps$[:back]
+        if step `isinstance` _Enter and left_at[step.x] > back
+    ]
     return Left(_nonempty(way$[way.index(steps[back].x) :]))
 
 
@@ -161,12 +187,21 @@ def scc[A](g: AdjacencyMap[A]) -> AdjacencyMap[_NonEmptyMap[A]]:
     --  vertices that can reach each other
     """
     # (Kosaraju's algorithm)
-    left = [step.x for step in _search(_next_to(g), vertexList(g)) if step `isinstance` _Exit]
-    components = [f{*_tree_values(t)} for t in dfsForestFrom(transpose(g), reversed(left))]
+    left = [
+        step.x for step in _search(_next_to(g), vertexList(g)) if step `isinstance` _Exit
+    ]
+    components = [
+        f{*_tree_values(t)} for t in dfsForestFrom(transpose(g), reversed(left))
+    ]
     index = {x: i for i, xs in enumerate(components) for x in xs}
-    graphs = [_NonEmptyMap(frozendict({x: g.adjacencyMap[x] & xs for x in xs})) for xs in components]
+    graphs = [
+        _NonEmptyMap(frozendict({x: g.adjacencyMap[x] & xs for x in xs}))
+        for xs in components
+    ]
     joined = gmap(index[], g).adjacencyMap
-    return gmap(graphs[], AdjacencyMap(frozendict({i: js - f{i} for i, js in joined.items()})))
+    return gmap(
+        graphs[], AdjacencyMap(frozendict({i: js - f{i} for i, js in joined.items()}))
+    )
 
 
 def _tree_values(t: Node[T.Any]) -> T.Any$[] =
@@ -188,11 +223,15 @@ def isDfsForestOf[A](trees: T.List[Node[A]], g: AdjacencyMap[A]) -> bool:
         return (
             stack[0],
             reduce(
-                (below, sub) => ((True, sub), below), reversed(t.subForest), ((False, t), rest)
+                (below, sub) => ((True, sub), below),
+                reversed(t.subForest),
+                ((False, t), rest),
             ) if entering else rest,
         )
 
-    steps = list(unfold(step, reduce((below, t) => ((True, t), below), reversed(trees), ())))
+    steps = list(
+        unfold(step, reduce((below, t) => ((True, t), below), reversed(trees), ()))
+    )
     entered = [t.rootLabel for entering, t in steps if entering]
     when_entered = {t.rootLabel: i for i, (entering, t) in enumerate(steps) if entering}
     return len(when_entered) == len(entered) and f{*entered} == vertexSet(g) and all(
@@ -206,7 +245,9 @@ def isTopSortOf[A](xs: A[], g: AdjacencyMap[A]) -> bool:
     """isTopSortOf :: Ord a => [a] -> AdjacencyMap a -> Bool"""
     last = {x: i for i, x in enumerate(xs)}
     first = {x: i for i, x in reversed(list(enumerate(xs)))}
-    return f{*xs} == vertexSet(g) and all(last[x] < first[y] for x, ys in g.adjacencyMap.items() for y in ys)
+    return f{*xs} == vertexSet(g) and all(
+        last[x] < first[y] for x, ys in g.adjacencyMap.items() for y in ys
+    )
 
 
 __all__ = [

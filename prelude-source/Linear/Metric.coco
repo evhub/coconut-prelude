@@ -91,4 +91,6 @@ def project(u: T.Any, v: T.Any) -> T.Any =
     (dot(v, u) / quadrance(u)) *^ u
 
 
-__all__ = ["dot", "quadrance", "qd", "distance", "norm", "signorm", "normalize", "project"]
+__all__ = [
+    "dot", "quadrance", "qd", "distance", "norm", "signorm", "normalize", "project"
+]

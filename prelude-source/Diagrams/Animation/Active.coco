@@ -19,13 +19,23 @@ from prelude.Linear.Affine import Point
 class _ActiveDiagram:
     """Everything is done to each of its values."""
 
-    def __moveOriginTo__(self, p: Point) -> Active[T.Any] = T.cast(Active[T.Any], self).__fmap__(moveOriginTo$(p))
+    def __moveOriginTo__(self, p: Point) -> Active[T.Any] = T.cast(
+        Active[T.Any], self
+    ).__fmap__(moveOriginTo$(p))
 
-    def __transform__(self, t: Transformation) -> Active[T.Any] = T.cast(Active[T.Any], self).__fmap__(transform$(t))
+    def __transform__(self, t: Transformation) -> Active[T.Any] = T.cast(
+        Active[T.Any], self
+    ).__fmap__(transform$(t))
 
-    def __applyStyle__(self, style: Style) -> Active[T.Any] = T.cast(Active[T.Any], self).__fmap__(applyStyle$(style))
+    def __applyStyle__(self, style: Style) -> Active[T.Any] = T.cast(
+        Active[T.Any], self
+    ).__fmap__(applyStyle$(style))
 
-    def __juxtapose__(self, v: Vector, other: Active[T.Any]) -> Active[T.Any] = liftA2(juxtapose$(v), self, other)
+    def __juxtapose__(
+        self,
+        v: Vector,
+        other: Active[T.Any],
+    ) -> Active[T.Any] = liftA2(juxtapose$(v), self, other)
 
 
 __all__: T.List[str] = []

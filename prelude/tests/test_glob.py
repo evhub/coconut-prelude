@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xee209653
+# __coconut_hash__ = 0xe45413c9
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_glob.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -118,12 +118,12 @@ from prelude.System.FilePath.Glob import matchDefault  #9 (line in Coconut sourc
 from prelude.System.FilePath.Glob import matchWith  #9 (line in Coconut source)
 from prelude.System.FilePath.Glob import simplify  #9 (line in Coconut source)
 from prelude.System.FilePath.Glob import tryCompileWith  #9 (line in Coconut source)
-from prelude.System.FilePath.Glob.Primitive import charRange  #22 (line in Coconut source)
-from prelude.System.FilePath.Glob.Primitive import literal  #22 (line in Coconut source)
-from prelude.System.FilePath.Glob.Primitive import numberRange  #22 (line in Coconut source)
-from prelude.System.FilePath.Glob.Primitive import recursiveWildcard  #22 (line in Coconut source)
-from prelude.System.FilePath.Glob.Primitive import singleWildcard  #22 (line in Coconut source)
-from prelude.System.FilePath.Glob.Primitive import wildcard  #22 (line in Coconut source)
+from prelude.System.FilePath.Glob.Primitive import charRange  #29 (line in Coconut source)
+from prelude.System.FilePath.Glob.Primitive import literal  #29 (line in Coconut source)
+from prelude.System.FilePath.Glob.Primitive import numberRange  #29 (line in Coconut source)
+from prelude.System.FilePath.Glob.Primitive import recursiveWildcard  #29 (line in Coconut source)
+from prelude.System.FilePath.Glob.Primitive import singleWildcard  #29 (line in Coconut source)
+from prelude.System.FilePath.Glob.Primitive import wildcard  #29 (line in Coconut source)
 
 
 MATCHES = """
@@ -137,7 +137,7 @@ foo.[c-h]|foo.e ; foo.[c-h]|foo.f ; foo.[c-h]|foo.h ; <->3foo|123foo ; <10-15>3f
 [abc|[abc ; <abc|<abc ; <1-|<1- ; [^-~]|x ; //|// ; .//|.// ; ?|.//a ; <0-0><1-1>|01 ; <0-1><0-1>|00
 a/**/.d|a/b/c/.d ; a/**/.c/d|a/b/.c/d ; a/**/.c/.d|a/b/.c/.d ; a/**/.d/.e|a/b/c/.d/.e ; [[:upper:]_]|_
 [[:upper:]_]|Q ; [[:foo]|: ; <7->|100000000000000000000 ; *.[!ch]|a.x
-"""  #38 (line in Coconut source)
+"""  #45 (line in Coconut source)
 
 MISMATCHES = """
 a*b|aXc ; *bar.*|foo/bar.baz ; *.baz|foo/bar.baz ; foo*|foo/bar.baz ; foo?bar.baz|foo/bar.baz ; */*|foo/bar/baz
@@ -145,140 +145,161 @@ a*b|aXc ; *bar.*|foo/bar.baz ; *.baz|foo/bar.baz ; foo*|foo/bar.baz ; foo?bar.ba
 foo.[c-h]|foo.i ; [.]x|.x ; foo[/]bar|foo/bar ; foo[,-0]bar|foo/bar ; [b-a]|a ; <4-3>|3 ; []-b]|- ; [^x]|/ ; [/]|/
 .//a|/a ; .**/a|../a ; .**/a|./a ; .**/a|a ; [^-~]|X ; [^^-~]|x ; [^-]|- ; <-><->|1 ; a/**/d|a/.b/c/d
 a/**/d|a/b/.c/d ; [[:digit:]]|x ; <7->|6 ; <-7>|8
-"""  #46 (line in Coconut source)
+"""  #53 (line in Coconut source)
 
 
-def _cases(text: str) -> T.List[(_coconut.typing.Tuple[str, str])]:  #49 (line in Coconut source)
-    return [(pattern.strip(), path.strip())  #50 (line in Coconut source)
-        for case_ in text.strip().replace("\n", ";").split(";") for pattern, path in [case_.split("|"),]]  #51 (line in Coconut source)
+def _cases(text: str) -> T.List[(_coconut.typing.Tuple[str, str])]:  #56 (line in Coconut source)
+    return [(pattern.strip(), path.strip())  #57 (line in Coconut source)
+        for case_ in text.strip().replace("\n", ";").split(";") for pattern, path in [case_.split("|"),]]  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cases)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cases)  #56 (line in Coconut source)
 
 
-def test_match() -> None:  #55 (line in Coconut source)
-    assert [c for c in _cases(MATCHES) if not match(*c)] == []  #56 (line in Coconut source)
-    assert [c for c in _cases(MISMATCHES) if match(*c)] == []  #57 (line in Coconut source)
-    assert matchWith(MatchOptions(ignoreCase=True), "[@-[]", "a")  #58 (line in Coconut source)
-    assert matchWith(MatchOptions(ignoreCase=True), "*.TXT", "Read.txt")  #59 (line in Coconut source)
-    assert matchWith(matchDefault, compileWith(compPosix, "a[/]b"), "a[/]b")  #60 (line in Coconut source)
-    assert matchWith(MatchOptions(matchDotsImplicitly=True), "**/*.py", "a/.b/.c.py")  #61 (line in Coconut source)
-    assert not matchWith(MatchOptions(ignoreDotSlash=False), "a", "./a")  #62 (line in Coconut source)
+def test_match() -> None:  #62 (line in Coconut source)
+    assert [c for c in _cases(MATCHES) if not match(*c)] == []  #63 (line in Coconut source)
+    assert [c for c in _cases(MISMATCHES) if match(*c)] == []  #64 (line in Coconut source)
+    assert matchWith(MatchOptions(ignoreCase=True), "[@-[]", "a")  #65 (line in Coconut source)
+    assert matchWith(MatchOptions(ignoreCase=True), "*.TXT", "Read.txt")  #66 (line in Coconut source)
+    assert matchWith(matchDefault, compileWith(compPosix, "a[/]b"), "a[/]b")  #67 (line in Coconut source)
+    assert matchWith(MatchOptions(matchDotsImplicitly=True), "**/*.py", "a/.b/.c.py")  #68 (line in Coconut source)
+    assert not matchWith(MatchOptions(ignoreDotSlash=False), "a", "./a")  #69 (line in Coconut source)
 # many wildcards don't take exponential time
-    assert not match("*a" * 30 + "b", "a" * 200)  #64 (line in Coconut source)
-    assert match("**/" + "*/" * 10 + "x", "/".join(["a",] * 100) + "/x")  #65 (line in Coconut source)
+    assert not match("*a" * 30 + "b", "a" * 200)  #71 (line in Coconut source)
+    assert match("**/" + "*/" * 10 + "x", "/".join(["a",] * 100) + "/x")  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_match)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_match)  #62 (line in Coconut source)
 
 
-def test_decompile() -> None:  #68 (line in Coconut source)
-    cases = {  #69 (line in Coconut source)
-        "[*]": "[*]", "[.]": "[.]", "**[/]": "[.]", "x[.]": "x.", "[^~-]": "[^~-]", "[^!-]": "[^!-]", "/[a.]": "/a",  #70 (line in Coconut source)
-        "/[.!^]": "/[/^!]", "[/!^]": "[/^!]", "<->[0-9]<->": "[0-9][0-9]<->", "a**/**/b": "a**/b", "[cab]": "[a-c]",  #71 (line in Coconut source)
-        "<007->": "<7->", "[[:digit:]a-f]": "[0-9a-f]"}  #72 (line in Coconut source)
-    assert {pattern: decompile(compile(pattern)) for pattern in cases} == cases  #74 (line in Coconut source)
-    assert show(compile("a*")) == 'compile "a*"' and read('compile "a*"') == compile("a*")  #75 (line in Coconut source)
-    assert [compile(decompile(compile(p))) for p in cases] == [compile(p) for p in cases]  #76 (line in Coconut source)
+def test_decompile() -> None:  #75 (line in Coconut source)
+    cases = {  #76 (line in Coconut source)
+        "[*]": "[*]", "[.]": "[.]", "**[/]": "[.]", "x[.]": "x.", "[^~-]": "[^~-]", "[^!-]": "[^!-]", "/[a.]": "/a",  #77 (line in Coconut source)
+        "/[.!^]": "/[/^!]", "[/!^]": "[/^!]", "<->[0-9]<->": "[0-9][0-9]<->", "a**/**/b": "a**/b", "[cab]": "[a-c]",  #78 (line in Coconut source)
+        "<007->": "<7->", "[[:digit:]a-f]": "[0-9a-f]"}  #79 (line in Coconut source)
+    assert {pattern: decompile(compile(pattern)) for pattern in cases} == cases  #81 (line in Coconut source)
+    assert show(compile("a*")) == 'compile "a*"' and read('compile "a*"') == compile(  #82 (line in Coconut source)
+        "a*")  #83 (line in Coconut source)
+    assert [compile(decompile(compile(p))) for p in cases] == [compile(p) for p in cases]  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_decompile)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_decompile)  #75 (line in Coconut source)
 
 
-def test_compile_options() -> None:  #79 (line in Coconut source)
-    strict = CompOptions(errorRecovery=False)  #80 (line in Coconut source)
-    assert tryCompileWith(strict, "[ab") == Left("compile :: unclosed [] in pattern")  #81 (line in Coconut source)
-    assert tryCompileWith(strict, "[[:foo:]]") == Left("compile :: unknown character class 'foo'")  #82 (line in Coconut source)
-    assert tryCompileWith(strict, "<1-") == Left("compile :: unclosed <> in pattern")  #83 (line in Coconut source)
-    assert (isinstance)(tryCompileWith(strict, "<a-b>"), Left)  #84 (line in Coconut source)
-    assert tryCompileWith(strict._replace(pathSepInRanges=False), "[/]") == Left("compile :: path separator within []")  #85 (line in Coconut source)
-    posix = _coconut_partial(match, compileWith(compPosix, "a<1-2>"))  #86 (line in Coconut source)
-    assert posix("a<1-2>") and not posix("a1")  #87 (line in Coconut source)
-    literally = CompOptions(wildcards=False, characterRanges=False)  #88 (line in Coconut source)
-    assert isLiteral(compileWith(literally, "a*[b]?")) and not isLiteral(compile("a?"))  #89 (line in Coconut source)
+def test_compile_options() -> None:  #88 (line in Coconut source)
+    strict = CompOptions(errorRecovery=False)  #89 (line in Coconut source)
+    assert tryCompileWith(strict, "[ab") == Left("compile :: unclosed [] in pattern")  #90 (line in Coconut source)
+    assert tryCompileWith(strict, "[[:foo:]]") == Left(  #91 (line in Coconut source)
+        "compile :: unknown character class 'foo'")  #92 (line in Coconut source)
+    assert tryCompileWith(strict, "<1-") == Left("compile :: unclosed <> in pattern")  #94 (line in Coconut source)
+    assert (isinstance)(tryCompileWith(strict, "<a-b>"), Left)  #95 (line in Coconut source)
+    assert tryCompileWith(strict._replace(pathSepInRanges=False), "[/]") == Left(  #96 (line in Coconut source)
+        "compile :: path separator within []")  #97 (line in Coconut source)
+    posix = _coconut_partial(match, compileWith(compPosix, "a<1-2>"))  #99 (line in Coconut source)
+    assert posix("a<1-2>") and not posix("a1")  #100 (line in Coconut source)
+    literally = CompOptions(wildcards=False, characterRanges=False)  #101 (line in Coconut source)
+    assert isLiteral(compileWith(literally, "a*[b]?")) and not isLiteral(compile("a?"))  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_compile_options)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_compile_options)  #88 (line in Coconut source)
 
 
-def test_primitive() -> None:  #92 (line in Coconut source)
-    assert (_coconut_op_U3c_U3e)(literal("a."), numberRange(Just(1), nothing)) == compile("a.<1->")  #93 (line in Coconut source)
-    assert literal("a*") == compile("a[*]")  #94 (line in Coconut source)
-    assert (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(recursiveWildcard, wildcard), literal(".")), singleWildcard) == compile("**/*.?")  #95 (line in Coconut source)
-    assert charRange(False, ["a", ("0", "9")]) == compile("[^a0-9]")  #96 (line in Coconut source)
+def test_primitive() -> None:  #105 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(literal("a."), numberRange(Just(1), nothing)) == compile("a.<1->")  #106 (line in Coconut source)
+    assert literal("a*") == compile("a[*]")  #107 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(recursiveWildcard, wildcard), literal(".")), singleWildcard) == compile(  #108 (line in Coconut source)
+        "**/*.?")  #109 (line in Coconut source)
+    assert charRange(False, ["a", ("0", "9")]) == compile("[^a0-9]")  #111 (line in Coconut source)
 # (a [.] can only turn out to be at the beginning of a name once it's put after one)
-    assert (_coconut_op_U3c_U3e)(literal("a/"), charRange(True, [".", "/"])) == compile("a/[./]")  #98 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(literal("a/"), charRange(True, [".", "/"])) == compile("a/[./]")  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_primitive)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_primitive)  #105 (line in Coconut source)
 
 
-def test_simplify() -> None:  #101 (line in Coconut source)
-    cases = {"./a": "a", ".//./a//b": "a/b", "a/././b/*": "a/b/*", "*": "*", ".a/b": ".a/b", "a/.": "a/."}  #102 (line in Coconut source)
-    assert {pattern: decompile(simplify(compile(pattern))) for pattern in cases} == cases  #103 (line in Coconut source)
+def test_simplify() -> None:  #116 (line in Coconut source)
+    cases = {"./a": "a", ".//./a//b": "a/b", "a/././b/*": "a/b/*", "*": "*", ".a/b": ".a/b", "a/.": "a/."}  #117 (line in Coconut source)
+    assert {pattern: decompile(simplify(compile(pattern))) for pattern in cases} == cases  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_simplify)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_simplify)  #116 (line in Coconut source)
 
 
-def test_common_directory() -> None:  #106 (line in Coconut source)
-    cases = {  #107 (line in Coconut source)
-        "[.]/*": ("", "[.]"), "foo/[.]bar/*": ("", "[.]"), "[.]foo/bar/*": ("", "[.]foo/bar/*"),  #108 (line in Coconut source)
-        "foo.bar/baz/*": ("foo.bar/baz/", "*"), "[f]oo[.]/bar/*": ("foo./bar/", "*"), ".[.]/foo/*": ("../foo/", "*"),  #109 (line in Coconut source)
-        "/usr/lib*": ("/usr/", "lib*"), "a/b": ("a/", "b")}  #110 (line in Coconut source)
-    assert {p: commonDirectory(p) for p in cases} == {p: (d, compile(r)) for p, (d, r) in cases.items()}  #112 (line in Coconut source)
-    assert [(_coconut_op_U3c_U3e)(literal(d), r) == compile(p) for p in cases for d, r in [commonDirectory(p),]] == [True,] * len(cases)  #113 (line in Coconut source)
+def test_common_directory() -> None:  #121 (line in Coconut source)
+    cases = {  #122 (line in Coconut source)
+        "[.]/*": ("", "[.]"), "foo/[.]bar/*": ("", "[.]"), "[.]foo/bar/*": ("", "[.]foo/bar/*"),  #123 (line in Coconut source)
+        "foo.bar/baz/*": ("foo.bar/baz/", "*"), "[f]oo[.]/bar/*": ("foo./bar/", "*"), ".[.]/foo/*": ("../foo/", "*"),  #124 (line in Coconut source)
+        "/usr/lib*": ("/usr/", "lib*"), "a/b": ("a/", "b")}  #125 (line in Coconut source)
+    assert {p: commonDirectory(p) for p in cases} == {p: (d, compile(r)) for p, (d, r) in cases.items()}  #127 (line in Coconut source)
+    assert [(_coconut_op_U3c_U3e)(literal(d), r) == compile(p) for p in cases for d, r in [commonDirectory(p),]] == [True,] * len(cases)  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_common_directory)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_common_directory)  #121 (line in Coconut source)
 
 
-def _tree(tmp_path: Path) -> None:  #116 (line in Coconut source)
-    names = [  #117 (line in Coconut source)
-        "System/FilePath/Glob.hs", "System/FilePath/Glob/Base.hs", "System/FilePath/Glob/Directory.hs",  #118 (line in Coconut source)
-        "System/FilePath/Glob/Match.hs", "System/FilePath/Glob/Utils.hs", "System/.hidden/Mine.hs",  #119 (line in Coconut source)
-        "System/FilePath/.git/Main.hs", "System/README"]  #120 (line in Coconut source)
-    consume(map(lambda name: (tmp_path / name).parent.mkdir(parents=True, exist_ok=True), names))  #122 (line in Coconut source)
-    consume(map(lambda name: (tmp_path / name).write_text(""), names))  #123 (line in Coconut source)
-    os.symlink(tmp_path / "System", tmp_path / "System" / "Loop")  #124 (line in Coconut source)
+def _tree(tmp_path: Path) -> None:  #131 (line in Coconut source)
+    names = [  #132 (line in Coconut source)
+        "System/FilePath/Glob.hs",  #133 (line in Coconut source)
+        "System/FilePath/Glob/Base.hs",  #134 (line in Coconut source)
+        "System/FilePath/Glob/Directory.hs",  #135 (line in Coconut source)
+        "System/FilePath/Glob/Match.hs",  #136 (line in Coconut source)
+        "System/FilePath/Glob/Utils.hs",  #137 (line in Coconut source)
+        "System/.hidden/Mine.hs",  #138 (line in Coconut source)
+        "System/FilePath/.git/Main.hs", "System/README"]  #139 (line in Coconut source)
+    consume(  #141 (line in Coconut source)
+        map(lambda name: (tmp_path / name).parent.mkdir(parents=True, exist_ok=True), names))  #142 (line in Coconut source)
+    consume(map(lambda name: (tmp_path / name).write_text(""), names))  #144 (line in Coconut source)
+    os.symlink(tmp_path / "System", tmp_path / "System" / "Loop")  #145 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tree)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tree)  #131 (line in Coconut source)
 
 
-def test_glob(tmp_path: Path, monkeypatch: T.Any) -> None:  #127 (line in Coconut source)
-    _tree(tmp_path)  #128 (line in Coconut source)
-    monkeypatch.chdir(tmp_path)  #129 (line in Coconut source)
-    patterns = ["**/D*.hs", "**/[MU]*.hs"]  #130 (line in Coconut source)
-    found = [  #131 (line in Coconut source)
-        ["System/FilePath/Glob/Directory.hs",], ["System/FilePath/Glob/Match.hs", "System/FilePath/Glob/Utils.hs"]]  #132 (line in Coconut source)
-    assert unIO(globDirWith(GlobOptions(), patterns, "System")) == (found, Nothing())  #134 (line in Coconut source)
-    assert unIO(globDir(patterns, "System")) == found  #135 (line in Coconut source)
-    matched, unmatched = unIO(globDirWith(GlobOptions(includeUnmatched=True), patterns, "System"))  #136 (line in Coconut source)
-    assert matched == found, _coconut_assert_msg('matched == found', 'matched', matched, 'found', found)  #137 (line in Coconut source)
-    everything = {  #138 (line in Coconut source)
-        "System/README", "System/Loop", "System/.hidden", "System/.hidden/Mine.hs", "System/FilePath",  #139 (line in Coconut source)
-        "System/FilePath/Glob.hs", "System/FilePath/Glob", "System/FilePath/Glob/Base.hs", "System/FilePath/.git",  #140 (line in Coconut source)
-        "System/FilePath/.git/Main.hs",}  #141 (line in Coconut source)
-    assert (isinstance)(unmatched, Just) and set(unmatched.x) == everything and len(unmatched.x) == len(everything)  #143 (line in Coconut source)
+def test_glob(tmp_path: Path, monkeypatch: T.Any) -> None:  #148 (line in Coconut source)
+    _tree(tmp_path)  #149 (line in Coconut source)
+    monkeypatch.chdir(tmp_path)  #150 (line in Coconut source)
+    patterns = ["**/D*.hs", "**/[MU]*.hs"]  #151 (line in Coconut source)
+    found = [  #152 (line in Coconut source)
+        ["System/FilePath/Glob/Directory.hs",],  #153 (line in Coconut source)
+        ["System/FilePath/Glob/Match.hs", "System/FilePath/Glob/Utils.hs"]]  #154 (line in Coconut source)
+    assert unIO(globDirWith(GlobOptions(), patterns, "System")) == (found, Nothing())  #156 (line in Coconut source)
+    assert unIO(globDir(patterns, "System")) == found  #157 (line in Coconut source)
+    matched, unmatched = unIO(  #158 (line in Coconut source)
+        globDirWith(GlobOptions(includeUnmatched=True), patterns, "System"))  #159 (line in Coconut source)
+    assert matched == found, _coconut_assert_msg('matched == found', 'matched', matched, 'found', found)  #161 (line in Coconut source)
+    everything = {  #162 (line in Coconut source)
+        "System/README",  #163 (line in Coconut source)
+        "System/Loop",  #164 (line in Coconut source)
+        "System/.hidden",  #165 (line in Coconut source)
+        "System/.hidden/Mine.hs",  #166 (line in Coconut source)
+        "System/FilePath",  #167 (line in Coconut source)
+        "System/FilePath/Glob.hs",  #168 (line in Coconut source)
+        "System/FilePath/Glob",  #169 (line in Coconut source)
+        "System/FilePath/Glob/Base.hs",  #170 (line in Coconut source)
+        "System/FilePath/.git",  #171 (line in Coconut source)
+        "System/FilePath/.git/Main.hs",}  #172 (line in Coconut source)
+    assert (  #174 (line in Coconut source)
+        (isinstance)(unmatched, Just)  #175 (line in Coconut source)
+        and set(unmatched.x) == everything  #176 (line in Coconut source)
+        and len(unmatched.x) == len(everything))  #177 (line in Coconut source)
 # the separators are as they are in the pattern
-    cases: T.Dict[(_coconut.typing.Tuple[str, str]), T.List[str]] = {  #145 (line in Coconut source)
-        ("System", "*//Glob///[U]*.hs"): ["System/FilePath//Glob///Utils.hs",],  #146 (line in Coconut source)
-        ("System", "**//[GU]*.hs"): ["System/FilePath//Glob.hs", "System/FilePath/Glob//Utils.hs"],  #147 (line in Coconut source)
-        ("System", "File**/"): ["System/FilePath/",],  #148 (line in Coconut source)
-        ("System", "File**///"): ["System/FilePath///",],  #149 (line in Coconut source)
-        ("System", "File*/"): ["System/FilePath/",],  #150 (line in Coconut source)
-        ("System/FilePath", "**//Glob.hs"): ["System/FilePath//Glob.hs",],  #151 (line in Coconut source)
-        ("System", "**Path/Glob//Utils.hs"): ["System/FilePath/Glob//Utils.hs",],  #152 (line in Coconut source)
-        ("System", "FilePath/*/M*.hs"): ["System/FilePath/Glob/Match.hs",],  #153 (line in Coconut source)
-        ("System", "**/System/README"): [],  #155 (line in Coconut source)
-        ("System", "nothing/*"): [],  #156 (line in Coconut source)
-        ("", "System/R*"): ["System/README",],  #157 (line in Coconut source)
-        ("", "Sys*/R*"): [str(tmp_path / "System" / "README"),],  #158 (line in Coconut source)
-        ("System", f"{tmp_path}/System/R*"): [str(tmp_path / "System" / "README"),],  #159 (line in Coconut source)
-        ("System", ".*"): ["System/.", "System/..", "System/.hidden"]}  #160 (line in Coconut source)
-    assert {(d, p): unIO(globDir1(p, d)) for d, p in cases} == cases  #162 (line in Coconut source)
-    assert {(d, p): unIO(globDir([p, p], d))[0] for d, p in cases if d} == {k: v for k, v in cases.items() if k[0]}  #163 (line in Coconut source)
-    assert unIO(glob("System/*E")) == ["System/README",]  #164 (line in Coconut source)
+    cases: T.Dict[(_coconut.typing.Tuple[str, str]), T.List[str]] = {  #180 (line in Coconut source)
+        ("System", "*//Glob///[U]*.hs"): ["System/FilePath//Glob///Utils.hs",],  #181 (line in Coconut source)
+        ("System", "**//[GU]*.hs"): ["System/FilePath//Glob.hs", "System/FilePath/Glob//Utils.hs"],  #182 (line in Coconut source)
+        ("System", "File**/"): ["System/FilePath/",],  #183 (line in Coconut source)
+        ("System", "File**///"): ["System/FilePath///",],  #184 (line in Coconut source)
+        ("System", "File*/"): ["System/FilePath/",],  #185 (line in Coconut source)
+        ("System/FilePath", "**//Glob.hs"): ["System/FilePath//Glob.hs",],  #186 (line in Coconut source)
+        ("System", "**Path/Glob//Utils.hs"): ["System/FilePath/Glob//Utils.hs",],  #187 (line in Coconut source)
+        ("System", "FilePath/*/M*.hs"): ["System/FilePath/Glob/Match.hs",],  #188 (line in Coconut source)
+        ("System", "**/System/README"): [],  #190 (line in Coconut source)
+        ("System", "nothing/*"): [],  #191 (line in Coconut source)
+        ("", "System/R*"): ["System/README",],  #192 (line in Coconut source)
+        ("", "Sys*/R*"): [str(tmp_path / "System" / "README"),],  #193 (line in Coconut source)
+        ("System", f"{tmp_path}/System/R*"): [str(tmp_path / "System" / "README"),],  #194 (line in Coconut source)
+        ("System", ".*"): ["System/.", "System/..", "System/.hidden"]}  #195 (line in Coconut source)
+    assert {(d, p): unIO(globDir1(p, d)) for d, p in cases} == cases  #197 (line in Coconut source)
+    assert {(d, p): unIO(globDir([p, p], d))[0] for d, p in cases if d} == {k: v for k, v in cases.items() if k[0]}  #198 (line in Coconut source)
+    assert unIO(glob("System/*E")) == ["System/README",]  #199 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_glob)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_glob)  #148 (line in Coconut source)

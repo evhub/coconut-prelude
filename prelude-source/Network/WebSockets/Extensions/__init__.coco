@@ -14,7 +14,11 @@ type Reading = IO[Maybe[Message]]
 type Writing = Message[] -> IO[Unit]
 
 
-data Extension(extHeaders: Headers, extParse: Reading -> IO[Reading], extWrite: Writing -> IO[Writing]):
+data Extension(
+    extHeaders: Headers,
+    extParse: Reading -> IO[Reading],
+    extWrite: Writing -> IO[Writing],
+):
     """
     data Extension = Extension {extHeaders :: Headers, extParse :: IO (Maybe Message) -> IO (IO (Maybe Message)), extWrite :: ([Message] -> IO ()) -> IO ([Message] -> IO ())}
     -- what to tell the client, and what changes how messages are read and written

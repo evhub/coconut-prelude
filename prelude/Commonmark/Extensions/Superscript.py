@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xea6a2ca9
+# __coconut_hash__ = 0x4a7db5d4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/Superscript.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -127,9 +127,11 @@ class _HtmlSuperscript():  #24 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #25 (line in Coconut source)
 
-superscriptSpec = SyntaxSpec(syntaxFormattingSpecs=[FormattingSpec("^", True, True, Just(superscript), nothing, "^"),])  #29 (line in Coconut source)
+superscriptSpec = SyntaxSpec(  #29 (line in Coconut source)
+    syntaxFormattingSpecs=[  #30 (line in Coconut source)
+        FormattingSpec("^", True, True, Just(superscript), nothing, "^"),])  #31 (line in Coconut source)
 
 
-__all__ = [  #32 (line in Coconut source)
-    "superscript",  #33 (line in Coconut source)
-    "superscriptSpec"]  #34 (line in Coconut source)
+__all__ = [  #36 (line in Coconut source)
+    "superscript",  #37 (line in Coconut source)
+    "superscriptSpec"]  #38 (line in Coconut source)

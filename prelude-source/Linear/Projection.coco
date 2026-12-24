@@ -38,7 +38,12 @@ def perspective(fovy: T.Any, aspect: T.Any, near: T.Any, far: T.Any) -> M44[T.An
         half = tan(fovy / 2)
 
 
-def inversePerspective(fovy: T.Any, aspect: T.Any, near: T.Any, far: T.Any) -> M44[T.Any] =
+def inversePerspective(
+    fovy: T.Any,
+    aspect: T.Any,
+    near: T.Any,
+    far: T.Any,
+) -> M44[T.Any] =
     """
     inversePerspective :: Floating a => a -> a -> a -> a -> M44 a
     """
@@ -87,7 +92,14 @@ def frustum(l: T.Any, r: T.Any, b: T.Any, t: T.Any, n: T.Any, f: T.Any) -> M44[T
     )
 
 
-def inverseFrustum(l: T.Any, r: T.Any, b: T.Any, t: T.Any, n: T.Any, f: T.Any) -> M44[T.Any] =
+def inverseFrustum(
+    l: T.Any,
+    r: T.Any,
+    b: T.Any,
+    t: T.Any,
+    n: T.Any,
+    f: T.Any,
+) -> M44[T.Any] =
     """
     inverseFrustum :: Floating a => a -> a -> a -> a -> a -> a -> M44 a
     """
@@ -113,7 +125,14 @@ def ortho(l: T.Any, r: T.Any, b: T.Any, t: T.Any, n: T.Any, f: T.Any) -> M44[T.A
     )
 
 
-def inverseOrtho(l: T.Any, r: T.Any, b: T.Any, t: T.Any, n: T.Any, f: T.Any) -> M44[T.Any] =
+def inverseOrtho(
+    l: T.Any,
+    r: T.Any,
+    b: T.Any,
+    t: T.Any,
+    n: T.Any,
+    f: T.Any,
+) -> M44[T.Any] =
     """
     inverseOrtho :: Fractional a => a -> a -> a -> a -> a -> a -> M44 a
     """

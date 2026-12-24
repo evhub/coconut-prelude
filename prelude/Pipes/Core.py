@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2859012f
+# __coconut_hash__ = 0xfabe146b
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Pipes/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -148,220 +148,226 @@ _coconut_op_U2f_U2f_U3e = for_  #57 (line in Coconut source)
 
 
 @_coconut_tco  #60 (line in Coconut source)
-def forFrom(body: _Kleisli, p: Proxy[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any]:  #60 (line in Coconut source)
+def forFrom(  #60 (line in Coconut source)
+    body: _Kleisli,  #61 (line in Coconut source)
+    p: Proxy[T.Any, T.Any, T.Any]  #62 (line in Coconut source)
+    ) -> Proxy[T.Any, T.Any, T.Any]:  #63 (line in Coconut source)
     """
     (<//) :: Functor m => (b -> Proxy x' x c' c m b') -> Proxy x' x b' b m a' -> Proxy x' x c' c m a'
-    """  #63 (line in Coconut source)
-    return _coconut_tail_call_of(for_)(p, body)  #64 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of(for_)(p, body)  #67 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(forFrom)  #60 (line in Coconut source)
 
 
-_coconut_op_U3c_U2f_U2f = forFrom  #67 (line in Coconut source)
+_coconut_op_U3c_U2f_U2f = forFrom  #70 (line in Coconut source)
 
 
 # The request category:
 
 
-@_coconut_tco  #73 (line in Coconut source)
-def feedRequests(source: _Kleisli, p: Proxy[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any]:  #73 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
+def feedRequests(  #76 (line in Coconut source)
+    source: _Kleisli,  #77 (line in Coconut source)
+    p: Proxy[T.Any, T.Any, T.Any]  #78 (line in Coconut source)
+    ) -> Proxy[T.Any, T.Any, T.Any]:  #79 (line in Coconut source)
     """
     (>\\\\) :: Functor m => (b' -> Proxy a' a y' y m b) -> Proxy b' b y' y m c -> Proxy a' a y' y m c
     -- replaces each request(x) in p with source(x)
-    """  #77 (line in Coconut source)
-    return _coconut_tail_call_of(_Under)(p, _Feed(source))  #78 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return _coconut_tail_call_of(_Under)(p, _Feed(source))  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(feedRequests)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(feedRequests)  #76 (line in Coconut source)
 
 
-def composeRequest(source: _Kleisli, func: _Kleisli) -> _Kleisli:  #81 (line in Coconut source)
+def composeRequest(source: _Kleisli, func: _Kleisli) -> _Kleisli:  #87 (line in Coconut source)
     """
     (\\>\\) :: Functor m => (b' -> Proxy a' a y' y m b) -> (c' -> Proxy b' b y' y m c) -> c' -> Proxy a' a y' y m c
-    """  #84 (line in Coconut source)
-    return lambda x: feedRequests(source, func(x))  #85 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return lambda x: feedRequests(source, func(x))  #91 (line in Coconut source)
 
 
 # The push category:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(composeRequest)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(composeRequest)  #87 (line in Coconut source)
 
 
-@_coconut_tco  #91 (line in Coconut source)
-def push(x: T.Any) -> Proxy[T.Any, T.Any, T.Any]:  #91 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def push(x: T.Any) -> Proxy[T.Any, T.Any, T.Any]:  #97 (line in Coconut source)
     """
     push :: Functor m => a -> Proxy a' a a' a m r
     -- the identity of (>~>): sends values down and requests up, starting
     --  with x
-    """  #96 (line in Coconut source)
-    return _coconut_tail_call_of((bind))((bind)(respond(x), request), push)  #97 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return _coconut_tail_call_of((bind))((bind)(respond(x), request), push)  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(push)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(push)  #97 (line in Coconut source)
 
 
-def composePush(func: _Kleisli, receive: _Kleisli) -> _Kleisli:  #100 (line in Coconut source)
+def composePush(func: _Kleisli, receive: _Kleisli) -> _Kleisli:  #106 (line in Coconut source)
     """
     (>~>) :: Functor m => (_a -> Proxy a' a b' b m r) -> (b -> Proxy b' b c' c m r) -> _a -> Proxy a' a c' c m r
-    """  #103 (line in Coconut source)
-    return lambda x: (_coconut_op_U3e_U3e_U7e)(func(x), receive)  #104 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return lambda x: (_coconut_op_U3e_U3e_U7e)(func(x), receive)  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(composePush)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(composePush)  #106 (line in Coconut source)
 
 
-_coconut_op_U3e_U7e_U3e = composePush  #108 (line in Coconut source)
+_coconut_op_U3e_U7e_U3e = composePush  #114 (line in Coconut source)
 
 
 # The pull category:
 
 
-@_coconut_tco  #114 (line in Coconut source)
-def pull(x: T.Any) -> Proxy[T.Any, T.Any, T.Any]:  #114 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def pull(x: T.Any) -> Proxy[T.Any, T.Any, T.Any]:  #120 (line in Coconut source)
     """
     pull :: Functor m => a' -> Proxy a' a a' a m r
     -- the identity of (>+>): sends requests up and values down, starting
     --  with x
-    """  #119 (line in Coconut source)
-    return _coconut_tail_call_of((bind))((bind)(request(x), respond), pull)  #120 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return _coconut_tail_call_of((bind))((bind)(request(x), respond), pull)  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pull)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pull)  #120 (line in Coconut source)
 
 
-def composePull(serve: _Kleisli, func: _Kleisli) -> _Kleisli:  #123 (line in Coconut source)
+def composePull(serve: _Kleisli, func: _Kleisli) -> _Kleisli:  #129 (line in Coconut source)
     """
     (>+>) :: Functor m => (b' -> Proxy a' a b' b m r) -> (_c' -> Proxy b' b c' c m r) -> _c' -> Proxy a' a c' c m r
-    """  #126 (line in Coconut source)
-    return lambda x: (_coconut_op_U2b_U3e_U3e)(serve, func(x))  #127 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return lambda x: (_coconut_op_U2b_U3e_U3e)(serve, func(x))  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(composePull)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(composePull)  #129 (line in Coconut source)
 
 
-_coconut_op_U3e_U2b_U3e = composePull  #131 (line in Coconut source)
+_coconut_op_U3e_U2b_U3e = composePull  #137 (line in Coconut source)
 
 
 # Turning proxies around:
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def reflect(p: Proxy[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any]:  #137 (line in Coconut source)
+@_coconut_tco  #143 (line in Coconut source)
+def reflect(p: Proxy[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any]:  #143 (line in Coconut source)
     """
     reflect :: Functor m => Proxy a' a b' b m r -> Proxy b b' a a' m r
     -- upside down: each request becomes a respond, and the other way around
-    """  #141 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(step(p), _reflect)  #142 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(step(p), _reflect)  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reflect)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reflect)  #143 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #145 (line in Coconut source)
-    @_coconut_tco  #145 (line in Coconut source)
-    def _reflect(stepped: Stepped[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any]:  #145 (line in Coconut source)
+if TYPE_CHECKING:  #151 (line in Coconut source)
+    @_coconut_tco  #151 (line in Coconut source)
+    def _reflect(stepped: Stepped[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any]:  #151 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #145 (line in Coconut source)
-            if _coconut.isinstance(stepped, _coconut.unhandled_data_type(Finished, 1)[0] or Finished) or _coconut.isinstance(stepped, _coconut.unhandled_data_type(Awaited, 2)[0] or Awaited) or _coconut.isinstance(stepped, _coconut.unhandled_data_type(Yielded, 2)[0] or Yielded):  #145 (line in Coconut source)
-                pass  #145 (line in Coconut source)
-            else:  #145 (line in Coconut source)
-                _coconut.match_must_be_total(stepped)  #145 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Finished, 'Finished', 1)  # type: _coconut_matched_fields  #147 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Awaited, 'Awaited', 2)  # type: _coconut_matched_fields  #148 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, Yielded, 'Yielded', 2)  # type: _coconut_matched_fields  #149 (line in Coconut source)
-        if _coconut.isinstance(stepped, Finished):  #147 (line in Coconut source)
-            result = _coconut.fields_of(Finished)(stepped)[0]  #147 (line in Coconut source)
-            return _Return(result)  #147 (line in Coconut source)
-        if _coconut.isinstance(stepped, Awaited):  #148 (line in Coconut source)
-            _coconut_case_x_0 = _coconut.fields_of(Awaited)(stepped)[0]  #148 (line in Coconut source)
-            _coconut_case_resume_0 = _coconut.fields_of(Awaited)(stepped)[1]  #148 (line in Coconut source)
-            return (bind)(respond(_coconut_case_x_0), (lambda y: reflect(_coconut_case_resume_0(y))))  #148 (line in Coconut source)
-        if _coconut.isinstance(stepped, Yielded):  #149 (line in Coconut source)
-            _coconut_case_x_1 = _coconut.fields_of(Yielded)(stepped)[0]  #149 (line in Coconut source)
-            _coconut_case_resume_1 = _coconut.fields_of(Yielded)(stepped)[1]  #149 (line in Coconut source)
-            return (bind)(request(_coconut_case_x_1), (lambda y: reflect(_coconut_case_resume_1(y))))  #149 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #145 (line in Coconut source)
-else:  #145 (line in Coconut source)
-    @_coconut_tco  #145 (line in Coconut source)
-    @_coconut_match_params('1 stepped', {"stepped": 'Stepped[T.Any, T.Any, T.Any]', "return": 'Proxy[T.Any, T.Any, T.Any]'})  #146 (line in Coconut source)
-    def _reflect(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #145 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #145 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #145 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #145 (line in Coconut source)
-        if not _coconut_match_check_0:  #147 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #147 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #147 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Finished):  #147 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Finished, 'Finished', 1)  # type: _coconut_matched_fields  #147 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #147 (line in Coconut source)
-                        _coconut_match_set_name_result = _coconut_match_temp_1[0]  #147 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #147 (line in Coconut source)
-                            _coconut_match_check_0 = True  #147 (line in Coconut source)
-            if _coconut_match_check_0:  #147 (line in Coconut source)
-                result = _coconut_match_set_name_result  #147 (line in Coconut source)
-
-                return _coconut_tail_call_of(_Return)(result)  #147 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #148 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #148 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #148 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Awaited):  #148 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Awaited, 'Awaited', 2)  # type: _coconut_matched_fields  #148 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #148 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_3[0]  #148 (line in Coconut source)
-                        _coconut_match_set_name_resume = _coconut_match_temp_3[1]  #148 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #148 (line in Coconut source)
-                            _coconut_match_check_0 = True  #148 (line in Coconut source)
-            if _coconut_match_check_0:  #148 (line in Coconut source)
-                x = _coconut_match_set_name_x  #148 (line in Coconut source)
-                resume = _coconut_match_set_name_resume  #148 (line in Coconut source)
-
-                return _coconut_tail_call_of((bind))(respond(x), (lambda y: reflect(resume(y))))  #148 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #149 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #149 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0]  #149 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, Yielded):  #149 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Yielded, 'Yielded', 2)  # type: _coconut_matched_fields  #149 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #149 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_5[0]  #149 (line in Coconut source)
-                        _coconut_match_set_name_resume = _coconut_match_temp_5[1]  #149 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #149 (line in Coconut source)
-                            _coconut_match_check_0 = True  #149 (line in Coconut source)
-            if _coconut_match_check_0:  #149 (line in Coconut source)
-                x = _coconut_match_set_name_x  #149 (line in Coconut source)
-                resume = _coconut_match_set_name_resume  #149 (line in Coconut source)
-
-                return _coconut_tail_call_of((bind))(request(x), (lambda y: reflect(resume(y))))  #149 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #151 (line in Coconut source)
+            if _coconut.isinstance(stepped, _coconut.unhandled_data_type(Finished, 1)[0] or Finished) or _coconut.isinstance(stepped, _coconut.unhandled_data_type(Awaited, 2)[0] or Awaited) or _coconut.isinstance(stepped, _coconut.unhandled_data_type(Yielded, 2)[0] or Yielded):  #151 (line in Coconut source)
+                pass  #151 (line in Coconut source)
+            else:  #151 (line in Coconut source)
+                _coconut.match_must_be_total(stepped)  #151 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Finished, 'Finished', 1)  # type: _coconut_matched_fields  #153 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Awaited, 'Awaited', 2)  # type: _coconut_matched_fields  #154 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, Yielded, 'Yielded', 2)  # type: _coconut_matched_fields  #155 (line in Coconut source)
+        if _coconut.isinstance(stepped, Finished):  #153 (line in Coconut source)
+            result = _coconut.fields_of(Finished)(stepped)[0]  #153 (line in Coconut source)
+            return _Return(result)  #153 (line in Coconut source)
+        if _coconut.isinstance(stepped, Awaited):  #154 (line in Coconut source)
+            _coconut_case_x_0 = _coconut.fields_of(Awaited)(stepped)[0]  #154 (line in Coconut source)
+            _coconut_case_resume_0 = _coconut.fields_of(Awaited)(stepped)[1]  #154 (line in Coconut source)
+            return (bind)(respond(_coconut_case_x_0), (lambda y: reflect(_coconut_case_resume_0(y))))  #154 (line in Coconut source)
+        if _coconut.isinstance(stepped, Yielded):  #155 (line in Coconut source)
+            _coconut_case_x_1 = _coconut.fields_of(Yielded)(stepped)[0]  #155 (line in Coconut source)
+            _coconut_case_resume_1 = _coconut.fields_of(Yielded)(stepped)[1]  #155 (line in Coconut source)
+            return (bind)(request(_coconut_case_x_1), (lambda y: reflect(_coconut_case_resume_1(y))))  #155 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #151 (line in Coconut source)
+else:  #151 (line in Coconut source)
+    @_coconut_tco  #151 (line in Coconut source)
+    @_coconut_match_params('1 stepped', {"stepped": 'Stepped[T.Any, T.Any, T.Any]', "return": 'Proxy[T.Any, T.Any, T.Any]'})  #152 (line in Coconut source)
+    def _reflect(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #151 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #145 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _reflect:', _coconut_match_args, _coconut_match_kwargs)  #145 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #151 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #151 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #151 (line in Coconut source)
+        if not _coconut_match_check_0:  #153 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #153 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #153 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Finished):  #153 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Finished, 'Finished', 1)  # type: _coconut_matched_fields  #153 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #153 (line in Coconut source)
+                        _coconut_match_set_name_result = _coconut_match_temp_1[0]  #153 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #153 (line in Coconut source)
+                            _coconut_match_check_0 = True  #153 (line in Coconut source)
+            if _coconut_match_check_0:  #153 (line in Coconut source)
+                result = _coconut_match_set_name_result  #153 (line in Coconut source)
+
+                return _coconut_tail_call_of(_Return)(result)  #153 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #154 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #154 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #154 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Awaited):  #154 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Awaited, 'Awaited', 2)  # type: _coconut_matched_fields  #154 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #154 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_3[0]  #154 (line in Coconut source)
+                        _coconut_match_set_name_resume = _coconut_match_temp_3[1]  #154 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #154 (line in Coconut source)
+                            _coconut_match_check_0 = True  #154 (line in Coconut source)
+            if _coconut_match_check_0:  #154 (line in Coconut source)
+                x = _coconut_match_set_name_x  #154 (line in Coconut source)
+                resume = _coconut_match_set_name_resume  #154 (line in Coconut source)
+
+                return _coconut_tail_call_of((bind))(respond(x), (lambda y: reflect(resume(y))))  #154 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #155 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #155 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0]  #155 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, Yielded):  #155 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Yielded, 'Yielded', 2)  # type: _coconut_matched_fields  #155 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #155 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_5[0]  #155 (line in Coconut source)
+                        _coconut_match_set_name_resume = _coconut_match_temp_5[1]  #155 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #155 (line in Coconut source)
+                            _coconut_match_check_0 = True  #155 (line in Coconut source)
+            if _coconut_match_check_0:  #155 (line in Coconut source)
+                x = _coconut_match_set_name_x  #155 (line in Coconut source)
+                resume = _coconut_match_set_name_resume  #155 (line in Coconut source)
+
+                return _coconut_tail_call_of((bind))(request(x), (lambda y: reflect(resume(y))))  #155 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #151 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _reflect:', _coconut_match_args, _coconut_match_kwargs)  #151 (line in Coconut source)
 
-__all__ = [  #152 (line in Coconut source)
-    "Proxy",  #153 (line in Coconut source)
-    "Effect",  #154 (line in Coconut source)
-    "asProxy",  #155 (line in Coconut source)
-    "runEffect",  #156 (line in Coconut source)
-    "request",  #157 (line in Coconut source)
-    "respond",  #158 (line in Coconut source)
-    "composeRespond",  #159 (line in Coconut source)
-    "forFrom",  #160 (line in Coconut source)
-    "for_",  #161 (line in Coconut source)
-    "feedRequests",  #162 (line in Coconut source)
-    "composeRequest",  #163 (line in Coconut source)
-    "push",  #164 (line in Coconut source)
-    "composePush",  #165 (line in Coconut source)
-    "pull",  #166 (line in Coconut source)
-    "composePull",  #167 (line in Coconut source)
-    "reflect", "_coconut_op_U2f_U3e_U2f", "_coconut_op_U2f_U2f_U3e", "_coconut_op_U3c_U2f_U2f", "_coconut_op_U3e_U7e_U3e", "_coconut_op_U3e_U2b_U3e", "_coconut_op_U2b_U3e_U3e", "_coconut_op_U3e_U3e_U7e"]  #168 (line in Coconut source)
+
+
+
+__all__ = [  #158 (line in Coconut source)
+    "Proxy",  #159 (line in Coconut source)
+    "Effect",  #160 (line in Coconut source)
+    "asProxy",  #161 (line in Coconut source)
+    "runEffect",  #162 (line in Coconut source)
+    "request",  #163 (line in Coconut source)
+    "respond",  #164 (line in Coconut source)
+    "composeRespond",  #165 (line in Coconut source)
+    "forFrom",  #166 (line in Coconut source)
+    "for_",  #167 (line in Coconut source)
+    "feedRequests",  #168 (line in Coconut source)
+    "composeRequest",  #169 (line in Coconut source)
+    "push",  #170 (line in Coconut source)
+    "composePush",  #171 (line in Coconut source)
+    "pull",  #172 (line in Coconut source)
+    "composePull",  #173 (line in Coconut source)
+    "reflect", "_coconut_op_U2f_U3e_U2f", "_coconut_op_U2f_U2f_U3e", "_coconut_op_U3c_U2f_U2f", "_coconut_op_U3e_U7e_U3e", "_coconut_op_U3e_U2b_U3e", "_coconut_op_U2b_U3e_U3e", "_coconut_op_U3e_U3e_U7e"]  #174 (line in Coconut source)

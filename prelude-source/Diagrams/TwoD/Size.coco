@@ -71,4 +71,13 @@ def mkHeight(h: float) -> SizeSpec =
     dims(V2(0, h))
 
 
-__all__ = ["width", "height", "extentX", "extentY", "mkSizeSpec2D", "dims2D", "mkWidth", "mkHeight"]
+__all__ = [
+    "width",
+    "height",
+    "extentX",
+    "extentY",
+    "mkSizeSpec2D",
+    "dims2D",
+    "mkWidth",
+    "mkHeight",
+]

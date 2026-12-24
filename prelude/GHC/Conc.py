@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9cff4177
+# __coconut_hash__ = 0xfd51c430
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/GHC/Conc.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -275,94 +275,98 @@ def _status(thread: _threading.Thread) -> ThreadStatus:  #52 (line in Coconut so
     return (  #54 (line in Coconut source)
         ThreadFinished() if getattr(thread, "_finished", False) or not thread.is_alive()  #55 (line in Coconut source)
         else ThreadRunning() if wait is None  #56 (line in Coconut source)
-        else ThreadBlocked(BlockedOnMVar() if wait.blocked is BlockedIndefinitelyOnMVar else BlockedOnSTM()))  #57 (line in Coconut source)
+        else ThreadBlocked(  #57 (line in Coconut source)
+            BlockedOnMVar()  #58 (line in Coconut source)
+            if wait.blocked is BlockedIndefinitelyOnMVar  #59 (line in Coconut source)
+            else BlockedOnSTM()))  #60 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_status)  #52 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def threadStatus(tid: ThreadId) -> IO[ThreadStatus]:  #61 (line in Coconut source)
+@_coconut_tco  #65 (line in Coconut source)
+def threadStatus(tid: ThreadId) -> IO[ThreadStatus]:  #65 (line in Coconut source)
     """
     threadStatus :: ThreadId -> IO ThreadStatus
-    """  #64 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _status(tid.thread))  #65 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _status(tid.thread))  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadStatus)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadStatus)  #65 (line in Coconut source)
 
 
-def _label(thread: _threading.Thread, name: str) -> Unit:  #68 (line in Coconut source)
-    thread.name = name  # NOQA (labelling the thread is the point)  #69 (line in Coconut source)
-    return ()  #70 (line in Coconut source)
+def _label(thread: _threading.Thread, name: str) -> Unit:  #72 (line in Coconut source)
+    thread.name = name  # NOQA (labelling the thread is the point)  #73 (line in Coconut source)
+    return ()  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_label)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_label)  #72 (line in Coconut source)
 
 
-@_coconut_tco  #73 (line in Coconut source)
-def labelThread(tid: ThreadId, name: str) -> IO[Unit]:  #73 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def labelThread(tid: ThreadId, name: str) -> IO[Unit]:  #77 (line in Coconut source)
     """
     labelThread :: ThreadId -> String -> IO ()
     -- names the Python thread, which shows up in tracebacks and debuggers
-    """  #77 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _label(tid.thread, name))  #78 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _label(tid.thread, name))  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(labelThread)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(labelThread)  #77 (line in Coconut source)
 
 
-@_coconut_tco  #81 (line in Coconut source)
-def threadLabel(tid: ThreadId) -> IO[Maybe[str]]:  #81 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def threadLabel(tid: ThreadId) -> IO[Maybe[str]]:  #85 (line in Coconut source)
     """
     threadLabel :: ThreadId -> IO (Maybe String)
-    """  #84 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: Just(tid.thread.name) if tid.thread.name else nothing)  #85 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: Just(tid.thread.name) if tid.thread.name else nothing)  #89 (line in Coconut source)
 
 
 #: listThreads :: IO [ThreadId]
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadLabel)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadLabel)  #85 (line in Coconut source)
 
 
-listThreads: IO[T.List[ThreadId]] = IO(lambda: (list)((map)(ThreadId, _threading.enumerate())))  #89 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #89 (line in Coconut source)
+listThreads: IO[T.List[ThreadId]] = IO(  #93 (line in Coconut source)
+    lambda: (list)((map)(ThreadId, _threading.enumerate())))  #94 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #93 (line in Coconut source)
 
 #: getNumProcessors :: IO Int
-getNumProcessors: IO[int] = IO(lambda: _os.cpu_count() or 1)  #92 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #92 (line in Coconut source)
+getNumProcessors: IO[int] = IO(lambda: _os.cpu_count() or 1)  #98 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #98 (line in Coconut source)
 
 
-__all__ = [  #95 (line in Coconut source)
-    "BlockReason",  #96 (line in Coconut source)
-    "BlockedOnMVar",  #97 (line in Coconut source)
-    "BlockedOnSTM",  #98 (line in Coconut source)
-    "ThreadStatus",  #99 (line in Coconut source)
-    "ThreadRunning",  #100 (line in Coconut source)
-    "ThreadFinished",  #101 (line in Coconut source)
-    "ThreadBlocked",  #102 (line in Coconut source)
-    "threadStatus",  #103 (line in Coconut source)
-    "labelThread",  #104 (line in Coconut source)
-    "threadLabel",  #105 (line in Coconut source)
-    "listThreads",  #106 (line in Coconut source)
-    "getNumProcessors",  #107 (line in Coconut source)
-    "ThreadId",  #108 (line in Coconut source)
-    "forkIO",  #109 (line in Coconut source)
-    "forkIOWithUnmask",  #110 (line in Coconut source)
-    "forkOn",  #111 (line in Coconut source)
-    "getNumCapabilities",  #112 (line in Coconut source)
-    "killThread",  #113 (line in Coconut source)
-    "myThreadId",  #114 (line in Coconut source)
-    "threadCapability",  #115 (line in Coconut source)
-    "threadDelay",  #116 (line in Coconut source)
-    "threadWaitRead",  #117 (line in Coconut source)
-    "threadWaitWrite",  #118 (line in Coconut source)
-    "throwTo",  #119 (line in Coconut source)
-    "yield_",  #120 (line in Coconut source)
-    "STM",  #121 (line in Coconut source)
-    "TVar",  #122 (line in Coconut source)
-    "atomically",  #123 (line in Coconut source)
-    "retry",  #124 (line in Coconut source)
-    "orElse",  #125 (line in Coconut source)
-    "newTVar",  #126 (line in Coconut source)
-    "readTVar",  #127 (line in Coconut source)
-    "writeTVar"]  #128 (line in Coconut source)
+__all__ = [  #101 (line in Coconut source)
+    "BlockReason",  #102 (line in Coconut source)
+    "BlockedOnMVar",  #103 (line in Coconut source)
+    "BlockedOnSTM",  #104 (line in Coconut source)
+    "ThreadStatus",  #105 (line in Coconut source)
+    "ThreadRunning",  #106 (line in Coconut source)
+    "ThreadFinished",  #107 (line in Coconut source)
+    "ThreadBlocked",  #108 (line in Coconut source)
+    "threadStatus",  #109 (line in Coconut source)
+    "labelThread",  #110 (line in Coconut source)
+    "threadLabel",  #111 (line in Coconut source)
+    "listThreads",  #112 (line in Coconut source)
+    "getNumProcessors",  #113 (line in Coconut source)
+    "ThreadId",  #114 (line in Coconut source)
+    "forkIO",  #115 (line in Coconut source)
+    "forkIOWithUnmask",  #116 (line in Coconut source)
+    "forkOn",  #117 (line in Coconut source)
+    "getNumCapabilities",  #118 (line in Coconut source)
+    "killThread",  #119 (line in Coconut source)
+    "myThreadId",  #120 (line in Coconut source)
+    "threadCapability",  #121 (line in Coconut source)
+    "threadDelay",  #122 (line in Coconut source)
+    "threadWaitRead",  #123 (line in Coconut source)
+    "threadWaitWrite",  #124 (line in Coconut source)
+    "throwTo",  #125 (line in Coconut source)
+    "yield_",  #126 (line in Coconut source)
+    "STM",  #127 (line in Coconut source)
+    "TVar",  #128 (line in Coconut source)
+    "atomically",  #129 (line in Coconut source)
+    "retry",  #130 (line in Coconut source)
+    "orElse",  #131 (line in Coconut source)
+    "newTVar",  #132 (line in Coconut source)
+    "readTVar",  #133 (line in Coconut source)
+    "writeTVar"]  #134 (line in Coconut source)

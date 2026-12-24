@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe32fa381
+# __coconut_hash__ = 0x41ea257
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/Wai/Handler/WebSockets.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -125,81 +125,94 @@ def isWebSocketsReq(req: Request) -> bool:  #31 (line in Coconut source)
     isWebSocketsReq :: Request -> Bool
     -- whether a request asks for a WebSocket
     """  #35 (line in Coconut source)
-    return _coconut_tail_call_of((maybe))(False, lambda value: mk(value) == mk(b"websocket"), lookup(mk(b"Upgrade"), req.requestHeaders))  #36 (line in Coconut source)
+    return _coconut_tail_call_of((maybe))(  #36 (line in Coconut source)
+        False, lambda value: mk(value) == mk(b"websocket"),  #37 (line in Coconut source)
+        lookup(mk(b"Upgrade"), req.requestHeaders))  #36 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isWebSocketsReq)  #31 (line in Coconut source)
 
 
-def websocketsOr(options: ConnectionOptions, app: ServerApp, backup: Application) -> Application:  #39 (line in Coconut source)
+def websocketsOr(  #41 (line in Coconut source)
+    options: ConnectionOptions,  #42 (line in Coconut source)
+    app: ServerApp,  #43 (line in Coconut source)
+    backup: Application  #44 (line in Coconut source)
+    ) -> Application:  #45 (line in Coconut source)
     """
     websocketsOr :: ConnectionOptions -> ServerApp -> Application -> Application
     -- the first for requests for a WebSocket, and the second for all others
-    """  #43 (line in Coconut source)
-    return lambda req, respond: maybe(backup(req, respond), respond, websocketsApp(options, app, req))  #44 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return lambda req, respond: maybe(  #50 (line in Coconut source)
+        backup(req, respond), respond, websocketsApp(options, app, req))  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(websocketsOr)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(websocketsOr)  #41 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def websocketsApp(options: ConnectionOptions, app: ServerApp, req: Request) -> Maybe[Response]:  #47 (line in Coconut source)
+@_coconut_tco  #55 (line in Coconut source)
+def websocketsApp(  #55 (line in Coconut source)
+    options: ConnectionOptions,  #56 (line in Coconut source)
+    app: ServerApp,  #57 (line in Coconut source)
+    req: Request  #58 (line in Coconut source)
+    ) -> Maybe[Response]:  #59 (line in Coconut source)
     """
     websocketsApp :: ConnectionOptions -> ServerApp -> Request -> Maybe Response
     -- Nothing for a request that isn't for a WebSocket
-    """  #51 (line in Coconut source)
-    if isWebSocketsReq(req):  #59 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(responseRaw(  #52 (line in Coconut source)
-            lambda receive, send: runWebSockets(options, getRequestHead(req), app, receive, send),  #53 (line in Coconut source)
-            responseLBS(  #54 (line in Coconut source)
-                status500,  #55 (line in Coconut source)
-                [(hContentType, b"text/plain"),],  #56 (line in Coconut source)
-                b"The web application attempted to send a WebSockets response, but WebSockets are not supported by your WAI handler.")))  #57 (line in Coconut source)
-    return nothing  #59 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    if isWebSocketsReq(req):  #73 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(responseRaw(  #64 (line in Coconut source)
+            lambda receive, send: runWebSockets(  #65 (line in Coconut source)
+                options, getRequestHead(req), app, receive, send),  #66 (line in Coconut source)
+            responseLBS(  #68 (line in Coconut source)
+                status500,  #69 (line in Coconut source)
+                [(hContentType, b"text/plain"),],  #70 (line in Coconut source)
+                b"The web application attempted to send a WebSockets response, but WebSockets are not supported by your WAI handler.")))  #71 (line in Coconut source)
+    return nothing  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(websocketsApp)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(websocketsApp)  #55 (line in Coconut source)
 
 
-@_coconut_tco  #62 (line in Coconut source)
-def getRequestHead(req: Request) -> RequestHead:  #62 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
+def getRequestHead(req: Request) -> RequestHead:  #76 (line in Coconut source)
     """
     getRequestHead :: Request -> RequestHead
-    """  #65 (line in Coconut source)
-    return _coconut_tail_call_of(RequestHead)(req.rawPathInfo + req.rawQueryString, req.requestHeaders, req.isSecure)  #66 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return _coconut_tail_call_of(RequestHead)(req.rawPathInfo + req.rawQueryString, req.requestHeaders, req.isSecure)  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRequestHead)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getRequestHead)  #76 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #69 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #83 (line in Coconut source)
 
-@_coconut_tco  #69 (line in Coconut source)
-def runWebSockets(  #69 (line in Coconut source)
-    options: ConnectionOptions,  #70 (line in Coconut source)
-    request: RequestHead,  #71 (line in Coconut source)
-    app: _coconut.typing.Callable[[PendingConnection], IO[_coconut_typevar_A_0]],  #72 (line in Coconut source)
-    receive: IO[bytes],  #73 (line in Coconut source)
-    send: _coconut.typing.Callable[[bytes], IO[Unit]],  #74 (line in Coconut source)
-    ) -> IO[_coconut_typevar_A_0]:  #75 (line in Coconut source)
+@_coconut_tco  #83 (line in Coconut source)
+def runWebSockets(  #83 (line in Coconut source)
+    options: ConnectionOptions,  #84 (line in Coconut source)
+    request: RequestHead,  #85 (line in Coconut source)
+    app: _coconut.typing.Callable[[PendingConnection], IO[_coconut_typevar_A_0]],  #86 (line in Coconut source)
+    receive: IO[bytes],  #87 (line in Coconut source)
+    send: _coconut.typing.Callable[[bytes], IO[Unit]]  #88 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_0]:  #89 (line in Coconut source)
     """
     runWebSockets :: ConnectionOptions -> RequestHead -> (PendingConnection -> IO a) -> IO ByteString -> (ByteString -> IO ()) -> IO a
     -- given how to receive (nothing at the end) and send
-    """  #79 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(  #80 (line in Coconut source)
-        IO(lambda: makeStream(  #81 (line in Coconut source)
-            (bind)(receive, (lambda piece: IO.__pure__(Just(piece) if piece else nothing))),  #82 (line in Coconut source)
-            _coconut_partial(maybe, IO.__pure__(()), send))),  #83 (line in Coconut source)
-        close,  #85 (line in Coconut source)
-        lambda stream: app(PendingConnection(options, request, const(IO.__pure__(())), stream)))  #86 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(  #94 (line in Coconut source)
+        IO(lambda: makeStream(  #95 (line in Coconut source)
+            (bind)(receive, (lambda piece: IO.__pure__(Just(piece) if piece else nothing))),  #96 (line in Coconut source)
+            _coconut_partial(maybe, IO.__pure__(()), send))),  #97 (line in Coconut source)
+        close,  #99 (line in Coconut source)
+        lambda stream: app(  #100 (line in Coconut source)
+            PendingConnection(options, request, const(IO.__pure__(())), stream)))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWebSockets)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWebSockets)  #83 (line in Coconut source)
 
 
-__all__ = [  #90 (line in Coconut source)
-    "isWebSocketsReq",  #91 (line in Coconut source)
-    "websocketsOr",  #92 (line in Coconut source)
-    "websocketsApp",  #93 (line in Coconut source)
-    "getRequestHead",  #94 (line in Coconut source)
-    "runWebSockets"]  #95 (line in Coconut source)
+__all__ = [  #106 (line in Coconut source)
+    "isWebSocketsReq",  #107 (line in Coconut source)
+    "websocketsOr",  #108 (line in Coconut source)
+    "websocketsApp",  #109 (line in Coconut source)
+    "getRequestHead",  #110 (line in Coconut source)
+    "runWebSockets"]  #111 (line in Coconut source)

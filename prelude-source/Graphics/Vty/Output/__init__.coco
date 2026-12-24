@@ -10,13 +10,41 @@ from prelude.base.classes import pure
 from prelude.base.io import IO
 from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
 from prelude.Data.IORef import IORef, modifyIORef, readIORef
-from prelude.Graphics.Vty.Attributes import Attr, Default, FixedAttr, MaybeDefault, SetTo, defaultStyleMask
-from prelude.Graphics.Vty.Attributes.Color import (
-    Color, Color240, ColorMode, ColorMode16, ColorMode240, ColorMode8, FullColor, ISOColor, NoColor, RGBColor, color240
+from prelude.Graphics.Vty.Attributes import (
+    Attr,
+    Default,
+    FixedAttr,
+    MaybeDefault,
+    SetTo,
+    defaultStyleMask,
 )
-from prelude.Graphics.Vty.DisplayAttributes import DisplayAttrDiff, displayAttrDiffs, fixDisplayAttr
+from prelude.Graphics.Vty.Attributes.Color import (
+    Color,
+    Color240,
+    ColorMode,
+    ColorMode16,
+    ColorMode240,
+    ColorMode8,
+    FullColor,
+    ISOColor,
+    NoColor,
+    RGBColor,
+    color240,
+)
+from prelude.Graphics.Vty.DisplayAttributes import (
+    DisplayAttrDiff,
+    displayAttrDiffs,
+    fixDisplayAttr,
+)
 from prelude.Graphics.Vty.Image import DisplayRegion
-from prelude.Graphics.Vty.Picture import AbsoluteCursor, Cursor, CursorAt, NoCursor, Picture, PositionOnly
+from prelude.Graphics.Vty.Picture import (
+    AbsoluteCursor,
+    Cursor,
+    CursorAt,
+    NoCursor,
+    Picture,
+    PositionOnly,
+)
 from prelude.Graphics.Vty.PictureToSpans import displayOpsForPic
 from prelude.Graphics.Vty.Span import (
     DisplayOps,
@@ -121,7 +149,11 @@ async def _write(output: Output, what: DisplayContext -> bytes) -> IO[Unit]:
 async def setCursorPos(output: Output, x: int, y: int) -> IO[Unit]:
     """setCursorPos :: Output -> Int -> Int -> IO () -- if it's on the screen"""
     w, h = await output.displayBounds
-    return _write(output, c => c.writeMoveCursor(x, y)) if 0 <= x < w and 0 <= y < h else pure(())
+    return (
+        _write(output, c => c.writeMoveCursor(x, y))
+        if 0 <= x < w and 0 <= y < h
+        else pure(())
+    )
 
 
 def hideCursor(output: Output) -> IO[Unit] =
@@ -180,7 +212,9 @@ _plain = FixedAttr(defaultStyleMask, nothing, nothing, nothing)
 
 def _row(links: bool, context: DisplayContext, y: int, row: SpanOps) -> bytes:
     """Everything to write for one line."""
-    looks = reduce((before, op) => [*before, _after(context, before[-1], op)], row, [_plain])
+    looks = reduce(
+        (before, op) => [*before, _after(context, before[-1], op)], row, [_plain]
+    )
     return b"".join([
         context.writeMoveCursor(0, y),
         context.writeDefaultAttr(links),
@@ -201,18 +235,28 @@ case def _span:
     case(links, context, before, TextSpan(attr, _, _, text)):
         limited = limitAttrForDisplay(context.contextDevice, attr)
         changes = displayAttrDiffs(before, fixDisplayAttr(before, limited))
-        return context.writeSetAttr(links, before, limited, changes) + text.encode("utf-8", "replace")
-    case(links, context, _, RowEnd(_)) = context.writeDefaultAttr(links) + context.writeRowEnd
+        return context.writeSetAttr(links, before, limited, changes) + text.encode(
+            "utf-8", "replace"
+        )
+    case(links, context, _, RowEnd(_)) = (
+        context.writeDefaultAttr(links) + context.writeRowEnd
+    )
     case(_, _, _, Skip(_)) = b""
 
 
 case def _cursor:
     type(context: DisplayContext, ops: DisplayOps, cursor: Cursor) -> bytes
     case(_, _, NoCursor()) = b""
-    case(context, _, AbsoluteCursor(x, y)) = context.writeShowCursor + _move(context, x, y)
+    case(context, _, AbsoluteCursor(x, y)) = context.writeShowCursor + _move(
+        context, x, y
+    )
     case(context, _, PositionOnly(True, x, y)) = _move(context, x, y)
-    case(context, ops, PositionOnly(_, x, y)) = _move(context, _column(context, ops, x, y), y)
-    case(context, ops, CursorAt(x, y)) = context.writeShowCursor + _move(context, _column(context, ops, x, y), y)
+    case(context, ops, PositionOnly(_, x, y)) = _move(
+        context, _column(context, ops, x, y), y
+    )
+    case(context, ops, CursorAt(x, y)) = context.writeShowCursor + _move(
+        context, _column(context, ops, x, y), y
+    )
 
 
 def _clamp(last: int, n: int) -> int = max(0, min(last, n))
@@ -257,7 +301,9 @@ case def _limited:
     case(ColorMode16(), SetTo(ISOColor(n))) = SetTo(ISOColor(n))
     case(ColorMode240(_), SetTo(ISOColor(n))) = SetTo(ISOColor(n))
     case(ColorMode240(colors), SetTo(Color240(n)) if n <= colors) = SetTo(Color240(n))
-    case(ColorMode240(colors), SetTo(RGBColor(r, g, b))) = _limited(ColorMode240(colors), SetTo(color240(r, g, b)))
+    case(ColorMode240(colors), SetTo(RGBColor(r, g, b))) = _limited(
+        ColorMode240(colors), SetTo(color240(r, g, b))
+    )
     case(_, _) = Default()
 
 

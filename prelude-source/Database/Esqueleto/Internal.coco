@@ -12,7 +12,11 @@ from prelude.base.types import Just, Maybe, Nothing, Right, Unit, nothing
 from prelude.Control.Monad.State import State, asState, modify, runState, state
 from prelude.Data.Conduit import ConduitT
 from prelude.Database.Persist.Class import delete as _persistent_delete
-from prelude.Database.Persist.PersistValue import PersistValue, persistParser, toPersistValue
+from prelude.Database.Persist.PersistValue import (
+    PersistValue,
+    persistParser,
+    toPersistValue,
+)
 from prelude.Database.Persist.Sql.Filter import decorateSQLWithLimitOffset, showSqlFilter
 from prelude.Database.Persist.Sql.Raw import (
     RowType,
@@ -81,9 +85,15 @@ data SqlExpr[A](render: Render, tp: T.Any, simple: bool = True):
     --  operators with dots, whose other side can be a plain value:
     --  (p.age >=. 18) &&. (p.name !=. "Ann")
     """
-    def __sqlCompare__(self, op: PersistFilter, other: T.Any) -> SqlExpr[bool] = _compared(self, op, other)
+    def __sqlCompare__(
+        self,
+        op: PersistFilter,
+        other: T.Any,
+    ) -> SqlExpr[bool] = _compared(self, op, other)
 
-    def __sqlOr__(self, other: T.Any) -> SqlExpr[bool] = unsafeSqlBinOp(" OR ", self, other, bool)
+    def __sqlOr__(self, other: T.Any) -> SqlExpr[bool] = unsafeSqlBinOp(
+        " OR ", self, other, bool
+    )
 
     def __bool__(self) -> T.NoReturn:
         raise TypeError(
@@ -101,7 +111,13 @@ class EntityRef[R]:
     --  be null, and then so may they, as with Haskell's ?.
     """
 
-    def __init__(self, entity: type[R], alias: str, prefix: str = "", nullable: bool = False):
+    def __init__(
+        self,
+        entity: type[R],
+        alias: str,
+        prefix: str = "",
+        nullable: bool = False,
+    ):
         self._entity = entity  # NOQA (setting a new object's fields)
         self._alias = alias  # NOQA (setting a new object's fields)
         self._prefix = prefix  # NOQA (setting a new object's fields)
@@ -118,12 +134,17 @@ class EntityRef[R]:
 def _field_of(ref: EntityRef[T.Any], name: str) -> SqlExpr[T.Any]:
     definition = entityDef(ref._entity)
     if name == "Id" and len(definition.entityPrimary) > 1:
-        raise TypeError(f"the key of {ref._entity.__name__} is several columns: use its fields")
+        raise TypeError(
+            f"the key of {ref._entity.__name__} is several columns: use its fields"
+        )
     found = definition.entityPrimary[0] if name == "Id" and definition.entityPrimary else (
         persistFieldDef(EntityField(ref._entity, name))
     )
     tp: T.Any = Key[ref._entity] if name == "Id" else found.fieldType
-    return SqlExpr(_column(ref._alias, ref._prefix + found.fieldDB), _maybe_type(tp) if ref._nullable else tp)
+    return SqlExpr(
+        _column(ref._alias, ref._prefix + found.fieldDB),
+        _maybe_type(tp) if ref._nullable else tp,
+    )
 
 
 def (ref: EntityRef[T.Any]) ^. (field: EntityField[T.Any, T.Any]) -> SqlExpr[T.Any] =
@@ -134,7 +155,9 @@ def (ref: EntityRef[T.Any]) ^. (field: EntityField[T.Any, T.Any]) -> SqlExpr[T.A
     getattr(ref, field.name)
 
 
-def _column(alias: str, name: str) -> Render = ctx => (f"{ctx.conn.connEscape(alias)}.{ctx.conn.connEscape(name)}", [])
+def _column(alias: str, name: str) -> Render = ctx => (
+    f"{ctx.conn.connEscape(alias)}.{ctx.conn.connEscape(name)}", []
+)
 
 
 def _maybe_type(tp: T.Any) -> T.Any =
@@ -155,10 +178,16 @@ case def _expr:
 
 
 def _in_parens(x: SqlExpr[T.Any]) -> Render =
-    x.render if x.simple else (def (ctx: Context) -> Clause => _around("(", x.render(ctx), ")"))
+    (
+        x.render
+        if x.simple
+        else (def (ctx: Context) -> Clause => _around("(", x.render(ctx), ")"))
+    )
 
 
-def _around(before: str, clause: Clause, after: str) -> Clause = (before + clause[0] + after, clause[1])
+def _around(before: str, clause: Clause, after: str) -> Clause = (
+    before + clause[0] + after, clause[1]
+)
 
 
 def _joined(sep: str, clauses: Clause[]) -> Clause = (
@@ -166,7 +195,9 @@ def _joined(sep: str, clauses: Clause[]) -> Clause = (
 )
 
 
-def _all_of(sep: str, renders: Render[]) -> Render = ctx => _joined(sep, [render(ctx) for render in renders])
+def _all_of(sep: str, renders: Render[]) -> Render = ctx => _joined(
+    sep, [render(ctx) for render in renders]
+)
 
 
 def val[A](x: A) -> SqlExpr[A] =
@@ -248,7 +279,9 @@ def (a: T.Any) &&. (b: T.Any) -> SqlExpr[bool] =
     unsafeSqlBinOp(" AND ", a, b, bool)
 
 
-def _arithmetic(op: str, a: T.Any, b: T.Any) -> SqlExpr[T.Any] = unsafeSqlBinOp(op, a, b, _expr(a).tp)
+def _arithmetic(op: str, a: T.Any, b: T.Any) -> SqlExpr[T.Any] = unsafeSqlBinOp(
+    op, a, b, _expr(a).tp
+)
 
 
 def (a: T.Any) +. (b: T.Any) -> SqlExpr[T.Any] =
@@ -300,7 +333,14 @@ def between(x: T.Any, bounds: (T.Any; T.Any)) -> SqlExpr[bool] =
     """
     low, high = bounds
     render = _all_of(
-        " ", [_in_parens(_expr(x)), _raw("BETWEEN"), _in_parens(_expr(low)), _raw("AND"), _in_parens(_expr(high))]
+        " ",
+        [
+            _in_parens(_expr(x)),
+            _raw("BETWEEN"),
+            _in_parens(_expr(low)),
+            _raw("AND"),
+            _in_parens(_expr(high)),
+        ],
     )
     SqlExpr(render, bool, False)
 
@@ -335,7 +375,10 @@ def joinV(x: SqlExpr[T.Any]) -> SqlExpr[T.Any] =
     x
 
 
-def withNonNull(x: SqlExpr[T.Any], func: SqlExpr[T.Any] -> SqlQuery[T.Any]) -> SqlQuery[T.Any] =
+def withNonNull(
+    x: SqlExpr[T.Any],
+    func: SqlExpr[T.Any] -> SqlQuery[T.Any],
+) -> SqlQuery[T.Any] =
     """
     withNonNull :: SqlExpr (Value (Maybe typ)) -> (SqlExpr (Value typ) -> SqlQuery a) -> SqlQuery a
     -- only the rows where x isn't null, for which it has a type without a Maybe
@@ -380,7 +423,9 @@ def countDistinct(x: T.Any) -> SqlExpr[int] =
     SqlExpr(ctx => _around("COUNT(DISTINCT ", _expr(x).render(ctx), ")"), int)
 
 
-def _aggregate(name: str, x: T.Any) -> SqlExpr[T.Any] = unsafeSqlFunction(name, x, tp=_maybe_type(_expr(x).tp))
+def _aggregate(name: str, x: T.Any) -> SqlExpr[T.Any] = unsafeSqlFunction(
+    name, x, tp=_maybe_type(_expr(x).tp)
+)
 
 
 def sum_(x: T.Any) -> SqlExpr[Maybe[T.Any]] =
@@ -449,7 +494,9 @@ def castString(x: T.Any, tp: T.Any = str) -> SqlExpr[T.Any] =
     _expr(x)._replace(tp=tp)
 
 
-def _of_text(name: str, x: T.Any) -> SqlExpr[str] = unsafeSqlFunction(name, x, tp=_expr(x).tp)
+def _of_text(name: str, x: T.Any) -> SqlExpr[str] = unsafeSqlFunction(
+    name, x, tp=_expr(x).tp
+)
 
 
 def lower_(x: T.Any) -> SqlExpr[str] =
@@ -585,12 +632,20 @@ _QUERIES = (State, Pure)
 
 def _add(**new: T.Tuple[T.Any, ...]) -> SqlQuery[Unit] =
     """Adds to some of the clauses."""
-    modify((def (parts: _Parts) => parts._replace(**{name: getattr(parts, name) + xs for name, xs in new.items()})))
+    modify(
+        (
+            def (parts: _Parts) => parts._replace(
+                **{name: getattr(parts, name) + xs for name, xs in new.items()}
+            )
+        )
+    )
 
 
 def _condition(x: T.Any) -> SqlExpr[bool]:
     if not x `isinstance` SqlExpr:
-        raise TypeError(f"a condition of a query should be an SqlExpr, not {x!r} (compare with ==., rather than ==)")
+        raise TypeError(
+            f"a condition of a query should be an SqlExpr, not {x!r} (compare with ==., rather than ==)"
+        )
     return x
 
 
@@ -616,7 +671,8 @@ groupBy_ = groupBy
 
 def _group_key(x: T.Any) -> Render =
     _all_of(", ", [
-        _column(x._alias, x._prefix + field.fieldDB) for field in getEntityKeyFields(entityDef(x._entity))
+        _column(x._alias, x._prefix + field.fieldDB)
+        for field in getEntityKeyFields(entityDef(x._entity))
     ]) if x `isinstance` EntityRef else _expr(x).render
 
 
@@ -711,7 +767,9 @@ def _new_name(base: str) -> SqlQuery[str] =
     state(pick)
 
 
-def _names_like(base: str) -> str$[] = (base,) :: map((n => base + str(n)), iterate((.+1), 2))
+def _names_like(base: str) -> str$[] = (base,) :: map(
+    (n => base + str(n)), iterate((.+1), 2)
+)
 
 
 def table[R](entity: type[R]) -> From =
@@ -721,10 +779,17 @@ def table[R](entity: type[R]) -> From =
     name = entityDef(entity).entityDB
 
     def written(alias: str) -> Render = (
-        ctx => (ctx.conn.connEscape(name) + ("" if alias == name else f" AS {ctx.conn.connEscape(alias)}"), [])
+        ctx => (
+            ctx.conn.connEscape(name) + (
+                "" if alias == name else f" AS {ctx.conn.connEscape(alias)}"
+            ),
+            [],
+        )
     )
 
-    From(_new_name(name).__fmap__(alias => ((EntityRef(entity, alias),), written(alias))))
+    From(
+        _new_name(name).__fmap__(alias => ((EntityRef(entity, alias),), written(alias)))
+    )
 
 
 case def _as_from:
@@ -732,7 +797,9 @@ case def _as_from:
     type(source: T.Any) -> From
     case(source `isinstance` From) = source
     case(Join(kind, _, _, _, _)):
-        raise OnClauseWithoutMatchingJoinException(f"a {kind} needs a condition: use `on`")
+        raise OnClauseWithoutMatchingJoinException(
+            f"a {kind} needs a condition: use `on`"
+        )
     case(source `isinstance` type) = table(source)
     case(source `isinstance` (*_QUERIES, SetOperation)) = selectQuery(source)
     case(source):
@@ -751,7 +818,11 @@ def from_(source: T.Any) -> SqlQuery[T.Any] =
     ))
 
 
-def _joined_with(kind: str, left_null: bool = False, right_null: bool = False) -> (T.Any, T.Any) -> Join =
+def _joined_with(
+    kind: str,
+    left_null: bool = False,
+    right_null: bool = False,
+) -> (T.Any, T.Any) -> Join =
     (a, b) => Join(kind, _as_from(a), _as_from(b), left_null, right_null)
 
 
@@ -802,7 +873,9 @@ def on(join: Join, cond: T.Any -> SqlExpr[bool]) -> From =
     -- which rows go together: a function of a tuple of the tables
     """
     if not join `isinstance` Join:
-        raise OnClauseWithoutMatchingJoinException(f"on needs a join before it, not {join!r}")
+        raise OnClauseWithoutMatchingJoinException(
+            f"on needs a join before it, not {join!r}"
+        )
     _join(join, refs => Just(_condition(cond(refs))))
 
 
@@ -818,12 +891,21 @@ def _join(join: Join, cond: T.Any -> Maybe[SqlExpr[bool]]) -> From =
             left[1](ctx),
             (f" {join.kind} ", []),
             _around("(", right[1](ctx), ")") if join.right.is_join else right[1](ctx),
-            *([_around(" ON ", found.x.render(ctx), "")] if found `isinstance` Just else []),
+            *(
+                [_around(" ON ", found.x.render(ctx), "")]
+                if found `isinstance` Just
+                else []
+            ),
         ])
 
         (refs + other_refs, render)
 
-    From(join.left.run.__bind__(left => join.right.run.__fmap__(right => both(left, right))), True)
+    From(
+        join.left.run.__bind__(
+            left => join.right.run.__fmap__(right => both(left, right))
+        ),
+        True,
+    )
 
 
 case def _nullable:
@@ -852,7 +934,9 @@ case def _columns:
 case def _row_type:
     """How the columns of a query's result are read back."""
     type(x: T.Any) -> RowType
-    case(x `isinstance` EntityRef) = rowType(Maybe[Entity[x._entity]] if x._nullable else Entity[x._entity])
+    case(x `isinstance` EntityRef) = rowType(
+        Maybe[Entity[x._entity]] if x._nullable else Entity[x._entity]
+    )
     case(x `isinstance` SqlExpr) =
         parser = persistParser(x.tp)
         RowType(1, (), row => parser(row[0]))
@@ -871,7 +955,9 @@ def _select_sql(parts: _Parts, columns: Render[], ctx: Context) -> Clause =
         *clause("WITH RECURSIVE " if parts.recursive else "WITH ", ", ", parts.ctes),
         *([(" ", [])] if parts.ctes else []),
         _around(
-            "SELECT DISTINCT " if parts.distinct else "SELECT ", _all_of(", ", columns or [_raw("NULL")])(inner), ""
+            "SELECT DISTINCT " if parts.distinct else "SELECT ",
+            _all_of(", ", columns or [_raw("NULL")])(inner),
+            "",
         ),
         *clause(" FROM ", ", ", parts.from_),
         *clause(" WHERE ", " AND ", _conditions(parts.where_)),
@@ -879,7 +965,10 @@ def _select_sql(parts: _Parts, columns: Render[], ctx: Context) -> Clause =
         *clause(" HAVING ", " AND ", _conditions(parts.having)),
         *clause(" ORDER BY ", ", ", parts.order_by),
     ])
-    (decorateSQLWithLimitOffset(ctx.conn.connNoLimit, parts.limit, parts.offset, sql), values)
+    (
+        decorateSQLWithLimitOffset(ctx.conn.connNoLimit, parts.limit, parts.offset, sql),
+        values,
+    )
 
 
 def _conditions(conds: SqlExpr[bool][]) -> T.List[Render] =
@@ -892,7 +981,9 @@ def _run_query[A](query: SqlQuery[A], used: frozenset[str] = frozenset()) -> (A;
 # Queries in queries:
 
 
-def _leaves(x: T.Any) -> T.List[T.Any] = [leaf for y in x for leaf in _leaves(y)] if type(x) in (tuple, list) else [x]
+def _leaves(x: T.Any) -> T.List[T.Any] = (
+    [leaf for y in x for leaf in _leaves(y)] if type(x) in (tuple, list) else [x]
+)
 
 
 def _labels(result: T.Any) -> T.List[(str; Render)] =
@@ -917,7 +1008,11 @@ def _refs_to(table_name: str, x: T.Any, start: int = 1) -> T.Any =
 
 def _named(columns: T.List[(str; Render)]) -> T.List[Render] =
     [
-        (def (ctx: Context) -> Clause => _around("", render(ctx), f" AS {ctx.conn.connEscape(label)}"))
+        (
+            def (ctx: Context) -> Clause => _around(
+                "", render(ctx), f" AS {ctx.conn.connEscape(label)}"
+            )
+        )
         for label, render in columns
     ]
 
@@ -973,7 +1068,10 @@ case def _inner_query:
 
 def _inner_select(query: SqlQuery[T.Any], outer: _Parts) -> ((T.Any; Render); _Parts) =
     result, parts = _run_query(query, outer.used)
-    ((result, _partial(_select_sql, parts, _named(_labels(result)))), outer._replace(used=parts.used))
+    (
+        (result, _partial(_select_sql, parts, _named(_labels(result)))),
+        outer._replace(used=parts.used),
+    )
 
 
 def _operand(query: T.Any) -> SqlQuery[(T.Any; Render)] =
@@ -1004,12 +1102,21 @@ def selectQuery(query: T.Any) -> From =
 def _cte(name: str, result: T.Any) -> From =
     """A table that's defined with WITH, each use of which has a name of its own."""
     From(_new_name(name).__fmap__(alias => (
-        (_refs_to(alias, result),), (ctx => (f"{ctx.conn.connEscape(name)} AS {ctx.conn.connEscape(alias)}", []))
+        (_refs_to(alias, result),),
+        (ctx => (f"{ctx.conn.connEscape(name)} AS {ctx.conn.connEscape(alias)}", [])),
     )))
 
 
 def _define(name: str, render: Render) -> SqlQuery[Unit] =
-    _add(ctes=((def (ctx: Context) => _around(f"{ctx.conn.connEscape(name)} AS (", render(ctx), ")")),))
+    _add(
+        ctes=(
+            (
+                def (ctx: Context) => _around(
+                    f"{ctx.conn.connEscape(name)} AS (", render(ctx), ")"
+                )
+            ),
+        )
+    )
 
 
 def with_(query: T.Any) -> SqlQuery[From] =
@@ -1025,7 +1132,9 @@ def with_(query: T.Any) -> SqlQuery[From] =
 
 
 def withRecursive(
-    base: SqlQuery[T.Any], combine: (T.Any, T.Any) -> SetOperation, step: From -> SqlQuery[T.Any]
+    base: SqlQuery[T.Any],
+    combine: (T.Any, T.Any) -> SetOperation,
+    step: From -> SqlQuery[T.Any],
 ) -> SqlQuery[From] =
     """
     withRecursive :: UnionKind kind => SqlQuery a -> kind -> (From a -> SqlQuery a) -> SqlQuery (From a)
@@ -1033,7 +1142,9 @@ def withRecursive(
     --  numbers = await withRecursive(one, unionAll_, numbers => ...)
     """
     _new_name("cte").__bind__(name => (
-        _inner_query(combine(base, step(_cte(name, _run_query(base)[0])))).__bind__(_define_recursive$(name))
+        _inner_query(combine(base, step(_cte(name, _run_query(base)[0])))).__bind__(
+            _define_recursive$(name)
+        )
     ))
 
 
@@ -1043,12 +1154,20 @@ def _define_recursive(name: str, query: (T.Any; Render)) -> SqlQuery[From] =
     (_define(name, render) `seqM` mark).__fmap__(_ => _cte(name, result))
 
 
-def _subquery(query: SqlQuery[T.Any], tp: T.Any, change: _Parts -> _Parts = ident) -> SqlExpr[T.Any] =
+def _subquery(
+    query: SqlQuery[T.Any],
+    tp: T.Any,
+    change: _Parts -> _Parts = ident,
+) -> SqlExpr[T.Any] =
     """A query as a value."""
 
     def render(ctx: Context) -> Clause =
         result, parts = _run_query(query, ctx.used)
-        _around("(", _select_sql(change(parts), [column for _, column in _columns(result)], ctx), ")")
+        _around(
+            "(",
+            _select_sql(change(parts), [column for _, column in _columns(result)], ctx),
+            ")",
+        )
 
     SqlExpr(render, tp)
 
@@ -1212,13 +1331,19 @@ def renderQuerySelect(query: SqlQuery[T.Any]) -> SqlPersistT[Clause] =
     withBackend(conn => IO.__pure__(_select(query)[1](conn)))
 
 
-def _affected(sql: SqlBackend -> Clause) -> SqlPersistT[int] = withBackend(conn => _execute(conn, *sql(conn)))
+def _affected(sql: SqlBackend -> Clause) -> SqlPersistT[int] = withBackend(
+    conn => _execute(conn, *sql(conn))
+)
 
 
 def _changed_table(render: Render, parts: _Parts, conn: SqlBackend) -> Clause =
     """The table and conditions of a DELETE or UPDATE."""
     ctx = Context(conn, parts.used)
-    conds = [_around(" WHERE ", _all_of(" AND ", _conditions(parts.where_))(ctx), "")] if parts.where_ else []
+    conds = (
+        [_around(" WHERE ", _all_of(" AND ", _conditions(parts.where_))(ctx), "")]
+        if parts.where_
+        else []
+    )
     _joined("", [render(ctx), *conds])
 
 
@@ -1260,7 +1385,10 @@ def set_(ref: EntityRef[T.Any], updates: Update[T.Any][]) -> SqlQuery[Unit] =
     _add(sets=tuple(updates))
 
 
-def update[R](entity: type[R], changes: EntityRef[R] -> SqlQuery[T.Any]) -> SqlPersistT[Unit] =
+def update[R](
+    entity: type[R],
+    changes: EntityRef[R] -> SqlQuery[T.Any],
+) -> SqlPersistT[Unit] =
     """
     update :: (MonadIO m, PersistEntity val) => (SqlExpr (Entity val) -> SqlQuery ()) -> ReaderT SqlBackend m ()
     -- update(Person, p => set_(p, [P.age =. 18]) `seqM` where_(p.age <. 18))
@@ -1268,20 +1396,31 @@ def update[R](entity: type[R], changes: EntityRef[R] -> SqlQuery[T.Any]) -> SqlP
     updateCount(entity, changes).__fmap__(const(()))
 
 
-def updateCount[R](entity: type[R], changes: EntityRef[R] -> SqlQuery[T.Any]) -> SqlPersistT[int] =
+def updateCount[R](
+    entity: type[R],
+    changes: EntityRef[R] -> SqlQuery[T.Any],
+) -> SqlPersistT[int] =
     """
     updateCount :: (MonadIO m, PersistEntity val) => (SqlExpr (Entity val) -> SqlQuery ()) -> ReaderT SqlBackend m Int64
     """
     _affected(_update_sql$(entity, changes))
 
 
-def _update_sql(entity: T.Any, changes: EntityRef[T.Any] -> SqlQuery[T.Any], conn: SqlBackend) -> Clause:
+def _update_sql(
+    entity: T.Any,
+    changes: EntityRef[T.Any] -> SqlQuery[T.Any],
+    conn: SqlBackend,
+) -> Clause:
     name = entityDef(entity).entityDB
     parts = _run_query(changes(EntityRef(entity, name)), frozenset([name]))[1]
     if not parts.sets:
         raise ValueError("update needs a set_, which says what changes")
     sets = _all_of(", ", [_set_sql(change) for change in parts.sets])
-    table_and_sets = (def (ctx: Context) => _around(f"UPDATE {conn.connEscape(name)} SET ", sets(ctx), ""))
+    table_and_sets = (
+        def (ctx: Context) => _around(
+            f"UPDATE {conn.connEscape(name)} SET ", sets(ctx), ""
+        )
+    )
     return _changed_table(table_and_sets, parts, conn)
 
 
@@ -1308,7 +1447,10 @@ case def _operator_before:
     case(Divide(), column) = column + " / "
 
 
-def renderQueryUpdate[R](entity: type[R], changes: EntityRef[R] -> SqlQuery[T.Any]) -> SqlPersistT[Clause] =
+def renderQueryUpdate[R](
+    entity: type[R],
+    changes: EntityRef[R] -> SqlQuery[T.Any],
+) -> SqlPersistT[Clause] =
     """
     renderQueryUpdate :: (SqlSelect a r, Monad m) => SqlQuery a -> ReaderT SqlBackend m (Text, [PersistValue])
     """
@@ -1339,8 +1481,12 @@ def _insert_sql(entity: T.Any, query: SqlQuery[T.Any], conn: SqlBackend) -> Clau
         raise ValueError(
             f"{entity.__name__} has {len(definition.entityFields)} fields, but the query has {rows.columns} columns"
         )
-    names = ", ".join(conn.connEscape(field.fieldDB) for field in definition.entityFields)
-    return _around(f"INSERT INTO {conn.connEscape(definition.entityDB)}({names}) ", sql(conn), "")
+    names = ", ".join(
+        conn.connEscape(field.fieldDB) for field in definition.entityFields
+    )
+    return _around(
+        f"INSERT INTO {conn.connEscape(definition.entityDB)}({names}) ", sql(conn), ""
+    )
 
 
 def renderQueryInsertInto(entity: T.Any, query: SqlQuery[T.Any]) -> SqlPersistT[Clause] =

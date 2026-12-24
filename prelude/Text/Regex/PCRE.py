@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb3af61f5
+# __coconut_hash__ = 0xf06ee9f4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Text/Regex/PCRE.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -171,130 +171,131 @@ class Regex(_coconut.typing.NamedTuple("Regex", [("pattern", 're.Pattern[T.Any]'
 
     @_coconut_tco  #57 (line in Coconut source)
     def __spans__(self, source: T.Any) -> _coconut.typing.Iterable[T.Any]:  #57 (line in Coconut source)
-        return _coconut_tail_call_of(map)(_spans, self.pattern.finditer(source))  #57 (line in Coconut source)
+        return _coconut_tail_call_of(map)(  #57 (line in Coconut source)
+            _spans, self.pattern.finditer(source))  #58 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #59 (line in Coconut source)
-        return f"<Regex {self.pattern.pattern!r}>"  #59 (line in Coconut source)
+    def __repr__(self) -> str:  #61 (line in Coconut source)
+        return f"<Regex {self.pattern.pattern!r}>"  #61 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('pattern',))  #59 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('pattern',))  #61 (line in Coconut source)
 
-def _spans(m: re.Match[T.Any]) -> _coconut.typing.Iterable[T.Any]:  #62 (line in Coconut source)
-    return [None if m.start(i) < 0 else m.span(i) for i in range(m.re.groups + 1)]  #63 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_spans)  #62 (line in Coconut source)
+def _spans(m: re.Match[T.Any]) -> _coconut.typing.Iterable[T.Any]:  #64 (line in Coconut source)
+    return [None if m.start(i) < 0 else m.span(i) for i in range(m.re.groups + 1)]  #65 (line in Coconut source)
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def makeRegex(source: _coconut.typing.Union[str, bytes]) -> Regex:  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_spans)  #64 (line in Coconut source)
+
+
+@_coconut_tco  #68 (line in Coconut source)
+def makeRegex(source: _coconut.typing.Union[str, bytes]) -> Regex:  #68 (line in Coconut source)
     """
     makeRegex :: RegexMaker regex compOpt execOpt source => source -> regex
     -- raises re.error if it's not a regular expression
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(makeRegexOpts)(defaultCompOpt, defaultExecOpt, source)  #71 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of(makeRegexOpts)(defaultCompOpt, defaultExecOpt, source)  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRegex)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRegex)  #68 (line in Coconut source)
 
 
-def makeRegexOpts(comp: CompOption, exec_: ExecOption, source: _coconut.typing.Union[str, bytes]) -> Regex:  #74 (line in Coconut source)
+def makeRegexOpts(comp: CompOption, exec_: ExecOption, source: _coconut.typing.Union[str, bytes]) -> Regex:  #76 (line in Coconut source)
     """
     makeRegexOpts :: RegexMaker regex compOpt execOpt source => compOpt -> execOpt -> source -> regex
-    """  #77 (line in Coconut source)
-    return Regex(re.compile(source, comp))  #78 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return Regex(re.compile(source, comp))  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRegexOpts)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRegexOpts)  #76 (line in Coconut source)
 
 
-@_coconut_tco  #81 (line in Coconut source)
-def makeRegexM(source: _coconut.typing.Union[str, bytes]) -> T.Any:  #81 (line in Coconut source)
+@_coconut_tco  #83 (line in Coconut source)
+def makeRegexM(source: _coconut.typing.Union[str, bytes]) -> T.Any:  #83 (line in Coconut source)
     """
     makeRegexM :: (RegexMaker regex compOpt execOpt source, MonadFail m) => source -> m regex
-    """  #84 (line in Coconut source)
-    return _coconut_tail_call_of(makeRegexOptsM)(defaultCompOpt, defaultExecOpt, source)  #85 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return _coconut_tail_call_of(makeRegexOptsM)(defaultCompOpt, defaultExecOpt, source)  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRegexM)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRegexM)  #83 (line in Coconut source)
 
 
-@_coconut_tco  #88 (line in Coconut source)
-def makeRegexOptsM(comp: CompOption, exec_: ExecOption, source: _coconut.typing.Union[str, bytes]) -> T.Any:  #88 (line in Coconut source)
+@_coconut_tco  #90 (line in Coconut source)
+def makeRegexOptsM(comp: CompOption, exec_: ExecOption, source: _coconut.typing.Union[str, bytes]) -> T.Any:  #90 (line in Coconut source)
     """
     makeRegexOptsM :: (RegexMaker regex compOpt execOpt source, MonadFail m)
                    => compOpt -> execOpt -> source -> m regex
-    """  #92 (line in Coconut source)
-    _coconut_case_match_to_0 = safe_call(makeRegexOpts, comp, exec_, source)  #93 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #94 (line in Coconut source)
-    if TYPE_CHECKING:  #94 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #94 (line in Coconut source)
-        _coconut_match_set_name_regex = _coconut_sentinel  #94 (line in Coconut source)
-        regex = _coconut_sentinel  #94 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #94 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 1)  # type: _coconut_matched_fields  #94 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #94 (line in Coconut source)
-            _coconut_match_set_name_regex = _coconut_match_temp_0[0]  #94 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #94 (line in Coconut source)
-    if _coconut_case_match_check_0:  #94 (line in Coconut source)
-        regex = _coconut_match_set_name_regex  #94 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #94 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(regex)  #94 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #95 (line in Coconut source)
-        if TYPE_CHECKING:  #95 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #95 (line in Coconut source)
-            _coconut_match_set_name_err = _coconut_sentinel  #95 (line in Coconut source)
-            err = _coconut_sentinel  #95 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #95 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 0, ('error',))  #95 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #95 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut.getattr(_coconut_case_match_to_0, 'error', _coconut_sentinel)  #95 (line in Coconut source)
-                if _coconut_match_temp_2 is not _coconut_sentinel:  #95 (line in Coconut source)
-                    _coconut_match_set_name_err = _coconut_match_temp_2  #95 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #95 (line in Coconut source)
-        if _coconut_case_match_check_0:  #95 (line in Coconut source)
-            err = _coconut_match_set_name_err  #95 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #95 (line in Coconut source)
-            return _coconut_tail_call_of(fail)(str(err))  #95 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    _coconut_case_match_to_0 = safe_call(makeRegexOpts, comp, exec_, source)  #95 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #96 (line in Coconut source)
+    if TYPE_CHECKING:  #96 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #96 (line in Coconut source)
+        _coconut_match_set_name_regex = _coconut_sentinel  #96 (line in Coconut source)
+        regex = _coconut_sentinel  #96 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #96 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 1)  # type: _coconut_matched_fields  #96 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #96 (line in Coconut source)
+            _coconut_match_set_name_regex = _coconut_match_temp_0[0]  #96 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #96 (line in Coconut source)
+    if _coconut_case_match_check_0:  #96 (line in Coconut source)
+        regex = _coconut_match_set_name_regex  #96 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #96 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(regex)  #96 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #97 (line in Coconut source)
+        if TYPE_CHECKING:  #97 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #97 (line in Coconut source)
+            _coconut_match_set_name_err = _coconut_sentinel  #97 (line in Coconut source)
+            err = _coconut_sentinel  #97 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #97 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 0, ('error',))  #97 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #97 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut.getattr(_coconut_case_match_to_0, 'error', _coconut_sentinel)  #97 (line in Coconut source)
+                if _coconut_match_temp_2 is not _coconut_sentinel:  #97 (line in Coconut source)
+                    _coconut_match_set_name_err = _coconut_match_temp_2  #97 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #97 (line in Coconut source)
+        if _coconut_case_match_check_0:  #97 (line in Coconut source)
+            err = _coconut_match_set_name_err  #97 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #97 (line in Coconut source)
+            return _coconut_tail_call_of(fail)(str(err))  #97 (line in Coconut source)
 
 
 #: (=~) :: source -> source1 -> target
 #: -- the first match of a regular expression in a string: see Text.Regex.Base
 #: (=~~) :: MonadFail m => source -> source1 -> m target
 #: -- the same, but it fails if there's no match
-    if _coconut_case_match_check_0 is False:  #93 (line in Coconut source)
-        if TYPE_CHECKING:  #93 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #93 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Expected, 1)[0] or Expected) or _coconut.isinstance(_coconut_case_match_to_0, Expected):  #93 (line in Coconut source)
-                _coconut.match_already_handled()  #93 (line in Coconut source)
-            else:  #93 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #93 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #93 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #95 (line in Coconut source)
+        if TYPE_CHECKING:  #95 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #95 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Expected, 1)[0] or Expected) or _coconut.isinstance(_coconut_case_match_to_0, Expected):  #95 (line in Coconut source)
+                _coconut.match_already_handled()  #95 (line in Coconut source)
+            else:  #95 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #95 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #95 (line in Coconut source)
 
-    raise _coconut_MatchError('match safe_call(makeRegexOpts, comp, exec_, source):', _coconut_case_match_to_0)  #93 (line in Coconut source)
+    raise _coconut_MatchError('match safe_call(makeRegexOpts, comp, exec_, source):', _coconut_case_match_to_0)  #95 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRegexOptsM)  #88 (line in Coconut source)
-
-
-_coconut_op_U3d_U7e, _coconut_op_U3d_U7e_U7e = _operators(makeRegex)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRegexOptsM)  #90 (line in Coconut source)
 
 
-__all__ = ["_coconut_op_U3d_U7e", "_coconut_op_U3d_U7e_U7e",  #105 (line in Coconut source)
-    "Regex",  #108 (line in Coconut source)
-    "CompOption",  #109 (line in Coconut source)
-    "ExecOption",  #110 (line in Coconut source)
-    "compBlank",  #111 (line in Coconut source)
-    "compCaseless",  #112 (line in Coconut source)
-    "compDotAll",  #113 (line in Coconut source)
-    "compExtended",  #114 (line in Coconut source)
-    "compMultiline",  #115 (line in Coconut source)
-    "defaultCompOpt",  #116 (line in Coconut source)
-    "execBlank",  #117 (line in Coconut source)
-    "defaultExecOpt",  #118 (line in Coconut source)
-    "makeRegex",  #119 (line in Coconut source)
-    "makeRegexM",  #120 (line in Coconut source)
-    "makeRegexOpts",  #121 (line in Coconut source)
-    "makeRegexOptsM"]  #122 (line in Coconut source)
-__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)  #124 (line in Coconut source)
+_coconut_op_U3d_U7e, _coconut_op_U3d_U7e_U7e = _operators(makeRegex)  #104 (line in Coconut source)
+
+
+__all__ = ["_coconut_op_U3d_U7e", "_coconut_op_U3d_U7e_U7e",  #107 (line in Coconut source)
+    "Regex",  #110 (line in Coconut source)
+    "CompOption",  #111 (line in Coconut source)
+    "ExecOption",  #112 (line in Coconut source)
+    "compBlank",  #113 (line in Coconut source)
+    "compCaseless",  #114 (line in Coconut source)
+    "compDotAll",  #115 (line in Coconut source)
+    "compExtended",  #116 (line in Coconut source)
+    "compMultiline",  #117 (line in Coconut source)
+    "defaultCompOpt",  #118 (line in Coconut source)
+    "execBlank",  #119 (line in Coconut source)
+    "defaultExecOpt",  #120 (line in Coconut source)
+    "makeRegex",  #121 (line in Coconut source)
+    "makeRegexM",  #122 (line in Coconut source)
+    "makeRegexOpts",  #123 (line in Coconut source)
+    "makeRegexOptsM"]  #124 (line in Coconut source)
+__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)  #126 (line in Coconut source)

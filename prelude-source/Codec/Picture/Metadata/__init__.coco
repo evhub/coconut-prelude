@@ -172,12 +172,26 @@ def basicMetadata(source: SourceFormat, width: int, height: int) -> Metadatas =
     Metadatas({Format(): source, Width(): width, Height(): height})
 
 
-def simpleMetadata(source: SourceFormat, width: int, height: int, dpi_x: int, dpi_y: int) -> Metadatas =
+def simpleMetadata(
+    source: SourceFormat,
+    width: int,
+    height: int,
+    dpi_x: int,
+    dpi_y: int,
+) -> Metadatas =
     """
     simpleMetadata
         :: (Integral nSize, Integral nDpi) => SourceFormat -> nSize -> nSize -> nDpi -> nDpi -> Metadatas
     """
-    Metadatas({Format(): source, Width(): width, Height(): height, DpiX(): dpi_x, DpiY(): dpi_y})
+    Metadatas(
+        {
+            Format(): source,
+            Width(): width,
+            Height(): height,
+            DpiX(): dpi_x,
+            DpiY(): dpi_y,
+        }
+    )
 
 
 __all__ = [

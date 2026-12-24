@@ -22,7 +22,11 @@ def chebyshevBroucke(x: float, coefficients: float[]) -> float =
 
 
 def _clenshaw(x: float, coefficients: float[]) -> (float; float; float) =
-    reduce((bs, k) => (k + 2 * x * bs[0] - bs[1], bs[0], bs[1]), reversed(coefficients), (0.0, 0.0, 0.0))
+    reduce(
+        (bs, k) => (k + 2 * x * bs[0] - bs[1], bs[0], bs[1]),
+        reversed(coefficients),
+        (0.0, 0.0, 0.0),
+    )
 
 
 __all__ = [

@@ -39,7 +39,9 @@ data LaplaceDistribution(ldLocation: float, ldScale: float) from ContDistr:
         ) where:
             m, s = self.ldLocation, self.ldScale
 
-    def __complQuantile__(self, p: float) -> float = 2 * self.ldLocation - self.__quantile__(p)
+    def __complQuantile__(self, p: float) -> float = (
+        2 * self.ldLocation - self.__quantile__(p)
+    )
 
     def __mean__(self) -> float = self.ldLocation
 
@@ -59,7 +61,10 @@ def laplace(location: float, scale: float) -> LaplaceDistribution =
     """
     laplace :: Double -> Double -> LaplaceDistribution
     """
-    required(f"laplace: scale parameter must be positive. Got {scale}", laplaceE(location, scale))
+    required(
+        f"laplace: scale parameter must be positive. Got {scale}",
+        laplaceE(location, scale),
+    )
 
 
 def laplaceE(location: float, scale: float) -> Maybe[LaplaceDistribution] =

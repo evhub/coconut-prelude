@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe622f3bc
+# __coconut_hash__ = 0x9e111b9c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/System/FSNotify/Devel.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -107,67 +107,83 @@ from prelude.System.FSNotify import WatchManager  #12 (line in Coconut source)
 from prelude.System.FSNotify import watchTree  #12 (line in Coconut source)
 
 
-def allEvents(wanted: _coconut.typing.Callable[[str], bool]) -> ActionPredicate:  #17 (line in Coconut source)
+def allEvents(wanted: _coconut.typing.Callable[[str], bool]) -> ActionPredicate:  #24 (line in Coconut source)
     """
     allEvents :: (FilePath -> Bool) -> (Event -> Bool)
     -- the events about paths that pass the test
-    """  #21 (line in Coconut source)
-    return _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.eventPath) if TYPE_CHECKING else _coconut.operator.attrgetter("eventPath")), (wanted, 0, False))  #22 (line in Coconut source)
+    """  #28 (line in Coconut source)
+    return _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.eventPath) if TYPE_CHECKING else _coconut.operator.attrgetter("eventPath")), (wanted, 0, False))  #29 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(allEvents)  #17 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(allEvents)  #24 (line in Coconut source)
 
 
-def existsEvents(wanted: _coconut.typing.Callable[[str], bool]) -> ActionPredicate:  #25 (line in Coconut source)
+def existsEvents(wanted: _coconut.typing.Callable[[str], bool]) -> ActionPredicate:  #32 (line in Coconut source)
     """
     existsEvents :: (FilePath -> Bool) -> (Event -> Bool)
     -- like allEvents, but only those after which the file exists
-    """  #29 (line in Coconut source)
-    return lambda event: (isinstance)(event, (Added, Modified, ModifiedAttributes)) and wanted(event.eventPath)  #30 (line in Coconut source)
+    """  #36 (line in Coconut source)
+    return lambda event: (isinstance)(event, (Added, Modified, ModifiedAttributes)) and wanted(  #37 (line in Coconut source)
+        event.eventPath)  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(existsEvents)  #25 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(existsEvents)  #32 (line in Coconut source)
 
 
-def doAllEvents(action: _coconut.typing.Callable[[str], T.Any]) -> _coconut.typing.Callable[[Event], T.Any]:  #33 (line in Coconut source)
+def doAllEvents(action: _coconut.typing.Callable[[str], T.Any]) -> _coconut.typing.Callable[[Event], T.Any]:  #42 (line in Coconut source)
     """
     doAllEvents :: Monad m => (FilePath -> m ()) -> Event -> m ()
     -- an action on the event's path
-    """  #37 (line in Coconut source)
-    return _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.eventPath) if TYPE_CHECKING else _coconut.operator.attrgetter("eventPath")), (action, 0, False))  #38 (line in Coconut source)
+    """  #46 (line in Coconut source)
+    return _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.eventPath) if TYPE_CHECKING else _coconut.operator.attrgetter("eventPath")), (action, 0, False))  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(doAllEvents)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(doAllEvents)  #42 (line in Coconut source)
 
 
-@_coconut_tco  #41 (line in Coconut source)
-def treeExtAny(manager: WatchManager, path: str, extension: str, action: _coconut.typing.Callable[[str], IO[T.Any]]) -> IO[StopListening]:  #41 (line in Coconut source)
+@_coconut_tco  #50 (line in Coconut source)
+def treeExtAny(  #50 (line in Coconut source)
+    manager: WatchManager,  #51 (line in Coconut source)
+    path: str,  #52 (line in Coconut source)
+    extension: str,  #53 (line in Coconut source)
+    action: _coconut.typing.Callable[[str], IO[T.Any]]  #54 (line in Coconut source)
+    ) -> IO[StopListening]:  #55 (line in Coconut source)
     """
     treeExtAny :: WatchManager -> FilePath -> Text -> (FilePath -> IO ()) -> IO StopListening
     -- runs the action on the path of any file in the tree with an extension
     --  (like ".hs") that something happens to
-    """  #46 (line in Coconut source)
-    return _coconut_tail_call_of(watchTree)(manager, path, allEvents(_coconut_base_compose(takeExtension, ((_coconut_complex_partial(_coconut.operator.eq, {1: extension}, 2, ())), 0, False))), doAllEvents(action))  #47 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    return _coconut_tail_call_of(watchTree)(  #61 (line in Coconut source)
+        manager, path, allEvents(_coconut_base_compose(takeExtension, ((_coconut_complex_partial(_coconut.operator.eq, {1: extension}, 2, ())), 0, False))), doAllEvents(action))  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(treeExtAny)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(treeExtAny)  #50 (line in Coconut source)
 
 
-@_coconut_tco  #50 (line in Coconut source)
-def treeExtExists(manager: WatchManager, path: str, extension: str, action: _coconut.typing.Callable[[str], IO[T.Any]]) -> IO[StopListening]:  #50 (line in Coconut source)
+@_coconut_tco  #66 (line in Coconut source)
+def treeExtExists(  #66 (line in Coconut source)
+    manager: WatchManager,  #67 (line in Coconut source)
+    path: str,  #68 (line in Coconut source)
+    extension: str,  #69 (line in Coconut source)
+    action: _coconut.typing.Callable[[str], IO[T.Any]]  #70 (line in Coconut source)
+    ) -> IO[StopListening]:  #71 (line in Coconut source)
     """
     treeExtExists :: WatchManager -> FilePath -> Text -> (FilePath -> IO ()) -> IO StopListening
     -- like treeExtAny, but not for a file that's removed
-    """  #54 (line in Coconut source)
-    return _coconut_tail_call_of(watchTree)(manager, path, existsEvents(_coconut_base_compose(takeExtension, ((_coconut_complex_partial(_coconut.operator.eq, {1: extension}, 2, ())), 0, False))), doAllEvents(action))  #55 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return _coconut_tail_call_of(watchTree)(  #76 (line in Coconut source)
+        manager,  #77 (line in Coconut source)
+        path,  #78 (line in Coconut source)
+        existsEvents(_coconut_base_compose(takeExtension, ((_coconut_complex_partial(_coconut.operator.eq, {1: extension}, 2, ())), 0, False))),  #79 (line in Coconut source)
+        doAllEvents(action))  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(treeExtExists)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(treeExtExists)  #66 (line in Coconut source)
 
 
-__all__ = [  #58 (line in Coconut source)
-    "allEvents",  #59 (line in Coconut source)
-    "existsEvents",  #60 (line in Coconut source)
-    "doAllEvents",  #61 (line in Coconut source)
-    "treeExtAny",  #62 (line in Coconut source)
-    "treeExtExists"]  #63 (line in Coconut source)
+__all__ = [  #84 (line in Coconut source)
+    "allEvents",  #85 (line in Coconut source)
+    "existsEvents",  #86 (line in Coconut source)
+    "doAllEvents",  #87 (line in Coconut source)
+    "treeExtAny",  #88 (line in Coconut source)
+    "treeExtExists"]  #89 (line in Coconut source)

@@ -17,7 +17,12 @@ type is an argument: cast(int, x) rather than cast x :: Maybe Int.
 """
 
 import typing as T
-from collections.abc import Mapping as _Mapping, Set as _Set, Sequence as _Sequence, Callable as _abc_Callable
+from collections.abc import (
+    Mapping as _Mapping,
+    Set as _Set,
+    Sequence as _Sequence,
+    Callable as _abc_Callable,
+)
 from fractions import Fraction as _Fraction
 
 from prelude.base.types import Maybe, Just, nothing
@@ -76,13 +81,17 @@ def _con_name(tycon: T.Any) -> str =
 case def _show_rep:
     """A TypeRep in Haskell's syntax, parenthesized for precedence d (11 is a type argument)."""
     type(d: int, rep: TypeRep) -> str
-    case(_, TypeRep(tycon, args) if tycon is tuple) = "(" + ",".join(_show_rep(0, a) for a in args) + ")"
+    case(_, TypeRep(tycon, args) if tycon is tuple) = (
+        "(" + ",".join(_show_rep(0, a) for a in args) + ")"
+    )
     case(_, TypeRep(tycon, (elem,)) if tycon is list) = "[" + _show_rep(0, elem) + "]"
     case(d, TypeRep(tycon, (arg, res)) if tycon is _Callable) = _paren(
         d > 8, _show_rep(9, arg) + " -> " + _show_rep(8, res)
     )
     case(_, TypeRep(tycon, ())) = _con_name(tycon)
-    case(d, TypeRep(tycon, args)) = _paren(d > 10, " ".join([_con_name(tycon)] + [_show_rep(11, a) for a in args]))
+    case(d, TypeRep(tycon, args)) = _paren(
+        d > 10, " ".join([_con_name(tycon)] + [_show_rep(11, a) for a in args])
+    )
 
 
 def _paren(cond: bool, s: str) -> str = "(" + s + ")" if cond else s
@@ -111,10 +120,20 @@ def typeRep(tp: T.Any) -> TypeRep =
 
 case def _type_rep:
     type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> TypeRep
-    case(origin, (params, result), _ if origin is _abc_Callable and params `isinstance` list) =
+    case(
+        origin,
+        (params, result),
+        _ if origin is _abc_Callable and params `isinstance` list
+    ) =
         _fun_rep([typeRep(p) for p in params], typeRep(result))
-    case(origin, (elem, rest), _ if origin is tuple and rest is Ellipsis) = TypeRep(list, (typeRep(elem),))
-    case(origin, args, _ if origin is not None) = TypeRep(_canonical(origin), tuple(map(typeRep, args)))
+    case(
+        origin,
+        (elem, rest),
+        _ if origin is tuple and rest is Ellipsis
+    ) = TypeRep(list, (typeRep(elem),))
+    case(origin, args, _ if origin is not None) = TypeRep(
+        _canonical(origin), tuple(map(typeRep, args))
+    )
     case(None, _, tp if tp is None) = TypeRep(type(None))
     case(None, _, tp `isinstance` type) = TypeRep(_canonical(tp))
     case(None, _, tp) = TypeRep(tp)
@@ -125,7 +144,9 @@ def _canonical(cls: type) -> T.Any =
     (
         union if (union := _union_of(cls)) is not None
         # (data types are tuples, so they're Sequences too)
-        else list if cls `issubclass` _Sequence and not cls `issubclass` (str, bytes, tuple)
+        else list if cls `issubclass` _Sequence and not cls `issubclass` (
+            str, bytes, tuple
+        )
         else dict if cls `issubclass` _Mapping
         else frozenset if cls `issubclass` _Set
         else cls
@@ -139,7 +160,12 @@ def _arg_from_fields(x: T.Any, param: T.TypeVar) -> TypeRep:
     except Exception:
         return _any
     return next(
-        (typeOf(getattr(x, name)) for name in getattr(x, "_fields", ()) if same_type(hints.get(name), param)), _any
+        (
+            typeOf(getattr(x, name))
+            for name in getattr(x, "_fields", ())
+            if same_type(hints.get(name), param)
+        ),
+        _any,
     )
 
 
@@ -174,7 +200,9 @@ def _function_rep(func: T.Any) -> TypeRep:
     except Exception:
         return TypeRep(_Callable, (_any, _any))
     return _fun_rep(
-        [typeRep(hints[p]) if p in hints else _any for p in params] or [TypeRep(type(None))],
+        [typeRep(hints[p]) if p in hints else _any for p in params] or [
+            TypeRep(type(None))
+        ],
         typeRep(hints["return"]) if "return" in hints else _any,
     )
 
@@ -183,11 +211,16 @@ case def _matches:
     """Whether a value of type have can be used where want is expected (Any matches anything)."""
     type(have: TypeRep, want: TypeRep) -> bool
     case(TypeRep(have_con, _), _ if have_con is T.Any) = True
-    case(_, TypeRep(want_con, _) if want_con is T.Any or want_con `isinstance` T.TypeVar) = True
+    case(
+        _,
+        TypeRep(want_con, _) if want_con is T.Any or want_con `isinstance` T.TypeVar
+    ) = True
     case(TypeRep(have_con, have_args), TypeRep(want_con, want_args)) =
         have_con == want_con and (
             not want_args
-            or len(have_args) == len(want_args) and all(_matches(h, w) for h, w in zip(have_args, want_args))
+            or len(have_args) == len(want_args) and all(
+                _matches(h, w) for h, w in zip(have_args, want_args)
+            )
         )
 
 
@@ -230,7 +263,9 @@ def eqT(a: T.Any, b: T.Any) -> Maybe =
 case def _tycon_name:
     type(rep: TypeRep) -> str
     case(TypeRep(tycon, _) if tycon is list) = "[]"
-    case(TypeRep(tycon, args) if tycon is tuple) = "(" + "," * max(len(args) - 1, 0) + ")"
+    case(TypeRep(tycon, args) if tycon is tuple) = (
+        "(" + "," * max(len(args) - 1, 0) + ")"
+    )
     case(TypeRep(tycon, _) if tycon is _Callable) = "FUN"
     case(TypeRep(tycon, _)) = _con_name(tycon)
 
@@ -261,7 +296,11 @@ def funResultTy(fun: TypeRep, arg: TypeRep) -> Maybe =
     funResultTy :: TypeRep -> TypeRep -> Maybe TypeRep
     -- the result type of applying a function of type fun to an arg
     """
-    Just(fun.args[1]) if fun.tycon is _Callable and _matches(arg, fun.args[0]) else nothing
+    (
+        Just(fun.args[1])
+        if fun.tycon is _Callable and _matches(arg, fun.args[0])
+        else nothing
+    )
 
 
 def showsTypeRep(rep: TypeRep) -> T.Any =

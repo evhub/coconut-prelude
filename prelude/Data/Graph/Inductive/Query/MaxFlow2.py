@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7a690212
+# __coconut_hash__ = 0x5d6735de
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/MaxFlow2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -118,80 +118,85 @@ else:  #20 (line in Coconut source)
 
 
 def _steps(c: Context[T.Any, T.Any]) -> T.List[T.Any]:  #23 (line in Coconut source)
-    return [*((w, c[1], capacity - flow, True) for (capacity, flow), w in c[3] if capacity > flow),  #24 (line in Coconut source)
-        *((w, c[1], flow, False) for (_, flow), w in c[0] if flow > 0)]  #25 (line in Coconut source)
+    return [*((w, c[1], capacity - flow, True)  #25 (line in Coconut source)
+            for (capacity, flow), w in c[3]  #26 (line in Coconut source)
+            if capacity > flow),  #27 (line in Coconut source)
+        *((w, c[1], flow, False) for (_, flow), w in c[0] if flow > 0)]  #29 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_steps)  #23 (line in Coconut source)
 
 
-def _path_to(t: int, g: Network, s: int) -> T.List[_Step]:  #29 (line in Coconut source)
-    """The steps of the shortest path with capacity left, from its end to its start, or [] if there's none."""  #30 (line in Coconut source)
-    _coconut_where_visited_0 = breadthFirst(  #32 (line in Coconut source)
-        lambda p: p[0][0] if p else s, lambda p, c: ((step, p) for step in _steps(c)), [None,], g)  #33 (line in Coconut source)
+def _path_to(t: int, g: Network, s: int) -> T.List[_Step]:  #33 (line in Coconut source)
+    """The steps of the shortest path with capacity left, from its end to its start, or [] if there's none."""  #34 (line in Coconut source)
+    _coconut_where_visited_0 = breadthFirst(  #36 (line in Coconut source)
+        lambda p: p[0][0] if p else s,  #37 (line in Coconut source)
+        lambda p, c: ((step, p) for step in _steps(c)),  #38 (line in Coconut source)
+        [None,],  #39 (line in Coconut source)
+        g)  #40 (line in Coconut source)
 
 
-    return next((list(unfold(ident, p)) for p, _ in _coconut_where_visited_0 if p and p[0][0] == t), [])  #31 (line in Coconut source)
+    return next((list(unfold(ident, p)) for p, _ in _coconut_where_visited_0 if p and p[0][0] == t), [])  #35 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_path_to)  #29 (line in Coconut source)
-
-
-@_coconut_tco  #37 (line in Coconut source)
-def _send(amount: float, g: Network, step: _Step) -> Network:  #37 (line in Coconut source)
-    w, v, _, forwards = step  #38 (line in Coconut source)
-    if forwards:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(_change_edge)(v, w, lambda l: l[0] - l[1] >= amount, lambda l: (l[0], l[1] + amount), g)  #40 (line in Coconut source)
-    return _coconut_tail_call_of(_change_edge)(w, v, lambda l: l[1] >= amount, lambda l: (l[0], l[1] - amount), g)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_path_to)  #33 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_send)  #37 (line in Coconut source)
+@_coconut_tco  #44 (line in Coconut source)
+def _send(amount: float, g: Network, step: _Step) -> Network:  #44 (line in Coconut source)
+    w, v, _, forwards = step  #45 (line in Coconut source)
+    if forwards:  #48 (line in Coconut source)
+        return _coconut_tail_call_of(_change_edge)(v, w, lambda l: l[0] - l[1] >= amount, lambda l: (l[0], l[1] + amount), g)  #47 (line in Coconut source)
+    return _coconut_tail_call_of(_change_edge)(w, v, lambda l: l[1] >= amount, lambda l: (l[0], l[1] - amount), g)  #49 (line in Coconut source)
 
 
-@_coconut_tco  #45 (line in Coconut source)
-def _flowing(g: Network, s: int, t: int, total: float) -> (_coconut.typing.Tuple[Network, float]):  #45 (line in Coconut source)
-    while True:  #45 (line in Coconut source)
-        path = _path_to(t, g, s)  #46 (line in Coconut source)
-        if not path:  #47 (line in Coconut source)
-            return (g, total)  #48 (line in Coconut source)
-        amount = min((left for _, _, left, _ in path))  #49 (line in Coconut source)
-        try:  #50 (line in Coconut source)
-            _coconut_tre_check_0 = _flowing is _coconut_recursive_func_0  #50 (line in Coconut source)
-        except _coconut.NameError:  #50 (line in Coconut source)
-            _coconut_tre_check_0 = False  #50 (line in Coconut source)
-        if _coconut_tre_check_0:  #50 (line in Coconut source)
-            (g, s, t, total,) = (reduce(_coconut_partial(_send, amount), path, g), s, t, total + amount,)  #50 (line in Coconut source)
-            continue  #50 (line in Coconut source)
-        else:  #50 (line in Coconut source)
-            return _coconut_tail_call_of(_flowing)(reduce(_coconut_partial(_send, amount), path, g), s, t, total + amount)  #50 (line in Coconut source)
-        return None  #45 (line in Coconut source)
-
-
-_coconut_recursive_func_0 = _flowing  #45 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_flowing)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_send)  #44 (line in Coconut source)
 
 
 @_coconut_tco  #53 (line in Coconut source)
-def ekSimple(g: Network, s: int, t: int) -> (_coconut.typing.Tuple[Network, float]):  #53 (line in Coconut source)
+def _flowing(g: Network, s: int, t: int, total: float) -> (_coconut.typing.Tuple[Network, float]):  #53 (line in Coconut source)
+    while True:  #53 (line in Coconut source)
+        path = _path_to(t, g, s)  #54 (line in Coconut source)
+        if not path:  #55 (line in Coconut source)
+            return (g, total)  #56 (line in Coconut source)
+        amount = min((left for _, _, left, _ in path))  #57 (line in Coconut source)
+        try:  #58 (line in Coconut source)
+            _coconut_tre_check_0 = _flowing is _coconut_recursive_func_0  #58 (line in Coconut source)
+        except _coconut.NameError:  #58 (line in Coconut source)
+            _coconut_tre_check_0 = False  #58 (line in Coconut source)
+        if _coconut_tre_check_0:  #58 (line in Coconut source)
+            (g, s, t, total,) = (reduce(_coconut_partial(_send, amount), path, g), s, t, total + amount,)  #58 (line in Coconut source)
+            continue  #58 (line in Coconut source)
+        else:  #58 (line in Coconut source)
+            return _coconut_tail_call_of(_flowing)(reduce(_coconut_partial(_send, amount), path, g), s, t, total + amount)  #58 (line in Coconut source)
+        return None  #53 (line in Coconut source)
+
+
+_coconut_recursive_func_0 = _flowing  #53 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_flowing)  #53 (line in Coconut source)
+
+
+@_coconut_tco  #61 (line in Coconut source)
+def ekSimple(g: Network, s: int, t: int) -> (_coconut.typing.Tuple[Network, float]):  #61 (line in Coconut source)
     """
     ekSimple :: Network -> Node -> Node -> (Network, Double)
     -- the network with as much flowing from s to t as can be, and how much
     --  was added to it, by the algorithm of Edmonds and Karp
-    """  #58 (line in Coconut source)
-    return _coconut_tail_call_of(_flowing)(g, s, t, 0)  #59 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of(_flowing)(g, s, t, 0)  #67 (line in Coconut source)
 
 
 #: ekFused, ekList :: Network -> Node -> Node -> (Network, Double)
 #: -- in fgl, these are different implementations of ekSimple
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ekSimple)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ekSimple)  #61 (line in Coconut source)
 
 
-ekFused = ekSimple  #64 (line in Coconut source)
-ekList = ekSimple  #65 (line in Coconut source)
+ekFused = ekSimple  #72 (line in Coconut source)
+ekList = ekSimple  #73 (line in Coconut source)
 
 
-__all__ = [  #68 (line in Coconut source)
-    "Network",  #69 (line in Coconut source)
-    "ekSimple",  #70 (line in Coconut source)
-    "ekFused",  #71 (line in Coconut source)
-    "ekList"]  #72 (line in Coconut source)
+__all__ = [  #76 (line in Coconut source)
+    "Network",  #77 (line in Coconut source)
+    "ekSimple",  #78 (line in Coconut source)
+    "ekFused",  #79 (line in Coconut source)
+    "ekList"]  #80 (line in Coconut source)

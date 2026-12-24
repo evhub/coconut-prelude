@@ -15,9 +15,26 @@ import typing as T
 from prelude.base.types import Just, Maybe, Nothing, nothing
 from prelude.Control.Lens.Lens import lens
 from prelude.Data.Maybe import catMaybes, listToMaybe
-from prelude.Data.Monoid.Deletable import Deletable, deleteL, deleteR, toDeletable, unDelete
+from prelude.Data.Monoid.Deletable import (
+    Deletable,
+    deleteL,
+    deleteR,
+    toDeletable,
+    unDelete,
+)
 from prelude.Data.Tree import Tree
-from prelude.Data.Tree.DUAL import DUALTree, annot, applyD, applyUpost, applyUpre, empty, getU, leaf, leafU, mapU
+from prelude.Data.Tree.DUAL import (
+    DUALTree,
+    annot,
+    applyD,
+    applyUpost,
+    applyUpre,
+    empty,
+    getU,
+    leaf,
+    leafU,
+    mapU,
+)
 from prelude.Diagrams.Core.Envelope import Envelope, emptyEnvelope, pointEnvelope
 from prelude.Diagrams.Core.Names import Name, toName
 from prelude.Diagrams.Core.Points import origin
@@ -42,10 +59,17 @@ union Annotation:
     data KeyVal(key: str, value: str)
 
 
-def _changed(func: T.Any -> T.Any, x: Deletable[T.Any]) -> Deletable[T.Any] = x._replace(value=func(x.value))
+def _changed(
+    func: T.Any -> T.Any,
+    x: Deletable[T.Any],
+) -> Deletable[T.Any] = x._replace(value=func(x.value))
 
 
-data DownAnnots(transformation: Transformation = identity, style: Style = Style(), name: Name = Name(())):
+data DownAnnots(
+    transformation: Transformation = identity,
+    style: Style = Style(),
+    name: Name = Name(()),
+):
     """
     type DownAnnots v n
     -- what's done to everything in a diagram: transforming it, and then
@@ -69,7 +93,11 @@ data DownAnnots(transformation: Transformation = identity, style: Style = Style(
             _changed(e => e.__transform__(t), ups.names),
             ups.query.__transform__(t),
         )
-        return moved._replace(names=_changed(m => m.__qualify__(self.name), moved.names)) if self.name.parts else moved
+        return (
+            moved._replace(names=_changed(m => m.__qualify__(self.name), moved.names))
+            if self.name.parts
+            else moved
+        )
 
 
 def _down(done: T.Any) -> DownAnnots =
@@ -89,11 +117,17 @@ data Subdiagram(diagram: QDiagram, done: DownAnnots = DownAnnots()):
     def __transform__(self, t: Transformation) -> Subdiagram =
         self._replace(done=DownAnnots(t).__mappend__(self.done))
 
-    def __fmap__(self, func: T.Any -> T.Any) -> Subdiagram = self._replace(diagram=self.diagram.__fmap__(func))
+    def __fmap__(self, func: T.Any -> T.Any) -> Subdiagram = self._replace(
+        diagram=self.diagram.__fmap__(func)
+    )
 
-    def __getEnvelope__(self) -> Envelope = self.diagram.__getEnvelope__().__transform__(self.done.transformation)
+    def __getEnvelope__(self) -> Envelope = self.diagram.__getEnvelope__().__transform__(
+        self.done.transformation
+    )
 
-    def __getTrace__(self) -> Trace = self.diagram.__getTrace__().__transform__(self.done.transformation)
+    def __getTrace__(self) -> Trace = self.diagram.__getTrace__().__transform__(
+        self.done.transformation
+    )
 
     def __repr__(self) -> str = f"<subdiagram at {location(self)!r}>"
 
@@ -147,26 +181,55 @@ data SubMap(subs: T.Mapping[Name, T.List[Subdiagram]] = frozendict()):
         case(self, SubMap(ys) if not ys) = self
         case(SubMap(xs), other if not xs) = other
         case(SubMap(xs), SubMap(ys)) =
-            SubMap(frozendict({**xs, **{name: xs.get(name, []) + subs for name, subs in ys.items()}}))
+            SubMap(
+                frozendict(
+                    {
+                        **xs,
+                        **{name: xs.get(name, []) + subs for name, subs in ys.items()},
+                    }
+                )
+            )
 
     @staticmethod
     def __mempty__() -> SubMap = SubMap()
 
     def __transform__(self, t: Transformation) -> SubMap =
-        SubMap(frozendict({name: [sub.__transform__(t) for sub in subs] for name, subs in self.subs.items()}))
+        SubMap(
+            frozendict(
+                {
+                    name: [sub.__transform__(t) for sub in subs]
+                    for name, subs in self.subs.items()
+                }
+            )
+        )
 
     def __qualify__(self, name: Name) -> SubMap =
-        SubMap(frozendict({name.__mappend__(inner): subs for inner, subs in self.subs.items()}))
+        SubMap(
+            frozendict(
+                {name.__mappend__(inner): subs for inner, subs in self.subs.items()}
+            )
+        )
 
     def __fmap__(self, func: T.Any -> T.Any) -> SubMap =
-        SubMap(frozendict({name: [sub.__fmap__(func) for sub in subs] for name, subs in self.subs.items()}))
+        SubMap(
+            frozendict(
+                {
+                    name: [sub.__fmap__(func) for sub in subs]
+                    for name, subs in self.subs.items()
+                }
+            )
+        )
 
 
 def fromNames(subs: (T.Any; Subdiagram)$[]) -> SubMap =
     """
     fromNames :: IsName a => [(a, Subdiagram b v n m)] -> SubMap b v n m
     """
-    SubMap(frozendict(collectby(.[0], ((toName(name), sub) for name, sub in subs), value_func=.[1])))
+    SubMap(
+        frozendict(
+            collectby(.[0], ((toName(name), sub) for name, sub in subs), value_func=.[1])
+        )
+    )
 
 
 def rememberAs(name: T.Any, d: QDiagram, subs: SubMap) -> SubMap =
@@ -183,7 +246,10 @@ def lookupSub(name: T.Any, subs: SubMap) -> Maybe[T.List[Subdiagram]]:
     """
     parts = toName(name).parts
     found = subs.subs.get(Name(parts)) ?? [
-        sub for (inner,), found in subs.subs.items() if inner[len(inner) - len(parts) :] == parts for sub in found
+        sub
+        for (inner,), found in subs.subs.items()
+        if inner[len(inner) - len(parts) :] == parts
+        for sub in found
     ]
     return Just(found) if found else nothing
 
@@ -224,7 +290,9 @@ data QDiagram(tree: DUALTree[DownAnnots, UpAnnots, Annotation, T.Any]):
     newtype QDiagram b v n m = QD (DUALTree (DownAnnots v n) (UpAnnots b v n m) Annotation (QDiaLeaf b v n m))
     """
 
-    def __mappend__(self, other: QDiagram) -> QDiagram = QDiagram(other.tree.__mappend__(self.tree))
+    def __mappend__(self, other: QDiagram) -> QDiagram = QDiagram(
+        other.tree.__mappend__(self.tree)
+    )
 
     @staticmethod
     def __mempty__() -> QDiagram = QDiagram(empty)
@@ -234,17 +302,26 @@ data QDiagram(tree: DUALTree[DownAnnots, UpAnnots, Annotation, T.Any]):
         case(self, func) =
             QDiagram(mapU(change_ups, self.tree).__fmap__(change_leaf)) where:
                 change_ups = def (ups: UpAnnots) => ups._replace(
-                    names=_changed(m => m.__fmap__(func), ups.names), query=ups.query.__fmap__(func)
+                    names=_changed(m => m.__fmap__(func), ups.names),
+                    query=ups.query.__fmap__(func),
                 )
                 change_leaf = x => (
-                    DelayedLeaf((done, g, n) => x.make(done, g, n).__fmap__(func)) if x `isinstance` DelayedLeaf else x
+                    DelayedLeaf((done, g, n) => x.make(done, g, n).__fmap__(func))
+                    if x `isinstance` DelayedLeaf
+                    else x
                 )
 
-    def __transform__(self, t: Transformation) -> QDiagram = QDiagram(applyD(DownAnnots(t), self.tree))
+    def __transform__(self, t: Transformation) -> QDiagram = QDiagram(
+        applyD(DownAnnots(t), self.tree)
+    )
 
-    def __applyStyle__(self, style: Style) -> QDiagram = QDiagram(applyD(DownAnnots(style=style), self.tree))
+    def __applyStyle__(self, style: Style) -> QDiagram = QDiagram(
+        applyD(DownAnnots(style=style), self.tree)
+    )
 
-    def __qualify__(self, name: Name) -> QDiagram = QDiagram(applyD(DownAnnots(name=name), self.tree))
+    def __qualify__(self, name: Name) -> QDiagram = QDiagram(
+        applyD(DownAnnots(name=name), self.tree)
+    )
 
     def __getEnvelope__(self) -> Envelope = unDelete(_ups(self).envelope)
 
@@ -403,7 +480,11 @@ def lookupName(name: T.Any, d: QDiagram) -> Maybe[Subdiagram] =
     lookupSub(name, _sub_map(d)).__bind__(listToMaybe)
 
 
-def withName(name: T.Any, func: (Subdiagram, QDiagram) -> QDiagram, d: QDiagram) -> QDiagram:
+def withName(
+    name: T.Any,
+    func: (Subdiagram, QDiagram) -> QDiagram,
+    d: QDiagram,
+) -> QDiagram:
     """
     withName
         :: IsName nm
@@ -417,7 +498,11 @@ def withName(name: T.Any, func: (Subdiagram, QDiagram) -> QDiagram, d: QDiagram)
             return d
 
 
-def withNameAll(name: T.Any, func: (T.List[Subdiagram], QDiagram) -> QDiagram, d: QDiagram) -> QDiagram:
+def withNameAll(
+    name: T.Any,
+    func: (T.List[Subdiagram], QDiagram) -> QDiagram,
+    d: QDiagram,
+) -> QDiagram:
     """
     withNameAll
         :: IsName nm
@@ -430,7 +515,11 @@ def withNameAll(name: T.Any, func: (T.List[Subdiagram], QDiagram) -> QDiagram, d
             return func([], d)
 
 
-def withNames(names: T.Any$[], func: (T.List[Subdiagram], QDiagram) -> QDiagram, d: QDiagram) -> QDiagram:
+def withNames(
+    names: T.Any$[],
+    func: (T.List[Subdiagram], QDiagram) -> QDiagram,
+    d: QDiagram,
+) -> QDiagram:
     """
     withNames
         :: IsName nm

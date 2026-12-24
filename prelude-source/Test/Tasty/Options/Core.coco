@@ -27,7 +27,9 @@ data NumThreads(getNumThreads: int) from IsOption:
     __optionHelp__ = "Number of threads to use for tests execution"
 
     @staticmethod
-    def __defaultValue__() -> NumThreads = NumThreads(unsafePerformIO(getNumCapabilities))
+    def __defaultValue__() -> NumThreads = NumThreads(
+        unsafePerformIO(getNumCapabilities)
+    )
 
     @staticmethod
     def __parseValue__(text: str) -> Maybe[NumThreads] = match safeRead(int, text):
@@ -35,10 +37,14 @@ data NumThreads(getNumThreads: int) from IsOption:
         case _ = nothing
 
     @staticmethod
-    def __showDefaultValue__(x: NumThreads) -> Maybe[str] = Just("# of cores/capabilities")
+    def __showDefaultValue__(x: NumThreads) -> Maybe[str] = Just(
+        "# of cores/capabilities"
+    )
 
     @classmethod
-    def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, short("j") `mappend` metavar("NUMBER"))
+    def __optionCLParser__(cls) -> Parser = mkOptionCLParser(
+        cls, short("j") `mappend` metavar("NUMBER")
+    )
 
 
 @deriving(Ord)
@@ -59,10 +65,14 @@ union Timeout from IsOption:
         def __defaultValue__() -> Timeout = NoTimeout()
 
         @staticmethod
-        def __parseValue__(text: str) -> Maybe[Timeout] = parseDuration(text) |> fmap$(n => TimeoutAfter(n, text))
+        def __parseValue__(text: str) -> Maybe[Timeout] = parseDuration(text) |> fmap$(
+            n => TimeoutAfter(n, text)
+        )
 
         @classmethod
-        def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, short("t") `mappend` metavar("DURATION"))
+        def __optionCLParser__(cls) -> Parser = mkOptionCLParser(
+            cls, short("t") `mappend` metavar("DURATION")
+        )
 
 
 _seconds = {"ms": 0.001, "": 1, "s": 1, "m": 60, "h": 3600}
@@ -96,7 +106,9 @@ data HideProgress(getHideProgress: bool) from IsOption:
     def __defaultValue__() -> HideProgress = HideProgress(False)
 
     @staticmethod
-    def __parseValue__(text: str) -> Maybe[HideProgress] = safeReadBool(text) |> fmap$(HideProgress)
+    def __parseValue__(text: str) -> Maybe[HideProgress] = safeReadBool(text) |> fmap$(
+        HideProgress
+    )
 
     @classmethod
     def __optionCLParser__(cls) -> Parser = mkFlagCLParser(idm, HideProgress(True))

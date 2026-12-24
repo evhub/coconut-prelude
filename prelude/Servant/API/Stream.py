@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4d9d614b
+# __coconut_hash__ = 0x8d9f153d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Servant/API/Stream.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -165,143 +165,156 @@ class NoFraming(Framing):  #49 (line in Coconut source)
 
     @staticmethod  #59 (line in Coconut source)
     @_coconut_tco  #60 (line in Coconut source)
-    def framingUnrender(parse: _coconut.typing.Callable[[bytes], Either[str, T.Any]]) -> Conduit[bytes, T.Any]:  #60 (line in Coconut source)
-        return _coconut_tail_call_of(map)(_coconut_partial(_or_fail, parse))  #60 (line in Coconut source)
+    def framingUnrender(  #60 (line in Coconut source)
+        parse: _coconut.typing.Callable[[bytes], Either[str, T.Any]]  #61 (line in Coconut source)
+        ) -> Conduit[bytes, T.Any]:  #62 (line in Coconut source)
+        return _coconut_tail_call_of(map)(_coconut_partial(_or_fail, parse))  #62 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #60 (line in Coconut source)
         _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #60 (line in Coconut source)
 
-@_coconut_tco  #63 (line in Coconut source)
-def _or_fail(parse: _coconut.typing.Callable[[bytes], Either[str, T.Any]], piece: bytes) -> T.Any:  #63 (line in Coconut source)
-    return _coconut_tail_call_of(either)(_fail, ident, parse(piece))  #63 (line in Coconut source)
+@_coconut_tco  #65 (line in Coconut source)
+def _or_fail(  #65 (line in Coconut source)
+    parse: _coconut.typing.Callable[[bytes], Either[str, T.Any]],  #66 (line in Coconut source)
+    piece: bytes  #67 (line in Coconut source)
+    ) -> T.Any:  #68 (line in Coconut source)
+    return _coconut_tail_call_of(either)(_fail, ident, parse(piece))  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_or_fail)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_or_fail)  #65 (line in Coconut source)
 
 
-def _fail(message: str) -> T.Any:  #66 (line in Coconut source)
-    raise ValueError(message)  #67 (line in Coconut source)
+def _fail(message: str) -> T.Any:  #71 (line in Coconut source)
+    raise ValueError(message)  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fail)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fail)  #71 (line in Coconut source)
 
 
-@_coconut_tco  #70 (line in Coconut source)
-def _pieces(piece: Parser[bytes], parse: _coconut.typing.Callable[[bytes], Either[str, T.Any]]) -> Conduit[bytes, T.Any]:  #70 (line in Coconut source)
-    if TYPE_CHECKING:  #71 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(_or_fail(parse, x)) for [_coconut_wildcard, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #71 (line in Coconut source)
-    else:  #71 (line in Coconut source)
-        @_coconut_tco  #71 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #71 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #71 (line in Coconut source)
-            _coconut_match_check_0 = False  #71 (line in Coconut source)
-            if TYPE_CHECKING:  #71 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #71 (line in Coconut source)
-                x = _coconut_sentinel  #71 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #71 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def _pieces(  #75 (line in Coconut source)
+    piece: Parser[bytes],  #76 (line in Coconut source)
+    parse: _coconut.typing.Callable[[bytes], Either[str, T.Any]]  #77 (line in Coconut source)
+    ) -> Conduit[bytes, T.Any]:  #78 (line in Coconut source)
+    if TYPE_CHECKING:  #79 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(_or_fail(parse, x)) for [_coconut_wildcard, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #79 (line in Coconut source)
+    else:  #79 (line in Coconut source)
+        @_coconut_tco  #79 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #79 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #79 (line in Coconut source)
+            _coconut_match_check_0 = False  #79 (line in Coconut source)
+            if TYPE_CHECKING:  #79 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #79 (line in Coconut source)
+                x = _coconut_sentinel  #79 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #79 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #71 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #71 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #71 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #71 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_0[1]  #71 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #71 (line in Coconut source)
-                        _coconut_match_check_0 = True  #71 (line in Coconut source)
-            if _coconut_match_check_0:  #71 (line in Coconut source)
-                x = _coconut_match_set_name_x  #71 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #71 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'fuse(conduitParser(piece), \\map(def ((_, x)) => _or_fail(parse, x)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #71 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #71 (line in Coconut source)
-                raise _coconut_FunctionMatchError('fuse(conduitParser(piece), \\map(def ((_, x)) => _or_fail(parse, x)))', _coconut_match_args, _coconut_match_kwargs)  #71 (line in Coconut source)
-            return _coconut_tail_call_of(_or_fail)(parse, x)  #71 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #79 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #79 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #79 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #79 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_0[1]  #79 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #79 (line in Coconut source)
+                        _coconut_match_check_0 = True  #79 (line in Coconut source)
+            if _coconut_match_check_0:  #79 (line in Coconut source)
+                x = _coconut_match_set_name_x  #79 (line in Coconut source)
+            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #79 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'fuse(conduitParser(piece), \\map(def ((_, x)) => _or_fail(parse, x)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #79 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #79 (line in Coconut source)
+                raise _coconut_FunctionMatchError('fuse(conduitParser(piece), \\map(def ((_, x)) => _or_fail(parse, x)))', _coconut_match_args, _coconut_match_kwargs)  #79 (line in Coconut source)
+            return _coconut_tail_call_of(_or_fail)(parse, x)  #79 (line in Coconut source)
 
-    return _coconut_tail_call_of(fuse)(conduitParser(piece), map(((lambda _coconut_lambda_arg_0: ([(_or_fail(parse, x)) for [_coconut_wildcard, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)))  #71 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pieces)  #70 (line in Coconut source)
+    return _coconut_tail_call_of(fuse)(conduitParser(piece), map(((lambda _coconut_lambda_arg_0: ([(_or_fail(parse, x)) for [_coconut_wildcard, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)))  #79 (line in Coconut source)
 
 
-class NewlineFraming(Framing):  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pieces)  #75 (line in Coconut source)
+
+
+class NewlineFraming(Framing):  #82 (line in Coconut source)
     """
     data NewlineFraming
     -- each piece is a line, as JSON always can be
-    """  #78 (line in Coconut source)
+    """  #86 (line in Coconut source)
 
-    @staticmethod  #80 (line in Coconut source)
-    @_coconut_tco  #81 (line in Coconut source)
-    def framingRender(render: _coconut.typing.Callable[[T.Any], bytes]) -> Conduit[T.Any, bytes]:  #81 (line in Coconut source)
-        return _coconut_tail_call_of(map)(lambda x: render(x) + b"\n")  #81 (line in Coconut source)
-
-
-    @staticmethod  #83 (line in Coconut source)
-    @_coconut_tco  #84 (line in Coconut source)
-    def framingUnrender(parse: _coconut.typing.Callable[[bytes], Either[str, T.Any]]) -> Conduit[bytes, T.Any]:  #84 (line in Coconut source)
-        return _coconut_tail_call_of(_pieces)(_line, parse)  #84 (line in Coconut source)
+    @staticmethod  #88 (line in Coconut source)
+    @_coconut_tco  #89 (line in Coconut source)
+    def framingRender(render: _coconut.typing.Callable[[T.Any], bytes]) -> Conduit[T.Any, bytes]:  #89 (line in Coconut source)
+        return _coconut_tail_call_of(map)(  #89 (line in Coconut source)
+            lambda x: render(x) + b"\n")  #90 (line in Coconut source)
 
 
+    @staticmethod  #93 (line in Coconut source)
+    @_coconut_tco  #94 (line in Coconut source)
+    def framingUnrender(  #94 (line in Coconut source)
+        parse: _coconut.typing.Callable[[bytes], Either[str, T.Any]]  #95 (line in Coconut source)
+        ) -> Conduit[bytes, T.Any]:  #96 (line in Coconut source)
+        return _coconut_tail_call_of(_pieces)(_line, parse)  #96 (line in Coconut source)
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #84 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #84 (line in Coconut source)
-
-_line: Parser[bytes] = (bind)(takeWhile(lambda c: c != 10),  #87 (line in Coconut source)
-    (lambda line: (bind)((alt)(void(word8(10)), endOfInput), (lambda _: Parser.__pure__(line)))))  #88 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #87 (line in Coconut source)
 
 
-class NetstringFraming(Framing):  #92 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #94 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #94 (line in Coconut source)
+
+_line: Parser[bytes] = (bind)(takeWhile(lambda c: c != 10),  #99 (line in Coconut source)
+    (lambda line: (bind)((alt)(void(word8(10)), endOfInput), (lambda _: Parser.__pure__(line)))))  #100 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #99 (line in Coconut source)
+
+
+class NetstringFraming(Framing):  #104 (line in Coconut source)
     """
     data NetstringFraming
     -- each piece is a netstring, such as 5:hello,
-    """  #96 (line in Coconut source)
+    """  #108 (line in Coconut source)
 
-    @staticmethod  #98 (line in Coconut source)
-    @_coconut_tco  #99 (line in Coconut source)
-    def framingRender(render: _coconut.typing.Callable[[T.Any], bytes]) -> Conduit[T.Any, bytes]:  #99 (line in Coconut source)
-        return _coconut_tail_call_of(map)(lambda x: (lambda piece: b"%d:%s," % (len(piece), piece))(render(x)))  #100 (line in Coconut source)
-
-
-    @staticmethod  #102 (line in Coconut source)
-    @_coconut_tco  #103 (line in Coconut source)
-    def framingUnrender(parse: _coconut.typing.Callable[[bytes], Either[str, T.Any]]) -> Conduit[bytes, T.Any]:  #103 (line in Coconut source)
-        return _coconut_tail_call_of(_pieces)(_netstring(), parse)  #103 (line in Coconut source)
+    @staticmethod  #110 (line in Coconut source)
+    @_coconut_tco  #111 (line in Coconut source)
+    def framingRender(render: _coconut.typing.Callable[[T.Any], bytes]) -> Conduit[T.Any, bytes]:  #111 (line in Coconut source)
+        return _coconut_tail_call_of(map)(lambda x: (lambda piece: b"%d:%s," % (len(piece), piece))(render(x)))  #112 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #103 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #103 (line in Coconut source)
-
-@do  #106 (line in Coconut source)
-async def _netstring() -> Parser[bytes]:  #107 (line in Coconut source)
-    n = await decimal  #108 (line in Coconut source)
-    await _Char8.char(":")  #109 (line in Coconut source)
-    piece = await _A.take(n)  #110 (line in Coconut source)
-    await _Char8.char(",")  #111 (line in Coconut source)
-    return Parser.__pure__(piece)  #112 (line in Coconut source)
+    @staticmethod  #114 (line in Coconut source)
+    @_coconut_tco  #115 (line in Coconut source)
+    def framingUnrender(  #115 (line in Coconut source)
+        parse: _coconut.typing.Callable[[bytes], Either[str, T.Any]]  #116 (line in Coconut source)
+        ) -> Conduit[bytes, T.Any]:  #117 (line in Coconut source)
+        return _coconut_tail_call_of(_pieces)(_netstring(), parse)  #117 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_netstring)  #106 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #115 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #115 (line in Coconut source)
+
+@do  #120 (line in Coconut source)
+async def _netstring() -> Parser[bytes]:  #121 (line in Coconut source)
+    n = await decimal  #122 (line in Coconut source)
+    await _Char8.char(":")  #123 (line in Coconut source)
+    piece = await _A.take(n)  #124 (line in Coconut source)
+    await _Char8.char(",")  #125 (line in Coconut source)
+    return Parser.__pure__(piece)  #126 (line in Coconut source)
 
 
-@_coconut_tco  #115 (line in Coconut source)
-def toSourceIO(xs: T.Any) -> T.Any:  #115 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_netstring)  #120 (line in Coconut source)
+
+
+@_coconut_tco  #129 (line in Coconut source)
+def toSourceIO(xs: T.Any) -> T.Any:  #129 (line in Coconut source)
     """
     toSourceIO :: ToSourceIO chunk a => a -> SourceIO chunk
     -- a conduit is one already, and any iterable can be made into one
-    """  #119 (line in Coconut source)
-    if (isinstance)(xs, Monadic):  #120 (line in Coconut source)
-        return xs  #120 (line in Coconut source)
-    return _coconut_tail_call_of(yieldMany)(xs)  #120 (line in Coconut source)
+    """  #133 (line in Coconut source)
+    if (isinstance)(xs, Monadic):  #134 (line in Coconut source)
+        return xs  #134 (line in Coconut source)
+    return _coconut_tail_call_of(yieldMany)(xs)  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSourceIO)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSourceIO)  #129 (line in Coconut source)
 
 
-__all__ = [  #123 (line in Coconut source)
-    "Framing",  #124 (line in Coconut source)
-    "NoFraming",  #125 (line in Coconut source)
-    "NewlineFraming",  #126 (line in Coconut source)
-    "NetstringFraming",  #127 (line in Coconut source)
-    "toSourceIO"]  #128 (line in Coconut source)
+__all__ = [  #137 (line in Coconut source)
+    "Framing",  #138 (line in Coconut source)
+    "NoFraming",  #139 (line in Coconut source)
+    "NewlineFraming",  #140 (line in Coconut source)
+    "NetstringFraming",  #141 (line in Coconut source)
+    "toSourceIO"]  #142 (line in Coconut source)

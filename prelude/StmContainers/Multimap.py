@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x878d2a69
+# __coconut_hash__ = 0xd432d7a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/StmContainers/Multimap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -292,95 +292,99 @@ def unfoldlM(m: Multimap[_coconut_typevar_K_7, _coconut_typevar_V_6]) -> Unfoldl
     """
     unfoldlM :: Multimap key value -> UnfoldlM STM (key, value)
     """  #126 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.unfoldlM(m._map).__bind__)(lambda found: _Set.unfoldlM(found[1]).__fmap__(lambda value: (found[0], value)))  #127 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.unfoldlM(m._map).__bind__)(  #127 (line in Coconut source)
+        lambda found: _Set.unfoldlM(found[1]).__fmap__(lambda value: (found[0], value)))  #128 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldlM)  #123 (line in Coconut source)
 
 
-_coconut_typevar_K_8 = _coconut.typing.TypeVar("_coconut_typevar_K_8", infer_variance=True)  #130 (line in Coconut source)
+_coconut_typevar_K_8 = _coconut.typing.TypeVar("_coconut_typevar_K_8", infer_variance=True)  #132 (line in Coconut source)
 
-@_coconut_tco  #130 (line in Coconut source)
-def unfoldlMKeys(m: Multimap[_coconut_typevar_K_8, T.Any]) -> UnfoldlM[STM, _coconut_typevar_K_8]:  #130 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def unfoldlMKeys(m: Multimap[_coconut_typevar_K_8, T.Any]) -> UnfoldlM[STM, _coconut_typevar_K_8]:  #132 (line in Coconut source)
     """
     unfoldlMKeys :: Multimap key value -> UnfoldlM STM key
-    """  #133 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.unfoldlM(m._map).__fmap__)(_coconut.operator.itemgetter((0)))  #134 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.unfoldlM(m._map).__fmap__)(_coconut.operator.itemgetter((0)))  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldlMKeys)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldlMKeys)  #132 (line in Coconut source)
 
 
-_coconut_typevar_K_9 = _coconut.typing.TypeVar("_coconut_typevar_K_9", infer_variance=True)  #137 (line in Coconut source)
-_coconut_typevar_V_7 = _coconut.typing.TypeVar("_coconut_typevar_V_7", infer_variance=True)  #137 (line in Coconut source)
+_coconut_typevar_K_9 = _coconut.typing.TypeVar("_coconut_typevar_K_9", infer_variance=True)  #139 (line in Coconut source)
+_coconut_typevar_V_7 = _coconut.typing.TypeVar("_coconut_typevar_V_7", infer_variance=True)  #139 (line in Coconut source)
 
-@_coconut_tco  #137 (line in Coconut source)
-def unfoldlMByKey(key: _coconut_typevar_K_9, m: Multimap[_coconut_typevar_K_9, _coconut_typevar_V_7]) -> UnfoldlM[STM, _coconut_typevar_V_7]:  #137 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def unfoldlMByKey(key: _coconut_typevar_K_9, m: Multimap[_coconut_typevar_K_9, _coconut_typevar_V_7]) -> UnfoldlM[STM, _coconut_typevar_V_7]:  #139 (line in Coconut source)
     """
     unfoldlMByKey :: Hashable key => key -> Multimap key value -> UnfoldlM STM value
-    """  #140 (line in Coconut source)
-    return _coconut_tail_call_of(UnfoldlM)(lambda step, acc: lookupByKey(key, m).__bind__(_coconut_lambda_partial(maybe, pure(acc), lambda s: _Set.unfoldlM(s).run(step, acc))))  #141 (line in Coconut source)
+    """  #142 (line in Coconut source)
+    return _coconut_tail_call_of(UnfoldlM)(  #143 (line in Coconut source)
+        lambda step, acc: lookupByKey(key, m).__bind__(  #144 (line in Coconut source)
+            _coconut_lambda_partial(maybe, pure(acc), lambda s: _Set.unfoldlM(s).run(step, acc))))  #145 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldlMByKey)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldlMByKey)  #139 (line in Coconut source)
 
 
-_coconut_typevar_K_10 = _coconut.typing.TypeVar("_coconut_typevar_K_10", infer_variance=True)  #144 (line in Coconut source)
-_coconut_typevar_V_8 = _coconut.typing.TypeVar("_coconut_typevar_V_8", infer_variance=True)  #144 (line in Coconut source)
+_coconut_typevar_K_10 = _coconut.typing.TypeVar("_coconut_typevar_K_10", infer_variance=True)  #150 (line in Coconut source)
+_coconut_typevar_V_8 = _coconut.typing.TypeVar("_coconut_typevar_V_8", infer_variance=True)  #150 (line in Coconut source)
 
-@_coconut_tco  #144 (line in Coconut source)
-def listT(m: Multimap[_coconut_typevar_K_10, _coconut_typevar_V_8]) -> ListT[STM, (_coconut.typing.Tuple[_coconut_typevar_K_10, _coconut_typevar_V_8])]:  #144 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
+def listT(m: Multimap[_coconut_typevar_K_10, _coconut_typevar_V_8]) -> ListT[STM, (_coconut.typing.Tuple[_coconut_typevar_K_10, _coconut_typevar_V_8])]:  #150 (line in Coconut source)
     """
     listT :: Multimap key value -> ListT STM (key, value)
-    """  #147 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.listT(m._map).__bind__)(lambda found: _Set.listT(found[1]).__fmap__(lambda value: (found[0], value)))  #148 (line in Coconut source)
+    """  #153 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.listT(m._map).__bind__)(  #154 (line in Coconut source)
+        lambda found: _Set.listT(found[1]).__fmap__(lambda value: (found[0], value)))  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listT)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listT)  #150 (line in Coconut source)
 
 
-_coconut_typevar_K_11 = _coconut.typing.TypeVar("_coconut_typevar_K_11", infer_variance=True)  #151 (line in Coconut source)
+_coconut_typevar_K_11 = _coconut.typing.TypeVar("_coconut_typevar_K_11", infer_variance=True)  #159 (line in Coconut source)
 
-@_coconut_tco  #151 (line in Coconut source)
-def listTKeys(m: Multimap[_coconut_typevar_K_11, T.Any]) -> ListT[STM, _coconut_typevar_K_11]:  #151 (line in Coconut source)
+@_coconut_tco  #159 (line in Coconut source)
+def listTKeys(m: Multimap[_coconut_typevar_K_11, T.Any]) -> ListT[STM, _coconut_typevar_K_11]:  #159 (line in Coconut source)
     """
     listTKeys :: Multimap key value -> ListT STM key
-    """  #154 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.listT(m._map).__fmap__)(_coconut.operator.itemgetter((0)))  #155 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.listT(m._map).__fmap__)(_coconut.operator.itemgetter((0)))  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listTKeys)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listTKeys)  #159 (line in Coconut source)
 
 
-_coconut_typevar_K_12 = _coconut.typing.TypeVar("_coconut_typevar_K_12", infer_variance=True)  #158 (line in Coconut source)
-_coconut_typevar_V_9 = _coconut.typing.TypeVar("_coconut_typevar_V_9", infer_variance=True)  #158 (line in Coconut source)
+_coconut_typevar_K_12 = _coconut.typing.TypeVar("_coconut_typevar_K_12", infer_variance=True)  #166 (line in Coconut source)
+_coconut_typevar_V_9 = _coconut.typing.TypeVar("_coconut_typevar_V_9", infer_variance=True)  #166 (line in Coconut source)
 
-@_coconut_tco  #158 (line in Coconut source)
-def listTByKey(key: _coconut_typevar_K_12, m: Multimap[_coconut_typevar_K_12, _coconut_typevar_V_9]) -> ListT[STM, _coconut_typevar_V_9]:  #158 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
+def listTByKey(key: _coconut_typevar_K_12, m: Multimap[_coconut_typevar_K_12, _coconut_typevar_V_9]) -> ListT[STM, _coconut_typevar_V_9]:  #166 (line in Coconut source)
     """
     listTByKey :: Hashable key => key -> Multimap key value -> ListT STM value
-    """  #161 (line in Coconut source)
-    return _coconut_tail_call_of(ListT.__lift__(lookupByKey(key, m)).__bind__)(_coconut_partial(maybe, empty, _Set.listT))  #162 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    return _coconut_tail_call_of(ListT.__lift__(lookupByKey(key, m)).__bind__)(_coconut_partial(maybe, empty, _Set.listT))  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listTByKey)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listTByKey)  #166 (line in Coconut source)
 
 
-__all__ = [  #165 (line in Coconut source)
-    "Multimap",  #166 (line in Coconut source)
-    "new",  #167 (line in Coconut source)
-    "newIO",  #168 (line in Coconut source)
-    "null",  #169 (line in Coconut source)
-    "focus",  #170 (line in Coconut source)
-    "lookup",  #171 (line in Coconut source)
-    "lookupByKey",  #172 (line in Coconut source)
-    "insert",  #173 (line in Coconut source)
-    "delete",  #174 (line in Coconut source)
-    "deleteByKey",  #175 (line in Coconut source)
-    "reset",  #176 (line in Coconut source)
-    "unfoldlM",  #177 (line in Coconut source)
-    "unfoldlMKeys",  #178 (line in Coconut source)
-    "unfoldlMByKey",  #179 (line in Coconut source)
-    "listT",  #180 (line in Coconut source)
-    "listTKeys",  #181 (line in Coconut source)
-    "listTByKey"]  #182 (line in Coconut source)
+__all__ = [  #173 (line in Coconut source)
+    "Multimap",  #174 (line in Coconut source)
+    "new",  #175 (line in Coconut source)
+    "newIO",  #176 (line in Coconut source)
+    "null",  #177 (line in Coconut source)
+    "focus",  #178 (line in Coconut source)
+    "lookup",  #179 (line in Coconut source)
+    "lookupByKey",  #180 (line in Coconut source)
+    "insert",  #181 (line in Coconut source)
+    "delete",  #182 (line in Coconut source)
+    "deleteByKey",  #183 (line in Coconut source)
+    "reset",  #184 (line in Coconut source)
+    "unfoldlM",  #185 (line in Coconut source)
+    "unfoldlMKeys",  #186 (line in Coconut source)
+    "unfoldlMByKey",  #187 (line in Coconut source)
+    "listT",  #188 (line in Coconut source)
+    "listTKeys",  #189 (line in Coconut source)
+    "listTByKey"]  #190 (line in Coconut source)

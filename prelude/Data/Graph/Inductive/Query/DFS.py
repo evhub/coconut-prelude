@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbc450ed5
+# __coconut_hash__ = 0x8c4b850c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/DFS.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -113,463 +113,469 @@ from prelude.Data.Graph.Inductive.Graph import node_  #15 (line in Coconut sourc
 from prelude.Data.Graph.Inductive.Graph import nodes  #15 (line in Coconut source)
 from prelude.Data.Graph.Inductive.Graph import pre_  #15 (line in Coconut source)
 from prelude.Data.Graph.Inductive.Graph import suc_  #15 (line in Coconut source)
-from prelude.Data.Graph.Inductive.Internal.Thread import depthFirst  #16 (line in Coconut source)
-from prelude.Data.Tree import Node  #17 (line in Coconut source)
-from prelude.Data.Tree import flatten  #17 (line in Coconut source)
+from prelude.Data.Graph.Inductive.Internal.Thread import depthFirst  #27 (line in Coconut source)
+from prelude.Data.Tree import Node  #28 (line in Coconut source)
+from prelude.Data.Tree import flatten  #28 (line in Coconut source)
 
 
 #: type CFun a b c = Context a b -> c
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #21 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #21 (line in Coconut source)
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #21 (line in Coconut source)
-if TYPE_CHECKING:  #21 (line in Coconut source)
-    CFun = _coconut.TypeAliasType("CFun", '_coconut.typing.Callable[[Context[_coconut_typevar_A_0, _coconut_typevar_B_0]], _coconut_typevar_C_0]', type_params=(_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_C_0,))  # type: _coconut.typing.TypeAlias  #21 (line in Coconut source)
-else:  #21 (line in Coconut source)
-    CFun = _coconut_type_alias('CFun', '_coconut.typing.Callable[[Context[_coconut_typevar_A_0, _coconut_typevar_B_0]], _coconut_typevar_C_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_C_0,))  #21 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #32 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #32 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #32 (line in Coconut source)
+if TYPE_CHECKING:  #32 (line in Coconut source)
+    CFun = _coconut.TypeAliasType("CFun", '_coconut.typing.Callable[[Context[_coconut_typevar_A_0, _coconut_typevar_B_0]], _coconut_typevar_C_0]', type_params=(_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_C_0,))  # type: _coconut.typing.TypeAlias  #32 (line in Coconut source)
+else:  #32 (line in Coconut source)
+    CFun = _coconut_type_alias('CFun', '_coconut.typing.Callable[[Context[_coconut_typevar_A_0, _coconut_typevar_B_0]], _coconut_typevar_C_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_C_0,))  #32 (line in Coconut source)
 
-if TYPE_CHECKING:  #22 (line in Coconut source)
-    _Graph = _coconut.TypeAliasType("_Graph", 'Gr[T.Any, T.Any]')  # type: _coconut.typing.TypeAlias  #22 (line in Coconut source)
-else:  #22 (line in Coconut source)
-    _Graph = _coconut_type_alias('_Graph', 'Gr[T.Any, T.Any]', _coconut.globals())  #22 (line in Coconut source)
+if TYPE_CHECKING:  #33 (line in Coconut source)
+    _Graph = _coconut.TypeAliasType("_Graph", 'Gr[T.Any, T.Any]')  # type: _coconut.typing.TypeAlias  #33 (line in Coconut source)
+else:  #33 (line in Coconut source)
+    _Graph = _coconut_type_alias('_Graph', 'Gr[T.Any, T.Any]', _coconut.globals())  #33 (line in Coconut source)
 
 
 
 # The most general searches:
 
 
-_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #28 (line in Coconut source)
+_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #39 (line in Coconut source)
 
-def _trees(results: _coconut.typing.Sequence[Maybe[Node[_coconut_typevar_C_1]]]) -> T.List[Node[_coconut_typevar_C_1]]:  #28 (line in Coconut source)
-    return [r.x for r in results if (isinstance)(r, Just)]  #28 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_trees)  #28 (line in Coconut source)
+def _trees(results: _coconut.typing.Sequence[Maybe[Node[_coconut_typevar_C_1]]]) -> T.List[Node[_coconut_typevar_C_1]]:  #39 (line in Coconut source)
+    return [r.x for r in results if (isinstance)(r, Just)]  #40 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #31 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #31 (line in Coconut source)
-_coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_trees)  #39 (line in Coconut source)
 
-@_coconut_tco  #31 (line in Coconut source)
-def xdffWith(  #31 (line in Coconut source)
-    direction: CFun[_coconut_typevar_A_1, _coconut_typevar_B_1, T.List[int]], func: CFun[_coconut_typevar_A_1, _coconut_typevar_B_1, _coconut_typevar_C_2], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_1, _coconut_typevar_B_1]  #32 (line in Coconut source)
-    ) -> T.List[Node[_coconut_typevar_C_2]]:  #33 (line in Coconut source)
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #44 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #44 (line in Coconut source)
+_coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #44 (line in Coconut source)
+
+@_coconut_tco  #44 (line in Coconut source)
+def xdffWith(  #44 (line in Coconut source)
+    direction: CFun[_coconut_typevar_A_1, _coconut_typevar_B_1, T.List[int]],  #45 (line in Coconut source)
+    func: CFun[_coconut_typevar_A_1, _coconut_typevar_B_1, _coconut_typevar_C_2],  #46 (line in Coconut source)
+    vs: _coconut.typing.Iterable[int],  #47 (line in Coconut source)
+    g: Gr[_coconut_typevar_A_1, _coconut_typevar_B_1]  #48 (line in Coconut source)
+    ) -> T.List[Node[_coconut_typevar_C_2]]:  #49 (line in Coconut source)
     """
     xdffWith :: Graph gr => CFun a b [Node] -> CFun a b c -> [Node] -> gr a b -> [Tree c]
     -- a forest of the results of func for vs and the nodes they lead to,
     --  where direction gives the nodes to go to from each one. The contexts
     --  only have edges to nodes that haven't been visited yet
-    """  #39 (line in Coconut source)
-    return _coconut_tail_call_of(depthFirst)(direction, lambda c, ts: Node(func(c), ts), _trees, vs, g)  #40 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    return _coconut_tail_call_of(depthFirst)(direction, lambda c, ts: Node(func(c), ts), _trees, vs, g)  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(xdffWith)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(xdffWith)  #44 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #43 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #43 (line in Coconut source)
-_coconut_typevar_C_3 = _coconut.typing.TypeVar("_coconut_typevar_C_3", infer_variance=True)  #43 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #59 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #59 (line in Coconut source)
+_coconut_typevar_C_3 = _coconut.typing.TypeVar("_coconut_typevar_C_3", infer_variance=True)  #59 (line in Coconut source)
 
-@_coconut_tco  #43 (line in Coconut source)
-def xdfsWith(  #43 (line in Coconut source)
-    direction: CFun[_coconut_typevar_A_2, _coconut_typevar_B_2, T.List[int]], func: CFun[_coconut_typevar_A_2, _coconut_typevar_B_2, _coconut_typevar_C_3], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_2, _coconut_typevar_B_2]  #44 (line in Coconut source)
-    ) -> T.List[_coconut_typevar_C_3]:  #45 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def xdfsWith(  #59 (line in Coconut source)
+    direction: CFun[_coconut_typevar_A_2, _coconut_typevar_B_2, T.List[int]],  #60 (line in Coconut source)
+    func: CFun[_coconut_typevar_A_2, _coconut_typevar_B_2, _coconut_typevar_C_3],  #61 (line in Coconut source)
+    vs: _coconut.typing.Iterable[int],  #62 (line in Coconut source)
+    g: Gr[_coconut_typevar_A_2, _coconut_typevar_B_2]  #63 (line in Coconut source)
+    ) -> T.List[_coconut_typevar_C_3]:  #64 (line in Coconut source)
     """
     xdfsWith :: Graph gr => CFun a b [Node] -> CFun a b c -> [Node] -> gr a b -> [c]
     xdfsWith d f vs = preorderF . xdffWith d f vs
-    """  #49 (line in Coconut source)
-    return _coconut_tail_call_of(preorderF)(xdffWith(direction, func, vs, g))  #50 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    return _coconut_tail_call_of(preorderF)(xdffWith(direction, func, vs, g))  #69 (line in Coconut source)
 
 
 # Following edges:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(xdfsWith)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(xdfsWith)  #59 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #56 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #56 (line in Coconut source)
-_coconut_typevar_C_4 = _coconut.typing.TypeVar("_coconut_typevar_C_4", infer_variance=True)  #56 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #75 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #75 (line in Coconut source)
+_coconut_typevar_C_4 = _coconut.typing.TypeVar("_coconut_typevar_C_4", infer_variance=True)  #75 (line in Coconut source)
 
-@_coconut_tco  #56 (line in Coconut source)
-def dfsWith(func: CFun[_coconut_typevar_A_3, _coconut_typevar_B_3, _coconut_typevar_C_4], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_3, _coconut_typevar_B_3]) -> T.List[_coconut_typevar_C_4]:  #56 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def dfsWith(func: CFun[_coconut_typevar_A_3, _coconut_typevar_B_3, _coconut_typevar_C_4], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_3, _coconut_typevar_B_3]) -> T.List[_coconut_typevar_C_4]:  #75 (line in Coconut source)
     """
     dfsWith :: Graph gr => CFun a b c -> [Node] -> gr a b -> [c]
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call_of(xdfsWith)(suc_, func, vs, g)  #60 (line in Coconut source)
+    """  #78 (line in Coconut source)
+    return _coconut_tail_call_of(xdfsWith)(suc_, func, vs, g)  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfsWith)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfsWith)  #75 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #63 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #63 (line in Coconut source)
-_coconut_typevar_C_5 = _coconut.typing.TypeVar("_coconut_typevar_C_5", infer_variance=True)  #63 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #82 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #82 (line in Coconut source)
+_coconut_typevar_C_5 = _coconut.typing.TypeVar("_coconut_typevar_C_5", infer_variance=True)  #82 (line in Coconut source)
 
-@_coconut_tco  #63 (line in Coconut source)
-def dfsWith_(func: CFun[_coconut_typevar_A_4, _coconut_typevar_B_4, _coconut_typevar_C_5], g: Gr[_coconut_typevar_A_4, _coconut_typevar_B_4]) -> T.List[_coconut_typevar_C_5]:  #63 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
+def dfsWith_(func: CFun[_coconut_typevar_A_4, _coconut_typevar_B_4, _coconut_typevar_C_5], g: Gr[_coconut_typevar_A_4, _coconut_typevar_B_4]) -> T.List[_coconut_typevar_C_5]:  #82 (line in Coconut source)
     """
     dfsWith' :: Graph gr => CFun a b c -> gr a b -> [c]
-    """  #66 (line in Coconut source)
-    return _coconut_tail_call_of(dfsWith)(func, nodes(g), g)  #67 (line in Coconut source)
+    """  #85 (line in Coconut source)
+    return _coconut_tail_call_of(dfsWith)(func, nodes(g), g)  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfsWith_)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfsWith_)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #70 (line in Coconut source)
-def dfs(vs: _coconut.typing.Iterable[int], g: _Graph) -> T.List[int]:  #70 (line in Coconut source)
+@_coconut_tco  #89 (line in Coconut source)
+def dfs(vs: _coconut.typing.Iterable[int], g: _Graph) -> T.List[int]:  #89 (line in Coconut source)
     """
     dfs :: Graph gr => [Node] -> gr a b -> [Node]
     -- the nodes that vs lead to, in the order that they're visited
-    """  #74 (line in Coconut source)
-    return _coconut_tail_call_of(dfsWith)(node_, vs, g)  #75 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(dfsWith)(node_, vs, g)  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfs)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfs)  #89 (line in Coconut source)
 
 
-@_coconut_tco  #78 (line in Coconut source)
-def dfs_(g: _Graph) -> T.List[int]:  #78 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def dfs_(g: _Graph) -> T.List[int]:  #97 (line in Coconut source)
     """
     dfs' :: Graph gr => gr a b -> [Node]
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call_of(dfsWith_)(node_, g)  #82 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of(dfsWith_)(node_, g)  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfs_)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfs_)  #97 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #85 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #85 (line in Coconut source)
-_coconut_typevar_C_6 = _coconut.typing.TypeVar("_coconut_typevar_C_6", infer_variance=True)  #85 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #104 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #104 (line in Coconut source)
+_coconut_typevar_C_6 = _coconut.typing.TypeVar("_coconut_typevar_C_6", infer_variance=True)  #104 (line in Coconut source)
 
-@_coconut_tco  #85 (line in Coconut source)
-def dffWith(func: CFun[_coconut_typevar_A_5, _coconut_typevar_B_5, _coconut_typevar_C_6], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_5, _coconut_typevar_B_5]) -> T.List[Node[_coconut_typevar_C_6]]:  #85 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def dffWith(func: CFun[_coconut_typevar_A_5, _coconut_typevar_B_5, _coconut_typevar_C_6], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_5, _coconut_typevar_B_5]) -> T.List[Node[_coconut_typevar_C_6]]:  #104 (line in Coconut source)
     """
     dffWith :: Graph gr => CFun a b c -> [Node] -> gr a b -> [Tree c]
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of(xdffWith)(suc_, func, vs, g)  #89 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return _coconut_tail_call_of(xdffWith)(suc_, func, vs, g)  #108 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dffWith)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dffWith)  #104 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #92 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #92 (line in Coconut source)
-_coconut_typevar_C_7 = _coconut.typing.TypeVar("_coconut_typevar_C_7", infer_variance=True)  #92 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #111 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #111 (line in Coconut source)
+_coconut_typevar_C_7 = _coconut.typing.TypeVar("_coconut_typevar_C_7", infer_variance=True)  #111 (line in Coconut source)
 
-@_coconut_tco  #92 (line in Coconut source)
-def dffWith_(func: CFun[_coconut_typevar_A_6, _coconut_typevar_B_6, _coconut_typevar_C_7], g: Gr[_coconut_typevar_A_6, _coconut_typevar_B_6]) -> T.List[Node[_coconut_typevar_C_7]]:  #92 (line in Coconut source)
+@_coconut_tco  #111 (line in Coconut source)
+def dffWith_(func: CFun[_coconut_typevar_A_6, _coconut_typevar_B_6, _coconut_typevar_C_7], g: Gr[_coconut_typevar_A_6, _coconut_typevar_B_6]) -> T.List[Node[_coconut_typevar_C_7]]:  #111 (line in Coconut source)
     """
     dffWith' :: Graph gr => CFun a b c -> gr a b -> [Tree c]
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of(dffWith)(func, nodes(g), g)  #96 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of(dffWith)(func, nodes(g), g)  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dffWith_)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dffWith_)  #111 (line in Coconut source)
 
 
-@_coconut_tco  #99 (line in Coconut source)
-def dff(vs: _coconut.typing.Iterable[int], g: _Graph) -> T.List[Node[int]]:  #99 (line in Coconut source)
+@_coconut_tco  #118 (line in Coconut source)
+def dff(vs: _coconut.typing.Iterable[int], g: _Graph) -> T.List[Node[int]]:  #118 (line in Coconut source)
     """
     dff :: Graph gr => [Node] -> gr a b -> [Tree Node]
-    """  #102 (line in Coconut source)
-    return _coconut_tail_call_of(dffWith)(node_, vs, g)  #103 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    return _coconut_tail_call_of(dffWith)(node_, vs, g)  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dff)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dff)  #118 (line in Coconut source)
 
 
-@_coconut_tco  #106 (line in Coconut source)
-def dff_(g: _Graph) -> T.List[Node[int]]:  #106 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def dff_(g: _Graph) -> T.List[Node[int]]:  #125 (line in Coconut source)
     """
     dff' :: Graph gr => gr a b -> [Tree Node]
-    """  #109 (line in Coconut source)
-    return _coconut_tail_call_of(dffWith_)(node_, g)  #110 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of(dffWith_)(node_, g)  #129 (line in Coconut source)
 
 
 # Following edges in either direction:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dff_)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dff_)  #125 (line in Coconut source)
 
 
-@_coconut_tco  #116 (line in Coconut source)
-def udfs(vs: _coconut.typing.Iterable[int], g: _Graph) -> T.List[int]:  #116 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def udfs(vs: _coconut.typing.Iterable[int], g: _Graph) -> T.List[int]:  #135 (line in Coconut source)
     """
     udfs :: Graph gr => [Node] -> gr a b -> [Node]
-    """  #119 (line in Coconut source)
-    return _coconut_tail_call_of(xdfsWith)(neighbors_, node_, vs, g)  #120 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return _coconut_tail_call_of(xdfsWith)(neighbors_, node_, vs, g)  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(udfs)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(udfs)  #135 (line in Coconut source)
 
 
-@_coconut_tco  #123 (line in Coconut source)
-def udfs_(g: _Graph) -> T.List[int]:  #123 (line in Coconut source)
+@_coconut_tco  #142 (line in Coconut source)
+def udfs_(g: _Graph) -> T.List[int]:  #142 (line in Coconut source)
     """
     udfs' :: Graph gr => gr a b -> [Node]
-    """  #126 (line in Coconut source)
-    return _coconut_tail_call_of(udfs)(nodes(g), g)  #127 (line in Coconut source)
+    """  #145 (line in Coconut source)
+    return _coconut_tail_call_of(udfs)(nodes(g), g)  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(udfs_)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(udfs_)  #142 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #130 (line in Coconut source)
-_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #130 (line in Coconut source)
-_coconut_typevar_C_8 = _coconut.typing.TypeVar("_coconut_typevar_C_8", infer_variance=True)  #130 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #149 (line in Coconut source)
+_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #149 (line in Coconut source)
+_coconut_typevar_C_8 = _coconut.typing.TypeVar("_coconut_typevar_C_8", infer_variance=True)  #149 (line in Coconut source)
 
-@_coconut_tco  #130 (line in Coconut source)
-def udffWith(func: CFun[_coconut_typevar_A_7, _coconut_typevar_B_7, _coconut_typevar_C_8], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_7, _coconut_typevar_B_7]) -> T.List[Node[_coconut_typevar_C_8]]:  #130 (line in Coconut source)
+@_coconut_tco  #149 (line in Coconut source)
+def udffWith(func: CFun[_coconut_typevar_A_7, _coconut_typevar_B_7, _coconut_typevar_C_8], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_7, _coconut_typevar_B_7]) -> T.List[Node[_coconut_typevar_C_8]]:  #149 (line in Coconut source)
     """
     udffWith :: Graph gr => CFun a b c -> [Node] -> gr a b -> [Tree c]
-    """  #133 (line in Coconut source)
-    return _coconut_tail_call_of(xdffWith)(neighbors_, func, vs, g)  #134 (line in Coconut source)
+    """  #152 (line in Coconut source)
+    return _coconut_tail_call_of(xdffWith)(neighbors_, func, vs, g)  #153 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(udffWith)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(udffWith)  #149 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #137 (line in Coconut source)
-_coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #137 (line in Coconut source)
-_coconut_typevar_C_9 = _coconut.typing.TypeVar("_coconut_typevar_C_9", infer_variance=True)  #137 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #156 (line in Coconut source)
+_coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #156 (line in Coconut source)
+_coconut_typevar_C_9 = _coconut.typing.TypeVar("_coconut_typevar_C_9", infer_variance=True)  #156 (line in Coconut source)
 
-@_coconut_tco  #137 (line in Coconut source)
-def udffWith_(func: CFun[_coconut_typevar_A_8, _coconut_typevar_B_8, _coconut_typevar_C_9], g: Gr[_coconut_typevar_A_8, _coconut_typevar_B_8]) -> T.List[Node[_coconut_typevar_C_9]]:  #137 (line in Coconut source)
+@_coconut_tco  #156 (line in Coconut source)
+def udffWith_(func: CFun[_coconut_typevar_A_8, _coconut_typevar_B_8, _coconut_typevar_C_9], g: Gr[_coconut_typevar_A_8, _coconut_typevar_B_8]) -> T.List[Node[_coconut_typevar_C_9]]:  #156 (line in Coconut source)
     """
     udffWith' :: Graph gr => CFun a b c -> gr a b -> [Tree c]
-    """  #140 (line in Coconut source)
-    return _coconut_tail_call_of(udffWith)(func, nodes(g), g)  #141 (line in Coconut source)
+    """  #159 (line in Coconut source)
+    return _coconut_tail_call_of(udffWith)(func, nodes(g), g)  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(udffWith_)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(udffWith_)  #156 (line in Coconut source)
 
 
-@_coconut_tco  #144 (line in Coconut source)
-def udff(vs: _coconut.typing.Iterable[int], g: _Graph) -> T.List[Node[int]]:  #144 (line in Coconut source)
+@_coconut_tco  #163 (line in Coconut source)
+def udff(vs: _coconut.typing.Iterable[int], g: _Graph) -> T.List[Node[int]]:  #163 (line in Coconut source)
     """
     udff :: Graph gr => [Node] -> gr a b -> [Tree Node]
-    """  #147 (line in Coconut source)
-    return _coconut_tail_call_of(udffWith)(node_, vs, g)  #148 (line in Coconut source)
+    """  #166 (line in Coconut source)
+    return _coconut_tail_call_of(udffWith)(node_, vs, g)  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(udff)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(udff)  #163 (line in Coconut source)
 
 
-@_coconut_tco  #151 (line in Coconut source)
-def udff_(g: _Graph) -> T.List[Node[int]]:  #151 (line in Coconut source)
+@_coconut_tco  #170 (line in Coconut source)
+def udff_(g: _Graph) -> T.List[Node[int]]:  #170 (line in Coconut source)
     """
     udff' :: Graph gr => gr a b -> [Tree Node]
-    """  #154 (line in Coconut source)
-    return _coconut_tail_call_of(udffWith_)(node_, g)  #155 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    return _coconut_tail_call_of(udffWith_)(node_, g)  #174 (line in Coconut source)
 
 
 # Following edges backwards:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(udff_)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(udff_)  #170 (line in Coconut source)
 
 
-@_coconut_tco  #161 (line in Coconut source)
-def rdfs(vs: _coconut.typing.Iterable[int], g: _Graph) -> T.List[int]:  #161 (line in Coconut source)
+@_coconut_tco  #180 (line in Coconut source)
+def rdfs(vs: _coconut.typing.Iterable[int], g: _Graph) -> T.List[int]:  #180 (line in Coconut source)
     """
     rdfs :: Graph gr => [Node] -> gr a b -> [Node]
-    """  #164 (line in Coconut source)
-    return _coconut_tail_call_of(xdfsWith)(pre_, node_, vs, g)  #165 (line in Coconut source)
+    """  #183 (line in Coconut source)
+    return _coconut_tail_call_of(xdfsWith)(pre_, node_, vs, g)  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rdfs)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rdfs)  #180 (line in Coconut source)
 
 
-@_coconut_tco  #168 (line in Coconut source)
-def rdfs_(g: _Graph) -> T.List[int]:  #168 (line in Coconut source)
+@_coconut_tco  #187 (line in Coconut source)
+def rdfs_(g: _Graph) -> T.List[int]:  #187 (line in Coconut source)
     """
     rdfs' :: Graph gr => gr a b -> [Node]
-    """  #171 (line in Coconut source)
-    return _coconut_tail_call_of(rdfs)(nodes(g), g)  #172 (line in Coconut source)
+    """  #190 (line in Coconut source)
+    return _coconut_tail_call_of(rdfs)(nodes(g), g)  #191 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rdfs_)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rdfs_)  #187 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #175 (line in Coconut source)
-_coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #175 (line in Coconut source)
-_coconut_typevar_C_10 = _coconut.typing.TypeVar("_coconut_typevar_C_10", infer_variance=True)  #175 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #194 (line in Coconut source)
+_coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #194 (line in Coconut source)
+_coconut_typevar_C_10 = _coconut.typing.TypeVar("_coconut_typevar_C_10", infer_variance=True)  #194 (line in Coconut source)
 
-@_coconut_tco  #175 (line in Coconut source)
-def rdffWith(func: CFun[_coconut_typevar_A_9, _coconut_typevar_B_9, _coconut_typevar_C_10], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_9, _coconut_typevar_B_9]) -> T.List[Node[_coconut_typevar_C_10]]:  #175 (line in Coconut source)
+@_coconut_tco  #194 (line in Coconut source)
+def rdffWith(func: CFun[_coconut_typevar_A_9, _coconut_typevar_B_9, _coconut_typevar_C_10], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_9, _coconut_typevar_B_9]) -> T.List[Node[_coconut_typevar_C_10]]:  #194 (line in Coconut source)
     """
     rdffWith :: Graph gr => CFun a b c -> [Node] -> gr a b -> [Tree c]
-    """  #178 (line in Coconut source)
-    return _coconut_tail_call_of(xdffWith)(pre_, func, vs, g)  #179 (line in Coconut source)
+    """  #197 (line in Coconut source)
+    return _coconut_tail_call_of(xdffWith)(pre_, func, vs, g)  #198 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rdffWith)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rdffWith)  #194 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #182 (line in Coconut source)
-_coconut_typevar_B_10 = _coconut.typing.TypeVar("_coconut_typevar_B_10", infer_variance=True)  #182 (line in Coconut source)
-_coconut_typevar_C_11 = _coconut.typing.TypeVar("_coconut_typevar_C_11", infer_variance=True)  #182 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #201 (line in Coconut source)
+_coconut_typevar_B_10 = _coconut.typing.TypeVar("_coconut_typevar_B_10", infer_variance=True)  #201 (line in Coconut source)
+_coconut_typevar_C_11 = _coconut.typing.TypeVar("_coconut_typevar_C_11", infer_variance=True)  #201 (line in Coconut source)
 
-@_coconut_tco  #182 (line in Coconut source)
-def rdffWith_(func: CFun[_coconut_typevar_A_10, _coconut_typevar_B_10, _coconut_typevar_C_11], g: Gr[_coconut_typevar_A_10, _coconut_typevar_B_10]) -> T.List[Node[_coconut_typevar_C_11]]:  #182 (line in Coconut source)
+@_coconut_tco  #201 (line in Coconut source)
+def rdffWith_(func: CFun[_coconut_typevar_A_10, _coconut_typevar_B_10, _coconut_typevar_C_11], g: Gr[_coconut_typevar_A_10, _coconut_typevar_B_10]) -> T.List[Node[_coconut_typevar_C_11]]:  #201 (line in Coconut source)
     """
     rdffWith' :: Graph gr => CFun a b c -> gr a b -> [Tree c]
-    """  #185 (line in Coconut source)
-    return _coconut_tail_call_of(rdffWith)(func, nodes(g), g)  #186 (line in Coconut source)
+    """  #204 (line in Coconut source)
+    return _coconut_tail_call_of(rdffWith)(func, nodes(g), g)  #205 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rdffWith_)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rdffWith_)  #201 (line in Coconut source)
 
 
-@_coconut_tco  #189 (line in Coconut source)
-def rdff(vs: _coconut.typing.Iterable[int], g: _Graph) -> T.List[Node[int]]:  #189 (line in Coconut source)
+@_coconut_tco  #208 (line in Coconut source)
+def rdff(vs: _coconut.typing.Iterable[int], g: _Graph) -> T.List[Node[int]]:  #208 (line in Coconut source)
     """
     rdff :: Graph gr => [Node] -> gr a b -> [Tree Node]
-    """  #192 (line in Coconut source)
-    return _coconut_tail_call_of(rdffWith)(node_, vs, g)  #193 (line in Coconut source)
+    """  #211 (line in Coconut source)
+    return _coconut_tail_call_of(rdffWith)(node_, vs, g)  #212 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rdff)  #189 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rdff)  #208 (line in Coconut source)
 
 
-@_coconut_tco  #196 (line in Coconut source)
-def rdff_(g: _Graph) -> T.List[Node[int]]:  #196 (line in Coconut source)
+@_coconut_tco  #215 (line in Coconut source)
+def rdff_(g: _Graph) -> T.List[Node[int]]:  #215 (line in Coconut source)
     """
     rdff' :: Graph gr => gr a b -> [Tree Node]
-    """  #199 (line in Coconut source)
-    return _coconut_tail_call_of(rdffWith_)(node_, g)  #200 (line in Coconut source)
+    """  #218 (line in Coconut source)
+    return _coconut_tail_call_of(rdffWith_)(node_, g)  #219 (line in Coconut source)
 
 
 # Applications:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rdff_)  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rdff_)  #215 (line in Coconut source)
 
 
-def topsort(g: _Graph) -> T.List[int]:  #206 (line in Coconut source)
+def topsort(g: _Graph) -> T.List[int]:  #225 (line in Coconut source)
     """
     topsort :: Graph gr => gr a b -> [Node]
     -- every node comes before those it has edges to (if there are no cycles)
-    """  #210 (line in Coconut source)
-    return postorderF(dff_(g))[::-1]  #211 (line in Coconut source)
+    """  #229 (line in Coconut source)
+    return postorderF(dff_(g))[::-1]  #230 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(topsort)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(topsort)  #225 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #214 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #233 (line in Coconut source)
 
-def topsort_(g: Gr[_coconut_typevar_A_11, T.Any]) -> T.List[_coconut_typevar_A_11]:  #214 (line in Coconut source)
+def topsort_(g: Gr[_coconut_typevar_A_11, T.Any]) -> T.List[_coconut_typevar_A_11]:  #233 (line in Coconut source)
     """
     topsort' :: Graph gr => gr a b -> [a]
     -- the labels of topsort's nodes
-    """  #218 (line in Coconut source)
-    return postorderF(dffWith_(lab_, g))[::-1]  #219 (line in Coconut source)
+    """  #237 (line in Coconut source)
+    return postorderF(dffWith_(lab_, g))[::-1]  #238 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(topsort_)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(topsort_)  #233 (line in Coconut source)
 
 
-def scc(g: _Graph) -> T.List[T.List[int]]:  #222 (line in Coconut source)
+def scc(g: _Graph) -> T.List[T.List[int]]:  #241 (line in Coconut source)
     """
     scc :: Graph gr => gr a b -> [[Node]]
     -- the strongly connected components, whose nodes all lead to each other
-    """  #226 (line in Coconut source)
-    return [flatten(tree) for tree in rdff(topsort(g), g)]  #227 (line in Coconut source)
+    """  #245 (line in Coconut source)
+    return [flatten(tree) for tree in rdff(topsort(g), g)]  #246 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scc)  #222 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scc)  #241 (line in Coconut source)
 
 
-@_coconut_tco  #230 (line in Coconut source)
-def reachable(v: int, g: _Graph) -> T.List[int]:  #230 (line in Coconut source)
+@_coconut_tco  #249 (line in Coconut source)
+def reachable(v: int, g: _Graph) -> T.List[int]:  #249 (line in Coconut source)
     """
     reachable :: Graph gr => Node -> gr a b -> [Node]
-    """  #233 (line in Coconut source)
-    return _coconut_tail_call_of(dfs)([v,], g)  #234 (line in Coconut source)
+    """  #252 (line in Coconut source)
+    return _coconut_tail_call_of(dfs)([v,], g)  #253 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reachable)  #230 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reachable)  #249 (line in Coconut source)
 
 
-def components(g: _Graph) -> T.List[T.List[int]]:  #237 (line in Coconut source)
+def components(g: _Graph) -> T.List[T.List[int]]:  #256 (line in Coconut source)
     """
     components :: Graph gr => gr a b -> [[Node]]
     -- the parts of the graph with no edges between them
-    """  #241 (line in Coconut source)
-    return [flatten(tree) for tree in udff_(g)]  #242 (line in Coconut source)
+    """  #260 (line in Coconut source)
+    return [flatten(tree) for tree in udff_(g)]  #261 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(components)  #237 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(components)  #256 (line in Coconut source)
 
 
-def noComponents(g: _Graph) -> int:  #245 (line in Coconut source)
+def noComponents(g: _Graph) -> int:  #264 (line in Coconut source)
     """
     noComponents :: Graph gr => gr a b -> Int
-    """  #248 (line in Coconut source)
-    return len(udff_(g))  #249 (line in Coconut source)
+    """  #267 (line in Coconut source)
+    return len(udff_(g))  #268 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(noComponents)  #245 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(noComponents)  #264 (line in Coconut source)
 
 
-def isConnected(g: _Graph) -> bool:  #252 (line in Coconut source)
+def isConnected(g: _Graph) -> bool:  #271 (line in Coconut source)
     """
     isConnected :: Graph gr => gr a b -> Bool
-    """  #255 (line in Coconut source)
-    return noComponents(g) == 1  #256 (line in Coconut source)
+    """  #274 (line in Coconut source)
+    return noComponents(g) == 1  #275 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isConnected)  #252 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isConnected)  #271 (line in Coconut source)
 
 
-@_coconut_tco  #259 (line in Coconut source)
-def condensation(g: _Graph) -> Gr[T.List[int], Unit]:  #259 (line in Coconut source)
+@_coconut_tco  #278 (line in Coconut source)
+def condensation(g: _Graph) -> Gr[T.List[int], Unit]:  #278 (line in Coconut source)
     """
     condensation :: Graph gr => gr a b -> gr [Node] ()
     -- the graph of the strongly connected components, numbered from 1
-    """  #263 (line in Coconut source)
-    _coconut_where_vs_0 = (list)(enumerate(scc(g), 1))  #265 (line in Coconut source)
-    _coconut_where_number_0 = {v: n for n, component in _coconut_where_vs_0 for v in component}  #266 (line in Coconut source)
+    """  #282 (line in Coconut source)
+    _coconut_where_vs_0 = (list)(enumerate(scc(g), 1))  #284 (line in Coconut source)
+    _coconut_where_number_0 = {v: n for n, component in _coconut_where_vs_0 for v in component}  #285 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(mkGraph)(_coconut_where_vs_0, [(c, d, ()) for c, d in dict.fromkeys(((_coconut_where_number_0[v], _coconut_where_number_0[w]) for v, w in edges(g))) if c != d])  #264 (line in Coconut source)
+    return _coconut_tail_call_of(mkGraph)(_coconut_where_vs_0, [(c, d, ()) for c, d in dict.fromkeys(((_coconut_where_number_0[v], _coconut_where_number_0[w]) for v, w in edges(g))) if c != d])  #283 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(condensation)  #259 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(condensation)  #278 (line in Coconut source)
 
 
-__all__ = [  #269 (line in Coconut source)
-    "CFun",  #270 (line in Coconut source)
-    "xdffWith",  #271 (line in Coconut source)
-    "xdfsWith",  #272 (line in Coconut source)
-    "dfsWith",  #273 (line in Coconut source)
-    "dfsWith_",  #274 (line in Coconut source)
-    "dfs",  #275 (line in Coconut source)
-    "dfs_",  #276 (line in Coconut source)
-    "dffWith",  #277 (line in Coconut source)
-    "dffWith_",  #278 (line in Coconut source)
-    "dff",  #279 (line in Coconut source)
-    "dff_",  #280 (line in Coconut source)
-    "udfs",  #281 (line in Coconut source)
-    "udfs_",  #282 (line in Coconut source)
-    "udffWith",  #283 (line in Coconut source)
-    "udffWith_",  #284 (line in Coconut source)
-    "udff",  #285 (line in Coconut source)
-    "udff_",  #286 (line in Coconut source)
-    "rdfs",  #287 (line in Coconut source)
-    "rdfs_",  #288 (line in Coconut source)
-    "rdffWith",  #289 (line in Coconut source)
-    "rdffWith_",  #290 (line in Coconut source)
-    "rdff",  #291 (line in Coconut source)
-    "rdff_",  #292 (line in Coconut source)
-    "topsort",  #293 (line in Coconut source)
-    "topsort_",  #294 (line in Coconut source)
-    "scc",  #295 (line in Coconut source)
-    "reachable",  #296 (line in Coconut source)
-    "components",  #297 (line in Coconut source)
-    "noComponents",  #298 (line in Coconut source)
-    "isConnected",  #299 (line in Coconut source)
-    "condensation"]  #300 (line in Coconut source)
+__all__ = [  #288 (line in Coconut source)
+    "CFun",  #289 (line in Coconut source)
+    "xdffWith",  #290 (line in Coconut source)
+    "xdfsWith",  #291 (line in Coconut source)
+    "dfsWith",  #292 (line in Coconut source)
+    "dfsWith_",  #293 (line in Coconut source)
+    "dfs",  #294 (line in Coconut source)
+    "dfs_",  #295 (line in Coconut source)
+    "dffWith",  #296 (line in Coconut source)
+    "dffWith_",  #297 (line in Coconut source)
+    "dff",  #298 (line in Coconut source)
+    "dff_",  #299 (line in Coconut source)
+    "udfs",  #300 (line in Coconut source)
+    "udfs_",  #301 (line in Coconut source)
+    "udffWith",  #302 (line in Coconut source)
+    "udffWith_",  #303 (line in Coconut source)
+    "udff",  #304 (line in Coconut source)
+    "udff_",  #305 (line in Coconut source)
+    "rdfs",  #306 (line in Coconut source)
+    "rdfs_",  #307 (line in Coconut source)
+    "rdffWith",  #308 (line in Coconut source)
+    "rdffWith_",  #309 (line in Coconut source)
+    "rdff",  #310 (line in Coconut source)
+    "rdff_",  #311 (line in Coconut source)
+    "topsort",  #312 (line in Coconut source)
+    "topsort_",  #313 (line in Coconut source)
+    "scc",  #314 (line in Coconut source)
+    "reachable",  #315 (line in Coconut source)
+    "components",  #316 (line in Coconut source)
+    "noComponents",  #317 (line in Coconut source)
+    "isConnected",  #318 (line in Coconut source)
+    "condensation"]  #319 (line in Coconut source)

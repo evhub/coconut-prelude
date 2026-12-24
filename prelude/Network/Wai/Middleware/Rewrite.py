@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x201acb23
+# __coconut_hash__ = 0xe030795c
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/Rewrite.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -124,63 +124,75 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_paths)  #24 (line in Coco
 
 
 @_coconut_tco  #34 (line in Coconut source)
-def rewriteRequestPure(convert: _coconut.typing.Callable[[PathsAndQueries, RequestHeaders], PathsAndQueries], req: Request) -> Request:  #34 (line in Coconut source)
+def rewriteRequestPure(  #34 (line in Coconut source)
+    convert: _coconut.typing.Callable[[PathsAndQueries, RequestHeaders], PathsAndQueries],  #35 (line in Coconut source)
+    req: Request  #36 (line in Coconut source)
+    ) -> Request:  #37 (line in Coconut source)
     """
     rewriteRequestPure :: (PathsAndQueries -> RequestHeaders -> PathsAndQueries) -> Request -> Request
-    """  #37 (line in Coconut source)
-    return _coconut_tail_call_of(_with_paths)(req, convert((req.pathInfo, req.queryString), req.requestHeaders))  #38 (line in Coconut source)
+    """  #40 (line in Coconut source)
+    return _coconut_tail_call_of(_with_paths)(req, convert((req.pathInfo, req.queryString), req.requestHeaders))  #41 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewriteRequestPure)  #34 (line in Coconut source)
 
 
-@_coconut_tco  #41 (line in Coconut source)
-def rewriteRequest(convert: _coconut.typing.Callable[[PathsAndQueries, RequestHeaders], IO[PathsAndQueries]], req: Request) -> IO[Request]:  #41 (line in Coconut source)
+@_coconut_tco  #44 (line in Coconut source)
+def rewriteRequest(  #44 (line in Coconut source)
+    convert: _coconut.typing.Callable[[PathsAndQueries, RequestHeaders], IO[PathsAndQueries]],  #45 (line in Coconut source)
+    req: Request  #46 (line in Coconut source)
+    ) -> IO[Request]:  #47 (line in Coconut source)
     """
     rewriteRequest :: (PathsAndQueries -> RequestHeaders -> IO PathsAndQueries) -> Request -> IO Request
-    """  #44 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(convert((req.pathInfo, req.queryString), req.requestHeaders), (lambda paths: IO.__pure__(_with_paths(req, paths))))  #45 (line in Coconut source)
+    """  #50 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(convert((req.pathInfo, req.queryString), req.requestHeaders),  #51 (line in Coconut source)
+        (lambda paths: IO.__pure__(_with_paths(req, paths))))  #52 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewriteRequest)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewriteRequest)  #44 (line in Coconut source)
 
 
-def rewriteWithQueries(convert: _coconut.typing.Callable[[PathsAndQueries, RequestHeaders], IO[PathsAndQueries]]) -> Middleware:  #48 (line in Coconut source)
+def rewriteWithQueries(  #56 (line in Coconut source)
+    convert: _coconut.typing.Callable[[PathsAndQueries, RequestHeaders], IO[PathsAndQueries]]  #57 (line in Coconut source)
+    ) -> Middleware:  #58 (line in Coconut source)
     """
     rewriteWithQueries :: (PathsAndQueries -> RequestHeaders -> IO PathsAndQueries) -> Middleware
-    """  #51 (line in Coconut source)
-    return lambda app: lambda req, respond: (bind)(rewriteRequest(convert, req), _coconut_complex_partial(app, {1: respond}, 2, ()))  #52 (line in Coconut source)
+    """  #61 (line in Coconut source)
+    return lambda app: lambda req, respond: (bind)(rewriteRequest(convert, req), _coconut_complex_partial(app, {1: respond}, 2, ()))  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewriteWithQueries)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewriteWithQueries)  #56 (line in Coconut source)
 
 
-def rewritePureWithQueries(convert: _coconut.typing.Callable[[PathsAndQueries, RequestHeaders], PathsAndQueries]) -> Middleware:  #55 (line in Coconut source)
+def rewritePureWithQueries(  #65 (line in Coconut source)
+    convert: _coconut.typing.Callable[[PathsAndQueries, RequestHeaders], PathsAndQueries]  #66 (line in Coconut source)
+    ) -> Middleware:  #67 (line in Coconut source)
     """
     rewritePureWithQueries :: (PathsAndQueries -> RequestHeaders -> PathsAndQueries) -> Middleware
-    """  #58 (line in Coconut source)
-    return lambda app: lambda req, respond: app(rewriteRequestPure(convert, req), respond)  #59 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return lambda app: lambda req, respond: app(rewriteRequestPure(convert, req), respond)  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewritePureWithQueries)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewritePureWithQueries)  #65 (line in Coconut source)
 
 
-@_coconut_tco  #62 (line in Coconut source)
-def rewriteRoot(path: str) -> Middleware:  #62 (line in Coconut source)
+@_coconut_tco  #74 (line in Coconut source)
+def rewriteRoot(path: str) -> Middleware:  #74 (line in Coconut source)
     """
     rewriteRoot :: Text -> Middleware
     -- has / be path, such as "index.html"
-    """  #66 (line in Coconut source)
-    return _coconut_tail_call_of(rewritePureWithQueries)(lambda paths, _headers: ([path,], paths[1]) if not any(paths[0]) else paths)  #67 (line in Coconut source)
+    """  #78 (line in Coconut source)
+    return _coconut_tail_call_of(rewritePureWithQueries)(  #79 (line in Coconut source)
+        lambda paths, _headers: ([path,], paths[1]) if not any(paths[0]) else paths)  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewriteRoot)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewriteRoot)  #74 (line in Coconut source)
 
 
-__all__ = [  #70 (line in Coconut source)
-    "rewriteRequestPure",  #71 (line in Coconut source)
-    "rewriteRequest",  #72 (line in Coconut source)
-    "rewriteWithQueries",  #73 (line in Coconut source)
-    "rewritePureWithQueries",  #74 (line in Coconut source)
-    "rewriteRoot",  #75 (line in Coconut source)
-    "PathsAndQueries"]  #76 (line in Coconut source)
+__all__ = [  #84 (line in Coconut source)
+    "rewriteRequestPure",  #85 (line in Coconut source)
+    "rewriteRequest",  #86 (line in Coconut source)
+    "rewriteWithQueries",  #87 (line in Coconut source)
+    "rewritePureWithQueries",  #88 (line in Coconut source)
+    "rewriteRoot",  #89 (line in Coconut source)
+    "PathsAndQueries"]  #90 (line in Coconut source)

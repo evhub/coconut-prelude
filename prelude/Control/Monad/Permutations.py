@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd12382d1
+# __coconut_hash__ = 0x4c017a14
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Control/Monad/Permutations.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -232,78 +232,79 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalateEffect)  #66 (line i
 
 @_coconut_tco  #74 (line in Coconut source)
 def _after(effect: T.Any, perm: Permutation[T.Any]) -> T.Any:  #74 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(optional((seqAr)(effect, perm.parser)), _coconut_partial(maybe, _finish(perm.value), _coconut_partial(_after, effect)))  #75 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(optional((seqAr)(effect, perm.parser)), _coconut_partial(maybe,  #75 (line in Coconut source)
+        _finish(perm.value), _coconut_partial(_after, effect)))  #76 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_after)  #74 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #78 (line in Coconut source)
-    @_coconut_tco  #78 (line in Coconut source)
-    def _finish(value: Maybe[T.Any]) -> T.Any:  #78 (line in Coconut source)
+if TYPE_CHECKING:  #80 (line in Coconut source)
+    @_coconut_tco  #80 (line in Coconut source)
+    def _finish(value: Maybe[T.Any]) -> T.Any:  #80 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #78 (line in Coconut source)
-            if _coconut.isinstance(value, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(value, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #78 (line in Coconut source)
-                pass  #78 (line in Coconut source)
-            else:  #78 (line in Coconut source)
-                _coconut.match_must_be_total(value)  #78 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #80 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #81 (line in Coconut source)
-        if _coconut.isinstance(value, Just):  #80 (line in Coconut source)
-            x = _coconut.fields_of(Just)(value)[0]  #80 (line in Coconut source)
-            return pure(x)  #80 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #81 (line in Coconut source)
-        if _coconut.is_instance(value, _coconut_case_instance_0):  #81 (line in Coconut source)
-            return empty  #81 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #78 (line in Coconut source)
-else:  #78 (line in Coconut source)
-    @_coconut_tco  #78 (line in Coconut source)
-    @_coconut_match_params('1 value', {"value": 'Maybe[T.Any]', "return": 'T.Any'})  #79 (line in Coconut source)
-    def _finish(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #78 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #78 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #78 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #78 (line in Coconut source)
-        if not _coconut_match_check_0:  #80 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #80 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #80 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Just):  #80 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #80 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #80 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #80 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #80 (line in Coconut source)
-                            _coconut_match_check_0 = True  #80 (line in Coconut source)
-            if _coconut_match_check_0:  #80 (line in Coconut source)
-                x = _coconut_match_set_name_x  #80 (line in Coconut source)
-
-                return _coconut_tail_call_of(pure)(x)  #80 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #81 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #81 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #81 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #81 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #81 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #81 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #81 (line in Coconut source)
-                            _coconut_match_check_0 = True  #81 (line in Coconut source)
-            if _coconut_match_check_0:  #81 (line in Coconut source)
-
-                return empty  #81 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #80 (line in Coconut source)
+            if _coconut.isinstance(value, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(value, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #80 (line in Coconut source)
+                pass  #80 (line in Coconut source)
+            else:  #80 (line in Coconut source)
+                _coconut.match_must_be_total(value)  #80 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #82 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #83 (line in Coconut source)
+        if _coconut.isinstance(value, Just):  #82 (line in Coconut source)
+            x = _coconut.fields_of(Just)(value)[0]  #82 (line in Coconut source)
+            return pure(x)  #82 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #83 (line in Coconut source)
+        if _coconut.is_instance(value, _coconut_case_instance_0):  #83 (line in Coconut source)
+            return empty  #83 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #80 (line in Coconut source)
+else:  #80 (line in Coconut source)
+    @_coconut_tco  #80 (line in Coconut source)
+    @_coconut_match_params('1 value', {"value": 'Maybe[T.Any]', "return": 'T.Any'})  #81 (line in Coconut source)
+    def _finish(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #80 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #78 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _finish:', _coconut_match_args, _coconut_match_kwargs)  #78 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #80 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #80 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #80 (line in Coconut source)
+        if not _coconut_match_check_0:  #82 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #82 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #82 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Just):  #82 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #82 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #82 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #82 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #82 (line in Coconut source)
+                            _coconut_match_check_0 = True  #82 (line in Coconut source)
+            if _coconut_match_check_0:  #82 (line in Coconut source)
+                x = _coconut_match_set_name_x  #82 (line in Coconut source)
+
+                return _coconut_tail_call_of(pure)(x)  #82 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #83 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #83 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #83 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #83 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #83 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #83 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #83 (line in Coconut source)
+                            _coconut_match_check_0 = True  #83 (line in Coconut source)
+            if _coconut_match_check_0:  #83 (line in Coconut source)
+
+                return empty  #83 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #80 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _finish:', _coconut_match_args, _coconut_match_kwargs)  #80 (line in Coconut source)
 
-__all__ = [  #84 (line in Coconut source)
-    "intercalateEffect",  #85 (line in Coconut source)
-    "Permutation",  #86 (line in Coconut source)
-    "toPermutation",  #87 (line in Coconut source)
-    "toPermutationWithDefault",  #88 (line in Coconut source)
-    "runPermutation"]  #89 (line in Coconut source)
+
+
+
+__all__ = [  #86 (line in Coconut source)
+    "intercalateEffect",  #87 (line in Coconut source)
+    "Permutation",  #88 (line in Coconut source)
+    "toPermutation",  #89 (line in Coconut source)
+    "toPermutationWithDefault",  #90 (line in Coconut source)
+    "runPermutation"]  #91 (line in Coconut source)

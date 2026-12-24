@@ -5,7 +5,15 @@ Control.Concurrent.STM.TSem: transactional semaphores.
 from prelude.base.types import Unit
 from prelude.base.classes import seqM, bind, \fmap
 from prelude.base.io import IO
-from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, modifyTVar, check
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    newTVar,
+    readTVar,
+    writeTVar,
+    modifyTVar,
+    check,
+)
 
 
 data TSem(count: TVar):

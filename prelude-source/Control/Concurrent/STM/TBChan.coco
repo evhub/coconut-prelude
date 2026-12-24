@@ -47,14 +47,19 @@ def newTBChanIO(capacity: int) -> IO[TBChan[T.Any]] =
 
 def _freed(chan: TBChan, x: Maybe[T.Any]) -> STM[Maybe[T.Any]] =
     """What was read, once its slot counts as free."""
-    maybe(pure(x), _ => modifyTVar(chan.free, (.+1)) `seqM` pure(x), x) `bind` STM.__pure__
+    (
+        maybe(pure(x), _ => modifyTVar(chan.free, (.+1)) `seqM` pure(x), x)
+        `bind` STM.__pure__
+    )
 
 
 def readTBChan[A](chan: TBChan[A]) -> STM[A] =
     """
     readTBChan :: TBChan a -> STM a
     """
-    readTChan(chan.chan) `bind` (x => modifyTVar(chan.free, (.+1)) `seqM` STM.__pure__(x))
+    readTChan(chan.chan) `bind` (
+        x => modifyTVar(chan.free, (.+1)) `seqM` STM.__pure__(x)
+    )
 
 
 def tryReadTBChan[A](chan: TBChan[A]) -> STM[Maybe[A]] =

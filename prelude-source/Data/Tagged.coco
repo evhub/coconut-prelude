@@ -20,7 +20,11 @@ data Tagged[A](unTagged: A) from Newtype:
     """
     __record_syntax__ = False
 
-    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Tagged = Tagged(g(self.unTagged))
+    def __dimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Tagged = Tagged(g(self.unTagged))
 
     def __left__(self) -> Tagged = Tagged(Left(self.unTagged))
 
@@ -28,7 +32,11 @@ data Tagged[A](unTagged: A) from Newtype:
 
     def __closed__(self) -> Tagged = Tagged(const(self.unTagged))
 
-    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Tagged = Tagged(g(self.unTagged))
+    def __bimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Tagged = Tagged(g(self.unTagged))
 
 
 def unTagged[A](t: Tagged[A]) -> A =

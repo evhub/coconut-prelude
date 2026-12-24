@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcbd41190
+# __coconut_hash__ = 0x5fd40740
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/System/IO/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -152,214 +152,221 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withBuffering)  #36 (line in Co
 
 
 def _write(path: str, contents: T.Any, mode: str, encoding: _coconut.typing.Optional[str]) -> Unit:  #50 (line in Coconut source)
-    with open(path, mode, encoding=encoding, newline=None if encoding is None else "") as file:  #51 (line in Coconut source)
-        file.write(contents)  #52 (line in Coconut source)
-    return ()  #53 (line in Coconut source)
+    with open(  #51 (line in Coconut source)
+        path, mode, encoding=encoding, newline=None if encoding is None else ""  #52 (line in Coconut source)
+        ) as file:  #53 (line in Coconut source)
+        file.write(contents)  #54 (line in Coconut source)
+    return ()  #55 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write)  #50 (line in Coconut source)
 
 
-def _read(path: str, mode: str, encoding: _coconut.typing.Optional[str]) -> T.Any:  #56 (line in Coconut source)
-    with open(path, mode, encoding=encoding, newline=None if encoding is None else "") as file:  #57 (line in Coconut source)
-        return file.read()  #58 (line in Coconut source)
+def _read(path: str, mode: str, encoding: _coconut.typing.Optional[str]) -> T.Any:  #58 (line in Coconut source)
+    with open(  #59 (line in Coconut source)
+        path, mode, encoding=encoding, newline=None if encoding is None else ""  #60 (line in Coconut source)
+        ) as file:  #61 (line in Coconut source)
+        return file.read()  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #58 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def readFileEncoding(encoding: TextEncoding, path: str) -> IO[str]:  #61 (line in Coconut source)
+@_coconut_tco  #65 (line in Coconut source)
+def readFileEncoding(encoding: TextEncoding, path: str) -> IO[str]:  #65 (line in Coconut source)
     """
     readFileEncoding :: TextEncoding -> FilePath -> IO String
-    """  #64 (line in Coconut source)
-    return _coconut_tail_call_of(withFile)(path, ReadMode(), lambda h: (seqM)(hSetEncoding(h, encoding), hGetContents_(h)))  #65 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    return _coconut_tail_call_of(withFile)(path, ReadMode(), lambda h: (seqM)(hSetEncoding(h, encoding), hGetContents_(h)))  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFileEncoding)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFileEncoding)  #65 (line in Coconut source)
 
 
-@_coconut_tco  #68 (line in Coconut source)
-def writeFileEncoding(encoding: TextEncoding, path: str, contents: str) -> IO[Unit]:  #68 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def writeFileEncoding(encoding: TextEncoding, path: str, contents: str) -> IO[Unit]:  #72 (line in Coconut source)
     """
     writeFileEncoding :: TextEncoding -> FilePath -> String -> IO ()
-    """  #71 (line in Coconut source)
-    return _coconut_tail_call_of(withFile)(path, WriteMode(), lambda h: (seqM)(hSetEncoding(h, encoding), hPutStr(h, contents)))  #72 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return _coconut_tail_call_of(withFile)(  #76 (line in Coconut source)
+        path, WriteMode(), lambda h: (seqM)(hSetEncoding(h, encoding), hPutStr(h, contents)))  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeFileEncoding)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeFileEncoding)  #72 (line in Coconut source)
 
 
-@_coconut_tco  #75 (line in Coconut source)
-def readFileUTF8(path: str) -> IO[str]:  #75 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
+def readFileUTF8(path: str) -> IO[str]:  #81 (line in Coconut source)
     """
     readFileUTF8 :: FilePath -> IO String
-    """  #78 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _read(path, "r", "utf-8"))  #79 (line in Coconut source)
+    """  #84 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _read(path, "r", "utf-8"))  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFileUTF8)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFileUTF8)  #81 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def writeFileUTF8(path: str, contents: str) -> IO[Unit]:  #82 (line in Coconut source)
+@_coconut_tco  #88 (line in Coconut source)
+def writeFileUTF8(path: str, contents: str) -> IO[Unit]:  #88 (line in Coconut source)
     """
     writeFileUTF8 :: FilePath -> String -> IO ()
-    """  #85 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _write(path, contents, "w", "utf-8"))  #86 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _write(path, contents, "w", "utf-8"))  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeFileUTF8)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeFileUTF8)  #88 (line in Coconut source)
 
 
-@_coconut_tco  #89 (line in Coconut source)
-def readFileBinary(path: str) -> IO[str]:  #89 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def readFileBinary(path: str) -> IO[str]:  #95 (line in Coconut source)
     """
     readFileBinary :: FilePath -> IO String
     -- each byte as a character
-    """  #93 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _read(path, "r", "latin-1"))  #94 (line in Coconut source)
+    """  #99 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _read(path, "r", "latin-1"))  #100 (line in Coconut source)
 
 
 # (the prelude always reads whole files, as these do)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFileBinary)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFileBinary)  #95 (line in Coconut source)
 
 
-readFileEncoding_ = readFileEncoding  #98 (line in Coconut source)
-readFileUTF8_ = readFileUTF8  #99 (line in Coconut source)
-readFileBinary_ = readFileBinary  #100 (line in Coconut source)
+readFileEncoding_ = readFileEncoding  #104 (line in Coconut source)
+readFileUTF8_ = readFileUTF8  #105 (line in Coconut source)
+readFileBinary_ = readFileBinary  #106 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def writeFileBinary(path: str, contents: str) -> IO[Unit]:  #103 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def writeFileBinary(path: str, contents: str) -> IO[Unit]:  #109 (line in Coconut source)
     """
     writeFileBinary :: FilePath -> String -> IO ()
-    """  #106 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _write(path, contents, "w", "latin-1"))  #107 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _write(path, contents, "w", "latin-1"))  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeFileBinary)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeFileBinary)  #109 (line in Coconut source)
 
 
-@_coconut_tco  #110 (line in Coconut source)
-def fileEq(path1: str, path2: str) -> IO[bool]:  #110 (line in Coconut source)
+@_coconut_tco  #116 (line in Coconut source)
+def fileEq(path1: str, path2: str) -> IO[bool]:  #116 (line in Coconut source)
     """
     fileEq :: FilePath -> FilePath -> IO Bool
     -- whether two files have the same contents
-    """  #114 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _read(path1, "rb", None) == _read(path2, "rb", None))  #115 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _read(path1, "rb", None) == _read(path2, "rb", None))  #121 (line in Coconut source)
 
 
 # Temporary files:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fileEq)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fileEq)  #116 (line in Coconut source)
 
 
-def _new_file(parent: _coconut.typing.Optional[str]=None) -> str:  #121 (line in Coconut source)
-    handle, path = _tempfile.mkstemp(dir=parent)  #122 (line in Coconut source)
-    _os.close(handle)  #123 (line in Coconut source)
-    return path  #124 (line in Coconut source)
+def _new_file(parent: _coconut.typing.Optional[str]=None) -> str:  #127 (line in Coconut source)
+    handle, path = _tempfile.mkstemp(dir=parent)  #128 (line in Coconut source)
+    _os.close(handle)  #129 (line in Coconut source)
+    return path  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_new_file)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_new_file)  #127 (line in Coconut source)
 
 
-def _remove_file(path: str) -> Unit:  #127 (line in Coconut source)
-    with _contextlib.suppress(FileNotFoundError):  #128 (line in Coconut source)
-        _os.remove(path)  #129 (line in Coconut source)
-    return ()  #130 (line in Coconut source)
+def _remove_file(path: str) -> Unit:  #133 (line in Coconut source)
+    with _contextlib.suppress(FileNotFoundError):  #134 (line in Coconut source)
+        _os.remove(path)  #135 (line in Coconut source)
+    return ()  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove_file)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove_file)  #133 (line in Coconut source)
 
 
-def _remove_dir(path: str) -> Unit:  #133 (line in Coconut source)
-    _shutil.rmtree(path, ignore_errors=True)  #134 (line in Coconut source)
-    return ()  #135 (line in Coconut source)
+def _remove_dir(path: str) -> Unit:  #139 (line in Coconut source)
+    _shutil.rmtree(path, ignore_errors=True)  #140 (line in Coconut source)
+    return ()  #141 (line in Coconut source)
 
 
 #: newTempFile :: IO (FilePath, IO ())
 #: -- a new empty file, and an action to delete it
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove_dir)  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove_dir)  #139 (line in Coconut source)
 
 
-newTempFile: IO[(_coconut.typing.Tuple[str, IO[Unit]])] = (fmap)(lambda path: (path, IO(lambda: _remove_file(path))), IO(_new_file))  #140 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #140 (line in Coconut source)
+newTempFile: IO[(_coconut.typing.Tuple[str, IO[Unit]])] = (fmap)(lambda path: (path, IO(lambda: _remove_file(path))), IO(_new_file))  #146 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #146 (line in Coconut source)
 
 #: newTempDir :: IO (FilePath, IO ())
-newTempDir: IO[(_coconut.typing.Tuple[str, IO[Unit]])] = (fmap)(lambda path: (path, IO(lambda: _remove_dir(path))), IO(_tempfile.mkdtemp))  #143 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #143 (line in Coconut source)
+newTempDir: IO[(_coconut.typing.Tuple[str, IO[Unit]])] = (fmap)(lambda path: (path, IO(lambda: _remove_dir(path))), IO(_tempfile.mkdtemp))  #149 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #149 (line in Coconut source)
 
 
-@_coconut_tco  #146 (line in Coconut source)
-def newTempFileWithin(parent: str) -> IO[(_coconut.typing.Tuple[str, IO[Unit]])]:  #146 (line in Coconut source)
+@_coconut_tco  #152 (line in Coconut source)
+def newTempFileWithin(parent: str) -> IO[(_coconut.typing.Tuple[str, IO[Unit]])]:  #152 (line in Coconut source)
     """
     newTempFileWithin :: FilePath -> IO (FilePath, IO ())
     -- newTempFile, in a directory
-    """  #150 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda path: (path, IO(lambda: _remove_file(path))), IO(lambda: _new_file(parent)))  #151 (line in Coconut source)
+    """  #156 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda path: (path, IO(lambda: _remove_file(path))), IO(lambda: _new_file(parent)))  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTempFileWithin)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTempFileWithin)  #152 (line in Coconut source)
 
 
-@_coconut_tco  #154 (line in Coconut source)
-def newTempDirWithin(parent: str) -> IO[(_coconut.typing.Tuple[str, IO[Unit]])]:  #154 (line in Coconut source)
+@_coconut_tco  #160 (line in Coconut source)
+def newTempDirWithin(parent: str) -> IO[(_coconut.typing.Tuple[str, IO[Unit]])]:  #160 (line in Coconut source)
     """
     newTempDirWithin :: FilePath -> IO (FilePath, IO ())
-    """  #157 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda path: (path, IO(lambda: _remove_dir(path))), IO(lambda: _tempfile.mkdtemp(dir=parent)))  #158 (line in Coconut source)
+    """  #163 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(  #164 (line in Coconut source)
+        lambda path: (path, IO(lambda: _remove_dir(path))),  #165 (line in Coconut source)
+        IO(lambda: _tempfile.mkdtemp(dir=parent)))  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTempDirWithin)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTempDirWithin)  #160 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #161 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #169 (line in Coconut source)
 
-@_coconut_tco  #161 (line in Coconut source)
-def withTempFile(func: _coconut.typing.Callable[[str], IO[_coconut_typevar_A_2]]) -> IO[_coconut_typevar_A_2]:  #161 (line in Coconut source)
+@_coconut_tco  #169 (line in Coconut source)
+def withTempFile(func: _coconut.typing.Callable[[str], IO[_coconut_typevar_A_2]]) -> IO[_coconut_typevar_A_2]:  #169 (line in Coconut source)
     """
     withTempFile :: (FilePath -> IO a) -> IO a
     -- runs func on a new empty file, and then deletes it
-    """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(newTempFile, (_coconut.operator.itemgetter((1))), _coconut_base_compose((_coconut.operator.itemgetter((0))), (func, 0, False)))  #166 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(newTempFile, (_coconut.operator.itemgetter((1))), _coconut_base_compose((_coconut.operator.itemgetter((0))), (func, 0, False)))  #174 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempFile)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempFile)  #169 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #169 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #177 (line in Coconut source)
 
-@_coconut_tco  #169 (line in Coconut source)
-def withTempDir(func: _coconut.typing.Callable[[str], IO[_coconut_typevar_A_3]]) -> IO[_coconut_typevar_A_3]:  #169 (line in Coconut source)
+@_coconut_tco  #177 (line in Coconut source)
+def withTempDir(func: _coconut.typing.Callable[[str], IO[_coconut_typevar_A_3]]) -> IO[_coconut_typevar_A_3]:  #177 (line in Coconut source)
     """
     withTempDir :: (FilePath -> IO a) -> IO a
     -- runs func on a new empty directory, and then deletes it
-    """  #173 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(newTempDir, (_coconut.operator.itemgetter((1))), _coconut_base_compose((_coconut.operator.itemgetter((0))), (func, 0, False)))  #174 (line in Coconut source)
+    """  #181 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(newTempDir, (_coconut.operator.itemgetter((1))), _coconut_base_compose((_coconut.operator.itemgetter((0))), (func, 0, False)))  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempDir)  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempDir)  #177 (line in Coconut source)
 
 
-__all__ = [  #177 (line in Coconut source)
-    "captureOutput",  #178 (line in Coconut source)
-    "withBuffering",  #179 (line in Coconut source)
-    "readFileEncoding",  #180 (line in Coconut source)
-    "writeFileEncoding",  #181 (line in Coconut source)
-    "readFileUTF8",  #182 (line in Coconut source)
-    "writeFileUTF8",  #183 (line in Coconut source)
-    "readFileBinary",  #184 (line in Coconut source)
-    "readFileEncoding_",  #185 (line in Coconut source)
-    "readFileUTF8_",  #186 (line in Coconut source)
-    "readFileBinary_",  #187 (line in Coconut source)
-    "writeFileBinary",  #188 (line in Coconut source)
-    "fileEq",  #189 (line in Coconut source)
-    "newTempFile",  #190 (line in Coconut source)
-    "newTempDir",  #191 (line in Coconut source)
-    "newTempFileWithin",  #192 (line in Coconut source)
-    "newTempDirWithin",  #193 (line in Coconut source)
-    "withTempFile",  #194 (line in Coconut source)
-    "withTempDir"]  #195 (line in Coconut source)
-__all__.extend(_SystemIO.__all__)  # NOQA (re-exported; pyright reads this form)  #197 (line in Coconut source)
+__all__ = [  #185 (line in Coconut source)
+    "captureOutput",  #186 (line in Coconut source)
+    "withBuffering",  #187 (line in Coconut source)
+    "readFileEncoding",  #188 (line in Coconut source)
+    "writeFileEncoding",  #189 (line in Coconut source)
+    "readFileUTF8",  #190 (line in Coconut source)
+    "writeFileUTF8",  #191 (line in Coconut source)
+    "readFileBinary",  #192 (line in Coconut source)
+    "readFileEncoding_",  #193 (line in Coconut source)
+    "readFileUTF8_",  #194 (line in Coconut source)
+    "readFileBinary_",  #195 (line in Coconut source)
+    "writeFileBinary",  #196 (line in Coconut source)
+    "fileEq",  #197 (line in Coconut source)
+    "newTempFile",  #198 (line in Coconut source)
+    "newTempDir",  #199 (line in Coconut source)
+    "newTempFileWithin",  #200 (line in Coconut source)
+    "newTempDirWithin",  #201 (line in Coconut source)
+    "withTempFile",  #202 (line in Coconut source)
+    "withTempDir"]  #203 (line in Coconut source)
+__all__.extend(_SystemIO.__all__)  # NOQA (re-exported; pyright reads this form)  #205 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4d3beb70
+# __coconut_hash__ = 0x6cee265a
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Sample/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -535,40 +535,40 @@ def pair(xs: _coconut.typing.Sequence[_coconut_typevar_A_1], ys: _coconut.typing
     pair :: (Vector v a, Vector v b, Vector v (a, b)) => v a -> v b -> v (a, b)
     -- zip, for vectors of the same length
     """  #258 (line in Coconut source)
-    if len(xs) == len(ys):  #259 (line in Coconut source)
-        return tuple(zip(xs, ys))  #259 (line in Coconut source)
-    return _coconut_tail_call_of(error)("pair: vector must have same length")  #259 (line in Coconut source)
+    if len(xs) == len(ys):  #261 (line in Coconut source)
+        return tuple(zip(xs, ys))  #260 (line in Coconut source)
+    return _coconut_tail_call_of(error)("pair: vector must have same length")  #262 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair)  #254 (line in Coconut source)
 
 
-__all__ = [  #262 (line in Coconut source)
-    "range",  #263 (line in Coconut source)
-    "mean",  #264 (line in Coconut source)
-    "expectation",  #265 (line in Coconut source)
-    "welfordMean",  #266 (line in Coconut source)
-    "meanWeighted",  #267 (line in Coconut source)
-    "harmonicMean",  #268 (line in Coconut source)
-    "geometricMean",  #269 (line in Coconut source)
-    "centralMoment",  #270 (line in Coconut source)
-    "centralMoments",  #271 (line in Coconut source)
-    "skewness",  #272 (line in Coconut source)
-    "kurtosis",  #273 (line in Coconut source)
-    "variance",  #274 (line in Coconut source)
-    "varianceUnbiased",  #275 (line in Coconut source)
-    "meanVariance",  #276 (line in Coconut source)
-    "meanVarianceUnb",  #277 (line in Coconut source)
-    "stdDev",  #278 (line in Coconut source)
-    "stdErrMean",  #279 (line in Coconut source)
-    "varianceWeighted",  #280 (line in Coconut source)
-    "fastVariance",  #281 (line in Coconut source)
-    "fastVarianceUnbiased",  #282 (line in Coconut source)
-    "fastStdDev",  #283 (line in Coconut source)
-    "covariance",  #284 (line in Coconut source)
-    "correlation",  #285 (line in Coconut source)
-    "covariance2",  #286 (line in Coconut source)
-    "correlation2",  #287 (line in Coconut source)
-    "pair",  #288 (line in Coconut source)
-    "Sample",  #289 (line in Coconut source)
-    "WeightedSample"]  #290 (line in Coconut source)
+__all__ = [  #266 (line in Coconut source)
+    "range",  #267 (line in Coconut source)
+    "mean",  #268 (line in Coconut source)
+    "expectation",  #269 (line in Coconut source)
+    "welfordMean",  #270 (line in Coconut source)
+    "meanWeighted",  #271 (line in Coconut source)
+    "harmonicMean",  #272 (line in Coconut source)
+    "geometricMean",  #273 (line in Coconut source)
+    "centralMoment",  #274 (line in Coconut source)
+    "centralMoments",  #275 (line in Coconut source)
+    "skewness",  #276 (line in Coconut source)
+    "kurtosis",  #277 (line in Coconut source)
+    "variance",  #278 (line in Coconut source)
+    "varianceUnbiased",  #279 (line in Coconut source)
+    "meanVariance",  #280 (line in Coconut source)
+    "meanVarianceUnb",  #281 (line in Coconut source)
+    "stdDev",  #282 (line in Coconut source)
+    "stdErrMean",  #283 (line in Coconut source)
+    "varianceWeighted",  #284 (line in Coconut source)
+    "fastVariance",  #285 (line in Coconut source)
+    "fastVarianceUnbiased",  #286 (line in Coconut source)
+    "fastStdDev",  #287 (line in Coconut source)
+    "covariance",  #288 (line in Coconut source)
+    "correlation",  #289 (line in Coconut source)
+    "covariance2",  #290 (line in Coconut source)
+    "correlation2",  #291 (line in Coconut source)
+    "pair",  #292 (line in Coconut source)
+    "Sample",  #293 (line in Coconut source)
+    "WeightedSample"]  #294 (line in Coconut source)

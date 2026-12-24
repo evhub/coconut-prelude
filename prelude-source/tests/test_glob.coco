@@ -17,7 +17,14 @@ from prelude.System.FilePath.Glob import (
     decompile,
     glob,
     globDir,
-    globDir1, globDirWith, isLiteral, \match, matchDefault, matchWith, simplify, tryCompileWith,
+    globDir1,
+    globDirWith,
+    isLiteral,
+    \match,
+    matchDefault,
+    matchWith,
+    simplify,
+    tryCompileWith,
 )
 from prelude.System.FilePath.Glob.Primitive import (
     charRange, literal, numberRange, recursiveWildcard, singleWildcard, wildcard,
@@ -72,17 +79,23 @@ def test_decompile() -> None:
         "<007->": "<7->", "[[:digit:]a-f]": "[0-9a-f]",
     }
     assert {pattern: decompile(\compile(pattern)) for pattern in cases} == cases
-    assert show(\compile("a*")) == 'compile "a*"' and read('compile "a*"') == \compile("a*")
+    assert show(\compile("a*")) == 'compile "a*"' and read('compile "a*"') == \compile(
+        "a*"
+    )
     assert [\compile(decompile(\compile(p))) for p in cases] == [\compile(p) for p in cases]
 
 
 def test_compile_options() -> None:
     strict = CompOptions(errorRecovery=False)
     assert tryCompileWith(strict, "[ab") == Left("compile :: unclosed [] in pattern")
-    assert tryCompileWith(strict, "[[:foo:]]") == Left("compile :: unknown character class 'foo'")
+    assert tryCompileWith(strict, "[[:foo:]]") == Left(
+        "compile :: unknown character class 'foo'"
+    )
     assert tryCompileWith(strict, "<1-") == Left("compile :: unclosed <> in pattern")
     assert tryCompileWith(strict, "<a-b>") `isinstance` Left
-    assert tryCompileWith(strict._replace(pathSepInRanges=False), "[/]") == Left("compile :: path separator within []")
+    assert tryCompileWith(strict._replace(pathSepInRanges=False), "[/]") == Left(
+        "compile :: path separator within []"
+    )
     posix = \match$(compileWith(compPosix, "a<1-2>"))
     assert posix("a<1-2>") and not posix("a1")
     literally = CompOptions(wildcards=False, characterRanges=False)
@@ -92,7 +105,9 @@ def test_compile_options() -> None:
 def test_primitive() -> None:
     assert literal("a.") <> numberRange(Just(1), nothing) == \compile("a.<1->")
     assert literal("a*") == \compile("a[*]")
-    assert recursiveWildcard <> wildcard <> literal(".") <> singleWildcard == \compile("**/*.?")
+    assert recursiveWildcard <> wildcard <> literal(".") <> singleWildcard == \compile(
+        "**/*.?"
+    )
     assert charRange(False, ["a", ("0", "9")]) == \compile("[^a0-9]")
     # (a [.] can only turn out to be at the beginning of a name once it's put after one)
     assert literal("a/") <> charRange(True, [".", "/"]) == \compile("a/[./]")
@@ -115,11 +130,17 @@ def test_common_directory() -> None:
 
 def _tree(tmp_path: Path) -> None:
     names = [
-        "System/FilePath/Glob.hs", "System/FilePath/Glob/Base.hs", "System/FilePath/Glob/Directory.hs",
-        "System/FilePath/Glob/Match.hs", "System/FilePath/Glob/Utils.hs", "System/.hidden/Mine.hs",
+        "System/FilePath/Glob.hs",
+        "System/FilePath/Glob/Base.hs",
+        "System/FilePath/Glob/Directory.hs",
+        "System/FilePath/Glob/Match.hs",
+        "System/FilePath/Glob/Utils.hs",
+        "System/.hidden/Mine.hs",
         "System/FilePath/.git/Main.hs", "System/README",
     ]
-    consume(map(name => (tmp_path / name).parent.mkdir(parents=True, exist_ok=True), names))
+    consume(
+        map(name => (tmp_path / name).parent.mkdir(parents=True, exist_ok=True), names)
+    )
     consume(map(name => (tmp_path / name).write_text(""), names))
     os.symlink(tmp_path / "System", tmp_path / "System" / "Loop")
 
@@ -129,18 +150,32 @@ def test_glob(tmp_path: Path, monkeypatch: T.Any) -> None:
     monkeypatch.chdir(tmp_path)
     patterns = ["**/D*.hs", "**/[MU]*.hs"]
     found = [
-        ["System/FilePath/Glob/Directory.hs"], ["System/FilePath/Glob/Match.hs", "System/FilePath/Glob/Utils.hs"],
+        ["System/FilePath/Glob/Directory.hs"],
+        ["System/FilePath/Glob/Match.hs", "System/FilePath/Glob/Utils.hs"],
     ]
     assert unIO(globDirWith(GlobOptions(), patterns, "System")) == (found, Nothing())
     assert unIO(globDir(patterns, "System")) == found
-    matched, unmatched = unIO(globDirWith(GlobOptions(includeUnmatched=True), patterns, "System"))
+    matched, unmatched = unIO(
+        globDirWith(GlobOptions(includeUnmatched=True), patterns, "System")
+    )
     assert matched == found
     everything = {
-        "System/README", "System/Loop", "System/.hidden", "System/.hidden/Mine.hs", "System/FilePath",
-        "System/FilePath/Glob.hs", "System/FilePath/Glob", "System/FilePath/Glob/Base.hs", "System/FilePath/.git",
+        "System/README",
+        "System/Loop",
+        "System/.hidden",
+        "System/.hidden/Mine.hs",
+        "System/FilePath",
+        "System/FilePath/Glob.hs",
+        "System/FilePath/Glob",
+        "System/FilePath/Glob/Base.hs",
+        "System/FilePath/.git",
         "System/FilePath/.git/Main.hs",
     }
-    assert unmatched `isinstance` Just and set(unmatched.x) == everything and len(unmatched.x) == len(everything)
+    assert (
+        unmatched `isinstance` Just
+        and set(unmatched.x) == everything
+        and len(unmatched.x) == len(everything)
+    )
     # the separators are as they are in the pattern
     cases: T.Dict[(str; str), T.List[str]] = {
         ("System", "*//Glob///[U]*.hs"): ["System/FilePath//Glob///Utils.hs"],

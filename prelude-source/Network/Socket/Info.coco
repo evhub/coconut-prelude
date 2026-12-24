@@ -94,7 +94,11 @@ data AddrInfo(
 defaultHints: AddrInfo = AddrInfo()
 
 
-def getAddrInfo(hints: Maybe[AddrInfo], host: Maybe[HostName], service: Maybe[ServiceName]) -> IO[AddrInfo[]] =
+def getAddrInfo(
+    hints: Maybe[AddrInfo],
+    host: Maybe[HostName],
+    service: Maybe[ServiceName],
+) -> IO[AddrInfo[]] =
     """
     getAddrInfo :: Maybe AddrInfo -> Maybe HostName -> Maybe ServiceName -> IO [AddrInfo]
     -- the addresses of a service ("http" or "80") at a host, the best first.
@@ -129,7 +133,11 @@ def _looked_up(hints: AddrInfo, host: str?, service: str?) -> AddrInfo[]:
     )
     return [
         AddrInfo(
-            hints.addrFlags, Family(int(family)), SocketType(int(kind)), protocol, _from_python(address),
+            hints.addrFlags,
+            Family(int(family)),
+            SocketType(int(kind)),
+            protocol,
+            _from_python(address),
             Just(name) if name else nothing,
         )
         for family, kind, protocol, name, address in found
@@ -149,9 +157,13 @@ def getNameInfo(
 
 def _names(flags: int, want_host: bool, want_service: bool, address: SockAddr) -> (Maybe[str]; Maybe[str]):
     # (without looking up what isn't wanted)
-    skipped = (0 if want_host else _socket.NI_NUMERICHOST) | (0 if want_service else _socket.NI_NUMERICSERV)
+    skipped = (0 if want_host else _socket.NI_NUMERICHOST) | (
+        0 if want_service else _socket.NI_NUMERICSERV
+    )
     host, service = _socket.getnameinfo(_to_python(address), flags | skipped)
-    return (Just(host) if want_host else nothing, Just(service) if want_service else nothing)
+    return (
+        Just(host) if want_host else nothing, Just(service) if want_service else nothing
+    )
 
 
 #: getHostName :: IO HostName

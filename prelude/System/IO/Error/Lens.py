@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb9aea104
+# __coconut_hash__ = 0x4eba3baf
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/System/IO/Error/Lens.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -148,134 +148,135 @@ handle: Lens = lens(ioeGetHandle, lambda e, h: _rebuilt(e, handle=_from_maybe(h)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #55 (line in Coconut source)
 
 #: fileName :: Lens' IOException (Maybe FilePath)
-fileName: Lens = lens(ioeGetFileName, lambda e, name: _rebuilt(e, filename=_from_maybe(name)))  #58 (line in Coconut source)
+fileName: Lens = lens(  #58 (line in Coconut source)
+    ioeGetFileName, lambda e, name: _rebuilt(e, filename=_from_maybe(name)))  #59 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #58 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def _get_errno(e: T.Any) -> Maybe[int]:  #61 (line in Coconut source)
-    if e.errno is None:  #61 (line in Coconut source)
-        return nothing  #61 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(e.errno)  #61 (line in Coconut source)
+@_coconut_tco  #63 (line in Coconut source)
+def _get_errno(e: T.Any) -> Maybe[int]:  #63 (line in Coconut source)
+    if e.errno is None:  #63 (line in Coconut source)
+        return nothing  #63 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(e.errno)  #63 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_errno)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_errno)  #63 (line in Coconut source)
 
 
-def _with_errno(e: T.Any, code: Maybe[int]) -> OSError:  #64 (line in Coconut source)
+def _with_errno(e: T.Any, code: Maybe[int]) -> OSError:  #66 (line in Coconut source)
 # (Python picks the class of an OSError, and so its IOErrorType, from its errno)
-    err = OSError(_from_maybe(code), _description(e), _from_maybe(ioeGetFileName(e)))  #66 (line in Coconut source)
-    vars(err).update(ioe_location=ioeGetLocation(e), ioe_handle=_from_maybe(ioeGetHandle(e)))  # NOQA (initializing a new exception)  #67 (line in Coconut source)
-    return err  #68 (line in Coconut source)
+    err = OSError(_from_maybe(code), _description(e), _from_maybe(ioeGetFileName(e)))  #68 (line in Coconut source)
+    vars(err).update(ioe_location=ioeGetLocation(e), ioe_handle=_from_maybe(ioeGetHandle(e)))  # NOQA (initializing a new exception)  #69 (line in Coconut source)
+    return err  #70 (line in Coconut source)
 
 
 #: errno :: Lens' IOException (Maybe CInt)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_errno)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_errno)  #66 (line in Coconut source)
 
 
-errno: Lens = lens(_get_errno, _with_errno)  #72 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #72 (line in Coconut source)
+errno: Lens = lens(_get_errno, _with_errno)  #74 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #74 (line in Coconut source)
 
 #: _AlreadyExists :: Prism' IOErrorType ()
-_AlreadyExists: Prism = only(AlreadyExists())  #75 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #75 (line in Coconut source)
+_AlreadyExists: Prism = only(AlreadyExists())  #77 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #77 (line in Coconut source)
 
 #: _NoSuchThing :: Prism' IOErrorType ()
-_NoSuchThing: Prism = only(NoSuchThing())  #78 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #78 (line in Coconut source)
+_NoSuchThing: Prism = only(NoSuchThing())  #80 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #80 (line in Coconut source)
 
 #: _ResourceBusy :: Prism' IOErrorType ()
-_ResourceBusy: Prism = only(ResourceBusy())  #81 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #81 (line in Coconut source)
+_ResourceBusy: Prism = only(ResourceBusy())  #83 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #83 (line in Coconut source)
 
 #: _ResourceExhausted :: Prism' IOErrorType ()
-_ResourceExhausted: Prism = only(ResourceExhausted())  #84 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #84 (line in Coconut source)
+_ResourceExhausted: Prism = only(ResourceExhausted())  #86 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #86 (line in Coconut source)
 
 #: _EOF :: Prism' IOErrorType ()
-_EOF: Prism = only(EOF())  #87 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #87 (line in Coconut source)
+_EOF: Prism = only(EOF())  #89 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #89 (line in Coconut source)
 
 #: _IllegalOperation :: Prism' IOErrorType ()
-_IllegalOperation: Prism = only(IllegalOperation())  #90 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #90 (line in Coconut source)
+_IllegalOperation: Prism = only(IllegalOperation())  #92 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #92 (line in Coconut source)
 
 #: _PermissionDenied :: Prism' IOErrorType ()
-_PermissionDenied: Prism = only(PermissionDenied())  #93 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #93 (line in Coconut source)
+_PermissionDenied: Prism = only(PermissionDenied())  #95 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #95 (line in Coconut source)
 
 #: _UserError :: Prism' IOErrorType ()
-_UserError: Prism = only(UserError())  #96 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #96 (line in Coconut source)
+_UserError: Prism = only(UserError())  #98 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #98 (line in Coconut source)
 
 #: _UnsatisfiedConstraints :: Prism' IOErrorType ()
-_UnsatisfiedConstraints: Prism = only(UnsatisfiedConstraints())  #99 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #99 (line in Coconut source)
+_UnsatisfiedConstraints: Prism = only(UnsatisfiedConstraints())  #101 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #101 (line in Coconut source)
 
 #: _SystemError :: Prism' IOErrorType ()
-_SystemError: Prism = only(SystemFailure())  #102 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #102 (line in Coconut source)
+_SystemError: Prism = only(SystemFailure())  #104 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #104 (line in Coconut source)
 
 #: _ProtocolError :: Prism' IOErrorType ()
-_ProtocolError: Prism = only(ProtocolError())  #105 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #105 (line in Coconut source)
+_ProtocolError: Prism = only(ProtocolError())  #107 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #107 (line in Coconut source)
 
 #: _OtherError :: Prism' IOErrorType ()
-_OtherError: Prism = only(OtherError())  #108 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #108 (line in Coconut source)
+_OtherError: Prism = only(OtherError())  #110 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #110 (line in Coconut source)
 
 #: _InvalidArgument :: Prism' IOErrorType ()
-_InvalidArgument: Prism = only(InvalidArgument())  #111 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #111 (line in Coconut source)
+_InvalidArgument: Prism = only(InvalidArgument())  #113 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #113 (line in Coconut source)
 
 #: _InappropriateType :: Prism' IOErrorType ()
-_InappropriateType: Prism = only(InappropriateType())  #114 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #114 (line in Coconut source)
+_InappropriateType: Prism = only(InappropriateType())  #116 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #116 (line in Coconut source)
 
 #: _HardwareFault :: Prism' IOErrorType ()
-_HardwareFault: Prism = only(HardwareFault())  #117 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #117 (line in Coconut source)
+_HardwareFault: Prism = only(HardwareFault())  #119 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #119 (line in Coconut source)
 
 #: _UnsupportedOperation :: Prism' IOErrorType ()
-_UnsupportedOperation: Prism = only(UnsupportedOperation())  #120 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #120 (line in Coconut source)
+_UnsupportedOperation: Prism = only(UnsupportedOperation())  #122 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #122 (line in Coconut source)
 
 #: _TimeExpired :: Prism' IOErrorType ()
-_TimeExpired: Prism = only(TimeExpired())  #123 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #123 (line in Coconut source)
+_TimeExpired: Prism = only(TimeExpired())  #125 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #125 (line in Coconut source)
 
 #: _ResourceVanished :: Prism' IOErrorType ()
-_ResourceVanished: Prism = only(ResourceVanished())  #126 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #126 (line in Coconut source)
+_ResourceVanished: Prism = only(ResourceVanished())  #128 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #128 (line in Coconut source)
 
 #: _Interrupted :: Prism' IOErrorType ()
-_Interrupted: Prism = only(Interrupted())  #129 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #129 (line in Coconut source)
+_Interrupted: Prism = only(Interrupted())  #131 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #131 (line in Coconut source)
 
 
-__all__ = [  #132 (line in Coconut source)
-    "errorType",  #133 (line in Coconut source)
-    "location",  #134 (line in Coconut source)
-    "description",  #135 (line in Coconut source)
-    "handle",  #136 (line in Coconut source)
-    "fileName",  #137 (line in Coconut source)
-    "errno",  #138 (line in Coconut source)
-    "_AlreadyExists",  #139 (line in Coconut source)
-    "_NoSuchThing",  #140 (line in Coconut source)
-    "_ResourceBusy",  #141 (line in Coconut source)
-    "_ResourceExhausted",  #142 (line in Coconut source)
-    "_EOF",  #143 (line in Coconut source)
-    "_IllegalOperation",  #144 (line in Coconut source)
-    "_PermissionDenied",  #145 (line in Coconut source)
-    "_UserError",  #146 (line in Coconut source)
-    "_UnsatisfiedConstraints",  #147 (line in Coconut source)
-    "_SystemError",  #148 (line in Coconut source)
-    "_ProtocolError",  #149 (line in Coconut source)
-    "_OtherError",  #150 (line in Coconut source)
-    "_InvalidArgument",  #151 (line in Coconut source)
-    "_InappropriateType",  #152 (line in Coconut source)
-    "_HardwareFault",  #153 (line in Coconut source)
-    "_UnsupportedOperation",  #154 (line in Coconut source)
-    "_TimeExpired",  #155 (line in Coconut source)
-    "_ResourceVanished",  #156 (line in Coconut source)
-    "_Interrupted"]  #157 (line in Coconut source)
+__all__ = [  #134 (line in Coconut source)
+    "errorType",  #135 (line in Coconut source)
+    "location",  #136 (line in Coconut source)
+    "description",  #137 (line in Coconut source)
+    "handle",  #138 (line in Coconut source)
+    "fileName",  #139 (line in Coconut source)
+    "errno",  #140 (line in Coconut source)
+    "_AlreadyExists",  #141 (line in Coconut source)
+    "_NoSuchThing",  #142 (line in Coconut source)
+    "_ResourceBusy",  #143 (line in Coconut source)
+    "_ResourceExhausted",  #144 (line in Coconut source)
+    "_EOF",  #145 (line in Coconut source)
+    "_IllegalOperation",  #146 (line in Coconut source)
+    "_PermissionDenied",  #147 (line in Coconut source)
+    "_UserError",  #148 (line in Coconut source)
+    "_UnsatisfiedConstraints",  #149 (line in Coconut source)
+    "_SystemError",  #150 (line in Coconut source)
+    "_ProtocolError",  #151 (line in Coconut source)
+    "_OtherError",  #152 (line in Coconut source)
+    "_InvalidArgument",  #153 (line in Coconut source)
+    "_InappropriateType",  #154 (line in Coconut source)
+    "_HardwareFault",  #155 (line in Coconut source)
+    "_UnsupportedOperation",  #156 (line in Coconut source)
+    "_TimeExpired",  #157 (line in Coconut source)
+    "_ResourceVanished",  #158 (line in Coconut source)
+    "_Interrupted"]  #159 (line in Coconut source)

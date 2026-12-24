@@ -51,8 +51,17 @@ from prelude.Development.Shake.Internal.Core import (
     priority,
     topKey,
 )
-from prelude.Development.Shake.Internal.Errors import errorDirectoryNotFile, errorNoHash, errorStructured
-from prelude.Development.Shake.Internal.FilePattern import FilePattern, matchesAny, simple, operator ?==
+from prelude.Development.Shake.Internal.Errors import (
+    errorDirectoryNotFile,
+    errorNoHash,
+    errorStructured,
+)
+from prelude.Development.Shake.Internal.FilePattern import (
+    FilePattern,
+    matchesAny,
+    simple,
+    operator ?==,
+)
 from prelude.Development.Shake.Internal.History import withHistory
 from prelude.Development.Shake.Internal.Monad import Action, liftAction, throwAction
 from prelude.Development.Shake.Internal.Options import (
@@ -110,7 +119,9 @@ def _hash_of(path: str) -> bytes:
         return hashed.digest()
 
 
-def _hash_later(path: str) -> (() -> bytes) = _functools.lru_cache(maxsize=None)(() => _hash_of(path))
+def _hash_later(path: str) -> (() -> bytes) = _functools.lru_cache(maxsize=None)(
+    () => _hash_of(path)
+)
 
 
 def storedValue(opts: ShakeOptions, key: FileQ) -> Maybe[FileA]:
@@ -121,7 +132,9 @@ def storedValue(opts: ShakeOptions, key: FileQ) -> Maybe[FileA]:
     if _stat.S_ISDIR(info.st_mode) and not opts.shakeNeedDirectory:
         raise errorDirectoryNotFile(key.path)
     return Just(FileA(
-        info.st_mtime_ns, info.st_size, None if opts.shakeChange == ChangeModtime() else _hash_later(key.path)
+        info.st_mtime_ns,
+        info.st_size,
+        None if opts.shakeChange == ChangeModtime() else _hash_later(key.path),
     ))
 
 
@@ -143,7 +156,12 @@ union EqualCost:
 
 
 def _same_contents(a: FileA, b: FileA) -> bool =
-    a.size == b.size and a.digest is not None and b.digest is not None and a.digest() == b.digest()
+    (
+        a.size == b.size
+        and a.digest is not None
+        and b.digest is not None
+        and a.digest() == b.digest()
+    )
 
 
 def fileEqualValue(opts: ShakeOptions, a: FileA, b: FileA) -> EqualCost =
@@ -155,7 +173,9 @@ def fileEqualValue(opts: ShakeOptions, a: FileA, b: FileA) -> EqualCost =
 
 case def _equal:
     type(change: Change, a: FileA, b: FileA) -> EqualCost
-    case(ChangeModtime(), a, b) = EqualCheap() if a.modified == b.modified else NotEqual()
+    case(ChangeModtime(), a, b) = (
+        EqualCheap() if a.modified == b.modified else NotEqual()
+    )
     case(ChangeDigest(), a, b) = EqualCheap() if _same_contents(a, b) else NotEqual()
     case(ChangeModtimeOrDigest(), a, b) =
         EqualCheap() if a.modified == b.modified and _same_contents(a, b) else NotEqual()
@@ -225,7 +245,9 @@ def contentsOf(file: FileA) -> bytes:
 
 def _lint(opts: ShakeOptions, key: FileQ, value: FileR) -> IO[Maybe[str]] =
     (
-        fileStoredValue(opts, key) |> fmap$(maybe$(Just("<missing>"), _lint_changed$(opts, value.answer)))
+        fileStoredValue(opts, key) |> fmap$(
+            maybe$(Just("<missing>"), _lint_changed$(opts, value.answer))
+        )
         if value.useLint
         else \pure(nothing)
     )
@@ -233,7 +255,11 @@ def _lint(opts: ShakeOptions, key: FileQ, value: FileR) -> IO[Maybe[str]] =
 
 case def _lint_changed:
     type(opts: ShakeOptions, old: Maybe[FileA], now: FileA) -> Maybe[str]
-    case(opts, Just(old), now if fileEqualValue(opts, old, now) == EqualCheap()) = nothing
+    case(
+        opts,
+        Just(old),
+        now if fileEqualValue(opts, old, now) == EqualCheap()
+    ) = nothing
     case(_, _, now) = Just(now.__show__())
 
 
@@ -243,22 +269,40 @@ def _identity(opts: ShakeOptions, key: FileQ, value: FileR) -> Maybe[bytes]:
     return value.answer |> fmap$(contentsOf)
 
 
-def _run_file(opts: ShakeOptions, key: FileQ, old: Maybe[bytes], mode: RunMode) -> Action[RunResult[FileR]] =
+def _run_file(
+    opts: ShakeOptions,
+    key: FileQ,
+    old: Maybe[bytes],
+    mode: RunMode,
+) -> Action[RunResult[FileR]] =
     getUserRules(FileRule, key, .name, rule => rule.mode(key.path)) `bind` (
-        rules => _check_file(opts, key, rules, old |> fmap$(_get_answer), mode, shakeRebuildApply(opts, key.path))
+        rules => _check_file(
+            opts,
+            key,
+            rules,
+            old |> fmap$(_get_answer),
+            mode,
+            shakeRebuildApply(opts, key.path),
+        )
     )
 
 
 case def _check_file:
     type(
-        opts: ShakeOptions, key: FileQ, rules: UserRules[Mode], old: Maybe[Answer], mode: RunMode, rebuild: T.Any
+        opts: ShakeOptions,
+        key: FileQ,
+        rules: UserRules[Mode],
+        old: Maybe[Answer],
+        mode: RunMode,
+        rebuild: T.Any,
     ) -> Action[RunResult[FileR]]
     case(opts, key, rules, old, _, RebuildNow()) = _rebuild(opts, key, rules, old)
     case(_, _, _, Just(old), _, RebuildLater()) = _answer(ChangedNothing(), old) |> fmap$(
         result => result._replace(runValue=result.runValue._replace(useLint=False))
     )
     case(opts, key, rules, Nothing() as old, _, RebuildLater()) = liftAction(fileStoredValue(opts, key)) `bind` maybe$(
-        _rebuild(opts, key, rules, old), now => alwaysRerun `seqM` _answer(ChangedStore(), AnswerDirect(0, now))
+        _rebuild(opts, key, rules, old),
+        now => alwaysRerun `seqM` _answer(ChangedStore(), AnswerDirect(0, now)),
     )
     case(
         opts,
@@ -272,18 +316,32 @@ case def _check_file:
             _rebuild(opts, key, rules, Just(old)),
             now => _compare(opts, key, rules, old, now, fileEqualValue(opts, file, now)),
         )
-    case(_, _, rules, Just(AnswerForward(version, _) as old), RunDependenciesSame(), _ if rules.isVersion(version)) =
+    case(
+        _,
+        _,
+        rules,
+        Just(AnswerForward(version, _) as old),
+        RunDependenciesSame(),
+        _ if rules.isVersion(version)
+    ) =
         _answer(ChangedNothing(), old)
     case(opts, key, rules, old, _, _) = _rebuild(opts, key, rules, old)
 
 
 case def _compare:
     type(
-        opts: ShakeOptions, key: FileQ, rules: UserRules[Mode], old: T.Any, now: FileA, equal: EqualCost
+        opts: ShakeOptions,
+        key: FileQ,
+        rules: UserRules[Mode],
+        old: T.Any,
+        now: FileA,
+        equal: EqualCost,
     ) -> Action[RunResult[FileR]]
     case(opts, key, rules, old, _, NotEqual()) = _rebuild(opts, key, rules, Just(old))
     case(opts, _, _, old, now, EqualCheap() if (
-        old.file.digest is not None or now.digest is None or opts.shakeChange == ChangeModtimeAndDigestInput()
+        old.file.digest is not None
+        or now.digest is None
+        or opts.shakeChange == ChangeModtimeAndDigestInput()
     )) = _answer(ChangedNothing(), old)
     case(_, _, _, old, now, _) = _answer(ChangedStore(), AnswerDirect(old.version, now))
 
@@ -299,11 +357,22 @@ case def _file_result:
     case(AnswerForward(_, file)) = FileR(Just(file), False)
 
 
-def _rebuild(opts: ShakeOptions, key: FileQ, rules: UserRules[Mode], old: Maybe[Answer]) -> Action[RunResult[FileR]] =
-    putWhen(Verbose(), f"# {key.path}") `bind` (_ => _rebuild_with(opts, key, rules, old, rules.matches))
+def _rebuild(
+    opts: ShakeOptions,
+    key: FileQ,
+    rules: UserRules[Mode],
+    old: Maybe[Answer],
+) -> Action[RunResult[FileR]] =
+    putWhen(Verbose(), f"# {key.path}") `bind` (
+        _ => _rebuild_with(opts, key, rules, old, rules.matches)
+    )
 
 
-def _new_answer(opts: ShakeOptions, old: Maybe[Answer], answer: Answer) -> Action[RunResult[FileR]] =
+def _new_answer(
+    opts: ShakeOptions,
+    old: Maybe[Answer],
+    answer: Answer,
+) -> Action[RunResult[FileR]] =
     _answer(
         ChangedRecomputeSame() if before `isinstance` Just and fileEqualValue(
             opts, before.x, T.cast(T.Any, answer).file
@@ -343,7 +412,9 @@ def _made(opts: ShakeOptions, is_input: bool, msg: str, key: FileQ) -> IO[Maybe[
         else opts._replace(shakeChange=ChangeModtime()),
         key,
     ) |> fmap$(made => (
-        error(f"{msg}\n  {key.path}") if made == nothing and (is_input or opts.shakeCreationCheck) else made
+        error(f"{msg}\n  {key.path}")
+        if made == nothing and (is_input or opts.shakeCreationCheck)
+        else made
     ))
 
 
@@ -355,7 +426,11 @@ def _get_path(data: bytes) -> FileQ = FileQ(data.decode("utf-8", "surrogateescap
 
 #: defaultRuleFile :: Rules ()
 defaultRuleFile: Rules[Unit] = getShakeOptionsRules `bind` (opts => addBuiltinRuleEx(
-    FileQ, BinaryOp(_put_path, _get_path), _lint$(opts), _identity$(opts), _run_file$(opts)
+    FileQ,
+    BinaryOp(_put_path, _get_path),
+    _lint$(opts),
+    _identity$(opts),
+    _run_file$(opts),
 ))
 
 
@@ -405,7 +480,9 @@ def needed(paths: str[]) -> Action[Unit] =
 
 def _needed_check(opts: ShakeOptions, keys: T.List[FileQ]) -> Action[Unit] =
     liftAction(IO(() => [storedValue(opts, key) for key in keys])) `bind` (before => \apply(keys) `bind` (
-        after => maybe(\pure(()), throwAction, _first_change(opts, zip(keys, before, after)))
+        after => maybe(
+            \pure(()), throwAction, _first_change(opts, zip(keys, before, after))
+        )
     ))
 
 
@@ -413,12 +490,21 @@ def _first_change(opts: ShakeOptions, files: (FileQ; Maybe[FileA]; FileR)$[]) ->
     next((
         Just(errorStructured(
             "Lint checking error - 'needed' file required rebuilding",
-            [("File", Just(key.path)), ("Error", Just("File change" if old `isinstance` Just else "File created"))],
+            [
+                ("File", Just(key.path)),
+                (
+                    "Error",
+                    Just("File change" if old `isinstance` Just else "File created"),
+                ),
+            ],
             "",
         ))
         for key, old, new in files
         if new.answer `isinstance` Just
-        and (old `isinstance` Nothing or fileEqualValue(opts, old.x, new.answer.x) == NotEqual())
+        and (
+            old `isinstance` Nothing
+            or fileEqualValue(opts, old.x, new.answer.x) == NotEqual()
+        )
     ), nothing)
 
 
@@ -436,11 +522,15 @@ def resultHasChanged(path: str) -> Action[bool] =
     -- whether something else has changed a file since it was last built
     """
     getShakeOptions `bind` (opts => getDatabaseValue(fileQ(path)) `bind` (
-        result => liftAction(fileStoredValue(opts, fileQ(path))) |> fmap$(_differs$(opts, result `bind` _last_file))
+        result => liftAction(fileStoredValue(opts, fileQ(path))) |> fmap$(
+            _differs$(opts, result `bind` _last_file)
+        )
     ))
 
 
-def _last_file(result: T.Any) -> Maybe[FileA] = _file_result(_get_answer(result.store)).answer
+def _last_file(result: T.Any) -> Maybe[FileA] = _file_result(
+    _get_answer(result.store)
+).answer
 
 
 case def _differs:
@@ -454,7 +544,9 @@ case def _differs:
 
 def _track(tracker: T.List[FileQ] -> Action[Unit], paths: str[]) -> Action[Unit] =
     getShakeOptions `bind` (
-        opts => tracker([fileQ(path) for path in paths if not matchesAny(opts.shakeLintIgnore, path)])
+        opts => tracker(
+            [fileQ(path) for path in paths if not matchesAny(opts.shakeLintIgnore, path)]
+        )
     )
 
 
@@ -497,13 +589,17 @@ def produces(paths: str[]) -> Action[Unit] =
 
 def makeDirectories(paths: str$[]) -> IO[Unit] =
     IO(() => consume(
-        _os.makedirs(directory, exist_ok=True) for directory in {_os.path.dirname(path) for path in paths} if directory
+        _os.makedirs(directory, exist_ok=True)
+        for directory in {_os.path.dirname(path) for path in paths}
+        if directory
     ) |> _ => ())
 
 
 def _file_rule(name: str, matches: str -> bool, act: str -> Action[T.Any]) -> Rules[Unit] =
     addUserRule(FileRule(name, path => (
-        Just(ModeDirect(liftAction(makeDirectories([path])) `bind` (_ => act(path)))) if matches(path) else nothing
+        Just(ModeDirect(liftAction(makeDirectories([path])) `bind` (_ => act(path))))
+        if matches(path)
+        else nothing
     )))
 
 
@@ -519,7 +615,9 @@ def _phony_rule(name: str, act: str -> Maybe[Action[T.Any]]) -> Rules[Unit] =
 
 
 def _phony_named(name: str, shown: str, act: Action[T.Any]) -> Rules[Unit] =
-    addTarget(name) `seqM` _phony_rule(shown, path => Just(act) if path == toStandard(name) else nothing)
+    addTarget(name) `seqM` _phony_rule(
+        shown, path => Just(act) if path == toStandard(name) else nothing
+    )
 
 
 def phony(name: str, act: Action[T.Any]) -> Rules[Unit] =

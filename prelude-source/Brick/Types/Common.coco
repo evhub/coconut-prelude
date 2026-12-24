@@ -21,7 +21,9 @@ data Location(column: int, row: int):
     @staticmethod
     def __mempty__() -> Location = Location(0, 0)
 
-    def __mappend__(self, other: Location) -> Location = Location(self.column + other.column, self.row + other.row)
+    def __mappend__(self, other: Location) -> Location = Location(
+        self.column + other.column, self.row + other.row
+    )
 
     def __add__(self, other: Location) -> Location = self.__mappend__(other)
 
@@ -44,7 +46,10 @@ data Edges[A](eTop: A, eBottom: A, eLeft: A, eRight: A):
     def __ap__(self, other: Edges[T.Any]) -> Edges[T.Any] = zipEdges(call, self, other)
 
     def __bind__[B](self, func: A -> Edges[B]) -> Edges[B] = Edges(
-        func(self.eTop).eTop, func(self.eBottom).eBottom, func(self.eLeft).eLeft, func(self.eRight).eRight
+        func(self.eTop).eTop,
+        func(self.eBottom).eBottom,
+        func(self.eLeft).eLeft,
+        func(self.eRight).eRight,
     )
 
 

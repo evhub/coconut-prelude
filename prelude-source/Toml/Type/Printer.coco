@@ -58,7 +58,9 @@ def prettyOptions(options: PrintOptions, toml: TOML) -> str =
     """
     prettyOptions :: PrintOptions -> TOML -> Text
     """
-    "".join(line + "\n" for line in _toml_lines(options, 0, (), toml) |> dropwhile$((not)))
+    "".join(
+        line + "\n" for line in _toml_lines(options, 0, (), toml) |> dropwhile$((not))
+    )
 
 
 #: A piece of a key that doesn't need quotes.
@@ -78,7 +80,12 @@ def _quoted(text: str) -> str =
     _json.dumps(text, ensure_ascii=False).replace("\x7f", "\\u007F")
 
 
-def _toml_lines(options: PrintOptions, depth: int, prefix: T.Tuple[str, ...], toml: TOML) -> T.List[str] =
+def _toml_lines(
+    options: PrintOptions,
+    depth: int,
+    prefix: T.Tuple[str, ...],
+    toml: TOML,
+) -> T.List[str] =
     [
         *(
             _indented(options, depth, f"{prettyKey(k)} = {_value(options, v)}")
@@ -89,12 +96,19 @@ def _toml_lines(options: PrintOptions, depth: int, prefix: T.Tuple[str, ...], to
             line
             for k, tables in _ordered(options, toml.tomlTableArrays)
             for table in tables
-            for line in _section(options, depth, "[[{}]]", (*prefix, *k.unKey), table, frozendict())
+            for line in _section(
+                options, depth, "[[{}]]", (*prefix, *k.unKey), table, frozendict()
+            )
         ),
     ]
 
 
-def _tables(options: PrintOptions, depth: int, prefix: T.Tuple[str, ...], trees: PrefixMap[TOML]) -> T.List[str] =
+def _tables(
+    options: PrintOptions,
+    depth: int,
+    prefix: T.Tuple[str, ...],
+    trees: PrefixMap[TOML],
+) -> T.List[str] =
     [
         line
         for _, tree in _ordered(options, {Key((p,)): t for p, t in trees.items()})
@@ -103,42 +117,69 @@ def _tables(options: PrintOptions, depth: int, prefix: T.Tuple[str, ...], trees:
 
 
 case def _tree:
-    type(options: PrintOptions, depth: int, prefix: T.Tuple[str, ...], tree: PrefixTree[TOML]) -> T.List[str]
+    type(
+        options: PrintOptions,
+        depth: int,
+        prefix: T.Tuple[str, ...],
+        tree: PrefixTree[TOML],
+    ) -> T.List[str]
     case(options, depth, prefix, Leaf(k, toml)) =
         _section(options, depth, "[{}]", (*prefix, *k.unKey), toml, frozendict())
     case(options, depth, prefix, Branch(k, toml, children)) =
         _section(
-            options, depth, "[{}]", (*prefix, *k.unKey), toml.x if toml `isinstance` Just else TOML(), children
+            options,
+            depth,
+            "[{}]",
+            (*prefix, *k.unKey),
+            toml.x if toml `isinstance` Just else TOML(),
+            children,
         )
 
 
 def _section(
-    options: PrintOptions, depth: int, heading: str, name: T.Tuple[str, ...], toml: TOML, children: PrefixMap[TOML]
+    options: PrintOptions,
+    depth: int,
+    heading: str,
+    name: T.Tuple[str, ...],
+    toml: TOML,
+    children: PrefixMap[TOML],
 ) -> T.List[str] =
     """A table and the tables in it, after a blank line."""
     [
         "",
         _indented(options, depth, heading.format(prettyKey(Key(name)))),
         *(
-            _toml_lines(options, depth + 1, name, toml) + _tables(options, depth + 1, name, children)
+            _toml_lines(options, depth + 1, name, toml) + _tables(
+                options, depth + 1, name, children
+            )
             |> dropwhile$((not))
         ),
     ]
 
 
-def _indented(options: PrintOptions, depth: int, line: str) -> str = " " * (depth * options.printOptionsIndent) + line
+def _indented(options: PrintOptions, depth: int, line: str) -> str = (
+    " " * (depth * options.printOptionsIndent) + line
+)
 
 
 case def _ordered[A]:
     type(options: PrintOptions, items: T.Mapping[Key, A]) -> T.List[(Key; A)]
     case(PrintOptions(Nothing(), _, _), items) = list(items.items())
-    case(PrintOptions(Just(sorter), _, _), items) = list(sortBy((x, y) => sorter(x[0], y[0]), items.items()))
+    case(PrintOptions(Just(sorter), _, _), items) = list(
+        sortBy((x, y) => sorter(x[0], y[0]), items.items())
+    )
 
 
 case def _value:
     type(options: PrintOptions, v: AnyValue) -> str
     case(_, Bool(b)) = "true" if b else "false"
-    case(_, Double(x)) = "nan" if _math.isnan(x) else ("inf" if x > 0 else "-inf") if _math.isinf(x) else show(x)
+    case(_, Double(x)) = (
+        "nan"
+        if _math.isnan(x)
+        else ("inf" if x > 0 else "-inf")
+        if _math.isinf(x)
+        else show(x)
+    )
     case(_, Text(s)) = _quoted(s)
     case(_, Zoned(t)) = _zoned(t)
     case(options, Array(vs) if options.printOptionsLines `isinstance` OneLine) =

@@ -5,7 +5,12 @@ else, so this is that module.
 """
 
 from prelude.Algebra.Graph.AdjacencyMap import *  # NOQA (re-exported)
-from prelude.Algebra.Graph.AdjacencyMap import AdjacencyMap, fromAdjacencySets, postSet, preSet
+from prelude.Algebra.Graph.AdjacencyMap import (
+    AdjacencyMap,
+    fromAdjacencySets,
+    postSet,
+    preSet,
+)
 
 
 #: type AdjacencyIntMap = AdjacencyMap Int

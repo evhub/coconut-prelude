@@ -170,7 +170,9 @@ def popCount(x: int) -> int =
     """
     (
         bin(int(x)).count("1") if x >= 0
-        else bin(int(x) & ((1 << _size(x, None)) - 1)).count("1") if x `defines` "__bitSize__"
+        else bin(int(x) & ((1 << _size(x, None)) - 1)).count(
+            "1"
+        ) if x `defines` "__bitSize__"
         else -bin(-int(x)).count("1")
     )
 
@@ -256,7 +258,8 @@ def toIntegralSized[N <: int](tp: type[N], x: int) -> Maybe[N] =
     """
     from prelude.base.enum import minBound, maxBound
     (
-        Just(tp(x)) if not tp `defines` "__minBound__" or int(minBound(tp)) <= x <= int(maxBound(tp))
+        Just(tp(x))
+        if not tp `defines` "__minBound__" or int(minBound(tp)) <= x <= int(maxBound(tp))
         else nothing
     )
 

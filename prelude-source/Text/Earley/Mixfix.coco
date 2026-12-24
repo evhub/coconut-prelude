@@ -37,7 +37,9 @@ def mixfixExpression(
     --  together. What the holes at an identifier's ends can be is up to its
     --  associativity, and what's in the others can be anything
     """
-    mixfixExpressionSeparate([[(holey, assoc, app) for holey, assoc in row] for row in table], atom)
+    mixfixExpressionSeparate(
+        [[(holey, assoc, app) for holey, assoc in row] for row in table], atom
+    )
 
 
 def mixfixExpressionSeparate(
@@ -51,10 +53,18 @@ def mixfixExpressionSeparate(
     """
 
     def level(row: T.Any, tighter: Prod) -> Prod:
-        same = nonterminal(() => alts([tighter, *(identifier(same, tighter, *entry) for entry in row)]))
+        same = nonterminal(
+            () => alts([tighter, *(identifier(same, tighter, *entry) for entry in row)])
+        )
         return same
 
-    def identifier(same: Prod, tighter: Prod, holey: T.Any, assoc: Associativity, func: T.Any) -> Prod:
+    def identifier(
+        same: Prod,
+        tighter: Prod,
+        holey: T.Any,
+        assoc: Associativity,
+        func: T.Any,
+    ) -> Prod:
         first = tighter if assoc == RightAssoc() else same
         last = tighter if assoc == LeftAssoc() else same
         parts = list(holey)
@@ -67,10 +77,15 @@ def mixfixExpressionSeparate(
             for i, part in enumerate(parts)
         ]
         return asProd(sequenceA(found) if found else pure([])).__fmap__(xs => func(
-            [nothing if x `isinstance` Hole else x for x in xs], [x.operand for x in xs if x `isinstance` Hole]
+            [nothing if x `isinstance` Hole else x for x in xs],
+            [x.operand for x in xs if x `isinstance` Hole],
         ))
 
-    whole = nonterminal(() => reduce((tighter, row) => level(row, tighter), reversed(table), asProd(atom)))
+    whole = nonterminal(
+        () => reduce(
+            (tighter, row) => level(row, tighter), reversed(table), asProd(atom)
+        )
+    )
     return Grammar(whole)
 
 

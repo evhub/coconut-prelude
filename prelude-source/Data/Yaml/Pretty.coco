@@ -64,7 +64,9 @@ case def pretty:
     """
     type(config: Config, v: Value) -> YamlBuilder
     case(config, Object(items)) =
-        kept = [(k, v) for k, v in items.items() if not (config.confDropNull and v == Null())]
+        kept = [
+            (k, v) for k, v in items.items() if not (config.confDropNull and v == Null())
+        ]
         ordered = sortBy(((x, y) => config.confCompare(x[0], y[0])), kept)
         mapping([(k, pretty(config, v)) for k, v in ordered])
     case(config, Array(elems)) = array([pretty(config, elem) for elem in elems])

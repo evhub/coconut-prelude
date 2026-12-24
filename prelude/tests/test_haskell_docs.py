@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbdac5180
+# __coconut_hash__ = 0xd7f597cf
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/tests/test_haskell_docs.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -175,131 +175,155 @@ def test_lazy_lists_without_a_length():  #86 (line in Coconut source)
     assert null((  #89 (line in Coconut source)
         map)(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()),  #92 (line in Coconut source)
         (filter)(_coconut_complex_partial(_coconut.operator.gt, {1: 6}, 2, ()), ())))  #91 (line in Coconut source)
-    assert (list)(ZipList((map)(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()), small)).__fmap__(str).getZipList) == ["8", "9", "10"]  #94 (line in Coconut source)
-    assert (list)((map)(list, L.tails(small))) == [[7, 8, 9], [8, 9], [9,], []]  #95 (line in Coconut source)
+    assert (list)(ZipList((map)(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()), small)).__fmap__(str).getZipList) == [  #94 (line in Coconut source)
+        "8", "9", "10"]  #95 (line in Coconut source)
+    assert (list)((map)(list, L.tails(small))) == [[7, 8, 9], [8, 9], [9,], []]  #97 (line in Coconut source)
 
 
 
-def test_strings_from_strings():  #98 (line in Coconut source)
-    assert L.subsequences("abc") == ["", "a", "b", "ab", "c", "ac", "bc", "abc"]  #99 (line in Coconut source)
-    assert L.permutations("abc") == ["abc", "bac", "cba", "bca", "cab", "acb"]  #100 (line in Coconut source)
-    assert L.tails("ab") == ["ab", "b", ""] and L.inits("ab") == ["", "a", "ab"]  #101 (line in Coconut source)
-    assert L.union("abc", "bdd") == "abcd" and L.intersect("abca", "ca") == "aca"  #102 (line in Coconut source)
-    assert L.unionBy((_coconut.operator.gt), [3, 4, 5], [1, 2, 3, 4, 5, 6]) == [3, 4, 5, 4, 5, 6]  #103 (line in Coconut source)
-    assert L.stripPrefix("foo", "foobar") == Just("bar") and L.stripPrefix("foo", "barfoo") == nothing  #104 (line in Coconut source)
+def test_strings_from_strings():  #100 (line in Coconut source)
+    assert L.subsequences("abc") == ["", "a", "b", "ab", "c", "ac", "bc", "abc"]  #101 (line in Coconut source)
+    assert L.permutations("abc") == ["abc", "bac", "cba", "bca", "cab", "acb"]  #102 (line in Coconut source)
+    assert L.tails("ab") == ["ab", "b", ""] and L.inits("ab") == ["", "a", "ab"]  #103 (line in Coconut source)
+    assert L.union("abc", "bdd") == "abcd" and L.intersect("abca", "ca") == "aca"  #104 (line in Coconut source)
+    assert L.unionBy((_coconut.operator.gt), [3, 4, 5], [1, 2, 3, 4, 5, 6]) == [3, 4, 5, 4, 5, 6]  #105 (line in Coconut source)
+    assert (  #106 (line in Coconut source)
+        L.stripPrefix("foo", "foobar") == Just("bar")  #107 (line in Coconut source)
+        and L.stripPrefix("foo", "barfoo") == nothing)  #108 (line in Coconut source)
 
 
 
-def test_ranges_of_fractions():  #107 (line in Coconut source)
-    assert (show)((list)(enumFromTo(0, 1.5))) == "[0.0,1.0,2.0]"  #108 (line in Coconut source)
-    assert (show)((list)(enumFromThenTo(0, 1, 2.5))) == "[0.0,1.0,2.0,3.0]"  #109 (line in Coconut source)
-    assert (show)((list)(_coconut_iter_getitem(enumFromThen(0, 0.5), _coconut.slice(None, 3)))) == "[0.0,0.5,1.0]"  #110 (line in Coconut source)
+def test_ranges_of_fractions():  #112 (line in Coconut source)
+    assert (show)((list)(enumFromTo(0, 1.5))) == "[0.0,1.0,2.0]"  #113 (line in Coconut source)
+    assert (show)((list)(enumFromThenTo(0, 1, 2.5))) == "[0.0,1.0,2.0,3.0]"  #114 (line in Coconut source)
+    assert (show)((list)(_coconut_iter_getitem(enumFromThen(0, 0.5), _coconut.slice(None, 3)))) == "[0.0,0.5,1.0]"  #115 (line in Coconut source)
 
 
 
-shown = [  #113 (line in Coconut source)
-    (Identity(1), "Identity 1"),  #114 (line in Coconut source)
-    (Const("Hello"), 'Const "Hello"'),  #115 (line in Coconut source)
-    (Down(-1), "Down (-1)"),  #116 (line in Coconut source)
-    (Compose(Just([1,])), "Compose (Just [1])"),  #117 (line in Coconut source)
-    (Reverse([1,]), "Reverse [1]"),  #118 (line in Coconut source)
-    (Backwards([1,]), "Backwards [1]"),  #119 (line in Coconut source)
-    (IdentityT([1,]), "IdentityT [1]"),  #120 (line in Coconut source)
-    (Tagged(1), "Tagged 1"),  #121 (line in Coconut source)
-    (Sum(1), "Sum {getSum = 1}")]  #122 (line in Coconut source)
+shown = [  #118 (line in Coconut source)
+    (Identity(1), "Identity 1"),  #119 (line in Coconut source)
+    (Const("Hello"), 'Const "Hello"'),  #120 (line in Coconut source)
+    (Down(-1), "Down (-1)"),  #121 (line in Coconut source)
+    (Compose(Just([1,])), "Compose (Just [1])"),  #122 (line in Coconut source)
+    (Reverse([1,]), "Reverse [1]"),  #123 (line in Coconut source)
+    (Backwards([1,]), "Backwards [1]"),  #124 (line in Coconut source)
+    (IdentityT([1,]), "IdentityT [1]"),  #125 (line in Coconut source)
+    (Tagged(1), "Tagged 1"),  #126 (line in Coconut source)
+    (Sum(1), "Sum {getSum = 1}")]  #127 (line in Coconut source)
 
 
-@pytest.mark.parametrize("x, want", shown)  #126 (line in Coconut source)
-def test_show_newtypes(x, want):  #127 (line in Coconut source)
-    assert show(x) == want  #128 (line in Coconut source)
-
-
-
-def test_read_newtypes():  #131 (line in Coconut source)
-    assert read("Identity 1") == Identity(1) and read("Just (Down (-1))") == Just(Down(-1))  #132 (line in Coconut source)
+@pytest.mark.parametrize("x, want", shown)  #131 (line in Coconut source)
+def test_show_newtypes(x, want):  #132 (line in Coconut source)
+    assert show(x) == want  #133 (line in Coconut source)
 
 
 
-def test_when_unless():  #135 (line in Coconut source)
-    assert when(False, Just(())) == Just(()) == unless(True, nothing)  #136 (line in Coconut source)
-    assert unless(False, nothing) == nothing and when(False, [1, 2]) == [(),]  #137 (line in Coconut source)
+def test_read_newtypes():  #136 (line in Coconut source)
+    assert read("Identity 1") == Identity(1) and read("Just (Down (-1))") == Just(  #137 (line in Coconut source)
+        Down(-1))  #138 (line in Coconut source)
 
 
 
-def test_IntMap_updateLookupWithKey():  #140 (line in Coconut source)
-    m = {5: "a", 3: "b"}  #141 (line in Coconut source)
-    func = lambda k, x: Just(f"{k}:new a") if x == "a" else nothing  #142 (line in Coconut source)
-    assert IntMap.updateLookupWithKey(func, 5, m) == (Just("a"), {3: "b", 5: "5:new a"})  #143 (line in Coconut source)
-    assert Map.updateLookupWithKey(func, 5, m) == (Just("5:new a"), {3: "b", 5: "5:new a"})  #144 (line in Coconut source)
-    assert IntMap.updateLookupWithKey(func, 7, m) == (nothing, m)  #145 (line in Coconut source)
-    assert IntMap.updateLookupWithKey(func, 3, m) == Map.updateLookupWithKey(func, 3, m) == (Just("b"), {5: "a"})  #146 (line in Coconut source)
+def test_when_unless():  #142 (line in Coconut source)
+    assert when(False, Just(())) == Just(()) == unless(True, nothing)  #143 (line in Coconut source)
+    assert unless(False, nothing) == nothing and when(False, [1, 2]) == [(),]  #144 (line in Coconut source)
 
 
 
-def test_split():  #149 (line in Coconut source)
-    assert split(onSublist(""), "abc") == ["", "", "a", "", "b", "", "c"]  #150 (line in Coconut source)
-    assert split(dropDelims(dropBlanks(onSublist(""))), "abc") == ["a", "b", "c"]  #151 (line in Coconut source)
-    assert splitOn("", "abc") == ["", "a", "b", "c"] and splitOn("", "") == splitOn("x", "") == ["",]  #152 (line in Coconut source)
-    assert split((dropBlanks)(oneOf(":")), "::b:::a") == ["::", "b", ":::", "a"]  #153 (line in Coconut source)
-    assert split((dropInnerBlanks)(oneOf(":")), "::b:::a") == ["", ":", ":", "b", ":", ":", ":", "a"]  #154 (line in Coconut source)
-    assert split((condense)(oneOf(":")), "::b:::a:") == ["", "::", "b", ":::", "a", ":", ""]  #155 (line in Coconut source)
-    assert split(dropInnerBlanks(keepDelimsL(oneOf(","))), "a,,b") == ["a", ",", ",b"]  #156 (line in Coconut source)
-    assert split(defaultSplitter, "abc") == ["abc",]  #157 (line in Coconut source)
-    assert endBy(";", "") == linesBy((_coconut_complex_partial(_coconut.operator.eq, {1: "\n"}, 2, ())), "") == [] and wordsBy((_coconut_complex_partial(_coconut.operator.eq, {1: " "}, 2, ())), "  a  b ") == ["a", "b"]  #158 (line in Coconut source)
+def test_IntMap_updateLookupWithKey():  #147 (line in Coconut source)
+    m = {5: "a", 3: "b"}  #148 (line in Coconut source)
+    func = lambda k, x: Just(f"{k}:new a") if x == "a" else nothing  #149 (line in Coconut source)
+    assert IntMap.updateLookupWithKey(func, 5, m) == (Just("a"), {3: "b", 5: "5:new a"})  #150 (line in Coconut source)
+    assert Map.updateLookupWithKey(func, 5, m) == (  #151 (line in Coconut source)
+        Just("5:new a"), {3: "b", 5: "5:new a"})  #152 (line in Coconut source)
+    assert IntMap.updateLookupWithKey(func, 7, m) == (nothing, m)  #154 (line in Coconut source)
+    assert (  #155 (line in Coconut source)
+        IntMap.updateLookupWithKey(func, 3, m)  #156 (line in Coconut source)
+        == Map.updateLookupWithKey(func, 3, m)  #157 (line in Coconut source)
+        == (Just("b"), {5: "a"}))  #158 (line in Coconut source)
 
 
 
-def test_long_subsequences():  #161 (line in Coconut source)
-    letters = "abcdefghijklmnopqrstuvwxyz"  #162 (line in Coconut source)
-    assert (list)(_coconut_iter_getitem(L.subsequences(letters), _coconut.slice(None, 5))) == ["", "a", "b", "ab", "c"]  #163 (line in Coconut source)
-    assert (list)(_coconut_iter_getitem(L.permutations(letters), _coconut.slice(None, 2))) == [letters, "ba" + letters[2:]]  #164 (line in Coconut source)
+def test_split():  #162 (line in Coconut source)
+    assert split(onSublist(""), "abc") == ["", "", "a", "", "b", "", "c"]  #163 (line in Coconut source)
+    assert split(dropDelims(dropBlanks(onSublist(""))), "abc") == ["a", "b", "c"]  #164 (line in Coconut source)
+    assert (  #165 (line in Coconut source)
+        splitOn("", "abc") == ["", "a", "b", "c"]  #166 (line in Coconut source)
+        and splitOn("", "") == splitOn("x", "") == ["",])  #167 (line in Coconut source)
+    assert split((dropBlanks)(oneOf(":")), "::b:::a") == ["::", "b", ":::", "a"]  #169 (line in Coconut source)
+    assert split((dropInnerBlanks)(oneOf(":")), "::b:::a") == [  #170 (line in Coconut source)
+        "", ":", ":", "b", ":", ":", ":", "a"]  #171 (line in Coconut source)
+    assert split((condense)(oneOf(":")), "::b:::a:") == [  #173 (line in Coconut source)
+        "", "::", "b", ":::", "a", ":", ""]  #174 (line in Coconut source)
+    assert split(dropInnerBlanks(keepDelimsL(oneOf(","))), "a,,b") == ["a", ",", ",b"]  #176 (line in Coconut source)
+    assert split(defaultSplitter, "abc") == ["abc",]  #177 (line in Coconut source)
+    assert (  #178 (line in Coconut source)
+        endBy(";", "") == linesBy((_coconut_complex_partial(_coconut.operator.eq, {1: "\n"}, 2, ())), "") == []  #179 (line in Coconut source)
+        and wordsBy((_coconut_complex_partial(_coconut.operator.eq, {1: " "}, 2, ())), "  a  b ") == ["a", "b"])  #180 (line in Coconut source)
 
 
 
-def test_fixed_bits():  #167 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e_U2e)(Word8(5), bits) == [True, False, True, False, False, False, False, False]  #168 (line in Coconut source)
-    assert (_coconut_op_U5e_U2e_U2e)(Word32(1312301580), bytewise) == [12, 34, 56, 78]  #169 (line in Coconut source)
-    flipped = over(bits, not_, Word8(5))  #170 (line in Coconut source)
-    assert flipped == 250 and (isinstance)(flipped, Word8) and over(bits, not_, Int8(5)) == -6  #171 (line in Coconut source)
-    assert over(bytewise, (_coconut_left_section(_coconut_minus, 255)), 5) == -6  #172 (line in Coconut source)
+def test_long_subsequences():  #184 (line in Coconut source)
+    letters = "abcdefghijklmnopqrstuvwxyz"  #185 (line in Coconut source)
+    assert (list)(_coconut_iter_getitem(L.subsequences(letters), _coconut.slice(None, 5))) == ["", "a", "b", "ab", "c"]  #186 (line in Coconut source)
+    assert (list)(_coconut_iter_getitem(L.permutations(letters), _coconut.slice(None, 2))) == [letters, "ba" + letters[2:]]  #187 (line in Coconut source)
 
 
 
-def test_toList():  #175 (line in Coconut source)
-    assert [toList(x) for x in (nothing, Just(42), Left("foo"), Identity(1))] == [[], [42,], [], [1,]]  #176 (line in Coconut source)
+def test_fixed_bits():  #190 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e_U2e)(Word8(5), bits) == [True, False, True, False, False, False, False, False]  #191 (line in Coconut source)
+    assert (_coconut_op_U5e_U2e_U2e)(Word32(1312301580), bytewise) == [12, 34, 56, 78]  #192 (line in Coconut source)
+    flipped = over(bits, not_, Word8(5))  #193 (line in Coconut source)
+    assert (  #194 (line in Coconut source)
+        flipped == 250 and (isinstance)(flipped, Word8) and over(bits, not_, Int8(5)) == -6)  #195 (line in Coconut source)
+    assert over(bytewise, (_coconut_left_section(_coconut_minus, 255)), 5) == -6  #197 (line in Coconut source)
 
 
 
-partial = [  #179 (line in Coconut source)
-    (L.head, "head"),  #180 (line in Coconut source)
-    (L.last, "last"),  #181 (line in Coconut source)
-    (L.tail, "tail"),  #182 (line in Coconut source)
-    (L.init, "init"),  #183 (line in Coconut source)
-    (L.cycle, "cycle"),  #184 (line in Coconut source)
-    (maximum, "maximum"),  #185 (line in Coconut source)
-    (minimum, "minimum"),  #186 (line in Coconut source)
-    (_coconut_partial(L.foldr1, (_coconut.operator.add)), "foldr1"),  #187 (line in Coconut source)
-    (_coconut_partial(L.foldl1, (_coconut.operator.add)), "foldl1")]  #188 (line in Coconut source)
+def test_toList():  #200 (line in Coconut source)
+    assert [toList(x) for x in (nothing, Just(42), Left("foo"), Identity(1))] == [  #201 (line in Coconut source)
+        [], [42,], [], [1,]]  #202 (line in Coconut source)
 
 
-@pytest.mark.parametrize("func, name", partial)  #192 (line in Coconut source)
-def test_empty_lists(func, name):  #193 (line in Coconut source)
-    err = raised(_coconut_implicit_lambda(lambda _=None: func([])))  #194 (line in Coconut source)
-    assert str(err) == f"Prelude.{name}: empty list"  #195 (line in Coconut source)
+
+partial = [  #206 (line in Coconut source)
+    (L.head, "head"),  #207 (line in Coconut source)
+    (L.last, "last"),  #208 (line in Coconut source)
+    (L.tail, "tail"),  #209 (line in Coconut source)
+    (L.init, "init"),  #210 (line in Coconut source)
+    (L.cycle, "cycle"),  #211 (line in Coconut source)
+    (maximum, "maximum"),  #212 (line in Coconut source)
+    (minimum, "minimum"),  #213 (line in Coconut source)
+    (_coconut_partial(L.foldr1, (_coconut.operator.add)), "foldr1"),  #214 (line in Coconut source)
+    (_coconut_partial(L.foldl1, (_coconut.operator.add)), "foldl1")]  #215 (line in Coconut source)
+
+
+@pytest.mark.parametrize("func, name", partial)  #219 (line in Coconut source)
+def test_empty_lists(func, name):  #220 (line in Coconut source)
+    err = raised(_coconut_implicit_lambda(lambda _=None: func([])))  #221 (line in Coconut source)
+    assert str(err) == f"Prelude.{name}: empty list"  #222 (line in Coconut source)
 # (Python's own functions raise one of the last two)
-    assert (isinstance)(err, ErrorCall) and (isinstance)(err, IndexError) and (isinstance)(err, ValueError)  #197 (line in Coconut source)
+    assert (  #224 (line in Coconut source)
+        (isinstance)(err, ErrorCall) and  #225 (line in Coconut source)
+        (isinstance)(err, IndexError) and  #226 (line in Coconut source)
+        (isinstance)(err, ValueError))  #227 (line in Coconut source)
 
 
 
-def test_NonEmpty_of_Foldables():  #200 (line in Coconut source)
-    ne = NonEmpty(1, [1, 2])  #201 (line in Coconut source)
-    assert NE.group(ne) == [NonEmpty(1, [1,]), NonEmpty(2)] == NE.groupAllWith(ident, ne)  #202 (line in Coconut source)
-    assert NE.inits(ne) == NonEmpty([], [[1,], [1, 1], [1, 1, 2]]) and NE.tails(ne).head == [1, 1, 2]  #203 (line in Coconut source)
-    assert NE.scanl((_coconut.operator.add), 0, ne) == NonEmpty(0, [1, 2, 4]) and NE.insert(0, ne) == NonEmpty(0, [1, 1, 2])  #204 (line in Coconut source)
-    assert NE.fromList(ne) == ne and NE.nonEmpty(Just(1)) == Just(NonEmpty(1))  #205 (line in Coconut source)
+def test_NonEmpty_of_Foldables():  #231 (line in Coconut source)
+    ne = NonEmpty(1, [1, 2])  #232 (line in Coconut source)
+    assert NE.group(ne) == [NonEmpty(1, [1,]), NonEmpty(2)] == NE.groupAllWith(ident, ne)  #233 (line in Coconut source)
+    assert (  #234 (line in Coconut source)
+        NE.inits(ne) == NonEmpty([], [[1,], [1, 1], [1, 1, 2]])  #235 (line in Coconut source)
+        and NE.tails(ne).head == [1, 1, 2])  #236 (line in Coconut source)
+    assert (  #238 (line in Coconut source)
+        NE.scanl((_coconut.operator.add), 0, ne) == NonEmpty(0, [1, 2, 4])  #239 (line in Coconut source)
+        and NE.insert(0, ne) == NonEmpty(0, [1, 1, 2]))  #240 (line in Coconut source)
+    assert NE.fromList(ne) == ne and NE.nonEmpty(Just(1)) == Just(NonEmpty(1))  #242 (line in Coconut source)
 
 
 
-def test_dropping_too_many():  #208 (line in Coconut source)
-    assert Text.takeEnd(4, "abc") == "abc" and Text.dropEnd(4, "abc") == ""  #209 (line in Coconut source)
-    assert ByteString.takeEnd(4, b"abc") == b"abc" and ByteString.dropEnd(4, b"abc") == b""  #210 (line in Coconut source)
+def test_dropping_too_many():  #245 (line in Coconut source)
+    assert Text.takeEnd(4, "abc") == "abc" and Text.dropEnd(4, "abc") == ""  #246 (line in Coconut source)
+    assert (  #247 (line in Coconut source)
+        ByteString.takeEnd(4, b"abc") == b"abc" and ByteString.dropEnd(4, b"abc") == b"")  #248 (line in Coconut source)

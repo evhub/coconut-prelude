@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb5d135c5
+# __coconut_hash__ = 0xb0457f16
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Diagrams/Animation/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -162,4 +162,5 @@ def animRect_(rate: float, a: Animation) -> QDiagram:  #47 (line in Coconut sour
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(animRect_)  #47 (line in Coconut source)
 
 
-__all__ = ["QAnimation", "Animation", "animEnvelope", "animEnvelope_", "animRect", "animRect_"]  #55 (line in Coconut source)
+__all__ = [  #55 (line in Coconut source)
+    "QAnimation", "Animation", "animEnvelope", "animEnvelope_", "animRect", "animRect_"]  #56 (line in Coconut source)

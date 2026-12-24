@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x78718bd1
+# __coconut_hash__ = 0x5362e7d
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Data/Vector/Algorithms/Radix.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -102,33 +102,45 @@ from prelude.Data.Vector.Mutable import MVector  #12 (line in Coconut source)
 
 
 @_coconut_tco  #15 (line in Coconut source)
-def sortBy(passes: int, size: int, radix: _coconut.typing.Callable[[int, T.Any], int], mv: MVector[T.Any]) -> IO[Unit]:  #15 (line in Coconut source)
+def sortBy(  #15 (line in Coconut source)
+    passes: int,  #16 (line in Coconut source)
+    size: int,  #17 (line in Coconut source)
+    radix: _coconut.typing.Callable[[int, T.Any], int],  #18 (line in Coconut source)
+    mv: MVector[T.Any]  #19 (line in Coconut source)
+    ) -> IO[Unit]:  #20 (line in Coconut source)
     """
     sortBy :: (PrimMonad m, MVector v e) => Int -> Int -> (Int -> e -> Int) -> v (PrimState m) e -> m ()
     -- radix(i, x) is x's digit i, below size, counting from the last of passes
     --  digits: sortBy(4, 256, (i, x) => x >> 8 * i & 255) is for Word32s
-    """  #20 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (() if (__coconut_none_coalesce_0__ := _rearrange("sortBy", _coconut_partial(_by_digits, passes, size, radix), mv, (0, len(mv)))) is None else __coconut_none_coalesce_0__))  #21 (line in Coconut source)
+    """  #25 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (() if  #26 (line in Coconut source)
+        (__coconut_none_coalesce_0__ := _rearrange(  #27 (line in Coconut source)
+            "sortBy", _coconut_partial(_by_digits, passes, size, radix), mv, (0, len(mv)))) is None else __coconut_none_coalesce_0__))  #28 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortBy)  #15 (line in Coconut source)
 
 
-def _by_digits(passes: int, size: int, radix: _coconut.typing.Callable[[int, T.Any], int], xs: T.List[T.Any]) -> T.List[T.Any]:  #24 (line in Coconut source)
-    return reduce(lambda ys, i: _by_digit(size, _coconut_partial(radix, i), ys), range(passes), xs)  #25 (line in Coconut source)
+def _by_digits(  #33 (line in Coconut source)
+    passes: int,  #34 (line in Coconut source)
+    size: int,  #35 (line in Coconut source)
+    radix: _coconut.typing.Callable[[int, T.Any], int],  #36 (line in Coconut source)
+    xs: T.List[T.Any]  #37 (line in Coconut source)
+    ) -> T.List[T.Any]:  #38 (line in Coconut source)
+    return reduce(lambda ys, i: _by_digit(size, _coconut_partial(radix, i), ys), range(passes), xs)  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_by_digits)  #24 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_by_digits)  #33 (line in Coconut source)
 
 
-def _by_digit(size: int, digit: _coconut.typing.Callable[[T.Any], int], xs: T.List[T.Any]) -> T.List[T.Any]:  #28 (line in Coconut source)
-    buckets = collectby(digit, xs)  #29 (line in Coconut source)
-    return [x for d in range(size) for x in buckets.get(d, ())]  #30 (line in Coconut source)
+def _by_digit(size: int, digit: _coconut.typing.Callable[[T.Any], int], xs: T.List[T.Any]) -> T.List[T.Any]:  #42 (line in Coconut source)
+    buckets = collectby(digit, xs)  #43 (line in Coconut source)
+    return [x for d in range(size) for x in buckets.get(d, ())]  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_by_digit)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_by_digit)  #42 (line in Coconut source)
 
 
-__all__ = [  #33 (line in Coconut source)
-    "sort",  #34 (line in Coconut source)
-    "sortBy"]  #35 (line in Coconut source)
+__all__ = [  #47 (line in Coconut source)
+    "sort",  #48 (line in Coconut source)
+    "sortBy"]  #49 (line in Coconut source)

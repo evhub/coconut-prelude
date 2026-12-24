@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7c5ac11
+# __coconut_hash__ = 0xf3ec0bf0
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Types/Method.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -341,57 +341,58 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderStdMethod)  #44 (line in 
 
 _BY_NAME: frozendict[Method, StdMethod] = frozendict({  #51 (line in Coconut source)
     renderStdMethod(method): method  #52 (line in Coconut source)
-    for method in (GET(), POST(), HEAD(), PUT(), DELETE(), TRACE(), CONNECT(), OPTIONS(), PATCH())})  #53 (line in Coconut source)
+    for method in (  #53 (line in Coconut source)
+        GET(), POST(), HEAD(), PUT(), DELETE(), TRACE(), CONNECT(), OPTIONS(), PATCH())})  #54 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def parseMethod(name: Method) -> Either[bytes, StdMethod]:  #57 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def parseMethod(name: Method) -> Either[bytes, StdMethod]:  #59 (line in Coconut source)
     """
     parseMethod :: Method -> Either ByteString StdMethod
     -- Left if it's not one of the standard ones
-    """  #61 (line in Coconut source)
-    if name in _BY_NAME:  #62 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(_BY_NAME[name])  #62 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(name)  #62 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    if name in _BY_NAME:  #64 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(_BY_NAME[name])  #64 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(name)  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseMethod)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseMethod)  #59 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def renderMethod(method: Either[bytes, StdMethod]) -> Method:  #65 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def renderMethod(method: Either[bytes, StdMethod]) -> Method:  #67 (line in Coconut source)
     """
     renderMethod :: Either ByteString StdMethod -> Method
     -- the opposite of parseMethod
-    """  #69 (line in Coconut source)
-    return _coconut_tail_call_of(either)(ident, renderStdMethod, method)  #70 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return _coconut_tail_call_of(either)(ident, renderStdMethod, method)  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderMethod)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderMethod)  #67 (line in Coconut source)
 
 
-__all__ = [  #73 (line in Coconut source)
-    "Method",  #74 (line in Coconut source)
-    "GET",  #75 (line in Coconut source)
-    "POST",  #76 (line in Coconut source)
-    "HEAD",  #77 (line in Coconut source)
-    "PUT",  #78 (line in Coconut source)
-    "DELETE",  #79 (line in Coconut source)
-    "TRACE",  #80 (line in Coconut source)
-    "CONNECT",  #81 (line in Coconut source)
-    "OPTIONS",  #82 (line in Coconut source)
-    "PATCH",  #83 (line in Coconut source)
-    "methodGet",  #84 (line in Coconut source)
-    "methodPost",  #85 (line in Coconut source)
-    "methodHead",  #86 (line in Coconut source)
-    "methodPut",  #87 (line in Coconut source)
-    "methodDelete",  #88 (line in Coconut source)
-    "methodTrace",  #89 (line in Coconut source)
-    "methodConnect",  #90 (line in Coconut source)
-    "methodOptions",  #91 (line in Coconut source)
-    "methodPatch",  #92 (line in Coconut source)
-    "StdMethod",  #93 (line in Coconut source)
-    "renderStdMethod",  #94 (line in Coconut source)
-    "parseMethod",  #95 (line in Coconut source)
-    "renderMethod"]  #96 (line in Coconut source)
+__all__ = [  #75 (line in Coconut source)
+    "Method",  #76 (line in Coconut source)
+    "GET",  #77 (line in Coconut source)
+    "POST",  #78 (line in Coconut source)
+    "HEAD",  #79 (line in Coconut source)
+    "PUT",  #80 (line in Coconut source)
+    "DELETE",  #81 (line in Coconut source)
+    "TRACE",  #82 (line in Coconut source)
+    "CONNECT",  #83 (line in Coconut source)
+    "OPTIONS",  #84 (line in Coconut source)
+    "PATCH",  #85 (line in Coconut source)
+    "methodGet",  #86 (line in Coconut source)
+    "methodPost",  #87 (line in Coconut source)
+    "methodHead",  #88 (line in Coconut source)
+    "methodPut",  #89 (line in Coconut source)
+    "methodDelete",  #90 (line in Coconut source)
+    "methodTrace",  #91 (line in Coconut source)
+    "methodConnect",  #92 (line in Coconut source)
+    "methodOptions",  #93 (line in Coconut source)
+    "methodPatch",  #94 (line in Coconut source)
+    "StdMethod",  #95 (line in Coconut source)
+    "renderStdMethod",  #96 (line in Coconut source)
+    "parseMethod",  #97 (line in Coconut source)
+    "renderMethod"]  #98 (line in Coconut source)

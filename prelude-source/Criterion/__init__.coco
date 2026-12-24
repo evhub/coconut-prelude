@@ -23,7 +23,9 @@ from prelude.Criterion.Types import (
 async def _run(bm: Benchmarkable) -> Criterion[Report]:
     await note("benchmarking...\n")
     found = await runAndAnalyseOne(0, "function", bm)
-    return maybe(liftIO(ioError(userError("the benchmark couldn't be analysed"))), pure, found)
+    return maybe(
+        liftIO(ioError(userError("the benchmark couldn't be analysed"))), pure, found
+    )
 
 
 def benchmarkWith_(config: Config, bm: Benchmarkable) -> IO[Report] =

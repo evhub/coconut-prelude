@@ -14,7 +14,21 @@ import typing as T
 from prelude.base.classes import \fmap, pure, bind, kleisli
 from prelude.base.foldable import _push, _pushed
 from prelude.base.io import IO
-from prelude.base.types import Either, Left, Right, Maybe, Just, nothing, Unit, either, maybe, compare, lt, eq, gt
+from prelude.base.types import (
+    Either,
+    Left,
+    Right,
+    Maybe,
+    Just,
+    nothing,
+    Unit,
+    either,
+    maybe,
+    compare,
+    lt,
+    eq,
+    gt,
+)
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import mapConcurrently
 from prelude.Control.Exception import try_
@@ -23,7 +37,9 @@ from prelude.Control.Monad.Extra import loopM, anyM, allM, andM, orM, findM, _fo
 
 def _collect(step: () -> T.Any) -> T.Any =
     """Runs step for as long as it gives a Just, and collects the results."""
-    loopM(acc => step() |> fmap$(maybe$(Right(_pushed(acc)), x => Left(_push(acc, x)))), ())
+    loopM(
+        acc => step() |> fmap$(maybe$(Right(_pushed(acc)), x => Left(_push(acc, x)))), ()
+    )
 
 
 def whileM(cond: T.Any, m: T.Any) -> T.Any =
@@ -38,7 +54,10 @@ def whileM_(cond: T.Any, m: T.Any) -> T.Any =
     """
     whileM_ :: Monad m => m Bool -> m a -> m ()
     """
-    loopM(_ => cond `bind` (ok => m |> fmap$(const(Left(()))) if ok else pure(Right(()))), ())
+    loopM(
+        _ => cond `bind` (ok => m |> fmap$(const(Left(()))) if ok else pure(Right(()))),
+        (),
+    )
 
 
 def untilM(m: T.Any, cond: T.Any) -> T.Any =
@@ -48,7 +67,9 @@ def untilM(m: T.Any, cond: T.Any) -> T.Any =
     """
     loopM(step, ()) where:
         def step(acc) = m `bind` (
-            x => cond |> fmap$(done => Right(_pushed(_push(acc, x))) if done else Left(_push(acc, x)))
+            x => cond |> fmap$(
+                done => Right(_pushed(_push(acc, x))) if done else Left(_push(acc, x))
+            )
         )
 
 
@@ -56,7 +77,9 @@ def untilM_(m: T.Any, cond: T.Any) -> T.Any =
     """
     untilM_ :: Monad m => m a -> m Bool -> m ()
     """
-    loopM(_ => m `bind` (_ => cond |> fmap$(done => Right(()) if done else Left(()))), ())
+    loopM(
+        _ => m `bind` (_ => cond |> fmap$(done => Right(()) if done else Left(()))), ()
+    )
 
 
 def iterateWhile(pred: T.Any -> bool, m: T.Any) -> T.Any =
@@ -111,7 +134,9 @@ def whileJust_(m: T.Any, func: T.Any -> T.Any) -> T.Any =
     """
     whileJust_ :: Monad m => m (Maybe a) -> (a -> m b) -> m ()
     """
-    loopM(_ => m `bind` maybe$(pure(Right(())), x => func(x) |> fmap$(const(Left(())))), ())
+    loopM(
+        _ => m `bind` maybe$(pure(Right(())), x => func(x) |> fmap$(const(Left(())))), ()
+    )
 
 
 def untilJust(m: T.Any) -> T.Any =
@@ -181,7 +206,9 @@ def takeWhileM(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     takeWhileM :: Monad m => (a -> m Bool) -> [a] -> m [a]
     """
     _fold_until(step, _pushed ..> pure, (), xs) where:
-        def step(acc, x) = pred(x) |> fmap$(ok => Left(_push(acc, x)) if ok else Right(_pushed(acc)))
+        def step(acc, x) = pred(x) |> fmap$(
+            ok => Left(_push(acc, x)) if ok else Right(_pushed(acc))
+        )
 
 
 def dropWhileM(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
@@ -201,19 +228,32 @@ def trimM(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
 
 
 def _best_on(
-    better: T.Any, func: T.Any -> T.Any, cmp: (T.Any, T.Any) -> T.Any, xs: T.Any$[]
+    better: T.Any,
+    func: T.Any -> T.Any,
+    cmp: (T.Any, T.Any) -> T.Any,
+    xs: T.Any$[],
 ) -> T.Any:
     # the accumulator is the best key so far with a stack of the elements that have it
     def step(acc: T.Any, x: T.Any) -> T.Any = func(x) `bind` (key => (
         pure(Left((key, (x, ())))) if acc is None
         else cmp(acc[0], key) |> fmap$(order => Left(
-            acc if order not in (eq, better) else (key, (x, ())) if order == better else (acc[0], _push(acc[1], x))
+            acc
+            if order not in (eq, better)
+            else (key, (x, ()))
+            if order == better
+            else (acc[0], _push(acc[1], x))
         ))
     ))
-    return _fold_until(step, acc => pure([] if acc is None else _pushed(acc[1])), None, xs)
+    return _fold_until(
+        step, acc => pure([] if acc is None else _pushed(acc[1])), None, xs
+    )
 
 
-def minimaOnByM(func: T.Any -> T.Any, cmp: (T.Any, T.Any) -> T.Any, xs: T.Any$[]) -> T.Any =
+def minimaOnByM(
+    func: T.Any -> T.Any,
+    cmp: (T.Any, T.Any) -> T.Any,
+    xs: T.Any$[],
+) -> T.Any =
     """
     minimaOnByM :: Monad m => (a -> m b) -> (b -> b -> m Ordering) -> [a] -> m [a]
     -- every one of the smallest elements, by an action's result
@@ -235,7 +275,11 @@ def minimaOnM(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     minimaOnByM(func, compare ..> pure, xs)
 
 
-def maximaOnByM(func: T.Any -> T.Any, cmp: (T.Any, T.Any) -> T.Any, xs: T.Any$[]) -> T.Any =
+def maximaOnByM(
+    func: T.Any -> T.Any,
+    cmp: (T.Any, T.Any) -> T.Any,
+    xs: T.Any$[],
+) -> T.Any =
     """
     maximaOnByM :: Monad m => (a -> m b) -> (b -> b -> m Ordering) -> [a] -> m [a]
     -- every one of the largest elements, by an action's result
@@ -257,7 +301,11 @@ def maximaOnM(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     maximaOnByM(func, compare ..> pure, xs)
 
 
-def minimumOnByM(func: T.Any -> T.Any, cmp: (T.Any, T.Any) -> T.Any, xs: T.Any$[]) -> T.Any =
+def minimumOnByM(
+    func: T.Any -> T.Any,
+    cmp: (T.Any, T.Any) -> T.Any,
+    xs: T.Any$[],
+) -> T.Any =
     """
     minimumOnByM :: Monad m => (a -> m b) -> (b -> b -> m Ordering) -> [a] -> m (Maybe a)
     -- the first one, as in Haskell
@@ -279,7 +327,11 @@ def minimumOnM(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     minimumOnByM(func, compare ..> pure, xs)
 
 
-def maximumOnByM(func: T.Any -> T.Any, cmp: (T.Any, T.Any) -> T.Any, xs: T.Any$[]) -> T.Any =
+def maximumOnByM(
+    func: T.Any -> T.Any,
+    cmp: (T.Any, T.Any) -> T.Any,
+    xs: T.Any$[],
+) -> T.Any =
     """
     maximumOnByM :: Monad m => (a -> m b) -> (b -> b -> m Ordering) -> [a] -> m (Maybe a)
     -- the first one, as in Haskell
@@ -301,7 +353,10 @@ def maximumOnM(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     maximumOnByM(func, compare ..> pure, xs)
 
 
-def forkMapM(func: T.Any -> IO[T.Any], xs: T.Any$[]) -> IO[T.List[Either[T.Any, T.Any]]] =
+def forkMapM(
+    func: T.Any -> IO[T.Any],
+    xs: T.Any$[],
+) -> IO[T.List[Either[T.Any, T.Any]]] =
     """
     forkMapM :: (a -> IO b) -> [a] -> IO [Either SomeException b]
     -- runs func on every element at once, in threads

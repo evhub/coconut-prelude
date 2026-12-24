@@ -26,7 +26,9 @@ data Scope[N, M, A](unscope: T.Any) from Monadic[A]:
     --  are F of terms: those come from outside, so they can be put in, or
     --  taken out, without going through them
     """
-    def __eq__(self, other: T.Any) -> bool = other `isinstance` Scope and fromScope(self) == fromScope(other)
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` Scope and fromScope(self) == fromScope(other)
+    )
 
     def __ne__(self, other: T.Any) -> bool = not self == other
 
@@ -58,7 +60,10 @@ data Scope[N, M, A](unscope: T.Any) from Monadic[A]:
     def __boundBind__(self, func: T.Any -> T.Any) -> Scope[N, M, T.Any] =
         Scope(\fmap((v => \fmap((. `bind` func), v)), self.unscope))
 
-    def __hoist__(self, nat: T.Any -> T.Any) -> Scope[N, T.Any, A] = hoistScope(nat, self)
+    def __hoist__(
+        self,
+        nat: T.Any -> T.Any,
+    ) -> Scope[N, T.Any, A] = hoistScope(nat, self)
 
     def __resolve__(self, x: T.Any) -> Scope[N, M, T.Any] =
         Scope(_alone(F(_alone(x, self.unscope)), self.unscope))
@@ -92,7 +97,10 @@ def abstract1(a: T.Any, term: T.Any) -> Scope[T.Any, T.Any, T.Any] =
     Scope(\fmap((x => B(()) if x == a else F(_alone(x, term))), term))
 
 
-def abstractEither(func: T.Any -> Either[T.Any, T.Any], term: T.Any) -> Scope[T.Any, T.Any, T.Any]:
+def abstractEither(
+    func: T.Any -> Either[T.Any, T.Any],
+    term: T.Any,
+) -> Scope[T.Any, T.Any, T.Any]:
     """
     abstractEither :: Monad f => (a -> Either b c) -> f a -> Scope b f c
     """
@@ -122,7 +130,10 @@ def instantiate1(term: T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any =
     instantiate(_ => term, scope)
 
 
-def instantiateEither(func: Either[T.Any, T.Any] -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any =
+def instantiateEither(
+    func: Either[T.Any, T.Any] -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
+) -> T.Any =
     """
     instantiateEither :: Monad f => (Either b a -> f c) -> Scope b f a -> f c
     """
@@ -136,7 +147,11 @@ def instantiateVars(names: T.Any[], scope: Scope[int, T.Any, T.Any]) -> T.Any =
     instantiate(i => _alone(names[i], scope.unscope), scope)
 
 
-def splat(on_free: T.Any -> T.Any, on_bound: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any =
+def splat(
+    on_free: T.Any -> T.Any,
+    on_bound: T.Any -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
+) -> T.Any =
     """
     splat :: Monad f => (a -> f c) -> (b -> f c) -> Scope b f a -> f c
     -- both kinds of variables at once
@@ -170,7 +185,10 @@ def bindings(scope: Scope[T.Any, T.Any, T.Any]) -> T.Any[] =
     [v.bound for v in toList(scope.unscope) if v `isinstance` B]
 
 
-def mapBound(func: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> Scope[T.Any, T.Any, T.Any] =
+def mapBound(
+    func: T.Any -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
+) -> Scope[T.Any, T.Any, T.Any] =
     """
     mapBound :: Functor f => (b -> b') -> Scope b f a -> Scope b' f a
     """
@@ -178,7 +196,9 @@ def mapBound(func: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> Scope[T
 
 
 def mapScope(
-    on_bound: T.Any -> T.Any, on_free: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]
+    on_bound: T.Any -> T.Any,
+    on_free: T.Any -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
 ) -> Scope[T.Any, T.Any, T.Any] =
     """
     mapScope :: Functor f => (b -> d) -> (a -> c) -> Scope b f a -> Scope d f c
@@ -186,7 +206,10 @@ def mapScope(
     Scope(\fmap(bimap$(on_bound, \fmap$(on_free)), scope.unscope))
 
 
-def liftMBound(func: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> Scope[T.Any, T.Any, T.Any] =
+def liftMBound(
+    func: T.Any -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
+) -> Scope[T.Any, T.Any, T.Any] =
     """
     liftMBound :: Monad m => (b -> b') -> Scope b m a -> Scope b' m a
     """
@@ -194,7 +217,9 @@ def liftMBound(func: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> Scope
 
 
 def liftMScope(
-    on_bound: T.Any -> T.Any, on_free: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]
+    on_bound: T.Any -> T.Any,
+    on_free: T.Any -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
 ) -> Scope[T.Any, T.Any, T.Any] =
     """
     liftMScope :: Monad m => (b -> d) -> (a -> c) -> Scope b m a -> Scope d m c
@@ -209,7 +234,11 @@ def foldMapBound(func: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.A
     foldMap(func, bindings(scope))
 
 
-def foldMapScope(on_bound: T.Any -> T.Any, on_free: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any =
+def foldMapScope(
+    on_bound: T.Any -> T.Any,
+    on_free: T.Any -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
+) -> T.Any =
     """
     foldMapScope :: (Foldable f, Monoid r) => (b -> r) -> (a -> r) -> Scope b f a -> r
     """
@@ -223,7 +252,11 @@ def traverseBound_(func: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T
     traverse_(func, bindings(scope))
 
 
-def traverseScope_(on_bound: T.Any -> T.Any, on_free: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any =
+def traverseScope_(
+    on_bound: T.Any -> T.Any,
+    on_free: T.Any -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
+) -> T.Any =
     """
     traverseScope_ :: (Applicative g, Foldable f) => (b -> g d) -> (a -> g c) -> Scope b f a -> g ()
     """
@@ -237,7 +270,11 @@ def mapMBound_(func: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any
     traverseBound_(func, scope)
 
 
-def mapMScope_(on_bound: T.Any -> T.Any, on_free: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any =
+def mapMScope_(
+    on_bound: T.Any -> T.Any,
+    on_free: T.Any -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
+) -> T.Any =
     """
     mapMScope_ :: (Monad m, Foldable f) => (b -> m d) -> (a -> m c) -> Scope b f a -> m ()
     """
@@ -251,7 +288,11 @@ def traverseBound(func: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.
     \fmap(Scope, traverse(bitraverse$(func, pure), scope.unscope))
 
 
-def traverseScope(on_bound: T.Any -> T.Any, on_free: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any =
+def traverseScope(
+    on_bound: T.Any -> T.Any,
+    on_free: T.Any -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
+) -> T.Any =
     """
     traverseScope :: (Applicative g, Traversable f) => (b -> g d) -> (a -> g c) -> Scope b f a -> g (Scope d f c)
     """
@@ -265,7 +306,11 @@ def mapMBound(func: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any 
     traverseBound(func, scope)
 
 
-def mapMScope(on_bound: T.Any -> T.Any, on_free: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any =
+def mapMScope(
+    on_bound: T.Any -> T.Any,
+    on_free: T.Any -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
+) -> T.Any =
     """
     mapMScope :: (Monad m, Traversable f) => (b -> m d) -> (a -> m c) -> Scope b f a -> m (Scope d f c)
     """
@@ -275,7 +320,10 @@ def mapMScope(on_bound: T.Any -> T.Any, on_free: T.Any -> T.Any, scope: Scope[T.
 # Functions of the terms:
 
 
-def hoistScope(nat: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> Scope[T.Any, T.Any, T.Any] =
+def hoistScope(
+    nat: T.Any -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
+) -> Scope[T.Any, T.Any, T.Any] =
     """
     hoistScope :: Functor f => (forall x. f x -> g x) -> Scope b f a -> Scope b g a
     """
@@ -289,7 +337,11 @@ def transverseScope(nat: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T
     \fmap(Scope, traverse(traverse$(nat), scope.unscope) `bind` nat)
 
 
-def bitransverseScope(tau: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any =
+def bitransverseScope(
+    tau: (T.Any, T.Any) -> T.Any,
+    func: T.Any -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
+) -> T.Any =
     """
     bitransverseScope
         :: Applicative f
@@ -298,7 +350,11 @@ def bitransverseScope(tau: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, scope:
     \fmap(Scope, tau(bitraverse$(pure, tau$(func)), scope.unscope))
 
 
-def bitraverseScope(on_first: T.Any -> T.Any, on_free: T.Any -> T.Any, scope: Scope[T.Any, T.Any, T.Any]) -> T.Any =
+def bitraverseScope(
+    on_first: T.Any -> T.Any,
+    on_free: T.Any -> T.Any,
+    scope: Scope[T.Any, T.Any, T.Any],
+) -> T.Any =
     """
     bitraverseScope
         :: (Bitraversable t, Applicative f) => (k -> f k') -> (a -> f a') -> Scope b (t k) a -> f (Scope b (t k') a')

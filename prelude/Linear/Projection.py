@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x985d2b1a
+# __coconut_hash__ = 0x751babc4
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../prelude-source/Linear/Projection.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -139,124 +139,143 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(perspective)  #26 (line in Coco
 
 
 @_coconut_tco  #41 (line in Coconut source)
-def inversePerspective(fovy: T.Any, aspect: T.Any, near: T.Any, far: T.Any) -> M44[T.Any]:  #41 (line in Coconut source)
+def inversePerspective(  #41 (line in Coconut source)
+    fovy: T.Any,  #42 (line in Coconut source)
+    aspect: T.Any,  #43 (line in Coconut source)
+    near: T.Any,  #44 (line in Coconut source)
+    far: T.Any  #45 (line in Coconut source)
+    ) -> M44[T.Any]:  #46 (line in Coconut source)
     """
     inversePerspective :: Floating a => a -> a -> a -> a -> M44 a
-    """  #44 (line in Coconut source)
-    _coconut_where_half_1 = tan(fovy / 2)  #51 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    _coconut_where_half_1 = tan(fovy / 2)  #56 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(V4)(  #45 (line in Coconut source)
-        V4(aspect * _coconut_where_half_1, 0, 0, 0),  #46 (line in Coconut source)
-        V4(0, _coconut_where_half_1, 0, 0),  #47 (line in Coconut source)
-        V4(0, 0, 0, -1),  #48 (line in Coconut source)
-        V4(0, 0, 0.5 / far - 0.5 / near, 0.5 / near + 0.5 / far))  #49 (line in Coconut source)
+    return _coconut_tail_call_of(V4)(  #50 (line in Coconut source)
+        V4(aspect * _coconut_where_half_1, 0, 0, 0),  #51 (line in Coconut source)
+        V4(0, _coconut_where_half_1, 0, 0),  #52 (line in Coconut source)
+        V4(0, 0, 0, -1),  #53 (line in Coconut source)
+        V4(0, 0, 0.5 / far - 0.5 / near, 0.5 / near + 0.5 / far))  #54 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(inversePerspective)  #41 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def infinitePerspective(fovy: T.Any, aspect: T.Any, near: T.Any) -> M44[T.Any]:  #54 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def infinitePerspective(fovy: T.Any, aspect: T.Any, near: T.Any) -> M44[T.Any]:  #59 (line in Coconut source)
     """
     infinitePerspective :: Floating a => a -> a -> a -> M44 a
     -- perspective, where there's no end to how far can be seen
-    """  #58 (line in Coconut source)
-    _coconut_where_half_2 = tan(fovy / 2)  #60 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    _coconut_where_half_2 = tan(fovy / 2)  #65 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(V4)(V4(1 / (aspect * _coconut_where_half_2), 0, 0, 0), V4(0, 1 / _coconut_where_half_2, 0, 0), V4(0, 0, -1, -2 * near), V4(0, 0, -1, 0))  #59 (line in Coconut source)
+    return _coconut_tail_call_of(V4)(V4(1 / (aspect * _coconut_where_half_2), 0, 0, 0), V4(0, 1 / _coconut_where_half_2, 0, 0), V4(0, 0, -1, -2 * near), V4(0, 0, -1, 0))  #64 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(infinitePerspective)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(infinitePerspective)  #59 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
-def inverseInfinitePerspective(fovy: T.Any, aspect: T.Any, near: T.Any) -> M44[T.Any]:  #63 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def inverseInfinitePerspective(fovy: T.Any, aspect: T.Any, near: T.Any) -> M44[T.Any]:  #68 (line in Coconut source)
     """
     inverseInfinitePerspective :: Floating a => a -> a -> a -> M44 a
-    """  #66 (line in Coconut source)
-    _coconut_where_half_3 = tan(fovy / 2)  #73 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    _coconut_where_half_3 = tan(fovy / 2)  #78 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(V4)(  #67 (line in Coconut source)
-        V4(aspect * _coconut_where_half_3, 0, 0, 0),  #68 (line in Coconut source)
-        V4(0, _coconut_where_half_3, 0, 0),  #69 (line in Coconut source)
-        V4(0, 0, 0, -1),  #70 (line in Coconut source)
-        V4(0, 0, -0.5 / near, 0.5 / near))  #71 (line in Coconut source)
+    return _coconut_tail_call_of(V4)(  #72 (line in Coconut source)
+        V4(aspect * _coconut_where_half_3, 0, 0, 0),  #73 (line in Coconut source)
+        V4(0, _coconut_where_half_3, 0, 0),  #74 (line in Coconut source)
+        V4(0, 0, 0, -1),  #75 (line in Coconut source)
+        V4(0, 0, -0.5 / near, 0.5 / near))  #76 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inverseInfinitePerspective)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inverseInfinitePerspective)  #68 (line in Coconut source)
 
 
-@_coconut_tco  #76 (line in Coconut source)
-def frustum(l: T.Any, r: T.Any, b: T.Any, t: T.Any, n: T.Any, f: T.Any) -> M44[T.Any]:  #76 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
+def frustum(l: T.Any, r: T.Any, b: T.Any, t: T.Any, n: T.Any, f: T.Any) -> M44[T.Any]:  #81 (line in Coconut source)
     """
     frustum :: Floating a => a -> a -> a -> a -> a -> a -> M44 a
     -- perspective, given the left, right, bottom, and top of what's seen at the
     --  near end, and how far away the near and far ends are
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call_of(V4)(  #82 (line in Coconut source)
-        V4(2 * n / (r - l), 0, (r + l) / (r - l), 0),  #83 (line in Coconut source)
-        V4(0, 2 * n / (t - b), (t + b) / (t - b), 0),  #84 (line in Coconut source)
-        V4(0, 0, -(f + n) / (f - n), -2 * f * n / (f - n)),  #85 (line in Coconut source)
-        V4(0, 0, -1, 0))  #86 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return _coconut_tail_call_of(V4)(  #87 (line in Coconut source)
+        V4(2 * n / (r - l), 0, (r + l) / (r - l), 0),  #88 (line in Coconut source)
+        V4(0, 2 * n / (t - b), (t + b) / (t - b), 0),  #89 (line in Coconut source)
+        V4(0, 0, -(f + n) / (f - n), -2 * f * n / (f - n)),  #90 (line in Coconut source)
+        V4(0, 0, -1, 0))  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(frustum)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(frustum)  #81 (line in Coconut source)
 
 
-@_coconut_tco  #90 (line in Coconut source)
-def inverseFrustum(l: T.Any, r: T.Any, b: T.Any, t: T.Any, n: T.Any, f: T.Any) -> M44[T.Any]:  #90 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def inverseFrustum(  #95 (line in Coconut source)
+    l: T.Any,  #96 (line in Coconut source)
+    r: T.Any,  #97 (line in Coconut source)
+    b: T.Any,  #98 (line in Coconut source)
+    t: T.Any,  #99 (line in Coconut source)
+    n: T.Any,  #100 (line in Coconut source)
+    f: T.Any  #101 (line in Coconut source)
+    ) -> M44[T.Any]:  #102 (line in Coconut source)
     """
     inverseFrustum :: Floating a => a -> a -> a -> a -> a -> a -> M44 a
-    """  #93 (line in Coconut source)
-    return _coconut_tail_call_of(V4)(  #94 (line in Coconut source)
-        V4((r - l) / (2 * n), 0, 0, (r + l) / (2 * n)),  #95 (line in Coconut source)
-        V4(0, (t - b) / (2 * n), 0, (t + b) / (2 * n)),  #96 (line in Coconut source)
-        V4(0, 0, 0, -1),  #97 (line in Coconut source)
-        V4(0, 0, (n - f) / (2 * n * f), (f + n) / (2 * n * f)))  #98 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_tail_call_of(V4)(  #106 (line in Coconut source)
+        V4((r - l) / (2 * n), 0, 0, (r + l) / (2 * n)),  #107 (line in Coconut source)
+        V4(0, (t - b) / (2 * n), 0, (t + b) / (2 * n)),  #108 (line in Coconut source)
+        V4(0, 0, 0, -1),  #109 (line in Coconut source)
+        V4(0, 0, (n - f) / (2 * n * f), (f + n) / (2 * n * f)))  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inverseFrustum)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inverseFrustum)  #95 (line in Coconut source)
 
 
-@_coconut_tco  #102 (line in Coconut source)
-def ortho(l: T.Any, r: T.Any, b: T.Any, t: T.Any, n: T.Any, f: T.Any) -> M44[T.Any]:  #102 (line in Coconut source)
+@_coconut_tco  #114 (line in Coconut source)
+def ortho(l: T.Any, r: T.Any, b: T.Any, t: T.Any, n: T.Any, f: T.Any) -> M44[T.Any]:  #114 (line in Coconut source)
     """
     ortho :: Fractional a => a -> a -> a -> a -> a -> a -> M44 a
     -- a projection where what's further away isn't smaller, given the left,
     --  right, bottom, top, near, and far ends of what can be seen
-    """  #107 (line in Coconut source)
-    return _coconut_tail_call_of(V4)(  #108 (line in Coconut source)
-        V4(2 / (r - l), 0, 0, (r + l) / (l - r)),  #109 (line in Coconut source)
-        V4(0, 2 / (t - b), 0, (t + b) / (b - t)),  #110 (line in Coconut source)
-        V4(0, 0, 2 / (n - f), (f + n) / (n - f)),  #111 (line in Coconut source)
-        V4(0, 0, 0, 1))  #112 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ortho)  #102 (line in Coconut source)
-
-
-@_coconut_tco  #116 (line in Coconut source)
-def inverseOrtho(l: T.Any, r: T.Any, b: T.Any, t: T.Any, n: T.Any, f: T.Any) -> M44[T.Any]:  #116 (line in Coconut source)
-    """
-    inverseOrtho :: Fractional a => a -> a -> a -> a -> a -> a -> M44 a
     """  #119 (line in Coconut source)
     return _coconut_tail_call_of(V4)(  #120 (line in Coconut source)
-        V4((r - l) / 2, 0, 0, (l + r) / 2),  #121 (line in Coconut source)
-        V4(0, (t - b) / 2, 0, (b + t) / 2),  #122 (line in Coconut source)
-        V4(0, 0, (n - f) / 2, -(n + f) / 2),  #123 (line in Coconut source)
+        V4(2 / (r - l), 0, 0, (r + l) / (l - r)),  #121 (line in Coconut source)
+        V4(0, 2 / (t - b), 0, (t + b) / (b - t)),  #122 (line in Coconut source)
+        V4(0, 0, 2 / (n - f), (f + n) / (n - f)),  #123 (line in Coconut source)
         V4(0, 0, 0, 1))  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inverseOrtho)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ortho)  #114 (line in Coconut source)
 
 
-__all__ = [  #128 (line in Coconut source)
-    "lookAt",  #129 (line in Coconut source)
-    "perspective",  #130 (line in Coconut source)
-    "inversePerspective",  #131 (line in Coconut source)
-    "infinitePerspective",  #132 (line in Coconut source)
-    "inverseInfinitePerspective",  #133 (line in Coconut source)
-    "frustum",  #134 (line in Coconut source)
-    "inverseFrustum",  #135 (line in Coconut source)
-    "ortho",  #136 (line in Coconut source)
-    "inverseOrtho"]  #137 (line in Coconut source)
+@_coconut_tco  #128 (line in Coconut source)
+def inverseOrtho(  #128 (line in Coconut source)
+    l: T.Any,  #129 (line in Coconut source)
+    r: T.Any,  #130 (line in Coconut source)
+    b: T.Any,  #131 (line in Coconut source)
+    t: T.Any,  #132 (line in Coconut source)
+    n: T.Any,  #133 (line in Coconut source)
+    f: T.Any  #134 (line in Coconut source)
+    ) -> M44[T.Any]:  #135 (line in Coconut source)
+    """
+    inverseOrtho :: Fractional a => a -> a -> a -> a -> a -> a -> M44 a
+    """  #138 (line in Coconut source)
+    return _coconut_tail_call_of(V4)(  #139 (line in Coconut source)
+        V4((r - l) / 2, 0, 0, (l + r) / 2),  #140 (line in Coconut source)
+        V4(0, (t - b) / 2, 0, (b + t) / 2),  #141 (line in Coconut source)
+        V4(0, 0, (n - f) / 2, -(n + f) / 2),  #142 (line in Coconut source)
+        V4(0, 0, 0, 1))  #143 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inverseOrtho)  #128 (line in Coconut source)
+
+
+__all__ = [  #147 (line in Coconut source)
+    "lookAt",  #148 (line in Coconut source)
+    "perspective",  #149 (line in Coconut source)
+    "inversePerspective",  #150 (line in Coconut source)
+    "infinitePerspective",  #151 (line in Coconut source)
+    "inverseInfinitePerspective",  #152 (line in Coconut source)
+    "frustum",  #153 (line in Coconut source)
+    "inverseFrustum",  #154 (line in Coconut source)
+    "ortho",  #155 (line in Coconut source)
+    "inverseOrtho"]  #156 (line in Coconut source)

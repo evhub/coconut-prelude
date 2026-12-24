@@ -20,9 +20,13 @@ case def diagonal:
     """
     type(m: T.Any) -> T.Any
     case(rows `isinstance` list) = [row[i] for i, row in enumerate(rows)]
-    case(Pair(xss, yss)) = Pair(diagonal(\fmap(.left, xss)), diagonal(\fmap(.right, yss)))
+    case(Pair(xss, yss)) = Pair(
+        diagonal(\fmap(.left, xss)), diagonal(\fmap(.right, yss))
+    )
     case(Compose(m)) =
-        Compose(\fmap(diagonal, diagonal(\fmap(distribute, \fmap(\fmap$(.getCompose), m)))))
+        Compose(
+            \fmap(diagonal, diagonal(\fmap(distribute, \fmap(\fmap$(.getCompose), m))))
+        )
     case(m) = join1(m)
 
 

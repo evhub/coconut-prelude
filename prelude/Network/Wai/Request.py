@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8b381027
+# __coconut_hash__ = 0xf034f085
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Network/Wai/Request.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -111,86 +111,89 @@ def appearsSecure(req: Request) -> bool:  #16 (line in Coconut source)
     -- by https, to this server or to the proxy that it says it's behind
     --  (which a client could be making up, if there isn't one)
     """  #21 (line in Coconut source)
-    return req.isSecure or any((lookup(mk(name), req.requestHeaders) == Just(value) for name, value in _SAID_BY_PROXIES))  #22 (line in Coconut source)
+    return req.isSecure or any(  #22 (line in Coconut source)
+        (lookup(mk(name), req.requestHeaders) == Just(value)  #23 (line in Coconut source)
+        for name, value in _SAID_BY_PROXIES))  #24 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(appearsSecure)  #16 (line in Coconut source)
 
 
-_SAID_BY_PROXIES = (  #25 (line in Coconut source)
-    (b"HTTPS", b"on"),  #26 (line in Coconut source)
-    (b"HTTP_X_FORWARDED_SSL", b"on"),  #27 (line in Coconut source)
-    (b"X-Forwarded-SSL", b"on"),  #28 (line in Coconut source)
-    (b"HTTP_X_FORWARDED_SCHEME", b"https"),  #29 (line in Coconut source)
-    (b"HTTP_X_FORWARDED_PROTO", b"https"),  #30 (line in Coconut source)
-    (b"X-Forwarded-Proto", b"https"))  #31 (line in Coconut source)
+_SAID_BY_PROXIES = (  #28 (line in Coconut source)
+    (b"HTTPS", b"on"),  #29 (line in Coconut source)
+    (b"HTTP_X_FORWARDED_SSL", b"on"),  #30 (line in Coconut source)
+    (b"X-Forwarded-SSL", b"on"),  #31 (line in Coconut source)
+    (b"HTTP_X_FORWARDED_SCHEME", b"https"),  #32 (line in Coconut source)
+    (b"HTTP_X_FORWARDED_PROTO", b"https"),  #33 (line in Coconut source)
+    (b"X-Forwarded-Proto", b"https"))  #34 (line in Coconut source)
 
 
-def guessApproot(req: Request) -> bytes:  #35 (line in Coconut source)
+def guessApproot(req: Request) -> bytes:  #38 (line in Coconut source)
     """
     guessApproot :: Request -> ByteString
     -- such as b"https://example.com"
-    """  #39 (line in Coconut source)
-    return (b"https://" if appearsSecure(req) else b"http://") + maybe(b"localhost", ident, lookup(hHost, req.requestHeaders))  #40 (line in Coconut source)
+    """  #42 (line in Coconut source)
+    return (b"https://" if appearsSecure(req) else b"http://") + maybe(  #43 (line in Coconut source)
+        b"localhost", ident, lookup(hHost, req.requestHeaders))  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(guessApproot)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(guessApproot)  #38 (line in Coconut source)
 
 
-class RequestSizeException(Exception):  #43 (line in Coconut source)
+class RequestSizeException(Exception):  #48 (line in Coconut source)
     """
     data RequestSizeException = RequestSizeException Word64
     -- the body is bigger than this
-    """  #47 (line in Coconut source)
+    """  #52 (line in Coconut source)
 
-    def __str__(self) -> str:  #49 (line in Coconut source)
-        return f"Request body is larger than {self.args[0]} bytes."  #49 (line in Coconut source)
+    def __str__(self) -> str:  #54 (line in Coconut source)
+        return f"Request body is larger than {self.args[0]} bytes."  #54 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #49 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #49 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #54 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #54 (line in Coconut source)
 
-@_coconut_tco  #52 (line in Coconut source)
-def requestSizeCheck(limit: int, req: Request) -> IO[Request]:  #52 (line in Coconut source)
+@_coconut_tco  #57 (line in Coconut source)
+def requestSizeCheck(limit: int, req: Request) -> IO[Request]:  #57 (line in Coconut source)
     """
     requestSizeCheck :: Word64 -> Request -> IO Request
     -- a request that throws a RequestSizeException when it's read if its body
     --  is bigger than limit
-    """  #57 (line in Coconut source)
-    _coconut_case_match_to_0 = req.requestBodyLength  #58 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #59 (line in Coconut source)
-    if TYPE_CHECKING:  #59 (line in Coconut source)
-        _coconut_match_set_name_size = _coconut_sentinel  #59 (line in Coconut source)
-        size = _coconut_sentinel  #59 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, KnownLength):  #59 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, KnownLength, 'KnownLength', 1)  # type: _coconut_matched_fields  #59 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #59 (line in Coconut source)
-            _coconut_match_set_name_size = _coconut_match_temp_0[0]  #59 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #59 (line in Coconut source)
-    if _coconut_case_match_check_0:  #59 (line in Coconut source)
-        size = _coconut_match_set_name_size  #59 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #59 (line in Coconut source)
-        return _coconut_tail_call_of(IO.__pure__)(  #59 (line in Coconut source)
-            req if size <= limit else req._replace(requestBody=throwIO(RequestSizeException(limit))))  #60 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(newIORef(0), (lambda ref: IO.__pure__(req._replace(requestBody=_counted(ref, limit, req.requestBody)))))  #62 (line in Coconut source)
+    """  #62 (line in Coconut source)
+    _coconut_case_match_to_0 = req.requestBodyLength  #63 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #64 (line in Coconut source)
+    if TYPE_CHECKING:  #64 (line in Coconut source)
+        _coconut_match_set_name_size = _coconut_sentinel  #64 (line in Coconut source)
+        size = _coconut_sentinel  #64 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, KnownLength):  #64 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, KnownLength, 'KnownLength', 1)  # type: _coconut_matched_fields  #64 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #64 (line in Coconut source)
+            _coconut_match_set_name_size = _coconut_match_temp_0[0]  #64 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #64 (line in Coconut source)
+    if _coconut_case_match_check_0:  #64 (line in Coconut source)
+        size = _coconut_match_set_name_size  #64 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #64 (line in Coconut source)
+        return _coconut_tail_call_of(IO.__pure__)(  #64 (line in Coconut source)
+            req if size <= limit else req._replace(requestBody=throwIO(RequestSizeException(limit))))  #65 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(newIORef(0), (lambda ref: IO.__pure__(req._replace(requestBody=_counted(ref, limit, req.requestBody)))))  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(requestSizeCheck)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(requestSizeCheck)  #57 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def _counted(ref: T.Any, limit: int, read: IO[bytes]) -> IO[bytes]:  #65 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(read, (lambda piece: (bind)(readIORef(ref), (lambda so_far: (  #66 (line in Coconut source)
-        throwIO(RequestSizeException(limit)) if so_far + len(piece) > limit  #67 (line in Coconut source)
-        else (bind)(writeIORef(ref, so_far + len(piece)), (lambda _: IO.__pure__(piece))))))))  #68 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def _counted(ref: T.Any, limit: int, read: IO[bytes]) -> IO[bytes]:  #70 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(read, (lambda piece: (bind)(readIORef(ref), (lambda so_far: (  #71 (line in Coconut source)
+        throwIO(RequestSizeException(limit)) if so_far + len(piece) > limit  #72 (line in Coconut source)
+        else (bind)(writeIORef(ref, so_far + len(piece)), (lambda _: IO.__pure__(piece))))))))  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_counted)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_counted)  #70 (line in Coconut source)
 
 
-__all__ = [  #72 (line in Coconut source)
-    "appearsSecure",  #73 (line in Coconut source)
-    "guessApproot",  #74 (line in Coconut source)
-    "RequestSizeException",  #75 (line in Coconut source)
-    "requestSizeCheck"]  #76 (line in Coconut source)
+__all__ = [  #77 (line in Coconut source)
+    "appearsSecure",  #78 (line in Coconut source)
+    "guessApproot",  #79 (line in Coconut source)
+    "RequestSizeException",  #80 (line in Coconut source)
+    "requestSizeCheck"]  #81 (line in Coconut source)

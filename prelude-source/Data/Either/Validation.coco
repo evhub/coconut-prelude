@@ -55,7 +55,10 @@ union Validation[E, A]:
             case(Failure(_), other) = other
             case(v, _) = v
 
-        def __mappend__(self, other: Validation[E, A]) -> Validation[E, A] = self.__alt__(other)
+        def __mappend__(
+            self,
+            other: Validation[E, A],
+        ) -> Validation[E, A] = self.__alt__(other)
 
         @staticmethod
         def __mempty__() -> Validation[T.Any, T.Any] = Failure(mempty)

@@ -20,7 +20,14 @@ from prelude.Control.Exception import displayException, try_
 from prelude.Data.IORef import IORef, atomicModifyIORef_, newIORef, readIORef
 from prelude.GHC.Stack import SrcLoc
 from prelude.Test.HUnit import (
-    Assertion, ExpectedButGot, HUnitFailure, assert_, assertionPredicate, formatFailureReason, _raise, _shown,
+    Assertion,
+    ExpectedButGot,
+    HUnitFailure,
+    assert_,
+    assertionPredicate,
+    formatFailureReason,
+    _raise,
+    _shown,
 )
 from prelude.Test.Hspec.Expectations import _call_site, _failure
 from prelude.Test.Tasty.Options import OptionSet
@@ -54,16 +61,27 @@ def assertString(msg: str) -> Assertion =
     IO.__pure__(()) if not msg else _failure(msg, _call_site())
 
 
-def _not_equal(preface: str, expected: T.Any, actual: T.Any, location: Maybe[SrcLoc]) -> Assertion =
+def _not_equal(
+    preface: str,
+    expected: T.Any,
+    actual: T.Any,
+    location: Maybe[SrcLoc],
+) -> Assertion =
     IO(() => _raise(HUnitFailure(reason, location))) where:
-        reason = ExpectedButGot(Just(preface) if preface else nothing, _shown(expected), _shown(actual))
+        reason = ExpectedButGot(
+            Just(preface) if preface else nothing, _shown(expected), _shown(actual)
+        )
 
 
 def assertEqual(preface: str, expected: T.Any, actual: T.Any) -> Assertion =
     """
     assertEqual :: (Eq a, Show a, HasCallStack) => String -> a -> a -> Assertion
     """
-    IO.__pure__(()) if expected == actual else _not_equal(preface, expected, actual, _call_site())
+    (
+        IO.__pure__(())
+        if expected == actual
+        else _not_equal(preface, expected, actual, _call_site())
+    )
 
 
 operator @=?
@@ -75,14 +93,22 @@ def (expected: T.Any) @=? (actual: T.Any) -> Assertion =
     """
     (@=?) :: (Eq a, Show a, HasCallStack) => a -> a -> Assertion
     """
-    IO.__pure__(()) if expected == actual else _not_equal("", expected, actual, _call_site())
+    (
+        IO.__pure__(())
+        if expected == actual
+        else _not_equal("", expected, actual, _call_site())
+    )
 
 
 def (actual: T.Any) @?= (expected: T.Any) -> Assertion =
     """
     (@?=) :: (Eq a, Show a, HasCallStack) => a -> a -> Assertion
     """
-    IO.__pure__(()) if expected == actual else _not_equal("", expected, actual, _call_site())
+    (
+        IO.__pure__(())
+        if expected == actual
+        else _not_equal("", expected, actual, _call_site())
+    )
 
 
 def (cond: T.Any) @? (msg: str) -> Assertion =
@@ -100,7 +126,9 @@ case def _problem:
     """What to say about a failed assertion."""
     type(exc: AssertionError) -> str
     case(exc `isinstance` HUnitFailure) =
-        place = "".join(f"{loc.srcLocFile}:{loc.srcLocStartLine}:\n" for loc in exc.location)
+        place = "".join(
+            f"{loc.srcLocFile}:{loc.srcLocStartLine}:\n" for loc in exc.location
+        )
         place + formatFailureReason(exc.reason)
     case(exc) = displayException(exc) or "assertion failed"
 
@@ -112,7 +140,9 @@ data TestCase(assertion: IO[str]) from IsTest:
     """
 
     def __run__(self, options: OptionSet, report: Progress -> IO[T.Any]) -> IO[Result] =
-        try_(self.assertion, AssertionError) |> fmap$(either$(_problem ..> testFailed, testPassed))
+        try_(self.assertion, AssertionError) |> fmap$(
+            either$(_problem ..> testFailed, testPassed)
+        )
 
 
 def testCase(name: TestName, assertion: IO[T.Any]) -> TestTree =
@@ -139,7 +169,11 @@ data TestCaseSteps(assertion: (str -> IO[Unit]) -> IO[T.Any]) from IsTest:
     """
 
     @do
-    async def __run__(self, options: OptionSet, report: Progress -> IO[T.Any]) -> IO[Result]:
+    async def __run__(
+        self,
+        options: OptionSet,
+        report: Progress -> IO[T.Any],
+    ) -> IO[Result]:
         steps: IORef[_Steps] = await newIORef([])
 
         @do
@@ -148,7 +182,9 @@ data TestCaseSteps(assertion: (str -> IO[Unit]) -> IO[T.Any]) from IsTest:
             await report(Progress(msg, 0.0))
             return atomicModifyIORef_(steps, done => ([*done, (now, msg)], ()))
 
-        result: Either[AssertionError, T.Any] = await try_(self.assertion(step), AssertionError)
+        result: Either[AssertionError, T.Any] = await try_(
+            self.assertion(step), AssertionError
+        )
         done = await readIORef(steps)
         lines = _describe_steps(done, _time.monotonic())
         match result:
@@ -170,7 +206,10 @@ def _describe_steps(steps: _Steps, end: float) -> T.List[str] =
         width = min(62, max((len(msg) for _, msg in steps), default=0))
 
 
-def testCaseSteps(name: TestName, assertion: (str -> IO[Unit]) -> IO[T.Any]) -> TestTree =
+def testCaseSteps(
+    name: TestName,
+    assertion: (str -> IO[Unit]) -> IO[T.Any],
+) -> TestTree =
     """
     testCaseSteps :: TestName -> ((String -> IO ()) -> Assertion) -> TestTree
     -- a test in several steps, which are shown up to the one that failed:

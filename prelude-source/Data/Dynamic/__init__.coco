@@ -10,7 +10,14 @@ Data.Typeable), to be taken out again at the type they were put in at.
 import typing as T
 
 from prelude.base.types import Maybe, Just, nothing, error
-from prelude.Data.Typeable import TypeRep, typeOf, typeRep, funResultTy, _matches, _show_rep
+from prelude.Data.Typeable import (
+    TypeRep,
+    typeOf,
+    typeRep,
+    funResultTy,
+    _matches,
+    _show_rep,
+)
 from prelude.typevars import TypeForm
 
 

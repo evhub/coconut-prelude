@@ -35,7 +35,9 @@ def ellipse(e: float) -> QDiagram:
     -- 2 high, with an eccentricity from 0, which is a circle, to less than 1
     """
     if not 0 <= e < 1:
-        raise ValueError(f"ellipse: an eccentricity is at least 0 and less than 1, not {e!r}")
+        raise ValueError(
+            f"ellipse: an eccentricity is at least 0 and less than 1, not {e!r}"
+        )
     return scaleX(_math.sqrt(1 - e * e), unitCircle)
 
 

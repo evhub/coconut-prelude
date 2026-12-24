@@ -71,11 +71,15 @@ class NESeq[A](Seq[A]):
     @staticmethod
     def __pure__(x: T.Any) -> NESeq[T.Any] = NESeq(x)
 
-    def __bind__[B](self, func: A -> Seq[B]) -> NESeq[B] = NESeq(*Seq(*self).__bind__(func))
+    def __bind__[B](self, func: A -> Seq[B]) -> NESeq[B] = NESeq(
+        *Seq(*self).__bind__(func)
+    )
 
     def __mappend__(self, other: Seq[A]) -> NESeq[A] = NESeq(*self, *other)
 
-    def __traverse__(self, func: T.Any) -> T.Any = traverseWithIndex((_, x) => func(x), self)
+    def __traverse__(self, func: T.Any) -> T.Any = traverseWithIndex(
+        (_, x) => func(x), self
+    )
 
 
 _builtin_map = map
@@ -466,14 +470,24 @@ def zip3(s: NESeq[T.Any], t: NESeq[T.Any], u: NESeq[T.Any]) -> NESeq[T.Any] =
     NESeq(*_Seq.zip3(s, t, u))
 
 
-def zipWith3(func: (T.Any, T.Any, T.Any) -> C, s: NESeq[T.Any], t: NESeq[T.Any], u: NESeq[T.Any]) -> NESeq[C] =
+def zipWith3(
+    func: (T.Any, T.Any, T.Any) -> C,
+    s: NESeq[T.Any],
+    t: NESeq[T.Any],
+    u: NESeq[T.Any],
+) -> NESeq[C] =
     """
     zipWith3 :: (a -> b -> c -> d) -> NESeq a -> NESeq b -> NESeq c -> NESeq d
     """
     NESeq(*_Seq.zipWith3(func, s, t, u))
 
 
-def zip4(s: NESeq[T.Any], t: NESeq[T.Any], u: NESeq[T.Any], v: NESeq[T.Any]) -> NESeq[T.Any] =
+def zip4(
+    s: NESeq[T.Any],
+    t: NESeq[T.Any],
+    u: NESeq[T.Any],
+    v: NESeq[T.Any],
+) -> NESeq[T.Any] =
     """
     zip4 :: NESeq a -> NESeq b -> NESeq c -> NESeq d -> NESeq (a, b, c, d)
     """
@@ -481,7 +495,11 @@ def zip4(s: NESeq[T.Any], t: NESeq[T.Any], u: NESeq[T.Any], v: NESeq[T.Any]) -> 
 
 
 def zipWith4(
-    func: (T.Any, T.Any, T.Any, T.Any) -> C, s: NESeq[T.Any], t: NESeq[T.Any], u: NESeq[T.Any], v: NESeq[T.Any]
+    func: (T.Any, T.Any, T.Any, T.Any) -> C,
+    s: NESeq[T.Any],
+    t: NESeq[T.Any],
+    u: NESeq[T.Any],
+    v: NESeq[T.Any],
 ) -> NESeq[C] =
     """
     zipWith4 :: (a -> b -> c -> d -> e) -> NESeq a -> NESeq b -> NESeq c -> NESeq d -> NESeq e

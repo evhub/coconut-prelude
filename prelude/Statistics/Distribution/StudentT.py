@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe03b2ad3
+# __coconut_hash__ = 0x2fee7fc8
 
-# Compiled with Coconut version 3.4.0-post_dev37
+# Compiled with Coconut version 3.4.0-post_dev38
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/StudentT.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -98,155 +98,162 @@ from prelude.Numeric.SpecFunctions import incompleteBeta  #11 (line in Coconut s
 from prelude.Numeric.SpecFunctions import invIncompleteBeta  #11 (line in Coconut source)
 from prelude.Numeric.SpecFunctions import log1p  #11 (line in Coconut source)
 from prelude.Numeric.SpecFunctions import logBeta  #11 (line in Coconut source)
-from prelude.Statistics.Distribution.Transform import LinearTransform  #12 (line in Coconut source)
-from prelude.Statistics.Distribution import ContDistr  #13 (line in Coconut source)
-from prelude.Statistics.Internal import required  #14 (line in Coconut source)
-from prelude.Statistics.Internal import shown  #14 (line in Coconut source)
+from prelude.Statistics.Distribution.Transform import LinearTransform  #18 (line in Coconut source)
+from prelude.Statistics.Distribution import ContDistr  #19 (line in Coconut source)
+from prelude.Statistics.Internal import required  #20 (line in Coconut source)
+from prelude.Statistics.Internal import shown  #20 (line in Coconut source)
 
 
-class StudentT(_coconut.typing.NamedTuple("StudentT", [("studentTndf", 'float')]), ContDistr):  #17 (line in Coconut source)
+class StudentT(_coconut.typing.NamedTuple("StudentT", [("studentTndf", 'float')]), ContDistr):  #23 (line in Coconut source)
     """
     newtype StudentT = StudentT {studentTndf :: Double}
-    """  #20 (line in Coconut source)
+    """  #26 (line in Coconut source)
 
-    __slots__ = ()  #17 (line in Coconut source)
-    _coconut_is_data = True  #17 (line in Coconut source)
-    __match_args__ = ('studentTndf',)  #17 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #17 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #17 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #17 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #17 (line in Coconut source)
-    def __eq__(self, other):  #17 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
-    def __hash__(self):  #17 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #17 (line in Coconut source)
-    if not TYPE_CHECKING:  #17 (line in Coconut source)
-        studentTndf: float  #17 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #17 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (studentTndf,) = _coconut.data_field_getters(1)  #17 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
+    __slots__ = ()  #23 (line in Coconut source)
+    _coconut_is_data = True  #23 (line in Coconut source)
+    __match_args__ = ('studentTndf',)  #23 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #23 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #23 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #23 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #23 (line in Coconut source)
+    def __eq__(self, other):  #23 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #23 (line in Coconut source)
+    def __hash__(self):  #23 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #23 (line in Coconut source)
+    if not TYPE_CHECKING:  #23 (line in Coconut source)
+        studentTndf: float  #23 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #23 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #23 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #23 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #23 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (studentTndf,) = _coconut.data_field_getters(1)  #23 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
 
-    def _tail(self, x: float) -> float:  #22 (line in Coconut source)
-        """The probability of being at least this far from 0, on one side."""  #23 (line in Coconut source)
-        return 0.5 * incompleteBeta(0.5 * self.studentTndf, 0.5, self.studentTndf / (self.studentTndf + x * x))  #24 (line in Coconut source)
-
-
-    @_coconut_tco  #26 (line in Coconut source)
-    def __cumulative__(self, x: float) -> float:  #26 (line in Coconut source)
-        if x > 0:  #26 (line in Coconut source)
-            return 1 - self._tail(x)  #26 (line in Coconut source)
-        return _coconut_tail_call_of(self._tail)(x)  #26 (line in Coconut source)
-
-
-    @_coconut_tco  #28 (line in Coconut source)
-    def __complCumulative__(self, x: float) -> float:  #28 (line in Coconut source)
-        return _coconut_tail_call_of(self.__cumulative__)(-x)  #28 (line in Coconut source)
-
-
-    def __logDensity__(self, x: float) -> float:  #30 (line in Coconut source)
-        _coconut_where_n_0 = self.studentTndf  #32 (line in Coconut source)
-
-        return -log1p(x * x / _coconut_where_n_0) * 0.5 * (1 + _coconut_where_n_0) - logBeta(0.5, 0.5 * _coconut_where_n_0) - 0.5 * _math.log(_coconut_where_n_0)  #31 (line in Coconut source)
+    def _tail(self, x: float) -> float:  #28 (line in Coconut source)
+        """The probability of being at least this far from 0, on one side."""  #29 (line in Coconut source)
+        return 0.5 * incompleteBeta(  #30 (line in Coconut source)
+            0.5 * self.studentTndf, 0.5, self.studentTndf / (self.studentTndf + x * x))  #31 (line in Coconut source)
 
 
     @_coconut_tco  #34 (line in Coconut source)
-    def __quantile__(self, p: float) -> float:  #34 (line in Coconut source)
-        _coconut_where_n_1 = self.studentTndf  #36 (line in Coconut source)
-        _coconut_where_x_0 = invIncompleteBeta(0.5 * _coconut_where_n_1, 0.5, 2 * min(p, 1 - p))  #37 (line in Coconut source)
-
-        return _coconut_tail_call_of(_math.copysign)(_math.sqrt(_coconut_where_n_1 * (1 - _coconut_where_x_0) / _coconut_where_x_0) if _coconut_where_x_0 > 0 else _math.inf, p - 0.5)  #35 (line in Coconut source)
-
-
-    def __complQuantile__(self, p: float) -> float:  #39 (line in Coconut source)
-        return -self.__quantile__(p)  #39 (line in Coconut source)
+    def __cumulative__(self, x: float) -> float:  #34 (line in Coconut source)
+        if x > 0:  #35 (line in Coconut source)
+            return 1 - self._tail(x)  #35 (line in Coconut source)
+        return _coconut_tail_call_of(self._tail)(x)  #35 (line in Coconut source)
 
 
-    @_coconut_tco  #41 (line in Coconut source)
-    def __mean__(self) -> float:  #41 (line in Coconut source)
-        return _coconut_tail_call_of(required)("mean: StudentT doesn't have one", self.__maybeMean__())  #41 (line in Coconut source)
+    @_coconut_tco  #38 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #38 (line in Coconut source)
+        return _coconut_tail_call_of(self.__cumulative__)(-x)  #38 (line in Coconut source)
 
 
-    @_coconut_tco  #43 (line in Coconut source)
-    def __maybeMean__(self) -> Maybe[float]:  #43 (line in Coconut source)
-        if self.studentTndf > 1:  #43 (line in Coconut source)
-            return _coconut_tail_call_of(Just)(0.0)  #43 (line in Coconut source)
-        return nothing  #43 (line in Coconut source)
+    def __logDensity__(self, x: float) -> float:  #40 (line in Coconut source)
+        _coconut_where_n_0 = self.studentTndf  #42 (line in Coconut source)
+
+        return -log1p(x * x / _coconut_where_n_0) * 0.5 * (1 + _coconut_where_n_0) - logBeta(0.5, 0.5 * _coconut_where_n_0) - 0.5 * _math.log(_coconut_where_n_0)  #41 (line in Coconut source)
 
 
-    @_coconut_tco  #45 (line in Coconut source)
-    def __variance__(self) -> float:  #45 (line in Coconut source)
-        return _coconut_tail_call_of(required)("variance: StudentT doesn't have one", self.__maybeVariance__())  #45 (line in Coconut source)
+    @_coconut_tco  #44 (line in Coconut source)
+    def __quantile__(self, p: float) -> float:  #44 (line in Coconut source)
+        _coconut_where_n_1 = self.studentTndf  #46 (line in Coconut source)
+        _coconut_where_x_0 = invIncompleteBeta(0.5 * _coconut_where_n_1, 0.5, 2 * min(p, 1 - p))  #47 (line in Coconut source)
+
+        return _coconut_tail_call_of(_math.copysign)(_math.sqrt(_coconut_where_n_1 * (1 - _coconut_where_x_0) / _coconut_where_x_0) if _coconut_where_x_0 > 0 else _math.inf, p - 0.5)  #45 (line in Coconut source)
 
 
-    @_coconut_tco  #47 (line in Coconut source)
-    def __maybeVariance__(self) -> Maybe[float]:  #47 (line in Coconut source)
-        if self.studentTndf > 2:  #48 (line in Coconut source)
-            return _coconut_tail_call_of(Just)(self.studentTndf / (self.studentTndf - 2))  #48 (line in Coconut source)
-        return nothing  #48 (line in Coconut source)
+    def __complQuantile__(self, p: float) -> float:  #49 (line in Coconut source)
+        return -self.__quantile__(p)  #49 (line in Coconut source)
 
 
-    def __entropy__(self) -> float:  #50 (line in Coconut source)
-        _coconut_where_n_2 = self.studentTndf  #52 (line in Coconut source)
-
-        return 0.5 * (_coconut_where_n_2 + 1) * (digamma((1 + _coconut_where_n_2) / 2) - digamma(_coconut_where_n_2 / 2)) + 0.5 * _math.log(_coconut_where_n_2) + logBeta(_coconut_where_n_2 / 2, 0.5)  #51 (line in Coconut source)
-
-
-    @_coconut_tco  #54 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #54 (line in Coconut source)
-        return _coconut_tail_call_of(shown("studentT", *self))(d)  #54 (line in Coconut source)
+    @_coconut_tco  #51 (line in Coconut source)
+    def __mean__(self) -> float:  #51 (line in Coconut source)
+        return _coconut_tail_call_of(required)(  #51 (line in Coconut source)
+            "mean: StudentT doesn't have one", self.__maybeMean__())  #52 (line in Coconut source)
 
 
+    @_coconut_tco  #55 (line in Coconut source)
+    def __maybeMean__(self) -> Maybe[float]:  #55 (line in Coconut source)
+        if self.studentTndf > 1:  #56 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(0.0)  #56 (line in Coconut source)
+        return nothing  #56 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('studentTndf',))  #54 (line in Coconut source)
 
-@_coconut_tco  #57 (line in Coconut source)
-def studentT(ndf: float) -> StudentT:  #57 (line in Coconut source)
+    @_coconut_tco  #59 (line in Coconut source)
+    def __variance__(self) -> float:  #59 (line in Coconut source)
+        return _coconut_tail_call_of(required)(  #59 (line in Coconut source)
+            "variance: StudentT doesn't have one", self.__maybeVariance__())  #60 (line in Coconut source)
+
+
+    @_coconut_tco  #63 (line in Coconut source)
+    def __maybeVariance__(self) -> Maybe[float]:  #63 (line in Coconut source)
+        if self.studentTndf > 2:  #66 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(self.studentTndf / (self.studentTndf - 2))  #65 (line in Coconut source)
+        return nothing  #67 (line in Coconut source)
+
+
+    def __entropy__(self) -> float:  #70 (line in Coconut source)
+        _coconut_where_n_2 = self.studentTndf  #72 (line in Coconut source)
+
+        return 0.5 * (_coconut_where_n_2 + 1) * (digamma((1 + _coconut_where_n_2) / 2) - digamma(_coconut_where_n_2 / 2)) + 0.5 * _math.log(_coconut_where_n_2) + logBeta(_coconut_where_n_2 / 2, 0.5)  #71 (line in Coconut source)
+
+
+    @_coconut_tco  #74 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #74 (line in Coconut source)
+        return _coconut_tail_call_of(shown("studentT", *self))(d)  #74 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('studentTndf',))  #74 (line in Coconut source)
+
+@_coconut_tco  #77 (line in Coconut source)
+def studentT(ndf: float) -> StudentT:  #77 (line in Coconut source)
     """
     studentT :: Double -> StudentT
     -- the number of degrees of freedom
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(required)("studentT: non-positive number of degrees of freedom", studentTE(ndf))  #62 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return _coconut_tail_call_of(required)("studentT: non-positive number of degrees of freedom", studentTE(ndf))  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(studentT)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(studentT)  #77 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def studentTE(ndf: float) -> Maybe[StudentT]:  #65 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def studentTE(ndf: float) -> Maybe[StudentT]:  #85 (line in Coconut source)
     """
     studentTE :: Double -> Maybe StudentT
-    """  #68 (line in Coconut source)
-    if ndf > 0:  #69 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(StudentT(float(ndf)))  #69 (line in Coconut source)
-    return nothing  #69 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    if ndf > 0:  #89 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(StudentT(float(ndf)))  #89 (line in Coconut source)
+    return nothing  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(studentTE)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(studentTE)  #85 (line in Coconut source)
 
 
-@_coconut_tco  #72 (line in Coconut source)
-def studentTUnstandardized(ndf: float, mu: float, sigma: float) -> LinearTransform[StudentT]:  #72 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
+def studentTUnstandardized(  #92 (line in Coconut source)
+    ndf: float,  #93 (line in Coconut source)
+    mu: float,  #94 (line in Coconut source)
+    sigma: float  #95 (line in Coconut source)
+    ) -> LinearTransform[StudentT]:  #96 (line in Coconut source)
     """
     studentTUnstandardized :: Double -> Double -> Double -> LinearTransform StudentT
     -- the number of degrees of freedom, the middle, and the scale
-    """  #76 (line in Coconut source)
-    if sigma > 0:  #78 (line in Coconut source)
-        return _coconut_tail_call_of(LinearTransform)(mu, sigma, studentT(ndf))  #78 (line in Coconut source)
-    return _coconut_tail_call_of(error)(f"studentTUnstandardized: sigma must be > 0. Got: {sigma}")  #79 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    if sigma > 0:  #102 (line in Coconut source)
+        return _coconut_tail_call_of(LinearTransform)(mu, sigma, studentT(ndf))  #102 (line in Coconut source)
+    return _coconut_tail_call_of(error)(f"studentTUnstandardized: sigma must be > 0. Got: {sigma}")  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(studentTUnstandardized)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(studentTUnstandardized)  #92 (line in Coconut source)
 
 
-readable_function(studentT, 1)  #83 (line in Coconut source)
+readable_function(studentT, 1)  #107 (line in Coconut source)
 
 
-__all__ = [  #86 (line in Coconut source)
-    "StudentT",  #87 (line in Coconut source)
-    "studentT",  #88 (line in Coconut source)
-    "studentTE",  #89 (line in Coconut source)
-    "studentTUnstandardized"]  #90 (line in Coconut source)
+__all__ = [  #110 (line in Coconut source)
+    "StudentT",  #111 (line in Coconut source)
+    "studentT",  #112 (line in Coconut source)
+    "studentTE",  #113 (line in Coconut source)
+    "studentTUnstandardized"]  #114 (line in Coconut source)
